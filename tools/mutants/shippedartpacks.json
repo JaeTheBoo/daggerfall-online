@@ -1,0 +1,146 @@
+[
+  {
+    "name": "SHIPPED-ART-every-picture-its-own-pack",
+    "file": "src/systems/vanillaEnhanced/shippedArtPacks.js",
+    "old": "  const archive = /^[^_-]+/.exec(name)?.[0] ?? name;",
+    "new": "  const archive = name;",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-folders-share-a-pack",
+    "file": "src/systems/vanillaEnhanced/shippedArtPacks.js",
+    "old": "  return `${packRoot}/${path.slice(0, folderEnd)}${archive}`;",
+    "new": "  return `${packRoot}/${archive}`;",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-slices-unpacked",
+    "file": "src/systems/vanillaEnhanced/shippedArtPacks.js",
+    "old": "    for (const slices of Object.values(mod.slices ?? {})) for (const path of slices) paths.add(path);",
+    "new": "    void mod.slices;",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-name-without-its-hash",
+    "file": "scripts/shippedArtPacks.mjs",
+    "old": "      fileName: `assets/${key.split('/').join('-')}-${hash}.zip`,",
+    "new": "      fileName: `assets/${key.split('/').join('-')}.zip`,",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-pictures-off-their-root",
+    "file": "scripts/shippedArtPacks.mjs",
+    "old": "      pictures: paths.map((path) => `${packRoot}/${path}`),",
+    "new": "      pictures: paths,",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-every-module-replaced",
+    "file": "scripts/shippedArtPacks.mjs",
+    "old": "      return isPackFilesModule(id) ? packFilesSource(packFiles) : null;",
+    "new": "      return packFilesSource(packFiles);",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-loose-pictures-kept",
+    "file": "scripts/shippedArtPacks.mjs",
+    "old": "      for (const picture of packedPictures) rmSync(join(outDir, picture), { force: true });",
+    "new": "      for (const picture of []) rmSync(join(outDir, picture), { force: true });",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-packs-never-read",
+    "file": "src/systems/vanillaEnhanced/vanillaEnhancedPack.js",
+    "old": "  if (!file) return null;",
+    "new": "  if (file) return null;",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-held-pack-fetched-again",
+    "file": "src/systems/vanillaEnhanced/vanillaEnhancedPack.js",
+    "old": "  if (held) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-ask-not-refreshed",
+    "file": "src/systems/vanillaEnhanced/vanillaEnhancedPack.js",
+    "old": "    heldPacks.delete(url);\n    heldPacks.set(url, held);",
+    "new": "    void held;",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-failed-pack-held",
+    "file": "src/systems/vanillaEnhanced/vanillaEnhancedPack.js",
+    "old": "      if (heldPacks.get(url) === reading) heldPacks.delete(url);",
+    "new": "      return undefined;",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-held-unbounded",
+    "file": "src/systems/vanillaEnhanced/vanillaEnhancedPack.js",
+    "old": "    if (heldBytes <= PACKS_HELD_BYTES) break;",
+    "new": "    break;",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-newest-let-go",
+    "file": "src/systems/vanillaEnhanced/vanillaEnhancedPack.js",
+    "old": "  for (const heldUrl of [...heldPacks.keys()]) {",
+    "new": "  for (const heldUrl of [...heldPacks.keys()].reverse()) {",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-worker-sent-no-bytes",
+    "file": "src/systems/vanillaEnhanced/vanillaEnhancedPack.js",
+    "old": "      lane.w.postMessage({ id, url: picture.url, bytes: picture.bytes, maxSize });",
+    "new": "      lane.w.postMessage({ id, url: picture.url, maxSize });",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-worker-ignores-the-bytes",
+    "file": "src/systems/vanillaEnhanced/vanillaEnhancedDecodeWorker.js",
+    "old": "    const bmp = await createImageBitmap(bytes ? new Blob([bytes], { type: 'image/png' }) : await fetchBlob(url));",
+    "new": "    const bmp = await createImageBitmap(await fetchBlob(url));",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  },
+  {
+    "name": "SHIPPED-ART-plugin-unwired",
+    "file": "vite.config.js",
+    "old": "floraPlaygroundAlias(), shippedArtPacksPlugin(), ",
+    "new": "floraPlaygroundAlias(), ",
+    "tests": [
+      "test/systems/shippedartpacks.test.js"
+    ]
+  }
+]

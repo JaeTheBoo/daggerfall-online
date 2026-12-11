@@ -203,8 +203,8 @@
   {
     "name": "OWH-a-replace-counted",
     "file": "src/render/farRing.js",
-    "old": "  set(k, v) { if (!this.has(k)) this.changes++; return super.set(k, v); }",
-    "new": "  set(k, v) { this.changes++; return super.set(k, v); }",
+    "old": "  set(k, v) { if (!this.has(k)) this.changes++; this.revision++; return super.set(k, v); }",
+    "new": "  set(k, v) { this.changes++; this.revision++; return super.set(k, v); }",
     "tests": [
       "test/render/owhorizon.test.js"
     ]
@@ -212,8 +212,8 @@
   {
     "name": "OWH-a-miss-counted",
     "file": "src/render/farRing.js",
-    "old": "  delete(k) { const had = super.delete(k); if (had) this.changes++; return had; }",
-    "new": "  delete(k) { const had = super.delete(k); this.changes++; return had; }",
+    "old": "  delete(k) { const had = super.delete(k); if (had) { this.changes++; this.revision++; } return had; }",
+    "new": "  delete(k) { const had = super.delete(k); this.changes++; this.revision++; return had; }",
     "tests": [
       "test/render/owhorizon.test.js"
     ]
@@ -221,8 +221,8 @@
   {
     "name": "OWH-an-empty-clear-counted",
     "file": "src/render/farRing.js",
-    "old": "  clear() { if (this.size) this.changes++; super.clear(); }",
-    "new": "  clear() { this.changes++; super.clear(); }",
+    "old": "  clear() { if (this.size) { this.changes++; this.revision++; } super.clear(); }",
+    "new": "  clear() { this.changes++; this.revision++; super.clear(); }",
     "tests": [
       "test/render/owhorizon.test.js"
     ]

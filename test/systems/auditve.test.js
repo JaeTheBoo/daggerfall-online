@@ -18,6 +18,7 @@ import {
 } from '../../src/systems/dfmodTextures.js';
 import { VE_PACK_MODS, ON_BY_DEFAULT, vePackClient, vePackUrl, installVanillaEnhancedPack, _setVePackIoForTests } from '../../src/systems/vanillaEnhanced/vanillaEnhancedPack.js';
 import { mipFitSize } from '../../src/formats/resample.js';
+import { fakeWorkers } from '../veDecodeWorkers.mjs';
 import { clearTextureReplacements } from '../../src/systems/textureReplacement.js';
 import { wearVanillaEnhanced, wearClassicTextures, veWorn, classicTexturesWorn, VE_ADDONS_PREF } from '../../src/systems/vanillaEnhanced/vanillaEnhanced.js';
 import { setValue } from '../../src/systems/settings/settings.js';
@@ -122,24 +123,6 @@ test('AUDIT VE P1: the decode worker fetches, decodes, fits the picture to the t
   } finally { Object.assign(globalThis, saved); }
 });
 
-/** A fake decode worker: answers each ask with a 1x1 picture whose red is `red`, or as `mode` says. */
-function fakeWorkers(mode = 'ok') {
-  const made = [];
-  const factory = () => {
-    const w = {
-      asks: [], dead: false,
-      postMessage(msg) {
-        w.asks.push(msg);
-        if (w.dead) return;   // a dead worker never answers
-        setTimeout(() => w.onmessage({ data: mode === 'unsupported' ? { id: msg.id, error: 'no OffscreenCanvas in a worker', unsupported: true } : { id: msg.id, width: 1, height: 1, data: Uint8Array.of(77, 0, 0, 255) } }), 0);
-      },
-      terminate() { w.dead = true; },
-    };
-    made.push(w);
-    return w;
-  };
-  return { factory, made };
-}
 const within = (p, ms = 500) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`still waiting after ${ms} ms`)), ms))]);
 
 test('AUDIT VE P1: the shipped client asks its worker, not this thread; a worker that cannot (no OffscreenCanvas there) hands the decode back to this thread for good; a worker that died while idle is never asked again - the next ask is this thread\'s, never a wait for ever (mutants: the worker never asked; unsupported not falling back; a dead worker asked)', async () => {

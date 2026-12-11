@@ -144,6 +144,7 @@ export function createPixelBuild(host) {
     seasons, siegeFieldsByTown, snowCover, snowfall, standPixelNpcs, standWodPile, strideFor, terrainGen, tileSide,
     townEcon, townPlacesFor, townSeats, verges, waterOn, waterSheetOf, wod, wodForgetPeerSites, wodOpened, wodPathsPoint,
     worldHeight, lodStride,   // FLORA-GROUND, THE RINGS: the far ring's class (scenes/floraSeat.js warmFlora)
+    landFirst,   // the land near the player or in view first (scenes/landFirst.js)
     provinceAt, arenaRoadsStale, _arenaRoadsStale, swap,   // IC-SWAP-BEHIND: a rebuild built behind its view (scenes/swapBehind.js); TESA: the province past the Bay, the Arena roads' stale law and its set
     townMeets   // ACROSS-EDGE: the towns its ground meets (scenes/townMeetsHost.js)
   } = host;
@@ -277,6 +278,7 @@ export function createPixelBuild(host) {
     const pkey = `${px},${py}`, key = swap.keyFor(px, py), pipeline = holdPixel(key), { getGpuMesh, uploadRecord, uploadRecordFrame } = pipeline;   // FIELD BUGS 2026-10-04d PLACE-LRU: THE PIXEL'S HOLD, the host's three doors and `pipeline` itself shadowed for the whole build - its models, its flats and their frames, its climate's and its homes' swaps (remapSubMeshes / homeLookRemap take this `pipeline`) are held for THIS pixel, released by destroyPixel (or BUILD-FAIL1's ledger), and freed once no standing or kept place holds them. The mills' parts stay the host's (getWindmillMeshes, pinned): millParts outlives every pixel
     const made = {};   // BUILD-FAIL1: this build's ledger, until publish hands it to the entry
     _building.set(key, made);
+    made.px = px; made.py = py;   // a build in hand, for the land-first gate (scenes/landFirst.js)
     const dfLocation = capitalBuildView(_locationToBuild(px, py), px, py, host.state.current) || null;   // SPAWNED-DUNGEONS1: an empty pixel may stand one (AUDIT OW5b D2: a spawn the index holds asked its clocks); IC-GRAND: a slice of the Imperial City far from the player its far view (world/tamrielCapitals.js capitalBuildView)
     const farView = capitalViewOf(dfLocation) === 'far';   // IC-GRAND: no walker, yard nor port stands a far slice - its blocks close no ground
     // GROUND-AGREE (bible/01-Overview/bugs/Field-Bugs-2026-10-24b.md): the terrain is shaped for the place the roll stands
@@ -1442,7 +1444,10 @@ export function createPixelBuild(host) {
     const staticMerged = await staticBuilder.finishSliced(() => breather.breathe());   // PERF4
     const staticBatch = staticMerged ? renderer.createMesh(staticMerged, { bounds: staticMerged.bounds }) : null;
     made.staticBatch = staticBatch;   // BUILD-FAIL1
-    await made.livingWarm;   // its town's warm, a short while: what is left its first tick makes
+    // While the land near the player or in view is owed (scenes/landFirst.js), the pixel stands without its town's warm:
+    // the stream builds one pixel at a time, so the wait held every pixel behind this one. Its people wait for it instead.
+    const peopleWarm = landFirst?.isOwed ? made.livingWarm : undefined;
+    if (!peopleWarm) await made.livingWarm;   // its town's warm, a short while: what is left its first tick makes
 
     // AUDIT-TO1 B3: StreamingWorld.OnUpdateLocationGameObject
     // (TravelOptionsMod.cs:384, handler :438-445) - the mod re-reads the
@@ -1521,6 +1526,7 @@ export function createPixelBuild(host) {
       _bed: bed,   // WATER-NEXT 2: the bed, for the cap's re-index (dwWaterSurface) and its re-carve (dwRecarve)
       groundNormals: labGrass && stride === 1 ? normals : null,   // GRASS-LIT2: the near grid's vertex normals - the grass reads its slope off them; AUDIT B1: only where there is grass (200 KB a pixel)
       population, locOrigin, personBatches,   // T2 towns
+      peopleWaiting: !!peopleWarm,   // its people come out once its town's warm settles (above)
       monument: lefaySpot,   // LEFAY1: a monument's id and spot, location frame (locOrigin + its x, z) - null where none stands
       merchantYards: yardSites,   // MERCHANT-YARDS: the Stable's and the Wagon Yard's sites, location frame - null off a city or a town
       portSites,   // SHIPYARDS: the shipyard's and the lighthouse's sites, location frame - null off a port town
@@ -1564,6 +1570,8 @@ export function createPixelBuild(host) {
       avgY: dfLocation ? avg * worldHeight : 0,
       capitalLod: capitalViewOf(dfLocation),   // IC-GRAND: the view a slice of the Imperial City was built in (scenes/tamrielSweepsHost.js sweepCapitalLod)
     });
+    const published = built.get(pkey);
+    peopleWarm?.then(() => { published.peopleWaiting = false; });
     if (deepWaters) deepWaters.published(built.get(pkey), dwResult);   // DW-B: the near promote stands with the pixel, or the pixel waits its turn
     if (dwDecor) dwDecor.onPromote(built.get(pkey));   // DW-E2: UnderwaterDecorations.HandlePromote, after the floor builder's (the subscription order)
     if (host.oceanHoles) host.oceanHoles.promoted(built.get(pkey));   // OH-B: DaggerfallTerrain.OnPromoteTerrainData -> OceanHoles.OnTerrainPromoted (its dependant, subscribed after both of the sea's)

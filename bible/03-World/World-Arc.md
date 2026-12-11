@@ -32,6 +32,8 @@ Tamriel pages (`Tamriel.md`, `Tamriel-Lands.md`).
   time the stream starts a pixel. The pixel underfoot and its eight neighbours come first, whatever the view. Then
   come the pixels the camera faces, with a 15-degree margin past the edge of the view. Then the rest. Each group is
   built nearest first. The Overworld keeps nearest first, and `?viewfirst=off` keeps it everywhere, to compare.
+  Until the pixels underfoot and in view stand, the build has a larger slice of each frame, and work for later waits
+  (`src/scenes/landFirst.js`; `Performance-Exterior.md`, The stream).
 - **Arrival.** `src/world/locationEntrance.js` stands a traveller just outside a random side of the location, or at its
   nearest start marker in a city, facing in. Fast travel, court release and ship arrival pass a reposition to
   `src/scenes/world.js` `_teleportToPixel` (`REPOSITION`, `src/systems/ship.js`). A landing held inside a solid moves
@@ -75,6 +77,7 @@ The modules port `MeshReader.cs`, `RMBLayout.cs`, `RDBLayout.cs`, `DaggerfallLoc
   the court (`src/systems/court.js`). Windmills are `Windmills.md`.
 - `test/world/terrain/terrain.test.js` - the sampler, tiles and location stamp on fixed pixels
 - `test/world/streaming.test.js` - the streaming grid; `test/world/viewfirst.test.js` - the build order
+- `test/scenes/landfirst.test.js` - the land first: the gate, the slice, the held work
 - `test/world/audit64_layout.test.js` - the layout rules ported from DFU
 - `test/player/enterexit.test.js`, `test/systems/travelArrival.test.js`, `test/scenes/fixc_firstStart.test.js` -
   arrival and the first stand

@@ -113,6 +113,8 @@ const cmpV = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a
  *               waits, "Play without updating" does not
  *   background  the player chose to play first: it downloads on, installs at quit
  *   installing  downloaded: install now, and the app reopens itself
+ *   restarting  the update brought the shell's own code: the app starts again
+ *               onto it before play, a quick restart with no installer
  *   failed      the download stopped (an error, or DOWNLOAD_STALL_MS without a
  *               byte) - Play; the hourly re-check or the next launch tries again
  *   stuck       downloaded, but the installer did not take over - this launch,
@@ -198,7 +200,7 @@ function initialState({
 const SETUP_WAITING = new Set(['found', 'none', 'bad']);
 const SETUP_DONE = new Set(['ready', 'skipped']);
 /** The update statuses Play waits for. */
-const UPDATE_HOLDS = new Set(['checking', 'downloading', 'installing']);
+const UPDATE_HOLDS = new Set(['checking', 'downloading', 'installing', 'restarting']);
 /** The statuses a found update may arrive in: the launch check, a late
  *  answer after the timeout, or the hourly re-check while the launcher
  *  sits open (a newer notice replaces an older one). */
@@ -209,7 +211,7 @@ const clampPercent = (p) => Math.max(0, Math.min(100, Number(p) || 0));
  *  game has files - a configured folder, or the in-page picker. */
 const canPlay = (s) => !s.launch && SETUP_DONE.has(s.setup.status) && !UPDATE_HOLDS.has(s.update.status);
 /** GPU-BACKEND-LAUNCHER: the launcher may restart the app - not after Play, nor over a download or an install. */
-const canRestart = (s) => !s.launch && s.update.status !== 'downloading' && s.update.status !== 'installing';
+const canRestart = (s) => !s.launch && !['downloading', 'installing', 'restarting'].includes(s.update.status);
 
 /** The launcher's state after one event. Events that do not apply to the
  *  state they arrive in change nothing - an update found after Play, say,
@@ -283,6 +285,12 @@ function reduce(state, ev) {
       if (s.launch || !parseVersion(ev.version)) break;
       s.current = String(ev.version).trim();
       if (u.kind === 'game') { u.status = 'current'; u.kind = null; u.percent = 100; } else if (u.status === 'checking' || u.status === 'offline') u.status = 'current';
+      break;
+    case 'code-ready':
+      // the update brought the shell's own code with its game: the app starts again onto both before play
+      if (s.launch || u.kind !== 'game' || u.status !== 'downloading') break;
+      u.status = 'restarting';
+      u.percent = 100;
       break;
     case 'game-failed':
       // DA13: the channel could not bring it - the shell asks the installer's path next, from a check
@@ -380,7 +388,8 @@ function reduce(state, ev) {
 
 /**
  * What the shell does next: 'detect' (look for ARENA2), 'install' (quit
- * and install, reopening), 'launch' (open the game), or 'wait' (for an
+ * and install, reopening), 'restart' (start again onto the shell's new
+ * code), 'launch' (open the game), or 'wait' (for an
  * answer, a download, or the player). Detection runs at once - it is
  * local, and the player can choose while an update downloads. The install
  * waits while the player is choosing their files: the folder picked
@@ -391,6 +400,7 @@ function nextStep(s) {
   if (s.setup.status === 'looking') return 'detect';
   // AUDIT INSTALL R2-A8: until the game's files are SET - the saved folder still being looked at included
   if (s.update.status === 'installing') return SETUP_DONE.has(s.setup.status) ? 'install' : 'wait';
+  if (s.update.status === 'restarting') return SETUP_DONE.has(s.setup.status) ? 'restart' : 'wait';
   if (s.launch === 'requested') return 'launch';
   return 'wait';
 }
@@ -663,6 +673,13 @@ function viewOf(s) {
       v.detail = 'Daggerfall Online closes and reopens by itself in a few seconds. Your saves, settings and game files stay where they are.';
       v.busy = true;
     }
+  } else if (u.status === 'restarting') {
+    v.progress = { percent: 100, label: 'Downloaded' };
+    v.status = `Restarting to v${u.version}`;
+    v.detail = SETUP_DONE.has(st.status)
+      ? 'Daggerfall Online closes and opens again by itself. Your saves, settings and game files stay where they are.'
+      : 'It restarts once your game files are set.';
+    v.busy = SETUP_DONE.has(st.status);
   } else if (u.status === 'downloading') {
     v.status = `Downloading v${u.version}`;
     v.detail = u.kind === 'game'

@@ -192,8 +192,8 @@
   {
     "name": "GPU-TRAIL-main-sender-unchecked",
     "file": "app/main.cjs",
-    "old": "  if (!gameWindow || gameWindow.isDestroyed() || e.sender !== gameWindow.webContents) return;\n",
-    "new": "",
+    "old": "  if (!gameWindow || gameWindow.isDestroyed() || e.sender !== gameWindow.webContents) return;\n  gpuTrail = trailFrom(trail);\n",
+    "new": "  gpuTrail = trailFrom(trail);\n",
     "tests": [
       "test/tooling/gputrail_crashlog.test.js"
     ],

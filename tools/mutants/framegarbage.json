@@ -205,8 +205,8 @@
   {
     "name": "FRAME-GARBAGE-the-walk-list-emptied-and-pushed-again",
     "file": "src/scenes/world.js",
-    "old": "pixelsInto(_pixelOrder, built, state.current.x, state.current.y);",
-    "new": "_pixelOrder.length = 0; for (const p of built.values()) { p._dist2 = (p.px - state.current.x) ** 2 + (p.py - state.current.y) ** 2; _pixelOrder.push(p); }",
+    "old": "nearestFirstInto(_pixelOrder, built, state.current.x, state.current.y);",
+    "new": "_pixelOrder.length = 0; for (const p of built.values()) { p._dist2 = (p.px - state.current.x) ** 2 + (p.py - state.current.y) ** 2; _pixelOrder.push(p); } _pixelOrder.sort((a, b) => a._dist2 - b._dist2);",
     "tests": ["test/scenes/worldframekept.test.js"]
   },
   {

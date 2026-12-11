@@ -20,6 +20,12 @@ packs** card. This page also holds the texture-mod door's laws, which every text
   (`src/systems/dfmodTextures.js` `setShippedDfmods`), beside the environment packs (Sands of the Alik'r, Snowfall).
   Its client fetches a picture when first drawn and decodes it at the texture detail in a worker
   (`vanillaEnhancedDecodeWorker.js`); without OffscreenCanvas in a worker it decodes on the page's thread.
+- In a build, each texture archive's pictures travel as one stored zip under `assets/`, named by its content's hash
+  (`scripts/shippedArtPacks.mjs`, grouped by `shippedArtPacks.js` `shippedArtPackKey`). The environment packs travel
+  the same way, and the loose pictures leave the build. The client fetches an archive's zip when one of its pictures
+  is first drawn, and holds read zips up to 8 MB (`PACKS_HELD_BYTES`). A boot in Daggerfall fetches 28 zips (9 MB) in
+  place of about 1,000 pictures (11 MB), and a returning player's browser keeps them. The dev server and node fetch
+  each picture alone.
 
 ### The door's load order
 
@@ -86,6 +92,9 @@ Departures:
 - `src/systems/dfmodTextures.js` - the door: `dfmodLoadOrder`, `groundSource`, `dfmodGroundLayers`, `setShippedDfmods`
 - `src/systems/vanillaEnhanced/vanillaEnhancedPack.js` - the shipped mods and their client
 - `src/systems/vanillaEnhanced/vanillaEnhanced.js` - the card's Classic and Vanilla Enhanced, the add-ons
+- `src/systems/vanillaEnhanced/shippedArtPacks.js` - the zip a picture travels in; `scripts/shippedArtPacks.mjs` builds
+  the zips
+- `test/systems/shippedartpacks.test.js` - the zips: the grouping, the build's packs and plugin, the client's reads
 - `tools/vanillaEnhancedVendor.mjs` - vendors and checks the pack
 - `test/systems/ve1_vanillaEnhanced.test.js` - load order, index, the ground's decision and set, hosts, card
 - `test/systems/ve4_vanillaEnhancedShipped.test.js` - the pack's files and proofs, shadowing, the real index slice by
