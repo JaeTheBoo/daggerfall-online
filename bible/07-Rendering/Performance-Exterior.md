@@ -92,6 +92,16 @@ cheap without changing the picture. The general laws and instruments are `Perfor
 - Grid promotions are built on the terrain worker (`src/world/terrain/terrainGenClient.js`, `generatePixelTerrain`).
 - The stream builds the ground underfoot, then what the camera faces, then the rest (`src/world/streamOrder.js`;
   `World-Arc.md`, Build order). The whole grid still takes as long, but the part on screen stands sooner.
+- While ground near the player or in view is still to be built, that land comes first (`src/scenes/landFirst.js`). From
+  the world's first frame the build slice is sized as under the Overworld, and never less than 12 ms
+  (`src/systems/buildBreather.js` `frameFitBudget`). A town's pixel publishes without waiting for its living warm, and
+  its people come out when the warm settles. The boats' preload and the road regions far from the player wait until the
+  land stands (`src/scenes/tamrielRoadsHost.js`). Then the held regions are laid one a frame, and the preload bakes one
+  hull's deck, name boards or stem a frame (`src/scenes/comeSailAway/comeSailAwayPool.js` `preload`): laid or baked
+  together, they would hold one frame for a quarter to a third of a second. The frame rate drops a little while the
+  land is owed; the gain is largest on a slow machine.
+- The frame's pixel walk is sorted again only when the built pixels or the player's pixel change
+  (`src/scenes/frameKept.js` `createNearestFirstWalk`, `BuiltPixels.revision` in `src/render/farRing.js`).
 - The grass field's slot count is swept once; the field survives the floating-origin shift; its rim is placed a slice a
   frame, each cell by a deadline set from the eye's own step, so cells are placed before the eye reaches them
   (`src/render/labGrass.js` `createGrassField`).

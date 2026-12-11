@@ -1,0 +1,135 @@
+[
+  {
+    "name": "LAND-FIRST-the-waiters-never-let-go",
+    "file": "src/scenes/landFirst.js",
+    "old": "      if (!isOwed && waiters.length) releaseWaiters();",
+    "new": "",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-let-go-while-owed",
+    "file": "src/scenes/landFirst.js",
+    "old": "      if (!isOwed && waiters.length) releaseWaiters();",
+    "new": "      if (waiters.length) releaseWaiters();",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-the-build-first-before-the-first-frame",
+    "file": "src/scenes/landFirst.js",
+    "old": "      return hasFramed && isOwed;",
+    "new": "      return isOwed;",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-no-longest-wait",
+    "file": "src/scenes/landFirst.js",
+    "old": "        longestWaitTimer ??= setTimer(releaseWaiters, LAND_FIRST_LONGEST_WAIT_MS);\n",
+    "new": "",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-the-builds-in-hand-unread",
+    "file": "src/world/streamOrder.js",
+    "old": "    return isLandInViewAmong(view, [building, queue]);",
+    "new": "    return isLandInViewAmong(view, [queue]);",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-every-pixel-in-view",
+    "file": "src/world/streamOrder.js",
+    "old": "      if (tierOf(view, pixel.px, pixel.py, ring) !== TIER_OUT_OF_VIEW) return true;",
+    "new": "      return true;",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-the-slice-floor-the-ordinary-slice",
+    "file": "src/systems/buildBreather.js",
+    "old": "    const least = overworld ? BUILD_SLICE_MS : BUILD_SLICE_LAND_OWED_MS;",
+    "new": "    const least = BUILD_SLICE_MS;",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-the-overworld-given-the-land-floor",
+    "file": "src/systems/buildBreather.js",
+    "old": "    const least = overworld ? BUILD_SLICE_MS : BUILD_SLICE_LAND_OWED_MS;",
+    "new": "    const least = BUILD_SLICE_LAND_OWED_MS;",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-the-revision-moved-only-with-the-changes",
+    "file": "src/render/farRing.js",
+    "old": "  set(k, v) { if (!this.has(k)) this.changes++; this.revision++; return super.set(k, v); }",
+    "new": "  set(k, v) { if (!this.has(k)) { this.changes++; this.revision++; } return super.set(k, v); }",
+    "tests": ["test/scenes/landfirst.test.js", "test/scenes/worldframekept.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-a-stale-walk-kept-past-a-write",
+    "file": "src/scenes/frameKept.js",
+    "old": "    if (revision !== undefined && revision === sortedRevision && x === sortedX && y === sortedY) return out;",
+    "new": "    if (revision !== undefined && x === sortedX && y === sortedY) return out;",
+    "tests": ["test/scenes/worldframekept.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-the-walk-kept-past-a-new-pixel",
+    "file": "src/scenes/frameKept.js",
+    "old": "    if (revision !== undefined && revision === sortedRevision && x === sortedX && y === sortedY) return out;",
+    "new": "    if (revision !== undefined && revision === sortedRevision) return out;",
+    "tests": ["test/scenes/worldframekept.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-no-region-held",
+    "file": "src/scenes/tamrielRoadsHost.js",
+    "old": "    return isLandOwedNow && !!playerNow && !isRegionNearPlayer(region, playerNow);",
+    "new": "    return false;",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-held-regions-never-laid",
+    "file": "src/scenes/tamrielRoadsHost.js",
+    "old": "      if (heldRegions.length) layHeldRegions();\n",
+    "new": "",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-the-held-left-out-of-pending",
+    "file": "src/scenes/tamrielRoadsHost.js",
+    "old": "    pending: () => (roadsClient?.pending() ?? 0) + heldRegions.length,",
+    "new": "    pending: () => roadsClient?.pending() ?? 0,",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-the-reach-without-the-apron",
+    "file": "src/scenes/tamrielRoadsHost.js",
+    "old": "  return player.x >= region.gx - ROADS_NEAR_REACH && player.x < region.core.x1 + REGION_APRON + ROADS_NEAR_REACH &&",
+    "new": "  return player.x >= region.gx - ROADS_NEAR_REACH && player.x < region.core.x1 + ROADS_NEAR_REACH &&",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-the-town-people-never-held",
+    "file": "src/scenes/world.js",
+    "old": "      if (!p.population || p.peopleWaiting) continue;",
+    "new": "      if (!p.population) continue;",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-the-boats-preload-at-once",
+    "file": "src/scenes/world.js",
+    "old": "    landFirst.whenLandStands().then(() => csa.preload());",
+    "new": "    csa.preload();",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-the-decks-baked-in-one-frame",
+    "file": "src/scenes/comeSailAway/comeSailAwayPool.js",
+    "old": "hull++) { await waitFrame(); deckOf(hull, 0); }",
+    "new": "hull++) deckOf(hull, 0);",
+    "tests": ["test/scenes/landfirst.test.js"]
+  },
+  {
+    "name": "LAND-FIRST-every-held-region-laid-in-one-frame",
+    "file": "src/scenes/tamrielRoadsHost.js",
+    "old": "      else if (!isLandOwedNow && !isFarRegionLaid) {",
+    "new": "      else if (!isLandOwedNow) {",
+    "tests": ["test/scenes/landfirst.test.js"]
+  }
+]

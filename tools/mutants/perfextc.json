@@ -917,8 +917,8 @@
   {
     "name": "PERF-EXT24-review-awaited-is-inferred-from-an-idle-pump-again",
     "file": "src/scenes/world.js",
-    "old": "awaited: _awaitedBuilds > 0, overworld: !!travelView?.active }),",
-    "new": "awaited: _streamSince == null, overworld: !!travelView?.active }),",
+    "old": "awaited: _awaitedBuilds > 0, overworld: !!travelView?.active, landOwed: landFirst.isBuildFirst }),",
+    "new": "awaited: _streamSince == null, overworld: !!travelView?.active, landOwed: landFirst.isBuildFirst }),",
     "tests": [
       "test/systems/buildslice.test.js"
     ]

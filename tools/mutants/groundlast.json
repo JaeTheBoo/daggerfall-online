@@ -29,7 +29,7 @@
  {
   "name": "NEAR-FIRST-the-walk-is-insertion-order-again",
   "file": "src/scenes/world.js",
-  "old": "    _pixelOrder.sort(byDist2);\n    const framePixelWalk = () => {   // PERF-V8\n    for (const p of _pixelOrder) {",
+  "old": "    const framePixelWalk = () => {   // PERF-V8\n    for (const p of _pixelOrder) {",
   "new": "    const framePixelWalk = () => {   // PERF-V8\n    for (const p of built.values()) {",
   "tests": [
    "test/render/perf2.test.js"
@@ -37,11 +37,11 @@
  },
  {
   "name": "NEAR-FIRST-the-order-is-far-first",
-  "file": "src/scenes/world.js",
-  "old": "    _pixelOrder.sort(byDist2);",
-  "new": "    _pixelOrder.sort((a, b) => byDist2(b, a));",
+  "file": "src/scenes/frameKept.js",
+  "old": "    out.sort(byDistanceSquared);",
+  "new": "    out.sort((a, b) => byDistanceSquared(b, a));",
   "tests": [
-   "test/render/perf2.test.js"
+   "test/scenes/worldframekept.test.js"
   ]
  }
 ]

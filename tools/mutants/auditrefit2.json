@@ -420,7 +420,7 @@
   {
     "name": "A2-plaque-unprimed",
     "file": "src/scenes/comeSailAway/comeSailAwayPool.js",
-    "old": "      for (let hull = 0; hull < HULL_NAMES.length; hull++) plaques.prime(hull);\n",
+    "old": "      for (let hull = 0; hull < HULL_NAMES.length; hull++) { await waitFrame(); plaques.prime(hull); }\n",
     "new": "",
     "tests": [
       "test/systems/naval/shipplaque.test.js",
