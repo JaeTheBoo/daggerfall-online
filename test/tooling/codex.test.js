@@ -23,9 +23,7 @@ const CLI_PATH = resolve(MODULE_ROOT, 'tools/codex/cli.mjs');
 const MCP_PATH = resolve(MODULE_ROOT, 'tools/codex/mcp.mjs');
 
 function findTestRepoRoot() {
-  const candidates = [process.env.DFO_ROOT, process.env.BUNNYFALL_ROOT, MODULE_ROOT, resolve(process.cwd())].filter(
-    Boolean,
-  );
+  const candidates = [process.env.DFO_ROOT, MODULE_ROOT, resolve(process.cwd())].filter(Boolean);
   for (const c of candidates) {
     if (isGameRepo(c)) return resolve(c);
   }
@@ -91,16 +89,13 @@ test('resolveRoot fails explicitly outside a repository when DFO_ROOT is unset',
   const outside = mkdtempSync(join(tmpdir(), 'codex-empty-'));
   const prevCwd = process.cwd();
   const prevEnv = process.env.DFO_ROOT;
-  const prevAlias = process.env.BUNNYFALL_ROOT;
   try {
     delete process.env.DFO_ROOT;
-    delete process.env.BUNNYFALL_ROOT;
     process.chdir(outside);
     assert.throws(() => resolveRoot(), /Could not locate the game repository/);
   } finally {
     process.chdir(prevCwd);
     if (prevEnv !== undefined) process.env.DFO_ROOT = prevEnv;
-    if (prevAlias !== undefined) process.env.BUNNYFALL_ROOT = prevAlias;
     rmSync(outside, { recursive: true, force: true });
   }
 });

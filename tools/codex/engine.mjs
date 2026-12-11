@@ -66,12 +66,11 @@ export function resolveRoot(explicitRoot) {
     if (parent === dir) break;
     dir = parent;
   }
-  const envName = process.env.DFO_ROOT ? 'DFO_ROOT' : 'BUNNYFALL_ROOT';
-  const envValue = process.env.DFO_ROOT || process.env.BUNNYFALL_ROOT;
+  const envValue = process.env.DFO_ROOT;
   if (envValue) {
     const envRoot = resolve(envValue);
     if (existsSync(envRoot)) return envRoot;
-    throw new Error(`${envName} does not exist: ${envRoot}`);
+    throw new Error(`DFO_ROOT does not exist: ${envRoot}`);
   }
   throw new Error(
     `Could not locate the game repository from "${process.cwd()}". Run inside a checkout, pass --root <path>, or set DFO_ROOT.`,
@@ -84,7 +83,7 @@ export function resolveAllowedRoot(candidate, defaultRoot, allowedRoots) {
   if (!existsSync(abs) || !isGameRepo(abs)) {
     throw new Error(`Target root is not a valid game repository: ${abs}`);
   }
-  const envList = (process.env.DFO_ALLOWED_ROOTS ?? process.env.BUNNYFALL_ALLOWED_ROOTS ?? '')
+  const envList = (process.env.DFO_ALLOWED_ROOTS ?? '')
     .split(/[;,]/)
     .map((s) => s.trim())
     .filter(Boolean)
