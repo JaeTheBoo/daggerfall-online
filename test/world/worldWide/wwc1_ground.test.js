@@ -93,11 +93,11 @@ test('WW-C1 one slot law: a read province pixel stands its richness times its cl
   assert.equal(treeSlots({ x: jx, y: jy, climate: C.Rainforest, region: regionOfTheatre(6), confirmed: true }), JUNGLE_TREE_SLOTS);
   // what the law stands is what it counts
   for (const kind of ['tree', 'herb', 'vein', 'boulder']) {
-    for (const [region, x, y] of [[HIGH_ROCK, HX, HY], [CYRODIIL_REGION, CX, CY]]) {
-      const p = { x, y, day: TODAY, climate: W, region, confirmed: true };
+    for (const [region, x, y, climate] of [[HIGH_ROCK, HX, HY, W], [CYRODIIL_REGION, CX, CY, W], [SKYRIM, SX, SY, C.Mountain]]) {
+      const p = { x, y, day: TODAY, climate, region, confirmed: true };
       const stood = kind === 'tree' ? trees(p) : kind === 'herb' ? herbPatches(p) : kind === 'vein' ? veins(p) : boulders(p);
-      if (kind !== 'tree') assert.equal(stood.length, at(kind, region, true, W, x, y), `${kind}: every slot stands`);
-      assert.ok(stood.every((n) => n.slot < at(kind, region, true, W, x, y)));
+      if (kind !== 'tree') assert.equal(stood.length, at(kind, region, true, climate, x, y), `${kind}: every slot stands`);
+      assert.ok(stood.every((n) => n.slot < at(kind, region, true, climate, x, y)));
     }
   }
 });

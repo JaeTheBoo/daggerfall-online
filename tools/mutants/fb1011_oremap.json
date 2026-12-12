@@ -37,15 +37,6 @@
     ]
   },
   {
-    "name": "ORE-MAP-g-the-stood-pixel-left-on-its-old-word",
-    "file": "src/scenes/gatherHost.js",
-    "old": "return book.askPixels(list).then((changed) => { for (const c of changed ?? []) restandAt(c.x, c.y); return changed; });",
-    "new": "return book.askPixels(list).then((changed) => changed);",
-    "tests": [
-      "test/ui/fb1011_oremap.test.js"
-    ]
-  },
-  {
     "name": "ORE-MAP-h-the-card-never-asked",
     "file": "src/ui/heldMap.js",
     "old": "    const ore = readTip(this.deps.oreAt?.(px, py, () => this._refreshTip()) ?? null, { linesMax: ORE_TIP_LINES_MAX });",

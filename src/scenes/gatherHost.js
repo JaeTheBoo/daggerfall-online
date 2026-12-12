@@ -1339,12 +1339,6 @@ export function createGatherHost(deps) {
     /** For the pins and the compass: what stands, and the target. */
     get target() { return target; },
     nodesOf: (px, py) => stood.get(pixelKey(px, py))?.nodes ?? [],
-    /** ORE-MAP: the witnesses asked after pixels another reader wants (the held map's ore card - ui/oreMapTip.js) through
-     *  the one book, and any of them this host stands stood again on the answer, as its own ask in tick() does - a pixel
-     *  the book heard first for the map would otherwise never be wanted by that ask, and stand on yesterday's word. */
-    askPixels(list) {
-      return book.askPixels(list).then((changed) => { for (const c of changed ?? []) restandAt(c.x, c.y); return changed; });
-    },
     /** Every stood node of a kind, with its world place (the Prospector's compass - PROF0 3.3).
      *  @param {string} kindId @param {(n: any) => boolean} [pred] */
     stoodOf(kindId, pred = () => true, near = null) {

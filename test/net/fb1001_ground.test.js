@@ -172,6 +172,10 @@ test('GROUND-MIDNIGHT: a pixel confirmed yesterday and today, streamed across 00
   const s = await standService({ PROFESSIONS_OPEN: 'on' });
   await witness(s, 'pixel', `${px},200`, 3);
   const { book } = await bookOf(s, 'Mac');
+  // the pixels each of the host's reads says changed
+  const toldChanged = [];
+  const askPixels = book.askPixels.bind(book);
+  book.askPixels = async (...asked) => { const changed = await askPixels(...asked); toldChanged.push(...changed.map((p) => `${p.x},${p.y}`)); return changed; };
   setForagingHost({ world: wild });
   try {
     const built = new Map([[`${px},200`, entryOf(px, [D, D + 1])]]);
@@ -180,10 +184,12 @@ test('GROUND-MIDNIGHT: a pixel confirmed yesterday and today, streamed across 00
     host.onBuilt(built.get(`${px},200`)); await settle();
     for (let i = 0; i < 2; i++) { _ms += 5_001; host.tick(0.016); await settle(); }
     assert.equal(book.pixel(px, 200)?.state, 'confirmed', 'day D: confirmed');
+    toldChanged.length = 0;
     _ms = ((D + 1) * DAY + 1) * 1000;   // past midnight: the host's turn
     host.tick(0.016); await settle();
     for (let i = 0; i < 3; i++) { _ms += 5_001; host.tick(0.016); await settle(); }
     assert.equal(book.pixel(px, 200)?.state, 'confirmed', 'day D + 1: confirmed');
+    assert.ok(toldChanged.includes(`${px},200`), 'the day\'s read says it changed from yesterday\'s word');
     const node = host.nodesOf(px, 200).find((n) => n.what === 'vein' && n.slot === k);
     assert.deepEqual([node.material, node.tier], [confirmed.material, confirmed.tier], 'the host stands today\'s confirmed draw - not the unconfirmed Iron');
     host.dispose();

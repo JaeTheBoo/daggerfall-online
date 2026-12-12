@@ -261,6 +261,7 @@ test('PROF1 law: a region\'s writs ask what its ground grows in the season - tie
   const writs = courtWrits(20000, DAGGERFALL, 12, herbsOf(confirmed));
   assert.equal(writs.length, 12);
   assert.equal(writs[0].tier, 3, 'the day\'s first: the highest the herbs reach');
+  for (let day = 20001; day < 20031; day++) assert.equal(courtWrits(day, DAGGERFALL, 4, herbsOf(confirmed))[0].tier, 3, `day ${day}'s first`);
   for (const w of writs) {
     const m = confirmed.find((x) => x.material === w.material);
     assert.ok(m && m.tier === w.tier);

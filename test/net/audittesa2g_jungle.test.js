@@ -61,7 +61,7 @@ test('AUDIT TESA II J5: where a jungle zone may stand is the zones\' own - every
   assert.equal(theatreOfRegion(CYRODIIL_REGION), 9);
 });
 
-test('AUDIT TESA II J5 the service: a jungle word on ground no jungle zone can stand is refused; the judge\'s jungle stands the jungle\'s trees, unread ground its climate\'s; a word against the judge\'s is refused (mutants: the service blind to the word; no ground check; the judge\'s word unread)', async () => {
+test('AUDIT TESA II J5 the service: a jungle word on ground no jungle zone can stand is refused; the judge\'s jungle stands the jungle\'s trees, unread ground its climate\'s; a word against the judge\'s is refused, and with no reading one against the witnesses\' (mutants: the service blind to the word; no ground check; the judge\'s word unread; the witnesses\' jungle unread)', async () => {
   // the judge reads one pixel, the jungle's, and no other
   const judge = fakeJudge((x, y) => (x === CX + 1 && y === CY ? { climate: R, region: CYRODIIL_REGION, jungle: true } : null));
   const s = await standService({ PROFESSIONS_OPEN: 'on', ...judgeBound(judge) });
@@ -84,6 +84,12 @@ test('AUDIT TESA II J5 the service: a jungle word on ground no jungle zone can s
     assert.equal(r.error, undefined, JSON.stringify(r));
     assert.equal(r.ok, true, 'the jungle\'s last tree on read jungle ground');
     assert.equal((await ask(CX + 1, CY, 0, { jungle: false }, 'audj5-0005')).error, 'prof-pixel', 'a word against the judge\'s refused');
+    // a pixel the judge cannot read, three witnesses saw with no jungle: the word is theirs to refuse
+    for (const name of ['Ada', 'Bram', 'Cass']) {
+      const witness = await s.registered(name);
+      raw.prepare('INSERT INTO world_witness (kind, key, account, report, region, at) VALUES (?, ?, ?, ?, ?, ?)').run('pixel', pixelKey(CX + 2, CY), witness.id, pixelReport(R, CYRODIIL_REGION), CYRODIIL_REGION, NOW - 3600);
+    }
+    assert.equal((await ask(CX + 2, CY, 0, {}, 'audj5-0006')).error, 'prof-pixel', 'unread, a word against the witnesses\' refused');
     const witnessed = raw.prepare('SELECT report FROM world_witness WHERE key = ? AND account = ?').get(pixelKey(CX + 1, CY), w.id);
     assert.equal(witnessed?.report, pixelReport(R, CYRODIIL_REGION, true), 'the harvest witnessed the word with the ground');
   } finally { Date.now = realNow; }

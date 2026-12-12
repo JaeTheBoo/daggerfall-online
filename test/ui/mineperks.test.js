@@ -20,8 +20,8 @@ import { createGatherHost, GROUP_REFRESH_MS, NODE_MARK_M, NODE_MARK_MAX, MARK_WA
 import { mineKind, mineNodeName, MINE_MARKS, PROSPECT_M, PROSPECT_DEEP_M, PROSPECT_REACH, DEEP_DELVER_M } from '../../src/scenes/mineHost.js';
 import { setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
 import { CLIMATES, LOCATION_TYPES } from '../../src/formats/mapsFile.js';
-import { CLIMATES as C } from '../../src/formats/mapsTables.js';
-import { veins, boulders, nodeKey, dveinKey, utcDayOfMs, UNCONFIRMED_VEIN_TIER, dungeonVein, DUNGEON_GEM } from '../../src/net/nodeLaw.js';
+import { CLIMATES as C, regionOfTheatre } from '../../src/formats/mapsTables.js';
+import { veins, vein, nodeCount, boulders, nodeKey, dveinKey, utcDayOfMs, UNCONFIRMED_VEIN_TIER, dungeonVein, DUNGEON_GEM } from '../../src/net/nodeLaw.js';
 import { HEIGHTMAP_DIMENSION, TERRAIN_SIZE } from '../../src/world/terrain/terrainSampler.js';
 import { nodeMarkCss, MOTHERLODE_MARK_CSS } from '../../src/ui/nodeMarks.js';
 import { SURVEYOR, specOk, specOf, SPECIALISATIONS, DEEP_DELVER_MULT, minedMaterial, xpForRank } from '../../src/net/professionLaw.js';
@@ -241,7 +241,7 @@ const veinsOver = (region, p) => {
   return out;
 };
 
-test('MINE-PERKS the Surveyor\'s law: on read ground their own veins roll each rare ore at twice its chance, the rest of the draw unmoved; on unread ground their word adds nothing (mutants: surveyed unread; the chance not doubled)', () => {
+test('MINE-PERKS the Surveyor\'s law: on read ground their own veins roll each rare ore at twice its chance, the rest of the draw unmoved; on unread ground their word adds nothing (mutants: surveyed unread; the chance not doubled; their unread ground rich)', () => {
   const WAYREST = 23;
   for (const draw of regionalDraws('vein', C.Mountain, WAYREST)) {
     const surveyed = regionalDraws('vein', C.Mountain, WAYREST, true).find((d) => d.material === draw.material);
@@ -257,6 +257,8 @@ test('MINE-PERKS the Surveyor\'s law: on read ground their own veins roll each r
     if (everyone[i].regional) assert.equal(v.regional, true, 'a rare vein of everyone\'s is rare for them');
   });
   assert.deepEqual(veinsOver(MARCH, { confirmed: false, surveyed: true }), veinsOver(MARCH, { confirmed: false }), 'unread ground: the same capped draw');
+  // nor a province's richness: unread Skyrim stands the Mountain's twelve for a Surveyor too
+  assert.equal(vein({ x: 1900, y: -600, day: 20500, slot: nodeCount(C.Mountain, 'vein'), climate: C.Mountain, region: regionOfTheatre(3), confirmed: false, surveyed: true }), null);
 });
 
 test('MINE-PERKS the Surveyor\'s stand: the client stands their veins as the service rolls them - and a choice made mid-session stands the pixel again (mutants: the spec unread at the stand; the restand key without Mining\'s)', async () => {
