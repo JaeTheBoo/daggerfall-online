@@ -859,6 +859,13 @@ zones (`game-server/src/groundJudge.js`). `region` is null at sea. A thread with
 continent for a pixel past the Bay, answers `{ ok: false, why: 'files' }`. The service reaches the judge through its
 own `JUDGE` binding (`ACCOUNT_JUDGE_URL`).
 
+**A region's land and the day's Motherlodes.** The service asks the same door `{ k: 'land', region }` and
+`{ k: 'lodes', day }`, with no save (`src/net/realm/landLaw.js`). The judge reads the continent's maps once a thread,
+every eighth pixel each way, by region and climate (`game-server/src/landJudge.js`). `land` answers
+`{ ok: true, climates }`, the climates the region stands on, for its Court writs. `lodes` answers `{ ok: true, sites }`,
+the day's three Motherlode sites on mountains and deserts, picked by `src/net/motherlodeLaw.js` `motherlodeSites`. A
+thread that has not installed the continent answers `{ ok: false, why: 'files' }`.
+
 **How it judges** (`actVerdict.js`). The save is restored onto a fresh sheet, as a seat's record is
 (`character.js` `restoredSheet`): an online character, as its page is, with its own powers counted. The rule runs on
 the sheet, and the sheet is saved again. An act answers its own fields alone, and a boot every server field. The

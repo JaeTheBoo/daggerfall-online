@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { standService, T0 } from '../accountDb.mjs';
-import { herbPatches, nodeKey, utcDayOfMs, pixelKey } from '../../src/net/nodeLaw.js';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
+import { herbPatches, nodeKey, utcDayOfMs, pixelKey, regionWritTable, daySeason } from '../../src/net/nodeLaw.js';
 import { herbKey, rankOfXp, writXp, STORES_MAX, COURT_WRITS_PER_DAY, RESPEC, xpForRank, SPEC_TRIAL_S, PROF_OPS_MAX, PROF_OPS_WINDOW_S } from '../../src/net/professionLaw.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -47,7 +48,10 @@ const harvestBody = (who, p, extra = {}) => ({
   climate: p.climate ?? WOODS, region: ANTICLERE, act: { clean: false, bruised: false }, at: _now - 2, rid: rid(), ...extra,
 });
 async function stand(extra = {}) {
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...extra });
+  /** Whether the judge reads the land yet: Anticlere woodland once it does, every other region none. */
+  const land = { read: false };
+  const judge = fakeJudge(() => null, { land: (region) => (land.read ? (region === ANTICLERE ? [WOODS] : []) : null) });
+  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...judgeBound(judge), ...extra });
   const raw = s.env.DB._raw;
   const age = (who, days) => raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(_now - days * DAY, who.id);
   const stores = (who, material) => raw.prepare("SELECT origin, qty FROM prof_stores WHERE player = ? AND char_id = ? AND material = ? ORDER BY origin").all(who.id, who.character, material)
@@ -57,7 +61,7 @@ async function stand(extra = {}) {
   const xpOf = (who, prof = 'herbalism') => Number(raw.prepare('SELECT xp FROM prof_tracks WHERE player = ? AND char_id = ? AND profession = ?').get(who.id, who.character, prof)?.xp ?? 0);
   const setXp = (who, xp, prof = 'herbalism') => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, ?)
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp`).run(who.id, who.character, prof, xp, _now);
-  return { ...s, raw, age, stores, give, xpOf, setXp };
+  return { ...s, raw, land, age, stores, give, xpOf, setXp };
 }
 
 // ─── THE WALL AND THE SWITCH ─────────────────────────────────────────
@@ -246,36 +250,35 @@ test('PROF1 service: withdraw to pack - bought units first, own kept for writs; 
 
 // ─── COURT WRITS ─────────────────────────────────────────────────────
 
-async function witnessed(s, region = ANTICLERE) {
-  const w = await s.seated(`Wit${region}`);
-  s.age(w, 8);
-  await s.call('/v1/prof/harvest', harvestBody(w, patchOfTier(1), { region }), w.secret);
-  return w;
-}
+/** The judge reads the land from now on. */
+const landRead = (s) => {
+  s.land.read = true;
+};
 
-test('PROF1 service: Court writs - a region posts none until its ground is witnessed, then six (a small server), written down for the day; each asks what the ground grows', async () => {
+test('PROF1 service: Court writs - a region posts none until the judge reads its land, then six (a small server), written down for the day; each asks what the land holds, read in full (mutants: the land read as unwitnessed ground; the judge unasked)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   const list = async () => (await s.call('/v1/writs/list', { character: mac.character, region: ANTICLERE }, mac.secret)).body;
   assert.deepEqual((await list()).writs, []);
   assert.equal(s.raw.prepare('SELECT COUNT(*) AS n FROM writ_days').get().n, 0, 'nothing written down - a later read posts');
-  await witnessed(s);
+  landRead(s);
   const l = await list();
   assert.equal(l.writs.length, 6);
   assert.equal(l.endsAt, (utcDay(_now) + 1) * DAY);
+  const table = regionWritTable(ANTICLERE, [{ climate: WOODS, confirmed: true }], daySeason(utcDay(_now)));
   for (const w of l.writs) {
-    assert.match(w.material, /^(p1:|metal:|stone:)/, 'Anticlere is a Breton region: northern plants; PROF2: the ground\'s metal and stone beside them');
+    assert.ok(table.some((m) => m.material === w.material && m.tier === w.tier), `${w.material} at tier ${w.tier}: what Anticlere's woodland holds`);
     assert.equal(w.qty % 10, 0);
     assert.equal(w.state, 'open');
-    assert.ok(w.tier <= 2, 'an unconfirmed pixel\'s ground asks tiers 1-2 only');
   }
+  assert.ok(l.writs[0].tier > 2, 'the land read in full: the day\'s first asks past tier 2');
   assert.deepEqual((await list()).writs, l.writs, 'the day\'s writs never change under the players');
   assert.deepEqual((await s.call('/v1/writs/list', { character: mac.character, region: 71 }, mac.secret)).body, { error: 'bad-region' });   // PIN MOVED (WW7-5): past the world's regions
 });
 
 test('PROF1 service: a Court writ taken - filled whole from the Stores (bought first), the pay struck as a `writ` line, twice the pay in Herbalism XP, the Renown credited; asked twice it is one; another\'s is taken; three a day', async () => {
   const s = await stand();
-  await witnessed(s);
+  landRead(s);
   const mac = await s.seated('Mac');
   const ann = await s.seated('Ann');
   const l = (await s.call('/v1/writs/list', { character: mac.character, region: ANTICLERE }, mac.secret)).body;
@@ -318,7 +321,7 @@ test('PROF1 service: a Court writ taken - filled whole from the Stores (bought f
 
 test('RENOWN-CHAR a Court writ\'s Renown is the delivering character\'s own track - onto the one it has, another character of the account untouched; at the tracks\' bound a character with none is filled and paid, and given no track (mutants: the writ paid onto no track; the first track never made; the bound unread)', async () => {
   const s = await stand();
-  await witnessed(s);
+  landRead(s);
   const mac = await s.seated('Mac');
   const [w1, w2] = (await s.call('/v1/writs/list', { character: mac.character, region: ANTICLERE }, mac.secret)).body.writs;
   const track = (id) => s.raw.prepare('SELECT xp FROM renown_tracks WHERE player = ? AND char_id = ?').get(mac.id, id)?.xp ?? null;
@@ -346,7 +349,7 @@ test('RENOWN-CHAR a Court writ\'s Renown is the delivering character\'s own trac
 
 test('PROF1 service: a Court writ raced - one account fills it between another\'s read and its UPDATE; the UPDATE refuses the second, who keeps its Stores', async () => {
   const s = await stand();
-  await witnessed(s);
+  landRead(s);
   const mac = await s.seated('Mac');
   const ann = await s.seated('Ann');
   const w = (await s.call('/v1/writs/list', { character: mac.character, region: ANTICLERE }, mac.secret)).body.writs[0];
@@ -378,7 +381,7 @@ test('PROF1 service: a Court writ raced - one account fills it between another\'
 
 test('PROF1 service: a writ refused - short Stores, no such writ, the Marks shut, yesterday\'s', async () => {
   const s = await stand();
-  await witnessed(s);
+  landRead(s);
   const mac = await s.seated('Mac');
   const l = (await s.call('/v1/writs/list', { character: mac.character, region: ANTICLERE }, mac.secret)).body;
   const w = l.writs[0];

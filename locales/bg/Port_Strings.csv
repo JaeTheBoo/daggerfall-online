@@ -7402,7 +7402,7 @@ prof.witness.far,"Засвидетелствана земя - приближи, 
 prof.witness.hide,"Скрий засвидетелстваната земя"
 prof.witness.key,"Земя"
 prof.witness.legend,"Засвидетелствана земя"
-prof.witness.show,"Покажи засвидетелстваната земя, където се появяват Големите жили"
+prof.witness.show,"Покажи засвидетелстваната земя"
 prof.work.aGuild,"Гилдия"
 prof.work.budget,"Бюджетът ви за заповеди тази седмица: остават {left} от {budget}."
 prof.work.busy,"Един момент"

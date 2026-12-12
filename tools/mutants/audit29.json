@@ -109,13 +109,14 @@
     ]
   },
   {
-    "name": "AUDIT29-A11-a-region-by-its-reports-alone",
-    "file": "server-account/src/professions.js",
-    "old": "    AND key IN (SELECT key FROM world_witness WHERE kind = 'pixel' AND region = ?)`).bind(region).all();",
-    "new": "    AND region = ?`).bind(region).all();",
+    "name": "AUDIT29-A11-a-region-by-another-regions-land",
+    "file": "server-account/src/judgedLand.js",
+    "old": "  const kept = keptLand.get(region);",
+    "new": "  const kept = keptLand.values().next().value;",
     "tests": [
       "test/net/audit29_service.test.js"
-    ]
+    ],
+    "note": "the first region asked stands for every region: Daggerfall's land is read for Anticlere"
   },
   {
     "name": "AUDIT29-A14-the-harvest-xp-offered",

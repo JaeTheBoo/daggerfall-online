@@ -112,17 +112,17 @@ settlements (auctions, writs, contracts, the seats' Turning, the day's Motherlod
 hour the sweeps and retention (rate windows, idle sessions, old invitations). The reads still settle on their own path,
 so a read never answers from a world the clock has not caught up with. Act receipts, `world_witness` and guests with no session are not pruned.
 
-**Kept reads.** Some hot reads are kept in the isolate instead of asked every time: a region's witnessed ground
-(`server-account/src/professions.js`), and the seats' facts, which the minute's clock keeps in one row
+**Kept reads.** Some hot reads are kept in the isolate instead of asked every time: a region's land as the game
+server's judge reads it (`server-account/src/judgedLand.js`), kept for the isolate's life because the map does not
+change, and the seats' facts, which the minute's clock keeps in one row
 (`server-account/src/townSeats.js`). That row answers for `SEAT_FACTS_FRESH_S` (half an hour), so a clock that fails
 in an overload does not send every isolate to read every seat row.
 
-**The day's writs, posted by the clock** (`server-account/src/professions.js` `postDayWrits`, migration 0213). Each
-minute the clock posts today's writs for up to `WRITS_CLOCK_REGIONS` (eight) regions that posted writs the day before.
-A writ table needs only each climate a region stands on and whether any such pixel is confirmed. So the day's first
-scan of a region's pixel reports keeps that short list in `region_ground_days`, and every isolate reads that row
-instead of scanning again. A board read that comes before the clock posts its region's writs itself, as before. A
-region with no ground keeps no row, so it posts the moment its ground is witnessed.
+**The day's writs, posted by the clock** (`server-account/src/professions.js` `postDayWrits`). Each minute the clock
+posts today's writs for up to `WRITS_CLOCK_REGIONS` (eight) regions that posted writs the day before. A writ table
+needs only the climates a region stands on, which the isolate keeps (Kept reads). A board read that comes before the
+clock posts its region's writs itself. A region the judge has not answered for posts nothing, and the next read asks
+again.
 
 **The confirmed ground, kept** (`server-account/src/groundConfirmed.js`, migration 0212). A pixel is confirmed once,
 by the first answer three accounts give, and stays confirmed. So `ground_confirmed` keeps one row a confirmed pixel:
@@ -136,15 +136,15 @@ with its account stays: the confirmed answer stands.
 pixel reads as confirmed: its confirmed answer stands, and every reader treats the two alike. While the fill runs, both
 read the pixel's reports.
 
-**The day's Motherlodes pick** (`server-account/src/motherlodes.js`). Only the clock picks the day, from the
-`ground_confirmed` rows confirmed before the day began. A read before the pick answers no Motherlodes. While the day
-or its tiles are not kept, the minute's job reads their marks each minute but tries the pick only every
+**The day's Motherlodes pick** (`server-account/src/motherlodes.js`). Only the clock picks the day: it asks the game
+server's judge for the day's sites and keeps them under the day's mark. A day the judge does not answer keeps nothing,
+and the clock asks again at its next try. A read before the pick answers no Motherlodes. While the day or its tiles
+are not kept, the minute's job reads their marks each minute but tries the pick and the tiles only every
 `LODE_CLOCK_EVERY_MIN` (five) minutes, and only once the fill is done.
 
-**The held map's ground in tiles** (`server-account/src/witnessTiles.js`). The day's Motherlodes pick already reads
-every pixel confirmed before the day began, and its batch lays them as 64-pixel tiles keyed by the world pixel,
-dropping earlier days' (`server-account/migrations/0207_witness_tiles.sql`). A day picked before its tiles is laid by
-the minute's job with one read of its own. The map's read, `POST /v1/prof/ground`, names up to `WITNESS_TILES_ASK`
+**The held map's ground in tiles** (`server-account/src/witnessTiles.js`). The minute's job reads every pixel
+confirmed before the day began once, and lays them as 64-pixel tiles keyed by the world pixel, dropping earlier days'
+(`server-account/migrations/0207_witness_tiles.sql`). The map's read, `POST /v1/prof/ground`, names up to `WITNESS_TILES_ASK`
 (64) tiles: two primary-key reads in one round trip, on a replica, and a busy read. It never touches `world_witness`.
 Before the day is laid it says so, and the client asks again later. A laying statement binds at most
 `TILES_LAID_CHARS` characters of pixels.

@@ -66,10 +66,10 @@
     ]
   },
   {
-    "name": "PROF2b-law-rich-unread",
+    "name": "PROF2b-law-climates-unread",
     "file": "src/net/motherlodeLaw.js",
-    "old": "const pool = (rich.length >= MOTHERLODES_A_DAY ? rich : all).slice();",
-    "new": "const pool = all.slice();",
+    "old": " && MOTHERLODE_CLIMATES.includes(pixel.climate);",
+    "new": ";",
     "tests": [
       "test/net/prof2b_motherlode.test.js"
     ]
@@ -77,11 +77,31 @@
   {
     "name": "PROF2b-law-order-unread",
     "file": "src/net/motherlodeLaw.js",
-    "old": "\n    .sort((a, b) => a.y - b.y || a.x - b.x);",
-    "new": ";",
+    "old": ".filter(lodeGroundOk).sort((a, b) => a.y - b.y || a.x - b.x),",
+    "new": ".filter(lodeGroundOk),",
     "tests": [
       "test/net/prof2b_motherlode.test.js"
     ]
+  },
+  {
+    "name": "PROF2b-law-regions-order-unread",
+    "file": "src/net/motherlodeLaw.js",
+    "old": "\n    .sort((a, b) => a.region - b.region);",
+    "new": ";",
+    "tests": [
+      "test/net/prof2b_motherlode.test.js"
+    ],
+    "note": "the day's regions by the order the land came in: two readers of one land pick apart"
+  },
+  {
+    "name": "PROF2b-law-region-twice",
+    "file": "src/net/motherlodeLaw.js",
+    "old": "= grounds.splice(pickOf(unit(day, k, 0), grounds.length), 1);",
+    "new": "= [grounds[pickOf(unit(day, k, 0), grounds.length)]];",
+    "tests": [
+      "test/net/prof2b_motherlode.test.js"
+    ],
+    "note": "two of the day's three in one region"
   },
   {
     "name": "PROF2b-law-home-unread",

@@ -7402,7 +7402,7 @@ prof.witness.far,"Засвидетельствованная земля - при
 prof.witness.hide,"Скрыть засвидетельствованную землю"
 prof.witness.key,"Земля"
 prof.witness.legend,"Засвидетельствованная земля"
-prof.witness.show,"Показать засвидетельствованную землю, где появляются Главные жилы"
+prof.witness.show,"Показать засвидетельствованную землю"
 prof.work.aGuild,"Гильдия"
 prof.work.budget,"Ваш бюджет заказов на эту неделю: осталось {left} из {budget}."
 prof.work.busy,"Минутку"

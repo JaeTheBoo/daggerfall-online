@@ -80,12 +80,13 @@ export function withSettingsDoor(plan, door) {
   return { ...plan, services: { ...plan.services, SETTINGS_DOOR: SETTINGS_DOOR_SERVICE } };
 }
 
-/** The game server's judge, bound as JUDGE (server-account/src/pixelGround.js). */
+/** The game server's judge, bound as JUDGE (server-account/src/judgeAsk.js). */
 export const JUDGE_SERVICE = 'dfo-judge';
 
 /**
  * The plan with the game server's judge bound as JUDGE when the box names it: the account service asks it what
- * ground a harvest's pixel stands on, and reaches it as it reaches the settings door.
+ * ground a harvest's pixel stands on, a region's land and the day's Motherlode sites, and reaches it as it reaches the
+ * settings door.
  * @param {ReturnType<typeof planOf>} plan @param {string|null} judge
  */
 export function withJudge(plan, judge) {

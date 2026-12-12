@@ -1,8 +1,8 @@
 // @ts-check
-// The held map's witnessed ground: a pixel three accounts have vouched for (net/nodeLaw.js witnessedFact), where the
-// day's Motherlodes rise (net/motherlodeLaw.js). The map washes each such pixel in view in copper; the ore card says what
-// its veins hold. The ground is read in the day's tiles (net/witnessTileLaw.js, the book's groundTile), every tile the
-// view touches, and washed from a kept bitmap. Not a DFU member: DFU has no witnessed world.
+// The held map's witnessed ground: a pixel three accounts have vouched for (net/nodeLaw.js witnessedFact). The map
+// washes each such pixel in view in copper; the ore card says what its veins hold. The ground is read in the day's
+// tiles (net/witnessTileLaw.js, the book's groundTile), every tile the view touches, and washed from a kept bitmap.
+// Not a DFU member: DFU has no witnessed world.
 import { t } from '../systems/textManager.js';
 import { WITNESS_TILE, tileRange } from '../net/witnessTileLaw.js';
 
@@ -16,7 +16,7 @@ export const WITNESS_LEGEND_TEXT = 'Witnessed ground';
 export const witnessLegendText = () => t('prof.witness.legend', WITNESS_LEGEND_TEXT);
 /** The key's row: its head and its switch's words. */
 export const witnessKeyText = () => t('prof.witness.key', 'Ground');
-export const witnessTipText = (on) => (on ? t('prof.witness.hide', 'Hide witnessed ground') : t('prof.witness.show', 'Show witnessed ground, where Motherlodes rise'));
+export const witnessTipText = (on) => (on ? t('prof.witness.hide', 'Hide witnessed ground') : t('prof.witness.show', 'Show witnessed ground'));
 export const witnessFarText = () => t('prof.witness.far', 'Witnessed ground - zoom in to see');
 /** The tiles past each side of the view a read hands on - its range held while the view stays inside
  *  it, so a pan builds the wash's bitmap again only past them, and a pan between two polls stays washed. */

@@ -1,9 +1,9 @@
 // @ts-check
 // The account service's question to the game server's judge: what ground a map pixel stands on (groundLaw.js). The
-// service holds no map, so it asks the judge through the JUDGE binding, with the judge's key. A pixel's ground does
-// not change while the realm runs, so each isolate keeps the answers it was given. A service with no judge bound, or
-// a judge that does not answer in time, gets null: the harvest then reads the ground as it did before it asked.
-import { JUDGE_KEY_HEADER, JUDGE_PATH } from '../../src/net/realm/actKinds.js';
+// service holds no map, so it asks the judge (judgeAsk.js). A pixel's ground does not change while the realm runs, so
+// each isolate keeps the answers it was given. A service with no judge bound, or a judge that does not answer in
+// time, gets null: the harvest then reads the ground as it did before it asked.
+import { askJudge } from './judgeAsk.js';
 import { groundRequest, groundAnswerOf } from '../../src/net/realm/groundLaw.js';
 import { pixelKey } from '../../src/net/nodeLaw.js';
 
@@ -18,13 +18,6 @@ const GROUND_KEPT_MOST = 8_192;
 const keptGround = new Map();
 
 /**
- * Whether this service can ask the judge: the JUDGE binding and the judge's key are both set.
- * @param {any} env
- */
-const groundJudgeBound = (env) =>
-  typeof env?.JUDGE?.fetch === 'function' && typeof env?.GS_JUDGE_KEY === 'string' && env.GS_JUDGE_KEY.length > 0;
-
-/**
  * The judge's reading of the ground at map pixel (x, y), or null when no judge is bound, it does not answer in time,
  * or it cannot read that pixel.
  * @param {any} env
@@ -32,24 +25,12 @@ const groundJudgeBound = (env) =>
  * @returns {Promise<PixelGround | null>}
  */
 export async function judgedGround(env, x, y) {
-  if (!groundJudgeBound(env)) return null;
   const key = pixelKey(x, y);
   const kept = keptGround.get(key);
   if (kept) return kept;
-  try {
-    const request = new Request(`https://judge${JUDGE_PATH}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', [JUDGE_KEY_HEADER]: String(env.GS_JUDGE_KEY) },
-      body: JSON.stringify(groundRequest(x, y)),
-      signal: AbortSignal.timeout(GROUND_WAIT_MS),
-    });
-    const response = await env.JUDGE.fetch(request);
-    const ground = response.ok ? groundAnswerOf(await response.json().catch(() => null)) : null;
-    if (ground) keepGround(key, ground);
-    return ground;
-  } catch {
-    return null;
-  }
+  const ground = groundAnswerOf(await askJudge(env, groundRequest(x, y), GROUND_WAIT_MS));
+  if (ground) keepGround(key, ground);
+  return ground;
 }
 
 /** Keeps one pixel's answer, emptying the store first when it is full. @param {string} key @param {PixelGround} ground */

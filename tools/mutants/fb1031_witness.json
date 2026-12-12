@@ -1,19 +1,9 @@
 [
   {
-    "name": "FB1031W-lay-off-the-pick",
-    "file": "server-account/src/motherlodes.js",
-    "old": "    ...witnessTileStatements(db, day, candidates, n).statements,\n  ]);",
-    "new": "  ]);",
-    "tests": [
-      "test/ui/fb1031_witness.test.js"
-    ],
-    "note": "the pick's scan unshared - the minute scans world_witness again for the tiles"
-  },
-  {
     "name": "FB1031W-clock-unwired",
     "file": "server-account/src/cron.js",
-    "old": "      if (!kept) await layWitnessTiles(ctx, day, () => confirmedGroundBefore(ctx.db, day));\n      lodesPicked = day;",
-    "new": "      lodesPicked = day;",
+    "old": "      if (!kept) await layWitnessTiles(ctx, day, () => confirmedGroundBefore(ctx.db, day));\n",
+    "new": "",
     "tests": [
       "test/ui/fb1031_witness.test.js"
     ],

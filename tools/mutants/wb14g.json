@@ -112,8 +112,8 @@
   {
     "name": "WB14g-the-account-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct285'; // acct285: a harvest on ground the judge read draws its region's rare ores and woods first (src/net/regionalNodes.js), a Surveyor's twice as often; ground it could not read yields its climate's commoner veins and woods. No migration. Deploy it with the site.",
-    "new": "export const ACCOUNT_VERSION = 'acct159'; // acct285: a harvest on ground the judge read draws its region's rare ores and woods first (src/net/regionalNodes.js), a Surveyor's twice as often; ground it could not read yields its climate's commoner veins and woods. No migration. Deploy it with the site.",
+    "old": "export const ACCOUNT_VERSION = 'acct286'; // acct286: a region's Court writs and the day's Motherlodes stand on the land the game server's judge reads off the map (judgedLand.js); the Motherlodes rise on mountains and deserts in three regions, each region alike. No migration. Deploy the game server with it: until its judge answers, no writs post and no Motherlodes rise.",
+    "new": "export const ACCOUNT_VERSION = 'acct159'; // acct286: a region's Court writs and the day's Motherlodes stand on the land the game server's judge reads off the map (judgedLand.js); the Motherlodes rise on mountains and deserts in three regions, each region alike. No migration. Deploy the game server with it: until its judge answers, no writs post and no Motherlodes rise.",
     "tests": [
       "test/net/gate/wb14g_pays.test.js"
     ],

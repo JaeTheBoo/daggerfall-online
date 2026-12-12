@@ -45,7 +45,7 @@ import { claimBatch } from './stationVouchers.js';
 import { isDeveloper } from './titles.js';
 import { marksOpenFor, balanceOf, gatherStrikeStatement, gatherStrikeRid, findLineStatements, findLineFrom } from './marks.js';   // SILVER-FINDS: a harvest's find; GATHER-SPEED: read in its batch
 import { dice } from './unitRoll.js';   // SILVER-FINDS: the service's dice, below this file and marks.js (which needs them too)
-import { CHAR_ID_RE, readAll, DB_ROOT } from './service.js';
+import { CHAR_ID_RE, readAll } from './service.js';
 import { groundFillKnown, fillMarkStatement, groundMarkDone, confirmedStatement, reportedStatement, keptFacts } from './groundConfirmed.js';   // GATHER-SPEED: a harvest's reads in one round trip; GROUND-KEPT: the binding
 import { MARKS_MAX, utcDay, gatherFindOf } from '../../src/net/marksLaw.js';
 import { renownForXp, RENOWN_XP_MAX, RENOWN_TRACKS_MAX } from '../../src/net/renown.js';
@@ -89,6 +89,7 @@ import {
 } from '../../src/net/nodeLaw.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 import { judgedGround } from './pixelGround.js';
+import { judgedLand } from './judgedLand.js';
 import { groundAgrees } from '../../src/net/realm/groundLaw.js';
 import { seatsOpenFor } from './townSeats.js';   // SEAT1d: the Levy, where the seats are this account's
 import { levyAt } from './seatHolding.js';
@@ -1792,58 +1793,11 @@ const writView = (w, me) => ({
   state: !w.filled_by ? 'open' : w.filled_by === me ? 'mine' : 'taken',
 });
 
-/** GROUND-KEPT (2026-10-29, bible/11-Multiplayer/Scale-Arc.md GROUND-KEPT): A REGION'S GROUND, READ ONCE AN ISOLATE IN
- *  REGION_GROUND_KEEP_MS. Its scan read 123,000 rows in 409 ms at 01:00 UTC, twice a board read where the writs had not
- *  posted (an overloaded post never marks its day), 684 times an hour on the primary. Ground changes slowly and the
- *  writs are drawn once a day, so a region's ground is kept by the binding (DB_ROOT) and asks in flight share one
- *  read. Ground of none is never kept - a region posts the moment it has some. */
-export const REGION_GROUND_KEEP_MS = 10 * 60_000;
-const groundKept = new WeakMap(), groundAsking = new WeakMap();
-async function regionGround(db, region, day) {
-  const root = db?.[DB_ROOT] ?? db;
-  const now = Date.now();
-  const kept = groundKept.get(root)?.get(region);
-  if (kept && kept.day === day && now - kept.at < REGION_GROUND_KEEP_MS) return kept.ground;
-  if (!groundAsking.has(root)) groundAsking.set(root, new Map());
-  const asking = groundAsking.get(root);
-  if (asking.has(region)) return asking.get(region);
-  const ask = regionGroundOfDay(db, region, day).then((ground) => {
-    if (ground.length) {
-      if (!groundKept.has(root)) groundKept.set(root, new Map());
-      groundKept.get(root).set(region, { at: now, day, ground });
-    }
-    return ground;
-  }).finally(() => { if (asking.get(region) === ask) asking.delete(region); });
-  asking.set(region, ask);
-  return ask;
-}
-/** A region's ground for the day: the row the day's first scan kept for every isolate, else scanned and kept. Ground of
- *  none is not kept, so a region posts the moment it has some. */
-async function regionGroundOfDay(db, region, day) {
-  const row = await db.prepare('SELECT ground FROM region_ground_days WHERE day = ?1 AND region = ?2').bind(day, region).first();
-  if (row) return JSON.parse(row.ground);
-  const ground = await regionGroundRead(db, region);
-  if (ground.length) {
-    await db.prepare('INSERT OR IGNORE INTO region_ground_days (day, region, ground) VALUES (?1, ?2, ?3)')
-      .bind(day, region, JSON.stringify(ground)).run().catch(() => null);   // a busy write is scanned again later, as before
-  }
-  return ground;
-}
-/** A region's witnessed ground: each climate a pixel of this region stands on, once, confirmed if any such pixel is. The
- *  writ table (nodeLaw regionWritTable) reads no more than that. */
-async function regionGroundRead(db, region) {
-  // AUDIT 29 A11: the pixels any report names for the region, each read over ALL its reports - a pixel one early report
-  // named for this region and three confirmed for another is the other's
-  const { results = [] } = await db.prepare(`SELECT key, account, report, at FROM world_witness WHERE kind = 'pixel'
-    AND key IN (SELECT key FROM world_witness WHERE kind = 'pixel' AND region = ?)`).bind(region).all();
-  const rowsBy = new Map();
-  for (const r of results) { const a = rowsBy.get(r.key) ?? []; a.push({ account: r.account, report: r.report, at: Number(r.at) }); rowsBy.set(r.key, a); }
-  const out = new Map();
-  for (const rows of rowsBy.values()) {
-    const f = witnessedFact(rows);
-    if (f.region === region && f.climate !== null) out.set(f.climate, out.get(f.climate) || factConfirmed(f));
-  }
-  return [...out].map(([climate, confirmed]) => ({ climate, confirmed }));
+/** A region's ground for its writs: each climate the game server's judge reads it standing on, each read in full
+ *  (judgedLand.js). None where no judge answers, so the region posts its writs at a later read. */
+async function regionGround(env, region) {
+  const climates = await judgedLand(env, region);
+  return (climates ?? []).map((climate) => ({ climate, confirmed: true }));
 }
 /** The registered accounts that played online in the seven days before `dayStartS` (ACC4's beat) - `active`. */
 async function activeBefore(db, dayStartS) {
@@ -1853,12 +1807,12 @@ async function activeBefore(db, dayStartS) {
 }
 /**
  * A REGION'S WRITS FOR THE DAY, written down on the day's first read: how many (`active` then) and each writ (nodeLaw
- * courtWrits over the region's witnessed ground in the day's season). A region whose ground nobody has witnessed posts
- * nothing yet, and nothing is written down - a later read posts once there is ground. CHAP3b: a chapter's hall writs by
+ * courtWrits over the region's land as the judge reads it, with `env`'s binding, in the day's season). A region the
+ * judge has not answered for posts nothing yet, and nothing is written down: a later read posts it. CHAP3b: a chapter's hall writs by
  * its band (npcChapterLaw.js hallWritCountIn), the week's Turning settled first (`zero` the week Season 0 began, or null).
  * AUDIT CHAP3 S2: the hall writs and their Turning only while the Chapters are not 'off' (`open`, CHAPTERS_OPEN).
  */
-async function postWrits(db, day, region, nowS, zero = null, open = 'off') {
+async function postWrits(db, day, region, nowS, zero = null, open = 'off', env = null) {
   const courtDone = !!(await db.prepare('SELECT 1 FROM writ_days WHERE day = ?1 AND region = ?2').bind(day, region).first());
   // CHAP2a: and the region's chapters' hall writs, written down once a day beside the Court's (hall_writ_days) - none
   // while the region has no witnessed chapter, so a chapter confirmed later in the day posts that day
@@ -1871,7 +1825,7 @@ async function postWrits(db, day, region, nowS, zero = null, open = 'off') {
   // no hall_writ_days, and its every board read re-read the region's witnessed ground and the week's active accounts
   const chapters = hallDone ? [] : await regionChapters(db, region, nowS * 1000);
   if (courtDone && !chapters.length) return;
-  const table = regionWritTable(region, await regionGround(db, region, day), daySeason(day));
+  const table = regionWritTable(region, await regionGround(env, region), daySeason(day));
   if (!table.length) return;
   const active = await activeBefore(db, day * DAY_S);
   const expires = (day + 1) * DAY_S;
@@ -1909,8 +1863,8 @@ async function postWrits(db, day, region, nowS, zero = null, open = 'off') {
 
 /** CHAP3a: A MEMBER'S OWN WRITS for the day - one for each guild of `members` (the character's on its Roll) keeping a
  *  chapter in the region, drawn over the character (npcChapterLaw.js memberWrit), written down on its first read of
- *  the board there. None while the region's ground is unwitnessed (a later read posts it). */
-async function postMemberWrits(db, day, region, nowS, character, members, zero = null) {
+ *  the board there. None while the judge has not answered for the region's land (a later read posts it). */
+async function postMemberWrits(db, day, region, nowS, character, members, zero = null, env = null) {
   if (!members.length) return;
   const chapters = new Set(await regionChapters(db, region, nowS * 1000));
   const events = await regionEvents(db, region, seasonNumberAt(nowS, zero));   // CHAP6a: none from a shut hall
@@ -1924,7 +1878,7 @@ async function postMemberWrits(db, day, region, nowS, character, members, zero =
   const posted = new Set(had.map((r) => Number(r.faction)));
   const missing = want.filter((f) => !posted.has(f));
   if (!missing.length) return;
-  const table = regionWritTable(region, await regionGround(db, region, day), daySeason(day));
+  const table = regionWritTable(region, await regionGround(env, region), daySeason(day));
   const writs = missing.map((f) => ({ f, w: memberWrit(day, region, f, character, table) })).filter((x) => x.w);
   if (!writs.length) return;
   await db.batch(writs.map(({ f, w }) => db.prepare(`INSERT OR IGNORE INTO writs (id, kind, day, region, faction, owner, slot, material, tier, qty, pay, renown, expires_at)
@@ -1968,20 +1922,19 @@ async function hiddenMemberships(db, player, character) {
   return new Set(results.map((r) => Number(r.faction_id)));
 }
 
-/** The regions the clock posts a minute: each region's first ground scan of the day can read ~170,000 rows. */
+/** The regions the clock posts a minute, so a firing's writes stay small. */
 export const WRITS_CLOCK_REGIONS = 8;
 /** THE DAY'S WRITS POSTED BY THE CLOCK, before any board asks: each region that posted writs the day before and has
- *  none today and no ground scanned today, WRITS_CLOCK_REGIONS a firing, by the read's own postWrits. A board read
- *  still posts its region's writs if it comes first. `left` is how many regions remain. */
+ *  none today, WRITS_CLOCK_REGIONS a firing, by the read's own postWrits. A board read still posts its region's writs
+ *  if it comes first. `left` is how many regions remain. */
 export async function postDayWrits(db, nowS, env, budget = () => true) {
   const day = utcDay(nowS);
   const { results = [] } = await db.prepare(`SELECT region FROM writ_days WHERE day = ?1 - 1
-    AND region NOT IN (SELECT region FROM writ_days WHERE day = ?1)
-    AND region NOT IN (SELECT region FROM region_ground_days WHERE day = ?1) ORDER BY region`).bind(day).all();   // scanned today: a board read posts it
+    AND region NOT IN (SELECT region FROM writ_days WHERE day = ?1) ORDER BY region`).bind(day).all();
   let posted = 0;
   for (const { region } of results.slice(0, WRITS_CLOCK_REGIONS)) {
     if (!budget()) break;
-    await postWrits(db, day, Number(region), nowS, seasonZeroOf(env?.SEASON_ZERO_WEEK), env?.CHAPTERS_OPEN);
+    await postWrits(db, day, Number(region), nowS, seasonZeroOf(env?.SEASON_ZERO_WEEK), env?.CHAPTERS_OPEN, env);
     posted++;
   }
   return { posted, left: results.length - posted };
@@ -1999,9 +1952,9 @@ export async function listWrits({ db, nowS }, player, env, { character, region }
   const halls = chaptersOpenFor(player, env);   // CHAP2a: a chapter's writs only where the Roll is open to the account
   const zero = seasonZeroOf(env?.SEASON_ZERO_WEEK);
   if (halls) await settleChaptersDue(db, nowS, zero, env?.CHAPTERS_OPEN);   // CHAP3b: the chapters' Strength as this week's Turning left it
-  await postWrits(db, day, region, nowS, zero, env?.CHAPTERS_OPEN);   // AUDIT CHAP3 S2: hall writs only while the Chapters are not 'off'
+  await postWrits(db, day, region, nowS, zero, env?.CHAPTERS_OPEN, env);   // AUDIT CHAP3 S2: hall writs only while the Chapters are not 'off'
   const members = halls ? await membersOf(db, player.id, character) : [];   // CHAP3a: the reader's guilds on its Roll
-  await postMemberWrits(db, day, region, nowS, character, members, zero);
+  await postMemberWrits(db, day, region, nowS, character, members, zero, env);
   // CHAP3a: a member's own writ to its owner alone - never another's, never another character's of the account - and only
   // while it is the guild's member (or once it filled it)
   // WRIT-BOARD (migration 0138): the two owners each sought to its region on idx_writs_owner - `+kind` keeps the table's UNIQUE index

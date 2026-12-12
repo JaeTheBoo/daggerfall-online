@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { standService, T0 } from '../accountDb.mjs';
-import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
+import { fakeJudge, judgeBound, landJudge } from '../fakeJudge.mjs';
 import { veins, nodeCount, nodeKey, dveinKey, herbPatches, witnessedFact } from '../../src/net/nodeLaw.js';
 import { xpForRank, PROF_XP_MAX, DEEP_UNCONFIRMED_PER_DAY, RESPEC } from '../../src/net/professionLaw.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
@@ -34,7 +34,7 @@ const rid = () => `a29-${String(++_rid).padStart(6, '0')}`;
 const today = () => utcDay(_now);
 
 async function stand(extra = {}) {
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...extra });
+  const s = await standService({ ...judgeBound(landJudge({ [ANTICLERE]: [WOODS] })), PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...extra });
   const raw = s.env.DB._raw;
   const age = (who, days) => raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(_now - days * DAY, who.id);
   const give = (who, m, origin, qty) => raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, ?, ?)
@@ -160,18 +160,12 @@ test('AUDIT 29 A4: a claim against confirmed ground is refused AND written down 
   clock(NOON);
 });
 
-test('AUDIT 29 A11: a region\'s ground is its pixels\' facts over EVERY report - a pixel one early report named for Daggerfall and three confirmed for Anticlere is Anticlere\'s', async () => {
+test('AUDIT 29 A11: a region\'s writs stand on the judge\'s land, never on witness reports - three reports naming a pixel for Daggerfall post none there', async () => {
   const s = await stand();
-  const early = await s.seated('Early');
-  s.age(early, 8);
-  const v = veins({ x: 520, y: 200, day: today(), climate: WOODS, region: DAGGERFALL })[0];
-  assert.equal((await s.call('/v1/prof/harvest', ore(early, nodeKey({ kind: 'vein', x: 520, y: 200, day: today(), slot: v.slot }), WOODS, DAGGERFALL), early.secret)).status, 200);
-  clock(NOON + 60);
-  await confirmPixel(s, 520, 200, WOODS, ANTICLERE);
-  clock(NOON);
+  await confirmPixel(s, 520, 200, WOODS, DAGGERFALL);
   const mac = await s.seated('Mac');
-  assert.deepEqual((await s.call('/v1/writs/list', { character: mac.character, region: DAGGERFALL }, mac.secret)).body.writs, [], 'none of Daggerfall\'s ground');
-  assert.equal((await s.call('/v1/writs/list', { character: mac.character, region: ANTICLERE }, mac.secret)).body.writs.length, 6);
+  assert.deepEqual((await s.call('/v1/writs/list', { character: mac.character, region: DAGGERFALL }, mac.secret)).body.writs, [], 'the judge holds no land for Daggerfall');
+  assert.equal((await s.call('/v1/writs/list', { character: mac.character, region: ANTICLERE }, mac.secret)).body.writs.length, 6, 'and Anticlere\'s woods post its six');
 });
 
 test('AUDIT 29 A6: on ground the judge read, a rare ore is one of the climate\'s veins, taken by the service; no slot past the count, read or not', async () => {

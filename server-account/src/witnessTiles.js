@@ -1,10 +1,7 @@
 // @ts-check
-// AUDIT FB1031 W1 W3 W4 (2026-10-31;, WITNESS-TILES): THE
-// HELD MAP'S WITNESSED GROUND, LAID ONCE A UTC DAY IN TILES. WITNESS-MAP read a region's ground through the writ board's
-// ten-minute keep, so most asks scanned the region's witness rows, and a province or the sea past the Bay was cut at
-// 8,192 pixels. The map never scans world_witness now: the day's Motherlodes pick already reads every pixel confirmed
-// before the day began, and its batch lays them as tiles (net/witnessTileLaw.js); a day picked before them (the deploy's)
-// is laid by the minute's job with its own scan. The map reads tiles by their keys.
+// The held map's witnessed ground, laid once a UTC day in tiles (net/witnessTileLaw.js). The minute's job reads every
+// pixel confirmed before the day began once, and lays them. The map reads tiles by their keys and never scans
+// world_witness.
 import { mintId } from './accounts.js';
 import { profAsks, profShut } from './professions.js';
 import { readAll } from './service.js';
@@ -58,8 +55,8 @@ export const tilesDayLaid = async (/** @type {any} */ db, /** @type {number} */ 
   !!(await db.prepare('SELECT 1 FROM witness_tile_days WHERE day = ?1').bind(day).first());
 
 /**
- * THE MINUTE'S LAYING (cron.js): `day`'s tiles where nothing laid them - one read while it is laid; else `scan()` (the
- * pick's own, motherlodes.js confirmedGroundBefore) and the laying. Answers the tiles laid.
+ * THE MINUTE'S LAYING (cron.js): `day`'s tiles where nothing laid them - one read while it is laid; else `scan()`
+ * (groundConfirmed.js confirmedGroundBefore) and the laying. Answers the tiles laid.
  * @param {{ db: any, rand: (b: Uint8Array) => void }} ctx @param {number} day
  * @param {() => Promise<ReadonlyArray<{ x: number, y: number }>>} scan
  */

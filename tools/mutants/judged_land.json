@@ -1,0 +1,206 @@
+[
+  {
+    "name": "LANDKEPT-kept-unread",
+    "file": "server-account/src/judgedLand.js",
+    "old": "  if (kept) return kept;\n",
+    "new": "",
+    "tests": [
+      "test/server/judged_land.test.js"
+    ],
+    "note": "every board read of a region asks the judge again"
+  },
+  {
+    "name": "LANDKEPT-unread-kept",
+    "file": "server-account/src/judgedLand.js",
+    "old": "  if (climates) keptLand.set(region, climates);",
+    "new": "  keptLand.set(region, climates ?? []);",
+    "tests": [
+      "test/server/judged_land.test.js"
+    ],
+    "note": "a land the judge could not read kept as none: the region posts nothing for the isolate's life"
+  },
+  {
+    "name": "LANDKEPT-clock-posts-none",
+    "file": "server-account/src/cron.js",
+    "old": "  const { posted, left } = await postDayWrits(ctx.db, ctx.nowS, env, ctx.budget);",
+    "new": "  const { posted, left } = { posted: 0, left: 0 };",
+    "tests": [
+      "test/server/judged_land.test.js"
+    ],
+    "note": "the day's writs posted by the first board read at the day's turn"
+  },
+  {
+    "name": "LANDKEPT-writs-off-unread-land",
+    "file": "server-account/src/professions.js",
+    "old": "  return (climates ?? []).map((climate) => ({ climate, confirmed: true }));",
+    "new": "  return (climates ?? []).map((climate) => ({ climate, confirmed: false }));",
+    "tests": [
+      "test/net/prof1_service.test.js",
+      "test/net/chap3a_merit.test.js"
+    ],
+    "note": "the judge's land read as ground no one confirmed: the writs drawn from the lesser table"
+  },
+  {
+    "name": "LANDLAW-region-unread",
+    "file": "src/net/realm/landLaw.js",
+    "old": "  return regionOk(request.region) ? request.region : null;",
+    "new": "  return Number.isSafeInteger(request.region) ? request.region : null;",
+    "tests": [
+      "test/net/landlaw.test.js"
+    ]
+  },
+  {
+    "name": "LANDLAW-day-unread",
+    "file": "src/net/realm/landLaw.js",
+    "old": "  return lodeDayOk(request.day) ? request.day : null;",
+    "new": "  return Number.isSafeInteger(request.day) ? request.day : null;",
+    "tests": [
+      "test/net/landlaw.test.js"
+    ]
+  },
+  {
+    "name": "LANDLAW-climates-unbounded",
+    "file": "src/net/realm/landLaw.js",
+    "old": " || climates.length > LAND_CLIMATES_MOST) return null;",
+    "new": ") return null;",
+    "tests": [
+      "test/net/landlaw.test.js"
+    ]
+  },
+  {
+    "name": "LANDLAW-climate-unread",
+    "file": "src/net/realm/landLaw.js",
+    "old": "climate >= 0 && climate <= 0xff)) return null;",
+    "new": "climate >= 0)) return null;",
+    "tests": [
+      "test/net/landlaw.test.js"
+    ]
+  },
+  {
+    "name": "LANDLAW-climates-unsorted",
+    "file": "src/net/realm/landLaw.js",
+    "old": "  return [...new Set(/** @type {number[]} */ (climates))].sort((a, b) => a - b);",
+    "new": "  return [.../** @type {number[]} */ (climates)];",
+    "tests": [
+      "test/net/landlaw.test.js"
+    ]
+  },
+  {
+    "name": "LANDLAW-site-past-the-veil",
+    "file": "src/net/realm/landLaw.js",
+    "old": "  watchPixelOk(site.x, site.y) &&\n",
+    "new": "",
+    "tests": [
+      "test/net/landlaw.test.js"
+    ]
+  },
+  {
+    "name": "LANDLAW-site-climate-unread",
+    "file": "src/net/realm/landLaw.js",
+    "old": "  MOTHERLODE_CLIMATES.includes(site.climate) &&\n",
+    "new": "",
+    "tests": [
+      "test/net/landlaw.test.js"
+    ]
+  },
+  {
+    "name": "LANDLAW-site-region-unread",
+    "file": "src/net/realm/landLaw.js",
+    "old": "  MOTHERLODE_CLIMATES.includes(site.climate) &&\n  regionOk(site.region);",
+    "new": "  MOTHERLODE_CLIMATES.includes(site.climate);",
+    "tests": [
+      "test/net/landlaw.test.js"
+    ]
+  },
+  {
+    "name": "LANDLAW-site-place-past-the-day",
+    "file": "src/net/realm/landLaw.js",
+    "old": "  site.k < MOTHERLODES_A_DAY &&",
+    "new": "  site.k <= MOTHERLODES_A_DAY &&",
+    "tests": [
+      "test/net/landlaw.test.js"
+    ]
+  },
+  {
+    "name": "LANDLAW-place-twice",
+    "file": "src/net/realm/landLaw.js",
+    "old": "  if (new Set(sites.map((site) => site.k)).size !== sites.length) return null;\n",
+    "new": "",
+    "tests": [
+      "test/net/landlaw.test.js"
+    ]
+  },
+  {
+    "name": "LANDLAW-sites-unbounded",
+    "file": "src/net/realm/landLaw.js",
+    "old": " || sites.length > MOTHERLODES_A_DAY || ",
+    "new": " || ",
+    "tests": [
+      "test/net/landlaw.test.js"
+    ]
+  },
+  {
+    "name": "LANDJUDGE-lattice-off",
+    "file": "game-server/src/landJudge.js",
+    "old": "export const LAND_STEP = 8;",
+    "new": "export const LAND_STEP = 9;",
+    "tests": [
+      "test/server/gameserver_landjudge.test.js"
+    ],
+    "note": "a lattice of its own step: the land read no longer on the world's own grid"
+  },
+  {
+    "name": "LANDJUDGE-sea-as-land",
+    "file": "game-server/src/landJudge.js",
+    "old": "      if (!LAND_CLIMATES.has(climate)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_landjudge.test.js"
+    ]
+  },
+  {
+    "name": "LANDJUDGE-off-the-regions",
+    "file": "game-server/src/landJudge.js",
+    "old": "      if (region === null) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_landjudge.test.js"
+    ]
+  },
+  {
+    "name": "LANDJUDGE-lode-climates-unread",
+    "file": "game-server/src/landJudge.js",
+    "old": "      if (!MOTHERLODE_CLIMATES.includes(climate)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_landjudge.test.js"
+    ]
+  },
+  {
+    "name": "LANDJUDGE-climates-unsorted",
+    "file": "game-server/src/landJudge.js",
+    "old": "[...set].sort((a, b) => a - b)",
+    "new": "[...set]",
+    "tests": [
+      "test/server/gameserver_landjudge.test.js"
+    ]
+  },
+  {
+    "name": "LANDJUDGE-land-unasked",
+    "file": "game-server/src/actVerdict.js",
+    "old": "  if (record(m) && m.k === REGION_LAND_KIND && m.save === undefined) return landBody(m);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_landjudge.test.js"
+    ]
+  },
+  {
+    "name": "LANDJUDGE-lodes-unasked",
+    "file": "game-server/src/actVerdict.js",
+    "old": "  if (record(m) && m.k === LODE_SITES_KIND && m.save === undefined) return lodeSitesBody(m);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_landjudge.test.js"
+    ]
+  }
+]

@@ -62,9 +62,10 @@ import { closeGuildWrits } from './writs.js';
 import { closeContracts } from './contracts.js';
 import { settleDueOnce } from './seatTurning.js';
 import { keepSeatFacts } from './townSeats.js'; // SEAT-FACTS: the seats' facts, kept once for the service
-import { motherlodesOf, confirmedGroundBefore, lodeDayKept } from './motherlodes.js';
+import { motherlodesOf, lodeDayKept } from './motherlodes.js';
+import { judgeBound } from './judgeAsk.js';
 import { layWitnessTiles, tilesDayLaid } from './witnessTiles.js';
-import { fillGroundStep, groundFilled } from './groundConfirmed.js'; // AUDIT FB1031 W3: the held map's tiles, once a day
+import { fillGroundStep, groundFilled, confirmedGroundBefore } from './groundConfirmed.js'; // AUDIT FB1031 W3: the held map's tiles, once a day
 import { sweepBoard } from './board.js';
 import { claudeSweep, claudeKeep } from './claudeStaff.js'; // Claude's sweep and its 30-day keep
 import { safetyMinute, safetySweep } from './safetyClock.js'; // SAFE5 + SAFE8: the reviewer's reads and the moderators' cards; the hour's sweep
@@ -263,11 +264,11 @@ export const MINUTE_JOBS = Object.freeze([
       if (lodesPicked === day) return 0;
       const kept = (await lodeDayKept(ctx.db, day)) && (await tilesDayLaid(ctx.db, day));
       if (!kept && Math.floor((ctx.nowS % 86400) / 60) % LODE_CLOCK_EVERY_MIN !== 0) return 0;
-      const lodes = await motherlodesOf(ctx, day, { clock: true }); // only the clock picks the day
-      // AUDIT FB1031 W3 (witnessTiles.js): the held map's tiles, laid by the pick's own batch - or here, with a scan of their
-      // own, on a day picked before them (the deploy's); a laid day is one read
+      const lodes = await motherlodesOf(ctx, day, { clock: true, env }); // only the clock picks the day, off the judge's land
+      // the held map's tiles of witnessed ground, laid by a scan of their own; a laid day is one read
       if (!kept) await layWitnessTiles(ctx, day, () => confirmedGroundBefore(ctx.db, day));
-      lodesPicked = day;
+      // a day the judge did not answer is asked again at the clock's next try; a service with no judge picks none
+      if (!judgeBound(env) || (await lodeDayKept(ctx.db, day))) lodesPicked = day;
       return lodes.length;
     },
   ],

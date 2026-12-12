@@ -76,7 +76,7 @@ function tilesByHand(raw) {
     .sort((a, b) => (a.ty - b.ty) || (a.tx - b.tx));
 }
 
-test('FB1031 W3 W4 the day\'s laying: the tiles match a scan of the confirmed facts - the Bay\'s, a province\'s, the sea\'s past the Bay, a disputed one, one confirmed for another region - never an unconfirmed pixel, one confirmed today or one off the grid; yesterday\'s go (mutants: the laying off the pick; the grid unbounded; the laying the Bay\'s alone; yesterday\'s tiles or mark kept)', async (t) => {
+test('FB1031 W3 W4 the day\'s laying: the tiles match a scan of the confirmed facts - the Bay\'s, a province\'s, the sea\'s past the Bay, a disputed one, one confirmed for another region - never an unconfirmed pixel, one confirmed today or one off the grid; yesterday\'s go (mutants: the grid unbounded; the laying the Bay\'s alone; yesterday\'s tiles or mark kept)', async (t) => {
   const { raw, said, witness, minute, laid } = await stand(t);
   witness(410, 152, CLIMATES.Woodlands, DAGGERFALL);
   witness(404, 152, CLIMATES.Mountain, DAGGERFALL);
@@ -99,8 +99,7 @@ test('FB1031 W3 W4 the day\'s laying: the tiles match a scan of the confirmed fa
   assert.deepEqual(want.map((r) => [r.tx, r.ty]), [[24, -7], [-5, -4], [6, 2], [-128, 127]], 'Solitude\'s, the sea\'s, Daggerfall\'s and the corner\'s');
   assert.deepEqual(unpackTile(6, 2, want.find((r) => r.tx === 6).px), [[404, 152], [410, 152], [430, 161], [440, 170]]);
   assert.deepEqual(raw.prepare('SELECT day, tiles, pixels FROM witness_tile_days').all().map((r) => ({ ...r })), [{ day: DAY, tiles: 4, pixels: 7 }], 'the day marked, yesterday\'s gone');
-  assert.equal(said.filter((q) => /FROM ground_confirmed WHERE/.test(q)).length, 1, 'one scan: the pick\'s');
-  assert.ok(raw.prepare('SELECT COUNT(*) AS n FROM motherlode_days WHERE day = ?').get(DAY).n === 1, 'beside the day\'s pick');
+  assert.equal(said.filter((q) => /FROM ground_confirmed WHERE/.test(q)).length, 1, 'one scan');
 });
 
 test('FB1031 W3 a day picked before the tiles (the deploy\'s): the minute\'s job lays them with a scan of its own, and a laid day costs it one read; two layings racing keep the first (mutants: the deploy\'s day never laid; a laid day scanned again; the laying unguarded; a statement unbounded)', async (t) => {
@@ -174,8 +173,8 @@ test('FB1031 W3 the read\'s door: 1..64 tiles of the world\'s grid, a registered
   assert.equal(REPLICA_ROUTES.get('/v1/prof/ground'), 'POST', 'it writes nothing and keeps nothing an isolate shares');
   assert.equal(D1_BOOKMARK_READS.get('/v1/prof/ground'), 'POST');
   assert.equal(busyRead('/v1/prof/ground', 'POST'), true);
-  assert.equal(ACCOUNT_VERSION, 'acct285');
-  assert.match(src('server-account/wrangler.toml'), /^ACCOUNT_VERSION = "acct285"$/m);
+  assert.equal(ACCOUNT_VERSION, 'acct286');
+  assert.match(src('server-account/wrangler.toml'), /^ACCOUNT_VERSION = "acct286"$/m);
   assert.doesNotMatch(src('server-account/src/professions.js'), /profGround|GROUND_PIXELS_MAX|x, y, climate: f\.climate/, 'the writ board\'s kept ground is as it was before WITNESS-MAP');
 });
 

@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 import { standService, T0, d1, d1Position, sessionStorageOf } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { seatRealm } from '../realmSeat.mjs';
 import { laggy } from '../laggyD1.mjs';
 import * as service from '../../server-account/src/service.js';
@@ -272,40 +273,38 @@ test('AUDIT SCALE II A-3 a heartbeat\'s parts are the service\'s word on the bod
   assert.equal(points.at(-1).blobs[5], 'beat,mail');
 });
 
-test('AUDIT SCALE II A-5 the day\'s Motherlodes are picked by the clock on the primary - a pixel confirmed in the old day\'s last second is among them all day; a read never picks, a day the replica missed but the primary kept is read there, and a day kept is read where the request reads (mutants: a read picks; the primary\'s mark unasked)', async () => {
+test('AUDIT SCALE II A-5 the day\'s Motherlodes are picked by the clock and kept on the primary; a read never picks, a day the replica missed but the primary kept is read there, and a day kept is read where the request reads (mutants: a read picks; the primary\'s mark unasked)', async () => {
   const P = d1();
   const L = laggy(P);
   try {
     const raw = P._raw;
-    for (let i = 1; i <= 6; i++) raw.prepare("INSERT INTO players (id, guest_name, created_at, last_seen) VALUES (?, 'g', 1, 1)").run(`a${i}`);
-    const D = 20000, before = D * 86400, c = MOTHERLODE_CLIMATES[0];
-    const say = (key, acct, at) => raw.prepare("INSERT INTO world_witness (kind, key, account, report, region, at) VALUES ('pixel', ?, ?, ?, 5, ?)").run(key, acct, `${c},5`, at);
-    for (const a of ['a1', 'a2', 'a3']) say('10,10', a, before - 86400);
-    for (const a of ['a4', 'a5']) say('20,20', a, before - 3600);
-    const mark = d1Position(P);   // the tab's bookmark, off its last answer of the old day
+    const D = 20000, c = MOTHERLODE_CLIMATES[0];
+    const judge = fakeJudge(() => null, { lodeLand: new Map([[5, [{ x: 10, y: 10, climate: c }]], [6, [{ x: 20, y: 20, climate: c }]]]) });
+    const env = judgeBound(judge);
+    const lodeAsks = () => judge.asked.filter((ask) => ask.body.k === 'lodes').length;
+    const mark = d1Position(P);   // the tab's bookmark, off its last answer before the pick
     L.sync();
-    say('20,20', 'a6', before - 1);   // the third witness, a second before midnight: confirmed before the day began
     const onPrimary = [];
     const primary = new Proxy(L.db, { get(t, k) { if (k === 'prepare') return (sql) => { onPrimary.push(sql); return t.prepare(sql); }; const v = Reflect.get(t, k); return typeof v === 'function' ? v.bind(t) : v; } });
     // the ctx index.js hands the route: the session of the tab's bookmark, and the binding beside it
     const ctxOf = () => ({ db: service.routeDb(L.db, '/v1/prof/motherlodes', 'POST', mark), primary, rand: Math.random });
     const at = (list) => list.map((l) => `${l.x},${l.y}`).sort();
-    assert.deepEqual(await motherlodesOf(ctxOf(), D), [], 'before the clock: a read answers none');
-    assert.ok(!onPrimary.some((q) => /FROM ground_confirmed WHERE/.test(q)), 'and scans nothing');
-    const lodes = await motherlodesOf({ db: primary, rand: Math.random }, D, { clock: true });
-    assert.deepEqual(at(lodes), ['10,10', '20,20'], 'the clock: both confirmed pixels');
+    assert.deepEqual(await motherlodesOf(ctxOf(), D, { env }), [], 'before the clock: a read answers none');
+    assert.equal(lodeAsks(), 0, 'and asks the judge nothing');
+    const lodes = await motherlodesOf({ db: primary, rand: Math.random }, D, { clock: true, env });
+    assert.deepEqual(at(lodes), ['10,10', '20,20'], 'the clock: the judge\'s two');
     assert.deepEqual(at(raw.prepare('SELECT x, y FROM motherlodes WHERE day = ?').all(D)), ['10,10', '20,20'], 'kept for the day: both');
-    assert.ok(onPrimary.some((q) => /FROM ground_confirmed WHERE/.test(q)), 'the confirmed ground read on the primary');
-    assert.ok(!L.log.at(-1).statements.some(([, q]) => /FROM ground_confirmed WHERE/.test(q)), 'never on the session');
+    assert.ok(onPrimary.some((q) => /INTO motherlodes/.test(q)), 'kept on the primary');
     // the replica still lags (it has not heard the mark): the next read finds the day kept on the primary, and picks nothing
     onPrimary.length = 0;
-    const again = await motherlodesOf(ctxOf(), D);
+    const again = await motherlodesOf(ctxOf(), D, { env });
     assert.deepEqual(at(again), ['10,10', '20,20']);
-    assert.ok(!onPrimary.some((q) => /FROM ground_confirmed WHERE/.test(q)), 'no second pick: the primary\'s mark asked first');
+    assert.ok(!onPrimary.some((q) => /INTO motherlodes/.test(q)), 'no second pick: the primary\'s mark asked first');
+    assert.equal(lodeAsks(), 1);
     // once the replica holds the mark, the day is read where the request reads
     L.sync();
     onPrimary.length = 0;
-    assert.deepEqual(at(await motherlodesOf(ctxOf(), D)), ['10,10', '20,20']);
+    assert.deepEqual(at(await motherlodesOf(ctxOf(), D, { env })), ['10,10', '20,20']);
     assert.deepEqual(onPrimary, [], 'a kept day the session can read costs the primary nothing');
     assert.equal(L.log.at(-1).replica, true);
   } finally { L.close(); }

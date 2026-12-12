@@ -60,9 +60,12 @@ Ground other players confirm today shows the next UTC day.
 Each station has its own act too: heat at the anvil, plane at the workbench, stitch at the loom, chisel at the mason's
 bench, facet at the jeweller's bench, the pan at a fire.
 
-**Motherlodes.** Three tier-6 veins rise each UTC day on witnessed ground (mountains and deserts first), one in each
-third of the day. Each is of the tier-6 ore its region is a main source of, else one of the three by the day's roll. Each stands two hours or until 20 characters have struck it; each striker gets ore and 10 Marks, once an account a
-day. Warnings come 10 minutes ahead (30 with Motherlode Sense).
+**Motherlodes.** Three tier-6 veins rise each UTC day on the world's mountains and deserts, one in each third of the
+day and each in its own region. Every region that holds such land is as likely as another, so most rise in the Bay's
+many regions. The game server's judge picks them off the map (`game-server/src/landJudge.js`). Each is of the tier-6
+ore its region is a main source of, else one of the three by the day's roll. Each stands two hours or until 20
+characters have struck it; each striker gets ore and 10 Marks, once an account a day. Warnings come 10 minutes ahead
+(30 with Motherlode Sense).
 
 **Where materials go.** A harvest lands in the Materials Bag, else the pack, as an ordinary item. A skinned body's meat
 goes to the Stores, for a client that asks it so (`butcheryStores`, `server-account/src/professions.js` `harvestNode`).
@@ -166,7 +169,8 @@ town's board to the service once a page, by its name and map pixel, so the staff
 The Settlements tab). The board also opens the Work tab and the Market.
 
 **Writs.** Court writs ask a region's materials from the Stores and pay Marks (units x value x 1.2), XP and Renown,
-three an account a day. Crafting writs ask potions, dishes or Repair Kits the character made, from the guild that
+three an account a day. A region's writs ask what its land holds, as the game server's judge reads it off the map
+(`server-account/src/judgedLand.js`). Crafting writs ask potions, dishes or Repair Kits the character made, from the guild that
 would want them, three an account a day. Guild writs and commissions move Marks a guild or player already holds,
 standing seven days.
 
@@ -226,6 +230,8 @@ This is a departure.
 - `src/net/marksLaw.js`, `src/net/boardLaw.js`, `src/net/marketLaw.js` - Marks, the board, the market and auctions
 - `src/net/writLaw.js`, `src/net/craftWritLaw.js` - guild writs and commissions, crafting writs
 - `src/net/motherlodeLaw.js`, `src/net/trophyLaw.js`, `src/net/bagLaw.js` - Motherlodes, trophies, carried counts
+- `src/net/realm/landLaw.js`, `game-server/src/landJudge.js`, `server-account/src/judgedLand.js` - the land the judge
+  reads for the writs and the day's Motherlodes
 - `src/systems/herbAct.js`, `src/systems/mineAct.js`, `src/systems/chopAct.js`, `src/systems/traceAct.js`,
   `src/systems/fishAct.js` - the gathering acts
 - `src/scenes/gatherHost.js`, `src/ui/professions/profPages.js`, `src/ui/professions/craftHall.js` - gathering in the

@@ -19,6 +19,7 @@ import { utcDay } from '../../src/net/marksLaw.js';
 import { settleChapterWeek, backChapter, chapterChronicle, CHAPTER_TURNING_GRACE_S } from '../../server-account/src/npcChapters.js';
 import { readRoll } from '../../server-account/src/npcRoll.js';
 import { standService, T0, confirmChapters } from '../accountDb.mjs';
+import { judgeBound, landJudge } from '../fakeJudge.mjs';
 import { seatRealm } from '../realmSeat.mjs';
 
 const DAY = 86_400, WOODS = 231, ANTICLERE = 21, DAGGERFALL = 17, FIGHTERS = 41, MAGES = 40, THIEVES = 42;
@@ -263,7 +264,7 @@ const rid = () => `chap6b-${String(++_rid).padStart(6, '0')}`;
 async function board(t) {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const week = meritWeekOf(NOON);
-  const s = await standService({ CHAPTERS_OPEN: 'on', PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', SEASON_ZERO_WEEK: String(week - 5) });
+  const s = await standService({ ...judgeBound(landJudge({ [ANTICLERE]: [WOODS] })), CHAPTERS_OPEN: 'on', PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', SEASON_ZERO_WEEK: String(week - 5) });
   const raw = s.env.DB._raw;
   const age = (who, days) => raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(NOON - days * DAY, who.id);
   for (let i = 0; i < 3; i++) {

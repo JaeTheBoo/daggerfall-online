@@ -159,7 +159,7 @@ test('GROUND-CONFIRMED: the ground confirmed before a day is the kept rows with 
   assert.ok((await confirmedGroundBefore(w.P, utcDay(T0) + 1)).some((c) => c.x === 99 && c.climate === M), 'the disputed pixel, its first answer');
 });
 
-test('GROUND-CONFIRMED: while the fill is unfinished the minute\'s Motherlodes job reads a page of it and picks nothing; the next try picks from the whole ground (mutants: the fill unwired; a fill minute picking)', async () => {
+test('GROUND-CONFIRMED: while the fill is unfinished the minute\'s Motherlodes job reads a page of it and lays no tiles; the next try lays the day\'s tiles from the whole ground (mutants: the fill unwired; a fill minute laying)', async () => {
   const w = world();
   for (const [a, at] of [['a0', 1], ['a1', 2], ['a2', 3]]) w.say('10,10', a, M, 5, at);
   w.raw.exec("DELETE FROM ground_confirmed; UPDATE ground_confirmed_fill SET after = '', done = 0");
@@ -167,12 +167,12 @@ test('GROUND-CONFIRMED: while the fill is unfinished the minute\'s Motherlodes j
   const D = utcDay(T0) + 1;
   const at = D * 86_400 + LODE_CLOCK_EVERY_MIN * 60;
   const ENV = { PROFESSIONS_OPEN: 'on' };
-  const picked = () => w.raw.prepare('SELECT COUNT(*) AS n FROM motherlode_days WHERE day = ?').get(D).n;
+  const laid = () => w.raw.prepare('SELECT pixels FROM witness_tile_days WHERE day = ?').get(D)?.pixels ?? null;
   _resetCronForTests();
   await lodes({ db: w.P, nowS: at, rand: Math.random }, ENV);
-  assert.equal(picked(), 0, 'a minute of the fill: no pick');
+  assert.equal(laid(), null, 'a minute of the fill: no tiles');
   assert.equal(await groundFilled(w.P), true, 'its page the last');
   assert.equal(w.kept().has('10,10'), true, 'the ground read in');
-  assert.equal(await lodes({ db: w.P, nowS: at + LODE_CLOCK_EVERY_MIN * 60, rand: Math.random }, ENV), 1, 'the next try picks');
-  assert.equal(picked(), 1);
+  await lodes({ db: w.P, nowS: at + LODE_CLOCK_EVERY_MIN * 60, rand: Math.random }, ENV);
+  assert.equal(laid(), 1, 'the next try lays the whole ground');
 });
