@@ -63,7 +63,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 - **First visit.** Answers whose inputs never change between launches (the Bay's fit on the Tamriel picture, port sites,
   ground tiles, the coastal towns' and the isles' rects, ship builds, ship stand-ins, land pieces) are kept in the
   player's IndexedDB under a key naming the computation's pin and its inputs
-  (`src/systems/firstVisit/firstVisitStore.js`), so a stale answer is never read.
+  (`src/systems/firstVisit/firstVisitStore.js`), so a stale answer is never read. The snow's packs about the player are
+  kept the same way, and a returning boot steps them on from their kept step (`src/systems/weather/snowpackKept.js`).
 - **Boot reads.** The network is asked beside the boot's work; a MAPS region's records are read where MAPS.BSA holds them
   (`src/formats/mapsFile.js`); the rect walks read each block once; the Bay's fit counts 32 cells a word
   (`src/world/tamriel/tamrielLand.js`); a town file's edits are laid on its own base (`src/formats/worldData/`); the isles' rects
