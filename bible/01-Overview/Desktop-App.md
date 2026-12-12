@@ -279,9 +279,12 @@ From the launcher's Private server screen a player hosts a game for 2 to 10 frie
 friend's. File > Private Server reaches it from the game: the game window closes, through the unload guard's Leave or
 Stay, and the app starts again with `--private-server`, because the server is chosen before the game boots. `app/lib/privateHost.mjs` runs the game's own relay, bundled by `scripts/privateRelay.mjs`, in Cloudflare's
 local runtime, and keeps the world under userData. While a private server is on, `dagger://` serves the release that
-`app/lib/hostingPin.cjs` names, so every player runs the same game. It plays on whatever shell runs: the pin names
-its manifest's sha256, which vouches for the shell that manifest names.
+`app/lib/hostingPin.cjs` names, so every player runs the same game.
 
+- **The pinned game** plays on whatever shell runs: the pin names its manifest's sha256, which vouches for the shell
+  that manifest names. The first Host or Join fetches it into `<userData>/Hosting game/`, a `pinned` game store. It
+  stays there between starts, though the install's own game is newer. A new install fetches it again, because the
+  files it shares with the install were the old install's.
 - **The front** listens on port 7777 on every address. It mints sign-in tokens with the host's own key
   (`/private/token`), answers `/private/info`, and pipes each WebSocket to the relay. It counts a player per address
   and refuses a new one past the cap.
