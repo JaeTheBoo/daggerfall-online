@@ -418,10 +418,8 @@ export const CITIES = Object.freeze(
   ].map((c) => Object.freeze(c)),
 );
 
-/** NIBEN-SEA (2026-10-26, bible/03-World/Tamriel.md NIBEN-SEA; the owner: "The port that connects to the imperial city
- *  should allow for AI/player ship voyages through this canal"): THE WATERFRONT CANAL - the Imperial City's harbour, on
- *  its south edge below the Waterfront, cut through to its lake's arm (ui/tamrielTrace.js NIBEN_COURSE), which the
- *  picture's pixels lay short of the city's edge. `city` the city it serves (CITIES' entry, the province's capital),
+/** THE WATERFRONT CANAL: the Imperial City's harbour on its south edge below the Waterfront, cut through to the lake,
+ *  so ships sail up the Niben to the city. `city` the city it serves (CITIES' entry, the province's capital),
  *  `span` its pixels a side (world/imperialCity.js IMPERIAL_SPAN - IC-GRAND's twenty-five, pinned equal; this module reads
  *  no city's plan), `half` the canal's pixels either side of the city's middle column, `reach` the most pixels it runs
  *  south of the city's edge to the water. */

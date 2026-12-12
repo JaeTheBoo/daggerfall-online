@@ -1,18 +1,13 @@
-// TAMRIEL3 (2026-10-08, bible/03-World/Tamriel.md) - THE MAP FROM THE PLAYER'S OWN PICTURE, pinned.
-//
-// Mac: "Can we fix the map? It doesnt look like the map thats in daggerfall." The continent is TRACED from
-// TMAP00I0.IMG and TAMRIEL2.IMG when the world boots (ui/tamrielTrace.js), the Bay's place on the picture FOUND by
-// laying its own land over the picture's (world/tamriel/tamrielLand.js fitBayToPicture), and every conversion, the ink, the
-// ground and the raster follow the trace and the fit through two live homes (world/tamriel/tamrielLand.js,
-// world/tamriel/tamrielFrame.js). No file ships; the pins trace synthetic pictures and hold the law.
+// The land module, the live frame, the ground, the ink and the worker over a trace (world/tamriel/tamrielLand.js,
+// world/tamriel/tamrielFrame.js): every conversion, the ink, the ground and the raster follow the installed trace and
+// fit, and fall back to the authored shape with none. The pins lay a synthetic trace and hold the law.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { pieces, traceTamrielPicture, paletteReader, preloadTamrielTrace, SPECK_PX } from '../../src/ui/tamrielTrace.js';
 import {
   PROVINCE_OF_ID, IMPERIAL_ID, seaDistanceField, setTamrielTrace, tamrielTrace, tamrielLandVersion,
-  provinceKeyAt, coastDistanceAt, fitBayToPicture,
+  provinceKeyAt, coastDistanceAt,
 } from '../../src/world/tamriel/tamrielLand.js';
 import {
   BAY_ORIGIN, PIXELS_PER_PICTURE_UNIT, PICTURE_W, PICTURE_H, BAY_W, BAY_H, setTamrielFit, tamrielFit, tamrielSize,
@@ -30,120 +25,35 @@ import { CLIMATES } from '../../src/formats/mapsFile.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
-// ── FIXTURES: a picture and its picker, 320 x 200, drawn by the picture's own law ───────────────────────
-// Palette: 0 parchment (tan), 1 the coastline (blue), 2 ink (dark). The picture is parchment everywhere - its sea IS
-// the parchment - with one thin blue line round every land, the Imperial Province's included; the picker names each
-// homeland's land exactly (the masks are the provinces' own shapes) and 0 everywhere else.
-const PAL = (i) => (i === 1 ? [40, 60, 200] : i === 2 ? [30, 20, 10] : [210, 180, 130]);
-const W = 320, H = 200;   // the race screen's picture, TMAP00I0's own size, whatever the frame's
+// ── FIXTURE: a 320 x 200 trace ─────────────────────────────────────────────────────────────────────────
+const W = 320, H = 200;
 const rect = (x0, y0, x1, y1) => (x, y) => x >= x0 && y >= y0 && x < x1 && y < y1;
-/** The homelands: Breton 1 west, Redguard 2 under it, Nord 3 east; between Breton and Nord the Imperial Province,
- *  which no race claims - enclosed by the three masks and the coastline. */
+/** The homelands: Breton 1 west, Redguard 2 under it, Nord 3 east; between Breton and Nord the Imperial Province. */
 const LANDS = { 1: rect(40, 30, 140, 90), 2: rect(40, 90, 140, 150), 3: rect(180, 30, 280, 90) };
 const IMPERIAL = rect(140, 30, 180, 90);
-/** Two holes in Breton's mask, each ringed in blue (lakes): the fit's scale hangs on their spacing. */
+/** Two lakes in Breton's land, and a pond in Redguard's: sea. */
 const LAKES = [rect(50, 36, 56, 42), rect(70, 40, 74, 44)];
-/** An unclaimed pocket inside Redguard's mask with no line round it (the Inner Sea's shape): sea, not the remainder. */
 const POND = rect(60, 100, 66, 106);
-const SPECK = rect(200, 150, 203, 153);   // 9 px of Nord mask in the sea: a painted word
-const HELMET = rect(286, 100, 316, 190);   // a blue ring in the sea enclosing MORE parchment than the Imperial Province, touching no mask
-const STRIP = rect(100, 0, 200, 3);   // Breton's mask over the picture's top edge: the frame, not land
-const GAP = [160, 29];   // one missing pixel of the coastline, north of the Imperial Province
-function fixture({ speck = true } = {}) {
-  const picture = { width: W, height: H, data: new Uint8Array(W * H) };
-  const picker = { width: W, height: H, data: new Uint8Array(W * H) };
+/** One pixel of the Imperial Province north of its edge. */
+const GAP = [160, 29];
+/** The fixture's trace: each homeland its province's land, the Imperial Province its own, the lakes and the pond sea. */
+function fixtureTrace() {
+  const land = new Uint8Array(W * H), province = new Uint8Array(W * H);
   const isLake = (x, y) => LAKES.some((l) => l(x, y));
-  const union = (x, y) => (IMPERIAL(x, y) || Object.values(LANDS).some((r) => r(x, y))) && !isLake(x, y);
-  for (let y = 0; y < H; y++) {
+  for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
+      if (isLake(x, y) || POND(x, y)) continue;
       const i = y * W + x;
-      for (const id in LANDS) if (LANDS[id](x, y) && !isLake(x, y) && !POND(x, y)) picker.data[i] = Number(id);
-      if (STRIP(x, y)) picker.data[i] = 1;
-      if (speck && SPECK(x, y)) picker.data[i] = 3;
-      let line = false;
-      if (!union(x, y)) for (let dy = -1; dy <= 1 && !line; dy++) for (let dx = -1; dx <= 1; dx++) if (union(x + dx, y + dy)) { line = true; break; }
-      if (line || (HELMET(x, y) && !rect(287, 101, 315, 189)(x, y))) picture.data[i] = 1;
-      if (rect(60, 170, 90, 172)(x, y)) picture.data[i] = 2;   // ink over the sea
+      for (const id in LANDS) if (LANDS[id](x, y)) { land[i] = 1; province[i] = Number(id); }
+      if (IMPERIAL(x, y)) { land[i] = 1; province[i] = IMPERIAL_ID; }
     }
-  }
-  picture.data[GAP[1] * W + GAP[0]] = 0;
-  return { picture, picker };
+  land[GAP[1] * W + GAP[0]] = 1;
+  province[GAP[1] * W + GAP[0]] = IMPERIAL_ID;
+  return { w: W, h: H, land, province };
 }
 const count = (arr, v) => { let n = 0; for (const a of arr) if (a === v) n++; return n; };
 
 afterEach(() => { setTamrielTrace(null); setTamrielFit(null); dropGroundCache(); });
-
-// ── THE TRACE ────────────────────────────────────────────────────
-
-test('TAMRIEL3 trace: pieces are the 4-connected runs of a mask, each knowing whether it touches the edge; the race ids are the picker\'s palette indices and the Imperial Province their ninth', () => {
-  const w = 6, h = 4;
-  const mask = new Uint8Array([
-    1, 1, 0, 0, 0, 0,
-    0, 0, 0, 1, 1, 0,
-    0, 0, 0, 1, 0, 0,
-    0, 0, 0, 0, 0, 1,
-  ]);
-  const ps = pieces(mask, w, h).map((p) => ({ n: p.cells.length, edge: p.edge, first: Math.min(...p.cells) }));
-  assert.deepEqual(ps, [{ n: 2, edge: true, first: 0 }, { n: 3, edge: false, first: 9 }, { n: 1, edge: true, first: 23 }]);
-  // a diagonal touch is no connection
-  assert.equal(pieces(new Uint8Array([1, 0, 0, 1]), 2, 2).length, 2);
-  assert.deepEqual(RACE_TEMPLATES.map((r) => r.id), [1, 2, 3, 4, 5, 6, 7, 8], 'the picker\'s indices');
-  for (const r of RACE_TEMPLATES) assert.equal(provinceByKey(PROVINCE_OF_ID[r.id])?.race, r.key, `${r.key} names ${PROVINCE_OF_ID[r.id]}`);
-  assert.equal(IMPERIAL_ID, 9); assert.equal(PROVINCE_OF_ID[9], 'Imperial');
-  assert.equal(SPECK_PX, 12);
-});
-
-test('TAMRIEL3 trace: a pixel is land of a province where the picker names it; a mask\'s piece over the picture\'s edge is cut; a speck is dropped; the Imperial Province is the largest unclaimed region the coastline and the masks enclose that touches a mask - a one-pixel gap in the line closed, the line itself sea, a pocket in a mask sea, a ring in the sea sea; ink over the sea is not an island', () => {
-  const { picture, picker } = fixture();
-  const t = traceTamrielPicture(picker, picture, PAL);
-  assert.ok(t); assert.equal(t.w, W); assert.equal(t.h, H);
-  const at = (x, y) => [t.land[y * W + x], t.province[y * W + x]];
-  assert.deepEqual(at(90, 60), [1, 1], 'Breton land');
-  assert.deepEqual(at(90, 120), [1, 2], 'Redguard land');
-  assert.deepEqual(at(230, 60), [1, 3], 'Nord land');
-  assert.deepEqual(at(160, 60), [1, IMPERIAL_ID], 'the remainder: enclosed, unclaimed, touching Breton and Nord');
-  assert.deepEqual(at(160, 90), [0, 0], 'south of it the sea');
-  assert.deepEqual(at(39, 60), [0, 0], 'the coastline is sea');
-  assert.deepEqual(at(160, 29), [1, IMPERIAL_ID], 'a one-pixel gap in the line is closed, and the gap itself is land');
-  assert.deepEqual(at(150, 1), [0, 0], 'a mask over the picture\'s edge is the frame, not land');
-  assert.deepEqual(at(201, 151), [0, 0], 'a 9 px speck is a painted word');
-  assert.deepEqual(at(70, 171), [0, 0], 'ink over the sea is claimed by no race and no barrier: not land');
-  assert.deepEqual(at(52, 38), [0, 0], 'a lake: a hole in the mask');
-  assert.deepEqual(at(63, 103), [0, 0], 'an unclaimed pocket inside a mask (the Inner Sea) is sea, not the remainder');
-  assert.deepEqual(at(300, 150), [0, 0], 'a ring in the sea touching no mask (the helmet) is sea, though it encloses more than the Imperial Province');
-  assert.equal(count(t.land, 1), 100 * 60 * 3 + 40 * 60 - 36 - 16 - 36 + 1, 'exactly the four lands, less the lakes and the pond, plus the gap');
-  assert.equal(count(t.province, IMPERIAL_ID), 40 * 60 + 1);
-  // a speck of SPECK_PX stands
-  const { picture: p2, picker: k2 } = fixture({ speck: false });
-  for (let y = 150; y < 153; y++) for (let x = 200; x < 204; x++) { p2.data[y * W + x] = 0; k2.data[y * W + x] = 3; }
-  const t2 = traceTamrielPicture(k2, p2, PAL);
-  assert.equal(t2.land[151 * W + 201], 1, `${SPECK_PX} px is an island`);
-  // the shapes refused
-  assert.equal(traceTamrielPicture(null, picture, PAL), null);
-  assert.equal(traceTamrielPicture({ width: 2, height: 2, data: new Uint8Array(4) }, picture, PAL), null, 'the two files must share a grid');
-  assert.equal(traceTamrielPicture(picker, { width: W, height: H, data: new Uint8Array(0) }, PAL), null);
-});
-
-test('TAMRIEL3 trace: a province painted to the picture\'s border keeps its edge pieces when it has no other (a map painted to the frame); the palette reader is the DFPalette\'s three reads; the preload reads the two files by name through ImgFile', async () => {
-  const picture = { width: W, height: H, data: new Uint8Array(W * H) };
-  const picker = { width: W, height: H, data: new Uint8Array(W * H) };
-  picture.data.fill(1);
-  for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) { picture.data[y * W + x] = 0; picker.data[y * W + x] = 4; }
-  const t = traceTamrielPicture(picker, picture, PAL);
-  assert.equal(count(t.land, 1), 1600, 'the only piece touches the edge and stands');
-  assert.equal(t.province[0], 4);
-  const pal = { getRed: (i) => i, getGreen: (i) => i * 2, getBlue: (i) => i * 3 };
-  assert.deepEqual(paletteReader(pal)(5), [5, 10, 15]);
-  const asked = [];
-  await assert.rejects(preloadTamrielTrace({ fetchBytes: async (n) => { asked.push(n); throw new Error('no ' + n); }, palette: pal }), /no TMAP00I0\.IMG/);
-  assert.deepEqual(asked, ['TMAP00I0.IMG'], 'the picture first; a missing file rejects and the host says so');
-  const src = read('src/ui/tamrielTrace.js');
-  assert.match(src, /fetchBytes\('TAMRIEL2\.IMG'\)/);
-  assert.match(src, /import \{ seaIndices \} from '\.\/paletteSea\.js';/, 'the chargen\'s own blue');
-  assert.match(read('src/ui/provinceMap.js'), /import \{ seaIndices \} from '\.\/paletteSea\.js';/, 'the one copy the chargen reads too');
-  assert.match(src, /own\.load\(await fetchBytes\(picture\.paletteName\), picture\.paletteName\); pal = own;/, 'the painting on ITS palette (MAP.PAL)');
-  assert.ok(!src.includes('inlandRemainder('), 'the chargen\'s remainder is not called: it reads a blue sea the picture has not');
-});
 
 // ── THE LAND MODULE ──────────────────────────────────────────────
 
@@ -178,8 +88,7 @@ test('TAMRIEL3 land: provinceKeyAt and coastDistanceAt answer the trace where on
   assert.equal(provinceKeyAt(104, 71), provinceAt(104, 71)?.key, 'authored: the rings');
   assert.equal(provinceKeyAt(104, 71), 'HighRock');
   assert.equal(coastDistanceAt(104, 71), coastDistance(104, 71));
-  const { picture, picker } = fixture();
-  setTamrielTrace(traceTamrielPicture(picker, picture, PAL));
+  setTamrielTrace(fixtureTrace());
   assert.equal(provinceKeyAt(90.4, 60.9), 'HighRock');
   assert.equal(provinceKeyAt(90, 120), 'Hammerfell');
   assert.equal(provinceKeyAt(230, 60), 'Skyrim');
@@ -192,39 +101,6 @@ test('TAMRIEL3 land: provinceKeyAt and coastDistanceAt answer the trace where on
   assert.ok(Math.abs(coastDistanceAt(41, 60.5) - 1.5) < 1e-6, 'halfway between the first and second pixel');
   assert.ok(coastDistanceAt(90, 60) > 20, 'deep inland');
   assert.equal(coastDistanceAt(-3, -3), coastDistanceAt(0.5, 0.5), 'clamped to the grid');
-});
-
-test('TAMRIEL3 fit: laying the Bay\'s land over the picture finds the offset and the scale it was drawn at - exactly, over a synthetic Bay cut from the fixture at a known place - and reports the cells agreeing', () => {
-  const { picture, picker } = fixture();
-  const trace = traceTamrielPicture(picker, picture, PAL);
-  // the Bay: the picture's land read back at (ox, oy) x ppu, with a stripe of sea to break the symmetry
-  const OX = 30, OY = 20, PPU = 18;   // the Bay over Breton land's north-west corner: a coast on both axes
-  const bayLand = (x, y) => {
-    const px = OX + x / PPU, py = OY + y / PPU;
-    if (px >= 60 && px < 64) return false;   // a river of sea the picture has not: the fit survives a disagreement
-    return !!trace.land[Math.floor(py) * W + Math.floor(px)];
-  };
-  const fit = fitBayToPicture({ bayLand, trace, around: { ox: 28, oy: 22 }, span: 8, ppus: [16, 18, 20] });
-  assert.equal(fit.ox, OX); assert.equal(fit.oy, OY); assert.equal(fit.ppu, PPU);
-  assert.equal(fit.cells, Math.floor(BAY_W / PPU) * Math.floor(BAY_H / PPU));
-  assert.ok(fit.score > fit.cells * 0.85 && fit.score < fit.cells, `${fit.score} of ${fit.cells} agree (the river disagrees)`);
-  // THE FRACTION wins, not the count: at 16 a picture pixel the Bay lays 1922 cells to 18's 1485, and a count would
-  // have chosen it with fewer of them agreeing
-  const at16 = fitBayToPicture({ bayLand, trace, around: { ox: 28, oy: 22 }, span: 8, ppus: [16] });
-  assert.ok(at16.score > fit.score && at16.score / at16.cells < fit.score / fit.cells, `${at16.score}/${at16.cells} at 16 against ${fit.score}/${fit.cells} at 18`);
-  // four samples a cell, the majority: a speckle of one sea pixel in seven never flips a cell, so the fit and its
-  // score stand to the cell
-  const speckled = (x, y) => (x + y) % 7 !== 0 && bayLand(x, y);
-  const sp = fitBayToPicture({ bayLand: speckled, trace, around: { ox: 28, oy: 22 }, span: 8, ppus: [16, 18, 20] });
-  assert.deepEqual(sp, fit, 'the majority holds the cell');
-  // the search window honoured: a candidate off the picture is skipped, not scored (a row read past the picture's
-  // east edge would wrap into the next row)
-  const edge = fitBayToPicture({ bayLand, trace, around: { ox: 300, oy: 100 }, span: 2, ppus: [18] });
-  assert.equal(edge, null, 'no candidate fits on the picture there');
-  assert.equal(fitBayToPicture({ bayLand, trace, around: { ox: 100, oy: 190 }, span: 2, ppus: [18] }), null);
-  const src = read('src/world/tamriel/tamrielLand.js');
-  // PIN MOVED (TAMRIEL4): the scales every quarter from 15 to 21 (FIT_PPUS) - the seam's best, 15.5, lay outside 16-21
-  assert.match(src, /around = \{ ox: 46, oy: 52 \}, span = 24, ppus = FIT_PPUS \}/, "the defaults round the picture's own Bay");
 });
 
 // ── THE LIVE FRAME ───────────────────────────────────────────────
@@ -259,8 +135,7 @@ test('TAMRIEL3 frame: every conversion reads the live fit - the defaults until o
 // ── THE GROUND AND THE RASTER ON THE TRACE ───────────────────────
 
 test('TAMRIEL3 ground: with a trace set the height law and the climate read the picture\'s land - sea 0 where the picker claimed sea, the province\'s climate on its land, the Imperial Province Woodlands - and the raster follows at the live scale', () => {
-  const { picture, picker } = fixture();
-  setTamrielTrace(traceTamrielPicture(picker, picture, PAL));
+  setTamrielTrace(fixtureTrace());
   setTamrielFit({ ox: 50 * 18, oy: 40 * 18, ppu: 18 });
   assert.equal(authoredHeightByte(20, 100), 0, 'sea');
   assert.ok(authoredHeightByte(90, 60) >= SHORE_BYTE, 'Breton land');
@@ -301,8 +176,7 @@ test('TAMRIEL3 ground: with a trace set the height law and the climate read the 
 // ── THE INK ON THE TRACE ─────────────────────────────────────────
 
 test('TAMRIEL3 ink: tracedChains links the land mask\'s pixel edges into coast chains and the province changes into border chains, in Bay coordinates at the live fit, softened; a label a province at its clearest point', () => {
-  const { picture, picker } = fixture();
-  const trace = traceTamrielPicture(picker, picture, PAL);
+  const trace = fixtureTrace();
   setTamrielTrace(trace);
   setTamrielFit({ ox: 50 * 18, oy: 40 * 18, ppu: 18 });
   const ch = tracedChains(trace);
@@ -339,8 +213,7 @@ test('TAMRIEL3 ink: placeCity keeps a city on its own province\'s land, moves on
   let wx = 82; while (provinceAt(wx, 38)?.key === 'HighRock') wx--;
   assert.equal(provinceAt(wx, 38), null, 'the authored sea west of High Rock');
   assert.equal(placeCity({ name: 'y', province: 'HighRock', at: [wx, 38] }), null, 'on the authored shape nothing snaps: a city stands or is off');
-  const { picture, picker } = fixture();
-  setTamrielTrace(traceTamrielPicture(picker, picture, PAL));
+  setTamrielTrace(fixtureTrace());
   assert.deepEqual(placeCity({ name: 'a', province: 'HighRock', at: [90, 60] }), [90, 60]);
   const moved = placeCity({ name: 'b', province: 'HighRock', at: [36, 60] });
   assert.ok(moved && moved[0] >= 40 && moved[0] < 41 && Math.abs(moved[1] - 60.5) < 1e-9, `snapped east onto the land: ${moved}`);
@@ -356,8 +229,7 @@ test('TAMRIEL3 ink: the built model on a trace is the traced coast and borders (
   const plain = buildTamrielInk();
   assert.equal(plain.traced, false);
   assert.equal(plain.provinces.length, PROVINCES.length);
-  const { picture, picker } = fixture();
-  setTamrielTrace(traceTamrielPicture(picker, picture, PAL));
+  setTamrielTrace(fixtureTrace());
   setTamrielFit({ ox: 50 * 18, oy: 40 * 18, ppu: 18 });
   const ink = buildTamrielInk();
   assert.equal(ink.traced, true);
@@ -385,8 +257,7 @@ test('TAMRIEL3 worker: setTamriel sets the trace and the fit on the host\'s modu
   const posted = [];
   const factory = () => ({ postMessage: (m, t) => posted.push({ m, t }), terminate() {}, onmessage: null, onerror: null });
   const c = new TerrainGenClient({ woods: { getHeightMapValue: () => 0 }, woodsBytes: new Uint8Array(16), workerFactory: factory });
-  const { picture, picker } = fixture();
-  const trace = traceTamrielPicture(picker, picture, PAL);
+  const trace = fixtureTrace();
   tamrielHeightByte(-2, 100);
   assert.ok(groundCacheSize() > 0);
   c.setTamriel({ trace, fit: { ox: 900, oy: 720, ppu: 18 } });

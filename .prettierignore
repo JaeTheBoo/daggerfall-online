@@ -2641,7 +2641,6 @@
 !/src/world/superDungeon/sdWorksModel.js
 !/src/world/tamriel/
 /src/world/tamriel/*
-!/src/world/tamriel/bayFitKept.js
 !/src/world/tamriel/ghostfence.js
 !/src/world/tamriel/ghostfenceModel.js
 !/src/world/tamriel/groundDress.js
@@ -2762,7 +2761,6 @@
 !/tools/bakeMeadow.mjs
 !/tools/bakePistolet.mjs
 !/tools/bakeSteelPlate.mjs
-!/tools/bakeTamrielRelief.mjs
 !/tools/bakeThunderlock.mjs
 !/tools/bakeTownsfolk.mjs
 !/tools/bakeWagons.mjs
@@ -3221,7 +3219,6 @@
 !/tools/supportAsksProbe.mjs
 !/tools/survTierProbe.mjs
 !/tools/talkProbe.mjs
-!/tools/tamrielFitProbe.mjs
 !/tools/tamrielWide.mjs
 !/tools/tavernProbe.mjs
 !/tools/teleportProbe.mjs

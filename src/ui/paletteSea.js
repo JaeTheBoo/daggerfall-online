@@ -1,6 +1,6 @@
 // @ts-check
-// The chargen's province map (ui/provinceMap.js) and Tamriel's trace (ui/tamrielTrace.js) read the sea from this one
-// copy. It stands alone so a page that only traces the map, as the staff site does, reads nothing else of the chargen.
+// Which of the painting's palette entries are water, as the chargen's province map (ui/provinceMap.js) reads them. It
+// stands alone so a page that reads only the painting's sea reads nothing else of the chargen.
 
 /**
  * Which palette entries the painting uses for water. Blue-dominant by a clear margin, so a brown river bank does not

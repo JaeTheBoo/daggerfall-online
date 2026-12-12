@@ -27,8 +27,8 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
 - **The land law** (`src/world/tamriel/fineLandLaw.js`, read through `tamrielLand.js` `landLaw`). One law answers land,
   sea and province for every point past the Bay: signed distances from the cells' labels, made a 64-cell tile at a time
   as reads need them and read bilinear, so each cell keeps its label and coasts and borders run straight across
-  diagonals. Every map line is its edge (`tamrielLines.js`). A trace of the race screen's picture (the staff map, some
-  tools) still takes the picture law in `tamrielLand.js`.
+  diagonals. Every map line is its edge (`tamrielLines.js`). A trace with no cell labels (a test's small grid) takes
+  the picture law in `tamrielLand.js`.
 - **The ground** (`src/world/tamriel/tamrielGround.js`). It answers the terrain kernel's WOODS.WLD and CLIMATE.PAK
   reads for any pixel: the Bay's own on the Bay, the continent's past it. The stream builds past the Bay as on it.
 - **The relief** (`src/world/tamriel/tamrielRelief.js`). The trace's seamed cells are its heights. The land rises from
@@ -88,15 +88,15 @@ DFU's map ends at the Bay's edges. The continent, its trace, heights, landforms 
 ## Code and tests
 
 - `src/world/tamriel/` - frame, lore land, trace, seam, borders, land laws, ground, relief, landforms, ranges, waters
-- `src/ui/tamrielTrace.js`, `src/ui/tamrielInk.js` - the picture's trace and the map's ink
+- `src/ui/tamrielInk.js` - the map's ink
 - `test/world/loreland.test.js`, `test/world/loretrace.test.js`, `test/world/loreseam.test.js`,
   `test/world/loreborders.test.js`, `test/world/finelandlaw.test.js` - the lore land, its seam, provinces and law
-- `test/ui/tamriel.test.js`, `test/ui/tamriel4.test.js` - the frame, the ink, the trace's faults, the edge run
-- `test/world/tamriel2.test.js`, `test/world/tamriel3.test.js` - the streamed land, the picture's trace and fit
+- `test/ui/tamriel.test.js`, `test/ui/tamriel4.test.js` - the frame, the ink, the edge run
+- `test/world/tamriel2.test.js`, `test/world/tamriel3.test.js` - the streamed land, the land and ground on a trace
 - `test/world/landcarry.test.js` - a save from an older land carried, and the leap book's land
 - `test/world/loreniben.test.js` - the Niben carved, the lake joined to the Topal Bay, its squares sea
 - `test/world/lorerings.test.js` - the rings' bake
-- `test/world/tamrielrelief.test.js` - the heightmap's fit
-- `test/world/nibensea.test.js`, `test/world/rumarewater.test.js` - the Niben and the city's lake
+- `test/world/tamrielrelief.test.js` - the relief's height, peaks and wiring
+- `test/world/nibensea.test.js`, `test/world/rumarewater.test.js` - the Waterfront canal, the city's harbour and lake
 - `test/world/breathtaker.test.js`, `test/world/smoothland.test.js`, `test/world/reliefpeaks.test.js` - landforms,
   the land law, the ranges

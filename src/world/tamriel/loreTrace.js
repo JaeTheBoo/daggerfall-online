@@ -114,6 +114,6 @@ export async function preloadLoreTrace(bay, options = {}) {
   const kept = await cache.keptLoreTrace(store, key);
   const trace = kept ?? buildLoreTrace(LORE_LAND, bay);
   if (!kept) await cache.keepLoreTrace(store, key, trace);
-  await (await import('./tamrielBootCache.js')).loadFits(store, key);
+  await (await import('./tamrielBootCache.js')).loadKeptLands(store, key);
   return { trace: Object.assign(trace, { cacheKey: key }), fit };
 }

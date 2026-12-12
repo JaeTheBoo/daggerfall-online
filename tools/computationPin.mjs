@@ -230,10 +230,6 @@ export const FIRST_VISIT_COMPUTATIONS = Object.freeze({
     ],
     skip: ['src/world/ships/standInsKept.js', ...KEPT],
   },
-  bayFit: {
-    roots: [['src/world/tamriel/tamrielLand.js', 'fitBayToPicture']],
-    skip: ['src/world/tamriel/bayFitKept.js', ...KEPT],
-  },
 });
 
 /** Every kept answer's pin, by its cache's name. */

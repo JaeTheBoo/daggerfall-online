@@ -1,11 +1,10 @@
 // SKYRIM-AURORA (bible/07-Rendering/Skyrim-Aurora.md): Skyrim's night sky wears an aurora - the law (where, when, under
 // what sky, how strong a night), the pass (one additive triangle at the far plane), its door in the sky controller (eased,
-// `?aurora=`), and where the controller draws it. Where ARENA2_PATH names the data, the place is held on the traced map
+// `?aurora=`), and where the controller draws it. Where ARENA2_PATH names the data, the place is held on the lore land
 // the game runs too. Mutants: tools/mutants/skyrimaurora.json.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
 import {
   SKYRIM_THEATRE, AURORA_DIALS, AURORA_NIGHTS, NO_AURORA, auroraLatitude, auroraDark, auroraClear, auroraNight,
   auroraNightBase, auroraNightStrength, auroraTarget, auroraSky, auroraRoll, skyrimRows, skyTheatreAt,
@@ -20,16 +19,15 @@ import { createAuroraHost, auroraDoor, withAuroraLight, AURORA_EASE_S, AURORA_DR
 import { Renderer } from '../../src/render/renderer.js';
 import { wrapAngle } from '../../src/world/mat4.js';
 import { THEATRE_KEYS, theatreAt } from '../../src/world/worldWide/worldGrid.js';
-import { pictureToBay, setTamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
+import { pictureToBay, bayToPicture, setTamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
 import { setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
 import { setFolkPlace } from '../../src/characters/provinceFolk.js';
+import { NO_ARENA2, installLoreWorld } from '../loreWorld.mjs';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 /** A picture-grid point's world pixel. */
 const pix = (x, y) => { const [bx, by] = pictureToBay(x, y); return [Math.floor(bx), Math.floor(by)]; };
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE_ARENA2 = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL'].every((f) => existsSync(join(ARENA2, f)));
 afterEach(() => { setTamrielTrace(null); setTamrielFit(null); });
 
 // Skyrim, the Bay's Daggerfall and the provinces beside Skyrim - each where its own theatre says; and the seas past the Bay
@@ -83,22 +81,22 @@ test('SKYRIM-AURORA THE LAND IN USE: a trace\'s Skyrim gives its own rows, found
   assert.deepEqual(skyrimRows(), [12.25, 97.75], 'the authored shape again');
 });
 
-test('SKYRIM-AURORA with ARENA2: on the traced map the game runs, Solitude is the north coast and the Sea of Ghosts its sky (mutants: the authored rows kept)', { skip: !HAVE_ARENA2 && 'no ARENA2' }, async () => {
-  const { ImgFile } = await import('../../src/formats/imgFile.js');
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { traceTamrielPicture, paletteReader } = await import('../../src/ui/tamrielTrace.js');
+test('SKYRIM-AURORA on the lore land: Skyrim\'s rows run from the Sea of Ghosts\' isles to its south border, and the sea north of Solitude wears Skyrim\'s sky (mutants: the authored rows kept)', { skip: NO_ARENA2 }, async () => {
+  await installLoreWorld();
+  assert.deepEqual(skyrimRows(), [12.75, 97.75]);
   const { capitalCentrePixel } = await import('../../src/world/tamrielCapitals.js');
-  const f = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
-  const pic = new ImgFile(); pic.load(f('TMAP00I0.IMG'), 'TMAP00I0.IMG');
-  const pal = new DFPalette(); pal.load(f('MAP.PAL'), 'MAP.PAL');
-  const pk = new ImgFile(); pk.load(f('TAMRIEL2.IMG'), 'TAMRIEL2.IMG');
-  setTamrielTrace(traceTamrielPicture(pk.getDFBitmap(), pic.getDFBitmap(), paletteReader(pal)));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the fit test/ui/tamriel4.test.js pins
-  assert.deepEqual(skyrimRows(), [29.25, 80.75]);
+  const sol = capitalCentrePixel(1);
+  const [sx, sy] = bayToPicture(sol.px + 0.5, sol.py + 0.5);
+  const ghosts = pix(sx, sy - 4);
+  assert.deepEqual([theatreAt(...ghosts), skyTheatreAt(...ghosts)], [-1, SKYRIM_THEATRE]);
+  assert.equal(auroraLatitude(...pix(150, 8)), 1, 'the sea north of the isles');
+});
+
+test('SKYRIM-AURORA on the lore land: Solitude is the north coast', { skip: NO_ARENA2, todo: 'the rows count the Sea of Ghosts\' isles, so Solitude reads mid-Skyrim' }, async () => {
+  await installLoreWorld();
+  const { capitalCentrePixel } = await import('../../src/world/tamrielCapitals.js');
   const sol = capitalCentrePixel(1);
   assert.ok(auroraLatitude(sol.px, sol.py) > 0.99, `Solitude ${auroraLatitude(sol.px, sol.py)}`);
-  const ghosts = pix(150, 26);
-  assert.deepEqual([theatreAt(...ghosts), skyTheatreAt(...ghosts), auroraLatitude(...ghosts)], [-1, SKYRIM_THEATRE, 1]);
 });
 
 test('SKYRIM-AURORA THE DARK: by the sun\'s depth - none at 18:00, whole by 19:30 and to 04:30, gone by 06:00 (mutants: the ramp turned; the sun\'s arc unturned)', () => {

@@ -14,9 +14,7 @@
 // edge, and its cut ends are STITCHED to the Bay's own coast where the data's coast runs off its edge - the Bay's open
 // chains end on that edge (inkMap boundarySegments: the edge of the data is not a shore), and a continent chain
 // ending on the same edge within STITCH_REACH is moved onto the nearest such end. So the shoreline the player
-// follows out of the Bay is the data's where there is data and ours past it, with no step at the join. The seam's
-// honesty is the probe's (tools/tamrielFitProbe.mjs): it reports every edge run of land or water the data and the
-// authored shape disagree on.
+// follows out of the Bay is the data's where there is data and ours past it, with no step at the join.
 //
 // WHAT IT COSTS, AND WHEN. Built ONCE a data set (`tamrielInkFor`, keyed by the Bay model's own coast array), a few
 // thousand points. Painted only onto the sheet's KEPT static layer (the window repaints that on a change of view, not

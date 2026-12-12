@@ -11,17 +11,12 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { ImgFile } from '../src/formats/imgFile.js';
 import { WoodsFile } from '../src/formats/woodsFile.js';
-import { PakFile } from '../src/formats/pakFile.js';
-import { DFPalette } from '../src/formats/dfPalette.js';
 import { MapsFile, LOCATION_TYPES, worldCoordToMapPixel } from '../src/formats/mapsFile.js';
-import { traceTamrielPicture, paletteReader } from '../src/ui/tamrielTrace.js';
-import { fitBayToPicture, setTamrielTrace, tamrielTrace } from '../src/world/tamriel/tamrielLand.js';
-import { loadRelief } from '../src/world/tamriel/tamrielRelief.js';
-import { setTamrielFit, tamrielFit, tamrielFrameInBay, inBay, BAY_W } from '../src/world/tamriel/tamrielFrame.js';
+import { tamrielTrace } from '../src/world/tamriel/tamrielLand.js';
+import { tamrielReady } from '../game-server/src/serverTamriel.js';
+import { tamrielFit, tamrielFrameInBay, inBay } from '../src/world/tamriel/tamrielFrame.js';
 import { isWaterPixel } from '../src/ui/overworldModel.js';
-import { landAt } from '../src/ui/ink/inkMap.js';
 import { groundWoods, groundClimateIndex } from '../src/world/tamriel/tamrielGround.js';
 import { arenaPixels } from '../src/world/arenaPlaces.js';
 import { arenaRoadTowns, arenaTemplates, arenaTemplateOf } from '../src/world/arenaLocations.js';
@@ -74,32 +69,13 @@ const file = (name) => {
 };
 
 // ── the land, as the host stands it ─────────────────────────────
-const picture = new ImgFile();
-picture.load(file('TMAP00I0.IMG'), 'TMAP00I0.IMG');
-const picker = new ImgFile();
-picker.load(file('TAMRIEL2.IMG'), 'TAMRIEL2.IMG');
-const pal = new DFPalette();
-pal.load(file(picture.paletteName || 'ART_PAL.COL'), picture.paletteName || 'ART_PAL.COL');
-const trace = traceTamrielPicture(picker.getDFBitmap(), picture.getDFBitmap(), paletteReader(pal));
-trace.relief = await loadRelief(trace);
-const woods0 = new WoodsFile();
-woods0.load(file('WOODS.WLD'));
-const climatePak = new PakFile();
-climatePak.load(file('CLIMATE.PAK'));
-const fit = fitBayToPicture({
-  bayLand: landAt({
-    heightBytes: woods0.heightMapBuffer,
-    width: BAY_W,
-    climateAt: (x, y) => climatePak.getValue(x + 1, y),
-  }),
-  trace,
-});
-setTamrielTrace(trace);
-setTamrielFit({ ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu });
-const woods = groundWoods(woods0),
-  heightAt = (x, y) => woods.getHeightMapValue(x, y);
 const maps = new MapsFile();
 maps.load(file('MAPS.BSA'), file('CLIMATE.PAK'), file('POLITIC.PAK'));
+if (!(await tamrielReady({ maps, bytes: file }))) throw new Error('the land past the Bay did not stand');
+const woods0 = new WoodsFile();
+woods0.load(file('WOODS.WLD'));
+const woods = groundWoods(woods0),
+  heightAt = (x, y) => woods.getHeightMapValue(x, y);
 const read = async (url) => {
   const p = fileURLToPath(url);
   return {

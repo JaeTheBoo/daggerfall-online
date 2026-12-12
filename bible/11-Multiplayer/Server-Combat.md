@@ -45,11 +45,11 @@ wherever the roll stands one and no location stands.
 
 **A spawn past the Bay.** A spawn the world stands past the Bay has its id in the world's spawn lane, over the
 world pixel's key. Its page dresses it off the continent it traces at boot, so the server installs the same one for
-its thread first (`game-server/src/serverTamriel.js`): the game's picture of Tamriel traced by the page's own
-`preloadTamrielTrace`, and the Bay fitted on it by `fitBayToPicture`. The level source waits for it before it builds
+its thread first (`game-server/src/serverTamriel.js` `tamrielReady`): the lore land seamed to the folder's own Bay by
+the page's own `preloadLoreTrace`, with its fit. The level source waits for it before it builds
 such a room. `worldSpawnAt` reads the pixel's region, politic and climate through the maps composed as the page
 composes them, then clones the same template. It refuses a pixel at sea or past the Veil, where its page stands no
-spawn. A folder without the picture builds no spawn past the Bay.
+spawn. A folder without the Bay's files builds no spawn past the Bay.
 
 **A lair past the Bay.** A lair stands on its cell's one site, and its id is the lairs' lane over the cell. The
 server reads it from the page's own place host (`createTamrielPlaces` `lairLocationAt`), handed what the world host
@@ -3122,7 +3122,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   clone; no MAPS.BSA id that names a spawn; an Elite spawn's three foes at each record; a sample of spawns, where
   each room the relay leaves to the server, at either reach, is one it builds; a castle's id and its one room; the
   server's castle as the page's clone, its halls' court the page's copy, built for every capital at either reach; a
-  spawn past the Bay's id and its lane; the continent installed and the Bay's fit; the server's spawn past the Bay as
+  spawn past the Bay's id and its lane; the continent installed with its fit; the server's spawn past the Bay as
   the page's clone over the page's maps, built at either reach; the sea and past the Veil refused.
 - `test/server/gameserver_lairs.test.js` - a lair's id and its lane; the server's maps and heights as the page's
   boot composes them, the world host's order pinned; the server's lair as the page's place host stands it, cell for
