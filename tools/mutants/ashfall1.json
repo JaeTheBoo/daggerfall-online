@@ -101,8 +101,8 @@
   {
     "name": "ASH-unread-at-birth",
     "file": "src/systems/weather/weatherMap.js",
-    "old": "return birthLaw(climate, season, ASH_CLIMATES.has(climate) ? ashOfField(climateAt, x, z) : 0);",
-    "new": "return birthLaw(climate, season, 0);",
+    "old": "  out[1] = ASH_CLIMATES.has(climate) ? ashOfField(climateAt, x, z) : 0;",
+    "new": "  out[1] = 0;",
     "tests": [
       "test/systems/weather/ashfall1.test.js"
     ]

@@ -259,6 +259,18 @@ export const FIRST_VISIT_COMPUTATIONS = Object.freeze({
     roots: [['src/world/tamriel/tamrielLand.js', 'fitBayToPicture']],
     skip: ['src/world/tamriel/bayFitKept.js', ...KEPT],
   },
+  snowpack: {
+    // a lattice point's packs at a step: the lattice and the weather, air and clocks it reads; the kept form, the rule
+    // a kept point is used by, and the stamp of the map the births read
+    roots: [
+      ['src/systems/weather/snowpack.js', 'SnowpackLattice'],
+      ['src/systems/weather/snowpackKept.js', 'packPoint'],
+      ['src/systems/weather/snowpackKept.js', 'restorePoint'],
+      ['src/systems/weather/snowpackKept.js', 'regionStamp'],
+      ['src/systems/weather/snowpackKept.js', 'regionHalfPixels'],
+    ],
+    skip: ['src/systems/weather/snowpackKept.js', ...KEPT],
+  },
 });
 
 /** Every kept answer's pin, by its cache's name. */

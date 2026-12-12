@@ -1,0 +1,114 @@
+[
+  {
+    "name": "SK-quiet-step-keeps-prev",
+    "file": "src/systems/weather/snowpack.js",
+    "old": "        if (!spin) pt.prev.set(pt.swe);\n        (spin ? pt.spin : pt).step = t1;",
+    "new": "        (spin ? pt.spin : pt).step = t1;",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-restore-unasked",
+    "file": "src/systems/weather/snowpack.js",
+    "old": "    if (this.restore?.(pt, t)) {",
+    "new": "    if (false) {",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-kept-pack-shifted",
+    "file": "src/systems/weather/snowpackKept.js",
+    "old": "  point.swe.set(kept.swe);",
+    "new": "  point.swe.set(kept.prev);",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-kept-step-dropped",
+    "file": "src/systems/weather/snowpackKept.js",
+    "old": "  point.step = kept.step;\n",
+    "new": "",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-year-unread",
+    "file": "src/systems/weather/snowpackKept.js",
+    "old": "  if (kept.origin !== point.origin || kept.ceil !== point.ceil) return false;",
+    "new": "  if (kept.ceil !== point.ceil) return false;",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-top-unread",
+    "file": "src/systems/weather/snowpackKept.js",
+    "old": "  if (kept.origin !== point.origin || kept.ceil !== point.ceil) return false;",
+    "new": "  if (kept.origin !== point.origin) return false;",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-air-unread",
+    "file": "src/systems/weather/snowpackKept.js",
+    "old": "  if (kept.swe.length !== point.n || kept.prev.length !== point.n || kept.air !== airTextOf(point.p)) return false;",
+    "new": "  if (kept.swe.length !== point.n || kept.prev.length !== point.n) return false;",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-clock-rule-loosened",
+    "file": "src/systems/weather/snowpackKept.js",
+    "old": "  if (minute < kept.step - SNOWPACK.stepMinutes) return false;",
+    "new": "  if (minute < kept.origin) return false;",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-every-point-kept",
+    "file": "src/systems/weather/snowpackKept.js",
+    "old": "(point) => !point.spin && Math.abs(point.i - ci) <= keepRadius && Math.abs(point.j - cj) <= keepRadius,",
+    "new": "(point) => !point.spin,",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-written-unmoved",
+    "file": "src/systems/weather/snowpackKept.js",
+    "old": "    if (!near.length || signature === lastWrite.signature) {",
+    "new": "    if (!near.length) {",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-record-never-read",
+    "file": "src/systems/weather/snowpackKept.js",
+    "old": "        record = isRecord(hit) ? hit : null;",
+    "new": "        record = null;",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-region-unread",
+    "file": "src/systems/weather/snowpackKept.js",
+    "old": "      return regionMatches && restorePoint(point, kept, minute);",
+    "new": "      return restorePoint(point, kept, minute);",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-region-short-of-the-births",
+    "file": "src/systems/weather/snowpackKept.js",
+    "old": "searchReach(type, REACH_PAD + ringMetres) + SYSTEM_TYPES[type].node[0]",
+    "new": "searchReach(type, REACH_PAD + ringMetres)",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-region-one-sample",
+    "file": "src/systems/weather/snowpackKept.js",
+    "old": "const SAMPLE_STEP_PX = 8;",
+    "new": "const SAMPLE_STEP_PX = 4096;",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-clock-out-of-key",
+    "file": "src/systems/weather/snowpackKept.js",
+    "old": ":${skyCalendarOn() ? 'sky' : 'event'}`;",
+    "new": "`;",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  },
+  {
+    "name": "SK-host-builds-before-the-record",
+    "file": "src/scenes/snowCoverHost.js",
+    "old": "      await keeper.load();\n",
+    "new": "",
+    "tests": ["test/systems/weather/snowpackkept.test.js"]
+  }
+]
