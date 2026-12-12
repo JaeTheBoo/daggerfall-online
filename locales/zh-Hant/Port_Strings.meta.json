@@ -4329,19 +4329,9 @@
   "tr": "1408a1b4e6d3",
   "by": "claude-in-session"
  },
- "ore.tip.deepOnly": {
-  "en": "806db9dd9302",
-  "tr": "3281be3bcd10",
-  "by": "claude-in-session"
- },
  "ore.tip.dungeons": {
   "en": "9a59119e6602",
   "tr": "4bfe809220d5",
-  "by": "claude-in-session"
- },
- "ore.tip.rule": {
-  "en": "3142ad83a3f4",
-  "tr": "084c069377c7",
   "by": "claude-in-session"
  },
  "ore.tip.title": {
