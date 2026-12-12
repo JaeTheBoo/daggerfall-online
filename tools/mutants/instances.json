@@ -286,14 +286,14 @@
     "why": "every pose of every member asks the hub - the room's hottest path made a hub call"
   },
   {
-    "name": "INSTANCES-HALL-INSTANCED",
+    "name": "INSTANCES-HALL-REFUSED",
     "file": "server/src/index.js",
-    "old": "    if (wdunHallOfRoom(place) || seaRoomCell(place)) return { no: INSTANCE_DOOR_WORD };\n",
-    "new": "    if (seaRoomCell(place)) return { no: INSTANCE_DOOR_WORD };\n",
+    "old": "    if (seaRoomCell(place)) return { no: INSTANCE_DOOR_WORD };\n",
+    "new": "    if (seaRoomCell(place) || /^dungeon:m4[0-2]\\d{8}$/.test(place ?? '')) return { no: INSTANCE_DOOR_WORD };\n",
     "tests": [
       "test/net/instances2_relay.test.js"
     ],
-    "why": "a private copy of a zone hall - outside its PvP, its locks and the hub's reset"
+    "why": "the relay refuses a Cyrodiil hall's instance again: a page at this relay is turned out of its own hall"
   },
   {
     "name": "INSTANCES-GATE-BY-ROOM",
@@ -499,12 +499,12 @@
   {
     "name": "INSTANCES-ZONE-INSTANCED",
     "file": "src/scenes/instanceDoor.js",
-    "old": "  const can = (site) => online() && !!deps.instanceOk?.() && !keepsNone(site) && !deps.wild?.();",
-    "new": "  const can = (site) => online() && !!deps.instanceOk?.() && !keepsNone(site);",
+    "old": "  const can = (site) => online() && !!deps.instanceOk?.() && !keepsNone(site, !!deps.hallOk?.()) && !deps.wild?.();",
+    "new": "  const can = (site) => online() && !!deps.instanceOk?.() && !keepsNone(site, !!deps.hallOk?.());",
     "tests": [
       "test/systems/quest/instances3_door.test.js"
     ],
-    "why": "the open zone's sealed dungeon asks its popup, then refuses the choice"
+    "why": "a dungeon on the open sea keys an instance the relay refuses"
   },
   {
     "name": "INSTANCES-ANCHOR-FORGETS",

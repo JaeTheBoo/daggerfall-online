@@ -175,21 +175,25 @@ test('INSTANCES at the relay (the audit): the hub answers by the party AS IT STA
   } finally { Date.now = realNow; }
 });
 
-test('INSTANCES at the relay (the audit): a zone hall keeps no instance - its PvP, its locks and the hub\'s reset are its public room\'s - refused to everyone, staff and owner alike', async () => {
+test('INSTANCES at the relay: a Cyrodiil hall\'s instance is a dungeon\'s like any other - its owner, staff and the owner\'s party come in at any layout, a stranger is refused; its public room is as it was (mutants: the hall refused)', async () => {
+  const world = fakeRooms();
+  partyHub(world, ['acct-alice', 'acct-bobby']);
+  world.room(SOCIAL_ROOM).store.set('acct:acct-carol', { name: 'carol', party: null });
   const hall = wdunRoomKey('210,99');
-  const key = instanceRoomOf(hall, { owner: await instanceOwnerOf('acct-alice'), epoch: '89abcdef' });
-  assert.ok(key, 'the law keys it (the page never asks one)');
-  const r = fakeRoom(key);
-  const alice = r.connect(); await r.hello(alice, 'alice');
-  assert.equal(refusal(alice), INSTANCE_DOOR_WORD, 'its owner');
-  const staff = r.connect(); await r.hello(staff, 'mod1', null, { glyphs: ['dev'] });
-  assert.equal(refusal(staff), INSTANCE_DOOR_WORD, 'staff');
+  for (const base of [hall, `${hall}.m`]) {
+    const r = world.room(instanceRoomOf(base, { owner: await instanceOwnerOf('acct-alice'), epoch: '89abcdef' }));
+    const alice = r.connect(); await r.hello(alice, 'alice');
+    assert.ok(welcomed(alice), `${base}: its owner`);
+    const staff = r.connect(); await r.hello(staff, 'mod1', null, { glyphs: ['dev'] });
+    assert.ok(welcomed(staff), `${base}: staff`);
+    const bob = r.connect(); await r.hello(bob, 'bobby');
+    assert.ok(welcomed(bob), `${base}: the owner's party`);
+    const carol = r.connect(); await r.hello(carol, 'carol');
+    assert.equal(refusal(carol), INSTANCE_DOOR_WORD, `${base}: a stranger`);
+  }
   const pub = fakeRoom(hall);
-  const carol = pub.connect(); await pub.hello(carol, 'carol');
-  assert.ok(welcomed(carol), 'its public room is as it was');
-  const tagged = fakeRoom(instanceRoomOf(`${hall}.m`, { owner: await instanceOwnerOf('acct-alice'), epoch: '89abcdef' }));
-  const again = tagged.connect(); await tagged.hello(again, 'alice');
-  assert.equal(refusal(again), INSTANCE_DOOR_WORD, 'a hall keyed at another layout is still the hall');
+  const dave = pub.connect(); await pub.hello(dave, 'dave');
+  assert.ok(welcomed(dave), 'its public room is as it was');
 });
 
 test('STANDING INSTANCES at the relay: an instance at the world\'s layout (its size\'s tag kept) is a world room that admits its owner and the owner\'s party, and refuses a stranger', async () => {

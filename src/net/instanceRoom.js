@@ -83,6 +83,22 @@ export const relaySupportsLayoutInstances = (v) => {
   return !!m && Number(m[1]) >= LAYOUT_INSTANCE_RELAY_MIN;
 };
 
+/**
+ * The first relay that admits an instance of one of Cyrodiil's elite halls. An older one refuses every hall's instance
+ * at its door and turns the player out, so a page keys a hall as an instance only once its relay says this number or
+ * later. Until then the hall is the shared room it was.
+ */
+export const HALL_INSTANCE_RELAY_MIN = 382;
+/**
+ * Does the relay whose welcome said `v` admit an instance of one of Cyrodiil's elite halls?
+ * @param {unknown} v the welcome's relay version, `world<N>`
+ * @returns {boolean}
+ */
+export const relaySupportsHallInstances = (v) => {
+  const m = /^world(\d+)$/.exec(typeof v === 'string' ? v : '');
+  return !!m && Number(m[1]) >= HALL_INSTANCE_RELAY_MIN;
+};
+
 /** The hub's internal door a place room asks whether an account's party holds an instance's owner (partyHoldsOwner). */
 export const INSTANCE_INTERNAL_KIN = '/internal/instance/kin';
 /** How long a place room keeps the hub's YES for one account and owner, and how often it asks again for a member it let
