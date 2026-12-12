@@ -64,6 +64,28 @@ function counted(foes, seat, h) {
   return seat.vitals;
 }
 const cutsOf = (seat) => seat.sent.filter((f) => f.t === 'vit');
+/** Health taken to the hundredth, as a verdict tells it. */
+const toHundredths = (value) => Math.round(value * 100) / 100;
+/** Each landing on the room's foes, in order, as [the blow's kind, whether its foe already lay dead, its damage]. */
+function landingsOf(foes) {
+  const landings = [];
+  const land = foes._land.bind(foes);
+  foes._land = (foe, seat, damage, nowMs, how, source) => {
+    landings.push([how?.kind ?? null, foe.dead === true, damage]);
+    return land(foe, seat, damage, nowMs, how, source);
+  };
+  return landings;
+}
+/** Each run of a seat's on-hit powers on the room's count, as [the seat, the foe, the damage, the blow's kind]. */
+function onHitPowersOf(foes) {
+  const runs = [];
+  const weaponLanded = foes.vitals.weaponLanded.bind(foes.vitals);
+  foes.vitals.weaponLanded = (seat, nowMs, foe, damage, how) => {
+    runs.push([seat, foe, damage, how?.kind ?? null]);
+    return weaponLanded(seat, nowMs, foe, damage, how);
+  };
+  return runs;
+}
 const logsOf = (foes) => {
   const logs = [];
   foes.log = (line) => logs.push(line);
@@ -106,6 +128,9 @@ test('strikes: a melee hit casts the record\'s weapon\'s Cast When Strikes spell
   assert.equal(blade.currentCondition, 100 - DURABILITY_LOSS_ON_STRIKE, 'and the weapon pays its strike');
   assert.equal(f.by, seat, 'the foe turns on the striker');
   assert.match(foes.spells.summary(seat), /, 1 strike spells$/, 'once, from the server: no cast frame lands it again');
+  const [missed, struck] = seat.sent.filter((frame) => frame.t === 'blow');
+  assert.equal(missed.ss, undefined, 'a miss\'s verdict tells no strike spell');
+  assert.deepEqual(struck.ss, [toHundredths(500 - 4 - f.entity.health)], 'the hit\'s verdict tells what the shock took, for its page\'s number');
 });
 
 test('strikes: a hit with no enchanted weapon, or from a seat with no record, casts nothing', { skip }, async (t) => {
@@ -120,6 +145,7 @@ test('strikes: a hit with no enchanted weapon, or from a seat with no record, ca
   assert.equal(foes.hit(bare, { i: f.i, kind: 'melee' }, 1000), 4);
   assert.equal(f.entity.health, 500 - 8, 'the two blows and nothing more');
   assert.equal(foes.spells.seats.size, 0, 'no strike spell, so no spell state');
+  assert.ok(seat.sent.filter((frame) => frame.t === 'blow').every((frame) => frame.ss === undefined), 'and no verdict tells one');
 });
 
 test('strikes: a shaft from the record\'s own bow casts its spell; a bow the record does not hold casts none, logged once', { skip }, async (t) => {
@@ -150,10 +176,58 @@ test('strikes: a shaft from the record\'s own bow casts its spell; a bow the rec
   assert.equal(foes.spells.seats.size, 0, 'no strike spell, so no spell state');
   const worn = bow.currentCondition;
   assert.ok(foes.shots.loose(seat, shotAt(3, [LONG_BOW, 0]), 9000));
+  const healthBeforeShock = f.entity.health;
   fly();
   assert.ok(f.entity.health < 500 - 3 * shaft, 'the record\'s own bow casts its shock');
+  const shaftVerdicts = seat.sent.filter((frame) => frame.t === 'blow');
+  assert.deepEqual(shaftVerdicts.map((frame) => frame.ss), [undefined, undefined, [toHundredths(healthBeforeShock - shaft - f.entity.health)]], 'only the shaft whose bow cast tells what its shock took');
   assert.equal(bow.currentCondition, worn - DURABILITY_LOSS_ON_STRIKE, 'and pays its strike');
   assert.match(foes.spells.summary(seat), /1 strike spells$/);
+});
+
+test('strikes: a hit whose own strike spell fells the foe is told as the hit it rolled, and its on-hit powers run', { skip }, async (t) => {
+  const { foes, used: [foe] } = await room([[1.5, 0, 0]]);
+  foes.rolls = () => 0.99;
+  const blade = strikesWith(createWeapon(DAGGER, 0, () => 0.5), SHOCK);
+  const seat = recordSeat([0, 0, 0], [blade]);
+  equipItem(seat.sheet, blade);
+  foe.entity.health = 1;
+  const landings = landingsOf(foes);
+  const onHitPowers = onHitPowersOf(foes);
+  rollsAs(t, 4);
+  assert.equal(foes.hit(seat, { i: foe.i, kind: 'melee', q: 7 }, 1000), 4, 'the damage the blow rolled');
+  assert.deepEqual(landings.map(([kind, wasDead]) => [kind, wasDead]), [['spell', false], ['melee', true]], 'the shock took the last health, and the blow met the body');
+  assert.equal(foe.killedBy, seat, 'the kill is the seat\'s');
+  const verdict = seat.sent.find((frame) => frame.t === 'blow');
+  assert.equal(verdict.d, 4, 'its page plays the hit, never a miss');
+  assert.equal(verdict.q, 7, 'for the swing that made it');
+  assert.equal(verdict.no, undefined, 'and no refusal');
+  assert.deepEqual(verdict.ss, [toHundredths(1 - foe.entity.health)], 'with what the shock took');
+  assert.deepEqual(onHitPowers, [[seat, foe, 4, 'melee']], 'the weapon\'s on-hit powers ran once, for the blow it rolled');
+});
+
+test('strikes: a shaft whose bow\'s strike spell fells the foe is told as the hit it rolled, and its on-hit powers run', { skip }, async (t) => {
+  const { foes, used: [foe] } = await room([[0, 0, -6]]);
+  foes.rolls = () => 0.99;
+  const bow = strikesWith(createWeapon(LONG_BOW, 0, () => 0.5), SHOCK);
+  const quiver = Object.assign(createWeapon(ARROWS, 0, () => 0.5), { stackCount: 20 });
+  const seat = recordSeat([0, 0, 0], [bow, quiver]);
+  const eye = seat.shadow.motor.eye;
+  const toFoe = [-eye[0], 0.9 - eye[1], -6 - eye[2]];
+  const length = Math.hypot(toFoe[0], toFoe[1], toFoe[2]);
+  foe.entity.health = 1;
+  const landings = landingsOf(foes);
+  const onHitPowers = onHitPowersOf(foes);
+  rollsAs(t, 4);
+  assert.ok(foes.shots.loose(seat, readGsShot({ t: 'shot', n: 5, o: eye, d: toFoe.map((v) => v / length), dr: 1000, w: [LONG_BOW, 0] }), 1000));
+  for (let step = 0; step < 60 && foes.shots.flights.size; step++) foes.shots.step(0.05, [{ seat, feet: seat.shadow.motor.pos, height: 1.8 }]);
+  assert.deepEqual(landings.map(([kind, wasDead]) => [kind, wasDead]), [['spell', false], ['arrow', true]], 'the shock took the last health, and the shaft met the body');
+  const [, , shaftDamage] = landings[1];
+  assert.ok(shaftDamage > 0, 'the shaft rolled a hit');
+  const verdict = seat.sent.find((frame) => frame.t === 'blow' && frame.sh === 5);
+  assert.equal(verdict.d, shaftDamage, 'its page plays the hit, never a miss');
+  assert.deepEqual(verdict.ss, [toHundredths(1 - foe.entity.health)], 'with what the shock took');
+  assert.deepEqual(onHitPowers, [[seat, foe, shaftDamage, 'arrow']], 'the bow\'s on-hit powers ran once, for the shaft it rolled');
 });
 
 test('item casts: the record\'s piece casts its Cast When Used spell free, its uses metered and logged, never refused', { skip }, async () => {

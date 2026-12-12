@@ -142,6 +142,27 @@ test('gs blow: the critical strike and the backstab a verdict names show on the 
   assert.deepEqual([shown.at(-1), lines.length], [{ kind: 'crit', text: '9', tag: 'Backstab' }, 2], 'a shaft\'s, the same');
 });
 
+test('gs blow: what a verdict\'s strike spells took shows on the hit numbers before the blow\'s own, for a hit, a miss and a shaft', (t) => {
+  const s = stage(t);
+  const foes = [foeAt(1)];
+  const weapon = weaponOver(foes);
+  const judged = (q, verdict, now) => {
+    swing(weapon, foes, GS_FOE_OWNER, s, now);
+    sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, () => true);
+    return landServedBlow({ i: 0, no: false, pz: false, q, ...verdict }, [], now + 40);
+  };
+  assert.equal(judged(1, { d: 4, ss: [1, 12.6] }, 0), true);
+  assert.deepEqual(s.numbers, [[true, 1], [true, 13], [true, 4]], 'each spell\'s number in the order it landed, rounded as the page\'s own strike shows it, then the blow\'s');
+  assert.equal(judged(2, { d: 0, ss: [3] }, 100), true);
+  assert.deepEqual(s.numbers.slice(3), [[true, 3], [false, 0]], 'a spell that landed shows its number on a blow that took nothing');
+  const bow = { name: 'Long Bow', templateIndex: 130, material: 0, group: 'Weapons' };
+  sendServedShot({ weapon: bow }, { t: 'shot', n: 5 }, () => true, 300);
+  assert.equal(landServedBlow({ i: 0, d: 9, no: false, pz: false, q: null, sh: 5, ss: [2] }, foes, 310), true);
+  assert.deepEqual(s.numbers.slice(5), [[true, 2], [true, 9]], 'a shaft\'s, the same');
+  assert.equal(judged(3, { d: 5 }, 400), true);
+  assert.deepEqual(s.numbers.slice(7), [[true, 5]], 'a verdict with no strike spell shows the blow alone');
+});
+
 test('gs blow: a dose the server spent comes off the blade, a frame the socket refused keeps its swing for the next try, and a swing unanswered is forgotten', (t) => {
   const s = stage(t);
   const foes = [foeAt(1)];

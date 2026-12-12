@@ -2,8 +2,8 @@
 // the page's swing rolls nothing: it reaches the foe, sends the blow and keeps what the swing was. The server's
 // `blow` frame says what the blow did, and the hit or the miss is played from that: the hit's sound, the blood, the
 // foe's cry, its thorns and a concealed foe's flash, or the miss's sound, and the number the server landed in the
-// HUD's hit numbers, with the critical strike and the backstab the server's roll told. A dose the server spent comes
-// off the blade. So no hit shows that the server did not land.
+// HUD's hit numbers, with the critical strike and the backstab the server's roll told, and the number of each strike
+// spell the weapon cast. A dose the server spent comes off the blade. So no hit shows that the server did not land.
 // A shaft is the same: the page's own arrow lands nothing on such a foe, and the server's shaft says what it did.
 // A blow that landed gives this player what its powers give for one (systems/servedStrikeGifts.js).
 import { audio } from '../systems/audio.js';
@@ -221,12 +221,14 @@ export function landServedBlow(blow, foes = [], now = performance.now(), run = f
 }
 
 /**
- * A swing's or a shaft's verdict on `foe`, told to the HUD's hit numbers as the page's own roll tells them: the damage,
- * and the critical strike and the backstab the server's roll said (`cr`, `bs`). A backstab is also said on the HUD
- * line, as the page's own roll says it (formulas.js backstabDamage).
- * @param {{ d: number, cr?: boolean, bs?: boolean }} blow @param {any} foe @param {any} weapon the piece it struck with
+ * A swing's or a shaft's verdict on `foe`, told to the HUD's hit numbers as the page's own roll tells them: what each
+ * of the weapon's strike spells took (`ss`), then the damage, with the critical strike and the backstab the server's
+ * roll said (`cr`, `bs`). The strike spells come first because they land inside the blow's roll. A backstab is also
+ * said on the HUD line, as the page's own roll says it (formulas.js backstabDamage).
+ * @param {{ d: number, cr?: boolean, bs?: boolean, ss?: number[] }} blow @param {any} foe @param {any} weapon the piece it struck with
  */
 function reportServedBlow(blow, foe, weapon) {
+  for (const strikeDamage of blow.ss ?? []) reportPlayerAttack({ hit: true, damage: Math.round(strikeDamage), target: foe.entity });
   reportPlayerAttack({ hit: blow.d > 0, damage: blow.d, target: foe.entity, weapon, critical: !!blow.cr, backstab: !!blow.bs });
   if (blow.bs && blow.d > 0) popupMessage(successfulBackstabText());
 }
