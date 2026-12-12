@@ -1,0 +1,67 @@
+[
+  {
+    "name": "APPIMAGE-RELAUNCH-1-an-appimage-starts-its-binary",
+    "file": "app/lib/relaunch.cjs",
+    "old": "  if (!appImage) return { args };\n",
+    "new": "  if (appImage !== null) return { args };\n",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-2-the-file-is-not-named",
+    "file": "app/lib/relaunch.cjs",
+    "old": "  return { execPath: appImage, args: isUnpacked ? [EXTRACT_AND_RUN_SWITCH, ...args] : args };\n",
+    "new": "  return { args: isUnpacked ? [EXTRACT_AND_RUN_SWITCH, ...args] : args };\n",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-3-an-unpacked-run-mounts-next-time",
+    "file": "app/lib/relaunch.cjs",
+    "old": "  return { execPath: appImage, args: isUnpacked ? [EXTRACT_AND_RUN_SWITCH, ...args] : args };\n",
+    "new": "  return { execPath: appImage, args };\n",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-4-a-mounted-run-unpacks-next-time",
+    "file": "app/lib/relaunch.cjs",
+    "old": ".startsWith(EXTRACTED_FOLDER_PREFIX);",
+    "new": ".length > 0;",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-5-the-private-server-restart-starts-the-mount",
+    "file": "app/main.cjs",
+    "old": "  app.relaunch(relaunchOptions(argsForFirstWindow(process.argv, PRIVATE_SERVER_SWITCH)));\n",
+    "new": "  app.relaunch({ args: argsForFirstWindow(process.argv, PRIVATE_SERVER_SWITCH) });\n",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js",
+      "test/tooling/da12_directplay.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-6-the-update-restart-starts-the-mount",
+    "file": "app/main.cjs",
+    "old": "  app.relaunch(relaunchOptions(inGame || !code ? argsForFirstWindow(kept, PLAY_SWITCH) : kept.slice(1).filter((a) => a !== PLAY_SWITCH)));\n",
+    "new": "  app.relaunch({ args: inGame || !code ? argsForFirstWindow(kept, PLAY_SWITCH) : kept.slice(1).filter((a) => a !== PLAY_SWITCH) });\n",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js",
+      "test/ui/updatescreen.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-7-the-loader-reads-its-own-environment",
+    "file": "app/lib/shellStart.cjs",
+    "old": "    app.relaunch(relaunchOptions([...argv.slice(1), INSTALLED_SHELL_SWITCH], { env }));\n",
+    "new": "    app.relaunch(relaunchOptions([...argv.slice(1), INSTALLED_SHELL_SWITCH]));\n",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  }
+]

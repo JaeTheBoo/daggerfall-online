@@ -239,3 +239,11 @@ test('SHELLLOADER-8: the loader is the entry, and the shell tells it when it cam
   assert.equal(required.runningCode(), null, 'required as a module, the loader runs nothing');
   assert.doesNotThrow(() => required.codeUp());
 });
+
+test('SHELLLOADER-9: under an AppImage, the start after a failed pack runs the AppImage file again', () => {
+  const broken = packOf('0.2.2', { files: { 'main.cjs': "throw new Error('broken pack');\n" } });
+  const { env } = appWithPacks({ '0.2.2': broken });
+  const appImage = '/home/player/Daggerfall-Online-linux-x86_64.AppImage';
+  const { app } = start({ env: { ...env, APPIMAGE: appImage }, argv: ['exe', '--play'] });
+  assert.deepEqual(app.calls.slice(-2), [['relaunch', { execPath: appImage, args: ['--play', INSTALLED_SHELL_SWITCH] }], ['exit', 0]]);
+});

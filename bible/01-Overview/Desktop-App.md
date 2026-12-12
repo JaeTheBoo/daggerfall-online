@@ -271,6 +271,9 @@ GitHub's notes included, reaches the page as text.
   `--launcher` opens its front page, `--private-server` its Private server screen. A realm's copy opens its launcher
   unless it is started with `--play`. A restart into the game passes `--play` alone (`argsForFirstWindow`), as game
   managers may. A code update with the launcher waiting starts the window the launcher had (`relaunchOntoUpdate`).
+- **A restart** takes its options from `app/lib/relaunch.cjs` `relaunchOptions`, in the shell and the loader alike. On
+  Linux it starts the AppImage file (`APPIMAGE`), not the binary inside it: the folder the AppImage mounted or unpacked
+  goes when the app quits. A run that was unpacked (`--appimage-extract-and-run`) is unpacked again.
 - **A controller** drives it: `app/launcher/pad.js` runs the game's own `src/ui/menu/menuPad.js` over the page.
 
 ### Private servers
