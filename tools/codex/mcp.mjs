@@ -390,7 +390,7 @@ export function createMcpDispatcher(options = {}) {
         if (action === 'write') {
           if (!allowWrite) {
             return errResult(
-              'codex_card write is disabled in read-only MCP mode. Set CODEX_ALLOW_WRITE=1 or use CLI --write from the maintainer lane.',
+              'codex_card write is disabled in read-only MCP mode. Set CODEX_ALLOW_WRITE=1 or pass --write to the CLI.',
             );
           }
           if (!args.slug || typeof args.content !== 'string') {

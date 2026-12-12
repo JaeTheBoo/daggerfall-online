@@ -2027,7 +2027,7 @@ export function createCodex(options = {}) {
   function writeCard(slug, content, writeOptions = {}) {
     if (!allowWrite && !writeOptions.forceWrite) {
       throw new Error(
-        'Codex write access is disabled in read-only mode. Set CODEX_ALLOW_WRITE=1 or use CLI --write from the maintainer lane.',
+        'Codex write access is disabled in read-only mode. Set CODEX_ALLOW_WRITE=1 or pass --write to the CLI.',
       );
     }
     const clean = String(slug ?? '')
