@@ -29,7 +29,7 @@
   {
     "name": "SHELLRELEASE-4-a-game-activated-on-another-shell",
     "file": "app/lib/gameStore.cjs",
-    "old": "      if (next.shell !== shell) throw new GameChannelError('shell', `v${v} was built for another shell`);\n",
+    "old": "      if (!pinned && next.shell !== shell) throw new GameChannelError('shell', `v${v} was built for another shell`);\n",
     "new": "",
     "tests": [
       "test/tooling/shellchannel.test.js"
@@ -182,8 +182,35 @@
   {
     "name": "SHELLRELEASE-21-the-pinned-game-on-the-installed-shell",
     "file": "app/main.cjs",
-    "old": "  hostingStore = openGameStore({ root: path.join(app.getPath('userData'), 'Hosting game'), seed: gameStore.seed, dist: DIST, shell: manifest.shell });\n",
-    "new": "  hostingStore = openGameStore({ root: path.join(app.getPath('userData'), 'Hosting game'), seed: gameStore.seed, dist: DIST });\n",
+    "old": "  hostingStore ??= openGameStore({ root: path.join(app.getPath('userData'), 'Hosting game'), seed: gameStore.seed, dist: DIST, pinned: true });\n",
+    "new": "  hostingStore ??= openGameStore({ root: path.join(app.getPath('userData'), 'Hosting game'), seed: gameStore.seed, dist: DIST });\n",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-22-a-pinned-game-refused-for-its-shell",
+    "file": "app/lib/gameStore.cjs",
+    "old": "      if (!pinned && next.shell !== shell) throw new GameChannelError('shell', `v${v} was built for another shell`);\n",
+    "new": "      if (next.shell !== shell) throw new GameChannelError('shell', `v${v} was built for another shell`);\n",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-23-the-pinned-game-dropped-at-the-next-start",
+    "file": "app/lib/gameStore.cjs",
+    "old": "  const canKeep = (v) => pinned || newer(v, seed.version);\n",
+    "new": "  const canKeep = (v) => newer(v, seed.version);\n",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-24-a-pinned-game-gives-way-for-its-shell",
+    "file": "app/lib/gameStore.cjs",
+    "old": "    if (pinned || !left || !index || index.shell === shell) return null;\n",
+    "new": "    if (!left || !index || index.shell === shell) return null;\n",
     "tests": [
       "test/tooling/shellchannel.test.js"
     ]

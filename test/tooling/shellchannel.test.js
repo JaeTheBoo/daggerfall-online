@@ -396,24 +396,47 @@ test('SHELLCHANNEL-14: a pack is one file of the release, sized like its code', 
   assert.match(digest, /^[0-9a-f]{64}$/);
 });
 
-test('SHELLCHANNEL-15: a private server plays its pinned game on any shell, the pin vouching for the shell it names', async () => {
+test('SHELLCHANNEL-15: a private server plays its pinned game on any shell, the pin vouching for it', async () => {
   const root = tempFolder('shell-pin');
   const installed = gameBuild(root, 'v1', '0.1.20', SHELL, '<p>installed</p>');
-  const pinnedShell = 'e'.repeat(64);
-  const pinned = gameBuild(root, 'v2', '0.1.10', pinnedShell, '<p>pinned</p>');
+  const pinned = gameBuild(root, 'v2', '0.1.10', 'e'.repeat(64), '<p>pinned</p>');
   const hostingRoot = join(root, 'Hosting game');
-  const onInstalledShell = openGameStore({ root: hostingRoot, seed: installed.seed, dist: installed.dist });
-  await onInstalledShell.stage(pinned.manifest, { fetchRange: rangesOf(pinned.pack) });
-  assert.throws(() => onInstalledShell.activate('0.1.10'), (error) => error.code === 'shell', 'the installed copy\'s shell never takes an older pin');
-  const hostingStore = openGameStore({ root: hostingRoot, seed: installed.seed, dist: installed.dist, shell: pinned.manifest.shell });
+  const unpinned = openGameStore({ root: hostingRoot, seed: installed.seed, dist: installed.dist });
+  await unpinned.stage(pinned.manifest, { fetchRange: rangesOf(pinned.pack) });
+  assert.throws(() => unpinned.activate('0.1.10'), (error) => error.code === 'shell', 'a store that is not pinned refuses it');
+  const hostingStore = openGameStore({ root: hostingRoot, seed: installed.seed, dist: installed.dist, pinned: true });
   await hostingStore.stage(pinned.manifest, { fetchRange: rangesOf(pinned.pack) });
   hostingStore.activate('0.1.10');
   assert.equal(hostingStore.version(), '0.1.10');
   assert.equal(readFileSync(/** @type {string} */ (hostingStore.resolve('play/index.html')), 'utf8'), '<p>pinned</p>');
+  assert.deepEqual(hostingStore.startup(), {}, 'it never gives way for the shell it was built for');
+  assert.equal(hostingStore.version(), '0.1.10');
   const hosting = shellFunction('async function hostingGame()');
+  const opened = hosting.indexOf("hostingStore ??= openGameStore({ root: path.join(app.getPath('userData'), 'Hosting game'), seed: gameStore.seed, dist: DIST, pinned: true });");
+  const kept = hosting.indexOf('if (hostingStore.active() && hostingStore.version() === version) return hostingStore;');
+  const asked = hosting.indexOf('net.fetch(RELEASES_TAG_API + HOSTING_PIN');
   const vouched = hosting.indexOf('if (sha256(manifestBytes) !== HOSTING_MANIFEST_SHA256) throw');
-  const opened = hosting.indexOf("hostingStore = openGameStore({ root: path.join(app.getPath('userData'), 'Hosting game'), seed: gameStore.seed, dist: DIST, shell: manifest.shell });");
-  const activated = hosting.indexOf('hostingStore.activate(version);');
-  assert.ok(vouched > 0 && opened > vouched && activated > opened, 'opened for the pinned shell once the pin vouches for it, before its game plays');
-  assert.equal(hosting.match(/openGameStore\(/g)?.length, 1, 'never opened for the installed copy\'s shell');
+  const staged = hosting.indexOf('await hostingStore.stage(manifest');
+  assert.ok(opened > 0 && kept > opened && asked > kept, 'one pinned store, and a game it holds already plays with nothing fetched');
+  assert.ok(vouched > asked && staged > vouched, 'a game it lacks is staged only from the manifest the pin vouches for');
+  assert.equal(hosting.match(/openGameStore\(/g)?.length, 1, 'never a store that is not pinned');
+});
+
+test('SHELLCHANNEL-16: the pinned game stays between starts though the install is newer, until a new install', async () => {
+  const root = tempFolder('pin-kept');
+  const installed = gameBuild(root, 'v1', '0.1.20', SHELL, '<p>installed</p>');
+  const pinned = gameBuild(root, 'v2', '0.1.10', 'e'.repeat(64), '<p>pinned</p>');
+  const hostingRoot = join(root, 'Hosting game');
+  const firstStart = openGameStore({ root: hostingRoot, seed: installed.seed, dist: installed.dist, pinned: true });
+  await firstStart.stage(pinned.manifest, { fetchRange: rangesOf(pinned.pack) });
+  firstStart.activate('0.1.10');
+  const nextStart = openGameStore({ root: hostingRoot, seed: installed.seed, dist: installed.dist, pinned: true });
+  assert.equal(nextStart.active(), true, 'played from disk, with nothing to fetch');
+  assert.equal(nextStart.version(), '0.1.10');
+  assert.equal(readFileSync(/** @type {string} */ (nextStart.resolve('play/index.html')), 'utf8'), '<p>pinned</p>');
+  // the files the pinned game shares with the install are the old install's, so a new install starts over
+  const newInstall = gameBuild(root, 'v3', '0.1.21', SHELL, '<p>newer</p>');
+  const afterInstall = openGameStore({ root: hostingRoot, seed: newInstall.seed, dist: newInstall.dist, pinned: true });
+  assert.equal(afterInstall.active(), false);
+  assert.ok(!existsSync(join(hostingRoot, 'v0.1.10')));
 });
