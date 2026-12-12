@@ -485,3 +485,9 @@ test("realm stack: the staff page's settings door runs as dfo beside the account
   assert.match(script, /systemctl disable --now \$REALM_UNIT-accounts \$REALM_UNIT-settings [^\n]*\n\s*rm -f [^\n]*\$REALM_UNIT-settings\.service \/etc\/sudoers\.d\/\$REALM_UNIT-settings\n/, 'across the line, the door and its rule go');
   assert.match(script, /if \[ -f "\$REALM_DIR\/secrets\/account\.env" \] && ! grep -q '\^SETTINGS_DOOR_KEY=\.' "\$REALM_DIR\/secrets\/account\.env"; then\n\s*printf 'SETTINGS_DOOR_KEY=%s\\n' "\$\(openssl rand -hex 32\)" >> "\$REALM_DIR\/secrets\/account\.env"\nfi/, 'the key minted once, into the service\'s file');
 });
+
+test("realm stack: a deploy keeps /srv/dfo at 750, as box-base.sh sets it (mutant: another mode each deploy)", () => {
+  const base = readFileSync(new URL('../../infra/realm/box-base.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(/^chmod (\d+) \/srv\/dfo$/m.exec(base)?.[1], '750', 'box-base.sh: the mode a new box gets');
+  assert.equal(/^install -d -m (\d+) \/srv\/dfo$/m.exec(script)?.[1], '750', 'realm-stack.sh: the mode a deploy keeps');
+});
