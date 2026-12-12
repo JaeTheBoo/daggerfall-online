@@ -432,6 +432,12 @@ keeps a price or a mark of its own. A spell no shop sells stands only as the liv
 dropped, and so are a made one no maker could make and an index no record answers. A made number may be 0 here, as
 in the mod's Knock. The boot keeps 1,024 spells at most.
 
+**A made spell's index on the boot.** The hotbar and the readied spell name a spell by its index, so each made spell
+keeps an index no other entry holds (`ownMadeIndices`). A made spell numbered in a ready-made band, or under an index
+that a stock spell, a known spell or an earlier made spell holds, takes the next made index (`nextMadeIndex`). The
+first made spell under an index keeps it. The boot's `lastMadeIndex` goes down to the lowest index given, so the maker
+never gives it again. The seat's book (`heldBook`) numbers them the same way.
+
 **The judge's records.** Each judge thread reads SPELLS.STD and the mods' spells off the game's files once
 (`judgeSetup`), where the rules read them, as a page's loader does. A thread without them answers a spell act 503
 `files`, and its boot leaves the book out. A shop reads the calendar at the sky's law for the server's clock
@@ -916,6 +922,10 @@ uses its referees counted, and the pupil state it verified.
 | `kill { t, l, hm, tg }` | at once | a foe the seat is credited with: its kind and its level, `hm` 1 for a hunter's mark, and `tg` the gold its worn Tributes pay (Spoils) |
 | `death` | at once | the seat's count calls its death, or under `GS_RISE=refuse` calls a refused rise dead again, under `GS_VITALS=enforce` only (A death's toll) |
 | `raised` | at once | a dead count rises by a Resurrect the server heard, under `GS_VITALS=enforce` only |
+| `crime { c, w }` | at once | a crime the room saw the seat do, and `w` 1 when a watchman fell to it (`game-server/src/seatCrimes.js`) |
+| `soul { t, ok }` | at once | a foe the seat's trap held fell: its kind, and `ok` 1 when the roll took the soul |
+| `conj { x, r }` | when the seat's picker names a piece | a Create Item the server saw land: the row picked and the rounds it lasts |
+| `idfy { u, y }` | when the seat's Identify window takes a pass | the pieces staged and the ones the roll took |
 
 **One seat a character.** The main thread keeps one seat for each realm character, whatever room or worker holds it
 (`game-server/src/rooms.js` `CharacterSeats`). A hello for a character that holds a seat makes that seat leave at

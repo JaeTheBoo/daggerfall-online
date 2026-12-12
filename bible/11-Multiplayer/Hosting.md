@@ -55,6 +55,37 @@ the branch's head and sends it, with the branch, through the beta box's door. Th
 readily as on. The run then checks that the beta serves the branch's own versions. The beta's data stays as newer code
 left it, so an older branch may not read all of it. One beta deploy runs at a time.
 
+**Serving the website.** The page at `/` is dfo-website's once the box serves a release. `realm-page.sh` sends `/`,
+`/index.html` and `/site/*` to `$REALM_SITE/served` (`realms.mjs`), a folder no game build replaces, and only when
+the file is there. Otherwise the game's own page answers. Those answers carry the website's header policy,
+`SITE_POLICY` in `site-pull.sh`: dfo-website's meta policy plus `frame-ancestors 'none'`. A browser enforces both, so
+the page can only narrow what the box allows. A release swaps the folder and never reloads Caddy. `/site/RELEASE`
+names the commit served and its build digest, the sha256 of the sums list dfo-website's build writes. A new address
+on the site needs a change to `realm-page.sh` first.
+
+**The website's gate.** The unit `dfo-site-pull` runs every five minutes as `dfo-site`, a user the unit shuts out
+of `/srv/dfo` and that cannot open the realm's secrets, with a read-only token for dfo-website. It swaps a new commit
+in only when GitHub shows that every first-parent commit since the installed one merged one pull request with nothing
+added. A person who neither opened it nor committed to it must have approved its final head before the merge, and
+`ci.yml`'s two `verify` jobs must have passed on the new commit. The tree must meet the rules dfo-website's CI holds:
+layout, names, file types, caps, and a page in strict UTF-8 with its one policy tag. A round waits while a game deploy
+holds the box. A refusal keeps the site and fails the unit, which raises `ServiceFailed`, as does an hour of GitHub
+unanswered or CI unfinished.
+
+**The website by hand.** The owner runs each as root. On a new box, `site-pull.sh setup <commit>` installs the pull,
+stores the token unless one is kept, and serves that commit, following nothing. `on` then follows `main`; on the
+beta, `on rehearsal` follows that branch. `token` replaces the token, and keeps the old one if GitHub refuses the
+new one. `at <commit>` serves one commit of `main` or `rehearsal`, on any realm, and follows nothing; `on` then
+proves from there. `setup` and `at` are root's own commands: they check the tree's rules, and the review and CI proof
+applies to every commit the box follows after them. `hold` stays on the commit served, `back` serves the one before
+from the box's own copy, and `off` gives `/` to the game's page (`off --no-page` once it has none). Each writes
+`/etc/dfo-site/pull` and starts a round.
+
+`status` shows the state, the release served, the one before, the last decision and the token's expiry. After `off`
+nothing is served, so `hold` refuses. A command whose round writes no decision says so, and
+`journalctl -u dfo-site-pull` says why. Each game deploy writes the command, units and the realm's folder again, so
+after a realm change `on` is all the owner runs.
+
 **What a deploy carries.** A merge deploys only the parts its files moved since the last run of `deploy.yml` that
 passed (`infra/realm/deployParts.mjs`). The client is the page, the GitHub Pages site and the desktop release. The
 server is the box's services and scripts. A module in `src/` that a service imports moves both. A file nothing is
@@ -92,10 +123,10 @@ as `wrangler d1 execute --json` printed it, so each workflow's summary reads it 
 **Realms.** A box serves one realm: the beta or live. `REALM` (`beta` or `live`) names it on the stack's first run,
 which records it in `/srv/dfo/realm`. A later run that names none keeps it, and one that names the other stops, since
 two realms would share the box's ports. A box with no record serves the beta. `realm-retire.sh <realm>` takes a
-realm off a box: a kept snapshot first (`retire-<realm>`), then its units, its sudo rule and its sites, and the
-record last. Its folder stays, for a restore on another box. Each realm has its own folder (`/srv/dfo/<realm>`),
-units (`dfo-<realm>-*`), configs (`wrangler.<realm>.toml`) and served folders. The scripts that run from a copy, such
-as the backup client and the secret door, read the record each time.
+realm off a box: a kept snapshot first (`retire-<realm>`), then its units, its sudo rule and its sites, with the
+website pull turned off, and the record last. Its folder stays, for a restore on another box. Each realm has its
+own folder (`/srv/dfo/<realm>`), units (`dfo-<realm>-*`), configs (`wrangler.<realm>.toml`) and served folders. The
+scripts that run from a copy, such as the backup client and the secret door, read the record each time.
 
 **Each realm's names** are in `src/net/realmHosts.js`, the one table of them, which `realms.mjs` reads. The beta's are
 `beta.daggerfalljs.dev`, `beta-accounts`, `beta-relay`, `beta-gs` and `staff.beta`. Live's are `daggerfalljs.dev`,
@@ -126,7 +157,8 @@ instead when no file a page is built from changed since that page was built (`re
 commit the served page was built from is recorded in `$REALM_DIR/running/page`. Delete it to have the next deploy
 build the page again. The build names each file under `/assets/` by its content, so the page tells a browser to keep
 those a year and never ask again (`Cache-Control: immutable`). Only a file that is there is kept that way. The page
-itself and every other file get no such word.
+itself and every other file get no such word. Each build writes the patch notes beside the game's page
+(`scripts/patchNotesFeed.mjs`, `10-UI/Changelog-Window.md`).
 
 **The staff site.** `realm-page.sh` serves the staff page at the root of its own site (`STAFF_SITE`), with the
 build's `/assets/` and nothing else. Its `/staff/` and the game's `/staff/` send a browser to that root. Every answer

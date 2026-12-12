@@ -4344,6 +4344,21 @@
   "tr": "4dbb64d10193",
   "by": "claude-in-session"
  },
+ "menu.settings.nothingChanged": {
+  "en": "210d6ade28ee",
+  "tr": "fa91a1a9207d",
+  "by": "claude-in-session"
+ },
+ "menu.settings.nothingHere": {
+  "en": "76216f7884fd",
+  "tr": "ca8460e41981",
+  "by": "claude-in-session"
+ },
+ "menu.settings.search": {
+  "en": "9a6f37a7bf9c",
+  "tr": "b1c71da6e07a",
+  "by": "claude-in-session"
+ },
  "menu.settings.tip.vsyncVulkan": {
   "en": "416f4a493087",
   "tr": "ee0236953299",
@@ -4942,6 +4957,41 @@
  "party.travel.yourLeader": {
   "en": "c48711f615f3",
   "tr": "8a5497659e1b",
+  "by": "claude-in-session"
+ },
+ "patchNotes.close": {
+  "en": "bbfa773e5a63",
+  "tr": "9e6ecd59558f",
+  "by": "claude-in-session"
+ },
+ "patchNotes.failed": {
+  "en": "1507efa5cdf2",
+  "tr": "b914ab805bc6",
+  "by": "claude-in-session"
+ },
+ "patchNotes.new": {
+  "en": "6403f2b7eb2a",
+  "tr": "c58a8561e696",
+  "by": "claude-in-session"
+ },
+ "patchNotes.none": {
+  "en": "723a55e59fba",
+  "tr": "e60b3c4839f1",
+  "by": "claude-in-session"
+ },
+ "patchNotes.reading": {
+  "en": "bb9332fa73e6",
+  "tr": "fc8dc9f205fc",
+  "by": "claude-in-session"
+ },
+ "patchNotes.title": {
+  "en": "9e4d06a744a7",
+  "tr": "04f9b88dcc72",
+  "by": "claude-in-session"
+ },
+ "patchNotes.update": {
+  "en": "bfa66cc259bb",
+  "tr": "d687fe656c4e",
   "by": "claude-in-session"
  },
  "player.sealedDoor": {

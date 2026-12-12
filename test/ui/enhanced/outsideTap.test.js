@@ -67,7 +67,8 @@ test('OT1 wiring: every scrimmed enhanced window closes on a tap outside, the fr
     "closeOnOutsideTap(home, '.px-shopwin'",
     "closeOnOutsideTap(home, '.px-win, .px-clock, .px-foot, .px-profile, .px-timersmark, .px-postmark, .px-seasonmark, .px-shopmark'",
     "closeOnOutsideTap(home, '.px-win'",
-  ], 'the door wires exactly seven scrims: the profile window over the pause face (PROFILE2), the timers window over it (TIMERS1), the mailbox over it (SERVER-POST, PIN MOVED), the season window over it (SEASON-BOOK, PIN MOVED), the shop over it (SHOP, PIN MOVED), the pause face, and the account window on the door');
+    "closeOnOutsideTap(home, '.px-patchwin'",
+  ], 'the door wires exactly eight scrims: the profile window over the pause face (PROFILE2), the timers window over it (TIMERS1), the mailbox over it (SERVER-POST, PIN MOVED), the season window over it (SEASON-BOOK, PIN MOVED), the shop over it (SHOP, PIN MOVED), the pause face, the account window on the door, and the Patch Notes window on the door');
   assert.equal((menu.match(/closeOnOutsideTap\(/g) ?? []).length, taps.length, 'a scrim was wired somewhere this pin is not looking');
   // ...and the account window's is guarded by the flag that opens it,
   // so the door with no window open wires nothing and a tap on the

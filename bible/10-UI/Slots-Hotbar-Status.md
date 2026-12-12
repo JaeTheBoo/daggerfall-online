@@ -27,6 +27,10 @@ only list rows (loot, shop, player trade) keep the frame on the picture.
   Cast When Used, in which case it is used (cast). A piece worth wearing as well (armor, another power) is put on
   first and cast once worn (`wornForMore`). Anything else is used through the host's quick use; an item with no use
   says so.
+- A spell's slot keeps the spell's index and name (`slotSpellOf`). The entry at that index with that name is the
+  slot's spell. If no entry matches both, the one entry in the book with that name is, and the slot takes its new
+  index. Else the first entry at the index is, as for a renamed spell, and the slot takes its name. Two spells under
+  one index each keep a slot and cast their own. While stock spells wait for their records, the index alone counts.
 - The lycanthrope's Lycanthropy spell readies free from the bar, as from the book (`freeReady`).
 - With the pack or spellbook open, a slot key puts the item or spell under the mouse on that slot, else the window's
   selection (`setHotbarPick`).

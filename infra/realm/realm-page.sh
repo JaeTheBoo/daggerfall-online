@@ -10,6 +10,10 @@ set -euo pipefail
 APP=/srv/dfo/app
 # shellcheck source=infra/realm/realm.sh
 . "$APP/infra/realm/realm.sh"
+# Sourced whole on purpose, so SITE_POLICY and SITE_ENV each have one home. Its tests source it the same way, so a
+# site-pull.sh that does not load fails CI before any deploy runs it.
+# shellcheck source=infra/realm/site-pull.sh
+. "$APP/infra/realm/site-pull.sh"
 WWW=$REALM_WWW
 BUILD=/srv/dfo/page-build
 CADDYFILE=/etc/caddy/Caddyfile
@@ -38,7 +42,7 @@ if [ "$NEW" = --build ]; then
   PAGE_COMMIT=$(sudo -u dfo -H git -C "$APP" rev-parse HEAD)
   # The build has a worktree and packages of its own, so the services' checkout and its packages stay as they are.
   # Its packages are installed again only when their lock changed.
-  sudo -u dfo -H env APP="$APP" BUILD="$BUILD" bash -euo pipefail <<'AS_DFO'
+  sudo -u dfo -H env APP="$APP" BUILD="$BUILD" WWW="$WWW" bash -euo pipefail <<'AS_DFO'
 commit=$(git -C "$APP" rev-parse HEAD)
 [ -e "$BUILD/.git" ] || git -C "$APP" worktree add --quiet --detach "$BUILD" "$commit"
 cd "$BUILD"
@@ -50,6 +54,9 @@ if [ "$(cat node_modules/.dfo-lock 2>/dev/null)" != "$lock" ]; then
 fi
 rm -rf dist
 npm run build 2>&1 | tail -n 15
+# The patch notes beside the game's page, read from the pull requests. With no answer from GitHub the page served now
+# keeps its notes, and a build never fails for them.
+node scripts/patchNotesFeed.mjs dist/play/patch-notes.json --keep "$WWW/play/patch-notes.json" || echo "the patch notes: none this build"
 echo "built $(git rev-parse --short=12 HEAD)"
 AS_DFO
   NEW=$WWW.next
@@ -133,6 +140,9 @@ for alias in $PAGE_ALIASES; do ALIAS_SITES+=$(printf '%s {\n\tredir https://%s{u
 # invite stays one setting (DISCORD_INVITE_URL). A 302, since a browser keeps a 301 after the invite changes. Only the
 # bare path: /discord/ is the Discord sign-in's return page.
 DISCORD_LINK=https://$ACCOUNTS_HOST/v1/discord
+# dfo-website's page, which site-pull.sh puts in $REALM_SITE/served, answers /, /index.html and /site/* only where
+# its file is there, so a box without it serves the game's page. Its answers carry the website's own policy
+# (SITE_POLICY), which bounds whatever its page allows.
 # The build names every file under /assets/ by its content, so a browser may keep those a year and never ask again.
 # A returning player's load then skips a round trip for each of them. Only a file that is there is kept: a page that
 # asks for one before its build is in place gets a miss that it asks again for.
@@ -145,6 +155,42 @@ $PAGE_HOST {
 	handle_path /client/* {
 		root * $CLIENT
 		header /latest.yml Cache-Control no-cache
+		file_server
+	}
+	@sitepage {
+		path / /index.html
+		file {
+			root $REALM_SITE/served
+			try_files /index.html
+		}
+	}
+	@siteasset {
+		path /site/*
+		file {
+			root $REALM_SITE/served
+			try_files {path}
+		}
+	}
+	handle @sitepage {
+		root * $REALM_SITE/served
+		header {
+			Content-Security-Policy "$SITE_POLICY"
+			X-Content-Type-Options nosniff
+			Referrer-Policy strict-origin-when-cross-origin
+			Strict-Transport-Security max-age=31536000
+			Cache-Control no-cache
+		}
+		file_server
+	}
+	handle @siteasset {
+		root * $REALM_SITE/served
+		header {
+			Content-Security-Policy "$SITE_POLICY"
+			X-Content-Type-Options nosniff
+			Referrer-Policy strict-origin-when-cross-origin
+			Strict-Transport-Security max-age=31536000
+		}
+		encode zstd gzip
 		file_server
 	}
 	handle {
@@ -187,3 +233,8 @@ grep -qx 'import sites/\*.caddy' "$CADDYFILE" 2>/dev/null || echo 'import sites/
 caddy validate --config "$CADDYFILE" --adapter caddyfile 2>&1 | tail -1
 caddy_reload_if_changed "$CADDY_BEFORE"
 systemctl is-active caddy
+# Once the owner has installed the website pull, each deploy writes its command and units again from this checkout.
+# A refresh that fails never blocks a game deploy: it is said here, and the deploy goes on.
+if [ -f "$SITE_ENV" ]; then
+  bash "$APP/infra/realm/site-pull.sh" refresh || echo "== the website pull was not refreshed: run site-pull.sh refresh by hand"
+fi

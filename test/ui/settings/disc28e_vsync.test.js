@@ -95,7 +95,7 @@ test('FPS-VSYNC: in the app VSync is a real setting read at the next start; in a
 test('FPS-VSYNC by source: the shell asks before the app is ready, over the page\'s own key; the screen draws the row with the live ones', () => {
   // Pins read CODE (test/codeOnly.mjs): a line reverted and kept as a comment beside its old self fails them.
   const main = read('app/main.cjs');
-  const from = main.indexOf("\nif (process.env.DAGGER_USER_DATA) app.setPath('userData'"), to = main.indexOf('\napp.whenReady()');
+  const from = main.indexOf("\napp.setPath('userData', userDataFolder("), to = main.indexOf('\napp.whenReady()');
   assert.ok(from > 0 && to > from, 'the storage root is pinned, then the app is readied');
   codeHasOnce(main.slice(from, to), /\nfor \(const s of FRAME_SWITCHES\) app\.commandLine\.appendSwitch\(s\);/,
     'after the storage root is pinned and before the app is ready - Chromium reads its switches at launch');
@@ -222,7 +222,7 @@ test('FPS-VSYNC: the pacer stands in front of the page\'s rAF only where the she
   assert.equal(typeof frameCapSkip, 'function');
   // ...told by the shell what THIS launch runs with, not what the setting says now (the settings screen's "next start").
   const main = read('app/main.cjs');
-  const from = main.indexOf("\nif (process.env.DAGGER_USER_DATA) app.setPath('userData'"), to = main.indexOf('\napp.whenReady()');
+  const from = main.indexOf("\napp.setPath('userData', userDataFolder("), to = main.indexOf('\napp.whenReady()');
   codeHasOnce(main.slice(from, to), /\nconst FRAME_SWITCHES = holdsVSync\(BACKEND_LAUNCH\) \? \[\] : frameRateSwitches\(app\.getPath\('userData'\)\);\nfor \(const s of FRAME_SWITCHES\) app\.commandLine\.appendSwitch\(s\);/);
   codeHasOnce(main.slice(from), /ipcMain\.on\('dagger:frames-lifted', \(e\) => \{ e\.returnValue = FRAME_SWITCHES\.length > 0; \}\);/);
   codeHasOnce(read('app/preload.cjs'), /framesLifted: ipcRenderer\.sendSync\('dagger:frames-lifted'\) === true,/);

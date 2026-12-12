@@ -11,6 +11,7 @@
 const crypto = require('node:crypto');
 const { parseReleaseTag, MACOS_VERSION } = require('./updateCheck.cjs');
 const { RELEASES_URL } = require('./downloads.cjs');
+const { KEY_ID, SigningKeyError, releaseKeyId, trustedKeysOf: trustedKeyMap } = require('./signingKeys.cjs');
 
 /** The statement's file name on every release. */
 const RELEASE_STATEMENT_FILE = 'Daggerfall-Online-release.json';
@@ -25,9 +26,6 @@ const STATEMENT_MAX_FILES = 256;
 
 const HEX64 = /^[0-9a-f]{64}$/;
 const HEX40 = /^[0-9a-f]{40}$/;
-const KEY_ID = /^[0-9a-f]{16}$/;
-/** A raw Ed25519 public key in base64url: 32 bytes, 43 characters, no padding. */
-const PUBLIC_KEY = /^[A-Za-z0-9_-]{43}$/;
 /** A sha512 in base64, as electron-builder writes it in latest.yml: 64 bytes, 88 characters. */
 const SHA512_BASE64 = /^[A-Za-z0-9+/]{86}==$/;
 /** A release file's name: one plain segment, never a path. */
@@ -49,29 +47,17 @@ const refuse = (code, message) => {
 };
 
 /**
- * The short id a statement names its key by: the first 8 bytes of the raw public key's sha256, in hex.
- * @param {string} publicKey a raw Ed25519 public key, base64url
- * @returns {string} 16 hex digits
- */
-function releaseKeyId(publicKey) {
-  return crypto.createHash('sha256').update(Buffer.from(publicKey, 'base64url')).digest('hex').slice(0, 16);
-}
-
-/**
- * The keys this shell trusts, by id, each checked to be a whole Ed25519 public key.
+ * The keys this shell trusts, by id (signingKeys.cjs), a key that is not one refused as a release's error.
  * @param {ReadonlyArray<{ name: string, publicKey: string }>} keyList releaseKeys.json's `keys`
- * @returns {Map<string, { name: string, key: crypto.KeyObject }>}
+ * @returns {ReturnType<typeof trustedKeyMap>}
  */
 function trustedKeysOf(keyList) {
-  const byId = new Map();
-  for (const entry of Array.isArray(keyList) ? keyList : []) {
-    if (typeof entry?.publicKey !== 'string' || !PUBLIC_KEY.test(entry.publicKey)) {
-      refuse('key', `not an Ed25519 public key: ${entry?.name ?? '?'}`);
-    }
-    const key = crypto.createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: entry.publicKey }, format: 'jwk' });
-    byId.set(releaseKeyId(entry.publicKey), { name: String(entry.name ?? ''), key });
+  try {
+    return trustedKeyMap(keyList);
+  } catch (error) {
+    if (error instanceof SigningKeyError) refuse(error.code, error.message);
+    throw error;
   }
-  return byId;
 }
 
 /**
@@ -230,10 +216,11 @@ function checkUpdateInfo(statement, updateInfo) {
  * @param {{ fetch: (url: string, init?: object) => Promise<{ ok: boolean, status: number, arrayBuffer: () => Promise<ArrayBuffer> }>,
  *   keyList: ReadonlyArray<{ name: string, publicKey: string }>, timeoutMs?: number }} io `fetch` reaches only the
  *   release downloads; `keyList` is releaseKeys.json's `keys`
- * @returns {{ statementOf: (tag: string) => Promise<ReturnType<typeof readReleaseStatement>> }}
+ * @returns {{ statementOf: (tag: string) => Promise<ReturnType<typeof readReleaseStatement>>,
+ *   useKeys: (keyList: ReadonlyArray<{ name: string, publicKey: string }>) => void }}
  */
 function createSignedReleases({ fetch, keyList, timeoutMs = 30000 }) {
-  const keys = trustedKeysOf(keyList);
+  let keys = trustedKeysOf(keyList);
   const asked = new Map();
   async function fetchStatement(tag) {
     const url = releaseStatementUrl(tag);
@@ -252,6 +239,11 @@ function createSignedReleases({ fetch, keyList, timeoutMs = 30000 }) {
         pending.catch(() => asked.delete(tag));
       }
       return pending;
+    },
+    /** Check statements with `keyList` from now on: a signed key list was taken. Every statement is asked again. */
+    useKeys(keyList) {
+      keys = trustedKeysOf(keyList);
+      asked.clear();
     },
   };
 }

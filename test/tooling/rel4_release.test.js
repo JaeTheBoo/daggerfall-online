@@ -92,6 +92,8 @@ test('REL4: a release is the four downloads, the three manifests and two blockma
     'latest-linux.yml', 'latest-mac.yml', 'latest.yml',
     // the signed statement a copy checks every other file against: a release without it can never be used
     'Daggerfall-Online-release.json',
+    // the shell's own code, signed: a copy built with the same fixed part runs it in place of its installed code
+    'Daggerfall-Online-code.json',
     // PIN MOVED: BR5 (AUDIT BR5) - and the four again, under the names a copy from before the rename asks for
     ...Object.values(LEGACY_DOWNLOAD_FILES),
     // and again under the names just before the present one

@@ -129,7 +129,7 @@ test('PERF-PEERS4: a class sprite\'s archive is warmed once the sprite has STOOD
 
 test('PERF-GC1: the desktop shell sets the young generation\'s semi-space to 32 MB - ONE js-flags switch (a second would replace it), after the storage root is pinned and before the app is ready, where Chromium reads its switches (mutants: the switch dropped; set after ready)', () => {
   const main = readFileSync(new URL('../../app/main.cjs', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
-  const from = main.indexOf("\nif (process.env.DAGGER_USER_DATA) app.setPath('userData'"), to = main.indexOf('\napp.whenReady()');
+  const from = main.indexOf("\napp.setPath('userData', userDataFolder("), to = main.indexOf('\napp.whenReady()');
   assert.ok(from > 0 && to > from, 'the storage root is pinned, then the app is readied');
   const flags = [...main.matchAll(/appendSwitch\('js-flags'/g)];
   assert.equal(flags.length, 1, 'one js-flags switch in the shell');

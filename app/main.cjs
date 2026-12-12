@@ -40,6 +40,11 @@ const { pathToFileURL } = require('node:url');
 const { frameRateSwitches } = require('./lib/frameRate.cjs');   // FPS-VSYNC: VSync off lifts Chromium's wait
 const { backendLaunch, holdsVSync, watchBackend, backendOption, chooseBackend, restartArgs } = require('./lib/graphicsBackend.cjs');   // GPU-BACKEND: the Vulkan opt-in and its guard
 const { realmOf, gameUrl, acceptedOf, askThrough, SERVICE_KEY } = require('./lib/realm.cjs');
+const { userDataFolder } = require('./lib/userDataFolder.cjs');
+const { codeUp, runningCode } = require('./loader.cjs');   // a code pack on trial came up (lib/shellStart.cjs)
+/** The code pack this run's shell is, or null when the installed copy's code runs (lib/shellStart.cjs). */
+const RUNNING_PACK = runningCode()?.source === 'pack' ? runningCode() : null;
+const { INSTALLED_SHELL_SWITCH } = require('./lib/shellStart.cjs');
 const { createRealmSite } = require('./lib/realmSite.cjs');
 const { createRealmUpdate } = require('./lib/realmUpdate.cjs');
 const { grants: grantsPermission, gameOrigin } = require('./lib/pagePermissions.cjs');
@@ -79,23 +84,9 @@ function realmGraphics() {
   };
 }
 
-// DAGGER_USER_DATA points saves/config somewhere else - the probe's
-// door (tools/appShellProbe.mjs writes into a temp dir it can read
-// back), and a portable install's (point it beside the executable).
-//
-// BR1 (2026-09-13): and FAILING THAT, the storage root is PINNED to the
-// folder the shipped versions wrote. Electron derives userData from
-// app.getName(), which prefers package.json's `productName` - so
-// renaming the product (BR1, and again BR4) would have moved
-// <appData>/Daggerfall JavaScript out from under every existing install
-// on its next launch: saves, Prefs, and config.json with the ARENA2 path
-// in it, all silently unreachable, the first-run folder prompt back. A
-// rebrand is a name, not a migration. The folder keeps the name it was
-// created with, whatever the product is called on the outside.
-if (process.env.DAGGER_USER_DATA) app.setPath('userData', process.env.DAGGER_USER_DATA);
-else app.setPath('userData', path.join(app.getPath('appData'), 'Daggerfall JavaScript'));
-// a realm's copy keeps a folder of its own, so it shares no save, setting or session with the main app
-if (REALM && !process.env.DAGGER_USER_DATA) app.setPath('userData', path.join(app.getPath('appData'), REALM.userData));
+// The folder rule is lib/userDataFolder.cjs's: DAGGER_USER_DATA (a probe's or a portable install's folder), a realm's
+// own folder, or the main game's. The loader (app/loader.cjs) sets the same folder before this runs.
+app.setPath('userData', userDataFolder({ appData: app.getPath('appData'), env: process.env, realm: REALM }));
 
 // GPU-BACKEND (2026-10-26): Vulkan on Windows, the player's opt-in (`graphicsBackend`), held on the default while a
 // failure is on record. The guard reads the renderer once the first window is up and relaunches on the default when
@@ -203,9 +194,11 @@ function openGame() {
   const seed = app.isPackaged ? loadSeed(GAME_SEED, app.getVersion()) : null;
   if (!seed) return;
   try {
-    gameStore = openGameStore({ root: GAME_ROOT(), seed, dist: DIST });
+    // a game version plays only on the shell it was built for: a code pack's when one runs
+    gameStore = openGameStore({ root: GAME_ROOT(), seed, dist: DIST, shell: RUNNING_PACK?.shell ?? seed.shell, codeOnTrial: RUNNING_PACK?.onTrial === true });
     const did = gameStore.startup();
     if (did.rolledBack) console.warn(`[game] v${did.rolledBack} never came up - the version before it plays again`);
+    if (did.leftForShell) console.warn(`[game] v${did.leftForShell} was built for another shell - the newest built for this one plays`);
   } catch (err) {
     gameStore = null;
     console.warn('[game] the game store could not be opened - the install\'s own copy plays:', err.message);
@@ -583,9 +576,35 @@ app.on('child-process-gone', (_e, details) => { if (details?.type === 'GPU') bac
 const { RELEASES_URL, latestDownloadUrl, releaseAssetUrl, manualDownloadFile } = require('./lib/downloads.cjs');
 const { swapPlan, swapScript, swapStarterVbs } = require('./lib/selfSwap.cjs');   // UPDATE-SWAP: the Mac app and the portable exe update themselves
 const { createSignedReleases, checkSignedBytes, checkUpdateInfo } = require('./lib/releaseSignature.cjs');
-/** The signed statements of the releases this copy asked about, checked against the keys it ships with. No update is
- *  downloaded, swapped in or offered until its release's statement vouches for the files it would use. */
-const signedReleases = createSignedReleases({ fetch: gameFetch, keyList: require('./lib/releaseKeys.json').keys });
+const { CODE_STORE_FOLDER, openCodeStore } = require('./lib/codeStore.cjs');
+const { CODE_SEED_FILE, fixedOfSeed } = require('./lib/codePack.cjs');
+const { codeAssetsOf, createCodeChannel } = require('./lib/codeChannel.cjs');
+const installedReleaseKeys = require('./lib/releaseKeys.json').keys;
+/** The installed copy's code seed, or null when it has none: a build that is not a release. */
+function installedCodeSeed() {
+  try { return fs.readFileSync(path.join(__dirname, CODE_SEED_FILE), 'utf8'); } catch { return null; }
+}
+/** The shell's code from a release: its key list, and its code pack, kept for the loader's next start. Only a packaged
+ *  copy whose installer wrote a code seed takes a pack. */
+const codeChannel = createCodeChannel({
+  store: openCodeStore({ root: path.join(app.getPath('userData'), CODE_STORE_FOLDER) }),
+  fetch: gameFetch,
+  installedVersion: app.getVersion(),
+  fixed: app.isPackaged && !REALM ? fixedOfSeed(installedCodeSeed(), app.getVersion()) : null,
+  installedKeyList: installedReleaseKeys,
+});
+/** The signed statements of the releases this copy asked about, checked against its keys: a signed key list's when it
+ *  took one (lib/codeStore.cjs keyListFor), else the ones it ships with. No update is downloaded, swapped in or
+ *  offered until its release's statement vouches for the files it would use. */
+const signedReleases = createSignedReleases({ fetch: gameFetch, keyList: codeChannel.keyList() });
+
+/** The release's key list, taken before its statement is read: the statement may be signed by a key only that list
+ *  names. A list that does not check out changes nothing. */
+async function takeReleaseKeyList(url) {
+  try {
+    if (await codeChannel.takeKeyList(url)) signedReleases.useKeys(codeChannel.keyList());
+  } catch (err) { console.warn('[update] the release\'s key list is not taken:', err?.message ?? err); }
+}
 const {
   CHECK_TIMEOUT_MS, RECHECK_MS, INSTALL_NOTICE_MS, INSTALL_GIVEUP_MS, DOWNLOAD_STALL_MS, DETECT_DEADLINE_MS, JUDGE_DEADLINE_MS, PICK_DEADLINE_MS,
   initialState, reduce, nextStep, viewOf, newsFrom, cachedNews, notArena2Detail, installAttemptFor, directPlay, PLAY_SWITCH,
@@ -855,13 +874,15 @@ function ownDownloadUrl() {
 let restartAsking = false;
 async function restartToUpdate() {
   // DA13: a version the channel brought plays from the page's next load - no install, no restart
-  if (updateReady?.game) { reloadOntoUpdate(); return; }
+  if (updateReady?.game && !updateReady.code) { reloadOntoUpdate(); return; }
   if (restartAsking || installStarted) return;
   restartAsking = true;
   try {
     const parent = gameWindow && !gameWindow.isDestroyed() ? gameWindow : null;
     const opts = restartAsk(updateReady?.version);
     const { response } = await (parent ? dialog.showMessageBox(parent, opts) : dialog.showMessageBox(opts));
+    // the shell's own code runs from the next start; the page's guard still asks, as it does before a swap
+    if (goesAhead(response) && updateReady?.code) { relaunchOntoUpdate({ code: true }); return; }
     // UPDATE-SWAP: a copy that swaps itself quits for it - the swap starts once the quit is sure (will-quit)
     if (goesAhead(response) && updateReady?.swap) { quitForSwap(); return; }
     if (goesAhead(response)) installNow(updateReady?.version);
@@ -878,15 +899,21 @@ async function restartToUpdate() {
 let restartingForUpdate = false;
 function restartForUpdate() {
   if (restartingForUpdate || installStarted) return;
-  if (updateReady?.game) {
-    restartingForUpdate = true;
-    app.relaunch({ args: [...process.argv.slice(1).filter((a) => a !== PLAY_SWITCH), PLAY_SWITCH] });
-    app.quit();
-    return;
-  }
+  if (updateReady?.game) { relaunchOntoUpdate({ code: updateReady.code === true }); return; }
   if (updateReady?.swap) { restartingForUpdate = true; quitForSwap(); return; }
   if (updateReady && currentUpdateTransport() === 'updater') { installNow(updateReady.version); return; }
   reloadOntoUpdate();
+}
+
+/** The app starts again onto what this copy holds: back into the game when a game page runs. A code update leaves out
+ *  the switch that holds a run to the installed code, so the loader runs the new pack. */
+function relaunchOntoUpdate({ code }) {
+  if (restartingForUpdate && code) return;
+  restartingForUpdate = true;
+  const kept = process.argv.slice(1).filter((a) => a !== PLAY_SWITCH && !(code && a === INSTALLED_SHELL_SWITCH));
+  const inGame = gameWindow && !gameWindow.isDestroyed();
+  app.relaunch({ args: inGame || !code ? [...kept, PLAY_SWITCH] : kept });
+  app.quit();
 }
 
 // ---- UPDATE-SWAP: the copies that cannot install, updated anyway (lib/selfSwap.cjs) ----
@@ -1080,7 +1107,7 @@ async function fetchLatestRelease() {
     // DA13: and the release's game - its manifest and pack, as the release lists them (null on a release with none)
     // and this copy's own file's name there, by which the release's signed statement lists what a swap must download
     const assetName = listed ? json.assets.find((a) => a?.browser_download_url === listed)?.name ?? null : null;
-    return tag ? { tag, url, download: file ? listed ?? latestDownloadUrl(file) : url, game: gameAssetsOf(json), assetName, file } : null;
+    return tag ? { tag, url, download: file ? listed ?? latestDownloadUrl(file) : url, game: gameAssetsOf(json), ...codeAssetsOf(json), assetName, file } : null;
   } catch { return null; }
 }
 
@@ -1252,6 +1279,7 @@ async function askGame() {
     if (gameStore.hasFailed(version)) return 'installer';
     gameJob = { version };
     if (!latest.game) throw new Error('the release carries no game');
+    if (latest.keyList) await takeReleaseKeyList(latest.keyList);
     const statement = await signedReleases.statementOf(latest.tag);
     const res = await gameFetch(latest.game.manifest, { headers: { 'User-Agent': 'daggerfall-js-app' }, signal: AbortSignal.timeout(30000) });
     if (!res.ok) throw new Error(`its manifest answered HTTP ${res.status}`);
@@ -1260,13 +1288,22 @@ async function askGame() {
     checkSignedBytes(statement, GAME_FILES.manifest, manifestBytes);
     const manifest = parseManifestFile(manifestBytes, { version });
     if (manifest.pack.size !== latest.game.packSize) throw new Error('the release\'s pack is not the one its manifest names');
-    const { route, why } = routeFor({ seed: gameStore.seed, manifest, failed: gameStore.failed() });
-    if (route !== 'game') {
+    const { route, why } = routeFor({
+      seed: gameStore.seed, manifest, failed: gameStore.failed(), shell: gameStore.shell, codeCarried: codeChannel.carries() && !!latest.code,
+    });
+    if (route === 'installer') {
       gameJob = null;
       console.warn(`[game] v${version} is the installer's: ${why}`);
       return 'installer';
     }
-    downloadGame(manifest, latest.game.pack);
+    // the shell's code changed: its pack comes with the game built for it, and both play from the next start
+    let codeBytes = null;
+    if (route === 'code') {
+      const { pack, bytes } = await codeChannel.fetchPack(latest.code, statement);
+      if (pack.version !== version || pack.shell !== manifest.shell) throw new Error('the release\'s code pack is not the one its game was built for');
+      codeBytes = bytes;
+    }
+    downloadGame(manifest, latest.game.pack, codeBytes);
     return 'game';
   } catch (err) {
     if (gameJob?.version === version) gameJob = null;
@@ -1277,8 +1314,9 @@ async function askGame() {
 }
 
 /** The files `manifest` asks of this copy, fetched and staged (gameStore.stage): its progress told to the launcher, its
- *  end gameArrived - or, on any failure, the installer's path for that release (gameFailed). */
-function downloadGame(manifest, packUrl) {
+ *  end gameArrived - or, on any failure, the installer's path for that release (gameFailed). With `codeBytes`, the
+ *  release's code pack is kept once the game built for it is whole, never before. */
+function downloadGame(manifest, packUrl, codeBytes = null) {
   const { version } = manifest;
   let told = false;
   gameStore.stage(manifest, {
@@ -1288,9 +1326,25 @@ function downloadGame(manifest, packUrl) {
       launcherDispatch({ type: 'progress', percent: total ? (100 * transferred) / total : 100, transferred, total });
     },
   }).then(
-    () => { gameJob = null; gameArrived(version); },
+    () => {
+      gameJob = null;
+      if (!codeBytes) { gameArrived(version); return; }
+      try { codeChannel.keep(codeBytes); } catch (err) { gameFailed(version, err); return; }
+      codeArrived(version);
+    },
     (err) => { gameJob = null; gameFailed(version, err); },
   );
+}
+
+/** A release's code pack and its game are here: both play from the next start, the loader running the pack. With the
+ *  launcher waiting, the app starts again onto them before play; with a game running, it is told, and File > Restart to
+ *  Update or the game's update screen starts the app again. */
+function codeArrived(version) {
+  try { gameStore.markReady(version); } catch (err) { gameFailed(version, err); return; }
+  if (launcher && !launcher.state.launch) { launcherDispatch({ type: 'code-ready', version }); return; }
+  const again = updateReady?.version === version;
+  if (!again) updateReady = { version, told: false, game: true, code: true };
+  if (!updateReady.told) { updateReady.told = tellGame({ version, manual: false }); buildMenu(); }
 }
 
 /** A version of the game is here, whole: played at once where no game page runs (the launcher's Play runs it, and the
@@ -1329,7 +1383,8 @@ function askInstaller() {
  *  player chose (File > Restart to Update), or any the game makes - never under a page still running its files. */
 function playReadyGame() {
   const r = gameStore?.ready();
-  if (!r || gameJob) return;
+  // a version that came with the shell's code plays only once the app starts again on that code
+  if (!r || gameJob || updateReady?.code) return;
   try {
     gameStore.activate(r);
     gameStore.bootStarting();
@@ -1845,7 +1900,7 @@ function advanceLauncher() {
     if (launcher.detecting) return;
     launcher.detecting = true;
     detectInBackground(launcher);
-  } else if (step === 'install') { if (!launcher.dialogs) installFromLauncher(); } else if (step === 'launch') launchGame();
+  } else if (step === 'install') { if (!launcher.dialogs) installFromLauncher(); } else if (step === 'restart') { if (!launcher.dialogs) relaunchOntoUpdate({ code: true }); } else if (step === 'launch') launchGame();
 }
 
 /** DA9's search, in a process of its own (R2-D1; AUDIT INSTALL L4-1: on
@@ -2126,7 +2181,11 @@ async function runDirect(dir) {
 
 // The launcher's two words. Only ITS window is heard, and only these
 // actions; a link is a name from LAUNCHER_LINKS, never a URL from the page.
-ipcMain.on('launcher:ready', (e) => { if (fromLauncher(e)) renderLauncher(); });
+ipcMain.on('launcher:ready', (e) => {
+  if (!fromLauncher(e)) return;
+  codeUp();
+  renderLauncher();
+});
 ipcMain.on('launcher:act', async (e, msg) => {
   if (!fromLauncher(e)) return;
   const { action, arg } = msg ?? {};
@@ -2214,7 +2273,9 @@ app.on('web-contents-created', (_e, contents) => {
 // does once its entry, its language and two of its own lazily loaded modules have loaded and run. A version on trial has
 // proved itself: the one before it goes (gameStore.bootDone). Heard from the game's window only.
 ipcMain.on('dagger:game-up', (e) => {
-  if (gameWindow && !gameWindow.isDestroyed() && e.sender === gameWindow.webContents) gameStore?.bootDone();
+  if (!gameWindow || gameWindow.isDestroyed() || e.sender !== gameWindow.webContents) return;
+  gameStore?.bootDone();
+  codeUp();
 });
 // GPU-TRAIL (src/render/gpuTrail.js, app/lib/rendererGone.cjs trailFrom): the game page's GPU samples, handed over with
 // each one so a page that stops between them has already said its last - kept from the game's window only, read field

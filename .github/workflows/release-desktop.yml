@@ -109,8 +109,12 @@ jobs:
       version: ${{ steps.reltag.outputs.version }}
       update: ${{ steps.reltag.outputs.update }}
       shell: ${{ steps.reltag.outputs.shell }}
+      fixed: ${{ steps.reltag.outputs.fixed }}
       commit: ${{ steps.reltag.outputs.commit }}
       client: ${{ steps.client.outputs.moved }}
+    permissions:
+      contents: read
+      pull-requests: read   # the patch notes are the merged pull requests' own
     steps:
       - uses: actions/checkout@v4
         with:
@@ -149,10 +153,18 @@ jobs:
             echo "::error::the shell id must be 64 hex digits"
             exit 1
           fi
+          # The shell less the files a code pack carries: each installer names it in its code seed, and the release's
+          # pack is held to it, so a pack runs only on a copy whose installer it was built for
+          FIXED_ID=$(node scripts/desktopRelease.mjs fixed)
+          if ! [[ "$FIXED_ID" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::the fixed part's id must be 64 hex digits"
+            exit 1
+          fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "update=$UPDATE" >> "$GITHUB_OUTPUT"
           echo "shell=$SHELL_ID" >> "$GITHUB_OUTPUT"
+          echo "fixed=$FIXED_ID" >> "$GITHUB_OUTPUT"
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "release tag: '${TAG:-<none - artifacts only>}'"
 
@@ -181,6 +193,21 @@ jobs:
           if [[ "$LATEST" =~ ^app-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then FROM=$(git rev-parse --verify --quiet "refs/tags/$LATEST^{commit}" || true); fi
           echo "the newest release on main's line is ${LATEST:-none}, built from ${FROM:-no commit this clone holds}"
           node infra/realm/deployParts.mjs "$FROM" | sed -n 's/^client=/moved=/p' >> "$GITHUB_OUTPUT"
+
+      # The patch notes the release's game carries beside its page (scripts/patchNotesFeed.mjs). They are written once,
+      # here where the history is whole, so every leg's game holds the same file.
+      - name: Write the patch notes
+        if: steps.client.outputs.moved == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/patchNotesFeed.mjs patch-notes/patch-notes.json
+      - name: Hand the patch notes on
+        if: steps.client.outputs.moved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: patch-notes
+          path: patch-notes/patch-notes.json
+          retention-days: 7
 
   # REL-FAST: the whole check before any leg packages - verify.yml's
   # parallel jobs, pinned to the commit the legs build. A main release
@@ -229,6 +256,12 @@ jobs:
           DAGGERFALL_ONLINE_UPDATE: ${{ needs.version.outputs.update }}   # REL8: the version job's number, stamped into the game this leg packs
         run: npm run build
 
+      - name: The patch notes beside the game's page
+        uses: actions/download-artifact@v4
+        with:
+          name: patch-notes
+          path: dist/play
+
       - name: Install shell dependencies
         run: npm ci
         working-directory: app
@@ -274,6 +307,17 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
           DAGGERFALL_ONLINE_SHELL: ${{ needs.version.outputs.shell }}
         run: node scripts/desktopRelease.mjs seed dist app/game-seed.json
+
+      # The installer's word on its own fixed part, which the loader holds every code pack to (app/lib/codePack.cjs).
+      # Only on a release: a build that is not one runs its installed code alone.
+      - name: Write the code seed
+        if: needs.version.outputs.tag != ''
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          DAGGERFALL_ONLINE_SHELL: ${{ needs.version.outputs.shell }}
+          DAGGERFALL_ONLINE_FIXED: ${{ needs.version.outputs.fixed }}
+        run: node scripts/desktopRelease.mjs codeseed app/code-seed.json
 
       # DA7: `--publish never` uploads nothing (the publish job attaches
       # the files), but with a publish PROVIDER in app/package.json
@@ -350,19 +394,24 @@ jobs:
           path: release
           merge-multiple: true
 
+      # The shell's code pack is built from this checkout of the release's commit and signed first, then the statement
+      # over every file, the pack and any signed key list included.
       - name: Sign the release
         shell: bash
         env:
           RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
           TAG: ${{ needs.version.outputs.tag }}
           RELEASE_COMMIT: ${{ needs.version.outputs.commit }}
+          VERSION: ${{ needs.version.outputs.version }}
+          DAGGERFALL_ONLINE_SHELL: ${{ needs.version.outputs.shell }}
+          DAGGERFALL_ONLINE_FIXED: ${{ needs.version.outputs.fixed }}
         run: node scripts/desktopRelease.mjs sign release "$TAG" "$RELEASE_COMMIT" signed
 
-      - name: Hand the signature on
+      - name: Hand the signed files on
         uses: actions/upload-artifact@v4
         with:
           name: desktop-signature
-          path: signed/Daggerfall-Online-release.json
+          path: signed/
           if-no-files-found: error
           retention-days: 1
 
@@ -446,7 +495,7 @@ jobs:
         shell: bash
         env:
           TAG: ${{ needs.version.outputs.tag }}
-        run: node scripts/desktopRelease.mjs verify release "$TAG"
+        run: node scripts/desktopRelease.mjs verify release "$TAG" "$RELEASE_COMMIT"
 
       # DA13: the update a player of the release players have now takes to this one, measured - and a release whose
       # update is no longer the files that changed (most of the game again, or the shell's id moved with no shell file

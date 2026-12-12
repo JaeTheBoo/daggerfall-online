@@ -182,6 +182,7 @@ function readPref(root, key) {
 }
 
 const TMP_MARK = '~tmp';
+/** `data` written to `file` whole or not at all: a temporary file, flushed to disk, renamed over the old one. */
 function writeAtomic(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}${TMP_MARK}${process.pid}`;
@@ -399,7 +400,7 @@ function createFileStorage(root, { scanTtlMs = 2000, readTtlMs = 1000 } = {}) {
 }
 
 module.exports = {
-  createFileStorage, readPref, writePref, savesPathOf, keepsValue,
+  createFileStorage, readPref, writePref, savesPathOf, keepsValue, writeAtomic,
   // exported for the test pins
   SAVE_DATA_PREFIX, SAVE_INFO_PREFIX, SAVE_SHOT_PREFIX,
   encodePrefName, decodePrefName, parseDataUrl,

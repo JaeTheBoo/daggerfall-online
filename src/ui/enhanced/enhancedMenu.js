@@ -103,6 +103,8 @@ import { questTracker, followOn, trackButton } from '../quest/questTracker.js'; 
 import { closeOnOutsideTap } from './enhancedOverlays.js';   // OT1: a tap on the scrim resumes
 import { drawTutorialsPane, releaseTutorialsPane } from '../tutorialsPane.js';   // TUT1: the Tutorials tab and section - every tutorial page, to read again
 import { drawShotsPane, releaseShotsPane } from '../shotsPane.js';   // LOAD1: the Screenshots pane - the gallery the PrintScreen key keeps
+import { patchNotesWindow } from '../patchNotesPane.js';   // the Patch Notes window, which opens by itself for a new update
+import { patchNotesVisitOpens, readPatchNotesOnce } from '../../systems/patchNotesReader.js';
 import { drawReplacementsPane, releaseReplacementsPane } from '../replacementsPane.js';
 import { TEST_PRESETS, TEST_RIDE, TEST_SEA, TEST_LOOT } from '../../systems/testRoom.js';   // TR3: the one home the pane shows; TSR4: the ride; LR3: the loot ladder
 import { mwRaceId } from '../../formats/morrowind/mwNpc.js';
@@ -485,6 +487,9 @@ function shopGem(home, chain) {
   return gem;
 }
 let accountOffered = false;
+/** Whether the Patch Notes window stands over the front door, and whether it waits to open by itself. */
+let patchNotesOpen = false;
+let patchNotesWaiting = false;
 // ═══ TILE2/ACC2: WHAT THE CLOUD HOLDS, ASKED ONCE PER VISIT ═══════
 //
 // A pane repaints on every press, every skin switch and every Escape.
@@ -2127,7 +2132,7 @@ function paintOptionsBody(body, { pause = false } = {}) {
     if (many) body.append(sectionHead(tab, s, n));
     body.append(...nodes);
   }
-  if (!sections.length) body.append(empty(optFilter === 'changed' ? 'Nothing changed' : 'Nothing here'));
+  if (!sections.length) body.append(empty(optFilter === 'changed' ? t('menu.settings.nothingChanged', 'Nothing changed') : t('menu.settings.nothingHere', 'Nothing here')));
   if (pause) body.append(el('p', 'meta opt-note', 'More options in the main menu\u2019s Settings.'));   // PX10: the closing line says so
   // the tiers a tab folds: SAVED FOR LATER and NOT AVAILABLE HERE (SO1), counted and remembered per tab
   if (!pause) {
@@ -2156,8 +2161,8 @@ function optionsToolbar(body, { pause = false } = {}) {
   const search = el('input', 'opt-search');
   search.type = 'search';
   search.id = 'opt-search';   // AUDIT 32 P3: a repaint gives the caret back by id
-  search.placeholder = 'Search settings';
-  search.setAttribute('aria-label', 'Search settings');
+  search.placeholder = t('menu.settings.search', 'Search settings');
+  search.setAttribute('aria-label', search.placeholder);
   search.value = optQuery;
   search.oninput = () => {
     discardControlsStaging();   // FIX-F: a search repaints the page - a walk away from the bindings, which drops what they staged
@@ -4777,6 +4782,17 @@ function renderHome() {
   }
 
   appendPxFoot(home);
+  // The patch notes wait for the language offer and the account window, then open by themselves. Over the door,
+  // nothing the window covers takes a Tab or a press.
+  if (patchNotesWaiting && !offer && !accountOpen) {
+    patchNotesWaiting = false;
+    patchNotesOpen = true;
+  }
+  if (patchNotesOpen && !accountOpen) {
+    for (const node of home.children) node.setAttribute('inert', '');
+    home.append(patchNotesWindow({ onClose: closePatchNotes }));
+    closeOnOutsideTap(home, '.px-patchwin', closePatchNotes, { swallow: true });
+  }
   app.append(home);
 }
 
@@ -4882,7 +4898,12 @@ function appendPxFoot(home) {
     tuts.onclick = () => go('tutorials');
     const left = el('div', 'px-footleft');
     build.remove();
-    left.append(tuts, build);
+    // the two pages to read stand in one row, so the column is no taller than it was with Tutorials alone
+    const reads = el('div', 'px-footreads');
+    const patchNotes = el('button', 'px-about px-patchnotes door-patch', t('patchNotes.title', 'Patch Notes'));
+    patchNotes.onclick = () => { patchNotesOpen = true; render(); };
+    reads.append(tuts, patchNotes);
+    left.append(reads, build);
     foot.prepend(left);
   }
   // LOAD1: the gallery's plaque stands beside About, in About's own box, so the foot keeps one shape - the centre
@@ -4901,7 +4922,10 @@ function appendPxFoot(home) {
         right.append(b);
       }
     }
-    right.append(shots, about);
+    // Screenshots and About stand in a row of their own, under the links and level with Tutorials and Patch Notes
+    const pages = el('div', 'px-footpages');
+    pages.append(shots, about);
+    right.append(pages);
     foot.append(right);
   }
   home.append(foot);
@@ -6471,6 +6495,7 @@ function onKey(e) {
     : postOpen && postView ? () => { postOpen = false; postKeep = {}; postFocusBack = true; render(); }   // SERVER-POST: the mailbox's window, as the timers'
     : seasonOpen && seasonView ? () => closeSeason()   // SEASON-BOOK: the season window, as the timers'
     : shopOpen && shopView ? () => { if (!shopView.back()) closeShop(); }   // SHOP: the shop's window, as the timers' - AUDIT-STOREFRONT III C8: an open folio first
+    : patchNotesOpen ? () => closePatchNotes()   // the Patch Notes window over the front door
     // AUDIT 32 P12: an act under way on the Stores page is set down first (nothing spent, said) - never the window
     : profActUnderWay() ? () => { setDownProfAct(); render(); }
     : confirming ? () => { answered(); render(); }   // RPT1026-MISC CONFIRM-SHEET: and the sheet the ask raised
@@ -6548,6 +6573,8 @@ export function mountEnhancedMenu(host, {
   // open on the door (or on the last pause) must not be standing over the next one before the player asks for it
   accountOpen = false;
   acctFlow = null; acctPaint = null;
+  patchNotesOpen = false;
+  patchNotesWaiting = false;
   timersOpen = false;   // TIMERS1: and the timers window the same
   timersFocusBack = false;
   postOpen = false;   // SERVER-POST: and the mailbox's
@@ -6668,6 +6695,7 @@ export function mountEnhancedMenu(host, {
     sections: sections.map(idOf),
     rows: [...host.querySelectorAll('.row')].length,
   });
+  if (mode === 'boot') openPatchNotesWhenNew(host);
   return {
     /** GROWTH5: a door about to put this window away (the sheet's key, the QuickDial's) asks first: whether a face on the
      *  Growth stage held the press (its unaccepted stars said once - the second press goes). */
@@ -6712,6 +6740,26 @@ export function mountEnhancedMenu(host, {
       delete globalThis.__menu;
     },
   };
+}
+
+/**
+ * Has the Patch Notes window open over the front door once the notes are read, when they hold an update new to the
+ * player (systems/patchNotesReader.js). It waits while the language offer or the account window stands, or while the
+ * player is on another page, and opens on the door's face when they are gone.
+ * @param {HTMLElement} host the front door this visit mounted
+ */
+function openPatchNotesWhenNew(host) {
+  void readPatchNotesOnce().then((read) => {
+    if (!patchNotesVisitOpens(read.updates) || app !== host || mode !== 'boot') return;
+    patchNotesWaiting = true;
+    if (section === 'home') render();
+  });
+}
+
+/** Closes the Patch Notes window. */
+function closePatchNotes() {
+  patchNotesOpen = false;
+  render();
 }
 
 /**
