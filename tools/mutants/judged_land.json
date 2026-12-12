@@ -131,15 +131,6 @@
     ]
   },
   {
-    "name": "LANDLAW-sites-unbounded",
-    "file": "src/net/realm/landLaw.js",
-    "old": " || sites.length > MOTHERLODES_A_DAY || ",
-    "new": " || ",
-    "tests": [
-      "test/net/landlaw.test.js"
-    ]
-  },
-  {
     "name": "LANDJUDGE-lattice-off",
     "file": "game-server/src/landJudge.js",
     "old": "export const LAND_STEP = 8;",

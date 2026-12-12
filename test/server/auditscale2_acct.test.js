@@ -273,7 +273,7 @@ test('AUDIT SCALE II A-3 a heartbeat\'s parts are the service\'s word on the bod
   assert.equal(points.at(-1).blobs[5], 'beat,mail');
 });
 
-test('AUDIT SCALE II A-5 the day\'s Motherlodes are picked by the clock and kept on the primary; a read never picks, a day the replica missed but the primary kept is read there, and a day kept is read where the request reads (mutants: a read picks; the primary\'s mark unasked)', async () => {
+test('AUDIT SCALE II A-5 the day\'s Motherlodes are picked by the clock and kept on the primary; a read never picks, a day the replica missed but the primary kept is read there, and a day kept is read where the request reads (mutants: a read picks; the primary\'s mark unasked; the pick answered off the session)', async () => {
   const P = d1();
   const L = laggy(P);
   try {
@@ -291,7 +291,8 @@ test('AUDIT SCALE II A-5 the day\'s Motherlodes are picked by the clock and kept
     const at = (list) => list.map((l) => `${l.x},${l.y}`).sort();
     assert.deepEqual(await motherlodesOf(ctxOf(), D, { env }), [], 'before the clock: a read answers none');
     assert.equal(lodeAsks(), 0, 'and asks the judge nothing');
-    const lodes = await motherlodesOf({ db: primary, rand: Math.random }, D, { clock: true, env });
+    // the clock's pick through a session that cannot see it yet: answered off the primary it was kept on
+    const lodes = await motherlodesOf(ctxOf(), D, { clock: true, env });
     assert.deepEqual(at(lodes), ['10,10', '20,20'], 'the clock: the judge\'s two');
     assert.deepEqual(at(raw.prepare('SELECT x, y FROM motherlodes WHERE day = ?').all(D)), ['10,10', '20,20'], 'kept for the day: both');
     assert.ok(onPrimary.some((q) => /INTO motherlodes/.test(q)), 'kept on the primary');

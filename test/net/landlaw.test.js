@@ -51,7 +51,7 @@ test('LAND LAW: a land answer is its climates, each once in rising order, none f
   assert.equal(landAnswerOf(null), null);
 });
 
-test('LAND LAW: a lodes answer is its sites, each a place in the day once, on a pixel the Watch vouches for, on a mountain or a desert, in a region; one site not whole and the answer is none (mutants: the place; a place twice; the Veil; the climate; the region; the count)', () => {
+test('LAND LAW: a lodes answer is its sites, each a place in the day once, on a pixel the Watch vouches for, on a mountain or a desert, in a region; one site not whole and the answer is none (mutants: the place; a place twice; the Veil; the climate; the region)', () => {
   const sites = [site(), site({ k: 1, x: -1200, y: 900, climate: CLIMATES.Desert, region: LAST_REGION }), site({ k: 2, climate: CLIMATES.MountainWoods })];
   assert.deepEqual(lodeSitesAnswerOf({ ok: true, sites }), sites);
   assert.deepEqual(lodeSitesAnswerOf({ ok: true, sites: [] }), [], 'a day with no land to rise on');

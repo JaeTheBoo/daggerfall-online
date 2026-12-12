@@ -92,7 +92,7 @@ const lodeSiteOk = (site) =>
 export function lodeSitesAnswerOf(answer) {
   if (!answer || typeof answer !== 'object') return null;
   const { ok, sites } = /** @type {Record<string, unknown>} */ (answer);
-  if (ok !== true || !Array.isArray(sites) || sites.length > MOTHERLODES_A_DAY || !sites.every(lodeSiteOk)) return null;
+  if (ok !== true || !Array.isArray(sites) || !sites.every(lodeSiteOk)) return null;
   if (new Set(sites.map((site) => site.k)).size !== sites.length) return null;
   return sites.map(({ k, x, y, climate, region }) => ({ k, x, y, climate, region }));
 }

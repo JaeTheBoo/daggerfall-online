@@ -23,8 +23,10 @@ const DAY = 20_400;
 
 /** The judge's answer to `request`, as the judge's door reads a body. @param {unknown} request */
 const judged = (request) => judgeBody(new TextEncoder().encode(JSON.stringify(request)));
+/** The land is read at every eighth pixel each way: the census of the land was measured at that step. */
+const EVERY_EIGHTH = 8;
 /** Whether `value` stands on the land's lattice. @param {number} value */
-const onLattice = (value) => ((value % LAND_STEP) + LAND_STEP) % LAND_STEP === 0;
+const onLattice = (value) => ((value % EVERY_EIGHTH) + EVERY_EIGHTH) % EVERY_EIGHTH === 0;
 
 test('before the files are read the judge answers that it cannot read the land, and a malformed request is refused', () => {
   assert.deepEqual(judged(landRequest(ANTICLERE)), { status: 200, body: { ok: false, why: GROUND_UNREAD }, k: REGION_LAND_KIND, id: '-' });
