@@ -42,7 +42,7 @@ import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantme
 import { placeGift } from './placeUses.js';
 import { notePast, takeGifts } from './judgedGifts.js';
 import { tell, measureOn } from './measure.js';
-import { noteSeatStruck, noteGuarded, noteSeatDied, noteSeatRose, noteHealthRegained, noteHealed, noteUsed, noteItemUsed, noteSpent } from './balanceLog.js';
+import { noteSeatStruck, noteGuarded, noteSeatDied, noteSeatRose, noteHealthRegained, noteHealed, noteUsed, noteItemUsed, noteSpent, notePageHarms } from './balanceLog.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -677,6 +677,8 @@ export class RoomVitals {
     for (const key of vit.p ?? []) noteUsed(seat, 'potion', String(key));
     this._healers(L, seat, nowMs);
     this._claims(L, seat, vit.g, nowMs);
+    // the harm the page landed itself, for the balance log: before the count settles, so a death's line holds it
+    if (vit.ph?.length) notePageHarms(this.room, seat, vit.ph, nowMs);
     this._pools(L, seat, vit, nowMs);
     if (vit.x) this._collapsed(L, seat, nowMs);
     const restFrom = L.restAt;

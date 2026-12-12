@@ -314,7 +314,7 @@ test('AUDIT FEUD H4: EVERY COMMENT ON ITS OWN LINE - the trailing notes FEUD\'s 
   assert.match(read('src/scenes/hostCombat.js'), /import \{ blowK, blowWeight, behind, TELL \} from '\.\.\/ai\/tells\.js';   \/\/ TELL1: a blow's weight on the poise meter/);
   assert.match(read('src/scenes/dungeonContext.js'), /from '\.\.\/ui\/damageFlash\.js';   \/\/ WB13d:/);
   assert.match(read('src/scenes/exterior.js'), /import \{ flashPlayerDamage \} from '\.\.\/ui\/damageFlash\.js';   \/\/ ROAD-G G2:/);
-  assert.match(read('src/scenes/hostMagic.js'), /import \{ markPlayerHarm \} from '\.\.\/systems\/harmMark\.js';   \/\/ REVENANT-HARM:/);
+  assert.match(read('src/scenes/hostMagic.js'), /import \{ markPlayerHarm, withFoeHarmLanding \} from '\.\.\/systems\/harmMark\.js';   \/\/ REVENANT-HARM:/);
   assert.match(read('src/ui/enhanced/enhancedChronicle.js'), /bountyQuestShareable,\n\s*\} from '\.\.\/\.\.\/systems\/bounty\/bountyJournal\.js'; \/\/ BOUNTY1:/);
   assert.match(read('src/ui/enhanced/enhancedMenu.js'), /bountyQuestShareable \} from '\.\.\/\.\.\/systems\/bounty\/bountyJournal\.js';   \/\/ BOUNTY1:/);
   assert.match(read('src/systems/revenant/revenant.js'), /HUNT_QUEST_PREFIX \} from '\.\.\/huntJournal\.js';   \/\/ RVN7c:/);
