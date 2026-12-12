@@ -64,6 +64,27 @@ test('exempt: free and anchored movement cannot pass a wall', () => {
   assert.deepEqual(anchored.why(), ['wall'], 'a short placement through a wall');
 });
 
+/** A floor 40 m square at y 0, and a beam across x = 3 from 1.2 m up to 4 m: a crouched or swimming body passes under it. */
+function roomWithLintel() {
+  const floor = [-20, 0, -20, 20, 0, -20, 20, 0, 20, -20, 0, -20, 20, 0, 20, -20, 0, 20];
+  const beam = [3, 1.2, -20, 3, 4, -20, 3, 4, 20, 3, 1.2, -20, 3, 4, 20, 3, 1.2, 20];
+  const beamBack = [3, 1.2, -20, 3, 4, 20, 3, 4, -20, 3, 1.2, -20, 3, 1.2, 20, 3, 4, 20];
+  return colliderOfPlace({ v: 1, room: 'dungeon:m1', buckets: [{ key: 'floor', tris: floor }, { key: 'beam', tris: [...beam, ...beamBack] }] });
+}
+
+test('exempt: a batch the server did not step passes under a beam a crouched body clears, and still not through a wall (mutant: the standing chest)', () => {
+  const ducked = seated({ collider: roomWithLintel() });
+  ducked.send({ p: [2, 0, 0], free: true });
+  ducked.send({ p: [4, 0, 0], free: true });
+  ducked.send({ p: [2, 0, 0], anchor: true });
+  ducked.send({ p: [3.5, 0, 0], anchor: true });
+  assert.deepEqual(ducked.why(), [], 'a swimmer or a crouched body under a low ceiling is no wall');
+  const walled = seated();
+  walled.send({ p: [2, 0, 0], free: true });
+  walled.send({ p: [4, 0, 0], free: true });
+  assert.deepEqual(walled.why(), ['wall'], 'a wall to the floor stops a crouched body too');
+});
+
 test('exempt: long jumps spend a bank that refills slowly; a teleport or a load stands, a stream of them does not', () => {
   const { why, send, wait } = seated();
   // each to a place the body never stood: a place it stood before is a cause, which spends nothing (placeCause.js)

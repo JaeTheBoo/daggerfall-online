@@ -66,12 +66,15 @@ const freshState = (seedVersion) => ({ channel: GAME_CHANNEL, seed: seedVersion,
 /**
  * The game store over `root` (<userData>/Game), for an install whose bundled copy is `seed` (readSeed's) under `dist`.
  * `shell` is the shell that runs now, the installed copy's unless a code pack runs, and `codeOnTrial` says that pack is
- * on trial.
+ * on trial. A `pinned` store holds a release the shell's own code names and vouches for, a private server's: it keeps
+ * that version though the seed is newer, and plays it whatever shell it was built for.
  */
-function openGameStore({ root, seed, dist, shell = seed.shell, codeOnTrial = false }) {
+function openGameStore({ root, seed, dist, shell = seed.shell, codeOnTrial = false, pinned = false }) {
   const seedFiles = new Map(seed.files.map((f) => [f.path, f.sha256]));
   const STATE = path.join(root, 'state.json');
   const versionDir = (v) => path.join(root, `v${v}`);
+  /** Whether a version on disk stays in play: one newer than the seed, or any version of a pinned store. */
+  const canKeep = (v) => pinned || newer(v, seed.version);
   const staging = new Set();   // the versions being written now - never swept from under the writer
   let state;
   let index = null;   // the current version's: { version, byPath: Map<path, { sha256, size, own }> }
@@ -114,10 +117,10 @@ function openGameStore({ root, seed, dist, shell = seed.shell, codeOnTrial = fal
     state = freshState(seed.version);
     save();
   } else if (state.current) {
-    index = newer(state.current, seed.version) ? readIndex(state.current) : null;
+    index = canKeep(state.current) ? readIndex(state.current) : null;
     if (!index) {
       // the version in use no longer reads: the one before it, if it does - else the seed
-      const back = state.previous && newer(state.previous, seed.version) ? readIndex(state.previous) : null;
+      const back = state.previous && canKeep(state.previous) ? readIndex(state.previous) : null;
       state = { ...state, current: back ? state.previous : null, previous: null, trial: false, tries: 0 };
       index = back;
       save();
@@ -129,7 +132,7 @@ function openGameStore({ root, seed, dist, shell = seed.shell, codeOnTrial = fal
    *  install's own copy if that was. With neither, the version in use stays. Answers the version given up, or null. */
   function leaveForShell() {
     const left = state.current;
-    if (!left || !index || index.shell === shell) return null;
+    if (pinned || !left || !index || index.shell === shell) return null;
     const back = state.previous ? readIndex(state.previous) : null;
     const backFits = back?.shell === shell;
     if (!backFits && seed.shell !== shell) return null;
@@ -244,7 +247,7 @@ function openGameStore({ root, seed, dist, shell = seed.shell, codeOnTrial = fal
     activate(v) {
       const next = readIndex(v);
       if (!next) throw new GameChannelError('state', `v${v} is not staged here`);
-      if (next.shell !== shell) throw new GameChannelError('shell', `v${v} was built for another shell`);
+      if (!pinned && next.shell !== shell) throw new GameChannelError('shell', `v${v} was built for another shell`);
       const replaced = state.current;
       let previous = replaced;
       if (state.trial && replaced && replaced !== v) {

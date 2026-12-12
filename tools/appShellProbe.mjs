@@ -19,16 +19,12 @@
 // deps (`cd app && npm install`). No ARENA2 required: the probe never
 // leaves the boot overlay, and the storage laws it proves do not care.
 //
-// DA8: the first window is the LAUNCHER now (dagger://launcher), and
-// DA10 made it wait for PLAY: the probe presses it, as a player does. The
-// scenarios after the storage laws drive it for real - the first run with
-// nothing found, a Steam library found and its ARENA2 served to the game,
-// the front door's news, marks and options, and an update's in-game
-// notice crossing the bridge. Each runs its own shell over its own temp
-// userData and HOME, so the player's real machine is never read.
-//
-// DA12: and the launcher driven by a pad (one the page reads in place of a real one), and `--play` - straight into
-// the game, or the launcher when it has something to ask.
+// The first window is the game, or the launcher (dagger://launcher) when it has something to ask or the start asks
+// for it (`--launcher`, `--private-server`); the launcher waits for PLAY, which the probe presses as a player does.
+// The scenarios after the storage laws drive it for real - the first run with nothing found, a Steam library found
+// and its ARENA2 served to the game, the front door's news, marks and options, a pad, and an update's in-game notice
+// crossing the bridge. Each runs its own shell over its own temp userData and HOME, so the player's machine is
+// never read.
 //
 //   npm run build && xvfb-run -a node tools/appShellProbe.mjs
 
@@ -388,6 +384,7 @@ await scenario(
       for (const n of ['ART_PAL.COL', 'TEXT.RSC']) fs.writeFileSync(path.join(dos, n), 'x'); // the CD kept the BSAs
       fs.writeFileSync(path.join(userData, 'config.json'), JSON.stringify({ arena2Path: path.dirname(dos) }));
     },
+    args: ['--launcher'],
   },
   async (shell, lp, dirs) => {
     // AUDIT INSTALL L4-5/L5-20: the SAVED folder is named and refused - which "Where is Daggerfall?" could not tell from a
@@ -424,6 +421,7 @@ await scenario(
         }),
       );
     },
+    args: ['--launcher'],
   },
   async (shell, lp, dirs) => {
     // AUDIT INSTALL L5-5: a player whose folder is set is never asked for it again - no card, the news, and Play
@@ -531,6 +529,7 @@ await scenario(
       for (const n of WHOLE) fs.writeFileSync(path.join(a2, n), 'x');
       fs.writeFileSync(path.join(userData, 'config.json'), JSON.stringify({ arena2Path: a2, lastPlayed: APP_VERSION }));
     },
+    args: ['--launcher'],
   },
   async (shell, lp) => {
     await lp.waitForSelector('#play:not([disabled])', { timeout: 20000 });
@@ -746,6 +745,7 @@ await scenario(
   {
     setup: ({ userData }) =>
       fs.writeFileSync(path.join(userData, 'config.json'), JSON.stringify({ arena2InGame: true })),
+    args: ['--launcher'],
   },
   async (shell, lp) => {
     const errors = [];
@@ -775,7 +775,7 @@ await scenario(
 );
 
 await scenario(
-  'DA12: --play goes straight into the game',
+  'the game opens first when its files are saved',
   {
     setup: ({ userData, home }) => {
       const a2 = path.join(home, 'Games', 'DAGGER', 'ARENA2');
@@ -783,7 +783,6 @@ await scenario(
       for (const n of WHOLE) fs.writeFileSync(path.join(a2, n), n === 'ART_PAL.COL' ? 'palette-bytes' : 'x');
       fs.writeFileSync(path.join(userData, 'config.json'), JSON.stringify({ arena2Path: a2 }));
     },
-    args: ['--play'],
     first: 'dagger://game/**',
   },
   async (shell, first, dirs) => {
@@ -831,6 +830,21 @@ await scenario(
       (await waitTitle(lp, 'Your Daggerfall folder is not whole')) === 'Your Daggerfall folder is not whole',
       'and its card says what is wrong',
     );
+  },
+);
+
+await scenario(
+  '--private-server opens the launcher on its Private server screen',
+  {
+    setup: ({ userData }) =>
+      fs.writeFileSync(path.join(userData, 'config.json'), JSON.stringify({ arena2InGame: true })),
+    args: ['--private-server'],
+  },
+  async (shell, lp) => {
+    check(lp.url() === 'dagger://launcher/index.html', `the launcher, though the game has its files (got ${lp.url()})`);
+    await waitFor(() => shows(lp, '#private'));
+    check(await shows(lp, '#private'), 'on its Private server screen');
+    check(!(await shows(lp, '#news')), 'in place of the news');
   },
 );
 

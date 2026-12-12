@@ -106,6 +106,7 @@
 
   let screen = null;   // PLAY's question ('choose') or the Private server screen ('private') over the news: the page's own
   let privateOn = false;   // hosting or joined: PLAY loads the game there, with no question
+  let openOnShown = false;   // the screen the start asked for (view.openOn) is shown once, never forced back
   let lastView = null;
   function render(v) {
     lastView = v;
@@ -199,6 +200,10 @@
       const idle = !at || at === document.body || at.disabled || !at.isConnected || !at.checkVisibility();
       if (v.panel === 'setup') document.querySelector('#setup .plaque.primary')?.focus({ preventScroll: true });
       else if (v.play.enabled && idle) play.focus({ preventScroll: true });
+    }
+    if (v.openOn && !openOnShown && v.panel === 'news') {
+      openOnShown = true;
+      show(v.openOn);
     }
   }
 

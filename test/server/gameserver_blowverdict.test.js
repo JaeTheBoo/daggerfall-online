@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { readGsHit, readGsBlow } from '../../src/net/gsWire.js';
+import { readGsHit, readGsBlow, GS_STRIKE_SPELLS_MAX, GS_HIT_DMG_MAX } from '../../src/net/gsWire.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
 import { stockSheet } from '../../game-server/src/character.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
@@ -168,5 +168,18 @@ test('blow wire: a hit may carry its swing\'s number, and a verdict is a foe, a 
   assert.deepEqual(readGsBlow({ t: 'blow', i: 2, d: 9, cr: 2, bs: true }), { i: 2, d: 9, no: false, pz: false, q: null, sh: null, sp: null }, 'a word that is not 1 says nothing');
   for (const bad of [null, {}, { i: -1, d: 1 }, { i: 0 }, { i: 0, d: -1 }, { i: 0, d: Infinity }, { i: 0, d: '3' }, { i: 0, d: 1, q: 0 }, { i: 0, d: 1, q: 70000 }, { i: 0, xs: 2, d: 1 }]) {
     assert.equal(readGsBlow(bad), null, JSON.stringify(bad));
+  }
+});
+
+test('blow wire: a verdict may carry what each of its weapon\'s strike spells took, and a malformed list is no verdict', () => {
+  assert.deepEqual(readGsBlow({ t: 'blow', i: 2, d: 4, q: 7, ss: [1, 12.5] }), { i: 2, d: 4, no: false, pz: false, q: 7, sh: null, sp: null, ss: [1, 12.5] }, 'each spell\'s damage, in order');
+  assert.deepEqual(readGsBlow({ t: 'blow', i: 2, d: 0, sh: 5, ss: [3] }), { i: 2, d: 0, no: false, pz: false, q: null, sh: 5, sp: null, ss: [3] }, 'on a shaft\'s verdict too');
+  const frame = { t: 'blow', i: 2, d: 4, ss: [2] };
+  const read = readGsBlow(frame);
+  assert.notEqual(read?.ss, frame.ss, 'a copy of the frame\'s list, not the list itself');
+  const longest = Array.from({ length: GS_STRIKE_SPELLS_MAX }, () => 1);
+  assert.deepEqual(readGsBlow({ t: 'blow', i: 2, d: 4, ss: longest })?.ss, longest, 'as many as the bound');
+  for (const ss of [[], [0], [-1], [Infinity], ['3'], [GS_HIT_DMG_MAX + 1], [...longest, 1], 3, '3', { 0: 1 }]) {
+    assert.equal(readGsBlow({ t: 'blow', i: 2, d: 4, ss }), null, JSON.stringify(ss));
   }
 });

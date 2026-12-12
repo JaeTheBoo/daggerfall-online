@@ -42,6 +42,11 @@ draw only the rows on screen (`src/ui/virtualRows.js`). The pause face carries t
 groups, `src/ui/enhanced/enhancedTimers.js`), the mailbox (developer messages and item grants, with private reports,
 `src/ui/enhanced/enhancedPost.js`) and the season laurel (`src/ui/enhanced/enhancedSeason.js`).
 
+**The Update button.** It shows only while an update is downloaded and ready to put in place: on the front door left
+of the profile mark, 14px clear of its frame, and on the pause face at the end of its marks (on a phone, under the
+profile). A press saves the game, then the page reloads or the app restarts onto the update
+(`src/ui/enhanced/enhancedUpdate.js`, `src/systems/updateReady.js`; Server-Update-Notice.md, The Update button).
+
 **Sort.** One **Sort** press puts the pack in one order: its pages in the spine's order, then rarity high to low, then
 the row's own name, then value high to low (`src/ui/packSort.js` `sortedItems`). Quest items stay first in their own
 order, and a tie keeps the list's order. Horses tie, so the one ridden stays first. The records of one quickslot kind

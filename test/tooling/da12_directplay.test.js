@@ -1,12 +1,8 @@
-// DA12 (2026-10-08, Mac: "is it possible to integrate the launcher inside the game? ... some game managers, like
-// PlayNite, don't reconigze the launcher as a game and also I can't control the Launcher with a controller").
-//
-// THE SWITCH PAST THE FRONT DOOR, AND A PAD AT IT. The launcher was never a second program - it is the shell's
-// first window (DA8) - but a game manager starts a game and watches its process, and an update installed before
-// play (the app quits, the installer reopens it) reads as the game having quit. `--play` goes straight into the
-// game, its updates the game's (the HUD line, installed at quit), and opens the launcher only when it has
-// something to ask. And the launcher answers a controller: the game's own front-door loop (src/ui/menu/menuPad.js),
-// served to its page as the one module, never a copy.
+// The app opens the game, and the launcher only when it has something to ask: the first run's game files, a saved
+// folder that is not whole, or a start that asks for it (File > Private Server restarts the app on its screen). The
+// game's updates are told in the game and installed at quit, so a game manager watching the process never sees an
+// install-and-reopen before play. The launcher answers a controller through the game's own front-door loop
+// (src/ui/menu/menuPad.js), served to its page as the one module.
 //
 // The choice is pure (app/lib/launcherState.cjs directPlay) and driven here; the shell's wiring, the page and the
 // packing are pinned by source.
@@ -21,32 +17,59 @@ const require = createRequire(import.meta.url);
 const L = require('../../app/lib/launcherState.cjs');
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
-test('DA12: --play goes past the launcher only when there is nothing to ask', () => {
-  const exe = ['C:\\Games\\Daggerfall Online\\Daggerfall Online.exe'];
+test('the app opens the game unless the launcher has something to ask', () => {
+  const exe = ['C:\Games\Daggerfall Online\Daggerfall Online.exe'];
   const play = [...exe, '--play'];
   assert.equal(L.PLAY_SWITCH, '--play');
-  // no switch: the launcher, whatever is configured
-  assert.equal(L.directPlay(exe, { arena2Path: 'D:\\DAGGER\\ARENA2' }), null);
-  assert.equal(L.directPlay(exe, { arena2InGame: true }), null);
-  // the switch with a saved folder: that folder, to be judged before the game is built
-  assert.equal(L.directPlay(play, { arena2Path: 'D:\\DAGGER\\ARENA2' }), 'D:\\DAGGER\\ARENA2');
+  assert.equal(L.LAUNCHER_SWITCH, '--launcher');
+  assert.equal(L.PRIVATE_SERVER_SWITCH, '--private-server');
+  // a saved folder, to be judged before the game is built, with the switch or without it
+  assert.equal(L.directPlay(exe, { arena2Path: 'D:\DAGGER\ARENA2' }), 'D:\DAGGER\ARENA2');
+  assert.equal(L.directPlay(play, { arena2Path: 'D:\DAGGER\ARENA2' }), 'D:\DAGGER\ARENA2');
   // the game's own picker, chosen once and kept: the game, with no folder
-  assert.equal(L.directPlay(play, { arena2InGame: true }), '');
+  assert.equal(L.directPlay(exe, { arena2InGame: true }), '');
   // the first run - no folder, no choice - is the launcher's card, switch or not
-  assert.equal(L.directPlay(play, {}), null);
-  assert.equal(L.directPlay(play, { arena2Path: '' }), null);
-  assert.equal(L.directPlay(play, { arena2InGame: 'yes' }), null, 'only a real true');
-  // a dev launch (`electron . --play`) reads the same
-  assert.equal(L.directPlay(['electron', '.', '--play'], { arena2InGame: true }), '');
+  for (const argv of [exe, play]) {
+    assert.equal(L.directPlay(argv, {}), null);
+    assert.equal(L.directPlay(argv, { arena2Path: '' }), null);
+    assert.equal(L.directPlay(argv, { arena2InGame: 'yes' }), null, 'only a real true');
+    assert.equal(L.directPlay(argv, null), null);
+  }
+  // a start that asks for the launcher gets it, files or not
+  assert.equal(L.directPlay([...exe, '--launcher'], { arena2Path: 'D:\DAGGER\ARENA2' }), null);
+  assert.equal(L.directPlay([...exe, '--private-server'], { arena2InGame: true }), null);
+  assert.equal(L.directPlay([...play, '--private-server'], { arena2InGame: true }), null);
+  // a realm's copy keeps its launcher, which signs the player in, unless it is started with --play
+  assert.equal(L.directPlay(exe, { arena2InGame: true }, { realm: true }), null);
+  assert.equal(L.directPlay(play, { arena2InGame: true }, { realm: true }), '');
+  // a dev launch (`electron .`) reads the same
+  assert.equal(L.directPlay(['electron', '.'], { arena2InGame: true }), '');
   assert.equal(L.directPlay(null, { arena2InGame: true }), null);
 });
 
-test('DA12: the shell - the switch at boot, the folder judged first, the update check the game\'s', () => {
+test('the launcher screen a start asks for, and the arguments a restart starts on', () => {
+  assert.equal(L.launcherScreenOf(['app.exe', '--private-server']), 'private');
+  assert.equal(L.launcherScreenOf(['app.exe', '--launcher']), null);
+  assert.equal(L.launcherScreenOf(null), null);
+  // one first-window switch: the restart's own replaces the start's, and every other argument is kept
+  assert.deepEqual(L.argsForFirstWindow(['app.exe', '--private-server', '--updated'], '--play'), ['--updated', '--play']);
+  assert.deepEqual(L.argsForFirstWindow(['electron', '.', '--play'], '--private-server'), ['.', '--private-server']);
+  assert.deepEqual(L.argsForFirstWindow(['app.exe', '--launcher', '--play'], '--play'), ['--play']);
+  // the launcher's state carries the screen to its page, and reads nothing else as one
+  const stateOpenOn = (openOn) => L.initialState({ current: '0.1.1', transport: 'updater', checkEnabled: false, arena2Dir: '/a', openOn });
+  assert.equal(L.viewOf(stateOpenOn('private')).openOn, 'private');
+  assert.equal(L.viewOf(stateOpenOn(null)).openOn, null);
+  assert.equal(L.viewOf(stateOpenOn('settings')).openOn, null);
+  assert.equal(L.reduce(stateOpenOn('private'), { type: 'check-none' }).openOn, 'private', "kept through the launcher's events");
+});
+
+test('the shell - the first window chosen at boot, the folder judged first, the update check the game\'s', () => {
   const main = rd('app/main.cjs');
   const ready = main.slice(main.indexOf('app.whenReady().then('), main.indexOf("app.on('window-all-closed'"));
-  assert.match(ready, /const direct = directPlay\(process\.argv, loadConfig\(\)\);\s*if \(direct === null\) runLauncher\(\);\s*else runDirect\(direct\);/);
-  // a dock click while the direct start judges its folder does not open a launcher beside the game
-  assert.match(ready, /app\.on\('activate', \(\) => \{ if \(BrowserWindow\.getAllWindows\(\)\.length === 0 && !directStarting\) runLauncher\(\); \}\);/);
+  assert.match(ready, /\n {2}openFirstWindow\(\);\n/);
+  assert.match(ready, /function openFirstWindow\(\) \{\s*const direct = directPlay\(process\.argv, loadConfig\(\), \{ realm: !!REALM \}\);\s*if \(direct === null\) runLauncher\(\{ screen: launcherScreenOf\(process\.argv\) \}\);\s*else runDirect\(direct\);\s*\}/);
+  // a dock click while the direct start judges its folder does not open a second window beside the game
+  assert.match(ready, /app\.on\('activate', \(\) => \{ if \(BrowserWindow\.getAllWindows\(\)\.length === 0 && !directStarting\) openFirstWindow\(\); \}\);/);
   const run = main.slice(main.indexOf('async function runDirect('), main.indexOf('// The launcher\'s two words.'));
   // the saved folder judged in a process of its own (R2-D1), and one that is not whole opens the launcher
   assert.match(run, /const r = folderAnswer\(await askArena2\(\{ op: 'judge', dir \}, \{ deadline: JUDGE_DEADLINE_MS \}\)\);\s*if \(!r\.dir\) \{ runLauncher\(\); return; \}\s*setArena2\(r\.dir\);/);
@@ -64,6 +87,23 @@ test('DA12: the shell - the switch at boot, the folder judged first, the update 
   assert.match(main.slice(main.indexOf('function askInstaller()')), /^function askInstaller\(\) \{\s*if \(currentUpdateTransport\(\) === 'updater'\) askUpdater\(\)\.catch\(\(\) => \{\}\);\s*else noticeCheck\(\)\.then\(tellNotice, \(\) => \{\}\);\s*\}/);
   assert.match(main, /au\.autoInstallOnAppQuit = true;/, 'an update found while playing installs at quit - no reopen for a game manager to lose');
   assert.doesNotMatch(run, /installNow|quitAndInstall/, 'never an install before play');
+});
+
+test("File > Private Server: the game closes through the unload guard, and the app starts again on the launcher's screen", () => {
+  const main = rd('app/main.cjs');
+  assert.match(main, /\.\.\.\(REALM \|\| priv \? \[\] : \[\{ label: 'Private Server\.\.\.', click: \(\) => openPrivateServer\(\) \}\]\),/);
+  const open = main.slice(main.indexOf('function openPrivateServer()'), main.indexOf('function restartIntoPrivateServer()'));
+  assert.match(open, /if \(launcher\) \{ launcher\.win\.focus\(\); return; \}/, 'with the launcher open, its own Private server button is one click away');
+  assert.match(open, /restartOnPrivateServer = true;\s*gameWindow\.close\(\);/);
+  const restart = main.slice(main.indexOf('function restartIntoPrivateServer()'));
+  assert.match(restart, /^function restartIntoPrivateServer\(\) \{\s*restartOnPrivateServer = false;\s*app\.relaunch\(\{ args: argsForFirstWindow\(process\.argv, PRIVATE_SERVER_SWITCH\) \}\);\s*app\.quit\(\);\s*\}/);
+  // the restart waits until the window is gone, and Stay calls it off
+  const created = main.slice(main.indexOf('async function createWindow('));
+  assert.match(created, /win\.on\('closed', \(\) => \{ if \(restartOnPrivateServer\) restartIntoPrivateServer\(\); \}\);/);
+  assert.match(created, /if \(leaves\(choice\)\) e\.preventDefault\(\);\s*else restartOnPrivateServer = false;/);
+  // the launcher's page shows the screen the start asked for once its front page is up, and only once
+  const page = rd('app/launcher/launcher.js');
+  assert.match(page, /if \(v\.openOn && !openOnShown && v\.panel === 'news'\) \{\s*openOnShown = true;\s*show\(v\.openOn\);\s*\}/);
 });
 
 test('DA12: the launcher answers a controller - the game\'s own pad loop, one module, packed beside the page', () => {

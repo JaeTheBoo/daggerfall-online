@@ -30,6 +30,16 @@
     "why": "on one box the homes and the game server tell a service that keeps nothing"
   },
   {
+    "name": "ONEBOX-another-mode-each-deploy",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "install -d -m 750 /srv/dfo\n",
+    "new": "install -d -m 755 /srv/dfo\n",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ],
+    "why": "a deploy gives /srv/dfo another mode than a new box"
+  },
+  {
     "name": "ONEBOX-the-sites-never-gathered",
     "file": "infra/realm/realm-stack.sh",
     "old": "import sites/*.caddy\nEOF\n",

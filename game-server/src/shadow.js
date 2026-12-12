@@ -7,7 +7,7 @@
 // so it is held to a speed no honest body passes and to the walls. A long placement stands where
 // the server knows its cause (placeCause.js); under GS_PLACES=on any other is a warp, and in the
 // log mode it spends one of a few banked jumps. That word is never an exemption.
-import { PlayerMotor, GROUNDED_JUMP_GATE_S, FIXED_DT } from '../../src/player/motor.js';
+import { PlayerMotor, GROUNDED_JUMP_GATE_S, FIXED_DT, CROUCH_HEIGHT } from '../../src/player/motor.js';
 import { inputOf, IN_FRAMES_MAX } from '../../src/net/gsWire.js';
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { ActGate, stateOf } from './acts.js';
@@ -396,7 +396,8 @@ export class MovementShadow {
     else this.free++;
     if (b.anchor && moved > JUMP_M) return this._jump(moved, nowMs, b.pos, from, b);
     if (this._nearMover([from, b.pos])) return undefined;
-    if (this._throughWall(from, b.pos)) return this._flag('wall', moved, b.pos, from);
+    // the server's body did not step these frames, so its height is stale: the client may have crouched or swum
+    if (this._throughWall(from, b.pos, CROUCH_HEIGHT)) return this._flag('wall', moved, b.pos, from);
     // a seat the server holds paralysed moves by nothing of its own: its free batch gets the replay's margin
     const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);
     return this._note('free', moved, most, nowMs, b.pos, from);
@@ -495,15 +496,15 @@ export class MovementShadow {
   }
 
   /**
-   * Whether the straight line from `a` to `b`, at the chest, passes through a wall of the server's
-   * that never moves. Doors and platforms are left out: their state is still the client's word.
+   * Whether the straight line from `a` to `b`, at the chest of a body `height` tall, passes through a wall of the
+   * server's that never moves. Doors and platforms are left out: their state is still the client's word.
    */
-  _throughWall(a, b) {
+  _throughWall(a, b, height = this.motor.height) {
     const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     const len = Math.hypot(d[0], d[1], d[2]);
     if (len < WALL_EPSILON_M) return false;
     this.movers ??= new Set(this.level.actions ? this.level.actions.objects.keys() : []);
-    const from = [a[0], a[1] + this.motor.height * CHEST, a[2]];
+    const from = [a[0], a[1] + height * CHEST, a[2]];
     const hit = this.level.collider.raycast(from, d.map((v) => v / len), len, { skip: this.movers });
     return hit < len - WALL_EPSILON_M;
   }
