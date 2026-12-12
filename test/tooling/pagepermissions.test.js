@@ -65,5 +65,5 @@ test('the shell asks the module both questions, the launcher fenced first, befor
   assert.match(main, /setPermissionRequestHandler\(\(wc, permission, callback, details\) => callback\(pageMay\(wc, permission, details\?\.requestingUrl\)\)\);/);
   assert.match(main, /setPermissionCheckHandler\(\(wc, permission, requestingOrigin\) => pageMay\(wc, permission, requestingOrigin\)\);/);
   const ready = main.slice(main.indexOf('app.whenReady().then(() => {'));
-  assert.ok(ready.indexOf('setPermissionCheckHandler(') >= 0 && ready.indexOf('setPermissionCheckHandler(') < ready.indexOf('runLauncher();'), 'both stand before the first window');
+  assert.ok(ready.indexOf('setPermissionCheckHandler(') >= 0 && ready.indexOf('setPermissionCheckHandler(') < ready.indexOf('openFirstWindow();'), 'both stand before the first window');
 });

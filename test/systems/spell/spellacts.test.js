@@ -12,7 +12,7 @@ import { playerEntity } from '../../../src/characters/playerEntity.js';
 import { createBankAccounts, createHouses } from '../../../src/systems/banking.js';
 import { snapshotPlayer, restorePlayer } from '../../../src/systems/save/save.js';
 import { SKILLS, levelUpSkillSum } from '../../../src/systems/skills.js';
-import { SPELLBOOK_TEMPLATE_INDEX, blankEffectSettings, MAX_SPELL_NAME } from '../../../src/systems/spell/spellMaker.js';
+import { SPELLBOOK_TEMPLATE_INDEX, blankEffectSettings, MAX_SPELL_NAME, buildCustomSpell } from '../../../src/systems/spell/spellMaker.js';
 import { doAct, setActHome, ACT_REFUSALS } from '../../../src/systems/realmActs.js';
 import { runActRule } from '../../../src/systems/realmActRules.js';
 import { mergeServerFields, serverFieldsOf } from '../../../src/net/realm/saveOwners.js';
@@ -310,6 +310,25 @@ test('spell acts: a made spell\'s index is never used again, each number starts 
   assert.equal(heldBook([...full.spells, STOCK.get(31)], STOCK).book.length, GS_BOOK_MAX, 'and a seat casts no more');
   full.spells.pop();
   assert.equal(ACT_REFUSALS.spellBuy(full, { s: 30, q: 12, f: 1 }), null, 'one fewer, and the shop sells');
+});
+
+test('spell acts: a boot gives each made spell an index of its own, where one was numbered in a ready-made band or shares an index, and the first under an index keeps it (mutants: a band\'s spell set to -1; a shared index kept; the seat unmended; the mended indices given again)', () => {
+  const made = (name, index, n) =>
+    buildCustomSpell({ slots: [{ type: 4, subType: 0, settings: { ...blankEffectSettings(), magnitudeBaseHigh: n } }], rangeType: 2, element: 0, name, icon: 5, index });
+  const rez = resurrectionSpell();
+  const me = character();
+  me.spells = [made('Banded', -45037, 3), made('First', -1, 2), rez, made('Kept', -23, 4), made('Second', -1, 5), made('Banded Too', -45040, 6), STOCK.get(30)];
+  const r = judged({ id: 'b', k: BOOT_KIND, save: saveOf(me) });
+  assert.equal(r.status, 200, r.note);
+  const named = (book) => book.map((s) => (typeof s === 'number' ? s : [s.name, s.index]));
+  const mended = [['Banded', -24], ['First', -1], [rez.name, rez.index], ['Kept', -23], ['Second', -25], ['Banded Too', -26], 30];
+  assert.deepEqual(named(r.body.set.spells), mended, 'each made spell under its own index, below the lowest the book held');
+  assert.equal(r.body.set.lastMadeIndex, -26, 'and the maker gives none of them again');
+  assert.equal(nextMadeIndex({ spells: r.body.set.spells, lastMadeIndex: r.body.set.lastMadeIndex }), -27);
+  const again = judged({ id: 'b', k: BOOT_KIND, save: { ...saveOf(me), spells: r.body.set.spells, lastMadeIndex: -26 } });
+  assert.deepEqual(again.body.set.spells, r.body.set.spells, 'a mended book boots as it stands');
+  const indices = (book) => book.map((s) => (typeof s === 'number' ? s : s.index));
+  assert.deepEqual(indices(heldBook(me.spells, STOCK, me).book), indices(r.body.set.spells), 'the seat numbers them as the boot does');
 });
 
 test('spell acts: a vampire who bought a curse\'s spell in a shop keeps it beside the curse\'s own copy, through the act, the boot, the seat and the cure', () => {

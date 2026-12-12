@@ -172,7 +172,8 @@ if [ -z "$VAULT_AT" ] && [ -f "$REALM_DIR/secrets/relay.env" ] && [ ! -f "$REALM
 fi
 # The box serves this realm from now on, and a run that names none keeps it.
 echo "== the $REALM realm"
-install -d -m 755 /srv/dfo
+# The mode box-base.sh gives a new box, so each deploy leaves /srv/dfo as setup made it.
+install -d -m 750 /srv/dfo
 printf '%s\n' "$REALM" > "$REALM_RECORD"
 
 # The files each service reads as it starts, beside its code, so a run that changes one restarts that service.

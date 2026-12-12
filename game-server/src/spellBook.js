@@ -9,7 +9,7 @@ import { canonical } from '../../src/net/realm/saveOwners.js';
 import { spellNameOk, iconOk, SPELL_RENAME_MAX } from '../../src/net/realm/actKinds.js';
 import { soldInShops } from '../../src/systems/spell/spellMaker.js';
 import { madeSpellHeld, madeByMaker, whatItDoes } from '../../src/systems/spell/madeSpell.js';
-import { liveCurseGrant } from '../../src/systems/spell/spellActs.js';
+import { liveCurseGrant, nextMadeIndex } from '../../src/systems/spell/spellActs.js';
 import { resurrectionSpell } from '../../src/systems/resurrect.js';
 import { sharedCartographySpell } from '../../src/systems/party/partyMap.js';
 import { signatureSpell } from '../../src/systems/signatureSpells.js';
@@ -75,14 +75,46 @@ export function bookKey(spell) {
   return key;
 }
 
+/** The book entries that are made spells, as heldMadeSpell answered them. */
+const madeEntries = new WeakSet();
+
 /**
  * A made spell held to the maker's limits (src/systems/spell/madeSpell.js), or null for one it could not make,
  * keyed as its record keyed it.
  */
 export function heldMadeSpell(spell) {
   const out = madeSpellHeld(spell);
-  if (out) recordKeys.set(out, spellKey(spell));
+  if (out) {
+    recordKeys.set(out, spellKey(spell));
+    madeEntries.add(out);
+  }
   return out;
+}
+
+/**
+ * Gives each made spell of `book` an index no other entry holds, and answers the lowest it gave, or null for none. The
+ * hotbar and the readied spell name a spell by its index, so two spells under one index cast as one. A made spell
+ * with no index of its own, or one that a stock or known spell or an earlier made spell holds, takes the next made
+ * index (nextMadeIndex). The first made spell under an index keeps it.
+ * @param {any[]} book the cleaned entries, changed in place @param {unknown} lastMadeIndex the save's
+ * @returns {number | null}
+ */
+function ownMadeIndices(book, lastMadeIndex) {
+  const takenIndices = new Set(book.filter((spell) => !madeEntries.has(spell)).map((spell) => spell.index));
+  let nextIndex = null;
+  let lowestGiven = null;
+  for (const spell of book) {
+    if (!madeEntries.has(spell)) continue;
+    if (spell.index != null && !takenIndices.has(spell.index)) {
+      takenIndices.add(spell.index);
+      continue;
+    }
+    nextIndex ??= nextMadeIndex({ spells: book, lastMadeIndex });
+    lowestGiven = nextIndex--;
+    spell.index = lowestGiven;
+    takenIndices.add(lowestGiven);
+  }
+  return lowestGiven;
 }
 
 /** `base` with the entry's own name, icon and no-icon mark, each where a book may hold it, and its custom mark. */
@@ -137,7 +169,8 @@ function bookSpellOf(spell, known, spellsByIndex, sheet, grant) {
 
 /**
  * The book a record restores, as the server casts from it for `sheet`: `book`, and the counts of the spells it
- * `dropped` and of the made ones whose numbers it `held` lower. It holds GS_BOOK_MAX spells at most.
+ * `dropped` and of the made ones whose numbers it `held` lower. It holds GS_BOOK_MAX spells at most, each made spell
+ * under an index of its own (ownMadeIndices), as the boot's book has them.
  */
 export function heldBook(spells, spellsByIndex, sheet = null) {
   const known = knownSpells(spellsByIndex);
@@ -154,12 +187,14 @@ export function heldBook(spells, spellsByIndex, sheet = null) {
       book.push(kept);
     }
   }
+  ownMadeIndices(book, sheet?.lastMadeIndex);
   return { book, dropped, held };
 }
 
 /**
  * The book the realm keeps for a record, which a boot answers: each entry as an honest book holds it (cleanSpell), the
- * live curse's read off `entity`, and GS_BOOK_MAX spells at most.
+ * live curse's read off `entity`, and GS_BOOK_MAX spells at most. Each made spell stands under an index of its own
+ * (ownMadeIndices), and `entity.lastMadeIndex` goes down to the lowest index given, so no later spell takes it.
  */
 export function storedBook(spells, spellsByIndex, entity = null) {
   const known = knownSpells(spellsByIndex);
@@ -170,6 +205,8 @@ export function storedBook(spells, spellsByIndex, entity = null) {
     const kept = cleanSpell(spell, known, spellsByIndex, grant);
     if (kept) book.push(kept);
   }
+  const given = ownMadeIndices(book, entity?.lastMadeIndex);
+  if (entity && given != null) entity.lastMadeIndex = given;
   return book;
 }
 

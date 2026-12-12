@@ -473,9 +473,8 @@ test("install and each deploy write the realm's names, its folder, the command a
   });
 });
 
-test("the self-check's stand-in follows the modes the realm's stack sets", () => {
+test("the self-check's stand-in takes the secrets as the realm's stack makes them", () => {
   const stack = read('infra/realm/realm-stack.sh').split('\n').map((line) => line.trim());
-  assert.ok(stack.includes('install -d -m 755 /srv/dfo'), 'the self-check must pass /srv/dfo as deploys leave it');
   assert.ok(stack.includes('chmod 700 "$REALM_DIR/secrets"'), 'and its stand-in takes the secrets as mode 700, as the stack makes them');
 });
 
@@ -488,7 +487,7 @@ test("the self-check stops install where the realm names no folder, has no secre
     const fine = check();
     assert.equal(fine.status, 0, fine.stderr);
     const open = check({ SUDO_ENTERS: `${site.box}/srv/dfo ${realm}` });
-    assert.equal(open.status, 0, `/srv/dfo as deploys leave it, with its secrets shut: ${open.stderr}`);
+    assert.equal(open.status, 0, `the self-check judges the secrets alone, whatever /srv/dfo allows: ${open.stderr}`);
     for (const [why, env, said] of [
       ['no realm folder', { REALM_DIR: '' }, 'realm.sh names no folder for the realm'],
       ['no secrets yet', { REALM_DIR: `${site.box}/srv/dfo/live` }, `no ${site.box}/srv/dfo/live/secrets to check: set up the realm's stack first`],

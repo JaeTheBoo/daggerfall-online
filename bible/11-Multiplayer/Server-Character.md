@@ -432,6 +432,12 @@ keeps a price or a mark of its own. A spell no shop sells stands only as the liv
 dropped, and so are a made one no maker could make and an index no record answers. A made number may be 0 here, as
 in the mod's Knock. The boot keeps 1,024 spells at most.
 
+**A made spell's index on the boot.** The hotbar and the readied spell name a spell by its index, so each made spell
+keeps an index no other entry holds (`ownMadeIndices`). A made spell numbered in a ready-made band, or under an index
+that a stock spell, a known spell or an earlier made spell holds, takes the next made index (`nextMadeIndex`). The
+first made spell under an index keeps it. The boot's `lastMadeIndex` goes down to the lowest index given, so the maker
+never gives it again. The seat's book (`heldBook`) numbers them the same way.
+
 **The judge's records.** Each judge thread reads SPELLS.STD and the mods' spells off the game's files once
 (`judgeSetup`), where the rules read them, as a page's loader does. A thread without them answers a spell act 503
 `files`, and its boot leaves the book out. A shop reads the calendar at the sky's law for the server's clock

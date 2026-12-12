@@ -1,0 +1,38 @@
+[
+  {
+    "name": "INSTALLER-1-an-update-drops-the-shortcut",
+    "file": "app/installer/desktopShortcut.nsh",
+    "old": "  ${ifNot} ${isUpdated}\n  ${andIf} $desktopShortcutWanted == \"no\"\n",
+    "new": "  ${if} $desktopShortcutWanted == \"no\"\n",
+    "tests": [
+      "test/tooling/installer_desktopshortcut.test.js"
+    ]
+  },
+  {
+    "name": "INSTALLER-2-an-update-shows-the-page",
+    "file": "app/installer/desktopShortcut.nsh",
+    "old": "  Function desktopShortcutPageShow\n    ${if} ${isUpdated}\n      Abort\n    ${endIf}\n",
+    "new": "  Function desktopShortcutPageShow\n",
+    "tests": [
+      "test/tooling/installer_desktopshortcut.test.js"
+    ]
+  },
+  {
+    "name": "INSTALLER-3-the-box-starts-unticked",
+    "file": "app/installer/desktopShortcut.nsh",
+    "old": "    ${if} $desktopShortcutWanted != \"no\"\n",
+    "new": "    ${if} $desktopShortcutWanted == \"yes\"\n",
+    "tests": [
+      "test/tooling/installer_desktopshortcut.test.js"
+    ]
+  },
+  {
+    "name": "INSTALLER-4-the-page-is-never-included",
+    "file": "app/package.json",
+    "old": "      \"include\": \"installer/desktopShortcut.nsh\"\n",
+    "new": "      \"license\": \"installer/desktopShortcut.nsh\"\n",
+    "tests": [
+      "test/tooling/installer_desktopshortcut.test.js"
+    ]
+  }
+]

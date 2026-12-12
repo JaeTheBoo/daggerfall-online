@@ -158,10 +158,12 @@ const cmpV = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a
  * backend: GPU-BACKEND-LAUNCHER, Windows only (null elsewhere) - { chosen: 'default' | 'vulkan', held: a failure on
  *   record holds Vulkan off, running: this launch took Vulkan's switches, once: the guard held this launch alone on the
  *   default, refused: the last choice could not be written } (app/lib/graphicsBackend.cjs backendOption)
+ * openOn: the screen the page shows first once its front page is up - 'private', or null (launcherScreenOf)
  */
 function initialState({
   current, transport, platform = 'win32', checkEnabled, checkOnLaunch = checkEnabled, arena2Dir = null, savedDir = null,
   inGamePicker = false, savedArena2 = null, news = [], lastPlayed = null, returning = false, installFailedFor = null, backend = null,
+  openOn = null,
 }) {
   const checking = !arena2Dir && typeof savedDir === 'string' && savedDir !== '';
   return {
@@ -191,6 +193,7 @@ function initialState({
     news: { status: checkEnabled ? 'loading' : 'off', items: Array.isArray(news) ? news : [] },
     launch: null,
     priv: { status: 'off' },   // The private server this launch hosts or joins (privateView)
+    openOn: openOn === 'private' ? 'private' : null,
     backend: backend && typeof backend === 'object'
       ? { chosen: backend.chosen === 'vulkan' ? 'vulkan' : 'default', held: !!backend.held, running: !!backend.running, once: !!backend.once, refused: false }
       : null,
@@ -648,6 +651,7 @@ function viewOf(s) {
     play: { enabled: canPlay(s), label: 'Play' },
     // the saved folder being looked at shows the front door - on a healthy disk the answer is back before the first paint
     panel: SETUP_DONE.has(st.status) || st.status === 'checking' ? 'news' : 'setup',
+    openOn: s.openOn ?? null,
     setup: null,
     news: newsView(s),
     options: {
@@ -722,26 +726,58 @@ function viewOf(s) {
   return v;
 }
 
-/** DA12 (2026-10-08, Mac: "some game managers, like PlayNite, don't reconigze the launcher as a game and also I
- *  can't control the Launcher with a controller"): THE SWITCH PAST THE FRONT DOOR. A copy started with `--play`
- *  goes straight into the game - for a game manager or a couch (Playnite, Steam's Big Picture), which start a
- *  game and watch its process, and read an install-and-reopen before play as the game having quit. Updates are
- *  the game's then, as they always were after Play: checked at launch and hourly, told on the HUD, installed at
- *  quit or from File > Restart to Update. What the launcher must still ASK is still asked: with no game files
- *  chosen (the first run) the launcher opens as it would, and a saved folder is judged first (null: the
- *  launcher, whose card says what is wrong with it). Answers the folder to judge, '' for the game's own
- *  picker (chosen once, kept), or null for the launcher. */
+/** Goes straight into the game. The main app does so without it; a realm's copy, whose launcher signs the player
+ *  in, only with it. A restart onto an update passes it, and game managers such as Playnite start the app with it. */
 const PLAY_SWITCH = '--play';
-function directPlay(argv, cfg) {
-  if (!Array.isArray(argv) || !argv.includes(PLAY_SWITCH)) return null;
-  if (typeof cfg?.arena2Path === 'string' && cfg.arena2Path) return cfg.arena2Path;
-  if (cfg?.arena2InGame === true) return '';
+/** Opens the launcher even when the game has its files, for a player who wants its options. */
+const LAUNCHER_SWITCH = '--launcher';
+/** Opens the launcher on its Private server screen. File > Private Server restarts the app with it, because a
+ *  private server is chosen before the game boots. */
+const PRIVATE_SERVER_SWITCH = '--private-server';
+/** The switches that choose the first window, which a restart replaces with its own. */
+const FIRST_WINDOW_SWITCHES = Object.freeze([PLAY_SWITCH, LAUNCHER_SWITCH, PRIVATE_SERVER_SWITCH]);
+
+/**
+ * Which first window a start opens. The game opens unless the launcher has something to ask: no game files chosen
+ * yet (the first run), or a start that asks for the launcher. A saved folder is judged before the game is built,
+ * and one that is not whole opens the launcher, whose card says what is wrong.
+ * @param {string[] | null | undefined} argv  the process's arguments
+ * @param {{ arena2Path?: unknown, arena2InGame?: unknown } | null | undefined} config  config.json as read
+ * @param {{ realm?: boolean }} [options]  `realm`: a realm's copy, whose launcher opens unless PLAY_SWITCH is passed
+ * @returns {string | null} the folder to judge, '' for the game's own picker (chosen once, kept), or null for the launcher
+ */
+function directPlay(argv, config, { realm = false } = {}) {
+  if (!Array.isArray(argv)) return null;
+  if (argv.includes(LAUNCHER_SWITCH) || argv.includes(PRIVATE_SERVER_SWITCH)) return null;
+  if (realm && !argv.includes(PLAY_SWITCH)) return null;
+  if (typeof config?.arena2Path === 'string' && config.arena2Path) return config.arena2Path;
+  if (config?.arena2InGame === true) return '';
   return null;
+}
+
+/**
+ * The launcher screen a start asks for.
+ * @param {string[] | null | undefined} argv  the process's arguments
+ * @returns {'private' | null} the Private server screen, or null for the launcher's front page
+ */
+function launcherScreenOf(argv) {
+  return Array.isArray(argv) && argv.includes(PRIVATE_SERVER_SWITCH) ? 'private' : null;
+}
+
+/**
+ * The arguments that start the app again on the given first window, the others' switches left out.
+ * @param {string[]} argv  the process's arguments, the executable first
+ * @param {string} firstWindowSwitch  one of FIRST_WINDOW_SWITCHES
+ * @returns {string[]} the arguments for app.relaunch, the executable left out
+ */
+function argsForFirstWindow(argv, firstWindowSwitch) {
+  return [...argv.slice(1).filter((argument) => !FIRST_WINDOW_SWITCHES.includes(argument)), firstWindowSwitch];
 }
 
 module.exports = {
   CHECK_TIMEOUT_MS, RECHECK_MS, NEWS_MAX, INSTALL_NOTICE_MS, INSTALL_GIVEUP_MS, DOWNLOAD_STALL_MS, DETECT_DEADLINE_MS, JUDGE_DEADLINE_MS,
-  PICK_DEADLINE_MS, SOURCE_LABEL, PLAY_SWITCH, installAttemptFor, directPlay,
+  PICK_DEADLINE_MS, SOURCE_LABEL, PLAY_SWITCH, LAUNCHER_SWITCH, PRIVATE_SERVER_SWITCH, FIRST_WINDOW_SWITCHES, installAttemptFor,
+  directPlay, launcherScreenOf, argsForFirstWindow,
   initialState, reduce, nextStep, viewOf, canPlay, canRestart, justUpdated, dateLabel, playerNotes, newsFrom, cachedNews, notArena2Detail,
   UPDATE_NAME_RE, updateOfName,
 };

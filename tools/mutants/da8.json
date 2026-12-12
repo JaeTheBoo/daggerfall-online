@@ -121,8 +121,8 @@
   {
     "name": "DA8-20-anything-is-spoken-as-a-version",
     "file": "src/systems/shellUpdates.js",
-    "old": "const versionOf = (info) =>\n  typeof info?.version === 'string' && /^\\d+\\.\\d+\\.\\d+$/.test(info.version) ? info.version : null;",
-    "new": "const versionOf = (info) => info?.version ?? null;",
+    "old": "export const updateVersionOf = (info) =>\n  typeof info?.version === 'string' && /^\\d+\\.\\d+\\.\\d+$/.test(info.version) ? info.version : null;",
+    "new": "export const updateVersionOf = (info) => info?.version ?? null;",
     "tests": [
       "test/tooling/da8_launcher.test.js"
     ]

@@ -903,8 +903,8 @@
   {
     "name": "SEASON-BOOK-the-laurel-beside-the-profile",
     "file": "src/ui/enhanced/enhancedSeason.js",
-    "old": "      placeBeside(m, at, host, gap);",
-    "new": "      placeBeside(m, profile, host, gap);",
+    "old": "      placeBeside(m, at, host, m === mark ? lastGap : gap);",
+    "new": "      placeBeside(m, profile, host, m === mark ? lastGap : gap);",
     "tests": [
       "test/ui/enhanced/seasonbook.test.js"
     ],

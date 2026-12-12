@@ -81,7 +81,8 @@ export function madeByMaker(spell) {
  * `spell` held to the maker's limits, in the shape the maker gives a spell (spellMaker.js buildCustomSpell), or null
  * for one it could not make. Each number goes to the most its spinner allows (and no lower than 0), and its range and
  * element must be ones madeByMaker takes. Only its name (1 to SPELL_RENAME_MAX characters, else none), its icon (else
- * the maker's first), the no-icon mark and its own index come with it. An honest made spell comes out as it went in.
+ * the maker's first), the no-icon mark and its own index come with it: an index not its own comes out null, for its
+ * book to number (game-server/src/spellBook.js ownMadeIndices). An honest made spell comes out as it went in.
  * @param {any} spell a spell whose effects are a list of whole effects
  */
 export function madeSpellHeld(spell) {
@@ -110,7 +111,7 @@ export function madeSpellHeld(spell) {
     name: spellNameOk(spell.name, SPELL_RENAME_MAX) ? spell.name : '',
     icon: iconOk(spell.icon) ? spell.icon : DEFAULT_SPELL_ICON,
     cost: 0,
-    index: ownIndex(spell.index) ? spell.index : -1,
+    index: ownIndex(spell.index) ? spell.index : null,
     custom: true,
   };
   if (typeof spell.noIcon === 'boolean') out.noIcon = spell.noIcon;

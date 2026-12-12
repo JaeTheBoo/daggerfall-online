@@ -11,7 +11,7 @@
   {
     "name": "DA12-2-the-first-run-skips-its-card",
     "file": "app/lib/launcherState.cjs",
-    "old": "  if (cfg?.arena2InGame === true) return '';\n  return null;\n",
+    "old": "  if (config?.arena2InGame === true) return '';\n  return null;\n",
     "new": "  return '';\n",
     "tests": [
       "test/tooling/da12_directplay.test.js"
@@ -20,8 +20,8 @@
   {
     "name": "DA12-3-any-truthy-picker-choice",
     "file": "app/lib/launcherState.cjs",
-    "old": "  if (cfg?.arena2InGame === true) return '';\n",
-    "new": "  if (cfg?.arena2InGame) return '';\n",
+    "old": "  if (config?.arena2InGame === true) return '';\n",
+    "new": "  if (config?.arena2InGame) return '';\n",
     "tests": [
       "test/tooling/da12_directplay.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "DA12-4-the-switch-is-ignored",
     "file": "app/main.cjs",
-    "old": "  if (direct === null) runLauncher();\n  else runDirect(direct);\n",
-    "new": "  runLauncher();\n",
+    "old": "  if (direct === null) runLauncher({ screen: launcherScreenOf(process.argv) });\n  else runDirect(direct);\n",
+    "new": "  runLauncher({ screen: launcherScreenOf(process.argv) });\n",
     "tests": [
       "test/tooling/da12_directplay.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "DA12-8-a-dock-click-opens-a-second-window",
     "file": "app/main.cjs",
-    "old": "length === 0 && !directStarting) runLauncher(); });\n",
-    "new": "length === 0) runLauncher(); });\n",
+    "old": "length === 0 && !directStarting) openFirstWindow(); });\n",
+    "new": "length === 0) openFirstWindow(); });\n",
     "tests": [
       "test/tooling/da12_directplay.test.js",
       "test/tooling/da10_launcher.test.js"
@@ -127,5 +127,61 @@
       "test/tooling/da12_directplay.test.js"
     ],
     "note": "AUDIT DA12: the check held until the page and a clear's reload had loaded - and skipped, with an unhandled rejection, when the load failed."
+  },
+  {
+    "name": "DA12-15-the-launcher-switch-is-ignored",
+    "file": "app/lib/launcherState.cjs",
+    "old": "  if (argv.includes(LAUNCHER_SWITCH) || argv.includes(PRIVATE_SERVER_SWITCH)) return null;\n",
+    "new": "  if (argv.includes(PRIVATE_SERVER_SWITCH)) return null;\n",
+    "tests": ["test/tooling/da12_directplay.test.js"]
+  },
+  {
+    "name": "DA12-16-a-realm-plays-past-its-sign-in",
+    "file": "app/lib/launcherState.cjs",
+    "old": "  if (realm && !argv.includes(PLAY_SWITCH)) return null;\n",
+    "new": "",
+    "tests": ["test/tooling/da12_directplay.test.js"]
+  },
+  {
+    "name": "DA12-17-the-shell-forgets-it-is-a-realm",
+    "file": "app/main.cjs",
+    "old": "directPlay(process.argv, loadConfig(), { realm: !!REALM })",
+    "new": "directPlay(process.argv, loadConfig())",
+    "tests": ["test/tooling/da12_directplay.test.js", "test/tooling/ptr_realm.test.js"]
+  },
+  {
+    "name": "DA12-18-a-restart-keeps-the-start-switch",
+    "file": "app/lib/launcherState.cjs",
+    "old": ".filter((argument) => !FIRST_WINDOW_SWITCHES.includes(argument))",
+    "new": ".filter((argument) => argument !== firstWindowSwitch)",
+    "tests": ["test/tooling/da12_directplay.test.js"]
+  },
+  {
+    "name": "DA12-19-any-word-opens-a-screen",
+    "file": "app/lib/launcherState.cjs",
+    "old": "    openOn: openOn === 'private' ? 'private' : null,\n",
+    "new": "    openOn,\n",
+    "tests": ["test/tooling/da12_directplay.test.js"]
+  },
+  {
+    "name": "DA12-20-stay-still-restarts",
+    "file": "app/main.cjs",
+    "old": "    else restartOnPrivateServer = false;   // Stay calls off the restart File > Private Server asked for\n",
+    "new": "",
+    "tests": ["test/tooling/da12_directplay.test.js"]
+  },
+  {
+    "name": "DA12-21-the-restart-comes-before-the-window-closes",
+    "file": "app/main.cjs",
+    "old": "  restartOnPrivateServer = true;\n  gameWindow.close();\n",
+    "new": "  restartIntoPrivateServer();\n",
+    "tests": ["test/tooling/da12_directplay.test.js"]
+  },
+  {
+    "name": "DA12-22-the-private-screen-is-never-shown",
+    "file": "app/launcher/launcher.js",
+    "old": "      show(v.openOn);\n",
+    "new": "",
+    "tests": ["test/tooling/da12_directplay.test.js"]
   }
 ]
