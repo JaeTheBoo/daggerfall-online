@@ -41,7 +41,7 @@ const { frameRateSwitches } = require('./lib/frameRate.cjs');   // FPS-VSYNC: VS
 const { backendLaunch, holdsVSync, watchBackend, backendOption, chooseBackend, restartArgs } = require('./lib/graphicsBackend.cjs');   // GPU-BACKEND: the Vulkan opt-in and its guard
 const { realmOf, gameUrl, acceptedOf, askThrough, SERVICE_KEY } = require('./lib/realm.cjs');
 const { userDataFolder } = require('./lib/userDataFolder.cjs');
-const { relaunchOptions } = require('./lib/relaunch.cjs');
+const { relaunchApp } = require('./lib/relaunch.cjs');
 const { codeUp, runningCode } = require('./loader.cjs');   // a code pack on trial came up (lib/shellStart.cjs)
 /** The code pack this run's shell is, or null when the installed copy's code runs (lib/shellStart.cjs). */
 const RUNNING_PACK = runningCode()?.source === 'pack' ? runningCode() : null;
@@ -79,7 +79,7 @@ function realmGraphics() {
     vulkan: backendOption(root, BACKEND_LAUNCH).chosen === 'vulkan',
     choose: (backend) => {
       if (!chooseBackend(root, backend, { loadConfig, saveConfig })) return;
-      app.relaunch(relaunchOptions(restartArgs(process.argv)));
+      relaunchApp(app, restartArgs(process.argv));
       app.quit();
     },
   };
@@ -927,7 +927,7 @@ function relaunchOntoUpdate({ code }) {
   const kept = process.argv.filter((a) => !(code && a === INSTALLED_SHELL_SWITCH));
   const inGame = gameWindow && !gameWindow.isDestroyed();
   // into the game on its own switch alone, the launcher's and the private server's left out; else the window it had
-  app.relaunch(relaunchOptions(inGame || !code ? argsForFirstWindow(kept, PLAY_SWITCH) : kept.slice(1).filter((a) => a !== PLAY_SWITCH)));
+  relaunchApp(app, inGame || !code ? argsForFirstWindow(kept, PLAY_SWITCH) : kept.slice(1).filter((a) => a !== PLAY_SWITCH));
   app.quit();
 }
 
@@ -2046,7 +2046,7 @@ function setBackendFromLauncher(arg) {
 function restartFromLauncher() {
   if (!launcher || !viewOf(launcher.state).options.graphics?.restart) return;
   if (updateReady?.swap) { quitForSwap(); return; }
-  app.relaunch(relaunchOptions(restartArgs(process.argv)));
+  relaunchApp(app, restartArgs(process.argv));
   app.quit();
 }
 
@@ -2329,7 +2329,7 @@ function openPrivateServer() {
 /** The restart File > Private Server asked for, once the game window has closed. */
 function restartIntoPrivateServer() {
   restartOnPrivateServer = false;
-  app.relaunch(relaunchOptions(argsForFirstWindow(process.argv, PRIVATE_SERVER_SWITCH)));
+  relaunchApp(app, argsForFirstWindow(process.argv, PRIVATE_SERVER_SWITCH));
   app.quit();
 }
 
