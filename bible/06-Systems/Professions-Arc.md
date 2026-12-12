@@ -215,8 +215,9 @@ an outline, or both, by the Resource highlights setting.
 - **Resource highlights are the player's choice** (the owner): Glint, Outline or Both (`src/systems/features.js`
   `resource-highlights`).
 - The switch is `PROFESSIONS_OPEN` in `server-account/wrangler.toml` (`off`, `dev`, `on`); it is `on`.
-- `GATHER_SPAWNS` in the same file (`off`, `measure`, `on`) is `off`. Under `on` the service refuses every node of the
-  day's, so a character with no home gathers nothing on the land.
+- `GATHER_SPAWNS` in the same file (`off`, `measure`, `on`) is `off`, and the staff page's Settings tab changes it on
+  a box (`server-account/src/restartSettings.js`). Under `on` the service refuses every node of the day's, so a
+  character with no home gathers nothing on the land.
 
 ## Daggerfall Unity
 
