@@ -1,28 +1,10 @@
 // @ts-check
-// ═══════════════════════════════════════════════════════════════════
-// PROF1 (2026-09-28, Mac: "Begin!") - THE NODES' LAW: which nodes a map
-// pixel holds on a UTC day, what an herb patch grows, what the season
-// does to it, what a harvest yields, what the witnessed world says a
-// pixel is, and what a region's Court writs may ask. The record is
-// bible/06-Systems/Professions-Arc.md (PROF0) 4.3, 6, 11 and 22.
-//
-// THE NODES ARE THE CLOCK'S (PROF0 law 4). A pixel's nodes on a day are
-// a hash of the pixel and the UTC day - the gate's own mix (gateLaw.js
-// gateHash), under the nodes' own salt - so every client stands the same
-// patch in the same place and the service knows a node id is real
-// without a word from anyone. What a harvest YIELDS is rolled by the
-// service alone (server-account/src/professions.js); this file says only
-// how the roll is shaped.
-//
-// THE WITNESSED WORLD (SEAT0 3.2). The service holds no ARENA2, so it
-// knows a pixel's climate and region only from the clients that derived
-// them: a harvest carries them, an account a week registered reports a
-// pixel once, three agreeing make it confirmed. `witnessedFact` is that
-// law; an unconfirmed pixel is worth the least its kind allows - its
-// patches never rise past tier 2, and no march's bounty is paid on it.
-//
-// Pure: no clock of its own, no DOM, no network. Both ends read it.
-// ═══════════════════════════════════════════════════════════════════
+// The nodes' law: which nodes a map pixel holds on a UTC day, what each one is, what the season does to a herb, what a
+// harvest yields, what the witnesses say a pixel is, and what a region's Court writs may ask. A pixel's nodes are a hash
+// of the pixel and the day, so every client stands the same ones and the service knows a node id is real; the service
+// alone rolls a harvest's yield (server-account/src/professions.js). On ground the game server has read, a node rolls
+// its region's rare materials first (regionalNodes.js), then its climate's base table; on ground it could not read, the
+// least its kind allows. Pure: no clock of its own, no DOM, no network. Both ends read it.
 
 import { gateHash } from './gate/gateLaw.js';   // the one mix every clock-law in the world rolls with
 import { skyClassicMinutes } from './skyLaw.js';   // TIME1: a UTC day's season and month are the SKY's (bible/06-Systems/Online-Time-Arc.md section 4)
@@ -35,9 +17,10 @@ import {
   HIDE_YIELD, ACT_YIELD_MAX, PART_CHANCE, BUTCHERY,
   PEARL, SLAUGHTERFISH_SCALES, SCHOOL_FISH, FISH_CHANCE,   // PROF8
 } from './professionLaw.js';
-import { kingdomOf, FREE_LANDS, MARCH_REGIONS, isMarch } from './kingdomLaw.js';   // SEAT0 4.3's map, one home (PROF2)
+import { MARCH_REGIONS, isMarch } from './kingdomLaw.js';
 import { banthaAreaHas } from '../world/jungle/banthaArea.js';   // JUNGLE-WOODS: the owner's jungle, one home (pure: its rows alone)
-import { richness, provinceOres } from './provinceNodes.js';   // WW-C1: the provinces' ground, one home (pure: formats/ alone)
+import { richness } from './provinceNodes.js';
+import { regionalDraws, homeHerbs, HOME_HERB_CHANCE } from './regionalNodes.js';
 import { worldPixelOk } from './wire.js';   // WW-C1: the world's grid, the wire's own bound (wire.js imports nothing of this file)
 
 /** The one salt every client stands a day's nodes with. Changing it moves every node in the world. */
@@ -70,16 +53,15 @@ export const NODE_COUNTS = Object.freeze({
 /** How many nodes of `kind` a pixel of `climate` holds a day. */
 export const nodeCount = (climate, kind) => NODE_COUNTS[climate]?.[kind] ?? 0;
 
-// ─── WW-C1: THE PROVINCES' GROUND (net/provinceNodes.js) ─────────────
+// ─── THE PROVINCES' GROUND (net/provinceNodes.js) ────────────────────
 
 /** How many of `kind` a pixel's own tables stand: its climate's count, times its province's richness on ground the
- *  witnesses confirmed (provinceNodes.js richness - 1 on the Bay, and on ground unconfirmed). */
+ *  game server read (provinceNodes.js richness - 1 on the Bay, and on ground it could not read). */
 const richCount = (kind, climate, region, confirmed) => nodeCount(climate, kind) * (confirmed && region !== null ? richness(region, kind) : 1);
-/** JUNGLE-WOODS' GROUND (AUDIT TESA II J5): the owner's area (banthaArea.js - the Bay's, a law both ends compute), or a
- *  pixel past the Bay the witnesses confirmed a jungle zone's (world/tamriel/tamrielBiomes.js `jungle` - Cyrodiil's,
- *  Blackwood's and Valenwood's forest): the service holds no trace to read the zones by, so the client's word is
- *  witnessed with the pixel's climate and region (pixelReport's jungle bit) and stands on confirmed ground alone - an
- *  unconfirmed jungle pixel stands its climate's count, the least its kind allows. */
+/** The jungle's ground: the owner's area (banthaArea.js - the Bay's, a law both ends compute), or a pixel past the Bay
+ *  the game server read as a jungle zone's (world/tamriel/tamrielBiomes.js `jungle` - Cyrodiil's, Blackwood's and
+ *  Valenwood's forest). The client says the jungle with the pixel's climate and region, and the word stands on read
+ *  ground alone: an unread jungle pixel stands its climate's count, the least its kind allows. */
 export const jungleWoods = ({ x, y, climate, region, confirmed, jungle }) => banthaAreaHas(x, y) || (confirmed === true && jungle === true && jungleGroundOk(x, y, climate, region));
 /** AUDIT TESA II J5: WHERE A JUNGLE ZONE MAY STAND past the Bay - a pixel off the Bay's map, of a province whose zones
  *  stand one (Valenwood's, Black Marsh's and Cyrodiil's theatres) and of a jungle's climates (the Rainforest, the Swamp):
@@ -89,16 +71,15 @@ export const JUNGLE_GROUND = Object.freeze({ theatres: Object.freeze([6, 8, 9]),
 export const jungleGroundOk = (x, y, climate, region) => isProvinceRegion(region) && !(x >= 0 && y >= 0 && x < MAX_MAP_PIXEL_X && y < MAX_MAP_PIXEL_Y)
   && JUNGLE_GROUND.theatres.includes(theatreOfRegion(region)) && JUNGLE_GROUND.climates.includes(climate);
 /**
- * WW-C1: HOW MANY NODES OF `kind` A PIXEL'S DAY HOLDS - one law, the client's stand and the service's bound alike. A
- * tree's none where its climate grows no wood, and the jungle's on JUNGLE-WOODS' ground (jungleWoods - AUDIT TESA II J5:
- * past the Bay too); a vein's none where no vein runs, and its region's signature ores beside its own (AUDIT 29 A6); each
- * kind's own its climate's count times its province's richness on confirmed ground (richCount).
+ * HOW MANY NODES OF `kind` A PIXEL'S DAY HOLDS - one law, the client's stand and the service's bound alike. A tree's
+ * none where its climate grows no wood, and the jungle's on the jungle's ground (jungleWoods); a vein's none where no vein
+ * runs; each kind's own its climate's count times its province's richness on read ground (richCount).
  * @param {'tree'|'herb'|'vein'|'boulder'} kind
  * @param {{ x?: number, y?: number, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean }} p
  */
 export function nodeSlots(kind, { x = 0, y = 0, climate, region = null, confirmed = false, jungle = false }) {
   if (kind === 'tree') return !WOOD_TABLES[climate] ? 0 : jungleWoods({ x, y, climate, region, confirmed, jungle }) ? JUNGLE_TREE_SLOTS : richCount('tree', climate, region, confirmed);
-  if (kind === 'vein') return !VEIN_TABLES[climate] ? 0 : richCount('vein', climate, region, confirmed) + signatureOres(region, confirmed).length;
+  if (kind === 'vein') return !VEIN_TABLES[climate] ? 0 : richCount('vein', climate, region, confirmed);
   return richCount(kind, climate, region, confirmed);
 }
 /**
@@ -113,7 +94,8 @@ export const NODE_TIER_WEIGHTS = Object.freeze([40, 25, 15, 10, 6, 4]);
 // ─── THE HERBS (PROF0 4.3) ───────────────────────────────────────────
 
 const row = (...t) => Object.freeze(t);
-/** Each climate's herbs - DFU's plant templates - as [common, uncommon, rare]: tiers 1, 2 and 3. */
+/** Each climate's herbs - DFU's plant templates - as [common, uncommon, rare]: tiers 1, 2 and 3. A rare herb grows
+ *  only in its homes (regionalNodes.js HERB_HOMES). */
 export const HERB_TABLES = Object.freeze({
   [CLIMATES.Woodlands]: Object.freeze([row(9, 18, 10, 11), row(16, 17, 19, 20, 23), row(25, 26)]),
   [CLIMATES.MountainWoods]: Object.freeze([row(14, 18, 15), row(12), row(22)]),
@@ -127,6 +109,10 @@ export const HERB_TABLES = Object.freeze({
 });
 /** The herbs' three tiers. */
 export const HERB_TIERS = 3;
+/** The tiers every patch of a climate draws from, wherever it stands: the rarest grows only in its homes. */
+export const BASE_HERB_TIERS = 2;
+/** The first of a node's rolls the regional layer draws with: past every roll a node's own law uses. */
+const REGIONAL_ROLL_K = 8;
 /**
  * An herb's own tier - its commonest place's (PROF0 22): the Stores' tier and Marks value of the plant, which a writ
  * and a market read. A patch's tier is its climate's (a rare find there), and that is what its rank and XP read.
@@ -250,8 +236,9 @@ export function drawTier(u, tiers) {
 
 /**
  * ONE HERB PATCH of a pixel's day: where it stands in the pixel (`u`, `v` in [0.04, 0.96]), its tier, its herb, and
- * whether the herb is out of season (a Seasonal Eye's alone). The tier is held to 2 on a pixel not confirmed. The herb
- * is drawn from the tier's list; a bare first draw draws again among what grows at that tier, stepping down a tier
+ * whether the herb is out of season (a Seasonal Eye's alone). On read ground in a rare herb's home, one patch in six
+ * (HOME_HERB_CHANCE) is that herb, at tier 3; every other patch draws its tier over tiers 1-2 by the weights and its
+ * herb evenly from the tier's list. A bare first draw draws again among what grows at that tier, stepping down a tier
  * until something does - but a Seasonal Eye keeps the first draw, off-season. Null where the climate grows no herbs.
  * @param {{ x: number, y: number, day: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean }} p
  */
@@ -261,14 +248,16 @@ export function herbPatch({ x, y, day, slot, climate, region = null, confirmed =
   const season = daySeason(day);
   const u = 0.04 + 0.92 * unit('herb', x, y, day, slot, 1);
   const v = 0.04 + 0.92 * unit('herb', x, y, day, slot, 2);
-  // AUDIT 29 A8: held to tier 2 by the weights (40 : 25), as a vein is - a clamp gave tier 3's draws to tier 2
-  const tier = drawTier(unit('herb', x, y, day, slot, 3), confirmed ? HERB_TIERS : 2);
-  const list = table[tier - 1];
+  const homes = confirmed ? homeHerbs(climate, region) : [];
+  const atHome = homes.length > 0 && unit('herb', x, y, day, slot, REGIONAL_ROLL_K) < HOME_HERB_CHANCE;
+  const tier = atHome ? HERB_TIERS : drawTier(unit('herb', x, y, day, slot, 3), BASE_HERB_TIERS);
+  const grows = (/** @type {number} */ t) => (t === HERB_TIERS ? homes : table[t - 1]);
+  const list = grows(tier);
   const first = list[Math.floor(unit('herb', x, y, day, slot, 4) * list.length)];
   if (herbInSeason(first, season)) return { slot, u, v, tier, herb: first, offSeason: false };
   if (seasonalEye) return { slot, u, v, tier, herb: first, offSeason: true };
   for (let t = tier; t >= 1; t--) {
-    const grow = table[t - 1].filter((h) => herbInSeason(h, season));
+    const grow = grows(t).filter((h) => herbInSeason(h, season));
     if (grow.length) return { slot, u, v, tier: t, herb: grow[Math.floor(unit('herb', x, y, day, slot, 5) * grow.length)], offSeason: false };
   }
   return null;
@@ -286,19 +275,21 @@ export function herbPatches({ x, y, day, climate, region = null, confirmed = fal
 
 // ─── THE VEINS (PROF0 4.1, 4.6, 4.7, 6, 23) ──────────────────────────
 
-/** Each climate's vein metals (PROF0 4.1) - DFU's MetalIngredients and the new ores, as material keys. A table's tier
- *  is each metal's own (professionLaw METALS, ORES). "Deep veins" are the dungeon's (DUNGEON_VEINS). */
+/** Each climate's base vein metals (PROF0 4.1), tiers 1-4, as material keys - a table's tier is each metal's own
+ *  (professionLaw METALS). The rarer ores are the regions' (regionalNodes.js); "deep veins" are the dungeon's. */
 export const VEIN_TABLES = Object.freeze({
   [CLIMATES.Woodlands]: row('metal:iron', 'metal:copper', 'metal:tin', 'metal:lodestone'),
   [CLIMATES.MountainWoods]: row('metal:iron', 'metal:copper', 'metal:silver', 'metal:lead'),
-  [CLIMATES.Mountain]: row('metal:iron', 'metal:silver', 'metal:gold', 'metal:platinum', 'ore:mithril'),
+  [CLIMATES.Mountain]: row('metal:iron', 'metal:silver', 'metal:gold'),
   [CLIMATES.HauntedWoodlands]: row('metal:iron', 'metal:lead', 'metal:mercury'),
   [CLIMATES.Swamp]: row('metal:iron', 'metal:mercury', 'metal:sulphur'),
   [CLIMATES.Rainforest]: row('metal:iron', 'metal:copper', 'metal:gold'),
   [CLIMATES.Subtropical]: row('metal:iron', 'metal:copper', 'metal:tin', 'metal:sulphur'),
-  [CLIMATES.Desert]: row('metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold', 'ore:ebony'),
-  [CLIMATES.Desert2]: row('metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold', 'ore:ebony'),
+  [CLIMATES.Desert]: row('metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold'),
+  [CLIMATES.Desert2]: row('metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold'),
 });
+/** How much of its tier's weight a base table draws a material at: Gold trades under half its value, so half. */
+export const SURFACE_WEIGHT_SCALE = Object.freeze({ 'metal:gold': 0.5 });
 /** The deep veins' table - a dungeon's, tiers 3-6 (PROF0 6, 23): Silver, Gold, Dwarven Scrap, Platinum, Adamantium;
  *  and Moonstone in a Woodlands or HauntedWoodlands dungeon (4.1's deep veins). */
 export const DUNGEON_VEINS = row('metal:silver', 'metal:gold', 'ore:dwarven', 'metal:platinum', 'ore:adamantium');
@@ -308,63 +299,58 @@ export const dungeonVeinTable = (climate) => (DEEP_MOONSTONE_CLIMATES.includes(c
  *  the Moonstone of a Woodlands or HauntedWoodlands dungeon - the one claim a dungeon's veins still wait on the witnesses
  *  for (dungeonVein): the climate is the client's word until three agree. None for any other climate. */
 export const deepClimateOres = (climate) => dungeonVeinTable(climate).filter((k) => !DUNGEON_VEINS.includes(k));
-/** UNWITNESSED-ORE (FIELD BUGS 2026-10-09e, the Discord's "Mining veins": "I mined about 200-300 veins of iron, but
- *  there were not a single vein of silver, gold, platinum or mithril in the mountains"): THE TIER A SURFACE VEIN ON GROUND
- *  NO THREE WITNESSES HAVE VOUCHED FOR IS HELD TO - 3, where it was a herb's 2. Held to 2, the Mountain's table (Iron,
- *  then Silver at 3) stood Iron and nothing else on every pixel nobody else had worked, and the Mountain Woods' never
- *  stood its Silver; a lone miner's word confirms nothing, so the far mountains never came to the rest. At 3 a claimed
- *  Mountain anywhere is worth Silver at most, and Gold, Platinum, Mithril and a region's signature still wait on the
- *  witnesses. The herbs and the trees keep 2. DEEP-OPEN (Professions-Arc.md section 53): a dungeon's deep vein was held
- *  here too, so an unwitnessed dungeon stood Silver and nothing else - it holds its whole table now (dungeonVein). */
+/** The tier a surface vein is held to on ground the game server could not read: Silver at most, so a claimed climate
+ *  wins nothing rare. A herb's and a tree's are held to 2. */
 export const UNCONFIRMED_VEIN_TIER = 3;
 /** A dungeon's veins a day: 1 to 4. */
 export const DUNGEON_VEINS_MAX = 4;
-/** A region's signature ore (PROF0 4.7): the crowns' - Daggerfall's Moonstone on a pixel's first TWO veins, Wayrest's
- *  Mithril, Sentinel's Ebony - and the Free Lands': Orsinium's and the Wrothgarian Mountains' Orichalcum, Balfiera's
- *  Adamantium. `slots` how many of a pixel's veins it takes, `ores` the ore of each of them in order. WW-C1: a
- *  province's own ore (net/provinceNodes.js provinceOres). */
-export function regionSignature(region) {
-  const sig = (ore, slots) => ({ ore, slots, ores: Array(slots).fill(ore) });
-  const k = kingdomOf(region);
-  if (k === 'daggerfall') return sig('ore:moonstone', 2);
-  if (k === 'wayrest') return sig('ore:mithril', 1);
-  if (k === 'sentinel') return sig('ore:ebony', 1);
-  if (region === FREE_LANDS.orsinium || region === FREE_LANDS.wrothgarian) return sig('ore:orichalcum', 1);
-  if (region === FREE_LANDS.balfiera) return sig('ore:adamantium', 1);
-  const ores = provinceOres(region);
-  return ores.length ? { ore: ores[0], slots: ores.length, ores } : null;
-}
-/** The ores a pixel's veins hold beside its climate's, one a slot: its region's signature (regionSignature), on
- *  confirmed ground alone. */
-const signatureOres = (region, confirmed) => (confirmed && region !== null ? regionSignature(region)?.ores ?? [] : []);
 const tierOfKey = (key) => minedMaterial(key)?.tier ?? 0;
+/** Every material at its whole share of its tier's weight - the deep veins' and the woods' draw. */
+const UNSCALED = Object.freeze({});
 /**
- * A tier drawn by `u` over the tiers `table` holds, by NODE_TIER_WEIGHTS renormalised - at most `cap` - then a metal of
- * it evenly by `v`. So a Woodlands vein is Iron, Copper or Tin 40 : 25 against Lodestone.
- * @param {readonly string[]} table
+ * A tier drawn by `u` over the tiers `table` holds, by NODE_TIER_WEIGHTS renormalised - at most `cap` - then a material
+ * of it by `v`. A tier's weight is shared by its materials, each at its `scale` (1 where it names none), so a Woodlands
+ * vein is Iron, Copper or Tin 40 : 25 against Lodestone, and a Mountain's Gold stands at half Gold's tier weight.
+ * @param {readonly string[]} table @param {number} u @param {number} v @param {number} [cap]
+ * @param {Readonly<Record<string, number>>} [scale]
  */
-export function drawFromTable(table, u, v, cap = 7) {
+export function drawFromTable(table, u, v, cap = 7, scale = UNSCALED) {
   const tiers = [...new Set(table.map(tierOfKey))].filter((t) => t >= 1 && t <= cap).sort((a, b) => a - b);
   if (!tiers.length) return null;
-  const w = tiers.map((t) => NODE_TIER_WEIGHTS[t - 1] ?? NODE_TIER_WEIGHTS[NODE_TIER_WEIGHTS.length - 1]);
-  let at = u * w.reduce((a, b) => a + b, 0);
+  const scaleOf = (/** @type {string} */ key) => scale[key] ?? 1;
+  const ofTier = (/** @type {number} */ tier) => table.filter((k) => tierOfKey(k) === tier);
+  const weights = tiers.map((t) => {
+    const of = ofTier(t);
+    const tierWeight = NODE_TIER_WEIGHTS[t - 1] ?? NODE_TIER_WEIGHTS[NODE_TIER_WEIGHTS.length - 1];
+    return (tierWeight * of.reduce((sum, k) => sum + scaleOf(k), 0)) / of.length;
+  });
+  let at = u * weights.reduce((a, b) => a + b, 0);
   let tier = tiers[tiers.length - 1];
-  for (let i = 0; i < tiers.length; i++) { if (at < w[i]) { tier = tiers[i]; break; } at -= w[i]; }
-  const of = table.filter((k) => tierOfKey(k) === tier);
-  return { tier, material: of[Math.min(of.length - 1, Math.floor(v * of.length))] };
+  for (let i = 0; i < tiers.length; i++) { if (at < weights[i]) { tier = tiers[i]; break; } at -= weights[i]; }
+  const of = ofTier(tier);
+  let pick = v * of.reduce((sum, k) => sum + scaleOf(k), 0);
+  for (const key of of) { if (pick < scaleOf(key)) return { tier, material: key }; pick -= scaleOf(key); }
+  return { tier, material: of[of.length - 1] };
 }
-/** How many veins a pixel's day holds: its climate's, and on a confirmed pixel of a signature region the signature's
- *  own beside them (AUDIT 29 A6) - WW-C1: nodeSlots'. */
+/** How many veins a pixel's day holds: its climate's, times its province's richness on read ground (nodeSlots'). */
 export const veinSlots = ({ climate, region = null, confirmed = false }) => nodeSlots('vein', { x: 0, y: 0, climate, region, confirmed });
 /**
- * ONE VEIN of a pixel's day: its law point (`u`, `v`), its tier and metal. A pixel not confirmed is held to
- * UNCONFIRMED_VEIN_TIER (3 - UNWITNESSED-ORE; it was 2) and takes no signature. A confirmed one of a signature region holds its signature ore BESIDE the climate's veins, in the
- * slots after them (Daggerfall's two) - AUDIT 29 A6: in their place, a Swamp's one vein was Wayrest's Mithril and a
- * novice there had no ore on any witnessed ground ("the crowns sit on the richest veins", 4.7, not the only ones). Null
- * where the climate holds no veins, or past the day's slots. MINE-PERKS (Professions-Arc 43): `surveyed` - a Surveyor's
- * own vein (Mining 100, professionLaw SURVEYOR) - is drawn over its climate's whole table on ground not confirmed, the
- * Surveyor's word its witness; it takes no signature, which waits on the witnesses still (the region is the claim a lie
- * is worth most on).
+ * The regional material a node stands, if any: each of its ground's regional draws (regionalNodes.js regionalDraws),
+ * highest tier first, on the node's own roll for that material. Null where every draw misses.
+ * @param {'vein' | 'tree'} kind @param {{ x: number, y: number, day: number, slot: number, climate: number, region: number | null, surveyed?: boolean }} p
+ */
+function regionalFind(kind, { x, y, day, slot, climate, region, surveyed = false }) {
+  for (const draw of regionalDraws(kind, climate, region, surveyed)) {
+    if (unit(kind, x, y, day, slot, REGIONAL_ROLL_K + draw.index) < draw.chance) return draw;
+  }
+  return null;
+}
+/**
+ * ONE VEIN of a pixel's day: its law point (`u`, `v`), its tier and metal. On read ground its region's rare ores are
+ * rolled first (regionalFind: `regional` true), then its climate's base table, with Gold at half its weight. On ground
+ * the game server could not read, only the base table, held to UNCONFIRMED_VEIN_TIER. `surveyed` - a Surveyor's own vein
+ * (Mining 100, professionLaw SURVEYOR) - finds the regional ores twice as often. Null where the climate holds no veins,
+ * or past the day's slots.
  * @param {{ x: number, y: number, day: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean }} p
  */
 export function vein({ x, y, day, slot, climate, region = null, confirmed = false, surveyed = false }) {
@@ -372,22 +358,19 @@ export function vein({ x, y, day, slot, climate, region = null, confirmed = fals
   if (!table || !Number.isSafeInteger(slot) || slot < 0 || slot >= veinSlots({ climate, region, confirmed })) return null;
   const u = 0.04 + 0.92 * unit('vein', x, y, day, slot, 1);
   const v = 0.04 + 0.92 * unit('vein', x, y, day, slot, 2);
-  const own = richCount('vein', climate, region, confirmed);   // WW-C1: the climate's veins, a province's richness times
-  if (slot >= own) {
-    const ore = signatureOres(region, confirmed)[slot - own];
-    return { slot, u, v, tier: tierOfKey(ore), material: ore, signature: true };
-  }
-  const d = drawFromTable(table, unit('vein', x, y, day, slot, 3), unit('vein', x, y, day, slot, 4), confirmed || surveyed ? 7 : UNCONFIRMED_VEIN_TIER);
-  return d ? { slot, u, v, tier: d.tier, material: d.material, signature: false } : null;
+  const found = confirmed ? regionalFind('vein', { x, y, day, slot, climate, region, surveyed }) : null;
+  if (found) return { slot, u, v, tier: found.tier, material: found.material, regional: true };
+  const d = drawFromTable(table, unit('vein', x, y, day, slot, 3), unit('vein', x, y, day, slot, 4), confirmed ? 7 : UNCONFIRMED_VEIN_TIER, SURFACE_WEIGHT_SCALE);
+  return d ? { slot, u, v, tier: d.tier, material: d.material, regional: false } : null;
 }
-/** Every vein of a pixel's day, slot 0 first - the climate's, then a signature's. */
+/** Every vein of a pixel's day, slot 0 first. */
 export function veins(p) {
   const out = [];
   for (let slot = 0; slot < veinSlots(p); slot++) { const n = vein({ ...p, slot }); if (n) out.push(n); }
   return out;
 }
 /** ONE BOULDER of a pixel's day (PROF0 4.5, 23): its law point, tier 1 (Rough Stone's). Null past the day's count
- *  (WW-C1: nodeSlots' - a stone-rich province's richness on confirmed ground).
+ *  (nodeSlots' - a stone-rich province's richness on read ground).
  *  @param {{ x: number, y: number, day: number, slot: number, climate: number, region?: number|null, confirmed?: boolean }} p */
 export function boulder({ x, y, day, slot, climate, region = null, confirmed = false }) {
   if (!Number.isSafeInteger(slot) || slot < 0 || slot >= nodeSlots('boulder', { x, y, climate, region, confirmed })) return null;
@@ -425,46 +408,36 @@ export function dungeonVeins(p) {
 
 // ─── THE TREES (PROF0 4.2, 6, 25) ────────────────────────────────────
 
-/** Each climate's woods, as log keys (PROF0 4.2): a tree's tier is each log's own (professionLaw LOGS). FOUND: 4.2
- *  names only Ghostwood for the HauntedWoodlands - DECIDED (PROF0 25): its other trees are Woodlands' Oak and Cherry.
- *  The Desert stands none (section 6's count). */
+/** Each climate's base woods, as log keys (PROF0 4.2): a tree's tier is each log's own (professionLaw LOGS). The rare
+ *  woods are the regions' (regionalNodes.js). The Desert stands none (section 6's count). */
 export const WOOD_TABLES = Object.freeze({
   [CLIMATES.Woodlands]: row('log:oak', 'log:cherry'),
   [CLIMATES.MountainWoods]: row('log:pine', 'log:oak'),
   [CLIMATES.Mountain]: row('log:pine'),
   [CLIMATES.HauntedWoodlands]: row('log:oak', 'log:cherry'),
   [CLIMATES.Swamp]: row('log:oak'),
-  [CLIMATES.Rainforest]: row('log:teak', 'log:mahogany'),
+  [CLIMATES.Rainforest]: row('log:teak'),
   [CLIMATES.Subtropical]: row('log:cherry', 'log:teak'),
 });
-/** The rare woods (4.2): one tree in twenty of their climate's, on a confirmed pixel only. */
-export const RARE_WOODS = Object.freeze({ [CLIMATES.Rainforest]: 'log:ironwood', [CLIMATES.HauntedWoodlands]: 'log:ghostwood' });
-export const RARE_WOOD_CHANCE = 1 / 20;
-/** PINE-SHARE (2026-09-30, Mac: "2 in 5 trees Pine"): the one tier-1 wood (4.2), and its share of a forest whose own
- *  woods hold no tier 1 - section 6's tier-1 weight, 2 trees in 5. Woodlands, Haunted Woodlands and Swamp stood only
- *  Oak (Logging 10) and Rainforest and Subtropical nothing unconfirmed, so a Novice logger there could never chop. */
+/** The one tier-1 wood (4.2), and its share of a forest whose own woods hold no tier 1 - section 6's tier-1 weight, 2
+ *  trees in 5 - so a Novice logger can chop in every forest. */
 export const PINE_WOOD = 'log:pine';
 export const PINE_SHARE = NODE_TIER_WEIGHTS[0] / 100;
 /** Whether a climate's own woods hold no tier-1 wood (so PINE_SHARE of its trees stand as Pine). */
 const needsPine = (table) => !!table && !table.some((k) => tierOfKey(k) === 1);
-/** JUNGLE-WOODS (2026-10-19, the owner: "The forest region we recently implemented should be a large tree gathering
- *  spot. Moreso than other places within daggerfall"): a map pixel of the Jungle of Bantha - the owner's area
- *  (world/jungle/banthaArea.js, bible/03-World/Bantha-Jungle.md) - stands this many trees a day: four times the richest
- *  woods' anywhere else (the Woodlands' and the Rainforest's twelve), so the next tree stands about half as far. The
- *  area's, never the switch's: the service recomputes every tree from this law, and a room has one jungle. */
+/** The trees a map pixel of the Jungle of Bantha stands a day - the owner's area (world/jungle/banthaArea.js,
+ *  bible/03-World/Bantha-Jungle.md): four times the richest woods' anywhere else, so the next tree stands about half as
+ *  far. The area's, never the switch's: the service recomputes every tree from this law, and a room has one jungle. */
 export const JUNGLE_TREE_SLOTS = 48;
-/** How many trees a pixel's day holds: none where its climate grows no wood; the jungle's in the owner's area (each one
- *  standing - `tree`); else its climate's count (WW-C1: nodeSlots' - a forest province's richness on confirmed ground). */
+/** How many trees a pixel's day holds: none where its climate grows no wood; the jungle's on its ground (each one
+ *  standing - `tree`); else its climate's count (nodeSlots' - a forest province's richness on read ground). */
 export const treeSlots = ({ x, y, climate, region = null, confirmed = false, jungle = false }) => nodeSlots('tree', { x, y, climate, region, confirmed, jungle });
-/** The rare woods a pixel stands one tree in twenty of, on confirmed ground: its climate's (RARE_WOODS). */
-const rareWoods = (climate) => [RARE_WOODS[climate]].filter(Boolean);
 /**
- * ONE TREE of a pixel's day: its law point (`u`, `v`), its tier and wood. A rare wood's one in twenty is its own roll,
- * first, on a confirmed pixel; then, in a forest whose own woods hold no tier 1, PINE_SHARE of its trees are Pine, on
- * any ground (PINE-SHARE); else the tier is drawn over the tiers the climate's woods hold by the weights, held to
- * tier 2 on a pixel not confirmed - so an unconfirmed Rainforest or Subtropical pixel, whose woods are all past tier 2,
- * stands only its Pine (PROF0 25: no Teak on anyone's word). Null past the day's count (treeSlots - JUNGLE-WOODS: the
- * jungle's), or where no tree grows.
+ * ONE TREE of a pixel's day: its law point (`u`, `v`), its tier and wood. On read ground its region's rare woods are
+ * rolled first (regionalFind: `rare` true); then, in a forest whose own woods hold no tier 1, PINE_SHARE of its trees
+ * are Pine; else the tier is drawn over the tiers the climate's woods hold by the weights - held to tier 2 on ground the
+ * game server could not read, where a Rainforest or Subtropical pixel stands only its Pine. Null past the day's count
+ * (treeSlots: the jungle's), or where no tree grows.
  * @param {{ x: number, y: number, day: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean }} p
  */
 export function tree({ x, y, day, slot, climate, region = null, confirmed = false, jungle = false }) {
@@ -472,15 +445,12 @@ export function tree({ x, y, day, slot, climate, region = null, confirmed = fals
   if (!table || !Number.isSafeInteger(slot) || slot < 0 || slot >= treeSlots({ x, y, climate, region, confirmed, jungle })) return null;
   const u = 0.04 + 0.92 * unit('tree', x, y, day, slot, 1);
   const v = 0.04 + 0.92 * unit('tree', x, y, day, slot, 2);
-  const rares = rareWoods(climate);
-  const rare = rares[Math.floor(unit('tree', x, y, day, slot, 7) * rares.length)];
-  if (confirmed && rare && unit('tree', x, y, day, slot, 5) < RARE_WOOD_CHANCE) return { slot, u, v, tier: tierOfKey(rare), material: rare, rare: true };
-  if (needsPine(table) && unit('tree', x, y, day, slot, 6) < PINE_SHARE) return { slot, u, v, tier: 1, material: PINE_WOOD, rare: false };   // PINE-SHARE
+  const found = confirmed ? regionalFind('tree', { x, y, day, slot, climate, region }) : null;
+  if (found) return { slot, u, v, tier: found.tier, material: found.material, rare: true };
+  if (needsPine(table) && unit('tree', x, y, day, slot, 6) < PINE_SHARE) return { slot, u, v, tier: 1, material: PINE_WOOD, rare: false };
   const d = drawFromTable(table, unit('tree', x, y, day, slot, 3), unit('tree', x, y, day, slot, 4), confirmed ? 7 : 2);
   if (d) return { slot, u, v, tier: d.tier, material: d.material, rare: false };
-  // JUNGLE-WOODS: every slot of the jungle stands a tree - a slot whose wood waits on the witnesses (the Rainforest's Teak
-  // and Mahogany, past tier 2) stands Pine there, where elsewhere it stands nothing (3 in 5 of an unconfirmed
-  // Rainforest's slots)
+  // every slot of the jungle stands a tree: a slot whose wood the unread ground holds back stands Pine there
   return jungleWoods({ x, y, climate, region, confirmed, jungle }) ? { slot, u, v, tier: 1, material: PINE_WOOD, rare: false } : null;
 }
 /** Every tree of a pixel's day, slot 0 first. */
@@ -500,7 +470,7 @@ export function treeYield({ roll, march = false, tideMult = 1 }, chance) {
 }
 /**
  * A TREE'S FINDS (PROF0 4.2, 25): Resin one tree in four, on any ground; Heartwood a chance each Clean Cut (a Forester's
- * twice it), one at most, on ground the witnesses confirmed. `dice()` the service's, a unit a call - the Resin's first.
+ * twice it), one at most, on ground the game server read. `dice()` the service's, a unit a call - the Resin's first.
  * @returns {{ resin: string|null, heartwood: string|null }}
  */
 export function treeFinds({ cuts, confirmed, forester = false }, dice) {
@@ -530,10 +500,9 @@ export function gemOf({ kind, climate }, u) {
 }
 /**
  * A STRIKE'S GEM (PROF0 4.6, 23): each strike on the glint a chance - GEM_CHANCE, x PROSPECTOR_GEM for a Prospector -
- * on ground the witnesses confirmed; one gem at most, beside the ore. `dice()` the service's, a unit a call.
- * DEEP-OPEN (Professions-Arc.md section 53): a dungeon vein's on anyone's word - its gem is the Diamond in every dungeon
- * (DUNGEON_GEM), no climate's claim, and the witnesses wait only on the climate's (the owner: "witnesses remain only for
- * the climate claim"); the four veins a day in unwitnessed dungeons bound it with the ore.
+ * on ground the game server read; one gem at most, beside the ore. `dice()` the service's, a unit a call. A dungeon
+ * vein's on anyone's word: its gem is the Diamond in every dungeon (DUNGEON_GEM), no climate's claim, and the four veins
+ * a day in unwitnessed dungeons bound it with the ore.
  * @param {{ kind: string, climate: number, glints: number, confirmed: boolean, prospector?: boolean }} p
  * @param {() => number} dice
  */
@@ -590,7 +559,7 @@ export function haulYield({ roll, clean = false, march = false, school = false, 
 export const SEA_REGION = 31;
 export const haulAtSea = (climate, region) => climate === CLIMATES.Ocean || region === SEA_REGION;
 /**
- * PROF8 - A HAUL'S FINDS (5.2): at sea on ground the witnesses confirmed, a Pearl (a Pearl Diver's x3, a Deep-Sea's x2)
+ * A HAUL'S FINDS (5.2): at sea on ground the game server read, a Pearl (a Pearl Diver's x3, a Deep-Sea's x2)
  * and a Slaughterfish - its scales; a trophy anywhere. `dice()` the service's.
  * @returns {{ pearl: string|null, scales: string|null, trophy: boolean }}
  */
@@ -728,38 +697,33 @@ export const factConfirmed = (fact) => fact?.state === 'confirmed' || fact?.stat
 // ─── A REGION'S COURT WRITS (PROF0 11, 22) ───────────────────────────
 
 /**
- * WHAT A REGION'S COURT MAY ASK on a day: every herb its witnessed ground grows in the day's season - a confirmed
- * pixel's whole table, an unconfirmed one's tiers 1-2 - as the region's own group's material; its veins' metals as
- * the veins stand them (an unconfirmed pixel's to UNCONFIRMED_VEIN_TIER), the region's signature ore on a confirmed pixel, Rough Stone where boulders stand (PROF2); its trees' logs
- * by the same rule and its rare wood on a confirmed pixel (PROF4); each with the
- * material's own tier and value, ordered by key (a stable input for the draw).
+ * WHAT A REGION'S COURT MAY ASK on a day: what its witnessed ground stands - each pixel at the worth the node law gives
+ * it (a confirmed pixel's whole law, an unconfirmed one's least). Every herb that grows there in the day's season, as
+ * the region's own group's material, its rare herb where the region is its home; its veins' metals and its region's rare
+ * ores; Rough Stone where boulders stand; its trees' logs and its region's rare woods. Each with the material's own tier
+ * and value, ordered by key (a stable input for the draw).
  * @param {number} region
  * @param {Array<{ climate: number, confirmed: boolean }>} pixels the region's witnessed pixels
  * @param {number} season
  */
 export function regionWritTable(region, pixels, season) {
   const keys = new Set();
-  const sig = regionSignature(region);
+  const addHerb = (/** @type {number} */ herb) => { if (!herbInSeason(herb, season)) return; const k = herbKey(herb, region); if (k) keys.add(k); };
   for (const p of pixels ?? []) {
     const table = HERB_TABLES[p?.climate];
     if (!table) continue;
-    const upTo = p.confirmed ? HERB_TIERS : 2;
-    for (let t = 0; t < upTo; t++) {
-      for (const h of table[t]) if (herbInSeason(h, season)) { const k = herbKey(h, region); if (k) keys.add(k); }
-    }
-    // PROF2: the ground's metal and stone - its veins' (a confirmed pixel's every tier, an unconfirmed one's to
-    // UNCONFIRMED_VEIN_TIER - UNWITNESSED-ORE: the Court asks what the vein stands), its region's signature on a
-    // confirmed pixel, and Rough Stone where the climate has boulders. Never an ingot, Cut Stone or a gem: those are
-    // smelted, cut or found, not the ground's.
-    for (const k of VEIN_TABLES[p.climate] ?? []) if (tierOfKey(k) <= (p.confirmed ? 7 : UNCONFIRMED_VEIN_TIER)) keys.add(k);
-    if (sig && p.confirmed) keys.add(sig.ore);
+    const read = p.confirmed === true;
+    for (let t = 0; t < BASE_HERB_TIERS; t++) table[t].forEach(addHerb);
+    if (read) homeHerbs(p.climate, region).forEach(addHerb);
+    // the ground's metal and stone, never an ingot, Cut Stone or a gem: those are smelted, cut or found
+    for (const k of VEIN_TABLES[p.climate] ?? []) if (tierOfKey(k) <= (read ? 7 : UNCONFIRMED_VEIN_TIER)) keys.add(k);
+    if (read && VEIN_TABLES[p.climate]) for (const draw of regionalDraws('vein', p.climate, region)) keys.add(draw.material);
     if (nodeCount(p.climate, 'boulder') > 0) keys.add('stone:rough');
-    // PROF4: the ground's woods - its trees' logs by the same rule, its rare wood on a confirmed pixel. Never a plank,
-    // Charcoal, Resin or Heartwood: sawn, burnt or found, not the ground's
+    // the ground's woods, never a plank, Charcoal, Resin or Heartwood: sawn, burnt or found
     if (nodeCount(p.climate, 'tree') > 0) {
-      for (const k of WOOD_TABLES[p.climate] ?? []) if (tierOfKey(k) <= (p.confirmed ? 7 : 2)) keys.add(k);
-      if (p.confirmed && RARE_WOODS[p.climate]) keys.add(RARE_WOODS[p.climate]);
-      if (needsPine(WOOD_TABLES[p.climate])) keys.add(PINE_WOOD);   // PINE-SHARE: the Pine its forest stands
+      for (const k of WOOD_TABLES[p.climate] ?? []) if (tierOfKey(k) <= (read ? 7 : 2)) keys.add(k);
+      if (read) for (const draw of regionalDraws('tree', p.climate, region)) keys.add(draw.material);
+      if (needsPine(WOOD_TABLES[p.climate])) keys.add(PINE_WOOD);
     }
   }
   return [...keys].sort().map((key) => { const m = material(key); return { material: key, tier: m.tier, value: m.value }; });

@@ -112,8 +112,8 @@
   {
     "name": "WB14g-the-account-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct284'; // acct284: a harvest's map pixel is checked against the game server's judge where the box binds one (pixelGround.js), and a claim that differs is refused. No migration. A judge that does not answer leaves the check as before.",
-    "new": "export const ACCOUNT_VERSION = 'acct159'; // acct284: a harvest's map pixel is checked against the game server's judge where the box binds one (pixelGround.js), and a claim that differs is refused. No migration. A judge that does not answer leaves the check as before.",
+    "old": "export const ACCOUNT_VERSION = 'acct285'; // acct285: a harvest on ground the judge read draws its region's rare ores and woods first (src/net/regionalNodes.js), a Surveyor's twice as often; ground it could not read yields its climate's commoner veins and woods. No migration. Deploy it with the site.",
+    "new": "export const ACCOUNT_VERSION = 'acct159'; // acct285: a harvest on ground the judge read draws its region's rare ores and woods first (src/net/regionalNodes.js), a Surveyor's twice as often; ground it could not read yields its climate's commoner veins and woods. No migration. Deploy it with the site.",
     "tests": [
       "test/net/gate/wb14g_pays.test.js"
     ],

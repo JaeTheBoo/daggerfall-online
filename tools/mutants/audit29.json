@@ -19,10 +19,10 @@
     ]
   },
   {
-    "name": "AUDIT29-A6-the-signature-in-a-vein-s-place",
+    "name": "AUDIT29-A6-a-vein-past-the-count",
     "file": "src/net/nodeLaw.js",
-    "old": "richCount('vein', climate, region, confirmed) + signatureOres(region, confirmed).length;",
-    "new": "richCount('vein', climate, region, confirmed);",
+    "old": "if (kind === 'vein') return !VEIN_TABLES[climate] ? 0 : richCount('vein', climate, region, confirmed);",
+    "new": "if (kind === 'vein') return !VEIN_TABLES[climate] ? 0 : richCount('vein', climate, region, confirmed) + 1;",
     "tests": [
       "test/net/audit29_laws.test.js",
       "test/net/audit29_service.test.js"
@@ -32,8 +32,8 @@
   {
     "name": "AUDIT29-A8-the-unconfirmed-patch-unheld",
     "file": "src/net/nodeLaw.js",
-    "old": "drawTier(unit('herb', x, y, day, slot, 3), confirmed ? HERB_TIERS : 2);",
-    "new": "drawTier(unit('herb', x, y, day, slot, 3), HERB_TIERS);",
+    "old": "const homes = confirmed ? homeHerbs(climate, region) : [];",
+    "new": "const homes = homeHerbs(climate, region);",
     "tests": [
       "test/net/audit29_laws.test.js"
     ]
@@ -196,11 +196,12 @@
   {
     "name": "AUDIT29-A6-the-service-s-slots-the-climate-s",
     "file": "server-account/src/professions.js",
-    "old": "n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: fact?.jungle === true })",
-    "new": "n.slot >= (n.kind === 'vein' ? nodeCount(climate, n.kind) : nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: fact?.jungle === true }))",
+    "old": "n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid })",
+    "new": "n.slot >= (n.kind === 'vein' ? nodeCount(climate, n.kind) : nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid }))",
     "note": "JUNGLE-WOODS (PIN MOVED): the slots' line reads a tree's own (treeSlots) beside a vein's - the mutation is the vein's slots the climate's, as it was RE-AIMED (WW-C1, bible/03-World/World-Wide.md WW-C): the service's vein slots its climate's, beside nodeSlots for the rest.",
     "tests": [
-      "test/net/audit29_service.test.js"
+      "test/net/audit29_service.test.js",
+      "test/world/worldWide/wwc1_ground.test.js"
     ]
   },
   {

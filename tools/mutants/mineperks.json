@@ -75,10 +75,10 @@
     ]
   },
   {
-    "name": "MINE-PERKS-surveyed-unread",
+    "name": "MINE-PERKS-surveyed-not-doubled",
     "file": "src/net/nodeLaw.js",
-    "old": "4), confirmed || surveyed ? 7 : UNCONFIRMED_VEIN_TIER);",
-    "new": "4), confirmed ? 7 : UNCONFIRMED_VEIN_TIER);",
+    "old": "const found = confirmed ? regionalFind('vein', { x, y, day, slot, climate, region, surveyed }) : null;",
+    "new": "const found = confirmed ? regionalFind('vein', { x, y, day, slot, climate, region }) : null;",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
@@ -95,7 +95,7 @@
   {
     "name": "MINE-PERKS-service-surveyed-never",
     "file": "server-account/src/professions.js",
-    "old": "    const surveyed = n.kind === 'vein' && !confirmed && specs[100] === SURVEYOR;",
+    "old": "    const surveyed = n.kind === 'vein' && specs[100] === SURVEYOR;",
     "new": "    const surveyed = false;",
     "tests": [
       "test/ui/mineperks.test.js"
@@ -104,17 +104,8 @@
   {
     "name": "MINE-PERKS-service-surveyed-anyone",
     "file": "server-account/src/professions.js",
-    "old": "    const surveyed = n.kind === 'vein' && !confirmed && specs[100] === SURVEYOR;",
-    "new": "    const surveyed = n.kind === 'vein' && !confirmed;",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-service-surveyed-gemless",
-    "file": "server-account/src/professions.js",
-    "old": "climate, glints: s.glints, confirmed: confirmed || surveyed, prospector",
-    "new": "climate, glints: s.glints, confirmed, prospector",
+    "old": "    const surveyed = n.kind === 'vein' && specs[100] === SURVEYOR;",
+    "new": "    const surveyed = n.kind === 'vein';",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
@@ -136,16 +127,6 @@
     "tests": [
       "test/ui/mineperks.test.js"
     ]
-  },
-  {
-    "name": "MINE-PERKS-ore-card-table-held",
-    "file": "src/ui/oreMapTip.js",
-    "old": "  const heldKeys = [...new Set([...own.filter((k) => !surveyed && tierOf(k) > UNCONFIRMED_VEIN_TIER), ...ores])];",
-    "new": "  const heldKeys = [...new Set([...own.filter((k) => !false && tierOf(k) > UNCONFIRMED_VEIN_TIER), ...ores])];",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ],
-    "note": "RE-AIMED (WW-C1, bible/03-World/World-Wide.md WW-C): the card's table held from a Surveyor too - its filter beside a province's metals now."
   },
   {
     "name": "MINE-PERKS-sensed-a-finder",
@@ -306,15 +287,6 @@
     "file": "src/scenes/dungeonContext.js",
     "old": "        if (hit.dist < PROF_VEIN_OFF_M) { close ??= foot; continue; }\n",
     "new": "",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-MINE-PERKS-service-surveyed-underground",
-    "file": "server-account/src/professions.js",
-    "old": "    const surveyed = n.kind === 'vein' && !confirmed && specs[100] === SURVEYOR;",
-    "new": "    const surveyed = !confirmed && specs[100] === SURVEYOR;",
     "tests": [
       "test/ui/mineperks.test.js"
     ]

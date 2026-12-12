@@ -663,7 +663,6 @@ import { COOK_KEPT_TEXT } from '../systems/smithItems.js';   // PROF9: the fire'
 import { JEWEL_KEPT_TEXT } from '../systems/smithItems.js';   // PROF10: the jeweller's bench's word, a piece whose answer did not come
 import { brewItems, brewedText } from '../systems/alchemyItems.js';   // PROF12: a brew's potions, DFU's own, into the pack
 import { COOK_FIRE } from '../net/professionLaw.js';   // PROF9: the fire Cooking is done at - any lit one, no fee
-import { SURVEYOR } from '../net/professionLaw.js';   // MINE-PERKS: Mining 100's Surveyor, whose own word witnesses the ground
 import { lodeMapMarks } from '../ui/lodeMapMark.js';   // MINE-PERKS: a Motherlode Sense's day's Motherlodes, on both maps and the Overworld
 import { witnessMapReader } from '../ui/witnessMapMark.js';   // the witnessed ground of the regions in view, on the held map
 import { seatEventBoard, eventNotice } from '../systems/eventNotices.js';   // EVENTS1: the event board's source, seated where it is made, and the one door an event's line goes through (never the chat)
@@ -15524,29 +15523,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (!lodeSense()) return [];
     return lodeMapMarks(motherlodeBook.sensedAll(_lodesSensed), Math.floor((Date.now() + _sharedOffsetMs) / 1000), lodeWords);
   };
-  /** ORE-MAP (ui/oreMapTip.js): A BARE PIXEL'S ORE CARD on the held map - its veins, its dungeons', its kingdom's own and
-   *  whether the witnesses have vouched for its ground. The ground's witnessed state is the book's (net/profBook.js
-   *  pixel); one the book has not heard today is asked once, after the pointer has rested on it ORE_ASK_MS, through the
-   *  gathering host (gatherHost.askPixels - a pixel it stands is stood again on the answer, as its own ask does), and
-   *  the card asked again (`again`) when the word comes. A pixel asked is never asked again on this page: a refused or
-   *  silent ask leaves the card saying the rule, not a loop. */
-  const ORE_ASK_MS = 400;
-  const _oreAsked = new Set();
-  let _oreAskTimer = null;
-  const oreMapAt = (px, py, again) => {
-    const fact = profBook?.state?.open === true ? profBook.pixel(px, py) : null;
-    const k = `${px},${py}`;
-    if (!fact && profBook?.state?.open === true && gatherHost && !_oreAsked.has(k)) {
-      clearTimeout(_oreAskTimer);
-      _oreAskTimer = setTimeout(() => {
-        if (_oreAsked.has(k)) return;
-        _oreAsked.add(k);
-        gatherHost?.askPixels([[px, py]]).then(() => again?.(), () => {});
-      }, ORE_ASK_MS);
-    }
-    const surveyed = profBook?.state?.open === true && profBook.track('mining').specs?.[100] === SURVEYOR;   // MINE-PERKS
-    return oreMapTip({ climate: maps.getClimateIndex(px, py), region: maps.getRegionIndexAt(px, py), fact, surveyed });
-  };
+  /** A bare pixel's ore card on the held map (ui/oreMapTip.js): its veins, its region's rare ones and its dungeons'. */
+  const oreMapAt = (px, py) => oreMapTip({ climate: maps.getClimateIndex(px, py), region: maps.getRegionIndexAt(px, py) });
   /** ONE construction for the map, because G5 gave it a second opener
    *  and the dependency list is long enough that two copies would
    *  drift (the ONE CONSTRUCTION SEAM rule). U61: the DOOR now forks

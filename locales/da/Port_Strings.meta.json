@@ -31149,19 +31149,9 @@
   "tr": "893d6d82b580",
   "by": "claude-in-session"
  },
- "ore.tip.both": {
-  "en": "2eb30f4d244b",
-  "tr": "2eb30f4d244b",
-  "by": "claude-in-session"
- },
  "ore.tip.deepOnly": {
   "en": "806db9dd9302",
   "tr": "646b23cd4b24",
-  "by": "claude-in-session"
- },
- "ore.tip.deepWitnessed": {
-  "en": "1437a2ed3056",
-  "tr": "ad1ce298bca7",
   "by": "claude-in-session"
  },
  "ore.tip.dungeons": {
@@ -31169,34 +31159,24 @@
   "tr": "4131ab7e48f4",
   "by": "claude-in-session"
  },
- "ore.tip.none": {
-  "en": "beffa700b3ee",
-  "tr": "a995062fdad6",
+ "ore.tip.mainSource": {
+  "en": "0f2ae5dc5ff4",
+  "tr": "cb0faca9f90e",
   "by": "claude-in-session"
  },
- "ore.tip.notYet": {
-  "en": "835972d271b4",
-  "tr": "542ab6af0260",
+ "ore.tip.rare": {
+  "en": "432fdca1c162",
+  "tr": "3e9ca9599a11",
   "by": "claude-in-session"
  },
- "ore.tip.onlyWitnessed": {
-  "en": "0665b170bf06",
-  "tr": "67231f97c62e",
-  "by": "claude-in-session"
- },
- "ore.tip.own": {
-  "en": "d67e12d5850d",
-  "tr": "756369583ef3",
+ "ore.tip.rich": {
+  "en": "09809671a402",
+  "tr": "2192911a0622",
   "by": "claude-in-session"
  },
  "ore.tip.rule": {
   "en": "3142ad83a3f4",
   "tr": "f6b4945ea7a3",
-  "by": "claude-in-session"
- },
- "ore.tip.thisLand": {
-  "en": "8ba519859ad8",
-  "tr": "440ba7a9e515",
   "by": "claude-in-session"
  },
  "ore.tip.title": {
@@ -31207,11 +31187,6 @@
  "ore.tip.veins": {
   "en": "8b2436a6546c",
   "tr": "c99285e0e005",
-  "by": "claude-in-session"
- },
- "ore.tip.witnessed": {
-  "en": "d7385ac3848d",
-  "tr": "653d676d8dea",
   "by": "claude-in-session"
  },
  "pack.pick.all": {
@@ -35815,13 +35790,13 @@
   "by": "claude-in-session"
  },
  "prof.page.how.miningGround": {
-  "en": "09e5de515a92",
-  "tr": "714ba93277b0",
+  "en": "45c04075e435",
+  "tr": "f444344e343b",
   "by": "claude-in-session"
  },
  "prof.page.how.miningSurveyor": {
-  "en": "b17579406f62",
-  "tr": "f79c4c89878e",
+  "en": "31fe29d328c2",
+  "tr": "3ce5f66ae406",
   "by": "claude-in-session"
  },
  "prof.page.how.outfitting": {
@@ -36645,8 +36620,8 @@
   "by": "claude-in-session"
  },
  "prof.page.unlocks.fishing1": {
-  "en": "d56844fde625",
-  "tr": "2e586ff4d7d5",
+  "en": "682d7b305b14",
+  "tr": "cf8004248dfb",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.herbalism1": {
@@ -37030,8 +37005,8 @@
   "by": "claude-in-session"
  },
  "prof.witness.show": {
-  "en": "fa7de7cb6de3",
-  "tr": "97da8c197828",
+  "en": "2744ae882d49",
+  "tr": "6678f97a079d",
   "by": "claude-in-session"
  },
  "prof.work.aGuild": {

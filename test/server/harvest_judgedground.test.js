@@ -1,6 +1,7 @@
 // A harvest's map pixel as the game server's judge reads it (server-account/src/pixelGround.js): the account service
-// asks the judge bound as JUDGE, refuses a claim that differs from its reading, and works witnessed ground that
-// differs from it as unconfirmed. With no judge, or one that does not answer, the witnesses decide as before.
+// asks the judge bound as JUDGE, refuses a claim that differs from its reading, and works the pixel as the judge read
+// it, whatever the witnesses say. With no judge, or one that does not answer, the ground is worked at its least worth
+// and the witnesses refuse a claim against their own reading.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -10,11 +11,11 @@ import { xpForRank } from '../../src/net/professionLaw.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 import { PIXEL_GROUND_KIND, GROUND_UNREAD } from '../../src/net/realm/groundLaw.js';
-import { JUDGE_KEY_HEADER, JUDGE_PATH } from '../../src/net/realm/actKinds.js';
+import { JUDGE_PATH } from '../../src/net/realm/actKinds.js';
 import { judgedGround, forgetJudgedGround } from '../../server-account/src/pixelGround.js';
+import { fakeJudge, judgeBound, JUDGE_KEY } from '../fakeJudge.mjs';
 
-const JUDGE_KEY = 'k'.repeat(40);
-const WAYREST = 16;
+const WAYREST = 23;
 const GLENUMBRA = 59;
 const MINER_RANK = 30;
 const WEEK_S = 7 * 86_400;
@@ -23,30 +24,12 @@ const PIXEL = { x: 300, y: 200 };
 const MOUNTAIN_WAYREST = { climate: CLIMATES.Mountain, region: WAYREST, jungle: false };
 
 /**
- * A judge that reads every pixel as `ground`, or answers `answer` instead; it throws when `down`. `asked` keeps the
- * path, key and body of each request.
- * @param {object} ground @param {{ answer?: object | null, down?: boolean }} [how]
- */
-function fakeJudge(ground, { answer = null, down = false } = {}) {
-  /** @type {Array<{ path: string, key: string | null, body: any }>} */
-  const asked = [];
-  return {
-    asked,
-    fetch: async (/** @type {Request} */ request) => {
-      asked.push({ path: new URL(request.url).pathname, key: request.headers.get(JUDGE_KEY_HEADER), body: await request.json() });
-      if (down) throw new Error('the judge is down');
-      return Response.json(answer ?? { ok: true, ...ground });
-    },
-  };
-}
-
-/**
  * The service with `judge` bound (none when null), a miner of Mining 30, and three week-old witnesses who confirmed
  * PIXEL as `witnessed` when one is given.
  * @param {any} judge @param {{ climate: number, region: number } | null} [witnessed]
  */
 async function stand(judge, witnessed = null) {
-  const service = await standService({ PROFESSIONS_OPEN: 'on', ...(judge ? { JUDGE: judge, GS_JUDGE_KEY: JUDGE_KEY } : {}) });
+  const service = await standService({ PROFESSIONS_OPEN: 'on', ...(judge ? judgeBound(judge) : {}) });
   const raw = service.env.DB._raw;
   const miner = await service.seated('Miner');
   raw.prepare("INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, 'mining', ?, NULL, NULL, ?)")
@@ -61,10 +44,14 @@ async function stand(judge, witnessed = null) {
   return { service, raw, miner };
 }
 
-/** A harvest of PIXEL's first unconfirmed vein under `claim`. @param {{ service: any, miner: any }} rig @param {{ climate: number, region: number }} claim @param {string} rid */
-async function harvest({ service, miner }, claim, rid) {
+/**
+ * A harvest of PIXEL's first vein under `claim`, the vein as it stands on ground the judge read when `judged`.
+ * @param {{ service: any, miner: any }} rig @param {{ climate: number, region: number }} claim @param {string} rid
+ * @param {boolean} [judged]
+ */
+async function harvest({ service, miner }, claim, rid, judged = false) {
   const day = utcDay(NOW);
-  const vein = veins({ ...PIXEL, day, climate: claim.climate, region: claim.region, confirmed: false })[0];
+  const vein = veins({ ...PIXEL, day, climate: claim.climate, region: claim.region, confirmed: judged })[0];
   const body = {
     character: miner.character, node: nodeKey({ kind: 'vein', ...PIXEL, day, slot: vein.slot }), kind: 'ore',
     climate: claim.climate, region: claim.region, act: { glints: 0, clean: false }, at: NOW - 2, rid,
@@ -86,7 +73,7 @@ async function atNow(body) {
 test("a claim the judge reads the same is taken, and the judge is asked at its path, with its key, for the vein's pixel", () => atNow(async () => {
   const judge = fakeJudge(MOUNTAIN_WAYREST);
   const rig = await stand(judge);
-  const { vein, answer } = await harvest(rig, MOUNTAIN_WAYREST, 'jg-000001');
+  const { vein, answer } = await harvest(rig, MOUNTAIN_WAYREST, 'jg-000001', true);
   assert.equal(answer.status, 200, JSON.stringify(answer.body));
   assert.equal(answer.body.material, vein.material);
   assert.deepEqual(judge.asked, [{ path: JUDGE_PATH, key: JUDGE_KEY, body: { k: PIXEL_GROUND_KIND, px: PIXEL.x, py: PIXEL.y } }]);
@@ -101,14 +88,14 @@ test("a claim that differs from the judge's reading is refused, even one the wit
   }
 }));
 
-test("witnessed ground that differs from the judge's reading no longer refuses an honest claim, and is worked as unconfirmed", () => atNow(async () => {
+test("witnessed ground that differs from the judge's reading no longer refuses an honest claim, and is worked as the judge read it", () => atNow(async () => {
   const rig = await stand(fakeJudge(MOUNTAIN_WAYREST), { climate: CLIMATES.Mountain, region: GLENUMBRA });
-  const { vein, answer } = await harvest(rig, MOUNTAIN_WAYREST, 'jg-000003');
+  const { vein, answer } = await harvest(rig, MOUNTAIN_WAYREST, 'jg-000003', true);
   assert.equal(answer.status, 200, JSON.stringify(answer.body));
-  assert.equal(answer.body.material, vein.material, "the unconfirmed vein's material");
+  assert.equal(answer.body.material, vein.material, "the read vein's material");
 }));
 
-test('with the judge down, or unable to read the pixel, the witnesses decide as before', () => atNow(async () => {
+test('with the judge down, or unable to read the pixel, the ground is worked at its least worth and the witnesses refuse a claim against them', () => atNow(async () => {
   for (const judge of [fakeJudge(MOUNTAIN_WAYREST, { down: true }), fakeJudge(MOUNTAIN_WAYREST, { answer: { ok: false, why: GROUND_UNREAD } }), null]) {
     const confirmedElsewhere = await stand(judge, { climate: CLIMATES.Mountain, region: GLENUMBRA });
     const refused = await harvest(confirmedElsewhere, MOUNTAIN_WAYREST, 'jg-000004');

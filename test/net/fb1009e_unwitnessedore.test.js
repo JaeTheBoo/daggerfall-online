@@ -25,23 +25,23 @@ import { MINING_GROUND_LINE } from '../../src/ui/professions/profPages.js';
 
 const DAY = 20_300;
 /** Every material a climate's veins stand over many days and pixels, by the witnesses' word. */
-const stood = (climate, confirmed, region = 21) => {   // a March: no signature beside the climate's
+const stood = (climate, confirmed, region = 21) => {   // Anticlere: a lesser home of Mithril, Platinum and Moonstone
   const out = new Set();
   for (let d = 0; d < 120; d++) for (let x = 300; x < 306; x++) for (const v of veins({ x, y: 150, day: DAY + d, climate, region, confirmed })) out.add(v.material);
   return [...out].sort();
 };
 
-test('UNWITNESSED-ORE law: a vein on ground nobody has vouched for is held to tier 3 - the Mountain stands Silver beside its Iron, the Mountain Woods its Silver beside its three; Gold, Platinum, Mithril and the signatures still wait on the witnesses', () => {
+test('UNWITNESSED-ORE law: a vein on ground the game server has not read is held to tier 3 - the Mountain stands Silver beside its Iron, the Mountain Woods its Silver beside its three; Gold and the rare ores only on read ground', () => {
   assert.equal(UNCONFIRMED_VEIN_TIER, 3);
   assert.deepEqual(stood(C.Mountain, false), ['metal:iron', 'metal:silver'], 'the field\'s mountains: Iron alone before');
   assert.deepEqual(stood(C.MountainWoods, false), ['metal:copper', 'metal:iron', 'metal:lead', 'metal:silver']);
-  assert.deepEqual(stood(C.Mountain, true), ['metal:gold', 'metal:iron', 'metal:platinum', 'metal:silver', 'ore:mithril'], 'the confirmed Mountain\'s whole table');
-  // no other climate's ground moves: none holds a tier-3 metal
+  assert.deepEqual(stood(C.Mountain, true), ['metal:gold', 'metal:iron', 'metal:platinum', 'metal:silver', 'ore:mithril', 'ore:moonstone'], 'the read Mountain\'s table and its region\'s rare ores');
+  // no other climate's unread ground stands a metal past tier 3
   for (const k of ['Woodlands', 'HauntedWoodlands', 'Swamp', 'Rainforest', 'Subtropical', 'Desert', 'Desert2']) {
     assert.deepEqual(stood(C[k], false), [...VEIN_TABLES[C[k]]].filter((m) => !/silver|gold|platinum|mithril|ebony/.test(m)).sort(), `${k} as it was`);
   }
-  // a signature region (Wayrest's Mithril) takes no signature unconfirmed
-  for (let d = 0; d < 40; d++) assert.ok(veins({ x: 400, y: 150, day: DAY + d, climate: C.Mountain, region: 23, confirmed: false }).every((v) => !v.signature && v.tier <= 3));
+  // Wayrest, Orichalcum's main source, stands none of it unread
+  for (let d = 0; d < 40; d++) assert.ok(veins({ x: 400, y: 150, day: DAY + d, climate: C.Mountain, region: 23, confirmed: false }).every((v) => !v.regional && v.tier <= 3));
 });
 
 test('UNWITNESSED-ORE law: the one cap is the surface\'s alone - DEEP-OPEN: an unconfirmed deep vein draws its whole table, where it was Silver; the herbs and the trees keep theirs (2); the Court asks what the ground stands', () => {
@@ -57,12 +57,11 @@ test('UNWITNESSED-ORE law: the one cap is the surface\'s alone - DEEP-OPEN: an u
   assert.ok(un.includes('metal:silver'), 'the Court may ask the Silver the vein stands');
   assert.ok(!un.includes('metal:gold') && !un.includes('ore:orichalcum'));
   const src = readFileSync(new URL('../../src/net/nodeLaw.js', import.meta.url), 'utf8');
-  // PIN MOVED (MINE-PERKS, Professions-Arc 43): the vein's cap is lifted for a Surveyor's own vein too (`confirmed || surveyed`);
-  // PIN MOVED (DEEP-OPEN): and the deep vein reads it no more
-  assert.equal(src.match(/confirmed(?: \|\| surveyed)? \? 7 : UNCONFIRMED_VEIN_TIER\)/g)?.length, 2, 'the vein and the Court read the one cap');
+  // the deep vein reads it no more, nor a Surveyor's own vein
+  assert.equal(src.match(/(?:confirmed|read) \? 7 : UNCONFIRMED_VEIN_TIER[,)]/g)?.length, 2, 'the vein and the Court read the one cap');
 });
 
-test('UNWITNESSED-ORE service: an unconfirmed Mountain pixel\'s Silver vein is mined - the law\'s Silver into the Stores at tier 3\'s XP, no gem, no signature - and its Gold is no vein there', async () => {
+test('UNWITNESSED-ORE service: an unread Mountain pixel\'s Silver vein is mined - the law\'s Silver into the Stores at tier 3\'s XP, no gem, no rare ore - and its Gold is no vein there', async () => {
   const realNow = Date.now;
   const now = utcDay(T0) * 86_400 + 4 * 3600;
   Date.now = () => now * 1000;
@@ -91,8 +90,8 @@ test('UNWITNESSED-ORE service: an unconfirmed Mountain pixel\'s Silver vein is m
   } finally { Date.now = realNow; }
 });
 
-test('UNWITNESSED-ORE page: the Mining page says what the ground holds on anyone\'s word and what waits on three players', () => {
-  assert.match(MINING_GROUND_LINE, /^Veins hold Silver at most until three different players, each with an account at least a week old, have gathered on that ground\. Then Gold, Platinum and Mithril in the mountains, and the region's own ore, can appear/);   // VOICE1 (PIN MOVED): the same law in plain words
+test('UNWITNESSED-ORE page: the Mining page says veins hold their climate\'s metals everywhere, and the rare ores only in their lands', () => {
+  assert.match(MINING_GROUND_LINE, /^Veins hold their climate's metals everywhere\. Rare ores appear only in the lands known for them\./);
   const src = readFileSync(new URL('../../src/ui/professions/profPages.js', import.meta.url), 'utf8');
   assert.match(src, /if \(GATHER_HOW\[_sel\]\) pane\.append\(el\('p', 'px-note', gatherHow\(_sel\)\)\);[^\n]*\n\s+if \(_sel === 'mining'\) pane\.append\(el\('p', 'px-note', miningGroundLine\(\)\)\);/);
 });

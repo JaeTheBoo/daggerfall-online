@@ -32,17 +32,10 @@ import {
   CRAFT_XP_PER_TIER,
 } from '../../net/recipeLaw.js';
 import { POTIONS, brewXp, DISENCHANT_XP } from '../../net/alchemyLaw.js';
-import {
-  material,
-  VEIN_TABLES,
-  dungeonVeinTable,
-  regionSignature,
-  WOOD_TABLES,
-  RARE_WOODS,
-  PINE_WOOD,
-} from '../../net/nodeLaw.js';
+import { material, VEIN_TABLES, dungeonVeinTable, WOOD_TABLES, PINE_WOOD } from '../../net/nodeLaw.js';
+import { REGIONAL_MATERIALS } from '../../net/regionalNodes.js';
 import { MOTHERLODE_TIER } from '../../net/motherlodeLaw.js';
-import { CLIMATES, REGION_NAMES } from '../../formats/mapsTables.js';
+import { CLIMATES } from '../../formats/mapsTables.js';
 import { t, intlLocale } from '../../systems/textManager.js';
 
 /** The track each station raises, keyed as profPages.js STATION_TILES. */
@@ -63,19 +56,20 @@ export const STATION_TRACKS = Object.freeze({
 export const CRAFT_TRACKS = Object.freeze(PROFESSIONS.filter((p) => p.kind === 'crafting').map((p) => p.id));
 
 const tableTop = (/** @type {string[]} */ keys) => Math.max(0, ...keys.map((k) => material(k)?.tier ?? 0));
-/** AUDIT HORIZONTAL A1: the highest grade each gathering act's own table holds - every climate's veins, a dungeon's, a
- *  region's signature ore and a Motherlode; every wood, rare ones too; every hide. "What raises" named the rank's top
- *  grade, which no vein, tree or hide stands at past 6. */
+/** The regional materials of one node kind (regionalNodes.js). @param {'vein' | 'tree'} kind */
+const regionalKeys = (kind) => REGIONAL_MATERIALS.filter((entry) => entry.kind === kind).map((entry) => entry.material);
+/** The highest grade each gathering act's own table holds - every climate's veins, a dungeon's, the regions' rare ores
+ *  and a Motherlode; every wood, the regions' rare ones too; every hide - so "What raises" names no grade past them. */
 export const GATHER_TOPS = Object.freeze({
   mining: Math.max(
     MOTHERLODE_TIER,
     tableTop([
       ...Object.values(VEIN_TABLES).flat(),
       ...Object.values(CLIMATES).flatMap(dungeonVeinTable),
-      ...REGION_NAMES.map((_, r) => regionSignature(r)?.ore ?? ''),
+      ...regionalKeys('vein'),
     ]),
   ),
-  logging: tableTop([...Object.values(WOOD_TABLES).flat(), ...Object.values(RARE_WOODS), PINE_WOOD]),
+  logging: tableTop([...Object.values(WOOD_TABLES).flat(), ...regionalKeys('tree'), PINE_WOOD]),
   hunting: Math.max(0, ...HIDES.map((h) => h.tier)),
 });
 /** AUDIT HORIZONTAL A1: the highest grade a station's patterns (`professions` the recipes') the rank opens - the loom's

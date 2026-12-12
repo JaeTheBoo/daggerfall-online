@@ -163,9 +163,9 @@
     ]
   },
   {
-    "name": "PROF1-18-unconfirmed-shows-rare",
+    "name": "PROF1-18-rare-herb-anywhere",
     "file": "src/net/nodeLaw.js",
-    "old": "drawTier(unit('herb', x, y, day, slot, 3), confirmed ? HERB_TIERS : 2);",
+    "old": "drawTier(unit('herb', x, y, day, slot, 3), BASE_HERB_TIERS);",
     "new": "drawTier(unit('herb', x, y, day, slot, 3), HERB_TIERS);",
     "tests": [
       "test/systems/foraging/prof1_law.test.js"
@@ -220,8 +220,8 @@
   {
     "name": "PROF1-24-unconfirmed-ground-asks-rares",
     "file": "src/net/nodeLaw.js",
-    "old": "    const upTo = p.confirmed ? HERB_TIERS : 2;",
-    "new": "    const upTo = HERB_TIERS;",
+    "old": "    if (read) homeHerbs(p.climate, region).forEach(addHerb);",
+    "new": "    homeHerbs(p.climate, region).forEach(addHerb);",
     "tests": [
       "test/systems/foraging/prof1_law.test.js",
       "test/net/prof1_service.test.js"

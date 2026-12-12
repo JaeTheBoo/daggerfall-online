@@ -50,17 +50,17 @@
   {
     "name": "PROF2-6-unconfirmed-any-tier",
     "file": "src/net/nodeLaw.js",
-    "old": "  const d = drawFromTable(table, unit('vein', x, y, day, slot, 3), unit('vein', x, y, day, slot, 4), confirmed || surveyed ? 7 : UNCONFIRMED_VEIN_TIER);",
-    "new": "  const d = drawFromTable(table, unit('vein', x, y, day, slot, 3), unit('vein', x, y, day, slot, 4), 7);",
+    "old": "confirmed ? 7 : UNCONFIRMED_VEIN_TIER, SURFACE_WEIGHT_SCALE);",
+    "new": "7, SURFACE_WEIGHT_SCALE);",
     "tests": [
       "test/net/prof2_law.test.js"
     ]
   },
   {
-    "name": "PROF2-7-signature-unconfirmed",
+    "name": "PROF2-7-rare-ore-unread",
     "file": "src/net/nodeLaw.js",
-    "old": "const signatureOres = (region, confirmed) => (confirmed && region !== null ?",
-    "new": "const signatureOres = (region, confirmed) => (region !== null ?",
+    "old": "const found = confirmed ? regionalFind('vein', { x, y, day, slot, climate, region, surveyed }) : null;",
+    "new": "const found = regionalFind('vein', { x, y, day, slot, climate, region, surveyed });",
     "tests": [
       "test/net/prof2_law.test.js",
       "test/net/prof2_client.test.js"
@@ -68,12 +68,13 @@
     "note": "RE-AIMED (WW-C1, bible/03-World/World-Wide.md WW-C): the signature on unconfirmed ground - signatureOres, read by nodeSlots and vein."
   },
   {
-    "name": "PROF2-8-daggerfall-one-moonstone",
-    "file": "src/net/nodeLaw.js",
-    "old": "  if (k === 'daggerfall') return sig('ore:moonstone', 2);",
-    "new": "  if (k === 'daggerfall') return sig('ore:moonstone', 1);",
+    "name": "PROF2-8-tier-four-one-in-five",
+    "file": "src/net/regionalNodes.js",
+    "old": "export const REGIONAL_TIER_CHANCE = Object.freeze({ 4: 1 / 10,",
+    "new": "export const REGIONAL_TIER_CHANCE = Object.freeze({ 4: 1 / 5,",
     "tests": [
-      "test/net/prof2_law.test.js"
+      "test/net/prof2_law.test.js",
+      "test/net/regionalnodes.test.js"
     ],
     "note": "RE-AIMED (WW-C1, bible/03-World/World-Wide.md WW-C): Daggerfall's one Moonstone - the signature names each slot's ore now (`ores`)."
   },
@@ -647,7 +648,7 @@
   {
     "name": "DEEP-OPEN-the-page-says-silver",
     "file": "src/ui/professions/profPages.js",
-    "old": "Deep veins in dungeons can hold any of their ores, Dwarven Scrap and Adamantium among them, in any dungeon; only a woodland dungeon\\'s Moonstone waits for three players to gather in it.",
+    "old": "Deep veins in dungeons hold any of their ores.",
     "new": "Deep veins in dungeons hold Silver anywhere.",
     "tests": [
       "test/net/deepopen.test.js"

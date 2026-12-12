@@ -2,7 +2,7 @@
 // AUDIT FOUND IT, through the real Worker over node:sqlite (test/accountDb.mjs): a node taken once whatever its
 // spelling; the day's harvests bounded an account as well as a character (RETIRED by CAP-OFF - neither is bounded now,
 // the pin turned to say so); the dungeons nobody vouched for four veins a
-// day; a dissent on confirmed ground written down; a signature's own slot; a region's ground by its pixels' facts;
+// day; a dissent on confirmed ground written down; a rare ore one of a vein's draws; a region's ground by its pixels' facts;
 // the XP answered as credited; a paid change of specialisation one track's, asked as the client saw it; a free one
 // answered again after the switch; Motherlode Sense refused; a writ's same-id race and a writ one filled oneself.
 // Each pin failed on the code before its fix. bible/06-Systems/Online-Arc.md AUDIT 29.
@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { standService, T0 } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { veins, nodeCount, nodeKey, dveinKey, herbPatches, witnessedFact } from '../../src/net/nodeLaw.js';
 import { xpForRank, PROF_XP_MAX, DEEP_UNCONFIRMED_PER_DAY, RESPEC } from '../../src/net/professionLaw.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
@@ -173,17 +174,26 @@ test('AUDIT 29 A11: a region\'s ground is its pixels\' facts over EVERY report -
   assert.equal((await s.call('/v1/writs/list', { character: mac.character, region: ANTICLERE }, mac.secret)).body.writs.length, 6);
 });
 
-test('AUDIT 29 A6: a confirmed pixel\'s signature is a slot of its own, after the climate\'s - taken by the service; no such slot unconfirmed', async () => {
-  const s = await stand();
-  await confirmPixel(s, 540, 200, MOUNTAIN, WAYREST);
+test('AUDIT 29 A6: on ground the judge read, a rare ore is one of the climate\'s veins, taken by the service; no slot past the count, read or not', async () => {
+  const s = await stand(judgeBound(fakeJudge({ climate: MOUNTAIN, region: WAYREST, jungle: false })));
   const mac = await s.seated('Mac');
   s.setXp(mac, xpForRank(100));
   const n = nodeCount(MOUNTAIN, 'vein');
-  const r = await s.call('/v1/prof/harvest', ore(mac, nodeKey({ kind: 'vein', x: 540, y: 200, day: today(), slot: n }), MOUNTAIN, WAYREST), mac.secret);
+  let rare = null;
+  for (let x = 300; x < 900 && !rare; x++) {
+    const found = veins({ x, y: 200, day: today(), climate: MOUNTAIN, region: WAYREST, confirmed: true }).find((v) => v.regional);
+    if (found) rare = { x, ...found };
+  }
+  assert.ok(rare && rare.slot < n, 'a rare ore stands in one of the climate\'s slots');
+  const r = await s.call('/v1/prof/harvest', ore(mac, nodeKey({ kind: 'vein', x: rare.x, y: 200, day: today(), slot: rare.slot }), MOUNTAIN, WAYREST), mac.secret);
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(r.body.material, 'ore:mithril');
-  const u = await s.call('/v1/prof/harvest', ore(mac, nodeKey({ kind: 'vein', x: 560, y: 200, day: today(), slot: n }), MOUNTAIN, WAYREST), mac.secret);
-  assert.deepEqual(u.body, { error: 'bad-node' }, 'an unconfirmed pixel holds no signature slot');
+  assert.equal(r.body.material, rare.material);
+  const past = await s.call('/v1/prof/harvest', ore(mac, nodeKey({ kind: 'vein', x: 560, y: 200, day: today(), slot: n }), MOUNTAIN, WAYREST), mac.secret);
+  assert.deepEqual(past.body, { error: 'bad-node' }, 'no slot past the count');
+  const unread = await stand();
+  const miner = await unread.seated('Mac');
+  const u = await unread.call('/v1/prof/harvest', ore(miner, nodeKey({ kind: 'vein', x: 560, y: 200, day: today(), slot: n }), MOUNTAIN, WAYREST), miner.secret);
+  assert.deepEqual(u.body, { error: 'bad-node' }, 'nor on ground no judge read');
 });
 
 // ─── THE XP, AS CREDITED ─────────────────────────────────────────────

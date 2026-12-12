@@ -11,12 +11,13 @@ import {
   smeltXp, smeltOrigin, craftXpCap, xpForRank, professionOfFamily, ICON_LODESTONE, ICON_IRON,
 } from '../../src/net/professionLaw.js';
 import {
-  VEIN_TABLES, DUNGEON_VEINS, dungeonVeinTable, regionSignature, drawFromTable, vein, veins, boulder, boulders, dungeonVein,
+  VEIN_TABLES, DUNGEON_VEINS, dungeonVeinTable, drawFromTable, vein, veins, boulder, boulders, dungeonVein,
   dungeonVeins, dungeonVeinCount, DUNGEON_VEINS_MAX, dveinKey, parseNodeKey, dungeonOk, DUNGEON_ID_MAX, VEIN_GEMS, gemOf,
   DUNGEON_GEM, VEIN_YIELD, BOULDER_YIELD, veinYield, boulderYield, material, regionWritTable, courtWrits, nodeCount, veinGem,
   MARCH_REGIONS, NODE_TIER_WEIGHTS, UNCONFIRMED_VEIN_TIER,
 } from '../../src/net/nodeLaw.js';
-import { CLIMATES, REGION_NAMES } from '../../src/formats/mapsTables.js';
+import { CLIMATES, REGION_NAMES, regionOfTheatre } from '../../src/formats/mapsTables.js';
+import { regionalDraws } from '../../src/net/regionalNodes.js';
 import { GROUP_TEMPLATE_INDICES } from '../../src/systems/item/itemTemplatesData.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 import { SEASONS } from '../../src/systems/gameDate.js';
@@ -89,16 +90,16 @@ test('PROF2 law: the act - 4 / 5 / 7 strikes by tier, the glint 1.2 s (2 s at Ma
   assert.equal(pickAxeBand({ intelligence: 39, agility: 40 }), actBand(39), 'C#\'s integer average: 79 / 2 is 39');
 });
 
-test('PROF2 law: the veins\' tables are PROF0 4.1\'s; a vein\'s tier is drawn over its table\'s tiers by the nodes\' weights, held to UNCONFIRMED_VEIN_TIER (3) unconfirmed', () => {
+test('PROF2 law: the veins\' tables are each climate\'s common metals, the rare ores apart; a vein\'s tier is drawn over its table\'s tiers by the nodes\' weights, held to UNCONFIRMED_VEIN_TIER (3) unconfirmed', () => {
   const keys = (c) => [...VEIN_TABLES[c]];
   assert.deepEqual(keys(C.Woodlands), ['metal:iron', 'metal:copper', 'metal:tin', 'metal:lodestone']);
   assert.deepEqual(keys(C.MountainWoods), ['metal:iron', 'metal:copper', 'metal:silver', 'metal:lead']);
-  assert.deepEqual(keys(C.Mountain), ['metal:iron', 'metal:silver', 'metal:gold', 'metal:platinum', 'ore:mithril']);
+  assert.deepEqual(keys(C.Mountain), ['metal:iron', 'metal:silver', 'metal:gold']);
   assert.deepEqual(keys(C.HauntedWoodlands), ['metal:iron', 'metal:lead', 'metal:mercury']);
   assert.deepEqual(keys(C.Swamp), ['metal:iron', 'metal:mercury', 'metal:sulphur']);
   assert.deepEqual(keys(C.Rainforest), ['metal:iron', 'metal:copper', 'metal:gold']);
   assert.deepEqual(keys(C.Subtropical), ['metal:iron', 'metal:copper', 'metal:tin', 'metal:sulphur']);
-  assert.deepEqual(keys(C.Desert), ['metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold', 'ore:ebony']);
+  assert.deepEqual(keys(C.Desert), ['metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold']);
   assert.deepEqual(keys(C.Desert2), keys(C.Desert));
   assert.equal(VEIN_TABLES[C.Ocean], undefined);
   // the draw: Woodlands' tiers are 1 (40) and 2 (25) - u under 40/65 draws tier 1
@@ -106,7 +107,7 @@ test('PROF2 law: the veins\' tables are PROF0 4.1\'s; a vein\'s tier is drawn ov
   assert.equal(drawFromTable(VEIN_TABLES[C.Woodlands], 0.62, 0).tier, 2);
   assert.equal(drawFromTable(VEIN_TABLES[C.Woodlands], 0.62, 0).material, 'metal:lodestone');
   assert.deepEqual([0, 0.34, 0.67].map((v) => drawFromTable(VEIN_TABLES[C.Woodlands], 0, v).material), ['metal:iron', 'metal:copper', 'metal:tin'], 'a tier\'s metals evenly');
-  assert.equal(drawFromTable(VEIN_TABLES[C.Mountain], 0.999, 0.999).tier, 5, 'the Mountain\'s highest');
+  assert.equal(drawFromTable(VEIN_TABLES[C.Mountain], 0.999, 0.999).tier, 4, 'the Mountain\'s highest: Gold');
   assert.equal(drawFromTable(VEIN_TABLES[C.Mountain], 0.999, 0.999, 2).tier, 1, 'held to 2: the Mountain has only Iron there');
   assert.deepEqual(NODE_TIER_WEIGHTS, [40, 25, 15, 10, 6, 4]);
   // over many days, an unconfirmed Mountain pixel yields Iron and Silver - PIN MOVED (UNWITNESSED-ORE, FIELD BUGS
@@ -117,35 +118,36 @@ test('PROF2 law: the veins\' tables are PROF0 4.1\'s; a vein\'s tier is drawn ov
     for (const v of veins({ x: 400, y: 150, day: DAY + d, climate: C.Mountain, region: 7, confirmed: true })) seenC.add(v.tier);
   }
   assert.deepEqual([...seen].sort(), ['metal:iron', 'metal:silver']);
-  assert.ok(seenC.has(3) && seenC.has(4) && seenC.has(5), 'Silver, Gold, Platinum and Mithril come to the confirmed');
+  assert.ok(seenC.has(3) && seenC.has(4) && seenC.has(5), 'Silver, Gold and the rare Platinum and Mithril come to read ground');
   assert.equal(veins({ x: 400, y: 150, day: DAY, climate: C.Mountain, region: 7 }).length, nodeCount(C.Mountain, 'vein'));
   assert.ok(vein({ x: 400, y: 150, day: DAY, slot: 11, climate: C.Mountain }), 'PIN MOVED (MORE-NODES): the Mountain\'s twelve');
   assert.equal(vein({ x: 400, y: 150, day: DAY, slot: 12, climate: C.Mountain }), null, 'past the count');
 });
 
-test('PROF2 law: the signatures by kingdom (PROF0 4.7) - on a confirmed pixel, Daggerfall\'s Moonstone two veins, the others one, beside the climate\'s (AUDIT 29 A6); never unconfirmed', () => {
-  // PIN MOVED (WW-C1, bible/03-World/World-Wide.md WW-C): a signature names the ore of each of its slots (`ores`) - a crown's
-  // its one ore, Cyrodiil's every province's (test/world/worldWide/wwc1_ground.test.js)
-  const signature = (r) => { const g = regionSignature(r); if (g) assert.deepEqual(g.ores, Array(g.slots).fill(g.ore), `${r}: one ore, each slot`); return g && { ore: g.ore, slots: g.slots }; };
-  assert.deepEqual(signature(17), { ore: 'ore:moonstone', slots: 2 });
-  assert.deepEqual(signature(23), { ore: 'ore:mithril', slots: 1 });
-  assert.deepEqual(signature(0), { ore: 'ore:ebony', slots: 1 });
-  assert.deepEqual([signature(26), signature(16)], [{ ore: 'ore:orichalcum', slots: 1 }, { ore: 'ore:orichalcum', slots: 1 }]);
-  assert.deepEqual(signature(9), { ore: 'ore:adamantium', slots: 1 });
-  assert.equal(regionSignature(21), null, 'a March: its +25%, no signature');
-  assert.equal(regionSignature(31), null);
-  const at = (region, confirmed, climate = C.Woodlands) => veins({ x: 300, y: 200, day: DAY, climate, region, confirmed });
-  assert.deepEqual(at(17, true).map((v) => v.signature), [false, false, false, false, true, true], 'the Woodlands\' four (PIN MOVED, MORE-NODES), then Daggerfall\'s two');
-  assert.deepEqual(at(17, true).filter((v) => v.signature).map((v) => v.material), ['ore:moonstone', 'ore:moonstone']);
-  assert.deepEqual(at(23, true, C.Mountain).map((v) => v.signature), [...Array(12).fill(false), true]);
-  assert.equal(at(23, true, C.Mountain)[12].material, 'ore:mithril');
-  assert.ok(at(17, false).every((v) => !v.signature && v.tier <= UNCONFIRMED_VEIN_TIER), 'unconfirmed: the ordinary veins alone');
-  assert.equal(at(17, false).length, 4);
-  const swamp = veins({ x: 300, y: 200, day: DAY, climate: C.Swamp, region: 17, confirmed: true });
-  assert.deepEqual(swamp.map((v) => v.signature), [false, false, true, true], 'a Swamp pixel\'s two veins kept (MORE-NODES), and the two Moonstones');
-  // Orichalcum grows nowhere else on the Bay: no climate's table and no other region's signature holds it (WW-C1: past it Skyrim's own, and Cyrodiil's)
+test('PROF2 law: the rare ores (regionalNodes.js) - on read ground a vein rolls its region\'s rare ores before its climate\'s table, in the climate\'s own slots; never on unread ground; Orichalcum in no climate\'s table', () => {
+  /** The rare ores a pixel of `region` stands over 200 days, and the highest slot one stood in. */
+  const rareOver = (region, climate, confirmed = true) => {
+    const seen = new Set();
+    let highestSlot = -1;
+    for (let d = 0; d < 200; d++) {
+      for (const v of veins({ x: 300, y: 200, day: DAY + d, climate, region, confirmed })) {
+        if (!v.regional) continue;
+        seen.add(v.material);
+        highestSlot = Math.max(highestSlot, v.slot);
+      }
+    }
+    return { ores: [...seen].sort(), highestSlot };
+  };
+  const daggerfall = rareOver(17, C.Woodlands);
+  assert.deepEqual(daggerfall.ores, ['ore:mithril', 'ore:moonstone'], 'the Bay\'s lesser Mithril and everywhere\'s Moonstone');
+  assert.ok(daggerfall.highestSlot < nodeCount(C.Woodlands, 'vein'), 'in the Woodlands\' own four');
+  assert.deepEqual(rareOver(23, C.Mountain).ores, ['metal:platinum', 'ore:mithril', 'ore:moonstone', 'ore:orichalcum'], 'Wayrest: Orichalcum\'s main source');
+  assert.deepEqual(rareOver(17, C.Woodlands, false).ores, [], 'unread: no rare ore');
+  assert.ok(veins({ x: 300, y: 200, day: DAY, climate: C.Woodlands, region: 17, confirmed: false }).every((v) => v.tier <= UNCONFIRMED_VEIN_TIER));
+  // Orichalcum grows nowhere but its homes: Wayrest, the Orsinium Area, the Wrothgarian Mountains and Skyrim
   assert.ok(Object.values(VEIN_TABLES).every((t) => !t.includes('ore:orichalcum')));
-  assert.ok(Array.from({ length: 62 }, (_, r) => r).filter((r) => regionSignature(r)?.ore === 'ore:orichalcum').every((r) => r === 26 || r === 16));
+  const homes = REGION_NAMES.map((_, r) => r).filter((r) => regionalDraws('vein', C.Mountain, r).some((d) => d.material === 'ore:orichalcum'));
+  assert.deepEqual(homes, [16, 23, 26, regionOfTheatre(3)]);
 });
 
 test('PROF2 law: the boulders - the climate\'s count a day, tier 1, Rough Stone; the dungeon veins 1-4 a day, tiers 3-6, a dungeon\'s own id', () => {
@@ -250,14 +252,14 @@ test('PROF2 law: smelting (PROF0 4.1) - two of a raw metal an ingot, Steel and B
   assert.equal(craftXpCap('jewelcrafting', { smithing: 70, provisioning: 60 }), xpForRank(100), 'a discipline is its craft\'s track: Smithing\'s own rank is Jewelcrafting\'s');   // PIN MOVED (CRAFT3): the profession asked maps through trackOf
 });
 
-test('PROF2 law: the Court writs ask metal and stone too - the ground\'s veins (tiers 1-3 unconfirmed, UNWITNESSED-ORE), its region\'s signature on a confirmed pixel, Rough Stone where boulders stand; never an ingot, Cut Stone or a gem', () => {
+test('PROF2 law: the Court writs ask metal and stone too - the ground\'s veins (tiers 1-3 unread, UNWITNESSED-ORE), its region\'s rare ores on a read pixel, Rough Stone where boulders stand; never an ingot, Cut Stone or a gem', () => {
   const un = regionWritTable(23, [{ climate: C.Mountain, confirmed: false }], SEASONS.Summer).map((m) => m.material);
   assert.ok(un.includes('metal:iron') && un.includes('stone:rough'));
   assert.ok(un.includes('metal:silver') && !un.includes('metal:gold') && !un.includes('ore:mithril'), 'unconfirmed: tiers 1-3 only - the Silver the vein stands (UNWITNESSED-ORE)');
   const conf = regionWritTable(23, [{ climate: C.Mountain, confirmed: true }], SEASONS.Summer);
   const keys = conf.map((m) => m.material);
   assert.ok(['metal:silver', 'metal:gold', 'metal:platinum', 'ore:mithril'].every((k) => keys.includes(k)));
-  assert.ok(regionWritTable(17, [{ climate: C.Woodlands, confirmed: true }], SEASONS.Summer).some((m) => m.material === 'ore:moonstone'), 'Daggerfall\'s Moonstone');
+  assert.ok(regionWritTable(17, [{ climate: C.Woodlands, confirmed: true }], SEASONS.Summer).some((m) => m.material === 'ore:moonstone'), 'Moonstone, a lesser home everywhere');
   assert.ok(!regionWritTable(17, [{ climate: C.Woodlands, confirmed: false }], SEASONS.Summer).some((m) => m.material === 'ore:moonstone'));
   assert.ok(!regionWritTable(17, [{ climate: C.Swamp, confirmed: true }], SEASONS.Summer).some((m) => m.material === 'stone:rough'), 'no boulders in a Swamp');
   assert.ok(keys.every((k) => !/^(ingot|gem):|^stone:cut$/.test(k)));

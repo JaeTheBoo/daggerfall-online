@@ -11789,19 +11789,9 @@
   "tr": "6bf464374ecd",
   "by": "claude-in-session"
  },
- "ore.tip.both": {
-  "en": "2eb30f4d244b",
-  "tr": "2eb30f4d244b",
-  "by": "claude-in-session"
- },
  "ore.tip.deepOnly": {
   "en": "806db9dd9302",
   "tr": "ea961c052f66",
-  "by": "claude-in-session"
- },
- "ore.tip.deepWitnessed": {
-  "en": "1437a2ed3056",
-  "tr": "1135bbfad24c",
   "by": "claude-in-session"
  },
  "ore.tip.dungeons": {
@@ -11809,34 +11799,9 @@
   "tr": "8d189bd30b43",
   "by": "claude-in-session"
  },
- "ore.tip.none": {
-  "en": "beffa700b3ee",
-  "tr": "53261796b6c6",
-  "by": "claude-in-session"
- },
- "ore.tip.notYet": {
-  "en": "835972d271b4",
-  "tr": "1747395bfc1d",
-  "by": "claude-in-session"
- },
- "ore.tip.onlyWitnessed": {
-  "en": "0665b170bf06",
-  "tr": "6cd421e4265e",
-  "by": "claude-in-session"
- },
- "ore.tip.own": {
-  "en": "d67e12d5850d",
-  "tr": "756369583ef3",
-  "by": "claude-in-session"
- },
  "ore.tip.rule": {
   "en": "3142ad83a3f4",
   "tr": "c54e14dfcac5",
-  "by": "claude-in-session"
- },
- "ore.tip.thisLand": {
-  "en": "8ba519859ad8",
-  "tr": "5022e00249c3",
   "by": "claude-in-session"
  },
  "ore.tip.title": {
@@ -11847,11 +11812,6 @@
  "ore.tip.veins": {
   "en": "8b2436a6546c",
   "tr": "0d963ebb0b29",
-  "by": "claude-in-session"
- },
- "ore.tip.witnessed": {
-  "en": "d7385ac3848d",
-  "tr": "7d8d5d6a78a3",
   "by": "claude-in-session"
  },
  "party.travel.followOnceAble": {
