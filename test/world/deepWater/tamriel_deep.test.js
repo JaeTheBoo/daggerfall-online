@@ -205,5 +205,5 @@ test('TAMRIEL-DEEP (ARENA2): on the lore land the Topal Bay is carved to the pla
   assert.ok(TAMRIEL_CELL_PX >= 16);
   assert.ok(inFrame(b.frame, 1590, 1555));
   assert.ok(all(1489, 957), 'the Waterfront canal');
-  assert.ok(all(1429, 828) && all(1540, 1040), 'Lake Rumare\'s ring and the Niben');
+  assert.ok(all(1511, 934) && all(1520, 1037), 'Lake Rumare\'s ring and the Niben');
 });

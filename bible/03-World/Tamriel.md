@@ -47,7 +47,9 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   carves it to sea along `LORE_NIBEN`: a channel three cells wide from the lake below the city to the Niben Bay, and
   from the bay down to the Topal Bay. The course runs through the centres of its map squares, and each of those squares
   is sea on the trace's square grid, so the sea lanes find the river too. Ships sail from the open sea up the Niben to
-  the Imperial City's Waterfront canal, and its packets run to the Niben Bay, Leyawiin and the Topal Bay.
+  the Imperial City's Waterfront canal, and its packets run to the Niben Bay, Leyawiin and the Topal Bay. A lake is
+  water the open sea cannot reach through the trace's fine cells, so a strait narrower than a square, like Lake
+  Rumare's ring round the city's isle, still joins the sea.
 - **The held map** (`src/ui/heldMap.js`, `src/ui/tamrielInk.js`). The enhanced world sheet zooms out past the Bay onto
   the continent; a hover names the province, capital or sea. A place is inked on the pixel the world stands it on
   (`arenaInkCities`), so its mark, the pointer a press puts down and the journey agree. A port's own point can lie far

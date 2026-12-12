@@ -194,7 +194,7 @@ test('BAY-LEFT-MAPS C11 THE TELEPORT CARD\'S PROVINCE: a bare pixel past the Bay
 const ARENA2 = process.env.ARENA2_PATH ?? '';
 const HAS = !!ARENA2 && ['MAPS.BSA', 'WOODS.WLD', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 
-test('BAY-LEFT-MAPS C9 x C11 on the lore land: every one of the registry\'s 303 names past the Bay is in the find box\'s rows; a city\'s port is the registry\'s word for it; Solitude a port and found under the Ports filter, Whiterun neither', { skip: !HAS && 'no ARENA2_PATH' }, async () => {
+test('BAY-LEFT-MAPS C9 x C11 on the lore land: every one of the registry\'s 304 names past the Bay is in the find box\'s rows; a city\'s port is the registry\'s word for it; Solitude a port and found under the Ports filter, Whiterun neither', { skip: !HAS && 'no ARENA2_PATH' }, async () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
   const { installLoreWorld } = await import('../loreWorld.mjs');
   const { MapsFile } = await import('../../src/formats/mapsFile.js');
@@ -212,7 +212,7 @@ test('BAY-LEFT-MAPS C9 x C11 on the lore land: every one of the registry\'s 303 
   const ink = tamrielInkFor(null);
   const rows = tamrielFindRows(ink);
   const found = new Set(rows.map((r) => r.name)), names = new Set(registry.map((r) => r.name));
-  assert.equal(names.size, 303);   // the lore land's places, the capitals' slices among them
+  assert.equal(names.size, 304);   // the lore land's places, the capitals' slices among them
   assert.deepEqual([...names].filter((n) => !found.has(n)), [], 'every name past the Bay found');
   // a city's port is the registry's word: an Arena place's own row (a lore capital that is none of the capitals that stand,
   // Hegathe's, its own too), a standing capital its harbour slice's

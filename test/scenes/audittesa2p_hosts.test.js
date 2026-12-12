@@ -124,9 +124,9 @@ test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the lore land, at the p
   places.register('tesa', arenaPixels().stood.map((p) => ({ mapId: arenaPlaceId(p), name: p.name, px: p.bx, py: p.by, type: ARENA_TEMPLATE_KINDS[p.kind].type, port: !!p.port })));
   const ports = createWorldPorts({ places, openSea: (x, y) => water(x, y) && !pastBayLakeAt(x, y) });
   const lanes = laneNetwork(ports.list(), lw.open, BEYOND_LANE_MAX_PX, true);   // PIN MOVED (SEA-SQUARE): the host's roomiest roadsteads
-  assert.equal(ports.list().length, 50);   // every port the lore land stands has a roadstead
+  assert.equal(ports.list().length, 53);   // every port the lore land stands has a roadstead
   assert.ok(ports.list().every((p) => p.region === regionOfTheatre(p.theatre) && p.region >= 62), 'a port\'s region its province\'s (WW-R)');
-  assert.equal(lanes.length, 55);
+  assert.equal(lanes.length, 58);
   const t0 = performance.now();
   const ways = lanes.map((l) => beyondLaneWay(l, lw.openNative));
   const ms = performance.now() - t0;

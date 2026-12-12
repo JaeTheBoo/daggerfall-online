@@ -132,7 +132,7 @@ test('PITS-WORLD with ARENA2: over the lore land and the continent\'s carved sea
     // online, Cyrodiil's water about the Imperial City stands its pits as any sea's: no zone holds them back
     globalThis.location = /** @type {any} */ ({ search: '?online=1' });
     const lake = { built: 0, rejected: {} };
-    for (let y = 808; y < 848; y++) for (let x = 1409; x < 1449; x++) {
+    for (let y = 902; y < 942; y++) for (let x = 1509; x < 1549; x++) {
       if (!isPitPixel(x, y, 0.5)) continue;
       const d = real.stand(x, y);
       if (d === 'built' || d === 'built:flattened') lake.built++;

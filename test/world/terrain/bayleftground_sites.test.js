@@ -277,7 +277,7 @@ test('BAY-LEFT-GROUND D1 the world host wires it: the table made beside the plac
   assert.ok(w.indexOf('const beyondSites = createLandformSites(') > w.indexOf('const _arenaTemplates = '), 'after the templates it reads');
 });
 
-test('BAY-LEFT-GROUND D1 with ARENA2: on the lore land every town past the Bay is a site, and its rise to its pixel\'s edge comes down to the Bay\'s - the audit\'s sample (lane D p5: its cities and towns, every third) from a median 47.7 m and p90 123.3 m to the Bay\'s order inland; the Bay\'s towns the same, sample for sample; the table the same from the same trace (mutants: the sites past the Bay unmade; the continent\'s level)', { skip: NO_ARENA2 }, async () => {
+test('BAY-LEFT-GROUND D1 with ARENA2: on the lore land every town past the Bay is a site, and its rise to its pixel\'s edge comes down to the Bay\'s - the audit\'s sample (lane D p5: its cities and towns, every third) from a median 49.8 m and p90 76.0 m to the Bay\'s order inland; the Bay\'s towns the same, sample for sample; the table the same from the same trace (mutants: the sites past the Bay unmade; the continent\'s level)', { skip: NO_ARENA2 }, async () => {
   const { MapsFile, longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
   const { groundMaps } = await import('../../../src/world/tamriel/tamrielGround.js');
   const { landformClimates } = await import('../../../src/world/landforms.js');
@@ -307,7 +307,7 @@ test('BAY-LEFT-GROUND D1 with ARENA2: on the lore land every town past the Bay i
   const inland = sample.filter((r) => [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => woods.getHeightMapValue(r.px + dx, r.py + dy) > 0)));
   assert.ok(inland.length >= 30, `the sample inland (${inland.length})`);
   const was = sample.map((r) => rise(woods, before, r.px, r.py)), now = inland.map((r) => rise(woods, after, r.px, r.py));
-  assert.ok(q(was, 0.5) > 35 && q(was, 0.9) > 80, `before: median ${q(was, 0.5).toFixed(1)} m, p90 ${q(was, 0.9).toFixed(1)} m`);
+  assert.ok(q(was, 0.5) > 35 && q(was, 0.9) > 60, `before: median ${q(was, 0.5).toFixed(1)} m, p90 ${q(was, 0.9).toFixed(1)} m`);
   assert.ok(q(now, 0.5) < 18 && q(now, 0.9) < 50, `after: median ${q(now, 0.5).toFixed(1)} m, p90 ${q(now, 0.9).toFixed(1)} m (the Bay's 7.6 m and 37.7 m)`);
   // the Bay's towns, sample for sample
   const bay = rows.filter((l) => l.mapTableData.locationType === LOCATION_TYPES.TownCity || l.mapTableData.locationType === LOCATION_TYPES.TownHamlet).filter((_, i) => i % 7 === 0).slice(0, 40)

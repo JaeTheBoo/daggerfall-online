@@ -227,5 +227,14 @@
     "tests": [
       "test/world/tamriel3.test.js"
     ]
+  },
+  {
+    "name": "TAMRIEL3-the-cells-unread",
+    "file": "src/world/tamriel/tamrielLand.js",
+    "old": "  if (trace.labels && trace.cellsPerUnit) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/world/tamriel3.test.js"
+    ]
   }
 ]

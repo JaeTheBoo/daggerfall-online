@@ -13,7 +13,7 @@ import { fillAtlas } from '../../../src/world/atlas/atlas.js';
 const ARENA2 = process.env.ARENA2_PATH;
 const skipReal = !ARENA2 || !existsSync(join(ARENA2 ?? '', 'TAMRIEL2.IMG')) ? 'ARENA2_PATH not set or missing - real-data validation skipped' : false;
 
-test('F1 with ARENA2, the served world: the Bay\'s 15,251 and the 909 listed past it (the capitals\' slices and Arena\'s places), each province\'s region holding its own (62..70) and none in no province - a capital\'s harbour on the picture\'s sea its province\'s; every name resolves; a rolled countryside and its lairs by Solitude bundled the same (mutants: the region of a place past the Bay, the wall\'s carrier unstood, a harbour slice\'s province)', { skip: skipReal }, async () => {
+test('F1 with ARENA2, the served world: the Bay\'s 15,251 and the 915 listed past it (the capitals\' slices and Arena\'s places), each province\'s region holding its own (62..70) and none in no province - a capital\'s harbour on the picture\'s sea its province\'s; every name resolves; a rolled countryside and its lairs by Solitude bundled the same (mutants: the region of a place past the Bay, the wall\'s carrier unstood, a harbour slice\'s province)', { skip: skipReal }, async () => {
   const log = console.log;
   console.log = () => {};
   let got;
@@ -21,10 +21,10 @@ test('F1 with ARENA2, the served world: the Bay\'s 15,251 and the 909 listed pas
   const { atlas, filled, places, tamriel } = got;
   assert.deepEqual(filled.unlocated, []);
   const c = atlas.counts();
-  assert.deepEqual([c.places, c.dungeons, c.regions], [16160, 4239, 54]);
+  assert.deepEqual([c.places, c.dungeons, c.regions], [16166, 4239, 54]);
   assert.deepEqual(atlas.problems(), [], 'every block the served world names resolves, past the Bay too');
   const past = [...atlas.parts('region')].filter((r) => r.region >= 62).map((r) => [r.region, r.places]);
-  assert.deepEqual(past, [[62, 29], [63, 31], [64, 33], [65, 31], [66, 33], [67, 31], [68, 32], [69, 32], [70, 657]]);
+  assert.deepEqual(past, [[62, 29], [63, 32], [64, 34], [65, 34], [66, 33], [67, 32], [68, 32], [69, 32], [70, 657]]);
   assert.deepEqual(atlas.inRegion(-1), [], 'no place stands in no province');
   const harbours = ['Alinor Harbour', 'Torval Docks'].map((n) => places.all().find((p) => p.name === n));
   assert.deepEqual(harbours.map((p) => p?.region), [66, 68]);
@@ -39,6 +39,6 @@ test('F1 with ARENA2, the served world: the Bay\'s 15,251 and the 909 listed pas
   const P = tamriel.provinceQuestPlaces, sol = places.all().find((p) => p.name === 'Solitude');
   const rows = [...P.countryNear(sol.px, sol.py, 24), ...P.lairsNear(sol.px, sol.py, 24)];
   const rolled = fillAtlas(atlas, rows.map((r) => ({ ...r, region: P.regionAt(r.px, r.py), source: 'rolled' })), (p) => P.standAt(p.px, p.py));
-  assert.deepEqual([rows.length, rolled.unlocated.length, atlas.problems().length], [62, 0, 0], 'the countryside and the lairs within 24 of Solitude, every block served');
+  assert.deepEqual([rows.length, rolled.unlocated.length, atlas.problems().length], [95, 0, 0], 'the countryside and the lairs within 24 of Solitude, every block served');
   assert.ok(rows.every((r) => atlas.place(r.mapId).place.region === 64));
 });

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 
 import {
   PROVINCE_OF_ID, IMPERIAL_ID, seaDistanceField, setTamrielTrace, tamrielTrace, tamrielLandVersion,
-  provinceKeyAt, coastDistanceAt,
+  provinceKeyAt, coastDistanceAt, pictureLakes,
 } from '../../src/world/tamriel/tamrielLand.js';
 import {
   BAY_ORIGIN, PIXELS_PER_PICTURE_UNIT, PICTURE_W, PICTURE_H, BAY_W, BAY_H, setTamrielFit, tamrielFit, tamrielSize,
@@ -101,6 +101,20 @@ test('TAMRIEL3 land: provinceKeyAt and coastDistanceAt answer the trace where on
   assert.ok(Math.abs(coastDistanceAt(41, 60.5) - 1.5) < 1e-6, 'halfway between the first and second pixel');
   assert.ok(coastDistanceAt(90, 60) > 20, 'deep inland');
   assert.equal(coastDistanceAt(-3, -3), coastDistanceAt(0.5, 0.5), 'clamped to the grid');
+});
+
+test('TAMRIEL3 land: a lore trace\'s lakes are flooded through its fine cells - a strait narrower than a square joins its water to the sea, and water its cells enclose is a lake whatever the squares say (mutant: the cells unread)', () => {
+  const w = 4, h = 4, C = 4, land = new Uint8Array(w * h).fill(1), labels = new Uint8Array(w * C * h * C).fill(1);
+  land[1 * w + 1] = 0;   // a square of water, its land all round
+  for (let y = 4; y < 8; y++) for (let x = 4; x < 8; x++) labels[y * w * C + x] = 0;
+  for (let x = 0; x < 4; x++) labels[5 * w * C + x] = 0;   // a strait a cell wide from the west edge, the square it crosses land
+  land[3 * w + 3] = 0;   // the corner square water on the edge, its four water cells ringed by land
+  for (let y = 13; y < 15; y++) for (let x = 13; x < 15; x++) labels[y * w * C + x] = 0;
+  const province = new Uint8Array(w * h);
+  const squares = pictureLakes({ w, h, land, province });
+  assert.deepEqual([squares[1 * w + 1], squares[3 * w + 3]], [1, 0], 'the squares alone: the inner enclosed, the corner open');
+  const cells = pictureLakes({ w, h, land, province, labels, cellsPerUnit: C });
+  assert.deepEqual([cells[1 * w + 1], cells[3 * w + 3]], [0, 1], 'the cells: the inner joined by its strait, the corner a pond');
 });
 
 // ── THE LIVE FRAME ───────────────────────────────────────────────

@@ -90,7 +90,7 @@ test('AUDIT TESA II P7/P13 (ARENA2) THE ROWS PAST THE BAY on the lore land: ever
   for (const p of px.stood.filter((q) => q.pinned)) assert.ok(!rows.some((r) => r.mapId === arenaPlaceId(p)), `${p.name} stands as its capital alone`);
   // the lore's 29 ports past the capitals standing on their shores (Woodhearth has none in reach), 18 places the open sea
   // bears on, and four capitals' harbour slices: Solitude's, Alinor's, Torval's and the Imperial City's Waterfront
-  assert.equal(rows.filter((r) => r.port).length, 51, 'the lore\'s ports, a pinned one its capital\'s centre, the Imperial City\'s Waterfront and the places the sea bears on');
+  assert.equal(rows.filter((r) => r.port).length, 54, 'the lore\'s ports, a pinned one its capital\'s centre, the Imperial City\'s Waterfront and the places the sea bears on');
   // PIN MOVED (RUMARE-WATER): the Waterfront's own slice, row 22 - its quay and its piers' ends, the lake the sea's - where
   // it was the south edge's
   assert.deepEqual(icRows.filter((r) => r.port).map((r) => [r.px - at.px, r.py - at.py]), [[0, 22 - h]], 'the Imperial City\'s port its Waterfront\'s slice');
@@ -140,7 +140,7 @@ test('AUDIT TESA II P12 THE PICTURE\'S LAKES: the water its border joins - eight
   assert.equal(pastBayLakeAt(bx, by), false, 'no picture, no lake');
 });
 
-test('AUDIT TESA II P12 (ARENA2): the lore land\'s picture holds two lakes (PIN MOVED, NIBEN-SEA: Lake Rumare\'s ring round the Imperial City and the Niben the sea\'s, down the river) - and the open sea none (mutant: the lakes unflooded)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('AUDIT TESA II P12 (ARENA2): the lore land\'s picture holds only ponds, none past nine squares - Lake Rumare\'s ring round the Imperial City and the Niben the sea\'s, down the river, and the open sea none (mutant: the lakes unflooded)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   await installLoreWorld();
   const tr = tamrielTrace(), L = pictureLakes(tr), seen = new Uint8Array(L.length), sizes = [];
   for (let i = 0; i < L.length; i++) {
@@ -157,7 +157,8 @@ test('AUDIT TESA II P12 (ARENA2): the lore land\'s picture holds two lakes (PIN 
     }
     sizes.push(n);
   }
-  assert.deepEqual(sizes.sort((a, b) => b - a), [20, 15], 'Hammerfell\'s two');   // PIN MOVED (NIBEN-SEA): [115, 49, 20, 15, 11] - the Niben and Lake Rumare's two pieces joined to the sea
+  sizes.sort((a, b) => b - a);
+  assert.deepEqual([sizes.length, sizes[0]], [57, 9], 'the heightmap\'s ponds');
   // Lake Rumare: the water on the picture within six picture pixels of the Imperial City's pin (the city's isle is four
   // across) - PIN MOVED (NIBEN-SEA): every such cell the open sea's, joined to the Topal Bay down the Niben
   const ic = CAPITALS.find((c) => c.name === 'Imperial City'), at = capitalPin({ name: ic.name, province: ic.province });

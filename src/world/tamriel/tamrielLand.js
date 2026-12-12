@@ -121,22 +121,39 @@ export function waterfrontCanal() {
  *  edge is the sea's, world/arenaPlaces.js pictureSea's own reading), eight ways round as the Bay's open sea is flooded
  *  (world/portSites.js openSeaOf): the lakes the trace encloses, kept a trace. A mask over the picture's pixels, 1 a
  *  lake's. TAMRIEL-DEEP: its one home here, where the Deep Waters worker reads it (world/tamrielWatersBake.js).
+ *  A trace with fine labels is flooded through its cells, so a strait narrower than a square (Lake Rumare's ring
+ *  round the city's isle) still joins its water to the sea.
  *  @param {TamrielTrace} trace */
 export function pictureLakes(trace) {
   let lakes = _lakes.get(trace);
   if (lakes) return lakes;
-  const { w, h, land } = trace, open = new Uint8Array(w * h), stack = [];
-  const reach = (x, y) => { const i = y * w + x; if (!land[i] && !open[i]) { open[i] = 1; stack.push(i); } };
+  const { w, h, land } = trace;
+  let open;
+  if (trace.labels && trace.cellsPerUnit) {
+    const C = trace.cellsPerUnit, W = w * C, labels = trace.labels;
+    const cells = openFromBorder(W, h * C, (i) => !labels[i]);
+    open = new Uint8Array(w * h);
+    for (let i = 0; i < cells.length; i++) if (cells[i]) { const x = i % W, y = (i - x) / W; open[Math.floor(y / C) * w + Math.floor(x / C)] = 1; }
+  } else open = openFromBorder(w, h, (i) => !land[i]);
+  lakes = new Uint8Array(w * h);
+  for (let i = 0; i < lakes.length; i++) if (!land[i] && !open[i]) lakes[i] = 1;
+  _lakes.set(trace, lakes);
+  return lakes;
+}
+/**
+ * The cells of a w x h grid its border reaches through wet cells, eight ways round.
+ * @param {number} w @param {number} h @param {(i: number) => boolean} wet @returns {Uint8Array}
+ */
+function openFromBorder(w, h, wet) {
+  const open = new Uint8Array(w * h), stack = [];
+  const reach = (x, y) => { const i = y * w + x; if (!open[i] && wet(i)) { open[i] = 1; stack.push(i); } };
   for (let x = 0; x < w; x++) { reach(x, 0); reach(x, h - 1); }
   for (let y = 0; y < h; y++) { reach(0, y); reach(w - 1, y); }
   while (stack.length) {
     const i = /** @type {number} */ (stack.pop()), x = i % w, y = (i - x) / w;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if ((dx || dy) && nx >= 0 && ny >= 0 && nx < w && ny < h) reach(nx, ny); }
   }
-  lakes = new Uint8Array(w * h);
-  for (let i = 0; i < lakes.length; i++) if (!land[i] && !open[i]) lakes[i] = 1;
-  _lakes.set(trace, lakes);
-  return lakes;
+  return open;
 }
 /** @type {WeakMap<object, Uint8Array>} */
 const _lakes = new WeakMap();
