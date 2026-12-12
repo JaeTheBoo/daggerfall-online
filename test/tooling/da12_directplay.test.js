@@ -96,7 +96,7 @@ test("File > Private Server: the game closes through the unload guard, and the a
   assert.match(open, /if \(launcher\) \{ launcher\.win\.focus\(\); return; \}/, 'with the launcher open, its own Private server button is one click away');
   assert.match(open, /restartOnPrivateServer = true;\s*gameWindow\.close\(\);/);
   const restart = main.slice(main.indexOf('function restartIntoPrivateServer()'));
-  assert.match(restart, /^function restartIntoPrivateServer\(\) \{\s*restartOnPrivateServer = false;\s*app\.relaunch\(relaunchOptions\(argsForFirstWindow\(process\.argv, PRIVATE_SERVER_SWITCH\)\)\);\s*app\.quit\(\);\s*\}/);
+  assert.match(restart, /^function restartIntoPrivateServer\(\) \{\s*restartOnPrivateServer = false;\s*relaunchApp\(app, argsForFirstWindow\(process\.argv, PRIVATE_SERVER_SWITCH\)\);\s*app\.quit\(\);\s*\}/);
   // the restart waits until the window is gone, and Stay calls it off
   const created = main.slice(main.indexOf('async function createWindow('));
   assert.match(created, /win\.on\('closed', \(\) => \{ if \(restartOnPrivateServer\) restartIntoPrivateServer\(\); \}\);/);

@@ -236,8 +236,8 @@
   {
     "name": "SHELLCODE-27-the-restart-takes-the-pack-again",
     "file": "app/lib/shellStart.cjs",
-    "old": "    app.relaunch(relaunchOptions([...argv.slice(1), INSTALLED_SHELL_SWITCH], { env }));\n",
-    "new": "    app.relaunch(relaunchOptions(argv.slice(1), { env }));\n",
+    "old": "    relaunchApp(app, [...argv.slice(1), INSTALLED_SHELL_SWITCH], { env, spawnProcess });\n",
+    "new": "    relaunchApp(app, argv.slice(1), { env, spawnProcess });\n",
     "tests": [
       "test/tooling/shellloader.test.js"
     ]

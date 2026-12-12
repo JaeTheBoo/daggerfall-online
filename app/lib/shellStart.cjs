@@ -15,7 +15,7 @@ const { CODE_SEED_FILE, CODE_PACK_ENTRY, INSTALLED_ONLY, fixedOfSeed } = require
 const { CODE_STORE_FOLDER, openCodeStore } = require('./codeStore.cjs');
 const { trustedKeysOf } = require('./signingKeys.cjs');
 const { runFromMemory } = require('./memoryModules.cjs');
-const { relaunchOptions } = require('./relaunch.cjs');
+const { relaunchApp } = require('./relaunch.cjs');
 
 /** Start on the installed copy's code whatever packs there are: for support, and for the start after a pack failed. */
 const INSTALLED_SHELL_SWITCH = '--installed-shell';
@@ -65,12 +65,14 @@ function decideCode({ app, argv, appDir, realm, installedKeyList, readText }) {
 
 /**
  * Start the shell: set the userData folder, take the single-copy lock, choose the code and run it.
- * `chosen` hears what runs, and a `codeUp` that ends its trial, before any of its code runs.
+ * `chosen` hears what runs, and a `codeUp` that ends its trial, before any of its code runs. `spawnProcess` starts the
+ * restart's shell under an AppImage (lib/relaunch.cjs), Node's spawn when not given.
  * @param {{ app: any, argv: string[], env: Record<string, string | undefined>, appDir: string,
  *   chosen: (running: RunningCode, codeUp: () => void) => void,
- *   requireInstalled?: (packPath: string) => any, readText?: (file: string) => string | null }} start
+ *   requireInstalled?: (packPath: string) => any, readText?: (file: string) => string | null,
+ *   spawnProcess?: typeof import('node:child_process').spawn }} start
  */
-function startShell({ app, argv, env, appDir, chosen, requireInstalled, readText = readTextOrNull }) {
+function startShell({ app, argv, env, appDir, chosen, requireInstalled, readText = readTextOrNull, spawnProcess }) {
   const fromInstalled = requireInstalled ?? ((/** @type {string} */ packPath) => require(path.join(appDir, packPath)));
   const realm = realmOf({ env, pkg: fromInstalled('package.json') });
   app.setPath('userData', userDataFolder({ appData: app.getPath('appData'), env, realm }));
@@ -114,7 +116,7 @@ function startShell({ app, argv, env, appDir, chosen, requireInstalled, readText
       store.log(`v${pack.version} could not be marked failed: ${/** @type {Error} */ (failError).message}`);
     }
     // the switch holds this session to the installed copy even when the failure could not be written down
-    app.relaunch(relaunchOptions([...argv.slice(1), INSTALLED_SHELL_SWITCH], { env }));
+    relaunchApp(app, [...argv.slice(1), INSTALLED_SHELL_SWITCH], { env, spawnProcess });
     app.exit(0);
   }
 }
