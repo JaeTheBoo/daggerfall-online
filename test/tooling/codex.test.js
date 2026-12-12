@@ -32,6 +32,16 @@ function findTestRepoRoot() {
 
 const ROOT = findTestRepoRoot();
 
+// The DFU layer reads a Daggerfall Unity copy when one is present, and the three checked-in stand-ins otherwise, so the
+// suite passes on a fresh clone with no network.
+const REAL_DFU = [
+  process.env.DFU_SOURCE_DIR,
+  resolve(ROOT, '.cache/dfu-scripts'),
+  resolve(MODULE_ROOT, '.cache/dfu-scripts'),
+].some((d) => d && existsSync(resolve(d, 'Assets/Scripts')));
+if (!REAL_DFU) process.env.DFU_SOURCE_DIR = resolve(HERE, '../fixtures/codex-dfu');
+const DFU_MIN_FILES = REAL_DFU ? 800 : 3;
+
 const FIXTURE_CARDS = mkdtempSync(join(tmpdir(), 'codex-fixture-cards-'));
 process.env.CODEX_CARDS_DIR = FIXTURE_CARDS;
 {
@@ -407,7 +417,7 @@ test('Layer 2 queryDiff and resolveAllowedRoot guard', () => {
 
 test('Layer 3 DFU C# reference: fetchDfu, searchDfu, and readDfu on WeaponManager.cs and FormulaHelper.cs', () => {
   const status = codex.fetchDfu();
-  assert.ok(status.csFileCount >= 800);
+  assert.ok(status.csFileCount >= DFU_MIN_FILES, `${status.csFileCount} C# files, ${DFU_MIN_FILES} expected`);
 
   const searchRes = codex.searchDfu('CalculateAttackDamage', 10);
   assert.ok(searchRes.totalMatches >= 1);
