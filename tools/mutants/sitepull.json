@@ -578,7 +578,7 @@
     "tests": [
       "test/tooling/sitepull.test.js"
     ],
-    "note": "Checking /srv/dfo instead, setup would stop on every box, since deploys keep /srv/dfo at mode 755."
+    "note": "Checking /srv/dfo instead, the self-check would judge a folder other than the secrets it is for."
   },
   {
     "name": "SITE-PULL-the-secrets-left-unchecked",
