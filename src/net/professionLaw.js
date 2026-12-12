@@ -391,9 +391,9 @@ export function specsAt(row, nowS) {
 // harvests a UTC day and an account 120 (AUDIT 29 A3), Fishing 40 hauls an account and Hunting 30 hides; none is counted
 // now. A day is bounded by the world - each node once a character a UTC day (PROF0 6), the travel between them - and by
 // the hour's writes (PROF_OPS_MAX). Two bounds stand, asked by Mac, because they bound a modified client's claim and no
-// player's progress: the veins of a dungeon nobody has vouched for (below) and Hunting's rare hides (HIGH_HIDES_PER_DAY).
+// player's progress: the veins of a dungeon the judge cannot confirm (below) and Hunting's rare hides (HIGH_HIDES_PER_DAY).
 
-/** AUDIT 29 A5: the veins an account may work a UTC day in dungeons nobody has vouched for - one dungeon's most. A
+/** AUDIT 29 A5: the veins an account may work a UTC day in dungeons the judge cannot confirm - one dungeon's most. A
  *  dungeon's id is the client's word, and an unconfirmed dungeon's least (Silver, tier 3, at any hour) was worth more
  *  than any unconfirmed pixel; a confirmed dungeon is bounded by its own veins (1-4 a day, each once a character).
  *  DEEP-OPEN (Professions-Arc.md section 53; the owner: "FULL ORE TABLE"): such a dungeon draws its whole deep table now
@@ -960,7 +960,7 @@ export const GROUND_WHERE_WORDS = Object.freeze({ town: 'not in a settlement' })
 //
 // The Fishing-Net is Foraging's own (1603, FORAGE0 6.4: in water, swimming, or at sea). A haul names no node: like
 // Hunting, Fishing is BOUNDED, NOT WITNESSED - by the hour's writes (CAP-OFF: its forty hauls an account a day are gone)
-// - its pixel the client's word, read for the ground the witnesses confirmed (the sea's finds) and its day.
+// - its pixel the client's word, read for the ground the game server read (the sea's finds) and its day.
 
 /** The catch in the Stores: Raw Fish (FOOD_KEYS), tier 1, a Mark (5.2) - the species named in the toast alone. */
 export const FISH_KEY = 'food:fish';
@@ -986,7 +986,7 @@ export const SCHOOL_FISH = Object.freeze({ plain: 1, netter: 2 });
  *  are counted (the harvest row's `school`, migration 0176), never every haul - an honest angler's first school after forty
  *  plain hauls was refused its fish. */
 export const SCHOOL_HAULS_DAY = 40;
-/** The finds, a haul each (5.2): at sea, on ground the witnesses confirmed, a Black Pearl 1 in 50 (a Pearl Diver's
+/** The finds, a haul each (5.2): at sea, on ground the game server read, a Black Pearl 1 in 50 (a Pearl Diver's
  *  x3, a Deep-Sea's x2) and a Slaughterfish 1 in 100 (a Deep-Sea's x2); a trophy 1 in 200 anywhere. */
 export const FISH_CHANCE = Object.freeze({
   pearl: 1 / 50,

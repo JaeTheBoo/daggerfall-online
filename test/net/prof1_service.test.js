@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 import { standService, T0 } from '../accountDb.mjs';
 import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
-import { herbPatches, nodeKey, utcDayOfMs, pixelKey, regionWritTable, daySeason } from '../../src/net/nodeLaw.js';
+import { herbPatches, nodeKey, utcDayOfMs, regionWritTable, daySeason } from '../../src/net/nodeLaw.js';
 import { herbKey, rankOfXp, writXp, STORES_MAX, COURT_WRITS_PER_DAY, RESPEC, xpForRank, SPEC_TRIAL_S, PROF_OPS_MAX, PROF_OPS_WINDOW_S } from '../../src/net/professionLaw.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -200,28 +200,16 @@ test('PROF1 service: no day\'s cap (CAP-OFF) - sixty harvests a character today 
   assert.deepEqual(s.stores(ann, key), [['bought', STORES_MAX - 1], ['own', 1]]);
 });
 
-// ─── THE WITNESSED PIXEL ─────────────────────────────────────────────
+// ─── THE GROUND ──────────────────────────────────────────────────────
 
-test('PROF1 service: the witnessed pixel - three accounts a week old agreeing confirm it; a new account witnesses nothing; a claim against a confirmed pixel is refused; the pixels read says so', async () => {
+test('PROF1 service: a pixel\'s ground is never witnessed - three week-old accounts\' harvests write no report, and the pixels read answers no pixel\'s ground', async () => {
   const s = await stand();
   const p = patchOfTier(1);
   const who = [];
-  for (const h of ['Annwyn', 'Bosmer', 'Cyrodil', 'Dibella']) { const w = await s.seated(h); who.push(w); }
-  s.age(who[0], 8); s.age(who[1], 8); s.age(who[3], 1);
-  const read = async (w) => (await s.call('/v1/prof/pixels', { character: w.character, pixels: [[p.x, p.y], [p.x + 1, p.y]] }, w.secret)).body.pixels;
-  assert.deepEqual((await read(who[0]))[0], { x: p.x, y: p.y, state: 'none' });
-  await s.call('/v1/prof/harvest', harvestBody(who[0], p), who[0].secret);
-  await s.call('/v1/prof/harvest', harvestBody(who[3], p), who[3].secret);
-  assert.equal(s.raw.prepare("SELECT COUNT(*) AS n FROM world_witness WHERE key = ?").get(pixelKey(p.x, p.y)).n, 1, 'a day-old account reports nothing');
-  assert.deepEqual((await read(who[0]))[0], { x: p.x, y: p.y, state: 'unconfirmed' });
-  await s.call('/v1/prof/harvest', harvestBody(who[1], p), who[1].secret);
-  s.age(who[2], 8);
-  await s.call('/v1/prof/harvest', harvestBody(who[2], p), who[2].secret);
-  assert.deepEqual((await read(who[0]))[0], { x: p.x, y: p.y, state: 'confirmed', climate: WOODS, region: ANTICLERE });
-  const liar = await s.seated('Eve');
-  const r = await s.call('/v1/prof/harvest', harvestBody(liar, p, { region: DAGGERFALL }), liar.secret);
-  assert.deepEqual([r.status, r.body], [409, { error: 'prof-pixel' }], 'the confirmed answer stands');
-  assert.deepEqual((await s.call('/v1/prof/pixels', { character: liar.character, pixels: [[8192, 1]] }, liar.secret)).body, { error: 'bad-pixels' });   // PIN MOVED (WW-C1, bible/03-World/World-Wide.md WW-C): past the world's grid - a province's pixel past the Bay's map is ground
+  for (const h of ['Annwyn', 'Bosmer', 'Cyrodil']) { const w = await s.seated(h); s.age(w, 8); who.push(w); }
+  for (const w of who) assert.equal((await s.call('/v1/prof/harvest', harvestBody(w, p), w.secret)).status, 200);
+  assert.equal(s.raw.prepare("SELECT COUNT(*) AS n FROM world_witness WHERE kind IN ('pixel', 'dungeon')").get().n, 0, 'no report written');
+  assert.deepEqual((await s.call('/v1/prof/pixels', { character: who[0].character, pixels: [[p.x, p.y]] }, who[0].secret)).body, { pixels: [], dungeons: [] });
 });
 
 // ─── WITHDRAW TO THE PACK ────────────────────────────────────────────

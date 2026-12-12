@@ -24,15 +24,12 @@ import { hostText } from '../hostText.mjs';
 const GLENUMBRA = 59, SENTINEL = 20, WAYREST = 23, BETONY = 19, ALIKR = 0;
 const MORROWIND = regionOfTheatre(4);
 const DUNGEONS = 'Dungeons: Silver, Gold, Dwarven Scrap, Platinum, Adamantium';
-const DUNGEON_RULE = 'Witnessed once 3 players with accounts at least a week old gather here';
 
 test('ORE-MAP: the card says a pixel\'s veins, its rare veins, its main source, its richness and its dungeons\' - for the report\'s own case, a woodland of Glenumbra, and the lands that are homes (mutants: the rare line unsaid; the main source unsaid; the richness unsaid)', () => {
   assert.deepEqual(oreMapTip({ climate: CLIMATES.Woodlands, region: GLENUMBRA }), { title: ORE_TIP_TITLE, lines: [
     'Veins: Iron, Copper, Tin, Lodestone',
     'Rare veins: Mithril, Moonstone',
-    DUNGEONS,
-    'Moonstone only in witnessed dungeons',
-    DUNGEON_RULE,
+    `${DUNGEONS}, Moonstone`,
   ] });
   assert.deepEqual(oreMapTip({ climate: CLIMATES.Mountain, region: WAYREST }).lines, [
     'Veins: Iron, Silver, Gold', 'Rare veins: Orichalcum, Mithril, Platinum, Moonstone', 'Main source of Orichalcum', DUNGEONS,
@@ -44,7 +41,7 @@ test('ORE-MAP: the card says a pixel\'s veins, its rare veins, its main source, 
     'Veins: Iron, Silver, Gold', 'Rare veins: Ebony, Adamantium, Platinum, Dwarven Scrap, Moonstone', 'Main source of Ebony, Dwarven Scrap',
     'Morrowind: 2x the veins', DUNGEONS,
   ], 'a province: its rare ores, its main sources and its richness');
-  assert.deepEqual(oreMapTip({ climate: CLIMATES.Swamp, region: BETONY }).lines, ['Veins: Iron, Mercury, Sulphur', 'Rare veins: Moonstone', DUNGEONS], 'a Swamp - no deep ore of its own - waits on nothing');
+  assert.deepEqual(oreMapTip({ climate: CLIMATES.Swamp, region: BETONY }).lines, ['Veins: Iron, Mercury, Sulphur', 'Rare veins: Moonstone', DUNGEONS], 'a Swamp - no deep ore of its own');
   assert.deepEqual(oreMapTip({ climate: CLIMATES.Mountain, region: null }).lines, ['Veins: Iron, Silver, Gold', DUNGEONS], 'no region: no rare veins');
   assert.equal(oreMapTip({ climate: CLIMATES.Ocean, region: GLENUMBRA }), null, 'the sea stands no vein');
   assert.equal(oreWord('ore:mithril'), 'Mithril');

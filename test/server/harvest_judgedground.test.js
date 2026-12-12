@@ -1,7 +1,6 @@
 // A harvest's map pixel as the game server's judge reads it (server-account/src/pixelGround.js): the account service
 // asks the judge bound as JUDGE, refuses a claim that differs from its reading, and works the pixel as the judge read
-// it, whatever the witnesses say. With no judge, or one that does not answer, the ground is worked at its least worth
-// and the witnesses refuse a claim against their own reading.
+// it. With no judge, or one that does not answer, the ground is worked at its least worth. No harvest leaves a witness.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -17,41 +16,36 @@ import { fakeJudge, judgeBound, JUDGE_KEY } from '../fakeJudge.mjs';
 
 const WAYREST = 23;
 const GLENUMBRA = 59;
-const MINER_RANK = 30;
-const WEEK_S = 7 * 86_400;
+const MINER_RANK = 55;
 const NOW = utcDay(T0) * 86_400 + 4 * 3600;
 const PIXEL = { x: 300, y: 200 };
 const MOUNTAIN_WAYREST = { climate: CLIMATES.Mountain, region: WAYREST, jungle: false };
+/** The vein harvested: PIXEL's sixth holds Mithril on read Mountain ground and Iron on ground no one read. */
+const TELLING_SLOT = 5;
 
 /**
- * The service with `judge` bound (none when null), a miner of Mining 30, and three week-old witnesses who confirmed
- * PIXEL as `witnessed` when one is given.
- * @param {any} judge @param {{ climate: number, region: number } | null} [witnessed]
+ * The service with `judge` bound (none when null) and a miner of Mining 55, who may work Mithril. The isolate's kept
+ * readings are emptied first, as each test binds its own judge.
+ * @param {any} judge
  */
-async function stand(judge, witnessed = null) {
+async function stand(judge) {
+  forgetJudgedGround();
   const service = await standService({ PROFESSIONS_OPEN: 'on', ...(judge ? judgeBound(judge) : {}) });
   const raw = service.env.DB._raw;
   const miner = await service.seated('Miner');
   raw.prepare("INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, 'mining', ?, NULL, NULL, ?)")
     .run(miner.id, miner.character, xpForRank(MINER_RANK), NOW);
-  if (witnessed) {
-    const say = raw.prepare("INSERT INTO world_witness (kind, key, account, report, region, at) VALUES ('pixel', ?, ?, ?, ?, ?)");
-    for (let i = 0; i < 3; i++) {
-      raw.prepare("INSERT INTO players (id, guest_name, created_at, last_seen) VALUES (?, 'g', 1, 1)").run(`witness${i}`);
-      say.run(`${PIXEL.x},${PIXEL.y}`, `witness${i}`, `${witnessed.climate},${witnessed.region}`, witnessed.region, NOW - WEEK_S + i);
-    }
-  }
   return { service, raw, miner };
 }
 
 /**
- * A harvest of PIXEL's first vein under `claim`, the vein as it stands on ground the judge read when `judged`.
+ * A harvest of PIXEL's telling vein under `claim`, the vein as it stands on ground the judge read when `judged`.
  * @param {{ service: any, miner: any }} rig @param {{ climate: number, region: number }} claim @param {string} rid
  * @param {boolean} [judged]
  */
 async function harvest({ service, miner }, claim, rid, judged = false) {
   const day = utcDay(NOW);
-  const vein = veins({ ...PIXEL, day, climate: claim.climate, region: claim.region, confirmed: judged })[0];
+  const vein = veins({ ...PIXEL, day, climate: claim.climate, region: claim.region, confirmed: judged })[TELLING_SLOT];
   const body = {
     character: miner.character, node: nodeKey({ kind: 'vein', ...PIXEL, day, slot: vein.slot }), kind: 'ore',
     climate: claim.climate, region: claim.region, act: { glints: 0, clean: false }, at: NOW - 2, rid,
@@ -70,39 +64,31 @@ async function atNow(body) {
   }
 }
 
-test("a claim the judge reads the same is taken, and the judge is asked at its path, with its key, for the vein's pixel", () => atNow(async () => {
+test("a claim the judge reads the same is taken, the judge is asked at its path, with its key, for the vein's pixel, and the harvest leaves no witness", () => atNow(async () => {
   const judge = fakeJudge(MOUNTAIN_WAYREST);
   const rig = await stand(judge);
   const { vein, answer } = await harvest(rig, MOUNTAIN_WAYREST, 'jg-000001', true);
   assert.equal(answer.status, 200, JSON.stringify(answer.body));
   assert.equal(answer.body.material, vein.material);
   assert.deepEqual(judge.asked, [{ path: JUDGE_PATH, key: JUDGE_KEY, body: { k: PIXEL_GROUND_KIND, px: PIXEL.x, py: PIXEL.y } }]);
+  assert.equal(rig.raw.prepare('SELECT COUNT(*) AS n FROM world_witness').get().n, 0, 'no witness row');
 }));
 
-test("a claim that differs from the judge's reading is refused, even one the witnesses confirmed", () => atNow(async () => {
-  const glenumbra = { climate: CLIMATES.Mountain, region: GLENUMBRA };
-  for (const witnessed of [null, glenumbra]) {
-    const rig = await stand(fakeJudge(MOUNTAIN_WAYREST), witnessed);
-    const { answer } = await harvest(rig, glenumbra, 'jg-000002');
-    assert.deepEqual([answer.status, answer.body], [409, { error: 'prof-pixel' }], witnessed ? 'witnessed' : 'unwitnessed');
-  }
+test("a claim that differs from the judge's reading is refused", () => atNow(async () => {
+  const rig = await stand(fakeJudge(MOUNTAIN_WAYREST));
+  const { answer } = await harvest(rig, { climate: CLIMATES.Mountain, region: GLENUMBRA }, 'jg-000002');
+  assert.deepEqual([answer.status, answer.body], [409, { error: 'prof-pixel' }]);
 }));
 
-test("witnessed ground that differs from the judge's reading no longer refuses an honest claim, and is worked as the judge read it", () => atNow(async () => {
-  const rig = await stand(fakeJudge(MOUNTAIN_WAYREST), { climate: CLIMATES.Mountain, region: GLENUMBRA });
-  const { vein, answer } = await harvest(rig, MOUNTAIN_WAYREST, 'jg-000003', true);
-  assert.equal(answer.status, 200, JSON.stringify(answer.body));
-  assert.equal(answer.body.material, vein.material, "the read vein's material");
-}));
-
-test('with the judge down, or unable to read the pixel, the ground is worked at its least worth and the witnesses refuse a claim against them', () => atNow(async () => {
-  for (const judge of [fakeJudge(MOUNTAIN_WAYREST, { down: true }), fakeJudge(MOUNTAIN_WAYREST, { answer: { ok: false, why: GROUND_UNREAD } }), null]) {
-    const confirmedElsewhere = await stand(judge, { climate: CLIMATES.Mountain, region: GLENUMBRA });
-    const refused = await harvest(confirmedElsewhere, MOUNTAIN_WAYREST, 'jg-000004');
-    assert.deepEqual([refused.answer.status, refused.answer.body], [409, { error: 'prof-pixel' }], 'a claim against confirmed ground');
-    const unwitnessed = await stand(judge);
-    const taken = await harvest(unwitnessed, MOUNTAIN_WAYREST, 'jg-000005');
-    assert.equal(taken.answer.status, 200, JSON.stringify(taken.answer.body));
+test('with the judge down, unable to read the pixel or not bound, any claim is taken and its ground worked at its least worth', () => atNow(async () => {
+  const judges = [fakeJudge(MOUNTAIN_WAYREST, { down: true }), fakeJudge(MOUNTAIN_WAYREST, { answer: { ok: false, why: GROUND_UNREAD } }), null];
+  for (const [index, judge] of judges.entries()) {
+    for (const claim of [MOUNTAIN_WAYREST, { climate: CLIMATES.Mountain, region: GLENUMBRA }]) {
+      const rig = await stand(judge);
+      const { vein, answer } = await harvest(rig, claim, `jg-00001${index}`);
+      assert.equal(answer.status, 200, JSON.stringify(answer.body));
+      assert.equal(answer.body.material, vein.material, "the vein of ground no one read");
+    }
   }
 }));
 

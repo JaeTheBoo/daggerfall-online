@@ -185,15 +185,6 @@
     ]
   },
   {
-    "name": "PROF2-21-a-dungeon-witnessed-as-a-pixel",
-    "file": "server-account/src/professions.js",
-    "old": "  const wkind = deep ? 'dungeon' : 'pixel';",
-    "new": "  const wkind = 'pixel';",
-    "tests": [
-      "test/net/prof2_service.test.js"
-    ]
-  },
-  {
     "name": "PROF2-22-a-gem-into-full-stores",
     "file": "server-account/src/professions.js",
     "old": "        CASE WHEN COALESCE((SELECT SUM(qty) FROM ${T} WHERE player = ?1 AND char_id = ?4 AND material = ?14), 0) < ?11 THEN ?14 END, ?13, ?2, ?3",
@@ -628,8 +619,8 @@
   {
     "name": "DEEP-OPEN-card-dungeons-the-surface",
     "file": "src/ui/oreMapTip.js",
-    "old": "t('ore.tip.dungeons', 'Dungeons: {ores}', { ores: words(DUNGEON_VEINS) })",
-    "new": "t('ore.tip.dungeons', 'Dungeons: {ores}', { ores: words(table) })",
+    "old": "{ ores: words(dungeonVeinTable(climate)) }",
+    "new": "{ ores: words(VEIN_TABLES[climate]) }",
     "tests": [
       "test/net/deepopen.test.js",
       "test/ui/fb1011_oremap.test.js"
@@ -638,8 +629,8 @@
   {
     "name": "DEEP-OPEN-card-deep-unsaid",
     "file": "src/ui/oreMapTip.js",
-    "old": "  const deep = deepClimateOres(climate).map(oreWord);",
-    "new": "  const deep = [];",
+    "old": "{ ores: words(dungeonVeinTable(climate)) }",
+    "new": "{ ores: words(dungeonVeinTable(-1)) }",
     "tests": [
       "test/net/deepopen.test.js",
       "test/ui/fb1011_oremap.test.js"

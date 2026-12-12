@@ -2,7 +2,7 @@
 // AUDIT FOUND IT, through the real Worker over node:sqlite (test/accountDb.mjs): a node taken once whatever its
 // spelling; the day's harvests bounded an account as well as a character (RETIRED by CAP-OFF - neither is bounded now,
 // the pin turned to say so); the dungeons nobody vouched for four veins a
-// day; a dissent on confirmed ground written down; a rare ore one of a vein's draws; a region's ground by its pixels' facts;
+// day; a rare ore one of a vein's draws; a region's ground by its pixels' facts;
 // the XP answered as credited; a paid change of specialisation one track's, asked as the client saw it; a free one
 // answered again after the switch; Motherlode Sense refused; a writ's same-id race and a writ one filled oneself.
 // Each pin failed on the code before its fix. bible/06-Systems/Online-Arc.md AUDIT 29.
@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 
 import { standService, T0 } from '../accountDb.mjs';
 import { fakeJudge, judgeBound, landJudge } from '../fakeJudge.mjs';
-import { veins, nodeCount, nodeKey, dveinKey, herbPatches, witnessedFact } from '../../src/net/nodeLaw.js';
+import { veins, nodeCount, nodeKey, dveinKey, herbPatches } from '../../src/net/nodeLaw.js';
 import { xpForRank, PROF_XP_MAX, DEEP_UNCONFIRMED_PER_DAY, RESPEC } from '../../src/net/professionLaw.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -138,27 +138,6 @@ test('AUDIT 29 A5: a dungeon nobody has vouched for gives an account four veins 
 });
 
 // ─── THE WITNESSED GROUND ────────────────────────────────────────────
-
-test('AUDIT 29 A4: a claim against confirmed ground is refused AND written down (an account a week old) - the dissent a dispute is made of', async () => {
-  const s = await stand();
-  await confirmPixel(s, 500, 200, WOODS, ANTICLERE);
-  const key = '500,200';
-  clock(NOON + 60);   // after the confirmation, as a dissent is
-  for (const h of ['Honest1', 'Honest2']) {
-    const w = await s.seated(h);
-    s.age(w, 8);
-    const v = veins({ x: 500, y: 200, day: today(), climate: WOODS, region: GLENUMBRA })[0];
-    const r = await s.call('/v1/prof/harvest', ore(w, nodeKey({ kind: 'vein', x: 500, y: 200, day: today(), slot: v.slot }), WOODS, GLENUMBRA), w.secret);
-    assert.deepEqual([r.status, r.body], [409, { error: 'prof-pixel' }]);
-  }
-  assert.equal(s.raw.prepare("SELECT COUNT(*) AS n FROM world_witness WHERE kind = 'pixel' AND key = ? AND region = ?").get(key, GLENUMBRA).n, 2, 'both dissents kept');
-  const mac = await s.seated('Mac');
-  const px = (await s.call('/v1/prof/pixels', { character: mac.character, pixels: [[500, 200]] }, mac.secret)).body.pixels[0];
-  const reports = s.raw.prepare("SELECT account, report, at FROM world_witness WHERE kind = 'pixel' AND key = ?").all(key).map((row) => ({ ...row, at: Number(row.at) }));
-  assert.equal(witnessedFact(reports).state, 'disputed', 'the two dissents dispute it');
-  assert.equal(px.state, 'confirmed', 'and the route answers its confirmed answer, as every reader treats a disputed pixel');
-  clock(NOON);
-});
 
 test('AUDIT 29 A11: a region\'s writs stand on the judge\'s land, never on witness reports - three reports naming a pixel for Daggerfall post none there', async () => {
   const s = await stand();

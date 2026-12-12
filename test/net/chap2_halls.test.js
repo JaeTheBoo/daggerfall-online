@@ -23,7 +23,7 @@ import { GUILD_GROUPS, FACTION_TYPES } from '../../src/formats/factionFile.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { regionChapters, forgetChapters, witnessHall, CHAPTERS_KEPT_MS } from '../../server-account/src/npcHalls.js';
 import { readRoll, claimRoll } from '../../server-account/src/npcRoll.js';
-import { herbPatches, nodeKey, pixelKey } from '../../src/net/nodeLaw.js';
+import { herbPatches, nodeKey } from '../../src/net/nodeLaw.js';
 import { COURT_WRITS_PER_DAY } from '../../src/net/professionLaw.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -219,7 +219,6 @@ async function stand(open = 'on') {
       climate: WOODS, region: ANTICLERE, act: { clean: false, bruised: false }, at: _now - 2, rid: rid(),
     }, w.secret);
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM world_witness WHERE key = ?').get(pixelKey(300, 200)).n, 1);
   };
   return { ...s, raw, age, give, witnessTown, ground };
 }

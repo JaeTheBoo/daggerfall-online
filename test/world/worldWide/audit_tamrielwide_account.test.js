@@ -24,6 +24,8 @@ import { isProvinceRegion, PROVINCE_REGION_NAMES } from '../../../src/formats/ma
 import { standService, T0 } from '../../accountDb.mjs';
 import { xpForRank } from '../../../src/net/professionLaw.js';
 import { utcDay } from '../../../src/net/marksLaw.js';
+import { forgetJudgedGround } from '../../../server-account/src/pixelGround.js';
+import { dungeonJudge, judgeBound } from '../../fakeJudge.mjs';
 
 const src = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const low20 = (id) => (id >>> 0) & 0xfffff;
@@ -114,21 +116,22 @@ test.after(() => { Date.now = realNow; });
 let _rid = 0;
 const rid = () => `tw-${String(++_rid).padStart(6, '0')}`;
 
-test('AUDIT TAMRIEL-WIDE C3 (acct217): the service keeps the ruin\'s and the lair\'s veins apart - the ruin witnessed for its ground, the lair\'s own claim stands, and one account takes slot 0 of each; a whole id past 32 bits is refused (mutants: the 20-bit bound kept; the key\'s seven digits kept)', async () => {
+test('AUDIT TAMRIEL-WIDE C3 (acct217): the service keeps the ruin\'s and the lair\'s veins apart - the judge reads the ruin\'s ground and the lair\'s each by its whole id, and one account takes slot 0 of each; a whole id past 32 bits is refused (mutants: the 20-bit bound kept; the key\'s seven digits kept)', async () => {
   clock(utcDay(T0) * DAY + 12 * 3600);
   setTamrielTrace(null);
   const isle = firstRuin();
   const c = low20(etherPlaceId(isle)) - 0x80000;
   const ruinId = dungeonIdentity(synthesizeEtherLocation(TEMPLATE, isle)).id;
   const lairId = dungeonIdentity(synthesizeLairLocation(TEMPLATE, { c, ...lairSite(c), type: 8, name: 'Lair', blocks: [] })).id;
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
+  forgetJudgedGround();
+  const judge = dungeonJudge((id) => (id === ruinId ? { climate: MOUNTAIN, region: ETHER } : id === lairId ? { climate: WOODS, region: SKYRIM } : null));
+  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', ...judgeBound(judge) });
   const raw = s.env.DB._raw;
   const day = utcDay(_now);
   const harvest = (who, dungeon, climate, region) => s.call('/v1/prof/harvest', { character: who.character, node: dveinKey({ dungeon, day, slot: 0 }), kind: 'ore', climate, region, act: { glints: 0 }, at: _now - 2, rid: rid() }, who.secret);
   const ws = [];
   for (let k = 0; k < 3; k++) {
-    const w = await s.seated(`Witness${k}`);
-    raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(_now - 8 * DAY, w.id);
+    const w = await s.seated(`Miner${k}`);
     raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, ?)').run(w.id, w.character, 'mining', xpForRank(70), _now);
     const r = await harvest(w, ruinId, MOUNTAIN, ETHER);
     assert.equal(r.status, 200, JSON.stringify(r.body));
@@ -138,13 +141,14 @@ test('AUDIT TAMRIEL-WIDE C3 (acct217): the service keeps the ruin\'s and the lai
   const inLair = await harvest(ws[0], lairId, WOODS, SKYRIM);
   assert.equal(inLair.status, 200, `the lair is its own dungeon - its own ground, its own slot 0: ${JSON.stringify(inLair.body)}`);
   const read = (await s.call('/v1/prof/pixels', { character: ws[0].character, pixels: [], dungeons: [ruinId, lairId] }, ws[0].secret)).body.dungeons;
-  assert.deepEqual(read.find((d) => d.id === ruinId), { id: ruinId, state: 'confirmed', climate: MOUNTAIN, region: ETHER }, 'the ruin, witnessed');
-  assert.notEqual(read.find((d) => d.id === lairId)?.state, 'confirmed', 'the lair: none of the ruin\'s witnesses');
+  assert.deepEqual(read.find((d) => d.id === ruinId), { id: ruinId, state: 'confirmed', climate: MOUNTAIN, region: ETHER }, 'the ruin, read by its whole id');
+  assert.deepEqual(read.find((d) => d.id === lairId), { id: lairId, state: 'confirmed', climate: WOODS, region: SKYRIM }, 'the lair, its own ground');
   assert.deepEqual([(await harvest(ws[1], ruinId, MOUNTAIN, ETHER)).body], [{ error: 'node-taken' }], 'the ruin\'s slot is still the ruin\'s');
   const past = await s.call('/v1/prof/harvest', { character: ws[2].character, node: `dvein:${2 ** 32}:${day}:0`, kind: 'ore', climate: MOUNTAIN, region: ETHER, act: { glints: 0 }, at: _now - 2, rid: rid() }, ws[2].secret);
   assert.deepEqual(past.body, { error: 'bad-node' });
   const tooMany = await s.call('/v1/prof/pixels', { character: ws[0].character, pixels: [], dungeons: [2 ** 32] }, ws[0].secret);
   assert.deepEqual(tooMany.body, { error: 'bad-pixels' });
+  forgetJudgedGround();
 });
 
 // ─── THE STAFF'S TOOLS (B4/C7) ───────────────────────────────────────

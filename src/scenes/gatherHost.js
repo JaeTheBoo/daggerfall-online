@@ -337,7 +337,7 @@ export function createGatherHost(deps) {
   let day = utcDayOfMs(deps.nowMs());
   let target = null;          // { node, px, py, info, world }
   let act = null;             // { act, node, harvest, tool, profession, label, px, py, info, world, hand }
-  let refreshAt = 0, pixelsAt = 0;
+  let refreshAt = 0, dungeonAt = 0;
   let storesSaid = false;     // GATHER-SAID: storesWhereLine said this session
   let overSaidAt = -Infinity;   // AUDIT PACK-OVER C: when the over-weight line was last said
   let passedOn = '';          // VEIN-NEED: what the node the last press passed on needs, until the host hands it back
@@ -648,8 +648,7 @@ export function createGatherHost(deps) {
     }
   }
   /** PROF2: A DUNGEON'S NODES stood - its veins on its walls, the flats through its own doors; stood again at the day's
-   *  turn, the state's read, the witnesses' word and a vein taken. A dungeon the witnesses confirmed as something else
-   *  stands nothing. */
+   *  turn, the ground's read and a vein taken. A dungeon the judge reads as something else stands nothing. */
   async function standDungeon() {
     const d = dungeon;
     if (!d || d.id === null) return;   // AUDIT 32 H2: a dungeon with no identity stands no veins
@@ -661,7 +660,7 @@ export function createGatherHost(deps) {
     d.pictures = new Map();   // NODE-OUTLINE: each deep vein's own batches
     if (book.state.open !== true) return;
     const fact = book.dungeon(d.id);
-    const confirmed = fact?.state === 'confirmed' || fact?.state === 'disputed';
+    const confirmed = fact?.state === 'confirmed';
     if (confirmed && (fact.climate !== d.info.climate || fact.region !== d.info.region)) return;
     const ctx = { dungeon: d.id, day, info: d.info, confirmed, specs, book, wall: d.wall };
     const nodes = kinds.flatMap((k) => (k.dungeonNodesOf?.(ctx) ?? []).map((n) => ({ ...n, kind: k.id })));
@@ -793,7 +792,7 @@ export function createGatherHost(deps) {
    *  holds it, as a tool's Use does (TOUCH-HOLD) - the kind's start reads it beside `tool`. */
   const ctxFor = (t, tool = null, byPress = false) => ({ entity: deps.entity(), info: t.info, book, rank, specs, keyLabel: deps.keyLabel, pitch: t.pitch ?? null, tool, byPress });
   /** REFUSALS-LEARNED (AUDIT 2026-10-01 part four): A PLAN THE SERVICE HAS REFUSED TODAY IS NO READY PLAN - the account's
-   *  veins in dungeons nobody has vouched for: a count the state does not carry, so the book keeps what the refusal said
+   *  veins in dungeons the server cannot confirm: a count the state does not carry, so the book keeps what the refusal said
    *  (net/profBook.js `closed`) and the prompt says it, never an act played and a tool worn for the same refusal again.
    *  CAP-OFF: the account's day in a craft closes nothing - there is none. */
   function planFor(t, tool = null) {
@@ -807,7 +806,7 @@ export function createGatherHost(deps) {
     if (!plan?.ready || typeof book.closed !== 'function') return plan;
     if (t.node.what === 'dvein' && book.closed('deep')) {
       const fact = t.dungeon && dungeon ? book.dungeon(dungeon.id) : null;
-      if (fact?.state !== 'confirmed' && fact?.state !== 'disputed') return { ...plan, ready: false, rest: `${DEEP_UNCONFIRMED_PER_DAY} veins today in dungeons nobody has vouched for` };
+      if (fact?.state !== 'confirmed') return { ...plan, ready: false, rest: `${DEEP_UNCONFIRMED_PER_DAY} veins today in dungeons the server cannot confirm` };
     }
     return plan;
   }
@@ -1248,7 +1247,7 @@ export function createGatherHost(deps) {
       // SEASONAL-EYE (AUDIT 2026-10-01 part four): a spec chosen mid-session that changes what STANDS - Herbalism 100's
       // Seasonal Eye, the herbs out of season - stands the pixels again; the patches waited for the next state read or the
       // day's turn, and named another herb than the service rolled
-      // MINE-PERKS: and Mining 100's Surveyor, whose veins on ground not witnessed stand their climate's whole table
+      // MINE-PERKS: and Mining 100's Surveyor, whose veins on unconfirmed ground stand their climate's whole table
       const eye = book.state.open === true ? `${specs('herbalism')[100] ?? ''}|${specs('mining')[100] ?? ''}` : standSpecs;
       if (eye !== standSpecs) { if (standSpecs !== undefined) restandAll(); standSpecs = eye; }
       if (bursts.length) stepBursts(dt);   // VEIN-CRACKS: the chunks fly, fall, lie and sink away - AUDIT GATHER-FEEL V2: shut or open (a vein's own answer can shut the professions: its chunks hung in the air, drawn, till the page went)
@@ -1261,12 +1260,9 @@ export function createGatherHost(deps) {
         syncPointer();   // HERB-CURSOR
         hud.setPrompt(null); hud.setMeter(null); hud.setChip(null); hud.frame(dt); return;
       }
-      // the streamed pixels' witnessed states - a pixel that changed stands again
-      const want = now >= pixelsAt ? [...stood.values()].map((s) => [s.entry.px, s.entry.py]).filter(([x, y]) => (book.pixelWanted ? book.pixelWanted(x, y) : !book.pixel(x, y))) : [];   // GROUND-STALE: and one a harvest answered on
-      if (want.length) pixelsAt = now + 5_000;
-      if (want.length) book.askPixels(want).then((changed) => { for (const c of changed ?? []) restandAt(c.x, c.y); }, () => {});
-      else if (dungeon && dungeon.id !== null && now >= pixelsAt && (book.dungeonWanted ? book.dungeonWanted(dungeon.id) : !book.dungeon(dungeon.id))) {   // PROF2: the dungeon's witnessed state; GROUND-STALE: and again after a harvest answered in it
-        pixelsAt = now + 5_000;
+      // the dungeon's ground, as the judge reads it - a dungeon whose ground changed stands again
+      if (dungeon && dungeon.id !== null && now >= dungeonAt && (book.dungeonWanted ? book.dungeonWanted(dungeon.id) : !book.dungeon(dungeon.id))) {   // and again after a harvest marked it stale
+        dungeonAt = now + 5_000;
         const d = dungeon;
         book.askDungeon(d.id).then((changed) => { if (changed && dungeon === d) standDungeon(); }, () => {});
       }

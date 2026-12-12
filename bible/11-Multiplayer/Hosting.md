@@ -363,9 +363,9 @@ at its start. A relay process whose homes are on with no judge to ask does not s
 **The account service's judge.** Where the account service runs on the box, `realm-stack.sh` writes its copy of
 `GS_JUDGE_KEY` into `account.env` from the relay's on every run, and names the judge's address in
 `ACCOUNT_JUDGE_URL`. `infra/accounts/run.mjs` binds `JUDGE` to that address, as it binds the settings door. At each
-harvest the service asks the judge what ground the node's pixel stands on (`server-account/src/pixelGround.js`). An
-account service across the line (`VAULT_AT`) has no judge bound, and checks a harvest's ground against the players'
-reports alone.
+harvest the service asks the judge what ground the node's pixel or dungeon stands on (`server-account/src/pixelGround.js`).
+An account service across the line (`VAULT_AT`) has no judge bound: there every harvest is worked at its ground's least
+worth, and every dungeon vein counts as unconfirmed.
 
 **The deploy's check.** Before it stops any unit, `realm-stack.sh` checks the relay it will start
 (`infra/realm/relayPreflight.mjs`): with the homes on and no judge key or no judge to ask, it stops there and names what

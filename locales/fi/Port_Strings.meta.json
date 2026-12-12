@@ -2475,8 +2475,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.profDeepCap": {
-  "en": "dbae577597f7",
-  "tr": "49f8c3dd2b00",
+  "en": "9b86c7d7945f",
+  "tr": "5f07d64e9b80",
   "by": "claude-in-session"
  },
  "account.refusal.profDye": {
@@ -12154,19 +12154,9 @@
   "tr": "2be30804f85c",
   "by": "claude-in-session"
  },
- "ore.tip.deepOnly": {
-  "en": "806db9dd9302",
-  "tr": "8877d4a794e3",
-  "by": "claude-in-session"
- },
  "ore.tip.dungeons": {
   "en": "9a59119e6602",
   "tr": "cfd07bdef852",
-  "by": "claude-in-session"
- },
- "ore.tip.rule": {
-  "en": "3142ad83a3f4",
-  "tr": "0cce11553766",
   "by": "claude-in-session"
  },
  "ore.tip.title": {

@@ -456,42 +456,6 @@
     ]
   },
   {
-    "name": "AUDITTESA2G-J5-the-report-s-bit-dropped",
-    "file": "src/net/nodeLaw.js",
-    "old": "`${climate},${region}${jungle === true ? ',1' : ''}`",
-    "new": "`${climate},${region}`",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2G-J5-every-report-a-jungle-s",
-    "file": "src/net/nodeLaw.js",
-    "old": "`${climate},${region}${jungle === true ? ',1' : ''}`",
-    "new": "`${climate},${region},1`",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2G-J5-the-bit-unparsed",
-    "file": "src/net/nodeLaw.js",
-    "old": "...(m[3] ? { jungle: true } : {})",
-    "new": "",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2G-J5-the-bit-refused",
-    "file": "src/net/nodeLaw.js",
-    "old": "/^(\\d{3}),(\\d{1,2})(,1)?$/",
-    "new": "/^(\\d{3}),(\\d{1,2})$/",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
     "name": "AUDITTESA2G-J5-the-slots-blind",
     "file": "src/net/nodeLaw.js",
     "old": "  if (kind === 'tree') return !WOOD_TABLES[climate] ? 0 : jungleWoods({ x, y, climate, region, confirmed, jungle }) ?",
@@ -528,15 +492,6 @@
     ]
   },
   {
-    "name": "AUDITTESA2G-J5-the-service-against-the-witnesses",
-    "file": "server-account/src/professions.js",
-    "old": " && (fact.jungle === true) === jungleSaid;",
-    "new": ";",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
     "name": "AUDITTESA2G-J5-the-service-s-slots-blind",
     "file": "server-account/src/professions.js",
     "old": "nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid })",
@@ -550,24 +505,6 @@
     "file": "server-account/src/professions.js",
     "old": "tree({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed, jungle: jungleSaid })",
     "new": "tree({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed })",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2G-J5-the-witness-without-the-word",
-    "file": "server-account/src/professions.js",
-    "old": ".bind(player.id, rid, nonce, key, pixelReport(climate, region, jungleSaid), region,",
-    "new": ".bind(player.id, rid, nonce, key, pixelReport(climate, region), region,",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2G-J5-the-states-without-the-word",
-    "file": "server-account/src/professions.js",
-    "old": ", ...(f.jungle ? { jungle: true } : {}) }",
-    "new": " }",
     "tests": [
       "test/net/audittesa2g_jungle.test.js"
     ]
@@ -631,15 +568,6 @@
     "file": "src/scenes/treeHost.js",
     "old": "  for (const t of trees({ x: px, y: py, day, climate, region, confirmed, jungle })) {",
     "new": "  for (const t of trees({ x: px, y: py, day, climate, region, confirmed })) {",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2G-J5-the-book-forgets-the-word",
-    "file": "src/net/profBook.js",
-    "old": ", ...(p.jungle === true ? { jungle: true } : {}) });",
-    "new": " });",
     "tests": [
       "test/net/audittesa2g_jungle.test.js"
     ]

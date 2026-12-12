@@ -108,13 +108,13 @@ fields (`PASS_PATHS`). Battle Pass finds that could change nothing are not asked
 at once.
 
 **The service's own clock.** `wrangler.toml` names two crons (`server-account/src/cron.js` `runCron`): every minute the
-settlements (auctions, writs, contracts, the seats' Turning, the day's Motherlodes and the held map's tiles); every
+settlements (auctions, writs, contracts, the seats' Turning and the day's Motherlodes); every
 hour the sweeps and retention (rate windows, idle sessions, old invitations). The reads still settle on their own path,
 so a read never answers from a world the clock has not caught up with. Act receipts, `world_witness` and guests with no session are not pruned.
 
 **Kept reads.** Some hot reads are kept in the isolate instead of asked every time: a region's land as the game
-server's judge reads it (`server-account/src/judgedLand.js`), kept for the isolate's life because the map does not
-change, and the seats' facts, which the minute's clock keeps in one row
+server's judge reads it (`server-account/src/judgedLand.js`) and a pixel's or a dungeon's ground
+(`server-account/src/pixelGround.js`), kept for the isolate's life because the map does not change, and the seats' facts, which the minute's clock keeps in one row
 (`server-account/src/townSeats.js`). That row answers for `SEAT_FACTS_FRESH_S` (half an hour), so a clock that fails
 in an overload does not send every isolate to read every seat row.
 
@@ -124,30 +124,10 @@ needs only the climates a region stands on, which the isolate keeps (Kept reads)
 clock posts its region's writs itself. A region the judge has not answered for posts nothing, and the next read asks
 again.
 
-**The confirmed ground, kept** (`server-account/src/groundConfirmed.js`, migration 0212). A pixel is confirmed once,
-by the first answer three accounts give, and stays confirmed. So `ground_confirmed` keeps one row a confirmed pixel:
-its answer and the second its third account confirmed it. A trigger on `world_witness` writes the row as the report
-that confirms the pixel goes in. The reports filed before the table are read into it by the minute's `ground-fill` job,
-`GROUND_FILL_ROWS` (10,000) at a time in key order, and a pixel a page cuts is read whole by the next. A row deleted
-with its account stays: the confirmed answer stands.
-
-**A pixel's fact read from the kept rows.** Once the fill is done, `/v1/prof/pixels` and a harvest read a pixel's
-`ground_confirmed` row by its key, and the route asks only whether an unkept pixel has any report at all. A disputed
-pixel reads as confirmed: its confirmed answer stands, and every reader treats the two alike. While the fill runs, both
-read the pixel's reports.
-
 **The day's Motherlodes pick** (`server-account/src/motherlodes.js`). Only the clock picks the day: it asks the game
 server's judge for the day's sites and keeps them under the day's mark. A day the judge does not answer keeps nothing,
-and the clock asks again at its next try. A read before the pick answers no Motherlodes. While the day or its tiles
-are not kept, the minute's job reads their marks each minute but tries the pick and the tiles only every
-`LODE_CLOCK_EVERY_MIN` (five) minutes, and only once the fill is done.
-
-**The held map's ground in tiles** (`server-account/src/witnessTiles.js`). The minute's job reads every pixel
-confirmed before the day began once, and lays them as 64-pixel tiles keyed by the world pixel, dropping earlier days'
-(`server-account/migrations/0207_witness_tiles.sql`). The map's read, `POST /v1/prof/ground`, names up to `WITNESS_TILES_ASK`
-(64) tiles: two primary-key reads in one round trip, on a replica, and a busy read. It never touches `world_witness`.
-Before the day is laid it says so, and the client asks again later. A laying statement binds at most
-`TILES_LAID_CHARS` characters of pixels.
+and the clock asks again at its next try. A read before the pick answers no Motherlodes. While the day is not kept,
+the minute's job reads its mark each minute but tries the pick only every `LODE_CLOCK_EVERY_MIN` (five) minutes.
 
 ### Metrics and load tools
 
@@ -194,18 +174,18 @@ threads, against a local stack or a running one, with bodies on the game server 
 - `src/net/online.js`, `src/net/loneSleep.js`, `src/net/reconnectWave.js` - the client's halos, lone pose and reconnect spread
 - `src/net/busyLaw.js`, `src/net/heartbeat.js`, `src/net/accountClient.js` - the busy gate, the heartbeat, token reuse and bookmarks
 - `server-account/src/service.js`, `server-account/src/admit.js`, `server-account/src/sessionPass.js`, `server-account/src/cron.js`, `server-account/src/metrics.js` - replicas, the sign-in line, the pass, the clock, the metrics
-- `server-account/src/witnessTiles.js`, `src/net/witnessTileLaw.js` - the held map's tiles, laid and read
 - `test/net/scale5c.test.js`, `test/net/hubpull.test.js` - the shards and the bus
 - `test/net/celltree.test.js`, `test/net/cellrepartition.test.js`, `test/server/cellmoves.test.js` - the cell tree
 - `test/net/scale5d.test.js`, `test/net/halothin.test.js`, `test/net/lonesleep.test.js`, `test/net/scale5b.test.js`, `test/net/slimframe.test.js` - layers, halos, the lone pose, the second wire
 - `test/net/fb1021_foesfirst.test.js`, `test/net/fb1021b_foeshold.test.js` - the foes budget and hold
 - `test/net/scale2c.test.js`, `test/net/busy_gate.test.js`, `test/server/scale4g.test.js`, `test/server/sessionsign.test.js` - reconnect spread, busy gate, replicas, the pass
 - `test/net/sleepcost.test.js`, `test/server/cost1_drain.test.js` - what a sleeping room costs, the drain
-- `test/ui/fb1031_witness.test.js` - the tiles' laying and read
 
 ## Open
 
 - Every authoritative write still goes to the one D1 primary; moving polled state off it is the owner's choice.
 - `world_witness`, the act receipts and orphaned guests grow without a prune (`server-account/src/cron.js` says why).
+- `ground_confirmed`, `witness_tiles`, `region_ground_days` and the pixel and dungeon rows of `world_witness` hold
+  data nothing reads. Dropping them waits on a migration of its own.
 - Looks by hash on the second wire are not built: a look rides each hello.
 - A gate's court with more than 256 fighters (copies holding fighters of their own) is not built.

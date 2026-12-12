@@ -39,7 +39,7 @@ import { VAULT_FALL_PATH } from './fallSnap.js'; // and the door a home files a 
  *  reason: a deploy that did not happen looks exactly like one that
  *  did. Kept in step with ACCOUNT_VERSION in wrangler.toml, which
  *  test/server/accountworker.test.js holds. */
-export const ACCOUNT_VERSION = 'acct286'; // acct286: a region's Court writs and the day's Motherlodes stand on the land the game server's judge reads off the map (judgedLand.js); the Motherlodes rise on mountains and deserts in three regions, each region alike. No migration. Deploy the game server with it: until its judge answers, no writs post and no Motherlodes rise.
+export const ACCOUNT_VERSION = 'acct286'; // acct286: a region's Court writs and the day's Motherlodes stand on the land the game server's judge reads off the map (judgedLand.js); the Motherlodes rise on mountains and deserts in three regions, each region alike. A harvest writes no witness and reads none: a dungeon's ground is the judge's too (pixelGround.js judgedDungeon), and /v1/prof/ground is gone. No migration: the witnessed ground's tables stay. Deploy the game server with it: until its judge answers, no writs post, no Motherlodes rise and every dungeon is worked as unconfirmed.
 // acct244: one address, ADDRESS_MAX requests a minute across every route, counted in the isolate's memory (accounts.js overAddressRate). No migration. Deploy in either order with the site.
 // acct243: Claude as staff - suggestions for members and an order key (migration 0208), shipped switched off (acct242 on its branch, renumbered past main's AURUM-WEEK acct242 at the merge).
 // acct242: an Aurum coffer is claimed once a UTC week (aurumCache.js, its ref `<id>:<week>`), and the Folios' finds pay from 1 November. No migration.
@@ -267,7 +267,6 @@ export const REPLICA_ROUTES = new Map([
   ['/v1/arena/board', 'POST'],
   ['/v1/festival/town', 'POST'], // WITCH1: a town's Hearth Offerings - reads and nothing else (festival.js festivalTown)
   ['/v1/hunt/state', 'POST'], // HUNT-LEAN: a character's hunt - reads and nothing else (hunts.js huntState)
-  ['/v1/prof/ground', 'POST'], // AUDIT FB1031 W3: the held map's tiles - two key reads, nothing kept (witnessTiles.js profGround)
 ]);
 /** SCALE4d: where a replica session's FIRST statement goes - the primary. A mint's first statement is the session
  *  lookup, and every statement after it is served by a replica at least as new as that answer (D1's Sessions API: one
@@ -1001,7 +1000,6 @@ export const ROUTES = new Set([
   // registered account's alone, and PROFESSIONS_OPEN's.
   '/v1/prof/state',
   '/v1/prof/pixels',
-  '/v1/prof/ground',
   '/v1/prof/harvest',
   '/v1/prof/spec',
   '/v1/prof/smelt',

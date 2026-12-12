@@ -3665,8 +3665,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.profDeepCap": {
-  "en": "dbae577597f7",
-  "tr": "d3b72a4014d3",
+  "en": "9b86c7d7945f",
+  "tr": "592c0c9bbcea",
   "by": "claude-in-session"
  },
  "account.refusal.profDye": {
@@ -31149,11 +31149,6 @@
   "tr": "f1b3c9f9e683",
   "by": "claude-in-session"
  },
- "ore.tip.deepOnly": {
-  "en": "806db9dd9302",
-  "tr": "996025af8328",
-  "by": "claude-in-session"
- },
  "ore.tip.dungeons": {
   "en": "9a59119e6602",
   "tr": "b1f281f0f981",
@@ -31172,11 +31167,6 @@
  "ore.tip.rich": {
   "en": "09809671a402",
   "tr": "8d7532fd238c",
-  "by": "claude-in-session"
- },
- "ore.tip.rule": {
-  "en": "3142ad83a3f4",
-  "tr": "e199b5b81f92",
   "by": "claude-in-session"
  },
  "ore.tip.title": {
@@ -36982,31 +36972,6 @@
  "prof.reticle.useKey": {
   "en": "d576872c213b",
   "tr": "753de81687ba",
-  "by": "claude-in-session"
- },
- "prof.witness.far": {
-  "en": "648a0e7b696e",
-  "tr": "2c8d58d582a9",
-  "by": "claude-in-session"
- },
- "prof.witness.hide": {
-  "en": "ab6ad72f2f5d",
-  "tr": "051a91fa0dba",
-  "by": "claude-in-session"
- },
- "prof.witness.key": {
-  "en": "143e94af41ce",
-  "tr": "291eab3ce630",
-  "by": "claude-in-session"
- },
- "prof.witness.legend": {
-  "en": "765170ea8b07",
-  "tr": "3fbe0d3a2675",
-  "by": "claude-in-session"
- },
- "prof.witness.show": {
-  "en": "726a68dd6b2c",
-  "tr": "10b14b05962e",
   "by": "claude-in-session"
  },
  "prof.work.aGuild": {

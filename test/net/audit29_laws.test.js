@@ -56,10 +56,11 @@ test('AUDIT 29 A8: an unread pixel\'s patch tier is drawn by the weights held to
 
 test('AUDIT 29 A9: a dispute is two accounts giving another answer AFTER the confirmation - a dissent before it is no dispute', () => {
   const r = (account, report, at) => ({ account, report, at });
+  const read = (report) => ({ report });
   const X = '231,59', Y = '231,21';
-  assert.equal(witnessedFact([r('b', Y, 1), r('a', X, 2), r('d', X, 3), r('e', X, 4), r('c', Y, 5)]).state, 'confirmed', 'one before, one after');
-  assert.equal(witnessedFact([r('b', Y, 1), r('c', Y, 2), r('a', X, 3), r('d', X, 4), r('e', X, 5)]).state, 'confirmed', 'both before');
-  assert.equal(witnessedFact([r('a', X, 1), r('d', X, 2), r('e', X, 3), r('b', Y, 4), r('c', Y, 5)]).state, 'disputed', 'both after');
+  assert.equal(witnessedFact([r('b', Y, 1), r('a', X, 2), r('d', X, 3), r('e', X, 4), r('c', Y, 5)], read).state, 'confirmed', 'one before, one after');
+  assert.equal(witnessedFact([r('b', Y, 1), r('c', Y, 2), r('a', X, 3), r('d', X, 4), r('e', X, 5)], read).state, 'confirmed', 'both before');
+  assert.equal(witnessedFact([r('a', X, 1), r('d', X, 2), r('e', X, 3), r('b', Y, 4), r('c', Y, 5)], read).state, 'disputed', 'both after');
 });
 
 test('AUDIT 29 A10: the day\'s first Court writ asks the highest tier the table holds of 5-6', () => {

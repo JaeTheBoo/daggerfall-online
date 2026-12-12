@@ -2,7 +2,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // PROF1 (2026-09-28, Mac: "Begin!") - THE PROFESSIONS, AS THE SERVICE
 // KEEPS THEM: a character's tracks and Stores, the day's harvests, the
-// witnessed pixels, withdrawals to the pack, and the Court writs
+// dungeons' ground, withdrawals to the pack, and the Court writs
 // (bible/06-Systems/Professions-Arc.md, PROF0 3, 6, 7, 11 and 22; the
 // numbers are src/net/professionLaw.js and src/net/nodeLaw.js, which
 // the client reads too).
@@ -46,7 +46,6 @@ import { isDeveloper } from './titles.js';
 import { marksOpenFor, balanceOf, gatherStrikeStatement, gatherStrikeRid, findLineStatements, findLineFrom } from './marks.js';   // SILVER-FINDS: a harvest's find; GATHER-SPEED: read in its batch
 import { dice } from './unitRoll.js';   // SILVER-FINDS: the service's dice, below this file and marks.js (which needs them too)
 import { CHAR_ID_RE, readAll } from './service.js';
-import { groundFillKnown, fillMarkStatement, groundMarkDone, confirmedStatement, reportedStatement, keptFacts } from './groundConfirmed.js';   // GATHER-SPEED: a harvest's reads in one round trip; GROUND-KEPT: the binding
 import { MARKS_MAX, utcDay, gatherFindOf } from '../../src/net/marksLaw.js';
 import { renownForXp, RENOWN_XP_MAX, RENOWN_TRACKS_MAX } from '../../src/net/renown.js';
 import {
@@ -81,14 +80,14 @@ import { temperableRecipe, temperFrom, temperCost, temperXp } from '../../src/ne
 import { signingKey } from './signing.js';
 import {
   parseNodeKey, nodeCount, herbPatch, herbSeasonMult, daySeason, HERB_TABLES, HERB_YIELD, FOOD_YIELD, herbYield, foodYield,
-  basketFood, isMarch, regionOk, pixelOk, pixelKey, pixelReport, witnessedFact, factConfirmed, WITNESS, material,
+  basketFood, isMarch, regionOk, material,
   regionWritTable, courtWrits, VEIN_TABLES, vein, boulder, dungeonVein, dungeonOk, veinYield, boulderYield, VEIN_YIELD,
   BOULDER_YIELD, veinGem, nodeSlots, regionOnPixel, WOOD_TABLES, tree, TREE_YIELD, treeYield, treeFinds, hideYield, bodyFinds,   // WW-C1: one slot law, a province never claimed on the Bay's map
   jungleGroundOk,   // AUDIT TESA II J5: a jungle word only where a jungle zone may stand
   haulYield, haulFinds, haulAtSea,   // PROF8
 } from '../../src/net/nodeLaw.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
-import { judgedGround } from './pixelGround.js';
+import { judgedGround, judgedDungeon } from './pixelGround.js';
 import { judgedLand } from './judgedLand.js';
 import { groundAgrees } from '../../src/net/realm/groundLaw.js';
 import { seatsOpenFor } from './townSeats.js';   // SEAT1d: the Levy, where the seats are this account's
@@ -115,7 +114,7 @@ import { meritStatement, meritOfAct, meritAsks } from './npcMerit.js';   // CHAP
 import { settleChaptersDue, regionStrengths, regionFocuses, masterSeatsIn, regionEvents, seasonNumberAt, regionBackings, regionPatrons, guildPatronBids } from './npcChapters.js';   // CHAP4d: the week's Focuses, a Master's chapters   // CHAP3b: the Turning before a chapter's writs, its band
 
 const DAY_S = 86_400;
-/** The pixels one read may ask after - a streamed 5 x 5. */
+/** The pixels an older client's read may name - a streamed 5 x 5. Their ground is never answered. */
 export const PIXELS_READ_MAX = 25;
 /** The dungeons one read may ask after - the one the player stands in, and a few it has walked out of today. */
 export const DUNGEONS_READ_MAX = 4;
@@ -380,57 +379,28 @@ export async function profState({ db, nowS }, player, env, { character } = {}) {
   };
 }
 
-// ─── THE WITNESSED WORLD: PIXELS AND DUNGEONS ────────────────────────
+// ─── THE DUNGEONS' GROUND ────────────────────────────────────────────
 
-/** What the witnesses say of each thing of `kind` in `keys` (a pixel "x,y", a dungeon its id): a Map of key to nodeLaw
- *  witnessedFact. */
-async function factsOf(db, keys, kind = 'pixel') {
-  if (!keys.length) return factsFrom(keys, []);
-  return factsFrom(keys, (await factsStatement(db, keys, kind).all()).results ?? []);
-}
-/** GATHER-SPEED: factsOf's read as a statement, for a batch - and its Map off the rows. */
-const factsStatement = (db, keys, kind) => db.prepare(`SELECT key, account, report, at FROM world_witness WHERE kind = ?1 AND key IN (${keys.map((_, i) => `?${i + 2}`).join(', ')})`)
-  .bind(kind, ...keys);
-function factsFrom(keys, /** @type {any[]} */ results) {
-  const out = new Map(keys.map((k) => [k, witnessedFact([])]));
-  const rowsBy = new Map();
-  for (const r of results) { const a = rowsBy.get(r.key) ?? []; a.push({ account: r.account, report: r.report, at: Number(r.at) }); rowsBy.set(r.key, a); }
-  for (const [k, rows] of rowsBy) out.set(k, witnessedFact(rows));
-  return out;
-}
-const factView = (f) => (factConfirmed(f) ? { state: f.state, climate: f.climate, region: f.region, ...(f.jungle ? { jungle: true } : {}) } : { state: f.state });   // AUDIT TESA II J5: and a confirmed jungle's
 /**
- * THE STATES OF WHAT A CLIENT HAS STREAMED: `{ pixels: [{ x, y, state, climate?, region? }], dungeons: [{ id, ... }] }`
- * - the confirmed answer where there is one (a client whose own derivation disagrees stands no node it could not
- * harvest), the state alone where there is not. So a node never shows a rare find its ground would not give. PROF2: a
- * dungeon the player stands in, asked beside the pixels.
+ * THE GROUND OF THE DUNGEONS A CLIENT STANDS IN: `{ pixels: [], dungeons: [{ id, state, climate?, region? }] }`, each
+ * dungeon 'confirmed' with the climate and region the game server's judge reads (pixelGround.js judgedDungeon), else
+ * 'none'. A pixel's ground is read at each harvest, so an older client's pixels come back as none.
+ * @param {any} _ctx unread @param {any} player @param {any} env
+ * @param {{ character?: string, pixels?: unknown, dungeons?: unknown }} [body]
  */
-export async function profPixels({ db }, player, env, { character, pixels, dungeons = [] } = {}) {
+export async function profPixels(_ctx, player, env, { character, pixels = [], dungeons = [] } = {}) {
   const refused = asks(player, { character, needRid: false }) ?? shut(player, env);
   if (refused) return refused;
   if (!Array.isArray(pixels) || pixels.length > PIXELS_READ_MAX) return { error: 'bad-pixels' };
   if (!Array.isArray(dungeons) || dungeons.length > DUNGEONS_READ_MAX || !dungeons.every(dungeonOk)) return { error: 'bad-pixels' };
-  const want = [];
-  for (const p of pixels) {
-    if (!Array.isArray(p) || !pixelOk(p[0], p[1])) return { error: 'bad-pixels' };
-    want.push(pixelKey(p[0], p[1]));
-  }
-  const keys = [...new Set(want)];
-  const dkeys = [...new Set(dungeons.map(String))];
-  // GATHER-SPEED: the pixels' and the dungeons' witnesses in one round trip - a pixel's kept confirmation once the fill
-  // is done (groundConfirmed.js), its reports only before
-  // (its mark asked in the same trip until this isolate has seen the fill done)
-  const known = groundFillKnown(db);
-  const pixelReads = !keys.length ? [] : [...(known ? [] : [fillMarkStatement(db)]), confirmedStatement(db, keys), reportedStatement(db, keys)];
-  const rows = await readAll(db, [...pixelReads, ...(dkeys.length ? [factsStatement(db, dkeys, 'dungeon')] : [])]);
-  const off = known ? 0 : 1;
-  const facts = !keys.length ? factsFrom(keys, [])
-    : known || groundMarkDone(db, rows[0]?.[0]) ? keptFacts(keys, rows[off] ?? [], rows[off + 1] ?? [])
-      : await factsOf(db, keys, 'pixel');   // the fill still running: the reports, as before it
-  const dfacts = factsFrom(dkeys, dkeys.length ? rows[pixelReads.length] ?? [] : []);
+  const ids = [...new Set(dungeons)];
+  const grounds = await Promise.all(ids.map((id) => judgedDungeon(env, id)));
   return {
-    pixels: keys.map((k) => { const [x, y] = k.split(',').map(Number); return { x, y, ...factView(facts.get(k)) }; }),
-    dungeons: dkeys.map((k) => ({ id: Number(k), ...factView(dfacts.get(k)) })),
+    pixels: [],
+    dungeons: ids.map((id, i) => {
+      const ground = grounds[i];
+      return ground ? { id, state: 'confirmed', climate: ground.climate, region: ground.region } : { id, state: 'none' };
+    }),
   };
 }
 
@@ -581,23 +551,22 @@ function cutsOf(act, tier, lumberjack) {
  * taken (`herbs` or `food` at a patch, `ore` at a vein, `stone` at a boulder), its ground as the client derived it (a
  * pixel's climate and region; a dungeon's, for a dungeon vein), the act's report (`{ clean, bruised }` for an herb,
  * `{ finds }` for the Basket, `{ glints, clean }` for the Pick-Axe, `{ cuts, clean }` for the Wood-Axe - PROF4's `logs`
- * at a tree), the act's end on the shared clock (epoch seconds)
- * and the request's id. The id must be today's and real by the law; `at` at most ten minutes past, at any hour. A
- * pixel's ground is the game server's reading of it (pixelGround.js) - a claim that differs is refused, and with no
- * reading the claim is taken at the least it is worth (nodeLaw.js: no rare materials, no richness, march or Tide); a
- * dungeon's is its witnesses'. The tier inside the rank; the Stores' room decided in the harvest's own INSERT, and no
- * day's cap.
- * The yield, and a gem, are the service's dice.
+ * at a tree), the act's end on the shared clock (epoch seconds) and the request's id. The id must be today's and real
+ * by the law; `at` at most ten minutes past, at any hour. A pixel's ground is the game server's reading of it
+ * (pixelGround.js) - a claim that differs is refused, and with no reading the claim is taken at the least it is worth
+ * (nodeLaw.js: no rare materials, no richness, march or Tide). A dungeon's ground is the judge's reading of its place:
+ * a claim that differs, or one the judge cannot read, is worked as unconfirmed, a few a day. The tier inside the rank;
+ * the Stores' room decided in the harvest's own INSERT, and no day's cap. The yield, and a gem, are the service's dice.
  *
  * PROF7: A BODY (`body:<day>:<id>`, kind `hide`, `foe` the DFU MobileTypes of the body the client says its own blow
- * felled; the act `{ clean, torn }` - the Skinning Knife's trace). Hunting is bounded, not witnessed (PROF0 6): a body
- * names no ground, keeps no hours and writes no witness, the tier is the foe's the client claims - and the account's rare
+ * felled; the act `{ clean, torn }` - the Skinning Knife's trace). Hunting is bounded (PROF0 6): a body
+ * names no ground and keeps no hours, the tier is the foe's the client claims - and the account's rare
  * hides are its defence, 3 of tiers 5-6 a day, decided in the same INSERT (CAP-OFF: the day's thirty of any tier are gone).
  */
 export async function harvestNode(ctx, player, env, body = {}) {
   const { db, nowS, rand } = ctx;
   const { character, node, kind, climate, region, act, at, rid, foe } = body ?? {};
-  const jungle = body?.jungle === true;   // AUDIT TESA II J5: the client's word that its pixel past the Bay is a jungle zone's - witnessed, never taken alone
+  const jungle = body?.jungle === true;   // the client's word that its pixel past the Bay is a jungle zone's, checked against the judge's
   const refused = asks(player, { character, rid });
   if (refused) return refused;
   // BAG1: A CARRYING CLIENT's harvest lands in its bag or pack - the carried count (bagLaw.js) - never the Stores; `held`
@@ -635,53 +604,28 @@ export async function harvestNode(ctx, player, env, body = {}) {
   // AUDIT 32 S4: a body's foe is the request's shape, refused before the hour's acts are spent (as a craft's dye is)
   const hide = isBody ? hideOfFoe(foe) : null;
   if (isBody && !hide) return { error: 'prof-foe' };
-  // THE GROUND, as the witnesses say it is - a pixel's, or a dungeon's; a body's none
-  const wkind = deep ? 'dungeon' : 'pixel';
-  const key = deep ? String(n.dungeon) : isBody ? null : pixelKey(n.x, n.y);
+  // THE GROUND, as the game server's judge reads it (pixelGround.js) - a pixel's, or a dungeon's by its id; a body's none
+  const pixelGround = !deep && !isBody;
   const profession = law.profession;
-  // GATHER-SPEED: the hour's acts counted, the ground and the track read, and (SEAT1d) the Levy's seat asked - AT ONCE,
-  // three asks in flight together where they were four trips in a row. None reads what another writes; the hour's
-  // refusal still comes first, and a refused harvest's reads are only read
-  // FIRM1: and the character's Firmament beside its track (firmament.js firmStatement) - its yield and XP the service's
-  // a pixel's kept confirmation, one row, once the fill is done (groundConfirmed.js) - a dungeon's, its reports
-  const pixelGround = key !== null && wkind === 'pixel';
-  const knownGround = pixelGround && groundFillKnown(db);
-  const groundRead = key === null ? [] : !pixelGround ? [factsStatement(db, [key], wkind)]
-    : [...(knownGround ? [] : [fillMarkStatement(db)]), confirmedStatement(db, [key])];
-  const [over, [factRows, trackRows, firmRows], levyKey, judged] = await Promise.all([
+  // the hour's acts counted, the track and the character's Firmament read (firmament.js firmStatement), the Levy's seat
+  // and the judge asked - at once, as none reads what another writes. The hour's refusal still comes first
+  const [over, [trackRows, firmRows], levyKey, pixelJudged, dungeonJudged] = await Promise.all([
     overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S),
-    readAll(db, [...groundRead, trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)])
-      .then((rows) => [rows.slice(0, groundRead.length), ...rows.slice(groundRead.length)]),
+    readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)]),
     // A dungeon's vein and a body name no ground of a town
-    !deep && !isBody && seatsOpenFor(player, env) ? levyAt(db, nowS, region, [n.x, n.y], env) : null,
-    // the game server's reading of a pixel's ground, where a judge is bound (pixelGround.js)
+    pixelGround && seatsOpenFor(player, env) ? levyAt(db, nowS, region, [n.x, n.y], env) : null,
     pixelGround ? judgedGround(env, n.x, n.y) : null,
+    deep ? judgedDungeon(env, n.dungeon) : null,
   ]);
   if (over) return { error: 'prof-rate' };
-  const fact = key === null ? null
-    : !pixelGround ? factsFrom([key], factRows[0] ?? []).get(key)
-      : knownGround || groundMarkDone(db, factRows[0]?.[0]) ? keptFacts([key], factRows.at(-1) ?? [], []).get(key)
-        : (await factsOf(db, [key], 'pixel')).get(key);   // the fill still running: the reports, as before it
-  const witnessed = factConfirmed(fact);
-  const witness = !isBody && Number.isSafeInteger(player.registered_at) && player.registered_at <= nowS - WITNESS.ageS ? 1 : 0;
   const jungleSaid = deep ? false : jungle;   // a dungeon's ground names no jungle
-  if (jungleSaid && (isBody || !jungleGroundOk(n.x, n.y, climate, region))) return { error: 'prof-pixel' };   // AUDIT TESA II J5: no jungle word where no jungle zone can stand
-  const witnessAgrees = witnessed && fact.climate === climate && fact.region === region && (fact.jungle === true) === jungleSaid;
-  // the judge's reading is the ground: a claim that differs from it is refused. With no reading, so is one the
-  // witnesses dispute
-  if (judged && !groundAgrees({ climate, region, jungle: jungleSaid }, judged)) return { error: 'prof-pixel' };
-  if (!judged && witnessed && !witnessAgrees) {
-    // AUDIT 29 A4: refused - and, from an account that may witness, written down: a dissent is what a dispute is made
-    // of (SEAT0 3.2), and a refusal that kept no report let the first three words stand for good
-    if (witness) {
-      await db.prepare('INSERT OR IGNORE INTO world_witness (kind, key, account, report, region, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
-        .bind(wkind, key, player.id, pixelReport(climate, region, jungleSaid), region, nowS).run();
-    }
-    return { error: 'prof-pixel' };
-  }
-  // a pixel's ground counts where the judge read it; with no reading it is worked at its least worth. A dungeon's
-  // ground is its witnesses'
-  const confirmed = deep ? witnessAgrees : judged !== null;
+  if (jungleSaid && (isBody || !jungleGroundOk(n.x, n.y, climate, region))) return { error: 'prof-pixel' };   // no jungle word where no jungle zone can stand
+  // the judge's reading of a pixel is its ground: a claim that differs from it is refused, and with no reading the
+  // ground is worked at its least worth
+  if (pixelJudged && !groundAgrees({ climate, region, jungle: jungleSaid }, pixelJudged)) return { error: 'prof-pixel' };
+  // a dungeon's claim the judge does not read the same is never refused: it is worked as unconfirmed
+  const confirmed = deep ? dungeonJudged !== null && dungeonJudged.climate === climate && dungeonJudged.region === region
+    : pixelJudged !== null;
   // a node's slots are its kind's count for the climate, a province's richness on read ground and the jungle's on its
   // ground; a body has none (AUDIT 32 S2: its unchecked ground is never read). One law, the client's (nodeLaw.js nodeSlots)
   if (!deep && !isBody && !isHaul && n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid })) return { error: 'bad-node' };
@@ -828,7 +772,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     // the node's own; the Basket's roll is the service's, named nowhere), while the client's view is current, before a twin
     ...(heldNow != null && body?.heldKey === key2 ? clampStatements(db, { player: player.id, character, material: key2, held: heldNow, rid, seen,
       twin: 'NOT EXISTS (SELECT 1 FROM node_harvests WHERE player = ?1 AND rid = ?5)' }) : []),
-    // THE DECISION: a dungeon nobody vouched for within its four (AUDIT 29 A5), PROF7: Hunting's rare hides for the
+    // THE DECISION: an unconfirmed dungeon's vein within its four (AUDIT 29 A5), PROF7: Hunting's rare hides for the
     // account - 3 of tiers 5-6 (PROF0 6), a rare hide cut to their day's room as to the Stores' (AUDIT 32 L2) - the node not
     // yet taken (the key), room in the Stores - the yield cut to it, the XP to what the track can take (A14: the answer
     // says what was credited); the second find kept where one of it fits, its count cut to its room (AUDIT 32 S3: a
@@ -875,11 +819,6 @@ export async function harvestNode(ctx, player, env, body = {}) {
       SELECT player, char_id, profession, MIN(?4, xp), ?5 FROM node_harvests WHERE ${mine}
       ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = MIN(?4, prof_tracks.xp + excluded.xp), updated_at = excluded.updated_at`)
       .bind(player.id, rid, nonce, PROF_XP_MAX, nowS),
-    // THE WITNESS: the ground as this client derived it, once an account - an account a week registered; a body none
-    // (AUDIT 32 S2: its ground is never checked, and a hand-built one was bound here - a 500 and an hour's act spent)
-    ...(isBody ? [] : [db.prepare(`INSERT OR IGNORE INTO world_witness (kind, key, account, report, region, at)
-      SELECT ?9, ?4, ?1, ?5, ?6, ?7 WHERE ?8 = 1 AND EXISTS (SELECT 1 FROM node_harvests WHERE ${mine})`)
-      .bind(player.id, rid, nonce, key, pixelReport(climate, region, jungleSaid), region, nowS, witness, wkind)]),
     ...(find ? [find] : []),   // SILVER-FINDS: the find, last
     db.prepare('SELECT * FROM node_harvests WHERE player = ?1 AND rid = ?2').bind(player.id, rid),
   ];
@@ -2117,4 +2056,4 @@ export async function deliverWrit(ctx, player, env, { character, id, rid } = {})
 
 // PROF2b: what the Motherlodes' strike (motherlodes.js) shares with a harvest - the first door, the switch, the dice, a
 // track and the day's harvests - one home for each, never a second
-export { asks as profAsks, shut as profShut, dice as profDice, todayOf as profTodayOf, factsOf };
+export { asks as profAsks, shut as profShut, dice as profDice, todayOf as profTodayOf };

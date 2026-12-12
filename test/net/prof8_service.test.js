@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { standService, T0 } from '../accountDb.mjs';
 import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { seatRealm } from '../realmSeat.mjs';   // INT16: a second realm character of the account, seated, for a haul the account's seat asks
-import { haulKey, pixelReport, SEA_REGION } from '../../src/net/nodeLaw.js';
+import { haulKey, SEA_REGION } from '../../src/net/nodeLaw.js';
 import { harvestXp, xpForRank, haulTier, PEARL } from '../../src/net/professionLaw.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -139,8 +139,8 @@ test('PROF8 service: an ACCOUNT\'s hauls a day past forty (CAP-OFF) - the forty-
     const dark = await s.haul(ann, { at: night - 2 });
     assert.equal(dark.status, 200, JSON.stringify(dark.body));
   } finally { Date.now = () => NOON * 1000; }
-  // a haul from an account a week old witnesses its pixel
+  // a haul from an account a week old witnesses nothing: the pixel's ground is the judge's
   s.raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(NOON - 9 * DAY, ann.id);
   assert.equal((await s.haul(ann, { x: 700, y: 60, climate: OCEAN, region: SEA_REGION })).status, 200);
-  assert.deepEqual({ ...s.raw.prepare("SELECT report FROM world_witness WHERE kind = 'pixel' AND key = '700,60' AND account = ?").get(ann.id) }, { report: pixelReport(OCEAN, SEA_REGION) });
+  assert.equal(s.raw.prepare("SELECT COUNT(*) AS n FROM world_witness WHERE kind = 'pixel'").get().n, 0);
 });

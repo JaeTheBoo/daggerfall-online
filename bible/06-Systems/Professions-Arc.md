@@ -27,8 +27,13 @@ herb patches, veins, boulders, trees, fishing schools and bodies. The service ro
 each harvest of a node on a map pixel it asks the game server's judge for the pixel's climate, region and jungle zone,
 and refuses a client that claims other ground (`server-account/src/pixelGround.js`). Ground the judge read stands its
 whole law. Without the judge's answer the claim is taken at its least worth: herbs and trees at tier 2, veins at tier
-3, and no rare material, gem, Heartwood, pearl, province richness, March or Tide. A dungeon's ground is its witnesses':
-it is confirmed once three accounts at least a week old agree.
+3, and no rare material, gem, Heartwood, pearl, province richness, March or Tide.
+
+**Dungeons.** A dungeon vein's ground is the judge's too. The service asks it for the climate and region of the place
+the dungeon's id names (`server-account/src/pixelGround.js` `judgedDungeon`), and the page asks the same through
+`/v1/prof/pixels` before it stands the veins. A dungeon the judge reads, where the claim agrees, draws its climate's
+whole deep table, a woodland dungeon's Moonstone with the rest. Any other dungeon vein is not refused. It draws the
+table without its climate's own ore, and counts toward an account's four such veins a day (`DEEP_UNCONFIRMED_PER_DAY`).
 
 **Rates.** Each climate's base table holds its tier 1-4 materials in every region, drawn by the tier weights 40 : 25 :
 15 : 10, with Gold at half its tier's weight (`src/net/nodeLaw.js`). The rare ores and woods are regional
@@ -38,14 +43,6 @@ The homes follow lore: Ebony in Morrowind, Orichalcum at Wayrest, Mithril in the
 Sumurset Isle and Elsweyr. A Surveyor's own veins roll them twice as often. Each tier 3 herb grows only in its homes,
 in 1 patch in 6. A province rich in a node kind stands more of it; Cyrodiil stands its climate's counts
 (`src/net/provinceNodes.js`).
-
-**Witnessed ground on the map.** Online, the held map washes confirmed ground in copper, the legend's "Witnessed
-ground", with a Ground switch in its key that is on by default and kept in the save (`src/ui/witnessMapMark.js`). The
-farthest zoom draws none, and the switch there says to zoom in. Once a UTC day the service lays the day's confirmed
-ground as tiles of 64 x 64 map pixels keyed by the world pixel, so a province and the sea past the Bay show as the Bay
-does (`server-account/src/witnessTiles.js`). The map reads the tiles in view (`POST /v1/prof/ground`) through the
-professions' book (`src/net/profBook.js` `askGround`). A pixel the player's own reads hear confirmed shows at once.
-Ground other players confirm today shows the next UTC day.
 
 **The acts.** Every harvest is played, and a clean act yields and pays more within a fixed bound:
 
@@ -224,8 +221,8 @@ This is a departure.
 
 - `src/net/professionLaw.js` - tracks, ranks, tiers, specialisations, materials, works, Court writs
 - `src/net/recipeLaw.js` - every recipe, quality, craft XP, first makes, station acts
-- `src/net/nodeLaw.js`, `src/net/regionalNodes.js`, `src/net/provinceNodes.js` - nodes, yields, the witnessed world,
-  the regions' rare materials, province richness
+- `src/net/nodeLaw.js`, `src/net/regionalNodes.js`, `src/net/provinceNodes.js` - nodes, yields, and the witnesses' law for halls and towns
+  other systems share, the regions' rare materials, province richness
 - `src/net/chainLaw.js`, `src/net/temperLaw.js`, `src/net/masterLaw.js` - the chain, temper and reforge, a Master's work
 - `src/net/marksLaw.js`, `src/net/boardLaw.js`, `src/net/marketLaw.js` - Marks, the board, the market and auctions
 - `src/net/writLaw.js`, `src/net/craftWritLaw.js` - guild writs and commissions, crafting writs
@@ -237,8 +234,8 @@ This is a departure.
 - `src/scenes/gatherHost.js`, `src/ui/professions/profPages.js`, `src/ui/professions/craftHall.js` - gathering in the
   world, the station pages, the Crafting page
 - `src/ui/nodeMarks.js`, `src/render/nodeGlint.js` - compass marks and the glint
-- `server-account/src/witnessTiles.js`, `src/net/witnessTileLaw.js`, `src/ui/witnessMapMark.js` - the witnessed ground's
-  tiles, their law and the held map's wash
+- `src/net/realm/groundLaw.js`, `game-server/src/groundJudge.js`, `game-server/src/judgePlaces.js`,
+  `server-account/src/pixelGround.js` - the ground the judge reads for a harvest, a pixel's and a dungeon's
 - `server-account/src/professions.js`, `server-account/src/market.js`, `server-account/src/marks.js` - the service
 - `src/net/stationLaw.js`, `server/src/stationActs.js`, `server-account/src/stationVouchers.js`,
   `src/scenes/stationFeeHost.js` - a station's fee, its voucher and its refund
@@ -253,9 +250,10 @@ This is a departure.
 - `test/net/masterart_law.test.js`, `test/net/perktrial.test.js`, `test/net/craftwrits_law.test.js`,
   `test/net/prof2b_motherlode.test.js`, `test/net/marks1.test.js`, `test/net/notice1.test.js`
 - `test/scenes/nodemarks.test.js`, `test/scenes/nodeglint.test.js`, `test/ui/professions/crafthall.test.js`
-- `test/net/smithrri.test.js`, `test/net/butcherstores.test.js`, `test/ui/professions/fb1029_benchstores.test.js`,
-  `test/ui/fb1031_witness.test.js`, `test/ui/witness_map.test.js` - the anvil's mod weapons, the meat to the Stores, the
-  bench's Stores bar, the witnessed ground
+- `test/net/smithrri.test.js`, `test/net/butcherstores.test.js`, `test/ui/professions/fb1029_benchstores.test.js` - the
+  anvil's mod weapons, the meat to the Stores, the bench's Stores bar
+- `test/server/harvest_judgedground.test.js`, `test/server/harvest_judgeddungeon.test.js`,
+  `test/server/gameserver_dungeonground.test.js` - the judge's ground at a harvest, a pixel's and a dungeon's
 
 ## Open
 

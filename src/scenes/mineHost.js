@@ -294,8 +294,7 @@ const LODE_SEARCH_STEP = 4;
  * LODE_SEARCH_STEP, the nearest its heart first (the one order every client walks, so all stand it alike), the first
  * where nature stands outside the pixel's town and its rocks; null on a pixel that holds none (all water, all cliff).
  * A town over the heart with no stone within VEIN_STONE_REACH of it stood the day's Motherlode nowhere - risen in the
- * chat and on every compass, and on no ground - the service picks pixels with no map (the witnesses' word on the ground
- * is all it reads), and the witnesses' pixels are the ones folk walk, about the towns.
+ * chat and on every compass, and on no ground - the service picks a pixel off the judge's land, towns and all.
  */
 function standAnywhere(samples, tilemap, locationRect, rocks, clear = null, beach = null) {
   const c = Math.floor(WORLD_MAP_TILE_DIM / 2);

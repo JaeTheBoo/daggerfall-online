@@ -1,6 +1,6 @@
 // @ts-check
 // The nodes' law: which nodes a map pixel holds on a UTC day, what each one is, what the season does to a herb, what a
-// harvest yields, what the witnesses say a pixel is, and what a region's Court writs may ask. A pixel's nodes are a hash
+// harvest yields, what the witnesses say a hall or a town is, and what a region's Court writs may ask. A pixel's nodes are a hash
 // of the pixel and the day, so every client stands the same ones and the service knows a node id is real; the service
 // alone rolls a harvest's yield (server-account/src/professions.js). On ground the game server has read, a node rolls
 // its region's rare materials first (regionalNodes.js), then its climate's base table; on ground it could not read, the
@@ -158,16 +158,13 @@ export const dayMonth = (day) => dayDate(day).month;
 
 // ─── A NODE'S ID ─────────────────────────────────────────────────────
 
-/** Whether (x, y) is a pixel of the world's ground: the Bay's map, ETHER-NODES (2026-10-12, the owner: "We also need
- *  to implement gathering nodes within the area") the Eltheric Ocean's box (world/ethericSea.js inEther) - its isles
- *  stood the day's nodes and its open water the schools, and the law knew the Bay's 1000 x 500 alone: every id there
- *  was refused (`bad-node`), and every ask after its pixels' witnesses (`bad-pixels`) - and WW-C1 (bible/03-World/
- *  World-Wide.md WW-C) the provinces past the Bay: the world's whole grid (net/wire.js worldPixelOk, the Bay's map and the
- *  sea's box inside it), so a province's ground stands its nodes and is witnessed as the Bay's is. */
+/** Whether (x, y) is a pixel of the world's ground: the world's whole grid (net/wire.js worldPixelOk) - the Bay's map,
+ *  the Eltheric Ocean's box (world/ethericSea.js inEther) and the provinces past them - so each stands its nodes and its
+ *  schools, and the game server reads its ground, as the Bay's. */
 export const pixelOk = (x, y) => Number.isSafeInteger(x) && Number.isSafeInteger(y) && worldPixelOk(x) && worldPixelOk(y);
 /** WW-C1: whether a pixel may be claimed for `region` - never a province's on the Bay's own map (the cheapest lie a
  *  province's richness would pay: the Bay's ground claimed Cyrodiil's). Past the map any region the client derived
- *  (the provinces', the sea's and the Ether's own reads) - the witnesses settle which. */
+ *  (the provinces', the sea's and the Ether's own reads) - the game server's reading settles which. */
 export const regionOnPixel = (region, x, y) => !(isProvinceRegion(region) && x >= 0 && y >= 0 && x < MAX_MAP_PIXEL_X && y < MAX_MAP_PIXEL_Y);
 /** Whether `r` is a region index - WW-R (bible/03-World/World-Wide.md WW-R): the Bay's and the provinces' past it
  *  (formats/mapsTables.js REGION_NAMES), the ground a node reads. */
@@ -296,8 +293,8 @@ export const DUNGEON_VEINS = row('metal:silver', 'metal:gold', 'ore:dwarven', 'm
 export const DEEP_MOONSTONE_CLIMATES = Object.freeze([CLIMATES.Woodlands, CLIMATES.HauntedWoodlands]);
 export const dungeonVeinTable = (climate) => (DEEP_MOONSTONE_CLIMATES.includes(climate) ? [...DUNGEON_VEINS, 'ore:moonstone'] : [...DUNGEON_VEINS]);
 /** DEEP-OPEN (Professions-Arc.md section 53): THE DEEP ORES A DUNGEON'S CLIMATE ADDS to the table every dungeon holds -
- *  the Moonstone of a Woodlands or HauntedWoodlands dungeon - the one claim a dungeon's veins still wait on the witnesses
- *  for (dungeonVein): the climate is the client's word until three agree. None for any other climate. */
+ *  the Moonstone of a Woodlands or HauntedWoodlands dungeon, which its veins hold only when the game server's judge
+ *  reads that climate there (dungeonVein). None for any other climate. */
 export const deepClimateOres = (climate) => dungeonVeinTable(climate).filter((k) => !DUNGEON_VEINS.includes(k));
 /** The tier a surface vein is held to on ground the game server could not read: Silver at most, so a claimed climate
  *  wins nothing rare. A herb's and a tree's are held to 2. */
@@ -385,13 +382,11 @@ export function boulders(p) {
 /** How many veins a dungeon holds on a day: 1 + hash % 4. */
 export const dungeonVeinCount = (dungeon, day) => 1 + (nodeRoll('dvein', dungeon, 0, day, 0, 0) % DUNGEON_VEINS_MAX);
 /**
- * ONE DUNGEON VEIN of a day: its tier (3-6 by the weights), its metal, and where it stands - `marker` in [0, 1) picks one
- * of the dungeon's foe markers, `bearing` in [0, 2 pi) the ray's heading from it.
- * DEEP-OPEN (Professions-Arc.md section 53; the owner: "FULL ORE TABLE"): a dungeon nobody has witnessed draws over the
- * deep veins' WHOLE table - Silver, Gold, Dwarven Scrap, Platinum, Adamantium - where it was held to UNCONFIRMED_VEIN_TIER
- * (3: Silver, and Dwarven Scrap in no dungeon over 32,249 dungeon-days of play); the account's four veins a day in such
- * dungeons are the bound (professionLaw.js DEEP_UNCONFIRMED_PER_DAY, the service's decision). Only the climate's own ore
- * (deepClimateOres - a Woodlands dungeon's Moonstone) waits on the witnesses: the climate is the client's claim.
+ * ONE DUNGEON VEIN of a day: its tier (3-6 by the weights), its metal, and where it stands - `marker` in [0, 1) picks
+ * one of the dungeon's foe markers, `bearing` in [0, 2 pi) the ray's heading from it. A dungeon the server has not
+ * confirmed draws over the deep veins' whole table, bounded by the account's four such veins a day (professionLaw.js
+ * DEEP_UNCONFIRMED_PER_DAY). Only the climate's own ore (deepClimateOres) waits on the judge's reading of the dungeon's
+ * place.
  * @param {{ dungeon: number, day: number, slot: number, climate: number, confirmed?: boolean }} p
  */
 export function dungeonVein({ dungeon, day, slot, climate, confirmed = false }) {
@@ -503,7 +498,7 @@ export function gemOf({ kind, climate }, u) {
  * A STRIKE'S GEM (PROF0 4.6, 23): each strike on the glint a chance - GEM_CHANCE, x PROSPECTOR_GEM for a Prospector -
  * on ground the game server read; one gem at most, beside the ore. `dice()` the service's, a unit a call. A dungeon
  * vein's on anyone's word: its gem is the Diamond in every dungeon (DUNGEON_GEM), no climate's claim, and the four veins
- * a day in unwitnessed dungeons bound it with the ore.
+ * a day in unconfirmed dungeons bound it with the ore.
  * @param {{ kind: string, climate: number, glints: number, confirmed: boolean, prospector?: boolean }} p
  * @param {() => number} dice
  */
@@ -644,30 +639,23 @@ export function basketFood(climate, day, u) {
   return { block, material: foodKey(code, b.fruit) };
 }
 
-// ─── THE WITNESSED PIXEL (SEAT0 3.2) ─────────────────────────────────
+// ─── THE WITNESSED FACT (SEAT0 3.2) ──────────────────────────────────
 
 /** Who may witness, and how many make a fact: an account a week registered; three agree; two dispute. */
 export const WITNESS = Object.freeze({ ageS: 7 * 86_400, confirm: 3, dispute: 2 });
-/** A pixel's key and a report on it, as `world_witness` keeps them - AUDIT TESA II J5: `,1` after them where the reporter
- *  stands a jungle zone's pixel past the Bay (jungleWoods), the report of a pixel that is none what it always was: every
- *  report written before reads as no jungle. */
+/** A map pixel's key: "x,y". */
 export const pixelKey = (x, y) => `${x},${y}`;
-export const pixelReport = (climate, region, jungle = false) => `${climate},${region}${jungle === true ? ',1' : ''}`;
-export function parseReport(s) {
-  const m = typeof s === 'string' ? /^(\d{3}),(\d{1,2})(,1)?$/.exec(s) : null;
-  return m ? { climate: Number(m[1]), region: Number(m[2]), ...(m[3] ? { jungle: true } : {}) } : null;
-}
 /**
- * WHAT THE WITNESSES SAY a pixel is: `rows` its reports (`{ account, report, at }`, one an account). The first answer
- * three accounts give is CONFIRMED, and stands; another answer two accounts give after it makes the pixel DISPUTED,
+ * WHAT THE WITNESSES SAY a thing is: `rows` its reports (`{ account, report, at }`, one an account). The first answer
+ * three accounts give is CONFIRMED, and stands; another answer two accounts give after it makes the thing DISPUTED,
  * the confirmed answer still standing (SEAT0 3.2's one dispute rule). Unconfirmed, the answer most give (the earliest
- * on a tie) is what the pixel is taken to be, at the least its kind allows. `none` with no report. PROF5: `parse`
- * reads another kind's report - a hub's pixel (marketLaw.js parseHubReport) - by the same law.
+ * on a tie) is what the thing is taken to be, at the least its kind allows. `none` with no report. `parse` reads the
+ * kind's report - a hub's pixel (marketLaw.js parseHubReport), a seat's, a hall's - by the same law.
  * @param {Array<{ account: string, report: string, at: number }>} rows
- * @param {(report: string) => object|null} [parse]
+ * @param {(report: string) => object|null} parse
  * @returns {{ state: 'none'|'unconfirmed'|'confirmed'|'disputed', climate?: number|null, region?: number|null, x?: number, y?: number }}
  */
-export function witnessedFact(rows, parse = parseReport) {
+export function witnessedFact(rows, parse) {
   const sorted = [...(rows ?? [])].filter((r) => parse(r?.report)).sort((a, b) => (a.at - b.at) || (a.account < b.account ? -1 : a.account > b.account ? 1 : 0));
   if (!sorted.length) return { state: 'none', climate: null, region: null };
   const byReport = new Map();
@@ -692,19 +680,19 @@ export function witnessedFact(rows, parse = parseReport) {
   for (const [report, seen] of byReport) if (seen.size > bestN) { best = report; bestN = seen.size; }
   return { state: 'unconfirmed', ...parse(best) };
 }
-/** A confirmed answer stands for a disputed pixel too. */
+/** A confirmed answer stands for a disputed thing too. */
 export const factConfirmed = (fact) => fact?.state === 'confirmed' || fact?.state === 'disputed';
 
 // ─── A REGION'S COURT WRITS (PROF0 11, 22) ───────────────────────────
 
 /**
- * WHAT A REGION'S COURT MAY ASK on a day: what its witnessed ground stands - each pixel at the worth the node law gives
- * it (a confirmed pixel's whole law, an unconfirmed one's least). Every herb that grows there in the day's season, as
+ * WHAT A REGION'S COURT MAY ASK on a day: what its ground stands - each pixel at the worth the node law gives it (a
+ * pixel the game server read at its whole law, one it did not at its least). Every herb that grows there in the day's season, as
  * the region's own group's material, its rare herb where the region is its home; its veins' metals and its region's rare
  * ores; Rough Stone where boulders stand; its trees' logs and its region's rare woods. Each with the material's own tier
  * and value, ordered by key (a stable input for the draw).
  * @param {number} region
- * @param {Array<{ climate: number, confirmed: boolean }>} pixels the region's witnessed pixels
+ * @param {Array<{ climate: number, confirmed: boolean }>} pixels the region's pixels, each read or not
  * @param {number} season
  */
 export function regionWritTable(region, pixels, season) {

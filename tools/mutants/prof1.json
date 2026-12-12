@@ -283,15 +283,6 @@
     ]
   },
   {
-    "name": "PROF1-32-a-lie-on-a-confirmed-pixel",
-    "file": "server-account/src/professions.js",
-    "old": "  if (!judged && witnessed && !witnessAgrees) {\n",
-    "new": "  if (false) {\n",
-    "tests": [
-      "test/net/prof1_service.test.js"
-    ]
-  },
-  {
     "name": "PROF1-33-any-rank-picks-rares",
     "file": "server-account/src/professions.js",
     "old": "      tier = patch.tier;\n      if (!tierOpen(rank, tier)) return { error: 'prof-rank' };",
@@ -325,15 +316,6 @@
     "file": "server-account/src/professions.js",
     "old": "SELECT ?6, ?7, ?8, ?1, ?4, ?9, ?5, MIN(?10, ?11 - ${stored},\n",
     "new": "SELECT ?6, ?7, ?8, ?1, ?4, ?9, ?5, MIN(?10, ?10,\n",
-    "tests": [
-      "test/net/prof1_service.test.js"
-    ]
-  },
-  {
-    "name": "PROF1-37-a-new-account-witnesses",
-    "file": "server-account/src/professions.js",
-    "old": "  const witness = !isBody && Number.isSafeInteger(player.registered_at) && player.registered_at <= nowS - WITNESS.ageS ? 1 : 0;",
-    "new": "  const witness = 1;",
     "tests": [
       "test/net/prof1_service.test.js"
     ]

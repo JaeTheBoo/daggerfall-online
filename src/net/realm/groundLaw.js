@@ -1,15 +1,22 @@
 // @ts-check
 // A map pixel's ground as the game server's judge reads it off the game's files: the pixel's climate, its region and
-// whether it stands in a jungle zone past the Bay. The account service holds no map, so it asks the judge at each
-// harvest and the ground a node is worked on is the server's reading, never only the client's word.
+// whether it stands in a jungle zone past the Bay. A dungeon's ground is its place's climate and region, by the id the
+// professions key it with. The account service holds no map, so it asks the judge at each harvest and the ground a
+// node is worked on is the server's reading, never only the client's word.
 import { worldPixelOk } from '../wire.js';
-import { regionOk } from '../nodeLaw.js';
+import { regionOk, dungeonOk } from '../nodeLaw.js';
 
 /** The judge's kind for a pixel's ground: a request that carries no save. */
 export const PIXEL_GROUND_KIND = 'ground';
 
+/** The judge's kind for a dungeon's ground: a request that carries no save. */
+export const DUNGEON_GROUND_KIND = 'dungeonground';
+
 /** The judge's reason for a ground it cannot read: a thread without the game's files, or without the land past the Bay. */
 export const GROUND_UNREAD = 'files';
+
+/** The judge's reason for a dungeon id that names no place it knows. */
+export const DUNGEON_UNKNOWN = 'unknown';
 
 /**
  * The judge's request for the ground at map pixel (x, y).
@@ -51,3 +58,34 @@ export function groundAnswerOf(answer) {
  */
 export const groundAgrees = (claim, judged) =>
   claim.climate === judged.climate && claim.region === judged.region && claim.jungle === judged.jungle;
+
+/**
+ * The judge's request for the ground of the dungeon the professions key `id` (scenes/dungeonIdentity.js dungeonIdOf).
+ * @param {number} id
+ * @returns {{ k: string, id: number }}
+ */
+export const dungeonGroundRequest = (id) => ({ k: DUNGEON_GROUND_KIND, id });
+
+/**
+ * The dungeon id a dungeon ground request names, or null when the request is not one or its id is no dungeon's.
+ * @param {any} request
+ * @returns {number | null}
+ */
+export function dungeonGroundIdOf(request) {
+  if (!request || typeof request !== 'object' || request.k !== DUNGEON_GROUND_KIND) return null;
+  return dungeonOk(request.id) ? request.id : null;
+}
+
+/** A dungeon's ground: its place's climate index and region index. @typedef {{ climate: number, region: number }} DungeonGround */
+
+/**
+ * The judge's answer read as a dungeon's ground, or null when it is not a well-formed answer or names no ground.
+ * @param {unknown} answer
+ * @returns {DungeonGround | null}
+ */
+export function dungeonGroundAnswerOf(answer) {
+  if (!answer || typeof answer !== 'object') return null;
+  const { ok, climate, region } = /** @type {Record<string, unknown>} */ (answer);
+  if (ok !== true || !Number.isSafeInteger(climate) || !regionOk(region)) return null;
+  return { climate: /** @type {number} */ (climate), region: /** @type {number} */ (region) };
+}

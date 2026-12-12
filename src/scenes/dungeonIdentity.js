@@ -1,7 +1,7 @@
 // @ts-check
 // AUDIT TAMRIEL-WIDE C3 (2026-10-28, bible/06-Systems/Professions-Arc.md section 23): A DUNGEON AS THE PROFESSIONS NAME
 // IT, the law out of buildDungeonContext's profIdentity (HOST-SPLIT). DFU's MapId & 0xfffff is a Bay dungeon's pixel.
-// Past the Bay those bits are a lane's count, so an Eltheric ruin and a lair, or two abysses, shared one vein's witnesses
+// Past the Bay those bits are a lane's count, so an Eltheric ruin and a lair, or two abysses, shared one vein's ground
 // and one day's slots. A Bay id keeps the mask; a place the port made keys by its whole id (discoveryKeyOf's law).
 import { discoveryKeyOf } from '../systems/discovery.js'; // AUDIT TESA II P6: a Bay pixel id's mask, else the whole id
 import { worldLaneOf, worldLanePixel, ABYSS_WORLD_LANE } from '../world/worldWide/worldLanes.js';
@@ -25,7 +25,7 @@ export function keptGround(x, y) {
 /**
  * `{ id, climate, region }` for a dungeon's location. An abyss past the Bay names its pit's ground: its template is
  * borrowed by hash and by the player's quest sites, so two players could name two grounds for one abyss. The Bay's
- * abyss keeps its template's, the ground its witnessed facts were written under.
+ * abyss keeps its template's.
  * @param {{ mapTableData: { mapId: number }, climate?: { worldClimate?: number } | null, regionIndex?: number }} loc
  * @param {(x: number, y: number) => ({ climate: number, region: number } | null)} [groundAt]
  */

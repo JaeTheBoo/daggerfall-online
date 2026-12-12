@@ -225,14 +225,16 @@ test('PROF1 law: the yields - an herb 1-3, the Basket by its block; the order ba
 test('PROF1 law: the witnessed pixel - three agreeing confirm, and the confirmed answer stands; two agreeing after it dispute it; unconfirmed, the most-given answer; a week\'s registration witnesses (SEAT0 3.2)', () => {
   assert.deepEqual(WITNESS, { ageS: 604800, confirm: 3, dispute: 2 });
   const r = (account, report, at) => ({ account, report, at });
-  assert.deepEqual(witnessedFact([]), { state: 'none', climate: null, region: null });
-  assert.deepEqual(witnessedFact([r('a', '231,21', 1), r('b', '230,21', 2), r('c', '230,21', 3)]), { state: 'unconfirmed', climate: 230, region: 21 });
-  assert.deepEqual(witnessedFact([r('a', '231,21', 1), r('b', '231,21', 2), r('c', '231,21', 3)]), { state: 'confirmed', climate: 231, region: 21 });
-  const disputed = witnessedFact([r('a', '231,21', 1), r('b', '231,21', 2), r('c', '231,21', 3), r('d', '230,21', 4), r('e', '230,21', 5)]);
+  /** A report of a climate and a region, as a kind's own parse reads it. @param {string} report */
+  const read = (report) => { const m = /^(\d{3}),(\d{1,2})$/.exec(report); return m ? { climate: Number(m[1]), region: Number(m[2]) } : null; };
+  assert.deepEqual(witnessedFact([], read), { state: 'none', climate: null, region: null });
+  assert.deepEqual(witnessedFact([r('a', '231,21', 1), r('b', '230,21', 2), r('c', '230,21', 3)], read), { state: 'unconfirmed', climate: 230, region: 21 });
+  assert.deepEqual(witnessedFact([r('a', '231,21', 1), r('b', '231,21', 2), r('c', '231,21', 3)], read), { state: 'confirmed', climate: 231, region: 21 });
+  const disputed = witnessedFact([r('a', '231,21', 1), r('b', '231,21', 2), r('c', '231,21', 3), r('d', '230,21', 4), r('e', '230,21', 5)], read);
   assert.deepEqual(disputed, { state: 'disputed', climate: 231, region: 21 });
   assert.equal(factConfirmed(disputed), true, 'a disputed pixel keeps its confirmed worth');
-  assert.deepEqual(witnessedFact([r('d', '230,21', 1), r('e', '230,21', 2), r('a', '231,21', 3), r('b', '231,21', 4), r('c', '231,21', 5)]).state, 'confirmed', 'two before three is no dispute - there was nothing to dispute');
-  assert.deepEqual(witnessedFact([r('a', 'nonsense', 1)]).state, 'none');
+  assert.deepEqual(witnessedFact([r('d', '230,21', 1), r('e', '230,21', 2), r('a', '231,21', 3), r('b', '231,21', 4), r('c', '231,21', 5)], read).state, 'confirmed', 'two before three is no dispute - there was nothing to dispute');
+  assert.deepEqual(witnessedFact([r('a', 'nonsense', 1)], read).state, 'none');
 });
 
 test('PROF1 law: Court writs - 6 x max(1, ceil(active / 100)) a region a day; the pay units x value x 1.2, the Renown 25 x tier x units / 10 (Appendix A: 30 Red Poppies, 72 Marks and 150 Renown); three an account a day, the Marks\' second faucet', () => {

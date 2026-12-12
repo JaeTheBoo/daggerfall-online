@@ -28,7 +28,7 @@ import { setSeaTide } from '../../src/systems/travel/travel.js';
 import { tideAt, TIDE_EFFECTS } from '../../src/net/tideLaw.js';
 import { seatWeekOf, seasonOf, seasonZeroOf } from '../../src/net/townSeatLaw.js';
 import { setStockFiles } from './stockPlaces.js';
-import { setJudgeGround } from './groundJudge.js';
+import { setJudgeGround, setJudgeDungeons } from './groundJudge.js';
 import { setJudgeLand } from './landJudge.js';
 import { yardCapitalsSetup } from './yardCapitals.js';
 import { seaWatersSetup } from './seaWatersSetup.js';
@@ -36,6 +36,7 @@ import { setGuildFactions } from '../../src/systems/guildActs.js';
 import { earnedGround } from './earnedRolls.js';
 import { madePlacePixel } from './madeBuildings.js';
 import { laidPlaces } from './judgeLaidPlaces.js';
+import { BAY_PIXEL_IDS } from '../../src/world/placeIds.js';
 
 const PLACE_KEY = /^(town|interior|dungeon):(?:m(\d{1,10})|(\d{1,2})\.[a-z0-9-]{1,64})/;
 const CELL_KEY = /^world:(-?\d{1,3}),(-?\d{1,3})$/;
@@ -74,6 +75,9 @@ export function composeMaps(maps) {
   return maps;
 }
 
+/** The bits of a MAPS.BSA map id that name its place's pixel, as DFU masks them (discovery.js discoveryKeyOf). */
+const BAY_PIXEL_ID_BITS = 0xfffff;
+
 /** A whole region index, else null. @param {unknown} r */
 const regionOk = (r) => (Number.isSafeInteger(r) && /** @type {number} */ (r) >= 0 && /** @type {number} */ (r) < REGIONS ? /** @type {number} */ (r) : null);
 
@@ -89,6 +93,9 @@ export function createJudgePlaces({ maps, blocks = null, factions = null, bytes 
   const byId = new Map();
   /** @type {Map<number, number>} */
   const regionOfPixel = new Map();
+  /** Each Bay place by the id the professions key its dungeon with: its pixel's (discovery.js discoveryKeyOf).
+   *  @type {Map<number, { region: number, pixel: { x: number, y: number } }>} */
+  const bayPlaceByKey = new Map();
   // BAY-OWN: MAPS.BSA's regions and their map tables are the Bay's own data, read once
   for (let region = 0; region < maps.regionCount; region++) {
     const table = maps.getRegion(region)?.mapTable ?? [];
@@ -96,6 +103,8 @@ export function createJudgePlaces({ maps, blocks = null, factions = null, bytes 
       if (!byId.has(row.mapId >>> 0)) byId.set(row.mapId >>> 0, { region, index });
       const p = longitudeLatitudeToMapPixel(row.longitude, row.latitude);
       regionOfPixel.set(worldPixelKey(p.x, p.y), region);
+      const key = row.mapId & BAY_PIXEL_ID_BITS;
+      if (key < BAY_PIXEL_IDS && !bayPlaceByKey.has(key)) bayPlaceByKey.set(key, { region, pixel: p });
     });
   }
   const regionAt = (/** @type {number} */ x, /** @type {number} */ y) => regionOk(maps.getRegionIndexAt(x, y)) ?? 0;
@@ -109,11 +118,35 @@ export function createJudgePlaces({ maps, blocks = null, factions = null, bytes 
       const name = maps.getRegion(bay.region).mapNames?.[bay.index] ?? null;
       return { region: bay.region, pixel: p, locationType: row.locationType ?? null, dungeonType: row.dungeonType ?? null, name, bay };
     }
+    const p = madePixelOf(id);
+    if (!p) return null;
+    return { region: regionAt(p.x, p.y), pixel: p, locationType: null, name: null, bay: null };
+  }
+
+  /** The pixel a place the port made stands on, by its id, or null. @param {number} id */
+  function madePixelOf(id) {
     // a world lane's pixel comes as [x, y], the others' as { x, y }
     const lane = worldLanePixel(id);
     const p = countryPixelOfId(id) ?? lairPixelOfId(id) ?? (lane && { x: lane[0], y: lane[1] }) ?? etherPlacePixelOfId(id) ?? madePlacePixel(id);
-    if (!p || !worldPixelOk(p.x) || !worldPixelOk(p.y)) return null;
-    return { region: regionAt(p.x, p.y), pixel: { x: p.x, y: p.y }, locationType: null, name: null, bay: null };
+    return p && worldPixelOk(p.x) && worldPixelOk(p.y) ? { x: p.x, y: p.y } : null;
+  }
+
+  /**
+   * The ground of the dungeon the professions key `id` (scenes/dungeonIdentity.js), as its page names it, or null for
+   * an id that names no place. A Bay place's is its own record's: the climate at its own pixel, read as MAPS.BSA's
+   * location reader reads it, and the region it is listed in. A place the port made stands on the maps' climate and
+   * region at its pixel.
+   * @param {number} id
+   * @returns {{ climate: number, region: number } | null}
+   */
+  function dungeonGround(id) {
+    if (id < BAY_PIXEL_IDS) {
+      const place = bayPlaceByKey.get(id);
+      return place ? { climate: maps.climatePak.getValue(place.pixel.x, place.pixel.y), region: place.region } : null;
+    }
+    const pixel = madePixelOf(id);
+    const region = pixel ? regionOk(maps.getRegionIndexAt(pixel.x, pixel.y)) : null;
+    return pixel && region !== null ? { climate: maps.getClimateIndex(pixel.x, pixel.y), region } : null;
   }
 
   /**
@@ -174,7 +207,7 @@ export function createJudgePlaces({ maps, blocks = null, factions = null, bytes 
   };
   /** The region map pixel (x, y) stands in, or null off the regions (the sea). @param {number} x @param {number} y */
   const pixelRegion = (x, y) => regionOk(maps.getRegionIndexAt(x, y));
-  return { placeOf, ground, regionAt, pixelRegion };
+  return { placeOf, ground, regionAt, pixelRegion, dungeonGround };
 }
 
 /**
@@ -210,6 +243,8 @@ export function judgePlacesSetup({ arena2 = null, env = process.env } = {}) {
   setJudgeGround(files.maps, places.pixelRegion);
   // and its region's land and the day's Motherlode sites off the same maps (landJudge.js)
   setJudgeLand(files.maps, places.pixelRegion);
+  // and a dungeon's ground by its id, for a dungeon vein's harvest (groundJudge.js)
+  setJudgeDungeons(places.dungeonGround);
   // what a place's own shelves, cupboards and searchable things are, for its stock (stockPlaces.js)
   setStockFiles(files);
   setJourneyGround(places.ground);

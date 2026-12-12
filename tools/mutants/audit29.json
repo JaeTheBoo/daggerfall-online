@@ -100,15 +100,6 @@
     "note": "CAP-OFF (2026-10-07, Mac: \"Remove the cap on life skills\") (PIN MOVED, re-aimed by content): the bound kept - the WHERE's first now, its numbers ?15 and ?16."
   },
   {
-    "name": "AUDIT29-A4-a-dissent-unwritten",
-    "file": "server-account/src/professions.js",
-    "old": "    if (witness) {\n      await db.prepare('INSERT OR IGNORE INTO world_witness",
-    "new": "    if (witness && false) {\n      await db.prepare('INSERT OR IGNORE INTO world_witness",
-    "tests": [
-      "test/net/audit29_service.test.js"
-    ]
-  },
-  {
     "name": "AUDIT29-A11-a-region-by-another-regions-land",
     "file": "server-account/src/judgedLand.js",
     "old": "  const kept = keptLand.get(region);",

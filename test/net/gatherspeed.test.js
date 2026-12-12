@@ -122,7 +122,7 @@ test('GATHER-SPEED: a carried harvest\'s answer says its carried counts from the
   assert.deepEqual(full, { error: 'carried-full', material: a.material });
 });
 
-test('GATHER-SPEED: the professions\' state is one round trip, and a pixels-and-dungeons read one (mutants: the state\'s reads one trip each; the pixels\' and the dungeons\' apart)', async () => {
+test('GATHER-SPEED: the professions\' state is one round trip, and a dungeons read none - its ground is the judge\'s (mutants: the state\'s reads one trip each)', async () => {
   const s = await stand();
   const mac = await s.player('Mac');
   await harvestNode({ db: s.env.DB, nowS: NOW, rand }, mac.row, s.env, harvestBody(mac, PATCHES[4]));
@@ -134,8 +134,8 @@ test('GATHER-SPEED: the professions\' state is one round trip, and a pixels-and-
   assert.deepEqual([st.writs.today, st.hunt, st.hauls], [0, { hides: 0, high: 0 }, 0]);
   const p = tripDb(s.env.DB);
   const px = await profPixels({ db: p.db }, mac.row, s.env, { character: mac.character, pixels: [[PATCHES[4].x, 200], [PATCHES[4].x + 1, 200]], dungeons: [77] });
-  assert.equal(p.c.trips, 1);
-  assert.deepEqual([px.pixels.length, px.dungeons.map((d) => d.id)], [2, [77]]);
+  assert.equal(p.c.trips, 0, 'no database read');
+  assert.deepEqual(px, { pixels: [], dungeons: [{ id: 77, state: 'none' }] }, 'no judge bound: no dungeon read, no pixel answered');
   const none = tripDb(s.env.DB);
   assert.deepEqual(await profPixels({ db: none.db }, mac.row, s.env, { character: mac.character, pixels: [], dungeons: [] }), { pixels: [], dungeons: [] });
   assert.equal(none.c.trips, 0, 'nothing asked, nothing sent');

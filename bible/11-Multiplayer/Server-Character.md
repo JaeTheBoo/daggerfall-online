@@ -859,6 +859,13 @@ zones (`game-server/src/groundJudge.js`). `region` is null at sea. A thread with
 continent for a pixel past the Bay, answers `{ ok: false, why: 'files' }`. The service reaches the judge through its
 own `JUDGE` binding (`ACCOUNT_JUDGE_URL`).
 
+**A dungeon's ground.** The service asks `{ k: 'dungeonground', id }`, with no save, at a dungeon vein's harvest and
+for the dungeon a page stands in. The id is the one the professions key a dungeon by (`src/systems/discovery.js`
+`discoveryKeyOf`): a Bay location's map pixel, else the whole id of a place past the Bay. The judge answers
+`{ ok: true, climate, region }` for that place's pixel (`game-server/src/judgePlaces.js` `dungeonGround`). An id that
+names no place answers `{ ok: false, why: 'unknown' }`. A thread without the game's files, or without the continent for
+an id past the Bay, answers `{ ok: false, why: 'files' }`.
+
 **A region's land and the day's Motherlodes.** The service asks the same door `{ k: 'land', region }` and
 `{ k: 'lodes', day }`, with no save (`src/net/realm/landLaw.js`). The judge reads the continent's maps once a thread,
 every eighth pixel each way, by region and climate (`game-server/src/landJudge.js`). `land` answers
