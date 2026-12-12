@@ -47,10 +47,21 @@
   {
     "name": "GROUND-MIDNIGHT-the-dungeon-yesterday-as-today",
     "file": "src/net/profBook.js",
-    "old": "return !before || before.day !== day || before.state !== (d?.state ?? 'none') ? [id] : [];",
-    "new": "return !before || before.state !== (d?.state ?? 'none') ? [id] : [];",
+    "old": "        const same = before ? before.day === day && before.state === ground : ground === 'none';",
+    "new": "        const same = before ? before.state === ground : ground === 'none';",
     "tests": [
       "test/net/fb1001_ground.test.js"
+    ]
+  },
+  {
+    "name": "GROUND-STALE-a-first-none-stands-again",
+    "file": "src/net/profBook.js",
+    "old": "        const same = before ? before.day === day && before.state === ground : ground === 'none';",
+    "new": "        const same = before ? before.day === day && before.state === ground : false;",
+    "tests": [
+      "test/net/fb1001_ground.test.js",
+      "test/net/dayturn.test.js",
+      "test/systems/gf2_veincracks.test.js"
     ]
   },
   {

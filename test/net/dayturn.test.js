@@ -91,7 +91,7 @@ test('DAY-TURN the professions\' state: read before midnight, it is not stale pa
 test('DAY-TURN the ground: a dungeon read yesterday is held until the page\'s moment and not asked again before it; at it, it is asked again (and stands again); one first read inside the turn is today\'s and is not asked twice (mutants: the dungeon\'s day unturned; the turn read by `===`)', async () => {
   const r = profRig();
   await r.book.refresh();
-  assert.equal(await r.book.askDungeon(4000), true);
+  assert.equal(await r.book.askDungeon(4000), false, 'read: none, as it stood unread');
   assert.equal(r.asks.pixels, 1);
 
   r.clock.ms = MIDNIGHT + MIN;
@@ -101,7 +101,7 @@ test('DAY-TURN the ground: a dungeon read yesterday is held until the page\'s mo
   assert.equal(r.asks.pixels, 1);
 
   // a dungeon first entered inside the turn: read now, stamped today, and held through the page's moment
-  assert.equal(await r.book.askDungeon(4001), true);
+  assert.equal(await r.book.askDungeon(4001), false);
   assert.equal(r.asks.pixels, 2);
 
   r.clock.ms = MIDNIGHT + TURN;

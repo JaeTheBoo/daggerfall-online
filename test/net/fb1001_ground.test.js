@@ -129,7 +129,7 @@ test('GROUND-STALE: a refusal marks its ground too - `prof-rank` on a vein the c
   const day = utcDay(_ms / 1000);
   const { book } = stubBook({ answers: [{ ok: false, error: 'prof-rank' }, { ok: false, error: 'prof-rank' }] });
   assert.equal((await book.refresh()).ok, true);
-  assert.equal(await book.askDungeon(4000), true, 'read: none');
+  assert.equal(await book.askDungeon(4000), false, 'read: none, as it stood unread');
   assert.equal(book.dungeonWanted(4000), false, 'known today');
   assert.deepEqual((await book.harvest(ore(`dvein:4000:${day}:0`))), { ok: false, error: 'prof-rank' });
   assert.equal(book.dungeonWanted(4000), true, 'the refusal marks the dungeon');

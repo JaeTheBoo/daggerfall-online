@@ -543,7 +543,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
     /** Whether the host should ask after a dungeon - not yet known today, or marked stale by a harvest in it. */
     dungeonWanted(id) { const d = this.dungeon(id); return !d || d.stale === true; },
     /** Asks after a dungeon's ground - one read in flight. Answers whether its state is new (the dungeon's veins stand
-     *  again). */
+     *  again). The host stands a dungeon it has no word on as unconfirmed, so a first word of none is no news. */
     async askDungeon(id) {
       if (_dungeonBusy || state.open === false || !this.dungeonWanted(id)) return false;
       const c = character();
@@ -556,8 +556,10 @@ export function createProfBook({ door, storage = null, character = () => null, n
         if (!r?.ok) { shutBy(r); return []; }
         const d = (r.data?.dungeons ?? []).find((x) => x.id === id);
         const before = dungeons.get(id);
-        dungeons.set(id, { day, state: d?.state ?? 'none', climate: d?.climate ?? null, region: d?.region ?? null });
-        return !before || before.day !== day || before.state !== (d?.state ?? 'none') ? [id] : [];   // GROUND-MIDNIGHT: yesterday's is no word
+        const ground = d?.state ?? 'none';
+        dungeons.set(id, { day, state: ground, climate: d?.climate ?? null, region: d?.region ?? null });
+        const same = before ? before.day === day && before.state === ground : ground === 'none';   // GROUND-MIDNIGHT: yesterday's is no word
+        return same ? [] : [id];
       })().finally(() => { _dungeonBusy = null; });
       return (await _dungeonBusy).length > 0;
     },
