@@ -23,9 +23,11 @@ once and locks the track's next paid change for seven days. Two choices (Couturi
 choosable.
 
 **Nodes.** Which nodes stand on a map pixel today is a hash of the pixel and the UTC day, so every client sees the same
-herb patches, veins, boulders, trees, fishing schools and bodies. The service rolls every yield. It holds no map: it
-learns a pixel's climate and region from clients, and a pixel is confirmed once three accounts at least a week old
-agree. On unconfirmed ground herbs and trees stay at tier 2 and veins at tier 3, and a region's signature ore waits for
+herb patches, veins, boulders, trees, fishing schools and bodies. The service rolls every yield. It holds no map. At
+each harvest of a node on a map pixel it asks the game server's judge for the pixel's climate, region and jungle zone,
+and refuses a client that claims other ground (`server-account/src/pixelGround.js`). A pixel is confirmed once three
+accounts at least a week old agree and the judge reads it the same. Without the judge's answer, the reports
+decide. On unconfirmed ground herbs and trees stay at tier 2 and veins at tier 3, and a region's signature ore waits for
 witnesses. Each province past the Bay is rich in some node kinds and may stand its own ore; Cyrodiil is rich in all
 (`src/net/provinceNodes.js`).
 

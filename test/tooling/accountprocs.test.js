@@ -7,7 +7,7 @@ import {
   planOf, storePorts, storeConfig, workerConfig, soloConfig, hostPort, cronFires, parseEnvFile,
   CTL_KEY_VAR, STORE_CAPNP_HOST, D1_OBJECT, R2_OBJECT, FORWARDED_PROTO_HEADER,
 } from '../../infra/accounts/layout.mjs';
-import { settingsOf, envsOf, mergeMetrics, quantileMs, jobsLine, withSettingsDoor, SETTINGS_DOOR_SERVICE } from '../../infra/accounts/run.mjs';
+import { settingsOf, envsOf, mergeMetrics, quantileMs, jobsLine, withSettingsDoor, SETTINGS_DOOR_SERVICE, withJudge, JUDGE_SERVICE } from '../../infra/accounts/run.mjs';
 import hop, { readsOnly } from '../../infra/accounts/storeHop.js';
 
 const SECRET_VALUE = 'never-in-a-config-0123456789';
@@ -121,6 +121,19 @@ test("the box's settings door is bound as SETTINGS_DOOR only where the box names
   assert.equal(settingsOf({ ACCOUNT_SETTINGS_DOOR_URL: 'http://127.0.0.1:8792' }).settingsDoor, 'http://127.0.0.1:8792');
   assert.equal(settingsOf({}).settingsDoor, null);
   assert.throws(() => withSettingsDoor(plan(), 'https://door.example'), /only http/);
+});
+
+test("the game server's judge is bound as JUDGE only where the box names it, beside the settings door, at its own address", () => {
+  assert.deepEqual(withJudge(plan(), null).services, { RELAY: 'daggerfall-online' }, 'none unless named');
+  const bound = withJudge(withSettingsDoor(plan(), 'http://127.0.0.1:8792'), 'http://127.0.0.1:8791');
+  assert.deepEqual(bound.services, { RELAY: 'daggerfall-online', SETTINGS_DOOR: SETTINGS_DOOR_SERVICE, JUDGE: JUDGE_SERVICE });
+  const addresses = { 'daggerfall-online': 'http://127.0.0.1:8400', [SETTINGS_DOOR_SERVICE]: 'http://127.0.0.1:8792', [JUDGE_SERVICE]: 'http://127.0.0.1:8791' };
+  const cfg = workerConfig(bound, { storePort: 9000, services: addresses }, SRC);
+  assert.equal(byName(byName(cfg.services, 'accounts').worker.bindings, 'JUDGE').service.name, `svc-${JUDGE_SERVICE}`);
+  assert.equal(byName(cfg.services, `svc-${JUDGE_SERVICE}`).external.address, '127.0.0.1:8791');
+  assert.equal(settingsOf({ ACCOUNT_JUDGE_URL: 'http://127.0.0.1:8791' }).judge, 'http://127.0.0.1:8791');
+  assert.equal(settingsOf({}).judge, null);
+  assert.throws(() => withJudge(plan(), 'https://judge.example'), /only http/);
 });
 
 test('a service binding is reached over plain http on the box', () => {

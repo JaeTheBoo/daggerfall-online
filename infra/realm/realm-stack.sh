@@ -229,6 +229,12 @@ grep '^GS_PASS_KEY=.' "$REALM_DIR/secrets/relay.env" >> "$REALM_DIR/secrets/gs.e
 grep -q '^GS_JUDGE_KEY=.' "$REALM_DIR/secrets/relay.env" || { sed -i '/^GS_JUDGE_KEY=/d' "$REALM_DIR/secrets/relay.env"; printf 'GS_JUDGE_KEY=%s\n' "$(openssl rand -hex 32)" >> "$REALM_DIR/secrets/relay.env"; }
 sed -i '/^GS_JUDGE_KEY=/d' "$REALM_DIR/secrets/gs.env"
 grep '^GS_JUDGE_KEY=.' "$REALM_DIR/secrets/relay.env" >> "$REALM_DIR/secrets/gs.env"
+# The account service asks the same judge what ground a harvest's pixel stands on, with the same key. Its copy is
+# written again from the relay's on every run, where the service runs on this box.
+if [ -f "$REALM_DIR/secrets/account.env" ]; then
+  sed -i '/^GS_JUDGE_KEY=/d' "$REALM_DIR/secrets/account.env"
+  grep '^GS_JUDGE_KEY=.' "$REALM_DIR/secrets/relay.env" >> "$REALM_DIR/secrets/account.env"
+fi
 # The judge prices a voyage by the sea's Tide, which turns on the Season and the seats. Both are settings in the
 # account service's config, and the game server's copy is written again from it on every run.
 sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' "$REALM_DIR/secrets/gs.env"
@@ -450,6 +456,7 @@ Environment=ACCOUNT_ENV_FILE=$REALM_DIR/secrets/account.env
 Environment=ACCOUNTS_RELAY_URL=http://127.0.0.1:8400
 Environment=ACCOUNT_MIGRATE=on
 Environment=ACCOUNT_SETTINGS_DOOR_URL=http://127.0.0.1:$SETTINGS_DOOR_PORT
+Environment=ACCOUNT_JUDGE_URL=http://127.0.0.1:$GS_JUDGE_PORT
 ExecStart=/usr/local/bin/node infra/accounts/run.mjs
 KillMode=control-group
 TimeoutStopSec=20

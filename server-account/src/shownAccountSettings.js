@@ -261,4 +261,12 @@ export const ACCOUNT_SHOWN = Object.freeze([
     words: "Where on the box the account service reaches the settings door. The door writes this tab's saves into the box's files and restarts the servers that read them.",
     unset: "No door is bound: this tab cannot read the box's other values, settings read at start show read only, and a save is refused.",
   },
+  {
+    name: 'ACCOUNT_JUDGE_URL',
+    servers: ['accounts'],
+    supervisor: true,
+    ...textOf('an http:// address on the box. Any other kind stops the start.'),
+    words: "Where on the box the account service reaches the game server's judge. At each harvest it asks the judge what ground the node's map pixel stands on.",
+    unset: "No judge is bound. A harvest's ground is checked against the players' reports only, as before the judge was asked.",
+  },
 ]);

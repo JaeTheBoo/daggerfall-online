@@ -530,8 +530,8 @@
   {
     "name": "AUDITTESA2G-J5-the-service-against-the-witnesses",
     "file": "server-account/src/professions.js",
-    "old": " || (fact.jungle === true) !== jungleSaid)) {",
-    "new": ")) {",
+    "old": " && (fact.jungle === true) === jungleSaid;",
+    "new": ";",
     "tests": [
       "test/net/audittesa2g_jungle.test.js"
     ]
