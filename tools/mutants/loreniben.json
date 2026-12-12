@@ -42,10 +42,10 @@
     "tests": ["test/world/loreniben.test.js"]
   },
   {
-    "name": "LORE-NIBEN-trace-alone-uncarved",
+    "name": "LORE-NIBEN-cells-uncarved",
     "file": "src/world/tamriel/loreTrace.js",
-    "old": "  const relief = carveLoreNiben(decodeLoreCells(lore), lore);\n",
-    "new": "  const relief = decodeLoreCells(lore);\n",
+    "old": "export const loreCells = (lore) => raiseLoreCauseway(carveLoreNiben(decodeLoreCells(lore), lore), lore);",
+    "new": "export const loreCells = (lore) => raiseLoreCauseway(decodeLoreCells(lore), lore);",
     "tests": ["test/world/loreniben.test.js"]
   }
 ]

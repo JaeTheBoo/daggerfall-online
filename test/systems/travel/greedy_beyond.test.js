@@ -53,7 +53,7 @@ test('GREEDY-BEYOND the wiring: the lean comes after the walk across country, is
 });
 
 // ── WITH ARENA2: the lore land ─────────────────────
-test('GREEDY-BEYOND on the lore land, the host\'s own ground with no roads past the Bay landed: Daggerfall, Bruma and Leyawiin to the Imperial City are ways (each "no way" before), Daggerfall\'s within a tenth of the cheapest (7,574, measured uncapped); Daggerfall to Bruma is the walk it was, at its count', { skip: NO_ARENA2 }, async () => {
+test('GREEDY-BEYOND on the lore land, the host\'s own ground with no roads past the Bay landed: Daggerfall, Bruma and Leyawiin to the Imperial City are ways over its causeway, Daggerfall\'s within a tenth of the cheapest (6,354, measured uncapped); Daggerfall to Bruma is the walk it was, at its count', { skip: NO_ARENA2 }, async () => {
   const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../../src/world/tamriel/tamrielFrame.js');
   const { arenaPixels } = await import('../../../src/world/arenaPlaces.js');
@@ -77,10 +77,10 @@ test('GREEDY-BEYOND on the lore land, the host\'s own ground with no roads past 
       assert.deepEqual(r.pixels.at(-1), IC);
       assert.ok(r.pixels.slice(1, -1).every((p) => !rg.isWater(p.x, p.y)), `${label}: never a swim`);
       assert.ok(tally.n <= 2 * BEYOND_MAX_EXPANSIONS, `${label}: ${tally.n} cells`);
-      if (a === DF) assert.ok(r.cost <= 1.1 * 7574, `Daggerfall: ${Math.round(r.cost)}`);
+      if (a === DF) assert.ok(r.cost <= 1.1 * 6354, `Daggerfall: ${Math.round(r.cost)}`);
     }
     const tally = { n: 0 };
     const r = planRoute(DF, BRUMA, { ...rg, tally });
-    assert.deepEqual([Math.round(r.cost), tally.n], [6898, 52257], 'Daggerfall to Bruma: untouched');
+    assert.deepEqual([Math.round(r.cost), tally.n], [5176, 48493], 'Daggerfall to Bruma: untouched');
   } finally { setTamrielTrace(null); setTamrielFit(null); }
 });

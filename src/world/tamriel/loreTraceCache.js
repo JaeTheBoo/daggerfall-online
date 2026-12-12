@@ -9,7 +9,7 @@ import { BOOT_DB, BOOT_STORE, fnv32 } from './tamrielBootRecord.js';
 
 /** Moved whenever the trace's law moves (the Niben's carve, the seam, the borders' flood, the coarse squares): every
  *  kept trace is then built again. test/world/loretracecache.test.js holds the law's print under it. */
-export const LORE_CACHE_VERSION = 2;
+export const LORE_CACHE_VERSION = 3;
 
 /** The store the boot keeps the trace in, or null where there is no IndexedDB.
  *  @param {any} [indexedDBRef] @param {any} [keyRange] IDBKeyRange, or one like it */

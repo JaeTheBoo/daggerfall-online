@@ -2646,6 +2646,7 @@
 !/src/world/tamriel/groundDress.js
 !/src/world/tamriel/groundDressClient.js
 !/src/world/tamriel/groundDressWorker.js
+!/src/world/tamriel/loreCauseway.js
 !/src/world/tamriel/redMountain.js
 !/src/world/tamriel/skyrimAurora.js
 !/src/world/tamriel/tamrielBootCache.js

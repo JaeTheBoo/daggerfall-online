@@ -203,7 +203,7 @@ test('ROAD-BEYOND the Bay\'s own plans are the Bay\'s: both ends on the table, n
 });
 
 // ── WITH ARENA2: the lore land ─────────────────────
-test('ROAD-BEYOND on the lore land, the host\'s own ground: the Imperial City to Bruma is a way round Lake Rumare (it was none - the box stopped at the city\'s row), Bruma to Leyawiin a way across Cyrodiil (none after seven seconds), each within the spend', { skip: NO_ARENA2 }, async () => {
+test('ROAD-BEYOND on the lore land, the host\'s own ground: the Imperial City to Bruma is a way over its causeway and round Lake Rumare, Bruma to Leyawiin a way across Cyrodiil (none after seven seconds), each within the spend', { skip: NO_ARENA2 }, async () => {
   const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../../src/world/tamriel/tamrielFrame.js');
   const { arenaPixels } = await import('../../../src/world/arenaPlaces.js');
@@ -229,6 +229,8 @@ test('ROAD-BEYOND on the lore land, the host\'s own ground: the Imperial City to
       assert.ok(r.pixels.slice(1, -1).every((p) => !rg.isWater(p.x, p.y)), `${label}: never a swim`);
       assert.ok(tally.n <= 2 * BEYOND_MAX_EXPANSIONS, `${label}: ${tally.n} cells`);
     }
-    assert.ok(planRoute(IC, BRUMA, { ...rg }).pixels.some((p) => p.y > IC.y), 'round the lake, south of the city\'s own row');
+    // it leaves by the causeway: due west on the city's own rows to the lake's west shore, then north round the lake
+    const way = planRoute(IC, BRUMA, { ...rg }).pixels, shore = way.findIndex((p) => p.x <= IC.x - 80);
+    assert.ok(shore > 0 && way.slice(0, shore).every((p) => Math.abs(p.y - IC.y) <= 2), 'over the causeway, west of the city');
   } finally { setTamrielTrace(null); setTamrielFit(null); }
 });

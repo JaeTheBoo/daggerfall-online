@@ -29,8 +29,8 @@ const POINTS = LORE_NIBEN.flat();
 /** How near the course, in fine cells, a cell's centre lies to be carved: a channel three cells wide. */
 export const LORE_NIBEN_HALF = 1;
 
-/** Distance from (x, y) to the segment from a to b. */
-function toSegment(x, y, ax, ay, bx, by) {
+/** Distance from (x, y) to the segment from a to b. @param {number} x @param {number} y @param {number} ax @param {number} ay @param {number} bx @param {number} by */
+export function toSegment(x, y, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay;
   const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
   return Math.hypot(x - (ax + t * dx), y - (ay + t * dy));

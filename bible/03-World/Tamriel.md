@@ -50,6 +50,11 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   the Imperial City's Waterfront canal, and its packets run to the Niben Bay, Leyawiin and the Topal Bay. A lake is
   water the open sea cannot reach through the trace's fine cells, so a strait narrower than a square, like Lake
   Rumare's ring round the city's isle, still joins the sea.
+- **The causeway** (`src/world/tamriel/loreCauseway.js`). Talos Bridge crosses the city's own lake due west and lands
+  at the span's edge. Past the span the heightmap draws a channel, an islet and Lake Rumare's west arm, which alone
+  would leave the city's isle with no way out by land. So the trace raises the bridge's line on west to the lake's west
+  shore along `LORE_CAUSEWAY`: two cells wide, at the shore's height, after the Niben's carve (`loreTrace.js`
+  `loreCells`, both traces). Walks and roads from the city leave over it, then turn north round the lake for Bruma.
 - **The held map** (`src/ui/heldMap.js`, `src/ui/tamrielInk.js`). The enhanced world sheet zooms out past the Bay onto
   the continent; a hover names the province, capital or sea. A place is inked on the pixel the world stands it on
   (`arenaInkCities`), so its mark, the pointer a press puts down and the journey agree. A port's own point can lie far
