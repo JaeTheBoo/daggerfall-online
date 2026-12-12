@@ -1,11 +1,9 @@
-// MAP-WATERS (2026-10-26, the coordinator: "The held map should draw G's Cyrodiil rivers and smoothed lake shores";
-// bible/03-World/Arena-Provinces.md MAP-WATERS) - stream G's rivers and lakes (world/tamriel/tamrielWaters.js) on the held
-// map off the terrain worker's copy (world/tamriel/watersInk.js), in the shore's hand, a tile's paint like the roads';
-// Cyrodiil's lakes at the ground's own smooth shore; and the middle ring's water where G's rivers run. Pinned with no game
-// data; with ARENA2 on the freeware's own trace.
+// MAP-WATERS: G's rivers and lakes (world/tamriel/tamrielWaters.js) drawn on the held map off the terrain worker's copy
+// (world/tamriel/watersInk.js), in the shore's hand, a tile's paint like the roads'; Cyrodiil's lakes at the ground's own
+// smooth shore; and the middle ring's water where G's rivers run. Pinned with no game data; with ARENA2 on the lore land.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { setWatersInk, watersInk, watersInkVersion, packWatersInk } from '../../src/world/tamriel/watersInk.js';
@@ -164,26 +162,15 @@ test('MAP-WATERS the middle ring draws G\'s rivers as water: the worker\'s flags
   assert.equal(got.wet[(4 * 4 - 1) * sideJ], 0);
 });
 
-// ── WITH ARENA2: THE FREEWARE'S TRACE ──────────────
+// ── WITH ARENA2: THE LORE LAND ──────────────
 const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
+const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 
 test('MAP-WATERS with ARENA2: the Lower Niben in the middle ring - its pixels flagged three samples wide, a ring round it some 70 pixels wet; the law packed for the map whole (mutant: the sample\'s Bay y, the kinds)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const bytes = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const { MapsFile } = await import('../../src/formats/mapsFile.js');
-  const { fitBayToPicture } = await import('../../src/world/tamriel/tamrielLand.js');
-  const { isWaterPixel } = await import('../../src/ui/overworldModel.js');
+  const { installLoreWorld } = await import('../loreWorld.mjs');
   const { tamrielWaters } = await import('../../src/world/tamriel/tamrielWaters.js');
   const { midRingWet, DRY } = await import('../../src/world/terrain/farClimate.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  const trace = await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal });
-  const bay = new WoodsFile(); bay.load(bytes('WOODS.WLD'));
-  const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
-  const fit = fitBayToPicture({ bayLand: (x, y) => !isWaterPixel(maps.getClimateIndex(x, y), bay.getHeightMapValue(x, y)), trace });
-  setTamrielTrace(trace);
-  setTamrielFit({ ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu });
+  await installLoreWorld();
   try {
     const law = tamrielWaters(), niben = law.rivers.find((r) => r.key === 'lowerNiben'), i = niben.n >> 1;
     const px = Math.floor(niben.pts[2 * i]), py = Math.floor(niben.pts[2 * i + 1]);

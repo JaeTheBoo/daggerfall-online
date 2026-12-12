@@ -339,12 +339,11 @@ test('WW7-8 EVERY READER NAMES HER AS HER STANDER DID: a province\'s region name
   assert.match(n, /yaw: w\.yaw, gen: w\.gen, region: w\.region, area: w\.area, deep: w\.deep \}, owner, w\.n\);/, 'a copy launched by the word named by it');
 });
 
-// ─── 7. ON THE FREEWARE'S WORLD ────────────────────────────────────
+// ─── 7. ON THE LORE LAND ───────────────────────────────────────────
 
 test('WW7-7 with ARENA2: a region of the land past the Bay laid as the roads\' workers lay it - the index\'s squares past the Bay are the registry\'s walk, place for place; the roll that reads a roads\' place as dry answers as the plateau does; every way the planner walks there on dry land off the Bay, mostly on the roads, each a single wide ask\'s (the costs logged)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+  const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { setTamrielTrace, tamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit, tamrielFit, tamrielFrameInBay } = await import('../../../src/world/tamriel/tamrielFrame.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
@@ -365,9 +364,7 @@ test('WW7-7 with ARENA2: a region of the land past the Bay laid as the roads\' w
   const { resetPastBayPlaces, addPastBayPlaces, unpackPastBayPlaces, pastBayPlacesIn } = await import('../../../src/world/pastBayPlaces.js');
   const { CAPITALS, capitalGates, capitalSpanPixels } = await import('../../../src/world/tamrielCapitals.js');
   const { layerByte } = await import('../../../src/world/arenaRoads.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   try {
     const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
     const ground = groundWoods(woods);
@@ -381,7 +378,7 @@ test('WW7-7 with ARENA2: a region of the land past the Bay laid as the roads\' w
     // the roads' worker in this thread, one region of Skyrim's west laid
     const spec = rollSpec({ countryRates: C.countryRates(C.countryCounts(cT, climate), land), countryTemplates: cT, lairRates: C.countryRates(C.countryCounts(lT, climate), land, D.LAIR_TYPES), lairTemplates: lT, lairPools: D.lairPools(lT) });
     const lattice = regionLattice(tamrielFrameInBay());
-    const region = regionsByNearness(lattice, (r) => regionHasLand(r, (x, y) => ground.getHeightMapValue(x, y)), { x: 1700, y: -350 })[0];
+    const region = regionsByNearness(lattice, (r) => regionHasLand(r, (x, y) => ground.getHeightMapValue(x, y)), { x: 1250, y: -150 })[0];
     const ap = arenaPixels();
     const gates = CAPITALS.flatMap((_, k) => capitalGates(k)).filter((q) => !inBay(q.x, q.y) && ground.getHeightMapValue(q.x, q.y) > WATER_BYTE);
     const f = tamrielFit();

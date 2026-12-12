@@ -480,10 +480,9 @@ test('TESA14 the world\'s wiring: the host made where the land past the Bay stre
 // ── WITH ARENA2 ─────────────────────────────────────────────────
 
 const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-test('TESA14 with ARENA2: a region of the player\'s own continent, built twice in two orders the same - no path stops in the open, none crosses water, none on a capital, every hamlet and village on a path - PIN MOVED (AUDIT TESA II R11): every one, counted, the capitals\' gates and pixels in its inputs as the host hands them', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../src/ui/tamrielTrace.js');
+const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
+test('TESA14 with ARENA2: a region of the lore land, built twice in two orders the same - no path stops in the open, none crosses water, none on a capital, every hamlet and village on a path - PIN MOVED (AUDIT TESA II R11): every one, counted, the capitals\' gates and pixels in its inputs as the host hands them', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+  const { installLoreWorld } = await import('./loreWorld.mjs');
   const { setTamrielTrace, tamrielTrace } = await import('../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit, tamrielFit, tamrielFrameInBay } = await import('../src/world/tamriel/tamrielFrame.js');
   const { WoodsFile, MAP_WIDTH } = await import('../src/formats/woodsFile.js');
@@ -496,9 +495,7 @@ test('TESA14 with ARENA2: a region of the player\'s own continent, built twice i
   const { lairTemplates } = await import('../src/world/tamrielDungeons.js');
   const { capitalOnPixel } = await import('../src/world/tamrielCapitals.js');
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   try {
     const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
     const g = groundWoods(woods);
@@ -510,7 +507,7 @@ test('TESA14 with ARENA2: a region of the player\'s own continent, built twice i
     const cT = countryTemplates(rows, isMainStoryDungeon), lT = lairTemplates(rows, isMainStoryDungeon);
     const spec = rollSpec({ countryRates: countryRates(countryCounts(cT, climate), land), countryTemplates: cT, lairRates: countryRates(countryCounts(lT, climate), land, LAIR_TYPES), lairTemplates: lT, lairPools: lairPools(lT) });
     const lattice = regionLattice(tamrielFrameInBay());
-    const region = regionsByNearness(lattice, (r) => regionHasLand(r, (x, y) => g.getHeightMapValue(x, y)), { x: 500, y: 250 }).find((r) => r.i === 0 && r.j === 4);
+    const region = regionsByNearness(lattice, (r) => regionHasLand(r, (x, y) => g.getHeightMapValue(x, y)), { x: 500, y: 250 }).find((r) => r.i === 1 && r.j === 4);
     assert.ok(region, 'the region west of the Bay');
     const f = tamrielFit();
     // AUDIT TESA II R11: the capitals' pixels and gates as the host hands them (scenes/tamrielRoadsHost.js start)
@@ -522,7 +519,7 @@ test('TESA14 with ARENA2: a region of the player\'s own continent, built twice i
     once.handle({ t: 'init', ...inputs }, () => {});
     once.handle({ t: 'build', id: 1, i: region.i, j: region.j }, (m) => { a = m; });
     twice.handle({ t: 'init', ...inputs }, () => {});
-    twice.handle({ t: 'build', id: 1, i: 0, j: 5 }, () => {});   // another region first: the cache filled in another order
+    twice.handle({ t: 'build', id: 1, i: 1, j: 5 }, () => {});   // another region first: the cache filled in another order
     twice.handle({ t: 'build', id: 2, i: region.i, j: region.j }, (m) => { b = m; });
     assert.ok(!a.error && !b.error, a.error ?? b.error);
     const la = unpackArenaRoads(a.layer), lb = unpackArenaRoads(b.layer);

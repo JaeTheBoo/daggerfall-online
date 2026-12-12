@@ -7,6 +7,7 @@ import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { installLoreWorld } from './loreWorld.mjs';
 import { SHORE_REACH, PIXEL_REACH, pictureSea, standArenaPixels, arenaPixels } from '../src/world/arenaPlaces.js';
 import { synthesizeArenaLocation } from '../src/world/arenaLocations.js';
 import { setTamrielTrace, tamrielTrace } from '../src/world/tamriel/tamrielLand.js';
@@ -93,24 +94,20 @@ test('TESA6 the host: an Arena port past the Bay answers where the Bay\'s ports 
 });
 
 const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD'].every((f) => existsSync(join(ARENA2, f)));
-test('TESA6 with ARENA2: on the player\'s own trace 28 of the lore\'s 30 ports stand on their shore, each beside the ground\'s sea', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../src/ui/tamrielTrace.js');
+const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
+test('TESA6 with ARENA2: on the lore land 32 of the lore\'s 33 ports stand on their shore, each beside the ground\'s sea', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const { WoodsFile } = await import('../src/formats/woodsFile.js');
   const { groundWoods } = await import('../src/world/tamriel/tamrielGround.js');
   const { isWaterPixel } = await import('../src/ui/overworldModel.js');   // AUDIT TESA II P11: the ground's own water - WATER_BYTE (5) is SHORE_BYTE too, the coast's land
   const { tamrielClimateAt } = await import('../src/world/tamriel/tamrielGround.js');
   const { plateauDry } = await import('../src/world/spawnedDungeons.js');
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
   const g = groundWoods(woods);
   const { CITIES } = await import('../src/world/tamriel/tamrielGeography.js');
   const ports = arenaPixels().stood.filter((p) => p.port && CITIES.some((c) => c.port && c.name === p.name));   // PIN MOVED (FIELD BUGS 2026-10-28b COAST-PORT): the lore's - the coast's own are fb1028b_seasquare's
-  assert.equal(ports.length, 28, 'PIN MOVED (TESA12): the lore\'s ports, not A.EXE\'s 51');
+  assert.deepEqual([ports.length, CITIES.filter((c) => c.port && !ports.some((p) => p.name === c.name)).map((c) => c.name)], [32, ['Woodhearth']], 'the lore\'s ports but Woodhearth, its point past SHORE_REACH of its shore');
   for (const p of ports) {
     // PIN MOVED (AUDIT TESA II P11): the sea beside it is the ground's WATER (isWaterPixel - the Ocean climate, or a byte at
     // the ocean's floor), never `<= WATER_BYTE`, which the coast's own land at SHORE_BYTE answers too: moved 8 pixels

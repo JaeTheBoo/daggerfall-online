@@ -509,12 +509,11 @@ test('WW7-10 THE SEA\'S TRADE PAST THE BAY: a port\'s lanes are counted off the 
   assert.match(hostText('src/scenes/world.js'), /portLanes: \(\) => \(_lanesReady && mapDict \? worldLanes\.all\(\) : null\) \}\);/, 'the world\'s lanes');
 });
 
-// ─── 8. ON THE FREEWARE'S WORLD ──────────────────────────────────
+// ─── 8. ON THE LORE LAND ─────────────────────────────────────────
 
-test('WW7-10 with ARENA2: the freeware\'s Bay opens on the sea past it at its north, south and west edges; its crossing lanes (Northpoint, Hegathe and Gilane to the Bay\'s seaward ports) each find a way - the Bay\'s water to a mouth, the picture\'s sea on, every leg on the world\'s lane water, none on a lake - and a passage on them fits the cycles it fits (the costs logged)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('WW7-10 with ARENA2: on the lore land the Bay opens on the sea past it at its north, south and west edges; its crossing lanes (Moorham, Wickhart, Taneth, Gilane, Tlarpka and Hegathe to the Bay\'s seaward ports) each find a way - the Bay\'s water to a mouth, the picture\'s sea on, every leg on the world\'s lane water, none on a lake - and a passage on them fits the cycles it fits (the costs logged)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+  const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { tamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
@@ -528,9 +527,7 @@ test('WW7-10 with ARENA2: the freeware\'s Bay opens on the sea past it at its no
   const { arenaPlaceId, ARENA_TEMPLATE_KINDS } = await import('../../../src/world/arenaLocations.js');
   const { laneNetwork } = await import('../../../src/systems/naval/seaLanes.js');
   const { bayToPicture } = await import('../../../src/world/tamriel/tamrielFrame.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   try {
     const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
     const ground = groundWoods(woods);
@@ -551,15 +548,15 @@ test('WW7-10 with ARENA2: the freeware\'s Bay opens on the sea past it at its no
     places.register('tesa', arenaPixels().stood.map((p) => ({ mapId: arenaPlaceId(p), name: p.name, px: p.bx, py: p.by, type: ARENA_TEMPLATE_KINDS[p.kind].type, port: !!p.port })));
     const ports = createWorldPorts({ places, openSea: (x, y) => water(x, y) && !pastBayLakeAt(x, y) });
     const lanes = crossLanes(ports.list(), bay, lw.open, bayOpen, seaward);
-    assert.deepEqual([...new Set(lanes.map((l) => l.b.name))].sort(), ['Gilane', 'Hegathe', 'Northpoint'], 'the ports past the Bay within reach of its seaward ports');
-    assert.equal(lanes.length, 6);
+    assert.deepEqual([...new Set(lanes.map((l) => l.b.name))].sort(), ['Gilane', 'Hegathe', 'Moorham', 'Taneth', 'Tlarpka', 'Wickhart'], 'the ports past the Bay within reach of its seaward ports');
+    assert.equal(lanes.length, 12);
     t0 = performance.now();
     const ways = lanes.map((l) => crossLaneWay(l, { bayOpen, openNative: lw.openNative, mouths }));
     const tWays = performance.now() - t0;
-    assert.equal(ways.filter(Boolean).length, 6, 'every one a way');
+    const found = ways.filter(Boolean);
     const tr = tamrielTrace(), lakes = pictureLakes(tr);
     let off = 0, onLake = 0;
-    for (const way of ways) {
+    for (const way of found) {
       for (let i = 1; i < way.pts.length; i++) {
         const a = way.pts[i - 1], b = way.pts[i];
         const n = Math.max(1, Math.ceil((Math.hypot(b.x - a.x, b.z - a.z) / NATIVE_PIXEL) * LANE_STRAIGHT_STEPS));
@@ -575,7 +572,9 @@ test('WW7-10 with ARENA2: the freeware\'s Bay opens on the sea past it at its no
     const span = (len) => Math.ceil((2 * Math.ceil(len / (CALENDAR_MPM * SEA_PACE_X))) / 1440) + 2;
     const fits = (list) => Object.fromEntries(Object.entries(CYCLE_DAYS).map(([job, days]) => [job, list.filter((w) => span(w.len) <= days).length]));
     const km = (list) => list.map((w) => Math.round(w.len / 1000)).sort((a, b) => a - b);
-    console.log(`[ww7-10] mouths ${mouths.length} (${JSON.stringify(edges)}), seaward ${seaward.reduce((a, b) => a + b, 0)} px, ${tSea.toFixed(0)} ms; six crossing ways ${tWays.toFixed(0)} ms; crossing km ${km(ways)} fit ${JSON.stringify(fits(ways))}; past the Bay km ${km(past)} fit ${JSON.stringify(fits(past))}`);
-    assert.ok(fits(ways).pilgrim >= 2, 'a pilgrim sails the shorter crossings');
+    console.log(`[ww7-10] mouths ${mouths.length} (${JSON.stringify(edges)}), seaward ${seaward.reduce((a, b) => a + b, 0)} px, ${tSea.toFixed(0)} ms; twelve crossing ways ${tWays.toFixed(0)} ms; crossing km ${km(found)} fit ${JSON.stringify(fits(found))}; past the Bay km ${km(past)} fit ${JSON.stringify(fits(past))}`);
+    assert.ok(fits(found).pilgrim >= 2, 'a pilgrim sails the shorter crossings');
+    // the ways found are held to their law above; every lane must have one, each lacking named
+    assert.deepEqual(lanes.filter((l, i) => !ways[i]).map((l) => `${l.a.name} to ${l.b.name}`), [], 'every one a way');
   } finally { setTamrielTrace(null); setTamrielFit(null); dropGroundCache(); }
 });
