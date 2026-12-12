@@ -581,8 +581,8 @@
   {
     "name": "TESA10b-sea-the-bay",
     "file": "src/world/tamrielCapitals.js",
-    "old": "const seaAt = (bx, by) => !inBay(bx, by) && provinceKeyBeyondBay(bx, by) === null;",
-    "new": "const seaAt = (bx, by) => provinceKeyBeyondBay(bx, by) === null;",
+    "old": "  if (inBay(bx, by) || provinceKeyBeyondBay(bx, by) !== null) return false;",
+    "new": "  if (provinceKeyBeyondBay(bx, by) !== null) return false;",
     "tests": [
       "test/tesa10_capitals.test.js"
     ]

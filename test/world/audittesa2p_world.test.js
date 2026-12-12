@@ -72,7 +72,7 @@ test('AUDIT TESA II P7 THE LIVE LIST: a provider\'s rows read again whenever its
   assert.deepEqual(places.sources(), []);
 });
 
-test('AUDIT TESA II P7/P13 (ARENA2) THE ROWS PAST THE BAY on the lore land: every capital\'s every slice (the Imperial City\'s six hundred and twenty-five - PIN MOVED, IC-GRAND; TS5\'s forty-nine) and every other place a template clones, never a capital\'s pinned place twice; the 51 ports (the lore\'s on their shores, the places the open sea bears on and the capitals\' harbours); on the registry each a town of its province\'s area - its people named by its province\'s bank, not its region\'s number read as an area (mutants: the slices; the pinned kept; the port\'s word; the area)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('AUDIT TESA II P7/P13 (ARENA2) THE ROWS PAST THE BAY on the lore land: every capital\'s every slice (the Imperial City\'s six hundred and twenty-five - PIN MOVED, IC-GRAND; TS5\'s forty-nine) and every other place a template clones, never a capital\'s pinned place twice; the 50 ports (the lore\'s on their shores, the places the open sea bears on and the capitals\' harbours); on the registry each a town of its province\'s area - its people named by its province\'s bank, not its region\'s number read as an area (mutants: the slices; the pinned kept; the port\'s word; the area)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   await installLoreWorld();
   const t = arenaTemplates(await gameRows());
   const px = arenaPixels();
@@ -90,7 +90,7 @@ test('AUDIT TESA II P7/P13 (ARENA2) THE ROWS PAST THE BAY on the lore land: ever
   for (const p of px.stood.filter((q) => q.pinned)) assert.ok(!rows.some((r) => r.mapId === arenaPlaceId(p)), `${p.name} stands as its capital alone`);
   // the lore's 29 ports past the capitals standing on their shores (Woodhearth has none in reach), 18 places the open sea
   // bears on, and four capitals' harbour slices: Solitude's, Alinor's, Torval's and the Imperial City's Waterfront
-  assert.equal(rows.filter((r) => r.port).length, 54, 'the lore\'s ports, a pinned one its capital\'s centre, the Imperial City\'s Waterfront and the places the sea bears on');
+  assert.equal(rows.filter((r) => r.port).length, 50, 'the lore\'s ports, a pinned one its capital\'s centre, the Imperial City\'s Waterfront and the places the sea bears on');
   // PIN MOVED (RUMARE-WATER): the Waterfront's own slice, row 22 - its quay and its piers' ends, the lake the sea's - where
   // it was the south edge's
   assert.deepEqual(icRows.filter((r) => r.port).map((r) => [r.px - at.px, r.py - at.py]), [[0, 22 - h]], 'the Imperial City\'s port its Waterfront\'s slice');

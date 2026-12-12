@@ -30,9 +30,12 @@ Bay's edge, as the same life the Bay has.
 - **The sea** (`src/world/worldWide/worldPorts.js`, `src/scenes/naval/worldLanes.js`). Packet lanes over the registry's
   ports on the world's water; the raiders' and the director's sea world-wide; a harbourmaster at every port. On the Bay
   a lane's water is sea at a pixel's four corners by CLIMATE.PAK's own climate; past it, the picture's open sea. Every
-  leg and every raider keeps to the kernel's own ground (`src/world/water/kernelSea.js`). A port with none in reach
-  runs to its nearest that a way joins; a lane with no way under its cap is sought over the whole sea and runs at its
-  own length. A lane sails at most 400 packets.
+  raider keeps to the kernel's own ground (`src/world/water/kernelSea.js`). A lane sails at most 400 packets.
+- **Lanes past the Bay** (`src/scenes/naval/worldLanes.js` `beyondLaneWay`). A lane takes a way whose every step holds
+  on the lane water and the kernel's ground, where one exists. Where a ragged coast's capes hide inside the picture's
+  squares, it takes the picture's own way, and a leg there can cross a cape. A port up an inlet leaves it a pixel at a
+  time, to where a straight leg reaches the sea. A port with none in reach runs to its nearest that a way joins; a lane
+  with no way under its cap is sought over the whole sea and runs at its own length.
 - **Gathering** (`src/net/nodeLaw.js`, `src/net/provinceNodes.js`). Each province's ground has its own abundant
   resources with others sprinkled in; Cyrodiil's is its own climate's.
 - **Hollows, stars, fissures and raids.** An Abyss dungeon slot, a Starfall coven night and the season's fissures in

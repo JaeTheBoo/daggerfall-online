@@ -229,13 +229,11 @@
   {
     "name": "P7-corner-cut",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "        if (!sea(nx, ny) || (dx && dy && (!sea(x + dx, y) || !sea(x, y + dy)) && !cornerHolds(k, x, y, dx, dy)))\n          continue;",
-    "new": "        if (!sea(nx, ny)) continue;",
+    "old": "      : !(dx && dy && (!sea(x + dx, y) || !sea(x, y + dy))) || stepHolds(k, x, y, dx, dy);",
+    "new": "      : true;",
     "tests": [
       "test/scenes/audittesa2p_hosts.test.js"
-    ],
-    "equivalent": true,
-    "why": "AUDIT SEA PATHS O2: a corner cut is let where the Bay's scale holds the step (a channel a cell wide on the slant), so on the freeware's world the rule and its absence lay the same ways - the rule still holds every raw diagonal past land that scale refuses, and AUDIT-SEA-PATHS-O2-the-corner-unasked-at-the-bays-scale pins the scale's half."
+    ]
   },
   {
     "name": "P7-leg-unasked",
@@ -333,8 +331,8 @@
   {
     "name": "P12-flood-four-ways",
     "file": "src/world/tamriel/tamrielLand.js",
-    "old": "    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if ((dx || dy) && nx >= 0 && ny >= 0 && nx < w && ny < h) reach(nx, ny); }",
-    "new": "    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if ((dx || dy) && !(dx && dy) && nx >= 0 && ny >= 0 && nx < w && ny < h) reach(nx, ny); }",
+    "old": "if ((dx || dy) && !(fourWays && dx && dy) && nx >= 0 && ny >= 0 && nx < w && ny < h) reach(nx, ny);",
+    "new": "if ((dx || dy) && !(dx && dy) && nx >= 0 && ny >= 0 && nx < w && ny < h) reach(nx, ny);",
     "tests": [
       "test/world/audittesa2p_world.test.js"
     ]

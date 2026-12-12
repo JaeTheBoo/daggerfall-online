@@ -203,7 +203,7 @@ test('TESA12 no Arena: no reader, no card, no store read - the boot empties the 
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 
-test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 73 cities stands on its own point (none lost, none snapped), and every province has its eight towns and sixteen villages - 289 places, 53 of them ports (Woodhearth inland on this land), every one on a pixel', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 73 cities stands on its own point (none lost, none snapped), and every province has its eight towns and sixteen villages - 289 places, 49 of them ports (Woodhearth inland on this land), every one on a pixel', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   await installLoreWorld();
   const m = arenaPlaces();
   assert.equal(CITIES.length, 73);
@@ -214,7 +214,7 @@ test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 73 cities st
     assert.deepEqual([mine.filter((p) => p.kind === 'town').length, mine.filter((p) => p.kind === 'village').length], [8, 16], key);
   }
   const px = arenaPixels();
-  assert.deepEqual([m.places.length, px.stood.filter((p) => p.port).length], [289, 53], 'the places, and the ports: the lore\'s and those the sea bears on');
+  assert.deepEqual([m.places.length, px.stood.filter((p) => p.port).length], [289, 49], 'the places, and the ports: the lore\'s and those the sea bears on');
   assert.deepEqual(px.stood.filter((p) => !p.port && CITIES.some((c) => c.port && c.name === p.name)).map((p) => p.name), ['Woodhearth'], 'no shore within SHORE_REACH: no port');
   assert.deepEqual([px.unstood.map((p) => p.name), px.stood.length], [[], 289], 'every place on a pixel');
 });

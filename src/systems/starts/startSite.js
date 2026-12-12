@@ -12,10 +12,10 @@ import { lairCellOf, lairSite } from '../../world/tamrielDungeons.js';
 /** The nearest a start dungeon stands to its capital's pixel, Bay pixels - past the widest capital's own span (the
  *  Imperial City's three) and its gates, so the story's dungeon is the country's, never the city's doorstep. */
 export const START_SITE_MIN = 3;
-/** The farthest it is looked for: some 39 km (a pixel is 819.2 m). Measured on the freeware's trace at its fit: each
- *  start's first-wanted kind stands within 35 of its capital (Skyrim's haunted hall the farthest), and every start but
- *  Skyrim's has another of its wanted kinds within it as well. */
-export const START_SITE_REACH = 48;
+/** The farthest it is looked for: some 45 km (a pixel is 819.2 m). Measured on the lore land: Sumurset's first-wanted
+ *  laboratory stands 54 from Alinor on its coast, the farthest taken; Elsweyr's first-wanted stronghold stands past it,
+ *  so Torval's story takes the ruined castle it also wants. */
+export const START_SITE_REACH = 55;
 
 /** Does a lair of location type `type` and dungeon type `dungeonType` answer `want` ([location type, dungeon type] by
  *  MapsFile's names, `*` any dungeon type)? */

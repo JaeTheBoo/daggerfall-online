@@ -119,7 +119,7 @@ test('BAY-LEFT-SEA (ARENA2): on the lore land every province has its hub - the s
     assert.deepEqual(Object.fromEntries(Object.entries(hubs).filter(([r]) => Number(r) < 62)), before, 'the Bay\'s hubs HUB1\'s, byte for byte');
     assert.equal(Object.keys(before).length, 43);
     assert.deepEqual(Object.fromEntries(PROVINCE_HUB_REGIONS.map((r) => [r, hubs[r]])), {
-      62: [884, -274], 63: [303, 702], 64: [1289, -357], 65: [2547, 674], 66: [42, 1598], 67: [959, 1249], 68: [1365, 1562], 69: [2211, 1373], 70: [1489, 934],
+      62: [884, -274], 63: [303, 702], 64: [1273, -359], 65: [2547, 674], 66: [-45, 1689], 67: [959, 1249], 68: [1365, 1562], 69: [2211, 1373], 70: [1489, 934],
     });
     // the real Worker over node:sqlite (lane E's probe): a board in Daggerfall (17) and one in Solitude (Skyrim, 64)
     const { standService, T0 } = await import('../../accountDb.mjs');
@@ -139,9 +139,9 @@ test('BAY-LEFT-SEA (ARENA2): on the lore land every province has its hub - the s
       assert.equal((await fill(before)).body.error, 'market-no-road', 'HUB1\'s hubs alone: no road to Skyrim (the audit\'s finding)');
       const filled = (await fill(hubs)).body;
       assert.equal(filled.ok, true, JSON.stringify(filled));
-      assert.equal(filled.fill.courier, 100, 'the courier\'s fee off the road Solitude to Daggerfall (1,223 pixels)');
+      assert.equal(filled.fill.courier, 99, 'the courier\'s fee off the road Solitude to Daggerfall (1,210 pixels)');
       const read = (await s.call('/v1/market/read', { character: ann.character, region: 64, view: 'orders', hubs }, ann.secret)).body;
-      assert.deepEqual(read.orders.map((o) => [o.region, o.road?.road]), [[17, 1223]]);
+      assert.deepEqual(read.orders.map((o) => [o.region, o.road?.road]), [[17, 1210]]);
       const listing = (await s.call('/v1/market/list', { character: ann.character, region: 64, kind: 'material', material: 'metal:iron', units: 10, price: 5, hubs, rid: rid() }, ann.secret)).body.listing;
       const buy = (h) => s.call('/v1/market/buy', { character: mac.character, region: 17, listing: listing.id, units: 5, max: 100_000, hubs: h, rid: rid() }, mac.secret);
       assert.equal((await buy(Object.fromEntries(Object.entries(before)))).body.error, 'market-no-road');

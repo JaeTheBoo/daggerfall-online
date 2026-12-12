@@ -55,6 +55,12 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   would leave the city's isle with no way out by land. So the trace raises the bridge's line on west to the lake's west
   shore along `LORE_CAUSEWAY`: two cells wide, at the shore's height, after the Niben's carve (`loreTrace.js`
   `loreCells`, both traces). Walks and roads from the city leave over it, then turn north round the lake for Bruma.
+- **Harbours** (`src/world/tamriel/tamrielLand.js` `pictureHarbours`, `harbourWaterAt`). Harbour water is the trace's
+  water a ship reaches from the open sea. The flood passes only fine cells of an all-water two-by-two block, four ways
+  round, so a channel must be two cells wide; the water beside what it reaches is the harbour's too. A port stands
+  beside harbour water (`src/world/arenaPlaces.js` `harbourSea`), and a shore capital's harbour faces it
+  (`src/world/tamrielCapitals.js`). A pond, or an inlet behind a one-cell mouth, has no port: Caemwatch, Kibus, Moorham
+  and Nightlake stand as towns. Alinor's lore point heads a fjord no hull can sail, so the city stands at its mouth.
 - **The held map** (`src/ui/heldMap.js`, `src/ui/tamrielInk.js`). The enhanced world sheet zooms out past the Bay onto
   the continent; a hover names the province, capital or sea. A place is inked on the pixel the world stands it on
   (`arenaInkCities`), so its mark, the pointer a press puts down and the journey agree. A port's own point can lie far
@@ -105,5 +111,6 @@ DFU's map ends at the Bay's edges. The continent, its trace, heights, landforms 
 - `test/world/lorerings.test.js` - the rings' bake
 - `test/world/tamrielrelief.test.js` - the relief's height, peaks and wiring
 - `test/world/nibensea.test.js`, `test/world/rumarewater.test.js` - the Waterfront canal, the city's harbour and lake
+- `test/world/harbourwater.test.js` - harbour water, the ports and Alinor beside it, the way out of an inlet
 - `test/world/breathtaker.test.js`, `test/world/smoothland.test.js`, `test/world/reliefpeaks.test.js` - landforms,
   the land law, the ranges

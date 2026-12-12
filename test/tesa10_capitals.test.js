@@ -442,6 +442,12 @@ test('TESA10b the pixel law: the nearest pixel of its own province\'s land, ring
     assert.equal(capitalPixel({ at: [100, 130], province: 'Morrowind', shore: false }), null);
     // the Bay is no sea: a shore capital beside Daggerfall's own pixels walks on to the picture's coast
     assert.deepEqual(capitalPixel({ at: [138, 75], province: 'Skyrim', shore: true }), { px: 984, py: -210 });
+    // and so though the trace's own water runs under it, a ship's from the open sea (the mutant: the Bay sea)
+    const wet = shoreTrace();
+    for (let y2 = 80; y2 < 200; y2++) for (let x2 = 40; x2 < 140; x2++) wet.land[y2 * 320 + x2] = 0;
+    setTamrielTrace(wet);
+    assert.deepEqual(capitalPixel({ at: [138, 75], province: 'Skyrim', shore: true }), { px: 984, py: -210 }, 'the Bay\'s water no capital\'s sea');
+    setTamrielTrace(shoreTrace());
     // AUDIT TESA II C9: a bay west of column 142 - Solitude on its corner, the sea along its north and its west. PIN MOVED
     // (SMOOTH-LAND, test/world/smoothland.test.js): the land's smooth law rounds the picture's corner, so the corner's
     // first pixel on the land and the sea at its north and west is five map pixels (half a picture's here) east of it

@@ -202,6 +202,56 @@ export function moorCell(px, py, sea, native, holds) {
   return null;
 }
 
+/** How far (map pixels, either way) a roadstead's way out of an inlet runs to a pixel a straight leg moors. */
+export const MOOR_PATH_PX = 12;
+
+/** Walks a roadstead no straight leg moors (moorCell) out of its bent inlet, a wet pixel and a held step at a time
+ *  (holdsLine never asks a leg's ends), to the nearest pixel within MOOR_PATH_PX that moorCell moors. Null: none.
+ * @param {{ x: number, y: number }} road the roadstead's map pixel
+ * @param {(x: number, y: number) => boolean} sea the picture's open sea (pictureSeaMask's)
+ * @param {(p: number[]) => { x: number, z: number }} native a picture point's native point
+ * @param {(a: { x: number, z: number }, b: { x: number, z: number }) => boolean} holds a straight leg on the lane water
+ * @param {(p: { x: number, z: number }) => boolean} wet a native point on the lane water
+ */
+export function moorPath(road, sea, native, holds, wet) {
+  const centre = (/** @type {number} */ x, /** @type {number} */ y) => bayToPicture(x + 0.5, y + 0.5);
+  const key = (/** @type {number} */ x, /** @type {number} */ y) => `${x},${y}`;
+  /** @type {Map<string, number[]|null>} */
+  const came = new Map([[key(road.x, road.y), null]]);
+  const queue = [[road.x, road.y]];
+  for (let head = 0; head < queue.length; head++) {
+    const [x, y] = queue[head];
+    const here = centre(x, y);
+    const cell = head > 0 ? moorCell(here[0], here[1], sea, native, holds) : null;
+    if (cell) {
+      const path = [];
+      for (
+        let p = /** @type {number[]|null} */ ([x, y]);
+        p && (p[0] !== road.x || p[1] !== road.y);
+        p = came.get(key(p[0], p[1])) ?? null
+      )
+        path.push(centre(p[0], p[1]));
+      return { cell, path: path.reverse(), own: cell[0] === Math.floor(here[0]) && cell[1] === Math.floor(here[1]) };
+    }
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx,
+          ny = y + dy;
+        if (
+          (!dx && !dy) ||
+          Math.max(Math.abs(nx - road.x), Math.abs(ny - road.y)) > MOOR_PATH_PX ||
+          came.has(key(nx, ny))
+        )
+          continue;
+        const there = native(centre(nx, ny));
+        if (!wet(there) || !holds(native(here), there)) continue;
+        came.set(key(nx, ny), [x, y]);
+        queue.push([nx, ny]);
+      }
+  }
+  return null;
+}
+
 /**
  * AUDIT TESA II P7: A LANE'S WAY PAST THE BAY at the picture's scale - `{ pts, len }` (native points, roadstead to
  * roadstead, and its length in metres) or null: no trace, a roadstead with no cell of the picture's open sea to moor off
@@ -247,9 +297,11 @@ export function nearWay(pts, here, pad) {
   return false;
 }
 
-/** The diagonal steps past a picture cell's corner the Bay's scale holds, kept a lane water and a picture: cell * 8 + its
- *  step's bearing. @type {WeakMap<Function, { trace: any, fit: any, held: Map<number, boolean> }>} */
-const _corners = new WeakMap();
+/** The steps between picture cells the Bay's scale holds, kept a lane water, a kernel and a picture: cell * 9 + its
+ *  step's bearing; 0 unasked, 1 held, 2 refused. `held`: on the lane water. `kept`: on the kernel's sea as well. Each
+ *  is asked of a found chain's steps (and `held` of a corner cut) alone: a step's map pixels are dear to ask.
+ *  @type {WeakMap<Function, { trace: any, fit: any, kernel: any, held: Int8Array, kept: Int8Array }>} */
+const _steps = new WeakMap();
 
 /** beyondLaneWay's search under the cap `maxPx` (map pixels): its way and its chain's cost (map pixels); `chainOnly` the
  *  search alone. */
@@ -268,18 +320,32 @@ function beyondSearch(lane, openNative, kernel, maxPx, chainOnly = false) {
   };
   const holdsNative = (/** @type {{ x: number, z: number }} */ a, /** @type {{ x: number, z: number }} */ b) =>
     holdsLine(a, b, openNative) && kernelLine(a, b, kernel, true, true) === true; // every pixel crossed; O3: the kernel's sea
-  const from = moorCell(ax, ay, sea, native, holdsNative),
-    to = moorCell(bx, by, sea, native, holdsNative);
-  if (!from || !to) return null;
+  const wetNative = (/** @type {{ x: number, z: number }} */ p) =>
+    !!openNative(p.x, p.z) && (!kernel || !!kernel(p.x, p.z));
+  // each end's mooring: a straight leg, else the way out of its inlet (moorPath)
+  const mooring = (
+    /** @type {number} */ px,
+    /** @type {number} */ py,
+    /** @type {{ x: number, y: number }} */ road,
+  ) => {
+    const cell = moorCell(px, py, sea, native, holdsNative);
+    if (cell) return { cell, path: [], own: cell[0] === Math.floor(px) && cell[1] === Math.floor(py) };
+    return moorPath(road, sea, native, holdsNative, wetNative);
+  };
+  const moorA = mooring(ax, ay, lane.a.road),
+    moorB = moorA && mooring(bx, by, lane.b.road);
+  if (!moorA || !moorB) return null;
+  const from = moorA.cell,
+    to = moorB.cell;
   const ppu = fit.ppu,
     maxG = maxPx / ppu; // the A*'s costs in picture pixels (NIBEN-SEA: a canal harbour's lane its own)
   const key = (/** @type {number} */ x, /** @type {number} */ y) => y * w + x;
-  const g = new Float64Array(w * h).fill(Infinity),
-    came = new Int32Array(w * h).fill(-1),
+  const g = new Float64Array(w * h),
+    came = new Int32Array(w * h),
     shut = new Uint8Array(w * h);
   const hEst = (/** @type {number} */ x, /** @type {number} */ y) => Math.hypot(x - to[0], y - to[1]);
-  const heap = [[hEst(from[0], from[1]), from[0], from[1]]];
-  g[key(from[0], from[1])] = 0;
+  /** @type {number[][]} */
+  let heap = [];
   const push = (n) => {
     heap.push(n);
     let i = heap.length - 1;
@@ -309,52 +375,90 @@ function beyondSearch(lane, openNative, kernel, maxPx, chainOnly = false) {
     }
     return top;
   };
-  let corners = _corners.get(openNative);
-  if (corners?.trace !== trace || corners.fit !== fit)
-    _corners.set(openNative, (corners = { trace, fit, held: new Map() }));
-  const held = corners.held;
-  const cornerHolds = (
+  let steps = _steps.get(openNative);
+  if (steps?.trace !== trace || steps.fit !== fit || steps.kernel !== kernel)
+    _steps.set(
+      openNative,
+      (steps = { trace, fit, kernel, held: new Int8Array(w * h * 9), kept: new Int8Array(w * h * 9) }),
+    );
+  const { held, kept } = steps;
+  const stepOf = (/** @type {number} */ k, /** @type {number} */ dx, /** @type {number} */ dy) =>
+    k * 9 + (dy + 1) * 3 + (dx + 1);
+  const centre = (/** @type {number} */ x, /** @type {number} */ y) => native([x + 0.5, y + 0.5]);
+  // a step the Bay's scale holds: every map pixel it crosses lane water (a channel a cell wide on the slant is
+  // sailed: Vivec's to Ebonheart)
+  const stepHolds = (
     /** @type {number} */ k,
     /** @type {number} */ x,
     /** @type {number} */ y,
     /** @type {number} */ dx,
     /** @type {number} */ dy,
   ) => {
-    const c = k * 8 + (dy + 1) * 2 + (dx + 1) / 2; // the four diagonals: 0..3
-    let v = held.get(c);
-    if (v === undefined) {
-      v = holdsLine(native([x + 0.5, y + 0.5]), native([x + dx + 0.5, y + dy + 0.5]), openNative);
-      held.set(c, v);
-    }
-    return v;
+    const c = stepOf(k, dx, dy);
+    if (!held[c]) held[c] = holdsLine(centre(x, y), centre(x + dx, y + dy), openNative) ? 1 : 2;
+    return held[c] === 1;
   };
-  let found = false;
-  while (heap.length) {
-    const [, x, y] = pop(),
-      k = key(x, y);
-    if (shut[k]) continue;
-    shut[k] = 1;
-    if (x === to[0] && y === to[1]) {
-      found = true;
-      break;
+  // `strict`: no step the Bay's scale refuses (chainRefused). Else no corner cut past land but where that scale holds
+  // the step: the picture's own way, for a ragged coast whose capes its cells hide.
+  const stepOk = (
+    /** @type {boolean} */ strict,
+    /** @type {number} */ k,
+    /** @type {number} */ x,
+    /** @type {number} */ y,
+    /** @type {number} */ dx,
+    /** @type {number} */ dy,
+  ) =>
+    strict
+      ? kept[stepOf(k, dx, dy)] !== 2
+      : !(dx && dy && (!sea(x + dx, y) || !sea(x, y + dy))) || stepHolds(k, x, y, dx, dy);
+  const search = (/** @type {boolean} */ strict) => {
+    g.fill(Infinity);
+    came.fill(-1);
+    shut.fill(0);
+    heap = [[hEst(from[0], from[1]), from[0], from[1]]];
+    g[key(from[0], from[1])] = 0;
+    while (heap.length) {
+      const [, x, y] = pop(),
+        k = key(x, y);
+      if (shut[k]) continue;
+      shut[k] = 1;
+      if (x === to[0] && y === to[1]) return true;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const nx = x + dx,
+            ny = y + dy;
+          if (!sea(nx, ny) || !stepOk(strict, k, x, y, dx, dy)) continue;
+          const ng = g[k] + (dx && dy ? Math.SQRT2 : 1),
+            nk = key(nx, ny);
+          if (ng >= g[nk] || ng > maxG) continue;
+          g[nk] = ng;
+          came[nk] = k;
+          push([ng + hEst(nx, ny), nx, ny]);
+        }
     }
-    for (let dy = -1; dy <= 1; dy++)
-      for (let dx = -1; dx <= 1; dx++) {
-        if (!dx && !dy) continue;
-        const nx = x + dx,
-          ny = y + dy;
-        // no corner cut past land - but where the Bay's scale holds the step (a channel a cell wide that
-        // runs on the slant: Vivec's to Ebonheart read walled)
-        if (!sea(nx, ny) || (dx && dy && (!sea(x + dx, y) || !sea(x, y + dy)) && !cornerHolds(k, x, y, dx, dy)))
-          continue;
-        const ng = g[k] + (dx && dy ? Math.SQRT2 : 1),
-          nk = key(nx, ny);
-        if (ng >= g[nk] || ng > maxG) continue;
-        g[nk] = ng;
-        came[nk] = k;
-        push([ng + hEst(nx, ny), nx, ny]);
-      }
-  }
+    return false;
+  };
+  // a found chain's steps asked of the Bay's scale (the lane water, the kernel's sea): the steps it refuses are shut
+  // and the search runs again
+  const chainRefused = () => {
+    let refused = false;
+    for (let k = key(to[0], to[1]), p = came[k]; p >= 0; k = p, p = came[k]) {
+      const x = k % w,
+        y = Math.floor(k / w),
+        px = p % w,
+        py = Math.floor(p / w),
+        c = stepOf(p, x - px, y - py);
+      if (!kept[c])
+        kept[c] =
+          stepHolds(p, px, py, x - px, y - py) && kernelLine(centre(px, py), centre(x, y), kernel) === true ? 1 : 2;
+      if (kept[c] === 2) refused = true;
+    }
+    return refused;
+  };
+  let found = search(true);
+  while (found && chainRefused()) found = search(true);
+  found ||= search(false);
   if (!found) return null;
   const chainPx = g[key(to[0], to[1])] * ppu;
   if (chainOnly) return { pts: [], len: 0, chainPx };
@@ -362,16 +466,16 @@ function beyondSearch(lane, openNative, kernel, maxPx, chainOnly = false) {
   const cells = [];
   for (let k = key(to[0], to[1]); k >= 0; k = came[k]) cells.push([(k % w) + 0.5, Math.floor(k / w) + 0.5]);
   cells.reverse();
-  // the roadstead stands for its own cell's centre; a cell it moors off (moorCell) keeps its centre in the chain
-  const ownA = from[0] === Math.floor(ax) && from[1] === Math.floor(ay),
-    ownB = to[0] === Math.floor(bx) && to[1] === Math.floor(by);
+  // the roadstead (or its way out's last pixel) stands for its own cell's centre; a cell it moors off keeps its centre
+  const ownA = moorA.own,
+    ownB = moorB.own;
   const mid =
     cells.length > 1
       ? [...(ownA ? [] : [cells[0]]), ...cells.slice(1, -1), ...(ownB ? [] : [cells[cells.length - 1]])]
       : ownA && ownB
         ? []
         : cells;
-  const chain = [[ax, ay], ...mid, [bx, by]];
+  const chain = [[ax, ay], ...moorA.path, ...mid, ...[...moorB.path].reverse(), [bx, by]];
   const holdsPic = (/** @type {number[]} */ p, /** @type {number[]} */ q) => {
     const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) * 4));
     for (let i = 1; i < n; i++)
@@ -712,7 +816,7 @@ export function createWorldLanes({
     return out;
   };
   /** a lane past the Bay with no way under its cap is sought over the picture's whole sea; found, it
-   *  runs at its own length (`path`, `long`: Senchal to Torval, Necrom's two, the Imperial City's to Skyrim round the land). */
+   *  runs at its own length (`path`, `long`: Anvil's to the Imperial City round the south, Alinor's to Sunhold). */
   const longLanes = (/** @type {any[]} */ list) => {
     if (!tamrielTrace()) return list;
     return list.map((lane) => {

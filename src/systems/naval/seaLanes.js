@@ -48,8 +48,8 @@ export const LANE_STRAIGHT_STEPS = 4;
 export const LANE_CRUISE = 0.7;
 export const LANE_DWELL_S = 600;
 export const LANE_HEADWAY_S = 1800;
-/** the most packets a lane sails - its headway widened past it (the Imperial City's lanes to Skyrim
- *  run round the land, 4,800 km; the longest before ran 303). */
+/** the most packets a lane sails - its headway widened past it (Anvil's lane to the Imperial City
+ *  runs round the south of the land, 2,175 km). */
 export const LANE_PACKETS_MAX = 400;
 export const LANE_NAVY = 0.25;
 /** The level a packet's class is drawn at (navalShips.js classFor): the same for every player. */

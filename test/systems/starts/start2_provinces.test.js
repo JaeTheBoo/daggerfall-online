@@ -667,7 +667,7 @@ async function realTamriel() {
   return { places, blocks, maps, woods, w, locationIndex, reset: () => { setTamrielTrace(null); setTamrielFit(null); } };
 }
 
-test('START2 on the lore land: every province\'s start dungeon is a lair of a kind its story wants, in its own province and its province\'s region, within 35 pixels of its capital, a quest item\'s marker in it, stood in the world\'s index as its pixel\'s build stands it (mutants: the marker\'s weighing, the want order; AUDIT TAMRIEL-WIDE: the politic uncomposed)', { skip: skipReal }, async () => {
+test('START2 on the lore land: every province\'s start dungeon is a lair of a kind its story wants, in its own province and its province\'s region, within 54 pixels of its capital, a quest item\'s marker in it, stood in the world\'s index as its pixel\'s build stands it (mutants: the marker\'s weighing, the want order; AUDIT TAMRIEL-WIDE: the politic uncomposed)', { skip: skipReal }, async () => {
   const t = await realTamriel();
   try {
     const { provinceKeyBeyondBay } = await import('../../../src/world/tamriel/tamrielLand.js');
@@ -683,7 +683,7 @@ test('START2 on the lore land: every province\'s start dungeon is a lair of a ki
       const p = longitudeLatitudeToMapPixel(loc.mapTableData.longitude, loc.mapTableData.latitude);
       const centre = capitalPixel(CAPITALS.find((c) => c.key === start.capital));
       const d = Math.hypot(p.x - centre.px, p.y - centre.py);
-      assert.ok(d >= START_SITE_MIN && d <= 35, `${start.key}: ${d.toFixed(1)} pixels from its capital`);
+      assert.ok(d >= START_SITE_MIN && d <= 54, `${start.key}: ${d.toFixed(1)} pixels from its capital`);
       assert.equal(provinceKeyBeyondBay(p.x, p.y), start.province);
       // START3: its site keeps that pixel, off the Bay's table, inside the continent's frame the held map reads marks over
       assert.deepEqual(siteWorldPixel(loc), { x: p.x, y: p.y }, `${start.key}: the site's own pixel`);
@@ -726,7 +726,7 @@ test('START2 on the lore land: a voyage from every port past the Bay to the city
       const voyage = { start: 'sea', goal: 'land', voyage: true, again: false };
       // every port past the Bay - the provinces' starts' ways home among them - from the water about it a voyage reaches
       const ports = arenaPixels().stood.filter((p) => p.port);
-      assert.equal(ports.length, 53, 'every place the lore land stands a port');
+      assert.equal(ports.length, 49, 'every place the lore land stands a port');
       let most = 0;   // PIN MOVED (PLAN-SLICES): a plan's cells, an op count, never a clock (a flake on a shared runner)
       for (const p of ports) {
         let routed = null;

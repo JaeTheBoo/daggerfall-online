@@ -144,8 +144,8 @@
   {
     "name": "COAST-PORT-lake-sea",
     "file": "src/world/arenaPlaces.js",
-    "old": "return !(ix >= 0 && iy >= 0 && ix < trace.w && iy < trace.h && lakes[iy * trace.w + ix] === 1);",
-    "new": "return true;",
+    "old": "const openSea = (/** @type {number} */ bx, /** @type {number} */ by) => !inBay(bx, by) && harbourSea(trace, bx, by);",
+    "new": "const openSea = (/** @type {number} */ bx, /** @type {number} */ by) => !inBay(bx, by) && pictureSea(trace, bx, by);",
     "tests": [
       "test/world/worldWide/fb1028b_seasquare.test.js"
     ],

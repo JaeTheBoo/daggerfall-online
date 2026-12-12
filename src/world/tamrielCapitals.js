@@ -52,8 +52,8 @@
 import { mapPixelToLongitudeLatitude, LOCATION_TYPES } from '../formats/mapsFile.js';
 import { hash32, BLOCK_M } from './spawnedDungeons.js';
 import { capitalCastleDungeon, CASTLE_DUNGEON_TYPE } from './capitalCastles.js';   // WW7-4
-import { pictureToBay, tamrielFit, inBay } from './tamriel/tamrielFrame.js';
-import { provinceKeyBeyondBay, tamrielLandVersion, canalAt } from './tamriel/tamrielLand.js';   // NIBEN-SEA: the Waterfront's canal
+import { pictureToBay, bayToPicture, tamrielFit, inBay } from './tamriel/tamrielFrame.js';
+import { provinceKeyBeyondBay, tamrielLandVersion, canalAt, tamrielTrace, harbourWaterAt } from './tamriel/tamrielLand.js';   // NIBEN-SEA: the Waterfront's canal
 import { CITIES } from './tamriel/tamrielGeography.js';   // AUDIT TESA II C15: a capital's point TAMRIEL1's city's, one home
 import { tamrielHeightByte } from './tamriel/tamrielGround.js';   // AUDIT TESA II (lane R's R2): a gate the roads can reach
 import { WATER_BYTE } from './roadsProducer.js';
@@ -311,8 +311,15 @@ const isSeaSlice = (cap, s) => (capitalDims(cap).sea ?? []).includes(s);
  *  lies from TAMRIEL1's point (world/arenaPlaces.js SHORE_REACH's). */
 export const CAPITAL_REACH = 320;
 /** Is a pixel past the Bay the sea - no province's land under its centre (world/tamriel/tamrielLand.js: the trace's, or the
- *  authored shape's where none is set). */
-const seaAt = (bx, by) => !inBay(bx, by) && provinceKeyBeyondBay(bx, by) === null;
+ *  authored shape's where none is set) - and, on a trace, water a ship reaches (harbourWaterAt): a shore capital's
+ *  harbour is never a pond. */
+const seaAt = (bx, by) => {
+  if (inBay(bx, by) || provinceKeyBeyondBay(bx, by) !== null) return false;
+  const trace = tamrielTrace();
+  if (!trace) return true;
+  const [px, py] = bayToPicture(bx + 0.5, by + 0.5);
+  return harbourWaterAt(trace, px, py);
+};
 /**
  * AUDIT TESA II C9: THE HEIGHTS A SIDE OF A SPAN IS LAID FROM. Daggerfall's ground over a pixel is a patch from its
  * north-west neighbour's height (its north-west corner) to its own (its south-east corner) - world/terrain/terrainSampler.js

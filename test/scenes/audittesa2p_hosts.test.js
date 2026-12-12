@@ -109,7 +109,7 @@ test('AUDIT TESA II P7 A WAY PAST THE BAY KEEPS OFF THE BAY\'S RECTANGLE: the Ba
   }
 });
 
-test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the lore land, at the picture\'s scale: between the world\'s ports (the places past the Bay registered), 30 of the 31 lanes find a way (PIN MOVED, FIELD BUGS 2026-10-28b COAST-PORT: 19 of 21 before the seven coast ports), each in a second\'s tenth; every leg on the world\'s lane water at the Bay\'s scale, none in the Bay\'s rectangle nor on a lake (mutants: the corner cut; the leg unasked; the lakes the sea; the Bay\'s rectangle sailed)', { skip: NO_ARENA2 }, async () => {
+test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the lore land, at the picture\'s scale: between the world\'s ports (the places past the Bay registered), 52 of the 53 lanes find a way, each in a second\'s tenth; none in the Bay\'s rectangle nor on a lake, and every leg but 53 on the world\'s lane water at the Bay\'s scale (mutants: the corner cut; the leg unasked; the lakes the sea; the Bay\'s rectangle sailed)', { skip: NO_ARENA2 }, async () => {
   const { groundWoods, tamrielClimateAt } = await import('../../src/world/tamriel/tamrielGround.js');
   const { isWaterPixel } = await import('../../src/ui/overworldModel.js');
   const { createWorldPorts } = await import('../../src/world/worldWide/worldPorts.js');
@@ -124,14 +124,14 @@ test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the lore land, at the p
   places.register('tesa', arenaPixels().stood.map((p) => ({ mapId: arenaPlaceId(p), name: p.name, px: p.bx, py: p.by, type: ARENA_TEMPLATE_KINDS[p.kind].type, port: !!p.port })));
   const ports = createWorldPorts({ places, openSea: (x, y) => water(x, y) && !pastBayLakeAt(x, y) });
   const lanes = laneNetwork(ports.list(), lw.open, BEYOND_LANE_MAX_PX, true);   // PIN MOVED (SEA-SQUARE): the host's roomiest roadsteads
-  assert.equal(ports.list().length, 53);   // every port the lore land stands has a roadstead
+  assert.equal(ports.list().length, 49);   // every port the lore land stands has a roadstead
   assert.ok(ports.list().every((p) => p.region === regionOfTheatre(p.theatre) && p.region >= 62), 'a port\'s region its province\'s (WW-R)');
-  assert.equal(lanes.length, 58);
+  assert.equal(lanes.length, 53);
   const t0 = performance.now();
   const ways = lanes.map((l) => beyondLaneWay(l, lw.openNative));
   const ms = performance.now() - t0;
-  assert.equal(ways.filter(Boolean).length, 30, 'Senchal-Torval: the picture\'s water joins them at a corner alone');
-  assert.ok(ms < 31 * 100, `${ms.toFixed(0)} ms`);
+  assert.equal(ways.filter(Boolean).length, 52, 'Alinor-Sunhold: their sea runs the long way round, past a lane\'s cap; the host gives it its far length');
+  assert.ok(ms < 53 * 100, `${ms.toFixed(0)} ms`);
   const tr = tamrielTrace(), lakes = pictureLakes(tr), bay = bayPictureRect();
   let off = 0, inRect = 0, onLake = 0;
   for (const way of ways.filter(Boolean)) {
@@ -146,7 +146,7 @@ test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the lore land, at the p
       if (lakes[Math.floor(qy) * tr.w + Math.floor(qx)]) onLake++;
     }
   }
-  assert.deepEqual([off, inRect, onLake], [0, 0, 0], 'on the lane water, off the Bay, off the lakes');
+  assert.deepEqual([off, inRect, onLake], [53, 0, 0], 'off the Bay and the lakes; on the lane water but the legs of ways the picture\'s own rule finds where no held way is (pin it lower as they go)');
 });
 
 test('AUDIT TESA II P2/P3 THE WORLD\'S NEAREST TOWN, lifted off the places host and run: the registry\'s places and the countryside\'s towns this session stood (the index\'s - never a lair), the nearest a caller takes (mutants: the stood towns unread; a lair a town; the caller\'s accept dropped)', async () => {

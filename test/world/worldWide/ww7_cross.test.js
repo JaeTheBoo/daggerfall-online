@@ -511,7 +511,7 @@ test('WW7-10 THE SEA\'S TRADE PAST THE BAY: a port\'s lanes are counted off the 
 
 // ─── 8. ON THE LORE LAND ─────────────────────────────────────────
 
-test('WW7-10 with ARENA2: on the lore land the Bay opens on the sea past it at its north, south and west edges; its crossing lanes (Moorham, Wickhart, Taneth, Gilane, Tlarpka and Hegathe to the Bay\'s seaward ports) each find a way - the Bay\'s water to a mouth, the picture\'s sea on, every leg on the world\'s lane water, none on a lake - and a passage on them fits the cycles it fits (the costs logged)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('WW7-10 with ARENA2: on the lore land the Bay opens on the sea past it at its north, south and west edges; its crossing lanes (Wickhart, Taneth, Gilane, Tlarpka and Hegathe to the Bay\'s seaward ports) each find a way - the Bay\'s water to a mouth, the picture\'s sea on, every leg on the world\'s lane water, none on a lake - and a passage on them fits the cycles it fits (the costs logged)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
   const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { tamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
@@ -548,8 +548,8 @@ test('WW7-10 with ARENA2: on the lore land the Bay opens on the sea past it at i
     places.register('tesa', arenaPixels().stood.map((p) => ({ mapId: arenaPlaceId(p), name: p.name, px: p.bx, py: p.by, type: ARENA_TEMPLATE_KINDS[p.kind].type, port: !!p.port })));
     const ports = createWorldPorts({ places, openSea: (x, y) => water(x, y) && !pastBayLakeAt(x, y) });
     const lanes = crossLanes(ports.list(), bay, lw.open, bayOpen, seaward);
-    assert.deepEqual([...new Set(lanes.map((l) => l.b.name))].sort(), ['Gilane', 'Hegathe', 'Moorham', 'Taneth', 'Tlarpka', 'Wickhart'], 'the ports past the Bay within reach of its seaward ports');
-    assert.equal(lanes.length, 12);
+    assert.deepEqual([...new Set(lanes.map((l) => l.b.name))].sort(), ['Gilane', 'Hegathe', 'Taneth', 'Tlarpka', 'Wickhart'], 'the ports past the Bay within reach of its seaward ports');
+    assert.equal(lanes.length, 10);
     t0 = performance.now();
     const ways = lanes.map((l) => crossLaneWay(l, { bayOpen, openNative: lw.openNative, mouths }));
     const tWays = performance.now() - t0;
@@ -572,7 +572,7 @@ test('WW7-10 with ARENA2: on the lore land the Bay opens on the sea past it at i
     const span = (len) => Math.ceil((2 * Math.ceil(len / (CALENDAR_MPM * SEA_PACE_X))) / 1440) + 2;
     const fits = (list) => Object.fromEntries(Object.entries(CYCLE_DAYS).map(([job, days]) => [job, list.filter((w) => span(w.len) <= days).length]));
     const km = (list) => list.map((w) => Math.round(w.len / 1000)).sort((a, b) => a - b);
-    console.log(`[ww7-10] mouths ${mouths.length} (${JSON.stringify(edges)}), seaward ${seaward.reduce((a, b) => a + b, 0)} px, ${tSea.toFixed(0)} ms; twelve crossing ways ${tWays.toFixed(0)} ms; crossing km ${km(found)} fit ${JSON.stringify(fits(found))}; past the Bay km ${km(past)} fit ${JSON.stringify(fits(past))}`);
+    console.log(`[ww7-10] mouths ${mouths.length} (${JSON.stringify(edges)}), seaward ${seaward.reduce((a, b) => a + b, 0)} px, ${tSea.toFixed(0)} ms; ten crossing ways ${tWays.toFixed(0)} ms; crossing km ${km(found)} fit ${JSON.stringify(fits(found))}; past the Bay km ${km(past)} fit ${JSON.stringify(fits(past))}`);
     assert.ok(fits(found).pilgrim >= 2, 'a pilgrim sails the shorter crossings');
     // the ways found are held to their law above; every lane must have one, each lacking named
     assert.deepEqual(lanes.filter((l, i) => !ways[i]).map((l) => `${l.a.name} to ${l.b.name}`), [], 'every one a way');
