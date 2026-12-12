@@ -167,7 +167,7 @@ function caster(p) {
     foes: () => [],
     foeSinks: () => ({}),
     absorbCtx: () => ({ inside: true, day: false }),
-    rolls: () => 0.5,
+    rolls: () => 0.49,   // under the career's absorb roll (absorption.js CAREER_ABSORB_CHANCE)
     startCastAnim: (_sp, release) => { parked.push(release); return true; },
   });
   magic.firePending([0, 0.9, 0], [0, 0, 1]);
@@ -240,7 +240,7 @@ test('AUDIT RPT1026 F3: the rule is the caster\'s own spell alone - another\'s d
   const castBy = (entity) => ({ entity, sinks: {}, cast: { cost: paid } });
   const land = (target, by) => {
     target.magicka = target.maxMagicka - paid;   // room for what the blast paid, short of its price
-    return applySpell(BLAST, 20, target, { hurt(n) { target.health -= n; } }, () => 0.5, castBy(by), { inside: true, day: false, selfCastCost: paid });
+    return applySpell(BLAST, 20, target, { hurt(n) { target.health -= n; } }, () => 0.49, castBy(by), { inside: true, day: false, selfCastCost: paid });
   };
   assert.ok(land(me, me).absorbed > 0, 'my own blast, landing on me, is drunk in the room it made');
   assert.equal(land(mate, me).absorbed ?? 0, 0, 'my blast landing on another absorber asks their room for its whole price, as ever');

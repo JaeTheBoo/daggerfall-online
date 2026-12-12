@@ -304,11 +304,19 @@ const EXCLUSIVE_PAIRS = Object.freeze([
   ['lowTolerance', 'criticalWeakness'],
 ]);
 
+/** The magery disadvantages a class takes only beside Increased Magery, a departure from DFU: without it a class has
+ *  the least magicka there is, and a fighter took the points for giving up nothing. */
+export const MAGERY_NEEDS_INCREASED = Object.freeze(['darknessPoweredMagery', 'lightPoweredMagery']);
+/** Whether `picks` (rows with a `primary`) hold a magery disadvantage with no Increased Magery beside it. */
+export const mageryUnbacked = (picks) =>
+  picks.some((p) => MAGERY_NEEDS_INCREASED.includes(p.primary)) && !picks.some((p) => p.primary === 'increasedMagery');
+
 /** CannotAddAdvantage (:554-586). Walks BOTH windows' lists - the
  *  advantages window is handed the disadvantages list as `otherList`
  *  and vice versa - rejecting an exact duplicate or an incompatible
- *  pair. */
+ *  pair, or a magery disadvantage with no Increased Magery taken. */
 export function cannotAdd(candidate, advDisList, otherList = []) {
+  if (mageryUnbacked([candidate, ...advDisList, ...otherList])) return true;
   for (const incumbent of [...advDisList, ...otherList]) {
     if (candidate.primary === incumbent.primary && candidate.secondary === incumbent.secondary) return true;
     for (const [a, b] of EXCLUSIVE_PAIRS) if (isMatchingAdvPair(a, b, candidate, incumbent)) return true;

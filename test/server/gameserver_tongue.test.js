@@ -83,10 +83,12 @@ test("tongue: a seat's own live cast and a mate's live gift keep its spell state
 test("tongue: a forged curse entry raises the tongue no more than the curse itself: the restore holds its maps to the curse's own table", () => {
   const sheet = stockSheet();
   sheet.skills = new Array(35).fill(20);
+  sheet.stats = { ...sheet.stats, personality: 80 };
   sheet.activeEffects = [{ kind: 'racialOverride', racial: 'vampirism', clan: 0, skillMods: { [SKILLS.Orcish]: 1000, [SKILLS.Stealth]: 1000 }, statMods: { personality: 500, intelligence: 9 } }];
   clipCurses(sheet);
   assert.deepEqual(sheet.activeEffects[0].skillMods, { [SKILLS.Stealth]: 30 }, "a vampire's own skills, at its own mod");
-  assert.deepEqual(sheet.activeEffects[0].statMods, { personality: 20 }, 'and its own attributes');
+  assert.deepEqual(sheet.activeEffects[0].statMods, { personality: 20 }, 'and its own attributes, a quarter of its own 80');
+  assert.deepEqual(sheet.activeEffects[0].statMaxMods, { personality: 20 }, 'the cap lifted by what the night raised, no more');
   assert.equal(skillValue(sheet, SKILLS.Orcish), 20, 'no tongue from it');
   const wolf = { activeEffects: [{ kind: 'racialOverride', racial: 'lycanthropy', isTransformed: false, skillMods: { [SKILLS.Stealth]: 30 }, statMods: { strength: 40 } }, { kind: 'racialOverride', racial: 'ghost', skillMods: { [SKILLS.Stealth]: 5 } }] };
   clipCurses(wolf);
@@ -97,13 +99,14 @@ test('tongue: a record restored for a seat holds its curse entries to their tabl
   const saveOf = (/** @type {any[]} */ activeEffects) => {
     const e = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
     e.activeEffects = activeEffects;
+    e.stats = { ...e.stats, personality: 80 };
     return JSON.parse(JSON.stringify(snapshotPlayer(e)));
   };
   const plain = restoredSheet(saveOf([]));
   const forged = restoredSheet(saveOf([{ kind: 'racialOverride', racial: 'vampirism', clan: 0, skillMods: { [SKILLS.Orcish]: 1000 }, statMods: { personality: 500 } }]));
   assert.ok(plain && forged);
   assert.equal(skillValue(forged, SKILLS.Orcish), skillValue(plain, SKILLS.Orcish), 'no tongue from a vampire');
-  assert.deepEqual(forged.activeEffects.find((a) => a.kind === 'racialOverride').statMods, { personality: 20 }, "and Personality at the curse's own mod");
+  assert.deepEqual(forged.activeEffects.find((a) => a.kind === 'racialOverride').statMods, { personality: 20 }, "and Personality at the curse's own share of its 80");
 });
 
 test("tongue: a recast onto a live Comprehend Languages renews its rounds and keeps its chance, as the page's landing keeps it", () => {

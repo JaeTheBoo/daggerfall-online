@@ -68,9 +68,9 @@ The owner asked for the premade classes to be more useful. Four rules choose the
 
 The Burglar is forbidden chain and plate, where its file forbids leather and chain.
 
-Unchanged: attributes, hit points a level, the advancement multiplier, magery, advantages and disadvantages, every
-other equipment restriction, class foes (which read their own file), saved characters (which keep their career), and
-starting kit and spells (chosen by class index).
+Unchanged: attributes, hit points a level, the advancement multiplier, magery, advantages and disadvantages (what they
+do is `Class-Specials.md`), every other equipment restriction, class foes (which read their own file), saved
+characters (which keep their career), and starting kit and spells (chosen by class index).
 
 ## The lists
 

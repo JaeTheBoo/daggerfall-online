@@ -88,12 +88,12 @@ test('ASCEND-LIVE: a vampire by day reads lower and by night higher - the live v
   assert.ok(createVampirismCurse(p, 0, { now: NIGHT }));
   vampirismMagicRound(p, { nowMinutes: DAY });
   const s = new LevelUpScreen(p, seq(0), { fanfare: false });
-  assert.deepEqual([row(s, 'strength').value, row(s, 'strength').live], [63, 43]);
-  assert.equal(liveNote(row(s, 'strength')), 'Lowered to 43 for now');   // PIN MOVED (AUDIT GROWTH LANE5-1)
+  assert.deepEqual([row(s, 'strength').value, row(s, 'strength').live], [63, 47], 'a quarter of 63, 16, off');
+  assert.equal(liveNote(row(s, 'strength')), 'Lowered to 47 for now');   // PIN MOVED (AUDIT GROWTH LANE5-1)
   assert.equal(liveTint(row(s, 'strength')), 'lowered', 'the classic sheet\'s drained tint');
-  assert.equal(starLabel(row(s, 'strength')), 'Strength 43 (63 permanent)');   // PIN MOVED (AUDIT GROWTH LANE5-1)
+  assert.equal(starLabel(row(s, 'strength')), 'Strength 47 (63 permanent)');   // PIN MOVED (AUDIT GROWTH LANE5-1)
   vampirismMagicRound(p, { nowMinutes: NIGHT + 24 * 60 });
-  assert.equal(row(new LevelUpScreen(p, seq(0), { fanfare: false }), 'strength').live, 83);
+  assert.equal(row(new LevelUpScreen(p, seq(0), { fanfare: false }), 'strength').live, 79);
 });
 
 test('ASCEND-LIVE: a point held at a FLOOR is flagged as one at the ceiling is - a vampire\'s day never takes a stat below 1', () => {
@@ -101,7 +101,7 @@ test('ASCEND-LIVE: a point held at a FLOOR is flagged as one at the ceiling is -
   // took points that showed nothing and said only "1 for now". Now the row asks liveStat one point on.
   const p = character();
   assert.ok(createVampirismCurse(p, 0, { now: NIGHT }));
-  const drain = { type: 7, subType: 0, magnitudeBaseLow: 45, magnitudeBaseHigh: 45, magnitudeLevelBase: 0, magnitudeLevelHigh: 0, magnitudePerLevel: 0 };
+  const drain = { type: 7, subType: 0, magnitudeBaseLow: 50, magnitudeBaseHigh: 50, magnitudeLevelBase: 0, magnitudeLevelHigh: 0, magnitudePerLevel: 0 };
   applySpell({ element: 4, rangeType: 2, effects: [drain] }, 1, p, {}, seq(0.99));
   vampirismMagicRound(p, { nowMinutes: DAY });
   assert.equal(liveStat(p, 'strength'), 1, 'the drain and the day, held at the floor');
@@ -110,10 +110,10 @@ test('ASCEND-LIVE: a point held at a FLOOR is flagged as one at the ceiling is -
   assert.deepEqual([str.value, str.live, str.capped], [63, 1, true]);
   assert.equal(liveNote(str), 'Lowered to 1 for now - a point here won\'t show');   // PIN MOVED (AUDIT GROWTH LANE5-1)
   assert.equal(starLabel(str), 'Strength 1 (63 permanent), a point here won\'t show for now');   // PIN MOVED (AUDIT GROWTH LANE5-1)
-  // A point that shows is never flagged: by night the same Strength reads 63 - 45 + 20 and rises with a press.
+  // A point that shows is never flagged: by night the same Strength reads 63 - 50 + 16 and rises with a press.
   vampirismMagicRound(p, { nowMinutes: NIGHT + 24 * 60 });
   const night = row(new LevelUpScreen(p, seq(0), { fanfare: false }), 'strength');
-  assert.deepEqual([night.live, night.capped, liveNote(night)], [38, false, 'Lowered to 38 for now']);   // PIN MOVED (AUDIT GROWTH LANE5-1)
+  assert.deepEqual([night.live, night.capped, liveNote(night)], [29, false, 'Lowered to 29 for now']);   // PIN MOVED (AUDIT GROWTH LANE5-1)
 });
 
 test('ASCEND-LIVE: the mod\'s lane and the view the Stats page opens read the same live values the Stats page draws', () => {

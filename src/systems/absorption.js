@@ -37,10 +37,11 @@ export const SPELL_ABSORPTION = Object.freeze({ None: 0, InLight: 1, InDarkness:
  *     chanceBase for it stops at the same 50, spellMaker.js spinnerRange);
  *   - ABSORB_REFUND_SCALE: whatever absorbs, the magicka it gives back is HALF the points drunk, floored (effects.js
  *     absorbRefund) - a 0 refund is fine.
- *  The CAREER's Always (the Sorcerer, a custom class's advantage) keeps its 100%: a Sorcerer has no regen and lives on
- *  it - but it too refunds only half. The Eye of Mora sigil set is untouched. */
+ *   - CAREER_ABSORB_CHANCE: the CAREER's Spell Absorption (the Sorcerer's, a custom class's) is a 50% roll where its
+ *     flag holds, not DFU's sure absorb. The Eye of Mora sigil set is untouched. */
 export const ABSORB_ENCHANT_CHANCE = 50;
 export const SPELL_ABSORPTION_CHANCE_CAP = 50;
+export const CAREER_ABSORB_CHANCE = 50;
 export const ABSORB_REFUND_SCALE = 0.5;
 /** ABSORB-NERF: the magicka an absorb of `points` gives back - half, floored. */
 export const absorbRefund = (points) => Math.max(0, Math.floor((Number(points) || 0) * ABSORB_REFUND_SCALE));
@@ -124,7 +125,7 @@ export function tryAbsorption(
     }
     if (c > 0 && Math.floor(rolls() * 100) < c) return drink;
   }
-  if (careerAbsorbs(target?.career, { day, inside })) return drink;
+  if (careerAbsorbs(target?.career, { day, inside }) && Math.floor(rolls() * 100) < CAREER_ABSORB_CHANCE) return drink;
   // ABSORB-NERF (2026-09-30, Discord: "Nerf spell absorption, it breaks the game"): the AbsorbsSpells enchantment is
   // a 50% roll, no longer DFU's flat always (:1196)
   if (absorbing && Math.floor(rolls() * 100) < ABSORB_ENCHANT_CHANCE) return drink;

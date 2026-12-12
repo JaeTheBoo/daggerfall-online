@@ -216,6 +216,10 @@ const PROFICIENCY_OF_SKILL = Object.freeze({
   [SKILLS.ShortBlade]: 1, [SKILLS.LongBlade]: 2, [SKILLS.HandToHand]: 4,
   [SKILLS.Axe]: 8, [SKILLS.BluntWeapon]: 16, [SKILLS.Archery]: 32,
 });
+/** Whether `career` forbids Hand-to-Hand, so its bare fists strike nothing. A departure: DFU's forbidden Hand-to-Hand
+ *  refuses only hand wraps, and the pick cost nothing. */
+export const fistsForbidden = (career) =>
+  ((career?.weaponArmorShieldsBitfield ?? 0) & PROFICIENCY_OF_SKILL[SKILLS.HandToHand]) !== 0;
 /** Armor.Buckler - the shield block's base template index. */
 const SHIELD_TEMPLATE_START = 109;
 

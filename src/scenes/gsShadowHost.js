@@ -69,7 +69,7 @@ export function unmodelled(motor, held = null) {
     || motor.techFlight || motor._pkLeap || motor._pushX || motor._pushZ || motor.slowFalling || motor.enhancedJumping?.()
     || (motor.waterWalking && motor.waterSurfaceY != null) || (motor.swimming && motor.swimSpeedScale > 1)
     || timeScale() !== 1 || runSpeedMult() !== 1 || footSpeedMult() !== 1 || flySpeedMult() !== 1
-    || (held && (stats.speed > held.speed || stats.running > held.running || stats.swimming > held.swimming))
+    || (held && (stats.speed > held.speed || stats.running > held.running || stats.swimming > held.swimming || (stats.stride ?? 1) > (held.stride ?? 1)))
     || (held?.jump != null && jumpBase(motor) > held.jump));
 }
 
@@ -261,7 +261,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
       // The sheet is read only when the server holds no record for this character, and only where it is weaker.
       const sheet = gsSheetOf(entity);
       sock.onopen = () => {
-        sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), ...(passSent ? { pass: passSent } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) }, ...(sheet ? { sheet } : {}), ...vitals.hello(), bt: BUILD_TAG }));
+        sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), ...(passSent ? { pass: passSent } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor), stride: stats.stride ?? 1 }, ...(sheet ? { sheet } : {}), ...vitals.hello(), bt: BUILD_TAG }));
         session()?.mintToken?.opened?.(GS_TOKEN_ROOM, tok);
       };
       sock.onmessage = (e) => {

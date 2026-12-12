@@ -413,7 +413,7 @@
   {
     "name": "GSSHEET-7-the-claim-moves-the-body",
     "file": "game-server/src/seats.js",
-    "old": "    if (seatOf && !read?.record) unreadStats(stats, readStats(hello.stats), over);\n",
+    "old": "    if (seatOf && !read?.record) unreadStats(stats, readSeatStats(hello.stats), over);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_unread.test.js"
@@ -440,7 +440,7 @@
   {
     "name": "GSSHEET-7-the-stock-body-is-the-claim",
     "file": "game-server/src/seatUnread.js",
-    "old": "    stats[k] = Math.min(claim[k], STOCK_MOTOR[k]);",
+    "old": "    stats[k] = Math.min(claim[k], STOCK_HELD[k]);",
     "new": "    stats[k] = claim[k];",
     "tests": [
       "test/server/gameserver_unread.test.js"

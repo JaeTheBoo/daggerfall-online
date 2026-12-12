@@ -42,7 +42,7 @@ const lowersOnly = (/** @type {any} */ mods) => Object.fromEntries(Object.entrie
  * The record's list without what the page told of an attribute raised: no Fortify, no artifact's gain, no raised
  * ceiling, a disease's or a poison's map held to what it takes away, and the needs' to what the needs give (a boon
  * is five points of a stat its table names, so a told entry lifts no stat past an honest one). A curse's entry is the record's
- * own, clipped to its table already (character.js clipCurses). The wards are read on their own (seatMagic.js
+ * own, clipped to its table already, its raised ceiling with it (character.js clipCurses). The wards are read on their own (seatMagic.js
  * savedWards). Answers how many entries raised something.
  * @param {any} sheet
  */
@@ -57,7 +57,7 @@ export function toldOff(sheet) {
       continue;
     }
     const entry = { ...a };
-    if (entry.statMaxMods) {
+    if (entry.statMaxMods && a.kind !== 'racialOverride') {
       delete entry.statMaxMods;
       raised++;
     }

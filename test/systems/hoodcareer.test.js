@@ -1,10 +1,9 @@
 // HOOD-CAREER (2026-10-07, Mac: "Wearing a hood should protect you from the disadvantage of being damaged by
 // sunlight"): THE PORT'S DEPARTURE from PassiveSpecialsEffect.DamageFromSunlight (:107-121), DaggerfallUI's career box
 // at the travel map's door (:614-621) and DaggerfallTravelPopUp's arrival clamp (:350-357). VAMP-HOOD and HOOD-SUN let a
-// raised hood keep the sun off the vampire's curse; the custom class's own Damage from Sunlight still burned 12 every
-// 4th round and barred the day's travel under the same hood. Every rule the career's CFG bit keys asks
-// passiveSpecials.js careerSunAverse now - the bit, UNLESS the wearer's hood is up, which is survival/temperature.js
-// cloakState: the one hood law. The fixtures are the producers': the career parseCareerData's (chargen's pick), the
+// raised hood keep the sun off the vampire's curse. The class's own Damage from Sunlight burns half under a raised
+// hood (sunBurnAmount), and the travel rules read passiveSpecials.js careerSunAverse - the bit, UNLESS the wearer's
+// hood is up. Both ask survival/temperature.js cloakState: the one hood law. The fixtures are the producers': the career parseCareerData's (chargen's pick), the
 // cloak ItemBuilder.CreateRandomClothing's (loot.js), the robes Create Item's, worn through EquipItem, and the hood
 // raised by the paper doll's own click (useItem.js nextVariant) or the pack's Raise hood (toggleHood).
 import '../modsOff.js';
@@ -15,6 +14,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   careerSunDamage, careerSunAverse, passiveSpecialsMagicRound, setPassiveSpecialsHost, SUN_DAMAGE_AMOUNT,
+  SUN_HOOD_SHARE,
 } from '../../src/systems/passiveSpecials.js';
 import { parseCareerData } from '../../src/systems/specialAdvantages.js';
 import {
@@ -51,6 +51,8 @@ function casualCloak(gender = 'male') {
 }
 const ROBES_ROW = CREATE_ITEM_ROWS.findIndex((r) => r.kind === 'robes');
 /** One magic round in the street (the host answers outside), the hurt it dealt. */
+/** A raised hood's burn: half of the bare one, on this 100-health body. */
+const HOODED = Math.floor(SUN_DAMAGE_AMOUNT * SUN_HOOD_SHARE);
 const burn = (p, minutes) => {
   let hurt = 0;
   passiveSpecialsMagicRound(p, { nowMinutes: minutes, sinks: { hurt: (n) => { hurt += n; }, heal: () => {} } });
@@ -59,7 +61,7 @@ const burn = (p, minutes) => {
 
 afterEach(() => setPassiveSpecialsHost(null));
 
-test('HOOD-CAREER: the burn - bare-headed in the street at noon Damage from Sunlight is DFU\'s 12 every 4th round; the doll\'s click raises the hood and the sun burns nothing; lowered it burns again; by night and indoors never (mutants: the burn asks no hood; the hood read backwards)', () => {
+test('HOOD-CAREER: the burn - bare-headed in the street at noon Damage from Sunlight is DFU\'s 12 every 4th round; the doll\'s click raises the hood and the sun burns half; lowered it burns again; by night and indoors never (mutants: the burn asks no hood; the hood read backwards)', () => {
   const p = sunClass();
   assert.equal(careerSunDamage(p.career), true, 'the producer\'s bit');
   setPassiveSpecialsHost({ now: () => at(12), isInside: () => false });
@@ -71,8 +73,8 @@ test('HOOD-CAREER: the burn - bare-headed in the street at noon Damage from Sunl
   assert.equal(burn(p, at(12)), SUN_DAMAGE_AMOUNT, 'hood down: the same burn');
   nextVariant(cloak);   // the doll's click: variant 1, drawn hood up
   assert.equal(careerSunAverse(p), false, 'hood up: it does not');
-  assert.equal(burn(p, at(12)), 0, 'hood up at noon: no burn');
-  assert.equal(burn(p, at(13)), 0, 'and the next hour');
+  assert.equal(burn(p, at(12)), HOODED, 'hood up at noon: half the burn');
+  assert.equal(burn(p, at(13)), HOODED, 'and the next hour');
   toggleHood(cloak);   // the Enhanced pack's Lower hood (HOOD-SAID)
   assert.equal(careerSunAverse(p), true, 'lowered');
   assert.equal(burn(p, at(12)), SUN_DAMAGE_AMOUNT, 'the hood lowered: the burn again');
@@ -81,14 +83,14 @@ test('HOOD-CAREER: the burn - bare-headed in the street at noon Damage from Sunl
   assert.equal(burn(p, at(12)), 0, 'and under a roof nothing, as DFU has it');
 });
 
-test('HOOD-CAREER: plain robes with the hood up are a hood too, on either body - a hood in the pack is none, and a class without the bit is never sun-averse', () => {
+test('HOOD-CAREER: plain robes with the hood up are a hood too (half the burn), on either body - a hood in the pack is none, and a class without the bit is never sun-averse', () => {
   for (const gender of ['male', 'female']) {
     const p = sunClass({ gender });
     const robes = createTempItem(ROBES_ROW, { gender, rolls: () => 0 });
     equipItem(p, robes);
     assert.equal(burn(p, at(9)), SUN_DAMAGE_AMOUNT, `${gender}: robes hood down - burned`);
     nextVariant(robes);   // the robes' second drawing, the hood up
-    assert.equal(burn(p, at(9)), 0, `${gender}: robes hood up - not`);
+    assert.equal(burn(p, at(9)), HOODED, `${gender}: robes hood up - half`);
     assert.equal(careerFastTravelBlock(p, at(9)), null, `${gender}: and the door opens`);
   }
   const p = sunClass();
@@ -120,7 +122,8 @@ test('HOOD-CAREER: ONE hood law, and every career rung asks it - passiveSpecials
   const ps = read('src/systems/passiveSpecials.js');
   assert.match(ps, /^import \{ cloakState \} from '\.\/survival\/temperature\.js';/m, 'the felt temperature\'s hood, imported');
   assert.match(ps, /export function careerSunAverse\(entity\) \{\n\s*if \(!careerSunDamage\(entity\?\.career\)\) return false;\n\s*return !cloakState\(entity\.equip\?\.slots \?\? null\)\.hood;\n\}/);
-  assert.match(ps, /&& careerSunAverse\(entity\) && playerInSunlight\(clockMinutes\)\) \{\n\s*sinks\?\.hurt\?\.\(SUN_DAMAGE_AMOUNT\);/, 'the burn asks the hood');
+  assert.match(ps, /\(careerSunDamage\(career\) \|\| override\?\.sunDamage\) &&\n\s*!syntheticTimeIncrease\(\) &&\n\s*playerInSunlight\(clockMinutes\)\n\s*\) \{\n\s*sinks\?\.hurt\?\.\(sunBurnAmount\(entity\)\);/, 'the burn asks the hood for its size');
+  assert.match(ps, /return cloakState\(entity\?\.equip\?\.slots \?\? null\)\.hood \? Math\.floor\(n \* SUN_HOOD_SHARE\) : n;/, 'the hood halves it');
   const world = hostText('src/scenes/world.js');
   assert.doesNotMatch(world, /careerSunDamage/, 'no rung reads the bare bit');
   assert.equal((world.match(/careerFastTravelBlock\(playerEntity, nowMin\)/g) ?? []).length, 3,

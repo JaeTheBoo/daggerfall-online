@@ -1,13 +1,13 @@
 // ABSORB-NERF (2026-09-30, Discord: "Nerf spell absorption, it breaks the game"). A 100% AbsorbsSpells item (or a
 // 100% crafted Spell Absorption) left its wearer all but immune to casters AND refilled their magicka off every bolt.
 // The law now: the item enchantment is a 50% roll; the Spell Absorption effect's chance caps at 50% and the Spell
-// Maker's chanceBase for it stops at 50; every absorb refunds HALF its points (floored); the career's Always keeps its
-// 100% (the Sorcerer has no regen) but refunds half too; the Eye of Mora set is untouched.
+// Maker's chanceBase for it stops at 50; every absorb refunds HALF its points (floored); the career's Spell Absorption
+// is a 50% roll where its flag holds and refunds half too; the Eye of Mora set is untouched.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SPELL_ABSORPTION, tryAbsorption, spellAbsorptionChance, effectCastingCost, absorbRefund,
-  ABSORB_ENCHANT_CHANCE, SPELL_ABSORPTION_CHANCE_CAP, ABSORB_REFUND_SCALE, registerAbsorptionChance,
+  ABSORB_ENCHANT_CHANCE, SPELL_ABSORPTION_CHANCE_CAP, ABSORB_REFUND_SCALE, registerAbsorptionChance, CAREER_ABSORB_CHANCE,
 } from '../../src/systems/absorption.js';
 import { applySpell } from '../../src/systems/effects.js';
 import {
@@ -101,10 +101,12 @@ test('ABSORB-NERF: the refund is half the points, floored (a 0 refund is fine)',
   assert.equal(t.magicka, Math.floor(out.absorbed / 2), 'and is credited half the points');
 });
 
-test('ABSORB-NERF: the career\'s Always keeps its 100% (the Sorcerer lives on it)', () => {
+test("ABSORB-NERF: the career's Always is a roll of CAREER_ABSORB_CHANCE, no longer a sure absorb", () => {
   const t = target(SPELL_ABSORPTION.Always);
   const cost = effectCastingCost(damageEffect(), 0, t);
-  for (const r of [0, 0.5, 0.99]) assert.equal(tryAbsorption(damageEffect(), 0, t, { rolls: roll(r) }), cost, `roll ${r}`);
+  assert.equal(CAREER_ABSORB_CHANCE, 50);
+  for (const r of [0, 0.49]) assert.equal(tryAbsorption(damageEffect(), 0, t, { rolls: roll(r) }), cost, `roll ${r}`);
+  for (const r of [0.5, 0.99]) assert.equal(tryAbsorption(damageEffect(), 0, t, { rolls: roll(r) }), 0, `roll ${r}`);
 });
 
 test('ABSORB-NERF: the Eye of Mora set\'s own chance is untouched (only its refund halves)', () => {

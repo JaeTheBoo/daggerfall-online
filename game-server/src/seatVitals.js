@@ -10,7 +10,7 @@ import { VITAL_WHOLE, PVP_VITALS, DECLARE, healthCapAt, potionHealAt } from '../
 import { foeDamageScaled } from '../../src/combat/formulas.js';
 import { enemyDisplayName } from '../../src/characters/enemy/enemyBasics.js';
 import { GS_DOOR_STEP, GS_GAIN_MAX } from '../../src/net/gsWire.js';
-import { healthRecoveryRate, fatigueRecoveryRate, spellPointRecoveryRate } from '../../src/systems/rest/rest.js';
+import { healthRecoveryRate, fatigueRecoveryRate, spellPointRecoveryRate, hasSpecialAbility, SPECIAL_ABILITY, NO_REGEN_REST_SHARE } from '../../src/systems/rest/rest.js';
 import { REST_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
 import { RESTING_DISTANCE } from '../../src/systems/encounters.js';
 import { inPitRing } from '../../src/world/arena/arenaUndercroft.js';
@@ -40,6 +40,7 @@ import { WEAR_REREAD_MS, WEAR_WAIT_MS } from './seatWear.js';
 import { ARTIFACTS, hasArtifactSubtype, isWearingArtifact } from '../../src/systems/artifactEffects.js';
 import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { placeGift } from './placeUses.js';
+import { careerHeal } from './careerHeal.js';
 import { notePast, takeGifts } from './judgedGifts.js';
 import { tell, measureOn } from './measure.js';
 import { noteSeatStruck, noteGuarded, noteSeatDied, noteSeatRose, noteHealthRegained, noteHealed, noteUsed, noteItemUsed, noteSpent } from './balanceLog.js';
@@ -374,8 +375,9 @@ export class RoomVitals {
     // the sky's regeneration, tenths of a per cent of the maximum a magic round, as the page's round heals it
     const sky = s > 0 && L.seat ? (this._book(L, L.seat).sky?.regen ?? 0) : 0;
     if (sky > 0) this._credit(L, this._lack(L, (s * L.max * sky) / ROUND_MS), nowMs);
-    // the record's other round heals (poolCount.js), never past what the count lacks, as its page's rounds stop at full
-    const rh = L.seat ? roundGift(this._poolBook(L, L.seat).round.h, L.hp, L.max, s) : 0;
+    // the record's other round heals (poolCount.js) and its career's (careerHeal.js), never past what the count lacks,
+    // as its page's rounds stop at full
+    const rh = L.seat ? roundGift(this._poolBook(L, L.seat).round.h, L.hp, L.max, s) + careerHeal(L.seat.sheet, L.max, from, nowMs, L.harmedAt) : 0;
     if (rh > 0) L.credit = Math.min(L.credit + rh, Math.max(L.credit, L.max - L.hp));
   }
 
@@ -815,14 +817,18 @@ export class RoomVitals {
     if (!sheet || !(ms > 0)) return;
     const hours = ms / 1000 / REST_WAIT_PER_HOUR;
     this._creditFor(L, seat, Math.min(L.max, healthRecoveryRate(sheet, { inside: true }) * VIT_PVE.restSlack * hours), nowMs, 'rest');
-    // Online a rest pays every career its magicka (rest.js spellPointRecoveryRate's online rule).
-    this._poolCredit(L.m, Math.max(Math.floor(L.m.max / 8), 1) * VIT_PVE.restSlack * hours, nowMs);
+    // Online a rest pays every career its magicka, a career that cannot regenerate it only up to its share
+    // (rest.js restMagickaCeiling's online rule).
+    const mRest = Math.max(Math.floor(L.m.max / 8), 1) * VIT_PVE.restSlack * hours;
+    const noRegen = hasSpecialAbility(sheet.career, SPECIAL_ABILITY.NoRegenSpellPoints);
+    this._poolCredit(L.m, noRegen ? Math.min(mRest, Math.max(0, Math.ceil(L.m.max * NO_REGEN_REST_SHARE) - L.m.v)) : mRest, nowMs);
     this._poolCredit(L.f, fatigueRecoveryRate(L.f.max) * VIT_PVE.restSlack * hours, nowMs);
-    // Each rested minute is a magic round its page runs (worldTick.js runMagicRoundsFor): the sky's heal and the
-    // record's round gifts (poolCount.js) run through them too.
+    // Each rested minute is a magic round its page runs (worldTick.js runMagicRoundsFor): the sky's heal, the
+    // record's round gifts (poolCount.js) and its career's heals (careerHeal.js) run through them too.
     const rounds = hours * 60;
     const book = this._poolBook(L, seat);
-    this._credit(L, (rounds * L.max * (this._book(L, seat).sky?.regen ?? 0)) / 1000 + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S), nowMs);
+    const career = careerHeal(sheet, L.max, nowMs - rounds * ROUND_S * 1000, nowMs, L.harmedAt);
+    this._credit(L, (rounds * L.max * (this._book(L, seat).sky?.regen ?? 0)) / 1000 + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S) + career, nowMs);
     this._poolCredit(L.m, roundGift(book.round.m, L.m.v, L.m.max, rounds * ROUND_S), nowMs);
     this._poolCredit(L.f, roundGift(book.round.f, L.f.v, L.f.max, rounds * ROUND_S), nowMs);
   }

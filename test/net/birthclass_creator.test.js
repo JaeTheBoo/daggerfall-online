@@ -16,7 +16,8 @@ import { STOCK_CAREERS } from '../../src/net/realm/stockClassTable.js';
 import { ChargenFlow } from '../../src/ui/chargen.js';
 import { applyCharacter, rollStats, spendPoolLowest, STAT_KEYS_ORDER } from '../../src/systems/chargen.js';
 import {
-  ADVANTAGE_KEYS, DISADVANTAGE_KEYS, MAX_ITEMS, parseCareerData, secondaryListFor,
+  ADVANTAGE_KEYS, DISADVANTAGE_KEYS, MAX_ITEMS, parseCareerData, secondaryListFor, MAGERY_NEEDS_INCREASED,
+  advDisAdjustment, totalAdjust,
 } from '../../src/systems/specialAdvantages.js';
 import {
   HP_MIN, HP_MAX, DIFFICULTY_MIN, DIFFICULTY_MAX, FREE_EDIT_MIN, FREE_EDIT_MAX, CLASS_FILE_FORMAT, CLASS_FILE_VERSION,
@@ -180,6 +181,8 @@ test('every pick of every kind, each through its window, is lawful', () => {
       for (const secondary of secondaryListFor(primary) ?? ['']) {
         const f = builder();
         setHp(f, 20);
+        // a magery disadvantage is taken only beside Increased Magery
+        if (MAGERY_NEEDS_INCREASED.includes(primary)) choose(f, 'advantage', 'increasedMagery', 'intInSpellPoints2');
         choose(f, kind, primary, secondary);
         assert.equal(f.custom[kind === 'advantage' ? 'advantages' : 'disadvantages'].length, 1, `${primary} ${secondary}`);
         f.customExit();
@@ -191,6 +194,38 @@ test('every pick of every kind, each through its window, is lawful', () => {
     }
   }
   assert.ok(n > 80, `every pick (${n})`);
+});
+
+test('a magery disadvantage: the window refuses it without Increased Magery, removing Increased Magery takes it away, and the birth law refuses a class forged with it alone', () => {
+  const f = builder();
+  setHp(f, 20);
+  choose(f, 'disadvantage', 'lightPoweredMagery', 'unableToUseMagicInDarkness');
+  assert.equal(f.custom.disadvantages.length, 0, 'refused alone');
+  choose(f, 'advantage', 'increasedMagery', 'intInSpellPoints3');
+  choose(f, 'disadvantage', 'lightPoweredMagery', 'unableToUseMagicInDarkness');
+  assert.equal(f.custom.disadvantages.length, 1, 'taken beside Increased Magery');
+  f._openSpecialAdv('advantage');
+  f.advRemove(0);
+  f.advExit();
+  assert.deepEqual([f.custom.advantages.length, f.custom.disadvantages.length], [0, 0], 'gone with it');
+  assert.equal(f.custom.disadvantageAdjust, 0);
+  const g = builder();
+  setHp(g, 20);
+  choose(g, 'advantage', 'increasedMagery', 'intInSpellPoints3');
+  choose(g, 'disadvantage', 'lightPoweredMagery', 'unableToUseMagicInDarkness');
+  g.customExit();
+  rollAndSpread(g, familyRng(5));
+  const save = savedAs(g);
+  lawful(save, 'beside Increased Magery');
+  // a builder that skipped its window's gate: the class is whole but for the rule
+  const h = builder();
+  setHp(h, 20);
+  const alone = { primary: 'lightPoweredMagery', secondary: 'unableToUseMagicInDarkness' };
+  h.custom.disadvantages.push({ ...alone, difficulty: advDisAdjustment(alone.primary, alone.secondary) });
+  h.custom.disadvantageAdjust = totalAdjust(h.custom.disadvantages);
+  h.customExit();
+  rollAndSpread(h, familyRng(6));
+  assert.equal(birthClassRefusal(savedAs(h)), 'class', 'the magery alone is refused');
 });
 
 test('the picks that write over each other are lawful in every order, beside other picks up to seven', () => {

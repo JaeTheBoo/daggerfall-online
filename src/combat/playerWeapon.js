@@ -775,6 +775,8 @@ export class PlayerWeapon {
   _attack(state, { lead = false } = {}) {
     if (this.mixedPair) return this._mixedAttack(state, lead); // MIXED-PAIR: the hands take turns, each by its own kind
     if (this._pistolsFor()) return this._pistolShot(state, lead); // PISTOL-PORT: a Pistolet's pull is the page's
+    // a class that forbids Hand-to-Hand throws no punch (the rig's `fistsRefused`, which says why); a beast's claws strike
+    if (this._bareHands() && this.fistsRefused?.()) return false;
     return this._swing(state, lead ? { hand: this.leadHand, flurry: false, off: false } : this._nextStrike());
   }
 
@@ -798,6 +800,12 @@ export class PlayerWeapon {
     if (s.hand === gh) return gunReady && this._pistolShot(state, true, s);
     this._tuneClassic(weaponTypeForItem(this.handItem(s.hand))); // the blade's law - the gun's last shot left the machine on its own clock
     return this._swing(state, s);
+  }
+
+  /** Whether the strike would be thrown with bare hands: no weapon in either hand a strike can use. */
+  _bareHands() {
+    const bare = (/** @type {any} */ item) => weaponTypeForItem(item) === WEAPON_TYPES.Melee;
+    return twoHanded(this.handsMode) ? bare(this.handItem('R')) && bare(this.handItem('L')) : bare(this.weapon);
   }
 
   /** TWO-HANDS: a melee strike `s` (strikeHandOf's answer) begun on the classic machine. */

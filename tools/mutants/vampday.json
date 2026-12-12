@@ -2,8 +2,8 @@
   {
     "name": "VAMPDAY-the-day-is-the-night-the-defect",
     "file": "src/systems/vampirism.js",
-    "old": "(playerInSunlight(clockMinutes) ? (sunAverse ? -VAMPIRE_STAT_MOD : 0) : VAMPIRE_STAT_MOD)",
-    "new": "(VAMPIRE_STAT_MOD)",
+    "old": "(playerInSunlight(clockMinutes) ? (sunAverse ? -1 : 0) : 1)",
+    "new": "(1)",
     "tests": [
       "test/systems/vampday.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "VAMPDAY-the-day-is-merely-plain",
     "file": "src/systems/vampirism.js",
-    "old": "(playerInSunlight(clockMinutes) ? (sunAverse ? -VAMPIRE_STAT_MOD : 0) : VAMPIRE_STAT_MOD)",
-    "new": "(playerInSunlight(clockMinutes) ? (sunAverse ? 0 : 0) : VAMPIRE_STAT_MOD)",
+    "old": "(playerInSunlight(clockMinutes) ? (sunAverse ? -1 : 0) : 1)",
+    "new": "(playerInSunlight(clockMinutes) ? (sunAverse ? 0 : 0) : 1)",
     "tests": [
       "test/systems/vampday.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "VAMPDAY-the-round-ignores-the-hour",
     "file": "src/systems/vampirism.js",
-    "old": "  const mod = vampireStatMod(skyMinutes, racialSunAverse(entity));",
-    "new": "  const mod = VAMPIRE_STAT_MOD;",
+    "old": "  const sign = vampireStatSign(skyMinutes, racialSunAverse(entity));",
+    "new": "  const sign = 1;",
     "tests": [
       "test/systems/vampday.test.js"
     ]
@@ -29,26 +29,26 @@
   {
     "name": "VAMPDAY-the-anthotis-mind-never-dims",
     "file": "src/systems/vampirism.js",
-    "old": "  if (entry.clan === VAMPIRE_CLANS.Anthotis) entry.statMods.intelligence = mod;",
-    "new": "  if (entry.clan === VAMPIRE_CLANS.Anthotis) entry.statMods.intelligence = VAMPIRE_STAT_MOD;",
+    "old": "    entry.statMods[stat] = sign * amount || 0;",
+    "new": "    entry.statMods[stat] = (stat === 'intelligence' ? amount : sign * amount) || 0;",
     "tests": [
       "test/systems/vampday.test.js"
     ]
   },
   {
-    "name": "VAMPDAY-the-sun-still-burns",
+    "name": "VAMPDAY-the-sun-spares-the-curse",
     "file": "src/systems/passiveSpecials.js",
-    "old": "  if (nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 && careerSunAverse(entity) && playerInSunlight(clockMinutes)) {",
-    "new": "  if (\n    nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 &&\n    (careerSunAverse(entity) || override?.sunDamage) &&\n    playerInSunlight(clockMinutes)\n  ) {",
+    "old": "    (careerSunDamage(career) || override?.sunDamage) &&",
+    "new": "    careerSunDamage(career) &&",
     "tests": [
       "test/systems/vampday.test.js"
     ]
   },
   {
-    "name": "VAMPDAY-the-sheet-still-says-sun",
+    "name": "VAMPDAY-the-sheet-hides-the-sun",
     "file": "src/systems/vampirism.js",
-    "old": "      specialAbilities: (base.specialAbilities ?? 0) | SPECIAL_ABILITY_BITS.holyDamage,",
-    "new": "      specialAbilities: (base.specialAbilities ?? 0) | SPECIAL_ABILITY_BITS.sunDamage | SPECIAL_ABILITY_BITS.holyDamage,",
+    "old": "      specialAbilities: (base.specialAbilities ?? 0) | SPECIAL_ABILITY_BITS.sunDamage | SPECIAL_ABILITY_BITS.holyDamage,",
+    "new": "      specialAbilities: (base.specialAbilities ?? 0) | SPECIAL_ABILITY_BITS.holyDamage,",
     "tests": [
       "test/systems/vampday.test.js"
     ]
@@ -76,6 +76,42 @@
     "file": "src/systems/statMods.js",
     "old": "  mod += curse;",
     "new": "",
+    "tests": [
+      "test/systems/vampday.test.js"
+    ]
+  },
+  {
+    "name": "VAMPSHARE-a-flat-twenty",
+    "file": "src/systems/vampirism.js",
+    "old": "  Math.round(Math.max(0, mentoredStat(entity, stat, entity?.stats?.[stat] ?? 0)) * VAMPIRE_STAT_SHARE);",
+    "new": "  20;",
+    "tests": [
+      "test/systems/vampday.test.js"
+    ]
+  },
+  {
+    "name": "VAMPSHARE-the-mentor-overlay-skipped",
+    "file": "src/systems/vampirism.js",
+    "old": "mentoredStat(entity, stat, entity?.stats?.[stat] ?? 0)",
+    "new": "(entity?.stats?.[stat] ?? 0)",
+    "tests": [
+      "test/systems/vampday.test.js"
+    ]
+  },
+  {
+    "name": "VAMPSHARE-the-cap-never-lifts",
+    "file": "src/systems/vampirism.js",
+    "old": "    if (sign > 0) entry.statMaxMods[stat] = amount;\n",
+    "new": "",
+    "tests": [
+      "test/systems/vampday.test.js"
+    ]
+  },
+  {
+    "name": "VAMPSHARE-the-day-lifts-the-cap",
+    "file": "src/systems/vampirism.js",
+    "old": "    if (sign > 0) entry.statMaxMods[stat] = amount;",
+    "new": "    entry.statMaxMods[stat] = amount;",
     "tests": [
       "test/systems/vampday.test.js"
     ]

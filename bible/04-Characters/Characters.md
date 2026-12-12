@@ -9,6 +9,7 @@ models for them, and the cosmetic systems worn on a body. Combat itself is in `0
 - `Characters-Arc.md` - People and Foes: standing people, names, dungeon foes, the foe hosts, teams and targets
 - `Region-Names.md` - names by culture and region across Tamriel
 - `Stock-Classes.md` - the premade classes' revised skill lists
+- `Class-Specials.md` - what the class advantages and disadvantages do, where Daggerfall Online departs from DFU
 - `Enemy-Expansion.md` - Daggerfall Enemy Expansion, ported, and MUDEX
 - `Meaner-Monsters.md` - Meaner Monsters, ported
 - `Morrowind-NPCs.md` - every actor in a Morrowind body: lanes, budget, wardrobe, creatures, marks
