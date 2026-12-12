@@ -431,7 +431,7 @@ test('DA13: the launcher - the game\'s download held before play like an install
   // and the game's HUD says what to do with one: it plays from the next start - true of the installer's update as well
   return import('../../src/systems/shellUpdates.js').then(({ updateReadyText }) => {
     assert.equal(updateReadyText({ version: '0.1.11', manual: false }),
-      'Daggerfall Online 0.1.11 is ready. It runs the next time you start, or now from File > Restart to Update. Save first.');
+      'Daggerfall Online 0.1.11 is ready. Press Update in the menu to play it now, or it runs the next time you start.');
     assert.doesNotMatch(updateReadyText({ version: '0.1.11', manual: false }), /installs/, 'nothing installs when the channel brought it');
   });
 });
@@ -454,7 +454,7 @@ test('DA13: the shell - the game\'s channel asked first everywhere, served by th
   assert.match(arrived, /if \(!gameWindow \|\| gameWindow\.isDestroyed\(\)\) \{\s*gameStore\.activate\(version\);\s*launcherDispatch\(\{ type: 'game-applied', version \}\);/, 'no page running: played at once');
   assert.match(arrived, /if \(gameStore\.ready\(\) !== version\) gameStore\.markReady\(version\);/, 'a page running: never switched under it');
   // every check asks it first: the launcher's, the hourly one, --play's, the menu's
-  assert.match(sliceOf('function startLaunchCheck()', 'function runLauncher()'), /askGame\(\)\.then\(\(g\) => \{\s*if \(g === 'current'\) launcherDispatch\(\{ type: 'check-none' \}\);\s*else if \(g === 'offline'\) launcherDispatch\(\{ type: 'check-failed' \}\);\s*if \(g !== 'installer'\) return;/);
+  assert.match(sliceOf('function startLaunchCheck()', 'function runLauncher('), /askGame\(\)\.then\(\(g\) => \{\s*if \(g === 'current'\) launcherDispatch\(\{ type: 'check-none' \}\);\s*else if \(g === 'offline'\) launcherDispatch\(\{ type: 'check-failed' \}\);\s*if \(g !== 'installer'\) return;/);
   assert.match(sliceOf('function startRechecks()', '// ---- the window'), /if \(await askGame\(\) !== 'installer'\) return;\s*if \(currentUpdateTransport\(\) === 'updater'\) \{/);
   assert.match(sliceOf('async function runDirect(', '// The launcher\'s two words.'), /askGame\(\)\.then\(\(g\) => \{ if \(g === 'installer'\) askInstaller\(\); \}\);/);
   assert.match(main, /click: \(\) => checkForUpdatesLoudly\(\),/);

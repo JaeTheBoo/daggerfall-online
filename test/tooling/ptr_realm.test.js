@@ -275,7 +275,9 @@ test('realm: the shell wires a realm in by seams that leave the main app as it w
   const main = rd('app/main.cjs');
   assert.match(main, /const REALM = realmOf\(\{ pkg: require\('\.\/package\.json'\) \}\);\n(\/\/[^\n]*\n)+const realmUpdatesOff = !!process\.env\.DAGGER_NO_UPDATE_CHECK;\nif \(REALM\) process\.env\.DAGGER_NO_UPDATE_CHECK = '1';/, 'a realm\'s copy asks the release host nothing, and its own updater keeps the player\'s word');
   // a copy with no entrance updates from its own feed too, beside its launcher
-  assert.match(main, /\n {2}if \(REALM\) startRealmUpdate\(\(\) => BrowserWindow\.getFocusedWindow\(\) \?\? BrowserWindow\.getAllWindows\(\)\[0\] \?\? null\);\n {2}const direct = directPlay\(/);
+  assert.match(main, /\n {2}if \(REALM\) startRealmUpdate\(\(\) => BrowserWindow\.getFocusedWindow\(\) \?\? BrowserWindow\.getAllWindows\(\)\[0\] \?\? null\);\n {2}openFirstWindow\(\);/);
+  // a realm's copy keeps its launcher, which signs the player in, unless it is started with --play
+  assert.match(main, /const direct = directPlay\(process\.argv, loadConfig\(\), \{ realm: !!REALM \}\);/);
   assert.match(main, /\napp\.setPath\('userData', userDataFolder\(\{ appData: app\.getPath\('appData'\), env: process\.env, realm: REALM \}\)\);\n/);
   assert.match(rd('app/lib/userDataFolder.cjs'), /if \(env\.DAGGER_USER_DATA\) return env\.DAGGER_USER_DATA;\n {2}return path\.join\(appData, realm \? realm\.userData : USER_DATA_FOLDER\);/, 'a realm\'s own folder, unless a probe names one');
   assert.match(main, /const realmGame = REALM && isSingleInstance\n/);
