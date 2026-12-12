@@ -1,7 +1,7 @@
 [
   {
     "name": "HOODCAREER-the-burn-asks-no-hood",
-    "file": "src/systems/passiveSpecials.js",
+    "file": "src/systems/burnAmounts.js",
     "old": "  return cloakState(entity?.equip?.slots ?? null).hood ? Math.floor(n * SUN_HOOD_SHARE) : n;",
     "new": "  return n;",
     "tests": [

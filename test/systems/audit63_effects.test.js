@@ -57,13 +57,13 @@ const wearer = (items, over = {}) => ({
 
 // ── F13: SyntheticTimeIncrease ───────────────────────────────────────
 
-test('AUDIT 63 F13: the three synthetic-time arms sit out a jump, and nothing else does', () => {
+test('AUDIT 63 F13: the four synthetic-time arms sit out a jump - User Takes Damage too, a departure from DFU', () => {
   resetSyntheticTimeIncrease();
   const hurt = [];
   const deteriorates = item(T.ItemDeteriorates, 0);      // Params.AllTheTime
   const held = item(T.CastWhenHeld, 4);
   const leech = item(T.HealthLeech, 1, { timeHealthLeechLastUsed: 0 });   // UnlessUsedDaily
-  const takes = item(T.UserTakesDamage, 0);              // AllTheTime - NOT gated in DFU
+  const takes = item(T.UserTakesDamage, 0);              // InSunlight - DFU does not gate it; the port does
   const w = wearer([deteriorates, held, leech, takes]);
   const ctx = { hurtSelf: (n) => hurt.push(n), inSunlight: () => true, inHolyPlace: () => true };
 
@@ -77,11 +77,9 @@ test('AUDIT 63 F13: the three synthetic-time arms sit out a jump, and nothing el
   assert.equal(deteriorates.currentCondition, 100, 'ItemDeteriorates sits the jump out');
   assert.equal(held.currentCondition, 100, 'CastWhenHeld\'s durability loss sits the jump out');
   assert.ok(w.items.includes(deteriorates) && w.items.includes(held), 'and neither breaks out of the pack');
-  // HealthLeech.cs:104 - the timed leech is silent...
-  // ...but UserTakesDamage.cs is NOT gated in DFU, so it still bills its
-  // 720 (2880 / UserTakesDamage's own 4-round cadence).
-  assert.equal(hurt.length, 720, 'only the UNGATED arm ran');
-  assert.deepEqual([...new Set(hurt)], [1]);
+  // HealthLeech.cs:104 - the timed leech is silent, and so is User Takes
+  // Damage, which DFU leaves ungated: its 720 burns (2880 / 4) would land at once
+  assert.equal(hurt.length, 0, 'no arm burns the jump');
   resetSyntheticTimeIncrease();
 });
 

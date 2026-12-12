@@ -47,6 +47,9 @@ Each scales with the maximum health, a departure from DFU's flat points (`src/sy
   no real time, so they would land the whole road's burns at once. This is a departure from DFU.
 - **Damage from Holy Places** burns 2% of the maximum every fourth round in a temple or a Fighters Guild hall, at
   least 12. A vampire's curse keeps DFU's 12.
+- The **User Takes Damage** enchantment burns as these picks do (`src/systems/burnAmounts.js`): 2% of the maximum
+  every fourth round, at least 12, the sun's halved under a raised hood. Each item that holds it burns on its own,
+  and none burns in a fast travel's rounds. DFU's burns 1 point.
 - A made level holds each heal as it holds every regeneration (`regenShare`, `src/systems/courtRules.js`).
 
 ## Magicka

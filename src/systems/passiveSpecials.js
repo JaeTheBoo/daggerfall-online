@@ -43,39 +43,34 @@ import { cloakState } from './survival/temperature.js'; // HOOD-CAREER: the ONE 
 import { playerHarmedWithin } from './harmMark.js';
 import { RAPID_HEALING } from './rest/rest.js';
 import { syntheticTimeIncrease } from './effectBroker.js';
+import { shareOfMax, sunBurnAmount, holyBurnAmount, HOLY_DAMAGE_AMOUNT } from './burnAmounts.js';
+// the burns live in burnAmounts.js, which the User Takes Damage enchantment shares
+export {
+  SUN_DAMAGE_AMOUNT,
+  HOLY_DAMAGE_AMOUNT,
+  SUN_DAMAGE_SHARE,
+  HOLY_DAMAGE_SHARE,
+  SUN_HOOD_SHARE,
+  sunBurnAmount,
+  holyBurnAmount,
+} from './burnAmounts.js';
 
-// PassiveSpecialsEffect.cs:35-40: DFU's amounts are the least a burn or a heal is, and its rounds the cadence.
-export const SUN_DAMAGE_AMOUNT = 12;
-export const HOLY_DAMAGE_AMOUNT = 12;
+// PassiveSpecialsEffect.cs:35-40: DFU's amounts are the least a heal is, and its rounds the cadence.
 export const REGENERATE_AMOUNT = 1;
 export const SUN_DAMAGE_PER_ROUNDS = 4;
 export const HOLY_DAMAGE_PER_ROUNDS = 4;
 export const REGENERATE_PER_ROUNDS = 4;
-/** The class picks' shares of the maximum health, a departure from DFU's flat points: a flat 12 or 1 meant nothing to a
- *  character of a few hundred health. A burn is never under DFU's 12, a heal never under its 1. */
-export const SUN_DAMAGE_SHARE = 0.02;
-export const HOLY_DAMAGE_SHARE = 0.02;
+/** Regenerate Health's share of the maximum health, a departure from DFU's flat point, never under its 1. */
 export const REGENERATE_SHARE = 0.01;
-/** What of the sun's burn a raised hood lets through. */
-export const SUN_HOOD_SHARE = 0.5;
 /** Rapid Healing out of a fight: a share of the maximum health each round, once no harm has reached the player for
  *  RAPID_HEALING_CALM_MS. DFU's Rapid Healing heals only in rest. */
 export const RAPID_HEALING_SHARE = 0.02;
 export const RAPID_HEALING_CALM_MS = 10_000;
 
-/** `share` of `maxHealth`, whole points down, never under `least`. */
-const shareOfMax = (maxHealth, share, least) => Math.max(least, Math.floor((Number(maxHealth) || 0) * share));
 /** What Regenerate Health heals every REGENERATE_PER_ROUNDS rounds, of a body of `maxHealth`. */
 export const regenerateAmount = (maxHealth) => shareOfMax(maxHealth, REGENERATE_SHARE, REGENERATE_AMOUNT);
 /** What Rapid Healing heals a round out of a fight, of a body of `maxHealth`. */
 export const rapidHealingAmount = (maxHealth) => shareOfMax(maxHealth, RAPID_HEALING_SHARE, 1);
-/** What Damage from Holy Places burns every HOLY_DAMAGE_PER_ROUNDS rounds, of a body of `maxHealth`. */
-export const holyBurnAmount = (maxHealth) => shareOfMax(maxHealth, HOLY_DAMAGE_SHARE, HOLY_DAMAGE_AMOUNT);
-/** What Damage from Sunlight burns `entity` every SUN_DAMAGE_PER_ROUNDS rounds: half under a raised hood. */
-export function sunBurnAmount(entity) {
-  const n = shareOfMax(entity?.maxHealth, SUN_DAMAGE_SHARE, SUN_DAMAGE_AMOUNT);
-  return cloakState(entity?.equip?.slots ?? null).hood ? Math.floor(n * SUN_HOOD_SHARE) : n;
-}
 /** The two magery penalties (:143-166): a third of the RAW pool, or
  *  all of it (DFU writes -10000000 and the accessor floors at 0). */
 export const MAGERY_REDUCED_FRACTION = -0.33;
