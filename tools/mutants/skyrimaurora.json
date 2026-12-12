@@ -38,8 +38,17 @@
   {
     "name": "SKYRIM-AURORA-the-rows-fixed",
     "file": "src/world/tamriel/skyrimAurora.js",
-    "old": "    const has = (y) => {",
-    "new": "    _rows = { version, north: 18.25, south: 77.75 };\n    return [_rows.north, _rows.south];\n    // eslint-disable-next-line no-unreachable\n    const has = (y) => {",
+    "old": "    const main = largestPiece(mask, w, h);",
+    "new": "    const main = { top: 36, bottom: 155 };",
+    "tests": [
+      "test/world/skyrimaurora.test.js"
+    ]
+  },
+  {
+    "name": "SKYRIM-AURORA-the-isles-counted",
+    "file": "src/world/tamriel/skyrimAurora.js",
+    "old": "    if (!best || size > best.size) best = { size, top, bottom };",
+    "new": "    best = { size, top: Math.min(top, best?.top ?? h), bottom: Math.max(bottom, best?.bottom ?? -1) };",
     "tests": [
       "test/world/skyrimaurora.test.js"
     ]
