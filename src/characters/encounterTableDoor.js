@@ -18,7 +18,8 @@ import { ENCOUNTER_TABLES } from './encounterTables.js';
 
 const _selectors = [];
 let _gen = 0;
-/** Register `{ table(index, place) => ids | null, choices(index) => ids[] | null }` - a mod's writes, read live. */
+/** Register `{ table(index, place) => ids | null, choices(index) => ids[] | null, indices?() => number[] }` - a mod's
+ *  writes, read live; `indices` names the indices it answers past DFU's. */
 export function registerEncounterTableSelector(selector) {
   if (typeof selector?.table !== 'function' || typeof selector.choices !== 'function')
     throw new Error('registerEncounterTableSelector: { table(index, place), choices(index) }');
@@ -51,6 +52,13 @@ export function encounterTable(index, place = null, rolls = null) {
       `encounterTable: table ${index} has ${choices.length} choices, and a roll every machine agrees on picks by its own die`,
     );
   return choices[Math.floor(rolls() * choices.length)];
+}
+
+/** Every index a roll may read a table at: DFU's, and each one a selector names through its `indices()`, if it has one. */
+export function encounterTableIndices() {
+  const out = new Set(ENCOUNTER_TABLES.keys());
+  for (const s of _selectors) for (const i of s.indices?.() ?? []) out.add(i);
+  return [...out];
 }
 
 /** Every table a roll for `index` may read, on any machine: a selector's, else DFU's one. */

@@ -1,0 +1,114 @@
+[
+  {
+    "name": "FK-kin-of-any-team",
+    "file": "src/characters/foeKin.js",
+    "old": "return id !== type && row?.team === team && !!row.maleTexture",
+    "new": "return id !== type && !!row?.maleTexture",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-swimmers-are-kin",
+    "file": "src/characters/foeKin.js",
+    "old": " && !SWIMMERS.has(id) && levelOf(id) <= top;",
+    "new": " && levelOf(id) <= top;",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-no-level-cap",
+    "file": "src/characters/foeKin.js",
+    "old": " && !SWIMMERS.has(id) && levelOf(id) <= top;",
+    "new": " && !SWIMMERS.has(id);",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-cap-at-the-player-alone",
+    "file": "src/characters/foeKin.js",
+    "old": "const top = Math.max(levelOf(type), (level | 0) + KIN_LEVEL_SLACK);",
+    "new": "const top = (level | 0) + KIN_LEVEL_SLACK;",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-no-slack",
+    "file": "src/characters/foeKin.js",
+    "old": "export const KIN_LEVEL_SLACK = 3;",
+    "new": "export const KIN_LEVEL_SLACK = 0;",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-the-foe-left-out",
+    "file": "src/characters/foeKin.js",
+    "old": "  return [type, ...[...rollableFoes()].filter(isKin).sort((a, b) => a - b)];",
+    "new": "  return [...[...rollableFoes()].filter(isKin).sort((a, b) => a - b)];",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-the-pick-always-the-foe",
+    "file": "src/characters/foeKin.js",
+    "old": "  return kin[Math.min(kin.length - 1, Math.floor(rolls() * kin.length))];",
+    "new": "  return kin[0];",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-the-door-reads-only-dfu-indices",
+    "file": "src/characters/encounterTableDoor.js",
+    "old": "  for (const s of _selectors) for (const i of s.indices?.() ?? []) out.add(i);",
+    "new": "",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-the-biomes-name-no-indices",
+    "file": "src/systems/tamrielFauna.js",
+    "old": "  indices: () => [...BIOME_OF_INDEX.keys()],",
+    "new": "",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-the-dungeon-search-stands-one-kind",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "spawnLooseFoe(n === 0 ? type : pickFoeKin(type, level), spot.at,",
+    "new": "spawnLooseFoe(type, spot.at,",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-the-grave-stands-one-kind",
+    "file": "src/scenes/searchPartyHost.js",
+    "old": ".spawnFoe(n === 0 ? type : pickFoeKin(type, level), at, {",
+    "new": ".spawnFoe(type, at, {",
+    "tests": ["test/characters/foekin.test.js"]
+  },
+  {
+    "name": "FK-a-wave-rolls-each-foe-off-the-table",
+    "file": "src/scenes/delve/delveHold.js",
+    "old": "void standOne(p, {}, { i: site.i, g: myGen, w, cap: false }, pick)",
+    "new": "void standOne(p, {}, { i: site.i, g: myGen, w, cap: false })",
+    "tests": ["test/scenes/delve/delvekin.test.js"]
+  },
+  {
+    "name": "FK-a-group-never-asks-the-kin",
+    "file": "src/scenes/delve/delveHold.js",
+    "old": "      return host.kin(lead);",
+    "new": "      return host.pick();",
+    "tests": ["test/scenes/delve/delvekin.test.js"]
+  },
+  {
+    "name": "FK-each-pour-its-own-group",
+    "file": "src/scenes/delve/delveHold.js",
+    "old": "if (!loosePickers.has(key)) loosePickers.set(key, groupPicker());",
+    "new": "loosePickers.set(key, groupPicker());",
+    "tests": ["test/scenes/delve/delvekin.test.js"]
+  },
+  {
+    "name": "FK-a-crumble-keeps-the-groups",
+    "file": "src/scenes/delve/delveHold.js",
+    "old": "    loosePickers.clear();",
+    "new": "",
+    "tests": ["test/scenes/delve/delvekin.test.js"]
+  },
+  {
+    "name": "FK-the-delve-host-gives-no-kin",
+    "file": "src/scenes/delve/delveHost.js",
+    "old": "    kin: (type) => pickFoeKin(type, lv()),",
+    "new": "",
+    "tests": ["test/scenes/delve/delvekin.test.js"]
+  }
+]
