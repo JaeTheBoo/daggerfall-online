@@ -121,8 +121,9 @@ export function createSwimMovement({ settings, collider }) {
           stroke.next = f.now + STROKE.cooldown / tempo;
         }
       }
-      // ApplyStrokeMotion: speed x 2.65 x tempo x the eased share, a tenth of a second at most per frame. The motor's
-      // next frame reads whether this one moved the body, as the shadow host's batch then carries that move.
+      // ApplyStrokeMotion: speed x 2.65 x tempo x the eased share, a tenth of a second at most per frame. The stroke
+      // moves the body outside the motor's step, which a game server replays alone: `movedByStroke` on the motor says
+      // whether this frame moved it, and the shadow host reads it at the next update (gsShadowHost.js unmodelled).
       p.movedByStroke = false;
       if (stroke.remaining > 0 && stroke.dir) {
         const v = strokeVelocity({
