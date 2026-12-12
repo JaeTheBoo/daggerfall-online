@@ -79,6 +79,7 @@ import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first tou
 import { createGatherEar } from '../systems/gatherSounds.js';   // GATHER-FEEL: the gathering's ear
 import { gatherBlowFeel, landedBlow, chunksFor, shedChunks, stepChunk, chunkSink, chunkBox, VEIN_CHUNKS } from '../systems/gatherBlow.js';   // GATHER-FEEL II: what a landed blow does besides its sound
 import { setBatchCrack, crackSeedOf } from '../systems/veinCrack.js';   // VEIN-CRACKS: a worked vein's cracks, on its own batch
+import { spawnsTold, spawnRollAt, onSpawnsChanged, askSpawnsAgain, spawnVoucherFor } from '../systems/spawnHome.js';   // the character's own nodes, as its home rolls them
 import { createGatherPose } from '../net/peer/peerGather.js';   // PEER-ACTS: the act and its beats, on the pose the others draw
 
 /** A node answers E within DFU's activation distance, and within this many degrees of the look. */
@@ -593,8 +594,13 @@ export function createGatherHost(deps) {
     // day's turn under a shut switch left yesterday's felled tree sunk, and its herbs standing
     const bare = () => { unstand(entry); stood.set(key, rec); for (const k of kinds) k.stood?.(entry, []); };
     if (!info) { bare(); return; }
+    // a home that tells its character's own nodes stands a pixel's herbs, veins, boulders and trees from its roll of the
+    // day, and none (`seed` null) where it rolled none; its fishing schools and Motherlodes stand all the same
+    const roll = spawnsTold() ? spawnRollAt(entry.px, entry.py) : null;
+    const todays = roll?.d === day ? roll : null;
+    const rolled = !spawnsTold() ? { seed: day } : todays ? { seed: todays.seed, w: todays.w } : { seed: null };
     // the game server reads every pixel's ground, so each one stands its whole law (net/nodeLaw.js)
-    const ctx = { entry, px: entry.px, py: entry.py, day, info, confirmed: true, specs, book, near: nearRocks(entry) };   // ROCK-NEAR
+    const ctx = { entry, px: entry.px, py: entry.py, day, ...rolled, info, confirmed: true, specs, book, near: nearRocks(entry) };   // ROCK-NEAR
     rec.nodes = kinds.flatMap((k) => k.nodesOf(ctx).map((n) => ({ ...n, kind: k.id })));
     // SETTLE-STAND (FIELD BUGS 2026-10-01): a node of the ground on a settlement's ground is never worked there - its act
     // refuses it, and SETTLE-SAID's prompt said why - so it stands nowhere: no picture, no glow, no compass mark
@@ -682,6 +688,11 @@ export function createGatherHost(deps) {
   /** Every built pixel stood again - the day's turn, the state first read (a pixel built before it stood nothing). */
   const restandAll = () => { for (const entry of deps.built().values()) stand(entry); standDungeon(); };
   const restandAt = (px, py) => { const s = stood.get(pixelKey(px, py)); if (s) stand(s.entry); };
+  // the pixels whose roll the home told anew stand again, every built one when the home first tells its rolls
+  const unhearSpawns = onSpawnsChanged((pixels) => {
+    if (pixels.includes('*')) { for (const entry of deps.built().values()) stand(entry); return; }
+    for (const key of pixels) { const entry = deps.built().get(key); if (entry) stand(entry); }
+  });
   /** A node's place stood again: its pixel's, or the dungeon's. */
   const restandOf = (a) => (a.dungeon ? standDungeon() : restandAt(a.px, a.py));
   /** AUDIT 29 C4: the same, by the node's key alone (a kept harvest answered through the pump). */
@@ -843,6 +854,7 @@ export function createGatherHost(deps) {
     if (!a) return false;
     if (a.refused) { hud.toast(a.refused); return false; }
     act = { ...a, node: t.node, px: t.px, py: t.py, dungeon: t.dungeon, interior: !!t.interior, loose: !!t.loose, info: t.info, world: t.world };
+    askVoucher(act);
     follow = null;   // GATHER-FEEL: the new act's tool is the hand's now (AUDIT GATHER-FEEL LANDING: a last swing still running lands all the same - `swings`)
     // VEIN-CRACKS: a cracking node worked - its flats stood apart, before its first blow lands (a dungeon's are already)
     if (k.cracks && !act.loose) { worked = t.node.key; if (!act.dungeon) restandAt(t.px, t.py); }
@@ -850,6 +862,15 @@ export function createGatherHost(deps) {
     chipProfession = a.profession;
     chipLeft = CHIP_S;
     return true;
+  }
+  /** The home's voucher for the roll act `a`'s node stands on, asked as the act starts and kept on it for its harvest.
+   *  A node of the day's own nodes, or of a roll the home no longer tells, asks none. @param {any} a */
+  function askVoucher(a) {
+    const n = parseNodeKey(a.node?.key);
+    if (n?.w === undefined) return;
+    const roll = spawnRollAt(n.x, n.y);
+    if (!roll || roll.d !== n.day || roll.w !== n.w) return;
+    spawnVoucherFor(roll, deps.nowMs()).then((v) => { if (v) a.voucher = v; }, () => {});
   }
   /** HERB-CURSOR: the mouse as the act playing needs it (actPointer) - asked as an act starts, let go as it ends,
    *  however it ends (its end, Escape, walking off, a window over it, the dungeon left, the professions shut, `dispose`):
@@ -885,6 +906,7 @@ export function createGatherHost(deps) {
       // AUDIT BAG1 B4: the material the act's goods are, where the kind knows it - the book reads what the bag and the pack
       // hold of it (`held`); no kind named one, and no carried harvest ever cut the count to the pack
       ...(actMaterial(a) ? { material: actMaterial(a) } : {}),
+      ...(typeof a.voucher === 'string' ? { v: a.voucher } : {}),   // the home's word that the character stood by the node's roll
     }).then((r) => answered(a, r, before), () => {});
     // GATHER-SPEED (2026-10-11, Mac: "look at gathering minigame performance and how the server affects it/slows down"):
     // THE NODE GOES WITH THE ACT. The book counts the harvest from the ask (net/profBook.js `gone`: taken, or being
@@ -1237,6 +1259,7 @@ export function createGatherHost(deps) {
       if (act?.node?.what === 'motherlode' && !(now / 1000 < (act.node.lode?.closesAt ?? Infinity))) goneAct();
       if (d !== day) {
         day = d;
+        askSpawnsAgain();   // the rolls of the old day lapse: the home rolls the pixels in reach anew
         // AUDIT GATHER F5 (Professions-Arc section 55): an act on yesterday's node ends at the turn, nothing asked or worn -
         // played to its end it wore the tool, then the service refused it (`prof-day`). A body lapses and a cast re-keys of
         // their own (huntHost, fishHost); a patch, a vein, a boulder, a tree and a dungeon's vein did not
@@ -1475,6 +1498,6 @@ export function createGatherHost(deps) {
       return out;
     },
     /** The page's teardown. */
-    dispose() { this.leaveDungeon(); for (const s of stood.values()) unstand(s.entry); for (const bu of bursts) dropBurst(bu); bursts = []; cracks.clear(); crackBatches.clear(); worked = null; if (act) letGo(act); for (const sw of swings) letGo(sw); follow = null; swings = []; stood.clear(); standGen.clear(); act = null; syncPointer(); hud.dispose(); },   // GATHER-FEEL: the ear's beats, the hand and the landings let go; VEIN-CRACKS: the chunks, the cracks
+    dispose() { unhearSpawns(); this.leaveDungeon(); for (const s of stood.values()) unstand(s.entry); for (const bu of bursts) dropBurst(bu); bursts = []; cracks.clear(); crackBatches.clear(); worked = null; if (act) letGo(act); for (const sw of swings) letGo(sw); follow = null; swings = []; stood.clear(); standGen.clear(); act = null; syncPointer(); hud.dispose(); },   // GATHER-FEEL: the ear's beats, the hand and the landings let go; VEIN-CRACKS: the chunks, the cracks
   };
 }

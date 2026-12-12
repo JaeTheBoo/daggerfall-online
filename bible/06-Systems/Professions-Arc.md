@@ -23,11 +23,20 @@ once and locks the track's next paid change for seven days. Two choices (Couturi
 choosable.
 
 **Nodes.** Which nodes stand on a map pixel today is a hash of the pixel and the UTC day, so every client sees the same
-herb patches, veins, boulders, trees, fishing schools and bodies. The service rolls every yield. It holds no map. At
-each harvest of a node on a map pixel it asks the game server's judge for the pixel's climate, region and jungle zone,
-and refuses a client that claims other ground (`server-account/src/pixelGround.js`). Ground the judge read stands its
-whole law. Without the judge's answer the claim is taken at its least worth: herbs and trees at tier 2, veins at tier
-3, and no rare material, gem, Heartwood, pearl, province richness, March or Tide.
+herb patches, veins, boulders, trees, fishing schools and bodies, unless a character's home rolled them (below). The
+service rolls every yield. It holds no map. At each harvest of a node on a map pixel it asks the game server's judge
+for the pixel's climate, region and jungle zone, and refuses a client that claims other ground
+(`server-account/src/pixelGround.js`). Ground the judge read stands its whole law. Without the judge's answer the
+claim is taken at its least worth: herbs and trees at tier 2, veins at tier 3, and no rare material, gem, Heartwood,
+pearl, province richness, March or Tide.
+
+**A character's own nodes.** A realm character's home rolls the 3x3 map pixels around it (`src/net/realm/spawnLaw.js`,
+`server/src/homeSpawns.js`). A pixel keeps its roll for half an hour, and after that until the character leaves it.
+The page stands herb patches, veins, boulders and trees only from these rolls, at the day's counts, out to 2 pixels.
+A harvest of such a node carries the home's voucher for its roll. The service checks it and works out the roll's seed
+itself (`server-account/src/harvestSpawns.js`). `GATHER_SPAWNS` says what the service does with a node of the day's,
+which no home rolled: `off` takes it, `measure` takes it and logs it, `on` refuses it. Fishing schools, bodies and
+dungeon veins stay the day's.
 
 **Dungeons.** A dungeon vein's ground is the judge's too. The service asks it for the climate and region of the place
 the dungeon's id names (`server-account/src/pixelGround.js` `judgedDungeon`), and the page asks the same through
@@ -206,6 +215,8 @@ an outline, or both, by the Resource highlights setting.
 - **Resource highlights are the player's choice** (the owner): Glint, Outline or Both (`src/systems/features.js`
   `resource-highlights`).
 - The switch is `PROFESSIONS_OPEN` in `server-account/wrangler.toml` (`off`, `dev`, `on`); it is `on`.
+- `GATHER_SPAWNS` in the same file (`off`, `measure`, `on`) is `off`. Under `on` the service refuses every node of the
+  day's, so a character with no home gathers nothing on the land.
 
 ## Daggerfall Unity
 
@@ -236,6 +247,8 @@ This is a departure.
 - `src/ui/nodeMarks.js`, `src/render/nodeGlint.js` - compass marks and the glint
 - `src/net/realm/groundLaw.js`, `game-server/src/groundJudge.js`, `game-server/src/judgePlaces.js`,
   `server-account/src/pixelGround.js` - the ground the judge reads for a harvest, a pixel's and a dungeon's
+- `src/net/realm/spawnLaw.js`, `server/src/homeSpawns.js`, `src/systems/spawnHome.js`,
+  `server-account/src/harvestSpawns.js` - a character's own nodes: the home's rolls, the page's list, the voucher
 - `server-account/src/professions.js`, `server-account/src/market.js`, `server-account/src/marks.js` - the service
 - `src/net/stationLaw.js`, `server/src/stationActs.js`, `server-account/src/stationVouchers.js`,
   `src/scenes/stationFeeHost.js` - a station's fee, its voucher and its refund
@@ -254,6 +267,8 @@ This is a departure.
   anvil's mod weapons, the meat to the Stores, the bench's Stores bar
 - `test/server/harvest_judgedground.test.js`, `test/server/harvest_judgeddungeon.test.js`,
   `test/server/gameserver_dungeonground.test.js` - the judge's ground at a harvest, a pixel's and a dungeon's
+- `test/net/spawnlaw.test.js`, `test/server/home_spawns.test.js`, `test/server/harvest_spawns.test.js` - the rolls'
+  law, the home's rolls and vouchers, the service's check
 
 ## Open
 

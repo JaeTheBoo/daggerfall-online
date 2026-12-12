@@ -2604,6 +2604,11 @@
   "tr": "8e9a76b772f9",
   "by": "claude-in-session"
  },
+ "account.refusal.profSpawn": {
+  "en": "197ce18bdcaf",
+  "tr": "b38668819e6e",
+  "by": "claude-in-session"
+ },
  "account.refusal.profSpec": {
   "en": "913b51782fbf",
   "tr": "4820480ab7b7",
@@ -2637,6 +2642,11 @@
  "account.refusal.profTransmuter": {
   "en": "823eaf686441",
   "tr": "a2d5803e3c8d",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profVouch": {
+  "en": "295ef5864f48",
+  "tr": "8e81d284a975",
   "by": "claude-in-session"
  },
  "account.refusal.protected": {

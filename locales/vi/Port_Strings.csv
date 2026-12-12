@@ -41,6 +41,8 @@ account.refusal.noEscrow,"Món đồ đó không được giữ cho nhân vật 
 account.refusal.noLogo,"Biểu tượng đó hiện không được hiển thị."
 account.refusal.noThread,"Hiện không có cuộc trò chuyện nào với đội ngũ đang mở cho bạn."
 account.refusal.profEmbers,"Mỗi Thỏi Daedric cần một Tàn lửa Deadlands - kiếm được khi đóng các Vết nứt Dagon, hạ Rắn Biển và chiếm Đồn lũy của Vết nứt Tinh nhuệ. Tài khoản của bạn còn quá ít để tiêu."
+account.refusal.profSpawn,"Các điểm thu thập giờ đến từ máy chủ. Hãy tải lại trò chơi để thấy chúng."
+account.refusal.profVouch,"Máy chủ không thể xác nhận rằng bạn đã đứng gần điểm đó. Hãy thử lại."
 account.refusal.reload,"Vương quốc đã thay đổi. Hãy tải lại trang để chơi."
 account.refusal.repairNoFaction,"Hồ sơ của nhân vật đó không có phe phái này, nên không có gì được sửa."
 account.refusal.repairNotSet,"Phe phái đó không có cờ này ở nhân vật này, nên không có gì được sửa. Hãy kiểm tra xem có đúng nhân vật không."

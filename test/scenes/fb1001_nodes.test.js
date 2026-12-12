@@ -149,7 +149,7 @@ test('NODE-CLEAR: a patch whose ground is inside a rock piece stands nowhere; a 
   assert.match(read('herbHost.js'), /\n\s*rocks: \[\.\.\.\(entry\.rocks \?\? \[\]\), \.\.\.\(near \?\? \[\]\)\],/, 'the patches are stood with the pixel\'s rocks');
   // PIN MOVED (WW-C1, bible/03-World/World-Wide.md WW-C): and the pixel's region, a forest province's richness; PIN MOVED
   // (AUDIT TESA II J5, bible/06-Systems/Professions-Arc.md JUNGLE-WOODS PAST THE BAY): and its jungle's word
-  assert.match(read('treeHost.js'), /standTrees\(\{ px, py, day, climate: info\.climate, region: info\.region, confirmed, jungle: info\.jungle === true, forest: entry\.forest \?\? null, rocks: \[\.\.\.\(entry\.rocks \?\? \[\]\), \.\.\.\(near \?\? \[\]\)\] \}\)/, 'and the trees');
+  assert.match(read('treeHost.js'), /standTrees\(\{ px, py, day, seed, w, climate: info\.climate, region: info\.region, confirmed, jungle: info\.jungle === true, forest: entry\.forest \?\? null, rocks: \[\.\.\.\(entry\.rocks \?\? \[\]\), \.\.\.\(near \?\? \[\]\)\] \}\)/, 'and the trees');
 });
 
 test('STEADY-SAID: the steady hand\'s meter names the key E\'s start must hold; started by the Sickle\'s Use, which holds it, it names none (mutants: the key never named)', async () => {

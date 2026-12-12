@@ -88,6 +88,7 @@ import {
 } from '../../src/net/nodeLaw.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 import { judgedGround, judgedDungeon } from './pixelGround.js';
+import { harvestSeed } from './harvestSpawns.js';
 import { judgedLand } from './judgedLand.js';
 import { groundAgrees } from '../../src/net/realm/groundLaw.js';
 import { seatsOpenFor } from './townSeats.js';   // SEAT1d: the Levy, where the seats are this account's
@@ -609,15 +610,19 @@ export async function harvestNode(ctx, player, env, body = {}) {
   const profession = law.profession;
   // the hour's acts counted, the track and the character's Firmament read (firmament.js firmStatement), the Levy's seat
   // and the judge asked - at once, as none reads what another writes. The hour's refusal still comes first
-  const [over, [trackRows, firmRows], levyKey, pixelJudged, dungeonJudged] = await Promise.all([
+  const [over, [trackRows, firmRows], levyKey, pixelJudged, dungeonJudged, rolled] = await Promise.all([
     overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S),
     readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)]),
     // A dungeon's vein and a body name no ground of a town
     pixelGround && seatsOpenFor(player, env) ? levyAt(db, nowS, region, [n.x, n.y], env) : null,
     pixelGround ? judgedGround(env, n.x, n.y) : null,
     deep ? judgedDungeon(env, n.dungeon) : null,
+    // a node on the land rolls with the seed of its home's roll, or the day's (harvestSpawns.js)
+    pixelGround && !isHaul ? harvestSeed(env, player, character, n, body?.v, at) : { seed: day },
   ]);
   if (over) return { error: 'prof-rate' };
+  if ('error' in rolled) return { error: rolled.error };
+  const { seed } = rolled;
   const jungleSaid = deep ? false : jungle;   // a dungeon's ground names no jungle
   if (jungleSaid && (isBody || !jungleGroundOk(n.x, n.y, climate, region))) return { error: 'prof-pixel' };   // no jungle word where no jungle zone can stand
   // the judge's reading of a pixel is its ground: a claim that differs from it is refused, and with no reading the
@@ -677,7 +682,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     trophy = trophyHunted({ spec100: specs[100], tier, clean }) ? 1 : 0;
   } else if (n.kind === 'tree') {
     // PROF4: THE WOOD-AXE - a tree's logs; Resin one in four, Heartwood a Clean Cut's find on confirmed ground (PROF0 25)
-    const found = tree({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed, jungle: jungleSaid });
+    const found = tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid });
     if (!found) return { error: 'bad-node' };
     tier = found.tier;
     if (!tierOpen(rank, tier)) return { error: 'prof-rank' };
@@ -689,7 +694,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     gem = finds.heartwood;
     extra = finds.resin;
   } else if (n.kind === 'herb') {
-    const patch = herbPatch({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed, seasonalEye: specs[100] === 'seasonal-eye' });
+    const patch = herbPatch({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, seasonalEye: specs[100] === 'seasonal-eye' });
     if (!patch) return { error: 'bad-node' };
     if (kind === 'herbs') {
       tier = patch.tier;
@@ -719,8 +724,8 @@ export async function harvestNode(ctx, player, env, body = {}) {
     // PROF2: THE PICK-AXE - a vein's ore, a boulder's stone, a dungeon vein's deep ore (PROF0 23)
     // a Surveyor's own surface veins find the regional ores twice as often (nodeLaw.js vein)
     const surveyed = n.kind === 'vein' && specs[100] === SURVEYOR;
-    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed, surveyed })
-      : n.kind === 'boulder' ? boulder({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed })
+    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, surveyed })
+      : n.kind === 'boulder' ? boulder({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed })
         : dungeonVein({ dungeon: n.dungeon, day, slot: n.slot, climate, confirmed });
     if (!found) return { error: 'bad-node' };
     tier = found.tier;

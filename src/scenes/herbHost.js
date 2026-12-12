@@ -59,12 +59,11 @@ export const PATCH_MARK = Object.freeze({ w: 2.2, h: 1.3 });
 /**
  * A PIXEL'S PATCHES AS THE CLIENT STANDS THEM: the law's patches of the day, each at the tile its (u, v) falls on,
  * where DFU's nature would stand there - `{ key, slot, herb, tier, offSeason, local }`, `local` pixel-local metres.
- * NODE-CLEAR (AUDIT 2026-10-01 part four): never inside a rock piece (`rocks`, the pixel's) - one stood there, on the compass
- * and glowing, and no look reached it; it stands nowhere, as VEIN-CLEAR's last vein does.
- * VERGE1: `verge` (`(x, z, reach) => boolean`, the pixel's - world/road/roadVerge.js vergeClear), when handed, keeps a patch's
- * glow off the roads: a patch whose ring (PATCH_MARK's width) would reach one stands nowhere that day.
+ * NODE-CLEAR: a patch inside a rock piece (`rocks`, the pixel's), where no look reaches it, stands nowhere.
+ * VERGE1: with `verge` (world/road/roadVerge.js vergeClear), a patch whose glow ring reaches a road stands nowhere.
  * WW-C1: `region` - the pixel's, an herb-rich province's richness on confirmed ground (net/nodeLaw.js nodeSlots).
- * @param {{ px: number, py: number, day: number, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean,
+ * `seed`, `w` - the home's roll of the pixel (systems/spawnHome.js): its seed (the day's by default) and half hour.
+ * @param {{ px: number, py: number, day: number, seed?: number, w?: number, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean,
  *   samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][],
  *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array }} p
  */
@@ -72,6 +71,8 @@ export function standPatches({
   px,
   py,
   day,
+  seed = day,
+  w,
   climate,
   region = null,
   confirmed = false,
@@ -86,13 +87,13 @@ export function standPatches({
   const out = [];
   if (!HERB_TABLES[climate]) return out;
   const clear = verge ? (x, z) => verge(x, z, PATCH_MARK.w / 2) : null;
-  for (const p of herbPatches({ x: px, y: py, day, climate, region, confirmed, seasonalEye })) {
+  for (const p of herbPatches({ x: px, y: py, day, seed, climate, region, confirmed, seasonalEye })) {
     const tx = Math.min(WORLD_MAP_TILE_DIM - 1, Math.floor(p.u * WORLD_MAP_TILE_DIM));
     const ty = Math.min(WORLD_MAP_TILE_DIM - 1, Math.floor(p.v * WORLD_MAP_TILE_DIM));
     const base = natureStandsAt(samples, tilemap, locationRect, tx, ty, clear, beach); // AUDIT LANDFORMS II H2
     if (!base || insideRocks(rocks, base.x, base.z)) continue; // NODE-CLEAR
     out.push({
-      key: nodeKey({ kind: 'herb', x: px, y: py, day, slot: p.slot }),
+      key: nodeKey({ kind: 'herb', x: px, y: py, day, slot: p.slot, w }),
       slot: p.slot,
       herb: p.herb,
       tier: p.tier,
@@ -217,12 +218,14 @@ export function herbKind({ book }) {
   return {
     id: 'herb',
     professions: Object.freeze(['herbalism']),
-    nodesOf({ px, py, day, info, confirmed, specs, entry, near }) {
-      if (!HERB_TABLES[info.climate]) return [];
+    nodesOf({ px, py, day, seed, w, info, confirmed, specs, entry, near }) {
+      if (seed === null || !HERB_TABLES[info.climate]) return []; // no seed: the character's home rolled no patches here
       return standPatches({
         px,
         py,
         day,
+        seed,
+        w,
         climate: info.climate,
         region: info.region,
         confirmed,

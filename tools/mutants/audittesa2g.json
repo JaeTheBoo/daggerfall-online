@@ -503,8 +503,8 @@
   {
     "name": "AUDITTESA2G-J5-the-service-s-tree-blind",
     "file": "server-account/src/professions.js",
-    "old": "tree({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed, jungle: jungleSaid })",
-    "new": "tree({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed })",
+    "old": "tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid })",
+    "new": "tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed })",
     "tests": [
       "test/net/audittesa2g_jungle.test.js"
     ]
@@ -566,8 +566,8 @@
   {
     "name": "AUDITTESA2G-J5-the-stand-without-the-word",
     "file": "src/scenes/treeHost.js",
-    "old": "  for (const t of trees({ x: px, y: py, day, climate, region, confirmed, jungle })) {",
-    "new": "  for (const t of trees({ x: px, y: py, day, climate, region, confirmed })) {",
+    "old": "  for (const t of trees({ x: px, y: py, day, seed, climate, region, confirmed, jungle })) {",
+    "new": "  for (const t of trees({ x: px, y: py, day, seed, climate, region, confirmed })) {",
     "tests": [
       "test/net/audittesa2g_jungle.test.js"
     ]

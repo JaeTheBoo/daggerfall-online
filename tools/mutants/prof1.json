@@ -165,8 +165,8 @@
   {
     "name": "PROF1-18-rare-herb-anywhere",
     "file": "src/net/nodeLaw.js",
-    "old": "drawTier(unit('herb', x, y, day, slot, 3), BASE_HERB_TIERS);",
-    "new": "drawTier(unit('herb', x, y, day, slot, 3), HERB_TIERS);",
+    "old": "drawTier(unit('herb', x, y, seed, slot, 3), BASE_HERB_TIERS);",
+    "new": "drawTier(unit('herb', x, y, seed, slot, 3), HERB_TIERS);",
     "tests": [
       "test/systems/foraging/prof1_law.test.js"
     ]

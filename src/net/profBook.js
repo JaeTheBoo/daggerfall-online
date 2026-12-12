@@ -1243,6 +1243,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       ...(h.jungle === true ? { jungle: true } : {}),   // AUDIT TESA II J5: its pixel past the Bay a jungle zone's (nodeLaw.js jungleWoods - read by the judge)
       ...(h.foe === undefined ? {} : { foe: h.foe }),   // PROF7: the foe a body is (PROF0 6: the client's claim)
       ...(typeof h.watch === 'string' ? { watch: h.watch } : {}),   // PROF2b: a Motherlode's - the relay's Watch receipt for its pixel
+      ...(typeof h.v === 'string' ? { v: h.v } : {}),   // a node of the character's own: its home's voucher for the roll
       ...(h.carry === true ? { carry: true, butcheryStores: true, ...heldBody(h) } : {}),   // BAG1: into the bag or the pack; BUTCHER-STORES: a body's meat to the Stores
     };
     let r;

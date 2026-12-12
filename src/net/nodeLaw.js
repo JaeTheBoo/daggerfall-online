@@ -1,10 +1,11 @@
 // @ts-check
 // The nodes' law: which nodes a map pixel holds on a UTC day, what each one is, what the season does to a herb, what a
 // harvest yields, what the witnesses say a hall or a town is, and what a region's Court writs may ask. A pixel's nodes are a hash
-// of the pixel and the day, so every client stands the same ones and the service knows a node id is real; the service
-// alone rolls a harvest's yield (server-account/src/professions.js). On ground the game server has read, a node rolls
-// its region's rare materials first (regionalNodes.js), then its climate's base table; on ground it could not read, the
-// least its kind allows. Pure: no clock of its own, no DOM, no network. Both ends read it.
+// of the pixel and a seed: the day, or the roll a character's home made (realm/spawnLaw.js), which the service works
+// out too, so it knows a node id is real. The service alone rolls a harvest's yield (server-account/src/professions.js).
+// On ground the game server has read, a node rolls its region's rare materials first (regionalNodes.js), then its
+// climate's base table; on ground it could not read, the least its kind allows. Pure: no clock of its own, no DOM, no
+// network. Both ends read it.
 
 import { gateHash } from './gate/gateLaw.js';   // the one mix every clock-law in the world rolls with
 import { skyClassicMinutes } from './skyLaw.js';   // TIME1: a UTC day's season and month are the SKY's (bible/06-Systems/Online-Time-Arc.md section 4)
@@ -173,9 +174,10 @@ export const regionOk = (r) => Number.isSafeInteger(r) && r >= 0 && r < REGION_N
  *  WW7-5 (bible/03-World/World-Wide.md WW7-5) opened them to every region (regionOk; migration 0181 the CHECKs - 0170 before main's own took it), so no
  *  town book reads this - kept for what is the Bay's own. */
 export const bayRegionOk = (r) => Number.isSafeInteger(r) && r >= 0 && r < BAY_REGION_COUNT;
-/** A node's id: `herb:412:188:20724:2` - its kind, its pixel, its UTC day and its slot. A dungeon's vein names its
- *  dungeon instead: `dvein:<id>:<day>:<slot>`. */
-export const nodeKey = ({ kind, x, y, day, slot }) => `${kind}:${x}:${y}:${day}:${slot}`;
+/** A node's id: `herb:412:188:20724:2` - its kind, its pixel, its UTC day and its slot, and a node of a home's roll
+ *  the half hour of that roll after them (`w`). A dungeon's vein names its dungeon instead: `dvein:<id>:<day>:<slot>`.
+ *  @param {{ kind: string, x: number, y: number, day: number, slot: number, w?: number }} node */
+export const nodeKey = ({ kind, x, y, day, slot, w }) => `${kind}:${x}:${y}:${day}:${slot}${w === undefined ? '' : `:${w}`}`;
 export const dveinKey = ({ dungeon, day, slot }) => `dvein:${dungeon}:${day}:${slot}`;
 /** PROF7: a body's id - `body:<day>:<id>`, the UTC day of the kill and twelve hex digits the killer's client drew at it
  *  (scenes/huntHost.js). Hunting is bounded, not witnessed (PROF0 6): the id is the client's word and the hour's writes
@@ -183,7 +185,7 @@ export const dveinKey = ({ dungeon, day, slot }) => `dvein:${dungeon}:${day}:${s
  *  none of it but the day. */
 export const bodyKey = ({ day, id }) => `body:${day}:${id}`;
 export const BODY_ID_RE = /^[0-9a-f]{12}$/;
-const NODE_KEY_RE = /^(tree|herb|vein|boulder):(-?\d{1,4}):(-?\d{1,4}):(\d{1,6}):(\d{1,2})$/;   // ETHER-NODES: the Eltheric's x to 8127 and its y north of the map's 0
+const NODE_KEY_RE = /^(tree|herb|vein|boulder):(-?\d{1,4}):(-?\d{1,4}):(\d{1,6}):(\d{1,2})(?::(\d{1,2}))?$/;   // ETHER-NODES: the Eltheric's x to 8127 and its y north of the map's 0
 const DVEIN_KEY_RE = /^dvein:(\d{1,10}):(\d{1,6}):(\d{1,2})$/;   // AUDIT TAMRIEL-WIDE C3: a dungeon past the Bay by its whole id
 const BODY_KEY_RE = /^body:(\d{1,6}):([0-9a-f]{12})$/;
 /** PROF8: a haul's id - `haul:<x>:<y>:<day>:<id>`, the map pixel the net was cast from, its UTC day and twelve hex
@@ -216,7 +218,9 @@ export function parseNodeKey(s) {
   const m = NODE_KEY_RE.exec(s);
   if (!m) return null;
   const [x, y, day, slot] = [Number(m[2]), Number(m[3]), Number(m[4]), Number(m[5])];
-  return pixelOk(x, y) && nodeKey({ kind: m[1], x, y, day, slot }) === s ? { kind: m[1], x, y, day, slot } : null;
+  const w = m[6] === undefined ? undefined : Number(m[6]);
+  if (!pixelOk(x, y) || nodeKey({ kind: m[1], x, y, day, slot, w }) !== s) return null;
+  return w === undefined ? { kind: m[1], x, y, day, slot } : { kind: m[1], x, y, day, slot, w };
 }
 /** Roll `k` of a node: a whole number in [0, 2^32). */
 export const nodeRoll = (kind, x, y, day, slot, k) => gateHash(NODE_SALT, x, y, day, NODE_KINDS[kind] ?? 0, slot, k);
@@ -237,34 +241,34 @@ export function drawTier(u, tiers) {
  * (HOME_HERB_CHANCE) is that herb, at tier 3; every other patch draws its tier over tiers 1-2 by the weights and its
  * herb evenly from the tier's list. A bare first draw draws again among what grows at that tier, stepping down a tier
  * until something does - but a Seasonal Eye keeps the first draw, off-season. Null where the climate grows no herbs.
- * @param {{ x: number, y: number, day: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean }} p
+ * @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean }} p
  */
-export function herbPatch({ x, y, day, slot, climate, region = null, confirmed = false, seasonalEye = false }) {
+export function herbPatch({ x, y, day, seed = day, slot, climate, region = null, confirmed = false, seasonalEye = false }) {
   const table = climateTable(HERB_TABLES, climate);
   if (!table) return null;
   const season = daySeason(day);
-  const u = 0.04 + 0.92 * unit('herb', x, y, day, slot, 1);
-  const v = 0.04 + 0.92 * unit('herb', x, y, day, slot, 2);
+  const u = 0.04 + 0.92 * unit('herb', x, y, seed, slot, 1);
+  const v = 0.04 + 0.92 * unit('herb', x, y, seed, slot, 2);
   const homes = confirmed ? homeHerbs(climate, region) : [];
-  const atHome = homes.length > 0 && unit('herb', x, y, day, slot, REGIONAL_ROLL_K) < HOME_HERB_CHANCE;
-  const tier = atHome ? HERB_TIERS : drawTier(unit('herb', x, y, day, slot, 3), BASE_HERB_TIERS);
+  const atHome = homes.length > 0 && unit('herb', x, y, seed, slot, REGIONAL_ROLL_K) < HOME_HERB_CHANCE;
+  const tier = atHome ? HERB_TIERS : drawTier(unit('herb', x, y, seed, slot, 3), BASE_HERB_TIERS);
   const grows = (/** @type {number} */ t) => (t === HERB_TIERS ? homes : table[t - 1]);
   const list = grows(tier);
-  const first = list[Math.floor(unit('herb', x, y, day, slot, 4) * list.length)];
+  const first = list[Math.floor(unit('herb', x, y, seed, slot, 4) * list.length)];
   if (herbInSeason(first, season)) return { slot, u, v, tier, herb: first, offSeason: false };
   if (seasonalEye) return { slot, u, v, tier, herb: first, offSeason: true };
   for (let t = tier; t >= 1; t--) {
     const grow = grows(t).filter((h) => herbInSeason(h, season));
-    if (grow.length) return { slot, u, v, tier: t, herb: grow[Math.floor(unit('herb', x, y, day, slot, 5) * grow.length)], offSeason: false };
+    if (grow.length) return { slot, u, v, tier: t, herb: grow[Math.floor(unit('herb', x, y, seed, slot, 5) * grow.length)], offSeason: false };
   }
   return null;
 }
 /** Every herb patch of a pixel's day, slot 0 first - WW-C1: as many as nodeSlots says. */
-export function herbPatches({ x, y, day, climate, region = null, confirmed = false, seasonalEye = false }) {
+export function herbPatches({ x, y, day, seed = day, climate, region = null, confirmed = false, seasonalEye = false }) {
   const n = nodeSlots('herb', { x, y, climate, region, confirmed });
   const out = [];
   for (let slot = 0; slot < n; slot++) {
-    const p = herbPatch({ x, y, day, slot, climate, region, confirmed, seasonalEye });
+    const p = herbPatch({ x, y, day, seed, slot, climate, region, confirmed, seasonalEye });
     if (p) out.push(p);
   }
   return out;
@@ -335,11 +339,11 @@ export const veinSlots = ({ climate, region = null, confirmed = false }) => node
 /**
  * The regional material a node stands, if any: each of its ground's regional draws (regionalNodes.js regionalDraws),
  * highest tier first, on the node's own roll for that material. Null where every draw misses.
- * @param {'vein' | 'tree'} kind @param {{ x: number, y: number, day: number, slot: number, climate: number, region: number | null, surveyed?: boolean }} p
+ * @param {'vein' | 'tree'} kind @param {{ x: number, y: number, seed: number, slot: number, climate: number, region: number | null, surveyed?: boolean }} p
  */
-function regionalFind(kind, { x, y, day, slot, climate, region, surveyed = false }) {
+function regionalFind(kind, { x, y, seed, slot, climate, region, surveyed = false }) {
   for (const draw of regionalDraws(kind, climate, region, surveyed)) {
-    if (unit(kind, x, y, day, slot, REGIONAL_ROLL_K + draw.index) < draw.chance) return draw;
+    if (unit(kind, x, y, seed, slot, REGIONAL_ROLL_K + draw.index) < draw.chance) return draw;
   }
   return null;
 }
@@ -349,16 +353,16 @@ function regionalFind(kind, { x, y, day, slot, climate, region, surveyed = false
  * the game server could not read, only the base table, held to UNCONFIRMED_VEIN_TIER. `surveyed` - a Surveyor's own vein
  * (Mining 100, professionLaw SURVEYOR) - finds the regional ores twice as often. Null where the climate holds no veins,
  * or past the day's slots.
- * @param {{ x: number, y: number, day: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean }} p
+ * @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean }} p
  */
-export function vein({ x, y, day, slot, climate, region = null, confirmed = false, surveyed = false }) {
+export function vein({ x, y, day, seed = day, slot, climate, region = null, confirmed = false, surveyed = false }) {
   const table = climateTable(VEIN_TABLES, climate);
   if (!table || !Number.isSafeInteger(slot) || slot < 0 || slot >= veinSlots({ climate, region, confirmed })) return null;
-  const u = 0.04 + 0.92 * unit('vein', x, y, day, slot, 1);
-  const v = 0.04 + 0.92 * unit('vein', x, y, day, slot, 2);
-  const found = confirmed ? regionalFind('vein', { x, y, day, slot, climate, region, surveyed }) : null;
+  const u = 0.04 + 0.92 * unit('vein', x, y, seed, slot, 1);
+  const v = 0.04 + 0.92 * unit('vein', x, y, seed, slot, 2);
+  const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed }) : null;
   if (found) return { slot, u, v, tier: found.tier, material: found.material, regional: true };
-  const d = drawFromTable(table, unit('vein', x, y, day, slot, 3), unit('vein', x, y, day, slot, 4), confirmed ? 7 : UNCONFIRMED_VEIN_TIER, SURFACE_WEIGHT_SCALE);
+  const d = drawFromTable(table, unit('vein', x, y, seed, slot, 3), unit('vein', x, y, seed, slot, 4), confirmed ? 7 : UNCONFIRMED_VEIN_TIER, SURFACE_WEIGHT_SCALE);
   return d ? { slot, u, v, tier: d.tier, material: d.material, regional: false } : null;
 }
 /** Every vein of a pixel's day, slot 0 first. */
@@ -369,10 +373,10 @@ export function veins(p) {
 }
 /** ONE BOULDER of a pixel's day (PROF0 4.5, 23): its law point, tier 1 (Rough Stone's). Null past the day's count
  *  (nodeSlots' - a stone-rich province's richness on read ground).
- *  @param {{ x: number, y: number, day: number, slot: number, climate: number, region?: number|null, confirmed?: boolean }} p */
-export function boulder({ x, y, day, slot, climate, region = null, confirmed = false }) {
+ *  @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean }} p */
+export function boulder({ x, y, day, seed = day, slot, climate, region = null, confirmed = false }) {
   if (!Number.isSafeInteger(slot) || slot < 0 || slot >= nodeSlots('boulder', { x, y, climate, region, confirmed })) return null;
-  return { slot, u: 0.04 + 0.92 * unit('boulder', x, y, day, slot, 1), v: 0.04 + 0.92 * unit('boulder', x, y, day, slot, 2), tier: 1, material: 'stone:rough' };
+  return { slot, u: 0.04 + 0.92 * unit('boulder', x, y, seed, slot, 1), v: 0.04 + 0.92 * unit('boulder', x, y, seed, slot, 2), tier: 1, material: 'stone:rough' };
 }
 export function boulders(p) {
   const out = [];
@@ -434,17 +438,17 @@ export const treeSlots = ({ x, y, climate, region = null, confirmed = false, jun
  * are Pine; else the tier is drawn over the tiers the climate's woods hold by the weights - held to tier 2 on ground the
  * game server could not read, where a Rainforest or Subtropical pixel stands only its Pine. Null past the day's count
  * (treeSlots: the jungle's), or where no tree grows.
- * @param {{ x: number, y: number, day: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean }} p
+ * @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean }} p
  */
-export function tree({ x, y, day, slot, climate, region = null, confirmed = false, jungle = false }) {
+export function tree({ x, y, day, seed = day, slot, climate, region = null, confirmed = false, jungle = false }) {
   const table = climateTable(WOOD_TABLES, climate);
   if (!table || !Number.isSafeInteger(slot) || slot < 0 || slot >= treeSlots({ x, y, climate, region, confirmed, jungle })) return null;
-  const u = 0.04 + 0.92 * unit('tree', x, y, day, slot, 1);
-  const v = 0.04 + 0.92 * unit('tree', x, y, day, slot, 2);
-  const found = confirmed ? regionalFind('tree', { x, y, day, slot, climate, region }) : null;
+  const u = 0.04 + 0.92 * unit('tree', x, y, seed, slot, 1);
+  const v = 0.04 + 0.92 * unit('tree', x, y, seed, slot, 2);
+  const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region }) : null;
   if (found) return { slot, u, v, tier: found.tier, material: found.material, rare: true };
-  if (needsPine(table) && unit('tree', x, y, day, slot, 6) < PINE_SHARE) return { slot, u, v, tier: 1, material: PINE_WOOD, rare: false };
-  const d = drawFromTable(table, unit('tree', x, y, day, slot, 3), unit('tree', x, y, day, slot, 4), confirmed ? 7 : 2);
+  if (needsPine(table) && unit('tree', x, y, seed, slot, 6) < PINE_SHARE) return { slot, u, v, tier: 1, material: PINE_WOOD, rare: false };
+  const d = drawFromTable(table, unit('tree', x, y, seed, slot, 3), unit('tree', x, y, seed, slot, 4), confirmed ? 7 : 2);
   if (d) return { slot, u, v, tier: d.tier, material: d.material, rare: false };
   // every slot of the jungle stands a tree: a slot whose wood the unread ground holds back stands Pine there
   return jungleWoods({ x, y, climate, region, confirmed, jungle }) ? { slot, u, v, tier: 1, material: PINE_WOOD, rare: false } : null;

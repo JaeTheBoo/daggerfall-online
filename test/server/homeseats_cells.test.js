@@ -2,7 +2,7 @@
 // the cell it stands in, from the socket whose cover holds it, once a change and at most once each SEAT_CELL_MS. A
 // tell names the cell the socket told before, which the home lets go, and the socket's leave unseats the cell it
 // told. The home keeps the cell of each socket the page holds, and a journey sets out from the one that holds its
-// origin. In the Bay and past it.
+// origin. Each map pixel a pose stands in is told as well, for its gathering nodes. In the Bay and past it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,9 +13,10 @@ import { inCover } from '../../server/src/cellNodes.js';
 
 const CI = 'r0123456789abcdef0123';
 
-/** A relay room whose homes write down every ask they hear. */
+/** A relay room whose homes write down every seat they are told, and apart from them each map pixel stood in. */
 function relay() {
   const asks = /** @type {any[]} */ ([]);
+  const stands = /** @type {any[]} */ ([]);
   const env = {
     CHAR_HOME: 'on',
     VAULT_KEY: 'vault-key',
@@ -23,13 +24,14 @@ function relay() {
       idFromName: (/** @type {string} */ n) => n,
       get: (/** @type {string} */ n) => ({
         fetch: async (/** @type {Request} */ req) => {
-          asks.push({ ci: n, ...(await req.json()) });
+          const told = { ci: n, ...(await req.json()) };
+          (told.t === 'stand' ? stands : asks).push(told);
           return Response.json({ ok: true });
         },
       }),
     },
   };
-  return { room: { env }, asks };
+  return { room: { env }, asks, stands };
 }
 /** The wire's pose at map pixel (px, py). @param {number} px @param {number} py */
 const poseAt = (px, py) => ({ x: px * PIXEL_UNITS + 100, z: (499 - py) * PIXEL_UNITS + 100 });
@@ -124,6 +126,36 @@ for (const [where, py] of /** @type {const} */ ([['in the Bay', 70], ['past the 
     tellCell(room, ws, a, poseAt(50, py), t0 + 2 * SEAT_CELL_MS);
     await settle();
     assert.deepEqual(asks.map((x) => x.room), [A, W, A], 'a crossing undone within the wait');
+  });
+}
+
+for (const [where, px, py] of /** @type {const} */ ([['in the Bay', 50, 70], ['past the Bay, west', -40, 70], ['past the Bay, north', 50, -20]])) {
+  test(`stood pixels ${where}: each map pixel a pose stands in is told once, a change waits SEAT_CELL_MS, and a pixel outside the cover is never told (mutants: stand tell)`, async () => {
+    const { room, stands } = relay();
+    const ws = {};
+    const cell = cellRoomOfWire(poseAt(px, py).x, poseAt(px, py).z);
+    const [cx, cy] = cell.slice(6).split(',').map(Number);
+    const a = { key: cell, nd: nodeAt(2, cx, cy), ci: CI };
+    tellCell(room, ws, a, poseAt(px, py), 1000);
+    tellCell(room, ws, a, poseAt(px, py), 1000 + 5 * SEAT_CELL_MS);
+    await settle();
+    assert.deepEqual(stands, [{ ci: CI, t: 'stand', at: [px, py] }], 'one tell for the pixel, however long the pose stands in it');
+    // the next pixel east is in the same cell: no seat changes, but the pixel is told
+    tellCell(room, ws, a, poseAt(px + 1, py), 1000 + 5 * SEAT_CELL_MS + 1);
+    await settle();
+    assert.deepEqual(stands.at(-1), { ci: CI, t: 'stand', at: [px + 1, py] }, 'a new pixel inside the cell is told');
+    tellCell(room, ws, a, poseAt(px + 2, py), 1000 + 6 * SEAT_CELL_MS);
+    await settle();
+    assert.equal(stands.length, 2, 'a change within the wait is not told');
+    tellCell(room, ws, a, poseAt(px + 2, py), 1000 + 6 * SEAT_CELL_MS + 1);
+    await settle();
+    assert.deepEqual(stands.at(-1), { ci: CI, t: 'stand', at: [px + 2, py] }, 'the pixel stood in after the wait is told');
+    tellCell(room, ws, a, poseAt(px + 160, py), 1000 + 9 * SEAT_CELL_MS);
+    await settle();
+    assert.equal(stands.length, 3, 'a pixel outside the cover is never told');
+    tellCell(room, ws, { ...a, ci: 'not a realm character' }, poseAt(px + 3, py), 1000 + 12 * SEAT_CELL_MS);
+    await settle();
+    assert.equal(stands.length, 3, 'a socket of no realm character tells no home');
   });
 }
 

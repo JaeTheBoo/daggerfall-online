@@ -20,8 +20,8 @@
   {
     "name": "PROF4-tree-unconfirmed-tier-3",
     "file": "src/net/nodeLaw.js",
-    "old": "unit('tree', x, y, day, slot, 4), confirmed ? 7 : 2);",
-    "new": "unit('tree', x, y, day, slot, 4), confirmed ? 7 : 3);",
+    "old": "unit('tree', x, y, seed, slot, 4), confirmed ? 7 : 2);",
+    "new": "unit('tree', x, y, seed, slot, 4), confirmed ? 7 : 3);",
     "tests": [
       "test/net/prof4_law.test.js",
       "test/net/prof4_service.test.js"
@@ -30,8 +30,8 @@
   {
     "name": "PROF4-rare-wood-unconfirmed",
     "file": "src/net/nodeLaw.js",
-    "old": "const found = confirmed ? regionalFind('tree', { x, y, day, slot, climate, region }) : null;",
-    "new": "const found = regionalFind('tree', { x, y, day, slot, climate, region });",
+    "old": "const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region }) : null;",
+    "new": "const found = regionalFind('tree', { x, y, seed, slot, climate, region });",
     "tests": [
       "test/net/prof4_law.test.js"
     ]

@@ -169,15 +169,15 @@ test('WW-C1 the service: a Skyrim vein past the Mountain\'s twelve is refused on
 
 test('WW-C1 both ends: the client stands the pixel\'s region into every kind, the service bounds every slot by nodeSlots (mutants: a host without the region; the service\'s old ternary)', () => {
   const src = (f) => readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
-  assert.match(src('src/scenes/treeHost.js'), /standTrees\(\{ px, py, day, climate: info\.climate, region: info\.region, confirmed,/);
-  assert.match(src('src/scenes/herbHost.js'), /px,\n\s*py,\n\s*day,\n\s*climate: info\.climate,\n\s*region: info\.region,\n\s*confirmed,\n\s*seasonalEye:/);
-  assert.match(src('src/scenes/mineHost.js'), /boulders\(\{ x: px, y: py, day, climate, region, confirmed \}\)/);
+  assert.match(src('src/scenes/treeHost.js'), /standTrees\(\{ px, py, day, seed, w, climate: info\.climate, region: info\.region, confirmed,/);
+  assert.match(src('src/scenes/herbHost.js'), /px,\n\s*py,\n\s*day,\n\s*seed,\n\s*w,\n\s*climate: info\.climate,\n\s*region: info\.region,\n\s*confirmed,\n\s*seasonalEye:/);
+  assert.match(src('src/scenes/mineHost.js'), /boulders\(\{ x: px, y: py, day, seed, climate, region, confirmed \}\)/);
   const svc = src('server-account/src/professions.js');
   // and the jungle's word, which the judge's reading agrees with
   assert.match(svc, /n\.slot >= nodeSlots\(n\.kind, \{ x: n\.x, y: n\.y, climate, region, confirmed, jungle: jungleSaid \}\)\) return \{ error: 'bad-node' \}/);
   assert.match(svc, /!regionOnPixel\(region, n\.x, n\.y\)\) return \{ error: 'prof-pixel' \}/);
   // a tree's call with the jungle's word
-  for (const call of [/tree\(\{ x: n\.x, y: n\.y, day, slot: n\.slot, climate, region, confirmed, jungle: jungleSaid \}\)/, /herbPatch\(\{ x: n\.x, y: n\.y, day, slot: n\.slot, climate, region, confirmed,/, /boulder\(\{ x: n\.x, y: n\.y, day, slot: n\.slot, climate, region, confirmed \}\)/]) {
+  for (const call of [/tree\(\{ x: n\.x, y: n\.y, day, seed, slot: n\.slot, climate, region, confirmed, jungle: jungleSaid \}\)/, /herbPatch\(\{ x: n\.x, y: n\.y, day, seed, slot: n\.slot, climate, region, confirmed,/, /boulder\(\{ x: n\.x, y: n\.y, day, seed, slot: n\.slot, climate, region, confirmed \}\)/]) {
     assert.match(svc, call);
   }
   // every rare ore a province draws is of the tiers the regional layer rolls (REGIONAL_TIER_CHANCE: 4 to 6)

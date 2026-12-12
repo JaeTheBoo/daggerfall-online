@@ -59,8 +59,8 @@
   {
     "name": "PROF2-7-rare-ore-unread",
     "file": "src/net/nodeLaw.js",
-    "old": "const found = confirmed ? regionalFind('vein', { x, y, day, slot, climate, region, surveyed }) : null;",
-    "new": "const found = regionalFind('vein', { x, y, day, slot, climate, region, surveyed });",
+    "old": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed }) : null;",
+    "new": "const found = regionalFind('vein', { x, y, seed, slot, climate, region, surveyed });",
     "tests": [
       "test/net/prof2_law.test.js",
       "test/net/prof2_client.test.js"

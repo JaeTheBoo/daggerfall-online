@@ -2,8 +2,8 @@
   {
     "name": "AUDIT29-A1-a-node-in-any-spelling",
     "file": "src/net/nodeLaw.js",
-    "old": "pixelOk(x, y) && nodeKey({ kind: m[1], x, y, day, slot }) === s ?",
-    "new": "pixelOk(x, y) ?",
+    "old": "if (!pixelOk(x, y) || nodeKey({ kind: m[1], x, y, day, slot, w }) !== s) return null;",
+    "new": "if (!pixelOk(x, y)) return null;",
     "tests": [
       "test/net/audit29_laws.test.js",
       "test/net/audit29_service.test.js"

@@ -209,6 +209,16 @@
   "tr": "132957bbd193",
   "by": "claude-in-session"
  },
+ "account.refusal.profSpawn": {
+  "en": "197ce18bdcaf",
+  "tr": "5165e35f4e7e",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profVouch": {
+  "en": "295ef5864f48",
+  "tr": "18fd39e7ce02",
+  "by": "claude-in-session"
+ },
  "account.refusal.reload": {
   "en": "f4dbcb0208bd",
   "tr": "92aca2efb70e",

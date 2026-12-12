@@ -3809,6 +3809,11 @@
   "tr": "dfc8f9716ad9",
   "by": "claude-in-session"
  },
+ "account.refusal.profSpawn": {
+  "en": "197ce18bdcaf",
+  "tr": "8e1bae4167d7",
+  "by": "claude-in-session"
+ },
  "account.refusal.profSpec": {
   "en": "913b51782fbf",
   "tr": "e614fa4d1b11",
@@ -3847,6 +3852,11 @@
  "account.refusal.profTrialOver": {
   "en": "b1efa73a0dea",
   "tr": "18ac61540ef5",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profVouch": {
+  "en": "295ef5864f48",
+  "tr": "f27c24199529",
   "by": "claude-in-session"
  },
  "account.refusal.progressPlay": {

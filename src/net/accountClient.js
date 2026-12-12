@@ -583,6 +583,10 @@ const REFUSAL_WORDS = {
   // AUDIT 29
   'prof-account-cap': () => t('account.refusal.profAccountCap', 'Your account has gathered all a day allows in this craft, across your characters.'),
   'prof-deep-cap': () => t('account.refusal.profDeepCap', 'Dungeons the server cannot confirm give you {max} veins a day.', { max: DEEP_UNCONFIRMED_PER_DAY }),
+  // a node of the character's own whose home's voucher was missing, stale or not its roll's (harvestSpawns.js)
+  'prof-vouch': () => t('account.refusal.profVouch', 'The server could not confirm that you stood near that node. Try again.'),
+  // a node of the day's, which the service takes no more once every node is a home's
+  'prof-spawn': () => t('account.refusal.profSpawn', 'Gathering nodes now come from the server. Reload the game to see them.'),
   'prof-spec-stale': () => t('account.refusal.profSpecStale', 'Your specialization changed elsewhere. Look again before you choose.'),
   'prof-trial-over': () => t('account.refusal.profTrialOver', 'The free day to change this specialization has ended. Nothing was spent - look again before you choose.'),   // AUDIT PERK-TRIAL P4
   'prof-spec-taken': () => t('account.refusal.profSpecTaken', 'A specialization was chosen there already. Look again.'),

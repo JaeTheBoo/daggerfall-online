@@ -127,8 +127,8 @@
   {
     "name": "CRAFT-HOLD-account-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct286'; // acct286: a region's Court writs and the day's Motherlodes stand on the land the game server's judge reads off the map (judgedLand.js); the Motherlodes rise on mountains and deserts in three regions, each region alike. A harvest writes no witness and reads none: a dungeon's ground is the judge's too (pixelGround.js judgedDungeon), and /v1/prof/ground is gone. No migration: the witnessed ground's tables stay. Deploy the game server with it: until its judge answers, no writs post, no Motherlodes rise and every dungeon is worked as unconfirmed.",
-    "new": "export const ACCOUNT_VERSION = 'acct123'; // acct286: a region's Court writs and the day's Motherlodes stand on the land the game server's judge reads off the map (judgedLand.js); the Motherlodes rise on mountains and deserts in three regions, each region alike. A harvest writes no witness and reads none: a dungeon's ground is the judge's too (pixelGround.js judgedDungeon), and /v1/prof/ground is gone. No migration: the witnessed ground's tables stay. Deploy the game server with it: until its judge answers, no writs post, no Motherlodes rise and every dungeon is worked as unconfirmed.",
+    "old": "export const ACCOUNT_VERSION = 'acct287'; // acct287: a harvest of a character's own node carries its home's voucher, and the node rolls with the seed the service works out for its roll (harvestSpawns.js); GATHER_SPAWNS says what becomes of a node of the day's. Deploy before the relay and the page. acct286: a region's Court writs and the day's Motherlodes stand on the land the game server's judge reads off the map (judgedLand.js); the Motherlodes rise on mountains and deserts in three regions, each region alike. A harvest writes no witness and reads none: a dungeon's ground is the judge's too (pixelGround.js judgedDungeon), and /v1/prof/ground is gone. No migration: the witnessed ground's tables stay. Deploy the game server with it: until its judge answers, no writs post, no Motherlodes rise and every dungeon is worked as unconfirmed.",
+    "new": "export const ACCOUNT_VERSION = 'acct123'; // acct287: a harvest of a character's own node carries its home's voucher, and the node rolls with the seed the service works out for its roll (harvestSpawns.js); GATHER_SPAWNS says what becomes of a node of the day's. Deploy before the relay and the page. acct286: a region's Court writs and the day's Motherlodes stand on the land the game server's judge reads off the map (judgedLand.js); the Motherlodes rise on mountains and deserts in three regions, each region alike. A harvest writes no witness and reads none: a dungeon's ground is the judge's too (pixelGround.js judgedDungeon), and /v1/prof/ground is gone. No migration: the witnessed ground's tables stay. Deploy the game server with it: until its judge answers, no writs post, no Motherlodes rise and every dungeon is worked as unconfirmed.",
     "tests": [
       "test/server/legacy7_service.test.js",
       "test/server/founder5.test.js"
@@ -138,7 +138,7 @@
   {
     "name": "CRAFT-HOLD-wrangler-version-unmoved",
     "file": "server-account/wrangler.toml",
-    "old": "ACCOUNT_VERSION = \"acct286\"\n",
+    "old": "ACCOUNT_VERSION = \"acct287\"\n",
     "new": "ACCOUNT_VERSION = \"acct123\"\n",
     "tests": [
       "test/server/realm1.test.js",
