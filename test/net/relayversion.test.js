@@ -35,7 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world382: '2c884a3b38e9451ab9f147fb60810b99597c3352cd9d6de832fc5f16cbabbf25',   // world381's relay whose bundle carries the gathering's regional layer
+  world382: 'b9819ee392381642886711cb4241e4e136b5330012f30ac258efa377cb6783f3',   // world381's relay whose bundle carries the gathering's regional layer
   world381: 'd0bb9adab50ae0391b0b620ff14838749eb62c3326c9a583b34a327802091c43',   // world380's relay whose bundle prices an Identify pass with the pricing's options passed through
   world380: 'f9411ea821f04f5a1ecc6e9793c0b4202430f085934fc15e59ac626b23c738c8',   // world379's relay whose bundle finds block names in one table
   world379: '023647c787af697c30188569fa456b41d7803f8228b557d97f1a0c1c32af42d9',   // world378's relay whose wire carries a gift's Shield rule

@@ -318,19 +318,20 @@ export function drawFromTable(table, u, v, cap = 7, scale = UNSCALED) {
   const tiers = [...new Set(table.map(tierOfKey))].filter((t) => t >= 1 && t <= cap).sort((a, b) => a - b);
   if (!tiers.length) return null;
   const scaleOf = (/** @type {string} */ key) => scale[key] ?? 1;
-  const ofTier = (/** @type {number} */ tier) => table.filter((k) => tierOfKey(k) === tier);
+  const materialsOfTier = (/** @type {number} */ tier) => table.filter((k) => tierOfKey(k) === tier);
+  const weightOf = (/** @type {readonly string[]} */ materials) => materials.reduce((sum, k) => sum + scaleOf(k), 0);
   const weights = tiers.map((t) => {
-    const of = ofTier(t);
+    const materials = materialsOfTier(t);
     const tierWeight = NODE_TIER_WEIGHTS[t - 1] ?? NODE_TIER_WEIGHTS[NODE_TIER_WEIGHTS.length - 1];
-    return (tierWeight * of.reduce((sum, k) => sum + scaleOf(k), 0)) / of.length;
+    return (tierWeight * weightOf(materials)) / materials.length;
   });
   let at = u * weights.reduce((a, b) => a + b, 0);
   let tier = tiers[tiers.length - 1];
   for (let i = 0; i < tiers.length; i++) { if (at < weights[i]) { tier = tiers[i]; break; } at -= weights[i]; }
-  const of = ofTier(tier);
-  let pick = v * of.reduce((sum, k) => sum + scaleOf(k), 0);
-  for (const key of of) { if (pick < scaleOf(key)) return { tier, material: key }; pick -= scaleOf(key); }
-  return { tier, material: of[of.length - 1] };
+  const drawnTier = materialsOfTier(tier);
+  let pick = v * weightOf(drawnTier);
+  for (const key of drawnTier) { if (pick < scaleOf(key)) return { tier, material: key }; pick -= scaleOf(key); }
+  return { tier, material: drawnTier[drawnTier.length - 1] };
 }
 /** How many veins a pixel's day holds: its climate's, times its province's richness on read ground (nodeSlots'). */
 export const veinSlots = ({ climate, region = null, confirmed = false }) => nodeSlots('vein', { x: 0, y: 0, climate, region, confirmed });
