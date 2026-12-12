@@ -206,7 +206,7 @@ test('realm site: the shell raises the site in place of the launcher, by seams t
   assert.match(main, /function startRealmUpdate\(windowOf\) \{\n\s*return createRealmUpdate\(\{\n\s*updaterOf: \(\) => require\('electron-updater'\)\.autoUpdater,/);
   assert.ok(main.includes('off: realmUpdatesOff },'));
   // and the renderer's choice is the launcher's own door, with the launcher's own restart
-  assert.match(main, /vulkan: backendOption\(root, BACKEND_LAUNCH\)\.chosen === 'vulkan',\n\s*choose: \(backend\) => \{\n\s*if \(!chooseBackend\(root, backend, \{ loadConfig, saveConfig \}\)\) return;\n\s*app\.relaunch\(\{ args: restartArgs\(process\.argv\) \}\);/);
+  assert.match(main, /vulkan: backendOption\(root, BACKEND_LAUNCH\)\.chosen === 'vulkan',\n\s*choose: \(backend\) => \{\n\s*if \(!chooseBackend\(root, backend, \{ loadConfig, saveConfig \}\)\) return;\n\s*app\.relaunch\(relaunchOptions\(restartArgs\(process\.argv\)\)\);/);
   const pack = JSON.parse(rd('app/ptr.builder.json'));
   assert.deepEqual([pack.win.target, 'portable' in pack, /^\d+\.\d+\.\d+$/.test(pack.extraMetadata.version)], [['nsis'], false, true], 'an installer alone, which can update itself, with a version of its own');
   assert.deepEqual(pack.files.filter((/** @type {any} */ f) => typeof f === 'object').at(-1), { from: 'stage-ptr', to: '.', filter: ['**/*'] }, 'packed from the staged copy of the shell (scripts/ptrShell.mjs)');

@@ -15,6 +15,7 @@ const { CODE_SEED_FILE, CODE_PACK_ENTRY, INSTALLED_ONLY, fixedOfSeed } = require
 const { CODE_STORE_FOLDER, openCodeStore } = require('./codeStore.cjs');
 const { trustedKeysOf } = require('./signingKeys.cjs');
 const { runFromMemory } = require('./memoryModules.cjs');
+const { relaunchOptions } = require('./relaunch.cjs');
 
 /** Start on the installed copy's code whatever packs there are: for support, and for the start after a pack failed. */
 const INSTALLED_SHELL_SWITCH = '--installed-shell';
@@ -113,7 +114,7 @@ function startShell({ app, argv, env, appDir, chosen, requireInstalled, readText
       store.log(`v${pack.version} could not be marked failed: ${/** @type {Error} */ (failError).message}`);
     }
     // the switch holds this session to the installed copy even when the failure could not be written down
-    app.relaunch({ args: [...argv.slice(1), INSTALLED_SHELL_SWITCH] });
+    app.relaunch(relaunchOptions([...argv.slice(1), INSTALLED_SHELL_SWITCH], { env }));
     app.exit(0);
   }
 }
