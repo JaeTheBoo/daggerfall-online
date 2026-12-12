@@ -25,10 +25,18 @@ choosable.
 **Nodes.** Which nodes stand on a map pixel today is a hash of the pixel and the UTC day, so every client sees the same
 herb patches, veins, boulders, trees, fishing schools and bodies. The service rolls every yield. It holds no map. At
 each harvest of a node on a map pixel it asks the game server's judge for the pixel's climate, region and jungle zone,
-and refuses a client that claims other ground (`server-account/src/pixelGround.js`). A pixel is confirmed once three
-accounts at least a week old agree and the judge reads it the same. Without the judge's answer, the reports
-decide. On unconfirmed ground herbs and trees stay at tier 2 and veins at tier 3, and a region's signature ore waits for
-witnesses. Each province past the Bay is rich in some node kinds and may stand its own ore; Cyrodiil is rich in all
+and refuses a client that claims other ground (`server-account/src/pixelGround.js`). Ground the judge read stands its
+whole law. Without the judge's answer the claim is taken at its least worth: herbs and trees at tier 2, veins at tier
+3, and no rare material, gem, Heartwood, pearl, province richness, March or Tide. A dungeon's ground is its witnesses':
+it is confirmed once three accounts at least a week old agree.
+
+**Rates.** Each climate's base table holds its tier 1-4 materials in every region, drawn by the tier weights 40 : 25 :
+15 : 10, with Gold at half its tier's weight (`src/net/nodeLaw.js`). The rare ores and woods are regional
+(`src/net/regionalNodes.js`). A node rolls its region's first, highest tier first: 1 in 10 for tier 4, 1 in 20 for
+tier 5 and 1 in 40 for tier 6 at a main source, half that at a lesser one. A node that misses takes the base table.
+The homes follow lore: Ebony in Morrowind, Orichalcum at Wayrest, Mithril in the Dragontail Mountains, Moonstone in
+Sumurset Isle and Elsweyr. A Surveyor's own veins roll them twice as often. Each tier 3 herb grows only in its homes,
+in 1 patch in 6. A province rich in a node kind stands more of it; Cyrodiil stands its climate's counts
 (`src/net/provinceNodes.js`).
 
 **Witnessed ground on the map.** Online, the held map washes confirmed ground in copper, the legend's "Witnessed
@@ -52,8 +60,8 @@ Ground other players confirm today shows the next UTC day.
 Each station has its own act too: heat at the anvil, plane at the workbench, stitch at the loom, chisel at the mason's
 bench, facet at the jeweller's bench, the pan at a fire.
 
-**Motherlodes.** Three tier-6 veins rise each UTC day on confirmed ground (mountains and deserts first), one in each
-third of the day. Each stands two hours or until 20 characters have struck it; each striker gets ore and 10 Marks, once an account a
+**Motherlodes.** Three tier-6 veins rise each UTC day on witnessed ground (mountains and deserts first), one in each
+third of the day. Each is of the tier-6 ore its region is a main source of, else one of the three by the day's roll. Each stands two hours or until 20 characters have struck it; each striker gets ore and 10 Marks, once an account a
 day. Warnings come 10 minutes ahead (30 with Motherlode Sense).
 
 **Where materials go.** A harvest lands in the Materials Bag, else the pack, as an ordinary item. A skinned body's meat
@@ -69,7 +77,7 @@ writs and seats. What it makes takes the most walled origin it used: a smelt's i
 piece crafted or tempered with loose or gold-bought goods is walled to gold. A writ, a seat writ, a gift to a town, the
 guild Stores and a Drakes listing take only counted own and silver-bought units (`WRIT_ORIGINS`), never walled goods.
 
-**Two pearls.** A net hauled at sea on witnessed ground may bring a **Black Pearl** (`src/net/professionLaw.js`
+**Two pearls.** A net hauled at sea may bring a **Black Pearl** (`src/net/professionLaw.js`
 `PEARL`, key `gem:pearl`). It is Fishing's own item, with its own card under Gems in the Stores. Its picture is
 `public/art/black-pearl.png`, DFU's Pearl recoloured black, on archive 679 (`src/systems/professions/blackPearlArt.js`).
 It is the doctrine's one game-data raster, shipped by the owner's choice and listed in `test/tooling/doctrine.test.js`.
@@ -212,7 +220,8 @@ This is a departure.
 
 - `src/net/professionLaw.js` - tracks, ranks, tiers, specialisations, materials, works, Court writs
 - `src/net/recipeLaw.js` - every recipe, quality, craft XP, first makes, station acts
-- `src/net/nodeLaw.js`, `src/net/provinceNodes.js` - nodes, yields, the witnessed world, province richness
+- `src/net/nodeLaw.js`, `src/net/regionalNodes.js`, `src/net/provinceNodes.js` - nodes, yields, the witnessed world,
+  the regions' rare materials, province richness
 - `src/net/chainLaw.js`, `src/net/temperLaw.js`, `src/net/masterLaw.js` - the chain, temper and reforge, a Master's work
 - `src/net/marksLaw.js`, `src/net/boardLaw.js`, `src/net/marketLaw.js` - Marks, the board, the market and auctions
 - `src/net/writLaw.js`, `src/net/craftWritLaw.js` - guild writs and commissions, crafting writs

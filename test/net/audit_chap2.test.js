@@ -94,7 +94,7 @@ test('AUDIT CHAP2 T19/E7: a hall report\'s edges - map ids 0 and 0xffffffff, one
 });
 
 test('AUDIT CHAP2 E5/T15/T21: a chapter\'s writs are the Court\'s law\'s slots AFTER its top one, under the chapter\'s own dice - a golden draw, the region in the dice, two writs where the guild\'s kinds are absent (mutants: the top slot taken, the salt, the region, the fallback)', () => {
-  assert.deepEqual(L.hallWrits(20000, ANTICLERE, 41, 2, table).map((w) => [w.slot, w.material, w.tier, w.units]), [[0, 'metal:copper', 1, 50], [1, 'metal:lodestone', 2, 20]]);
+  assert.deepEqual(L.hallWrits(20000, ANTICLERE, 41, 2, table).map((w) => [w.slot, w.material, w.tier, w.units]), [[0, 'metal:copper', 1, 50], [1, 'log:cherry', 3, 10]]);
   assert.notDeepEqual(L.hallWrits(20000, ANTICLERE, 41, 4, table), L.hallWrits(20000, 22, 41, 4, table));
   // the Court's slot 0 is the table's top tier every day; a chapter's first writ is not
   const top = Math.max(...table.map((m) => m.tier));

@@ -1,13 +1,11 @@
 // AUDIT 2026-10-01 part four (Mac: "...and also ensure the other professions are sound") - THE GROUND A CLIENT STANDS ITS
-// NODES ON. A pixel's (or a dungeon's) witnessed state decides the draw: on ground three week-old accounts confirmed, the
-// nodes come from the wider tiers (a Mountain's Iron becomes Silver to Adamantium, a Woodlands Oak a Cherry, a dungeon's
-// Silver Gold). The service reads the witnesses fresh at every harvest; the client's book read a pixel once a UTC day.
+// NODES ON. On read ground the nodes come from the wider tiers (a Mountain's Iron becomes Silver to Adamantium, a
+// Woodlands Oak a Cherry, a dungeon's Silver Gold). A pixel is read by the game server's judge at every harvest, and the
+// client stands every pixel as read; a dungeon is read by its witnesses, which the client's book reads once a UTC day.
 //
-// GROUND-STALE. The third witness's own harvest confirms the pixel in that very statement - and its client, and every
-// client that read the pixel earlier that day, went on standing the ground's least: the prompt offered a novice "Mine Iron",
-// the act played, the tool wore, and the service refused `prof-rank` (it rolled Silver), every try until midnight. Now a
-// harvest's answer marks its ground stale: it stands as it did, the host's next ask reads it again, and a state that moved
-// stands its nodes again (net/profBook.js staleGround, pixelWanted, dungeonWanted).
+// GROUND-STALE. A harvest's answer, or a refusal, marks its ground stale: it stands as it did, the host's next ask reads
+// it again, and a dungeon whose state moved stands its veins again (net/profBook.js staleGround, pixelWanted,
+// dungeonWanted). A pixel's witnesses move no vein: the host stood its read draw from the first.
 //
 // GROUND-MIDNIGHT. At the UTC day's turn the host stood every pixel again before the new day's states were read - the
 // ground's least for all of them - and the read stood again only a pixel whose state had CHANGED since yesterday: one
@@ -28,6 +26,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { standService, T0, sessionStorageOf } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
 import { veins, boulders, dungeonVeins, nodeKey, pixelReport } from '../../src/net/nodeLaw.js';
@@ -68,6 +67,8 @@ function ironPixel(day) {
   }
   throw new Error('no such pixel');
 }
+/** The service with a judge that reads every pixel as the Ravennian Forest's Mountain. */
+const judgedService = () => standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', ...judgeBound(fakeJudge({ climate: MOUNTAIN, region: REGION, jungle: false })) });
 /** The service, an account `name` (a week registered when `aged`), its book over the real door. */
 async function bookOf(s, name, { aged = false } = {}) {
   const who = await s.seated(name);   // INT16 (Integrity-Arc section 7): a harvest is the account's seated realm character's
@@ -102,11 +103,11 @@ const entryOf = (px, days) => {
   return { px, py: 200, ...flatPixel(), locationRect: null, batches: [], rocks };
 };
 
-test('GROUND-STALE: the third witness\'s own harvest confirms the pixel - its book reads it again on the answer and says it changed, so the host stands its nodes again: the vein a novice was offered as Iron stands as the service\'s Silver-or-better (mutants: the answer never marks the ground; the host never asks a known pixel again)', async () => {
+test('GROUND-STALE: the host stands a pixel\'s read draw from the first - the vein the service rolls with the judge\'s reading, never the Iron of the ground\'s least; a harvest\'s answer still marks the ground, the host reads it again, and the third witness moves no vein (mutants: the answer never marks the ground; the host never asks a known pixel again)', async () => {
   _ms = (D * DAY + 13 * 3600) * 1000;
   const day = utcDay(_ms / 1000);
   const { px, k, confirmed } = ironPixel(day);
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
+  const s = await judgedService();
   await witness(s, 'pixel', `${px},200`, 2);   // two witnesses: unconfirmed
   const { who, book } = await bookOf(s, 'Cyn', { aged: true });
   setForagingHost({ world: wild });
@@ -120,7 +121,7 @@ test('GROUND-STALE: the third witness\'s own harvest confirms the pixel - its bo
     assert.equal(book.pixel(px, 200)?.state, 'unconfirmed', 'two witnesses');
     assert.equal(book.pixelWanted(px, 200), false, 'known today');
     const before = host.nodesOf(px, 200).find((n) => n.what === 'vein' && n.slot === k);
-    assert.deepEqual([before.material, before.tier], ['metal:iron', 1], 'the ground\'s least: Iron');
+    assert.deepEqual([before.material, before.tier], [confirmed.material, confirmed.tier], 'the read draw, whatever two witnesses say');
     // Cyn - a week registered - quarries a boulder there: the service writes the third witness in the same statement
     assert.ok(boulders({ x: px, y: 200, day, climate: MOUNTAIN }).length > 0);
     _ms += 20_000;
@@ -134,7 +135,7 @@ test('GROUND-STALE: the third witness\'s own harvest confirms the pixel - its bo
     assert.equal(book.pixel(px, 200)?.state, 'confirmed', 'read again');
     assert.equal(book.pixelWanted(px, 200), false);
     const after = host.nodesOf(px, 200).find((n) => n.what === 'vein' && n.slot === k);
-    assert.deepEqual([after.material, after.tier], [confirmed.material, confirmed.tier], 'the vein stands as the service rolls it');
+    assert.deepEqual([after.material, after.tier], [confirmed.material, confirmed.tier], 'the vein stands as it stood');
     host.dispose();
   } finally { setForagingHost(null); }
 });
@@ -143,7 +144,7 @@ test('GROUND-STALE: a refusal marks its ground too - `prof-rank` on a node the c
   _ms = (D * DAY + 13 * 3600) * 1000;
   const day = utcDay(_ms / 1000);
   const { px, k } = ironPixel(day);
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
+  const s = await judgedService();
   await witness(s, 'pixel', `${px},200`, 3);   // confirmed already - the client read it before
   const { book } = await bookOf(s, 'Dax');
   assert.equal((await book.refresh()).ok, true);
@@ -153,7 +154,7 @@ test('GROUND-STALE: a refusal marks its ground too - `prof-rank` on a node the c
   await book.askPixels([[px, 200]]);
   assert.equal(book.pixel(px, 200)?.state, 'none');
   await witness(s, 'pixel', `${px},200`, 3);
-  // the novice is offered the slot's Iron (tier 1) and works it: the service rolls the confirmed tier - refused
+  // the novice works the slot as its Iron (tier 1): the service rolls the judge's read tier - refused
   _ms += 20_000;
   const r = await book.harvest({ node: nodeKey({ kind: 'vein', x: px, y: 200, day, slot: k }), kind: 'ore', climate: MOUNTAIN, region: REGION, act: { strikes: 4, glints: 0, clean: false }, at: Math.floor(_ms / 1000) - 2 });
   assert.deepEqual(r, { ok: false, error: 'prof-rank' });
@@ -171,6 +172,10 @@ test('GROUND-MIDNIGHT: a pixel confirmed yesterday and today, streamed across 00
   const s = await standService({ PROFESSIONS_OPEN: 'on' });
   await witness(s, 'pixel', `${px},200`, 3);
   const { book } = await bookOf(s, 'Mac');
+  // the pixels each of the host's reads says changed
+  const toldChanged = [];
+  const askPixels = book.askPixels.bind(book);
+  book.askPixels = async (...asked) => { const changed = await askPixels(...asked); toldChanged.push(...changed.map((p) => `${p.x},${p.y}`)); return changed; };
   setForagingHost({ world: wild });
   try {
     const built = new Map([[`${px},200`, entryOf(px, [D, D + 1])]]);
@@ -179,10 +184,12 @@ test('GROUND-MIDNIGHT: a pixel confirmed yesterday and today, streamed across 00
     host.onBuilt(built.get(`${px},200`)); await settle();
     for (let i = 0; i < 2; i++) { _ms += 5_001; host.tick(0.016); await settle(); }
     assert.equal(book.pixel(px, 200)?.state, 'confirmed', 'day D: confirmed');
+    toldChanged.length = 0;
     _ms = ((D + 1) * DAY + 1) * 1000;   // past midnight: the host's turn
     host.tick(0.016); await settle();
     for (let i = 0; i < 3; i++) { _ms += 5_001; host.tick(0.016); await settle(); }
     assert.equal(book.pixel(px, 200)?.state, 'confirmed', 'day D + 1: confirmed');
+    assert.ok(toldChanged.includes(`${px},200`), 'the day\'s read says it changed from yesterday\'s word');
     const node = host.nodesOf(px, 200).find((n) => n.what === 'vein' && n.slot === k);
     assert.deepEqual([node.material, node.tier], [confirmed.material, confirmed.tier], 'the host stands today\'s confirmed draw - not the unconfirmed Iron');
     host.dispose();

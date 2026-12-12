@@ -84,9 +84,9 @@
     ]
   },
   {
-    "name": "PROF2b-law-signature-unread",
+    "name": "PROF2b-law-home-unread",
     "file": "src/net/motherlodeLaw.js",
-    "old": "  if (sig && MOTHERLODE_ORES.includes(sig)) return sig;\n",
+    "old": "  if (home) return home;\n",
     "new": "",
     "tests": [
       "test/net/prof2b_motherlode.test.js"

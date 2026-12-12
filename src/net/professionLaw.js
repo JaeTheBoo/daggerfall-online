@@ -205,7 +205,7 @@ const OWN_CHOICES = Object.freeze({
       spec(
         SURVEYOR,
         'Surveyor',
-        "You witness the ground yourself: unwitnessed veins can hold any ore of their land for you (a region's own ore still needs the other players). Quarrying yields Cut Stone directly.",
+        'Rare ores turn up twice as often in your veins. Quarrying yields Cut Stone directly.',
       ),
     ),
   }),

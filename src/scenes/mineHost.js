@@ -192,12 +192,12 @@ function nearestStone(samples, tilemap, locationRect, tx, ty, reach, rocks, clea
 
 /**
  * A PIXEL'S VEINS AND BOULDERS AS THE CLIENT STANDS THEM (PROF0 23): the law's nodes of the day, each at its anchor -
- * `{ key, what: 'vein'|'boulder', slot, tier, material, signature?, local, rock?, lift }`, `local` pixel-local metres.
+ * `{ key, what: 'vein'|'boulder', slot, tier, material, regional?, local, rock?, lift }`, `local` pixel-local metres.
  * VERGE1: `verge` (`(x, z, reach) => boolean`, the pixel's - world/road/roadVerge.js vergeClear), when handed, keeps a vein
  * that stands on the stone off the roads by its glow's half width (MINE_MARKS); a vein or a boulder at a rock piece's
  * foot keeps the piece's own clearance (ROADS-CLEAR).
- * MINE-PERKS: `surveyed` - this character a Surveyor (net/nodeLaw.js vein): their veins on ground not confirmed are
- * their climate's whole table, as the service rolls them for them.
+ * `surveyed` - this character a Surveyor (net/nodeLaw.js vein): their veins find the regional ores twice as often, as
+ * the service rolls them for them.
  * @param {{ px: number, py: number, day: number, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean,
  *   samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][], near?: number[][],
  *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array, fields?: boolean }} p
@@ -280,7 +280,7 @@ export function standMineNodes({ px, py, day, climate, region = null, confirmed 
         if (at && !fields) taken.push([at.x, at.z]);
       }
       if (!local) continue;
-      out.push({ key: nodeKey({ kind: 'vein', x: px, y: py, day, slot: v.slot }), what: 'vein', slot: v.slot, tier: v.tier, material: v.material, signature: v.signature, local, rock: rock ?? null, lift: 0.5 });
+      out.push({ key: nodeKey({ kind: 'vein', x: px, y: py, day, slot: v.slot }), what: 'vein', slot: v.slot, tier: v.tier, material: v.material, regional: v.regional, local, rock: rock ?? null, lift: 0.5 });
     }
   }
   out.push(...stones);
@@ -457,7 +457,7 @@ export function mineKind({ book, lodes = null, marks = null }) {
         beach: entry.beach ?? null,   // AUDIT LANDFORMS II H2: the beach line DFU's own blend draws in a town's pixel
         verge: entry.verge ?? null,   // VERGE1: off the roads
       };
-      const surveyed = specs?.('mining')?.[100] === SURVEYOR;   // MINE-PERKS: a Surveyor's own word witnesses the ground
+      const surveyed = specs?.('mining')?.[100] === SURVEYOR;   // a Surveyor's veins find the rare ores twice as often
       const fields = inBay(px, py);   // STONE-HEAPS: the rock fields stand on the Bay alone (pixelBuild.js TAMRIEL2)
       const nodes = standMineNodes({ px, py, day, climate: info.climate, region: info.region, confirmed, surveyed, fields, ...stone });
       // PROF2b: a Motherlode standing on this pixel, clear of its veins and boulders

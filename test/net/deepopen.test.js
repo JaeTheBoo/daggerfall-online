@@ -66,20 +66,18 @@ test('DEEP-OPEN law: the witnesses keep the climate\'s claim alone - deepClimate
   assert.equal(DEEP_UNCONFIRMED_PER_DAY, 4, 'the bound the owner accepted: four full-table deep veins a day on invented ids');
 });
 
-test('DEEP-OPEN the ore card and the Mining page: the card\'s Dungeons line is the table every dungeon draws, the climate\'s deep ore said waiting on its dungeon\'s witnesses - and over many days an unwitnessed dungeon\'s draws hold every ore the line names and never the one it holds back; the page\'s line says it (mutants: the line the climate\'s whole table; the deep word unsaid)', () => {
+test('DEEP-OPEN the ore card and the Mining page: the card\'s Dungeons line is the table every dungeon draws, the climate\'s deep ore said waiting on its dungeon\'s witnesses - and over many days an unwitnessed dungeon\'s draws hold every ore the line names and never the one it holds back; the page says a dungeon\'s veins hold any of their ores (mutants: the line the climate\'s whole table; the deep word unsaid)', () => {
   for (const c of Object.keys(VEIN_TABLES).map(Number)) {
-    for (const fact of [null, { state: 'none' }, { state: 'confirmed' }]) {
-      const lines = oreMapTip({ climate: c, region: 19, fact }).lines;
-      assert.equal(lines[1], `Dungeons: ${DUNGEON_VEINS.map(oreWord).join(', ')}`);
-      const deep = deepClimateOres(c).map(oreWord);
-      assert.equal(lines.some((l) => /in witnessed dungeons/.test(l)), deep.length > 0, `climate ${c}: the deep word iff a deep ore waits`);
-      for (const ore of deep) assert.ok(lines.some((l) => new RegExp(`${ore} (only )?in witnessed dungeons`).test(l)), `climate ${c}: ${ore} said waiting`);
-    }
+    const lines = oreMapTip({ climate: c, region: 19 }).lines;
+    assert.equal(lines.find((l) => l.startsWith('Dungeons: ')), `Dungeons: ${DUNGEON_VEINS.map(oreWord).join(', ')}`);
+    const deep = deepClimateOres(c).map(oreWord);
+    assert.equal(lines.some((l) => /in witnessed dungeons/.test(l)), deep.length > 0, `climate ${c}: the deep word iff a deep ore waits`);
+    for (const ore of deep) assert.ok(lines.some((l) => new RegExp(`${ore} (only )?in witnessed dungeons`).test(l)), `climate ${c}: ${ore} said waiting`);
     const drawn = new Set();
     for (let id = 1; id < 300; id++) for (let d = 0; d < 4; d++) for (const v of dungeonVeins({ dungeon: id, day: DAY0 + d, climate: c, confirmed: false })) drawn.add(v.material);
     assert.deepEqual([...drawn].map(oreWord).sort(), DUNGEON_VEINS.map(oreWord).sort(), `climate ${c}: the card promises what an unwitnessed dungeon gives`);
   }
-  assert.match(MINING_GROUND_LINE, / Deep veins in dungeons can hold any of their ores, Dwarven Scrap and Adamantium among them, in any dungeon; only a woodland dungeon's Moonstone waits for three players to gather in it\. /);
+  assert.match(MINING_GROUND_LINE, / Deep veins in dungeons hold any of their ores\. /);
   assert.doesNotMatch(MINING_GROUND_LINE, /Silver anywhere/);
 });
 

@@ -1,9 +1,9 @@
 [
   {
-    "name": "PROF4-rare-wood-one-in-ten",
-    "file": "src/net/nodeLaw.js",
-    "old": "export const RARE_WOOD_CHANCE = 1 / 20;",
-    "new": "export const RARE_WOOD_CHANCE = 1 / 10;",
+    "name": "PROF4-tier-six-one-in-twenty",
+    "file": "src/net/regionalNodes.js",
+    "old": "5: 1 / 20, 6: 1 / 40 });",
+    "new": "5: 1 / 20, 6: 1 / 20 });",
     "tests": [
       "test/net/prof4_law.test.js"
     ]
@@ -30,8 +30,8 @@
   {
     "name": "PROF4-rare-wood-unconfirmed",
     "file": "src/net/nodeLaw.js",
-    "old": "  if (confirmed && rare && unit('tree', x, y, day, slot, 5) < RARE_WOOD_CHANCE)",
-    "new": "  if (rare && unit('tree', x, y, day, slot, 5) < RARE_WOOD_CHANCE)",
+    "old": "const found = confirmed ? regionalFind('tree', { x, y, day, slot, climate, region }) : null;",
+    "new": "const found = regionalFind('tree', { x, y, day, slot, climate, region });",
     "tests": [
       "test/net/prof4_law.test.js"
     ]
@@ -408,8 +408,8 @@
   {
     "name": "PROF4-writ-rare-unconfirmed",
     "file": "src/net/nodeLaw.js",
-    "old": "      if (p.confirmed && RARE_WOODS[p.climate]) keys.add(RARE_WOODS[p.climate]);",
-    "new": "      if (RARE_WOODS[p.climate]) keys.add(RARE_WOODS[p.climate]);",
+    "old": "      if (read) for (const draw of regionalDraws('tree', p.climate, region)) keys.add(draw.material);",
+    "new": "      for (const draw of regionalDraws('tree', p.climate, region)) keys.add(draw.material);",
     "tests": [
       "test/net/prof4_law.test.js"
     ]

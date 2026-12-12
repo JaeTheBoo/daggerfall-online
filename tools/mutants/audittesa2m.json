@@ -212,7 +212,7 @@
   {
     "name": "AUDITTESA2M-M8-the-card-unasked-past-the-Bay",
     "file": "src/ui/heldMap.js",
-    "old": "const ore = past.on === 'land' ? readTip(this.deps.oreAt?.(px, py, () => this._refreshTip()) ?? null) : null;",
+    "old": "const ore = past.on === 'land' ? readTip(this.deps.oreAt?.(px, py, () => this._refreshTip()) ?? null, { linesMax: ORE_TIP_LINES_MAX }) : null;",
     "new": "const ore = null;",
     "tests": [
       "test/ui/audittesa2m_window.test.js"

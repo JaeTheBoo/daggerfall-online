@@ -1,10 +1,8 @@
 // @ts-check
-// WITNESS-MAP (2026-10-31, Discord #feature-feedback, Sammy: "Display on the world map 'witnessed areas' for stuff like
-// ores and pearls."): THE HELD MAP'S WITNESSED GROUND. A pixel three
-// accounts have vouched for (net/nodeLaw.js witnessedFact) stands the veins past UNCONFIRMED_VEIN_TIER, its region's own
-// ore, the gems, the heartwood and the sea's pearls. The map washes each such pixel in view in copper; ORE-MAP's card
-// still says what one holds. AUDIT FB1031: the ground is read in the day's tiles (net/witnessTileLaw.js, the book's
-// groundTile), every tile the view touches, and washed from a kept bitmap. Not a DFU member: DFU has no witnessed world.
+// The held map's witnessed ground: a pixel three accounts have vouched for (net/nodeLaw.js witnessedFact), where the
+// day's Motherlodes rise (net/motherlodeLaw.js). The map washes each such pixel in view in copper; the ore card says what
+// its veins hold. The ground is read in the day's tiles (net/witnessTileLaw.js, the book's groundTile), every tile the
+// view touches, and washed from a kept bitmap. Not a DFU member: DFU has no witnessed world.
 import { t } from '../systems/textManager.js';
 import { WITNESS_TILE, tileRange } from '../net/witnessTileLaw.js';
 
@@ -18,7 +16,7 @@ export const WITNESS_LEGEND_TEXT = 'Witnessed ground';
 export const witnessLegendText = () => t('prof.witness.legend', WITNESS_LEGEND_TEXT);
 /** The key's row: its head and its switch's words. */
 export const witnessKeyText = () => t('prof.witness.key', 'Ground');
-export const witnessTipText = (on) => (on ? t('prof.witness.hide', 'Hide witnessed ground') : t('prof.witness.show', 'Show witnessed ground, where every vein, gem and pearl can appear'));
+export const witnessTipText = (on) => (on ? t('prof.witness.hide', 'Hide witnessed ground') : t('prof.witness.show', 'Show witnessed ground, where Motherlodes rise'));
 export const witnessFarText = () => t('prof.witness.far', 'Witnessed ground - zoom in to see');
 /** The tiles past each side of the view a read hands on - its range held while the view stays inside
  *  it, so a pan builds the wash's bitmap again only past them, and a pan between two polls stays washed. */

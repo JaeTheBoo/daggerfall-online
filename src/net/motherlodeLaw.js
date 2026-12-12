@@ -28,7 +28,8 @@
 // claim, so this is a bound, not a proof (PROF0 6) - the cap is the rest.
 // ═══════════════════════════════════════════════════════════════════
 import { gateHash } from './gate/gateLaw.js';   // the one mix every clock-law rolls with
-import { VEIN_TABLES, regionSignature } from './nodeLaw.js';
+import { VEIN_TABLES } from './nodeLaw.js';
+import { mainSourceOres } from './regionalNodes.js';
 import { CLIMATES } from '../formats/mapsTables.js';
 import { MARKS_FAUCETS } from './marksLaw.js';
 import { watchPixelOk } from './watchReceipt.js';   // AUDIT ETHER-OW C2-1: a site the Watch can vouch for
@@ -86,10 +87,11 @@ export function motherlodeTimes(day, k) {
   const opensAt = day * 86400 + k * MOTHERLODE_THIRD_S + Math.floor((unit(day, k, 1) * MOTHERLODE_RISE_SPREAD_S) / 60) * 60;
   return { opensAt, closesAt: opensAt + MOTHERLODE_OPEN_S };
 }
-/** A Motherlode's ore: its region's signature where that is a tier-6 ore, else one of the three by the day's roll. */
+/** A Motherlode's ore: the tier-6 ore its region is a main source of (regionalNodes.js), else one of the three by the
+ *  day's roll. */
 export function motherlodeOre(day, k, region) {
-  const sig = region == null ? null : regionSignature(region)?.ore ?? null;
-  if (sig && MOTHERLODE_ORES.includes(sig)) return sig;
+  const home = region == null ? undefined : mainSourceOres(region).find((ore) => MOTHERLODE_ORES.includes(ore));
+  if (home) return home;
   return MOTHERLODE_ORES[Math.min(MOTHERLODE_ORES.length - 1, Math.floor(unit(day, k, 2) * MOTHERLODE_ORES.length))];
 }
 /** Whether a confirmed pixel of `climate` may hold a Motherlode at all: a climate that holds veins. */

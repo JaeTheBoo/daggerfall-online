@@ -2,17 +2,8 @@
   {
     "name": "WWC1-a-province-climate-not-the-maps",
     "file": "src/net/provinceNodes.js",
-    "old": "  [regionOfTheatre(3)]: ground(CLIMATES.Mountain, { vein: 3, boulder: 2 }, 'ore:orichalcum'), // Skyrim: the mountains' mines",
-    "new": "  [regionOfTheatre(3)]: ground(CLIMATES.Woodlands, { vein: 3, boulder: 2 }, 'ore:orichalcum'), // Skyrim: the mountains' mines",
-    "tests": [
-      "test/world/worldWide/wwc1_ground.test.js"
-    ]
-  },
-  {
-    "name": "WWC1-a-provinces-ore-once",
-    "file": "src/net/provinceNodes.js",
-    "old": "  return ore ? Array(PROVINCE_ORE_SLOTS).fill(ore) : [];",
-    "new": "  return ore ? [ore] : [];",
+    "old": "  [regionOfTheatre(3)]: ground(CLIMATES.Mountain, { vein: 3, boulder: 2 }), // Skyrim: the mountains' mines",
+    "new": "  [regionOfTheatre(3)]: ground(CLIMATES.Woodlands, { vein: 3, boulder: 2 }), // Skyrim: the mountains' mines",
     "tests": [
       "test/world/worldWide/wwc1_ground.test.js"
     ]
@@ -27,10 +18,10 @@
     ]
   },
   {
-    "name": "WWC1-the-ores-unconfirmed",
+    "name": "WWC1-the-rare-ores-unread",
     "file": "src/net/nodeLaw.js",
-    "old": "const signatureOres = (region, confirmed) => (confirmed && region !== null ?",
-    "new": "const signatureOres = (region, confirmed) => (region !== null ?",
+    "old": "const found = confirmed ? regionalFind('vein', { x, y, day, slot, climate, region, surveyed }) : null;",
+    "new": "const found = regionalFind('vein', { x, y, day, slot, climate, region, surveyed });",
     "tests": [
       "test/world/worldWide/wwc1_ground.test.js"
     ]
@@ -45,10 +36,10 @@
     ]
   },
   {
-    "name": "WWC1-the-rare-woods-unconfirmed",
+    "name": "WWC1-the-rare-woods-unread",
     "file": "src/net/nodeLaw.js",
-    "old": "  if (confirmed && rare && unit('tree', x, y, day, slot, 5) < RARE_WOOD_CHANCE) return",
-    "new": "  if (rare && unit('tree', x, y, day, slot, 5) < RARE_WOOD_CHANCE) return",
+    "old": "const found = confirmed ? regionalFind('tree', { x, y, day, slot, climate, region }) : null;",
+    "new": "const found = regionalFind('tree', { x, y, day, slot, climate, region });",
     "tests": [
       "test/net/prof4_law.test.js",
       "test/world/worldWide/wwc1_ground.test.js"
@@ -85,7 +76,7 @@
   {
     "name": "WWC1-the-service-bound-the-climates",
     "file": "server-account/src/professions.js",
-    "old": "n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: fact?.jungle === true })) return { error: 'bad-node' };",
+    "old": "n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid })) return { error: 'bad-node' };",
     "new": "n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate })) return { error: 'bad-node' };",
     "tests": [
       "test/world/worldWide/wwc1_ground.test.js"
@@ -113,8 +104,8 @@
   {
     "name": "WWC1-the-card-no-richness",
     "file": "src/ui/oreMapTip.js",
-    "old": "  const times = rich > 1 ? ` (${rich}x the veins)` : '';",
-    "new": "  const times = '';",
+    "old": "  if (rich > 1)\n    lines.push(\n      t('ore.tip.rich'",
+    "new": "  if (false)\n    lines.push(\n      t('ore.tip.rich'",
     "tests": [
       "test/ui/fb1011_oremap.test.js"
     ]

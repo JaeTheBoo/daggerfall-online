@@ -1,6 +1,6 @@
 // PROF8 (2026-09-30, Mac: "Continue the arc"; "XP follows your rank") - FISHING WITH THE NET, AS THE SERVICE KEEPS IT: a
 // haul's key the client's own (`haul:<x>:<y>:<day>:<id>`) - bounded, not witnessed - its Raw Fish into the Stores as own,
-// worked at the rank's own tier; a full net x1.5, a school's fish; at sea on ground the witnesses confirmed a Pearl and a
+// worked at the rank's own tier; a full net x1.5, a school's fish; at sea on ground the game server read a Pearl and a
 // Slaughterfish's scales, a trophy anywhere (said again to an answer asked twice); an ACCOUNT's hauls a day counted, past forty (CAP-OFF); the
 // daylight kept; the pixel witnessed. Driven through the real Worker over node:sqlite with every migration applied
 // (test/accountDb.mjs). bible/06-Systems/Professions-Arc.md 30.
@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { standService, T0 } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { seatRealm } from '../realmSeat.mjs';   // INT16: a second realm character of the account, seated, for a haul the account's seat asks
 import { haulKey, pixelReport, SEA_REGION } from '../../src/net/nodeLaw.js';
 import { harvestXp, xpForRank, haulTier, PEARL } from '../../src/net/professionLaw.js';
@@ -37,23 +38,21 @@ async function zeroDice(fn) {
 }
 
 async function stand() {
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac' });
+  /** The ground the judge reads, by pixel; a pixel not here it cannot read. */
+  const judged = new Map();
+  const judge = fakeJudge((x, y) => judged.get(`${x},${y}`) ?? null);
+  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...judgeBound(judge) });
   const raw = s.env.DB._raw;
   const stores = (who, m) => raw.prepare('SELECT origin, qty FROM prof_stores WHERE player = ? AND char_id = ? AND material = ? ORDER BY origin')
     .all(who.id, who.character, m).map((r) => [r.origin, Number(r.qty)]);
   const setXp = (who, xp) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, 'fishing', ?, 1)
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp`).run(who.id, who.character, xp);
-  /** A pixel the witnesses confirmed: three accounts a week old said it. */
-  const confirm = async (x, y, climate, region) => {
-    for (const h of ['WitA', 'WitB', 'WitC']) {
-      const w = await s.registered(`${h}${x}`);
-      raw.prepare('INSERT INTO world_witness (kind, key, account, report, region, at) VALUES (?, ?, ?, ?, ?, ?)').run('pixel', `${x},${y}`, w.id, pixelReport(climate, region), region, T0);
-    }
-  };
+  /** A pixel the judge reads as (climate, region). */
+  const readGround = (x, y, climate, region) => judged.set(`${x},${y}`, { climate, region, jungle: false });
   const haul = (who, { x = 300, y = 200, climate = WOODS, region = DAGGERFALL, act = { clean: false }, at = NOON - 2, day = utcDay(NOON), kind = 'fish', node } = {}) => s.call('/v1/prof/harvest', {
     character: who.character, node: node ?? haulKey({ x, y, day, id: hid() }), kind, climate, region, act, at, rid: rid(),
   }, who.secret);
-  return { ...s, raw, stores, setXp, confirm, haul };
+  return { ...s, raw, stores, setXp, readGround, haul };
 }
 
 test('PROF8 service: a haul - Raw Fish into the Stores as own, 1-2 of them; Fishing XP at the rank\'s own tier (a Novice 15, a full net 22; a rank 55 angler 75); the account\'s hauls said; asked twice one', async () => {
@@ -85,10 +84,10 @@ test('PROF8 service: a haul - Raw Fish into the Stores as own, 1-2 of them; Fish
   assert.deepEqual([st.body.hauls, st.body.caps.hauls], [4, undefined]);
 });
 
-test('PROF8 service: at sea on ground the witnesses confirmed, a Pearl and a Slaughterfish\'s scales (a fish more); a trophy anywhere, said again to an answer asked twice; on unconfirmed ground or inland, no Pearl and no scales', async () => {
+test('PROF8 service: at sea on ground the judge read, a Pearl and a Slaughterfish\'s scales (a fish more); a trophy anywhere, said again to an answer asked twice; on unread ground or inland, no Pearl and no scales', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  await s.confirm(500, 90, OCEAN, SEA_REGION);
+  s.readGround(500, 90, OCEAN, SEA_REGION);
   const sea = await zeroDice(() => s.haul(mac, { x: 500, y: 90, climate: OCEAN, region: SEA_REGION }));
   assert.equal(sea.status, 200, JSON.stringify(sea.body));
   assert.deepEqual([sea.body.gem, sea.body.extra, sea.body.extraQty, sea.body.trophy], [PEARL.key, 'hide:slaughterfish', 1, true]);
@@ -96,11 +95,11 @@ test('PROF8 service: at sea on ground the witnesses confirmed, a Pearl and a Sla
   assert.deepEqual([s.stores(mac, PEARL.key), s.stores(mac, 'hide:slaughterfish')], [[['own', 1]], [['own', 1]]]);
   const again = await s.call('/v1/prof/harvest', { character: mac.character, node: sea.body.node, kind: 'fish', climate: OCEAN, region: SEA_REGION, act: {}, at: NOON - 2, rid: `fish-${String(_rid).padStart(6, '0')}` }, mac.secret);
   assert.deepEqual([again.body.repeat, again.body.trophy], [true, true], 'the trophy said again - the client puts it in the pack on the answer');
-  // unconfirmed sea: the dice at nought, and still no Pearl and no scales
+  // unread sea: the dice at nought, and still no Pearl and no scales
   const open = await zeroDice(() => s.haul(mac, { x: 510, y: 90, climate: OCEAN, region: SEA_REGION }));
   assert.deepEqual([open.body.gem, open.body.extra, open.body.trophy, open.body.qty], [undefined, undefined, true, 1]);
-  // confirmed ground, but inland water: the same
-  await s.confirm(310, 200, WOODS, DAGGERFALL);
+  // read ground, but inland water: the same
+  s.readGround(310, 200, WOODS, DAGGERFALL);
   const river = await zeroDice(() => s.haul(mac, { x: 310, y: 200 }));
   assert.deepEqual([river.body.gem, river.body.extra], [undefined, undefined]);
   // a school's fish: the least roll and one; a full net's step x1.5 first

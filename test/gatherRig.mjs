@@ -50,18 +50,18 @@ export const plainRenderer = () => ({ createBillboardBatch: (a, r, size, centers
 
 /** A host over one flat Woodlands pixel with its veins, patches and trees, its book a real one whose door's harvest
  *  answers when released, and an ear with the sounds on over a bus of its own.
- *  @param {{ answer?: ((b: any) => any)|null, feel?: any, renderer?: any, extra?: object, ranks?: Record<string, number> }} [o]
+ *  @param {{ answer?: ((b: any) => any)|null, feel?: any, renderer?: any, extra?: object, ranks?: Record<string, number>, px?: number }} [o]
  *  `extra` - more of the host's own deps (a dungeon's `activeDungeon`, the chunks' `rand`); `ranks` - a profession's rank
- *  (its XP the rank's own, 10 n^2), 0 where none is named */
-export async function rig({ answer = null, feel = undefined, renderer = plainRenderer(), extra = {}, ranks = {} } = {}) {
+ *  (its XP the rank's own, 10 n^2), 0 where none is named; `px` - the pixel's column on row 150, PX where none is named */
+export async function rig({ answer = null, feel = undefined, renderer = plainRenderer(), extra = {}, ranks = {}, px = PX } = {}) {
   setForagingHost({ world: () => OUTDOORS });
   const day = utcDayOfMs(NOON * 1000);
   const samples = new Float32Array(HEIGHTMAP_DIMENSION * HEIGHTMAP_DIMENSION).fill(0.25), tilemap = new Uint8Array(128 * 128).fill(2);
-  const law = veins({ x: PX, y: 150, day, climate: WOODS, region: GLENUMBRA });
+  const law = veins({ x: px, y: 150, day, climate: WOODS, region: GLENUMBRA });
   const rocks = law.map((v) => [v.u * TERRAIN_SIZE - 2, 0, v.v * TERRAIN_SIZE + 4, v.u * TERRAIN_SIZE + 2, 6, v.v * TERRAIN_SIZE + 8]);
-  const flats = trees({ x: PX, y: 150, day, climate: WOODS }).map((t, i) => ({ id: i, group: '504_12', i, x: t.u * TERRAIN_SIZE + 1, y: 0, z: t.v * TERRAIN_SIZE }));
+  const flats = trees({ x: px, y: 150, day, climate: WOODS }).map((t, i) => ({ id: i, group: '504_12', i, x: t.u * TERRAIN_SIZE + 1, y: 0, z: t.v * TERRAIN_SIZE }));
   const forest = { base: 504, archive: 504, trees: flats, groups: new Map([['504_12', { batch: { archive: 504, record: 12 }, centers: flats.map((f) => [f.x, f.y, f.z]), size: { w: 4, h: 8 } }]]) };
-  const entry = { px: PX, py: 150, samples, tilemap, locationRect: null, batches: [], rocks, forest };
+  const entry = { px, py: 150, samples, tilemap, locationRect: null, batches: [], rocks, forest };
   const gate = { answers: /** @type {any[]} */ ([]) };
   const door = {
     account: () => 'acct-1',
@@ -73,7 +73,7 @@ export async function rig({ answer = null, feel = undefined, renderer = plainRen
   const book = createProfBook({ door, storage: memStorage(), character: () => 'c1', now: () => clock.ms, sleep: () => Promise.resolve() });
   const said = [];
   const hud = { setPrompt: () => {}, setMeter: () => {}, toast: (t) => said.push(t), banner: (t) => said.push(`BANNER ${t}`), setChip: () => {}, frame: () => {}, dispose: () => {} };
-  const built = new Map([[`${PX},150`, entry]]);
+  const built = new Map([[`${px},150`, entry]]);
   const entity = { items: [{ templateIndex: FT.PickAxe, currentCondition: 50, maxCondition: 50 }, { templateIndex: FT.WoodAxe, currentCondition: 50, maxCondition: 50 }, { templateIndex: FT.Basket, currentCondition: 50, maxCondition: 50 }], stats: {} };
   const feet = [0, 0, 0], view = { yaw: 0, pitch: 0 };
   const input = { v: { held: false, attack: false, choice: false } };

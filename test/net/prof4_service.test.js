@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { standService, T0 } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { trees, tree, nodeKey, TREE_YIELD } from '../../src/net/nodeLaw.js';
 import { xpForRank, harvestXp, cutsMax, STOCK_MAX } from '../../src/net/professionLaw.js';
 import { recipeById, firstCraftXp, PROVENANCE_RE, RAM_KIT_RANK } from '../../src/net/recipeLaw.js';
@@ -40,7 +41,10 @@ async function steered(b, fn) {
 }
 
 async function stand(extra = {}) {
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...extra });
+  /** The ground the judge reads, by pixel; a pixel not here it cannot read. */
+  const judged = new Map();
+  const judge = fakeJudge((x, y) => judged.get(`${x},${y}`) ?? null);
+  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...judgeBound(judge), ...extra });
   const raw = s.env.DB._raw;
   const stores = (who, m) => raw.prepare('SELECT origin, qty FROM prof_stores WHERE player = ? AND char_id = ? AND material = ? ORDER BY origin').all(who.id, who.character, m).map((r) => [r.origin, Number(r.qty)]);
   const give = (who, m, origin, qty) => raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, ?, ?)
@@ -49,16 +53,11 @@ async function stand(extra = {}) {
   const setXp = (who, xp, prof, { spec50 = null, spec100 = null } = {}) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp, spec50 = excluded.spec50, spec100 = excluded.spec100`)
     .run(who.id, who.character, prof, xp, spec50, spec100, _now);
-  /** A pixel confirmed: three accounts a week registered agreeing on its ground (SEAT0 3.2). */
-  const confirm = async (x, y, climate, region) => {
-    for (const h of ['WitA', 'WitB', 'WitC']) {
-      const w = (await s.registered(`${h}${x}`));
-      raw.prepare("INSERT OR IGNORE INTO world_witness (kind, key, account, report, region, at) VALUES ('pixel', ?, ?, ?, ?, ?)").run(`${x},${y}`, w.id, `${climate},${region}`, region, _now - 9 * DAY);
-    }
-  };
+  /** A pixel the judge reads as (climate, region). */
+  const readGround = (x, y, climate, region) => judged.set(`${x},${y}`, { climate, region, jungle: false });
   const balance = (who) => Number(raw.prepare('SELECT balance FROM marks WHERE account = ?').get(who.id)?.balance ?? 0);
   const fund = (who, marks) => raw.prepare('INSERT INTO marks (account, balance) VALUES (?, ?) ON CONFLICT (account) DO UPDATE SET balance = excluded.balance').run(who.id, marks);
-  return { ...s, raw, stores, give, xpOf, setXp, confirm, balance, fund };
+  return { ...s, raw, stores, give, xpOf, setXp, readGround, balance, fund };
 }
 /** The first tree of a pixel's day that `pred` takes, on distinct pixels from `from`. */
 function treeAt(climate, region, pred, { confirmed = false, from = 300 } = {}) {
@@ -113,7 +112,7 @@ test('PROF4 service: a tree felled - the law\'s wood\'s logs into the Stores, ow
   assert.deepEqual((await s.call('/v1/prof/harvest', chop(mac, t3), mac.secret)).body, { error: 'prof-rank' }, 'Oak asks Logging 10');
 });
 
-test('PROF4 service: the Wood-Axe\'s report bounded - the Clean Cuts at most the finish\'s, a clean act only with every chop clean (+50% XP); a Clean Cut\'s Heartwood on confirmed ground (a Forester\'s twice as likely), never with no cut; the rare wood one in twenty there, and none on a pixel nobody vouched for', async () => {
+test('PROF4 service: the Wood-Axe\'s report bounded - the Clean Cuts at most the finish\'s, a clean act only with every chop clean (+50% XP); a Clean Cut\'s Heartwood on ground the judge read (a Forester\'s twice as likely), never with no cut; the rare wood in its home there, and none on a pixel nobody read', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   s.setXp(mac, xpForRank(99), 'logging');
@@ -124,39 +123,40 @@ test('PROF4 service: the Wood-Axe\'s report bounded - the Clean Cuts at most the
   t = treeAt(WOODS, GLENUMBRA, OAK, { from: t.x + 1 });
   const half = await steered(0xff, () => s.call('/v1/prof/harvest', chop(mac, t, { act: { cuts: most - 1, clean: true } }), mac.secret));
   assert.equal(half.body.xp, harvestXp(2, 99, false), 'a chop not clean is no clean act, whatever the report says');
-  // confirmed ground: a Clean Cut's Heartwood (2%); 0x08 is 3.1% - past a woodcutter's chance, inside a Forester's
+  // read ground: a Clean Cut's Heartwood (2%); 0x08 is 3.1% - past a woodcutter's chance, inside a Forester's
   const c = treeAt(WOODS, GLENUMBRA, OAK, { from: 500 });
-  await s.confirm(c.x, c.y, WOODS, GLENUMBRA);
+  s.readGround(c.x, c.y, WOODS, GLENUMBRA);
   const cc = tree({ x: c.x, y: c.y, day: today(), slot: c.slot, climate: WOODS, confirmed: true });
   const onConfirmed = { ...c, ...cc, key: nodeKey({ kind: 'tree', x: c.x, y: c.y, day: today(), slot: c.slot }) };
   const low = await steered(0x00, () => s.call('/v1/prof/harvest', chop(mac, onConfirmed, { act: { cuts: 1, clean: false } }), mac.secret));
-  assert.equal(low.body.gem, 'wood:heartwood', 'a Clean Cut on witnessed ground');
+  assert.equal(low.body.gem, 'wood:heartwood', 'a Clean Cut on read ground');
   assert.deepEqual(s.stores(mac, 'wood:heartwood'), [['own', 1]]);
   const d = treeAt(WOODS, GLENUMBRA, OAK, { from: c.x + 1 });
-  await s.confirm(d.x, d.y, WOODS, GLENUMBRA);
+  s.readGround(d.x, d.y, WOODS, GLENUMBRA);
   const dd = { ...d, ...tree({ x: d.x, y: d.y, day: today(), slot: d.slot, climate: WOODS, confirmed: true }) };
   const none = await steered(0x00, () => s.call('/v1/prof/harvest', chop(mac, dd, { act: { cuts: 0 } }), mac.secret));
   assert.equal(none.body.gem, undefined, 'no cut, no Heartwood');
   const e = treeAt(WOODS, GLENUMBRA, OAK, { from: d.x + 1 });
-  await s.confirm(e.x, e.y, WOODS, GLENUMBRA);
+  s.readGround(e.x, e.y, WOODS, GLENUMBRA);
   const ee = { ...e, ...tree({ x: e.x, y: e.y, day: today(), slot: e.slot, climate: WOODS, confirmed: true }) };
   const plain = await steered(0x08, () => s.call('/v1/prof/harvest', chop(mac, ee, { act: { cuts: 1 } }), mac.secret));
   assert.equal(plain.body.gem, undefined, '3.1% misses a woodcutter\'s 2%');
   s.setXp(mac, xpForRank(99), 'logging', { spec50: 'forester' });
   const f = treeAt(WOODS, GLENUMBRA, OAK, { from: e.x + 1 });
-  await s.confirm(f.x, f.y, WOODS, GLENUMBRA);
+  s.readGround(f.x, f.y, WOODS, GLENUMBRA);
   const ff = { ...f, ...tree({ x: f.x, y: f.y, day: today(), slot: f.slot, climate: WOODS, confirmed: true }) };
   const forester = await steered(0x08, () => s.call('/v1/prof/harvest', chop(mac, ff, { act: { cuts: 1 } }), mac.secret));
   assert.equal(forester.body.gem, 'wood:heartwood', '...and takes a Forester\'s 4%');
-  // the rare wood: on a confirmed Rainforest pixel one tree in twenty is Ironwood; unconfirmed, the Rainforest stands none
-  assert.ok(trees({ x: 400, y: 210, day: today(), climate: RAINFOREST, confirmed: false }).every((q) => q.material === 'log:pine'), 'Teak and Mahogany are past tier 2 - only PINE-SHARE\'s Pine');
+  // the rare wood: on a read Rainforest pixel of Lainlyn, a main source, one tree in forty is Ironwood; unread, the Rainforest stands none
+  const LAINLYN = 22;
+  assert.ok(trees({ x: 400, y: 210, day: today(), climate: RAINFOREST, confirmed: false }).every((q) => q.material === 'log:pine'), 'Teak is past tier 2 - only PINE-SHARE\'s Pine');
   let rare = null;
   for (let x = 300; x < 2000 && !rare; x++) {
-    const hit = trees({ x, y: 210, day: today(), climate: RAINFOREST, confirmed: true }).find((q) => q.rare);
-    if (hit) rare = { x, y: 210, climate: RAINFOREST, region: GLENUMBRA, ...hit, key: nodeKey({ kind: 'tree', x, y: 210, day: today(), slot: hit.slot }) };
+    const hit = trees({ x, y: 210, day: today(), climate: RAINFOREST, region: LAINLYN, confirmed: true }).find((q) => q.rare);
+    if (hit) rare = { x, y: 210, climate: RAINFOREST, region: LAINLYN, ...hit, key: nodeKey({ kind: 'tree', x, y: 210, day: today(), slot: hit.slot }) };
   }
   assert.ok(rare, 'a rare tree somewhere');
-  await s.confirm(rare.x, rare.y, RAINFOREST, GLENUMBRA);
+  s.readGround(rare.x, rare.y, RAINFOREST, LAINLYN);
   const iron = await s.call('/v1/prof/harvest', chop(mac, rare), mac.secret);
   assert.deepEqual([iron.body.material, iron.body.xp], ['log:ironwood', harvestXp(6, 99, false)]);
 });

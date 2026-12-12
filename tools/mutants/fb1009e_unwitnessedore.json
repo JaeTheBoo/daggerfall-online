@@ -11,8 +11,8 @@
   {
     "name": "UNWITNESSED-ORE-the-vein-held-to-two",
     "file": "src/net/nodeLaw.js",
-    "old": "  const d = drawFromTable(table, unit('vein', x, y, day, slot, 3), unit('vein', x, y, day, slot, 4), confirmed || surveyed ? 7 : UNCONFIRMED_VEIN_TIER);",
-    "new": "  const d = drawFromTable(table, unit('vein', x, y, day, slot, 3), unit('vein', x, y, day, slot, 4), confirmed || surveyed ? 7 : 2);",
+    "old": "confirmed ? 7 : UNCONFIRMED_VEIN_TIER, SURFACE_WEIGHT_SCALE);",
+    "new": "confirmed ? 7 : 2, SURFACE_WEIGHT_SCALE);",
     "tests": [
       "test/net/fb1009e_unwitnessedore.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "UNWITNESSED-ORE-the-court-held-to-two",
     "file": "src/net/nodeLaw.js",
-    "old": "    for (const k of VEIN_TABLES[p.climate] ?? []) if (tierOfKey(k) <= (p.confirmed ? 7 : UNCONFIRMED_VEIN_TIER)) keys.add(k);",
-    "new": "    for (const k of VEIN_TABLES[p.climate] ?? []) if (tierOfKey(k) <= (p.confirmed ? 7 : 2)) keys.add(k);",
+    "old": "if (tierOfKey(k) <= (read ? 7 : UNCONFIRMED_VEIN_TIER)) keys.add(k);",
+    "new": "if (tierOfKey(k) <= (read ? 7 : 2)) keys.add(k);",
     "tests": [
       "test/net/fb1009e_unwitnessedore.test.js"
     ]

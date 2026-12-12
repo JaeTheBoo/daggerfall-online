@@ -33,8 +33,8 @@ Bay's edge, as the same life the Bay has.
   leg and every raider keeps to the kernel's own ground (`src/world/water/kernelSea.js`). A port with none in reach
   runs to its nearest that a way joins; a lane with no way under its cap is sought over the whole sea and runs at its
   own length. A lane sails at most 400 packets.
-- **Gathering** (`src/net/nodeLaw.js`, `src/net/provinceNodes.js`). Each province's ground has its own abundant
-  resources with others sprinkled in; Cyrodiil's is its own climate's.
+- **Gathering** (`src/net/nodeLaw.js`, `src/net/regionalNodes.js`, `src/net/provinceNodes.js`). Each province is
+  rich in some node kinds and home to the rare materials lore places there; Cyrodiil stands its climate's counts.
 - **Cyrodiil's tiers** (`Cyrodiil-Tiers.md`). Online, four tiers by depth from the province's edge: foes and loot by
   tier, elite halls and Greater Giants, a fee into a tier. No PvP.
 - **Hollows, stars, fissures and raids.** An Abyss dungeon slot, a Starfall coven night and the season's fissures in

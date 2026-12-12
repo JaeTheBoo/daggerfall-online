@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { standService, T0, sessionStorageOf } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
 import { veins, boulders, nodeKey, utcDayOfMs, dveinKey } from '../../src/net/nodeLaw.js';
@@ -364,35 +365,27 @@ test('PROF2 forge: what the Stores can smelt of a recipe - every input\'s units 
 
 // ─── THE DONE-WHEN ───────────────────────────────────────────────────
 
-test('PROF2 DONE WHEN: veins placed on rock fields; signatures by kingdom - a confirmed Wayrest pixel\'s signature vein (beside its six - AUDIT 29 A6), stood at its rock piece, is Mithril; mined through the real Worker, withdrawn, smelted', async (t) => {
+test('PROF2 DONE WHEN: veins placed on rock fields; rare ores by their lands - a Wayrest Mountain pixel the judge read stands a Mithril vein among its twelve, at its rock piece; mined through the real Worker, withdrawn, smelted', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
+  // the judge reads every pixel as Wayrest's Mountain
+  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', ...judgeBound(fakeJudge({ climate: MOUNTAIN, region: WAYREST, jungle: false })) });
   const raw = s.env.DB._raw;
   const day = utcDayOfMs(NOON * 1000);
-  // Wayrest's Mountain pixel, confirmed by three accounts a week registered
   const px = 410, py = 160;
-  for (const h of ['Witness1', 'Witness2', 'Witness3']) {
-    const w = await s.seated(h);
-    raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(NOON - 8 * DAY, w.id);
-    const v = veins({ x: px, y: py, day, climate: MOUNTAIN, region: WAYREST, confirmed: false });
-    await s.call('/v1/prof/harvest', { character: w.character, node: nodeKey({ kind: 'vein', x: px, y: py, day, slot: v.length - 1 }), kind: 'ore', climate: MOUNTAIN, region: WAYREST, act: {}, at: NOON - 1, rid: `wit-${h}-000000` }, w.secret);
-  }
   const mac = await s.seated('Mac');
   raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, 'mining', ?, ?)`).run(mac.id, mac.character, 60_000, NOON);
   const door = accountProf({ fetch: s.fetch, storage: sessionStorageOf(SESSION_KEY, mac) });
   const book = createProfBook({ door, storage: memStorage(), character: () => mac.character, now: () => NOON * 1000, sleep: noWait });
   assert.equal((await book.refresh()).ok, true);
-  await book.askPixels([[px, py]]);
-  assert.equal(book.pixel(px, py).state, 'confirmed');
-  // the client stands it on its rock field: the signature's vein, at the piece
+  // the client stands it on its rock field: the Mithril vein, at its piece
   const { samples, tilemap } = flatPixel(2);
   const law = veins({ x: px, y: py, day, climate: MOUNTAIN, region: WAYREST, confirmed: true });
   const rocks = law.map((v) => [v.u * TERRAIN_SIZE + 3, 0, v.v * TERRAIN_SIZE - 2, v.u * TERRAIN_SIZE + 9, 7, v.v * TERRAIN_SIZE + 2]);
   const quarry = boulders({ x: px, y: py, day, climate: MOUNTAIN }).map((b) => [b.u * TERRAIN_SIZE - 2, 0, b.v * TERRAIN_SIZE - 2, b.u * TERRAIN_SIZE + 2, 5, b.v * TERRAIN_SIZE + 2]);   // ROCK-FOOT: the boulders' own, claimed first
   const stood = standMineNodes({ px, py, day, climate: MOUNTAIN, region: WAYREST, confirmed: true, samples, tilemap, rocks: [...quarry, ...rocks] });
-  assert.equal(stood.filter((n) => n.what === 'vein').length, 13, 'the Mountain\'s twelve (PIN MOVED, MORE-NODES) and Wayrest\'s one');
-  const first = stood.find((n) => n.signature);
-  assert.deepEqual([first.slot, first.material, first.rock], [12, 'ore:mithril', rocks[12]], 'Wayrest\'s signature, at its rock piece');
+  assert.equal(stood.filter((n) => n.what === 'vein').length, 12, 'the Mountain\'s twelve');
+  const first = stood.find((n) => n.material === 'ore:mithril');
+  assert.deepEqual([first.slot, first.regional, first.rock], [0, true, rocks[0]], 'a rare ore in one of the twelve, at its rock piece');
   const r = await book.harvest({ node: first.key, kind: 'ore', climate: MOUNTAIN, region: WAYREST, act: { strikes: 4, glints: 4, clean: true }, at: NOON - 1 });
   assert.equal(r.ok, true, JSON.stringify(r));
   assert.equal(r.data.material, 'ore:mithril');

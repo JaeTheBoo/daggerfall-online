@@ -22,10 +22,10 @@ const PINELESS = [WOODS, HAUNTED, SWAMP, RAINFOREST, SUBTROPICAL];
 const GLENUMBRA = 59;
 const DAY = 86_400;
 
-/** Every tree of `days` days of `xs` pixels in a climate, on one kind of ground. */
-function sample(climate, confirmed, { days = 30, xs = 60 } = {}) {
+/** Every tree of `days` days of `xs` pixels in a climate of `region`, on one kind of ground. */
+function sample(climate, confirmed, { days = 30, xs = 60, region = null } = {}) {
   const out = [];
-  for (let day = 20500; day < 20500 + days; day++) for (let x = 0; x < xs; x++) out.push(...trees({ x, y: 100, day, climate, confirmed }));
+  for (let day = 20500; day < 20500 + days; day++) for (let x = 0; x < xs; x++) out.push(...trees({ x, y: 100, day, climate, region, confirmed }));
   return out;
 }
 const share = (ts, pred) => ts.filter(pred).length / Math.max(1, ts.length);
@@ -80,10 +80,11 @@ test('PINE-SHARE law: the Mountain and Mountain Woods, whose woods hold Pine, ar
   }
   assert.ok(Math.abs(share(sample(MOUNTAIN_WOODS, false), (t) => t.material === PINE_WOOD) - 40 / 65) < 0.05, 'Mountain Woods: Pine at its table\'s weight (40:25), not a share on top');
   assert.equal(sample(DESERT, true).length, 0);
-  const rare = sample(HAUNTED, true, { days: 40, xs: 80 }).filter((t) => t.rare);
+  const YKALON = 40;   // a main source of Ghostwood
+  const rare = sample(HAUNTED, true, { days: 40, xs: 80, region: YKALON }).filter((t) => t.rare);
   assert.ok(rare.length > 0 && rare.every((t) => t.material === 'log:ghostwood'), 'the rare wood still stands');
   const rareShare = rare.length / (40 * 80 * NODE_COUNTS[HAUNTED].tree);
-  assert.ok(rareShare > 0.04 && rareShare < 0.06, `the rare wood rolls first - still one tree in twenty (${rareShare.toFixed(3)})`);
+  assert.ok(rareShare > 0.018 && rareShare < 0.032, `the rare wood rolls first - one tree in forty at a main source (${rareShare.toFixed(3)})`);
 });
 
 /** What the table alone draws for a slot - the tree law before PINE-SHARE: tree()'s dice 3 and 4 through the table. */

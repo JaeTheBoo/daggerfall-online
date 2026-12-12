@@ -11,7 +11,7 @@ import { standService, T0, clockPicksLodes } from '../accountDb.mjs';
 import { mintWatchReceipt } from '../../src/net/watchReceipt.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { xpForRank, harvestXp, glintsMax, specOk } from '../../src/net/professionLaw.js';
-import { CLIMATES } from '../../src/formats/mapsTables.js';
+import { CLIMATES, regionOfTheatre } from '../../src/formats/mapsTables.js';
 import {
   MOTHERLODES_A_DAY, MOTHERLODE_STRIKERS, MOTHERLODE_SILVER, MOTHERLODE_RANK, MOTHERLODE_TIER, MOTHERLODE_OPEN_S, MOTHERLODE_THIRD_S,
   MOTHERLODE_RISE_SPREAD_S, MOTHERLODE_WARN_S, MOTHERLODE_SENSE_WARN_S, MOTHERLODE_WATCH_S, MOTHERLODE_ORES, MOTHERLODE_CLIMATES,
@@ -53,7 +53,7 @@ test('PROF2b the law: three a day, twenty strikers, 10 silver, Mining 25, tier 6
   assert.deepEqual([motherlodeYield(0, false), motherlodeYield(2, false), motherlodeYield(2, true), motherlodeYield(0, true), motherlodeYield(9, false)], [4, 6, 9, 6, 6]);
 });
 
-test('PROF2b the law: the day\'s three on distinct witnessed pixels, the same for every reader whatever order they came in; the mountains\' and the deserts\' first, every vein-bearing pixel where they are fewer than three; none on a realm nobody walked; a region whose signature is a tier-6 ore yields it (mutants: the pool\'s order; a pixel twice; the rich climates unread; the signature unread)', () => {
+test('PROF2b the law: the day\'s three on distinct witnessed pixels, the same for every reader whatever order they came in; the mountains\' and the deserts\' first, every vein-bearing pixel where they are fewer than three; none on a realm nobody walked; a main source of a tier-6 ore yields it (mutants: the pool\'s order; a pixel twice; the rich climates unread; the main source unread)', () => {
   const ground = (n, climate, region = 21) => Array.from({ length: n }, (_, i) => ({ x: 100 + i, y: 50 + (i % 3), climate, region }));
   const mountains = ground(8, M);
   const a = motherlodeSites(DAY0, mountains), b = motherlodeSites(DAY0, [...mountains].reverse());
@@ -70,10 +70,15 @@ test('PROF2b the law: the day\'s three on distinct witnessed pixels, the same fo
   assert.equal(motherlodeSites(DAY0, []).length, 0);
   assert.equal(motherlodeSites(DAY0, ground(2, CLIMATES.Ocean)).length, 0, 'no veins at sea');
   assert.deepEqual(motherlodeSites(DAY0, ground(2, M)).map((s) => s.k), [0, 1], 'fewer where the ground is fewer');
-  // the ore: a tier-6 signature where the region has one, else one of the three
-  for (let day = DAY0; day < DAY0 + 20; day++) assert.ok(MOTHERLODE_ORES.includes(motherlodeOre(day, 0, 21)));
-  const sentinel = [...Array(62).keys()].find((r) => motherlodeOre(DAY0, 0, r) === 'ore:ebony' && motherlodeOre(DAY0 + 1, 0, r) === 'ore:ebony' && motherlodeOre(DAY0 + 2, 0, r) === 'ore:ebony' && motherlodeOre(DAY0 + 3, 0, r) === 'ore:ebony');
-  assert.ok(sentinel != null, 'a region whose signature is Ebony yields it every day');
+  // the ore: the tier-6 ore its region is a main source of, else one of the three
+  const rolled = new Set();
+  for (let day = DAY0; day < DAY0 + 20; day++) rolled.add(motherlodeOre(day, 0, 21));
+  assert.deepEqual([...rolled].sort(), [...MOTHERLODE_ORES].sort(), 'Anticlere, a main source of none: each of the three');
+  const MORROWIND = regionOfTheatre(4), WAYREST = 23;
+  for (let day = DAY0; day < DAY0 + 4; day++) {
+    assert.equal(motherlodeOre(day, 0, MORROWIND), 'ore:ebony', 'Morrowind, Ebony\'s main source');
+    assert.equal(motherlodeOre(day, 0, WAYREST), 'ore:orichalcum', 'Wayrest, Orichalcum\'s');
+  }
 });
 
 // ─── THE SERVICE ─────────────────────────────────────────────────────────────────────────────────────────────────────
