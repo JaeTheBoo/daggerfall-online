@@ -74,7 +74,10 @@ export function createSwimMovement({ settings, collider }) {
     /** ResetStroke - and the speed modifier off (RemoveSpeedModifier). */
     reset(player) {
       reset();
-      if (player) player.swimSpeedScale = 1;
+      if (player) {
+        player.swimSpeedScale = 1;
+        player.movedByStroke = false;
+      }
     },
 
     /**
@@ -87,6 +90,7 @@ export function createSwimMovement({ settings, collider }) {
       const p = f.player;
       if (!f.anySwimming || f.loadGrace) {
         p.swimSpeedScale = 1;
+        p.movedByStroke = false;
         reset();
         return;
       }
@@ -117,7 +121,9 @@ export function createSwimMovement({ settings, collider }) {
           stroke.next = f.now + STROKE.cooldown / tempo;
         }
       }
-      // ApplyStrokeMotion: speed x 2.65 x tempo x the eased share, a tenth of a second at most per frame
+      // ApplyStrokeMotion: speed x 2.65 x tempo x the eased share, a tenth of a second at most per frame. The motor's
+      // next frame reads whether this one moved the body, as the shadow host's batch then carries that move.
+      p.movedByStroke = false;
       if (stroke.remaining > 0 && stroke.dir) {
         const v = strokeVelocity({
           direction: stroke.dir,
@@ -129,6 +135,7 @@ export function createSwimMovement({ settings, collider }) {
         const dt = Math.min(f.dt, STROKE.maxMoveDelta);
         const col = typeof collider === 'function' ? collider() : collider;
         if (col) strokeMove(col, p, v[0] * dt, v[1] * dt, v[2] * dt); // AUDIT DISC28 MO-3: swept whole, as one Move is
+        p.movedByStroke = !!col;
         stroke.remaining = Math.max(0, stroke.remaining - f.dt);
       }
       if (f.outdoorSwimming) clampAboveSeafloor(p, f);
