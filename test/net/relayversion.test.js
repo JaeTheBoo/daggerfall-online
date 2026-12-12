@@ -35,7 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world382: 'fc6832d41e35fe7f8a496944e450a92c89f64d4356689ba77c6bcf02a23209e6',   // world381's relay that admits an instance of one of Cyrodiil's elite halls; a sea vault's is still refused
+  world383: '6d10a13c7710fd97a225b80b30ffb57b3e1ca34a6e7924d6bba5600bc316ce45',   // world382's relay that admits an instance of one of Cyrodiil's elite halls; a sea vault's is still refused
+  world382: '7cf54dff7356a841a23fa3d151fcf06fc1881c9064ad4757f66244baa5768ecf',   // world381's relay whose bundle's spell effects say whose round lands on the player, for the game server's balance log
   world381: 'd0bb9adab50ae0391b0b620ff14838749eb62c3326c9a583b34a327802091c43',   // world380's relay whose bundle prices an Identify pass with the pricing's options passed through
   world380: 'f9411ea821f04f5a1ecc6e9793c0b4202430f085934fc15e59ac626b23c738c8',   // world379's relay whose bundle finds block names in one table
   world379: '023647c787af697c30188569fa456b41d7803f8228b557d97f1a0c1c32af42d9',   // world378's relay whose wire carries a gift's Shield rule

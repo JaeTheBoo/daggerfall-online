@@ -88,7 +88,7 @@ export const relaySupportsLayoutInstances = (v) => {
  * at its door and turns the player out, so a page keys a hall as an instance only once its relay says this number or
  * later. Until then the hall is the shared room it was.
  */
-export const HALL_INSTANCE_RELAY_MIN = 382;
+export const HALL_INSTANCE_RELAY_MIN = 383;
 /**
  * Does the relay whose welcome said `v` admit an instance of one of Cyrodiil's elite halls?
  * @param {unknown} v the welcome's relay version, `world<N>`

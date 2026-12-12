@@ -285,9 +285,9 @@ test('STANDING the hosts, by source: the door hears the relay\'s word for the wo
 const HALL = { name: 'Elite Ruins of The Hold of Coppering (210,99)', mapTableData: { mapId: Number(wdunRoomKey('210,99').slice('dungeon:m'.length)) } };
 const SEA_VAULT = { name: 'Vault of the Deep', mapTableData: { mapId: seaVaultMapId(723, 240) } };
 
-test('STANDING Cyrodiil\'s elite halls: my own room alone and the leader\'s in a party, as at every dungeon, where the relay admits a hall\'s instance (world382 and later); at an older relay the shared hall; a sea vault never (mutants: the hall shut at every relay; open at an older one; the relay\'s word never heard)', async () => {
-  assert.equal(HALL_INSTANCE_RELAY_MIN, 382);
-  assert.deepEqual(['world381', 'world382', 'world1000', 'world382x', undefined, 382].map(relaySupportsHallInstances), [false, true, true, false, false, false]);
+test('STANDING Cyrodiil\'s elite halls: my own room alone and the leader\'s in a party, as at every dungeon, where the relay admits a hall\'s instance (world383 and later); at an older relay the shared hall; a sea vault never (mutants: the hall shut at every relay; open at an older one; the relay\'s word never heard)', async () => {
+  assert.equal(HALL_INSTANCE_RELAY_MIN, 383);
+  assert.deepEqual(['world382', 'world383', 'world1000', 'world383x', undefined, 383].map(relaySupportsHallInstances), [false, true, true, false, false, false]);
   assert.ok(relaySupportsHallInstances(RELAY_VERSION), 'this relay is one');
   const solo = door();
   const site = solo.d.dungeonSite(HALL);
