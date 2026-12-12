@@ -54,7 +54,7 @@ import { restoreDead, settleKeptDead } from './roomKeep.js';
 import { installRoomMods, foeTexture } from './mods.js';
 import { magicFiles } from './magicFiles.js';
 import { RoomSpells } from './spells.js';
-import { strikeCtx } from './itemSpells.js';
+import { strikeCtx, strikeWords } from './itemSpells.js';
 import { take } from './bucket.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { lingerList } from './seatMagic.js';
@@ -587,21 +587,19 @@ export class RoomFoes {
   }
 
   /**
-   * A blow a seat claims on foe `hit.i`. A melee blow must reach and come no quicker than a swing can, a pair's
-   * flurry quicker than one weapon (seatHands.js). Its damage is rolled here from the seat's own sheet and the
-   * record's right-hand weapon, whose Cast When Strikes spells a hit casts on the foe (itemSpells.js). Any other
-   * kind is refused: the server flies the seat's `shot` itself, and a spell lands from its `cast` frame alone.
-   * Answers the damage that landed, or null, and tells the seat at once in a `blow` frame (`no`, `pz`, `q`, and the
-   * roll's critical strike and backstab, `cr` and `bs`). A swing that names the piece it struck with rolls with that
-   * piece where the record's pack holds it (seatHand.js).
+   * A blow a seat claims on foe `hit.i`: a melee blow that reaches, no quicker than a swing (a pair's flurry quicker,
+   * seatHands.js), rolled from the seat's sheet and the piece the swing names where the record holds it, else the right
+   * hand's (seatHand.js), its Cast When Strikes spells cast on a hit (itemSpells.js). Any other kind is refused: the
+   * server flies a `shot` and lands a `cast` itself. Answers the damage that landed (the damage rolled where the roll
+   * felled the foe: blowOnFelledFoe), or null, told at once in a `blow` frame (`no`, `pz`, `q`, `cr`, `bs`, `ss`).
    * @param {any} seat @param {{ i: number, kind: string, dmg: number, q?: number }} hit
    */
   hit(seat, hit, nowMs = this.nowMs) {
-    const told = { pz: null, noted: null };
+    const told = { pz: null, noted: null, strikeDamages: [] };
     const landed = this._hit(seat, hit, nowMs, told);
     if (told.pz != null) this._dose(hit.xs ? this.rest.get(hit.i) : this.foes[hit.i], seat, told.pz);
     const refused = landed == null ? { no: 1 } : {};
-    seat.send?.({ t: 'blow', i: hit.i, ...(hit.xs ? { xs: 1 } : {}), d: landed ?? 0, ...refused, ...(told.pz != null ? { pz: 1 } : {}), ...(hit.q != null ? { q: hit.q } : {}), ...rollWords(told.noted, landed ?? 0) });
+    seat.send?.({ t: 'blow', i: hit.i, ...(hit.xs ? { xs: 1 } : {}), d: landed ?? 0, ...refused, ...(told.pz != null ? { pz: 1 } : {}), ...(hit.q != null ? { q: hit.q } : {}), ...rollWords(told.noted, landed ?? 0), ...strikeWords(told.strikeDamages) });
     return landed;
   }
 
@@ -612,7 +610,8 @@ export class RoomFoes {
   }
 
   /** The blow itself (hit, above): the damage that landed, or null for one refused. `told.pz` takes the dose it spent,
-   *  and `told.noted` what the roll said of the blow (seatRolls.js rollNotedAsSeat). */
+   *  `told.noted` what the roll said of the blow (seatRolls.js rollNotedAsSeat), and `told.strikeDamages` what each
+   *  of the weapon's strike spells took (itemSpells.js strikeCtx). */
   _hit(seat, hit, nowMs, told) {
     const s = this._seat(seat, nowMs);
     const f = hit.xs ? this.rest.get(hit.i) : this.foes[hit.i];
@@ -626,6 +625,7 @@ export class RoomFoes {
     if (this.spells.magic?.paralysed(seat)) return this._refuse(s);
     let dmg = hit.dmg;
     let weapon = null;
+    let felledByRoll = false;
     if (hit.kind === 'melee') {
       // the swing's own terms, judged against the record: its way, its hand, its technique and that one's reach, read
       // from the piece the swing names where the pack holds it, as a blade drawn since the read carries its own line
@@ -638,12 +638,14 @@ export class RoomFoes {
       weapon = weaponOf(seat.sheet);
       // the piece the swing named, where the record's pack holds it (seatHand.js)
       weapon = handWeapon(seat, hit.hand, weapon);
-      const enchantCtx = strikeCtx(this.spells, seat, f);
+      const enchantCtx = strikeCtx(this.spells, seat, f, told.strikeDamages);
       const onInflictPoison = (_attacker, _target, poison) => (told.pz = poison);
       told.noted = rollNotedAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));
       dmg = told.noted.dmg;
       seatFollowUps(this, seat, f.entity, dmg, weapon, nowMs);
       dmg = swing.weigh(dmg);
+      // the weapon's strike spell or a power's follow-up may have taken the foe's last health inside the roll
+      felledByRoll = f.dead;
     }
     s.landed++;
     this.vitals.spent(seat, 'f', SWING_FATIGUE_COST, nowMs);
@@ -655,12 +657,27 @@ export class RoomFoes {
     if (f.led) f.ledMeleeMs = nowMs;
     // a blow that lands ends the seat's normal concealments, as its page's own blow ends them
     if (dmg > 0) unveil(this, seat, nowMs);
-    return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });
+    const how = { kind: 'melee', weapon };
+    const landed = this._land(f, seat, Math.max(0, dmg), nowMs, how);
+    return felledByRoll ? this.blowOnFelledFoe(seat, f, dmg, nowMs, how) : landed;
   }
 
   _refuse(s) {
     s.refused++;
     return null;
+  }
+
+  /**
+   * A seat's blow or shot whose own roll felled its foe: the weapon's strike spell or a power's follow-up took the last
+   * health first. The blow still connected, as DFU plays a hit whatever its Strikes payload did
+   * (FormulaHelper.CalculateAttackDamage), so its on-hit powers run and its page is told the damage it rolled.
+   * Answers that damage, 0 for a miss. @param {any} seat @param {any} foe the felled foe
+   * @param {number} rolledDamage @param {number} nowMs @param {{ kind: string, weapon?: any }} how as `_land` had it
+   */
+  blowOnFelledFoe(seat, foe, rolledDamage, nowMs, how) {
+    if (!(rolledDamage > 0)) return 0;
+    this.vitals.weaponLanded(seat, nowMs, foe, rolledDamage, how);
+    return rolledDamage;
   }
 
   /**

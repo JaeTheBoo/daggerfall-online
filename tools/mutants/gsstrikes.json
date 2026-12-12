@@ -2,8 +2,8 @@
   {
     "name": "GSSTRIKES-ctx-casts-nothing",
     "file": "game-server/src/itemSpells.js",
-    "old": "      if (record && target === foe.entity) spells.strikeSpell(seat, foe, record);",
-    "new": "      if (record && target === foe.entity) void seat;",
+    "old": "      spells.strikeSpell(seat, foe, record);",
+    "new": "      void seat;",
     "tests": ["test/server/gameserver_strikes.test.js"],
     "note": "A strike's ctx hands the payload no door: the weapon wears and its spell lands nowhere."
   },
@@ -130,8 +130,8 @@
   {
     "name": "GSSTRIKES-shot-always-strikes",
     "file": "game-server/src/shots.js",
-    "old": "enchantCtx: strikes ? strikeCtx(room.spells, seat, foe) : null,",
-    "new": "enchantCtx: strikeCtx(room.spells, seat, foe),",
+    "old": "enchantCtx: strikes ? strikeCtx(room.spells, seat, foe, strikeDamages) : null,",
+    "new": "enchantCtx: strikeCtx(room.spells, seat, foe, strikeDamages),",
     "tests": ["test/server/gameserver_strikes.test.js"],
     "note": "Every shaft casts the rolled bow's spell, held or not."
   },
@@ -278,5 +278,77 @@
     "new": "castOneShot(f, gsRollsFoe(f, _foesFrom) ?",
     "tests": ["test/scenes/gsfoecast_client.test.js"],
     "note": "A server foe's missile at a peer is not drawn."
+  },
+  {
+    "name": "GSSTRIKES-felled-blow-told-a-miss",
+    "file": "game-server/src/foes.js",
+    "old": "    return felledByRoll ? this.blowOnFelledFoe(seat, f, dmg, nowMs, how) : landed;",
+    "new": "    return landed;",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A swing whose own strike spell felled the foe is told the damage it rolled, never a miss."
+  },
+  {
+    "name": "GSSTRIKES-felled-shaft-told-a-miss",
+    "file": "game-server/src/shots.js",
+    "old": "    const verdictDamage = felledByRoll ? room.blowOnFelledFoe(seat, foe, dmg, room.nowMs, ARROW_BLOW) : Math.max(0, health - foe.entity.health);",
+    "new": "    const verdictDamage = Math.max(0, health - foe.entity.health);",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A shaft whose bow's strike spell felled the foe is told the damage it rolled, never a miss."
+  },
+  {
+    "name": "GSSTRIKES-felled-blow-powers-unrun",
+    "file": "game-server/src/foes.js",
+    "old": "    this.vitals.weaponLanded(seat, nowMs, foe, rolledDamage, how);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A blow whose own roll felled the foe still runs the weapon's on-hit powers."
+  },
+  {
+    "name": "GSSTRIKES-strike-damage-uncounted",
+    "file": "game-server/src/itemSpells.js",
+    "old": "      if (taken > 0) strikeDamages.push(taken);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "What each strike spell took is kept for the blow's verdict."
+  },
+  {
+    "name": "GSSTRIKES-swing-strike-numbers-untold",
+    "file": "game-server/src/foes.js",
+    "old": ", ...rollWords(told.noted, landed ?? 0), ...strikeWords(told.strikeDamages) });",
+    "new": ", ...rollWords(told.noted, landed ?? 0) });",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A swing's verdict tells what its strike spells took."
+  },
+  {
+    "name": "GSSTRIKES-shaft-strike-numbers-untold",
+    "file": "game-server/src/shots.js",
+    "old": "    this._verdict(seat, foe, verdictDamage, n, noted, strikeDamages);",
+    "new": "    this._verdict(seat, foe, verdictDamage, n, noted);",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A shaft's verdict tells what its bow's strike spells took."
+  },
+  {
+    "name": "GSSTRIKES-strike-numbers-unread",
+    "file": "src/net/gsWire.js",
+    "old": ", ...(frame.ss != null ? { ss: [...frame.ss] } : {}) };",
+    "new": " };",
+    "tests": ["test/server/gameserver_blowverdict.test.js"],
+    "note": "The page reads a verdict's strike spell numbers."
+  },
+  {
+    "name": "GSSTRIKES-strike-numbers-unchecked",
+    "file": "src/net/gsWire.js",
+    "old": "  if (!strikeDamages(frame.ss)) return null;\n",
+    "new": "",
+    "tests": ["test/server/gameserver_blowverdict.test.js"],
+    "note": "A verdict with a malformed strike spell list is no verdict."
+  },
+  {
+    "name": "GSSTRIKES-strike-numbers-unshown",
+    "file": "src/scenes/gsBlowHost.js",
+    "old": "  for (const strikeDamage of blow.ss ?? []) reportPlayerAttack({ hit: true, damage: Math.round(strikeDamage), target: foe.entity });\n",
+    "new": "",
+    "tests": ["test/scenes/gsblow.test.js"],
+    "note": "The page shows each strike spell's number on the hit numbers."
   }
 ]

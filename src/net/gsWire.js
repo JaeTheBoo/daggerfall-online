@@ -37,6 +37,8 @@ export const GS_FOE_OWNER = 'gs';
 export const GS_FOES_MAX = 4096;
 /** The most damage a blow the server does not roll itself may claim, as the room host holds a peer's blow. */
 export const GS_HIT_DMG_MAX = 10000;
+/** The most strike spells one blow's verdict tells: above the ten enchantments a piece may carry, with room. */
+export const GS_STRIKE_SPELLS_MAX = 16;
 /**
  * The kinds of blow a `hit` frame names. A melee blow is rolled on the server. An arrow and a spell are read so an
  * older client's frame is no bad frame, but the server refuses both: it flies the `shot` and lands the `cast` itself.
@@ -541,18 +543,21 @@ function readGsMaulOn(/** @type {any} */ frame) {
 const castNumber = (/** @type {unknown} */ n) => n == null || (count(n) && /** @type {number} */ (n) <= GS_CAST_N_MAX);
 /** A swing's number on a `hit` and on its verdict: none, or 1 to 65535. */
 const swingNumber = (/** @type {unknown} */ q) => q == null || (count(q) && /** @type {number} */ (q) >= 1 && /** @type {number} */ (q) <= 0xffff);
+/** A verdict's strike spells' damage (`ss`): none, or up to GS_STRIKE_SPELLS_MAX numbers, each above 0 and at most GS_HIT_DMG_MAX. */
+const strikeDamages = (/** @type {unknown} */ ss) =>
+  ss == null || (Array.isArray(ss) && ss.length >= 1 && ss.length <= GS_STRIKE_SPELLS_MAX && ss.every((damage) => finite(damage) && damage > 0 && damage <= GS_HIT_DMG_MAX));
 
 /**
- * The server's verdict on this player's blow, as the client takes it: the foe `i` (`xs`: a rest's encounter), `d`
- * the damage that reached its health (0 a miss), `no` a blow refused, `pz` the blade's dose spent on it, and `q`
- * the number the client's `hit` carried, or `sh` the number of the `shot` whose shaft it was, or `sp` the number of
- * the `cast` whose spell landed. A blow's roll may say `cr`, its critical strike, and `bs`, its backstab. Null for
- * anything malformed.
- * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, sp: number|null, xs?: true, cr?: true, bs?: true }|null}
+ * The server's verdict on this player's blow: the foe `i` (`xs`: a rest's encounter), `d` the damage that reached its
+ * health (0 a miss; the damage rolled where the blow's own strike spell felled the foe), `no` a blow refused, `pz` the
+ * blade's dose spent, and `q` the `hit`'s number, `sh` the `shot`'s or `sp` the `cast`'s. The roll may say `cr`, its
+ * critical strike, `bs`, its backstab, and `ss` what each of the weapon's strike spells took. Null for anything malformed.
+ * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, sp: number|null, xs?: true, cr?: true, bs?: true, ss?: number[] }|null}
  */
 export function readGsBlow(/** @type {any} */ frame) {
   if (!frame || !servedFoe(frame) || !swingNumber(frame.q) || !swingNumber(frame.sh) || !castNumber(frame.sp) || !(finite(frame.d) && frame.d >= 0)) return null;
-  const said = { ...(frame.cr === 1 ? { cr: /** @type {true} */ (true) } : {}), ...(frame.bs === 1 ? { bs: /** @type {true} */ (true) } : {}) };
+  if (!strikeDamages(frame.ss)) return null;
+  const said = { ...(frame.cr === 1 ? { cr: /** @type {true} */ (true) } : {}), ...(frame.bs === 1 ? { bs: /** @type {true} */ (true) } : {}), ...(frame.ss != null ? { ss: [...frame.ss] } : {}) };
   return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...said };
 }
 
