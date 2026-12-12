@@ -12,8 +12,8 @@
 import '../modsOff.js';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { installLoreWorld, arena2Bytes, NO_ARENA2 } from '../loreWorld.mjs';
 
 import {
   townBookId, townBookOf, discoverBuilding, discoveredBuildings, getDiscoveredBuilding, setLastLockpickAttempt, getLastLockpickAttempt,
@@ -147,24 +147,15 @@ test('BAY-LEFT-MAPS C7 ONE KEY-MAKER: every host and module that writes or reads
 
 // ── ON THE PLAYER'S DATA ──────────────────────────────────────────────────────────────────────────────────────────
 
-const ARENA2 = process.env.ARENA2_PATH ?? '';
-const HAS = !!ARENA2 && ['MAPS.BSA', 'ART_PAL.COL', 'TAMRIEL2.IMG', 'TMAP00I0.IMG', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 
-test('BAY-LEFT-MAPS C7 on the player\'s data: the registry\'s 907 listed places past the Bay stand on 907 books (lane C\'s p6 and lane E: 296 before, the Imperial City\'s 625 slices on 14), and every one of MAPS.BSA\'s towns keeps its book byte for byte', { skip: !HAS && 'no ARENA2_PATH' }, async () => {
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
-  const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
+test('BAY-LEFT-MAPS C7 on the player\'s data and the lore land: the registry\'s 914 listed places past the Bay stand on 914 books (303 under a region and a name alone, the Imperial City\'s 624 slices on 13), and every one of MAPS.BSA\'s towns keeps its book byte for byte', { skip: NO_ARENA2 }, async () => {
   const { MapsFile } = await import('../../src/formats/mapsFile.js');
   const { arenaTemplates, arenaTemplateOf } = await import('../../src/world/arenaLocations.js');
   const { arenaPixels } = await import('../../src/world/arenaPlaces.js');
   const { pastBayPlaceRows, PAST_BAY_SOURCE } = await import('../../src/world/pastBayRows.js');
   const { createWorldPlaces } = await import('../../src/world/worldWide/worldPlaces.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the freeware's fit
-  const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
+  await installLoreWorld();
+  const maps = new MapsFile(); maps.load(arena2Bytes('MAPS.BSA'), arena2Bytes('CLIMATE.PAK'), arena2Bytes('POLITIC.PAK'));
   const rows = [];
   let bay = 0;
   for (let r = 0; r < maps.regionCount; r++) {
@@ -187,5 +178,5 @@ test('BAY-LEFT-MAPS C7 on the player\'s data: the registry\'s 907 listed places 
     old.add(`${region}:${p.name}`);
     books.add(townBookId(region, p.name, p.mapId));
   }
-  assert.deepEqual([tesa.length, old.size, books.size], [909, 298, 909]);   // PIN MOVED (AUDIT FB1029g P1): Alinor's and Torval's sea slices, each a place and a book
+  assert.deepEqual([tesa.length, old.size, books.size], [914, 303, 914]);   // Arena's 288 places and the capitals' slices, each a place and a book
 });

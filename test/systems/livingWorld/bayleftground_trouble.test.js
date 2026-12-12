@@ -6,8 +6,8 @@
 // zone's and the roll is the climate's, roll for roll.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { installLoreWorld, arena2Bytes as bytes, NO_ARENA2 } from '../../loreWorld.mjs';
 import { livingMap, partiesOver } from '../../lwRoads.mjs';
 import { troubleOf } from '../../../src/systems/livingWorld/trouble.js';
 import { troubleFoesOf } from '../../../src/scenes/livingWorld/troubleFoes.js';
@@ -81,17 +81,10 @@ test('BAY-LEFT-GROUND D2 the world host wires its trouble world to the composed 
   assert.match(w, /const livingTroubleWorld = \{\n\s+climateAt: \(px, py\) => maps\.getClimateIndex\(px, py\),\n\s+foesOf: troubleFoesOf\(\{ faunaAt: \(x, y\) => maps\.getFaunaBand\?\.\(x, y\) \}\),/);
 });
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-test('BAY-LEFT-GROUND D2 with ARENA2: on the player\'s own trace and the composed maps, a caravan beset in Black Marsh, Skyrim, Elsweyr or Morrowind meets the zone\'s wild - none of the Bay\'s Orcs and Centaurs (the audit\'s probe, lane D p2)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+test('BAY-LEFT-GROUND D2 with ARENA2: on the lore land and the composed maps, a caravan beset in Black Marsh, Skyrim, Elsweyr or Morrowind meets the zone\'s wild - none of the Bay\'s Orcs and Centaurs (the audit\'s probe, lane D p2)', { skip: NO_ARENA2 }, async () => {
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
   const { groundMaps } = await import('../../../src/world/tamriel/tamrielGround.js');
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
   groundMaps(maps);
   maps.getFaunaBand = faunaBandAt;   // as the world host composes it
@@ -99,8 +92,8 @@ test('BAY-LEFT-GROUND D2 with ARENA2: on the player\'s own trace and the compose
   try {
     const foesOf = troubleFoesOf({ faunaAt: (x, y) => maps.getFaunaBand?.(x, y) });
     const ORC_CENTAUR = new Set([7, 8, 12, 21, 24]);   // Orc, Centaur, Orc Sergeant, Orc Shaman, Orc Warlord - the Bay's woodlands and mountains (ENEMY_BASICS)
-    for (const [name, px, py] of [['Helstrom', 3355, 1108], ['Whiterun', 1891, -202], ['Torval', 1922, 1705], ['Mournhold', 3293, 550]]) {
-      const c = maps.getClimateIndex(px, py), band = maps.getFaunaBand(px, py);
+    for (const name of ['Helstrom', 'Whiterun', 'Torval', 'Mournhold']) {
+      const [px, py] = pixelOf(name), c = maps.getClimateIndex(px, py), band = maps.getFaunaBand(px, py);
       assert.ok(band, `${name}: a zone's band`);
       const got = SEEDS.map((s) => foesOf(query(s, c, px, py)));
       assert.deepEqual(got, SEEDS.map((s) => direct(s, c, px, py, band)), `${name}: the zone's own roll`);

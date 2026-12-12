@@ -8,8 +8,8 @@
 // ladder's whole spend counted, and a plan with no road the straight walk it is.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { installLoreWorld, arena2Bytes as bytes, NO_ARENA2 } from '../../loreWorld.mjs';
 
 import { planRoute, searchByRoad, routeGround, ROUTE_COST, BEYOND_MAX_EXPANSIONS, BEYOND_MARGIN, BY_ROAD_GREED, BY_ROAD_SEEK, ROUTE_MAX_EXPANSIONS, ROAD_END_SLACK, ROAD_PIECE_CAP } from '../../../src/systems/travel/travelRoute.js';
 import { MAP_W, MAP_H, DIR } from '../../../src/world/road/roadNetwork.js';
@@ -202,31 +202,25 @@ test('ROAD-BEYOND the Bay\'s own plans are the Bay\'s: both ends on the table, n
   assert.match(src, /if \(past && beyond && ends\?\.strict && \(!sea \|\| \(sea\.start === 'land' && sea\.goal !== 'sea'\)\)\) \{/);
 });
 
-// ── WITH ARENA2: the freeware's own Tamriel ─────────────────────
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-test('ROAD-BEYOND on the freeware\'s Tamriel, the host\'s own ground: the Imperial City to Bruma is a way round Lake Rumare (it was none - the box stopped at the city\'s row), Bruma to Leyawiin a way across Cyrodiil (none after seven seconds), each within the spend', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+// ── WITH ARENA2: the lore land ─────────────────────
+test('ROAD-BEYOND on the lore land, the host\'s own ground: the Imperial City to Bruma is a way round Lake Rumare (it was none - the box stopped at the city\'s row), Bruma to Leyawiin a way across Cyrodiil (none after seven seconds), each within the spend', { skip: NO_ARENA2 }, async () => {
   const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../../src/world/tamriel/tamrielFrame.js');
-  const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
+  const { arenaPixels } = await import('../../../src/world/arenaPlaces.js');
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
   const { groundWoods, groundClimateIndex } = await import('../../../src/world/tamriel/tamrielGround.js');
   const { WATER_BYTE } = await import('../../../src/world/roadsProducer.js');
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the freeware's fit (test/ui/tamriel4.test.js)
+  const { woods: w } = await installLoreWorld();
   try {
-    const w = new WoodsFile(); w.load(bytes('WOODS.WLD'));
     const woods = groundWoods(w);
     const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
     const climate = groundClimateIndex(maps.getClimateIndex.bind(maps));
     // scenes/world.js tvRouteGround: the ground's height, the Bay's water, and past it the composed ground's (tvWater)
     const tvWater = (x, y) => woods.getHeightMapValue(x, y) <= WATER_BYTE;
     const rg = routeGround(climate, (x, y) => woods.getHeightMapValue(x, y), WATER_BYTE, MAP_W, MAP_H, (x, y) => !tvWater(x, y));
-    const IC = { x: 2069, y: 658 }, BRUMA = { x: 2046, y: 325 }, LEYAWIIN = { x: 2511, y: 1224 };   // world/arenaPlaces.js arenaPixels at the fit
+    // the places where world/arenaPlaces.js stands them on the lore land
+    const at = (name) => { const p = arenaPixels().stood.find((q) => q.name === name); assert.ok(p, name); return { x: p.bx, y: p.by }; };
+    const IC = at('Imperial City'), BRUMA = at('Bruma'), LEYAWIIN = at('Leyawiin');
     for (const [a, b, label] of [[IC, BRUMA, 'the Imperial City to Bruma'], [BRUMA, LEYAWIIN, 'Bruma to Leyawiin']]) {
       const tally = { n: 0 };
       const r = planRoute(a, b, { ...rg, tally });

@@ -2,11 +2,11 @@
 // THE BAY: the build past the Bay (P1), the world's nearest town wired where the rise and /unstuck read it (P2, P3), the
 // living world on both sides of the Bay's edge (P7), the lanes past the Bay at their own reach and scale (P7), the gates'
 // lanes (P7), the trace's door (P9) and Arena's nearest port (K15) - each lifted off its host and run, or run over the
-// freeware's own world where the law reads it.
+// lore land where the law reads it.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 import { createWorldPlaces } from '../../src/world/worldWide/worldPlaces.js';
 import { createLivingLanes } from '../../src/scenes/livingWorld/livingLanes.js';
 import { livingSide, LIVING_SIDES } from '../../src/scenes/livingWorld/livingIndex.js';   // PIN MOVED (WW7-7): P7's livingRoams lifted
@@ -20,9 +20,6 @@ import { LOCATION_TYPES, DUNGEON_TYPES } from '../../src/formats/mapsFile.js';
 import { CLIMATES, regionOfTheatre } from '../../src/formats/mapsTables.js';
 import { NATIVE_PIXEL } from '../../src/systems/seaRaiders.js';
 
-const ARENA2 = process.env.ARENA2_PATH ?? '';
-const HAVE = !!ARENA2 && existsSync(join(ARENA2, 'MAPS.BSA'));
-const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const W = rd('src/scenes/world.js');
 const STAND = rd('src/scenes/spawnStandHost.js');   // PIN MOVED (HOST-SPLIT, SPAWN-WORLD 2026-10-26): _locationToBuild left world.js, its live names read through `host`
@@ -112,20 +109,14 @@ test('AUDIT TESA II P7 A WAY PAST THE BAY KEEPS OFF THE BAY\'S RECTANGLE: the Ba
   }
 });
 
-test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the freeware\'s world, at the picture\'s scale: between the world\'s ports (the places past the Bay registered), 30 of the 31 lanes find a way (PIN MOVED, FIELD BUGS 2026-10-28b COAST-PORT: 19 of 21 before the seven coast ports), each in a second\'s tenth; every leg on the world\'s lane water at the Bay\'s scale, none in the Bay\'s rectangle nor on a lake (mutants: the corner cut; the leg unasked; the lakes the sea; the Bay\'s rectangle sailed)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const { WoodsFile } = await import('../../src/formats/woodsFile.js');
+test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the lore land, at the picture\'s scale: between the world\'s ports (the places past the Bay registered), 30 of the 31 lanes find a way (PIN MOVED, FIELD BUGS 2026-10-28b COAST-PORT: 19 of 21 before the seven coast ports), each in a second\'s tenth; every leg on the world\'s lane water at the Bay\'s scale, none in the Bay\'s rectangle nor on a lake (mutants: the corner cut; the leg unasked; the lakes the sea; the Bay\'s rectangle sailed)', { skip: NO_ARENA2 }, async () => {
   const { groundWoods, tamrielClimateAt } = await import('../../src/world/tamriel/tamrielGround.js');
   const { isWaterPixel } = await import('../../src/ui/overworldModel.js');
   const { createWorldPorts } = await import('../../src/world/worldWide/worldPorts.js');
   const { arenaPixels, pastBayLakeAt, pictureLakes } = await import('../../src/world/arenaPlaces.js');
   const { arenaPlaceId, ARENA_TEMPLATE_KINDS } = await import('../../src/world/arenaLocations.js');
   const { tamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
-  const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
+  const { woods } = await installLoreWorld();
   const ground = groundWoods(woods);
   const water = (x, y) => isWaterPixel(tamrielClimateAt(x, y), ground.getHeightMapValue(x, y));
   const lw = worldLaneWater({ bayOpen: () => false, water, climateAt: (x, y) => tamrielClimateAt(x, y), beyond: () => true });
@@ -133,9 +124,9 @@ test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the freeware\'s world, 
   places.register('tesa', arenaPixels().stood.map((p) => ({ mapId: arenaPlaceId(p), name: p.name, px: p.bx, py: p.by, type: ARENA_TEMPLATE_KINDS[p.kind].type, port: !!p.port })));
   const ports = createWorldPorts({ places, openSea: (x, y) => water(x, y) && !pastBayLakeAt(x, y) });
   const lanes = laneNetwork(ports.list(), lw.open, BEYOND_LANE_MAX_PX, true);   // PIN MOVED (SEA-SQUARE): the host's roomiest roadsteads
-  assert.equal(ports.list().length, 35);   // PIN MOVED (COAST-PORT): 28, and the seven places the sea bears on
+  assert.equal(ports.list().length, 50);   // every port the lore land stands has a roadstead
   assert.ok(ports.list().every((p) => p.region === regionOfTheatre(p.theatre) && p.region >= 62), 'a port\'s region its province\'s (WW-R)');
-  assert.equal(lanes.length, 31);
+  assert.equal(lanes.length, 55);
   const t0 = performance.now();
   const ways = lanes.map((l) => beyondLaneWay(l, lw.openNative));
   const ms = performance.now() - t0;

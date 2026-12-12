@@ -45,6 +45,7 @@ import { pictureToBay, setTamrielFit } from '../../../src/world/tamriel/tamrielF
 import { setTamrielTrace } from '../../../src/world/tamriel/tamrielLand.js';
 import { fakeRooms, fakeRoom } from '../../fakeRoom.mjs';
 import { d1 } from '../../accountDb.mjs';
+import { installLoreWorld } from '../../loreWorld.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH ?? '';
 const HAVE = !!ARENA2 && existsSync(join(ARENA2, 'MAPS.BSA'));
@@ -362,10 +363,8 @@ test('KETCH-EVERYWHERE THE MAPS: the held map reads the host\'s every station\'s
 
 // ─── the freeware: the stations' cities, and the page ─────────────────────────────────────────
 
-test('KETCH-EVERYWHERE (ARENA2) EACH STATION OVER ITS CROWN\'S SEAT: on the freeware the Bay\'s two crown stations are Daggerfall\'s and Sentinel\'s own MAPS.BSA rows, and every province\'s seat past the Bay stands in its own province on the trace; each anchor-lift\'s pixel (KT_STATION off the city\'s middle) the pixel east of it, its province\'s own dry land with no place on it; and the page frames a station\'s ship where she can be seen - Skyrim\'s at Solitude, Hammerfell\'s at Sentinel - says her words in her province, rings her on the map and boards her own voyage (mutants: the station\'s pixel; the reach; the page\'s province unasked; Sentinel\'s row)', { skip: HAVE ? false : 'ARENA2_PATH not set', timeout: 300_000 }, async () => {
+test('KETCH-EVERYWHERE (ARENA2) EACH STATION OVER ITS CROWN\'S SEAT: on the freeware the Bay\'s two crown stations are Daggerfall\'s and Sentinel\'s own MAPS.BSA rows, and every province\'s seat past the Bay stands in its own province on the lore land; each anchor-lift\'s pixel (KT_STATION off the city\'s middle) the pixel east of it, its province\'s own dry land with no place on it; and the page frames a station\'s ship where she can be seen - Skyrim\'s at Solitude, Hammerfell\'s at Sentinel - says her words in her province, rings her on the map and boards her own voyage (mutants: the station\'s pixel; the reach; the page\'s province unasked; Sentinel\'s row)', { skip: HAVE ? false : 'ARENA2_PATH not set', timeout: 300_000 }, async () => {
   const bytes = (f) => new Uint8Array(readFileSync(join(ARENA2, f)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { groundWoods, tamrielClimateAt, dropGroundCache } = await import('../../../src/world/tamriel/tamrielGround.js');
   const { gateSeaPixel } = await import('../../../src/systems/gate/gateSite.js');
@@ -377,9 +376,7 @@ test('KETCH-EVERYWHERE (ARENA2) EACH STATION OVER ITS CROWN\'S SEAT: on the free
   const { MapsFile, longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
   const { spawnedLocationCentreLocal } = await import('../../../src/world/spawnedDungeons.js');
   const { kingdomOf } = await import('../../../src/net/kingdomLaw.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (f) => bytes(f), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   setArenaStanding(true);
   try {
     const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
