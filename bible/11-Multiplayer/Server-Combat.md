@@ -3557,8 +3557,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   stays.
 - **A read refused late.** A seat whose read is still coming is told it gets a bonus (`lb`). Should that read be
   refused, the seat gets none while it stays, and its window shows the client's own roll.
-- **A free batch.** A batch the client calls free (a levitation, a climb) is held to `FREE_M_PER_S` and the walls,
-  not to the motor, and the loot trusts it at once. So a client may cross open ground to a pile at that speed.
+- **A free batch.** A batch the client calls free (a levitation, a climb, a swim stroke) is held to `FREE_M_PER_S` and the walls,
+  not to the motor, and the loot trusts it at once. So a client may cross open ground to a pile at that speed. The
+  server did not step it, so it does not know whether the body crouched or swam: the walls are judged at a crouched
+  body's chest, and a ceiling such a body passes under stops nothing.
 - **A take, then a leave.** A take followed by a leave within one round trip loses the piece. The server granted
   it and the service holds its record, but the client's take lapsed, so no pack holds it. The grants' refill does
   not give it back: it is for a piece a save showed before its grant came. A granted piece no save shows is let go

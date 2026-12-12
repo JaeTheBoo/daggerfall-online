@@ -9,6 +9,9 @@ import { JUMP_SPELL_MULTIPLIER } from '../../src/systems/skills.js';
 import { trs } from '../../src/world/mat4.js';
 import { setPracticeHome, setPracticeServed, servedCounts } from '../../src/systems/practiceDoor.js';
 import { SKILLS } from '../../src/systems/skills.js';
+import { MovementShadow } from '../../game-server/src/shadow.js';
+import { readInputBatch } from '../../src/net/gsWire.js';
+import { createSwimMovement } from '../../src/scenes/deepWater/deepWatersSwimMove.js';
 
 const DUNGEON = 'dungeon:m123';
 const STATS = { speed: 50, running: 30, swimming: 30 };
@@ -202,7 +205,7 @@ test('client host: the hello claims the jump boost without a Jump spell, and a b
   assert.equal(unmodelled(motor, { ...held, jump: 2 }), true, 'a Jump spell');
 });
 
-test('client host: a flight, a push, a slow fall, water walking and a fast swim are movement the server does not model', () => {
+test('client host: a flight, a push, a slow fall, water walking, a fast swim and a swim stroke are movement the server does not model', () => {
   const ways = [
     (m) => { m.techFlight = {}; },
     (m) => { m._pkLeap = {}; },
@@ -211,6 +214,7 @@ test('client host: a flight, a push, a slow fall, water walking and a fast swim 
     (m) => { m.slowFalling = true; },
     (m) => { m.waterWalking = true; m.waterSurfaceY = 1; },
     (m) => { m.swimming = true; m.swimSpeedScale = 1.5; },
+    (m) => { m.movedByStroke = true; },
   ];
   for (const [i, way] of ways.entries()) {
     const motor = new PlayerMotor(floor(), STATS);
@@ -231,4 +235,41 @@ test('client host: a record the server read after the welcome says the stats its
   h.hear({ t: 'stats', stats: { speed: 95, running: 30, swimming: 30 } });
   h.tick(WALK, 100);
   assert.equal(h.ins().at(-1).free, false, "within the record's");
+});
+
+/** A frame of a 60 Hz page, in milliseconds and in seconds. */
+const FRAME_MS = 1000 / 60;
+const FRAME_S = 1 / 60;
+/** How far under the surface the capsule's middle must be to swim, as the dungeon host has it. */
+const SWIM_DEPTH = 50 * 0.025 - 0.95;
+
+test('client host: a swim stroke goes free, so the server that replays the motor raises no flag on a swimmer who strokes (mutant: the stroke kept off the unmodelled list)', async () => {
+  const surface = 3;
+  const host = await hosted();
+  const motor = host.motor;
+  const flags = [];
+  const shadow = new MovementShadow({ level: { collider: floor(), waterSurfaceYAt: () => surface }, stats: STATS, report: (flag) => flags.push(flag.why) });
+  const stroke = createSwimMovement({ settings: () => ({ swimSpeedMultiplier: 1, enableSwimStroke: true }), collider: () => motor.collider });
+  const swimmer = { fatigue: 6400, stats: { strength: 50, endurance: 50 } };
+  let heard = 0;
+  let serverNow = 0;
+  for (let frame = 0; frame < 300; frame++) {
+    // the dungeon host's order: the water before the motor, the stroke after it
+    motor.waterSurfaceY = surface;
+    motor.isPlayerSwimming = motor.swimming = motor.pos[1] + motor.height / 2 + SWIM_DEPTH < surface;
+    const run = Math.floor(frame / 30) % 2 === 1;
+    host.tick({ ...WALK, run }, FRAME_MS);
+    stroke.update({
+      now: frame * FRAME_S, dt: FRAME_S, player: motor, entity: swimmer, anySwimming: motor.swimming, outdoorSwimming: false, loadGrace: false,
+      input: { ...WALK, up: false, down: false, run }, yaw: 0, pitch: 0, lookDir: [0, 0, 1], cameraY: 0, oceanY: null, seafloorY: () => null,
+    });
+    for (const batch of host.ins().slice(heard)) shadow.push(readInputBatch(batch));
+    heard = host.ins().length;
+    shadow.step((serverNow += FRAME_MS));
+  }
+  assert.ok(swimmer.fatigue <= 6400 - 4 * 160, 'the swimmer stroked at least four times');
+  assert.ok(motor.pos[2] > 10, `and swam on: ${motor.pos[2].toFixed(2)} m`);
+  assert.deepEqual(flags, [], 'no stroke stood the page ahead of the replay');
+  assert.ok(shadow.free > 0, 'the stroke went free');
+  assert.ok(shadow.judged >= host.ins().length / 3, `and the swim between strokes was replayed: ${shadow.judged} of ${host.ins().length}`);
 });

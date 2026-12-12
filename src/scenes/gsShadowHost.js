@@ -60,13 +60,14 @@ export const jumpBase = (motor) => (motor.jumpBoost ? motor.jumpBoost() - (motor
  * Movement the server does not model yet, which it holds only to a speed and the walls. A PvP cap
  * is not here: it only slows a body, and the server flags only a client ahead of it. `held` is the
  * stats the server runs this body on: a buff past them is movement it cannot replay either. A
- * flight or a push keeps a speed the server's body never had, and a slow fall or a Jump spell
- * moves the body as the server's does not.
+ * flight or a push keeps a speed the server's body never had, a slow fall or a Jump spell moves
+ * the body as the server's does not, and a swim stroke moves it outside the motor's step.
  */
 export function unmodelled(motor, held = null) {
   const stats = motor.stats;
   return !!(motor.onWall || motor._pkMove || motor.levitating || motor.riding || motor.climb?.isClimbing
     || motor.techFlight || motor._pkLeap || motor._pushX || motor._pushZ || motor.slowFalling || motor.enhancedJumping?.()
+    || motor.movedByStroke
     || (motor.waterWalking && motor.waterSurfaceY != null) || (motor.swimming && motor.swimSpeedScale > 1)
     || timeScale() !== 1 || runSpeedMult() !== 1 || footSpeedMult() !== 1 || flySpeedMult() !== 1
     || (held && (stats.speed > held.speed || stats.running > held.running || stats.swimming > held.swimming))

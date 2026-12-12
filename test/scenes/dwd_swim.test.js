@@ -577,7 +577,29 @@ test('DW-D: the swim stroke - Run\'s edge spends max(24, ceil(MaxFatigue x 0.025
   near(big.moved[2], csSwim(csWalk(50) * 4, 30) * 2.65 * tempo * 1 * 0.1, 1e-9, 'a 0.5 s frame: the first sample at full share, 0.1 s of it');
 });
 
-test('DW-D: ClampAboveRenderedSeafloor - the centre 0.18 over the swimmable floor; else over a distance-field pixel\'s own terrain when that is 2.5 m or less up (mutants: the clearance, the cap)', () => {
+test('the stroke marks each frame it moved the body, and only those: a game server that replays the motor is told so (mutants: the mark left up after the stroke, the mark kept on leaving the water)', () => {
+  const rig = strokeRig();
+  rig.step();
+  assert.equal(rig.player.movedByStroke, false, 'a swim with no stroke moves only by the motor');
+  rig.step({ input: { run: true } });
+  const pressedAt = rig.now;
+  assert.equal(rig.player.movedByStroke, true, 'the press strokes this frame');
+  const framesOfStroke = Math.ceil(STROKE.duration / DT);
+  for (let frame = 1; frame < framesOfStroke; frame++) rig.step({ input: { run: true } });
+  assert.equal(rig.player.movedByStroke, true, "the stroke's last frame still moved the body");
+  rig.step({ input: { run: true } });
+  assert.equal(rig.player.movedByStroke, false, 'the frame after the stroke ends moves nothing of its own');
+  while (rig.now + DT < pressedAt + STROKE.cooldown) rig.step({ input: { run: true } });
+  rig.step({ input: { run: false } });
+  assert.equal(rig.player.movedByStroke, true, 'the release strokes again');
+  rig.step({ anySwimming: false });
+  assert.equal(rig.player.movedByStroke, false, 'out of the water the mark is down');
+  rig.step({ input: { run: true } });
+  rig.ctl.reset(rig.player);
+  assert.equal(rig.player.movedByStroke, false, 'and a reset takes it down');
+});
+
+test('DW-D: ClampAboveRenderedSeafloor -the centre 0.18 over the swimmable floor; else over a distance-field pixel\'s own terrain when that is 2.5 m or less up (mutants: the clearance, the cap)', () => {
   const p = { pos: [0, 9, 0], height: 0.3 };
   clampAboveSeafloor(p, { seafloorY: () => 10, vanillaGroundY: () => null });
   near(p.pos[1] + 0.15, 10.18, 1e-12, 'lifted to the floor + 0.18');
