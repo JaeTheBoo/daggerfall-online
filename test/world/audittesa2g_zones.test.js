@@ -1,16 +1,16 @@
 // AUDIT TESA II (lane G) - the zones past the Bay: Vvardenfell's lowland hearts about Red Mountain's own summit and the
 // Grazelands (G6, L25); a zone's border bending through the trace's province border (J4). Where ARENA2_PATH names the data,
-// on the player's own trace. bible/03-World/Tamriel-Biomes.md.
+// on the lore land over the player's own Bay. bible/03-World/Tamriel-Biomes.md.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 import {
   BIOMES, BIOME_WANDER, CITY_GROUND, biomeAtPicture, heartsAnchor, standSeeds, wanderPoint,
 } from '../../src/world/tamriel/tamrielBiomes.js';
 import { MOUNTAIN_RANGES } from '../../src/world/tamriel/tamrielGeography.js';
 import { setTamrielTrace, provinceKeyAt } from '../../src/world/tamriel/tamrielLand.js';
-import { setTamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
+import { setTamrielFit, PICTURE_W, PICTURE_H } from '../../src/world/tamriel/tamrielFrame.js';
 import { namedSummit, RELIEF_SCALE } from '../../src/world/tamriel/tamrielRelief.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 
@@ -98,15 +98,8 @@ test('AUDIT TESA II J4: a zone\'s province is read at the wandered point - near 
   } finally { setTamrielTrace(null); }
 });
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
-test('AUDIT TESA II with ARENA2: on the player\'s own trace Red Mountain stands ringed by the Ashlands (where it stood ringed by the Bitter Coast\'s swamp and Stonefalls, none of the Ashlands), the Grazelands north-east of it; and the jungle\'s edge runs straight along a province border for no more than 4 picture units (it ran 7 - 89 km at x 214)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const fetchBytes = async (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const pal = new DFPalette(); pal.load(await fetchBytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes, palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+test('AUDIT TESA II with ARENA2: on the lore land Red Mountain stands ringed by the Ashlands (where it stood ringed by the Bitter Coast\'s swamp and Stonefalls, none of the Ashlands), the Grazelands north-east of it; and the jungle\'s edge runs straight along a province border for no more than 4 picture units (it ran 7 - 89 km at x 214)', { skip: NO_ARENA2 }, async () => {
+  await installLoreWorld();
   try {
     const s = namedSummit('Morrowind', 'Red Mountain', RED.pts);
     const red = [], ring = new Map();
@@ -127,9 +120,9 @@ test('AUDIT TESA II with ARENA2: on the player\'s own trace Red Mountain stands 
     const at = (x, y) => { const k = provinceKeyAt(x + 0.5, y + 0.5); return k ? { k, j: !!biomeAtPicture(k, x + 0.5, y + 0.5)?.jungle } : null; };
     let longest = 0;
     for (const vertical of [true, false]) {
-      for (let a = 1; a < (vertical ? 320 : 200); a++) {
+      for (let a = 1; a < (vertical ? PICTURE_W : PICTURE_H); a++) {
         let run = 0;
-        for (let b = 0; b < (vertical ? 200 : 320); b++) {
+        for (let b = 0; b < (vertical ? PICTURE_H : PICTURE_W); b++) {
           const p = vertical ? at(a - 1, b) : at(b, a - 1), q = vertical ? at(a, b) : at(b, a);
           run = p && q && p.k !== q.k && p.j !== q.j ? run + 1 : 0;
           longest = Math.max(longest, run);

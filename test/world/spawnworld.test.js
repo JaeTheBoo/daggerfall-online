@@ -5,8 +5,8 @@
 // Bay - the same roll, density, gates, clocks and tier - never on a place, their map ids in a world lane like the halls' (in DFU's 12 bits - the halls' high 4 bits are the Abyss Dungeons' salts' too).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { arena2Bytes, installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 import { createSpawnGroundPlace } from '../../src/world/spawnGroundPlace.js';
@@ -227,15 +227,11 @@ test('SPAWN-WORLD by source: the host hands the place law to the ground\'s and t
   assert.match(w, /: !provinceQuestPlaces\.placeOnPixel\(x, y\) && !spawnsDungeon\(_spawnSalt, x, y\)\)/, 'a board\'s pack never on a spawn past the Bay');
 });
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK', 'WOODS.WLD', 'TMAP00I0.IMG', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
-test('SPAWN-WORLD with ARENA2: over the player\'s own maps, trace and woods, a spawn past the Bay stands as densely as the Bay\'s - the same share of the dry land no place takes, the same Elite share - its template the game\'s, its region and climate its province\'s', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
+test('SPAWN-WORLD with ARENA2: over the player\'s own maps and woods on the lore land, a spawn past the Bay stands as densely as the Bay\'s - the same share of the dry land no place takes, the same Elite share - its template the game\'s, its region and climate its province\'s', { skip: NO_ARENA2 }, async () => {
+  const bytes = arena2Bytes;
   const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
-  const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
-  const { MapsFile, getWorldClimateSettings } = await import('../../src/formats/mapsFile.js');
+  const { setTamrielFit, tamrielFrameInBay } = await import('../../src/world/tamriel/tamrielFrame.js');
+  const { getWorldClimateSettings } = await import('../../src/formats/mapsFile.js');
   const { WoodsFile } = await import('../../src/formats/woodsFile.js');
   const { groundMaps, groundWoods } = await import('../../src/world/tamriel/tamrielGround.js');
   const { createSpawnGround, spawnTemplates } = await import('../../src/world/spawnedDungeons.js');
@@ -244,11 +240,8 @@ test('SPAWN-WORLD with ARENA2: over the player\'s own maps, trace and woods, a s
   const { capitalOnPixel } = await import('../../src/world/tamrielCapitals.js');
   const { isWaterPixel } = await import('../../src/ui/overworldModel.js');
   const { theatreAt } = await import('../../src/world/worldWide/worldGrid.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  const { maps } = await installLoreWorld();
   try {
-    const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
     groundMaps(maps);
     const raw = new WoodsFile(); raw.load(bytes('WOODS.WLD'));
     const woods = groundWoods(raw);
@@ -264,7 +257,9 @@ test('SPAWN-WORLD with ARENA2: over the player\'s own maps, trace and woods, a s
     const L = createSpawnGroundPlace({ maps, online: true, etherSea: false, plateauDry: ground, terrainGen: { roads: () => null }, cloneAt: host, spawnGone: () => false, placeAt: place });
     const held = new Set(rows.map((l) => (l.mapTableData.mapId >>> 0) & 0xfffff));
     let seed = 12345;
-    const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
+    // the product in 32 bits: a float's drops its low bits and the stream falls into a cycle some 6000 draws long, so a
+    // sample past the Bay, where most picks are sea, would count the same pixels again
+    const rnd = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296);
     const share = (pick, ok) => {
       let land = 0, stands = 0, elite = 0;
       while (land < 3000) {
@@ -277,13 +272,14 @@ test('SPAWN-WORLD with ARENA2: over the player\'s own maps, trace and woods, a s
       return { stands: stands / land, elite: elite / stands };
     };
     const bay = share(() => [Math.floor(rnd() * 1000), Math.floor(rnd() * 500)], (x, y) => !held.has(y * 1000 + x));
-    // Skyrim and Hammerfell past the Bay (theatres 3 and 4 - TAMRIEL3's picker's numbering: the Nords' and the Redguards')
-    const past = share(() => [Math.floor(-862 + rnd() * 6000), Math.floor(-975 + rnd() * 3750)], (x, y) => !(x >= 0 && y >= 0 && x < 1000 && y < 500) && theatreAt(x, y) > 0 && theatreAt(x, y) !== 9 && !place(x, y));
+    // the land past the Bay, anywhere on the continent's frame but the Imperial Province's
+    const frame = tamrielFrameInBay();
+    const past = share(() => [Math.floor(frame.x0 + rnd() * frame.w), Math.floor(frame.y0 + rnd() * frame.h)], (x, y) => !(x >= 0 && y >= 0 && x < 1000 && y < 500) && theatreAt(x, y) > 0 && theatreAt(x, y) !== 9 && !place(x, y));
     assert.ok(Math.abs(bay.stands - 0.29) < 0.03, `the Bay: ${(100 * bay.stands).toFixed(1)}% of its empty land stands a spawn`);
     assert.ok(Math.abs(past.stands - bay.stands) < 0.04, `past the Bay: ${(100 * past.stands).toFixed(1)}%, the Bay's ${(100 * bay.stands).toFixed(1)}%`);
     assert.ok(Math.abs(past.elite - 0.25) < 0.04 && Math.abs(bay.elite - 0.25) < 0.04, `a quarter Elite either side (${(100 * past.elite).toFixed(1)}%, ${(100 * bay.elite).toFixed(1)}%)`);
     // one spawn past the Bay, built: the game's template, its province's region and climate, its id the lane's
-    const [sx, sy] = (() => { for (let x = 2200; ; x++) { const s = spawnsDungeon(WORLD_SALT, x, -371) && L.spawnAt(x, -371); if (s) return [x, -371]; } })();
+    const [sx, sy] = (() => { for (let x = 1613; ; x++) { const s = spawnsDungeon(WORLD_SALT, x, 25) && L.spawnAt(x, 25); if (s) return [x, 25]; } })();   // Whiterun's row
     const s = L.spawnAt(sx, sy);
     assert.deepEqual([s.regionIndex, s.regionName, s.mapTableData.mapId], [maps.getRegionIndexAt(sx, sy), REGION_NAMES[maps.getRegionIndexAt(sx, sy)], worldLaneMapId(SPAWN_WORLD_LANE, sx, sy)]);
     assert.ok(s.regionIndex >= 62 && s.regionIndex <= 70 && s.dungeon.blocks.length > 0 && rows.some((r) => r.name === s.name.replace(/^Elite /, '').replace(/ \(-?\d+,-?\d+\)$/, '')), 'a dungeon of the game\'s own, in its province\'s region');

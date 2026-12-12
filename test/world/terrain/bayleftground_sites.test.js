@@ -4,11 +4,10 @@
 // its own levelling wall. The places past the Bay every client stands alike are a second table by the world's key
 // (world/landforms.js landformSitesBeyond over world/pastBayRows.js pastBaySites), on both kernels and made again as the
 // places move (scenes/landformSitesHost.js). Pinned on the composed continent of the synthetic world (no game data) and,
-// with ARENA2, on the freeware's trace.
+// with ARENA2, on the lore land.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 
 import { WoodsFile } from '../../../src/formats/woodsFile.js';
 import { LOCATION_TYPES } from '../../../src/formats/mapsFile.js';
@@ -26,6 +25,7 @@ import { createLandformSites, sitesMoved, pixelsMovedBy, SITE_REACH_PIXELS } fro
 import { syntheticWoodsBytes } from '../../landformWorld.mjs';
 import { arenaPlacesOn, capitalsOn, tamrielTraceOn, countrysideOn } from '../../../src/scenes/shared.js';
 import { hostText } from '../../hostText.mjs';
+import { arena2Bytes, installLoreWorld, loreWorld, NO_ARENA2 } from '../../loreWorld.mjs';
 
 const H = HEIGHTMAP_DIMENSION, M = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
 const src = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
@@ -277,21 +277,15 @@ test('BAY-LEFT-GROUND D1 the world host wires it: the table made beside the plac
   assert.ok(w.indexOf('const beyondSites = createLandformSites(') > w.indexOf('const _arenaTemplates = '), 'after the templates it reads');
 });
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-test('BAY-LEFT-GROUND D1 with ARENA2: on the freeware\'s trace every town past the Bay is a site, and its rise to its pixel\'s edge comes down to the Bay\'s - the audit\'s sample (lane D p5: its cities and towns, every third) from a median 39.1 m and p90 104.0 m to the Bay\'s order; the Bay\'s towns the same, sample for sample; the table the same from the same trace (mutants: the sites past the Bay unmade; the continent\'s level)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+test('BAY-LEFT-GROUND D1 with ARENA2: on the lore land every town past the Bay is a site, and its rise to its pixel\'s edge comes down to the Bay\'s - the audit\'s sample (lane D p5: its cities and towns, every third) from a median 47.7 m and p90 123.3 m to the Bay\'s order inland; the Bay\'s towns the same, sample for sample; the table the same from the same trace (mutants: the sites past the Bay unmade; the continent\'s level)', { skip: NO_ARENA2 }, async () => {
   const { MapsFile, longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
   const { groundMaps } = await import('../../../src/world/tamriel/tamrielGround.js');
   const { landformClimates } = await import('../../../src/world/landforms.js');
   const { arenaTemplates, arenaTemplateOf } = await import('../../../src/world/arenaLocations.js');
   const { arenaPixels } = await import('../../../src/world/arenaPlaces.js');
   const { pastBayPlaceRows } = await import('../../../src/world/pastBayRows.js');
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  const bytes = arena2Bytes;
+  await installLoreWorld();
   const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
   groundMaps(maps);
   const w0 = new WoodsFile(); w0.load(bytes('WOODS.WLD'));
@@ -308,7 +302,11 @@ test('BAY-LEFT-GROUND D1 with ARENA2: on the freeware\'s trace every town past t
     .filter((r) => beyond.has(worldPixelKey(r.px, r.py)));   // the capitals' own pixels keep their law
   assert.ok(sample.length >= 40, `the audit's sample (${sample.length})`);
   const q = (a, f) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(f * s.length))]; };
-  const was = sample.map((r) => rise(woods, before, r.px, r.py)), now = sample.map((r) => rise(woods, after, r.px, r.py));
+  // a town with the sea beside it keeps its drop to the sea at its pixel's edge, which no levelling takes away: the
+  // lore's sample has fourteen such, so the rise after is read on the towns inland
+  const inland = sample.filter((r) => [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => woods.getHeightMapValue(r.px + dx, r.py + dy) > 0)));
+  assert.ok(inland.length >= 30, `the sample inland (${inland.length})`);
+  const was = sample.map((r) => rise(woods, before, r.px, r.py)), now = inland.map((r) => rise(woods, after, r.px, r.py));
   assert.ok(q(was, 0.5) > 35 && q(was, 0.9) > 80, `before: median ${q(was, 0.5).toFixed(1)} m, p90 ${q(was, 0.9).toFixed(1)} m`);
   assert.ok(q(now, 0.5) < 18 && q(now, 0.9) < 50, `after: median ${q(now, 0.5).toFixed(1)} m, p90 ${q(now, 0.9).toFixed(1)} m (the Bay's 7.6 m and 37.7 m)`);
   // the Bay's towns, sample for sample
@@ -317,18 +315,15 @@ test('BAY-LEFT-GROUND D1 with ARENA2: on the freeware\'s trace every town past t
   for (const p of bay) sameSamples(generateSamples(woods, p.x, p.y, H, after), generateSamples(woods, p.x, p.y, H, before), `the Bay's (${p.x}, ${p.y})`);
 });
 
-test('BAY-LEFT-GROUND D1 GROUND-AGREE with ARENA2: on the freeware\'s trace the land\'s client and the land-less one stand the Bay alike - every site past the Bay clear of the Bay\'s reach (the nearest some twenty pixels off), the Bay\'s edge at its corners and beside the sites past the Bay nearest it the same to the bit; a client whose places land after it mounts makes the same table once they do, and builds again what they reach (mutants: the reach unheld; the host\'s stamp)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+test('BAY-LEFT-GROUND D1 GROUND-AGREE with ARENA2: on the lore land the land\'s client and the land-less one stand the Bay alike - every site past the Bay clear of the Bay\'s reach (the nearest some twenty pixels off), the Bay\'s edge at its corners and beside the sites past the Bay nearest it the same to the bit; a client whose places land after it mounts makes the same table once they do, and builds again what they reach (mutants: the reach unheld; the host\'s stamp)', { skip: NO_ARENA2 }, async () => {
   const { MapsFile, longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
   const { groundMaps } = await import('../../../src/world/tamriel/tamrielGround.js');
   const { landformClimates } = await import('../../../src/world/landforms.js');
   const { arenaTemplates, arenaTemplateOf } = await import('../../../src/world/arenaLocations.js');
   const { arenaPixels } = await import('../../../src/world/arenaPlaces.js');
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  const trace = await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null });
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  const bytes = arena2Bytes;
+  const { trace, fit } = await loreWorld();
+  setTamrielFit(fit);
   // the land-less client: DFU's own files, the Bay alone
   const rawMaps = new MapsFile(); rawMaps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
   const raw = new WoodsFile(); raw.load(bytes('WOODS.WLD'));

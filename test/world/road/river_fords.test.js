@@ -7,8 +7,8 @@
 // keeps a road's own tiles - the crossing a ford.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { installLoreWorld, NO_ARENA2 } from '../../loreWorld.mjs';
 
 import { route, MAP_W, MAP_H } from '../../../src/world/road/roadNetwork.js';
 import { VOYAGER_DIALS, RIVER_FORD, riverFords, landForRoutes, landStep } from '../../../src/world/road/roadLand.js';
@@ -63,20 +63,13 @@ test('RIVER-FORDS the wiring: the regions\' build reads the rivers\' raster over
   assert.deepEqual([TAMRIEL_ROADS_VERSION, GROUND_ROLL_VERSION], [8, 7]);
 });
 
-// ── WITH ARENA2: the freeware's own Cyrodiil ────────────────────
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
-test('RIVER-FORDS on the freeware\'s Cyrodiil: the water\'s paint over a channel\'s pixel keeps every corner of a tile the road painter wrote, and paints the channel elsewhere (mutant: the paths unread)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+// ── WITH ARENA2: the lore land's Cyrodiil ───────────────────────
+test('RIVER-FORDS on the lore land\'s Cyrodiil: the water\'s paint over a channel\'s pixel keeps every corner of a tile the road painter wrote, and paints the channel elsewhere (mutant: the paths unread)', { skip: NO_ARENA2 }, async () => {
   const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../../src/world/tamriel/tamrielFrame.js');
   const { tamrielWaters, paintTamrielWaters, riverRaster } = await import('../../../src/world/tamriel/tamrielWaters.js');
   const { WATER } = await import('../../../src/world/terrain/terrainTiles.js');
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the freeware's fit (test/ui/tamriel4.test.js)
+  await installLoreWorld();
   try {
     const law = tamrielWaters();
     assert.ok(law && law.pixels.size > 0, 'the carved rivers');

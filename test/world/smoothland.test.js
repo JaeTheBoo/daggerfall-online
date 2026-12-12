@@ -4,11 +4,10 @@
 // between them the centres' contour made smooth - and every line the maps draw is its edges at the map's own pixel
 // (world/tamriel/tamrielLines.js lawLines): the held map's coasts and borders. Its readers follow it without a copy: the
 // ground's bytes, the places' pixels, the picture's sea, the lanes' moorings. Where ARENA2_PATH names the data, the
-// freeware's own picture: no staircase left, every place on its own province's land.
+// lore land: no staircase left, every place on its own province's land.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 import {
   setTamrielTrace, tamrielTrace, landLaw, landLabelAt, landSideAt, provinceLeadAt, coastDepthAt, provinceKeyAt, provinceKeyBeyondBay,
   SMOOTH_LAND, PROVINCE_OF_ID, LAW_TILE,
@@ -374,19 +373,11 @@ test('SMOOTH-LAND (AUDIT RELEASE R4-7) the held map\'s lines in idle time: a tra
   } finally { setTracedScheduler(null); }
 });
 
-// ── WITH ARENA2: THE FREEWARE'S OWN PICTURE ───────────────────────
+// ── WITH ARENA2: THE LORE LAND ────────────────────────────────────
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TAMRIEL2.IMG', 'TMAP00I0.IMG', 'ART_PAL.COL', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-
-test('SMOOTH-LAND with ARENA2: on the player\'s own picture no staircase is left - no corner of the law\'s labels on a picture pixel\'s corner with straight legs of eight map pixels, where the picture\'s own law stood one at every step of its coasts and borders; the law\'s lines curves (a coast\'s turn under 20 degrees at the map\'s pixel, a border\'s under 50 where three meet); every place past the Bay on its own province\'s land and every port beside the law\'s sea (mutants: the law on the picture\'s pixels)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const bytes = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
-  const tr = tamrielTrace(), lines = lawLines(tr), { ox, oy, ppu } = { ox: 589, oy: 883.5, ppu: 15.5 };
+test('SMOOTH-LAND with ARENA2: on the lore land no staircase is left - no corner of the law\'s labels on a picture pixel\'s corner with straight legs of eight map pixels, where the picture\'s own law stood one at every step of its coasts and borders; the law\'s lines curves (a coast\'s turn under 20 degrees at the map\'s pixel, a border\'s under 50 where three meet); every place past the Bay on its own province\'s land and every port beside the law\'s sea (mutants: the law on the picture\'s pixels)', { skip: NO_ARENA2 }, async () => {
+  const { fit } = await installLoreWorld();
+  const tr = tamrielTrace(), lines = lawLines(tr), { ox, oy, ppu } = fit;
   // the staircase's corners: at every picture corner whose four pixels are not one label, the map pixels about it
   let stairs = 0, corners = 0;
   const lab = (x, y) => lines.label(x, y);
