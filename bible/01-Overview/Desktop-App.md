@@ -169,7 +169,8 @@ copy checks again every `RECHECK_MS` (`app/lib/launcherState.cjs`).
 - **On its own shell.** Each version's index names the shell it was built for, and a version plays only on that shell:
   the installed copy's, or the code pack's that runs. A version readied for another shell is dropped. A version in use
   that was built for another gives way to the one before it, or to the install's own, whichever was built for this
-  shell. A version on trial whose code pack is on trial too gets the pack's starts before it rolls back.
+  shell. A version on trial whose code pack is on trial too gets the pack's starts before it rolls back. A private
+  server's pinned game is the one exception (Private servers, below).
 - **When it plays.** With the launcher open it plays at once. With the game running it plays at the next start.
 - **The shell's code.** When a release changes only the main process's scripts (`main.cjs` and `lib/`), its fixed
   part is the installed copy's, and its code pack carries the change (`routeFor` answers `code`). The copy fetches the
@@ -278,7 +279,8 @@ From the launcher's Private server screen a player hosts a game for 2 to 10 frie
 friend's. File > Private Server reaches it from the game: the game window closes, through the unload guard's Leave or
 Stay, and the app starts again with `--private-server`, because the server is chosen before the game boots. `app/lib/privateHost.mjs` runs the game's own relay, bundled by `scripts/privateRelay.mjs`, in Cloudflare's
 local runtime, and keeps the world under userData. While a private server is on, `dagger://` serves the release that
-`app/lib/hostingPin.cjs` names, so every player runs the same game.
+`app/lib/hostingPin.cjs` names, so every player runs the same game. It plays on whatever shell runs: the pin names
+its manifest's sha256, which vouches for the shell that manifest names.
 
 - **The front** listens on port 7777 on every address. It mints sign-in tokens with the host's own key
   (`/private/token`), answers `/private/info`, and pipes each WebSocket to the relay. It counts a player per address

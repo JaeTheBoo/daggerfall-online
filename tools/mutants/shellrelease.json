@@ -178,5 +178,14 @@
     "tests": [
       "test/tooling/shellchannel.test.js"
     ]
+  },
+  {
+    "name": "SHELLRELEASE-21-the-pinned-game-on-the-installed-shell",
+    "file": "app/main.cjs",
+    "old": "  hostingStore = openGameStore({ root: path.join(app.getPath('userData'), 'Hosting game'), seed: gameStore.seed, dist: DIST, shell: manifest.shell });\n",
+    "new": "  hostingStore = openGameStore({ root: path.join(app.getPath('userData'), 'Hosting game'), seed: gameStore.seed, dist: DIST });\n",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
   }
 ]

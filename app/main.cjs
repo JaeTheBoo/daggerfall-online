@@ -2312,7 +2312,7 @@ ipcMain.on('dagger:gpu-trail', (e, trail) => {
 // 127.0.0.1 to a friend's host. Either way the game page is told the address (dagger:private-server) and a local
 // character it loads plays online there - never on the main servers.
 let priv = null;   // { url, stop, timer } while hosting or joined
-let hostingStore = null;   // the pinned release's game (lib/hostingPin.cjs), opened on the first Host or Join
+let hostingStore = null;   // the pinned release's game (lib/hostingPin.cjs), opened once its manifest is read
 let servingStore = null;   // the store dagger:// serves while a private server runs: the pin's, or null for the app's
 
 /** Set while the game window closes for File > Private Server. */
@@ -2338,8 +2338,7 @@ async function hostingGame() {
   if (!HOSTING_PIN || !gameStore) return null;
   const version = versionOfTag(HOSTING_PIN);
   if (gameStore.version() === version) return null;
-  hostingStore ??= openGameStore({ root: path.join(app.getPath('userData'), 'Hosting game'), seed: gameStore.seed, dist: DIST });
-  if (hostingStore.active() && hostingStore.version() === version) return hostingStore;
+  if (hostingStore?.active() && hostingStore.version() === version) return hostingStore;
   privateTell({ status: 'starting' });
   const rel = await net.fetch(RELEASES_TAG_API + HOSTING_PIN, { headers: { 'User-Agent': 'daggerfall-js-app', Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(15000) });
   const game = rel.ok ? gameAssetsOf(await rel.json()) : null;
@@ -2349,6 +2348,9 @@ async function hostingGame() {
   const manifestBytes = Buffer.from(await res.arrayBuffer());
   if (sha256(manifestBytes) !== HOSTING_MANIFEST_SHA256) throw new Error('the hosting version\'s manifest is not the one this app pins');
   const manifest = parseManifestFile(manifestBytes, { version });
+  // Every player on a private server runs this one game, whatever shell their copy runs. The pin's hash vouches for
+  // the manifest and the shell it names, so the store takes that shell: the installed copy's never matches an older pin.
+  hostingStore = openGameStore({ root: path.join(app.getPath('userData'), 'Hosting game'), seed: gameStore.seed, dist: DIST, shell: manifest.shell });
   await hostingStore.stage(manifest, { fetchRange: (start, end) => fetchPackRange(game.pack, start, end), onProgress: () => {} });
   hostingStore.activate(version);
   return hostingStore;

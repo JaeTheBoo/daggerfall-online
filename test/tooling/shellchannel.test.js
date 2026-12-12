@@ -395,3 +395,25 @@ test('SHELLCHANNEL-14: a pack is one file of the release, sized like its code', 
   const digest = createHash('sha256').update(packOf('0.3.120')).digest('hex');
   assert.match(digest, /^[0-9a-f]{64}$/);
 });
+
+test('SHELLCHANNEL-15: a private server plays its pinned game on any shell, the pin vouching for the shell it names', async () => {
+  const root = tempFolder('shell-pin');
+  const installed = gameBuild(root, 'v1', '0.1.20', SHELL, '<p>installed</p>');
+  const pinnedShell = 'e'.repeat(64);
+  const pinned = gameBuild(root, 'v2', '0.1.10', pinnedShell, '<p>pinned</p>');
+  const hostingRoot = join(root, 'Hosting game');
+  const onInstalledShell = openGameStore({ root: hostingRoot, seed: installed.seed, dist: installed.dist });
+  await onInstalledShell.stage(pinned.manifest, { fetchRange: rangesOf(pinned.pack) });
+  assert.throws(() => onInstalledShell.activate('0.1.10'), (error) => error.code === 'shell', 'the installed copy\'s shell never takes an older pin');
+  const hostingStore = openGameStore({ root: hostingRoot, seed: installed.seed, dist: installed.dist, shell: pinned.manifest.shell });
+  await hostingStore.stage(pinned.manifest, { fetchRange: rangesOf(pinned.pack) });
+  hostingStore.activate('0.1.10');
+  assert.equal(hostingStore.version(), '0.1.10');
+  assert.equal(readFileSync(/** @type {string} */ (hostingStore.resolve('play/index.html')), 'utf8'), '<p>pinned</p>');
+  const hosting = shellFunction('async function hostingGame()');
+  const vouched = hosting.indexOf('if (sha256(manifestBytes) !== HOSTING_MANIFEST_SHA256) throw');
+  const opened = hosting.indexOf("hostingStore = openGameStore({ root: path.join(app.getPath('userData'), 'Hosting game'), seed: gameStore.seed, dist: DIST, shell: manifest.shell });");
+  const activated = hosting.indexOf('hostingStore.activate(version);');
+  assert.ok(vouched > 0 && opened > vouched && activated > opened, 'opened for the pinned shell once the pin vouches for it, before its game plays');
+  assert.equal(hosting.match(/openGameStore\(/g)?.length, 1, 'never opened for the installed copy\'s shell');
+});
