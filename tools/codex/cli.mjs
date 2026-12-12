@@ -445,11 +445,7 @@ export function runCli(argv = process.argv.slice(2)) {
         !r.handlers.some((h) => h.service === 'relay' || h.service === 'infra'),
     );
     const ok =
-      cards.ok &&
-      unservedAccountRoutes.length === 0 &&
-      schema.migrationCount > 0 &&
-      routes.counts.totalWsFrames > 0 &&
-      dfu.csFileCount > 0;
+      cards.ok && unservedAccountRoutes.length === 0 && schema.migrationCount > 0 && routes.counts.totalWsFrames > 0;
     const summary = {
       ok,
       layout: routes.layout,
@@ -476,6 +472,8 @@ export function runCli(argv = process.argv.slice(2)) {
         `  Cards:  ${s.cards} cards (${s.cardFailures.length} validation failures, dir=${s.cardsDir})`,
         `  DFU C#: ${s.dfuFiles} files indexed`,
       ];
+      // the C# index serves dfu lookups only; cards validate without it
+      if (!s.dfuFiles) lines.push('  note: no Daggerfall Unity copy; C# lookups need `npm run codex -- dfu-fetch`');
       for (const f of s.cardFailures) {
         lines.push(`  FAIL card ${f.slug}: ${f.issues.map((i) => `${i.code} (${i.message})`).join('; ')}`);
       }

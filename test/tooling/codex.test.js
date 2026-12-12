@@ -476,6 +476,21 @@ test('CLI subcommands: module, routes, schema, invariants, dfu-read, and check',
   assert.equal(checkJson.ok, true);
   assert.ok(checkJson.wsFrames >= 51);
   assert.ok(checkJson.roomKeys >= 20);
+
+  // with no Daggerfall Unity copy the cards still validate, and the text names the fetch command
+  const emptyDfu = mkdtempSync(join(tmpdir(), 'codex-no-dfu-'));
+  try {
+    const bare = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', CLI_PATH, 'check'], {
+      cwd: ROOT,
+      env: { ...process.env, DFU_SOURCE_DIR: emptyDfu },
+      encoding: 'utf8',
+    });
+    assert.equal(bare.status, 0, bare.stdout + bare.stderr);
+    assert.match(bare.stdout, /DFU C#: 0 files indexed/);
+    assert.match(bare.stdout, /dfu-fetch/);
+  } finally {
+    rmSync(emptyDfu, { recursive: true, force: true });
+  }
 });
 
 test('MCP payload diet and AST symbol outlines: compact JSON, multi-term card search, module filter, and tight invariants', () => {
