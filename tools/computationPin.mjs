@@ -271,6 +271,15 @@ export const FIRST_VISIT_COMPUTATIONS = Object.freeze({
     ],
     skip: ['src/systems/weather/snowpackKept.js', ...KEPT],
   },
+  arenaSeal: {
+    // the colosseum's sealed mesh from the mesh as built: the seal, whole and a breath at a time, and the kept form
+    roots: [
+      ['src/world/arena/arenaModel.js', 'sealArenaSeams'],
+      ['src/world/arena/arenaModel.js', 'sealArenaSeamsSliced'],
+      ['src/world/arena/arenaSealKept.js', 'sealedRecord'],
+    ],
+    skip: ['src/world/arena/arenaSealKept.js', ...KEPT],
+  },
 });
 
 /** Every kept answer's pin, by its cache's name. */

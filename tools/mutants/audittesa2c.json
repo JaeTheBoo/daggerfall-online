@@ -131,8 +131,8 @@
   {
     "name": "AUDIT-TESA-II-C2-sea-slice-land",
     "file": "src/world/tamrielCapitals.js",
-    "old": "      if (isSeaSlice(cap, sy * D.w + sx) ? !seaAt(px, py) : !land(px, py)) return false;",
-    "new": "      if (!land(px, py)) return false;",
+    "old": "      if (seaSlices[sy * D.w + sx] ? !isSeaPixel(px, py) : !isOwnLand(px, py)) return false;",
+    "new": "      if (!isOwnLand(px, py)) return false;",
     "tests": [
       "test/world/audittesa2c_capitals.test.js",
       "test/tesa10_capitals.test.js"
@@ -150,8 +150,8 @@
   {
     "name": "AUDIT-TESA-II-C9-a-side-some-sea",
     "file": "src/world/tamrielCapitals.js",
-    "old": "D.w, D.h, side).every(([px, py]) => seaAt(px, py));",
-    "new": "D.w, D.h, side).some(([px, py]) => seaAt(px, py));",
+    "old": "D.w, D.h, side).every(([px, py]) => isSeaPixel(px, py));",
+    "new": "D.w, D.h, side).some(([px, py]) => isSeaPixel(px, py));",
     "tests": [
       "test/tesa10_capitals.test.js",
       "test/world/audittesa2c_capitals.test.js"
