@@ -15,6 +15,8 @@ import { ledDoorOf, setLedHost } from '../../src/systems/ledDoor.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
 import { SKILLS } from '../../src/systems/skills.js';
+import { setPracticeHome } from '../../src/systems/practiceDoor.js';
+import { holdAllSkills } from '../../src/net/realm/saveOwners.js';
 import { GS_LED_MAX, GS_STAND_NUMBER_MAX, GS_LINGER, spellKey, readGsCast } from '../../src/net/gsWire.js';
 import { createGsMagicHost } from '../../src/scenes/gsMagicHost.js';
 import { servedCasts, servedFoeCasts } from '../../src/systems/servedCasts.js';
@@ -257,9 +259,9 @@ test('gs led: a held foe\'s blow at me is asked of the server and lands as the s
   rat.ai._dist = 999;
   assert.equal(S.host.harm({ t: 'harm', i: 1, xs: 1, dmg: 7 }), true);
   assert.deepEqual(hurt, [7]);
-  assert.equal(pe.skillUses[SKILLS.Dodging], 0, 'the dodge is the server\'s to count');
+  assert.equal(pe.skillUses[SKILLS.Dodging], 1, 'a blow in reach tallies Dodging, as a dungeon\'s served blow does');
   assert.equal(S.host.harm({ t: 'harm', i: 1, xs: 1, dmg: 0, far: 1 }), true);
-  assert.deepEqual(hurt, [7], 'a blow the server found out of reach lands nothing');
+  assert.deepEqual([hurt, pe.skillUses[SKILLS.Dodging]], [[7], 1], 'a blow the server found out of reach lands nothing and tallies nothing');
   assert.equal(S.host.harm({ t: 'harm', i: 44, xs: 1, dmg: 9 }), false, 'a foe this page does not hold');
   // my swing reaches it: nothing is rolled here, and the blow goes up with a number
   const weapon = weaponOver([rat], 5);
@@ -347,6 +349,26 @@ test('gs led: another player\'s held foe is my puppet of it: my swing goes to th
   assert.equal(hits.length, 1);
 });
 
+test('gs led: while the home holds every skill slot, a held foe\'s blow leaves its dodge to the server\'s count', async (t) => {
+  const pe = playerEntity();
+  const pool = createExteriorFoes(poolRig({ playerEntity: pe }));
+  const S = served(pool, t, pe);
+  S.host.welcome(true, ROOM);
+  S.step(0);
+  const rat = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
+  S.host.stood({ t: 'stood', n: S.last('stand').n, i: 1 });
+  S.host.foes({ x: [{ i: 1, ld: 1, an: ledNumberOf(rat), ao: ME, h: 30, k: 30, d: 0 }] });
+  setPracticeHome(true);
+  holdAllSkills(true);
+  try {
+    assert.equal(S.host.harm({ t: 'harm', i: 1, xs: 1, dmg: 7 }), true);
+    assert.equal(pe.skillUses[SKILLS.Dodging], 0, 'the home saves the server\'s count, so the page counts none');
+  } finally {
+    holdAllSkills(false);
+    setPracticeHome(false);
+  }
+});
+
 // ---- the watch's pool (scenes/cityGuards.js): the same door, in the upper half of the ask numbers ----
 function stubClassCfg() {
   const b = new Uint8Array(80);
@@ -406,9 +428,9 @@ test('gs led: a watchman is held as an encounter\'s foe is: asked in the watch\'
   assert.deepEqual(S.last('swing'), { t: 'swing', i: 4 });
   assert.deepEqual([hurt, pe.skillUses[SKILLS.Dodging]], [[], 0]);
   assert.equal(S.host.harm({ t: 'harm', i: 4, xs: 1, dmg: 8 }), true);
-  assert.deepEqual(hurt, [8]);
+  assert.deepEqual([hurt, pe.skillUses[SKILLS.Dodging]], [[8], 1], 'his blow in reach tallies Dodging, as his own blow does');
   assert.equal(S.host.harm({ t: 'harm', i: 4, xs: 1, dmg: 0, far: 1 }), true);
-  assert.deepEqual(hurt, [8], 'out of the server\'s reach: nothing lands');
+  assert.deepEqual([hurt, pe.skillUses[SKILLS.Dodging]], [[8], 1], 'out of the server\'s reach: nothing lands, nothing is tallied');
   // my swing: unrolled, sent with a number, landed by the verdict through his one damage door
   guards.resolvePlayerHit(weaponOver([g], 5), eye, [0, 0, 1], me, () => true, () => {});
   const hit = S.last('hit');
