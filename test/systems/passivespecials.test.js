@@ -206,6 +206,22 @@ test('a synthetic window (a fast travel, its arrival, prison, the turn) burns no
   assert.equal(log.hurt, SUN_DAMAGE_AMOUNT, 'out of the window the sun burns at its own rate');
 });
 
+test('a synthetic window burns no one on holy ground either', () => {
+  const p = P(career({ primary: 'damage', secondary: 'fromHolyPlaces' }));
+  const v = P();
+  v.racialOverride = { holyDamage: true };
+  const { log, sinks } = sinkLog();
+  setPassiveSpecialsHost({ isHolyPlace: () => true });
+  setSyntheticTimeIncrease(true);
+  try {
+    passiveSpecialsMagicRound(p, { nowMinutes: noon4, sinks });
+    passiveSpecialsMagicRound(v, { nowMinutes: noon4, sinks });
+    assert.equal(log.hurt, 0, 'rounds that pass in no real time');
+  } finally { resetSyntheticTimeIncrease(); }
+  passiveSpecialsMagicRound(v, { nowMinutes: noon4, sinks });
+  assert.equal(log.hurt, HOLY_DAMAGE_AMOUNT, 'out of the window the temple burns at its own rate');
+});
+
 test('V2c: holy places burn through the host\'s Temple/849 answer', () => {
   const p = P(career({ primary: 'damage', secondary: 'fromHolyPlaces' }));
   const { log, sinks } = sinkLog();

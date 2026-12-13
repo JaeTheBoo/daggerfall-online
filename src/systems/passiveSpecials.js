@@ -191,10 +191,11 @@ export function passiveSpecialsMagicRound(entity, { nowMinutes = 0, clockMinutes
     sinks?.hurt?.(sunBurnAmount(entity));
   }
 
-  // DamageFromHolyPlaces (:123-137): the same shape over the temple
+  // DamageFromHolyPlaces (:123-137): the same shape over the temple, and the same departure - never in a synthetic window
   if (
     nowMinutes % HOLY_DAMAGE_PER_ROUNDS === 0 &&
     (careerHolyDamage(career) || override?.holyDamage) &&
+    !syntheticTimeIncrease() &&
     playerInHolyPlace()
   ) {
     // the class pick's burn grows with the body; the vampire's curse keeps DFU's 12

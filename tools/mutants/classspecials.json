@@ -65,8 +65,8 @@
   {
     "name": "SUN-the-road-burns",
     "file": "src/systems/passiveSpecials.js",
-    "old": "    !syntheticTimeIncrease() &&\n",
-    "new": "",
+    "old": "    !syntheticTimeIncrease() &&\n    playerInSunlight(clockMinutes)\n",
+    "new": "    playerInSunlight(clockMinutes)\n",
     "tests": [
       "test/systems/disc10_vampire.test.js",
       "test/systems/passivespecials.test.js"

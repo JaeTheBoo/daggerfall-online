@@ -45,6 +45,9 @@ minute and tells the page. The character's clock has no ceiling yet, so journeys
 move it on the page's word. The page moves a told clock only forward, and a told world minute is the lowest its next
 saves stamp (`src/systems/serverFields.js`).
 
+The page did not live the minutes a told clock moves, so their magic rounds run shielded, as a fast travel's do
+(`syntheticTimeIncrease`). Effects still age over them, but the sun and holy ground burn nothing in them.
+
 **The held clock.** `held` is an `act` field that only the home writes (`src/net/realm/heldClock.js`). It counts
 game minutes the server vouches for: 12 for each real minute the home holds the character on a live socket, and
 during the 30 seconds it waits after a socket drops. Each night the home takes adds 480. Its marks say where the last
