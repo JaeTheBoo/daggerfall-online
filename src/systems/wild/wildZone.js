@@ -19,6 +19,18 @@ import { WILD_STORE_LOCK_MS, noteWildBlow, wildStoreRefusal, storeLockedText } f
 /** A foe's health and its blows in the zone. Elites and champions are built first and then this, so theirs too. */
 export const WILD_FOE_HEALTH_MULT = 4;
 export const WILD_FOE_DAMAGE_MULT = 4;
+/** A foe's blows on Cyrodiil's tiers: half the sea's, since the sea's four times kills characters there many times as
+ *  often as a dungeon does. Its health stays the sea's. */
+export const CYRODIIL_FOE_DAMAGE_MULT = 2;
+/** The tiered grounds: the open sea's rings and Cyrodiil's tiers. */
+export const TIER_GROUND = Object.freeze({ sea: 'sea', cyrodiil: 'cyrodiil' });
+/**
+ * How many times its blows a foe of a tiered ground stands at, before its ring's share.
+ * @param {string|null|undefined} ground a TIER_GROUND; any other the sea's.
+ * @returns {number}
+ */
+export const tierFoeDamageMult = (ground) =>
+  ground === TIER_GROUND.cyrodiil ? CYRODIIL_FOE_DAMAGE_MULT : WILD_FOE_DAMAGE_MULT;
 /**
  * THE RINGS: a pixel's depth into the zone sets its ring, 1 the outer to 4 the heart. A ring's loot - its drop chance,
  * its rarity odds and its gold - is `WILD_RING_LOOT[ring - 1]` times the usual: a quarter more at the edge, twice in the
@@ -72,17 +84,24 @@ export const wildZoneKind = () => _kind;
 // ── the tiered ground: where foes and loot go by ring, with or without PvP ──────────────────────────────────────────
 // The open sea's rings are the PvP zone's; Cyrodiil's four tiers are rings with no PvP (systems/wild/cyrodiilTiers.js).
 // The foe pools and the loot rolls read this flag, never the zone's, so a tier's foes scale where no player may fight.
-// Both grounds stand their foes alike: four times as strong, times the ring's share, in packs four times as many.
+// Both grounds stand their foes four times as healthy, times the ring's share, in packs four times as many. Their
+// blows are the ground's own (tierFoeDamageMult): four times at sea, twice on Cyrodiil's tiers.
 let _tierRing = 0;
+/** @type {string|null} */
+let _tierGround = null;
 /**
- * The world host sets this each frame: the ring of the tiered ground the player stands on.
+ * The world host sets this each frame: the ring of the tiered ground the player stands on, and which ground it is.
  * @param {number} [ring] 1 the outer ring to 4 the heart; 0 (or anything below 1) off every tiered ground.
+ * @param {string} [ground] a TIER_GROUND.
  */
-export function setTierHere(ring = 0) {
+export function setTierHere(ring = 0, ground = TIER_GROUND.sea) {
   _tierRing = ring > 0 ? Math.max(1, Math.min(WILD_RINGS, ring | 0)) : 0;
+  _tierGround = _tierRing ? ground : null;
 }
 /** The ring of the tiered ground the player stands on (1 the outer, 4 the heart), 0 off every tiered ground. */
 export const tierRing = () => _tierRing;
+/** The tiered ground the player stands on (a TIER_GROUND), null off every tiered ground. */
+export const tierGround = () => _tierGround;
 
 // ── THE ZONE'S WORDS BY ITS GROUND ───────────────────────────────────────────────────────────────────────────────────
 // A ground registers its own words (systems/wild/etherWild.js, the Eltheric Ocean's) so this leaf imports nothing of it.
@@ -347,18 +366,18 @@ export function wildPileMore(items, roll, ring = WILD_RINGS, rand = Math.random)
 }
 
 /**
- * A FOE OF A TIERED GROUND (the open sea or Cyrodiil's tiers): four times its health and blows (WILD_FOE_HEALTH_MULT,
- * WILD_FOE_DAMAGE_MULT) times its ring's share, x5 at the edge to x8 in the heart, over an elite's or a champion's.
+ * A FOE OF A TIERED GROUND (the open sea or Cyrodiil's tiers), over an elite's or a champion's: four times its health
+ * and its ground's blows (tierFoeDamageMult), each times its ring's share - health x5 at the edge to x8 in the heart.
  * @param {any} entity the foe, scaled in place.
- * @param {{ own?: boolean, ring?: number }} [options] `own` false for a puppet, whose maximum is its owner's word: only
- *   its blows scale. `ring` 1 the outer to 4 the heart.
+ * @param {{ own?: boolean, ring?: number, ground?: string|null }} [options] `own` false for a puppet, whose maximum is
+ *   its owner's word: only its blows scale. `ring` 1 the outer to 4 the heart. `ground` a TIER_GROUND, the sea's unsaid.
  * @returns {boolean} whether it scaled: false for no entity or one already scaled (`wildFoe`).
  */
-export function applyWildFoe(entity, { own = true, ring = WILD_RINGS } = {}) {
+export function applyWildFoe(entity, { own = true, ring = WILD_RINGS, ground = TIER_GROUND.sea } = {}) {
   if (!entity || entity.wildFoe) return false;
   entity.wildFoe = true;
   entity.wildRing = Math.max(1, Math.min(WILD_RINGS, ring | 0 || WILD_RINGS)); // its loot's ring
-  // the ring's own share - +25% in the outer ring to +100% in the heart - over the ground's four times
+  // the ring's own share - +25% in the outer ring to +100% in the heart - over the ground's own
   const ringShare = wildRingLoot(entity.wildRing);
   entity.wildTierMult = ringShare;
   if (own) {
@@ -367,7 +386,7 @@ export function applyWildFoe(entity, { own = true, ring = WILD_RINGS } = {}) {
     entity.healthMult = (entity.healthMult ?? 1) * WILD_FOE_HEALTH_MULT * ringShare; // what was stood on the kind's own health (its poise)
   }
   const prior = Number.isFinite(entity.damageScale) && entity.damageScale > 0 ? entity.damageScale : 1;
-  entity.damageScale = prior * WILD_FOE_DAMAGE_MULT * ringShare;
+  entity.damageScale = prior * tierFoeDamageMult(ground) * ringShare;
   return true;
 }
 
