@@ -101,7 +101,22 @@ the world's pixels too.
 
 **Elite foes** (`eliteFoes.js`). One foe in twenty in the open world (`ELITE_FOE_OVERWORLD_CHANCE`), three or four in an
 Elite Dungeon, and at most one, one time in five, in any other dungeon: five times the health (`ELITE_FOE_HEALTH_MULT`), three times the blows,
-a quarter larger, glowing, with a gear drop of its own. Never under level 3, never the watch or an ally.
+a quarter larger, glowing blue, with a gear drop of its own. Never under level 3, never the watch or an ally. An
+instant-death spell (a Disintegrate, a stat drained to zero) does nothing to one (`refusesInstantDeath`): a departure
+from DFU's `Disintegrate.MagicRound` and `EntityEffectManager.UpdateEntityMods`, which kill any foe. The game server
+refuses it too.
+
+**Lore names** (`foeLoreNames.js`, drawn by `src/scenes/specialFoeLook.js`). A foe with the Unquiet mark and a
+champion are named once, at the first frame, by kind and place. The body's seed makes the name, so every machine names
+it alike. Such a foe glows yellow (`glowsYellow`), as a mini boss does. A plain elite stays "Elite" and blue. A
+champion keeps its trait's word ("Swift Burak gro-Lurbash"). A revenant, a raid leader, a mini boss and a feature's
+named foe keep their own names. A foe that rises as a revenant keeps its name. The mark is not sent to other players,
+so only the player whose foe it is sees an Unquiet foe's name and yellow glow.
+
+A person takes a name of the place's people and a title of its calling ("Burak gro-Lurbash of the Alik'r Desert"). An
+undead foe takes the name it had in life, and a vampire its region's bloodline ("Zerik, Blood of the Haarvenu"). A
+Daedra, a dragon, a Dwemer construct or a beast takes words of its own lore. Past the Bay the place is its land (the
+Reach, the Ashlands).
 
 **The Test Room** (`testRoom.js`): a room for trying items, foes and effects; asked for online, it boots offline.
 
@@ -112,6 +127,8 @@ a quarter larger, glowing, with a gear drop of its own. Never under level 3, nev
 - A load is the saved truth, not a merge.
 - Fewer spawned dungeons: a quarter thinned (the owner).
 - Wilderness camps and packs keep the world from feeling empty (Mac).
+- Unquiet foes and champions are named by kind and place, lore-accurate, and glow yellow; elites take no instant death
+  (the owner).
 - TAMRIEL-WIDE: region conditions, faction powers and spawned dungeons cover the provinces past the Bay.
 
 ## Daggerfall Unity

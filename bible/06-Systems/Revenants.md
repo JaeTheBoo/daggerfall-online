@@ -9,7 +9,7 @@ band, lair and loyalty are on `12-Enhanced-AI/Feud-Arc.md`.
 
 **Who can rise.** A special foe (an elite, a champion, or a revenant already) of level 3 or more, never the city watch,
 an ally, a quest's foe or an event's own foe (`revenantCandidate`). Only a foe carrying the Unquiet mark rises: one
-special foe in four, drawn by hash on the foe's id and shown in its title ("Unquiet Elite Orc";
+special foe in four, drawn by hash on the foe's id and shown in its title ("Unquiet Burak gro-Lurbash";
 `src/systems/revenant/unquietMark.js`). No mark is drawn while three revenants hunt the player. With the Loot rarity
 row off, nothing here happens; online, a character under Renown 10 has none.
 
@@ -21,8 +21,9 @@ row off, nothing here happens; online, a character under Renown 10 has none.
   one at 20% on 35%. Out of reach at the end, it escapes. Run down within 12 m, it is cornered and fights to the end.
 
 **What it becomes.** A record per character: a given name from DFU's name banks (drawn on DFRandom seeded by its id,
-the shared seed restored), an epithet by its deed, a rank 1 to 5 that rises with every deed, a personality and an
-ambition (vengeance, mastery or plunder). At most three hunt the player at once.
+the shared seed restored; a foe with a lore name keeps the name it fought by), an epithet by its deed, a rank 1 to 5
+that rises with every deed, a personality and an ambition (vengeance, mastery or plunder). At most three hunt the
+player at once.
 
 **Its return.** It is due two to four days later on the character's own clock (sooner for vengeance). A due revenant
 takes 40% of open-world encounter rolls, one out at a time, highest rank first. It stands with its old glow and trait,

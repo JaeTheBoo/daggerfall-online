@@ -436,6 +436,7 @@ const HARDCODED = {
   'src/systems/features.js': 120,   // AUDIT TAMRIEL-WIDE D1: -8, the two Tamriel rows routed. RPT1026-CLIENT: the mod's 'Camera Shake.maxShake' on its tile - a mod's settings key the scan reads as words, as its three neighbours on the list are
   'src/systems/fleet.js': 10,
   'src/systems/fletching.js': 1,
+  'src/systems/foeLoreNames.js': 183,   // an Unquiet foe's or a champion's name and title: the lore's names and epithets, English in every language as a revenant's epithets are (revenant/revenant.js)
   'src/systems/festival/soulCake.js': 2,   // WITCH1: the Soul Cake's and the Hearth Offering's names - an item's canonical name is its row's, as the Weir Key's
   'src/systems/foraging/foragingInstall.js': 8,
   'src/systems/foraging/foragingLaw.js': 64,

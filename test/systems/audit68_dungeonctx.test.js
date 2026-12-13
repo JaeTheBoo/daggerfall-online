@@ -28,7 +28,7 @@ import { registerFoeDoor } from '../../src/systems/artifactEffects.js';   // AUD
 import { validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX } from '../../src/net/wire.js';   // AUDIT SET P-M3: the stream's door, and the record's bounds
 import { FOES_FULL_MS } from '../../src/net/online.js';   // AUDIT FINAL F7: the full frame the name must outlive
 import { sayEnemyDied, createCorpsePrefabs, corpseTextureOf } from '../../src/scenes/corpseMarker.js';   // LOOT7-CHECK DUNGEON-DIED: the kill door's notice, the real one
-import { eliteCorpseSize, isEliteCorpse, markEliteCorpseBatch } from '../../src/systems/eliteFoes.js';   // ELITE FOES: the corpse chain's own imports, the real ones (no elite here: the size and batch as they were)
+import { eliteCorpseSize, glowsAfterDeath, glowsYellow, markEliteCorpseBatch, refusesInstantDeath } from '../../src/systems/eliteFoes.js';   // ELITE FOES: the corpse chain's own imports, the real ones (no elite here: the size and batch as they were)
 import { effectiveLevel } from '../../src/systems/mentorMode.js';   // SOFTCAP2: the mentor's level the spawn sites read (a free name there, the module's own import)
 import { blowClassOf } from '../../src/ai/puppetBlows.js';   // AUDIT FEUD: the hit door builds a blow's class whenever its weakness rides (the real one - no wind-up here, no weakness: none)
 import { feudWeakBlow } from '../../src/systems/feudLedger.js';   // AUDIT FEUD: ...asked of the real test (none registered here: no weakness)
@@ -111,7 +111,7 @@ function killHarness({ foes, foeDeps = null, getTexture = async () => ({ recordC
     foes, foeDeps, ARENA_PUPPET_OWNER, blowClassOf, feudWeakBlow, _authority: true, _layoutFoes: foes.length, opts: {}, lastPlayerFeet: [0, 0, 0], _ecvT: 0, _ctxDead: false,
     playerEntity: { isPlayer: true, items: [], luck: 50 },
     markFoeStruck: () => {}, markConcealedHit: () => {}, makeEnemiesHostile: () => {}, peerCandidate: () => null, renownFoeStruck, renownFoeDied, reportPlayerKill, killFxOf,   // RENOWN1: the kill door's two stamps, the real ones (no handler: nothing paid)
-    partyFoeLoses, noteFighter, foeFighters, takeWholeBlow, PARTY_ME, registerFoeDoor, bossStrikeAt, bossTakeAt, bossClockS, strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame,   // BOSS-TRAITS: the door's two halves   // PSCALE1: the real weight - only my own blows land here, so every foe fights one and every blow lands whole
+    partyFoeLoses, noteFighter, foeFighters, takeWholeBlow, refusesInstantDeath, PARTY_ME, registerFoeDoor, bossStrikeAt, bossTakeAt, bossClockS, strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame,   // BOSS-TRAITS: the door's two halves   // PSCALE1: the real weight - only my own blows land here, so every foe fights one and every blow lands whole
     ownRides: () => false,   // PSCALE-OWN / SUMMON-SYNC: nothing of mine on the own lane here
     damageShieldPool: (e, n) => n, attemptSoulTrap, peerSoulTrapOf, fillEmptyTrap, isAzurasStarEquipped: () => false,
     hudText: { add: (l) => log.hud.push(l) }, sayEnemyDied, SOUL_TRAP_TEXT: { trapSuccess: 'ok', trapFail: 'fail', trapNoneEmpty: 'none' },   // LOOT7-CHECK DUNGEON-DIED: the notice, onto the harness's line
@@ -120,7 +120,7 @@ function killHarness({ foes, foeDeps = null, getTexture = async () => ({ recordC
     weaponKnockbackApplies: () => false, maxFatigue: () => 100, q2: (x) => x, q3: (x) => x,
     _wallNow: () => null, floorLanding: (c, p) => p, collider: null, getTexture,
     uploadRecord: () => {}, billboardSize: () => ({ w: 1, h: 1 }), armFlatAnim: () => {}, flatAnims: { remove: () => {} }, uploadRecordFrame: () => {},
-    eliteCorpseSize, isEliteCorpse, markEliteCorpseBatch,   // ELITE FOES: spawnCorpseNow's
+    eliteCorpseSize, glowsAfterDeath, glowsYellow, markEliteCorpseBatch,   // ELITE FOES: spawnCorpseNow's
     corpsePrefabs: createCorpsePrefabs({ runs: () => true, key: () => null }),   // DEX5: the real runner - no prefab registered here, so none attaches
     billboardBatches: [], corpses: [], _lootSeen: new Set(), _lootAt: new Map(),   // corpses: the base's second owner list (AUDIT 68 S19-corpses-array-dead retired it)
     renderer: {

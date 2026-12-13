@@ -37,7 +37,7 @@ import { KNIGHT_CITY_WATCH } from '../characters/mobile/mobileTypes.js'; // ELIT
 import { ENEMY_BASICS, isClassEnemyId } from '../characters/enemy/enemyBasics.js'; // ELITE-FLOOR: a kind's own level, the same on every client
 import { WEAPON_MATERIALS } from '../characters/weapons.js'; // BOSS-HARD: Silver, the Troll's floor
 import { renownOpens } from './sigil/sigil.js'; // RENOWN-GATE: the page's Renown, the door every Renown-woken power reads
-import { markUnquiet } from './revenant/unquietMark.js'; // UNQUIET (Revenants.md section 46): one elite in four carries the mark - its own, never a puppet's
+import { markUnquiet, isUnquiet } from './revenant/unquietMark.js'; // UNQUIET (Revenants.md section 46): one elite in four carries the mark - its own, never a puppet's
 
 /** Health and damage, times the foe's own (rolled, before any Elite Dungeon doubling - an elite is 5x, not 10x). */
 export const ELITE_FOE_HEALTH_MULT = 5;
@@ -109,6 +109,17 @@ export const elitesAllowed = ({ onlinePage = false, inRoom = false } = {}) =>
 
 /** Is this entity an elite foe? */
 export const isEliteFoe = (entity) => !!entity?.eliteFoe;
+
+/**
+ * Whether an elite shrugs off a blow as an instant death: a spell that sets its health to nothing (a Disintegrate,
+ * DFU's Disintegrate.MagicRound SetHealth(0)) or a stat drained to zero (EntityEffectManager.UpdateEntityMods' kill).
+ * A departure from DFU, where both kill any foe: an elite is a fight, never one cast. A weapon's whole-health strike
+ * (the Razor's) is no spell, and still lands.
+ * @param {any} entity @param {{ kind?: string, whole?: boolean } | null} [blow] the blow as a damage door names it
+ * @returns {boolean}
+ */
+export const refusesInstantDeath = (entity, blow) =>
+  blow?.whole === true && blow.kind === 'spell' && isEliteFoe(entity);
 
 /** Make a freshly built foe an elite: health, damage, the flag. `own` false for a puppet - its maximum is its owner's
  *  word (the record's `k`), so only the blows, the size and the glow are stood here (and its owner already asked
@@ -292,12 +303,22 @@ export function withdrawEliteLoot(entity) {
   return before - entity.items.length;
 }
 
-/** THE GLOW: a slow pulse, 0.55..1, phased per foe so a pack does not breathe in step. 0 for anything not elite.
- *  STAFF-EVENT: a mini boss's is the same pulse past STAFF_BOSS_GLOW, which the shaders read as its yellow. */
-export function eliteGlow(entity, nowSeconds, phase = 0) {
-  if (!entity?.eliteFoe) return 0;
+/** Whether a foe glows yellow, not an elite's blue: a staff event's mini boss, a foe that carries the Unquiet mark
+ *  (revenant/unquietMark.js isUnquiet) or a champion (`champion`, its trait's id - systems/champions.js), which glows
+ *  though it is no elite. @param {any} entity @returns {boolean} */
+export const glowsYellow = (entity) =>
+  !!entity?.staffBoss ||
+  (isUnquiet(entity) && !entity.wildGiant) || // a Greater Giant's mark is never said (foeTitle.js), so never shown
+  (typeof entity?.champion === 'string' && entity.champion !== '');
+
+/** THE GLOW: a slow pulse, 0.55..1, phased per foe so a pack does not breathe in step. 0 for a foe that does not glow.
+ *  An elite's reads blue; one that glowsYellow pulses past STAFF_BOSS_GLOW, which the shaders read as yellow.
+ *  @param {any} entity @param {number} nowSeconds @param {number} [phase] @returns {number} */
+export function specialFoeGlow(entity, nowSeconds, phase = 0) {
+  const yellow = glowsYellow(entity);
+  if (!entity?.eliteFoe && !yellow) return 0;
   const k = 0.775 + 0.225 * Math.sin(nowSeconds * 3.2 + phase);
-  return entity.staffBoss ? STAFF_BOSS_GLOW + k : k;
+  return yellow ? STAFF_BOSS_GLOW + k : k;
 }
 /** Put the glow on a billboard batch (written only when it changes - the draw reads 0 for undefined). */
 /** How far an elite's quad reaches past its sprite (left, bottom, right, top, as fractions of the sprite): room for the
@@ -311,18 +332,21 @@ export function setBatchEliteGlow(batch, k, nowSeconds = 0) {
   if (v > 0) batch.eliteTime = nowSeconds % 3600; // the embers' clock (wrapped, so a float keeps its precision)
 }
 /** THE BODY (Mac: "the dead corpse of those enemies need to also still have the blueish glow but dont flow pixels out
- *  anymore"): an elite's corpse keeps the blue outline, pulsing as the living elite's did, with no embers and no gold on the body. A NEGATIVE
+ *  anymore"): an elite's corpse keeps its outline, blue or yellow, pulsing as the living elite's did, with no embers and no gold on the body. A NEGATIVE
  *  `eliteGlow` is the shaders' word for that - the rim at |k|, nothing else - and its quad is widened only enough for
  *  the rim to close (no room above for embers). */
 export const ELITE_CORPSE_GLOW = 0.85;
 export const ELITE_CORPSE_PAD = Object.freeze([0.08, 0.03, 0.08, 0.03]);
 export const isEliteCorpse = (entity) => !!entity?.eliteFoe;
-export function markEliteCorpseBatch(batch, phase = Math.random(), boss = false) {
+/** Whether a fallen foe's body keeps an outline: an elite's, and a champion's that glowed yellow (only an elite's body
+ *  lies larger - isEliteCorpse). @param {any} entity @returns {boolean} */
+export const glowsAfterDeath = (entity) => isEliteCorpse(entity) || glowsYellow(entity);
+export function markEliteCorpseBatch(batch, phase = Math.random(), yellow = false) {
   if (!batch) return;
   // negative: a corpse - its magnitude is the pulse's phase (0.05..1), so bodies side by side do not breathe in step;
-  // the shader runs the pulse off its own clock (systems/hitFlash.js eliteRimK). STAFF-EVENT: a mini boss's past
-  // STAFF_BOSS_GLOW - its outline stays yellow
-  batch.eliteGlow = -((boss ? STAFF_BOSS_GLOW : 0) + 0.05 + 0.95 * Math.min(1, Math.max(0, phase)));
+  // the shader runs the pulse off its own clock (systems/hitFlash.js eliteRimK). One that glowed yellow (glowsYellow)
+  // rides past STAFF_BOSS_GLOW, so its outline stays yellow
+  batch.eliteGlow = -((yellow ? STAFF_BOSS_GLOW : 0) + 0.05 + 0.95 * Math.min(1, Math.max(0, phase)));
   batch.elitePad = ELITE_CORPSE_PAD;
 }
 /** An elite's body lies a quarter larger too, like the elite that fell (STAFF-EVENT: a mini boss's as large as it stood). */
@@ -375,8 +399,8 @@ export function promoteColossus(entity, { own = true, name = '', loot = true } =
 // one foe a staff event's full meter calls: an ELITE underneath - every surface that draws, names, sizes and loots an
 // elite draws this one - at its event's size (net/staffEvent/staffEventLaw.js STAFF_BOSS_SIZE_*), ten times its kind's
 // health and an elite's blows, its glow yellow (STAFF_BOSS_GLOW: the pulse past it - systems/hitFlash.js reads it).
-/** The glow's offset that says a mini boss to the shaders (systems/hitFlash.js STAFF_BOSS_RIM): a living one's pulse is
- *  2.55..3, its corpse's -2.05..-3. */
+/** The glow's offset that says yellow to the shaders (systems/hitFlash.js STAFF_BOSS_RIM), for every foe that
+ *  glowsYellow: a living one's pulse is 2.55..3, its corpse's -2.05..-3. */
 export const STAFF_BOSS_GLOW = 2;
 export const STAFF_BOSS_HEALTH_MULT = 10;
 export const STAFF_BOSS_DAMAGE_MULT = ELITE_FOE_DAMAGE_MULT;
@@ -389,8 +413,8 @@ export const STAFF_BOSS_MIN_METAL = WEAPON_MATERIALS.Silver;
 /** A mini boss's worst armour on any part (the Troll's ArmorValue 2 x 5; lower is harder to hit). */
 export const STAFF_BOSS_ARMOR = 10;
 /** BOSS-SPELL-WARD: the share of
- *  a spell's damage a mini boss takes - every spell's, its rounds and a strike's too, and a whole-health one (a
- *  Disintegrate) is a tenth of its health, never a kill. */
+ *  a spell's damage a mini boss takes - every spell's, its rounds and a strike's too; a whole-health one (a
+ *  Disintegrate) takes nothing, as on any elite (refusesInstantDeath). */
 export const STAFF_BOSS_SPELL_TAKEN = 0.1;
 /** BOSS-HIT-SHARE: the most one hit takes off a mini boss is this share of its maximum, split among the players fighting it -
  *  forty fighting, a four-hundredth each, so a crowd's every round of hits takes about 1% whatever its size. */

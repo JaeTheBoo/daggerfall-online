@@ -1,0 +1,110 @@
+[
+  {
+    "name": "LORE-NAMES-never-named",
+    "file": "src/scenes/specialFoeLook.js",
+    "old": "  entity.loreName = name?.title ?? null;",
+    "new": "  entity.loreName = null;",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "LORE-NAMES-copy-named-apart",
+    "file": "src/scenes/specialFoeLook.js",
+    "old": "  if (foe._mwWire && foe._mwSeedWire == null) return;\n",
+    "new": "",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "LORE-NAMES-province-not-land",
+    "file": "src/scenes/specialFoeLook.js",
+    "old": "  return land?.name ?? regionPlaceName(place.region);",
+    "new": "  return regionPlaceName(place.region);",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "LORE-NAMES-every-elite-named",
+    "file": "src/scenes/specialFoeLook.js",
+    "old": "  if (!glowsYellow(entity) || entity.loreName !== undefined) return;",
+    "new": "  if (!entity || entity.loreName !== undefined) return;",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "LORE-NAMES-title-unread",
+    "file": "src/systems/foeTitle.js",
+    "old": "  const own = lore ?? base;",
+    "new": "  const own = base;",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "LORE-NAMES-elite-word-kept",
+    "file": "src/systems/foeTitle.js",
+    "old": "    : (lead ?? (entity?.eliteFoe && !lore ? `Elite ${named}` : named)); // STAFF-EVENT",
+    "new": "    : (lead ?? (entity?.eliteFoe ? `Elite ${named}` : named)); // STAFF-EVENT",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "LORE-GLOW-champion-dark",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  (typeof entity?.champion === 'string' && entity.champion !== '');",
+    "new": "  false;",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "LORE-GLOW-unquiet-blue",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  (isUnquiet(entity) && !entity.wildGiant) ||",
+    "new": "  false ||",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "LORE-GLOW-every-elite-yellow",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  return yellow ? STAFF_BOSS_GLOW + k : k;",
+    "new": "  return STAFF_BOSS_GLOW + k;",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "LORE-GLOW-champion-body-dark",
+    "file": "src/systems/eliteFoes.js",
+    "old": "export const glowsAfterDeath = (entity) => isEliteCorpse(entity) || glowsYellow(entity);",
+    "new": "export const glowsAfterDeath = (entity) => isEliteCorpse(entity);",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "ELITE-DEATH-WARD-a-weapon-too",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  blow?.whole === true && blow.kind === 'spell' && isEliteFoe(entity);",
+    "new": "  blow?.whole === true && isEliteFoe(entity);",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "ELITE-DEATH-WARD-the-server-kills",
+    "file": "game-server/src/foes.js",
+    "old": "    if (refusesInstantDeath(f.entity, how)) return 0;\n",
+    "new": "",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  }
+]
