@@ -12,8 +12,8 @@
   {
     "name": "FOOTMORE-settings-folds",
     "file": "src/ui/enhanced/footMore.js",
-    "old": "['.px-patchnotes', '.door-settings']",
-    "new": "['.px-patchnotes']",
+    "old": "['px-patchnotes', 'door-settings']",
+    "new": "['px-patchnotes']",
     "tests": [
       "test/ui/enhanced/footmore.test.js"
     ],

@@ -6502,12 +6502,12 @@ function onKey(e) {
   // the door, so the one press that means "not that" must close IT
   // rather than walk the screen out from under it.
   const back = accountOpen ? () => closeAccount()   // AUDIT RECOVERY-SET B1: Escape is held while the window shows codes
-    : footMoreOpen() ? () => closeFootMore()   // the foot's More list, open over the doors
     : timersOpen && timersView ? () => { timersOpen = false; timersFocusBack = true; render(); }   // TIMERS1: the window first, ahead of the pause face's resume (AUDIT UI-11: a window that is drawn)
     : postOpen && postView ? () => { postOpen = false; postKeep = {}; postFocusBack = true; render(); }   // SERVER-POST: the mailbox's window, as the timers'
     : seasonOpen && seasonView ? () => closeSeason()   // SEASON-BOOK: the season window, as the timers'
     : shopOpen && shopView ? () => { if (!shopView.back()) closeShop(); }   // SHOP: the shop's window, as the timers' - AUDIT-STOREFRONT III C8: an open folio first
     : patchNotesOpen ? () => closePatchNotes()   // the Patch Notes window over the front door
+    : footMoreOpen() ? () => closeFootMore()   // the foot's More list, open over the doors
     // AUDIT 32 P12: an act under way on the Stores page is set down first (nothing spent, said) - never the window
     : profActUnderWay() ? () => { setDownProfAct(); render(); }
     : confirming ? () => { answered(); render(); }   // RPT1026-MISC CONFIRM-SHEET: and the sheet the ask raised

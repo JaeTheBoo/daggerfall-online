@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   FOLDED_CLASS,
-  FOOT_ROW_PLAQUES,
+  FOOT_ROW_CLASSES,
   closeFootMore,
   foldFootPlaques,
   footMoreOpen,
@@ -85,7 +85,7 @@ test("a phone's foot folds every plaque but Patch Notes and Settings into More's
   const { foot } = frontDoorFoot(doc);
   const more = /** @type {any} */ (foldFootPlaques(foot, /** @type {any} */ (doc)));
   assert.ok(more, 'More stands in the foot');
-  assert.deepEqual(FOOT_ROW_PLAQUES, ['.px-patchnotes', '.door-settings']);
+  assert.deepEqual(FOOT_ROW_CLASSES, ['px-patchnotes', 'door-settings']);
   assert.equal(more.textContent, 'More');
   assert.equal(more.className, 'px-about px-footmore', "More wears the plaques' frame");
   const folded = foot.querySelectorAll(`.${FOLDED_CLASS}`).map((/** @type {any} */ plaque) => plaque.textContent);
@@ -178,7 +178,12 @@ test('a foot whose plaques all stay in the row has no More', () => {
 test("the menu folds the front door's foot, never the pause window's, and Escape shuts the list before the door walks back", () => {
   const menu = readRepo('src/ui/enhanced/enhancedMenu.js');
   assert.match(menu, /\n {2}if \(mode !== 'pause'\) foldFootPlaques\(foot\);\n {2}home\.append\(foot\);\n/);
-  assert.match(menu, /\n {2}const back = accountOpen \? \(\) => closeAccount\(\)[^\n]*\n {4}: footMoreOpen\(\) \? \(\) => closeFootMore\(\)/);
+  const backChain = menu.match(/\n {2}const back = accountOpen \? [\s\S]*?\n\s*: null;\n/)?.[0] ?? '';
+  const moreAt = backChain.indexOf(': footMoreOpen() ? () => closeFootMore()');
+  assert.ok(moreAt > 0, "Escape's back chain asks the More list");
+  for (const walkBack of [": section !== 'home'", ": mode === 'pause' ? () => onAction('resume')", ": homeLevel !== 'top'"]) {
+    assert.ok(backChain.indexOf(walkBack) > moreAt, `the list shuts before ${walkBack} walks back`);
+  }
 });
 
 test("a phone's foot is one row - the folded plaques and the build line hidden, More shown, the frames inside the foot - and wider screens hide More and its list", () => {
