@@ -252,5 +252,5 @@ test('SEA-VAULTS the open sea keeps no instance: an isle\'s dungeon room read ba
   assert.equal(sea.openSeaAt(null), false);
   st.live = false;
   assert.equal(sea.openSeaAt({ x: v[0].x, y: v[0].y }), false, 'offline: the sea is no zone');
-  assert.match(src('src/scenes/world.js'), /wild: \(\) => seaVentures\.openSeaAt\(playerTravelPixel\(\)\) \|\| !!cyrodiilTiers\.hallHere\(\),/);
+  assert.match(src('src/scenes/world.js'), /wild: \(\) => seaVentures\.openSeaAt\(playerTravelPixel\(\)\),/);
 });
