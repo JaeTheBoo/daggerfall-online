@@ -271,6 +271,12 @@ GitHub's notes included, reaches the page as text.
   `--launcher` opens its front page, `--private-server` its Private server screen. A realm's copy opens its launcher
   unless it is started with `--play`. A restart into the game passes `--play` alone (`argsForFirstWindow`), as game
   managers may. A code update with the launcher waiting starts the window the launcher had (`relaunchOntoUpdate`).
+- **A restart** goes through `app/lib/relaunch.cjs` `relaunchApp`, in the shell and the loader alike. On Linux
+  it starts the AppImage file (`APPIMAGE`), not the binary inside it: the folder the AppImage mounted or unpacked goes
+  when the app quits. Electron's relaunch is not used there. Its helper runs with no-new-privileges, which stops the
+  AppImage's setuid mount helper. A `/bin/sh` started from Node waits on a pipe that closes when this copy ends, then
+  starts the AppImage. A run that was unpacked (`--appimage-extract-and-run`) is unpacked again, once the AppImage
+  that unpacked it has deleted its folder.
 - **A controller** drives it: `app/launcher/pad.js` runs the game's own `src/ui/menu/menuPad.js` over the page.
 
 ### Private servers

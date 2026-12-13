@@ -166,7 +166,8 @@ test('gs foe cast: a held foe’s spell my Spell Absorption drank keeps what it 
   said(20, 1100);
   // the bank pays none of it
   seat.vitals.m.credit = 0;
-  const r = applySpell(storm, shaman.entity.level, me, {}, () => 0.5, { entity: shaman.entity, sinks: {} }, { inside: false, day: true });
+  // under the career's absorb roll (absorption.js CAREER_ABSORB_CHANCE)
+  const r = applySpell(storm, shaman.entity.level, me, {}, () => 0.49, { entity: shaman.entity, sinks: {} }, { inside: false, day: true });
   assert.ok(r.absorbed > 0 && me.magicka > 20, `the page drank it: ${JSON.stringify({ r, m: me.magicka, mm: me.maxMagicka, most })}`);
   assert.equal(casts.absorbed({ _gs: shaman.i, _gsOwn: true }, storm), true);
   later.splice(0).forEach((fn) => fn());

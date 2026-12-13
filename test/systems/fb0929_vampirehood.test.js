@@ -15,7 +15,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   createVampirismCurse, racialFastTravelBlock, racialSunAverse, vampirismMagicRound,
-  SUNLIGHT_TRAVEL_TEXT, VAMPIRE_HOOD_TEXT, VAMPIRE_STATS, VAMPIRE_STAT_MOD,
+  SUNLIGHT_TRAVEL_TEXT, VAMPIRE_HOOD_TEXT, VAMPIRE_STATS, vampireStatAmount,
 } from '../../src/systems/vampirism.js';
 import { VAMPIRE_CLANS } from '../../src/systems/infection.js';
 import { createRandomClothing, ITEM_GROUPS } from '../../src/systems/loot/loot.js';
@@ -140,26 +140,26 @@ test('HOOD-SUN (2026-10-07, Mac: "The vampire cloak and hood doesn\'t work ingam
   const v = vampire();
   const cloak = casualCloak();
   equipItem(v, cloak);
-  const seven = (n) => VAMPIRE_STATS.map((s) => [s, n]);
+  const seven = (sign) => VAMPIRE_STATS.map((s) => [s, sign * vampireStatAmount(v, s) || 0]);
   const stats = () => VAMPIRE_STATS.map((s) => [s, v.racialOverride.statMods[s]]);
   vampirismMagicRound(v, { nowMinutes: at(12) });
-  assert.deepEqual(stats(), seven(-VAMPIRE_STAT_MOD), 'hood down in the street at noon: the sun\'s -20');
+  assert.deepEqual(stats(), seven(-1), 'hood down in the street at noon: the sun\'s loss');
   nextVariant(cloak);
   assert.equal(racialFastTravelBlock(v, at(12)), null, 'hooded');
   vampirismMagicRound(v, { nowMinutes: at(12) });
-  assert.deepEqual(stats(), seven(0), 'hood up at noon: no sun reaches the curse - BAL6: and no bonus either, 0 (a roof\'s +20 is the roof\'s)');
+  assert.deepEqual(stats(), seven(0), 'hood up at noon: no sun reaches the curse - BAL6: and no bonus either, 0 (a roof\'s gain is the roof\'s)');
   vampirismMagicRound(v, { nowMinutes: at(23) });
-  assert.deepEqual(stats(), seven(VAMPIRE_STAT_MOD), 'and by night, as ever');
+  assert.deepEqual(stats(), seven(1), 'and by night, as ever');
   toggleHood(cloak);   // the Enhanced pack's Lower hood (HOOD-SAID)
   assert.equal(racialSunAverse(v), true, 'lowered');
   vampirismMagicRound(v, { nowMinutes: at(12) });
-  assert.deepEqual(stats(), seven(-VAMPIRE_STAT_MOD), 'the hood lowered: the sun\'s again');
+  assert.deepEqual(stats(), seven(-1), 'the hood lowered: the sun\'s again');
   const w = vampire();
   const packed = casualCloak();
   nextVariant(packed);
   w.items.push(packed);
   vampirismMagicRound(w, { nowMinutes: at(12) });
-  assert.equal(w.racialOverride.statMods.strength, -VAMPIRE_STAT_MOD, 'a raised hood in the pack, not worn: the sun\'s -20');
+  assert.equal(w.racialOverride.statMods.strength, -vampireStatAmount(w, 'strength'), 'a raised hood in the pack, not worn: the sun\'s loss');
 });
 
 test('VAMP-HOOD: ONE hood law - vampirism reads survival/temperature.js cloakState and names no hooded garment of its own; THE FOUR HOSTS', () => {

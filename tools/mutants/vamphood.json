@@ -95,8 +95,8 @@
   {
     "name": "HOODSUN-the-stats-ask-no-hood",
     "file": "src/systems/vampirism.js",
-    "old": "  const mod = vampireStatMod(skyMinutes, racialSunAverse(entity));",
-    "new": "  const mod = vampireStatMod(skyMinutes);",
+    "old": "  const sign = vampireStatSign(skyMinutes, racialSunAverse(entity));",
+    "new": "  const sign = vampireStatSign(skyMinutes);",
     "tests": [
       "test/systems/fb0929_vampirehood.test.js"
     ]
@@ -104,8 +104,8 @@
   {
     "name": "HOODSUN-the-arm-ignored",
     "file": "src/systems/vampirism.js",
-    "old": "(sunAverse ? -VAMPIRE_STAT_MOD : 0)",
-    "new": "(-VAMPIRE_STAT_MOD)",
+    "old": "(sunAverse ? -1 : 0)",
+    "new": "(-1)",
     "tests": [
       "test/systems/fb0929_vampirehood.test.js"
     ]
@@ -113,8 +113,8 @@
   {
     "name": "HOODSUN-the-hood-read-backwards",
     "file": "src/systems/vampirism.js",
-    "old": "  const mod = vampireStatMod(skyMinutes, racialSunAverse(entity));",
-    "new": "  const mod = vampireStatMod(skyMinutes, !racialSunAverse(entity));",
+    "old": "  const sign = vampireStatSign(skyMinutes, racialSunAverse(entity));",
+    "new": "  const sign = vampireStatSign(skyMinutes, !racialSunAverse(entity));",
     "tests": [
       "test/systems/fb0929_vampirehood.test.js"
     ]

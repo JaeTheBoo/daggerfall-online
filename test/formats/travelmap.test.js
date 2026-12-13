@@ -243,7 +243,7 @@ test('U41: the world host mounts the art window and keeps performFastTravel\'s o
   // core's own content pins below.
   // the fare goes first: the realm's act online, the page's payment offline (scenes/journeyFares.js)
   const order = ['journeyFares.pay(fare, computed)', 'await _teleportToPixel(pick.pixel.x',
-    'opts.speedCautious', 'maxFatigue(playerEntity)', 'SPECIAL_ABILITY.NoRegenSpellPoints)',
+    'opts.speedCautious', 'maxFatigue(playerEntity)', 'restMagickaCeiling(playerEntity)',
     'playerTicker.advance(computed.minutes)', 'arrivalClampMinutes(playerTicker.classicMinutes'];
   let at = -1;
   for (const needle of order) {

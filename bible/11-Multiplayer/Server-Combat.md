@@ -258,7 +258,8 @@ the beast and a vampire need silver, and any other character needs no metal.
 - its save does not restore.
 
 **Waiting for the record.** On a game server that reads records (a seat source), no claim stands for a seat with
-none. Its body runs on the stock body's motor stats: Speed 50, Running 30 and Swimming 30, with no jump boost. A
+none. Its body runs on the stock body's motor stats: Speed 50, Running 30 and Swimming 30, with no jump boost and no
+Athleticism stride. A
 claim under them stands (`game-server/src/seatUnread.js` `unreadStats`). Where the server runs the room's foes, the
 seat sees them but stands out of the fight and the loot (`unserved`): its blows, casts, takes and reports are
 refused, and no foe strikes it. Its read goes on, and it is asked again at `UNREAD_ASKS_MS`, about a minute and a
@@ -710,9 +711,14 @@ unseen there. A character the server holds no count of is counted as before, fro
 page's first report.
 
 **The way between.** Between rooms the count gains what the game gives with no rest: the sky's regeneration, the
-Regenerate's rounds, and a career's Regenerate Health that holds everywhere (DFU `PassiveSpecialsEffect.cs`
-`RegenerateHealth`). A page that joins its own room again is judged for a rest from its leave; one that came through
-a door or over an edge is not.
+Regenerate's rounds, and a career's Regenerate Health that holds everywhere, a share of the maximum every fourth round
+(`regenerateAmount`, `src/systems/passiveSpecials.js`). A page that joins its own room again is judged for a rest
+from its leave; one that came through a door or over an edge is not.
+
+**The career's heals.** A career's Regenerate Health and its Rapid Healing are credited as the page's rounds give them
+(`careerHeal.js`). The server does not run the light, the darkness or the water a flag asks for, so it counts each at
+its most. Rapid Healing's rounds count from `RAPID_HEALING_CALM_MS` past the last harm the count saw. A rest's rounds
+credit both too. Neither pays more than the count lacks.
 
 **A journey.** The judge tells the rooms of each journey it lets go (`actJudge.js` `onJourney`). The note rides the
 character’s carries (`journeyCarry.js`) to its next join in the open world, where a journey ends. Its minutes pass on
@@ -1129,7 +1135,8 @@ page lands its own spells there. A cast on the caster alone still goes up (`gsMa
 server credits its heal and takes its cost. A cast at a target stays the page's.
 
 **What fills the pool.** A rested hour gives back an eighth of the pool, as DFU's
-`CalculateSpellPointRecoveryRate` does, and online every career rests its magicka back. A rested hour takes
+`CalculateSpellPointRecoveryRate` does. Online every career rests its magicka back, but a career that cannot
+regenerate spell points only up to `NO_REGEN_REST_SHARE` of its maximum (`restMagickaCeiling`). A rested hour takes
 `REST_WAIT_PER_HOUR`, 0.75 s. Potions, Spell Absorption, the paths' passives and an item used for its spell give
 back more, and the server does not see them all. So a rise past its credit is counted, not cut, and the count
 takes the page's word: no honest cast is refused for a gain the server missed. The leave line names what rose
@@ -1281,6 +1288,11 @@ table names (`NEEDS_TOP`, from `needs.js` `BOON`), so a told entry lifts no stat
 A Fortify Attribute the seat casts on itself or drinks lands on its target with the room's dice (`selfCast`), runs
 the room's rounds, and goes with the character beside its wards (`buffs`). The sheet every roll reads wears what
 the target holds (`wearBuffs`). The magnitude is the server's roll, not the page's.
+
+**A vampire's night.** A curse's maps are held to its own table (`character.js` `clipCurses`). A vampire's stat is
+held to a quarter of the record's own stat (`vampireStatAmount`). Its raised ceiling is not the page's: the server
+takes it from the clipped map, by what the night raised, and `toldOff` keeps it. So a strong vampire keeps its whole
+gain past 100 on the server, as on its page.
 
 **What a player reads of a silence.** A silence says its line as it begins: the page says it when a landing's
 list first names one (`landServed`), as a rolled landing does, and says nothing again for one that stands. The
@@ -2364,6 +2376,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `fx` | down | a round the server ran on what a foe's spell left on the seat: `l` what lingers now, as `sv.fx`; `f`, `m` and `dmg` the fatigue, magicka and health the round took, with `w` and `ev` for the health. An empty `l` ends every marker. |
 | `vit` `pl` | up | on a `vit` report: the building’s services used since the last report that filled the pools at once, at most `DECLARES_PER_REPORT`: 1 a temple’s free heal, 2 a tavern’s drink, 3 a Mages Guild’s recharge. A malformed list makes the report malformed. |
 | `vit` `p` | up | on a `vit` report: the recipe of each bottle the player drank since its last report, at most `DECLARES_PER_REPORT`, each a potion recipe's key and never 0. A malformed list makes the report malformed. |
+| `vit` `ph` | up | on a `vit` report: the harm the page landed itself since its last report, for the balance log alone, at most `GS_PAGE_HARMS_MAX`. Each is `k` its kind (`GS_PAGE_HARM`: 0 a foe's spell, 1 its round, 2 a foe's blow, 3 other) and `n` the health it took, with the foe's `t` type, `l` level, `d` damage scale, `sp` spell, `el` element, and `i` and `xs` its id, where known. A malformed harm is dropped, never the report. |
 | `vit` | up | the player’s vitals: `n` the report’s number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `it` the templates of the tonics, candle kneels and forage foods used since, as many at most. `g` the door’s claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow’s word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
 | `vit` | down | the count’s word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. Under `GS_VITALS=all`, `cm` and `cf` cut magicka and fatigue. |
 | `sneak` | up | no fields: a foe the page runs, as a quest's, checked the player's Stealth this game minute. The server counts it in its own minute. |
@@ -2394,7 +2407,7 @@ numbers. A frame may carry `s` or `m`, not both, and `a` only a relay id. An ite
 
 The server reads a `vit` with `readGsVit`: `n` from 1, `w` under 2^31, each amount under `GS_VIT_MOST`, magicka and
 fatigue as whole pairs or not at all, `u` from the three kinds, `it` from `GS_VIT_ITEMS`, and `pl` from
-`GS_VIT_PLACES`. A malformed one closes
+`GS_VIT_PLACES`. It reads `ph` harm by harm, and leaves out a malformed one. A malformed report closes
 the socket with 4002. The client reads `vit` down with `readGsVitDown`: a cut above 0, or `d` 1 with no cut.
 
 **A frame that throws.** `seatFrame` reads each frame inside a guard. A frame whose handling throws closes its own

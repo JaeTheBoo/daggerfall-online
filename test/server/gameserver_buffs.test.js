@@ -35,6 +35,21 @@ test('buffs: a record raises no attribute by what its save told: a Fortify, a ra
   assert.deepEqual(told.activeEffects, [{ kind: 'disease', statMods: { luck: -2 } }], 'a raised ceiling is taken off the entry it rode, its loss kept');
 });
 
+test('buffs: a vampire\'s record keeps its night gain past 100 - the raised ceiling is the curse\'s own, taken from its clipped map', { skip }, async () => {
+  const save = JSON.parse(await characterSave(ARENA2, { name: 'Ann', kind: 'fighter', level: 10 }));
+  save.stats = { ...save.stats, strength: 96 };
+  const plain = (await recordStats(JSON.stringify(save), { arena2: ARENA2 })).sheet;
+  save.activeEffects = [
+    ...(save.activeEffects ?? []),
+    { kind: 'racialOverride', racial: 'vampirism', clan: 0, statMods: { strength: 500 }, statMaxMods: { strength: 500, luck: 9 } },
+  ];
+  const sheet = (await recordStats(JSON.stringify(save), { arena2: ARENA2 })).sheet;
+  const curse = sheet.activeEffects.find((/** @type {any} */ a) => a.kind === 'racialOverride');
+  assert.deepEqual([curse.statMods, curse.statMaxMods], [{ strength: 24 }, { strength: 24 }], 'a quarter of 96, and the cap lifted by it alone');
+  assert.equal(liveStat(sheet, 'strength'), liveStat(plain, 'strength') + 24, 'the whole gain, past 100');
+  assert.ok(liveStat(sheet, 'strength') > 100);
+});
+
 test('buffs: a Fortify the seat cast on itself stands on its sheet, ends with its rounds, and goes with it to its next room', { skip }, async () => {
   const { spellsByIndex } = await magicFiles({ arena2: ARENA2 });
   const read = await recordStats(await characterSave(ARENA2, { name: 'Ann', kind: 'mage', level: 10 }), { arena2: ARENA2 });

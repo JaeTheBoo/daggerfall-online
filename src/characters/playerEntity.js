@@ -385,6 +385,8 @@ export function withServedHurt(fn) {
   _servedHurt = true;
   try { return fn(); } finally { _servedHurt = was; }
 }
+/** Whether the hurt landing now is one the game server counted (withServedHurt). @returns {boolean} */
+export const servedHurtLanding = () => _servedHurt;
 /** The damage through every registered modifier, in registration order - a modifier that throws is skipped. POWER-CEILING:
  *  inside one share (powerCeiling.js) - each guard asks guardRoom, so together they keep GUARD_LEAST of the hurt. */
 export function playerDamageMods(entity, dmg, kept = null) {
