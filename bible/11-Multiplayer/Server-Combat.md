@@ -711,13 +711,13 @@ unseen there. A character the server holds no count of is counted as before, fro
 page's first report.
 
 **The way between.** Between rooms the count gains what the game gives with no rest: the sky's regeneration, the
-Regenerate's rounds, and a career's Regenerate Health that holds everywhere, a share of the maximum every fourth round
-(`regenerateAmount`, `src/systems/passiveSpecials.js`). A page that joins its own room again is judged for a rest
+Regenerate's rounds, and a career's Regenerate Health that holds everywhere, its rounds run from the carried health
+(`regenerateOverRounds`, `src/systems/passiveSpecials.js`). A page that joins its own room again is judged for a rest
 from its leave; one that came through a door or over an edge is not.
 
 **The career's heals.** A career's Regenerate Health and its Rapid Healing are credited as the page's rounds give them
-(`careerHeal.js`). The server does not run the light, the darkness or the water a flag asks for, so it counts each at
-its most. Rapid Healing's rounds count from `RAPID_HEALING_CALM_MS` past the last harm the count saw. A rest's rounds
+(`careerHeal.js`). The server does not run the light, the darkness or the water a flag asks for, nor the page's health
+between reports, so it counts each at its most: Regenerate Health at its share under half. Rapid Healing's rounds count from `RAPID_HEALING_CALM_MS` past the last harm the count saw. A rest's rounds
 credit both too. Neither pays more than the count lacks.
 
 **A journey.** The judge tells the rooms of each journey it lets go (`actJudge.js` `onJourney`). The note rides the

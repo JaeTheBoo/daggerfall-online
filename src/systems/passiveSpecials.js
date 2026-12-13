@@ -55,20 +55,48 @@ export {
   holyBurnAmount,
 } from './burnAmounts.js';
 
-// PassiveSpecialsEffect.cs:35-40: DFU's amounts are the least a heal is, and its rounds the cadence.
+// PassiveSpecialsEffect.cs:35-40: DFU's amounts are the least a heal is, and its rounds the burns' cadence.
 export const REGENERATE_AMOUNT = 1;
 export const SUN_DAMAGE_PER_ROUNDS = 4;
 export const HOLY_DAMAGE_PER_ROUNDS = 4;
-export const REGENERATE_PER_ROUNDS = 4;
-/** Regenerate Health's share of the maximum health, a departure from DFU's flat point, never under its 1. */
+/** Regenerate Health heals every round, a departure from DFU's every fourth: a heal 20 s apart came too late to matter
+ *  in a fight. */
+export const REGENERATE_PER_ROUNDS = 1;
+/** Regenerate Health's share of the maximum health a round, a departure from DFU's flat point, never under its 1. */
 export const REGENERATE_SHARE = 0.01;
+/** Its share while the body stands under REGENERATE_LOW_HEALTH of its maximum, as the Hist-Sap power's. */
+export const REGENERATE_LOW_SHARE = 0.02;
+/** The share of the maximum health under which Regenerate Health heals its low share. */
+export const REGENERATE_LOW_HEALTH = 0.5;
 /** Rapid Healing out of a fight: a share of the maximum health each round, once no harm has reached the player for
  *  RAPID_HEALING_CALM_MS. DFU's Rapid Healing heals only in rest. */
 export const RAPID_HEALING_SHARE = 0.02;
 export const RAPID_HEALING_CALM_MS = 10_000;
 
-/** What Regenerate Health heals every REGENERATE_PER_ROUNDS rounds, of a body of `maxHealth`. */
-export const regenerateAmount = (maxHealth) => shareOfMax(maxHealth, REGENERATE_SHARE, REGENERATE_AMOUNT);
+/**
+ * What Regenerate Health heals in one of its rounds: its low share while `health` stands under REGENERATE_LOW_HEALTH
+ * of `maxHealth`, else its share, never under DFU's point.
+ * @param {number} maxHealth @param {number} health @returns {number}
+ */
+export function regenerateAmount(maxHealth, health) {
+  const isLow = health < maxHealth * REGENERATE_LOW_HEALTH;
+  return shareOfMax(maxHealth, isLow ? REGENERATE_LOW_SHARE : REGENERATE_SHARE, REGENERATE_AMOUNT);
+}
+/** The most Regenerate Health heals in one of its rounds, of a body of `maxHealth`: its low share.
+ *  @param {number} maxHealth @returns {number} */
+export const regenerateMostAmount = (maxHealth) => regenerateAmount(maxHealth, 0);
+/**
+ * What Regenerate Health heals over `rounds` of its rounds from `health`, of a body of `maxHealth`: round by round, so
+ * the low share stops once the body passes REGENERATE_LOW_HEALTH. Never past the maximum.
+ * @param {number} maxHealth @param {number} health @param {number} rounds @returns {number}
+ */
+export function regenerateOverRounds(maxHealth, health, rounds) {
+  let healed = 0;
+  for (let round = 0; round < rounds && health + healed < maxHealth; round++) {
+    healed += regenerateAmount(maxHealth, health + healed);
+  }
+  return Math.min(healed, Math.max(0, maxHealth - health));
+}
 /** What Rapid Healing heals a round out of a fight, of a body of `maxHealth`. */
 export const rapidHealingAmount = (maxHealth) => shareOfMax(maxHealth, RAPID_HEALING_SHARE, 1);
 /** The two magery penalties (:143-166): a third of the RAW pool, or
@@ -163,7 +191,7 @@ export function passiveSpecialsMagicRound(
   const career = entity.career ?? null;
   const override = entity.racialOverride && !entity.racialOverride.ended ? entity.racialOverride : null;
 
-  // RegenerateHealth (:81-105): the career's own flag, every 4th round
+  // RegenerateHealth (:81-105): the career's own flag, every REGENERATE_PER_ROUNDS rounds
   if (nowMinutes % REGENERATE_PER_ROUNDS === 0 && career?.regeneration) {
     const day = isDay;
     const dungeon = !!(_host?.inDungeon?.() ?? false);
@@ -172,7 +200,7 @@ export function passiveSpecialsMagicRound(
     else if (career.regeneration === REGENERATION_FLAGS.inDarkness) regenerate = !day || dungeon;
     else if (career.regeneration === REGENERATION_FLAGS.inLight) regenerate = day && !dungeon;
     else if (career.regeneration === REGENERATION_FLAGS.whileImmersed) regenerate = !!(_host?.isSwimming?.() ?? false);
-    const held = regenerate ? regenShare(regenerateAmount(entity.maxHealth), 'career', entity) : 0; // WBX6 / EVENT-RULES: held in a made level
+    const held = regenerate ? regenShare(regenerateAmount(entity.maxHealth, entity.health), 'career', entity) : 0; // WBX6 / EVENT-RULES: held in a made level
     if (held > 0) sinks?.heal?.(held);
   }
 

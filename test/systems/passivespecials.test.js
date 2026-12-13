@@ -61,7 +61,7 @@ test('V2c: the six cs:31-36 constants, the magery pair, and faction 849', () => 
   assert.equal(REGENERATE_AMOUNT, 1);
   assert.equal(SUN_DAMAGE_PER_ROUNDS, 4);
   assert.equal(HOLY_DAMAGE_PER_ROUNDS, 4);
-  assert.equal(REGENERATE_PER_ROUNDS, 4);
+  assert.equal(REGENERATE_PER_ROUNDS, 1, "Regenerate Health heals every round, DFU's every fourth");
   assert.equal(MAGERY_REDUCED_FRACTION, -0.33);
   assert.equal(MAGERY_UNABLE, -10000000);
   assert.equal(FIGHTER_TRAINERS_FACTION, 849, 'FactionFile.FactionIDs.Fighter_Trainers');
@@ -122,14 +122,14 @@ test('V2c: sun/holy/magery read the SHAPE THE PRODUCER MINTS', () => {
 
 // ── 4. RegenerateHealth (:113-143) ────────────────────────────────
 
-test('V2c: regeneration - the %4 cadence and all four flags', () => {
+test('V2c: regeneration - every round, and all four flags', () => {
   const p = P(career({ primary: 'regenerateHealth', secondary: 'general' }));
   assert.equal(p.career.regeneration, REGENERATION_FLAGS.general);
   const { log, sinks } = sinkLog();
   passiveSpecialsMagicRound(p, { nowMinutes: noon4, sinks });
-  assert.equal(log.heal, REGENERATE_AMOUNT, 'Always: heals 1 on the 4th round');
+  assert.equal(log.heal, REGENERATE_AMOUNT, 'Always: heals its least, 1, of a body of 60');
   passiveSpecialsMagicRound(p, { nowMinutes: noon4 + 1, sinks });
-  assert.equal(log.heal, 1, 'off-cadence round heals nothing');
+  assert.equal(log.heal, 2, 'and the next round too');
 
   // InDarkness = IsNight || dungeon (:130)
   const dark = P(career({ primary: 'regenerateHealth', secondary: 'inDarkness' }));
