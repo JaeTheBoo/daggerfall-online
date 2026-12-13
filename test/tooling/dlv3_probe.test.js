@@ -24,5 +24,5 @@ test('DLV3 probe: the doors its seams read are where it reads them - the context
   for (const door of ['state: () =>\n      runs.map(', 'snapshot: () => ({\n      h: hash,', 'press(key, mode = \'grab\') {', 'contents(key) {']) assert.ok(host.includes(door), door);
   const hold = src('src/scenes/delve/delveHold.js');
   assert.match(hold, /\n {4}f\._delve = stamp;/, 'a wave foe carries its stamp');
-  assert.match(hold, /void standOne\(p, \{\}, \{ i: site\.i, g: myGen, w, cap: false \}\)/, 'and the stamp names its site');
+  assert.match(hold, /void standOne\(p, \{\}, \{ i: site\.i, g: myGen, w, cap: false \}, pick\)/, 'and the stamp names its site');
 });
