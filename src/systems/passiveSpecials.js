@@ -141,13 +141,17 @@ export function rapidHealingNow(entity, clockMinutes) {
 }
 
 /**
- * The per-round pass, riding worldTick's one round AFTER the
- * enchantment fold. Player only: the career flags this reads are the
- * player's CLASSES.DAT/custom-class bitfields, and the racial arms
- * read the player's own override - DFU's enemy entities never carry
- * either (ConstantEffect's race arm is explicitly IsPlayerEntity).
+ * The per-round pass, riding worldTick's one round AFTER the enchantment fold. Player only: the career flags this reads
+ * are the player's CLASSES.DAT/custom-class bitfields, and the racial arms read the player's own override - DFU's enemy
+ * entities never carry either (ConstantEffect's race arm is explicitly IsPlayerEntity). `burnInSun` is the round's one
+ * sun burn, shared with the User Takes Damage items (worldTick.js roundSunBurn); without it the sun burns `sinks.hurt`.
+ * @param {any} entity
+ * @param {{ nowMinutes?: number, clockMinutes?: number, sinks?: any, burnInSun?: ((amount: number) => void) | null }} [options]
  */
-export function passiveSpecialsMagicRound(entity, { nowMinutes = 0, clockMinutes = nowMinutes, sinks = null } = {}) {
+export function passiveSpecialsMagicRound(
+  entity,
+  { nowMinutes = 0, clockMinutes = nowMinutes, sinks = null, burnInSun = null } = {},
+) {
   if (!entity?.isPlayer) return;
   // DISC10-D V1: TWO CLOCKS, AS DFU HAS THEM. `nowMinutes` is the ROUND,
   // the MagicRoundsSinceStartup stand-in the `% N` gates count;
@@ -179,16 +183,17 @@ export function passiveSpecialsMagicRound(entity, { nowMinutes = 0, clockMinutes
   }
 
   // DamageFromSunlight (:107-121): the career's flag or the vampire's curse, every 4th round in sunlight, half under
-  // a raised hood (sunBurnAmount). A departure from DFU: never in a synthetic window (a fast travel, its arrival,
-  // prison, the turn). Those rounds pass in no real time and read one sky, so a trip that arrived by day burned
-  // for every round of the road at once. The sun burns at its own rate once the player stands in it.
+  // a raised hood (sunBurnAmount). Two departures from DFU. It burns through the round's one sun burn (`burnInSun`),
+  // which a User Takes Damage item shares, so the sun burns once a round. And never in a synthetic window (a fast
+  // travel, its arrival, prison, the turn): those rounds pass in no real time and read one sky, so a trip that
+  // arrived by day burned for every round of the road at once.
   if (
     nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 &&
     (careerSunDamage(career) || override?.sunDamage) &&
     !syntheticTimeIncrease() &&
     playerInSunlight(clockMinutes)
   ) {
-    sinks?.hurt?.(sunBurnAmount(entity));
+    (burnInSun ?? sinks?.hurt)?.(sunBurnAmount(entity));
   }
 
   // DamageFromHolyPlaces (:123-137): the same shape over the temple

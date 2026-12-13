@@ -48,8 +48,11 @@ Each scales with the maximum health, a departure from DFU's flat points (`src/sy
 - **Damage from Holy Places** burns 2% of the maximum every fourth round in a temple or a Fighters Guild hall, at
   least 12. A vampire's curse keeps DFU's 12.
 - The **User Takes Damage** enchantment burns as these picks do (`src/systems/burnAmounts.js`): 2% of the maximum
-  every fourth round, at least 12, the sun's halved under a raised hood. Each item that holds it burns on its own,
-  and none burns in a fast travel's rounds. DFU's burns 1 point.
+  every fourth round, at least 12, the sun's halved under a raised hood. None burns in a fast travel's rounds. DFU's
+  burns 1 point.
+- **The sun burns once a round.** The vampire's curse, Damage from Sunlight and any number of User Takes Damage
+  items in sunlight burn together as one burn, never one each (`roundSunBurn`, `src/systems/worldTick.js`). On holy
+  ground each item still burns on its own. DFU burns each.
 - A made level holds each heal as it holds every regeneration (`regenShare`, `src/systems/courtRules.js`).
 
 ## Magicka

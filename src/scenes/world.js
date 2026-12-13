@@ -14146,7 +14146,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         // and 6pm regardless of travel type"). The two are separately
         // sourced - the racial arm off the compound race, the career
         // arm off the class's own CFG bit (the burn read both until
-        // VAMP-DAY left it the career's: passiveSpecials.js:"sinks?.hurt?.(sunBurnAmount(entity))").
+        // VAMP-DAY left it the career's: passiveSpecials.js:"(burnInSun ?? sinks?.hurt)?.(sunBurnAmount(entity))").
         // VAMP-HOOD: the racial arm asks the hood (vampirism.js
         // racialSunAverse), so a hooded vampire lands in the day it
         // travelled into; HOOD-CAREER: and so does the career's arm

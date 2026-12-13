@@ -1,0 +1,38 @@
+[
+  {
+    "name": "SUNONCE-the-round-burns-again",
+    "file": "src/systems/worldTick.js",
+    "old": "    if (hasBurned) return;\n",
+    "new": "",
+    "tests": [
+      "test/systems/passivespecials.test.js"
+    ]
+  },
+  {
+    "name": "SUNONCE-each-ring-burns-its-own",
+    "file": "src/systems/enchantments.js",
+    "old": "        if (param === 0) (ctx?.burnInSun ?? ctx?.hurtSelf)?.(sunBurnAmount(entity));",
+    "new": "        if (param === 0) ctx?.hurtSelf?.(sunBurnAmount(entity));",
+    "tests": [
+      "test/systems/passivespecials.test.js"
+    ]
+  },
+  {
+    "name": "SUNONCE-the-curse-burns-apart",
+    "file": "src/systems/passiveSpecials.js",
+    "old": "    (burnInSun ?? sinks?.hurt)?.(sunBurnAmount(entity));",
+    "new": "    sinks?.hurt?.(sunBurnAmount(entity));",
+    "tests": [
+      "test/systems/passivespecials.test.js"
+    ]
+  },
+  {
+    "name": "SUNONCE-holy-ground-shares-the-burn",
+    "file": "src/systems/enchantments.js",
+    "old": "        else ctx?.hurtSelf?.(holyBurnAmount(entity?.maxHealth));",
+    "new": "        else (ctx?.burnInSun ?? ctx?.hurtSelf)?.(holyBurnAmount(entity?.maxHealth));",
+    "tests": [
+      "test/systems/passivespecials.test.js"
+    ]
+  }
+]
