@@ -603,5 +603,80 @@
     "tests": [
       "test/scenes/gsbodies.test.js"
     ]
+  },
+  {
+    "name": "GSBODY-a-dead-foes-row-lays-nothing",
+    "file": "game-server/src/ledFoes.js",
+    "old": "      if (ledBodyLaid(room, seat, f, r.p)) moved++;\n",
+    "new": "      if (!ledBodyLaid) moved++;\n",
+    "tests": [
+      "test/server/gameserver_field.test.js",
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSBODY-anyone-lays-a-body",
+    "file": "game-server/src/ledFoes.js",
+    "old": "    if (!f?.led || f.asker !== who) continue;\n",
+    "new": "    if (!f?.led || (f.asker !== who && !f.dead)) continue;\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSBODY-a-body-laid-past-the-pace",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  const share = far > most ? most / far : 1;\n",
+    "new": "  const share = 1;\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSBODY-the-pace-from-the-last-place-told",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  const felled = (foe.felledFeet ??= [...foe.ai.feet]);\n",
+    "new": "  const felled = [...foe.ai.feet];\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSBODY-the-box-stays-where-it-fell",
+    "file": "game-server/src/loot.js",
+    "old": "    box.holder.pos = this._bodyPlace(foe.ai.feet);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js",
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSBODY-the-page-tells-no-body",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "          const row = bodyPlaceRow(i, f, inRoom);\n",
+    "new": "          const row = null;\n",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js",
+      "test/scenes/gsledbodies.test.js"
+    ]
+  },
+  {
+    "name": "GSBODY-a-body-told-every-report",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "        for (const row of chunk) if (bodyRows.has(row)) bodyPlaceTold(bodyRows.get(row), row);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsledbodies.test.js"
+    ]
+  },
+  {
+    "name": "GSBODY-a-nudge-told-again",
+    "file": "src/scenes/gsBodyPlace.js",
+    "old": " < BODY_PLACE_MOVED_M) return null;",
+    "new": " < 0) return null;",
+    "tests": [
+      "test/scenes/gsledbodies.test.js"
+    ]
   }
 ]

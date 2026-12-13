@@ -1510,7 +1510,8 @@ order it came, by the room's own rule (`judgeRoomClaim`), and makes four checks 
 
 A page takes what its eyes see any part of, so a kerb or a post on one line refuses nothing. A wall between
 the two stands on every line. A random pile stands on the floor under its marker, as each page stands it
-(`_pileFeet`), and a fixed pile at its marker. Reach and sight are measured to there, never to the marker.
+(`_pileFeet`), and a fixed pile at its marker. Reach and sight are measured to there, never to the marker. A
+held foe's body is measured to where its page laid the corpse (A held foe's body).
 
 **A refusal says why.** The server tells the seat why it refused each claim: the `n` of a `loot` frame,
 `[claim, why]`, sent ahead of the verdict or with it. The page says the reason where it is about where the
@@ -1761,6 +1762,14 @@ held foes stand (`led`, each `LED_REPORT_MS`). A swing that reaches one goes up 
 (`src/systems/worldTick.js` `playerWeaponHitEntity`) and a vampire feeds on it, as in a dungeon. When a held foe's
 blow at the player comes due the page asks (`swing`), and the server's
 `harm` is what lands. The server calls the death.
+
+**A held foe's body.** The server fells a held foe where its page last said it stood. A running foe or a flyer
+has left that place by the time its page lays the corpse, so a take beside the corpse would be refused as too
+far. So the page's `led` report names each of its own held foes' bodies once the corpse lies, in a standing foe's
+row, and again when the corpse moves `BODY_PLACE_MOVED_M` or more (`src/scenes/gsBodyPlace.js`). The server lays
+the body there (`ledFoes.js` `ledBodyLaid`, `loot.js` `laid`). Only the foe's asker lays it. It goes no farther from where the foe fell than the foe's pace allows:
+`LED_PACE_MPS` over the time from its last report to its death plus `LED_DEATH_HEARD_MS`, and `LED_SLACK_M`
+more. A place past that is cut to it, and logged. An older server passes the row by.
 
 **The server's number on the page's copy.** A verdict's damage passed the server's doors, so the pool lands it
 whole (`src/systems/ledDoor.js` `LED_VERDICT`): the copy's traits, ward, Shield and fighters' weighing take no
