@@ -382,8 +382,8 @@
   {
     "name": "AUDITLIVED1-T5-the-sunlight-reads-the-characters-clock",
     "file": "src/systems/worldTick.js",
-    "old": "passiveSpecialsMagicRound(entity, { nowMinutes: r + 1, clockMinutes: sky, sinks });",
-    "new": "passiveSpecialsMagicRound(entity, { nowMinutes: r + 1, clockMinutes, sinks });",
+    "old": "passiveSpecialsMagicRound(entity, { nowMinutes: r + 1, clockMinutes: sky, sinks, burnInSun });",
+    "new": "passiveSpecialsMagicRound(entity, { nowMinutes: r + 1, clockMinutes, sinks, burnInSun });",
     "tests": [
       "test/systems/auditlived1.test.js"
     ]

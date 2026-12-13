@@ -4139,6 +4139,11 @@
   "tr": "182088c4924e",
   "by": "claude-in-session"
  },
+ "combat.fistsForbidden": {
+  "en": "5476baad6ecf",
+  "tr": "58f66ac86823",
+  "by": "claude-in-session"
+ },
  "combat.leadLeftHand": {
   "en": "9a84e174d1b8",
   "tr": "c52d10e3582d",
@@ -17179,6 +17184,11 @@
   "tr": "6c8307b99358",
   "by": "claude-in-session"
  },
+ "stats.critWeak": {
+  "en": "9c52c8a25ab9",
+  "tr": "e613c3a81e1f",
+  "by": "claude-in-session"
+ },
  "stats.critical": {
   "en": "04b7b26c8ca2",
   "tr": "e7d0d2013b10",
@@ -17917,6 +17927,16 @@
  "travel.nav.gatesShut": {
   "en": "fd358facc6db",
   "tr": "4c497d952ba0",
+  "by": "claude-in-session"
+ },
+ "travelView.bandAvoided": {
+  "en": "decbaa47cd42",
+  "tr": "58a5ee8ff7a7",
+  "by": "claude-in-session"
+ },
+ "travelView.ok": {
+  "en": "9ce3bd4224c8",
+  "tr": "9ce3bd4224c8",
   "by": "claude-in-session"
  },
  "travelView.planning": {

@@ -14,8 +14,9 @@ import { createInstanceDoor, INSTANCE_TEXT } from '../../../src/scenes/instanceD
 import {
   instanceRoomOf, instanceOf, instanceWord, standingEpochOf, instancePlaceOf, dungeonBaseWhole,
   relaySupportsLayoutInstances, LAYOUT_INSTANCE_RELAY_MIN, BAY_CASTLE_MAP_IDS,
+  relaySupportsHallInstances, HALL_INSTANCE_RELAY_MIN,
 } from '../../../src/net/instanceRoom.js';
-import { RELAY_VERSION } from '../../../src/net/wire.js';
+import { RELAY_VERSION, wdunRoomKey, seaVaultMapId } from '../../../src/net/wire.js';
 import { capitalOfCastleId, UNDERCROFT_ID } from '../../../src/net/madeDungeonIds.js';
 import { onlineDungeonSize } from '../../../src/world/smallerDungeons.js';
 import { PRIVATEERS_HOLD_MAP_ID } from '../../../src/world/dungeon/dungeonTextures.js';
@@ -54,13 +55,14 @@ const standingOf = (owner) => hex(`instance:epoch:${owner}:standing`, 4);
 const room = (owner, epoch = standingOf(owner)) => ({ owner, epoch });
 const ann = { acct: 'acct-ann1', name: 'Ann', online: true, p: { in: 0 } };
 
-/** The door over fake deps, at a relay that keys an instance at the world's layout unless `layoutOk` says not. */
-function door({ online = true, instanceOk = true, layoutOk = true, wild = false, questIn = null, members = [], leader = null, overlay = true } = {}) {
+/** The door over fake deps, at a relay that keys an instance at the world's layout and of a Cyrodiil hall unless
+ *  `layoutOk` or `hallOk` says not. */
+function door({ online = true, instanceOk = true, layoutOk = true, hallOk = true, wild = false, questIn = null, members = [], leader = null, overlay = true } = {}) {
   const m = new QuestMachine();
   const q = questIn ? questAt(m, questIn) : null;
   const shown = [], said = [];
   const d = createInstanceDoor({
-    online: () => online, instanceOk: () => instanceOk, layoutOk: () => layoutOk, wild: () => wild,
+    online: () => online, instanceOk: () => instanceOk, layoutOk: () => layoutOk, hallOk: () => hallOk, wild: () => wild,
     account: () => 'acct-alice', character: () => 'char_alice', leader: () => leader, members: () => members,
     questMachine: () => m, openOverlay: (win, onClosed) => { if (!overlay) return false; shown.push({ win, onClosed }); return true; }, say: (l) => said.push(l),
   });
@@ -277,6 +279,34 @@ test('STANDING the hosts, by source: the door hears the relay\'s word for the wo
   assert.match(wiring, /members: \(\) => social\?\.others\(\) \?\? \[\]/, 'the OTHER members, as the laws read them');
   assert.match(read('src/net/online.js'), /if \(primary\) this\.layoutInstanceOk = relaySupportsLayoutInstances\(relayV\);/);
   assert.match(read('src/scenes/worldModes.js'), /holdOpen && recorded === undefined \? await host\.instanceDoor\?\.startEntry\?\.\(/);
+});
+
+// one of Cyrodiil's elite halls as the tiers' host stands it: a clone on the halls' own lane of map ids, past the Bay
+const HALL = { name: 'Elite Ruins of The Hold of Coppering (210,99)', mapTableData: { mapId: Number(wdunRoomKey('210,99').slice('dungeon:m'.length)) } };
+const SEA_VAULT = { name: 'Vault of the Deep', mapTableData: { mapId: seaVaultMapId(723, 240) } };
+
+test('STANDING Cyrodiil\'s elite halls: my own room alone and the leader\'s in a party, as at every dungeon, where the relay admits a hall\'s instance (world383 and later); at an older relay the shared hall; a sea vault never (mutants: the hall shut at every relay; open at an older one; the relay\'s word never heard)', async () => {
+  assert.equal(HALL_INSTANCE_RELAY_MIN, 383);
+  assert.deepEqual(['world382', 'world383', 'world1000', 'world383x', undefined, 383].map(relaySupportsHallInstances), [false, true, true, false, false, false]);
+  assert.ok(relaySupportsHallInstances(RELAY_VERSION), 'this relay is one');
+  const solo = door();
+  const site = solo.d.dungeonSite(HALL);
+  assert.equal(site.shared, false, 'no hall is a shared place');
+  assert.deepEqual(await solo.d.choose(site), { instance: room(ME), whole: false }, 'alone: my own hall');
+  assert.equal(solo.shown.length, 0, 'no popup');
+  assert.deepEqual(await solo.d.entryFor(site, { ins: instanceWord(room(ME)), whole: false }), { instance: room(ME), whole: false }, 'a save inside comes back to it');
+  const led = door({ members: [ann], leader: 'acct-ann1' });
+  assert.deepEqual(await led.d.choose(led.d.dungeonSite(HALL)), { instance: room(ANN), whole: false }, 'in a party: the leader\'s');
+  const old = door({ hallOk: false });
+  assert.deepEqual(await old.d.choose(old.d.dungeonSite(HALL)), { instance: null, whole: false }, 'an older relay refuses a hall\'s instance: the shared hall');
+  assert.deepEqual(await old.d.choose(old.d.dungeonSite(COPPERING)), { instance: room(ME), whole: false }, 'every other dungeon is still mine');
+  const sea = door();
+  assert.equal((await sea.d.choose(sea.d.dungeonSite(SEA_VAULT))).instance, null, 'the open sea\'s vault keeps none');
+  const read = (f) => readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
+  const world = read('src/scenes/world.js');
+  const wiring = world.slice(world.indexOf('createInstanceDoor({'), world.indexOf('createInstanceDoor({') + 1500);
+  assert.match(wiring, /hallOk: \(\) => !!\(online\?\.hallInstanceOk \|\| chatLinks\?\.get\('world'\)\?\.hallInstanceOk\)/);
+  assert.match(read('src/net/online.js'), /if \(primary\) this\.hallInstanceOk = relaySupportsHallInstances\(relayV\);/);
 });
 
 test('STANDING the game server runs a drawn layout\'s instance at the reach its public room has; a whole one where the reach holds dungeons', () => {

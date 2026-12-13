@@ -17,6 +17,10 @@ on:
       - 'src/world/capitalImperial.js'
       - 'src/world/capitalShapes.js'
       - 'src/world/tamriel/tamrielGeography.js'
+      # the front door stands on the landed title, and the probe measures its doors over the foot at each screen size
+      - 'src/ui/enhanced/enhancedMenu.js'
+      - 'src/ui/enhanced/enhancedStyle.js'
+      - 'src/ui/uiCalmStyle.js'
       - 'test/ui/intro4_film.test.js'
       - 'tools/intro*.mjs'
       - 'test/ui/intro.test.js'

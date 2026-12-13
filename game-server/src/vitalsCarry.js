@@ -5,7 +5,7 @@
 // join takes them, once. The count goes on as it left, with what the game's own regeneration gives over the time
 // between. A character the server holds no count of is counted as its first room always counted it (seatVitals.js).
 import { PVP_VITALS, VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
-import { REGENERATE_AMOUNT, REGENERATE_PER_ROUNDS } from '../../src/systems/passiveSpecials.js';
+import { regenerateOverRounds, REGENERATE_PER_ROUNDS } from '../../src/systems/passiveSpecials.js';
 import { REGENERATION_FLAGS } from '../../src/systems/specialAdvantages.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { VIT_PVE } from './seatVitals.js';
@@ -86,15 +86,18 @@ export function parkVitals(foes, seat, wallMs, nowMs) {
  * What the game's own regeneration gives the count over `away` ms between rooms. Daggerfall heals by rest alone
  * (DFU DaggerfallRestWindow.TickRest, FormulaHelper.CalculateHealthRecoveryRate), and a rest is judged at the next
  * report (seatVitals.js _rested). What runs without one: the sky's regeneration a round (firmamentPowers.js), the
- * rounds of a Regenerate the server credited, and a career's Regenerate Health that holds everywhere, a point every
- * fourth round (DFU PassiveSpecialsEffect.cs RegenerateHealth). One by light, darkness or water is left to the credit.
+ * rounds of a Regenerate the server credited, and a career's Regenerate Health that holds everywhere, its rounds run
+ * from the count's `health` (passiveSpecials.js regenerateOverRounds). One by light, darkness or water, and Rapid
+ * Healing, are left to the credit (careerHeal.js).
  */
-export function regenAway(/** @type {any} */ vitals, /** @type {any} */ L, /** @type {any} */ seat, /** @type {any} */ timed, /** @type {number} */ away, /** @type {number} */ wallMs) {
+export function regenAway(/** @type {any} */ vitals, /** @type {any} */ L, /** @type {any} */ seat, /** @type {any} */ timed, /** @type {number} */ away, /** @type {number} */ wallMs, /** @type {number} */ health) {
   if (!(away > 0)) return 0;
   const sky = vitals._book(L, seat).sky?.regen ?? 0;
   let n = (away * L.max * sky) / 1000 / ROUND_MS;
   if (timed?.regenTo != null) n += (Math.max(0, Math.min(wallMs, timed.regenTo) - timed.at) / 1000) * (timed.regenPerS || 0);
-  if (seat.sheet?.career?.regeneration === REGENERATION_FLAGS.general) n += REGENERATE_AMOUNT * Math.floor(away / (REGENERATE_PER_ROUNDS * ROUND_MS));
+  if (seat.sheet?.career?.regeneration === REGENERATION_FLAGS.general) {
+    n += regenerateOverRounds(L.max, health, Math.floor(away / (REGENERATE_PER_ROUNDS * ROUND_MS)));
+  }
   return n;
 }
 
@@ -114,7 +117,7 @@ function goOn(/** @type {any} */ vitals, /** @type {any} */ seat, /** @type {any
   } else {
     L.dead = false;
     L.rejoined = false;
-    L.hp = Math.min(L.max, v.hp + regenAway(vitals, L, seat, timed, away, wallMs));
+    L.hp = Math.min(L.max, v.hp + regenAway(vitals, L, seat, timed, away, wallMs, v.hp));
   }
   L.joinCap = L.max;
   // the credit lapses and refills over the time between as the room's own does over its seconds (seatVitals.js _accrue)

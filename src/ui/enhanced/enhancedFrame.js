@@ -77,6 +77,7 @@ export const FRAME_ROLES = {
     '.pack-win',
     '.loot-win',
     '.px-about',
+    '.px-footmorelist', // the foot's More list: the plaques' own frame (footMore.js)
     '.px-profile',
     '.px-update', // the Update button: the profile mark's plaque frame
     '.hmbox',

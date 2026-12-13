@@ -914,8 +914,8 @@
   {
     "name": "AUF-L3H1-plaques-stand-four-high",
     "file": "src/ui/uiCalmStyle.js",
-    "old": "  .px-home:not(.px-over) .px-footright, .px-home:not(.px-over) .px-footleft { display: contents; }\n  .px-home:not(.px-over) .px-foot .px-build { order: 9; flex-basis: 100%; text-align: center; }",
-    "new": "  .px-home:not(.px-over) .px-foot .px-build { order: 9; flex-basis: 100%; text-align: center; }",
+    "old": "  .px-home:not(.px-over) .px-footright, .px-home:not(.px-over) .px-footleft { display: contents; }\n  .px-home:not(.px-over) .px-foot .px-folds, .px-home:not(.px-over) .px-foot .px-build { display: none; }",
+    "new": "  .px-home:not(.px-over) .px-foot .px-folds, .px-home:not(.px-over) .px-foot .px-build { display: none; }",
     "tests": [
       "test/systems/audit_uicalm_firm1.test.js"
     ]

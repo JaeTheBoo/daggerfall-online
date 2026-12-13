@@ -1,0 +1,107 @@
+[
+  {
+    "name": "PAGEHARM-served-blow-counted-twice",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    if (e !== entity || !served() || landingServed || servedHurtLanding()) return;",
+    "new": "    if (e !== entity || !served() || servedHurtLanding()) return;",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-served-spell-counted-twice",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    if (e !== entity || !served() || landingServed || servedHurtLanding()) return;",
+    "new": "    if (e !== entity || !served() || landingServed) return;",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-unserved-page-says-harm",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    if (e !== entity || !served() || landingServed || servedHurtLanding()) return;",
+    "new": "    if (landingServed || servedHurtLanding()) return;",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-rounds-lose-their-foe-id",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      if (landing.kind === 'spell' && harmFrameFoe) foeIds.set(landing.foe, harmFrameFoe);",
+    "new": "",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-blow-read-after-the-sets-cleared-it",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    const attacker = blowAtDoor?.attacker;",
+    "new": "    const attacker = pendingPlayerBlow()?.attacker;",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-report-drops-harms",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    if (harmed.length) Object.assign(vit, { ph: harmed });",
+    "new": "",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-same-harm-not-summed",
+    "file": "src/net/gsPageHarms.js",
+    "old": "  const same = list.find((entry) => harmKey(entry) === key);",
+    "new": "  const same = null;",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-wire-refuses-the-report",
+    "file": "src/net/gsWire.js",
+    "old": "  return said.slice(0, GS_PAGE_HARMS_MAX).filter(pageHarm).map(copy);",
+    "new": "  return said.slice(0, GS_PAGE_HARMS_MAX).map(copy);",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-wire-no-cap",
+    "file": "src/net/gsWire.js",
+    "old": "  return said.slice(0, GS_PAGE_HARMS_MAX).filter(pageHarm).map(copy);",
+    "new": "  return said.filter(pageHarm).map(copy);",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-round-on-landing-not-the-spell",
+    "file": "src/systems/effects.js",
+    "old": " && foeHarmLanding()?.foe !== a.caster;",
+    "new": ";",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-later-round-unnamed",
+    "file": "src/systems/effects.js",
+    "old": "    if (foeRound) withFoeHarmLanding({ foe: a.caster, kind: 'round', element: a.element ?? null }, hurtByRound);",
+    "new": "    if (foeRound) hurtByRound();",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-spell-unnamed",
+    "file": "src/scenes/hostMagic.js",
+    "old": "    const r = foeCaster ? withFoeHarmLanding({ foe: foeCaster, kind: 'spell', spell }, land) : land();",
+    "new": "    const r = land();",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-log-any-foe-by-id",
+    "file": "game-server/src/balanceLog.js",
+    "old": "  if (held && (harm.t == null || held.t === harm.t)) return { foe: held, described: foeOf(held) };",
+    "new": "  if (held) return { foe: held, described: foeOf(held) };",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-fall-counted-as-foe-damage",
+    "file": "game-server/src/balanceLog.js",
+    "old": "      visit.otherTaken += harm.n;",
+    "new": "",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  },
+  {
+    "name": "PAGEHARM-report-never-logs",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (vit.ph?.length) notePageHarms(this.room, seat, vit.ph, nowMs);\n    this._pools(L, seat, vit, nowMs);",
+    "new": "    this._pools(L, seat, vit, nowMs);",
+    "tests": ["test/server/gameserver_pageharms.test.js"]
+  }
+]

@@ -25,7 +25,7 @@ import { QUESTION_COUNT, NO_CLASS_INDEX, displayQuestion, pickQuestionIndices, a
 // instant advance rather than a dead screen.
 const QANIM_STUCK_MIN_MS = 2000;
 const QANIM_STUCK_PAD_MS = 1000;
-import { ADVANTAGE_KEYS, DISADVANTAGE_KEYS, ONLY_ONE_KEYS, MAX_ITEMS, secondaryListFor, advDisAdjustment, cannotAdd, totalAdjust, parseCareerData } from '../systems/specialAdvantages.js';   // U20b
+import { ADVANTAGE_KEYS, DISADVANTAGE_KEYS, ONLY_ONE_KEYS, MAX_ITEMS, secondaryListFor, advDisAdjustment, cannotAdd, totalAdjust, parseCareerData, mageryUnbacked, MAGERY_NEEDS_INCREASED } from '../systems/specialAdvantages.js';   // U20b
 import { HP_MIN, HP_MAX, HP_DEFAULT, DIFFICULTY_MIN, DIFFICULTY_MAX, FREE_EDIT_MIN, FREE_EDIT_MAX, STAT_DEFAULT, difficultyPoints, availableSkills, buildCustomCareer, classAffinityIndex, repClick, repStep, repPointsToDistribute, HELP_TOPICS, parseCustomClassDoc } from '../systems/customClass.js';   // U20a; UXB1-H: the class document
 import { damageModifier, maxEncumbrance, magicResist, toHitModifier, hitPointsModifier, healingRateModifier } from '../combat/formulas.js';   // U10: the derived block
 import { tagEffect, biographySkillBonuses, digestRepChanges } from '../systems/biography.js';   // S3e
@@ -920,6 +920,11 @@ export class ChargenFlow {
         c.pickList = null;
         return;
       }
+      // and a magery disadvantage with no Increased Magery taken closes it the same way
+      if (mageryUnbacked([{ primary: key }, ...this._advList(), ...this._advOther()])) {
+        c.pickList = null;
+        return;
+      }
       const secondary = secondaryListFor(key);
       if (!secondary) {
         const item = { primary: key, secondary: '', difficulty: advDisAdjustment(key, '') };
@@ -958,12 +963,18 @@ export class ChargenFlow {
 
   /** AdvantageLabel_OnMouseClick (:436-460): a click on a row REMOVES
    *  that item, and removing an Increased Magery restores the spell
-   *  point multiplier to its default. */
+   *  point multiplier to its default. The magery disadvantages go with
+   *  it, since a class takes them only beside it (MAGERY_NEEDS_INCREASED). */
   advRemove(index) {
     const c = this.custom;
     const list = this._advList();
     if (index < 0 || index >= list.length) return;
     list.splice(index, 1);
+    if (mageryUnbacked([...c.advantages, ...c.disadvantages])) {
+      for (let i = c.disadvantages.length - 1; i >= 0; i--)
+        if (MAGERY_NEEDS_INCREASED.includes(c.disadvantages[i].primary)) c.disadvantages.splice(i, 1);
+      c.disadvantageAdjust = totalAdjust(c.disadvantages);
+    }
     this._advUpdateAdjust();
   }
 

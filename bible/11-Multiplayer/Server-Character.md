@@ -1409,7 +1409,13 @@ A grant past them goes into the save at once; another record past them is let go
 the least the server stands behind: not known, at the record's wear or `LEAST_WEAR`. Under `log` the page's row is
 laid.
 
-Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
+Under `log` nothing is taken but what the item law refuses, and each rule that would have spoken is counted as
+`log-item-` and its name.
+
+**The item law judges new pieces** (`heldUnchanged`). An arrival the game could not make is refused (`law`) under
+`log` too. A page sends its held pieces again at a join. A single piece the home holds under that id, with nothing
+gained, is the home's own, so the law does not refuse it there. The checkpoint's law judges a held piece instead,
+holds the character, and staff may excuse the finding. A held piece that came back stronger is judged as new.
 
 **A piece taken back is told.** When the home's answer takes pieces back out of the lists, the player reads one HUD
 line (`src/systems/packRefusals.js`). It names the first piece, with its count for a stack, says how many more went,
@@ -1684,7 +1690,8 @@ run; a fall is never judged. A halo's socket is not watched: the cell whose cove
 (`stepCeilings`). The judge on the game server works them out (`PACE_KIND`, `game-server/src/character.js`
 `recordPace`): it restores the save the home holds, as a seat's record is restored, and runs the game's formulas on
 it. So the Speed attribute, the Running skill, what the character wears, the effects on it and its powers all count,
-and a skill mastered past 100 counts as the game counts it. The run on foot is `runSpeed`; the gallop is the ride
+and a skill mastered past 100 counts as the game counts it. The run on foot is `runSpeed` with Athleticism's stride
+(`runStrideOf`); the gallop is the ride
 base on the best horse there is. Flight and a boat have no pace of their own yet: a body that flies or stands
 aboard is held to `wing`. Until a pace is known, the game's top speeds stand (`STEP_MPS`).
 

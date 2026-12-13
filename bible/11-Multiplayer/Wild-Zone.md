@@ -16,6 +16,7 @@ zone's words (`registerZoneWords`), so the zone's leaf imports nothing of the se
 **Rings and foes.** The sea's depth bands are the zone's four rings: the Shallows, the Reaches, the Deep Aether and the
 Abyss, paying `WILD_RING_LOOT` (+25% to +100%). A zone foe has `WILD_FOE_HEALTH_MULT` health and `WILD_FOE_DAMAGE_MULT`
 damage over whatever it is (elites and champions too), times its ring's share more (`applyWildFoe`, `wildTierMult`).
+Cyrodiil's tiers use the same law with half the blows (`CYRODIIL_FOE_DAMAGE_MULT`).
 Encounter packs are `WILD_PACK_MULT` times the usual cap (`src/scenes/exteriorFoes.js`). Loot's drop chances, rarity
 odds and gold run at the ring's multiplier; a dungeon pile rolls the ring's share of a second roll.
 
