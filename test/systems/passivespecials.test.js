@@ -15,8 +15,10 @@ import {
   passiveSpecialsMagicRound,
   SUN_DAMAGE_AMOUNT, HOLY_DAMAGE_AMOUNT, REGENERATE_AMOUNT,
   SUN_DAMAGE_PER_ROUNDS, HOLY_DAMAGE_PER_ROUNDS, REGENERATE_PER_ROUNDS,
-  MAGERY_REDUCED_FRACTION, MAGERY_UNABLE, FIGHTER_TRAINERS_FACTION, sunBurnAmount,
+  MAGERY_REDUCED_FRACTION, MAGERY_UNABLE, FIGHTER_TRAINERS_FACTION, sunBurnAmount, holyBurnAmount,
 } from '../../src/systems/passiveSpecials.js';
+import { ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
+import { ITEM_GROUPS } from '../../src/characters/equipRules.js';
 import { setSyntheticTimeIncrease, resetSyntheticTimeIncrease } from '../../src/systems/effectBroker.js';
 import { parseCareerData, REGENERATION_FLAGS, SPECIAL_ABILITY_BITS } from '../../src/systems/specialAdvantages.js';
 import { defineLiveMaxMagicka, spellPoints, spellPointMultiplier } from '../../src/systems/chargen.js';
@@ -204,6 +206,34 @@ test('a synthetic window (a fast travel, its arrival, prison, the turn) burns no
   } finally { resetSyntheticTimeIncrease(); }
   passiveSpecialsMagicRound(p, { nowMinutes: noon4, sinks });
   assert.equal(log.hurt, SUN_DAMAGE_AMOUNT, 'out of the window the sun burns at its own rate');
+});
+
+/** A worn ring cursed with User Takes Damage: `place` 0 in sunlight, 1 in holy places. */
+const cursedRing = (place) => ({
+  name: 'Cursed Ring', templateIndex: 135, group: ITEM_GROUPS.Jewellery, currentCondition: 100, maxCondition: 100,
+  equipSlot: 9, enchantments: [{ type: ENCHANTMENT_TYPES.UserTakesDamage, param: place }],
+});
+/** What `entity` takes over the rounds from `from` to `to` through the real round runner. */
+const roundsHurt = (entity, from, to, enchantCtx) => {
+  const { log, sinks } = sinkLog();
+  runMagicRoundsFor(entity, from, to, { sinks, enchantCtx });
+  return log.hurt;
+};
+
+test('the sun burns once a round, whatever burns it: the curse, the class pick and two cursed rings burn as one', () => {
+  const inSun = { inSunlight: () => true };
+  const vampire = P(career({ primary: 'damage', secondary: 'fromSunlight' }));
+  createVampirismCurse(vampire, VAMPIRE_CLANS.Lyrezi, { now: noon4 });
+  vampire.items = [cursedRing(0), cursedRing(0)];
+  // eight rounds hold two on the 4-round cadence
+  assert.equal(roundsHurt(vampire, noon4, noon4 + 8, inSun), 2 * sunBurnAmount(vampire), 'one burn a round');
+  const wearer = P();
+  wearer.items = [cursedRing(0), cursedRing(0)];
+  assert.equal(roundsHurt(wearer, noon4, noon4 + 8, inSun), 2 * sunBurnAmount(wearer), 'two rings alone burn once too');
+  const pilgrim = P();
+  pilgrim.items = [cursedRing(1), cursedRing(1)];
+  assert.equal(roundsHurt(pilgrim, noon4, noon4 + 4, { inHolyPlace: () => true }), 2 * holyBurnAmount(pilgrim.maxHealth),
+    'holy ground still burns each ring');
 });
 
 test('V2c: holy places burn through the host\'s Temple/849 answer', () => {
