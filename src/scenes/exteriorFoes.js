@@ -1991,8 +1991,12 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       (f) => backstabChanceOf(playerEntity, isBackFacing(f.ai.yaw, f.ai.feet, eye), f), say,
       (f, pt) => poisonFoe(f, pt), _held)) {   // C2-slice (combat-11); WORLD6b-iii(e): through the one poison door (a puppet's rides the hit)
       any = true;
-      if (served) { _led.struck(foe, playerWeapon, foes, lookDir, hitEffects, _thorns, _ecvT); if (!foe.puppet) handleAttackFromPlayer(foe, playerFeet); continue; }
-      if (damage > 0) {
+      // a held foe's blow is rolled on the server, yet it connected here: it reaches the strike's dispatcher below,
+      // which is where a vampire feeds
+      if (served) {
+        _led.struck(foe, playerWeapon, foes, lookDir, hitEffects, _thorns, _ecvT);
+        if (!foe.puppet) handleAttackFromPlayer(foe, playerFeet);
+      } else if (damage > 0) {
         onHitSound?.(foe);
         // WeaponManager.cs:569-573 - the splash sits right beside the
         // hit sound, and takes the struck foe's OWN BloodIndex, which

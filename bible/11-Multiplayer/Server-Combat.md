@@ -1757,7 +1757,9 @@ one of a kind it holds (`game-server/src/ledFoes.js`, `src/scenes/gsLedHost.js`)
 The server builds the foe from its kind and the marks the ask names, at the asker's level, and holds its sheet and
 its health. The page says where its
 held foes stand (`led`, each `LED_REPORT_MS`). A swing that reaches one goes up unrolled (`hit`), and the server's
-`blow` is what lands. When a held foe's blow at the player comes due the page asks (`swing`), and the server's
+`blow` is what lands. The swing still connects on the page, so it reaches the strike's dispatcher
+(`src/systems/worldTick.js` `playerWeaponHitEntity`) and a vampire feeds on it, as in a dungeon. When a held foe's
+blow at the player comes due the page asks (`swing`), and the server's
 `harm` is what lands. The server calls the death.
 
 **The server's number on the page's copy.** A verdict's damage passed the server's doors, so the pool lands it
