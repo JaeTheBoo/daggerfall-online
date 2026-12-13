@@ -62,7 +62,7 @@ export const LODESTONE_RECORD = 66;
  *  the wash's own spread - and the first washes spread a fifth to a half (Moonstone 1.12 to 1.65), a grey a shade off
  *  grey. Every wash is now its hue at full spread, and Lodestone wears one of its own (a rust red), so a boulder's loose
  *  stone - Lodestone's lump as it is - is no Lodestone's. The port's own colours (the nodes are no DFU member): each the hue its metal is read by
- *  - Copper's orange, Silver's cold white, Platinum's pale gold, Moonstone's moonlight, Dwarven Scrap's brass, Mithril's
+ *  - Copper's orange, Silver's cold white, Platinum's pale gold, Moonstone's moonlight, Dwarven Ore's brass, Mithril's
  *  sea-green, Adamantium's violet, Ebony's black, Orichalcum's orc-green. */
 export const ORE_WASH = Object.freeze({
   'metal:copper': Object.freeze([1.9, 1.0, 0.45]),

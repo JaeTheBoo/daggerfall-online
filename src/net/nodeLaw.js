@@ -292,7 +292,7 @@ export const VEIN_TABLES = Object.freeze({
 });
 /** How much of its tier's weight a base table draws a material at: Gold trades under half its value, so half. */
 export const SURFACE_WEIGHT_SCALE = Object.freeze({ 'metal:gold': 0.5 });
-/** The deep veins' table - a dungeon's, tiers 3-6 (PROF0 6, 23): Silver, Gold, Dwarven Scrap, Platinum, Adamantium;
+/** The deep veins' table - a dungeon's, tiers 3-6 (PROF0 6, 23): Silver, Gold, Dwarven Ore, Platinum, Adamantium;
  *  and Moonstone in a Woodlands or HauntedWoodlands dungeon (4.1's deep veins). */
 export const DUNGEON_VEINS = row('metal:silver', 'metal:gold', 'ore:dwarven', 'metal:platinum', 'ore:adamantium');
 export const DEEP_MOONSTONE_CLIMATES = Object.freeze([CLIMATES.Woodlands, CLIMATES.HauntedWoodlands]);

@@ -62,7 +62,7 @@ test('PROF2 law: the metals are DFU\'s own MetalIngredients at PROF0 4.1\'s tier
 
 test('PROF2 law: the new templates are the reserved range\'s - ores 610-615, ingots 620-630, stone 673-674 - on DFU\'s own pictures, dyed by DFU\'s metals', () => {
   assert.deepEqual(ORES.map((o) => [o.templateIndex, o.name, o.tier]), [
-    [610, 'Moonstone Ore', 4], [611, 'Dwarven Scrap', 4], [612, 'Mithril Ore', 5], [613, 'Adamantium Ore', 6], [614, 'Ebony Ore', 6], [615, 'Orichalcum Ore', 6],
+    [610, 'Moonstone Ore', 4], [611, 'Dwarven Ore', 4], [612, 'Mithril Ore', 5], [613, 'Adamantium Ore', 6], [614, 'Ebony Ore', 6], [615, 'Orichalcum Ore', 6],
   ]);
   assert.deepEqual(INGOTS.map((o) => [o.templateIndex, o.tier]), [[620, 1], [621, 2], [622, 3], [623, 4], [624, 4], [625, 5], [626, 6], [627, 6], [628, 6], [629, 7], [630, 6]]);
   assert.deepEqual(STONES.map((o) => [o.templateIndex, o.name, o.tier]), [[673, 'Rough Stone', 1], [674, 'Cut Stone', 2]]);
@@ -169,7 +169,7 @@ test('PROF2 law: the boulders - the climate\'s count a day, tier 1, Rough Stone;
   assert.equal(DUNGEON_VEINS_MAX, 4);
   assert.deepEqual([...tiers].sort(), [3, 4, 5, 6]);
   assert.ok(!mats.has('ore:moonstone'), 'a Mountain dungeon has no Moonstone');
-  assert.ok(mats.has('ore:dwarven') && mats.has('ore:adamantium'), 'Dwarven Scrap and Adamantium are found here');
+  assert.ok(mats.has('ore:dwarven') && mats.has('ore:adamantium'), 'Dwarven Ore and Adamantium are found here');
   assert.deepEqual([...DUNGEON_VEINS], ['metal:silver', 'metal:gold', 'ore:dwarven', 'metal:platinum', 'ore:adamantium']);
   assert.ok(dungeonVeinTable(C.Woodlands).includes('ore:moonstone') && dungeonVeinTable(C.HauntedWoodlands).includes('ore:moonstone'));
   // PIN MOVED (DEEP-OPEN, Professions-Arc.md section 53; the owner: "FULL ORE TABLE"): a dungeon nobody has vouched for
@@ -181,7 +181,7 @@ test('PROF2 law: the boulders - the climate\'s count a day, tier 1, Rough Stone;
     assert.deepEqual(dungeonVeins({ dungeon: id, day: DAY, climate: C.Mountain, confirmed: false }), dungeonVeins({ dungeon: id, day: DAY, climate: C.Mountain, confirmed: true }), `dungeon ${id}`);
   }
   assert.deepEqual([...unTiers].sort(), [3, 4, 5, 6], 'unconfirmed: every tier of the table');
-  assert.deepEqual([...unMats].sort(), [...DUNGEON_VEINS].sort(), 'unconfirmed: every ore of the table - Dwarven Scrap and Adamantium among them - and no Moonstone');
+  assert.deepEqual([...unMats].sort(), [...DUNGEON_VEINS].sort(), 'unconfirmed: every ore of the table - Dwarven Ore and Adamantium among them - and no Moonstone');
   assert.equal(dveinKey({ dungeon: 123456, day: DAY, slot: 2 }), `dvein:123456:${DAY}:2`);
   assert.deepEqual(parseNodeKey(`dvein:123456:${DAY}:2`), { kind: 'dvein', dungeon: 123456, day: DAY, slot: 2 });
   // PIN MOVED (AUDIT TAMRIEL-WIDE C3): a dungeon past the Bay is its whole map id - DFU's 20 bits were the bound

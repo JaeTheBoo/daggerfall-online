@@ -1,8 +1,8 @@
 // DEEP-OPEN (2026-10-25; bible/06-Systems/Professions-Arc.md section 53) - A DUNGEON'S DEEP VEINS ON ANYONE'S WORD. The
-// report (SaberGGaming): no Dwarven Scrap anywhere. Probed: over 32,249 dungeon-days a dungeon nobody had witnessed drew
-// Silver every time and Dwarven Scrap never - its veins were held to UNCONFIRMED_VEIN_TIER (3), and a dungeon is
+// report (SaberGGaming): no Dwarven Ore anywhere. Probed: over 32,249 dungeon-days a dungeon nobody had witnessed drew
+// Silver every time and Dwarven Ore never - its veins were held to UNCONFIRMED_VEIN_TIER (3), and a dungeon is
 // confirmed only once three week-old accounts have worked it, which almost never happens. The owner's choice: "FULL ORE
-// TABLE" - such a dungeon draws over the deep veins' whole table (Silver, Gold, Dwarven Scrap, Platinum, Adamantium)
+// TABLE" - such a dungeon draws over the deep veins' whole table (Silver, Gold, Dwarven Ore, Platinum, Adamantium)
 // under the account's four such veins a day (DEEP_UNCONFIRMED_PER_DAY), and the game server's judge vouches for the climate's claim
 // alone: a woodland dungeon's Moonstone. The trade the owner accepted, named: a modified client that invents dungeon ids
 // mines four full-table deep veins a day, and no more. The law, the service, the ore card and the Mining page's line.
@@ -25,7 +25,7 @@ import { dungeonJudge, judgeBound } from '../fakeJudge.mjs';
 const DAY0 = 20_300;
 const tierOf = (k) => minedMaterial(k).tier;
 
-test('DEEP-OPEN law, the probe: over 32,256 dungeon-days a dungeon the server has not confirmed draws the deep table\'s every ore, Dwarven Scrap among them, at its tiers\' weights - where the cap it was held to drew Silver and nothing else; never its climate\'s Moonstone (mutants: the cap back; the climate\'s table unwitnessed)', () => {
+test('DEEP-OPEN law, the probe: over 32,256 dungeon-days a dungeon the server has not confirmed draws the deep table\'s every ore, Dwarven Ore among them, at its tiers\' weights - where the cap it was held to drew Silver and nothing else; never its climate\'s Moonstone (mutants: the cap back; the climate\'s table unwitnessed)', () => {
   // the report, reproduced on the law's own draw: held to tier 3, the table stands Silver whatever the dice say
   for (const u of [0, 0.25, 0.5, 0.75, 0.999]) for (const v of [0, 0.5, 0.999]) assert.equal(drawFromTable(DUNGEON_VEINS, u, v, UNCONFIRMED_VEIN_TIER).material, 'metal:silver');
   const seen = new Map(), tiers = new Map();
@@ -40,7 +40,7 @@ test('DEEP-OPEN law, the probe: over 32,256 dungeon-days a dungeon the server ha
     }
   }
   assert.deepEqual([...seen.keys()].sort(), [...DUNGEON_VEINS].sort(), 'every ore of the table, and no Moonstone');
-  assert.ok(seen.get('ore:dwarven') / veins > 0.12, `Dwarven Scrap ${seen.get('ore:dwarven')} of ${veins}`);
+  assert.ok(seen.get('ore:dwarven') / veins > 0.12, `Dwarven Ore ${seen.get('ore:dwarven')} of ${veins}`);
   // the tiers at section 6's weights, renormalised over 3-6 (15 : 10 : 6 : 4), within a point
   const w = [3, 4, 5, 6].map((t) => NODE_TIER_WEIGHTS[t - 1]), all = w.reduce((a, b) => a + b, 0);
   for (const [i, t] of [3, 4, 5, 6].entries()) assert.ok(Math.abs(tiers.get(t) / veins - w[i] / all) < 0.01, `tier ${t}: ${tiers.get(t)} of ${veins}`);
@@ -110,7 +110,7 @@ const dungeonsWhere = (pred, n, climate, from = 50_000) => {
   return out;
 };
 
-test('DEEP-OPEN service: an account works four veins a day in dungeons the server has not confirmed - each its whole table\'s draw, Dwarven Scrap and Adamantium among them, credited at its own tier - the fifth refused `prof-deep-cap`; a dungeon the judge reads is counted against no such day (mutants: the cap gone; the cap counting a confirmed dungeon; the unconfirmed vein held to Silver)', async () => {
+test('DEEP-OPEN service: an account works four veins a day in dungeons the server has not confirmed - each its whole table\'s draw, Dwarven Ore and Adamantium among them, credited at its own tier - the fifth refused `prof-deep-cap`; a dungeon the judge reads is counted against no such day (mutants: the cap gone; the cap counting a confirmed dungeon; the unconfirmed vein held to Silver)', async () => {
   const known = 90_123;
   const s = await stand(dungeonJudge((id) => (id === known ? { climate: C.Mountain, region: REGION } : null)));
   const mac = await s.seated('Mac');

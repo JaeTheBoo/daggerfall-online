@@ -13,7 +13,7 @@ import { t } from '../systems/textManager.js';
 
 export const ORE_TIP_TITLE = 'Ore here';
 
-/** An ore as the card names it: DFU's own name, a new ore's without its "Ore" ("Mithril", "Dwarven Scrap"). */
+/** An ore as the card names it: DFU's own name, a new ore's without its "Ore" ("Mithril", "Dwarven"). */
 export const oreWord = (key) => materialLabel(key).replace(/ Ore$/, '');
 
 /**

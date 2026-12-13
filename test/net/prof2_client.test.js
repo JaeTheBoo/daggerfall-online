@@ -346,7 +346,7 @@ test('PROF2 items: a metal or a gem withdrawn is DFU\'s own item in its own grou
   assert.equal(withdrawIntoPack(pack, 'ingot:iron', 5, false), 5);
   assert.equal(pack.items.length, 1, 'the ingots stack');
   assert.equal(pack.items[0].stackCount, 5);
-  assert.deepEqual([materialLabel('ore:dwarven', false), materialCountLabel('metal:iron', 30, false), materialCountLabel('gem:ruby', 2, false), materialCountLabel('ingot:mithril', 2, false)], ['Dwarven Scrap', 'Iron', 'Rubies', 'Mithril Ingots']);
+  assert.deepEqual([materialLabel('ore:dwarven', false), materialCountLabel('metal:iron', 30, false), materialCountLabel('gem:ruby', 2, false), materialCountLabel('ingot:mithril', 2, false)], ['Dwarven Ore', 'Iron', 'Rubies', 'Mithril Ingots']);
 });
 
 test('PROF2 forge: what the Stores can smelt of a recipe - every input\'s units over its need, to a smelt\'s most; the home forge a fourth station at the alchemy station\'s licence', () => {

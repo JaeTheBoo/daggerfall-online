@@ -63,7 +63,7 @@ test('REGIONAL: the chances - tier 4 1 in 10, tier 5 1 in 20, tier 6 1 in 40 at 
   assert.deepEqual(regionalDraws('vein', CLIMATES.Ocean, ELSWEYR), [], 'the sea holds no vein');
 });
 
-test('REGIONAL: a region\'s main sources are the ores it holds at the full chance - Wayrest Orichalcum, Morrowind Ebony and Dwarven Scrap, Daggerfall none', () => {
+test('REGIONAL: a region\'s main sources are the ores it holds at the full chance - Wayrest Orichalcum, Morrowind Ebony and Dwarven Ore, Daggerfall none', () => {
   assert.deepEqual(mainSourceOres(23), ['ore:orichalcum']);
   assert.deepEqual(mainSourceOres(1), ['ore:mithril', 'ore:dwarven'], 'the Dragontail Mountains: the Dragon\'s Teeth, and Sentinel\'s');
   assert.deepEqual(mainSourceOres(regionOfTheatre(4)), ['ore:ebony', 'ore:dwarven']);

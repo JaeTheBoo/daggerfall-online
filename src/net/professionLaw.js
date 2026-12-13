@@ -548,10 +548,10 @@ export const METALS = Object.freeze([
 /** DFU's pictures the new templates borrow (TEXTURE.254): Lodestone's lump, Iron's bar. */
 export const ICON_LODESTONE = Object.freeze([254, 66]);
 export const ICON_IRON = Object.freeze([254, 63]);
-/** The new ores (610-615): Moonstone 4, Dwarven Scrap 4, Mithril 5, Adamantium 6, Ebony 6, Orichalcum 6. */
+/** The new ores (610-615): Moonstone 4, Dwarven Ore 4, Mithril 5, Adamantium 6, Ebony 6, Orichalcum 6. */
 export const ORES = Object.freeze([
   made('ore:moonstone', 'metals', 4, 610, 'Moonstone Ore', ICON_LODESTONE, 'Elven'),
-  made('ore:dwarven', 'metals', 4, 611, 'Dwarven Scrap', ICON_LODESTONE, 'Dwarven'),
+  made('ore:dwarven', 'metals', 4, 611, 'Dwarven Ore', ICON_LODESTONE, 'Dwarven'),
   made('ore:mithril', 'metals', 5, 612, 'Mithril Ore', ICON_LODESTONE, 'Mithril'),
   made('ore:adamantium', 'metals', 6, 613, 'Adamantium Ore', ICON_LODESTONE, 'Adamantium'),
   made('ore:ebony', 'metals', 6, 614, 'Ebony Ore', ICON_LODESTONE, 'Ebony'),

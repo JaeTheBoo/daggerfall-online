@@ -23,7 +23,7 @@ import { hostText } from '../hostText.mjs';
 
 const GLENUMBRA = 59, SENTINEL = 20, WAYREST = 23, BETONY = 19, ALIKR = 0;
 const MORROWIND = regionOfTheatre(4);
-const DUNGEONS = 'Dungeons: Silver, Gold, Dwarven Scrap, Platinum, Adamantium';
+const DUNGEONS = 'Dungeons: Silver, Gold, Dwarven, Platinum, Adamantium';
 
 test('ORE-MAP: the card says a pixel\'s veins, its rare veins, its main source, its richness and its dungeons\' - for the report\'s own case, a woodland of Glenumbra, and the lands that are homes (mutants: the rare line unsaid; the main source unsaid; the richness unsaid)', () => {
   assert.deepEqual(oreMapTip({ climate: CLIMATES.Woodlands, region: GLENUMBRA }), { title: ORE_TIP_TITLE, lines: [
@@ -35,17 +35,17 @@ test('ORE-MAP: the card says a pixel\'s veins, its rare veins, its main source, 
     'Veins: Iron, Silver, Gold', 'Rare veins: Orichalcum, Mithril, Platinum, Moonstone', 'Main source of Orichalcum', DUNGEONS,
   ], 'Wayrest, Orichalcum\'s main source');
   assert.deepEqual(oreMapTip({ climate: CLIMATES.Desert, region: SENTINEL }).lines.slice(0, 3), [
-    'Veins: Iron, Lead, Sulphur, Gold', 'Rare veins: Dwarven Scrap, Moonstone', 'Main source of Dwarven Scrap',
+    'Veins: Iron, Lead, Sulphur, Gold', 'Rare veins: Dwarven, Moonstone', 'Main source of Dwarven',
   ], 'the Sentinel kingdom\'s desert');
   assert.deepEqual(oreMapTip({ climate: CLIMATES.Mountain, region: MORROWIND }).lines, [
-    'Veins: Iron, Silver, Gold', 'Rare veins: Ebony, Adamantium, Platinum, Dwarven Scrap, Moonstone', 'Main source of Ebony, Dwarven Scrap',
+    'Veins: Iron, Silver, Gold', 'Rare veins: Ebony, Adamantium, Platinum, Dwarven, Moonstone', 'Main source of Ebony, Dwarven',
     'Morrowind: 2x the veins', DUNGEONS,
   ], 'a province: its rare ores, its main sources and its richness');
   assert.deepEqual(oreMapTip({ climate: CLIMATES.Swamp, region: BETONY }).lines, ['Veins: Iron, Mercury, Sulphur', 'Rare veins: Moonstone', DUNGEONS], 'a Swamp - no deep ore of its own');
   assert.deepEqual(oreMapTip({ climate: CLIMATES.Mountain, region: null }).lines, ['Veins: Iron, Silver, Gold', DUNGEONS], 'no region: no rare veins');
   assert.equal(oreMapTip({ climate: CLIMATES.Ocean, region: GLENUMBRA }), null, 'the sea stands no vein');
   assert.equal(oreWord('ore:mithril'), 'Mithril');
-  assert.equal(oreWord('ore:dwarven'), 'Dwarven Scrap');
+  assert.equal(oreWord('ore:dwarven'), 'Dwarven');
 });
 
 test('ORE-MAP: the card is the vein law\'s own - over every climate a vein stands in and every region, it names its climate\'s table, its region\'s rare ores and main sources and its richness, and fits the map\'s card unclipped; a read vein\'s rare ore is always on its card, an unread vein never rare (mutants: the rare line not the draws; the held tier not UNCONFIRMED_VEIN_TIER)', () => {
