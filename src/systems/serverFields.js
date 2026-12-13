@@ -22,6 +22,7 @@ import { spellRecordOfIndex } from './loot/loot.js';
 import { seedCustomSpellIndex, lastMadeIndexOf } from './spell/spellMaker.js';
 import { settleTold } from './levelUpAct.js';
 import { sharedClockOn, ownMinutes, setOwnMinutes, floorWorldMinutesToSave } from './worldTick.js';
+import { setSyntheticTimeIncrease } from './effectBroker.js';
 import { nightDue } from './rest/restAct.js';
 import { heldOf, heldWaits } from '../net/realm/heldClock.js';
 import { tellHeldWaits } from './heldWaits.js';
@@ -116,9 +117,12 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     lastSkillCheckTime: finite,
     timeOfLastSkillTraining: finite,
     // the home tells a clock only where it kept its own, and the page's clock moves only forward on it, so a clock told
-    // never pulls an honest page back
+    // never pulls an honest page back. This page did not live the minutes it moves: the broker's next window runs them
+    // shielded, as a fast travel's, so the sun and holy ground do not burn every round of the step at once.
     classicMinutes: (_entity, v) => {
-      if (sharedClockOn() && typeof v === 'number' && v >= 0 && v < 2 ** 31 && v > ownMinutes()) setOwnMinutes(v);
+      if (!sharedClockOn() || typeof v !== 'number' || !(v >= 0 && v < 2 ** 31) || !(v > ownMinutes())) return;
+      setSyntheticTimeIncrease(true);
+      setOwnMinutes(v);
     },
     // the world's clock is the realm's: a minute told is the lowest the page's saves stamp, and the sky stays
     worldMinutes: (_entity, v) => floorWorldMinutesToSave(v),
