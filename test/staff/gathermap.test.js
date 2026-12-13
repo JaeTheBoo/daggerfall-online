@@ -1,16 +1,17 @@
 // @ts-check
 // The Gathering tab's world map: which tables it lists (the version in force, read or asked for, or the edit), a
 // region's rare ores, woods and herbs as its tables list them, the region a map point stands in on the Bay and past
-// it, and a region lit on the map (staff/app/gatherMapModel.js, regionMap.js, bayLand.js bayRegions).
+// it, and a region lit on the map; a region's climates and the common draws on them (staff/app/gatherMapModel.js,
+// regionMap.js, bayLand.js bayRegions and bayRegionClimates).
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows } from '../../staff/app/gatherMapModel.js';
+import { inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows, regionClimatesOf, commonTableRows, shareWords } from '../../staff/app/gatherMapModel.js';
 import { draftOf, resourceChoices, percentText } from '../../staff/app/gatherTablesModel.js';
 import { worldRegionAt, bayRegionGrid, provinceRegionGrid, regionLightGrid, regionLightPicture, regionLabel } from '../../staff/app/regionMap.js';
-import { bayRegions, NO_REGION } from '../../staff/app/bayLand.js';
+import { bayRegions, bayRegionClimates, NO_REGION } from '../../staff/app/bayLand.js';
 import { pictureToWorld, bayRect, landRings } from '../../staff/app/worldFrame.js';
-import { gatherChoices } from '../../server-account/src/staffGatherTables.js';
+import { gatherChoices, gatherCommon, provinceClimates } from '../../server-account/src/staffGatherTables.js';
 import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE } from '../../src/net/regionalNodes.js';
 import { CLIMATES, BAY_REGION_COUNT, regionOfTheatre, CYRODIIL_REGION } from '../../src/formats/mapsTables.js';
 import { PakFile, PAK_WIDTH, PAK_HEIGHT } from '../../src/formats/pakFile.js';
@@ -18,7 +19,7 @@ import { setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
 import { provinceByKey } from '../../src/world/tamriel/tamrielGeography.js';
 import { THEATRE_KEYS, theatreAt } from '../../src/world/worldWide/worldGrid.js';
 import { PICTURE_W, PICTURE_H } from '../../src/world/tamriel/tamrielFrame.js';
-import { oreAt, woodAt, herbAt } from '../regionalTables.mjs';
+import { oreAt, woodAt, herbAt, asSaved } from '../regionalTables.mjs';
 
 afterEach(() => setTamrielTrace(null));
 
@@ -212,4 +213,57 @@ test('the name the map writes on a region: a Bay region\'s own, a province\'s as
     assert.ok(mapNames.has(label), `theatre ${theatre}'s label ${label} is one the map writes`);
   }
   for (const none of [-1, CYRODIIL_REGION + 1, 999]) assert.equal(regionLabel(none), '');
+});
+
+test("each Bay region's climates from CLIMATE.PAK, read one column on, over its own land alone", () => {
+  const width = 1000;
+  const height = 500;
+  const regionOf = new Uint8Array(width * height).fill(NO_REGION);
+  for (let y = 100; y < 200; y++) for (let x = 100; x < 300; x++) regionOf[y * width + x] = x < 200 ? 16 : 17;
+  const climate = new PakFile();
+  // the Mountain west of x 200 and the Woodlands east of it, as MapsFile reads them; the sea about the land Ocean
+  for (let y = 0; y < PAK_HEIGHT; y++) for (let x = 0; x < PAK_WIDTH; x++) climate.setValue(x, y, y < 100 ? CLIMATES.Ocean : x - 1 < 200 ? MOUNTAIN : WOODLANDS);
+  const climates = /** @type {number[][]} */ (bayRegionClimates({ w: width, h: height, regionOf }, climate.encode()));
+  assert.equal(climates.length, BAY_REGION_COUNT);
+  assert.deepEqual(climates[16], [MOUNTAIN]);
+  assert.deepEqual(climates[17], [WOODLANDS], 'the column read is the one MapsFile reads');
+  assert.deepEqual(climates[WAYREST], [], 'a region with no land here stands on none');
+  assert.equal(bayRegionClimates({ w: width, h: height, regionOf }, null), null, 'no CLIMATE.PAK, no climates');
+});
+
+test("a region's climates: a Bay region's from the Bay's files, a province's from the service's read, else not known", () => {
+  const bayClimates = Array.from({ length: BAY_REGION_COUNT }, (_, region) => (region === WAYREST ? [MOUNTAIN, WOODLANDS] : []));
+  const read = asSaved(provinceClimates());
+  assert.deepEqual(regionClimatesOf(WAYREST, { bayClimates, provinceClimates: read }), [MOUNTAIN, WOODLANDS]);
+  assert.deepEqual(regionClimatesOf(MORROWIND, { bayClimates, provinceClimates: read }), provinceClimates()[MORROWIND], 'a province, keyed as JSON carries it');
+  assert.equal(regionClimatesOf(WAYREST, { bayClimates: null, provinceClimates: read }), null, "the Bay's files not read");
+  assert.equal(regionClimatesOf(MORROWIND, { bayClimates, provinceClimates: undefined }), null, 'a read that lists none');
+  assert.equal(regionClimatesOf(-1, { bayClimates, provinceClimates: read }), null, 'no region');
+});
+
+test("a region's common draws of a kind: each once, its share on each of the region's climates, highest tier first", () => {
+  const common = asSaved(gatherCommon());
+  const rows = commonTableRows(common.vein, [MOUNTAIN, WOODLANDS]);
+  assert.deepEqual(rows, [
+    { name: 'Gold', tier: 4, shares: 'Mountain 8.3%' },
+    { name: 'Silver', tier: 3, shares: 'Mountain 25%' },
+    { name: 'Lodestone', tier: 2, shares: 'Woodlands 38.5%' },
+    { name: 'Copper', tier: 1, shares: 'Woodlands 20.5%' },
+    { name: 'Iron', tier: 1, shares: 'Mountain 66.7%, Woodlands 20.5%' },
+    { name: 'Tin', tier: 1, shares: 'Woodlands 20.5%' },
+  ]);
+  const herbs = commonTableRows(common.herb, [CLIMATES.Swamp]);
+  assert.equal(herbs.length, 4, "a herb is one row by its plant, the Swamp's four");
+  const rootBulb = commonTableRows(common.herb, [MOUNTAIN, CLIMATES.Swamp]).filter((row) => row.name === 'Root Bulb');
+  assert.deepEqual(
+    rootBulb,
+    [
+      { name: 'Root Bulb', tier: 2, shares: 'Mountain 38.5%' },
+      { name: 'Root Bulb', tier: 1, shares: 'Swamp 20.5%' },
+    ],
+    "a herb's tier is its climate's: a row a tier",
+  );
+  assert.deepEqual(commonTableRows(common.tree, [CLIMATES.Desert]), [], 'no tree in the Desert');
+  assert.deepEqual(commonTableRows(undefined, [MOUNTAIN]), [], 'a read that lists none');
+  assert.equal(shareWords(1 / 3), '33.3%');
 });

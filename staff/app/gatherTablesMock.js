@@ -7,6 +7,7 @@ const MOUNTAIN = 226;
 const RAINFOREST = 227;
 const SWAMP = 228;
 const WOODLANDS = 231;
+const MOUNTAIN_WOODS = 230;
 const WAYREST = 23;
 const ORSINIUM = 26;
 const MORROWIND = 65;
@@ -47,6 +48,52 @@ const MOCK_CHOICES = Object.freeze({
   ],
 });
 
+/** The made-up common draws, by kind and then by climate: a few climates, each its shares. */
+const MOCK_COMMON = Object.freeze({
+  vein: {
+    [MOUNTAIN]: [
+      { material: 'metal:gold', tier: 4, share: 5 / 60, name: 'Gold' },
+      { material: 'metal:silver', tier: 3, share: 15 / 60, name: 'Silver' },
+      { material: 'metal:iron', tier: 1, share: 40 / 60, name: 'Iron' },
+    ],
+    [WOODLANDS]: [
+      { material: 'metal:lodestone', tier: 2, share: 25 / 65, name: 'Lodestone' },
+      { material: 'metal:iron', tier: 1, share: 40 / 195, name: 'Iron' },
+      { material: 'metal:copper', tier: 1, share: 40 / 195, name: 'Copper' },
+      { material: 'metal:tin', tier: 1, share: 40 / 195, name: 'Tin' },
+    ],
+    [SWAMP]: [
+      { material: 'metal:mercury', tier: 2, share: 25 / 65, name: 'Mercury' },
+      { material: 'metal:iron', tier: 1, share: 20 / 65, name: 'Iron' },
+      { material: 'metal:sulphur', tier: 1, share: 20 / 65, name: 'Sulphur' },
+    ],
+  },
+  tree: {
+    [MOUNTAIN]: [{ material: 'log:pine', tier: 1, share: 1, name: 'Pine Log' }],
+    [WOODLANDS]: [
+      { material: 'log:cherry', tier: 3, share: 0.225, name: 'Cherry Log' },
+      { material: 'log:oak', tier: 2, share: 0.375, name: 'Oak Log' },
+      { material: 'log:pine', tier: 1, share: 0.4, name: 'Pine Log' },
+    ],
+    [SWAMP]: [{ material: 'log:oak', tier: 2, share: 1, name: 'Oak Log' }],
+  },
+  herb: {
+    [MOUNTAIN]: [
+      { herb: 13, tier: 2, share: 25 / 65, name: 'Root Bulb' },
+      { herb: 14, tier: 1, share: 20 / 65, name: 'Pine Branch' },
+      { herb: 8, tier: 1, share: 20 / 65, name: 'Twigs' },
+    ],
+    [SWAMP]: [
+      { herb: 28, tier: 2, share: 25 / 65, name: 'Bamboo' },
+      { herb: 12, tier: 1, share: 40 / 195, name: 'Root Tendrils' },
+      { herb: 13, tier: 1, share: 40 / 195, name: 'Root Bulb' },
+      { herb: 9, tier: 1, share: 40 / 195, name: 'Green Leaves' },
+    ],
+  },
+});
+/** The made-up climates of the one region past the Bay. */
+const MOCK_PROVINCE_CLIMATES = Object.freeze({ [MORROWIND]: [MOUNTAIN, SWAMP, MOUNTAIN_WOODS, WOODLANDS] });
+
 /** The made-up tables of version 2: Morrowind's Ebony grows in its woods too, at twice the chance. */
 const VERSION_TWO = Object.freeze({
   ...MOCK_DEFAULTS,
@@ -73,6 +120,8 @@ export function gatherTablesMockData(path, body, nowSeconds) {
       defaults: MOCK_DEFAULTS,
       mainChances: MOCK_MAIN_CHANCES,
       choices: MOCK_CHOICES,
+      common: MOCK_COMMON,
+      provinceClimates: MOCK_PROVINCE_CLIMATES,
       log: [
         { v: 3, from: halfHourStart + HALF_HOUR_MS, savedAt: nowSeconds - 120, savedBy: 'Mock Admin', note: 'Back to the code\'s own.' },
         { v: 2, from: halfHourStart - HALF_HOUR_MS, savedAt: nowSeconds - 3600, savedBy: 'Mock Admin', note: 'Ebony in the woods for the weekend event.' },

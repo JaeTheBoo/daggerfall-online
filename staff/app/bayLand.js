@@ -85,6 +85,27 @@ export function bayRegions(bay, politicBytes) {
   return { borders, names, regionOf };
 }
 
+/**
+ * The climates each Bay region's land stands on (CLIMATE.PAK, read one column on as MapsFile reads it), by region, each
+ * list in climate order; null with no file. @param {{ w: number, h: number, regionOf: Uint8Array }} grid
+ * @param {Uint8Array|null} climateBytes
+ */
+export function bayRegionClimates({ w: width, h: height, regionOf }, climateBytes) {
+  const climate = pakOf(climateBytes);
+  if (!climate) return null;
+  const climatesOf = Array.from({ length: BAY_REGION_COUNT }, () => new Set());
+  // BAY-OWN: the region grid is the Bay's own map, a cell a map pixel
+  for (let y = 0; y < height; y++) {
+    // BAY-OWN: the same grid
+    for (let x = 0; x < width; x++) {
+      // BAY-OWN: a cell of that grid
+      const region = regionOf[y * width + x];
+      if (region !== NO_REGION) climatesOf[region].add(climate.getValue(x + 1, y));
+    }
+  }
+  return climatesOf.map((climates) => [...climates].sort((first, second) => first - second));
+}
+
 /** The Bay's authored shape on a coarse grid: an evocation of its coast, not its data. */
 export function sketchLand(w = 250, h = 125) {
   const land = new Uint8Array(w * h);
@@ -153,8 +174,8 @@ export async function browserFiles(idb, names) {
 }
 
 /**
- * The Bay's land and regions: the player's own data where this browser holds it (a local page may ask its own
- * server), else the sketch with no regions.
+ * The Bay's land, its regions and each region's climates: the player's own data where this browser holds it (a local
+ * page may ask its own server), else the sketch with no regions.
  */
 export async function loadBayLand({ idb = globalThis.indexedDB, fetch = globalThis.fetch, location = globalThis.location } = {}) {
   const names = [LAND_FILE, CLIMATE_FILE, POLITIC_FILE];
@@ -170,8 +191,10 @@ export async function loadBayLand({ idb = globalThis.indexedDB, fetch = globalTh
     }
   }
   const real = landOfWoods(files.get(LAND_FILE), files.get(CLIMATE_FILE));
-  if (!real) return { ...sketchLand(), regions: null };
-  return { ...real, regions: bayRegions(real, files.get(POLITIC_FILE)) };
+  if (!real) return { ...sketchLand(), regions: null, regionClimates: null };
+  const regions = bayRegions(real, files.get(POLITIC_FILE));
+  const regionClimates = regions ? bayRegionClimates({ w: real.w, h: real.h, regionOf: regions.regionOf }, files.get(CLIMATE_FILE)) : null;
+  return { ...real, regions, regionClimates };
 }
 
 /** The Bay's land read once a page load, shared by every map on it. */

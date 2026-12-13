@@ -1,7 +1,15 @@
 // @ts-check
-// The Gathering tab's world map as data: where the version in force's tables are, and a region's rare ores, woods and
-// herbs from those tables or from the edit, as the map's tables list them beside it.
-import { RESOURCE_KINDS, resourceKey, draftChance, chanceWords, climatesWords, isMainSource } from './gatherTablesModel.js';
+// The Gathering tab's world map as data: where the version in force's tables are, a region's rare ores, woods and
+// herbs from those tables or from the edit, the climates its land stands on, and the common ones a node there draws
+// where it draws none of the rare ones, as the map's tables list them beside it.
+import { RESOURCE_KINDS, resourceKey, draftChance, chanceWords, climatesWords, climateWords, isMainSource } from './gatherTablesModel.js';
+import { BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
+
+/** The decimals a common draw's share is written with. */
+const SHARE_DECIMALS = 1;
+
+/** Highest tier first, as a node draws them, then by name. @param {{ tier: number | null, name: string }} first @param {{ tier: number | null, name: string }} second */
+const drawOrder = (first, second) => (second.tier ?? 0) - (first.tier ?? 0) || first.name.localeCompare(second.name);
 
 /**
  * Where the version in force's tables are: `{ tables }` where the read holds them (the code's own with no saved
@@ -55,7 +63,42 @@ export function regionTableRows(resources, { choices, mainChances }) {
       mainSource: isMainSource({ kind: resource.kind, tier: tier ?? undefined }, resource.chance, mainChances),
     };
   });
-  /** @param {{ tier: number | null, name: string }} first @param {{ tier: number | null, name: string }} second */
-  const drawOrder = (first, second) => (second.tier ?? 0) - (first.tier ?? 0) || first.name.localeCompare(second.name);
   return RESOURCE_KINDS.map(({ kind, name }) => ({ kind, name, rows: rows.filter((row) => row.kind === kind).sort(drawOrder) }));
+}
+
+/**
+ * The climates a region's land stands on: a Bay region's as the Bay's files read (bayLand.js bayRegionClimates), a
+ * province's as the service's read lists them. Null where they are not known yet.
+ * @param {number} region
+ * @param {{ bayClimates: number[][] | null, provinceClimates: Record<string, number[]> | undefined }} known
+ */
+export function regionClimatesOf(region, { bayClimates, provinceClimates }) {
+  if (region < 0) return null;
+  if (region < BAY_REGION_COUNT) return bayClimates?.[region] ?? null;
+  return provinceClimates?.[region] ?? null;
+}
+
+/** A common draw's share in words: `20.5%`. @param {number} share */
+export const shareWords = (share) => `${Number((share * 100).toFixed(SHARE_DECIMALS))}%`;
+
+/**
+ * A region's common draws of one kind, as the map's tables list them: each one its climates' common tables hold, with
+ * its tier and its share on each of those climates in words, highest tier first, then by name. A herb's tier is its
+ * climate's, so a herb at two tiers is two rows.
+ * @param {Record<string, Array<{ material?: string, herb?: number, name: string, tier: number, share: number }>> | undefined} byClimate
+ *   the kind's common draws by climate (the service's `common`)
+ * @param {number[]} climates the region's
+ * @returns {Array<{ name: string, tier: number, shares: string }>}
+ */
+export function commonTableRows(byClimate, climates) {
+  /** @type {Map<string, { name: string, tier: number, shares: string[] }>} */
+  const rows = new Map();
+  for (const climate of climates) {
+    for (const draw of byClimate?.[climate] ?? []) {
+      const key = `${draw.material ?? `herb ${draw.herb}`} tier ${draw.tier}`;
+      const row = rows.get(key) ?? { name: draw.name, tier: draw.tier, shares: [] };
+      rows.set(key, { ...row, shares: [...row.shares, `${climateWords(climate)} ${shareWords(draw.share)}`] });
+    }
+  }
+  return [...rows.values()].map((row) => ({ ...row, shares: row.shares.join(', ') })).sort(drawOrder);
 }

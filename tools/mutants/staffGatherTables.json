@@ -622,8 +622,8 @@
   {
     "name": "STAFF-GATHER-MAP-rows-in-list-order",
     "file": "staff/app/gatherMapModel.js",
-    "old": ".sort(drawOrder)",
-    "new": "",
+    "old": "rows.filter((row) => row.kind === kind).sort(drawOrder)",
+    "new": "rows.filter((row) => row.kind === kind)",
     "tests": [
       "test/staff/gathermap.test.js"
     ],
@@ -768,5 +768,165 @@
       "test/staff/gathermap.test.js"
     ],
     "why": "No region has no label."
+  },
+  {
+    "name": "COMMON-DRAWS-gold-at-its-whole-weight",
+    "file": "src/net/commonDraws.js",
+    "old": "return table ? tableShares(table, SURFACE_WEIGHT_SCALE) : [];",
+    "new": "return table ? tableShares(table) : [];",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A surface vein draws Gold at half its tier weight."
+  },
+  {
+    "name": "COMMON-DRAWS-a-tier-not-split",
+    "file": "src/net/commonDraws.js",
+    "old": " * scaleOf(material)) / countOfTier(tierOfMaterial(material)));",
+    "new": " * scaleOf(material)));",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A tier's weight is split among its materials."
+  },
+  {
+    "name": "COMMON-DRAWS-no-pine-first",
+    "file": "src/net/commonDraws.js",
+    "old": "  if (table.some((material) => tierOfMaterial(material) === 1)) return drawn;\n",
+    "new": "  return drawn;\n",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A forest with no tier 1 wood stands Pine first."
+  },
+  {
+    "name": "COMMON-DRAWS-pine-leaves-the-whole",
+    "file": "src/net/commonDraws.js",
+    "old": "share: draw.share * (1 - PINE_SHARE)",
+    "new": "share: draw.share",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "The forest's own woods share what Pine leaves."
+  },
+  {
+    "name": "COMMON-DRAWS-herb-tiers-even",
+    "file": "src/net/commonDraws.js",
+    "old": "share: weight / total / table[index].length",
+    "new": "share: 1 / weights.length / table[index].length",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A herb's tier draws by the tier weights."
+  },
+  {
+    "name": "COMMON-DRAWS-lowest-tier-first",
+    "file": "src/net/commonDraws.js",
+    "old": "const highestTierFirst = (first, second) => second.tier - first.tier;",
+    "new": "const highestTierFirst = (first, second) => first.tier - second.tier;",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "The shares list the highest tier first."
+  },
+  {
+    "name": "GATHER-COMMON-herbs-unnamed",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "herb: byClimate(herbShares, (share) => herbName(share.herb)),",
+    "new": "herb: byClimate(herbShares, (share) => `Plant ${share.herb}`),",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "Each common herb is named."
+  },
+  {
+    "name": "GATHER-COMMON-not-read",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "      common: gatherCommon(),\n",
+    "new": "",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The read lists the common draws."
+  },
+  {
+    "name": "GATHER-PROVINCE-CLIMATES-a-neighbour-s-zones",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "BIOMES.filter((zone) => zone.province === province)",
+    "new": "BIOMES.filter((zone) => zone.province !== province)",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A province's climates are its own zones'."
+  },
+  {
+    "name": "GATHER-PROVINCE-CLIMATES-unsorted",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "climatesOf(province).sort((first, second) => first - second)",
+    "new": "climatesOf(province)",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A province's climates are in climate order."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-bay-climates-the-wrong-column",
+    "file": "staff/app/bayLand.js",
+    "old": "climatesOf[region].add(climate.getValue(x + 1, y));",
+    "new": "climatesOf[region].add(climate.getValue(x, y));",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "CLIMATE.PAK is read one column on, as MapsFile reads it."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-bay-region-s-climates-the-service-s",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "  if (region < BAY_REGION_COUNT) return bayClimates?.[region] ?? null;",
+    "new": "  if (region < BAY_REGION_COUNT) return provinceClimates?.[region] ?? null;",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A Bay region's climates are the Bay's files'."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-common-draw-once-a-climate",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "      const row = rows.get(key) ?? { name: draw.name, tier: draw.tier, shares: [] };",
+    "new": "      const row = { name: draw.name, tier: draw.tier, shares: [] };",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A draw on two climates is one row with both shares."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-share-decimals",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "const SHARE_DECIMALS = 1;",
+    "new": "const SHARE_DECIMALS = 3;",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A share is written to one decimal."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-common-rows-unsorted",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "shares: row.shares.join(', ') })).sort(drawOrder);",
+    "new": "shares: row.shares.join(', ') }));",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The common rows list the highest tier first."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-herb-at-two-tiers-one-row",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "      const key = `${draw.material ?? `herb ${draw.herb}`} tier ${draw.tier}`;",
+    "new": "      const key = draw.material ?? `herb ${draw.herb}`;",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A herb's tier is its climate's, so each tier is its own row."
   }
 ]

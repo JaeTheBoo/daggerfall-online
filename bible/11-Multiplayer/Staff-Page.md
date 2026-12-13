@@ -250,8 +250,16 @@ region, or a pick from the list, lights the region and its name and lists its or
 each resource's tier, spawn chance as a percent and as one in N, climates, and Main source, highest tier first. On the
 Bay a click reads the Bay's own regions from POLITIC.PAK, so it needs the ARENA2 folder; past the Bay each province is
 one region, read as the world's grid reads it (`regionMap.js`). The tables are the version in force: the newest saved,
-the code's own, or an older version from the version door. A switch shows the edit, which follows each change. A node
-that draws none of a region's own resources takes its climate's common ones, which the tables leave out.
+the code's own, or an older version from the version door. A switch shows the edit, which follows each change. Under
+each kind's table come its common draws.
+
+**Common draws** are what a node takes where it draws none of its region's own resources: its climate's common ores,
+trees and herbs (`src/net/commonDraws.js`, from `nodeLaw.js`'s tables). The world map lists them for the region's
+climates, each with its tier and its share on each climate. Gold is one, on the Mountain, the Rainforest and the
+deserts. A Bay region's climates are read from CLIMATE.PAK over its land, so they need the ARENA2 folder. A province's
+are its own zones' (`tamrielBiomes.js`); near a border a neighbour's zone reaches a little way in, on a climate the
+list leaves out. A share holds on ground the game server read; elsewhere a vein stops at Silver and a tree at tier 2.
+A herb's share counts every herb as in season.
 
 **An edit** starts from the newest saved version the code takes, else from the code's own tables. Reset from Code,
 or Edit from this on a version in the log, starts it again. It holds the Surveyor's raise and a section for each
@@ -268,13 +276,14 @@ stays above a lesser one; it refuses a result past 100%. Set climates where held
 where missing gives every other region the resource at the panel's chance and climates. Take out everywhere removes
 it. Each changes only the edit: the status says how many regions moved, and nothing is kept until Save.
 
-**The doors** (`server-account/src/staffGatherTables.js`). The read, `/v1/staff/gather-tables`, answers the change
-log with who saved each version, the version the game draws by now, the code's own tables and what the tables may
-name: each material and plant the bounds take (`regionalNodes.js` `regionalTablesOf`), found by asking them, and
-each tier's chance at a main source. A save needs a note of at most 200 characters and tables inside the bounds, and
-is refused where the newest version holds them already. Its body may be up to 512 KiB; every other staff door keeps
-the service's 4 KiB. It is the next version, in force at the first half hour 5 minutes or more after it, and writes a
-`gather-tables-save` row in the audit log. `/v1/staff/gather-tables/version` answers one version's tables.
+**The doors** (`server-account/src/staffGatherTables.js`). The read, `/v1/staff/gather-tables`, answers the change log
+with who saved each version, the version the game draws by now, the code's own tables and what the tables may name:
+each material and plant the bounds take (`regionalNodes.js` `regionalTablesOf`), found by asking them, and each tier's
+chance at a main source. It lists each climate's common draws, named, and each province's climates. A save needs a
+note of at most 200 characters and tables inside the bounds, and is refused where the newest version holds them
+already. Its body may be up to 512 KiB; every other staff door keeps the service's 4 KiB. It is the next version, in
+force at the first half hour 5 minutes or more after it, and writes a `gather-tables-save` row in the audit log.
+`/v1/staff/gather-tables/version` answers one version's tables.
 
 ## The staff site's sign-in
 

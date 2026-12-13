@@ -11,7 +11,13 @@ import { standInDiscord, gameSignIn, staffSignIn, staffCall, DISCORD_ONLY, DISCO
 import { STAFF_GRANTS, STAFF_POSITIONS } from '../../src/net/staffGrants.js';
 import { STAFF_ROUTES, MAX_BODY_BYTES } from '../../server-account/src/service.js';
 import { STAFF_READ_ROUTES } from '../../server-account/src/staff.js';
-import { GATHER_TABLES_ROUTES, GATHER_LOG_MOST, GATHER_SAVE_BODY_MAX, gatherChoices } from '../../server-account/src/staffGatherTables.js';
+import { GATHER_TABLES_ROUTES, GATHER_LOG_MOST, GATHER_SAVE_BODY_MAX, gatherChoices, gatherCommon, provinceClimates } from '../../server-account/src/staffGatherTables.js';
+import { veinShares, herbShares, COMMON_CLIMATES } from '../../src/net/commonDraws.js';
+import { tamrielClimateAt } from '../../src/world/tamriel/tamrielGround.js';
+import { tamrielFrameInBay, inBay } from '../../src/world/tamriel/tamrielFrame.js';
+import { tamrielBiomeAt } from '../../src/world/tamriel/tamrielBiomes.js';
+import { PROVINCE_OF_ID } from '../../src/world/tamriel/tamrielLand.js';
+import { theatreAt } from '../../src/world/worldWide/worldGrid.js';
 import { GATHER_NOTE_MOST } from '../../server-account/src/gatherTables.js';
 import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE, SURVEYOR_MULT_MOST, regionalTablesOf } from '../../src/net/regionalNodes.js';
 import { regionalFromOf } from '../../src/net/regionalVersions.js';
@@ -103,6 +109,58 @@ test('what the tables may name: every raw tier 4 to 6 ore, metal and log the cod
   assert.equal(gatherChoices(), gatherChoices(), 'worked out once');
 });
 
+test("each climate's common draws, named: a vein's, a tree's and a herb's, for every climate a table holds", () => {
+  const common = gatherCommon();
+  for (const kind of /** @type {const} */ (['vein', 'tree', 'herb'])) assert.deepEqual(Object.keys(common[kind]).map(Number), [...COMMON_CLIMATES], kind);
+  const mountain = common.vein[CLIMATES.Mountain];
+  assert.deepEqual(
+    mountain.map((draw) => ({ material: draw.material, tier: draw.tier, share: draw.share })),
+    veinShares(CLIMATES.Mountain),
+  );
+  assert.deepEqual(
+    mountain.map((draw) => draw.name),
+    ['Gold', 'Silver', 'Iron'],
+  );
+  assert.deepEqual(
+    common.herb[CLIMATES.Swamp].map((draw) => draw.herb),
+    herbShares(CLIMATES.Swamp).map((draw) => draw.herb),
+  );
+  for (const kind of /** @type {const} */ (['vein', 'tree', 'herb'])) {
+    for (const draws of Object.values(common[kind])) for (const draw of draws) assert.ok(draw.name && !/^Plant \d/.test(draw.name), `${kind} ${JSON.stringify(draw)} named`);
+  }
+  assert.deepEqual(common.tree[CLIMATES.Desert], [], 'no tree stands in the Desert');
+  assert.equal(gatherCommon(), gatherCommon(), 'worked out once');
+});
+
+test("each province's climates are its own zones', every climate its own zones' land stands on; a neighbour's zone reaches in rarely", () => {
+  const climates = provinceClimates();
+  const regions = Object.keys(climates).map(Number);
+  assert.deepEqual(regions, Array.from({ length: 9 }, (_, index) => regionOfTheatre(index + 1)), 'the nine provinces, none of the Bay');
+  assert.ok(regions.every((region) => region >= BAY_REGION_COUNT));
+  for (const list of Object.values(climates)) assert.deepEqual(list, [...new Set(list)].sort((first, second) => first - second), 'each list once a climate, in climate order');
+  assert.deepEqual(climates[regionOfTheatre(3)], [CLIMATES.Mountain, CLIMATES.MountainWoods].sort((first, second) => first - second), 'Skyrim');
+  assert.ok(climates[regionOfTheatre(4)].includes(CLIMATES.Swamp), 'Morrowind holds its swamps');
+  const frame = tamrielFrameInBay();
+  const missing = new Set();
+  let read = 0;
+  let neighbours = 0;
+  for (let y = frame.y0; y < frame.y0 + frame.h; y += 37) {
+    for (let x = frame.x0; x < frame.x0 + frame.w; x += 37) {
+      if (inBay(x, y)) continue;
+      const theatre = theatreAt(x, y);
+      const climate = tamrielClimateAt(x, y);
+      if (theatre < 1 || climate === CLIMATES.Ocean) continue;
+      read++;
+      if (tamrielBiomeAt(x, y)?.province !== PROVINCE_OF_ID[/** @type {1} */ (theatre)]) neighbours++;
+      else if (!climates[regionOfTheatre(theatre)].includes(climate)) missing.add(`theatre ${theatre} climate ${climate}`);
+    }
+  }
+  assert.ok(read > 1000, `the land read past the Bay: ${read} pixels`);
+  assert.deepEqual([...missing], [], "every climate a province's own zones stand on is listed");
+  assert.ok(neighbours / read < 0.02, `a neighbour's zone reaches in at ${neighbours} of ${read} pixels`);
+  assert.equal(provinceClimates(), provinceClimates(), 'worked out once');
+});
+
 test("an Admin reads none saved, saves past the Bay and in it, and is refused a note's lack, bounds and no change (mutants: the Gathering tab's doors)", () =>
   heldClock(async () => {
     const { db, admin, auditRows } = await stand();
@@ -110,9 +168,24 @@ test("an Admin reads none saved, saves past the Bay and in it, and is refused a 
     const first = await admin(READ);
     assert.equal(first.status, 200, JSON.stringify(first.body).slice(0, 200));
     assert.deepEqual(
-      { ...first.body, defaults: undefined, choices: undefined },
-      { nowMs, saveFrom: regionalFromOf(nowMs), surveyorMost: SURVEYOR_MULT_MOST, noteMost: GATHER_NOTE_MOST, mainChances: { ...REGIONAL_TIER_CHANCE }, inForce: null, latest: null, log: [], defaults: undefined, choices: undefined },
+      { ...first.body, defaults: undefined, choices: undefined, common: undefined, provinceClimates: undefined },
+      {
+        nowMs,
+        saveFrom: regionalFromOf(nowMs),
+        surveyorMost: SURVEYOR_MULT_MOST,
+        noteMost: GATHER_NOTE_MOST,
+        mainChances: { ...REGIONAL_TIER_CHANCE },
+        inForce: null,
+        latest: null,
+        log: [],
+        defaults: undefined,
+        choices: undefined,
+        common: undefined,
+        provinceClimates: undefined,
+      },
     );
+    assert.deepEqual(first.body.common, asSaved(gatherCommon()), "each climate's common draws");
+    assert.deepEqual(first.body.provinceClimates, asSaved(provinceClimates()), "each province's climates");
     assert.deepEqual(first.body.defaults, asSaved(REGIONAL_DEFAULTS), "the code's own tables");
     assert.deepEqual(first.body.choices, asSaved(gatherChoices()));
     await admin(READ);

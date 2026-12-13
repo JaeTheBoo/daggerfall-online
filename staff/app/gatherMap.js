@@ -1,16 +1,17 @@
 // @ts-check
 // The Gathering tab's world map. A click on a region, or a pick from the list beside the map, lights the region and
-// lists its rare ores, woods and herbs, each with its spawn chance and the climates it grows on. The tables are the
-// version in force (the newest saved, the code's own, or an older one asked of the version door), or the edit as it
-// stands.
+// lists its rare ores, woods and herbs, each with its spawn chance and the climates it grows on, then the common ones its
+// climates stand where a node draws none of the rare ones. The rare tables are the version in force (the newest saved,
+// the code's own, or an older one asked of the version door), or the edit as it stands.
 import { h, fill } from './dom.js';
 import { createMap } from './mapView.js';
 import { bayLandOnce } from './bayLand.js';
 import { continentDrawing } from './continent.js';
 import { worldRegionAt, bayRegionGrid, provinceRegionGrid, regionLightGrid, regionLightPicture, regionLabel } from './regionMap.js';
-import { REGION_CHOICES, regionWords, resourceChoices, gatherRefusalWords } from './gatherTablesModel.js';
-import { inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows } from './gatherMapModel.js';
+import { REGION_CHOICES, regionWords, resourceChoices, gatherRefusalWords, climatesWords } from './gatherTablesModel.js';
+import { inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows, regionClimatesOf, commonTableRows } from './gatherMapModel.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
+import { BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
 
 /** A lit region's colour: the page's focus blue, half seen, so the land and its lines still show through. */
 const LIGHT_RGBA = Object.freeze([127, 180, 255, 120]);
@@ -35,6 +36,8 @@ export function createGatherMap({ staff, setStatus, draft }) {
   let lightAsked = 0;
   /** The provinces' grid, read once the map's trace is in. */
   let provinceGrid = null;
+  /** Each Bay region's climates, once the Bay's files are read: null where they are not here. */
+  let bayClimates = null;
 
   const map = createMap({ onPick: () => {}, onPlace: (x, y) => placeAt(x, y) });
   const regionSelect = h(
@@ -62,6 +65,10 @@ export function createGatherMap({ staff, setStatus, draft }) {
     tablesBody,
   );
   const el = h('div', { class: 'gathermapgrid' }, map.el, side);
+  bayLandOnce().then((land) => {
+    bayClimates = land.regionClimates ?? null;
+    drawTables();
+  });
 
   /** A click on the map: the region under it, or a line saying why there is none. */
   async function placeAt(x, y) {
@@ -120,6 +127,17 @@ export function createGatherMap({ staff, setStatus, draft }) {
     return [h('h4', { text: `${name}s` }), rows.length ? h('div', { class: 'tablewrap' }, h('table', { class: 'grid' }, h('thead', null, head), h('tbody', null, ...body))) : quiet('None here.')];
   }
 
+  /** One kind's common draws on the region's climates: each one's tier and its share on each of them. */
+  function commonTable({ kind, name }, climates) {
+    const heading = h('h4', { text: `Common ${name.toLowerCase()}s` });
+    if (!climates) return [heading, quiet(region < BAY_REGION_COUNT ? "Choose your ARENA2 folder to read the Bay's climates." : 'The service lists no climates for this region.')];
+    const rows = commonTableRows(read.common?.[kind], climates);
+    if (!rows.length) return [heading, quiet('None on these climates.')];
+    const head = h('tr', null, h('th', { text: name }), h('th', { text: 'Tier' }), h('th', { text: 'Share by climate' }));
+    const body = rows.map((row) => h('tr', null, h('td', { text: row.name }), h('td', { class: 'num', text: String(row.tier) }), h('td', { class: 'wrap', text: row.shares })));
+    return [heading, h('div', { class: 'tablewrap' }, h('table', { class: 'grid' }, h('thead', null, head), h('tbody', null, ...body)))];
+  }
+
   /** The picked region's tables, from the tables shown. */
   function drawTables() {
     if (region < 0 || !read) {
@@ -132,11 +150,14 @@ export function createGatherMap({ staff, setStatus, draft }) {
     }
     const resources = shown === 'edit' ? draftResourcesIn(draft(), region) : savedResourcesIn(forceTables, region);
     const kinds = regionTableRows(resources, { choices: resourceChoices(read.choices), mainChances: read.mainChances });
+    const climates = regionClimatesOf(region, { bayClimates, provinceClimates: read.provinceClimates });
     fill(
       tablesBody,
       h('h3', { text: regionWords(region) }),
-      ...kinds.flatMap(kindTable),
-      quiet("These are the region's own rare resources. A node that draws none of them takes its climate's common ones."),
+      climates ? quiet(`Climates: ${climatesWords(climates)}.`) : null,
+      ...kinds.flatMap((kindRows) => [...kindTable(kindRows), ...commonTable(kindRows, climates)]),
+      quiet("A node rolls the region's own resources first, each on its own roll. One that draws none takes a common one, at its climate's share."),
+      quiet('A herb share counts every herb as in season.'),
     );
   }
 
