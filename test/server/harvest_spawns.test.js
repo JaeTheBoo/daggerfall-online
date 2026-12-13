@@ -1,7 +1,8 @@
 // A harvest of a character's own node (server-account/src/harvestSpawns.js): a node of a home's roll is taken only with
 // the home's voucher for that very roll, signed for this account's character a short while before the harvest, and it
 // rolls with the seed the service works out itself; a refused voucher's cause is logged. GATHER_SPAWNS says what becomes
-// of a node of the day's: `off` takes it, `measure` takes it and logs it, `on` refuses it. In the Bay and past it.
+// of a node of the day's: `off` takes it, `measure` takes it and logs it, `on` refuses it and logs it. In the Bay and
+// past it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -125,7 +126,7 @@ for (const [where, pixel, ground] of PLACES) {
   }));
 }
 
-test('spawn harvests: a node of the day\'s is taken under `off` and `measure`, logged under `measure`, and refused under `on` (mutants: spawn switch)', () => atNow(async () => {
+test('spawn harvests: a node of the day\'s is taken under `off` and `measure`, logged under `measure`, and refused and logged under `on` (mutants: spawn switch)', () => atNow(async () => {
   const [, pixel, ground] = PLACES[0];
   const dayKey = nodeKey({ kind: 'vein', ...pixel, day: DAY, slot: 0 });
   const said = /** @type {string[]} */ ([]);
@@ -137,5 +138,7 @@ test('spawn harvests: a node of the day\'s is taken under `off` and `measure`, l
     if (status === 409) assert.deepEqual(answer.body, { error: 'prof-spawn' });
   }
   assert.equal(said.filter((line) => /^spawns: \S+ took a day's vein$/.test(line)).length, 1, 'one line, under measure alone');
+  assert.equal(said.filter((line) => /^spawns: \S+ refused a day's vein$/.test(line)).length, 1, 'one line, under on alone');
+  assert.equal(said.length, 2, 'no line under off');
   assert.deepEqual(['', 'off', 'measure', 'on', 'ON', 'yes'].map((mode) => spawnsModeOf({ GATHER_SPAWNS: mode })), ['off', 'off', 'measure', 'on', 'off', 'off']);
 }));

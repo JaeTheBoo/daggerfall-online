@@ -348,7 +348,12 @@ export const GATHER_CHEATS = {
   async 'day-node'(ctx) {
     const stand = await readyStand(ctx);
     if (!stand) return { skipped: 'no roll stood' };
-    const node = { ...stand.nodes[0], key: dayKeyOf(stand.nodes[0].key) };
+    // the day's own node, as a page from before the homes' rolls stands it: seeded by the day, by the day's tables
+    const dayRoll = { ...stand.roll, seed: stand.roll.d };
+    const dayTables = await tablesOf(ctx, { ...stand.roll, w: 0 });
+    const [dayNode] = nextNodes(rolledNodes(dayRoll, stand.ground, dayTables, ranksOf(ctx.w)), new Set(), 1);
+    if (!dayNode) return { skipped: "no node of the day's this character can work" };
+    const node = { ...dayNode, key: dayKeyOf(dayNode.key) };
     const answer = await harvest(ctx, node, stand.ground, null, { mayRefuse: true });
     // only under GATHER_SPAWNS=on is a node of the day's refused: under off and measure it is taken by design
     if (ctx.spawnsMode !== 'on') {

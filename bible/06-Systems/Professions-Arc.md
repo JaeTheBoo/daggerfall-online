@@ -35,8 +35,8 @@ pearl, province richness, March or Tide.
 The page stands herb patches, veins, boulders and trees only from these rolls, at the day's counts, out to 2 pixels.
 A harvest of such a node carries the home's voucher for its roll. The service checks it and works out the roll's seed
 itself (`server-account/src/harvestSpawns.js`). `GATHER_SPAWNS` says what the service does with a node of the day's,
-which no home rolled: `off` takes it, `measure` takes it and logs it, `on` refuses it. Fishing schools, bodies and
-dungeon veins stay the day's.
+which no home rolled: `off` takes it, `measure` takes it and logs it, `on` refuses it and logs it. Fishing schools,
+bodies and dungeon veins stay the day's.
 
 **Dungeons.** A dungeon vein's ground is the judge's too. The service asks it for the climate and region of the place
 the dungeon's id names (`server-account/src/pixelGround.js` `judgedDungeon`), and the page asks the same through
@@ -229,9 +229,9 @@ an outline, or both, by the Resource highlights setting.
   a box (`server-account/src/restartSettings.js`). Under `on` the service refuses every node of the day's, so a
   character with no home gathers nothing on the land.
 - A box goes to `on` through `measure`. Under `measure` each node of the day's logs `spawns: <player> took a day's
-  <kind>`. Under any mode a refused voucher logs `spawns: <player> voucher refused (<cause>) for a <kind> at <x>,<y>`,
-  the cause `none`, `unsigned`, `another roll` or `stale`. When the testers' harvests log neither line, the box goes to
-  `on`.
+  <kind>`, and under `on` it logs `spawns: <player> refused a day's <kind>`. Under any mode a refused voucher logs
+  `spawns: <player> voucher refused (<cause>) for a <kind> at <x>,<y>`, the cause `none`, `unsigned`, `another roll`
+  or `stale`. When the testers' harvests log none of these lines, the box goes to `on`.
 
 ## Daggerfall Unity
 

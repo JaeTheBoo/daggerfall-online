@@ -2,7 +2,8 @@
 // A harvest of a character's own node (src/net/realm/spawnLaw.js). Its key names the half hour of its home's roll, and
 // it carries the home's voucher that the character stood near that roll. The service checks the voucher and works out
 // the roll's seed itself, so a page cannot harvest a node its home never rolled. GATHER_SPAWNS says what becomes of a
-// node of the day's, which no home rolled: `off` takes it as before, `measure` takes it and logs it, `on` refuses it.
+// node of the day's, which no home rolled: `off` takes it as before, `measure` takes it and logs it, `on` refuses it and
+// logs it.
 import { spawnSeed, spawnVoucherFresh, spawnVoucherTrue } from '../../src/net/realm/spawnLaw.js';
 
 /** The switch's words: what the service does with a node of the day's. */
@@ -31,7 +32,7 @@ function voucherFault(voucher, told, node, at) {
 
 /**
  * The seed a harvest's node on the land rolls with: `{ seed }`, or `{ error }`. A node of the day's rolls with the day,
- * refused `prof-spawn` under `on`. A node of a home's roll needs a voucher the home signed for this account's
+ * refused `prof-spawn` under `on` and logged. A node of a home's roll needs a voucher the home signed for this account's
  * character `character` and that very roll, signed at most SPAWN_VOUCH_LIFE_S before the harvest's time `at`, else
  * `prof-vouch`, its cause logged. @param {any} env @param {{ id: string }} player @param {string} character
  * @param {{ kind: string, x: number, y: number, day: number, w?: number }} node @param {unknown} voucher @param {number} at
@@ -40,7 +41,10 @@ function voucherFault(voucher, told, node, at) {
 export async function harvestSeed(env, player, character, node, voucher, at) {
   if (node.w === undefined) {
     const mode = spawnsModeOf(env);
-    if (mode === 'on') return { error: 'prof-spawn' };
+    if (mode === 'on') {
+      console.log(`spawns: ${player.id} refused a day's ${node.kind}`);
+      return { error: 'prof-spawn' };
+    }
     if (mode === 'measure') console.log(`spawns: ${player.id} took a day's ${node.kind}`);
     return { seed: node.day };
   }

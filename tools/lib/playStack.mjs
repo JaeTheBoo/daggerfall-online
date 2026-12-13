@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { startRelay } from '../../infra/relay/relayRun.mjs';
 import { realmAccountToml, realmRelayToml, tideEnv } from '../../infra/realm/realmConfigs.mjs';
 import { gatePublicKeyOf } from '../gatePublicKey.mjs';
-import { killTree } from './wranglerLaunch.mjs';
+import { devSpawnOptions, killTree } from './wranglerLaunch.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
@@ -193,7 +193,7 @@ export async function standStack({
   /** @type {import('node:child_process').ChildProcess[]} */
   const kids = [];
   let relay = /** @type {any} */ (null);
-  const stop = async () => {
+  const killKids = () => {
     for (const k of kids.splice(0)) {
       try {
         killTree(/** @type {number} */ (k.pid), 'SIGKILL');
@@ -201,26 +201,35 @@ export async function standStack({
         /* gone */
       }
     }
+  };
+  // each server leads its own process group, so a fleet that exits at once (a second Ctrl-C) still takes them with it
+  process.once('exit', killKids);
+  const stop = async () => {
+    killKids();
+    process.off('exit', killKids);
     if (relay) await relay.stop().catch(() => {});
     relay = null;
   };
   try {
-    const acct = spawn(process.execPath, [join(ROOT, 'infra/accounts/node/serve.mjs')], {
-      cwd: ROOT,
-      env: {
-        ...process.env,
-        ACCOUNT_PROCS: '1',
-        ACCOUNT_CONFIG: acctTomlFile,
-        ACCOUNT_DATA: join(state, 'accounts'),
-        ACCOUNT_ENV_FILE: acctEnvFile,
-        ACCOUNT_PORT_BASE: String(P.accountBase),
-        ACCOUNT_CTL_PORT: String(P.accountCtl),
-        ACCOUNTS_RELAY_URL: at.relay,
-        ACCOUNT_JUDGE_URL: `http://127.0.0.1:${P.judge}`,
-      },
-      stdio: ['ignore', 'pipe', 'pipe'],
-      windowsHide: true,
-    });
+    const acct = spawn(
+      process.execPath,
+      [join(ROOT, 'infra/accounts/node/serve.mjs')],
+      devSpawnOptions({
+        cwd: ROOT,
+        env: {
+          ...process.env,
+          ACCOUNT_PROCS: '1',
+          ACCOUNT_CONFIG: acctTomlFile,
+          ACCOUNT_DATA: join(state, 'accounts'),
+          ACCOUNT_ENV_FILE: acctEnvFile,
+          ACCOUNT_PORT_BASE: String(P.accountBase),
+          ACCOUNT_CTL_PORT: String(P.accountCtl),
+          ACCOUNTS_RELAY_URL: at.relay,
+          ACCOUNT_JUDGE_URL: `http://127.0.0.1:${P.judge}`,
+        },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      }),
+    );
     kids.push(acct);
     acct.stdout?.on('data', hear('accounts'));
     acct.stderr?.on('data', hear('accounts'));
@@ -249,12 +258,11 @@ export async function standStack({
       GS_BUILD: build,
       ...Object.fromEntries(tideEnv(acctToml.text).map((l) => l.split('='))),
     };
-    const gs = spawn(process.execPath, [join(ROOT, 'game-server/src/gameServer.js')], {
-      cwd: ROOT,
-      env: { ...process.env, ...gsEnv },
-      stdio: ['ignore', 'pipe', 'pipe'],
-      windowsHide: true,
-    });
+    const gs = spawn(
+      process.execPath,
+      [join(ROOT, 'game-server/src/gameServer.js')],
+      devSpawnOptions({ cwd: ROOT, env: { ...process.env, ...gsEnv }, stdio: ['ignore', 'pipe', 'pipe'] }),
+    );
     kids.push(gs);
     gs.stdout?.on('data', hear('gs'));
     gs.stderr?.on('data', hear('gs'));

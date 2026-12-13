@@ -155,12 +155,22 @@
   {
     "name": "SPAWNS-on-takes-day-nodes",
     "file": "server-account/src/harvestSpawns.js",
-    "old": "if (mode === 'on') return { error: 'prof-spawn' };",
-    "new": "if (false) return { error: 'prof-spawn' };",
+    "old": "if (mode === 'on') {",
+    "new": "if (false) {",
     "tests": [
       "test/server/harvest_spawns.test.js"
     ],
     "why": "under `on` a node of the day's, which no home rolled, is still taken"
+  },
+  {
+    "name": "SPAWNS-on-refusal-silent",
+    "file": "server-account/src/harvestSpawns.js",
+    "old": "console.log(`spawns: ${player.id} refused a day's ${node.kind}`);",
+    "new": "void node;",
+    "tests": [
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "under `on` a refused node of the day's leaves no line, so a page that still stands one is never seen"
   },
   {
     "name": "SPAWNS-measure-silent",
