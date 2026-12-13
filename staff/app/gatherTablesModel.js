@@ -137,7 +137,7 @@ export const isMainSource = (resource, chance, mainChances) =>
   resource.kind === 'vein' && chance !== null && chance >= (mainChances[/** @type {number} */ (resource.tier)] ?? Infinity);
 
 /** A list of climates in words, or `no climate`. @param {readonly number[]} climates */
-const climatesWords = (climates) => (climates.length ? climates.map(climateWords).join(', ') : 'no climate');
+export const climatesWords = (climates) => (climates.length ? climates.map(climateWords).join(', ') : 'no climate');
 
 // ═══ ONE RESOURCE IN EVERY REGION: each answers a new edit and how many regions it changed, or a fault ═══
 

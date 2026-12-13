@@ -1,11 +1,13 @@
 // The Gathering tab: the regional tables that say where rare ores, woods and herbs grow and how often. It shows the
-// version in force; an edit, one section a region, each resource with its chance and its climates, and a panel that
-// changes one resource in every region at once, that starts from the newest saved tables, the code's own or any version
-// in the change log; what the edit changes; and the change log. A save is a new version with its note; the service
-// checks it, puts it in force at the first half hour five minutes away, and writes it in the audit log.
+// version in force; a world map that lists a clicked region's resources (gatherMap.js); an edit, one section a region,
+// each resource with its chance and its climates, and a panel that changes one resource in every region at once, that
+// starts from the newest saved tables, the code's own or any version in the change log; what the edit changes; and the
+// change log. A save is a new version with its note; the service checks it, puts it in force at the first half hour
+// five minutes away, and writes it in the audit log.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { doorGate, GATE_WORDS, whenWords } from './actionsModel.js';
+import { createGatherMap } from './gatherMap.js';
 import {
   RESOURCE_KINDS, CLIMATE_CHOICES, regionWords, chanceWords, resourceKey, resourceChoices, choiceWords, draftOf,
   newResource, draftChance, tablesOfDraft, regionCountWords, isMainSource, regionsWords, resourceAcross, acrossWords, acrossHolders,
@@ -35,6 +37,8 @@ export function createGatherTablesTab({ staff, setStatus }) {
   /** The Every region panel as drawn, and what says again how the regions hold each resource after an edit. */
   let acrossShown = null;
   let showAcross = () => {};
+  /** The world map's card, made when the tab first opens. */
+  let gatherMap = null;
 
   const forceLine = h('p');
   const editBody = h('div', { class: 'body' });
@@ -253,6 +257,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
     const changes = made.tables ? tablesChanges(baseline(), made.tables, names) : [];
     faultLine.textContent = made.faults ? made.faults.join(' ') : '';
     showAcross();
+    gatherMap?.editChanged();
     fill(changesList, ...(changes.length ? changes.map((line) => h('li', { text: line })) : [h('li', { class: 'dim', text: 'No change from the newest version yet.' })]));
     const note = noteBox.value.trim();
     saveButton.disabled = !made.tables || !changes.length || !note || note.length > read.noteMost;
@@ -320,6 +325,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
     forceLine.textContent = forceWords(read, when);
     saveFromLine.textContent = `A save now comes in force ${when(read.saveFrom / 1000)}.`;
     startFrom(baseline(), read.latest ? `This edit starts from version ${read.latest.v}, the newest.` : "This edit starts from the code's own tables.");
+    gatherMap?.setRead(read);
     drawLog();
   }
 
@@ -332,11 +338,13 @@ export function createGatherTablesTab({ staff, setStatus }) {
       return;
     }
     opened = true;
+    gatherMap = createGatherMap({ staff, setStatus, draft: () => draft });
     const codeButton = h('button', { class: 'btn', type: 'button', hint: "Puts the code's own tables in the edit.", onclick: () => startFrom(read.defaults, "This edit starts from the code's own tables.") }, 'Reset from Code');
     fill(
       el,
       h('div', { class: 'notice' }, `Staff: ${door.data.handle}. Each region lists its rare ores, woods and herbs, each with a spawn chance and climates. A save comes in force at a half hour, and each pixel takes it at its next roll.`),
       card('In force', [], h('div', { class: 'body' }, forceLine)),
+      card('World map', [], h('div', { class: 'body' }, gatherMap.el)),
       card('Edit', [codeButton], editBody),
       card('What the edit changes', [], h('div', { class: 'body' }, changesList, faultLine, h('div', { class: 'actform' }, noteBox, saveButton), saveFromLine)),
       card('Change log', [], logBody),

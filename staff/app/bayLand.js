@@ -18,6 +18,8 @@ export const CLIMATE_FILE = 'CLIMATE.PAK';
 export const POLITIC_FILE = 'POLITIC.PAK';
 /** A height at or under this is sea: the terrain's ocean line in the file's own bytes. */
 export const SEA_BYTE_MOST = 3;
+/** A pixel of no region on a map's region grid: the sea, or land no region's data names. */
+export const NO_REGION = 255;
 
 /** A PAK file's reader, or null when the bytes are no such file. @param {Uint8Array|null} bytes */
 function pakOf(bytes) {
@@ -56,7 +58,8 @@ export function landOfWoods(bytes, climateBytes = null) {
 
 /**
  * The Bay's regions as the held map draws them: a border wherever two land pixels' regions differ (POLITIC.PAK, read
- * as MapsFile.getRegionIndexAt reads it), and each region's name at the mean of its land. Map pixels; null with no file.
+ * as MapsFile.getRegionIndexAt reads it), each region's name at the mean of its land, and `regionOf` each land pixel's
+ * region (NO_REGION at sea), a cell a map pixel. Map pixels; null with no file.
  * @param {{ w: number, h: number, land: Uint8Array }} bay @param {Uint8Array|null} politicBytes
  */
 export function bayRegions(bay, politicBytes) {
@@ -72,7 +75,14 @@ export function bayRegions(bay, politicBytes) {
   const names = regionCentroids({ width, height, regionAt, isLand, regionCount: BAY_REGION_COUNT })
     .map((centre) => ({ name: REGION_NAMES[centre.region], x: centre.x, y: centre.y }))
     .filter((region) => region.name);
-  return { borders, names };
+  const regionOf = new Uint8Array(width * height).fill(NO_REGION);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const region = isLand(x, y) ? regionAt(x, y) : -1;
+      if (region >= 0) regionOf[y * width + x] = region;
+    }
+  }
+  return { borders, names, regionOf };
 }
 
 /** The Bay's authored shape on a coarse grid: an evocation of its coast, not its data. */
@@ -163,6 +173,11 @@ export async function loadBayLand({ idb = globalThis.indexedDB, fetch = globalTh
   if (!real) return { ...sketchLand(), regions: null };
   return { ...real, regions: bayRegions(real, files.get(POLITIC_FILE)) };
 }
+
+/** The Bay's land read once a page load, shared by every map on it. */
+let landRead = null;
+/** The Bay's land and regions for a map: read the first time a map asks, and the same for the next. */
+export const bayLandOnce = () => (landRead ??= loadBayLand());
 
 /**
  * The land as a picture's address: land in one colour, its shore in another, sea clear. For the map's own layer

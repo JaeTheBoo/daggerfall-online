@@ -405,12 +405,12 @@ button { cursor: pointer; user-select: none; }
 .bestiary .traits legend { font-size: 11px; color: var(--dim); padding: 0 4px; }
 .bestiary .trait { display: flex; align-items: center; gap: 4px; font-size: 12px; }
 .bestiary .trait.off { color: var(--faint); }
-.bestiary .tablewrap { overflow-x: auto; }
-.bestiary table.grid { border-collapse: collapse; width: 100%; font-size: 12px; }
+.bestiary .tablewrap, .gathertables .tablewrap { overflow-x: auto; }
+.bestiary table.grid, .gathertables table.grid { border-collapse: collapse; width: 100%; font-size: 12px; }
 .bestiary table.grid caption { text-align: left; color: var(--dim); padding: 6px 0; }
-.bestiary table.grid th, .bestiary table.grid td { padding: 3px 7px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-.bestiary table.grid th { color: var(--dim); font-weight: 600; }
-.bestiary table.grid td.num { text-align: right; }
+.bestiary table.grid th, .bestiary table.grid td, .gathertables table.grid th, .gathertables table.grid td { padding: 3px 7px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.bestiary table.grid th, .gathertables table.grid th { color: var(--dim); font-weight: 600; }
+.bestiary table.grid td.num, .gathertables table.grid td.num { text-align: right; }
 .bestiary table.grid .current { background: #16263a; }
 .bestiary table.grid tr.total td { font-weight: 600; }
 .bestiary table.sortable tbody tr { cursor: pointer; }
@@ -474,6 +474,15 @@ button { cursor: pointer; user-select: none; }
 .gathertables .gatheracross h4 { margin: 0; font-size: 12px; font-weight: 600; color: var(--dim); }
 .gathertables .gatherholders { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .gathertables .gatherholders .tag { cursor: default; }
+.gathertables .gathermapgrid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 12px; align-items: start; }
+.gathertables .gathermapside { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.gathertables .gathermapside select { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; color: var(--text); }
+.gathertables .gathermaptables h3 { margin: 2px 0 4px; font-size: 14px; }
+.gathertables .gathermaptables h4 { margin: 10px 0 2px; font-size: 12px; font-weight: 600; color: var(--dim); }
+.gathertables .gathermaptables p.quiet { margin: 4px 0; }
+.gathertables table.grid td.wrap { white-space: normal; }
+.gathertables table.grid .tag { margin-left: 6px; }
+@media (max-width: 1000px) { .gathertables .gathermapgrid { grid-template-columns: minmax(0, 1fr); } }
 .gathertables .tag:not(:empty) { display: inline-block; padding: 1px 8px; border: 1px solid var(--ok); border-radius: 10px; font-size: 12px; color: var(--ok); }
 .gathertables .gatherlog p { margin: 0; }
 .gathertables .gatherlog.in-force { border-color: var(--ok); }

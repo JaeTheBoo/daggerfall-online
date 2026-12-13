@@ -578,5 +578,165 @@
       "test/staff/staffgathertables_page.test.js"
     ],
     "why": "A region's bubble names the region."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-the-newest-taken-as-in-force",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "if (read.latest?.v === read.inForce) return { tables: read.latest.tables };",
+    "new": "if (read.latest) return { tables: read.latest.tables };",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A newest version that only waits is not the one in force: the map asks for the one that is."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-the-code-s-own-unread",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "if (read.inForce === null) return { tables: read.defaults };\n",
+    "new": "",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "With no saved version in force the map lists the code's own tables."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-an-edit-chance-as-its-text",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "chance: draftChance(resource),",
+    "new": "chance: Number(resource.chance),",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "An edit's chance is its field's percent, exact where untouched, none where it is no percent."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-an-edit-s-climates-shared",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "climates: [...resource.climates],",
+    "new": "climates: resource.climates,",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The map never holds the edit's own climate lists."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-rows-in-list-order",
+    "file": "staff/app/gatherMapModel.js",
+    "old": ".sort(drawOrder)",
+    "new": "",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A table lists the highest tier first, as a node draws them."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-main-source-unmarked",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "mainSource: isMainSource({ kind: resource.kind, tier: tier ?? undefined }, resource.chance, mainChances),",
+    "new": "mainSource: false,",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "An ore at its tier's full chance is marked Main source."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-no-percent-said-as-never",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "resource.chance === null ? 'Not a percent yet' : chanceWords(resource.chance)",
+    "new": "chanceWords(resource.chance ?? 0)",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A field that is no percent yet is said so, not as never."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-an-unknown-material-unnamed",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "name: choice?.name ?? resourceKey(resource),",
+    "new": "name: choice?.name ?? '',",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A material the choices lack is still named, by its key."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-the-bay-grid-without-its-size",
+    "file": "staff/app/regionMap.js",
+    "old": "? { w: land.w, h: land.h, regionOf: land.regions.regionOf }",
+    "new": "? { regionOf: land.regions.regionOf }",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The Bay's grid carries its width, or a click on the Bay finds nothing."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-the-bay-read-as-provinces",
+    "file": "staff/app/regionMap.js",
+    "old": "  if (inBay(x, y)) {\n    // BAY-OWN",
+    "new": "  if (false) {\n    // BAY-OWN",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A pixel on the Bay is read from the Bay's own data."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-the-sea-given-a-region",
+    "file": "staff/app/regionMap.js",
+    "old": "return region === NO_REGION ? -1 : region;",
+    "new": "return region;",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The Bay's sea is no region."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-province-cell-on-the-bay",
+    "file": "staff/app/regionMap.js",
+    "old": "      if (inBay(x, y)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The provinces' grid leaves the Bay's own map to the Bay's data."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-province-lit-on-the-bay-grid",
+    "file": "staff/app/regionMap.js",
+    "old": "if (region >= 0 && region < BAY_REGION_COUNT) {",
+    "new": "if (region >= 0) {",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A province is lit on the provinces' grid, over the whole picture."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-every-cell-lit",
+    "file": "staff/app/regionMap.js",
+    "old": "    if (cell === region) image.data.set(rgba, index * 4);",
+    "new": "    image.data.set(rgba, index * 4);",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "Only the region's own cells are lit."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-light-of-nothing",
+    "file": "staff/app/regionMap.js",
+    "old": "  if (!grid.regions.includes(region)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A region the grid does not hold is no picture."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-the-bay-s-sea-given-a-region",
+    "file": "staff/app/bayLand.js",
+    "old": "const region = isLand(x, y) ? regionAt(x, y) : -1;",
+    "new": "const region = regionAt(x, y);",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The Bay's region grid gives the sea no region."
   }
 ]

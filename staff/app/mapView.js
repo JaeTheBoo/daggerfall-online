@@ -3,12 +3,12 @@
 // this browser (continent.js, bayLand.js), or made from the ARENA2 folder an Admin chose for this site where the game's
 // own copy is not readable; until then the authored shape stands, a sketch. The land is redrawn only when the view
 // moves; the dots keep their size on the screen at every zoom, and dots that would sit on one another are gathered into
-// one with a count. A tab may lay its own markers over it and ask where a click on bare map falls (onPlace).
+// one with a count. A tab may lay its own markers and pictures over it and ask where a click on bare map falls (onPlace).
 import d3 from './d3.js';
 import { h } from './dom.js';
 import { PICTURE, worldToPicture, pictureToWorld, bayRect, landRings, borderRuns, mapNames } from './worldFrame.js';
 import { bayToPicture } from '../../src/world/tamriel/tamrielFrame.js';
-import { loadBayLand, landPicture } from './bayLand.js';
+import { bayLandOnce, landPicture } from './bayLand.js';
 import { arena2Button } from './arena2Pick.js';
 import { continentDrawing, toPicture } from './continent.js';
 import { clusterPoints, fanOffsets, FAN_MOST, eventRadius, roomRadius, tickHeat, roomView, roomLate, hasPlace, eventCount, whoWords, fmtCount } from './model.js';
@@ -64,12 +64,13 @@ export function createMap({ onPick, onPlace = null }) {
   const bayImage = world.append('image').attr('x', bay.x0).attr('y', bay.y0).attr('width', bay.x1 - bay.x0).attr('height', bay.y1 - bay.y0).attr('preserveAspectRatio', 'none');
   const bayRegionLayer = world.append('g');
   world.append('rect').attr('class', 'bayframe').attr('x', bay.x0).attr('y', bay.y0).attr('width', bay.x1 - bay.x0).attr('height', bay.y1 - bay.y0);
+  const overlayLayer = world.append('g').attr('pointer-events', 'none');
   let names = mapNames();
   let provinces = landRings().map((p) => ({ name: p.name, at: p.label }));
   let regionNames = [];
   let baySketch = false;
   let continentSketch = true;
-  loadBayLand().then((land) => {
+  bayLandOnce().then((land) => {
     bayImage.attr('href', landPicture(land, LAND_RGB, COAST_RGB));
     baySketch = !land.real;
     if (land.regions) {
@@ -505,6 +506,20 @@ export function createMap({ onPick, onPlace = null }) {
       resize();
       firstFit();
       later();
+    },
+    /** The tab's own pictures over the land, each `{ href, x0, y0, x1, y1 }` in picture units; none clears them. */
+    setOverlays(next) {
+      overlayLayer.selectAll('*').remove();
+      for (const overlay of next ?? []) {
+        overlayLayer
+          .append('image')
+          .attr('href', overlay.href)
+          .attr('x', overlay.x0)
+          .attr('y', overlay.y0)
+          .attr('width', overlay.x1 - overlay.x0)
+          .attr('height', overlay.y1 - overlay.y0)
+          .attr('preserveAspectRatio', 'none');
+      }
     },
     /** The place the tab is about to use, `{ x, y, label }`, or null for none. */
     setPending(next) {

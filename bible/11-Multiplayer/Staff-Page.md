@@ -39,14 +39,15 @@ One floating line shows it while the pointer rests on the button or the keyboard
 character's home has one every minute or few. So a homes' batch older than `PLAYERS_FRESH_MS` (5 minutes) means no
 one is on, and the tile shows 0. Homes that never sent show `-`.
 
-**The map** (`staff/app/mapView.js`) draws Tamriel as the player's game draws it, on the Metrics and Events tabs
-alike. Past the Bay it reads the game's own trace (IndexedDB `dfo-tamriel-boot`, read only; `continent.js`) where the
-page can see it. On the staff site it cannot, so it traces `TMAP00I0.IMG` and `TAMRIEL2.IMG` on `MAP.PAL` itself, with
-the game's own tracer (`src/ui/tamrielTrace.js` `traceTamrielPicture`, `continent.js` `traceOfPictures`); the game's
-relief and fit are left off. It draws the coast, the province borders and the names with the held map's own functions
-(`src/ui/tamrielTracedLines.js`). Inside the Bay it reads `WOODS.WLD`, `CLIMATE.PAK` and `POLITIC.PAK` (`bayLand.js`):
-the game's water rule, and each region's dashed border and name. Without them it draws the authored shape, and the map
-says it is a sketch.
+**The map** (`staff/app/mapView.js`) draws Tamriel as the player's game draws it, on the Metrics, Events and Gathering
+tabs alike. Past the Bay it reads the game's own trace (IndexedDB `dfo-tamriel-boot`, read only; `continent.js`) where
+the page can see it. On the staff site it cannot, so it traces `TMAP00I0.IMG` and `TAMRIEL2.IMG` on `MAP.PAL` itself,
+with the game's own tracer (`src/ui/tamrielTrace.js` `traceTamrielPicture`, `continent.js` `traceOfPictures`); the
+game's relief and fit are left off. It draws the coast, the province borders and the names with the held map's own
+functions (`src/ui/tamrielTracedLines.js`). Inside the Bay it reads `WOODS.WLD`, `CLIMATE.PAK` and `POLITIC.PAK`
+(`bayLand.js`): the game's water rule, each region's dashed border and name, and each land pixel's region, read once a
+page load for every map. Without them it draws the authored shape, and the map says it is a sketch. A tab may lay its
+own pictures over the land.
 
 **The game's files on the staff site.** The game's own store in a browser is its site's alone, so the top bar offers
 Set ARENA2 folder, and the map Choose ARENA2 folder (`arena2Pick.js`). The seven files the page reads, the Bay's four
@@ -243,6 +244,14 @@ sign-in, on the build's file, with the sprites read straight from `ARENA2_PATH`.
 ores, woods and home herbs grow, and how often (`Professions-Arc.md`). The tab shows the version in force
 and the one that waits, an edit, what the edit changes, and the change log. Its grant, `gather-tables`, is an Admin's
 until a position names it.
+
+**The world map**, under In force, is the page's map with a region's tables beside it (`gatherMap.js`). A click on a
+region, or a pick from the list beside the map, lights the region and lists its ores, trees and herbs in three tables:
+each resource's tier, spawn chance as a percent and as one in N, climates, and Main source, highest tier first. On the
+Bay a click reads the Bay's own regions from POLITIC.PAK, so it needs the ARENA2 folder; past the Bay each province is
+one region, read as the world's grid reads it (`regionMap.js`). The tables are the version in force: the newest saved,
+the code's own, or an older version read from the version door. A switch shows the edit, which follows each change. A
+node that draws none of a region's own resources takes its climate's common ones, which the tables leave out.
 
 **An edit** starts from the newest saved version the code takes, else from the code's own tables. Reset from Code,
 or Edit from this on a version in the log, starts it again. It holds the Surveyor's raise and a section for each
