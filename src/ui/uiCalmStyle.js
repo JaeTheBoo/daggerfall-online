@@ -63,11 +63,18 @@ ${P} .px-menu[data-level="offline"] .px-page-games .px-pagenote { color: ${CALM_
    stands. A phone's plaques wrap in a row rather than stand four high. */
 .px-home:not(.px-over)[style*="--px-foot-h"] > .px-stage:not(.px-acctstage) { height: calc(100% - var(--px-foot-h)); padding-bottom: 12px; }
 @media (max-width: 480px), (max-height: 560px) {
-  /* one centred flow of plaques, 8px between two frames that each reach 6px past their plaque */
-  .px-home:not(.px-over) .px-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px; }
+  /* one centred flow of plaques, 8px between two frames that each reach 6px past their plaque. The doors' band over the
+     foot is short here, so the foot's top keeps only the frames' 6px, and the build line, which has no frame, stands
+     8px clear of the frames over it. */
+  .px-home:not(.px-over) .px-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px; padding-top: 6px; }
   .px-home:not(.px-over) .px-footpages, .px-home:not(.px-over) .px-footreads { display: contents; }
   .px-home:not(.px-over) .px-footright, .px-home:not(.px-over) .px-footleft { display: contents; }
-  .px-home:not(.px-over) .px-foot .px-build { order: 9; flex-basis: 100%; text-align: center; }
+  .px-home:not(.px-over) .px-foot .px-build { order: 9; flex-basis: 100%; margin-top: -6px; text-align: center; }
+}
+/* a short, wide screen: the build line ends the last row of plaques where it fits, rather than take a row of its own
+   out of the doors' band */
+@media (min-width: 481px) and (max-height: 560px) {
+  .px-home:not(.px-over) .px-foot .px-build { flex-basis: auto; margin-top: 0; }
 }
 @media (max-width: 480px) {
   .px-home:not(.px-over) .px-foot .px-about { font-size: 13px; letter-spacing: 0.06em; padding: 6px 10px; }

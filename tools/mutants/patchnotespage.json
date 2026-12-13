@@ -582,8 +582,8 @@
   {
     "name": "PATCHNOTES-foot-compact-frames-touch",
     "file": "src/ui/uiCalmStyle.js",
-    "old": "justify-content: center; align-items: center; gap: 20px; }",
-    "new": "justify-content: center; align-items: center; gap: 8px; }",
+    "old": "justify-content: center; align-items: center; gap: 20px; padding-top: 6px; }",
+    "new": "justify-content: center; align-items: center; gap: 8px; padding-top: 6px; }",
     "tests": [
       "test/ui/patchnotespage.test.js"
     ],

@@ -1,0 +1,52 @@
+[
+  {
+    "name": "FRONTDOOR-foot-top-cuts-frames",
+    "file": "src/ui/uiCalmStyle.js",
+    "old": "gap: 20px; padding-top: 6px; }",
+    "new": "gap: 20px; padding-top: 2px; }",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "why": "the compact foot's top row of frames reaches past the foot, over the doors"
+  },
+  {
+    "name": "FRONTDOOR-build-line-into-frames",
+    "file": "src/ui/uiCalmStyle.js",
+    "old": "flex-basis: 100%; margin-top: -6px; text-align: center; }",
+    "new": "flex-basis: 100%; margin-top: -12px; text-align: center; }",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "why": "the build line runs into the frames of the plaques over it"
+  },
+  {
+    "name": "FRONTDOOR-phone-build-line-beside-plaques",
+    "file": "src/ui/uiCalmStyle.js",
+    "old": "{ order: 9; flex-basis: 100%; margin-top: -6px;",
+    "new": "{ order: 9; margin-top: -6px;",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "why": "a phone's build line crowds in beside a row of plaques"
+  },
+  {
+    "name": "FRONTDOOR-short-wide-build-own-row",
+    "file": "src/ui/uiCalmStyle.js",
+    "old": "{ flex-basis: auto; margin-top: 0; }",
+    "new": "{ margin-top: 0; }",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "why": "a landscape phone's build line takes a row of its own, and the doors run over the mark and into the foot"
+  },
+  {
+    "name": "FRONTDOOR-short-wide-on-phones",
+    "file": "src/ui/uiCalmStyle.js",
+    "old": "@media (min-width: 481px) and (max-height: 560px) {",
+    "new": "@media (max-height: 560px) {",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "why": "an upright phone's build line crowds in beside a row of plaques"
+  }
+]
