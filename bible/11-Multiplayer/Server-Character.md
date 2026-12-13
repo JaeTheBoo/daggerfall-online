@@ -1409,7 +1409,13 @@ A grant past them goes into the save at once; another record past them is let go
 the least the server stands behind: not known, at the record's wear or `LEAST_WEAR`. Under `log` the page's row is
 laid.
 
-Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
+Under `log` nothing is taken but what the item law refuses, and each rule that would have spoken is counted as
+`log-item-` and its name.
+
+**The item law judges new pieces** (`heldUnchanged`). An arrival the game could not make is refused (`law`) under
+`log` too. A page sends its held pieces again at a join. A single piece the home holds under that id, with nothing
+gained, is the home's own, so the law does not refuse it there. The checkpoint's law judges a held piece instead,
+holds the character, and staff may excuse the finding. A held piece that came back stronger is judged as new.
 
 **A piece taken back is told.** When the home's answer takes pieces back out of the lists, the player reads one HUD
 line (`src/systems/packRefusals.js`). It names the first piece, with its count for a stack, says how many more went,

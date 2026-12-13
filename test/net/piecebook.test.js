@@ -136,6 +136,26 @@ test('piece book: an arrival, as a table', () => {
   assert.equal(arrivalVerdict(first.book, { i: U(91), k: 'gs', it: sword(U(5)) }, at(held)).has, true);
 });
 
+test('piece book: a held piece the item law refuses, sent again by its page as the home holds it, is kept; changed, new or given away, it is refused', () => {
+  const beyondLaw = sword(U(3), { templateIndex: 999_999 });
+  assert.equal(lawfulItem(beyondLaw), false, 'a piece the game could not make (guard)');
+  const held = saveOf([beyondLaw]);
+  const sentAgain = (/** @type {any} */ book, /** @type {any} */ item, more = {}) =>
+    arrivalVerdict(book, { i: U(90), k: 'find', it: item }, at(held, more));
+  for (const log of [false, true]) {
+    const worn = sentAgain(null, { ...beyondLaw, equipSlot: 4 }, { log });
+    assert.deepEqual([worn.has, worn.no], [true, undefined], `held and worn, log ${log}: the home's own`);
+    assert.equal(sentAgain(null, { ...beyondLaw, material: 9 }, { log }).no, 'law', `held but stronger, log ${log}`);
+    assert.equal(sentAgain(null, sword(null, { templateIndex: 999_999 }), { log }).no, 'law', `no id, log ${log}`);
+    assert.equal(sentAgain(null, { ...beyondLaw, uid: U(4) }, { log }).no, 'law', `another id, log ${log}`);
+  }
+  assert.equal(sentAgain({ gv: [U(3)] }, beyondLaw).no, 'law', 'a piece given away is no longer held');
+  // a piece taken in since the last save is held by its print in the book
+  const takenSince = { ar: [/** @type {[string, string]} */ ([U(4), printOf(beyondLaw)])] };
+  assert.equal(sentAgain(takenSince, { ...beyondLaw, uid: U(4) }).has, true, 'taken in since the save');
+  assert.equal(sentAgain(takenSince, { ...beyondLaw, uid: U(4), material: 9 }).no, 'law', 'taken in, then changed');
+});
+
 test('piece book: a change of power', () => {
   const was = sword(U(1), { trappedSoulType: 5 });
   const spentSoul = powerVerdict(null, was, sword(U(1), { trappedSoulType: null }), { lawful: lawfulItem });
