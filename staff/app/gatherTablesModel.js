@@ -144,8 +144,24 @@ const climatesWords = (climates) => (climates.length ? climates.map(climateWords
 /** A count of regions in words: `1 region`, `71 regions`. @param {number} count */
 export const regionsWords = (count) => `${count} region${count === 1 ? '' : 's'}`;
 
+/** Each region of `draft` that holds `key`, in map order, with the resource it holds. @param {ReturnType<typeof draftOf>} draft @param {string} key */
+const holdingsOf = (draft, key) =>
+  draft.regions.flatMap((home) => home.resources.filter((resource) => resourceKey(resource) === key).map((resource) => ({ region: home.region, resource })));
+
 /** Every resource named `key` in `draft`, one a region that holds it. @param {ReturnType<typeof draftOf>} draft @param {string} key */
-const heldAcross = (draft, key) => draft.regions.flatMap((home) => home.resources.filter((resource) => resourceKey(resource) === key));
+const heldAcross = (draft, key) => holdingsOf(draft, key).map(({ resource }) => resource);
+
+/**
+ * Each region of `draft` that holds `key`, in map order, as the edit holds it now: its name, and its climates and
+ * chance in words for its hint. @param {ReturnType<typeof draftOf>} draft @param {string} key
+ */
+export function acrossHolders(draft, key) {
+  return holdingsOf(draft, key).map(({ region, resource }) => {
+    const chance = draftChance(resource);
+    const climates = resource.climates.length ? resource.climates.map(climateWords).join(', ') : 'none';
+    return { region, name: regionWords(region), hint: `Climates: ${climates}. Chance: ${chance === null ? 'not a percent yet' : chanceWords(chance)}.` };
+  });
+}
 
 /**
  * What an edit holds of one resource across every region: how many regions hold it, its chances there (each with how

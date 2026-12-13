@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import {
   RESOURCE_KINDS, CLIMATE_CHOICES, REGION_CHOICES, regionWords, climateWords, percentText, chanceWords, chanceOfPercent,
   resourceKey, resourceChoices, choiceWords, draftOf, newResource, draftChance, tablesOfDraft, regionCountWords,
-  isMainSource, regionsWords, resourceAcross, acrossWords, acrossChance, acrossScale, acrossClimates, acrossAdd,
+  isMainSource, regionsWords, resourceAcross, acrossWords, acrossHolders, acrossChance, acrossScale, acrossClimates, acrossAdd,
   acrossTakeOut, acrossDoneWords, tablesChanges, logRows, forceWords, savedWords, gatherRefusalWords,
 } from '../../staff/app/gatherTablesModel.js';
 import { gatherTablesMockData } from '../../staff/app/gatherTablesMock.js';
@@ -166,6 +166,30 @@ test('one resource across every region: how many regions hold it, at which chanc
   const choices = resourceChoices(gatherChoices());
   assert.equal(choiceWords(/** @type {any} */ (choices.find((choice) => choice.key === 'ore:ebony'))), 'Ebony Ore (tier 6)');
   assert.equal(choiceWords(/** @type {any} */ (choices.find((choice) => choice.key === 'plant 22'))), 'White Rose');
+});
+
+test('each region that holds a resource, as the edit stands: its name, and its climates and chance for its hint', () => {
+  const draft = ebonyInThree();
+  const inMapOrder = [SENTINEL, WAYREST, MORROWIND].sort((first, second) => first - second);
+  const holders = acrossHolders(draft, 'ore:ebony');
+  assert.deepEqual(holders.map((holder) => holder.region), inMapOrder, 'in map order');
+  assert.deepEqual(holders.find((holder) => holder.region === MORROWIND), {
+    region: MORROWIND,
+    name: 'Morrowind (past the Bay)',
+    hint: 'Climates: Mountain, Woodlands. Chance: 2.5% (1 in 40).',
+  });
+  assert.equal(holders.find((holder) => holder.region === WAYREST)?.hint, 'Climates: Mountain. Chance: 5% (1 in 20).');
+  assert.deepEqual(acrossHolders(draft, 'log:teak').map((holder) => holder.name), ['Morrowind (past the Bay)'], 'only the regions that hold it');
+  assert.deepEqual(acrossHolders(draft, 'ore:orichalcum'), []);
+  draftHeld(draft, WAYREST, 'ore:ebony').chance = '0';
+  draftHeld(draft, WAYREST, 'ore:ebony').climates = [];
+  draftHeld(draft, SENTINEL, 'ore:ebony').chance = '5x';
+  const edited = acrossHolders(draft, 'ore:ebony');
+  assert.equal(edited.find((holder) => holder.region === WAYREST)?.hint, 'Climates: none. Chance: never.', 'an edit in a region, before any save');
+  assert.equal(edited.find((holder) => holder.region === SENTINEL)?.hint, 'Climates: Mountain. Chance: not a percent yet.');
+  const moved = /** @type {any} */ (acrossClimates(acrossChance(ebonyInThree(), 'ore:ebony', '4').draft, 'ore:ebony', [DESERT])).draft;
+  assert.ok(acrossHolders(moved, 'ore:ebony').every((holder) => holder.hint === 'Climates: Desert. Chance: 4% (1 in 25).'), 'an edit across every region');
+  assert.deepEqual(acrossHolders(acrossTakeOut(moved, 'ore:ebony').draft, 'ore:ebony'), [], 'taken out everywhere');
 });
 
 test("one resource's chance set or scaled in every region that holds it: nothing else moved, the edit it started from untouched, a scale kept exact", () => {

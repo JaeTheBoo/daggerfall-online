@@ -8,7 +8,7 @@ import { h, fill } from './dom.js';
 import { doorGate, GATE_WORDS, whenWords } from './actionsModel.js';
 import {
   RESOURCE_KINDS, CLIMATE_CHOICES, regionWords, chanceWords, resourceKey, resourceChoices, choiceWords, draftOf,
-  newResource, draftChance, tablesOfDraft, regionCountWords, isMainSource, regionsWords, resourceAcross, acrossWords,
+  newResource, draftChance, tablesOfDraft, regionCountWords, isMainSource, regionsWords, resourceAcross, acrossWords, acrossHolders,
   acrossChance, acrossScale, acrossClimates, acrossAdd, acrossTakeOut, acrossDoneWords, tablesChanges, logRows,
   forceWords, savedWords, gatherRefusalWords,
 } from './gatherTablesModel.js';
@@ -174,8 +174,8 @@ export function createGatherTablesTab({ staff, setStatus }) {
   }
 
   /**
-   * The Every region panel: one resource, how the regions hold it, and what changes it in each of them. Its chance
-   * and climates start as the regions' own where they all agree.
+   * The Every region panel: one resource, how the regions hold it and each region that does as the edit stands, and
+   * what changes it in each of them. Its chance and climates start as the regions' own where they all agree.
    */
   function acrossPanel() {
     if (!choices().some((choice) => choice.key === acrossKey)) {
@@ -189,8 +189,10 @@ export function createGatherTablesTab({ staff, setStatus }) {
     const climates = [...across.climates];
     const select = acrossSelect();
     const summary = h('span', { class: 'dim' });
+    const holders = h('div', { class: 'gatherholders' });
     showAcross = () => {
       summary.textContent = acrossWords(resourceAcross(draft, acrossKey));
+      fill(holders, ...acrossHolders(draft, acrossKey).map((holder) => h('span', { class: 'tag', tabindex: '0', hint: holder.hint, text: holder.name })));
       for (const option of select.querySelectorAll('option')) {
         const listed = choices().find((each) => each.key === option.value);
         if (listed) option.textContent = heldWords(listed);
@@ -202,6 +204,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
     return h('div', { class: 'gatheracross' },
       h('h4', { text: 'Every region' }),
       h('div', { class: 'actform' }, select, summary),
+      holders,
       h('div', { class: 'actform' },
         h('label', null, 'Spawn chance ', chanceBox, '%'),
         button('Set where held', 'Sets this chance in every region that holds it.', () =>

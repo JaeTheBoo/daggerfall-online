@@ -538,5 +538,45 @@
       "test/staff/staffgathertables_page.test.js"
     ],
     "why": "The status says what an edit across every region did."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-holders-of-every-resource",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "home.resources.filter((resource) => resourceKey(resource) === key).map((resource) => ({ region: home.region, resource }))",
+    "new": "home.resources.map((resource) => ({ region: home.region, resource }))",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A bubble is a region that holds the resource picked, and no other."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-holder-s-climates-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "const climates = resource.climates.length ? resource.climates.map(climateWords).join(', ') : 'none';",
+    "new": "const climates = 'none';",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region's bubble names the climates it grows the resource on there."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-holder-s-chance-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "Chance: ${chance === null ? 'not a percent yet' : chanceWords(chance)}.",
+    "new": "Chance: ${chanceWords(chance ?? 0)}.",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region's bubble says its chance, and a field that is no percent as such."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-holder-s-name-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "return { region, name: regionWords(region), hint:",
+    "new": "return { region, name: String(region), hint:",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region's bubble names the region."
   }
 ]
