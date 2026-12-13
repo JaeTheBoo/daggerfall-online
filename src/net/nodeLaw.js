@@ -21,7 +21,7 @@ import {
 import { MARCH_REGIONS, isMarch } from './kingdomLaw.js';
 import { banthaAreaHas } from '../world/jungle/banthaArea.js';   // JUNGLE-WOODS: the owner's jungle, one home (pure: its rows alone)
 import { richness } from './provinceNodes.js';
-import { regionalDraws, homeHerbs, REGIONAL_DEFAULTS } from './regionalNodes.js';
+import { regionalDraws, homeHerbs, homeHerbDraws, REGIONAL_DEFAULTS } from './regionalNodes.js';
 import { worldPixelOk } from './wire.js';   // WW-C1: the world's grid, the wire's own bound (wire.js imports nothing of this file)
 /** @typedef {import('./regionalNodes.js').RegionalTables} RegionalTables */
 
@@ -97,7 +97,7 @@ export const NODE_TIER_WEIGHTS = Object.freeze([40, 25, 15, 10, 6, 4]);
 
 const row = (...t) => Object.freeze(t);
 /** Each climate's herbs - DFU's plant templates - as [common, uncommon, rare]: tiers 1, 2 and 3. A rare herb grows
- *  only in its homes (regionalNodes.js HERB_HOMES). */
+ *  only in its homes (regionalNodes.js homeHerbDraws). */
 export const HERB_TABLES = Object.freeze({
   [CLIMATES.Woodlands]: Object.freeze([row(9, 18, 10, 11), row(16, 17, 19, 20, 23), row(25, 26)]),
   [CLIMATES.MountainWoods]: Object.freeze([row(14, 18, 15), row(12), row(22)]),
@@ -238,10 +238,10 @@ export function drawTier(u, tiers) {
 
 /**
  * ONE HERB PATCH of a pixel's day: where it stands in the pixel (`u`, `v` in [0.04, 0.96]), its tier, its herb, and
- * whether the herb is out of season (a Seasonal Eye's alone). On read ground in a rare herb's home, a share of patches
- * (the tables' `herbChance`) is that herb, at tier 3; every other patch draws its tier over tiers 1-2 by the weights and its
- * herb evenly from the tier's list. A bare first draw draws again among what grows at that tier, stepping down a tier
- * until something does - but a Seasonal Eye keeps the first draw, off-season. Null where the climate grows no herbs.
+ * whether the herb is out of season (a Seasonal Eye's alone). On read ground a home herb grows at tier 3, on its own
+ * roll at its chance there; every other patch draws its tier over tiers 1-2 by the weights and its herb evenly from the
+ * tier's list. A bare first draw draws again among what grows at that tier, stepping down a tier until something does
+ * - but a Seasonal Eye keeps the first draw, off-season. Null where the climate grows no herbs.
  * @param {{ x: number, y: number, day: number, seed?: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean, tables?: RegionalTables }} p
  */
 export function herbPatch({ x, y, day, seed = day, slot, climate, region = null, confirmed = false, seasonalEye = false, tables = REGIONAL_DEFAULTS }) {
@@ -250,10 +250,10 @@ export function herbPatch({ x, y, day, seed = day, slot, climate, region = null,
   const season = daySeason(day);
   const u = 0.04 + 0.92 * unit('herb', x, y, seed, slot, 1);
   const v = 0.04 + 0.92 * unit('herb', x, y, seed, slot, 2);
-  const homes = confirmed ? homeHerbs(climate, region, tables) : [];
-  const atHome = homes.length > 0 && unit('herb', x, y, seed, slot, REGIONAL_ROLL_K) < tables.herbChance;
-  const tier = atHome ? HERB_TIERS : drawTier(unit('herb', x, y, seed, slot, 3), BASE_HERB_TIERS);
-  const grows = (/** @type {number} */ t) => (t === HERB_TIERS ? homes : table[t - 1]);
+  const homes = confirmed ? homeHerbDraws(climate, region, tables) : [];
+  const home = homes.find((draw) => unit('herb', x, y, seed, slot, REGIONAL_ROLL_K + draw.index) < draw.chance);
+  const tier = home ? HERB_TIERS : drawTier(unit('herb', x, y, seed, slot, 3), BASE_HERB_TIERS);
+  const grows = (/** @type {number} */ t) => (t === HERB_TIERS ? (home ? [home.herb] : []) : table[t - 1]);
   const list = grows(tier);
   const first = list[Math.floor(unit('herb', x, y, seed, slot, 4) * list.length)];
   if (herbInSeason(first, season)) return { slot, u, v, tier, herb: first, offSeason: false };

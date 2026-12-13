@@ -244,17 +244,19 @@ ores, woods and home herbs grow, and how often (`Professions-Arc.md`). The tab s
 and the one that waits, an edit, what the edit changes, and the change log. Its grant, `gather-tables`, is an Admin's
 until a position names it.
 
-**An edit** starts from the newest saved version the code takes, else from the code's own tables. Edit from the
-code's own, or Edit from this on a version in the log, starts it again. It holds the chances as percents, the
-Surveyor's raise, and a row for each material and herb: its climates, and its regions as chips. A region is a
-material's main source or a lesser one, never both, and a region past the Bay says so. Save opens when the edit is
-whole, changes something and has a note.
+**An edit** starts from the newest saved version the code takes, else from the code's own tables. Reset from Code,
+or Edit from this on a version in the log, starts it again. It holds the Surveyor's raise and a section for each
+region, which opens to list what the region holds: its ores, trees and herbs. Each has its spawn chance as a percent,
+a box for each climate it grows on, and Take out. An ore at its tier's full chance or more is marked Main source. A
+select adds what the region does not hold yet, at 0% on no climate. A region past the Bay says so. Save opens when
+the edit is whole, changes something and has a note.
 
 **The doors** (`server-account/src/staffGatherTables.js`). The read, `/v1/staff/gather-tables`, answers the change
 log with who saved each version, the version the game draws by now, the code's own tables and what the tables may
-name: each material and plant the bounds take (`regionalNodes.js` `regionalTablesOf`), found by asking them. A save
-needs a note of at most 200 characters and tables inside the bounds, and is refused where the newest version holds
-them already. It is the next version, in force at the first half hour 5 minutes or more after it, and writes a
+name: each material and plant the bounds take (`regionalNodes.js` `regionalTablesOf`), found by asking them, and
+each tier's chance at a main source. A save needs a note of at most 200 characters and tables inside the bounds, and
+is refused where the newest version holds them already. Its body may be up to 512 KiB; every other staff door keeps
+the service's 4 KiB. It is the next version, in force at the first half hour 5 minutes or more after it, and writes a
 `gather-tables-save` row in the audit log. `/v1/staff/gather-tables/version` answers one version's tables.
 
 ## The staff site's sign-in

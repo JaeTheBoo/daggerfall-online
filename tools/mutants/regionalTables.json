@@ -60,14 +60,14 @@
     "why": "A Surveyor's raise under 1 is refused."
   },
   {
-    "name": "REGIONAL-TABLES-the-herb-chance-unchecked",
+    "name": "REGIONAL-TABLES-a-resource-s-chance-unchecked",
     "file": "src/net/regionalNodes.js",
-    "old": " || !chanceOk(saved.herbChance)) return null;",
-    "new": ") return null;",
+    "old": "if (!chanceOk(saved?.chance) || !climatesOk(saved.climates)) return null;",
+    "new": "if (!climatesOk(saved?.climates)) return null;",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
-    "why": "A home herb's chance is bounded too."
+    "why": "Each resource's chance is bounded."
   },
   {
     "name": "REGIONAL-TABLES-a-tier-unread",
@@ -82,7 +82,7 @@
   {
     "name": "REGIONAL-TABLES-a-kind-unread",
     "file": "src/net/regionalNodes.js",
-    "old": "Object.hasOwn(RAW_OF_KIND, saved?.kind) && ",
+    "old": "Object.hasOwn(RAW_OF_KIND, saved.kind) && ",
     "new": "",
     "tests": [
       "test/net/regionalversions.test.js"
@@ -100,50 +100,50 @@
     "why": "A node gives the raw ore, metal or log of its kind, never an ingot or a plank."
   },
   {
-    "name": "REGIONAL-TABLES-a-material-twice",
+    "name": "REGIONAL-TABLES-a-resource-twice",
     "file": "src/net/regionalNodes.js",
-    "old": "  if (new Set(materials.map((entry) => entry.material)).size !== materials.length) return null;\n",
+    "old": " || new Set(resources.map(resourceKey)).size !== resources.length",
     "new": "",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
-    "why": "A material named twice is refused."
+    "why": "A region that names a material or a herb twice is refused."
   },
   {
-    "name": "REGIONAL-TABLES-a-herb-twice",
+    "name": "REGIONAL-TABLES-herbs-alike",
     "file": "src/net/regionalNodes.js",
-    "old": "  if (new Set(herbs.map((home) => home.herb)).size !== herbs.length) return null;\n",
-    "new": "",
+    "old": "(resource.kind === 'herb' ? `plant ${resource.herb}` : resource.material)",
+    "new": "(resource.kind === 'herb' ? 'plant' : resource.material)",
     "tests": [
-      "test/net/regionalversions.test.js"
+      "test/net/regionalnodes.test.js"
     ],
-    "why": "A herb named twice is refused."
+    "why": "Two herbs are two resources of their region, not one named twice."
   },
   {
     "name": "REGIONAL-TABLES-a-herb-no-plant",
     "file": "src/net/regionalNodes.js",
-    "old": "PLANTS.has(saved?.herb) &&",
-    "new": "Number.isInteger(saved?.herb) &&",
+    "old": "PLANTS.has(saved.herb) ?",
+    "new": "Number.isInteger(saved.herb) ?",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
     "why": "A herb that is no plant is refused."
   },
   {
-    "name": "REGIONAL-TABLES-the-chances-the-code-s",
+    "name": "REGIONAL-TABLES-the-draws-the-code-s-tables",
     "file": "src/net/regionalNodes.js",
-    "old": "const chance = (tables.chances[entry.tier] ?? 0)",
-    "new": "const chance = (REGIONAL_TIER_CHANCE[entry.tier] ?? 0)",
+    "old": "return heldOn(kind, climate, region, tables)",
+    "new": "return heldOn(kind, climate, region, REGIONAL_DEFAULTS)",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
-    "why": "A draw's chance is the tables'."
+    "why": "A draw's materials and chances are the tables'."
   },
   {
     "name": "REGIONAL-TABLES-the-surveyor-the-code-s",
     "file": "src/net/regionalNodes.js",
-    "old": "(surveyed ? tables.surveyor : 1)",
-    "new": "(surveyed ? SURVEYOR_REGIONAL_MULT : 1)",
+    "old": "surveyed ? tables.surveyor : 1",
+    "new": "surveyed ? SURVEYOR_REGIONAL_MULT : 1",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
@@ -152,8 +152,8 @@
   {
     "name": "REGIONAL-TABLES-the-main-sources-the-code-s",
     "file": "src/net/regionalNodes.js",
-    "old": "export const mainSourceOres = (region, tables = REGIONAL_DEFAULTS) =>\n  tables.materials",
-    "new": "export const mainSourceOres = (region, tables = REGIONAL_DEFAULTS) =>\n  REGIONAL_MATERIALS",
+    "old": "resourcesOf(region, tables).filter((resource) => resource.kind === 'vein')",
+    "new": "resourcesOf(region, REGIONAL_DEFAULTS).filter((resource) => resource.kind === 'vein')",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
@@ -162,8 +162,8 @@
   {
     "name": "REGIONAL-TABLES-the-herb-homes-the-code-s",
     "file": "src/net/regionalNodes.js",
-    "old": "tables.herbs.filter((home)",
-    "new": "HERB_HOMES.filter((home)",
+    "old": "heldOn('herb', climate, region, tables)",
+    "new": "heldOn('herb', climate, region, REGIONAL_DEFAULTS)",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
@@ -462,18 +462,19 @@
   {
     "name": "REGIONAL-TABLES-the-home-herb-chance-the-code-s",
     "file": "src/net/nodeLaw.js",
-    "old": "< tables.herbChance;",
-    "new": "< REGIONAL_DEFAULTS.herbChance;",
+    "old": "< draw.chance);",
+    "new": "< 1 / 6);",
     "tests": [
-      "test/net/regionalversions.test.js"
+      "test/net/regionalversions.test.js",
+      "test/net/regionalnodes.test.js"
     ],
-    "why": "A home herb's share is the tables'."
+    "why": "A home herb's chance is the tables' for that herb in that region."
   },
   {
     "name": "REGIONAL-TABLES-the-patch-s-homes-the-code-s",
     "file": "src/net/nodeLaw.js",
-    "old": "homeHerbs(climate, region, tables) : []",
-    "new": "homeHerbs(climate, region) : []",
+    "old": "homeHerbDraws(climate, region, tables) : []",
+    "new": "homeHerbDraws(climate, region) : []",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
@@ -768,5 +769,86 @@
       "test/net/regionalbook.test.js"
     ],
     "why": "The tree host passes the tables on."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-region-twice",
+    "file": "src/net/regionalNodes.js",
+    "old": " || new Set(regions.map((home) => home.region)).size !== regions.length",
+    "new": "",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A region named twice is refused."
+  },
+  {
+    "name": "REGIONAL-TABLES-an-empty-region-kept",
+    "file": "src/net/regionalNodes.js",
+    "old": ".filter((home) => home.resources.length > 0)",
+    "new": "",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A region that holds nothing is left out, so equal tables read alike."
+  },
+  {
+    "name": "REGIONAL-TABLES-regions-out-of-order",
+    "file": "src/net/regionalNodes.js",
+    "old": ".sort((first, second) => first.region - second.region)",
+    "new": "",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "The regions are kept in map order, so equal tables read alike."
+  },
+  {
+    "name": "REGIONAL-TABLES-drawn-at-no-chance",
+    "file": "src/net/regionalNodes.js",
+    "old": "resource.chance > 0 && ",
+    "new": "",
+    "tests": [
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "A resource held at no chance is drawn by nothing, a Court writ included."
+  },
+  {
+    "name": "REGIONAL-TABLES-drawn-in-list-order",
+    "file": "src/net/regionalNodes.js",
+    "old": "second.tier - first.tier);",
+    "new": "0);",
+    "tests": [
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "A node rolls its region's materials highest tier first."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-main-source-at-any-chance",
+    "file": "src/net/regionalNodes.js",
+    "old": ".filter((ore) => ore.chance >= (REGIONAL_TIER_CHANCE[ore.tier] ?? Infinity))",
+    "new": "",
+    "tests": [
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "A main source holds the ore at its tier's full chance or more."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-roll-shared",
+    "file": "src/net/nodeLaw.js",
+    "old": "unit(kind, x, y, seed, slot, REGIONAL_ROLL_K + draw.index)",
+    "new": "unit(kind, x, y, seed, slot, REGIONAL_ROLL_K)",
+    "tests": [
+      "test/net/regionalnodes.test.js",
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "Each regional material rolls on its own roll."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-herb-roll-shared",
+    "file": "src/net/nodeLaw.js",
+    "old": "unit('herb', x, y, seed, slot, REGIONAL_ROLL_K + draw.index)",
+    "new": "unit('herb', x, y, seed, slot, REGIONAL_ROLL_K)",
+    "tests": [
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "Each home herb rolls on its own roll."
   }
 ]

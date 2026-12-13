@@ -378,7 +378,7 @@ import { blocksOf, blockAccount, unblockAccount, fileReport, agreeConduct, condu
 import { strikesLook, isBanned } from './sanctions.js';   // SAFE4: the record, the ladder and the ban
 import { freezeRefusal, frozenAnswer, playerStaffChat, isFrozen, STAFF_CHAT_ROUTES, STAFF_CHAT_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE: the freeze gate and the player's staff chat
 import { discordLinkAnswer } from './discordLink.js';   // the one Discord link the site, the legal pages and the launcher open
-import { staffRoute, staffGrantOf, STAFF_STATUS, STAFF_SESSION_HEADER, auditStatement } from './staff.js';   // STAFF-PANEL1: the staff panel's sign-in, sessions, roles and audit log
+import { staffRoute, staffGrantOf, STAFF_STATUS, STAFF_SESSION_HEADER, STAFF_BODY_MAX, auditStatement } from './staff.js';   // STAFF-PANEL1: the staff panel's sign-in, sessions, roles and audit log
 import { staffMessagesFor, staffMessageOk } from './staffMessage.js';   // STAFF-PANEL5-MESSAGE: the game's two doors
 import { hiddenToken, takeHiddenSeen } from './staffHidden.js';   // STAFF-PANEL5-HIDDEN: a hidden staff member's token, and a private home it entered
 import { mintAudienceOf, gsTokenBeside } from './mintAudience.js';   // the door a token is minted for, and the game server's beside the rooms'
@@ -1091,7 +1091,7 @@ const service = {
       // staff token no game door - so they are answered here, before the ladder resolves one.
       if (STAFF_ROUTES.has(path)) {
         if (request.method !== 'POST') return no('method', 405, origin);
-        const body = await readBody(request);
+        const body = await readBody(request, STAFF_BODY_MAX[/** @type {keyof typeof STAFF_BODY_MAX} */ (path)] ?? MAX_BODY_BYTES);
         if (!body) return no('body', 400, origin);
         const exec = /** @type {any} */ (held).exec;   // the refusal audit's write follows the answer (staff.js `refused`)
         const r = await staffRoute(typeof exec?.waitUntil === 'function' ? { ...ctx, later: (/** @type {Promise<any>} */ p) => exec.waitUntil(p) } : ctx, env, path, body, { ip: request.headers.get('cf-connecting-ip') || 'unknown', token: request.headers.get(STAFF_SESSION_HEADER) });

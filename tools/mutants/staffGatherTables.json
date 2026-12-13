@@ -162,7 +162,7 @@
   {
     "name": "STAFF-GATHER-TABLES-the-choices-unasked",
     "file": "server-account/src/staffGatherTables.js",
-    "old": "      if (!takes({ materials: [{ material, kind, climates: [], full: [], half: [] }] })) continue;\n",
+    "old": "      if (!takes({ kind, material })) continue;\n",
     "new": "",
     "tests": [
       "test/server/staffgathertables.test.js"
@@ -172,8 +172,8 @@
   {
     "name": "STAFF-GATHER-TABLES-the-start-number-lost",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "(text === percentText(started) ? started : chanceOfPercent(text))",
-    "new": "chanceOfPercent(text)",
+    "old": "? resource.started : chanceOfPercent(resource.chance)",
+    "new": "? chanceOfPercent(resource.chance) : chanceOfPercent(resource.chance)",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
@@ -212,32 +212,32 @@
   {
     "name": "STAFF-GATHER-TABLES-a-chance-change-unsaid",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "if (before.chances[tier] !== after.chances[tier]) lines.push",
-    "new": "if (false) lines.push",
+    "old": "if (old.chance !== resource.chance) changed.push(",
+    "new": "if (false) changed.push(",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
-    "why": "A tier's chance changed is said."
+    "why": "A resource's chance changed is said."
   },
   {
     "name": "STAFF-GATHER-TABLES-a-taking-out-unsaid",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "    for (const id of was.keys()) if (!now.has(id)) lines.push(`${nameOf(id)}: taken out.`);\n",
+    "old": "    for (const [key, resource] of was) if (!now.has(key)) lines.push(`${where(resource)}: taken out.`);\n",
     "new": "",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
-    "why": "A material or herb taken out is said."
+    "why": "A resource taken out of a region is said."
   },
   {
-    "name": "STAFF-GATHER-TABLES-a-region-taken-unsaid",
+    "name": "STAFF-GATHER-TABLES-a-climate-taken-unsaid",
     "file": "staff/app/gatherTablesModel.js",
     "old": "const taken = before.filter((item) => !after.includes(item))",
     "new": "const taken = [].filter((item) => !after.includes(item))",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
-    "why": "A region taken from a list is said."
+    "why": "A climate taken from a resource is said."
   },
   {
     "name": "STAFF-GATHER-TABLES-a-waiting-version-earlier",
@@ -292,8 +292,8 @@
   {
     "name": "STAFF-GATHER-TABLES-an-edit-shares-the-start-s-lists",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "({ material: entry.material, kind: entry.kind, climates: [...entry.climates], full: [...entry.full], half: [...entry.half] })),\n    herbs: tables.herbs",
-    "new": "({ material: entry.material, kind: entry.kind, climates: [...entry.climates], full: entry.full, half: [...entry.half] })),\n    herbs: tables.herbs",
+    "old": "started, climates: [...resource.climates] };",
+    "new": "started, climates: resource.climates };",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
@@ -302,11 +302,61 @@
   {
     "name": "STAFF-GATHER-TABLES-a-save-shares-the-edit-s-lists",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "({ material: entry.material, kind: entry.kind, climates: [...entry.climates], full: [...entry.full], half: [...entry.half] })),\n      herbs: draft.herbs",
-    "new": "({ material: entry.material, kind: entry.kind, climates: [...entry.climates], full: entry.full, half: [...entry.half] })),\n      herbs: draft.herbs",
+    "old": "chance: draftChance(resource), climates: [...resource.climates] };",
+    "new": "chance: draftChance(resource), climates: resource.climates };",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
     "why": "The tables a save sends keep their own lists."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-an-empty-region-saved",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "    if (!home.resources.length) continue;\n",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region that holds nothing is left out of a save."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-region-s-fault-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (resources.some((resource) => resource.chance === null)) faults.push(",
+    "new": "if (false) faults.push(",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region's chance that is no percent is a fault."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-main-source-at-any-chance",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "chance >= (mainChances[/** @type {number} */ (resource.tier)] ?? Infinity)",
+    "new": "chance >= 0",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Main source is marked only at its tier's full chance or more."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-save-held-to-the-usual-cap",
+    "file": "server-account/src/index.js",
+    "old": "STAFF_BODY_MAX[/** @type {keyof typeof STAFF_BODY_MAX} */ (path)] ?? MAX_BODY_BYTES",
+    "new": "MAX_BODY_BYTES",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A Gathering save carries whole tables, past the usual cap."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-every-door-past-the-cap",
+    "file": "server-account/src/index.js",
+    "old": "(path)] ?? MAX_BODY_BYTES",
+    "new": "(path)] ?? 512 * 1024",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "Every other staff door keeps the usual cap."
   }
 ]

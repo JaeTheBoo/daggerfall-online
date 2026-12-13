@@ -73,7 +73,7 @@ import { claudeHandle } from './claudeStaff.js';
 import { staffFreeze, FREEZE_ROUTES, FREEZE_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE
 import { staffSettlement, SETTLEMENT_ROUTES } from './staffSettlement.js';
 import { staffBestiary, BESTIARY_ROUTES } from './staffBestiary.js';
-import { staffGatherTables, GATHER_TABLES_ROUTES } from './staffGatherTables.js';
+import { staffGatherTables, GATHER_TABLES_ROUTES, GATHER_SAVE_BODY_MAX } from './staffGatherTables.js';
 import { discordLoginOf, discordGate, STAFF_DISCORD_FRESH_S } from './discordLogin.js';
 import { staffDoorAccess, staffGrantOpens, actAsGranted, answerForGrants } from './staffAccess.js';
 
@@ -140,6 +140,8 @@ export const STAFF_ACT_FRESH_S = 60;
  *  once it is this old, so it never reaches STAFF_DISCORD_FRESH_S while the page is open. */
 export const STAFF_RENEW_PATH = '/v1/staff/renew';
 export const STAFF_RENEW_AT_S = 10 * 60;
+/** The staff doors whose body may be larger than the service's usual cap: a Gathering save carries whole tables. */
+export const STAFF_BODY_MAX = Object.freeze({ '/v1/staff/gather-tables/save': GATHER_SAVE_BODY_MAX });
 /** The doors every member's session opens, whatever their grants: who they are, the page's renewal, and signing out. */
 const MEMBER_DOORS = Object.freeze(new Set(['/v1/staff/me', STAFF_RENEW_PATH, '/v1/staff/logout']));
 /** The staff doors that only read. Every other door acts, and an act asks Discord's word on the role first. */

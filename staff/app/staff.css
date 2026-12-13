@@ -462,12 +462,15 @@ button { cursor: pointer; user-select: none; }
 .signagain > .btn { flex: none; border-color: var(--bad); }
 /* The Gathering tab: a row a material or herb, its climates and regions as chips; the change log's version in force stands out. */
 .gathertables { display: grid; gap: 12px; }
-.gathertables h3 { margin: 12px 0 6px; font-size: 12px; font-weight: 600; color: var(--dim); }
 .gathertables .gatherrow, .gathertables .gatherlog { display: grid; gap: 6px; padding: 7px 9px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--card-2); }
 .gathertables .gatherhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .gathertables .gatherhead > .btn { margin-left: auto; }
-.gathertables .gatherlist { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.gathertables .gatherlist select { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; color: var(--text); }
+.gathertables .gatherregion { border: 1px solid var(--line); border-radius: 4px; padding: 0 9px; margin-bottom: 6px; }
+.gathertables .gatherregion[open] { padding-bottom: 8px; }
+.gathertables .gatherregion > summary { cursor: pointer; padding: 6px 0; }
+.gathertables .gatherregion h4 { margin: 8px 0 4px; font-size: 12px; font-weight: 600; color: var(--dim); }
+.gathertables .gatherregion select { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; color: var(--text); }
+.gathertables .tag:not(:empty) { display: inline-block; padding: 1px 8px; border: 1px solid var(--ok); border-radius: 10px; font-size: 12px; color: var(--ok); }
 .gathertables .gatherlog p { margin: 0; }
 .gathertables .gatherlog.in-force { border-color: var(--ok); }
 .gathertables .gatherlog.waiting { border-color: var(--late); }

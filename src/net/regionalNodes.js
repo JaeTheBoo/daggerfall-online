@@ -1,22 +1,23 @@
 // @ts-check
-// The regional layer of the gathering nodes: the rare ores and woods each region is home to, and the herbs that grow at
-// their rarest only in their homes. A node on ground the game server has read rolls its region's rare materials first,
-// highest tier first, each at its own chance; a node that misses takes its climate's base table (nodeLaw.js). A main
-// source holds a material at the full chance and a lesser one at half, as Elder Scrolls lore places each material.
-// These are the code's own tables. Staff may save others, and a roll draws by the version in force (regionalVersions.js).
-// Pure: tables in, answers out. Both ends read it through nodeLaw.js.
+// The regional layer of the gathering nodes: the rare ores, woods and herbs each region holds, each at its own chance on
+// its own climates. On ground the game server has read, a node rolls its region's rare materials first, highest tier
+// first, each on its own roll; one that misses takes its climate's base table (nodeLaw.js). A herb patch there rolls its
+// region's home herbs the same way. The code's own tables follow Elder Scrolls lore: a main source holds a material at
+// its tier's full chance, a lesser one at half. Staff may save others, and a roll draws by the version in force
+// (regionalVersions.js). Pure: tables in, answers out. Both ends read it through nodeLaw.js.
 import { CLIMATES, BAY_REGION_COUNT, REGION_NAMES, regionOfTheatre } from '../formats/mapsTables.js';
 import { KINGDOMS } from './kingdomLaw.js';
 import { minedMaterial, PLANT_GROUP_TEMPLATES } from './professionLaw.js';
 
-/** The share of a material's chance a home holds: a main source the whole chance, a lesser source half of it. */
+/** The share of its tier's chance a home holds in the code's own tables: a main source all of it, a lesser source half. */
 export const FULL_SHARE = 1;
 export const HALF_SHARE = 0.5;
-/** The chance a node of a main source is the material, by the material's tier: each tier up halves it. */
+/** The chance a node of a main source is the material, by the material's tier: each tier up halves it. A region that
+ *  holds an ore at its tier's chance or more is a main source of it (mainSourceOres). */
 export const REGIONAL_TIER_CHANCE = Object.freeze({ 4: 1 / 10, 5: 1 / 20, 6: 1 / 40 });
 /** A Surveyor finds the regional ores in their own veins this many times as often. */
 export const SURVEYOR_REGIONAL_MULT = 2;
-/** The chance a herb patch in a tier 3 herb's home grows that herb. */
+/** The chance a herb patch in a tier 3 herb's home grows that herb, in the code's own tables. */
 export const HOME_HERB_CHANCE = 1 / 6;
 
 // The Bay's regions that are homes, by their index in REGION_NAMES
@@ -48,7 +49,7 @@ const VEIN_CLIMATES = [CLIMATES.Woodlands, CLIMATES.MountainWoods, CLIMATES.Moun
 const regional = (material, kind, climates, { full, half }) =>
   Object.freeze({ material, kind, tier: minedMaterial(material)?.tier ?? 0, climates: Object.freeze(climates), full: Object.freeze(full), half: Object.freeze(half) });
 
-/** Every regional material, in the order a node rolls them: highest tier first. */
+/** Every material of the code's own tables with its homes, highest tier first. */
 export const REGIONAL_MATERIALS = Object.freeze([
   regional('ore:ebony', 'vein', [...DESERTS, CLIMATES.Mountain, CLIMATES.MountainWoods], { full: [MORROWIND], half: [WROTHGARIAN_MOUNTAINS, SKYRIM, HIGH_ROCK] }),
   regional('ore:orichalcum', 'vein', [CLIMATES.Mountain, CLIMATES.MountainWoods, CLIMATES.Woodlands], { full: [WAYREST], half: [ORSINIUM_AREA, WROTHGARIAN_MOUNTAINS, SKYRIM] }),
@@ -69,8 +70,8 @@ export const REGIONAL_MATERIALS = Object.freeze([
 ]);
 
 /**
- * The share of its chance a material holds in `region`: FULL_SHARE at a main source, HALF_SHARE at a lesser one, 0
- * elsewhere.
+ * The share of its tier's chance a material holds in `region` in the code's own tables: FULL_SHARE at a main source,
+ * HALF_SHARE at a lesser one, 0 elsewhere.
  * @param {RegionalMaterial} entry @param {number | null} region
  */
 export function homeShare(entry, region) {
@@ -78,29 +79,6 @@ export function homeShare(entry, region) {
   if (entry.full.includes(region)) return FULL_SHARE;
   return entry.half.includes(region) ? HALF_SHARE : 0;
 }
-
-/**
- * The regional materials a node of `kind` on ground of `climate` and `region` rolls before its base table, in their
- * roll order, each with its chance and its index in the tables' materials (the node's roll for it).
- * @param {'vein' | 'tree'} kind @param {number} climate @param {number | null} region
- * @param {boolean} [surveyed] a Surveyor's own vein: every chance the tables' `surveyor` times
- * @param {RegionalTables} [tables] the tables the roll draws by
- * @returns {Array<{ material: string, tier: number, chance: number, index: number }>}
- */
-export function regionalDraws(kind, climate, region, surveyed = false, tables = REGIONAL_DEFAULTS) {
-  const draws = [];
-  tables.materials.forEach((entry, index) => {
-    const share = entry.kind === kind && entry.climates.includes(climate) ? homeShare(entry, region) : 0;
-    if (share === 0) return;
-    const chance = (tables.chances[entry.tier] ?? 0) * share * (surveyed ? tables.surveyor : 1);
-    draws.push({ material: entry.material, tier: entry.tier, chance, index });
-  });
-  return draws;
-}
-
-/** The ores `region` is a main source of, highest tier first. @param {number | null} region @param {RegionalTables} [tables] */
-export const mainSourceOres = (region, tables = REGIONAL_DEFAULTS) =>
-  tables.materials.filter((entry) => entry.kind === 'vein' && homeShare(entry, region) === FULL_SHARE).map((entry) => entry.material);
 
 // DFU's plant templates of the herbs whose rarest patches grow only in their homes
 const GOLDEN_POPPY = 25;
@@ -122,26 +100,105 @@ export const HERB_HOMES = Object.freeze([
   herbHome(BLACK_POPPY, [CLIMATES.Swamp], [TIGONUS, BLACK_MARSH]),
   herbHome(GINKGO_LEAVES, [CLIMATES.HauntedWoodlands], [YKALON, PHRYGIAS, HIGH_ROCK]),
 ]);
-/**
- * The tier 3 herbs a patch of `climate` in `region` can grow: those whose home it is.
- * @param {number} climate @param {number | null} region @param {RegionalTables} [tables]
- */
-export const homeHerbs = (climate, region, tables = REGIONAL_DEFAULTS) =>
-  region === null ? [] : tables.herbs.filter((home) => home.climates.includes(climate) && home.homes.includes(region)).map((home) => home.herb);
 
 /**
- * A whole set of regional tables: each tier's chance at a main source, a Surveyor's raise, a home herb's chance, and
- * the materials and herbs with their homes.
- * @typedef {{ chances: Readonly<Record<number, number>>, surveyor: number, herbChance: number, materials: readonly RegionalMaterial[], herbs: readonly HerbHome[] }} RegionalTables
+ * One resource a region holds, at the chance a node of its kind on its climates rolls it: a raw material, or a herb.
+ * @typedef {{ kind: 'vein' | 'tree', material: string, tier: number, chance: number, climates: readonly number[] }} MaterialResource
+ * @typedef {{ kind: 'herb', herb: number, chance: number, climates: readonly number[] }} HerbResource
+ * @typedef {MaterialResource | HerbResource} RegionalResource
+ * @typedef {{ region: number, resources: readonly RegionalResource[] }} RegionHome
+ */
+
+/** @param {string} material @param {'vein' | 'tree'} kind @param {number} chance @param {number[]} climates @returns {MaterialResource} */
+const materialResource = (material, kind, chance, climates) =>
+  Object.freeze({ kind, material, tier: minedMaterial(material)?.tier ?? 0, chance, climates: Object.freeze(climates) });
+/** @param {number} herb @param {number} chance @param {number[]} climates @returns {HerbResource} */
+const herbResource = (herb, chance, climates) => Object.freeze({ kind: /** @type {'herb'} */ ('herb'), herb, chance, climates: Object.freeze(climates) });
+/** @param {number} region @param {RegionalResource[]} resources @returns {RegionHome} */
+const regionHome = (region, resources) => Object.freeze({ region, resources: Object.freeze(resources) });
+
+/** Each region's resources in the code's own tables: its materials, highest tier first, at their shares, then its herbs. */
+function homesOfTheCode() {
+  const regions = [];
+  for (const region of EVERY_REGION) {
+    const resources = [];
+    for (const entry of REGIONAL_MATERIALS) {
+      const share = homeShare(entry, region);
+      if (share > 0) resources.push(materialResource(entry.material, entry.kind, REGIONAL_TIER_CHANCE[entry.tier] * share, [...entry.climates]));
+    }
+    for (const home of HERB_HOMES) if (home.homes.includes(region)) resources.push(herbResource(home.herb, HOME_HERB_CHANCE, [...home.climates]));
+    if (resources.length) regions.push(regionHome(region, resources));
+  }
+  return Object.freeze(regions);
+}
+
+/**
+ * A whole set of regional tables: a Surveyor's raise, and each region that holds a resource, in map order.
+ * @typedef {{ surveyor: number, regions: readonly RegionHome[] }} RegionalTables
  */
 /** The code's own tables, which every roll draws by until staff save tables of their own. @type {RegionalTables} */
-export const REGIONAL_DEFAULTS = Object.freeze({
-  chances: REGIONAL_TIER_CHANCE,
-  surveyor: SURVEYOR_REGIONAL_MULT,
-  herbChance: HOME_HERB_CHANCE,
-  materials: REGIONAL_MATERIALS,
-  herbs: HERB_HOMES,
-});
+export const REGIONAL_DEFAULTS = Object.freeze({ surveyor: SURVEYOR_REGIONAL_MULT, regions: homesOfTheCode() });
+
+/** The resources `region` holds in `tables`, or none. @param {number | null} region @param {RegionalTables} tables */
+const resourcesOf = (region, tables) => (region === null ? [] : (tables.regions.find((home) => home.region === region)?.resources ?? []));
+
+/**
+ * The resources of `kind` that `region` holds on `climate` at a chance above nothing, each with its index in the
+ * region's list: the node's own roll for it.
+ * @param {'vein' | 'tree' | 'herb'} kind @param {number} climate @param {number | null} region @param {RegionalTables} tables
+ * @returns {Array<{ resource: RegionalResource, index: number }>}
+ */
+function heldOn(kind, climate, region, tables) {
+  /** @type {Array<{ resource: RegionalResource, index: number }>} */
+  const held = [];
+  resourcesOf(region, tables).forEach((resource, index) => {
+    if (resource.kind === kind && resource.chance > 0 && resource.climates.includes(climate)) held.push({ resource, index });
+  });
+  return held;
+}
+
+/**
+ * The regional materials a node of `kind` on ground of `climate` and `region` rolls before its base table, highest tier
+ * first, each with its chance and its own roll's index.
+ * @param {'vein' | 'tree'} kind @param {number} climate @param {number | null} region
+ * @param {boolean} [surveyed] a Surveyor's own vein: every chance the tables' `surveyor` times
+ * @param {RegionalTables} [tables] the tables the roll draws by
+ * @returns {Array<{ material: string, tier: number, chance: number, index: number }>}
+ */
+export function regionalDraws(kind, climate, region, surveyed = false, tables = REGIONAL_DEFAULTS) {
+  const raise = surveyed ? tables.surveyor : 1;
+  return heldOn(kind, climate, region, tables)
+    .map(({ resource, index }) => {
+      const { material, tier, chance } = /** @type {MaterialResource} */ (resource);
+      return { material, tier, chance: chance * raise, index };
+    })
+    .sort((first, second) => second.tier - first.tier);
+}
+
+/**
+ * The ores `region` is a main source of, highest tier first: those it holds at their tier's chance at a main source or
+ * more (REGIONAL_TIER_CHANCE).
+ * @param {number | null} region @param {RegionalTables} [tables]
+ */
+export function mainSourceOres(region, tables = REGIONAL_DEFAULTS) {
+  const ores = /** @type {MaterialResource[]} */ (resourcesOf(region, tables).filter((resource) => resource.kind === 'vein'));
+  return ores
+    .filter((ore) => ore.chance >= (REGIONAL_TIER_CHANCE[ore.tier] ?? Infinity))
+    .sort((first, second) => second.tier - first.tier)
+    .map((ore) => ore.material);
+}
+
+/**
+ * The home herbs a patch of `climate` in `region` rolls before its base tiers, each with its chance and its own roll's
+ * index.
+ * @param {number} climate @param {number | null} region @param {RegionalTables} [tables]
+ * @returns {Array<{ herb: number, chance: number, index: number }>}
+ */
+export const homeHerbDraws = (climate, region, tables = REGIONAL_DEFAULTS) =>
+  heldOn('herb', climate, region, tables).map(({ resource, index }) => ({ herb: /** @type {HerbResource} */ (resource).herb, chance: resource.chance, index }));
+
+/** The tier 3 herbs a patch of `climate` in `region` can grow. @param {number} climate @param {number | null} region @param {RegionalTables} [tables] */
+export const homeHerbs = (climate, region, tables = REGIONAL_DEFAULTS) => homeHerbDraws(climate, region, tables).map((draw) => draw.herb);
 
 /** The tiers the regional layer rolls: the rarest three. */
 const REGIONAL_TIERS = Object.freeze([4, 5, 6]);
@@ -158,45 +215,47 @@ const distinctList = (list, ok) => Array.isArray(list) && list.every(ok) && new 
 const regionIdOk = (/** @type {any} */ region) => Number.isInteger(region) && region >= 0 && region < REGION_NAMES.length;
 const climateIdOk = (/** @type {any} */ climate) => CLIMATE_IDS.includes(climate);
 const chanceOk = (/** @type {any} */ chance) => typeof chance === 'number' && chance >= 0 && chance <= 1;
-const regionsOk = (/** @type {unknown} */ list) => distinctList(list, regionIdOk);
 const climatesOk = (/** @type {unknown} */ list) => distinctList(list, climateIdOk);
 
-/** A saved material as the tables' entry, or null where it is no raw tier 4-6 ore, metal or log of its kind.
- *  @param {any} saved */
-function savedMaterial(saved) {
-  const mined = typeof saved?.material === 'string' ? minedMaterial(saved.material) : null;
-  const raw = Object.hasOwn(RAW_OF_KIND, saved?.kind) && RAW_OF_KIND[/** @type {'vein' | 'tree'} */ (saved.kind)].test(saved.material);
+/**
+ * A saved resource as the tables hold it, or null where its chance or climates are out of bounds, its herb is no plant,
+ * or its material is no raw tier 4-6 ore, metal or log of its kind.
+ * @param {any} saved @returns {RegionalResource | null}
+ */
+function savedResource(saved) {
+  if (!chanceOk(saved?.chance) || !climatesOk(saved.climates)) return null;
+  if (saved.kind === 'herb') return PLANTS.has(saved.herb) ? herbResource(saved.herb, saved.chance, [...saved.climates]) : null;
+  const mined = typeof saved.material === 'string' ? minedMaterial(saved.material) : null;
+  const raw = Object.hasOwn(RAW_OF_KIND, saved.kind) && RAW_OF_KIND[/** @type {'vein' | 'tree'} */ (saved.kind)].test(saved.material);
   if (!mined || !REGIONAL_TIERS.includes(mined.tier) || !raw) return null;
-  if (!climatesOk(saved.climates) || !regionsOk(saved.full) || !regionsOk(saved.half)) return null;
-  return regional(saved.material, saved.kind, [...saved.climates], { full: [...saved.full], half: [...saved.half] });
+  return materialResource(saved.material, saved.kind, saved.chance, [...saved.climates]);
 }
 
-/** A saved herb's homes as the tables' entry, or null where the herb is no plant. @param {any} saved */
-const savedHerb = (saved) =>
-  PLANTS.has(saved?.herb) && climatesOk(saved.climates) && regionsOk(saved.homes) ? herbHome(saved.herb, [...saved.climates], [...saved.homes]) : null;
+/** What names a resource in its region: its material, or its plant. @param {RegionalResource} resource */
+const resourceKey = (resource) => (resource.kind === 'herb' ? `plant ${resource.herb}` : resource.material);
+
+/** A saved region as the tables hold it, or null where it is no region of the map, or names a resource twice or one out
+ *  of bounds. @param {any} saved @returns {RegionHome | null} */
+function savedRegion(saved) {
+  if (!regionIdOk(saved?.region) || !Array.isArray(saved.resources)) return null;
+  const resources = saved.resources.map(savedResource);
+  if (resources.includes(null) || new Set(resources.map(resourceKey)).size !== resources.length) return null;
+  return regionHome(saved.region, resources);
+}
 
 /**
- * Tables as staff saved them, in REGIONAL_DEFAULTS' shape (a material's tier is read off the material), checked and
- * frozen. Null where any part is out of bounds: a chance outside 0 to 1, a Surveyor's raise outside 1 to
- * SURVEYOR_MULT_MOST, a material or herb named twice, a climate or region the map does not hold, a herb that is no
- * plant, or a material that is no raw tier 4-6 ore, metal or log of its kind.
+ * Tables as staff saved them, in REGIONAL_DEFAULTS' shape (a material's tier read off the material), checked and frozen:
+ * the regions in map order, a region with nothing left out. Null where any part is out of bounds: a Surveyor's raise
+ * outside 1 to SURVEYOR_MULT_MOST, a region twice or past the map's, or a resource out of bounds (savedResource) or
+ * twice in its region.
  * @param {unknown} raw @returns {RegionalTables | null}
  */
 export function regionalTablesOf(raw) {
   const saved = /** @type {any} */ (raw);
-  if (!saved || typeof saved !== 'object' || !REGIONAL_TIERS.every((tier) => chanceOk(saved.chances?.[tier]))) return null;
-  if (typeof saved.surveyor !== 'number' || !(saved.surveyor >= 1 && saved.surveyor <= SURVEYOR_MULT_MOST) || !chanceOk(saved.herbChance)) return null;
-  if (!Array.isArray(saved.materials) || !Array.isArray(saved.herbs)) return null;
-  const materials = saved.materials.map(savedMaterial);
-  const herbs = saved.herbs.map(savedHerb);
-  if (materials.includes(null) || herbs.includes(null)) return null;
-  if (new Set(materials.map((entry) => entry.material)).size !== materials.length) return null;
-  if (new Set(herbs.map((home) => home.herb)).size !== herbs.length) return null;
-  return Object.freeze({
-    chances: Object.freeze(Object.fromEntries(REGIONAL_TIERS.map((tier) => [tier, saved.chances[tier]]))),
-    surveyor: saved.surveyor,
-    herbChance: saved.herbChance,
-    materials: Object.freeze(materials),
-    herbs: Object.freeze(herbs),
-  });
+  if (!saved || typeof saved !== 'object' || typeof saved.surveyor !== 'number' || !(saved.surveyor >= 1 && saved.surveyor <= SURVEYOR_MULT_MOST)) return null;
+  if (!Array.isArray(saved.regions)) return null;
+  const regions = saved.regions.map(savedRegion);
+  if (regions.includes(null) || new Set(regions.map((home) => home.region)).size !== regions.length) return null;
+  const held = /** @type {RegionHome[]} */ (regions).filter((home) => home.resources.length > 0).sort((first, second) => first.region - second.region);
+  return Object.freeze({ surveyor: saved.surveyor, regions: Object.freeze(held) });
 }

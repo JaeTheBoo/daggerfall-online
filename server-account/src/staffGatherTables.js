@@ -1,16 +1,19 @@
 // @ts-check
 // The staff page's Gathering tab: the regional tables' versions (gatherTables.js) read and saved. A read answers the
-// change log, the version in force now, the newest saved tables to start an edit from, the code's own, and the
-// materials and herbs the tables may name. A save is a new version, with its note, in force from the first half hour
-// five minutes after it. Behind the `gather-tables` grant (staffAccess.js), an Admin's alone until a position names it.
+// change log, the version in force now, the newest saved tables to start an edit from, the code's own, the materials
+// and herbs a region may hold, and each tier's chance at a main source. A save is a new version, with its note, in force
+// from the first half hour five minutes after it. Behind the `gather-tables` grant (staffAccess.js), an Admin's alone
+// until a position names it.
 import { regionalTablesSave, regionalVersionsAnswer, GATHER_NOTE_MOST } from './gatherTables.js';
 import { displayName } from './accounts.js';
-import { REGIONAL_DEFAULTS, SURVEYOR_MULT_MOST, regionalTablesOf } from '../../src/net/regionalNodes.js';
+import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE, SURVEYOR_MULT_MOST, regionalTablesOf } from '../../src/net/regionalNodes.js';
 import { regionalFromOf, versionInForce } from '../../src/net/regionalVersions.js';
 import { MINED_KEYS, minedMaterial, PLANT_GROUP_TEMPLATES } from '../../src/net/professionLaw.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 
 export const GATHER_TABLES_ROUTES = Object.freeze(['/v1/staff/gather-tables', '/v1/staff/gather-tables/version', '/v1/staff/gather-tables/save']);
+/** The largest save the door reads, in bytes: room for every resource in every region, on every climate. */
+export const GATHER_SAVE_BODY_MAX = 512 * 1024;
 /** The versions the change log lists, newest first. */
 export const GATHER_LOG_MOST = 100;
 /** A read is written in the audit log once in this, a member and a view (staff.js STAFF_READ_ROW_S's rule). */
@@ -46,17 +49,17 @@ const savedDefaults = () => JSON.parse(JSON.stringify(REGIONAL_DEFAULTS));
 /** @type {{ materials: any[], herbs: any[] } | null} */
 let choicesKept = null;
 /**
- * The materials and herbs the tables may name, each with its name: every one regionalTablesOf takes, found by asking it,
+ * The materials and herbs a region may hold, each with its name: every one regionalTablesOf takes, found by asking it,
  * so the list and the bounds cannot part. Worked out once a process.
  */
 export function gatherChoices() {
   if (choicesKept) return choicesKept;
   const bare = savedDefaults();
-  const takes = (/** @type {object} */ change) => regionalTablesOf({ ...bare, materials: [], herbs: [], ...change }) !== null;
+  const takes = (/** @type {object} */ resource) => regionalTablesOf({ ...bare, regions: [{ region: 0, resources: [{ chance: 0, climates: [], ...resource }] }] }) !== null;
   const materials = [];
   for (const material of MINED_KEYS) {
     for (const kind of ['vein', 'tree']) {
-      if (!takes({ materials: [{ material, kind, climates: [], full: [], half: [] }] })) continue;
+      if (!takes({ kind, material })) continue;
       const mined = /** @type {any} */ (minedMaterial(material));
       const name = mined.name ?? material.slice(material.indexOf(':') + 1).replace(/^./, (first) => first.toUpperCase());
       materials.push({ material, kind, tier: mined.tier, name });
@@ -64,7 +67,7 @@ export function gatherChoices() {
   }
   const plants = [...new Set([...PLANT_GROUP_TEMPLATES.p1, ...PLANT_GROUP_TEMPLATES.p2])].sort((a, b) => a - b);
   const herbs = plants
-    .filter((herb) => takes({ herbs: [{ herb, climates: [], homes: [] }] }))
+    .filter((herb) => takes({ kind: 'herb', herb }))
     .map((herb) => ({ herb, name: templateByIndex(herb)?.name ?? `Plant ${herb}` }));
   choicesKept = Object.freeze({ materials, herbs });
   return choicesKept;
@@ -95,6 +98,8 @@ export async function staffGatherTables(ctx, _env, path, body, who, audit) {
       inForce: versionInForce(versions, nowMs)?.v ?? null,
       latest: firstAccepted(newest?.results ?? []),
       defaults: REGIONAL_DEFAULTS,
+      // at this chance or more a region is an ore's main source, where a Motherlode of it rises
+      mainChances: REGIONAL_TIER_CHANCE,
       choices: gatherChoices(),
       log: (log?.results ?? []).map((/** @type {any} */ row) => ({
         v: Number(row.version),

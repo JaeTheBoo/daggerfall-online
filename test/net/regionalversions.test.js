@@ -13,6 +13,7 @@ import { oreMapTip, oreWord } from '../../src/ui/oreMapTip.js';
 import { CLIMATES, regionOfTheatre } from '../../src/formats/mapsTables.js';
 import { herbKey } from '../../src/net/professionLaw.js';
 import { SPAWN_HALF_HOUR_MS } from '../../src/net/realm/spawnLaw.js';
+import { asSaved, oreAt, woodAt, herbAt, regionHolding, nothingRegional } from '../regionalTables.mjs';
 
 const DAY = 20_000;
 const HALF_HOUR = SPAWN_HALF_HOUR_MS;
@@ -25,64 +26,64 @@ const PLACES = /** @type {const} */ ([
   ['past the Bay', regionOfTheatre(2)],
 ]);
 
-/** `tables` as the database hands them back: JSON. @param {unknown} tables */
-const asSaved = (tables) => JSON.parse(JSON.stringify(tables));
 /** The code's own tables, saved, with `change` laid over them. @param {object} change */
 const savedWith = (change) => ({ ...asSaved(REGIONAL_DEFAULTS), ...change });
 /** Saved tables where every vein of `region`'s mountains is Ebony, every tree of its rainforest Ironwood, and every
  *  herb patch of its woods a Golden Poppy, and nothing else is regional. @param {number} region */
 const certainIn = (region) =>
   regionalTablesOf(
-    savedWith({
-      chances: { 4: 1, 5: 1, 6: 1 },
-      herbChance: 1,
-      materials: [
-        { material: 'ore:ebony', kind: 'vein', climates: [CLIMATES.Mountain], full: [region], half: [] },
-        { material: 'log:ironwood', kind: 'tree', climates: [CLIMATES.Rainforest], full: [region], half: [] },
-      ],
-      herbs: [{ herb: GOLDEN_POPPY, climates: [CLIMATES.Woodlands], homes: [region] }],
-    }),
+    regionHolding(region, [
+      oreAt('ore:ebony', 1, [CLIMATES.Mountain]),
+      woodAt('log:ironwood', 1, [CLIMATES.Rainforest]),
+      herbAt(GOLDEN_POPPY, 1, [CLIMATES.Woodlands]),
+    ]),
   );
 
 test('saved tables: the code\'s own come back whole through JSON, and each bound refuses what passes it (mutants: the saved tables\' bounds)', () => {
   assert.deepEqual(regionalTablesOf(asSaved(REGIONAL_DEFAULTS)), REGIONAL_DEFAULTS, 'the code\'s own, a material\'s tier read off the material');
-  const ebony = { material: 'ore:ebony', kind: 'vein', climates: [CLIMATES.Mountain], full: [23], half: [] };
-  const poppy = { herb: GOLDEN_POPPY, climates: [CLIMATES.Woodlands], homes: [23] };
-  assert.ok(regionalTablesOf(savedWith({ materials: [{ ...ebony, full: [regionOfTheatre(4)] }] })), 'a home past the Bay');
-  assert.ok(regionalTablesOf(savedWith({ materials: [{ ...ebony, material: 'metal:gold' }] })), 'Gold: a tier 4 metal');
-  assert.ok(regionalTablesOf(savedWith({ surveyor: SURVEYOR_MULT_MOST, herbChance: 0, chances: { 4: 0, 5: 0.5, 6: 1 } })), 'at the bounds');
+  const ebony = oreAt('ore:ebony', 0.025, [CLIMATES.Mountain]);
+  const poppy = herbAt(GOLDEN_POPPY, 1 / 6, [CLIMATES.Woodlands]);
+  /** Saved tables where Wayrest alone holds `resources`. @param {object[]} resources */
+  const wayrestHolding = (resources) => regionHolding(23, resources);
+  assert.ok(regionalTablesOf(regionHolding(regionOfTheatre(4), [ebony])), 'a region past the Bay');
+  assert.ok(regionalTablesOf(wayrestHolding([{ ...ebony, material: 'metal:gold' }])), 'Gold: a tier 4 metal');
+  assert.ok(regionalTablesOf(wayrestHolding([{ ...ebony, chance: 0 }, woodAt('log:ironwood', 1, []), { ...poppy, chance: 1 }])), 'every chance at its bounds');
+  assert.ok(regionalTablesOf({ ...wayrestHolding([ebony, poppy]), surveyor: SURVEYOR_MULT_MOST }), 'the most raise');
+  const sorted = regionalTablesOf({ surveyor: 2, regions: [{ region: 40, resources: [ebony] }, { region: 23, resources: [] }, { region: 5, resources: [poppy] }] });
+  assert.deepEqual(sorted?.regions.map((home) => home.region), [5, 40], 'in map order, a region holding nothing left out');
   const refused = [
     ['nothing', null],
     ['no object', 'tables'],
-    ['a tier\'s chance missing', savedWith({ chances: { 4: 0.1, 5: 0.05 } })],
-    ['a chance past 1', savedWith({ chances: { 4: 1.5, 5: 0.05, 6: 0.025 } })],
-    ['a chance under 0', savedWith({ chances: { 4: 0.1, 5: -0.05, 6: 0.025 } })],
-    ['a chance that is no number', savedWith({ chances: { 4: 0.1, 5: 0.05, 6: '0.025' } })],
     ['a Surveyor\'s raise under 1', savedWith({ surveyor: 0.5 })],
     ['a Surveyor\'s raise past the most', savedWith({ surveyor: SURVEYOR_MULT_MOST + 1 })],
     ['a Surveyor\'s raise as text', savedWith({ surveyor: '2' })],
-    ['a home herb\'s chance past 1', savedWith({ herbChance: 2 })],
-    ['no list of materials', savedWith({ materials: {} })],
-    ['no list of herbs', savedWith({ herbs: null })],
-    ['a material that is none', savedWith({ materials: [{ ...ebony, material: 'ore:unobtainium' }] })],
-    ['a tier 3 metal', savedWith({ materials: [{ ...ebony, material: 'metal:silver' }] })],
-    ['a wood as a vein', savedWith({ materials: [{ ...ebony, material: 'log:ironwood' }] })],
-    ['an ore as a tree', savedWith({ materials: [{ ...ebony, kind: 'tree' }] })],
-    ['a kind that is no node of the tables', savedWith({ materials: [{ ...ebony, kind: 'boulder' }] })],
-    ['an ingot as a vein', savedWith({ materials: [{ ...ebony, material: 'ingot:ebony' }] })],
-    ['a plank as a tree', savedWith({ materials: [{ ...ebony, material: 'plank:ironwood', kind: 'tree' }] })],
-    ['Heartwood as a tree: a find, never felled', savedWith({ materials: [{ ...ebony, material: 'wood:heartwood', kind: 'tree' }] })],
-    ['a climate the map does not hold', savedWith({ materials: [{ ...ebony, climates: [999] }] })],
-    ['a climate twice', savedWith({ materials: [{ ...ebony, climates: [CLIMATES.Mountain, CLIMATES.Mountain] }] })],
-    ['a region past the world\'s', savedWith({ materials: [{ ...ebony, full: [71] }] })],
-    ['a region under 0', savedWith({ materials: [{ ...ebony, half: [-1] }] })],
-    ['a region that is no whole number', savedWith({ materials: [{ ...ebony, full: [2.5] }] })],
-    ['a region twice', savedWith({ materials: [{ ...ebony, half: [5, 5] }] })],
-    ['a material twice', savedWith({ materials: [ebony, ebony] })],
-    ['a herb that is no plant', savedWith({ herbs: [{ ...poppy, herb: 99 }] })],
-    ['a herb\'s home past the world\'s', savedWith({ herbs: [{ ...poppy, homes: [71] }] })],
-    ['a herb\'s climate the map does not hold', savedWith({ herbs: [{ ...poppy, climates: [0] }] })],
-    ['a herb twice', savedWith({ herbs: [poppy, poppy] })],
+    ['no list of regions', savedWith({ regions: {} })],
+    ['a region that is nothing', savedWith({ regions: [null] })],
+    ['a region past the world\'s', regionHolding(71, [ebony])],
+    ['a region under 0', regionHolding(-1, [ebony])],
+    ['a region that is no whole number', regionHolding(2.5, [ebony])],
+    ['a region twice', { surveyor: 2, regions: [{ region: 5, resources: [ebony] }, { region: 5, resources: [poppy] }] }],
+    ['no list of resources', { surveyor: 2, regions: [{ region: 5, resources: ebony }] }],
+    ['a chance past 1', wayrestHolding([{ ...ebony, chance: 1.5 }])],
+    ['a chance under 0', wayrestHolding([{ ...poppy, chance: -0.05 }])],
+    ['a chance that is no number', wayrestHolding([{ ...ebony, chance: '0.025' }])],
+    ['no chance', wayrestHolding([{ ...ebony, chance: undefined }])],
+    ['a material that is none', wayrestHolding([{ ...ebony, material: 'ore:unobtainium' }])],
+    ['a tier 3 metal', wayrestHolding([{ ...ebony, material: 'metal:silver' }])],
+    ['a wood as a vein', wayrestHolding([{ ...ebony, material: 'log:ironwood' }])],
+    ['an ore as a tree', wayrestHolding([{ ...ebony, kind: 'tree' }])],
+    ['a kind that is no node of the tables', wayrestHolding([{ ...ebony, kind: 'boulder' }])],
+    ['an ingot as a vein', wayrestHolding([{ ...ebony, material: 'ingot:ebony' }])],
+    ['a plank as a tree', wayrestHolding([{ ...ebony, material: 'plank:ironwood', kind: 'tree' }])],
+    ['Heartwood as a tree: a find, never felled', wayrestHolding([{ ...ebony, material: 'wood:heartwood', kind: 'tree' }])],
+    ['a climate the map does not hold', wayrestHolding([{ ...ebony, climates: [999] }])],
+    ['a climate twice', wayrestHolding([{ ...ebony, climates: [CLIMATES.Mountain, CLIMATES.Mountain] }])],
+    ['no list of climates', wayrestHolding([{ ...poppy, climates: CLIMATES.Woodlands }])],
+    ['a material twice in a region', wayrestHolding([ebony, { ...ebony, chance: 0.5 }])],
+    ['a herb that is no plant', wayrestHolding([{ ...poppy, herb: 99 }])],
+    ['a herb with no plant named', wayrestHolding([{ ...ebony, kind: 'herb' }])],
+    ['a herb\'s climate the map does not hold', wayrestHolding([{ ...poppy, climates: [0] }])],
+    ['a herb twice in a region', wayrestHolding([poppy, { ...poppy, climates: [] }])],
   ];
   for (const [why, raw] of refused) assert.equal(regionalTablesOf(raw), null, why);
 });
@@ -105,7 +106,7 @@ test('a roll draws by the newest version in force when its half hour began, else
   const four = rollStartMs(DAY, 8);
   const first = certainIn(23);
   const second = certainIn(regionOfTheatre(2));
-  const third = regionalTablesOf(savedWith({ materials: [] }));
+  const third = regionalTablesOf(nothingRegional());
   const versions = [
     { v: 2, from: four + HALF_HOUR, tables: second },
     { v: 1, from: four, tables: first },
@@ -138,7 +139,8 @@ for (const [where, region] of PLACES) {
     assert.ok(ores(certain).length > 0 && ores(certain).every((ore) => ore === 'ore:ebony'), 'every vein Ebony');
     assert.ok(!ores(undefined).includes('ore:ebony'), 'by the code\'s own, none');
     assert.ok(veins({ ...mountain, confirmed: false, tables: certain }).every((vein) => !vein.regional), 'unread ground draws none');
-    assert.ok(veins({ ...mountain, tables: regionalTablesOf(savedWith({ materials: [] })) }).every((vein) => !vein.regional), 'no materials, no regional vein');
+    assert.ok(veins({ ...mountain, tables: regionalTablesOf(nothingRegional()) }).every((vein) => !vein.regional), 'no materials, no regional vein');
+    assert.ok(veins({ ...mountain, tables: regionalTablesOf(regionHolding(region, [oreAt('ore:ebony', 0, [CLIMATES.Mountain])])) }).every((vein) => !vein.regional), 'held at no chance: none');
     const woods = trees({ ...read, climate: CLIMATES.Rainforest, tables: certain }).map((tree) => tree.material);
     assert.ok(woods.length > 0 && woods.every((wood) => wood === 'log:ironwood'), 'every tree Ironwood');
     const patches = herbPatches({ ...read, climate: CLIMATES.Woodlands, seasonalEye: true, tables: certain });
@@ -146,7 +148,7 @@ for (const [where, region] of PLACES) {
     assert.deepEqual(homeHerbs(CLIMATES.Woodlands, region, certain), [GOLDEN_POPPY]);
     const ground = [CLIMATES.Mountain, CLIMATES.Rainforest, CLIMATES.Woodlands].map((climate) => ({ climate, confirmed: true }));
     const writs = (/** @type {any} */ tables) => regionWritTable(region, ground, 1, tables).map((row) => row.material);
-    const roses = regionalTablesOf(savedWith({ herbs: [{ herb: WHITE_ROSE, climates: [CLIMATES.Woodlands], homes: [region] }] }));
+    const roses = regionalTablesOf(regionHolding(region, [herbAt(WHITE_ROSE, 1 / 6, [CLIMATES.Woodlands])]));
     for (const [key, tables] of /** @type {const} */ ([['ore:ebony', certain], ['log:ironwood', certain], [herbKey(WHITE_ROSE, region), roses]])) {
       assert.ok(writs(tables).includes(key) && !writs(undefined).includes(key), `the Court asks what the tables grow: ${key}`);
     }

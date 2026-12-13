@@ -9,14 +9,15 @@ import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import { standInDiscord, gameSignIn, staffSignIn, staffCall, DISCORD_ONLY, DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE } from '../discordStandIn.mjs';
 import { STAFF_GRANTS, STAFF_POSITIONS } from '../../src/net/staffGrants.js';
-import { STAFF_ROUTES } from '../../server-account/src/service.js';
+import { STAFF_ROUTES, MAX_BODY_BYTES } from '../../server-account/src/service.js';
 import { STAFF_READ_ROUTES } from '../../server-account/src/staff.js';
-import { GATHER_TABLES_ROUTES, GATHER_LOG_MOST, gatherChoices } from '../../server-account/src/staffGatherTables.js';
+import { GATHER_TABLES_ROUTES, GATHER_LOG_MOST, GATHER_SAVE_BODY_MAX, gatherChoices } from '../../server-account/src/staffGatherTables.js';
 import { GATHER_NOTE_MOST } from '../../server-account/src/gatherTables.js';
-import { REGIONAL_DEFAULTS, SURVEYOR_MULT_MOST, regionalTablesOf } from '../../src/net/regionalNodes.js';
+import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE, SURVEYOR_MULT_MOST, regionalTablesOf } from '../../src/net/regionalNodes.js';
 import { regionalFromOf } from '../../src/net/regionalVersions.js';
 import { MINED_KEYS } from '../../src/net/professionLaw.js';
 import { CLIMATES, BAY_REGION_COUNT, regionOfTheatre } from '../../src/formats/mapsTables.js';
+import { asSaved, oreAt, regionHolding } from '../regionalTables.mjs';
 
 const stood = standInDiscord();
 after(() => stood.restore());
@@ -35,13 +36,10 @@ const WAYREST = 23;
 /** A tier 3 herb the code's own tables give homes. */
 const WHITE_ROSE = 22;
 
-/** `tables` as JSON carries them. @param {unknown} tables */
-const asSaved = (tables) => JSON.parse(JSON.stringify(tables));
-/** The code's own tables with Ebony's main sources raised by `region`. @param {number} region */
+/** The code's own tables where `region` holds Ebony as well, at a main source's chance. @param {number} region */
 function ebonyAlsoIn(region) {
   const tables = asSaved(REGIONAL_DEFAULTS);
-  const ebony = tables.materials.find((/** @type {any} */ entry) => entry.material === 'ore:ebony');
-  ebony.full.push(region);
+  tables.regions.find((/** @type {any} */ home) => home.region === region).resources.push(oreAt('ore:ebony', REGIONAL_TIER_CHANCE[6], [CLIMATES.Mountain]));
   return tables;
 }
 
@@ -84,21 +82,24 @@ test('the Gathering tab is a grant of its own that no position holds; it reads a
 
 test('what the tables may name: every raw tier 4 to 6 ore, metal and log the code takes, and every plant, named', () => {
   const { materials, herbs } = gatherChoices();
-  const bare = { ...asSaved(REGIONAL_DEFAULTS), materials: [], herbs: [] };
+  const takes = (/** @type {object} */ resource) => regionalTablesOf(regionHolding(WAYREST, [{ chance: 0, climates: [], ...resource }])) !== null;
   for (const choice of materials) {
     assert.ok(/^(ore|metal):/.test(choice.material) ? choice.kind === 'vein' : choice.kind === 'tree' && /^log:/.test(choice.material), choice.material);
     assert.ok([4, 5, 6].includes(choice.tier) && choice.name, choice.material);
   }
   for (const material of MINED_KEYS) {
     for (const kind of ['vein', 'tree']) {
-      const taken = regionalTablesOf({ ...bare, materials: [{ material, kind, climates: [], full: [], half: [] }] }) !== null;
-      assert.equal(materials.some((choice) => choice.material === material && choice.kind === kind), taken, `${material} as a ${kind}`);
+      assert.equal(materials.some((choice) => choice.material === material && choice.kind === kind), takes({ kind, material }), `${material} as a ${kind}`);
     }
   }
-  for (const entry of REGIONAL_DEFAULTS.materials) assert.ok(materials.some((choice) => choice.material === entry.material), `${entry.material} the code's own`);
+  const heldByTheCode = REGIONAL_DEFAULTS.regions.flatMap((home) => home.resources);
+  for (const resource of heldByTheCode) {
+    const offered = resource.kind === 'herb' ? herbs.some((choice) => choice.herb === resource.herb) : materials.some((choice) => choice.material === resource.material);
+    assert.ok(offered, `${JSON.stringify(resource)} the code's own`);
+  }
+  for (const choice of herbs) assert.ok(takes({ kind: 'herb', herb: choice.herb }), `plant ${choice.herb}`);
   assert.ok(!materials.some((choice) => /^(ingot|plank|wood):/.test(choice.material)), 'never an ingot, a plank or Heartwood');
   assert.deepEqual(herbs.find((choice) => choice.herb === WHITE_ROSE), { herb: WHITE_ROSE, name: 'White Rose' });
-  for (const home of REGIONAL_DEFAULTS.herbs) assert.ok(herbs.some((choice) => choice.herb === home.herb), `plant ${home.herb}`);
   assert.equal(gatherChoices(), gatherChoices(), 'worked out once');
 });
 
@@ -110,7 +111,7 @@ test("an Admin reads none saved, saves past the Bay and in it, and is refused a 
     assert.equal(first.status, 200, JSON.stringify(first.body).slice(0, 200));
     assert.deepEqual(
       { ...first.body, defaults: undefined, choices: undefined },
-      { nowMs, saveFrom: regionalFromOf(nowMs), surveyorMost: SURVEYOR_MULT_MOST, noteMost: GATHER_NOTE_MOST, inForce: null, latest: null, log: [], defaults: undefined, choices: undefined },
+      { nowMs, saveFrom: regionalFromOf(nowMs), surveyorMost: SURVEYOR_MULT_MOST, noteMost: GATHER_NOTE_MOST, mainChances: { ...REGIONAL_TIER_CHANCE }, inForce: null, latest: null, log: [], defaults: undefined, choices: undefined },
     );
     assert.deepEqual(first.body.defaults, asSaved(REGIONAL_DEFAULTS), "the code's own tables");
     assert.deepEqual(first.body.choices, asSaved(gatherChoices()));
@@ -124,13 +125,18 @@ test("an Admin reads none saved, saves past the Bay and in it, and is refused a 
       [{ tables: pastBay, note: '   ' }, 'staff-note'],
       [{ tables: pastBay, note: 'x'.repeat(GATHER_NOTE_MOST + 1) }, 'staff-note'],
       [{ tables: { ...pastBay, surveyor: SURVEYOR_MULT_MOST + 1 }, note: 'too much' }, 'gather-tables-bad'],
-      [{ tables: { ...pastBay, materials: [{ material: 'ingot:ebony', kind: 'vein', climates: [], full: [], half: [] }] }, note: 'an ingot' }, 'gather-tables-bad'],
+      [{ tables: regionHolding(HAMMERFELL, [oreAt('ingot:ebony', 0.5, [])]), note: 'an ingot' }, 'gather-tables-bad'],
       [{ tables: asSaved(REGIONAL_DEFAULTS), note: "the code's own" }, 'gather-tables-same'],
     ];
     for (const [body, error] of refusals) {
       const refused = await admin(SAVE, body);
       assert.deepEqual([refused.status, refused.body?.error], [error === 'gather-tables-same' ? 409 : 400, error], JSON.stringify(body).slice(0, 80));
     }
+    const tooLarge = await admin(SAVE, { tables: pastBay, note: 'x'.repeat(GATHER_SAVE_BODY_MAX) });
+    assert.deepEqual([tooLarge.status, tooLarge.body?.error], [400, 'body'], "past the save's cap");
+    const padded = await admin(READ, { pad: 'x'.repeat(MAX_BODY_BYTES) });
+    assert.deepEqual([padded.status, padded.body?.error], [400, 'body'], 'every other door keeps the usual cap');
+    assert.ok(JSON.stringify(pastBay).length > MAX_BODY_BYTES, 'whole tables pass the usual cap: the save alone reads past it');
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM gather_tables').get().n, 0, 'no refusal saved a version');
 
     const saved = await admin(SAVE, { tables: pastBay, note: '  Ebony in Hammerfell too  ' });

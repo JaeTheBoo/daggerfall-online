@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 
 import { createRegionalBook, REGIONAL_RETRY_MS } from '../../src/net/regionalBook.js';
 import { REGIONAL_DEFAULTS, regionalTablesOf } from '../../src/net/regionalNodes.js';
+import { oreAt, woodAt, herbAt, regionHolding, nothingRegional } from '../regionalTables.mjs';
 import { rollStartMs } from '../../src/net/regionalVersions.js';
 import { setSpawnHome } from '../../src/systems/spawnHome.js';
 import { spawnWindowOf } from '../../src/net/realm/spawnLaw.js';
@@ -26,16 +27,10 @@ const HOME_HERB = [...PLANT_GROUP_TEMPLATES.p1, ...PLANT_GROUP_TEMPLATES.p2].fin
 
 /** Saved tables where every vein of `region`'s woods is Ebony, every tree Ironwood and every herb patch HOME_HERB,
  *  or nothing is regional where `region` is null. @param {number | null} region */
-const ebonyIn = (region) => ({
-  ...JSON.parse(JSON.stringify(REGIONAL_DEFAULTS)),
-  chances: { 4: 1, 5: 1, 6: 1 },
-  herbChance: 1,
-  materials: region === null ? [] : [
-    { material: 'ore:ebony', kind: 'vein', climates: [WOODS], full: [region], half: [] },
-    { material: 'log:ironwood', kind: 'tree', climates: [WOODS], full: [region], half: [] },
-  ],
-  herbs: region === null ? [] : [{ herb: HOME_HERB, climates: [WOODS], homes: [region] }],
-});
+const ebonyIn = (region) =>
+  region === null
+    ? nothingRegional()
+    : regionHolding(region, [oreAt('ore:ebony', 1, [WOODS]), woodAt('log:ironwood', 1, [WOODS]), herbAt(/** @type {number} */ (HOME_HERB), 1, [WOODS])]);
 /** The service's answer naming `versions`, complete until `until`. @param {any[]} versions @param {number} until */
 const answerOf = (versions, until) => ({ ok: true, data: { versions, until } });
 

@@ -11,13 +11,14 @@ import { veins, trees, herbPatches, nodeKey } from '../../src/net/nodeLaw.js';
 import { xpForRank, herbKey } from '../../src/net/professionLaw.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { CLIMATES, regionOfTheatre } from '../../src/formats/mapsTables.js';
-import { REGIONAL_DEFAULTS, regionalTablesOf } from '../../src/net/regionalNodes.js';
+import { regionalTablesOf } from '../../src/net/regionalNodes.js';
 import { REGIONAL_KNOWN_MS, regionalFromOf, rollStartMs } from '../../src/net/regionalVersions.js';
 import { spawnSeed, spawnVoucher } from '../../src/net/realm/spawnLaw.js';
 import { regionalTablesSave, regionalTablesAt, GATHER_TABLES_KEEP_S, GATHER_NOTE_MOST } from '../../server-account/src/gatherTables.js';
 import { motherlodesOf } from '../../server-account/src/motherlodes.js';
 import { forgetJudgedGround } from '../../server-account/src/pixelGround.js';
 import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
+import { oreAt, woodAt, herbAt, regionHolding, nothingRegional } from '../regionalTables.mjs';
 
 const KEY = 'vault-key-for-the-regional-tables';
 const MINER_RANK = 90;
@@ -33,26 +34,15 @@ const PLACES = /** @type {const} */ ([
   ['past the Bay', { x: -120, y: 640 }, regionOfTheatre(2)],
 ]);
 
-/** `tables` as JSON carries them. @param {unknown} tables */
-const asSaved = (tables) => JSON.parse(JSON.stringify(tables));
+const MOUNTAIN = [CLIMATES.Mountain];
 /** Saved tables where every vein of `region`'s mountains is Ebony and nothing else is regional. @param {number} region */
-const ebonyIn = (region) => ({
-  ...asSaved(REGIONAL_DEFAULTS),
-  chances: { 4: 1, 5: 1, 6: 1 },
-  materials: [{ material: 'ore:ebony', kind: 'vein', climates: [CLIMATES.Mountain], full: [region], half: [] }],
-  herbs: [],
-});
+const ebonyIn = (region) => regionHolding(region, [oreAt('ore:ebony', 1, MOUNTAIN)]);
 /** ebonyIn's tables, where every tree is Ironwood and every herb patch a White Rose as well. @param {number} region */
-const rareIn = (region) => ({
-  ...ebonyIn(region),
-  herbChance: 1,
-  materials: [...ebonyIn(region).materials, { material: 'log:ironwood', kind: 'tree', climates: [CLIMATES.Mountain], full: [region], half: [] }],
-  herbs: [{ herb: WHITE_ROSE, climates: [CLIMATES.Mountain], homes: [region] }],
-});
+const rareIn = (region) => regionHolding(region, [oreAt('ore:ebony', 1, MOUNTAIN), woodAt('log:ironwood', 1, MOUNTAIN), herbAt(WHITE_ROSE, 1, MOUNTAIN)]);
 /** Saved tables with no regional material or herb at all. */
-const bare = () => ({ ...asSaved(REGIONAL_DEFAULTS), materials: [], herbs: [] });
+const bare = () => nothingRegional();
 /** ebonyIn's tables with Adamantium in Ebony's place. @param {number} region */
-const adamantiumIn = (region) => ({ ...ebonyIn(region), materials: [{ ...ebonyIn(region).materials[0], material: 'ore:adamantium' }] });
+const adamantiumIn = (region) => regionHolding(region, [oreAt('ore:adamantium', 1, MOUNTAIN)]);
 
 let clockS = NOW;
 /** Runs `body` with the clock at NOW; `clockS` moves it. @param {() => Promise<void>} body */

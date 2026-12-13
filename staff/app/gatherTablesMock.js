@@ -1,5 +1,5 @@
-// Made-up answers for the Gathering tab, in the shapes the staff routes answer: a few materials and herbs, one home past
-// the Bay, and three versions - one that came before, one in force, one that waits.
+// Made-up answers for the Gathering tab, in the shapes the staff routes answer: a few regions, one past the Bay, a few
+// materials and herbs, and three versions - one that came before, one in force, one that waits.
 
 const HALF_HOUR_MS = 30 * 60_000;
 const DAY_S = 24 * 3600;
@@ -13,16 +13,22 @@ const MORROWIND = 65;
 
 /** The made-up code's own tables. */
 const MOCK_DEFAULTS = Object.freeze({
-  chances: { 4: 0.1, 5: 0.05, 6: 0.025 },
   surveyor: 2,
-  herbChance: 1 / 6,
-  materials: [
-    { material: 'ore:ebony', kind: 'vein', tier: 6, climates: [MOUNTAIN], full: [MORROWIND], half: [ORSINIUM] },
-    { material: 'ore:orichalcum', kind: 'vein', tier: 6, climates: [MOUNTAIN], full: [WAYREST], half: [] },
-    { material: 'log:ironwood', kind: 'tree', tier: 6, climates: [RAINFOREST], full: [MORROWIND], half: [] },
+  regions: [
+    { region: WAYREST, resources: [{ kind: 'vein', material: 'ore:orichalcum', tier: 6, chance: 0.025, climates: [MOUNTAIN] }] },
+    { region: ORSINIUM, resources: [{ kind: 'vein', material: 'ore:ebony', tier: 6, chance: 0.0125, climates: [MOUNTAIN] }] },
+    {
+      region: MORROWIND,
+      resources: [
+        { kind: 'vein', material: 'ore:ebony', tier: 6, chance: 0.025, climates: [MOUNTAIN] },
+        { kind: 'tree', material: 'log:ironwood', tier: 6, chance: 0.025, climates: [RAINFOREST] },
+        { kind: 'herb', herb: 24, chance: 1 / 6, climates: [SWAMP] },
+      ],
+    },
   ],
-  herbs: [{ herb: 24, climates: [SWAMP], homes: [MORROWIND] }],
 });
+/** The made-up chance at a main source, by tier. */
+const MOCK_MAIN_CHANCES = Object.freeze({ 4: 0.1, 5: 0.05, 6: 0.025 });
 
 /** What the made-up tables may name. */
 const MOCK_CHOICES = Object.freeze({
@@ -41,10 +47,12 @@ const MOCK_CHOICES = Object.freeze({
   ],
 });
 
-/** The made-up tables of version 2: Ebony's main sources grow by Wayrest's woods. */
+/** The made-up tables of version 2: Morrowind's Ebony grows in its woods too, at twice the chance. */
 const VERSION_TWO = Object.freeze({
   ...MOCK_DEFAULTS,
-  materials: MOCK_DEFAULTS.materials.map((entry) => (entry.material === 'ore:ebony' ? { ...entry, climates: [MOUNTAIN, WOODLANDS] } : entry)),
+  regions: MOCK_DEFAULTS.regions.map((home) =>
+    home.region === MORROWIND ? { ...home, resources: home.resources.map((resource) => (resource.material === 'ore:ebony' ? { ...resource, chance: 0.05, climates: [MOUNTAIN, WOODLANDS] } : resource)) } : home,
+  ),
 });
 
 /**
@@ -63,6 +71,7 @@ export function gatherTablesMockData(path, body, nowSeconds) {
       inForce: 2,
       latest: { v: 3, tables: MOCK_DEFAULTS },
       defaults: MOCK_DEFAULTS,
+      mainChances: MOCK_MAIN_CHANCES,
       choices: MOCK_CHOICES,
       log: [
         { v: 3, from: halfHourStart + HALF_HOUR_MS, savedAt: nowSeconds - 120, savedBy: 'Mock Admin', note: 'Back to the code\'s own.' },

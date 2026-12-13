@@ -1,13 +1,15 @@
 // The Gathering tab: the regional tables that say where rare ores, woods and herbs grow and how often. It shows the
-// version in force, an edit that starts from the newest saved tables, the code's own or any version in the change log,
-// the lines that say what the edit changes, and the change log. A save is a new version with its note; the service
-// checks it, puts it in force at the first half hour five minutes away, and writes it in the audit log.
+// version in force; an edit, one section a region, each resource with its chance and its climates, that starts from the
+// newest saved tables, the code's own or any version in the change log; what the edit changes; and the change log. A save
+// is a new version with its note; the service checks it, puts it in force at the first half hour five minutes away, and
+// writes it in the audit log.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { doorGate, GATE_WORDS, whenWords } from './actionsModel.js';
 import {
-  GATHER_TIERS, CLIMATE_CHOICES, REGION_CHOICES, regionWords, chanceWords, chanceOfPercent, draftOf, tablesOfDraft,
-  tablesChanges, logRows, forceWords, savedWords, gatherRefusalWords,
+  RESOURCE_KINDS, CLIMATE_CHOICES, regionWords, chanceWords, resourceKey, resourceChoices, draftOf,
+  newResource, draftChance, tablesOfDraft, regionCountWords, isMainSource, tablesChanges, logRows, forceWords,
+  savedWords, gatherRefusalWords,
 } from './gatherTablesModel.js';
 
 const quiet = (words) => h('p', { class: 'quiet', text: words });
@@ -23,6 +25,10 @@ export function createGatherTablesTab({ staff, setStatus }) {
   let draft = null;
   /** Where the edit started, in words. */
   let startWords = '';
+  /** The regions whose sections are open, kept while the edit is drawn again. */
+  const openRegions = new Set();
+  /** Each region's section as drawn, so a change to one draws only that one again. */
+  const regionSections = new Map();
 
   const forceLine = h('p');
   const editBody = h('div', { class: 'body' });
@@ -44,45 +50,27 @@ export function createGatherTablesTab({ staff, setStatus }) {
 
   // ═══ THE EDIT'S PARTS ═══
 
-  /** A percent field bound to the edit; `put` keeps its text. */
-  function percentField(label, value, put) {
-    const field = h('input', { type: 'text', inputmode: 'decimal', value, 'aria-label': label, class: 'short' });
+  /** A resource's spawn chance: its field, the chance in words, and whether it makes its region a main source. */
+  function chanceField(resource) {
+    const field = h('input', { type: 'text', inputmode: 'decimal', value: resource.chance, 'aria-label': 'Spawn chance', class: 'short' });
     const said = h('span', { class: 'dim' });
+    const mainSource = h('span', { class: 'tag', hint: 'At its tier\'s full chance or more: a Motherlode of it rises here.' });
+    const choice = choices().find((option) => option.key === resourceKey(resource));
     const show = () => {
-      const chance = chanceOfPercent(field.value);
+      const chance = draftChance(resource);
       said.textContent = chance === null ? '' : chanceWords(chance);
+      mainSource.textContent = isMainSource({ kind: resource.kind, tier: choice?.tier }, chance, read.mainChances) ? 'Main source' : '';
     };
     field.addEventListener('input', () => {
-      put(field.value);
+      resource.chance = field.value;
       show();
       checkEdit();
     });
     show();
-    return h('label', null, `${label} `, field, '% ', said);
+    return h('label', null, 'Spawn chance ', field, '% ', said, ' ', mainSource);
   }
 
-  /** A region list's chips, each with its remove button, and a select that adds one. */
-  function regionList(label, list, otherList) {
-    const chips = list.map((region) =>
-      h('span', { class: 'chip' }, regionWords(region), h('button', { type: 'button', 'aria-label': `Take out ${regionWords(region)}`, onclick: () => {
-        list.splice(list.indexOf(region), 1);
-        drawEdit();
-      } }, 'x')),
-    );
-    const adder = h('select', { 'aria-label': `Add to ${label}` }, h('option', { value: '', text: 'Add a region' }),
-      ...REGION_CHOICES.filter((choice) => !list.includes(choice.id)).map((choice) => h('option', { value: String(choice.id), text: choice.name })));
-    adder.addEventListener('change', () => {
-      const region = Number(adder.value);
-      if (!adder.value) return;
-      list.push(region);
-      // a region is one material's main source or a lesser one, never both
-      if (otherList?.includes(region)) otherList.splice(otherList.indexOf(region), 1);
-      drawEdit();
-    });
-    return h('div', { class: 'gatherlist' }, h('span', { class: 'dim', text: `${label}: ` }), h('span', { class: 'chips' }, ...chips, adder));
-  }
-
-  /** The climates a row stands in, one box each. */
+  /** The climates a resource grows on in its region, one box each. */
   function climateBoxes(list) {
     return h('div', { class: 'chips' }, h('span', { class: 'dim', text: 'Climates: ' }), ...CLIMATE_CHOICES.map((choice) => {
       const box = h('input', { type: 'checkbox', checked: list.includes(choice.id) });
@@ -95,68 +83,77 @@ export function createGatherTablesTab({ staff, setStatus }) {
     }));
   }
 
-  /** A row's head: its name, what it is, and its remove button. */
-  const rowHead = (name, about, remove) =>
-    h('div', { class: 'gatherhead' }, h('b', { text: name }), h('span', { class: 'dim', text: about }),
-      h('button', { class: 'btn', type: 'button', hint: 'Takes this out of the edit.', onclick: remove }, 'Take out'));
+  /** Every resource a region may hold, with its name and tier. */
+  const choices = () => resourceChoices(read.choices);
 
-  /** A select of what is not in the edit yet, and Add. */
-  function adderOf(label, options, add) {
-    if (!options.length) return null;
-    const select = h('select', { 'aria-label': label }, ...options.map((option) => h('option', { value: option.value, text: option.text })));
-    return h('div', { class: 'actform' }, select, h('button', { class: 'btn', type: 'button', onclick: () => add(select.value) }, label));
+  /** One resource of a region: its name and tier, its chance and its remove button, then its climates. */
+  function resourceRow(home, resource) {
+    const choice = choices().find((option) => option.key === resourceKey(resource));
+    const name = resource.kind === 'herb' ? names.herb(resource.herb) : names.material(resource.material);
+    const about = choice?.tier ? `tier ${choice.tier}` : '';
+    return h('div', { class: 'gatherrow' },
+      h('div', { class: 'gatherhead' }, h('b', { text: name }), h('span', { class: 'dim', text: about }), chanceField(resource),
+        h('button', { class: 'btn', type: 'button', hint: 'Takes this out of the region.', onclick: () => {
+          home.resources.splice(home.resources.indexOf(resource), 1);
+          drawRegion(home);
+        } }, 'Take out')),
+      climateBoxes(resource.climates));
+  }
+
+  /** A select of what the region does not hold yet, and Add. */
+  function regionAdder(home) {
+    const held = new Set(home.resources.map(resourceKey));
+    const free = choices().filter((choice) => !held.has(choice.key));
+    if (!free.length) return null;
+    const select = h('select', { 'aria-label': `Add to ${regionWords(home.region)}` }, ...RESOURCE_KINDS.map(({ kind, name }) =>
+      h('optgroup', { label: name }, ...free.filter((choice) => choice.kind === kind).map((choice) =>
+        h('option', { value: choice.key, text: choice.tier ? `${choice.name} (tier ${choice.tier})` : choice.name })))));
+    const add = () => {
+      const choice = free.find((option) => option.key === select.value);
+      if (!choice) return;
+      home.resources.push(newResource(choice));
+      drawRegion(home);
+    };
+    return h('div', { class: 'actform' }, select, h('button', { class: 'btn', type: 'button', hint: 'Adds it at no chance and on no climate: set both.', onclick: add }, 'Add'));
+  }
+
+  /** A region's section: its name and what it holds, then its resources by kind, and what may be added. */
+  function regionSection(home) {
+    const groups = RESOURCE_KINDS.map(({ kind, name }) => {
+      const rows = home.resources.filter((resource) => resource.kind === kind).map((resource) => resourceRow(home, resource));
+      return rows.length ? [h('h4', { text: name }), ...rows] : [];
+    }).flat();
+    const section = h('details', { class: 'gatherregion', open: openRegions.has(home.region) },
+      h('summary', null, h('b', { text: regionWords(home.region) }), ' ', h('span', { class: 'dim', text: regionCountWords(home.resources) })),
+      ...groups,
+      regionAdder(home));
+    section.addEventListener('toggle', () => {
+      if (section.open) openRegions.add(home.region);
+      else openRegions.delete(home.region);
+    });
+    regionSections.set(home.region, section);
+    return section;
+  }
+
+  /** Draws one region's section again, in its place, after a resource is added or taken out. */
+  function drawRegion(home) {
+    regionSections.get(home.region)?.replaceWith(regionSection(home));
+    checkEdit();
   }
 
   function drawEdit() {
-    const materialRows = draft.materials.map((entry, index) => {
-      const choice = read.choices.materials.find((option) => option.material === entry.material);
-      return h('div', { class: 'gatherrow' },
-        rowHead(names.material(entry.material), `${entry.kind}, tier ${choice?.tier ?? '?'}`, () => {
-          draft.materials.splice(index, 1);
-          drawEdit();
-        }),
-        climateBoxes(entry.climates),
-        regionList('Main sources', entry.full, entry.half),
-        regionList('Lesser sources (half the chance)', entry.half, entry.full));
+    const surveyorField = h('input', { type: 'text', inputmode: 'decimal', value: draft.surveyor, 'aria-label': "Surveyor's raise", class: 'short' });
+    surveyorField.addEventListener('input', () => {
+      draft.surveyor = surveyorField.value;
+      checkEdit();
     });
-    const herbRows = draft.herbs.map((home, index) =>
-      h('div', { class: 'gatherrow' },
-        rowHead(names.herb(home.herb), 'tier 3 in its homes', () => {
-          draft.herbs.splice(index, 1);
-          drawEdit();
-        }),
-        climateBoxes(home.climates),
-        regionList('Homes', home.homes, null)));
-    const freeMaterials = read.choices.materials.filter((choice) => !draft.materials.some((entry) => entry.material === choice.material));
-    const freeHerbs = read.choices.herbs.filter((choice) => !draft.herbs.some((home) => home.herb === choice.herb));
+    regionSections.clear();
     fill(
       editBody,
       h('p', { class: 'dim', text: startWords }),
-      h('h3', { text: 'Chances at a main source' }),
-      h('div', { class: 'actform' },
-        ...GATHER_TIERS.map((tier) => percentField(`Tier ${tier}`, draft.chances[tier], (text) => { draft.chances[tier] = text; })),
-        h('label', null, "Surveyor's raise x", (() => {
-          const field = h('input', { type: 'text', inputmode: 'decimal', value: draft.surveyor, 'aria-label': "Surveyor's raise", class: 'short' });
-          field.addEventListener('input', () => {
-            draft.surveyor = field.value;
-            checkEdit();
-          });
-          return field;
-        })()),
-        percentField('Home herb', draft.herbChance, (text) => { draft.herbChance = text; })),
-      h('h3', { text: 'Rare ores and woods' }),
-      ...materialRows,
-      adderOf('Add the material', freeMaterials.map((choice) => ({ value: choice.material, text: `${choice.name} (${choice.kind}, tier ${choice.tier})` })), (key) => {
-        const choice = read.choices.materials.find((option) => option.material === key);
-        if (choice) draft.materials.push({ material: choice.material, kind: choice.kind, climates: [], full: [], half: [] });
-        drawEdit();
-      }),
-      h('h3', { text: 'Home herbs: a patch in a home grows its herb at tier 3' }),
-      ...herbRows,
-      adderOf('Add the herb', freeHerbs.map((choice) => ({ value: String(choice.herb), text: choice.name })), (herb) => {
-        draft.herbs.push({ herb: Number(herb), climates: [], homes: [] });
-        drawEdit();
-      }),
+      h('div', { class: 'actform' }, h('label', { hint: "A Surveyor's own veins find every rare ore this many times as often." }, "Surveyor's raise x", surveyorField)),
+      h('p', { class: 'dim', text: 'A node rolls its region\'s resources first, highest tier first, each at its chance on the climates ticked.' }),
+      ...draft.regions.map(regionSection),
     );
     checkEdit();
   }
@@ -245,10 +242,10 @@ export function createGatherTablesTab({ staff, setStatus }) {
       return;
     }
     opened = true;
-    const codeButton = h('button', { class: 'btn', type: 'button', hint: "Puts the code's own tables in the edit.", onclick: () => startFrom(read.defaults, "This edit starts from the code's own tables.") }, "Edit from the code's own");
+    const codeButton = h('button', { class: 'btn', type: 'button', hint: "Puts the code's own tables in the edit.", onclick: () => startFrom(read.defaults, "This edit starts from the code's own tables.") }, 'Reset from Code');
     fill(
       el,
-      h('div', { class: 'notice' }, `Staff: ${door.data.handle}. These tables set where rare ores, woods and herbs grow, and how often. A save comes in force at a half hour, and each pixel takes it at its next roll.`),
+      h('div', { class: 'notice' }, `Staff: ${door.data.handle}. Each region lists the rare ores, woods and herbs it holds, each with its spawn chance and the climates it grows on. A save comes in force at a half hour, and each pixel takes it at its next roll.`),
       card('In force', [], h('div', { class: 'body' }, forceLine)),
       card('Edit', [codeButton], editBody),
       card('What the edit changes', [], h('div', { class: 'body' }, changesList, faultLine, h('div', { class: 'actform' }, noteBox, saveButton), saveFromLine)),
