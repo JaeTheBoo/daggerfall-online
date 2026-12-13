@@ -78,7 +78,7 @@ magicka when used; a Varla Stone (tier `VARLA_STONE_TIER` 10) restores every wor
   already makes, so seeded mints are unchanged.
 - Gear alone never makes a body immune.
 - No lean on the Reforge or Imbue (the owner).
-- LOOT-GATE: the level gate's numbers (`src/systems/loot/lootLevelGate.js`) are never published to players.
+- LOOT-GATE: the level gate's numbers are never published to players (`Loot-Rarity.md`).
 
 ## Daggerfall Unity
 

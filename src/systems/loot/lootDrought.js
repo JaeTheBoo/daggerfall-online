@@ -57,7 +57,8 @@ export function noteTaken(item) {
   delete item.untaken;
   if (!lootRarityOn()) return false;
   if (isGarment(item) && !legendariesFor(item).length) return false;
-  if (droughtHeld(rollerLevel()) && rarityRank(item) < RARITIES.legendary.rank) return false; // LOOT-GATE (lootLevelGate.js): no drought builds under level 10 - the mark still clears; AUDIT UPDATE L6: a Legendary still empties it
+  // under the gate's drought level no drought builds, though the mark still clears and a Legendary still empties it
+  if (droughtHeld(rollerLevel()) && rarityRank(item) < RARITIES.legendary.rank) return false;
   _drought = rarityRank(item) >= RARITIES.legendary.rank ? 0 : Math.min(DROUGHT_MAX, _drought + 1);
   return true;
 }

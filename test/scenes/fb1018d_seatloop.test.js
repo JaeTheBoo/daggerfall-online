@@ -43,7 +43,7 @@ import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { quickLootTake, foldQuickLoot, resetQuickLoot } from '../../src/systems/quickLoot.js';
 import { hoverLines } from '../../src/systems/worldHover.js';
 import { asTheRoom } from '../../src/systems/online/onlineLane.js';
-import { withRollerLevel } from '../../src/systems/loot/lootLevelGate.js';   // AUDIT UPDATE L1: the room's base at the room's level (roomLootHost.js rollRoomBase)
+import { withRollerLevel, installedLootStamp } from '../../src/systems/loot/lootLevelGate.js';   // AUDIT UPDATE L1: the room's base at the room's level (roomLootHost.js rollRoomBase)
 import { isDeepPileKey } from '../../src/systems/rest/restItems.js';
 import { validActionRecord, sharedRecord } from '../../src/world/actionSystem.js';
 import { keepRebuiltSpawn } from '../../src/characters/enemy/enemyAnchor.js';
@@ -118,7 +118,7 @@ function entry({ id, seed, characterId, player, authority, clock }) {
     onlineRoom: () => true, _wallNow: () => clock.t, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
     spawnEnemyLoot, wildLootAfter, grantEliteLoot, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus, championTraitFor, _retyping: new Set(),
-    wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, asTheRoom, withRollerLevel, markRoomCarried, rollContainerBase, gsLootLane, GS_FOE_OWNER, grantUid, rollPileLoot, get _lootPlace() { return lootPlace({ location: this.dfLocation, superTier: this._superTier, wild: this._wildDungeon, ring: this._wildRing ?? 0, deepCleared: this._deepCleared }); }, ...RL,
+    wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, asTheRoom, withRollerLevel, installedLootStamp, markRoomCarried, rollContainerBase, gsLootLane, GS_FOE_OWNER, grantUid, rollPileLoot, get _lootPlace() { return lootPlace({ location: this.dfLocation, superTier: this._superTier, wild: this._wildDungeon, ring: this._wildRing ?? 0, deepCleared: this._deepCleared }); }, ...RL,
     eliteLootOpts: () => ({}), searchHeard: () => {}, settleLootFlat: () => {}, _sharedFoe: () => false, fightN: () => 1,
     spawnCorpseNow: async (f) => { f.corpsePos = [...f.ai.feet]; }, renderer: { destroyBillboardBatch: () => {} }, billboardBatches: [], renownFoeRevived: () => {},
     respawnFoe: () => false, retypeFoe: async () => false, roomEncounterAsked: () => false,

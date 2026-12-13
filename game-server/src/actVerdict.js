@@ -49,6 +49,7 @@ import { setShopSky } from '../../src/systems/spell/spellPrices.js';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
 import { judgePlacesSetup } from './judgePlaces.js';
 import { setChapterSheet } from '../../src/systems/chapterAct.js';
+import { setLootRates } from '../../src/systems/loot/lootLevelGate.js';
 import { TRAINING_HOURS } from '../../src/systems/guild/guildServiceActions.js';
 import { RR_INTENSIVE_DAYS } from '../../src/systems/roleplayRealism/rrRealism.js';
 import { piecesAnswered } from '../../src/net/realm/actKinds.js';
@@ -161,8 +162,9 @@ export async function judgeSetup({ arena2 = null } = {}) {
   return { spellsByIndex, places };
 }
 
-/** What the main thread tells every thread besides its acts (actPool.js post), by name: the chapter sheet. */
-const POSTS = Object.freeze({ chapters: setChapterSheet });
+/** What the main thread tells every thread besides its acts (actPool.js post), by name: the chapter sheet and the
+ *  loot rates (lootRatesPull.js). */
+const POSTS = Object.freeze({ chapters: setChapterSheet, 'loot-rates': setLootRates });
 
 /** A post from the main thread, held where the rules read it; a name this build does not know is let go. @param {string} name @param {unknown} value */
 export function judgePost(name, value) {

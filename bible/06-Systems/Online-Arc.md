@@ -88,7 +88,8 @@ clock from the moment they fell (`src/systems/dungeon/dungeonRespawn.js`).
 
 A room's container is one base list for everyone, rolled on dice seeded by the container's name
 (`src/systems/roomLoot.js` `roomContainerName`), with each player's own Luck and Renown rolled as a personal bonus over
-it. Takes are claims by place, judged first come by the owner (`judgeRoomClaim`). A foe's body in the street or a
+it. Its terms name the loot rates its minter held, and every reader rolls the base by those
+(`bible/06-Systems/Loot-Rarity.md`). Takes are claims by place, judged first come by the owner (`judgeRoomClaim`). A foe's body in the street or a
 building is its spawner's; others read and claim it by place (`src/net/bodyLoot.js`, `src/scenes/bodyLootHost.js`).
 In a dungeon the game server runs, the server is the owner: it mints the terms, rolls each player's bonus and judges
 every take (`bible/11-Multiplayer/Server-Combat.md`, Loot).

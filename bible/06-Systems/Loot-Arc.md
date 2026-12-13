@@ -74,7 +74,7 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - A plain foe drops at most three items, gold included; an Elite Dungeon's at most five; champions are not plain (Mac).
 - Renown-scaled loot: half, then all, then half again; the roller's own Renown; offline keeps the whole buff (Mac).
 - Fortune's Favour counts once and multiplies by 1.25 (the owner).
-- LOOT-GATE: the level gate's numbers are never published (Dudey).
+- LOOT-GATE: the level gate's numbers are never published, and never kept in the repository (the owner).
 
 ## Daggerfall Unity
 

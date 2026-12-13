@@ -38,6 +38,8 @@ import { seatWord } from './seatWords.js';
 import { renownHearer } from './seatRenown.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { judgeFromEnv } from './actJudge.js';
+import { lootRatesPullFromEnv, lootRatesPosts } from './lootRatesPull.js';
+import { setLootRates } from '../../src/systems/loot/lootLevelGate.js';
 import { socketFaults } from './socketFault.js';
 import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
 import { healthAsked, answerHealth } from './health.js';
@@ -82,6 +84,10 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
   }, clock, { every: reportMs });
   return {
     rooms,
+    /** The loot rates the rooms roll by, installed on this thread. @param {import('../../src/systems/loot/lootLevelGate.js').LootRates | null} rates */
+    lootRates(rates) {
+      setLootRates(rates);
+    },
     join({ ws, room, who, hello }) {
       let seat = null;
       const send = (f) => {
@@ -131,13 +137,15 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
  * (seatVitals.js). `onGrant` takes each loot grant and `onEvent` each use, kill and death, here. Lines every `reportMs`.
  * With `setup.measure` on, `onMeasure` takes what each thread of rooms measured, with its report (measureKeep.js).
  */
-export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', bank = 'on', spawnGrants = null, onGrant = null, onEvent = null, onMeasure = null, passKey = null, live = null, wall = Date.now, build = null }) {
+export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', bank = 'on', spawnGrants = null, onGrant = null, onEvent = null, onMeasure = null, passKey = null, live = null, wall = Date.now, build = null, lootRates = undefined }) {
   // `passKey` is GS_PASS_KEY, the relay's: with it a seat takes its relay id only from the relay's pass, and a token
   // opens one seat (seatPass.js).
   const pass = await seatPassOf(passKey);
   // GS_DECLARED rides the setup to each room worker, and is this thread's for the rooms it keeps itself
   setDeclared(setup.declared);
   const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey: pass ? passKey : null, spawnGrants, bank }, log, reportMs, onGrant, onEvent, onMeasure }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, bank, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open ?? null, spawnGrants, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null, memoryDir: setup.memory ?? null, wall, measure: setup.measure ?? null, onMeasure });
+  // the loot rates read before the server opens (lootRatesPull.js), installed before any seat can roll
+  if (lootRates !== undefined) holder.lootRates(lootRates);
   const http = createServer((req, res) => {
     // this machine's own ask after its room workers (health.js); the world's is answered as any other path
     if (healthAsked(req)) return answerHealth(holder, res, build);
@@ -267,6 +275,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     judged: (/** @type {string} */ ci, /** @type {{ minutes: number, id?: string }} */ gift) => characters.word(ci, { k: 'gift', ...gift }) || holder.gifted?.(ci, gift) === true,
     /** A big boss's room's ask (src/net/bossBlowLaw.js readBossAsk), answered by the bridge (bossBlows.js). */
     boss: (/** @type {any} */ ask) => boss.answer(ask),
+    /** The loot rates every room rolls by, from the account service (lootRatesPull.js), or null for none. */
+    lootRates: (/** @type {import('../../src/systems/loot/lootLevelGate.js').LootRates | null} */ rates) => holder.lootRates(rates),
     /** The bridge itself, for its own tests. */
     bossBlows: boss,
     close: async () => {
@@ -390,18 +400,25 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const live = await charactersFromEnv(process.env);
   hearRejections(process, faultLines(console.log));
   const pageBuild = pageBuildOf(process.env.GS_BUILD);
-  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, spawnGrants, workers, setup, bank, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent: homes.on ? homes.push : null, onMeasure: measure.heard, passKey, live, build: pageBuild });
+  // the loot rates are read before the server takes a player, so no room rolls ungated while the first read is out
+  const ratesPosts = lootRatesPosts({ judge });
+  const lootRates = await lootRatesPullFromEnv(process.env, { url: setup.accountUrl, post: ratesPosts.post });
+  await lootRates?.first;
+  const startRates = ratesPosts.held();
+  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, spawnGrants, workers, setup, bank, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent: homes.on ? homes.push : null, onMeasure: measure.heard, passKey, live, build: pageBuild, lootRates: startRates });
   asked.reread = gs.reread;
   asked.pupilLost = gs.pupilLost;
   trips.journeyed = gs.journeyed;
   trips.judged = gs.judged;
   bossed.ask = gs.boss;
+  ratesPosts.toRooms(gs.lootRates, startRates);
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
   if (foes) console.log(`game server: a page's own shaft or spell number on a held foe is ${setup.declared === 'refuse' ? 'refused' : 'logged, and stands'}`);
   console.log(`game server: ${pageBuild ? `seats pages of build ${pageBuild} alone` : 'seats a page of any build'}`);
   console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? foesWord({ vitals, foeSpells, heldSwings, rise }) : ''}${foes && spawnGrants.mode !== 'off' ? `, marked foes' spawn grants ${spawnGrants.mode === 'on' ? 'required' : 'logged'}` : ''}${setup.homeUrl ? ', records from the homes first' : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${judge ? `, judging acts on ${judge.host}:${judge.port}` : ''}, staff measure ${measure.on ? 'on' : 'off'}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
   // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.
   process.once('SIGTERM', () => {
+    lootRates?.close();
     gs.close()
       .then(() => Promise.all([feed.close(), homes.close(), judge?.close(), live?.close(), measure.close()]))
       .then(() => process.exit(0));

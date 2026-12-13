@@ -2287,6 +2287,13 @@ export function accountSeasonMaul({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS
   return { claim: (/** @type {string} */ rid, /** @type {string|null} */ proof = null) => post('/v1/season/maul', { rid, ...(proof ? { proof } : {}) }) };
 }
 
+/** The loot rates an online page rolls its own loot by (server-account/src/lootRates.js pageLootRates): `read()`
+ *  answers `call`'s shape, its `rates` null when none are set. No session is `no-session`. */
+export function accountLootRates({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
+  const post = waitedPost({ fetch, storage }, waitMs);
+  return { read: () => post('/v1/loot-rates', {}) };
+}
+
 /** AURUM-CACHES (bible/06-Systems/Aurum.md section 3a): AN AURUM CACHE CLAIMED by its id (server-account/src/aurumCache.js),
  *  when a coffer is opened (scenes/aurumCacheHost.js). `call`'s shape, waited for ACCOUNT_ACT_WAIT_MS at most; no session
  *  is `no-session`. */

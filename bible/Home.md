@@ -54,7 +54,8 @@ a power that changes play, a look), never higher numbers. A new rung, a higher b
 owner's explicit approval, quoted in `05-Combat/Power-Ceiling.md`. `src/systems/powerCeiling.js` holds the law;
 `test/combat/powerceiling_walk.test.js` walks every record and minted item against it.
 
-**LOOT-GATE** (Dudey). Public text never gives the levels, factors or chances in `src/systems/loot/lootLevelGate.js`.
+**LOOT-GATE** (the owner). Public text never gives the level gate's levels, factors or chances. They live in the
+account service's `loot_rates` table, never in the repository (`bible/06-Systems/Loot-Rarity.md`).
 
 **ONE DFU MEMBER, ONE EXPORT.** Before porting a DFU class or method, grep the tree for its name and its constants. If
 two files need it, one exports and the other imports.

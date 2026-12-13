@@ -18,9 +18,11 @@ import { noteTaken, droughtOf, _setDroughtForTests } from '../../src/systems/loo
 import { sigilFloor } from '../../src/systems/sigil/sigil.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
+import { useStandInLootRates } from '../lootRates.mjs';
 
 setPref(LOOT_RARITY_KEY, true);
 registerRollerLevel(null);
+useStandInLootRates();
 
 const lcg = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const purse = () => ({ level: 3, items: [welkyndShards(500)], goldPieces: 10_000_000 });
@@ -52,7 +54,7 @@ test('AUDIT UPDATE L1: withRollerLevel - a scope\'s level beats the registered p
 test('AUDIT UPDATE L4: the corpse door names its roller\'s level - with no registry (a scene\'s first foes, before any host frame) a level-1 roller\'s body still rolls gated (mutants: the level unpassed; the door unwired)', () => {
   const src = readFileSync('src/scenes/hostCombat.js', 'utf8');
   assert.match(src, /rollCorpseLoot\(entity, basics, \{ rolls, luck, find, qualityMult: lootQualityMult, weights: plain\?\.plainLadder \? plainFoeRarityWeights\(ease\) : null, level: lootGateLevel\(player\) \}\);/);
-  // the same bodies on the same dice, the level handed in and not: a level 1 meets far fewer Rares (x0.15 - LOOT-GATE)
+  // the same bodies on the same dice, the level handed in and not: a level 1 meets far fewer Rares
   const top = (level) => {
     let n = 0;
     for (let seed = 1; seed <= 1500; seed++) {
@@ -145,11 +147,11 @@ test('AUDIT UPDATE L5: an imbued piece sells at a counter for what it sold at be
   }
 });
 
-test('AUDIT UPDATE L6: under level 10 the drought does not count a piece - but a Legendary taken still empties it (mutants: the Legendary held too; the hold lifted)', () => {
+test('AUDIT UPDATE L6: under the drought level the rates set the drought does not count a piece - but a Legendary taken still empties it (mutants: the Legendary held too; the hold lifted)', () => {
   registerRollerLevel(() => 6);
   try {
     _setDroughtForTests(240);
-    assert.equal(noteTaken({ rarity: 'rare', untaken: true, templateIndex: 0, group: 'Weapons' }), false, 'a Rare under 10 counts nothing');
+    assert.equal(noteTaken({ rarity: 'rare', untaken: true, templateIndex: 0, group: 'Weapons' }), false, 'a Rare under the drought level counts nothing');
     assert.equal(droughtOf(), 240);
     assert.equal(noteTaken({ rarity: 'legendary', untaken: true, templateIndex: 0, group: 'Weapons' }), true);
     assert.equal(droughtOf(), 0, 'a Legendary empties it at any level');

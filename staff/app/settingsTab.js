@@ -7,7 +7,7 @@ import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { doorGate, refusalWords, GATE_WORDS } from './actionsModel.js';
 import {
-  INPUT_OF_KIND, groupStateWords, heldWords, valueWords, draftOf, draftChanged, valueFromDraft, saveable, savedWords, valueLines, valuesLine, restartWarning, backToVarWarning, restartedWords, restartsRunning, RESTART_WAIT,
+  INPUT_OF_KIND, groupStateWords, groupStateBad, heldWords, valueWords, draftOf, draftChanged, valueFromDraft, saveable, savedWords, valueLines, valuesLine, restartWarning, backToVarWarning, restartedWords, restartsRunning, RESTART_WAIT,
 } from './settingsModel.js';
 import { createSettingsMock } from './settingsMock.js';
 
@@ -156,7 +156,7 @@ export function createSettingsTab({ data, staff, setStatus, wait = (ms) => new P
         'div',
         { class: 'body' },
         group.note ? h('p', { class: 'dim', text: group.note }) : null,
-        stateWords ? h('p', { class: 'notice', text: stateWords }) : null,
+        stateWords ? h('p', { class: groupStateBad(group) ? 'notice bad' : 'notice', text: stateWords }) : null,
         ...group.settings.map((setting) => settingRow(setting)),
       ),
     );

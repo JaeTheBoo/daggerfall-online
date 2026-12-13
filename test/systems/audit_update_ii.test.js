@@ -18,9 +18,11 @@ import { revenantLoot } from '../../src/systems/revenant/revenant.js';
 import { parseStringTableCsv } from '../../src/systems/textManager.js';
 import { hash } from '../../tools/translate.mjs';
 import { setPref } from '../../src/systems/uiPrefs.js';
+import { useStandInLootRates } from '../lootRates.mjs';
 
 setPref(LOOT_RARITY_KEY, true);
 registerRollerLevel(null);
+useStandInLootRates();
 const lcg = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const purse = () => ({ level: 20, items: [welkyndShards(500)], goldPieces: 10_000_000 });
 

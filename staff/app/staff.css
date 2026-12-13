@@ -49,6 +49,7 @@ button { cursor: pointer; user-select: none; }
 
 .page { padding: 12px 14px 40px; display: grid; gap: 12px; }
 .notice { padding: 8px 12px; border: 1px solid #5a4a1a; background: #2a2410; color: #ffd98a; border-radius: 4px; }
+.notice.bad { border-color: var(--bad); background: #2a1212; color: var(--bad); }
 
 .head { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
 .tiles { display: contents; }

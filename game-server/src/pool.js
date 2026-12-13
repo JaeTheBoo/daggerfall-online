@@ -31,6 +31,8 @@ export const PUPIL_LOST = 6;
 export const DRAIN = 7;
 /** The server's own word for a seat, by its character: a judged act's gift or a verified Renown (seatWords.js). */
 export const WORD = 8;
+/** The loot rates every room on the worker rolls by (lootRatesPull.js), or null for none. Its seat id is 0. */
+export const LOOT_RATES = 9;
 /** A worker-to-main entry with this code is a frame to send; any other code closes the socket. */
 export const SENT = 0;
 /** What a seat is closed with when its worker dies: the standard "service restart", which the client retries. */
@@ -90,6 +92,8 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
   const memory = setup.memory ? { dir: setup.memory, gen: prepareRoomMemory(setup.memory, { count, slotOf: (key) => workerOf(key, count), log }) } : null;
   const slots = Array.from({ length: count }, (_, index) => ({ index, worker: null, queue: [], seats: new Set(), bornAt: 0, wait: 0, timer: null, handed: new Set(), carried: new Map() }));
   const kept = new KeptRooms();
+  /** The loot rates last posted to the workers, so a worker started again rolls by them too. */
+  const lootRatesPosted = { known: false, rates: /** @type {any} */ (null) };
   /** @type {Map<number, { ws: any, slot: any, key: string | null }>} */
   const sockets = new Map();
   /**
@@ -253,6 +257,8 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     slot.worker = worker;
     slot.bornAt = performance.now();
     slot.handed.clear();
+    // the rates go ahead of any join, so the worker's first roll is gated as the others' are
+    if (lootRatesPosted.known) enqueue(slot, LOOT_RATES, 0, lootRatesPosted.rates);
     // a worker is up once its loop stands and it has said so (roomWorker.js), not as soon as it is made
     slot.heard = false;
     worker.on('message', (m) => {
@@ -295,6 +301,15 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
   }, reportMs);
 
   return {
+    /**
+     * Posts the loot rates to every worker, and to every worker started after: each installs them before its next
+     * entry. Null takes them away. @param {import('../../src/systems/loot/lootLevelGate.js').LootRates | null} rates
+     */
+    lootRates(rates) {
+      lootRatesPosted.known = true;
+      lootRatesPosted.rates = rates;
+      for (const slot of slots) if (slot.worker) enqueue(slot, LOOT_RATES, 0, rates);
+    },
     /** A journey the judge let go for realm character `ci`: noted on its carries for its next join (vitalsCarry.js journeyed). */
     journeyed(ci, trip) {
       for (const [key, c] of carries) if (key.endsWith(`\n${ci}`)) journeyed(c, trip);

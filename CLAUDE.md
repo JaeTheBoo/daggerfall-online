@@ -35,8 +35,9 @@ Each is an owner's decision. A rule's name is its label in the bible.
   things work now; update a system's page when you change its behaviour. A comment says why, in 8 lines or fewer,
   with no ticket tag, date, quote or bible pointer. `tools/commentTagsBaseline.json` only goes down;
   `tools/commentSweep.mjs` takes history out folder by folder (`bible/01-Overview/Readability-Arc.md`).
-- **LOOT-GATE** (Dudey): never publish the levels, factors or chances in `src/systems/loot/lootLevelGate.js`. Say
-  only that Rare and Legendary gear is rarer early on and more common as a character grows.
+- **LOOT-GATE**: never publish the level gate's levels, factors or chances. They live in the account service's
+  `loot_rates` table, set on the staff page, and never in the repository: a test uses made-up rates
+  (`test/lootRates.mjs`). Say only that Rare and Legendary gear is rarer early on and more common as a character grows.
 - **Patch notes** go in the PR description under `## Patch notes: <title>`, written in STE. Use the `ste-notes`
   skill. Never commit a patch-notes file.
 - **Discord is code**: change the bot by changing `server-account/` and merging (see `server-account/CLAUDE.md`).

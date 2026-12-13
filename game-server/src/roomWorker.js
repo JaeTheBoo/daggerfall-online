@@ -11,7 +11,8 @@ import { levelSourceFor } from './levels.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave } from './seats.js';
 import { carryJoin, carryLeave } from './seatEvents.js';
-import { JOIN, FRAME, LEAVE, LAG, REREAD, PUPIL_LOST, DRAIN, WORD, SENT, LOG_LINES_PER_S } from './pool.js';
+import { JOIN, FRAME, LEAVE, LAG, REREAD, PUPIL_LOST, DRAIN, WORD, LOOT_RATES, SENT, LOG_LINES_PER_S } from './pool.js';
+import { setLootRates } from '../../src/systems/loot/lootLevelGate.js';
 import { seatWord } from './seatWords.js';
 import { rereadSeat } from './seatReread.js';
 import { noteLag } from './seatLag.js';
@@ -183,7 +184,7 @@ function drained() {
   parentPort.postMessage({ q: [], logs: [], drained: 1 });
 }
 
-const ENTRY_NAMES = { [JOIN]: 'join', [FRAME]: 'frame', [LEAVE]: 'leave', [LAG]: 'lag', [REREAD]: 'reread', [PUPIL_LOST]: 'pupil', [WORD]: 'word' };
+const ENTRY_NAMES = { [JOIN]: 'join', [FRAME]: 'frame', [LEAVE]: 'leave', [LAG]: 'lag', [REREAD]: 'reread', [PUPIL_LOST]: 'pupil', [WORD]: 'word', [LOOT_RATES]: 'loot rates' };
 
 parentPort.on('message', (q) => {
   for (let i = 0; i < q.length; i += 3) {
@@ -200,6 +201,7 @@ parentPort.on('message', (q) => {
       else if (kind === REREAD) rereadSeat(seats.get(id), q[i + 2], { seatOf, clock });
       else if (kind === PUPIL_LOST) pupilLost(seats.get(id));
       else if (kind === WORD) seatWord(rooms, seats.get(id), q[i + 2]);
+      else if (kind === LOOT_RATES) setLootRates(q[i + 2]);
       else if (kind === DRAIN) drained();
     } catch (e) {
       fault(ENTRY_NAMES[kind] ?? 'entry', `seat ${id}'s ${ENTRY_NAMES[kind] ?? 'entry'}`, e);
