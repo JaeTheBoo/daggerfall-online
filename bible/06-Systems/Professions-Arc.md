@@ -228,6 +228,10 @@ an outline, or both, by the Resource highlights setting.
 - `GATHER_SPAWNS` in the same file (`off`, `measure`, `on`) is `off`, and the staff page's Settings tab changes it on
   a box (`server-account/src/restartSettings.js`). Under `on` the service refuses every node of the day's, so a
   character with no home gathers nothing on the land.
+- A box goes to `on` through `measure`. Under `measure` each node of the day's logs `spawns: <player> took a day's
+  <kind>`. Under any mode a refused voucher logs `spawns: <player> voucher refused (<cause>) for a <kind> at <x>,<y>`,
+  the cause `none`, `unsigned`, `another roll` or `stale`. When the testers' harvests log neither line, the box goes to
+  `on`.
 
 ## Daggerfall Unity
 

@@ -362,7 +362,8 @@ at its start. A relay process whose homes are on with no judge to ask does not s
 
 **The account service's judge.** Where the account service runs on the box, `realm-stack.sh` writes its copy of
 `GS_JUDGE_KEY` into `account.env` from the relay's on every run, and names the judge's address in
-`ACCOUNT_JUDGE_URL`. `infra/accounts/run.mjs` binds `JUDGE` to that address, as it binds the settings door. At each
+`ACCOUNT_JUDGE_URL`. `infra/accounts/run.mjs` binds `JUDGE` to that address, as it binds the settings door, and so
+does the plain-Node host (`infra/accounts/node/host.mjs`) when the setting names one. At each
 harvest the service asks the judge what ground the node's pixel or dungeon stands on (`server-account/src/pixelGround.js`).
 An account service across the line (`VAULT_AT`) has no judge bound: there every harvest is worked at its ground's least
 worth, and every dungeon vein counts as unconfirmed.
@@ -833,6 +834,27 @@ shop sells, a made number past its spinner and an edit of an entry the book lack
 past the record, health past the count, cuts, deaths and would-be deaths, flags and fixes, and the leave line's other
 counts. Bots (`LoadBot`, `GsBot`) stand apart from testers, and `--json` keeps it all. The journal names no grant by
 character, and a malformed frame's close writes no line.
+
+### Play tests
+
+`tools/playFleet.mjs` plays bots as players do, through the account service, the relay and the game server. Each bot
+plays a persona's goals, and a share of the bots are cheaters who try one cheat at a time. `--local` stands the three
+services in a temporary folder with the beta's settings, the account service bound to the game server's judge as on a
+box. The run's file is judged at its end: honest refusals, cheats that got through, failed expectations, errors and
+timings.
+
+The gatherer registers its account, since a guest has no professions. It travels to a place in the Bay or past it,
+hears its home's roll of the pixel it stands in, and works that roll's nodes on the home's voucher. Each harvest must
+yield the material the page stood. Its cheats harvest with no voucher, a forged one, another pixel's, another half
+hour's, and a node of the day's. `--spawns` sets the local stack's `GATHER_SPAWNS` (the beta's `on` by default), and
+`--only` names the cheats a cheater tries:
+
+```sh
+node tools/playFleet.mjs --local --bots 8 --minutes 6 --cheats 0.5 --personas gatherer --spawns measure \
+  --only roll-no-voucher,roll-voucher-forged,roll-voucher-elsewhere,roll-later-half-hour,day-node
+```
+
+The beta signs players in through Discord alone, so these bots cannot play there.
 
 ## Open
 

@@ -14,7 +14,7 @@ export const OBJECTS_DIR = 'objects';
 /**
  * The settings. Every path resolves against the app's root. The names: ACCOUNT_PROCS, ACCOUNT_CONFIG, ACCOUNT_DATA,
  * ACCOUNT_RUN_DIR, ACCOUNT_ENV_FILE, ACCOUNT_PORT_BASE, ACCOUNT_CTL_PORT, ACCOUNT_BIND, ACCOUNTS_RELAY_URL,
- * ACCOUNT_CRONS (off), ACCOUNT_DB_SYNC (normal or full).
+ * ACCOUNT_JUDGE_URL (the game server's judge, none unless named), ACCOUNT_CRONS (off), ACCOUNT_DB_SYNC (normal or full).
  * @param {NodeJS.ProcessEnv} [env]
  */
 export function settingsOf(env = process.env) {
@@ -38,6 +38,7 @@ export function settingsOf(env = process.env) {
     portBase: Number(env.ACCOUNT_PORT_BASE || PORT_BASE),
     ctlPort: Number(env.ACCOUNT_CTL_PORT || CTL_BASE),
     relay: env.ACCOUNTS_RELAY_URL || null,
+    judge: env.ACCOUNT_JUDGE_URL || null,
     crons: env.ACCOUNT_CRONS !== 'off',
   };
 }

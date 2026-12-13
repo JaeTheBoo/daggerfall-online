@@ -1,7 +1,7 @@
 // A harvest of a character's own node (server-account/src/harvestSpawns.js): a node of a home's roll is taken only with
 // the home's voucher for that very roll, signed for this account's character a short while before the harvest, and it
-// rolls with the seed the service works out itself. GATHER_SPAWNS says what becomes of a node of the day's: `off` takes
-// it, `measure` takes it and logs it, `on` refuses it. In the Bay and past it.
+// rolls with the seed the service works out itself; a refused voucher's cause is logged. GATHER_SPAWNS says what becomes
+// of a node of the day's: `off` takes it, `measure` takes it and logs it, `on` refuses it. In the Bay and past it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -63,6 +63,21 @@ async function rolledVein(miner, pixel, ground, w = HALF_HOUR) {
   throw new Error('no telling vein');
 }
 
+/** What `body` answers and the spawn lines it logs. @param {() => Promise<any>} body */
+async function sayingWhat(body) {
+  const said = /** @type {string[]} */ ([]);
+  const log = console.log;
+  console.log = (/** @type {unknown[]} */ ...words) => {
+    const line = words.join(' ');
+    if (line.startsWith('spawns:')) said.push(line);
+  };
+  try {
+    return { answer: await body(), said };
+  } finally {
+    console.log = log;
+  }
+}
+
 /** The harvest of node `key` with voucher `v` (none when null). */
 const harvest = (/** @type {any} */ rig, /** @type {string} */ key, /** @type {string | null} */ v, /** @type {any} */ ground, /** @type {string} */ rid) =>
   rig.service.call('/v1/prof/harvest', {
@@ -85,23 +100,24 @@ for (const [where, pixel, ground] of PLACES) {
     assert.equal((await harvest(rig, next.key, vNext, ground, 'sp-000003')).status, 200, 'the next half hour\'s roll is its own nodes');
   }));
 
-  test(`spawn harvests ${where}: a node of a home's roll with no voucher, a stale one, another roll's, another character's or another account's is refused (mutants: spawn voucher)`, () => atNow(async () => {
+  test(`spawn harvests ${where}: a node of a home's roll with no voucher, a stale one, another roll's, another character's or another account's is refused, its cause logged (mutants: spawn voucher)`, () => atNow(async () => {
     const rig = await stand(ground);
     const { key } = await rolledVein(rig.miner, pixel, ground);
     const roll = { ...pixel, d: DAY, w: HALF_HOUR };
     const refusals = [
-      ['no voucher', null],
-      ['a stale one', await spawnVoucher(KEY, rig.miner.id, rig.miner.character, roll, NOW - 2 - SPAWN_VOUCH_LIFE_S - 1)],
-      ['the next pixel\'s', await spawnVoucher(KEY, rig.miner.id, rig.miner.character, { ...roll, x: pixel.x + 1 }, NOW - 30)],
-      ['another half hour\'s', await spawnVoucher(KEY, rig.miner.id, rig.miner.character, { ...roll, w: (HALF_HOUR + 1) % 48 }, NOW - 30)],
-      ['another character\'s', await spawnVoucher(KEY, rig.miner.id, 'r0123456789abcdef0123', roll, NOW - 30)],
-      ['another account\'s', await spawnVoucher(KEY, 'another-account', rig.miner.character, roll, NOW - 30)],
-      ['another key\'s', await spawnVoucher('another-vault-key', rig.miner.id, rig.miner.character, roll, NOW - 30)],
+      ['no voucher', null, 'none'],
+      ['a stale one', await spawnVoucher(KEY, rig.miner.id, rig.miner.character, roll, NOW - 2 - SPAWN_VOUCH_LIFE_S - 1), 'stale'],
+      ['the next pixel\'s', await spawnVoucher(KEY, rig.miner.id, rig.miner.character, { ...roll, x: pixel.x + 1 }, NOW - 30), 'another roll'],
+      ['another half hour\'s', await spawnVoucher(KEY, rig.miner.id, rig.miner.character, { ...roll, w: (HALF_HOUR + 1) % 48 }, NOW - 30), 'another roll'],
+      ['another character\'s', await spawnVoucher(KEY, rig.miner.id, 'r0123456789abcdef0123', roll, NOW - 30), 'unsigned'],
+      ['another account\'s', await spawnVoucher(KEY, 'another-account', rig.miner.character, roll, NOW - 30), 'unsigned'],
+      ['another key\'s', await spawnVoucher('another-vault-key', rig.miner.id, rig.miner.character, roll, NOW - 30), 'unsigned'],
     ];
     let n = 10;
-    for (const [what, v] of refusals) {
-      const answer = await harvest(rig, key, /** @type {string | null} */ (v), ground, `sp-0000${n++}`);
+    for (const [what, v, cause] of refusals) {
+      const { answer, said } = await sayingWhat(() => harvest(rig, key, /** @type {string | null} */ (v), ground, `sp-0000${n++}`));
       assert.deepEqual([answer.status, answer.body], [409, { error: 'prof-vouch' }], what);
+      assert.deepEqual(said, [`spawns: ${rig.miner.id} voucher refused (${cause}) for a vein at ${pixel.x},${pixel.y}`], `${what}: its cause logged`);
     }
     assert.equal(rig.raw.prepare('SELECT COUNT(*) AS n FROM node_harvests').get().n, 0, 'nothing taken');
     const fresh = await spawnVoucher(KEY, rig.miner.id, rig.miner.character, roll, NOW - 2 - SPAWN_VOUCH_LIFE_S);
@@ -113,17 +129,12 @@ test('spawn harvests: a node of the day\'s is taken under `off` and `measure`, l
   const [, pixel, ground] = PLACES[0];
   const dayKey = nodeKey({ kind: 'vein', ...pixel, day: DAY, slot: 0 });
   const said = /** @type {string[]} */ ([]);
-  const log = console.log;
-  console.log = (/** @type {unknown[]} */ ...words) => { said.push(words.join(' ')); };
-  try {
-    for (const [mode, status] of /** @type {const} */ ([[undefined, 200], ['off', 200], ['measure', 200], ['on', 409]])) {
-      const rig = await stand(ground, mode);
-      const answer = await harvest(rig, dayKey, null, ground, 'sp-000200');
-      assert.equal(answer.status, status, `${mode}: ${JSON.stringify(answer.body)}`);
-      if (status === 409) assert.deepEqual(answer.body, { error: 'prof-spawn' });
-    }
-  } finally {
-    console.log = log;
+  for (const [mode, status] of /** @type {const} */ ([[undefined, 200], ['off', 200], ['measure', 200], ['on', 409]])) {
+    const rig = await stand(ground, mode);
+    const { answer, said: lines } = await sayingWhat(() => harvest(rig, dayKey, null, ground, 'sp-000200'));
+    said.push(...lines);
+    assert.equal(answer.status, status, `${mode}: ${JSON.stringify(answer.body)}`);
+    if (status === 409) assert.deepEqual(answer.body, { error: 'prof-spawn' });
   }
   assert.equal(said.filter((line) => /^spawns: \S+ took a day's vein$/.test(line)).length, 1, 'one line, under measure alone');
   assert.deepEqual(['', 'off', 'measure', 'on', 'ON', 'yes'].map((mode) => spawnsModeOf({ GATHER_SPAWNS: mode })), ['off', 'off', 'measure', 'on', 'off', 'off']);

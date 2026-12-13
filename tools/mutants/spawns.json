@@ -175,8 +175,8 @@
   {
     "name": "SPAWNS-voucher-any-roll",
     "file": "server-account/src/harvestSpawns.js",
-    "old": "const same = told && told.x === node.x && told.y === node.y && told.d === node.day && told.w === node.w;",
-    "new": "const same = told;",
+    "old": "if (!sameRoll) return 'another roll';",
+    "new": "if (false) return 'another roll';",
     "tests": [
       "test/server/harvest_spawns.test.js"
     ],
@@ -185,12 +185,32 @@
   {
     "name": "SPAWNS-voucher-stale-taken",
     "file": "server-account/src/harvestSpawns.js",
-    "old": "if (!told || !same || !spawnVoucherFresh(told.t, at)) return { error: 'prof-vouch' };",
-    "new": "if (!told || !same) return { error: 'prof-vouch' };",
+    "old": "return spawnVoucherFresh(told.t, at) ? null : 'stale';",
+    "new": "return null;",
     "tests": [
       "test/server/harvest_spawns.test.js"
     ],
     "why": "an old voucher takes a roll the character left long ago"
+  },
+  {
+    "name": "SPAWNS-voucher-refusal-silent",
+    "file": "server-account/src/harvestSpawns.js",
+    "old": "console.log(`spawns: ${player.id} voucher refused (${fault}) for a ${node.kind} at ${node.x},${node.y}`);",
+    "new": "void fault;",
+    "tests": [
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "a refused voucher leaves no line, and a soak cannot tell an honest player's refusal from a cheat's"
+  },
+  {
+    "name": "SPAWNS-voucher-cause-unsigned-unsaid",
+    "file": "server-account/src/harvestSpawns.js",
+    "old": "return voucher === undefined || voucher === null ? 'none' : 'unsigned';",
+    "new": "return 'none';",
+    "tests": [
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "a voucher signed for another character is logged as none sent"
   },
   {
     "name": "SPAWNS-seed-of-the-day",

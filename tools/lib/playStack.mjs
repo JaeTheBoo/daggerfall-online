@@ -52,7 +52,7 @@ export const BETA_SETTINGS = Object.freeze({
     GS_CHARACTERS: 'load',
     GS_GRANT_AUDIENCE: 'beta',
   }),
-  accounts: Object.freeze({ HANDOVER: 'on', LOST_SPOILS: 'home' }),
+  accounts: Object.freeze({ HANDOVER: 'on', LOST_SPOILS: 'home', GATHER_SPAWNS: 'on' }),
 });
 
 /** The ports a stack at `base` takes: the account service's supervisor and its one process, the relay, the game server. */
@@ -78,7 +78,9 @@ export function localToml(toml, at) {
       at.accounts,
     )
     .replace(/https:\/\/(?:daggerfall-online\.mackcothran\.workers\.dev|beta-relay\.daggerfalljs\.dev)/g, at.relay)
-    .replace(/wss:\/\/beta-gs\.daggerfalljs\.dev/g, 'ws://127.0.0.1:1');
+    .replace(/wss:\/\/beta-gs\.daggerfalljs\.dev/g, 'ws://127.0.0.1:1')
+    // the pages a player is sent to for a Discord sign-in, which a local stack's guests never open
+    .replace(/https:\/\/(?:staff\.)?beta\.daggerfalljs\.dev/g, 'http://127.0.0.1:1');
   const left = text.split('\n').filter((l) => !/^\s*#/.test(l) && /workers\.dev|daggerfalljs\.dev/.test(l)).length;
   return { text, left };
 }
@@ -115,10 +117,18 @@ function answers(port, path) {
 /**
  * The stack, stood in `state`: answers its addresses, its build, the lines its servers printed (`lines`, each
  * `[ms, side, text]`, kept as they come and handed to `onLine`) and `stop()`. `build` is the commit the game server
- * plays (its page gate, GS_BUILD), `workers` its room workers.
- * @param {{ state: string, base: number, arena2: string, build: string, workers?: number, onLine?: (row: [number, string, string]) => void }} o
+ * plays (its page gate, GS_BUILD), `workers` its room workers, `spawns` the account service's GATHER_SPAWNS.
+ * @param {{ state: string, base: number, arena2: string, build: string, workers?: number, spawns?: string, onLine?: (row: [number, string, string]) => void }} o
  */
-export async function standStack({ state, base, arena2, build, workers = 2, onLine = () => {} }) {
+export async function standStack({
+  state,
+  base,
+  arena2,
+  build,
+  workers = 2,
+  spawns = BETA_SETTINGS.accounts.GATHER_SPAWNS,
+  onLine = () => {},
+}) {
   const P = stackPorts(base);
   mkdirSync(state, { recursive: true });
   const lines = /** @type {[number, string, string][]} */ ([]);
@@ -172,7 +182,10 @@ export async function standStack({ state, base, arena2, build, workers = 2, onLi
       GATE_PUBLIC_KEY: gate.pub,
       VAULT_KEY: vaultKey,
       GS_GRANT_PUBLIC_KEY: grant.pub,
+      // the judge the account service asks a harvest's ground of, as the box's account unit has it (realm-stack.sh)
+      GS_JUDGE_KEY: judgeKey,
       ...BETA_SETTINGS.accounts,
+      GATHER_SPAWNS: spawns,
     }),
     { mode: 0o600 },
   );
@@ -203,6 +216,7 @@ export async function standStack({ state, base, arena2, build, workers = 2, onLi
         ACCOUNT_PORT_BASE: String(P.accountBase),
         ACCOUNT_CTL_PORT: String(P.accountCtl),
         ACCOUNTS_RELAY_URL: at.relay,
+        ACCOUNT_JUDGE_URL: `http://127.0.0.1:${P.judge}`,
       },
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,
