@@ -63,18 +63,22 @@ ${P} .px-menu[data-level="offline"] .px-page-games .px-pagenote { color: ${CALM_
    stands. A phone's plaques wrap in a row rather than stand four high. */
 .px-home:not(.px-over)[style*="--px-foot-h"] > .px-stage:not(.px-acctstage) { height: calc(100% - var(--px-foot-h)); padding-bottom: 12px; }
 @media (max-width: 480px), (max-height: 560px) {
-  /* one centred flow of plaques, 8px between two frames that each reach 6px past their plaque. The doors' band over the
-     foot is short here, so the foot's top keeps only the frames' 6px, and the build line, which has no frame, stands
-     8px clear of the frames over it. */
+  /* one centred row of plaques - Patch Notes, Settings and More - 8px between two frames that each reach 6px past their
+     plaque, the foot's top keeping only the frames' 6px. More's list, over the doors, holds the other pages and the
+     build line (footMore.js), so the doors keep their band between the mark and the foot. The open list stands over
+     the top corners' plaques too (z-index 4 and 5): on a phone on its side it reaches up to Sign In. */
   .px-home:not(.px-over) .px-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px; padding-top: 6px; }
   .px-home:not(.px-over) .px-footpages, .px-home:not(.px-over) .px-footreads { display: contents; }
   .px-home:not(.px-over) .px-footright, .px-home:not(.px-over) .px-footleft { display: contents; }
-  .px-home:not(.px-over) .px-foot .px-build { order: 9; flex-basis: 100%; margin-top: -6px; text-align: center; }
-}
-/* a short, wide screen: the build line ends the last row of plaques where it fits, rather than take a row of its own
-   out of the doors' band */
-@media (min-width: 481px) and (max-height: 560px) {
-  .px-home:not(.px-over) .px-foot .px-build { flex-basis: auto; margin-top: 0; }
+  .px-home:not(.px-over) .px-foot .px-folds, .px-home:not(.px-over) .px-foot .px-build { display: none; }
+  .px-home:not(.px-over) .px-foot .px-footmore { display: block; }
+  .px-home:not(.px-over) .px-foot .px-footmorelist:not([hidden]) { display: flex; flex-direction: column; position: absolute;
+    right: 16px; bottom: calc(100% + 2px); z-index: 6; min-width: 210px; max-height: calc(100dvh - var(--px-foot-h, 62px) - 24px);
+    overflow-y: auto; padding: 6px 4px; pointer-events: auto; }
+  .px-home:not(.px-over) .px-footmorerow { font: inherit; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: inherit; background: none; border: 0; min-height: 44px; padding: 0 12px; text-align: left; cursor: pointer; }
+  .px-home:not(.px-over) .px-footmorebuild { font-size: 11px; letter-spacing: 0.12em; opacity: 0.75; padding: 8px 12px 2px;
+    margin-top: 4px; border-top: 1px solid currentColor; }
 }
 @media (max-width: 480px) {
   .px-home:not(.px-over) .px-foot .px-about { font-size: 13px; letter-spacing: 0.06em; padding: 6px 10px; }

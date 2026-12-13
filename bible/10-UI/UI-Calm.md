@@ -16,8 +16,10 @@ double click counts once (`doorBtn`). Daggerfall Online Grimoire writes the two 
 **The foot** (`appendPxFoot`). Settings, Overhauls and Replacements (`HOME_LINKS`) are plaques in the foot's right
 box, over a row of Screenshots and About. Tutorials and **Patch Notes** (`10-UI/Changelog-Window.md`) stand at the
 left, over the build line, level with Screenshots and About. Every plaque stands 14px clear of the next, frame to
-frame. A phone's foot is one centred flow, 8px between frames, with the build line 8px under them; on a short, wide
-screen the build line ends the last row. The doors then fit between the mark and the foot.
+frame. A phone's foot, upright or on its side, is one centred row, 8px between frames: Patch Notes, Settings and
+**More** (`src/ui/enhanced/footMore.js` `foldFootPlaques`). More opens a framed list over the doors with the other
+pages and the build line. A row opens its page; More again, a press outside or Escape shuts the list. The doors then
+fit between the mark and the foot.
 
 **Character creation** (`src/ui/enhanced/enhancedChargen.js`). Classes stand under Magic, Stealth and Combat
 (`CLASS_WAYS`, found by the career's key, not its shown name), each row naming its two leading attributes
