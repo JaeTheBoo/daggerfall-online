@@ -598,6 +598,31 @@ test('cell, both ends: a take from where the server holds the player too far is 
   seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
 });
 
+test('cell, both ends: a held foe’s body lies where the page laid its corpse, so a take beside the corpse is granted though the server felled the foe out of reach', { skip }, async (t) => {
+  const { J, room, rat, canon, me, take, claims, loot } = await fallen(t);
+  for (let k = 0; k < 20 && !rat.corpseMarker; k++) await settle(5);
+  assert.ok(rat.corpseMarker, 'the page laid the corpse');
+  const box = room.foes.loot.boxes.get(canon);
+  const felled = [...box.holder.pos];
+  // the foe ran on before its page heard of its death: its corpse lies 4 m past where the server felled it
+  const RAN_ON_M = 4;
+  rat.corpseMarker.pos = [rat.corpseMarker.pos[0] + RAN_ON_M, rat.corpseMarker.pos[1], rat.corpseMarker.pos[2]];
+  J.frame(250);
+  J.frame(250);
+  const across = Math.hypot(box.holder.pos[0] - felled[0], box.holder.pos[2] - felled[2]);
+  assert.ok(Math.abs(across - RAN_ON_M) < 0.05, `the server lays the body where the page did: ${across} m from where it fell\n${J.lines.join('\n')}`);
+  // the player stands 2 m past the corpse: in its reach, and out of reach of where the server felled the foe
+  J.motor.spawn(me[0] + 0.8 + RAN_ON_M + 2, me[1], me[2]);
+  for (let i = 0; i < 4; i++) J.frame(300);
+  assert.ok(take((it) => it.name === 'Dagger'));
+  const claim = claims().at(-1).w.q[0].id;
+  J.frame(100);
+  J.frame(100);
+  assert.equal(loot().flatMap((f) => f.n ?? []).find(([id]) => id === claim), undefined, J.lines.join('\n'));
+  assert.ok(J.pe.items.find((it) => it.name === 'Dagger')?.uid, 'granted into the pack');
+  seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
+});
+
 const OTHER = 'mac-0002';
 const copy = (v) => JSON.parse(JSON.stringify(v));
 /** The relay as one player's pool sees it, with the other player beside it: each hit the pool says is kept in `hits`. */

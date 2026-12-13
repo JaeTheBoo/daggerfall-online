@@ -21,7 +21,7 @@ import { roomAccepted, RoomTable } from '../../game-server/src/rooms.js';
 import { seatPlayer, seatFrame, seatLeave } from '../../game-server/src/seats.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { FieldBody, FIELD_SLACK_M, fieldMps } from '../../game-server/src/fieldBody.js';
-import { LED_STAND_M, LED_PACE_MPS, LED_SLACK_M, LED_REACH_M, LED_SWING_S, LED_FIGHT_MS, LED_CLOCK_REACH_M, LED_MELEE_MS, LED_CLOCK_GRACE_MS, HELD_SWING_MODES, ledSlowestMs, ledFights } from '../../game-server/src/ledFoes.js';
+import { LED_STAND_M, LED_PACE_MPS, LED_SLACK_M, LED_REACH_M, LED_SWING_S, LED_FIGHT_MS, LED_CLOCK_REACH_M, LED_MELEE_MS, LED_CLOCK_GRACE_MS, LED_DEATH_HEARD_MS, HELD_SWING_MODES, ledSlowestMs, ledFights } from '../../game-server/src/ledFoes.js';
 import { heldSwingsFromEnv } from '../../game-server/src/gameServer.js';
 import { resetMeleeTimer } from '../../src/characters/enemy/enemyAttack.js';
 import { ROUND_MS } from '../../game-server/src/spells.js';
@@ -168,6 +168,40 @@ test('led foes: only its asker moves a led foe, at a foe\'s pace, and its blow i
   assert.equal(foes.swing(seat, { i: calm.i }, 9500)?.t, 'harm');
   assert.equal(calm.ai.isHostile, true);
   assert.equal(foes.swing(seat, { i: 77 }, 9500), null);
+});
+
+test("led foes: a dead foe's row lays its body where its page laid the corpse, its asker's alone, and no farther from where it fell than its pace allows", { skip }, async () => {
+  const lines = [];
+  const foes = new RoomFoes({ level: fieldLevel(files, CELL), log: (line) => lines.push(line) });
+  await foes.stand(5);
+  const seat = seatAt(HERE);
+  const other = seatAt([HERE[0] + 2, HERE[1], HERE[2]], 'acct-2');
+  const spot = [HERE[0] + 1, HERE[1], HERE[2]];
+  const foe = await foes.askStand(seat, ask(1, spot), 1000).stood;
+  foes.ledMoved(seat, [{ i: 1, p: [...spot], y: 0 }], 1000);
+  foe.entity.health = 0.001;
+  for (let t = 1100; !foe.dead && t < 60_000; t += 100) foes.hit(seat, { i: 1, kind: 'melee', dmg: 0, xs: true }, t);
+  assert.equal(foe.dead, true);
+  const box = foes.loot.boxes.get('enc:1');
+  /** Whether the body lies at `feet`: the same ground across, and on the floor probe a cell lifts it to. */
+  const liesAt = (feet) => Math.hypot(box.holder.pos[0] - feet[0], box.holder.pos[2] - feet[2]) < 1e-6 && Math.abs(box.holder.pos[1] - feet[1]) <= 0.1 + 1e-6;
+  assert.ok(liesAt(spot), `the body lies where the server last heard the foe stood: ${box.holder.pos}`);
+  // another account's row lays nothing
+  const ranOn = [HERE[0] + 5, HERE[1], HERE[2]];
+  assert.equal(foes.ledMoved(other, [{ i: 1, p: [...ranOn], y: 0 }], foe.killedMs + 300), 0);
+  assert.ok(liesAt(spot), String(box.holder.pos));
+  // its asker's lays it where the page laid the corpse: the foe ran on before its page heard of the death
+  assert.equal(foes.ledMoved(seat, [{ i: 1, p: [...ranOn], y: 0 }], foe.killedMs + 300), 1);
+  assert.ok(liesAt(ranOn), String(box.holder.pos));
+  assert.deepEqual([...foe.ai.feet], ranOn, 'and the foe lies there too');
+  // a place past the foe's pace is cut to it, measured from where the foe fell and not from the last place told
+  const most = (LED_PACE_MPS * (foe.killedMs - foe.ledAt + LED_DEATH_HEARD_MS)) / 1000 + LED_SLACK_M;
+  foes.ledMoved(seat, [{ i: 1, p: [HERE[0] + 500, HERE[1], HERE[2]], y: 0 }], foe.killedMs + 400);
+  assert.ok(Math.abs(box.holder.pos[0] - (spot[0] + most)) < 1e-6, `${box.holder.pos[0] - spot[0]} m, not ${most}`);
+  assert.ok(lines.some((line) => /^led: acct-1 in world:12,27 laid the body of 1 499\.0 m from where it fell, past/.test(line)), lines.join('\n'));
+  // a later word inside the pace lays it again, as a corpse that settles on the page
+  assert.equal(foes.ledMoved(seat, [{ i: 1, p: [...ranOn], y: 0 }], foe.killedMs + 900), 1);
+  assert.ok(liesAt(ranOn), String(box.holder.pos));
 });
 
 test('field: a seat in a cell is welcomed as led, stands where its page says, and its frames reach the room\'s led foes', { skip }, async () => {
