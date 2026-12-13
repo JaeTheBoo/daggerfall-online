@@ -11,8 +11,8 @@ export const BLOW_TOPS = Object.freeze({ sigil: 12, sets: 200, loot: 240, firmam
 export const GUARD_TOPS = Object.freeze({ loot: 55, sets: 50, firmament: 15, martial: 30, arcane: 20 });
 /** A blow is at most this many times what its powers were handed (x119.95; x43.18 before WEAPON-GEAR). */
 export const BLOW_MOST = Object.values(BLOW_TOPS).reduce((k, p) => k * (1 + p / 100), 1);
-/** A hurt keeps at least this share of what reached the guards (10.71%). Points (Bulwark, a ward, a Shield's pool), a
- *  hit capped by health (Unyielding) and a blow turned aside whole are no share, and stand outside it. */
+/** A hurt keeps at least this share of what reached the guards (10.71%). Points (Bulwark, a ward, a Shield's pool) and
+ *  a blow turned aside whole are no share, and stand outside it. */
 export const GUARD_LEAST = Object.values(GUARD_TOPS).reduce((k, p) => k * (1 - p / 100), 1);
 /** Rounding's slack: a product taken in another order differs in its last bits, and that is no stacking. */
 const SLACK = 1e-6;

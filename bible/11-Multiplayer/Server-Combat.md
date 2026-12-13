@@ -586,7 +586,7 @@ the client's clock against the server's.
 
 - **An evasion** stands only where the seed's roll for its registry is under the record's chance.
 - **A registry's guards** keep at most their share of the blow, never past the registry's top (`GUARD_TOPS`), with
-  `GUARD_CARRY` for the door's rounding. The loot's points are whole: Bulwark's, and Unyielding's cap. Hex and Bedrock
+  `GUARD_CARRY` for the door's rounding. The loot's points are whole: Bulwark's. Hex and Bedrock
   read the blows the count kept. The Last Stand and Hold the Line read the count before the blow, with
   `GUARD_LINE_SLACK`.
 - **A whole blow** turns by Dawnward once its charges came, or by the Raven on its roll. Iron Hide's ward rises on a
@@ -603,7 +603,7 @@ or claimed already. It is counted, the first is logged, and the leave line names
 **A spell's claims.** A foe's spell the server landed is no blow of the struck tail's, so the page marks its hurt
 (`withServedHurt`, from `landServed` and `roundServed`) and the door traces it as it traces a blow. The count marks
 the blow a spell's (`blow.spell`), and `allow` holds its claims to what the door asks of any hurt: the loot's Last
-Stand and Unyielding; the sets' Unbroken, Hold the Line, Iron Hide's ward and the Reprieve's points; a Shield; a
+Stand; the sets' Unbroken, Hold the Line, Iron Hide's ward and the Reprieve's points; a Shield; a
 death save and the mercy. An evasion, Hex, Bedrock, Bulwark, Dawnward, the Raven, Gearward and the paths' lighter
 blows answer a foe's blow alone, and a spell raises no Reprieve. The server sees only the most a Shield's cast
 could roll, so it cannot count the pool itself: the claim says what the pool kept.
@@ -629,7 +629,8 @@ a foe's spell lands on the client alone.
 - a death save's heal;
 - a rest (A rest, below).
 
-The credit holds at most the maximum. A credit paid and not spent in `PVP_VITALS.creditMs` lapses to the bank.
+The credit holds at most the maximum. A credit paid and not spent in `PVP_VITALS.creditMs` lapses to the bank. A
+report at no health is a death and never a rise, however far under 0 the killing blow took the count.
 
 **The bank** is all that a client which keeps nothing off its blows may ignore: a quarter of its maximum once, then a
 thousandth of it a second. That is 0.1 health a second at 100 health and 0.3 at 300, and the bank refills in about
@@ -812,6 +813,15 @@ save may keep it, so the server credits it at its most. A shaft and another weap
 the vampiric enchantment that strikes (`VampiricEffect`, WhenStrikes) heals its wielder the damage the blow dealt.
 The page rolled no blow on the server's foe, so its own enchantment never ran: the server credits the heal and
 sends it in a `gain` frame (`healSent`), which the page lands on its player.
+
+**Titan's Mending.** While the server counts a seat's health, Titanheart's power is the server's alone
+(`game-server/src/seatMending.js`; the rule is `src/systems/loot/titansMending.js`). Each report judges the blows its
+word covers for the first time, after what their claims gave back. A blow that left the seat standing and took the
+power's share of its health wakes the power once it has recovered. A foe's spell and a blow a death save turned wake
+nothing. The recovery runs on the server's clock. Each round falls due a magic round after the last, and the room's
+step credits its heal and sends it in a `gain` frame with `mr`, the round's number. The page lands it and says the
+first round. While a server counts its health (`src/net/gsHealthCounted.js`) the page never wakes or heals for the
+power, so a client cannot wake it, speed it up or repeat it. Offline, `lootPowers.js` runs it.
 
 **A held foe’s spell drunk.** The page lands a held foe’s spell on its own player and rolls the absorption. When its
 Spell Absorption drinks a spell of a held foe it leads, it sends `fcast` with `ab`, and with the held foes the

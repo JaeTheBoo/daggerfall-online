@@ -33,6 +33,10 @@ import { createPlayerMagic } from '../../src/scenes/hostMagic.js';
 import { setServedCasts, servedCasts } from '../../src/systems/servedCasts.js';
 import { createGsMagicHost } from '../../src/scenes/gsMagicHost.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';
+import { poolBookOf } from '../../game-server/src/poolCount.js';
+import { MENDING_ROUND_MS } from '../../game-server/src/seatMending.js';
+import { setPlayerDoor } from '../../src/systems/playerDoor.js';
+import { powerOf } from '../../src/systems/loot/lootRarity.js';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { WebSocket } from 'ws';
 
@@ -108,9 +112,6 @@ test('guards: each registry\'s share is held to its power on the blow, with the 
   const bulwark = bookOf({ loot: { bulwark: 5 } });
   assert.equal(allow(G, bulwark, blowOf(), [[GUARD.loot, 5]], []).kept, 5);
   assert.equal(allow(G, bulwark, blowOf(), [[GUARD.loot, 12]], []).kept, 5, 'its points are whole: no carry');
-  const titan = bookOf({ loot: { cap: 25 } });
-  assert.equal(allow(G, titan, blowOf({ raw: 40, d: 40 }), [[GUARD.loot, 15]], []).kept, 15, 'Unyielding: no blow past 25 of 100');
-  assert.equal(allow(G, titan, blowOf({ raw: 40, d: 40 }), [[GUARD.loot, 30]], []).kept, 15);
   const last = bookOf({ loot: { last: { below: 25, less: 25 } } });
   assert.equal(allow(G, last, blowOf({ hp: 80 }), [[GUARD.loot, 5]], []).kept, 0, 'the Last Stand above its line');
   assert.equal(allow(G, last, blowOf({ hp: 20 }), [[GUARD.loot, 5]], []).kept, 5, 'and under it');
@@ -332,11 +333,15 @@ async function hero({ martial = null, arcane = null, gear = [] } = {}) {
 }
 const EVADER = { martial: 'bladedancer', arcane: 'seer', gear: ['ravens-wings', 'wall-of-daggerfall', 'amulet-of-the-nine', 'titanheart'] };
 
-/** A room counting the seat of `sheet` under enforce, the client host of `p` beside it, and one blow's round trip. */
-function table(p, sheet) {
+/**
+ * A room counting the seat of `sheet` under enforce, with the bank `bank` (BANK_MODES, its default unless given), the
+ * client hosts of `p` beside it, and one blow's round trip. The room steps and the client lands the server's `gain`
+ * frames before each report, as a running game does.
+ */
+function table(p, sheet, { bank } = {}) {
   const lines = [];
   const room = { log: (l) => lines.push(l), key: 'dungeon:test', nowMs: 0, foes: [{ dead: false, ai: { isHostile: true, feet: [1, 0, 0] } }], rest: new Map(), bodies: [] };
-  room.vitals = new RoomVitals(room, { mode: 'enforce' });
+  room.vitals = new RoomVitals(room, { mode: 'enforce', bank });
   const down = [];
   const seat = { account: 'acct-h', ci: 'r1', name: 'Hero', rid: 'relay0001', sheet, sheetFrom: 'record', level: sheet.level, sent: down, send: (f) => down.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
   room.vitals.join(seat, { vt: true, signed: sheet.level }, 0);
@@ -344,11 +349,17 @@ function table(p, sheet) {
   const up = [];
   const host = createGsVitalsHost({ mode: 'dungeon' }, { live: () => true, send: (f) => up.push(f) > 0, entity: p, now: () => clock, timers: { setTimeout: () => 1, clearTimeout() {} } });
   host.welcome(true);
+  const magic = createGsMagicHost({ mode: 'dungeon' }, { live: () => true, send: () => true, entity: p });
+  setPlayerDoor({ foes: () => [], feet: () => [0, 0, 0], hurtFoe() {}, castOnPlayer() {}, player: () => p, restore: (health) => void (p.health = Math.min(p.maxHealth, p.health + health)) });
+  let landed = 0;
   const foe = { i: 0, entity: {} };
   const attacker = { name: 'an orc' };
   /** Sends whatever the client has to say at `t`, and the server reads it. */
   const report = (t) => {
     clock = t;
+    room.vitals.step(t);
+    for (const frame of down.slice(landed)) if (frame.t === 'gain') magic.gain(frame);
+    landed = down.length;
     const before = up.length;
     host.pump(t);
     for (const f of up.slice(before)) room.vitals.report(seat, readGsVit(f), t);
@@ -367,10 +378,10 @@ function table(p, sheet) {
   return { room, seat, host, lines, down, up, blow, report };
 }
 
-test('vitals: an honest client\'s own door - the Raven, Foresight, Dancer\'s Step, Bulwark, Unyielding, Divine Grace - with heals and a rest, is never cut', { skip }, async () => {
+test('vitals: an honest client\'s own door - the Raven, Foresight, Dancer\'s Step, Bulwark, Divine Grace, Titan\'s Mending - with heals and a rest, is never cut', { skip }, async () => {
   const { p, sheet } = await hero(EVADER);
   const book = guardBookOf(sheet);
-  assert.deepEqual([[...book.evaders.keys()], book.loot.raven, book.loot.bulwark, book.loot.cap, book.saves[GUARD.loot].length], [[GUARD.martial, GUARD.arcane], 15, 5, 25, 1], 'the record the server restored holds the evaders and the guards');
+  assert.deepEqual([[...book.evaders.keys()], book.loot.raven, book.loot.bulwark, poolBookOf(sheet).mend?.kind, book.saves[GUARD.loot].length], [[GUARD.martial, GUARD.arcane], 15, 5, 'mending', 1], 'the record the server restored holds the evaders, the guards and the mending');
   const T = table(p, sheet);
   const HEAL = { name: 'Heal', element: 4, rangeType: 0, custom: true, effects: [{ type: 10, subType: 8, durationBase: 0, durationMod: 0, durationPerLevel: 1, chanceBase: 100, chanceMod: 0, chancePerLevel: 1, magnitudeBaseLow: 10, magnitudeBaseHigh: 10, magnitudeLevelBase: 0, magnitudeLevelHigh: 0, magnitudePerLevel: 1 }] };
   _resetLootPowersForTests();
@@ -449,6 +460,48 @@ test('vitals: a client that ignores its damage and claims every guard dies about
   assert.ok(mean('evaderCheat') <= mean('evader') * 1.25 + 2, `the evader: the cheat lasts about as long as its honest self, the bank's blows more - ${said}`);
   test.diagnostic?.(said);
   console.log(`time to death, ${dmg} a blow at ${evader.p.maxHealth} health: ${said}`);
+});
+
+test('vitals: Titan\'s Mending runs on the server\'s count - a foe\'s hit of 30% sends two heals of 15% a magic round apart, which the honest page lands uncut, then recovers 30 s; a page that heals itself for it is cut', { skip }, async () => {
+  const { p, sheet } = await hero({ gear: ['titanheart'] });
+  const power = powerOf('titanheart');
+  const max = p.maxHealth;
+  const each = Math.ceil((max * power.heal) / power.rounds / 100);
+  const hit = Math.ceil((max * power.hit) / 100);
+  const gains = (T) => T.down.filter((frame) => frame.t === 'gain');
+  const cuts = (T) => T.down.filter((frame) => frame.c > 0);
+  _resetLootPowersForTests();
+  const honest = table(p, sheet, { bank: 'off' });
+  honest.report(0);
+  honest.blow(hit - 1, 1000);
+  honest.report(1000 + 2 * MENDING_ROUND_MS);
+  assert.deepEqual(gains(honest), [], 'a hit under its share wakes nothing');
+  honest.blow(hit, 20_000);
+  const woke = 20_050;
+  assert.equal(p.health, max - 2 * hit + 1, 'the page heals nothing for it while the server counts its health');
+  honest.report(woke + MENDING_ROUND_MS - 1);
+  assert.deepEqual(gains(honest), [], 'nothing before a magic round');
+  honest.report(woke + MENDING_ROUND_MS);
+  honest.report(woke + 2 * MENDING_ROUND_MS);
+  assert.deepEqual(gains(honest), [{ t: 'gain', h: each, mr: 1 }, { t: 'gain', h: each, mr: 2 }], 'two rounds, a magic round apart');
+  assert.deepEqual([p.health, honest.seat.vitals.hp], [max - 2 * hit + 1 + 2 * each, max - 2 * hit + 1 + 2 * each], 'the page landed both, and the server counted them');
+  honest.blow(hit, woke + 29_000);
+  honest.report(woke + 29_000 + 3 * MENDING_ROUND_MS);
+  assert.equal(gains(honest).length, 2, 'recovering for 30 s after it woke');
+  honest.blow(hit, woke + 30_000);
+  honest.report(woke + 30_050 + 2 * MENDING_ROUND_MS);
+  assert.equal(gains(honest).length, 4, 'then it wakes again');
+  assert.deepEqual(cuts(honest), [], `no cut: ${honest.lines.join(' | ')}`);
+  _resetLootPowersForTests();
+  p.health = max;
+  const cheat = table(p, sheet, { bank: 'off' });
+  cheat.report(0);
+  cheat.blow(hit, 1000);
+  p.health += 2 * each;
+  cheat.report(1050 + GS_VIT_REPORT_MS);
+  assert.ok(cuts(cheat).length > 0, `a page that heals itself for it at once is cut: ${cheat.lines.join(' | ')}`);
+  cheat.report(1050 + 2 * MENDING_ROUND_MS);
+  assert.ok(cheat.seat.vitals.hp <= max - hit + 2 * each, 'and the count gains no more than the honest page\'s');
 });
 
 test('gs vitals host: a report goes out from a timer when the frame loop sleeps, so a background tab answers inside VIT_ACK_MS', () => {

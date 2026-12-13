@@ -25,7 +25,7 @@ wearing.
   - The guards (`GUARD_TOPS`): loot 55% off, sets 50%, Firmament 15%, martial path 30%, arcane path 20%; together a
     hurt keeps at least `GUARD_LEAST` (about 10.7%) of what reached the guards.
 - **Outside the products**, each held by its own record: flat numbers, pools of points, blows turned aside whole,
-  caps by health, death saves and second blows.
+  heals after a hit, death saves and second blows.
 - **Going sideways costs less** (SET-CATCHUP). A set piece below the highest stage that set has reached for this
   character drinks `CATCH_UP_MULT` (3) times the Renown XP until it reaches that stage
   (`src/systems/sigil/setReach.js`); the set's card says so.
@@ -45,6 +45,10 @@ wearing.
   or rung moves.
 - The Realm Defender's Meridia's Preservation: +20% maximum health (maxHealth 20, a new role; the owner approved it).
   Its other numbers, and Retribution's Call's +8 fire a hit, sit at or under today's tops. No line, band or rung moves.
+- Titanheart's Titan's Mending, in place of Unyielding's cap of 25% of maximum health a hit: an enemy hit of 30% of
+  maximum health or more heals 30% over two magic rounds, then recovers 30 s (hitTrigger 30, a new role; the owner
+  approved these numbers). Its heal, rounds and recovery sit at or under today's tops. The cap's role, hitCap, leaves
+  the measure. No line, band or rung moves.
 
 ## Code and tests
 

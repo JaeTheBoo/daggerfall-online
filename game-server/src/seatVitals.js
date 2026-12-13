@@ -43,6 +43,7 @@ import { placeGift } from './placeUses.js';
 import { notePast, takeGifts } from './judgedGifts.js';
 import { tell, measureOn } from './measure.js';
 import { noteSeatStruck, noteGuarded, noteSeatDied, noteSeatRose, noteHealthRegained, noteHealed, noteUsed, noteItemUsed, noteSpent } from './balanceLog.js';
+import { SeatMending } from './seatMending.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -212,6 +213,8 @@ export class RoomVitals {
     this.pending = new Set();
     /** The counts with item uses that wait for their record read again (_usedWaits), run each tick. */
     this.waiting = new Set();
+    /** Titan's Mending, run on the counts by the server alone. */
+    this.mending = new SeatMending();
   }
 
   /** Whether the room holds a seat out of the fight: dead under enforce, or seated without a count. */
@@ -495,9 +498,24 @@ export class RoomVitals {
     this.pending.add(L);
   }
 
-  /** One tick: each count at 0 whose client has not answered in VIT_ACK_MS is a death. Nothing else is stepped. */
+  /** One tick: each count at 0 whose client has not answered in VIT_ACK_MS is a death, then each round of Titan's
+   *  Mending that fell due heals. Nothing else is stepped. */
   step(nowMs) {
     for (const L of this.pending) if (nowMs - L.lethalAt >= VIT_ACK_MS) this._die(L, nowMs, 'no word', false);
+    for (const { ledger, heal, round } of this.mending.due(nowMs)) this._mended(ledger, heal, round, nowMs);
+  }
+
+  /** A round of Titan's Mending due on count `L`: its heal credited and sent, while its seat stands in the room. */
+  _mended(L, heal, round, nowMs) {
+    const seat = L.seat;
+    if (!seat || seat.left === true || L.dead || !(L.hp > 0)) return this.mending.drop(L);
+    this.healSent(seat, heal, nowMs, 'mending', { mr: round });
+  }
+
+  /** The report's word `w` covers new blows: the server judges its own Titan's Mending on them (seatMending.js). */
+  _mendingJudged(L, seat, w, nowMs) {
+    const power = this._poolBook(L, seat).mend;
+    if (power) this.mending.judge(L, power, w, nowMs);
   }
 
   /**
@@ -690,7 +708,9 @@ export class RoomVitals {
     // A count's first report after a join rises no higher than the join allows: the record's maximum, or half after a death.
     const cap = L.heard ? L.cap : Math.min(L.cap, L.joinCap);
     L.heard = true;
-    const want = vit.h + unseen - L.owed;
+    // a page that says it died rose nowhere, however far under 0 the killing blow took the count
+    const told = vit.h + unseen - L.owed;
+    const want = vit.h > 0 ? told : Math.min(told, L.hp);
     let held = want;
     if (want > L.hp) {
       const rise = want - L.hp;
@@ -704,6 +724,7 @@ export class RoomVitals {
     L.was = L.hp;
     L.hp = this.enforce ? held : want;
     if (L.hp > L.was) noteHealthRegained(seat, L.hp - L.was);
+    this._mendingJudged(L, seat, w, nowMs);
     return this._settle(L, vit, w, held, nowMs);
   }
 
@@ -731,6 +752,8 @@ export class RoomVitals {
       const back = Math.min(kept, blow.d);
       const after = blow.hp - blow.d + back;
       const raised = to != null && after < to ? to - after : 0;
+      // what the blow truly took and whether a save turned it, for Titan's Mending's judgement of it (seatMending.js)
+      [blow.back, blow.raised] = [back, raised];
       L.hp += back + raised;
       noteGuarded(blow, { steps, back, raised });
       this._credit(L, heal, nowMs);
@@ -1158,13 +1181,14 @@ export class RoomVitals {
   /**
    * Health the server's own landing gave the seat, `n`: credited once, and sent to its page in a `gain` frame, which
    * the page lands on its player (scenes/gsMagicHost.js gain). A seat out of the fight is sent none.
-   * @param {any} seat @param {number} n @param {number} [nowMs]
+   * @param {any} seat @param {number} n @param {number} [nowMs] @param {string} [cause] the heal's name in the balance log
+   * @param {{ mr?: number } | null} [said] what else the frame says: `mr`, the round of Titan's Mending it is
    */
-  healSent(seat, n, nowMs = this.room.nowMs, cause = 'server landing') {
+  healSent(seat, n, nowMs = this.room.nowMs, cause = 'server landing', said = null) {
     const h = Math.min(GS_GAIN_MAX, Math.round(n));
     if (!(h > 0) || this.out(seat)) return;
     this.heal(seat, h, nowMs, cause);
-    seat.send?.({ t: 'gain', h });
+    seat.send?.({ t: 'gain', h, ...said });
   }
 
   /**

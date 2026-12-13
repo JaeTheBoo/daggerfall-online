@@ -697,6 +697,8 @@ export const GS_CARRIED_EFFECTS_MAX = 3;
 const CARRIED_NUMBER_MAX = 0xffff;
 /** The most a `gain` frame gives back: past any Transfer's caster half. */
 export const GS_GAIN_MAX = 1_000_000;
+/** The highest round of Titan's Mending a `gain` frame may name: past the power's own rounds, so a record may grow them. */
+export const GS_MENDING_ROUND_MAX = 8;
 /** What a foe's spell leaves on a seat that its page is told of: the code a frame carries, by the effect's kind. */
 export const GS_LINGER = Object.freeze({ paralyze: 1, silenced: 2, continuousDamageFatigue: 3 });
 /** The bits of a landed spell's word (`sv.o`), for the line the page says. `held`: the seat is paralysed. */
@@ -859,16 +861,17 @@ export const GS_RIDERS = Object.freeze(['battlemage', 'trickster', 'shadowcaster
 /**
  * A `gain` frame as the client takes it: what this player's spell gave back, or a vampiric blade's blow healed, `h`
  * health, `f` fatigue and `m` magicka, and `r` the path whose rider lands its bundle on this player, `rn` its
- * magnitude. Null for anything malformed.
- * @returns {{ h: number, f: number, m: number, r: string|null, rn: number }|null}
+ * magnitude. `mr` names the round of Titan's Mending whose heal `h` is (0 for none). Null for anything malformed.
+ * @returns {{ h: number, f: number, m: number, r: string|null, rn: number, mr: number }|null}
  */
 export function readGsGain(/** @type {any} */ frame) {
   const amount = (/** @type {unknown} */ value) => value == null || (count(value) && /** @type {number} */ (value) <= GS_GAIN_MAX);
   if (!frame || !amount(frame.h) || !amount(frame.f) || !amount(frame.m) || !amount(frame.rn)) return null;
   if (frame.r != null && !GS_RIDERS.includes(frame.r)) return null;
   if (frame.rn != null && frame.r == null) return null;
+  if (frame.mr != null && !(count(frame.mr) && frame.mr >= 1 && frame.mr <= GS_MENDING_ROUND_MAX && frame.h > 0)) return null;
   if (frame.h == null && frame.f == null && frame.m == null && frame.r == null) return null;
-  return { h: frame.h ?? 0, f: frame.f ?? 0, m: frame.m ?? 0, r: frame.r ?? null, rn: frame.rn ?? 0 };
+  return { h: frame.h ?? 0, f: frame.f ?? 0, m: frame.m ?? 0, r: frame.r ?? null, rn: frame.rn ?? 0, mr: frame.mr ?? 0 };
 }
 
 /**
