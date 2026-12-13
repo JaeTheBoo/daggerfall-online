@@ -113,8 +113,8 @@
   {
     "name": "UTD-the-sun-burns-dfus-point",
     "file": "src/systems/enchantments.js",
-    "old": "        ctx?.hurtSelf?.(param === 0 ? sunBurnAmount(entity) : holyBurnAmount(entity?.maxHealth));",
-    "new": "        ctx?.hurtSelf?.(param === 0 ? 1 : holyBurnAmount(entity?.maxHealth));",
+    "old": "        if (param === 0) (ctx?.burnInSun ?? ctx?.hurtSelf)?.(sunBurnAmount(entity));",
+    "new": "        if (param === 0) (ctx?.burnInSun ?? ctx?.hurtSelf)?.(1);",
     "tests": [
       "test/systems/enchantments.test.js"
     ]
@@ -122,8 +122,8 @@
   {
     "name": "UTD-holy-ground-burns-dfus-point",
     "file": "src/systems/enchantments.js",
-    "old": "        ctx?.hurtSelf?.(param === 0 ? sunBurnAmount(entity) : holyBurnAmount(entity?.maxHealth));",
-    "new": "        ctx?.hurtSelf?.(param === 0 ? sunBurnAmount(entity) : 1);",
+    "old": "        else ctx?.hurtSelf?.(holyBurnAmount(entity?.maxHealth));",
+    "new": "        else ctx?.hurtSelf?.(1);",
     "tests": [
       "test/systems/loot16_curses.test.js"
     ]
