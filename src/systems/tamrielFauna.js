@@ -1846,6 +1846,7 @@ export const FAUNA_SELECTOR = Object.freeze({
     const t = biomeTable(index);
     return t ? [t] : null;
   },
+  indices: () => [...BIOME_OF_INDEX.keys()],
 });
 /** Stand the selector on the door (once - a door reset, the tests' seam, asks again). */
 export function installTamrielFauna() {

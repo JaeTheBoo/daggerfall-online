@@ -16,6 +16,11 @@ the Features row **Dungeon encounters** (`dungeon-encounters`, on by default, fo
 - **The law** (`src/net/delve/delveLaw.js`). Kinds, numbers, the ledger machine and its words. `n` is the party in the
   ward (1 to 8, `DELVE_PARTY_MAX`). Foes come from the dungeon's own encounter table at the player's level and the
   dungeon's tier; a dungeon whose table stands no foe stands no Hold.
+- **One team a group** (`src/scenes/delve/delveHold.js`). A wave, a Wellsprings source's pours and the rite's drifters
+  are each a group. A group's first foe is the table's roll; each other foe is one of that foe's kin, drawn on its own
+  (`src/characters/foeKin.js`, the rule in `06-Systems/Searchables.md`). So a wave is mixed, but of one team: a Daedra
+  Lord's wave holds other Daedra. Each wave rolls its own first foe, and a new attempt starts every group again. The
+  captain is the table's own roll.
 - **Waves.** The Hold: three waves of `3 + 2(n - 1) + (w - 1)` foes, at most 12 (`HOLD_WAVE_MAX`), a 5 s breath between,
   a wave giving way after 90 s, then a captain with a boss trait (two in an Elite dungeon). The Wellsprings: two to four
   sources each pouring a foe every 12 s, three alive at most; break them all, then the captain. The Vigil: a relic with
@@ -67,6 +72,7 @@ The owner's decisions:
 - Online the server tracks and the party owns: the relay keeps each encounter's progress and says who earned its vault;
   only the party that started a puzzle can work it.
 - The reward is a vault chest, not looks, titles, questline progress or shortcuts.
+- A wave mixes its foes within one team, not one creature over and over (the owner).
 - The clock puzzle and the Orrery of Endings are excluded.
 
 Standing laws:
@@ -97,6 +103,7 @@ base block rather than a whole World Data JSON, so no block of the game's enters
 - `server/src/delveRoom.js` - the relay's ledger
 - `server/src/delveKills.js`, `test/server/settings_delvekills.test.js` - the game server's kills of a site's foes
 - `test/net/delve/dlv1_law.test.js`, `test/net/delve/dlv4_law.test.js` - the law, every kind
+- `test/scenes/delve/delvekin.test.js` - a group of one team
 - `test/world/dlv1_sites.test.js` - the site law
 - `test/scenes/delve/dlv2_host.test.js`, `test/scenes/delve/dlv4_host.test.js` - the host offline
 - `test/net/delve/dlv3_relay.test.js`, `test/scenes/delve/dlv3_online.test.js`, `test/scenes/delve/dlv3_e2e.test.js` -

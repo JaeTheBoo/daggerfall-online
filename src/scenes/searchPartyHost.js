@@ -24,6 +24,7 @@ import { droppedLootHooks } from './droppedLoot.js';
 import { dungeonFamily, dungeonRarityTier } from '../systems/loot/lootRarity.js';
 import { effectiveLevel } from '../systems/mentorMode.js';
 import { enemyDisplayName } from '../characters/enemy/enemyBasics.js';
+import { pickFoeKin } from '../characters/foeKin.js';
 import { liveStat } from '../systems/statMods.js';
 import {
   markSearched,
@@ -193,8 +194,9 @@ export function createSearchParty(host) {
           const a = toward + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * (Math.PI / 5);
           const r = half + 0.7 + Math.floor(n / 10) * SEARCH_FOE_SPACING;
           const at = [c[0] + Math.sin(a) * r, c[1] + 0.05, c[2] + Math.cos(a) * r];
+          // the first is the one the message named; each of the rest one of its kin, so the group is mixed
           exteriorFoes
-            .spawnFoe(type, at, {
+            .spawnFoe(n === 0 ? type : pickFoeKin(type, level), at, {
               yaw: Math.atan2(-(feet[0] - at[0]), -(feet[2] - at[2])),
               feetGiven: true,
               loose: true,
