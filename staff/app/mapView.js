@@ -106,6 +106,8 @@ export function createMap({ onPick, onPlace = null }) {
   let events = [];
   let rooms = [];
   let markers = [];
+  /** The province and region names a tab lit, drawn to stand out over its pictures. */
+  let litNames = new Set();
   let pending = null;
   let layers = { events: true, rooms: true };
   let picked = null;
@@ -307,7 +309,7 @@ export function createMap({ onPick, onPlace = null }) {
     gNames.selectAll('*').remove();
     for (const p of provinces) {
       const [x, y] = screen(p.at);
-      gNames.append('text').attr('class', 'province').attr('x', x).attr('y', y).text(p.name);
+      gNames.append('text').attr('class', 'province').classed('lit', litNames.has(p.name)).attr('x', x).attr('y', y).text(p.name);
     }
     for (const s of names.seas) {
       const [x, y] = screen(s.at);
@@ -328,7 +330,7 @@ export function createMap({ onPick, onPlace = null }) {
     for (const region of regionNames) {
       const [x, y] = screen(region.at);
       if (x < -60 || y < -10 || x > W + 60 || y > H + 10) continue;
-      gNames.append('text').attr('class', 'regionname').attr('x', x).attr('y', y).text(region.name);
+      gNames.append('text').attr('class', 'regionname').classed('lit', litNames.has(region.name)).attr('x', x).attr('y', y).text(region.name);
     }
   }
 
@@ -520,6 +522,11 @@ export function createMap({ onPick, onPlace = null }) {
           .attr('height', overlay.y1 - overlay.y0)
           .attr('preserveAspectRatio', 'none');
       }
+    },
+    /** The province and region names to draw lit, over a tab's own pictures; none for none. */
+    setLitNames(next) {
+      litNames = new Set(next ?? []);
+      later();
     },
     /** The place the tab is about to use, `{ x, y, label }`, or null for none. */
     setPending(next) {

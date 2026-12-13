@@ -7,9 +7,9 @@ import assert from 'node:assert/strict';
 
 import { inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows } from '../../staff/app/gatherMapModel.js';
 import { draftOf, resourceChoices, percentText } from '../../staff/app/gatherTablesModel.js';
-import { worldRegionAt, bayRegionGrid, provinceRegionGrid, regionLightGrid, regionLightPicture } from '../../staff/app/regionMap.js';
+import { worldRegionAt, bayRegionGrid, provinceRegionGrid, regionLightGrid, regionLightPicture, regionLabel } from '../../staff/app/regionMap.js';
 import { bayRegions, NO_REGION } from '../../staff/app/bayLand.js';
-import { pictureToWorld, bayRect } from '../../staff/app/worldFrame.js';
+import { pictureToWorld, bayRect, landRings } from '../../staff/app/worldFrame.js';
 import { gatherChoices } from '../../server-account/src/staffGatherTables.js';
 import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE } from '../../src/net/regionalNodes.js';
 import { CLIMATES, BAY_REGION_COUNT, regionOfTheatre, CYRODIIL_REGION } from '../../src/formats/mapsTables.js';
@@ -199,4 +199,17 @@ test("the Bay's region grid from POLITIC.PAK: each land pixel's region, none at 
   assert.equal(worldRegionAt(150, 50, grid), -1);
   assert.equal(/** @type {any} */ (regionLightGrid(16, grid, null)).grid.columns, width, 'and the light covers its grid');
   assert.equal(bayRegionGrid({ w: width, h: height, regions: null }), null, 'no POLITIC.PAK, no grid');
+});
+
+test('the name the map writes on a region: a Bay region\'s own, a province\'s as the map names it, none for no region', () => {
+  assert.equal(regionLabel(WAYREST), 'Wayrest');
+  assert.equal(regionLabel(0), 'Alik\'r Desert');
+  assert.equal(regionLabel(MORROWIND), 'Morrowind');
+  assert.equal(regionLabel(CYRODIIL_REGION), 'Imperial Province', "Cyrodiil's region is labelled as the map's province");
+  const mapNames = new Set(landRings().map((province) => province.name));
+  for (let theatre = 1; theatre < THEATRE_KEYS.length; theatre++) {
+    const label = regionLabel(regionOfTheatre(theatre));
+    assert.ok(mapNames.has(label), `theatre ${theatre}'s label ${label} is one the map writes`);
+  }
+  for (const none of [-1, CYRODIIL_REGION + 1, 999]) assert.equal(regionLabel(none), '');
 });

@@ -246,12 +246,12 @@ and the one that waits, an edit, what the edit changes, and the change log. Its 
 until a position names it.
 
 **The world map**, under In force, is the page's map with a region's tables beside it (`gatherMap.js`). A click on a
-region, or a pick from the list beside the map, lights the region and lists its ores, trees and herbs in three tables:
+region, or a pick from the list, lights the region and its name and lists its ores, trees and herbs in three tables:
 each resource's tier, spawn chance as a percent and as one in N, climates, and Main source, highest tier first. On the
 Bay a click reads the Bay's own regions from POLITIC.PAK, so it needs the ARENA2 folder; past the Bay each province is
 one region, read as the world's grid reads it (`regionMap.js`). The tables are the version in force: the newest saved,
-the code's own, or an older version read from the version door. A switch shows the edit, which follows each change. A
-node that draws none of a region's own resources takes its climate's common ones, which the tables leave out.
+the code's own, or an older version from the version door. A switch shows the edit, which follows each change. A node
+that draws none of a region's own resources takes its climate's common ones, which the tables leave out.
 
 **An edit** starts from the newest saved version the code takes, else from the code's own tables. Reset from Code,
 or Edit from this on a version in the log, starts it again. It holds the Surveyor's raise and a section for each

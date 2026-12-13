@@ -5,7 +5,8 @@
 // world's grid reads a pixel's province the same way (worldGrid.js theatreAt), which the page may not import.
 import { inBay, PICTURE_W, PICTURE_H } from '../../src/world/tamriel/tamrielFrame.js';
 import { provinceKeyAt, PROVINCE_OF_ID } from '../../src/world/tamriel/tamrielLand.js';
-import { regionOfTheatre, BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
+import { provinceByKey } from '../../src/world/tamriel/tamrielGeography.js';
+import { regionOfTheatre, BAY_REGION_COUNT, REGION_NAMES } from '../../src/formats/mapsTables.js';
 import { pictureToWorld, worldToPicture, bayRect } from './worldFrame.js';
 import { NO_REGION } from './bayLand.js';
 
@@ -17,6 +18,16 @@ const provinceRegionAt = (x, y) => REGION_OF_PROVINCE.get(provinceKeyAt(x, y) ??
 
 /** How many cells a picture unit is cut into, across and down, when the provinces are read for a region's light. */
 export const PROVINCE_CELLS_A_UNIT = 4;
+
+/**
+ * The name the map writes on a region: a Bay region's own, a province's as the map names it (Cyrodiil's region is the
+ * Imperial Province's label); empty for no region. @param {number} region
+ */
+export function regionLabel(region) {
+  if (region >= 0 && region < BAY_REGION_COUNT) return REGION_NAMES[region] ?? '';
+  const province = [...REGION_OF_PROVINCE].find(([, provinceRegion]) => provinceRegion === region)?.[0];
+  return province ? (provinceByKey(province)?.name ?? '') : '';
+}
 
 /**
  * The Bay's regions a pixel, as the lookup and the light read them, from the land a map loaded (bayLand.js

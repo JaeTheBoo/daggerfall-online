@@ -7,7 +7,7 @@ import { h, fill } from './dom.js';
 import { createMap } from './mapView.js';
 import { bayLandOnce } from './bayLand.js';
 import { continentDrawing } from './continent.js';
-import { worldRegionAt, bayRegionGrid, provinceRegionGrid, regionLightGrid, regionLightPicture } from './regionMap.js';
+import { worldRegionAt, bayRegionGrid, provinceRegionGrid, regionLightGrid, regionLightPicture, regionLabel } from './regionMap.js';
 import { REGION_CHOICES, regionWords, resourceChoices, gatherRefusalWords } from './gatherTablesModel.js';
 import { inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows } from './gatherMapModel.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
@@ -90,6 +90,7 @@ export function createGatherMap({ staff, setStatus, draft }) {
     const asked = ++lightAsked;
     if (region < 0) {
       map.setOverlays([]);
+      map.setLitNames([]);
       return;
     }
     const land = await bayLandOnce();
@@ -99,6 +100,7 @@ export function createGatherMap({ staff, setStatus, draft }) {
     const where = regionLightGrid(region, bayRegionGrid(land), provinceGrid);
     const href = where ? regionLightPicture(where.grid, region, [...LIGHT_RGBA]) : null;
     map.setOverlays(href && where ? [{ href, ...where.box }] : []);
+    map.setLitNames(href ? [regionLabel(region)] : []);
   }
 
   /** One kind's table: each resource's name (an ore's main source marked), its tier, spawn chance and climates. */

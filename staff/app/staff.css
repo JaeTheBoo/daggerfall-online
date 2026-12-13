@@ -102,6 +102,7 @@ button { cursor: pointer; user-select: none; }
 .map .citydot { fill: #8492a0; }
 .map .bayname { fill: #6f7d8b; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
 .map .regionname { fill: #5f6c7a; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; text-anchor: middle; }
+.map .province.lit, .map .regionname.lit { fill: #ffffff; font-weight: 700; stroke: #0e1116; stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; }
 .map .room { stroke-width: 1.5; fill-opacity: 0.3; cursor: pointer; }
 .map .room.hot { stroke-width: 2.5; }
 .map .roomseats { fill: #fff; font: 600 10px var(--mono); text-anchor: middle; dominant-baseline: central; }

@@ -738,5 +738,35 @@
       "test/staff/gathermap.test.js"
     ],
     "why": "The Bay's region grid gives the sea no region."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-label-off-by-one",
+    "file": "staff/app/regionMap.js",
+    "old": "if (region >= 0 && region < BAY_REGION_COUNT) return REGION_NAMES[region] ?? '';",
+    "new": "if (region >= 0 && region < BAY_REGION_COUNT) return REGION_NAMES[region + 1] ?? '';",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A Bay region's label is its own name."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-province-label-by-its-key",
+    "file": "staff/app/regionMap.js",
+    "old": "return province ? (provinceByKey(province)?.name ?? '') : '';",
+    "new": "return province ?? '';",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A province's label is the name the map writes, not its key."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-label-for-no-region",
+    "file": "staff/app/regionMap.js",
+    "old": "if (region >= 0 && region < BAY_REGION_COUNT) return REGION_NAMES[region] ?? '';",
+    "new": "if (region < BAY_REGION_COUNT) return REGION_NAMES[Math.max(region, 0)] ?? '';",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "No region has no label."
   }
 ]
