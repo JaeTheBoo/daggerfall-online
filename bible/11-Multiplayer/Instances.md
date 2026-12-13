@@ -23,9 +23,9 @@ and `dungeonBaseWhole` says whether a key is the dungeon whole. The owner is 16 
 - the remains', a digest of the line and its row (`remainsInstanceEpoch`), where the old rule stands.
 
 An instance is a world room (`isWorldRoom`) like its public twin: the host's simulation, acts, loot and memory. Its
-memory is forgotten `INSTANCE_TTL_MS` after it drains (`worldTtlMsFor`), where a public room keeps `WORLD_TTL_MS`. A zone
-hall and a sea vault keep no instance. `roomKeyFor` (`src/net/online.js`) keys an identity's instance in place of its
-public room, at the layout built; one that cannot be keyed is no room, never the public one.
+memory is forgotten `INSTANCE_TTL_MS` after it drains (`worldTtlMsFor`), where a public room keeps `WORLD_TTL_MS`. A sea
+vault keeps no instance. `roomKeyFor` (`src/net/online.js`) keys an identity's instance in place of its public room, at
+the layout built; one that cannot be keyed is no room, never the public one.
 
 **The standing rule** (`src/scenes/instanceDoor.js` `standingEntry`). It holds online, at a relay of
 `LAYOUT_INSTANCE_RELAY_MIN` or later, at a dungeon that keeps an instance and is not shared (`isSharedDungeon`). The
@@ -41,6 +41,12 @@ where a quest of mine or the line's remains need it, else the world's layout. Th
 Alone at Privateer's Hold the standing room is my character's own Hold room, so a new character starts fresh. In a
 party it is the leader's. A dungeon the world never re-lays has one layout, so any room of the party's will do there.
 
+**Cyrodiil's halls** (`keepsNone`, `hallOk`). An elite hall takes the standing rule at a relay of
+`HALL_INSTANCE_RELAY_MIN` or later. An older relay refuses a hall's instance, so there the hall stays one shared room.
+The hub keeps a hall's hour lock by hall and account, whatever room the player stood in. A hall's foes and the loot
+its room keeps come back within that hour (`dungeonRespawnMs`), so its room needs no reset of its own. The hub's reset
+still moves the hall's epoch, which keys its chests and other searches for each player.
+
 **The one popup** (`standingDoor`). Where my quest needs the dungeon whole and my party stands only in its smaller
 layout, the door asks: Join your party, Your quest's full dungeon, or Leave. The full dungeon is the leader's room, so
 the party can follow. Every other dungeon door, and every other way in, never asks. The new game's start asks
@@ -51,8 +57,8 @@ account. `instanceAdmission` lets in the owner, staff, a castle's guild by its v
 is in the owner's party (`INSTANCE_INTERNAL_KIN`, `partyHoldsOwner` over the party as it stands). A yes is kept
 `INSTANCE_KIN_KEEP_MS`; a no is never kept. A stranger is refused `INSTANCE_DOOR_WORD`; a silent hub is `busy`, never a
 way in. A member let in as the party is asked again off its pose at most every `INSTANCE_KIN_KEEP_MS` and refused out
-when no longer in the owner's party. A castle guest who changes guild is refused out. A hall or a sea vault keyed at
-any layout is refused by its place. The party pose carries `ins`, the instance room a member stands in.
+when no longer in the owner's party. A castle guest who changes guild is refused out. A sea vault keyed at any layout
+is refused by its place. The party pose carries `ins`, the instance room a member stands in.
 
 **The old rule** (`instanceOffer`, `entryFor`). It holds at buildings, at the shared castles and the undercroft, and at
 a relay older than `LAYOUT_INSTANCE_RELAY_MIN`. Offline, or at a relay older than `INSTANCE_RELAY_MIN`, there is nothing
@@ -65,7 +71,7 @@ stood in here, then Your instance. Where a quest of mine names the place and the
 alone: `atDoor` shows a numbered `ChoiceWindow` (`src/ui/talkWindow.js`) with Escape as Leave, awaits the answer and
 hands the entry `{ instance, whole }`. A closed window answers Leave. Every other way in - a quest's `teleport pc` or
 `transfer pc`, a Recall, a load, a staff landing, the cemetery, the Abyss, the arena - asks `entryFor`, which shows
-nothing. A home is never an instance, and the open zone offers none.
+nothing. A home is never an instance, and the open sea offers none.
 
 **Sizes.** Online, a quest's things stand only in a dungeon whole (`questMountsHere`): a whole instance, a main-story
 keep, or a dungeon the world gives its whole size. A whole instance's build asks `dungeonSizeFor` for the whole layout
@@ -88,6 +94,8 @@ it after a death, so a party that falls together finds the same room. A refused 
   owner).
 - SHARED: the crown castles (the Bay's three and every province capital's, the Imperial City's among them) and the
   Arena's undercroft are one room for everyone (the owner).
+- HALLS: Cyrodiil's elite halls are instances like every other dungeon; the open sea's vaults stay shared (the
+  owner).
 - Layout: an instance is built at the world's layout, whole only where a quest or the line's remains need it (the
   owner).
 - What it remembers: kept per owner under the half-hour respawn.
@@ -112,7 +120,8 @@ DFU has one player and no rooms, so it has no instances. Offline the game builds
 - `test/net/instances1.test.js` - keys, layouts, digests, room clocks, `roomKeyFor`
 - `test/net/instances2_relay.test.js` - the real Room's door with signed tokens
 - `test/systems/quest/instances3_door.test.js` - the old rule over the real quest machine, including wipes
-- `test/systems/quest/instances4_standing.test.js` - the standing rule, the shared places, the server's reach
+- `test/systems/quest/instances4_standing.test.js` - the standing rule, the shared places, Cyrodiil's halls, the
+  server's reach
 - `test/systems/legacy/fb1019f_heirwhole.test.js` - a death in another's instance and the heir's door
 - `tools/mutants/instances.json`, `tools/mutants/wipereturn.json`, `tools/mutants/standing.json` - mutant lists
 

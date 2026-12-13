@@ -19,12 +19,12 @@
 // as long as the page: a reload inside records the room in the save, a reload outside forgets it.
 //
 // deps: online(); instanceOk() - the relay admits instances (relaySupportsInstances); layoutOk() - it keys one at the
-// world's layout (relaySupportsLayoutInstances); account(), character() - the verified account and the character's id;
-// leader() - my party's leader's account, or null; members() - the party's OTHER members, each with its pose `p`;
-// questMachine(); openOverlay(window, onClosed) - true when the window went up; say(line); wild() - the player stands
-// in the open zone, where nothing keeps an instance; remains() - where the line's remains lie; castle(site) - my
-// guild's own castle at this dungeon, `{ guild, epoch }`, or null; startLair(mapId) - a province start's dungeon whose
-// commission is still in it.
+// world's layout (relaySupportsLayoutInstances); hallOk() - it admits a Cyrodiil hall's (relaySupportsHallInstances);
+// account(), character() - the verified account and the character's id; leader() - my party's leader's account, or
+// null; members() - the party's OTHER members, each with its pose `p`; questMachine(); openOverlay(window, onClosed) -
+// true when the window went up; say(line); wild() - the player stands on the open sea, where nothing keeps an
+// instance; remains() - where the line's remains lie; castle(site) - my guild's own castle at this dungeon,
+// `{ guild, epoch }`, or null; startLair(mapId) - a province start's dungeon whose commission is still in it.
 import { ChoiceWindow } from '../ui/talkWindow.js';
 import { t, getLocalizedLocationName } from '../systems/textManager.js';
 import { SITE_TYPES } from '../systems/quest/place.js';
@@ -143,11 +143,18 @@ export const siteBase = (site) =>
     buildingKey: site?.buildingKey ?? 0,
     layout: site?.layout ?? null,
   });
-/** A place that keeps no instance: a home (its owner's room), a zone hall (net/wire.js wdunHallOfRoom - the relay refuses
- *  one), an isle's dungeon (SEA-VAULTS: seaRoomCell - the open sea keeps none, the relay refuses one), a place no room keys. */
-const keepsNone = (site) => {
+/**
+ * Does this place keep no instance? A home is its owner's room, and an isle's dungeon is the open sea's, whose instance
+ * the relay refuses (seaRoomCell). A Cyrodiil hall keeps one only at a relay that admits it, since an older relay turns
+ * the player out of the hall's instance. A place no room keys keeps none either.
+ * @param {object} site a place's site (dungeonSite, buildingSite)
+ * @param {boolean} hallOk the relay admits an instance of a Cyrodiil hall (relaySupportsHallInstances)
+ * @returns {boolean}
+ */
+const keepsNone = (site, hallOk) => {
   const base = siteBase(site);
-  return !base || !!site.home || wdunHallOfRoom(base) != null || seaRoomCell(base) != null;
+  const shutHall = wdunHallOfRoom(base) != null && !hallOk;
+  return !base || !!site.home || shutHall || seaRoomCell(base) != null;
 };
 
 export function createInstanceDoor(deps) {
@@ -159,7 +166,7 @@ export function createInstanceDoor(deps) {
   const online = () => !!deps.online?.();
   const machine = () => deps.questMachine?.() ?? null;
   /** Instances may be had here: online, at a relay that keeps them, at a place that keeps one. */
-  const can = (site) => online() && !!deps.instanceOk?.() && !keepsNone(site) && !deps.wild?.();
+  const can = (site) => online() && !!deps.instanceOk?.() && !keepsNone(site, !!deps.hallOk?.()) && !deps.wild?.();
   /** HEIR-WHOLE: the line's remains that lie in this place whole, where its public room is laid smaller
    *  (systems/instancePlaces.js remainsWholeAt). */
   const remainsHere = (site) => remainsWholeAt(deps.remains?.() ?? [], site);

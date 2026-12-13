@@ -596,8 +596,8 @@
   {
     "name": "GSFS-page-rolls-all-the-same",
     "file": "src/scenes/hostMagic.js",
-    "old": "const r = ctx.landed ? landServed(ctx.landed, spell, playerEntity, playerSinks) : applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);",
-    "new": "const r = applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);",
+    "old": "const land = () => (ctx.landed ? landServed(ctx.landed, spell, playerEntity, playerSinks) : applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx));",
+    "new": "const land = () => applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);",
     "tests": [
       "test/server/gameserver_foespells_page.test.js"
     ]
