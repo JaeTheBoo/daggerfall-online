@@ -87,15 +87,15 @@ export async function regionalVersionsAnswer(ctx) {
 
 /**
  * Saves `raw` as the next version, in force from the first half hour that starts REGIONAL_LEAD_MS after now: a read
- * any process keeps holds it before then. Answers its number and start (epoch milliseconds), or `{ error: 'tables-bad' }`
- * where the tables are out of bounds.
+ * any process keeps holds it before then. Answers its number and start (epoch milliseconds), or null where
+ * the tables are out of bounds: the staff page that saves says so in its own words.
  * @param {{ db: any, primary?: any, nowS: number }} ctx @param {unknown} raw
  * @param {string} by the staff account that saved it @param {string} [note] why
- * @returns {Promise<{ v: number, from: number } | { error: 'tables-bad' }>}
+ * @returns {Promise<{ v: number, from: number } | null>}
  */
 export async function regionalTablesSave(ctx, raw, by, note = '') {
   const tables = regionalTablesOf(raw);
-  if (!tables) return { error: 'tables-bad' };
+  if (!tables) return null;
   const from = regionalFromOf(ctx.nowS * 1000);
   const row = await storeOf(ctx)
     .prepare(

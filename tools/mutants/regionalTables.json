@@ -302,7 +302,7 @@
   {
     "name": "REGIONAL-TABLES-saved-unchecked",
     "file": "server-account/src/gatherTables.js",
-    "old": "  if (!tables) return { error: 'tables-bad' };\n",
+    "old": "  if (!tables) return null;\n",
     "new": "",
     "tests": [
       "test/server/gather_tables.test.js"

@@ -91,7 +91,7 @@ test('the versions: none saved names none, a save is numbered and in force from 
     return answer.body;
   };
   assert.deepEqual(await ask(), { versions: [], until: NOW * 1000 + REGIONAL_KNOWN_MS }, 'none saved');
-  assert.deepEqual(await regionalTablesSave(ctx(), { ...ebonyIn(23), surveyor: 0 }, 'staff-account'), { error: 'tables-bad' });
+  assert.deepEqual(await regionalTablesSave(ctx(), { ...ebonyIn(23), surveyor: 0 }, 'staff-account'), null, 'out of bounds: unsaved');
   const first = await regionalTablesSave(ctx(), ebonyIn(23), 'staff-account', 'x'.repeat(GATHER_NOTE_MOST + 50));
   assert.deepEqual(first, { v: 1, from: regionalFromOf(NOW * 1000) });
   assert.deepEqual(await regionalTablesSave(ctx(), bare(), 'other-staff'), { v: 2, from: regionalFromOf(NOW * 1000) });
