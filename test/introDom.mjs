@@ -32,6 +32,10 @@ class El {
     return this.tagName === base.toUpperCase();
   }
   closest(sel) { for (let n = this; n; n = n.parentNode) if (n.matches?.(sel)) return n; return null; }
+  /** Whether `node` is this node or stands inside it. */
+  contains(node) { for (let n = node; n; n = n.parentNode) if (n === this) return true; return false; }
+  /** A press: the node's own onclick, then the click's bubble. */
+  click() { this.onclick?.({ type: 'click', target: this }); return this.dispatch('click'); }
   querySelectorAll(sel) { const out = []; const walk = (n) => { for (const c of n.children) { if (c.matches(sel)) out.push(c); walk(c); } }; walk(this); return out; }
   querySelector(sel) { return this.querySelectorAll(sel)[0] ?? null; }
   focus() { this.doc.activeElement = this; }

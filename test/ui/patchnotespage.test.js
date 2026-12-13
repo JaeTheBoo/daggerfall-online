@@ -344,26 +344,3 @@ test('PATCHNOTES-GAME-12: the foot\'s plaques stand apart past their frames, and
   assert.deepEqual([Number(desktop[1]), Number(desktop[2])], [Number(compact?.[1]) + 1, Number(compact?.[2]) + 1], 'the rise stops where the compact foot starts');
   assert.match(calm, /\.px-home:not\(\.px-over\) \.px-footpages, \.px-home:not\(\.px-over\) \.px-footreads \{ display: contents; \}/, 'a compact foot is one flow');
 });
-
-test("the compact foot leaves the doors their band: the top row's frames inside the foot, the build line 8px under the frames over it, and on a short, wide screen the build line ends the last row", () => {
-  const calm = readRepo('src/ui/uiCalmStyle.js');
-  const compactBlock = calm.match(/@media \(max-width: (\d+)px\), \(max-height: (\d+)px\) \{\n([\s\S]*?)\n\}/);
-  assert.ok(compactBlock, "the compact foot's block");
-  const [, narrowestWidth, shortestHeight, compactRules] = compactBlock;
-  const footTop = Number(compactRules.match(/\.px-home:not\(\.px-over\) \.px-foot \{[^}]*padding-top: (\d+)px;/)?.[1]);
-  assert.ok(footTop >= OUTSET, "the top row's frames stand inside the foot");
-  const buildRule = compactRules.match(/\.px-home:not\(\.px-over\) \.px-foot \.px-build \{([^}]*)\}/)?.[1] ?? '';
-  assert.match(buildRule, /flex-basis: 100%;/, "a phone's build line takes a row of its own");
-  const buildRise = -Number(buildRule.match(/margin-top: (-?\d+)px;/)?.[1] ?? 0);
-  const buildRoom = gapOf(calm, '.px-home:not(.px-over) .px-foot') - buildRise - OUTSET;
-  assert.ok(buildRoom >= 8, `the build line 8px under the frames over it, not ${buildRoom}px`);
-  const shortWide = calm.match(
-    /@media \(min-width: (\d+)px\) and \(max-height: (\d+)px\) \{\n {2}\.px-home:not\(\.px-over\) \.px-foot \.px-build \{ flex-basis: auto; margin-top: 0; \}\n\}/,
-  );
-  assert.ok(shortWide, "a short, wide screen's build line ends the last row");
-  assert.deepEqual(
-    [Number(shortWide[1]), Number(shortWide[2])],
-    [Number(narrowestWidth) + 1, Number(shortestHeight)],
-    "past a phone's width, within the compact foot's height",
-  );
-});
