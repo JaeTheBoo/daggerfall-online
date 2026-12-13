@@ -44,8 +44,9 @@ test('S24: only DESTRUCTION magic is absorbed', () => {
   assert.equal(isDestructionEffect(damageEffect()), true);
   assert.equal(isDestructionEffect(healEffect()), false, 'Restoration is not absorbed');
   const t = absorber();
-  assert.ok(tryAbsorption(damageEffect(), 0, t) > 0);
-  assert.equal(tryAbsorption(healEffect(), 0, t), 0, 'a heal passes through an Always absorber');
+  // the career's absorb is a roll (absorption.js CAREER_ABSORB_CHANCE): a sure one here
+  assert.ok(tryAbsorption(damageEffect(), 0, t, { rolls: () => 0 }) > 0);
+  assert.equal(tryAbsorption(healEffect(), 0, t, { rolls: () => 0 }), 0, 'a heal passes through an Always absorber');
 });
 
 test('S24: the target must have ROOM in the pool', () => {
@@ -53,11 +54,11 @@ test('S24: the target must have ROOM in the pool', () => {
   // magicka absorbs nothing at all, which is the throttle on the trait.
   const cost = effectCastingCost(damageEffect(), 0, absorber());
   assert.ok(cost > 0);
-  assert.equal(tryAbsorption(damageEffect(), 0, absorber(SPELL_ABSORPTION.Always, { magicka: 100 })), 0,
+  assert.equal(tryAbsorption(damageEffect(), 0, absorber(SPELL_ABSORPTION.Always, { magicka: 100 }), { rolls: () => 0 }), 0,
     'full pool: nothing is absorbed');
-  assert.equal(tryAbsorption(damageEffect(), 0, absorber(SPELL_ABSORPTION.Always, { magicka: 100 - cost })), cost,
+  assert.equal(tryAbsorption(damageEffect(), 0, absorber(SPELL_ABSORPTION.Always, { magicka: 100 - cost }), { rolls: () => 0 }), cost,
     'exactly enough room: absorbed');
-  assert.equal(tryAbsorption(damageEffect(), 0, absorber(SPELL_ABSORPTION.Always, { magicka: 100 - cost + 1 })), 0,
+  assert.equal(tryAbsorption(damageEffect(), 0, absorber(SPELL_ABSORPTION.Always, { magicka: 100 - cost + 1 }), { rolls: () => 0 }), 0,
     'one point short: refused');
 });
 

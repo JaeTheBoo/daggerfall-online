@@ -49,8 +49,14 @@ a place whose air can keep snow through summer starts from the year before's sur
 The pack only grows with height at a place, so a place's whole pack is its snowline (`snowlineOf`): the heights where
 its cover (whole at 10 mm of water, `fullMm`) crosses 10, 50 and 90 %. `coverAtHeight` reads it back. `SnowpackLattice`
 keeps points at map-pixel corners every second pixel, each integrated once from its year's origin, walking the weather
-map's systems once a day of steps. A step that cannot lay snow anywhere due is skipped exactly. `packNow` blends the two
-step packs about the minute, so the pack is continuous in time.
+map's systems once a day of steps. A step that cannot lay snow anywhere due is skipped exactly: a skipped point's pack
+before the step is bare, as a stepped point's would be, so a point's packs are the same whatever points step with it.
+`packNow` blends the two step packs about the minute, so the pack is continuous in time.
+
+The packs about the window are kept across launches (`src/systems/weather/snowpackKept.js`), and a returning boot steps
+a kept point on from its kept step. The record's key names the code's pin and whether the sky's calendar runs. It holds
+a stamp of the climates the weather's births read about its centre, and each point holds the air and the ground top it
+was worked out under. Where any of these reads otherwise, the point is worked out from its year's start.
 
 ### The ground (`src/scenes/snowCoverHost.js`, `src/render/snowCoverGlsl.js`)
 

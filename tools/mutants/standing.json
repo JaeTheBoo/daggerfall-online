@@ -219,5 +219,45 @@
       "test/server/gameserver_madedungeons.test.js"
     ],
     "why": "an instance of a curated spawn's whole room is left to the server at the Bay's reach, which builds none: no foes"
+  },
+  {
+    "name": "STANDING-HALL-SHUT",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "  const shutHall = wdunHallOfRoom(base) != null && !hallOk;",
+    "new": "  const shutHall = wdunHallOfRoom(base) != null;",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "a Cyrodiil hall keeps no instance at any relay: strangers share every hall, as they did"
+  },
+  {
+    "name": "STANDING-HALL-ANY-RELAY",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "  const shutHall = wdunHallOfRoom(base) != null && !hallOk;",
+    "new": "  const shutHall = false;",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "a hall keys its instance at an older relay, which refuses it and turns the player out"
+  },
+  {
+    "name": "STANDING-HALL-RELAY-UNHEARD",
+    "file": "src/net/online.js",
+    "old": "if (primary) this.hallInstanceOk = relaySupportsHallInstances(relayV);",
+    "new": "if (primary) this.hallInstanceOk = false;",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "the relay's word for a hall's instance never reaches the door: every hall stays shared"
+  },
+  {
+    "name": "STANDING-HALL-WIRING",
+    "file": "src/scenes/world.js",
+    "old": "hallOk: () => !!(online?.hallInstanceOk || chatLinks?.get('world')?.hallInstanceOk),",
+    "new": "hallOk: () => true,",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "the door keys a hall as an instance whatever relay it stands at"
   }
 ]

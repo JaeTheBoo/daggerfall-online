@@ -29,7 +29,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createLycanthropyCurse, liveLycanthropy, cureLycanthropy, morphSelf } from '../../src/systems/lycanthropy.js';
-import { createVampirismCurse, liveVampirism, cureVampirism } from '../../src/systems/vampirism.js';
+import { createVampirismCurse, liveVampirism, cureVampirism, vampireStatAmount } from '../../src/systems/vampirism.js';
 import { endDisease } from '../../src/systems/diseases.js';
 import { LYCANTHROPY_TYPES, VAMPIRE_CLANS, INFECTION, startInfection, liveInfection } from '../../src/systems/infection.js';
 import { runMagicRoundsFor, setSharedClock, alignEntityClocks, resetMagicRoundMarker, setWorldMinutes } from '../../src/systems/worldTick.js';
@@ -72,8 +72,8 @@ test('DISC19-A: a werewolf and a vampire who have lived a round come back from a
     const racial = make(p).racial;
     runMagicRoundsFor(p, T0, T0 + 5, {});   // the curse lives a few rounds before the save, as every real one does
     const strength = live(p).statMods.strength;
-    // VAMP-DAY: a vampire's mods are the hour's - +20 by night, -20 by day (T0 is 13:30); a werewolf's are its own
-    assert.ok(racial === 'vampirism' ? strength === -20 : strength > 0, `${racial}: the curse's stat mods are on (${strength})`);
+    // a vampire's mods are the hour's - a quarter up by night, down by day (T0 is 13:30); a werewolf's are its own
+    assert.ok(racial === 'vampirism' ? strength === -vampireStatAmount(p, 'strength') && strength < 0 : strength > 0, `${racial}: the curse's stat mods are on (${strength})`);
     const q = reload(p, T0 + 5);
     runMagicRoundsFor(q, T0 + 5, T0 + 8, {});
     assert.ok(live(q), `${racial}: the curse survives the first rounds after a load`);

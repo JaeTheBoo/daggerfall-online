@@ -1,0 +1,85 @@
+[
+  {
+    "name": "APPIMAGE-RELAUNCH-1-an-appimage-restarts-through-electron",
+    "file": "app/lib/relaunch.cjs",
+    "old": "  if (!appImage) {\n",
+    "new": "  if (appImage !== null) {\n",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-2-the-shell-gets-no-pipe-to-wait-on",
+    "file": "app/lib/relaunch.cjs",
+    "old": "    stdio: ['pipe', 'ignore', 'ignore'],\n",
+    "new": "    stdio: 'ignore',\n",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-3-an-unpacked-run-waits-for-nothing",
+    "file": "app/lib/relaunch.cjs",
+    "old": "  const waitFor = isUnpacked ? String(parentPid) : '';\n",
+    "new": "  const waitFor = '';\n",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-4-an-unpacked-run-mounts-next-time",
+    "file": "app/lib/relaunch.cjs",
+    "old": "  const command = isUnpacked ? [appImage, EXTRACT_AND_RUN_SWITCH, ...args] : [appImage, ...args];\n",
+    "new": "  const command = [appImage, ...args];\n",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-5-a-mounted-run-unpacks-next-time",
+    "file": "app/lib/relaunch.cjs",
+    "old": ".startsWith(EXTRACTED_FOLDER_PREFIX);",
+    "new": ".length > 0;",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-6-the-shell-starts-while-the-old-copy-runs",
+    "file": "app/lib/relaunch.cjs",
+    "old": "  'cat >/dev/null',\n",
+    "new": "  'true',\n",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-7-the-private-server-restart-through-electron",
+    "file": "app/main.cjs",
+    "old": "  relaunchApp(app, argsForFirstWindow(process.argv, PRIVATE_SERVER_SWITCH));\n",
+    "new": "  app.relaunch({ args: argsForFirstWindow(process.argv, PRIVATE_SERVER_SWITCH) });\n",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js",
+      "test/tooling/da12_directplay.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-8-the-update-restart-through-electron",
+    "file": "app/main.cjs",
+    "old": "  relaunchApp(app, inGame || !code ? argsForFirstWindow(kept, PLAY_SWITCH) : kept.slice(1).filter((a) => a !== PLAY_SWITCH));\n",
+    "new": "  app.relaunch({ args: inGame || !code ? argsForFirstWindow(kept, PLAY_SWITCH) : kept.slice(1).filter((a) => a !== PLAY_SWITCH) });\n",
+    "tests": [
+      "test/tooling/appimagerelaunch.test.js",
+      "test/ui/updatescreen.test.js"
+    ]
+  },
+  {
+    "name": "APPIMAGE-RELAUNCH-9-the-loader-reads-another-environment",
+    "file": "app/lib/shellStart.cjs",
+    "old": "    relaunchApp(app, [...argv.slice(1), INSTALLED_SHELL_SWITCH], { env, spawnProcess });\n",
+    "new": "    relaunchApp(app, [...argv.slice(1), INSTALLED_SHELL_SWITCH], { spawnProcess });\n",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  }
+]

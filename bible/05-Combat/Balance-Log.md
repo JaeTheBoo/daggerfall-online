@@ -39,6 +39,14 @@ When Strikes), `spellRound`, `companion`, `power` (a loot or set power by name),
 `told` (a number a held foe's page told). A foe's blows at a seat are summed by `how` (`melee`, `arrow`, `spell`)
 and the foe's kind and marks (`elite`, `champion`, `held`, `boss`, `staff boss`, `quest`).
 
+**A page's own harm.** Some harm lands on the player's page and never on the server's count: a foe's spell under
+`GS_FOE_SPELLS=page` and its rounds, a held caster's spell that page leads, the blow of a foe the page runs, a fall
+and a trap. The page's damage door names each one in its next vitals report (`ph`, `src/net/gsPageHarms.js`): its
+kind, the health it took, and the foe's type, level, damage scale, spell, element and server id where the page knows
+them. A foe's harm is a blow taken, with `via` `page` and `how` `spell`, `spellRound` or `blow`. It names the
+room's own foe when the id and type match, and otherwise the foe as the page described it. What it `rolled` is what
+landed, with no steps, since the page does not say them. A hurt no foe dealt is `other`.
+
 **A tally.** Each source's sum holds `blows`, `hits`, `misses`, `crits`, `rolled`, `steps`, `landed`, `most` (the
 biggest blow as counted, before the guards) and `kills`, and `outcomes` where some were turned aside (`resisted`,
 `reflected`, `absorbed`, `shieldBlocked`).
@@ -54,10 +62,12 @@ what the kill told the killer's home: its Renown with the party's bonus, before 
 and whether it was a hunter's mark.
 
 **A death** names the character with its build (career, attributes, skills, worn pieces with metal and rarity), why
-it died, what its count held, and every blow on it in the 10 seconds before, each with its foe, roll and steps.
+it died, what its count held, and every blow on it in the 10 seconds before, each with its foe, roll and steps. The
+page's own harm is among them, a fall's and a trap's too.
 
 **A visit** names the character with its build, the seconds from its first blow, its time in the fight (blows less
-than 5 seconds apart), its kills and the Renown they paid, and what it dealt and took by source.
+than 5 seconds apart), its kills and the Renown they paid, and what it dealt and took by source. `damageTaken` holds
+every foe's harm, the page's own among it; `otherDamageTaken` is the health no foe took, a fall's or a trap's.
 
 **A visit's upkeep.** `healthRegained` is what the count took back at the page's reports, whatever gave it. `heals`
 names the causes the server saw, each as far as the count lacked it: `leech`, `onKill`, `weapon`, `vampiric`,
@@ -85,15 +95,19 @@ with a script.
 - Only fights the game server runs are in it: the dungeons it serves and the held foes. A body the relay keeps (a
   gate's lord, an Elite Breach's, the Remnant) and a duel are not, nor the gold a death takes, which the
   character's home on the relay takes.
+- A page's own harm is the page's word. The log keeps it as the page said it, and nothing on the server checks it.
+  A harm the server counted is never named again.
 - A drop's rarity is logged as data. What the log shows of drop chances is never published (LOOT-GATE).
 
 ## Code and tests
 
-- `game-server/src/balanceLog.js` - the tallies, the lines and the hooks
+- `game-server/src/balanceLog.js` - the tallies, the lines and the hooks; `notePageHarms` - the page's own harm
 - `game-server/src/foes.js` `_land` - every blow on a foe, `_stand` - the room; `seatVitals.js` `harm`, `_claims`,
   `_die` - every blow on a seat, the guards allowed, the death; its `report`, `heal`, `spent` - the upkeep;
   `spells.js` - a spell's landing as one blow; `seatEvents.js` `tellKill`, `tallyUse` - what a kill pays and the
   skill uses; `loot.js` `_grant` - the loot; `seats.js` - the visit
 - `src/combat/formulas.js`, `src/combat/pcaao.js` - the roll's steps; `src/systems/effects.js` - a magnitude
   before and after its save (`setMagnitudeListener`)
-- `test/server/gameserver_balancelog.test.js`
+- `src/net/gsPageHarms.js` - a page harm's entry; `src/scenes/gsVitalsHost.js` - the damage door's listeners that
+  name each one; `src/systems/harmMark.js` `withFoeHarmLanding` - whose spell or round is landing
+- `test/server/gameserver_balancelog.test.js`, `test/server/gameserver_pageharms.test.js`

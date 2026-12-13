@@ -55,12 +55,12 @@ function fakeApp({ packaged = true, lock = true, appData = tempFolder('appdata')
 }
 
 /** One start of the loader: what it chose and what ran. */
-function start({ app = fakeApp(), appDir = installedApp(), argv = ['exe'], env = {} } = {}) {
+function start({ app = fakeApp(), appDir = installedApp(), argv = ['exe'], env = {}, spawnProcess } = {}) {
   globalThis.installedRan = 0;
   globalThis.packRan = undefined;
   let running = null;
   let codeUp = null;
-  startShell({ app, argv, env, appDir, chosen: (code, up) => { running = code; codeUp = up; } });
+  startShell({ app, argv, env, appDir, spawnProcess, chosen: (code, up) => { running = code; codeUp = up; } });
   return { app, appDir, running, codeUp, installedRan: globalThis.installedRan, packRan: globalThis.packRan };
 }
 
@@ -238,4 +238,18 @@ test('SHELLLOADER-8: the loader is the entry, and the shell tells it when it cam
   const required = require('../../app/loader.cjs');
   assert.equal(required.runningCode(), null, 'required as a module, the loader runs nothing');
   assert.doesNotThrow(() => required.codeUp());
+});
+
+test('SHELLLOADER-9: under an AppImage, the start after a failed pack runs the AppImage file again, from a shell Node starts', () => {
+  const broken = packOf('0.2.2', { files: { 'main.cjs': "throw new Error('broken pack');\n" } });
+  const { env } = appWithPacks({ '0.2.2': broken });
+  const appImage = '/home/player/Daggerfall-Online-linux-x86_64.AppImage';
+  const shells = [];
+  const spawnProcess = (file, args) => {
+    shells.push([file, ...args.slice(3)]);
+    return { on: () => {}, unref: () => {}, stdin: null };
+  };
+  const { app } = start({ env: { ...env, APPIMAGE: appImage }, argv: ['exe', '--play'], spawnProcess });
+  assert.deepEqual(shells, [['/bin/sh', '', appImage, '--play', INSTALLED_SHELL_SWITCH]]);
+  assert.deepEqual(app.calls.slice(-1), [['exit', 0]], 'never through Electron\'s relaunch');
 });

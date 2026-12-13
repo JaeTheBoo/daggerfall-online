@@ -106,9 +106,9 @@ const target = (over = {}) => ({
   career: {}, maxHealth: 100, health: 100, maxMagicka: 100, magicka: 50, level: 1,
   skills: new Array(40).fill(50), stats: { intelligence: 50, willpower: 50, strength: 50 }, activeEffects: [], ...over,
 });
-const said = (effects, t = target()) => {
+const said = (effects, t = target(), roll = 0.5) => {
   const out = [];
-  applySpell({ element: 0, rangeType: 0, effects }, 1, t, { say: (m) => out.push(m), hurt() {}, heal() {} }, () => 0.5, { name: 'caster' }, { day: false, inside: true });
+  applySpell({ element: 0, rangeType: 0, effects }, 1, t, { say: (m) => out.push(m), hurt() {}, heal() {} }, () => roll, { name: 'caster' }, { day: false, inside: true });
   return out;
 };
 
@@ -116,7 +116,8 @@ test('L10N3d effects: the drain, regeneration, absorption and landing lines, and
   routes(['youFeelDrained'], () => said([effectRec(7, 0)]), ['You feel drained.'], [FR('youFeelDrained')]);   // DrainEffect.cs:106
   routes(['youAreRegenerating'], () => said([effectRec(18, 255, { dur: 10 })]), ['You are regenerating.'], [FR('youAreRegenerating')]);   // Regenerate.cs:51
   const absorber = () => target({ career: { spellAbsorptionFlags: SPELL_ABSORPTION.Always }, magicka: 0 });
-  routes(['spellAbsorbed'], () => said([effectRec(4, 0, { mag: 20 })], absorber()), ['Spell was absorbed.'], [FR('spellAbsorbed')]);   // EntityEffectManager.cs:515
+  // a roll under the career's absorb chance (absorption.js CAREER_ABSORB_CHANCE)
+  routes(['spellAbsorbed'], () => said([effectRec(4, 0, { mag: 20 })], absorber(), 0.49), ['Spell was absorbed.'], [FR('spellAbsorbed')]);   // EntityEffectManager.cs:515
   routes(['youAreInvisible'], () => said([effectRec(13, 0, { dur: 3 })]), ['You are invisible.'], [FR('youAreInvisible')]);   // ConcealmentEffect.cs:70
   const landing = { invisNormal: 'youAreInvisible', invisTrue: 'youAreInvisible', chameleonNormal: 'youAreBlending', chameleonTrue: 'youAreBlending', shadeNormal: 'youAreAShade', shadeTrue: 'youAreAShade', silenced: 'youAreSilenced' };
   const english = { ...BUFF_START_TEXT };
