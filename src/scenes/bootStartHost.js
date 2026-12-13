@@ -113,8 +113,18 @@ const startPixelOf = (location) =>
  * @returns {{ startLoc: any, startPixel: { x: number, y: number } | null, farStart: Promise<{ x: number, y: number } | null> }}
  */
 export function createBootStart(host) {
-  const { locationIndex, locationName, maps, params, regionName, _teleportToPixel, worldPlaces, _worldReady } = host;
-  const savedPixel = savedStartPixelOf(params, host.bootSnap?.() ?? null);
+  const {
+    bootSnap,
+    locationIndex,
+    locationName,
+    maps,
+    params,
+    regionName,
+    _teleportToPixel,
+    worldPlaces,
+    _worldReady,
+  } = host;
+  const savedPixel = savedStartPixelOf(params, bootSnap?.() ?? null);
   if (savedPixel) {
     // A save in the wild has no place in the index: the world stands on its pixel all the same.
     const savedPlace = locationIndex.get(`${savedPixel.x},${savedPixel.y}`) ?? null;
