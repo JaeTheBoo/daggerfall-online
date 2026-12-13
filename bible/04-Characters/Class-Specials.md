@@ -37,7 +37,9 @@ whole, one within 20 under it lands in part, and any other is resisted (`savingT
 
 Each scales with the maximum health, a departure from DFU's flat points (`src/systems/passiveSpecials.js`).
 
-- **Regenerate Health** heals 1% of the maximum every fourth round (20 s), at least 1 point.
+- **Regenerate Health** heals 1% of the maximum every round (5 s), and 2% while under half health
+  (`REGENERATE_LOW_SHARE`), at least 1 point. DFU's heals 1 point every fourth round. In the PvP zone the relay pays
+  unseen healing back only at its own rate (`PVP_VITALS.hpRegen`, `src/net/wild/pvpVitals.js`), this one too.
 - **Rapid Healing** heals in rest as DFU's does, faster where its flag holds. It also heals 2% of the maximum each
   round out of a fight: once no harm has reached the player for `RAPID_HEALING_CALM_MS` (10 s), where its flag holds
   (Always anywhere, In Light in the sun, In Darkness out of it).

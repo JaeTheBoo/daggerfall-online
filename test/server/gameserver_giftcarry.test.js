@@ -17,15 +17,17 @@ import { createGameServer } from '../../game-server/src/gameServer.js';
 import { createLevelSource } from '../../game-server/src/levels.js';
 import { giftIdOf } from '../../game-server/src/actVerdict.js';
 import { stockSheet } from '../../game-server/src/character.js';
-import { regenerateAmount, REGENERATE_PER_ROUNDS } from '../../src/systems/passiveSpecials.js';
+import { careerRegen } from '../../game-server/src/careerHeal.js';
 import { REGENERATION_FLAGS } from '../../src/systems/specialAdvantages.js';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
 const HOURS = 180;
-/** What a session's three hours give a 400-health career that regenerates everywhere: its share every fourth round. */
-const GAIN = regenerateAmount(400) * Math.floor(HOURS / REGENERATE_PER_ROUNDS);
+/** A session short enough that a 400-health career that regenerates everywhere is not full from 100 at its end. */
+const SESSION = 15;
+/** What that session gives it: 2% a round to 204, past half, then 1% (passiveSpecials.js regenerateOverRounds). */
+const GAIN = 13 * 8 + 2 * 4;
 
 /** A room counting under enforce with no bank, a foe beside the origin so no rest pays. */
 function roomOf(key) {
@@ -43,14 +45,18 @@ function seatOf(room, carry) {
 const vit = (n, w, h) => ({ n, w, h, hm: 400, m: null, mm: null, f: null, fm: null, u: [], g: [] });
 const cuts = (seat) => seat.sent.filter((f) => f.t === 'vit' && f.c).reduce((a, f) => a + f.c, 0);
 
-/** The character falls to 100 in one room and leaves it; its carries are kept, as a room table keeps them. */
-function leftAt100() {
+/**
+ * The character falls to `health` in one room and leaves it, a Regenerate of `regenPerSecond` still running on its
+ * count when one is given; its carries are kept, as a room table keeps them.
+ */
+function leftAt(health = 100, regenPerSecond = 0) {
   const carry = {};
   const a = roomOf('dungeon:a');
   const seat = seatOf(a, carry);
   a.vitals.join(seat, { vt: true, signed: 5 }, 0);
-  a.vitals.report(seat, vit(1, 0, 100), 1000);
-  assert.equal(seat.vitals.hp, 100);
+  a.vitals.report(seat, vit(1, 0, health), 1000);
+  assert.equal(seat.vitals.hp, health);
+  if (regenPerSecond > 0) [seat.vitals.regenTo, seat.vitals.regenPerS] = [1e9, regenPerSecond];
   seat.left = true;
   assert.equal(parkVitals(a, seat, Date.now(), 1000), true);
   return carry;
@@ -64,48 +70,54 @@ function joins(carry) {
 }
 
 test('gift carry: a session judged with no live seat is kept and its rounds taken at the next join, once; the page that ran them is not cut (mutants: the gift kept, taken at the join)', () => {
-  const carry = leftAt100();
-  assert.equal(giftWaits(carry, { minutes: HOURS, id: 'g1' }), true, 'kept for the next join');
-  assert.equal(giftWaits(carry, { minutes: HOURS, id: 'g1' }), false, 'answered again, it is kept once');
-  assert.equal(giftWaits(carry, { minutes: HOURS }), false, 'a gift with no id names no session to keep');
+  const carry = leftAt();
+  assert.equal(giftWaits(carry, { minutes: SESSION, id: 'g1' }), true, 'kept for the next join');
+  assert.equal(giftWaits(carry, { minutes: SESSION, id: 'g1' }), false, 'answered again, it is kept once');
+  assert.equal(giftWaits(carry, { minutes: SESSION }), false, 'a gift with no id names no session to keep');
   const { b, seat } = joins(carry);
-  assert.ok(Math.abs(seat.vitals.hp - (100 + GAIN)) < 1, `the hours' rounds raised the count: ${seat.vitals.hp}`);
+  assert.ok(Math.abs(seat.vitals.hp - (100 + GAIN)) < 1, `the session's rounds raised the count: ${seat.vitals.hp}`);
   assert.equal(carry.gifts, null, 'taken');
   assert.ok(giftKnown(carry, 'g1'));
   // the honest page ran the same rounds while it had no seat
   b.vitals.report(seat, vit(1, 0, 100 + GAIN), 1000);
   assert.equal(cuts(seat), 0);
   // a count fresh from its record stands full: a kept gift is spent on it, raising nothing past the most
-  const fresh = { gifts: [{ minutes: HOURS, id: 'g9' }] };
+  const fresh = { gifts: [{ minutes: SESSION, id: 'g9' }] };
   const { seat: whole } = joins(fresh);
   assert.deepEqual([whole.vitals.hp, fresh.gifts, giftKnown(fresh, 'g9')], [400, null, true]);
+  // nor on one near its most with a Regenerate still running: the session's rounds of it fill the count and stop there
+  const near = leftAt(390, 1);
+  giftWaits(near, { minutes: SESSION, id: 'g5' });
+  assert.equal(joins(near).seat.vitals.hp, 400);
   // a dead count takes none, and a gift its character took already, come back with the carries, is not taken again
-  const dead = leftAt100();
+  const dead = leftAt();
   Object.assign(dead.vit, { dead: true, hp: 0 });
-  giftWaits(dead, { minutes: HOURS, id: 'g3' });
+  giftWaits(dead, { minutes: SESSION, id: 'g3' });
   assert.equal(joins(dead).seat.vitals.hp, 0);
-  const twice = leftAt100();
-  Object.assign(twice, { gifts: [{ minutes: HOURS, id: 'g4' }], giftsTaken: ['g4'] });
+  const twice = leftAt();
+  Object.assign(twice, { gifts: [{ minutes: SESSION, id: 'g4' }], giftsTaken: ['g4'] });
   assert.equal(joins(twice).seat.vitals.hp, 100);
 });
 
 test('gift carry: a page that raises its count for a session twice is cut to one, whether the second answer came kept or live; another session pays (mutants: the gift taken twice, live or kept)', () => {
-  const carry = leftAt100();
-  giftWaits(carry, { minutes: HOURS, id: 'g1' });
+  const carry = leftAt();
+  giftWaits(carry, { minutes: SESSION, id: 'g1' });
   const { b, seat, rooms } = joins(carry);
   const was = seat.vitals.hp;
   // the judge's answer again, now to the live seat: the same session's gift
-  assert.equal(seatWord(rooms, seat, { k: 'gift', minutes: HOURS, id: 'g1' }), false, 'taken already');
+  assert.equal(seatWord(rooms, seat, { k: 'gift', minutes: SESSION, id: 'g1' }), false, 'taken already');
   b.vitals.report(seat, vit(1, 0, was + GAIN), 2000);
-  assert.ok(cuts(seat) >= GAIN - 1, `the second raise is cut: ${cuts(seat)}`);
-  assert.ok(Math.abs(seat.vitals.hp - was) < 1);
+  // the career's own heal for the 2 s since the join stands, credited at its most (careerHeal.js)
+  const ownHeal = careerRegen(seat.sheet, 400, 2);
+  assert.ok(cuts(seat) >= GAIN - ownHeal - 1, `the second raise is cut: ${cuts(seat)}`);
+  assert.ok(Math.abs(seat.vitals.hp - was - ownHeal) < 1);
   // a second leave and the same gift kept again: still taken once
-  const c2 = leftAt100();
+  const c2 = leftAt();
   giftTaken(c2, 'g1');
-  assert.equal(giftWaits(c2, { minutes: HOURS, id: 'g1' }), false, 'a gift taken live is kept no more');
+  assert.equal(giftWaits(c2, { minutes: SESSION, id: 'g1' }), false, 'a gift taken live is kept no more');
   // the next session is its own gift, taken once live too
-  assert.equal(seatWord(rooms, seat, { k: 'gift', minutes: HOURS, id: 'g2' }), true);
-  assert.equal(seatWord(rooms, seat, { k: 'gift', minutes: HOURS, id: 'g2' }), false);
+  assert.equal(seatWord(rooms, seat, { k: 'gift', minutes: SESSION, id: 'g2' }), true);
+  assert.equal(seatWord(rooms, seat, { k: 'gift', minutes: SESSION, id: 'g2' }), false);
 });
 
 test('gift carry: the kept gifts and the taken ones cross threads with the carries, each list bounded (mutants: the carries out, in)', () => {

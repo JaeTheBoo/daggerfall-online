@@ -27,6 +27,8 @@ import {
 import { ENEMY_GROUPS } from '../../src/combat/enemyGroups.js';
 import {
   regenerateAmount,
+  regenerateMostAmount,
+  regenerateOverRounds,
   rapidHealingAmount,
   holyBurnAmount,
   sunBurnAmount,
@@ -145,8 +147,8 @@ test('Bonus to Hit adds 5 to hit and a tenth of the blow against its group, a cl
 });
 
 test('the heals and burns scale with the maximum health, never under DFU\'s points; Rapid Healing heals out of a fight', () => {
-  assert.equal(regenerateAmount(50), 1);
-  assert.equal(regenerateAmount(400), 4);
+  assert.equal(regenerateAmount(50, 50), 1);
+  assert.equal(regenerateAmount(400, 400), 4);
   assert.equal(rapidHealingAmount(400), 8);
   assert.equal(holyBurnAmount(100), 12);
   assert.equal(holyBurnAmount(1000), 20);
@@ -161,10 +163,27 @@ test('the heals and burns scale with the maximum health, never under DFU\'s poin
   assert.equal(rapidHealingNow(p, 0), false, 'not within the calm of a harm');
   _resetHarmMarkForTests();
   assert.equal(rapidHealingNow({ ...p, health: 400 }, 0), false, 'nor at full health');
+});
+
+test('Regenerate Health heals every round: 1% of the maximum, 2% while under half', () => {
+  assert.equal(regenerateAmount(400, 200), 4, 'at half: 1%');
+  assert.equal(regenerateAmount(400, 199), 8, 'under half: 2%');
+  assert.equal(regenerateAmount(50, 10), 1, 'never under a point');
+  assert.equal(regenerateMostAmount(400), 8, 'its most is the low share');
   const regen = player([{ primary: 'regenerateHealth', secondary: 'general' }], { health: 50, maxHealth: 400 });
-  healed = 0;
-  passiveSpecialsMagicRound(regen, { nowMinutes: 4, sinks: { heal: (n) => (healed += n), hurt: () => {} } });
-  assert.equal(healed, 4, 'Regenerate Health: 1% every fourth round');
+  const healed = [];
+  const sinks = { heal: (n) => healed.push(n), hurt: () => {} };
+  passiveSpecialsMagicRound(regen, { nowMinutes: 1, sinks });
+  passiveSpecialsMagicRound({ ...regen, health: 300 }, { nowMinutes: 2, sinks });
+  assert.deepEqual(healed, [8, 4], 'one round under half, the next over it');
+});
+
+test("Regenerate Health's rounds between rooms: 2% a round until the body passes half, then 1%, never past the maximum", () => {
+  assert.equal(regenerateOverRounds(400, 100, 15), 13 * 8 + 2 * 4, 'thirteen rounds of 8 to 204, then two of 4');
+  assert.equal(regenerateOverRounds(400, 250, 3), 12);
+  assert.equal(regenerateOverRounds(400, 390, 5), 10, 'to the maximum');
+  assert.equal(regenerateOverRounds(400, 400, 5), 0, 'full: nothing');
+  assert.equal(regenerateOverRounds(400, 100, 0), 0, 'no rounds: nothing');
 });
 
 test('the magery disadvantages need Increased Magery beside them', () => {
@@ -219,7 +238,7 @@ test('a forbidden Hand-to-Hand forbids the fists', () => {
 
 test("the server credits the career's heals: Regenerate Health's rounds, and Rapid Healing's from the calm past the last harm", () => {
   const sheet = { career: careerOf([{ primary: 'regenerateHealth', secondary: 'inDarkness' }, { primary: 'rapidHealing', secondary: 'inLight' }]) };
-  assert.equal(careerRegen(sheet, 400, 4 * ROUND_S * 3), 12, 'three heals of 4');
+  assert.equal(careerRegen(sheet, 400, ROUND_S * 3), 24, 'three rounds at its most: 2% of 400, whatever the health');
   assert.equal(careerRapid(sheet, 400, 0, 20_000, 0), ((20_000 - RAPID_HEALING_CALM_MS) / 1000 / ROUND_S) * 8);
   assert.equal(careerRapid(sheet, 400, 0, 5_000, 0), 0, 'nothing within the calm');
   assert.equal(careerRegen({ career: careerOf([]) }, 400, 100), 0);
