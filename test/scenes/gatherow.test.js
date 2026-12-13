@@ -3,9 +3,10 @@
 //
 // The Overworld marks each profession's group of nodes on the land near the player: one glyph a profession a stood
 // pixel, at its nodes' middle, in its compass colour - a diamond, a gem's - with its count today ("Mining ×6"), the
-// nearest GROUP_MAX within GROUP_M, and a switch of its own (Gathering) among the view's filters. A node worked today
-// leaves the count; the professions shut or underground, none. The real gathering host with its herb, mine and tree kinds
-// over stood pixels of the producers' own (test/scenes/fb1001_anyhour.test.js's), the real filters, the real HUD over a stub
+// nearest GROUP_MAX within GROUP_M, and a switch of its own (Gathering) among the view's filters. The nearest nodes are
+// each a mark of their own, named ("Oak Tree"), out of their groups. A node worked today leaves the count; the
+// professions shut or underground, none. The real gathering host with its herb, mine and tree kinds over stood pixels
+// of the producers' own (test/scenes/fb1001_anyhour.test.js's), the real filters, the real HUD over a stub
 // canvas, and the world host's line read off its source.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
@@ -16,6 +17,8 @@ import { createGatherHost, GROUP_M, GROUP_MAX, GROUP_REFRESH_MS, GROUP_LIFT_M, g
 import { herbKind } from '../../src/scenes/herbHost.js';
 import { mineKind } from '../../src/scenes/mineHost.js';
 import { treeKind } from '../../src/scenes/treeHost.js';
+import { fishKind } from '../../src/scenes/fishHost.js';
+import { splitOverworldMarks, marksNode } from '../overworldMarks.mjs';
 import { setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
 import { CLIMATES, LOCATION_TYPES } from '../../src/formats/mapsFile.js';
 import { trees, veins, boulders, utcDayOfMs } from '../../src/net/nodeLaw.js';
@@ -79,22 +82,26 @@ async function stage(pixels = [[405, 150]]) {
 }
 
 test('GATHER-OW groups: one mark a profession a stood pixel on the node nearest their middle (AUDIT: the middle itself was dry land between two schools, open ground in a forest), in its colour, with its count - a node worked today leaves it; read again after GROUP_REFRESH_MS, not before (mutants: the worked node counted; the list never read again; the middle the first node)', async () => {
-  const s = await stage();
+  // the nearest nodes are marks of their own (the player's pixel's); a pixel two squares east keeps its groups
+  const s = await stage([[405, 150], [407, 150]]);
   try {
     const mid = [TERRAIN_SIZE / 2, 0, TERRAIN_SIZE / 2];
     const g = s.host.overworldGroups(mid);
-    const want = { herbalism: s.nodes(405, 150, 'herb'), mining: s.nodes(405, 150, 'mine'), logging: s.nodes(405, 150, 'tree') };
-    assert.deepEqual(g.map((m) => m.kind).sort(), ['gather herbalism', 'gather logging', 'gather mining']);
-    for (const m of g) {
+    const { singles, groups } = splitOverworldMarks(g);
+    const grouped = (kind) => s.nodes(407, 150, kind).filter((n) => !singles.some((m) => marksNode(m, n)));
+    const want = { herbalism: grouped('herb'), mining: grouped('mine'), logging: grouped('tree') };
+    const far = groups.filter((m) => m.key.startsWith('gather:407,150:'));
+    assert.deepEqual(far.map((m) => m.kind).sort(), ['gather herbalism', 'gather logging', 'gather mining']);
+    for (const m of far) {
       const p = m.kind.split(' ')[1], nodes = want[p];
       assert.ok(nodes.length >= 3, `${p}: ${nodes.length} nodes`);
       assert.equal(m.label, groupLabel(p, nodes.length));
       assert.equal(m.color, nodeMarkCss(p));
-      assert.equal(m.key, `gather:405,150:${p}`);
+      assert.equal(m.key, `gather:407,150:${p}`);
       const c = [0, 2].map((i) => nodes.reduce((a, n) => a + n.local[i], 0) / nodes.length);
       const off = (n) => Math.hypot(n.local[0] - c[0], n.local[2] - c[1]);
       const nearest = nodes.reduce((b, n) => (off(n) < off(b) ? n : b));
-      assert.deepEqual(m.at, [nearest.local[0], nearest.local[1] + GROUP_LIFT_M, nearest.local[2]], `${p}: on the node nearest its nodes' middle`);
+      assert.deepEqual(m.at, [nearest.local[0] + 2 * TERRAIN_SIZE, nearest.local[1] + GROUP_LIFT_M, nearest.local[2]], `${p}: on the node nearest its nodes' middle`);
       assert.equal(m.pick, undefined, 'no click of its own - a click there walks to the ground under it');
     }
     assert.equal(groupLabel('mining', 6), 'Mining ×6');
@@ -104,26 +111,27 @@ test('GATHER-OW groups: one mark a profession a stood pixel on the node nearest 
     const labels = (l) => l.map((m) => m.label);
     assert.deepEqual(labels(s.host.overworldGroups(mid)), labels(g), 'within GROUP_REFRESH_MS, the list as read');
     s.later();
-    const after = s.host.overworldGroups(mid).find((m) => m.kind === 'gather mining');
+    const after = s.host.overworldGroups(mid).find((m) => m.key === 'gather:407,150:mining');
     assert.equal(after.label, groupLabel('mining', want.mining.length - 1), 'the worked vein left the count');
     // every node of a profession worked: no group of it
     for (const n of want.logging) s.taken.add(n.key);
     s.later();
-    assert.ok(!s.host.overworldGroups(mid).some((m) => m.kind === 'gather logging'), 'a forest worked out: no glyph');
+    assert.ok(!s.host.overworldGroups(mid).some((m) => m.key === 'gather:407,150:logging'), 'a forest worked out: no glyph');
   } finally { s.done(); }
 });
 
 test('GATHER-OW groups: within GROUP_M alone, the nearest GROUP_MAX; none with the professions shut, nor underground (mutants: the reach unasked; the cap unasked; the shut professions asked nothing)', async () => {
-  // a row of six pixels east, the player on the third: all eighteen groups within GROUP_M - the nearest twelve
+  // a row of six pixels east, the player on the third: the groups within GROUP_M outnumber twelve - the nearest twelve
   const row = Array.from({ length: 6 }, (_, i) => [405 + i, 150]);
   const s = await stage(row);
   try {
     const feet = [2.5 * TERRAIN_SIZE, 0, TERRAIN_SIZE / 2];
-    const g = s.host.overworldGroups(feet);
-    assert.equal(g.length, GROUP_MAX, 'the nearest twelve of eighteen');
+    const all = s.host.overworldGroups(feet);
+    const g = splitOverworldMarks(all).groups;
+    assert.equal(g.length, GROUP_MAX, 'the nearest twelve groups');
     const d = (m) => Math.hypot(m.at[0] - feet[0], m.at[2] - feet[2]);
     assert.ok(g.every((m, i) => i === 0 || d(g[i - 1]) <= d(m)), 'nearest first');
-    assert.ok(g.every((m) => d(m) <= GROUP_M));
+    assert.ok(all.every((m) => d(m) <= GROUP_M));
     assert.ok(!g.some((m) => m.key.startsWith('gather:410,150')), 'the farthest pixel\'s cut by the cap');
     // far off: none
     s.later();
@@ -139,16 +147,35 @@ test('GATHER-OW groups: within GROUP_M alone, the nearest GROUP_MAX; none with t
     assert.deepEqual(s.host.overworldGroups(feet), [], 'underground');
     s.host.leaveDungeon();
     s.later();
-    assert.equal(s.host.overworldGroups(feet).length, GROUP_MAX, 'back out: the groups again');
+    assert.equal(splitOverworldMarks(s.host.overworldGroups(feet)).groups.length, GROUP_MAX, 'back out: the groups again');
   } finally { s.done(); }
   // a pixel four squares east: its ground within GROUP_M, its groups' middles past it - none of them (the cap far off)
   const two = await stage([[405, 150], [409, 150]]);
   try {
     const feet = [TERRAIN_SIZE / 2, 0, TERRAIN_SIZE / 2];
     const g = two.host.overworldGroups(feet);
-    assert.ok(g.length === 3 && g.every((m) => m.key.startsWith('gather:405,150')), `the near pixel's alone (${g.map((m) => m.key)})`);
+    const near = two.host.nodesOf(405, 150);
+    assert.ok(g.length > 0 && g.every((m) => m.key.startsWith('gather:405,150') || near.some((n) => marksNode(m, n))), `the near pixel's alone (${g.map((m) => m.key)})`);
     assert.equal(two.nodes(409, 150, 'tree').length > 0, true, 'the far pixel stands its nodes');
   } finally { two.done(); }
+});
+
+test('the Overworld names every node near on its own, for everyone: a tree by its wood, an herb patch by its herb, a vein by its ore - Fishing\'s schools, all one water, ride Fishing\'s group (mutants: a tree in the group; an herb in the group)', async () => {
+  const s = await stage();
+  try {
+    const { singles } = splitOverworldMarks(s.host.overworldGroups([TERRAIN_SIZE / 2, 0, TERRAIN_SIZE / 2]));
+    const kinds = { tree: treeKind({ book: s.book }), herb: herbKind({ book: s.book }), mine: mineKind({ book: s.book }) };
+    for (const [kindId, profession] of [['tree', 'logging'], ['herb', 'herbalism'], ['mine', 'mining']]) {
+      const named = s.nodes(405, 150, kindId).flatMap((n) => singles.filter((m) => marksNode(m, n)).map((m) => [n, m]));
+      assert.ok(named.length > 0, `${profession}: its nearest nodes named`);
+      for (const [n, m] of named) {
+        assert.equal(m.label, kinds[kindId].nodeName(n), `${profession}: named as its menu names it`);
+        assert.equal(m.kind, `gather ${profession}`);
+      }
+    }
+    assert.ok(singles.some((m) => / Tree$/.test(m.label)), 'a tree by its wood ("Oak Tree")');
+  } finally { s.done(); }
+  assert.equal(fishKind({ book: {}, host: {} }).overworldOne, undefined, 'a school is never named on its own');
 });
 
 test('GATHER-OW (AUDIT): a group stands where its land stands NOW - a recentre of the floating origin moves it at once, never after the next read; a pixel torn down takes its groups with it at once (mutants: placed from the read; a torn-down pixel\'s kept)', async () => {

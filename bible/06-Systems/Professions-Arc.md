@@ -197,7 +197,10 @@ Masterworks may go to a 24-hour auction (5% least raise; a bid in the last two m
 the Bay has a market hub: its capital, else its largest city (`src/systems/region/marketHubs.js`).
 
 **Seeing nodes.** Nodes near the player show on the compass in their profession's colour. In the world they glint, show
-an outline, or both, by the Resource highlights setting.
+an outline, or both, by the Resource highlights setting. On the Overworld the nearest 24 veins, boulders, trees and herb
+patches each show as a mark of their own, named as their menu names them ("Silver Vein", "Oak Tree"). Every other node
+shows in its profession's count over its pixel, and Fishing's schools show only there
+(`src/scenes/gatherHost.js` `overworldGroups`).
 
 ## Rules
 

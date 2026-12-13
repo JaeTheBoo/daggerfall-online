@@ -163,6 +163,9 @@ export function treePlan({ node, taken, counting, rank, axe, storesFull, lumberj
   return { harvest: 'logs', verb, rest: rankWord, ready: true };
 }
 
+/** A tree's name, by the wood it gives ("Oak Tree"): the menu's title, and its own mark on the Overworld. */
+const treeNodeName = (tree) => `${materialLabel(tree.material).replace(/ Log$/, '')} Tree`;
+
 /**
  * LOGGING'S KIND in the gathering host: the trees, their stumps, the plan, the act, the fall.
  * @param {{ book: any, renderer?: any, flatBatchAabb?: (c: number[][], s: any) => number[],
@@ -228,8 +231,8 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
     },
     tools: Object.freeze([FT.WoodAxe]),   // TOOL-USE: the Wood-Axe's Use at a tree is E there
     where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS),   // SETTLE-SAID
-    /** PROF-MENU: the menu's title - the tree its wood is. */
-    nodeName: (n) => `${materialLabel(n.material).replace(/ Log$/, '')} Tree`,
+    nodeName: treeNodeName,
+    overworldOne: treeNodeName,
     plan(n, { entity, rank, specs }) {
       const plan = treePlan({
         node: n, taken: book.taken(n.key, 'logs'), counting: book.counting(n.key, 'logs'), rank: rank('logging'),

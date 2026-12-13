@@ -10,19 +10,20 @@
     ]
   },
   {
-    "name": "MINE-PERKS-ow-singles-for-anyone",
+    "name": "OW-ONE-the-veins-alone",
     "file": "src/scenes/mineHost.js",
-    "old": "overworldOne: (n, { specs }) => (n.what === 'vein' && specs('mining')[50] === 'prospector' ? mineNodeName(n) : null),",
-    "new": "overworldOne: (n, { specs }) => (n.what === 'vein' ? mineNodeName(n) : null),",
+    "old": "    overworldOne: mineNodeName,",
+    "new": "    overworldOne: (n) => (n.what === 'vein' ? mineNodeName(n) : null),",
     "tests": [
-      "test/ui/mineperks.test.js"
+      "test/ui/mineperks.test.js",
+      "test/scenes/stoneheaps.test.js"
     ]
   },
   {
-    "name": "MINE-PERKS-ow-boulder-single",
+    "name": "OW-ONE-the-prospector-alone",
     "file": "src/scenes/mineHost.js",
-    "old": "overworldOne: (n, { specs }) => (n.what === 'vein' && specs('mining')[50] === 'prospector' ? mineNodeName(n) : null),",
-    "new": "overworldOne: (n, { specs }) => (n.what !== 'motherlode' && specs('mining')[50] === 'prospector' ? mineNodeName(n) : null),",
+    "old": "    overworldOne: mineNodeName,",
+    "new": "    overworldOne: (n, { specs }) => (specs('mining')[50] === 'prospector' ? mineNodeName(n) : null),",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
@@ -343,6 +344,24 @@
     "new": "      leg.append(dot, el('span', 'hmlegtext', LODE_LEGEND_TEXT));",
     "tests": [
       "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "OW-ONE-trees-in-the-group",
+    "file": "src/scenes/treeHost.js",
+    "old": "    overworldOne: treeNodeName,\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gatherow.test.js"
+    ]
+  },
+  {
+    "name": "OW-ONE-herbs-in-the-group",
+    "file": "src/scenes/herbHost.js",
+    "old": "    overworldOne: herbNodeName,\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gatherow.test.js"
     ]
   }
 ]

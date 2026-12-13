@@ -476,10 +476,9 @@ export function mineKind({ book, lodes = null, marks = null }) {
       if (n.what === 'dvein' && specs('mining')[50] === 'deep-delver') return DEEP_DELVER_MARK;
       return (specs('mining')[50] === 'prospector' && PROSPECTOR_MARKS[n.what]) || MINE_MARKS[n.what] || MINE_MARKS.vein;
     },
-    /** MINE-PERKS: on the Overworld a Prospector's veins are each a mark of their own, named by their ore ("Silver Vein"),
-     *  where everyone's are Mining's group and its count (GATHER-OW) - "on the overhead travel it shows all the individual
-     *  veins in the area". A boulder and a Motherlode ride the group. */
-    overworldOne: (n, { specs }) => (n.what === 'vein' && specs('mining')[50] === 'prospector' ? mineNodeName(n) : null),
+    /** Each vein, boulder and Motherlode is a mark of its own on the Overworld, for everyone, named as its menu names it
+     *  ("Silver Vein"). */
+    overworldOne: mineNodeName,
     /** AUDIT MINE-PERKS: a Prospector's marks walk PROSPECT_M and keep room for its veins (PROSPECT_REACH) */
     markReach: ({ specs }) => (specs('mining')[50] === 'prospector' ? PROSPECT_REACH : null),
     tools: Object.freeze([FT.PickAxe]),   // TOOL-USE: the Pick-Axe's Use at a vein or a boulder is E there

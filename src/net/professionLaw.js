@@ -181,14 +181,14 @@ const pair = (a, b) => Object.freeze([a, b]);
  *  merged craft offers its disciplines' (SPECIALISATIONS, below). */
 const OWN_CHOICES = Object.freeze({
   mining: Object.freeze({
-    // MINE-PERKS (Professions-Arc 43, the players' "Mining perks need buff" thread): the four made worth a choice - the
-    // Prospector's compass 500 m and its veins one by one on the Overworld, the Deep Delver's x2 and every vein of the
-    // dungeon on the compass, the day's Motherlodes on a Sense's map, and the Stonebreaker made the Surveyor (SURVEYOR)
+    // the four made worth a choice: the Prospector's compass 500 m, the Deep Delver's x2 and every vein of the dungeon
+    // on the compass, the day's Motherlodes on a Sense's map, and the Stonebreaker made the Surveyor (SURVEYOR); every
+    // node named on the Overworld is everyone's
     50: pair(
       spec(
         'prospector',
         'Prospector',
-        "Surface veins within 500 m are marked on the compass (a dungeon's within 200 m), and each vein on the Overworld by its ore; gems come a tenth more often.",
+        "Surface veins within 500 m are marked on the compass (a dungeon's within 200 m); gems come a tenth more often.",
       ),
       spec(
         'deep-delver',

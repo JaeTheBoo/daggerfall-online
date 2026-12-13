@@ -6,8 +6,8 @@
 // with a waypoint on the travel map"); and the Stonebreaker "probably should be something completely different, maybe
 // being able to 'self witness' high end nodes so that they spawn with just you around?".
 //
-// The Prospector's veins on the compass from 500 m and each its own mark on the Overworld; the Deep Delver's x2 and every
-// vein of the dungeon on the compass, and every dungeon vein stood at its wall's foot; the day's Motherlodes on a Sense's
+// The Prospector's veins on the compass from 500 m; every vein and boulder its own mark on the Overworld, for everyone;
+// the Deep Delver's x2 and every vein of the dungeon on the compass, and every dungeon vein stood at its wall's foot; the day's Motherlodes on a Sense's
 // maps; the Stonebreaker made the Surveyor, whose own veins find the rare ores twice as often.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
@@ -16,7 +16,8 @@ import { readFileSync } from 'node:fs';
 
 import { standService, T0 } from '../accountDb.mjs';
 import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
-import { createGatherHost, GROUP_REFRESH_MS, NODE_MARK_M, NODE_MARK_MAX, MARK_WALK_M, OW_ONE_MAX, GROUP_MAX, groupLabel } from '../../src/scenes/gatherHost.js';
+import { createGatherHost, GROUP_REFRESH_MS, NODE_MARK_M, NODE_MARK_MAX, MARK_WALK_M, OW_ONE_MAX, GROUP_MAX } from '../../src/scenes/gatherHost.js';
+import { splitOverworldMarks, marksNode, nodesShown, groupCount } from '../overworldMarks.mjs';
 import { mineKind, mineNodeName, MINE_MARKS, PROSPECT_M, PROSPECT_DEEP_M, PROSPECT_REACH, DEEP_DELVER_M } from '../../src/scenes/mineHost.js';
 import { setForagingHost } from '../../src/systems/foraging/foragingInstall.js';
 import { CLIMATES, LOCATION_TYPES } from '../../src/formats/mapsFile.js';
@@ -92,7 +93,8 @@ test('MINE-PERKS the four choices say what they now do; the Surveyor stands on t
   assert.deepEqual(SPECIALISATIONS.mining[50].map((s) => s.id), ['prospector', 'deep-delver']);
   assert.deepEqual(SPECIALISATIONS.mining[100].map((s) => [s.id, s.name]), [['motherlode-sense', 'Motherlode Sense'], ['stonebreaker', 'Surveyor']]);
   assert.equal(specOk('mining', 100, SURVEYOR), true);
-  assert.match(specOf('mining', 50, 'prospector').text, /within 500 m .* each vein on the Overworld by its ore/);
+  assert.match(specOf('mining', 50, 'prospector').text, /within 500 m .*; gems come a tenth more often\.$/);
+  assert.doesNotMatch(specOf('mining', 50, 'prospector').text, /Overworld/, 'every node is named on the Overworld for everyone');
   assert.match(specOf('mining', 50, 'deep-delver').text, /yield double, and every vein in the dungeon is marked on the compass/);
   assert.match(specOf('mining', 100, 'motherlode-sense').text, /marked on your map from the day's start/);
   assert.match(specOf('mining', 100, SURVEYOR).text, /Rare ores turn up twice as often in your veins\. Quarrying yields Cut Stone directly/);
@@ -152,58 +154,47 @@ test('AUDIT MINE-PERKS the Prospector\'s walk and count: the stood pixels within
   } finally { S.done(); }
 });
 
-test('MINE-PERKS the Prospector on the Overworld: each vein a mark of its own, named by its ore, nearest first - the boulders still Mining\'s group; everyone else sees the group alone (mutants: the singles never asked; asked for anyone; a boulder single; the singles uncapped)', async () => {
+// ─── THE OVERWORLD ────────────────────────────────────────────────────
+
+test('the Overworld names each vein and boulder on its own, for everyone, by its menu\'s name ("Silver Vein"), nearest first, in Mining\'s glyph and colour - a Prospector\'s the same as anyone\'s (mutants: the veins alone; the Prospector\'s alone; the singles never asked)', async () => {
   const S = await stage();
   try {
-    const vs = S.veins();
-    assert.ok(vs.length >= 4, 'the Mountain\'s veins stood');
-    const nB = S.host.nodesOf(405, 150).filter((n) => n.what === 'boulder').length;
-    let m = S.host.overworldGroups([0, 0, 0]);
-    assert.deepEqual(m.map((x) => x.label), [groupLabel('mining', vs.length + nB)], 'everyone: one group, its count');
+    const mine = S.host.nodesOf(405, 150);
+    assert.ok(S.veins().length >= 4 && mine.some((n) => n.what === 'boulder'), 'the Mountain\'s veins and boulders stood');
+    assert.ok(mine.length <= OW_ONE_MAX, 'one pixel\'s veins and boulders, all within the cap');
+    const anyone = S.host.overworldGroups([0, 0, 0]);
+    const { singles, groups } = splitOverworldMarks(anyone);
+    assert.deepEqual(groups, [], 'no group left: every node its own');
+    assert.deepEqual(singles.map((x) => x.label).sort(), mine.map(mineNodeName).sort(), 'each named as its menu names it');
+    assert.ok(singles.some((x) => / Vein$/.test(x.label)) && singles.some((x) => x.label === 'Boulder'));
+    assert.ok(singles.every((x) => x.kind === 'gather mining' && x.color === nodeMarkCss('mining')), 'Mining\'s glyph and colour, as its group\'s');
+    assert.ok(singles.every((x, i) => i === 0 || x.dist >= singles[i - 1].dist), 'nearest first');
+    for (const mark of singles) {
+      const node = mine.find((n) => marksNode(mark, n));
+      assert.ok(node && mark.at[0] === node.local[0] && mark.at[2] === node.local[2], 'over its own node');
+    }
     S.specs = { 50: 'prospector', 100: null };
     S.later();
-    m = S.host.overworldGroups([0, 0, 0]);
-    const group = m.filter((x) => !x.key.startsWith('gather:one:'));
-    const ones = m.filter((x) => x.key.startsWith('gather:one:'));
-    assert.deepEqual(group.map((x) => x.label), nB ? [groupLabel('mining', nB)] : [], 'the boulders ride the group');
-    assert.equal(ones.length, Math.min(vs.length, OW_ONE_MAX), 'each vein its own');
-    assert.deepEqual(ones.map((x) => x.label).sort(), vs.slice(0, OW_ONE_MAX).map(mineNodeName).sort(), 'named by its ore - "Silver Vein"');
-    assert.ok(ones.every((x) => x.kind === 'gather mining' && x.color === nodeMarkCss('mining')), 'Mining\'s glyph and colour, as its group\'s');
-    assert.ok(ones.every((x, i) => i === 0 || x.dist >= ones[i - 1].dist), 'nearest first');
-    for (const o of ones) {
-      const n = vs.find((v) => `gather:one:${v.key}` === o.key);
-      assert.ok(n && o.at[0] === n.local[0] && o.at[2] === n.local[2], 'over its own vein');
-    }
+    assert.deepEqual(S.host.overworldGroups([0, 0, 0]).map((x) => x.key), anyone.map((x) => x.key), 'a Prospector\'s Overworld is anyone\'s');
   } finally { S.done(); }
   assert.equal(OW_ONE_MAX, 24);
-  // AUDIT MINE-PERKS: the singles past their cap go back into their pixel's group (the many-pixel pin, below)
+  // the singles past their cap go back into their pixel's group (the many-pixel pin, below)
   assert.match(read('src/scenes/gatherHost.js'), /while \(kept < ones\.length && kept < OW_ONE_MAX && ones\[kept\]\.d <= GROUP_M\) kept\+\+;\n\s*for \(const o of ones\.splice\(kept\)\) join\(o\.s, o\.n, o\.profession\);/, 'the singles beside the groups, their cap their own');
 });
 
-test('AUDIT MINE-PERKS the Prospector\'s Overworld over many pixels: the nearest 24 veins stand alone, and every other still counts in its pixel\'s group - none lost (mutants: the overflow dropped; the cap unread)', async () => {
+test('the Overworld over many pixels: the nearest 24 nodes stand alone, and every other still counts in its pixel\'s group - none lost (mutants: the overflow dropped; the cap unread)', async () => {
   const S = await stage({ grid: 5 });
   try {
     const heart = [2.5 * TERRAIN_SIZE, 0, -1.5 * TERRAIN_SIZE];
-    const count = (m) => Number(/×(\d+)$/.exec(m.label)?.[1] ?? NaN);
-    const plain = new Map(S.host.overworldGroups(heart).map((m) => [m.key, count(m)]));
-    assert.equal(plain.size, GROUP_MAX, 'everyone: the nearest twelve groups');
-    S.specs = { 50: 'prospector', 100: null };
-    S.later();
-    const pro = S.host.overworldGroups(heart);
-    const ones = pro.filter((m) => m.key.startsWith('gather:one:'));
-    assert.equal(ones.length, OW_ONE_MAX, 'twenty-four singles where more stand');
-    const pixelOf = (nodeKey) => { const [, x, y] = nodeKey.split(':'); return `gather:${x},${y}:mining`; };
-    const alone = new Map();
-    for (const o of ones) { const k = pixelOf(o.key.slice('gather:one:'.length)); alone.set(k, (alone.get(k) ?? 0) + 1); }
-    let checked = 0;
-    for (const g of pro.filter((m) => !m.key.startsWith('gather:one:'))) {
-      if (!plain.has(g.key)) continue;
-      assert.equal(count(g) + (alone.get(g.key) ?? 0), plain.get(g.key), `${g.key}: its group and its singles are everyone's count`);
-      checked++;
+    const marks = S.host.overworldGroups(heart);
+    const { singles, groups } = splitOverworldMarks(marks);
+    assert.equal(singles.length, OW_ONE_MAX, 'twenty-four singles where more stand');
+    assert.equal(groups.length, GROUP_MAX, 'and the nearest twelve groups');
+    for (const group of groups) {
+      const [px, py] = /^gather:(\d+),(\d+):mining$/.exec(group.key).slice(1).map(Number);
+      assert.equal(nodesShown(marks, S.host.nodesOf(px, py), px, py, 'mining'), S.host.nodesOf(px, py).length, `${group.key}: its group and its singles are every node it stands`);
     }
-    assert.ok(checked >= 8, 'most groups compared');
-    const far = pro.filter((m) => !m.key.startsWith('gather:one:')).map(count);
-    assert.ok(far.some((n) => n > 5), 'a far pixel\'s group still holds its veins (a Mountain\'s boulders are five)');
+    assert.ok(groups.some((group) => groupCount(group) > 5), 'a far pixel\'s group still holds its veins (a Mountain\'s boulders are five)');
   } finally { S.done(); }
 });
 

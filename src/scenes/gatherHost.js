@@ -133,8 +133,8 @@ export const ACT_OWNS_LOOK = Object.freeze({ key: null, distance: 0, reach: 0 })
  *  wider one a kind names for the player (`markReach` - AUDIT MINE-PERKS: a Prospector's 500 m alone walks further; a
  *  512 m walk for everyone was nine stood pixels' nodes asked a frame from a pixel's middle, where 256 is one). */
 export const MARK_WALK_M = 256;
-/** MINE-PERKS (Professions-Arc 43): the Overworld marks the nearest this many nodes a kind names on their own
- *  (`overworldOne` - a Prospector's veins), beside the GROUP_MAX groups and never in their count. */
+/** The Overworld marks the nearest this many nodes their kinds name on their own (`overworldOne`: a vein, a tree, an
+ *  herb patch), beside the GROUP_MAX groups and never in their count. */
 export const OW_ONE_MAX = 24;
 /** AUDIT NODE-MARKS (the independent pass): a place is any three numbers - the player's feet are the motor's
  *  Float32Array (player/motor.js), which `Array.isArray` refuses, and every mark was refused with them. */
@@ -291,9 +291,9 @@ export function aimAt(eyePos, at, view) {
  *   one, each chunk lying where it comes down (`entry` the node's pixel's)
  * @property {string} [goneSound] GATHER-FEEL: what the ear hears as a node of it goes (systems/gatherSounds.js
  *   GATHER_SAY) - a tree's fall, a vein's rubble; none where the act's own end says it (a herb pulled)
- * @property {(node: any, ctx: { specs: (profession: string) => any }) => (string|null)} [overworldOne] MINE-PERKS: a node
- *   the Overworld marks on its own, named by the words this answers (a Prospector's vein, "Silver Vein"), not in its
- *   profession's group; null where it rides the group
+ * @property {(node: any, ctx: { specs: (profession: string) => any }) => (string|null)} [overworldOne] the words a node
+ *   of it wears as a mark of its own on the Overworld ("Silver Vein", "Oak Tree"), out of its profession's group; a kind
+ *   with none (Fishing's schools, all one water) rides the group
  * @property {(ctx: { specs: (profession: string) => any }) => ({ walk: number, max: number }|null)} [markReach] AUDIT
  *   MINE-PERKS: a wider reach this kind's marks need for the player - the stood pixels walked (`walk`, past MARK_WALK_M)
  *   and the compass's count (`max`, past NODE_MARK_MAX) - a Prospector's; null for none
@@ -1434,8 +1434,8 @@ export function createGatherHost(deps) {
      * (NODE-MARKS' own test: not worked today), as one mark at their middle with their count: `{ key, at, label, kind:
      * 'gather <profession>', color }` - the travel view's own mark shape. Within GROUP_M of `pos`, the nearest
      * GROUP_MAX; read again at most every GROUP_REFRESH_MS (the view asks every frame), and none with the professions
-     * shut or underground. Hunting's bodies are no group (they lie where they fell, nearby alone). MINE-PERKS: a node its
-     * kind names on its own (`overworldOne` - a Prospector's vein) is a mark of its own, its words the kind's, the nearest
+     * shut or underground. Hunting's bodies are no group (they lie where they fell, nearby alone). A node its kind names
+     * on its own (`overworldOne`: a vein, a tree, an herb patch) is a mark of its own, its words the kind's, the nearest
      * OW_ONE_MAX after the groups.
      * @param {number[]} pos the player's feet, in the scene
      */
@@ -1453,7 +1453,7 @@ export function createGatherHost(deps) {
             if (!g) byKey.set(key, g = { s, profession, nodes: [], x: 0, z: 0 });
             g.nodes.push(n); g.x += n.local[0]; g.z += n.local[2];
           };
-          const ones = [];   // MINE-PERKS: the nodes their kind marks on their own (a Prospector's veins)
+          const ones = [];   // the nodes their kinds mark on their own
           for (const s of nearPixels(pos, GROUP_M)) {
             for (const n of s.nodes) {
               const k = kindOf(n);
@@ -1469,9 +1469,8 @@ export function createGatherHost(deps) {
               join(s, n, profession);
             }
           }
-          // AUDIT MINE-PERKS (the cold pass, 1): the nearest OW_ONE_MAX within GROUP_M stand alone; every other rides its
-          // pixel's group again - they left it and were counted nowhere, and a Prospector's far mountains read as
-          // boulders alone ("Mining ×5" where everyone else's read "Mining ×17")
+          // the nearest OW_ONE_MAX within GROUP_M stand alone; every other rides its pixel's group again, so a far
+          // pixel's count holds every node it stands
           ones.sort((a, b) => a.d - b.d || (a.mark.key < b.mark.key ? -1 : 1));
           let kept = 0;
           while (kept < ones.length && kept < OW_ONE_MAX && ones[kept].d <= GROUP_M) kept++;

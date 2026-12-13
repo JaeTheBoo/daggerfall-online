@@ -192,6 +192,9 @@ export const SICKLE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114,
  *  steady hand's window (HERB_ACT.wet). */
 export const herbsWet = (weather = fallingWeather().word) => weather === 'rain' || weather === 'thunder';
 
+/** A patch's name, its herb's ("Red Rose"): the menu's title, and its own mark on the Overworld. */
+const herbNodeName = (patch) => templateByIndex(patch.herb)?.name ?? 'Herbs';
+
 /**
  * HERBALISM'S KIND in the gathering host (scenes/gatherHost.js): its patches, their pictures, the plan, the act.
  * @param {{ book: any }} deps
@@ -250,8 +253,8 @@ export function herbKind({ book }) {
     mark: (p) => (gone(p) ? null : PATCH_MARK), // NODE-MARKS: on the compass and lit while either harvest stands
     tools: Object.freeze([FT.Sickle, FT.Basket]), // TOOL-USE
     where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS), // SETTLE-SAID
-    /** PROF-MENU: the menu's title - the patch's herb. */
-    nodeName: (p) => templateByIndex(p.herb)?.name ?? 'Herbs',
+    nodeName: herbNodeName,
+    overworldOne: herbNodeName,
     plan(p, { entity, info, rank, tool = null }) {
       // TOOL-USE: the Sickle's Use asks the herbs and the Basket's the food; E (no tool) the herbs first while untaken
       const only = tool === FT.Sickle ? 'herbs' : tool === FT.Basket ? 'food' : null;
