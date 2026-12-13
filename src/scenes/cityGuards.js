@@ -1932,7 +1932,8 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     _ledLanding = g;
     try { damageGuard(g, d, _ledFeet, null, how); } finally { _ledLanding = null; }
   }
-  /** A held watchman's blow at me as the server rolled it: its reach, its number and its dose are the server's. */
+  /** A held watchman's blow at me as the server rolled it: its reach, its number and its dose are the server's. One in
+   *  reach tallies Dodging, as his own blow does. */
   function ledBlow(g, harm) {
     const struck = _led?.rulesOf(harm);
     if (!struck || g.dead) return;
@@ -1940,6 +1941,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     const chest = [g.ai.feet[0], g.ai.feet[1] + 0.9, g.ai.feet[2]];
     const whiff = () => audio?.play3d?.(enemyMissSound(blade), chest, 1, { maxDistance: 16 });
     if (struck.blowConnects()) {
+      struck.tallySkill(playerEntity, SKILLS.Dodging, 1);
       const took = struck.roll(g.entity, playerEntity, {
         weapon: blade,
         onInflictPoison: (_att, _tgt, pt) => inflictPoison(playerEntity, pt, false, { currentMinute: Math.floor(currentMinute()) }),

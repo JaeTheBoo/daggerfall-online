@@ -1759,9 +1759,11 @@ The server builds the foe from its kind and the marks the ask names, at the aske
 its health. The page says where its
 held foes stand (`led`, each `LED_REPORT_MS`). A swing that reaches one goes up unrolled (`hit`), and the server's
 `blow` is what lands. The swing still connects on the page, so it reaches the strike's dispatcher
-(`src/systems/worldTick.js` `playerWeaponHitEntity`) and a vampire feeds on it, as in a dungeon. When a held foe's
-blow at the player comes due the page asks (`swing`), and the server's
-`harm` is what lands. The server calls the death.
+(`src/systems/worldTick.js` `playerWeaponHitEntity`) and a vampire feeds on it, as in a dungeon.
+
+When a held foe's blow at the player comes due the page asks (`swing`), and the server's `harm` is what lands. One
+in reach tallies Dodging on the page, as in a dungeon. Under `skills:server` the tally leaves the use to the
+server's count (`src/systems/skills.js` `tallySkill`). The server calls the death.
 
 **A held foe's body.** The server fells a held foe where its page last said it stood. A running foe or a flyer
 has left that place by the time its page lays the corpse, so a take beside the corpse would be refused as too
