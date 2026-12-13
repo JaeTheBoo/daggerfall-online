@@ -75,5 +75,54 @@
     "old": "    if (src?.greaterGiant) entity.items.push(...eliteLoot(terms.lv, rolls), ...eliteLoot(terms.lv, rolls));",
     "new": "    if (false) entity.items.push(...eliteLoot(terms.lv, rolls), ...eliteLoot(terms.lv, rolls));",
     "tests": ["test/server/gameserver_tierfoes.test.js"]
+  },
+  {
+    "name": "tierfoes-12-cyrodiil-hits-as-the-sea",
+    "file": "src/systems/wild/wildZone.js",
+    "old": "ground === TIER_GROUND.cyrodiil ? CYRODIIL_FOE_DAMAGE_MULT : WILD_FOE_DAMAGE_MULT;",
+    "new": "WILD_FOE_DAMAGE_MULT;",
+    "tests": ["test/systems/wild/cyrodiiltiers.test.js", "test/server/gameserver_tierfoes.test.js"]
+  },
+  {
+    "name": "tierfoes-13-the-flag-forgets-its-ground",
+    "file": "src/systems/wild/wildZone.js",
+    "old": "_tierGround = _tierRing ? ground : null;",
+    "new": "_tierGround = _tierRing ? TIER_GROUND.sea : null;",
+    "tests": ["test/systems/wild/cyrodiiltiers.test.js"]
+  },
+  {
+    "name": "tierfoes-14-the-host-calls-cyrodiil-the-sea",
+    "file": "src/scenes/cyrodiilTiersHost.js",
+    "old": "setTierHere(seaRing || ring, seaRing ? TIER_GROUND.sea : TIER_GROUND.cyrodiil);",
+    "new": "setTierHere(seaRing || ring);",
+    "tests": ["test/systems/wild/cyrodiiltiers.test.js"]
+  },
+  {
+    "name": "tierfoes-15-a-street-foe-hits-as-the-sea",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "ring: tierRing(), ground: tierGround() });",
+    "new": "ring: tierRing() });",
+    "tests": ["test/systems/wild/cyrodiiltiers.test.js"]
+  },
+  {
+    "name": "tierfoes-16-a-hall-hits-as-the-sea",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "const _wildGround = dfLocation?.ether ? TIER_GROUND.sea : TIER_GROUND.cyrodiil;",
+    "new": "const _wildGround = TIER_GROUND.sea;",
+    "tests": ["test/systems/wild/etherwild.test.js"]
+  },
+  {
+    "name": "tierfoes-17-the-mark-names-no-ground",
+    "file": "game-server/src/tierFoes.js",
+    "old": "const mark = { ring: tier.ring, ground: tier.ground };",
+    "new": "const mark = { ring: tier.ring };",
+    "tests": ["test/server/gameserver_tierfoes.test.js"]
+  },
+  {
+    "name": "tierfoes-18-the-mark-worn-without-its-ground",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "applyWildFoe(entity, { ring: tier.ring, ground: tier.ground });",
+    "new": "applyWildFoe(entity, { ring: tier.ring });",
+    "tests": ["test/server/gameserver_tierfoes.test.js"]
   }
 ]

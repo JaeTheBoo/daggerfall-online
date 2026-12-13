@@ -6,7 +6,7 @@
 // offline), and no player may attack another on the tiers: the open zone's flag (setWildHere) is the sea's alone.
 import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';
 import { setWildMask, wildInside, wildRingAt } from '../systems/wild/wildMask.js';
-import { setTierHere, WILD_RINGS } from '../systems/wild/wildZone.js';
+import { setTierHere, TIER_GROUND, WILD_RINGS } from '../systems/wild/wildZone.js';
 import { CYRODIIL_TIER_TEXT, cyrodiilJourney } from '../systems/wild/cyrodiilTiers.js';
 import { wildHallAt } from '../systems/wild/wildDungeons.js';
 import {
@@ -433,7 +433,7 @@ export function createCyrodiilTiers(host) {
     setWildMask(tiers);
     const at = host.spawned() ? host.playerTravelPixel() : null;
     const ring = !seaRing && tiers && at ? wildRingAt(at.x, at.y, tiers) : 0;
-    setTierHere(seaRing || ring);
+    setTierHere(seaRing || ring, seaRing ? TIER_GROUND.sea : TIER_GROUND.cyrodiil);
     if (playerEntity.health > 0 && !host.modes?.deathUp?.() && ring !== ringWas) {
       if (!ringWas) say(CYRODIIL_TIER_TEXT.enter(ring));
       else if (!ring) say(CYRODIIL_TIER_TEXT.leave());
