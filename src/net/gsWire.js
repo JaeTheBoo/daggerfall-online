@@ -11,6 +11,7 @@ import { validLootList, LOOT_LIST_MAX, LOOT_STACK_MAX } from '../systems/loot/lo
 import { eventTagOk, EVENT_ROLE_PACK, EVENT_ROLE_NAMED } from './eventKillLaw.js';
 import { GS_VIT_ITEMS } from './gsItemUses.js';
 import { isPlaceCode } from './gsPlaceUses.js';
+import { GS_PAGE_HARM, GS_PAGE_HARMS_MAX } from './gsPageHarms.js';
 
 /** The most frames one input batch carries; a batch goes up every 50 ms. */
 export const IN_FRAMES_MAX = 64;
@@ -1107,11 +1108,11 @@ export function readGsFx(/** @type {any} */ frame) {
 }
 
 /**
- * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], p: number[], g: number[][], cv: number|null, it?: number[], pl?: number[], x?: boolean }} GsVit
+ * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], p: number[], g: number[][], cv: number|null, it?: number[], pl?: number[], x?: boolean, ph?: import('./gsPageHarms.js').GsPageHarm[] }} GsVit
  * A client's report of its player's vitals: its number `n`, the last word `w` of the server's count it applied,
  * its health `h` and maximum `hm`, its magicka `m` and fatigue `f` with their maximums, `u`, the potions it
  * drank since its last report (net/wild/pvpVitals.js DECLARE: health, magicka, other), `p`, the recipe of each
- * bottle among them, and `g`, its door's claims.
+ * bottle among them, `g`, its door's claims, and `ph`, the harm it landed itself (gsPageHarms.js).
  */
 
 /** A claim as a report carries it (GS_DOOR_STEP). */
@@ -1122,6 +1123,35 @@ function doorClaim(/** @type {unknown} */ claim) {
   if (code === GS_DOOR_STEP.mercy) return n === 0;
   if (code === GS_DOOR_STEP.evade || code === GS_DOOR_STEP.save) return Number.isInteger(n) && n >= 1 && n <= GS_GUARD_REGISTRIES.length;
   return finite(n) && n > 0 && n < GS_VIT_MOST;
+}
+
+/** The highest kind a page harm may have (GS_PAGE_HARM). */
+const PAGE_HARM_KIND_MOST = Math.max(...Object.values(GS_PAGE_HARM));
+/** The most element codes a spell may name. */
+const PAGE_HARM_ELEMENTS = 8;
+
+/** A harm the page landed, as a report names it (gsPageHarms.js). */
+function pageHarm(/** @type {any} */ harm) {
+  if (!harm || typeof harm !== 'object' || Array.isArray(harm)) return false;
+  if (!Number.isInteger(harm.k) || harm.k < 0 || harm.k > PAGE_HARM_KIND_MOST) return false;
+  if (!(finite(harm.n) && harm.n > 0 && harm.n < GS_VIT_MOST)) return false;
+  if (harm.t != null && !(count(harm.t) && harm.t <= FOE_TYPE_MAX)) return false;
+  if (harm.l != null && !(Number.isInteger(harm.l) && harm.l >= 1 && harm.l <= FOE_LEVEL_MAX)) return false;
+  if (harm.d != null && !(finite(harm.d) && harm.d > 0 && harm.d < GS_VIT_MOST)) return false;
+  if (harm.sp != null && !(count(harm.sp) && harm.sp < GS_SPELL_INDEX_MAX)) return false;
+  if (harm.el != null && !(count(harm.el) && harm.el < PAGE_HARM_ELEMENTS)) return false;
+  if (harm.i != null && !(count(harm.i) && harm.i < VIT_WORD_MAX)) return false;
+  return harm.xs == null || (harm.xs === 1 && harm.i != null);
+}
+
+/** The fields a page harm may carry, copied in this order. */
+const PAGE_HARM_FIELDS = Object.freeze(['k', 'n', 't', 'l', 'd', 'sp', 'el', 'i', 'xs']);
+
+/** The page's harms a report names, each field copied: a malformed one is left out, never the report. */
+function pageHarms(/** @type {unknown} */ said) {
+  if (!Array.isArray(said)) return [];
+  const copy = (/** @type {any} */ harm) => Object.fromEntries(PAGE_HARM_FIELDS.filter((key) => harm[key] != null).map((key) => [key, harm[key]]));
+  return said.slice(0, GS_PAGE_HARMS_MAX).filter(pageHarm).map(copy);
 }
 
 /** A `vit` frame as the server takes it, or null for anything malformed. @returns {GsVit|null} */
@@ -1154,6 +1184,9 @@ export function readGsVit(/** @type {any} */ frame) {
   // `x`: the page collapsed from exhaustion since its last report, its fatigue at none (seatVitals.js collapsed)
   if (frame.x != null && frame.x !== 1) return null;
   if (frame.x === 1) Object.assign(used, { x: true });
+  // `ph`: the harm the page landed itself since its last report, for the balance log alone (gsPageHarms.js)
+  const harms = pageHarms(frame.ph);
+  if (harms.length) Object.assign(used, { ph: harms });
   return { n: frame.n, w: frame.w, h: frame.h, hm: frame.hm, m: frame.m ?? null, mm: frame.mm ?? null, f: frame.f ?? null, fm: frame.fm ?? null, u: drunk.slice(), p: poured.slice(), g: claims, cv: frame.cv ?? null, ...rose, ...used };
 }
 

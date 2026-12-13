@@ -1332,8 +1332,8 @@
   {
     "name": "PLACE-host-waits-for-a-move",
     "file": "src/scenes/gsVitalsHost.js",
-    "old": " && !used.length && !placed.length) return false;",
-    "new": " && !used.length) return false;",
+    "old": " && !used.length && !placed.length && !harms.length) return false;",
+    "new": " && !used.length && !harms.length) return false;",
     "tests": [
       "test/server/gameserver_placeuses.test.js"
     ]

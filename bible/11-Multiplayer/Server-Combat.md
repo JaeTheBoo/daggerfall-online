@@ -2374,6 +2374,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `fx` | down | a round the server ran on what a foe's spell left on the seat: `l` what lingers now, as `sv.fx`; `f`, `m` and `dmg` the fatigue, magicka and health the round took, with `w` and `ev` for the health. An empty `l` ends every marker. |
 | `vit` `pl` | up | on a `vit` report: the building’s services used since the last report that filled the pools at once, at most `DECLARES_PER_REPORT`: 1 a temple’s free heal, 2 a tavern’s drink, 3 a Mages Guild’s recharge. A malformed list makes the report malformed. |
 | `vit` `p` | up | on a `vit` report: the recipe of each bottle the player drank since its last report, at most `DECLARES_PER_REPORT`, each a potion recipe's key and never 0. A malformed list makes the report malformed. |
+| `vit` `ph` | up | on a `vit` report: the harm the page landed itself since its last report, for the balance log alone, at most `GS_PAGE_HARMS_MAX`. Each is `k` its kind (`GS_PAGE_HARM`: 0 a foe's spell, 1 its round, 2 a foe's blow, 3 other) and `n` the health it took, with the foe's `t` type, `l` level, `d` damage scale, `sp` spell, `el` element, and `i` and `xs` its id, where known. A malformed harm is dropped, never the report. |
 | `vit` | up | the player’s vitals: `n` the report’s number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `it` the templates of the tonics, candle kneels and forage foods used since, as many at most. `g` the door’s claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow’s word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
 | `vit` | down | the count’s word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. Under `GS_VITALS=all`, `cm` and `cf` cut magicka and fatigue. |
 | `sneak` | up | no fields: a foe the page runs, as a quest's, checked the player's Stealth this game minute. The server counts it in its own minute. |
@@ -2404,7 +2405,7 @@ numbers. A frame may carry `s` or `m`, not both, and `a` only a relay id. An ite
 
 The server reads a `vit` with `readGsVit`: `n` from 1, `w` under 2^31, each amount under `GS_VIT_MOST`, magicka and
 fatigue as whole pairs or not at all, `u` from the three kinds, `it` from `GS_VIT_ITEMS`, and `pl` from
-`GS_VIT_PLACES`. A malformed one closes
+`GS_VIT_PLACES`. It reads `ph` harm by harm, and leaves out a malformed one. A malformed report closes
 the socket with 4002. The client reads `vit` down with `readGsVitDown`: a cut above 0, or `d` 1 with no cut.
 
 **A frame that throws.** `seatFrame` reads each frame inside a guard. A frame whose handling throws closes its own

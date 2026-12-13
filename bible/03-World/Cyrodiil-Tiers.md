@@ -36,7 +36,9 @@ on the server.
 **The elite halls** (`src/systems/wild/wildDungeons.js`, `src/scenes/zoneHallsHost.js`). Each real day, by the relay's
 clock, ten, eight, six and four halls stand in the four tiers, on empty ground near each tier's middle, never a
 graveyard. A hall is an elite clone of a real dungeon on its own map id lane. Its low foes are swapped for its tier's
-high ones. Leaving a hall locks it for an hour (the hub's `wdun` lock). The province's other dungeons are sealed online.
+high ones. Each player stands in their own instance of a hall, and a party in its leader's, as at every dungeon
+(`11-Multiplayer/Instances.md`). Leaving a hall locks it for an hour (the hub's `wdun` lock), whichever room the
+player stood in. The province's other dungeons are sealed online.
 A capital's castle, an Abyss Dungeon, an Ocean Hole's abyss, a dungeon a running quest names and a province start's
 dungeon stay open. No
 spawned dungeon stands on the tiers, on the page or the game server.
@@ -66,6 +68,7 @@ and the giants are marked. The HUD shows the tier as a tile, and a crossing is s
 - A tier's foes are four times as strong, times its share, and its packs four times as many (the owner).
 - Elite halls (10, 8, 6, 4), two Greater Giants per tier, the tiers on the map and the tier fee all come back (the
   owner).
+- A hall is an instance for each player or party, as every other dungeon is (the owner).
 - The world map marks the tiers with a fog and a red line, never dotted lines (the owner).
 - Online alone, as before (the owner).
 
