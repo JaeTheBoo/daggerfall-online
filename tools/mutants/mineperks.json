@@ -15,8 +15,7 @@
     "old": "    overworldOne: mineNodeName,",
     "new": "    overworldOne: (n) => (n.what === 'vein' ? mineNodeName(n) : null),",
     "tests": [
-      "test/ui/mineperks.test.js",
-      "test/scenes/stoneheaps.test.js"
+      "test/ui/mineperks.test.js"
     ]
   },
   {
@@ -250,8 +249,8 @@
   {
     "name": "AUDIT-MINE-PERKS-ow-overflow-dropped",
     "file": "src/scenes/gatherHost.js",
-    "old": "          for (const o of ones.splice(kept)) join(o.s, o.n, o.profession);",
-    "new": "          ones.splice(kept);",
+    "old": "            else join(one.s, one.n, one.profession);\n",
+    "new": "",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
@@ -259,8 +258,8 @@
   {
     "name": "AUDIT-MINE-PERKS-ow-cap-unread",
     "file": "src/scenes/gatherHost.js",
-    "old": "while (kept < ones.length && kept < OW_ONE_MAX && ones[kept].d <= GROUP_M) kept++;",
-    "new": "while (kept < ones.length && ones[kept].d <= GROUP_M) kept++;",
+    "old": "if (kept < OW_ONE_EACH && one.d <= GROUP_M) {",
+    "new": "if (one.d <= GROUP_M) {",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
@@ -360,6 +359,15 @@
     "file": "src/scenes/herbHost.js",
     "old": "    overworldOne: herbNodeName,\n",
     "new": "",
+    "tests": [
+      "test/scenes/gatherow.test.js"
+    ]
+  },
+  {
+    "name": "OW-ONE-one-cap-for-every-profession",
+    "file": "src/scenes/gatherHost.js",
+    "old": "const kept = aloneOf.get(one.profession) ?? 0;",
+    "new": "const kept = alone.length;",
     "tests": [
       "test/scenes/gatherow.test.js"
     ]

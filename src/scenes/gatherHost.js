@@ -133,9 +133,9 @@ export const ACT_OWNS_LOOK = Object.freeze({ key: null, distance: 0, reach: 0 })
  *  wider one a kind names for the player (`markReach` - AUDIT MINE-PERKS: a Prospector's 500 m alone walks further; a
  *  512 m walk for everyone was nine stood pixels' nodes asked a frame from a pixel's middle, where 256 is one). */
 export const MARK_WALK_M = 256;
-/** The Overworld marks the nearest this many nodes their kinds name on their own (`overworldOne`: a vein, a tree, an
+/** The Overworld marks the nearest this many nodes of each profession on their own (`overworldOne`: a vein, a tree, an
  *  herb patch), beside the GROUP_MAX groups and never in their count. */
-export const OW_ONE_MAX = 24;
+export const OW_ONE_EACH = 8;
 /** AUDIT NODE-MARKS (the independent pass): a place is any three numbers - the player's feet are the motor's
  *  Float32Array (player/motor.js), which `Array.isArray` refuses, and every mark was refused with them. */
 const isVec3 = (v) => v != null && typeof v === 'object' && v.length >= 3;
@@ -1435,8 +1435,8 @@ export function createGatherHost(deps) {
      * 'gather <profession>', color }` - the travel view's own mark shape. Within GROUP_M of `pos`, the nearest
      * GROUP_MAX; read again at most every GROUP_REFRESH_MS (the view asks every frame), and none with the professions
      * shut or underground. Hunting's bodies are no group (they lie where they fell, nearby alone). A node its kind names
-     * on its own (`overworldOne`: a vein, a tree, an herb patch) is a mark of its own, its words the kind's, the nearest
-     * OW_ONE_MAX after the groups.
+     * on its own (`overworldOne`: a vein, a tree, an herb patch) is a mark of its own, its words the kind's, each
+     * profession's nearest OW_ONE_EACH after the groups.
      * @param {number[]} pos the player's feet, in the scene
      */
     overworldGroups(pos) {
@@ -1469,12 +1469,16 @@ export function createGatherHost(deps) {
               join(s, n, profession);
             }
           }
-          // the nearest OW_ONE_MAX within GROUP_M stand alone; every other rides its pixel's group again, so a far
-          // pixel's count holds every node it stands
+          // each profession's nearest OW_ONE_EACH within GROUP_M stand alone, so a forest's trees never crowd out the
+          // veins; every other rides its pixel's group again, so a far pixel's count holds every node it stands
           ones.sort((a, b) => a.d - b.d || (a.mark.key < b.mark.key ? -1 : 1));
-          let kept = 0;
-          while (kept < ones.length && kept < OW_ONE_MAX && ones[kept].d <= GROUP_M) kept++;
-          for (const o of ones.splice(kept)) join(o.s, o.n, o.profession);
+          const aloneOf = new Map();   // profession -> how many of its nodes stand alone
+          const alone = [];
+          for (const one of ones) {
+            const kept = aloneOf.get(one.profession) ?? 0;
+            if (kept < OW_ONE_EACH && one.d <= GROUP_M) { aloneOf.set(one.profession, kept + 1); alone.push(one); }
+            else join(one.s, one.n, one.profession);
+          }
           const all = [];
           for (const [key, g] of byKey) {
             // AUDIT GATHER-OW: at the node nearest their middle, never the middle itself - two schools' middle was dry land,
@@ -1488,7 +1492,7 @@ export function createGatherHost(deps) {
             all.push({ d, s: g.s, local: at.local, mark: { key: `gather:${key}`, at: [0, 0, 0], label: groupLabel(g.profession, g.nodes.length), kind: `gather ${g.profession}`, color: nodeMarkCss(g.profession), dist: d / 1000 } });   // OW-NODE-KM: how far off, km - the Overworld's node reach reads it
           }
           all.sort((a, b) => a.d - b.d || (a.mark.key < b.mark.key ? -1 : 1));
-          groupsKept = [...all.slice(0, GROUP_MAX), ...ones.map((o) => ({ d: o.d, s: o.s, local: o.n.local, mark: o.mark }))];   // MINE-PERKS: the groups, then the singles
+          groupsKept = [...all.slice(0, GROUP_MAX), ...alone.map((o) => ({ d: o.d, s: o.s, local: o.n.local, mark: o.mark }))];   // the groups, then the singles
         }
       }
       // AUDIT GATHER-OW: placed on every call from its pixel's translation NOW - the floating origin moves the scene under

@@ -13,7 +13,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { createGatherHost, GROUP_M, GROUP_MAX, GROUP_REFRESH_MS, GROUP_LIFT_M, groupLabel } from '../../src/scenes/gatherHost.js';
+import { createGatherHost, GROUP_M, GROUP_MAX, GROUP_REFRESH_MS, GROUP_LIFT_M, OW_ONE_EACH, groupLabel } from '../../src/scenes/gatherHost.js';
 import { herbKind } from '../../src/scenes/herbHost.js';
 import { mineKind } from '../../src/scenes/mineHost.js';
 import { treeKind } from '../../src/scenes/treeHost.js';
@@ -153,21 +153,22 @@ test('GATHER-OW groups: within GROUP_M alone, the nearest GROUP_MAX; none with t
   const two = await stage([[405, 150], [409, 150]]);
   try {
     const feet = [TERRAIN_SIZE / 2, 0, TERRAIN_SIZE / 2];
-    const g = two.host.overworldGroups(feet);
-    const near = two.host.nodesOf(405, 150);
-    assert.ok(g.length > 0 && g.every((m) => m.key.startsWith('gather:405,150') || near.some((n) => marksNode(m, n))), `the near pixel's alone (${g.map((m) => m.key)})`);
+    const { singles, groups } = splitOverworldMarks(two.host.overworldGroups(feet));
+    assert.ok(groups.length > 0 && groups.every((m) => m.key.startsWith('gather:405,150')), `the near pixel's groups alone (${groups.map((m) => m.key)})`);
+    assert.ok(singles.every((m) => Math.hypot(m.at[0] - feet[0], m.at[2] - feet[2]) <= GROUP_M), 'a node of its own within GROUP_M');
     assert.equal(two.nodes(409, 150, 'tree').length > 0, true, 'the far pixel stands its nodes');
   } finally { two.done(); }
 });
 
-test('the Overworld names every node near on its own, for everyone: a tree by its wood, an herb patch by its herb, a vein by its ore - Fishing\'s schools, all one water, ride Fishing\'s group (mutants: a tree in the group; an herb in the group)', async () => {
+test('the Overworld names each profession\'s nearest eight nodes on their own, for everyone: a tree by its wood, an herb patch by its herb, a vein by its ore - a forest\'s trees never crowd out the veins; Fishing\'s schools, all one water, ride Fishing\'s group (mutants: a tree in the group; an herb in the group; one cap for every profession)', async () => {
   const s = await stage();
   try {
     const { singles } = splitOverworldMarks(s.host.overworldGroups([TERRAIN_SIZE / 2, 0, TERRAIN_SIZE / 2]));
     const kinds = { tree: treeKind({ book: s.book }), herb: herbKind({ book: s.book }), mine: mineKind({ book: s.book }) };
+    assert.ok(s.nodes(405, 150, 'tree').length > OW_ONE_EACH, 'a forest of more than eight trees');
     for (const [kindId, profession] of [['tree', 'logging'], ['herb', 'herbalism'], ['mine', 'mining']]) {
       const named = s.nodes(405, 150, kindId).flatMap((n) => singles.filter((m) => marksNode(m, n)).map((m) => [n, m]));
-      assert.ok(named.length > 0, `${profession}: its nearest nodes named`);
+      assert.equal(named.length, Math.min(OW_ONE_EACH, s.nodes(405, 150, kindId).length), `${profession}: its nearest eight named`);
       for (const [n, m] of named) {
         assert.equal(m.label, kinds[kindId].nodeName(n), `${profession}: named as its menu names it`);
         assert.equal(m.kind, `gather ${profession}`);

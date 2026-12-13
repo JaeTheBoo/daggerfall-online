@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { createGatherHost, GROUP_REFRESH_MS } from '../../src/scenes/gatherHost.js';
 import { nodesShown, marksNode } from '../overworldMarks.mjs';
 import { herbKind } from '../../src/scenes/herbHost.js';
-import { mineKind, standMineNodes, NODE_SPACING_M, VEIN_STONE_REACH } from '../../src/scenes/mineHost.js';
+import { mineKind, mineNodeName, standMineNodes, NODE_SPACING_M, VEIN_STONE_REACH } from '../../src/scenes/mineHost.js';
 import { treeKind } from '../../src/scenes/treeHost.js';
 import { boulders, veins, utcDayOfMs } from '../../src/net/nodeLaw.js';
 import { WoodsFile } from '../../src/formats/woodsFile.js';
@@ -167,7 +167,7 @@ test('STONE-HEAPS on the Overworld: through the real gathering host a pixel past
         const kinds = [...new Set(marks.map((m) => m.kind))].sort();
         assert.deepEqual(kinds, info.climate === CLIMATES.Desert ? ['gather herbalism', 'gather mining'] : ['gather herbalism', 'gather logging', 'gather mining'], `${key}: its professions`);
         assert.equal(nodesShown(marks, mine, px, py, 'mining'), mine.length, `${key}: the heaps shown with the veins, on their own or in Mining's count`);
-        assert.ok(heaps.some((heap) => marks.some((m) => marksNode(m, heap) && m.label === 'Boulder')), `${key}: a heap named on its own`);
+        for (const node of mine) for (const m of marks.filter((mark) => marksNode(mark, node))) assert.equal(m.label, mineNodeName(node), `${key}: named as its menu names it`);
       } finally { s.host.dispose(); }
     }
   }
