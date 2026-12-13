@@ -374,6 +374,22 @@ export function unheardPieceOf(book, item, holds) {
 }
 
 /**
+ * Whether `item` is a single piece the home already holds under its id with nothing gained: in the save it keeps
+ * (`held`), or taken in since that save (the book's `ar`). A page sends such a piece again at a join. The item law
+ * judges new pieces only: a held piece is judged at each checkpoint, where staff may excuse it, so refusing it here
+ * would drop a piece the character owns.
+ * @param {PieceBook} book @param {ReturnType<typeof piecesOf>} held @param {any} item
+ */
+function heldUnchanged(book, held, item) {
+  const uid = uidOf(item);
+  if (!uid || stacks(item) || (book.gv ?? []).includes(uid)) return false;
+  const kept = held.by.get(uid);
+  if (kept) return onlyFell(kept, item);
+  const print = printOf(item);
+  return (book.ar ?? []).some(([acceptedUid, acceptedPrint]) => acceptedUid === uid && acceptedPrint === print);
+}
+
+/**
  * One arrival answered on what the home's save holds (`held`) and the ids the game server granted. A single piece
  * answers `uid`, accepted under that id, or `has`. A stacking kind says how many the page holds (`n`) and answers
  * `most`, how many the home allows. `no` is a refusal's reason; `why` an unchecked kind let in under `log`.
@@ -389,7 +405,7 @@ export function arrivalVerdict(
   const b = pieceBookOf(book) ?? {};
   const done = () => pieceBookOf(b);
   const kind = Object.hasOwn(PIECE_KINDS, a.k) ? PIECE_KINDS[a.k] : null;
-  if (!lawful(a.it)) return { book: done(), no: 'law' };
+  if (!lawful(a.it) && !heldUnchanged(b, held, a.it)) return { book: done(), no: 'law' };
   const open = (/** @type {boolean} */ proved) => proved || log;
   if (stacks(a.it)) {
     const n = a.n ?? countOf(a.it);

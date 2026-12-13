@@ -192,15 +192,18 @@ test('vitals carry: between rooms the count gains what the game’s rule gives w
   const L = { max: 200, signed: 1 };
   vitals._book = () => ({ sky: { regen: 10 } });
   // two rounds of the sky's tenth of a per cent ten times over: 2% of 200
-  assert.equal(regenAway(vitals, L, seat, null, 2 * ROUND_MS, WALL), 4);
+  assert.equal(regenAway(vitals, L, seat, null, 2 * ROUND_MS, WALL, 100), 4);
   vitals._book = () => ({ sky: { regen: 0 } });
-  assert.equal(regenAway(vitals, L, seat, { at: WALL, regenTo: WALL + 3_000, regenPerS: 2 }, 10_000, WALL + 10_000), 6, 'a Regenerate only for its own time');
+  assert.equal(regenAway(vitals, L, seat, { at: WALL, regenTo: WALL + 3_000, regenPerS: 2 }, 10_000, WALL + 10_000, 100), 6, 'a Regenerate only for its own time');
   seat.sheet.career = { regeneration: REGENERATION_FLAGS.general };
-  assert.equal(regenAway(vitals, L, seat, null, 8 * ROUND_MS + 1, WALL), 4, '1% of 200 every fourth round');
-  assert.equal(regenAway(vitals, { max: 40, signed: 1 }, seat, null, 8 * ROUND_MS + 1, WALL), 2, 'never under a point');
+  assert.equal(regenAway(vitals, L, seat, null, 8 * ROUND_MS + 1, WALL, 150), 16, 'over half: 1% of 200 a round');
+  // under half, 2% of 200 a round from 80 to 100, then 1%: five rounds of 4 and three of 2
+  assert.equal(regenAway(vitals, L, seat, null, 8 * ROUND_MS, WALL, 80), 26, 'under half: 2% until it passes half');
+  assert.equal(regenAway(vitals, L, seat, null, 8 * ROUND_MS, WALL, 195), 5, 'never past the maximum');
+  assert.equal(regenAway(vitals, { max: 40, signed: 1 }, seat, null, 8 * ROUND_MS + 1, WALL, 30), 8, 'never under a point');
   seat.sheet.career = { regeneration: REGENERATION_FLAGS.inDarkness };
-  assert.equal(regenAway(vitals, L, seat, null, 8 * ROUND_MS, WALL), 0, 'by darkness it is left to the credit');
-  assert.equal(regenAway(vitals, L, seat, null, 0, WALL), 0);
+  assert.equal(regenAway(vitals, L, seat, null, 8 * ROUND_MS, WALL, 100), 0, 'by darkness it is left to the credit');
+  assert.equal(regenAway(vitals, L, seat, null, 0, WALL, 100), 0);
 });
 
 test('vitals carry: the count crosses threads as plain data, and a carry with none of it is none', () => {

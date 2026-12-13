@@ -17,21 +17,22 @@ tiers.
 **The flag** (`src/systems/wild/wildZone.js` `setTierHere`). Each online frame the tiers' host
 (`src/scenes/cyrodiilTiersHost.js`) sets the tier under the player's feet. The street's foe pool reads it at a spawn,
 never the open zone's flag (`wildHere`), so no PvP law reads Cyrodiil. On the open sea the same flag carries the sea's
-ring.
+ring. The flag also names its ground (`tierGround`), which sets how hard a foe hits.
 
-**Foes and loot.** A tier's foe stands as the open sea's does: four times the health and blows, times its tier's share
-(`applyWildFoe`). That is x5 at the Borderlands, x6, x7 and x8 in the Heart, elites and champions too, and a hall's foes
-alike. Packs are four times as many: the street pool's cap (`encounterCap`) and a band born on the tiers
-(`wildBornHere`). Its drop chance, rarity odds and gold run at the tier's share (`wildLootOpts`). A foe stood by another
-player is bounded as a tier's (`src/scenes/grantHost.js` `wildAbout`).
+**Foes and loot.** A tier's foe has four times its health and twice its blows, each times its tier's share
+(`applyWildFoe`, `CYRODIIL_FOE_DAMAGE_MULT`). That is x5 health and x2.5 blows at the Borderlands, up to x8 and x4 in
+the Heart. Elites, champions and Greater Giants take it too, and a hall's foes alike. The open sea's foes hit twice as
+hard (`tierFoeDamageMult`). Packs are four times as many: the street pool's cap (`encounterCap`) and a band born on the
+tiers (`wildBornHere`). Its drop chance, rarity odds and gold run at the tier's share (`wildLootOpts`). A foe stood by
+another player is bounded as a tier's (`src/scenes/grantHost.js` `wildAbout`).
 
-**On the game server** (`game-server/src/tierFoes.js`). The server holds a cell's foes: their health, the blows on
-them and by them, and their bodies. It reads the tier itself, under where it believes the asker's body stands: the
-open sea's ring there, else Cyrodiil's tier from the same mask, built as each thread warms. The page's word of the tier
-counts for nothing. The server's copy wears the tier's strength after an elite's or a champion's mark and before a mini
-boss's health (`src/systems/dungeon/foeMarks.js` `wearStreetMarks`). Its body rolls at the tier's share
-(`src/scenes/roomBaseRoll.js`). An ally takes no tier. A building's room has no map pixel, so its foes stand untiered
-on the server.
+**On the game server** (`game-server/src/tierFoes.js`). The server holds a cell's foes: their health, the blows on them
+and by them, and their bodies. It reads the tier itself, under where it believes the asker's body stands: the open sea's
+ring there, else Cyrodiil's tier from the same mask, built as each thread warms. The page's word of the tier counts for
+nothing. The server's copy wears the tier's strength, its ground's blows included (`tierMark`), after an elite's or a
+champion's mark and before a mini boss's health (`src/systems/dungeon/foeMarks.js` `wearStreetMarks`). Its body rolls at
+the tier's share (`src/scenes/roomBaseRoll.js`). An ally takes no tier. A building's room has no map pixel, so its foes
+stand untiered on the server.
 
 **The elite halls** (`src/systems/wild/wildDungeons.js`, `src/scenes/zoneHallsHost.js`). Each real day, by the relay's
 clock, ten, eight, six and four halls stand in the four tiers, on empty ground near each tier's middle, never a
@@ -65,7 +66,8 @@ and the giants are marked. The HUD shows the tier as a tile, and a crossing is s
 ## Rules
 
 - Cyrodiil's tiered areas come back without PvP (the owner).
-- A tier's foes are four times as strong, times its share, and its packs four times as many (the owner).
+- A tier's foes have four times their health and twice their blows, times its share, and its packs are four times as
+  many (the owner).
 - Elite halls (10, 8, 6, 4), two Greater Giants per tier, the tiers on the map and the tier fee all come back (the
   owner).
 - A hall is an instance for each player or party, as every other dungeon is (the owner).

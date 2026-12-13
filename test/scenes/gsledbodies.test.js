@@ -11,6 +11,7 @@ import { baseSignature } from '../../src/systems/roomLoot.js';
 import { GS_REFUSED_TEXT } from '../../src/net/gsLootLane.js';
 import { openCorpseLoot } from '../../src/scenes/corpseMarker.js';
 import { GS_BODY_AWAY_TEXT } from '../../src/systems/gsWords.js';
+import { bodyPlaceRow, bodyPlaceTold, BODY_PLACE_MOVED_M } from '../../src/scenes/gsBodyPlace.js';
 
 const CELL = 'world:3,4';
 const EAST = 'world:4,4';
@@ -101,4 +102,41 @@ test('held foes: a foe the server felled as the socket closed is answered as its
     assert.deepEqual(rat.entity.items.map((it) => it.name), ['Dagger']);
     R.host.stop();
   }
+});
+
+test('held foes: my body’s place goes to the server in the report once the corpse lies, and again only when it moves', async (t) => {
+  const lane = laneOf();
+  const R = ledRig(t, { room: CELL, host: { lootLane: () => lane } });
+  const rat = await R.heldFoe({ health: 30 });
+  R.swing(rat, 30);
+  R.host.foes({ x: [{ i: 1, h: 0, d: 1 }] });
+  serve(R, lane, 1, [DAGGER]);
+  for (let k = 0; k < 20 && !rat.corpseMarker; k++) await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.ok(rat.corpseMarker, 'the page laid the corpse');
+  const rowsFor = () => R.sent.filter((frame) => frame.t === 'led').flatMap((frame) => frame.f.filter((row) => row[0] === 1));
+  const before = rowsFor().length;
+  report(R);
+  const told = rowsFor().slice(before);
+  assert.deepEqual(told.map((row) => row.slice(1, 4)), [rat.corpseMarker.pos], 'the corpse’s ground, in the room’s frame');
+  report(R);
+  assert.equal(rowsFor().length, before + 1, 'a body that lies still is told once');
+  rat.corpseMarker.pos = [rat.corpseMarker.pos[0] + BODY_PLACE_MOVED_M / 2, rat.corpseMarker.pos[1], rat.corpseMarker.pos[2]];
+  report(R);
+  assert.equal(rowsFor().length, before + 1, 'nor for a nudge');
+  rat.corpseMarker.pos = [rat.corpseMarker.pos[0] + 1, rat.corpseMarker.pos[1], rat.corpseMarker.pos[2]];
+  report(R);
+  assert.deepEqual(rowsFor().at(-1).slice(1, 4), rat.corpseMarker.pos, 'a body that moved is told again');
+});
+
+test('held foes: no body’s row before the corpse lies, and none for a page that cannot say where the room is', () => {
+  const inRoom = (place) => [place[0] - 100, place[1], place[2] - 200];
+  const foe = { ai: { yaw: 1.5 }, corpseMarker: null };
+  assert.equal(bodyPlaceRow(3, foe, inRoom), null, 'no corpse yet');
+  foe.corpseMarker = { pos: [110, 0, 210] };
+  assert.equal(bodyPlaceRow(3, foe, () => null), null, 'no frame for the room');
+  const row = bodyPlaceRow(3, foe, inRoom);
+  assert.deepEqual(row, [3, 10, 0, 10, 1.5], 'a standing foe’s shape, so an older server passes it by');
+  assert.deepEqual(bodyPlaceRow(3, foe, inRoom), row, 'told again until its frame went');
+  bodyPlaceTold(foe, row);
+  assert.equal(bodyPlaceRow(3, foe, inRoom), null);
 });

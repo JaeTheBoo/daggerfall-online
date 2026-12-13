@@ -11420,8 +11420,8 @@
   "by": "claude-in-session"
  },
  "cyrodiil.rule.foes": {
-  "en": "d4d845057be0",
-  "tr": "2c7bfa865df5",
+  "en": "fc72270b2eca",
+  "tr": "4a4b22d0e4e6",
   "by": "claude-in-session"
  },
  "cyrodiil.rule.giants": {
@@ -11485,8 +11485,8 @@
   "by": "claude-in-session"
  },
  "cyrodiil.tier.line": {
-  "en": "2f2871e2d4a6",
-  "tr": "edfa4de28de5",
+  "en": "17614981e3c7",
+  "tr": "67ae0f65d6fe",
   "by": "claude-in-session"
  },
  "cyrodiil.tier.outward": {
@@ -23202,6 +23202,11 @@
  "menu.foot.build": {
   "en": "80754af91bfb",
   "tr": "7832ed1d1a08",
+  "by": "claude-in-session"
+ },
+ "menu.foot.more": {
+  "en": "4bab2d8fe13f",
+  "tr": "b3d468c601cb",
   "by": "claude-in-session"
  },
  "menu.home.aria": {
@@ -47257,6 +47262,16 @@
  "travel.nav.gatesShut": {
   "en": "fd358facc6db",
   "tr": "ed0c845a57a2",
+  "by": "claude-in-session"
+ },
+ "travelView.bandAvoided": {
+  "en": "decbaa47cd42",
+  "tr": "df6dfac5e711",
+  "by": "claude-in-session"
+ },
+ "travelView.ok": {
+  "en": "9ce3bd4224c8",
+  "tr": "9ce3bd4224c8",
   "by": "claude-in-session"
  },
  "travelView.planning": {

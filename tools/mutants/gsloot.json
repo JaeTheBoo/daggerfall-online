@@ -992,8 +992,8 @@
   {
     "name": "GSLOOT-a-flyer-in-the-air",
     "file": "game-server/src/loot.js",
-    "old": "    this._mint(canon, { foe, pos: floorLanding(this.foes.level.collider, [x, y + 0.1, z]) }, fightCount(foeFighters(foe, nowMs)));",
-    "new": "    this._mint(canon, { foe, pos: [x, y, z] }, fightCount(foeFighters(foe, nowMs)));",
+    "old": "    return floorLanding(this.foes.level.collider, [x, y + 0.1, z]) ?? [x, y, z];",
+    "new": "    return [x, y, z];",
     "tests": [
       "test/server/gameserver_loot.test.js"
     ]

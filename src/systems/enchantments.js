@@ -873,13 +873,12 @@ const REGISTRY = new Map([
       },
     },
   ],
-  /** UserTakesDamage.cs - MagicRound: a burn every 4 rounds while in
-   *  sunlight / a holy place, through the damage sink so death fires.
-   *  Two departures from DFU's 1 point. The burn is the class picks'
-   *  (burnAmounts.js): 2% of the maximum health, at least 12, the sun's
-   *  halved under a raised hood, and each item burns its own. And it sits
-   *  out a synthetic window, as ItemDeteriorates does: those rounds pass in
-   *  no real time and would land a whole trip's burns at once. */
+  /** UserTakesDamage.cs - MagicRound: a burn every 4 rounds while in sunlight / a holy place, through the damage sink
+   *  so death fires. Departures from DFU's 1 point. The burn is the class picks' (burnAmounts.js): 2% of the maximum
+   *  health, at least 12, the sun's halved under a raised hood. The sun's goes through the round's one sun burn
+   *  (ctx.burnInSun), so items, the curse and the class pick burn once a round together; on holy ground each item
+   *  burns its own. And it sits out a synthetic window, as ItemDeteriorates does: those rounds pass in no real time
+   *  and would land a whole trip's burns at once. */
   [
     T.UserTakesDamage,
     {
@@ -889,7 +888,8 @@ const REGISTRY = new Map([
         if (round % DAMAGE_PER_ROUNDS !== 0) return;
         if (param === 0 && !(ctx?.inSunlight?.() ?? false)) return;
         if (param === 1 && !(ctx?.inHolyPlace?.() ?? false)) return;
-        ctx?.hurtSelf?.(param === 0 ? sunBurnAmount(entity) : holyBurnAmount(entity?.maxHealth));
+        if (param === 0) (ctx?.burnInSun ?? ctx?.hurtSelf)?.(sunBurnAmount(entity));
+        else ctx?.hurtSelf?.(holyBurnAmount(entity?.maxHealth));
       },
     },
   ],

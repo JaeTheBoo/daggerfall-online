@@ -62,8 +62,8 @@
   {
     "name": "WAFIX-load-forget",
     "file": "src/scenes/world.js",
-    "old": "_bandSpentAt.length = 0; wildBands.prune(() => false);",
-    "new": "_bandSpentAt.length = 0; void wildBands;",
+    "old": "_bandSpentAt.length = 0; bandTrailLost.clear(); wildBands.prune(() => false);",
+    "new": "_bandSpentAt.length = 0; bandTrailLost.clear(); void wildBands;",
     "tests": [
       "test/systems/wildalertfix.test.js",
       "test/scenes/wildalert.test.js"

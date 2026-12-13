@@ -35,6 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world386: '3aba1f50fbdd3b1d996f01edd27d77b3f4865379b8afc2fbd5a17f25fc6d53c0',   // world385's relay whose home keeps a held piece, sent again unchanged, that the item law refuses
+  world385: 'dc908d7e1305588ad71ccae4c4b937fed5008b18ba6b18bc2af0177e83e07788',   // world384's relay whose bundle's sun burns once a round: the vampire's curse, Damage from Sunlight and each User Takes Damage item in sunlight share one burn
   world384: '2c24a17d83b2a349c4815fab83ef0c12202d965cd3f1cf4c69c3a47ea0b3f32a',   // world383's relay whose bundle holds the class specials' rules: class Immunity on the save, Critical Weakness's double, the class's absorb a roll, the magery picks, Athleticism's stride, the forbidden fists, the User Takes Damage burn
   world383: '6d10a13c7710fd97a225b80b30ffb57b3e1ca34a6e7924d6bba5600bc316ce45',   // world382's relay that admits an instance of one of Cyrodiil's elite halls; a sea vault's is still refused
   world382: '7cf54dff7356a841a23fa3d151fcf06fc1881c9064ad4757f66244baa5768ecf',   // world381's relay whose bundle's spell effects say whose round lands on the player, for the game server's balance log

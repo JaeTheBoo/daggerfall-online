@@ -9,12 +9,17 @@ HUD pieces show when they are relevant. The style sheet is `src/ui/uiCalmStyle.j
 
 **The front door** (`src/ui/enhanced/enhancedMenu.js` `drawDoors`). The first screen is two doors, **Online** first,
 then **Offline**, each with a line saying what lies behind it. Offline opens Continue, New Game, Load Game and the
-Test Room (`HOME_OFFLINE`) and a way back. Settings, Overhauls and Replacements (`HOME_LINKS`) are plaques in the
-foot's right box, over a row of Screenshots and About (`appendPxFoot`). Tutorials and **Patch Notes**
-(`10-UI/Changelog-Window.md`) stand at the left, over the build line, level with Screenshots and About. Every plaque
-stands 14px clear of the next, frame to frame (8px in a phone's one flow).
-Every visit opens on the two questions; Escape backs out one level. A double click counts once (`doorBtn`). Daggerfall Online Grimoire writes the two questions on the book's two leaves, *The Realm* and *Thine
-Own Tale*. The classic skin keeps its one list.
+Test Room (`HOME_OFFLINE`) and a way back. Every visit opens on the two questions; Escape backs out one level. A
+double click counts once (`doorBtn`). Daggerfall Online Grimoire writes the two questions on the book's two leaves,
+*The Realm* and *Thine Own Tale*. The classic skin keeps its one list.
+
+**The foot** (`appendPxFoot`). Settings, Overhauls and Replacements (`HOME_LINKS`) are plaques in the foot's right
+box, over a row of Screenshots and About. Tutorials and **Patch Notes** (`10-UI/Changelog-Window.md`) stand at the
+left, over the build line, level with Screenshots and About. Every plaque stands 14px clear of the next, frame to
+frame. A phone's foot, upright or on its side, is one centred row, 8px between frames: Patch Notes, Settings and
+**More** (`src/ui/enhanced/footMore.js` `foldFootPlaques`). More opens a framed list over the doors with the other
+pages and the build line. A row opens its page; More again, a press outside or Escape shuts the list. The doors then
+fit between the mark and the foot.
 
 **Character creation** (`src/ui/enhanced/enhancedChargen.js`). Classes stand under Magic, Stealth and Combat
 (`CLASS_WAYS`, found by the career's key, not its shown name), each row naming its two leading attributes
