@@ -65,6 +65,10 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   sealed mesh) are kept in the player's IndexedDB under a key naming the computation's pin and its inputs
   (`src/systems/firstVisit/firstVisitStore.js`), so a stale answer is never read. The snow's packs about the player are
   kept the same way, and a returning boot steps them on from their kept step (`src/systems/weather/snowpackKept.js`).
+- **An online load starts at its save.** The world stands first on the save's pixel, so the boot builds the place the
+  player returns to, with its kept snow, and never the classic start's (`src/scenes/bootStartHost.js`
+  `savedStartPixelOf`). Online the relay's clock runs the world, so that place stands in the hour the load restores.
+  An offline load, a save underground and a save past the Bay keep the boot's own start.
 - **Boot reads.** The network is asked beside the boot's work; a MAPS region's records are read where MAPS.BSA holds them
   (`src/formats/mapsFile.js`); the rect walks read each block once; the Bay's fit counts 32 cells a word
   (`src/world/tamriel/tamrielLand.js`); a town file's edits are laid on its own base (`src/formats/worldData/`); the isles' rects
@@ -165,6 +169,7 @@ Walking the overworld gives the same answers for less; the dry-ground answer is 
 - `test/player/keptscratch.test.js`, `test/render/framekept.test.js`, `test/scenes/worldframekept.test.js` - the lists
   and records kept across frames
 - `test/world/provinceringboxes.test.js` - the province lookup's ring boxes give every ring's answer
+- `test/scenes/bootstarthost.test.js` - an online load starts at its save's pixel
 - `test/systems/peerrange.test.js`, `test/scenes/perfyard.test.js`, `test/scenes/yardmerge.test.js`,
   `test/systems/naval/navfarai.test.js`, `test/systems/firstVisit/fv_versions.test.js`, `test/systems/memaudit.test.js`,
   `test/ai/coverCompact.test.js`, `test/tooling/storecache.test.js`, `test/scenes/ow_wide.test.js`
