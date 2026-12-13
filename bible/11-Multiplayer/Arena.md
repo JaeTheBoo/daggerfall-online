@@ -15,6 +15,8 @@ loses exactly the old block's named buildings; homes that stood there move once 
 letter. Both town maps draw the bowl and an "Arena" landmark. A stair inside leads down to the undercroft, Kamer's 32
 blocks (`src/world/arena/arenaUndercroft.js`), kept off the travel map, with a training pit and the Hall of Champions'
 plaques. Any place whose grid lays the block stands the arena (`standsArena`), which is how the Imperial City has it.
+The colosseum's mesh is sealed before it is drawn (corners on another face's edge cut in, overlapping faces set apart)
+and kept, so a later launch reads it back (`src/world/arena/arenaSealKept.js`).
 
 **The gate.** The Herald of the Arena (the Arena window and every bout's voice), the Red and Blue recruiters, the
 bookmaker (gold wagers on the bout on the floor), and two wardens of the city watch.
@@ -93,6 +95,7 @@ voices.
 - `src/net/arena/arenaBrain.js`, `src/net/arena/arenaExhibition.js`, `src/net/arena/arenaReceipt.js`, `src/net/arena/arenaClaims.js` - the relay's bouts, receipts, claims
 - `src/systems/arena/arenaBout.js`, `src/systems/arena/arenaLadder.js`, `src/systems/arena/arenaCrowd.js`, `src/systems/arena/arenaFighters.js` - a bout, the ladder, the crowd, fighters
 - `src/world/arena/arenaCity.js`, `src/world/arena/arenaFloor.js`, `src/world/arena/arenaUndercroft.js`, `src/world/arena/arenaPlaques.js` - the building, the floor, the undercroft, plaques
+- `src/world/arena/arenaModel.js`, `src/world/arena/arenaSealKept.js`, `test/world/arena/arenasealkept.test.js` - the colosseum's mesh, its seal, the kept seal
 - `server-account/src/arena.js` - records and boards
 - `server/src/arenaPvp.js`, `test/net/arena/arena_pvpshut.test.js` - bouts between players shut by a setting
 - `test/systems/arena/arena2_hud.test.js`, `test/systems/arena/arena3_teams.test.js`, `test/systems/arena/arena3_titles.test.js` - bouts, teams, titles

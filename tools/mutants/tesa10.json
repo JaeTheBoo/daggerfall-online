@@ -527,8 +527,8 @@
   {
     "name": "TESA10b-pixel-any-land",
     "file": "src/world/tamrielCapitals.js",
-    "old": "  const land = (bx, by) => !inBay(bx, by) && provinceKeyBeyondBay(bx, by) === cap.province;",
-    "new": "  const land = (bx, by) => !inBay(bx, by) && provinceKeyBeyondBay(bx, by) !== null;",
+    "old": "  const isOwnLand = (bx, by) => groundAt(bx, by) === cap.province;",
+    "new": "  const isOwnLand = (bx, by) => groundAt(bx, by) !== null && groundAt(bx, by) !== IN_THE_BAY;",
     "tests": [
       "test/tesa10_capitals.test.js"
     ]
@@ -581,8 +581,8 @@
   {
     "name": "TESA10b-sea-the-bay",
     "file": "src/world/tamrielCapitals.js",
-    "old": "const seaAt = (bx, by) => !inBay(bx, by) && provinceKeyBeyondBay(bx, by) === null;",
-    "new": "const seaAt = (bx, by) => provinceKeyBeyondBay(bx, by) === null;",
+    "old": "      ground = inBay(bx, by) ? IN_THE_BAY : provinceKeyBeyondBay(bx, by);",
+    "new": "      ground = provinceKeyBeyondBay(bx, by);",
     "tests": [
       "test/tesa10_capitals.test.js"
     ]
