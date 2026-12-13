@@ -40,14 +40,65 @@ import { SPECIAL_ABILITY_BITS, REGENERATION_FLAGS } from './specialAdvantages.js
 import { onlineMpOf } from './renownLayer.js'; // AUDIT RENOWN1 GAME-5: the magery's third is of Daggerfall's own maximum, never the online layer (EG15: nor the folds' magicka)
 import { regenShare } from './courtRules.js'; // WBX6 / EVENT-RULES: a made level holds regeneration
 import { cloakState } from './survival/temperature.js'; // HOOD-CAREER: the ONE "is the hood up" - the felt temperature's, never a second list
+import { playerHarmedWithin } from './harmMark.js';
+import { RAPID_HEALING } from './rest/rest.js';
+import { syntheticTimeIncrease } from './effectBroker.js';
+import { shareOfMax, sunBurnAmount, holyBurnAmount, HOLY_DAMAGE_AMOUNT } from './burnAmounts.js';
+// the burns live in burnAmounts.js, which the User Takes Damage enchantment shares
+export {
+  SUN_DAMAGE_AMOUNT,
+  HOLY_DAMAGE_AMOUNT,
+  SUN_DAMAGE_SHARE,
+  HOLY_DAMAGE_SHARE,
+  SUN_HOOD_SHARE,
+  sunBurnAmount,
+  holyBurnAmount,
+} from './burnAmounts.js';
 
-// PassiveSpecialsEffect.cs:35-40, verbatim.
-export const SUN_DAMAGE_AMOUNT = 12;
-export const HOLY_DAMAGE_AMOUNT = 12;
+// PassiveSpecialsEffect.cs:35-40: DFU's amounts are the least a heal is, and its rounds the burns' cadence.
 export const REGENERATE_AMOUNT = 1;
 export const SUN_DAMAGE_PER_ROUNDS = 4;
 export const HOLY_DAMAGE_PER_ROUNDS = 4;
-export const REGENERATE_PER_ROUNDS = 4;
+/** Regenerate Health heals every round, a departure from DFU's every fourth: a heal 20 s apart came too late to matter
+ *  in a fight. */
+export const REGENERATE_PER_ROUNDS = 1;
+/** Regenerate Health's share of the maximum health a round, a departure from DFU's flat point, never under its 1. */
+export const REGENERATE_SHARE = 0.01;
+/** Its share while the body stands under REGENERATE_LOW_HEALTH of its maximum, as the Hist-Sap power's. */
+export const REGENERATE_LOW_SHARE = 0.02;
+/** The share of the maximum health under which Regenerate Health heals its low share. */
+export const REGENERATE_LOW_HEALTH = 0.5;
+/** Rapid Healing out of a fight: a share of the maximum health each round, once no harm has reached the player for
+ *  RAPID_HEALING_CALM_MS. DFU's Rapid Healing heals only in rest. */
+export const RAPID_HEALING_SHARE = 0.02;
+export const RAPID_HEALING_CALM_MS = 10_000;
+
+/**
+ * What Regenerate Health heals in one of its rounds: its low share while `health` stands under REGENERATE_LOW_HEALTH
+ * of `maxHealth`, else its share, never under DFU's point.
+ * @param {number} maxHealth @param {number} health @returns {number}
+ */
+export function regenerateAmount(maxHealth, health) {
+  const isLow = health < maxHealth * REGENERATE_LOW_HEALTH;
+  return shareOfMax(maxHealth, isLow ? REGENERATE_LOW_SHARE : REGENERATE_SHARE, REGENERATE_AMOUNT);
+}
+/** The most Regenerate Health heals in one of its rounds, of a body of `maxHealth`: its low share.
+ *  @param {number} maxHealth @returns {number} */
+export const regenerateMostAmount = (maxHealth) => regenerateAmount(maxHealth, 0);
+/**
+ * What Regenerate Health heals over `rounds` of its rounds from `health`, of a body of `maxHealth`: round by round, so
+ * the low share stops once the body passes REGENERATE_LOW_HEALTH. Never past the maximum.
+ * @param {number} maxHealth @param {number} health @param {number} rounds @returns {number}
+ */
+export function regenerateOverRounds(maxHealth, health, rounds) {
+  let healed = 0;
+  for (let round = 0; round < rounds && health + healed < maxHealth; round++) {
+    healed += regenerateAmount(maxHealth, health + healed);
+  }
+  return Math.min(healed, Math.max(0, maxHealth - health));
+}
+/** What Rapid Healing heals a round out of a fight, of a body of `maxHealth`. */
+export const rapidHealingAmount = (maxHealth) => shareOfMax(maxHealth, RAPID_HEALING_SHARE, 1);
 /** The two magery penalties (:143-166): a third of the RAW pool, or
  *  all of it (DFU writes -10000000 and the accessor floors at 0). */
 export const MAGERY_REDUCED_FRACTION = -0.33;
@@ -88,11 +139,10 @@ export const playerInHolyPlace = () => !!(_host?.isHolyPlace?.() ?? false);
 // ── THE CAREER READS (the CFG bitfields the port's careers carry) ─
 const bitfield = (career) => career?.abilityFlagsAndSpellPointsBitfield ?? 0;
 export const careerSunDamage = (career) => !!(bitfield(career) & SPECIAL_ABILITY_BITS.sunDamage);
-/** HOOD-CAREER (2026-10-07, Mac: "Wearing a hood should protect you from the disadvantage of being damaged by
- *  sunlight"): whether the sun reaches the career's Damage from Sunlight - its CFG bit, UNLESS the wearer's hood is
- *  up (survival/temperature.js cloakState, the one hood law VAMP-HOOD's racial arm reads: vampirism.js
- *  racialSunAverse). THE PORT'S DEPARTURE from DFU, which reads the bit bare: every rule the bit keys asks this -
- *  the burn below, the travel map's door and the arrival clamp (world.js). A hood in the pack shields nothing. */
+/** Whether the travel rules hold the career's Damage from Sunlight to the night: its CFG bit, UNLESS the wearer's hood
+ *  is up (survival/temperature.js cloakState, the one hood law vampirism.js racialSunAverse reads too). A departure from
+ *  DFU, which reads the bit bare: the travel map's door and the arrival clamp (world.js) ask this. The burn itself
+ *  only halves under the hood (sunBurnAmount). A hood in the pack shields nothing. */
 export function careerSunAverse(entity) {
   if (!careerSunDamage(entity?.career)) return false;
   return !cloakState(entity.equip?.slots ?? null).hood;
@@ -105,13 +155,31 @@ export const careerLightMagery = (career) => (bitfield(career) >> 6) & 3;
 export const careerDarknessMagery = (career) => (bitfield(career) >> 8) & 3;
 
 /**
- * The per-round pass, riding worldTick's one round AFTER the
- * enchantment fold. Player only: the career flags this reads are the
- * player's CLASSES.DAT/custom-class bitfields, and the racial arms
- * read the player's own override - DFU's enemy entities never carry
- * either (ConstantEffect's race arm is explicitly IsPlayerEntity).
+ * Whether `entity`'s Rapid Healing heals it this round: hurt, alive, no harm on it for RAPID_HEALING_CALM_MS, and
+ * where its flag heals (Always anywhere, In Light in the sun, In Darkness out of it). @param {any} entity
+ * @param {number} clockMinutes
  */
-export function passiveSpecialsMagicRound(entity, { nowMinutes = 0, clockMinutes = nowMinutes, sinks = null } = {}) {
+export function rapidHealingNow(entity, clockMinutes) {
+  const rapid = entity.career?.rapidHealing ?? 0;
+  if (!rapid || !(entity.health > 0) || !(entity.health < entity.maxHealth)) return false;
+  if (playerHarmedWithin(RAPID_HEALING_CALM_MS)) return false;
+  if (rapid === RAPID_HEALING.Always) return true;
+  const sun = playerInSunlight(clockMinutes);
+  return rapid === RAPID_HEALING.InLight ? sun : rapid === RAPID_HEALING.InDarkness && !sun;
+}
+
+/**
+ * The per-round pass, riding worldTick's one round AFTER the enchantment fold. Player only: the career flags this reads
+ * are the player's CLASSES.DAT/custom-class bitfields, and the racial arms read the player's own override - DFU's enemy
+ * entities never carry either (ConstantEffect's race arm is explicitly IsPlayerEntity). `burnInSun` is the round's one
+ * sun burn, shared with the User Takes Damage items (worldTick.js roundSunBurn); without it the sun burns `sinks.hurt`.
+ * @param {any} entity
+ * @param {{ nowMinutes?: number, clockMinutes?: number, sinks?: any, burnInSun?: ((amount: number) => void) | null }} [options]
+ */
+export function passiveSpecialsMagicRound(
+  entity,
+  { nowMinutes = 0, clockMinutes = nowMinutes, sinks = null, burnInSun = null } = {},
+) {
   if (!entity?.isPlayer) return;
   // DISC10-D V1: TWO CLOCKS, AS DFU HAS THEM. `nowMinutes` is the ROUND,
   // the MagicRoundsSinceStartup stand-in the `% N` gates count;
@@ -123,7 +191,7 @@ export function passiveSpecialsMagicRound(entity, { nowMinutes = 0, clockMinutes
   const career = entity.career ?? null;
   const override = entity.racialOverride && !entity.racialOverride.ended ? entity.racialOverride : null;
 
-  // RegenerateHealth (:81-105): the career's own flag, every 4th round
+  // RegenerateHealth (:81-105): the career's own flag, every REGENERATE_PER_ROUNDS rounds
   if (nowMinutes % REGENERATE_PER_ROUNDS === 0 && career?.regeneration) {
     const day = isDay;
     const dungeon = !!(_host?.inDungeon?.() ?? false);
@@ -132,18 +200,28 @@ export function passiveSpecialsMagicRound(entity, { nowMinutes = 0, clockMinutes
     else if (career.regeneration === REGENERATION_FLAGS.inDarkness) regenerate = !day || dungeon;
     else if (career.regeneration === REGENERATION_FLAGS.inLight) regenerate = day && !dungeon;
     else if (career.regeneration === REGENERATION_FLAGS.whileImmersed) regenerate = !!(_host?.isSwimming?.() ?? false);
-    const held = regenerate ? regenShare(REGENERATE_AMOUNT, 'career', entity) : 0; // WBX6 / EVENT-RULES: held in a made level
+    const held = regenerate ? regenShare(regenerateAmount(entity.maxHealth, entity.health), 'career', entity) : 0; // WBX6 / EVENT-RULES: held in a made level
     if (held > 0) sinks?.heal?.(held);
   }
 
-  // DamageFromSunlight (:107-121): the career flag, every 4th round in
-  // sunlight. DFU's racial arm (the vampire's compound race) is gone -
-  // VAMP-DAY: the vampire's day is its -20 on the stats instead
-  // (vampirism.js vampireStatMod); its override still carries the flag
-  // for the travel rules, and a save's old curse burns no more.
-  // HOOD-CAREER: never under a raised hood (careerSunAverse).
-  if (nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 && careerSunAverse(entity) && playerInSunlight(clockMinutes)) {
-    sinks?.hurt?.(SUN_DAMAGE_AMOUNT);
+  // Rapid Healing out of a fight, every round, where its rest would heal faster (rest.js healthRecoveryRate)
+  if (rapidHealingNow(entity, clockMinutes)) {
+    const held = regenShare(rapidHealingAmount(entity.maxHealth), 'rapid', entity);
+    if (held > 0) sinks?.heal?.(held);
+  }
+
+  // DamageFromSunlight (:107-121): the career's flag or the vampire's curse, every 4th round in sunlight, half under
+  // a raised hood (sunBurnAmount). Two departures from DFU. It burns through the round's one sun burn (`burnInSun`),
+  // which a User Takes Damage item shares, so the sun burns once a round. And never in a synthetic window (a fast
+  // travel, its arrival, prison, the turn): those rounds pass in no real time and read one sky, so a trip that
+  // arrived by day burned for every round of the road at once.
+  if (
+    nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 &&
+    (careerSunDamage(career) || override?.sunDamage) &&
+    !syntheticTimeIncrease() &&
+    playerInSunlight(clockMinutes)
+  ) {
+    (burnInSun ?? sinks?.hurt)?.(sunBurnAmount(entity));
   }
 
   // DamageFromHolyPlaces (:123-137): the same shape over the temple
@@ -152,7 +230,8 @@ export function passiveSpecialsMagicRound(entity, { nowMinutes = 0, clockMinutes
     (careerHolyDamage(career) || override?.holyDamage) &&
     playerInHolyPlace()
   ) {
-    sinks?.hurt?.(HOLY_DAMAGE_AMOUNT);
+    // the class pick's burn grows with the body; the vampire's curse keeps DFU's 12
+    sinks?.hurt?.(careerHolyDamage(career) ? holyBurnAmount(entity.maxHealth) : HOLY_DAMAGE_AMOUNT);
   }
 
   // Light & Darkness Powered Magery (:139-166): the modifier is the

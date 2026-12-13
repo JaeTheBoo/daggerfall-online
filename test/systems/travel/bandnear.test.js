@@ -9,6 +9,7 @@ import { BAND_STAND_M, BAND_STAND_MIN_M, BAND_CONTACT_M } from '../../../src/sys
 import { CAMP_SIGHT_RADIUS, PACK_SPACING, MIN_CAMP_SPAWN_DISTANCE, MAX_CAMP_SPAWN_DISTANCE } from '../../../src/systems/campEncounters.js';
 import { SPAWNER_ARMS } from '../../../src/systems/encounters.js';
 import { NATIVE_PER_M } from '../../../src/systems/travel/travelDungeons.js';
+import { createBandTrailLost } from '../../../src/systems/travel/bandTrailLost.js';
 import { hostText } from '../../hostText.mjs';
 
 test('BAND-NEAR BN1: THE STAND-OFF - 45 m, so every member of a band stood there stands inside its own sight, and none inside DFU\'s wilderness ring; the 18 m floor never binds it; the camps keep CAMP-FAR\'s 100-150 m (mutants: back to 140, inside the ring)', () => {
@@ -41,6 +42,7 @@ test('BAND-NEAR BN2 host run: WITH THE VIEW DOWN A CHASE STOPS THE JOURNEY AT TH
       travelViewBands: () => [], tvBandSeen: { night: false }, worldTimeScale: () => 1, bandPlace: (b) => b.at,
       bandMake: () => ({ mobileTypes: [1, 2] }), bandPeerChase: () => null, playerAfloat: () => false, owSaySpent: () => {},
       journeyMet: () => { at.met.push(c.dist); return null; }, wildBands: { step: () => ({ alerted: false }) }, wildStealth: () => 50,
+      bandAttacked: () => false, bandTrailLost: createBandTrailLost({ wanderPlaceOf: (band) => band.at }),
       wildFoes: { alert: () => {} }, exteriorFoes: { noticedPlayer: () => {}, encounterRoom: () => Infinity },
       cam: { yaw: Math.PI / 4 }, fieldOfView: () => 0.5, renderer: { _camPos: [0, 0, 0] },   // AUDIT FB1031 B1 (PIN MOVED): a view turned off its bearing
       largeHudWorldAspect: (w, h) => w / h, canvas: { clientWidth: 16, clientHeight: 9 },   // AUDIT FB1031 II K6: the frame's shape (PIN MOVED)

@@ -11,8 +11,8 @@
   {
     "name": "AUDIT-CLAWS-C3-the-overhaul-metal-past-the-enemy-type-term",
     "file": "src/combat/pcaao.js",
-    "old": "    damage += clawMetalDamage(attacker);\n  } else {\n    damage += damageModifier;\n  }\n  if (damage < 1) damage = 0;\n  if (damage >= 1) damage += pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls);",
-    "new": "  } else {\n    damage += damageModifier;\n  }\n  if (damage < 1) damage = 0;\n  if (damage >= 1) damage += pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls);\n  if (player) damage += clawMetalDamage(attacker);",
+    "old": "    damage += clawMetalDamage(attacker);\n  } else {\n    damage += damageModifier;\n  }\n  if (damage < 1) damage = 0;\n  if (damage >= 1) damage += pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls, damage);",
+    "new": "  } else {\n    damage += damageModifier;\n  }\n  if (damage < 1) damage = 0;\n  if (damage >= 1) damage += pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls, damage);\n  if (player) damage += clawMetalDamage(attacker);",
     "tests": [
       "test/systems/bal6_curses.test.js"
     ]

@@ -14,7 +14,7 @@ import {
   createVampirismCurse, consumeVampirismPending, vampirismMagicRound,
   isVampireSatiated, onVampireHit, racialRestBlock, racialFastTravelBlock,
   cureVampirism, liveVampirism, grantVampireSpells, isDayFromMinutes,
-  VAMPIRE_STATS, VAMPIRE_SKILLS, VAMPIRE_STAT_MOD, VAMPIRE_SKILL_MOD,
+  VAMPIRE_STATS, VAMPIRE_SKILLS, VAMPIRE_STAT_SHARE, VAMPIRE_SKILL_MOD,
   NOT_SATED_TEXT_ID, VAMPIRE_BASE_SPELLS, VAMPIRE_CLAN_SPELLS,
 } from '../../src/systems/vampirism.js';
 import { createLycanthropyCurse, VAMPIRE_SPELL_TAG } from '../../src/systems/lycanthropy.js';
@@ -66,7 +66,7 @@ test('V2b: the advantages are the VAMPIRE\'S seven and six - Anthotis minds alon
   const p = P();
   createVampirismCurse(p, VAMPIRE_CLANS.Vraseth, { now: 0 });
   vampirismMagicRound(p, { nowMinutes: 1 });
-  for (const stat of VAMPIRE_STATS) assert.equal(liveStat(p, stat), 70, `${stat} +20`);
+  for (const stat of VAMPIRE_STATS) assert.equal(liveStat(p, stat), 63, `${stat}: a quarter of 50 up`);
   assert.equal(liveStat(p, 'intelligence'), 50, 'a Vraseth mind is untouched');
   // AUDIT 58: this read `skillValue(baseline) + VAMPIRE_SKILL_MOD` - the
   // port's own constant on BOTH sides of the equals, so the equation held
@@ -78,7 +78,7 @@ test('V2b: the advantages are the VAMPIRE\'S seven and six - Anthotis minds alon
     assert.equal(skillValue(p, skill), 30, `${skill} +30`);
   }
   assert.ok(!VAMPIRE_SKILLS.includes(SKILLS.Swimming), 'the dead do not float better - no Swimming, unlike the werewolf');
-  assert.equal(VAMPIRE_STAT_MOD, 20);      // VampirismEffect.cs:352
+  assert.equal(VAMPIRE_STAT_SHARE, 0.25);  // a share of the stat, not VampirismEffect.cs:352's flat 20
   assert.equal(VAMPIRE_SKILL_MOD, 30);     // VampirismEffect.cs:362
   assert.equal(p.minMetalToHit, WEAPON_MATERIALS.Silver, 'silver ALWAYS - there is no untransformed vampire');
   assert.equal(isEntityImmuneToParalysis(p), true, 'the compound race is immune');
@@ -86,7 +86,7 @@ test('V2b: the advantages are the VAMPIRE\'S seven and six - Anthotis minds alon
   const anthotis = P();
   createVampirismCurse(anthotis, VAMPIRE_CLANS.Anthotis, { now: 0 });
   vampirismMagicRound(anthotis, { nowMinutes: 1 });
-  assert.equal(liveStat(anthotis, 'intelligence'), 70, 'the Anthotis add the eighth stat');
+  assert.equal(liveStat(anthotis, 'intelligence'), 63, 'the Anthotis add the eighth stat');
 });
 
 test('V2b: feeding is fighting - any landed hit sates, and hunger blocks rest with TEXT.RSC 36', () => {

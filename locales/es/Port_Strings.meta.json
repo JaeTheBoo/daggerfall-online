@@ -10689,6 +10689,11 @@
   "tr": "85745f133d89",
   "by": "claude-in-session"
  },
+ "combat.fistsForbidden": {
+  "en": "5476baad6ecf",
+  "tr": "1d1fb600466c",
+  "by": "claude-in-session"
+ },
  "combat.leadLeftHand": {
   "en": "9a84e174d1b8",
   "tr": "529c361e37b0",
@@ -11415,8 +11420,8 @@
   "by": "claude-in-session"
  },
  "cyrodiil.rule.foes": {
-  "en": "d4d845057be0",
-  "tr": "3b4c1af07974",
+  "en": "fc72270b2eca",
+  "tr": "233efc9d7d2d",
   "by": "claude-in-session"
  },
  "cyrodiil.rule.giants": {
@@ -11480,8 +11485,8 @@
   "by": "claude-in-session"
  },
  "cyrodiil.tier.line": {
-  "en": "2f2871e2d4a6",
-  "tr": "5dd2ef72a702",
+  "en": "17614981e3c7",
+  "tr": "3fc23d4447e0",
   "by": "claude-in-session"
  },
  "cyrodiil.tier.outward": {
@@ -23197,6 +23202,11 @@
  "menu.foot.build": {
   "en": "80754af91bfb",
   "tr": "6096e62d3f61",
+  "by": "claude-in-session"
+ },
+ "menu.foot.more": {
+  "en": "4bab2d8fe13f",
+  "tr": "e4f75d5280d3",
   "by": "claude-in-session"
  },
  "menu.home.aria": {
@@ -46329,6 +46339,11 @@
   "tr": "6c8307b99358",
   "by": "claude-in-session"
  },
+ "stats.critWeak": {
+  "en": "9c52c8a25ab9",
+  "tr": "fb43abd20e5b",
+  "by": "claude-in-session"
+ },
  "stats.critical": {
   "en": "04b7b26c8ca2",
   "tr": "da0fb5bdb58e",
@@ -47247,6 +47262,16 @@
  "travel.nav.gatesShut": {
   "en": "fd358facc6db",
   "tr": "32fbf1831e82",
+  "by": "claude-in-session"
+ },
+ "travelView.bandAvoided": {
+  "en": "decbaa47cd42",
+  "tr": "aef704417236",
+  "by": "claude-in-session"
+ },
+ "travelView.ok": {
+  "en": "9ce3bd4224c8",
+  "tr": "8f9f7399afa0",
   "by": "claude-in-session"
  },
  "travelView.planning": {

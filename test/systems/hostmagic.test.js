@@ -50,7 +50,7 @@ const mkFoe = (x, z) => ({
  *  engine's startCastAnim, which is how the four hosts wire their
  *  weapon rig - without it the engine takes DFU's no-animation arm and
  *  resolves the cast on the spot. */
-function rig({ player = mkPlayer(), foes = [], raycast = () => Infinity, hands = null } = {}) {
+function rig({ player = mkPlayer(), foes = [], raycast = () => Infinity, hands = null, roll = 0.99 } = {}) {
   const world = {
     player, foes, said: [], sounds: [], castSoundIds: [], hurtPlayer: 0, foeHurt: new Map(),
     batchesMade: 0, batchesFreed: 0, surfaced: 0,
@@ -89,7 +89,7 @@ function rig({ player = mkPlayer(), foes = [], raycast = () => Infinity, hands =
       heal() {}, drainMagicka() {}, restoreMagicka() {}, drainFatigue() {}, restoreFatigue() {},
     }),
     absorbCtx: () => ({ inside: true, day: false }),
-    rolls: () => 0.99,   // deterministic: saves fail, magnitudes roll high-end
+    rolls: () => roll,   // deterministic: saves fail, magnitudes roll high-end
     startCastAnim: hands ? (sp, onRelease) => hands.playOneShot(sp.element, onRelease) : null,
     castBusy: hands ? () => hands.isPlayingAnim || hands.releaseHeld || hands.recovering : undefined,   // CAST-SPEED: these hands' motion, as a host's are the singleton's
   });
@@ -280,7 +280,8 @@ test('hostMagic magic-5 end to end: a self-cast refund never exceeds what it cos
   // the absorb tally would exceed the cast cost; the ctx-threaded
   // lastCastCost caps the refund, so magicka comes back EXACTLY even.
   const player = mkPlayer({ career: { spellAbsorptionFlags: SPELL_ABSORPTION.Always } });
-  const { magic } = rig({ player });
+  // a roll under the career's absorb chance (absorption.js CAREER_ABSORB_CHANCE)
+  const { magic } = rig({ player, roll: 0.01 });
   const sp = spellOf(0, [damageEffect(30), damageEffect(30)]);
   magic.readySpell(sp);   // instant CasterOnly
   // ABSORB-NERF (2026-09-30): the capped refund is then HALVED (absorption.js absorbRefund) - 500 - 180 + 90

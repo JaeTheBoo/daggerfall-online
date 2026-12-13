@@ -79,7 +79,7 @@ export const allyLevelOf = (/** @type {number|null|undefined} */ named, /** @typ
  * foe may carry too, at an elite's most), else `e.champion`'s trait; `e.scaling` the wilds', null on a location's
  * ground; `e.leader` 1 a raid's leader, 2 the Colossus, on an elite alone; `e.boss` a staff event's mini boss, never
  * under its kind's health; `e.revenant` a revenant's terms; `e.side` its side by team index; `e.tier` its tier.
- * @param {any} entity @param {{ eliteFoe?: boolean, traits?: number, champion?: number|null, scaling?: any, leader?: number, boss?: { hp: number }|null, revenant?: any, side?: number|null, tier?: { ring: number, giant?: number }|null }} e
+ * @param {any} entity @param {{ eliteFoe?: boolean, traits?: number, champion?: number|null, scaling?: any, leader?: number, boss?: { hp: number }|null, revenant?: any, side?: number|null, tier?: { ring: number, ground?: string, giant?: number }|null }} e
  */
 export function wearStreetMarks(entity, e) {
   // the page named the mark, so the elite's level floor is not asked again: a kind that never stands as one is refused
@@ -103,11 +103,11 @@ export function wearStreetMarks(entity, e) {
 }
 
 /**
- * A foe of a tiered ground, built by its owner: its ring's strength on its health and its blows, and a Greater
- * Giant's over it where it is one of Cyrodiil's eight.
- * @param {any} entity @param {{ ring: number, giant?: number }} tier
+ * A foe of a tiered ground, built by its owner: its ring's strength on its health and its ground's on its blows, and a
+ * Greater Giant's over it where it is one of Cyrodiil's eight.
+ * @param {any} entity @param {{ ring: number, ground?: string, giant?: number }} tier
  */
 function wearTier(entity, tier) {
-  applyWildFoe(entity, { ring: tier.ring });
+  applyWildFoe(entity, { ring: tier.ring, ground: tier.ground });
   if (Number.isInteger(tier.giant)) applyGreaterGiant(entity, tier.giant);
 }

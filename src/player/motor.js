@@ -3351,7 +3351,7 @@ export class PlayerMotor {
     if (this.isRunning) {
       speed = runSpeed(this.stats.speed, this.stats.running, this.crouching, rideBase);
       if (rideBase != null) speed *= this._rideScale();   // STEED1: a gallop at the horse's own pace
-      else if (_runMods.size) speed *= runSpeedMult();   // EG-ZR: the run's modifiers - Fleetfoot's, in an Elite Breach
+      else speed *= (this.stats.stride ?? 1) * (_runMods.size ? runSpeedMult() : 1);   // Athleticism's stride, then the run's modifiers (Fleetfoot's, in an Elite Breach)
     } else {
       // ApplyInputSpeedAdjustment (:127-133): the SNEAK arm subtracts
       // from whatever GetBaseSpeed returned - including the RIDE base.

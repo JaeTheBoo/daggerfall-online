@@ -947,8 +947,8 @@
   {
     "name": "EGZR-run-mods-unread",
     "file": "src/player/motor.js",
-    "old": "      else if (_runMods.size) speed *= runSpeedMult();",
-    "new": "",
+    "old": "(_runMods.size ? runSpeedMult() : 1)",
+    "new": "1",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -957,8 +957,8 @@
   {
     "name": "EGZR-run-mods-gallop",
     "file": "src/player/motor.js",
-    "old": "      else if (_runMods.size) speed *= runSpeedMult();",
-    "new": "      if (_runMods.size) speed *= runSpeedMult();",
+    "old": "      else speed *= (this.stats.stride ?? 1)",
+    "new": "      speed *= (this.stats.stride ?? 1)",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],

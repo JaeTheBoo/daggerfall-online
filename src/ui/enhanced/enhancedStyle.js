@@ -2499,6 +2499,13 @@ ${badgeCss()}
    the build line under the pair, its height and the left column's 8px gap. A short or narrow screen's foot is one
    centred flow, so it keeps no such rise. */
 .px-footpages { flex-basis: 100%; display: flex; justify-content: flex-end; align-items: flex-end; gap: 26px; }
+/* More and its list stand in a phone's foot alone (uiCalmStyle.js, footMore.js), in the plaques' ink: gold under the
+   pointer, underlined on the Grimoire's page, whose own ink the list wears */
+.px-footmore, .px-footmorelist { display: none; }
+.px-footmorelist { color: #d8cfae; }
+.px-footmorerow:hover, .px-footmorerow:focus-visible { outline: none; text-decoration: underline; }
+:root:not([data-plus-dress="grimoire"]) .px-footmorerow:hover,
+:root:not([data-plus-dress="grimoire"]) .px-footmorerow:focus-visible { color: rgb(243,239,44); text-decoration: none; }
 .px-foot { --px-build-line: 18px; }
 .px-footleft .px-build { line-height: var(--px-build-line); }
 @media (min-width: 481px) and (min-height: 561px) {

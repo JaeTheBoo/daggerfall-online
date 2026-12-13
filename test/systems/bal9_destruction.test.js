@@ -258,7 +258,7 @@ test('BAL9c THE CASTER\'S MAGICKA AND ITS THROW: wellspring on a kill under 10; 
   assert.equal(SP.spellPierce(eye, foe({ isPlayer: true, peer: true })), 0, 'never at a player');
   assert.equal(savingChance(0, EFFECT_FLAGS.Fire, lich).chance, 55);
   assert.equal(savingChance(0, EFFECT_FLAGS.Fire, lich, 0, 15).chance, 40);
-  assert.deepEqual(savingChance(0, EFFECT_FLAGS.Fire, foe({ career: { immunityFlags: EFFECT_FLAGS.Fire } }), 0, 15), { immune: true, chance: 100 });
+  assert.deepEqual(savingChance(0, EFFECT_FLAGS.Fire, foe({ career: { immunityFlags: EFFECT_FLAGS.Fire } }), 0, 15), { immune: true, chance: 100, scale: 1 });
   // by execution: a roll of 30 is a whole save at 55 (more than 20 under it) and half a hit at 40
   const thirty = () => seq(0.5, 0.5, 0.295);
   assert.equal(lands(BOLT(100), plain(), lich, thirty()), 0);

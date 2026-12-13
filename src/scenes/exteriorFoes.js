@@ -73,7 +73,7 @@ import { onMonsterHit } from '../systems/diseases.js';   // AUDIT 24 (wave 30): 
 import { MINUTES_PER_DAY, playerWeaponHitEntity, playerWeaponKillReported, worldMinutes } from '../systems/worldTick.js';   // DISC10-D H1: OnWeaponHitEntity's one dispatcher
 import { FOES_MS } from '../net/online.js';   // AUDIT ALL B2: the watchman moved since the frame the striker swung at
 import { applyChampion, rollStreetChampion, championIndex, championName, properName } from '../systems/champions.js';   // LOOT7: the street's champions
-import { tierRing, applyWildFoe, wildLootOpts } from '../systems/wild/wildZone.js';   // the tiered grounds' foes: the open sea's and Cyrodiil's
+import { tierRing, tierGround, applyWildFoe, wildLootOpts } from '../systems/wild/wildZone.js';   // the tiered grounds' foes: the open sea's and Cyrodiil's
 import { applyGreaterGiant, markGreaterGiant, wildGiantSize, WILD_GIANT, WILD_GIANT_DAMAGE_MULT } from '../systems/wild/wildGiants.js';   // Cyrodiil's Greater Giants
 import { lootCrown } from './lootLines.js';   // LOOT11: a body's line of light
 import { validFoeRecord, LIVING_ID_RE, REVENANT_NAME_MAX, CELL_PUPPETS_MAX, CELL_WATCH_PUPPETS_MAX, CELL_FRAME_RECORDS_MAX, FOE_SEQ_MAX, POSE_BOUND, POSE_Y_BOUND, tokenGate, FOE_HEALTH_MAX, hitPoisonOf, hitSpellOf, hitSpellFields, HIT_ARROWS_MAX, hitClassField, hitClassOf, wallMsForClassicMinutes } from '../net/wire.js';   // STRIKE-SHARED: a strike spell rides the hit
@@ -520,7 +520,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // word); never an ally. A Greater Giant is one of Cyrodiil's eight (`zoneGiant` its index); a puppet of one is told by
       // its owner's record (`gg`, the stream below), so the ten giants its call stands are giants of the ordinary kind
       const wild = tierRing() > 0 && !allied;
-      if (wild) applyWildFoe(entity, { own: !puppet, ring: tierRing() });   // the tier the player stands on
+      if (wild) applyWildFoe(entity, { own: !puppet, ring: tierRing(), ground: tierGround() });   // the tier the player stands on, and its ground's blows
       if (wild && mobileType === WILD_GIANT && zoneGiant != null && !puppet) applyGreaterGiant(entity, zoneGiant);
       else if (zoneGiant != null) entity.zoneGiant = zoneGiant;
       // AUDIT WORLD6b B14: a PUPPET carries no loot of this player's (its body is its owner's - WORLD6b-iii(c): taken under the owner's grant), wears no
@@ -1991,8 +1991,12 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       (f) => backstabChanceOf(playerEntity, isBackFacing(f.ai.yaw, f.ai.feet, eye), f), say,
       (f, pt) => poisonFoe(f, pt), _held)) {   // C2-slice (combat-11); WORLD6b-iii(e): through the one poison door (a puppet's rides the hit)
       any = true;
-      if (served) { _led.struck(foe, playerWeapon, foes, lookDir, hitEffects, _thorns, _ecvT); if (!foe.puppet) handleAttackFromPlayer(foe, playerFeet); continue; }
-      if (damage > 0) {
+      // a held foe's blow is rolled on the server, yet it connected here: it reaches the strike's dispatcher below,
+      // which is where a vampire feeds
+      if (served) {
+        _led.struck(foe, playerWeapon, foes, lookDir, hitEffects, _thorns, _ecvT);
+        if (!foe.puppet) handleAttackFromPlayer(foe, playerFeet);
+      } else if (damage > 0) {
         onHitSound?.(foe);
         // WeaponManager.cs:569-573 - the splash sits right beside the
         // hit sound, and takes the struck foe's OWN BloodIndex, which

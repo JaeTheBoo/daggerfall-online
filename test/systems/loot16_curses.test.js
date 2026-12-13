@@ -28,6 +28,7 @@ import { equipItem } from '../../src/systems/equip.js';
 import { validLootItem } from '../../src/systems/loot/loot.js';
 import { rollCorpseKit } from '../../src/systems/foeLootCap.js';
 import { PAYLOAD, doItemEnchantmentPayloads, enchantmentMagicRound, computeEnchantmentMods, mobileAffinityMatches } from '../../src/systems/enchantments.js';
+import { holyBurnAmount } from '../../src/systems/burnAmounts.js';
 import { GuildServiceWindow, REFORGE_RECT, LIFT_ROW, LIFT_KEY, PANEL_X, PANEL_Y, _setGuildServiceArtForTests } from '../../src/ui/guildServiceWindow.js';
 import { mountReforgeWindow, LIFT_TITLE, LIFT_NONE, LIFTED, REFORGE_GUILD_PAGES, LIFT_REFUSALS } from '../../src/ui/reforgeWindow.js';
 import { withDom } from '../invdrag.mjs';
@@ -218,14 +219,15 @@ test('LOOT16: each drawback bites through DFU\'s own payload walk - worn unknowi
   p2.items.push(badReact); equipItem(p2, badReact);
   assert.equal(computeEnchantmentMods(p2, { nearbyFoes: () => [{ mobileType: 141 }] }).chanceToHitMod, -5);
   assert.equal(computeEnchantmentMods(p2, { nearbyFoes: () => [] }).chanceToHitMod, 0);
-  // User Takes Damage: in a holy place, a point every fourth round
+  // User Takes Damage: in a holy place, a burn every fourth round
   const hurtful = cursedWith(amulet, T.UserTakesDamage);
   const p3 = player();
   p3.items.push(hurtful); equipItem(p3, hurtful);
   let hurt = 0;
   enchantmentMagicRound(p3, 4, { ctx: { inHolyPlace: () => true, inSunlight: () => false, hurtSelf: (n) => { hurt += n; } } });
   enchantmentMagicRound(p3, 8, { ctx: { inHolyPlace: () => false, inSunlight: () => true, hurtSelf: (n) => { hurt += n; } } });
-  assert.equal(hurt, 1, 'in the temple, never in the sun');
+  assert.equal(hurt, holyBurnAmount(p3.maxHealth), 'in the temple, never in the sun');
+  assert.equal(hurt, 12, 'never under 12');
   // Item Deteriorates: the piece's condition, in a holy place
   const rotting = cursedWith(garment.bind(null, 155), T.ItemDeteriorates);
   const p4 = player();

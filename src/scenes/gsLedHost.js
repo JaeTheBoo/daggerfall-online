@@ -14,6 +14,7 @@ import { setLedHost, setDungeonServed, ledPools, LED_NUMBERS, ledNumberOf, ledWa
 import { isCellRoom, FOE_LEVEL_MAX } from '../net/wire.js';
 import { LED_STAND_M, ledStandOff } from '../net/ledStandLaw.js';
 import { createGsBodies } from './gsBodyHost.js';
+import { bodyPlaceRow, bodyPlaceTold } from './gsBodyPlace.js';
 import { bossTraitMask } from '../systems/bossTraits.js';
 import { championIndex } from '../systems/champions.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
@@ -476,8 +477,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     },
     /**
      * Each frame of the page: each LED_REPORT_MS every stepping pool's foes the server does not hold yet are asked
-     * for, and the server is told where my held foes stand and which ones this page took down. Answers how many it
-     * reported.
+     * for, and the server is told where my held foes stand, where their bodies lie, and which ones this page took
+     * down. Answers how many it reported.
      */
     pump(nowMs = now()) {
       if (!here() || !frameOf()) return 0;
@@ -487,6 +488,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       for (const pool of pools()) askAll(pool);
       bodies.pump(nowMs);
       const rows = [];
+      /** My bodies' rows in this report, each with its foe, kept as told once its frame goes. */
+      const bodyRows = new Map();
       for (const [i, f] of [...held]) {
         // tagged for a world event since its ask: the server's copy would tell its kill to no ledger
         if (eventRetagged(f)) {
@@ -515,9 +518,20 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
           // my held foe took a revenant's name as it stood: the server's copy takes it too, and goes down as it does
           if (f._gsRevId == null && namedRevenant(f.entity) && send({ t: 'named', i, ...revenantAsk(f.entity) })) f._gsRevId = f.entity.revenant.id;
           rows.push([i, ...inRoom(f.ai.feet), f.ai.yaw ?? 0]);
+        } else if (f._gsOwn) {
+          // my held foe's body: where I laid it, which the server takes its reach and sight from
+          const row = bodyPlaceRow(i, f, inRoom);
+          if (row) {
+            rows.push(row);
+            bodyRows.set(row, f);
+          }
         }
       }
-      for (let k = 0; k < rows.length; k += GS_LED_MAX) send({ t: 'led', f: rows.slice(k, k + GS_LED_MAX) });
+      for (let k = 0; k < rows.length; k += GS_LED_MAX) {
+        const chunk = rows.slice(k, k + GS_LED_MAX);
+        if (!send({ t: 'led', f: chunk })) continue;
+        for (const row of chunk) if (bodyRows.has(row)) bodyPlaceTold(bodyRows.get(row), row);
+      }
       return rows.length;
     },
     /** The socket closed or left the room: every foe is the page's own again. */

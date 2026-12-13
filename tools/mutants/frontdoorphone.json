@@ -1,0 +1,172 @@
+[
+  {
+    "name": "FRONTDOOR-foot-top-cuts-frames",
+    "file": "src/ui/uiCalmStyle.js",
+    "old": "gap: 20px; padding-top: 6px; }",
+    "new": "gap: 20px; padding-top: 2px; }",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "the phone foot's row of frames reaches past the foot, over the doors"
+  },
+  {
+    "name": "FOOTMORE-settings-folds",
+    "file": "src/ui/enhanced/footMore.js",
+    "old": "['px-patchnotes', 'door-settings']",
+    "new": "['px-patchnotes']",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "Settings leaves a phone's foot row for More's list"
+  },
+  {
+    "name": "FOOTMORE-rows-out-of-order",
+    "file": "src/ui/enhanced/footMore.js",
+    "old": "[.../** @type {NodeListOf<HTMLElement>} */ (foot.querySelectorAll('.px-about'))].filter(",
+    "new": "[.../** @type {NodeListOf<HTMLElement>} */ (foot.querySelectorAll('.px-about'))].reverse().filter(",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "More's rows stand in another order than the foot's"
+  },
+  {
+    "name": "FOOTMORE-build-line-left-out",
+    "file": "src/ui/enhanced/footMore.js",
+    "old": "  if (buildLine) {",
+    "new": "  if (!buildLine) {",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "a phone loses the build line: its foot hides it and More's list does not hold it"
+  },
+  {
+    "name": "FOOTMORE-row-leaves-list-open",
+    "file": "src/ui/enhanced/footMore.js",
+    "old": "      close(false);\n      plaque.click();",
+    "new": "      plaque.click();",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "a row opens its page under a list still open"
+  },
+  {
+    "name": "FOOTMORE-press-outside-ignored",
+    "file": "src/ui/enhanced/footMore.js",
+    "old": "if (!list.contains(pressed) && !more.contains(pressed)) close(false);",
+    "new": "void pressed;",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "a press outside leaves the list over the doors"
+  },
+  {
+    "name": "FOOTMORE-press-on-list-shuts-it",
+    "file": "src/ui/enhanced/footMore.js",
+    "old": "if (!list.contains(pressed) && !more.contains(pressed))",
+    "new": "if (!more.contains(pressed))",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "a press on the list's own row shuts it before the row is pressed"
+  },
+  {
+    "name": "FOOTMORE-press-watch-kept",
+    "file": "src/ui/enhanced/footMore.js",
+    "old": "    doc.removeEventListener('pointerdown', closeOnPressOutside, true);\n",
+    "new": "",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "the page keeps watching for presses after the list is shut"
+  },
+  {
+    "name": "FOOTMORE-escape-loses-focus",
+    "file": "src/ui/enhanced/footMore.js",
+    "old": "    if (focusMore) more.focus();\n",
+    "new": "",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "the keyboard is lost when Escape shuts the list"
+  },
+  {
+    "name": "FOOTMORE-old-list-left-open",
+    "file": "src/ui/enhanced/footMore.js",
+    "old": "  closeOpenList?.(false);\n  const folded",
+    "new": "  const folded",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "a repaint leaves the last foot's list open, and Escape shuts nothing a player sees"
+  },
+  {
+    "name": "FOOTMORE-open-list-unknown",
+    "file": "src/ui/enhanced/footMore.js",
+    "old": "    closeOpenList = close;\n",
+    "new": "",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "the menu's Escape walks back a level under an open list"
+  },
+  {
+    "name": "FOOTMORE-escape-skips-list",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "    : footMoreOpen() ? () => closeFootMore()   // the foot's More list, open over the doors\n",
+    "new": "",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "Escape walks the door back a level and leaves More's list open"
+  },
+  {
+    "name": "FOOTMORE-door-never-folds",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "  if (mode !== 'pause') foldFootPlaques(foot);\n",
+    "new": "",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "a phone's foot has no More, and the pages it hides cannot be reached"
+  },
+  {
+    "name": "FOOTMORE-phone-shows-folded",
+    "file": "src/ui/uiCalmStyle.js",
+    "old": ".px-home:not(.px-over) .px-foot .px-folds, .px-home:not(.px-over) .px-foot .px-build { display: none; }",
+    "new": ".px-home:not(.px-over) .px-foot .px-build { display: none; }",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "a phone's foot shows every plaque and More as well"
+  },
+  {
+    "name": "FOOTMORE-more-on-desktop",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": ".px-footmore, .px-footmorelist { display: none; }",
+    "new": ".px-footmorelist { display: none; }",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "More stands in a wide foot that already shows every plaque"
+  },
+  {
+    "name": "FOOTMORE-list-unframed",
+    "file": "src/ui/enhanced/enhancedFrame.js",
+    "old": "    '.px-footmorelist', // the foot's More list: the plaques' own frame (footMore.js)\n",
+    "new": "",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "the list stands bare among framed plaques"
+  },
+  {
+    "name": "FOOTMORE-list-under-sign-in",
+    "file": "src/ui/uiCalmStyle.js",
+    "old": "bottom: calc(100% + 2px); z-index: 6; min-width: 210px;",
+    "new": "bottom: calc(100% + 2px); min-width: 210px;",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "The open list takes no layer of its own: on a phone on its side Sign In's corner covers its first row."
+  }
+]

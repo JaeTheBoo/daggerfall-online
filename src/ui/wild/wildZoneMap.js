@@ -16,7 +16,8 @@ import {
 import {
   cyrodiilTierName,
   cyrodiilTierPercent,
-  cyrodiilFoeTimes,
+  cyrodiilFoeHealthTimes,
+  cyrodiilFoeBlowTimes,
   CYRODIIL_TRAVEL_FEES,
 } from '../../systems/wild/cyrodiilTiers.js';
 import { t } from '../../systems/textManager.js';
@@ -434,8 +435,13 @@ export function zoneRules() {
   return [
     t(
       'cyrodiil.rule.foes',
-      'Foes are {low} times as strong in the Borderlands and {high} times in the Heart. Their packs are four times as large. Loot is up to twice as rich.',
-      { low: cyrodiilFoeTimes(1), high: cyrodiilFoeTimes(WILD_RINGS) },
+      'From the Borderlands to the Heart, foes have {lowHealth} to {highHealth} times their usual health and hit {lowBlows, number} to {highBlows, number} times as hard. Their packs are four times as large. Loot is up to twice as rich.',
+      {
+        lowHealth: cyrodiilFoeHealthTimes(1),
+        highHealth: cyrodiilFoeHealthTimes(WILD_RINGS),
+        lowBlows: cyrodiilFoeBlowTimes(1),
+        highBlows: cyrodiilFoeBlowTimes(WILD_RINGS),
+      },
     ),
     t('cyrodiil.rule.peace', 'No player can attack you here.'),
     t('cyrodiil.rule.halls', "Each day the map marks elite halls in every tier. Cyrodiil's other dungeons are sealed."),

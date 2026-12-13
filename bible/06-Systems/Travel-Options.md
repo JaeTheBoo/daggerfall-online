@@ -16,8 +16,8 @@ on for everyone: every trip over land is walked, and ships sail only from ports.
 **The journey.** `TravelOptionsMod.Update` is ported statement for statement in its own order
 (`src/systems/travel/travelOptions.js`): close a window that stopped travel, the help key, the autopilot (which runs
 under a paused window so the map can open mid-journey), any other window stops the journey, the follow key, cautious
-health and fatigue checks, a place nearby, the sea, enemies (with a chance to slip past: luck + Stealth - 50, capped),
-a new disease, then the junction map's upkeep. A death ends the journey and keeps the destination for the map's resume
+health and fatigue checks, a place nearby, the sea, enemies (with a chance to slip past: luck + Stealth - 50, capped;
+never a fight the traveller chose, such as a band attacked from the Overworld), a new disease, then the junction map's upkeep. A death ends the journey and keeps the destination for the map's resume
 prompt.
 
 **Following a road.** Standing on a road and facing along it, the follow key walks to the next junction

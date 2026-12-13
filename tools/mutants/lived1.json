@@ -56,8 +56,8 @@
   {
     "name": "LIVED1-the-vampires-day-reads-their-own-clock",
     "file": "src/systems/vampirism.js",
-    "old": "  const mod = vampireStatMod(skyMinutes, racialSunAverse(entity));",
-    "new": "  const mod = vampireStatMod(nowMinutes, racialSunAverse(entity));",
+    "old": "  const sign = vampireStatSign(skyMinutes, racialSunAverse(entity));",
+    "new": "  const sign = vampireStatSign(nowMinutes, racialSunAverse(entity));",
     "tests": [
       "test/systems/lived1.test.js",
       "test/systems/vampday.test.js"

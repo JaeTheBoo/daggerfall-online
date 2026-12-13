@@ -32,9 +32,19 @@ const open = async (page) => {
   await page.goto(`${BASE}/play/?nointro`, { waitUntil: 'networkidle' });
   await page.waitForSelector('.px-menu button', { timeout: 20000 });
   await closeAccount(page);
-  await page.locator(':is(.px-menu, .px-foot) .door-overhauls').click();
+  await pressOverhauls(page);
   await page.waitForSelector('#enhanced-menu .look-panel', { timeout: 10000 });
 };
+/** Presses Overhauls on the front door: a phone's foot holds it in More's list (src/ui/enhanced/footMore.js). */
+async function pressOverhauls(page) {
+  const more = page.locator('.px-foot .px-footmore');
+  if (!(await more.isVisible())) {
+    await page.locator(':is(.px-menu, .px-foot) .door-overhauls').click();
+    return;
+  }
+  await more.click();
+  await page.locator('.px-footmorelist .px-footmorerow', { hasText: /overhauls/i }).click();
+}
 /** The first-run account prompt stands over the doors on a fresh profile - put it away. */
 async function closeAccount(page) {
   const close = page.locator('.px-acctstage button', { hasText: /^close$/i });
