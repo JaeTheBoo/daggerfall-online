@@ -54,8 +54,8 @@ Sumurset Isle and Elsweyr. A Surveyor's own veins roll them twice as often. Each
 in 1 patch in 6. A province rich in a node kind stands more of it; Cyrodiil stands its climate's counts
 (`src/net/provinceNodes.js`).
 
-**The regional tables' versions.** Other regional tables can be saved in the database: the tiers' chances, the
-Surveyor's raise, the home herbs' chance, and each material's and herb's climates and homes
+**The regional tables' versions.** Staff save other regional tables on the staff page's Gathering tab: the tiers'
+chances, the Surveyor's raise, the home herbs' chance, and each material's and herb's climates and homes
 (`server-account/src/gatherTables.js`, table `gather_tables`). Each save is a numbered version and a row of the change
 log. It comes in force at the first half hour that starts 5 minutes or more after the save
 (`src/net/regionalVersions.js`). A roll draws by the version in force when its half hour began, so a change reaches a

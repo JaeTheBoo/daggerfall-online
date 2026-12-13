@@ -28,15 +28,21 @@ export const regionalFromOf = (savedMs) => Math.ceil((savedMs + REGIONAL_LEAD_MS
 export const rollStartMs = (day, w = 0) => day * DAY_MS + w * SPAWN_HALF_HOUR_MS;
 
 /**
+ * The newest of `versions` in force by `atMs`, or null where none is and the code's own tables stand.
+ * @param {readonly RegionalVersion[]} versions @param {number} atMs @returns {RegionalVersion | null}
+ */
+export function versionInForce(versions, atMs) {
+  /** @type {RegionalVersion | null} */
+  let newest = null;
+  for (const version of versions) if (version.from <= atMs && (!newest || version.v > newest.v)) newest = version;
+  return newest;
+}
+
+/**
  * The tables a roll whose half hour began at `startMs` draws by: the newest version in force by then, else the code's.
  * @param {readonly RegionalVersion[]} versions @param {number} startMs
  */
-export function tablesInForce(versions, startMs) {
-  /** @type {RegionalVersion | null} */
-  let newest = null;
-  for (const version of versions) if (version.from <= startMs && (!newest || version.v > newest.v)) newest = version;
-  return newest?.tables ?? REGIONAL_DEFAULTS;
-}
+export const tablesInForce = (versions, startMs) => versionInForce(versions, startMs)?.tables ?? REGIONAL_DEFAULTS;
 
 /**
  * `raw`'s versions, each checked: one whose number, start or tables are malformed is dropped.

@@ -2,7 +2,8 @@
 
 The staff page is the root of a site of its own, `staff.beta.daggerfalljs.dev` on the beta (`staff/index.html`,
 `staff/app/`). It reads the account service the game's page reads, with a staff session its own Discord sign-in
-opens. It has nine tabs: Metrics, Events, Characters, Reports, Settlements, Create Item, Audit log, Bestiary and Settings. It
+opens. It has ten tabs: Metrics, Events, Characters, Reports, Settlements, Create Item, Audit log, Bestiary, Gathering
+and Settings. It
 is staff work: no player patch notes describe it. The service's side of the metrics is `Staff-Metrics-Service.md`.
 A toast (`staff/app/toast.js`) says each act done, and stays up when the member changes tabs.
 
@@ -236,6 +237,26 @@ orders are the game's (`mobileUnit.js` `stateAnims`). Elite foe draws the look t
 **On a developer's machine.** `npm run bestiary` (`tools/bestiary/bestiaryPage.mjs`) serves the same view with no
 sign-in, on the build's file, with the sprites read straight from `ARENA2_PATH`.
 
+## The Gathering tab
+
+`staff/app/gatherTablesTab.js`, its view models in `gatherTablesModel.js`. The regional tables say where the rare
+ores, woods and home herbs grow, and how often (`Professions-Arc.md`). The tab shows the version in force
+and the one that waits, an edit, what the edit changes, and the change log. Its grant, `gather-tables`, is an Admin's
+until a position names it.
+
+**An edit** starts from the newest saved version the code takes, else from the code's own tables. Edit from the
+code's own, or Edit from this on a version in the log, starts it again. It holds the chances as percents, the
+Surveyor's raise, and a row for each material and herb: its climates, and its regions as chips. A region is a
+material's main source or a lesser one, never both, and a region past the Bay says so. Save opens when the edit is
+whole, changes something and has a note.
+
+**The doors** (`server-account/src/staffGatherTables.js`). The read, `/v1/staff/gather-tables`, answers the change
+log with who saved each version, the version the game draws by now, the code's own tables and what the tables may
+name: each material and plant the bounds take (`regionalNodes.js` `regionalTablesOf`), found by asking them. A save
+needs a note of at most 200 characters and tables inside the bounds, and is refused where the newest version holds
+them already. It is the next version, in force at the first half hour 5 minutes or more after it, and writes a
+`gather-tables-save` row in the audit log. `/v1/staff/gather-tables/version` answers one version's tables.
+
 ## The staff site's sign-in
 
 **Why a site of its own.** A script on the game's pages could read a staff session kept beside them. On its own site
@@ -464,3 +485,6 @@ the audit log's Admin door, the town naming and the Settlements doors; `boardpla
 `staffsettlements_page.test.js` and `staffitem_page.test.js`. `staffcards_page.test.js` holds the folds, where a hint stands and
 the Metrics tab with no metrics; `staffchat_page.test.js` the chat box's Enter and kept place; `staffsignin_page.test.js`
 signing in again without leaving the page.
+
+`staffgathertables.test.js` holds the Gathering doors, and `staffgathertables_page.test.js` the tab's view models
+and made-up answers. Their mutant record is `tools/mutants/staffGatherTables.json`.

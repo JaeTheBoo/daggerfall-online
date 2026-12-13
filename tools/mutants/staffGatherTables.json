@@ -1,0 +1,312 @@
+[
+  {
+    "name": "STAFF-GATHER-TABLES-the-save-a-manager-s",
+    "file": "server-account/src/staffAccess.js",
+    "old": "'/v1/staff/gather-tables/save': 'gather-tables',",
+    "new": "'/v1/staff/gather-tables/save': 'reports',",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A save needs the gather-tables grant."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-read-a-manager-s",
+    "file": "server-account/src/staffAccess.js",
+    "old": "'/v1/staff/gather-tables': 'gather-tables',",
+    "new": "'/v1/staff/gather-tables': 'metrics',",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A read needs the gather-tables grant."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-note-unasked",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "  if (!note || note.length > GATHER_NOTE_MOST) return { error: 'staff-note' };",
+    "new": "  if (note.length > GATHER_NOTE_MOST) return { error: 'staff-note' };",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A save needs a note."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-note-unbounded",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "if (!note || note.length > GATHER_NOTE_MOST) return",
+    "new": "if (!note) return",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A note is at most 200 characters."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-note-untrimmed",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "typeof body.note === 'string' ? body.note.trim() : ''",
+    "new": "typeof body.note === 'string' ? body.note : ''",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A note of spaces is no note."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-same-unasked",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "if (JSON.stringify(tables) === JSON.stringify(newest",
+    "new": "if (false && JSON.stringify(tables) === JSON.stringify(newest",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A save that changes nothing makes no version."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-same-against-the-code-s",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "JSON.stringify(newest?.tables ?? REGIONAL_DEFAULTS)) return",
+    "new": "JSON.stringify(REGIONAL_DEFAULTS)) return",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A save the newest version holds already is refused."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-save-unwritten",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "  await audit('gather-tables-save', null, { v: saved.v, from: saved.from, note }).run();\n",
+    "new": "",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A save is written in the audit log."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-every-read-written",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "audit('gather-tables-read', null, null, { onceIn: READ_ROW_S })",
+    "new": "audit('gather-tables-read', null, null, {})",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A read is written once in ten minutes."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-log-unnamed",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "savedBy: displayName(row) || String(row.saved_by),",
+    "new": "savedBy: String(row.saved_by),",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The log names who saved each version."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-log-long",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "db.prepare(LOG_SQL).bind(GATHER_LOG_MOST)",
+    "new": "db.prepare(LOG_SQL).bind(GATHER_LOG_MOST + 5)",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The log lists the newest hundred."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-log-oldest-first",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "ORDER BY g.version DESC LIMIT ?1",
+    "new": "ORDER BY g.version LIMIT ?1",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The log lists the newest first."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-latest-unchecked",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "    if (tables) return { v: Number(row.version), tables };",
+    "new": "    return { v: Number(row.version), tables };",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "An edit starts only from tables the code takes."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-in-force-the-newest-saved",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "inForce: versionInForce(versions, nowMs)?.v ?? null,",
+    "new": "inForce: versions.at(-1)?.v ?? null,",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The version named in force is the one the game draws by now."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-version-unchecked",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "accepted: regionalTablesOf(tables) !== null",
+    "new": "accepted: true",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A version the code no longer takes says so."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-version-nought",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "!Number.isSafeInteger(v) || v < 1",
+    "new": "!Number.isSafeInteger(v)",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A version number is 1 or more."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-choices-unasked",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "      if (!takes({ materials: [{ material, kind, climates: [], full: [], half: [] }] })) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The tab offers only what the bounds take."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-start-number-lost",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "(text === percentText(started) ? started : chanceOfPercent(text))",
+    "new": "chanceOfPercent(text)",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A field left as it was keeps its exact number."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-percent-past-100",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "percent <= 100 ? percent / 100 : null",
+    "new": "percent / 100",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A percent is at most 100."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-percent-under-nought",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (!/^\\d+(\\.\\d+)?$/.test(trimmed)) return null;",
+    "new": "if (!/^-?\\d+(\\.\\d+)?$/.test(trimmed)) return null;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A percent is no less than 0."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-surveyor-past-the-most",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "surveyor <= surveyorMost))",
+    "new": "surveyor <= surveyorMost + 1))",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The Surveyor's raise is at most the service's most."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-chance-change-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (before.chances[tier] !== after.chances[tier]) lines.push",
+    "new": "if (false) lines.push",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A tier's chance changed is said."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-taking-out-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "    for (const id of was.keys()) if (!now.has(id)) lines.push(`${nameOf(id)}: taken out.`);\n",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A material or herb taken out is said."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-region-taken-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "const taken = before.filter((item) => !after.includes(item))",
+    "new": "const taken = [].filter((item) => !after.includes(item))",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region taken from a list is said."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-waiting-version-earlier",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "entry.from > nowMs ? 'waiting' : 'earlier'",
+    "new": "'earlier'",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A version not yet in force waits."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-version-in-force-unmarked",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "entry.v === inForce ? 'in-force' : ",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The version in force is marked."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-waiting-version-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": ".filter((entry) => entry.from > read.nowMs)",
+    "new": ".filter(() => false)",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "What is in force says the version that waits."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-bay-s-edge",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "region >= BAY_REGION_COUNT ?",
+    "new": "region > BAY_REGION_COUNT ?",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The first region past the Bay says so."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-sea-offered",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": ".filter(([name]) => name !== 'Ocean')",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A node never stands at sea."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-an-edit-shares-the-start-s-lists",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "({ material: entry.material, kind: entry.kind, climates: [...entry.climates], full: [...entry.full], half: [...entry.half] })),\n    herbs: tables.herbs",
+    "new": "({ material: entry.material, kind: entry.kind, climates: [...entry.climates], full: entry.full, half: [...entry.half] })),\n    herbs: tables.herbs",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "An edit never changes the tables it started from."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-save-shares-the-edit-s-lists",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "({ material: entry.material, kind: entry.kind, climates: [...entry.climates], full: [...entry.full], half: [...entry.half] })),\n      herbs: draft.herbs",
+    "new": "({ material: entry.material, kind: entry.kind, climates: [...entry.climates], full: entry.full, half: [...entry.half] })),\n      herbs: draft.herbs",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The tables a save sends keep their own lists."
+  }
+]

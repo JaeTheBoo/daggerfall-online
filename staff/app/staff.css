@@ -460,3 +460,16 @@ button { cursor: pointer; user-select: none; }
 .signagain { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 58; display: flex; align-items: center; gap: 12px; max-width: min(680px, calc(100vw - 28px)); padding: 10px 14px; background: #3a1418; border: 1px solid var(--bad); border-radius: 6px; color: #ffd9d9; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
 .signagain[hidden] { display: none; }
 .signagain > .btn { flex: none; border-color: var(--bad); }
+/* The Gathering tab: a row a material or herb, its climates and regions as chips; the change log's version in force stands out. */
+.gathertables { display: grid; gap: 12px; }
+.gathertables h3 { margin: 12px 0 6px; font-size: 12px; font-weight: 600; color: var(--dim); }
+.gathertables .gatherrow, .gathertables .gatherlog { display: grid; gap: 6px; padding: 7px 9px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--card-2); }
+.gathertables .gatherhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.gathertables .gatherhead > .btn { margin-left: auto; }
+.gathertables .gatherlist { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.gathertables .gatherlist select { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; color: var(--text); }
+.gathertables .gatherlog p { margin: 0; }
+.gathertables .gatherlog.in-force { border-color: var(--ok); }
+.gathertables .gatherlog.waiting { border-color: var(--late); }
+.gathertables .gatherchanges { margin: 0 0 8px; padding-left: 18px; }
+.gathertables input.short { width: 5em; min-width: 0; }

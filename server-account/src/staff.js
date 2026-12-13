@@ -73,6 +73,7 @@ import { claudeHandle } from './claudeStaff.js';
 import { staffFreeze, FREEZE_ROUTES, FREEZE_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE
 import { staffSettlement, SETTLEMENT_ROUTES } from './staffSettlement.js';
 import { staffBestiary, BESTIARY_ROUTES } from './staffBestiary.js';
+import { staffGatherTables, GATHER_TABLES_ROUTES } from './staffGatherTables.js';
 import { discordLoginOf, discordGate, STAFF_DISCORD_FRESH_S } from './discordLogin.js';
 import { staffDoorAccess, staffGrantOpens, actAsGranted, answerForGrants } from './staffAccess.js';
 
@@ -154,6 +155,7 @@ export const STAFF_READ_ROUTES = Object.freeze(new Set([
   '/v1/staff/econ/economy', '/v1/staff/econ/guilds', '/v1/staff/econ/shop', '/v1/staff/messages', '/v1/staff/events', '/v1/staff/net',
   '/v1/staff/monsters', '/v1/staff/reactions', '/v1/staff/claude/list', '/v1/staff/claude/digest', '/v1/staff/order-key/list',
   '/v1/staff/freezes', '/v1/staff/chat', '/v1/staff/chats', '/v1/staff/settlement/find', '/v1/staff/settlement', '/v1/staff/bestiary',
+  '/v1/staff/gather-tables', '/v1/staff/gather-tables/version',
 ]));
 /** The doors that only show their act until it is sent with `confirm: true`. */
 const STAFF_PREVIEW_ROUTES = Object.freeze(new Set(['/v1/staff/rollback', '/v1/staff/item/purge-dupes', '/v1/staff/item/take',
@@ -195,6 +197,8 @@ export const STAFF_STATUS = Object.freeze({
   'home-offer-open': 409, 'cards-held': 409, 'transfer-conflict': 409,
   // Aurum given to an account (staffAurum.js): a guest's, and a gift past the most one gives or a balance holds
   'aurum-guest': 409, 'aurum-most': 400,
+  // the Gathering tab (staffGatherTables.js): tables out of bounds, tables the newest version holds already, no such version
+  'gather-tables-bad': 400, 'gather-tables-same': 409, 'no-gather-version': 404,
   // STAFF-SET-BANK (net/repairLaw.js applyBankSet): a record that keeps no Empire account, and a bank not the total staff read
   'bank-none': 409, 'bank-moved': 409,
   // GUILD-LETTER-FIX (net/repairLaw.js applyGuildLetter): a member already, the initiation quest still held, a letter on
@@ -647,6 +651,7 @@ export async function staffDispatch(ctx, env, path, body, who) {
   if (FREEZE_ROUTES.includes(path)) return staffFreeze(ctx, env, path, body, who, audit);   // STAFF-PANEL5-FREEZE: freeze (Admins) and the staff chat (both)
   if (SETTLEMENT_ROUTES.includes(path)) return staffSettlement(ctx, env, path, body, who, audit);   // the staff page's Settlements: Admins'
   if (BESTIARY_ROUTES.includes(path)) return staffBestiary();   // the Bestiary's numbers, as the build measured them
+  if (GATHER_TABLES_ROUTES.includes(path)) return staffGatherTables(ctx, env, path, body, who, audit);
 
   // ═══ THE ADMINS' DOORS: THE PANEL'S MODERATORS ═══
   // /v1/staff/mods lists them; /v1/staff/mod/remove { handle } takes one away. No door adds one: Moderators are to come

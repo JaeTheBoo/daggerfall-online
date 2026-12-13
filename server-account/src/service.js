@@ -39,7 +39,7 @@ import { VAULT_FALL_PATH } from './fallSnap.js'; // and the door a home files a 
  *  reason: a deploy that did not happen looks exactly like one that
  *  did. Kept in step with ACCOUNT_VERSION in wrangler.toml, which
  *  test/server/accountworker.test.js holds. */
-export const ACCOUNT_VERSION = 'acct288'; // acct288: a node's rare ores, woods and herbs, a region's Court writs and the day's Motherlodes draw by the regional tables staff saved (gatherTables.js, migration 0237 gather_tables), the version in force when the roll's half hour began; with none saved, the code's own. /v1/prof/tables names the page the versions. Deploy before the page. acct287: a harvest of a character's own node carries its home's voucher, and the node rolls with the seed the service works out for its roll (harvestSpawns.js); GATHER_SPAWNS says what becomes of a node of the day's. Deploy before the relay and the page. acct286: a region's Court writs and the day's Motherlodes stand on the land the game server's judge reads off the map (judgedLand.js); the Motherlodes rise on mountains and deserts in three regions, each region alike. A harvest writes no witness and reads none: a dungeon's ground is the judge's too (pixelGround.js judgedDungeon), and /v1/prof/ground is gone. No migration: the witnessed ground's tables stay. Deploy the game server with it: until its judge answers, no writs post, no Motherlodes rise and every dungeon is worked as unconfirmed.
+export const ACCOUNT_VERSION = 'acct289'; // acct289: the staff page's Gathering tab (staffGatherTables.js), behind the new gather-tables grant, Admin-only until a position names it: it reads the regional tables' versions and the change log and saves a new version with its note, written in the audit log. No migration. Deploy before the staff page. acct288: a node's rare ores, woods and herbs, a region's Court writs and the day's Motherlodes draw by the regional tables staff saved (gatherTables.js, migration 0237 gather_tables), the version in force when the roll's half hour began; with none saved, the code's own. /v1/prof/tables names the page the versions. Deploy before the page. acct287: a harvest of a character's own node carries its home's voucher, and the node rolls with the seed the service works out for its roll (harvestSpawns.js); GATHER_SPAWNS says what becomes of a node of the day's. Deploy before the relay and the page. acct286: a region's Court writs and the day's Motherlodes stand on the land the game server's judge reads off the map (judgedLand.js); the Motherlodes rise on mountains and deserts in three regions, each region alike. A harvest writes no witness and reads none: a dungeon's ground is the judge's too (pixelGround.js judgedDungeon), and /v1/prof/ground is gone. No migration: the witnessed ground's tables stay. Deploy the game server with it: until its judge answers, no writs post, no Motherlodes rise and every dungeon is worked as unconfirmed.
 // acct244: one address, ADDRESS_MAX requests a minute across every route, counted in the isolate's memory (accounts.js overAddressRate). No migration. Deploy in either order with the site.
 // acct243: Claude as staff - suggestions for members and an order key (migration 0208), shipped switched off (acct242 on its branch, renumbered past main's AURUM-WEEK acct242 at the merge).
 // acct242: an Aurum coffer is claimed once a UTC week (aurumCache.js, its ref `<id>:<week>`), and the Folios' finds pay from 1 November. No migration.
@@ -969,6 +969,10 @@ export const ROUTES = new Set([
   '/v1/staff/reactions/keep',
   // the staff page's Bestiary: the build's numbers (staffBestiary.js)
   '/v1/staff/bestiary',
+  // the staff page's Gathering tab: the regional tables' versions (staffGatherTables.js)
+  '/v1/staff/gather-tables',
+  '/v1/staff/gather-tables/version',
+  '/v1/staff/gather-tables/save',
   // Claude as staff (staffClaude.js): its suggestions
   '/v1/staff/claude/list',
   '/v1/staff/claude/decide',

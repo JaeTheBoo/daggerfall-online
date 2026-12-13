@@ -4,10 +4,11 @@ import { reportsMockData } from './reportsMock.js';
 import { settlementsMockData } from './settlementsMock.js';
 import { itemMockData } from './itemMock.js';
 import { moderationMockData } from './moderationMock.js';
+import { gatherTablesMockData } from './gatherTablesMock.js';
 import { STAFF_GRANTS } from '../../src/net/staffGrants.js';
 
 /** Each other tab's own made-up answers, asked before this file's. */
-const TAB_MOCKS = Object.freeze([reportsMockData, settlementsMockData, itemMockData, moderationMockData]);
+const TAB_MOCKS = Object.freeze([reportsMockData, settlementsMockData, itemMockData, moderationMockData, gatherTablesMockData]);
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;
