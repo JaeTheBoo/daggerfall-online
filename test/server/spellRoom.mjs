@@ -84,8 +84,9 @@ export const ROT = { name: 'Rot', element: 4, rangeType: 1, custom: true, effect
 export const HOLD = { name: 'Hold', element: 4, rangeType: 1, custom: true, effects: [fx(0, -1, { durationBase: 5 })] };
 
 /** The client's cast engine, as the dungeon hands it a foe the game server streams. `given` is what its sinks gave the
- *  player and `took` what they took, `lines` what was said, and `rolled()` the rolls its dice made. */
-export function clientRig({ live, startCastAnim = null }) {
+ *  player and `took` what they took, `lines` what was said, and `rolled()` the rolls its dice made. Its dice roll
+ *  `roll`, high unless a test asks for a roll that passes a chance. */
+export function clientRig({ live, startCastAnim = null, roll = 0.99 }) {
   const player = {
     isPlayer: true, level: 5, health: 50, maxHealth: 50, magicka: 200, maxMagicka: 200, skills: new Array(40).fill(50), skillUses: new Array(40).fill(0),
     stats: { intelligence: 50, willpower: 50, endurance: 50, strength: 50, agility: 50, speed: 50, personality: 50, luck: 50 }, career: {}, activeEffects: [], items: [],
@@ -117,7 +118,7 @@ export function clientRig({ live, startCastAnim = null }) {
     isPuppet: (f) => f === puppet,
     foeSinks: () => ({ hurt: (n) => hurt.push(n), heal() {}, drainMagicka() {}, restoreMagicka() {}, drainFatigue() {}, restoreFatigue() {} }),
     absorbCtx: () => ({ inside: true, day: false }),
-    rolls: () => (rolled++, 0.99),
+    rolls: () => (rolled++, roll),
     // the hands' animation: with one, the spell leaves them when it calls back, some frames after the spend
     startCastAnim,
   });

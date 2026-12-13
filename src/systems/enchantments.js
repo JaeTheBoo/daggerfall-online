@@ -50,6 +50,7 @@ import { ENEMY_BASICS, isClassEnemyId } from '../characters/enemy/enemyBasics.js
 import { equipTableOf, lowerCondition, setEnchantmentHooks } from './equip.js';
 import { MINUTES_PER_DAY } from './gameDate.js'; // the canonical home - worldTick re-exports it and imports the pump below, so this leaf must not close the cycle
 import { syntheticTimeIncrease } from './effectBroker.js'; // AUDIT 63 F13: EntityEffectBroker.SyntheticTimeIncrease - a LEAF, for the same reason
+import { sunBurnAmount, holyBurnAmount } from './burnAmounts.js'; // User Takes Damage burns as the class picks do, a leaf
 import { classicCastingCost } from './spellcost.js'; // E2: CastWhenHeld's equip durability hit IS the spell's classic casting cost
 import { skillValue } from './skills.js';
 import { unitWeightInKg } from './inventory.js'; // AUDIT-RR2 G1: ExtraWeight's base
@@ -872,18 +873,23 @@ const REGISTRY = new Map([
       },
     },
   ],
-  /** UserTakesDamage.cs - MagicRound: -1 health every 4 rounds while
-   *  in sunlight / a holy place. Through the damage sink so death
-   *  fires, DecreaseHealth's own behaviour. */
+  /** UserTakesDamage.cs - MagicRound: a burn every 4 rounds while in
+   *  sunlight / a holy place, through the damage sink so death fires.
+   *  Two departures from DFU's 1 point. The burn is the class picks'
+   *  (burnAmounts.js): 2% of the maximum health, at least 12, the sun's
+   *  halved under a raised hood, and each item burns its own. And it sits
+   *  out a synthetic window, as ItemDeteriorates does: those rounds pass in
+   *  no real time and would land a whole trip's burns at once. */
   [
     T.UserTakesDamage,
     {
       flags: PAYLOAD.Held, // UserTakesDamage.cs:36
-      magicRound({ param, round, ctx }) {
+      magicRound({ param, round, entity, ctx }) {
+        if (syntheticTimeIncrease()) return;
         if (round % DAMAGE_PER_ROUNDS !== 0) return;
         if (param === 0 && !(ctx?.inSunlight?.() ?? false)) return;
         if (param === 1 && !(ctx?.inHolyPlace?.() ?? false)) return;
-        ctx?.hurtSelf?.(1);
+        ctx?.hurtSelf?.(param === 0 ? sunBurnAmount(entity) : holyBurnAmount(entity?.maxHealth));
       },
     },
   ],

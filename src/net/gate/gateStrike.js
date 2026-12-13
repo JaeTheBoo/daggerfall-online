@@ -368,9 +368,12 @@ export const blowOf = (atk, P = BASE_PROFILE) => {
 export const strikeDamage = (pct, maxHealth, base = 0) =>
   Math.max(1, Math.round(pct * Math.max(1, maxHealth) + Math.max(0, base)));
 
+/** The most of a strike a save lets land, per cent: a Critical Weakness doubles it (systems/spellcast.js
+ *  CRITICAL_WEAKNESS_DAMAGE_SCALE). */
+export const SAVED_SHARE_MOST = 200;
 /** An elemental strike's share after the game's own saving throw against its element (combat/spellcast.js savingThrow
- *  answers the percent of an effect that lands, 0..100). WB8b: fire's alone before his aspects - `fireShare` then. */
-export const savedShare = (dmg, savePct) => Math.trunc((dmg * Math.max(0, Math.min(100, savePct))) / 100);
+ *  answers the percent of an effect that lands). WB8b: fire's alone before his aspects - `fireShare` then. */
+export const savedShare = (dmg, savePct) => Math.trunc((dmg * Math.max(0, Math.min(SAVED_SHARE_MOST, savePct))) / 100);
 
 /**
  * The telegraph's clock: how far through its wind-up the attack stands at `now` (0 at the word, 1 at the landing),

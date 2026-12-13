@@ -11,7 +11,7 @@
 // (liveStat, skillValue), both combat cores (the overhaul's pcaaoAttackDamage and DFU's calculateAttackDamage), the
 // claws' metal (combat/clawMetal.js, armorMaterials.js plateMetal) on gauntlets CreateArmor mints and the equip table
 // wears, the stats card's model (combat/combatStats.js) and the vampire's stat law (systems/vampirism.js
-// vampireStatMod) on the sun's own seam.
+// vampireStatSign) on the sun's own seam.
 
 import '../modsOff.js';
 import { test } from 'node:test';
@@ -36,7 +36,7 @@ import { ARMOR_MATERIAL, plateMetal } from '../../src/systems/armorMaterials.js'
 import { MATERIAL_INEFFECTIVE_TEXT } from '../../src/combat/formulas.js';
 import { makeEnemyEntity } from '../../src/characters/enemy/enemyEntity.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
-import { vampireStatMod, VAMPIRE_STAT_MOD } from '../../src/systems/vampirism.js';
+import { vampireStatSign } from '../../src/systems/vampirism.js';
 import { setPassiveSpecialsHost } from '../../src/systems/passiveSpecials.js';
 
 const QUIET = (() => {
@@ -270,18 +270,18 @@ test('BAL6-GAUNTLETS through both cores and the stats card: Daedric gauntlets ad
   assert.deepEqual([thrust(null, 'overhaul'), thrust(ARMOR_MATERIAL.Daedric, 'overhaul'), thrust(null, 'classic'), thrust(ARMOR_MATERIAL.Daedric, 'classic')], [0, 5, -1, 5]);
 });
 
-test('BAL6: the hood shields, it does not make it night - bare in the street\'s sun -20, hooded there 0, out of the sun +20 hooded or not (mutants: the hood the night\'s +20, HOOD-SUN\'s; the hood shielding nothing)', () => {
+test('BAL6: the hood shields, it does not make it night - bare in the street\'s sun down, hooded there 0, out of the sun up hooded or not (mutants: the hood the night\'s gain; the hood shielding nothing)', () => {
   const day = Math.floor(CLASSIC_GAME_START_TIME / MINUTES_PER_DAY) * MINUTES_PER_DAY;
   const noon = day + 12 * 60, midnight = day + 23 * 60;
   let inside = false;
   const prev = setPassiveSpecialsHost({ isInside: () => inside, inPrison: () => false });
   try {
-    assert.equal(vampireStatMod(noon, true), -VAMPIRE_STAT_MOD, 'bare-headed at noon in the street: the sun\'s -20');
-    assert.equal(vampireStatMod(noon, false), 0, 'hooded at noon in the street: shielded, no bonus');
-    assert.equal(vampireStatMod(midnight, true), VAMPIRE_STAT_MOD, 'by night: DFU\'s +20');
-    assert.equal(vampireStatMod(midnight, false), VAMPIRE_STAT_MOD, 'hooded by night: the same');
+    assert.equal(vampireStatSign(noon, true), -1, 'bare-headed at noon in the street: the sun lowers');
+    assert.equal(vampireStatSign(noon, false), 0, 'hooded at noon in the street: shielded, no bonus');
+    assert.equal(vampireStatSign(midnight, true), 1, 'by night: raised');
+    assert.equal(vampireStatSign(midnight, false), 1, 'hooded by night: the same');
     inside = true;
-    assert.equal(vampireStatMod(noon, true), VAMPIRE_STAT_MOD, 'under a roof at noon: DFU\'s +20 (VAMP-SUN, Mac\'s)');
-    assert.equal(vampireStatMod(noon, false), VAMPIRE_STAT_MOD, 'and hooded under it');
+    assert.equal(vampireStatSign(noon, true), 1, 'under a roof at noon: raised');
+    assert.equal(vampireStatSign(noon, false), 1, 'and hooded under it');
   } finally { setPassiveSpecialsHost(prev); }
 });

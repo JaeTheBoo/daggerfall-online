@@ -132,8 +132,8 @@
   {
     "name": "AUDIT-RPT1026-F3-whole-price-drunk",
     "file": "src/systems/absorption.js",
-    "old": "  if (careerAbsorbs(target?.career, { day, inside })) return drink;",
-    "new": "  if (careerAbsorbs(target?.career, { day, inside })) return cost;",
+    "old": "  if (careerAbsorbs(target?.career, { day, inside }) && Math.floor(rolls() * 100) < CAREER_ABSORB_CHANCE) return drink;",
+    "new": "  if (careerAbsorbs(target?.career, { day, inside }) && Math.floor(rolls() * 100) < CAREER_ABSORB_CHANCE) return cost;",
     "tests": [
       "test/scenes/audit_rpt1026_progress.test.js"
     ],
