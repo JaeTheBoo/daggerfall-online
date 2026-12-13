@@ -678,5 +678,14 @@
     "tests": [
       "test/scenes/gsledbodies.test.js"
     ]
+  },
+  {
+    "name": "GSBODY-a-dungeon-body-told-nothing",
+    "file": "src/scenes/gsBodyPlace.js",
+    "old": "  const ground = foe.corpseMarker?.pos ?? foe.corpsePos;",
+    "new": "  const ground = foe.corpseMarker?.pos;",
+    "tests": [
+      "test/scenes/gsdungeonled.test.js"
+    ]
   }
 ]

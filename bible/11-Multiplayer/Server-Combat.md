@@ -1765,7 +1765,7 @@ blow at the player comes due the page asks (`swing`), and the server's
 
 **A held foe's body.** The server fells a held foe where its page last said it stood. A running foe or a flyer
 has left that place by the time its page lays the corpse, so a take beside the corpse would be refused as too
-far. So the page's `led` report names each of its own held foes' bodies once the corpse lies, in a standing foe's
+far. So the page's `led` report names each of its own held foes' bodies once the corpse lies, outdoors or in a dungeon, in a standing foe's
 row, and again when the corpse moves `BODY_PLACE_MOVED_M` or more (`src/scenes/gsBodyPlace.js`). The server lays
 the body there (`ledFoes.js` `ledBodyLaid`, `loot.js` `laid`). Only the foe's asker lays it. It goes no farther from where the foe fell than the foe's pace allows:
 `LED_PACE_MPS` over the time from its last report to its death plus `LED_DEATH_HEARD_MS`, and `LED_SLACK_M`
