@@ -1,0 +1,38 @@
+[
+  {
+    "name": "HELDLAW-the-law-before-the-held-piece",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (!lawful(a.it) && !heldUnchanged(b, held, a.it)) return { book: done(), no: 'law' };",
+    "new": "  if (!lawful(a.it)) return { book: done(), no: 'law' };",
+    "tests": [
+      "test/net/piecebook.test.js"
+    ]
+  },
+  {
+    "name": "HELDLAW-a-stronger-piece-held",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (kept) return onlyFell(kept, item);",
+    "new": "  if (kept) return true;",
+    "tests": [
+      "test/net/piecebook.test.js"
+    ]
+  },
+  {
+    "name": "HELDLAW-a-given-piece-held",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (!uid || stacks(item) || (book.gv ?? []).includes(uid)) return false;",
+    "new": "  if (!uid || stacks(item)) return false;",
+    "tests": [
+      "test/net/piecebook.test.js"
+    ]
+  },
+  {
+    "name": "HELDLAW-a-taken-piece-by-its-id-alone",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "acceptedUid === uid && acceptedPrint === print",
+    "new": "acceptedUid === uid",
+    "tests": [
+      "test/net/piecebook.test.js"
+    ]
+  }
+]
