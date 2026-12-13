@@ -82,12 +82,22 @@
   {
     "name": "REGIONAL-TABLES-a-kind-unread",
     "file": "src/net/regionalNodes.js",
-    "old": " || KIND_OF_FAMILY[/** @type {'metals' | 'wood'} */ (mined.family)] !== saved.kind",
+    "old": "Object.hasOwn(RAW_OF_KIND, saved?.kind) && ",
     "new": "",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
-    "why": "An ore stands only as a vein, a wood only as a tree."
+    "why": "A material stands only as a vein or a tree."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-raw-unread",
+    "file": "src/net/regionalNodes.js",
+    "old": "RAW_OF_KIND[/** @type {'vein' | 'tree'} */ (saved.kind)].test(saved.material);",
+    "new": "Object.hasOwn(RAW_OF_KIND, saved.kind);",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A node gives the raw ore, metal or log of its kind, never an ingot or a plank."
   },
   {
     "name": "REGIONAL-TABLES-a-material-twice",

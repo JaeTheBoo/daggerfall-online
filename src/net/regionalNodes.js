@@ -147,8 +147,8 @@ export const REGIONAL_DEFAULTS = Object.freeze({
 const REGIONAL_TIERS = Object.freeze([4, 5, 6]);
 /** The most a Surveyor's own veins may raise the regional chances. */
 export const SURVEYOR_MULT_MOST = 4;
-/** The node kind each material family stands as. */
-const KIND_OF_FAMILY = Object.freeze({ metals: 'vein', wood: 'tree' });
+/** What a node of each kind gives: the raw ore, metal or log, never an ingot, a plank or a find. */
+const RAW_OF_KIND = Object.freeze({ vein: /^(ore|metal):/, tree: /^log:/ });
 const CLIMATE_IDS = Object.freeze(Object.values(CLIMATES));
 const PLANTS = new Set([...PLANT_GROUP_TEMPLATES.p1, ...PLANT_GROUP_TEMPLATES.p2]);
 
@@ -161,10 +161,12 @@ const chanceOk = (/** @type {any} */ chance) => typeof chance === 'number' && ch
 const regionsOk = (/** @type {unknown} */ list) => distinctList(list, regionIdOk);
 const climatesOk = (/** @type {unknown} */ list) => distinctList(list, climateIdOk);
 
-/** A saved material as the tables' entry, or null where it is no tier 4-6 ore or wood of its kind. @param {any} saved */
+/** A saved material as the tables' entry, or null where it is no raw tier 4-6 ore, metal or log of its kind.
+ *  @param {any} saved */
 function savedMaterial(saved) {
   const mined = typeof saved?.material === 'string' ? minedMaterial(saved.material) : null;
-  if (!mined || !REGIONAL_TIERS.includes(mined.tier) || KIND_OF_FAMILY[/** @type {'metals' | 'wood'} */ (mined.family)] !== saved.kind) return null;
+  const raw = Object.hasOwn(RAW_OF_KIND, saved?.kind) && RAW_OF_KIND[/** @type {'vein' | 'tree'} */ (saved.kind)].test(saved.material);
+  if (!mined || !REGIONAL_TIERS.includes(mined.tier) || !raw) return null;
   if (!climatesOk(saved.climates) || !regionsOk(saved.full) || !regionsOk(saved.half)) return null;
   return regional(saved.material, saved.kind, [...saved.climates], { full: [...saved.full], half: [...saved.half] });
 }
@@ -177,7 +179,7 @@ const savedHerb = (saved) =>
  * Tables as staff saved them, in REGIONAL_DEFAULTS' shape (a material's tier is read off the material), checked and
  * frozen. Null where any part is out of bounds: a chance outside 0 to 1, a Surveyor's raise outside 1 to
  * SURVEYOR_MULT_MOST, a material or herb named twice, a climate or region the map does not hold, a herb that is no
- * plant, or a material that is no tier 4-6 ore or wood of its kind.
+ * plant, or a material that is no raw tier 4-6 ore, metal or log of its kind.
  * @param {unknown} raw @returns {RegionalTables | null}
  */
 export function regionalTablesOf(raw) {
