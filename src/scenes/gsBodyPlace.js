@@ -16,7 +16,8 @@ export const BODY_PLACE_MOVED_M = 0.25;
  * @returns {number[] | null}
  */
 export function bodyPlaceRow(number, foe, inRoom) {
-  const ground = foe.corpseMarker?.pos;
+  // a street's pool keeps the corpse's ground on its marker, a dungeon's on the foe (dungeonContext.js spawnCorpseNow)
+  const ground = foe.corpseMarker?.pos ?? foe.corpsePos;
   const place = ground ? inRoom(ground) : null;
   if (!place) return null;
   const told = foe._gsBodyTold;
