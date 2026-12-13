@@ -756,7 +756,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     } else {
       key2 = found.material;
       qty = veinYield({ roll: roll(VEIN_YIELD[0], VEIN_YIELD[1]), deep, deepDelver: specs[50] === 'deep-delver', march, tideMult: tideYield(tide, 'vein') }, dice(rand));
-      // a gem: each strike on the glint a chance (a Prospector's x1.1), on read ground - one at most
+      // a gem: each strike on the glint a chance (a Prospector's x2), on read ground - one at most
       gem = veinGem({ kind: n.kind, climate, glints: s.glints, confirmed, prospector: specs[50] === 'prospector' }, () => dice(rand));
     }
   }

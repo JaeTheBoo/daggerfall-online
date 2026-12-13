@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world391: '404b74c5e9c66e506879bc09dc68dac4af90c329bff14595172dacf174f1b59e',   // world390's relay whose bundle's Prospector finds gems twice as often
   world390: '03d6f16e0321b205d9c0054fffa34612559b3060b436643579d52629f08ad4a8',   // world389's relay whose bundle's Prospector card names its compass and its gems alone
   world389: '565e219c0e0ff019278ef13e7651a5da33c24fae7db05e4161689235f671ac81',   // world388's relay whose bundle draws by the regional tables it is handed
   world388: '8d38cb559ed3c874b0fa1b00044bac488a7a74e973d52f93ea873374445f1b22',   // world387's relay whose homes roll each character's own gathering nodes

@@ -188,7 +188,7 @@ const OWN_CHOICES = Object.freeze({
       spec(
         'prospector',
         'Prospector',
-        "Surface veins within 500 m are marked on the compass (a dungeon's within 200 m); gems come a tenth more often.",
+        "Surface veins within 500 m are marked on the compass (a dungeon's within 200 m); gems come twice as often.",
       ),
       spec(
         'deep-delver',
@@ -1261,9 +1261,9 @@ export const MINE_ACT = Object.freeze({
 });
 /** The most strikes a finish can hold on the glint - every one of them, each counting two. */
 export const glintsMax = (tier) => Math.ceil(strikesFor(tier) / 2);
-/** A gem: 3% a strike on the glint (a Prospector's x1.1), on a confirmed pixel or dungeon only. */
+/** A gem: 3% a strike on the glint (a Prospector's x2), on a confirmed pixel or dungeon only. */
 export const GEM_CHANCE = 0.03;
-export const PROSPECTOR_GEM = 1.1;
+export const PROSPECTOR_GEM = 2;
 /** Deep Delver's dungeon veins, x2 - MINE-PERKS (Professions-Arc 43; it was x1.5: "50% more from the veins is kinda
  *  meh"). */
 export const DEEP_DELVER_MULT = 2;

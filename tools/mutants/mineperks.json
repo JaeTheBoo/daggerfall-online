@@ -371,5 +371,14 @@
     "tests": [
       "test/scenes/gatherow.test.js"
     ]
+  },
+  {
+    "name": "PROSPECTOR-GEM-a-tenth-again",
+    "file": "src/net/professionLaw.js",
+    "old": "export const PROSPECTOR_GEM = 2;",
+    "new": "export const PROSPECTOR_GEM = 1.1;",
+    "tests": [
+      "test/net/prof2_law.test.js"
+    ]
   }
 ]

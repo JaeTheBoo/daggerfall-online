@@ -85,7 +85,7 @@ test('PROF2 law: the act - 4 / 5 / 7 strikes by tier, the glint 1.2 s (2 s at Ma
   assert.deepEqual([1, 2, 3, 4, 5, 6].map(strikesFor), [4, 4, 5, 5, 7, 7]);
   assert.deepEqual([1, 3, 5].map(glintsMax), [2, 3, 4], 'every strike on the glint counts two');
   assert.deepEqual({ ...MINE_ACT }, { points: 5, glintS: 1.2, masterGlintS: 2.0, radiusDeg: 2.5, swingS: 0.45, spreadYawDeg: 7, spreadPitchDeg: 4 });
-  assert.deepEqual([GEM_CHANCE, PROSPECTOR_GEM, DEEP_DELVER_MULT, CUT_RATIO], [0.03, 1.1, 2, 2]);   // PIN MOVED (MINE-PERKS): the Deep Delver's x1.5 is x2
+  assert.deepEqual([GEM_CHANCE, PROSPECTOR_GEM, DEEP_DELVER_MULT, CUT_RATIO], [0.03, 2, 2, 2]);   // PIN MOVED (MINE-PERKS): the Deep Delver's x1.5 is x2
   assert.equal(pickAxeBand({ intelligence: 70, agility: 50 }), actBand(60));
   assert.equal(pickAxeBand({ intelligence: 39, agility: 40 }), actBand(39), 'C#\'s integer average: 79 / 2 is 39');
 });
@@ -214,11 +214,12 @@ test('PROF2 law: the gems (PROF0 4.6) - Amber, Jade, Turquoise, Malachite, and t
   assert.equal(gemOf({ kind: 'dvein', climate: C.MountainWoods }, 0.5), DUNGEON_GEM);
   assert.equal(DUNGEON_GEM, 'gem:diamond');
   assert.equal(gemOf({ kind: 'boulder', climate: C.Mountain }, 0.5), null);
-  // the strikes' chances, on scripted dice: a strike under 3% finds the climate's gem; a Prospector's under 3.3%
+  // the strikes' chances, on scripted dice: a strike under 3% finds the climate's gem; a Prospector's under 6%
   const dice = (...u) => { let i = 0; return () => u[i++] ?? 0.99; };
   assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 2, confirmed: true }, dice(0.5, 0.029, 0)), 'gem:amber', 'the second strike\'s');
   assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 2, confirmed: true }, dice(0.5, 0.031)), null);
-  assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 2, confirmed: true, prospector: true }, dice(0.5, 0.031, 0)), 'gem:amber', 'a Prospector\'s x1.1');
+  assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 2, confirmed: true, prospector: true }, dice(0.5, 0.059, 0)), 'gem:amber', 'a Prospector\'s x2');
+  assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 2, confirmed: true, prospector: true }, dice(0.5, 0.061)), null, 'a Prospector\'s 6%, no more');
   assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 1, confirmed: true }, dice(0.5, 0)), null, 'no more chances than strikes on the glint');
   assert.equal(veinGem({ kind: 'vein', climate: C.Woodlands, glints: 4, confirmed: false }, dice(0, 0, 0, 0)), null, 'never on ground nobody confirmed');
   assert.equal(veinGem({ kind: 'dvein', climate: C.Swamp, glints: 3, confirmed: true }, dice(0.01, 0.7)), 'gem:diamond');

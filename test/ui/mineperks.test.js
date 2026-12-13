@@ -93,7 +93,7 @@ test('MINE-PERKS the four choices say what they now do; the Surveyor stands on t
   assert.deepEqual(SPECIALISATIONS.mining[50].map((s) => s.id), ['prospector', 'deep-delver']);
   assert.deepEqual(SPECIALISATIONS.mining[100].map((s) => [s.id, s.name]), [['motherlode-sense', 'Motherlode Sense'], ['stonebreaker', 'Surveyor']]);
   assert.equal(specOk('mining', 100, SURVEYOR), true);
-  assert.match(specOf('mining', 50, 'prospector').text, /within 500 m .*; gems come a tenth more often\.$/);
+  assert.match(specOf('mining', 50, 'prospector').text, /within 500 m .*; gems come twice as often\.$/);
   assert.doesNotMatch(specOf('mining', 50, 'prospector').text, /Overworld/, 'every node is named on the Overworld for everyone');
   assert.match(specOf('mining', 50, 'deep-delver').text, /yield double, and every vein in the dungeon is marked on the compass/);
   assert.match(specOf('mining', 100, 'motherlode-sense').text, /marked on your map from the day's start/);
