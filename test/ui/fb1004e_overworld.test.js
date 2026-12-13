@@ -325,3 +325,24 @@ test('OW-KIN / OW-WHO / OW-NODE-KM readout: a friend\'s and a guild-mate\'s name
     assert.equal(drawn(), 1, 'the group 2.4 km off hidden, the one 0.4 km off shown');
   } finally { hud.disposeTravelViewHud(); _resetTravelViewFilters(); }
 });
+
+test('the Overworld\'s own box: a question wears a yes and a no; a notice given no second press wears its one, and the press answers it and lets it go', async () => {
+  _resetTravelViewFilters();
+  const hud = await import('../../src/ui/travel/travelViewHud.js');
+  const question = fakeDoc();
+  hud.showTravelViewHud({}, question.doc);
+  try {
+    hud.showTravelViewConfirm({ rows: ['Attack the Orc?'], yes: 'Yes', no: 'No' });
+    assert.deepEqual(question.find('tview-confirm-presses').children.map((press) => press.textContent), ['Yes', 'No'], 'a question: yes and no');
+  } finally { hud.disposeTravelViewHud(); _resetTravelViewFilters(); }
+  const notice = fakeDoc();
+  hud.showTravelViewHud({}, notice.doc);
+  try {
+    let answered = 0;
+    hud.showTravelViewConfirm({ rows: ['You have avoided a travelling band of enemies.'], yes: 'OK', no: null, onYes: () => { answered += 1; } });
+    const presses = notice.find('tview-confirm-presses').children;
+    assert.deepEqual(presses.map((press) => press.textContent), ['OK'], 'a notice: its one press');
+    presses[0].onclick({ preventDefault() {} });
+    assert.deepEqual([answered, hud.travelViewConfirmOpen()], [1, false], 'pressed: answered, and gone');
+  } finally { hud.disposeTravelViewHud(); _resetTravelViewFilters(); }
+});

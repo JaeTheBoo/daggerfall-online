@@ -1,0 +1,94 @@
+[
+  {
+    "name": "BAND-ATTACK-slipped-past",
+    "file": "src/scenes/world.js",
+    "old": "        const met = bandRoom(mk) ? journeyMet({ sought: bandAttacked(id), silentAvoid: true }) : null;",
+    "new": "        const met = bandRoom(mk) ? journeyMet({ sought: false, silentAvoid: true }) : null;",
+    "tests": [
+      "test/systems/travel/tv7_bands.test.js"
+    ],
+    "note": "A band the traveller chose to attack is asked as any other: a cautious traveller's won roll slips past the fight they went for."
+  },
+  {
+    "name": "BAND-ATTACK-rolled-anyway",
+    "file": "src/systems/travel/travelOptions.js",
+    "old": "    if (sought) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/systems/travel/to1_travelOptions.test.js"
+    ],
+    "note": "A fight the traveller chose still takes the avoid roll and the grace."
+  },
+  {
+    "name": "BAND-AVOID-panel-says-too",
+    "file": "src/systems/travel/travelOptions.js",
+    "old": "      if (!silent) ui?.showMessage(T.MsgAvoidSuccess);",
+    "new": "      ui?.showMessage(T.MsgAvoidSuccess);",
+    "tests": [
+      "test/systems/travel/to1_travelOptions.test.js"
+    ],
+    "note": "A band slipped past is said twice: the panel's line under the box."
+  },
+  {
+    "name": "BAND-TRAIL-notices-at-once",
+    "file": "src/scenes/world.js",
+    "old": "if (!bandAttacked(b.id) && !bandTrailLost.mayNotice(b.id, d, sight)) continue;",
+    "new": "void bandTrailLost;",
+    "tests": [
+      "test/systems/travel/tv7_bands.test.js"
+    ],
+    "note": "A band slipped past notices the traveller beside it at once, and the chase begins again."
+  },
+  {
+    "name": "BAND-TRAIL-attacked-waits",
+    "file": "src/scenes/world.js",
+    "old": "if (!bandAttacked(b.id) && !bandTrailLost.mayNotice(b.id, d, sight)) continue;",
+    "new": "if (!bandTrailLost.mayNotice(b.id, d, sight)) continue;",
+    "tests": [
+      "test/systems/travel/tv7_bands.test.js"
+    ],
+    "note": "A band slipped past and then attacked never notices the traveller who walks up to fight it."
+  },
+  {
+    "name": "BAND-TRAIL-never-walks",
+    "file": "src/systems/travel/bandTrailLost.js",
+    "old": "        else walker.place = walked.pos;",
+    "new": "        else void walked;",
+    "tests": [
+      "test/systems/travel/bandtraillost.test.js",
+      "test/systems/travel/tv7_bands.test.js"
+    ],
+    "note": "A band slipped past stands where it caught the traveller for good."
+  },
+  {
+    "name": "BAND-TRAIL-sight-never-lost",
+    "file": "src/systems/travel/bandTrailLost.js",
+    "old": "      if (distanceMetres > sightMetres) waitingForSightLost.delete(id);",
+    "new": "      void distanceMetres;",
+    "tests": [
+      "test/systems/travel/bandtraillost.test.js",
+      "test/systems/travel/tv7_bands.test.js"
+    ],
+    "note": "A band slipped past never notices that traveller again, however far they go and come back."
+  },
+  {
+    "name": "BAND-AVOID-box-takes-view-down",
+    "file": "src/scenes/world.js",
+    "old": "    if (travelView?.active && showTravelViewConfirm({ rows: [line], yes: TRAVEL_VIEW_TEXT.ok, no: null })) return;",
+    "new": "    if (false) return;",
+    "tests": [
+      "test/systems/travel/tv7_bands.test.js"
+    ],
+    "note": "Under the Overworld the game's message box tells it, and the window takes the view down under a journey that goes on."
+  },
+  {
+    "name": "OW-BOX-notice-two-presses",
+    "file": "src/ui/travel/travelViewHud.js",
+    "old": "  if (no) presses.append(press(no, false, false));",
+    "new": "  presses.append(press(no, false, false));",
+    "tests": [
+      "test/ui/fb1004e_overworld.test.js"
+    ],
+    "note": "A notice wears an empty second press beside its OK."
+  }
+]

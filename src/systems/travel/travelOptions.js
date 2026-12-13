@@ -1221,7 +1221,7 @@ export function createTravelOptions(deps = {}) {
    *  answer for a journey with no destination, `followPath()`, turned a map's coordinate pick, a click on the ground, a
    *  spawn's walk or a party member's spot walk into "Following a road" (or "no path"), and split a TV8 walk.
    *  AUDIT OW5b E1: whether the roll was won (the journey goes on). */
-  function attemptAvoidEncounter(route = null) {
+  function attemptAvoidEncounter(route = null, silent = false) {   // `silent`: a won roll leaves the panel's line to the caller
     const e = deps.entity?.() ?? {};
     const chance = avoidEncounterChance(e.luck ?? 50, e.stealth ?? 0, st.settings.maxAvoidChance);
     if ((deps.roll100?.() ?? 100) <= chance) {   // Dice100.SuccessRoll
@@ -1231,7 +1231,7 @@ export function createTravelOptions(deps = {}) {
       if (route) { st.route = route; resumeRoute(); }   // AUDIT OW4 J2: the view's own journey, on from where it stood
       else if (st.destinationName != null) resumeTravel();
       else followPath();
-      ui?.showMessage(T.MsgAvoidSuccess);
+      if (!silent) ui?.showMessage(T.MsgAvoidSuccess);
       return true;
     }
     messageBox(T.MsgAvoidFail);
@@ -1247,10 +1247,10 @@ export function createTravelOptions(deps = {}) {
   /** :1411-1424 - THE ENEMIES STOP, one home for its two askers: the panel closed (its Camp - the host's onClose
    *  interrupts, the destination kept), then a cautious traveller's avoid roll, or the reckless one's box. Whether the
    *  journey goes on (a won roll). */
-  function enemiesStop() {
+  function enemiesStop(silentAvoid = false) {
     const route = st.route;   // AUDIT OW4 J2: held before the panel's Camp - a spot's route dies in interruptTravel
     ui?.closeWindow();
-    if (st.destinationCautious) return attemptAvoidEncounter(route);
+    if (st.destinationCautious) return attemptAvoidEncounter(route, silentAvoid);
     messageBox(T.MsgEnemies);
     return false;
   }
@@ -1267,10 +1267,15 @@ export function createTravelOptions(deps = {}) {
    *  (nothing to stop). 'ignored': a won roll's grace still runs, and passes the encounter by as the sweep would.
    *  'avoided': a cautious traveller's roll was won, and the journey goes on. 'stopped': the journey is stopped, and
    *  says why. */
-  function encounter() {
+  function encounter({ sought = false, silentAvoid = false } = {}) {
     if (!st.autopilot || !ui?.isShowing) return null;
+    // A fight the traveller chose is met: no avoid roll and no grace, only the journey stopped by the panel's Camp.
+    if (sought) {
+      ui.closeWindow();
+      return 'stopped';
+    }
     if (ignoringEncounters()) return 'ignored';
-    return enemiesStop() ? 'avoided' : 'stopped';
+    return enemiesStop(silentAvoid) ? 'avoided' : 'stopped';
   }
 
   /** :1215-1233 / :1235-1271 - what an accelerated journey turns off

@@ -2,7 +2,7 @@
   {
     "name": "OW5b-E1-contact-never-asks",
     "file": "src/scenes/world.js",
-    "old": "        const met = bandRoom(mk) ? journeyMet() : null;",
+    "old": "        const met = bandRoom(mk) ? journeyMet({ sought: bandAttacked(id), silentAvoid: true }) : null;",
     "new": "        const met = null;",
     "tests": [
       "test/systems/travel/tv7_bands.test.js"
@@ -12,8 +12,8 @@
   {
     "name": "OW5b-E1-full-pool-meets",
     "file": "src/scenes/world.js",
-    "old": "        const met = bandRoom(mk) ? journeyMet() : null;",
-    "new": "        const met = journeyMet();",
+    "old": "        const met = bandRoom(mk) ? journeyMet({ sought: bandAttacked(id), silentAvoid: true }) : null;",
+    "new": "        const met = journeyMet({ sought: bandAttacked(id), silentAvoid: true });",
     "tests": [
       "test/systems/travel/tv7_bands.test.js"
     ],
@@ -22,7 +22,7 @@
   {
     "name": "OW5b-E1-won-roll-still-stands",
     "file": "src/scenes/world.js",
-    "old": "        if (met === 'avoided') { _bandChase.delete(id); bandSpend(id); continue; }",
+    "old": "        if (met === 'avoided') { _bandChase.delete(id); wildBands.forget(id); bandTrailLost.lose(c.band, c.pos); sayBandAvoided(); continue; }",
     "new": "        if (met === 'avoided') { }",
     "tests": [
       "test/systems/travel/tv7_bands.test.js"
@@ -82,8 +82,8 @@
   {
     "name": "OW5b-E1-won-roll-said-lost",
     "file": "src/systems/travel/travelOptions.js",
-    "old": "      ui?.showMessage(T.MsgAvoidSuccess);\n      return true;",
-    "new": "      ui?.showMessage(T.MsgAvoidSuccess);\n      return false;",
+    "old": "      if (!silent) ui?.showMessage(T.MsgAvoidSuccess);\n      return true;",
+    "new": "      if (!silent) ui?.showMessage(T.MsgAvoidSuccess);\n      return false;",
     "tests": [
       "test/systems/travel/to1_travelOptions.test.js"
     ],
