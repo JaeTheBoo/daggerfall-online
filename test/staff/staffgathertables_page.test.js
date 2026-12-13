@@ -1,15 +1,16 @@
 // @ts-check
 // The staff page's Gathering tab: its view models (staff/app/gatherTablesModel.js) - an edit of the regional tables,
-// one section a region with each resource's chance and climates, the tables it saves, the lines that say what it
-// changes, the change log's rows and the version in force in words, regions in the Bay and past it - and its made-up
-// answers (staff/app/gatherTablesMock.js).
+// one section a region with each resource's chance and climates, one resource changed in every region at once, the
+// tables it saves, the lines that say what it changes, the change log's rows and the version in force in words,
+// regions in the Bay and past it - and its made-up answers (staff/app/gatherTablesMock.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
   RESOURCE_KINDS, CLIMATE_CHOICES, REGION_CHOICES, regionWords, climateWords, percentText, chanceWords, chanceOfPercent,
-  resourceKey, resourceChoices, draftOf, newResource, draftChance, tablesOfDraft, regionCountWords, isMainSource,
-  tablesChanges, logRows, forceWords, savedWords, gatherRefusalWords,
+  resourceKey, resourceChoices, choiceWords, draftOf, newResource, draftChance, tablesOfDraft, regionCountWords,
+  isMainSource, regionsWords, resourceAcross, acrossWords, acrossChance, acrossScale, acrossClimates, acrossAdd,
+  acrossTakeOut, acrossDoneWords, tablesChanges, logRows, forceWords, savedWords, gatherRefusalWords,
 } from '../../staff/app/gatherTablesModel.js';
 import { gatherTablesMockData } from '../../staff/app/gatherTablesMock.js';
 import { actionsMockAnswer } from '../../staff/app/actionsMock.js';
@@ -17,7 +18,7 @@ import { refusalWords } from '../../staff/app/actionsModel.js';
 import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE, SURVEYOR_MULT_MOST, regionalTablesOf } from '../../src/net/regionalNodes.js';
 import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
 import { gatherChoices } from '../../server-account/src/staffGatherTables.js';
-import { asSaved, oreAt, woodAt } from '../regionalTables.mjs';
+import { asSaved, oreAt, woodAt, herbAt } from '../regionalTables.mjs';
 
 const NOW_SECONDS = 1_800_000_000;
 const NOW_MS = NOW_SECONDS * 1000;
@@ -25,13 +26,29 @@ const NOW_MS = NOW_SECONDS * 1000;
 const when = (seconds) => `t${seconds}`;
 const WAYREST = 23;
 const MORROWIND = 65;
+const SENTINEL = REGION_NAMES.indexOf('Sentinel');
 const NAMES = Object.freeze({ material: (/** @type {string} */ key) => `[${key}]`, herb: (/** @type {number} */ herb) => `[plant ${herb}]` });
 const MOUNTAIN = CLIMATES.Mountain;
 const WOODLANDS = CLIMATES.Woodlands;
+const DESERT = CLIMATES.Desert;
 /** The resources an edit holds in `region`. @param {any} draft @param {number} region */
 const draftIn = (draft, region) => draft.regions.find((/** @type {any} */ home) => home.region === region).resources;
 /** The resources saved tables hold in `region`. @param {any} tables @param {number} region */
 const heldIn = (tables, region) => tables.regions.find((/** @type {any} */ home) => home.region === region).resources;
+/** The resource named `key` an edit holds in `region`, if it holds it. @param {any} draft @param {number} region @param {string} key */
+const draftHeld = (draft, region, key) => draftIn(draft, region).find((/** @type {any} */ resource) => resourceKey(resource) === key);
+/**
+ * An edit where Wayrest and Sentinel hold ebony at 5% on Mountain, and Morrowind at 2.5% on Mountain and Woodlands
+ * beside a wood and a herb that no edit of ebony may touch.
+ */
+const ebonyInThree = () => draftOf({
+  surveyor: 2,
+  regions: [
+    { region: SENTINEL, resources: [oreAt('ore:ebony', 0.05, [MOUNTAIN])] },
+    { region: WAYREST, resources: [oreAt('ore:ebony', 0.05, [MOUNTAIN])] },
+    { region: MORROWIND, resources: [woodAt('log:teak', 0.1, [WOODLANDS]), oreAt('ore:ebony', 0.025, [MOUNTAIN, WOODLANDS]), herbAt(22, 1 / 6, [DESERT])] },
+  ],
+});
 
 test('the climates a node stands in, in words, and every region, past the Bay named so', () => {
   assert.ok(!CLIMATE_CHOICES.some((choice) => choice.id === CLIMATES.Ocean), 'never the sea');
@@ -121,6 +138,106 @@ test("an edit's faults: a Surveyor's raise past 1 to the most, and once a region
   for (const surveyor of ['', ' ', '0.5', 'two']) assert.ok(tablesOfDraft({ ...draftOf(REGIONAL_DEFAULTS), surveyor }, SURVEYOR_MULT_MOST).faults, JSON.stringify(surveyor));
   const fine = tablesOfDraft({ ...draftOf(REGIONAL_DEFAULTS), surveyor: ` ${SURVEYOR_MULT_MOST} ` }, SURVEYOR_MULT_MOST).tables;
   assert.equal(fine?.surveyor, SURVEYOR_MULT_MOST);
+});
+
+test('one resource across every region: how many regions hold it, at which chances, on which climates, in words', () => {
+  const draft = ebonyInThree();
+  assert.deepEqual(resourceAcross(draft, 'ore:ebony'), {
+    regions: 3,
+    chances: [{ chance: '5', count: 2 }, { chance: '2.5', count: 1 }],
+    climates: [MOUNTAIN],
+    climatesAlike: false,
+  });
+  assert.equal(acrossWords(resourceAcross(draft, 'ore:ebony')), 'In 3 regions, at 5% in 2, 2.5% in 1. Its climates differ by region. Each has Mountain.');
+  assert.equal(acrossWords(resourceAcross(draft, 'log:teak')), 'In 1 region, at 10% in 1. On Woodlands in each.');
+  assert.deepEqual(resourceAcross(draft, 'ore:orichalcum'), { regions: 0, chances: [], climates: [], climatesAlike: true });
+  assert.equal(acrossWords(resourceAcross(draft, 'ore:orichalcum')), 'No region holds it.');
+  draftHeld(draft, WAYREST, 'ore:ebony').climates = [DESERT];
+  assert.equal(acrossWords(resourceAcross(draft, 'ore:ebony')).endsWith('Its climates differ by region. No climate is in all.'), true);
+  draftHeld(draft, WAYREST, 'ore:ebony').climates = [];
+  draftHeld(draft, SENTINEL, 'ore:ebony').climates = [];
+  draftHeld(draft, MORROWIND, 'ore:ebony').climates = [];
+  assert.equal(acrossWords(resourceAcross(draft, 'ore:ebony')).endsWith('On no climate in each.'), true);
+  assert.equal(regionsWords(1), '1 region');
+  assert.equal(regionsWords(71), '71 regions');
+  assert.equal(acrossDoneWords('Taken out of', 3, 'None.'), 'Taken out of 3 regions. Save to keep it.');
+  assert.equal(acrossDoneWords('Added to', 1, 'None.'), 'Added to 1 region. Save to keep it.');
+  assert.equal(acrossDoneWords('Added to', 0, 'None.'), 'None.');
+  const choices = resourceChoices(gatherChoices());
+  assert.equal(choiceWords(/** @type {any} */ (choices.find((choice) => choice.key === 'ore:ebony'))), 'Ebony Ore (tier 6)');
+  assert.equal(choiceWords(/** @type {any} */ (choices.find((choice) => choice.key === 'plant 22'))), 'White Rose');
+});
+
+test("one resource's chance set or scaled in every region that holds it: nothing else moved, the edit it started from untouched, a scale kept exact", () => {
+  const draft = ebonyInThree();
+  const untouched = structuredClone(draft);
+  const set = /** @type {any} */ (acrossChance(draft, 'ore:ebony', ' 4 '));
+  assert.equal(set.count, 3);
+  assert.deepEqual([SENTINEL, WAYREST, MORROWIND].map((region) => draftChance(draftHeld(set.draft, region, 'ore:ebony'))), [0.04, 0.04, 0.04]);
+  assert.deepEqual(draft, untouched, 'the edit it started from');
+  assert.deepEqual(draftIn(set.draft, MORROWIND).map(resourceKey), ['log:teak', 'ore:ebony', 'plant 22'], 'its place in the list kept');
+  assert.equal(draftHeld(set.draft, MORROWIND, 'log:teak').chance, '10', 'another resource');
+  draftHeld(set.draft, MORROWIND, 'ore:ebony').climates.push(DESERT);
+  assert.deepEqual(draft, untouched, 'the new edit holds its own climate lists');
+  assert.deepEqual(tablesChanges(tablesOfDraft(draft, SURVEYOR_MULT_MOST).tables, tablesOfDraft(acrossChance(draft, 'ore:ebony', '4').draft, SURVEYOR_MULT_MOST).tables, NAMES), [
+    'Sentinel, [ore:ebony]: chance 5% (1 in 20) to 4% (1 in 25).',
+    'Wayrest, [ore:ebony]: chance 5% (1 in 20) to 4% (1 in 25).',
+    'Morrowind (past the Bay), [ore:ebony]: chance 2.5% (1 in 40) to 4% (1 in 25).',
+  ]);
+  for (const bad of ['', '150', '-1', 'x']) assert.deepEqual(acrossChance(draft, 'ore:ebony', bad), { fault: 'The spawn chance must be a percent from 0 to 100.' }, JSON.stringify(bad));
+  assert.equal(/** @type {any} */ (acrossChance(draft, 'ore:orichalcum', '4')).count, 0, 'no region holds it');
+
+  const doubled = /** @type {any} */ (acrossScale(draft, 'ore:ebony', '2'));
+  assert.equal(doubled.count, 3);
+  assert.deepEqual([SENTINEL, MORROWIND].map((region) => draftChance(draftHeld(doubled.draft, region, 'ore:ebony'))), [0.1, 0.05], 'the main source still twice the lesser');
+  assert.deepEqual(draft, untouched);
+  const sixth = /** @type {any} */ (acrossScale(draft, 'plant 22', '2'));
+  assert.equal(draftHeld(sixth.draft, MORROWIND, 'plant 22').chance, percentText(1 / 3), 'its field shows the percent');
+  assert.equal(heldIn(tablesOfDraft(sixth.draft, SURVEYOR_MULT_MOST).tables, MORROWIND).at(-1).chance, 1 / 3, 'a third saved as a third, not its text');
+  assert.equal(draftChance(draftHeld(acrossScale(draft, 'ore:ebony', '0').draft, WAYREST, 'ore:ebony')), 0, 'scaled to nothing');
+  assert.deepEqual(acrossScale(draft, 'plant 22', '7'), { fault: 'That puts it past 100% in 1 region.' });
+  assert.deepEqual(acrossScale(draft, 'ore:ebony', '25'), { fault: 'That puts it past 100% in 2 regions.' });
+  assert.ok(/** @type {any} */ (acrossScale(draft, 'ore:ebony', '20')).draft, 'exactly 100%');
+  for (const bad of ['', ' ', '-1', 'two', 'Infinity']) assert.deepEqual(acrossScale(draft, 'ore:ebony', bad), { fault: 'Scale by a number of 0 or more.' }, JSON.stringify(bad));
+  const typo = ebonyInThree();
+  draftHeld(typo, WAYREST, 'ore:ebony').chance = '5x';
+  assert.deepEqual(acrossScale(typo, 'ore:ebony', '2'), { fault: 'A region holds it at a chance that is no percent. Fix that region first.' });
+});
+
+test('one resource\'s climates set, added where missing and taken out, across every region: each region its own lists; the tables saved are ones the service takes', () => {
+  const draft = ebonyInThree();
+  const untouched = structuredClone(draft);
+  const climates = [WOODLANDS];
+  const moved = /** @type {any} */ (acrossClimates(draft, 'ore:ebony', climates));
+  assert.equal(moved.count, 3);
+  assert.deepEqual([SENTINEL, WAYREST, MORROWIND].map((region) => draftHeld(moved.draft, region, 'ore:ebony').climates), [[WOODLANDS], [WOODLANDS], [WOODLANDS]]);
+  assert.deepEqual(draftHeld(moved.draft, MORROWIND, 'plant 22').climates, [DESERT], 'another resource');
+  climates.push(DESERT);
+  draftHeld(moved.draft, WAYREST, 'ore:ebony').climates.push(MOUNTAIN);
+  assert.deepEqual(draftHeld(moved.draft, SENTINEL, 'ore:ebony').climates, [WOODLANDS], 'no list shared with the panel or another region');
+  assert.deepEqual(draft, untouched);
+
+  const ebony = /** @type {any} */ (resourceChoices(gatherChoices()).find((choice) => choice.key === 'ore:ebony'));
+  const added = /** @type {any} */ (acrossAdd(draft, ebony, '1.5', [MOUNTAIN]));
+  assert.equal(added.count, REGION_CHOICES.length - 3, 'every region without it');
+  assert.deepEqual(draftHeld(added.draft, 0, 'ore:ebony'), { kind: 'vein', material: 'ore:ebony', chance: '1.5', started: null, climates: [MOUNTAIN] });
+  assert.equal(draftHeld(added.draft, WAYREST, 'ore:ebony').chance, '5', 'a region that held it keeps its own');
+  draftHeld(added.draft, 0, 'ore:ebony').climates.push(DESERT);
+  assert.deepEqual(draftHeld(added.draft, 1, 'ore:ebony').climates, [MOUNTAIN], 'each region its own list');
+  assert.deepEqual(draft, untouched);
+  const made = /** @type {any} */ (tablesOfDraft(added.draft, SURVEYOR_MULT_MOST).tables);
+  assert.equal(made.regions.length, REGION_CHOICES.length);
+  assert.ok(regionalTablesOf(made), 'every region a resource added to is one the service takes');
+  assert.equal(/** @type {any} */ (acrossAdd(added.draft, ebony, '1.5', [MOUNTAIN])).count, 0, 'every region holds it already');
+  assert.deepEqual(acrossAdd(draft, ebony, '', [MOUNTAIN]), { fault: 'The spawn chance must be a percent from 0 to 100.' });
+
+  const taken = /** @type {any} */ (acrossTakeOut(draft, 'ore:ebony'));
+  assert.equal(taken.count, 3);
+  assert.equal(resourceAcross(taken.draft, 'ore:ebony').regions, 0);
+  assert.deepEqual(draftIn(taken.draft, MORROWIND).map(resourceKey), ['log:teak', 'plant 22']);
+  assert.deepEqual(tablesOfDraft(taken.draft, SURVEYOR_MULT_MOST).tables?.regions.map((home) => home.region), [MORROWIND], 'regions emptied left out of the save');
+  assert.deepEqual(draft, untouched);
+  assert.equal(/** @type {any} */ (acrossTakeOut(draft, 'ore:orichalcum')).count, 0);
 });
 
 test("a region's section words: its resources counted by kind; an ore at its tier's chance at a main source or more marked so", () => {

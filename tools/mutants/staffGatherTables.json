@@ -358,5 +358,185 @@
       "test/server/staffgathertables.test.js"
     ],
     "why": "Every other staff door keeps the usual cap."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-climates-any",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": ".filter((climate) => held.every((resource) => resource.climates.includes(climate)))",
+    "new": ".filter((climate) => held.some((resource) => resource.climates.includes(climate)))",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The climates the panel shows are the ones every region that holds it grows it on."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-climates-said-alike",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "climatesAlike: held.every((resource) => resource.climates.length === climates.length),",
+    "new": "climatesAlike: true,",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Regions that grow it on different climates are said to differ."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-chances-uncounted",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "(chances.get(resource.chance) ?? 0) + 1",
+    "new": "1",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Each chance says how many regions hold it at that chance."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-every-resource-changed",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (resourceKey(resource) !== key) return resource;",
+    "new": "if (false) return resource;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "An edit across every region changes the one resource and no other."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-chance-shares-lists",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "chance: chanceText.trim(), climates: [...resource.climates] }));",
+    "new": "chance: chanceText.trim() }));",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The new edit holds its own climate lists, never the old edit's."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-chance-unchecked",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (chanceOfPercent(chanceText) === null) return { fault: PERCENT_FAULT };\n  return changedAcross",
+    "new": "return changedAcross",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A chance that is no percent is refused before it reaches every region."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-scale-of-nothing",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "!String(factorText ?? '').trim() || !Number.isFinite(factor)",
+    "new": "!Number.isFinite(factor)",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "An empty scale field is no scale, not x0."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-negative-scale",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "factor < 0)",
+    "new": "factor < -Infinity)",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A scale below 0 is refused."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-scale-on-a-typo",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (chances.includes(null)) return",
+    "new": "if (false) return",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region with a chance that is no percent stops the scale."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-scale-past-100",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "* factor > 1).length;",
+    "new": "* factor > Infinity).length;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A scale that puts a region past 100% is refused."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-scale-saved-as-its-text",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "chance: percentText(scaled), started: scaled,",
+    "new": "chance: percentText(scaled), started: null,",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A scaled chance is saved as its exact number, not its rounded text."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-climates-share-a-list",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "({ ...resource, climates: [...climates] })",
+    "new": "({ ...resource, climates })",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Each region gets its own copy of the panel's climates."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-added-where-held",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (home.resources.some((resource) => resourceKey(resource) === choice.key)) return home;",
+    "new": "if (false) return home;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region that holds it already keeps its own, never a second."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-added-sharing-a-list",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "chance: chanceText.trim(), climates: [...climates] }] };",
+    "new": "chance: chanceText.trim(), climates }] };",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Each region added to gets its own climate list."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-added-unchecked",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (chanceOfPercent(chanceText) === null) return { fault: PERCENT_FAULT };\n  let count = 0;",
+    "new": "let count = 0;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Add where missing refuses a chance that is no percent."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-taken-out-uncounted",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "count += home.resources.length - kept.length;",
+    "new": "count += 0;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Take out everywhere says how many regions it changed."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-taken-out-of-everything",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "home.resources.filter((resource) => resourceKey(resource) !== key);",
+    "new": "home.resources.filter(() => false);",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Take out everywhere takes out the one resource and no other."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-done-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "(count ? `${done} ${regionsWords(count)}. Save to keep it.` : none)",
+    "new": "none",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The status says what an edit across every region did."
   }
 ]

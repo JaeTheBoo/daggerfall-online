@@ -64,6 +64,9 @@ export function resourceChoices(choices) {
   ];
 }
 
+/** A resource choice in words: its name, and a material's tier. @param {{ name: string, tier?: number }} choice */
+export const choiceWords = (choice) => (choice.tier ? `${choice.name} (tier ${choice.tier})` : choice.name);
+
 /** A resource as an edit holds it: its chance as a percent's text beside the number it started from (null for a new
  *  one), and its own list of climates. @param {any} resource @param {number | null} started */
 function draftResource(resource, started) {
@@ -133,6 +136,125 @@ export function regionCountWords(resources) {
 export const isMainSource = (resource, chance, mainChances) =>
   resource.kind === 'vein' && chance !== null && chance >= (mainChances[/** @type {number} */ (resource.tier)] ?? Infinity);
 
+/** A list of climates in words, or `no climate`. @param {readonly number[]} climates */
+const climatesWords = (climates) => (climates.length ? climates.map(climateWords).join(', ') : 'no climate');
+
+// ═══ ONE RESOURCE IN EVERY REGION: each answers a new edit and how many regions it changed, or a fault ═══
+
+/** A count of regions in words: `1 region`, `71 regions`. @param {number} count */
+export const regionsWords = (count) => `${count} region${count === 1 ? '' : 's'}`;
+
+/** Every resource named `key` in `draft`, one a region that holds it. @param {ReturnType<typeof draftOf>} draft @param {string} key */
+const heldAcross = (draft, key) => draft.regions.flatMap((home) => home.resources.filter((resource) => resourceKey(resource) === key));
+
+/**
+ * What an edit holds of one resource across every region: how many regions hold it, its chances there (each with how
+ * many regions hold it at that chance, in map order), the climates every one of them grows it on, and whether they all
+ * grow it on just those. @param {ReturnType<typeof draftOf>} draft @param {string} key the resource's key (resourceKey)
+ */
+export function resourceAcross(draft, key) {
+  const held = heldAcross(draft, key);
+  const chances = new Map();
+  for (const resource of held) chances.set(resource.chance, (chances.get(resource.chance) ?? 0) + 1);
+  const climates = held.length ? CLIMATE_CHOICES.map((choice) => choice.id).filter((climate) => held.every((resource) => resource.climates.includes(climate))) : [];
+  return {
+    regions: held.length,
+    chances: [...chances].map(([chance, count]) => ({ chance, count })),
+    climates,
+    climatesAlike: held.every((resource) => resource.climates.length === climates.length),
+  };
+}
+
+/** What `resourceAcross` found, in words. @param {ReturnType<typeof resourceAcross>} across */
+export function acrossWords(across) {
+  if (!across.regions) return 'No region holds it.';
+  const chances = across.chances.map(({ chance, count }) => `${chance}% in ${count}`).join(', ');
+  const climates = across.climatesAlike
+    ? `On ${climatesWords(across.climates)} in each.`
+    : `Its climates differ by region. ${across.climates.length ? `Each has ${climatesWords(across.climates)}.` : 'No climate is in all.'}`;
+  return `In ${regionsWords(across.regions)}, at ${chances}. ${climates}`;
+}
+
+/**
+ * `draft` with each resource named `key` passed through `change`, and how many it changed.
+ * @param {ReturnType<typeof draftOf>} draft @param {string} key @param {(resource: any) => any} change
+ */
+function changedAcross(draft, key, change) {
+  let count = 0;
+  const regions = draft.regions.map((home) => ({
+    region: home.region,
+    resources: home.resources.map((resource) => {
+      if (resourceKey(resource) !== key) return resource;
+      count += 1;
+      return change(resource);
+    }),
+  }));
+  return { draft: { ...draft, regions }, count };
+}
+
+/** What an edit across every region says of a chance field that holds no percent. */
+const PERCENT_FAULT = 'The spawn chance must be a percent from 0 to 100.';
+
+/** Every region that holds `key` holds it at the percent `chanceText`. @param {ReturnType<typeof draftOf>} draft @param {string} key @param {string} chanceText */
+export function acrossChance(draft, key, chanceText) {
+  if (chanceOfPercent(chanceText) === null) return { fault: PERCENT_FAULT };
+  return changedAcross(draft, key, (resource) => ({ ...resource, chance: chanceText.trim(), climates: [...resource.climates] }));
+}
+
+/**
+ * Every region's chance for `key` times `factorText`, each kept exact, so main and lesser sources keep their ratio.
+ * A fault where the factor is no number of 0 or more, a region's chance is no percent, or one would pass 100%.
+ * @param {ReturnType<typeof draftOf>} draft @param {string} key @param {string} factorText
+ */
+export function acrossScale(draft, key, factorText) {
+  const factor = Number(String(factorText ?? '').trim());
+  if (!String(factorText ?? '').trim() || !Number.isFinite(factor) || factor < 0) return { fault: 'Scale by a number of 0 or more.' };
+  const chances = heldAcross(draft, key).map(draftChance);
+  if (chances.includes(null)) return { fault: 'A region holds it at a chance that is no percent. Fix that region first.' };
+  const past = chances.filter((chance) => /** @type {number} */ (chance) * factor > 1).length;
+  if (past) return { fault: `That puts it past 100% in ${regionsWords(past)}.` };
+  return changedAcross(draft, key, (resource) => {
+    const scaled = /** @type {number} */ (draftChance(resource)) * factor;
+    return { ...resource, chance: percentText(scaled), started: scaled, climates: [...resource.climates] };
+  });
+}
+
+/** Every region that holds `key` grows it on `climates`. @param {ReturnType<typeof draftOf>} draft @param {string} key @param {readonly number[]} climates */
+export const acrossClimates = (draft, key, climates) => changedAcross(draft, key, (resource) => ({ ...resource, climates: [...climates] }));
+
+/**
+ * Every region that does not hold `choice` holds it at the percent `chanceText` on `climates`.
+ * @param {ReturnType<typeof draftOf>} draft @param {{ key: string, kind: string, material?: string, herb?: number }} choice
+ * @param {string} chanceText @param {readonly number[]} climates
+ */
+export function acrossAdd(draft, choice, chanceText, climates) {
+  if (chanceOfPercent(chanceText) === null) return { fault: PERCENT_FAULT };
+  let count = 0;
+  const regions = draft.regions.map((home) => {
+    if (home.resources.some((resource) => resourceKey(resource) === choice.key)) return home;
+    count += 1;
+    return { region: home.region, resources: [...home.resources, { ...newResource(choice), chance: chanceText.trim(), climates: [...climates] }] };
+  });
+  return { draft: { ...draft, regions }, count };
+}
+
+/** No region holds `key`. @param {ReturnType<typeof draftOf>} draft @param {string} key */
+export function acrossTakeOut(draft, key) {
+  let count = 0;
+  const regions = draft.regions.map((home) => {
+    const kept = home.resources.filter((resource) => resourceKey(resource) !== key);
+    count += home.resources.length - kept.length;
+    return kept.length === home.resources.length ? home : { region: home.region, resources: kept };
+  });
+  return { draft: { ...draft, regions }, count };
+}
+
+/**
+ * What an edit across every region did, in words: `done` and the regions it changed, or `none` where it changed none.
+ * @param {string} done what it did, up to the regions: `Taken out of` @param {number} count @param {string} none
+ */
+export const acrossDoneWords = (done, count, none) => (count ? `${done} ${regionsWords(count)}. Save to keep it.` : none);
+
 /** What `after` adds to `before` and takes from it, in words: `+ Mountain, - Swamp`. */
 function listChange(before, after, wordsOf) {
   const added = after.filter((item) => !before.includes(item)).map((item) => `+ ${wordsOf(item)}`);
@@ -142,8 +264,6 @@ function listChange(before, after, wordsOf) {
 
 /** A chance in words where it is one, else `0%`. @param {number} chance */
 const addedWords = (chance) => (chance > 0 ? chanceWords(chance) : '0%');
-/** A list of climates in words, or `no climate`. @param {readonly number[]} climates */
-const climatesWords = (climates) => (climates.length ? climates.map(climateWords).join(', ') : 'no climate');
 
 /**
  * The lines that say what `after` changes from `before`, one a change: the raise, then each region's resources added,

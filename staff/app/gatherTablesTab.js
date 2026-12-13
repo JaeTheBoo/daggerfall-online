@@ -1,15 +1,16 @@
 // The Gathering tab: the regional tables that say where rare ores, woods and herbs grow and how often. It shows the
-// version in force; an edit, one section a region, each resource with its chance and its climates, that starts from the
-// newest saved tables, the code's own or any version in the change log; what the edit changes; and the change log. A save
-// is a new version with its note; the service checks it, puts it in force at the first half hour five minutes away, and
-// writes it in the audit log.
+// version in force; an edit, one section a region, each resource with its chance and its climates, and a panel that
+// changes one resource in every region at once, that starts from the newest saved tables, the code's own or any version
+// in the change log; what the edit changes; and the change log. A save is a new version with its note; the service
+// checks it, puts it in force at the first half hour five minutes away, and writes it in the audit log.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { doorGate, GATE_WORDS, whenWords } from './actionsModel.js';
 import {
-  RESOURCE_KINDS, CLIMATE_CHOICES, regionWords, chanceWords, resourceKey, resourceChoices, draftOf,
-  newResource, draftChance, tablesOfDraft, regionCountWords, isMainSource, tablesChanges, logRows, forceWords,
-  savedWords, gatherRefusalWords,
+  RESOURCE_KINDS, CLIMATE_CHOICES, regionWords, chanceWords, resourceKey, resourceChoices, choiceWords, draftOf,
+  newResource, draftChance, tablesOfDraft, regionCountWords, isMainSource, regionsWords, resourceAcross, acrossWords,
+  acrossChance, acrossScale, acrossClimates, acrossAdd, acrossTakeOut, acrossDoneWords, tablesChanges, logRows,
+  forceWords, savedWords, gatherRefusalWords,
 } from './gatherTablesModel.js';
 
 const quiet = (words) => h('p', { class: 'quiet', text: words });
@@ -29,6 +30,11 @@ export function createGatherTablesTab({ staff, setStatus }) {
   const openRegions = new Set();
   /** Each region's section as drawn, so a change to one draws only that one again. */
   const regionSections = new Map();
+  /** The resource the Every region panel changes, kept while the edit is drawn again. */
+  let acrossKey = '';
+  /** The Every region panel as drawn, and what says again how the regions hold each resource after an edit. */
+  let acrossShown = null;
+  let showAcross = () => {};
 
   const forceLine = h('p');
   const editBody = h('div', { class: 'body' });
@@ -70,7 +76,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
     return h('label', null, 'Spawn chance ', field, '% ', said, ' ', mainSource);
   }
 
-  /** The climates a resource grows on in its region, one box each. */
+  /** The climates in `list`, one box each: ticking one changes the list. */
   function climateBoxes(list) {
     return h('div', { class: 'chips' }, h('span', { class: 'dim', text: 'Climates: ' }), ...CLIMATE_CHOICES.map((choice) => {
       const box = h('input', { type: 'checkbox', checked: list.includes(choice.id) });
@@ -107,7 +113,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
     if (!free.length) return null;
     const select = h('select', { 'aria-label': `Add to ${regionWords(home.region)}` }, ...RESOURCE_KINDS.map(({ kind, name }) =>
       h('optgroup', { label: name }, ...free.filter((choice) => choice.kind === kind).map((choice) =>
-        h('option', { value: choice.key, text: choice.tier ? `${choice.name} (tier ${choice.tier})` : choice.name })))));
+        h('option', { value: choice.key, text: choiceWords(choice) })))));
     const add = () => {
       const choice = free.find((option) => option.key === select.value);
       if (!choice) return;
@@ -141,6 +147,85 @@ export function createGatherTablesTab({ staff, setStatus }) {
     checkEdit();
   }
 
+  /** A resource in the Every region panel's select: its name and how many regions hold it. */
+  const heldWords = (choice) => `${choiceWords(choice)}: ${regionsWords(resourceAcross(draft, choice.key).regions)}`;
+
+  /** A select of every resource by kind, on `acrossKey`: picking one draws the panel again for it. */
+  function acrossSelect() {
+    const select = h('select', { 'aria-label': 'Resource' }, ...RESOURCE_KINDS.map(({ kind, name }) =>
+      h('optgroup', { label: name }, ...choices().filter((choice) => choice.kind === kind).map((choice) =>
+        h('option', { value: choice.key, selected: choice.key === acrossKey, text: heldWords(choice) })))));
+    select.addEventListener('change', () => {
+      acrossKey = select.value;
+      drawAcross();
+    });
+    return select;
+  }
+
+  /** Takes an edit across every region: the new edit drawn and what it did said, or its fault. */
+  function takeAcross(made, done, none) {
+    if (made.fault) {
+      setStatus(made.fault, true);
+      return;
+    }
+    draft = made.draft;
+    drawEdit();
+    setStatus(acrossDoneWords(done, made.count, none));
+  }
+
+  /**
+   * The Every region panel: one resource, how the regions hold it, and what changes it in each of them. Its chance
+   * and climates start as the regions' own where they all agree.
+   */
+  function acrossPanel() {
+    if (!choices().some((choice) => choice.key === acrossKey)) {
+      acrossKey = (choices().find((choice) => resourceAcross(draft, choice.key).regions > 0) ?? choices()[0])?.key ?? '';
+    }
+    const choice = choices().find((option) => option.key === acrossKey);
+    if (!choice) return h('div', { class: 'gatheracross' }, quiet('The service offers no resource to edit.'));
+    const across = resourceAcross(draft, acrossKey);
+    const chanceBox = h('input', { type: 'text', inputmode: 'decimal', value: across.chances.length === 1 ? across.chances[0].chance : '', 'aria-label': 'Spawn chance in every region', class: 'short' });
+    const factorBox = h('input', { type: 'text', inputmode: 'decimal', value: '', 'aria-label': 'Scale every chance by', class: 'short' });
+    const climates = [...across.climates];
+    const select = acrossSelect();
+    const summary = h('span', { class: 'dim' });
+    showAcross = () => {
+      summary.textContent = acrossWords(resourceAcross(draft, acrossKey));
+      for (const option of select.querySelectorAll('option')) {
+        const listed = choices().find((each) => each.key === option.value);
+        if (listed) option.textContent = heldWords(listed);
+      }
+    };
+    showAcross();
+    const button = (words, hint, onclick) => h('button', { class: 'btn', type: 'button', hint, onclick }, words);
+    const none = 'No region holds it.';
+    return h('div', { class: 'gatheracross' },
+      h('h4', { text: 'Every region' }),
+      h('div', { class: 'actform' }, select, summary),
+      h('div', { class: 'actform' },
+        h('label', null, 'Spawn chance ', chanceBox, '%'),
+        button('Set where held', 'Sets this chance in every region that holds it.', () =>
+          takeAcross(acrossChance(draft, acrossKey, chanceBox.value), `Set to ${chanceBox.value.trim()}% in`, none)),
+        h('label', null, 'Scale by x', factorBox),
+        button('Scale', 'Multiplies its chance in every region that holds it, so each keeps its share of the others.', () =>
+          takeAcross(acrossScale(draft, acrossKey, factorBox.value), `Scaled by x${factorBox.value.trim()} in`, none))),
+      climateBoxes(climates),
+      h('div', { class: 'actform' },
+        button('Set climates where held', 'Sets the climates ticked above in every region that holds it.', () =>
+          takeAcross(acrossClimates(draft, acrossKey, climates), 'Climates set in', none)),
+        button('Add where missing', 'Adds it at the spawn chance and climates above to every region without it.', () =>
+          takeAcross(acrossAdd(draft, choice, chanceBox.value, climates), 'Added to', 'Every region holds it already.')),
+        button('Take out everywhere', 'Takes it out of every region. Nothing is saved until you save the edit.', () =>
+          takeAcross(acrossTakeOut(draft, acrossKey), 'Taken out of', none))));
+  }
+
+  /** Draws the Every region panel again in its place, for the resource just picked. */
+  function drawAcross() {
+    const panel = acrossPanel();
+    acrossShown?.replaceWith(panel);
+    acrossShown = panel;
+  }
+
   function drawEdit() {
     const surveyorField = h('input', { type: 'text', inputmode: 'decimal', value: draft.surveyor, 'aria-label': "Surveyor's raise", class: 'short' });
     surveyorField.addEventListener('input', () => {
@@ -153,6 +238,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
       h('p', { class: 'dim', text: startWords }),
       h('div', { class: 'actform' }, h('label', { hint: "A Surveyor's own veins find every rare ore this many times as often." }, "Surveyor's raise x", surveyorField)),
       h('p', { class: 'dim', text: 'A node rolls its region\'s resources first, highest tier first, each at its chance on the climates ticked.' }),
+      (acrossShown = acrossPanel()),
       ...draft.regions.map(regionSection),
     );
     checkEdit();
@@ -163,6 +249,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
     const made = tablesOfDraft(draft, read.surveyorMost);
     const changes = made.tables ? tablesChanges(baseline(), made.tables, names) : [];
     faultLine.textContent = made.faults ? made.faults.join(' ') : '';
+    showAcross();
     fill(changesList, ...(changes.length ? changes.map((line) => h('li', { text: line })) : [h('li', { class: 'dim', text: 'No change from the newest version yet.' })]));
     const note = noteBox.value.trim();
     saveButton.disabled = !made.tables || !changes.length || !note || note.length > read.noteMost;

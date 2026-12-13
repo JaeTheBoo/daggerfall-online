@@ -251,6 +251,13 @@ a box for each climate it grows on, and Take out. An ore at its tier's full chan
 select adds what the region does not hold yet, at 0% on no climate. A region past the Bay says so. Save opens when
 the edit is whole, changes something and has a note.
 
+**Every region**, a panel above the sections, edits one resource in all regions at once. Its select names each
+resource and how many regions hold it; a line gives its chances there and the climates they share. Set where held
+puts one chance in each region that holds it. Scale multiplies each of those chances, so a main source stays above
+a lesser one; it refuses a result past 100%. Set climates where held puts the ticked climates in each. Add where
+missing gives every other region the resource at the panel's chance and climates. Take out everywhere removes it.
+Each changes only the edit: the status says how many regions moved, and nothing is kept until Save.
+
 **The doors** (`server-account/src/staffGatherTables.js`). The read, `/v1/staff/gather-tables`, answers the change
 log with who saved each version, the version the game draws by now, the code's own tables and what the tables may
 name: each material and plant the bounds take (`regionalNodes.js` `regionalTablesOf`), found by asking them, and
