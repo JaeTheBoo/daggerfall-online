@@ -137,6 +137,7 @@ import { REALM_COPY_SAVE_NAME, realmCopyIds } from '../../systems/realmCopyMark.
 import { copyStrandedToOffline, hasStranded } from '../../systems/online/strandedCopy.js';   // STRANDED: a save set aside, back as an offline character
 import { strandedNotice } from './strandedNotice.js';   // STRANDED: and said on its tile
 import { bringOnlineButton, CUSTOMS_OPEN } from './bringOnlineButton.js';
+import { foldFootPlaques, footMoreOpen, closeFootMore } from './footMore.js';   // a phone's foot: Patch Notes, Settings and More
 import { createRealmLine } from '../../systems/legacy/realmLine.js';   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): the account's lines, read at the door
 import { loadFamily } from '../../systems/legacy/store.js';
 import { waitingHouses, spareFamilies, withoutLine, takeUpLine, houseWaitsTitle, houseWaitsLine, heirButtonLabel, newbornButtonLabel } from '../../systems/legacy/waitingHouses.js';
@@ -4936,6 +4937,7 @@ function appendPxFoot(home) {
     right.append(pages);
     foot.append(right);
   }
+  if (mode !== 'pause') foldFootPlaques(foot);
   home.append(foot);
   // AUDIT UICALM-FIRM1 L3 H1: THE STAGE RESERVES THE FOOT IT HAS (PX8's law, measured): UI-CALM's two plaques wrap the
   // foot to a second row the stage's fixed reserve did not hold, and Settings stood over Offline, Load and Back - a tap
@@ -6505,6 +6507,7 @@ function onKey(e) {
     : seasonOpen && seasonView ? () => closeSeason()   // SEASON-BOOK: the season window, as the timers'
     : shopOpen && shopView ? () => { if (!shopView.back()) closeShop(); }   // SHOP: the shop's window, as the timers' - AUDIT-STOREFRONT III C8: an open folio first
     : patchNotesOpen ? () => closePatchNotes()   // the Patch Notes window over the front door
+    : footMoreOpen() ? () => closeFootMore()   // the foot's More list, open over the doors
     // AUDIT 32 P12: an act under way on the Stores page is set down first (nothing spent, said) - never the window
     : profActUnderWay() ? () => { setDownProfAct(); render(); }
     : confirming ? () => { answered(); render(); }   // RPT1026-MISC CONFIRM-SHEET: and the sheet the ask raised
