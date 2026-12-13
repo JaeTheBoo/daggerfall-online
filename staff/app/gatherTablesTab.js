@@ -332,7 +332,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
     const codeButton = h('button', { class: 'btn', type: 'button', hint: "Puts the code's own tables in the edit.", onclick: () => startFrom(read.defaults, "This edit starts from the code's own tables.") }, 'Reset from Code');
     fill(
       el,
-      h('div', { class: 'notice' }, `Staff: ${door.data.handle}. Each region lists the rare ores, woods and herbs it holds, each with its spawn chance and the climates it grows on. A save comes in force at a half hour, and each pixel takes it at its next roll.`),
+      h('div', { class: 'notice' }, `Staff: ${door.data.handle}. Each region lists its rare ores, woods and herbs, each with a spawn chance and climates. A save comes in force at a half hour, and each pixel takes it at its next roll.`),
       card('In force', [], h('div', { class: 'body' }, forceLine)),
       card('Edit', [codeButton], editBody),
       card('What the edit changes', [], h('div', { class: 'body' }, changesList, faultLine, h('div', { class: 'actform' }, noteBox, saveButton), saveFromLine)),

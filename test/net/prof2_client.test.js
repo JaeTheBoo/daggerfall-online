@@ -371,7 +371,7 @@ test('PROF2 DONE WHEN: veins placed on rock fields; rare ores by their lands - a
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', ...judgeBound(fakeJudge({ climate: MOUNTAIN, region: WAYREST, jungle: false })) });
   const raw = s.env.DB._raw;
   const day = utcDayOfMs(NOON * 1000);
-  const px = 410, py = 160;
+  const px = 412, py = 160;
   const mac = await s.seated('Mac');
   raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, 'mining', ?, ?)`).run(mac.id, mac.character, 60_000, NOON);
   const door = accountProf({ fetch: s.fetch, storage: sessionStorageOf(SESSION_KEY, mac) });
