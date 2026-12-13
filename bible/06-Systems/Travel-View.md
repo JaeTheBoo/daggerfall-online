@@ -53,6 +53,13 @@ own bearing only while that lies outside the view, else it stands just outside t
 (`bandStandBearing`). The edge is the horizontal half-view at the frame's aspect, plus the pack's spread and the
 anchor's jitter. In third person the eye stands behind the feet, so the edge turns out further by how far behind.
 
+**A band slipped past.** At a band's contact a cautious traveller rolls Travel Options' avoid roll. A won roll lets the
+journey go on, and a box says "You have avoided a travelling band of enemies.": the Overworld's own box while the view
+is up, the game's message box with it down. The band stays on the map for everyone. It walks back at its chase's pace
+to where its shared wander has it, and it notices that traveller again only after they have left its sight
+(`src/systems/travel/bandTrailLost.js`). A band the traveller chose to attack (a double-click on its mark, then Yes) is
+never slipped past: its contact stops the journey with no roll, and it stands.
+
 **Other travellers.** Region-wide from the start: each traveller's mark (pixel, place within it, heading, foot, horse,
 cart or ship, and whether a journey drives them) is told on the region's channel, so travellers across the region are
 seen, named as in play. A party can travel together.
@@ -133,6 +140,7 @@ not route a named trip along roads; here a road journey follows the roads and, i
   `test/systems/travel/tv7_bands.test.js`, `test/systems/travel/ow_chaserange.test.js` - foes and bands
 - `test/systems/travel/bandnear.test.js`, `test/characters/fb1031iii_band.test.js` - where a band that caught the
   traveller stands
+- `test/systems/travel/bandtraillost.test.js` - a band slipped past walks back and waits to notice the traveller again
 - `test/render/canopysee.test.js`, `tools/canopySeeProbe.mjs` - the trees seen through (the probe in real WebGL2)
 - `test/systems/travel/tv6_dungeons.test.js`, `test/systems/travel/tvdworld.test.js` - dungeons, in the Bay and past it
 - `test/systems/travel/ows2_crossing.test.js` - the sea crossing

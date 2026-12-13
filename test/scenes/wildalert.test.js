@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { noticeChance, createWildAlert, WILD_ROLL_S, WILD_MARK_S, WILD_MARK } from '../../src/systems/wild/wildAlert.js';
+import { createBandTrailLost } from '../../src/systems/travel/bandTrailLost.js';
 import { stealthChance, STEALTH_MAX_DISTANCE, SIGHT_RADIUS } from '../../src/characters/enemy/enemyMotor.js';
 import { foeAlerted, foeHostile, areEnemiesNearby } from '../../src/systems/encounters.js';
 import { isLocalPlayerTarget, PLAYER_TARGET } from '../../src/characters/enemy/enemyTargets.js';
@@ -203,6 +204,7 @@ test('WILD-ALERT host run: A BAND NOTICES ON THE CHECK - lifted bandFrame over t
       worldTimeScale: () => 60, bandPlace: (b) => b.at, bandMake: () => ({ mobileTypes: [1, 2], name: 'Orc' }), bandPeerChase: () => null,
       playerAfloat: () => false, journeyMet: () => null, owSaySpent: () => {},
       wildBands: createWildAlert({ rng: () => die }), wildStealth: () => stealth,
+      bandAttacked: () => false, bandTrailLost: createBandTrailLost({ wanderPlaceOf: (band) => band.at }),
     };
     const names = Object.keys(d);
     const f = new Function('d', 'law', `const { ${names.join(', ')} } = d;
