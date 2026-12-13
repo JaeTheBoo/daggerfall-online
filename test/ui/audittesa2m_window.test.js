@@ -196,7 +196,7 @@ const A2 = process.env.ARENA2_PATH;
 const file = (name) => { for (const n of [name, name.toLowerCase()]) { const p = join(A2, n); if (existsSync(p)) return readFileSync(p); } throw new Error(name); };
 test('AUDIT TESA II M8: bare land past the Bay answers with its ore card - the host\'s own card (world.js oreMapAt: oreMapTip over its maps, groundMaps\' past the Bay) - so Cyrodiil\'s says its own climate\'s veins, as any province\'s; a city past the Bay none (mutant: the card unasked past the Bay)', { skip: !A2 || !existsSync(A2 ?? '') ? 'no ARENA2_PATH' : false }, withMap(async () => {
   const W = hostText('src/scenes/world.js');
-  assert.match(W, /const oreMapAt = \(px, py\) => oreMapTip\(\{ climate: maps\.getClimateIndex\(px, py\), region: maps\.getRegionIndexAt\(px, py\) \}\);/, 'the producer\'s shape');
+  assert.match(W, /const oreMapAt = \(px, py\) => oreMapTip\(\{ climate: maps\.getClimateIndex\(px, py\), region: maps\.getRegionIndexAt\(px, py\), tables: profBook\?\.regional\.tablesNow\(\) \}\);/, 'the producer\'s shape');
   assert.match(W, /groundMaps\(maps\);/);
   const { groundMaps } = await import('../../src/world/tamriel/tamrielGround.js');
   const maps = new MapsFile();

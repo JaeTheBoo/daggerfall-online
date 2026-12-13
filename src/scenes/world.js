@@ -15524,7 +15524,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     return lodeMapMarks(motherlodeBook.sensedAll(_lodesSensed), Math.floor((Date.now() + _sharedOffsetMs) / 1000), lodeWords);
   };
   /** A bare pixel's ore card on the held map (ui/oreMapTip.js): its veins, its region's rare ones and its dungeons'. */
-  const oreMapAt = (px, py) => oreMapTip({ climate: maps.getClimateIndex(px, py), region: maps.getRegionIndexAt(px, py) });
+  const oreMapAt = (px, py) => oreMapTip({ climate: maps.getClimateIndex(px, py), region: maps.getRegionIndexAt(px, py), tables: profBook?.regional.tablesNow() });
   /** ONE construction for the map, because G5 gave it a second opener
    *  and the dependency list is long enough that two copies would
    *  drift (the ONE CONSTRUCTION SEAM rule). U61: the DOOR now forks

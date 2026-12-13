@@ -32,8 +32,8 @@
   {
     "name": "AUDIT29-A8-the-unconfirmed-patch-unheld",
     "file": "src/net/nodeLaw.js",
-    "old": "const homes = confirmed ? homeHerbs(climate, region) : [];",
-    "new": "const homes = homeHerbs(climate, region);",
+    "old": "const homes = confirmed ? homeHerbs(climate, region, tables) : [];",
+    "new": "const homes = homeHerbs(climate, region, tables);",
     "tests": [
       "test/net/audit29_laws.test.js"
     ]

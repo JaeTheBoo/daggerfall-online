@@ -287,7 +287,7 @@ test('AUDIT SCALE II A-5 the day\'s Motherlodes are picked by the clock and kept
     const onPrimary = [];
     const primary = new Proxy(L.db, { get(t, k) { if (k === 'prepare') return (sql) => { onPrimary.push(sql); return t.prepare(sql); }; const v = Reflect.get(t, k); return typeof v === 'function' ? v.bind(t) : v; } });
     // the ctx index.js hands the route: the session of the tab's bookmark, and the binding beside it
-    const ctxOf = () => ({ db: service.routeDb(L.db, '/v1/prof/motherlodes', 'POST', mark), primary, rand: Math.random });
+    const ctxOf = () => ({ db: service.routeDb(L.db, '/v1/prof/motherlodes', 'POST', mark), primary, rand: Math.random, nowS: D * 86400 + 60 });
     const at = (list) => list.map((l) => `${l.x},${l.y}`).sort();
     assert.deepEqual(await motherlodesOf(ctxOf(), D, { env }), [], 'before the clock: a read answers none');
     assert.equal(lodeAsks(), 0, 'and asks the judge nothing');

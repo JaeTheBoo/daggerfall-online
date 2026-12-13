@@ -60,6 +60,8 @@ import {
   glintsMax,
 } from '../../src/net/professionLaw.js';
 import { judgedLodeSites } from './judgedLand.js';
+import { regionalTablesAt } from './gatherTables.js';
+import { rollStartMs } from '../../src/net/regionalVersions.js';
 import { verifyWatchReceipt } from '../../src/net/watchReceipt.js';
 import {
   MOTHERLODE_STRIKERS,
@@ -106,7 +108,7 @@ const rowView = (r) => ({
  * @param {number} day
  * @param {{ clock?: boolean, env?: any }} [how]
  */
-export async function motherlodesOf({ db: read, primary = read, rand }, day, { clock = false, env = null } = {}) {
+export async function motherlodesOf({ db: read, primary = read, rand, nowS }, day, { clock = false, env = null } = {}) {
   const keptOf = async (/** @type {any} */ db) =>
     ((await db.prepare('SELECT * FROM motherlodes WHERE day = ?1 ORDER BY k').bind(day).all())?.results ?? []).map(
       rowView,
@@ -119,7 +121,8 @@ export async function motherlodesOf({ db: read, primary = read, rand }, day, { c
   if (!clock) return [];
   const judged = await judgedLodeSites(env, day);
   if (!judged) return [];
-  const sites = judged.map((site) => motherlodeSiteOf(day, site));
+  const tables = await regionalTablesAt({ db: primary, nowS }, rollStartMs(day)); // the day's ores by the tables in force at its start
+  const sites = judged.map((site) => motherlodeSiteOf(day, site, tables));
   const n = mintId(rand);
   await db.batch([
     db.prepare('INSERT OR IGNORE INTO motherlode_days (day, picked, n) VALUES (?1, ?2, ?3)').bind(day, sites.length, n),

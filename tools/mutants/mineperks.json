@@ -77,8 +77,8 @@
   {
     "name": "MINE-PERKS-surveyed-not-doubled",
     "file": "src/net/nodeLaw.js",
-    "old": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed }) : null;",
-    "new": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region }) : null;",
+    "old": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables }) : null;",
+    "new": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, tables }) : null;",
     "tests": [
       "test/ui/mineperks.test.js"
     ]

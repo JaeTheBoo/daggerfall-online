@@ -89,6 +89,9 @@ import {
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 import { judgedGround, judgedDungeon } from './pixelGround.js';
 import { harvestSeed } from './harvestSpawns.js';
+import { regionalTablesAt, regionalVersionsAnswer } from './gatherTables.js';
+import { rollStartMs } from '../../src/net/regionalVersions.js';
+import { REGIONAL_DEFAULTS } from '../../src/net/regionalNodes.js';
 import { judgedLand } from './judgedLand.js';
 import { groundAgrees } from '../../src/net/realm/groundLaw.js';
 import { seatsOpenFor } from './townSeats.js';   // SEAT1d: the Levy, where the seats are this account's
@@ -380,6 +383,18 @@ export async function profState({ db, nowS }, player, env, { character } = {}) {
   };
 }
 
+// ─── THE REGIONAL TABLES ─────────────────────────────────────────────
+
+/**
+ * THE REGIONAL TABLES' VERSIONS a page stands nodes by (gatherTables.js regionalVersionsAnswer): `{ versions, until }`.
+ * @param {{ db: any, primary?: any, nowS: number }} ctx @param {any} player @param {any} env @param {{ character?: string }} [body]
+ */
+export async function profTables(ctx, player, env, { character } = {}) {
+  const refused = asks(player, { character, needRid: false }) ?? shut(player, env);
+  if (refused) return refused;
+  return regionalVersionsAnswer(ctx);
+}
+
 // ─── THE DUNGEONS' GROUND ────────────────────────────────────────────
 
 /**
@@ -610,7 +625,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
   const profession = law.profession;
   // the hour's acts counted, the track and the character's Firmament read (firmament.js firmStatement), the Levy's seat
   // and the judge asked - at once, as none reads what another writes. The hour's refusal still comes first
-  const [over, [trackRows, firmRows], levyKey, pixelJudged, dungeonJudged, rolled] = await Promise.all([
+  const [over, [trackRows, firmRows], levyKey, pixelJudged, dungeonJudged, rolled, tables] = await Promise.all([
     overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S),
     readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)]),
     // A dungeon's vein and a body name no ground of a town
@@ -619,6 +634,8 @@ export async function harvestNode(ctx, player, env, body = {}) {
     deep ? judgedDungeon(env, n.dungeon) : null,
     // a node on the land rolls with the seed of its home's roll, or the day's (harvestSpawns.js)
     pixelGround && !isHaul ? harvestSeed(env, player, character, n, body?.v, at) : { seed: day },
+    // and by the regional tables in force when that roll's half hour began; a dungeon's vein and a body draw none
+    pixelGround ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,
   ]);
   if (over) return { error: 'prof-rate' };
   if ('error' in rolled) return { error: rolled.error };
@@ -682,7 +699,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     trophy = trophyHunted({ spec100: specs[100], tier, clean }) ? 1 : 0;
   } else if (n.kind === 'tree') {
     // PROF4: THE WOOD-AXE - a tree's logs; Resin one in four, Heartwood a Clean Cut's find on confirmed ground (PROF0 25)
-    const found = tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid });
+    const found = tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid, tables });
     if (!found) return { error: 'bad-node' };
     tier = found.tier;
     if (!tierOpen(rank, tier)) return { error: 'prof-rank' };
@@ -694,7 +711,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     gem = finds.heartwood;
     extra = finds.resin;
   } else if (n.kind === 'herb') {
-    const patch = herbPatch({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, seasonalEye: specs[100] === 'seasonal-eye' });
+    const patch = herbPatch({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, seasonalEye: specs[100] === 'seasonal-eye', tables });
     if (!patch) return { error: 'bad-node' };
     if (kind === 'herbs') {
       tier = patch.tier;
@@ -724,7 +741,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     // PROF2: THE PICK-AXE - a vein's ore, a boulder's stone, a dungeon vein's deep ore (PROF0 23)
     // a Surveyor's own surface veins find the regional ores twice as often (nodeLaw.js vein)
     const surveyed = n.kind === 'vein' && specs[100] === SURVEYOR;
-    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, surveyed })
+    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, surveyed, tables })
       : n.kind === 'boulder' ? boulder({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed })
         : dungeonVein({ dungeon: n.dungeon, day, slot: n.slot, climate, confirmed });
     if (!found) return { error: 'bad-node' };
@@ -1743,6 +1760,11 @@ async function regionGround(env, region) {
   const climates = await judgedLand(env, region);
   return (climates ?? []).map((climate) => ({ climate, confirmed: true }));
 }
+/** A region's writ table for UTC day `day`: its ground, the day's season and the regional tables in force at the day's
+ *  start, so every writ of the day asks the same materials. */
+async function dayWritTable(db, env, region, day, nowS) {
+  return regionWritTable(region, await regionGround(env, region), daySeason(day), await regionalTablesAt({ db, nowS }, rollStartMs(day)));
+}
 /** The registered accounts that played online in the seven days before `dayStartS` (ACC4's beat) - `active`. */
 async function activeBefore(db, dayStartS) {
   const r = await db.prepare('SELECT COUNT(*) AS n FROM players WHERE handle IS NOT NULL AND played_at >= ?1 AND played_at < ?2')
@@ -1769,7 +1791,7 @@ async function postWrits(db, day, region, nowS, zero = null, open = 'off', env =
   // no hall_writ_days, and its every board read re-read the region's witnessed ground and the week's active accounts
   const chapters = hallDone ? [] : await regionChapters(db, region, nowS * 1000);
   if (courtDone && !chapters.length) return;
-  const table = regionWritTable(region, await regionGround(env, region), daySeason(day));
+  const table = await dayWritTable(db, env, region, day, nowS);
   if (!table.length) return;
   const active = await activeBefore(db, day * DAY_S);
   const expires = (day + 1) * DAY_S;
@@ -1822,7 +1844,7 @@ async function postMemberWrits(db, day, region, nowS, character, members, zero =
   const posted = new Set(had.map((r) => Number(r.faction)));
   const missing = want.filter((f) => !posted.has(f));
   if (!missing.length) return;
-  const table = regionWritTable(region, await regionGround(env, region), daySeason(day));
+  const table = await dayWritTable(db, env, region, day, nowS);
   const writs = missing.map((f) => ({ f, w: memberWrit(day, region, f, character, table) })).filter((x) => x.w);
   if (!writs.length) return;
   await db.batch(writs.map(({ f, w }) => db.prepare(`INSERT OR IGNORE INTO writs (id, kind, day, region, faction, owner, slot, material, tier, qty, pay, renown, expires_at)

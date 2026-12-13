@@ -220,8 +220,8 @@
   {
     "name": "PROF1-24-unconfirmed-ground-asks-rares",
     "file": "src/net/nodeLaw.js",
-    "old": "    if (read) homeHerbs(p.climate, region).forEach(addHerb);",
-    "new": "    homeHerbs(p.climate, region).forEach(addHerb);",
+    "old": "    if (read) homeHerbs(p.climate, region, tables).forEach(addHerb);",
+    "new": "    homeHerbs(p.climate, region, tables).forEach(addHerb);",
     "tests": [
       "test/systems/foraging/prof1_law.test.js",
       "test/net/prof1_service.test.js"

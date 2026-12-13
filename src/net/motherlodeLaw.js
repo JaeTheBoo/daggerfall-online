@@ -27,7 +27,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { gateHash } from './gate/gateLaw.js';   // the one mix every clock-law rolls with
 import { regionOk } from './nodeLaw.js';
-import { mainSourceOres } from './regionalNodes.js';
+import { mainSourceOres, REGIONAL_DEFAULTS } from './regionalNodes.js';
 import { CLIMATES } from '../formats/mapsTables.js';
 import { MARKS_FAUCETS } from './marksLaw.js';
 import { watchPixelOk } from './watchReceipt.js';   // AUDIT ETHER-OW C2-1: a site the Watch can vouch for
@@ -85,10 +85,10 @@ export function motherlodeTimes(day, k) {
   const opensAt = day * 86400 + k * MOTHERLODE_THIRD_S + Math.floor((unit(day, k, 1) * MOTHERLODE_RISE_SPREAD_S) / 60) * 60;
   return { opensAt, closesAt: opensAt + MOTHERLODE_OPEN_S };
 }
-/** A Motherlode's ore: the tier-6 ore its region is a main source of (regionalNodes.js), else one of the three by the
- *  day's roll. */
-export function motherlodeOre(day, k, region) {
-  const home = region == null ? undefined : mainSourceOres(region).find((ore) => MOTHERLODE_ORES.includes(ore));
+/** A Motherlode's ore: the tier-6 ore its region is a main source of in `tables` (regionalNodes.js), else one of the
+ *  three by the day's roll. */
+export function motherlodeOre(day, k, region, tables = REGIONAL_DEFAULTS) {
+  const home = region == null ? undefined : mainSourceOres(region, tables).find((ore) => MOTHERLODE_ORES.includes(ore));
   if (home) return home;
   return MOTHERLODE_ORES[Math.min(MOTHERLODE_ORES.length - 1, Math.floor(unit(day, k, 2) * MOTHERLODE_ORES.length))];
 }
@@ -102,15 +102,16 @@ const lodeGroundOk = (pixel) => !!pixel && watchPixelOk(pixel.x, pixel.y) && MOT
 /**
  * One of `day`'s Motherlodes from its place in the day and its pixel's ground: its key, its ore and its times added.
  * @param {number} day @param {{ k: number, x: number, y: number, climate: number, region: number }} site
+ * @param {import('./regionalNodes.js').RegionalTables} [tables] the tables in force at the day's start
  */
-export const motherlodeSiteOf = (day, { k, x, y, climate, region }) => ({
+export const motherlodeSiteOf = (day, { k, x, y, climate, region }, tables = REGIONAL_DEFAULTS) => ({
   k,
   key: motherlodeKey(day, k),
   x,
   y,
   climate,
   region,
-  material: motherlodeOre(day, k, region),
+  material: motherlodeOre(day, k, region, tables),
   ...motherlodeTimes(day, k),
 });
 

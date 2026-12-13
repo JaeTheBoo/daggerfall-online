@@ -39,8 +39,8 @@
   {
     "name": "PINESHARE-pine-before-rare",
     "file": "src/net/nodeLaw.js",
-    "old": "  const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region }) : null;\n  if (found) return { slot, u, v, tier: found.tier, material: found.material, rare: true };\n  if (needsPine(table) && unit('tree', x, y, seed, slot, 6) < PINE_SHARE) return { slot, u, v, tier: 1, material: PINE_WOOD, rare: false };\n",
-    "new": "  if (needsPine(table) && unit('tree', x, y, seed, slot, 6) < PINE_SHARE) return { slot, u, v, tier: 1, material: PINE_WOOD, rare: false };\n  const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region }) : null;\n  if (found) return { slot, u, v, tier: found.tier, material: found.material, rare: true };\n",
+    "old": "  const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region, tables }) : null;\n  if (found) return { slot, u, v, tier: found.tier, material: found.material, rare: true };\n  if (needsPine(table) && unit('tree', x, y, seed, slot, 6) < PINE_SHARE) return { slot, u, v, tier: 1, material: PINE_WOOD, rare: false };\n",
+    "new": "  if (needsPine(table) && unit('tree', x, y, seed, slot, 6) < PINE_SHARE) return { slot, u, v, tier: 1, material: PINE_WOOD, rare: false };\n  const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region, tables }) : null;\n  if (found) return { slot, u, v, tier: found.tier, material: found.material, rare: true };\n",
     "tests": [
       "test/net/pineshare.test.js"
     ]

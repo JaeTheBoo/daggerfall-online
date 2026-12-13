@@ -50,10 +50,11 @@ export const plainRenderer = () => ({ createBillboardBatch: (a, r, size, centers
 
 /** A host over one flat Woodlands pixel with its veins, patches and trees, its book a real one whose door's harvest
  *  answers when released, and an ear with the sounds on over a bus of its own.
- *  @param {{ answer?: ((b: any) => any)|null, feel?: any, renderer?: any, extra?: object, ranks?: Record<string, number>, px?: number }} [o]
+ *  @param {{ answer?: ((b: any) => any)|null, feel?: any, renderer?: any, extra?: object, ranks?: Record<string, number>, px?: number, tables?: (() => any)|null }} [o]
  *  `extra` - more of the host's own deps (a dungeon's `activeDungeon`, the chunks' `rand`); `ranks` - a profession's rank
- *  (its XP the rank's own, 10 n^2), 0 where none is named; `px` - the pixel's column on row 150, PX where none is named */
-export async function rig({ answer = null, feel = undefined, renderer = plainRenderer(), extra = {}, ranks = {}, px = PX } = {}) {
+ *  (its XP the rank's own, 10 n^2), 0 where none is named; `px` - the pixel's column on row 150, PX where none is named;
+ *  `tables` - the door's answer to each ask for the regional tables' versions, an older service's refusal where none */
+export async function rig({ answer = null, feel = undefined, renderer = plainRenderer(), extra = {}, ranks = {}, px = PX, tables = null } = {}) {
   setForagingHost({ world: () => OUTDOORS });
   const day = utcDayOfMs(NOON * 1000);
   const samples = new Float32Array(HEIGHTMAP_DIMENSION * HEIGHTMAP_DIMENSION).fill(0.25), tilemap = new Uint8Array(128 * 128).fill(2);
@@ -67,6 +68,7 @@ export async function rig({ answer = null, feel = undefined, renderer = plainRen
     account: () => 'acct-1',
     state: async () => ({ ok: true, data: { day, character: 'c1', tracks: ['mining', 'logging', 'herbalism'].map((profession) => ({ profession, xp: 10 * (ranks[profession] ?? 0) ** 2, rank: ranks[profession] ?? 0, specs: { 50: null, 100: null } })), today: {}, taken: [], stores: [], caps: { stores: 5000 } } }),
     pixels: async (c, px) => ({ ok: true, data: { pixels: px.map(([x, y]) => ({ x, y, state: 'none' })), dungeons: [] } }),
+    tables: async () => (tables ? tables() : { ok: false, error: 'not-found' }),
     harvest: (b) => new Promise((res) => gate.answers.push((r) => res(r ?? answer?.(b) ?? { ok: true, data: { node: b.node, kind: b.kind, material: 'metal:iron', qty: 3, xp: 22, track: { profession: 'mining', xp: 22, rank: 0 }, today: 1 } }))),
   };
   const clock = { ms: NOON * 1000 };

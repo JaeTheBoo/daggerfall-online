@@ -20,8 +20,8 @@
   {
     "name": "WWC1-the-rare-ores-unread",
     "file": "src/net/nodeLaw.js",
-    "old": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed }) : null;",
-    "new": "const found = regionalFind('vein', { x, y, seed, slot, climate, region, surveyed });",
+    "old": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables }) : null;",
+    "new": "const found = regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables });",
     "tests": [
       "test/world/worldWide/wwc1_ground.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "WWC1-the-rare-woods-unread",
     "file": "src/net/nodeLaw.js",
-    "old": "const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region }) : null;",
-    "new": "const found = regionalFind('tree', { x, y, seed, slot, climate, region });",
+    "old": "const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region, tables }) : null;",
+    "new": "const found = regionalFind('tree', { x, y, seed, slot, climate, region, tables });",
     "tests": [
       "test/net/prof4_law.test.js",
       "test/world/worldWide/wwc1_ground.test.js"

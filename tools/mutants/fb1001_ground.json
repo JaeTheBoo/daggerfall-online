@@ -20,7 +20,7 @@
   {
     "name": "GROUND-READ-the-pixel-stood-at-its-least",
     "file": "src/scenes/gatherHost.js",
-    "old": "...rolled, info, confirmed: true, specs, book, near:",
+    "old": "...rolled, tables, info, confirmed: true, specs, book, near:",
     "new": "...rolled, info, confirmed: false, specs, book, near:",
     "tests": [
       "test/net/fb1001_ground.test.js"

@@ -30,8 +30,8 @@
   {
     "name": "PROF4-rare-wood-unconfirmed",
     "file": "src/net/nodeLaw.js",
-    "old": "const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region }) : null;",
-    "new": "const found = regionalFind('tree', { x, y, seed, slot, climate, region });",
+    "old": "const found = confirmed ? regionalFind('tree', { x, y, seed, slot, climate, region, tables }) : null;",
+    "new": "const found = regionalFind('tree', { x, y, seed, slot, climate, region, tables });",
     "tests": [
       "test/net/prof4_law.test.js"
     ]
@@ -408,8 +408,8 @@
   {
     "name": "PROF4-writ-rare-unconfirmed",
     "file": "src/net/nodeLaw.js",
-    "old": "      if (read) for (const draw of regionalDraws('tree', p.climate, region)) keys.add(draw.material);",
-    "new": "      for (const draw of regionalDraws('tree', p.climate, region)) keys.add(draw.material);",
+    "old": "      if (read) for (const draw of regionalDraws('tree', p.climate, region, false, tables)) keys.add(draw.material);",
+    "new": "      for (const draw of regionalDraws('tree', p.climate, region, false, tables)) keys.add(draw.material);",
     "tests": [
       "test/net/prof4_law.test.js"
     ]

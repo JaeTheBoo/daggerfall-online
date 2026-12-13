@@ -69,6 +69,7 @@ import { t } from '../systems/textManager.js';   // L10N4: the Stores' words in 
 import { noteAct } from '../systems/questlines/qlActs.js';   // QL11: the features' acts, heard by the running quests
 import { turnedDayOf } from './dayTurn.js';   // DAY-TURN: a page's day turns at its own moment past midnight
 import { madeAnswered } from '../systems/madeWords.js';   // a professions answer's made word, kept for the pack watch
+import { createRegionalBook } from './regionalBook.js';
 
 /** Where this device keeps the acts whose answers did not come: { [account|character]: { harvests, withdrawals } }. */
 export const PROF_KEPT_KEY = 'prof1.kept';
@@ -422,6 +423,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
 
   const book = {
     state,
+    /** The regional tables' versions the nodes stand by (regionalBook.js). */
+    regional: createRegionalBook({ ask: () => ask(() => door.tables(character())), now }),
     /** Who asks a station's fee back when the service refused the work its voucher paid for. @param {((v: string, rs: string) => void) | null} fn */
     setStationRefund(fn) { stationRefund = typeof fn === 'function' ? fn : null; },
     /** The character's professions, from the service - on arrival online, at the UTC day's turn, and after a character

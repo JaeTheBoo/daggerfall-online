@@ -81,7 +81,7 @@ test('ORE-MAP: the card is the vein law\'s own - over every climate a vein stand
 test('ORE-MAP: the world host hands the held map the card online, off its own maps - and the gathering host stands every pixel\'s veins as read ground, whatever a witness said of it; the Mining page says where to look (mutants: the card offline; the stand on the witnesses\' word)', async () => {
   const w = hostText('src/scenes/world.js');
   assert.match(w, /      oreAt: profBook \? oreMapAt : null,/);
-  assert.match(w, /const oreMapAt = \(px, py\) => oreMapTip\(\{ climate: maps\.getClimateIndex\(px, py\), region: maps\.getRegionIndexAt\(px, py\) \}\);/, 'the ground\'s own climate and region, as the gathering host reads them');
+  assert.match(w, /const oreMapAt = \(px, py\) => oreMapTip\(\{ climate: maps\.getClimateIndex\(px, py\), region: maps\.getRegionIndexAt\(px, py\), tables: profBook\?\.regional\.tablesNow\(\) \}\);/, 'the ground\'s own climate and region, as the gathering host reads them');
   assert.match(w, /pixelInfo: \(x, y\) => \{ try \{ return \{ climate: maps\.getClimateIndex\(x, y\), region: maps\.getRegionIndexAt\(x, y\) \}; \}/, 'the same reads the veins stand by');
   assert.match(MINING_GROUND_LINE, /Point at ground on the world map to see its ores\.$/);
   const WOODS = CLIMATES.Woodlands, PX = 405, PY = 150, DAY = 20500;

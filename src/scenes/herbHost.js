@@ -62,8 +62,8 @@ export const PATCH_MARK = Object.freeze({ w: 2.2, h: 1.3 });
  * NODE-CLEAR: a patch inside a rock piece (`rocks`, the pixel's), where no look reaches it, stands nowhere.
  * VERGE1: with `verge` (world/road/roadVerge.js vergeClear), a patch whose glow ring reaches a road stands nowhere.
  * WW-C1: `region` - the pixel's, an herb-rich province's richness on confirmed ground (net/nodeLaw.js nodeSlots).
- * `seed`, `w` - the home's roll of the pixel (systems/spawnHome.js): its seed (the day's by default) and half hour.
- * @param {{ px: number, py: number, day: number, seed?: number, w?: number, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean,
+ * `seed`, `w`, `tables` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its tables.
+ * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean,
  *   samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][],
  *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array }} p
  */
@@ -73,6 +73,7 @@ export function standPatches({
   day,
   seed = day,
   w,
+  tables,
   climate,
   region = null,
   confirmed = false,
@@ -87,7 +88,7 @@ export function standPatches({
   const out = [];
   if (!HERB_TABLES[climate]) return out;
   const clear = verge ? (x, z) => verge(x, z, PATCH_MARK.w / 2) : null;
-  for (const p of herbPatches({ x: px, y: py, day, seed, climate, region, confirmed, seasonalEye })) {
+  for (const p of herbPatches({ x: px, y: py, day, seed, tables, climate, region, confirmed, seasonalEye })) {
     const tx = Math.min(WORLD_MAP_TILE_DIM - 1, Math.floor(p.u * WORLD_MAP_TILE_DIM));
     const ty = Math.min(WORLD_MAP_TILE_DIM - 1, Math.floor(p.v * WORLD_MAP_TILE_DIM));
     const base = natureStandsAt(samples, tilemap, locationRect, tx, ty, clear, beach); // AUDIT LANDFORMS II H2
@@ -218,7 +219,7 @@ export function herbKind({ book }) {
   return {
     id: 'herb',
     professions: Object.freeze(['herbalism']),
-    nodesOf({ px, py, day, seed, w, info, confirmed, specs, entry, near }) {
+    nodesOf({ px, py, day, seed, w, tables, info, confirmed, specs, entry, near }) {
       if (seed === null || !HERB_TABLES[info.climate]) return []; // no seed: the character's home rolled no patches here
       return standPatches({
         px,
@@ -226,6 +227,7 @@ export function herbKind({ book }) {
         day,
         seed,
         w,
+        tables,
         climate: info.climate,
         region: info.region,
         confirmed,

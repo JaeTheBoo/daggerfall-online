@@ -196,12 +196,12 @@ function nearestStone(samples, tilemap, locationRect, tx, ty, reach, rocks, clea
  * VERGE1: with `verge` (world/road/roadVerge.js vergeClear), a vein on the stone keeps its glow's half width (MINE_MARKS)
  * off the roads; a node at a rock piece's foot keeps the piece's own clearance (ROADS-CLEAR).
  * `surveyed` - a Surveyor's veins find the regional ores twice as often (net/nodeLaw.js vein).
- * `seed`, `w` - the home's roll of the pixel (systems/spawnHome.js): its seed (the day's by default) and half hour.
- * @param {{ px: number, py: number, day: number, seed?: number, w?: number, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean,
+ * `seed`, `w`, `tables` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its tables.
+ * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean,
  *   samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][], near?: number[][],
  *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array, fields?: boolean }} p
  */
-export function standMineNodes({ px, py, day, seed = day, w, climate, region = null, confirmed = false, surveyed = false, samples, tilemap, locationRect = null, rocks = [], near = [], verge = null, beach = null, fields = true }) {
+export function standMineNodes({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, surveyed = false, samples, tilemap, locationRect = null, rocks = [], near = [], verge = null, beach = null, fields = true }) {
   const out = [];
   const pieces = rocks ?? [];
   // ROCK-NEAR (FIELD BUGS 2026-10-09b): what no node may stand inside - this pixel's pieces and the ones its built
@@ -259,7 +259,7 @@ export function standMineNodes({ px, py, day, seed = day, w, climate, region = n
     stones.push({ key: nodeKey({ kind: 'boulder', x: px, y: py, day, slot: b.slot, w }), what: 'boulder', slot: b.slot, tier: b.tier, material: b.material, local, rock, lift: BOULDER_LIFT });
   }
   if (VEIN_TABLES[climate]) {
-    for (const v of veins({ x: px, y: py, day, seed, climate, region, confirmed, surveyed })) {
+    for (const v of veins({ x: px, y: py, day, seed, tables, climate, region, confirmed, surveyed })) {
       const x = v.u * TERRAIN_SIZE, z = v.v * TERRAIN_SIZE;
       const claimed = claim(x, z);
       const rock = claimed?.rock ?? null;
@@ -448,7 +448,7 @@ export function mineKind({ book, lodes = null, marks = null }) {
   return {
     id: 'mine',
     professions: Object.freeze(['mining']),
-    nodesOf({ px, py, day, seed, w, info, confirmed, specs, entry, near }) {
+    nodesOf({ px, py, day, seed, w, tables, info, confirmed, specs, entry, near }) {
       const stone = {
         samples: entry.samples, tilemap: entry.tilemap, locationRect: entry.locationRect ?? entry.wodSite ?? null, rocks: entry.rocks ?? [],   // AUDIT 29 C8
         near: near ?? [],   // ROCK-NEAR: the neighbours' pieces reaching in
@@ -458,7 +458,7 @@ export function mineKind({ book, lodes = null, marks = null }) {
       const surveyed = specs?.('mining')?.[100] === SURVEYOR;   // a Surveyor's veins find the rare ores twice as often
       const fields = inBay(px, py);   // STONE-HEAPS: the rock fields stand on the Bay alone (pixelBuild.js TAMRIEL2)
       // no seed: the character's home rolled no veins or boulders here, and a Motherlode stands all the same
-      const nodes = seed === null ? [] : standMineNodes({ px, py, day, seed, w, climate: info.climate, region: info.region, confirmed, surveyed, fields, ...stone });
+      const nodes = seed === null ? [] : standMineNodes({ px, py, day, seed, w, tables, climate: info.climate, region: info.region, confirmed, surveyed, fields, ...stone });
       // PROF2b: a Motherlode standing on this pixel, clear of its veins and boulders
       const here = lodes?.standingOn?.(px, py) ?? [];
       return here.length ? [...nodes, ...standMotherlodes({ lodes: here, ...stone, taken: nodes.map((n) => n.local) })] : nodes;

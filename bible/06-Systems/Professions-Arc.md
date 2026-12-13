@@ -44,14 +44,24 @@ the dungeon's id names (`server-account/src/pixelGround.js` `judgedDungeon`), an
 whole deep table, a woodland dungeon's Moonstone with the rest. Any other dungeon vein is not refused. It draws the
 table without its climate's own ore, and counts toward an account's four such veins a day (`DEEP_UNCONFIRMED_PER_DAY`).
 
-**Rates.** Each climate's base table holds its tier 1-4 materials in every region, drawn by the tier weights 40 : 25 :
-15 : 10, with Gold at half its tier's weight (`src/net/nodeLaw.js`). The rare ores and woods are regional
-(`src/net/regionalNodes.js`). A node rolls its region's first, highest tier first: 1 in 10 for tier 4, 1 in 20 for
-tier 5 and 1 in 40 for tier 6 at a main source, half that at a lesser one. A node that misses takes the base table.
+**Rates.** Each climate's base table holds its tier 1-4 materials everywhere, drawn by the tier weights 40 : 25 : 15 :
+10, with Gold at half its tier's weight (`src/net/nodeLaw.js`). The rare ores and woods are regional
+(`src/net/regionalNodes.js`). A node rolls its region's first, highest tier first: by default 1 in 10 for tier 4, 1 in
+20 for tier 5 and 1 in 40 for tier 6 at a main source, half that at a lesser one. A node that misses takes the base
+table.
 The homes follow lore: Ebony in Morrowind, Orichalcum at Wayrest, Mithril in the Dragontail Mountains, Moonstone in
 Sumurset Isle and Elsweyr. A Surveyor's own veins roll them twice as often. Each tier 3 herb grows only in its homes,
 in 1 patch in 6. A province rich in a node kind stands more of it; Cyrodiil stands its climate's counts
 (`src/net/provinceNodes.js`).
+
+**The regional tables' versions.** Other regional tables can be saved in the database: the tiers' chances, the
+Surveyor's raise, the home herbs' chance, and each material's and herb's climates and homes
+(`server-account/src/gatherTables.js`, table `gather_tables`). Each save is a numbered version and a row of the change
+log. It comes in force at the first half hour that starts 5 minutes or more after the save
+(`src/net/regionalVersions.js`). A roll draws by the version in force when its half hour began, so a change reaches a
+pixel at its next roll. A node of the day's, a region's Court writs and the day's Motherlodes draw by the version in
+force at the day's start. With no version saved, the code's own tables stand. The page asks for the versions at
+`/v1/prof/tables` and stands its pixels again when they change (`src/net/regionalBook.js`).
 
 **The acts.** Every harvest is played, and a clean act yields and pays more within a fixed bound:
 
@@ -250,6 +260,8 @@ This is a departure.
   `server-account/src/pixelGround.js` - the ground the judge reads for a harvest, a pixel's and a dungeon's
 - `src/net/realm/spawnLaw.js`, `server/src/homeSpawns.js`, `src/systems/spawnHome.js`,
   `server-account/src/harvestSpawns.js` - a character's own nodes: the home's rolls, the page's list, the voucher
+- `src/net/regionalVersions.js`, `src/net/regionalBook.js`, `server-account/src/gatherTables.js` - the regional tables'
+  versions: when each is in force, the page's copy, the service's store
 - `server-account/src/professions.js`, `server-account/src/market.js`, `server-account/src/marks.js` - the service
 - `src/net/stationLaw.js`, `server/src/stationActs.js`, `server-account/src/stationVouchers.js`,
   `src/scenes/stationFeeHost.js` - a station's fee, its voucher and its refund
@@ -270,6 +282,8 @@ This is a departure.
   `test/server/gameserver_dungeonground.test.js` - the judge's ground at a harvest, a pixel's and a dungeon's
 - `test/net/spawnlaw.test.js`, `test/server/home_spawns.test.js`, `test/server/harvest_spawns.test.js` - the rolls'
   law, the home's rolls and vouchers, the service's check
+- `test/net/regionalversions.test.js`, `test/net/regionalbook.test.js`, `test/server/gather_tables.test.js` - the saved
+  tables and their versions, the page's book, the service's store and what draws by it
 
 ## Open
 

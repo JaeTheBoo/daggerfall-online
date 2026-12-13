@@ -21,8 +21,8 @@
   {
     "name": "ORE-MAP-c-a-main-source-off-its-climate",
     "file": "src/ui/oreMapTip.js",
-    "old": "const mainSource = mainSourceOres(at).filter((ore) => rare.includes(ore));",
-    "new": "const mainSource = mainSourceOres(at);",
+    "old": "const mainSource = mainSourceOres(at, tables).filter((ore) => rare.includes(ore));",
+    "new": "const mainSource = mainSourceOres(at, tables);",
     "tests": [
       "test/ui/fb1011_oremap.test.js"
     ]

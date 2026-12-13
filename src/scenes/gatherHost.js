@@ -80,6 +80,8 @@ import { createGatherEar } from '../systems/gatherSounds.js';   // GATHER-FEEL: 
 import { gatherBlowFeel, landedBlow, chunksFor, shedChunks, stepChunk, chunkSink, chunkBox, VEIN_CHUNKS } from '../systems/gatherBlow.js';   // GATHER-FEEL II: what a landed blow does besides its sound
 import { setBatchCrack, crackSeedOf } from '../systems/veinCrack.js';   // VEIN-CRACKS: a worked vein's cracks, on its own batch
 import { spawnsTold, spawnRollAt, onSpawnsChanged, askSpawnsAgain, spawnVoucherFor } from '../systems/spawnHome.js';   // the character's own nodes, as its home rolls them
+import { rollStartMs } from '../net/regionalVersions.js';
+import { REGIONAL_DEFAULTS } from '../net/regionalNodes.js';
 import { createGatherPose } from '../net/peer/peerGather.js';   // PEER-ACTS: the act and its beats, on the pose the others draw
 
 /** A node answers E within DFU's activation distance, and within this many degrees of the look. */
@@ -599,8 +601,10 @@ export function createGatherHost(deps) {
     const roll = spawnsTold() ? spawnRollAt(entry.px, entry.py) : null;
     const todays = roll?.d === day ? roll : null;
     const rolled = !spawnsTold() ? { seed: day } : todays ? { seed: todays.seed, w: todays.w } : { seed: null };
+    // by the regional tables in force when the roll's half hour began; a book that keeps no versions, the code's own
+    const tables = book.regional ? book.regional.tablesAt(rollStartMs(day, rolled.w)) : REGIONAL_DEFAULTS;
     // the game server reads every pixel's ground, so each one stands its whole law (net/nodeLaw.js)
-    const ctx = { entry, px: entry.px, py: entry.py, day, ...rolled, info, confirmed: true, specs, book, near: nearRocks(entry) };   // ROCK-NEAR
+    const ctx = { entry, px: entry.px, py: entry.py, day, ...rolled, tables, info, confirmed: true, specs, book, near: nearRocks(entry) };   // ROCK-NEAR
     rec.nodes = kinds.flatMap((k) => k.nodesOf(ctx).map((n) => ({ ...n, kind: k.id })));
     // SETTLE-STAND (FIELD BUGS 2026-10-01): a node of the ground on a settlement's ground is never worked there - its act
     // refuses it, and SETTLE-SAID's prompt said why - so it stands nowhere: no picture, no glow, no compass mark
@@ -693,6 +697,8 @@ export function createGatherHost(deps) {
     if (pixels.includes('*')) { for (const entry of deps.built().values()) stand(entry); return; }
     for (const key of pixels) { const entry = deps.built().get(key); if (entry) stand(entry); }
   });
+  // every pixel stands again when the regional tables' versions change
+  const unhearTables = book.regional?.onChanged(restandAll) ?? (() => {});
   /** A node's place stood again: its pixel's, or the dungeon's. */
   const restandOf = (a) => (a.dungeon ? standDungeon() : restandAt(a.px, a.py));
   /** AUDIT 29 C4: the same, by the node's key alone (a kept harvest answered through the pump). */
@@ -1498,6 +1504,6 @@ export function createGatherHost(deps) {
       return out;
     },
     /** The page's teardown. */
-    dispose() { unhearSpawns(); this.leaveDungeon(); for (const s of stood.values()) unstand(s.entry); for (const bu of bursts) dropBurst(bu); bursts = []; cracks.clear(); crackBatches.clear(); worked = null; if (act) letGo(act); for (const sw of swings) letGo(sw); follow = null; swings = []; stood.clear(); standGen.clear(); act = null; syncPointer(); hud.dispose(); },   // GATHER-FEEL: the ear's beats, the hand and the landings let go; VEIN-CRACKS: the chunks, the cracks
+    dispose() { unhearSpawns(); unhearTables(); this.leaveDungeon(); for (const s of stood.values()) unstand(s.entry); for (const bu of bursts) dropBurst(bu); bursts = []; cracks.clear(); crackBatches.clear(); worked = null; if (act) letGo(act); for (const sw of swings) letGo(sw); follow = null; swings = []; stood.clear(); standGen.clear(); act = null; syncPointer(); hud.dispose(); },   // GATHER-FEEL: the ear's beats, the hand and the landings let go; VEIN-CRACKS: the chunks, the cracks
   };
 }

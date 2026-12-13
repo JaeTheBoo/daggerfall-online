@@ -340,7 +340,7 @@ test('MINE-PERKS the Surveyor\'s ore card is everyone\'s: the card takes the gro
   const WAYREST = 23;
   assert.deepEqual(oreMapTip({ climate: C.Mountain, region: WAYREST, surveyed: true }), oreMapTip({ climate: C.Mountain, region: WAYREST }));
   const w = read('src/scenes/world.js');
-  assert.match(w, /const oreMapAt = \(px, py\) => oreMapTip\(\{ climate: maps\.getClimateIndex\(px, py\), region: maps\.getRegionIndexAt\(px, py\) \}\);/);
+  assert.match(w, /const oreMapAt = \(px, py\) => oreMapTip\(\{ climate: maps\.getClimateIndex\(px, py\), region: maps\.getRegionIndexAt\(px, py\), tables: profBook\?\.regional\.tablesNow\(\) \}\);/);
   assert.doesNotMatch(w, /SURVEYOR/);
 });
 

@@ -87,12 +87,12 @@ export const axeHandFrame = (swing) => (swing > 0 ? { state: 'StrikeDownRight', 
  * (FOREST.woods and over) where the pixel has any. DFU's scatter carries no `wood`: any flat of it may be taken.
  * WW-C1: `region` - the pixel's, a forest province's richness on confirmed ground (net/nodeLaw.js nodeSlots). AUDIT TESA II
  * J5: `jungle` - a jungle zone's pixel past the Bay (gatherHost.js withJungleWord), the jungle's trees on confirmed ground.
- * `seed`, `w` - the home's roll of the pixel (systems/spawnHome.js): its seed (the day's by default) and half hour.
- * @param {{ px: number, py: number, day: number, seed?: number, w?: number, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean,
+ * `seed`, `w`, `tables` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its tables.
+ * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean,
  *   forest?: { trees: Array<{ id: number, group: string, i: number, x: number, y: number, z: number, wood?: number }> }|null,
  *   rocks?: number[][] }} p
  */
-export function standTrees({ px, py, day, seed = day, w, climate, region = null, confirmed = false, jungle = false, forest = null, rocks = [] }) {
+export function standTrees({ px, py, day, seed = day, w, tables, climate, region = null, confirmed = false, jungle = false, forest = null, rocks = [] }) {
   const out = [];
   const all = forest?.trees ?? [];
   if (!WOOD_TABLES[climate] || !all.length) return out;
@@ -101,7 +101,7 @@ export function standTrees({ px, py, day, seed = day, w, climate, region = null,
   // flat, not once a flat a tree (JUNGLE-WOODS: the jungle's 48 trees a day over its ~5,400 tree flats)
   const flats = (woods.length ? woods : all).filter((f) => !insideRocks(rocks, f.x, f.z));
   const claimed = new Set();
-  for (const t of trees({ x: px, y: py, day, seed, climate, region, confirmed, jungle })) {   // AUDIT TESA II J5: the jungle's past the Bay, on its confirmed word
+  for (const t of trees({ x: px, y: py, day, seed, tables, climate, region, confirmed, jungle })) {   // AUDIT TESA II J5: the jungle's past the Bay, on its confirmed word
     const lx = t.u * TERRAIN_SIZE, lz = t.v * TERRAIN_SIZE;
     let best = null, bestD = Infinity;
     for (const f of flats) {
@@ -189,9 +189,9 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
   return {
     id: 'tree',
     professions: Object.freeze(['logging']),
-    nodesOf({ px, py, day, seed, w, info, confirmed, entry, near }) {
+    nodesOf({ px, py, day, seed, w, tables, info, confirmed, entry, near }) {
       if (seed === null) return [];   // the character's home rolled no trees here: the forest stands whole
-      return standTrees({ px, py, day, seed, w, climate: info.climate, region: info.region, confirmed, jungle: info.jungle === true, forest: entry.forest ?? null, rocks: [...(entry.rocks ?? []), ...(near ?? [])] });   // NODE-CLEAR; ROCK-NEAR; AUDIT TESA II J5
+      return standTrees({ px, py, day, seed, w, tables, climate: info.climate, region: info.region, confirmed, jungle: info.jungle === true, forest: entry.forest ?? null, rocks: [...(entry.rocks ?? []), ...(near ?? [])] });   // NODE-CLEAR; ROCK-NEAR; AUDIT TESA II J5
     },
     /** A standing tree is the forest's own flat: the node adds none. */
     flatsOf: () => [],
