@@ -24,6 +24,7 @@ import {
   classSpecials,
   parseCareerData,
   secondaryListFor,
+  mageryUnbacked,
 } from '../../systems/specialAdvantages.js';
 import {
   STAT_KEYS_ORDER,
@@ -93,7 +94,8 @@ function multiplierOk(saved, hitPoints, picks) {
 
 /**
  * Whether a career is one the class builder makes: a name, 4 to 30 hit points a level, twelve skills, eight
- * attributes of 10 to 75, flags and a multiplier the picks it reads back give, and the index its skills pick. The
+ * attributes of 10 to 75, flags and a multiplier the picks it reads back give, no magery disadvantage without Increased
+ * Magery, and the index its skills pick. The
  * attributes need not sum to 400: the builder's hidden pool reset (Ctrl-U) lets a class out with points kept back or
  * overspent.
  * @param {Record<string, any>} career @param {number} index
@@ -112,6 +114,7 @@ function customOk(career, index) {
   }
   const skills = [...career.primarySkills, ...career.majorSkills, ...career.minorSkills];
   const picks = classSpecials(career);
+  if (mageryUnbacked(picks)) return false;
   const built = parseCareerData(buildCustomCareer({ name, hp: hitPoints, skills, stats }), picks);
   built.advancementMultiplier = career.advancementMultiplier;
   if (canonical(built) !== canonical(career) || !multiplierOk(career.advancementMultiplier, hitPoints, picks))

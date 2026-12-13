@@ -588,6 +588,6 @@ test('VULKAN-BLANK and GPU-BACKEND-LAUNCHER by source: the box is owned by its w
   assert.match(set, /const backend = arg === 'vulkan' \? 'vulkan' : 'default';/, 'only a real "vulkan" turns it on');
   assert.match(set, /\{ type: 'backend-chosen', backend \} : \{ type: 'backend-refused' \}/, 'a refused write redraws the box as it was, and says so');
   const restart = main.slice(main.indexOf('function restartFromLauncher('), main.indexOf('/** DA10: Reinstall'));
-  assert.match(restart, /if \(!launcher \|\| !viewOf\(launcher\.state\)\.options\.graphics\?\.restart\) return;\n  if \(updateReady\?\.swap\) \{ quitForSwap\(\); return; \}\n  app\.relaunch\(\{ args: restartArgs\(process\.argv\) \}\);\n  app\.quit\(\);/,
+  assert.match(restart, /if \(!launcher \|\| !viewOf\(launcher\.state\)\.options\.graphics\?\.restart\) return;\n  if \(updateReady\?\.swap\) \{ quitForSwap\(\); return; \}\n  relaunchApp\(app, restartArgs\(process\.argv\)\);\n  app\.quit\(\);/,
     'only while the view offers it; a staged swap restarts by its own quit');
 });
