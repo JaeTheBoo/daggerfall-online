@@ -504,7 +504,7 @@ import { frameInterval, lastBusy, lendFrame, framesBegun } from '../systems/fram
 import { arrivalClampMinutes, playerTravelPosition, travelDays, setSeaTide } from '../systems/travel/travel.js';   // F-slice; F114: the ship-aware travel origin; SHIP-SAIL: the passage's days, as the map counts them
 import { TIDE_EFFECTS } from '../net/tideLaw.js';   // SEASON1 part two: a Storm Season's sea (Seats-Arc 9.3)
 import { hallOfRecordsWindow } from '../ui/hallOfRecords.js';   // SEASON1 part three: a seat's Chronicle as a book (Seats-Arc 9.2)
-import { hasSpecialAbility, SPECIAL_ABILITY } from '../systems/rest/rest.js';   // F-slice: the NoRegen restore gate
+import { restMagickaCeiling } from '../systems/rest/rest.js';   // the magicka a rest brings, a no-regen career's under its max
 import { buildingCompassDirection, directionHintString } from '../systems/talk/talk.js';   // wave 26: %di's remote arm + the region-faction search; the LOCAL arm beside it; SPAWNED-DUNGEONS2b: the same eight-word compass
 import { seasonValue, MINUTES_PER_DAY, dateFromClassicMinutes, dateTimeString, midDateTimeString } from '../systems/gameDate.js';   // AUDIT 23 (wts-1); Q4-v: the notebook's header shapes
 import { regionPriceAdjustment, worldPriceTiltOf, TRANSPORT_HORSE, TRANSPORT_SMALL_CART } from '../systems/shopStock.js';   // Q4-v: CreateGold's regional term (the shops' own producer); U41: Items.Contains(Transportation, ...)
@@ -14088,7 +14088,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         if (boat) csaAboard.board(boat, CSA_ABOARD_GRACE);
       }
       hccPostDue = false; hccRuntimeOn()?.handlePostFastTravel();
-      // cautious arrival heals in full; magicka honors NoRegenSpellPoints
+      // cautious arrival heals in full; magicka as a rest brings it (restMagickaCeiling)
       // AUDIT WORLD5 C14: the heal is the trip's NIGHTS - DFU's cautious traveller arrives rested because the days
       // passed. LIVED1: online they pass too - on the character's own clock (the advance below), with every cost the
       // days carry (effects run out, the needs, the curses, a room and a loan run on) - so the heal is paid for again,
@@ -14096,9 +14096,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       if (opts.speedCautious) {
         playerEntity.health = playerEntity.maxHealth;
         playerEntity.fatigue = maxFatigue(playerEntity);
-        if (!hasSpecialAbility(playerEntity.career, SPECIAL_ABILITY.NoRegenSpellPoints)) {
-          playerEntity.magicka = playerEntity.maxMagicka;
-        }
+        playerEntity.magicka = Math.max(playerEntity.magicka ?? 0, restMagickaCeiling(playerEntity));
       }
       // RaiseTime through the ONE clock: the U24 advance runs the same
       // tick, so magic rounds and disease days catch up inside the jump.
@@ -14148,7 +14146,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         // and 6pm regardless of travel type"). The two are separately
         // sourced - the racial arm off the compound race, the career
         // arm off the class's own CFG bit (the burn read both until
-        // VAMP-DAY left it the career's: passiveSpecials.js:"sinks?.hurt?.(SUN_DAMAGE_AMOUNT)").
+        // VAMP-DAY left it the career's: passiveSpecials.js:"sinks?.hurt?.(sunBurnAmount(entity))").
         // VAMP-HOOD: the racial arm asks the hood (vampirism.js
         // racialSunAverse), so a hooded vampire lands in the day it
         // travelled into; HOOD-CAREER: and so does the career's arm
@@ -26784,9 +26782,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // instance (mine, or my party leader's), and public or an instance at a building a quest of mine names; built once, asked
   // by the modes host - a player's door its popup, every other way in its rule (scenes/instanceDoor.js). The room's key reads what the place was entered as
   const seatHalls = createSeatHallHost({ seatHere, guild: () => guildBook?.guild ?? null });   // HOST-SPLIT (DOMAIN2): a seat's halls, out of this scope
-  const instanceDoor = createInstanceDoor({ online: () => onlineOn, instanceOk: () => !!(online?.instanceOk || chatLinks?.get('world')?.instanceOk), layoutOk: () => !!(online?.layoutInstanceOk || chatLinks?.get('world')?.layoutInstanceOk), account: () => social?.acct ?? null, leader: () => social?.party?.leader ?? null, character: () => realmSession?.id ?? null,
+  const instanceDoor = createInstanceDoor({ online: () => onlineOn, instanceOk: () => !!(online?.instanceOk || chatLinks?.get('world')?.instanceOk), layoutOk: () => !!(online?.layoutInstanceOk || chatLinks?.get('world')?.layoutInstanceOk), hallOk: () => !!(online?.hallInstanceOk || chatLinks?.get('world')?.hallInstanceOk), account: () => social?.acct ?? null, leader: () => social?.party?.leader ?? null, character: () => realmSession?.id ?? null,
     castle: (site) => (online?.guildInstanceOk || chatLinks?.get('world')?.guildInstanceOk ? seatHalls.castleAt(site.mapId) : null),   // DOMAIN2: my guild's castle there, where the relay admits a guild (AUDIT DOMAINS R3: the world link's word too, as the instances' own)
-    members: () => social?.others() ?? [], questMachine: () => questBridge?.machine ?? null, openOverlay: (w, onClosed) => townTalk.pushOverlay(w, onClosed), say: (l) => townTalk.say(l), wild: () => seaVentures.openSeaAt(playerTravelPixel()) || !!cyrodiilTiers.hallHere(),   // `wild`: a hall keeps no instance - the relay's to refuse; SEA-VAULTS: nor the open sea
+    members: () => social?.others() ?? [], questMachine: () => questBridge?.machine ?? null, openOverlay: (w, onClosed) => townTalk.pushOverlay(w, onClosed), say: (l) => townTalk.say(l), wild: () => seaVentures.openSeaAt(playerTravelPixel()),   // the open sea keeps no instance; a Cyrodiil hall keeps one where `hallOk`
     startLair: (mapId) => starts.lairOpen(mapId),   // START-INSTANCE: a province start's dungeon, its commission still in it
     remains: () => legacyHost?.remainsWhere() ?? [] });   // HEIR-WHOLE: where the line's remains lie - a dungeon they lie in whole is the death quest's place
   // WITCH1 (bible/06-Systems/Witches-Festival.md): THE WITCHES' FESTIVAL IN THE STREETS (scenes/witchesHost.js) - the town

@@ -2,8 +2,8 @@
   {
     "name": "FB1001b-the-day-is-the-hours-again-the-defect",
     "file": "src/systems/vampirism.js",
-    "old": "(playerInSunlight(clockMinutes) ? (sunAverse ? -VAMPIRE_STAT_MOD : 0) : VAMPIRE_STAT_MOD)",
-    "new": "(isDayFromMinutes(clockMinutes) ? (sunAverse ? -VAMPIRE_STAT_MOD : 0) : VAMPIRE_STAT_MOD)",
+    "old": "(playerInSunlight(clockMinutes) ? (sunAverse ? -1 : 0) : 1)",
+    "new": "(isDayFromMinutes(clockMinutes) ? (sunAverse ? -1 : 0) : 1)",
     "tests": [
       "test/systems/fb1001b_vampsun.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "FB1001b-no-sun-reaches-the-street",
     "file": "src/systems/vampirism.js",
-    "old": "(playerInSunlight(clockMinutes) ? (sunAverse ? -VAMPIRE_STAT_MOD : 0) : VAMPIRE_STAT_MOD)",
-    "new": "(playerInSunlight(clockMinutes) ? (sunAverse ? VAMPIRE_STAT_MOD : 0) : VAMPIRE_STAT_MOD)",
+    "old": "(playerInSunlight(clockMinutes) ? (sunAverse ? -1 : 0) : 1)",
+    "new": "(playerInSunlight(clockMinutes) ? (sunAverse ? 1 : 0) : 1)",
     "tests": [
       "test/systems/fb1001b_vampsun.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "FB1001b-out-of-the-sun-is-merely-plain",
     "file": "src/systems/vampirism.js",
-    "old": "(playerInSunlight(clockMinutes) ? (sunAverse ? -VAMPIRE_STAT_MOD : 0) : VAMPIRE_STAT_MOD)",
-    "new": "(playerInSunlight(clockMinutes) ? (sunAverse ? -VAMPIRE_STAT_MOD : 0) : 0)",
+    "old": "(playerInSunlight(clockMinutes) ? (sunAverse ? -1 : 0) : 1)",
+    "new": "(playerInSunlight(clockMinutes) ? (sunAverse ? -1 : 0) : 0)",
     "tests": [
       "test/systems/fb1001b_vampsun.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "FB1001b-the-round-always-weak",
     "file": "src/systems/vampirism.js",
-    "old": "  const mod = vampireStatMod(skyMinutes, racialSunAverse(entity));",
-    "new": "  const mod = -VAMPIRE_STAT_MOD;",
+    "old": "  const sign = vampireStatSign(skyMinutes, racialSunAverse(entity));",
+    "new": "  const sign = -1;",
     "tests": [
       "test/systems/fb1001b_vampsun.test.js"
     ]

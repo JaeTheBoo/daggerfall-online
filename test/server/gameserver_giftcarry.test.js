@@ -17,15 +17,15 @@ import { createGameServer } from '../../game-server/src/gameServer.js';
 import { createLevelSource } from '../../game-server/src/levels.js';
 import { giftIdOf } from '../../game-server/src/actVerdict.js';
 import { stockSheet } from '../../game-server/src/character.js';
-import { REGENERATE_AMOUNT, REGENERATE_PER_ROUNDS } from '../../src/systems/passiveSpecials.js';
+import { regenerateAmount, REGENERATE_PER_ROUNDS } from '../../src/systems/passiveSpecials.js';
 import { REGENERATION_FLAGS } from '../../src/systems/specialAdvantages.js';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
 const HOURS = 180;
-/** What a session's three hours give a career that regenerates everywhere: a point every fourth round. */
-const GAIN = REGENERATE_AMOUNT * Math.floor(HOURS / REGENERATE_PER_ROUNDS);
+/** What a session's three hours give a 400-health career that regenerates everywhere: its share every fourth round. */
+const GAIN = regenerateAmount(400) * Math.floor(HOURS / REGENERATE_PER_ROUNDS);
 
 /** A room counting under enforce with no bank, a foe beside the origin so no rest pays. */
 function roomOf(key) {

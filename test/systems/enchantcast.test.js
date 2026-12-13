@@ -308,7 +308,8 @@ test('D9 held: a wearer who ABSORBS spells does not swallow their own held bundl
   const ring = item(T.CastWhenHeld, 7, { equipSlot: 9 });
   let hurt = 0;
   const sinks = { hurt: (n) => { hurt += n; } };
-  assignHeldSpell(rec, w, ring, { ctx: { sinks, rolls: () => 0.5 }, recast: true });
+  // dice under the career's absorb roll (absorption.js CAREER_ABSORB_CHANCE), so the bundle's type alone decides
+  assignHeldSpell(rec, w, ring, { ctx: { sinks, rolls: () => 0.49 }, recast: true });
   assert.equal(hurt, 6, 'the held bundle lands - a HeldMagicItem is never a Spell');
   assert.equal(w.magicka, 0, 'and the wearer is refunded nothing for it');
   assert.ok((w.activeEffects ?? []).some((a) => a.heldItem === ring),
@@ -318,7 +319,7 @@ test('D9 held: a wearer who ABSORBS spells does not swallow their own held bundl
   // absorber as a SPELL is swallowed - caster present, no heldItem.
   const t = absorber();
   let hit = 0;
-  const out = applySpell(rec, 5, t, { hurt: (n) => { hit += n; } }, () => 0.5, { entity: w }, {});
+  const out = applySpell(rec, 5, t, { hurt: (n) => { hit += n; } }, () => 0.49, { entity: w }, {});
   assert.equal(hit, 0, 'a Spell bundle takes the absorption gate');
   assert.ok((out.absorbed ?? 0) > 0, 'and its cost is credited back as spell points');
 });

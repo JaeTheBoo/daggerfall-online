@@ -262,7 +262,7 @@ test('INSTANCES every other way in (entryFor): NEVER a popup - a quest\'s place 
   assert.deepEqual(await door({ quest: false, instanceOk: false }).d.entryFor(d.dungeonSite(HOLD)), { instance: null, whole: false }, 'the Hold at an older relay: its public room (HOLD-ONCE refuses it)');
   assert.deepEqual(await door({ online: false }).d.entryFor(site), { instance: null, whole: false }, 'offline: DFU\'s');
   const zone = door({ wild: true });
-  assert.deepEqual(await zone.d.choose(site), { instance: null, whole: true }, 'the open zone: nothing keeps an instance (its dungeons sealed, its halls refused) - no popup ahead of the seal');
+  assert.deepEqual(await zone.d.choose(site), { instance: null, whole: true }, 'the open sea: nothing keeps an instance - no popup');
   assert.equal(zone.shown.length, 0);
   // recorded
   const word = instanceWord(mine.instance);
@@ -276,7 +276,7 @@ test('INSTANCES every other way in (entryFor): NEVER a popup - a quest\'s place 
   assert.deepEqual(await d.entryFor(site, {}), { instance: null, whole: false }, 'recorded public');
   assert.deepEqual(await d.entryFor(site, { whole: true }), { instance: null, whole: true }, 'recorded public, whole');
   const hall = { siteType: SITE_TYPES.Dungeon, mapId: Number(wdunRoomKey('210,99').slice(9)), buildingKey: 0, layout: null, isHold: false, home: false, name: '' };
-  assert.deepEqual(await d.entryFor(hall, { ins: word, staff: true }), { instance: null, whole: true }, 'a zone hall keeps none (the relay refuses one)');
+  assert.deepEqual(await d.entryFor(hall, { ins: word, staff: true }), { instance: null, whole: true }, 'a Cyrodiil hall keeps none at a relay that refuses its instance (no hallOk)');
 });
 
 test('QUEST-ELSEWHERE (FIELD BUGS 2026-10-16c, MD-Geist: "the Objective just did not want to spawn (I tried the dungeon in \'Public\' mode) even after \'Quest Repair\'"): a quest\'s dungeon the world lays smaller in public says so in the popup, before Public is chosen; a repair in that room says where its things are, never "nothing was missing" (mutants: relaid never read; the line never laid; the repair\'s word dropped)', async () => {
