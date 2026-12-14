@@ -299,7 +299,7 @@ test('WW3 the wiring: the world host stands the world\'s ports off the registry 
   assert.match(w, /_navalPortList = \[\.\.\.out\.values\(\)\];\n\s*return worldPorts\.withBay\(_navalPortList\);/);
   assert.match(w, /region: _questRegionIndex\(\), area: worldPorts\.seaAreaAt\(p\.x, p\.y\),/);
   assert.match(w, /return worldSerpentSite\(day, worldLanes, serpentLink\.toldAt\);/);   // PIN MOVED (WW7-12): every lane of the world, or the hub's word
-  assert.match(w, /portLanes: \(\) => \(_lanesReady && mapDict \? worldLanes\.all\(\) : null\) \}\);/);   // PIN MOVED (WW7-10): the world's lanes, a Bay port's the Bay's (townEconHost.js lanesAt)
+  assert.match(w, /portLanes: \(\) => \(_lanesReady && mapDict \? worldLanes\.all\(\) : null\), bayLanes: \(\) => \(_lanesReady && mapDict \? worldLanes\.bay\(\) : null\) \}\);/);   // PIN MOVED (WW7-10): the world's lanes, a Bay port's the Bay's (townEconHost.js lanesAt)
   assert.match(w, /if \(!onWorldSea\(px, py, tamrielLand\) \|\| maps\.getClimateIndex\(px, py\) !== CLIMATES\.Ocean\) return false;/);
   assert.match(w, /return onWorldSea\(px, py, tamrielLand\) && squareCornersAll\(tvWater, px, py\) && kernelSea\(x, z\);/);
   assert.match(src('src/scenes/naval/laneShips.js'), /classId: packet\.cls\.id,\n\s*region: packet\.region,\n\s*area: lane\.a\.area \?\? -1,/);

@@ -1,0 +1,142 @@
+[
+  {
+    "name": "FIRSTFRAME-lanes-share-unread",
+    "file": "src/scenes/naval/laneShips.js",
+    "old": "      if (!isFirstPiece) return now() - started >= LANE_MAKING_MS;",
+    "new": "      if (!isFirstPiece) return false;",
+    "tests": [
+      "test/systems/naval/laneships_making.test.js"
+    ],
+    "note": "the first list's pieces all made in one frame"
+  },
+  {
+    "name": "FIRSTFRAME-lanes-list-early",
+    "file": "src/scenes/naval/laneShips.js",
+    "old": "    if (!madeForList(stamp)) return;",
+    "new": "    madeForList(stamp);",
+    "tests": [
+      "test/systems/naval/laneships_making.test.js"
+    ],
+    "note": "the list handed over before its pieces stand"
+  },
+  {
+    "name": "FIRSTFRAME-lanes-walk-kept",
+    "file": "src/scenes/naval/laneShips.js",
+    "old": "    if (all !== pieces.list) {\n      pieces.list = all;\n      pieces.lane = 0;\n    }",
+    "new": "    pieces.list = all;",
+    "tests": [
+      "test/systems/naval/laneships_making.test.js"
+    ],
+    "note": "the walk keeps its place when the lanes move"
+  },
+  {
+    "name": "FIRSTFRAME-bay-port-world-lanes",
+    "file": "src/scenes/townEconHost.js",
+    "old": "  const bayLaneCounts = bayLanes ? laneCounter(bayLanes) : worldLaneCounts;",
+    "new": "  const bayLaneCounts = worldLaneCounts;",
+    "tests": [
+      "test/world/worldWide/ww7_cross.test.js"
+    ],
+    "note": "a Bay port's count makes the world's lanes"
+  },
+  {
+    "name": "FIRSTFRAME-far-port-bay-lanes",
+    "file": "src/scenes/townEconHost.js",
+    "old": "    (inBay(px, py) ? bayLaneCounts() : worldLaneCounts())",
+    "new": "    bayLaneCounts()",
+    "tests": [
+      "test/world/worldWide/ww7_cross.test.js"
+    ],
+    "note": "a port past the Bay counts the Bay's lanes"
+  },
+  {
+    "name": "FIRSTFRAME-hall-guard-out",
+    "file": "src/scenes/cyrodiilTiersHost.js",
+    "old": "    if (!wildHallMayStand(mask(), px, py)) return null; // far from the tiers: the day's picks are never read",
+    "new": "    if (!mask()) return null;",
+    "tests": [
+      "test/systems/wild/cyrodiiltiers.test.js"
+    ],
+    "note": "a pixel far from the tiers picks the day's halls"
+  },
+  {
+    "name": "FIRSTFRAME-hall-box-short",
+    "file": "src/systems/wild/wildDungeons.js",
+    "old": "    [right, bottom] = hallPixelOf(mask, box.x1, box.y1);",
+    "new": "    [right, bottom] = hallPixelOf(mask, box.x1 - 1, box.y1 - 1);",
+    "tests": [
+      "test/systems/wild/cyrodiiltiers.test.js"
+    ],
+    "note": "a hall on the far cells answered as none"
+  },
+  {
+    "name": "FIRSTFRAME-place-cycle-at-k",
+    "file": "src/systems/livingWorld/lives.js",
+    "old": "j >= 0 && j < k && (last == null",
+    "new": "j >= 0 && j <= k && (last == null",
+    "tests": [
+      "test/systems/livingWorld/placeat_dice.test.js"
+    ],
+    "note": "a turn in the cycle read as a death before it"
+  },
+  {
+    "name": "FIRSTFRAME-place-hands-dropped",
+    "file": "src/systems/livingWorld/lives.js",
+    "old": "turns?.slain, turns?.died, turns?.killed]",
+    "new": "turns?.slain]",
+    "tests": [
+      "test/systems/livingWorld/placeat_dice.test.js"
+    ],
+    "note": "a death at the player's side or the watch's unread"
+  },
+  {
+    "name": "FIRSTFRAME-place-spare-unread",
+    "file": "src/systems/livingWorld/lives.js",
+    "old": "[turns?.spared, turns?.fallen,",
+    "new": "[turns?.fallen,",
+    "tests": [
+      "test/systems/livingWorld/placeat_dice.test.js"
+    ],
+    "note": "a spared cycle read by its dice alone"
+  },
+  {
+    "name": "FIRSTFRAME-place-uncounted",
+    "file": "src/systems/livingWorld/lives.js",
+    "old": "if (turned.has(j)) return deathCounted(res, j, turns);",
+    "new": "if (turned.has(j)) return true;",
+    "tests": [
+      "test/systems/livingWorld/placeat_dice.test.js"
+    ],
+    "note": "a turn read as a death without the law's count"
+  },
+  {
+    "name": "FIRSTFRAME-place-dice-not-quiet",
+    "file": "src/systems/livingWorld/lives.js",
+    "old": "for (let i = j - VACANT_CYCLES; i < j; i++) if (fateAt(i)) return false;",
+    "new": "",
+    "tests": [
+      "test/systems/livingWorld/placeat_dice.test.js"
+    ],
+    "note": "a dice death soon after another counted"
+  },
+  {
+    "name": "FIRSTFRAME-place-dice-blind-to-turns",
+    "file": "src/systems/livingWorld/lives.js",
+    "old": "turned.has(j) ? fateHits(res, j, turns) : hazard > 0",
+    "new": "hazard > 0",
+    "tests": [
+      "test/systems/livingWorld/placeat_dice.test.js"
+    ],
+    "note": "a named cycle before a dice death read by its dice alone"
+  },
+  {
+    "name": "FIRSTFRAME-place-keys-each-cycle",
+    "file": "src/systems/livingWorld/lives.js",
+    "old": "if (turned.has(j)) return deathCounted(res, j, turns);",
+    "new": "return deathCounted(res, j, turns);",
+    "tests": [
+      "test/systems/livingWorld/placeat_dice.test.js"
+    ],
+    "note": "every cycle read through the turns' keys"
+  }
+]
