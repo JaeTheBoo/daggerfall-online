@@ -101,10 +101,14 @@ the world's pixels too.
 
 **Elite foes** (`eliteFoes.js`). One foe in twenty in the open world (`ELITE_FOE_OVERWORLD_CHANCE`), three or four in an
 Elite Dungeon, and at most one, one time in five, in any other dungeon: five times the health (`ELITE_FOE_HEALTH_MULT`), three times the blows,
-a quarter larger, glowing blue, with a gear drop of its own. Never under level 3, never the watch or an ally. An
-instant-death spell (a Disintegrate, a stat drained to zero) does nothing to one (`refusesInstantDeath`): a departure
-from DFU's `Disintegrate.MagicRound` and `EntityEffectManager.UpdateEntityMods`, which kill any foe. The game server
-refuses it too.
+a quarter larger, glowing blue, with a gear drop of its own. Never under level 3, never the watch or an ally.
+
+**No instant death for hard foes** (`refusesInstantDeath`, `eliteFoes.js`). An instant-death spell (a Disintegrate,
+a stat drained to zero) does nothing to an elite, a champion, a foe with a boss's traits (`05-Combat/Boss-Traits.md`)
+or a Greater Giant. The player is told so, once a cast. An ordinary foe still dies, as in DFU. A weapon's whole-health
+strike is no spell and still lands. Every page's damage door and the game server refuse it. A departure from DFU's
+`Disintegrate.MagicRound` and `EntityEffectManager.UpdateEntityMods`, which kill any foe: its foes never had the
+health this game's hard foes have. A relay boss never took one: its referee caps every blow.
 
 **Lore names** (`foeLoreNames.js`, drawn by `src/scenes/specialFoeLook.js`). A foe with the Unquiet mark and a
 champion are named once, at the first frame, by kind and place. The body's seed makes the name, so every machine names
@@ -127,7 +131,8 @@ Reach, the Ashlands).
 - A load is the saved truth, not a merge.
 - Fewer spawned dungeons: a quarter thinned (the owner).
 - Wilderness camps and packs keep the world from feeling empty (Mac).
-- Unquiet foes and champions are named by kind and place, lore-accurate, and glow yellow; elites take no instant death
+- Unquiet foes and champions are named by kind and place, lore-accurate, and glow yellow (the owner).
+- Elites, champions, foes with a boss's traits and Greater Giants take no instant death; an ordinary foe still does
   (the owner).
 - TAMRIEL-WIDE: region conditions, faction powers and spawned dungeons cover the provinces past the Bay.
 

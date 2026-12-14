@@ -55,7 +55,7 @@ import '../systems/firmamentPowers.js';   // FIRM1: what the Firmament DOES, reg
 import { applySpell, spellReflectedText, hasActiveEffect, isSoulTrapEffect, spellSways } from '../systems/effects.js';   // WBX7: a soul trap meets the court's boss too
 import { shieldRuleFor } from '../systems/spell/shieldRule.js';   // a Shield given to a mate takes its caster's share of each hit
 import { spellToFoeOwner } from '../systems/enchantments.js';   // RPT1026-FIGHTS (TRAP-TO-OWNER): the session's door to a foe another player runs
-import { refusesInstantDeath } from '../systems/eliteFoes.js';   // an elite takes no instant death
+import { refusesInstantDeath } from '../systems/eliteFoes.js';   // a hard foe takes no instant death
 import { localizedText, t } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
 import { potionBundle } from '../systems/potions.js';   // U44: DrinkPotion's bundle
 import { pvpPotionBundle } from '../combat/pvpPotions.js';   // PVP-POTIONS
@@ -875,7 +875,7 @@ export function createPlayerMagic({
     // Lich counted as a light cast in an empty room (the quarter, UNCHALLENGED_MAGIC_WEIGHT)
     if (mine && foe?.entity && foe.entity.team !== 'PlayerAlly') noteSkillChallenge(playerEntity, foe.entity);
     let dealt = 0;   // SPELL-NUMBERS: what MY landing struck off the foe, for the damage numbers
-    let shruggedOff = 0;   // an instant death an elite shrugged off: no number, nothing taken, one line said
+    let shruggedOff = 0;   // an instant death a hard foe shrugged off: no number, nothing taken, one line said
     const landing = sinks?.hurt ? { ...sinks, hurt: (n, o) => {
       if (refusesInstantDeath(foe.entity, { kind: 'spell', whole: o?.whole })) { shruggedOff += n; return; }
       const d = o?.whole || o?.round ? n : blowTaken(n, striker, foe.entity, null, { kind: 'spell', element: spell?.element ?? null }); if (mine && !o?.round && Number.isFinite(d) && d > 0) dealt += d;   // SPELL-NUMBERS: what it struck, for the number
@@ -890,7 +890,7 @@ export function createPlayerMagic({
     if (caster?.entity === playerEntity && foe?.entity && r) {
       tellSpellLanded({ caster: playerEntity, target: foe.entity, foe, spell, r, self: false, took: tookOf({ damage: (r.damage ?? 0) - shruggedOff }, healthBefore), cast: caster.cast ?? null });
     }
-    if (mine && shruggedOff > 0) say(t('eliteFoes.deathWard', 'Elite foes are immune to instant death.'));
+    if (mine && shruggedOff > 0) say(t('eliteFoes.deathWard', 'Elites, champions, bosses and Greater Giants are immune to instant death.'));
     // SPELL-NUMBERS (2026-10-28, a player: "they only show on the boss"): MY spell's landing on any foe pops its number
     // as a blow's does (ui/hitNumbers.js, the enhanced HUD's) - only the court's boss and the relay's stand-ins said one
     if (dealt > 0) reportPlayerAttack({ hit: true, damage: Math.round(dealt), target: foe.entity });
