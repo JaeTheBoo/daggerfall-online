@@ -49,7 +49,7 @@ import { combatStanding, foeShare, progressionScaling, wildernessShare, placeVet
 import { heroThreatOf } from '../systems/heroThreat.js';   // BAL11: the hero's threat
 import { isNight } from '../world/worldClock.js';   // SOFTCAP5: the wilds' night share   // AUDIT WATCH1 A1: the watch's own puppet allowance
 import { MobileUnit, MOBILE_DAEDRA_SEDUCER, SeducerTransformBehaviour } from '../characters/mobile/mobileUnit.js';   // A5: the Seducer transform pair + its trigger
-import { spawnEnemyLoot, hasBowAttack, backstabChanceOf, zeroDamageHitSound, enemyMissSound, enemyAttackVoice, enemyPainVoice, playerAttackGrunt, tickEnemySound, playEnemyClip, tryLanguagePacification, applyDamageToNonPlayer, windupDoor, tellCues, takeAimedShot, aimedDirection, aimedArrowMeta, landBlowEffect } from './hostCombat.js';   // C2-slice (combat-9/17); MT-ii: the foe-vs-foe payload; TELL1: the poise door
+import { spawnEnemyLoot, hasBowAttack, backstabSkillOf, zeroDamageHitSound, enemyMissSound, enemyAttackVoice, enemyPainVoice, playerAttackGrunt, tickEnemySound, playEnemyClip, tryLanguagePacification, applyDamageToNonPlayer, windupDoor, tellCues, takeAimedShot, aimedDirection, aimedArrowMeta, landBlowEffect } from './hostCombat.js';   // C2-slice (combat-9/17); MT-ii: the foe-vs-foe payload; TELL1: the poise door
 import { wildLootAfter } from './hostCombat.js';   // WILD1: the open zone's gold, after the chain
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
 import { validLootList } from '../systems/loot/loot.js';   // WORLD4's projection: a foe's pile handed to its heir
@@ -1989,7 +1989,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     const _held = _led ? { served: (f) => _led.held(f) } : undefined;
     const _thorns = (n) => { onPlayerHurt?.(n, null); flashPlayerDamage(n); };
     for (const { foe, damage, served } of playerWeapon.resolveHit(live, playerEntity, canSee, rolls,
-      (f) => backstabChanceOf(playerEntity, isBackFacing(f.ai.yaw, f.ai.feet, eye), f), say,
+      (f) => backstabSkillOf(playerEntity, isBackFacing(f.ai.yaw, f.ai.feet, eye), f), say,
       (f, pt) => poisonFoe(f, pt), _held)) {   // C2-slice (combat-11); WORLD6b-iii(e): through the one poison door (a puppet's rides the hit)
       any = true;
       // a held foe's blow is rolled on the server, yet it connected here: it reaches the strike's dispatcher below,

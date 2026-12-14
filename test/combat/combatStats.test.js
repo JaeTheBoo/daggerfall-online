@@ -172,3 +172,11 @@ test('FIREFOX-FLIP: in Firefox alone (two tests, either enough) the turned-away 
   assert.match(css, /45% \{ transform: rotateY\(84deg\) translateZ\(70px\)/);
   assert.match(css, /animation: sf-to-back 900ms cubic-bezier\(0\.3,0\.7,0\.25,1\) both;/);
 });
+
+test('backstab: the card shows the flat damage the sheet\'s Backstabbing adds to a blow at a foe\'s back', () => {
+  uninstallPcaao();
+  const none = computeCombatStats(mkPlayer({ skills: skillsAll(40, { [SKILLS.Backstabbing]: 0 }) }), { core: 'classic', weapon: longsword() });
+  assert.deepEqual(none.backstab, { skill: 0, bonus: 0 });
+  const geared = mkPlayer({ skills: skillsAll(40, { [SKILLS.Backstabbing]: 60 }), _mods: { skills: { [SKILLS.Backstabbing]: 30 } } });
+  assert.deepEqual(computeCombatStats(geared, { core: 'classic', weapon: longsword() }).backstab, { skill: 90, bonus: 72 }, 'trained 60 and 30 from gear, at 0.8 a point');
+});

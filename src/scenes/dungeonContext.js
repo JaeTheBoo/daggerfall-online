@@ -130,7 +130,7 @@ import { createEnchantCtx, standLooseFoe } from './hostEnchant.js';   // FS1 (wa
 import { playerArrowHitFoe } from '../combat/arrowFlight.js';   // AUDIT 39 (#64) wave D: the FOURTH host calls the shared player-arrow law rather than carrying a fourth body of it
 import { techniquePierces, shaftSequence, stickable, stickArrow, syncStuckArrowDraws, ARROW_MODEL_ID } from '../combat/arrowFlight.js';   // STUCK-ARROWS: a player's shaft that meets the walls stays there, a pile of this host's, drawn in dynamicDraws   // TECH1: a piercing technique shaft flies on (bible/05-Combat/Weapon-Techniques.md)
 import {
-  hasBowAttack, isBowWeapon, backstabChanceOf,
+  hasBowAttack, isBowWeapon, backstabSkillOf,
   tallySwingSkills, zeroDamageHitSound, SWING_FATIGUE_COST,
   CORPSE_ACTIVATION_DISTANCE,
   enemyMissSound, enemyAttackVoice, enemyPainVoice, playerAttackGrunt,   // C2-slice (combat-9/17)
@@ -4530,7 +4530,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const grunt = playerAttackGrunt(playerEntity, false, Math.random);   // explicit: this path's resolveHit rides Math.random too (no injected seam here)
     if (grunt && grunt.clip >= 0) audio.playOneShot(grunt.clip, 1, 1 + grunt.pitchLift);   // AUDIT 58: FPSWeapon.cs:316-319's lift
     { const v = lycanthropeAttackVoice(playerEntity, Math.random); if (v != null) audio.playOneShot(v, 1); }   // V4: OnWeaponHitEntity's transformed voice (10% attack / 20% bark)
-    for (const { foe, damage } of servedSwings(playerWeapon, [live, playerEntity, canSee, Math.random, (f) => backstabChanceOf(playerEntity, !!f._backFacing, f), (l) => hudText.add(l),
+    for (const { foe, damage } of servedSwings(playerWeapon, [live, playerEntity, canSee, Math.random, (f) => backstabSkillOf(playerEntity, !!f._backFacing, f), (l) => hudText.add(l),
       (f, pt) => poisonFoe(f, pt)], _foesFrom, isRoomFoe, foes, lookDir, hitEffects, hurtPlayer, _ecvT)) {   // a foe the game server rolls is reached and kept for its verdict (gsBlowHost.js)   // C2-slice (combat-11): the player's poisoned blade infects its victim; WORLD6b-iii(e): through the one poison door (a puppet's rides the hit)
       if (foe === boss) { hitEnemy = true; swingOnBoss(boss, damage, lookDir); continue; }   // WB4b: his own arm - nothing of a foe's door is his
       if (foe.crystal != null) { hitEnemy = true; swingOnCrystal(foe, damage); continue; }   // WB9c: a crystal's own - no blood, no foe's door
@@ -4794,7 +4794,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
           const hb = gateHostBodies().find((q) => !struckBy(q) && missileHitsCapsule(m.pos, q.ai.feet, q.ai.height, q.ai.radius, _from));   // TECH1: and one of his host it has struck (AUDIT TECH1: the next one under it met)
           if (hb) {
             // AUDIT WB11 W2: no backstab, as no swing on one has (its `yaw` 0 is no facing - every shaft from its -z side was
-            // a backstab, x3 and a Backstabbing use); W5: its blood laddered against its own whole (`bloodOf`)
+            // a backstab's bonus and a Backstabbing use); W5: its blood laddered against its own whole (`bloodOf`)
             if (hb.entity.warded) { wardTurns(hb); reportPlayerAttack({ hit: true, damage: 0, target: hb.entity }); }   // FIELD BUGS 2026-10-18f TURNED-BLOW: a shaft its referee turns whole rings off it, as his ward turns one - AUDIT FB1018f L3-7: and says its word, as a swing's formula does on the same stand-in ("No footing", "Warded")
             else servedMiss(playerArrowHitFoe(m, hb, { playerEntity, playerWeapon, playerFeet: null, audio, hitEffects, say: (l) => hudText.add(l), dealDamage: (t, d) => landOnHost(hb, d, HIT_KINDS.Shaft) }), landOnHost, hb, HIT_KINDS.Shaft);   // and here
             if (!hb.entity.warded && techniquePierces(m, hb)) continue;

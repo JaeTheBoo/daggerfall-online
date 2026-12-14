@@ -40,6 +40,7 @@ import { equipTableOf, lowerCondition, dfuBlowWear, slotForBodyPart, EQUIP_SLOTS
 import { SHIELD_PARTS } from '../systems/armorMaterials.js';
 import { isHandWraps } from '../characters/handWrapsIds.js';   // HAND-WRAPS: the fists' weapon (a leaf)
 import { clawMetalDamage } from './clawMetal.js';   // BAL6-GAUNTLETS: the beast's claws take its gauntlets' metal
+import { backstabBonus } from './backstabLaw.js';
 import { totalWeight } from '../systems/inventory.js';   // EW1: ItemCollection.GetWeight, the one home for a stack's kg
 import { liveVampirism } from '../systems/racialLive.js';   // VU1: an import-free LEAF - vampirism.js cycles back here through loot.js
 import { breakNormalPowerConcealment } from '../systems/concealment.js';   // wave 31: BreakNormalPowerConcealmentEffects, in its own leaf so this import cannot cycle
@@ -496,20 +497,26 @@ export function weaponAttackDamage(attacker, target, damageMod, weapon, rolls = 
 }
 
 // ---- CalculateBackstabDamage ----
-/** C2-slice (AUDIT 23 combat-12): the Dice100 rolls ONLY behind the
- *  level > 1 gate (the source short-circuits at :984) - the old
- *  eager roll01 argument burned a draw on every non-backstab swing.
- *  A landed backstab speaks: Internal_Strings.csv:57
- *  (`successfulBackstab`), verbatim into PopupMessage (:987-988). */
+/** A landed backstab speaks: Internal_Strings.csv:57 (`successfulBackstab`), verbatim into PopupMessage. */
 export const SUCCESSFUL_BACKSTAB_TEXT = 'Successful backstab!';
 /** L10N3d: that popup where it is said, in the player's language. */
 export const successfulBackstabText = () => localizedText('successfulBackstab', SUCCESSFUL_BACKSTAB_TEXT);
-export function backstabDamage(damage, backstabbingLevel, rolls = Math.random, say = null) {
-  if (backstabbingLevel > 1 && dice100(backstabbingLevel, rolls())) {
-    say?.(successfulBackstabText());
-    return damage * 3;
-  }
-  return damage;
+/**
+ * A blow's backstab: on a blow that rolled damage at a foe's back, the Backstabbing bonus joins the roll every time
+ * (combat/backstabLaw.js). It draws no roll. A miss or a blow that rolled nothing takes none.
+ * @param {number} damage the blow's roll, before any critical strike
+ * @param {number} backstabSkill the striker's Backstabbing as the sheet shows it, 0 when the foe does not face away
+ * @param {((text: string) => void) | null} [say] the HUD's line, told a backstab landed
+ * @param {any} [notes] the blow's report: `backstab` is set and the `backstab` step noted
+ * @returns {number} the damage with the bonus added
+ */
+export function backstabDamage(damage, backstabSkill, say = null, notes = null) {
+  const bonus = damage > 0 ? backstabBonus(backstabSkill) : 0;
+  if (!(bonus > 0)) return damage;
+  say?.(successfulBackstabText());
+  if (notes) notes.backstab = true;
+  noteBlowStep(notes, 'backstab', damage, damage + bonus);
+  return damage + bonus;
 }
 
 /**
@@ -607,7 +614,7 @@ export function noteBlowStep(notes, name, before, after) {
   if (notes && after !== before) (notes.steps ??= []).push([name, after - before]);
 }
 
-export function calculateAttackDamage(attacker, target, { weapon = null, wraps: wrapsIn = null, damageMod = 0, toHitMod = 0, backstabChance = 0, weaponAnimTime = 0, rolls = Math.random, dfRand = rand, onMonsterHit = null, onInflictPoison = null, say = null, enchantCtx = null, playerReflexes = null, unaware = false, blowInfo = null, blowShare = null, blowWeight = 1, onStruckPart = null } = {}) {
+export function calculateAttackDamage(attacker, target, { weapon = null, wraps: wrapsIn = null, damageMod = 0, toHitMod = 0, backstabSkill = 0, weaponAnimTime = 0, rolls = Math.random, dfRand = rand, onMonsterHit = null, onInflictPoison = null, say = null, enchantCtx = null, playerReflexes = null, unaware = false, blowInfo = null, blowShare = null, blowWeight = 1, onStruckPart = null } = {}) {
   if (!attacker || !target) return 0;
   // HAND-WRAPS (bible/05-Combat/Hand-Wraps.md): the Hand Wraps' blow is the fists' - either core, the report and the
   // listeners see no weapon. What the wraps carry rides beside it: their lines (`wraps`, to the blow modifiers and the
@@ -652,7 +659,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // WIDGET-RECOIL (FIELD BUGS 2026-10-03, SlipperyPeasant: "I think the recoil module isnt working either"): a core
   // that rolls its own part hands it back (`onStruck`) - PCAAO's, on by default, rolled one the tail never saw, so the
   // struck hook said -1 on every blow and the Shield Widget's "Attack On Shield" Recoil (its default) never fired
-  const overridden = core ? core(attacker, target, { weapon, wraps, damageMod, toHitMod, backstabChance, weaponAnimTime, rolls, dfRand, onMonsterHit, onInflictPoison, say, playerReflexes, notes, onStruck: (part) => (struckPart = part), unaware, blowShare }) : undefined;
+  const overridden = core ? core(attacker, target, { weapon, wraps, damageMod, toHitMod, backstabSkill, weaponAnimTime, rolls, dfRand, onMonsterHit, onInflictPoison, say, playerReflexes, notes, onStruck: (part) => (struckPart = part), unaware, blowShare }) : undefined;
   let damage = 0;
   // TWO-HANDS (AUDIT, bible/05-Combat/Two-Hands.md): THE BLOW'S SHARE - the off hand's (handsLaw.js offHandDamage), a
   // function of the rolled damage - laid where the blow is rolled, before anything reads it: in the stock core ahead of
@@ -684,8 +691,8 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   let damageModifiers = damageMod;
   // FormulaHelper.cs:594-613, the `attacker == player` block, in DFU's
   // order: swing mods (the caller's damageMod/toHitMod - they need the
-  // screen weapon's state), then proficiency, then racial, then
-  // backstab onto chanceToHitMod alone.
+  // screen weapon's state), then proficiency, then racial. A departure:
+  // the backstab adds nothing to the chance to hit (backstabLaw.js).
   if (attacker.isPlayer) {
     // CF1: proficiency BEFORE racial - FormulaHelper.cs:602-609's order
     const prof = proficiencyModifiers(attacker, weapon);
@@ -695,7 +702,6 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     damageModifiers += racial.damageMod;
     chanceToHitMod += racial.toHitMod;
   }
-  chanceToHitMod += backstabChance;
   // CalculateWeaponToHit: material modifier x 10 rides the WEAPON
   // branch only, verbatim (audit F3).
   // RR1: `if (TryGetOverride("CalculateWeaponToHit", out del)) return del(weapon);` (FormulaHelper.cs:1140-1146) - Roleplay & Realism's weaponMaterials registers x3
@@ -743,41 +749,27 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     } else if (calculateSuccessfulHit(attacker, target, chanceToHitMod, struck, rolls, notes)) {
       notes.hit = true;
       damage = handToHandAttackDamage(attacker, target, damageModifiers, !!attacker.isPlayer, rolls, { unaware: !!unaware, wraps });   // BAL10: the host's word for the fists' blow modifiers too; HAND-WRAPS: and the wraps' lines
-      // INSIDE the hit, exactly as :627 - see the note below
-      const before = damage;
-      damage = backstabDamage(damage, backstabChance, rolls, say);
-      if (before > 0 && damage === before * 3) notes.backstab = true;
     }
   } else {
     if (calculateSuccessfulHit(attacker, target, chanceToHitMod, struck, rolls, notes)) {
       notes.hit = true;
       damage = weaponAttackDamage(attacker, target, damageModifiers, weapon, rolls, weaponAnimTime, { unaware: !!unaware });   // SET2: the host's word the foe had not noticed me, for the blow's port modifiers
-      const before = damage;
-      damage = backstabDamage(damage, backstabChance, rolls, say);   // :688
-      if (before > 0 && damage === before * 3) notes.backstab = true;
     }
   }
-  // THE BACKSTAB IS INSIDE THE HIT. Both C# call sites (:627 for hand
-  // to hand, :688 for weapons) sit within their own
-  // `if (CalculateSuccessfulHit(...))` block, so a MISS never reaches
-  // the backstab at all. This used to run unconditionally after both
-  // branches, on the reading that the roll was gated by the damage -
-  // but backstabDamage's gate is `backstabbingLevel > 1`, the
-  // attacker's SKILL, not the damage. So a missing thief with any
-  // Backstabbing skill drew a roll C# never draws (desyncing every
-  // later roll in the shared stream) and, on a success, printed "You
-  // backstab your opponent!" over an attack that did nothing.
   // Poisoned weapons (S19b): a damaging weapon hit inflicts the
   // poison ONCE and clears it from the weapon (the source's
-  // weapon.poisonType = Poisons.None, inside the weapon branch after
-  // backstab). onInflictPoison = the scene's InflictPoison seam.
+  // weapon.poisonType = Poisons.None, inside the weapon branch).
+  // onInflictPoison = the scene's InflictPoison seam.
   if (weapon && damage > 0 && (weapon.poisonType ?? -1) !== -1) {
     if (onInflictPoison) onInflictPoison(attacker, target, weapon.poisonType);
     weapon.poisonType = -1;
   }
   notes.rolled = Math.max(0, damage);
-  damage = shared(notes.rolled);
-  noteBlowStep(notes, 'offHand', notes.rolled, damage);
+  // The backstab joins the roll once it is noted, so the log names it as a step. A miss rolled nothing and takes none.
+  damage = backstabDamage(notes.rolled, attacker.isPlayer ? backstabSkill : 0, say, notes);
+  const unshared = damage;
+  damage = shared(unshared);
+  noteBlowStep(notes, 'offHand', unshared, damage);
   // FormulaHelper.cs:699-701: the equipment damages at the TAIL with
   // the clamped value, whatever the hit rolled.
   damageEquipment(attacker, target, damage, weapon, struck, { rolls, say });

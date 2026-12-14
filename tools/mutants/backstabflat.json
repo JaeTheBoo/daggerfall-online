@@ -1,0 +1,87 @@
+[
+  {
+    "name": "BACKSTAB-FLAT-1-no-taper-past-100",
+    "file": "src/combat/backstabLaw.js",
+    "old": "  Object.freeze({ from: 100, share: 0.5 }),",
+    "new": "  Object.freeze({ from: 100, share: 1 }),",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-2-the-stock-core-adds-it-to-the-chance-to-hit",
+    "file": "src/combat/formulas.js",
+    "old": "  // CalculateWeaponToHit: material modifier x 10 rides the WEAPON",
+    "new": "  chanceToHitMod += backstabSkill;\n  // CalculateWeaponToHit: material modifier x 10 rides the WEAPON",
+    "tests": [
+      "test/combat/backstabLaw.test.js",
+      "test/characters/backstab.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-3-the-overhaul-adds-it-to-the-chance-to-hit",
+    "file": "src/combat/pcaao.js",
+    "old": "    strikerBackstabSkill = backstabSkill;",
+    "new": "    strikerBackstabSkill = backstabSkill;\n    chanceToHitMod += backstabSkill;",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-4-the-overhaul-adds-it-after-the-critical-strike",
+    "file": "src/combat/pcaao.js",
+    "old": "  damage = backstabDamage(damage, strikerBackstabSkill, say, notes);\n  const beforeCritical = damage;\n  if (critSuccess) damage = unityRound(F(damage * critDamMulti));\n  noteBlowStep(notes, 'critical', beforeCritical, damage);",
+    "new": "  const beforeCritical = damage;\n  if (critSuccess) damage = unityRound(F(damage * critDamMulti));\n  noteBlowStep(notes, 'critical', beforeCritical, damage);\n  damage = backstabDamage(damage, strikerBackstabSkill, say, notes);",
+    "tests": [
+      "test/combat/backstabLaw.test.js",
+      "test/combat/balArchery.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-5-a-miss-takes-the-bonus",
+    "file": "src/combat/formulas.js",
+    "old": "  const bonus = damage > 0 ? backstabBonus(backstabSkill) : 0;",
+    "new": "  const bonus = backstabBonus(backstabSkill);",
+    "tests": [
+      "test/characters/backstab.test.js",
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-6-no-step-in-the-log",
+    "file": "src/combat/formulas.js",
+    "old": "  noteBlowStep(notes, 'backstab', damage, damage + bonus);",
+    "new": "",
+    "tests": [
+      "test/characters/backstab.test.js",
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-7-the-tally-counts-none",
+    "file": "game-server/src/balanceLog.js",
+    "old": "  if (blow.backstab) tally.backstabs++;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_balancelog.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-8-the-read-softcapped",
+    "file": "src/scenes/hostCombat.js",
+    "old": "  return displaySkillValue(player, SKILLS.Backstabbing);",
+    "new": "  return skillValue(player, SKILLS.Backstabbing);",
+    "tests": [
+      "test/scenes/audit18_hosts_dungeon.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-FLAT-9-the-card-shows-the-skill-as-the-bonus",
+    "file": "src/combat/combatStats.js",
+    "old": "    backstab: { skill: backstabSkill, bonus: backstabBonus(backstabSkill) },",
+    "new": "    backstab: { skill: backstabSkill, bonus: backstabSkill },",
+    "tests": [
+      "test/combat/combatStats.test.js"
+    ]
+  }
+]

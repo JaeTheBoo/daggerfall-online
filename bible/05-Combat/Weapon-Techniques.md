@@ -41,7 +41,7 @@ resolved by DFU's damage formula. The player meets it as a line on found gear an
 - **The runner** (`stepTechnique`, `src/combat/techniques.js`): one state for the player (cooldowns, aim, act in
   flight), stepped by the weapon rig ahead of its gesture. The blow (`src/combat/technique/techniqueBlow.js`) gives
   `resolveHit` in `src/combat/playerWeapon.js` its reach and multiplier; shafts go through `playerArrowHitFoe`.
-- **Backstab and cancel.** A foe whose back is to the player at the press is a backstab's chance for the blow
+- **Backstab and cancel.** A foe whose back is to the player at the press is a backstab for the blow
   (`backsAt`); a Shadowstep that lands behind takes it from behind. A swing in flight and the attack cooldown do not
   block the key: the strike cuts them, and the cut swing's hit is lost. A gun's shot or reload still holds the key.
 - **The feel** (`src/combat/technique/techniqueFx.js`): code-driven bursts, camera shake and sound for each technique.

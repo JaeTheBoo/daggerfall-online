@@ -4,7 +4,7 @@
 // the swing's way, its hand and its technique (net/gsWire.js readGsSwingTerms); a name the record cannot carry is
 // rolled plain and logged once, never trusted. Every rule here is the page's own, imported.
 import { playerAttackOptions, foeUnaware, WEAPON_REACH } from '../../src/combat/playerWeapon.js';
-import { backstabChanceOf } from '../../src/scenes/hostCombat.js';
+import { backstabSkillOf } from '../../src/scenes/hostCombat.js';
 import { offHandToHit, OFF_HAND_BLOW } from '../../src/combat/twoHands/handsLaw.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { blowMult, scaleBlowDamage, bodyRadius } from '../../src/combat/technique/techniqueBlow.js';
@@ -142,7 +142,7 @@ export function seatSwing(room, seat, f, hit, weapon, nowMs) {
   // a technique strikes the way its own swing goes; a plain swing the way its page says
   const way = blow ? tech.rule.strike : GS_SWING_WAYS[hit.sw ?? -1];
   const behind = sheet ? seatBehind(seat, f) : false;
-  const opts = playerAttackOptions(weapon, way, sheet ? backstabChanceOf(sheet, behind, f) : 0);
+  const opts = playerAttackOptions(weapon, way, sheet ? backstabSkillOf(sheet, behind, f) : 0);
   delete opts.weapon;
   delete opts.rolls;
   // the server knows a foe's awareness where its own brain steps it; a led foe's is its page's

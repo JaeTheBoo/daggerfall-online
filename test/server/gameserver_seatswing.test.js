@@ -72,10 +72,10 @@ test('seat swing: the back is the server’s own reading, the way the page’s, 
   const { sheet, blade } = sheetWith();
   const room = roomOf();
   const behind = seatSwing(room, seatOf(sheet), foeAhead(), { sw: GS_SWING_WAYS.indexOf('StrikeDown') }, blade, 0);
-  assert.equal(behind.opts.backstabChance, skillValue(sheet, SKILLS.Backstabbing), 'a foe whose back is to the seat is a backstab’s chance');
+  assert.equal(behind.opts.backstabSkill, skillValue(sheet, SKILLS.Backstabbing), 'a foe whose back is to the seat is a backstab’s chance');
   assert.deepEqual([behind.opts.damageMod, behind.opts.toHitMod], [SWING_MODS.StrikeDown.damage, SWING_MODS.StrikeDown.toHit]);
   const front = seatSwing(room, seatOf(sheet), foeAhead({ facing: true }), {}, blade, 0);
-  assert.deepEqual([front.opts.backstabChance, front.opts.damageMod, front.opts.toHitMod], [0, 0, 0], 'a foe that faces the seat is none, and a swing that names no way has none');
+  assert.deepEqual([front.opts.backstabSkill, front.opts.damageMod, front.opts.toHitMod], [0, 0, 0], 'a foe that faces the seat is none, and a swing that names no way has none');
   // an off hand the record does not hold is rolled as the lead's, and said once
   const seat = seatOf(sheet);
   const lone = seatSwing(room, seat, foeAhead({ facing: true }), { oh: 1 }, blade, 0);

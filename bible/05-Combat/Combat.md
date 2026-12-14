@@ -28,6 +28,12 @@ every fight.
   release to the machine's hit (`blowSchedule`), so a fast swing draws every blow.
 - **Player melee** (`src/combat/playerWeapon.js`): drag-to-swing, the direction buttons, the hit's reach and
   resolution. Arrows fly as missiles (`src/combat/arrowFlight.js`).
+- **The backstab** (`src/combat/backstabLaw.js`): a player's blow that lands on a foe facing away always adds flat
+  damage from Backstabbing. The skill is read as the sheet shows it, trained points and gear, with no ceiling
+  (`backstabSkillOf`, `src/scenes/hostCombat.js`). Each point to 100 adds 0.8, each from 100 to 200 adds 0.4 and
+  each past 200 adds 0.2, rounded: 100 adds 80, 200 adds 120, 300 adds 140. The bonus joins the roll before the
+  critical strike, so a critical strike multiplies it too. It adds nothing to the chance to hit, and a miss or a blow
+  that rolled nothing takes none. The stats card shows it, and the balance log names it as the `backstab` step.
 - **Foes** use the same formulas and machine through the enemy port (`Characters-Arc.md`), with their equipment and
   per-part armour from `src/combat/enemyEquipment.js`.
 - **Voices** (`src/combat/combatVoices.js`) and blood (`Blood-Arc.md`) answer hits.
@@ -39,12 +45,16 @@ every fight.
   where better (Mac). Short blades swing faster (the owner).
 - A blow is never quicker than 0.45 s or slower than 2 s, and a frame is never zero.
 - The Morrowind arm's blows scale with attack speed (Mac).
+- A backstab always lands its whole bonus, with no multiplier of its own. Only the Critical Strike skill and other
+  critical sources multiply a blow, the backstab's bonus with it. The backstab never changes the chance to hit (the owner).
 
 ## Daggerfall Unity
 
 The formulas, machine and first-person sprite follow `FormulaHelper.cs`, `WeaponManager.cs` and `FPSWeapon.cs`.
 Departures: the swing law (DFU's `GetMeleeWeaponAnimTime`, `3 * (115 - Speed) / 980` a frame, runs four times as fast
-at Speed 100 as at 50); the Morrowind arms; the techniques and martial paths; online combat.
+at Speed 100 as at 50); the backstab (DFU's `CalculateBackstabChance` and `CalculateBackstabDamage` make the skill a
+chance of triple damage and add it to the chance to hit); the Morrowind arms; the techniques and martial paths; online
+combat.
 
 ## Pages
 
@@ -60,6 +70,8 @@ at Speed 100 as at 50); the Morrowind arms; the techniques and martial paths; on
 ## Code and tests
 
 - `src/combat/formulas.js` - FormulaHelper
+- `src/combat/backstabLaw.js` - the backstab's bonus; `test/combat/backstabLaw.test.js`,
+  `test/characters/backstab.test.js`
 - `src/characters/weaponStates.js` - the swing machine and the swing law
 - `src/combat/swingLaw.js` - the weapon the swing reads
 - `src/combat/playerWeapon.js`, `src/combat/fpsWeapon.js`, `src/combat/weapon/weaponRig.js` - the player's weapon
