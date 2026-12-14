@@ -578,7 +578,7 @@ test('INSTANCES a player\'s door (worldModes.js enterDungeonDoor, enterBuildingD
 test('INSTANCES the hosts, by source: the place\'s instance is the MODE\'s - set as a dungeon or a building is built, gone with the mode, read by the room\'s identity; recorded by the save, the anchor and a staff landing, and handed back by each; a re-laid public room mounts no quest\'s things; world.js keys the room and the party pose by what the relay joined', () => {
   assert.match(fns.get('dungeonTransition'), /whole: !!place\?\.whole \}\)/);
   assert.match(fns.get('dungeonTransition'), /placeInstance = place\?\.instance \?\? null;[^\n]*\n\s*dungeonLoc = dfLocation;/);
-  assert.match(fns.get('dungeonTransition'), /placeRecord: \(\) => \(place\?\.instance \? \{ ins: instanceWord\(place\.instance\) \} : \{\}\),/);
+  assert.match(fns.get('dungeonTransition'), /placeRecord: \(\) => \(\{ \.\.\.\(place\?\.instance \? \{ ins: instanceWord\(place\.instance\) \} : \{\}\), /);   // and a lair's day roll beside it
   assert.match(fns.get('interiorTransition'), /placeInstance = place\?\.instance \?\? null;[^\n]*\n(?:\s*stand[A-Za-z]+\(\);[^\n]*\n)*\s*interiorBuilding = building;/);
   assert.match(WM, /if \(next === 'exterior'\) placeInstance = null;/, 'gone with the mode');
   assert.equal((WM.match(/instance: placeInstance/g) ?? []).length, 2, 'the identity of a dungeon and of a building');

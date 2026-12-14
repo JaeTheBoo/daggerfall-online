@@ -62,8 +62,13 @@ export function siteWorldPixel(location) {
   const p = longitudeLatitudeToMapPixel(t.longitude, t.latitude);
   return inBay(p.x, p.y) ? null : p;
 }
-/** START3: the field a site built off `location` adds - `{ worldPixel }` past the Bay, nothing on it. */
-const pastBaySite = (location) => { const p = siteWorldPixel(location); return p ? { worldPixel: p } : {}; };
+/** The fields a site built off `location` adds past the Bay, nothing on it: its pixel and, online, the day's roll its
+ *  dungeon was laid from, so the quest's markers keep their blocks after the day turns (net/dungeonDayBook.js). */
+const pastBaySite = (location) => {
+  const p = siteWorldPixel(location);
+  const dayRoll = location?.country?.dayRoll ?? null;
+  return { ...(p ? { worldPixel: p } : {}), ...(dayRoll ? { dayRoll } : {}) };
+};
 
 /** MarkerTypes (DaggerfallUnityEnums.cs:624) - the enum VALUES are the
  *  editor flat records themselves. */

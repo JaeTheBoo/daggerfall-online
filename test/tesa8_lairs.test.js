@@ -9,8 +9,9 @@ import { readFileSync } from 'node:fs';
 import {
   LAIR_SALT, LAIR_TYPES, LAIR_CELL, LAIR_COLS, LAIR_ROWS, LAIR_INDEX_BASE, lairCellOf, lairSite, lairPlaceId, lairLocationIndex,
   lairTemplates, lairPools, lairPick, lairLayout, LAIR_NAME_FRAMES, KEEP_FRAMES, lairName, lairNameSeed, synthesizeLairLocation,
-  lairStandsAt, lairBlockCount,
+  lairStandsAt, lairBlockCount, lairOfDayRoll,
 } from '../src/world/tamrielDungeons.js';
+import { isLairDayRoll } from '../src/world/dungeon/dungeonDayRoll.js';
 import { COUNTRY_GRID, LAIR_LANE, COUNTRY_LANE, COUNTRY_LANES, isCountryPlaceId, countryPlaceId, countryOrdinal, COUNTRY_INDEX_BASE, countryRates } from '../src/world/tamrielCountry.js';
 import { hash32, spawnTemplates } from '../src/world/spawnedDungeons.js';
 import { automapKeyOf, automapDungeonKey } from '../src/systems/automap/automap.js';
@@ -215,8 +216,11 @@ test('TESA8 the clone: the template untouched; its own id in the row, the exteri
   assert.equal(loc.dungeon.header.blockCount, blocks.length);
   assert.equal(loc.locationIndex, lairLocationIndex(c));
   assert.deepEqual([loc.regionIndex, loc.regionName, loc.politic, loc.climate.worldClimate], [23, 'Wrothgarian Mountains', 151, 226]);
-  assert.deepEqual(loc.country, { px: 2179, py: -359, type: T.DungeonKeep, template: 4242, cell: c, dungeon: true });
+  assert.deepEqual(loc.country, { px: 2179, py: -359, type: T.DungeonKeep, template: 4242, cell: c, dungeon: true, dayRoll: null });
   assert.ok(Object.isFrozen(loc.country));
+  const dayRoll = { day: 20_800, roll: null };
+  const kept = synthesizeLairLocation(template, { c, px: 2179, py: -359, type: T.DungeonKeep, name: "Ulrik's Hold", blocks, dayRoll });
+  assert.equal(kept.country.dayRoll, dayRoll, 'the day roll it was laid from, for a save and a quest to keep');
   const bare = synthesizeLairLocation({ ...template, exterior: { exteriorData: {} }, dungeon: { blocks: [] } }, { c, px: 2179, py: -359, type: T.DungeonKeep, name: 'X', blocks });
   assert.equal(bare.exterior.recordElement, undefined);
   assert.equal(bare.dungeon.header, undefined, 'no header where the template has none');
@@ -257,11 +261,11 @@ test('TESA8 the host by source: the lairs\' templates, count and pools off the g
 });
 
 /** lairLocationAt as the host has it, over stubs - the real pick, plan, name and clone. */
-function host({ roads = new Set(), water = new Set() } = {}) {
+function host({ roads = new Set(), water = new Set(), dayRolls = null } = {}) {
   const ok = [blk('N1.RDB', 0, 0, true), blk('N2.RDB', 1, 0), blk('B1.RDB', 0, -1)];
   const templates = new Map(LAIR_TYPES.map((t) => [t, [dun(1000 + t, t, 2, ok)]]));
   const d = { index: new Map(), climate: () => 230 };
-  const make = new Function('d', 'lairStandsAt', 'lairBlockCount', 'lairName', 'lairNameSeed', 'lairLayout', 'lairPlaceId', 'synthesizeLairLocation', 'templates', 'pools', 'roads', 'water', `
+  const make = new Function('d', 'lairStandsAt', 'lairBlockCount', 'lairName', 'lairNameSeed', 'lairLayout', 'lairPlaceId', 'synthesizeLairLocation', 'templates', 'pools', 'roads', 'water', 'dayRolls', 'lairOfDayRoll', 'isLairDayRoll', `
     const _lairTemplates = templates, _lairPools = pools, locationIndex = d.index;
     const lairRatesNow = () => new Map([[230, [[${T.DungeonLabyrinth}, 0.5], [${T.DungeonKeep}, 1]]]]);
     const maps = { getClimateIndex: (x, y) => d.climate(x, y), getRegionIndexAt: () => 23 };
@@ -274,11 +278,12 @@ function host({ roads = new Set(), water = new Set() } = {}) {
     const REGION_NAMES = { 23: 'Wrothgarian Mountains' }, getWorldClimateSettings = (c) => ({ worldClimate: c });
     const host = { _locIndexGen: 0 };
     ${lift('  function lairRollAt(px, py) {')}
+    ${W.slice(W.indexOf('  const _dayLairs = '), W.indexOf('\n  };\n', W.indexOf('  const dayLairOf = ')) + 5)}
     ${W.slice(W.indexOf('  const lairBlocksOf = '), W.indexOf('\n', W.indexOf('  const lairBlocksOf = ')))}
     ${lift('  function lairLocationAt(px, py) {')}
     ${lift('  function lairCloneOf(at, px, py) {')}
     return { lairLocationAt, gen: () => host._locIndexGen };`);   // PIN MOVED (START2): the clone its own function - the start host weighs a candidate's dungeon before any stands   // PIN MOVED (TESA13): the roll and the plan their own functions, the map's read of them too
-  return { d, ...make(d, lairStandsAt, lairBlockCount, lairName, lairNameSeed, lairLayout, lairPlaceId, synthesizeLairLocation, templates, lairPools(templates), roads, water) };
+  return { d, ...make(d, lairStandsAt, lairBlockCount, lairName, lairNameSeed, lairLayout, lairPlaceId, synthesizeLairLocation, templates, lairPools(templates), roads, water, dayRolls, lairOfDayRoll, isLairDayRoll) };
 }
 
 test('TESA8 the host\'s ask: a lair on its cell\'s site alone, stood once under its plan and its province\'s name; water none; a moved climate stands it again or none - TESA14: and a road takes no lair\'s pixel', () => {
@@ -312,4 +317,29 @@ test('TESA8 the host\'s ask: a lair on its cell\'s site alone, stood once under 
   // PIN MOVED (TESA14): the roads are laid round a lair (world/tamrielRoads.js: a dungeon is no node, a route goes round it)
   assert.doesNotMatch(lift('  function lairRollAt(px, py) {'), /arenaPathsAt/, 'the roll reads no road');
   assert.ok(host({ roads: new Set([`${s.px},${s.py}`]) }).lairLocationAt(s.px, s.py), 'its pixel its own all the same');
+});
+
+test('a lair past the Bay laid from the day\'s roll in force: its kind, type, size and name the roll\'s, on the same site; a moved roll lays it again; no roll, or one no template lays, the map id\'s own layout kept as that day\'s', () => {
+  const c = lairCellOf(2179, -359), s = lairSite(c), id = lairPlaceId(c);
+  const roll = { kind: T.DungeonRuin, dungeonType: 2, size: 'small', layoutSeed: 123_456, nameSeed: 654_321 };
+  const book = { entries: new Map([[id, { day: 20_800, roll }]]), inForce: (mapId) => book.entries.get(mapId) ?? null };
+  const h = host({ dayRolls: book });
+  const loc = h.lairLocationAt(s.px, s.py);
+  assert.equal(loc.country.dayRoll, book.entries.get(id), 'the roll it was laid from');
+  assert.deepEqual([loc.country.type, loc.mapTableData.mapId, loc.mapTableData.dungeonType], [T.DungeonRuin, id, 2]);
+  assert.equal(loc.name, lairName(T.DungeonRuin, 2, BANK_TYPES.Nord, roll.nameSeed), 'its name off the roll\'s seed');
+  assert.equal(loc.dungeon.blocks.filter((b) => !b.blockName.startsWith('B')).length, 1, 'a small lair one interior block');
+  assert.equal(h.lairLocationAt(s.px, s.py), loc, 'the same roll: the same place');
+  book.entries.set(id, { day: 20_801, roll: { ...roll, kind: T.DungeonKeep, size: 'full' } });
+  const moved = h.lairLocationAt(s.px, s.py);
+  assert.notEqual(moved, loc, 'a moved roll lays it again');
+  assert.deepEqual([moved.country.type, moved.dungeon.blocks.filter((b) => !b.blockName.startsWith('B')).length], [T.DungeonKeep, 2]);
+  const own = host().lairLocationAt(s.px, s.py);
+  book.entries.set(id, { day: 20_802, roll: null });
+  const unrolled = h.lairLocationAt(s.px, s.py);
+  assert.deepEqual([unrolled.name, unrolled.country.type, unrolled.dungeon.blocks.length], [own.name, own.country.type, own.dungeon.blocks.length], 'no roll: the map id\'s own layout');
+  assert.deepEqual(unrolled.country.dayRoll, { day: 20_802, roll: null });
+  book.entries.set(id, { day: 20_803, roll: { ...roll, dungeonType: 5 } });
+  assert.equal(h.lairLocationAt(s.px, s.py), unrolled, 'a type no template has: the map id\'s own layout, the place already standing');
+  assert.equal(own.country.dayRoll, null, 'offline no roll at all');
 });

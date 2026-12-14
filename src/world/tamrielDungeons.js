@@ -296,9 +296,10 @@ export const lairNameSeed = (c) => hash32(LAIR_SALT, c % LAIR_COLS, Math.floor(c
  * A LAIR'S LOCATION: the template cloned onto its cell's site - its id (the map row's, the exterior's location and
  * map ids, its record's header, the dungeon's record's header), the pixel's longitude and latitude, its name, the region
  * the host says, its own location index, no harbour, its own plan (`blocks`; the header's count with it), and `country`
- * (its pixel, kind, template and cell - the countryside's flag: nothing clones a place it made).
+ * (its pixel, kind, template and cell - the countryside's flag: nothing clones a place it made). Online, `dayRoll` is the
+ * day's roll it was laid from (`{ day, roll }`, a null roll its map id's own layout), so a quest and a save keep it.
  * @param {any} template
- * @param {{ c: number, px: number, py: number, type: number, name: string, blocks: any[] }} place
+ * @param {{ c: number, px: number, py: number, type: number, name: string, blocks: any[], dayRoll?: ?{ day: number, roll: any } }} place
  * @param {{ regionIndex?: number, regionName?: string, politic?: number, climate?: any }} [where]
  */
 export function synthesizeLairLocation(template, place, where = {}) {
@@ -324,6 +325,6 @@ export function synthesizeLairLocation(template, place, where = {}) {
       recordElement: { ...template.dungeon?.recordElement, header: { ...template.dungeon?.recordElement?.header, locationId: mapId } },
       blocks: place.blocks,
     },
-    country: Object.freeze({ px: place.px, py: place.py, type: place.type, template: idOf(template), cell: place.c, dungeon: true }),
+    country: Object.freeze({ px: place.px, py: place.py, type: place.type, template: idOf(template), cell: place.c, dungeon: true, dayRoll: place.dayRoll ?? null }),
   };
 }

@@ -204,6 +204,8 @@ export function dungeonSizeFor(
   // AUDIT SD (Super-Dungeons.md section 5): A HOLLOW IS LAID WHOLE - its feat is the longest walk its template has, the
   // world's sizes are for the Bay's own dungeons; online, offline, whatever a setting or a quest says.
   if (dungeonTier(dfLocation) === 'super') return 'full';
+  // A lair past the Bay laid from its day's roll has the roll's size already (world/dungeon/dungeonDayRoll.js)
+  if (dfLocation.country?.dayRoll?.roll) return 'full';
   // AUDIT WORLD34 B2: ONLINE, ONE LAYOUT. The room's stream, its acts and its memory address foes, doors and piles by
   // their index in the layout, and the layout was a per-client SETTING (or a quest's frozen copy of one): a five-block
   // client and a full-dungeon client shared one `_locationKey`, accepted each other's frames, and landed them on the

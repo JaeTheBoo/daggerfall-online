@@ -386,7 +386,7 @@ words are the service's: `server-account/src/staffSettingDocs.js` for the relay,
 | Group | Kept by | Changed by |
 |---|---|---|
 | Relay | the hub's settings (`src/net/relayCfg.js`), over each one's Worker var | an `rcfg` order through the law door (`server/src/relaySettings.js`) |
-| Realm | `realm_config` rows `budget` and `progress` | `setBudgetConfig` and `setProgressConfig`, which the developers' realm doors use too |
+| Realm | `realm_config` rows `budget`, `progress` and `dungeons` (the day's dungeon odds, `03-World/Dungeon-Day-Rolls.md`) | `setBudgetConfig`, `setProgressConfig` and `setDungeonOdds`; the developers' realm doors use the first two too |
 | Status limits | `staff_limits`, one row a status metric | the status page's own limit setter |
 | Needs a restart | the box's env files and each server's config, read at start | the box's settings door (`infra/realm/settingsDoor.mjs`), which restarts the servers that read it |
 | Read only: account service, relay, game server | the same files, units and configs, read at start | nothing on the page: a redeploy |
