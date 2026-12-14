@@ -40,7 +40,7 @@
 //   (movementTallyWeight, below).
 
 import { masterSkillsActive, masterCappedSkill } from './masterSkills.js'; // SOFTCAP3: a leaf
-import { foeStrength } from './foeStrength.js';
+import { foeMarkStrength } from './foeStrength.js';
 
 export const SKILL_SOFT_CAP = 100;
 export const SKILL_HARD_CAP = 200;
@@ -134,7 +134,7 @@ export const SPAM_FREE_BURST = Object.freeze({ combat: 40, magic: 10, utility: 6
 /** A foe's tier on the skill scale - SetEnemyCareer's 5L+30, unclamped - at its challenge level times its strength
  *  (foeStrength.js): a foe its marks stand N times as strong as its kind teaches as one of N times its level. */
 export function challengeTier(foe) {
-  const lv = Number(foe?.challengeLevel ?? foe?.level) * foeStrength(foe); // SOFTCAP2: a scaled foe teaches at its challenge level
+  const lv = Number(foe?.challengeLevel ?? foe?.level) * foeMarkStrength(foe); // SOFTCAP2: a scaled foe teaches at its challenge level
   return Number.isFinite(lv) && lv > 0 ? lv * 5 + 30 : 0;
 }
 

@@ -8,7 +8,7 @@ import { effectiveLevel } from '../../src/systems/mentorMode.js';
 import { heroThreat } from '../../src/systems/heroThreat.js';
 import { superFoeLevel } from '../../src/world/superDungeon/sdDungeon.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
-import { foeStrength } from '../../src/systems/foeStrength.js';
+import { foeMarkStrength } from '../../src/systems/foeStrength.js';
 
 /** No place and no share: a room with no dungeon to read. */
 const NO_TERMS = Object.freeze({ share: 0, place: 0, superTier: false });
@@ -49,10 +49,10 @@ export function copyChallengeLevel(e, f, terms) {
   const fixed = f.src?.level != null;
   const own = effectiveLevel(e.tally);
   const level = entity.isClass && !fixed ? (terms.superTier ? superFoeLevel(own) : own) : (entity.level ?? 1);
-  if (fixed) return level * foeStrength(entity);
+  if (fixed) return level * foeMarkStrength(entity);
   const puppet = f.enc === true;
   const scaling = progressionScaling(puppet ? null : standingOf(e), puppet ? 0 : terms.share, foeShare(ENEMY_BASICS[f.t]?.level ?? entity.level, entity.isClass), terms.place);
-  return (level + (scaling?.challengeLevels ?? 0)) * foeStrength(entity);
+  return (level + (scaling?.challengeLevels ?? 0)) * foeMarkStrength(entity);
 }
 
 /**

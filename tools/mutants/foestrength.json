@@ -2,7 +2,7 @@
   {
     "name": "FOESTRENGTH-tier-reads-no-strength",
     "file": "src/systems/skillSoftcap.js",
-    "old": "Number(foe?.challengeLevel ?? foe?.level) * foeStrength(foe);",
+    "old": "Number(foe?.challengeLevel ?? foe?.level) * foeMarkStrength(foe);",
     "new": "Number(foe?.challengeLevel ?? foe?.level);",
     "tests": [
       "test/systems/foestrength.test.js",
@@ -12,7 +12,7 @@
   {
     "name": "FOESTRENGTH-seat-copy-reads-no-strength",
     "file": "game-server/src/seatChallenge.js",
-    "old": "  if (fixed) return level * foeStrength(entity);",
+    "old": "  if (fixed) return level * foeMarkStrength(entity);",
     "new": "  if (fixed) return level;",
     "tests": [
       "test/server/gameserver_challenge.test.js"

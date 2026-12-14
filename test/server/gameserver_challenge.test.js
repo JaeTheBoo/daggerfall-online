@@ -18,7 +18,7 @@ import { dungeonRarityTier } from '../../src/systems/loot/lootRarity.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { applyWildFoe, TIER_GROUND, WILD_RINGS } from '../../src/systems/wild/wildZone.js';
 import { promoteEliteFoe } from '../../src/systems/eliteFoes.js';
-import { foeStrength } from '../../src/systems/foeStrength.js';
+import { foeMarkStrength } from '../../src/systems/foeStrength.js';
 
 const CRYPT = 0;
 const KNIGHT = 133; // a class foe: it stands at the player's level
@@ -96,9 +96,9 @@ test("past 100: a foe its marks stand stronger teaches the seat as its page copy
   };
   const copy = marks(pageCopy(page, KNIGHT, 16));
   const f = { t: KNIGHT, entity: marks({ level: 16, isClass: true, maxHealth: 100, health: 100 }), src: {} };
-  const strength = foeStrength(f.entity);
+  const strength = foeMarkStrength(f.entity);
   assert.ok(strength > 5, `an elite of the heart stands over five times its kind (${strength})`);
-  assert.ok(Math.abs(foeStrength(copy) - strength) < 1e-9, "the seat's copy, scaled by its standing, reads the same strength");
+  assert.ok(Math.abs(foeMarkStrength(copy) - strength) < 1e-9, "the seat's copy, scaled by its standing, reads the same strength");
   const terms = roomChallenge(ROOM.level.location);
   assert.equal(copyChallengeLevel(seat.events, f, terms), copy.challengeLevel * strength);
   const T = 2_000_000;
@@ -106,7 +106,7 @@ test("past 100: a foe its marks stand stronger teaches the seat as its page copy
   noteSkillChallenge(page, copy, T);
   assert.ok(Math.abs(seat.events.tally._skillChallenge.tier - page._skillChallenge.tier) < 1e-9, 'the seat and the page weigh the same tier');
   const named = { t: KNIGHT, entity: marks({ level: 9, isClass: true }), src: { level: 9 } };
-  assert.equal(copyChallengeLevel(seat.events, named, terms), 9 * foeStrength(named.entity), 'a record that names its level is not scaled, but its marks still stand');
+  assert.equal(copyChallengeLevel(seat.events, named, terms), 9 * foeMarkStrength(named.entity), 'a record that names its level is not scaled, but its marks still stand');
 });
 
 // ---- the build itself: a served dungeon's foes are scaled as the page's build scales them (foes.js _build) ----

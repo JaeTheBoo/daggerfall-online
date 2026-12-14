@@ -47,7 +47,7 @@ export function notePlayerScale(entity, share) {
  * @param {any} foe the foe's entity
  * @returns {number}
  */
-export function foeStrength(foe) {
+export function foeMarkStrength(foe) {
   const health = (multiplierOf(foe?.healthMult) * multiplierOf(foe?.ownerMarks?.health)) / multiplierOf(foe?.playerScale?.health);
   const blows = (multiplierOf(foe?.damageScale) * multiplierOf(foe?.ownerMarks?.blows)) / multiplierOf(foe?.playerScale?.blows);
   return Math.max(1, Math.sqrt(health * blows));

@@ -29,7 +29,7 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   10, to 30, a foe's blows land x1.07 and its health x1.04; each Renown past 15, to 50, x1.01 and x1.005, compounding.
   It answers three quarters of the hero's measured growth, mostly in the blow. It stands while the loot ladder does; a
   mentor's Renown is not read; a puppet takes the blows only.
-- **A strong foe teaches a high skill** (`foeStrength`, `src/systems/foeStrength.js`). Past 100, a combat skill counts
+- **A strong foe teaches a high skill** (`foeMarkStrength`, `src/systems/foeStrength.js`). Past 100, a combat skill counts
   a use only against a foe near it: 5 times the foe's challenge level, plus 30 (`challengeTier`,
   `src/systems/skillSoftcap.js`). That level is multiplied by the foe's strength, the square root of its health
   multiplier times its blows multiplier. Every mark counts: a tiered ground, an elite, a champion, a boss, a Greater

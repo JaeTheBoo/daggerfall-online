@@ -4,7 +4,7 @@
 // it fight. The layer that answers the player is left out, and a puppet reads the same strength as its owner's foe.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { foeStrength, noteOwnerMark, notePlayerScale } from '../../src/systems/foeStrength.js';
+import { foeMarkStrength, noteOwnerMark, notePlayerScale } from '../../src/systems/foeStrength.js';
 import { challengeTier, challengeQuality, progressionScaling } from '../../src/systems/skillSoftcap.js';
 import { applyProgressionScaling } from '../../src/characters/enemy/enemyEntity.js';
 import {
@@ -53,9 +53,9 @@ const zoneStrength = (ring, ground) =>
 
 test('a plain foe is its kind: strength 1, and it teaches at its own level', () => {
   const foe = plainFoe();
-  assert.equal(foeStrength(foe), 1);
+  assert.equal(foeMarkStrength(foe), 1);
   assert.equal(challengeTier(foe), FOE_LEVEL * 5 + 30);
-  assert.equal(foeStrength(null), 1);
+  assert.equal(foeMarkStrength(null), 1);
 });
 
 test("a tiered ground's foe is its ring's and its ground's times its kind, and teaches at that many times its level", () => {
@@ -63,7 +63,7 @@ test("a tiered ground's foe is its ring's and its ground's times its kind, and t
     for (let ring = 1; ring <= WILD_RINGS; ring++) {
       const foe = plainFoe();
       applyWildFoe(foe, { ring, ground });
-      assertClose(foeStrength(foe), zoneStrength(ring, ground), `${ground} ring ${ring}`);
+      assertClose(foeMarkStrength(foe), zoneStrength(ring, ground), `${ground} ring ${ring}`);
       assertClose(challengeTier(foe), FOE_LEVEL * zoneStrength(ring, ground) * 5 + 30, `${ground} ring ${ring}'s tier`);
     }
   assert.ok(zoneStrength(1, TIER_GROUND.cyrodiil) > 3.5, "Cyrodiil's outer tier stands a foe over three times its kind");
@@ -72,20 +72,20 @@ test("a tiered ground's foe is its ring's and its ground's times its kind, and t
 test("an elite, a champion and a Greater Giant each multiply the strength by their own health and blows", () => {
   const elite = plainFoe();
   promoteEliteFoe(elite, { checkLevel: false });
-  assertClose(foeStrength(elite), Math.sqrt(ELITE_FOE_HEALTH_MULT * ELITE_FOE_DAMAGE_MULT), 'an elite');
+  assertClose(foeMarkStrength(elite), Math.sqrt(ELITE_FOE_HEALTH_MULT * ELITE_FOE_DAMAGE_MULT), 'an elite');
   _resetForTests();
   setPref('lootRarity', true);
   try {
     const champion = plainFoe();
     assert.ok(applyChampion(champion, 0));
-    assert.ok(foeStrength(champion) >= Math.sqrt(CHAMPION_HEALTH * CHAMPION_DAMAGE) - CLOSE, 'a champion, its trait over it');
+    assert.ok(foeMarkStrength(champion) >= Math.sqrt(CHAMPION_HEALTH * CHAMPION_DAMAGE) - CLOSE, 'a champion, its trait over it');
   } finally {
     _resetForTests();
   }
   const giant = plainFoe();
   applyWildFoe(giant, { ring: HEART, ground: TIER_GROUND.cyrodiil });
   applyGreaterGiant(giant, 0);
-  assertClose(foeStrength(giant), zoneStrength(HEART, TIER_GROUND.cyrodiil) * Math.sqrt(WILD_GIANT_HEALTH_MULT * WILD_GIANT_DAMAGE_MULT), 'a Greater Giant over its tier');
+  assertClose(foeMarkStrength(giant), zoneStrength(HEART, TIER_GROUND.cyrodiil) * Math.sqrt(WILD_GIANT_HEALTH_MULT * WILD_GIANT_DAMAGE_MULT), 'a Greater Giant over its tier');
 });
 
 test('the layer that answers the player - the place, the climb and the hero’s threat - raises no strength', () => {
@@ -94,11 +94,11 @@ test('the layer that answers the player - the place, the climb and the hero’s 
   const scaling = progressionScaling({ edge: 0.5, veteran: 0.5 }, 1, 1, 0.5, hero);
   assert.ok(scaling.damageMult > 1 && scaling.heroHealth > 1, 'and the scaling raises both');
   const scaled = applyProgressionScaling(plainFoe(), scaling);
-  assertClose(foeStrength(scaled), 1, 'a plain foe the player scaled');
+  assertClose(foeMarkStrength(scaled), 1, 'a plain foe the player scaled');
   const zoned = plainFoe();
   applyWildFoe(zoned, { ring: HEART, ground: TIER_GROUND.cyrodiil });
   applyProgressionScaling(zoned, scaling);
-  assertClose(foeStrength(zoned), zoneStrength(HEART, TIER_GROUND.cyrodiil), "a zone's foe the player scaled after its marks");
+  assertClose(foeMarkStrength(zoned), zoneStrength(HEART, TIER_GROUND.cyrodiil), "a zone's foe the player scaled after its marks");
 });
 
 test("a puppet reads its owner's strength, though its maximum and its owner's own blows are its owner's word", () => {
@@ -119,8 +119,8 @@ test("a puppet reads its owner's strength, though its maximum and its owner's ow
     const puppet = plainFoe();
     ownerBuild(owner);
     puppetBuild(puppet);
-    assert.ok(foeStrength(owner) > 1, `${ownerBuild} raises the strength`);
-    assertClose(foeStrength(puppet), foeStrength(owner), `the puppet of ${puppetBuild}`);
+    assert.ok(foeMarkStrength(owner) > 1, `${ownerBuild} raises the strength`);
+    assertClose(foeMarkStrength(puppet), foeMarkStrength(owner), `the puppet of ${puppetBuild}`);
     assert.equal(puppet.maxHealth, 100, "the puppet's maximum is left to its owner's word");
   }
 });
@@ -141,16 +141,16 @@ test("the game server's street marks stand the strength its page's own builders 
   const page = plainFoe();
   promoteEliteFoe(page, { checkLevel: false });
   applyWildFoe(page, tier);
-  assertClose(foeStrength(server), foeStrength(page), 'an elite of the heart, built by the server and by its page');
+  assertClose(foeMarkStrength(server), foeMarkStrength(page), 'an elite of the heart, built by the server and by its page');
 });
 
 test('a mark never lowers what a foe teaches, and a bad number stands as no mark', () => {
-  assert.equal(foeStrength({ healthMult: 0.5, damageScale: 0.5 }), 1);
-  assert.equal(foeStrength({ healthMult: Number.NaN, damageScale: -2 }), 1);
+  assert.equal(foeMarkStrength({ healthMult: 0.5, damageScale: 0.5 }), 1);
+  assert.equal(foeMarkStrength({ healthMult: Number.NaN, damageScale: -2 }), 1);
   const foe = plainFoe();
   noteOwnerMark(foe, { health: Number.POSITIVE_INFINITY });
   notePlayerScale(foe, { blows: 0 });
-  assert.equal(foeStrength(foe), 1);
+  assert.equal(foeMarkStrength(foe), 1);
 });
 
 test("Dodging mastered at 145: a plain level 10 foe teaches nothing, the same foe on Cyrodiil's tiers teaches it again", () => {
