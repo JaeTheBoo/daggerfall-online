@@ -72,31 +72,71 @@
   {
     "name": "FIRSTFRAME-place-cycle-at-k",
     "file": "src/systems/livingWorld/lives.js",
-    "old": "cycle >= 0 && cycle < k;",
-    "new": "cycle >= 0 && cycle <= k;",
+    "old": "j >= 0 && j < k && (last == null",
+    "new": "j >= 0 && j <= k && (last == null",
     "tests": [
-      "test/systems/livingWorld/placeat_nohazard.test.js"
+      "test/systems/livingWorld/placeat_dice.test.js"
     ],
     "note": "a turn in the cycle read as a death before it"
   },
   {
     "name": "FIRSTFRAME-place-hands-dropped",
     "file": "src/systems/livingWorld/lives.js",
-    "old": "[turns?.fallen, turns?.slain, turns?.died, turns?.killed]",
-    "new": "[turns?.fallen, turns?.slain]",
+    "old": "turns?.slain, turns?.died, turns?.killed]",
+    "new": "turns?.slain]",
     "tests": [
-      "test/systems/livingWorld/placeat_nohazard.test.js"
+      "test/systems/livingWorld/placeat_dice.test.js"
     ],
     "note": "a death at the player's side or the watch's unread"
   },
   {
+    "name": "FIRSTFRAME-place-spare-unread",
+    "file": "src/systems/livingWorld/lives.js",
+    "old": "[turns?.spared, turns?.fallen,",
+    "new": "[turns?.fallen,",
+    "tests": [
+      "test/systems/livingWorld/placeat_dice.test.js"
+    ],
+    "note": "a spared cycle read by its dice alone"
+  },
+  {
     "name": "FIRSTFRAME-place-uncounted",
     "file": "src/systems/livingWorld/lives.js",
-    "old": " && deathCounted(res, cycle, turns)) last = cycle;",
-    "new": ") last = cycle;",
+    "old": "if (turned.has(j)) return deathCounted(res, j, turns);",
+    "new": "if (turned.has(j)) return true;",
     "tests": [
-      "test/systems/livingWorld/placeat_nohazard.test.js"
+      "test/systems/livingWorld/placeat_dice.test.js"
     ],
     "note": "a turn read as a death without the law's count"
+  },
+  {
+    "name": "FIRSTFRAME-place-dice-not-quiet",
+    "file": "src/systems/livingWorld/lives.js",
+    "old": "for (let i = j - VACANT_CYCLES; i < j; i++) if (fateAt(i)) return false;",
+    "new": "",
+    "tests": [
+      "test/systems/livingWorld/placeat_dice.test.js"
+    ],
+    "note": "a dice death soon after another counted"
+  },
+  {
+    "name": "FIRSTFRAME-place-dice-blind-to-turns",
+    "file": "src/systems/livingWorld/lives.js",
+    "old": "turned.has(j) ? fateHits(res, j, turns) : hazard > 0",
+    "new": "hazard > 0",
+    "tests": [
+      "test/systems/livingWorld/placeat_dice.test.js"
+    ],
+    "note": "a named cycle before a dice death read by its dice alone"
+  },
+  {
+    "name": "FIRSTFRAME-place-keys-each-cycle",
+    "file": "src/systems/livingWorld/lives.js",
+    "old": "if (turned.has(j)) return deathCounted(res, j, turns);",
+    "new": "return deathCounted(res, j, turns);",
+    "tests": [
+      "test/systems/livingWorld/placeat_dice.test.js"
+    ],
+    "note": "every cycle read through the turns' keys"
   }
 ]
