@@ -15,7 +15,8 @@ import { holdsLine, laneNetwork, laneWay, wayOffSea, subWay, packetsAt, LANE_PAC
 import { kernelLine, createKernelSea } from '../../../src/world/water/kernelSea.js';
 import { mendSeaLegs } from '../../../src/systems/travel/seaLegsMend.js';
 import { raiderOf } from '../../../src/systems/seaRaiders.js';
-import { bayLaneWater, bayLanePorts, nearWay, beyondPathPx, worldLaneWater, beyondLaneWay } from '../../../src/scenes/naval/worldLanes.js';
+import { bayLaneWater, bayLanePorts, nearWay, beyondPathPx, worldLaneWater, beyondLaneWay, createWorldLanes } from '../../../src/scenes/naval/worldLanes.js';
+import { CLIMATES } from '../../../src/formats/mapsTables.js';
 import { setTamrielTrace, tamrielTrace } from '../../../src/world/tamriel/tamrielLand.js';
 import { undilatedClimateIndex } from '../../../src/world/terrain/terrainHelper.js';
 import { NATIVE_PIXEL, pixelOfNative } from '../../../src/systems/seaRaiders.js';
@@ -574,7 +575,7 @@ test('AUDIT SEA PATHS C1: a lane sails a packet every LANE_HEADWAY_S each way, L
   assert.equal(nearWay(pts, { x: 50, y: 40 }, 4), false, 'inside the bend');
 });
 
-test('AUDIT SEA PATHS C1 with ARENA2: a lane past the Bay whose search finds no way under its cap is sought over the picture\'s whole sea and runs at its own length - Anvil to the Imperial City round the south and up the Niben, Alinor to Sunhold, Tlarpka to Wickhart; every lane past the Bay sails, each leg on the lane water and the kernel\'s sea; near within its pad of its way (mutants: the long search gone; every lane long; a lone port\'s capped null kept; near by the ellipse; the kernel\'s last pixel kept by its column alone)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('AUDIT SEA PATHS C1 with ARENA2: a lane past the Bay whose search finds no way under its cap is sought over the picture\'s whole sea and runs at its own length - Anvil to the Imperial City round the south and up the Niben, Alinor to Sunhold, Tlarpka to Wickhart; every lane past the Bay sails, each leg on the lane water and the kernel\'s sea; near within its pad of its way (mutants: the long search gone; every lane long; near by the ellipse; the kernel\'s last pixel kept by its column alone)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const { wl, kernel, woods, laneOpen, tvWater, maps } = await pastBayWorld();
   const past = wl.beyond(), name = (l) => [l.a.name, l.b.name].sort().join(' - ');
   assert.deepEqual(past.filter((l) => !wl.way(l)).map(name), [], 'every lane past the Bay sails');
@@ -600,7 +601,7 @@ test('AUDIT SEA PATHS C1 with ARENA2: a lane past the Bay whose search finds no 
   assert.equal(sweep(createKernelSea(() => woods), false), fresh);
 });
 
-test('AUDIT SEA PATHS C1: the diagonal steps past a picture cell\'s corner are kept each by its own bearing - a wall\'s one gap on the slant the Bay\'s scale refuses stays shut though the cell\'s other slants are open (mutants: the steps kept by their cell alone)', () => {
+test('AUDIT SEA PATHS C1: the diagonal steps past a picture cell\'s corner are kept each by its own bearing - a wall\'s one gap on the slant the Bay\'s scale refuses stays shut though the cell\'s other slants are open; a second slant out of the gap\'s cell, open, is sailed though the first is refused (mutants: the steps kept by their cell alone)', () => {
   const was = [tamrielTrace(), tamrielFit()];
   try {
     const w = 320, h = 200, land = new Uint8Array(w * h);
@@ -611,5 +612,24 @@ test('AUDIT SEA PATHS C1: the diagonal steps past a picture cell\'s corner are k
     assert.ok(beyondLaneWay(lane, () => true), 'the gap sailed where the Bay\'s scale holds it');
     const shut = (x, z) => { const mx = Math.floor(x / NATIVE_PIXEL), my = 499 - Math.floor(z / NATIVE_PIXEL); return !(mx >= -3757 && mx <= -3755 && my >= 403 && my <= 405); };
     assert.equal(beyondLaneWay(lane, shut), null, 'the gap\'s corner refused: no way');
+    land[99 * w + 61] = 0;   // the gap's cell's second slant out: (60, 100) to (61, 99), the longer way
+    setTamrielTrace({ w, h, land, province: new Uint8Array(w * h) });
+    assert.ok(beyondLaneWay(lane, shut), 'the second slant sailed though the first is refused');
+  } finally { setTamrielTrace(was[0]); setTamrielFit(was[1]); }
+});
+
+test('AUDIT SEA PATHS C1: two lone ports whose way round a wall runs past the cap sail it - each port\'s ask under the cap is asked again at the lane\'s own length (mutants: a lone port\'s capped null kept)', () => {
+  const was = [tamrielTrace(), tamrielFit()];
+  try {
+    const w = 320, h = 200, land = new Uint8Array(w * h);
+    for (let y = 0; y < 180; y++) land[y * w + 80] = land[y * w + 81] = 1;   // a wall from the north edge, open south of row 180
+    setTamrielFit({ ox: 4000, oy: 0, ppu: 4 }); setTamrielTrace({ w, h, land, province: new Uint8Array(w * h) });
+    const water = (x, y) => !(x >= -3680 && x < -3672 && y < 720);   // the wall's map pixels
+    const list = [{ id: 1, name: 'A', px: -3920, py: 80 }, { id: 2, name: 'B', px: -3420, py: 80 }];   // 500 px apart: each lone
+    const wl = createWorldLanes({ mapDict: () => null, maps: { getRegion: () => null, getClimateIndex: () => CLIMATES.Ocean }, portIds: [], ports: { list: () => list, version: () => 1 }, bayOpen: () => true, bayOpenNative: () => true, water, beyond: () => true });
+    const [lane, ...rest] = wl.beyond();
+    assert.deepEqual([lane.key, lane.long, rest.length], ['1-2', true, 0]);
+    assert.ok(lane.path > beyondPathPx({ ...lane, path: undefined }), 'past its cap');
+    assert.ok(wl.way(lane), 'round the wall\'s south end');
   } finally { setTamrielTrace(was[0]); setTamrielFit(was[1]); }
 });

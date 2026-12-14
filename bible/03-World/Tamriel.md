@@ -112,5 +112,6 @@ DFU's map ends at the Bay's edges. The continent, its trace, heights, landforms 
 - `test/world/tamrielrelief.test.js` - the relief's height, peaks and wiring
 - `test/world/nibensea.test.js`, `test/world/rumarewater.test.js` - the Waterfront canal, the city's harbour and lake
 - `test/world/harbourwater.test.js` - harbour water, the ports and Alinor beside it, the way out of an inlet
+- `test/systems/naval/lanemend.test.js` - a lane's leg sailed round a cape a pixel at a time, the way pulled taut
 - `test/world/breathtaker.test.js`, `test/world/smoothland.test.js`, `test/world/reliefpeaks.test.js` - landforms,
   the land law, the ranges

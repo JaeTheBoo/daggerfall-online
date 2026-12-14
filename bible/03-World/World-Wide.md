@@ -33,9 +33,11 @@ Bay's edge, as the same life the Bay has.
   raider keeps to the kernel's own ground (`src/world/water/kernelSea.js`). A lane sails at most 400 packets.
 - **Lanes past the Bay** (`src/scenes/naval/worldLanes.js` `beyondLaneWay`). A lane takes a way whose every step holds
   on the lane water and the kernel's ground, where one exists. Where a ragged coast's capes hide inside the picture's
-  squares, it takes the picture's own way, and a leg there can cross a cape. A port up an inlet leaves it a pixel at a
-  time, to where a straight leg reaches the sea. A port with none in reach runs to its nearest that a way joins; a lane
-  with no way under its cap is sought over the whole sea and runs at its own length.
+  squares, it takes the picture's own way, and a leg that crosses a cape sails round it a map pixel at a time
+  (`pixelLeg`). Then the way is pulled taut: each point goes on to the farthest one a leg on the water reaches. Every
+  leg keeps off the Bay's own map and the picture's lakes. A port up an inlet leaves it a pixel at a time, to where a
+  straight leg reaches the sea. A port with none in reach runs to its nearest that a way joins; a lane with no way
+  under its cap is sought over the whole sea and runs at its own length.
 - **Gathering** (`src/net/nodeLaw.js`, `src/net/provinceNodes.js`). Each province's ground has its own abundant
   resources with others sprinkled in; Cyrodiil's is its own climate's.
 - **Hollows, stars, fissures and raids.** An Abyss dungeon slot, a Starfall coven night and the season's fissures in

@@ -252,6 +252,121 @@ export function moorPath(road, sea, native, holds, wet) {
   return null;
 }
 
+/** A binary heap of entries whose first number is the priority, the least popped first. */
+function minHeap() {
+  /** @type {number[][]} */
+  const items = [];
+  return {
+    get size() {
+      return items.length;
+    },
+    /** @param {number[]} entry */
+    push(entry) {
+      items.push(entry);
+      for (let i = items.length - 1; i > 0;) {
+        const parent = (i - 1) >> 1;
+        if (items[parent][0] <= items[i][0]) break;
+        [items[parent], items[i]] = [items[i], items[parent]];
+        i = parent;
+      }
+    },
+    pop() {
+      const top = items[0],
+        last = /** @type {number[]} */ (items.pop());
+      if (items.length) {
+        items[0] = last;
+        for (let i = 0; ;) {
+          const l = 2 * i + 1,
+            r = l + 1;
+          let least = i;
+          if (l < items.length && items[l][0] < items[least][0]) least = l;
+          if (r < items.length && items[r][0] < items[least][0]) least = r;
+          if (least === i) break;
+          [items[least], items[i]] = [items[i], items[least]];
+          i = least;
+        }
+      }
+      return top;
+    },
+  };
+}
+
+/** How far (map pixels) round a refused leg's box its way a pixel at a time may run. */
+export const MEND_PAD_PX = 24;
+/** How many points on from a refused leg's start a mend may reach (a cape's own points stand on its land). */
+export const MEND_REACH = 4;
+
+/** Sails between two native points a map pixel at a time, where a straight leg crosses a cape the picture's cells hide:
+ *  the shortest way within their box and MEND_PAD_PX round it, each pixel one a hull may sail (`wetPixel`) and no
+ *  corner cut past a dry one, then straightened (seaLanes.js straighten). Native points after `a` (its pixel's centre
+ *  first) to `b`; null: none.
+ * @param {{ x: number, z: number }} a @param {{ x: number, z: number }} b
+ * @param {(x: number, y: number) => boolean} wetPixel a map pixel a hull may sail
+ * @param {((x: number, z: number) => boolean)|null} kernel the kernel's sea, asked of each straightened leg
+ */
+export function pixelLeg(a, b, wetPixel, kernel = null) {
+  const pixelOf = (/** @type {{ x: number, z: number }} */ p) => [
+    Math.floor(p.x / NATIVE_PIXEL),
+    499 - Math.floor(p.z / NATIVE_PIXEL),
+  ];
+  const [ax, ay] = pixelOf(a),
+    [bx, by] = pixelOf(b);
+  const x0 = Math.min(ax, bx) - MEND_PAD_PX,
+    y0 = Math.min(ay, by) - MEND_PAD_PX,
+    W = Math.abs(ax - bx) + 2 * MEND_PAD_PX + 1,
+    H = Math.abs(ay - by) + 2 * MEND_PAD_PX + 1;
+  const at = (/** @type {number} */ x, /** @type {number} */ y) => (y - y0) * W + x - x0;
+  const asked = new Uint8Array(W * H); // 0 unasked, 1 wet, 2 dry
+  const wet = (/** @type {number} */ x, /** @type {number} */ y) => {
+    if (x < x0 || y < y0 || x >= x0 + W || y >= y0 + H) return false;
+    const k = at(x, y);
+    if (!asked[k]) asked[k] = wetPixel(x, y) ? 1 : 2;
+    return asked[k] === 1;
+  };
+  if (!wet(ax, ay) || !wet(bx, by)) return null;
+  const g = new Float64Array(W * H).fill(Infinity),
+    came = new Int32Array(W * H).fill(-1),
+    shut = new Uint8Array(W * H);
+  const hEst = (/** @type {number} */ x, /** @type {number} */ y) => {
+    const dx = Math.abs(x - bx),
+      dy = Math.abs(y - by);
+    return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy);
+  };
+  const heap = minHeap();
+  g[at(ax, ay)] = 0;
+  heap.push([hEst(ax, ay), ax, ay]);
+  let reached = false;
+  while (heap.size && !reached) {
+    const [, x, y] = heap.pop(),
+      k = at(x, y);
+    if (shut[k]) continue;
+    shut[k] = 1;
+    reached = x === bx && y === by;
+    for (let dy = -1; dy <= 1 && !reached; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx,
+          ny = y + dy;
+        if ((!dx && !dy) || !wet(nx, ny) || (dx && dy && (!wet(x + dx, y) || !wet(x, y + dy)))) continue;
+        const ng = g[k] + (dx && dy ? Math.SQRT2 : 1),
+          nk = at(nx, ny);
+        if (ng >= g[nk]) continue;
+        g[nk] = ng;
+        came[nk] = k;
+        heap.push([ng + hEst(nx, ny), nx, ny]);
+      }
+  }
+  if (!reached) return null;
+  const pixels = [];
+  for (let k = at(bx, by); k >= 0; k = came[k]) pixels.push({ x: (k % W) + x0, y: Math.floor(k / W) + y0 });
+  pixels.reverse();
+  const waterNative = (/** @type {number} */ x, /** @type {number} */ z) =>
+    wet(Math.floor(x / NATIVE_PIXEL), 499 - Math.floor(z / NATIVE_PIXEL));
+  const pts = straighten(pixels, waterNative, kernel);
+  const same = (/** @type {{ x: number, z: number }} */ p, /** @type {{ x: number, z: number }} */ q) =>
+    p.x === q.x && p.z === q.z;
+  return [...(same(pts[0], a) ? pts.slice(1) : pts), ...(same(pts[pts.length - 1], b) ? [] : [b])];
+}
+
 /**
  * AUDIT TESA II P7: A LANE'S WAY PAST THE BAY at the picture's scale - `{ pts, len }` (native points, roadstead to
  * roadstead, and its length in metres) or null: no trace, a roadstead with no cell of the picture's open sea to moor off
@@ -482,6 +597,7 @@ function beyondSearch(lane, openNative, kernel, maxPx, chainOnly = false) {
       if (!sea(Math.floor(p[0] + ((q[0] - p[0]) * i) / n), Math.floor(p[1] + ((q[1] - p[1]) * i) / n))) return false;
     return true;
   };
+  const sailable = sailablePixel(trace, (p) => !!openNative(p.x, p.z));
   const pts = [native(chain[0])];
   for (let i = 0; i < chain.length - 1;) {
     let j = chain.length - 1;
@@ -492,10 +608,92 @@ function beyondSearch(lane, openNative, kernel, maxPx, chainOnly = false) {
     else for (let k = i + 1; k <= j; k++) pts.push(native(chain[k])); // the leg the Bay's scale refuses: the chain it stood for
     i = j;
   }
+  const way = tighten(mendLegs(pts, sailable, kernel), sailable, kernel);
   let len = 0;
-  for (let i = 1; i < pts.length; i++)
-    len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z) * M_PER_NATIVE;
-  return { pts, len, chainPx };
+  for (let i = 1; i < way.length; i++)
+    len += Math.hypot(way[i].x - way[i - 1].x, way[i].z - way[i - 1].z) * M_PER_NATIVE;
+  return { pts: way, len, chainPx };
+}
+
+/** A sailable pixel's readers of a native point and a leg: `wet` the point's pixel sailable and the point the kernel's
+ *  sea; `holds` every pixel the leg crosses sailable (seaLanes.js holdsLine) and the kernel's sea along it.
+ *  @param {(x: number, y: number) => boolean} sailable @param {((x: number, z: number) => boolean)|null} kernel */
+export function sailing(sailable, kernel) {
+  const water = (/** @type {number} */ x, /** @type {number} */ z) =>
+    sailable(Math.floor(x / NATIVE_PIXEL), 499 - Math.floor(z / NATIVE_PIXEL));
+  const wet = (/** @type {number} */ x, /** @type {number} */ z) => water(x, z) && (!kernel || !!kernel(x, z));
+  return {
+    wet: (/** @type {{ x: number, z: number }} */ p) => wet(p.x, p.z),
+    holds: (/** @type {{ x: number, z: number }} */ a, /** @type {{ x: number, z: number }} */ b) =>
+      holdsLine(a, b, water) && kernelLine(a, b, kernel, true, true) === true,
+    /** a map pixel a way a pixel at a time may enter: sailable, its centre the kernel's sea */
+    keel: (/** @type {number} */ x, /** @type {number} */ y) =>
+      sailable(x, y) && wet((x + 0.5) * NATIVE_PIXEL, (499 - y + 0.5) * NATIVE_PIXEL),
+  };
+}
+
+/** A way pulled taut: from each point on to the farthest after it that a sailable leg reaches, both its ends sailable.
+ *  A leg that holds nowhere stays.
+ *  @param {{ x: number, z: number }[]} pts @param {(x: number, y: number) => boolean} sailable
+ *  @param {((x: number, z: number) => boolean)|null} kernel */
+export function tighten(pts, sailable, kernel) {
+  const { wet, holds } = sailing(sailable, kernel);
+  const out = [pts[0]];
+  for (let i = 0; i < pts.length - 1;) {
+    let j = pts.length - 1;
+    while (j > i + 1 && !(wet(pts[i]) && wet(pts[j]) && holds(pts[i], pts[j]))) j--;
+    out.push(pts[j]);
+    i = j;
+  }
+  return out;
+}
+
+/** A map pixel a lane past the Bay may sail: off the Bay's own map and the picture's lakes, its centre on the lane
+ *  water (`wet`). Each pixel's answer kept: a way's legs ask many twice.
+ *  @param {any} trace @param {(p: { x: number, z: number }) => boolean} wet
+ *  @returns {(x: number, y: number) => boolean} */
+export function sailablePixel(trace, wet) {
+  const lakes = pictureLakes(trace);
+  /** @type {Map<number, boolean>} */
+  const kept = new Map();
+  const ask = (/** @type {number} */ x, /** @type {number} */ y) => {
+    if (inBay(x, y)) return false;
+    const [qx, qy] = bayToPicture(x + 0.5, y + 0.5);
+    const cx = Math.floor(qx),
+      cy = Math.floor(qy);
+    if (cx >= 0 && cy >= 0 && cx < trace.w && cy < trace.h && lakes[cy * trace.w + cx]) return false;
+    return wet({ x: (x + 0.5) * NATIVE_PIXEL, z: (499 - y + 0.5) * NATIVE_PIXEL });
+  };
+  return (x, y) => {
+    const key = (x + 32768) * 65536 + y + 32768;
+    let answer = kept.get(key);
+    if (answer === undefined) kept.set(key, (answer = ask(x, y)));
+    return answer;
+  };
+}
+
+/** A way's legs that are not sailable (an end, or a pixel crossed, off the water, the Bay's or a lake's) sailed a pixel
+ *  at a time (pixelLeg), each on to the first of the MEND_REACH points after it a way reaches. A leg none mends stays.
+ *  @param {{ x: number, z: number }[]} pts @param {(x: number, y: number) => boolean} sailable
+ *  @param {((x: number, z: number) => boolean)|null} kernel */
+export function mendLegs(pts, sailable, kernel) {
+  const { wet, holds, keel } = sailing(sailable, kernel);
+  const legOk = (/** @type {{ x: number, z: number }} */ p, /** @type {{ x: number, z: number }} */ q) =>
+    wet(p) && wet(q) && holds(p, q);
+  const out = [pts[0]];
+  for (let i = 0; i < pts.length - 1;) {
+    let mended = null,
+      next = i + 1;
+    if (!legOk(pts[i], pts[i + 1]))
+      for (let t = i + 1; t <= Math.min(pts.length - 1, i + MEND_REACH) && !mended; t++) {
+        mended = pixelLeg(pts[i], pts[t], keel, kernel);
+        if (mended) next = t;
+      }
+    if (mended) out.push(...mended);
+    else out.push(pts[i + 1]);
+    i = next;
+  }
+  return out;
 }
 
 // ── WW7-10 (bible/03-World/World-Wide.md WW7-10): THE LANES ACROSS THE BAY'S EDGE ─────────────────────────────────────
