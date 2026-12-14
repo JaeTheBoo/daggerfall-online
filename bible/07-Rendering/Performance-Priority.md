@@ -79,6 +79,12 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   the warm). The atlas's check reads a capital only where it stands (`src/scenes/atlasHost.js`). A blade of grass asks
   the snow cover's lattice cell, kept between asks (`src/scenes/snowCoverHost.js`). The skin and two weather switches
   answer once a frame.
+- **The first frame.** What a game's first frame reads for the first time is kept small or spread out. The ship feed
+  makes the lanes past the Bay and each way in reach a piece a frame, and hands its list over once all stand
+  (`src/scenes/naval/laneShips.js` `LANE_MAKING_MS`). A Bay port counts the Bay's lanes alone, which give its count
+  (`src/scenes/townEconHost.js`). A pixel outside Cyrodiil's tiers is no hall, answered without the day's picks
+  (`src/systems/wild/wildDungeons.js` `wildHallMayStand`). A townsperson the road never takes reads only the cycles
+  the character's turns name, never every cycle back to the calendar's first (`src/systems/livingWorld/lives.js`).
 - **Desktop store.** The installed app answers a storage read from memory (`app/lib/fileStorage.cjs`).
 
 ### Online and crowds
@@ -158,6 +164,8 @@ Walking the overworld gives the same answers for less; the dry-ground answer is 
 - `test/scenes/perfv8.test.js` - the frame functions under V8's ceiling
 - `test/render/shaderstall.test.js`, `test/render/compilequeue.test.js`, `test/render/bootcompile.test.js`,
   `test/render/firstuse.test.js` - no pass waits on its compile
+- `test/systems/naval/laneships_making.test.js`, `test/systems/livingWorld/placeat_nohazard.test.js` - the first
+  frame's first reads, spread out or kept small
 - `test/systems/settings/parsememo.test.js`, `test/systems/modsettingsmemo.test.js`, `test/systems/bindingmemo.test.js`,
   `test/systems/frameclock_trim.test.js`, `test/systems/comeSailAway/tilexz.test.js`, `test/world/nearestfirst.test.js`,
   `test/systems/modsettingkept.test.js`, `test/systems/uiskinmemo.test.js`, `test/systems/windfallsettle.test.js` - the
