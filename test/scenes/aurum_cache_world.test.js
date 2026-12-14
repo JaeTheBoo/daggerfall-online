@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { webcrypto } from 'node:crypto';
 
 import {
-  standAurumCache, aurumCofferYaw, aurumCachePlaceOf, aurumCacheFoot, aurumCacheStood, _resetAurumCaches, AURUM_CACHE_KEY, AURUM_CACHE_TEXT, AURUM_CACHE_STORE,
+  standAurumCache, restandAurumCache, aurumCofferYaw, aurumCachePlaceOf, aurumCacheFoot, aurumCacheStood, _resetAurumCaches, AURUM_CACHE_KEY, AURUM_CACHE_TEXT, AURUM_CACHE_STORE,
   AURUM_CACHE_GAP_M, AURUM_CACHE_SIDE_M, AURUM_CACHE_KNEE_M, aurumCofferBox, aurumPileBox,
 } from '../../src/scenes/aurumCacheHost.js';
 import { AURUM_COFFER_ARCHIVE, AURUM_COFFER_ART, AURUM_COFFER_SIZE } from '../../src/world/aurumCofferArt.js';
@@ -20,7 +20,8 @@ import { aurumWeekOf } from '../../src/net/aurumLaw.js';
 import { lairPlaceId } from '../../src/world/tamrielDungeons.js';
 import { GATE_ARENA_LOCATION_ID } from '../../src/world/gate/gateArena.js';
 import { REFUSALS } from '../../src/net/accountClient.js';
-import { mintCacheProof, keepCacheProof, _resetCacheProof } from '../../src/net/cacheProof.js';
+import { mintCacheProof, keepCacheProof, _resetCacheProof, cacheProofPlace } from '../../src/net/cacheProof.js';
+import { getAbyssMapId } from '../../src/world/oceanHoles.js';
 import { AURUM_COFFER_MODELS } from '../../src/world/chestModel.js';
 import { TREASURE_ACTIVATION_DISTANCE } from '../../src/player/activate.js';
 
@@ -324,8 +325,8 @@ test('AUDIT-STOREFRONT III D5 a yes that lands after the level is gone is kept: 
 
 test('AURUM-CACHES THE FOUR HOSTS: the dungeon context stands the coffer once its level and piles are, and its takeLoot presses it; the modal dungeon arm and the standalone dungeon carry `aurum:` there in their loot arms, as DELVE II\'s `delve:`; the world and the street stand none (mutants: the ladder\'s arm dropped, the bench\'s arm dropped, the context\'s arm dropped)', () => {
   const dc = read('src/scenes/dungeonContext.js'), wm = read('src/scenes/worldModes.js'), sd = read('src/scenes/dungeon.js');
-  assert.ok(dc.includes('  const _aurumCache = standAurumCache(api, dfLocation, lootPiles, { meshes: deps });'), 'stood at the build\'s end - PIN MOVED (CHEST3D): with the pipeline\'s mesh door');
-  assert.ok(dc.indexOf('const _aurumCache = standAurumCache(') > dc.indexOf('for (const pile of lootPiles) {'), 'after the piles stand on their floors');
+  assert.ok(dc.includes('  let _aurumCache = standAurumCache(api, dfLocation, lootPiles, { meshes: deps });'), 'stood at the build\'s end - PIN MOVED (CHEST3D): with the pipeline\'s mesh door');
+  assert.ok(dc.indexOf('let _aurumCache = standAurumCache(') > dc.indexOf('for (const pile of lootPiles) {'), 'after the piles stand on their floors');
   assert.ok(dc.includes("      if (kind === 'aurum') return _aurumCache?.press(key) ? 1 : 0;"), 'takeLoot\'s arm');
   // AUDIT-STOREFRONT III D1: each pile carries its size from the archive - never a texture mod's, which is one device's
   assert.ok(dc.includes('    const size = billboardSize(t, pile.record), law = classicBillboardSize(t, pile.record);'), 'the archive\'s size read');
@@ -459,6 +460,49 @@ test('AUDIT AURUM-CACHES E1 and lane 3 F2, F6: the press carries the proof the d
     assert.deepEqual(asked, [[c.id, proof, 'acct']], `${bad}: the id, the relay's proof, the account`);
     assert.deepEqual(JSON.parse(storage.getItem(AURUM_CACHE_STORE)), { acct: kept(c.id) }, `${bad}: started again`);
   }
+  _resetCacheProof();
+});
+
+test('an Ocean Hole\'s drowned dungeon is built as the dungeon it borrows and renamed after: its coffer stands again under the abyss\'s id, so the press carries the relay\'s proof of the abyss\'s room - a Bay pit\'s and one past the Bay; the borrowed coffer goes, the line that one is here is said once, and the same id keeps the coffer standing (mutants: the same id stood again, the borrowed coffer left, the line said twice, the line never said, the rename unwired)', async () => {
+  const borrowed = (3 << 20) | 4500, borrowedId = 'd4500';   // a Bay dungeon keys by its pixel id
+  const k = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  for (const [px, py] of [[600, 300], [1500, 900]]) {
+    _resetAurumCaches(); _resetCacheProof();
+    const abyssId = getAbyssMapId(px, py), at = `pit (${px},${py})`;
+    const proof = await mintCacheProof({ s: 'acct', m: abyssId }, k.privateKey, { subtle: webcrypto.subtle, nowS: Math.floor(Date.now() / 1000) });
+    keepCacheProof(`dungeon:m${abyssId}`, proof);
+    const asked = [], ctx = fakeCtx(), L = loc(borrowed);
+    const deps = { online: () => true, session: () => ({ id: 'acct', kind: 'user' }), storage: memory(), claim: async (...a) => { asked.push(a); return { ok: true }; }, audio: null };
+    const first = standAurumCache(ctx, L, PILES, deps);
+    assert.equal(first.id, borrowedId, `${at}: stood at the build under the borrowed dungeon's id`);
+    L.mapTableData = { ...L.mapTableData, mapId: abyssId };
+    const c = restandAurumCache(first, ctx, L, PILES, deps);
+    assert.notEqual(c, first, at);
+    assert.equal(c.id, cacheProofPlace(abyssId), `${at}: the abyss's own id, the one its room's proof names`);
+    assert.equal(first.press(AURUM_CACHE_KEY), false, `${at}: the borrowed coffer takes no press`);
+    assert.deepEqual(ctx.pick().length, 1, `${at}: one target`);
+    assert.equal(aurumCacheStood(), c, at);
+    assert.deepEqual(ctx.said, [AURUM_CACHE_TEXT.here()], `${at}: said once`);
+    assert.equal(restandAurumCache(c, ctx, L, PILES, deps), c, `${at}: the same id keeps it`);
+    await tick();
+    assert.deepEqual([ctx.stood.length, ctx.dropped], [2, [1]], `${at}: the borrowed picture let go as it lands, the abyss's kept`);
+    c.press(AURUM_CACHE_KEY);
+    await tick(); await tick();
+    assert.deepEqual(asked, [[c.id, proof, 'acct']], `${at}: the abyss's id with its room's proof`);
+  }
+  // the borrowed dungeon's coffer emptied this week stood open and said nothing: the abyss's, still full, says it is here
+  _resetAurumCaches();
+  const storage = memory(), ctx = fakeCtx(), L = loc(borrowed);
+  storage.setItem(AURUM_CACHE_STORE, JSON.stringify({ acct: kept(borrowedId) }));
+  const deps = { online: () => true, session: () => ({ id: 'acct', kind: 'user' }), storage, claim: async () => ({ ok: true }), audio: null };
+  const first = standAurumCache(ctx, L, PILES, deps);
+  L.mapTableData = { ...L.mapTableData, mapId: getAbyssMapId(600, 300) };
+  const c = restandAurumCache(first, ctx, L, PILES, deps);
+  assert.deepEqual([first.open, c.open, ctx.said], [true, false, [AURUM_CACHE_TEXT.here()]]);
+  // the host: the abyss's rename stands it again
+  const dc = read('src/scenes/dungeonContext.js');
+  const rename = dc.slice(dc.indexOf('      rename(name, mapId) {'), dc.indexOf('      /** dungeon.StartMarker.transform.position.y'));
+  assert.ok(rename.includes('        _aurumCache = restandAurumCache(_aurumCache, api, dfLocation, lootPiles, { meshes: deps });'), 'the rename stands it again');
   _resetCacheProof();
 });
 
