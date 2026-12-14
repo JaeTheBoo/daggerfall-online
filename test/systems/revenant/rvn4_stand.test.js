@@ -221,9 +221,9 @@ test('RVN4 THE POOLS AND DOORS: the ember rim where no wind-up glints and a tent
     assert.ok(s.includes(`const szE = eliteSize(${v}.entity) * lastStandSize(${v}.entity);`), `${file}: the size`);
     assert.match(s, /if \(f\.roaring\) roarStep\(f\);/, `${file}: the roar spent`);
   }
-  assert.match(read('src/scenes/exteriorFoes.js'), /if \(f\.yielded \|\| f\.executing \|\| f\.sparing \|\| f\.leaving \|\| f\.roaring\) return;/);
+  assert.match(read('src/scenes/exteriorFoes.js'), /if \(f\.yielded \|\| f\.executing \|\| f\.sparing \|\| f\.leaving \|\| f\.roaring \|\| refusesInstantDeath\(f\.entity, \{ kind, whole \}\)\) return;/);
   const d = read('src/scenes/dungeonContext.js');
-  assert.match(d, /if \(foe\.yielded \|\| foe\.executing \|\| foe\.sparing \|\| foe\.leaving \|\| foe\.roaring\) return;/);
+  assert.match(d, /if \(foe\.yielded \|\| foe\.executing \|\| foe\.sparing \|\| foe\.leaving \|\| foe\.roaring \|\| refusesInstantDeath\(foe\.entity, \{ kind, whole \}\)\) return;/);
   // PIN MOVED (FIELD BUGS 2026-10-16b RVN-OWNERS-CHOICE): a whole blow passes the stand only as the owner's own
   // (revenantFate.js ownersWholeKill) - a party member's Disintegrate brings it (test/systems/revenant/fb1016b_rvnownerschoice.test.js)
   assert.match(d, /if \(foe\.entity\?\.revenant\?\.id && !ownersWholeKill\(_whole, \{ fromPlayer, peer \}\) && \(!onlineRoom\(\) \|\| !isRoomFoe\(foe\)\) && revenantLastStandDue\(foe\)\) \{ lastStandDungeonFoe\(foe\); return; \}\n[^\n]*\n\s*if \(opts\.fates && \(!onlineRoom\(\) \|\| !isRoomFoe\(foe\)\) && revenantMayYield\(foe\)\) \{ if \(!ownersWholeKill\(_whole, \{ fromPlayer, peer \}\)/);   // PIN MOVED (RVN-OWN-KNEEL, FIELD BUGS 2026-10-17g: my own kill - a Disintegrate's whole - passes the stand and the will and KNEELS it)

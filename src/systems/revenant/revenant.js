@@ -90,7 +90,8 @@ import { itemLongName } from '../item/itemInfo.js';   // RVN8: the piece by the 
 import { itemValueOf } from '../item/itemTemplates.js';   // RVN8: the most valuable
 import { enemyDisplayName, ENEMY_BASICS, isClassEnemyId } from '../../characters/enemy/enemyBasics.js';
 import { KNIGHT_CITY_WATCH } from '../../characters/mobile/mobileTypes.js';
-import { firstName, monsterName, BANK_TYPES, GENDERS } from '../../characters/nameHelper.js';
+import { firstName, BANK_TYPES, GENDERS } from '../../characters/nameHelper.js';
+import { seededMonsterName, loreGivenName } from '../foeLoreNames.js';   // a monster's given name, drawn as a lore name's is
 import { getSeed, setSeed, srand } from '../../formats/dfRandom.js';
 import { personalityFor, isPersonality, personalityLabel, voiceLine, beastBody, possessive, MUTE_KINDS } from './revenantPersonality.js';   // REVENANT-VOICE: who it is, and how it talks
 // FEUD, Part B (bible/12-Enhanced-AI/Feud-Arc.md sections 12-26): what a revenant remembers - its record's new fields and
@@ -288,19 +289,14 @@ const revenantStamp = (r) => ({ id: r.id, name: r.name, rank: r.rank, learned: [
  *  name from one of the eight races' banks - drawn on a stream SEEDED by the revenant's id, the shared DFRandom put
  *  back after, so making a revenant moves nobody's dice and one id is always one name. */
 export function revenantGivenName(id, mobileType, gender = 'male') {
+  const h = hashStr(String(id));
+  const g = gender === 'female' ? GENDERS.Female : GENDERS.Male;
+  if (!isClassEnemyId(mobileType)) return seededMonsterName(h, g) || 'Nameless';
   const saved = getSeed();
   try {
-    const h = hashStr(String(id));
     srand(h);
-    const g = gender === 'female' ? GENDERS.Female : GENDERS.Male;
-    let name = '';
-    if (isClassEnemyId(mobileType)) {
-      const banks = [BANK_TYPES.Breton, BANK_TYPES.Redguard, BANK_TYPES.Nord, BANK_TYPES.DarkElf, BANK_TYPES.HighElf, BANK_TYPES.WoodElf, BANK_TYPES.Khajiit, BANK_TYPES.Imperial];
-      name = firstName(banks[h % banks.length], g);
-    } else {
-      name = monsterName(/** @type {any} */ (g), () => ((h >>> 8) % 2) / 2);
-    }
-    name = String(name ?? '').trim();
+    const banks = [BANK_TYPES.Breton, BANK_TYPES.Redguard, BANK_TYPES.Nord, BANK_TYPES.DarkElf, BANK_TYPES.HighElf, BANK_TYPES.WoodElf, BANK_TYPES.Khajiit, BANK_TYPES.Imperial];
+    const name = String(firstName(banks[h % banks.length], g) ?? '').trim();
     return name ? name.charAt(0).toUpperCase() + name.slice(1) : 'Nameless';
   } finally { setSeed(saved); }
 }
@@ -563,7 +559,7 @@ export function revenantDeed(player, entity, deedName, { mobileType = entity?.mo
     rankUp = deedRanks(deedName, r.blood, { unbroken, tears: r.tears });
   } else {
     const id = voiceIdOf(entity);   // REVENANT-VOICE: the id its voice was drawn from while it fled, if it spoke before it was one
-    const given = revenantGivenName(id, mobileType, gender);
+    const given = loreGivenName(entity) ?? revenantGivenName(id, mobileType, gender);   // an Unquiet foe rises under the name it fought by
     r = {
       id, rev: 0, mobileType, gender: gender === 'female' ? 'female' : 'male', given,
       epithet: revenantEpithet(deedName, 1, pName, rolls, null, allyName(ally) ?? ''), name: '', rank: 1, kills: 0, escapes: 0, returns: 0,

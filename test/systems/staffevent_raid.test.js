@@ -18,7 +18,7 @@ import {
 import { staffEventBook, staffRaids, staffRaidHere, staffRaidRoom, staffBossWanted, staffLedgerOf, _resetStaffEvents } from '../../src/systems/staffEvents.js';
 import { validStaffEvent, staffEventKey } from '../../src/net/staffEvent/staffEventLaw.js';
 import {
-  promoteStaffBoss, STAFF_BOSS_MIN_METAL, STAFF_BOSS_ARMOR, isStaffBoss, eliteGlow, eliteSize, STAFF_BOSS_GLOW, STAFF_BOSS_HEALTH_MULT, ELITE_FOE_SIZE,
+  promoteStaffBoss, STAFF_BOSS_MIN_METAL, STAFF_BOSS_ARMOR, isStaffBoss, specialFoeGlow, eliteSize, STAFF_BOSS_GLOW, STAFF_BOSS_HEALTH_MULT, ELITE_FOE_SIZE,
 } from '../../src/systems/eliteFoes.js';
 import { foeTitle } from '../../src/systems/foeTitle.js';
 import { dropWeaponIfTargetImmune } from '../../src/combat/formulas.js';
@@ -412,10 +412,10 @@ test('STAFF-EVENT: THE MINI BOSS\'S LOOKS - an elite, larger, its glow carried p
   assert.equal(e.maxHealth, 10 * STAFF_BOSS_HEALTH_MULT, 'unset: 10x');
   assert.ok(e.eliteFoe);
   assert.equal(eliteSize(e), 3);
-  const g = eliteGlow(e, 1);
+  const g = specialFoeGlow(e, 1);
   assert.ok(g >= STAFF_BOSS_GLOW + 0.55 && g <= STAFF_BOSS_GLOW + 1, 'a boss\'s glow: 2.55-3');
   const plain = { health: 10, eliteFoe: true };
-  assert.ok(eliteGlow(plain, 1) <= 1, 'an elite\'s stays 0.55-1');
+  assert.ok(specialFoeGlow(plain, 1) <= 1, 'an elite\'s stays 0.55-1');
   assert.equal(eliteSize(plain), ELITE_FOE_SIZE);
   const puppet = { health: 10, maxHealth: 10 };
   promoteStaffBoss(puppet, { own: false, sizePct: 200 });

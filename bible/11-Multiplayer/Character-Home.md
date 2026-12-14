@@ -123,7 +123,9 @@ rooms in the owned copy, for the acts with a place, and files a fall's gold with
 seconds a socket (`homeSeats.js`). The home rolls that pixel and the 8 around it (`server/src/homeSpawns.js`, its law
 `src/net/realm/spawnLaw.js`). A roll stays while its pixel stays in reach, or for a half hour after it was made. A
 pixel that comes back into reach after that rolls again. A roll of an earlier UTC day lapses, and a `spawn` rolls
-anew at the day's turn. The page sees each roll within 2 pixels.
+anew at the day's turn. The page sees each roll within 2 pixels. The home writes its ledger to its own storage
+(`home:spawns`) at each stand. So a home the relay let sleep wakes with its rolls and its budget, and reads its held
+character before it rolls the road's stand.
 
 **A roll's seed and its voucher.** The seed is a signature of the character, the pixel, the day and the half hour,
 with a key derived from the vault's. So a page cannot know a roll's nodes before the home makes it, and a home that

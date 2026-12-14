@@ -1,0 +1,104 @@
+[
+  {
+    "name": "FIRSTFILES-stale-set-read",
+    "file": "src/scenes/dataSource.js",
+    "old": "  if (!manifest || manifest.v !== MANIFEST_V) return false;",
+    "new": "  if (!manifest) return false;",
+    "tests": [
+      "test/scenes/worldfileswarm.test.js",
+      "test/scenes/a2whole.test.js"
+    ],
+    "note": "a set of an older diet read as whole"
+  },
+  {
+    "name": "FIRSTFILES-partial-set-read",
+    "file": "src/scenes/dataSource.js",
+    "old": "  for (const name of REQUIRED_ARENA2) if (!(await idbHas(database, name))) return false;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/worldfileswarm.test.js",
+      "test/scenes/a2whole.test.js"
+    ],
+    "note": "a set missing a required file read as whole"
+  },
+  {
+    "name": "FIRSTFILES-set-wiped",
+    "file": "src/scenes/dataSource.js",
+    "old": "    if (!source) return 0;",
+    "new": "    if (!source) { await clearStoredData().catch(() => {}); return 0; }",
+    "tests": [
+      "test/scenes/worldfileswarm.test.js"
+    ],
+    "note": "the warm-up wipes a set the gate would wipe"
+  },
+  {
+    "name": "FIRSTFILES-server-over-set",
+    "file": "src/scenes/dataSource.js",
+    "old": "  if (storedFiles > 0) return null;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/worldfileswarm.test.js"
+    ],
+    "note": "the server read over a set the gate will wipe"
+  },
+  {
+    "name": "FIRSTFILES-failure-thrown",
+    "file": "src/scenes/dataSource.js",
+    "old": "  } catch {\n    return 0;\n  }\n}\n\n/** Boot gate",
+    "new": "  } finally {\n  }\n}\n\n/** Boot gate",
+    "tests": [
+      "test/scenes/worldfileswarm.test.js"
+    ],
+    "note": "a failed read thrown at the front door"
+  },
+  {
+    "name": "FIRSTFILES-probe-unread",
+    "file": "src/scenes/dataSource.js",
+    "old": "  try { return (await fetch(`./arena2/${PROBE}`)).ok ? 'server' : null; } catch { return null; }",
+    "new": "  return 'server';",
+    "tests": [
+      "test/scenes/worldfileswarm.test.js"
+    ],
+    "note": "a site with no data read as the server"
+  },
+  {
+    "name": "FIRSTFILES-front-door-cold",
+    "file": "src/main.js",
+    "old": "    import('./scenes/worldFilesHost.js').then((files) => files.warmWorldFiles()).catch(() => {});\n",
+    "new": "",
+    "tests": [
+      "test/scenes/worldfileswarm.test.js"
+    ],
+    "note": "the front door never warms the files"
+  },
+  {
+    "name": "FIRSTFILES-early-unguarded",
+    "file": "src/scenes/worldFilesHost.js",
+    "old": "  files.catch(() => {});\n",
+    "new": "",
+    "tests": [
+      "test/scenes/worldfileswarm.test.js"
+    ],
+    "note": "a failed early read is an unhandled rejection"
+  },
+  {
+    "name": "FIRSTFILES-join-alone",
+    "file": "src/scenes/world.js",
+    "old": "  const worldFilesEarly = realmJoin ? readWorldFilesBesideJoin() : null;",
+    "new": "  const worldFilesEarly = null;",
+    "tests": [
+      "test/systems/realm3.test.js"
+    ],
+    "note": "the files read only after the join"
+  },
+  {
+    "name": "FIRSTFILES-every-boot-early",
+    "file": "src/scenes/world.js",
+    "old": "  const worldFilesEarly = realmJoin ? readWorldFilesBesideJoin() : null;",
+    "new": "  const worldFilesEarly = readWorldFilesBesideJoin();",
+    "tests": [
+      "test/systems/realm3.test.js"
+    ],
+    "note": "a boot whose online is not settled reads the mods' world data early"
+  }
+]
