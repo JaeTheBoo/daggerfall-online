@@ -1091,5 +1091,165 @@
       "test/staff/gathermap.test.js"
     ],
     "why": "Each kind lists its own common draws."
+  },
+  {
+    "name": "COMMON-ACROSS-weight-unchecked",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "  if (weightOfText(weightField) === null) return { fault: WEIGHT_FAULT };\n  return changedAcross(",
+    "new": "  return changedAcross(",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A weight set in every climate is one a table may hold."
+  },
+  {
+    "name": "COMMON-ACROSS-scale-by-nought",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "factor <= 0) return { fault: 'Scale by a number above 0.' }",
+    "new": "factor < 0) return { fault: 'Scale by a number above 0.' }",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A scale of 0 would leave a weight of 0."
+  },
+  {
+    "name": "COMMON-ACROSS-scale-past-the-most",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "weight) * factor > COMMON_WEIGHT_MOST).length;",
+    "new": "weight) * factor > Infinity).length;",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A scale stops at the most weight."
+  },
+  {
+    "name": "COMMON-ACROSS-scale-inexact",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "return { ...entry, weight: weightText(scaled), started: scaled };",
+    "new": "return { ...entry, weight: weightText(scaled) };",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A scaled weight is saved exact, not as its field rounds it."
+  },
+  {
+    "name": "COMMON-ACROSS-scale-over-no-number",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "if (weights.includes(null)) return",
+    "new": "if (false) return",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A climate whose weight is no number is fixed before a scale."
+  },
+  {
+    "name": "COMMON-ACROSS-tier-past-the-base",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "  if (!Number.isInteger(tier) || tier < 1 || tier > BASE_HERB_TIERS) return",
+    "new": "  if (!Number.isInteger(tier) || tier < 1) return",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A common herb grows at a base tier."
+  },
+  {
+    "name": "COMMON-ACROSS-add-herb-tier-unchecked",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "if (choice.kind === 'herb' && (!Number.isInteger(tier) || tier < 1 || tier > BASE_HERB_TIERS)) return",
+    "new": "if (false) return",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A herb added everywhere grows at a base tier."
+  },
+  {
+    "name": "COMMON-ACROSS-add-where-held",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "    if (table.entries.some((/** @type {any} */ entry) => entryKey(entry) === choice.key)) return table;\n",
+    "new": "",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "Add where missing leaves a climate that holds it as it was."
+  },
+  {
+    "name": "COMMON-ACROSS-add-material-at-the-herb-tier",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "tier: choice.kind === 'herb' ? tier : choice.tier",
+    "new": "tier: tier",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A material added everywhere stands at its own tier."
+  },
+  {
+    "name": "COMMON-ACROSS-add-weight-ignored",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": ", weight: weightField.trim() };",
+    "new": " };",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "An entry added everywhere stands at the weight given."
+  },
+  {
+    "name": "COMMON-ACROSS-take-the-only-one",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "    if (!left.length) {\n      kept.push(table.climate);\n      return table;\n    }\n",
+    "new": "",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A table keeps its only entry."
+  },
+  {
+    "name": "COMMON-ACROSS-other-kinds-dropped",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "return { draft: { ...draft, common: { ...draft.common, [kind]: tables } }, count };",
+    "new": "return { draft: { ...draft, common: { [kind]: tables } }, count };",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A change to one kind keeps the edit's other kinds."
+  },
+  {
+    "name": "COMMON-ACROSS-start-changed",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "(entryKey(entry) === key ? change(entry) : entry)",
+    "new": "(entryKey(entry) === key ? Object.assign(entry, change(entry)) : entry)",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A change answers a new edit and leaves the one it was handed as it was."
+  },
+  {
+    "name": "COMMON-ACROSS-tiers-unsaid",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "const tiers = across.tiers.length ? ",
+    "new": "const tiers = false ? ",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "The panel says a herb's tiers."
+  },
+  {
+    "name": "COMMON-ACROSS-share-unsaid",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "const share = sharesByKey(kind, weighed[climate] ?? []).get(key);",
+    "new": "const share = undefined;",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A climate's hint says the entry's share there."
+  },
+  {
+    "name": "COMMON-ACROSS-kept-unsaid",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "return kept.length ? ",
+    "new": "return false ? ",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "Take out everywhere says where it kept the entry."
   }
 ]

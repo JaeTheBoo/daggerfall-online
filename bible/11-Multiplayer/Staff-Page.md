@@ -275,6 +275,14 @@ herb grows at tier 1 or 2. A select adds a raw ore or log of tier 1 to 4, or any
 least, and a kind keeps the climates the code's own tables hold. Where a forest holds no tier 1 wood, Pine stands in
 40% of its trees first, and the section says so. A version saved with no common tables draws by the code's own.
 
+**Every climate**, a panel at the top of the card (`gatherCommonAcrossModel.js`), edits one entry in every climate's
+table of its kind at once, as Every region does for a region's resources. Its select names each ore, tree and herb
+and how many climates hold it; a line gives its weights there and a herb's tiers. Each climate that holds it is a
+bubble whose hint names its weight and share there. Set where held puts one weight in each, and Scale multiplies each
+weight, refusing a result past 100. Set tier where held moves a herb. Add where missing gives every other climate with
+a table of its kind the entry, at the panel's weight. Take out everywhere keeps it where it is a table's only entry,
+and says where.
+
 **Every region**, a panel above the sections, edits one resource in all regions at once. Its select names each
 resource and how many regions hold it; a line gives its chances there and the climates they share. Under it, each
 region that holds it is a bubble, drawn from the edit as it stands, whose hint names its climates and chance there.

@@ -1,10 +1,10 @@
 // The Gathering tab: the tables that say where rare ores, woods and herbs grow and how often, and what each climate
 // stands where a node draws none of them. It shows the version in force; a world map that lists a clicked region's
 // resources (gatherMap.js); an edit, one section a region, each resource with its chance and its climates, and a panel
-// that changes one resource in every region at once; the edit's common tables, one section a climate
-// (gatherCommonEdit.js); what the edit changes; and the change log. An edit starts from the newest saved tables, the
-// code's own or any version in the change log. A save is a new version with its note; the service checks it, puts it in force at the first half hour
-// five minutes away, and writes it in the audit log.
+// that changes one resource in every region at once; the edit's common tables, one section a climate, with a panel that
+// changes one entry in every climate (gatherCommonEdit.js); what the edit changes; and the change log. An edit starts
+// from the newest saved tables, the code's own or any version in the change log. A save is a new version with its note;
+// the service checks it, puts it in force at the first half hour five minutes away, and writes it in the audit log.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { doorGate, GATE_WORDS, whenWords } from './actionsModel.js';
@@ -41,12 +41,16 @@ export function createGatherTablesTab({ staff, setStatus }) {
   let showAcross = () => {};
   /** The world map's card, made when the tab first opens. */
   let gatherMap = null;
-  /** The edit's common tables, one section a climate. */
+  /** The edit's common tables, one section a climate, and the panel that changes one entry in every climate. */
   const commonEdit = createCommonEdit({
     draft: () => draft,
+    setDraft: (next) => {
+      draft = next;
+    },
     choices: () => read.choices,
     nameOf: (entry) => (entry.kind === 'herb' ? names.herb(entry.herb) : names.material(entry.material)),
     changed: () => checkEdit(),
+    setStatus,
   });
 
   const forceLine = h('p');
