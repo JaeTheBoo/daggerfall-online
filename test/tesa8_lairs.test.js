@@ -330,6 +330,10 @@ test('a lair past the Bay laid from the day\'s roll in force: its kind, type, si
   assert.equal(loc.name, lairName(T.DungeonRuin, 2, BANK_TYPES.Nord, roll.nameSeed), 'its name off the roll\'s seed');
   assert.equal(loc.dungeon.blocks.filter((b) => !b.blockName.startsWith('B')).length, 1, 'a small lair one interior block');
   assert.equal(h.lairLocationAt(s.px, s.py), loc, 'the same roll: the same place');
+  book.entries.set(id, { day: 20_800, roll: { ...roll, size: 'medium' } });
+  const grown = h.lairLocationAt(s.px, s.py);
+  assert.notEqual(grown, loc, 'a roll moved in its size alone, its template and name the same, lays it again');
+  assert.equal(grown.dungeon.blocks.filter((b) => !b.blockName.startsWith('B')).length, 2);
   book.entries.set(id, { day: 20_801, roll: { ...roll, kind: T.DungeonKeep, size: 'full' } });
   const moved = h.lairLocationAt(s.px, s.py);
   assert.notEqual(moved, loc, 'a moved roll lays it again');
