@@ -1,17 +1,17 @@
 // @ts-check
 // The staff page's Gathering tab: the regional tables' versions (gatherTables.js) read and saved. A read answers the
 // change log, the version in force now, the newest saved tables to start an edit from, the code's own, the materials
-// and herbs a region may hold, each tier's chance at a main source, each climate's common draws and each province's
-// climates, for the world map's tables. A save is a new version, with its note, in force
-// from the first half hour five minutes after it. Behind the `gather-tables` grant (staffAccess.js), an Admin's alone
+// and herbs a region or a climate's common table may hold, each tier's chance at a main source, and each province's
+// climates, for the world map's tables. A save is a new version, with its note, in force from the first half hour five
+// minutes after it. Behind the `gather-tables` grant (staffAccess.js), an Admin's alone
 // until a position names it.
 import { regionalTablesSave, regionalVersionsAnswer, GATHER_NOTE_MOST } from './gatherTables.js';
 import { displayName } from './accounts.js';
 import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE, SURVEYOR_MULT_MOST, regionalTablesOf } from '../../src/net/regionalNodes.js';
 import { regionalFromOf, versionInForce } from '../../src/net/regionalVersions.js';
-import { MINED_KEYS, minedMaterial, PLANT_GROUP_TEMPLATES } from '../../src/net/professionLaw.js';
+import { MINED_KEYS, minedMaterial } from '../../src/net/professionLaw.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
-import { veinShares, woodShares, herbShares, COMMON_CLIMATES } from '../../src/net/commonDraws.js';
+import { PLANTS, commonTablesOf } from '../../src/net/commonNodes.js';
 import { BIOMES } from '../../src/world/tamriel/tamrielBiomes.js';
 import { PROVINCE_OF_ID } from '../../src/world/tamriel/tamrielLand.js';
 import { regionOfTheatre } from '../../src/formats/mapsTables.js';
@@ -60,47 +60,37 @@ function materialName(material) {
 /** A plant's name, its item template's. @param {number} herb */
 const herbName = (herb) => templateByIndex(herb)?.name ?? `Plant ${herb}`;
 
-/** @type {{ materials: any[], herbs: any[] } | null} */
+/** @type {{ materials: any[], commonMaterials: any[], herbs: any[] } | null} */
 let choicesKept = null;
 /**
- * The materials and herbs a region may hold, each with its name: every one regionalTablesOf takes, found by asking it,
- * so the list and the bounds cannot part. Worked out once a process.
+ * The materials and herbs a region may hold, and the materials a climate's common table may hold, each with its name:
+ * every one regionalTablesOf takes, found by asking it, so the lists and the bounds cannot part. A common table takes
+ * every plant a region does. Worked out once a process.
  */
 export function gatherChoices() {
   if (choicesKept) return choicesKept;
   const bare = savedDefaults();
   const takes = (/** @type {object} */ resource) => regionalTablesOf({ ...bare, regions: [{ region: 0, resources: [{ chance: 0, climates: [], ...resource }] }] }) !== null;
+  /** Whether a common table of `kind` takes `material`: the code's own, one climate's list made it alone. */
+  const commonTakes = (/** @type {'vein' | 'tree'} */ kind, /** @type {string} */ material) => {
+    const [climate] = Object.keys(bare.common[kind]);
+    return commonTablesOf({ ...bare.common, [kind]: { ...bare.common[kind], [climate]: [{ material, weight: 1 }] } }) !== null;
+  };
+  const choice = (/** @type {string} */ material, /** @type {string} */ kind) => ({ material, kind, tier: /** @type {any} */ (minedMaterial(material)).tier, name: materialName(material) });
   const materials = [];
+  const commonMaterials = [];
   for (const material of MINED_KEYS) {
-    for (const kind of ['vein', 'tree']) {
-      if (!takes({ kind, material })) continue;
-      materials.push({ material, kind, tier: /** @type {any} */ (minedMaterial(material)).tier, name: materialName(material) });
+    for (const kind of /** @type {const} */ (['vein', 'tree'])) {
+      if (takes({ kind, material })) materials.push(choice(material, kind));
+      if (commonTakes(kind, material)) commonMaterials.push(choice(material, kind));
     }
   }
-  const plants = [...new Set([...PLANT_GROUP_TEMPLATES.p1, ...PLANT_GROUP_TEMPLATES.p2])].sort((a, b) => a - b);
-  const herbs = plants
+  const herbs = [...PLANTS]
+    .sort((first, second) => first - second)
     .filter((herb) => takes({ kind: 'herb', herb }))
     .map((herb) => ({ herb, name: herbName(herb) }));
-  choicesKept = Object.freeze({ materials, herbs });
+  choicesKept = Object.freeze({ materials, commonMaterials, herbs });
   return choicesKept;
-}
-
-/** @type {{ vein: Record<number, any[]>, tree: Record<number, any[]>, herb: Record<number, any[]> } | null} */
-let commonKept = null;
-/**
- * Each climate's common draws, each with its name: what a vein, a tree or a herb patch there stands when it draws none
- * of its region's own resources (commonDraws.js), by kind and then by climate. Worked out once a process.
- */
-export function gatherCommon() {
-  if (commonKept) return commonKept;
-  /** @param {(climate: number) => any[]} sharesOf @param {(share: any) => string} nameOf */
-  const byClimate = (sharesOf, nameOf) => Object.fromEntries(COMMON_CLIMATES.map((climate) => [climate, sharesOf(climate).map((share) => ({ ...share, name: nameOf(share) }))]));
-  commonKept = Object.freeze({
-    vein: byClimate(veinShares, (share) => materialName(share.material)),
-    tree: byClimate(woodShares, (share) => materialName(share.material)),
-    herb: byClimate(herbShares, (share) => herbName(share.herb)),
-  });
-  return commonKept;
 }
 
 /** @type {Record<number, number[]> | null} */
@@ -147,8 +137,7 @@ export async function staffGatherTables(ctx, _env, path, body, who, audit) {
       // at this chance or more a region is an ore's main source, where a Motherlode of it rises
       mainChances: REGIONAL_TIER_CHANCE,
       choices: gatherChoices(),
-      // what a node draws where it draws none of its region's own, and the climates of the regions past the Bay
-      common: gatherCommon(),
+      // the climates of the regions past the Bay, for the world map's common tables
       provinceClimates: provinceClimates(),
       log: (log?.results ?? []).map((/** @type {any} */ row) => ({
         v: Number(row.version),
@@ -165,8 +154,10 @@ export async function staffGatherTables(ctx, _env, path, body, who, audit) {
     if (!Number.isSafeInteger(v) || v < 1) return { error: 'body' };
     const row = await db.prepare('SELECT version, tables, from_s FROM gather_tables WHERE version = ?1').bind(v).first();
     if (!row) return { error: 'no-gather-version' };
-    const tables = parsedTables(row.tables);
-    return { v, from: Number(row.from_s) * 1000, tables, accepted: regionalTablesOf(tables) !== null };
+    const saved = parsedTables(row.tables);
+    const accepted = regionalTablesOf(saved);
+    // as the code reads them where it takes them: a version saved with no common tables holds the code's own
+    return { v, from: Number(row.from_s) * 1000, tables: accepted ?? saved, accepted: accepted !== null };
   }
 
   if (path !== '/v1/staff/gather-tables/save') return { error: 'not-found' };

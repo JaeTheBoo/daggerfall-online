@@ -81,21 +81,23 @@
   },
   {
     "name": "REGIONAL-TABLES-a-kind-unread",
-    "file": "src/net/regionalNodes.js",
-    "old": "Object.hasOwn(RAW_OF_KIND, saved.kind) && ",
+    "file": "src/net/commonNodes.js",
+    "old": "Object.hasOwn(RAW_OF_KIND, String(kind)) && ",
     "new": "",
     "tests": [
-      "test/net/regionalversions.test.js"
+      "test/net/regionalversions.test.js",
+      "test/net/commondraws.test.js"
     ],
     "why": "A material stands only as a vein or a tree."
   },
   {
     "name": "REGIONAL-TABLES-a-raw-unread",
-    "file": "src/net/regionalNodes.js",
-    "old": "RAW_OF_KIND[/** @type {'vein' | 'tree'} */ (saved.kind)].test(saved.material);",
-    "new": "Object.hasOwn(RAW_OF_KIND, saved.kind);",
+    "file": "src/net/commonNodes.js",
+    "old": "RAW_OF_KIND[/** @type {'vein' | 'tree'} */ (kind)].test(material) && !SMELTED.has(material)",
+    "new": "!SMELTED.has(material)",
     "tests": [
-      "test/net/regionalversions.test.js"
+      "test/net/regionalversions.test.js",
+      "test/net/commondraws.test.js"
     ],
     "why": "A node gives the raw ore, metal or log of its kind, never an ingot or a plank."
   },

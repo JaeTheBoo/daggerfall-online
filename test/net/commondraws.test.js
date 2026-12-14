@@ -1,17 +1,24 @@
 // @ts-check
-// A node's common draws as shares (src/net/commonDraws.js): each held to what the node law itself draws on read ground
-// with no region's rare resources, counted over many pixels, and a few worked by hand.
+// The common layer's draw (src/net/commonDraws.js) and its tables (src/net/commonNodes.js): each share held to what the
+// node law itself draws on read ground with no region's rare resources, counted over many pixels, for the code's own
+// tables and for tables staff saved; a few worked by hand; the draw's tier bound; and the bounds a saved table is held to.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { tableShares, veinShares, woodShares, herbShares, COMMON_CLIMATES } from '../../src/net/commonDraws.js';
-import { vein, tree, herbPatch, VEIN_TABLES, WOOD_TABLES, HERB_TABLES, PINE_WOOD, PINE_SHARE } from '../../src/net/nodeLaw.js';
+import { commonShares, entryShares, woodShares, drawEntry, pickByWeight, needsPine, PINE_WOOD, PINE_SHARE, COMMON_WEIGHT_MOST } from '../../src/net/commonDraws.js';
+import { COMMON_DEFAULTS, COMMON_KINDS, VEIN_TABLES, WOOD_TABLES, HERB_TABLES, SURFACE_WEIGHT_SCALE, commonTablesOf } from '../../src/net/commonNodes.js';
+import { vein, tree, herbPatch, regionWritTable, UNCONFIRMED_VEIN_TIER } from '../../src/net/nodeLaw.js';
+import { REGIONAL_DEFAULTS, regionalTablesOf } from '../../src/net/regionalNodes.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
+import { asSaved } from '../regionalTables.mjs';
 
 /** The pixels counted, across and down, and how far a counted share may stand from its law's. */
 const ACROSS = 200;
 const DOWN = 100;
 const SHARE_SLACK = 0.015;
+const MOUNTAIN = CLIMATES.Mountain;
+const WOODLANDS = CLIMATES.Woodlands;
+const SWAMP = CLIMATES.Swamp;
 
 /**
  * How often each key comes up in a node's first slot over the counted pixels, as shares.
@@ -45,52 +52,141 @@ function assertShares(label, shares, counted) {
   assert.ok(Math.abs(sum - 1) < 1e-9, `${label}: the shares make the whole`);
 }
 
-const lawOf = (/** @type {number} */ climate) => ({ day: 3, slot: 0, climate, region: null, confirmed: true });
+/** A node's place in the law on read ground with no region, by `tables`. @param {number} climate @param {any} [tables] */
+const lawOf = (climate, tables = REGIONAL_DEFAULTS) => ({ day: 3, slot: 0, climate, region: null, confirmed: true, tables });
 
-test("a vein's common shares are what the law draws on read ground with no rare resource, each climate's", () => {
-  for (const climate of Object.keys(VEIN_TABLES).map(Number)) {
-    assertShares(`vein ${climate}`, veinShares(climate), countedShares((x, y) => vein({ x, y, ...lawOf(climate) })));
+/** The first node of `kind` at a pixel, by the law. @type {Record<string, (x: number, y: number, place: any) => any>} */
+const NODE_OF = {
+  vein: (x, y, place) => vein({ x, y, ...place }),
+  tree: (x, y, place) => tree({ x, y, ...place, jungle: false }),
+  herb: (x, y, place) => herbPatch({ x, y, ...place, seasonalEye: true }),
+};
+
+/** Every kind's shares against the law's draws, climate by climate, over `tables`. @param {any} tables */
+function assertEveryTable(tables) {
+  for (const kind of COMMON_KINDS) {
+    for (const [climate, entries] of Object.entries(tables.common[kind])) {
+      assertShares(`${kind} ${climate}`, commonShares(kind, entries), countedShares((x, y) => NODE_OF[kind](x, y, lawOf(Number(climate), tables))));
+    }
   }
+}
+
+/** The code's own tables with Mountain's veins Gold-rich, the Woodlands' woods Oak alone and the Swamp's herbs reweighed and moved a tier. */
+function editedTables() {
+  const saved = asSaved(REGIONAL_DEFAULTS);
+  saved.common.vein[MOUNTAIN] = [{ material: 'metal:iron', weight: 1 }, { material: 'metal:silver', weight: 0.25 }, { material: 'metal:gold', weight: 3 }];
+  saved.common.tree[WOODLANDS] = [{ material: 'log:oak', weight: 1 }];
+  saved.common.herb[SWAMP] = [{ herb: 12, tier: 1, weight: 4 }, { herb: 9, tier: 1, weight: 1 }, { herb: 13, tier: 2, weight: 1 }, { herb: 28, tier: 2, weight: 2 }];
+  return /** @type {any} */ (regionalTablesOf(saved));
+}
+
+test("the code's own common tables are the climates' base tables: Gold at its surface scale, the herbs of tiers 1 and 2", () => {
+  assert.deepEqual(Object.keys(COMMON_DEFAULTS.vein), Object.keys(VEIN_TABLES));
+  assert.deepEqual(Object.keys(COMMON_DEFAULTS.tree), Object.keys(WOOD_TABLES));
+  assert.deepEqual(Object.keys(COMMON_DEFAULTS.herb), Object.keys(HERB_TABLES));
+  assert.deepEqual(COMMON_DEFAULTS.vein[MOUNTAIN], [
+    { material: 'metal:iron', tier: 1, weight: 1 },
+    { material: 'metal:silver', tier: 3, weight: 1 },
+    { material: 'metal:gold', tier: 4, weight: SURFACE_WEIGHT_SCALE['metal:gold'] },
+  ]);
+  assert.deepEqual(COMMON_DEFAULTS.herb[MOUNTAIN], [{ herb: 14, tier: 1, weight: 1 }, { herb: 8, tier: 1, weight: 1 }, { herb: 13, tier: 2, weight: 1 }]);
+  assert.ok(!COMMON_DEFAULTS.herb[MOUNTAIN].some((entry) => entry.herb === HERB_TABLES[MOUNTAIN][2][0]), 'the rare tier grows only in its homes');
+  assert.equal(REGIONAL_DEFAULTS.common, COMMON_DEFAULTS);
+  assert.deepEqual(regionalTablesOf({ surveyor: 2, regions: [] })?.common, COMMON_DEFAULTS, "a version saved with none draws by the code's own");
 });
 
-test("a tree's common shares are what the law draws, Pine first in a forest with no tier 1 wood", () => {
-  for (const climate of Object.keys(WOOD_TABLES).map(Number)) {
-    assertShares(`tree ${climate}`, woodShares(climate), countedShares((x, y) => tree({ x, y, ...lawOf(climate), jungle: false })));
-  }
+test("each kind's common shares are what the law draws on read ground with no rare resource, by the code's own tables", () => {
+  assertEveryTable(REGIONAL_DEFAULTS);
 });
 
-test("a herb's common shares are the law's first draw, every herb counted as in season", () => {
-  for (const climate of Object.keys(HERB_TABLES).map(Number)) {
-    assertShares(`herb ${climate}`, herbShares(climate), countedShares((x, y) => herbPatch({ x, y, ...lawOf(climate), seasonalEye: true })));
-  }
+test('and by tables staff saved: each weight and tier as saved, Pine first in a forest left with no tier 1 wood', () => {
+  const tables = editedTables();
+  assertEveryTable(tables);
+  const mountain = Object.fromEntries(commonShares('vein', tables.common.vein[MOUNTAIN]).map((share) => [share.material, share.share]));
+  // Iron 40, Silver 15 x 0.25, Gold 10 x 3
+  assert.ok(Math.abs(mountain['metal:gold'] - 30 / 73.75) < 1e-9);
+  const woods = commonShares('tree', tables.common.tree[WOODLANDS]);
+  assert.deepEqual(woods.map((share) => [share.material, share.share]), [['log:oak', 1 - PINE_SHARE], [PINE_WOOD, PINE_SHARE]]);
+});
+
+test("on ground the game server could not read the saved tables are held to their tiers too: a vein's to Silver, a tree's to 2", () => {
+  const saved = asSaved(REGIONAL_DEFAULTS);
+  saved.common.vein[MOUNTAIN] = [{ material: 'metal:gold', weight: 1 }];
+  saved.common.tree[MOUNTAIN] = [{ material: 'log:teak', weight: 1 }];
+  const tables = regionalTablesOf(saved);
+  const unread = { day: 3, slot: 0, climate: MOUNTAIN, region: null, confirmed: false, tables };
+  assert.equal(vein({ x: 4, y: 5, ...unread }), null, 'Gold is past the unread bound');
+  assert.equal(vein({ x: 4, y: 5, ...unread, confirmed: true })?.material, 'metal:gold');
+  const trees = Array.from({ length: 50 }, (_, x) => tree({ x, y: 9, ...unread, jungle: false }));
+  assert.ok(trees.every((node) => node === null || node.material === PINE_WOOD), 'unread, a Teak forest stands its Pine alone');
+  const writs = regionWritTable(0, [{ climate: MOUNTAIN, confirmed: false }], 0, tables).map((row) => row.material);
+  assert.ok(!writs.includes('metal:gold') && !writs.includes('log:teak') && writs.includes(PINE_WOOD), 'a Court asks what unread ground gives');
+  const readWrits = regionWritTable(0, [{ climate: MOUNTAIN, confirmed: true }], 0, tables).map((row) => row.material);
+  assert.ok(readWrits.includes('metal:gold') && readWrits.includes('log:teak') && !readWrits.includes('metal:iron'), 'and on read ground the saved tables');
+  assert.ok(UNCONFIRMED_VEIN_TIER < 4);
 });
 
 test('the shares worked by hand: Gold at half its tier on the Mountain, Pine before the Woodlands own, herbs by tier', () => {
-  const mountain = Object.fromEntries(veinShares(CLIMATES.Mountain).map((share) => [share.material, share.share]));
+  const mountain = Object.fromEntries(entryShares(COMMON_DEFAULTS.vein[MOUNTAIN]).map((share) => [share.material, share.share]));
   // Iron 40, Silver 15, Gold half of 10
   assert.ok(Math.abs(mountain['metal:gold'] - 5 / 60) < 1e-9);
   assert.ok(Math.abs(mountain['metal:iron'] - 40 / 60) < 1e-9);
-  assert.deepEqual(
-    veinShares(CLIMATES.Mountain).map((share) => share.tier),
-    [4, 3, 1],
-    'highest tier first',
-  );
-  const woods = woodShares(CLIMATES.Woodlands);
+  assert.deepEqual(entryShares(COMMON_DEFAULTS.vein[MOUNTAIN]).map((share) => share.tier), [4, 3, 1], 'highest tier first');
+  const woods = woodShares(COMMON_DEFAULTS.tree[WOODLANDS]);
   assert.equal(woods.find((share) => share.material === PINE_WOOD)?.share, PINE_SHARE);
   // Oak 25 and Cherry 15 share what Pine leaves
   assert.ok(Math.abs((woods.find((share) => share.material === 'log:oak')?.share ?? 0) - (1 - PINE_SHARE) * (25 / 40)) < 1e-9);
-  assert.deepEqual(woodShares(CLIMATES.Mountain), [{ material: PINE_WOOD, tier: 1, share: 1 }], 'a forest with its own tier 1 stands no extra Pine');
-  const herbs = herbShares(CLIMATES.Mountain);
+  assert.deepEqual(woodShares(COMMON_DEFAULTS.tree[MOUNTAIN]), [{ material: PINE_WOOD, tier: 1, share: 1 }], 'a forest with its own tier 1 stands no extra Pine');
+  const herbs = entryShares(COMMON_DEFAULTS.herb[MOUNTAIN]);
   assert.ok(Math.abs((herbs.find((share) => share.herb === 13)?.share ?? 0) - 25 / 65) < 1e-9, 'the one tier 2 herb takes its tier whole');
   assert.ok(Math.abs((herbs.find((share) => share.herb === 14)?.share ?? 0) - 40 / 65 / 2) < 1e-9, 'two tier 1 herbs split theirs');
+  assert.deepEqual(entryShares([]), []);
+  assert.ok(needsPine([]) && !needsPine(COMMON_DEFAULTS.tree[MOUNTAIN]));
 });
 
-test('no common draws where a climate grows none, and every climate some table holds is listed', () => {
-  assert.deepEqual(veinShares(CLIMATES.Ocean), []);
-  assert.deepEqual(woodShares(CLIMATES.Desert), []);
-  assert.deepEqual(herbShares(CLIMATES.Ocean), []);
-  assert.deepEqual(tableShares([]), []);
-  const held = new Set([...Object.keys(VEIN_TABLES), ...Object.keys(WOOD_TABLES), ...Object.keys(HERB_TABLES)].map(Number));
-  assert.deepEqual([...COMMON_CLIMATES], [...held].sort((first, second) => first - second));
-  assert.ok(!COMMON_CLIMATES.includes(CLIMATES.Ocean));
+test('a draw: its tier by the weights up to its bound, then its entry by weight; none where no tier is in bounds', () => {
+  const entries = [{ material: 'a', tier: 1, weight: 1 }, { material: 'b', tier: 1, weight: 3 }, { material: 'c', tier: 4, weight: 1 }];
+  // tier 1 weighs 40 x 4 / 2 = 80, tier 4 weighs 10: 80 / 90 of draws are tier 1
+  assert.equal(drawEntry(entries, 0, 0)?.material, 'a');
+  assert.equal(drawEntry(entries, 79.9 / 90, 0.99)?.material, 'b');
+  assert.equal(drawEntry(entries, 80.1 / 90, 0)?.material, 'c');
+  assert.equal(drawEntry(entries, 0.999, 0.99, 3)?.material, 'b', 'bounded at tier 3: tier 1 alone');
+  assert.equal(drawEntry([{ material: 'c', tier: 4, weight: 1 }], 0.5, 0.5, 3), null);
+  assert.equal(drawEntry([{ material: 'x', tier: 0, weight: 1 }], 0.5, 0.5), null, 'an entry of no tier is never drawn');
+  assert.equal(pickByWeight(entries, 0.19)?.material, 'a', 'a fifth of the weight');
+  assert.equal(pickByWeight(entries, 0.2)?.material, 'b');
+  assert.equal(pickByWeight(entries, 0.99)?.material, 'c');
+});
+
+test("saved common tables: every climate the code's own hold and no other, an entry at least, none twice, each in bounds", () => {
+  const base = asSaved(COMMON_DEFAULTS);
+  assert.deepEqual(commonTablesOf(base), COMMON_DEFAULTS, 'each tier read off its material');
+  /** `base` with one climate's list of `kind` made `entries`. @param {string} kind @param {number} climate @param {unknown} entries */
+  const withList = (kind, climate, entries) => ({ ...base, [kind]: { ...base[kind], [climate]: entries } });
+  const refused = {
+    'no tables': null,
+    'a kind missing': { vein: base.vein, tree: base.tree },
+    'a climate missing': { ...base, vein: Object.fromEntries(Object.entries(base.vein).slice(1)) },
+    'a climate the code holds none of': { ...base, tree: { ...base.tree, [CLIMATES.Desert]: [{ material: 'log:oak', weight: 1 }] } },
+    'an empty table': withList('vein', MOUNTAIN, []),
+    'a list that is no list': withList('vein', MOUNTAIN, { material: 'metal:iron', weight: 1 }),
+    'a material twice': withList('vein', MOUNTAIN, [{ material: 'metal:iron', weight: 1 }, { material: 'metal:iron', weight: 2 }]),
+    'a herb twice': withList('herb', MOUNTAIN, [{ herb: 13, tier: 1, weight: 1 }, { herb: 13, tier: 2, weight: 1 }]),
+    'a tier 5 ore': withList('vein', MOUNTAIN, [{ material: 'ore:mithril', weight: 1 }]),
+    'a smelted metal': withList('vein', MOUNTAIN, [{ material: 'metal:brass', weight: 1 }]),
+    'an ingot': withList('vein', MOUNTAIN, [{ material: 'ingot:iron', weight: 1 }]),
+    'a log in a vein': withList('vein', MOUNTAIN, [{ material: 'log:oak', weight: 1 }]),
+    'an ore in a tree': withList('tree', MOUNTAIN, [{ material: 'metal:iron', weight: 1 }]),
+    'a weight of 0': withList('vein', MOUNTAIN, [{ material: 'metal:iron', weight: 0 }]),
+    'a weight past the most': withList('vein', MOUNTAIN, [{ material: 'metal:iron', weight: COMMON_WEIGHT_MOST + 1 }]),
+    'a weight as text': withList('vein', MOUNTAIN, [{ material: 'metal:iron', weight: '1' }]),
+    'a herb at the rare tier': withList('herb', MOUNTAIN, [{ herb: 13, tier: 3, weight: 1 }]),
+    'a herb at no tier': withList('herb', MOUNTAIN, [{ herb: 13, weight: 1 }]),
+    'no plant': withList('herb', MOUNTAIN, [{ herb: 7, tier: 1, weight: 1 }]),
+  };
+  for (const [why, raw] of Object.entries(refused)) assert.equal(commonTablesOf(raw), null, why);
+  assert.equal(regionalTablesOf({ surveyor: 2, regions: [], common: refused['an empty table'] }), null, 'tables whose common part is out of bounds');
+  const taken = commonTablesOf(withList('vein', MOUNTAIN, [{ material: 'metal:gold', weight: COMMON_WEIGHT_MOST }, { material: 'ore:dwarven', weight: 0.01 }]));
+  assert.deepEqual(taken?.vein[MOUNTAIN], [{ material: 'metal:gold', tier: 4, weight: COMMON_WEIGHT_MOST }, { material: 'ore:dwarven', tier: 4, weight: 0.01 }], 'tier 4 ores, at the bounds');
+  assert.ok(Object.isFrozen(taken?.vein[MOUNTAIN]) && Object.isFrozen(taken?.vein), 'frozen');
 });

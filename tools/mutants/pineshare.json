@@ -1,7 +1,7 @@
 [
   {
     "name": "PINESHARE-share-halved",
-    "file": "src/net/nodeLaw.js",
+    "file": "src/net/commonDraws.js",
     "old": "export const PINE_SHARE = NODE_TIER_WEIGHTS[0] / 100;",
     "new": "export const PINE_SHARE = NODE_TIER_WEIGHTS[0] / 200;",
     "tests": [
@@ -48,7 +48,7 @@
   {
     "name": "PINESHARE-writ-without-pine",
     "file": "src/net/nodeLaw.js",
-    "old": "      if (needsPine(WOOD_TABLES[p.climate])) keys.add(PINE_WOOD);\n",
+    "old": "      if (woods && needsPine(woods)) keys.add(PINE_WOOD);\n",
     "new": "",
     "tests": [
       "test/net/pineshare.test.js",
@@ -57,9 +57,9 @@
   },
   {
     "name": "PINESHARE-needs-pine-any-tier",
-    "file": "src/net/nodeLaw.js",
-    "old": "const needsPine = (table) => !!table && !table.some((k) => tierOfKey(k) === 1);",
-    "new": "const needsPine = (table) => !!table && !table.some((k) => tierOfKey(k) <= 2);",
+    "file": "src/net/commonDraws.js",
+    "old": "export const needsPine = (entries) => !entries.some((entry) => entry.tier === PINE_TIER);",
+    "new": "export const needsPine = (entries) => !entries.some((entry) => entry.tier <= 2);",
     "tests": [
       "test/net/pineshare.test.js"
     ]

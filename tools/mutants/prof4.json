@@ -10,7 +10,7 @@
   },
   {
     "name": "PROF4-haunted-wood-pine",
-    "file": "src/net/nodeLaw.js",
+    "file": "src/net/commonNodes.js",
     "old": "  [CLIMATES.HauntedWoodlands]: row('log:oak', 'log:cherry'),\n  [CLIMATES.Swamp]: row('log:oak'),",
     "new": "  [CLIMATES.HauntedWoodlands]: row('log:pine'),\n  [CLIMATES.Swamp]: row('log:oak'),",
     "tests": [

@@ -2,11 +2,9 @@
 // The Gathering tab's world map as data: where the version in force's tables are, a region's rare ores, woods and
 // herbs from those tables or from the edit, the climates its land stands on, and the common ones a node there draws
 // where it draws none of the rare ones, as the map's tables list them beside it.
-import { RESOURCE_KINDS, resourceKey, draftChance, chanceWords, climatesWords, climateWords, isMainSource } from './gatherTablesModel.js';
+import { RESOURCE_KINDS, resourceKey, draftChance, chanceWords, climatesWords, climateWords, isMainSource, shareWords } from './gatherTablesModel.js';
 import { BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
-
-/** The decimals a common draw's share is written with. */
-const SHARE_DECIMALS = 1;
+import { commonShares } from '../../src/net/commonDraws.js';
 
 /** Highest tier first, as a node draws them, then by name. @param {{ tier: number | null, name: string }} first @param {{ tier: number | null, name: string }} second */
 const drawOrder = (first, second) => (second.tier ?? 0) - (first.tier ?? 0) || first.name.localeCompare(second.name);
@@ -78,15 +76,23 @@ export function regionClimatesOf(region, { bayClimates, provinceClimates }) {
   return provinceClimates?.[region] ?? null;
 }
 
-/** A common draw's share in words: `20.5%`. @param {number} share */
-export const shareWords = (share) => `${Number((share * 100).toFixed(SHARE_DECIMALS))}%`;
+/**
+ * A kind's common draws by climate, each with its share on read ground and its name, from common tables as a draw
+ * reads them: saved ones, or the edit's (gatherTablesModel.js draftCommon).
+ * @param {'vein' | 'tree' | 'herb'} kind
+ * @param {Record<string, Record<string, Array<{ material?: string, herb?: number, tier: number, weight: number }>>> | undefined} common
+ * @param {(draw: { material?: string, herb?: number }) => string} nameOf
+ */
+export function commonDrawsByClimate(kind, common, nameOf) {
+  return Object.fromEntries(Object.entries(common?.[kind] ?? {}).map(([climate, entries]) => [climate, commonShares(kind, entries).map((draw) => ({ ...draw, name: nameOf(draw) }))]));
+}
 
 /**
  * A region's common draws of one kind, as the map's tables list them: each one its climates' common tables hold, with
  * its tier and its share on each of those climates in words, highest tier first, then by name. A herb's tier is its
  * climate's, so a herb at two tiers is two rows.
  * @param {Record<string, Array<{ material?: string, herb?: number, name: string, tier: number, share: number }>> | undefined} byClimate
- *   the kind's common draws by climate (the service's `common`)
+ *   the kind's common draws by climate (commonDrawsByClimate)
  * @param {number[]} climates the region's
  * @returns {Array<{ name: string, tier: number, shares: string }>}
  */

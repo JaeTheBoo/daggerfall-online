@@ -164,11 +164,12 @@
   },
   {
     "name": "PROF1-18-rare-herb-anywhere",
-    "file": "src/net/nodeLaw.js",
-    "old": "drawTier(unit('herb', x, y, seed, slot, 3), BASE_HERB_TIERS);",
-    "new": "drawTier(unit('herb', x, y, seed, slot, 3), HERB_TIERS);",
+    "file": "src/net/commonNodes.js",
+    "old": "tiers.slice(0, BASE_HERB_TIERS).flatMap",
+    "new": "tiers.flatMap",
     "tests": [
-      "test/systems/foraging/prof1_law.test.js"
+      "test/systems/foraging/prof1_law.test.js",
+      "test/net/commondraws.test.js"
     ]
   },
   {

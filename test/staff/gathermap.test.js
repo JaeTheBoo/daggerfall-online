@@ -1,17 +1,17 @@
 // @ts-check
 // The Gathering tab's world map: which tables it lists (the version in force, read or asked for, or the edit), a
 // region's rare ores, woods and herbs as its tables list them, the region a map point stands in on the Bay and past
-// it, and a region lit on the map; a region's climates and the common draws on them (staff/app/gatherMapModel.js,
-// regionMap.js, bayLand.js bayRegions and bayRegionClimates).
+// it, and a region lit on the map; a region's climates and the common draws on them, from saved tables or the edit
+// (staff/app/gatherMapModel.js, regionMap.js, bayLand.js bayRegions and bayRegionClimates).
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows, regionClimatesOf, commonTableRows, shareWords } from '../../staff/app/gatherMapModel.js';
-import { draftOf, resourceChoices, percentText } from '../../staff/app/gatherTablesModel.js';
+import { inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows, regionClimatesOf, commonTableRows, commonDrawsByClimate } from '../../staff/app/gatherMapModel.js';
+import { draftOf, draftCommon, resourceChoices, percentText, shareWords, materialNameOf } from '../../staff/app/gatherTablesModel.js';
 import { worldRegionAt, bayRegionGrid, provinceRegionGrid, regionLightGrid, regionLightPicture, regionLabel } from '../../staff/app/regionMap.js';
 import { bayRegions, bayRegionClimates, NO_REGION } from '../../staff/app/bayLand.js';
 import { pictureToWorld, bayRect, landRings } from '../../staff/app/worldFrame.js';
-import { gatherChoices, gatherCommon, provinceClimates } from '../../server-account/src/staffGatherTables.js';
+import { gatherChoices, provinceClimates } from '../../server-account/src/staffGatherTables.js';
 import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE } from '../../src/net/regionalNodes.js';
 import { CLIMATES, BAY_REGION_COUNT, regionOfTheatre, CYRODIIL_REGION } from '../../src/formats/mapsTables.js';
 import { PakFile, PAK_WIDTH, PAK_HEIGHT } from '../../src/formats/pakFile.js';
@@ -28,9 +28,13 @@ const MORROWIND = 65;
 const MOUNTAIN = CLIMATES.Mountain;
 const WOODLANDS = CLIMATES.Woodlands;
 const CHOICES = resourceChoices(gatherChoices());
-/** Tables where Morrowind holds two ores, a wood and a herb, and Wayrest one ore. */
+/** A common draw's name, from the service's choices. @param {{ material?: string, herb?: number }} draw */
+const drawName = (draw) =>
+  draw.herb === undefined ? materialNameOf(gatherChoices(), String(draw.material)) : (gatherChoices().herbs.find((choice) => choice.herb === draw.herb)?.name ?? '');
+/** Tables where Morrowind holds two ores, a wood and a herb, and Wayrest one ore, beside the code's own common tables. */
 const TABLES = Object.freeze({
   surveyor: 2,
+  common: asSaved(REGIONAL_DEFAULTS.common),
   regions: [
     { region: WAYREST, resources: [oreAt('ore:mithril', REGIONAL_TIER_CHANCE[5], [MOUNTAIN])] },
     {
@@ -242,7 +246,11 @@ test("a region's climates: a Bay region's from the Bay's files, a province's fro
 });
 
 test("a region's common draws of a kind: each once, its share on each of the region's climates, highest tier first", () => {
-  const common = asSaved(gatherCommon());
+  const common = {
+    vein: commonDrawsByClimate('vein', asSaved(REGIONAL_DEFAULTS.common), drawName),
+    tree: commonDrawsByClimate('tree', asSaved(REGIONAL_DEFAULTS.common), drawName),
+    herb: commonDrawsByClimate('herb', asSaved(REGIONAL_DEFAULTS.common), drawName),
+  };
   const rows = commonTableRows(common.vein, [MOUNTAIN, WOODLANDS]);
   assert.deepEqual(rows, [
     { name: 'Gold', tier: 4, shares: 'Mountain 8.3%' },
@@ -264,6 +272,24 @@ test("a region's common draws of a kind: each once, its share on each of the reg
     "a herb's tier is its climate's: a row a tier",
   );
   assert.deepEqual(commonTableRows(common.tree, [CLIMATES.Desert]), [], 'no tree in the Desert');
-  assert.deepEqual(commonTableRows(undefined, [MOUNTAIN]), [], 'a read that lists none');
+  assert.deepEqual(commonTableRows(common.tree, [MOUNTAIN, CLIMATES.Rainforest]), [
+    { name: 'Teak Log', tier: 4, shares: 'Rainforest 60%' },
+    { name: 'Pine Log', tier: 1, shares: 'Mountain 100%, Rainforest 40%' },
+  ], 'Pine stands where no tier-1 wood grows');
+  assert.deepEqual(commonTableRows(undefined, [MOUNTAIN]), [], 'tables that list none');
+  assert.deepEqual(commonDrawsByClimate('vein', undefined, drawName), {}, 'no tables yet');
   assert.equal(shareWords(1 / 3), '33.3%');
+});
+
+test("the common draws as the edit stands: a weight changed moves every share of its climate, an entry with no weight yet left out", () => {
+  const draft = draftOf(TABLES);
+  const mountain = draft.common.vein.find((table) => table.climate === MOUNTAIN);
+  mountain.entries.find((entry) => entry.material === 'metal:gold').weight = '1';
+  mountain.entries.find((entry) => entry.material === 'metal:silver').weight = 'x';
+  const rows = commonTableRows(commonDrawsByClimate('vein', draftCommon(draft), drawName), [MOUNTAIN]);
+  assert.deepEqual(rows, [
+    { name: 'Gold', tier: 4, shares: 'Mountain 20%' },
+    { name: 'Iron', tier: 1, shares: 'Mountain 80%' },
+  ], 'Gold at its whole tier weight, 10 to 40; Silver waits on its weight');
+  assert.equal(TABLES.common.vein[MOUNTAIN].find((entry) => entry.material === 'metal:gold').weight, 0.5, 'the tables it started from untouched');
 });

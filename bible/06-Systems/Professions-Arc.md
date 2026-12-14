@@ -44,12 +44,13 @@ the dungeon's id names (`server-account/src/pixelGround.js` `judgedDungeon`), an
 whole deep table, a woodland dungeon's Moonstone with the rest. Any other dungeon vein is not refused. It draws the
 table without its climate's own ore, and counts toward an account's four such veins a day (`DEEP_UNCONFIRMED_PER_DAY`).
 
-**Rates.** Each climate's base table holds its tier 1-4 materials everywhere, drawn by the tier weights 40 : 25 : 15 :
-10, with Gold at half its tier's weight (`src/net/nodeLaw.js`). The rare ores and woods are regional
+**Rates.** Each climate's common table holds its tier 1-4 materials everywhere, drawn by the tier weights 40 : 25 :
+15 : 10. Inside a tier each entry draws by its weight: Gold, at 0.5, draws half as often as an ore at 1
+(`src/net/commonNodes.js`, `commonDraws.js`). The rare ores and woods are regional
 (`src/net/regionalNodes.js`). The tables list each region's resources, each with its own chance and climates. A node
 rolls its region's first, highest tier first, each on its own roll. By default a main source holds a material at 1 in
 10 for tier 4, 1 in 20 for tier 5 and 1 in 40 for tier 6, and a lesser one at half that. A node that misses takes the
-base table.
+common table.
 
 The homes follow lore: Ebony in Morrowind, Orichalcum at Wayrest, Mithril in the Dragontail Mountains, Moonstone in
 Sumurset Isle and Elsweyr. A region that holds an ore at its tier's full chance or more is its main source, where a
@@ -58,8 +59,8 @@ default in 1 patch in 6, each herb on its own roll. A province rich in a node ki
 its climate's counts (`src/net/provinceNodes.js`).
 
 **The regional tables' versions.** Staff save other regional tables on the staff page's Gathering tab: the Surveyor's
-raise, and in each region each material's and herb's chance and climates (`server-account/src/gatherTables.js`, table
-`gather_tables`). Each save is a numbered version and a row of the change
+raise, in each region each material's and herb's chance and climates, and each climate's common table
+(`server-account/src/gatherTables.js`, table `gather_tables`). Each save is a numbered version and a row of the change
 log. It comes in force at the first half hour that starts 5 minutes or more after the save
 (`src/net/regionalVersions.js`). A roll draws by the version in force when its half hour began, so a change reaches a
 pixel at its next roll. A node of the day's, a region's Court writs and the day's Motherlodes draw by the version in

@@ -1,8 +1,8 @@
 // @ts-check
 // The staff page's Gathering doors (server-account/src/staffGatherTables.js) on the real service over a stand-in Discord:
 // an Admin reads the change log, the code's own tables and what the tables may name; saves a version with its note, in
-// the Bay and past it; is refused a save with no note, out of bounds or the same as the newest; and starts an edit from
-// any version. A Manager, whose grants do not name `gather-tables`, is refused every door.
+// the Bay and past it, and with common tables of its own; is refused a save with no note, out of bounds or the same as
+// the newest; and starts an edit from any version, one saved before the common tables with the code's own. A Manager, whose grants do not name `gather-tables`, is refused every door.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -11,8 +11,9 @@ import { standInDiscord, gameSignIn, staffSignIn, staffCall, DISCORD_ONLY, DISCO
 import { STAFF_GRANTS, STAFF_POSITIONS } from '../../src/net/staffGrants.js';
 import { STAFF_ROUTES, MAX_BODY_BYTES } from '../../server-account/src/service.js';
 import { STAFF_READ_ROUTES } from '../../server-account/src/staff.js';
-import { GATHER_TABLES_ROUTES, GATHER_LOG_MOST, GATHER_SAVE_BODY_MAX, gatherChoices, gatherCommon, provinceClimates } from '../../server-account/src/staffGatherTables.js';
-import { veinShares, herbShares, COMMON_CLIMATES } from '../../src/net/commonDraws.js';
+import { GATHER_TABLES_ROUTES, GATHER_LOG_MOST, GATHER_SAVE_BODY_MAX, gatherChoices, provinceClimates } from '../../server-account/src/staffGatherTables.js';
+import { commonTablesOf, COMMON_DEFAULTS } from '../../src/net/commonNodes.js';
+import { COMMON_TIER_MOST } from '../../src/net/commonDraws.js';
 import { tamrielClimateAt } from '../../src/world/tamriel/tamrielGround.js';
 import { tamrielFrameInBay, inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { tamrielBiomeAt } from '../../src/world/tamriel/tamrielBiomes.js';
@@ -109,27 +110,27 @@ test('what the tables may name: every raw tier 4 to 6 ore, metal and log the cod
   assert.equal(gatherChoices(), gatherChoices(), 'worked out once');
 });
 
-test("each climate's common draws, named: a vein's, a tree's and a herb's, for every climate a table holds", () => {
-  const common = gatherCommon();
-  for (const kind of /** @type {const} */ (['vein', 'tree', 'herb'])) assert.deepEqual(Object.keys(common[kind]).map(Number), [...COMMON_CLIMATES], kind);
-  const mountain = common.vein[CLIMATES.Mountain];
-  assert.deepEqual(
-    mountain.map((draw) => ({ material: draw.material, tier: draw.tier, share: draw.share })),
-    veinShares(CLIMATES.Mountain),
-  );
-  assert.deepEqual(
-    mountain.map((draw) => draw.name),
-    ['Gold', 'Silver', 'Iron'],
-  );
-  assert.deepEqual(
-    common.herb[CLIMATES.Swamp].map((draw) => draw.herb),
-    herbShares(CLIMATES.Swamp).map((draw) => draw.herb),
-  );
-  for (const kind of /** @type {const} */ (['vein', 'tree', 'herb'])) {
-    for (const draws of Object.values(common[kind])) for (const draw of draws) assert.ok(draw.name && !/^Plant \d/.test(draw.name), `${kind} ${JSON.stringify(draw)} named`);
+test("what a climate's common table may name: every raw ore, metal and log of tier 1 to 4 the code takes there, named", () => {
+  const { commonMaterials } = gatherChoices();
+  /** Whether a common table of `kind` takes `material`: the code's own, Mountain's list made it alone. */
+  const takes = (/** @type {'vein' | 'tree'} */ kind, /** @type {string} */ material) => {
+    const common = asSaved(COMMON_DEFAULTS);
+    common[kind][CLIMATES.Mountain] = [{ material, weight: 1 }];
+    return commonTablesOf(common) !== null;
+  };
+  for (const material of MINED_KEYS) {
+    for (const kind of /** @type {const} */ (['vein', 'tree'])) {
+      assert.equal(commonMaterials.some((choice) => choice.material === material && choice.kind === kind), takes(kind, material), `${material} as a common ${kind}`);
+    }
   }
-  assert.deepEqual(common.tree[CLIMATES.Desert], [], 'no tree stands in the Desert');
-  assert.equal(gatherCommon(), gatherCommon(), 'worked out once');
+  for (const choice of commonMaterials) assert.ok(choice.tier >= 1 && choice.tier <= COMMON_TIER_MOST && choice.name, choice.material);
+  for (const kind of /** @type {const} */ (['vein', 'tree'])) {
+    for (const entries of Object.values(COMMON_DEFAULTS[kind])) {
+      for (const entry of entries) assert.ok(commonMaterials.some((choice) => choice.material === entry.material && choice.kind === kind), `${entry.material} the code's own`);
+    }
+  }
+  assert.deepEqual(commonMaterials.find((choice) => choice.material === 'metal:gold'), { material: 'metal:gold', kind: 'vein', tier: 4, name: 'Gold' });
+  assert.ok(!commonMaterials.some((choice) => choice.material === 'metal:brass'), 'Brass is smelted, never mined');
 });
 
 test("each province's climates are its own zones', every climate its own zones' land stands on; a neighbour's zone reaches in rarely", () => {
@@ -168,7 +169,7 @@ test("an Admin reads none saved, saves past the Bay and in it, and is refused a 
     const first = await admin(READ);
     assert.equal(first.status, 200, JSON.stringify(first.body).slice(0, 200));
     assert.deepEqual(
-      { ...first.body, defaults: undefined, choices: undefined, common: undefined, provinceClimates: undefined },
+      { ...first.body, defaults: undefined, choices: undefined, provinceClimates: undefined },
       {
         nowMs,
         saveFrom: regionalFromOf(nowMs),
@@ -180,11 +181,9 @@ test("an Admin reads none saved, saves past the Bay and in it, and is refused a 
         log: [],
         defaults: undefined,
         choices: undefined,
-        common: undefined,
         provinceClimates: undefined,
       },
     );
-    assert.deepEqual(first.body.common, asSaved(gatherCommon()), "each climate's common draws");
     assert.deepEqual(first.body.provinceClimates, asSaved(provinceClimates()), "each province's climates");
     assert.deepEqual(first.body.defaults, asSaved(REGIONAL_DEFAULTS), "the code's own tables");
     assert.deepEqual(first.body.choices, asSaved(gatherChoices()));
@@ -199,7 +198,10 @@ test("an Admin reads none saved, saves past the Bay and in it, and is refused a 
       [{ tables: pastBay, note: 'x'.repeat(GATHER_NOTE_MOST + 1) }, 'staff-note'],
       [{ tables: { ...pastBay, surveyor: SURVEYOR_MULT_MOST + 1 }, note: 'too much' }, 'gather-tables-bad'],
       [{ tables: regionHolding(HAMMERFELL, [oreAt('ingot:ebony', 0.5, [])]), note: 'an ingot' }, 'gather-tables-bad'],
+      [{ tables: { ...pastBay, common: { ...pastBay.common, vein: { ...pastBay.common.vein, [CLIMATES.Mountain]: [{ material: 'ore:ebony', weight: 1 }] } } }, note: 'Ebony common' }, 'gather-tables-bad'],
+      [{ tables: { ...pastBay, common: { ...pastBay.common, tree: {} } }, note: 'no trees' }, 'gather-tables-bad'],
       [{ tables: asSaved(REGIONAL_DEFAULTS), note: "the code's own" }, 'gather-tables-same'],
+      [{ tables: { ...asSaved(REGIONAL_DEFAULTS), common: undefined }, note: "the code's own, no common tables" }, 'gather-tables-same'],
     ];
     for (const [body, error] of refusals) {
       const refused = await admin(SAVE, body);
@@ -230,6 +232,13 @@ test("an Admin reads none saved, saves past the Bay and in it, and is refused a 
       { v: 1, from: regionalFromOf(nowMs), savedAt: nowMs / 1000, savedBy: saveRow.actor_name, note: 'Ebony in Hammerfell too' },
     ], 'newest first, with who saved it by name');
     assert.ok(saveRow.actor_name, 'a name, not an id');
+
+    const goldCommon = asSaved(regionalTablesOf(inBay));
+    goldCommon.common.vein[CLIMATES.Mountain] = [{ material: 'metal:iron', weight: 1 }, { material: 'metal:gold', weight: 2 }];
+    assert.equal((await admin(SAVE, { tables: goldCommon, note: 'More Gold in the mountains' })).body?.v, 3, 'common tables of its own');
+    const withGold = (await admin(READ)).body.latest;
+    assert.deepEqual(withGold.tables.common.vein[CLIMATES.Mountain], [{ material: 'metal:iron', tier: 1, weight: 1 }, { material: 'metal:gold', tier: 4, weight: 2 }], 'each tier read off its material');
+    assert.deepEqual(withGold.tables.common.tree, asSaved(COMMON_DEFAULTS.tree), 'the rest as they were');
   }));
 
 test('the version in force is the newest begun the code accepts; a version starts an edit, or says the code no longer takes it (mutants: the Gathering tab\'s doors)', () =>
@@ -248,6 +257,10 @@ test('the version in force is the newest begun the code accepts; a version start
 
     assert.deepEqual((await admin(VERSION, { v: 1 })).body, { v: 1, from: (nowS - 3600) * 1000, tables: pastBay, accepted: true });
     assert.equal((await admin(VERSION, { v: 2 })).body.accepted, false);
+    const { common: _common, ...beforeCommon } = pastBay;
+    insert.run(GATHER_LOG_MOST + 10, JSON.stringify(beforeCommon), nowS - 7200, nowS - 7300, 'gone-account', 'saved before the common tables');
+    assert.deepEqual((await admin(VERSION, { v: GATHER_LOG_MOST + 10 })).body.tables, pastBay, "a version with no common tables holds the code's own");
+    db.prepare('DELETE FROM gather_tables WHERE version = ?').run(GATHER_LOG_MOST + 10);
     const refusals = [[{ v: 9 }, 404, 'no-gather-version'], [{ v: 0 }, 400, 'body'], [{ v: 'one' }, 400, 'body'], [{}, 400, 'body']];
     for (const [body, status, error] of refusals) assert.deepEqual(Object.values(await admin(VERSION, body)), [status, { error }], JSON.stringify(body));
 

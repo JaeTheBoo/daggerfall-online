@@ -12,10 +12,11 @@ import {
 } from '../../../src/net/professionLaw.js';
 import {
   NODE_COUNTS, NODE_TIER_WEIGHTS, HERB_TABLES, herbTier, material, WINTER_BARE, SPRING_BLOOM, AUTUMN_FRUIT, herbInSeason,
-  herbSeasonMult, herbPatch, herbPatches, drawTier, nodeKey, parseNodeKey, HERB_YIELD, FOOD_YIELD, MARCH_REGIONS, herbYield,
+  herbSeasonMult, herbPatch, herbPatches, nodeKey, parseNodeKey, HERB_YIELD, FOOD_YIELD, MARCH_REGIONS, herbYield,
   foodYield, wholeYield, basketFood, WITNESS, witnessedFact, factConfirmed, regionWritTable, courtWrits, daySeason, dayMonth,
   utcDayOfMs,
 } from '../../../src/net/nodeLaw.js';
+import { drawEntry } from '../../../src/net/commonDraws.js';
 import * as mapsFile from '../../../src/formats/mapsFile.js';
 import * as mapsTables from '../../../src/formats/mapsTables.js';
 import * as foragingLaw from '../../../src/systems/foraging/foragingLaw.js';
@@ -152,7 +153,8 @@ test('PROF1 law: how many nodes a pixel holds a day, by climate (PROF0 6); the t
     [[12, 8, 4, 3], [10, 6, 6, 4], [4, 4, 12, 5], [8, 8, 4, 3], [6, 10, 2, 0], [12, 10, 2, 0], [8, 8, 4, 3], [0, 6, 10, 5], [0, 6, 10, 5]]);   // PIN MOVED (BOULDERS, acct47): the boulders 1/2/3 -> 3/4/5, the Swamp and the Rainforest none still; (MORE-NODES, acct48): the trees, patches and veins doubled
   assert.equal(NODE_COUNTS[C.Ocean], undefined);
   assert.deepEqual(NODE_TIER_WEIGHTS, [40, 25, 15, 10, 6, 4]);
-  assert.deepEqual([0, 0.4999, 0.5, 0.8124, 0.8125, 0.9999].map((u) => drawTier(u, 3)), [1, 1, 2, 2, 3, 3], 'herbs: 40 : 25 : 15 renormalised (8 : 5 : 3)');
+  const oneATier = [1, 2, 3].map((tier) => ({ herb: tier, tier, weight: 1 }));
+  assert.deepEqual([0, 0.4999, 0.5, 0.8124, 0.8125, 0.9999].map((u) => drawEntry(oneATier, u, 0)?.tier), [1, 1, 2, 2, 3, 3], 'three tiers: 40 : 25 : 15 renormalised (8 : 5 : 3)');
   const id = nodeKey({ kind: 'herb', x: 412, y: 188, day: 20724, slot: 2 });
   assert.equal(id, 'herb:412:188:20724:2');
   assert.deepEqual(parseNodeKey(id), { kind: 'herb', x: 412, y: 188, day: 20724, slot: 2 });

@@ -1,8 +1,9 @@
 // @ts-check
 // The staff page's Gathering tab: its view models (staff/app/gatherTablesModel.js) - an edit of the regional tables,
-// one section a region with each resource's chance and climates, one resource changed in every region at once, the
-// tables it saves, the lines that say what it changes, the change log's rows and the version in force in words,
-// regions in the Bay and past it - and its made-up answers (staff/app/gatherTablesMock.js).
+// one section a region with each resource's chance and climates, one resource changed in every region at once, each
+// climate's common tables with each entry's weight, the tables it saves, the lines that say what it changes, the change
+// log's rows and the version in force in words, regions in the Bay and past it - and its made-up answers
+// (staff/app/gatherTablesMock.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -11,7 +12,9 @@ import {
   resourceKey, resourceChoices, choiceWords, draftOf, newResource, draftChance, tablesOfDraft, regionCountWords,
   isMainSource, regionsWords, resourceAcross, acrossWords, acrossHolders, acrossChance, acrossScale, acrossClimates, acrossAdd,
   acrossTakeOut, acrossDoneWords, tablesChanges, logRows, forceWords, savedWords, gatherRefusalWords,
+  commonChoices, materialNameOf, weightText, weightOfText, entryKey, newCommonEntry, draftWeight, draftCommon, commonWords, sharesByKey,
 } from '../../staff/app/gatherTablesModel.js';
+import { COMMON_WEIGHT_MOST, PINE_SHARE } from '../../src/net/commonDraws.js';
 import { gatherTablesMockData } from '../../staff/app/gatherTablesMock.js';
 import { actionsMockAnswer } from '../../staff/app/actionsMock.js';
 import { refusalWords } from '../../staff/app/actionsModel.js';
@@ -43,6 +46,7 @@ const draftHeld = (draft, region, key) => draftIn(draft, region).find((/** @type
  */
 const ebonyInThree = () => draftOf({
   surveyor: 2,
+  common: asSaved(REGIONAL_DEFAULTS.common),
   regions: [
     { region: SENTINEL, resources: [oreAt('ore:ebony', 0.05, [MOUNTAIN])] },
     { region: WAYREST, resources: [oreAt('ore:ebony', 0.05, [MOUNTAIN])] },
@@ -113,6 +117,101 @@ test('a resource added to a region: at no chance on no climate, its key and name
   assert.deepEqual(heldIn(made, WAYREST).at(-1), { kind: 'vein', material: 'ore:ebony', chance: 0.025, climates: [MOUNTAIN] });
   assert.ok(!made.regions.some((/** @type {any} */ home) => home.region === MORROWIND), 'Morrowind holds nothing: left out');
   assert.ok(regionalTablesOf(made), 'tables the service takes');
+});
+
+/** A climate's common table of `kind` in an edit. @param {any} draft @param {string} kind @param {number} climate */
+const commonIn = (draft, kind, climate) => draft.common[kind].find((/** @type {any} */ table) => table.climate === climate).entries;
+
+test("an edit's common tables: each kind's, one a climate in climate order, each entry its tier and its weight as text", () => {
+  const draft = draftOf(asSaved(REGIONAL_DEFAULTS));
+  const climatesOf = (/** @type {string} */ kind) => draft.common[kind].map((/** @type {any} */ table) => table.climate);
+  const order = CLIMATE_CHOICES.map((choice) => choice.id);
+  for (const kind of ['vein', 'tree', 'herb']) {
+    assert.deepEqual(climatesOf(kind), order.filter((climate) => Object.hasOwn(REGIONAL_DEFAULTS.common[kind], climate)), kind);
+  }
+  assert.ok(!climatesOf('tree').includes(DESERT), 'no table where no tree grows');
+  assert.deepEqual(commonIn(draft, 'vein', MOUNTAIN), [
+    { material: 'metal:iron', tier: 1, weight: '1', started: 1 },
+    { material: 'metal:silver', tier: 3, weight: '1', started: 1 },
+    { material: 'metal:gold', tier: 4, weight: '0.5', started: 0.5 },
+  ]);
+  assert.deepEqual(commonIn(draft, 'herb', MOUNTAIN).map((/** @type {any} */ entry) => [entry.herb, entry.tier]), [[14, 1], [8, 1], [13, 2]]);
+  commonIn(draft, 'vein', MOUNTAIN).pop();
+  assert.equal(REGIONAL_DEFAULTS.common.vein[MOUNTAIN].length, 3, 'the start is untouched');
+  assert.deepEqual(draftCommon(draft).vein[MOUNTAIN], [{ material: 'metal:iron', tier: 1, weight: 1 }, { material: 'metal:silver', tier: 3, weight: 1 }]);
+});
+
+test('a weight as text and back: above 0 up to the most, an exact start kept until its text changes', () => {
+  assert.deepEqual(['1', ' 0.5 ', String(COMMON_WEIGHT_MOST), '2.25'].map(weightOfText), [1, 0.5, COMMON_WEIGHT_MOST, 2.25]);
+  for (const text of ['0', '', ' ', 'x', '-1', '1e2', String(COMMON_WEIGHT_MOST + 0.5)]) assert.equal(weightOfText(text), null, JSON.stringify(text));
+  assert.equal(weightText(1 / 3), '0.333');
+  assert.equal(draftWeight({ weight: weightText(1 / 3), started: 1 / 3 }), 1 / 3, 'a third kept exact');
+  assert.equal(draftWeight({ weight: '0.3', started: 1 / 3 }), 0.3, 'its text, once changed');
+  assert.equal(draftWeight({ weight: '2', started: null }), 2);
+});
+
+test('what a common table may hold, from the service: raw materials of tiers 1 to 4 of their kind, and every plant at tier 1', () => {
+  const choices = gatherChoices();
+  const veins = commonChoices(choices, 'vein');
+  assert.deepEqual(veins.find((choice) => choice.key === 'metal:gold'), { key: 'metal:gold', kind: 'vein', material: 'metal:gold', tier: 4, name: 'Gold' });
+  assert.ok(veins.every((choice) => choice.tier >= 1 && choice.tier <= 4), 'tiers 1 to 4');
+  assert.ok(!veins.some((choice) => choice.key === 'metal:brass'), 'Brass is smelted');
+  assert.ok(!veins.some((choice) => choice.key === 'ore:ebony'), 'Ebony is a region\'s alone');
+  assert.deepEqual(commonChoices(choices, 'tree').map((choice) => choice.key), ['log:pine', 'log:oak', 'log:cherry', 'log:teak']);
+  const herbs = commonChoices(choices, 'herb');
+  assert.equal(herbs.length, choices.herbs.length);
+  assert.deepEqual(herbs.find((choice) => choice.herb === 13), { key: 'plant 13', kind: 'herb', herb: 13, tier: 1, name: 'Root Bulb' });
+  assert.deepEqual(newCommonEntry(/** @type {any} */ (veins[0])), { material: veins[0].material, tier: veins[0].tier, weight: '1', started: null });
+  assert.deepEqual(newCommonEntry({ herb: 13, tier: 1 }), { herb: 13, tier: 1, weight: '1', started: null });
+  assert.equal(entryKey({ herb: 13 }), 'plant 13');
+  assert.equal(entryKey({ material: 'metal:gold' }), 'metal:gold');
+  assert.equal(materialNameOf(choices, 'metal:gold'), 'Gold', 'a common material by name');
+  assert.equal(materialNameOf(choices, 'ore:ebony'), 'Ebony Ore', 'a rare one too');
+  assert.equal(materialNameOf(choices, 'log:nothing'), 'log:nothing');
+});
+
+test('a common table edited: saved as the service takes it, each change a line, and a table emptied or a weight out of bounds a fault', () => {
+  const draft = draftOf(asSaved(REGIONAL_DEFAULTS));
+  commonIn(draft, 'vein', MOUNTAIN).find((/** @type {any} */ entry) => entry.material === 'metal:gold').weight = '1';
+  commonIn(draft, 'herb', CLIMATES.Swamp).find((/** @type {any} */ entry) => entry.herb === 13).tier = 2;
+  commonIn(draft, 'herb', CLIMATES.Swamp).push(newCommonEntry({ herb: 22, tier: 2 }));
+  commonIn(draft, 'tree', WOODLANDS).push({ ...newCommonEntry({ material: 'log:teak', tier: 4 }), weight: '2' });
+  commonIn(draft, 'vein', WOODLANDS).splice(3, 1);
+  const made = /** @type {any} */ (tablesOfDraft(draft, SURVEYOR_MULT_MOST).tables);
+  const taken = regionalTablesOf(asSaved(made));
+  assert.ok(taken, 'tables the service takes');
+  assert.deepEqual(taken.common.vein[MOUNTAIN].map((entry) => entry.weight), [1, 1, 1]);
+  assert.deepEqual(taken.common.tree[WOODLANDS].at(-1), { material: 'log:teak', tier: 4, weight: 2 });
+  assert.deepEqual(tablesChanges(REGIONAL_DEFAULTS, made, NAMES), [
+    'Mountain ores, [metal:gold]: weight x0.5 to x1.',
+    'Woodlands ores, [metal:lodestone]: taken out.',
+    'Woodlands trees, [log:teak]: added at weight x2.',
+    'Swamp herbs, [plant 13]: tier 1 to 2.',
+    'Swamp herbs, [plant 22]: added at tier 2, weight x1.',
+  ]);
+  commonIn(draft, 'vein', MOUNTAIN).length = 0;
+  commonIn(draft, 'tree', WOODLANDS)[0].weight = '0';
+  commonIn(draft, 'herb', DESERT)[0].weight = String(COMMON_WEIGHT_MOST + 1);
+  assert.deepEqual(tablesOfDraft(draft, SURVEYOR_MULT_MOST), {
+    faults: [
+      'Mountain ores: keep one at least.',
+      `Woodlands trees: each weight must be a number above 0, up to ${COMMON_WEIGHT_MOST}.`,
+      `Desert herbs: each weight must be a number above 0, up to ${COMMON_WEIGHT_MOST}.`,
+    ],
+  });
+  assert.equal(commonWords('tree', CLIMATES.MountainWoods), 'Mountain Woods trees');
+  assert.equal(commonWords('herb', CLIMATES.Desert2), 'Desert 2 herbs');
+});
+
+test("a common table's shares by entry: its tier's share split by weight, and Pine's where no tier-1 wood grows", () => {
+  const veins = sharesByKey('vein', REGIONAL_DEFAULTS.common.vein[MOUNTAIN]);
+  assert.ok(Math.abs(/** @type {number} */ (veins.get('metal:gold')) - 5 / 60) < 1e-12);
+  assert.ok(Math.abs(/** @type {number} */ (veins.get('metal:iron')) - 40 / 60) < 1e-12);
+  const woods = sharesByKey('tree', REGIONAL_DEFAULTS.common.tree[CLIMATES.Rainforest]);
+  assert.equal(woods.get('log:pine'), PINE_SHARE, 'Pine, though the table holds none');
+  assert.ok(Math.abs(/** @type {number} */ (woods.get('log:teak')) - (1 - PINE_SHARE)) < 1e-12);
+  assert.equal(sharesByKey('herb', REGIONAL_DEFAULTS.common.herb[MOUNTAIN]).get('plant 13'), 25 / 65);
+  assert.equal(sharesByKey('vein', []).size, 0);
 });
 
 test("a draft chance keeps its start's exact number until its text changes; a new one reads its text", () => {
@@ -327,6 +426,8 @@ test('the made-up answers: tables the code would take, a log with one in force a
   assert.equal(read.ok, true);
   const data = read.data;
   assert.ok(regionalTablesOf(data.defaults) && regionalTablesOf(data.latest.tables), 'tables the code takes');
+  assert.deepEqual(asSaved(regionalTablesOf(data.defaults)?.common), asSaved(REGIONAL_DEFAULTS.common), "the code's own common tables");
+  for (const choice of data.choices.commonMaterials) assert.ok(gatherChoices().commonMaterials.some((real) => real.material === choice.material && real.tier === choice.tier && real.name === choice.name), choice.material);
   assert.ok(data.defaults.regions.some((/** @type {any} */ home) => home.region >= BAY_REGION_COUNT), 'a region past the Bay');
   assert.deepEqual(Object.keys(data.mainChances), ['4', '5', '6'], "each tier's chance at a main source");
   assert.deepEqual(logRows(data.log, data.nowMs, data.inForce, when).map((row) => row.state), ['waiting', 'in-force', 'earlier']);
@@ -337,7 +438,7 @@ test('the made-up answers: tables the code would take, a log with one in force a
   assert.ok(data.saveFrom > data.nowMs);
   const version = actionsMockAnswer('/v1/staff/gather-tables/version', { v: 2 }, NOW_MS).data;
   assert.equal(version.accepted, true);
-  assert.notDeepEqual(tablesChanges(data.latest.tables, version.tables, NAMES), [], 'version 2 differs from the newest');
+  assert.ok(tablesChanges(data.latest.tables, version.tables, NAMES).includes('Mountain ores, [metal:gold]: weight x0.5 to x1.'), 'version 2 differs from the newest, its common tables too');
   assert.deepEqual(actionsMockAnswer('/v1/staff/gather-tables/save', { tables: data.defaults, note: 'x' }, NOW_MS).data, gatherTablesMockData('/v1/staff/gather-tables/save', {}, NOW_SECONDS));
   assert.equal(gatherTablesMockData('/v1/staff/bestiary', {}, NOW_SECONDS), null, 'another tab\'s route');
 });

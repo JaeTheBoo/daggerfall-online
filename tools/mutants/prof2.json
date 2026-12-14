@@ -50,8 +50,8 @@
   {
     "name": "PROF2-6-unconfirmed-any-tier",
     "file": "src/net/nodeLaw.js",
-    "old": "confirmed ? 7 : UNCONFIRMED_VEIN_TIER, SURFACE_WEIGHT_SCALE);",
-    "new": "7, SURFACE_WEIGHT_SCALE);",
+    "old": "unit('vein', x, y, seed, slot, 4), confirmed ? 7 : UNCONFIRMED_VEIN_TIER);",
+    "new": "unit('vein', x, y, seed, slot, 4), 7);",
     "tests": [
       "test/net/prof2_law.test.js"
     ]

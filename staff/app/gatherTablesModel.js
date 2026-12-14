@@ -1,12 +1,17 @@
 // The Gathering tab's view models: the regional tables as an edit holds them (every region, each resource's chance as a
-// percent), the tables a save sends, the lines that say what an edit changes, the change log's rows and the words for
-// the version in force. The service checks every bound again on a save (server-account/src/staffGatherTables.js); the
-// page checks only what its fields can get wrong.
+// percent, and each climate's common tables, each entry's weight), the tables a save sends, the lines that say what an
+// edit changes, the change log's rows and the words for the version in force. The service checks every bound again on
+// a save (server-account/src/staffGatherTables.js); the page checks only what its fields can get wrong.
 import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
+import { COMMON_WEIGHT_MOST, commonShares } from '../../src/net/commonDraws.js';
 import { refusalWords } from './actionsModel.js';
 
 /** The most decimals a percent field keeps. */
 const PERCENT_DECIMALS = 3;
+/** The most decimals a weight field keeps. */
+const WEIGHT_DECIMALS = 3;
+/** The decimals a share of its kind is written to: enough to tell two close shares apart. */
+const SHARE_DECIMALS = 1;
 /** The kinds of resource a region holds, in the order a region's section lists them, each with its words. */
 export const RESOURCE_KINDS = Object.freeze([
   Object.freeze({ kind: 'vein', name: 'Ore' }),
@@ -41,12 +46,16 @@ export function chanceWords(chance) {
   return `${percentText(chance)}% (1 in ${Number((1 / chance).toFixed(1))})`;
 }
 
+/** A field's text as the plain number it holds, with no sign, or null where it holds none. @param {string} text */
+function plainNumberOf(text) {
+  const trimmed = String(text ?? '').trim();
+  return /^\d+(\.\d+)?$/.test(trimmed) ? Number(trimmed) : null;
+}
+
 /** A percent field's text as a chance from 0 to 1, or null where it is none. @param {string} text */
 export function chanceOfPercent(text) {
-  const trimmed = String(text ?? '').trim();
-  if (!/^\d+(\.\d+)?$/.test(trimmed)) return null;
-  const percent = Number(trimmed);
-  return percent <= 100 ? percent / 100 : null;
+  const percent = plainNumberOf(text);
+  return percent !== null && percent <= 100 ? percent / 100 : null;
 }
 
 /** What names a resource in its region, as the service's check does: its material, or its plant.
@@ -64,6 +73,21 @@ export function resourceChoices(choices) {
   ];
 }
 
+/**
+ * The materials a climate's common table of `kind` may hold, from the service's choices, each with its key, name and
+ * tier; or the herbs, each at the tier it starts at. @param {{ commonMaterials: any[], herbs: any[] }} choices
+ * @param {string} kind
+ */
+export function commonChoices(choices, kind) {
+  if (kind === 'herb') return choices.herbs.map((choice) => ({ key: `plant ${choice.herb}`, kind, herb: choice.herb, tier: 1, name: choice.name }));
+  return choices.commonMaterials
+    .filter((choice) => choice.kind === kind)
+    .map((choice) => ({ key: choice.material, kind, material: choice.material, tier: choice.tier, name: choice.name }));
+}
+
+/** A material's name from the service's choices, rare or common, else its key. @param {{ materials: any[], commonMaterials: any[] }} choices @param {string} key */
+export const materialNameOf = (choices, key) => [...choices.materials, ...choices.commonMaterials].find((choice) => choice.material === key)?.name ?? key;
+
 /** A resource choice in words: its name, and a material's tier. @param {{ name: string, tier?: number }} choice */
 export const choiceWords = (choice) => (choice.tier ? `${choice.name} (tier ${choice.tier})` : choice.name);
 
@@ -76,8 +100,8 @@ function draftResource(resource, started) {
 
 /**
  * An edit of `tables`: every region in map order with its resources (none where the tables hold none), the raise as
- * text, and copies of every list, so the edit never changes the tables it started from. A field left as it was keeps
- * its exact number. @param {any} tables
+ * text, each climate's common tables, and copies of every list, so the edit never changes the tables it started from.
+ * A field left as it was keeps its exact number. @param {any} tables
  */
 export function draftOf(tables) {
   const held = new Map(tables.regions.map((home) => [home.region, home.resources]));
@@ -87,8 +111,83 @@ export function draftOf(tables) {
       region: choice.id,
       resources: (held.get(choice.id) ?? []).map((resource) => draftResource(resource, resource.chance)),
     })),
+    common: draftCommonOf(tables),
   };
 }
+
+/** A weight as a field shows it. @param {number} weight */
+export const weightText = (weight) => String(Number(weight.toFixed(WEIGHT_DECIMALS)));
+
+/** A weight field's text as a number above 0 up to COMMON_WEIGHT_MOST, or null where it is none. @param {string} text */
+export function weightOfText(text) {
+  const weight = plainNumberOf(text);
+  return weight !== null && weight > 0 && weight <= COMMON_WEIGHT_MOST ? weight : null;
+}
+
+/** A common entry as an edit holds it: its tier, and its weight as text beside the number it started from (null for a
+ *  new one). @param {{ material?: string, herb?: number, tier: number }} entry @param {number | null} started */
+function draftEntry(entry, started) {
+  const named = entry.herb === undefined ? { material: entry.material } : { herb: entry.herb };
+  return { ...named, tier: entry.tier, weight: started === null ? '1' : weightText(started), started };
+}
+
+/** What names a common entry in its table: its material, or its plant. @param {{ material?: string, herb?: number }} entry */
+export const entryKey = (entry) => (entry.herb === undefined ? String(entry.material) : `plant ${entry.herb}`);
+
+/** An entry the edit adds to a climate's common table, at weight 1. @param {{ material?: string, herb?: number, tier: number }} choice */
+export const newCommonEntry = (choice) => draftEntry(choice, null);
+
+/** A draft entry's weight: the number it started from where its text is still that number's, else its text's.
+ *  @param {{ weight: string, started: number | null }} entry */
+export const draftWeight = (entry) => (entry.started !== null && entry.weight === weightText(entry.started) ? entry.started : weightOfText(entry.weight));
+
+/** `tables`' common tables as an edit holds them: each kind's, one a climate in climate order. @param {any} tables */
+function draftCommonOf(tables) {
+  return Object.fromEntries(
+    RESOURCE_KINDS.map(({ kind }) => [
+      kind,
+      CLIMATE_CHOICES.filter((choice) => tables.common[kind][choice.id]).map((choice) => ({
+        climate: choice.id,
+        entries: tables.common[kind][choice.id].map((/** @type {any} */ entry) => draftEntry(entry, entry.weight)),
+      })),
+    ]),
+  );
+}
+
+/**
+ * An edit's common tables as a draw reads them: each kind's entries by climate, each with its tier and the weight its
+ * field holds, an entry whose field holds no weight yet left out. @param {{ common: any }} draft
+ */
+export function draftCommon(draft) {
+  return Object.fromEntries(
+    RESOURCE_KINDS.map(({ kind }) => [
+      kind,
+      Object.fromEntries(
+        draft.common[kind].map((/** @type {any} */ table) => [
+          table.climate,
+          table.entries
+            .map((/** @type {any} */ entry) => ({ ...(entry.herb === undefined ? { material: entry.material } : { herb: entry.herb }), tier: entry.tier, weight: draftWeight(entry) }))
+            .filter((/** @type {any} */ entry) => entry.weight !== null),
+        ]),
+      ),
+    ]),
+  );
+}
+
+/** A climate's common table of a kind in words: `Mountain ores`. @param {string} kind @param {number} climate */
+export const commonWords = (kind, climate) => `${climateWords(climate)} ${(RESOURCE_KINDS.find((each) => each.kind === kind)?.name ?? kind).toLowerCase()}s`;
+
+/**
+ * The shares a node of `kind` draws over `entries` on read ground, each herb counted in season, by each entry's key
+ * (entryKey); Pine's too where it stands in a forest with no tier-1 wood. @param {string} kind
+ * @param {Array<{ material?: string, herb?: number, tier: number, weight: number }>} entries
+ * @returns {Map<string, number>}
+ */
+export const sharesByKey = (kind, entries) =>
+  new Map(commonShares(/** @type {'vein' | 'tree' | 'herb'} */ (kind), entries).map((share) => [entryKey(share), share.share]));
+
+/** A share in words: `20.5%`. @param {number} share */
+export const shareWords = (share) => `${Number((share * 100).toFixed(SHARE_DECIMALS))}%`;
 
 /** A resource the edit adds, at no chance and on no climate yet. @param {{ kind: string, material?: string, herb?: number }} choice */
 export const newResource = (choice) => draftResource({ ...choice, climates: [] }, null);
@@ -100,7 +199,8 @@ export const draftChance = (resource) =>
 
 /**
  * The tables an edit saves, or the faults its fields hold: `{ tables }` or `{ faults }`. A region with no resource is
- * left out. @param {ReturnType<typeof draftOf>} draft @param {number} surveyorMost the largest raise the service takes
+ * left out. A climate's common table holds an entry at least. @param {ReturnType<typeof draftOf>} draft
+ * @param {number} surveyorMost the largest raise the service takes
  */
 export function tablesOfDraft(draft, surveyorMost) {
   const faults = [];
@@ -117,7 +217,21 @@ export function tablesOfDraft(draft, surveyorMost) {
     if (resources.some((resource) => resource.chance === null)) faults.push(`${regionWords(home.region)}: each chance must be a percent from 0 to 100.`);
     regions.push({ region: home.region, resources });
   }
-  return faults.length ? { faults } : { tables: { surveyor, regions } };
+  /** @type {Record<string, Record<number, object[]>>} */
+  const common = {};
+  for (const { kind } of RESOURCE_KINDS) {
+    common[kind] = {};
+    for (const table of draft.common[kind]) {
+      const entries = table.entries.map((/** @type {any} */ entry) => ({
+        ...(kind === 'herb' ? { herb: entry.herb, tier: entry.tier } : { material: entry.material }),
+        weight: draftWeight(entry),
+      }));
+      if (!entries.length) faults.push(`${commonWords(kind, table.climate)}: keep one at least.`);
+      if (entries.some((entry) => entry.weight === null)) faults.push(`${commonWords(kind, table.climate)}: each weight must be a number above 0, up to ${COMMON_WEIGHT_MOST}.`);
+      common[kind][table.climate] = entries;
+    }
+  }
+  return faults.length ? { faults } : { tables: { surveyor, regions, common } };
 }
 
 /** A region's resources counted by kind, in words: `2 ores, 1 herb`, or `None`. @param {Array<{ kind: string }>} resources */
@@ -311,6 +425,35 @@ export function tablesChanges(before, after, names) {
       if (changed.length) lines.push(`${where(resource)}: ${changed.join('; ')}.`);
     }
     for (const [key, resource] of was) if (!now.has(key)) lines.push(`${where(resource)}: taken out.`);
+  }
+  return [...lines, ...commonChanges(before.common, after.common, nameOf)];
+}
+
+/**
+ * The lines that say what `after`'s common tables change from `before`'s, one a change, kind by kind and climate by
+ * climate: each entry added, changed in weight or tier, and taken out.
+ * @param {any} before @param {any} after @param {(entry: any) => string} nameOf an entry's name
+ */
+function commonChanges(before, after, nameOf) {
+  const lines = [];
+  for (const { kind } of RESOURCE_KINDS) {
+    for (const climate of CLIMATE_CHOICES.map((choice) => choice.id)) {
+      const was = new Map((before?.[kind]?.[climate] ?? []).map((/** @type {any} */ entry) => [entryKey(entry), entry]));
+      const now = new Map((after?.[kind]?.[climate] ?? []).map((/** @type {any} */ entry) => [entryKey(entry), entry]));
+      const where = (/** @type {any} */ entry) => `${commonWords(kind, climate)}, ${nameOf({ kind, ...entry })}`;
+      for (const [key, entry] of now) {
+        const old = was.get(key);
+        if (!old) {
+          lines.push(`${where(entry)}: added at ${kind === 'herb' ? `tier ${entry.tier}, ` : ''}weight x${entry.weight}.`);
+          continue;
+        }
+        const changed = [];
+        if (kind === 'herb' && old.tier !== entry.tier) changed.push(`tier ${old.tier} to ${entry.tier}`);
+        if (old.weight !== entry.weight) changed.push(`weight x${old.weight} to x${entry.weight}`);
+        if (changed.length) lines.push(`${where(entry)}: ${changed.join('; ')}.`);
+      }
+      for (const [key, entry] of was) if (!now.has(key)) lines.push(`${where(entry)}: taken out.`);
+    }
   }
   return lines;
 }

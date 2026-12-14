@@ -1,18 +1,20 @@
-// The Gathering tab: the regional tables that say where rare ores, woods and herbs grow and how often. It shows the
-// version in force; a world map that lists a clicked region's resources (gatherMap.js); an edit, one section a region,
-// each resource with its chance and its climates, and a panel that changes one resource in every region at once, that
-// starts from the newest saved tables, the code's own or any version in the change log; what the edit changes; and the
-// change log. A save is a new version with its note; the service checks it, puts it in force at the first half hour
+// The Gathering tab: the tables that say where rare ores, woods and herbs grow and how often, and what each climate
+// stands where a node draws none of them. It shows the version in force; a world map that lists a clicked region's
+// resources (gatherMap.js); an edit, one section a region, each resource with its chance and its climates, and a panel
+// that changes one resource in every region at once; the edit's common tables, one section a climate
+// (gatherCommonEdit.js); what the edit changes; and the change log. An edit starts from the newest saved tables, the
+// code's own or any version in the change log. A save is a new version with its note; the service checks it, puts it in force at the first half hour
 // five minutes away, and writes it in the audit log.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { doorGate, GATE_WORDS, whenWords } from './actionsModel.js';
 import { createGatherMap } from './gatherMap.js';
+import { createCommonEdit } from './gatherCommonEdit.js';
 import {
   RESOURCE_KINDS, CLIMATE_CHOICES, regionWords, chanceWords, resourceKey, resourceChoices, choiceWords, draftOf,
   newResource, draftChance, tablesOfDraft, regionCountWords, isMainSource, regionsWords, resourceAcross, acrossWords, acrossHolders,
   acrossChance, acrossScale, acrossClimates, acrossAdd, acrossTakeOut, acrossDoneWords, tablesChanges, logRows,
-  forceWords, savedWords, gatherRefusalWords,
+  forceWords, savedWords, gatherRefusalWords, materialNameOf,
 } from './gatherTablesModel.js';
 
 const quiet = (words) => h('p', { class: 'quiet', text: words });
@@ -39,6 +41,13 @@ export function createGatherTablesTab({ staff, setStatus }) {
   let showAcross = () => {};
   /** The world map's card, made when the tab first opens. */
   let gatherMap = null;
+  /** The edit's common tables, one section a climate. */
+  const commonEdit = createCommonEdit({
+    draft: () => draft,
+    choices: () => read.choices,
+    nameOf: (entry) => (entry.kind === 'herb' ? names.herb(entry.herb) : names.material(entry.material)),
+    changed: () => checkEdit(),
+  });
 
   const forceLine = h('p');
   const editBody = h('div', { class: 'body' });
@@ -52,7 +61,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
   const card = (title, besideTitle, body) => h('section', { class: 'card' }, h('header', null, h('h2', { text: title }), ...besideTitle), body);
   const when = (seconds) => whenWords(seconds);
   const names = {
-    material: (key) => read.choices.materials.find((choice) => choice.material === key)?.name ?? key,
+    material: (key) => materialNameOf(read.choices, key),
     herb: (herb) => read.choices.herbs.find((choice) => choice.herb === herb)?.name ?? `Plant ${herb}`,
   };
   /** The tables the edit is measured against: the newest saved, else the code's own. */
@@ -248,6 +257,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
       (acrossShown = acrossPanel()),
       ...draft.regions.map(regionSection),
     );
+    commonEdit.draw();
     checkEdit();
   }
 
@@ -342,10 +352,11 @@ export function createGatherTablesTab({ staff, setStatus }) {
     const codeButton = h('button', { class: 'btn', type: 'button', hint: "Puts the code's own tables in the edit.", onclick: () => startFrom(read.defaults, "This edit starts from the code's own tables.") }, 'Reset from Code');
     fill(
       el,
-      h('div', { class: 'notice' }, `Staff: ${door.data.handle}. Each region lists its rare ores, woods and herbs, each with a spawn chance and climates. A save comes in force at a half hour, and each pixel takes it at its next roll.`),
+      h('div', { class: 'notice' }, `Staff: ${door.data.handle}. Each region lists its rare ores, woods and herbs, each with a spawn chance and climates. Each climate lists its common ones, each with a weight. A save comes in force at a half hour.`),
       card('In force', [], h('div', { class: 'body' }, forceLine)),
       card('World map', [], h('div', { class: 'body' }, gatherMap.el)),
       card('Edit', [codeButton], editBody),
+      card('Common tables', [], commonEdit.el),
       card('What the edit changes', [], h('div', { class: 'body' }, changesList, faultLine, h('div', { class: 'actform' }, noteBox, saveButton), saveFromLine)),
       card('Change log', [], logBody),
     );

@@ -142,7 +142,7 @@
   {
     "name": "STAFF-GATHER-TABLES-a-version-unchecked",
     "file": "server-account/src/staffGatherTables.js",
-    "old": "accepted: regionalTablesOf(tables) !== null",
+    "old": "accepted: accepted !== null",
     "new": "accepted: true",
     "tests": [
       "test/server/staffgathertables.test.js"
@@ -162,8 +162,8 @@
   {
     "name": "STAFF-GATHER-TABLES-the-choices-unasked",
     "file": "server-account/src/staffGatherTables.js",
-    "old": "      if (!takes({ kind, material })) continue;\n",
-    "new": "",
+    "old": "      if (takes({ kind, material })) materials.push(choice(material, kind));\n",
+    "new": "      materials.push(choice(material, kind));\n",
     "tests": [
       "test/server/staffgathertables.test.js"
     ],
@@ -192,8 +192,8 @@
   {
     "name": "STAFF-GATHER-TABLES-a-percent-under-nought",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "if (!/^\\d+(\\.\\d+)?$/.test(trimmed)) return null;",
-    "new": "if (!/^-?\\d+(\\.\\d+)?$/.test(trimmed)) return null;",
+    "old": "return /^\\d+(\\.\\d+)?$/.test(trimmed) ? Number(trimmed) : null;",
+    "new": "return /^-?\\d+(\\.\\d+)?$/.test(trimmed) ? Number(trimmed) : null;",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
@@ -771,9 +771,9 @@
   },
   {
     "name": "COMMON-DRAWS-gold-at-its-whole-weight",
-    "file": "src/net/commonDraws.js",
-    "old": "return table ? tableShares(table, SURFACE_WEIGHT_SCALE) : [];",
-    "new": "return table ? tableShares(table) : [];",
+    "file": "src/net/commonNodes.js",
+    "old": "commonMaterial(material, SURFACE_WEIGHT_SCALE[material] ?? 1)",
+    "new": "commonMaterial(material, 1)",
     "tests": [
       "test/net/commondraws.test.js"
     ],
@@ -782,8 +782,8 @@
   {
     "name": "COMMON-DRAWS-a-tier-not-split",
     "file": "src/net/commonDraws.js",
-    "old": " * scaleOf(material)) / countOfTier(tierOfMaterial(material)));",
-    "new": " * scaleOf(material)));",
+    "old": "weight: (tierWeight(tier) * weightSum(ofTier)) / ofTier.length",
+    "new": "weight: tierWeight(tier) * weightSum(ofTier)",
     "tests": [
       "test/net/commondraws.test.js"
     ],
@@ -792,8 +792,8 @@
   {
     "name": "COMMON-DRAWS-no-pine-first",
     "file": "src/net/commonDraws.js",
-    "old": "  if (table.some((material) => tierOfMaterial(material) === 1)) return drawn;\n",
-    "new": "  return drawn;\n",
+    "old": "  if (!needsPine(entries)) return drawn;\n",
+    "new": "",
     "tests": [
       "test/net/commondraws.test.js"
     ],
@@ -810,14 +810,14 @@
     "why": "The forest's own woods share what Pine leaves."
   },
   {
-    "name": "COMMON-DRAWS-herb-tiers-even",
+    "name": "COMMON-DRAWS-tiers-even",
     "file": "src/net/commonDraws.js",
-    "old": "share: weight / total / table[index].length",
-    "new": "share: 1 / weights.length / table[index].length",
+    "old": "    if (at < tier.weight) {",
+    "new": "    if (at < weightSum(tiers) / tiers.length) {",
     "tests": [
       "test/net/commondraws.test.js"
     ],
-    "why": "A herb's tier draws by the tier weights."
+    "why": "A tier draws by its weight."
   },
   {
     "name": "COMMON-DRAWS-lowest-tier-first",
@@ -828,26 +828,6 @@
       "test/net/commondraws.test.js"
     ],
     "why": "The shares list the highest tier first."
-  },
-  {
-    "name": "GATHER-COMMON-herbs-unnamed",
-    "file": "server-account/src/staffGatherTables.js",
-    "old": "herb: byClimate(herbShares, (share) => herbName(share.herb)),",
-    "new": "herb: byClimate(herbShares, (share) => `Plant ${share.herb}`),",
-    "tests": [
-      "test/server/staffgathertables.test.js"
-    ],
-    "why": "Each common herb is named."
-  },
-  {
-    "name": "GATHER-COMMON-not-read",
-    "file": "server-account/src/staffGatherTables.js",
-    "old": "      common: gatherCommon(),\n",
-    "new": "",
-    "tests": [
-      "test/server/staffgathertables.test.js"
-    ],
-    "why": "The read lists the common draws."
   },
   {
     "name": "GATHER-PROVINCE-CLIMATES-a-neighbour-s-zones",
@@ -901,7 +881,7 @@
   },
   {
     "name": "STAFF-GATHER-MAP-share-decimals",
-    "file": "staff/app/gatherMapModel.js",
+    "file": "staff/app/gatherTablesModel.js",
     "old": "const SHARE_DECIMALS = 1;",
     "new": "const SHARE_DECIMALS = 3;",
     "tests": [
@@ -928,5 +908,188 @@
       "test/staff/gathermap.test.js"
     ],
     "why": "A herb's tier is its climate's, so each tier is its own row."
+  },
+  {
+    "name": "COMMON-DRAWS-picked-evenly",
+    "file": "src/net/commonDraws.js",
+    "old": "    if (at < entry.weight) return entry;\n    at -= entry.weight;\n",
+    "new": "    if (at < weightSum(entries) / entries.length) return entry;\n    at -= weightSum(entries) / entries.length;\n",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "An entry is picked by its weight."
+  },
+  {
+    "name": "COMMON-DRAWS-staff-tables-unread",
+    "file": "src/net/nodeLaw.js",
+    "old": "(tables.common ?? COMMON_DEFAULTS)[kind][climate]",
+    "new": "COMMON_DEFAULTS[kind][climate]",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A roll draws by the common tables in force."
+  },
+  {
+    "name": "COMMON-TABLES-staff-tables-dropped",
+    "file": "src/net/regionalNodes.js",
+    "old": "const common = saved.common === undefined ? COMMON_DEFAULTS : commonTablesOf(saved.common);",
+    "new": "const common = COMMON_DEFAULTS;",
+    "tests": [
+      "test/net/commondraws.test.js",
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The tables in force carry the common tables staff saved, checked."
+  },
+  {
+    "name": "COMMON-TABLES-a-weight-of-nought",
+    "file": "src/net/commonNodes.js",
+    "old": "typeof weight === 'number' && weight > 0 && ",
+    "new": "typeof weight === 'number' && weight >= 0 && ",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A weight is above 0."
+  },
+  {
+    "name": "COMMON-TABLES-a-weight-past-the-most",
+    "file": "src/net/commonNodes.js",
+    "old": " && weight <= COMMON_WEIGHT_MOST;",
+    "new": ";",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A weight is at most COMMON_WEIGHT_MOST."
+  },
+  {
+    "name": "COMMON-TABLES-a-herb-at-the-rare-tier",
+    "file": "src/net/commonNodes.js",
+    "old": "saved.tier <= BASE_HERB_TIERS;",
+    "new": "saved.tier <= 3;",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A common herb grows at a base tier: the third is the home herbs'."
+  },
+  {
+    "name": "COMMON-TABLES-a-rare-ore",
+    "file": "src/net/commonNodes.js",
+    "old": "tier >= 1 && tier <= COMMON_TIER_MOST ?",
+    "new": "tier >= 1 ?",
+    "tests": [
+      "test/net/commondraws.test.js",
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "Ores past tier 4 are a region's alone."
+  },
+  {
+    "name": "COMMON-TABLES-a-climate-more",
+    "file": "src/net/commonNodes.js",
+    "old": "Object.keys(saved).length !== climates.length || ",
+    "new": "",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A kind holds the climates the code's own do, and no other: no trees in the Desert."
+  },
+  {
+    "name": "COMMON-TABLES-an-empty-table",
+    "file": "src/net/commonNodes.js",
+    "old": "!entries.length || ",
+    "new": "",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A climate's table keeps an entry at least."
+  },
+  {
+    "name": "COMMON-TABLES-an-entry-twice",
+    "file": "src/net/commonNodes.js",
+    "old": " || new Set(entries.map(entryKey)).size !== entries.length",
+    "new": "",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A table holds an entry once."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-common-choices-unasked",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "      if (commonTakes(kind, material)) commonMaterials.push(choice(material, kind));\n",
+    "new": "      commonMaterials.push(choice(material, kind));\n",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The tab offers a common table only what its bounds take."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-version-as-saved",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "tables: accepted ?? saved",
+    "new": "tables: saved",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A version saved with no common tables shows the code's own, which it holds."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-common-kept-empty",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "      if (!entries.length) faults.push(`${commonWords(kind, table.climate)}: keep one at least.`);\n",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The page says a common table keeps an entry at least."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-common-weight-unchecked",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (entries.some((entry) => entry.weight === null)) faults.push(",
+    "new": "if (false) faults.push(",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The page says a weight field holds no weight."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-herb-tier-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "        if (kind === 'herb' && old.tier !== entry.tier) changed.push(`tier ${old.tier} to ${entry.tier}`);\n",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A herb moved to another tier is a change."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-common-draft-unweighed",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "            .filter((/** @type {any} */ entry) => entry.weight !== null),\n",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js",
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The shares an edit shows leave out an entry with no weight yet."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-common-choices-any-kind",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "    .filter((choice) => choice.kind === kind)\n",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A tree table offers logs, a vein table ores."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-common-any-kind",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "Object.entries(common?.[kind] ?? {})",
+    "new": "Object.entries(common?.vein ?? {})",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "Each kind lists its own common draws."
   }
 ]

@@ -1,16 +1,77 @@
 // Made-up answers for the Gathering tab, in the shapes the staff routes answer: a few regions, one past the Bay, a few
-// materials and herbs, and three versions - one that came before, one in force, one that waits.
+// materials and herbs, the code's own common tables, and three versions - one that came before, one in force, one that
+// waits.
 
 const HALF_HOUR_MS = 30 * 60_000;
 const DAY_S = 24 * 3600;
+const DESERT = 224;
+const DESERT_2 = 225;
 const MOUNTAIN = 226;
 const RAINFOREST = 227;
 const SWAMP = 228;
-const WOODLANDS = 231;
+const SUBTROPICAL = 229;
 const MOUNTAIN_WOODS = 230;
+const WOODLANDS = 231;
+const HAUNTED_WOODLANDS = 232;
 const WAYREST = 23;
 const ORSINIUM = 26;
 const MORROWIND = 65;
+
+/** The common materials the made-up tables name, each with its tier and name. */
+const COMMON_MATERIALS = Object.freeze([
+  { material: 'metal:iron', kind: 'vein', tier: 1, name: 'Iron' },
+  { material: 'metal:tin', kind: 'vein', tier: 1, name: 'Tin' },
+  { material: 'metal:copper', kind: 'vein', tier: 1, name: 'Copper' },
+  { material: 'metal:lead', kind: 'vein', tier: 1, name: 'Lead' },
+  { material: 'metal:sulphur', kind: 'vein', tier: 1, name: 'Sulphur' },
+  { material: 'metal:lodestone', kind: 'vein', tier: 2, name: 'Lodestone' },
+  { material: 'metal:mercury', kind: 'vein', tier: 2, name: 'Mercury' },
+  { material: 'metal:silver', kind: 'vein', tier: 3, name: 'Silver' },
+  { material: 'metal:gold', kind: 'vein', tier: 4, name: 'Gold' },
+  { material: 'log:pine', kind: 'tree', tier: 1, name: 'Pine Log' },
+  { material: 'log:oak', kind: 'tree', tier: 2, name: 'Oak Log' },
+  { material: 'log:cherry', kind: 'tree', tier: 3, name: 'Cherry Log' },
+  { material: 'log:teak', kind: 'tree', tier: 4, name: 'Teak Log' },
+]);
+/** A common table's materials, each at its tier, at weight 1 but Gold at a half. @param {...string} keys */
+const materials = (...keys) =>
+  keys.map((material) => ({ material, tier: COMMON_MATERIALS.find((choice) => choice.material === material)?.tier ?? 0, weight: material === 'metal:gold' ? 0.5 : 1 }));
+/** A common table's herbs: tier 1's and tier 2's, each at weight 1. @param {number[]} common @param {number[]} uncommon */
+const herbs = (common, uncommon) => [...common.map((herb) => ({ herb, tier: 1, weight: 1 })), ...uncommon.map((herb) => ({ herb, tier: 2, weight: 1 }))];
+/** The made-up common tables, by kind and then by climate: the code's own. */
+const MOCK_COMMON = Object.freeze({
+  vein: {
+    [DESERT]: materials('metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold'),
+    [DESERT_2]: materials('metal:iron', 'metal:lead', 'metal:sulphur', 'metal:gold'),
+    [MOUNTAIN]: materials('metal:iron', 'metal:silver', 'metal:gold'),
+    [RAINFOREST]: materials('metal:iron', 'metal:copper', 'metal:gold'),
+    [SWAMP]: materials('metal:iron', 'metal:mercury', 'metal:sulphur'),
+    [SUBTROPICAL]: materials('metal:iron', 'metal:copper', 'metal:tin', 'metal:sulphur'),
+    [MOUNTAIN_WOODS]: materials('metal:iron', 'metal:copper', 'metal:silver', 'metal:lead'),
+    [WOODLANDS]: materials('metal:iron', 'metal:copper', 'metal:tin', 'metal:lodestone'),
+    [HAUNTED_WOODLANDS]: materials('metal:iron', 'metal:lead', 'metal:mercury'),
+  },
+  tree: {
+    [MOUNTAIN]: materials('log:pine'),
+    [RAINFOREST]: materials('log:teak'),
+    [SWAMP]: materials('log:oak'),
+    [SUBTROPICAL]: materials('log:cherry', 'log:teak'),
+    [MOUNTAIN_WOODS]: materials('log:pine', 'log:oak'),
+    [WOODLANDS]: materials('log:oak', 'log:cherry'),
+    [HAUNTED_WOODLANDS]: materials('log:oak', 'log:cherry'),
+  },
+  herb: {
+    [DESERT]: herbs([32, 8], [30, 29]),
+    [DESERT_2]: herbs([32, 8], [30, 29]),
+    [MOUNTAIN]: herbs([14, 8], [13]),
+    [RAINFOREST]: herbs([28, 15], [27, 31, 10]),
+    [SWAMP]: herbs([12, 13, 9], [28]),
+    [SUBTROPICAL]: herbs([29, 30, 11], [31, 28]),
+    [MOUNTAIN_WOODS]: herbs([14, 18, 15], [12]),
+    [WOODLANDS]: herbs([9, 18, 10, 11], [16, 17, 19, 20, 23]),
+    [HAUNTED_WOODLANDS]: herbs([8, 12], [21, 24]),
+  },
+});
 
 /** The made-up code's own tables. */
 const MOCK_DEFAULTS = Object.freeze({
@@ -27,6 +88,7 @@ const MOCK_DEFAULTS = Object.freeze({
       ],
     },
   ],
+  common: MOCK_COMMON,
 });
 /** The made-up chance at a main source, by tier. */
 const MOCK_MAIN_CHANCES = Object.freeze({ 4: 0.1, 5: 0.05, 6: 0.025 });
@@ -41,62 +103,43 @@ const MOCK_CHOICES = Object.freeze({
     { material: 'log:teak', kind: 'tree', tier: 4, name: 'Teak Log' },
     { material: 'log:ironwood', kind: 'tree', tier: 6, name: 'Ironwood Log' },
   ],
+  commonMaterials: COMMON_MATERIALS,
   herbs: [
+    { herb: 8, name: 'Twigs' },
+    { herb: 9, name: 'Green Leaves' },
+    { herb: 10, name: 'Red Flowers' },
+    { herb: 11, name: 'Yellow Flowers' },
+    { herb: 12, name: 'Root Tendrils' },
+    { herb: 13, name: 'Root Bulb' },
+    { herb: 14, name: 'Pine Branch' },
+    { herb: 15, name: 'Green Berries' },
+    { herb: 16, name: 'Red Berries' },
+    { herb: 17, name: 'Yellow Berries' },
+    { herb: 18, name: 'Clover' },
+    { herb: 19, name: 'Red Rose' },
+    { herb: 20, name: 'Yellow Rose' },
+    { herb: 21, name: 'Black Rose' },
     { herb: 22, name: 'White Rose' },
+    { herb: 23, name: 'Red Poppy' },
     { herb: 24, name: 'Black Poppy' },
     { herb: 25, name: 'Golden Poppy' },
+    { herb: 27, name: 'Ginkgo Leaves' },
+    { herb: 28, name: 'Bamboo' },
+    { herb: 29, name: 'Palm' },
+    { herb: 30, name: 'Aloe' },
+    { herb: 31, name: 'Fig' },
+    { herb: 32, name: 'Cactus' },
   ],
 });
 
-/** The made-up common draws, by kind and then by climate: a few climates, each its shares. */
-const MOCK_COMMON = Object.freeze({
-  vein: {
-    [MOUNTAIN]: [
-      { material: 'metal:gold', tier: 4, share: 5 / 60, name: 'Gold' },
-      { material: 'metal:silver', tier: 3, share: 15 / 60, name: 'Silver' },
-      { material: 'metal:iron', tier: 1, share: 40 / 60, name: 'Iron' },
-    ],
-    [WOODLANDS]: [
-      { material: 'metal:lodestone', tier: 2, share: 25 / 65, name: 'Lodestone' },
-      { material: 'metal:iron', tier: 1, share: 40 / 195, name: 'Iron' },
-      { material: 'metal:copper', tier: 1, share: 40 / 195, name: 'Copper' },
-      { material: 'metal:tin', tier: 1, share: 40 / 195, name: 'Tin' },
-    ],
-    [SWAMP]: [
-      { material: 'metal:mercury', tier: 2, share: 25 / 65, name: 'Mercury' },
-      { material: 'metal:iron', tier: 1, share: 20 / 65, name: 'Iron' },
-      { material: 'metal:sulphur', tier: 1, share: 20 / 65, name: 'Sulphur' },
-    ],
-  },
-  tree: {
-    [MOUNTAIN]: [{ material: 'log:pine', tier: 1, share: 1, name: 'Pine Log' }],
-    [WOODLANDS]: [
-      { material: 'log:cherry', tier: 3, share: 0.225, name: 'Cherry Log' },
-      { material: 'log:oak', tier: 2, share: 0.375, name: 'Oak Log' },
-      { material: 'log:pine', tier: 1, share: 0.4, name: 'Pine Log' },
-    ],
-    [SWAMP]: [{ material: 'log:oak', tier: 2, share: 1, name: 'Oak Log' }],
-  },
-  herb: {
-    [MOUNTAIN]: [
-      { herb: 13, tier: 2, share: 25 / 65, name: 'Root Bulb' },
-      { herb: 14, tier: 1, share: 20 / 65, name: 'Pine Branch' },
-      { herb: 8, tier: 1, share: 20 / 65, name: 'Twigs' },
-    ],
-    [SWAMP]: [
-      { herb: 28, tier: 2, share: 25 / 65, name: 'Bamboo' },
-      { herb: 12, tier: 1, share: 40 / 195, name: 'Root Tendrils' },
-      { herb: 13, tier: 1, share: 40 / 195, name: 'Root Bulb' },
-      { herb: 9, tier: 1, share: 40 / 195, name: 'Green Leaves' },
-    ],
-  },
-});
 /** The made-up climates of the one region past the Bay. */
 const MOCK_PROVINCE_CLIMATES = Object.freeze({ [MORROWIND]: [MOUNTAIN, SWAMP, MOUNTAIN_WOODS, WOODLANDS] });
 
-/** The made-up tables of version 2: Morrowind's Ebony grows in its woods too, at twice the chance. */
+/** The made-up tables of version 2: Morrowind's Ebony grows in its woods too, at twice the chance, and a Mountain vein
+ *  is Gold at its tier's whole weight. */
 const VERSION_TWO = Object.freeze({
   ...MOCK_DEFAULTS,
+  common: { ...MOCK_COMMON, vein: { ...MOCK_COMMON.vein, [MOUNTAIN]: MOCK_COMMON.vein[MOUNTAIN].map((entry) => (entry.material === 'metal:gold' ? { ...entry, weight: 1 } : entry)) } },
   regions: MOCK_DEFAULTS.regions.map((home) =>
     home.region === MORROWIND ? { ...home, resources: home.resources.map((resource) => (resource.material === 'ore:ebony' ? { ...resource, chance: 0.05, climates: [MOUNTAIN, WOODLANDS] } : resource)) } : home,
   ),
@@ -120,7 +163,6 @@ export function gatherTablesMockData(path, body, nowSeconds) {
       defaults: MOCK_DEFAULTS,
       mainChances: MOCK_MAIN_CHANCES,
       choices: MOCK_CHOICES,
-      common: MOCK_COMMON,
       provinceClimates: MOCK_PROVINCE_CLIMATES,
       log: [
         { v: 3, from: halfHourStart + HALF_HOUR_MS, savedAt: nowSeconds - 120, savedBy: 'Mock Admin', note: 'Back to the code\'s own.' },
