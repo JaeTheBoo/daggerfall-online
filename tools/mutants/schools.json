@@ -254,8 +254,8 @@
   {
     "name": "SCHOOLS3-the-school-dropped",
     "file": "src/systems/effects.js",
-    "old": "      const n = casterDamageScaled(magnitude(e), caster?.entity, target, schoolOf(e));",
-    "new": "      const n = casterDamageScaled(magnitude(e), caster?.entity, target);",
+    "old": "      const n = casterDamageScaled(landedShare(magnitude(e), damageShares[slot]), caster?.entity, target, schoolOf(e));",
+    "new": "      const n = casterDamageScaled(landedShare(magnitude(e), damageShares[slot]), caster?.entity, target);",
     "tests": [
       "test/systems/schools_arcane.test.js"
     ]

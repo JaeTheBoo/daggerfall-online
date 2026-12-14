@@ -84,7 +84,8 @@ import { preloadSpellIcons, drawSpellIcon } from './spellIcons.js'; // the one h
 import { preloadLargeFont, questJournalLargeFont } from '../quest/questJournal.js'; // DaggerfallUI.LargeFont = FONT0000, one warm and one home
 // Internal_Strings.csv:954 ("enterSpellName" + " ") already has a home:
 // the spellbook's own rename box types under the same prompt.
-import { enterSpellNameLabel } from '../spellbookWindow.js';
+import { enterSpellNameLabel, halfDamageMarkText } from '../spellbookWindow.js';
+import { damageEffectShares, hasExtraDamageEffect } from '../../systems/spell/damageEffectShares.js'; // the weaker damage effects land and cost half
 import { audio } from '../../systems/audio.js';
 import { SOUND } from '../../systems/soundClips.js';
 import {
@@ -120,7 +121,7 @@ import {
 } from '../../systems/spell/spellMaker.js';
 import { goldAmount } from '../../systems/court.js';
 import { firstHotkey, shortcutBinding, sequenceString, normalizeCode } from '../../systems/dialogShortcuts.js';
-import { localizedStrings } from '../../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
+import { localizedStrings, t } from '../../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 import { makerPrice } from '../../systems/spell/spellPrices.js'; // the maker's price, the one the realm's spellMake act charges
 import { madeRows } from '../../systems/spell/spellActs.js';
 import { bookAct } from '../../systems/spell/bookActs.js'; // a made spell is a realm act
@@ -514,6 +515,7 @@ export class SpellMakerWindow {
     this.editOrDeleteSlot = -1;
     this.totalGoldCost = 0;
     this.totalSpellPointCost = 0;
+    this.slotShares = [1, 1, 1];
     this.tip = '';
     this.lockTip = false;
     this._hot = null;
@@ -564,15 +566,23 @@ export class SpellMakerWindow {
    *  spellpoint cost 5 with no effects added... not copying this
    *  behaviour at this time intentionally", :338-341). */
   _updateSpellCosts() {
+    this.slotShares = this._slotShares();
     if (this.usedSlots().length === 0) {
       this.totalGoldCost = 0;
       this.totalSpellPointCost = 0;
       return;
     }
     const spell = this._spell();
+    if (hasExtraDamageEffect(spell)) noteFirstUse('stacked-damage');
     // online, the hall's chapter's band laid over DFU's gold cost - DFU's own at 1 or none
     this.totalGoldCost = makerPrice(spell, this.entity, this.priceFactor?.() ?? 1);
     this.totalSpellPointCost = spellMakerCost(spell, this.entity).sp;
+  }
+
+  /** The share each slot's effect lands and costs at my level, slot by slot: an empty slot's is 1. */
+  _slotShares() {
+    const records = this.slots.map((slot) => (slot ? (buildCustomSpell({ slots: [slot] }).effects[0] ?? null) : null));
+    return damageEffectShares(records, this.entity?.level ?? 1);
   }
 
   _spell() {
@@ -1068,7 +1078,13 @@ export class SpellMakerWindow {
     drawSpellIcon(renderer, m, this.icon, SPELL_MAKER_RECTS.selectIcon);
 
     const L = this.labels();
-    shadowText(renderer, font, this.tip, m, SPELL_MAKER_LABELS.tip[0], SPELL_MAKER_LABELS.tip[1]);
+    // with no button under the pointer, the tip line says why an effect is marked (half); the line holds few words
+    const tip =
+      this.tip ||
+      (this.slotShares.some((share) => share < 1)
+        ? t('spellMaker.halfDamageTip', 'Weaker damage effects do half damage and cost half.')
+        : '');
+    shadowText(renderer, font, tip, m, SPELL_MAKER_LABELS.tip[0], SPELL_MAKER_LABELS.tip[1]);
     for (const key of ['maxSpellPoints', 'money', 'goldCost', 'spellPointCost']) {
       shadowText(renderer, font, L[key], m, SPELL_MAKER_LABELS[key][0], SPELL_MAKER_LABELS[key][1]);
     }
@@ -1083,7 +1099,8 @@ export class SpellMakerWindow {
       const eff = this.effectOf(this.slots[i]);
       if (!eff) continue;
       const [px, py, pw] = EFFECT_NAME_PANELS[i];
-      shadowText(renderer, big, eff.name, m, px, py, { align: 'center', w: pw, shadowOffset: 0 });
+      const name = this.slotShares[i] < 1 ? `${eff.name} ${halfDamageMarkText()}` : eff.name;
+      shadowText(renderer, big, name, m, px, py, { align: 'center', w: pw, shadowOffset: 0 });
     }
 
     if (this.nameBox) {

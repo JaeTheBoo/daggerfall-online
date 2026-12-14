@@ -50,6 +50,12 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   hood (`src/systems/passiveSpecials.js`) (the owner).
 - A spell notes its foe, so a school past 100 learns by the foe it fights; online, Destruction's climb past 100 lands
   its damage-health effects harder (`src/systems/spell/spellPower.js`) (the owner: Destruction needs a buff).
+- **A spell's weaker damage effects land at half.** In a spell with more than one Damage Health or Continuous Damage
+  Health effect, the strongest lands in full. Each other one lands, costs gold and magicka, and is absorbed at
+  `EXTRA_DAMAGE_EFFECT_SHARE` (0.5) (`src/systems/spell/damageEffectShares.js`), at every target. The strongest has
+  the most middle magnitude, times its rounds for a continuous effect; a tie goes to the earlier slot. A second
+  continuous effect only renews the first, so it is always an extra. The spellbook and the spellmaker mark an extra
+  effect (half) (the owner: casters stood near three times melee at high levels; the aim is 1.5).
 - A player's bare-handed blow reads the port's blow modifiers (`weaponBlowMods`, `src/systems/entityMods.js`) as a
   weapon's blow does, in both cores (the owner).
 - Every short blade handles as a dagger in the swing law (`SWING_SHORT_BLADE`) (the owner).
@@ -61,8 +67,9 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
 ## Daggerfall Unity
 
 Departures from DFU and the vendored overhaul: the shared to-hit and crit rule, the condition bands' gate, the place
-and hero scaling, offline elites, the curse changes, the gauntlet claws, the vampire's hood, the bows' damage and the
-shaft's speed. DFU's foes never scale past their row.
+and hero scaling, offline elites, the curse changes, the gauntlet claws, the vampire's hood, the bows' damage, the
+shaft's speed and a spell's weaker damage effects at half (DFU lands and prices each in full). DFU's foes never scale
+past their row.
 
 ## Code and tests
 
@@ -70,7 +77,10 @@ shaft's speed. DFU's foes never scale past their row.
 - `src/systems/skillSoftcap.js` - place threat and Master Skills layers
 - `src/systems/heroThreat.js`, `src/systems/eliteFoes.js` - hero threat, elites
 - `src/systems/loot/lootPowers.js`, `src/systems/playerDoor.js` - loot caps, paid-back blows
+- `src/systems/spell/damageEffectShares.js`, `src/systems/spell/effectRolls.js` - a spell's weaker damage effects
 - `src/systems/lycanthropy.js`, `src/systems/vampirism.js`, `src/combat/clawMetal.js` - the curses
 - `test/systems/bal_arc.test.js` - the first four laws by execution
 - `test/systems/bal5_blowback.test.js`, `bal6_curses.test.js`, `bal7_loot.test.js`, `bal9_destruction.test.js`,
   `bal11_hero.test.js` - the later laws
+- `test/systems/spell/damageEffectShares.test.js` - the weaker damage effects: the rule, the damage, the rounds, the
+  price and the marks

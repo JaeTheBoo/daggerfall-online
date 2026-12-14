@@ -35,6 +35,8 @@ import { mentorDamageTakenMult } from './mentorMode.js';   // SOFTCAP2: a leaf
 import { spellPowerMult, spellPierce, schoolMult } from './spell/spellPower.js';   // BAL9: my damage spell's power and pierce (a leaf); SCHOOLS2: every school past 100
 import { shieldRuleOf, shieldRuleFor, validShieldRule, strongerShieldRule } from './spell/shieldRule.js';
 import { castSchool } from './spellcost.js';   // SCHOOLS3: the school an effect is cast in (a signature spell's path's)
+import { rollDuration, isDamageHealth, isContinuousDamage } from './spell/effectRolls.js';   // shared with spellcost.js, which the account service loads
+import { damageEffectShares, landedShare } from './spell/damageEffectShares.js';   // a spell's weaker damage effects land at a share
 import { noteFeudHarm, elementFeudClass } from './feudLedger.js';   // RVN1: my spell's round, in its fight's ledger (a leaf)
 import { raceById, raceByKey } from './races.js';   // L2-slice (magic-10): the racial immunity arm
 import { STAT_KEYS_ORDER, FATIGUE_MULTIPLIER, maxFatigue, increaseDrainMagnitude, liveStat } from './statMods.js';
@@ -446,8 +448,7 @@ export const entityIsParalyzed = (entity) =>
 const servedHolds = (entity, kind) => !!entity.activeEffects?.some((a) => a.served && a.kind === kind && !a.ended);
 
 export const isHealHealth = (e) => e.type === 10 && e.subType === 8;
-export const isDamageHealth = (e) => e.type === 4 && e.subType === 0;
-export const isContinuousDamage = (e) => e.type === 1 && e.subType === 0;
+export { isDamageHealth, isContinuousDamage };
 // SpellPoints (magicka): DamageSpellPoints (4, 2) and
 // ContinuousDamageSpellPoints (1, 2), verbatim. S15 PARITY FIX: the
 // S13 slice had mapped (10, 9) to HealSpellPoints - in DFU that
@@ -612,17 +613,7 @@ export const cureAllPoisons = (t) => cureAllOfKind(t, 'poison');
 export const cureParalyzation = (t) => cureAllOfKind(t, 'paralyze');
 const CURE_MARKER_KINDS = Object.freeze(['cureDisease', 'curePoison', 'cureParalyzation']);   // the three cure CLASSES themselves
 
-/** Duration in rounds, verbatim (straight arithmetic, no roll).
- *  The per-level multiplier CLAMPS AT 1 (audit F11 - DFU SetDuration:
- *  "or player can lose a round depending on spell settings and
- *  level"). The max(1, per) guard on the divisor is ours (classic
- *  data never carries 0; C# would throw). */
-export function rollDuration(effect, casterLevel) {
-  const per = Math.max(1, effect.durationPerLevel);
-  let mult = Math.floor(casterLevel / per);
-  if (mult < 1) mult = 1;
-  return effect.durationBase + effect.durationMod * mult;
-}
+export { rollDuration };
 
 /** STACK-CAP (2026-10-11, the owner: "the ability to keep accumulating spell times to max out spells and never have to
  *  refresh" - answered "Refresh, never stack"): A LIKE-KIND RE-CAST RENEWS ITS INCUMBENT, IT NEVER STACKS. DFU's
@@ -747,7 +738,7 @@ export const casterDamageScaled = (n, ent, target = null, school = null) => {
  *  applies via liveStat / hasActiveEffect). */
 function runEffectRound(a, target, sinks, rolls) {
   if (a.kind === 'continuousDamage') {
-    const n = casterDamageScaled(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.caster, target, a.school);   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; BAL9: its caster's pierce; SCHOOLS3: the school it was cast in
+    const n = casterDamageScaled(landedShare(effectMagnitude(a.effect, a.casterLevel, a.saveScaled ?? true, a.element, a.flag, target, rolls, a.caster), a.share ?? 1), a.caster, target, a.school);   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; BAL9: its caster's pierce; SCHOOLS3: the school it was cast in
     // AUDIT 68 S19-round-ticks-player-provenance: the tick is DamageHealthFromSource(caster) - the player's blow only
     // when the player cast it (no caster is the player, hostMagic's `!caster` law). A round sink bills nobody else.
     // DUEL1: and the entry's duel tag rides along - a duel's damage over time (bundleDuel) stops at the duel's floor
@@ -1001,7 +992,8 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
   //     its target hits the caster with BOTH and the target with the
   //     paralyze. Recorded in Ledger B.
   let reflectedCount = ctx.reflectedCount ?? 0;
-  for (const e of spell.effects) {
+  const damageShares = damageEffectShares(spell.effects, casterLevel);
+  for (const [slot, e] of spell.effects.entries()) {
     // U44: an entry with a string KEY is DFU's EffectEntry shape and
     // has no classic pair to carry, so it rides with type -1. Every
     // other -1 is the classic reader's empty-slot sentinel.
@@ -1032,7 +1024,8 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       // E1: IsAbsorbingSpells (:1196) is LIVE - the AbsorbsSpells
       // enchantment's constant fold on the target. The caller's own
       // ctx.absorbing (probe surface) still wins when set.
-      const sp = tryAbsorption(e, spell.rangeType ?? 0, target, { ...ctx, absorbing: ctx?.absorbing ?? entityAbsorbsSpells(target), rolls, paid: caster.entity === target ? (caster.cast?.cost ?? 0) : 0 });   // AUDIT RPT1026 F3: my own spell's spend
+      const drunk = tryAbsorption(e, spell.rangeType ?? 0, target, { ...ctx, absorbing: ctx?.absorbing ?? entityAbsorbsSpells(target), rolls, paid: caster.entity === target ? (caster.cast?.cost ?? 0) : 0 });   // AUDIT RPT1026 F3: my own spell's spend
+      const sp = landedShare(drunk, damageShares[slot]);   // an extra damage effect gives back the half it cost
       if (sp > 0) {
         totalAbsorbed += sp;
         out.absorbed = (out.absorbed ?? 0) + sp;
@@ -1119,7 +1112,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       continue;
     }
     if (isDamageHealth(e)) {
-      const n = casterDamageScaled(magnitude(e), caster?.entity, target, schoolOf(e));   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; SCHOOLS3: the school it is cast in
+      const n = casterDamageScaled(landedShare(magnitude(e), damageShares[slot]), caster?.entity, target, schoolOf(e));   // DROPS-AUDIT ELITE-SPELLS; SOFTCAP2: the target, for mentor mode; SCHOOLS3: the school it is cast in
       out.damage += n;
       if (n > 0 && sinks.hurt) sinks.hurt(n, { element: spell.element ?? null });   // BOSS-TRAITS: the spell's element (a resistance reads it - systems/bossTraits.js)
       // DamageHealthFromSource runs HandleAttackFromSource whatever the
@@ -1137,7 +1130,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       if (rounds > 0) {
         const inc = findInc((a) => a.kind === 'continuousDamage');
         if (inc) renewActing(inc, rounds, target, sinks, rolls);
-        else pushActive(target, { kind: 'continuousDamage', effect: e, casterLevel, caster: caster?.entity ?? null, element: spell.element, flag, saveScaled, school: schoolOf(e), roundsRemaining: rounds }, sinks, rolls);   // SCHOOLS3: the school its rounds are cast in
+        else pushActive(target, { kind: 'continuousDamage', effect: e, casterLevel, caster: caster?.entity ?? null, element: spell.element, flag, saveScaled, school: schoolOf(e), ...(damageShares[slot] < 1 ? { share: damageShares[slot] } : {}), roundsRemaining: rounds }, sinks, rolls);   // SCHOOLS3: the school its rounds are cast in
         out.continuous++;
       }
       continue;

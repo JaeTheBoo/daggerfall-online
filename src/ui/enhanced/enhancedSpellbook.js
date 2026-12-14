@@ -34,12 +34,13 @@ import { closeOnOutsideTap } from './enhancedOverlays.js';   // OT1
 import { overlayAction, eventMeans } from '../input.js';   // KB1: and the registry's answer for the book's own key
 import {
   spellEffects, spellPointCost, effectNotFoundText, enterSpellNameLabel,
-  cannotDeleteVampText, cannotDeleteWereText, deleteSpellPrompt,
+  cannotDeleteVampText, cannotDeleteWereText, deleteSpellPrompt, halfDamageMarkText, halfDamageNoteText,
   VAMPIRE_SPELL_TAG, LYCANTHROPY_SPELL_TAG,
 } from '../spellbookWindow.js';
 import { bookAct, bookActWaits, bookWaitText } from '../../systems/spell/bookActs.js';   // a new name, a new icon and the no-icon mark are realm acts
 import { effectByKey, classicEffectSettings } from '../../systems/spell/spellEffects.js';   // the classic book's own source (spellbookWindow.js:"computed from the"); SB-FX: and the settings its effect popup reads
 import { t } from '../../systems/textManager.js';   // SB-FX: an effect's numbers in the player's language
+import { damageEffectShares } from '../../systems/spell/damageEffectShares.js';   // which damage effects land at a share
 import { shownSpellName } from '../../systems/loot/loot.js';   // L10N3e: a stock spell's name in the player's language
 import { spellQuickslot, setSpellQuickslot, clearSpellQuickslot } from '../../systems/quickslots.js';   // HOTSLOT: the book is where a spell is slotted
 import { TARGET_DESCRIPTIONS, ELEMENT_DESCRIPTIONS, SPELL_ICON_COUNT } from '../spell/spellIcons.js';
@@ -156,9 +157,20 @@ export function spellFrame(spell) {
   };
 }
 
+/** A spell's effects as the book words them, each marked `half` when it is a damage effect that lands at a share.
+ *  @param {any} spell @param {number} casterLevel */
+function bookEffects(spell, casterLevel) {
+  const effects = spellEffects(spell);
+  const shares = damageEffectShares(effects, casterLevel);
+  return effects.flatMap((effect, slot) => {
+    const words = effectWords(effect);
+    return words ? [{ ...words, half: shares[slot] < 1 }] : [];
+  });
+}
+
 /** The rail's rows: name, cost, and whether the book may delete it.
- *  Pure - the whole model the window draws. */
-export function bookModel(spells, castCost) {
+ *  Pure - the whole model the window draws. `casterLevel` picks which damage effect lands in full. */
+export function bookModel(spells, castCost, casterLevel = 1) {
   return (spells ?? []).map((sp, i) => ({
     i,
     name: shownSpellName(sp) ?? '',   // L10N3e: the Name the classic book shows (EntityEffectBroker.cs:877)
@@ -167,7 +179,7 @@ export function bookModel(spells, castCost) {
     // a special spell is not the player's to throw away.
     undeletable: sp?.tag === VAMPIRE_SPELL_TAG ? cannotDeleteVampText()
       : sp?.tag === LYCANTHROPY_SPELL_TAG ? cannotDeleteWereText() : null,
-    effects: spellEffects(sp).map(effectWords).filter(Boolean),
+    effects: bookEffects(sp, casterLevel),
     frame: spellFrame(sp),
     spell: sp,
   }));
@@ -218,7 +230,7 @@ function paint() {
   win.append(head);
 
   const body = el('div', 'px-body');
-  const rows = bookModel(deps.spells?.() ?? [], deps.castCost);
+  const rows = bookModel(deps.spells?.() ?? [], deps.castCost, deps.entity?.level ?? 1);
   if (!rows.length) {
     body.append(el('p', 'px-note', 'No spells yet.'));
     win.append(body);
@@ -289,6 +301,7 @@ function paint() {
       const line = el('div', 'sb-effline');
       line.append(el('span', 'px-c', '\u25c6'), el('span', 'sb-group', e.group));
       if (e.subgroup) line.append(el('span', 'sb-sub', e.subgroup));
+      if (e.half) line.append(el('span', 'sb-sub', halfDamageMarkText()));
       row.append(line);
       // The numbers the effect record already held.
       if (e.parts.length) {
@@ -299,6 +312,7 @@ function paint() {
       list.append(row);
     }
     detail.append(list);
+    if (sel.effects.some((e) => e.half)) detail.append(el('p', 'px-note', halfDamageNoteText()));
   }
   const acts = el('div', 'sb-acts');
   const ready = el('button', 'act primary', 'Ready');
@@ -547,7 +561,7 @@ export function mountEnhancedSpellbook(hostEl, d = {}) {
   setHotbarDropMode('book', true, d.entity ?? null);   // HB1: the bar comes up under the book as a drop target
   // DIAMOND-HB: a hotbar key pressed while hovering a spell (or else the selected spell) puts it on that slot
   setHotbarPick('book', {
-    selected: () => { const sp = host && deleting === null ? bookModel(deps.spells?.() ?? [], deps.castCost)[picked]?.spell : null; return sp ? { kind: 'spell', spell: sp } : null; },
+    selected: () => { const sp = host && deleting === null ? bookModel(deps.spells?.() ?? [], deps.castCost, deps.entity?.level ?? 1)[picked]?.spell : null; return sp ? { kind: 'spell', spell: sp } : null; },
     changed: () => { if (host) render(); },
   });
   return {

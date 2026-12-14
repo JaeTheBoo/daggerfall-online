@@ -1782,6 +1782,8 @@
 !/src/systems/specialAdvantages.js
 !/src/systems/spell/
 /src/systems/spell/*
+!/src/systems/spell/damageEffectShares.js
+!/src/systems/spell/effectRolls.js
 !/src/systems/spell/identifyRefund.js
 !/src/systems/spell/spellEffects.js
 !/src/systems/spell/spellImpactSound.js
