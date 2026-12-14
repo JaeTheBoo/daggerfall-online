@@ -1,0 +1,81 @@
+// @ts-check
+// The page's copy of the regional tables' versions (regionalVersions.js), asked from the account service. A pixel's
+// nodes stand by the version in force when its roll's half hour began. The book answers at once from what it holds,
+// the code's own tables before its first answer, and asks again when a roll began past what its last answer covers.
+// An answer that changes the versions is told, so the gathering host stands its pixels again.
+import { regionalVersionsOf, tablesInForce } from './regionalVersions.js';
+
+/** How long the book waits after an ask that failed before it asks again, in milliseconds. */
+export const REGIONAL_RETRY_MS = 30_000;
+
+/** The versions' numbers and starts, to tell whether an answer changed them.
+ *  @param {readonly import('./regionalVersions.js').RegionalVersion[]} versions */
+const printOf = (versions) => versions.map((version) => `${version.v}@${version.from}`).join(',');
+
+/**
+ * @param {{ ask: () => Promise<any>, now: () => number }} deps `ask` answers the service's `{ ok, data }` for the
+ *   versions (`/v1/prof/tables`); `now` the shared clock's milliseconds
+ */
+export function createRegionalBook({ ask, now }) {
+  /** @type {import('./regionalVersions.js').RegionalVersion[]} */
+  let versions = [];
+  /** The epoch milliseconds the last answer covers: no version it did not name comes in force before then. */
+  let until = -Infinity;
+  /** @type {Promise<void> | null} */
+  let asking = null;
+  let failedAt = -Infinity;
+  /** @type {Set<() => void>} */
+  const listeners = new Set();
+
+  /** Tell each listener the versions changed. */
+  function told() {
+    for (const hear of listeners) {
+      try {
+        hear();
+      } catch (e) {
+        console.warn('[regional] a listener failed', e);
+      }
+    }
+  }
+
+  /** @param {any} answer */
+  function heard(answer) {
+    if (answer?.ok !== true || !Number.isSafeInteger(answer.data?.until)) {
+      failedAt = now();
+      return;
+    }
+    const next = regionalVersionsOf(answer.data.versions);
+    const changed = printOf(next) !== printOf(versions);
+    versions = next;
+    until = answer.data.until;
+    if (changed) told();
+  }
+
+  /** Ask for the versions: one ask at a time, and none for REGIONAL_RETRY_MS after one failed. */
+  function askVersions() {
+    if (asking || now() - failedAt < REGIONAL_RETRY_MS) return;
+    asking = ask()
+      .then(heard, () => {
+        failedAt = now();
+      })
+      .finally(() => {
+        asking = null;
+      });
+  }
+
+  return {
+    /** The tables a roll whose half hour began at `startMs` draws by, from what the book holds. Asks again where the
+     *  roll began past what the last answer covers. @param {number} startMs */
+    tablesAt(startMs) {
+      if (startMs >= until) askVersions();
+      return tablesInForce(versions, startMs);
+    },
+    /** The tables in force now, as far as the book holds them: what the map's words read. */
+    tablesNow: () => tablesInForce(versions, now()),
+    /** Hear each answer that changed the versions; answers the function that stops it. @param {() => void} hear */
+    onChanged(hear) {
+      listeners.add(hear);
+      return () => listeners.delete(hear);
+    },
+  };
+}

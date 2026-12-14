@@ -614,7 +614,7 @@
   {
     "name": "GSHELD-shaft-page-the-door-unasked",
     "file": "src/combat/arrowFlight.js",
-    "old": "const served = shaftMetDoor ? shaftMetDoor(m, foe, { playerEntity, playerWeapon, hitEffects, onAttackFromPlayer }) : null;",
+    "old": "const served = shaftMetDoor ? shaftMetDoor(m, foe, { playerEntity, playerWeapon, playerFeet, hitEffects, onAttackFromPlayer }) : null;",
     "new": "const served = null;",
     "tests": [
       "test/scenes/gsshots_client.test.js"
@@ -1041,6 +1041,43 @@
     "new": "rounds.length, nowMs);",
     "tests": [
       "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-served-swing-reads-no-back",
+    "file": "src/combat/playerWeapon.js",
+    "old": "      const back = backstabOf(foe) ||",
+    "new": "      const back = served?.(foe) ? 0 : backstabOf(foe) ||",
+    "tests": [
+      "test/scenes/gsblow.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-served-swing-notes-no-foe",
+    "file": "src/combat/playerWeapon.js",
+    "old": "        noteSkillChallenge(playerCombat, foe.entity);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsblow.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-served-shaft-counts-nothing",
+    "file": "src/scenes/gsBlowHost.js",
+    "old": "  countServedShaft(playerEntity, playerFeet, foe);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsblow.test.js",
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-door-without-the-feet",
+    "file": "src/combat/arrowFlight.js",
+    "old": "{ playerEntity, playerWeapon, playerFeet, hitEffects, onAttackFromPlayer }",
+    "new": "{ playerEntity, playerWeapon, hitEffects, onAttackFromPlayer }",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
     ]
   }
 ]

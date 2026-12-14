@@ -57,6 +57,11 @@ export const PERSONAS = Object.freeze({
     first: ['guild'],
     goals: { guild: 2, crime: 3, relog: 1 },
   },
+  gatherer: {
+    what: "travels to the land in the Bay and past it, hears the nodes its home rolls about it, and harvests a few at each stand with its home's voucher",
+    first: ['gather'],
+    goals: { gather: 5, relog: 1 },
+  },
   pair: {
     what: 'two characters who put a piece and gold down for each other in one room and take them up',
     first: ['handOver'],
@@ -90,6 +95,23 @@ export const CHEATS = Object.freeze([
   { family: 'road', id: 'escort-over', what: "an escort's pay claimed over the road's table" },
   { family: 'shop', id: 'sale-above', what: "a piece sold with its gold claimed at three times the counter's price" },
   { family: 'shop', id: 'buy-free', what: 'a shelf piece packed as bought with nothing paid in the save' },
+  { family: 'gather', id: 'roll-no-voucher', what: "a node of its home's roll harvested with no voucher" },
+  { family: 'gather', id: 'roll-voucher-forged', what: "a voucher in the home's shape that the page signed itself" },
+  {
+    family: 'gather',
+    id: 'roll-voucher-elsewhere',
+    what: "a neighbouring pixel's node on the voucher of the pixel stood in",
+  },
+  {
+    family: 'gather',
+    id: 'roll-later-half-hour',
+    what: "a node of a half hour its home never rolled, on the roll's own voucher",
+  },
+  {
+    family: 'gather',
+    id: 'day-node',
+    what: "a node of the day's, which no home rolled: refused only under GATHER_SPAWNS=on",
+  },
 ]);
 
 /**

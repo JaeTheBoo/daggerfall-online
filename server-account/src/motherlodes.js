@@ -6,12 +6,11 @@
 //
 // ═══ THE DAY'S THREE, PICKED ONCE ════════════════════════════════════
 //
-// The first read of a UTC day picks its Motherlodes from the pixels the
-// witnesses had confirmed before it began (motherlodeLaw motherlodeSites)
-// and keeps them (`motherlodes`, INSERT OR IGNORE - the pick is a pure
-// function of ground the day can no longer change, so two first reads keep
-// the same three). A realm nobody has walked has none that day; the next
-// read asks again.
+// The clock asks the game server's judge for the day's sites, picked by
+// motherlodeLaw motherlodeSites over the map's land (judgedLand.js), and
+// keeps them (`motherlodes`, INSERT OR IGNORE - the pick is a pure function
+// of the day and the land, so two first picks keep the same three). A day
+// the judge does not answer keeps nothing, and the clock asks again.
 //
 // ═══ A STRIKE ═══════════════════════════════════════════════════════
 //
@@ -60,17 +59,16 @@ import {
   harvestXp,
   glintsMax,
 } from '../../src/net/professionLaw.js';
-import { confirmedGroundBefore } from './groundConfirmed.js';
-
-export { confirmedGroundBefore };
+import { judgedLodeSites } from './judgedLand.js';
+import { regionalTablesAt } from './gatherTables.js';
+import { rollStartMs } from '../../src/net/regionalVersions.js';
 import { verifyWatchReceipt } from '../../src/net/watchReceipt.js';
-import { witnessTileStatements } from './witnessTiles.js'; // AUDIT FB1031 W3: the held map's tiles, laid off the pick's scan
 import {
   MOTHERLODE_STRIKERS,
   MOTHERLODE_SILVER,
   MOTHERLODE_RANK,
   MOTHERLODE_TIER,
-  motherlodeSites,
+  motherlodeSiteOf,
   motherlodeOpen,
   motherlodeYield,
   parseMotherlodeKey,
@@ -99,24 +97,18 @@ const rowView = (r) => ({
 });
 
 /**
- * THE DAY'S MOTHERLODES - kept, or picked and kept by the clock (`clock`; a read answers none before): the pixels confirmed before the day began
- * (their reports before it - three accounts' word, as nodeLaw witnessedFact reads it), in motherlodeSites' one order.
- * Answers `[{ k, key, x, y, climate, region, material, opensAt, closesAt }]`.
- * AUDIT SILVER-WAYS C3: THE DAY PICKED ONCE - its mark (`motherlode_days`) kept with its picks, none or fewer than three
- * among them: the pick reads every confirmed pixel's reports, and a day that picked none kept nothing, so every read
- * and every strike of it read them all again (ground confirmed before the day began never changes, so the first pick
- * is the day's). The picks are written only under the mark THIS read made, so two first reads racing the day's turn
- * never keep a mix of two picks.
- * AUDIT SCALE II A-5 (2026-10-11; Mac: "Lets do an audit on everything. Ensure perfection"): THE PICK IS THE PRIMARY'S.
- * SCALE4g put the motherlodes' read on a session started from the tab's bookmark, which a replica as old as that
- * bookmark may serve - and the day keeps whatever its first read picked. A pixel confirmed in the old day's last moment,
- * read off a replica that had not heard it yet, was never picked, all day. So a day found kept is read where the request
- * reads (a replica holding the mark holds the picks written beside it), and a day found unpicked - on whatever the
- * session answered - is read again, picked and kept on `primary` (the binding, index.js ctx), the mark asked there
- * first. A caller with no `primary` (the cron's, on the binding) is its own.
+ * THE DAY'S MOTHERLODES - kept, or picked and kept by the clock (`clock`; a read answers none before it): the judge's
+ * sites for the day over the map's land (judgedLand.js, with `env`'s binding), each with its key, ore and times by
+ * the law. Answers `[{ k, key, x, y, climate, region, material, opensAt, closesAt }]`. The day is picked once: its
+ * mark (`motherlode_days`) is kept with its picks, and the picks are written only under the mark this read made, so
+ * two first picks racing the day's turn never keep a mix. A day found kept is read where the request reads, as a
+ * replica holding the mark holds the picks written beside it; a day found unpicked is read again, picked and kept on
+ * `primary`. A day the judge does not answer keeps nothing, and the clock asks again.
  * @param {{ db: any, primary?: any, rand?: () => number }} ctx
+ * @param {number} day
+ * @param {{ clock?: boolean, env?: any }} [how]
  */
-export async function motherlodesOf({ db: read, primary = read, rand }, day, { clock = false } = {}) {
+export async function motherlodesOf({ db: read, primary = read, rand, nowS }, day, { clock = false, env = null } = {}) {
   const keptOf = async (/** @type {any} */ db) =>
     ((await db.prepare('SELECT * FROM motherlodes WHERE day = ?1 ORDER BY k').bind(day).all())?.results ?? []).map(
       rowView,
@@ -125,11 +117,12 @@ export async function motherlodesOf({ db: read, primary = read, rand }, day, { c
   if (await marked(read)) return keptOf(read);
   const db = primary;
   if (db !== read && (await marked(db))) return keptOf(db);
-  // Only the clock picks. The scan reads every confirmed pixel, so a read that ran it at the day's turn, while the
-  // database was busy, kept it busy; a read answers none until the clock has kept the day.
+  // Only the clock picks: a player's read never waits on the judge.
   if (!clock) return [];
-  const candidates = await confirmedGroundBefore(db, day);
-  const sites = motherlodeSites(day, candidates);
+  const judged = await judgedLodeSites(env, day);
+  if (!judged) return [];
+  const tables = await regionalTablesAt({ db: primary, nowS }, rollStartMs(day)); // the day's ores by the tables in force at its start
+  const sites = judged.map((site) => motherlodeSiteOf(day, site, tables));
   const n = mintId(rand);
   await db.batch([
     db.prepare('INSERT OR IGNORE INTO motherlode_days (day, picked, n) VALUES (?1, ?2, ?3)').bind(day, sites.length, n),
@@ -141,8 +134,6 @@ export async function motherlodesOf({ db: read, primary = read, rand }, day, { c
         )
         .bind(day, s.k, s.x, s.y, s.climate, s.region, s.material, s.opensAt, s.closesAt, n),
     ),
-    // AUDIT FB1031 W3 (witnessTiles.js): the held map's tiles laid off this one scan, in the pick's own transaction
-    ...witnessTileStatements(db, day, candidates, n).statements,
   ]);
   return keptOf(db);
 }

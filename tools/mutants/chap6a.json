@@ -721,8 +721,8 @@
   {
     "name": "CHAP6A-MEMBER-ZERO",
     "file": "server-account/src/professions.js",
-    "old": "await postMemberWrits(db, day, region, nowS, character, members, zero);",
-    "new": "await postMemberWrits(db, day, region, nowS, character, members);",
+    "old": "await postMemberWrits(db, day, region, nowS, character, members, zero, env);",
+    "new": "await postMemberWrits(db, day, region, nowS, character, members, null, env);",
     "tests": [
       "test/net/chap6a_events.test.js"
     ]

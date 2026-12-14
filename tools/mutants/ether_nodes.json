@@ -49,8 +49,8 @@
   {
     "name": "EN-node-any-spelling",
     "file": "src/net/nodeLaw.js",
-    "old": "  return pixelOk(x, y) && nodeKey({ kind: m[1], x, y, day, slot }) === s ? { kind: m[1], x, y, day, slot } : null;",
-    "new": "  return pixelOk(x, y) ? { kind: m[1], x, y, day, slot } : null;",
+    "old": "  if (!pixelOk(x, y) || nodeKey({ kind: m[1], x, y, day, slot, w }) !== s) return null;\n",
+    "new": "  if (!pixelOk(x, y) || nodeKey({ kind: m[1], x, y, day, slot, w }) === null) return null;\n",
     "tests": [
       "test/net/ether_nodes.test.js"
     ]

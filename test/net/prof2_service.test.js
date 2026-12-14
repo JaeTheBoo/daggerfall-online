@@ -1,6 +1,6 @@
 // PROF2 (2026-09-28, Mac: "Go") - MINING AND QUARRYING, AND THE FORGE, AS THE SERVICE KEEPS THEM: a vein's ore, a
 // boulder's stone and a dungeon's deep vein through the one harvest (the law's node, the day, the hour - and none
-// underground - the rank, the act's bounded report); the witnessed dungeon; the forge's smelts (every input held, bought
+// underground - the rank, the act's bounded report); the dungeon the judge reads; the forge's smelts (every input held, bought
 // first, an ingot own only when all its units were, Smithing's XP under the crafter's limit, asked twice one). Driven
 // through the real Worker over node:sqlite with every migration applied (test/accountDb.mjs). bible/06-Systems/
 // Professions-Arc.md 23.
@@ -12,6 +12,8 @@ import { veins, boulders, dungeonVeins, nodeKey, dveinKey } from '../../src/net/
 import { xpForRank, glintsMax, harvestXp, rankOfXp, SMELT_MAX, STORES_MAX } from '../../src/net/professionLaw.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
+import { forgetJudgedGround } from '../../server-account/src/pixelGround.js';
+import { dungeonJudge, judgeBound } from '../fakeJudge.mjs';
 
 const DAY = 86_400;
 const WOODS = 231, MOUNTAIN = 226, SWAMP = 228, WAYREST = 23, GLENUMBRA = 59;
@@ -147,51 +149,40 @@ test('PROF2 service: a boulder quarried - Rough Stone 3-5; a clean finish, or a 
 
 // ─── A DUNGEON'S VEIN ────────────────────────────────────────────────
 
-test('PROF2 service: a dungeon\'s vein - no hours underground; its whole deep table before the dungeon is witnessed (DEEP-OPEN: tier 3 until then, once); three accounts a week old confirm it; the pixels read says so', async () => {
-  const s = await stand();
+test('PROF2 service: a dungeon\'s vein - no hours underground; its whole deep table in a dungeon the judge cannot read (DEEP-OPEN); a dungeon the judge reads is confirmed, and the pixels read says so; a claim of another climate there is worked as unconfirmed, never refused', async () => {
+  forgetJudgedGround();
+  const id = 4321, unknown = 4322;
+  const s = await stand(judgeBound(dungeonJudge((asked) => (asked === id ? { climate: MOUNTAIN, region: WAYREST } : null))));
   const mac = await s.seated('Mac');
   s.setXp(mac, xpForRank(99));   // room on the track: the answer's XP is what was credited (AUDIT 29 A14)
-  const id = 4321;
-  const deep = (who, slot, extra = {}) => ({ character: who.character, node: dveinKey({ dungeon: id, day: today(), slot }), kind: 'ore', climate: MOUNTAIN, region: WAYREST, act: { glints: 0 }, at: _now - 2, rid: rid(), ...extra });
+  const deep = (who, dungeon, slot, extra = {}) => ({ character: who.character, node: dveinKey({ dungeon, day: today(), slot }), kind: 'ore', climate: MOUNTAIN, region: WAYREST, act: { glints: 0 }, at: _now - 2, rid: rid(), ...extra });
   clock(secondAt(today() * DAY + 60, 2));
-  const r = await s.call('/v1/prof/harvest', deep(mac, 0), mac.secret);
+  const r = await s.call('/v1/prof/harvest', deep(mac, unknown, 0), mac.secret);
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  // PIN MOVED (DEEP-OPEN, Professions-Arc.md section 53; the owner: "FULL ORE TABLE"): unconfirmed, the deep table's own draw -
-  // it was the least a deep vein is, Silver at tier 3
-  const un = dungeonVeins({ dungeon: id, day: today(), climate: MOUNTAIN, confirmed: false })[0];
+  const un = dungeonVeins({ dungeon: unknown, day: today(), climate: MOUNTAIN, confirmed: false })[0];
   assert.deepEqual([r.body.material, r.body.xp], [un.material, harvestXp(un.tier, 99, false)], 'unconfirmed: the whole table\'s draw');
-  // three witnesses a week registered
-  for (const h of ['Wit1', 'Wit2', 'Wit3']) {
-    const w = await s.seated(h);
-    s.age(w, 8);
-    s.setXp(w, xpForRank(100));
-    const n = dungeonVeins({ dungeon: id, day: today(), climate: MOUNTAIN, confirmed: false }).length;
-    await s.call('/v1/prof/harvest', deep(w, n - 1), w.secret);
-  }
-  assert.equal(s.raw.prepare("SELECT COUNT(*) AS n FROM world_witness WHERE kind = 'dungeon' AND key = ?").get(String(id)).n, 3, 'Mac, a day old, witnesses nothing');
-  const px = (await s.call('/v1/prof/pixels', { character: mac.character, pixels: [], dungeons: [id] }, mac.secret)).body;
-  assert.deepEqual(px.dungeons, [{ id, state: 'confirmed', climate: MOUNTAIN, region: WAYREST }]);
+  const px = (await s.call('/v1/prof/pixels', { character: mac.character, pixels: [], dungeons: [id, unknown] }, mac.secret)).body;
+  assert.deepEqual(px.dungeons, [{ id, state: 'confirmed', climate: MOUNTAIN, region: WAYREST }, { id: unknown, state: 'none' }]);
   assert.deepEqual((await s.call('/v1/prof/pixels', { character: mac.character, pixels: [], dungeons: [1, 2, 3, 4, 5] }, mac.secret)).body, { error: 'bad-pixels' }, 'four dungeons a read');
-  // confirmed, the whole table: over the slots, a tier above 3 may stand; the claim of another ground is refused
   const conf = dungeonVeins({ dungeon: id, day: today(), climate: MOUNTAIN, confirmed: true });
-  if (conf.length > 1) {
-    const r2 = await s.call('/v1/prof/harvest', deep(mac, 1), mac.secret);
-    assert.equal(r2.body.material, conf[1].material);
-  }
-  assert.deepEqual((await s.call('/v1/prof/harvest', deep(mac, 0, { rid: rid(), climate: WOODS }), mac.secret)).body, { error: 'prof-pixel' });
+  const r2 = await s.call('/v1/prof/harvest', deep(mac, id, 0), mac.secret);
+  assert.equal(r2.body.material, conf[0].material);
+  const deepUnconfirmed = (who, dungeon) => s.raw.prepare('SELECT deep_unconfirmed AS n FROM node_harvests WHERE player = ? AND node = ?').get(who.id, dveinKey({ dungeon, day: today(), slot: 0 })).n;
+  assert.deepEqual([deepUnconfirmed(mac, unknown), deepUnconfirmed(mac, id)], [1, 0], 'only the dungeon the judge did not read is counted against the four');
+  const kit = await s.seated('Kit');
+  s.setXp(kit, xpForRank(100));
+  const lie = await s.call('/v1/prof/harvest', deep(kit, id, 0, { climate: WOODS }), kit.secret);
+  assert.equal(lie.status, 200, JSON.stringify(lie.body));
+  assert.equal(lie.body.material, dungeonVeins({ dungeon: id, day: today(), climate: WOODS, confirmed: false })[0].material);
+  assert.equal(deepUnconfirmed(kit, id), 1, 'another climate\'s claim: worked as unconfirmed');
   clock(NOON);
+  forgetJudgedGround();
 });
 
-test('PROF2 service: a gem - a strike on the glint a chance on witnessed ground, a dungeon\'s a Diamond, own in the Stores beside the ore; none on no glint; none when its Stores are full (the ore still given)', async (t) => {
+test('PROF2 service: a gem - a strike on the glint a chance, a dungeon\'s a Diamond whatever its ground, own in the Stores beside the ore; none on no glint; none when its Stores are full (the ore still given)', async (t) => {
   const s = await stand();
   const id = 777;
   const deep = (who, extra = {}) => ({ character: who.character, node: dveinKey({ dungeon: id, day: today(), slot: 0 }), kind: 'ore', climate: MOUNTAIN, region: WAYREST, act: { glints: 1 }, at: _now - 2, rid: rid(), ...extra });
-  for (const h of ['Wit1', 'Wit2', 'Wit3']) {
-    const w = await s.seated(h);
-    s.age(w, 8);
-    s.setXp(w, xpForRank(100));
-    assert.equal((await s.call('/v1/prof/harvest', deep(w), w.secret)).status, 200);
-  }
   // the service's dice at their lowest: every chance taken
   const real = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
   t.mock.method(globalThis.crypto, 'getRandomValues', (b) => (b.byteLength === 4 ? b.fill(0) : real(b)));

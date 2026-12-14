@@ -310,7 +310,9 @@ test('RR3b the readers ask the door: MapsFile\'s three asks and BlocksFile\'s fo
 });
 
 test('RR3b the hosts and the save: the four hosts bind the reader and await the mod assets before a region loads, the loader\'s gate, the call sites\' location index, the variants on the save', () => {
-  for (const h of ['world', 'exterior', 'interior', 'dungeon']) {
+  // The world host reads its first files through worldFilesHost.js, so that module carries the world's order
+  assert.match(rd('src/scenes/world.js'), /await \(worldFilesEarly \?\? readWorldFiles\(\)\);/, 'world: its files read and bound before the first region');
+  for (const h of ['worldFilesHost', 'exterior', 'interior', 'dungeon']) {
     const s = rd(`src/scenes/${h}.js`);
     assert.match(s, /const blocks = new BlocksFile\(\);\s*blocks\.load\(blocksBytes\);\s*bindWorldDataBlocks\(blocks\);[^\n]*\n\s*await loadModWorldData\(\);/, `${h}: before the first region`);
   }

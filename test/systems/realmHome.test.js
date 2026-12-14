@@ -2605,3 +2605,26 @@ test("a roll's answer hands on the counter's terms and the searches' outcomes th
     stockLeft(s);
   }
 });
+
+for (const [where, x, y] of /** @type {const} */ ([['in the Bay', 412, 188], ['past the Bay', -120, 640]])) {
+  test(`the character's own nodes ${where}: the page asks its rolls, hears them, and asks a roll's voucher by its number (mutants: the page's session)`, async () => {
+    const { home, s } = await booted();
+    const heard = /** @type {any[]} */ ([]);
+    s.onSpawns = (/** @type {any} */ frame) => heard.push(frame);
+    s.askSpawns();
+    assert.deepEqual(home.got.at(-1), { t: 'spawn' });
+    const told = { t: 'spawns', at: [x, y], r: [[x, y, 20500, 8, 7]] };
+    home.last().say(told);
+    assert.deepEqual(heard, [told]);
+    const roll = { x, y, d: 20500, w: 8 };
+    const asked = s.vouch(roll);
+    const ask = home.got.at(-1);
+    assert.deepEqual({ ...ask, q: 0 }, { t: 'vouch', q: 0, ...roll });
+    home.last().say({ t: 'vouched', q: ask.q + 1, v: 'another ask' });
+    home.last().say({ t: 'vouched', q: ask.q, v: 'the voucher' });
+    assert.deepEqual(await asked, { ok: true, v: 'the voucher' });
+    const refused = s.vouch(roll);
+    home.last().say({ t: 'vouched', q: home.got.at(-1).q, why: 'gone' });
+    assert.deepEqual(await refused, { ok: false, why: 'gone' });
+  });
+}
