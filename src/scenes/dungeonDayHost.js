@@ -7,6 +7,8 @@ import { lairCellOfId } from '../net/madeDungeonIds.js';
 import { LAIR_CELL, lairSite } from '../world/tamrielDungeons.js';
 import { dungeonIdOfKey } from '../systems/save/save.js';
 
+/** @typedef {ReturnType<typeof import('../net/dungeonDayBook.js').createDungeonDayBook>} DayBook */
+
 /** The lairs asked for ahead: those within two cells of the player, so a lair is rolled before it comes into view. */
 export const DAY_ROLLS_REACH = 2 * LAIR_CELL;
 /** How long a lair's door waits for its roll. Past it, the lair is laid on its map id's own layout. */
@@ -53,17 +55,12 @@ export function questDayRolls(machine) {
 }
 
 /**
- * @param {{
- *   book: ReturnType<typeof import('../net/dungeonDayBook.js').createDungeonDayBook>,
- *   lairIdsNear: (px: number, py: number, reach: number) => number[],
- *   lairLocationAt: (px: number, py: number) => any,
- *   playerPixel: () => { x: number, y: number },
- *   insideKey: () => (string | null),
- *   questMachine: () => any,
- *   nowMs?: () => number,
- *   every?: (run: () => void, ms: number) => any,
- *   stopEvery?: (handle: any) => void,
- * }} deps `insideKey` the entered dungeon's location key (`dungeon:<id>`), null outside one
+ * The day's rolls wired to the world: asked for around the player, waited for at a lair's door, and held.
+ * @param {{ book: DayBook, lairIdsNear: (px: number, py: number, reach: number) => number[],
+ *   lairLocationAt: (px: number, py: number) => any, playerPixel: () => { x: number, y: number },
+ *   insideKey: () => (string | null), questMachine: () => any, nowMs?: () => number,
+ *   every?: (run: () => void, ms: number) => any, stopEvery?: (handle: any) => void }} deps `insideKey` the entered
+ *   dungeon's location key (`dungeon:<id>`), null outside one
  */
 export function createDungeonDayHost({
   book,

@@ -432,8 +432,8 @@
   {
     "name": "K5-renamed-kept",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name;",
-    "new": "had.country.template === at.pick.template.mapTableData?.mapId;",
+    "old": "had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name\n",
+    "new": "had.country.template === at.pick.template.mapTableData?.mapId\n",
     "tests": [
       "test/tesa8_lairs.test.js"
     ]

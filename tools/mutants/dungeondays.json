@@ -1,0 +1,110 @@
+[
+  {
+    "name": "dungeondays-release-asks-again",
+    "file": "src/net/dungeonDayBook.js",
+    "old": "      if (!held.has(id) && !today.has(id) && !asking.has(id)) {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-one-save-held",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "      if (saved && saved.id !== id) book.release(saved.id, SAVED);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-inside-let-go",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    if (insideId !== null && here !== insideId) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-door-laid-again",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "      if (laid && laid !== location) hit.dfLocation = laid;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-quest-bay-skipped",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    if (!isRerollingId(link.mapId)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-moved-roll-relaid",
+    "file": "src/scenes/tamrielPlacesHost.js",
+    "old": "\n      && (had.country.dayRoll?.roll ?? null) === (at.dayRoll?.roll ?? null);",
+    "new": ";",
+    "tests": [
+      "test/tesa8_lairs.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-unlaid-roll-is-layout",
+    "file": "src/scenes/tamrielPlacesHost.js",
+    "old": "dayRoll = inForce && { day: inForce.day, roll: null };",
+    "new": "dayRoll = inForce;",
+    "tests": [
+      "test/tesa8_lairs.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-laid-name-seed",
+    "file": "src/scenes/tamrielPlacesHost.js",
+    "old": "lairName(laid.pick.type, laid.dungeonType, bank, inForce.roll.nameSeed)",
+    "new": "lairName(laid.pick.type, laid.dungeonType, bank, lairNameSeed(c))",
+    "tests": [
+      "test/tesa8_lairs.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-rolled-size-kept",
+    "file": "src/world/smallerDungeons.js",
+    "old": "  if (dfLocation.country?.dayRoll?.roll) return 'full';\n",
+    "new": "",
+    "tests": [
+      "test/systems/quest/dsize1_mediumdungeons.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-site-keeps-roll",
+    "file": "src/systems/quest/place.js",
+    "old": "return { ...(p ? { worldPixel: p } : {}), ...(dayRoll ? { dayRoll } : {}) };",
+    "new": "return { ...(p ? { worldPixel: p } : {}) };",
+    "tests": [
+      "test/systems/starts/start3_pastbay_marks.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-save-keeps-roll",
+    "file": "src/scenes/worldModes.js",
+    "old": "...(dfLocation.country?.dayRoll ? { dayRoll: dfLocation.country.dayRoll } : {})",
+    "new": "...({})",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-load-holds-save",
+    "file": "src/scenes/world.js",
+    "old": "          dungeonDays?.holdSaved(extras.dungeon);",
+    "new": "          void 0;",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  }
+]

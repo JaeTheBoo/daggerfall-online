@@ -452,8 +452,8 @@
   {
     "name": "TESA8-clone-no-flag",
     "file": "src/world/tamrielDungeons.js",
-    "old": "cell: place.c, dungeon: true }),",
-    "new": "cell: place.c }),",
+    "old": "cell: place.c, dungeon: true, dayRoll:",
+    "new": "cell: place.c, dayRoll:",
     "tests": [
       "test/tesa8_lairs.test.js"
     ]
@@ -561,8 +561,8 @@
   {
     "name": "TESA8-host-bank-clamp",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "lairName(pick.type, dungeonType, provinceNameBank(provinceKeyBeyondBay(px, py)) ?? getNameBankOfRegion(regionIndex), lairNameSeed(c))",
-    "new": "lairName(pick.type, dungeonType, getNameBankOfRegion(regionIndex), lairNameSeed(c))",
+    "old": "bank = provinceNameBank(provinceKeyBeyondBay(px, py)) ?? getNameBankOfRegion(regionIndex);",
+    "new": "bank = getNameBankOfRegion(regionIndex);",
     "tests": [
       "test/tesa8_lairs.test.js"
     ]
@@ -570,8 +570,8 @@
   {
     "name": "TESA8-host-stale",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "    const same = !!had?.country?.dungeon && !!at && had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name;",
-    "new": "    const same = !!had?.country?.dungeon && (!at || had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name);",
+    "old": "    const same = !!had?.country?.dungeon && !!at && had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name\n      && (had.country.dayRoll?.roll ?? null) === (at.dayRoll?.roll ?? null);",
+    "new": "    const same = !!had?.country?.dungeon && (!at || had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name\n      && (had.country.dayRoll?.roll ?? null) === (at.dayRoll?.roll ?? null));",
     "tests": [
       "test/tesa8_lairs.test.js"
     ]

@@ -7,24 +7,21 @@
 import { DAY_ROLLS_ASK_MAX, DUNGEON_DAY_MS, isDayRollFor, isRerollingId } from '../world/dungeon/dungeonDayRoll.js';
 import { turnedDayOf } from './dayTurn.js';
 
+/** @typedef {{ day: number, roll: any }} DayEntry a roll with the UTC day it stands for; a null roll is the map id's own layout */
+/** @typedef {{ ok: boolean, data?: any, error?: string }} DoorAnswer the service door's answer (net/accountClient.js `call`) */
+
 /** The asks gathered this long before one is sent, so a pixel's neighbours go in one ask. */
 export const DAY_ROLLS_GATHER_MS = 250;
 /** A refused or failed ask is sent again this soon. */
 export const DAY_ROLLS_RETRY_MS = 60_000;
 
-/** @typedef {{ day: number, roll: any }} DayEntry a roll with the UTC day it stands for; a null roll is the map id's own layout */
-/** @typedef {{ ok: boolean, data?: any, error?: string }} DoorAnswer the service door's answer (net/accountClient.js `call`) */
-
 /**
- * @param {{
- *   door: { days: (ids: number[]) => Promise<DoorAnswer> },
- *   nowMs: () => number,
- *   onRolls?: (ids: number[]) => void,
- *   setTimer?: (run: () => void, ms: number) => any,
- *   clearTimer?: (handle: any) => void,
- *   turnMs?: number,
- * }} deps `door` the account service's day-roll door; `nowMs` the shared clock; `onRolls` the dungeons whose roll in
- *   force changed, for the host to stand again; `turnMs` this page's moment past midnight (net/dayTurn.js dayTurnMs)
+ * The page's book of the day's dungeon rolls: asked for, kept for their day, and held for whoever keeps one.
+ * @param {{ door: { days: (ids: number[]) => Promise<DoorAnswer> }, nowMs: () => number,
+ *   onRolls?: (ids: number[]) => void, setTimer?: (run: () => void, ms: number) => any,
+ *   clearTimer?: (handle: any) => void, turnMs?: number }} deps `door` the account service's day-roll door; `nowMs` the
+ *   shared clock; `onRolls` the dungeons whose roll in force changed, for the host to stand again; `turnMs` this
+ *   page's moment past midnight (net/dayTurn.js dayTurnMs)
  */
 export function createDungeonDayBook({
   door,
