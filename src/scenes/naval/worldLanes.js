@@ -793,27 +793,128 @@ export function baySeaward(bayOpen, mouths) {
 }
 
 /**
- * WW7-10: THE CROSSING LANES - each port past the Bay (`far`) with a roadstead on the world's lane water (`open`) to its
- * LANE_NEIGHBOURS nearest of the Bay's ports (`bay`) whose roadstead (on the Bay's lane water, `bayOpen`) is SEAWARD
- * (`seaward`, baySeaward's), within `maxPx` between roadsteads, the nearer first (then the lower id); each pair once, the
- * Bay's port `a` (its masked id is the lower). `[{ key, a, b, cross: true }]` - the same list on every client that stands
- * the land past the Bay.
- * @param {any[]} far @param {any[]} bay @param {(x: number, y: number) => boolean} open @param {(x: number, y: number) => boolean} bayOpen
- * @param {Uint8Array} seaward
+ * THE MOUTHS A FAR PORT'S SEA REACHES - each mouth whose pixel out stands in a picture cell the picture's sea
+ * joins to the far roadstead (moored off any sea cell within MOOR_REACH of it, eight neighbours) within that port's cap
+ * past the Bay (beyondPathPx). `Map<mouth, cost>`: map pixels from the mouth's edge pixel on, its run and the cells.
+ * Empty without a picture.
+ * @param {{ road: { x: number, y: number }, reach?: number }} far @param {ReturnType<typeof bayMouths>} mouths
  */
-export function crossLanes(far, bay, open, bayOpen, seaward, maxPx = BEYOND_LANE_MAX_PX) {
+export function mouthsReaching(far, mouths) {
+  const trace = tamrielTrace(),
+    fit = tamrielFit();
+  /** @type {Map<(typeof mouths)[number], number>} */
+  const out = new Map();
+  if (!trace || !fit || !mouths.length) return out;
+  const { w, h } = trace,
+    sea = pictureSeaMask(trace),
+    cap = beyondPathPx({ a: {}, b: far }) / fit.ppu;
+  const cells = new Float64Array(w * h).fill(Infinity),
+    heap = minHeap();
+  const [fx, fy] = bayToPicture(far.road.x + 0.5, far.road.y + 0.5);
+  for (let y = Math.floor(fy) - MOOR_REACH; y <= Math.floor(fy) + MOOR_REACH; y++)
+    for (let x = Math.floor(fx) - MOOR_REACH; x <= Math.floor(fx) + MOOR_REACH; x++) {
+      const d = Math.hypot(x + 0.5 - fx, y + 0.5 - fy);
+      if (!sea(x, y) || d >= cells[y * w + x]) continue;
+      cells[y * w + x] = d;
+      heap.push([d, x, y]);
+    }
+  while (heap.size) {
+    const [d, x, y] = heap.pop();
+    if (d > cells[y * w + x]) continue;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const nd = d + (dx && dy ? Math.SQRT2 : 1),
+          nk = (y + dy) * w + x + dx;
+        if ((!dx && !dy) || !sea(x + dx, y + dy) || nd > cap || nd >= cells[nk]) continue;
+        cells[nk] = nd;
+        heap.push([nd, x + dx, y + dy]);
+      }
+  }
+  for (const m of mouths) {
+    const [cx, cy] = bayToPicture(m.out[0] + 0.5, m.out[1] + 0.5).map(Math.floor);
+    const d = cx >= 0 && cy >= 0 && cx < w && cy < h ? cells[cy * w + cx] : Infinity;
+    if (d <= cap) out.set(m, m.run.length + d * fit.ppu);
+  }
+  return out;
+}
+
+/**
+ * Each pixel of the Bay's seaward water's least cost on to a far port (map pixels): the Bay's water to a mouth its
+ * sea reaches (`reach`, mouthsReaching's), no longer than CROSS_BAY_PATH_PX, eight neighbours and no corner cut past land
+ * (baySeaward's step), then that mouth's cost. Infinity where none. It stops once the `n` nearest of `goals` (pixel keys,
+ * each with its count of ports) and any as near are settled: every pixel left then costs more than they, or Infinity.
+ * @param {Map<{ at: number[] }, number>} reach @param {Uint8Array} seaward @param {Map<number, number>} goals
+ * @param {number} n
+ */
+function bayCostTo(reach, seaward, goals, n) {
+  const W = BAY_W,
+    cost = new Float64Array(W * BAY_H).fill(Infinity),
+    bayLeg = new Float64Array(W * BAY_H),
+    heap = minHeap();
+  const wet = (/** @type {number} */ x, /** @type {number} */ y) => inBay(x, y) && seaward[y * W + x] === 1;
+  for (const [m, c] of reach) {
+    const k = m.at[1] * W + m.at[0];
+    if (c >= cost[k]) continue;
+    cost[k] = c;
+    heap.push([c, k]);
+  }
+  let settled = 0,
+    last = Infinity; // the cost the n-th goal settled at
+  while (heap.size) {
+    const [c, k] = heap.pop();
+    if (c > cost[k]) continue;
+    if (c > last) break;
+    settled += goals.get(k) ?? 0;
+    if (settled >= n && last === Infinity) last = c;
+    const x = k % W,
+      y = (k - x) / W;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        if ((!dx && !dy) || !wet(x + dx, y + dy) || (dx && dy && (!wet(x + dx, y) || !wet(x, y + dy)))) continue;
+        const step = dx && dy ? Math.SQRT2 : 1,
+          nk = k + dy * W + dx;
+        if (bayLeg[k] + step > CROSS_BAY_PATH_PX || c + step >= cost[nk]) continue;
+        cost[nk] = c + step;
+        bayLeg[nk] = bayLeg[k] + step;
+        heap.push([c + step, nk]);
+      }
+  }
+  return cost;
+}
+
+/**
+ * WW7-10: THE CROSSING LANES - each port past the Bay (`far`) with a roadstead on the world's lane water (`open`) to its
+ * LANE_NEIGHBOURS nearest by sea of the Bay's ports (`bay`) whose roadstead (on the Bay's lane water, `bayOpen`) is
+ * SEAWARD (`sea.seaward`, baySeaward's) and within `maxPx` of its own: the Bay's water to a mouth that reaches it and the
+ * picture's sea on (bayCostTo), the nearer first (then the lower id). A port no mouth reaches runs none. Each pair once,
+ * the Bay's port `a`. `[{ key, a, b, cross: true }]` - the same list on every client that stands the land past the Bay.
+ * @param {any[]} far @param {any[]} bay @param {(x: number, y: number) => boolean} open @param {(x: number, y: number) => boolean} bayOpen
+ * @param {{ mouths: ReturnType<typeof bayMouths>, seaward: Uint8Array }} sea
+ */
+export function crossLanes(far, bay, open, bayOpen, sea, maxPx = BEYOND_LANE_MAX_PX) {
+  const seaward = sea.seaward;
+  // BAY-OWN: a roadstead's key on the Bay's own map, as its seaward water and the sea's costs hold it
+  const bayPixel = (/** @type {{ x: number, y: number }} */ r) => r.y * BAY_W + r.x;
   const ours = [...bay]
     .sort((p, q) => p.id - q.id)
     .map((p) => ({ ...p, road: roadsteadOf(p, bayOpen) }))
-    .filter((p) => p.road && seaward[p.road.y * BAY_W + p.road.x]);
+    .filter((p) => p.road && seaward[bayPixel(p.road)]);
   const pairs = new Map();
   for (const f of [...far].sort((p, q) => p.id - q.id)) {
     const road = roadsteadOf(f, open, true); // SEA-SQUARE: the roomiest, as the lanes past the Bay's
     if (!road) continue;
     const p = { ...f, road };
-    const near = ours
-      .map((q) => ({ q, d: Math.hypot(q.road.x - road.x, q.road.y - road.y) }))
-      .filter((x) => x.d <= maxPx)
+    const within = ours.filter((q) => Math.hypot(q.road.x - road.x, q.road.y - road.y) <= maxPx);
+    if (!within.length) continue;
+    const goals = new Map();
+    for (const q of within) {
+      const k = bayPixel(q.road);
+      goals.set(k, (goals.get(k) ?? 0) + 1);
+    }
+    const cost = bayCostTo(mouthsReaching(p, sea.mouths), seaward, goals, LANE_NEIGHBOURS);
+    const near = within
+      .map((q) => ({ q, d: cost[bayPixel(q.road)] }))
+      .filter((x) => x.d < Infinity)
       .sort((x, y) => x.d - y.d || x.q.id - y.q.id)
       .slice(0, LANE_NEIGHBOURS);
     for (const { q } of near) {
@@ -827,61 +928,44 @@ export function crossLanes(far, bay, open, bayOpen, seaward, maxPx = BEYOND_LANE
 /**
  * WW7-10: A CROSSING LANE'S WAY - `{ pts, len }` (native points from the Bay port's roadstead to the far one's, and its
  * length in metres) or null. The first leg is an A* over the Bay's lane water (`bayOpen`, eight neighbours, no corner cut
- * past land - SEA-LANES' own step) from the Bay's roadstead to the first mouth it reaches, leaning to the far roadstead
- * (the mouth that leaves the least sea past it), no longer than CROSS_BAY_PATH_PX; that leg and the mouth's run are
- * straightened over the world's lane water (`openNative`). The second is beyondLaneWay's from the mouth's pixel out to the
- * far roadstead. Every client walks the same: the Bay's water, the mouths and the picture alike.
- * @param {{ a: { road: { x: number, y: number } }, b: { road: { x: number, y: number } } }} lane
+ * past land - SEA-LANES' own step) from the Bay's roadstead to the mouth of those that reach the far port
+ * (mouthsReaching) whose whole way is least, leaning to the far roadstead; that leg no longer than CROSS_BAY_PATH_PX, it
+ * and the mouth's run straightened over the world's lane water (`openNative`). The second is beyondLaneWay's from the
+ * mouth's pixel out to the far roadstead. Every client walks the same: the Bay's water, the mouths and the picture alike.
+ * @param {{ a: { road: { x: number, y: number } }, b: { road: { x: number, y: number }, reach?: number } }} lane
  * @param {{ bayOpen: (x: number, y: number) => boolean, openNative: (x: number, z: number) => boolean, mouths: ReturnType<typeof bayMouths>, kernel?: ((x: number, z: number) => boolean)|null }} o
  */
 export function crossLaneWay(lane, { bayOpen, openNative, mouths, kernel = null }) {
   const from = lane.a.road,
     to = lane.b.road;
   if (!mouths.length || !inBay(from.x, from.y) || !bayOpen(from.x, from.y)) return null;
-  const W = BAY_W,
-    at = new Map(mouths.map((m) => [m.at[1] * W + m.at[0], m]));
+  const W = BAY_W;
+  /** @type {Map<number, { m: (typeof mouths)[number], cost: number }>} */
+  const at = new Map(); // a reaching mouth's edge pixel, the least of its mouths' costs on
+  for (const [m, cost] of mouthsReaching(lane.b, mouths)) {
+    const k = m.at[1] * W + m.at[0],
+      kept = at.get(k);
+    if (!kept || cost < kept.cost) at.set(k, { m, cost });
+  }
   const g = new Float64Array(W * BAY_H).fill(Infinity),
     came = new Int32Array(W * BAY_H).fill(-1),
     shut = new Uint8Array(W * BAY_H);
   const hEst = (/** @type {number} */ x, /** @type {number} */ y) => Math.hypot(x - to.x, y - to.y);
-  /** @type {number[][]} */ const heap = [[hEst(from.x, from.y), from.x, from.y]];
-  const push = (/** @type {number[]} */ n) => {
-    heap.push(n);
-    let i = heap.length - 1;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      if (heap[p][0] <= heap[i][0]) break;
-      [heap[p], heap[i]] = [heap[i], heap[p]];
-      i = p;
-    }
-  };
-  const pop = () => {
-    const top = heap[0],
-      last = /** @type {number[]} */ (heap.pop());
-    if (heap.length) {
-      heap[0] = last;
-      for (let i = 0; ;) {
-        const l = 2 * i + 1,
-          r = l + 1;
-        let m = i;
-        if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
-        if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
-        if (m === i) break;
-        [heap[m], heap[i]] = [heap[i], heap[m]];
-        i = m;
-      }
-    }
-    return top;
-  };
+  const heap = minHeap();
+  heap.push([hEst(from.x, from.y), from.x, from.y]);
   g[from.y * W + from.x] = 0;
   let mouth = null;
-  while (heap.length) {
-    const [, x, y] = pop(),
+  while (heap.size) {
+    const [, x, y, whole] = heap.pop(),
       k = y * W + x;
+    if (whole) {
+      mouth = at.get(k)?.m ?? null; // a whole way popped: none left is cheaper
+      break;
+    }
     if (shut[k]) continue;
     shut[k] = 1;
-    mouth = at.get(k) ?? null;
-    if (mouth) break;
+    const out = at.get(k);
+    if (out) heap.push([g[k] + out.cost, x, y, 1]);
     for (let dy = -1; dy <= 1; dy++)
       for (let dx = -1; dx <= 1; dx++) {
         if (!dx && !dy) continue;
@@ -893,7 +977,7 @@ export function crossLaneWay(lane, { bayOpen, openNative, mouths, kernel = null 
         if (ng >= g[nk] || ng > CROSS_BAY_PATH_PX) continue;
         g[nk] = ng;
         came[nk] = k;
-        push([ng + hEst(nx, ny), nx, ny]);
+        heap.push([ng + hEst(nx, ny), nx, ny]);
       }
   }
   if (!mouth) return null;
@@ -1057,7 +1141,7 @@ export function createWorldLanes({
     if (v !== crossOf || s !== crossSea) {
       crossOf = v;
       crossSea = s;
-      crossList = crossLanes(ports.list(), /** @type {any[]} */ (b), worldOpen, bayOpen, s.seaward);
+      crossList = crossLanes(ports.list(), /** @type {any[]} */ (b), worldOpen, bayOpen, s);
       crossWays.clear();
     }
     return crossList;

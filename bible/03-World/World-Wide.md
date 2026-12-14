@@ -38,6 +38,11 @@ Bay's edge, as the same life the Bay has.
   leg keeps off the Bay's own map and the picture's lakes. A port up an inlet leaves it a pixel at a time, to where a
   straight leg reaches the sea. A port with none in reach runs to its nearest that a way joins; a lane with no way
   under its cap is sought over the whole sea and runs at its own length.
+- **Lanes across the Bay's edge** (`src/scenes/naval/worldLanes.js` `crossLanes`, `crossLaneWay`). A port past the Bay
+  runs packets to its two nearest Bay ports by sea, each within 400 pixels of it. By sea means the Bay's water to a
+  mouth on the map's edge whose sea reaches the port (`mouthsReaching`), then the picture's sea on. A port no mouth
+  reaches runs none: Taneth's coast faces land all along the Bay map's south edge. A crossing way leaves the Bay by the
+  reaching mouth whose whole way is least.
 - **Gathering** (`src/net/nodeLaw.js`, `src/net/provinceNodes.js`). Each province's ground has its own abundant
   resources with others sprinkled in; Cyrodiil's is its own climate's.
 - **Hollows, stars, fissures and raids.** An Abyss dungeon slot, a Starfall coven night and the season's fissures in

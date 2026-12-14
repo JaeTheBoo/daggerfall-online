@@ -1,7 +1,6 @@
 {
  "pixel-id": {
   "src/net/townEconLaw.js": 2,
-  "src/scenes/naval/worldLanes.js": 1,
   "src/scenes/snowfallHost.js": 1,
   "src/scenes/world.js": 1,
   "src/systems/livingWorld/beyondWays.js": 1,

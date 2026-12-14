@@ -75,7 +75,9 @@ test('SEA-SQUARE a roadstead past the Bay: of a ring\'s open pixels the one with
   const far = { id: 2 ** 20 + 5, name: 'Far', px: 100, py: -200 };
   const farOpen = (x, y) => y < 0 && (y >= -199 || (x === 100 && y === -201));
   assert.deepEqual(roadsteadOf(far, farOpen), { x: 100, y: -201 });
-  const lanes = crossLanes([far], [{ id: 7, name: 'Bay', px: 100, py: 2 }], farOpen, (x, y) => y >= 0 && y <= 1, new Uint8Array(1000 * 500).fill(1));
+  setTamrielFit({ ox: 0, oy: 500, ppu: 10 }); setTamrielTrace({ w: 120, h: 100, land: new Uint8Array(120 * 100), province: new Uint8Array(120 * 100) });   // the sea past the Bay
+  const sea = { mouths: [{ at: [100, 0], out: [100, -1], run: [{ x: 100, y: -1 }] }], seaward: new Uint8Array(1000 * 500).fill(1) };
+  const lanes = crossLanes([far], [{ id: 7, name: 'Bay', px: 100, py: 2 }], farOpen, (x, y) => y >= 0 && y <= 1, sea);
   assert.deepEqual(lanes[0]?.b.road, { x: 100, y: -199 }, 'a crossing lane\'s far roadstead the roomiest');
 });
 
