@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 
 import { standService, T0 } from '../accountDb.mjs';
 import { harvestNode, profPixels } from '../../server-account/src/professions.js';
-import { pixelOk, nodeKey, haulKey, parseNodeKey, herbPatches, HERB_TABLES, pixelKey, WITNESS } from '../../src/net/nodeLaw.js';
+import { pixelOk, nodeKey, haulKey, parseNodeKey, herbPatches, HERB_TABLES } from '../../src/net/nodeLaw.js';
 import { ETHER_BOX, ETHER_MARGIN, islesNear, veilhaven, inEther } from '../../src/world/ethericSea.js';
 import { ETHER_REGION } from '../../src/world/etherPlaces.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -52,11 +52,10 @@ test('ETHER-NODES: an Eltheric node\'s id and a haul\'s read back - four digits 
   }
 });
 
-test('ETHER-NODES: the service takes an Eltheric isle\'s harvest, and answers its pixels\' witnesses - both refused on the tree before (`bad-node`, `bad-pixels`)', async () => {
+test('ETHER-NODES: the service takes an Eltheric isle\'s harvest, and an ask that names its pixels - both refused on the tree before (`bad-node`, `bad-pixels`)', async () => {
   const s = await standService({ PROFESSIONS_OPEN: 'on' });
   const raw = s.env.DB._raw;
   const w = await s.registered('Mac');
-  raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(NOW - WITNESS.ageS, w.id);
   const row = raw.prepare('SELECT * FROM players WHERE id = ?').get(w.id);
   const node = nodeKey({ kind: 'herb', x: ISLE.px, y: ISLE.py, day: TODAY, slot: PATCH.slot });
   const a = await harvestNode({ db: s.env.DB, nowS: NOW, rand }, row, s.env, {
@@ -65,7 +64,5 @@ test('ETHER-NODES: the service takes an Eltheric isle\'s harvest, and answers it
   assert.equal(a.ok, true, JSON.stringify(a));
   assert.ok(a.qty > 0);
   const px = await profPixels({ db: s.env.DB }, row, s.env, { character: w.character, pixels: [[ISLE.px, ISLE.py], [ISLE.px + 1, ISLE.py]], dungeons: [] });
-  assert.equal(px.error, undefined, JSON.stringify(px));
-  assert.deepEqual(px.pixels.map((p) => [pixelKey(p.x, p.y), p.state]), [[pixelKey(ISLE.px, ISLE.py), 'unconfirmed'], [pixelKey(ISLE.px + 1, ISLE.py), 'none']], 'the harvest\'s own witness, and a pixel no one has reported');
-  assert.deepEqual(await profPixels({ db: s.env.DB }, row, s.env, { character: w.character, pixels: [[8192, ISLE.py]], dungeons: [] }), { error: 'bad-pixels' }, 'past the world\'s grid, refused (PIN MOVED, WW-C1: the box\'s edge was)');
+  assert.deepEqual(px, { pixels: [], dungeons: [] }, 'an isle pixel is no refused ask, and its ground is read at each harvest, never answered');
 });

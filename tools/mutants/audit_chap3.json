@@ -31,8 +31,8 @@
   {
     "name": "A3-S2-LIST-OPEN",
     "file": "server-account/src/professions.js",
-    "old": "await postWrits(db, day, region, nowS, zero, env?.CHAPTERS_OPEN);",
-    "new": "await postWrits(db, day, region, nowS, zero, 'on');",
+    "old": "await postWrits(db, day, region, nowS, zero, env?.CHAPTERS_OPEN, env);",
+    "new": "await postWrits(db, day, region, nowS, zero, 'on', env);",
     "tests": [
       "test/net/audit_chap3.test.js"
     ]

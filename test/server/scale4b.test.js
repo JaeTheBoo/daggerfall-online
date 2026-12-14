@@ -13,6 +13,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
 import { standService, T0 } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import worker from '../../server-account/src/index.js';
 import {
   runCron, jobsFor, CRON_MINUTE, CRON_HOUR, MINUTE_JOBS, HOUR_JOBS, RATE_ROW_KEEP_S, SWEEP_ROWS, ROUNDS_MAX, _resetCronForTests,
@@ -244,7 +245,7 @@ test('SCALE4b C: the market\'s read, the Work tab\'s and a guild\'s write nothin
 // ═══ D. THE MINUTE'S SETTLEMENTS ═════════════════════════════════════════════════════════════════════════════════════
 
 test('SCALE4b D: every minute the clock settles what no read has asked for - an auction past its end closed, a guild\'s writ and contract past theirs expired and their escrow back, the seats\' Turning (only while the seats are everyone\'s) and the day\'s Motherlodes, picked once an isolate (mutants: a job dropped from the minute, the seats settled behind `dev`, the day picked every minute)', async () => {
-  const s = await standService(OPEN);
+  const s = await standService({ ...OPEN, ...judgeBound(fakeJudge(() => null, { lodeLand: new Map() })) });
   const raw = s.env.DB._raw;
   const a = await s.registered('Aldric', { renown: 10 });
   s.seedMarks(a, 100_000, 'a');

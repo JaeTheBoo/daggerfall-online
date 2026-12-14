@@ -32,6 +32,7 @@ import { materialCountLabel } from '../../src/systems/professions/profItems.js';
 import { settleChaptersDue, settleChapterWeek, chapterChronicle, CHAPTER_TURNING_GRACE_S } from '../../server-account/src/npcChapters.js';
 import { readRoll } from '../../server-account/src/npcRoll.js';
 import { standService, sessionStorageOf, T0, confirmChapters } from '../accountDb.mjs';
+import { judgeBound, landJudge } from '../fakeJudge.mjs';
 import { seatRealm } from '../realmSeat.mjs';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2: the world host whole
 
@@ -308,7 +309,7 @@ const NOON = secondAt(utcDay(T0) * DAY + 3600, 12);
 async function board(t, event, { season = true, guildmaster = false } = {}) {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const week = meritWeekOf(NOON);
-  const s = await standService({ CHAPTERS_OPEN: 'on', PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', ...(season ? { SEASON_ZERO_WEEK: String(week - 5) } : {}) });
+  const s = await standService({ ...judgeBound(landJudge({ [ANTICLERE]: [WOODS] })), CHAPTERS_OPEN: 'on', PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', ...(season ? { SEASON_ZERO_WEEK: String(week - 5) } : {}) });
   const raw = s.env.DB._raw;
   const age = (who, days) => raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(NOON - days * DAY, who.id);
   for (let i = 0; i < 3; i++) {

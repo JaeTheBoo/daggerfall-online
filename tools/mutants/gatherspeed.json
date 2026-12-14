@@ -12,8 +12,8 @@
   {
     "name": "GATHER-SPEED-ground-track-apart",
     "file": "server-account/src/professions.js",
-    "old": "    readAll(db, [...groundRead, trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)])",
-    "new": "    Promise.all([...groundRead, trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)].map(async (st) => (await st.all()).results ?? []))",
+    "old": "    readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)]),",
+    "new": "    Promise.all([trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)].map(async (st) => (await st.all()).results ?? [])),",
     "tests": [
       "test/net/gatherspeed.test.js"
     ],
@@ -58,16 +58,6 @@
       "test/net/gatherspeed.test.js"
     ],
     "note": "PIN MOVED (AUDIT WOVEN-PAYS): re-aimed by content - the state's ninth read, the cloth's silver counts. the professions' state read one trip each"
-  },
-  {
-    "name": "GATHER-SPEED-pixels-apart",
-    "file": "server-account/src/professions.js",
-    "old": "  const rows = await readAll(db, [...pixelReads, ...(dkeys.length ? [factsStatement(db, dkeys, 'dungeon')] : [])]);",
-    "new": "  const rows = await Promise.all([...pixelReads, ...(dkeys.length ? [factsStatement(db, dkeys, 'dungeon')] : [])].map(async (st) => (await st.all()).results ?? []));",
-    "tests": [
-      "test/net/gatherspeed.test.js"
-    ],
-    "note": "the pixels' and the dungeons' witnesses a trip each"
   },
   {
     "name": "GATHER-SPEED-levy-unkept",

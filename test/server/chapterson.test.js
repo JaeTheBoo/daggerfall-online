@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { standService, T0 } from '../accountDb.mjs';
+import { judgeBound, landJudge } from '../fakeJudge.mjs';
 import { seatRealm } from '../realmSeat.mjs';
 import { readRoll } from '../../server-account/src/npcRoll.js';
 import { forgetChapters } from '../../server-account/src/npcHalls.js';
@@ -22,7 +23,7 @@ test('CHAPTERS-ON: under production\'s own vars a non-developer\'s board carries
   Date.now = () => now * 1000;
   try {
     forgetChapters();
-    const s = await standService(Object.fromEntries(['CHAPTERS_OPEN', 'PROFESSIONS_OPEN', 'MARKS_OPEN', 'DEVELOPER_HANDLES'].map((k) => [k, v(k)])));
+    const s = await standService({ ...judgeBound(landJudge({ [R]: [231] })), ...Object.fromEntries(['CHAPTERS_OPEN', 'PROFESSIONS_OPEN', 'MARKS_OPEN', 'DEVELOPER_HANDLES'].map((k) => [k, v(k)])) });
     const raw = s.env.DB._raw;
     const age = (w) => raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(now - 8 * DAY, w.id);
     for (const h of ['Alice', 'Bob', 'Cara']) {

@@ -428,7 +428,7 @@
   {
     "name": "CHAP3A-POST-CALL",
     "file": "server-account/src/professions.js",
-    "old": "  await postMemberWrits(db, day, region, nowS, character, members, zero);\n",
+    "old": "  await postMemberWrits(db, day, region, nowS, character, members, zero, env);\n",
     "new": "",
     "tests": [
       "test/net/chap3a_merit.test.js"

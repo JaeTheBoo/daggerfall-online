@@ -202,8 +202,8 @@
   {
     "name": "AUDIT-SCALE-II-A5-primary-mark-unasked",
     "file": "server-account/src/motherlodes.js",
-    "old": "  if (db !== read && (await marked(db))) return keptOf(db);\n  // Only the clock picks.",
-    "new": "  // Only the clock picks.",
+    "old": "  if (db !== read && (await marked(db))) return keptOf(db);\n  // Only the clock picks:",
+    "new": "  // Only the clock picks:",
     "tests": [
       "test/server/auditscale2_acct.test.js"
     ],

@@ -1,0 +1,22 @@
+[
+  {
+    "name": "NODE-JUDGE-the-setting-unread",
+    "file": "infra/accounts/node/settings.mjs",
+    "old": "judge: env.ACCOUNT_JUDGE_URL || null,",
+    "new": "judge: null,",
+    "tests": [
+      "test/server/accounthost.test.js"
+    ],
+    "why": "the plain-Node host never names a judge, and the service works every pixel as ground it cannot confirm"
+  },
+  {
+    "name": "NODE-JUDGE-the-binding-left-out",
+    "file": "infra/accounts/node/host.mjs",
+    "old": "...(s.judge ? { JUDGE: addressBinding(s.judge) } : {})",
+    "new": "...{}",
+    "tests": [
+      "test/server/accounthost.test.js"
+    ],
+    "why": "the judge is named but never bound, and no question reaches it"
+  }
+]

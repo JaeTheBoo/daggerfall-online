@@ -855,6 +855,27 @@ object. The kind may also be `boot`, the home's own ask at a checkout.
 | 503 `files` | A spell act, on a thread that read no spell records. |
 | 503 `busy` | 64 acts wait already, the act waited 4 seconds unrun, or the judge is closing. |
 
+**A pixel's ground.** The account service asks the same door `{ k: 'ground', px, py }`, with no save
+(`src/net/realm/groundLaw.js`), at each harvest of a node on a map pixel. The judge answers
+`{ ok: true, climate, region, jungle }` from its maps, composed as the page composes them, and the continent's jungle
+zones (`game-server/src/groundJudge.js`). `region` is null at sea. A thread without the game's files, or without the
+continent for a pixel past the Bay, answers `{ ok: false, why: 'files' }`. The service reaches the judge through its
+own `JUDGE` binding (`ACCOUNT_JUDGE_URL`).
+
+**A dungeon's ground.** The service asks `{ k: 'dungeonground', id }`, with no save, at a dungeon vein's harvest and
+for the dungeon a page stands in. The id is the one the professions key a dungeon by (`src/systems/discovery.js`
+`discoveryKeyOf`): a Bay location's map pixel, else the whole id of a place past the Bay. The judge answers
+`{ ok: true, climate, region }` for that place's pixel (`game-server/src/judgePlaces.js` `dungeonGround`). An id that
+names no place answers `{ ok: false, why: 'unknown' }`. A thread without the game's files, or without the continent for
+an id past the Bay, answers `{ ok: false, why: 'files' }`.
+
+**A region's land and the day's Motherlodes.** The service asks the same door `{ k: 'land', region }` and
+`{ k: 'lodes', day }`, with no save (`src/net/realm/landLaw.js`). The judge reads the continent's maps once a thread,
+every eighth pixel each way, by region and climate (`game-server/src/landJudge.js`). `land` answers
+`{ ok: true, climates }`, the climates the region stands on, for its Court writs. `lodes` answers `{ ok: true, sites }`,
+the day's three Motherlode sites on mountains and deserts, picked by `src/net/motherlodeLaw.js` `motherlodeSites`. A
+thread that has not installed the continent answers `{ ok: false, why: 'files' }`.
+
 **How it judges** (`actVerdict.js`). The save is restored onto a fresh sheet, as a seat's record is
 (`character.js` `restoredSheet`): an online character, as its page is, with its own powers counted. The rule runs on
 the sheet, and the sheet is saved again. An act answers its own fields alone, and a boot every server field. The

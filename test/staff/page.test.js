@@ -39,6 +39,8 @@ test('the page\'s modules reach the game\'s code only for small, pure things', (
     'ui/tamrielTrace.js', 'formats/imgFile.js', 'formats/dfPalette.js',
     // what each staff position may see and do, read by the service too
     'net/staffGrants.js',
+    // how a node draws over a climate's common table, the game's own law: it imports nothing
+    'net/commonDraws.js',
     // the Bestiary's sprites: the game's own texture reader, animation tables and Enemy Expansion's art index
     'formats/textureFile.js', 'characters/mobile/mobileUnit.js', 'systems/enemyExpansion/dexArt.js',
   ]);
@@ -60,7 +62,7 @@ test('and every game module the page reaches stays light: the map\'s shared modu
     'world/tamriel/tamrielGeography.js', 'world/tamriel/tamrielLand.js', 'world/tamriel/tamrielLines.js',
     'formats/bsaFile.js', 'net/staffEvent/staffEventLaw.js', 'net/staffEvent/toyboxEvent.js', 'systems/toybox/toyboxLaw.js',
     'ui/tamrielTrace.js', 'ui/paletteSea.js', 'formats/imgFile.js', 'formats/baseImageFile.js', 'formats/dfPalette.js', 'systems/races.js',
-    'systems/armorMaterials.js', 'net/staffGrants.js',
+    'systems/armorMaterials.js', 'net/staffGrants.js', 'net/commonDraws.js',
     'formats/textureFile.js', 'characters/mobile/mobileUnit.js', 'formats/dfRandom.js', 'characters/mobile/mobileTypes.js', 'systems/enemyExpansion/dexArt.js',
   ]);
   const seen = new Set();

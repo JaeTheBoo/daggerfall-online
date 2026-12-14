@@ -163,12 +163,13 @@
     ]
   },
   {
-    "name": "PROF1-18-unconfirmed-shows-rare",
-    "file": "src/net/nodeLaw.js",
-    "old": "drawTier(unit('herb', x, y, day, slot, 3), confirmed ? HERB_TIERS : 2);",
-    "new": "drawTier(unit('herb', x, y, day, slot, 3), HERB_TIERS);",
+    "name": "PROF1-18-rare-herb-anywhere",
+    "file": "src/net/commonNodes.js",
+    "old": "tiers.slice(0, BASE_HERB_TIERS).flatMap",
+    "new": "tiers.flatMap",
     "tests": [
-      "test/systems/foraging/prof1_law.test.js"
+      "test/systems/foraging/prof1_law.test.js",
+      "test/net/commondraws.test.js"
     ]
   },
   {
@@ -220,8 +221,8 @@
   {
     "name": "PROF1-24-unconfirmed-ground-asks-rares",
     "file": "src/net/nodeLaw.js",
-    "old": "    const upTo = p.confirmed ? HERB_TIERS : 2;",
-    "new": "    const upTo = HERB_TIERS;",
+    "old": "    if (read) homeHerbs(p.climate, region, tables).forEach(addHerb);",
+    "new": "    homeHerbs(p.climate, region, tables).forEach(addHerb);",
     "tests": [
       "test/systems/foraging/prof1_law.test.js",
       "test/net/prof1_service.test.js"
@@ -283,15 +284,6 @@
     ]
   },
   {
-    "name": "PROF1-32-a-lie-on-a-confirmed-pixel",
-    "file": "server-account/src/professions.js",
-    "old": "  if (confirmed && (fact.climate !== climate || fact.region !== region || (fact.jungle === true) !== jungleSaid)) {\n",
-    "new": "  if (false) {\n",
-    "tests": [
-      "test/net/prof1_service.test.js"
-    ]
-  },
-  {
     "name": "PROF1-33-any-rank-picks-rares",
     "file": "server-account/src/professions.js",
     "old": "      tier = patch.tier;\n      if (!tierOpen(rank, tier)) return { error: 'prof-rank' };",
@@ -325,15 +317,6 @@
     "file": "server-account/src/professions.js",
     "old": "SELECT ?6, ?7, ?8, ?1, ?4, ?9, ?5, MIN(?10, ?11 - ${stored},\n",
     "new": "SELECT ?6, ?7, ?8, ?1, ?4, ?9, ?5, MIN(?10, ?10,\n",
-    "tests": [
-      "test/net/prof1_service.test.js"
-    ]
-  },
-  {
-    "name": "PROF1-37-a-new-account-witnesses",
-    "file": "server-account/src/professions.js",
-    "old": "  const witness = !isBody && Number.isSafeInteger(player.registered_at) && player.registered_at <= nowS - WITNESS.ageS ? 1 : 0;",
-    "new": "  const witness = 1;",
     "tests": [
       "test/net/prof1_service.test.js"
     ]

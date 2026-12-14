@@ -78,6 +78,9 @@ const PATCHES = (() => {
   for (let x = 300; x < 900 && out.length < 40; x++) for (const p of herbPatches({ x, y: 200, day: TODAY, climate: WOODS, confirmed: false })) if (p.tier === 1) out.push({ x, y: 200, ...p });
   return out;
 })();
+/** The round trip a harvest adds when its process reads the regional tables' versions: once a minute at most
+ *  (server-account/src/gatherTables.js), and beside the hour's acts, so no later. */
+const TABLES_READ = 1;
 const harvestBody = (who, p, id = rid('harv')) => ({
   character: who.character, node: nodeKey({ kind: 'herb', x: p.x, y: p.y, day: TODAY, slot: p.slot }), kind: 'herbs',
   climate: WOODS, region: ANTICLERE, act: { clean: false, bruised: false }, at: NOW - 2, rid: id,
@@ -85,14 +88,14 @@ const harvestBody = (who, p, id = rid('harv')) => ({
 
 // ═══ THE SERVICE: A HARVEST ══════════════════════════════════════════════════════════════════════════════════════════
 
-test('GATHER-SPEED: a harvest is four round trips - its request asked before, the hour\'s acts with the ground and the track (asked together), and its decision with its row and every read of its answer in one batch; asked again, two - and the two answers say the same (mutants: the answer read one trip each; the ground and the track apart; the row read back alone; the repeat\'s reads one trip each)', async () => {
+test('GATHER-SPEED: a harvest is four round trips, and one more where its process reads the regional tables (once a minute) - its request asked before, the hour\'s acts with the ground and the track (asked together), and its decision with its row and every read of its answer in one batch; asked again, two - and the two answers say the same (mutants: the answer read one trip each; the ground and the track apart; the row read back alone; the repeat\'s reads one trip each)', async () => {
   const s = await stand();
   const mac = await s.player('Mac');
   const body = harvestBody(mac, PATCHES[0]);
   const first = tripDb(s.env.DB);
   const a = await harvestNode({ db: first.db, nowS: NOW, rand }, mac.row, s.env, body);
   assert.equal(a.ok, true, JSON.stringify(a));
-  assert.equal(first.c.trips, 4, 'the request, the hour\'s acts, the ground and the track, the decision with its answer');
+  assert.equal(first.c.trips, 4 + TABLES_READ, 'the request, the hour\'s acts, the ground and the track with the tables, the decision with its answer');
   const again = tripDb(s.env.DB);
   const b = await harvestNode({ db: again.db, nowS: NOW, rand }, mac.row, s.env, body);
   assert.equal(again.c.trips, 2, 'asked again: the row, and its answer\'s reads in one batch');
@@ -101,9 +104,13 @@ test('GATHER-SPEED: a harvest is four round trips - its request asked before, th
   assert.deepEqual([rose, repeat], [true, true]);
   assert.deepEqual(saidAgain, said, 'the same goods, the same track, the same Stores and the same find');
   assert.deepEqual([a.qty > 0, a.today, a.store.material], [true, 1, a.material]);
+  const kept = first.c.trips;
+  const next = await harvestNode({ db: first.db, nowS: NOW, rand }, mac.row, s.env, harvestBody(mac, PATCHES[5]));
+  assert.equal(next.ok, true, JSON.stringify(next));
+  assert.equal(first.c.trips - kept, 4, 'another within the minute, the tables kept: four');
   // and through the Worker: the route's answer is the handler's
   const r = await s.call('/v1/prof/harvest', harvestBody(mac, PATCHES[1]), mac.secret);
-  assert.deepEqual([r.status, r.body.today], [200, 2], JSON.stringify(r.body));
+  assert.deepEqual([r.status, r.body.today], [200, 3], JSON.stringify(r.body));
 });
 
 test('GATHER-SPEED: a carried harvest\'s answer says its carried counts from the same batch, and a full carried count is still said (mutant: the carried count read under another name)', async () => {
@@ -112,7 +119,7 @@ test('GATHER-SPEED: a carried harvest\'s answer says its carried counts from the
   const t = tripDb(s.env.DB);
   const a = await harvestNode({ db: t.db, nowS: NOW, rand }, mac.row, s.env, { ...harvestBody(mac, PATCHES[2]), carry: true, held: 0 });
   assert.equal(a.ok, true, JSON.stringify(a));
-  assert.equal(t.c.trips, 4);
+  assert.equal(t.c.trips, 4 + TABLES_READ);
   assert.deepEqual([a.carry, a.carried.material, a.carried.own], [true, a.material, a.qty], 'the bag\'s count, as the service now holds it');
   assert.deepEqual(a.store, { material: a.material, own: 0, bought: 0 }, 'nothing into the Stores');
   s.raw.prepare("INSERT INTO prof_carried (player, char_id, material, origin, qty) VALUES (?, ?, ?, 'own', ?) ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = excluded.qty").run(mac.id, mac.character, a.material, CARRIED_MAX);
@@ -122,7 +129,7 @@ test('GATHER-SPEED: a carried harvest\'s answer says its carried counts from the
   assert.deepEqual(full, { error: 'carried-full', material: a.material });
 });
 
-test('GATHER-SPEED: the professions\' state is one round trip, and a pixels-and-dungeons read one (mutants: the state\'s reads one trip each; the pixels\' and the dungeons\' apart)', async () => {
+test('GATHER-SPEED: the professions\' state is one round trip, and a dungeons read none - its ground is the judge\'s (mutants: the state\'s reads one trip each)', async () => {
   const s = await stand();
   const mac = await s.player('Mac');
   await harvestNode({ db: s.env.DB, nowS: NOW, rand }, mac.row, s.env, harvestBody(mac, PATCHES[4]));
@@ -134,8 +141,8 @@ test('GATHER-SPEED: the professions\' state is one round trip, and a pixels-and-
   assert.deepEqual([st.writs.today, st.hunt, st.hauls], [0, { hides: 0, high: 0 }, 0]);
   const p = tripDb(s.env.DB);
   const px = await profPixels({ db: p.db }, mac.row, s.env, { character: mac.character, pixels: [[PATCHES[4].x, 200], [PATCHES[4].x + 1, 200]], dungeons: [77] });
-  assert.equal(p.c.trips, 1);
-  assert.deepEqual([px.pixels.length, px.dungeons.map((d) => d.id)], [2, [77]]);
+  assert.equal(p.c.trips, 0, 'no database read');
+  assert.deepEqual(px, { pixels: [], dungeons: [{ id: 77, state: 'none' }] }, 'no judge bound: no dungeon read, no pixel answered');
   const none = tripDb(s.env.DB);
   assert.deepEqual(await profPixels({ db: none.db }, mac.row, s.env, { character: mac.character, pixels: [], dungeons: [] }), { pixels: [], dungeons: [] });
   assert.equal(none.c.trips, 0, 'nothing asked, nothing sent');

@@ -42,7 +42,7 @@ test('JUNGLE-WOODS law: the jungle stands four times the richest woods\' trees a
   assert.deepEqual([x0 - 1, x0, x1, x1 + 1].map((x) => treeSlots({ x, y, climate: C.Rainforest })), [12, 48, 48, 12], `row ${y}: ${x0}-${x1}`);
 });
 
-test('JUNGLE-WOODS law: every jungle slot stands a tree - an unconfirmed Rainforest\'s 48 all Pine (tier 1: no Teak on anyone\'s word), a confirmed one\'s its own woods and Pine and the rare Ironwood; outside the area an unconfirmed Rainforest leaves its slots past tier 2 empty, as it did (mutants: the Pine fill everywhere, the fill gone, a fill past tier 1)', () => {
+test('JUNGLE-WOODS law: every jungle slot stands a tree - an unconfirmed Rainforest\'s 48 all Pine (tier 1: no Teak on anyone\'s word), a read one\'s Teak and Pine (Bantha is home to no rare wood); outside the area an unconfirmed Rainforest leaves its slots past tier 2 empty, as it did (mutants: the Pine fill everywhere, the fill gone, a fill past tier 1)', () => {
   let fresh = 0, sure = 0;
   const seen = new Set();
   for (let day = day0; day < day0 + 20; day++) {
@@ -62,7 +62,7 @@ test('JUNGLE-WOODS law: every jungle slot stands a tree - an unconfirmed Rainfor
     assert.ok(trees({ x: OUTSIDE[0], y: OUTSIDE[1], day, climate: C.Rainforest }).every((t) => t.material === PINE_WOOD), 'outside, unconfirmed: Pine alone');
   }
   assert.equal(fresh, sure);
-  assert.deepEqual([...seen].sort(), ['log:ironwood', 'log:mahogany', PINE_WOOD, 'log:teak'], 'a confirmed jungle\'s own woods, Pine, and the rare Ironwood');
+  assert.deepEqual([...seen].sort(), [PINE_WOOD, 'log:teak'], 'a read jungle\'s own wood and Pine');
   // outside: over many days an unconfirmed Rainforest stands about 2 in 5 of its twelve (PINE-SHARE)
   let n = 0;
   for (let day = day0; day < day0 + 200; day++) n += trees({ x: OUTSIDE[0], y: OUTSIDE[1], day, climate: C.Rainforest }).length;

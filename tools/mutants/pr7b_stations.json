@@ -74,7 +74,7 @@
   },
   {
     "name": "PR7B-STATIONS-the-vault-key-itself",
-    "file": "src/net/stationLaw.js",
+    "file": "src/net/realm/vaultSigning.js",
     "old": "return globalThis.crypto.subtle.importKey('raw', bytes, hmac, false, ['sign']);",
     "new": "return globalThis.crypto.subtle.importKey('raw', enc.encode(raw), hmac, false, ['sign']);",
     "tests": [
