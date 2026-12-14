@@ -34,8 +34,9 @@ Between returns it heals one wound every five days, and a revenant of mastery tr
 **Its drop**, over its kind's own loot: gold of level x rank x 15-40, a Magic piece half the time, a Rare at 15% plus
 10% a rank (always from rank 3), a Legendary at 3% plus 3% a rank (`REVENANT_LOOT`).
 
-**Beaten, it yields.** The blow that would kill one of the player's revenants leaves it kneeling at 1 health. The player
-chooses in the loot window:
+**Beaten, it yields.** The blow that would kill one of the player's revenants leaves it kneeling at 1 health. One that
+stands as an elite or a champion takes no instant death from a spell (`06-Systems/Systems-Arc.md`). The player chooses
+in the loot window:
 - **Kill**: an execution (a burst of blood, the body burning away in embers) and a pile with everything it carried and
   a trophy weapon of its kind bearing its name, at a random rarity (`revenantTrophy.js`). Its record closes for good.
 - **Spare**: it rises into a portal and is sworn to the player for good, fighting beside them as a crew companion
