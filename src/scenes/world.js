@@ -40,7 +40,7 @@ import { requestLook, releaseLook, makeLookGate, bindCursorToggle, setCursorActi
 import { attachTouch } from '../ui/touch/touch.js';
 import { attachGamepad, GLASS_PAD_ZOOM } from '../ui/gamepadInput.js';   // GP1: the pad speaks the same hooks - AUDIT CAPTAIN'S SEA S3: the glass's magnifying click
 import { BlocksFile } from '../formats/blocksFile.js';
-import { bindWorldDataBlocks } from '../formats/worldData/worldDataReplacement.js';   // RR3b
+import { readWorldFiles, readWorldFilesBesideJoin } from './worldFilesHost.js';   // HOST-SPLIT: the world's first files, read and parsed
 import { customModelFor, hasCustomModel, customModelNeeds, classicModelIdOf } from '../world/customModels.js';   // ARENA1: RuntimeMaterials' ApplyClimate 0 - the colosseum wears its own pictures; AUDIT MERCHANT-YARDS G1: the yards measure the registered models
 import { isUndercroftDoor, undercroftLocation, isArenaUndercroft, standsArena, inArenaCell, ARENA_REGION, ARENA_LOCATION, ARENA_BLOCK, ARENA_GATE_PEOPLE } from '../world/arena/arenaCity.js';   // ARENA1: the undercroft's stair and its record, the city's cell; ARENA2: the colosseum's block in a built pixel, the Herald's place; ARENA-MAP: its name on the town map
 import { isFurnishing } from '../systems/decor/decorFurnish.js';   // ARENA2: a moved house's furniture back among the furnishings
@@ -62,9 +62,8 @@ import { closeArenaDoor, arenaDoorOpen } from '../ui/arena/arenaDoor.js'; import
 import { cityFloorCentre, standsRail, SAND_R } from '../world/arena/arenaFloor.js';   // ARENA2: the city floor's sand, in its block's frame
 import { ARENA_TEXT } from '../systems/arena/arenaText.js';   // ARENA1: the Daggerfall Bank's letter
 import { moveArenaRecords, arenaHomeFor, emptyArenaScene } from '../systems/arena/arenaMove.js';   // ARENA1: a deed whose house the arena took, moved once; ARENA4b: and an online home, by its owner's client
-import { loadModWorldData, ensureWorldDataPack, worldDataPacksMissing } from './modWorldData.js';   // RR3b; WD3: a pack a save's pins let in
+import { ensureWorldDataPack, worldDataPacksMissing } from './modWorldData.js';   // RR3b; WD3: a pack a save's pins let in
 import { configureLayoutPins, layoutRecordsOf, pinsFrom, setLayoutPins, admitPinnedPacks, stampLayout, layoutStampOfMapId, layoutsMatch, HOME_LAYOUTS_WAIT_MS, HOME_LAYOUTS_RETRIES, PINS_DROPPED_LINE } from '../systems/layoutPins.js';   // WD3: a town keeps the layout a save's things were made in; FIELD BUGS 2026-10-07 CRATE-LAYOUT: a moved home's town, as it stands
-import { DFPalette } from '../formats/dfPalette.js';
 import { MapsFile, getWorldClimateSettings, longitudeLatitudeToMapPixel, getPixelFromPixelID, REGION_RACES, LOCATION_TYPES, CLIMATES, REGION_NAMES } from '../formats/mapsFile.js';   // SPAWNED-DUNGEONS1: the ocean gate and the synthesized location's region name
 import { questTracker } from '../ui/quest/questTracker.js';   // GUIDE5: the quest the player follows - its places, marked
 import { marksOn, questMapMarks } from '../ui/quest/questMarks.js'; import { boatCompassPoints } from '../ui/boatMarks.js';   // GUIDE5: where the quests point, on the held map and the compass; BOAT-MARK: where my boats lie, on the compass
@@ -1121,7 +1120,7 @@ import { createSunbaby, sunbabyLight, SUNBABY_WEATHER, sunbabyKey, createSunbaby
 import { relayKnowsLiveEvent } from '../net/wire.js';   // SUNBABY1: a word staged only on a relay that knows it
 import { createStaffTeleportClient, validStaffDestination, staffDestinationKey, followStaffPlayer, staffTpLine } from '../net/staffTeleport.js';   // STAFF-PANEL5-FOLLOW: and the line a /tp @player ends on
 import { createStaffPull } from './staffPullHost.js';   // STAFF-PULL: /tpa and the panel's Bring to me
-import { gameMaps, gamePlaces } from '../net/staffPlaces.js';   // STAFF-EVENT: the game's maps, for the Staff Panel's place picker; AUDIT RELEASE R2-7: and the world's places past the Bay
+import { gamePlaces } from '../net/staffPlaces.js';   // AUDIT RELEASE R2-7: the world's places past the Bay
 import { staffFollowOnPage, relinkGame } from './staffFollowHost.js';   // STAFF-PANEL5-FOLLOW: the game's staff hook (net/staffHook.js) and the host's half of a follow; STAFF-HIDE-TOGGLE: and the panel's relink
 import { createStaffViewHost } from './staffViewHost.js';   // STAFF-VIEW1: the staff tags, Shift+M and a tag's follow
 import { privateInteriorPrefix, privateInteriorRoom, privateBoatRoom, privateInteriorOf } from '../net/privateInterior.js';
@@ -1381,7 +1380,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const privateHost = privateBoot(params, publishBootParams, () => playerEntity.name);
   const realmNew = params.has('online') && params.has('realmnew');
   const realmIoNow = () => realmIo({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() });
-  const realmBoot = params.has('online') && params.has('realm') && params.has('load') ? await openRealmBoot({ io: realmIoNow(), id: params.get('realm') }, bootLoading) : null;
+  const realmJoin = params.has('online') && params.has('realm') && params.has('load') ? openRealmBoot({ io: realmIoNow(), id: params.get('realm') }, bootLoading) : null;
+  const worldFilesEarly = realmJoin ? readWorldFilesBesideJoin() : null;   // the world's files read while the join waits on the network
+  const realmBoot = realmJoin ? await realmJoin : null;
   if (realmBoot && !realmBoot.ok) { noteRealmBootRefused(globalThis.sessionStorage, realmBoot); exitToTitleMenu(); return; }
   const realmRefused = params.has('online') && !realmBoot && !realmNew;
   if (realmRefused) { params.delete('online'); publishBootParams(params); }
@@ -1537,26 +1538,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const homesApi = params.has('online') ? accountHomes({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }) : null;
   const bootHomeLayoutsAsk = homesApi ? homesApi.layouts().catch(() => null) : null;
   status('loading data');
-  const [palBytes, blocksBytes, archBytes, mapsBytes, climateBytes, politicBytes, woodsBytes] =
-    await Promise.all([
-      fetchBytes('ART_PAL.COL'),
-      fetchBytes('BLOCKS.BSA'),
-      fetchBytes('ARCH3D.BSA'),
-      fetchBytes('MAPS.BSA'),
-      fetchBytes('CLIMATE.PAK'),
-      fetchBytes('POLITIC.PAK'),
-      fetchBytes('WOODS.WLD'),
-    ]);
-  const palette = new DFPalette();
-  palette.load(palBytes, 'ART_PAL.COL');
-  const blocks = new BlocksFile();
-  blocks.load(blocksBytes);
-  bindWorldDataBlocks(blocks);   // RR3b: WorldDataReplacement's ContentReader.BlockFileReader - the new block indices start past this BSA's count
-  await loadModWorldData();   // RR3b: ModManager's world-data assets on the door before the first region or block loads
-  const arch = new Arch3dFile();
-  arch.load(archBytes);
-  const maps = gameMaps(new MapsFile());   // STAFF-EVENT: the maps the Staff Panel's place picker reads (net/staffPlaces.js)
-  maps.load(mapsBytes, climateBytes, politicBytes);
+  const { palette, blocks, arch, maps, mapsBytes, climateBytes, politicBytes, woodsBytes } = await (worldFilesEarly ?? readWorldFiles());
   // AUDIT NAV1 (B2): a Warm Ashes raid parsed at sea reads the crown of these waters' region (waRaidQuest) - declared up
   // here with maps, before townTalk's load can reach _questRegionIndex (FIELD 2026-09-27's order, below)
   let _questRegionPin = null;

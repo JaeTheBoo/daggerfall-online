@@ -69,6 +69,11 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   player returns to, with its kept snow, and never the classic start's (`src/scenes/bootStartHost.js`
   `savedStartPixelOf`). Online the relay's clock runs the world, so that place stands in the hour the load restores.
   An offline load, a save underground and a save past the Bay keep the boot's own start.
+- **The first files are read early.** While the intro and menu play, the front door reads the world's first files into
+  memory (`src/scenes/worldFilesHost.js` `warmWorldFiles`). They come from where the data gate lets the boot read: a
+  whole stored set, or the server when nothing is stored (`src/scenes/dataSource.js` `warmArena2Bytes`). It never asks
+  for a folder and never wipes a set. A realm character's boot parses them beside its join, because that boot plays
+  online or returns to the door whatever the join answers. Other boots parse them at their data step.
 - **Boot reads.** The network is asked beside the boot's work; a MAPS region's records are read where MAPS.BSA holds them
   (`src/formats/mapsFile.js`); the rect walks read each block once; the Bay's fit counts 32 cells a word
   (`src/world/tamriel/tamrielLand.js`); a town file's edits are laid on its own base (`src/formats/worldData/`); the isles' rects
@@ -179,6 +184,8 @@ Walking the overworld gives the same answers for less; the dry-ground answer is 
   and records kept across frames
 - `test/world/provinceringboxes.test.js` - the province lookup's ring boxes give every ring's answer
 - `test/scenes/bootstarthost.test.js` - an online load starts at its save's pixel
+- `test/scenes/worldfileswarm.test.js`, `test/systems/realm3.test.js` - the first files read at the front door and
+  beside a realm character's join
 - `test/systems/peerrange.test.js`, `test/scenes/perfyard.test.js`, `test/scenes/yardmerge.test.js`,
   `test/systems/naval/navfarai.test.js`, `test/systems/firstVisit/fv_versions.test.js`, `test/systems/memaudit.test.js`,
   `test/ai/coverCompact.test.js`, `test/tooling/storecache.test.js`, `test/scenes/ow_wide.test.js`
