@@ -4,23 +4,19 @@
 // (src/world/dungeon/dungeonDayRoll.js), so this service draws and checks it with no game files. The odds it is drawn
 // by are staff's, a realm setting on the Settings tab (staffConfig.js), else the Bay's own mix.
 import {
+  DAY_ROLLS_ASK_MAX,
   DEFAULT_DAY_ODDS,
   dayOddsOf,
   dungeonDayOf,
-  isLairDayRoll,
-  isSpawnDayRoll,
-  rollLairDay,
-  rollSpawnDay,
+  isDayRollFor,
+  isRerollingId,
+  rollDayFor,
 } from '../../src/world/dungeon/dungeonDayRoll.js';
-import { isSpawnWorldId, lairCellOfId } from '../../src/net/madeDungeonIds.js';
 import { overRate } from './accounts.js';
 import { DB_ROOT } from './service.js';
 
 /** The door a page asks a day's rolls through. */
 export const DUNGEON_DAY_ROUTES = Object.freeze(['/v1/dungeons/days']);
-
-/** The most dungeons one ask names: with the day beside them, under the hundred values D1 binds to a statement. */
-export const DUNGEON_DAYS_ASK_MAX = 64;
 
 /** The days a roll is kept and can be read again. A quest or a save keeps its own roll, so an older row is unused. */
 export const DUNGEON_DAYS_KEEP = 30;
@@ -81,16 +77,13 @@ export async function setDungeonOdds(db, value, nowS, by) {
   return { config: odds, was: was?.value ?? null };
 }
 
-/** Whether a map id is a dungeon that rerolls: a lair past the Bay, or a spawned dungeon there. @param {number} id */
-const isRerollingId = (id) => lairCellOfId(id) !== null || isSpawnWorldId(id);
-
 /**
  * The ids an ask names, each once, or null for a body that names none, too many, or one that does not reroll.
  * @param {unknown} ids
  * @returns {?number[]}
  */
 function askedIdsOf(ids) {
-  if (!Array.isArray(ids) || ids.length === 0 || ids.length > DUNGEON_DAYS_ASK_MAX) return null;
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > DAY_ROLLS_ASK_MAX) return null;
   return ids.every((id) => typeof id === 'number' && isRerollingId(id)) ? [...new Set(ids)] : null;
 }
 
@@ -106,12 +99,6 @@ const drawsFrom = (fillRandom) => () => {
 };
 
 /**
- * A fresh roll for a dungeon by the odds: a lair's or a spawned dungeon's, as its id says.
- * @param {number} id @param {import('../../src/world/dungeon/dungeonDayRoll.js').DayOdds} odds @param {() => number} random
- */
-const rollFor = (id, odds, random) => (lairCellOfId(id) !== null ? rollLairDay(odds, random) : rollSpawnDay(odds, random));
-
-/**
  * A stored roll read back, or null for one its kind's check refuses.
  * @param {number} id @param {string} text
  */
@@ -122,8 +109,7 @@ function storedRollOf(id, text) {
   } catch {
     return null;
   }
-  const isRoll = lairCellOfId(id) !== null ? isLairDayRoll(roll) : isSpawnDayRoll(roll);
-  return isRoll ? roll : null;
+  return isDayRollFor(id, roll) ? roll : null;
 }
 
 /**
@@ -169,7 +155,7 @@ export async function dungeonDays(ctx, player, body) {
     const odds = await dungeonOdds(ctx.db);
     const random = drawsFrom(ctx.rand);
     const inserts = missing.flatMap((id) => {
-      const roll = rollFor(id, odds, random);
+      const roll = rollDayFor(id, odds, random);
       if (!roll) return [];
       const insert = 'INSERT OR IGNORE INTO dungeon_days (map_id, day, roll, rolled_at) VALUES (?, ?, ?, ?)';
       return [ctx.db.prepare(insert).bind(id, day, JSON.stringify(roll), ctx.nowS)];

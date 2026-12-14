@@ -14,11 +14,10 @@ import {
   dungeonDaysSweep,
   setDungeonOdds,
   DUNGEON_DAY_ROUTES,
-  DUNGEON_DAYS_ASK_MAX,
   DUNGEON_DAYS_KEEP,
   DUNGEON_ROLL_ASKS_MAX,
 } from '../../server-account/src/dungeonDays.js';
-import { DEFAULT_DAY_ODDS, dungeonDayOf, isLairDayRoll, isSpawnDayRoll } from '../../src/world/dungeon/dungeonDayRoll.js';
+import { DAY_ROLLS_ASK_MAX, DEFAULT_DAY_ODDS, dungeonDayOf, isLairDayRoll, isSpawnDayRoll } from '../../src/world/dungeon/dungeonDayRoll.js';
 import { lairPlaceId } from '../../src/world/tamrielDungeons.js';
 import { worldLaneMapId, SPAWN_WORLD_LANE } from '../../src/world/worldWide/worldLanes.js';
 
@@ -71,7 +70,7 @@ test('two asks at once keep one roll between them', async () => {
 test('an ask the door cannot read is refused, and an earlier day is only read', async () => {
   const context = contextOf();
   const today = dungeonDayOf(context.nowS * 1000);
-  const tooMany = Array.from({ length: DUNGEON_DAYS_ASK_MAX + 1 }, (_, cell) => lairPlaceId(cell));
+  const tooMany = Array.from({ length: DAY_ROLLS_ASK_MAX + 1 }, (_, cell) => lairPlaceId(cell));
   for (const body of [
     {},
     { ids: [] },
@@ -85,8 +84,8 @@ test('an ask the door cannot read is refused, and an earlier day is only read', 
     assert.deepEqual(await dungeonDays(context, PLAYER, body), { error: 'body' }, JSON.stringify(body).slice(0, 80));
   assert.deepEqual(await dungeonDays(context, PLAYER, { ids: LAIR_IDS, day: today - 1 }), { day: today - 1, rolls: {} });
   assert.equal(rowCount(context.db), 0, 'nothing is drawn for a day gone');
-  const asked = await dungeonDays(context, PLAYER, { ids: tooMany.slice(0, DUNGEON_DAYS_ASK_MAX) });
-  assert.equal(Object.keys(asked.rolls).length, DUNGEON_DAYS_ASK_MAX, 'a full ask fits the bound values');
+  const asked = await dungeonDays(context, PLAYER, { ids: tooMany.slice(0, DAY_ROLLS_ASK_MAX) });
+  assert.equal(Object.keys(asked.rolls).length, DAY_ROLLS_ASK_MAX, 'a full ask fits the bound values');
 });
 
 test("staff's odds draw the rolls, and odds no roll could be drawn by are refused or stand at the Bay's mix", async () => {

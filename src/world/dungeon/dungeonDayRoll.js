@@ -5,6 +5,7 @@
 import { LOCATION_TYPES, DUNGEON_TYPES } from '../../formats/mapsFile.js';
 import { ONLINE_DUNGEON_SIZES } from '../dungeonSizeDraw.js';
 import { pickWeighted } from '../../systems/livingWorld/seed.js';
+import { isSpawnWorldId, lairCellOfId } from '../../net/madeDungeonIds.js';
 
 /** @typedef {{ kind: number, dungeonType: number, size: string, layoutSeed: number, nameSeed: number }} LairDayRoll */
 /** @typedef {{ elite: boolean, size: string, layoutSeed: number }} SpawnDayRoll */
@@ -19,6 +20,9 @@ export const DUNGEON_DAY_MS = 24 * 60 * 60 * 1000;
  * @returns {number}
  */
 export const dungeonDayOf = (timeMs) => Math.floor(timeMs / DUNGEON_DAY_MS);
+
+/** The most dungeons one ask for a day's rolls names: with the day beside them, under the hundred values D1 binds. */
+export const DAY_ROLLS_ASK_MAX = 64;
 
 /** The sizes a roll may name, the online world's own: small, medium and full. */
 export const DAY_ROLL_SIZES = Object.freeze(ONLINE_DUNGEON_SIZES.map(([size]) => String(size)));
@@ -196,4 +200,27 @@ export function isSpawnDayRoll(value) {
     DAY_ROLL_SIZES.includes(value.size) &&
     isSeed(value.layoutSeed)
   );
+}
+
+/**
+ * Whether a map id is a dungeon that rerolls: a lair past the Bay, or a spawned dungeon there.
+ * @param {number} id
+ */
+export const isRerollingId = (id) => lairCellOfId(id) !== null || isSpawnWorldId(id);
+
+/**
+ * Whether `roll` is one the dungeon with map id `id` can be laid from: a lair's roll for a lair, a spawn's for a spawn.
+ * @param {number} id @param {unknown} roll
+ */
+export const isDayRollFor = (id, roll) =>
+  lairCellOfId(id) !== null ? isLairDayRoll(roll) : isSpawnWorldId(id) && isSpawnDayRoll(roll);
+
+/**
+ * A fresh roll for the dungeon with map id `id`, a lair's or a spawn's as its id says, or null.
+ * @param {number} id @param {DayOdds} odds @param {() => number} random a draw in [0, 1)
+ * @returns {?LairDayRoll | SpawnDayRoll}
+ */
+export function rollDayFor(id, odds, random) {
+  if (lairCellOfId(id) !== null) return rollLairDay(odds, random);
+  return isSpawnWorldId(id) ? rollSpawnDay(odds, random) : null;
 }
