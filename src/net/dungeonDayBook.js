@@ -13,10 +13,11 @@ export const DAY_ROLLS_GATHER_MS = 250;
 export const DAY_ROLLS_RETRY_MS = 60_000;
 
 /** @typedef {{ day: number, roll: any }} DayEntry a roll with the UTC day it stands for; a null roll is the map id's own layout */
+/** @typedef {{ ok: boolean, data?: any, error?: string }} DoorAnswer the service door's answer (net/accountClient.js `call`) */
 
 /**
  * @param {{
- *   door: { days: (ids: number[]) => Promise<{ ok: boolean, data?: any, error?: string }> },
+ *   door: { days: (ids: number[]) => Promise<DoorAnswer> },
  *   nowMs: () => number,
  *   onRolls?: (ids: number[]) => void,
  *   setTimer?: (run: () => void, ms: number) => any,
@@ -115,6 +116,7 @@ export function createDungeonDayBook({
       wanted.delete(id);
       asking.add(id);
     }
+    /** @type {DoorAnswer} */
     const answer = await door.days(ids).catch(() => ({ ok: false, error: 'offline' }));
     for (const id of ids) asking.delete(id);
     const answeredDay = answer.ok ? answer.data?.day : null;
@@ -131,7 +133,7 @@ export function createDungeonDayBook({
     }
     const changed = [];
     for (const id of ids) {
-      const roll = answer.data.rolls?.[id];
+      const roll = answer.data?.rolls?.[id];
       if (isDayRollFor(id, roll)) {
         today.set(id, roll);
         if (!held.get(id)?.size) changed.push(id);
