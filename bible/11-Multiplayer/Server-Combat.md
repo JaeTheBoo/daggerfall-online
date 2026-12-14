@@ -1765,6 +1765,13 @@ When a held foe's blow at the player comes due the page asks (`swing`), and the 
 in reach tallies Dodging on the page, as in a dungeon. Under `skills:server` the tally leaves the use to the
 server's count (`src/systems/skills.js` `tallySkill`). The server calls the death.
 
+A swing or a shaft of the player's that reaches a foe the server rolls, held or a dungeon's, still counts on the page
+what the page's own roll counts. A back turned to the player counts Backstabbing as its chance is read
+(`src/scenes/hostCombat.js` `backstabChanceOf`). The foe is noted as the one the blow was traded with, which weighs
+the uses past 100 (`src/systems/skillSoftcap.js` `noteSkillChallenge`). The swing reads both in
+`src/combat/playerWeapon.js` `resolveHit`, the shaft in `src/scenes/gsBlowHost.js` `servedShaftHit`. Under
+`skills:server` these tallies also leave the use to the server's count.
+
 **A held foe's body.** The server fells a held foe where its page last said it stood. A running foe or a flyer
 has left that place by the time its page lays the corpse, so a take beside the corpse would be refused as too
 far. So the page's `led` report names each of its own held foes' bodies once the corpse lies, outdoors or in a dungeon, in a standing foe's

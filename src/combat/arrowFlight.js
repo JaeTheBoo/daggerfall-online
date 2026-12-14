@@ -516,7 +516,7 @@ export function playerArrowHitFoe(m, foe, {
   // lands nothing: no blow, no poison, no rage, no Archery (the kill door refused the damage; the rest still landed)
   if (foe.yielded || foe.executing || foe.sparing || foe.leaving || foe.roaring) return 0;   // RVN4: nor one roaring its last stand
   // a foe the game server holds: the page says which foe its shaft met, and the server rolls the blow
-  const served = shaftMetDoor ? shaftMetDoor(m, foe, { playerEntity, playerWeapon, hitEffects, onAttackFromPlayer }) : null;
+  const served = shaftMetDoor ? shaftMetDoor(m, foe, { playerEntity, playerWeapon, playerFeet, hitEffects, onAttackFromPlayer }) : null;
   if (served != null) return served;
   const swing = SWING_MODS[playerWeapon?.machine?.state] ?? { damage: 0, toHit: 0 };
   const back = foe.ai && playerFeet ? isBackFacing(foe.ai.yaw, foe.ai.feet, playerFeet) : false;
