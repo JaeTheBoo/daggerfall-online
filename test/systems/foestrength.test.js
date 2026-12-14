@@ -34,13 +34,13 @@ import { wearStreetMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { heroThreat } from '../../src/systems/heroThreat.js';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 
-const WEREWOLF_LEVEL = 10;
-const PUNCH_CAT_DODGING = 145;
+const FOE_LEVEL = 10;
+const MASTERED_DODGING = 145;
 const HEART = WILD_RINGS;
 const CLOSE = 1e-9;
 
 /** A freshly built foe of `level`, with no mark on it. */
-const plainFoe = (level = WEREWOLF_LEVEL) => ({ level, isClass: false, mobileType: 14, maxHealth: 100, health: 100 });
+const plainFoe = (level = FOE_LEVEL) => ({ level, isClass: false, mobileType: 14, maxHealth: 100, health: 100 });
 
 /** Asserts `actual` and `expected` agree to within float rounding. */
 function assertClose(actual, expected, message) {
@@ -54,7 +54,7 @@ const zoneStrength = (ring, ground) =>
 test('a plain foe is its kind: strength 1, and it teaches at its own level', () => {
   const foe = plainFoe();
   assert.equal(foeStrength(foe), 1);
-  assert.equal(challengeTier(foe), WEREWOLF_LEVEL * 5 + 30);
+  assert.equal(challengeTier(foe), FOE_LEVEL * 5 + 30);
   assert.equal(foeStrength(null), 1);
 });
 
@@ -64,7 +64,7 @@ test("a tiered ground's foe is its ring's and its ground's times its kind, and t
       const foe = plainFoe();
       applyWildFoe(foe, { ring, ground });
       assertClose(foeStrength(foe), zoneStrength(ring, ground), `${ground} ring ${ring}`);
-      assertClose(challengeTier(foe), WEREWOLF_LEVEL * zoneStrength(ring, ground) * 5 + 30, `${ground} ring ${ring}'s tier`);
+      assertClose(challengeTier(foe), FOE_LEVEL * zoneStrength(ring, ground) * 5 + 30, `${ground} ring ${ring}'s tier`);
     }
   assert.ok(zoneStrength(1, TIER_GROUND.cyrodiil) > 3.5, "Cyrodiil's outer tier stands a foe over three times its kind");
 });
@@ -153,13 +153,13 @@ test('a mark never lowers what a foe teaches, and a bad number stands as no mark
   assert.equal(foeStrength(foe), 1);
 });
 
-test("Punch Cat's Dodging at 145: a plain werewolf teaches nothing, Cyrodiil's werewolves teach it again", () => {
+test("Dodging mastered at 145: a plain level 10 foe teaches nothing, the same foe on Cyrodiil's tiers teaches it again", () => {
   const plain = plainFoe();
-  assert.equal(challengeQuality(challengeTier(plain), PUNCH_CAT_DODGING), 0);
+  assert.equal(challengeQuality(challengeTier(plain), MASTERED_DODGING), 0);
   const outer = plainFoe();
   applyWildFoe(outer, { ring: 1, ground: TIER_GROUND.cyrodiil });
-  assert.ok(challengeQuality(challengeTier(outer), PUNCH_CAT_DODGING) >= 1, 'the outer tier teaches a whole use or more');
+  assert.ok(challengeQuality(challengeTier(outer), MASTERED_DODGING) >= 1, 'the outer tier teaches a whole use or more');
   const heart = plainFoe();
   applyWildFoe(heart, { ring: HEART, ground: TIER_GROUND.cyrodiil });
-  assert.equal(challengeQuality(challengeTier(heart), PUNCH_CAT_DODGING), 1.5, "the heart teaches the law's most");
+  assert.equal(challengeQuality(challengeTier(heart), MASTERED_DODGING), 1.5, "the heart teaches the law's most");
 });
