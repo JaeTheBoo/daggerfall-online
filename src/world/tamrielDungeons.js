@@ -67,8 +67,9 @@ export function lairPixelOfId(id) {
 }
 
 const idOf = (l) => (l?.mapTableData?.mapId ?? 0) >>> 0;
-const isBorder = (b) => /^b/i.test(b?.blockName ?? '');
-const interiorCount = (l) => l.dungeon.blocks.filter((b) => !isBorder(b)).length;
+/** Whether a dungeon block is a border block, the kind that closes a side: its name begins B. @param {any} block */
+export const isBorderBlock = (block) => /^b/i.test(block?.blockName ?? '');
+const interiorCount = (l) => l.dungeon.blocks.filter((b) => !isBorderBlock(b)).length;
 
 /**
  * THE TEMPLATES from the game's rows: a list a kind (LAIR_TYPES), in map-id order - an exterior and a dungeon with blocks
@@ -98,12 +99,12 @@ export function lairPools(templates) {
     if (!out.has(t)) out.set(t, { interior: [], start: [], border: [], seen: new Set() });
     const pool = out.get(t);
     for (const b of l.dungeon.blocks) {
-      const k = `${isBorder(b) ? 'b' : b.isStartingBlock ? 's' : 'i'}:${b.blockName}`;
+      const k = `${isBorderBlock(b) ? 'b' : b.isStartingBlock ? 's' : 'i'}:${b.blockName}`;
       if (!pool.seen.has(k)) {
         pool.seen.add(k);
-        (isBorder(b) ? pool.border : b.isStartingBlock ? pool.start : pool.interior).push(b);
+        (isBorderBlock(b) ? pool.border : b.isStartingBlock ? pool.start : pool.interior).push(b);
       }
-      if (!isBorder(b) && b.isStartingBlock && !pool.seen.has(`i:${b.blockName}`)) { pool.seen.add(`i:${b.blockName}`); pool.interior.push(b); }
+      if (!isBorderBlock(b) && b.isStartingBlock && !pool.seen.has(`i:${b.blockName}`)) { pool.seen.add(`i:${b.blockName}`); pool.interior.push(b); }
     }
   }
   for (const pool of out.values()) delete pool.seen;
@@ -203,6 +204,29 @@ export function lairLayout(pool, count, seed) {
   } finally {
     setSeed(saved);
   }
+}
+
+/** The interior blocks a rolled lair of each size lays: the Bay's own small and medium sizes' (GenerateSmallerDungeon's
+ *  plus holds one, the medium pair two). A full lair lays as many as its template has. */
+export const LAIR_INTERIOR_OF_SIZE = Object.freeze({ small: 1, medium: 2 });
+/** The salt a day's layout seed is mixed with to pick its template, so the pick is none of the plan's own draws. */
+const DAY_TEMPLATE_SALT = 0x7e3d;
+
+/**
+ * A LAIR LAID FROM A DAY'S ROLL (world/dungeon/dungeonDayRoll.js): a template of its kind and type, its ground and its
+ * foes' table, picked off the layout seed; its size's interior blocks, never more than the template's own; lairLayout's
+ * plan on the layout seed. Null for a kind and type no template has, or a type with no blocks.
+ * @param {{ kind: number, dungeonType: number, size: string, layoutSeed: number }} roll
+ * @param {{ templates: Map<number, any[]>, pools: Map<number, { interior: any[], start: any[], border: any[] }> }} sources
+ * @returns {?{ pick: { type: number, template: any }, dungeonType: number, blocks: any[] }} as lairRollAt names them
+ */
+export function lairOfDayRoll(roll, { templates, pools }) {
+  const matching = (templates.get(roll.kind) ?? []).filter((template) => template.mapTableData?.dungeonType === roll.dungeonType);
+  if (!matching.length) return null;
+  const template = matching[hash32(DAY_TEMPLATE_SALT, roll.layoutSeed) % matching.length];
+  const interiorBlocks = Math.min(LAIR_INTERIOR_OF_SIZE[roll.size] ?? Infinity, lairBlockCount(template));
+  const blocks = lairLayout(pools.get(roll.dungeonType), interiorBlocks, roll.layoutSeed);
+  return blocks ? { pick: { type: roll.kind, template }, dungeonType: roll.dungeonType, blocks } : null;
 }
 
 /** The stems: %s the province's people's surname-like stem (tamrielCountry.js's), %w a woman's first name, %m a monster

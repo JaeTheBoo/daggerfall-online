@@ -1,0 +1,153 @@
+// @ts-check
+// A dungeon past the Bay that rerolls stands for one day on one roll: the account service draws it the first time
+// anyone asks that day, and every page and the game server lay the same dungeon from it with their own game files.
+// A roll holds only numbers and size names, so a service that has no game files can draw it, keep it and check it.
+import { LOCATION_TYPES, DUNGEON_TYPES } from '../../formats/mapsFile.js';
+import { ONLINE_DUNGEON_SIZES } from '../dungeonSizeDraw.js';
+import { pickWeighted } from '../../systems/livingWorld/seed.js';
+
+/** @typedef {{ kind: number, dungeonType: number, size: string, layoutSeed: number, nameSeed: number }} LairDayRoll */
+/** @typedef {{ elite: boolean, size: string, layoutSeed: number }} SpawnDayRoll */
+/** @typedef {{ kinds: Record<string, number>, dungeonTypes: Record<string, Record<string, number>>, sizes: Record<string, number>, eliteShare: number }} DayOdds */
+
+/** One day of the rolls' clock: a roll stands from one UTC midnight to the next. */
+export const DUNGEON_DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The day a time falls in, counted in whole UTC days from 1 January 1970: the epoch a roll is kept under.
+ * @param {number} timeMs milliseconds since 1 January 1970 UTC
+ * @returns {number}
+ */
+export const dungeonDayOf = (timeMs) => Math.floor(timeMs / DUNGEON_DAY_MS);
+
+/** The sizes a roll may name, the online world's own: small, medium and full. */
+export const DAY_ROLL_SIZES = Object.freeze(ONLINE_DUNGEON_SIZES.map(([size]) => size));
+
+/** A seed is any unsigned 32-bit number, as DFRandom's srand and the port's hash take one. */
+const SEED_SPAN = 2 ** 32;
+
+/**
+ * A { dungeonType: count } table from counts listed in DUNGEON_TYPES order, Crypt (0) first.
+ * @param {number[]} counts
+ */
+const byDungeonType = (counts) =>
+  Object.freeze(Object.fromEntries(counts.map((count, dungeonType) => [dungeonType, count])));
+
+/**
+ * The Bay's own mix of the dungeons lairs are laid from: for each lair kind, how many of the Bay's dungeons of that kind
+ * are of each dungeon type, counted over MAPS.BSA as lairTemplates reads it (the main story left out). Every pair here
+ * has a template a page can lay a lair from. A graveyard is only ever a cemetery.
+ */
+export const BAY_LAIR_MIX = Object.freeze({
+  [LOCATION_TYPES.DungeonLabyrinth]: byDungeonType([
+    110, 75, 71, 74, 104, 163, 154, 98, 102, 80, 57, 104, 65, 68, 21, 50, 41, 52,
+  ]),
+  [LOCATION_TYPES.DungeonKeep]: byDungeonType([63, 62, 37, 38, 59, 85, 64, 54, 53, 54, 25, 72, 35, 47, 9, 39, 20, 27]),
+  [LOCATION_TYPES.DungeonRuin]: byDungeonType([
+    98, 68, 47, 49, 73, 139, 148, 40, 66, 54, 21, 89, 44, 48, 19, 38, 35, 36,
+  ]),
+  [LOCATION_TYPES.Graveyard]: Object.freeze({ [DUNGEON_TYPES.Cemetery]: 774 }),
+});
+
+/**
+ * The share of spawned dungeons that are Elite: the spawn bands' own split, ten Elite in every forty that stand
+ * (spawnedDungeons.js ELITE_CHANCE of ANY_SPAWN_CHANCE).
+ */
+export const DEFAULT_ELITE_SHARE = 0.25;
+
+/**
+ * The odds a day is drawn by until staff set their own: the lair kinds and their dungeon types in the Bay's own mix,
+ * the online world's sizes, and the spawn bands' Elite share.
+ * @type {Readonly<DayOdds>}
+ */
+export const DEFAULT_DAY_ODDS = Object.freeze({
+  kinds: Object.freeze(
+    Object.fromEntries(
+      Object.entries(BAY_LAIR_MIX).map(([kind, mix]) => [
+        kind,
+        Object.values(mix).reduce((sum, count) => sum + count, 0),
+      ]),
+    ),
+  ),
+  dungeonTypes: BAY_LAIR_MIX,
+  sizes: Object.freeze(Object.fromEntries(ONLINE_DUNGEON_SIZES)),
+  eliteShare: DEFAULT_ELITE_SHARE,
+});
+
+/**
+ * A fresh seed drawn on `random`.
+ * @param {() => number} random a draw in [0, 1)
+ */
+const seedOf = (random) => Math.floor(random() * SEED_SPAN) >>> 0;
+
+/**
+ * A lair's roll for one day: its kind, then its dungeon type among that kind's, then its size, each by `odds`, and the
+ * seeds of its plan and its name. Null when the odds leave nothing to draw.
+ * @param {DayOdds} odds
+ * @param {() => number} random a draw in [0, 1): the service's own, never a shared stream
+ * @returns {?LairDayRoll}
+ */
+export function rollLairDay(odds, random) {
+  const kind = pickWeighted(random, odds.kinds);
+  if (kind === null) return null;
+  const dungeonType = pickWeighted(random, odds.dungeonTypes[kind] ?? {});
+  const size = pickWeighted(random, odds.sizes);
+  if (dungeonType === null || size === null) return null;
+  return {
+    kind: Number(kind),
+    dungeonType: Number(dungeonType),
+    size,
+    layoutSeed: seedOf(random),
+    nameSeed: seedOf(random),
+  };
+}
+
+/**
+ * A spawned dungeon's roll for one day: Elite by the odds' share, its size by the odds, and the seed its template and
+ * its plan are drawn on. Null when the odds name no size.
+ * @param {DayOdds} odds
+ * @param {() => number} random a draw in [0, 1)
+ * @returns {?SpawnDayRoll}
+ */
+export function rollSpawnDay(odds, random) {
+  const elite = random() < odds.eliteShare;
+  const size = pickWeighted(random, odds.sizes);
+  if (size === null) return null;
+  return { elite, size, layoutSeed: seedOf(random) };
+}
+
+/** @param {unknown} value */
+const isSeed = (value) => Number.isInteger(value) && Number(value) >= 0 && Number(value) < SEED_SPAN;
+
+/**
+ * Whether `value` is a lair's roll a page can lay: a kind and dungeon type the Bay's mix holds, a size the online world
+ * has, and two seeds. A roll read off the wire or a table is checked before anything is laid from it.
+ * @param {any} value
+ * @returns {value is LairDayRoll}
+ */
+export function isLairDayRoll(value) {
+  if (!value || typeof value !== 'object' || !Number.isInteger(value.kind) || !Number.isInteger(value.dungeonType))
+    return false;
+  const mixOfKind = /** @type {Record<string, number> | undefined} */ (BAY_LAIR_MIX[value.kind]);
+  return (
+    (mixOfKind?.[value.dungeonType] ?? 0) > 0 &&
+    DAY_ROLL_SIZES.includes(value.size) &&
+    isSeed(value.layoutSeed) &&
+    isSeed(value.nameSeed)
+  );
+}
+
+/**
+ * Whether `value` is a spawned dungeon's roll a page can lay: an Elite flag, a size the online world has, and a seed.
+ * @param {any} value
+ * @returns {value is SpawnDayRoll}
+ */
+export function isSpawnDayRoll(value) {
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    typeof value.elite === 'boolean' &&
+    DAY_ROLL_SIZES.includes(value.size) &&
+    isSeed(value.layoutSeed)
+  );
+}

@@ -182,7 +182,7 @@
   {
     "name": "TESA8-pool-start-not-interior",
     "file": "src/world/tamrielDungeons.js",
-    "old": "      if (!isBorder(b) && b.isStartingBlock && !pool.seen.has(`i:${b.blockName}`)) {",
+    "old": "      if (!isBorderBlock(b) && b.isStartingBlock && !pool.seen.has(`i:${b.blockName}`)) {",
     "new": "      if (false) {",
     "tests": [
       "test/tesa8_lairs.test.js"
@@ -191,8 +191,8 @@
   {
     "name": "TESA8-pool-border-case",
     "file": "src/world/tamrielDungeons.js",
-    "old": "const isBorder = (b) => /^b/i.test(b?.blockName ?? '');",
-    "new": "const isBorder = (b) => /^B/.test(b?.blockName ?? '');",
+    "old": "export const isBorderBlock = (block) => /^b/i.test(block?.blockName ?? '');",
+    "new": "export const isBorderBlock = (block) => /^B/.test(block?.blockName ?? '');",
     "tests": [
       "test/tesa8_lairs.test.js"
     ]

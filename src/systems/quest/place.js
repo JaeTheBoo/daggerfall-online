@@ -74,8 +74,10 @@ export const MARKER_PREFERENCE = Object.freeze({ Default: 0, UseQuestMarker: 1, 
 
 // Place.cs:36-38 - the editor flat archive and the two quest records.
 const EDITOR_FLAT_ARCHIVE = 199;
-const SPAWN_MARKER_RECORD = 11;
-const ITEM_MARKER_RECORD = 18;
+/** The editor flat record a quest's person or foe is placed on. */
+export const SPAWN_MARKER_RECORD = 11;
+/** The editor flat record a quest's item is placed on. */
+export const ITEM_MARKER_RECORD = 18;
 
 /**
  * QUEST-CAPS (2026-10-14, Dudey: "almost every quest has problems to spawn enemies inside dungeons ... since we have
