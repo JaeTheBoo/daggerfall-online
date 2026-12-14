@@ -209,6 +209,16 @@
   "tr": "132957bbd193",
   "by": "claude-in-session"
  },
+ "account.refusal.profSpawn": {
+  "en": "197ce18bdcaf",
+  "tr": "5165e35f4e7e",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profVouch": {
+  "en": "295ef5864f48",
+  "tr": "18fd39e7ce02",
+  "by": "claude-in-session"
+ },
  "account.refusal.reload": {
   "en": "f4dbcb0208bd",
   "tr": "92aca2efb70e",
@@ -4334,54 +4344,9 @@
   "tr": "ce33b3489c91",
   "by": "claude-in-session"
  },
- "ore.tip.both": {
-  "en": "2eb30f4d244b",
-  "tr": "2eb30f4d244b",
-  "by": "claude-in-session"
- },
- "ore.tip.deepOnly": {
-  "en": "806db9dd9302",
-  "tr": "c3878b454ceb",
-  "by": "claude-in-session"
- },
- "ore.tip.deepWitnessed": {
-  "en": "1437a2ed3056",
-  "tr": "1b27032c7a99",
-  "by": "claude-in-session"
- },
  "ore.tip.dungeons": {
   "en": "9a59119e6602",
   "tr": "9a291e6e68e8",
-  "by": "claude-in-session"
- },
- "ore.tip.none": {
-  "en": "beffa700b3ee",
-  "tr": "3bb7b4812c12",
-  "by": "claude-in-session"
- },
- "ore.tip.notYet": {
-  "en": "835972d271b4",
-  "tr": "8bbdb7a826a1",
-  "by": "claude-in-session"
- },
- "ore.tip.onlyWitnessed": {
-  "en": "0665b170bf06",
-  "tr": "3879d2c318de",
-  "by": "claude-in-session"
- },
- "ore.tip.own": {
-  "en": "d67e12d5850d",
-  "tr": "387deb442a9a",
-  "by": "claude-in-session"
- },
- "ore.tip.rule": {
-  "en": "3142ad83a3f4",
-  "tr": "6153c24a370f",
-  "by": "claude-in-session"
- },
- "ore.tip.thisLand": {
-  "en": "8ba519859ad8",
-  "tr": "2ad0f99766f7",
   "by": "claude-in-session"
  },
  "ore.tip.title": {
@@ -4392,11 +4357,6 @@
  "ore.tip.veins": {
   "en": "8b2436a6546c",
   "tr": "54236911badc",
-  "by": "claude-in-session"
- },
- "ore.tip.witnessed": {
-  "en": "d7385ac3848d",
-  "tr": "dc95cdb04efb",
   "by": "claude-in-session"
  },
  "party.travel.followOnceAble": {
@@ -4610,8 +4570,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.miningGround": {
-  "en": "09e5de515a92",
-  "tr": "db55e838ca5d",
+  "en": "45c04075e435",
+  "tr": "6726f49f366c",
   "by": "claude-in-session"
  },
  "prof.page.how.outfitting": {

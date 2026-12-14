@@ -28,6 +28,7 @@ import { materialCountLabel } from '../../src/systems/professions/profItems.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { standService, T0 } from '../accountDb.mjs';
+import { judgeBound, landJudge } from '../fakeJudge.mjs';
 import { seatRealm, realmJoinAt } from '../realmSeat.mjs';
 import { deliverWrit } from '../../server-account/src/professions.js';   // INT16: the route's own owner law, asked past the seat
 
@@ -104,7 +105,7 @@ const rid = () => `chap3a-${String(++_rid).padStart(6, '0')}`;
 async function stand({ open = 'on', factions = [41, 108, 368], members = [41], reps = { 41: 10, 368: 5, 108: 0 }, tenure = true } = {}) {
   clock(NOON);
   forgetChapters();
-  const s = await standService({ CHAPTERS_OPEN: open, PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Devra,Wit0,Wit1,Wit2,Ground' });
+  const s = await standService({ ...judgeBound(landJudge({ [ANTICLERE]: [WOODS] })), CHAPTERS_OPEN: open, PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Devra,Wit0,Wit1,Wit2,Ground' });
   const raw = s.env.DB._raw;
   const age = (who, days) => raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(_now - days * DAY, who.id);
   for (let i = 0; i < 3; i++) {
@@ -148,7 +149,7 @@ test('CHAP3a a member\'s own writ on the board: one for each of its guilds keepi
   const own = l.writs.filter((w) => w.kind === 'member');
   assert.deepEqual(own.map((w) => [w.faction, w.id, w.state]), [[41, memberWritId(day, ANTICLERE, 41, s.R.id), 'open'], [108, memberWritId(day, ANTICLERE, 108, s.R.id), 'open']],
     'the Knights of the Dragon keep a chapter here - but it is no member');
-  const table = regionWritTable(ANTICLERE, [{ climate: WOODS, confirmed: false }], daySeason(day));
+  const table = regionWritTable(ANTICLERE, [{ climate: WOODS, confirmed: true }], daySeason(day));
   const law = memberWrit(day, ANTICLERE, 41, s.R.id, table);
   assert.deepEqual([own[0].material, own[0].tier, own[0].qty, own[0].pay, own[0].renown], [law.material, law.tier, law.units, law.pay, law.renown]);
   assert.equal(own[0].expiresAt, (day + 1) * DAY);

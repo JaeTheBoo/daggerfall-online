@@ -88,41 +88,32 @@ test('DAY-TURN the professions\' state: read before midnight, it is not stale pa
   assert.equal(old.book.stale(), true, 'no moment: midnight');
 });
 
-test('DAY-TURN the ground: a pixel and a dungeon read yesterday are held until the page\'s moment and not asked again before it; at it they are asked again (and stand again); one first read inside the turn is today\'s and is not asked twice (mutants: the pixel\'s day unturned; the dungeon\'s day unturned; the ask\'s filter unturned; the turn read by `===`)', async () => {
+test('DAY-TURN the ground: a dungeon read yesterday is held until the page\'s moment and not asked again before it; at it, it is asked again (and stands again); one first read inside the turn is today\'s and is not asked twice (mutants: the dungeon\'s day unturned; the turn read by `===`)', async () => {
   const r = profRig();
   await r.book.refresh();
-  assert.deepEqual((await r.book.askPixels([[400, 200]])).map((p) => [p.x, p.y]), [[400, 200]]);
-  assert.equal(await r.book.askDungeon(4000), true);
-  assert.equal(r.asks.pixels, 2);
+  assert.equal(await r.book.askDungeon(4000), false, 'read: none, as it stood unread');
+  assert.equal(r.asks.pixels, 1);
 
   r.clock.ms = MIDNIGHT + MIN;
-  assert.equal(r.book.pixel(400, 200)?.state, 'confirmed', 'yesterday\'s witnessed ground until this page\'s moment');
-  assert.equal(r.book.pixelWanted(400, 200), false);
-  assert.deepEqual(await r.book.askPixels([[400, 200]]), [], 'not asked: no burst at midnight');
-  assert.equal(r.book.dungeon(4000)?.state, 'none');
+  assert.equal(r.book.dungeon(4000)?.state, 'none', 'yesterday\'s ground until this page\'s moment');
   assert.equal(r.book.dungeonWanted(4000), false);
-  assert.equal(await r.book.askDungeon(4000), false);
+  assert.equal(await r.book.askDungeon(4000), false, 'not asked: no burst at midnight');
+  assert.equal(r.asks.pixels, 1);
+
+  // a dungeon first entered inside the turn: read now, stamped today, and held through the page's moment
+  assert.equal(await r.book.askDungeon(4001), false);
   assert.equal(r.asks.pixels, 2);
 
-  // a pixel first walked onto inside the turn: read now, stamped today, and held through the page's moment
-  assert.deepEqual((await r.book.askPixels([[401, 200]])).map((p) => p.x), [401]);
-  assert.equal(r.asks.pixels, 3);
-  assert.equal(r.book.pixel(401, 200)?.state, 'confirmed', 'today\'s answer stands before the page\'s moment too');
-  assert.equal(r.book.pixelWanted(401, 200), false);
-
   r.clock.ms = MIDNIGHT + TURN;
-  assert.equal(r.book.pixel(400, 200), null, 'turned: yesterday\'s word is no word');
-  assert.equal(r.book.pixelWanted(400, 200), true);
-  assert.equal(r.book.pixel(401, 200)?.state, 'confirmed', 'today\'s answer stands');
-  assert.equal(r.book.pixelWanted(401, 200), false);
-  assert.deepEqual((await r.book.askPixels([[400, 200], [401, 200]])).map((p) => [p.x, p.y]), [[400, 200]], 'only yesterday\'s is asked, and it stands again (GROUND-MIDNIGHT)');
+  assert.equal(r.book.dungeon(4000), null, 'turned: yesterday\'s word is no word');
   assert.equal(r.book.dungeonWanted(4000), true);
-  assert.equal(await r.book.askDungeon(4000), true, 'the dungeon too');
-  assert.equal(r.asks.pixels, 5);
+  assert.equal(r.book.dungeonWanted(4001), false, 'today\'s answer stands');
+  assert.equal(await r.book.askDungeon(4000), true, 'asked again, and it stands again (GROUND-MIDNIGHT)');
+  assert.equal(r.asks.pixels, 3);
   r.clock.ms = MIDNIGHT + DAY_MS - 1;
-  assert.deepEqual(await r.book.askPixels([[400, 200], [401, 200]]), []);
   assert.equal(await r.book.askDungeon(4000), false);
-  assert.equal(r.asks.pixels, 5, 'held the whole day');
+  assert.equal(await r.book.askDungeon(4001), false);
+  assert.equal(r.asks.pixels, 3, 'held the whole day');
 });
 
 test('DAY-TURN the burst: two hundred pages that read their state before midnight ask again spread over the ten minutes past it, at most a tenth of them in any minute and none past the span; with no moment every one asks in the first minute (mutants: the host\'s moment unread)', async () => {

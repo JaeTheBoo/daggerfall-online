@@ -15,6 +15,7 @@ import { GUILD_FOUND_RENOWN } from '../../src/net/guild/guildLaw.js';
 import { seatWeekStartMs } from '../../src/net/townSeatLaw.js';
 import { settleChaptersDue, CHAPTER_TURNING_GRACE_S } from '../../server-account/src/npcChapters.js';
 import { standService, T0, confirmChapters } from '../accountDb.mjs';
+import { judgeBound, landJudge } from '../fakeJudge.mjs';
 import { seatRealm } from '../realmSeat.mjs';
 import { herbPatches, nodeKey } from '../../src/net/nodeLaw.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
@@ -228,7 +229,7 @@ test('CHAP7a the board: each chapter\'s patron this Season, to every reader; the
   const noon = secondAt(utcDay(NOW) * DAY + 3600, 12);
   t.mock.method(Date, 'now', () => noon * 1000);
   const week = meritWeekOf(noon);
-  const s = await standService({ CHAPTERS_OPEN: 'on', PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', SEASON_ZERO_WEEK: String(week - 5) });
+  const s = await standService({ ...judgeBound(landJudge({ [ANTICLERE]: [231] })), CHAPTERS_OPEN: 'on', PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', SEASON_ZERO_WEEK: String(week - 5) });
   const raw = s.env.DB._raw;
   const age = (who, days) => raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(noon - days * DAY, who.id);
   for (let i = 0; i < 3; i++) {

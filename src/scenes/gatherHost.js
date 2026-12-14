@@ -79,6 +79,9 @@ import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first tou
 import { createGatherEar } from '../systems/gatherSounds.js';   // GATHER-FEEL: the gathering's ear
 import { gatherBlowFeel, landedBlow, chunksFor, shedChunks, stepChunk, chunkSink, chunkBox, VEIN_CHUNKS } from '../systems/gatherBlow.js';   // GATHER-FEEL II: what a landed blow does besides its sound
 import { setBatchCrack, crackSeedOf } from '../systems/veinCrack.js';   // VEIN-CRACKS: a worked vein's cracks, on its own batch
+import { spawnsTold, spawnRollAt, onSpawnsChanged, askSpawnsAgain, spawnVoucherFor } from '../systems/spawnHome.js';   // the character's own nodes, as its home rolls them
+import { rollStartMs } from '../net/regionalVersions.js';
+import { REGIONAL_DEFAULTS } from '../net/regionalNodes.js';
 import { createGatherPose } from '../net/peer/peerGather.js';   // PEER-ACTS: the act and its beats, on the pose the others draw
 
 /** A node answers E within DFU's activation distance, and within this many degrees of the look. */
@@ -130,19 +133,19 @@ export const ACT_OWNS_LOOK = Object.freeze({ key: null, distance: 0, reach: 0 })
  *  wider one a kind names for the player (`markReach` - AUDIT MINE-PERKS: a Prospector's 500 m alone walks further; a
  *  512 m walk for everyone was nine stood pixels' nodes asked a frame from a pixel's middle, where 256 is one). */
 export const MARK_WALK_M = 256;
-/** MINE-PERKS (Professions-Arc 43): the Overworld marks the nearest this many nodes a kind names on their own
- *  (`overworldOne` - a Prospector's veins), beside the GROUP_MAX groups and never in their count. */
-export const OW_ONE_MAX = 24;
+/** The Overworld marks the nearest this many nodes of each profession on their own (`overworldOne`: a vein, a tree, an
+ *  herb patch), beside the GROUP_MAX groups and never in their count. */
+export const OW_ONE_EACH = 8;
 /** AUDIT NODE-MARKS (the independent pass): a place is any three numbers - the player's feet are the motor's
  *  Float32Array (player/motor.js), which `Array.isArray` refuses, and every mark was refused with them. */
 const isVec3 = (v) => v != null && typeof v === 'object' && v.length >= 3;
 
 /** NODE-OUTLINE: a node's pictures in `m` (its key's list, made the first time). */
 const pictureOf = (m, key) => { let l = m.get(key); if (!l) m.set(key, (l = [])); return l; };
-/** AUDIT TESA II J5: A PIXEL'S GROUND AS THE GATHERING READS IT - `info` (the host's climate and region) with its jungle's
- *  word where it stands past the Bay in a jungle zone (world/tamriel/tamrielBiomes.js `jungle`): the service holds no trace
- *  to read the zones by, so the word is witnessed with the ground (net/nodeLaw.js pixelReport, jungleWoods) and the
- *  jungle's trees stand on confirmed ground. Null in, null out. @param {any} info @param {number} px @param {number} py */
+/** A PIXEL'S GROUND AS THE GATHERING READS IT - `info` (the host's climate and region) with its jungle's word where it
+ *  stands past the Bay in a jungle zone (world/tamriel/tamrielBiomes.js `jungle`): a harvest carries the word, and the
+ *  game server's reading of the pixel must agree (net/nodeLaw.js jungleWoods). Null in, null out.
+ *  @param {any} info @param {number} px @param {number} py */
 export function withJungleWord(info, px, py) {
   if (!info) return info;
   return tamrielBiomeAt(px, py)?.jungle === true ? { ...info, jungle: true } : info;   // a Bay pixel is no zone's
@@ -288,9 +291,9 @@ export function aimAt(eyePos, at, view) {
  *   one, each chunk lying where it comes down (`entry` the node's pixel's)
  * @property {string} [goneSound] GATHER-FEEL: what the ear hears as a node of it goes (systems/gatherSounds.js
  *   GATHER_SAY) - a tree's fall, a vein's rubble; none where the act's own end says it (a herb pulled)
- * @property {(node: any, ctx: { specs: (profession: string) => any }) => (string|null)} [overworldOne] MINE-PERKS: a node
- *   the Overworld marks on its own, named by the words this answers (a Prospector's vein, "Silver Vein"), not in its
- *   profession's group; null where it rides the group
+ * @property {(node: any, ctx: { specs: (profession: string) => any }) => (string|null)} [overworldOne] the words a node
+ *   of it wears as a mark of its own on the Overworld ("Silver Vein", "Oak Tree"), out of its profession's group; a kind
+ *   with none (Fishing's schools, all one water) rides the group
  * @property {(ctx: { specs: (profession: string) => any }) => ({ walk: number, max: number }|null)} [markReach] AUDIT
  *   MINE-PERKS: a wider reach this kind's marks need for the player - the stood pixels walked (`walk`, past MARK_WALK_M)
  *   and the compass's count (`max`, past NODE_MARK_MAX) - a Prospector's; null for none
@@ -337,7 +340,7 @@ export function createGatherHost(deps) {
   let day = utcDayOfMs(deps.nowMs());
   let target = null;          // { node, px, py, info, world }
   let act = null;             // { act, node, harvest, tool, profession, label, px, py, info, world, hand }
-  let refreshAt = 0, pixelsAt = 0;
+  let refreshAt = 0, dungeonAt = 0;
   let storesSaid = false;     // GATHER-SAID: storesWhereLine said this session
   let overSaidAt = -Infinity;   // AUDIT PACK-OVER C: when the over-weight line was last said
   let passedOn = '';          // VEIN-NEED: what the node the last press passed on needs, until the host hands it back
@@ -589,15 +592,19 @@ export function createGatherHost(deps) {
     standGen.set(key, gen);
     const info = book.state.open === true ? withJungleWord(deps.pixelInfo(entry.px, entry.py), entry.px, entry.py) : null;   // AUDIT TESA II J5
     const rec = { entry, info, nodes: /** @type {any[]} */ ([]), batches: /** @type {any[]} */ ([]), pictures: /** @type {Map<string, any[]>} */ (new Map()) };   // NODE-OUTLINE: each node's flats, by its key
-    // AUDIT 30 A7: a pixel that stands no nodes - the switch shut, no ground to read, the witnesses' other word - stands
-    // its forest whole: the day's turn under a shut switch left yesterday's felled tree sunk, and its herbs standing
+    // AUDIT 30 A7: a pixel that stands no nodes - the switch shut, no ground to read - stands its forest whole: the
+    // day's turn under a shut switch left yesterday's felled tree sunk, and its herbs standing
     const bare = () => { unstand(entry); stood.set(key, rec); for (const k of kinds) k.stood?.(entry, []); };
     if (!info) { bare(); return; }
-    const fact = book.pixel(entry.px, entry.py);
-    const confirmed = fact?.state === 'confirmed' || fact?.state === 'disputed';
-    // a pixel the witnesses confirmed as something else stands nothing: nothing here could be gathered
-    if (confirmed && (fact.climate !== info.climate || fact.region !== info.region || (fact.jungle === true) !== (info.jungle === true))) { bare(); return; }
-    const ctx = { entry, px: entry.px, py: entry.py, day, info, confirmed, specs, book, near: nearRocks(entry) };   // ROCK-NEAR
+    // a home that tells its character's own nodes stands a pixel's herbs, veins, boulders and trees from its roll of the
+    // day, and none (`seed` null) where it rolled none; its fishing schools and Motherlodes stand all the same
+    const roll = spawnsTold() ? spawnRollAt(entry.px, entry.py) : null;
+    const todays = roll?.d === day ? roll : null;
+    const rolled = !spawnsTold() ? { seed: day } : todays ? { seed: todays.seed, w: todays.w } : { seed: null };
+    // by the regional tables in force when the roll's half hour began; a book that keeps no versions, the code's own
+    const tables = book.regional ? book.regional.tablesAt(rollStartMs(day, rolled.w)) : REGIONAL_DEFAULTS;
+    // the game server reads every pixel's ground, so each one stands its whole law (net/nodeLaw.js)
+    const ctx = { entry, px: entry.px, py: entry.py, day, ...rolled, tables, info, confirmed: true, specs, book, near: nearRocks(entry) };   // ROCK-NEAR
     rec.nodes = kinds.flatMap((k) => k.nodesOf(ctx).map((n) => ({ ...n, kind: k.id })));
     // SETTLE-STAND (FIELD BUGS 2026-10-01): a node of the ground on a settlement's ground is never worked there - its act
     // refuses it, and SETTLE-SAID's prompt said why - so it stands nowhere: no picture, no glow, no compass mark
@@ -651,8 +658,7 @@ export function createGatherHost(deps) {
     }
   }
   /** PROF2: A DUNGEON'S NODES stood - its veins on its walls, the flats through its own doors; stood again at the day's
-   *  turn, the state's read, the witnesses' word and a vein taken. A dungeon the witnesses confirmed as something else
-   *  stands nothing. */
+   *  turn, the ground's read and a vein taken. A dungeon the judge reads as something else stands nothing. */
   async function standDungeon() {
     const d = dungeon;
     if (!d || d.id === null) return;   // AUDIT 32 H2: a dungeon with no identity stands no veins
@@ -664,7 +670,7 @@ export function createGatherHost(deps) {
     d.pictures = new Map();   // NODE-OUTLINE: each deep vein's own batches
     if (book.state.open !== true) return;
     const fact = book.dungeon(d.id);
-    const confirmed = fact?.state === 'confirmed' || fact?.state === 'disputed';
+    const confirmed = fact?.state === 'confirmed';
     if (confirmed && (fact.climate !== d.info.climate || fact.region !== d.info.region)) return;
     const ctx = { dungeon: d.id, day, info: d.info, confirmed, specs, book, wall: d.wall };
     const nodes = kinds.flatMap((k) => (k.dungeonNodesOf?.(ctx) ?? []).map((n) => ({ ...n, kind: k.id })));
@@ -686,6 +692,13 @@ export function createGatherHost(deps) {
   /** Every built pixel stood again - the day's turn, the state first read (a pixel built before it stood nothing). */
   const restandAll = () => { for (const entry of deps.built().values()) stand(entry); standDungeon(); };
   const restandAt = (px, py) => { const s = stood.get(pixelKey(px, py)); if (s) stand(s.entry); };
+  // the pixels whose roll the home told anew stand again, every built one when the home first tells its rolls
+  const unhearSpawns = onSpawnsChanged((pixels) => {
+    if (pixels.includes('*')) { for (const entry of deps.built().values()) stand(entry); return; }
+    for (const key of pixels) { const entry = deps.built().get(key); if (entry) stand(entry); }
+  });
+  // every pixel stands again when the regional tables' versions change
+  const unhearTables = book.regional?.onChanged(restandAll) ?? (() => {});
   /** A node's place stood again: its pixel's, or the dungeon's. */
   const restandOf = (a) => (a.dungeon ? standDungeon() : restandAt(a.px, a.py));
   /** AUDIT 29 C4: the same, by the node's key alone (a kept harvest answered through the pump). */
@@ -796,7 +809,7 @@ export function createGatherHost(deps) {
    *  holds it, as a tool's Use does (TOUCH-HOLD) - the kind's start reads it beside `tool`. */
   const ctxFor = (t, tool = null, byPress = false) => ({ entity: deps.entity(), info: t.info, book, rank, specs, keyLabel: deps.keyLabel, pitch: t.pitch ?? null, tool, byPress });
   /** REFUSALS-LEARNED (AUDIT 2026-10-01 part four): A PLAN THE SERVICE HAS REFUSED TODAY IS NO READY PLAN - the account's
-   *  veins in dungeons nobody has vouched for: a count the state does not carry, so the book keeps what the refusal said
+   *  veins in dungeons the server cannot confirm: a count the state does not carry, so the book keeps what the refusal said
    *  (net/profBook.js `closed`) and the prompt says it, never an act played and a tool worn for the same refusal again.
    *  CAP-OFF: the account's day in a craft closes nothing - there is none. */
   function planFor(t, tool = null) {
@@ -810,7 +823,7 @@ export function createGatherHost(deps) {
     if (!plan?.ready || typeof book.closed !== 'function') return plan;
     if (t.node.what === 'dvein' && book.closed('deep')) {
       const fact = t.dungeon && dungeon ? book.dungeon(dungeon.id) : null;
-      if (fact?.state !== 'confirmed' && fact?.state !== 'disputed') return { ...plan, ready: false, rest: `${DEEP_UNCONFIRMED_PER_DAY} veins today in dungeons nobody has vouched for` };
+      if (fact?.state !== 'confirmed') return { ...plan, ready: false, rest: `${DEEP_UNCONFIRMED_PER_DAY} veins today in dungeons the server cannot confirm` };
     }
     return plan;
   }
@@ -847,6 +860,7 @@ export function createGatherHost(deps) {
     if (!a) return false;
     if (a.refused) { hud.toast(a.refused); return false; }
     act = { ...a, node: t.node, px: t.px, py: t.py, dungeon: t.dungeon, interior: !!t.interior, loose: !!t.loose, info: t.info, world: t.world };
+    askVoucher(act);
     follow = null;   // GATHER-FEEL: the new act's tool is the hand's now (AUDIT GATHER-FEEL LANDING: a last swing still running lands all the same - `swings`)
     // VEIN-CRACKS: a cracking node worked - its flats stood apart, before its first blow lands (a dungeon's are already)
     if (k.cracks && !act.loose) { worked = t.node.key; if (!act.dungeon) restandAt(t.px, t.py); }
@@ -854,6 +868,15 @@ export function createGatherHost(deps) {
     chipProfession = a.profession;
     chipLeft = CHIP_S;
     return true;
+  }
+  /** The home's voucher for the roll act `a`'s node stands on, asked as the act starts and kept on it for its harvest.
+   *  A node of the day's own nodes, or of a roll the home no longer tells, asks none. @param {any} a */
+  function askVoucher(a) {
+    const n = parseNodeKey(a.node?.key);
+    if (n?.w === undefined) return;
+    const roll = spawnRollAt(n.x, n.y);
+    if (!roll || roll.d !== n.day || roll.w !== n.w) return;
+    spawnVoucherFor(roll, deps.nowMs()).then((v) => { if (v) a.voucher = v; }, () => {});
   }
   /** HERB-CURSOR: the mouse as the act playing needs it (actPointer) - asked as an act starts, let go as it ends,
    *  however it ends (its end, Escape, walking off, a window over it, the dungeon left, the professions shut, `dispose`):
@@ -884,11 +907,12 @@ export function createGatherHost(deps) {
     const before = rank(a.profession);
     book.harvest({
       node: a.node.key, kind: a.harvest, climate: a.info?.climate ?? null, region: a.info?.region ?? null, act: report,   // PROF7: a body names no ground
-      ...(a.info?.jungle === true ? { jungle: true } : {}),   // AUDIT TESA II J5: the jungle's word, witnessed with the ground
+      ...(a.info?.jungle === true ? { jungle: true } : {}),   // AUDIT TESA II J5: the jungle's word, which the game server's reading must agree with
       at: Math.floor(deps.nowMs() / 1000), ...((typeof a.ask === 'function' ? a.ask() : a.ask) ?? {}),   // AUDIT SILVER-WAYS D5: a kind's ask may be asked at the act's end
       // AUDIT BAG1 B4: the material the act's goods are, where the kind knows it - the book reads what the bag and the pack
       // hold of it (`held`); no kind named one, and no carried harvest ever cut the count to the pack
       ...(actMaterial(a) ? { material: actMaterial(a) } : {}),
+      ...(typeof a.voucher === 'string' ? { v: a.voucher } : {}),   // the home's word that the character stood by the node's roll
     }).then((r) => answered(a, r, before), () => {});
     // GATHER-SPEED (2026-10-11, Mac: "look at gathering minigame performance and how the server affects it/slows down"):
     // THE NODE GOES WITH THE ACT. The book counts the harvest from the ask (net/profBook.js `gone`: taken, or being
@@ -1241,6 +1265,7 @@ export function createGatherHost(deps) {
       if (act?.node?.what === 'motherlode' && !(now / 1000 < (act.node.lode?.closesAt ?? Infinity))) goneAct();
       if (d !== day) {
         day = d;
+        askSpawnsAgain();   // the rolls of the old day lapse: the home rolls the pixels in reach anew
         // AUDIT GATHER F5 (Professions-Arc section 55): an act on yesterday's node ends at the turn, nothing asked or worn -
         // played to its end it wore the tool, then the service refused it (`prof-day`). A body lapses and a cast re-keys of
         // their own (huntHost, fishHost); a patch, a vein, a boulder, a tree and a dungeon's vein did not
@@ -1251,7 +1276,7 @@ export function createGatherHost(deps) {
       // SEASONAL-EYE (AUDIT 2026-10-01 part four): a spec chosen mid-session that changes what STANDS - Herbalism 100's
       // Seasonal Eye, the herbs out of season - stands the pixels again; the patches waited for the next state read or the
       // day's turn, and named another herb than the service rolled
-      // MINE-PERKS: and Mining 100's Surveyor, whose veins on ground not witnessed stand their climate's whole table
+      // MINE-PERKS: and Mining 100's Surveyor, whose veins on unconfirmed ground stand their climate's whole table
       const eye = book.state.open === true ? `${specs('herbalism')[100] ?? ''}|${specs('mining')[100] ?? ''}` : standSpecs;
       if (eye !== standSpecs) { if (standSpecs !== undefined) restandAll(); standSpecs = eye; }
       if (bursts.length) stepBursts(dt);   // VEIN-CRACKS: the chunks fly, fall, lie and sink away - AUDIT GATHER-FEEL V2: shut or open (a vein's own answer can shut the professions: its chunks hung in the air, drawn, till the page went)
@@ -1264,12 +1289,9 @@ export function createGatherHost(deps) {
         syncPointer();   // HERB-CURSOR
         hud.setPrompt(null); hud.setMeter(null); hud.setChip(null); hud.frame(dt); return;
       }
-      // the streamed pixels' witnessed states - a pixel that changed stands again
-      const want = now >= pixelsAt ? [...stood.values()].map((s) => [s.entry.px, s.entry.py]).filter(([x, y]) => (book.pixelWanted ? book.pixelWanted(x, y) : !book.pixel(x, y))) : [];   // GROUND-STALE: and one a harvest answered on
-      if (want.length) pixelsAt = now + 5_000;
-      if (want.length) book.askPixels(want).then((changed) => { for (const c of changed ?? []) restandAt(c.x, c.y); }, () => {});
-      else if (dungeon && dungeon.id !== null && now >= pixelsAt && (book.dungeonWanted ? book.dungeonWanted(dungeon.id) : !book.dungeon(dungeon.id))) {   // PROF2: the dungeon's witnessed state; GROUND-STALE: and again after a harvest answered in it
-        pixelsAt = now + 5_000;
+      // the dungeon's ground, as the judge reads it - a dungeon whose ground changed stands again
+      if (dungeon && dungeon.id !== null && now >= dungeonAt && (book.dungeonWanted ? book.dungeonWanted(dungeon.id) : !book.dungeon(dungeon.id))) {   // and again after a harvest marked it stale
+        dungeonAt = now + 5_000;
         const d = dungeon;
         book.askDungeon(d.id).then((changed) => { if (changed && dungeon === d) standDungeon(); }, () => {});
       }
@@ -1342,12 +1364,6 @@ export function createGatherHost(deps) {
     /** For the pins and the compass: what stands, and the target. */
     get target() { return target; },
     nodesOf: (px, py) => stood.get(pixelKey(px, py))?.nodes ?? [],
-    /** ORE-MAP: the witnesses asked after pixels another reader wants (the held map's ore card - ui/oreMapTip.js) through
-     *  the one book, and any of them this host stands stood again on the answer, as its own ask in tick() does - a pixel
-     *  the book heard first for the map would otherwise never be wanted by that ask, and stand on yesterday's word. */
-    askPixels(list) {
-      return book.askPixels(list).then((changed) => { for (const c of changed ?? []) restandAt(c.x, c.y); return changed; });
-    },
     /** Every stood node of a kind, with its world place (the Prospector's compass - PROF0 3.3).
      *  @param {string} kindId @param {(n: any) => boolean} [pred] */
     stoodOf(kindId, pred = () => true, near = null) {
@@ -1418,9 +1434,9 @@ export function createGatherHost(deps) {
      * (NODE-MARKS' own test: not worked today), as one mark at their middle with their count: `{ key, at, label, kind:
      * 'gather <profession>', color }` - the travel view's own mark shape. Within GROUP_M of `pos`, the nearest
      * GROUP_MAX; read again at most every GROUP_REFRESH_MS (the view asks every frame), and none with the professions
-     * shut or underground. Hunting's bodies are no group (they lie where they fell, nearby alone). MINE-PERKS: a node its
-     * kind names on its own (`overworldOne` - a Prospector's vein) is a mark of its own, its words the kind's, the nearest
-     * OW_ONE_MAX after the groups.
+     * shut or underground. Hunting's bodies are no group (they lie where they fell, nearby alone). A node its kind names
+     * on its own (`overworldOne`: a vein, a tree, an herb patch) is a mark of its own, its words the kind's, each
+     * profession's nearest OW_ONE_EACH after the groups.
      * @param {number[]} pos the player's feet, in the scene
      */
     overworldGroups(pos) {
@@ -1437,7 +1453,7 @@ export function createGatherHost(deps) {
             if (!g) byKey.set(key, g = { s, profession, nodes: [], x: 0, z: 0 });
             g.nodes.push(n); g.x += n.local[0]; g.z += n.local[2];
           };
-          const ones = [];   // MINE-PERKS: the nodes their kind marks on their own (a Prospector's veins)
+          const ones = [];   // the nodes their kinds mark on their own
           for (const s of nearPixels(pos, GROUP_M)) {
             for (const n of s.nodes) {
               const k = kindOf(n);
@@ -1453,13 +1469,16 @@ export function createGatherHost(deps) {
               join(s, n, profession);
             }
           }
-          // AUDIT MINE-PERKS (the cold pass, 1): the nearest OW_ONE_MAX within GROUP_M stand alone; every other rides its
-          // pixel's group again - they left it and were counted nowhere, and a Prospector's far mountains read as
-          // boulders alone ("Mining ×5" where everyone else's read "Mining ×17")
+          // each profession's nearest OW_ONE_EACH within GROUP_M stand alone, so a forest's trees never crowd out the
+          // veins; every other rides its pixel's group again, so a far pixel's count holds every node it stands
           ones.sort((a, b) => a.d - b.d || (a.mark.key < b.mark.key ? -1 : 1));
-          let kept = 0;
-          while (kept < ones.length && kept < OW_ONE_MAX && ones[kept].d <= GROUP_M) kept++;
-          for (const o of ones.splice(kept)) join(o.s, o.n, o.profession);
+          const aloneOf = new Map();   // profession -> how many of its nodes stand alone
+          const alone = [];
+          for (const one of ones) {
+            const kept = aloneOf.get(one.profession) ?? 0;
+            if (kept < OW_ONE_EACH && one.d <= GROUP_M) { aloneOf.set(one.profession, kept + 1); alone.push(one); }
+            else join(one.s, one.n, one.profession);
+          }
           const all = [];
           for (const [key, g] of byKey) {
             // AUDIT GATHER-OW: at the node nearest their middle, never the middle itself - two schools' middle was dry land,
@@ -1473,7 +1492,7 @@ export function createGatherHost(deps) {
             all.push({ d, s: g.s, local: at.local, mark: { key: `gather:${key}`, at: [0, 0, 0], label: groupLabel(g.profession, g.nodes.length), kind: `gather ${g.profession}`, color: nodeMarkCss(g.profession), dist: d / 1000 } });   // OW-NODE-KM: how far off, km - the Overworld's node reach reads it
           }
           all.sort((a, b) => a.d - b.d || (a.mark.key < b.mark.key ? -1 : 1));
-          groupsKept = [...all.slice(0, GROUP_MAX), ...ones.map((o) => ({ d: o.d, s: o.s, local: o.n.local, mark: o.mark }))];   // MINE-PERKS: the groups, then the singles
+          groupsKept = [...all.slice(0, GROUP_MAX), ...alone.map((o) => ({ d: o.d, s: o.s, local: o.n.local, mark: o.mark }))];   // the groups, then the singles
         }
       }
       // AUDIT GATHER-OW: placed on every call from its pixel's translation NOW - the floating origin moves the scene under
@@ -1488,6 +1507,6 @@ export function createGatherHost(deps) {
       return out;
     },
     /** The page's teardown. */
-    dispose() { this.leaveDungeon(); for (const s of stood.values()) unstand(s.entry); for (const bu of bursts) dropBurst(bu); bursts = []; cracks.clear(); crackBatches.clear(); worked = null; if (act) letGo(act); for (const sw of swings) letGo(sw); follow = null; swings = []; stood.clear(); standGen.clear(); act = null; syncPointer(); hud.dispose(); },   // GATHER-FEEL: the ear's beats, the hand and the landings let go; VEIN-CRACKS: the chunks, the cracks
+    dispose() { unhearSpawns(); unhearTables(); this.leaveDungeon(); for (const s of stood.values()) unstand(s.entry); for (const bu of bursts) dropBurst(bu); bursts = []; cracks.clear(); crackBatches.clear(); worked = null; if (act) letGo(act); for (const sw of swings) letGo(sw); follow = null; swings = []; stood.clear(); standGen.clear(); act = null; syncPointer(); hud.dispose(); },   // GATHER-FEEL: the ear's beats, the hand and the landings let go; VEIN-CRACKS: the chunks, the cracks
   };
 }

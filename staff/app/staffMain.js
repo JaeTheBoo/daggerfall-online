@@ -12,6 +12,7 @@ import { createSettlementsTab } from './settlementsTab.js';
 import { createItemTab } from './itemTab.js';
 import { createAuditTab } from './auditTab.js';
 import { createBestiaryTab } from './bestiaryTab.js';
+import { createGatherTablesTab } from './gatherTablesTab.js';
 import { createSettingsTab } from './settingsTab.js';
 import { createStaffDoor, discordReturnOf } from './staffDoor.js';
 import { signInLine } from './signInGate.js';
@@ -34,6 +35,7 @@ const TABS = [
   { key: 'create-item', words: 'Create Item', make: createItemTab },
   { key: 'audit', words: 'Audit log', make: createAuditTab },
   { key: 'bestiary', words: 'Bestiary', make: createBestiaryTab },
+  { key: 'gather-tables', words: 'Gathering', make: createGatherTablesTab },
   { key: 'settings', words: 'Settings', make: createSettingsTab },
 ];
 /** The metrics' refusals that still leave the staff tabs to try. */

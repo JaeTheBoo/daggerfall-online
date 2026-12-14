@@ -27,6 +27,7 @@ import { craftServed, craftPresses } from '../systems/item/craftAsk.js';
 import { setGainHome, goldPlaced, gainLeft } from '../systems/gainGate.js';
 import { setPackHome, packTold, packLeft, packChanged } from '../systems/packWatch.js';
 import { setLoiterHome, loiterLeft } from '../systems/loiterHome.js';
+import { setSpawnHome, spawnLeft } from '../systems/spawnHome.js';
 import { setSheetsServed } from '../systems/sheetServed.js';
 import { sheetTold } from '../systems/musicBox.js';
 import { setSheetHome, sheetLeft } from '../systems/sheetWatch.js';
@@ -155,6 +156,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
     setGainHome(null);
     setPackHome(null);
     setLoiterHome(null);
+    setSpawnHome(null);
     setSheetsServed(false);
     setSheetHome(null);
     setPortalHome(null);
@@ -205,6 +207,8 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   setGainHome(s, entity);
   setPackHome(s, entity);
   setLoiterHome(s);
+  // the character's own gathering nodes, rolled by its home and asked at once (spawnHome.js)
+  setSpawnHome(s);
   // the pieces worn and the effects on the character, told as the character's pace moves (sheetWatch.js)
   setSheetHome(s, entity);
   // a portal the character opens is told as it opens (portalSay.js)
@@ -226,7 +230,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   s.onServed = (/** @type {any} */ f) => { soulTold(f) || conjureTold(f, entity) || identifyTold(f) || sheetTold(f, entity); };
   // the watch and the gate end with their session, once its last save has gone
   const left = s.leave;
-  s.leave = (/** @type {any} */ a) => Promise.resolve(left.call(s, a)).finally(() => { gainLeft(s); packLeft(s); loiterLeft(s); sheetLeft(s); portalLeft(s); questLeft(s); stockLeft(s); deathHomeLeft(s); });
+  s.leave = (/** @type {any} */ a) => Promise.resolve(left.call(s, a)).finally(() => { gainLeft(s); packLeft(s); loiterLeft(s); spawnLeft(s); sheetLeft(s); portalLeft(s); questLeft(s); stockLeft(s); deathHomeLeft(s); });
   const leftSpoils = s.leave;
   s.leave = (/** @type {any} */ a) => Promise.resolve(leftSpoils.call(s, a)).finally(() => { spoilLeft(s); setSoulHome(false); });
   setPracticeHome(true);

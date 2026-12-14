@@ -3,13 +3,20 @@
 // settings. The bots' play itself runs against servers: `node tools/playFleet.mjs --local --bots 10`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { PERSONAS, CHEATS, planPeople, nextGoal, cheatOrder, seededRand, botSeed } from '../../tools/lib/playPersonas.mjs';
 import { journalSafe, answerVerdict, judgeRun, reportLines, readLogLine, spreadOfMs } from '../../tools/lib/playJudge.mjs';
 import { parsePlayArgs, BOTS_MOST, closedGoals, shareOf } from '../../tools/playFleet.mjs';
 import { BETA_SETTINGS, stackPorts, localToml } from '../../tools/lib/playStack.mjs';
+import { realmAccountToml, realmRelayToml } from '../../infra/realm/realmConfigs.mjs';
 import { pixelOfRoom, TOWNS, openCourt } from '../../tools/lib/playRoads.mjs';
 import { PLACES } from '../../tools/lib/playGoals.mjs';
 import { botName, BOT_NAME_PREFIX } from '../../tools/lib/playWire.mjs';
+import { rolledNodes, nextNodes, dayKeyOf, laterKeyOf, poseIn, GATHER_PLACES } from '../../tools/lib/playGather.mjs';
+import { REGIONAL_DEFAULTS } from '../../src/net/regionalNodes.js';
+import { herbKey } from '../../src/net/professionLaw.js';
+import { CLIMATES } from '../../src/formats/mapsTables.js';
+import { mapPixelOfWire } from '../../src/net/wire.js';
 
 test('every persona has goals the fleet can play, each first goal among them or played before them', () => {
   for (const [name, p] of Object.entries(PERSONAS)) {
@@ -155,9 +162,67 @@ test("the local stack: the beta's strict settings, and no live or beta address l
   const { text, left } = localToml(toml, { accounts: 'http://127.0.0.1:1', relay: 'http://127.0.0.1:2' });
   assert.equal(left, 0);
   assert.match(text, /a = "http:\/\/127\.0\.0\.1:1"/);
+  // the configs the stack stands from, as it writes them: the account service's names the beta's sign-in pages too
+  const at = { accounts: 'http://127.0.0.1:1', relay: 'http://127.0.0.1:2' };
+  const accountToml = realmAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'), {
+    signIn: 'on',
+    ownMode: BETA_SETTINGS.relay.OWN_MODE,
+    eventKills: BETA_SETTINGS.relay.EVENT_KILLS,
+  });
+  assert.match(accountToml, /beta\.daggerfalljs\.dev\/discord/, 'the sign-in page the rewrite must reach');
+  assert.equal(localToml(accountToml, at).left, 0, "the account service's config");
+  assert.equal(localToml(realmRelayToml(readFileSync('server/wrangler.toml', 'utf8'), 'key', { gsFoes: true }), at).left, 0, "the relay's config");
 });
 
 test("every bot's character carries the fleet's prefix", () => {
   assert.ok(botName(7, 'trader').startsWith(`${BOT_NAME_PREFIX} `));
   assert.notEqual(botName(7, 'trader'), botName(8, 'trader'));
+});
+
+test('the gatherer\'s knobs: the cheats a cheater tries, and the switch a local stack stands with', () => {
+  const only = parsePlayArgs(['--local', '--only', 'roll-no-voucher,day-node']);
+  assert.deepEqual(only.onlyCheats, ['roll-no-voucher', 'day-node']);
+  assert.equal(parsePlayArgs(['--local']).onlyCheats, null, 'every cheat when none is named');
+  assert.throws(() => parsePlayArgs(['--local', '--only', 'roll-no-voucher,fly']), /no cheat fly/);
+  assert.equal(parsePlayArgs(['--local', '--spawns', 'measure']).spawns, 'measure');
+  assert.throws(() => parsePlayArgs(['--local', '--spawns', 'loud']), /--spawns is/);
+  assert.ok(CHEATS.filter((cheat) => cheat.family === 'gather').length >= 5);
+});
+
+test('the gatherer stands a roll\'s nodes as the page does, in the Bay and past it, and works the kinds in turn', () => {
+  const grounds = [
+    { climate: CLIMATES.Mountain, region: 23, jungle: false },
+    { climate: CLIMATES.Mountain, region: 64, jungle: false },
+  ];
+  for (const ground of grounds) {
+    const roll = { x: ground.region === 23 ? 300 : -120, y: ground.region === 23 ? 200 : 640, d: 20_437, w: 9, seed: 123_456_789 };
+    const nodes = rolledNodes(roll, ground, REGIONAL_DEFAULTS, {});
+    const kinds = new Set(nodes.map((node) => node.key.split(':')[0]));
+    assert.deepEqual([...kinds].sort(), ['boulder', 'herb', 'tree', 'vein'], `region ${ground.region}`);
+    for (const node of nodes) {
+      const [, x, y, day, , w] = node.key.split(':').map(Number);
+      assert.deepEqual([x, y, day, w], [roll.x, roll.y, roll.d, roll.w], node.key);
+      assert.equal(node.tier, 1, 'a fresh character works the first tier alone');
+      if (node.harvest !== 'herbs') assert.equal(typeof node.material, 'string');
+      else {
+        assert.match(String(node.material), /^p[12]:\d+$/, 'an herb is named by its plant group');
+        assert.equal(node.material, herbKey(Number(String(node.material).split(':')[1]), ground.region), 'its region\'s group');
+      }
+    }
+    const firstFour = nextNodes(nodes, new Set(), 4);
+    assert.equal(new Set(firstFour.map((node) => node.harvest)).size, 4, 'one of each kind before a second');
+    const afterThose = nextNodes(nodes, new Set(firstFour.map((node) => node.key)), nodes.length);
+    assert.ok(afterThose.every((node) => !firstFour.includes(node)), 'a node taken is not worked again');
+  }
+});
+
+test('the gatherer\'s cheat keys and poses: the day\'s node, the next half hour\'s, and the pixel a pose stands in', () => {
+  assert.equal(dayKeyOf('vein:300:200:20437:3:47'), 'vein:300:200:20437:3');
+  assert.equal(laterKeyOf('vein:300:200:20437:3:47'), 'vein:300:200:20437:3:0', 'the half hour wraps at midnight');
+  assert.equal(laterKeyOf('herb:-120:640:20437:1:9'), 'herb:-120:640:20437:1:10');
+  for (const place of GATHER_PLACES) {
+    const pose = poseIn(place.px);
+    assert.deepEqual(mapPixelOfWire(pose.x, pose.z), [...place.px], place.name);
+  }
+  assert.ok(GATHER_PLACES.some((place) => place.px[1] < 0), 'a place past the Bay');
 });

@@ -13,7 +13,7 @@ import {
   professionOfFamily, specOk, SPECIALISATIONS, materialOf, TIER_VALUES,
 } from '../../src/net/professionLaw.js';
 import {
-  WOOD_TABLES, RARE_WOODS, RARE_WOOD_CHANCE, tree, trees, TREE_YIELD, treeYield, treeFinds, NODE_COUNTS, herbTier, regionWritTable,
+  WOOD_TABLES, tree, trees, TREE_YIELD, treeYield, treeFinds, NODE_COUNTS, herbTier, regionWritTable,
 } from '../../src/net/nodeLaw.js';
 import {
   CARPENTRY_RECIPES, SMITH_RECIPES, RECIPES, recipeById, recipeOpen, recipeInputs, takesHeartwood, takesQuality, qualitySteps,
@@ -22,7 +22,7 @@ import {
 } from '../../src/net/recipeLaw.js';
 import { mintProductRecord, readProductRecord } from '../../src/net/productRecord.js';
 import { decorItemOf } from '../../src/net/decorLaw.js';
-import { CLIMATES } from '../../src/formats/mapsTables.js';
+import { CLIMATES, regionOfTheatre } from '../../src/formats/mapsTables.js';
 import { SEASONS } from '../../src/systems/gameDate.js';
 
 test('PROF4 law: the woods (4.2) - Pine 1, Oak 2, Cherry 3, Teak 4, Mahogany 5, Ironwood and Ghostwood 6; logs 635-641 on Twigs\' picture, planks 645-651 on the Staff\'s dyed Iron, Charcoal 652, Resin 653 (Aloe\'s), Heartwood 654 (tier 4); the Stores know them, wood is Logging\'s', () => {
@@ -37,15 +37,14 @@ test('PROF4 law: the woods (4.2) - Pine 1, Oak 2, Cherry 3, Teak 4, Mahogany 5, 
   assert.deepEqual([BEAR_HIDE.key, BEAR_HIDE.templateIndex, BEAR_HIDE.tier, LINEN.key, LINEN.templateIndex, LINEN.tier], ['hide:bear', 657, 2, 'cloth:linen', 668, 1]);
 });
 
-test('PROF4 law: a pixel\'s trees - the climate\'s woods (the haunted wood Woodlands\' Oak and Cherry), tier by the weights, held to tier 2 on a pixel nobody confirmed (the Rainforest and Subtropical then stand none); the rare wood one in twenty, on confirmed ground only; the Desert none', () => {
+test('PROF4 law: a pixel\'s trees - the climate\'s woods (the haunted wood Woodlands\' Oak and Cherry), tier by the weights, held to tier 2 on a pixel nobody read (the Rainforest and Subtropical then stand none); the rare woods in their homes alone, on read ground only; the Desert none', () => {
   const C = CLIMATES;
   assert.deepEqual(Object.fromEntries(Object.entries(WOOD_TABLES).map(([k, v]) => [k, [...v]])), {
     [C.Woodlands]: ['log:oak', 'log:cherry'], [C.MountainWoods]: ['log:pine', 'log:oak'], [C.Mountain]: ['log:pine'],
-    [C.HauntedWoodlands]: ['log:oak', 'log:cherry'], [C.Swamp]: ['log:oak'], [C.Rainforest]: ['log:teak', 'log:mahogany'],
+    [C.HauntedWoodlands]: ['log:oak', 'log:cherry'], [C.Swamp]: ['log:oak'], [C.Rainforest]: ['log:teak'],
     [C.Subtropical]: ['log:cherry', 'log:teak'],
   });
-  assert.deepEqual({ ...RARE_WOODS }, { [C.Rainforest]: 'log:ironwood', [C.HauntedWoodlands]: 'log:ghostwood' });
-  assert.equal(RARE_WOOD_CHANCE, 1 / 20);
+  const VALENWOOD = regionOfTheatre(6), YKALON = 40, ANTICLERE = 21;   // Ironwood's and Ghostwood's homes, and neither's
   assert.equal(NODE_COUNTS[C.Desert].tree, 0);
   assert.equal(tree({ x: 400, y: 200, day: 20000, slot: 0, climate: C.Desert }), null);
   let seen = new Set(), rare = 0, n = 0;
@@ -54,12 +53,13 @@ test('PROF4 law: a pixel\'s trees - the climate\'s woods (the haunted wood Woodl
     // PINE-SHARE: Teak and Mahogany are past tier 2 - an unconfirmed Rainforest or Subtropical pixel stands only its Pine
     assert.ok(trees({ x, y: 200, day: 20000, climate: C.Rainforest, confirmed: false }).every((t) => t.material === 'log:pine'), 'Teak and Mahogany are past tier 2');
     assert.ok(trees({ x, y: 200, day: 20000, climate: C.Subtropical, confirmed: false }).every((t) => t.material === 'log:pine'));
-    for (const t of trees({ x, y: 200, day: 20000, climate: C.Rainforest, confirmed: true })) { n++; if (t.rare) { rare++; assert.deepEqual([t.material, t.tier], ['log:ironwood', 6]); } }
-    for (const t of trees({ x, y: 200, day: 20000, climate: C.HauntedWoodlands, confirmed: true })) if (t.rare) assert.equal(t.material, 'log:ghostwood');
-    assert.ok(!trees({ x, y: 200, day: 20000, climate: C.HauntedWoodlands, confirmed: false }).some((t) => t.rare), 'no rare wood unconfirmed');
+    for (const t of trees({ x, y: 200, day: 20000, climate: C.Rainforest, region: VALENWOOD, confirmed: true })) { n++; if (t.rare) { rare++; assert.deepEqual([t.material, t.tier], ['log:ironwood', 6]); } }
+    for (const t of trees({ x, y: 200, day: 20000, climate: C.HauntedWoodlands, region: YKALON, confirmed: true })) if (t.rare) assert.equal(t.material, 'log:ghostwood');
+    assert.ok(!trees({ x, y: 200, day: 20000, climate: C.HauntedWoodlands, region: YKALON, confirmed: false }).some((t) => t.rare), 'no rare wood unread');
+    assert.ok(!trees({ x, y: 200, day: 20000, climate: C.Rainforest, region: ANTICLERE, confirmed: true }).some((t) => t.rare), 'none away from its homes');
   }
   assert.deepEqual([...seen].sort(), ['log:oak:2', 'log:pine:1'], 'an unconfirmed Woodlands pixel: Oak (Cherry is tier 3), and PINE-SHARE\'s Pine');
-  assert.ok(rare > n * 0.02 && rare < n * 0.09, `about one in twenty (${rare} of ${n})`);
+  assert.ok(rare > n * 0.015 && rare < n * 0.04, `about one in forty at a main source (${rare} of ${n})`);
   assert.equal(trees({ x: 400, y: 200, day: 20000, climate: C.Woodlands }).length, NODE_COUNTS[C.Woodlands].tree);
   assert.equal(tree({ x: 400, y: 200, day: 20000, slot: NODE_COUNTS[C.Woodlands].tree, climate: C.Woodlands }), null, 'past the day\'s count');
   const conf = new Set();
@@ -169,9 +169,11 @@ test('PROF4 law: a crafted piece\'s record takes the workbench\'s recipes (arrow
   assert.equal(decorItemOf({ t: 225, pv: '0123456789abcdef', mk: 'x'.repeat(33) }), null);
   const woods = regionWritTable(17, [{ climate: CLIMATES.Woodlands, confirmed: false }], SEASONS.Summer).map((m) => m.material).filter((k) => k.startsWith('log:'));
   assert.deepEqual(woods, ['log:oak', 'log:pine'], 'an unconfirmed Woodlands pixel: its Oak, and PINE-SHARE\'s Pine');
-  const haunted = (confirmed) => regionWritTable(17, [{ climate: CLIMATES.HauntedWoodlands, confirmed }], SEASONS.Summer).map((m) => m.material).filter((k) => k.startsWith('log:'));
-  assert.deepEqual([haunted(false).includes('log:ghostwood'), haunted(true).includes('log:ghostwood')], [false, true], 'the rare wood is confirmed ground\'s alone');
-  const conf = regionWritTable(17, [{ climate: CLIMATES.Rainforest, confirmed: true }], SEASONS.Summer).map((m) => m.material).filter((k) => k.startsWith('log:') || k.startsWith('plank:') || k.startsWith('wood:'));
-  assert.deepEqual(conf, ['log:ironwood', 'log:mahogany', 'log:pine', 'log:teak'], 'confirmed: its woods, its rare wood and PINE-SHARE\'s Pine - never a plank, Charcoal, Resin or Heartwood');
+  const YKALON = 40, ELSWEYR = regionOfTheatre(7);
+  const haunted = (confirmed) => regionWritTable(YKALON, [{ climate: CLIMATES.HauntedWoodlands, confirmed }], SEASONS.Summer).map((m) => m.material).filter((k) => k.startsWith('log:'));
+  assert.deepEqual([haunted(false).includes('log:ghostwood'), haunted(true).includes('log:ghostwood')], [false, true], 'the rare wood is read ground\'s alone');
+  const conf = regionWritTable(ELSWEYR, [{ climate: CLIMATES.Rainforest, confirmed: true }], SEASONS.Summer).map((m) => m.material).filter((k) => k.startsWith('log:') || k.startsWith('plank:') || k.startsWith('wood:'));
+  assert.deepEqual(conf, ['log:ironwood', 'log:mahogany', 'log:pine', 'log:teak'], 'read Elsweyr: its wood, its rare woods and PINE-SHARE\'s Pine - never a plank, Charcoal, Resin or Heartwood');
+  assert.ok(!regionWritTable(17, [{ climate: CLIMATES.Rainforest, confirmed: true }], SEASONS.Summer).some((m) => m.material === 'log:ironwood' || m.material === 'log:mahogany'), 'Daggerfall is home to neither');
   assert.deepEqual(regionWritTable(17, [{ climate: CLIMATES.Desert, confirmed: true }], SEASONS.Summer).filter((m) => m.material.startsWith('log:')), [], 'the Desert grows no tree');
 });
