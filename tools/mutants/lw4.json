@@ -47,8 +47,8 @@
   {
     "name": "LW4-life-windowed",
     "file": "src/systems/livingWorld/lives.js",
-    "old": "  for (let j = k - 1; j >= 0; j--)",
-    "new": "  for (let j = k - 1; j >= Math.max(0, k - 40); j--)",
+    "old": "    for (let j = k - 1; j >= 0; j--) if (countedAt(j)) return j;",
+    "new": "    for (let j = k - 1; j >= Math.max(0, k - 40); j--) if (countedAt(j)) return j;",
     "tests": [
       "test/systems/livingWorld/lw4_trouble.test.js"
     ]
