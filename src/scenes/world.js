@@ -2637,10 +2637,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // U31 / THE CLASSIC START (and EE13's random spawn, and the named start) - HOST-SPLIT: scenes/bootStartHost.js.
   // BAY-LEFT-B: a start past the Bay (a family's seat there) stands the world on the Bay, then moves to it once its land
   // stands (`farStart`, which a birth waits on) - as a save made past the Bay loads
-  const { startLoc, farStart } = createBootStart({ locationIndex, locationName, maps, params, regionName, _teleportToPixel, worldPlaces, _worldReady,
-    get arenaTraced() { return arenaTraced; }, get townTalk() { return townTalk; } });
-  const startPixel = longitudeLatitudeToMapPixel(
-    startLoc.mapTableData.longitude, startLoc.mapTableData.latitude);
+  const { startLoc, startPixel, farStart } = createBootStart({ locationIndex, locationName, maps, params, regionName, _teleportToPixel, worldPlaces, _worldReady, bootSnap,
+    get arenaTraced() { return arenaTraced; }, get townTalk() { return townTalk; } });   // an online load stands on its save's pixel (startLoc null in the wild)
   // BOOT-OVERLAP: THE TOWNS THE BOOT WAITS ON AS IT BUILDS THEM - the start's (the first build) and a realm save's own
   // place (the load's arrival) - each waited on up to HOME_LOOK_BUILD_WAIT_MS at its build, one after the other (1.4 s and
   // 0.7 s of nothing but the network). Asked now, both at once, as the realm's character the save is (`characterId`, the
@@ -15793,7 +15791,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // gives it - and a held frame is DFU's paused InputManager, which
   // DROPS the edge rather than banking it for whenever the video ends.
   const latch = { edge: keyEdges() };   // audit 16f: jump is HELD since P14 - the latch slot was dead
-  if (playerPixel.location) {
+  if (playerPixel.location && startLoc) {
     const tilePos = getLocationTerrainTileOrigin(startLoc);
     const extentZ = startLoc.exterior.exteriorData.height * RMB_SIDE;
     // Clamp inside the start pixel - the streaming state derives the

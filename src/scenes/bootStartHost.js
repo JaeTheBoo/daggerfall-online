@@ -18,6 +18,7 @@
 // Where no way stands they are born where the world stood, and it is said.
 import { getInt } from '../systems/settings/settings.js'; // U31: StartCellX/Y + StartInDungeon, the classic start's own three keys
 import { REGION_NAMES, isProvinceRegion } from '../formats/mapsTables.js';
+import { longitudeLatitudeToMapPixel } from '../formats/mapsFile.js';
 import { inBay } from '../world/tamriel/tamrielFrame.js';
 import { BAY_THEATRE } from '../world/worldWide/worldGrid.js';
 import { countryPixelOfId } from '../world/tamrielCountry.js';
@@ -81,9 +82,54 @@ const wait = (/** @type {number} */ ms) =>
     setTimeout(r, ms);
   });
 
-/** @param {any} host */
+/**
+ * The map pixel an online load stands its world on first: the save's own, so the boot builds the place the player
+ * returns to and not the classic start's. Null when the boot keeps its own start: offline, no save, a save underground,
+ * or a place past the Bay, whose land stands only once its trace has landed.
+ * @param {{ has: (key: string) => boolean }} params the boot's address
+ * @param {any} save the save the boot loads (systems/save/save.js), or null
+ * @returns {{ x: number, y: number } | null}
+ */
+export function savedStartPixelOf(params, save) {
+  // Online the relay's clock runs the world, so the place built now stands in the hour the load restores. Offline the
+  // load sets the save's own clock, and a place built before it would have its snow worked out twice.
+  if (!params.has('online') || !params.has('load') || save?.locationKey !== 'world') return null;
+  const x = save.world?.pixel?.x;
+  const y = save.world?.pixel?.y;
+  if (!Number.isInteger(x) || !Number.isInteger(y)) return null;
+  return inBay(x, y) ? { x, y } : null;
+}
+
+/** The map pixel of a start location, or null for one with no map table. @param {any} location */
+const startPixelOf = (location) =>
+  location?.mapTableData
+    ? longitudeLatitudeToMapPixel(location.mapTableData.longitude, location.mapTableData.latitude)
+    : null;
+
+/**
+ * The boot's start: the place the world stands on first (`startLoc`, null for an online load saved in the wild), its
+ * map pixel (`startPixel`), and the move to a start past the Bay once the world stands (`farStart`).
+ * @param {any} host the world host's names (see this file's head), with `bootSnap`, the save the boot loads
+ * @returns {{ startLoc: any, startPixel: { x: number, y: number } | null, farStart: Promise<{ x: number, y: number } | null> }}
+ */
 export function createBootStart(host) {
-  const { locationIndex, locationName, maps, params, regionName, _teleportToPixel, worldPlaces, _worldReady } = host;
+  const {
+    bootSnap,
+    locationIndex,
+    locationName,
+    maps,
+    params,
+    regionName,
+    _teleportToPixel,
+    worldPlaces,
+    _worldReady,
+  } = host;
+  const savedPixel = savedStartPixelOf(params, bootSnap?.() ?? null);
+  if (savedPixel) {
+    // A save in the wild has no place in the index: the world stands on its pixel all the same.
+    const savedPlace = locationIndex.get(`${savedPixel.x},${savedPixel.y}`) ?? null;
+    return { startLoc: savedPlace, startPixel: savedPixel, farStart: Promise.resolve(null) };
+  }
   // U31 / THE CLASSIC START. StartGameBehaviour (:371-401) does not
   // resolve the start by NAME - it reads a map pixel out of settings
   // (StartCellX/StartCellY, 109/158 = Privateer's Hold) and asks the
@@ -153,5 +199,5 @@ export function createBootStart(host) {
   }
   // a load's own place is the save's (the load teleports there), never the address's
   const farStart = far && !params.has('load') && !params.has('classicload') ? reach(far) : Promise.resolve(null);
-  return { startLoc, farStart };
+  return { startLoc, startPixel: startPixelOf(startLoc), farStart };
 }
