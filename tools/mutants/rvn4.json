@@ -321,8 +321,8 @@
   {
     "name": "RVN4-the-street-roar-touchable",
     "file": "src/scenes/exteriorFoes.js",
-    "old": "    if (f.yielded || f.executing || f.sparing || f.leaving || f.roaring) return;",
-    "new": "    if (f.yielded || f.executing || f.sparing || f.leaving) return;",
+    "old": "    if (f.yielded || f.executing || f.sparing || f.leaving || f.roaring || refusesInstantDeath(",
+    "new": "    if (f.yielded || f.executing || f.sparing || f.leaving || refusesInstantDeath(",
     "tests": [
       "test/systems/revenant/rvn4_stand.test.js"
     ]
@@ -386,8 +386,8 @@
   {
     "name": "RVN4-the-dungeon-roar-touchable",
     "file": "src/scenes/dungeonContext.js",
-    "old": "    if (foe.yielded || foe.executing || foe.sparing || foe.leaving || foe.roaring) return;",
-    "new": "    if (foe.yielded || foe.executing || foe.sparing || foe.leaving) return;",
+    "old": "    if (foe.yielded || foe.executing || foe.sparing || foe.leaving || foe.roaring || refusesInstantDeath(",
+    "new": "    if (foe.yielded || foe.executing || foe.sparing || foe.leaving || refusesInstantDeath(",
     "tests": [
       "test/systems/revenant/rvn4_stand.test.js"
     ]

@@ -329,8 +329,8 @@
   {
     "name": "RVN3-the-street-tear-touchable",
     "file": "src/scenes/exteriorFoes.js",
-    "old": "    if (f.yielded || f.executing || f.sparing || f.leaving || f.roaring) return;",
-    "new": "    if (f.yielded || f.executing || f.sparing || f.roaring) return;",
+    "old": "    if (f.yielded || f.executing || f.sparing || f.leaving || f.roaring || refusesInstantDeath(",
+    "new": "    if (f.yielded || f.executing || f.sparing || f.roaring || refusesInstantDeath(",
     "tests": [
       "test/systems/rvn3_weak.test.js"
     ]
@@ -384,8 +384,8 @@
   {
     "name": "RVN3-the-dungeon-tear-touchable",
     "file": "src/scenes/dungeonContext.js",
-    "old": "    if (foe.yielded || foe.executing || foe.sparing || foe.leaving || foe.roaring) return;",
-    "new": "    if (foe.yielded || foe.executing || foe.sparing || foe.roaring) return;",
+    "old": "    if (foe.yielded || foe.executing || foe.sparing || foe.leaving || foe.roaring || refusesInstantDeath(",
+    "new": "    if (foe.yielded || foe.executing || foe.sparing || foe.roaring || refusesInstantDeath(",
     "tests": [
       "test/systems/rvn3_weak.test.js"
     ]

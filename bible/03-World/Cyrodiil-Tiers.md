@@ -48,6 +48,7 @@ spawned dungeon stands on the tiers, on the page or the game server.
 everyone, and are marked as skulls on the maps. A Greater Giant is four times a giant's size, with ten times the health
 and four times the blows of a giant of its tier. At half health it calls ten giants. It cannot leave the province and
 walks back when the player leaves (`src/scenes/giantLeash.js`). A death is the hub's: down for half an hour for all.
+It takes no instant death (`06-Systems/Systems-Arc.md`).
 
 The page names a Greater Giant's index in its ask (`gg`), and the server checks what it can. The path reads the page's
 places and its own countryside, so the server cannot walk it. It refuses a giant whose tier lies more than one tier

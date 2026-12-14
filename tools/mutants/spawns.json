@@ -95,7 +95,7 @@
   {
     "name": "SPAWNS-home-vouches-any-roll",
     "file": "server/src/homeSpawns.js",
-    "old": "const roll = spawns ? shownRoll(spawns.ledger, m.x, m.y, m.d, m.w) : null;",
+    "old": "const roll = shownRoll(ledger, m.x, m.y, m.d, m.w);",
     "new": "const roll = { x: m.x, y: m.y, d: m.d, w: m.w };",
     "tests": [
       "test/server/home_spawns.test.js"
@@ -115,8 +115,8 @@
   {
     "name": "SPAWNS-home-ask-stands-nothing",
     "file": "server/src/homeSpawns.js",
-    "old": "if (at) spawns.ledger = standSpawns(spawns.ledger, at, now).ledger;",
-    "new": "void at;",
+    "old": "if (at) {",
+    "new": "if (false) {",
     "tests": [
       "test/server/home_spawns.test.js"
     ],
@@ -131,6 +131,46 @@
       "test/server/home_spawns.test.js"
     ],
     "why": "a socket that never said hello gets a voucher"
+  },
+  {
+    "name": "SPAWNS-home-ledger-unkept",
+    "file": "server/src/homeSpawns.js",
+    "old": "await home.state.storage.put(SPAWNS_KEY, ledgerRecord(spawns.ledger));",
+    "new": "void ledgerRecord(spawns.ledger);",
+    "tests": [
+      "test/server/home_spawns.test.js"
+    ],
+    "why": "a home that slept forgets its rolls and refuses a voucher for each roll its page still shows"
+  },
+  {
+    "name": "SPAWNS-home-ledger-unread",
+    "file": "server/src/homeSpawns.js",
+    "old": "ledger = ledgerFromRecord(await home.state.storage.get(SPAWNS_KEY));",
+    "new": "ledger = null;",
+    "tests": [
+      "test/server/home_spawns.test.js"
+    ],
+    "why": "a woken home starts a new ledger over the one it kept"
+  },
+  {
+    "name": "SPAWNS-home-stand-unloaded",
+    "file": "server/src/homeSpawns.js",
+    "old": "await home._ready();",
+    "new": "void 0;",
+    "tests": [
+      "test/server/home_spawns.test.js"
+    ],
+    "why": "a home the road woke ignores its stand until the page speaks"
+  },
+  {
+    "name": "SPAWNS-home-ask-unkept",
+    "file": "server/src/homeSpawns.js",
+    "old": "spawns.ledger = standSpawns(spawns.ledger, at, now).ledger;\n    await keepLedger(home, spawns);",
+    "new": "spawns.ledger = standSpawns(spawns.ledger, at, now).ledger;",
+    "tests": [
+      "test/server/home_spawns.test.js"
+    ],
+    "why": "the rolls the day's-turn ask made are lost when the home sleeps"
   },
   {
     "name": "SPAWNS-pixel-untold",
