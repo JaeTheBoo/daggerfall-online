@@ -89,3 +89,25 @@ test('the world files warm-up reads from where the data gate will let the boot r
   assert.equal(fake.asked.writes, 0, 'never a write');
   forgetAll();
 });
+
+test('the front door starts the warm-up beside the world host\'s chunks, and a failed early read beside a realm join is said where the boot awaits it, never as an unhandled rejection (mutants: the warm-up never started; the early read unguarded)', async (t) => {
+  const MAIN = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8');
+  const chunks = MAIN.indexOf("import('./scenes/world.js').catch(() => {});");
+  const warm = MAIN.indexOf("import('./scenes/worldFilesHost.js').then((files) => files.warmWorldFiles()).catch(() => {});");
+  assert.ok(chunks > 0 && warm > chunks, 'main.js warms the files right after the world host\'s chunks');
+
+  const had = { indexedDB: globalThis.indexedDB, fetch: globalThis.fetch };
+  t.after(() => { globalThis.indexedDB = had.indexedDB; globalThis.fetch = had.fetch; });
+  // @ts-expect-error no store, and a server whose reads fail
+  delete globalThis.indexedDB;
+  globalThis.fetch = async () => { throw new TypeError('Failed to fetch'); };
+  const unhandled = [];
+  const onUnhandled = (reason) => unhandled.push(reason);
+  process.on('unhandledRejection', onUnhandled);
+  t.after(() => process.off('unhandledRejection', onUnhandled));
+  const { readWorldFilesBesideJoin } = await import('../../src/scenes/worldFilesHost.js');
+  const early = readWorldFilesBesideJoin();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.deepEqual(unhandled, [], 'nothing unhandled while the join waits');
+  await assert.rejects(early, /Failed to fetch/, 'the boot hears the failure where it awaits the files');
+});

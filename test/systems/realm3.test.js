@@ -197,6 +197,10 @@ test('REALM P1.3 by source: the boot joins before any save is read, never a slot
   const join = w.indexOf("const realmJoin = params.has('online') && params.has('realm') && params.has('load') ? openRealmBoot({ io: realmIoNow(), id: params.get('realm') }, bootLoading) : null;");
   const joined = w.indexOf('const realmBoot = realmJoin ? await realmJoin : null;');
   assert.ok(join > boot && joined > join && joined < w.indexOf('const bootLoadPick'), 'joined before the load door\'s pick');
+  // A realm join settles `online` whatever it answers, so its boot reads the world's files beside it; no other boot does
+  const filesBeside = w.indexOf('const worldFilesEarly = realmJoin ? readWorldFilesBesideJoin() : null;');
+  assert.ok(filesBeside > join && filesBeside < joined, 'the files read while the join waits, and only for a realm join');
+  assert.ok(w.indexOf('await (worldFilesEarly ?? readWorldFiles());') > joined, 'the data step awaits the early read');
   assert.match(w, /if \(realmBoot && !realmBoot\.ok\) \{ noteRealmBootRefused\(globalThis\.sessionStorage, realmBoot\); exitToTitleMenu\(\); return; \}/);
   assert.match(w, /const realmRefused = params\.has\('online'\) && !realmBoot && !realmNew;\s*\n\s*if \(realmRefused\) \{ params\.delete\('online'\); publishBootParams\(params\); \}/, 'no realm character, no online');
   assert.match(w, /: realmBoot \? \{ realm: true \}   \/\/ REALM P1\.3: the service's save, never a slot/);
