@@ -74,6 +74,7 @@ import { isHandWraps, fistWrapsOf } from '../characters/handWrapsIds.js'; // HAN
 import { getItemHands } from '../systems/equip.js'; // TWO-HANDS: a hand's item as the law reads it (one-handed or not)
 import { readSwing } from './swingLaw.js'; // TWO-HANDS: the striking weapon's weight and the Strength, for the off hand's burden
 import { liveStat } from '../systems/statMods.js'; // TWO-HANDS: the off hand's sureness reads the live Agility
+import { noteSkillChallenge } from '../systems/skillSoftcap.js';
 
 export const DEFAULT_WEAPON_REACH = 2.25; // WeaponManager.cs:35
 export const SPHERE_CAST_RADIUS = 0.25; // WeaponManager.cs:51
@@ -1257,12 +1258,16 @@ export class PlayerWeapon {
     const off = this.offStrike; // AUDIT 2: the one predicate every arm reads (the duel's, the wild's, this)
     const offToHit = off ? offHandToHit(playerCombat ? liveStat(playerCombat, 'agility') : 50) : 0;
     const strike = (foe) => {
-      // A foe the game server rolls: the swing reached it, and what the blow did is the server's to say.
+      // The back is read before any roll, and the read counts Backstabbing (hostCombat.js backstabChanceOf).
+      const back = backstabOf(foe) || (techOn(foe) ? techniqueBackstab(tb, playerCombat, foe) : 0); // TECH-BACKSTAB: its back was to me at the press
+      // A foe the game server rolls: the swing reached it, and what the blow did is the server's to say. The page still
+      // counts what its own roll counts: the back above, and the foe the blow was traded with, which weighs the uses
+      // past 100 that the host counts for the swing (formulas.js calculateAttackDamage notes it the same way).
       if (served?.(foe)) {
+        noteSkillChallenge(playerCombat, foe.entity);
         results.push({ foe, damage: 0, served: true });
         return;
       }
-      const back = backstabOf(foe) || (techOn(foe) ? techniqueBackstab(tb, playerCombat, foe) : 0); // TECH-BACKSTAB: its back was to me at the press
       const opts = playerAttackOptions(this.strikingWeapon, this.machine.state, back, rolls);
       if (!opts.weapon) opts.wraps = this.wraps; // HAND-WRAPS (AUDIT B): a fist's blow carries its wraps' lines
       if (off) {
