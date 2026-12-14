@@ -38,6 +38,7 @@ import { ENEMY_BASICS, isClassEnemyId } from '../characters/enemy/enemyBasics.js
 import { WEAPON_MATERIALS } from '../characters/weapons.js'; // BOSS-HARD: Silver, the Troll's floor
 import { renownOpens } from './sigil/sigil.js'; // RENOWN-GATE: the page's Renown, the door every Renown-woken power reads
 import { markUnquiet } from './revenant/unquietMark.js'; // UNQUIET (Revenants.md section 46): one elite in four carries the mark - its own, never a puppet's
+import { noteOwnerMark } from './foeStrength.js';
 
 /** Health and damage, times the foe's own (rolled, before any Elite Dungeon doubling - an elite is 5x, not 10x). */
 export const ELITE_FOE_HEALTH_MULT = 5;
@@ -124,16 +125,16 @@ export function promoteEliteFoe(
   entity.eliteFoe = true;
   // the hosts promote BEFORE any other scaling (and in place of the Elite Dungeon's doubling), so this is the foe's own
   // roll: an elite is 5x, not 10x
+  const hm = superDungeon
+    ? ELITE_FOE_SUPER_DUNGEON_HEALTH_MULT
+    : eliteDungeon
+      ? ELITE_FOE_ELITE_DUNGEON_HEALTH_MULT
+      : ELITE_FOE_HEALTH_MULT; // SD4a: a Super dungeon's
   if (own) {
-    const hm = superDungeon
-      ? ELITE_FOE_SUPER_DUNGEON_HEALTH_MULT
-      : eliteDungeon
-        ? ELITE_FOE_ELITE_DUNGEON_HEALTH_MULT
-        : ELITE_FOE_HEALTH_MULT; // SD4a: a Super dungeon's
     entity.maxHealth = Math.max(1, Math.round((entity.maxHealth || 1) * hm));
     entity.health = entity.maxHealth;
     entity.healthMult = (entity.healthMult ?? 1) * hm; // TELL1: what was stood on the kind's own health (ai/tells.js kindHealth - its poise)
-  }
+  } else noteOwnerMark(entity, { health: hm });
   const prior = Number.isFinite(entity.damageScale) && entity.damageScale > 0 ? entity.damageScale : 1;
   entity.damageScale =
     prior *
@@ -366,7 +367,7 @@ export function promoteColossus(entity, { own = true, name = '', loot = true } =
     entity.health = entity.maxHealth;
     // what was stood on the kind's own health, which its poise reads
     entity.healthMult = (entity.healthMult ?? 1) * COLOSSUS_HEALTH;
-  }
+  } else noteOwnerMark(entity, { health: COLOSSUS_HEALTH });
   return true;
 }
 
@@ -426,18 +427,18 @@ export function promoteStaffBoss(
   entity.staffBoss = { size: Math.max(1.5, Math.min(3, sizePct / 100)) };
   entity.eliteFoe = true;
   entity.eventFoe = true; // STAR-MASTER-FLED: an event's own - never a revenant (revenant/unquietMark.js isEventFoe)
+  const base = entity.maxHealth || 1;
+  const hx =
+    Number.isSafeInteger(hp) && hp >= 1
+      ? Math.min(1000000, hp) / base // BOSS-HP: the exact health staff typed
+      : Number.isFinite(healthX) && healthX >= 1
+        ? Math.min(100, healthX)
+        : STAFF_BOSS_HEALTH_MULT; // staff's pick on the start form
   if (own) {
-    const base = entity.maxHealth || 1;
-    const hx =
-      Number.isSafeInteger(hp) && hp >= 1
-        ? Math.min(1000000, hp) / base // BOSS-HP: the exact health staff typed
-        : Number.isFinite(healthX) && healthX >= 1
-          ? Math.min(100, healthX)
-          : STAFF_BOSS_HEALTH_MULT; // staff's pick on the start form
     entity.maxHealth = Math.max(1, Math.round((entity.maxHealth || 1) * hx));
     entity.health = entity.maxHealth;
     entity.healthMult = (entity.healthMult ?? 1) * hx;
-  }
+  } else noteOwnerMark(entity, { health: hx });
   const prior = Number.isFinite(entity.damageScale) && entity.damageScale > 0 ? entity.damageScale : 1;
   entity.damageScale = prior * STAFF_BOSS_DAMAGE_MULT;
   // BOSS-HARD: owner and puppet alike - a peer's blow on a puppet is rolled against the puppet's entity
@@ -464,5 +465,6 @@ export function promoteInvasionBoss(entity, opts = {}) {
   entity.magicka = 0;
   entity.maxMagicka = 0;
   if (opts.own !== false) entity.damageScale = (entity.damageScale || 1) * INVASION_BOSS_DAMAGE_MULT;
+  else noteOwnerMark(entity, { blows: INVASION_BOSS_DAMAGE_MULT });
   return true;
 }
