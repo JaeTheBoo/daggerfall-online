@@ -375,7 +375,7 @@ test('SMOOTH-LAND (AUDIT RELEASE R4-7) the held map\'s lines in idle time: a tra
 
 // ── WITH ARENA2: THE LORE LAND ────────────────────────────────────
 
-test('SMOOTH-LAND with ARENA2: on the lore land no staircase is left - no corner of the law\'s labels on a picture pixel\'s corner with straight legs of eight map pixels, where the picture\'s own law stood one at every step of its coasts and borders; the law\'s lines curves (a coast\'s turn under 20 degrees at the map\'s pixel, a border\'s under 50 where three meet); every place past the Bay on its own province\'s land and every port beside the law\'s sea (mutants: the law on the picture\'s pixels)', { skip: NO_ARENA2 }, async () => {
+test('SMOOTH-LAND with ARENA2: on the lore land no staircase is left - no corner of the law\'s labels on a picture pixel\'s corner with straight legs of eight map pixels, where the picture\'s own law stood one at every step of its coasts and borders; the law the fine cells\' own, an islet or a pond a cell wide its own coast; every place past the Bay on its own province\'s land and every port beside the law\'s sea (mutants: the law on the picture\'s pixels)', { skip: NO_ARENA2 }, async () => {
   const { fit } = await installLoreWorld();
   const tr = tamrielTrace(), lines = lawLines(tr), { ox, oy, ppu } = fit;
   // the staircase's corners: at every picture corner whose four pixels are not one label, the map pixels about it
@@ -408,13 +408,12 @@ test('SMOOTH-LAND with ARENA2: on the lore land no staircase is left - no corner
   }
   assert.ok(corners > 3000, `${corners} picture corners on a coast or a border`);
   assert.equal(stairs, 0, 'no staircase\'s corner left');
-  // the law's lines: curves - every coast's turn at the map's pixel a curve's, never a staircase's square one nor the
-  // picture contour's 45-degree cut; a border's sharpest where three provinces meet
-  const { segs } = lines.all();
-  let coastTurn = 0, borderTurn = 0;
-  for (const c of linkPieces(segs.filter((s) => s.kind === 'coast'), lines.points)) coastTurn = Math.max(coastTurn, sharpest(c));
-  for (const c of linkPieces(segs.filter((s) => s.kind === 'border'), lines.points)) borderTurn = Math.max(borderTurn, sharpest(c));
-  assert.ok(coastTurn < 20 && borderTurn < 50, `the sharpest turns: a coast's ${coastTurn.toFixed(1)} degrees, a border's ${borderTurn.toFixed(1)}`);
+  // the law is the fine cells' (fineLandLaw.js, its shapes held in finelandlaw.test.js): its lines are their coasts, so
+  // an islet or a pond a cell wide keeps a loop of its own, its turns a cell's corners
+  assert.equal(tr.cellsPerUnit, 8);
+  const loops = linkPieces(lines.all().segs.filter((s) => s.kind === 'coast'), lines.points).filter((c) => Math.hypot(c[0].x - c.at(-1).x, c[0].y - c.at(-1).y) < 1e-6);
+  const span = (c) => Math.max(Math.max(...c.map((p) => p.x)) - Math.min(...c.map((p) => p.x)), Math.max(...c.map((p) => p.y)) - Math.min(...c.map((p) => p.y)));
+  assert.ok(loops.filter((c) => span(c) < 3).length > 100, 'islets and ponds a cell wide, each its own coast');
   // the places: each on its own province's land by the one law, a port beside its sea
   const AP = await import('../../src/world/arenaPlaces.js');
   const { seaBears } = await import('../../src/net/fortLaw.js');
