@@ -226,7 +226,7 @@ function pastTheBaySpawns(limit) {
 }
 
 test('made dungeons: the server\'s spawn past the Bay is the page\'s clone, dressed off the continent the page traces, and the server builds it', { skip }, async () => {
-  assert.equal(worldSpawnAt(game().maps, 1344, -393), null, 'no continent installed, no spawn past the Bay');
+  assert.equal(worldSpawnAt(game().maps, 1428, -124), null, 'no continent installed, no spawn past the Bay, where the roll stands one on Skyrim');
   // the level source waits for the continent before it builds such a room
   const asked = 'dungeon:m1200465300.s';
   assert.equal((await createLevelSource(ARENA2, undefined, { reach: 'all', loaded: game() })(asked))?.roomKey, asked, 'the level source builds it');
@@ -279,7 +279,7 @@ test('made dungeons: past the Bay the server stands no spawn where its page stan
   const land = (x, y) => view.getClimateIndex(x, y) !== CLIMATES.Ocean;
   let isle = null, bare = null;
   for (let y = ETHER_BOX.y0; y < ETHER_BOX.y1 && !isle; y += 7) for (let x = ETHER_BOX.x0; x < ETHER_BOX.x1 && !isle; x += 7) if (spawnsDungeon(WORLD_SALT, x, y) && land(x, y)) isle = [x, y];
-  for (let x = 1300; x < 1400 && !bare; x++) if (!spawnsDungeon(WORLD_SALT, x, -393) && land(x, -393)) bare = [x, -393];
+  for (let x = 1385; x < 1485 && !bare; x++) if (!spawnsDungeon(WORLD_SALT, x, -124) && land(x, -124)) bare = [x, -124];
   assert.ok(isle && bare, 'the sweep finds both');
   assert.equal(worldSpawnAt(game().maps, isle[0], isle[1]), null, `past the Veil: ${isle}`);
   assert.equal(worldSpawnAt(game().maps, bare[0], bare[1]), null, `where the roll stands none: ${bare}`);

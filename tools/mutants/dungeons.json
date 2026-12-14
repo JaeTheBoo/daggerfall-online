@@ -294,6 +294,16 @@
     ]
   },
   {
+    "name": "DG-tamriel-earned-no-regions",
+    "file": "game-server/src/earnedRolls.js",
+    "old": "maps: { getClimateIndex: g.climate, getRegionIndexAt: g.region },",
+    "new": "maps: { getClimateIndex: g.climate },",
+    "tests": [
+      "test/server/gameserver_madetownlayout.test.js"
+    ],
+    "note": "The judge's setup installs the continent off the earned ground first; with no regions the lore trace throws, and the thread stands no town past the Bay."
+  },
+  {
     "name": "DG-world-spawn-ungated",
     "file": "game-server/src/madeDungeons.js",
     "old": "if (!tamrielInstalled() || inBay(px, py) ||",

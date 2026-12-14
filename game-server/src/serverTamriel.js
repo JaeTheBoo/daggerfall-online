@@ -32,7 +32,11 @@ export function tamrielReady(files) {
     setTamrielFit(fit);
     installed = true;
     return true;
-  })().catch(() => false);
+  })().catch((e) => {
+    // said once: the thread builds nothing past the Bay from here on, and a fault here looks like a folder without the files
+    console.warn('[tamriel] the continent did not install on this thread; nothing past the Bay is built:', e?.message ?? e);
+    return false;
+  });
   return ready;
 }
 

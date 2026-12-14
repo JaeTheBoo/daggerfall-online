@@ -101,9 +101,9 @@ test('lairs: the server\'s lair is the one its page\'s place host stands, cell f
     'const _lairCounts = _lairTemplates ? countryCounts(_lairTemplates, (x, y) => filedClimate(x, y, maps.getClimateIndex(x, y))) : null;'];
   const at = order.map((line) => W.indexOf(line));
   assert.ok(at.every((i, k) => i > 0 && (k === 0 || i > at[k - 1])), `the boot's order: ${at}`);
-  assert.equal(lairAt(game(), lairCellOf(1344, -393)), null, 'no continent installed, no lair');
-  // the level source waits for the continent before it builds a lair's room: the Ruins of Tower Aleld, in Skyrim
-  const asked = 'dungeon:m873022787';
+  assert.equal(lairAt(game(), lairCellOf(1435, -124)), null, 'no continent installed, no lair');
+  // the level source waits for the continent before it builds a lair's room: the Bjik Burial Ground, in Skyrim
+  const asked = 'dungeon:m873087283';
   assert.equal((await createLevelSource(ARENA2, undefined, { reach: 'all', loaded: game() })(asked))?.roomKey, asked, 'the level source builds it');
   assert.equal(await tamrielReady(game()), true);
   const { maps, woods, places: page } = pageLairHost();
