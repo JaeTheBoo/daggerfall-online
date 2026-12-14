@@ -1,9 +1,10 @@
 // @ts-check
 // THE WORLD'S FIRST FILES: the palette, the blocks, the models, the maps, the climate, the politics and the heights,
 // read and parsed before the first region or block loads, with the mods' world data on the door between the blocks and
-// the maps. A realm character's boot reads and parses them while its join waits on the network: neither wait holds the
-// other.
+// the maps. The front door reads their bytes while the intro plays, and a realm character's boot parses them while its
+// join waits on the network: neither wait holds the other.
 import { fetchBytes } from './shared.js';
+import { warmArena2Bytes } from './dataSource.js';
 import { loadModWorldData } from './modWorldData.js';
 import { DFPalette } from '../formats/dfPalette.js';
 import { BlocksFile } from '../formats/blocksFile.js';
@@ -47,3 +48,6 @@ export function readWorldFilesBesideJoin() {
   files.catch(() => {});
   return files;
 }
+
+/** Read the world's first files' bytes into memory while the front door shows, from where the boot will read them. */
+export const warmWorldFiles = () => warmArena2Bytes(WORLD_FILES);
