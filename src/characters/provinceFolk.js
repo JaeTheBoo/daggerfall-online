@@ -197,11 +197,17 @@ export function setFolkPlace(pixelOf, regionAt) {
   _pixelOf = typeof pixelOf === 'function' ? pixelOf : null;
   _regionAt = typeof regionAt === 'function' ? regionAt : null;
 }
+/** The map pixel and its region where scene feet stand, or where the player does for none; null with no host.
+ *  @param {number[]|null} [feet] @returns {{ x: number, y: number, region: number } | null} */
+export function placeWhere(feet = null) {
+  const pixel = _pixelOf && _regionAt ? _pixelOf(feet) : null;
+  return pixel ? { x: pixel.x, y: pixel.y, region: _regionAt?.(pixel.x, pixel.y) ?? -1 } : null;
+}
 /** The people where scene feet stand, or where the player does for none; null on the Bay and with no host.
  *  @param {number[]|null} [feet] */
 export function folkWhere(feet = null) {
-  const p = _pixelOf && _regionAt ? _pixelOf(feet) : null;
-  return p ? folkAt(p.x, p.y, _regionAt?.(p.x, p.y) ?? -1) : null;
+  const place = placeWhere(feet);
+  return place ? folkAt(place.x, place.y, place.region) : null;
 }
 /** SKYRIM-AURORA: the map pixel the player stands on, through the same door - null with no host (the fixed-city bench
  *  sets none). The sky's aurora reads it (scenes/auroraHost.js), so no host hands the sky a pixel of its own. */

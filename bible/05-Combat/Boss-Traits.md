@@ -28,7 +28,8 @@ under its name in the target frame.
   pick's seeded stream, so every client agrees). Raid leaders and named bounty marks two. The relay bosses (the Gate's
   lord, the Remnant, the Spire's lords, the Valkynaz) carry only striker's traits, one element proof and one of
   Blade-turning, Stoneskinned or Thorned, seeded by the boss's name (`relayBossTraits`). Never Warded, Curbing or
-  Wrathful there: their wards and caps are the relay's.
+  Wrathful there: their wards and caps are the relay's. A foe with traits takes no instant death
+  (`06-Systems/Systems-Arc.md`).
 - **Hosts.** `damageFoe` in `src/scenes/exteriorFoes.js` (street, wilds, interiors) and `src/scenes/dungeonContext.js`
   call both halves through `src/scenes/foeTraitsHost.js`; spells on relay stand-ins go through
   `src/scenes/gate/standInSpell.js`.
