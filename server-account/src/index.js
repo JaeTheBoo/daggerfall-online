@@ -353,6 +353,7 @@ import {
 } from './writs.js';   // PROF6: guild writs, commissions and the guild Stores
 import { contractBoard, postContract, withdrawContract, contractPayStatements, contractPaysOf } from './contracts.js';   // SILVER-WAYS: guild contracts
 import { motherlodesRead, strikeMotherlode, isMotherlodeNode } from './motherlodes.js';   // PROF2b: the Motherlodes
+import { dungeonDays, DUNGEON_DAY_ROUTES } from './dungeonDays.js';   // a rerolling dungeon's day roll
 import { profGround } from './witnessTiles.js';   // AUDIT FB1031 W3: the held map's witnessed tiles
 import { marketRead, marketStamp, marketList, marketBuy, marketCancel, marketOrder, marketFill, marketUnorder, marketCollect, marketReport, marketRemove, marketAuction, marketBid, marketGoldCollect, marketVendor, marketVendors, marketMyVendors, marketRoad } from './market.js';   // PROF5: the market; PROF5b: its auctions; GOLD-MARKET: gold held collected; RPT1026-MARKET: the road alone
 import {
@@ -2335,6 +2336,12 @@ const service = {
         const r = await act();
         if (progressRoute) await progressSpent(ctx, who.player.id, path, r);   // INT17: a camp, the Watch's ticks
         return 'error' in r ? no(r.error, SEAT_STATUS[r.error] ?? 400, origin) : json(r, 200, origin);
+      }
+
+      // A rerolling dungeon's rolls for a day (dungeonDays.js): read where they stand, drawn where none does yet
+      if (DUNGEON_DAY_ROUTES.includes(path) && request.method === 'POST') {
+        const r = await dungeonDays(ctx, who.player, body);
+        return 'error' in r ? no(r.error, r.error === 'rate' ? 429 : 400, origin) : json(r, 200, origin);
       }
 
       // ═══ PROF1: THE PROFESSIONS ══════════════════════════════════════

@@ -21,7 +21,7 @@ export const DUNGEON_DAY_MS = 24 * 60 * 60 * 1000;
 export const dungeonDayOf = (timeMs) => Math.floor(timeMs / DUNGEON_DAY_MS);
 
 /** The sizes a roll may name, the online world's own: small, medium and full. */
-export const DAY_ROLL_SIZES = Object.freeze(ONLINE_DUNGEON_SIZES.map(([size]) => size));
+export const DAY_ROLL_SIZES = Object.freeze(ONLINE_DUNGEON_SIZES.map(([size]) => String(size)));
 
 /** A seed is any unsigned 32-bit number, as DFRandom's srand and the port's hash take one. */
 const SEED_SPAN = 2 ** 32;
@@ -73,6 +73,52 @@ export const DEFAULT_DAY_ODDS = Object.freeze({
   sizes: Object.freeze(Object.fromEntries(ONLINE_DUNGEON_SIZES)),
   eliteShare: DEFAULT_ELITE_SHARE,
 });
+
+/** The largest weight odds may give, so every sum of them stays a whole number a double holds exactly. */
+const ODDS_WEIGHT_MAX = 1_000_000;
+
+/**
+ * A weights table checked: every key one `allowed` names, every weight a whole number from 0 to ODDS_WEIGHT_MAX, and
+ * one at least above 0. Answers a fresh copy, or null.
+ * @param {unknown} table @param {readonly string[]} allowed
+ * @returns {?Record<string, number>}
+ */
+function weightsOf(table, allowed) {
+  if (!table || typeof table !== 'object' || Array.isArray(table)) return null;
+  const entries = Object.entries(table);
+  const isWeight = (/** @type {unknown} */ weight) =>
+    Number.isInteger(weight) && Number(weight) >= 0 && Number(weight) <= ODDS_WEIGHT_MAX;
+  if (!entries.length || !entries.every(([key, weight]) => allowed.includes(key) && isWeight(weight))) return null;
+  return entries.some(([, weight]) => weight > 0) ? Object.fromEntries(entries) : null;
+}
+
+/**
+ * Odds staff wrote, checked before a day is drawn by them: weights for lair kinds the Bay's mix holds, for each drawn
+ * kind its dungeon types that have a template, for the online sizes, and an Elite share from 0 to 1. A kind weighted
+ * 0 may leave its types out. Answers a fresh copy, or null for odds a roll could not be drawn by.
+ * @param {unknown} value
+ * @returns {?DayOdds}
+ */
+export function dayOddsOf(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const odds = /** @type {any} */ (value);
+  const kinds = weightsOf(odds.kinds, Object.keys(BAY_LAIR_MIX));
+  const sizes = weightsOf(odds.sizes, DAY_ROLL_SIZES);
+  const isShare = typeof odds.eliteShare === 'number' && odds.eliteShare >= 0 && odds.eliteShare <= 1;
+  const typesTable = odds.dungeonTypes;
+  if (!kinds || !sizes || !isShare || !typesTable || typeof typesTable !== 'object' || Array.isArray(typesTable))
+    return null;
+  /** @type {Record<string, Record<string, number>>} */
+  const dungeonTypes = {};
+  for (const [kind, types] of Object.entries(typesTable)) {
+    const mixOfKind = /** @type {Record<string, number> | undefined} */ (BAY_LAIR_MIX[/** @type {any} */ (kind)]);
+    const checked = mixOfKind ? weightsOf(types, Object.keys(mixOfKind)) : null;
+    if (!checked) return null;
+    dungeonTypes[kind] = checked;
+  }
+  if (Object.entries(kinds).some(([kind, weight]) => weight > 0 && !dungeonTypes[kind])) return null;
+  return { kinds, dungeonTypes, sizes, eliteShare: odds.eliteShare };
+}
 
 /**
  * A fresh seed drawn on `random`.

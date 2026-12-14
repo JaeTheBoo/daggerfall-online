@@ -18,6 +18,7 @@ import {
   rollSpawnDay,
   isLairDayRoll,
   isSpawnDayRoll,
+  dayOddsOf,
 } from '../../src/world/dungeon/dungeonDayRoll.js';
 import { LAIR_TYPES, LAIR_INTERIOR_OF_SIZE, lairOfDayRoll, lairLayout } from '../../src/world/tamrielDungeons.js';
 import { isBorderBlock } from '../../src/world/dungeon/dungeonFires.js';
@@ -171,6 +172,35 @@ const sources = {
 };
 /** A keep's roll. @param {number} dungeonType @param {string} size @param {number} layoutSeed */
 const keepRoll = (dungeonType, size, layoutSeed) => ({ kind: KEEP, dungeonType, size, layoutSeed, nameSeed: 1 });
+
+test("staff's odds are read only when a roll can be drawn by them, and answered as a fresh copy", () => {
+  const checked = dayOddsOf(DEFAULT_DAY_ODDS);
+  assert.deepEqual(checked, DEFAULT_DAY_ODDS);
+  assert.notEqual(checked?.kinds, DEFAULT_DAY_ODDS.kinds, 'never the object it was handed');
+  const keep = String(LOCATION_TYPES.DungeonKeep);
+  const keepsOnly = { kinds: { [keep]: 3 }, dungeonTypes: { [keep]: { 0: 1, 17: 2 } }, sizes: { medium: 1 }, eliteShare: 0 };
+  assert.deepEqual(dayOddsOf(keepsOnly), keepsOnly, 'a kind weighted 0 or left out needs no types');
+  /** @type {Record<string, any>} */
+  const refused = {
+    'not an object': [],
+    'a kind no lair is': { ...keepsOnly, kinds: { 5: 1 } },
+    'a fraction': { ...keepsOnly, kinds: { [keep]: 0.5 } },
+    'a weight below 0': { ...keepsOnly, sizes: { medium: 1, small: -1 } },
+    'a weight past the most': { ...keepsOnly, sizes: { medium: 1_000_001 } },
+    'every kind at 0': { ...keepsOnly, kinds: { [keep]: 0 } },
+    'a size the world has not': { ...keepsOnly, sizes: { huge: 1 } },
+    'no size': { ...keepsOnly, sizes: {} },
+    'a share past 1': { ...keepsOnly, eliteShare: 1.5 },
+    'no share': { ...keepsOnly, eliteShare: undefined },
+    'a weighted kind with no types': { ...keepsOnly, dungeonTypes: {} },
+    'a type the kind has no dungeon of': { ...keepsOnly, dungeonTypes: { [keep]: { 18: 1 } } },
+    'a graveyard that is not a cemetery': {
+      ...keepsOnly,
+      dungeonTypes: { ...keepsOnly.dungeonTypes, [LOCATION_TYPES.Graveyard]: { 0: 1 } },
+    },
+  };
+  for (const [why, odds] of Object.entries(refused)) assert.equal(dayOddsOf(odds), null, why);
+});
 
 test('a lair laid from a roll: a template of its kind and type off the layout seed; its size\'s interior blocks, never more than the template\'s own; lairLayout\'s plan on the layout seed', () => {
   assert.deepEqual(LAIR_INTERIOR_OF_SIZE, { small: 1, medium: 2 });

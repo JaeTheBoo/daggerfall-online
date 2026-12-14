@@ -182,7 +182,7 @@ export const RELAY_SETTING_DOCS = Object.freeze({
   bossBlows: choiceDoc('Who rolls the blows a big boss lands on a player.', modePairs('bossBlows', BOSS_BLOWS_MODES), 'The same as page.'),
 });
 
-/** The realm's lines the account service keeps (budget.js, progress.js), each JSON its own law reads. */
+/** The realm's lines the account service keeps (budget.js, progress.js, dungeonDays.js), each JSON its own law reads. */
 export const REALM_SETTING_DOCS = Object.freeze({
   budget: {
     kind: 'json',
@@ -208,6 +208,18 @@ export const REALM_SETTING_DOCS = Object.freeze({
       ['cap', 'The most the bucket holds.'],
     ]),
     unset: 'The first line, with enforce false.',
+  },
+  dungeons: {
+    kind: 'json',
+    words: 'The odds the dungeons past the Bay are drawn by each day. A dungeon already drawn today keeps its roll.',
+    values: 'JSON {kinds, dungeonTypes, sizes, eliteShare}: whole-number weights from 0 to 1000000, and a share from 0 to 1.',
+    options: optionsOf([
+      ['kinds', 'A weight for each lair kind: 4 labyrinth, 7 keep, 10 ruin, 12 graveyard.'],
+      ['dungeonTypes', 'For each kind, a weight for each dungeon type the Bay has of that kind.'],
+      ['sizes', 'A weight for small, medium and full.'],
+      ['eliteShare', 'The share of spawned dungeons that are Elite.'],
+    ]),
+    unset: "The Bay's own mix of dungeons, the online sizes, and one Elite spawn in four.",
   },
 });
 
