@@ -748,7 +748,6 @@ const HARDCODED = {
   'src/ui/naval/navalPlunderWindow.js': 19,
   'src/ui/naval/navalYardWindow.js': 67,
   'src/ui/noticeWindow.js': 96,   // STOREFRONT: 3 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
-  'src/ui/oreMapTip.js': 1,   // the card's own English, its other lines through the text core; no province has a line of its own
   'src/ui/padGlyphsHD.js': 15,
   'src/ui/pageWindow.js': 4,
   'src/ui/partyMapMarks.js': 3,

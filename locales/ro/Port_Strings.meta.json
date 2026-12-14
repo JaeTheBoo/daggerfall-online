@@ -3665,8 +3665,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.profDeepCap": {
-  "en": "dbae577597f7",
-  "tr": "4f5a758bf977",
+  "en": "9b86c7d7945f",
+  "tr": "a142b0cab3cc",
   "by": "claude-in-session"
  },
  "account.refusal.profDye": {
@@ -3809,6 +3809,11 @@
   "tr": "058c47f815e4",
   "by": "claude-in-session"
  },
+ "account.refusal.profSpawn": {
+  "en": "197ce18bdcaf",
+  "tr": "bd6b03550eb1",
+  "by": "claude-in-session"
+ },
  "account.refusal.profSpec": {
   "en": "913b51782fbf",
   "tr": "b0e71943f517",
@@ -3847,6 +3852,11 @@
  "account.refusal.profTrialOver": {
   "en": "b1efa73a0dea",
   "tr": "2446c0313b68",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profVouch": {
+  "en": "295ef5864f48",
+  "tr": "c6ac71723c5e",
   "by": "claude-in-session"
  },
  "account.refusal.progressPlay": {
@@ -31159,54 +31169,24 @@
   "tr": "7ee53bd01af8",
   "by": "claude-in-session"
  },
- "ore.tip.both": {
-  "en": "2eb30f4d244b",
-  "tr": "2eb30f4d244b",
-  "by": "claude-in-session"
- },
- "ore.tip.deepOnly": {
-  "en": "806db9dd9302",
-  "tr": "94650dc2f81e",
-  "by": "claude-in-session"
- },
- "ore.tip.deepWitnessed": {
-  "en": "1437a2ed3056",
-  "tr": "78741e9eff51",
-  "by": "claude-in-session"
- },
  "ore.tip.dungeons": {
   "en": "9a59119e6602",
   "tr": "53db360e79a1",
   "by": "claude-in-session"
  },
- "ore.tip.none": {
-  "en": "beffa700b3ee",
-  "tr": "7cbf8f2a662a",
+ "ore.tip.mainSource": {
+  "en": "0f2ae5dc5ff4",
+  "tr": "5c800690725e",
   "by": "claude-in-session"
  },
- "ore.tip.notYet": {
-  "en": "835972d271b4",
-  "tr": "a9a7029559fa",
+ "ore.tip.rare": {
+  "en": "432fdca1c162",
+  "tr": "80790c89f316",
   "by": "claude-in-session"
  },
- "ore.tip.onlyWitnessed": {
-  "en": "0665b170bf06",
-  "tr": "133c4f0d7cea",
-  "by": "claude-in-session"
- },
- "ore.tip.own": {
-  "en": "d67e12d5850d",
-  "tr": "a3cbd19bc459",
-  "by": "claude-in-session"
- },
- "ore.tip.rule": {
-  "en": "3142ad83a3f4",
-  "tr": "db0068f57418",
-  "by": "claude-in-session"
- },
- "ore.tip.thisLand": {
-  "en": "8ba519859ad8",
-  "tr": "1dc6c7c3f2f9",
+ "ore.tip.rich": {
+  "en": "09809671a402",
+  "tr": "239ec4340497",
   "by": "claude-in-session"
  },
  "ore.tip.title": {
@@ -31217,11 +31197,6 @@
  "ore.tip.veins": {
   "en": "8b2436a6546c",
   "tr": "473f64714c73",
-  "by": "claude-in-session"
- },
- "ore.tip.witnessed": {
-  "en": "d7385ac3848d",
-  "tr": "35533d99f8c1",
   "by": "claude-in-session"
  },
  "pack.pick.all": {
@@ -35825,13 +35800,13 @@
   "by": "claude-in-session"
  },
  "prof.page.how.miningGround": {
-  "en": "09e5de515a92",
-  "tr": "61687aef341a",
+  "en": "45c04075e435",
+  "tr": "31f62624042b",
   "by": "claude-in-session"
  },
  "prof.page.how.miningSurveyor": {
-  "en": "b17579406f62",
-  "tr": "b6e778695db3",
+  "en": "31fe29d328c2",
+  "tr": "a5fb50941055",
   "by": "claude-in-session"
  },
  "prof.page.how.outfitting": {
@@ -36655,8 +36630,8 @@
   "by": "claude-in-session"
  },
  "prof.page.unlocks.fishing1": {
-  "en": "d56844fde625",
-  "tr": "0602beeaf647",
+  "en": "682d7b305b14",
+  "tr": "7a0286895080",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.herbalism1": {
@@ -36780,8 +36755,8 @@
   "by": "claude-in-session"
  },
  "prof.page.unlocks.mining4": {
-  "en": "1e1be7ead84a",
-  "tr": "3fd7c5346fa5",
+  "en": "f2fe5f279c4d",
+  "tr": "258065b803e8",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.mining5": {
@@ -37017,31 +36992,6 @@
  "prof.reticle.useKey": {
   "en": "d576872c213b",
   "tr": "ed2d57ee1945",
-  "by": "claude-in-session"
- },
- "prof.witness.far": {
-  "en": "648a0e7b696e",
-  "tr": "2dbc6518a99a",
-  "by": "claude-in-session"
- },
- "prof.witness.hide": {
-  "en": "ab6ad72f2f5d",
-  "tr": "0784158cae27",
-  "by": "claude-in-session"
- },
- "prof.witness.key": {
-  "en": "143e94af41ce",
-  "tr": "56dd63b6a1c3",
-  "by": "claude-in-session"
- },
- "prof.witness.legend": {
-  "en": "765170ea8b07",
-  "tr": "b1041e4ef54b",
-  "by": "claude-in-session"
- },
- "prof.witness.show": {
-  "en": "fa7de7cb6de3",
-  "tr": "1373e2cfd17d",
   "by": "claude-in-session"
  },
  "prof.work.aGuild": {

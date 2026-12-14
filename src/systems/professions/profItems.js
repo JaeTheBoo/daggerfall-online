@@ -129,7 +129,7 @@ const PLURAL_SAME = Object.freeze([
   'Gold',
   'Platinum',
   'Moonstone Ore',
-  'Dwarven Scrap',
+  'Dwarven Ore',
   'Mithril Ore',
   'Adamantium Ore',
   'Ebony Ore',

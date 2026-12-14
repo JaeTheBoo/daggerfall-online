@@ -1,6 +1,6 @@
 // PROF2b (2026-10-03, Mac: "plus we need to build motherloads"): THE MOTHERLODES - the law both ends read
-// (src/net/motherlodeLaw.js: the day's three on witnessed ground, their hours, their ore, their yield) and the account
-// service's half (server-account/src/motherlodes.js: the day's three picked once and kept; a strike through the
+// (src/net/motherlodeLaw.js: the day's three on the land's mountains and deserts, their hours, their ore, their yield)
+// and the account service's half (server-account/src/motherlodes.js: the judge's three for the day, kept; a strike through the
 // harvest's route, the relay's Watch receipt on the Motherlode's pixel, an Apprentice's Mining, the twenty, the
 // account's one a day, the ore into the Stores, the XP, the 10 silver), driven through the real Worker over
 // node:sqlite with every migration applied (test/accountDb.mjs). bible/06-Systems/Professions-Arc.md 6, 38.
@@ -8,10 +8,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { standService, T0, clockPicksLodes } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { mintWatchReceipt } from '../../src/net/watchReceipt.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { xpForRank, harvestXp, glintsMax, specOk } from '../../src/net/professionLaw.js';
-import { CLIMATES } from '../../src/formats/mapsTables.js';
+import { CLIMATES, regionOfTheatre } from '../../src/formats/mapsTables.js';
 import {
   MOTHERLODES_A_DAY, MOTHERLODE_STRIKERS, MOTHERLODE_SILVER, MOTHERLODE_RANK, MOTHERLODE_TIER, MOTHERLODE_OPEN_S, MOTHERLODE_THIRD_S,
   MOTHERLODE_RISE_SPREAD_S, MOTHERLODE_WARN_S, MOTHERLODE_SENSE_WARN_S, MOTHERLODE_WATCH_S, MOTHERLODE_ORES, MOTHERLODE_CLIMATES,
@@ -53,43 +54,49 @@ test('PROF2b the law: three a day, twenty strikers, 10 silver, Mining 25, tier 6
   assert.deepEqual([motherlodeYield(0, false), motherlodeYield(2, false), motherlodeYield(2, true), motherlodeYield(0, true), motherlodeYield(9, false)], [4, 6, 9, 6, 6]);
 });
 
-test('PROF2b the law: the day\'s three on distinct witnessed pixels, the same for every reader whatever order they came in; the mountains\' and the deserts\' first, every vein-bearing pixel where they are fewer than three; none on a realm nobody walked; a region whose signature is a tier-6 ore yields it (mutants: the pool\'s order; a pixel twice; the rich climates unread; the signature unread)', () => {
-  const ground = (n, climate, region = 21) => Array.from({ length: n }, (_, i) => ({ x: 100 + i, y: 50 + (i % 3), climate, region }));
-  const mountains = ground(8, M);
-  const a = motherlodeSites(DAY0, mountains), b = motherlodeSites(DAY0, [...mountains].reverse());
-  assert.deepEqual(a, b, 'one order, whoever read the ground first');
-  assert.equal(a.length, 3);
-  assert.equal(new Set(a.map((s) => `${s.x},${s.y}`)).size, 3, 'three pixels');
+test('PROF2b the law: the day\'s three in three regions, each region holding mountains or deserts as likely as another, the same for every reader whatever order its land came in; a pixel of any other climate never, nor a region that is none; fewer where fewer regions hold such land; a main source of a tier-6 ore yields it (mutants: the land\'s order; a region twice; a region weighed by its pixels; the climates unread; the main source unread)', () => {
+  const pixels = (n, climate, y = 50) => Array.from({ length: n }, (_, i) => ({ x: 100 + i, y: y + (i % 3), climate }));
+  const land = new Map([[21, pixels(8, M)], [17, pixels(2, CLIMATES.Desert)], [5, pixels(30, M)], [9, pixels(40, W)]]);
+  const a = motherlodeSites(DAY0, land);
+  const b = motherlodeSites(DAY0, new Map([...land].reverse().map(([region, list]) => [region, [...list].reverse()])));
+  assert.deepEqual(a, b, 'one order, whoever read the land first');
+  assert.deepEqual(a.map((s) => s.region).sort((x, y) => x - y), [5, 17, 21], 'three regions, never the one of woods alone');
+  assert.ok(a.every((s) => MOTHERLODE_CLIMATES.includes(s.climate) && land.get(s.region).some((p) => p.x === s.x && p.y === s.y)), 'each on its own region\'s pixel');
   assert.deepEqual(a.map((s) => [s.k, s.key]), [0, 1, 2].map((k) => [k, motherlodeKey(DAY0, k)]));
-  // the rich climates first: woods beside three mountains are never chosen
-  const mixed = motherlodeSites(DAY0, [...ground(3, M), ...ground(20, W).map((g) => ({ ...g, y: g.y + 100 }))]);
-  assert.ok(mixed.every((s) => MOTHERLODE_CLIMATES.includes(s.climate)));
-  // fewer than three rich: every vein-bearing pixel
-  const woods = motherlodeSites(DAY0, [...ground(1, M), ...ground(5, W).map((g) => ({ ...g, y: g.y + 100 }))]);
-  assert.equal(woods.length, 3);
-  assert.equal(motherlodeSites(DAY0, []).length, 0);
-  assert.equal(motherlodeSites(DAY0, ground(2, CLIMATES.Ocean)).length, 0, 'no veins at sea');
-  assert.deepEqual(motherlodeSites(DAY0, ground(2, M)).map((s) => s.k), [0, 1], 'fewer where the ground is fewer');
-  // the ore: a tier-6 signature where the region has one, else one of the three
-  for (let day = DAY0; day < DAY0 + 20; day++) assert.ok(MOTHERLODE_ORES.includes(motherlodeOre(day, 0, 21)));
-  const sentinel = [...Array(62).keys()].find((r) => motherlodeOre(DAY0, 0, r) === 'ore:ebony' && motherlodeOre(DAY0 + 1, 0, r) === 'ore:ebony' && motherlodeOre(DAY0 + 2, 0, r) === 'ore:ebony' && motherlodeOre(DAY0 + 3, 0, r) === 'ore:ebony');
-  assert.ok(sentinel != null, 'a region whose signature is Ebony yields it every day');
+  // each region alike: the day's first lands in a region of one pixel as often as in one of five hundred
+  const lopsided = new Map([[1, pixels(1, M)], [2, pixels(500, M)], [3, pixels(1, CLIMATES.Desert2)], [4, pixels(1, CLIMATES.MountainWoods)]]);
+  const firsts = new Map();
+  for (let day = DAY0; day < DAY0 + 800; day++) {
+    const [first] = motherlodeSites(day, lopsided);
+    firsts.set(first.region, (firsts.get(first.region) ?? 0) + 1);
+  }
+  assert.deepEqual([...firsts.keys()].sort(), [1, 2, 3, 4]);
+  assert.ok([...firsts.values()].every((n) => n > 140 && n < 260), `each about a quarter: ${JSON.stringify([...firsts])}`);
+  assert.equal(motherlodeSites(DAY0, new Map()).length, 0);
+  assert.equal(motherlodeSites(DAY0, new Map([[21, pixels(5, W)], [22, pixels(5, CLIMATES.Ocean)]])).length, 0, 'no mountains or deserts');
+  assert.equal(motherlodeSites(DAY0, new Map([[999, pixels(5, M)], [-1, pixels(5, M)]])).length, 0, 'no region of the world');
+  assert.deepEqual(motherlodeSites(DAY0, new Map([[21, pixels(9, M)], [22, pixels(2, M)]])).map((s) => s.k), [0, 1], 'fewer where fewer regions hold such land');
+  // the ore: the tier-6 ore its region is a main source of, else one of the three
+  const rolled = new Set();
+  for (let day = DAY0; day < DAY0 + 20; day++) rolled.add(motherlodeOre(day, 0, 21));
+  assert.deepEqual([...rolled].sort(), [...MOTHERLODE_ORES].sort(), 'Anticlere, a main source of none: each of the three');
+  const MORROWIND = regionOfTheatre(4), WAYREST = 23;
+  for (let day = DAY0; day < DAY0 + 4; day++) {
+    assert.equal(motherlodeOre(day, 0, MORROWIND), 'ore:ebony', 'Morrowind, Ebony\'s main source');
+    assert.equal(motherlodeOre(day, 0, WAYREST), 'ore:orichalcum', 'Wayrest, Orichalcum\'s');
+  }
 });
 
 // ─── THE SERVICE ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 async function stand(extra = {}) {
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...extra });
+  /** The judge's land the day's sites are picked over: region to its mountain pixels. */
+  const land = new Map();
+  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...judgeBound(fakeJudge(() => null, { lodeLand: land })), ...extra });
   const raw = s.env.DB._raw;
-  const witnesses = [await s.seated('Wita'), await s.seated('Witb'), await s.seated('Witc')];
-  /** `n` pixels of `climate` confirmed by three witnesses before day `day` began. */
-  const confirm = (n, climate = M, region = 21, day = DAY0) => {
-    for (let i = 0; i < n; i++) {
-      for (const w of witnesses) {
-        raw.prepare('INSERT INTO world_witness (kind, key, account, report, region, at) VALUES (?, ?, ?, ?, ?, ?)')
-          .run('pixel', `${200 + i},${80}`, w.id, `${climate},${region}`, region, day * DAY - 3600);
-      }
-    }
+  /** `n` regions of the judge's land, each holding one pixel of `climate`. */
+  const rise = (n, climate = M) => {
+    for (let i = 0; i < n; i++) land.set(30 + i, [{ x: 200 + i, y: 80, climate }]);
   };
   const setXp = (who, xp) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, 'mining', ?, ?)
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp`).run(who.id, who.character, xp, _now);
@@ -103,19 +110,19 @@ async function stand(extra = {}) {
   }, who.secret);
   /** A miner of `rank`, its Mining track set. */
   const miner = async (handle, rank = MOTHERLODE_RANK) => { const w = await s.seated(handle); setXp(w, xpForRank(rank)); return w; };
-  return { ...s, raw, confirm, setXp, balance, stores, read, watch, strike, miner };
+  return { ...s, raw, land, rise, setXp, balance, stores, read, watch, strike, miner };
 }
 
-test('PROF2b DONE WHEN: the day\'s three read from witnessed ground and kept; at its rising an Apprentice miner the relay saw on its pixel strikes it - its ore into the Stores as own, tier 6\'s XP, 10 silver - said in a harvest\'s answer; asked twice, one strike; a second Motherlode that day refused, the account\'s one (mutants: the silver unstruck; the strike twice; the day\'s one an account)', async () => {
+test('PROF2b DONE WHEN: the day\'s three the judge picks, kept; at its rising an Apprentice miner the relay saw on its pixel strikes it - its ore into the Stores as own, tier 6\'s XP, 10 silver - said in a harvest\'s answer; asked twice, one strike; a second Motherlode that day refused, the account\'s one (mutants: the silver unstruck; the strike twice; the day\'s one an account)', async () => {
   clock(DAY0 * DAY + 60);
   const s = await stand();
-  s.confirm(6);
+  s.rise(6);
   const ann = await s.miner('Ann');
   const r = await s.read(ann);
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.lodes.length, 3);
   assert.deepEqual([r.body.strikers, r.body.rank, r.body.silver, r.body.found], [20, 25, 10, null]);
-  assert.deepEqual(r.body.lodes, motherlodeSites(DAY0, Array.from({ length: 6 }, (_, i) => ({ x: 200 + i, y: 80, climate: M, region: 21 }))).map((l) => ({ ...l, struck: 0 })));
+  assert.deepEqual(r.body.lodes, motherlodeSites(DAY0, s.land).map((l) => ({ ...l, struck: 0 })));
   assert.equal(s.raw.prepare('SELECT COUNT(*) AS n FROM motherlodes WHERE day = ?').get(DAY0).n, 3, 'kept');
   const [l0, l1] = r.body.lodes;
   // before its rising: closed
@@ -145,7 +152,7 @@ test('PROF2b DONE WHEN: the day\'s three read from witnessed ground and kept; at
 test('PROF2b the Watch: a strike counts only from an account the relay saw on the Motherlode\'s own pixel in the ten minutes before - another pixel, an older receipt, another account\'s and an unsigned one are refused; a rank under 25 too (mutants: the pixel unread; the ten minutes; the account unread; the rank)', async () => {
   clock(DAY0 * DAY + 60);
   const s = await stand();
-  s.confirm(4);
+  s.rise(4);
   const ann = await s.miner('Ann'), bea = await s.miner('Bea'), low = await s.miner('Low', MOTHERLODE_RANK - 1);
   const [l0] = (await s.read(ann)).body.lodes;
   clock(l0.opensAt + 900);
@@ -158,10 +165,10 @@ test('PROF2b the Watch: a strike counts only from an account the relay saw on th
   assert.equal((await s.strike(ann, l0, { watch: await s.watch(ann, l0, { nowS: _now - 2 - MOTHERLODE_WATCH_S }) })).status, 200, 'ten minutes to the second');
 });
 
-test('PROF2b the twenty: the first twenty accounts strike, the twenty-first is refused `motherlode-full`; the read says the count; a strike after it goes is `motherlode-closed`; silver shut, the ore still comes and no silver is said; a realm with no witnessed ground has none (mutants: the twenty unread; the hours unread; the silver without the switch)', async () => {
+test('PROF2b the twenty: the first twenty accounts strike, the twenty-first is refused `motherlode-full`; the read says the count; a strike after it goes is `motherlode-closed`; silver shut, the ore still comes and no silver is said; a service no judge answers has none (mutants: the twenty unread; the hours unread; the silver without the switch)', async () => {
   clock(DAY0 * DAY + 60);
   const s = await stand();
-  s.confirm(3);
+  s.rise(3);
   const first = await s.miner('Firsty');
   const [l0] = (await s.read(first)).body.lodes;
   clock(l0.opensAt + 60);
@@ -175,14 +182,14 @@ test('PROF2b the twenty: the first twenty accounts strike, the twenty-first is r
   assert.equal((await s.strike(late, l1)).body.error, 'motherlode-closed', 'gone at its second hour - an act ending on it');
   // silver shut
   const shut = await stand({ MARKS_OPEN: 'off' });
-  shut.confirm(3);
+  shut.rise(3);
   clock(DAY0 * DAY + 60);
   const c = await shut.miner('Cora');
   const [m0] = (await shut.read(c)).body.lodes;
   clock(m0.opensAt + 60);
   const r = await shut.strike(c, m0);
   assert.deepEqual([r.status, 'marks' in r.body, shut.raw.prepare("SELECT COUNT(*) AS n FROM marks_ledger WHERE kind = 'motherlode'").get().n], [200, false, 0]);
-  // nobody walked: none
+  // no judge bound: none
   const bare = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
   const d = await bare.seated('Dora');
   assert.deepEqual((await bare.call('/v1/prof/motherlodes', { character: d.character }, d.secret)).body.lodes, []);
@@ -196,7 +203,7 @@ test('PROF2b Motherlode Sense is chosen at Mining 100 as any specialisation (PIN
 test('PROF2b (AUDIT2 BAG1 S8): a carrying client\'s strike lands in the carried count, never the Stores - the count cut first to what the pack holds, only against the count the client heard; asked again, the twin cuts nothing and answers carried (mutants: the ore into the Stores; the twin cutting; the cut against a stale count)', async () => {
   clock(DAY0 * DAY + 60);
   const s = await stand();
-  s.confirm(4);
+  s.rise(4);
   const ann = await s.miner('Ann');
   const [l0] = (await s.read(ann)).body.lodes;
   const carried = () => Number(s.raw.prepare("SELECT COALESCE(SUM(qty), 0) AS n FROM prof_carried WHERE player = ? AND char_id = ? AND material = ?").get(ann.id, ann.character, l0.material).n);

@@ -23,6 +23,7 @@ import { utcDay } from '../../src/net/marksLaw.js';
 import { settleChapterWeek, settleChaptersDue, chapterChronicle, CHAPTER_TURNING_GRACE_S } from '../../server-account/src/npcChapters.js';
 import { readRoll } from '../../server-account/src/npcRoll.js';
 import { standService, T0, confirmChapters } from '../accountDb.mjs';
+import { judgeBound, landJudge } from '../fakeJudge.mjs';
 import { seatRealm } from '../realmSeat.mjs';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -336,7 +337,7 @@ async function board(t) {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const week = meritWeekOf(NOON);
   const zero = week - 5;   // Season 1 from week - 1
-  const s = await standService({ CHAPTERS_OPEN: 'on', PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', SEASON_ZERO_WEEK: String(zero) });
+  const s = await standService({ ...judgeBound(landJudge({ [ANTICLERE]: [WOODS] })), CHAPTERS_OPEN: 'on', PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', SEASON_ZERO_WEEK: String(zero) });
   const raw = s.env.DB._raw;
   const age = (who, days) => raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(NOON - days * DAY, who.id);
   for (let i = 0; i < 3; i++) {
@@ -388,7 +389,7 @@ test('CHAP6a a shut hall posts no writs this Season - nor its members their own;
   assert.deepEqual(posted.map((w) => w.pay), base.map((w) => w.pay));   // PIN MOVED (AUDIT CHAP5 E1)
   // the member writ is drawn over its own character: the law's own draw, with the region's one witnessed pixel
   const day = utcDay(NOON);
-  const own = memberWrit(day, ANTICLERE, MAGES, s.R.id, regionWritTable(ANTICLERE, [{ climate: WOODS, confirmed: false }], daySeason(day)));
+  const own = memberWrit(day, ANTICLERE, MAGES, s.R.id, regionWritTable(ANTICLERE, [{ climate: WOODS, confirmed: true }], daySeason(day)));
   assert.equal(s.raw.prepare("SELECT pay FROM writs WHERE kind = 'member' AND faction = 40").get().pay, own.pay);   // PIN MOVED (AUDIT CHAP5 E1)
 });
 

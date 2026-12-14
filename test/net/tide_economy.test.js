@@ -1,13 +1,14 @@
 // SEASON1 part two, the economy's Tides (2026-10-01, Mac: "Finish the seats"; "Continue"; "Hurry up"): A HARVEST, A
 // BLIGHT, A STORM SEASON AND A BANDIT SUMMER (bible/11-Multiplayer/Seats-Arc.md 9.3) - the law (each kind's multiplier,
-// the courier's factor, the yields' Tide after the March's) and, through the real Worker, a tree felled on confirmed
-// ground in Daggerfall's Harvest and Blight weeks and a courier bought into Daggerfall in its Bandit Summer, each set
-// against a twin service counting no Season; unconfirmed ground no Tide. The rolls are the law's: Daggerfall's Harvest
+// the courier's factor, the yields' Tide after the March's) and, through the real Worker, a tree felled on ground the
+// game server read in Daggerfall's Harvest and Blight weeks and a courier bought into Daggerfall in its Bandit Summer,
+// each set against a twin service counting no Season; unread ground no Tide. The rolls are the law's: Daggerfall's Harvest
 // falls in week W+8 of T0's, its Blight in W+10, its Bandit Summer in W+5 - pinned here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { standService, T0 } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { tideOf, tideYield, tideCourier, HARVEST_KINDS, TIDE_EFFECTS } from '../../src/net/tideLaw.js';
 import { trees, nodeKey, treeYield, herbYield, foodYield, veinYield, boulderYield, haulYield, MARCH_MULT } from '../../src/net/nodeLaw.js';
 import { xpForRank } from '../../src/net/professionLaw.js';
@@ -58,20 +59,19 @@ test('SEASON1 THE ECONOMY\'S TIDES, THE LAW: a Harvest a quarter more on the lan
 });
 
 async function stand(zero) {
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...(zero != null ? { SEASON_ZERO_WEEK: String(zero) } : {}) });
+  /** The ground the judge reads, by pixel; a pixel not here it cannot read. */
+  const judged = new Map();
+  const judge = fakeJudge((x, y) => judged.get(`${x},${y}`) ?? null);
+  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...judgeBound(judge), ...(zero != null ? { SEASON_ZERO_WEEK: String(zero) } : {}) });
   const raw = s.env.DB._raw;
-  const confirm = async (x, y, climate, region) => {
-    for (const h of ['WitA', 'WitB', 'WitC']) {
-      const w = await s.seated(`${h}${x}`);
-      raw.prepare("INSERT OR IGNORE INTO world_witness (kind, key, account, report, region, at) VALUES ('pixel', ?, ?, ?, ?, ?)").run(`${x},${y}`, w.id, `${climate},${region}`, region, _now - 9 * DAY);
-    }
-  };
+  /** A pixel the judge reads as (climate, region). */
+  const readGround = (x, y, climate, region) => judged.set(`${x},${y}`, { climate, region, jungle: false });
   const setXp = (who, xp, prof) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, ?, ?, NULL, NULL, ?)
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp`).run(who.id, who.character, prof, xp, _now);
-  return { ...s, raw, confirm, setXp };
+  return { ...s, raw, readGround, setXp };
 }
 
-test('SEASON1 THE ECONOMY\'S TIDES IN THE SERVICE, AGAINST A TWIN: a tree on confirmed ground in Daggerfall\'s Harvest gives a quarter more, in its Blight a quarter less; on unconfirmed ground no Tide; a courier into Daggerfall in its Bandit Summer takes twice as long, quoted and bought (mutants: the Tide read; the confirmed gate; the kind; the courier)', async () => {
+test('SEASON1 THE ECONOMY\'S TIDES IN THE SERVICE, AGAINST A TWIN: a tree on read ground in Daggerfall\'s Harvest gives a quarter more, in its Blight a quarter less; on unread ground no Tide; a courier into Daggerfall in its Bandit Summer takes twice as long, quoted and bought (mutants: the Tide read; the confirmed gate; the kind; the courier)', async () => {
   assert.deepEqual([tideOf(W + 8, 'daggerfall'), tideOf(W + 10, 'daggerfall'), tideOf(W + 5, 'daggerfall')], ['harvest', 'blight', 'bandits'], 'the rolls this test stands on');
   const fell = async (zero, week, confirmed) => {
     clock(noonOf(utcDay(T0) + (week - W) * 7));
@@ -84,7 +84,7 @@ test('SEASON1 THE ECONOMY\'S TIDES IN THE SERVICE, AGAINST A TWIN: a tree on con
       const hit = trees({ x, y: 210, day, climate: WOODS, confirmed }).find((q) => q.material === 'log:oak');
       if (hit) t = { x, y: 210, ...hit, key: nodeKey({ kind: 'tree', x, y: 210, day, slot: hit.slot }) };
     }
-    if (confirmed) await s.confirm(t.x, t.y, WOODS, GLENUMBRA);
+    if (confirmed) s.readGround(t.x, t.y, WOODS, GLENUMBRA);
     const body = { character: mac.character, node: t.key, kind: 'logs', climate: WOODS, region: GLENUMBRA, act: { cuts: 0, clean: false }, at: _now - 2, rid: rid() };
     const r = await steered(0xff, () => s.call('/v1/prof/harvest', body, mac.secret));
     assert.equal(r.status, 200, JSON.stringify(r.body));
@@ -92,7 +92,7 @@ test('SEASON1 THE ECONOMY\'S TIDES IN THE SERVICE, AGAINST A TWIN: a tree on con
   };
   assert.deepEqual([await fell(null, W + 8, true), await fell(W, W + 8, true)], [4, 5], 'the Harvest: a quarter more on four logs');
   assert.deepEqual([await fell(null, W + 10, true), await fell(W, W + 10, true)], [4, 3], 'the Blight: a quarter less');
-  assert.deepEqual([await fell(W, W + 8, false)], [4], 'unconfirmed ground: no Tide');
+  assert.deepEqual([await fell(W, W + 8, false)], [4], 'unread ground: no Tide');
   // a courier from Wayrest into Daggerfall
   const DF = 17, WR = 23;
   const HUBS = { [DF]: [207, 212], [WR]: [590, 166] };

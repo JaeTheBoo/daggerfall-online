@@ -87,8 +87,8 @@
   {
     "name": "JUNGLE-WOODS-the-service-s-slots-the-climate-s",
     "file": "server-account/src/professions.js",
-    "old": "n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: fact?.jungle === true })",
-    "new": "n.slot >= (n.kind === 'tree' ? nodeCount(climate, n.kind) : nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: fact?.jungle === true }))",
+    "old": "n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid })",
+    "new": "n.slot >= (n.kind === 'tree' ? nodeCount(climate, n.kind) : nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid }))",
     "tests": [
       "test/net/junglewoods.test.js"
     ],

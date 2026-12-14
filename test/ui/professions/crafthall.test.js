@@ -19,7 +19,8 @@ import {
   RECIPES, recipeById, firstMakesOf, firstMakesSpent, firstCraftKey, FIRST_MAKE_SHARE, craftXp, cookXp, masonXp, CRAFT_XP_PER_TIER,
 } from '../../../src/net/recipeLaw.js';
 import { xpForRank, harvestXp, smeltXp, writXp, topTierOf, MASON_RECIPES, PROFESSIONS, trackOf, HIDES } from '../../../src/net/professionLaw.js';
-import { material, VEIN_TABLES, DUNGEON_VEINS, WOOD_TABLES, RARE_WOODS, regionWritTable } from '../../../src/net/nodeLaw.js';
+import { material, VEIN_TABLES, DUNGEON_VEINS, WOOD_TABLES, regionWritTable } from '../../../src/net/nodeLaw.js';
+import { REGIONAL_MATERIALS } from '../../../src/net/regionalNodes.js';
 import { CLIMATES, REGION_NAMES } from '../../../src/formats/mapsTables.js';
 import { seatRealm } from '../../realmSeat.mjs';
 import { POTIONS, brewXp, DISENCHANT_XP } from '../../../src/net/alchemyLaw.js';
@@ -375,8 +376,9 @@ test('CRAFT-HALL patternFirst: a pattern\'s open grades say its first-time bonus
 
 test('CRAFT-HALL AUDIT HORIZONTAL A1: what raises a track names a grade its act is worked at, at every rank - no vein, tree or hide past 6, the loom\'s pieces to 5, the workbench\'s to 6, the anvil\'s Daedric 7; a common herb no clean pick; a Court writ never a gem (mutants: a row at the rank\'s top; the patterns\' rank unread; the clean herb below 10)', () => {
   const tierOf = (k) => material(k)?.tier ?? 0;
-  assert.equal(Math.max(...[...Object.values(VEIN_TABLES).flat(), ...DUNGEON_VEINS, 'ore:moonstone', 'ore:mithril', 'ore:ebony', 'ore:orichalcum', 'ore:adamantium'].map(tierOf)), 6, 'the ores and metals any vein stands');
-  assert.equal(Math.max(...[...Object.values(WOOD_TABLES).flat(), ...Object.values(RARE_WOODS)].map(tierOf)), 6);
+  const regional = (kind) => REGIONAL_MATERIALS.filter((entry) => entry.kind === kind).map((entry) => entry.material);
+  assert.equal(Math.max(...[...Object.values(VEIN_TABLES).flat(), ...DUNGEON_VEINS, ...regional('vein')].map(tierOf)), 6, 'the ores and metals any vein stands');
+  assert.equal(Math.max(...[...Object.values(WOOD_TABLES).flat(), ...regional('tree')].map(tierOf)), 6);
   assert.equal(Math.max(...HIDES.map((h) => h.tier)), 6);
   assert.deepEqual({ ...GATHER_TOPS }, { mining: 6, logging: 6, hunting: 6 });
   const grade = (txt) => Number(/at grade (\d)/.exec(txt)?.[1]);

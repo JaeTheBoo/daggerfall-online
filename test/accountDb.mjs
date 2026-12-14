@@ -13,6 +13,8 @@ import { _resetYardCellsKept } from '../server-account/src/yardCells.js';   // Y
 import { _resetBusyShed } from '../server-account/src/service.js';   // BUSY-GATE: and nothing shed
 import { _resetWeeksKept } from '../server-account/src/weekKept.js';   // PRIMARY-FOLD: nor any week read settled
 import { forgetChapters } from '../server-account/src/npcHalls.js';   // AUDIT CHAP3 T4: nor any region's chapters - a test's first read is its own database's
+import { forgetJudgedGround } from '../server-account/src/pixelGround.js';   // nor any pixel's ground a judge of another test answered
+import { forgetJudgedLand } from '../server-account/src/judgedLand.js';
 import { _resetTownEconForTests } from '../server-account/src/townEcon.js';   // TOWN-ECON TE2: nor the towns' shares
 import { renownXpFor } from '../src/net/renown.js';
 import { mintReceipt, importReceiptKey } from '../src/net/gate/gateReceipt.js';
@@ -89,10 +91,11 @@ export const d1Position = (db) => `${Number(db._raw.prepare('SELECT total_change
 /** A UTC day's middle. */
 export const T0 = 1_800_000_000;
 
-/** The service's clock picking today's Motherlodes, as its minute's job does - only the clock picks a day. */
+/** The service's clock picking today's Motherlodes, as its minute's job does - only the clock picks a day, from the
+ *  sites the judge bound in `s.env` answers. */
 export async function clockPicksLodes(s, nowS = Math.floor(Date.now() / 1000)) {
   const { motherlodesOf } = await import('../server-account/src/motherlodes.js');
-  return motherlodesOf({ db: s.env.DB, rand: Math.random }, Math.floor(nowS / 86400), { clock: true });
+  return motherlodesOf({ db: s.env.DB, rand: Math.random }, Math.floor(nowS / 86400), { clock: true, env: s.env });
 }
 /** INT19: the routes that take a crafted piece out of its realm record (the pins' `call` names the record for them). */
 const CRAFTED_ACTS = new Set(['/v1/market/list', '/v1/market/auction', '/v1/writs/fulfil']);
@@ -104,6 +107,8 @@ export async function standService(extra = {}) {
   _resetYardCellsKept();
   _resetBusyShed();
   forgetChapters();
+  forgetJudgedGround();
+  forgetJudgedLand();
   _resetWeeksKept();
   _resetTownEconForTests();
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
