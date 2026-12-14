@@ -100,6 +100,28 @@ export function deathCounted(res, k, turns) {
 }
 
 /**
+ * The last counted death before cycle `k` of a slot the road never takes (its job has no hazard), or null. Such a slot
+ * dies only by a turn the character made on its place - one fallen beside them, or a hand's - and each of those counts
+ * (deathCounted), so only the cycles its turns name are read: the calendar is some twenty thousand cycles old, and a
+ * walk back through each would cost a frame for every such slot in reach.
+ * @param {any} res @param {number} k @param {Turns} [turns] @returns {number|null}
+ */
+function lastTurnedDeath(res, k, turns) {
+  const prefix = `${placeKeyOf(res)}@`;
+  let last = null;
+  for (const kept of [turns?.fallen, turns?.slain, turns?.died, turns?.killed]) {
+    for (const key of kept?.keys() ?? []) {
+      if (typeof key !== 'string' || !key.startsWith(prefix)) continue;
+      const cycleText = key.slice(prefix.length),
+        cycle = Number(cycleText);
+      const isCycleBefore = Number.isInteger(cycle) && String(cycle) === cycleText && cycle >= 0 && cycle < k;
+      if (isCycleBefore && (last == null || cycle > last) && deathCounted(res, cycle, turns)) last = cycle;
+    }
+  }
+  return last;
+}
+
+/**
  * THE PLACE in cycle `k`: `holder` the generation holding it (null: the census's own; a number: the cycle of the death
  * the newcomer came after), or `vacant` while it stands empty, and `dies` whether the road takes its holder this cycle.
  * LW7: `hand` the minute a hand took its holder this cycle (null: none) - dead from then, the road's day kept.
@@ -112,11 +134,13 @@ export function placeAt(res, k, turns) {
   let last = null;
   // back from the cycle to the first counted death (a slot's hazard is percents a cycle: a few dozen cycles at most) -
   // to the world's first cycle, never a window, so a death long ago never falls out of the reading and back to the census
-  for (let j = k - 1; j >= 0; j--)
-    if (deathCounted(res, j, turns)) {
-      last = j;
-      break;
-    }
+  if (hazardOf(res.job) > 0 || !Number.isInteger(k)) {
+    for (let j = k - 1; j >= 0; j--)
+      if (deathCounted(res, j, turns)) {
+        last = j;
+        break;
+      }
+  } else last = lastTurnedDeath(res, k, turns);
   if (last != null && k - last <= VACANT_CYCLES)
     return { vacant: true, holder: null, dies: false, diced: false, since: last, hand: null };
   // the holder: the newcomer after the last death; before it, the generations back (each the death that came before it).
