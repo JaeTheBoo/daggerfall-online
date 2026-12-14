@@ -25,7 +25,7 @@ import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches, equipEnemy, SWING_FA
 import { blowScaled, withBlowRoom } from '../../src/ai/foeBlows.js';
 import { releaseTactics, withTacticsScope } from '../../src/ai/tactics.js';
 import { noteFighter, foeFighters, foeFightersUpTo, partyFoeHits } from '../../src/systems/party/partyScale.js';
-import { isStaffBoss, staffBossTaken, STAFF_BOSS_FIGHTERS_MAX } from '../../src/systems/eliteFoes.js';
+import { isStaffBoss, staffBossTaken, STAFF_BOSS_FIGHTERS_MAX, refusesInstantDeath } from '../../src/systems/eliteFoes.js';
 import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
@@ -690,6 +690,8 @@ export class RoomFoes {
    * Answers the damage that reached the foe's health.
    */
   _land(f, seat, dmg, nowMs, how = PLAIN_BLOW, source = null) {
+    // a hard foe takes no instant death (a Disintegrate, a stat drained to zero): no blow at all, as its page's door
+    if (refusesInstantDeath(f.entity, how)) return 0;
     const standing = !f.dead;
     const landing = { struck: dmg, taken: dmg, spared: false, paid: null };
     const reached = this._landBlow(f, seat, dmg, nowMs, how, landing, source);

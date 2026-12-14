@@ -22,8 +22,8 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - **Signature drops.** A source's family weighs its own signature Legendaries `SIGNATURE_WEIGHT` to one. It steers
   which Legendary drops, never whether.
 - **Champions** (`src/systems/champions.js`). From level `CHAMPION_MIN_LEVEL`, a foe is a champion
-  `CHAMPION_PER_MILLE` in a thousand: a trait, a name, `CHAMPION_HEALTH` times the health and `CHAMPION_DAMAGE` the
-  damage. A champion rolls its own loot as a source.
+  `CHAMPION_PER_MILLE` in a thousand: a trait, a lore name, a yellow glow, `CHAMPION_HEALTH` times the health and
+  `CHAMPION_DAMAGE` the damage. A champion rolls its own loot as a source.
 - **The drought** (`src/systems/loot/lootDrought.js`). Every `DROUGHT_STEP` pieces taken below Legendary raise the
   source's own Legendary chance by `DROUGHT_STEP_MULT`, up to `DROUGHT_MAX_MULT` times. A Legendary resets it. It rides
   the save.
