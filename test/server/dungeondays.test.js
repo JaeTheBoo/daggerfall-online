@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 import { standService, d1 } from '../accountDb.mjs';
 import { ROUTES } from '../../server-account/src/service.js';
-import { HOUR_JOBS } from '../../server-account/src/cron.js';
+import { runCron, CRON_HOUR } from '../../server-account/src/cron.js';
 import {
   dungeonDays,
   dungeonOdds,
@@ -38,9 +38,8 @@ const contextOf = (db = d1(), nowS = Math.floor(Date.now() / 1000)) => ({
 
 const rowCount = (db) => db._raw.prepare('SELECT COUNT(*) AS n FROM dungeon_days').get().n;
 
-test('the door is a route the service serves, and the hourly clock sweeps its days', () => {
+test('the door is a route the service serves', () => {
   for (const path of DUNGEON_DAY_ROUTES) assert.ok(ROUTES.has(path), path);
-  assert.ok(HOUR_JOBS.some(([name]) => name === 'dungeon-days'));
 });
 
 test("a page's first ask draws today's rolls, and every ask after, from any account, reads the same ones", async () => {
@@ -112,13 +111,14 @@ test("an account's asks that draw are bounded an hour; asks that only read are n
   assert.ok('rolls' in (await dungeonDays(context, { id: 'p-other' }, { ids: [lairPlaceId(9999)] })), 'each account its own');
 });
 
-test('the hourly sweep deletes the days past their keeping and leaves the last day kept', async () => {
-  const context = contextOf();
-  const [sql, firstKept] = dungeonDaysSweep(context.nowS);
-  assert.equal(firstKept, dungeonDayOf(context.nowS * 1000) - DUNGEON_DAYS_KEEP);
-  const insert = context.db._raw.prepare("INSERT INTO dungeon_days (map_id, day, roll, rolled_at) VALUES (?, ?, '{}', 0)");
+test("the hourly clock deletes the days past their keeping and leaves the last day kept", async () => {
+  const service = await standService();
+  const nowS = Math.floor(Date.now() / 1000);
+  const [, firstKept] = dungeonDaysSweep(nowS);
+  assert.equal(firstKept, dungeonDayOf(nowS * 1000) - DUNGEON_DAYS_KEEP);
+  const insert = service.env.DB._raw.prepare("INSERT INTO dungeon_days (map_id, day, roll, rolled_at) VALUES (?, ?, '{}', 0)");
   insert.run(LAIR_IDS[0], firstKept - 1);
   insert.run(LAIR_IDS[0], firstKept);
-  await context.db.prepare(sql).bind(firstKept, 1000).run();
-  assert.deepEqual(context.db._raw.prepare('SELECT day FROM dungeon_days').all().map((row) => row.day), [firstKept]);
+  await runCron(service.env, { cron: CRON_HOUR, nowS });
+  assert.deepEqual(service.env.DB._raw.prepare('SELECT day FROM dungeon_days').all().map((row) => row.day), [firstKept]);
 });

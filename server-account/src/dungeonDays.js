@@ -27,7 +27,8 @@ export const DUNGEON_DAYS_KEEP = 30;
 
 /** The asks an account may make in an hour that draw new rolls: a walk across a province asks a few dozen. */
 export const DUNGEON_ROLL_ASKS_MAX = 120;
-const DUNGEON_ROLL_WINDOW_S = 60 * 60;
+/** The window DUNGEON_ROLL_ASKS_MAX is counted over. */
+export const DUNGEON_ROLL_WINDOW_S = 60 * 60;
 
 /** The key the odds are kept under in realm_config. */
 const ODDS_KEY = 'dungeons';
