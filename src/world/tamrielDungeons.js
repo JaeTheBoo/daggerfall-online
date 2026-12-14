@@ -67,9 +67,8 @@ export function lairPixelOfId(id) {
 }
 
 const idOf = (l) => (l?.mapTableData?.mapId ?? 0) >>> 0;
-/** Whether a dungeon block is a border block, the kind that closes a side: its name begins B. @param {any} block */
-export const isBorderBlock = (block) => /^b/i.test(block?.blockName ?? '');
-const interiorCount = (l) => l.dungeon.blocks.filter((b) => !isBorderBlock(b)).length;
+const isBorder = (b) => /^b/i.test(b?.blockName ?? '');
+const interiorCount = (l) => l.dungeon.blocks.filter((b) => !isBorder(b)).length;
 
 /**
  * THE TEMPLATES from the game's rows: a list a kind (LAIR_TYPES), in map-id order - an exterior and a dungeon with blocks
@@ -99,12 +98,12 @@ export function lairPools(templates) {
     if (!out.has(t)) out.set(t, { interior: [], start: [], border: [], seen: new Set() });
     const pool = out.get(t);
     for (const b of l.dungeon.blocks) {
-      const k = `${isBorderBlock(b) ? 'b' : b.isStartingBlock ? 's' : 'i'}:${b.blockName}`;
+      const k = `${isBorder(b) ? 'b' : b.isStartingBlock ? 's' : 'i'}:${b.blockName}`;
       if (!pool.seen.has(k)) {
         pool.seen.add(k);
-        (isBorderBlock(b) ? pool.border : b.isStartingBlock ? pool.start : pool.interior).push(b);
+        (isBorder(b) ? pool.border : b.isStartingBlock ? pool.start : pool.interior).push(b);
       }
-      if (!isBorderBlock(b) && b.isStartingBlock && !pool.seen.has(`i:${b.blockName}`)) { pool.seen.add(`i:${b.blockName}`); pool.interior.push(b); }
+      if (!isBorder(b) && b.isStartingBlock && !pool.seen.has(`i:${b.blockName}`)) { pool.seen.add(`i:${b.blockName}`); pool.interior.push(b); }
     }
   }
   for (const pool of out.values()) delete pool.seen;

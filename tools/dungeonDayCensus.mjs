@@ -12,13 +12,13 @@ import { loadData } from './climbDungeonProbe.mjs';
 import { hostModelReader, hostFireCollider } from './dungeonFireProbe.mjs';
 import { layoutRdbBlock, RDB_SIDE } from '../src/world/rdbLayout.js';
 import { isDungeonExitDoor } from '../src/world/dungeon/dungeonLayout.js';
+import { isBorderBlock } from '../src/world/dungeon/dungeonFires.js';
 import { isMainStoryDungeon } from '../src/world/dungeon/dungeonTextures.js';
 import {
   lairTemplates,
   lairPools,
   lairOfDayRoll,
   lairBlockCount,
-  isBorderBlock,
   LAIR_INTERIOR_OF_SIZE,
 } from '../src/world/tamrielDungeons.js';
 import { BAY_LAIR_MIX, DEFAULT_DAY_ODDS, DAY_ROLL_SIZES, rollLairDay } from '../src/world/dungeon/dungeonDayRoll.js';
@@ -154,7 +154,7 @@ const cellOf = (block) => `${block.x},${block.z}`;
  */
 export function readJoins(plan, factsOf) {
   const byCell = new Map(plan.map((block) => [cellOf(block), block]));
-  const interior = plan.filter((block) => !isBorderBlock(block));
+  const interior = plan.filter((block) => !isBorderBlock(block.blockName));
   /** @type {Map<string, string[]>} */
   const joins = new Map(interior.map((block) => [cellOf(block), []]));
   /** @type {{ key: string, line: string }[]} */
@@ -205,7 +205,7 @@ export function planProblems(plan, expectedInterior, factsOf, daggerfallsOwn) {
     if (taken.has(cellOf(block))) problems.push(`two blocks on ${cellOf(block)}`);
     taken.add(cellOf(block));
   }
-  const interior = plan.filter((block) => !isBorderBlock(block));
+  const interior = plan.filter((block) => !isBorderBlock(block.blockName));
   if (interior.length !== expectedInterior) problems.push(`${interior.length} interior blocks, not ${expectedInterior}`);
   const starts = plan.filter((block) => block.isStartingBlock);
   if (starts.length !== 1 || plan[0] !== starts[0]) return [...problems, 'not one starting block, laid first'];
@@ -280,7 +280,7 @@ export function censusDayRolls(arena2, { rollsEach = ROLLS_EACH, defaultRolls = 
     if (lair.pick.template.mapTableData.dungeonType !== roll.dungeonType || !templates.get(roll.kind)?.includes(lair.pick.template)) problems.push(`${label}: a template of another kind or type`);
     const expectedInterior = Math.min(LAIR_INTERIOR_OF_SIZE[roll.size] ?? Infinity, lairBlockCount(lair.pick.template));
     for (const problem of planProblems(lair.blocks, expectedInterior, factsOf, daggerfallsOwn)) problems.push(`${label}: ${problem}`);
-    const interior = lair.blocks.filter((block) => !isBorderBlock(block));
+    const interior = lair.blocks.filter((block) => !isBorderBlock(block.blockName));
     counts.laid += 1;
     counts.interiorBlocks[interior.length] = (counts.interiorBlocks[interior.length] ?? 0) + 1;
     counts.byKind[roll.kind] = (counts.byKind[roll.kind] ?? 0) + 1;

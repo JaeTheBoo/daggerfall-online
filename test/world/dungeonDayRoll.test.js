@@ -19,7 +19,8 @@ import {
   isLairDayRoll,
   isSpawnDayRoll,
 } from '../../src/world/dungeon/dungeonDayRoll.js';
-import { LAIR_TYPES, LAIR_INTERIOR_OF_SIZE, lairOfDayRoll, lairLayout, isBorderBlock } from '../../src/world/tamrielDungeons.js';
+import { LAIR_TYPES, LAIR_INTERIOR_OF_SIZE, lairOfDayRoll, lairLayout } from '../../src/world/tamrielDungeons.js';
+import { isBorderBlock } from '../../src/world/dungeon/dungeonFires.js';
 import { ONLINE_DUNGEON_SIZES } from '../../src/world/dungeonSizeDraw.js';
 import { MEDIUM_LAYOUT } from '../../src/world/smallerDungeons.js';
 import { ELITE_CHANCE, ANY_SPAWN_CHANCE } from '../../src/world/spawnedDungeons.js';
@@ -183,16 +184,16 @@ test('a lair laid from a roll: a template of its kind and type off the layout se
       assert.equal(lair.dungeonType, DUNGEON_TYPES.Crypt);
       assert.equal(lair.pick.template.mapTableData.dungeonType, DUNGEON_TYPES.Crypt, 'a crypt\'s template, never the mine\'s');
       picked.add(lair.pick.template.mapTableData.mapId);
-      const own = lair.pick.template.dungeon.blocks.filter((/** @type {any} */ block) => !isBorderBlock(block)).length;
+      const own = lair.pick.template.dungeon.blocks.filter((/** @type {any} */ block) => !isBorderBlock(block.blockName)).length;
       const interior = size === 'full' ? own : Math.min(own, LAIR_INTERIOR_OF_SIZE[size]);
-      assert.equal(lair.blocks.filter((block) => !isBorderBlock(block)).length, interior);
+      assert.equal(lair.blocks.filter((block) => !isBorderBlock(block.blockName)).length, interior);
       assert.deepEqual(lair.blocks, lairLayout(sources.pools.get(DUNGEON_TYPES.Crypt), interior, layoutSeed), 'lairLayout\'s plan');
       assert.deepEqual(lairOfDayRoll(keepRoll(DUNGEON_TYPES.Crypt, size, layoutSeed), sources), lair, 'the same roll, the same lair');
     }
   }
   assert.deepEqual([...picked].sort(), [1, 3], 'both crypts are picked, off the seed');
   const oneBlock = lairOfDayRoll(keepRoll(DUNGEON_TYPES.Prison, 'medium', 5), sources);
-  assert.equal(oneBlock?.blocks.filter((block) => !isBorderBlock(block)).length, 1, 'never more than the template\'s own');
+  assert.equal(oneBlock?.blocks.filter((block) => !isBorderBlock(block.blockName)).length, 1, 'never more than the template\'s own');
 });
 
 test('a lair laid from a roll: none for a kind and type no template has, or a type with no blocks', () => {
@@ -200,14 +201,6 @@ test('a lair laid from a roll: none for a kind and type no template has, or a ty
   assert.equal(lairOfDayRoll({ ...keepRoll(DUNGEON_TYPES.Crypt, 'full', 1), kind: LOCATION_TYPES.Graveyard }, sources), null, 'no graveyard template');
   const empty = { ...sources, pools: new Map([[DUNGEON_TYPES.Crypt, fakePool(0)]]) };
   assert.equal(lairOfDayRoll(keepRoll(DUNGEON_TYPES.Crypt, 'full', 1), empty), null, 'no interior blocks to lay');
-});
-
-test('a border block is one whose name begins B', () => {
-  assert.equal(isBorderBlock({ blockName: 'B0000001.RDB' }), true);
-  assert.equal(isBorderBlock({ blockName: 'b0000001.rdb' }), true);
-  assert.equal(isBorderBlock({ blockName: 'N0000001.RDB' }), false);
-  assert.equal(isBorderBlock({}), false);
-  assert.equal(isBorderBlock(null), false);
 });
 
 test('the census (ARENA2): lairs laid from rolls of every kind, type and size and on the default odds, each one walkable', { skip: !HAS_ARENA2 && 'ARENA2_PATH not set' }, () => {
