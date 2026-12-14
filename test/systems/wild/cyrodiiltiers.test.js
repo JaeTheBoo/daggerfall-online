@@ -12,7 +12,7 @@ import { buildWildMask, fillEnclosed, wildInside, wildRingAt, ringOfCell, maskWo
 import { setTierHere, tierRing, tierGround, applyWildFoe, wildHere, WILD_RINGS, WILD_FOE_HEALTH_MULT, WILD_FOE_DAMAGE_MULT, CYRODIIL_FOE_DAMAGE_MULT, TIER_GROUND } from '../../../src/systems/wild/wildZone.js';
 import { cyrodiilMask, inCyrodiil } from '../../../src/systems/wild/cyrodiilZone.js';
 import { cyrodiilJourney, cyrodiilTierName, cyrodiilTravelFee, cyrodiilFoeHealthTimes, cyrodiilFoeBlowTimes, CYRODIIL_TRAVEL_FEES, CYRODIIL_TRAVEL_WAIT_MS, CYRODIIL_TIER_TEXT } from '../../../src/systems/wild/cyrodiilTiers.js';
-import { wildHallPicks, WILD_DUNGEONS_PER_RING, WILD_HALL_POOL_MAX } from '../../../src/systems/wild/wildDungeons.js';
+import { wildHallPicks, wildHallMayStand, WILD_DUNGEONS_PER_RING, WILD_HALL_POOL_MAX } from '../../../src/systems/wild/wildDungeons.js';
 import { wildGiantsAt, wildGiantRing, giantGroundBlocked, applyGreaterGiant, WILD_GIANT_COUNT, WILD_GIANT_HEALTH_MULT, WILD_GIANT_DAMAGE_MULT, GIANT_CLEAR_R, GREATER_GIANT_CALL_AT } from '../../../src/systems/wild/wildGiants.js';
 import { giantLeashStep } from '../../../src/scenes/giantLeash.js';
 import { createZoneHalls } from '../../../src/scenes/zoneHallsHost.js';
@@ -359,4 +359,51 @@ test('THE HOST\'S SEAMS by source: the world host builds the tiers\' host and ru
   assert.match(host, /if \(slope > 1\.6 \|\| crest > 4 \|\| giantGroundBlocked\(collider, x, ground, z\)\) continue;/, 'the giants\' field asks the ground');
   assert.match(host, /if \(!wildInside\(tiers, mapX, mapY\) \|\| giantGroundBlocked\(collider, x, ground, z\)\) continue;/, 'and its call\'s ring');
   assert.doesNotMatch(host, /setWildHere\(/, 'the tiers never raise the open zone');
+});
+
+test('A HALL STANDS ONLY ON ITS CELLS\' PIXELS: every hall the day picks lies where wildHallMayStand says one may, on Cyrodiil and on grounds of any origin and cell; a pixel past them may hold none (mutants: the box a cell short, the far corner\'s pixel left out)', () => {
+  const grounds = [
+    ['Cyrodiil', cyrodiilMask()],
+    ['cells of one pixel', buildWildMask({ width: 70, height: 50, inZone: (x, y) => Math.hypot(x - 35, y - 25) < 22 })],
+    ['cells of four, the origin off the grid', buildWildMask({ width: 60, height: 40, ox: 13, oy: -7, cell: 4, inZone: (x, y) => Math.hypot(x - 30, y - 20) < 18 })],
+    ['cells of three, a ridge to the edge', buildWildMask({ width: 50, height: 30, ox: -9, oy: 21, cell: 3, inZone: (x, y) => Math.abs(y - 15) < 6 })],
+  ];
+  for (const [name, mask] of grounds) {
+    let tight = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+    for (const day of [20400, 20401, 20517, 21000]) {
+      const halls = wildHallPicks(mask, () => true, day, { poolMax: Infinity });
+      assert.ok(halls.length > 0, `${name}: halls stand`);
+      for (const hall of halls) {
+        assert.equal(wildHallMayStand(mask, hall.x, hall.y), true, `${name} day ${day}: the hall at ${hall.key}`);
+        tight = { left: Math.min(tight.left, hall.x), top: Math.min(tight.top, hall.y), right: Math.max(tight.right, hall.x), bottom: Math.max(tight.bottom, hall.y) };
+      }
+    }
+    const box = mask.box;
+    const corner = (cx, cy) => maskWorld(mask, cx + 0.5, cy + 0.5).map(Math.floor);
+    const [left, top] = corner(box.x0, box.y0), [right, bottom] = corner(box.x1, box.y1);
+    assert.deepEqual([left, top, right, bottom].map((v) => Number.isInteger(v)), [true, true, true, true]);
+    assert.ok(left <= tight.left && top <= tight.top && right >= tight.right && bottom >= tight.bottom, `${name}: the halls inside the bounds`);
+    assert.equal(wildHallMayStand(mask, right, bottom), true, `${name}: the far corner's pixel`);
+    for (const [x, y] of [[left - 1, top], [left, top - 1], [right + 1, bottom], [right, bottom + 1]])
+      assert.equal(wildHallMayStand(mask, x, y), false, `${name}: (${x}, ${y}) past the cells`);
+  }
+  assert.equal(wildHallMayStand(cyrodiilMask(), 300, 200), false, 'a pixel of the Bay');
+  assert.equal(wildHallMayStand(null, 300, 200), false, 'no tiers');
+});
+
+test('A PLACE FAR FROM THE TIERS IS NO HALL, ASKED WITHOUT THE DAY\'S PICKS: the summary of a pixel on the Bay never picks the halls; a hall\'s own pixel still answers its summary (mutant: the guard taken out)', () => {
+  const mask = cyrodiilMask();
+  const [hall] = wildHallPicks(mask, () => true, 20400);
+  let picks = 0;
+  const loc = { name: 'Elite Old Keep', regionIndex: CYRODIIL_REGION };
+  const tiers = tiersHost({
+    zoneHalls: { activeOf: () => (picks++, [hall]), standOf: () => loc, keys: new Set(), free: () => true, heightAt: () => 0 },
+  });
+  assert.equal(tiers.hallSummaryAt(300, 200), null, 'the Bay: no hall');
+  assert.equal(picks, 0, 'and the day\'s picks never read');
+  const summary = tiers.hallSummaryAt(hall.x, hall.y);
+  assert.deepEqual([summary?.name, summary?.mapId, picks > 0], [loc.name, spawnedHallMapId(hall.x, hall.y), true], 'the hall\'s own pixel');
+  const offline = tiersHost({ onlineSession: () => false, zoneHalls: { activeOf: () => (picks++, null), standOf: () => null, keys: new Set() } });
+  picks = 0;
+  assert.equal(offline.hallSummaryAt(hall.x, hall.y), null, 'offline: no tiers, no hall');
 });
