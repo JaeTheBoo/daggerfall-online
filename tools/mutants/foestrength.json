@@ -1,0 +1,103 @@
+[
+  {
+    "name": "FOESTRENGTH-tier-reads-no-strength",
+    "file": "src/systems/skillSoftcap.js",
+    "old": "Number(foe?.challengeLevel ?? foe?.level) * foeStrength(foe);",
+    "new": "Number(foe?.challengeLevel ?? foe?.level);",
+    "tests": [
+      "test/systems/foestrength.test.js",
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "FOESTRENGTH-seat-copy-reads-no-strength",
+    "file": "game-server/src/seatChallenge.js",
+    "old": "  if (fixed) return level * foeStrength(entity);",
+    "new": "  if (fixed) return level;",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "FOESTRENGTH-player-layer-counted",
+    "file": "src/characters/enemy/enemyEntity.js",
+    "old": "  notePlayerScale(entity, { health: scaling.heroHealth > 1 ? scaling.heroHealth : 1, blows: scaling.damageMult });\n",
+    "new": "",
+    "tests": [
+      "test/systems/foestrength.test.js",
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "FOESTRENGTH-elite-puppet-unnoted",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  } else noteOwnerMark(entity, { health: hm });",
+    "new": "  }",
+    "tests": [
+      "test/systems/foestrength.test.js"
+    ]
+  },
+  {
+    "name": "FOESTRENGTH-colossus-puppet-unnoted",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  } else noteOwnerMark(entity, { health: COLOSSUS_HEALTH });",
+    "new": "  }",
+    "tests": [
+      "test/systems/foestrength.test.js"
+    ]
+  },
+  {
+    "name": "FOESTRENGTH-staff-boss-puppet-unnoted",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  } else noteOwnerMark(entity, { health: hx });",
+    "new": "  }",
+    "tests": [
+      "test/systems/foestrength.test.js"
+    ]
+  },
+  {
+    "name": "FOESTRENGTH-invasion-boss-puppet-unnoted",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  else noteOwnerMark(entity, { blows: INVASION_BOSS_DAMAGE_MULT });\n",
+    "new": "",
+    "tests": [
+      "test/systems/foestrength.test.js"
+    ]
+  },
+  {
+    "name": "FOESTRENGTH-zone-puppet-unnoted",
+    "file": "src/systems/wild/wildZone.js",
+    "old": "  } else noteOwnerMark(entity, { health: WILD_FOE_HEALTH_MULT * ringShare });",
+    "new": "  }",
+    "tests": [
+      "test/systems/foestrength.test.js"
+    ]
+  },
+  {
+    "name": "FOESTRENGTH-giant-puppet-unnoted",
+    "file": "src/systems/wild/wildGiants.js",
+    "old": "  noteOwnerMark(entity, { health: WILD_GIANT_HEALTH_MULT });\n",
+    "new": "",
+    "tests": [
+      "test/systems/foestrength.test.js"
+    ]
+  },
+  {
+    "name": "FOESTRENGTH-giant-puppet-twice",
+    "file": "src/systems/wild/wildGiants.js",
+    "old": "  if (entity._ggBlows) return;\n",
+    "new": "",
+    "tests": [
+      "test/systems/foestrength.test.js"
+    ]
+  },
+  {
+    "name": "FOESTRENGTH-a-mark-lowers",
+    "file": "src/systems/foeStrength.js",
+    "old": "  return Math.max(1, Math.sqrt(health * blows));",
+    "new": "  return Math.sqrt(health * blows);",
+    "tests": [
+      "test/systems/foestrength.test.js"
+    ]
+  }
+]
