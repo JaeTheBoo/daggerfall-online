@@ -10,6 +10,7 @@ import { colliderOfPlace } from '../../game-server/src/places.js';
 import { MovementShadow, aboveBy, FREE_M_PER_S, JUMP_BANK, JUMP_REFILL_MS, AIR_GRACE_MS, OUTSIDE_M } from '../../game-server/src/shadow.js';
 import { ActGate, ACT_REACH_M, ACT_CHAIN_MS } from '../../game-server/src/acts.js';
 import { MAGIC_LOCK_THRESHOLD } from '../../src/world/actionSystem.js';
+import { TRIGGER_FLAGS } from '../../src/world/rdbLayout.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { createGsShadowHost, unmodelled } from '../../src/scenes/gsShadowHost.js';
@@ -242,6 +243,37 @@ test('exempt: a lever listed after the far platform it moves still sets it off, 
   const relay = { key: 'relay', state: 'start', origin: [ACT_REACH_M + 2, 1, 0] };
   objects.set('relay', relay);
   assert.ok(heard([rec('relay', 'forward')]).refused[0].metres > ACT_REACH_M, 'a flat with no box is measured to its origin');
+});
+
+test('exempt: a riddle answered or a relay pressed within reach opens what its chain sets off, however far', () => {
+  // a relay's press changes no state, so it sends no record: the gate looks up the far door's chain instead
+  const at = [0, 1, 0];
+  const riddle = { key: 'riddle', state: 'start', origin: [1, 2, 0], triggerFlag: TRIGGER_FLAGS.Direct };
+  const plate = { key: 'plate', state: 'start', origin: [-1, 0, 0], triggerFlag: TRIGGER_FLAGS.Collision01 };
+  const inner = { key: 'inner', state: 'start', origin: [2, 1, 0], triggerFlag: TRIGGER_FLAGS.None };
+  const trapdoor = { key: 'trapdoor', state: 'start', aabb: { min: [5, -36, 5], max: [8, -35, 8] } };
+  const vault = { key: 'vault', state: 'start', aabb: { min: [60, 0, 0], max: [62, 3, 2] } };
+  const objects = new Map([riddle, plate, inner, trapdoor, vault].map((o) => [o.key, o]));
+  const links = new Map([[riddle, trapdoor], [plate, inner], [inner, vault], [vault, plate]]);
+  const actions = { objects, nextOf: (o) => links.get(o) ?? null };
+  const heard = (key, body = at) => new ActGate(actions).admit([rec(key, 'forward')], { at: body, sole: false, nowMs: 0 });
+  assert.equal(heard('trapdoor').admitted.length, 1, 'the riddle the body answered sets off the trap door 35 m below');
+  assert.equal(heard('vault').admitted.length, 1, 'a step plate within reach, through a link the player cannot press, and round a loop');
+  riddle.triggerFlag = TRIGGER_FLAGS.None;
+  assert.equal(heard('trapdoor').refused.length, 1, 'a link only its chain sets off is no press of the body\'s');
+  riddle.triggerFlag = 99;
+  assert.equal(heard('trapdoor').refused.length, 1, 'nor one whose trigger never fires');
+  riddle.triggerFlag = TRIGGER_FLAGS.Direct;
+  assert.equal(heard('trapdoor', [ACT_REACH_M + 3, 1, 0]).refused.length, 1, 'a riddle out of reach sets off nothing');
+  assert.equal(heard('vault', [30, 1, 0]).refused.length, 1, 'nor a plate out of reach');
+  const loose = { key: 'loose', state: 'start', aabb: { min: [40, 0, 0], max: [42, 3, 2] } };
+  objects.set('loose', loose);
+  links.set(loose, riddle);
+  assert.equal(heard('loose').refused.length, 1, 'what sets the riddle off is not set off by it');
+  const button = { key: 'button', state: 'start', origin: [0, 1, 1], triggerFlag: TRIGGER_FLAGS.Direct };
+  objects.set('button', button);
+  links.set(button, loose);
+  assert.equal(heard('loose').admitted.length, 1, 'a graph that grew is read again');
 });
 
 test('exempt: the state a seat joins with stands only in a room it has alone', () => {
