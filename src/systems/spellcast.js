@@ -20,6 +20,8 @@ import { raceById, raceByKey } from './races.js'; // AUDIT 18: the racial saving
 import { getInt } from './settings/settings.js'; // ROAD-H H1c: Controls/Handedness, the screen weapon's FlipHorizontal (DaggerfallMissile.cs:546)
 import { CAPSULE_RADIUS } from '../player/motor.js'; // AUDIT 65 CV-2: the PLAYER's own CharacterController radius, imported rather than restated
 import { CAPSULE_HEIGHT } from '../player/motor.js'; // TRUNK-FOES: a struck body's standing height where it states none (struckPoints)
+import { rollMagnitude, isDamageHealth, isContinuousDamage } from './spell/effectRolls.js'; // the roll and the damage-health pair, shared with the light spell modules
+export { rollMagnitude };
 
 // ---- DaggerfallMissile constants, verbatim ----
 export const MISSILE_SPEED = 25.0;
@@ -247,24 +249,13 @@ export function savingThrow(element, effectFlags, target, modifier = 0, rolls = 
   return Math.max(0, Math.min(100, percent)) * sc.scale;
 }
 
-/** EntityEffect.GetMagnitude verbatim over a classic effect record:
- *  Range(baseLow, baseHigh+1) + Range(levelBase, levelHigh+1) x
- *  floor(casterLevel / perLevel). */
-export function rollMagnitude(effect, casterLevel, rolls = Math.random) {
-  const range = (lo, hi) => lo + Math.floor(rolls() * (hi + 1 - lo));
-  const base = range(effect.magnitudeBaseLow, effect.magnitudeBaseHigh);
-  const plus = range(effect.magnitudeLevelBase, effect.magnitudeLevelHigh);
-  const per = Math.max(1, effect.magnitudePerLevel);
-  return base + plus * Math.floor(casterLevel / per);
-}
-
 /** The classic damage-health pair: (4,0) Damage Health and (1,0)
  *  Continuous Damage Health. EF1c: the parenthesis here read "(instant
  *  application - the rounds system pends the effect-library slice)".
  *  It ships: (1,0) enters activeEffects as a `continuousDamage` entry
  *  and tickActiveEffects re-rolls its magnitude every round for the
  *  duration, which is the verbatim GetMagnitude-per-MagicRound law. */
-export const isDamageHealthEffect = (e) => (e.type === 4 && e.subType === 0) || (e.type === 1 && e.subType === 0);
+export const isDamageHealthEffect = (e) => isDamageHealth(e) || isContinuousDamage(e);
 
 /** U42: the FLIGHT PROBE's spell picker, and nothing else. It moved
  *  here when the U4 keyed spellbook - whose `knownSpells` fallback

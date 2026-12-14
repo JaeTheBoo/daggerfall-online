@@ -30,6 +30,7 @@
 
 import { skillValue, SKILLS } from './skills.js';
 import { isOnlinePage } from './online/onlineLane.js'; // SPELL-COST-PAST: online, a skill past 100 never prices a spell under nothing
+import { damageEffectShares } from './spell/damageEffectShares.js'; // a spell's weaker damage effects cost their share
 import { pathCastSchool } from './arcanePaths.js'; // SCHOOLS3: a signature spell is cast in its path's two schools (a leaf)
 
 export const CAST_COST_FLOOR = 5;
@@ -208,13 +209,14 @@ export function registerSpellFreeCast(name, fn) {
  *  per-effect sums, target multiplier, the floor. SET2: and the port's cost modifiers, for a player's own cast. */
 export function calculateCastCost(spell, casterEntity, { portMods = true, online = isOnlinePage() } = {}) {
   const skillOf = (id) => skillValue(casterEntity, pathCastSchool(casterEntity, spell, id)); // SCHOOLS3: the school it is cast in
+  const damageShares = damageEffectShares(spell.effects, casterEntity?.level ?? 1);
   let gold = 0,
     sp = 0;
-  for (const e of spell.effects) {
+  for (const [slot, e] of spell.effects.entries()) {
     if (e.type <= -1) continue;
     const c = effectCost(e, skillOf, { online });
-    gold += c.gold;
-    sp += c.sp;
+    gold += c.gold * damageShares[slot];
+    sp += c.sp * damageShares[slot];
   }
   const m = TARGET_COST_MULT[spell.rangeType] ?? 1.0;
   gold = Math.trunc(gold * m);

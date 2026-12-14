@@ -1,0 +1,120 @@
+[
+  {
+    "name": "STACK-SHARE-extras-land-whole",
+    "file": "src/systems/spell/damageEffectShares.js",
+    "old": "export const EXTRA_DAMAGE_EFFECT_SHARE = 0.5;",
+    "new": "export const EXTRA_DAMAGE_EFFECT_SHARE = 1;",
+    "tests": [
+      "test/systems/spell/damageEffectShares.test.js"
+    ]
+  },
+  {
+    "name": "STACK-SHARE-tie-to-the-later",
+    "file": "src/systems/spell/damageEffectShares.js",
+    "old": "    if (value > strongestValue) {",
+    "new": "    if (value >= strongestValue) {",
+    "tests": [
+      "test/systems/spell/damageEffectShares.test.js"
+    ]
+  },
+  {
+    "name": "STACK-SHARE-second-continuous-may-lead",
+    "file": "src/systems/spell/damageEffectShares.js",
+    "old": "(slot) => slot === firstContinuousSlot || isDamageHealth(",
+    "new": "(slot) => true || isDamageHealth(",
+    "tests": [
+      "test/systems/spell/damageEffectShares.test.js"
+    ]
+  },
+  {
+    "name": "STACK-SHARE-rounds-not-weighed",
+    "file": "src/systems/spell/damageEffectShares.js",
+    "old": "  return isContinuousDamage(effect) ? magnitude * Math.max(1, rollDuration(effect, casterLevel)) : magnitude;",
+    "new": "  return magnitude;",
+    "tests": [
+      "test/systems/spell/damageEffectShares.test.js"
+    ]
+  },
+  {
+    "name": "STACK-SHARE-instant-whole",
+    "file": "src/systems/effects.js",
+    "old": "casterDamageScaled(landedShare(magnitude(e), damageShares[slot]), caster?.entity",
+    "new": "casterDamageScaled(magnitude(e), caster?.entity",
+    "tests": [
+      "test/systems/spell/damageEffectShares.test.js"
+    ]
+  },
+  {
+    "name": "STACK-SHARE-rounds-whole",
+    "file": "src/systems/effects.js",
+    "old": "a.caster), a.share ?? 1), a.caster, target, a.school);",
+    "new": "a.caster), 1), a.caster, target, a.school);",
+    "tests": [
+      "test/systems/spell/damageEffectShares.test.js"
+    ]
+  },
+  {
+    "name": "STACK-SHARE-entry-forgets-share",
+    "file": "src/systems/effects.js",
+    "old": "...(damageShares[slot] < 1 ? { share: damageShares[slot] } : {}), roundsRemaining: rounds",
+    "new": "roundsRemaining: rounds",
+    "tests": [
+      "test/systems/spell/damageEffectShares.test.js"
+    ]
+  },
+  {
+    "name": "STACK-SHARE-absorbed-whole",
+    "file": "src/systems/effects.js",
+    "old": "      const sp = landedShare(drunk, damageShares[slot]);",
+    "new": "      const sp = drunk;",
+    "tests": [
+      "test/systems/hostmagic.test.js"
+    ]
+  },
+  {
+    "name": "STACK-SHARE-gold-whole",
+    "file": "src/systems/spellcost.js",
+    "old": "    gold += c.gold * damageShares[slot];",
+    "new": "    gold += c.gold;",
+    "tests": [
+      "test/systems/spell/damageEffectShares.test.js"
+    ]
+  },
+  {
+    "name": "STACK-SHARE-magicka-whole",
+    "file": "src/systems/spellcost.js",
+    "old": "    sp += c.sp * damageShares[slot];",
+    "new": "    sp += c.sp;",
+    "tests": [
+      "test/systems/spell/damageEffectShares.test.js",
+      "test/systems/hostmagic.test.js"
+    ]
+  },
+  {
+    "name": "STACK-SHARE-book-unmarked",
+    "file": "src/ui/spellbookWindow.js",
+    "old": "    return damageEffectShares(spellEffects(this.selected), this.deps.entity?.level ?? 1)[slot] < 1;",
+    "new": "    return false;",
+    "tests": [
+      "test/systems/spell/damageEffectShares.test.js"
+    ]
+  },
+  {
+    "name": "STACK-SHARE-enhanced-unmarked",
+    "file": "src/ui/enhanced/enhancedSpellbook.js",
+    "old": "    return words ? [{ ...words, half: shares[slot] < 1 }] : [];",
+    "new": "    return words ? [{ ...words, half: false }] : [];",
+    "tests": [
+      "test/systems/spell/damageEffectShares.test.js"
+    ]
+  },
+  {
+    "name": "STACK-SHARE-maker-unmarked",
+    "file": "src/ui/spell/spellMakerWindow.js",
+    "old": "    return damageEffectShares(records, this.entity?.level ?? 1);",
+    "new": "    return records.map(() => 1);",
+    "tests": [
+      "test/systems/spell/damageEffectShares.test.js"
+    ]
+  }
+]

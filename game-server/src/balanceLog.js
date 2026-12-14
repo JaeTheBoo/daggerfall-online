@@ -540,8 +540,8 @@ export function noteGuarded(countedBlow, { steps, back, raised }) {
 /**
  * Runs `land`, one spell's landing, and sums it as one blow: a seat's spell on foe `target`, or foe `foe`'s spell on
  * `seat` (`target` null). While it runs, the magnitudes its damage effects roll and the blows it lands are its own.
- * The blow's roll is those magnitudes; `save` is what the target's saving throw took off them, `spellScale` what the
- * caster's scales and the target's stagger made of the rest, and the landing's own steps come after. `outcomeOf`
+ * The roll is those magnitudes; `save` is what the saving throw took off them, `spellScale` what the caster's scales,
+ * the stagger and an extra damage effect's half made of the rest; the landing's own steps come after. `outcomeOf`
  * reads `land`'s answer: whether the spell landed at all, and the effects the target turned aside. Answers `land`'s.
  * @template T
  * @param {any} room the room's foes

@@ -142,6 +142,17 @@ export const TUTORIALS = Object.freeze([
     ],
   }),
   page({
+    id: 'stacked-damage', group: 'combat',
+    get title() { return t('tutorials.stackedDamage.title', 'Several Damage Effects'); },
+    get trigger() { return t('tutorials.stackedDamage.trigger', 'When you first ready or make a spell with more than one damage effect.'); },
+    get body() {
+      return [
+        t('tutorials.stackedDamage.rule', 'Only the strongest damage effect in a spell does full damage. Each other damage effect does half damage and costs half the gold and magicka.'),
+        t('tutorials.stackedDamage.mark', 'The spellbook and the spellmaker mark those effects (half).'),
+      ];
+    },
+  }),
+  page({
     id: 'magic-items', group: 'combat', title: 'Magic Items', trigger: 'When you first use a magic item.',
     body: [
       'Some enchanted items work while you wear them. Others must be used: press {UseMagicItem} and choose one.',

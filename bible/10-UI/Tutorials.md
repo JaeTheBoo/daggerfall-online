@@ -36,7 +36,8 @@ quest begins, never on a loaded save.
 
 **Seams.** Triggers sit in the shared window doors (pack, sheet, spellbook, rest, maps, talk, trade, boards, arena,
 Broker and more), in windows with no door (bank, spell maker, guild services, court, death screen), in systems (first
-weapon drawn, hotbar press, gather, torch, mount, wagon, lighthouse, disease, summoning, a rare find, level-up) and in
+weapon drawn, hotbar press, gather, torch, mount, wagon, lighthouse, disease, summoning, a rare find, level-up, a spell
+with more than one damage effect readied or made) and in
 the hosts' own arms and scene builds. A trigger never sits in a host closure that a test lifts and evaluates; it goes
 in the module that closure calls.
 

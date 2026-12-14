@@ -103,6 +103,8 @@ import { landServed, roundServed } from '../systems/servedSpell.js';
 import { toldPower } from './gsToldHost.js';   // a power's own blow on a foe the game server holds is told as the player's
 import { servedCasts, servedFoeCasts } from '../systems/servedCasts.js';   // a game server that runs the foes lands my spells on them
 import { bossItemCast } from './gate/bossBlowTerms.js';   // an item's release names its piece on a body the relay runs
+import { noteFirstUse } from '../systems/tutorials.js';   // a spell with several damage effects pops its page once
+import { hasExtraDamageEffect } from '../systems/spell/damageEffectShares.js';
 import '../systems/killEffects.js';   // STOREFRONT: my kills play the effect I wear, through this engine's door
 import { playStorefrontSound } from '../systems/storefrontSounds.js';   // STOREFRONT: a kill effect's own sound   // SPELL-HAND: a spell in the free hand beside a weapon - the swing is the weapon's
 export { CAST_PRESS };   // SPELL-HAND: the cast's own press, handed on - the hosts ask the magic door for it, never a two-hands module (TWO-HANDS, THE FOUR HOSTS)
@@ -1443,6 +1445,7 @@ export function createPlayerMagic({
     readiedCost = spellPointCost;
     mwFx.prepare(sp);   // MW-SPELLFX1: its visuals load while it waits, so the cast is not a frame late
     onNewReadySpell?.(sp);   // :348 - after the assignment, before the CasterOnly instant cast
+    if (hasExtraDamageEffect(sp)) noteFirstUse('stacked-damage');
     if (sp.rangeType === 0) {
       // AUDIT ALLY-CAST A1: a CasterOnly spell with a PARTY MATE under the crosshair ARMS instead of firing on the
       // spot. The instant arm (:350-351) gave the player no sign of where the cast would land - a Heal readied while

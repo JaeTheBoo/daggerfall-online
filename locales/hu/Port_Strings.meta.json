@@ -15259,6 +15259,11 @@
   "tr": "0d6285575c5a",
   "by": "claude-in-session"
  },
+ "spellMaker.halfDamageTip": {
+  "en": "8e97ded8524b",
+  "tr": "a6af7fbcb4d6",
+  "by": "claude-in-session"
+ },
  "spellbook.effect.chance": {
   "en": "c79a79681a76",
   "tr": "f7aa0c1d8b46",
@@ -15272,6 +15277,16 @@
  "spellbook.effect.magnitude": {
   "en": "032e12a22bdd",
   "tr": "a71b65931ed1",
+  "by": "claude-in-session"
+ },
+ "spellbook.halfDamageMark": {
+  "en": "3787d38e6541",
+  "tr": "27608c67b628",
+  "by": "claude-in-session"
+ },
+ "spellbook.halfDamageNote": {
+  "en": "5e962f589786",
+  "tr": "11e2d403252c",
   "by": "claude-in-session"
  },
  "staff.pilot.bar.health": {
@@ -16297,6 +16312,26 @@
  "tutorials.skyKetch.trigger": {
   "en": "649dce1c1e18",
   "tr": "50fbfbee3273",
+  "by": "claude-in-session"
+ },
+ "tutorials.stackedDamage.mark": {
+  "en": "2705ac59c52a",
+  "tr": "771f0416be11",
+  "by": "claude-in-session"
+ },
+ "tutorials.stackedDamage.rule": {
+  "en": "7e39d993b9cb",
+  "tr": "afe03f9eb134",
+  "by": "claude-in-session"
+ },
+ "tutorials.stackedDamage.title": {
+  "en": "3119f792299e",
+  "tr": "2f96854d8117",
+  "by": "claude-in-session"
+ },
+ "tutorials.stackedDamage.trigger": {
+  "en": "206003b5d163",
+  "tr": "b29efb404c49",
   "by": "claude-in-session"
  },
  "tutorials.wildZone.body1": {

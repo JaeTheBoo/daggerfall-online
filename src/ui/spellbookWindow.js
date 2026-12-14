@@ -133,7 +133,8 @@ import { drawText } from './text.js';
 import { bindings } from './input.js';
 import { InputMessageBoxWindow } from './inputMessageBox.js';   // CM6: the rename is a pushed DaggerfallInputMessageBox
 import { codeMeans } from '../systems/inputActions.js';   // UXB1-S: its own key, shared or not
-import { localizedText } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
+import { localizedText, t } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
+import { damageEffectShares } from '../systems/spell/damageEffectShares.js';   // which damage effects land at a share, for their mark
 import {
   preloadSpellIcons, drawSpellIcon, drawTargetIcon, drawElementIcon,
   TARGET_DESCRIPTIONS, ELEMENT_DESCRIPTIONS,
@@ -216,6 +217,11 @@ export const deleteSpellPrompt = () => localizedText('deleteSpell', DELETE_SPELL
 export const sortSpellsPrompt = () => localizedText('sortSpells', SORT_SPELLS_PROMPT);
 export const enterSpellNameLabel = () => `${localizedText('enterSpellName', 'Enter spell name :')} `;   // + " " (:934)
 export const effectNotFoundText = () => localizedText('effectNotFoundError', EFFECT_NOT_FOUND);
+/** The mark on a damage effect that lands at a share, in both books and the spellmaker. */
+export const halfDamageMarkText = () => t('spellbook.halfDamageMark', '(half)');
+/** Why an effect wears the mark. */
+export const halfDamageNoteText = () =>
+  t('spellbook.halfDamageNote', 'Only the strongest damage effect does full damage. Each other damage effect does half damage and costs half.');
 export const selectIconTip = () => localizedText('selectIcon', SELECT_ICON_TIP);
 /** PlayerEntity.cs:41-42 - the two tags DELETE refuses. V2a moved
  *  their HOME to systems/lycanthropy.js (the producer that grants the
@@ -561,7 +567,13 @@ export class SpellbookWindow {
     const key = `${e.type},${e.subType & 0xff}`;
     const template = effectByKey(key);
     if (!template) return [effectNotFoundText(), key];
-    return [template.group, template.subgroup ?? ''];
+    const subgroup = template.subgroup ?? '';
+    return [template.group, this._landsHalf(slot) ? `${subgroup} ${halfDamageMarkText()}`.trim() : subgroup];
+  }
+
+  /** Whether the selected spell's effect in this slot is a damage effect that lands at a share, at my level. */
+  _landsHalf(slot) {
+    return damageEffectShares(spellEffects(this.selected), this.deps.entity?.level ?? 1)[slot] < 1;
   }
 
   // --- the buttons (:729-1020) ---
@@ -920,6 +932,7 @@ export class SpellbookWindow {
       // (:658) - the group/subgroup line is the port's fallback for a
       // record the host cannot read, not a header DFU draws.
       this._noteRows = this._effectDescription(i) ?? [subgroup ? `${group} ${subgroup}` : group];
+      if (this._landsHalf(i)) this._noteRows = [...this._noteRows, '', halfDamageNoteText()];
       return true;
     }
     // F180 CLOSED (ROAD-G G4): the press on the bar, WHOLE. DFU splits

@@ -25,7 +25,7 @@ to its listeners with the blow (`registerAttackResolutionListener`). The game se
 `shape` (a companion's), `partyAndTelegraph` (a foe's blow weighed by its fighters and its telegraph), `foeScale`
 (the foe's place, hero threat, elite and champion scales), `oneHitGuard`, `boss` (a boss's resistance, curb and
 ward), `staffBoss` and `revenant`. A spell's: `save` (the target's saving throw on its damage effects) and
-`spellScale` (the caster's scales and the target's stagger).
+`spellScale` (the caster's scales, the target's stagger and the half a spell's weaker damage effect lands).
 
 **A player's guards.** The player's page applies its guards and claims each one, and the server allows a claim only
 as far as the record reaches (`seatGuards.js allow`). Each allowed guard is a step: `lootPowers`, `sigilSets`,

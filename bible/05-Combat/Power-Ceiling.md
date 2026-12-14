@@ -24,6 +24,8 @@ wearing.
     together `BLOW_MOST`.
   - The guards (`GUARD_TOPS`): loot 55% off, sets 50%, Firmament 15%, martial path 30%, arcane path 20%; together a
     hurt keeps at least `GUARD_LEAST` (about 10.7%) of what reached the guards.
+- **Several damage effects in one spell** add less than their sum: the strongest lands in full and each other one
+  at half (`src/systems/spell/damageEffectShares.js`, Balance-Arc.md).
 - **Outside the products**, each held by its own record: flat numbers, pools of points, blows turned aside whole,
   caps by health, death saves and second blows.
 - **Going sideways costs less** (SET-CATCHUP). A set piece below the highest stage that set has reached for this
