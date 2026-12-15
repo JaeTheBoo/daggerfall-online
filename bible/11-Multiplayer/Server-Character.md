@@ -780,9 +780,10 @@ ahead.
 rule and answers what moved as `pc`: the single pieces gone (`x`), the ones changed (`b`, whole), the ones made (`n`),
 and each stacking kind's count moved in a list (`s`, with the record that rose). The home lays it on the save it holds
 at once (`server/src/homeCrafts.js` `craftOnSave`). Each new piece goes in under an id the home mints, and a made
-piece must pass the item law. The home lets go of any arrival or change it recorded for those pieces before. A piece
-or a count the answer names that the save no longer holds lays nothing, and the act answers `again`. The `did`
-carries `pc` as laid, and the page lays the same answer. So the next frame and checkpoint find the result held.
+piece must pass the item law. A rise never joins a worn piece. The home lets go of any arrival or change it recorded
+for those pieces before. A piece or a count the answer names that the save no longer holds lays nothing, and the act
+answers `again`. The `did` carries `pc` as laid, and the page lays the same answer. So the next frame and checkpoint
+find the result held.
 
 **A piece with no id.** With `claims` off the home gives single pieces no id, so no act can name them. The page then
 works a craft on such a piece itself, as offline (`src/systems/homeClaims.js` `homeNamesPieces`): the Reforge's
@@ -1413,9 +1414,9 @@ save.
 answer (`server/src/homeArrivals.js`): a bought piece, a body's piece the server granted, a quest's piece, one
 another character gave. So the record the game server reads holds it, and the moved pack asks the seat to read
 again. A single piece goes in under its id, as the home holds it; never the page's word on its power. A stack goes
-in up to the room the home gave its kind, and that room is given back. A piece goes in worn by nothing: what is
-worn is the game server's word (What is worn, below). The checkpoint that carries the piece finds it held and
-counts it once.
+in up to the room the home gave its kind, and that room is given back. It never joins a worn piece. A piece goes in
+worn by nothing: what is worn is the game server's word (What is worn, below). The checkpoint that carries the piece
+finds it held and counts it once.
 
 **The record laid is the server's** (`server/src/homeServedArrivals.js`). A door proves an arrival; the home then
 lays the server's own record of it. A place's stock answers each take's records (`ps`). A quest's minted piece keeps

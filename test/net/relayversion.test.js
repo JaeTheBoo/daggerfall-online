@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world397: '71ac54f3550417620b205f27e70356a58716704fed6a66c8c2dfa6aa9ccd6a91',   // world396's relay whose character homes lay a gain of a kind beside a worn piece of it, never on it
   world396: '63d3e29fa7341df035d5d2bdcaa4f2f45802528a8bc9e99dff9d105bb8cd5245',   // world395's relay whose bundle adds a backstab's flat damage by the Backstabbing skill
   world395: '5e9e24cd9efad9404444e81f4e3bb29fc2b52a351aa64a391c36dac944945f30',   // world394's relay whose character homes keep their gathering ledger in storage and read the held character before a stand
   world394: '7f2642129225d58f2f78d40966c2cbcd7e4b78f05f4a02068a8dcc54ec8dc51a',   // world393's relay whose bundle draws each climate's common nodes by the gathering tables in force
