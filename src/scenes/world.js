@@ -40,7 +40,7 @@ import { requestLook, releaseLook, makeLookGate, bindCursorToggle, setCursorActi
 import { attachTouch } from '../ui/touch/touch.js';
 import { attachGamepad, GLASS_PAD_ZOOM } from '../ui/gamepadInput.js';   // GP1: the pad speaks the same hooks - AUDIT CAPTAIN'S SEA S3: the glass's magnifying click
 import { BlocksFile } from '../formats/blocksFile.js';
-import { readWorldFiles, readWorldFilesBesideJoin } from './worldFilesHost.js';   // HOST-SPLIT: the world's first files, read and parsed
+import { readWorldFiles, readWorldFilesBesideJoin, dilateWorldClimate } from './worldFilesHost.js';   // HOST-SPLIT: the world's first files, read and parsed
 import { customModelFor, hasCustomModel, customModelNeeds, classicModelIdOf } from '../world/customModels.js';   // ARENA1: RuntimeMaterials' ApplyClimate 0 - the colosseum wears its own pictures; AUDIT MERCHANT-YARDS G1: the yards measure the registered models
 import { isUndercroftDoor, undercroftLocation, isArenaUndercroft, standsArena, inArenaCell, ARENA_REGION, ARENA_LOCATION, ARENA_BLOCK, ARENA_GATE_PEOPLE } from '../world/arena/arenaCity.js';   // ARENA1: the undercroft's stair and its record, the city's cell; ARENA2: the colosseum's block in a built pixel, the Herald's place; ARENA-MAP: its name on the town map
 import { isFurnishing } from '../systems/decor/decorFurnish.js';   // ARENA2: a moved house's furniture back among the furnishings
@@ -228,7 +228,7 @@ import { MEMBERSHIP_STATUS } from '../systems/quest/questLists.js';   // V2d: th
 import { prepareQuestShare, prepareShareData, shareSignature, receiveSharedQuest, SHARE_REFUSAL_TEXT, sayShareRefusal, syncBaselineAfter, questBusyAgain, shareSomeone, shareReceivedLine, shareRefusedLine, shareSentLine } from '../systems/quest/questShare.js';   // QUEST1: the chronicle's own Share button, and the party frame it answers
 import { careerSunAverse } from '../systems/passiveSpecials.js';   // AUDIT 64 F20: Career.DamageFromSunlight, the arrival clamp's second arm - HOOD-CAREER: under a bare head
 import { buildMapDict, locationSummaryAt as travelLocationSummaryAt } from '../systems/map/mapDirectory.js';   // W1: ContentReader's map dict; TO1: the junction map's own reads
-import { dilateCoastalClimate, smoothLocationNeighbourhood, undilatedClimateIndex } from '../world/terrain/terrainHelper.js';   // AUDIT 58 F4; the lanes' sea the file's own climate
+import { smoothLocationNeighbourhood, undilatedClimateIndex } from '../world/terrain/terrainHelper.js';   // AUDIT 58 F4; the lanes' sea the file's own climate
 import { registerExteriorAutomapConsoleCommands } from '../ui/exteriorAutomapWindow.js';   // D5: the quest-residence plate name; E3: ExteriorAutoMapConsoleCommands
 // EM4: the skin fork. The classic skin keeps DFU's rotating town map
 // whole; the enhanced one gets the held sheet with the town's plan
@@ -1557,7 +1557,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // dilation hides the raised square coastline by pushing land climate
   // into the ocean pixels beside it, the smoothing flattens a steep
   // location's 3x3 neighbourhood. Classic-lane law, no gate.
-  const dilated = dilateCoastalClimate(maps, 2);
+  const dilated = dilateWorldClimate(maps);   // the front door's, when it dilated this same map (scenes/worldFilesHost.js)
   const smoothedLocations = smoothLocationNeighbourhood(mapDict, woods);
   // ...and the worker builds its OWN reader from the raw bytes, so the
   // smoothed heights go back into them BEFORE the client copies them.

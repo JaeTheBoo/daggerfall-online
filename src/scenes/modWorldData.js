@@ -21,6 +21,7 @@ import {
 import { rebuildWorldDataPatch, canonicalSha256 } from '../formats/worldData/worldDataPatch.js';
 import { openWorldDataPack, packFileSha256, readPackText } from '../formats/worldData/worldDataPack.js';
 import { createPackAhead, packAhead, setPackAhead } from '../formats/worldData/packAheadClient.js';
+import { townFilesWarm } from '../formats/worldData/townFilesWarm.js'; // the packs and their towns, read and made at the front door
 import { modSetting, latchModLoaded, modLatchedOn } from '../systems/modSettings.js';
 import { configureLayoutPins, vendorsPinnedIn } from '../systems/layoutPins.js'; // WD3: the layout a save's towns were made in
 import { installTownStandIns } from '../world/townStandIns.js'; // WD3: the peer mods' pieces the town packs place, the port's own
@@ -51,6 +52,14 @@ const globPacks = () =>
   import.meta.glob('../../vendor/*/WorldDataPack/*.pack.json.gz', { eager: true, query: '?url', import: 'default' });
 const vendorOf = (path) => /vendor\/([^/]+)\/WorldData(?:Patches|Pack)?\//.exec(path)?.[1] ?? '';
 const baseName = (path) => path.split('/').pop();
+
+/** The town packs the build carries: each mod, the URL its loader fetches, and that URL made absolute for a worker. */
+export const townPackSources = () =>
+  Object.entries(globPacks()).map(([path, url]) => ({
+    vendor: vendorOf(path),
+    url,
+    href: new URL(url, globalThis.location?.href).href,
+  }));
 
 /**
  * WD3: THE LOAD ORDER OF THE PACKED MODS - DFU's ModManager priority, higher loaded later and answering first
@@ -196,16 +205,13 @@ async function loadPackFrom(vendor, url, isOn) {
     return 0;
   }
   try {
-    const res = await fetch(
-      url,
-      typeof AbortSignal?.timeout === 'function' ? { signal: AbortSignal.timeout(PACK_FETCH_TIMEOUT_MS) } : undefined,
-    ); // AUDIT WD3 B4: a stalled fetch never holds the boot
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const text = await readPackText(new Uint8Array(await res.arrayBuffer()));
-    const pack = openWorldDataPack(JSON.parse(text), {
+    // read at the front door, with its towns' files made there (formats/worldData/townFilesWarm.js), or fetched now
+    const warm = townFilesWarm()?.takePack(url) ?? null;
+    const pack = openWorldDataPack(warm ? warm.pack : JSON.parse(await readPackText(await fetchPackBytes(url))), {
       blocks,
       onRebuilt: spotCheck(vendor),
-      take: (name) => packAhead()?.take(vendor, name) ?? null, // a block's file made ahead on the packs' worker
+      // a town's file made at the front door, else a block's file made ahead on the packs' worker
+      take: (name, maps) => warm?.takeFile(name, maps) ?? packAhead()?.take(vendor, name) ?? null,
     });
     _packs.set(vendor, pack);
     _packUrls.set(vendor, url);
@@ -221,6 +227,16 @@ async function loadPackFrom(vendor, url, isOn) {
     console.error(`[worlddata] ${vendor}: the pack did not load (${e?.message ?? e}) - its towns stand classic`);
     return 0;
   }
+}
+
+/** A pack's bytes from the network. @param {string} url */
+async function fetchPackBytes(url) {
+  const res = await fetch(
+    url,
+    typeof AbortSignal?.timeout === 'function' ? { signal: AbortSignal.timeout(PACK_FETCH_TIMEOUT_MS) } : undefined,
+  ); // AUDIT WD3 B4: a stalled fetch never holds the boot
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return new Uint8Array(await res.arrayBuffer());
 }
 
 /**
