@@ -11,7 +11,7 @@ import {
   lairTemplates, lairPools, lairPick, lairLayout, LAIR_NAME_FRAMES, KEEP_FRAMES, lairName, lairNameSeed, synthesizeLairLocation,
   lairStandsAt, lairBlockCount, lairOfDayRoll,
 } from '../src/world/tamrielDungeons.js';
-import { isLairDayRoll } from '../src/world/dungeon/dungeonDayRoll.js';
+import { isLaidOn, isLairDayRoll } from '../src/world/dungeon/dungeonDayRoll.js';
 import { COUNTRY_GRID, LAIR_LANE, COUNTRY_LANE, COUNTRY_LANES, isCountryPlaceId, countryPlaceId, countryOrdinal, COUNTRY_INDEX_BASE, countryRates } from '../src/world/tamrielCountry.js';
 import { hash32, spawnTemplates } from '../src/world/spawnedDungeons.js';
 import { automapKeyOf, automapDungeonKey } from '../src/systems/automap/automap.js';
@@ -265,7 +265,7 @@ function host({ roads = new Set(), water = new Set(), dayRolls = null } = {}) {
   const ok = [blk('N1.RDB', 0, 0, true), blk('N2.RDB', 1, 0), blk('B1.RDB', 0, -1)];
   const templates = new Map(LAIR_TYPES.map((t) => [t, [dun(1000 + t, t, 2, ok)]]));
   const d = { index: new Map(), climate: () => 230 };
-  const make = new Function('d', 'lairStandsAt', 'lairBlockCount', 'lairName', 'lairNameSeed', 'lairLayout', 'lairPlaceId', 'synthesizeLairLocation', 'templates', 'pools', 'roads', 'water', 'dungeonDayBook', 'lairOfDayRoll', 'isLairDayRoll', `
+  const make = new Function('d', 'lairStandsAt', 'lairBlockCount', 'lairName', 'lairNameSeed', 'lairLayout', 'lairPlaceId', 'synthesizeLairLocation', 'templates', 'pools', 'roads', 'water', 'dungeonDayBook', 'lairOfDayRoll', 'isLairDayRoll', 'isLaidOn', `
     const _lairTemplates = templates, _lairPools = pools, locationIndex = d.index;
     const lairRatesNow = () => new Map([[230, [[${T.DungeonLabyrinth}, 0.5], [${T.DungeonKeep}, 1]]]]);
     const maps = { getClimateIndex: (x, y) => d.climate(x, y), getRegionIndexAt: () => 23 };
@@ -283,7 +283,7 @@ function host({ roads = new Set(), water = new Set(), dayRolls = null } = {}) {
     ${lift('  function lairLocationAt(px, py) {')}
     ${lift('  function lairCloneOf(at, px, py) {')}
     return { lairLocationAt, gen: () => host._locIndexGen };`);   // PIN MOVED (START2): the clone its own function - the start host weighs a candidate's dungeon before any stands   // PIN MOVED (TESA13): the roll and the plan their own functions, the map's read of them too
-  return { d, ...make(d, lairStandsAt, lairBlockCount, lairName, lairNameSeed, lairLayout, lairPlaceId, synthesizeLairLocation, templates, lairPools(templates), roads, water, dayRolls, lairOfDayRoll, isLairDayRoll) };
+  return { d, ...make(d, lairStandsAt, lairBlockCount, lairName, lairNameSeed, lairLayout, lairPlaceId, synthesizeLairLocation, templates, lairPools(templates), roads, water, dayRolls, lairOfDayRoll, isLairDayRoll, isLaidOn) };
 }
 
 test('TESA8 the host\'s ask: a lair on its cell\'s site alone, stood once under its plan and its province\'s name; water none; a moved climate stands it again or none - TESA14: and a road takes no lair\'s pixel', () => {

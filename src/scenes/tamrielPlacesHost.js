@@ -11,7 +11,7 @@ import { getNameBankOfRegion } from '../characters/nameHelper.js';
 import { getWorldClimateSettings, REGION_NAMES, LOCATION_TYPES } from '../formats/mapsFile.js';
 import { isWaterPixel } from '../ui/overworldModel.js';
 import { LAIR_TYPES, lairBlockCount, lairCellOf, lairLayout, lairMayStandAt, lairName, lairNameSeed, lairOfDayRoll, lairPlaceId, lairSite, lairStandsAt, synthesizeLairLocation } from '../world/tamrielDungeons.js';
-import { isLairDayRoll } from '../world/dungeon/dungeonDayRoll.js';
+import { isLaidOn, isLairDayRoll } from '../world/dungeon/dungeonDayRoll.js';
 import { provinceKeyBeyondBay, tamrielLandVersion, PROVINCE_OF_ID } from '../world/tamriel/tamrielLand.js';
 import { regionOfTheatre } from '../formats/mapsTables.js';
 import { THEATRE_KEYS } from '../world/worldWide/worldGrid.js';   // AUDIT FOUNDATION A1: a capital's province's theatre
@@ -157,7 +157,7 @@ export function createTamrielPlaces(host) {
   function lairLocationAt(px, py) {
     const key = `${px},${py}`, had = locationIndex.get(key), at = lairRollAt(px, py);
     const same = !!had?.country?.dungeon && !!at && had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name
-      && (had.country.dayRoll?.roll ?? null) === (at.dayRoll?.roll ?? null);   // a day's roll that moved lays the lair again
+      && isLaidOn(had, at.dayRoll);   // a day's roll that moved lays the lair again
     if (same) return had;
     if (had?.country?.dungeon) { host._locIndexGen += 1; locationIndex.delete(key); }   // its cell's roll moved (the trace landing, a road): out
     const loc = at ? lairCloneOf(at, px, py) : null;

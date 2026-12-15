@@ -488,7 +488,7 @@
   {
     "name": "TESA8-automap-shared",
     "file": "src/systems/automap/automap.js",
-    "old": "${loc?.country ? `#${(loc.mapTableData?.mapId ?? 0) >>> 0}${rolledDayOf(loc) === null ? '' : `@${rolledDayOf(loc)}`}` : ''}",
+    "old": "${loc?.country ? `#${(loc.mapTableData?.mapId ?? 0) >>> 0}` : ''}",
     "new": "${''}",
     "tests": [
       "test/tesa8_lairs.test.js"
@@ -497,8 +497,8 @@
   {
     "name": "TESA8-automap-every-place",
     "file": "src/systems/automap/automap.js",
-    "old": "${loc?.country ? `#${(loc.mapTableData?.mapId ?? 0) >>> 0}${rolledDayOf(loc) === null ? '' : `@${rolledDayOf(loc)}`}` : ''}",
-    "new": "${`#${(loc?.mapTableData?.mapId ?? 0) >>> 0}${rolledDayOf(loc) === null ? '' : `@${rolledDayOf(loc)}`}`}",
+    "old": "${loc?.country ? `#${(loc.mapTableData?.mapId ?? 0) >>> 0}` : ''}",
+    "new": "${`#${(loc?.mapTableData?.mapId ?? 0) >>> 0}`}",
     "tests": [
       "test/tesa8_lairs.test.js"
     ]
@@ -570,8 +570,8 @@
   {
     "name": "TESA8-host-stale",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "    const same = !!had?.country?.dungeon && !!at && had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name\n      && (had.country.dayRoll?.roll ?? null) === (at.dayRoll?.roll ?? null);",
-    "new": "    const same = !!had?.country?.dungeon && (!at || had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name\n      && (had.country.dayRoll?.roll ?? null) === (at.dayRoll?.roll ?? null));",
+    "old": "    const same = !!had?.country?.dungeon && !!at && had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name\n      && isLaidOn(had, at.dayRoll);",
+    "new": "    const same = !!had?.country?.dungeon && (!at || had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name\n      && isLaidOn(had, at.dayRoll));",
     "tests": [
       "test/tesa8_lairs.test.js"
     ]

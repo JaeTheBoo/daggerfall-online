@@ -11,8 +11,8 @@
   {
     "name": "DSIZE1-unseeded",
     "file": "src/world/smallerDungeons.js",
-    "old": "  setSeed(dfLocation.mapTableData.mapId);\n  const layout = rows.map(([x, z, border], i) => generateRdbBlock(x, z, border, i === 0, dfLocation));",
-    "new": "  const layout = rows.map(([x, z, border], i) => generateRdbBlock(x, z, border, i === 0, dfLocation));",
+    "old": "  setSeed(dfLocation.mapTableData.mapId);\n  const { layout, distinct } = drawnLayout(dfLocation, rows);",
+    "new": "  const { layout, distinct } = drawnLayout(dfLocation, rows);",
     "tests": [
       "test/systems/quest/dsize1_mediumdungeons.test.js"
     ]

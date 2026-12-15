@@ -62,6 +62,17 @@ export function createSpawnGroundPlace(handles) {
   }
 
   /**
+   * Whether a spawn may stand on a pixel by the cheap gates alone: not past the Veil, not on Cyrodiil's tiers, not on the
+   * sea. The roll, the plateau, the clocks, the roads and the places are the caller's or spawnAt's.
+   * @param {number} px @param {number} py
+   */
+  function mayStandAt(px, py) {
+    if (etherSea && inEther(px, py)) return false;
+    if (onTiers(px, py)) return false;
+    return maps.getClimateIndex(px, py) !== CLIMATES.Ocean;
+  }
+
+  /**
    * The spawn the roll would stand on a pixel, as the Overworld marks one it has not built: past the Veil, Cyrodiil's
    * tiers, the sea, a wet plateau, a path across the pixel and (past the Bay) a place stand none. Before the road network lands a spawn
    * stands provisionally, as spawnedDungeonAt stands it, and the roads sweep builds the pixel again once the network is
@@ -70,9 +81,7 @@ export function createSpawnGroundPlace(handles) {
    * @param {{ clocks?: boolean }} [options] `clocks` false: the spawn alive or dead, for the ground
    */
   function spawnAt(px, py, { clocks = true } = {}) {
-    if (etherSea && inEther(px, py)) return null;
-    if (onTiers(px, py)) return null;
-    if (maps.getClimateIndex(px, py) === CLIMATES.Ocean) return null;
+    if (!mayStandAt(px, py)) return null;
     if (!plateauDry(px, py)) return null;
     if (clocks && spawnGone(px, py)) return null;
     const roads = terrainGen.roads();
@@ -93,5 +102,5 @@ export function createSpawnGroundPlace(handles) {
     return spawnAt(px, py, { clocks: false });
   }
 
-  return { spawnAt, groundLocationAt };
+  return { mayStandAt, spawnAt, groundLocationAt };
 }

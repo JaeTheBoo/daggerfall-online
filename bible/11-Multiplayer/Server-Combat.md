@@ -49,7 +49,8 @@ its thread first (`game-server/src/serverTamriel.js`): the game's picture of Tam
 `preloadTamrielTrace`, and the Bay fitted on it by `fitBayToPicture`. The level source waits for it before it builds
 such a room. `worldSpawnAt` reads the pixel's region, politic and climate through the maps composed as the page
 composes them, then clones the same template. It refuses a pixel at sea, past the Veil or on Cyrodiil's tiers, where its page stands no
-spawn. A folder without the picture builds no spawn past the Bay.
+spawn. A folder without the picture builds no spawn past the Bay. A day's room is laid from that day's roll, as its
+page lays it (`src/world/dungeon/spawnOfDay.js`).
 
 **A lair past the Bay.** A lair stands on its cell's one site, and its id is the lairs' lane over the cell. The
 server reads it from the page's own place host (`createTamrielPlaces` `lairLocationAt`), handed what the world host

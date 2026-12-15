@@ -22,15 +22,30 @@ export const DUNGEON_DAY_MS = 24 * 60 * 60 * 1000;
 export const dungeonDayOf = (timeMs) => Math.floor(timeMs / DUNGEON_DAY_MS);
 
 /**
+ * The roll a location past the Bay was laid from, with its day (`{ day, roll }`, a null roll its map id's own layout), or
+ * null for one no roll was in force for. A lair keeps it in its countryside record, a spawned dungeon on itself.
+ * @param {any} location a location as the world builds it
+ * @returns {?{ day: number, roll: any }}
+ */
+export const dayRollOf = (location) => location?.country?.dayRoll ?? location?.dayRoll ?? null;
+
+/**
  * The day a location's dungeon was laid from a roll for, or null for one laid on its map id: no roll, a held null roll,
  * or a dungeon that never rerolls. Its room, its held map and its fallen's remains are that day's.
  * @param {any} location a location as the world builds it
  * @returns {?number}
  */
 export const rolledDayOf = (location) => {
-  const held = location?.country?.dayRoll;
+  const held = dayRollOf(location);
   return held?.roll && Number.isSafeInteger(held.day) && held.day > 0 ? held.day : null;
 };
+
+/**
+ * Whether a location was laid from the roll `entry` holds: the same roll, or both its map id's own layout. A location
+ * laid from another is laid again.
+ * @param {any} location @param {?{ roll: any }} entry the roll in force (net/dungeonDayBook.js inForce), or null
+ */
+export const isLaidOn = (location, entry) => (dayRollOf(location)?.roll ?? null) === (entry?.roll ?? null);
 
 /** The most dungeons one ask for a day's rolls names: with the day beside them, under the hundred values D1 binds. */
 export const DAY_ROLLS_ASK_MAX = 64;

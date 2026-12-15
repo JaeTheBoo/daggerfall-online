@@ -1,17 +1,21 @@
 // @ts-check
-// The day's dungeon rolls wired to the world (net/dungeonDayBook.js keeps them). The lairs around the player are asked
-// for ahead. At a lair's door the page waits a moment for its roll, then holds it while the player is inside. A quest's
-// site and a loaded save hold the roll their dungeon was laid from. A roll that arrives or moves stands its lair again.
-import { isRerollingId } from '../net/madeDungeonIds.js';
-import { lairCellOfId } from '../net/madeDungeonIds.js';
+// The day's dungeon rolls wired to the world (net/dungeonDayBook.js keeps them). The lairs and spawned dungeons around
+// the player are asked for ahead. At a door the page waits a moment for the dungeon's roll, then holds it while the
+// player is inside. A quest's site and a loaded save hold the roll their dungeon was laid from. A roll that arrives or
+// moves stands its dungeon again.
+import { isRerollingId, isSpawnWorldId, lairCellOfId } from '../net/madeDungeonIds.js';
 import { LAIR_CELL, lairSite } from '../world/tamrielDungeons.js';
+import { worldLanePixel } from '../world/worldWide/worldLanes.js';
 import { dungeonIdOfKey } from '../systems/save/save.js';
 
 /** @typedef {ReturnType<typeof import('../net/dungeonDayBook.js').createDungeonDayBook>} DayBook */
 
 /** The lairs asked for ahead: those within two cells of the player, so a lair is rolled before it comes into view. */
 export const DAY_ROLLS_REACH = 2 * LAIR_CELL;
-/** How long a lair's door waits for its roll. Past it, the lair is laid on its map id's own layout. */
+/** The spawned dungeons asked for ahead: those in the player's cell and the cells beside it, counted from the cell's
+ *  middle, so each pixel the land view builds stands its spawn on its roll wherever the player goes in the cell. */
+export const SPAWN_ROLLS_REACH = LAIR_CELL + LAIR_CELL / 2;
+/** How long a dungeon's door waits for its roll. Past it, the dungeon is laid on its map id's own layout. */
 export const DAY_ROLL_ENTRY_WAIT_MS = 4000;
 /** How often the player's cell, the dungeon entered and the quests' sites are read. */
 export const DAY_ROLLS_TICK_MS = 2000;
@@ -22,17 +26,30 @@ const INSIDE = 'inside';
 const SAVED = 'save';
 
 /**
- * The pixel keys ("px,py") of the lairs among `ids`, for the host to build again when their roll moves.
+ * The pixel a dungeon that rerolls stands on, `[px, py]`, by its map id: a lair's cell's site or a spawn's world pixel.
+ * Null for any other id.
+ * @param {number} id
+ * @returns {?number[]}
+ */
+export function rerollingPixelOf(id) {
+  const cell = lairCellOfId(id);
+  if (cell !== null) {
+    const site = lairSite(cell);
+    return [site.px, site.py];
+  }
+  return isSpawnWorldId(id) ? worldLanePixel(id) : null;
+}
+
+/**
+ * The pixel keys ("px,py") of the dungeons that reroll among `ids`, for the host to build again when their roll moves.
  * @param {Iterable<number>} ids
  * @returns {string[]}
  */
-export function lairPixelKeysOf(ids) {
+export function dayPixelKeysOf(ids) {
   const keys = [];
   for (const id of ids) {
-    const cell = lairCellOfId(id);
-    if (cell === null) continue;
-    const site = lairSite(cell);
-    keys.push(`${site.px},${site.py}`);
+    const pixel = rerollingPixelOf(id);
+    if (pixel) keys.push(`${pixel[0]},${pixel[1]}`);
   }
   return keys;
 }
@@ -55,17 +72,18 @@ export function questDayRolls(machine) {
 }
 
 /**
- * The day's rolls wired to the world: asked for around the player, waited for at a lair's door, and held.
+ * The day's rolls wired to the world: asked for around the player, waited for at a dungeon's door, and held.
  * @param {{ book: DayBook, lairIdsNear: (px: number, py: number, reach: number) => number[],
- *   lairLocationAt: (px: number, py: number) => any, playerPixel: () => { x: number, y: number },
- *   insideKey: () => (string | null), questMachine: () => any, nowMs?: () => number,
- *   every?: (run: () => void, ms: number) => any, stopEvery?: (handle: any) => void }} deps `insideKey` the entered
- *   dungeon's location key (`dungeon:<id>`), null outside one
+ *   spawnIdsNear: (px: number, py: number, reach: number) => number[], locationAt: (px: number, py: number) => any,
+ *   playerPixel: () => { x: number, y: number }, insideKey: () => (string | null), questMachine: () => any,
+ *   nowMs?: () => number, every?: (run: () => void, ms: number) => any, stopEvery?: (handle: any) => void }} deps
+ *   `locationAt` what the world stands on a pixel now; `insideKey` the dungeon entered (`dungeon:<id>`), or null
  */
 export function createDungeonDayHost({
   book,
   lairIdsNear,
-  lairLocationAt,
+  spawnIdsNear,
+  locationAt,
   playerPixel,
   insideKey,
   questMachine,
@@ -81,13 +99,17 @@ export function createDungeonDayHost({
   /** @type {Map<string, number>} each quest holder and the dungeon it holds */
   const questHeld = new Map();
 
-  /** Asks for the lairs around the player once each time it comes into another cell. */
+  /** Asks for the lairs and spawned dungeons around the player once each time it comes into another cell. */
   function askAround() {
     const pixel = playerPixel();
-    const cell = `${Math.floor(pixel.x / LAIR_CELL)},${Math.floor(pixel.y / LAIR_CELL)}`;
+    const cellX = Math.floor(pixel.x / LAIR_CELL);
+    const cellY = Math.floor(pixel.y / LAIR_CELL);
+    const cell = `${cellX},${cellY}`;
     if (cell === askedCell) return;
     askedCell = cell;
-    book.want(lairIdsNear(pixel.x, pixel.y, DAY_ROLLS_REACH));
+    const middle = LAIR_CELL / 2;
+    const spawns = spawnIdsNear(cellX * LAIR_CELL + middle, cellY * LAIR_CELL + middle, SPAWN_ROLLS_REACH);
+    book.want([...lairIdsNear(pixel.x, pixel.y, DAY_ROLLS_REACH), ...spawns]);
   }
 
   /** Lets go of the entered dungeon once the player is out of it, and of a save's roll no load re-entered. */
@@ -126,15 +148,15 @@ export function createDungeonDayHost({
   return {
     tick,
     /**
-     * At a lair's door: waits a moment for its roll, holds the roll in force while the player is inside, and hands the
-     * door the lair as that roll lays it. Always answers true: a roll that does not come leaves the map id's layout.
-     * @param {any} hit the door's hit, its `dfLocation` the lair as the exterior stood it
+     * At a rerolling dungeon's door: waits a moment for its roll, holds the roll in force while the player is inside,
+     * and hands the door the dungeon as that roll lays it. Always answers true: a roll that does not come leaves the
+     * map id's layout.
+     * @param {any} hit the door's hit, its `dfLocation` the dungeon as the exterior stood it
      */
     async enter(hit) {
-      const location = hit?.dfLocation;
-      const id = location?.mapTableData?.mapId;
-      const lair = location?.country?.dungeon ? location.country : null;
-      if (!lair || !isRerollingId(id)) return true;
+      const id = hit?.dfLocation?.mapTableData?.mapId;
+      const pixel = isRerollingId(id) ? rerollingPixelOf(id) : null;
+      if (!pixel) return true;
       await book.ready(id, DAY_ROLL_ENTRY_WAIT_MS);
       if (insideId !== null && insideId !== id) book.release(insideId, INSIDE);
       book.hold(id, book.inForce(id), INSIDE);
@@ -143,8 +165,8 @@ export function createDungeonDayHost({
         book.release(id, SAVED);
         saved = null;
       }
-      const laid = lairLocationAt(lair.px, lair.py);
-      if (laid && laid !== location) hit.dfLocation = laid;
+      const laid = locationAt(pixel[0], pixel[1]);
+      if (laid && laid !== hit.dfLocation && laid.mapTableData?.mapId === id) hit.dfLocation = laid;
       return true;
     },
     /**

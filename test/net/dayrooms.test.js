@@ -91,6 +91,10 @@ test("day rooms: the held map, the door's site and a ping's place are each day's
   assert.ok(automapKeyOf(lairLocation()).endsWith(`#${LAIR_ID}`), 'the map id layout: its map as before');
   assert.equal(automapKeyOf(lairLocation({ day: DAY, roll: null })), automapKeyOf(lairLocation()));
   assert.notEqual(automapKeyOf(lairLocation({ day: DAY + 1, roll: LAIR_ROLL })), automapKeyOf(rolled), 'the next day: another map');
+  const spawn = { name: 'Elite Ruins (1500,40)', regionIndex: 62, spawned: true, mapTableData: { mapId: SPAWN_ID } };
+  const spawnRoll = { elite: true, size: 'small', layoutSeed: 3 };
+  assert.equal(automapKeyOf({ ...spawn, dayRoll: { day: DAY, roll: spawnRoll } }), `62/Elite Ruins (1500,40)@${DAY}`, 'a spawn of the day: its own map');
+  assert.equal(automapKeyOf({ ...spawn, dayRoll: { day: DAY, roll: null } }), '62/Elite Ruins (1500,40)', 'a spawn on its map id: its map as before');
   assert.equal(dungeonSite(rolled).day, DAY);
   assert.equal(dungeonSite(lairLocation()).day, null);
   const ping = pingPlace('dungeon', { kind: 'dungeon', mapId: LAIR_ID, size: 'full', day: DAY });

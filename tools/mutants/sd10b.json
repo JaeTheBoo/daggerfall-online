@@ -308,8 +308,8 @@
   {
     "name": "AUDIT-SD-C9-the-hollow-re-laid",
     "file": "src/world/smallerDungeons.js",
-    "old": "  if (dungeonTier(dfLocation) === 'super') return 'full';\n  // A lair past the Bay laid from its day's roll",
-    "new": "  // A lair past the Bay laid from its day's roll",
+    "old": "  if (dungeonTier(dfLocation) === 'super') return 'full';\n  // A lair or a spawn past the Bay laid from its day's roll",
+    "new": "  // A lair or a spawn past the Bay laid from its day's roll",
     "tests": [
       "test/net/superDungeon/sd10b_audit.test.js"
     ]

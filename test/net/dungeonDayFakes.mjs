@@ -4,11 +4,18 @@
 import { createDungeonDayBook } from '../../src/net/dungeonDayBook.js';
 import { DUNGEON_DAY_MS } from '../../src/world/dungeon/dungeonDayRoll.js';
 import { lairPlaceId } from '../../src/world/tamrielDungeons.js';
+import { spawnedMapId, WORLD_SALT } from '../../src/world/spawnedDungeons.js';
+import { isSpawnWorldId } from '../../src/net/madeDungeonIds.js';
 
 /** A lair's roll, its layout seed `seed`. @param {number} seed */
 export const lairRoll = (seed) => ({ kind: 4, dungeonType: 0, size: 'small', layoutSeed: seed, nameSeed: 7 });
+/** A spawned dungeon's roll, its layout seed `seed`. @param {number} seed */
+export const spawnRoll = (seed) => ({ elite: true, size: 'medium', layoutSeed: seed });
 /** Three lairs' map ids. */
 export const LAIRS = [11, 12, 13].map(lairPlaceId);
+/** Two spawned dungeons' map ids past the Bay, and their pixels. */
+export const SPAWN_PIXELS = Object.freeze([[2001, -301], [2003, -298]]);
+export const SPAWNS = SPAWN_PIXELS.map(([px, py]) => spawnedMapId(WORLD_SALT, px, py));
 /** Noon of a day, so the day's turn is half a day away. */
 export const NOON = 20_000 * DUNGEON_DAY_MS + DUNGEON_DAY_MS / 2;
 
@@ -56,10 +63,10 @@ export function fakeDoor(answerOf) {
   };
 }
 
-/** The service's answer for `day`: each id's roll off `seedOf`. */
+/** The service's answer for `day`: each id's roll off `seedOf`, a spawn's for a spawn and a lair's for a lair. */
 export const answerFor = (day, seedOf = () => 1) => (ids) => ({
   ok: true,
-  data: { day, rolls: Object.fromEntries(ids.map((id) => [id, lairRoll(seedOf(id))])) },
+  data: { day, rolls: Object.fromEntries(ids.map((id) => [id, (isSpawnWorldId(id) ? spawnRoll : lairRoll)(seedOf(id))])) },
 });
 
 /** A book on the fake clock and door, with `extra` deps over them. */
