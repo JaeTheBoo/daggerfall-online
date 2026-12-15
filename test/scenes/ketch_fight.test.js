@@ -10,7 +10,9 @@ import { readFileSync } from 'node:fs';
 import { createKetchFight, ktBodyAct, ktFloorOf, KT_FALL_MS, KT_LATE_MS, KT_STOREY_M } from '../../src/scenes/ketch/ketchFight.js';
 import { deckToDungeon, KT_GALLERY, KT_HOLD, KT_BRIDGE, hazardsBetween } from '../../src/net/ketch/ketchDeck.js';
 import { egInBlow } from '../../src/net/eliteGates/egShape.js';
-import { KW_BLOWS } from '../../src/net/ketch/ketchWarden.js';
+import { KW_BLOWS, KW_FORK } from '../../src/net/ketch/ketchWarden.js';
+import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
+import { BOSS_CUES } from '../../src/world/gate/gateBoss.js';
 
 /** A fight on a fake link: my feet at a deck point, my body, every blow landed on me counted. */
 function fightAt(foot, { grounded = true, broken = new Set() } = {}) {
@@ -161,4 +163,32 @@ test('KETCH ONE SWING ONE SEQUENCE: the bodies a blow of mine meets in a frame s
   assert.equal(new Set(sent.slice(0, 3)).size, 1, 'one swing, three forks: one number');
   assert.notEqual(sent[3], sent[0], 'a fork met again: a new one');
   assert.notEqual(sent[4], sent[3], 'the next frame: a new one');
+});
+
+test('A FORK MY BLOW MEETS RINGS AND FLARES AT ONCE: the crystal\'s ring at its tines and a flare there that fades with the hit flash, even when the blow broke it and the song went with it; a blow that goes nowhere neither rings nor flares (mutants: a blow rings nothing; no flare)', () => {
+  const played = [], sent = [];
+  const ws = { fk: { i: 3, at: 60_000, m: 40, c: [[2, 195, 40], [-3, 205, 40]] } };
+  const state = { n: 1, sg: 0, bodies: [], blows: [], ws };
+  const clock = { t: 10_000 };
+  let joined = true;
+  const link = { state: () => state, owed: () => [], paid: () => {}, songBroken: () => false, joined: () => joined };
+  const audio = { play3d: (clip, at, volume, o) => played.push({ clip, at, pitch: o.pitch }) };
+  const fight = createKetchFight({ link, audio, now: () => clock.t, sendHit: (m) => (sent.push(m), true) });
+  assert.equal(fight.forkHit({ c: 1, d: 12, r: HIT_KINDS.Melee }), true);
+  assert.equal(sent.length, 1, 'the number goes out');
+  const tines = deckToDungeon(-3, KT_BRIDGE.y + KW_FORK.h, 205);
+  assert.deepEqual(played, [{ clip: BOSS_CUES.crystalHit.clip, at: tines, pitch: BOSS_CUES.crystalHit.pitch }], 'the ring, at its tines');
+  state.ws = null;
+  fight.frame();
+  const flare = fight.lights().find((l) => l.x === tines[0] && l.y === tines[1] && l.z === tines[2]);
+  assert.ok(flare && flare.color[2] > 1, 'a flare at its tines, the song gone');
+  clock.t += 1000;
+  fight.frame();
+  assert.equal(fight.lights().length, 0, 'gone with the flash');
+  state.ws = ws;
+  joined = false;
+  assert.equal(fight.forkHit({ c: 0, d: 12, r: HIT_KINDS.Melee }), false);
+  state.ws = null;
+  fight.frame();
+  assert.deepEqual([played.length, fight.lights().length], [1, 0], 'a blow that goes nowhere: no ring, no flare');
 });
