@@ -219,6 +219,8 @@ export const ONLINE_PLAYERS_OWN_PREFS = [
   'chatPingSound', // CHAT-COLOURS, PING1: how THIS player's chat is coloured and whether a ping chimes - a screen and an ear, nothing the room agrees on
   'chatTrade',
   'chatLfg', // CHAT-TRADE: whether THIS player listens to the Trade and LFG channels - their tabs, nothing the room agrees on
+  'chatTabs',
+  'chatTabActive', // the chat tabs THIS player made and the one in front - what this screen shows, nothing the room agrees on
   'standingAll', // EVERY-STANDING: whether THIS player's Standing page lists every faction's number - a page they read, nothing the room agrees on
   'shopHidden', // SHOP-HIDE: whether THIS player's pause screen draws the shop's gem - the device's own choice, nothing the room agrees on
   'reducedMotion', // EG-G1: whether THIS player's HUD stands still (ui/eliteGates/egAccess.js) - an accessibility choice, nothing the room agrees on

@@ -733,7 +733,7 @@
   "src/net/repairLaw.js": 49,
   "src/net/reportLaw.js": 1,
   "src/net/roomLease.js": 26,
-  "src/net/roster.js": 90,
+  "src/net/roster.js": 88,
   "src/net/royalLink.js": 2,
   "src/net/royalSession.js": 11,
   "src/net/safety/chatFeed.js": 18,

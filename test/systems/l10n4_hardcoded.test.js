@@ -654,7 +654,7 @@ const HARDCODED = {
   'src/ui/chargen.js': 24,
   'src/ui/chargenArt.js': 5,
   'src/ui/charsheet.js': 16,
-  'src/ui/chatPanel.js': 18,
+  'src/ui/chatPanel.js': 16,
   'src/ui/classicLootPanel.js': 1,
   'src/ui/companionRoster.js': 17,   // STOREFRONT: 2 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/combatFeelReadout.js': 3,   // the ?perf=combat readout's measures - a developer's, never a player's
