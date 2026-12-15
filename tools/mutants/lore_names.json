@@ -29,8 +29,17 @@
   {
     "name": "LORE-NAMES-every-elite-named",
     "file": "src/scenes/specialFoeLook.js",
-    "old": "  if (!glowsYellow(entity) || entity.loreName !== undefined) return;",
+    "old": "  if (!takesLoreName(entity) || entity.loreName !== undefined) return;",
     "new": "  if (!entity || entity.loreName !== undefined) return;",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "LORE-NAMES-champion-unnamed",
+    "file": "src/scenes/specialFoeLook.js",
+    "old": "const takesLoreName = (entity) => isUnquiet(entity) || (typeof entity?.champion === 'string' && entity.champion !== '');",
+    "new": "const takesLoreName = (entity) => isUnquiet(entity);",
     "tests": [
       "test/systems/lorenames.test.js"
     ]
@@ -54,10 +63,10 @@
     ]
   },
   {
-    "name": "LORE-GLOW-champion-dark",
+    "name": "LORE-GLOW-champion-yellow",
     "file": "src/systems/eliteFoes.js",
-    "old": "  (typeof entity?.champion === 'string' && entity.champion !== '');",
-    "new": "  false;",
+    "old": "export const glowsYellow = (entity) => !!entity?.staffBoss || (isUnquiet(entity) && !entity.wildGiant);",
+    "new": "export const glowsYellow = (entity) => !!entity?.staffBoss || (isUnquiet(entity) && !entity.wildGiant) || !!entity?.champion;",
     "tests": [
       "test/systems/lorenames.test.js"
     ]
@@ -65,8 +74,8 @@
   {
     "name": "LORE-GLOW-unquiet-blue",
     "file": "src/systems/eliteFoes.js",
-    "old": "  (isUnquiet(entity) && !entity.wildGiant) ||",
-    "new": "  false ||",
+    "old": "export const glowsYellow = (entity) => !!entity?.staffBoss || (isUnquiet(entity) && !entity.wildGiant);",
+    "new": "export const glowsYellow = (entity) => !!entity?.staffBoss;",
     "tests": [
       "test/systems/lorenames.test.js"
     ]
@@ -81,7 +90,7 @@
     ]
   },
   {
-    "name": "LORE-GLOW-champion-body-dark",
+    "name": "LORE-GLOW-unquiet-champion-body-dark",
     "file": "src/systems/eliteFoes.js",
     "old": "export const glowsAfterDeath = (entity) => isEliteCorpse(entity) || glowsYellow(entity);",
     "new": "export const glowsAfterDeath = (entity) => isEliteCorpse(entity);",

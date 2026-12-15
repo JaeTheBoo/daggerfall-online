@@ -303,13 +303,10 @@ export function withdrawEliteLoot(entity) {
   return before - entity.items.length;
 }
 
-/** Whether a foe glows yellow, not an elite's blue: a staff event's mini boss, a foe that carries the Unquiet mark
- *  (revenant/unquietMark.js isUnquiet) or a champion (`champion`, its trait's id - systems/champions.js), which glows
- *  though it is no elite. @param {any} entity @returns {boolean} */
-export const glowsYellow = (entity) =>
-  !!entity?.staffBoss ||
-  (isUnquiet(entity) && !entity.wildGiant) || // a Greater Giant's mark is never said (foeTitle.js), so never shown
-  (typeof entity?.champion === 'string' && entity.champion !== '');
+/** Whether a foe glows yellow, not an elite's blue: a staff event's mini boss, or a foe that carries the Unquiet mark
+ *  (revenant/unquietMark.js isUnquiet), an Unquiet champion too. A plain champion does not glow, and a Greater Giant's
+ *  mark is never said (foeTitle.js), so never shown. @param {any} entity @returns {boolean} */
+export const glowsYellow = (entity) => !!entity?.staffBoss || (isUnquiet(entity) && !entity.wildGiant);
 
 /** THE GLOW: a slow pulse, 0.55..1, phased per foe so a pack does not breathe in step. 0 for a foe that does not glow.
  *  An elite's reads blue; one that glowsYellow pulses past STAFF_BOSS_GLOW, which the shaders read as yellow.
@@ -338,8 +335,8 @@ export function setBatchEliteGlow(batch, k, nowSeconds = 0) {
 export const ELITE_CORPSE_GLOW = 0.85;
 export const ELITE_CORPSE_PAD = Object.freeze([0.08, 0.03, 0.08, 0.03]);
 export const isEliteCorpse = (entity) => !!entity?.eliteFoe;
-/** Whether a fallen foe's body keeps an outline: an elite's, and a champion's that glowed yellow (only an elite's body
- *  lies larger - isEliteCorpse). @param {any} entity @returns {boolean} */
+/** Whether a fallen foe's body keeps an outline: an elite's, and an Unquiet champion's that glowed yellow (only an
+ *  elite's body lies larger - isEliteCorpse). @param {any} entity @returns {boolean} */
 export const glowsAfterDeath = (entity) => isEliteCorpse(entity) || glowsYellow(entity);
 export function markEliteCorpseBatch(batch, phase = Math.random(), yellow = false) {
   if (!batch) return;
