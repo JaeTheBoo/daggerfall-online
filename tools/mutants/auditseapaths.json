@@ -184,9 +184,9 @@
   },
   {
     "name": "AUDIT-SEA-PATHS-LN-1-the-host-reads-the-dilation",
-    "file": "src/scenes/world.js",
-    "old": "  const laneOpen = bayLaneWater(tvWater, (px, py) => (inBay(px, py) ? undilatedClimateIndex(maps, px, py) : maps.getClimateIndex(px, py)) === CLIMATES.Ocean);",
-    "new": "  const laneOpen = bayLaneWater(tvWater, (px, py) => maps.getClimateIndex(px, py) === CLIMATES.Ocean);",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    (inBay(px, py) ? undilatedClimateIndex(maps, px, py) : maps.getClimateIndex(px, py)) === CLIMATES.Ocean;",
+    "new": "    maps.getClimateIndex(px, py) === CLIMATES.Ocean;",
     "tests": [
       "test/systems/naval/auditseapaths.test.js"
     ]
@@ -600,8 +600,8 @@
   {
     "name": "AUDIT-SEA-PATHS-C1-near-by-the-ellipse",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "      if (/** @type {any} */ (lane).long) {\n        const way = beyondWay(lane);\n        return !!way && nearWay(way.pts, here, pad);\n      } // its ellipse the land's whole",
-    "new": "      if (!lane) return false; // AUDIT SEA PATHS C1: its ellipse the land's whole",
+    "old": "    if (/** @type {any} */ (lane).long) {\n      const longWay = beyondWay(lane);\n      return !!longWay && nearWay(longWay.pts, here, pad);\n    } // its ellipse the land's whole",
+    "new": "    if (!lane) return false; // AUDIT SEA PATHS C1: its ellipse the land's whole",
     "tests": [
       "test/systems/naval/auditseapaths.test.js"
     ]

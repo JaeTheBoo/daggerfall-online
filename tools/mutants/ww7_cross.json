@@ -694,8 +694,8 @@
   {
     "name": "WW7-10-book-the-way-the-bays",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "      if (/** @type {any} */ (lane).cross) {",
-    "new": "      if (false) {",
+    "old": "    if (/** @type {any} */ (lane).cross) {",
+    "new": "    if (false) {",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -704,8 +704,8 @@
   {
     "name": "WW7-10-book-the-way-unkept",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "          crossWays.set(lane.key, way);\n        }",
-    "new": "        }",
+    "old": "        crossWays.set(lane.key, crossWay);\n      }",
+    "new": "      }",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -714,8 +714,8 @@
   {
     "name": "WW7-10-book-the-near-the-bays",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "      if (lane.cross) return da + db <= CROSS_LANE_PATH_PX + 2 * pad;\n      if (inBay(lane.a.px, lane.a.py)) return Math.min(da, db) <= LANE_PATH_PX / 2 + pad;",
-    "new": "      if (inBay(lane.a.px, lane.a.py)) return Math.min(da, db) <= LANE_PATH_PX / 2 + pad;",
+    "old": "    if (lane.cross) return da + db <= CROSS_LANE_PATH_PX + 2 * pad;\n    if (inBay(lane.a.px, lane.a.py)) return Math.min(da, db) <= LANE_PATH_PX / 2 + pad;",
+    "new": "    if (inBay(lane.a.px, lane.a.py)) return Math.min(da, db) <= LANE_PATH_PX / 2 + pad;",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -734,8 +734,8 @@
   {
     "name": "WW7-10-book-the-ports-unread",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "    if (v !== crossOf || s !== crossSea) {",
-    "new": "    if (s !== crossSea) {",
+    "old": "    if (v !== crossOf || trace !== crossTrace) {",
+    "new": "    if (trace !== crossTrace) {",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
