@@ -128,7 +128,7 @@ test('CHAT-SCROLL by source: the bar and the scroll listener are the ELEMENTS\' 
   const src = readFileSync(new URL('../../src/ui/chatPanel.js', import.meta.url), 'utf8');
   assert.equal([...src.matchAll(/win\.addEventListener\(/g)].length, 1, 'one window listener');
   assert.match(src, /log\.setOpen\(true\);\s*\n\s*paint\(true\);/, 'the open lands');
-  assert.match(src, /const follow = newest \|\| listTab !== log\.active \|\| !listNodes\.length \|\| atNewest\(\);/, 'an open, a tab change and a first paint follow; otherwise the reader\'s place, measured before the rows go in');
+  assert.match(src, /const follow = newest \|\| listTab !== drawn \|\| !listNodes\.length \|\| atNewest\(\);/, 'an open, another tab or talk channel and a first paint follow; otherwise the reader\'s place, measured before the rows go in');
   assert.match(src, /list\.addEventListener\('scroll', /);
   assert.match(src, /jump\.addEventListener\('click', /);
 });

@@ -132,8 +132,8 @@
   {
     "name": "MOD1-14-the-line-names-no-account",
     "file": "server/src/index.js",
-    "old": "text: m.text, at: now, sub: a.sub, ...(m.me === true ? { me: true } : {}), ...(m.items",
-    "new": "text: m.text, at: now, ...(m.me === true ? { me: true } : {}), ...(m.items",
+    "old": "text: m.text, at: now, sub: a.sub, ...(m.ch === 'pm' ? { to: m.to } : {}), ...(m.me === true",
+    "new": "text: m.text, at: now, ...(m.ch === 'pm' ? { to: m.to } : {}), ...(m.me === true",
     "tests": [
       "test/net/mod1.test.js"
     ],
