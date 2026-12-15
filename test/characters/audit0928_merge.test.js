@@ -126,6 +126,7 @@ function context({ authority, self }) {
     summonedWord, markSummoned,
     appliedOwnerTm,   // PIN MOVED (OWNER-CLOCK): the stream door's frame clock (net/ownerClock.js) - null outside a frame
     console: { error: () => {}, warn: () => {}, info: () => {} },
+    restandAurumCache: () => null,   // the abyss's rename stands the coffer again; this mount stands none
     ENEMY_BASICS, enemyEntityType, isClassEnemyId, setupFoeLook, MobileUnit, enemyHierarchyOrder, layoutFoeYawDeg, eliteLootOptions, _lootPlace: lootPlace({ location: {} }), validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX,
     foes: [], _layoutFoes: 0, _layoutStood: true, _spawnUid: 0, _ctxDead: false, _authority: authority,
     _sharedSeq: 0, _sharedById: new Map(), _sharedPending: new Map(), _foesSeq: 0, _locationKey: 'dungeon:7',

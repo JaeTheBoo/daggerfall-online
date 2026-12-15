@@ -4,9 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WEAPONS, WEAPON_MATERIALS, weaponMinDamage, weaponMaxDamage, weaponMaterialModifier } from '../../src/characters/weapons.js';
-import { weaponAttackDamage, damageModifier } from '../../src/combat/formulas.js';
+import { weaponAttackDamage, damageModifier, backstabDamage } from '../../src/combat/formulas.js';
 import {
-  pcaaoWeaponAttackDamage, pcaaoDamageModifier, pcaaoModules, pcaaoBackstabDamage, pcaaoAttackDamage,
+  pcaaoWeaponAttackDamage, pcaaoDamageModifier, pcaaoModules, pcaaoAttackDamage,
   pcaaoPercentageReductionCalculationWithWeapon, pcaaoArmorMaterialIdentifier,
 } from '../../src/combat/pcaao.js';
 import { ARROW_FLIGHT_SPEED, MISSILE_SPEED } from '../../src/systems/spellcast.js';
@@ -141,8 +141,8 @@ test('BAL-ARCHERY: mastery is +1% of the blow per effective point past 100, and 
 });
 
 test('BAL-ARCHERY: a backstab, a damage affix and Potent Vs land on a bow the same way they land on a longsword', () => {
-  assert.equal(pcaaoBackstabDamage(20, 50, () => 0), 60);
-  assert.equal(pcaaoBackstabDamage(26, 50, () => 0), 78);
+  assert.equal(backstabDamage(20, 50), 60, 'a bow roll takes the same flat bonus');
+  assert.equal(backstabDamage(26, 50), 66, 'as a blade roll');
   _resetForTests();
   setPref('lootRarity', true);
   try {
@@ -230,12 +230,15 @@ test('BAL-ARCHERY: sustained damage of a Daedric Long Bow, a Daedric Longsword a
   assert.equal(frames(hitGap(b, 50)), 108);
   assert.equal(frames(hitGap(b, 100)), 77);
   const notes = { hit: false, critical: false, backstab: false };
-  const critBow = pcaaoAttackDamage(p, foe, { weapon: b, damageMod: SWING_MODS.StrikeDown.damage, backstabChance: 100, rolls: () => 0, modules: M, notes });
+  const critBow = pcaaoAttackDamage(p, foe, { weapon: b, damageMod: SWING_MODS.StrikeDown.damage, backstabSkill: 100, rolls: () => 0, modules: M, notes });
   const bladeNotes = { hit: false, critical: false, backstab: false };
-  const critBlade = pcaaoAttackDamage(p, foe, { weapon: s, damageMod: clickSwing, backstabChance: 100, rolls: () => 0, modules: M, notes: bladeNotes });
+  const critBlade = pcaaoAttackDamage(p, foe, { weapon: s, damageMod: clickSwing, backstabSkill: 100, rolls: () => 0, modules: M, notes: bladeNotes });
   assert.equal(notes.critical && notes.backstab && bladeNotes.critical && bladeNotes.backstab, true);
-  assert.equal(critBow, 137);
-  assert.equal(critBlade, 72);
+  // the roll (19 and 10) takes Backstabbing 100's flat 80 before the critical strike doubles it: the same bonus either way
+  assert.deepEqual([notes.rolled, notes.steps[0]], [19, ['backstab', 80]]);
+  assert.deepEqual([bladeNotes.rolled, bladeNotes.steps[0]], [10, ['backstab', 80]]);
+  assert.equal(critBow, 238);
+  assert.equal(critBlade, 216);
   const loc = globalThis.location;
   globalThis.location = { search: '?online' };
   try {

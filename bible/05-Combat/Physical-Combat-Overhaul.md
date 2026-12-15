@@ -15,8 +15,8 @@ formulas. The vendored record is `vendor/pcaao/`.
   `fixedStrengthDamageModifier` (all on), `equipmentDamageEnhanced` and `fadingEnchantedItems` (off). Dependent modules
   resolve as the mod resolves them. Offline the switches are the player's; online the room reads the defaults.
 - **The blow** (`pcaaoAttackDamage`): the enemy weapon-or-natural swap, the material gate or soft-material multiplier,
-  the 150% skill, the critical, the swing, proficiency, racial and backstab terms, the struck part (`pcaaoStruckBodyPart`,
-  feet likelier than the head), then armour reduction by material, weapon kind and piece or shield, and the monsters'
+  the 150% skill, the critical, the swing, proficiency and racial terms, the struck part (`pcaaoStruckBodyPart`,
+  feet likelier than the head), the backstab's bonus on the roll before the critical's multiplier, then armour reduction by material, weapon kind and piece or shield, and the monsters'
   hides. Seventeen monsters' blows count as the weapon their sprite carries (`SPECIAL_WEAPON_MONSTERS`).
 - **Shields.** A shield is DFU's `GetIsShield` (`isShield`); every read of the left hand goes through
   `leftHandShield`, so a weapon in the left hand never blocks as a shield.
@@ -41,6 +41,8 @@ formulas. The vendored record is `vendor/pcaao/`.
   5. A beast's claws add their worn gauntlets' metal (`Balance-Arc.md`).
   6. A weapon in the left hand is no shield.
   7. A bow doubles the strength term as a two-handed weapon does.
+  8. The backstab is a flat bonus on every blow at a foe's back, never a chance of triple damage or a to-hit term
+     (the owner, `Combat.md`).
 - Kept bug for bug: Unity's round-half-to-even and float32 arithmetic (`unityRound`, `Math.fround`); the other
   discarded clamps; C# integer truncation; the unreachable archery arm; a class enemy's bare fists deal nothing.
 - Not carried: the Vanilla Combat Event Handler mirror (no consumer) and a debug log line.

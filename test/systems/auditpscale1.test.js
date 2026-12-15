@@ -197,7 +197,7 @@ test('AUDIT PSCALE1 outdoors, driven - WHOEVER FIGHTS IT: my foe is as tough as 
   assert.equal(owner.applyHit('bob-0002', { i: boss.seq, dmg: 45000, kind: 'melee', k: 'world:3,12' }), true, 'a blow of 45,000 on the mini boss lands');
   assert.equal(boss.entity.health, 10000, 'as 10,000');
   // BOSS-SPELL-WARD: a tenth of every spell -
-  // a peer's, mine, a round, and a whole-health one never kills
+  // a peer's, mine, a round; a whole-health one takes nothing, as of any elite
   owner.applyHit('bob-0002', { i: boss.seq, dmg: 45000, kind: 'spell', k: 'world:3,12' });
   assert.equal(boss.entity.health, 9000, 'a peer\'s spell of 45,000: 10,000 at the bound, a tenth of it');
   owner.damageFoe(boss, 50, null, null, { fromPlayer: true, kind: 'spell' });
@@ -205,7 +205,7 @@ test('AUDIT PSCALE1 outdoors, driven - WHOEVER FIGHTS IT: my foe is as tough as 
   owner.damageFoe(boss, 3, null, null, { fromPlayer: true, kind: 'spell', round: true });
   assert.equal(boss.entity.health, 8994, 'a round of 3 takes its 1, never nothing');
   owner.damageFoe(boss, boss.entity.health, null, null, { fromPlayer: true, kind: 'spell', whole: true });
-  assert.ok(!boss.dead && boss.entity.health === 8095, 'a Disintegrate takes a tenth of its health - no kill');
+  assert.ok(!boss.dead && boss.entity.health === 8994, 'a Disintegrate takes nothing of an elite - no kill');
   boss.raidKey = 's.ev1abc';   // a staff event's raider, as raidingParties tags its boss
   const seen = createExteriorFoes(rig());
   const toOwner = [];

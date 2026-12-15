@@ -1,12 +1,14 @@
 // A character's own gathering nodes as its home keeps them (server/src/homeSpawns.js) against a real home and the
 // real vault: the road's stand rolls the pixels in reach, the page hears the rolls in sight with their seeds, a page
 // asks its rolls again at a boot and at the day's turn, and a voucher is signed only for a roll the page still sees.
-// In the Bay and past it.
+// A home that slept wakes with its ledger. In the Bay and past it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSeed, spawnVoucherTrue, spawnWindowOf } from '../../src/net/realm/spawnLaw.js';
 import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
-import { standHome, skew, fakeSocket } from '../homeHarness.mjs';
+import { Character } from '../../server/src/characterHome.js';
+import { SPAWNS_KEY, ledgerFromRecord, ledgerRecord } from '../../server/src/homeSpawns.js';
+import { standHome, skew, fakeSocket, fakeState } from '../homeHarness.mjs';
 
 /** One internal ask of the character's home, as the road makes it: the response itself. @param {any} H @param {any} m */
 const askRaw = (H, m) =>
@@ -63,7 +65,49 @@ for (const [where, x, y] of /** @type {const} */ ([['in the Bay', 412, 188], ['p
     await H.home.webSocketMessage(stranger, JSON.stringify({ t: 'vouch', q: 12, x: x + 3, y, d, w }));
     assert.deepEqual(stranger.last('vouched'), { t: 'vouched', q: 12, why: 'hello' }, 'a socket that said no hello');
   });
+
+  test(`home spawns ${where}: a home that slept wakes with its ledger: it signs a voucher for a roll its page still shows, and hears the road's stand before any page frame (mutants: home wake)`, async () => {
+    const H = await standHome(null);
+    await ask(H, { t: 'stand', at: [x, y] });
+    const [rx, ry, d, w] = H.ws.last('spawns').r[0];
+    const woken = wake(H);
+    await woken.webSocketMessage(H.ws, JSON.stringify({ t: 'vouch', q: 1, x: rx, y: ry, d, w }));
+    const vouched = H.ws.last('vouched');
+    assert.equal(typeof vouched.v, 'string', JSON.stringify(vouched));
+    const parts = await spawnVoucherTrue(H.env.VAULT_KEY, H.home.held.player, H.a.character, vouched.v);
+    assert.deepEqual([parts?.x, parts?.y, parts?.d, parts?.w], [rx, ry, d, w]);
+    // asleep again, then the road's stand first: the held character is read, and the kept ledger rolls one new column
+    wake(H);
+    assert.deepEqual(await ask(H, { t: 'stand', at: [x + 1, y] }), { ok: true, made: 3 }, 'the kept rolls, not a new 3 x 3');
+    assert.equal(H.ws.last('spawns').r.length, 12);
+  });
 }
+
+/**
+ * The home asleep and woken, as the relay lets a quiet one: a new instance over the same storage, the page's socket
+ * and its attachment kept. The road's asks go to the new instance from now on. @param {any} H
+ */
+function wake(H) {
+  const state = fakeState(H.state.store);
+  state.sockets.push(H.ws);
+  const woken = new Character(state, H.env);
+  H.homes.set(H.a.character, woken);
+  return woken;
+}
+
+test('home spawns: a ledger record out of shape starts a new ledger, and a roll out of shape is left out (mutants: home wake)', async () => {
+  assert.equal(ledgerFromRecord(null), null);
+  assert.equal(ledgerFromRecord({ at: [1, 2], budget: 9, filled: 0, rolls: 'none' }), null);
+  assert.equal(ledgerFromRecord({ at: [1, 2], budget: 99, filled: 0, rolls: [] }), null, 'a budget past the most');
+  const good = { x: -120, y: 640, d: 20000, w: 3, made: 5 };
+  const ledger = ledgerFromRecord({ at: [-120, 640], budget: 4, filled: 7, rolls: [good, { x: 1e6, y: 0, d: 1, w: 1, made: 0 }, { x: 3, y: 4, d: 1, w: 48, made: 0 }] });
+  assert.deepEqual([...(ledger?.rolls.values() ?? [])], [good]);
+  assert.deepEqual(ledgerRecord(/** @type {any} */ (ledger)), { at: [-120, 640], budget: 4, filled: 7, rolls: [good] });
+  const H = await standHome(null);
+  H.state.store.set(SPAWNS_KEY, { rolls: 'damaged' });
+  wake(H);
+  assert.deepEqual(await ask(H, { t: 'stand', at: [412, 188] }), { ok: true, made: 9 });
+});
 
 test('home spawns: a page asks its rolls at a boot and hears them alone; at the day\'s turn its ask rolls the lapsed pixels anew (mutants: the page\'s ask)', async () => {
   const H = await standHome(null);
@@ -81,4 +125,8 @@ test('home spawns: a page asks its rolls at a boot and hears them alone; at the 
   const after = H.ws.last('spawns').r;
   assert.equal(after.length, 9);
   assert.ok(after.every(([, , d, w]) => d === before[0][2] + 1 && w === 0), 'each pixel rolled on the new day');
+  // the ask's new rolls are kept too: a home asleep after it still vouches for them
+  const [rx, ry, d, w] = after[0];
+  await wake(H).webSocketMessage(H.ws, JSON.stringify({ t: 'vouch', q: 2, x: rx, y: ry, d, w }));
+  assert.equal(typeof H.ws.last('vouched').v, 'string', JSON.stringify(H.ws.last('vouched')));
 });

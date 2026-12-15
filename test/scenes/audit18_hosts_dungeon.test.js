@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import {
   weaponSkillUsed, attackSkillOf, isBowWeapon,
   hasBowAttack, equipEnemy, SWING_WEAPON_FATIGUE_LOSS, tallySwingSkills,
-  backstabChanceOf, zeroDamageHitSound,
+  backstabSkillOf, zeroDamageHitSound,
   PARRY_1, CORPSE_ACTIVATION_DISTANCE,
 } from '../../src/scenes/hostCombat.js';
 import { SKILLS, WEAPON_SKILL } from '../../src/systems/skills.js';
@@ -201,15 +201,19 @@ test('audit18: swingWeaponFatigueLoss is 11 and tallySwingSkills counts Critical
 // 5. CalculateBackstabChance tallies Backstabbing (FormulaHelper.cs:975-990)
 // ---------------------------------------------------------------
 
-test('audit18: the backstab chance IS the tally site', () => {
+test('audit18: the backstab\'s skill read IS the tally site', () => {
   const player = { skillUses: new Array(35).fill(0), skills: new Array(35).fill(0) };
   player.skills[SKILLS.Backstabbing] = 44;
-  assert.equal(backstabChanceOf(player, false), 0);
+  assert.equal(backstabSkillOf(player, false), 0);
   assert.equal(player.skillUses[SKILLS.Backstabbing], 0, 'a front-facing swing tallies nothing');
-  assert.equal(backstabChanceOf(player, true), 44, 'the chance is the live skill');
+  assert.equal(backstabSkillOf(player, true), 44, 'the skill as the sheet shows it');
   assert.equal(player.skillUses[SKILLS.Backstabbing], 1, 'every back-facing swing counts a use');
-  backstabChanceOf(player, true);
+  backstabSkillOf(player, true);
   assert.equal(player.skillUses[SKILLS.Backstabbing], 2);
+  // past 100 the sheet's number, never the softcapped one a formula reads (200 reads 140 there), with the gear on top
+  player.skills[SKILLS.Backstabbing] = 200;
+  player._mods = { skills: { [SKILLS.Backstabbing]: 45 } };
+  assert.equal(backstabSkillOf(player, true), 245, 'trained 200 and 45 from gear');
 });
 
 // ---------------------------------------------------------------
@@ -251,7 +255,7 @@ test('audit18 sweep: the player arrow recovers the swing mods and the backstab i
   const shared = readFileSync(new URL('../../src/combat/arrowFlight.js', import.meta.url), 'utf8');
   const shot = shared.slice(shared.indexOf('export function playerArrowHitFoe'));
   assert.ok(/damageMod: swing\.damage, toHitMod: swing\.toHit/.test(shot));
-  assert.ok(/backstabChance: backstabChanceOf\(playerEntity, back, foe\)/.test(shot));   // PIN MOVED (RVN2: the foe rides along - a Watchful revenant takes no backstab)
+  assert.ok(/backstabSkill: backstabSkillOf\(playerEntity, back, foe\)/.test(shot));   // PIN MOVED (RVN2: the foe rides along - a Watchful revenant takes no backstab)
   const src = hostSrc('dungeonContext.js');
   assert.ok(!src.includes('SWING_MODS[playerWeapon.machine.state]'),
     'the dungeon host no longer prices its own shot');

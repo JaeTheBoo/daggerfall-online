@@ -5034,6 +5034,11 @@
   "tr": "7debec0cefd5",
   "by": "claude-in-session"
  },
+ "eliteFoes.deathWard": {
+  "en": "4dc5bb123542",
+  "tr": "0531fd65cfd8",
+  "by": "claude-in-session"
+ },
  "enchant.gildedName": {
   "en": "7112548c12b9",
   "tr": "69f207e41bbe",
@@ -13060,18 +13065,18 @@
   "by": "claude-in-session"
  },
  "stats.backstab.needsSkill": {
-  "en": "2363cf0d4309",
-  "tr": "b616588cc361",
+  "en": "3b1649647c47",
+  "tr": "b56d476dbc06",
   "by": "claude-in-session"
  },
  "stats.backstab.sub": {
-  "en": "6e65b48b243b",
-  "tr": "464820bb5367",
+  "en": "0db38400b07c",
+  "tr": "4a2b10169081",
   "by": "claude-in-session"
  },
  "stats.backstab.tip": {
-  "en": "cac5e8ba05d9",
-  "tr": "9582c465c73a",
+  "en": "a861a1cbd0d0",
+  "tr": "a37bd0ce8a9a",
   "by": "claude-in-session"
  },
  "stats.bareHands": {

@@ -1,11 +1,12 @@
 // Which door and platform records a seat's word is taken for. The room's state is shared, so one
 // seat's record moves it for all. A record that opens something must come from a body within reach
-// of it, or down the chain of something it opened; one that shuts something may come from anywhere,
-// since a far platform returns by itself. Before its first position a seat's records are the
-// state it joined with: those stand only in a room it has alone. A lock's pick is still the
-// client's roll, so a locked door within reach opens on its word. A lock a positioned body within
-// reach takes off is a pick for the character's Lockpicking, with the snaps its `pick` frame named.
-import { validActionRecord, sharedRecord, MAGIC_LOCK_THRESHOLD } from '../../src/world/actionSystem.js';
+// of it or of something up its chain the player sets off, or down the chain of something it opened;
+// one that shuts something may come from anywhere, since a far platform returns by itself. Before its
+// first position a seat's records are the state it joined with: those stand only in a room it has
+// alone. A lock's pick is still the client's roll, so a locked door within reach opens on its word. A
+// lock a positioned body within reach takes off is a pick for Lockpicking, with its `pick` frame's snaps.
+import { validActionRecord, sharedRecord, MAGIC_LOCK_THRESHOLD, TRIGGER_GATE } from '../../src/world/actionSystem.js';
+import { TRIGGER_FLAGS } from '../../src/world/rdbLayout.js';
 
 /** Metres from a body to what it opens: past the game's activation reach, for a spell's and a step's. */
 export const ACT_REACH_M = 8;
@@ -25,6 +26,28 @@ const PICKED_BEFORE = Object.freeze({ picked: 0, snaps: 0, again: 1 });
 const pickable = (o) => (o.currentLockValue ?? 0) > 0 && o.currentLockValue < MAGIC_LOCK_THRESHOLD;
 /** Whether a record takes off a lock a pick can open. */
 const picks = (rec, o) => rec.lock != null && rec.lock < o.currentLockValue && pickable(o);
+
+/** Whether the player sets an object off with a click, a blow, a step or a door's own push (its TRIGGER_GATE row). */
+const setOffByPlayer = (o) => (TRIGGER_GATE[o.triggerFlag ?? TRIGGER_FLAGS.None]?.length ?? 0) > 0;
+
+/** @type {WeakMap<any, { size: number, ups: Map<any, any[]> }>} per action graph, the objects that set each one off */
+const UPS = new WeakMap();
+
+/**
+ * The objects whose chain's next link is each object, built once per action graph and again if the graph grows.
+ * @param {any} actions @returns {Map<any, any[]>}
+ */
+function upsOf(actions) {
+  const built = UPS.get(actions);
+  if (built && built.size === actions.objects.size) return built.ups;
+  const ups = new Map();
+  for (const o of actions.objects.values()) {
+    const next = actions.nextOf(o);
+    if (next) ups.set(next, [...(ups.get(next) ?? []), o]);
+  }
+  UPS.set(actions, { size: actions.objects.size, ups });
+  return ups;
+}
 
 /** A character's picks in a room (seatPicks.js): the locks it counted, and the snaps counted against `most` lockpicks. */
 export const pickLot = () => ({ locks: new Set(), snapped: 0, most: 0 });
@@ -84,7 +107,7 @@ export class ActGate {
     for (const { raw, rec, o } of read) {
       if (this._opens(rec, o)) {
         const metres = metresTo(o, at);
-        if (metres > ACT_REACH_M && !(this.armed.get(rec.key) > nowMs)) {
+        if (metres > ACT_REACH_M && !(this.armed.get(rec.key) > nowMs) && !this._setOffNear(o, at)) {
           refused.push({ key: rec.key, metres });
           continue;
         }
@@ -138,6 +161,28 @@ export class ActGate {
     if (rec.lock != null && rec.lock < (o.currentLockValue ?? 0)) return true;
     if (OPENED.has(rec.state) && !OPENED.has(o.state)) return true;
     return rec.moveState != null && OPENED.has(rec.moveState) && !OPENED.has(o.moveState);
+  }
+
+  /**
+   * Whether the body stands within reach of something up `o`'s chain that the player sets off. A riddle answered, a
+   * relay pressed or a lever pulled back sends no opening record of its own, but DFU's Play still sets off its chain.
+   * @param {any} o @param {number[]} at @returns {boolean}
+   */
+  _setOffNear(o, at) {
+    const ups = upsOf(this.actions);
+    const seen = new Set([o]);
+    let walk = ups.get(o) ?? [];
+    while (walk.length) {
+      const above = [];
+      for (const up of walk) {
+        if (seen.has(up)) continue;
+        seen.add(up);
+        if (setOffByPlayer(up) && metresTo(up, at) <= ACT_REACH_M) return true;
+        above.push(...(ups.get(up) ?? []));
+      }
+      walk = above;
+    }
+    return false;
   }
 
   /** Arms everything down an opened object's chain. */
