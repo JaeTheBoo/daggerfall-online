@@ -2603,7 +2603,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     _arenaTemplates, _capitalBase, _capitalNames, _countryCounts, _countryTemplates, _lairCounts, _lairPools,
     _lairTemplates, arenaJoinLand, arenaRoadsLanded, arenaStands, blocks, locationIndex, maps, tamrielLand, terrainGen,
     townSeats, woodsBytes, worldPlaces, zoneHalls,   // AUDIT TESA II P7: the places past the Bay on the world's registry; the rolls Cyrodiil's halls keep off
-    dayRolls: dungeonDayBook,   // a lair past the Bay laid from the day's roll in force
+    dungeonDayBook,   // a lair past the Bay laid from the day's roll in force
     get _locIndexGen() { return _locIndexGen; }, set _locIndexGen(v) { _locIndexGen = v; },
     get woods() { return woods; },
   });
@@ -5987,7 +5987,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   /** The day's rolls wired to the world (scenes/dungeonDayHost.js): asked ahead, waited for at a lair's door, held inside.
    *  Made below the player and the quest bridge, whose bindings its tick reads. */
   const dungeonDays = dungeonDayBook ? createDungeonDayHost({ book: dungeonDayBook, lairIdsNear, lairLocationAt, playerPixel: () => playerTravelPixel(),
-    insideKey: () => (modes?.mode === 'dungeon' ? modes.dungeonCtx?.locationKey?.() ?? null : null), questMachine: () => questBridge?.machine ?? null }) : null;
+    insideKey: () => (modes?.mode === 'dungeon' ? modes?.dungeonCtx?.locationKey?.() ?? null : null), questMachine: () => questBridge?.machine ?? null }) : null;
   // AUDIT 21 (hosts lane, F3): onLevelUp. Without it advancement.js takes its
   // HEADLESS arm - `spendPoolLowest`, which dumps every point into your LOWEST
   // stats with no message and no choice. Cross a level threshold walking a

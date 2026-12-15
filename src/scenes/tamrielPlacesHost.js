@@ -39,7 +39,7 @@ import { worldDataDoorOpen } from '../formats/worldData/worldDataReplacement.js'
 export function createTamrielPlaces(host) {
   const {
     _arenaTemplates, _capitalBase, _capitalNames, _countryCounts, _countryTemplates, _lairCounts, _lairPools,
-    _lairTemplates, arenaJoinLand, arenaRoadsLanded, arenaStands, blocks, dayRolls = null, locationIndex, maps, tamrielLand,
+    _lairTemplates, arenaJoinLand, arenaRoadsLanded, arenaStands, blocks, dungeonDayBook = null, locationIndex, maps, tamrielLand,
     terrainGen, townSeats, woodsBytes, worldPlaces, zoneHalls
   } = host;
   /** TESA2 (world/arenaLocations.js): THE PLACE A PIXEL PAST THE BAY STANDS - the place standing on it (world/arenaPlaces.js
@@ -134,7 +134,7 @@ export function createTamrielPlaces(host) {
     const at = lairStandsAt(_pastBay.lairRoll ??= { ..._pastBayAt, rates: lairRatesNow(), templates: _lairTemplates }, px, py);
     if (!at) return null;
     const { c } = at, regionIndex = maps.getRegionIndexAt(px, py), bank = provinceNameBank(provinceKeyBeyondBay(px, py)) ?? getNameBankOfRegion(regionIndex);
-    const inForce = dayRolls?.inForce(lairPlaceId(c)) ?? null, laid = inForce ? dayLairOf(inForce.roll) : null;
+    const inForce = dungeonDayBook?.inForce(lairPlaceId(c)) ?? null, laid = inForce ? dayLairOf(inForce.roll) : null;
     if (laid) return { c, pick: laid.pick, regionIndex, dungeonType: laid.dungeonType, blocks: laid.blocks, dayRoll: inForce, name: lairName(laid.pick.type, laid.dungeonType, bank, inForce.roll.nameSeed) };
     // no roll, or one no template lays: the map id's own layout, kept as that day's (a save or quest holds it so)
     const { pick } = at, dungeonType = pick.template.mapTableData?.dungeonType, dayRoll = inForce && { day: inForce.day, roll: null };
@@ -455,7 +455,7 @@ export function createTamrielPlaces(host) {
    *  a board's hunt ground asks of it (the Bay's: the game's own rows' pixels). */
   const placeOnPixel = (px, py) => !lairFree(px, py) || !!lairAt(px, py);
   /** LAIR-WORLD: the stamp of what the places past the Bay stand on - a board keeps a town's ground and dungeons under it. */
-  const placesVersion = () => `${tamrielLandVersion()}|${arenaPlacesVersion()}|${capitalsVersion()}|${dayRolls?.version() ?? 0}`;   // and the day's rolls, which name and lay the lairs
+  const placesVersion = () => `${tamrielLandVersion()}|${arenaPlacesVersion()}|${capitalsVersion()}|${dungeonDayBook?.version() ?? 0}`;   // and the day's rolls, which name and lay the lairs
   /** AUDIT RELEASE R2-5e (scenes/quest/questProvinceSites.js; the owner: "Take care of exclusions and gaps"): THE
    *  COUNTRYSIDE A QUEST PAST THE BAY MAY BE SENT TO - the nearest `count` places the countryside's roll stands (TESA7:
    *  its hamlets, villages, farms, homes, inns, temples and shrines; on a pixel no capital or Arena place takes - the build

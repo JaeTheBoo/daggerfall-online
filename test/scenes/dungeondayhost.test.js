@@ -148,7 +148,7 @@ test('the world wires the rolls online only: rolls that move build their lairs a
   const world = hostText('src/scenes/world.js');
   assert.match(world, /const dungeonDayBook = params\.has\('online'\)\n\s*\? createDungeonDayBook\(/);
   assert.match(world, /onRolls: \(ids\) => \{ for \(const key of lairPixelKeysOf\(ids\)\) _sdLate\.add\(key\); \}/);
-  assert.match(world, /dayRolls: dungeonDayBook,/);
+  assert.match(world, /\n\s*dungeonDayBook,\s*\/\/ a lair past the Bay laid from the day's roll in force/);
   assert.match(world, /wildDungeonGate: async \(hit, fromLoad\) => \(await wildDungeonGate\(hit, fromLoad\)\) && \(await \(dungeonDays\?\.enter\(hit\) \?\? true\)\),/);
   assert.match(world, /dungeonDays\?\.holdSaved\(extras\.dungeon\);[^\n]*\n\s*await _teleportToPixel\(pixel\.x, pixel\.y, null, \{ modEvent: 'load' \}\);/);
   assert.ok(world.indexOf('const dungeonDays = ') > world.indexOf('  const player = new PlayerMotor('), 'made below the bindings its tick reads');

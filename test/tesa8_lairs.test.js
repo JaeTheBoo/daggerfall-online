@@ -265,7 +265,7 @@ function host({ roads = new Set(), water = new Set(), dayRolls = null } = {}) {
   const ok = [blk('N1.RDB', 0, 0, true), blk('N2.RDB', 1, 0), blk('B1.RDB', 0, -1)];
   const templates = new Map(LAIR_TYPES.map((t) => [t, [dun(1000 + t, t, 2, ok)]]));
   const d = { index: new Map(), climate: () => 230 };
-  const make = new Function('d', 'lairStandsAt', 'lairBlockCount', 'lairName', 'lairNameSeed', 'lairLayout', 'lairPlaceId', 'synthesizeLairLocation', 'templates', 'pools', 'roads', 'water', 'dayRolls', 'lairOfDayRoll', 'isLairDayRoll', `
+  const make = new Function('d', 'lairStandsAt', 'lairBlockCount', 'lairName', 'lairNameSeed', 'lairLayout', 'lairPlaceId', 'synthesizeLairLocation', 'templates', 'pools', 'roads', 'water', 'dungeonDayBook', 'lairOfDayRoll', 'isLairDayRoll', `
     const _lairTemplates = templates, _lairPools = pools, locationIndex = d.index;
     const lairRatesNow = () => new Map([[230, [[${T.DungeonLabyrinth}, 0.5], [${T.DungeonKeep}, 1]]]]);
     const maps = { getClimateIndex: (x, y) => d.climate(x, y), getRegionIndexAt: () => 23 };
