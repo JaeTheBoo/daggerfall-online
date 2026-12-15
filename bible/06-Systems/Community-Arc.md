@@ -26,17 +26,19 @@ hearer received, except an out-of-character aside.
 
 **Tabs** (`src/net/chatViews.js`, pure; `src/ui/chatTabDialog.js`). The bar holds the player's own tabs, not the
 channels. A tab is a name and the kinds of line it shows: the channels and **System messages**. The first tab is
-**Global**, which shows every kind. The **+** opens the tab popup: a name, a box for each kind, **Cancel** and **Save**.
-Nothing is kept before **Save**, and a name the word filter catches is refused (`textCaught`). A right click on a tab
-opens **Options**, the same popup filled in, and **Delete**. With no tab left, the bar keeps the **+** and says how to
-make one. A player keeps at most `CHAT_VIEWS_MAX` (8) tabs with names of up to `CHAT_VIEW_NAME_MAX` (16) characters,
-saved as `chatTabs` and `chatTabActive`.
+**Global**, which shows every kind. The **+** stands right after the last tab, and Social at the bar's far end. It
+opens the tab popup: a name, a box for each kind, **Cancel** and **Save**. Nothing is kept before **Save**, and a name
+the word filter catches is refused (`textCaught`). A right click on a tab opens **Options**, the same popup filled in,
+and **Delete**. With no tab left, the bar keeps the **+** and says how to make one. A player keeps at most
+`CHAT_VIEWS_MAX` (8) tabs with names of up to `CHAT_VIEW_NAME_MAX` (16) characters, saved as `chatTabs` and
+`chatTabActive`.
 
-**What a tab shows.** Every tab also shows the Staff thread, and the player's own lines and the game's answers on the
-channel being typed in. A tab of one channel marks only the lines from other channels; a tab of several marks each line
-with its channel. A game notice is one line in each tab that shows system messages. Each tab counts its own unread
-lines, never the player's own; the Chat button counts each unread line once, however many tabs show it. The peek over
-the world draws the open tab's newest lines and any line that names the player.
+**What a tab shows.** A tab shows only the kinds ticked for it. The player's own lines and the game's answers show
+only where their channel or system messages are ticked. The Staff thread alone shows on every tab: staff must always
+reach the player, and no box ticks it. A tab of one channel marks only the lines from other channels; a tab of several
+marks each line with its channel. A game notice is one line in each tab that shows system messages. Each tab counts its
+own unread lines, never the player's own; the Chat button counts each unread line once, however many tabs show it. The
+peek over the world draws the open tab's newest lines, and never a line the tab does not show.
 
 **Trade and LFG follow the tabs.** A tab that shows Trade or LFG listens to it, and with no tab showing it the player
 leaves it. When the player joins or leaves another way (`/join`, `/leave`, `/t`, `/lfg`, the picker, Settings), the tab

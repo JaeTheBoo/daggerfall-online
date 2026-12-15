@@ -342,7 +342,7 @@ ${Object.entries(CHANNEL_COLOURS).map(([ch, c]) => `.dfchat[data-colours="on"] .
    about: it is a row, and nothing in it is squeezed across the column. (Measured at 352px with three tabs unread: the
    tabs asked 254px of a 241px strip until the labels closed up and the Social count became a dot too.) */
 .dfchat-box { container-type: inline-size; }
-.dfchat-tablist { display: flex; gap: 2px; min-width: 0; flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; }
+.dfchat-tablist { display: flex; gap: 2px; min-width: 0; flex: 0 1 auto; overflow-x: auto; scrollbar-width: none; }
 .dfchat-tablist::-webkit-scrollbar { display: none; }
 /* TAB-WHEEL (2026-10-12, Mac: "if there are too many you cant click em aynmore and they get cut off hovering over the
    bars and scrolling would help, dont add a scrollbar up there"): the strip turns under the mouse wheel (panel: the
@@ -466,8 +466,9 @@ ${Object.entries(CHANNEL_COLOURS).map(([ch, c]) => `.dfchat[data-colours="on"] .
 .dfchat-social-out { display: inline-flex; pointer-events: auto; margin-top: 4px; }
 .dfchat[data-state="open"] .dfchat-social-out { display: none; }
 .dfchat-social-tab { display: inline-flex; margin: 2px 4px 4px auto; }
-/* THE TABS ARE THE PLAYER'S: a + after them makes one (off at CHAT_VIEWS_MAX), and a right click on one opens its
-   Options and Delete under it. With no tab left the bar says so beside the +. */
+/* THE TABS ARE THE PLAYER'S: a + right after the last one makes one (off at CHAT_VIEWS_MAX): the strip takes only the
+   width its tabs ask, and Social's own margin keeps it at the bar's far end. A right click on a tab opens its Options and
+   Delete under it. With no tab left the bar says so beside the +. */
 .dfchat-tabs { position: relative; }
 .dfchat-tab-add { background: none; border: 0; border-radius: 3px; color: var(--dim, #9a9486); font: inherit; font-size: 16px; line-height: 1;
   padding: 4px 8px; margin: 2px 0 4px 2px; cursor: pointer; flex: none; }
@@ -895,7 +896,7 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
   let viewsVersion = 0;   // moves when a tab is made, changed or deleted: the bar is built again
   /** The newest line each tab has shown its reader, by seq: a line past it is unread there. */
   const viewSeen = new Map();
-  /** With no tab at all, the lines still owed the player: the Staff thread's, and the answers on the talk channel. */
+  /** With no tab at all, the lines still owed the player: the Staff thread's. */
   const NO_VIEW = Object.freeze({ id: '', name: '', kinds: Object.freeze([]) });
   /** A search's results each wear the channel they were said on, as a tab of every kind marks them. */
   const EVERY_KIND = Object.freeze({ id: '', name: '', kinds: CHAT_VIEW_KINDS });
@@ -903,11 +904,11 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
   const newestSeq = () => log.tabs.reduce((newest, channel) => Math.max(newest, channel.messages[channel.messages.length - 1]?.seq ?? 0), 0);
   let linesKey = '';
   let linesByView = new Map();
-  /** A tab's lines (viewLines), worked out once for each change of the log, the tabs or the talk channel. */
+  /** A tab's lines (viewLines), worked out once for each change of the log or the tabs. */
   const linesOf = (view) => {
-    const key = `${log.version}|${viewsVersion}|${log.active}`;
+    const key = `${log.version}|${viewsVersion}`;
     if (key !== linesKey) { linesKey = key; linesByView = new Map(); }
-    if (!linesByView.has(view.id)) linesByView.set(view.id, viewLines(log.tabs, view, log.active));
+    if (!linesByView.has(view.id)) linesByView.set(view.id, viewLines(log.tabs, view));
     return linesByView.get(view.id);
   };
   const unreadIn = (view) => unreadOf(linesOf(view), viewSeen.get(view.id) ?? 0);
@@ -1252,7 +1253,7 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
   /** Whether a tab's lines wear the channel each was said on: a tab that shows more than one channel's do. */
   const marksChannels = (view) => view.kinds.filter((kind) => kind !== 'system').length > 1;
   /** CHAT-CHAN: the channel a line was said on, as a mark before it - on every line of a tab of several channels, and
-   *  on a one-channel tab's lines from elsewhere (the player's own, the Staff thread's). A line the game said on every
+   *  on a one-channel tab's lines from elsewhere (the Staff thread's, a channel's notice). A line the game said on every
    *  channel wears none. A private line always wears its own: "To" and the player it went to, or "Private". */
   const chanOf = (line, view) => {
     const kind = lineKind(line);
@@ -1453,14 +1454,14 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
    *
    *  Answers whether the list FOLLOWS - lands on its newest line once the paint is done (the paint's last act, after
    *  the passes that can grow a line). `newest` is an open's: the list was hidden until this paint, so its remembered
-   *  place is the engine's, not the reader's. Another tab, its options changed or another talk channel is another
-   *  conversation and starts at its newest too. Otherwise the reader's place is measured BEFORE the new rows go in. */
+   *  place is the engine's, not the reader's. Another tab or its options changed is another conversation and starts
+   *  at its newest too. Otherwise the reader's place is measured BEFORE the new rows go in. */
   const paintList = (newest = false) => {
     if (query) return paintFound(newest);   // CHAT-FIND: the search's results stand where the conversation does
     findKey = '';
     const view = activeView();
     const msgs = linesOf(view);
-    const drawn = `${view.id}|${viewsVersion}|${log.active}`;
+    const drawn = `${view.id}|${viewsVersion}`;
     const follow = newest || listTab !== drawn || !listNodes.length || atNewest();
     // AUDIT SAFE CLIENT-4: and no row taken out of the middle since it was drawn (a block's forgetSpeaker) - the grow below
     // trims the front and appends at the back, so a blocked account's rows stood drawn between the others'
@@ -1661,7 +1662,7 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
   /** The closed state's lines: rebuilt when the set changes, their alpha stepped every frame. */
   const paintPeek = () => {
     const view = activeView();
-    const shown = log.open ? [] : viewPeek(linesOf(view), log.tabs, log.now());
+    const shown = log.open ? [] : viewPeek(linesOf(view), log.now());
     if (shown.length !== peekNodes.length || shown.some((p, i) => peekNodes[i].line !== p.line)) {
       peekNodes = shown.map((p) => lineRow(p.line, false, { line: p.line, alpha: -1 }, view));
       peek.replaceChildren(...peekNodes.map((p) => p.node));

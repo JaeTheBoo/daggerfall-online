@@ -47,7 +47,7 @@ test('CHAT-TABS names: a tab must have one, and the word filter reads it as it r
   assert.equal(chatTabTitle({ place: null, hint: 'Everyone online' }), 'Everyone online');
 });
 
-test('CHAT-TABS lines: a tab shows the kinds it ticks, each line once and in order; the Staff thread always; the player\'s own lines and the game\'s answers on the channel typed in always; a channel\'s notice where system messages are ticked (mutants: a notice twice; the Staff thread dropped; the answer to a command lost)', () => {
+test('CHAT-TABS lines: a tab shows only the kinds it ticks, each line once and in order; the Staff thread on every tab; the player\'s own lines and the game\'s answers only where their channel or system messages are ticked (mutants: a notice twice; the Staff thread dropped; a line sent shown on a tab that does not tick its channel)', () => {
   const log = new ChatLog({ now: () => 1000 });
   log.addTab(STAFF_TAB_ROW);
   log.push('world', { id: 'a', name: 'Ann', text: 'hi' });
@@ -58,21 +58,23 @@ test('CHAT-TABS lines: a tab shows the kinds it ticks, each line once and in ord
   log.push(STAFF_TAB_ID, { id: 'staff', name: 'Staff', text: 'a word', staff: true });
   const texts = (lines) => lines.map((line) => line.text);
   const trading = { id: 'tab1', name: 'Trading', kinds: ['trade'] };
-  assert.deepEqual(texts(viewLines(log.tabs, trading, 'world')), ['WTS', 'a word'], 'its kind, and the Staff thread');
-  assert.deepEqual(texts(viewLines(log.tabs, trading, 'region')), ['WTS', 'mine', 'Region channel: Wayrest.', 'a word'], 'and what was said and answered on the channel typed in');
-  assert.deepEqual(texts(viewLines(log.tabs, { id: 'n', name: 'News', kinds: ['system'] }, 'world')), ['The server restarts soon.', 'Region channel: Wayrest.', 'a word'], 'system messages: the game\'s, and a channel\'s notice');
-  assert.deepEqual(texts(viewLines(log.tabs, globalView(), 'world')), ['hi', 'WTS', 'The server restarts soon.', 'mine', 'Region channel: Wayrest.', 'a word'], 'Global: everything, the notice kept on every channel once');
-  assert.deepEqual(texts(viewLines(log.tabs, globalView(), 'world', 2)), ['Region channel: Wayrest.', 'a word'], 'the newest, at most `keep`');
-  assert.deepEqual(viewLines(log.tabs, null, 'world'), []);
+  assert.deepEqual(texts(viewLines(log.tabs, trading)), ['WTS', 'a word'], 'its kind and the Staff thread - never a line said or answered on another channel');
+  assert.deepEqual(texts(viewLines(log.tabs, { id: 'r', name: 'Here', kinds: ['region'] })), ['mine', 'Region channel: Wayrest.', 'a word'], 'the player\'s own line and the answer where their channel is ticked');
+  assert.deepEqual(texts(viewLines(log.tabs, { id: 'n', name: 'News', kinds: ['system'] })), ['The server restarts soon.', 'Region channel: Wayrest.', 'a word'], 'system messages: the game\'s, and a channel\'s notice');
+  assert.deepEqual(texts(viewLines(log.tabs, globalView())), ['hi', 'WTS', 'The server restarts soon.', 'mine', 'Region channel: Wayrest.', 'a word'], 'Global: everything, the notice kept on every channel once');
+  assert.deepEqual(texts(viewLines(log.tabs, globalView(), 2)), ['Region channel: Wayrest.', 'a word'], 'the newest, at most `keep`');
+  assert.deepEqual(viewLines(log.tabs, null), []);
   assert.equal(lineKind({ tab: null }), 'system');
   assert.equal(lineKind({ tab: 'trade' }), 'trade');
-  assert.equal(viewShows(trading, { tab: 'world', mine: true }, 'world'), true);
-  assert.equal(viewShows(trading, { tab: 'world', mine: false }, 'world'), false);
+  assert.equal(viewShows(trading, { tab: 'world', mine: true }), false, 'the player\'s own line on a channel the tab does not tick');
+  assert.equal(viewShows(trading, { tab: 'world', system: true }), false, 'nor the game\'s answer there');
+  assert.equal(viewShows(trading, { tab: 'trade', mine: true }), true);
+  assert.equal(viewShows(trading, { tab: STAFF_TAB_ID, staff: true }), true, 'staff reach the player on every tab');
   assert.equal(anyViewShows([trading], 'trade'), true);
   assert.equal(anyViewShows([trading], 'lfg'), false);
 });
 
-test('CHAT-TABS unread: what came after the line last shown, never the player\'s own nor the greeting, the lines naming the player counted too; the peek is the tab\'s newest lines and any line naming the player, faded on the log\'s clock (mutants: my own line unread; the greeting a badge; a ping on a tab not shown lost)', () => {
+test('CHAT-TABS unread: what came after the line last shown, never the player\'s own nor the greeting, the lines naming the player counted too; the peek is the tab\'s newest lines and any line naming the player, faded on the log\'s clock (mutants: my own line unread; the greeting a badge; a ping of a kind the tab does not tick stood over the world)', () => {
   let clock = 1000;
   const log = new ChatLog({ now: () => clock });
   log.self = 'Me';
@@ -80,17 +82,18 @@ test('CHAT-TABS unread: what came after the line last shown, never the player\'s
   log.push('world', { id: 'a', name: 'Ann', text: 'hi' });
   log.push('world', { id: 'me', name: 'Me', text: 'hello', mine: true });
   log.push('trade', { id: 'b', name: 'Bob', text: '@Me 40 gold?' });
-  const all = viewLines(log.tabs, globalView(), 'world');
+  const all = viewLines(log.tabs, globalView());
   assert.deepEqual(unreadLines(all, 0).map((line) => line.text), ['@Me 40 gold?', 'hi'], 'newest first');
   assert.deepEqual(unreadOf(all, 0), { count: 2, pings: 1 });
   assert.deepEqual(unreadOf(all, all[all.length - 1].seq), { count: 0, pings: 0 });
-  const worldOnly = viewLines(log.tabs, { id: 'w', name: 'W', kinds: ['world'] }, 'world');
-  const peek = viewPeek(worldOnly, log.tabs, log.now());
-  assert.deepEqual(peek.map((entry) => entry.line.text), ['Welcome.', 'hi', 'hello', '@Me 40 gold?'], 'the ping from Trade stands over the world too');
+  const worldOnly = viewLines(log.tabs, { id: 'w', name: 'W', kinds: ['world'] });
+  const peek = viewPeek(worldOnly, log.now());
+  assert.deepEqual(peek.map((entry) => entry.line.text), ['Welcome.', 'hi', 'hello'], 'the ping from Trade, a kind the tab does not tick, never stands over the world');
+  assert.deepEqual(viewPeek(all, log.now()).map((entry) => entry.line.text), ['Welcome.', 'hi', 'hello', '@Me 40 gold?'], 'where Trade is ticked it does');
   assert.ok(peek.every((entry) => entry.alpha === 1));
   clock += CHAT_FADE_MS * 0.875;
-  assert.equal(viewPeek(worldOnly, log.tabs, log.now())[0].alpha, 0.5);
+  assert.equal(viewPeek(worldOnly, log.now())[0].alpha, 0.5);
   clock += CHAT_FADE_MS;
-  assert.deepEqual(viewPeek(worldOnly, log.tabs, log.now()), []);
+  assert.deepEqual(viewPeek(worldOnly, log.now()), []);
   assert.ok(CHAT_PEEK >= 4);
 });

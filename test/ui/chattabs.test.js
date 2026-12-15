@@ -73,7 +73,7 @@ test('CHAT-TABS: one Global tab to start, every kind of line in it; the + opens 
   panel.destroy();
 });
 
-test('CHAT-TABS lines: a tab shows the kinds it ticks - a one-channel tab its own lines unmarked, the player\'s own line and its answer on the channel typed in marked; Global marks each line with its channel; each tab counts its own unread, a dot to the eye and a number in its name, and the Chat button counts a line once however many tabs show it (mutants: my own line counted; the front tab moving the channel typed in)', () => {
+test('CHAT-TABS lines: a tab shows only the kinds it ticks - a one-channel tab its own lines unmarked, and never the player\'s own line or its answer on a channel it does not tick; Global marks each line with its channel; each tab counts its own unread, a dot to the eye and a number in its name, and the Chat button counts a line once however many tabs show it (mutants: my own line counted; the front tab moving the channel typed in; a line sent shown on a tab that does not tick its channel)', () => {
   _resetForTests();
   setPref('chatTabs', [{ id: 'global', name: '', kinds: [...CHAT_VIEW_KINDS] }, { id: 'tab1', name: 'Trading', kinds: ['trade'] }]);
   setPref('chatTabActive', 'tab1');
@@ -87,7 +87,7 @@ test('CHAT-TABS lines: a tab shows the kinds it ticks - a one-channel tab its ow
   panel.open();
   panel.render({});
   const textAndMark = (line) => [findOne(line, 'dfchat-text').textContent, findOne(line, 'dfchat-chan')?.textContent ?? null];
-  assert.deepEqual(findAll(findOne(root, 'dfchat-list'), 'dfchat-line').map(textAndMark), [['WTS iron', null], ['hi Bob', 'World'], ['You are not in a party.', 'World']]);
+  assert.deepEqual(findAll(findOne(root, 'dfchat-list'), 'dfchat-line').map(textAndMark), [['WTS iron', null]], 'Trade alone: not my World line, nor its answer');
   const [global, trading] = findAll(root, 'dfchat-tab');
   assert.equal(trading.attrs['aria-label'], 'Trading', 'the tab in front is read');
   assert.equal(global.attrs['aria-label'], 'Global, 3 unread');

@@ -118,17 +118,14 @@ export function newViewId(views) {
 export const lineKind = (line) => (line?.tab == null ? 'system' : String(line.tab));
 
 /**
- * Whether `view` shows `line`. A tab shows the kinds it holds. Three lines show whatever the tab holds:
- * - the Staff thread's, so staff always reach the player;
- * - the player's own lines and the game's replies on `talk`, the channel the player types in, so a command answered
- *   or a line sent never vanishes from the tab in front of them;
- * - a channel's notice (a join, a refusal) on a tab that shows system messages.
- * @param {ChatView} view @param {any} line @param {string|null} talk
+ * Whether `view` shows `line`: only the kinds ticked for the tab. The player's own lines and the game's answers on
+ * the channel typed in show only where that channel or system messages are ticked. The Staff thread's lines show on
+ * every tab, because staff must always reach the player and no box ticks them.
+ * @param {ChatView} view @param {any} line
  */
-export function viewShows(view, line, talk) {
+export function viewShows(view, line) {
   const kind = lineKind(line);
   if (kind === STAFF_TAB_ID || view.kinds.includes(kind)) return true;
-  if (talk != null && kind === talk && (line.mine === true || line.system === true)) return true;
   return line.system === true && view.kinds.includes('system');
 }
 
@@ -136,15 +133,15 @@ export function viewShows(view, line, talk) {
  * The lines `view` shows, oldest first, at most `keep`: every channel's, each line once (a game notice is the same line
  * on every channel).
  * @param {ReadonlyArray<{ messages: any[] }>} channels the log's tabs (net/chat.js ChatLog.tabs)
- * @param {ChatView|null} view @param {string|null} talk @param {number} [keep]
+ * @param {ChatView|null} view @param {number} [keep]
  */
-export function viewLines(channels, view, talk, keep = CHAT_KEEP) {
+export function viewLines(channels, view, keep = CHAT_KEEP) {
   if (!view) return [];
   const seen = new Set();
   const lines = [];
   for (const channel of channels) {
     for (const line of channel.messages) {
-      if (seen.has(line.seq) || !viewShows(view, line, talk)) continue;
+      if (seen.has(line.seq) || !viewShows(view, line)) continue;
       seen.add(line.seq);
       lines.push(line);
     }
@@ -170,23 +167,15 @@ export function unreadOf(lines, seenSeq) {
 }
 
 /**
- * What stands over the world while the chat is shut: the last `count` lines younger than `fade` of the tab in front and
- * every line that names the player (it is said to them, whichever tab shows it), each with its alpha - 1 through three
- * quarters of the window, then down to 0.
- * @param {any[]} lines the tab in front's lines (viewLines) @param {ReadonlyArray<{ messages: any[] }>} channels
+ * What stands over the world while the chat is shut: the tab in front's last `count` lines younger than `fade`, each
+ * with its alpha - 1 through three quarters of the window, then down to 0. A line the tab does not show never stands
+ * there, whoever it names.
+ * @param {any[]} lines the tab in front's lines (viewLines), oldest first @param {number} now
  */
-export function viewPeek(lines, channels, now, { count = CHAT_PEEK, fade = CHAT_FADE_MS } = {}) {
-  const heard = new Map();
-  for (let i = Math.max(0, lines.length - count); i < lines.length; i++) heard.set(lines[i].seq, lines[i]);
-  for (const channel of channels) {
-    for (let i = Math.max(0, channel.messages.length - count); i < channel.messages.length; i++) {
-      const line = channel.messages[i];
-      if (line.ping) heard.set(line.seq, line);
-    }
-  }
+export function viewPeek(lines, now, { count = CHAT_PEEK, fade = CHAT_FADE_MS } = {}) {
   const hold = fade * 0.75;
   const shown = [];
-  for (const line of [...heard.values()].sort((a, b) => a.seq - b.seq).slice(-count)) {
+  for (const line of lines.slice(-count)) {
     const age = now - line.t;
     if (age >= fade) continue;
     shown.push({ line, alpha: age < hold ? 1 : Math.max(0, 1 - (age - hold) / (fade - hold)) });
