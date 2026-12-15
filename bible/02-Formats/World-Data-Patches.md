@@ -49,6 +49,15 @@ place of its own rebuild (`openWorldDataPack` `take`). A pixel's build first ask
 same for the towns on the eight pixels about it and keeps their outlines. The stream's next three pixels are asked
 ahead. With no worker, the page makes every file itself.
 
+**Towns made at the front door** (`src/formats/worldData/townFilesWarm.js`). The boot's index reads every town once,
+and each pack town's location file was rebuilt then. While the intro and the menu show, a worker
+(`townWarmWorker.js`) reads both packs and dilates the climate map as the boot does. The page then makes every
+location file in idle slices of at most `SLICE_MS`. The boot's loader takes the pack and its files
+(`openWorldDataPack` `take`), and the boot takes the dilated map (`dilateWorldClimate`). A file is handed over only
+while its inputs are the boot's own: the same pack object, MAPS.BSA bytes, politic map and dilated climate map. Any
+difference, or no data set chosen yet, and the boot makes its own. Files not taken are dropped `UNTAKEN_FILES_KEPT_MS`
+after the boot binds. `?townwarm=off` makes none; `?townwarm=verify` has the boot make each again and compare.
+
 **Layout pins** (`src/systems/layoutPins.js`): a save's town records which mods it was made under. A pinned town is
 served with those mods and without the others, and `ensureWorldDataPack` loads a pack a pin needs.
 
@@ -112,6 +121,8 @@ Departures:
 - `src/formats/worldData/worldDataPatch.js` - a patch rebuilt.
 - `src/formats/worldData/worldDataPack.js` - the pack format and reader.
 - `src/formats/worldData/packAheadWorker.js`, `packAheadClient.js` - the packs' worker and the page's side of it.
+- `src/formats/worldData/townFilesWarm.js`, `townWarmJobs.js`, `townWarmWorker.js`, `townWarmClient.js` - the towns
+  made at the front door; `src/scenes/worldFilesHost.js` starts it and hands it to the boot.
 - `src/scenes/blockAhead.js` - a pixel's town blocks readied before its build reads them.
 - `src/scenes/modWorldData.js` - the loader, the background checks, and the worker's start.
 - `tools/worldDataPatch.mjs`, `tools/worldDataPackBuild.mjs`, `tools/worldDataPackNames.mjs` - the builders.
@@ -119,6 +130,8 @@ Departures:
 - `test/formats/worldData/wd3_pack.test.js` - packs. With `ARENA2_PATH` set it rebuilds every file of both packs,
   sha256 for sha256.
 - `test/formats/worldData/packahead.test.js`, `test/scenes/blockahead.test.js` - blocks made ahead.
+- `test/formats/worldData/townfileswarm.test.js` - towns made at the front door. With `ARENA2_PATH` set, the boot's
+  index over them equals the index it makes alone, location for location, past the Bay too.
 - `test/world/carriagestops.test.js` - a layer on a served gate file and on Daggerfall's own gate block.
 - `test/formats/worldData/wdowned.test.js` - a location's base patched in place (`patchJson` `owned`).
 - `test/formats/worldData/fb1005_hills.test.js`, `fb1005_sealedcellar.test.js` - fixes to houses in the pack towns.
