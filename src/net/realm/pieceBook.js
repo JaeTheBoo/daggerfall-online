@@ -129,6 +129,13 @@ export const stacks = (it) =>
   isStackable(it?.equipSlot != null ? { ...it, equipSlot: null } : it) ||
   // a kind whose row only the law's leaves hold: the home's registry has none, and one of it is a stack of one
   (leafRowStacks(it?.templateIndex) && stackOpen({ ...it, equipSlot: null }));
+/**
+ * Whether a gain of its kind may join `piece`: a record of a stacking kind that no slot wears. The pack never stacks
+ * onto a worn piece (inventory.js isStackable), and the item law refuses a worn record counted past one, so a gain
+ * beside a worn gem stands as a row of its own. `stacks` still counts the worn piece in its kind.
+ * @param {any} piece @returns {boolean}
+ */
+export const isJoinableStack = (piece) => stacks(piece) && piece.equipSlot == null;
 /** How many a record is. @param {any} it */
 export const countOf = (it) => (Number.isSafeInteger(it?.stackCount) && it.stackCount > 0 ? it.stackCount : 1);
 /** What a stacking kind is, as the home counts it: coarser than the pack's own rule, so two stacks the pack keeps

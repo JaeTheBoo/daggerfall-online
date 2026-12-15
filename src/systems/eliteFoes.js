@@ -110,16 +110,20 @@ export const elitesAllowed = ({ onlinePage = false, inRoom = false } = {}) =>
 /** Is this entity an elite foe? */
 export const isEliteFoe = (entity) => !!entity?.eliteFoe;
 
+/** Is this entity a champion: `champion` holds its trait's id (systems/champions.js, which this module cannot import -
+ *  it would bring the combat code with it). @param {any} entity @returns {boolean} */
+export const isChampionFoe = (entity) => typeof entity?.champion === 'string' && entity.champion !== '';
+
 /**
  * Whether a foe is too hard a fight for one cast to end: an elite (a staff event's mini boss is one), a champion
  * (`champion`, its trait's id), a foe with a boss's traits (`bossTraits`: a raid's leader, a hunter's named mark, a
- * delve's lord) or a Greater Giant (`wildGiant`). Their fields are read here, as glowsYellow reads them, because
- * bossTraits.js imports this module and champions.js would bring the combat code with it.
+ * delve's lord) or a Greater Giant (`wildGiant`). The boss's field is read here, not through bossTraits.js, because
+ * bossTraits.js imports this module.
  * @param {any} entity @returns {boolean}
  */
 const isWardedFromInstantDeath = (entity) =>
   isEliteFoe(entity) ||
-  (typeof entity?.champion === 'string' && entity.champion !== '') ||
+  isChampionFoe(entity) ||
   (Array.isArray(entity?.bossTraits) && entity.bossTraits.length > 0) ||
   entity?.wildGiant === true;
 
@@ -316,20 +320,20 @@ export function withdrawEliteLoot(entity) {
   return before - entity.items.length;
 }
 
-/** Whether a foe glows yellow, not an elite's blue: a staff event's mini boss, a foe that carries the Unquiet mark
- *  (revenant/unquietMark.js isUnquiet) or a champion (`champion`, its trait's id - systems/champions.js), which glows
- *  though it is no elite. @param {any} entity @returns {boolean} */
-export const glowsYellow = (entity) =>
-  !!entity?.staffBoss ||
-  (isUnquiet(entity) && !entity.wildGiant) || // a Greater Giant's mark is never said (foeTitle.js), so never shown
-  (typeof entity?.champion === 'string' && entity.champion !== '');
+/** Whether a foe glows yellow, not the blue of an elite or a champion: a staff event's mini boss, or a foe that carries
+ *  the Unquiet mark (revenant/unquietMark.js isUnquiet), an Unquiet champion too. A Greater Giant's mark is never said
+ *  (foeTitle.js), so never shown. @param {any} entity @returns {boolean} */
+export const glowsYellow = (entity) => !!entity?.staffBoss || (isUnquiet(entity) && !entity.wildGiant);
+
+/** Whether a foe glows at all: an elite or a champion blue, one that glowsYellow yellow. @param {any} entity */
+const glowsAtAll = (entity) => isEliteFoe(entity) || isChampionFoe(entity) || glowsYellow(entity);
 
 /** THE GLOW: a slow pulse, 0.55..1, phased per foe so a pack does not breathe in step. 0 for a foe that does not glow.
- *  An elite's reads blue; one that glowsYellow pulses past STAFF_BOSS_GLOW, which the shaders read as yellow.
- *  @param {any} entity @param {number} nowSeconds @param {number} [phase] @returns {number} */
+ *  An elite's or a champion's reads blue; one that glowsYellow pulses past STAFF_BOSS_GLOW, which the shaders read as
+ *  yellow. @param {any} entity @param {number} nowSeconds @param {number} [phase] @returns {number} */
 export function specialFoeGlow(entity, nowSeconds, phase = 0) {
+  if (!glowsAtAll(entity)) return 0;
   const yellow = glowsYellow(entity);
-  if (!entity?.eliteFoe && !yellow) return 0;
   const k = 0.775 + 0.225 * Math.sin(nowSeconds * 3.2 + phase);
   return yellow ? STAFF_BOSS_GLOW + k : k;
 }
@@ -351,9 +355,9 @@ export function setBatchEliteGlow(batch, k, nowSeconds = 0) {
 export const ELITE_CORPSE_GLOW = 0.85;
 export const ELITE_CORPSE_PAD = Object.freeze([0.08, 0.03, 0.08, 0.03]);
 export const isEliteCorpse = (entity) => !!entity?.eliteFoe;
-/** Whether a fallen foe's body keeps an outline: an elite's, and a champion's that glowed yellow (only an elite's body
- *  lies larger - isEliteCorpse). @param {any} entity @returns {boolean} */
-export const glowsAfterDeath = (entity) => isEliteCorpse(entity) || glowsYellow(entity);
+/** Whether a fallen foe's body keeps an outline: every foe's that glowed, an elite's or a champion's, blue or yellow
+ *  (only an elite's body lies larger - isEliteCorpse). @param {any} entity @returns {boolean} */
+export const glowsAfterDeath = glowsAtAll;
 export function markEliteCorpseBatch(batch, phase = Math.random(), yellow = false) {
   if (!batch) return;
   // negative: a corpse - its magnitude is the pulse's phase (0.05..1), so bodies side by side do not breathe in step;
