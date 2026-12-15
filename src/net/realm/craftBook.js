@@ -5,7 +5,7 @@
 // a list (`s`). The home lays that answer on the save it holds at once, minting each new piece's id, and tells it to the
 // page, which lays the same answer on what it carries. So the piece book finds the craft's result already held, and no
 // page rolls its own. Pure: the judge, the home and the page run it.
-import { stacks, stackKeyOf, countOf, printOf, isPurse, PIECE_UID_RE } from './pieceBook.js';
+import { stacks, isJoinableStack, stackKeyOf, countOf, printOf, isPurse, PIECE_UID_RE } from './pieceBook.js';
 
 /** The most pieces one craft's answer names in each of its lists. */
 export const CRAFT_PIECES_MOST = 32;
@@ -181,9 +181,10 @@ const heldOf = (target, key, at) =>
 /**
  * A craft's answer laid on `target` (a save or a live character), in place: the pieces out taken, the changed ones laid
  * over their records (the fields a page may change kept), each new one into the pack under an id, and each stack's
- * count moved in its list (a fall from the unlocked and unworn first, from the back; a rise joins a stack of its kind
- * and power, or stands alone). `mint` gives a new piece its id: the home's, where the page lays the ids told. With
- * `strict`, a piece or a count the lists no longer hold lays nothing and answers null. Answers the answer as laid.
+ * count moved in its list (a fall from the unlocked and unworn first, from the back; a rise joins an unworn stack of
+ * its kind and power, or stands alone). `mint` gives a new piece its id: the home's, where the page lays the ids
+ * told. With `strict`, a piece or a count the lists no longer hold lays nothing and answers null. Answers the answer
+ * as laid.
  * @param {any} target @param {CraftPieces} pc @param {{ mint?: (() => string) | null, strict?: boolean }} [o] @returns {CraftPieces | null}
  */
 export function craftLaid(target, pc, { mint = null, strict = false } = {}) {
@@ -226,7 +227,7 @@ export function craftLaid(target, pc, { mint = null, strict = false } = {}) {
       const same = list.find(
         (/** @type {any} */ x) =>
           pieceOk(x) &&
-          stacks(x) &&
+          isJoinableStack(x) &&
           stackKeyOf(x) === key &&
           printOf(x) === printOf(row) &&
           !!x.questItem === !!row.questItem,

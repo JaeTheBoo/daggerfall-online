@@ -4,7 +4,7 @@
 // pays a quest's gold kept (questKept.js). The page asks nothing again. A take that ends lets its pieces go with it.
 // Pure: the home (server/src/homeQuestPieces.js), the page and the tests run it.
 import { questBookOf, questKeyOf, questKeyParts, questStepsDone, questPieceMarks } from './questBook.js';
-import { printOf, stacks, countOf } from './pieceBook.js';
+import { printOf, stacks, isJoinableStack, countOf } from './pieceBook.js';
 import { PIECE_UID_RE } from './pieceBookShape.js';
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -95,7 +95,7 @@ export function piecesLaidIn(target, ch) {
   for (const it of rows) {
     const like = target.items.find(
       (/** @type {any} */ x) =>
-        record(x) && stacks(x) && printOf(x) === printOf(it) && !!x.questItem === !!it.questItem,
+        record(x) && isJoinableStack(x) && printOf(x) === printOf(it) && !!x.questItem === !!it.questItem,
     );
     if (like) like.stackCount = countOf(like) + countOf(it);
     else target.items.push({ ...it, stackCount: countOf(it) });
