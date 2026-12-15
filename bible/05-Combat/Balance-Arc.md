@@ -45,8 +45,8 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   to-hit or gate (`clawMetalDamage`, `src/combat/clawMetal.js`) (the owner).
 - A vampire's stats move by a quarter of each of its own: down bare in the street's sun, not at all hooded there, and
   up out of the sun, hood or not (`vampireStatSign`, `src/systems/vampirism.js`) (Mac). The quarter replaces DFU's
-  flat 20, which the 100 cap mostly ate at high stats while the day took all of it. The night's gain lifts the cap
-  by as much (`vampireStatAmount`) (the owner). In the sun it also burns as Damage from Sunlight does, half under a
+  flat 20, which the 100 cap mostly ate at high stats while the day took all of it. The night's gain may carry a
+  stat past 100, where it counts on the stat's curve (`vampireStatAmount`, `04-Characters/Attributes.md`) (the owner). In the sun it also burns as Damage from Sunlight does, half under a
   hood (`src/systems/passiveSpecials.js`) (the owner).
 - A spell notes its foe, so a school past 100 learns by the foe it fights; online, Destruction's climb past 100 lands
   its damage-health effects harder (`src/systems/spell/spellPower.js`) (the owner: Destruction needs a buff).

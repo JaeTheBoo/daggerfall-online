@@ -431,8 +431,8 @@
   {
     "name": "POOLS-no-wellspring-round",
     "file": "game-server/src/poolCount.js",
-    "old": "      m: share(skyM + (attune?.pct ?? 0), skyM + (attune?.low ?? attune?.pct ?? 0)),\n",
-    "new": "      m: share(skyM, skyM),\n",
+    "old": "      m: share(skyM + willM + (attune?.pct ?? 0), skyM + willM + (attune?.low ?? attune?.pct ?? 0)),\n",
+    "new": "      m: share(skyM + willM, skyM + willM),\n",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]

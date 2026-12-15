@@ -15,8 +15,9 @@ every fight.
 - **The swing machine** (`src/characters/weaponStates.js`): DFU's weapon states for the player and foes: strike
   frames, the hit frame, the bow's draw, hold and loose, equip delays.
 - **The player's swing law** (`swingFrameSeconds`): a frame's time is DFU's frame at Speed 50
-  (`SWING_BASE_FRAME`) times `swingTempo(Speed)` (1.4 at 0, 1 at 50, 0.6 at 100) times `swingHeft` (the weapon's
-  base weight as the arm feels it, `(150 - Strength)%` of it, 4.5% a kilogram past 2.5 kg, at most 35%) times
+  (`SWING_BASE_FRAME`) times `swingTempo(Speed)` (1.4 at 0, 1 at 50, 0.6 at 100; past 100 Speed quickens through
+  the pace, `04-Characters/Attributes.md`) times `swingHeft` (the weapon's base weight as the arm feels it,
+  `(150 - Strength)%` of it with Strength read up to 150, 4.5% a kilogram past 2.5 kg, at most 35%) times
   `swingHandling` (per weapon type; every short blade handles as a dagger; two-handers 6% more). A frame is held to
   `SWING_FRAME_MIN`..`SWING_FRAME_MAX` (0.09 to 0.4 s). `src/combat/swingLaw.js` reads the weapon in hand for it.
   Foes, peers' walkers and viewers keep DFU's line.

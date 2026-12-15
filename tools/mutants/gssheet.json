@@ -186,15 +186,6 @@
     ]
   },
   {
-    "name": "GSSHEET-3-a-told-ceiling-stands",
-    "file": "game-server/src/seatBuffs.js",
-    "old": "      delete entry.statMaxMods;",
-    "new": "      void entry;",
-    "tests": [
-      "test/server/gameserver_buffs.test.js"
-    ]
-  },
-  {
     "name": "GSSHEET-3-a-poison-gain-stands",
     "file": "game-server/src/seatBuffs.js",
     "old": "    if (a.kind === 'disease' || a.kind === 'poison') entry.statMods = lowersOnly(a.statMods);",

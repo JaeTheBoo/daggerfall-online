@@ -116,9 +116,6 @@ export function clipCurses(/** @type {any} */ entity) {
     const t = curseTable(a, entity);
     a.skillMods = clipMods(a.skillMods, t.skills, t.skill);
     a.statMods = clipMods(a.statMods, t.stats, t.stat);
-    // a vampire's night lifts the cap by what it raised (vampirism.js); no other curse lifts one
-    if (a.racial === 'vampirism') a.statMaxMods = Object.fromEntries(Object.entries(a.statMods).filter(([, v]) => v > 0));
-    else delete a.statMaxMods;
   }
 }
 

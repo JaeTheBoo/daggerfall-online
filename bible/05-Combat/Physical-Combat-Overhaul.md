@@ -41,6 +41,9 @@ formulas. The vendored record is `vendor/pcaao/`.
   5. A beast's claws add their worn gauntlets' metal (`Balance-Arc.md`).
   6. A weapon in the left hand is no shield.
   7. A bow doubles the strength term as a two-handed weapon does.
+  8. Past 100 an attribute counts on its curve (`04-Characters/Attributes.md`), so three clamps the C# computes and
+     discards hold: the shield's strong spot 7..95 and weak spot 0..50, and natural damage resistance within 0.2. The
+     critical roll's divisor is never under 1.
 - Kept bug for bug: Unity's round-half-to-even and float32 arithmetic (`unityRound`, `Math.fround`); the other
   discarded clamps; C# integer truncation; the unreachable archery arm; a class enemy's bare fists deal nothing.
 - Not carried: the Vanilla Combat Event Handler mirror (no consumer) and a debug log line.

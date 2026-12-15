@@ -300,15 +300,14 @@ export const SOURCE_MULT = Object.freeze({ corpse: 1, pile: 1.3, boss: 2.5 });
  *  of Legendary's one to forty-five: a rat at Luck 65 (one "of the Gods" line, two "of Fortune") dropped a Legendary 15
  *  times as often as at 50, more often than a tier-8 corpse; a plain humanoid sat at its cap from Luck 55; and at Luck
  *  44 no corpse under level 16 could drop one at all, the drought's x3 multiplying nothing. Now luck MULTIPLIES every
- *  threshold before its cap - 1% of it a point over 50 (and under, 1% less), from half at 0 to half again at 100 - so
+ *  threshold before its cap - 1% of it a point over 50 (and under, 1% less), from half at 0 - so
  *  the source sets the odds (LR1's law) and luck leans on them. */
 export const LUCK_PCT_PER_POINT = 1;
 export const LUCK_MULT_MIN = 0.5;
-export const LUCK_MULT_MAX = 1.5;
-/** What a luck multiplies every threshold by: 1 at 50, 0.5 at 0, 1.5 at 100 - a drained or fortified luck past either
- *  end reads the end. */
-export const luckMult = (luck = 50) => Math.max(LUCK_MULT_MIN, Math.min(LUCK_MULT_MAX,
-  1 + (((luck | 0) - 50) * LUCK_PCT_PER_POINT) / 100));
+/** What a luck multiplies every threshold by: 1 at 50, 0.5 at 0, 1.5 at 100, and 1% more for each point past 100.
+ *  The Luck it is handed already counts for less past 100 (statMods.js lootLuck). A drained luck under 0 reads 0. */
+export const luckMult = (luck = 50) => Math.max(LUCK_MULT_MIN,
+  1 + (((luck | 0) - 50) * LUCK_PCT_PER_POINT) / 100);
 
 /** The three thresholds, per mille, for one source at one luck. LOOT5: `find` multiplies the Legendary threshold - the
  *  source's OWN chance, past its cap but never past the Rare threshold (the ladder never inverts): Foxglove's Fortune's
@@ -410,7 +409,7 @@ export const uniqueFinds = () => _uniqueFinds.slice();
 export function uniqueFindChance(find, { kind = 'corpse', tier = 0, boss = false, luck = 50 } = {}) {
   if (!find || tier < (find.minTier ?? 4)) return 0;
   const mult = boss ? SOURCE_MULT.boss : (SOURCE_MULT[kind] ?? 1);
-  const luckMod = (Math.max(0, Math.min(100, luck | 0)) - 50) * 0.02;   // a hundredth of the tier roll's - luck helps, it does not hand it over
+  const luckMod = (Math.max(0, luck | 0) - 50) * 0.02;   // a hundredth of the tier roll's - luck helps, it does not hand it over
   const w = find.weights ?? UNIQUE_WEIGHTS;   // PELLETS-SCARCE: a find's own curve
   return Math.max(0, Math.min(w.cap, (w.base + w.perTier * Math.max(0, tier)) * mult * (find.weight ?? 1) + luckMod));
 }

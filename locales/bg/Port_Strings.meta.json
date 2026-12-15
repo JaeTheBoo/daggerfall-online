@@ -5049,6 +5049,16 @@
   "tr": "01d0d3c5874f",
   "by": "claude-in-session"
  },
+ "attribute.countsAs": {
+  "en": "a652fa282edf",
+  "tr": "ad67fa3279ad",
+  "by": "claude-in-session"
+ },
+ "attribute.past100": {
+  "en": "2f409b9be478",
+  "tr": "3960e9425ddf",
+  "by": "claude-in-session"
+ },
  "aurumCache.empty": {
   "en": "18cc5210064c",
   "tr": "2b474bf45273",
@@ -20605,13 +20615,13 @@
   "by": "claude-in-session"
  },
  "levelup.blurb.endurance": {
-  "en": "6379934ca003",
-  "tr": "ade6f3e12128",
+  "en": "3f60bbb9002a",
+  "tr": "e270a1a55062",
   "by": "claude-in-session"
  },
  "levelup.blurb.enduranceOnline": {
-  "en": "fbe1d6d7556d",
-  "tr": "7aa4ebdcce57",
+  "en": "81a07bb14c74",
+  "tr": "78785aaec3ae",
   "by": "claude-in-session"
  },
  "levelup.blurb.intelligence": {
@@ -20640,8 +20650,8 @@
   "by": "claude-in-session"
  },
  "levelup.blurb.willpower": {
-  "en": "c954abc68335",
-  "tr": "2fe6c01e3c85",
+  "en": "51969f8baa89",
+  "tr": "b0233b18416c",
   "by": "claude-in-session"
  },
  "levelup.crown.adventurer": {
@@ -46437,6 +46447,16 @@
  "stats.hitChance.vs": {
   "en": "90c5ca505687",
   "tr": "dea6d13f02af",
+  "by": "claude-in-session"
+ },
+ "stats.magickaRegen": {
+  "en": "65a998f7d2c6",
+  "tr": "63effd38dd8a",
+  "by": "claude-in-session"
+ },
+ "stats.magickaRegen.value": {
+  "en": "51e653d4de2b",
+  "tr": "0064639bb7e9",
   "by": "claude-in-session"
  },
  "stats.perSwing": {

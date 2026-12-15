@@ -186,7 +186,7 @@ import { ActionTextBox } from '../ui/actionText.js';   // AUDIT 23 (C5)
 import { setSearchClock } from '../systems/searchables.js';   // SEARCH1: a graveyard's headstones
 import { toggleStatusReadout } from '../ui/statusBox.js';   // STATUS-LIVE: the Status readout, one composer for all four hosts
 import { statusReadoutTakesAction } from '../systems/statusReadout.js';   // STATUS-LIVE: ...and the yield this host's own key ladder owes, which never reaches routeAction
-import { maxFatigue, FATIGUE_MULTIPLIER, liveStat, STAT_KEYS_ORDER, clampFatigue } from '../systems/statMods.js';   // AUDIT 23 (C5); AUDIT SOC B5: the party pose's fatigue in the digits a sheet shows
+import { maxFatigue, FATIGUE_MULTIPLIER, liveStat, lootLuck, STAT_KEYS_ORDER, clampFatigue } from '../systems/statMods.js';   // AUDIT 23 (C5); AUDIT SOC B5: the party pose's fatigue in the digits a sheet shows
 // V5: resting above ground. RestWindow and RestSession have been
 // finished since U7; what was missing was a host outside the dungeon
 // that opens one, and CanRest's whole town half.
@@ -4250,7 +4250,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       const centreY = alignBillboardToGround(y, hitDistance(hit), WOD_LOOT_ALIGN.sizeY, WOD_LOOT_ALIGN.distance);
       // the camp's pile is the server's, rolled for this character at its marker; with no home, the page's own roll
       // (loot/pileRolls.js: the matrix, twice under a Bounty, its extras at a Prison's index, the rarity, the sigils)
-      const items = stockPile(campStockSource(wodSiteOf(p, w), seatEdicts.bountyAt(p.px, p.py))) ?? campPileItems({ level: playerEntity.level, gender: playerEntity.gender, luck: liveStat(playerEntity, 'luck'), bounty: seatEdicts.bountyAt(p.px, p.py) });
+      const items = stockPile(campStockSource(wodSiteOf(p, w), seatEdicts.bountyAt(p.px, p.py))) ?? campPileItems({ level: playerEntity.level, gender: playerEntity.gender, luck: lootLuck(playerEntity), bounty: seatEdicts.bountyAt(p.px, p.py) });
       // AUDIT BRANCH (WoD) m1: PIXEL-LOCAL until the art lands. The world
       // frame moves under a recentre, and a season or road rebuild swaps
       // the build object while the terrain lives on - the pile was left
@@ -9082,7 +9082,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     },
     crewSeed: (boat) => _crewSeedOf(boat),   // SHIP-CREW: her crew's names off the seed her living crew stands on
     // a hold's lots as a pile rolls them (systems/naval/holdLots.js), its gold a prize's, claimed so (systems/prizeOrigin.js)
-    hold: (key, tier) => prizeMarked(holdLots(key, tier, { level: playerEntity.level, gender: playerEntity.gender, luck: liveStat(playerEntity, 'luck') })),
+    hold: (key, tier) => prizeMarked(holdLots(key, tier, { level: playerEntity.level, gender: playerEntity.gender, luck: lootLuck(playerEntity) })),
     get online() {
       if (!online || online.status !== 'open' || !isCellRoom(online.room)) return null;
       return { id: () => online?.id ?? null, peers: () => peersNear() ?? [] };

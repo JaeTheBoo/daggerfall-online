@@ -17,6 +17,7 @@ import { itemLongName } from '../systems/item/itemInfo.js';
 import { PIXEL_STACK } from './pixelifyFive.js'; // the Enhanced Plus face: Pixelify Sans, its 5 from Silkscreen
 import { temperatureStatRows, boonStatRows } from './temperatureCard.js'; // TEMP-UI: the felt temperature's parts; AUDIT SURV-BOONS C13: and the boons
 import { savingChance, elementalResistanceChance, ELEMENTS, EFFECT_FLAGS } from '../systems/spellcast.js'; // STATS-RESIST: the saving throw's own law
+import { countsAsText } from './attributeText.js';
 import { t, localizedText } from '../systems/textManager.js'; // L10N4: the card's words in the player's language; the attributes are DFU's own
 
 const FLIP_MS = 900;
@@ -373,7 +374,13 @@ export function buildStatsPage(entity, repaint, opts = {}) {
   const grid = el('div', 'sf-attrs');
   s.attributes.forEach((a) => {
     const c = el('div', 'sf-attr');
-    const shown = a.value === a.base ? String(a.value) : `${a.value} (${a.base})`;
+    // past 100, what the total counts as; else the permanent value beside a total bonuses moved
+    const shown =
+      a.counts != null && a.counts !== a.value
+        ? countsAsText(a.value, a.counts)
+        : a.value === a.base
+          ? String(a.value)
+          : `${a.value} (${a.base})`;
     c.append(
       el('span', 'sf-ak', localizedText(a.key, cap(a.key))),
       el('span', `sf-av${a.value > a.base ? ' up' : a.value < a.base ? ' down' : ''}`, shown),

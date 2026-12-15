@@ -113,7 +113,7 @@ function context(self) {
     },
     getTexture: async () => ({ getFrameCount: () => 1 }), idleSpriteHeight: () => 1.8, feetFromCentre: (p) => p,
     enemyControllerHeight: () => 1.8, waterSurfaceYAt: () => null, isActionDoor: () => false, hasBowAttack: () => false,
-    getPref: () => false, enhancedNav: {}, liveStat: () => 50, asCandidate: (r) => r,
+    getPref: () => false, enhancedNav: {}, lootLuck: () => 50, liveStat: () => 50, asCandidate: (r) => r,
     assignFoeSpells: () => {}, registerFoeDoor: () => {}, damageFoe: () => {}, renownFoeCarry: () => {}, renownFoeRevived: () => {},
     renownFoeDied: () => {}, reportPlayerKill: () => {}, spawnCorpse: (f) => { f.corpse = true; }, egFindStruck: async () => {}, sayEnemyDied: () => {},
     hudText: { add: () => {} }, foeTitle: () => null, enemyDisplayName: () => '', applyBlowRecord: () => {}, feudFromWire: (x) => x, puppetRevenantBlows: () => {},

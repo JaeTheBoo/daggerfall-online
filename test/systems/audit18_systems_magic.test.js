@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import {
   EFFECT_COST_TABLE, effectCost, calculateCastCost,
 } from '../../src/systems/spellcost.js';
-import { liveStat, maxFatigue, MAX_STAT_VALUE } from '../../src/systems/statMods.js';
+import { liveStat, liveStatTotal, maxFatigue, MAX_STAT_VALUE } from '../../src/systems/statMods.js';
 import { savingThrow, spellHasFlags, EFFECT_FLAGS, ELEMENTS } from '../../src/systems/spellcast.js';
 import { RestSession, REST_TEXT, REST_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
 import { applySpell, tickActiveEffects, effectsAlreadyOnTarget, effectActiveIdentity } from '../../src/systems/effects.js';
@@ -213,10 +213,10 @@ test('audit18 magic: real SPELLS.STD cast costs, per-effect magic skill and all'
 });
 
 // ---------------------------------------------------------------
-// 2. liveStat clamps 0..MaxStatValue
+// 2. liveStat floors at 0; past MaxStatValue it bends (attributeSoftcap.js)
 // ---------------------------------------------------------------
 
-test('audit18 magic: liveStat clamps to 0..MaxStatValue, as GetLiveStatValue does', () => {
+test('audit18 magic: liveStat floors at 0 as GetLiveStatValue does, and past MaxStatValue a total bends on its curve', () => {
   assert.equal(MAX_STAT_VALUE, 100);
   // A Drothweed poison drains strength every active minute and DFU's
   // producers never clamp - the READ does.
@@ -227,12 +227,13 @@ test('audit18 magic: liveStat clamps to 0..MaxStatValue, as GetLiveStatValue doe
   assert.equal(liveStat(poisoned, 'strength'), 0);
   assert.equal(maxFatigue(poisoned), (0 + 40) * 64);
   assert.ok(maxFatigue(poisoned) >= 0);
-  // A fortify never reads past 100 either
+  // A fortify carries the total past 100, where Strength's curve bends it: 115 counts as 106
   const fortified = {
     stats: { strength: 95 },
     activeEffects: [{ kind: 'fortifyAttribute', stat: 'strength', magnitude: 20, roundsRemaining: 4 }],
   };
-  assert.equal(liveStat(fortified, 'strength'), 100);
+  assert.equal(liveStatTotal(fortified, 'strength'), 115);
+  assert.equal(liveStat(fortified, 'strength'), 106);
   // in range, nothing changes
   assert.equal(liveStat({ stats: { strength: 62 } }, 'strength'), 62);
 });

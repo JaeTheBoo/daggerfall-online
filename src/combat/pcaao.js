@@ -488,12 +488,16 @@ export function pcaaoBackstabDamage(damage, backstabbingLevel, rolls, say) {
  *  its `Mathf.Clamp(num, -2, 2)` computed and discarded; the player rolls crit / (4 - luckTerm),
  *  a monster crit / (5 - luckTerm).
  *  BAL2 (bible/05-Combat/Balance-Arc.md section 4): A DEPARTURE - every striker rolls the player's crit / (4 - luckTerm):
- *  a foe's Critical Strike is the same skill as the player's and lands as often. */
+ *  a foe's Critical Strike is the same skill as the player's and lands as often.
+ *  The divisor never goes below 1: Luck past 100 would otherwise reach 4 - 4 and divide by nothing. */
 export function pcaaoCriticalStrike(attacker, rolls) {
   const luckTerm = Math.floor(F((stat(attacker, 'luck') - 50) / 25));
   const crit = skill(attacker, SKILLS.CriticalStrike);
-  return dice100(int(crit / (4 - luckTerm)), rolls()); // BAL2: one roll for every striker
+  return dice100(int(crit / critLuckDivisor(luckTerm)), rolls()); // BAL2: one roll for every striker
 }
+
+/** The crit roll's divisor, 4 - the Luck term, never below 1. @param {number} luckTerm */
+export const critLuckDivisor = (luckTerm) => Math.max(1, 4 - luckTerm);
 
 // ── damage ────────────────────────────────────────────────────────
 /** The enemy group a blow on `target` reads its striker's Bonus to Hit and Phobia against: a player and a class foe
@@ -1540,8 +1544,9 @@ export function pcaaoArmorStruckVerification(target, struckBodyPart) {
 
 /** ShieldBlockChanceCalculation: a strong spot (a part the shield
  *  covers) blocks at the shield's base chance bent by the six stats,
- *  a weak spot at its smaller one; both `Mathf.Clamp` calls (7..95 and
- *  0..50) are computed and discarded by the C#. Buckler 30/20, Round 35/10, Kite 45/5, Tower
+ *  a weak spot at its smaller one. The C# computes both `Mathf.Clamp` calls (7..95 and
+ *  0..50) and discards them; this game applies them, a departure, so stats past 100 never make a
+ *  block certain. Buckler 30/20, Round 35/10, Kite 45/5, Tower
  *  55/-5; the C#'s default, 40/0, was anything else in the hand - kept as written, and handed a shield alone since the
  *  sixth departure (`leftHandShield`). */
 export function pcaaoShieldBlockChanceCalculation(target, shieldStrongSpot, shield, rolls) {
@@ -1584,7 +1589,7 @@ export function pcaaoShieldBlockChanceCalculation(target, shieldStrongSpot, shie
     n = F(n + F(end * F(0.2)));
     n = F(n + F(wil * F(0.1)));
     n = F(n + F(luk * F(0.1)));
-    return dice100(unityRound(n), rolls());
+    return dice100(clampChance(unityRound(n), SHIELD_STRONG_MIN, SHIELD_STRONG_MAX), rolls());
   }
   let n = F(weak);
   n = F(n + F(agi * F(0.3)));
@@ -1593,8 +1598,13 @@ export function pcaaoShieldBlockChanceCalculation(target, shieldStrongSpot, shie
   n = F(n + F(end * F(0.1)));
   n = F(n + F(wil * F(0.1)));
   n = F(n + F(luk * F(0.1)));
-  return dice100(unityRound(n), rolls());
+  return dice100(clampChance(unityRound(n), 0, SHIELD_WEAK_MAX), rolls());
 }
+/** The strong spot's block chance bounds, and the weak spot's top: the C#'s own `Mathf.Clamp` bounds. */
+export const SHIELD_STRONG_MIN = 7;
+export const SHIELD_STRONG_MAX = 95;
+export const SHIELD_WEAK_MAX = 50;
+const clampChance = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 /** CompareShieldToUnderArmor: the shield reduces only when its average
  *  reduction over 100 is at least as good as the piece under it
  *  (bare skin reduces by the natural resistance alone). */
@@ -1616,14 +1626,16 @@ export function pcaaoCompareShieldToUnderArmor(target, struckBodyPart, naturalDa
 }
 
 /** The natural damage resistance: endurance x0.002, strength x0.001,
- *  willpower x0.001 above 50, float32 - and `Mathf.Clamp(-0.2, 0.2)`
- *  computed and discarded. */
+ *  willpower x0.001 above 50, float32. The C# computes `Mathf.Clamp(-0.2, 0.2)` and discards it; this game
+ *  applies it, a departure, so stats past 100 never add resistance past 0.2. Below 100 it never binds. */
 export function pcaaoNaturalDamageResistance(target) {
   let n = F((stat(target, 'endurance') - 50) * F(0.002));
   n = F(n + F((stat(target, 'strength') - 50) * F(0.001)));
   n = F(n + F((stat(target, 'willpower') - 50) * F(0.001)));
-  return n;
+  return Math.max(-NATURAL_RESIST_MAX, Math.min(NATURAL_RESIST_MAX, n));
 }
+/** The most natural damage resistance gives either way: the C#'s own clamp. */
+export const NATURAL_RESIST_MAX = F(0.2);
 
 // ── CalculateAttackDamage, the overhaul ───────────────────────────
 /**
