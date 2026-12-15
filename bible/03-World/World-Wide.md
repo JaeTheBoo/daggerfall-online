@@ -32,7 +32,8 @@ Bay's edge, as the same life the Bay has.
   a lane's water is sea at a pixel's four corners by CLIMATE.PAK's own climate; past it, the picture's open sea. Every
   leg and every raider keeps to the kernel's own ground (`src/world/water/kernelSea.js`). A port with none in reach
   runs to its nearest that a way joins; a lane with no way under its cap is sought over the whole sea and runs at its
-  own length. A lane sails at most 400 packets.
+  own length. A lane sails at most 400 packets. The lanes past the Bay are made on their own worker, from the same
+  modules and bytes as the page's (`src/scenes/naval/worldLanesWorker.js`).
 - **Gathering** (`src/net/nodeLaw.js`, `src/net/regionalNodes.js`, `src/net/provinceNodes.js`). Each province is
   rich in some node kinds and home to the rare materials lore places there; Cyrodiil stands its climate's counts.
 - **Cyrodiil's tiers** (`Cyrodiil-Tiers.md`). Online, four tiers by depth from the province's edge: foes and loot by
