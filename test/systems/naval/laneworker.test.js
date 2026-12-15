@@ -54,7 +54,7 @@ function costlyBook(lanes, clock) {
   };
 }
 
-test('THE FEED WAITS FOR THE WORKER\'S BOOKS: while the worker makes what lies past the Bay the feed makes the Bay\'s book and nothing of the worker\'s; once its answer is kept the list is handed over, the one a feed making it all at once hands over (mutants: the worker\'s books made on the page; the list handed while the worker is asked again)', () => {
+test("THE FEED WAITS FOR THE WORKER'S BOOKS: while the worker makes what lies past the Bay the feed makes the Bay's book and nothing of the worker's; once its answer is kept the list is handed over, the one a feed making it all at once hands over (mutants: the worker's books made on the page; the list handed while the worker is asked again)", () => {
   assert.deepEqual([...WORKER_LANE_NETS], ['beyond', 'cross']);
   const clock = { t: 10000 };
   const book = costlyBook(someLanes(), clock);
@@ -65,9 +65,13 @@ test('THE FEED WAITS FOR THE WORKER\'S BOOKS: while the worker makes what lies p
   let answered = false;
   const ahead = { makes: (/** @type {string} */ net) => WORKER_LANE_NETS.includes(net), ready: () => answered };
   const deps = { lanes: book, here: () => spot, clock: () => 1.7e12, ready: () => true, state, now: () => clock.t };
-  const feed = createLaneShips({ ...deps, ahead, naval: () => ({ enabled: true, liners: (list) => handed.push(list) }) });
+  const feed = createLaneShips({
+    ...deps,
+    ahead,
+    naval: () => ({ enabled: true, liners: (list) => handed.push(list) }),
+  });
   for (let frame = 0; frame < 20; frame++) feed.step();
-  assert.deepEqual(book.made, ['bay'], 'the Bay\'s book alone, while the worker makes the rest');
+  assert.deepEqual(book.made, ['bay'], "the Bay's book alone, while the worker makes the rest");
   assert.equal(handed.length, 0, 'no list while the worker is at work');
   const pastBay = someLanes()
     .filter(({ lane }) => lane.a.px > 1000)
@@ -81,7 +85,7 @@ test('THE FEED WAITS FOR THE WORKER\'S BOOKS: while the worker makes what lies p
   answered = true;
   for (let frame = 0; frame < 40 && !handed.length; frame++) feed.step();
   assert.equal(handed.length, 1, 'handed over once the answer is kept');
-  assert.ok(!book.made.includes('beyond') && !book.made.includes('cross'), 'the worker\'s books never made here');
+  assert.ok(!book.made.includes('beyond') && !book.made.includes('cross'), "the worker's books never made here");
   /** @type {any[]|null} */ let freshList = null;
   freshFeed({ ...deps, naval: () => ({ enabled: true, liners: (list) => (freshList = list) }) })();
   sameList(handed[0], /** @type {any[]} */ (freshList), 'the list a feed making it all at once hands over');
@@ -109,8 +113,21 @@ function fakeBook() {
 }
 
 /** A worker's handlers as a fake, counting the states posted and answering the lanes job with `answer`. */
-function fakeHandlers(answer = (/** @type {any} */ here) => ({ beyond: [{ key: 'worker', at: here }], cross: [], beyondWays: [], crossWays: [] })) {
-  const seen = { world: 0, tamriel: 0, ports: /** @type {string[]} */ ([]), jobs: 0, bayPorts: /** @type {any} */ (null) };
+function fakeHandlers(
+  answer = (/** @type {any} */ here) => ({
+    beyond: [{ key: 'worker', at: here }],
+    cross: [],
+    beyondWays: [],
+    crossWays: [],
+  }),
+) {
+  const seen = {
+    world: 0,
+    tamriel: 0,
+    ports: /** @type {string[]} */ ([]),
+    jobs: 0,
+    bayPorts: /** @type {any} */ (null),
+  };
   return {
     seen,
     states: {
@@ -131,12 +148,21 @@ function fakeHandlers(answer = (/** @type {any} */ here) => ({ beyond: [{ key: '
 }
 
 /** The ahead over `book` and `handlers`, its ports at `portsAt.version`. */
-function aheadOver(book, handlers, { search = '', makeWorker = () => inProcessWorker(handlers), log = { warn() {} } } = {}) {
+function aheadOver(
+  book,
+  handlers,
+  { search = '', makeWorker = () => inProcessWorker(handlers), log = { warn() {} } } = {},
+) {
   const portsAt = { version: 'ports-1' };
   const ahead = createWorldLanesAhead({
     lanes: /** @type {any} */ (book),
     ports: { list: () => [{ id: 3000, name: 'Vivec' }], version: () => portsAt.version },
-    world: () => ({ woodsBytes: new Uint8Array(4), climatePak: { buffer: new Uint8Array(4) }, tamriel: true, ether: true }),
+    world: () => ({
+      woodsBytes: new Uint8Array(4),
+      climatePak: { buffer: new Uint8Array(4) },
+      tamriel: true,
+      ether: true,
+    }),
     makeWorker,
     search,
     log,
@@ -155,17 +181,22 @@ test('THE PAGE ASKS ONE LIST AT A TIME: asked each frame while the worker is at 
   assert.equal(handlers.seen.jobs, 1, 'one job');
   assert.equal(ahead.ready(here), true, 'ready once the answer is kept');
   assert.equal(book.kept.length, 1);
-  assert.deepEqual(book.kept[0].made.beyond, [{ key: 'worker', at: here }], 'the worker\'s answer kept');
+  assert.deepEqual(book.kept[0].made.beyond, [{ key: 'worker', at: here }], "the worker's answer kept");
   assert.equal(book.kept[0].madeFor.version, 'ports-1');
   assert.equal(book.kept[0].madeFor.trace, tamrielTrace());
-  assert.deepEqual(handlers.seen.bayPorts, book.bayPorts(), 'the Bay\'s ports handed over with the world');
+  assert.deepEqual(handlers.seen.bayPorts, book.bayPorts(), "the Bay's ports handed over with the world");
   portsAt.version = 'ports-2';
   book.unmade = true;
   assert.equal(ahead.ready(here), false);
   await settle();
   assert.equal(ahead.ready(here), true);
   assert.deepEqual(
-    { world: handlers.seen.world, tamriel: handlers.seen.tamriel, ports: handlers.seen.ports, jobs: handlers.seen.jobs },
+    {
+      world: handlers.seen.world,
+      tamriel: handlers.seen.tamriel,
+      ports: handlers.seen.ports,
+      jobs: handlers.seen.jobs,
+    },
     { world: 1, tamriel: 1, ports: ['ports-1', 'ports-2'], jobs: 2 },
     'the world and the picture once, the ports where they moved',
   );
@@ -204,24 +235,31 @@ test('A JOB THE WORKER REFUSES IS MADE ON THE PAGE AND KEPT; ONE THE PAGE CANNOT
   for (let turn = 0; turn < 5; turn++) await settle();
   assert.equal(ahead.ready(here), true);
   assert.equal(book.madeHere, 1, 'made on the page');
-  assert.deepEqual(book.kept[0].made.beyond, [{ key: 'here', at: here }], 'the page\'s answer kept');
+  assert.deepEqual(book.kept[0].made.beyond, [{ key: 'here', at: here }], "the page's answer kept");
   const failing = fakeBook();
   failing.makePastBay = () => {
     throw new Error('no ground');
   };
   const warned = [];
-  const second = aheadOver(failing, fakeHandlers(() => {
-    throw new Error('refused');
-  }), { log: { warn: (...args) => warned.push(args) } });
+  const second = aheadOver(
+    failing,
+    fakeHandlers(() => {
+      throw new Error('refused');
+    }),
+    { log: { warn: (...args) => warned.push(args) } },
+  );
   assert.equal(second.ahead.ready(here), false);
   for (let turn = 0; turn < 5; turn++) await settle();
   assert.equal(second.ahead.ready(here), true, 'the feed makes them');
   assert.equal(second.ahead.ready(here), true);
-  assert.ok(warned.some(([line]) => String(line).startsWith('[lanes]')), 'warned');
+  assert.ok(
+    warned.some(([line]) => String(line).startsWith('[lanes]')),
+    'warned',
+  );
   assert.equal(failing.kept.length, 0);
 });
 
-test('THE PAGE KEEPS AN ANSWER ONLY FOR THE PICTURE AND THE PORTS IT WAS ASKED UNDER: one asked before the ports moved is dropped and the list asked again; a kept answer\'s books are read without making them again, and a way the page made already stays its own (mutants: a stale answer kept; the page\'s own way replaced)', () => {
+test("THE PAGE KEEPS AN ANSWER ONLY FOR THE PICTURE AND THE PORTS IT WAS ASKED UNDER: one asked before the ports moved is dropped and the list asked again; a kept answer's books are read without making them again, and a way the page made already stays its own (mutants: a stale answer kept; the page's own way replaced)", () => {
   const portsAt = { version: 'ports-1', listed: 0 };
   const book = createWorldLanes({
     mapDict: () => null,
@@ -235,13 +273,30 @@ test('THE PAGE KEEPS AN ANSWER ONLY FOR THE PICTURE AND THE PORTS IT WAS ASKED U
     kernel: null,
     bayPortsOf: () => null,
   });
-  const end = (/** @type {number} */ id, /** @type {number} */ px) => ({ id, name: `port ${id}`, px, py: 800, road: { x: px, y: 800 } });
+  const end = (/** @type {number} */ id, /** @type {number} */ px) => ({
+    id,
+    name: `port ${id}`,
+    px,
+    py: 800,
+    road: { x: px, y: 800 },
+  });
   const lane = { key: '1-2', a: end(1, 2000), b: end(2, 2100) };
-  const way = { pts: [{ x: 1, z: 2 }, { x: 3, z: 4 }], len: 100, chainPx: 3 };
+  const way = {
+    pts: [
+      { x: 1, z: 2 },
+      { x: 3, z: 4 },
+    ],
+    len: 100,
+    chainPx: 3,
+  };
   const made = { beyond: [lane], cross: [], beyondWays: [['1-2', way]], crossWays: [] };
   const here = { x: 2050, y: 800 };
   portsAt.version = 'ports-2';
-  assert.equal(book.keepPastBay(made, { trace: tamrielTrace(), version: 'ports-1' }), false, 'asked before the ports moved');
+  assert.equal(
+    book.keepPastBay(made, { trace: tamrielTrace(), version: 'ports-1' }),
+    false,
+    'asked before the ports moved',
+  );
   assert.equal(book.pastBayUnmade(here), true, 'still to make: asked again');
   assert.equal(book.keepPastBay(made, { trace: tamrielTrace(), version: 'ports-2' }), true);
   assert.equal(book.pastBayUnmade(here), false, 'nothing left to make');
@@ -274,14 +329,18 @@ test('THE WORKER INSTALLS A PICTURE ONLY WHERE IT MOVES: a picture posted where 
   assert.equal(tamrielFit().ppu, 6, 'another fit: installed');
 });
 
-test('THE LANES\' WORKER IS ITS OWN MODULE GRAPH: spelled as Vite bundles a worker, it reads no page module - no interface, no renderer, of the scenes only the lanes\' book', () => {
+test("THE LANES' WORKER IS ITS OWN MODULE GRAPH: spelled as Vite bundles a worker, it reads no page module - no interface, no renderer, of the scenes only the lanes' book", () => {
   const client = readFileSync(new URL('../../../src/scenes/naval/worldLanesClient.js', import.meta.url), 'utf8');
   assert.match(client, /new Worker\(new URL\('\.\/worldLanesWorker\.js', import\.meta\.url\), \{ type: 'module' \}\)/);
   const files = graph('src/scenes/naval/worldLanesWorker.js');
-  assert.deepEqual(files.filter((file) => /^src\/(ui|render)\//.test(file)), [], 'no interface or renderer module');
+  assert.deepEqual(
+    files.filter((file) => /^src\/(ui|render)\//.test(file)),
+    [],
+    'no interface or renderer module',
+  );
   assert.deepEqual(
     files.filter((file) => file.startsWith('src/scenes/')).sort(),
     ['src/scenes/naval/worldLanes.js', 'src/scenes/naval/worldLanesWorker.js'],
-    'of the scenes, the lanes\' book alone',
+    "of the scenes, the lanes' book alone",
   );
 });

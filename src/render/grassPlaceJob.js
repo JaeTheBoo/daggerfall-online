@@ -12,7 +12,7 @@ import { grassGroundReads } from './grassGround.js';
  * @typedef {{ cx: number, cz: number, perCell: number, seed: number, cell: number, originX: number, originZ: number,
  *   height: number }} GrassCellPlace
  */
-const WHERE_STRIDE = 3;   // a kept blade's place in the scene as the job keeps it: x, z and root height, unrounded
+const WHERE_STRIDE = 3; // a kept blade's place in the scene as the job keeps it: x, z and root height, unrounded
 
 /**
  * A cell's job: its place, its pieces (cellPieces) and the reference piece, the tables, the sea and the clearing.
@@ -20,7 +20,7 @@ const WHERE_STRIDE = 3;   // a kept blade's place in the scene as the job keeps 
  *   ref: ?{ p: { px: number, py: number }, t: number[] }, sea: number, clearing: ?{ x: number, z: number, r: number },
  *   tables: import('./grassGround.js').GrassTables, arrays?: ?GrassCellArrays }} GrassCellJob
  */
-const CELL_REACH_M = 1;   // metres past a cell's square a candidate may stand: a blade's offset from its tuft is under 0.55
+const CELL_REACH_M = 1; // metres past a cell's square a candidate may stand: a blade's offset from its tuft is under 0.55
 
 /**
  * New arrays for one cell, zeroed: the placer's (grassPlacer.js beginGrassCell) and the job's own, `where` each kept
@@ -30,9 +30,13 @@ const CELL_REACH_M = 1;   // metres past a cell's square a candidate may stand: 
 export function grassCellArrays(perCell) {
   return {
     perCell,
-    inst: new Float32Array(perCell * 4), inst2: new Float32Array(perCell * 4), rootY: new Float32Array(perCell),
-    ground: new Float32Array(perCell * 3), slope: new Float32Array(perCell * 2),
-    where: new Float64Array(perCell * WHERE_STRIDE), pieceOf: new Uint16Array(perCell),
+    inst: new Float32Array(perCell * 4),
+    inst2: new Float32Array(perCell * 4),
+    rootY: new Float32Array(perCell),
+    ground: new Float32Array(perCell * 3),
+    slope: new Float32Array(perCell * 2),
+    where: new Float64Array(perCell * WHERE_STRIDE),
+    pieceOf: new Uint16Array(perCell),
   };
 }
 /** @typedef {ReturnType<typeof grassCellArrays>} GrassCellArrays */
@@ -57,10 +61,14 @@ export function grassCellBuffers(arrays) {
  */
 export function cellPieces(pieces, ref, size, { cx, cz, cell, originX, originZ }) {
   if (!ref) return [];
-  const x0 = originX + cx * cell - CELL_REACH_M, x1 = originX + (cx + 1) * cell + CELL_REACH_M;
-  const z0 = originZ + cz * cell - CELL_REACH_M, z1 = originZ + (cz + 1) * cell + CELL_REACH_M;
-  const pxLow = ref.p.px + Math.floor((x0 - ref.t[0]) / size), pxHigh = ref.p.px + Math.floor((x1 - ref.t[0]) / size);
-  const pyLow = ref.p.py - Math.floor((z1 - ref.t[2]) / size), pyHigh = ref.p.py - Math.floor((z0 - ref.t[2]) / size);
+  const x0 = originX + cx * cell - CELL_REACH_M,
+    x1 = originX + (cx + 1) * cell + CELL_REACH_M;
+  const z0 = originZ + cz * cell - CELL_REACH_M,
+    z1 = originZ + (cz + 1) * cell + CELL_REACH_M;
+  const pxLow = ref.p.px + Math.floor((x0 - ref.t[0]) / size),
+    pxHigh = ref.p.px + Math.floor((x1 - ref.t[0]) / size);
+  const pyLow = ref.p.py - Math.floor((z1 - ref.t[2]) / size),
+    pyHigh = ref.p.py - Math.floor((z0 - ref.t[2]) / size);
   return pieces.filter(({ p }) => p.px >= pxLow && p.px <= pxHigh && p.py >= pyLow && p.py <= pyHigh);
 }
 
@@ -81,12 +89,25 @@ export function placeGrassCellJob({ place, pieces, ref, size, sea, clearing, tab
   const keep = (/** @type {number} */ x, /** @type {number} */ z) => {
     const y = reads.keep(x, z);
     if (y === null || y === undefined) return y;
-    where[kept * WHERE_STRIDE] = x; where[kept * WHERE_STRIDE + 1] = z; where[kept * WHERE_STRIDE + 2] = y;
+    where[kept * WHERE_STRIDE] = x;
+    where[kept * WHERE_STRIDE + 1] = z;
+    where[kept * WHERE_STRIDE + 2] = y;
     pieceOf[kept] = pieces.indexOf(reads.pieceAt(x, z));
     kept++;
     return y;
   };
-  const placed = placeLabGrassCell(cx, cz, { keep, ground: reads.ground, slope: reads.slope, perCell, height, seed, cell, originX, originZ, reuse: into });
+  const placed = placeLabGrassCell(cx, cz, {
+    keep,
+    ground: reads.ground,
+    slope: reads.slope,
+    perCell,
+    height,
+    seed,
+    cell,
+    originX,
+    originZ,
+    reuse: into,
+  });
   return { ...into, count: placed.count };
 }
 
@@ -102,21 +123,34 @@ export function keepGrassBlades(placed, pieces, refuses) {
   const { inst, inst2, rootY, ground, slope, where, pieceOf, count } = placed;
   let kept = 0;
   for (let i = 0; i < count; i++) {
-    const x = where[i * WHERE_STRIDE], z = where[i * WHERE_STRIDE + 1], y = where[i * WHERE_STRIDE + 2];
+    const x = where[i * WHERE_STRIDE],
+      z = where[i * WHERE_STRIDE + 1],
+      y = where[i * WHERE_STRIDE + 2];
     if (refuses(x, z, y, pieces[pieceOf[i]])) continue;
     if (kept !== i) {
-      for (let k = 0; k < 4; k++) { inst[kept * 4 + k] = inst[i * 4 + k]; inst2[kept * 4 + k] = inst2[i * 4 + k]; }
-      for (let k = 0; k < 3; k++) { ground[kept * 3 + k] = ground[i * 3 + k]; where[kept * WHERE_STRIDE + k] = where[i * WHERE_STRIDE + k]; }
-      slope[kept * 2] = slope[i * 2]; slope[kept * 2 + 1] = slope[i * 2 + 1];
+      for (let k = 0; k < 4; k++) {
+        inst[kept * 4 + k] = inst[i * 4 + k];
+        inst2[kept * 4 + k] = inst2[i * 4 + k];
+      }
+      for (let k = 0; k < 3; k++) {
+        ground[kept * 3 + k] = ground[i * 3 + k];
+        where[kept * WHERE_STRIDE + k] = where[i * WHERE_STRIDE + k];
+      }
+      slope[kept * 2] = slope[i * 2];
+      slope[kept * 2 + 1] = slope[i * 2 + 1];
       rootY[kept] = rootY[i];
       pieceOf[kept] = pieceOf[i];
     }
     kept++;
   }
   if (kept < count) {
-    inst.fill(0, kept * 4, count * 4); inst2.fill(0, kept * 4, count * 4); rootY.fill(0, kept, count);
-    ground.fill(0, kept * 3, count * 3); slope.fill(0, kept * 2, count * 2);
-    where.fill(0, kept * WHERE_STRIDE, count * WHERE_STRIDE); pieceOf.fill(0, kept, count);
+    inst.fill(0, kept * 4, count * 4);
+    inst2.fill(0, kept * 4, count * 4);
+    rootY.fill(0, kept, count);
+    ground.fill(0, kept * 3, count * 3);
+    slope.fill(0, kept * 2, count * 2);
+    where.fill(0, kept * WHERE_STRIDE, count * WHERE_STRIDE);
+    pieceOf.fill(0, kept, count);
   }
   placed.count = kept;
   return placed;

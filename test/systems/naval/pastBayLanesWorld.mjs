@@ -35,7 +35,8 @@ async function buildWorld() {
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { groundMaps, groundWoods } = await import('../../../src/world/tamriel/tamrielGround.js');
   const { etherWoods, etherClimateIndex } = await import('../../../src/world/ethericSea.js');
-  const { dilateCoastalClimate, smoothLocationNeighbourhood } = await import('../../../src/world/terrain/terrainHelper.js');
+  const { dilateCoastalClimate, smoothLocationNeighbourhood } =
+    await import('../../../src/world/terrain/terrainHelper.js');
   const { isWaterPixel } = await import('../../../src/ui/overworldModel.js');
   const { pastBayLakeAt, arenaPixels } = await import('../../../src/world/arenaPlaces.js');
   const { rumareSeaPixel } = await import('../../../src/world/rumareWaters.js');

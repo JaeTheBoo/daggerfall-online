@@ -59,7 +59,9 @@ export function pointMessage(point) {
     empty: point.empty,
     swe: Float32Array.from(point.swe),
     prev: Float32Array.from(point.prev),
-    spin: point.spin ? { step: point.spin.step, empty: point.spin.empty, swe: Float32Array.from(point.spin.swe) } : null,
+    spin: point.spin
+      ? { step: point.spin.step, empty: point.spin.empty, swe: Float32Array.from(point.spin.swe) }
+      : null,
   };
 }
 

@@ -29,10 +29,23 @@ test('a job is answered by the worker, and the page runs nothing (mutant: every 
 });
 
 test('no worker, a factory that throws and ?<name>thread=off each answer on the page with the same function', async () => {
-  const makers = [() => null, () => { throw new Error('no Worker'); }, () => inProcessWorker({ jobs: { double: doubled } })];
+  const makers = [
+    () => null,
+    () => {
+      throw new Error('no Worker');
+    },
+    () => inProcessWorker({ jobs: { double: doubled } }),
+  ];
   const searches = ['', '', '?demothread=off'];
   for (let i = 0; i < makers.length; i++) {
-    const client = createJobClient({ name: 'demo', makeWorker: makers[i], runHere: (_, input) => doubled(input), search: searches[i], log: quietLog, timer: null });
+    const client = createJobClient({
+      name: 'demo',
+      makeWorker: makers[i],
+      runHere: (_, input) => doubled(input),
+      search: searches[i],
+      log: quietLog,
+      timer: null,
+    });
     assert.deepEqual(await client.run('double', { values: [5] }), [10]);
     assert.equal(client.counts.answeredHere, 1);
     assert.equal(client.onWorker, false);
@@ -42,7 +55,14 @@ test('no worker, a factory that throws and ?<name>thread=off each answer on the 
 test('a handler that throws is answered on the page, and the worker stays (mutant: a failed job kills the worker)', async () => {
   const client = createJobClient({
     name: 'demo',
-    makeWorker: () => inProcessWorker({ jobs: { double: () => { throw new Error('refused'); } } }),
+    makeWorker: () =>
+      inProcessWorker({
+        jobs: {
+          double: () => {
+            throw new Error('refused');
+          },
+        },
+      }),
     runHere: (_, input) => doubled(input),
     search: '',
     log: quietLog,
@@ -80,7 +100,10 @@ test('a worker that errors hands its pending jobs to the page, and the next work
   assert.equal(made[0].terminated, true);
   client.run('double', { values: [1] });
   await settle();
-  assert.deepEqual(seenState, [[1, 3], [2, 3]]);
+  assert.deepEqual(seenState, [
+    [1, 3],
+    [2, 3],
+  ]);
 });
 
 test('a job unanswered past answerMs counts its worker dead and is made on the page', async () => {
@@ -127,7 +150,7 @@ test('after deathsAllowed deaths every job stays on the page (mutant: deaths nev
   assert.equal(client.onWorker, false);
 });
 
-test('a moved answer arrives whole; messageOf posts copies so the input stays the fallback\'s', async () => {
+test("a moved answer arrives whole; messageOf posts copies so the input stays the fallback's", async () => {
   const input = { values: new Float64Array([1, 2]) };
   const client = createJobClient({
     name: 'demo',
@@ -153,7 +176,7 @@ test('a moved answer arrives whole; messageOf posts copies so the input stays th
   assert.deepEqual([...input.values], [1, 2]);
 });
 
-test('verify mode answers with the page\'s answer and counts a worker answer that differs', async () => {
+test("verify mode answers with the page's answer and counts a worker answer that differs", async () => {
   const client = createJobClient({
     name: 'demo',
     makeWorker: () => inProcessWorker({ jobs: { double: (input) => input.values.map((value) => value * 3) } }),

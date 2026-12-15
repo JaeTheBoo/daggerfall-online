@@ -19,7 +19,15 @@ const SPARE_ARRAYS = 12;
  * @typedef {{ placed: import('./grassPlaceJob.js').GrassCellArrays & { count: number }, pieces: any[] }} GrassLanding
  */
 /** The fields of a pixel the ground law reads: a held copy is sent again when any of them is a new value. */
-const PIXEL_FIELDS = Object.freeze(['groundArchive', 'tilemapBytes', 'samples', 'groundNormals', 'paths', 'ecoGround', 'wodSite']);
+const PIXEL_FIELDS = Object.freeze([
+  'groundArchive',
+  'tilemapBytes',
+  'samples',
+  'groundNormals',
+  'paths',
+  'ecoGround',
+  'wodSite',
+]);
 
 /**
  * createGrassPlacer's options: `inputOf` cuts a cell's job from the frame the page stands in; `refuses` is what the
@@ -47,9 +55,13 @@ const ownCopy = (array) => (ArrayBuffer.isView(array) ? /** @type {any} */ (arra
 function pixelCopy(p) {
   const site = p.wodSite;
   return {
-    px: p.px, py: p.py, groundArchive: p.groundArchive,
-    tilemapBytes: ownCopy(p.tilemapBytes), samples: ownCopy(p.samples),
-    groundNormals: ownCopy(p.groundNormals ?? null), paths: ownCopy(p.paths ?? null),
+    px: p.px,
+    py: p.py,
+    groundArchive: p.groundArchive,
+    tilemapBytes: ownCopy(p.tilemapBytes),
+    samples: ownCopy(p.samples),
+    groundNormals: ownCopy(p.groundNormals ?? null),
+    paths: ownCopy(p.paths ?? null),
     ecoGround: p.ecoGround ? [...p.ecoGround] : null,
     wodSite: site ? { xMin: site.xMin, xMax: site.xMax, yMin: site.yMin, yMax: site.yMax } : null,
   };
@@ -76,7 +88,15 @@ function puddleLayersCopy(layers) {
  * is one.
  * @param {GrassPlacerOptions} options
  */
-export function createGrassPlacer({ inputOf, refuses, makeWorker = defaultWorker, search, log = console, timer, clearTimer }) {
+export function createGrassPlacer({
+  inputOf,
+  refuses,
+  makeWorker = defaultWorker,
+  search,
+  log = console,
+  timer,
+  clearTimer,
+}) {
   /** What the worker holds of each pixel, by pieceKey, oldest use first: the values sent, and its square's corner. */
   const heldPixels = new Map();
   /** The tables the worker holds of each archive: the page's values when they were sent. */
@@ -84,7 +104,8 @@ export function createGrassPlacer({ inputOf, refuses, makeWorker = defaultWorker
   /** @type {number[]} the pixels the worker is to let go with the next job */
   let forgetNext = [];
   let clearNext = false;
-  let pageAnswersSeen = 0, deathsSeen = 0;
+  let pageAnswersSeen = 0,
+    deathsSeen = 0;
   /** @type {any[]} */
   const spares = [];
 
@@ -101,9 +122,17 @@ export function createGrassPlacer({ inputOf, refuses, makeWorker = defaultWorker
   const pieceMessage = (/** @type {{ p: any, t: number[] }} */ { p, t }, /** @type {number} */ size) => {
     const key = pieceKey(p.px, p.py);
     const held = heldPixels.get(key);
-    const isHeld = !!held && !held.dirty && held.p === p && PIXEL_FIELDS.every((field) => held.values[field] === p[field]);
-    heldPixels.delete(key);   // back in at the end: the newest use
-    heldPixels.set(key, { p, values: Object.fromEntries(PIXEL_FIELDS.map((field) => [field, p[field]])), x: t[0], z: t[2], size, dirty: false });
+    const isHeld =
+      !!held && !held.dirty && held.p === p && PIXEL_FIELDS.every((field) => held.values[field] === p[field]);
+    heldPixels.delete(key); // back in at the end: the newest use
+    heldPixels.set(key, {
+      p,
+      values: Object.fromEntries(PIXEL_FIELDS.map((field) => [field, p[field]])),
+      x: t[0],
+      z: t[2],
+      size,
+      dirty: false,
+    });
     return isHeld ? { key, t } : { key, t, pixel: pixelCopy(p) };
   };
   const archiveMessages = (/** @type {GrassJobInput} */ input) => {
@@ -115,7 +144,9 @@ export function createGrassPlacer({ inputOf, refuses, makeWorker = defaultWorker
     const out = [];
     const { grassRecords, groundPuddles, groundMeanColour } = input.tables;
     for (const archive of archives) {
-      const grass = grassRecords.get(archive), puddles = groundPuddles.get(archive), means = groundMeanColour.get(archive);
+      const grass = grassRecords.get(archive),
+        puddles = groundPuddles.get(archive),
+        means = groundMeanColour.get(archive);
       const held = heldArchives.get(archive);
       if (held && held.grass === grass && held.puddles === puddles && held.means === means) continue;
       heldArchives.set(archive, { grass, puddles, means });
@@ -144,10 +175,16 @@ export function createGrassPlacer({ inputOf, refuses, makeWorker = defaultWorker
     const { ref, clearing } = input;
     const arrays = takeArrays(input.place.perCell);
     const message = {
-      place: input.place, size: input.size, sea: input.sea,
+      place: input.place,
+      size: input.size,
+      sea: input.sea,
       clearing: clearing && { x: clearing.x, z: clearing.z, r: clearing.r },
       ref: ref && { px: ref.p.px, py: ref.p.py, t: ref.t },
-      pieces, archives: archiveMessages(input), forget: forgetNext, clear: clearNext, arrays,
+      pieces,
+      archives: archiveMessages(input),
+      forget: forgetNext,
+      clear: clearNext,
+      arrays,
     };
     forgetNext = [];
     clearNext = false;

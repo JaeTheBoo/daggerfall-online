@@ -217,7 +217,8 @@ export function defaultSameAnswer(a, b) {
     for (let i = 0; i < left.length; i++) if (left[i] !== right[i]) return false;
     return true;
   }
-  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((item, i) => defaultSameAnswer(item, b[i]));
+  if (Array.isArray(a) && Array.isArray(b))
+    return a.length === b.length && a.every((item, i) => defaultSameAnswer(item, b[i]));
   if (a && b && typeof a === 'object' && typeof b === 'object') {
     const keys = Object.keys(a);
     return keys.length === Object.keys(b).length && keys.every((key) => defaultSameAnswer(a[key], b[key]));

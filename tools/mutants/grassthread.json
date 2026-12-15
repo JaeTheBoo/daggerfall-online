@@ -2,8 +2,8 @@
   {
     "name": "GRASS-THREAD-the-tail-kept",
     "file": "src/render/grassPlaceJob.js",
-    "old": "  if (kept < count) {\n    inst.fill(0, kept * 4, count * 4);",
-    "new": "  if (kept < 0) {\n    inst.fill(0, kept * 4, count * 4);",
+    "old": "  if (kept < count) {",
+    "new": "  if (kept < 0) {",
     "tests": [
       "test/render/grassthread.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "GRASS-THREAD-a-blades-colour-not-closed-up",
     "file": "src/render/grassPlaceJob.js",
-    "old": "ground[kept * 3 + k] = ground[i * 3 + k];",
-    "new": "ground[kept * 3 + k] = ground[kept * 3 + k];",
+    "old": "        ground[kept * 3 + k] = ground[i * 3 + k];",
+    "new": "        ground[kept * 3 + k] = ground[kept * 3 + k];",
     "tests": [
       "test/render/grassthread.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "GRASS-THREAD-a-cells-pieces-reckoned-north-for-south",
     "file": "src/render/grassPlaceJob.js",
-    "old": "const pyLow = ref.p.py - Math.floor((z1 - ref.t[2]) / size), pyHigh = ref.p.py - Math.floor((z0 - ref.t[2]) / size);",
-    "new": "const pyLow = ref.p.py - Math.floor((z0 - ref.t[2]) / size), pyHigh = ref.p.py - Math.floor((z1 - ref.t[2]) / size);",
+    "old": "  const pyLow = ref.p.py - Math.floor((z1 - ref.t[2]) / size),\n    pyHigh = ref.p.py - Math.floor((z0 - ref.t[2]) / size);",
+    "new": "  const pyLow = ref.p.py - Math.floor((z0 - ref.t[2]) / size),\n    pyHigh = ref.p.py - Math.floor((z1 - ref.t[2]) / size);",
     "tests": [
       "test/render/grassthread.test.js"
     ]
@@ -74,8 +74,8 @@
   {
     "name": "GRASS-THREAD-the-dirty-mark-ignored",
     "file": "src/render/grassPlaceClient.js",
-    "old": "const isHeld = !!held && !held.dirty && held.p === p",
-    "new": "const isHeld = !!held && held.p === p",
+    "old": "    const isHeld =\n      !!held && !held.dirty && held.p === p && PIXEL_FIELDS.every((field) => held.values[field] === p[field]);",
+    "new": "    const isHeld = !!held && held.p === p && PIXEL_FIELDS.every((field) => held.values[field] === p[field]);",
     "tests": [
       "test/render/grassthread.test.js"
     ]
@@ -83,8 +83,8 @@
   {
     "name": "GRASS-THREAD-an-identity-unchecked",
     "file": "src/render/grassPlaceClient.js",
-    "old": "const isHeld = !!held && !held.dirty && held.p === p && PIXEL_FIELDS.every((field) => held.values[field] === p[field]);",
-    "new": "const isHeld = !!held && !held.dirty && held.p === p;",
+    "old": "    const isHeld =\n      !!held && !held.dirty && held.p === p && PIXEL_FIELDS.every((field) => held.values[field] === p[field]);",
+    "new": "    const isHeld = !!held && !held.dirty && held.p === p;",
     "tests": [
       "test/render/grassthread.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "GRASS-THREAD-the-pages-answers-unseen",
     "file": "src/render/grassPlaceClient.js",
-    "old": "if (answeredHere !== pageAnswersSeen || deaths !== deathsSeen) {",
-    "new": "if (deaths !== deathsSeen) {",
+    "old": "    if (answeredHere !== pageAnswersSeen || deaths !== deathsSeen) {",
+    "new": "    if (deaths !== deathsSeen) {",
     "tests": [
       "test/render/grassthread.test.js"
     ]
@@ -101,8 +101,8 @@
   {
     "name": "GRASS-THREAD-the-worker-holds-without-bound",
     "file": "src/render/grassPlaceClient.js",
-    "old": "if (heldPixels.size <= GRASS_PIXELS_HELD) break;",
-    "new": "if (heldPixels.size <= GRASS_PIXELS_HELD * 4) break;",
+    "old": "      if (heldPixels.size <= GRASS_PIXELS_HELD) break;",
+    "new": "      if (heldPixels.size <= GRASS_PIXELS_HELD * 4) break;",
     "tests": [
       "test/render/grassthread.test.js"
     ]

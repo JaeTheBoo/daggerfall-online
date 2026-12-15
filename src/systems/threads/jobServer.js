@@ -39,9 +39,16 @@ export function serveJobs({ jobs = {}, states = {}, scope = /** @type {any} */ (
     try {
       if (!handler) throw new Error(`no handler for ${message.kind}`);
       const result = await handler(message.input);
-      scope.postMessage({ type: 'answer', id: message.id, answer: answerOf(result) }, result?.isMovedAnswer ? result.transfer : []);
+      scope.postMessage(
+        { type: 'answer', id: message.id, answer: answerOf(result) },
+        result?.isMovedAnswer ? result.transfer : [],
+      );
     } catch (error) {
-      scope.postMessage({ type: 'failed', id: message.id, reason: String(/** @type {any} */ (error)?.message ?? error) });
+      scope.postMessage({
+        type: 'failed',
+        id: message.id,
+        reason: String(/** @type {any} */ (error)?.message ?? error),
+      });
     }
   };
   scope.onmessage = onMessage;

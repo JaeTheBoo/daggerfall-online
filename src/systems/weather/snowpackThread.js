@@ -96,12 +96,10 @@ export function createSnowpackThread({
       const due = points.filter((point) => !pointStands(point, t));
       sendMovedState();
       inFlight = true;
-      client
-        .run('advance', { groundVersion: airGround()?.version?.(), t, points: due.map(pointMessage) })
-        .then(
-          (answer) => landed(due, answer),
-          () => landed(due, null),
-        );
+      client.run('advance', { groundVersion: airGround()?.version?.(), t, points: due.map(pointMessage) }).then(
+        (answer) => landed(due, answer),
+        () => landed(due, null),
+      );
       return false;
     },
     /** Counts for the probes and the tests (jobClient.js counts). */
