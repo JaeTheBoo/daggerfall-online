@@ -208,7 +208,7 @@ with no id in a hand, the record's pack stands.
 **The swing's terms.** The roll takes the page's own swing options (`game-server/src/seatSwing.js`), each held to
 what the server knows. The `hit` names the swing's way (`sw`, a place in `GS_SWING_WAYS`), a pair's off hand
 (`oh`), and a technique (`tc`) with its press's number (`tu`), sent by `src/net/gsSwingTerms.js`. The backstab is
-the server's own reading of the foe's back to the body it believes (`seatBehind`, `backstabChanceOf`), as a shaft's
+the server's own reading of the foe's back to the body it believes (`seatBehind`, `backstabSkillOf`), as a shaft's
 is. The way's modifiers are `playerAttackOptions`'; an off hand counts only where the record holds a pair.
 
 **A technique's blow.** A technique must be the line on the lead weapon (the gauntlets' when bare) or the martial path's signature for its
@@ -1759,9 +1759,18 @@ The server builds the foe from its kind and the marks the ask names, at the aske
 its health. The page says where its
 held foes stand (`led`, each `LED_REPORT_MS`). A swing that reaches one goes up unrolled (`hit`), and the server's
 `blow` is what lands. The swing still connects on the page, so it reaches the strike's dispatcher
-(`src/systems/worldTick.js` `playerWeaponHitEntity`) and a vampire feeds on it, as in a dungeon. When a held foe's
-blow at the player comes due the page asks (`swing`), and the server's
-`harm` is what lands. The server calls the death.
+(`src/systems/worldTick.js` `playerWeaponHitEntity`) and a vampire feeds on it, as in a dungeon.
+
+When a held foe's blow at the player comes due the page asks (`swing`), and the server's `harm` is what lands. One
+in reach tallies Dodging on the page, as in a dungeon. Under `skills:server` the tally leaves the use to the
+server's count (`src/systems/skills.js` `tallySkill`). The server calls the death.
+
+A swing or a shaft of the player's that reaches a foe the server rolls, held or a dungeon's, still counts on the page
+what the page's own roll counts. A back turned to the player counts Backstabbing as its skill is read
+(`src/scenes/hostCombat.js` `backstabSkillOf`). The foe is noted as the one the blow was traded with, which weighs
+the uses past 100 (`src/systems/skillSoftcap.js` `noteSkillChallenge`). The swing reads both in
+`src/combat/playerWeapon.js` `resolveHit`, the shaft in `src/scenes/gsBlowHost.js` `servedShaftHit`. Under
+`skills:server` these tallies also leave the use to the server's count.
 
 **A held foe's body.** The server fells a held foe where its page last said it stood. A running foe or a flyer
 has left that place by the time its page lays the corpse, so a take beside the corpse would be refused as too
@@ -2567,7 +2576,7 @@ blow, and a save that moved nothing tells nothing. A tell that was lost is caugh
 more than `BOSS_REC_FRESH_MS` (30 seconds) ago is read again by its revision.
 
 A swing is rolled with the record's right-hand weapon against the body's stand-in, the one the page rolls on
-(`src/world/gate/gateBoss.js`), with the Warden's traits. A blow on his back is a backstab chance, as the relay's
+(`src/world/gate/gateBoss.js`), with the Warden's traits. A blow on his back is a backstab, as the relay's
 referee judges the back. A shaft is rolled with the bow in the record's hands, else the best bow its pack holds, its
 draw the time since its last shaft. A spell is the one the frame names, its place and key in the record's book
 (`sp`), counted on the stand-in as the page counts it. Each kind keeps the record's own pace: two swings banked

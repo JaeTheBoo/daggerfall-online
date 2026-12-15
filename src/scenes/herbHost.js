@@ -59,12 +59,11 @@ export const PATCH_MARK = Object.freeze({ w: 2.2, h: 1.3 });
 /**
  * A PIXEL'S PATCHES AS THE CLIENT STANDS THEM: the law's patches of the day, each at the tile its (u, v) falls on,
  * where DFU's nature would stand there - `{ key, slot, herb, tier, offSeason, local }`, `local` pixel-local metres.
- * NODE-CLEAR (AUDIT 2026-10-01 part four): never inside a rock piece (`rocks`, the pixel's) - one stood there, on the compass
- * and glowing, and no look reached it; it stands nowhere, as VEIN-CLEAR's last vein does.
- * VERGE1: `verge` (`(x, z, reach) => boolean`, the pixel's - world/road/roadVerge.js vergeClear), when handed, keeps a patch's
- * glow off the roads: a patch whose ring (PATCH_MARK's width) would reach one stands nowhere that day.
+ * NODE-CLEAR: a patch inside a rock piece (`rocks`, the pixel's), where no look reaches it, stands nowhere.
+ * VERGE1: with `verge` (world/road/roadVerge.js vergeClear), a patch whose glow ring reaches a road stands nowhere.
  * WW-C1: `region` - the pixel's, an herb-rich province's richness on confirmed ground (net/nodeLaw.js nodeSlots).
- * @param {{ px: number, py: number, day: number, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean,
+ * `seed`, `w`, `tables` - the home's roll of the pixel (systems/spawnHome.js): its seed, its half hour, its tables.
+ * @param {{ px: number, py: number, day: number, seed?: number, w?: number, tables?: import('../net/regionalNodes.js').RegionalTables, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean,
  *   samples: Float32Array, tilemap: Uint8Array, locationRect?: any, rocks?: number[][],
  *   verge?: ((x: number, z: number, reach: number) => boolean)|null, beach?: ?Float32Array }} p
  */
@@ -72,6 +71,9 @@ export function standPatches({
   px,
   py,
   day,
+  seed = day,
+  w,
+  tables,
   climate,
   region = null,
   confirmed = false,
@@ -86,13 +88,13 @@ export function standPatches({
   const out = [];
   if (!HERB_TABLES[climate]) return out;
   const clear = verge ? (x, z) => verge(x, z, PATCH_MARK.w / 2) : null;
-  for (const p of herbPatches({ x: px, y: py, day, climate, region, confirmed, seasonalEye })) {
+  for (const p of herbPatches({ x: px, y: py, day, seed, tables, climate, region, confirmed, seasonalEye })) {
     const tx = Math.min(WORLD_MAP_TILE_DIM - 1, Math.floor(p.u * WORLD_MAP_TILE_DIM));
     const ty = Math.min(WORLD_MAP_TILE_DIM - 1, Math.floor(p.v * WORLD_MAP_TILE_DIM));
     const base = natureStandsAt(samples, tilemap, locationRect, tx, ty, clear, beach); // AUDIT LANDFORMS II H2
     if (!base || insideRocks(rocks, base.x, base.z)) continue; // NODE-CLEAR
     out.push({
-      key: nodeKey({ kind: 'herb', x: px, y: py, day, slot: p.slot }),
+      key: nodeKey({ kind: 'herb', x: px, y: py, day, slot: p.slot, w }),
       slot: p.slot,
       herb: p.herb,
       tier: p.tier,
@@ -190,6 +192,9 @@ export const SICKLE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114,
  *  steady hand's window (HERB_ACT.wet). */
 export const herbsWet = (weather = fallingWeather().word) => weather === 'rain' || weather === 'thunder';
 
+/** A patch's name, its herb's ("Red Rose"): the menu's title, and its own mark on the Overworld. */
+const herbNodeName = (patch) => templateByIndex(patch.herb)?.name ?? 'Herbs';
+
 /**
  * HERBALISM'S KIND in the gathering host (scenes/gatherHost.js): its patches, their pictures, the plan, the act.
  * @param {{ book: any }} deps
@@ -217,12 +222,15 @@ export function herbKind({ book }) {
   return {
     id: 'herb',
     professions: Object.freeze(['herbalism']),
-    nodesOf({ px, py, day, info, confirmed, specs, entry, near }) {
-      if (!HERB_TABLES[info.climate]) return [];
+    nodesOf({ px, py, day, seed, w, tables, info, confirmed, specs, entry, near }) {
+      if (seed === null || !HERB_TABLES[info.climate]) return []; // no seed: the character's home rolled no patches here
       return standPatches({
         px,
         py,
         day,
+        seed,
+        w,
+        tables,
         climate: info.climate,
         region: info.region,
         confirmed,
@@ -245,8 +253,8 @@ export function herbKind({ book }) {
     mark: (p) => (gone(p) ? null : PATCH_MARK), // NODE-MARKS: on the compass and lit while either harvest stands
     tools: Object.freeze([FT.Sickle, FT.Basket]), // TOOL-USE
     where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS), // SETTLE-SAID
-    /** PROF-MENU: the menu's title - the patch's herb. */
-    nodeName: (p) => templateByIndex(p.herb)?.name ?? 'Herbs',
+    nodeName: herbNodeName,
+    overworldOne: herbNodeName,
     plan(p, { entity, info, rank, tool = null }) {
       // TOOL-USE: the Sickle's Use asks the herbs and the Basket's the food; E (no tool) the herbs first while untaken
       const only = tool === FT.Sickle ? 'herbs' : tool === FT.Basket ? 'food' : null;

@@ -19,7 +19,9 @@ import { GS_FOE_OWNER, hitHand } from '../net/gsWire.js';
 import { ledDoor, ledHeld } from '../systems/ledDoor.js';
 import { bloodCentre } from './hitEffects.js';
 import { playerWeaponHitEntity } from '../systems/worldTick.js';
-import { zeroDamageHitSound, playFoeVoice, enemyPainVoice } from './hostCombat.js';
+import { zeroDamageHitSound, playFoeVoice, enemyPainVoice, backstabSkillOf } from './hostCombat.js';
+import { isBackFacing } from '../characters/enemy/enemyMotor.js';
+import { noteSkillChallenge } from '../systems/skillSoftcap.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { gsBlowRefusedText } from '../systems/gsWords.js';
 import { gsSwingTerms } from '../net/gsSwingTerms.js';
@@ -141,13 +143,28 @@ export function sendServedShot(shaft, frame, send, now = performance.now()) {
  * This player's own shaft met `foe`, one the server rolls: it lands nothing here, no roll, no dose, no arrow left in
  * the body. The foe is told it was struck at, as every shaft that connects tells it, and the dungeon's blood is
  * kept for the verdict. The dungeon's host calls it in the arrow law's place (combat/arrowFlight.js), with its options.
+ * The page still counts what its own roll counts (countServedShaft).
  */
-export function servedShaftHit(m, foe, { playerEntity = null, hitEffects = null, onAttackFromPlayer = null } = {}) {
+export function servedShaftHit(m, foe, { playerEntity = null, playerFeet = null, hitEffects = null, onAttackFromPlayer = null } = {}) {
   if (!foe || foe.dead) return 0;
   stage = { ...stage, hitEffects };
+  countServedShaft(playerEntity, playerFeet, foe);
   onAttackFromPlayer?.(foe, 0);
   playerWeaponHitEntity(playerEntity, foe.entity, { mobileType: foe.mobileType ?? null });
   return 0;
+}
+
+/**
+ * What the page's own roll of a shaft counts, for one the server rolls (arrowFlight.js playerArrowDamage): a back
+ * turned to `playerFeet` counts Backstabbing as its skill is read, and the foe is noted as the one the blow was
+ * traded with, which weighs the Archery and Critical Strike uses of the next shots past 100.
+ * @param {any} playerEntity @param {number[] | null} playerFeet @param {any} foe
+ */
+function countServedShaft(playerEntity, playerFeet, foe) {
+  if (!playerEntity) return;
+  const isBehind = !!foe.ai && !!playerFeet && isBackFacing(foe.ai.yaw, foe.ai.feet, playerFeet);
+  backstabSkillOf(playerEntity, isBehind, foe);
+  noteSkillChallenge(playerEntity, foe.entity);
 }
 
 /**

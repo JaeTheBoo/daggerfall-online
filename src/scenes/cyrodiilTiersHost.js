@@ -8,7 +8,7 @@ import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';
 import { setWildMask, wildInside, wildRingAt } from '../systems/wild/wildMask.js';
 import { setTierHere, TIER_GROUND, WILD_RINGS } from '../systems/wild/wildZone.js';
 import { CYRODIIL_TIER_TEXT, cyrodiilJourney } from '../systems/wild/cyrodiilTiers.js';
-import { wildHallAt } from '../systems/wild/wildDungeons.js';
+import { wildHallAt, wildHallMayStand } from '../systems/wild/wildDungeons.js';
 import {
   wildGiantsAt,
   wildGiantRing,
@@ -94,6 +94,7 @@ export function createCyrodiilTiers(host) {
     });
   /** A hall's own summary for a journey's pick (it is no row of the map's dictionary: it is spawned, by the day), or null. */
   const hallSummaryAt = (px, py) => {
+    if (!wildHallMayStand(mask(), px, py)) return null; // far from the tiers: the day's picks are never read
     const hall = wildHallAt(activeNow(), px, py) ? hallStand(px, py) : null;
     return hall
       ? { pixel: { x: px, y: py }, name: hall.name, mapId: spawnedHallMapId(px, py), regionIndex: hall.regionIndex, locationIndex: -1, loc: hall }

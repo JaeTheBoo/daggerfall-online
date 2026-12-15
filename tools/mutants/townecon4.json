@@ -142,8 +142,8 @@
   {
     "name": "TOWNECON4-host-lanes-once",
     "file": "src/scenes/townEconHost.js",
-    "old": "    return laneCounts.get(`${px},${py}`) ?? 0;",
-    "new": "    const n = laneCounts.get(`${px},${py}`) ?? 0;\n    laneCounts = null;\n    return n;",
+    "old": "      if (lanes !== countedOf) {",
+    "new": "      if (true) {",
     "tests": [
       "test/systems/naval/townecon_sea.test.js"
     ],

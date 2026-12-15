@@ -2475,8 +2475,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.profDeepCap": {
-  "en": "dbae577597f7",
-  "tr": "8513a20acad8",
+  "en": "9b86c7d7945f",
+  "tr": "e633fed790ed",
   "by": "claude-in-session"
  },
  "account.refusal.profDye": {
@@ -2604,6 +2604,11 @@
   "tr": "32148ba56db5",
   "by": "claude-in-session"
  },
+ "account.refusal.profSpawn": {
+  "en": "197ce18bdcaf",
+  "tr": "73023848e0e6",
+  "by": "claude-in-session"
+ },
  "account.refusal.profSpec": {
   "en": "913b51782fbf",
   "tr": "a05ff0ceb471",
@@ -2642,6 +2647,11 @@
  "account.refusal.profTrialOver": {
   "en": "b1efa73a0dea",
   "tr": "68539266fe66",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profVouch": {
+  "en": "295ef5864f48",
+  "tr": "24115c39b07e",
   "by": "claude-in-session"
  },
  "account.refusal.protected": {
@@ -5035,8 +5045,8 @@
   "by": "claude-in-session"
  },
  "eliteFoes.deathWard": {
-  "en": "fd9192ec1cba",
-  "tr": "37d5c2fa4dc5",
+  "en": "4dc5bb123542",
+  "tr": "ef6d98d2a4f3",
   "by": "claude-in-session"
  },
  "enchant.gildedName": {
@@ -12794,54 +12804,9 @@
   "tr": "9850ce2824e8",
   "by": "claude-in-session"
  },
- "ore.tip.both": {
-  "en": "2eb30f4d244b",
-  "tr": "cc7b14f61334",
-  "by": "claude-in-session"
- },
- "ore.tip.deepOnly": {
-  "en": "806db9dd9302",
-  "tr": "c3e05206c5c2",
-  "by": "claude-in-session"
- },
- "ore.tip.deepWitnessed": {
-  "en": "1437a2ed3056",
-  "tr": "078f7e72bbe3",
-  "by": "claude-in-session"
- },
  "ore.tip.dungeons": {
   "en": "9a59119e6602",
   "tr": "d3269f7c3fb9",
-  "by": "claude-in-session"
- },
- "ore.tip.none": {
-  "en": "beffa700b3ee",
-  "tr": "a0c983a76b2c",
-  "by": "claude-in-session"
- },
- "ore.tip.notYet": {
-  "en": "835972d271b4",
-  "tr": "bb632e644a04",
-  "by": "claude-in-session"
- },
- "ore.tip.onlyWitnessed": {
-  "en": "0665b170bf06",
-  "tr": "cfe80d036f86",
-  "by": "claude-in-session"
- },
- "ore.tip.own": {
-  "en": "d67e12d5850d",
-  "tr": "5b310ee85504",
-  "by": "claude-in-session"
- },
- "ore.tip.rule": {
-  "en": "3142ad83a3f4",
-  "tr": "45f2fcacdd0c",
-  "by": "claude-in-session"
- },
- "ore.tip.thisLand": {
-  "en": "8ba519859ad8",
-  "tr": "157224713746",
   "by": "claude-in-session"
  },
  "ore.tip.title": {
@@ -12852,11 +12817,6 @@
  "ore.tip.veins": {
   "en": "8b2436a6546c",
   "tr": "c175dedca580",
-  "by": "claude-in-session"
- },
- "ore.tip.witnessed": {
-  "en": "d7385ac3848d",
-  "tr": "71b8a18806ad",
   "by": "claude-in-session"
  },
  "party.travel.followOnceAble": {
@@ -14210,8 +14170,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.miningGround": {
-  "en": "09e5de515a92",
-  "tr": "2f9b5ee5f645",
+  "en": "45c04075e435",
+  "tr": "dcaf310336fc",
   "by": "claude-in-session"
  },
  "prof.page.how.outfitting": {
@@ -14910,8 +14870,8 @@
   "by": "claude-in-session"
  },
  "prof.page.unlocks.fishing1": {
-  "en": "d56844fde625",
-  "tr": "5d35aa56c958",
+  "en": "682d7b305b14",
+  "tr": "0f6629986853",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.herbalism1": {
@@ -15035,8 +14995,8 @@
   "by": "claude-in-session"
  },
  "prof.page.unlocks.mining4": {
-  "en": "1e1be7ead84a",
-  "tr": "8b21734d3d90",
+  "en": "f2fe5f279c4d",
+  "tr": "189436cdc3bc",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.mining5": {
@@ -17060,18 +17020,18 @@
   "by": "claude-in-session"
  },
  "stats.backstab.needsSkill": {
-  "en": "2363cf0d4309",
-  "tr": "44509adc042d",
+  "en": "3b1649647c47",
+  "tr": "f6dee49cd26f",
   "by": "claude-in-session"
  },
  "stats.backstab.sub": {
-  "en": "6e65b48b243b",
-  "tr": "156c84b298e8",
+  "en": "0db38400b07c",
+  "tr": "697ef383419d",
   "by": "claude-in-session"
  },
  "stats.backstab.tip": {
-  "en": "cac5e8ba05d9",
-  "tr": "f86def23cfc1",
+  "en": "a861a1cbd0d0",
+  "tr": "0391bb6c70a0",
   "by": "claude-in-session"
  },
  "stats.bareHands": {

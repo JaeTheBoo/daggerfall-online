@@ -7,13 +7,11 @@
 // finding MOTHERLODE_SILVER silver besides the ore; an account finds one a
 // day. Pure: no clock, no network.
 //
-// WHERE (DECIDED here): on WITNESSED ground. The service holds no map - it
-// knows a pixel's climate and region only as three accounts confirmed them
-// (SEAT0 3.2, nodeLaw witnessedFact) - so the day's three rise on pixels
-// confirmed before the day began, picked by `hash(MOTHERLODE_SALT, day, k)`
-// from that day's candidates (the mountains' and the deserts' first, every
-// vein-bearing climate where they are too few). The service picks and keeps
-// them; every client is told them, and stands each at its pixel's rock.
+// WHERE: on the world's mountains and deserts as the game server's judge
+// reads them off the map (net/realm/landLaw.js). The service holds no map, so
+// the judge picks the day's three by this law over its land, each region that
+// holds such land as likely as another. The service keeps them; every client
+// is told them, and stands each at its pixel's rock.
 //
 // WHEN: each in its own third of the UTC day (so every part of the world's
 // day sees one), rising within its third's first six hours, standing two
@@ -28,7 +26,8 @@
 // claim, so this is a bound, not a proof (PROF0 6) - the cap is the rest.
 // ═══════════════════════════════════════════════════════════════════
 import { gateHash } from './gate/gateLaw.js';   // the one mix every clock-law rolls with
-import { VEIN_TABLES, regionSignature } from './nodeLaw.js';
+import { regionOk } from './nodeLaw.js';
+import { mainSourceOres, REGIONAL_DEFAULTS } from './regionalNodes.js';
 import { CLIMATES } from '../formats/mapsTables.js';
 import { MARKS_FAUCETS } from './marksLaw.js';
 import { watchPixelOk } from './watchReceipt.js';   // AUDIT ETHER-OW C2-1: a site the Watch can vouch for
@@ -65,7 +64,7 @@ export const MOTHERLODE_WATCH_AHEAD_S = 30;
 export const motherlodeWatchOk = (i, at) => Number.isSafeInteger(i) && i >= at - MOTHERLODE_WATCH_S && i <= at + MOTHERLODE_WATCH_AHEAD_S;
 /** The tier-6 ores a Motherlode yields - a region's own where its signature is one of them (PROF0 4.7). */
 export const MOTHERLODE_ORES = Object.freeze(['ore:adamantium', 'ore:ebony', 'ore:orichalcum']);
-/** The climates a Motherlode rises in first: the mountains' and the deserts' (the richest veins, PROF0 6's table). */
+/** The climates a Motherlode rises in: the mountains' and the deserts', where the richest veins stand. */
 export const MOTHERLODE_CLIMATES = Object.freeze(/** @type {number[]} */ ([CLIMATES.Mountain, CLIMATES.MountainWoods, CLIMATES.Desert, CLIMATES.Desert2]));
 /** A strike's ore: 4 to 6, half again for a clean act (every strike on the glint) - twice a vein's (2-3), the act's
  *  bound (+50%) as every harvest's. */
@@ -86,35 +85,62 @@ export function motherlodeTimes(day, k) {
   const opensAt = day * 86400 + k * MOTHERLODE_THIRD_S + Math.floor((unit(day, k, 1) * MOTHERLODE_RISE_SPREAD_S) / 60) * 60;
   return { opensAt, closesAt: opensAt + MOTHERLODE_OPEN_S };
 }
-/** A Motherlode's ore: its region's signature where that is a tier-6 ore, else one of the three by the day's roll. */
-export function motherlodeOre(day, k, region) {
-  const sig = region == null ? null : regionSignature(region)?.ore ?? null;
-  if (sig && MOTHERLODE_ORES.includes(sig)) return sig;
+/** A Motherlode's ore: the tier-6 ore its region is a main source of in `tables` (regionalNodes.js), else one of the
+ *  three by the day's roll. */
+export function motherlodeOre(day, k, region, tables = REGIONAL_DEFAULTS) {
+  const home = region == null ? undefined : mainSourceOres(region, tables).find((ore) => MOTHERLODE_ORES.includes(ore));
+  if (home) return home;
   return MOTHERLODE_ORES[Math.min(MOTHERLODE_ORES.length - 1, Math.floor(unit(day, k, 2) * MOTHERLODE_ORES.length))];
 }
-/** Whether a confirmed pixel of `climate` may hold a Motherlode at all: a climate that holds veins. */
-export const motherlodeGround = (climate) => !!VEIN_TABLES[climate];
+/** Which of `count` things a roll in [0, 1) picks. */
+const pickOf = (roll, count) => Math.min(count - 1, Math.floor(roll * count));
+
+/** A pixel a Motherlode may rise on: a mountain's or a desert's, never past the Veil, where a strike's Watch receipt
+ *  can be had. @param {{ x: number, y: number, climate: number } | null | undefined} pixel */
+const lodeGroundOk = (pixel) => !!pixel && watchPixelOk(pixel.x, pixel.y) && MOTHERLODE_CLIMATES.includes(pixel.climate);
 
 /**
- * THE DAY'S MOTHERLODES picked from `candidates` - the pixels confirmed before the day began, `{ x, y, climate, region }`
- * - in their one order (by y, then x, so every reader of the same ground picks the same): the mountains' and the
- * deserts' (MOTHERLODE_CLIMATES) where there are three, every vein-bearing pixel where they are fewer; three distinct
- * pixels by `hash(MOTHERLODE_SALT, day, k)`. Answers `[{ k, key, x, y, climate, region, material, opensAt, closesAt }]`
- * - fewer where the ground is fewer, none on a realm nobody has walked.
- * @param {number} day @param {Array<{ x: number, y: number, climate: number, region: number }>} candidates
+ * One of `day`'s Motherlodes from its place in the day and its pixel's ground: its key, its ore and its times added.
+ * @param {number} day @param {{ k: number, x: number, y: number, climate: number, region: number }} site
+ * @param {import('./regionalNodes.js').RegionalTables} [tables] the tables in force at the day's start
  */
-export function motherlodeSites(day, candidates) {
-  const all = (candidates ?? []).filter((c) => c && watchPixelOk(c.x, c.y) && motherlodeGround(c.climate))   // AUDIT ETHER-OW C2-1: never past the Veil - a strike asks a Watch receipt of the site's pixel
-    .sort((a, b) => a.y - b.y || a.x - b.x);
-  const rich = all.filter((c) => MOTHERLODE_CLIMATES.includes(c.climate));
-  const pool = (rich.length >= MOTHERLODES_A_DAY ? rich : all).slice();
-  const out = [];
-  for (let k = 0; k < MOTHERLODES_A_DAY && pool.length; k++) {
-    const i = Math.min(pool.length - 1, Math.floor(unit(day, k, 0) * pool.length));
-    const [c] = pool.splice(i, 1);
-    out.push({ k, key: motherlodeKey(day, k), x: c.x, y: c.y, climate: c.climate, region: c.region, material: motherlodeOre(day, k, c.region), ...motherlodeTimes(day, k) });
+export const motherlodeSiteOf = (day, { k, x, y, climate, region }, tables = REGIONAL_DEFAULTS) => ({
+  k,
+  key: motherlodeKey(day, k),
+  x,
+  y,
+  climate,
+  region,
+  material: motherlodeOre(day, k, region, tables),
+  ...motherlodeTimes(day, k),
+});
+
+/**
+ * THE DAY'S MOTHERLODES picked from `land`, each region's pixels `{ x, y, climate }`. Only a mountain's or a desert's
+ * pixel counts (lodeGroundOk), and every region holding one is as likely as another, so the Bay's many small regions
+ * and the provinces' few large ones share the days. The day's three stand in three regions: each region picked by
+ * `hash(MOTHERLODE_SALT, day, k)`, its pixel by a second roll of it, over the pixels by y and then x, so every reader of
+ * the same land picks the same. Answers `[{ k, key, x, y, climate, region, material, opensAt, closesAt }]`, fewer where
+ * fewer regions hold such land.
+ * @param {number} day
+ * @param {ReadonlyMap<number, ReadonlyArray<{ x: number, y: number, climate: number }>>} land
+ */
+export function motherlodeSites(day, land) {
+  const grounds = [...(land ?? new Map())]
+    .filter(([region]) => regionOk(region))
+    .map(([region, pixels]) => ({
+      region,
+      pixels: (pixels ?? []).filter(lodeGroundOk).sort((a, b) => a.y - b.y || a.x - b.x),
+    }))
+    .filter((ground) => ground.pixels.length > 0)
+    .sort((a, b) => a.region - b.region);
+  const sites = [];
+  for (let k = 0; k < MOTHERLODES_A_DAY && grounds.length; k++) {
+    const [{ region, pixels }] = grounds.splice(pickOf(unit(day, k, 0), grounds.length), 1);
+    const { x, y, climate } = pixels[pickOf(unit(day, k, 3), pixels.length)];
+    sites.push(motherlodeSiteOf(day, { k, x, y, climate, region }));
   }
-  return out;
+  return sites;
 }
 /** Whether a Motherlode stands at `nowS` (risen, not yet gone - its strikers asked apart). */
 export const motherlodeOpen = (lode, nowS) => !!lode && nowS >= lode.opensAt && nowS < lode.closesAt;

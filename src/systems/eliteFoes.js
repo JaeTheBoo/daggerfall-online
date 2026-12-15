@@ -111,15 +111,28 @@ export const elitesAllowed = ({ onlinePage = false, inRoom = false } = {}) =>
 export const isEliteFoe = (entity) => !!entity?.eliteFoe;
 
 /**
- * Whether an elite shrugs off a blow as an instant death: a spell that sets its health to nothing (a Disintegrate,
- * DFU's Disintegrate.MagicRound SetHealth(0)) or a stat drained to zero (EntityEffectManager.UpdateEntityMods' kill).
- * A departure from DFU, where both kill any foe: an elite is a fight, never one cast. A weapon's whole-health strike
- * (the Razor's) is no spell, and still lands.
+ * Whether a foe is too hard a fight for one cast to end: an elite (a staff event's mini boss is one), a champion
+ * (`champion`, its trait's id), a foe with a boss's traits (`bossTraits`: a raid's leader, a hunter's named mark, a
+ * delve's lord) or a Greater Giant (`wildGiant`). Their fields are read here, not through their own modules,
+ * because bossTraits.js imports this module and champions.js would bring the combat code with it.
+ * @param {any} entity @returns {boolean}
+ */
+const isWardedFromInstantDeath = (entity) =>
+  isEliteFoe(entity) ||
+  (typeof entity?.champion === 'string' && entity.champion !== '') ||
+  (Array.isArray(entity?.bossTraits) && entity.bossTraits.length > 0) ||
+  entity?.wildGiant === true;
+
+/**
+ * Whether a hard foe (isWardedFromInstantDeath) shrugs off a blow as an instant death: a spell that sets its health to
+ * nothing (DFU's Disintegrate.MagicRound SetHealth(0)) or a stat drained to zero (EntityEffectManager.UpdateEntityMods'
+ * kill). A departure from DFU, where both kill any foe; an ordinary foe still dies. A weapon's whole-health strike (the
+ * Razor's) is no spell, and still lands.
  * @param {any} entity @param {{ kind?: string, whole?: boolean } | null} [blow] the blow as a damage door names it
  * @returns {boolean}
  */
 export const refusesInstantDeath = (entity, blow) =>
-  blow?.whole === true && blow.kind === 'spell' && isEliteFoe(entity);
+  blow?.whole === true && blow.kind === 'spell' && isWardedFromInstantDeath(entity);
 
 /** Make a freshly built foe an elite: health, damage, the flag. `own` false for a puppet - its maximum is its owner's
  *  word (the record's `k`), so only the blows, the size and the glow are stood here (and its owner already asked

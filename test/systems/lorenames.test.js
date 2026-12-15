@@ -1,8 +1,9 @@
 // @ts-check
 // Unquiet foes and champions: a name drawn from the kind and the place (systems/foeLoreNames.js,
 // scenes/specialFoeLook.js) and the title every surface calls one by (systems/foeTitle.js); a yellow glow on an Unquiet
-// foe alone, while a plain elite keeps "Elite" and its blue and a champion no glow; and no elite takes an instant death
-// at any damage door.
+// foe alone, while a plain elite keeps "Elite" and its blue and a champion no glow; and no hard foe (an elite, a
+// champion, a foe with a boss's traits, a Greater Giant) takes an instant death at any damage door, while an ordinary
+// foe still does.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -239,17 +240,31 @@ test('a revenant born of a named Unquiet foe keeps its name; any other draws DFU
   assert.match(read('src/systems/revenant/revenant.js'), /const given = loreGivenName\(entity\) \?\? revenantGivenName\(/);
 });
 
-test('an instant death does nothing to an elite: a spell\'s, never a weapon\'s, and never to a plain foe', () => {
-  assert.equal(refusesInstantDeath({ eliteFoe: true }, { kind: 'spell', whole: true }), true);
-  assert.equal(refusesInstantDeath({ eliteFoe: true, staffBoss: { size: 2 } }, { kind: 'spell', whole: true }), true);
-  assert.equal(refusesInstantDeath({ eliteFoe: true }, { kind: 'melee', whole: true }), false, 'the Razor still lands');
-  assert.equal(refusesInstantDeath({ eliteFoe: true }, { kind: 'spell', whole: false }), false, 'a fireball lands');
-  assert.equal(refusesInstantDeath({}, { kind: 'spell', whole: true }), false, 'a plain foe still dies');
-  assert.equal(refusesInstantDeath(CHAMPION, { kind: 'spell', whole: true }), false, 'a champion is no elite');
-  assert.equal(refusesInstantDeath({ eliteFoe: true }, null), false);
+test('an instant death does nothing to a hard foe: a spell\'s, never a weapon\'s, and never to an ordinary foe', () => {
+  const instantDeath = { kind: 'spell', whole: true };
+  const hardFoes = {
+    'an elite': { eliteFoe: true },
+    'a staff event\'s mini boss': { eliteFoe: true, staffBoss: { size: 2 } },
+    'a champion': CHAMPION,
+    'a foe with a boss\'s traits': { bossTraits: ['warded'] },
+    'a Greater Giant': { wildGiant: true },
+  };
+  for (const [name, foe] of Object.entries(hardFoes)) {
+    assert.equal(refusesInstantDeath(foe, instantDeath), true, name);
+    assert.equal(refusesInstantDeath(foe, { kind: 'melee', whole: true }), false, `${name}: the Razor still lands`);
+    assert.equal(refusesInstantDeath(foe, { kind: 'spell', whole: false }), false, `${name}: a fireball lands`);
+    assert.equal(refusesInstantDeath(foe, null), false, name);
+  }
+  const ordinaryFoes = {
+    'a plain foe': {},
+    'a Cyrodiil tier foe': { wildFoe: true, wildRing: 4 },
+    'a foe whose trait list is empty': { bossTraits: [] },
+    'a foe with no champion trait': { champion: '' },
+  };
+  for (const [name, foe] of Object.entries(ordinaryFoes)) assert.equal(refusesInstantDeath(foe, instantDeath), false, `${name} still dies`);
 });
 
-test('the game server lands no instant death on an elite, and still lands a weapon\'s', () => {
+test('the game server lands no instant death on a hard foe, and still lands a weapon\'s and an ordinary foe\'s', () => {
   const room = {
     _landBlow: () => {
       throw new Error('reached the blow');
@@ -258,6 +273,15 @@ test('the game server lands no instant death on an elite, and still lands a weap
   const elite = { entity: { eliteFoe: true, health: 500, maxHealth: 500 }, dead: false };
   assert.equal(RoomFoes.prototype._land.call(room, elite, null, 500, 0, { kind: 'spell', whole: true }), 0);
   assert.equal(elite.entity.health, 500, 'refused before the blow');
+  for (const marks of [{ champion: 'mighty' }, { wildGiant: true }, { bossTraits: ['curbing'] }]) {
+    const hardFoe = { entity: { ...marks, health: 500, maxHealth: 500 }, dead: false };
+    assert.equal(RoomFoes.prototype._land.call(room, hardFoe, null, 500, 0, { kind: 'spell', whole: true }), 0, JSON.stringify(marks));
+  }
+  assert.throws(
+    () => RoomFoes.prototype._land.call(room, { entity: { health: 500, maxHealth: 500 }, dead: false }, null, 500, 0, { kind: 'spell', whole: true }),
+    /reached the blow/,
+    'an ordinary foe\'s instant death reaches the blow',
+  );
   assert.throws(
     () => RoomFoes.prototype._land.call(room, elite, null, 500, 0, { kind: 'melee', whole: true }),
     /reached the blow/,
@@ -274,7 +298,7 @@ test('every page\'s damage door refuses it, the player hears why once, and the e
   }
   const magic = read('src/scenes/hostMagic.js');
   assert.match(magic, /if \(refusesInstantDeath\(foe\.entity, \{ kind: 'spell', whole: o\?\.whole \}\)\) \{ shruggedOff \+= n; return; \}/);
-  assert.match(magic, /say\(t\('eliteFoes\.deathWard', 'Elite foes are immune to instant death\.'\)\)/);
+  assert.match(magic, /say\(t\('eliteFoes\.deathWard', 'Elites, champions, bosses and Greater Giants are immune to instant death\.'\)\)/);
   const rim = read('src/systems/hitFlash.js').match(/const vec3 ELITE_RIM = vec3\(([\d.]+), ([\d.]+), ([\d.]+)\)/);
   assert.ok(rim, 'the elite rim');
   const [red, , blue] = rim.slice(1).map(Number);

@@ -2,7 +2,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // PROF1 (2026-09-28, Mac: "Begin!") - THE PROFESSIONS, AS THE SERVICE
 // KEEPS THEM: a character's tracks and Stores, the day's harvests, the
-// witnessed pixels, withdrawals to the pack, and the Court writs
+// dungeons' ground, withdrawals to the pack, and the Court writs
 // (bible/06-Systems/Professions-Arc.md, PROF0 3, 6, 7, 11 and 22; the
 // numbers are src/net/professionLaw.js and src/net/nodeLaw.js, which
 // the client reads too).
@@ -45,8 +45,7 @@ import { claimBatch } from './stationVouchers.js';
 import { isDeveloper } from './titles.js';
 import { marksOpenFor, balanceOf, gatherStrikeStatement, gatherStrikeRid, findLineStatements, findLineFrom } from './marks.js';   // SILVER-FINDS: a harvest's find; GATHER-SPEED: read in its batch
 import { dice } from './unitRoll.js';   // SILVER-FINDS: the service's dice, below this file and marks.js (which needs them too)
-import { CHAR_ID_RE, readAll, DB_ROOT } from './service.js';
-import { groundFillKnown, fillMarkStatement, groundMarkDone, confirmedStatement, reportedStatement, keptFacts } from './groundConfirmed.js';   // GATHER-SPEED: a harvest's reads in one round trip; GROUND-KEPT: the binding
+import { CHAR_ID_RE, readAll } from './service.js';
 import { MARKS_MAX, utcDay, gatherFindOf } from '../../src/net/marksLaw.js';
 import { renownForXp, RENOWN_XP_MAX, RENOWN_TRACKS_MAX } from '../../src/net/renown.js';
 import {
@@ -81,13 +80,20 @@ import { temperableRecipe, temperFrom, temperCost, temperXp } from '../../src/ne
 import { signingKey } from './signing.js';
 import {
   parseNodeKey, nodeCount, herbPatch, herbSeasonMult, daySeason, HERB_TABLES, HERB_YIELD, FOOD_YIELD, herbYield, foodYield,
-  basketFood, isMarch, regionOk, pixelOk, pixelKey, pixelReport, witnessedFact, factConfirmed, WITNESS, material,
+  basketFood, isMarch, regionOk, material,
   regionWritTable, courtWrits, VEIN_TABLES, vein, boulder, dungeonVein, dungeonOk, veinYield, boulderYield, VEIN_YIELD,
   BOULDER_YIELD, veinGem, nodeSlots, regionOnPixel, WOOD_TABLES, tree, TREE_YIELD, treeYield, treeFinds, hideYield, bodyFinds,   // WW-C1: one slot law, a province never claimed on the Bay's map
   jungleGroundOk,   // AUDIT TESA II J5: a jungle word only where a jungle zone may stand
   haulYield, haulFinds, haulAtSea,   // PROF8
 } from '../../src/net/nodeLaw.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
+import { judgedGround, judgedDungeon } from './pixelGround.js';
+import { harvestSeed } from './harvestSpawns.js';
+import { regionalTablesAt, regionalVersionsAnswer } from './gatherTables.js';
+import { rollStartMs } from '../../src/net/regionalVersions.js';
+import { REGIONAL_DEFAULTS } from '../../src/net/regionalNodes.js';
+import { judgedLand } from './judgedLand.js';
+import { groundAgrees } from '../../src/net/realm/groundLaw.js';
 import { seatsOpenFor } from './townSeats.js';   // SEAT1d: the Levy, where the seats are this account's
 import { levyAt } from './seatHolding.js';
 import { levyOf, seatWeekOf, seasonZeroOf } from '../../src/net/townSeatLaw.js';
@@ -112,7 +118,7 @@ import { meritStatement, meritOfAct, meritAsks } from './npcMerit.js';   // CHAP
 import { settleChaptersDue, regionStrengths, regionFocuses, masterSeatsIn, regionEvents, seasonNumberAt, regionBackings, regionPatrons, guildPatronBids } from './npcChapters.js';   // CHAP4d: the week's Focuses, a Master's chapters   // CHAP3b: the Turning before a chapter's writs, its band
 
 const DAY_S = 86_400;
-/** The pixels one read may ask after - a streamed 5 x 5. */
+/** The pixels an older client's read may name - a streamed 5 x 5. Their ground is never answered. */
 export const PIXELS_READ_MAX = 25;
 /** The dungeons one read may ask after - the one the player stands in, and a few it has walked out of today. */
 export const DUNGEONS_READ_MAX = 4;
@@ -377,57 +383,40 @@ export async function profState({ db, nowS }, player, env, { character } = {}) {
   };
 }
 
-// ─── THE WITNESSED WORLD: PIXELS AND DUNGEONS ────────────────────────
+// ─── THE REGIONAL TABLES ─────────────────────────────────────────────
 
-/** What the witnesses say of each thing of `kind` in `keys` (a pixel "x,y", a dungeon its id): a Map of key to nodeLaw
- *  witnessedFact. */
-async function factsOf(db, keys, kind = 'pixel') {
-  if (!keys.length) return factsFrom(keys, []);
-  return factsFrom(keys, (await factsStatement(db, keys, kind).all()).results ?? []);
-}
-/** GATHER-SPEED: factsOf's read as a statement, for a batch - and its Map off the rows. */
-const factsStatement = (db, keys, kind) => db.prepare(`SELECT key, account, report, at FROM world_witness WHERE kind = ?1 AND key IN (${keys.map((_, i) => `?${i + 2}`).join(', ')})`)
-  .bind(kind, ...keys);
-function factsFrom(keys, /** @type {any[]} */ results) {
-  const out = new Map(keys.map((k) => [k, witnessedFact([])]));
-  const rowsBy = new Map();
-  for (const r of results) { const a = rowsBy.get(r.key) ?? []; a.push({ account: r.account, report: r.report, at: Number(r.at) }); rowsBy.set(r.key, a); }
-  for (const [k, rows] of rowsBy) out.set(k, witnessedFact(rows));
-  return out;
-}
-const factView = (f) => (factConfirmed(f) ? { state: f.state, climate: f.climate, region: f.region, ...(f.jungle ? { jungle: true } : {}) } : { state: f.state });   // AUDIT TESA II J5: and a confirmed jungle's
 /**
- * THE STATES OF WHAT A CLIENT HAS STREAMED: `{ pixels: [{ x, y, state, climate?, region? }], dungeons: [{ id, ... }] }`
- * - the confirmed answer where there is one (a client whose own derivation disagrees stands no node it could not
- * harvest), the state alone where there is not. So a node never shows a rare find its ground would not give. PROF2: a
- * dungeon the player stands in, asked beside the pixels.
+ * THE REGIONAL TABLES' VERSIONS a page stands nodes by (gatherTables.js regionalVersionsAnswer): `{ versions, until }`.
+ * @param {{ db: any, primary?: any, nowS: number }} ctx @param {any} player @param {any} env @param {{ character?: string }} [body]
  */
-export async function profPixels({ db }, player, env, { character, pixels, dungeons = [] } = {}) {
+export async function profTables(ctx, player, env, { character } = {}) {
+  const refused = asks(player, { character, needRid: false }) ?? shut(player, env);
+  if (refused) return refused;
+  return regionalVersionsAnswer(ctx);
+}
+
+// ─── THE DUNGEONS' GROUND ────────────────────────────────────────────
+
+/**
+ * THE GROUND OF THE DUNGEONS A CLIENT STANDS IN: `{ pixels: [], dungeons: [{ id, state, climate?, region? }] }`, each
+ * dungeon 'confirmed' with the climate and region the game server's judge reads (pixelGround.js judgedDungeon), else
+ * 'none'. A pixel's ground is read at each harvest, so an older client's pixels come back as none.
+ * @param {any} _ctx unread @param {any} player @param {any} env
+ * @param {{ character?: string, pixels?: unknown, dungeons?: unknown }} [body]
+ */
+export async function profPixels(_ctx, player, env, { character, pixels = [], dungeons = [] } = {}) {
   const refused = asks(player, { character, needRid: false }) ?? shut(player, env);
   if (refused) return refused;
   if (!Array.isArray(pixels) || pixels.length > PIXELS_READ_MAX) return { error: 'bad-pixels' };
   if (!Array.isArray(dungeons) || dungeons.length > DUNGEONS_READ_MAX || !dungeons.every(dungeonOk)) return { error: 'bad-pixels' };
-  const want = [];
-  for (const p of pixels) {
-    if (!Array.isArray(p) || !pixelOk(p[0], p[1])) return { error: 'bad-pixels' };
-    want.push(pixelKey(p[0], p[1]));
-  }
-  const keys = [...new Set(want)];
-  const dkeys = [...new Set(dungeons.map(String))];
-  // GATHER-SPEED: the pixels' and the dungeons' witnesses in one round trip - a pixel's kept confirmation once the fill
-  // is done (groundConfirmed.js), its reports only before
-  // (its mark asked in the same trip until this isolate has seen the fill done)
-  const known = groundFillKnown(db);
-  const pixelReads = !keys.length ? [] : [...(known ? [] : [fillMarkStatement(db)]), confirmedStatement(db, keys), reportedStatement(db, keys)];
-  const rows = await readAll(db, [...pixelReads, ...(dkeys.length ? [factsStatement(db, dkeys, 'dungeon')] : [])]);
-  const off = known ? 0 : 1;
-  const facts = !keys.length ? factsFrom(keys, [])
-    : known || groundMarkDone(db, rows[0]?.[0]) ? keptFacts(keys, rows[off] ?? [], rows[off + 1] ?? [])
-      : await factsOf(db, keys, 'pixel');   // the fill still running: the reports, as before it
-  const dfacts = factsFrom(dkeys, dkeys.length ? rows[pixelReads.length] ?? [] : []);
+  const ids = [...new Set(dungeons)];
+  const grounds = await Promise.all(ids.map((id) => judgedDungeon(env, id)));
   return {
-    pixels: keys.map((k) => { const [x, y] = k.split(',').map(Number); return { x, y, ...factView(facts.get(k)) }; }),
-    dungeons: dkeys.map((k) => ({ id: Number(k), ...factView(dfacts.get(k)) })),
+    pixels: [],
+    dungeons: ids.map((id, i) => {
+      const ground = grounds[i];
+      return ground ? { id, state: 'confirmed', climate: ground.climate, region: ground.region } : { id, state: 'none' };
+    }),
   };
 }
 
@@ -578,23 +567,22 @@ function cutsOf(act, tier, lumberjack) {
  * taken (`herbs` or `food` at a patch, `ore` at a vein, `stone` at a boulder), its ground as the client derived it (a
  * pixel's climate and region; a dungeon's, for a dungeon vein), the act's report (`{ clean, bruised }` for an herb,
  * `{ finds }` for the Basket, `{ glints, clean }` for the Pick-Axe, `{ cuts, clean }` for the Wood-Axe - PROF4's `logs`
- * at a tree), the act's end on the shared clock (epoch seconds)
- * and the request's id. The id must be today's and real by the law; `at` at most ten minutes past, at any hour (ANY-HOUR,
- * 2026-10-01, Mac: "Remove the time limit for professions. Should be available at any time"); the ground as the witnesses confirmed it, or taken at the claim's word at the least it is worth (a
- * pixel's tiers 1-2 - its veins' 1-3, UNWITNESSED-ORE (nodeLaw UNCONFIRMED_VEIN_TIER) - and no march or signature; a
- * dungeon's tier 3 and no gem); the tier inside the rank; the Stores'
- * room decided in the harvest's own INSERT - CAP-OFF (2026-10-07, Mac: "Remove the cap on life skills"): no day's cap.
- * The yield, and a gem, are the service's dice.
+ * at a tree), the act's end on the shared clock (epoch seconds) and the request's id. The id must be today's and real
+ * by the law; `at` at most ten minutes past, at any hour. A pixel's ground is the game server's reading of it
+ * (pixelGround.js) - a claim that differs is refused, and with no reading the claim is taken at the least it is worth
+ * (nodeLaw.js: no rare materials, no richness, march or Tide). A dungeon's ground is the judge's reading of its place:
+ * a claim that differs, or one the judge cannot read, is worked as unconfirmed, a few a day. The tier inside the rank;
+ * the Stores' room decided in the harvest's own INSERT, and no day's cap. The yield, and a gem, are the service's dice.
  *
  * PROF7: A BODY (`body:<day>:<id>`, kind `hide`, `foe` the DFU MobileTypes of the body the client says its own blow
- * felled; the act `{ clean, torn }` - the Skinning Knife's trace). Hunting is bounded, not witnessed (PROF0 6): a body
- * names no ground, keeps no hours and writes no witness, the tier is the foe's the client claims - and the account's rare
+ * felled; the act `{ clean, torn }` - the Skinning Knife's trace). Hunting is bounded (PROF0 6): a body
+ * names no ground and keeps no hours, the tier is the foe's the client claims - and the account's rare
  * hides are its defence, 3 of tiers 5-6 a day, decided in the same INSERT (CAP-OFF: the day's thirty of any tier are gone).
  */
 export async function harvestNode(ctx, player, env, body = {}) {
   const { db, nowS, rand } = ctx;
   const { character, node, kind, climate, region, act, at, rid, foe } = body ?? {};
-  const jungle = body?.jungle === true;   // AUDIT TESA II J5: the client's word that its pixel past the Bay is a jungle zone's - witnessed, never taken alone
+  const jungle = body?.jungle === true;   // the client's word that its pixel past the Bay is a jungle zone's, checked against the judge's
   const refused = asks(player, { character, rid });
   if (refused) return refused;
   // BAG1: A CARRYING CLIENT's harvest lands in its bag or pack - the carried count (bagLaw.js) - never the Stores; `held`
@@ -632,48 +620,37 @@ export async function harvestNode(ctx, player, env, body = {}) {
   // AUDIT 32 S4: a body's foe is the request's shape, refused before the hour's acts are spent (as a craft's dye is)
   const hide = isBody ? hideOfFoe(foe) : null;
   if (isBody && !hide) return { error: 'prof-foe' };
-  // THE GROUND, as the witnesses say it is - a pixel's, or a dungeon's; a body's none
-  const wkind = deep ? 'dungeon' : 'pixel';
-  const key = deep ? String(n.dungeon) : isBody ? null : pixelKey(n.x, n.y);
+  // THE GROUND, as the game server's judge reads it (pixelGround.js) - a pixel's, or a dungeon's by its id; a body's none
+  const pixelGround = !deep && !isBody;
   const profession = law.profession;
-  // GATHER-SPEED: the hour's acts counted, the ground and the track read, and (SEAT1d) the Levy's seat asked - AT ONCE,
-  // three asks in flight together where they were four trips in a row. None reads what another writes; the hour's
-  // refusal still comes first, and a refused harvest's reads are only read
-  // FIRM1: and the character's Firmament beside its track (firmament.js firmStatement) - its yield and XP the service's
-  // a pixel's kept confirmation, one row, once the fill is done (groundConfirmed.js) - a dungeon's, its reports
-  const pixelGround = key !== null && wkind === 'pixel';
-  const knownGround = pixelGround && groundFillKnown(db);
-  const groundRead = key === null ? [] : !pixelGround ? [factsStatement(db, [key], wkind)]
-    : [...(knownGround ? [] : [fillMarkStatement(db)]), confirmedStatement(db, [key])];
-  const [over, [factRows, trackRows, firmRows], levyKey] = await Promise.all([
+  // the hour's acts counted, the track and the character's Firmament read (firmament.js firmStatement), the Levy's seat
+  // and the judge asked - at once, as none reads what another writes. The hour's refusal still comes first
+  const [over, [trackRows, firmRows], levyKey, pixelJudged, dungeonJudged, rolled, tables] = await Promise.all([
     overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S),
-    readAll(db, [...groundRead, trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)])
-      .then((rows) => [rows.slice(0, groundRead.length), ...rows.slice(groundRead.length)]),
+    readAll(db, [trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)]),
     // A dungeon's vein and a body name no ground of a town
-    !deep && !isBody && seatsOpenFor(player, env) ? levyAt(db, nowS, region, [n.x, n.y], env) : null,
+    pixelGround && seatsOpenFor(player, env) ? levyAt(db, nowS, region, [n.x, n.y], env) : null,
+    pixelGround ? judgedGround(env, n.x, n.y) : null,
+    deep ? judgedDungeon(env, n.dungeon) : null,
+    // a node on the land rolls with the seed of its home's roll, or the day's (harvestSpawns.js)
+    pixelGround && !isHaul ? harvestSeed(env, player, character, n, body?.v, at) : { seed: day },
+    // and by the regional tables in force when that roll's half hour began; a dungeon's vein and a body draw none
+    pixelGround ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,
   ]);
   if (over) return { error: 'prof-rate' };
-  const fact = key === null ? null
-    : !pixelGround ? factsFrom([key], factRows[0] ?? []).get(key)
-      : knownGround || groundMarkDone(db, factRows[0]?.[0]) ? keptFacts([key], factRows.at(-1) ?? [], []).get(key)
-        : (await factsOf(db, [key], 'pixel')).get(key);   // the fill still running: the reports, as before it
-  const confirmed = factConfirmed(fact);
-  const witness = !isBody && Number.isSafeInteger(player.registered_at) && player.registered_at <= nowS - WITNESS.ageS ? 1 : 0;
+  if ('error' in rolled) return { error: rolled.error };
+  const { seed } = rolled;
   const jungleSaid = deep ? false : jungle;   // a dungeon's ground names no jungle
-  if (jungleSaid && (isBody || !jungleGroundOk(n.x, n.y, climate, region))) return { error: 'prof-pixel' };   // AUDIT TESA II J5: no jungle word where no jungle zone can stand
-  if (confirmed && (fact.climate !== climate || fact.region !== region || (fact.jungle === true) !== jungleSaid)) {
-    // AUDIT 29 A4: refused - and, from an account that may witness, written down: a dissent is what a dispute is made
-    // of (SEAT0 3.2), and a refusal that kept no report let the first three words stand for good
-    if (witness) {
-      await db.prepare('INSERT OR IGNORE INTO world_witness (kind, key, account, report, region, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
-        .bind(wkind, key, player.id, pixelReport(climate, region, jungleSaid), region, nowS).run();
-    }
-    return { error: 'prof-pixel' };
-  }
-  // a vein's slots are its climate's and, on confirmed ground, its region's signature beside them (AUDIT 29 A6); a tree's
-  // its climate's, and the jungle's in the owner's area (JUNGLE-WOODS); a body has none (AUDIT 32 S2: its unchecked
-  // ground is never read). WW-C1: one law, the client's (nodeLaw.js nodeSlots) - a province's richness on confirmed ground
-  if (!deep && !isBody && !isHaul && n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: fact?.jungle === true })) return { error: 'bad-node' };   // AUDIT TESA II J5: the jungle's trees past the Bay on its confirmed word
+  if (jungleSaid && (isBody || !jungleGroundOk(n.x, n.y, climate, region))) return { error: 'prof-pixel' };   // no jungle word where no jungle zone can stand
+  // the judge's reading of a pixel is its ground: a claim that differs from it is refused, and with no reading the
+  // ground is worked at its least worth
+  if (pixelJudged && !groundAgrees({ climate, region, jungle: jungleSaid }, pixelJudged)) return { error: 'prof-pixel' };
+  // a dungeon's claim the judge does not read the same is never refused: it is worked as unconfirmed
+  const confirmed = deep ? dungeonJudged !== null && dungeonJudged.climate === climate && dungeonJudged.region === region
+    : pixelJudged !== null;
+  // a node's slots are its kind's count for the climate, a province's richness on read ground and the jungle's on its
+  // ground; a body has none (AUDIT 32 S2: its unchecked ground is never read). One law, the client's (nodeLaw.js nodeSlots)
+  if (!deep && !isBody && !isHaul && n.slot >= nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid })) return { error: 'bad-node' };
 
   // THE TRACK it is worked under
   const row = trackRows[0] ?? null;
@@ -722,7 +699,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     trophy = trophyHunted({ spec100: specs[100], tier, clean }) ? 1 : 0;
   } else if (n.kind === 'tree') {
     // PROF4: THE WOOD-AXE - a tree's logs; Resin one in four, Heartwood a Clean Cut's find on confirmed ground (PROF0 25)
-    const found = tree({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed, jungle: fact?.jungle === true });   // AUDIT TESA II J5
+    const found = tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid, tables });
     if (!found) return { error: 'bad-node' };
     tier = found.tier;
     if (!tierOpen(rank, tier)) return { error: 'prof-rank' };
@@ -734,7 +711,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     gem = finds.heartwood;
     extra = finds.resin;
   } else if (n.kind === 'herb') {
-    const patch = herbPatch({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed, seasonalEye: specs[100] === 'seasonal-eye' });
+    const patch = herbPatch({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, seasonalEye: specs[100] === 'seasonal-eye', tables });
     if (!patch) return { error: 'bad-node' };
     if (kind === 'herbs') {
       tier = patch.tier;
@@ -762,12 +739,10 @@ export async function harvestNode(ctx, player, env, body = {}) {
     }
   } else {
     // PROF2: THE PICK-AXE - a vein's ore, a boulder's stone, a dungeon vein's deep ore (PROF0 23)
-    // MINE-PERKS (Professions-Arc 43): a Surveyor's surface vein on ground the witnesses have not confirmed is its
-    // climate's whole table - their word its witness, for their own veins alone; never a signature (veinSlots above
-    // counted none), never the March's or a Tide's (named by the region, on confirmed ground alone)
-    const surveyed = n.kind === 'vein' && !confirmed && specs[100] === SURVEYOR;
-    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed, surveyed })
-      : n.kind === 'boulder' ? boulder({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed })
+    // a Surveyor's own surface veins find the regional ores twice as often (nodeLaw.js vein)
+    const surveyed = n.kind === 'vein' && specs[100] === SURVEYOR;
+    const found = n.kind === 'vein' ? vein({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, surveyed, tables })
+      : n.kind === 'boulder' ? boulder({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed })
         : dungeonVein({ dungeon: n.dungeon, day, slot: n.slot, climate, confirmed });
     if (!found) return { error: 'bad-node' };
     tier = found.tier;
@@ -781,9 +756,8 @@ export async function harvestNode(ctx, player, env, body = {}) {
     } else {
       key2 = found.material;
       qty = veinYield({ roll: roll(VEIN_YIELD[0], VEIN_YIELD[1]), deep, deepDelver: specs[50] === 'deep-delver', march, tideMult: tideYield(tide, 'vein') }, dice(rand));
-      // a gem: each strike on the glint a chance (a Prospector's x1.1), on ground the witnesses confirmed - one at most
-      // (MINE-PERKS: or a Surveyor's own)
-      gem = veinGem({ kind: n.kind, climate, glints: s.glints, confirmed: confirmed || surveyed, prospector: specs[50] === 'prospector' }, () => dice(rand));
+      // a gem: each strike on the glint a chance (a Prospector's x2), on read ground - one at most
+      gem = veinGem({ kind: n.kind, climate, glints: s.glints, confirmed, prospector: specs[50] === 'prospector' }, () => dice(rand));
     }
   }
   if (!key2) return { error: 'bad-node' };
@@ -820,7 +794,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
     // the node's own; the Basket's roll is the service's, named nowhere), while the client's view is current, before a twin
     ...(heldNow != null && body?.heldKey === key2 ? clampStatements(db, { player: player.id, character, material: key2, held: heldNow, rid, seen,
       twin: 'NOT EXISTS (SELECT 1 FROM node_harvests WHERE player = ?1 AND rid = ?5)' }) : []),
-    // THE DECISION: a dungeon nobody vouched for within its four (AUDIT 29 A5), PROF7: Hunting's rare hides for the
+    // THE DECISION: an unconfirmed dungeon's vein within its four (AUDIT 29 A5), PROF7: Hunting's rare hides for the
     // account - 3 of tiers 5-6 (PROF0 6), a rare hide cut to their day's room as to the Stores' (AUDIT 32 L2) - the node not
     // yet taken (the key), room in the Stores - the yield cut to it, the XP to what the track can take (A14: the answer
     // says what was credited); the second find kept where one of it fits, its count cut to its room (AUDIT 32 S3: a
@@ -867,11 +841,6 @@ export async function harvestNode(ctx, player, env, body = {}) {
       SELECT player, char_id, profession, MIN(?4, xp), ?5 FROM node_harvests WHERE ${mine}
       ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = MIN(?4, prof_tracks.xp + excluded.xp), updated_at = excluded.updated_at`)
       .bind(player.id, rid, nonce, PROF_XP_MAX, nowS),
-    // THE WITNESS: the ground as this client derived it, once an account - an account a week registered; a body none
-    // (AUDIT 32 S2: its ground is never checked, and a hand-built one was bound here - a 500 and an hour's act spent)
-    ...(isBody ? [] : [db.prepare(`INSERT OR IGNORE INTO world_witness (kind, key, account, report, region, at)
-      SELECT ?9, ?4, ?1, ?5, ?6, ?7 WHERE ?8 = 1 AND EXISTS (SELECT 1 FROM node_harvests WHERE ${mine})`)
-      .bind(player.id, rid, nonce, key, pixelReport(climate, region, jungleSaid), region, nowS, witness, wkind)]),
     ...(find ? [find] : []),   // SILVER-FINDS: the find, last
     db.prepare('SELECT * FROM node_harvests WHERE player = ?1 AND rid = ?2').bind(player.id, rid),
   ];
@@ -1785,58 +1754,16 @@ const writView = (w, me) => ({
   state: !w.filled_by ? 'open' : w.filled_by === me ? 'mine' : 'taken',
 });
 
-/** GROUND-KEPT (2026-10-29, bible/11-Multiplayer/Scale-Arc.md GROUND-KEPT): A REGION'S GROUND, READ ONCE AN ISOLATE IN
- *  REGION_GROUND_KEEP_MS. Its scan read 123,000 rows in 409 ms at 01:00 UTC, twice a board read where the writs had not
- *  posted (an overloaded post never marks its day), 684 times an hour on the primary. Ground changes slowly and the
- *  writs are drawn once a day, so a region's ground is kept by the binding (DB_ROOT) and asks in flight share one
- *  read. Ground of none is never kept - a region posts the moment it has some. */
-export const REGION_GROUND_KEEP_MS = 10 * 60_000;
-const groundKept = new WeakMap(), groundAsking = new WeakMap();
-async function regionGround(db, region, day) {
-  const root = db?.[DB_ROOT] ?? db;
-  const now = Date.now();
-  const kept = groundKept.get(root)?.get(region);
-  if (kept && kept.day === day && now - kept.at < REGION_GROUND_KEEP_MS) return kept.ground;
-  if (!groundAsking.has(root)) groundAsking.set(root, new Map());
-  const asking = groundAsking.get(root);
-  if (asking.has(region)) return asking.get(region);
-  const ask = regionGroundOfDay(db, region, day).then((ground) => {
-    if (ground.length) {
-      if (!groundKept.has(root)) groundKept.set(root, new Map());
-      groundKept.get(root).set(region, { at: now, day, ground });
-    }
-    return ground;
-  }).finally(() => { if (asking.get(region) === ask) asking.delete(region); });
-  asking.set(region, ask);
-  return ask;
+/** A region's ground for its writs: each climate the game server's judge reads it standing on, each read in full
+ *  (judgedLand.js). None where no judge answers, so the region posts its writs at a later read. */
+async function regionGround(env, region) {
+  const climates = await judgedLand(env, region);
+  return (climates ?? []).map((climate) => ({ climate, confirmed: true }));
 }
-/** A region's ground for the day: the row the day's first scan kept for every isolate, else scanned and kept. Ground of
- *  none is not kept, so a region posts the moment it has some. */
-async function regionGroundOfDay(db, region, day) {
-  const row = await db.prepare('SELECT ground FROM region_ground_days WHERE day = ?1 AND region = ?2').bind(day, region).first();
-  if (row) return JSON.parse(row.ground);
-  const ground = await regionGroundRead(db, region);
-  if (ground.length) {
-    await db.prepare('INSERT OR IGNORE INTO region_ground_days (day, region, ground) VALUES (?1, ?2, ?3)')
-      .bind(day, region, JSON.stringify(ground)).run().catch(() => null);   // a busy write is scanned again later, as before
-  }
-  return ground;
-}
-/** A region's witnessed ground: each climate a pixel of this region stands on, once, confirmed if any such pixel is. The
- *  writ table (nodeLaw regionWritTable) reads no more than that. */
-async function regionGroundRead(db, region) {
-  // AUDIT 29 A11: the pixels any report names for the region, each read over ALL its reports - a pixel one early report
-  // named for this region and three confirmed for another is the other's
-  const { results = [] } = await db.prepare(`SELECT key, account, report, at FROM world_witness WHERE kind = 'pixel'
-    AND key IN (SELECT key FROM world_witness WHERE kind = 'pixel' AND region = ?)`).bind(region).all();
-  const rowsBy = new Map();
-  for (const r of results) { const a = rowsBy.get(r.key) ?? []; a.push({ account: r.account, report: r.report, at: Number(r.at) }); rowsBy.set(r.key, a); }
-  const out = new Map();
-  for (const rows of rowsBy.values()) {
-    const f = witnessedFact(rows);
-    if (f.region === region && f.climate !== null) out.set(f.climate, out.get(f.climate) || factConfirmed(f));
-  }
-  return [...out].map(([climate, confirmed]) => ({ climate, confirmed }));
+/** A region's writ table for UTC day `day`: its ground, the day's season and the regional tables in force at the day's
+ *  start, so every writ of the day asks the same materials. */
+async function dayWritTable(db, env, region, day, nowS) {
+  return regionWritTable(region, await regionGround(env, region), daySeason(day), await regionalTablesAt({ db, nowS }, rollStartMs(day)));
 }
 /** The registered accounts that played online in the seven days before `dayStartS` (ACC4's beat) - `active`. */
 async function activeBefore(db, dayStartS) {
@@ -1846,12 +1773,12 @@ async function activeBefore(db, dayStartS) {
 }
 /**
  * A REGION'S WRITS FOR THE DAY, written down on the day's first read: how many (`active` then) and each writ (nodeLaw
- * courtWrits over the region's witnessed ground in the day's season). A region whose ground nobody has witnessed posts
- * nothing yet, and nothing is written down - a later read posts once there is ground. CHAP3b: a chapter's hall writs by
+ * courtWrits over the region's land as the judge reads it, with `env`'s binding, in the day's season). A region the
+ * judge has not answered for posts nothing yet, and nothing is written down: a later read posts it. CHAP3b: a chapter's hall writs by
  * its band (npcChapterLaw.js hallWritCountIn), the week's Turning settled first (`zero` the week Season 0 began, or null).
  * AUDIT CHAP3 S2: the hall writs and their Turning only while the Chapters are not 'off' (`open`, CHAPTERS_OPEN).
  */
-async function postWrits(db, day, region, nowS, zero = null, open = 'off') {
+async function postWrits(db, day, region, nowS, zero = null, open = 'off', env = null) {
   const courtDone = !!(await db.prepare('SELECT 1 FROM writ_days WHERE day = ?1 AND region = ?2').bind(day, region).first());
   // CHAP2a: and the region's chapters' hall writs, written down once a day beside the Court's (hall_writ_days) - none
   // while the region has no witnessed chapter, so a chapter confirmed later in the day posts that day
@@ -1864,7 +1791,7 @@ async function postWrits(db, day, region, nowS, zero = null, open = 'off') {
   // no hall_writ_days, and its every board read re-read the region's witnessed ground and the week's active accounts
   const chapters = hallDone ? [] : await regionChapters(db, region, nowS * 1000);
   if (courtDone && !chapters.length) return;
-  const table = regionWritTable(region, await regionGround(db, region, day), daySeason(day));
+  const table = await dayWritTable(db, env, region, day, nowS);
   if (!table.length) return;
   const active = await activeBefore(db, day * DAY_S);
   const expires = (day + 1) * DAY_S;
@@ -1902,8 +1829,8 @@ async function postWrits(db, day, region, nowS, zero = null, open = 'off') {
 
 /** CHAP3a: A MEMBER'S OWN WRITS for the day - one for each guild of `members` (the character's on its Roll) keeping a
  *  chapter in the region, drawn over the character (npcChapterLaw.js memberWrit), written down on its first read of
- *  the board there. None while the region's ground is unwitnessed (a later read posts it). */
-async function postMemberWrits(db, day, region, nowS, character, members, zero = null) {
+ *  the board there. None while the judge has not answered for the region's land (a later read posts it). */
+async function postMemberWrits(db, day, region, nowS, character, members, zero = null, env = null) {
   if (!members.length) return;
   const chapters = new Set(await regionChapters(db, region, nowS * 1000));
   const events = await regionEvents(db, region, seasonNumberAt(nowS, zero));   // CHAP6a: none from a shut hall
@@ -1917,7 +1844,7 @@ async function postMemberWrits(db, day, region, nowS, character, members, zero =
   const posted = new Set(had.map((r) => Number(r.faction)));
   const missing = want.filter((f) => !posted.has(f));
   if (!missing.length) return;
-  const table = regionWritTable(region, await regionGround(db, region, day), daySeason(day));
+  const table = await dayWritTable(db, env, region, day, nowS);
   const writs = missing.map((f) => ({ f, w: memberWrit(day, region, f, character, table) })).filter((x) => x.w);
   if (!writs.length) return;
   await db.batch(writs.map(({ f, w }) => db.prepare(`INSERT OR IGNORE INTO writs (id, kind, day, region, faction, owner, slot, material, tier, qty, pay, renown, expires_at)
@@ -1961,20 +1888,19 @@ async function hiddenMemberships(db, player, character) {
   return new Set(results.map((r) => Number(r.faction_id)));
 }
 
-/** The regions the clock posts a minute: each region's first ground scan of the day can read ~170,000 rows. */
+/** The regions the clock posts a minute, so a firing's writes stay small. */
 export const WRITS_CLOCK_REGIONS = 8;
 /** THE DAY'S WRITS POSTED BY THE CLOCK, before any board asks: each region that posted writs the day before and has
- *  none today and no ground scanned today, WRITS_CLOCK_REGIONS a firing, by the read's own postWrits. A board read
- *  still posts its region's writs if it comes first. `left` is how many regions remain. */
+ *  none today, WRITS_CLOCK_REGIONS a firing, by the read's own postWrits. A board read still posts its region's writs
+ *  if it comes first. `left` is how many regions remain. */
 export async function postDayWrits(db, nowS, env, budget = () => true) {
   const day = utcDay(nowS);
   const { results = [] } = await db.prepare(`SELECT region FROM writ_days WHERE day = ?1 - 1
-    AND region NOT IN (SELECT region FROM writ_days WHERE day = ?1)
-    AND region NOT IN (SELECT region FROM region_ground_days WHERE day = ?1) ORDER BY region`).bind(day).all();   // scanned today: a board read posts it
+    AND region NOT IN (SELECT region FROM writ_days WHERE day = ?1) ORDER BY region`).bind(day).all();
   let posted = 0;
   for (const { region } of results.slice(0, WRITS_CLOCK_REGIONS)) {
     if (!budget()) break;
-    await postWrits(db, day, Number(region), nowS, seasonZeroOf(env?.SEASON_ZERO_WEEK), env?.CHAPTERS_OPEN);
+    await postWrits(db, day, Number(region), nowS, seasonZeroOf(env?.SEASON_ZERO_WEEK), env?.CHAPTERS_OPEN, env);
     posted++;
   }
   return { posted, left: results.length - posted };
@@ -1992,9 +1918,9 @@ export async function listWrits({ db, nowS }, player, env, { character, region }
   const halls = chaptersOpenFor(player, env);   // CHAP2a: a chapter's writs only where the Roll is open to the account
   const zero = seasonZeroOf(env?.SEASON_ZERO_WEEK);
   if (halls) await settleChaptersDue(db, nowS, zero, env?.CHAPTERS_OPEN);   // CHAP3b: the chapters' Strength as this week's Turning left it
-  await postWrits(db, day, region, nowS, zero, env?.CHAPTERS_OPEN);   // AUDIT CHAP3 S2: hall writs only while the Chapters are not 'off'
+  await postWrits(db, day, region, nowS, zero, env?.CHAPTERS_OPEN, env);   // AUDIT CHAP3 S2: hall writs only while the Chapters are not 'off'
   const members = halls ? await membersOf(db, player.id, character) : [];   // CHAP3a: the reader's guilds on its Roll
-  await postMemberWrits(db, day, region, nowS, character, members, zero);
+  await postMemberWrits(db, day, region, nowS, character, members, zero, env);
   // CHAP3a: a member's own writ to its owner alone - never another's, never another character's of the account - and only
   // while it is the guild's member (or once it filled it)
   // WRIT-BOARD (migration 0138): the two owners each sought to its region on idx_writs_owner - `+kind` keeps the table's UNIQUE index
@@ -2157,4 +2083,4 @@ export async function deliverWrit(ctx, player, env, { character, id, rid } = {})
 
 // PROF2b: what the Motherlodes' strike (motherlodes.js) shares with a harvest - the first door, the switch, the dice, a
 // track and the day's harvests - one home for each, never a second
-export { asks as profAsks, shut as profShut, dice as profDice, todayOf as profTodayOf, factsOf };
+export { asks as profAsks, shut as profShut, dice as profDice, todayOf as profTodayOf };

@@ -1,0 +1,133 @@
+// The page's book of the regional tables' versions (src/net/regionalBook.js): it answers at once from what it holds,
+// the code's own before any answer; it asks once at a time, again only when a roll began past what its last answer
+// covers, and not for a while after an ask failed; and it tells its listeners only an answer that changed the versions.
+// The gathering host then stands every pixel again, each by the version in force when its roll began. In the Bay and
+// past it.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { createRegionalBook, REGIONAL_RETRY_MS } from '../../src/net/regionalBook.js';
+import { REGIONAL_DEFAULTS, regionalTablesOf } from '../../src/net/regionalNodes.js';
+import { oreAt, woodAt, herbAt, regionHolding, nothingRegional } from '../regionalTables.mjs';
+import { rollStartMs } from '../../src/net/regionalVersions.js';
+import { setSpawnHome } from '../../src/systems/spawnHome.js';
+import { spawnWindowOf } from '../../src/net/realm/spawnLaw.js';
+import { veins, herbInSeason, daySeason } from '../../src/net/nodeLaw.js';
+import { PLANT_GROUP_TEMPLATES } from '../../src/net/professionLaw.js';
+import { rig, tick, NOON, WOODS, GLENUMBRA } from '../gatherRig.mjs';
+
+const SKYRIM = 64;
+const { d: DAY, w: HALF_HOUR } = spawnWindowOf(NOON * 1000);
+const DAY_START = rollStartMs(DAY);
+const PLACES = /** @type {const} */ ([['in the Bay', 405, GLENUMBRA], ['past the Bay', -120, SKYRIM]]);
+const SEED = 0x2545f491;
+
+/** A herb in season on the test's day, so a patch keeps it. */
+const HOME_HERB = [...PLANT_GROUP_TEMPLATES.p1, ...PLANT_GROUP_TEMPLATES.p2].find((herb) => herbInSeason(herb, daySeason(DAY)));
+
+/** Saved tables where every vein of `region`'s woods is Ebony, every tree Ironwood and every herb patch HOME_HERB,
+ *  or nothing is regional where `region` is null. @param {number | null} region */
+const ebonyIn = (region) =>
+  region === null
+    ? nothingRegional()
+    : regionHolding(region, [oreAt('ore:ebony', 1, [WOODS]), woodAt('log:ironwood', 1, [WOODS]), herbAt(/** @type {number} */ (HOME_HERB), 1, [WOODS])]);
+/** The service's answer naming `versions`, complete until `until`. @param {any[]} versions @param {number} until */
+const answerOf = (versions, until) => ({ ok: true, data: { versions, until } });
+
+/** A book over a fake service whose answers a test releases, and a clock it moves; `first` hears before the count.
+ *  @param {(() => void) | null} [first] */
+function standBook(first = null) {
+  const asks = /** @type {Array<(answer: any) => void>} */ ([]);
+  const clock = { ms: DAY_START };
+  const book = createRegionalBook({ ask: () => new Promise((answer) => asks.push(answer)), now: () => clock.ms });
+  if (first) book.onChanged(first);
+  let told = 0;
+  book.onChanged(() => { told += 1; });
+  return { book, asks, clock, told: () => told };
+}
+
+test('the book answers from what it holds, asks one at a time and only past what it holds, and tells a change once (mutants: the page\'s versions)', async () => {
+  const { book, asks, clock, told } = standBook();
+  assert.equal(book.tablesAt(DAY_START), REGIONAL_DEFAULTS, 'before any answer: the code\'s own');
+  assert.equal(book.tablesAt(DAY_START + 1), REGIONAL_DEFAULTS);
+  assert.equal(asks.length, 1, 'one ask in flight');
+  const until = DAY_START + 3_600_000;
+  const first = { v: 1, from: DAY_START, tables: ebonyIn(GLENUMBRA) };
+  asks[0](answerOf([first], until));
+  await tick();
+  assert.deepEqual(book.tablesAt(DAY_START), regionalTablesOf(ebonyIn(GLENUMBRA)), 'the answer\'s version');
+  assert.equal(book.tablesAt(DAY_START - 1), REGIONAL_DEFAULTS, 'before it: the code\'s own');
+  assert.equal(told(), 1, 'told once');
+  book.tablesAt(until - 1);
+  assert.equal(asks.length, 1, 'inside what it holds: no ask');
+  book.tablesAt(until);
+  assert.equal(asks.length, 2, 'past it: asked again');
+  asks[1](answerOf([first], until + 3_600_000));
+  await tick();
+  assert.equal(told(), 1, 'the same versions: nothing told');
+  book.tablesAt(until + 1);
+  assert.equal(asks.length, 2, 'the new answer covers more');
+  clock.ms = DAY_START + 7_200_000;
+  assert.deepEqual(book.tablesNow(), regionalTablesOf(ebonyIn(GLENUMBRA)), 'the map\'s words: in force now');
+});
+
+test('the book waits after a failed ask, and a listener that throws stops no other (mutants: the page\'s versions)', async () => {
+  let thrown = 0;
+  const { book, asks, clock, told } = standBook(() => {
+    thrown += 1;
+    throw new Error('a broken listener');
+  });
+  book.tablesAt(DAY_START);
+  asks[0]({ ok: false, error: 'offline' });
+  await tick();
+  book.tablesAt(DAY_START);
+  assert.equal(asks.length, 1, 'no ask straight after a failure');
+  clock.ms += REGIONAL_RETRY_MS - 1;
+  book.tablesAt(DAY_START);
+  assert.equal(asks.length, 1);
+  clock.ms += 1;
+  book.tablesAt(DAY_START);
+  assert.equal(asks.length, 2, 'asked again once the wait is over');
+  asks[1](answerOf([], 'later'));
+  await tick();
+  clock.ms += REGIONAL_RETRY_MS - 1;
+  book.tablesAt(DAY_START);
+  assert.equal(asks.length, 2, 'an answer with no time it covers is a failure');
+  clock.ms += 1;
+  book.tablesAt(DAY_START);
+  asks[2](answerOf([{ v: 1, from: DAY_START, tables: ebonyIn(null) }], DAY_START + 60_000));
+  await tick();
+  assert.deepEqual([thrown, told()], [1, 1], 'the listener after a broken one still told');
+});
+
+for (const [where, x, region] of PLACES) {
+  test(`the gathering host ${where} stands each pixel by the version in force when its roll began, and again when the versions change (mutants: the host's tables)`, async () => {
+    setSpawnHome(null);
+    const answers = [
+      answerOf([{ v: 1, from: DAY_START, tables: ebonyIn(region) }], DAY_START + 1),
+      answerOf([{ v: 1, from: DAY_START, tables: ebonyIn(region) }, { v: 2, from: rollStartMs(DAY, HALF_HOUR), tables: ebonyIn(null) }], NOON * 1000 + 60_000),
+    ];
+    let asked = 0;
+    const t = await rig({ px: x, tables: () => answers[Math.min(asked++, answers.length - 1)], extra: { pixelInfo: () => ({ climate: WOODS, region }) } });
+    for (let i = 0; i < 6; i++) await tick();
+    const veinsHere = () => t.host.nodesOf(x, 150).filter((node) => node.what === 'vein');
+    const treesHere = () => t.host.nodesOf(x, 150).filter((node) => node.what === 'tree');
+    const herbsHere = () => t.host.nodesOf(x, 150).filter((node) => node.kind === 'herb');
+    assert.equal(asked, 1);
+    assert.ok(veinsHere().length > 0 && veinsHere().every((node) => node.material === 'ore:ebony'), 'the day\'s nodes: the version at the day\'s start');
+    assert.ok(treesHere().length > 0 && treesHere().every((node) => node.material === 'log:ironwood'), 'every tree by it');
+    assert.ok(herbsHere().length > 0 && herbsHere().every((node) => node.herb === HOME_HERB && node.tier === 3), 'every herb patch by it');
+    const home = { askSpawns() {}, async vouch() { return { ok: false }; }, /** @type {any} */ onSpawns: null };
+    setSpawnHome(home);
+    home.onSpawns({ t: 'spawns', at: [x, 150], r: [[x, 150, DAY, HALF_HOUR, SEED]] });
+    for (let i = 0; i < 6; i++) await tick();
+    assert.equal(asked, 2, 'a roll past what the book holds: asked again');
+    const law = veins({ x, y: 150, day: DAY, seed: SEED, climate: WOODS, region, confirmed: true, tables: regionalTablesOf(ebonyIn(null)) ?? undefined });
+    assert.deepEqual(veinsHere().map((node) => node.material), law.map((vein) => vein.material), 'the noon roll: the version in force at noon');
+    assert.ok(!veinsHere().some((node) => node.material === 'ore:ebony'));
+    assert.ok(treesHere().length > 0 && !treesHere().some((node) => node.material === 'log:ironwood'), 'nor a tree');
+    assert.ok(herbsHere().length > 0 && !herbsHere().some((node) => node.tier === 3), 'nor a herb patch');
+    setSpawnHome(null);
+    t.host.dispose();
+  });
+}

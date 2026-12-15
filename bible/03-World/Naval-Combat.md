@@ -47,10 +47,11 @@ sea is shared. The player meets it at the helm of an armed boat (`Come-Sail-Away
   frame. A blow on another player's boat goes to its owner; a boarding claims the ship.
 - **The host** (`src/scenes/naval/navalHost.js`). Only the world host has a sea; every transition, teleport and load
   empties it. Every two seconds the world host hands it the packets of the lanes about the player, where the shared
-  clock puts them (`src/scenes/naval/laneShips.js`). A lane's legs are laid in the scene once and laid again when the
-  floating origin moves. A lane keeps each packet's draw, and her voyage's seeds until the voyage turns
-  (`src/systems/naval/seaLanes.js`). A way's reversed points and each leg's length are worked out once. The classes
-  are pooled once a faction and level. The same lane, way and time give the same packets.
+  clock puts them (`src/scenes/naval/laneShips.js`). What a list reads the first time (the lanes past the Bay, a way
+  past it) is made a piece a frame, and the list waits until every piece stands. A lane's legs are laid in the scene
+  once and laid again when the floating origin moves. A lane keeps each packet's draw, and her voyage's seeds until
+  the voyage turns (`src/systems/naval/seaLanes.js`). A way's reversed points and each leg's length are worked out
+  once. The classes are pooled once a faction and level. The same lane, way and time give the same packets.
 - **The save.** `NavalCombat` in the mod save registry (`src/systems/modSaveData.js`): each boat's hull, sails, crew,
   fire and state by its deed's UID, the crowns' notoriety and the raids started. The sea's ships are rolled again.
 

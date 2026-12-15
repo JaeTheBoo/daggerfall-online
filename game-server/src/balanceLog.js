@@ -208,7 +208,7 @@ function addStep(steps, name, change) {
 function tallyIn(tallies, source) {
   const key = JSON.stringify(source);
   let tally = tallies.get(key);
-  if (!tally) tallies.set(key, (tally = { source, blows: 0, hits: 0, misses: 0, crits: 0, rolled: 0, steps: {}, landed: 0, most: 0, kills: 0, outcomes: {} }));
+  if (!tally) tallies.set(key, (tally = { source, blows: 0, hits: 0, misses: 0, crits: 0, backstabs: 0, rolled: 0, steps: {}, landed: 0, most: 0, kills: 0, outcomes: {} }));
   return tally;
 }
 
@@ -218,6 +218,7 @@ function addBlow(tally, blow) {
   if (blow.hit) tally.hits++;
   else tally.misses++;
   if (blow.crit) tally.crits++;
+  if (blow.backstab) tally.backstabs++;
   tally.rolled += blow.rolled;
   tally.landed += blow.landed;
   tally.most = Math.max(tally.most, blow.landed);
@@ -233,7 +234,9 @@ function talliesOut(tallies) {
     .map((tally) => {
       const steps = Object.fromEntries(Object.entries(tally.steps).map(([name, change]) => [name, rounded(change)]));
       const outcomes = Object.keys(tally.outcomes).length ? { outcomes: tally.outcomes } : {};
-      return { ...tally.source, blows: tally.blows, hits: tally.hits, misses: tally.misses, crits: tally.crits, rolled: rounded(tally.rolled), steps, landed: rounded(tally.landed), most: rounded(tally.most), kills: tally.kills, ...outcomes };
+      // only a player's blows backstab, so a tally says its count only when it has one
+      const backstabs = tally.backstabs ? { backstabs: tally.backstabs } : {};
+      return { ...tally.source, blows: tally.blows, hits: tally.hits, misses: tally.misses, crits: tally.crits, ...backstabs, rolled: rounded(tally.rolled), steps, landed: rounded(tally.landed), most: rounded(tally.most), kills: tally.kills, ...outcomes };
     });
 }
 
@@ -250,7 +253,7 @@ const blowOut = (blow, nowMs) => ({
 });
 
 /** A blow begun: the source it came from, what it rolled, and nothing landed yet. @param {any} source @param {number} nowMs */
-const newBlow = (source, nowMs) => ({ at: nowMs, source, foe: null, rolled: 0, steps: /** @type {Record<string, number>} */ ({}), landed: 0, hit: false, crit: false, outcomes: null, tallies: /** @type {any[]} */ ([]) });
+const newBlow = (source, nowMs) => ({ at: nowMs, source, foe: null, rolled: 0, steps: /** @type {Record<string, number>} */ ({}), landed: 0, hit: false, crit: false, backstab: false, outcomes: null, tallies: /** @type {any[]} */ ([]) });
 
 // ---- visits and fights -----------------------------------------------------------------------------------------
 
@@ -415,6 +418,7 @@ export function noteFoeStruck(room, foe, seat, { dmg, how, source, struck, taken
   blow.rolled = resolution?.rolled ?? dmg;
   blow.hit = resolution ? resolution.damage > 0 : dmg > 0;
   blow.crit = !!resolution?.critical;
+  blow.backstab = !!resolution?.backstab;
   if (resolution) {
     for (const [name, change] of resolution.steps ?? []) addStep(blow.steps, name, change);
     addStep(blow.steps, blow.source.how === 'companion' ? 'shape' : 'technique', dmg - resolution.damage);

@@ -551,6 +551,9 @@ export function createHomeSession({
     if (f.t === 'served') {
       try { session.onServed?.(f); } catch (e) { console.warn('[realm] the served handler failed', e); }
     }
+    if (f.t === 'spawns') {
+      try { session.onSpawns?.(f); } catch (e) { console.warn('[realm] the spawns handler failed', e); }
+    }
     if (f.t === 'saved') {
       if (Number.isSafeInteger(f.seq) && f.seq > current) current = f.seq;
       heard(f.held, f.why);
@@ -933,6 +936,8 @@ export function createHomeSession({
     onSentenced: null,
     /** @type {((f: { w?: unknown, a?: unknown }) => void) | null} the word on what the server laid in the save (homeServedPieces.js) */
     onServed: null,
+    /** @type {((f: { at?: unknown, r?: unknown }) => void) | null} the character's own gathering nodes in sight (homeSpawns.js) */
+    onSpawns: null,
     /** @type {((ch: { n: number, u?: Record<string, number>, d?: Record<string, number> }) => void) | null} each change
      *  the home tells, once and in order (homeChange.js placeChange) */
     onChange: null,
@@ -953,6 +958,22 @@ export function createHomeSession({
       if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
       if (f.ok === true) return { ok: true, rs: Array.isArray(f.rs) ? f.rs : [], us: Array.isArray(f.us) ? f.us : [], ws: Array.isArray(f.ws) ? f.ws : [], un: Array.isArray(f.un) ? f.un : [] };
       return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    },
+    /** Asks the home for the character's own gathering nodes in sight: it answers `spawns`, heard by `onSpawns`. */
+    askSpawns() {
+      if (!lost && link) link.send({ t: 'spawn' });
+    },
+    /**
+     * The home's voucher for a roll in sight, for a harvest of its node (homeSpawns.js). Answers `{ ok: true, v }`, or
+     * `{ ok: false, why }` as `gain` does. @param {{ x: number, y: number, d: number, w: number }} roll
+     */
+    async vouch(roll) {
+      if (lost || !link) return { ok: false, why: 'offline' };
+      const q = ++gainN;
+      link.send({ t: 'vouch', q, x: roll.x, y: roll.y, d: roll.d, w: roll.w });
+      const f = await waitFor((/** @type {any} */ g) => g.t === 'vouched' && g.q === q, HOME_ANSWER_MS, true);
+      if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+      return typeof f.v === 'string' ? { ok: true, v: f.v } : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
     },
     /**
      * A loiter's whole hours told to the home (net/realm/heldClock.js heldLoitered), which counts them for a training

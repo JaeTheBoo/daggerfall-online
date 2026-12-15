@@ -63,6 +63,9 @@ export const SEAT_TIP_TEXT_MAX = 160;
  *  comes last and only where the card has room for it (townEconLaw.js TOWN_TIP_PATRONS_ROOM - AUDIT TOWN-ECON 2 LIV-3,
  *  REC-17: it had been an eighth line this bound cut). */
 export const TOWN_TIP_LINES_MAX = 7;
+/** The ore card (ui/oreMapTip.js) holds its ground's veins, rare veins, main source and richness above its dungeons'
+ *  lines and a dungeon's own ore, so it is bounded here. */
+export const ORE_TIP_LINES_MAX = 7;
 /** How near the pointer a raided town answers, paper pixels - the location marks' own 16 (_markerAt): the raid's ring
  *  stands on the town's mark, so pointing at either is pointing at the raid. */
 export const RAID_HIT_PX = 16;

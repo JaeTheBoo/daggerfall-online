@@ -163,15 +163,6 @@
     ]
   },
   {
-    "name": "PROF8-svc-haul-unwitnessed",
-    "file": "server-account/src/professions.js",
-    "old": "    ...(isBody ? [] : [db.prepare(`INSERT OR IGNORE INTO world_witness",
-    "new": "    ...(isBody || isHaul ? [] : [db.prepare(`INSERT OR IGNORE INTO world_witness",
-    "tests": [
-      "test/net/prof8_service.test.js"
-    ]
-  },
-  {
     "name": "PROF8-svc-hauls-unsaid",
     "file": "server-account/src/professions.js",
     "old": "    ...(row.profession === 'fishing' ? { hauls: Number(r.get('hauls')?.[0]?.n ?? 0) } : {}),   // PROF8: the account's hauls today\n",

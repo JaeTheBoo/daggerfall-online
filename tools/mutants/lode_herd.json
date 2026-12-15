@@ -12,18 +12,18 @@
   {
     "name": "LODEHERD-spacing-dropped",
     "file": "server-account/src/cron.js",
-    "old": "      if (!kept && Math.floor((ctx.nowS % 86400) / 60) % LODE_CLOCK_EVERY_MIN !== 0) return 0;\n      const lodes = await motherlodesOf(ctx, day, { clock: true }); // only the clock picks the day",
-    "new": "      const lodes = await motherlodesOf(ctx, day, { clock: true }); // only the clock picks the day",
+    "old": "      if (!kept && Math.floor((ctx.nowS % 86400) / 60) % LODE_CLOCK_EVERY_MIN !== 0) return 0;\n",
+    "new": "",
     "tests": [
       "test/server/lode_herd.test.js"
     ],
-    "note": "the clock tries the scan every minute into a busy database"
+    "note": "the clock asks the judge and scans the tiles every minute into a busy database"
   },
   {
     "name": "LODEHERD-job-as-read",
     "file": "server-account/src/cron.js",
-    "old": "      const lodes = await motherlodesOf(ctx, day, { clock: true }); // only the clock picks the day",
-    "new": "      const lodes = await motherlodesOf(ctx, day); // only the clock picks the day",
+    "old": "      const lodes = await motherlodesOf(ctx, day, { clock: true, env });",
+    "new": "      const lodes = await motherlodesOf(ctx, day, { env });",
     "tests": [
       "test/server/lode_herd.test.js"
     ],

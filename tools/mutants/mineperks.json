@@ -10,19 +10,19 @@
     ]
   },
   {
-    "name": "MINE-PERKS-ow-singles-for-anyone",
+    "name": "OW-ONE-the-veins-alone",
     "file": "src/scenes/mineHost.js",
-    "old": "overworldOne: (n, { specs }) => (n.what === 'vein' && specs('mining')[50] === 'prospector' ? mineNodeName(n) : null),",
-    "new": "overworldOne: (n, { specs }) => (n.what === 'vein' ? mineNodeName(n) : null),",
+    "old": "    overworldOne: mineNodeName,",
+    "new": "    overworldOne: (n) => (n.what === 'vein' ? mineNodeName(n) : null),",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
   },
   {
-    "name": "MINE-PERKS-ow-boulder-single",
+    "name": "OW-ONE-the-prospector-alone",
     "file": "src/scenes/mineHost.js",
-    "old": "overworldOne: (n, { specs }) => (n.what === 'vein' && specs('mining')[50] === 'prospector' ? mineNodeName(n) : null),",
-    "new": "overworldOne: (n, { specs }) => (n.what !== 'motherlode' && specs('mining')[50] === 'prospector' ? mineNodeName(n) : null),",
+    "old": "    overworldOne: mineNodeName,",
+    "new": "    overworldOne: (n, { specs }) => (specs('mining')[50] === 'prospector' ? mineNodeName(n) : null),",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
@@ -75,10 +75,10 @@
     ]
   },
   {
-    "name": "MINE-PERKS-surveyed-unread",
+    "name": "MINE-PERKS-surveyed-not-doubled",
     "file": "src/net/nodeLaw.js",
-    "old": "4), confirmed || surveyed ? 7 : UNCONFIRMED_VEIN_TIER);",
-    "new": "4), confirmed ? 7 : UNCONFIRMED_VEIN_TIER);",
+    "old": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, surveyed, tables }) : null;",
+    "new": "const found = confirmed ? regionalFind('vein', { x, y, seed, slot, climate, region, tables }) : null;",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
@@ -95,7 +95,7 @@
   {
     "name": "MINE-PERKS-service-surveyed-never",
     "file": "server-account/src/professions.js",
-    "old": "    const surveyed = n.kind === 'vein' && !confirmed && specs[100] === SURVEYOR;",
+    "old": "    const surveyed = n.kind === 'vein' && specs[100] === SURVEYOR;",
     "new": "    const surveyed = false;",
     "tests": [
       "test/ui/mineperks.test.js"
@@ -104,17 +104,8 @@
   {
     "name": "MINE-PERKS-service-surveyed-anyone",
     "file": "server-account/src/professions.js",
-    "old": "    const surveyed = n.kind === 'vein' && !confirmed && specs[100] === SURVEYOR;",
-    "new": "    const surveyed = n.kind === 'vein' && !confirmed;",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "MINE-PERKS-service-surveyed-gemless",
-    "file": "server-account/src/professions.js",
-    "old": "climate, glints: s.glints, confirmed: confirmed || surveyed, prospector",
-    "new": "climate, glints: s.glints, confirmed, prospector",
+    "old": "    const surveyed = n.kind === 'vein' && specs[100] === SURVEYOR;",
+    "new": "    const surveyed = n.kind === 'vein';",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
@@ -136,16 +127,6 @@
     "tests": [
       "test/ui/mineperks.test.js"
     ]
-  },
-  {
-    "name": "MINE-PERKS-ore-card-table-held",
-    "file": "src/ui/oreMapTip.js",
-    "old": "  const heldKeys = [...new Set([...own.filter((k) => !surveyed && tierOf(k) > UNCONFIRMED_VEIN_TIER), ...ores])];",
-    "new": "  const heldKeys = [...new Set([...own.filter((k) => !false && tierOf(k) > UNCONFIRMED_VEIN_TIER), ...ores])];",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ],
-    "note": "RE-AIMED (WW-C1, bible/03-World/World-Wide.md WW-C): the card's table held from a Surveyor too - its filter beside a province's metals now."
   },
   {
     "name": "MINE-PERKS-sensed-a-finder",
@@ -268,8 +249,8 @@
   {
     "name": "AUDIT-MINE-PERKS-ow-overflow-dropped",
     "file": "src/scenes/gatherHost.js",
-    "old": "          for (const o of ones.splice(kept)) join(o.s, o.n, o.profession);",
-    "new": "          ones.splice(kept);",
+    "old": "            else join(one.s, one.n, one.profession);\n",
+    "new": "",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
@@ -277,8 +258,8 @@
   {
     "name": "AUDIT-MINE-PERKS-ow-cap-unread",
     "file": "src/scenes/gatherHost.js",
-    "old": "while (kept < ones.length && kept < OW_ONE_MAX && ones[kept].d <= GROUP_M) kept++;",
-    "new": "while (kept < ones.length && ones[kept].d <= GROUP_M) kept++;",
+    "old": "if (kept < OW_ONE_EACH && one.d <= GROUP_M) {",
+    "new": "if (one.d <= GROUP_M) {",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
@@ -306,15 +287,6 @@
     "file": "src/scenes/dungeonContext.js",
     "old": "        if (hit.dist < PROF_VEIN_OFF_M) { close ??= foot; continue; }\n",
     "new": "",
-    "tests": [
-      "test/ui/mineperks.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-MINE-PERKS-service-surveyed-underground",
-    "file": "server-account/src/professions.js",
-    "old": "    const surveyed = n.kind === 'vein' && !confirmed && specs[100] === SURVEYOR;",
-    "new": "    const surveyed = !confirmed && specs[100] === SURVEYOR;",
     "tests": [
       "test/ui/mineperks.test.js"
     ]
@@ -371,6 +343,42 @@
     "new": "      leg.append(dot, el('span', 'hmlegtext', LODE_LEGEND_TEXT));",
     "tests": [
       "test/ui/mineperks.test.js"
+    ]
+  },
+  {
+    "name": "OW-ONE-trees-in-the-group",
+    "file": "src/scenes/treeHost.js",
+    "old": "    overworldOne: treeNodeName,\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gatherow.test.js"
+    ]
+  },
+  {
+    "name": "OW-ONE-herbs-in-the-group",
+    "file": "src/scenes/herbHost.js",
+    "old": "    overworldOne: herbNodeName,\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gatherow.test.js"
+    ]
+  },
+  {
+    "name": "OW-ONE-one-cap-for-every-profession",
+    "file": "src/scenes/gatherHost.js",
+    "old": "const kept = aloneOf.get(one.profession) ?? 0;",
+    "new": "const kept = alone.length;",
+    "tests": [
+      "test/scenes/gatherow.test.js"
+    ]
+  },
+  {
+    "name": "PROSPECTOR-GEM-a-tenth-again",
+    "file": "src/net/professionLaw.js",
+    "old": "export const PROSPECTOR_GEM = 2;",
+    "new": "export const PROSPECTOR_GEM = 1.1;",
+    "tests": [
+      "test/net/prof2_law.test.js"
     ]
   }
 ]

@@ -1,5 +1,5 @@
 // AUDIT 29 (2026-09-28, Mac: "Lets audit everything so far before we continue") - THE PROFESSIONS' LAWS, AS THE AUDIT
-// FOUND THEM: a node's id read only in its one spelling; the signatures beside a pixel's veins, never in their place;
+// FOUND THEM: a node's id read only in its one spelling; a pixel's veins its climate's count, a rare ore one of their draws;
 // the unconfirmed patch held to tier 2 by the weights, as a vein is; a dispute only after the confirmation; the day's
 // first writ the highest tier; the smelt's XP under the record's quarter; Motherlode Sense locked until its Motherlodes.
 // Each pin failed on the code before its fix. bible/06-Systems/Online-Arc.md AUDIT 29.
@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  parseNodeKey, nodeKey, dveinKey, veins, vein, nodeCount, herbPatch, witnessedFact, courtWrits, regionSignature,
+  parseNodeKey, nodeKey, dveinKey, veins, vein, nodeCount, herbPatch, witnessedFact, courtWrits,
 } from '../../src/net/nodeLaw.js';
 import { smeltXp, specOk, specOf, SPECIALISATIONS } from '../../src/net/professionLaw.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
@@ -27,26 +27,23 @@ test('AUDIT 29 A1: a node id is read only in its one spelling - a leading zero a
   for (const bad of ['dvein:04321:20833:1', 'dvein:4321:020833:1', 'dvein:4321:20833:01']) assert.equal(parseNodeKey(bad), null, bad);
 });
 
-test('AUDIT 29 A6: a signature is a vein BESIDE the climate\'s veins on confirmed ground (Daggerfall\'s two) - never in their place, so a novice keeps the ordinary ore', () => {
+test('AUDIT 29 A6: a pixel stands its climate\'s count of veins, read or not - a rare ore is one of their draws, never a slot past them', () => {
   for (const [climate, region] of [[C.Woodlands, DAGGERFALL], [C.Swamp, WAYREST], [C.Rainforest, WAYREST], [C.Mountain, WAYREST]]) {
     const n = nodeCount(climate, 'vein');
-    const sig = regionSignature(region);
-    const conf = veins({ x: 400, y: 150, day: DAY, climate, region, confirmed: true });
-    const plain = conf.filter((v) => !v.signature);
-    assert.equal(plain.length, n, `climate ${climate}: every ordinary vein stands on confirmed ground`);
-    assert.deepEqual(conf.filter((v) => v.signature).map((v) => [v.slot, v.material]), Array.from({ length: sig.slots }, (_, i) => [n + i, sig.ore]), 'after them');
-    assert.equal(vein({ x: 400, y: 150, day: DAY, slot: n + sig.slots, climate, region, confirmed: true }), null);
-    assert.equal(vein({ x: 400, y: 150, day: DAY, slot: n, climate, region, confirmed: false }), null, 'an unconfirmed pixel has no signature slot');
-    assert.equal(veins({ x: 400, y: 150, day: DAY, climate, region }).length, n);
+    for (const confirmed of [true, false]) {
+      const standing = veins({ x: 400, y: 150, day: DAY, climate, region, confirmed });
+      assert.deepEqual(standing.map((v) => v.slot), Array.from({ length: n }, (_, i) => i), `climate ${climate}, read ${confirmed}: every slot a vein`);
+      assert.equal(vein({ x: 400, y: 150, day: DAY, slot: n, climate, region, confirmed }), null, 'no slot past the count');
+    }
   }
 });
 
-test('AUDIT 29 A8: an unconfirmed pixel\'s patch tier is drawn by the weights held to tier 2 (40 : 25), as a vein\'s is - not tier 3\'s draws clamped onto tier 2', () => {
+test('AUDIT 29 A8: an unread pixel\'s patch tier is drawn by the weights held to tier 2 (40 : 25), as a vein\'s is - not tier 3\'s draws clamped onto tier 2 - even in a rare herb\'s home (Daggerfall\'s Golden Poppy)', () => {
   let t1 = 0, all = 0;
   // days of the three seasons that bare nothing a tier-2 draw needs (winter bares the uncommons - PROF0 4.3)
   for (let x = 100; x < 300; x++) for (let slot = 0; slot < nodeCount(C.Woodlands, 'herb'); slot++) {
     for (const day of [20400, 20415, 20423]) {
-      const p = herbPatch({ x, y: 150, day, slot, climate: C.Woodlands, confirmed: false });
+      const p = herbPatch({ x, y: 150, day, slot, climate: C.Woodlands, region: DAGGERFALL, confirmed: false });
       if (!p) continue;
       all++;
       if (p.tier === 1) t1++;
@@ -59,10 +56,11 @@ test('AUDIT 29 A8: an unconfirmed pixel\'s patch tier is drawn by the weights he
 
 test('AUDIT 29 A9: a dispute is two accounts giving another answer AFTER the confirmation - a dissent before it is no dispute', () => {
   const r = (account, report, at) => ({ account, report, at });
+  const read = (report) => ({ report });
   const X = '231,59', Y = '231,21';
-  assert.equal(witnessedFact([r('b', Y, 1), r('a', X, 2), r('d', X, 3), r('e', X, 4), r('c', Y, 5)]).state, 'confirmed', 'one before, one after');
-  assert.equal(witnessedFact([r('b', Y, 1), r('c', Y, 2), r('a', X, 3), r('d', X, 4), r('e', X, 5)]).state, 'confirmed', 'both before');
-  assert.equal(witnessedFact([r('a', X, 1), r('d', X, 2), r('e', X, 3), r('b', Y, 4), r('c', Y, 5)]).state, 'disputed', 'both after');
+  assert.equal(witnessedFact([r('b', Y, 1), r('a', X, 2), r('d', X, 3), r('e', X, 4), r('c', Y, 5)], read).state, 'confirmed', 'one before, one after');
+  assert.equal(witnessedFact([r('b', Y, 1), r('c', Y, 2), r('a', X, 3), r('d', X, 4), r('e', X, 5)], read).state, 'confirmed', 'both before');
+  assert.equal(witnessedFact([r('a', X, 1), r('d', X, 2), r('e', X, 3), r('b', Y, 4), r('c', Y, 5)], read).state, 'disputed', 'both after');
 });
 
 test('AUDIT 29 A10: the day\'s first Court writ asks the highest tier the table holds of 5-6', () => {

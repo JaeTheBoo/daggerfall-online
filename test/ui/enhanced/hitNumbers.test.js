@@ -33,7 +33,7 @@ test('HN1: the formula reports once per player attack, with the flags, and nothi
   });
   const p = mk(true); const e = mk(false);
   // rolls: the hit roll's dice100 uses rolls(); force everything to succeed
-  const dmgHit = calculateAttackDamage(p, e, { rolls: () => 0.01, backstabChance: 100, say: () => {} });
+  const dmgHit = calculateAttackDamage(p, e, { rolls: () => 0.01, backstabSkill: 100, say: () => {} });
   assert.equal(reports.length, 1, 'one report per attack');
   assert.equal(reports[0].attacker, p);
   assert.equal(reports[0].target, e);

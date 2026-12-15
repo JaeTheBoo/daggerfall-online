@@ -1,18 +1,18 @@
 // AUDIT TESA II J5 (AUDIT TESA-BIOME J5, OPEN): Logging's jungle past the Bay - JUNGLE-WOODS' 48 trees a day stood on Bantha's
 // area alone, and a jungle zone's pixel past the Bay (the Nibenay's, Blackwood's, Valenwood's forest) its climate's count.
-// The account service holds no trace to read the zones by, so the client's word that its pixel is a jungle zone's is
-// WITNESSED with the pixel's climate and region (SEAT0 3.2, net/nodeLaw.js pixelReport's `,1`) and stands on confirmed ground
-// alone, where a jungle zone may stand (jungleGroundOk) - one law, the client's stand and the service's bound
-// (nodeSlots, jungleWoods). bible/06-Systems/Professions-Arc.md, bible/03-World/Tamriel-Biomes.md.
+// The account service holds no trace to read the zones by, so it asks the game server's judge, which reads them: the
+// client's word that its pixel is a jungle zone's must be the judge's, and stands on read ground alone, where a jungle
+// zone may stand (jungleGroundOk) - one law, the client's stand and the service's bound (nodeSlots, jungleWoods).
 import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { standService, T0 } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { harvestNode } from '../../server-account/src/professions.js';
+import { forgetJudgedGround } from '../../server-account/src/pixelGround.js';
 import {
-  nodeSlots, treeSlots, trees, tree, nodeKey, pixelKey, pixelReport, parseReport, witnessedFact, jungleWoods, jungleGroundOk,
-  JUNGLE_GROUND, JUNGLE_TREE_SLOTS, NODE_COUNTS, WITNESS,
+  nodeSlots, treeSlots, trees, tree, nodeKey, jungleWoods, jungleGroundOk, JUNGLE_GROUND, JUNGLE_TREE_SLOTS, NODE_COUNTS,
 } from '../../src/net/nodeLaw.js';
 import { CLIMATES, CYRODIIL_REGION, regionOfTheatre, theatreOfRegion } from '../../src/formats/mapsTables.js';
 import { BIOMES } from '../../src/world/tamriel/tamrielBiomes.js';
@@ -29,14 +29,7 @@ const NOW = T0, TODAY = utcDay(NOW), R = CLIMATES.Swamp;   // Blackwood's (Valen
 const CX = 2400, CY = 900;
 const VALENWOOD = regionOfTheatre(6), SKYRIM = regionOfTheatre(3);
 
-test('AUDIT TESA II J5 the law: a pixel\'s jungle word is witnessed with its ground - an old report reads no jungle; the jungle\'s trees stand on confirmed jungle ground past the Bay alone, where a jungle zone may stand (mutants: the word unwitnessed; the ground unbounded; the report\'s bit dropped)', () => {
-  assert.equal(pixelReport(R, CYRODIIL_REGION), `${R},${CYRODIIL_REGION}`, 'no jungle: the report it always was');
-  assert.equal(pixelReport(R, CYRODIIL_REGION, true), `${R},${CYRODIIL_REGION},1`);
-  assert.deepEqual(parseReport(`${R},${CYRODIIL_REGION},1`), { climate: R, region: CYRODIIL_REGION, jungle: true });
-  assert.deepEqual(parseReport(`${R},${CYRODIIL_REGION}`), { climate: R, region: CYRODIIL_REGION });
-  assert.equal(parseReport(`${R},${CYRODIIL_REGION},2`), null);
-  const rows = ['a', 'b', 'c'].map((account, i) => ({ account, report: pixelReport(R, CYRODIIL_REGION, true), at: i }));
-  assert.deepEqual(witnessedFact(rows), { state: 'confirmed', climate: R, region: CYRODIIL_REGION, jungle: true });
+test('AUDIT TESA II J5 the law: the jungle\'s trees stand on confirmed jungle ground past the Bay alone, where a jungle zone may stand (mutants: the word on unread ground; the ground unbounded; the word unread)', () => {
   // the slots: the jungle's on confirmed jungle ground past the Bay, the climate's everywhere else
   const p = { x: CX, y: CY, climate: R, region: CYRODIIL_REGION };
   assert.equal(nodeSlots('tree', { ...p, confirmed: true, jungle: true }), JUNGLE_TREE_SLOTS);
@@ -61,14 +54,16 @@ test('AUDIT TESA II J5: where a jungle zone may stand is the zones\' own - every
   assert.equal(theatreOfRegion(CYRODIIL_REGION), 9);
 });
 
-test('AUDIT TESA II J5 the service: a jungle word on ground no jungle zone can stand is refused; three witnesses\' jungle stands the jungle\'s trees, an unconfirmed one its climate\'s; a confirmed pixel\'s word is the witnesses\' (mutants: the service blind to the word; no ground check; the fact\'s word unread)', async () => {
-  const s = await standService({ PROFESSIONS_OPEN: 'on' });
+test('AUDIT TESA II J5 the service: a jungle word on ground no jungle zone can stand is refused; the judge\'s jungle stands the jungle\'s trees, unread ground its climate\'s; a word against the judge\'s is refused; on ground the judge cannot read the word stands no jungle, and no harvest leaves a witness (mutants: the service blind to the word; no ground check; the judge\'s word unread)', async () => {
+  // the judge reads one pixel, the jungle's, and no other
+  forgetJudgedGround();
+  const judge = fakeJudge((x, y) => (x === CX + 1 && y === CY ? { climate: R, region: CYRODIIL_REGION, jungle: true } : null));
+  const s = await standService({ PROFESSIONS_OPEN: 'on', ...judgeBound(judge) });
   const raw = s.env.DB._raw;
   const realNow = Date.now;
   Date.now = () => NOW * 1000;
   try {
     const w = await s.registered('Mac');
-    raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(NOW - WITNESS.ageS, w.id);
     const row = () => raw.prepare('SELECT * FROM players WHERE id = ?').get(w.id);
     raw.prepare('INSERT OR REPLACE INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, ?)').run(w.id, w.character, 'logging', 100_000, NOW);
     const ask = (x, y, slot, { region = CYRODIIL_REGION, climate = R, jungle = true } = {}, rid) => harvestNode({ db: s.env.DB, nowS: NOW, rand: (b) => globalThis.crypto.getRandomValues(b) }, row(), s.env, {
@@ -77,18 +72,17 @@ test('AUDIT TESA II J5 the service: a jungle word on ground no jungle zone can s
     assert.equal((await ask(CX, CY, 0, { region: SKYRIM }, 'audj5-0001')).error, 'prof-pixel', 'Skyrim\'s ground holds no jungle');
     assert.equal((await ask(CX, CY, 0, { climate: CLIMATES.Woodlands }, 'audj5-0002')).error, 'prof-pixel', 'the grass holds none');
     const slot = NODE_COUNTS[R].tree + 1;
-    assert.equal((await ask(CX, CY, slot, {}, 'audj5-0003')).error, 'bad-node', 'unwitnessed: the climate\'s trees alone');
-    for (const name of ['Ada', 'Bram', 'Cass']) {
-      const a = await s.registered(name);
-      raw.prepare('INSERT INTO world_witness (kind, key, account, report, region, at) VALUES (?, ?, ?, ?, ?, ?)').run('pixel', pixelKey(CX + 1, CY), a.id, pixelReport(R, CYRODIIL_REGION, true), CYRODIIL_REGION, NOW - 3600);
-    }
+    assert.equal((await ask(CX, CY, slot, {}, 'audj5-0003')).error, 'bad-node', 'unread: the climate\'s trees alone');
     const r = await ask(CX + 1, CY, JUNGLE_TREE_SLOTS - 1, {}, 'audj5-0004');
     assert.equal(r.error, undefined, JSON.stringify(r));
-    assert.equal(r.ok, true, 'the jungle\'s last tree on confirmed jungle ground');
-    assert.equal((await ask(CX + 1, CY, 0, { jungle: false }, 'audj5-0005')).error, 'prof-pixel', 'a word against the witnesses\' refused');
-    const witnessed = raw.prepare('SELECT report FROM world_witness WHERE key = ? AND account = ?').get(pixelKey(CX + 1, CY), w.id);
-    assert.equal(witnessed?.report, pixelReport(R, CYRODIIL_REGION, true), 'the harvest witnessed the word with the ground');
-  } finally { Date.now = realNow; }
+    assert.equal(r.ok, true, 'the jungle\'s last tree on read jungle ground');
+    assert.equal((await ask(CX + 1, CY, 0, { jungle: false }, 'audj5-0005')).error, 'prof-pixel', 'a word against the judge\'s refused');
+    // a pixel the judge cannot read: the word is taken, and its climate\'s trees alone stand
+    const unread = await ask(CX + 2, CY, 0, {}, 'audj5-0006');
+    assert.equal(unread.ok, true, JSON.stringify(unread));
+    assert.equal((await ask(CX + 2, CY, JUNGLE_TREE_SLOTS - 1, {}, 'audj5-0007')).error, 'bad-node', 'unread: no jungle tree');
+    assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM world_witness').get().n, 0, 'no witness row');
+  } finally { Date.now = realNow; forgetJudgedGround(); }
 });
 
 test('AUDIT TESA II J5: the gathering says the word its pixel\'s zone holds - a jungle zone\'s pixel past the Bay, never another zone\'s, never the Bay\'s (mutants: the word unsaid; said everywhere)', () => {
@@ -112,16 +106,12 @@ test('AUDIT TESA II J5: the gathering says the word its pixel\'s zone holds - a 
   assert.equal(stand(false).length, nodeSlots('tree', { x: CX, y: CY, climate: R, region: CYRODIIL_REGION, confirmed: true }), 'without it the climate\'s');
 });
 
-test('AUDIT TESA II J5 by source: the client says the word it reads off the zones, keeps the witnesses\' and stands its trees by it', () => {
+test('AUDIT TESA II J5 by source: the client says the word it reads off the zones and stands its trees by it', () => {
   const src = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
   const gather = src('src/scenes/gatherHost.js');
   assert.match(gather, /return tamrielBiomeAt\(px, py\)\?\.jungle === true \? \{ \.\.\.info, jungle: true \} : info;/);
   assert.match(gather, /const info = book\.state\.open === true \? withJungleWord\(deps\.pixelInfo\(entry\.px, entry\.py\), entry\.px, entry\.py\) : null;/);
-  assert.match(gather, /\(fact\.jungle === true\) !== \(info\.jungle === true\)/);
   assert.match(gather, /\.\.\.\(a\.info\?\.jungle === true \? \{ jungle: true \} : \{\}\),/);
   assert.match(src('src/scenes/treeHost.js'), /confirmed, jungle: info\.jungle === true, forest:/);
-  const book = src('src/net/profBook.js');
-  assert.match(book, /\.\.\.\(h\.jungle === true \? \{ jungle: true \} : \{\}\),/);
-  assert.match(book, /\.\.\.\(p\.jungle === true \? \{ jungle: true \} : \{\}\) \}\);/);
-  assert.match(src('server-account/src/professions.js'), /const factView = \(f\) => \(factConfirmed\(f\) \? \{ state: f\.state, climate: f\.climate, region: f\.region, \.\.\.\(f\.jungle \? \{ jungle: true \} : \{\}\) \}/);
+  assert.match(src('src/net/profBook.js'), /\.\.\.\(h\.jungle === true \? \{ jungle: true \} : \{\}\),/);
 });

@@ -101,8 +101,53 @@
   {
     "name": "ELITE-DEATH-WARD-a-weapon-too",
     "file": "src/systems/eliteFoes.js",
-    "old": "  blow?.whole === true && blow.kind === 'spell' && isEliteFoe(entity);",
-    "new": "  blow?.whole === true && isEliteFoe(entity);",
+    "old": "  blow?.whole === true && blow.kind === 'spell' && isWardedFromInstantDeath(entity);",
+    "new": "  blow?.whole === true && isWardedFromInstantDeath(entity);",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-WARD-champions-die",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  (typeof entity?.champion === 'string' && entity.champion !== '') ||\n  (Array.isArray(entity?.bossTraits)",
+    "new": "  (Array.isArray(entity?.bossTraits)",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-WARD-bosses-die",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  (Array.isArray(entity?.bossTraits) && entity.bossTraits.length > 0) ||\n",
+    "new": "",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-WARD-empty-traits-ward",
+    "file": "src/systems/eliteFoes.js",
+    "old": "(Array.isArray(entity?.bossTraits) && entity.bossTraits.length > 0)",
+    "new": "Array.isArray(entity?.bossTraits)",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-WARD-giants-die",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  entity?.wildGiant === true;",
+    "new": "  false;",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
+    "name": "DEATH-WARD-ordinary-foes-warded",
+    "file": "src/systems/eliteFoes.js",
+    "old": "const isWardedFromInstantDeath = (entity) =>\n  isEliteFoe(entity) ||",
+    "new": "const isWardedFromInstantDeath = (entity) =>\n  true ||",
     "tests": [
       "test/systems/lorenames.test.js"
     ]

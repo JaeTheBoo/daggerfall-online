@@ -16,7 +16,7 @@ import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { playerAttackOptions } from '../../src/combat/playerWeapon.js';
 import { playerArrowDamage } from '../../src/combat/arrowFlight.js';
 import { bowFastDamage, bowFastStacks, bowKindOf } from '../../src/combat/bowBloom.js';
-import { backstabChanceOf } from '../../src/scenes/hostCombat.js';
+import { backstabSkillOf } from '../../src/scenes/hostCombat.js';
 import { duelSpellOf } from '../../src/combat/duelCombat.js';
 import { applySpell } from '../../src/systems/effects.js';
 import { bossStrike, giveBossTraits, relayBossTraits } from '../../src/systems/bossTraits.js';
@@ -332,7 +332,7 @@ function swingTermsOf(/** @type {any} */ sheet, /** @type {any} */ weapon, /** @
   const tb = tech ? swingBlow(tech.id, tech.value, null) : null;
   // a technique strikes the way its own swing goes; a plain swing the way its page says
   const way = tb ? tech.rule.strike : GS_SWING_WAYS[blow.sw ?? -1];
-  const opts = playerAttackOptions(weapon, way ?? null, blow.bk ? backstabChanceOf(sheet, true, null) : 0, rolls);
+  const opts = playerAttackOptions(weapon, way ?? null, blow.bk ? backstabSkillOf(sheet, true, null) : 0, rolls);
   const pair = !tech && blow.oh === 1 && holdsPair(sheet);
   if (!tech && blow.oh === 1 && !pair) plain = 'an off hand its record does not hold';
   if (pair) {

@@ -12,7 +12,7 @@
 //                 "critical strike", which is the skill's roll landing
 //                 on the chance to hit (classic parity: it never
 //                 multiplied damage, and these numbers do not pretend)
-//   backstab      gold, larger, tagged - the one tripled hit the game has
+//   backstab      gold, larger, tagged - a hit on a foe's back, with its bonus
 //   miss          "Miss", dim - the hit roll failed
 //   ineffective   "Ineffective", dim - the material could not bite
 //   0             a hit that armour and the floor took to nothing

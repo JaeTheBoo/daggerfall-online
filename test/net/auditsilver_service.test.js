@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { standService, T0, clockPicksLodes } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { mintRaidReceipt } from '../../src/net/raid/raidReceipt.js';
 import { mintReceipt } from '../../src/net/gate/gateReceipt.js';
 import { mintWatchReceipt } from '../../src/net/watchReceipt.js';
@@ -235,16 +236,14 @@ test('AUDIT SILVER-WAYS B3: a guild with a contract standing refuses to disband 
 // ─── C: THE MOTHERLODES ──────────────────────────────────────────────────────────────────────────────────────────────
 
 async function lodeRig(extra = {}) {
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...extra });
+  /** The judge's land the day's sites are picked over: region to its mountain pixels. */
+  const land = new Map();
+  const judge = fakeJudge(() => null, { lodeLand: land });
+  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...judgeBound(judge), ...extra });
   const raw = s.env.DB._raw;
-  const witnesses = [await s.seated('Wita'), await s.seated('Witb'), await s.seated('Witc')];
-  const confirm = (n, day = DAY0) => {
-    for (let i = 0; i < n; i++) {
-      for (const w of witnesses) {
-        raw.prepare('INSERT INTO world_witness (kind, key, account, report, region, at) VALUES (?, ?, ?, ?, ?, ?)')
-          .run('pixel', `${200 + i},${80}`, w.id, `${CLIMATES.Mountain},21`, 21, day * DAY - 3600);
-      }
-    }
+  /** `n` regions of the judge's land, each holding one mountain pixel. */
+  const rise = (n) => {
+    for (let i = 0; i < n; i++) land.set(30 + i, [{ x: 200 + i, y: 80, climate: CLIMATES.Mountain }]);
   };
   const miner = async (handle) => {
     const w = await s.seated(handle);
@@ -257,7 +256,7 @@ async function lodeRig(extra = {}) {
     character: who.character, node: lode.key, kind: 'ore', act: { glints: glintsMax(MOTHERLODE_TIER), clean: true }, at, rid: rid(),
     watch: await watch(who, lode, watchAt), ...extra2,
   }, who.secret);
-  return { ...s, raw, confirm, miner, read, strike };
+  return { ...s, raw, judge, rise, miner, read, strike };
 }
 
 test('AUDIT SILVER-WAYS C1: a strike\'s Watch receipt stands from ten minutes before the act\'s end to the clocks\' skew after it, never later - a strike told as ended inside the two hours, sent after them, with a receipt the relay issued after the Motherlode had gone is refused (mutants: no ceiling; the skew unread)', async () => {
@@ -266,7 +265,7 @@ test('AUDIT SILVER-WAYS C1: a strike\'s Watch receipt stands from ten minutes be
     [true, true, false, false, false]);
   clock(DAY0 * DAY + 60);
   const s = await lodeRig();
-  s.confirm(4);
+  s.rise(4);
   const ann = await s.miner('Ann'), bea = await s.miner('Bea');
   const [l0] = (await s.read(ann)).body.lodes;
   // late: the act told as ending a second before the close, sent nine minutes after it, a receipt from after it
@@ -283,7 +282,7 @@ test('AUDIT SILVER-WAYS C1: a strike\'s Watch receipt stands from ten minutes be
 test('AUDIT SILVER-WAYS C2: a strike made while silver was shut, asked again once it is open, says no silver - never a full purse; a purse truly full still says so (mutants: `full` for any strike without a line)', async () => {
   clock(DAY0 * DAY + 60);
   const s = await lodeRig({ MARKS_OPEN: 'off' });
-  s.confirm(4);
+  s.rise(4);
   const ann = await s.miner('Ann');
   const [l0] = (await s.read(ann)).body.lodes;
   clock(l0.opensAt + 120);
@@ -296,7 +295,7 @@ test('AUDIT SILVER-WAYS C2: a strike made while silver was shut, asked again onc
   assert.deepEqual([again.body.repeat, again.body.marks], [true, undefined], 'no silver said, and no full purse');
   // a purse at the most: `full`
   const full = await lodeRig();
-  full.confirm(4);
+  full.rise(4);
   const bea = await full.miner('Bea');
   full.seedMarks(bea, 10_000_000 - 5, 'full-bea');
   const [m0] = (await full.read(bea)).body.lodes;
@@ -305,20 +304,24 @@ test('AUDIT SILVER-WAYS C2: a strike made while silver was shut, asked again onc
   assert.deepEqual([f.status, f.body.marks?.struck, f.body.marks?.why], [200, 0, 'full']);
 });
 
-test('AUDIT SILVER-WAYS C3: the day\'s Motherlodes are picked once - a realm with no ground keeps its day\'s mark of none, and ground stamped before the day afterwards changes nothing that day; picks are written only under the mark their own read made (mutants: no mark kept; the picks unguarded by the mark)', async () => {
+test('AUDIT SILVER-WAYS C3: the day\'s Motherlodes are picked once - a judge that answers none keeps its day\'s mark of none, and land it reads afterwards changes nothing that day; a day the judge does not answer keeps nothing and is asked again; picks are written only under the mark their own read made (mutants: no mark kept; an unanswered day kept; the picks unguarded by the mark)', async () => {
   clock(DAY0 * DAY + 60);
   const s = await lodeRig();
   const ann = await s.miner('Ann');
+  const lodeAsks = () => s.judge.asked.filter((ask) => ask.body.k === 'lodes').length;
+  // the judge down: nothing kept, and the clock asks again
+  const up = s.env.JUDGE;
+  s.env.JUDGE = fakeJudge(() => null, { down: true });
+  assert.deepEqual((await s.read(ann)).body.lodes, []);
+  assert.equal(s.raw.prepare('SELECT COUNT(*) AS n FROM motherlode_days').get().n, 0, 'no mark for a day the judge did not answer');
+  s.env.JUDGE = up;
   assert.deepEqual((await s.read(ann)).body.lodes, []);
   assert.deepEqual({ ...s.raw.prepare('SELECT day, picked FROM motherlode_days').get() }, { day: DAY0, picked: 0 }, 'the day picked: none');
-  s.confirm(6);
-  const db0 = s.env.DB, prepare0 = db0.prepare.bind(db0);
-  let scans = 0;
-  db0.prepare = (sql) => { if (/FROM world_witness/.test(sql)) scans++; return prepare0(sql); };
-  assert.deepEqual((await s.read(ann)).body.lodes, [], 'read once a day');
-  db0.prepare = prepare0;
-  assert.equal(scans, 0, 'the ground not read again');
-  // the next day reads the ground
+  s.rise(6);
+  const asked = lodeAsks();
+  assert.deepEqual((await s.read(ann)).body.lodes, [], 'picked once a day');
+  assert.equal(lodeAsks(), asked, 'the judge not asked again');
+  // the next day reads the land
   clock((DAY0 + 1) * DAY + 60);
   assert.equal((await s.read(ann)).body.lodes.length, 3);
   // two first reads racing the turn: another read's mark lands between this read's look and its batch - this read

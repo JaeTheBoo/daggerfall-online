@@ -96,6 +96,33 @@ test('levels: a torch that works a lever is on the server, and its press from th
   }
 });
 
+test('levels: the Benefactor\'s riddle answered in the Mantellan Crux opens the trap door far below it', { skip }, () => {
+  // block S0000001: the Benefactor (flat 32772, TEXT.RSC 5423) is a Direct relay whose answer sets off the trap door 14357
+  const CRUX = 'dungeon:m1001';
+  const client = dungeonLevel(files, CRUX);
+  const server = dungeonLevel(files, CRUX);
+  const benefactor = client.actions.objects.get('act:1:32772');
+  assert.equal(client.actions.nextOf(benefactor)?.key, 'act:1:14357');
+  const sent = [];
+  client.actions.onChanged = (records) => sent.push(...records);
+  let answer = null;
+  client.actions.onShowTextInput = (id, submit) => {
+    assert.equal(id, 5423);
+    answer = submit;
+  };
+  client.actions.receive(benefactor, 'Direct');
+  answer('nobody');
+  assert.deepEqual(sent, [], 'the press and a wrong answer change nothing');
+  answer('Benefactor');
+  assert.deepEqual(sent.map((r) => [r.key, r.state]), [['act:1:14357', 'forward']]);
+  // where a player stood at the Benefactor on live, 36 m from the trap door
+  const gate = (at) => new ActGate(server.actions).admit(sent, { at, sole: false, nowMs: 0 });
+  const { admitted, refused } = gate([-35.17, 32, 29.35]);
+  assert.deepEqual(refused, []);
+  assert.deepEqual(admitted, sent);
+  assert.ok(gate([-35.17, 32, 0]).refused[0].metres > 30, 'a body out of the Benefactor\'s reach still opens nothing');
+});
+
 test('levels: every acting flat and marker stands on the server, an enemy marker\'s excepted', { skip }, () => {
   let flats = 0;
   let markers = 0;

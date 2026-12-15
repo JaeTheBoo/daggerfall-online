@@ -8,6 +8,7 @@ import { GS_LED_MAX, GS_HIT_DMG_MAX, GS_STAND_BOSS_HP_MAX, GS_REV_RANK_MAX, read
 import { createGsTold, toldCause } from './gsToldHost.js';
 import { keepServedSwing, sendServedSwing, landServedBlow } from './gsBlowHost.js';
 import { servedRoll } from './gsFoesHost.js';
+import { tallySkill } from '../systems/skills.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { MOBILE_TEAMS } from '../characters/enemy/enemyTargets.js';
 import { setLedHost, setDungeonServed, ledPools, LED_NUMBERS, ledNumberOf, ledWatchNumberOf } from '../systems/ledDoor.js';
@@ -267,8 +268,10 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     },
     /**
      * The rules of a blow the server rolled at my player, in the shape a pool's own blow reads them: it connects
-     * unless the server found it out of reach, its roll is the server's with its riders, its weight is already on
-     * it, and its dodge is the server's to count. `roll` is that roll by its own name: no call of the formula.
+     * unless the server found it out of reach, its roll is the server's with its riders, and its weight is already
+     * on it. `roll` is that roll by its own name: no call of the formula. Its dodge is tallied as a dungeon's served
+     * blow tallies it: the home saves the server's count of a skill only while it holds every slot, and the tally
+     * then leaves the use to the server (skills.js tallySkill).
      */
     rulesOf: (harm) => ({
       blowConnects: () => !harm.far,
@@ -276,7 +279,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       roll: servedRoll(harm).calculateAttackDamage,
       partyHit: (dmg) => dmg,
       blowScaled: (_ai, dmg) => dmg,
-      tallySkill: () => {},
+      tallySkill,
     }),
   };
 

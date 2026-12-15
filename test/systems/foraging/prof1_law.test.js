@@ -12,10 +12,11 @@ import {
 } from '../../../src/net/professionLaw.js';
 import {
   NODE_COUNTS, NODE_TIER_WEIGHTS, HERB_TABLES, herbTier, material, WINTER_BARE, SPRING_BLOOM, AUTUMN_FRUIT, herbInSeason,
-  herbSeasonMult, herbPatch, herbPatches, drawTier, nodeKey, parseNodeKey, HERB_YIELD, FOOD_YIELD, MARCH_REGIONS, herbYield,
+  herbSeasonMult, herbPatch, herbPatches, nodeKey, parseNodeKey, HERB_YIELD, FOOD_YIELD, MARCH_REGIONS, herbYield,
   foodYield, wholeYield, basketFood, WITNESS, witnessedFact, factConfirmed, regionWritTable, courtWrits, daySeason, dayMonth,
   utcDayOfMs,
 } from '../../../src/net/nodeLaw.js';
+import { drawEntry } from '../../../src/net/commonDraws.js';
 import * as mapsFile from '../../../src/formats/mapsFile.js';
 import * as mapsTables from '../../../src/formats/mapsTables.js';
 import * as foragingLaw from '../../../src/systems/foraging/foragingLaw.js';
@@ -152,7 +153,8 @@ test('PROF1 law: how many nodes a pixel holds a day, by climate (PROF0 6); the t
     [[12, 8, 4, 3], [10, 6, 6, 4], [4, 4, 12, 5], [8, 8, 4, 3], [6, 10, 2, 0], [12, 10, 2, 0], [8, 8, 4, 3], [0, 6, 10, 5], [0, 6, 10, 5]]);   // PIN MOVED (BOULDERS, acct47): the boulders 1/2/3 -> 3/4/5, the Swamp and the Rainforest none still; (MORE-NODES, acct48): the trees, patches and veins doubled
   assert.equal(NODE_COUNTS[C.Ocean], undefined);
   assert.deepEqual(NODE_TIER_WEIGHTS, [40, 25, 15, 10, 6, 4]);
-  assert.deepEqual([0, 0.4999, 0.5, 0.8124, 0.8125, 0.9999].map((u) => drawTier(u, 3)), [1, 1, 2, 2, 3, 3], 'herbs: 40 : 25 : 15 renormalised (8 : 5 : 3)');
+  const oneATier = [1, 2, 3].map((tier) => ({ herb: tier, tier, weight: 1 }));
+  assert.deepEqual([0, 0.4999, 0.5, 0.8124, 0.8125, 0.9999].map((u) => drawEntry(oneATier, u, 0)?.tier), [1, 1, 2, 2, 3, 3], 'three tiers: 40 : 25 : 15 renormalised (8 : 5 : 3)');
   const id = nodeKey({ kind: 'herb', x: 412, y: 188, day: 20724, slot: 2 });
   assert.equal(id, 'herb:412:188:20724:2');
   assert.deepEqual(parseNodeKey(id), { kind: 'herb', x: 412, y: 188, day: 20724, slot: 2 });
@@ -160,7 +162,7 @@ test('PROF1 law: how many nodes a pixel holds a day, by climate (PROF0 6); the t
   assert.deepEqual(parseNodeKey('herb:1000:1:1:0'), { kind: 'herb', x: 1000, y: 1, day: 1, slot: 0 }, 'WW-C1: a province\'s pixel past the Bay\'s map is ground');
 });
 
-test('PROF1 law: a pixel\'s patches are the clock\'s - the same for every asker; held to tier 2 unconfirmed; a bare first draw draws again at that tier or below; a Seasonal Eye keeps it, off-season', () => {
+test('PROF1 law: a pixel\'s patches are the clock\'s - the same for every asker; tier 3 only in its herb\'s homes on read ground, held to tier 2 elsewhere; a bare first draw draws again at that tier or below; a Seasonal Eye keeps it, off-season', () => {
   const C = mapsFile.CLIMATES;
   const T = WINTER_DAY;   // winter on the shared clock - TIME1: the sky's, found rather than named by its date
   assert.equal(daySeason(T), SEASONS.Winter);
@@ -175,19 +177,23 @@ test('PROF1 law: a pixel\'s patches are the clock\'s - the same for every asker;
   // a game year is 7.5 real days on the sky (TIME1: 360 game days of thirty minutes), so a summer day is found by walking forward
   let S = T;
   while (daySeason(S) !== SEASONS.Summer) S++;
-  let rare = 0, unconfRare = 0, eyeOff = 0;
+  const DAGGERFALL = 17, ANTICLERE = 21;   // the Golden Poppy's home, and a region no rare herb calls home
+  let rare = 0, away = 0, unconfRare = 0, eyeOff = 0;
   for (let x = 0; x < 400; x++) {
     for (let slot = 0; slot < 4; slot++) {
-      const conf = herbPatch({ x, y: 7, day: S, slot, climate: C.Woodlands, confirmed: true });
-      const unconf = herbPatch({ x, y: 7, day: S, slot, climate: C.Woodlands, confirmed: false });
-      if (conf.tier === 3) rare++;
+      const conf = herbPatch({ x, y: 7, day: S, slot, climate: C.Woodlands, region: DAGGERFALL, confirmed: true });
+      const elsewhere = herbPatch({ x, y: 7, day: S, slot, climate: C.Woodlands, region: ANTICLERE, confirmed: true });
+      const unconf = herbPatch({ x, y: 7, day: S, slot, climate: C.Woodlands, region: DAGGERFALL, confirmed: false });
+      if (conf.tier === 3) { rare++; assert.equal(name(conf.herb), 'Golden Poppy'); }
+      if (elsewhere.tier === 3) away++;
       if (unconf.tier === 3) unconfRare++;
       const eye = herbPatch({ x, y: 7, day: T, slot, climate: C.Woodlands, confirmed: true, seasonalEye: true });
       if (eye.offSeason) { eyeOff++; assert.equal(herbInSeason(eye.herb, SEASONS.Winter), false); }
     }
   }
-  assert.ok(rare > 100 && rare < 400, `a rare patch about 3 in 16 (${rare} of 1600)`);
-  assert.equal(unconfRare, 0, 'an unconfirmed pixel never shows tier 3');
+  assert.ok(rare > 200 && rare < 340, `a rare patch about 1 in 6 in its home (${rare} of 1600)`);
+  assert.equal(away, 0, 'none away from its homes');
+  assert.equal(unconfRare, 0, 'an unread pixel never shows tier 3');
   assert.ok(eyeOff > 0, 'a Seasonal Eye sees the bare herbs');
   assert.equal(herbPatch({ x: 1, y: 1, day: T, slot: 0, climate: C.Ocean }), null);
   assert.deepEqual([dayMonth(T), daySeason(T)], [1, SEASONS.Winter]);
@@ -221,14 +227,16 @@ test('PROF1 law: the yields - an herb 1-3, the Basket by its block; the order ba
 test('PROF1 law: the witnessed pixel - three agreeing confirm, and the confirmed answer stands; two agreeing after it dispute it; unconfirmed, the most-given answer; a week\'s registration witnesses (SEAT0 3.2)', () => {
   assert.deepEqual(WITNESS, { ageS: 604800, confirm: 3, dispute: 2 });
   const r = (account, report, at) => ({ account, report, at });
-  assert.deepEqual(witnessedFact([]), { state: 'none', climate: null, region: null });
-  assert.deepEqual(witnessedFact([r('a', '231,21', 1), r('b', '230,21', 2), r('c', '230,21', 3)]), { state: 'unconfirmed', climate: 230, region: 21 });
-  assert.deepEqual(witnessedFact([r('a', '231,21', 1), r('b', '231,21', 2), r('c', '231,21', 3)]), { state: 'confirmed', climate: 231, region: 21 });
-  const disputed = witnessedFact([r('a', '231,21', 1), r('b', '231,21', 2), r('c', '231,21', 3), r('d', '230,21', 4), r('e', '230,21', 5)]);
+  /** A report of a climate and a region, as a kind's own parse reads it. @param {string} report */
+  const read = (report) => { const m = /^(\d{3}),(\d{1,2})$/.exec(report); return m ? { climate: Number(m[1]), region: Number(m[2]) } : null; };
+  assert.deepEqual(witnessedFact([], read), { state: 'none', climate: null, region: null });
+  assert.deepEqual(witnessedFact([r('a', '231,21', 1), r('b', '230,21', 2), r('c', '230,21', 3)], read), { state: 'unconfirmed', climate: 230, region: 21 });
+  assert.deepEqual(witnessedFact([r('a', '231,21', 1), r('b', '231,21', 2), r('c', '231,21', 3)], read), { state: 'confirmed', climate: 231, region: 21 });
+  const disputed = witnessedFact([r('a', '231,21', 1), r('b', '231,21', 2), r('c', '231,21', 3), r('d', '230,21', 4), r('e', '230,21', 5)], read);
   assert.deepEqual(disputed, { state: 'disputed', climate: 231, region: 21 });
   assert.equal(factConfirmed(disputed), true, 'a disputed pixel keeps its confirmed worth');
-  assert.deepEqual(witnessedFact([r('d', '230,21', 1), r('e', '230,21', 2), r('a', '231,21', 3), r('b', '231,21', 4), r('c', '231,21', 5)]).state, 'confirmed', 'two before three is no dispute - there was nothing to dispute');
-  assert.deepEqual(witnessedFact([r('a', 'nonsense', 1)]).state, 'none');
+  assert.deepEqual(witnessedFact([r('d', '230,21', 1), r('e', '230,21', 2), r('a', '231,21', 3), r('b', '231,21', 4), r('c', '231,21', 5)], read).state, 'confirmed', 'two before three is no dispute - there was nothing to dispute');
+  assert.deepEqual(witnessedFact([r('a', 'nonsense', 1)], read).state, 'none');
 });
 
 test('PROF1 law: Court writs - 6 x max(1, ceil(active / 100)) a region a day; the pay units x value x 1.2, the Renown 25 x tier x units / 10 (Appendix A: 30 Red Poppies, 72 Marks and 150 Renown); three an account a day, the Marks\' second faucet', () => {
@@ -241,19 +249,23 @@ test('PROF1 law: Court writs - 6 x max(1, ceil(active / 100)) a region a day; th
   for (const [t, [lo, hi]] of Object.entries(WRIT_UNITS)) assert.ok(lo % 10 === 0 && hi % 10 === 0 && lo >= 10 && hi <= 50 && lo <= hi, `tier ${t}`);
 });
 
-test('PROF1 law: a region\'s writs ask what its witnessed ground grows in the season - a confirmed pixel\'s whole table, an unconfirmed one\'s tiers 1-2; the day\'s first the highest tier; units in tens', () => {
+test('PROF1 law: a region\'s writs ask what its ground grows in the season - tiers 1-2 on any pixel, and its home\'s rare herb where the ground was read; the day\'s first the highest tier; units in tens', () => {
   const C = mapsFile.CLIMATES;
   const table = regionWritTable(21, [{ climate: C.Woodlands, confirmed: false }], SEASONS.Summer);
   const herbsOf = (t) => t.filter((m) => /^p[12]:/.test(m.material));   // PROF2: the ground's metal and stone beside them (prof2_law)
   assert.deepEqual(herbsOf(table).map((m) => name(m.material.split(':')[1] * 1)).sort(), ['Clover', 'Green Leaves', 'Red Berries', 'Red Flowers', 'Red Poppy', 'Red Rose', 'Yellow Berries', 'Yellow Flowers', 'Yellow Rose']);
-  const confirmed = regionWritTable(21, [{ climate: C.Woodlands, confirmed: true }], SEASONS.Summer);
-  assert.ok(confirmed.some((m) => m.tier === 3), 'the rare poppies once the ground is confirmed');
+  const DAGGERFALL = 17;
+  const confirmed = regionWritTable(DAGGERFALL, [{ climate: C.Woodlands, confirmed: true }], SEASONS.Summer);
+  assert.deepEqual(herbsOf(confirmed).filter((m) => m.tier === 3).map((m) => name(m.material.split(':')[1] * 1)), ['Golden Poppy'], 'its home\'s rare poppy once the ground is read');
+  assert.ok(herbsOf(regionWritTable(DAGGERFALL, [{ climate: C.Woodlands, confirmed: false }], SEASONS.Summer)).every((m) => m.tier <= 2), 'at home on unread ground, none');
+  assert.ok(herbsOf(regionWritTable(21, [{ climate: C.Woodlands, confirmed: true }], SEASONS.Summer)).every((m) => m.tier <= 2), 'away from its homes, none');
   assert.deepEqual(herbsOf(regionWritTable(21, [{ climate: C.Woodlands, confirmed: true }], SEASONS.Winter)).map((m) => m.material), ['p1:18', 'p1:9'], 'winter: Clover and Green Leaves');
   assert.deepEqual(regionWritTable(21, [], SEASONS.Summer), []);
   assert.deepEqual(courtWrits(20000, 21, 6, []), []);
-  const writs = courtWrits(20000, 21, 12, herbsOf(confirmed));
+  const writs = courtWrits(20000, DAGGERFALL, 12, herbsOf(confirmed));
   assert.equal(writs.length, 12);
   assert.equal(writs[0].tier, 3, 'the day\'s first: the highest the herbs reach');
+  for (let day = 20001; day < 20031; day++) assert.equal(courtWrits(day, DAGGERFALL, 4, herbsOf(confirmed))[0].tier, 3, `day ${day}'s first`);
   for (const w of writs) {
     const m = confirmed.find((x) => x.material === w.material);
     assert.ok(m && m.tier === w.tier);
@@ -262,5 +274,5 @@ test('PROF1 law: a region\'s writs ask what its witnessed ground grows in the se
     assert.equal(w.pay, writPay(w.units, m.value));
     assert.ok(Number.isInteger(w.pay) && Number.isInteger(w.renown));
   }
-  assert.deepEqual(courtWrits(20000, 21, 12, herbsOf(confirmed)), writs, 'a pure function of the day, the region and the count');
+  assert.deepEqual(courtWrits(20000, DAGGERFALL, 12, herbsOf(confirmed)), writs, 'a pure function of the day, the region and the count');
 });

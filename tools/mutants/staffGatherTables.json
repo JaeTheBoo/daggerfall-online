@@ -1,0 +1,1255 @@
+[
+  {
+    "name": "STAFF-GATHER-TABLES-the-save-a-manager-s",
+    "file": "server-account/src/staffAccess.js",
+    "old": "'/v1/staff/gather-tables/save': 'gather-tables',",
+    "new": "'/v1/staff/gather-tables/save': 'reports',",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A save needs the gather-tables grant."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-read-a-manager-s",
+    "file": "server-account/src/staffAccess.js",
+    "old": "'/v1/staff/gather-tables': 'gather-tables',",
+    "new": "'/v1/staff/gather-tables': 'metrics',",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A read needs the gather-tables grant."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-note-unasked",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "  if (!note || note.length > GATHER_NOTE_MOST) return { error: 'staff-note' };",
+    "new": "  if (note.length > GATHER_NOTE_MOST) return { error: 'staff-note' };",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A save needs a note."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-note-unbounded",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "if (!note || note.length > GATHER_NOTE_MOST) return",
+    "new": "if (!note) return",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A note is at most 200 characters."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-note-untrimmed",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "typeof body.note === 'string' ? body.note.trim() : ''",
+    "new": "typeof body.note === 'string' ? body.note : ''",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A note of spaces is no note."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-same-unasked",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "if (JSON.stringify(tables) === JSON.stringify(newest",
+    "new": "if (false && JSON.stringify(tables) === JSON.stringify(newest",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A save that changes nothing makes no version."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-same-against-the-code-s",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "JSON.stringify(newest?.tables ?? REGIONAL_DEFAULTS)) return",
+    "new": "JSON.stringify(REGIONAL_DEFAULTS)) return",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A save the newest version holds already is refused."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-save-unwritten",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "  await audit('gather-tables-save', null, { v: saved.v, from: saved.from, note }).run();\n",
+    "new": "",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A save is written in the audit log."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-every-read-written",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "audit('gather-tables-read', null, null, { onceIn: READ_ROW_S })",
+    "new": "audit('gather-tables-read', null, null, {})",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A read is written once in ten minutes."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-log-unnamed",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "savedBy: displayName(row) || String(row.saved_by),",
+    "new": "savedBy: String(row.saved_by),",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The log names who saved each version."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-log-long",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "db.prepare(LOG_SQL).bind(GATHER_LOG_MOST)",
+    "new": "db.prepare(LOG_SQL).bind(GATHER_LOG_MOST + 5)",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The log lists the newest hundred."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-log-oldest-first",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "ORDER BY g.version DESC LIMIT ?1",
+    "new": "ORDER BY g.version LIMIT ?1",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The log lists the newest first."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-latest-unchecked",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "    if (tables) return { v: Number(row.version), tables };",
+    "new": "    return { v: Number(row.version), tables };",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "An edit starts only from tables the code takes."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-in-force-the-newest-saved",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "inForce: versionInForce(versions, nowMs)?.v ?? null,",
+    "new": "inForce: versions.at(-1)?.v ?? null,",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The version named in force is the one the game draws by now."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-version-unchecked",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "accepted: accepted !== null",
+    "new": "accepted: true",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A version the code no longer takes says so."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-version-nought",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "!Number.isSafeInteger(v) || v < 1",
+    "new": "!Number.isSafeInteger(v)",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A version number is 1 or more."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-choices-unasked",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "      if (takes({ kind, material })) materials.push(choice(material, kind));\n",
+    "new": "      materials.push(choice(material, kind));\n",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The tab offers only what the bounds take."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-start-number-lost",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "? resource.started : chanceOfPercent(resource.chance)",
+    "new": "? chanceOfPercent(resource.chance) : chanceOfPercent(resource.chance)",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A field left as it was keeps its exact number."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-percent-past-100",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "percent <= 100 ? percent / 100 : null",
+    "new": "percent / 100",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A percent is at most 100."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-percent-under-nought",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "return /^\\d+(\\.\\d+)?$/.test(trimmed) ? Number(trimmed) : null;",
+    "new": "return /^-?\\d+(\\.\\d+)?$/.test(trimmed) ? Number(trimmed) : null;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A percent is no less than 0."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-surveyor-past-the-most",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "surveyor <= surveyorMost))",
+    "new": "surveyor <= surveyorMost + 1))",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The Surveyor's raise is at most the service's most."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-chance-change-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (old.chance !== resource.chance) changed.push(",
+    "new": "if (false) changed.push(",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A resource's chance changed is said."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-taking-out-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "    for (const [key, resource] of was) if (!now.has(key)) lines.push(`${where(resource)}: taken out.`);\n",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A resource taken out of a region is said."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-climate-taken-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "const taken = before.filter((item) => !after.includes(item))",
+    "new": "const taken = [].filter((item) => !after.includes(item))",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A climate taken from a resource is said."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-waiting-version-earlier",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "entry.from > nowMs ? 'waiting' : 'earlier'",
+    "new": "'earlier'",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A version not yet in force waits."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-version-in-force-unmarked",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "entry.v === inForce ? 'in-force' : ",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The version in force is marked."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-waiting-version-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": ".filter((entry) => entry.from > read.nowMs)",
+    "new": ".filter(() => false)",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "What is in force says the version that waits."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-bay-s-edge",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "region >= BAY_REGION_COUNT ?",
+    "new": "region > BAY_REGION_COUNT ?",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The first region past the Bay says so."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-the-sea-offered",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": ".filter(([name]) => name !== 'Ocean')",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A node never stands at sea."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-an-edit-shares-the-start-s-lists",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "started, climates: [...resource.climates] };",
+    "new": "started, climates: resource.climates };",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "An edit never changes the tables it started from."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-save-shares-the-edit-s-lists",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "chance: draftChance(resource), climates: [...resource.climates] };",
+    "new": "chance: draftChance(resource), climates: resource.climates };",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The tables a save sends keep their own lists."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-an-empty-region-saved",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "    if (!home.resources.length) continue;\n",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region that holds nothing is left out of a save."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-region-s-fault-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (resources.some((resource) => resource.chance === null)) faults.push(",
+    "new": "if (false) faults.push(",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region's chance that is no percent is a fault."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-main-source-at-any-chance",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "chance >= (mainChances[/** @type {number} */ (resource.tier)] ?? Infinity)",
+    "new": "chance >= 0",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Main source is marked only at its tier's full chance or more."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-save-held-to-the-usual-cap",
+    "file": "server-account/src/index.js",
+    "old": "STAFF_BODY_MAX[/** @type {keyof typeof STAFF_BODY_MAX} */ (path)] ?? MAX_BODY_BYTES",
+    "new": "MAX_BODY_BYTES",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A Gathering save carries whole tables, past the usual cap."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-every-door-past-the-cap",
+    "file": "server-account/src/index.js",
+    "old": "(path)] ?? MAX_BODY_BYTES",
+    "new": "(path)] ?? 512 * 1024",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "Every other staff door keeps the usual cap."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-climates-any",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": ".filter((climate) => held.every((resource) => resource.climates.includes(climate)))",
+    "new": ".filter((climate) => held.some((resource) => resource.climates.includes(climate)))",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The climates the panel shows are the ones every region that holds it grows it on."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-climates-said-alike",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "climatesAlike: held.every((resource) => resource.climates.length === climates.length),",
+    "new": "climatesAlike: true,",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Regions that grow it on different climates are said to differ."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-chances-uncounted",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "(chances.get(resource.chance) ?? 0) + 1",
+    "new": "1",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Each chance says how many regions hold it at that chance."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-every-resource-changed",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (resourceKey(resource) !== key) return resource;",
+    "new": "if (false) return resource;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "An edit across every region changes the one resource and no other."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-chance-shares-lists",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "chance: chanceText.trim(), climates: [...resource.climates] }));",
+    "new": "chance: chanceText.trim() }));",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The new edit holds its own climate lists, never the old edit's."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-chance-unchecked",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (chanceOfPercent(chanceText) === null) return { fault: PERCENT_FAULT };\n  return changedAcross",
+    "new": "return changedAcross",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A chance that is no percent is refused before it reaches every region."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-scale-of-nothing",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "!String(factorText ?? '').trim() || !Number.isFinite(factor)",
+    "new": "!Number.isFinite(factor)",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "An empty scale field is no scale, not x0."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-negative-scale",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "factor < 0)",
+    "new": "factor < -Infinity)",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A scale below 0 is refused."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-scale-on-a-typo",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (chances.includes(null)) return",
+    "new": "if (false) return",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region with a chance that is no percent stops the scale."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-scale-past-100",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "* factor > 1).length;",
+    "new": "* factor > Infinity).length;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A scale that puts a region past 100% is refused."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-scale-saved-as-its-text",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "chance: percentText(scaled), started: scaled,",
+    "new": "chance: percentText(scaled), started: null,",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A scaled chance is saved as its exact number, not its rounded text."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-climates-share-a-list",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "({ ...resource, climates: [...climates] })",
+    "new": "({ ...resource, climates })",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Each region gets its own copy of the panel's climates."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-added-where-held",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (home.resources.some((resource) => resourceKey(resource) === choice.key)) return home;",
+    "new": "if (false) return home;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region that holds it already keeps its own, never a second."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-added-sharing-a-list",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "chance: chanceText.trim(), climates: [...climates] }] };",
+    "new": "chance: chanceText.trim(), climates }] };",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Each region added to gets its own climate list."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-added-unchecked",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (chanceOfPercent(chanceText) === null) return { fault: PERCENT_FAULT };\n  let count = 0;",
+    "new": "let count = 0;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Add where missing refuses a chance that is no percent."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-taken-out-uncounted",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "count += home.resources.length - kept.length;",
+    "new": "count += 0;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Take out everywhere says how many regions it changed."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-taken-out-of-everything",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "home.resources.filter((resource) => resourceKey(resource) !== key);",
+    "new": "home.resources.filter(() => false);",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "Take out everywhere takes out the one resource and no other."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-done-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "(count ? `${done} ${regionsWords(count)}. Save to keep it.` : none)",
+    "new": "none",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The status says what an edit across every region did."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-holders-of-every-resource",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "home.resources.filter((resource) => resourceKey(resource) === key).map((resource) => ({ region: home.region, resource }))",
+    "new": "home.resources.map((resource) => ({ region: home.region, resource }))",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A bubble is a region that holds the resource picked, and no other."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-holder-s-climates-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "const climates = resource.climates.length ? resource.climates.map(climateWords).join(', ') : 'none';",
+    "new": "const climates = 'none';",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region's bubble names the climates it grows the resource on there."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-holder-s-chance-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "Chance: ${chance === null ? 'not a percent yet' : chanceWords(chance)}.",
+    "new": "Chance: ${chanceWords(chance ?? 0)}.",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region's bubble says its chance, and a field that is no percent as such."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-holder-s-name-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "return { region, name: regionWords(region), hint:",
+    "new": "return { region, name: String(region), hint:",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region's bubble names the region."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-the-newest-taken-as-in-force",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "if (read.latest?.v === read.inForce) return { tables: read.latest.tables };",
+    "new": "if (read.latest) return { tables: read.latest.tables };",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A newest version that only waits is not the one in force: the map asks for the one that is."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-the-code-s-own-unread",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "if (read.inForce === null) return { tables: read.defaults };\n",
+    "new": "",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "With no saved version in force the map lists the code's own tables."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-an-edit-chance-as-its-text",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "chance: draftChance(resource),",
+    "new": "chance: Number(resource.chance),",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "An edit's chance is its field's percent, exact where untouched, none where it is no percent."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-an-edit-s-climates-shared",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "climates: [...resource.climates],",
+    "new": "climates: resource.climates,",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The map never holds the edit's own climate lists."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-rows-in-list-order",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "rows.filter((row) => row.kind === kind).sort(drawOrder)",
+    "new": "rows.filter((row) => row.kind === kind)",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A table lists the highest tier first, as a node draws them."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-main-source-unmarked",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "mainSource: isMainSource({ kind: resource.kind, tier: tier ?? undefined }, resource.chance, mainChances),",
+    "new": "mainSource: false,",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "An ore at its tier's full chance is marked Main source."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-no-percent-said-as-never",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "resource.chance === null ? 'Not a percent yet' : chanceWords(resource.chance)",
+    "new": "chanceWords(resource.chance ?? 0)",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A field that is no percent yet is said so, not as never."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-an-unknown-material-unnamed",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "name: choice?.name ?? resourceKey(resource),",
+    "new": "name: choice?.name ?? '',",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A material the choices lack is still named, by its key."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-the-bay-grid-without-its-size",
+    "file": "staff/app/regionMap.js",
+    "old": "? { w: land.w, h: land.h, regionOf: land.regions.regionOf }",
+    "new": "? { regionOf: land.regions.regionOf }",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The Bay's grid carries its width, or a click on the Bay finds nothing."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-the-bay-read-as-provinces",
+    "file": "staff/app/regionMap.js",
+    "old": "  if (inBay(x, y)) {\n    // BAY-OWN",
+    "new": "  if (false) {\n    // BAY-OWN",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A pixel on the Bay is read from the Bay's own data."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-the-sea-given-a-region",
+    "file": "staff/app/regionMap.js",
+    "old": "return region === NO_REGION ? -1 : region;",
+    "new": "return region;",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The Bay's sea is no region."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-province-cell-on-the-bay",
+    "file": "staff/app/regionMap.js",
+    "old": "      if (inBay(x, y)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The provinces' grid leaves the Bay's own map to the Bay's data."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-province-lit-on-the-bay-grid",
+    "file": "staff/app/regionMap.js",
+    "old": "if (region >= 0 && region < BAY_REGION_COUNT) {",
+    "new": "if (region >= 0) {",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A province is lit on the provinces' grid, over the whole picture."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-every-cell-lit",
+    "file": "staff/app/regionMap.js",
+    "old": "    if (cell === region) image.data.set(rgba, index * 4);",
+    "new": "    image.data.set(rgba, index * 4);",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "Only the region's own cells are lit."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-light-of-nothing",
+    "file": "staff/app/regionMap.js",
+    "old": "  if (!grid.regions.includes(region)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A region the grid does not hold is no picture."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-the-bay-s-sea-given-a-region",
+    "file": "staff/app/bayLand.js",
+    "old": "const region = isLand(x, y) ? regionAt(x, y) : -1;",
+    "new": "const region = regionAt(x, y);",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The Bay's region grid gives the sea no region."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-label-off-by-one",
+    "file": "staff/app/regionMap.js",
+    "old": "if (region >= 0 && region < BAY_REGION_COUNT) return REGION_NAMES[region] ?? '';",
+    "new": "if (region >= 0 && region < BAY_REGION_COUNT) return REGION_NAMES[region + 1] ?? '';",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A Bay region's label is its own name."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-province-label-by-its-key",
+    "file": "staff/app/regionMap.js",
+    "old": "return province ? (provinceByKey(province)?.name ?? '') : '';",
+    "new": "return province ?? '';",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A province's label is the name the map writes, not its key."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-label-for-no-region",
+    "file": "staff/app/regionMap.js",
+    "old": "if (region >= 0 && region < BAY_REGION_COUNT) return REGION_NAMES[region] ?? '';",
+    "new": "if (region < BAY_REGION_COUNT) return REGION_NAMES[Math.max(region, 0)] ?? '';",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "No region has no label."
+  },
+  {
+    "name": "COMMON-DRAWS-gold-at-its-whole-weight",
+    "file": "src/net/commonNodes.js",
+    "old": "commonMaterial(material, SURFACE_WEIGHT_SCALE[material] ?? 1)",
+    "new": "commonMaterial(material, 1)",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A surface vein draws Gold at half its tier weight."
+  },
+  {
+    "name": "COMMON-DRAWS-a-tier-not-split",
+    "file": "src/net/commonDraws.js",
+    "old": "weight: (tierWeight(tier) * weightSum(ofTier)) / ofTier.length",
+    "new": "weight: tierWeight(tier) * weightSum(ofTier)",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A tier's weight is split among its materials."
+  },
+  {
+    "name": "COMMON-DRAWS-no-pine-first",
+    "file": "src/net/commonDraws.js",
+    "old": "  if (!needsPine(entries)) return drawn;\n",
+    "new": "",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A forest with no tier 1 wood stands Pine first."
+  },
+  {
+    "name": "COMMON-DRAWS-pine-leaves-the-whole",
+    "file": "src/net/commonDraws.js",
+    "old": "share: draw.share * (1 - PINE_SHARE)",
+    "new": "share: draw.share",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "The forest's own woods share what Pine leaves."
+  },
+  {
+    "name": "COMMON-DRAWS-tiers-even",
+    "file": "src/net/commonDraws.js",
+    "old": "    if (at < tier.weight) {",
+    "new": "    if (at < weightSum(tiers) / tiers.length) {",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A tier draws by its weight."
+  },
+  {
+    "name": "COMMON-DRAWS-lowest-tier-first",
+    "file": "src/net/commonDraws.js",
+    "old": "const highestTierFirst = (first, second) => second.tier - first.tier;",
+    "new": "const highestTierFirst = (first, second) => first.tier - second.tier;",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "The shares list the highest tier first."
+  },
+  {
+    "name": "GATHER-PROVINCE-CLIMATES-a-neighbour-s-zones",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "BIOMES.filter((zone) => zone.province === province)",
+    "new": "BIOMES.filter((zone) => zone.province !== province)",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A province's climates are its own zones'."
+  },
+  {
+    "name": "GATHER-PROVINCE-CLIMATES-unsorted",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "climatesOf(province).sort((first, second) => first - second)",
+    "new": "climatesOf(province)",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A province's climates are in climate order."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-bay-climates-the-wrong-column",
+    "file": "staff/app/bayLand.js",
+    "old": "climatesOf[region].add(climate.getValue(x + 1, y));",
+    "new": "climatesOf[region].add(climate.getValue(x, y));",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "CLIMATE.PAK is read one column on, as MapsFile reads it."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-bay-region-s-climates-the-service-s",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "  if (region < BAY_REGION_COUNT) return bayClimates?.[region] ?? null;",
+    "new": "  if (region < BAY_REGION_COUNT) return provinceClimates?.[region] ?? null;",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A Bay region's climates are the Bay's files'."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-common-draw-once-a-climate",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "      const row = rows.get(key) ?? { name: draw.name, tier: draw.tier, shares: [] };",
+    "new": "      const row = { name: draw.name, tier: draw.tier, shares: [] };",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A draw on two climates is one row with both shares."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-share-decimals",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "const SHARE_DECIMALS = 1;",
+    "new": "const SHARE_DECIMALS = 3;",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A share is written to one decimal."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-common-rows-unsorted",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "shares: row.shares.join(', ') })).sort(drawOrder);",
+    "new": "shares: row.shares.join(', ') }));",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The common rows list the highest tier first."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-herb-at-two-tiers-one-row",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "      const key = `${draw.material ?? `herb ${draw.herb}`} tier ${draw.tier}`;",
+    "new": "      const key = draw.material ?? `herb ${draw.herb}`;",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A herb's tier is its climate's, so each tier is its own row."
+  },
+  {
+    "name": "COMMON-DRAWS-picked-evenly",
+    "file": "src/net/commonDraws.js",
+    "old": "    if (at < entry.weight) return entry;\n    at -= entry.weight;\n",
+    "new": "    if (at < weightSum(entries) / entries.length) return entry;\n    at -= weightSum(entries) / entries.length;\n",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "An entry is picked by its weight."
+  },
+  {
+    "name": "COMMON-DRAWS-staff-tables-unread",
+    "file": "src/net/nodeLaw.js",
+    "old": "(tables.common ?? COMMON_DEFAULTS)[kind][climate]",
+    "new": "COMMON_DEFAULTS[kind][climate]",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A roll draws by the common tables in force."
+  },
+  {
+    "name": "COMMON-TABLES-staff-tables-dropped",
+    "file": "src/net/regionalNodes.js",
+    "old": "const common = saved.common === undefined ? COMMON_DEFAULTS : commonTablesOf(saved.common);",
+    "new": "const common = COMMON_DEFAULTS;",
+    "tests": [
+      "test/net/commondraws.test.js",
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The tables in force carry the common tables staff saved, checked."
+  },
+  {
+    "name": "COMMON-TABLES-a-weight-of-nought",
+    "file": "src/net/commonNodes.js",
+    "old": "typeof weight === 'number' && weight > 0 && ",
+    "new": "typeof weight === 'number' && weight >= 0 && ",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A weight is above 0."
+  },
+  {
+    "name": "COMMON-TABLES-a-weight-past-the-most",
+    "file": "src/net/commonNodes.js",
+    "old": " && weight <= COMMON_WEIGHT_MOST;",
+    "new": ";",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A weight is at most COMMON_WEIGHT_MOST."
+  },
+  {
+    "name": "COMMON-TABLES-a-herb-at-the-rare-tier",
+    "file": "src/net/commonNodes.js",
+    "old": "saved.tier <= BASE_HERB_TIERS;",
+    "new": "saved.tier <= 3;",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A common herb grows at a base tier: the third is the home herbs'."
+  },
+  {
+    "name": "COMMON-TABLES-a-rare-ore",
+    "file": "src/net/commonNodes.js",
+    "old": "tier >= 1 && tier <= COMMON_TIER_MOST ?",
+    "new": "tier >= 1 ?",
+    "tests": [
+      "test/net/commondraws.test.js",
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "Ores past tier 4 are a region's alone."
+  },
+  {
+    "name": "COMMON-TABLES-a-climate-more",
+    "file": "src/net/commonNodes.js",
+    "old": "Object.keys(saved).length !== climates.length || ",
+    "new": "",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A kind holds the climates the code's own do, and no other: no trees in the Desert."
+  },
+  {
+    "name": "COMMON-TABLES-an-empty-table",
+    "file": "src/net/commonNodes.js",
+    "old": "!entries.length || ",
+    "new": "",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A climate's table keeps an entry at least."
+  },
+  {
+    "name": "COMMON-TABLES-an-entry-twice",
+    "file": "src/net/commonNodes.js",
+    "old": " || new Set(entries.map(entryKey)).size !== entries.length",
+    "new": "",
+    "tests": [
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A table holds an entry once."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-common-choices-unasked",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "      if (commonTakes(kind, material)) commonMaterials.push(choice(material, kind));\n",
+    "new": "      commonMaterials.push(choice(material, kind));\n",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "The tab offers a common table only what its bounds take."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-version-as-saved",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "tables: accepted ?? saved",
+    "new": "tables: saved",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A version saved with no common tables shows the code's own, which it holds."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-common-kept-empty",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "      if (!entries.length) faults.push(`${commonWords(kind, table.climate)}: keep one at least.`);\n",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The page says a common table keeps an entry at least."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-common-weight-unchecked",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "if (entries.some((entry) => entry.weight === null)) faults.push(",
+    "new": "if (false) faults.push(",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The page says a weight field holds no weight."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-herb-tier-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "        if (kind === 'herb' && old.tier !== entry.tier) changed.push(`tier ${old.tier} to ${entry.tier}`);\n",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A herb moved to another tier is a change."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-common-draft-unweighed",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "            .filter((/** @type {any} */ entry) => entry.weight !== null),\n",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js",
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "The shares an edit shows leave out an entry with no weight yet."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-common-choices-any-kind",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "    .filter((choice) => choice.kind === kind)\n",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A tree table offers logs, a vein table ores."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-common-any-kind",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "Object.entries(common?.[kind] ?? {})",
+    "new": "Object.entries(common?.vein ?? {})",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "Each kind lists its own common draws."
+  },
+  {
+    "name": "COMMON-ACROSS-weight-unchecked",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "  if (weightOfText(weightField) === null) return { fault: WEIGHT_FAULT };\n  return changedAcross(",
+    "new": "  return changedAcross(",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A weight set in every climate is one a table may hold."
+  },
+  {
+    "name": "COMMON-ACROSS-scale-by-nought",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "factor <= 0) return { fault: 'Scale by a number above 0.' }",
+    "new": "factor < 0) return { fault: 'Scale by a number above 0.' }",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A scale of 0 would leave a weight of 0."
+  },
+  {
+    "name": "COMMON-ACROSS-scale-past-the-most",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "weight) * factor > COMMON_WEIGHT_MOST).length;",
+    "new": "weight) * factor > Infinity).length;",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A scale stops at the most weight."
+  },
+  {
+    "name": "COMMON-ACROSS-scale-inexact",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "return { ...entry, weight: weightText(scaled), started: scaled };",
+    "new": "return { ...entry, weight: weightText(scaled) };",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A scaled weight is saved exact, not as its field rounds it."
+  },
+  {
+    "name": "COMMON-ACROSS-scale-over-no-number",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "if (weights.includes(null)) return",
+    "new": "if (false) return",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A climate whose weight is no number is fixed before a scale."
+  },
+  {
+    "name": "COMMON-ACROSS-tier-past-the-base",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "  if (!Number.isInteger(tier) || tier < 1 || tier > BASE_HERB_TIERS) return",
+    "new": "  if (!Number.isInteger(tier) || tier < 1) return",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A common herb grows at a base tier."
+  },
+  {
+    "name": "COMMON-ACROSS-add-herb-tier-unchecked",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "if (choice.kind === 'herb' && (!Number.isInteger(tier) || tier < 1 || tier > BASE_HERB_TIERS)) return",
+    "new": "if (false) return",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A herb added everywhere grows at a base tier."
+  },
+  {
+    "name": "COMMON-ACROSS-add-where-held",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "    if (table.entries.some((/** @type {any} */ entry) => entryKey(entry) === choice.key)) return table;\n",
+    "new": "",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "Add where missing leaves a climate that holds it as it was."
+  },
+  {
+    "name": "COMMON-ACROSS-add-material-at-the-herb-tier",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "tier: choice.kind === 'herb' ? tier : choice.tier",
+    "new": "tier: tier",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A material added everywhere stands at its own tier."
+  },
+  {
+    "name": "COMMON-ACROSS-add-weight-ignored",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": ", weight: weightField.trim() };",
+    "new": " };",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "An entry added everywhere stands at the weight given."
+  },
+  {
+    "name": "COMMON-ACROSS-take-the-only-one",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "    if (!left.length) {\n      kept.push(table.climate);\n      return table;\n    }\n",
+    "new": "",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A table keeps its only entry."
+  },
+  {
+    "name": "COMMON-ACROSS-other-kinds-dropped",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "return { draft: { ...draft, common: { ...draft.common, [kind]: tables } }, count };",
+    "new": "return { draft: { ...draft, common: { [kind]: tables } }, count };",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A change to one kind keeps the edit's other kinds."
+  },
+  {
+    "name": "COMMON-ACROSS-start-changed",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "(entryKey(entry) === key ? change(entry) : entry)",
+    "new": "(entryKey(entry) === key ? Object.assign(entry, change(entry)) : entry)",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A change answers a new edit and leaves the one it was handed as it was."
+  },
+  {
+    "name": "COMMON-ACROSS-tiers-unsaid",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "const tiers = across.tiers.length ? ",
+    "new": "const tiers = false ? ",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "The panel says a herb's tiers."
+  },
+  {
+    "name": "COMMON-ACROSS-share-unsaid",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "const share = sharesByKey(kind, weighed[climate] ?? []).get(key);",
+    "new": "const share = undefined;",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "A climate's hint says the entry's share there."
+  },
+  {
+    "name": "COMMON-ACROSS-kept-unsaid",
+    "file": "staff/app/gatherCommonAcrossModel.js",
+    "old": "return kept.length ? ",
+    "new": "return false ? ",
+    "tests": [
+      "test/staff/gathercommonacross.test.js"
+    ],
+    "why": "Take out everywhere says where it kept the entry."
+  }
+]

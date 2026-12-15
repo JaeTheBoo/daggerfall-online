@@ -358,9 +358,9 @@ test('18: playerAttackOptions carries the swing mods a bow release also gets', (
   const weapon = { templateIndex: WEAPONS.Short_Bow, material: 0 };
   const rolls = () => 0;
   assert.deepEqual(playerAttackOptions(weapon, 'StrikeDown', 7, rolls),
-    { weapon, damageMod: 4, toHitMod: -10, backstabChance: 7, rolls });
+    { weapon, damageMod: 4, toHitMod: -10, backstabSkill: 7, rolls });
   assert.deepEqual(playerAttackOptions(weapon, 'Idle'),
-    { weapon, damageMod: 0, toHitMod: 0, backstabChance: 0, rolls: Math.random });
+    { weapon, damageMod: 0, toHitMod: 0, backstabSkill: 0, rolls: Math.random });
   // through the formula: the bag is worth exactly the swing damage mod
   const player = { isPlayer: true, level: 10, skills: 50, stats: STATS };
   const foe = { isPlayer: false, careerIndex: 3, affinity: 'Animal', armor: 0, skills: 0, stats: STATS };
@@ -383,13 +383,13 @@ test('THE BACKSTAB IS INSIDE THE HIT: a miss draws no roll and says nothing', ()
   const weapon = { templateIndex: WEAPONS.Short_Bow, material: 0 };
   // the to-hit chance is CLAMPED to 3..97 (FormulaHelper.cs's own
   // floor), so a miss is forced by the ROLL, not by the modifier: 0.99
-  // fails a 97 and still passes a backstabChance of 100, which is
+  // fails a 97 and still passes a backstabSkill of 100, which is
   // exactly the discriminator this needs.
   for (const [label, w] of [['a weapon', weapon], ['hand to hand', null]]) {
     const said = [];
     let draws = 0;
     const miss = calculateAttackDamage(player, foe,
-      { weapon: w, toHitMod: -100000, backstabChance: 100,
+      { weapon: w, toHitMod: -100000, backstabSkill: 100,
         rolls: () => { draws++; return 0.99; }, say: (m) => said.push(m) });
     assert.equal(miss, 0, `${label}: a miss does no damage`);
     assert.deepEqual(said, [], `${label}: and says NOTHING - no backstab line on a miss`);
@@ -398,7 +398,7 @@ test('THE BACKSTAB IS INSIDE THE HIT: a miss draws no roll and says nothing', ()
     const said2 = [];
     let draws2 = 0;
     const hit = calculateAttackDamage(player, foe,
-      { weapon: w, toHitMod: 100000, backstabChance: 100,
+      { weapon: w, toHitMod: 100000, backstabSkill: 100,
         rolls: () => { draws2++; return 0.5; }, say: (m) => said2.push(m) });
     assert.ok(hit > 0, `${label}: the hit lands`);
     assert.deepEqual(said2, ['Successful backstab!'], `${label}: and announces the backstab (Internal_Strings.csv:57)`);

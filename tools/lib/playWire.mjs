@@ -5,7 +5,8 @@
 // (scenes/realmHomeHost.js). Each act it sends goes on its journal with the frame's kind, the answer and the time
 // the answer took. The journal never holds a key, a token, a secret or a password (journalSafe).
 import { OnlineSession } from '../../src/net/online.js';
-import { accountTokenMinter, SESSION_KEY, SERVICE_KEY } from '../../src/net/accountClient.js';
+import { accountTokenMinter, register, SESSION_KEY, SERVICE_KEY } from '../../src/net/accountClient.js';
+import { ACCEPTED } from '../../src/net/legalLaw.js';
 import { reconnectWave } from '../../src/net/reconnectWave.js';
 import { realmIo, realmCreate, createRealmSession } from '../../src/systems/realmSaves.js';
 import { openHomeBoot } from '../../src/systems/realmHome.js';
@@ -24,6 +25,8 @@ export const BOT_NAME_PREFIX = 'Playbot';
 /** A bot's character's name: the prefix, its number and its persona's letter. @param {number} n @param {string} persona */
 export const botName = (n, persona) => `${BOT_NAME_PREFIX} ${persona.slice(0, 1).toUpperCase()}${n}`;
 const LOOK = Object.freeze({ race: 'Breton', gender: 'female', faceIndex: 1, items: [] });
+/** A named bot's password: bots play only a local stack or a beta, never a realm's players' accounts. */
+const BOT_PASSWORD = 'a long play-bot password';
 
 /** A piece as one short line: what a forger changes, for the journal and the cheats' checks. @param {any} it */
 export const pieceLine = (it) =>
@@ -42,6 +45,7 @@ export class WireChar {
     this.journal = journal;
     this.RelayWS = RelayWS;
     this.way = accountWay(targets.accounts, { ip, key });
+    this.tag = tag;
     this.rid = `pplay${n.toString(36).padStart(5, '0')}${tag}`;
     this.rsecret = `playsecret${n.toString(36)}x${tag}`.padEnd(24, 'q');
     this.account = null;
@@ -109,6 +113,25 @@ export class WireChar {
     this.storage = botStorage({ [SESSION_KEY]: JSON.stringify(this.account), [SERVICE_KEY]: this.way.base });
     this.io = realmIo({ fetch: this.way.fetch, storage: this.storage });
     this.minter = accountTokenMinter({ fetch: this.way.fetch, storage: this.storage, character: () => this.id });
+  }
+
+  /**
+   * The guest named with a handle and a password, as a page's Create account names it: the professions and the market
+   * are a named account's. Once; answers whether the account is named.
+   */
+  async register() {
+    if (this.handle) return true;
+    const handle = `${BOT_NAME_PREFIX}${this.n.toString(36)}x${this.tag}`;
+    const secret = this.account?.secret;
+    const named = await this.timed(
+      'register',
+      {},
+      () => register({ fetch: this.way.fetch, base: this.way.base, secret }, handle, BOT_PASSWORD, ACCEPTED),
+      true,
+    );
+    if (named?.ok !== true) return false;
+    this.handle = handle;
+    return true;
   }
 
   /** A realm character made and saved first as creation saves it: `firstSave(id)` answers the save's text. */

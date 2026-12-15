@@ -142,9 +142,9 @@ export const GAME_SERVER_SHOWN = Object.freeze([
   },
   {
     name: 'GS_JUDGE_KEY',
-    servers: ['gs', 'relay'],
+    servers: ['gs', 'relay', 'accounts'],
     ...secretOf(),
-    words: "The key the relay's asks to the game server's judge carry. The judge runs each realm act on the server's copy of a character's save. Both must hold the same key. One the judge cannot take stops the start.",
-    unset: 'The game server runs no judge. A relay without the key refuses every realm act.',
+    words: "The key the relay and the account service show the game server's judge. The judge runs the realm acts and reads a harvest's ground. One key for all three: one the judge cannot take stops its start.",
+    unset: "The game server runs no judge. A relay without the key refuses every realm act. An account service without it checks a harvest's ground against the players' reports only.",
   },
 ]);

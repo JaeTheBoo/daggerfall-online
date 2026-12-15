@@ -167,7 +167,7 @@ test('BAY-LEFT-B B1: the world host wires it - the start\'s module with its move
   // PIN MOVED (AUDIT BAY-LEFT, its packages merged): world.js hands over its own bindings - the settled ones by value, its
   // readiness among them (`_worldReady`, the homes' sweep's and START2's too), the two declared below as getters
   // (test/tooling/hostseam.test.js)
-  assert.match(W, /const \{ startLoc, farStart \} = createBootStart\(\{ locationIndex, locationName, maps, params, regionName, _teleportToPixel, worldPlaces, _worldReady,\n\s+get arenaTraced\(\) \{ return arenaTraced; \}, get townTalk\(\) \{ return townTalk; \} \}\);/);
+  assert.match(W, /const \{ startLoc, startPixel, farStart \} = createBootStart\(\{ locationIndex, locationName, maps, params, regionName, _teleportToPixel, worldPlaces, _worldReady, bootSnap,\n\s+get arenaTraced\(\) \{ return arenaTraced; \}, get townTalk\(\) \{ return townTalk; \} \}\);/);
   assert.match(W, /const _worldReady = \(\) => playerSpawned && _bootLoaded && !_loading;/);
   assert.match(W, /Promise\.all\(\[createChargenFlow\(fetchBytes\), legacyReady, farStart\]\)\.then\(/);
   assert.match(W, /return nearestTown\(maps\.getRegion\(h\.regionIndex\), h\.region, h\.pixel\) \?\? nearestTownAnywhere\(nearestTownOf, REGION_NAMES, h\.pixel\);/);
