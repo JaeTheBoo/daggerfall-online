@@ -3,7 +3,7 @@
 // read and parsed before the first region or block loads, with the mods' world data on the door between the blocks and
 // the maps. The front door reads their bytes while the intro plays, and a realm character's boot parses them while its
 // join waits on the network: neither wait holds the other. The front door also makes what the boot would make of them
-// first: the town packs' location files and the climate map's dilation.
+// first: the town packs' location files, the climate map's dilation and the blood marks' atlas.
 import { fetchBytes } from './shared.js';
 import { heldBytes, warmArena2Bytes } from './dataSource.js';
 import { loadModWorldData, townPackSources } from './modWorldData.js';
@@ -22,6 +22,7 @@ import {
   startTownFilesWarm,
   townFilesWarm,
 } from '../formats/worldData/townFilesWarm.js';
+import { makeBloodAtlasAhead } from '../combat/blood/bloodAtlasAhead.js';
 import { pageParam } from '../systems/pageQuery.js';
 
 /** The ARENA2 files every world boot reads first, in the order it reads them. */
@@ -77,6 +78,7 @@ export function dilateWorldClimate(maps) {
  * @returns {Promise<number>} how many files' bytes were read
  */
 export async function warmWorldFiles() {
+  makeBloodAtlasAhead();
   const kept = await warmArena2Bytes(WORLD_FILES);
   warmTownFiles();
   return kept;
