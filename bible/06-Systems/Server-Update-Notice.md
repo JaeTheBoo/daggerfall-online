@@ -4,7 +4,8 @@ When we push an update, an online player is told in chat. There are three kinds 
 relay or the game server tells every player before the restart and again once it is done. The relay (`server/`)
 restarts when its version changes, which drops every socket at once. The build (the client on GitHub Pages) changes
 on every merge to main, and a tab left open keeps running replaced code until a deleted chunk breaks it. The player
-meets a line in every chat tab, and with **Automatic updates** on, a one-minute warning and then a reload screen.
+meets a line in each chat tab that shows system messages, and with **Automatic updates** on, a one-minute warning
+and then a reload screen.
 
 ## How it works
 
@@ -21,7 +22,8 @@ every socket, so the hub keeps the done word for `RESTART_DONE_HELD_MS` and send
 
 ### What the page says
 
-The link turns each frame into a red line in every chat tab, in the player's language (`src/net/restartSoon.js`):
+The link turns each frame into a red line in each chat tab that shows system messages, in the player's language
+(`src/net/restartSoon.js`):
 
 - before: "The Server is being updated, there may be a disruption in service." (or the Relay, or the Server and Relay)
 - after: "The Server has been updated." (or the Relay, or the Server and Relay)
@@ -82,7 +84,7 @@ The plaque's words follow the press: Saving, then Reloading or Restarting, or wh
 
 A notice is drawn with no name and no tag, as a system line or as the server's red line. The flag never travels on the
 wire: the session builds each chat line field by field, and a red line is known by its frame type alone. So a relay or
-a player cannot forge a notice by a name like "Server". The notice goes to every chat tab.
+a player cannot forge a notice by a name like "Server". The notice is one line, in each tab that shows system messages.
 
 ### The chat's receiving gate
 

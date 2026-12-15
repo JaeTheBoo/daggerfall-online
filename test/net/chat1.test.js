@@ -357,7 +357,7 @@ test('CHAT1 / AUDIT CHAT: the log - the World tab from CHAT_TABS (one today, eac
   // CHAT-CHAN: four tabs - two ride rooms of their own (`link`), the World's fixed and the Region's set as the player moves
   // GUILD1c: and a fifth, the Guild's, riding the hub's link as the Party's does
   // CHAT-TRADE: and the Trade and LFG tabs after the Language's, each riding a room of its own (PIN MOVED)
-  assert.deepEqual(CHAT_TABS.map((t) => [t.id, t.label, t.room, t.link]), [['world', 'World', 'chat:world', true], ['region', 'Region', null, true], ['lang', 'Lang', null, true], ['trade', 'Trade', null, true], ['lfg', 'LFG', null, true], ['party', 'Party', null, false], ['guild', 'Guild', null, false], ['local', 'Local', null, false]]);
+  assert.deepEqual(CHAT_TABS.map((t) => [t.id, t.label, t.room, t.link]), [['world', 'World', 'chat:world', true], ['region', 'Region', null, true], ['lang', 'Lang', null, true], ['trade', 'Trade', null, true], ['lfg', 'LFG', null, true], ['party', 'Party', null, false], ['guild', 'Guild', null, false], ['local', 'Local', null, false], ['pm', 'Private', null, false]]);
   assert.ok(CHAT_TABS.every((t) => t.room === null || CHAT_ROOMS.has(t.room)), 'every room a tab starts on is a channel the relay runs (AUDIT CHAT A1)');
   assert.ok(CHAT_TABS.every((t) => typeof t.hint === 'string' && t.hint.length > 0), 'and each says who it reaches');
   assert.equal(CHAT_KEEP, 200); assert.equal(CHAT_FADE_MS, 20000); assert.equal(CHAT_PEEK, 5); assert.equal(CHAT_REJOIN_MS, 30000);
@@ -367,7 +367,7 @@ test('CHAT1 / AUDIT CHAT: the log - the World tab from CHAT_TABS (one today, eac
   assert.equal(tagOf(''), tagOf(null));
   let clock = 10_000;
   const log = new ChatLog({ keep: 3, now: () => clock });
-  assert.deepEqual(log.tabs.map((t) => [t.id, t.label, t.room, t.messages.length, t.unread]), [['world', 'World', 'chat:world', 0, 0], ['region', 'Region', null, 0, 0], ['lang', 'Lang', null, 0, 0], ['trade', 'Trade', null, 0, 0], ['lfg', 'LFG', null, 0, 0], ['party', 'Party', null, 0, 0], ['guild', 'Guild', null, 0, 0], ['local', 'Local', null, 0, 0]]);
+  assert.deepEqual(log.tabs.map((t) => [t.id, t.label, t.room, t.messages.length, t.unread]), [['world', 'World', 'chat:world', 0, 0], ['region', 'Region', null, 0, 0], ['lang', 'Lang', null, 0, 0], ['trade', 'Trade', null, 0, 0], ['lfg', 'LFG', null, 0, 0], ['party', 'Party', null, 0, 0], ['guild', 'Guild', null, 0, 0], ['local', 'Local', null, 0, 0], ['pm', 'Private', null, 0, 0]]);
   assert.equal(log.active, 'world'); assert.equal(log.open, false);
   const v0 = log.version;
   assert.equal(log.push('nowhere', { id: 'a', name: 'A', text: 'x' }), null, 'no such tab: nothing kept');
@@ -492,7 +492,7 @@ test('CHAT1 / AUDIT CHAT: the panel - built once over the document with the shee
   assert.equal(doc.getElementById(CHAT_STYLE_ID)?.tagName, 'STYLE', 'the sheet');
   createChatPanel({ log: new ChatLog(), onSend() {}, action: defaultAction, doc, win, touch: false }).destroy();
   assert.equal(find(doc.head, '').filter((n) => n.id === CHAT_STYLE_ID).length, 1, 'injected once');
-  assert.deepEqual(find(root, 'dfchat-tab').map((b) => [b.textContent, b.dataset.tab]), [['World', 'world'], ['Region', 'region'], ['Lang', 'lang'], ['Trade', 'trade'], ['LFG', 'lfg'], ['Party', 'party'], ['Guild', 'guild'], ['Local', 'local']], 'one tab per row of the log');   // CHAT-LANG: the Language tab
+  assert.deepEqual(find(root, 'dfchat-tab').map((b) => [b.textContent, b.dataset.view]), [['Global', 'global']], 'one tab, Global, until the player makes more');
   assert.equal(win.listeners.filter((l) => l !== win.listeners[0]).length, 1, 'ONE listener on the window (AUDIT CHAT D5: of any type)');
   assert.equal(win.listeners[1].t, 'keydown'); assert.equal(win.listeners[1].capture, true);
   const input = panel.input;
@@ -577,7 +577,7 @@ test('CHAT1 / AUDIT CHAT: the panel - built once over the document with the shee
   assert.equal(one(peekLines[0], 'dfchat-tag').textContent, `#${tagOf('bob-0001')}`, 'AUDIT CHAT A5: the tag from the guarded id - two Bobs read as two people');
   assert.equal(peekLines[1].className, 'dfchat-line mine');
   assert.equal(peekLines[0].style.opacity, '1');
-  assert.equal(openBtn.children[0].textContent, '2', 'the badge counts unread');
+  assert.equal(openBtn.children[0].textContent, '1', 'the badge counts unread - another\'s line, never my own');
   clock += CHAT_FADE_MS * 0.875; panel.render();
   assert.equal(peekLines[0].style.opacity, '0.5', 'the fade stepped');
   clock += CHAT_FADE_MS; panel.render();
@@ -649,7 +649,7 @@ test('CHAT1 / AUDIT CHAT: the panel - built once over the document with the shee
 
 test('CHAT1 / AUDIT CHAT: the host by source - world.js starts the chat with the presence session on the enhanced skin with a document and a relay the law admits, one channel session per tab under the same identity, a line to its tab, a typed line down the active tab with its answer, the panel unwilling under a window, the pointer freed and taken back; the frame rejoins and ticks every channel and renders with the session\'s own line before the dead return; the host\'s keydown is bubble-phase; the page\'s hide leaves every channel and keeps the panel; the dial is on the overlay stack', () => {
   const w = rd('src/scenes/world.js');
-  assert.match(w, /import \{ ChatLog, CHAT_REJOIN_MS \} from '\.\.\/net\/chat\.js';/);
+  assert.match(w, /import \{ ChatLog, CHAT_REJOIN_MS, PM_TAB_ID \} from '\.\.\/net\/chat\.js';/);
   assert.match(w, /import \{ createChatPanel \} from '\.\.\/ui\/chatPanel\.js';/);
   // PIN MOVED (HOST-SPLIT PROFESSIONS): holdCursor left the host's import with the professions' block
   assert.match(w, /import \{ requestLook, releaseLook, makeLookGate, bindCursorToggle, setCursorActive, cursorActive \} from '\.\.\/player\/pointerLock\.js';/);
@@ -659,7 +659,7 @@ test('CHAT1 / AUDIT CHAT: the host by source - world.js starts the chat with the
   // CHAT-CHAN: a channel session per tab that rides a room of its OWN (`link`: the World and the Region tabs) - the Party
   // tab's lines come down the hub's link by the relay's own routing word, and the Region tab's room waits for its region
   // PIN MOVED (SCALE2c, SCALE5b): the link holds the page's one wave and asks the second wire
-  assert.match(w, /for \(const tab of chatLog\.tabs\) \{\s*if \(!tab\.link\) continue;[^\n]*\n\s*const link = new OnlineSession\(\{ url: online\.url, name: online\.name, look: online\.look, id: online\.id, secret: online\.secret, presence: false, wave: pageWave, wire2: true \}\);[^\n]*\n\s*link\.onChat = \(line\) => \(tab\.room === SOCIAL_ROOM && \(line\.ch === 'party' \|\| line\.ch === 'guild'\) && receiveWaypointLine\(line\)\) \|\| chatLog\.push\(tab\.room === SOCIAL_ROOM && \(line\.ch === 'party' \|\| line\.ch === 'guild'\) \? line\.ch : tab\.id, line\);[\s\S]{0,1100}?link\.onRelay = onRelayVersion;\s*link\.onGuildGone = guildGone;[^\n]*\n\s*if \(tab\.room\) link\.join\(channelLinkRoom\(tab\.room\)\);[^\n]*\n\s*chatLinks\.set\(tab\.id, link\);/, 'a channel session per tab with a room (PIN MOVED, SCALE5c: a channel link its own shard), the presence session\'s identity, a line to its tab');
+  assert.match(w, /for \(const tab of chatLog\.tabs\) \{\s*if \(!tab\.link\) continue;[^\n]*\n\s*const link = new OnlineSession\(\{ url: online\.url, name: online\.name, look: online\.look, id: online\.id, secret: online\.secret, presence: false, wave: pageWave, wire2: true \}\);[^\n]*\n\s*link\.onChat = \(line\) => \(tab\.room === SOCIAL_ROOM && line\.ch === PM_TAB_ID \? chatPm\.heard\(line\) : \(tab\.room === SOCIAL_ROOM && \(line\.ch === 'party' \|\| line\.ch === 'guild'\) && receiveWaypointLine\(line\)\) \|\| chatLog\.push\(tab\.room === SOCIAL_ROOM && \(line\.ch === 'party' \|\| line\.ch === 'guild'\) \? line\.ch : tab\.id, line\)\);[\s\S]{0,1100}?link\.onRelay = onRelayVersion;\s*link\.onGuildGone = guildGone;[^\n]*\n\s*if \(tab\.room\) link\.join\(channelLinkRoom\(tab\.room\)\);[^\n]*\n\s*chatLinks\.set\(tab\.id, link\);/, 'a channel session per tab with a room (PIN MOVED, SCALE5c: a channel link its own shard), the presence session\'s identity, a line to its tab');
   // CHAT-CHAN: and the Local tab is the presence session's own room, kept within earshot
   assert.match(w, /online\.onChat = \(line\) => \{ if \(localLineHeard\(line, peersNear\(\), player\.feetAt\(\)\)\) chatLog\.push\('local', line\); \};/, 'the Local tab: the presence session\'s lines, those within earshot');
   // RED1: and the SERVER's own line beside the player's, with the flag
