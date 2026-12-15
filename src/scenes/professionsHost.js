@@ -40,7 +40,7 @@ import { isEquipped } from '../systems/equip.js';
 import { isInLocationRect, locationWorldRect, worldCoordToMapPixel } from '../world/streamingWorld.js';
 import { isPlayerInTown } from '../systems/nearbyObjects.js';
 import { itemLongName } from '../systems/item/itemInfo.js';
-import { liveStat } from '../systems/statMods.js';
+import { liveStat, lootLuck } from '../systems/statMods.js';
 import { materialCountLabel, materialLabel } from '../systems/professions/profItems.js';
 import { materialPicture } from '../ui/menu/menuPicture.js';
 import { mineKind } from './mineHost.js';
@@ -374,7 +374,7 @@ export function createProfessionsHost(host) {
           if (!line) return { ok: false, text: REFORGE_LOST_TEXT };
           return { ok: true, text: `Reforged: ${affixLine(it, index)}${f.fee > 0 ? `, and paid the enchanter ${f.fee} gold` : ''}.` };
         },
-        facetBand: () => facetBand({ willpower: liveStat(playerEntity, 'willpower'), luck: liveStat(playerEntity, 'luck') }),
+        facetBand: () => facetBand({ willpower: liveStat(playerEntity, 'willpower'), luck: lootLuck(playerEntity) }),
         clothing: () => (playerEntity?.gender === 'female' ? 'WomensClothing' : 'MensClothing'),
         marks: () => marksBook?.state?.balance ?? null,   // AUDIT 32 P6: a counter's purchase the Marks cannot meet, said first
         marksOpen: () => marksBook?.state?.open !== false,

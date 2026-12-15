@@ -151,7 +151,7 @@ const ratBody = () => ({ mobileType: MOBILE_TYPES.Rat, level: 1, items: [], loot
 /** The copy doors' own deps - the kit, the food and the sigils stand in; the card and the cap are the real ones. */
 const doorDeps = () => ({
   rollCorpseKit: () => [], addCorpseFood: () => {}, stampWonWeapons: () => 0, dropFoeCard, capFoeLoot,
-  liveStat: () => 50, playerEntity: { isPlayer: true, items: [] },
+  lootLuck: () => 50, liveStat: () => 50, playerEntity: { isPlayer: true, items: [] },
 });
 
 test('AUDIT CARDS-6 A3: a joiner\'s copy of a body - the stream\'s death of it and an arrival\'s body the room hands without its list - draws for its own card before its cap, as the host\'s death does; the room adopts the first opener\'s list, so a joiner who opened it first no longer hands the room a body with no card (mutants: either door\'s card)', () => {

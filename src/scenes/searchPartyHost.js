@@ -25,7 +25,7 @@ import { dungeonFamily, dungeonRarityTier } from '../systems/loot/lootRarity.js'
 import { effectiveLevel } from '../systems/mentorMode.js';
 import { enemyDisplayName } from '../characters/enemy/enemyBasics.js';
 import { pickFoeKin } from '../characters/foeKin.js';
-import { liveStat } from '../systems/statMods.js';
+import { lootLuck } from '../systems/statMods.js';
 import {
   markSearched,
   mintSearchFind,
@@ -213,7 +213,7 @@ export function createSearchParty(host) {
           gender: playerEntity.gender,
           tier: dungeonRarityTier(18),
           family: dungeonFamily(18),
-          luck: liveStat(playerEntity, 'luck'),
+          luck: lootLuck(playerEntity),
         },
         told?.items ?? null,
       ); // a Cemetery's tier and family (DFRegion.DungeonTypes 18)

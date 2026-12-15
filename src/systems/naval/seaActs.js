@@ -11,7 +11,7 @@ import { CRAFT_LISTS } from '../../net/realm/craftBook.js';
 import { YARD_CHARTS_MOST } from '../../net/realm/saveOwners.js';
 import { addItem, isGoldPieces } from '../inventory.js';
 import { addGold } from '../court.js';
-import { liveStat } from '../statMods.js';
+import { lootLuck } from '../statMods.js';
 import { isChart } from './treasureCharts.js';
 import { cacheGold } from './cacheGold.js';
 import { CHARTS_MAX } from './captainLedger.js';
@@ -99,7 +99,7 @@ function cacheRaise(entity, a) {
   const level = Math.max(1, Math.floor(Number(entity.level) || 1));
   let gold = cacheGold(a.s, level);
   const rolls = seededRolls(`craft:cacheRaise:${a.r}`);
-  const who = { level, gender: entity.gender, luck: liveStat(entity, 'luck'), rolls };
+  const who = { level, gender: entity.gender, luck: lootLuck(entity), rolls };
   for (let n = 0; n < CACHE_LOTS; n++)
     for (const it of holdLots(STRONGBOX_KEY, STRONGBOX_RARITY_TIER, who)) {
       if (isGoldPieces(it)) gold += Math.max(0, Math.floor(Number(it.stackCount) || 0));

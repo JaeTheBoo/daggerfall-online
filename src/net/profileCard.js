@@ -4,7 +4,7 @@
 // gear"): THE CARD A PLAYER HANDS OVER WHEN ASKED, and the law of when they hand it.
 //
 // WHAT IS ON IT is what their own character sheet shows, read by the producers that sheet reads
-// (ui/enhanced/enhancedCharSheet.js sheetModel): the level, the eight attributes by liveStat over STAT_KEYS_ORDER, and the three
+// (ui/enhanced/enhancedCharSheet.js sheetModel): the level, the eight attributes' totals over STAT_KEYS_ORDER, and the three
 // vitals' maxima - health, fatigue at the sheet's /64 display figure, magicka. And the look they wear NOW
 // (net/remotePlayers.js composeLook): the room's copy rode their last hello, and a player who changed their armour in
 // this room still wore the old one there. It leaves through the wire's own projection (validCard), so what is sent is
@@ -16,7 +16,7 @@
 //
 // Not a DFU member: Daggerfall Unity has no other players. Ledger A (ONLINE).
 import { STAT_KEYS_ORDER } from '../systems/chargen.js';
-import { liveStat, maxFatigue, FATIGUE_MULTIPLIER } from '../systems/statMods.js';
+import { liveStatTotal, maxFatigue, FATIGUE_MULTIPLIER } from '../systems/statMods.js';
 import { composeLook } from './remotePlayers.js';
 import { validCard, CARD_LEVEL_MAX, CARD_STAT_MAX, CARD_VITAL_MAX } from './wire.js';
 
@@ -27,7 +27,7 @@ export function composeCard(entity) {
   const e = entity ?? {};
   return validCard({
     level: clampInt(e.level ?? 1, 1, CARD_LEVEL_MAX),
-    attrs: STAT_KEYS_ORDER.map((k) => clampInt(liveStat(e, k), 0, CARD_STAT_MAX)),
+    attrs: STAT_KEYS_ORDER.map((k) => clampInt(liveStatTotal(e, k), 0, CARD_STAT_MAX)),
     vitals: [
       clampInt(e.maxHealth ?? 0, 0, CARD_VITAL_MAX),
       clampInt(maxFatigue(e) / FATIGUE_MULTIPLIER, 0, CARD_VITAL_MAX),

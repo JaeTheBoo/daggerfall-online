@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FIRM_NODES, SIGNS } from '../../../src/net/firmament/firmamentTree.js';
 import { statDef } from '../../../src/net/firmament/firmamentLaw.js';
-import { liveStat } from '../../../src/systems/statMods.js';
+import { liveStat, liveStatTotal } from '../../../src/systems/statMods.js';
 
 test('FIRM2: over one sign\'s whole sky no channel sums past its cap', () => {
   for (const s of SIGNS) {
@@ -19,9 +19,8 @@ test('FIRM2: a small star\'s attribute share is one for one', () => {
   assert.deepEqual({ ...FIRM_NODES.get('wr.g').stats }, { 'pct.strength': 2, 'pct.endurance': 2 });
 });
 
-test('FIRM2: the sky lifts an attribute past 100 by what it adds', () => {
-  const e = { stats: { strength: 100 }, activeEffects: [], _mods: { stats: { strength: 9 }, statMax: { strength: 9 } } };
-  assert.equal(liveStat(e, 'strength'), 109);
-  const plain = { stats: { strength: 100 }, activeEffects: [], _mods: { stats: { strength: 9 } } };
-  assert.equal(liveStat(plain, 'strength'), 100);
+test('FIRM2: the sky lifts an attribute past 100 by what it adds, and past 100 it counts on the attribute\'s curve', () => {
+  const e = { stats: { strength: 100 }, activeEffects: [], _mods: { stats: { strength: 9 } } };
+  assert.equal(liveStatTotal(e, 'strength'), 109);
+  assert.equal(liveStat(e, 'strength'), 104);
 });
