@@ -1,17 +1,23 @@
 // @ts-check
-// The worker's side of jobClient.js: each job message runs its kind's handler and is answered by id, its answer's
-// buffers moved where the handler names them; a handler that throws is answered `failed`, and the page makes that
-// job itself. State messages run their handler and are not answered. Pure: a worker has no DOM.
+// The worker's side of jobClient.js: a job runs its kind's handler and is answered by id; one that throws is answered
+// `failed` and the page makes it. A state message runs its handler unanswered. Pure: a worker has no DOM.
 
 /**
- * An answer whose buffers are moved to the page, not copied.
- * @template T
- * @param {T} answer
- * @param {Transferable[]} transfer the buffers inside `answer` the worker will not read again
+ * An answer whose buffers (`transfer`, ones the worker will not read again) are moved to the page, not copied.
+ * @template T @param {T} answer @param {Transferable[]} transfer
  * @returns {{ answer: T, transfer: Transferable[], isMovedAnswer: true }}
  */
 export function movedAnswer(answer, transfer) {
   return { answer, transfer, isMovedAnswer: true };
+}
+
+/**
+ * A handler's answer without its move list: what the page reads, whichever thread made it.
+ * @param {any} result a handler's return value
+ * @returns {any}
+ */
+export function answerOf(result) {
+  return result?.isMovedAnswer ? result.answer : result;
 }
 
 /**
@@ -33,8 +39,7 @@ export function serveJobs({ jobs = {}, states = {}, scope = /** @type {any} */ (
     try {
       if (!handler) throw new Error(`no handler for ${message.kind}`);
       const result = await handler(message.input);
-      if (result?.isMovedAnswer) scope.postMessage({ type: 'answer', id: message.id, answer: result.answer }, result.transfer);
-      else scope.postMessage({ type: 'answer', id: message.id, answer: result });
+      scope.postMessage({ type: 'answer', id: message.id, answer: answerOf(result) }, result?.isMovedAnswer ? result.transfer : []);
     } catch (error) {
       scope.postMessage({ type: 'failed', id: message.id, reason: String(/** @type {any} */ (error)?.message ?? error) });
     }

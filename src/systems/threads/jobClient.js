@@ -32,26 +32,12 @@ export function threadVerify(name, search) {
 }
 
 /**
- * @typedef {object} JobClientOptions
- * @property {string} name the work's name: the `?<name>thread=` switch and the log's word
- * @property {() => any} makeWorker a new worker (`new Worker(new URL(...))` spelled in the caller's module), or null
- * @property {(kind: string, input: any) => any} runHere the same job on the page's thread (its answer, or a promise of it)
- * @property {(kind: string, input: any) => any} [applyStateHere] a state message applied on the page's thread too, for
- *   the fallback's jobs
- * @property {(kind: string, input: any) => { message: any, transfer: Transferable[] }} [messageOf] what is posted for a
- *   job: copies whose buffers may be moved, so the input stays whole for a fallback. Unhanded, the input is cloned.
- * @property {(hereAnswer: any, workerAnswer: any) => boolean} [sameAnswer] the verify mode's comparison
- * @property {number} [deathsAllowed]
- * @property {number} [answerMs]
- * @property {string} [search] the page's query (the tests' injectable form)
- * @property {{ warn: Function }} [log]
- * @property {?((callback: () => void, ms: number) => any)} [timer] the watchdog's clock (setTimeout's; null: none)
- * @property {?((handle: any) => void)} [clearTimer]
- */
-
-/**
- * A client that runs jobs on a worker, or on the page's thread when it cannot.
- * @param {JobClientOptions} options
+ * A client that runs jobs on a worker, or on the page's thread when it cannot. `runHere(kind, input)` is the same job
+ * here; `applyStateHere` takes a state for those jobs; `messageOf` answers what is posted, copies whose buffers may be
+ * moved (unhanded, the input is cloned); `sameAnswer` is the verify mode's comparison; `timer` / `clearTimer` the watchdog's.
+ * @param {{ name: string, makeWorker: () => any, runHere: (kind: string, input: any) => any, applyStateHere?: Function,
+ *   messageOf?: (kind: string, input: any) => { message: any, transfer: Transferable[] }, sameAnswer?: Function,
+ *   deathsAllowed?: number, answerMs?: number, search?: string, log?: { warn: Function }, timer?: any, clearTimer?: any }} options
  */
 export function createJobClient({
   name,
@@ -159,6 +145,7 @@ export function createJobClient({
      */
     run(kind, input) {
       const target = workerNow();
+      /** @type {{ kind: string, input: any, resolve: (value: any) => void, reject: (reason: any) => void, watch: any }} */
       const job = { kind, input, resolve: () => {}, reject: () => {}, watch: null };
       const answer = new Promise((resolve, reject) => {
         job.resolve = resolve;
