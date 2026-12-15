@@ -43,6 +43,10 @@ pack's payment goes back; it then buys nothing until it rises. What it bought st
   boxes, the same spot for every client (`src/scenes/aurumCacheHost.js` `aurumCacheFoot`). The HUD says one is hidden;
   the activate key opens it and says what it paid ("+7 Aurum"). An emptied coffer stands open for that account until
   Monday 00:00 UTC, then fills again. The device keeps only this week's, on the shared clock while one stands.
+- *A drowned dungeon's coffer.* An Ocean Hole's abyss (`03-World/Ocean-Holes.md`) is built as the dungeon it borrows,
+  then takes the abyss's id. Its coffer is then stood again under that id, which is the one the relay's proof of the
+  room names (`src/scenes/aurumCacheHost.js` `restandAurumCache`). The borrowed dungeon's coffer goes, and the HUD
+  says once that a coffer is here.
 - *Patreon.* A cent of a patron's lifetime support (`campaign_lifetime_support_cents`, from the link and the member
   webhook) is an Aurum. The line pays only what the total adds past every line that Patreon user was ever paid, on any
   account, so a repeated or reordered total pays nothing more and an unlink takes nothing back. A `Refunded` or `Fraud`

@@ -40,7 +40,7 @@ test('WB4b his stand-in: his own mobile\'s entity, every metal biting where a Da
   assert.notEqual(bossStandIn(look, 'x'), e, 'one a fight, made fresh');
   const swing = (p, w, n, rolls) => {
     let hits = 0, sum = 0;
-    for (let i = 0; i < n; i++) { const d = calculateAttackDamage(p, e, { weapon: { ...w }, damageMod: 0, toHitMod: 0, backstabChance: 0, rolls }); if (d > 0) { hits++; sum += d; } }   // a fresh blade each swing: the formula wears the one it is handed
+    for (let i = 0; i < n; i++) { const d = calculateAttackDamage(p, e, { weapon: { ...w }, damageMod: 0, toHitMod: 0, backstabSkill: 0, rolls }); if (d > 0) { hits++; sum += d; } }   // a fresh blade each swing: the formula wears the one it is handed
     return { rate: hits / n, avg: sum / Math.max(1, hits) };
   };
   const lv1 = swing({ isPlayer: true, level: 1, skills: 40, stats: STATS(55), health: 40, maxHealth: 40 }, { templateIndex: 120, material: 0, flags: 0 }, 3000, seeded(7));
