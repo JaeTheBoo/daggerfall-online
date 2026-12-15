@@ -1,0 +1,110 @@
+[
+  {
+    "name": "GRASS-THREAD-the-tail-kept",
+    "file": "src/render/grassPlaceJob.js",
+    "old": "  if (kept < count) {\n    inst.fill(0, kept * 4, count * 4);",
+    "new": "  if (kept < 0) {\n    inst.fill(0, kept * 4, count * 4);",
+    "tests": [
+      "test/render/grassthread.test.js"
+    ]
+  },
+  {
+    "name": "GRASS-THREAD-a-blades-colour-not-closed-up",
+    "file": "src/render/grassPlaceJob.js",
+    "old": "ground[kept * 3 + k] = ground[i * 3 + k];",
+    "new": "ground[kept * 3 + k] = ground[kept * 3 + k];",
+    "tests": [
+      "test/render/grassthread.test.js"
+    ]
+  },
+  {
+    "name": "GRASS-THREAD-a-cells-pieces-reckoned-north-for-south",
+    "file": "src/render/grassPlaceJob.js",
+    "old": "const pyLow = ref.p.py - Math.floor((z1 - ref.t[2]) / size), pyHigh = ref.p.py - Math.floor((z0 - ref.t[2]) / size);",
+    "new": "const pyLow = ref.p.py - Math.floor((z0 - ref.t[2]) / size), pyHigh = ref.p.py - Math.floor((z1 - ref.t[2]) / size);",
+    "tests": [
+      "test/render/grassthread.test.js"
+    ]
+  },
+  {
+    "name": "GRASS-THREAD-a-refusal-dropped",
+    "file": "src/render/grassGround.js",
+    "old": "return (x, z, y, piece) => !!jungleFloor?.claims(x, z) || (snowCover.on && snowCover.buries(piece.p, x - piece.t[0], z - piece.t[2], y));",
+    "new": "return (x, z, y, piece) => !!jungleFloor?.claims(x, z) || (snowCover.on && piece === null);",
+    "tests": [
+      "test/render/grassthread.test.js"
+    ]
+  },
+  {
+    "name": "GRASS-THREAD-a-landed-cell-written-unfinished",
+    "file": "src/render/labGrass.js",
+    "old": "renderer.writeSlot(slot, placer.finish(cellLanded.landing));",
+    "new": "renderer.writeSlot(slot, cellLanded.landing.placed);",
+    "tests": [
+      "test/render/grassthread.test.js"
+    ]
+  },
+  {
+    "name": "GRASS-THREAD-the-field-never-hands-the-worker-a-cell",
+    "file": "src/render/labGrass.js",
+    "old": "      if (placer?.onWorker) return updateOnWorker(ex, ez);",
+    "new": "      if (placer?.onWorker && false) return updateOnWorker(ex, ez);",
+    "tests": [
+      "test/render/grassthread.test.js"
+    ]
+  },
+  {
+    "name": "GRASS-THREAD-a-shift-keeps-the-jobs",
+    "file": "src/render/labGrass.js",
+    "old": "      if (placer) { letGoJobs(); placer.shiftOrigin(offset); }",
+    "new": "      if (placer) { placer.shiftOrigin(offset); }",
+    "tests": [
+      "test/render/grassthread.test.js"
+    ]
+  },
+  {
+    "name": "GRASS-THREAD-an-invalidate-keeps-the-jobs",
+    "file": "src/render/labGrass.js",
+    "old": "        for (const [key, job] of [...posted, ...landed]) {",
+    "new": "        for (const [key, job] of []) {",
+    "tests": [
+      "test/render/grassthread.test.js"
+    ]
+  },
+  {
+    "name": "GRASS-THREAD-the-dirty-mark-ignored",
+    "file": "src/render/grassPlaceClient.js",
+    "old": "const isHeld = !!held && !held.dirty && held.p === p",
+    "new": "const isHeld = !!held && held.p === p",
+    "tests": [
+      "test/render/grassthread.test.js"
+    ]
+  },
+  {
+    "name": "GRASS-THREAD-an-identity-unchecked",
+    "file": "src/render/grassPlaceClient.js",
+    "old": "const isHeld = !!held && !held.dirty && held.p === p && PIXEL_FIELDS.every((field) => held.values[field] === p[field]);",
+    "new": "const isHeld = !!held && !held.dirty && held.p === p;",
+    "tests": [
+      "test/render/grassthread.test.js"
+    ]
+  },
+  {
+    "name": "GRASS-THREAD-the-pages-answers-unseen",
+    "file": "src/render/grassPlaceClient.js",
+    "old": "if (answeredHere !== pageAnswersSeen || deaths !== deathsSeen) {",
+    "new": "if (deaths !== deathsSeen) {",
+    "tests": [
+      "test/render/grassthread.test.js"
+    ]
+  },
+  {
+    "name": "GRASS-THREAD-the-worker-holds-without-bound",
+    "file": "src/render/grassPlaceClient.js",
+    "old": "if (heldPixels.size <= GRASS_PIXELS_HELD) break;",
+    "new": "if (heldPixels.size <= GRASS_PIXELS_HELD * 4) break;",
+    "tests": [
+      "test/render/grassthread.test.js"
+    ]
+  }
+]

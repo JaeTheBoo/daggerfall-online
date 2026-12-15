@@ -47,8 +47,8 @@
   {
     "name": "FB1021B-the-game-field-runs-on-a-clock-that-stands-still",
     "file": "src/render/labGrass.js",
-    "old": "clock = () => performance.now() }",
-    "new": "clock = () => 0 }",
+    "old": "clock = () => performance.now(), placer = null }",
+    "new": "clock = () => 0, placer = null }",
     "tests": [
       "test/render/fb1021b_grass.test.js"
     ]
@@ -173,8 +173,8 @@
   {
     "name": "FB1021B-a-peek-takes-the-free-slot",
     "file": "src/render/labGrass.js",
-    "old": "        if (free.length) return take ? free.pop() : free[free.length - 1];",
-    "new": "        if (free.length) return free.pop();",
+    "old": "    if (free.length) return take ? free.pop() : free[free.length - 1];",
+    "new": "    if (free.length) return free.pop();",
     "tests": [
       "test/render/fb1021b_grass.test.js"
     ]
@@ -182,8 +182,8 @@
   {
     "name": "FB1021B-a-peek-evicts",
     "file": "src/render/labGrass.js",
-    "old": "        if (take) { renderer.clearSlot(far.slot); live.delete(farKey); }",
-    "new": "        if (true) { renderer.clearSlot(far.slot); live.delete(farKey); }",
+    "old": "    if (take) { renderer.clearSlot(far.slot); live.delete(farKey); }",
+    "new": "    if (true) { renderer.clearSlot(far.slot); live.delete(farKey); }",
     "tests": [
       "test/render/fb1021b_grass.test.js",
       "test/world/terrain/grasspath.test.js"
@@ -192,8 +192,8 @@
   {
     "name": "FB1021B-the-frame-is-never-measured",
     "file": "src/render/labGrass.js",
-    "old": "      lastT = t0;",
-    "new": "      lastT = NaN;",
+    "old": "  lastT = t0;",
+    "new": "  lastT = NaN;",
     "tests": [
       "test/render/fb1021b_grass.test.js"
     ]
@@ -210,8 +210,8 @@
   {
     "name": "FB1021B-the-floor-is-a-ceiling",
     "file": "src/render/labGrass.js",
-    "old": "      const budgetMs = Math.max(frameMs, gap * GRASS_FRAME_SHARE);",
-    "new": "      const budgetMs = Math.min(frameMs, gap * GRASS_FRAME_SHARE);",
+    "old": "    return Math.max(frameMs, gap * GRASS_FRAME_SHARE);",
+    "new": "    return Math.min(frameMs, gap * GRASS_FRAME_SHARE);",
     "tests": [
       "test/render/fb1021b_grass.test.js"
     ]
