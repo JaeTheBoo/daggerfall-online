@@ -29,8 +29,8 @@
   {
     "name": "AUDITLOOT-F1-choices-unfitted",
     "file": "src/systems/loot/lootImprint.js",
-    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && found(r.id) && powerFits(item, powerOf(r.id)))",
-    "new": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && found(r.id) && !!powerOf(r.id))",
+    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
+    "new": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && !!powerOf(r.id))",
     "tests": [
       "test/systems/auditloot.test.js"
     ]
@@ -258,8 +258,8 @@
   {
     "name": "AUDITLOOT-F8-imprint-of-the-thirty",
     "file": "src/systems/loot/lootImprint.js",
-    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && found(r.id) && powerFits(item, powerOf(r.id)))",
-    "new": "    ? allLegendaries().slice(0, 30).filter((r) => recordFitsGroup(r, item) && found(r.id) && powerFits(item, powerOf(r.id)))",
+    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
+    "new": "    ? allLegendaries().slice(0, 30).filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
     "tests": [
       "test/systems/auditloot.test.js"
     ],

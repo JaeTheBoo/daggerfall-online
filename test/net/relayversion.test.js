@@ -35,7 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world399: 'b7cc30db9416941febeb8ad36ee51f3e5fd53605e2ba499ead4096e3fcaafd81',   // world398's relay that passes a private line from one player to another online, found by name
+  world400: 'e46fceb7f655c9a932e5165de0916dd48f20ff9b4fa7e36ebc34ddf37b196ccf',   // world399's relay whose character homes destroy a Legendary for one imprint of its power and keep each character's imprints as a count
+  world399:'b7cc30db9416941febeb8ad36ee51f3e5fd53605e2ba499ead4096e3fcaafd81',   // world398's relay that passes a private line from one player to another online, found by name
   world398: 'cc9d1bd9cfbd1a2b826c4cbdb2e4202e72074070917eb8cfb4d570b17f56d8d4',   // world397's relay whose bundle weighs a foe's marks in the level it teaches skills past 100 at
   world397: '71ac54f3550417620b205f27e70356a58716704fed6a66c8c2dfa6aa9ccd6a91',   // world396's relay whose character homes lay a gain of a kind beside a worn piece of it, never on it
   world396: '63d3e29fa7341df035d5d2bdcaa4f2f45802528a8bc9e99dff9d105bb8cd5245',   // world395's relay whose bundle adds a backstab's flat damage by the Backstabbing skill

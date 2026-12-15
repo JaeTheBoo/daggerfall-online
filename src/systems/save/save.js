@@ -84,6 +84,7 @@ import { stashedItemLists } from '../../net/realm/realmGoldLaw.js';   // AUDIT P
 import { DEPOSIT_MAX, depositOrderOk } from '../../net/bagLaw.js';   // AUDIT2 BAG1: a deposit's stamp, kept to a deposit's bounds
 import { dragonKeepSaved, dragonKeepRestored } from '../dragon/dragonKeep.js';   // DRAGON5b: the tamed dragon's keep, saved with the character
 import { resetBlowEffects } from '../blowEffects.js';   // AUDIT TELL L2: a load forgets the last game's landings
+import { imprintChargesRead, imprintChargesFromCodex, CODEX_SAVE_VENDOR } from '../loot/lootImprint.js';
 
 /** One membership book, rows copied (GuildMembership_v1's shape). */
 const copyMembershipBook = (book) => Object.fromEntries(
@@ -456,6 +457,8 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   if (Array.isArray(entity.yardCharts)) snap.yardCharts = entity.yardCharts.map((c) => [c[0], c[1]]);
   if (Array.isArray(entity.yardJobs)) snap.yardJobs = entity.yardJobs.map((c) => [c[0], c[1], c[2], c[3]]);
   if (entity.seaFights && typeof entity.seaFights === 'object') snap.seaFights = seaFightsCopy(entity.seaFights);
+  // the imprints held, written always: a save that carries the count is one the codex is never counted from again
+  snap.imprintCharges = imprintChargesRead(entity.imprintCharges);
   snap.loanAmnesty = Number.isSafeInteger(entity.loanAmnesty) ? entity.loanAmnesty : LOAN_AMNESTY;
   // online a loan falls due on the held clock, and a deed's decor refunds what the server recorded (banking.js)
   if (Number.isSafeInteger(entity.loanHeldDue) && entity.loanHeldDue > 0) snap.loanHeldDue = entity.loanHeldDue;
@@ -979,6 +982,8 @@ export function restorePlayer(entity, snap, spellsByIndex = null, { repairCurses
   if (Array.isArray(snap.yardCharts)) entity.yardCharts = snap.yardCharts.filter((c) => Array.isArray(c)).map((c) => [c[0], c[1]]); else delete entity.yardCharts;
   if (Array.isArray(snap.yardJobs)) entity.yardJobs = snap.yardJobs.filter((c) => Array.isArray(c)).map((c) => [c[0], c[1], c[2], c[3]]); else delete entity.yardJobs;
   if (snap.seaFights && typeof snap.seaFights === 'object') entity.seaFights = seaFightsCopy(snap.seaFights); else delete entity.seaFights;
+  // a save from before imprints were counted starts with one of each Legendary its codex had found (lootImprint.js)
+  entity.imprintCharges = Object.hasOwn(snap, 'imprintCharges') ? imprintChargesRead(snap.imprintCharges) : imprintChargesFromCodex(snap.modData?.[CODEX_SAVE_VENDOR]);
   entity.loanAmnesty = Number.isSafeInteger(snap.loanAmnesty) ? snap.loanAmnesty : 0;   // LOAN-AMNESTY: a save from before the first amnesty has had none
   if (Number.isSafeInteger(snap.loanHeldDue) && snap.loanHeldDue > 0) entity.loanHeldDue = snap.loanHeldDue; else delete entity.loanHeldDue;
   if (snap.sceneDecorPaid && typeof snap.sceneDecorPaid === 'object' && !Array.isArray(snap.sceneDecorPaid)) entity.sceneDecorPaid = { ...snap.sceneDecorPaid };

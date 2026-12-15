@@ -27,6 +27,7 @@ import {
   legendaryById,
   curseLine,
   honeableLines,
+  allLegendaries,
 } from '../systems/loot/lootRarity.js';
 import { cursedKnown, liftPrice, liftRefusal } from '../systems/loot/lootCurse.js'; // LOOT16: the temple's lifting
 import { SCRY_FAMILIES, SCRY_FAMILY_WORDS, SCRY_PRICE, familyPlaces, scryRefusal } from '../systems/loot/lootScry.js'; // LOOT19: scrying
@@ -49,6 +50,9 @@ import {
   codexGilded,
   imprintChoices,
   imprintRefusal,
+  imprintGainRefusal,
+  imprintsHeld,
+  imprintChargesRead,
   IMPRINT_PRICE,
 } from '../systems/loot/lootCodex.js'; // LOOT10: the codex's page and the imprint's - GILDED1: and the Gilded rung's rows
 import { gildedById } from '../systems/gilded.js';
@@ -161,10 +165,38 @@ export const LIFT_REFUSALS = Object.freeze({
 });
 export const CODEX_TITLE = 'The Codex';
 export const CODEX_SUB = 'Every Gilded, Legendary and Aetheric piece you have found, and where the rest are said to be';
-/** LOOT10: the imprint's words. */
+/** The imprint's words: a Legendary destroyed for one imprint of its power, asked first, and a Rare spending one. */
 export const IMPRINTED = (name, rec, power) => `Imprinted: ${name} - ${power} (of ${rec}).`;
-export const IMPRINT_NONE = 'Your codex has no Legendary of this kind yet. Find one to unlock its power here.';
+export const IMPRINT_NONE = 'You hold no imprint this piece can take. Destroy a Legendary of its kind to gain one.';
 export const IMPRINT_ONCE = 'A Rare can take only one power.';
+export const IMPRINT_NOTE = (price) => `An imprint costs ${price} and one imprint you hold. ${IMPRINT_ONCE}`;
+export const IMPRINTS_HEAD = 'Your imprints';
+export const IMPRINTS_NONE = 'You hold no imprints. Destroy a Legendary to gain one use of its power.';
+/** A held imprint's row: the power, its Legendary, and how many uses are held. */
+export const IMPRINTS_COUNT = (rec, n) => `of ${rec} · ${n} held`;
+export const GAIN_HEAD = 'Legendaries in your pack';
+export const RARES_HEAD = 'Rares in your pack';
+export const RARES_NONE = "Nothing in your pack can be imprinted. A Rare piece can take a Legendary's power.";
+export const GAIN_PRESS = 'Gain Imprint';
+export const GAIN_CONFIRM = 'Destroy it';
+export const GAIN_ASK = (name, power) =>
+  `Destroy ${name} to gain one imprint of ${power}? The Legendary is gone for good.`;
+export const GAINED = (name, power) => `${name} is destroyed. You gained one imprint of ${power}.`;
+/** Why a Legendary may not be destroyed for an imprint, by the law's word (lootImprint.js imprintGainRefusalOf). */
+export const GAIN_REFUSALS = Object.freeze({
+  off: 'Loot rarity is off',
+  not: 'It has no power to imprint',
+  unknown: 'Not identified yet. Have the guild identify it first',
+  quest: "Quest items can't be destroyed",
+  held: 'Locked by the realm. It cannot be destroyed',
+  gems: 'Extract or unset its gem first',
+  worn: 'Take it off first',
+  locked: 'Locked. Unlock it first',
+  gone: 'No longer in your pack',
+});
+/** A Gain Imprint press's word: why not in a word or two, or the press itself, or its confirmation while asked. */
+const GAIN_WORDS = Object.freeze({ unknown: 'Not identified', worn: 'Worn', locked: 'Locked', gems: 'Gem set' });
+export const gainLabel = (why, asked) => (why ? (GAIN_WORDS[why] ?? 'Cannot') : asked ? GAIN_CONFIRM : GAIN_PRESS);
 /** PURSE-MEND (FIELD BUGS 2026-10-19f): the gold the window says - the coins and the letters (court.js totalGoldAmount),
  *  whole and never below nothing; `| 0` wrapped a total past 2^31 (letters past one int's worth) to nothing. */
 const goldSaid = (gold) => Math.max(0, Math.trunc(gold) || 0);
@@ -185,7 +217,7 @@ export const REFORGE_REFUSALS = Object.freeze({
   }, // REFORGE-REPLACE: a record's line, or one nothing else can replace - the one-line lock is gone
   top: 'Already at its highest value', // LOOT17
   imprinted: 'It already has a power',
-  unfound: 'Your codex has no such power for it',
+  unheld: 'You hold no imprint of that power for it',
   none: 'Nothing left to find in this region',
   nowhere: 'No map to scry here',
   family: 'No such kin', // LOOT19
@@ -302,6 +334,7 @@ function injectSkinStyle(doc = document) {
  *   picture?: ((item: any) => any) | null, wearer?: any, nameOf?: (item: any) => string, onExit?: (() => void) | null,
  *   page?: 'reforge'|'imbue'|'salvage'|'imprint'|'codex'|'lift'|'scry'|'sockets', pages?: string[] | null,
  *   imprint?: ((item: any, recordId: string) => { ok: boolean, reason?: string|null }) | null,
+ *   imprintGain?: ((item: any) => { ok: boolean, reason?: string|null, recordId?: string }) | null,
  *   lift?: ((item: any) => { ok: boolean, reason?: string|null }) | null,
  *   hone?: ((item: any, line: number) => { ok: boolean, reason?: string|null }) | null,
  *   scry?: ((family: string) => { ok: boolean, reason?: string|null, place?: any }) | null,
@@ -311,12 +344,11 @@ function injectSkinStyle(doc = document) {
  *   extractGem?: ((item: any, at?: number|null) => { ok: boolean, reason?: string|null, price?: number }) | null,
  *   imbue?: ((item: any) => { ok: boolean, reason?: string|null }) | null,
  * }} deps
- *   LOOT10: `pages` the pages this window shows (the guild's all four; the pack's Codex its one), `imprint` the host's
- *   imprint (systems/loot/lootCodex.js imprintPiece). LOOT16: the temple's `['lift']`, and its `lift` (systems/loot/lootCurse.js
- *   liftCurse). LOOT17: `hone` the host's hone (systems/reforge.js honePiece). LOOT19: `scry` the host's scrying
- *   (systems/loot/lootScry.js scryPlace) and `scryWhere` its region (scenes/world.js). LOOT20: `setGem` and `unsetGem` the
- *   host's (systems/reforge.js setGemPiece, unsetGemPiece); GEM1: `extractGem` too (extractGemPiece), and each
- *   takes the socket's index.
+ *   LOOT10: `pages` the pages this window shows (the guild's all; the pack's Codex its one); `imprint` and `imprintGain`
+ *   the host's (systems/loot/lootCodex.js imprintPiece, imprintGain). LOOT16: the temple's `['lift']`, and its `lift`
+ *   (systems/loot/lootCurse.js liftCurse). LOOT17: `hone` (systems/reforge.js honePiece). LOOT19: `scry` the host's
+ *   scrying (systems/loot/lootScry.js scryPlace) and `scryWhere` its region (scenes/world.js). LOOT20: `setGem`,
+ *   `unsetGem` and GEM1's `extractGem` the host's (systems/reforge.js), each taking the socket's index.
  * @returns {{ repaint: () => void, unmount: () => void }}
  */
 export function mountReforgeWindow(host, deps) {
@@ -816,12 +848,14 @@ export function mountReforgeWindow(host, deps) {
     }
     body.append(card);
   }
-  /** LOOT10: THE IMPRINT - a Rare of the pack takes the power of a found Legendary of its group. */
+  /** THE IMPRINT - the imprints held, each Legendary of the pack with a press that destroys it for one (asked first),
+   *  and each Rare of the pack, whose card spends one to take a power of its group. */
   function renderImprint(items, payer, have, picture) {
+    renderImprintsHeld(payer);
+    renderImprintGains(items, picture);
     const rows = items.filter((it) => it?.rarity === 'rare');
     if (!rows.includes(picked)) picked = rows[0] ?? null;
-    if (!rows.length)
-      list.append(head2("Nothing in your pack can be imprinted. A Rare piece can take a Legendary's power."));
+    list.append(head2(rows.length ? RARES_HEAD : RARES_NONE));
     for (const it of rows) {
       const row = el('li', `broker-offer${it === picked ? ' on' : ''}`);
       row.dataset.rarity = 'rare';
@@ -833,6 +867,7 @@ export function mountReforgeWindow(host, deps) {
       row.append(frameOf(it, picture), text, el('span', 'broker-price', reforgePriceText(IMPRINT_PRICE)));
       pressable(row, () => {
         picked = it;
+        dropAsk(); // a Legendary's question is let go with it
         render();
       });
       list.append(row);
@@ -848,13 +883,18 @@ export function mountReforgeWindow(host, deps) {
       body.append(card);
       return;
     }
-    const choices = imprintChoices(it);
+    const choices = imprintChoices(it, payer);
     const ul = el('ul', 'rarity');
     ul.append(el('li', null, tierLabel(it))); // AUDIT LOOT F6: the tier's line first, as the Reforge's card - the first choice wore its header's dress
     if (!choices.length) ul.append(el('li', null, IMPRINT_NONE));
     for (const rec of choices) {
       const p = powerOf(rec.id);
-      const li = el('li', 'imprint-choice', `${p?.name ?? ''} (of ${rec.name})${p?.brief ? ` - ${p.brief}` : ''}`);
+      const held = imprintsHeld(payer, rec.id);
+      const li = el(
+        'li',
+        'imprint-choice',
+        `${p?.name ?? ''} (of ${rec.name})${p?.brief ? ` - ${p.brief}` : ''} · ${held} held`,
+      );
       li.dataset.record = rec.id;
       const why = imprintRefusal(it, rec.id, payer);
       const btn = el('button', 'act broker-buy imprint-press', reforgeLabel(why, IMPRINT_PRICE, have, 'Imprint'));
@@ -877,8 +917,83 @@ export function mountReforgeWindow(host, deps) {
       li.append(btn);
       ul.append(li);
     }
-    card.append(ul, el('p', 'boundline', `An imprint costs ${reforgePriceText(IMPRINT_PRICE)}. ${IMPRINT_ONCE}`));
+    card.append(ul, el('p', 'boundline', IMPRINT_NOTE(reforgePriceText(IMPRINT_PRICE))));
     body.append(card);
+  }
+  /** The imprints the payer holds, a row each in the Legendaries' order: its power, its Legendary and the uses held. */
+  function renderImprintsHeld(payer) {
+    const held = imprintChargesRead(payer?.imprintCharges);
+    const records = allLegendaries().filter((rec) => held[rec.id] > 0);
+    list.append(head2(records.length ? IMPRINTS_HEAD : IMPRINTS_NONE));
+    for (const rec of records) {
+      const row = el('li', 'broker-offer imprint-held');
+      row.dataset.record = rec.id;
+      row.dataset.rarity = 'legendary';
+      const text = el('div', 'broker-offer-body');
+      text.append(
+        el('span', 'broker-name', powerOf(rec.id)?.name ?? rec.name),
+        el('span', 'broker-set', IMPRINTS_COUNT(rec.name, held[rec.id])),
+      );
+      row.append(text);
+      list.append(row);
+    }
+  }
+  /** Each Legendary of the pack with a power to give, its Gain Imprint press asked first ("Destroy it" / "Keep"),
+   *  as the salvage's Break it is, since the piece is gone for good. */
+  function renderImprintGains(items, picture) {
+    const legendaries = items.filter(
+      (it) => it?.rarity === 'legendary' && !['off', 'not'].includes(imprintGainRefusal(it) ?? ''),
+    );
+    if (!legendaries.length) return;
+    list.append(head2(GAIN_HEAD));
+    for (const it of legendaries) {
+      const power = powerOf(it.legendary)?.name ?? '';
+      const why = imprintGainRefusal(it);
+      const asked = asking === it;
+      const row = el('li', 'broker-offer imprint-gain');
+      row.dataset.rarity = 'legendary';
+      const text = el('div', 'broker-offer-body');
+      text.append(el('span', 'broker-name', nameOf(it)), el('span', 'broker-set', `${tierLabel(it)} · ${power}`));
+      const btn = el('button', 'act broker-buy gain-press', gainLabel(why, asked));
+      btn.setAttribute('type', 'button');
+      btn.setAttribute(
+        'aria-label',
+        why
+          ? `${nameOf(it)}: ${GAIN_REFUSALS[why] ?? ''}`
+          : asked
+            ? GAIN_ASK(nameOf(it), power)
+            : `${GAIN_PRESS} from ${nameOf(it)}`,
+      );
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        if (!asked) {
+          asking = it;
+          say(false, GAIN_ASK(nameOf(it), power));
+          render();
+          return;
+        }
+        asking = null;
+        craftSettled(deps.imprintGain?.(it) ?? { ok: false, reason: 'not' }, (done) => {
+          if (done?.ok) say(true, GAINED(nameOf(it), power));
+          else say(false, GAIN_REFUSALS[done?.reason ?? ''] ?? done?.text ?? 'The Reforge will not take that.');
+          render();
+        });
+      };
+      if (why) refusePress(btn, GAIN_REFUSALS[why] ?? '', refused); // pressed, it says why
+      row.append(frameOf(it, picture), text, btn);
+      if (asked) {
+        const keep = el('button', 'act broker-buy reforge-keep', 'Keep');
+        keep.setAttribute('type', 'button');
+        keep.onclick = (e) => {
+          e.stopPropagation();
+          asking = null;
+          note = null;
+          render();
+        };
+        row.append(keep);
+      }
+      list.append(row);
+    }
   }
   /** LOOT20: THE SOCKETS - a row a socketed piece; its card sets a gem the pack holds, or unsets one (asked first).
    *  GEM1: a line a socket, each set one's extraction and its unsetting; the gems offered set in the first empty one. */

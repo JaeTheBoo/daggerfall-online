@@ -47,14 +47,17 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
   share the window (`src/ui/reforgeWindow.js`).
 - **The Imbue**, at the same window: a piece raised one tier for a flat price at any level, plain to Magic or Magic
   to Rare, never to Legendary (`IMBUE_PRICE`). The piece is marked `imbued` and sells as the piece it was (Dudey).
-- **The codex** (`src/systems/loot/lootCodex.js`) records each Legendary found. A Rare of the same group can take a
-  found Legendary's power as an imprint and stays Rare.
+- **The codex** (`src/systems/loot/lootCodex.js`) records each Legendary found.
+- **Gain Imprint**, on the Reforge's Imprint page, destroys a known Legendary for one imprint of its power. It asks
+  first. Imprints stack, one for each Legendary destroyed, and belong to the character (`imprintCharges`).
+- **The imprint**: a Rare of the same group spends one imprint, 20 Welkynd Shards and 5,000 gold to take that power.
+  It stays Rare. A save with no count starts with one imprint of each Legendary its codex found.
 - **A line of light** stands over a body or pile holding Rare or better, in its tier's colour
   (`src/scenes/lootLines.js` `createLootLines`, drawn in every mode).
 - **Online, the server rolls them.** Where acts go through a home, a salvage, a reforge, a hone, an Imbue and a
   curse lifted are realm acts: the judge rolls them on the home's seed and the home lays the pieces at once
-  (`11-Multiplayer/Server-Character.md`, Crafts). A Codex imprint is an act too, judged on the codex in the home's
-  save.
+  (`11-Multiplayer/Server-Character.md`, Crafts). Gain Imprint and the imprint are acts too. The imprint count is a
+  server field that only those two acts move.
 
 ## Rules
 
@@ -89,7 +92,7 @@ keeps a share of what it made.
 - `src/systems/loot/lootDrought.js` - the drought
 - `src/systems/loot/lootLevelGate.js` - the level gate
 - `src/systems/loot/lootCodex.js` - the codex and imprint
-- `src/systems/loot/lootImprint.js` - the imprint's law, which the page and the judge share
+- `src/systems/loot/lootImprint.js` - Gain Imprint, the imprint and the imprint count, shared by the page and the judge
 - `src/systems/champions.js` - champion foes
 - `src/systems/foeLootCap.js` - the plain-foe cap and the corpse kit
 - `src/systems/renownLoot.js` - Renown scaling

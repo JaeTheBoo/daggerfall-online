@@ -22,15 +22,15 @@
 // carried is the codex's, and nothing is announced that was not just
 // found.
 //
-// THE IMPRINT: a Rare (known, not worn, not imprinted already) takes the
-// POWER of a found Legendary of its own group - `imprint`, the record's
-// id; lootPowers.js wornPowers reads it on a Rare as on its Legendary
-// (LOOT5: one of each power, whatever carries it) - for 20 Welkynd
-// Shards and 5,000 gold. It stays Rare. Its card says "Imprint: Silent
-// Death (of Nightwhisper)" (lootRarity.js imprintLine).
+// THE IMPRINT (lootImprint.js): a known Legendary is destroyed for one
+// imprint of its power, a count kept apart from the codex. A Rare (known,
+// not worn, not imprinted) spends one, 20 Welkynd Shards and 5,000 gold to
+// take that POWER - `imprint`, the record's id, which lootPowers.js
+// wornPowers reads as the Legendary's own. It stays Rare. Its card says
+// "Imprint: Silent Death (of Nightwhisper)" (lootRarity.js imprintLine).
 //
-// It rides the character's save (a mod record). OFF IS DFU EXACTLY: no
-// find is said, no imprint is made, and an imprint sleeps.
+// The codex rides the character's save (a mod record). OFF IS DFU
+// EXACTLY: no find is said, no imprint is made, and an imprint sleeps.
 //
 // GILDED1 (2026-10-07): and the GILDED rung's records (systems/gilded.js -
 // the Hourlock, one Brass Remnant's spoils in fifty) - the rarest find in
@@ -51,7 +51,7 @@ import { presentCodexFind } from '../acquireWatch.js'; // LOOT-BANNER: the banne
 import { audio } from '../audio.js';
 import { SOUND } from '../soundClips.js';
 import { equipTableOf } from '../equip.js';
-import { IMPRINT_PRICE, CODEX_SAVE_VENDOR, imprintChoicesOf, imprintRefusalOf, imprintPieceOf } from './lootImprint.js';
+import { CODEX_SAVE_VENDOR } from './lootImprint.js';
 
 // ── the record ──────────────────────────────────────────────────────
 /** `{ legendary: { id: day }, aetheric: { id: day }, gilded: { id: day } }` - what this character has found, and the
@@ -229,17 +229,17 @@ export const codexCount = () => ({
 }); // AUDIT LOOT F8: of the rows the page lists
 
 // ── the imprint ─────────────────────────────────────────────────────
-export { IMPRINT_PRICE };
-/** Whether this character's codex holds Legendary `id`. @param {string} id */
-const codexFound = (id) => foundDay('legendary', id) != null;
-/** The found Legendaries a Rare may take the power of, by this character's codex (lootImprint.js). */
-export const imprintChoices = (item, found = codexFound) => imprintChoicesOf(item, found);
-/** Why a Rare may not take that record's power now, or null (lootImprint.js imprintRefusalOf). */
-export const imprintRefusal = (item, recordId, player, found = codexFound) =>
-  imprintRefusalOf(item, recordId, player, found);
-/** THE IMPRINT, MADE: paid, the power taken (lootImprint.js imprintPieceOf). */
-export const imprintPiece = (item, recordId, player, found = codexFound) =>
-  imprintPieceOf(item, recordId, player, found);
+// The law is lootImprint.js's, which the judge loads too; the page reads it here beside the codex.
+export {
+  IMPRINT_PRICE,
+  imprintChoicesOf as imprintChoices,
+  imprintRefusalOf as imprintRefusal,
+  imprintPieceOf as imprintPiece,
+  imprintGainRefusalOf as imprintGainRefusal,
+  imprintGainOf as imprintGain,
+  imprintsHeld,
+  imprintChargesRead,
+} from './lootImprint.js';
 
 /** Tests only: the codex emptied (and the backfill flag down). */
 export function _resetCodexForTests() {

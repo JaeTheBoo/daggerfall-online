@@ -64,11 +64,11 @@ test('AUDIT LOOT F1: an imprint offers, and the wire takes, only a power its pie
   for (const id of ['nightwhisper', 'direnni-staff', 'glenmoril-bow', 'warp-edge']) assert.ok(LR.powerFits(sword, LR.powerOf(id)) && LR.powerFits(bow, LR.powerOf(id)), `${id}: any weapon`);
   assert.equal(LR.powerFits(null, chain), false);
   assert.equal(LR.powerFits(sword, null), false);
-  for (const id of ['stormcaller', 'orsiniums-anvil', 'nightwhisper']) CX.noteFind(legend(id), { quiet: true });
-  assert.deepEqual(CX.imprintChoices(sword).map((r) => r.id).sort(), ['nightwhisper', 'orsiniums-anvil'], 'a sword: never the arrows\' arc');
-  assert.deepEqual(CX.imprintChoices(bow).map((r) => r.id).sort(), ['nightwhisper', 'stormcaller'], 'a bow: never the ground\'s shake');
-  const me = { isPlayer: true, items: [sword, welkyndShards(25)], goldPieces: 6000 };
-  assert.equal(CX.imprintRefusal(sword, 'stormcaller', me), 'unfound', 'refused as a power it cannot carry');
+  const imprintCharges = { stormcaller: 1, 'orsiniums-anvil': 1, nightwhisper: 1 };
+  assert.deepEqual(CX.imprintChoices(sword, { imprintCharges }).map((r) => r.id).sort(), ['nightwhisper', 'orsiniums-anvil'], 'a sword: never the arrows\' arc');
+  assert.deepEqual(CX.imprintChoices(bow, { imprintCharges }).map((r) => r.id).sort(), ['nightwhisper', 'stormcaller'], 'a bow: never the ground\'s shake');
+  const me = { isPlayer: true, items: [sword, welkyndShards(25)], goldPieces: 6000, imprintCharges };
+  assert.equal(CX.imprintRefusal(sword, 'stormcaller', me), 'unheld', 'refused as a power it cannot carry, though one is held');
   assert.equal(validLootItem({ ...sword, imprint: 'stormcaller' }), null, 'the wire: a sword with the arc');
   assert.equal(validLootItem({ ...bow, imprint: 'orsiniums-anvil' }), null, 'a bow with the quake');
   assert.equal(validLootItem({ ...bow, imprint: 'stormcaller' })?.imprint, 'stormcaller', 'a bow with the arc');
@@ -98,8 +98,7 @@ test('AUDIT LOOT F3: a made piece the Reforge rolled again, or one imprinted, is
   assert.ok(LR.reforgeAffix(a, 0, lcg(3)));
   assert.equal(asMinted(a), false, 'a line rolled again');
   const b = fresh();
-  CX.noteFind(legend('nightwhisper'), { quiet: true });
-  const me = { isPlayer: true, items: [b, welkyndShards(25)], goldPieces: 6000 };
+  const me = { isPlayer: true, items: [b, welkyndShards(25)], goldPieces: 6000, imprintCharges: { nightwhisper: 1 } };
   assert.deepEqual(CX.imprintPiece(b, 'nightwhisper', me), { ok: true });
   assert.equal(asMinted(b), false, 'a power imprinted');
   // PIN MOVED (AUDIT BAY-LEFT, its packages merged): the market's pieces out of world.js (HOST-SPLIT, scenes/marketPiecesHost.js)
@@ -151,9 +150,8 @@ test('AUDIT LOOT F6: the Reforge\'s window laid - its tabs, the Codex\'s rows, t
       dom.doc.head.append(broker);   // the Broker's window laid his first
       const host = dom.mk('div');
       dom.body.append(host);
-      CX.noteFind(legend('nightwhisper'), { quiet: true });
       const rare = rareOf(createWeapon(120, 1));
-      const me = { items: [rare, welkyndShards(25)], goldPieces: 6000 };
+      const me = { items: [rare, welkyndShards(25)], goldPieces: 6000, imprintCharges: { nightwhisper: 1 } };
       const view = mountReforgeWindow(host, { items: () => me.items, payer: () => me, gold: () => me.goldPieces, picture: () => null, nameOf: (it) => it.name, reforge: () => ({ ok: false }), salvage: () => ({ ok: false }), imprint: () => ({ ok: false }) });
       try {
         const ids = dom.doc.head.children.map((c) => c.id);
@@ -220,6 +218,6 @@ test('AUDIT LOOT F8: every Legendary a power - the Thunderlock\'s Last Lock too,
   CX.noteFind(lock, { quiet: true });
   assert.deepEqual([row().found, row().name, row().power?.name], [true, 'The Last Lock', 'Dwemer Defiance'], 'found, whole');
   assert.deepEqual(CX.codexCount(), { legendary: 1, legendaries: CX.codexRows().length, aetheric: 0, aetherics: CX.codexCount().aetherics, gilded: 0, gildeds: CX.codexGilded().length }, 'the count, the rows\'');
-  assert.ok(CX.imprintChoices(rareOf(createWeapon(120, 1))).some((r) => r.id === 'the-last-lock'), 'its power a found one to imprint');
+  assert.ok(CX.imprintChoices(rareOf(createWeapon(120, 1)), { imprintCharges: { 'the-last-lock': 1 } }).some((r) => r.id === 'the-last-lock'), 'its power one to imprint, once held');
 });
 
