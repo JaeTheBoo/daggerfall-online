@@ -71,11 +71,10 @@ import { settlementsOf, loadModRoads, retryModRoads, basicRoadsPathsPoint, WATER
 import { modSetting, modSettingsOf, modSettingsGeneration, MOD_SETTINGS, latchModLoaded } from '../systems/modSettings.js';   // ROADS 24; HCC: the mod's eight switches; CSA-D: a mod's title for the load's failure line; AUDIT PRE-MERGE 0928 S4: the next-load mods latched at mount
 import { hasPortFor, hasPort, setSeatHarbours, PORT_LOCATION_IDS } from '../systems/travel/travelPorts.js';   // AUDIT-RR2 G22: Travel Options' port list for RR's ship gate; SEAT2b part two: a members' Harbour among them (hasPortFor)
 import { WoodsFile, MAP_WIDTH, MAP_HEIGHT } from '../formats/woodsFile.js';
-import { buildTerrainIndices, isOutdoorWaterTile, TERRAIN_TILE_DIM, surfaceHeightAt, surfaceNormalAt, terrainSampleHeightAt, walkGroundAt } from '../world/terrain/terrainSurface.js';   // GRASS-LIT2: the ground's normal under a blade; SNOWFALL1: and a pixel's that keeps none; FLORA-GROUND: the ground's one law
+import { buildTerrainIndices, isOutdoorWaterTile, TERRAIN_TILE_DIM, surfaceHeightAt, terrainSampleHeightAt, walkGroundAt } from '../world/terrain/terrainSurface.js';   // SNOWFALL1: and a pixel's that keeps none; FLORA-GROUND: the ground's one law
 import { waterUniforms, buildWaterIndices, waterSwitchOn } from '../render/waterSurface.js';   // WATER1: the enhanced water surface over the pixel's own grid; WATER-AUDIT: its own index set
 import { bedFields, sheetDepthsOf } from '../world/water/waterBed.js';   // WATER-NEXT 2: the bed under the water, carved for the eye alone (AUDIT WATER-NEXT H1: the cap's re-carve asks its depths)
 import { createRipples, createRippleStir, RIPPLE_SPAN, RIPPLE_CELLS, BOAT_STIR, BOAT_WAKE_SPEED } from '../world/water/waterRipples.js';   // WATER-NEXT 4: the rings and wakes
-import { waterCorners, WATER_DRAW_MASK_TABLE } from '../world/water/waterCorners.js';   // GRASS-WET1: the one table that says which of a tile's corners stand in water - the DRAW's, because a blade in a puddle is a picture, not a physics
 import { windowEmissionRGB } from '../render/windowEmission.js';
 import { realWindowsMode, VIEW_RINGS, clockFogColor } from '../render/realWindows.js';   // RW1: the rooms behind the glass, and the street a building's glass looks out on
 import { CITY_LIGHT_COLOR, nearestLights, capFadeColors, capFadePairs, fillLanternPool, rangesFor, streetLanternAnimator, streetLightReach } from '../world/city/cityLights.js';
@@ -243,7 +242,6 @@ import { immersiveFootsteps, reportModCompatibilityIssues } from '../systems/imm
 import { betterAmbience, classicFootstepAllowed } from '../systems/betterAmbience.js';   // BA1: Better Ambience - the shake, the dungeon's fog and light, the reverb, the indoor rain, its own stride   // IF1: Immersive Footsteps owns the stride and the three landing sounds once its clips are in (DisableVanillaFootsteps)
 import { createExteriorFoes, MAX_ACTIVE_ENCOUNTER_FOES, encounterCap, WILD_PACK_MULT, CAMP_CULL_DISTANCE, ENCOUNTER_CULL_DISTANCE, siteFoeSpawn, carrySiteFoe } from './exteriorFoes.js';   // X-slice; OW6: the pool's bound, a warband's too, and the culls a walk-away handover comes before
 import { createBreather, frameFitBudget } from '../systems/buildBreather.js';   // PERF7: the stream build yields to the frame; PERF-EXT24: a slice of what the frame left
-import { pieceIndex } from '../render/labGrass.js';   // PERF8: the piece under a point, by arithmetic
 import { meterFor } from '../render/perfMeter.js';   // GRASS2: the field gets a zone of its own - it was inside the world's
 import { LabGrassRenderer, createGrassField, discSlotCount, LAB_GRASS, LAB_DIM } from '../render/labGrass.js';   // GR1: the lab's grass, byte for byte; PERF-EXT20: the field's slot count, warmed at mount
 import { windDrive, floraSwayOn, gustPhaseAfterShift, gustClock } from '../systems/wind/windDrive.js';   // WIND3: the one wind in every consumer's units; the flats' sway
@@ -286,6 +284,7 @@ import { createJungleHost } from './jungleHost.js';   // BANTHA1: Bantha's jungl
 import { canopyLight, canopyKey, canopyMoon } from '../world/jungle/jungleCanopy.js';   // VALENWOOD-CANOPY: the light under a closed canopy
 import { createJungleFloorHost, floorPictures } from './jungleFloorHost.js';   // BANTHA2: the jungle's floor - a second field of the grass
 import { createSnowCoverHost } from './snowCoverHost.js';
+import { createGrassGroundHost } from './grassGroundHost.js';   // the ground the grass asks, a frame at a time, and its worker's jobs
 import { createGroundSets } from './groundSets.js';   // OW-HITCH: a ground set made and uploaded a breath at a time (HOST-SPLIT)   // PRECIP4: the snow the ground keeps, about the player
 import { realForestsOn, roadVergesOn, climateBlendOn, jungleOn, jungleHazeOn } from './shared.js';   // FOREST1: the Real forests switch, and the places the woods hide; VERGE1: the clear roadsides' switch; ECOTONE1: the blended climates'
 import { landformsOn, tamrielLandOn, tamrielTraceOn, etherSeaOn, etherCrossOutOn, arenaPlacesOn } from './shared.js';   // LANDFORM1-3: the Landforms switch; TAMRIEL2: the land beyond the Bay's; TAMRIEL3: the trace's door; ETHER-SEA: the Eltheric Ocean's
@@ -311,7 +310,7 @@ import { etherWoods, etherClimateIndex, etherPoliticIndex, etherFrame, inEther, 
 import { etherTemplates, etherTemplateOf, synthesizeEtherLocation, etherPlaceIsle, etherPlaceRows, ETHER_REGION, ETHER_REGION_NAME, isEtherPlaceId } from '../world/etherPlaces.js';   // ETHER-PLACES: the isles' towns and ruins; ETHER-OW: their pixels and far rows, the Overworld's
 import { tamrielFrameInBay, inBay as onTheBay } from '../world/tamriel/tamrielFrame.js';   // TAMRIEL2: the frame the world streams over, and the Bay's own ground (TESA reads it as onTheBay)
 import { createLandforms, landformSites, landformClimates } from '../world/landforms.js';   // LANDFORM1-3: the shaped ground, and what it lifts a point by; AUDIT LANDFORMS II I1: the lift's fade beside the sea
-import { ecotoneOwner } from '../world/ecotone.js'; import { MAP_W, MAP_H } from '../world/road/roadNetwork.js';   // ECOTONE1: a border point's owner, the pixel's lattice origin, the map's edges
+import { MAP_W, MAP_H } from '../world/road/roadNetwork.js';   // ECOTONE1: the pixel's lattice origin, the map's edges
 import { trackerMarks } from './huntHost.js';   // PROF7: Hunting's bodies - a kind in it, the kills that stamp them, a Tracker's marks; INDOOR-SKIN: the pool by the mode
 import { freePull } from '../systems/travel/freePull.js';   // OW-FREE-STRAIGHT, moved out (HOST-SPLIT)
 import { createGrantHost } from './grantHost.js';   // GRANT2-GRANT4: the spawn grants - my stands' and my reading of others' (bible/11-Multiplayer/Spawn-Grants.md)
@@ -1201,7 +1200,6 @@ import { mintBoatItem, mintShelfBoatUids, assignVariantsToShopItems, cargoLootTa
 import { ListPickerWindow, listPickerArtLoaded } from '../ui/listPicker.js';   // CSA-H: the boat's variant picker
 import { createMusicBoxScore } from '../systems/musicBox.js';   // MUSIC-BOX: a house's music box holds the music in its room
 import { mustSpawnOnFloor, alignFloorEnemyY, spawnRevealDistance, enemyRoster } from '../world/underwater/underwaterEnemies.js';   // DW-E4: where the mod sets a foe's transform; DW-E5: SpawnRevealDistance
-import { puddleWetAt, PUDDLE_RECORDS } from '../world/puddleMask.js';   // WATER-PUDDLE: the puddle is the art's
 import { rayUprightCapsule } from '../world/passiveFish.js';   // DW-E3: a fish's probe meets the player's capsule
 import { installDeepWatersFishIcons, createFishItem, normalizeFishItems, fishPictureUrl, fishIconArchive } from '../systems/deepWater/deepWatersFishItems.js';   // DW-E3: the fish as items
 import { clearEdgeBlackPixels } from '../world/underwater/underwaterDecorations.js';   // DW-E3: a fish's picture, edge-cleaned   // DW-E2: the seafloor's decorations   // DW-D: DeepWaterRuntime's load grace
@@ -2743,7 +2741,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     ? new LabGrassRenderer(renderer.gl, { provoke: pageParam('provoke') !== 'last' }) : null;   // GRASS-ON: `?provoke=last` draws the field under GL's own convention, to time it both ways (render/labGrass.js)
   let labGrassField = null;   // GR5: the world-anchored field, filled a cell or two a frame
   if (labGrass) discSlotCount(LAB_GRASS.span);   // PERF-EXT20: the field's one sweep, paid here behind the loading screen - every createGrassField after reads the memo
-  const grassNormalScratch = [0, 1, 0];   // GRASS-LIT2: the slope's answer, one array for every blade (the placer copies it)
   let gustPhase = 0, gustWind = [0, 0];   // AUDIT MEADOW1: the gust wave's phase the crossings carried, and the wind it was last drawn under (systems/wind/windDrive.js gustClock)
   let hccGroundMoved = null;   // DISC20-C: the horse-cart pool's re-stand over a pixel just built - bound once the pool is (the boot's first pixel builds before it)
   let rideGround = null;   // AUDIT LANDFORMS II G1/G2: what rides a rebuilt pixel's ground - bound once the pools and the player are (BOOT-TDZ2)
@@ -5320,6 +5317,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     speed: player?.speed ?? 0, dt, scale, maxFrameDt: MAX_FRAME_DT,
     floor: TRAVEL_LOOKAHEAD, margin: TRAVEL_LOOKAHEAD_MARGIN,
   });
+  // The grass's ground: the near ring a frame at a time, the ground law over it, and the cells placed on the grass worker.
+  const grassGround = labGrass ? createGrassGroundHost({
+    built, translationOf: (p) => state.pixelTranslation(p.px, p.py, [0, 0, 0]), size: TERRAIN_SIZE, winter: SEASON.Winter,
+    sea: SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE + 0.5, tables: { grassRecords, floorRecords, groundPuddles, groundMeanColour },
+    snowCover, jungleFloor, clearing: () => riteHost?.clearing() ?? starfall?.clearing() ?? passSeason?.clearing() ?? null,
+  }) : null;
   /** R9: A GROUND ARCHIVE'S TILE SET, ready for a pixel's draw and its grass - held by the pixel's place (`hold`, its
    *  PLACE-LRU door), uploaded once (a texture mod's set first), the ground-sharpness tier on every cached set, and the
    *  grass's three tables learned. The pixel's own archive, and ECOTONE1's neighbours' at a climate border (the sets
@@ -5340,14 +5343,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       if (a != null && !e.tex[k]) return null;
     }
     return e;
-  };
-  /** ECOTONE1: the ground archive that owns a border pixel's pixel-local point (metres) - the climate the ground's border
-   *  gives it (world/ecotone.js ecotoneOwner over the pixel's 3x3, `ecoGround`), so a blade grows, and takes its colour,
-   *  where the ground under it is drawn from. */
-  const borderGround = (p, x, z) => {
-    const g = p.ecoGround;
-    const [dx, dz] = ecotoneOwner(p.px, p.py, x, z, (ax, az) => g[(az + 1) * 3 + ax + 1]);
-    return g[(dz + 1) * 3 + dx + 1];
   };
 
   async function buildPixel(px, py) {
@@ -32192,127 +32187,14 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     const frameGrass = () => {   // PERF-V8
     if (labGrass && !tvf) {   // TV1: from 150 m up a blade is under a pixel - the field waits for the traveller's eye
       const ex = cam.pos[0]; const ez = cam.pos[2];
-      // GR5: THE FIELD IS ANCHORED TO THE WORLD. GR2's walk placed every
-      // blade relative to the eye and swapped the whole field when the
-      // eye moved 60m - the switch, and the hitch of one 60MB upload.
-      // Now each world cell keeps its own blades whoever is looking;
-      // walking fills cells at the leading edge and frees them at the
-      // trailing one, a couple a frame, inside the range fade. The
-      // keep()/ground() closures below only capture the near pieces and
-      // cost nothing to rebuild; the cells they answer for are the ones
-      // being filled this frame.
-      const sea = SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE + 0.5;
-      // PERF10 (2026-09-19, Mac: "further out in the wilderniss it loaded
-      // many chunks and grass the performance still degrades"): THE
-      // INDEX IS BUILT ONLY WHEN A CELL IS ACTUALLY FILLED. `near` spread
-      // every streamed pixel into an array, mapped it into a second one
-      // (a fresh translation triple apiece) and built a Map over it -
-      // EVERY FRAME, whether or not the field had a cell to place. The
-      // further out you walk the more pixels are streamed and the longer
-      // that costs, and on a standing field it is spent for nothing at
-      // all: `keep`/`ground` are called only from placeLabGrassCell.
-      // One lazy memo per frame, so a frame that fills nothing allocates
-      // nothing and a frame that fills two cells pays exactly what it
-      // paid before.
-      let _pieceAt = null;
-      let _near = null;
-      const nearPieces = () => (_near ??= [...built.values()].filter((p) => p._stride === 1 && p.tilemapBytes && (snowCover.on || p.season !== SEASON.Winter)));   // PRECIP4: on the snow lane every pixel, each blade asked (keep)
-      const pieceAt = (x, z) => (_pieceAt ??= pieceIndex(   // PERF8: one Map read per blade instead of a scan of every near pixel
-        nearPieces().map((p) => ({ p, t: state.pixelTranslation(p.px, p.py, [0, 0, 0]), grass: grassRecords.get(p.groundArchive) })),
-        TERRAIN_SIZE))(x, z);
-      // GRASS4 measured this pair and left it alone, which is worth
-      // recording so nobody "fixes" it again: `ground` repeats the
-      // lookup `keep` just did, and caching the answer across the two
-      // saves NOTHING once pieceIndex's key is a number rather than a
-      // string (labGrass.js pieceKey). The duplicate was only ever
-      // expensive because of the string it built; the arithmetic it
-      // repeats is free. A stash here would be mutable state and a
-      // coordinate guard bought for no measured gain.
-      const _bare = riteHost?.clearing() ?? starfall?.clearing() ?? passSeason?.clearing() ?? null;   // AUDIT WB12d (G2): the faithful's burned earth, this frame; STAR4: or a star's crater (a star never falls beside the gate)
-      const keep = (x, z, floor = false) => {   // BANTHA2: `floor` the jungle floor's keep - its records (grass and dirt), and the meadow kept out of every point it claims
-        const hit = pieceAt(x, z);
-        if (!hit) return null;
-        const { p, t, grass } = hit;
-        const lx = x - t[0]; const lz = z - t[2];
-        const tx = Math.floor(lx / 6.4); const tz = Math.floor(lz / 6.4);
-        const ti = tz * TERRAIN_TILE_DIM + tx;
-        const byte = p.tilemapBytes[ti];
-        const rec = byte >> 2;
-        // ECOTONE1: at a climate border the root stands in the climate the ground's border gives it - its grass, its puddles
-        const ga = p.ecoGround ? borderGround(p, lx, lz) : p.groundArchive;
-        const g = ga === p.groundArchive ? grass : grassRecords.get(ga);
-        if (rec === 0 || !(floor ? floorRecords.get(ga) : g)?.has(rec) || (!floor && jungleFloor?.claims(x, z))) return null;
-        // GRASS-PATH1 (2026-09-19, Mac: "Grass shouldnt be on dirt
-        // paths"): the road painter's own mask. A track across grass
-        // writes 10/11/12/51 - the SAME records the natural dirt-grass
-        // marching squares write - so the record cannot tell a path from
-        // a field's edge and the placer grew a lawn straight down every
-        // track. The painter knows, and now says (world/road/roadPainter.js).
-        if (p.paths?.[ti]) return null;
-        // WOD2: and not across a World of Daggerfall site - DFU keeps its
-        // nature off the loader's locationRect, and the grass is this
-        // lane's nature underfoot; a camp's floor or a rock field's
-        // stones would otherwise stand in a lawn.
-        if (p.wodSite && tx >= p.wodSite.xMin && tx < p.wodSite.xMax && tz >= p.wodSite.yMin && tz < p.wodSite.yMax) return null;
-        // AUDIT WB12d (G2): nor through the faithful's sigil - the rite's circle is burned earth (scenes/riteHost.js)
-        if (_bare && (x - _bare.x) * (x - _bare.x) + (z - _bare.z) * (z - _bare.z) <= _bare.r * _bare.r) return null;
-        // GRASS-WET1 (2026-09-19, Mac: "some textures not taking the
-        // water tile"): NOT A CORNER OF IT IN WATER. `rec === 0` above
-        // rejects only tiles that are water WHOLE; the water-grass shore
-        // records (20-22, 49) a stream or a town's own ground tiles
-        // write are mostly-grass by texel count, so grassRecordsOf takes
-        // them and blades grew out of the water - a green mottled patch
-        // in the middle of a pond, which is the water tile not reading
-        // as water. The corner table (world/water/waterCorners.js) is the one
-        // law for that question; the water pass and the player's feet
-        // already read it, and now the grass does too.
-        // WATER-PUDDLE (2026-09-25): a puddle record is wet only where
-        // its own art is water - the pass draws it so now, and a blade
-        // refused the whole tile left its dry ground bald.
-        if (waterCorners(byte, WATER_DRAW_MASK_TABLE)) {
-          const puddle = PUDDLE_RECORDS.includes(rec) ? groundPuddles.get(ga)?.[rec] : null;
-          if (!puddle || puddleWetAt(puddle, byte, lx / 6.4 - tx, lz / 6.4 - tz)) return null;
-        }
-        // GRASS3: the height of the surface that is DRAWN, not a
-        // bilinear patch over the same samples - the terrain is cut into
-        // triangles and bilinear is a different surface. On real grades
-        // the two are under 0.08 world units apart against a blade of
-        // 0.25-0.72, so this is correctness rather than a fix anyone
-        // would see; it is also the exact law a GPU-placed field has to
-        // run, where there is no baked height to fall back on.
-        // The grass only stands on the stride-1 ring, so its drawn ground
-        // is the ground's one law (FLORA-GROUND: the walker's and every
-        // plant's, terrainSurface.js walkGroundAt).
-        const h = walkGroundAt(p.samples, lx, lz);
-        if (h <= sea) return null;
-        if (snowCover.on && snowCover.buries(p, lx, lz, h + t[1])) return null;   // PRECIP4: no blade through the snow the ground shows there (AUDIT PRECIP HOST-9: at the blade's own height)
-        return h + t[1];
-      };
-      // GR4: the SAME lookup keep makes, answering with the tile's mean
-      // colour instead of its height - so the root under a blade takes
-      // the colour of the very tile keep let it stand on.
-      const ground = (x, z) => {
-        const hit = pieceAt(x, z);   // PERF8
-        if (!hit) return null;
-        const { p, t } = hit;
-        const lx = x - t[0]; const lz = z - t[2];
-        const tx = Math.floor(lx / 6.4); const tz = Math.floor(lz / 6.4);
-        const rec = p.tilemapBytes[tz * TERRAIN_TILE_DIM + tx] >> 2;
-        return groundMeanColour.get(p.ecoGround ? borderGround(p, lx, lz) : p.groundArchive)?.[rec] ?? null;   // ECOTONE1: the border's
-      };
-      // GRASS-LIT2: the ground's normal under a blade - the drawn surface's own (the near grid's vertex normals over the
-      // triangle the root stands in), so a field on a hillside is lit as the hillside is. Written into one scratch; the
-      // placer copies it before it asks again.
-      const slope = (x, z) => {
-        const hit = pieceAt(x, z);   // PERF8
-        if (!hit?.p.groundNormals) return null;
-        const { p, t } = hit;
-        return surfaceNormalAt(p.groundNormals, x - t[0], z - t[2], grassNormalScratch);
-      };
-      if (!labGrassField) labGrassField = jungleFloor ? jungleFloor.pair(createGrassField(labGrass, { keep, ground, slope, density: grassDensity })) : createGrassField(labGrass, { keep, ground, slope, density: grassDensity });   // PERF1: the pref's fraction of the lab's field; BANTHA2: the floor's paired with it
+      // Each world cell keeps its own blades whoever looks; walking fills the leading edge and frees the trailing one.
+      // The ground's answers are gathered once a frame, and only when a cell is placed.
+      grassGround.newFrame();
+      const { keep, ground, slope, placer } = grassGround;
+      if (!labGrassField) labGrassField = jungleFloor ? jungleFloor.pair(createGrassField(labGrass, { keep, ground, slope, density: grassDensity, placer })) : createGrassField(labGrass, { keep, ground, slope, density: grassDensity, placer });   // PERF1: the pref's fraction of the lab's field; BANTHA2: the floor's paired with it
       labGrassField.update(ex, ez, keep, ground, slope);
       jungleFloor?.update(ex, ez, (x, z) => keep(x, z, true), ground, slope);   // BANTHA2: the jungle's floor, where it claims
-      window.__grassStats = () => ({ blades: labGrass.count, drawn: labGrass.drawn, vertsPerBlade: labGrass._meadow ? labGrass.vertsCards : labGrass._oneQuad ? labGrass.vertsFar : labGrass.verts, nearPixels: nearPieces().length, cells: labGrassField?.live.size ?? 0, slots: labGrassField?.slots ?? 0,   // GRASS AUDIT 1: `verts` below is the near blade's; `vertsPerBlade` is the frame's (MEADOW1: a near tuft's cards in the meadow). PERF-URL: `cells` and `slots` had been swallowed by this comment - the hook answered without them
+      window.__grassStats = () => ({ blades: labGrass.count, drawn: labGrass.drawn, vertsPerBlade: labGrass._meadow ? labGrass.vertsCards : labGrass._oneQuad ? labGrass.vertsFar : labGrass.verts, nearPixels: grassGround.nearPieces().length, thread: placer.counts, cells: labGrassField?.live.size ?? 0, slots: labGrassField?.slots ?? 0,   // GRASS AUDIT 1: `verts` below is the near blade's; `vertsPerBlade` is the frame's (MEADOW1: a near tuft's cards in the meadow). PERF-URL: `cells` and `slots` had been swallowed by this comment - the hook answered without them
         perCell: labGrass.perCell, range: LAB_GRASS.range, height: LAB_GRASS.height, verts: labGrass.verts,
         // GRASS2: what the field HOLDS, against what a slot-sized draw
         // would have submitted - the pad, measured rather than assumed.
