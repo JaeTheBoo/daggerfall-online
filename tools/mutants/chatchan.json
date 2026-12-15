@@ -12,8 +12,8 @@
   {
     "name": "CC-unknown-channel-falls-to-the-room",
     "file": "src/net/wire.js",
-    "old": "    return CHAT_LINE_CHANNELS.includes(m.ch) ? { t: 'chat', text, ch: m.ch, ...me, ...linked } : { error: 'bad chat' };",
-    "new": "    return CHAT_LINE_CHANNELS.includes(m.ch) ? { t: 'chat', text, ch: m.ch, ...me, ...linked } : { t: 'chat', text, ...me, ...linked };",
+    "old": "    if (!CHAT_LINE_CHANNELS.includes(m.ch)) return { error: 'bad chat' };",
+    "new": "    if (!CHAT_LINE_CHANNELS.includes(m.ch)) return { t: 'chat', text, ...me, ...linked };",
     "tests": [
       "test/net/chatchan.test.js"
     ]
@@ -84,7 +84,7 @@
   {
     "name": "CC-party-line-before-the-welcome",
     "file": "src/net/online.js",
-    "old": "    // it - an older one projects `{t:'chat', text}` and would fan the party's line to everyone online\n    if (ch != null && (!CHAT_LINE_CHANNELS.includes(ch) || !(ch === 'guild' ? this.guildOk : this.chanOk))) return false;",
+    "old": "    // it - an older one projects `{t:'chat', text}` and would fan the party's line to everyone online\n    if (ch != null && (!CHAT_LINE_CHANNELS.includes(ch) || !(ch === 'guild' ? this.guildOk : ch === 'pm' ? this.pmOk : this.chanOk))) return false;",
     "new": "    // it - an older one projects `{t:'chat', text}` and would fan the party's line to everyone online\n    if (ch != null && !CHAT_LINE_CHANNELS.includes(ch)) return false;",
     "tests": [
       "test/net/chatchan.test.js"
@@ -93,8 +93,8 @@
   {
     "name": "CC-unknown-channel-sent",
     "file": "src/net/online.js",
-    "old": "    // it - an older one projects `{t:'chat', text}` and would fan the party's line to everyone online\n    if (ch != null && (!CHAT_LINE_CHANNELS.includes(ch) || !(ch === 'guild' ? this.guildOk : this.chanOk))) return false;",
-    "new": "    // it - an older one projects `{t:'chat', text}` and would fan the party's line to everyone online\n    if (ch != null && !(ch === 'guild' ? this.guildOk : this.chanOk)) return false;",
+    "old": "    // it - an older one projects `{t:'chat', text}` and would fan the party's line to everyone online\n    if (ch != null && (!CHAT_LINE_CHANNELS.includes(ch) || !(ch === 'guild' ? this.guildOk : ch === 'pm' ? this.pmOk : this.chanOk))) return false;",
+    "new": "    // it - an older one projects `{t:'chat', text}` and would fan the party's line to everyone online\n    if (ch != null && !(ch === 'guild' ? this.guildOk : ch === 'pm' ? this.pmOk : this.chanOk)) return false;",
     "tests": [
       "test/net/chatchan.test.js"
     ]
@@ -111,8 +111,8 @@
   {
     "name": "CC-party-lines-on-the-room-bucket",
     "file": "src/net/online.js",
-    "old": "    const g = ch === 'party' ? partyChatInGate(this._inPartyChat, now) : ch === 'guild' ? guildChatInGate(this._inGuildChat, now) : chatInGate(this._inChat.get(room), now);",
-    "new": "    const g = ch === 'guild' ? guildChatInGate(this._inGuildChat, now) : chatInGate(this._inChat.get(room), now);",
+    "old": "    const g = ch === 'party' ? partyChatInGate(this._inPartyChat, now) : ch === 'guild' ? guildChatInGate(this._inGuildChat, now) : ch === 'pm' ? pmChatInGate(this._inPmChat, now) : chatInGate(this._inChat.get(room), now);",
+    "new": "    const g = ch === 'guild' ? guildChatInGate(this._inGuildChat, now) : ch === 'pm' ? pmChatInGate(this._inPmChat, now) : chatInGate(this._inChat.get(room), now);",
     "tests": [
       "test/net/chatchan.test.js"
     ]
@@ -277,8 +277,8 @@
   {
     "name": "CC-ooc-wrap-lost",
     "file": "src/net/chatCommands.js",
-    "old": "  if (chan) return rest ? { kind: 'channel', tab: chan.tab, text: rest, wrap: chan.wrap } : { kind: 'empty', name };",
-    "new": "  if (chan) return rest ? { kind: 'channel', tab: chan.tab, text: rest, wrap: null } : { kind: 'empty', name };",
+    "old": "  if (chan && rest) return { kind: 'channel', tab: chan.tab, text: rest, wrap: chan.wrap };",
+    "new": "  if (chan && rest) return { kind: 'channel', tab: chan.tab, text: rest, wrap: null };",
     "tests": [
       "test/net/chatchan.test.js"
     ]
@@ -340,9 +340,10 @@
   {
     "name": "CC-every-peek-line-marked",
     "file": "src/ui/chatPanel.js",
-    "old": "    const tab = line.tab === log.active ? null : log.tab(line.tab);",
-    "new": "    const tab = log.tab(line.tab);",
+    "old": "    if (kind === 'system' || (!marksChannels(view) && view.kinds.includes(kind))) return null;",
+    "new": "    if (kind === 'system') return null;",
     "tests": [
+      "test/ui/chattabs.test.js",
       "test/net/chatchan.test.js"
     ]
   },
@@ -365,12 +366,12 @@
     ]
   },
   {
-    "name": "CC-placeholder-fixed",
+    "name": "CC-field-colour-fixed",
     "file": "src/ui/chatPanel.js",
-    "old": "    const ph = on ? `Say something - ${on.place ?? on.label}` : 'Say something';",
-    "new": "    const ph = 'Say something';",
+    "old": "    if ((input.dataset.ch ?? '') !== (log.active ?? '')) input.dataset.ch = log.active ?? '';",
+    "new": "    if ((input.dataset.ch ?? '') !== (log.active ?? '')) input.dataset.ch = '';",
     "tests": [
-      "test/net/chatchan.test.js"
+      "test/ui/chattrade1.test.js"
     ]
   },
   {
@@ -441,8 +442,8 @@
   {
     "name": "CC-ch-on-a-plain-line",
     "file": "src/net/online.js",
-    "old": "    const frame = { t: 'chat', text: line, ...(ch != null ? { ch } : {}), ...(me ? { me: true } : {}), ...linked };",
-    "new": "    const frame = { t: 'chat', text: line, ch, ...(me ? { me: true } : {}), ...linked };",
+    "old": "    const frame = { t: 'chat', text: line, ...(ch != null ? { ch } : {}), ...(toName ? { to: toName } : {}),",
+    "new": "    const frame = { t: 'chat', text: line, ch, ...(toName ? { to: toName } : {}),",
     "tests": [
       "test/net/chatchan.test.js",
       "test/net/chat1.test.js"
@@ -523,10 +524,10 @@
   {
     "name": "CC-unread-not-spoken",
     "file": "src/ui/chatPanel.js",
-    "old": "      const name = tab.unread ? `${tab.label}, ${tab.unread} unread${tab.pings ? `, ${tab.pings} mentioning you` : ''}` : tab.label;",
-    "new": "      const name = tab.label;",
+    "old": "      const name = count ? `${view.name}, ${count} unread${pings ? `, ${pings} mentioning you` : ''}` : view.name;",
+    "new": "      const name = view.name;",
     "tests": [
-      "test/net/chatchan.test.js"
+      "test/ui/chattabs.test.js"
     ]
   },
   {
@@ -593,12 +594,12 @@
     "new": ""
   },
   {
-    "name": "CHAT-P-the-party-tab-drawn-while-hidden",
-    "file": "src/ui/chatPanel.js",
+    "name": "CHAT-P-party-offered-outside-a-party",
+    "file": "src/scenes/chatTalkHost.js",
     "tests": [
-      "test/net/chatchan.test.js"
+      "test/scenes/chattalkhost.test.js"
     ],
-    "old": "const display = tab.shown ? '' : 'none';",
-    "new": "const display = '';"
+    "old": "  const canTalk = (id) => isOptional(id) || log.tab(id)?.shown === true;",
+    "new": "  const canTalk = (id) => isOptional(id) || !!log.tab(id);"
   }
 ]

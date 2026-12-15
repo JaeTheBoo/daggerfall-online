@@ -158,16 +158,19 @@ import { overlayOpen } from './enhanced/enhancedOverlays.js';
 import { claimCursorKey } from '../player/pointerLock.js';   // KB1: while the panel stands, ActivateCursor's key is its open key and not the cursor toggle
 import { isTouchDevice } from './touch/touch.js';
 import { CHAT_MAX, CHAT_ITEMS_MAX } from '../net/wire.js';
-import { tagOf, findQuery, findLines, playerFound, CHAT_FIND_MAX, copyText } from '../net/chat.js';   // CHAT-FIND: the search's own law
+import { tagOf, findQuery, findLines, playerFound, CHAT_FIND_MAX, copyText, OPT_CHANNELS, PM_TAB_ID } from '../net/chat.js';   // CHAT-FIND: the search's own law
+import { CHAT_VIEW_KINDS, CHAT_VIEWS_MAX, chatKindLabel, chatTabTitle, talkLabel, readViews, storedViews, newViewId, lineKind, viewLines, unreadOf, unreadLines, viewPeek, anyViewShows } from '../net/chatViews.js';   // the player's own tabs over the channels
+import { createChatTabDialog } from './chatTabDialog.js';
+import { createChatTalkPicker } from './chatTalkPicker.js';
 import { guildTagText } from '../net/guild/guildLaw.js';   // GUILD1c: the guild's tag beside a name, as over a head
 import { glyphBadges, glyphSvgNode, cssRgba, TITLE_RGBA } from './playerBadge.js';   // ACC3c: the same table the name over a head reads - a name wears its glyphs everywhere it is drawn (TITLE-C: its title over the head alone, never in the chat); cssRgba comes from HERE and not ui/nameLayer.js, which would pull the whole remote-player pass into this panel
-import { rosterRows, rosterTitle } from '../net/roster.js';   // CHAT-R1: who is online, in order (the cap is the model's own - AUDIT-CHATR F4: this file imported it and never used it, and lint could not see that: no-unused-vars is on for server/src and not for src)
+import { rosterRows } from '../net/roster.js';   // who is online, in order
 import { PARTY_GREEN_CSS } from '../net/social.js';   // CHAT-CHAN: the Party tab's mark wears the party's one green
 import { SHORTCODE_LIST, findCommandOf } from '../net/chatCommands.js';   // EMOTE1: the picker offers the shortcodes' own emoji, in their order, so a pick and a :code: say the same thing
 import { getPref, setPref } from '../systems/uiPrefs.js';   // CHAT-R2: the hidden state outlives the session
-import { CHANNEL_COLOURS, NAME_COLOURS, PING_COLOURS, RP_COLOURS, channelRules, pipRules } from './chatColours.js';   // CHAT-COLOURS, NAME-INK, PING1
+import { CHANNEL_COLOURS, NAME_COLOURS, PING_COLOURS, RP_COLOURS, channelRules, pipRules, talkRules } from './chatColours.js';   // CHAT-COLOURS, NAME-INK, PING1
 import { PIXELIFY_FIVE_FACE, PIXEL_FONT_CSS, PIXEL_TEXT_SHADOW } from './pixelifyFive.js';   // FONT1: the enhanced skin's own face, unsmoothed, with Silkscreen's five
-import { t } from '../systems/textManager.js';   // CHAT-TRADE: the channel picker's words in the player's language
+import { t } from '../systems/textManager.js';   // the tabs' and the channel picker's words in the player's language
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
 import { voiceMeText, voiceRedText } from '../net/chatVoice.js';   // STAFF-CHAT-RED: the voice switch's two words
 import { capturePointer, releasePointer } from './pointerCapture.js';   // RPT1026-CLIENT: a pad's synthetic pointer is refused a capture, never thrown
@@ -463,24 +466,59 @@ ${Object.entries(CHANNEL_COLOURS).map(([ch, c]) => `.dfchat[data-colours="on"] .
 .dfchat-social-out { display: inline-flex; pointer-events: auto; margin-top: 4px; }
 .dfchat[data-state="open"] .dfchat-social-out { display: none; }
 .dfchat-social-tab { display: inline-flex; margin: 2px 4px 4px auto; }
-/* CHAT-TRADE (Mac: "There must be a better way to handle the new channels instead of a text command"): THE CHANNEL
-   PICKER - one small + beside the tabs, before Social, so the bar a new player sees gains a single glyph and no tab; it
-   opens a short list of the channels joined by choice, each a row with its mark, a click joining or leaving it. */
+/* THE TABS ARE THE PLAYER'S: a + after them makes one (off at CHAT_VIEWS_MAX), and a right click on one opens its
+   Options and Delete under it. With no tab left the bar says so beside the +. */
 .dfchat-tabs { position: relative; }
-.dfchat-chan-add { background: none; border: 0; border-radius: 3px; color: var(--dim, #9a9486); font: inherit; font-size: 16px; line-height: 1;
+.dfchat-tab-add { background: none; border: 0; border-radius: 3px; color: var(--dim, #9a9486); font: inherit; font-size: 16px; line-height: 1;
   padding: 4px 8px; margin: 2px 0 4px 2px; cursor: pointer; flex: none; }
-.dfchat-chan-add:hover, .dfchat-chan-add:focus-visible, .dfchat-chan-add[aria-expanded="true"] { color: var(--bone, #e9e4d9); background: var(--iron, #2b323b); }
-.dfchat-chans { display: none; position: absolute; top: 100%; right: 4px; z-index: 3; flex-direction: column; gap: 1px; padding: 4px;
-  width: min(280px, calc(100% - 8px)); box-sizing: border-box; background: rgba(14, 16, 19, .96); border: 1px solid var(--iron, #2b323b); border-radius: 4px; }
-.dfchat-chans.on { display: flex; }
-.dfchat-chan-row { display: flex; align-items: flex-start; gap: 8px; background: none; border: 0; border-radius: 3px; color: var(--bone, #e9e4d9);
-  font: inherit; font-size: 13px; text-align: left; padding: 7px 8px; cursor: pointer; }
-.dfchat-chan-row:hover, .dfchat-chan-row:focus-visible { background: var(--iron, #2b323b); }
-.dfchat-chan-mark { flex: none; width: 1em; color: var(--brass, #c08a3e); }
-.dfchat-chan-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }   /* the name over what the channel is for */
-.dfchat-chan-name { font-weight: 600; }
-.dfchat-chan-hint { color: var(--dim, #9a9486); font-size: 11px; }
-.dfchat.touch .dfchat-chan-row { padding: 10px 8px; }
+.dfchat-tab-add:hover, .dfchat-tab-add:focus-visible { color: var(--bone, #e9e4d9); background: var(--iron, #2b323b); }
+.dfchat-tab-add[disabled] { opacity: .45; cursor: default; }
+.dfchat-notabs { align-self: center; padding: 0 6px; color: var(--dim, #9a9486); font-size: calc(11px * var(--dfchat-scale, 1)); white-space: nowrap; }
+.dfchat-tabmenu, .dfchat-talk-menu { display: none; position: absolute; z-index: 6; flex-direction: column; gap: 1px; padding: 4px; min-width: 120px;
+  background: rgba(14, 16, 19, .96); border: 1px solid var(--iron, #2b323b); border-radius: 4px; }
+.dfchat-tabmenu { top: 100%; }
+.dfchat-tabmenu.on, .dfchat-talk-menu.on { display: flex; }
+.dfchat-tabmenu-row, .dfchat-talk-row { background: none; border: 0; border-radius: 3px; color: var(--bone, #e9e4d9); font: inherit; font-size: 13px;
+  text-align: left; padding: 6px 8px; cursor: pointer; white-space: nowrap; }
+.dfchat-tabmenu-row:hover, .dfchat-tabmenu-row:focus-visible, .dfchat-talk-row:hover, .dfchat-talk-row:focus-visible { background: var(--iron, #2b323b); outline: none; }
+.dfchat.touch :is(.dfchat-tabmenu-row, .dfchat-talk-row) { min-height: 44px; }
+/* THE CHANNEL A LINE GOES TO, left of the field and in its colour, as the words typed are; a press lists the channels
+   the player can talk in, over the form */
+.dfchat-form { position: relative; }
+.dfchat-talk { flex: none; background: none; border: 1px solid var(--iron, #2b323b); border-radius: 3px; color: var(--bone, #e9e4d9); font: inherit;
+  font-size: calc(12px * var(--dfchat-scale, 1)); padding: 4px 6px; cursor: pointer; white-space: nowrap; }
+.dfchat-talk::after { content: '\\25BE'; margin-left: 4px; }
+.dfchat-talk:hover, .dfchat-talk:focus-visible, .dfchat-talk[aria-expanded="true"] { background: var(--iron, #2b323b); outline: none; }
+.dfchat.touch .dfchat-talk { min-height: 44px; }
+.dfchat-talk-menu { left: 6px; bottom: 100%; max-height: min(320px, 50vh); overflow-y: auto; }
+.dfchat-talk-row[aria-pressed="true"] { box-shadow: inset 3px 0 0 var(--brass, #c08a3e); }
+${talkRules('.dfchat[data-colours="on"]', 'light')}
+/* A TAB'S OPTIONS stand over the conversation and the roster, the tabs above still in sight: its name, a box for each
+   kind of line, and Cancel and Save at the bottom right */
+.dfchat-cols { position: relative; }
+.dfchat-tabdlg { display: none; position: absolute; inset: 0; z-index: 5; flex-direction: column; gap: 6px; padding: 8px 10px; overflow-y: auto;
+  background: rgba(14, 16, 19, .97); }
+.dfchat-tabdlg.on { display: flex; }
+.dfchat-tabdlg-title { font-size: 14px; font-weight: 600; color: var(--bone, #e9e4d9); }
+.dfchat-tabdlg-label { display: flex; align-items: center; gap: 8px; }
+.dfchat-tabdlg-word { color: var(--dim, #9a9486); font-size: calc(11px * var(--dfchat-scale, 1)); letter-spacing: .05em; text-transform: uppercase; }
+.dfchat-tabdlg-name { flex: 1; min-width: 0; background: var(--ink, #0e1013); color: var(--bone, #e9e4d9); border: 1px solid var(--iron, #2b323b);
+  border-radius: 3px; padding: 4px 8px; font: inherit; font-size: calc(13px * var(--dfchat-scale, 1)); }
+.dfchat-tabdlg-name:focus { outline: 1px solid var(--brass, #c08a3e); }
+.dfchat-tabdlg-why { color: #e2453a; font-size: 12px; }
+.dfchat-tabdlg-why:empty { display: none; }
+.dfchat-tabdlg-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 2px 8px; }
+.dfchat-tabdlg-kind { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 2px 0; }
+.dfchat-tabdlg-kind .dfchat-chan { margin: 0; font-size: calc(12px * var(--dfchat-scale, 1)); }
+.dfchat-tabdlg-check { margin: 0; accent-color: var(--brass, #c08a3e); }
+.dfchat-tabdlg-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: auto; padding-top: 4px; }
+.dfchat-tabdlg-actions .dfchat-rowbtn { font-size: 13px; padding: 5px 12px; }
+.dfchat.touch .dfchat-tabdlg-actions .dfchat-rowbtn { min-height: 44px; }
+.dfchat.touch .dfchat-tabdlg-name { font-size: 16px; }
+.dfchat.touch .dfchat-tabdlg-kind { min-height: 36px; }
+/* the game's own lines, as a tab's options name them, in the blue their words wear */
+.dfchat-chan[data-tab="system"] { color: #8fb8d8; }
+.dfchat[data-colours="on"] .dfchat-chan[data-tab="system"]::before { background: #8fb8d8; }
 /* a request waiting on YOU is not an unread line: its own colour, so the two badges never read as one count */
 .dfchat-social .dfchat-badge { background: #c8503c; color: #f6efe2; }
 
@@ -585,10 +623,10 @@ export function isOpenKey(e, { canOpen = () => true, overlay = overlayOpen, acti
  * `rowActions(peerId)` is `[{ label, enabled, why, run }]` - the menu a
  * click on a roster row opens.
  *
- * CHAT-TRADE: `channels` is `{ list, set }` - `list()` the channels a
- * player joins by choice, `[{ id, name, hint, joined }]`, and `set(id,
- * on)` the host's one door that joins or leaves one (the + beside the
- * tabs opens the list; without `channels` there is no +).
+ * `channels` is the host's talk doors (scenes/chatTalkHost.js): `list()` the channels the player can talk in now,
+ * `[{ id, label, title }]`, for the picker beside the field; `pick(id)` makes one the channel typed in; `joined(id)`
+ * and `listen(id, on)` read and set whether the player listens to Trade or LFG, which the tabs decide (a tab that shows
+ * one listens to it). Without `channels` the picker offers the channels on the bar and nothing is joined.
  *
  * AUDIT SOC C2/C14: `above()` is the host's word on whether a social
  * surface stands OVER the chat (the friends panel, the F-menu). All
@@ -691,7 +729,14 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
   };
   /** STAFF-CHAT-RED: Tab's walk while the switch stands - the field, Me, Red and round (Shift the other way). */
   const voiceTab = (from, back) => { const ring = [input, voiceBtns.me, voiceBtns.red]; return ring[(ring.indexOf(from) + (back ? 2 : 1)) % 3]; };
-  form.append(...(voiceBox ? [voiceBox] : []), input, emojiBtn, send, hide, close);
+  // THE CHANNEL A LINE GOES TO, left of the field: the talk channel (`log.active`) in its colour, a press its list
+  const talkRows = () => (channels?.list ? channels.list() : log.tabs.filter((tab) => tab.shown).map((tab) => ({ id: tab.id, label: chatKindLabel(tab.id), title: chatTabTitle(tab) })));
+  const picker = createChatTalkPicker({
+    doc,
+    list: talkRows,
+    onPick: (id) => { if (channels?.pick) channels.pick(id); else log.select(id); paint(); input.focus?.(); },
+  });
+  form.append(...(voiceBox ? [voiceBox] : []), picker.button, input, emojiBtn, send, hide, close, picker.menu);
   // CHAT-R2: the two columns. `main` holds what was there before, so
   // nothing about the list, the tabs or the form moved; `who` is new
   // beside it and scrolls on its own.
@@ -836,61 +881,194 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
   const cols = el('div', 'dfchat-cols');
   const main = el('div', 'dfchat-main');
   const who = el('div', 'dfchat-who');
-  const whoHead = el('div', 'dfchat-whohead', rosterTitle(0));
+  const whoHead = el('div', 'dfchat-whohead');   // the roster's first paint names it
   const whoList = el('div', 'dfchat-wholist');
   const whoMore = el('div', 'dfchat-who-more');
   const whoInner = el('div', 'dfchat-who-inner');   // CHAT-FIT: absolute inside the column, so the column takes the conversation's height and not the room's
   whoInner.append(whoHead, whoList, whoMore);   // CHAT-FIND: the search strip goes above the heading (placeFind)
   who.append(whoInner);
-  const tabButtons = new Map();
+  // THE TABS ARE THE PLAYER'S (net/chatViews.js): each a name and the kinds of line it shows, kept on the device. A
+  // click shows one; a right click opens its Options and Delete; the + makes one (ui/chatTabDialog.js). Which tab is
+  // in front never moves the channel a line goes to: the picker beside the field says that.
+  let views = readViews(getPref('chatTabs'));
+  let viewId = views.some((view) => view.id === getPref('chatTabActive')) ? getPref('chatTabActive') : (views[0]?.id ?? null);
+  let viewsVersion = 0;   // moves when a tab is made, changed or deleted: the bar is built again
+  /** The newest line each tab has shown its reader, by seq: a line past it is unread there. */
+  const viewSeen = new Map();
+  /** With no tab at all, the lines still owed the player: the Staff thread's, and the answers on the talk channel. */
+  const NO_VIEW = Object.freeze({ id: '', name: '', kinds: Object.freeze([]) });
+  /** A search's results each wear the channel they were said on, as a tab of every kind marks them. */
+  const EVERY_KIND = Object.freeze({ id: '', name: '', kinds: CHAT_VIEW_KINDS });
+  const activeView = () => views.find((view) => view.id === viewId) ?? NO_VIEW;
+  const newestSeq = () => log.tabs.reduce((newest, channel) => Math.max(newest, channel.messages[channel.messages.length - 1]?.seq ?? 0), 0);
+  let linesKey = '';
+  let linesByView = new Map();
+  /** A tab's lines (viewLines), worked out once for each change of the log, the tabs or the talk channel. */
+  const linesOf = (view) => {
+    const key = `${log.version}|${viewsVersion}|${log.active}`;
+    if (key !== linesKey) { linesKey = key; linesByView = new Map(); }
+    if (!linesByView.has(view.id)) linesByView.set(view.id, viewLines(log.tabs, view, log.active));
+    return linesByView.get(view.id);
+  };
+  const unreadIn = (view) => unreadOf(linesOf(view), viewSeen.get(view.id) ?? 0);
+  /** The lines unread in any tab, each counted once, and how many name the player: the Chat button's count. */
+  const unreadAll = () => {
+    const counted = new Map();
+    for (const view of views) for (const line of unreadLines(linesOf(view), viewSeen.get(view.id) ?? 0)) counted.set(line.seq, line);
+    return { count: counted.size, pings: [...counted.values()].filter((line) => line.ping).length };
+  };
+  /** The open tab read to its newest line. */
+  const markSeen = () => {
+    const view = activeView();
+    const lines = linesOf(view);
+    if (view.id && lines.length) viewSeen.set(view.id, Math.max(viewSeen.get(view.id) ?? 0, lines[lines.length - 1].seq));
+  };
+  const OPTIONAL_CHANNELS = Object.keys(OPT_CHANNELS);
+  /** Trade and LFG: whether the player listened to each, as this panel last saw it. */
+  const heardJoined = new Map();
+  /** A tab that shows Trade or LFG listens to it, and with no tab showing one the player leaves it (the host's `listen`). */
+  const listenAsShown = () => {
+    if (!channels?.joined || !channels.listen) return;
+    for (const id of OPTIONAL_CHANNELS) {
+      const shows = anyViewShows(views, id);
+      if (!!channels.joined(id) !== shows) channels.listen(id, shows);
+      heardJoined.set(id, shows);
+    }
+  };
+  /** The tabs kept, the bar built again and the channels listened to as the tabs now show them. */
+  const keepViews = () => {
+    viewsVersion++;
+    setPref('chatTabs', storedViews(views));
+    setPref('chatTabActive', viewId ?? '');
+    listenAsShown();
+    paint(true);
+  };
+  /** Trade or LFG `id` ticked on the tab in front (on the first tab when none is in front), or unticked on every tab. */
+  const tickEverywhere = (id, on) => {
+    const front = views.find((view) => view.id === viewId) ?? views[0];
+    views = views.map((view) => {
+      if (!on) return { ...view, kinds: view.kinds.filter((kind) => kind !== id) };
+      return view === front ? { ...view, kinds: CHAT_VIEW_KINDS.filter((kind) => kind === id || view.kinds.includes(kind)) } : view;
+    });
+  };
+  /**
+   * Trade or LFG joined or left another way (/join, /leave, /t, the picker, Settings): the tabs follow, so a channel
+   * listened to is one a tab shows. The first look, before anything moved, is the tabs' to decide.
+   */
+  const followListening = () => {
+    if (!channels?.joined) return;
+    if (!heardJoined.size) { listenAsShown(); return; }
+    let moved = false;
+    for (const id of OPTIONAL_CHANNELS) {
+      const joined = !!channels.joined(id);
+      const was = heardJoined.get(id);
+      heardJoined.set(id, joined);
+      if (was === joined || joined === anyViewShows(views, id)) continue;
+      tickEverywhere(id, joined);
+      moved = true;
+    }
+    if (!moved) return;
+    viewsVersion++;
+    setPref('chatTabs', storedViews(views));
+    paint();
+  };
+  const showView = (id) => {
+    if (query) setQuery('');   // CHAT-FIND: a tab pressed under a search is that tab's conversation - the search gives way to it
+    if (id !== viewId) { viewId = id; setPref('chatTabActive', id); }
+    paint(true);
+    input.focus?.();
+  };
+  const saveView = ({ name, kinds }, editingId) => {
+    if (editingId && views.some((view) => view.id === editingId)) views = views.map((view) => (view.id === editingId ? { id: view.id, name, kinds } : view));
+    else {
+      if (views.length >= CHAT_VIEWS_MAX) return;
+      const id = newViewId(views);
+      views = [...views, { id, name, kinds }];
+      viewSeen.set(id, newestSeq());   // a new tab starts read: what came before it is not news
+      viewId = id;
+    }
+    keepViews();
+  };
+  const deleteView = (id) => {
+    views = views.filter((view) => view.id !== id);
+    viewSeen.delete(id);
+    if (viewId === id) viewId = views[0]?.id ?? null;
+    keepViews();
+  };
+  const dialog = createChatTabDialog({ doc, onSave: saveView, onClose: () => { if (log.open) input.focus?.(); } });
+  const tabButtons = new Map();   // view id -> { button, badge, name }
   const tabList = el('div', 'dfchat-tablist');   // CHAT-CHAN: the tabs' own strip - the Social button stands beside it, in the bar
-  for (const tab of log.tabs) {
-    const b = el('button', 'dfchat-tab', tab.label);
-    b.type = 'button'; b.dataset.tab = tab.id;
-    const badge = el('span', 'dfchat-badge');
-    badge.setAttribute('aria-hidden', 'true');   // CHAT-CHAN: a dot to the eye - the count is the button's name (paint)
-    b.append(badge);
-    b.addEventListener('click', () => { if (query) setQuery(''); log.select(tab.id); paint(true); input.focus?.(); b.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); });   // CHAT-FIND: a tab pressed under a search is that tab's conversation - the search gives way to it; TAB-WHEEL: a tab chosen is wholly in the strip
-    tabList.append(b);
-    tabButtons.set(tab.id, { b, badge, name: null });
-  }
-  tabs.append(tabList);
-  // CHAT-TRADE: THE CHANNEL PICKER, built only when the host hands `channels` ({ list, set } - see the header): the +
-  // toggles the list, a row joins or leaves its channel through the host's one door, and the caret goes back to the
-  // field (EMOTE1's picker law: Escape in the field takes the list down first, the panel's close takes it with it).
-  let chanOpen = false;
-  const chanBtn = channels ? el('button', 'dfchat-chan-add', '+') : null;
-  const chanMenu = channels ? el('div', 'dfchat-chans') : null;
-  const chanRows = () => {
-    chanMenu.replaceChildren(...(channels.list?.() ?? []).map((c) => {
-      const row = el('button', 'dfchat-chan-row');
-      row.type = 'button'; row.dataset.chan = c.id;
-      row.setAttribute('aria-pressed', c.joined ? 'true' : 'false');   // AUDIT CHAT-TRADE A2: a toggle button - the list claims no menu's keys it does not have
-      const text = el('span', 'dfchat-chan-text');
-      text.append(el('span', 'dfchat-chan-name', c.name), el('span', 'dfchat-chan-hint', c.hint ?? ''));
-      row.append(el('span', 'dfchat-chan-mark', c.joined ? '\u2713' : ''), text);
-      row.addEventListener('click', () => { channels.set?.(c.id, !c.joined); chanRows(); paint(true); input.focus?.(); });
-      return row;
+  const addTab = el('button', 'dfchat-tab-add', '+');
+  addTab.type = 'button';
+  const tabMenu = el('div', 'dfchat-tabmenu');
+  tabMenu.setAttribute('role', 'menu');
+  let tabMenuRows = [];
+  const closeTabMenu = () => {
+    if (!tabMenuRows.length) return false;
+    tabMenuRows = [];
+    tabMenu.replaceChildren();
+    tabMenu.className = 'dfchat-tabmenu';
+    return true;
+  };
+  /** A tab's right click: Options and Delete, under it. */
+  const openTabMenu = (view, button) => {
+    closeTabMenu();
+    picker.close();
+    const row = (label, run) => {
+      const b = el('button', 'dfchat-tabmenu-row', label);
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      b.addEventListener('click', () => { closeTabMenu(); run(); });
+      return b;
+    };
+    tabMenuRows = [row(t('net.chat.tabOptionsRow', 'Options'), () => dialog.open(view)), row(t('net.chat.tabDelete', 'Delete'), () => deleteView(view.id))];
+    tabMenu.replaceChildren(...tabMenuRows);
+    tabMenu.style.left = `${Math.max(0, (Number(button.offsetLeft) || 0) - (Number(tabList.scrollLeft) || 0))}px`;
+    tabMenu.className = 'dfchat-tabmenu on';
+    tabMenuRows[0].focus?.();
+  };
+  addTab.addEventListener('click', () => { closeTabMenu(); picker.close(); dialog.open(null); });
+  let barVersion = -1;
+  /** The bar's buttons, built again when the tabs changed. */
+  const buildTabs = () => {
+    if (barVersion === viewsVersion) return;
+    barVersion = viewsVersion;
+    tabButtons.clear();
+    tabList.replaceChildren(...views.map((view) => {
+      const button = el('button', 'dfchat-tab', view.name);
+      button.type = 'button';
+      button.dataset.view = view.id;
+      button.title = view.kinds.map(chatKindLabel).join(', ');
+      const badge = el('span', 'dfchat-badge');
+      badge.setAttribute('aria-hidden', 'true');   // CHAT-CHAN: a dot to the eye - the count is the button's name (paint)
+      button.append(badge);
+      button.addEventListener('click', () => { showView(view.id); button.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); });   // TAB-WHEEL: a tab chosen is wholly in the strip
+      button.addEventListener('contextmenu', (e) => { e.preventDefault?.(); openTabMenu(view, button); });
+      tabButtons.set(view.id, { button, badge, name: null });
+      return button;
     }));
+    if (!views.length) tabList.append(el('span', 'dfchat-notabs', t('net.chat.noTabs', 'No chat tabs. Press + to make one.')));
+    addTab.disabled = views.length >= CHAT_VIEWS_MAX;
+    addTab.title = addTab.disabled ? t('net.chat.tabsFull', 'You have as many chat tabs as you can keep.') : t('net.chat.tabAdd', 'Make a chat tab');
+    addTab.setAttribute('aria-label', t('net.chat.tabNew', 'New chat tab'));
   };
-  const setChanOpen = (on) => {
-    if (!chanMenu) return;
-    chanOpen = !!on;
-    if (chanOpen) chanRows();
-    const cls = chanOpen ? 'dfchat-chans on' : 'dfchat-chans';
-    if (chanMenu.className !== cls) chanMenu.className = cls;
-    chanBtn.setAttribute('aria-expanded', chanOpen ? 'true' : 'false');
+  /** The bar as the tabs stand: the one in front, each one's unread dot, and its spoken name with the count. */
+  const paintTabs = () => {
+    buildTabs();
+    for (const view of views) {
+      const entry = tabButtons.get(view.id);
+      const { count, pings } = unreadIn(view);
+      const cls = `dfchat-tab${view.id === viewId ? ' active' : ''}${pings ? ' pinged' : ''}`;   // PING1: a tab holding a line that names me
+      if (entry.button.className !== cls) entry.button.className = cls;
+      const dot = count ? String(count) : '';
+      if (entry.badge.textContent !== dot) entry.badge.textContent = dot;
+      // CHAT-CHAN: and the unread count is the tab's spoken NAME - the eye gets a dot (the sheet), a reader the number
+      const name = count ? `${view.name}, ${count} unread${pings ? `, ${pings} mentioning you` : ''}` : view.name;
+      if (entry.name !== name) { entry.name = name; entry.button.setAttribute('aria-label', name); }
+    }
   };
-  if (chanBtn) {
-    chanBtn.type = 'button';
-    chanBtn.setAttribute('aria-label', t('net.chat.channels', 'Channels'));
-    chanBtn.setAttribute('aria-expanded', 'false');
-    chanBtn.title = t('net.chat.channelsTitle', 'Join or leave a chat channel');
-    chanMenu.setAttribute('role', 'group');   // the emoji grid's role: a set of buttons
-    chanMenu.setAttribute('aria-label', t('net.chat.channels', 'Channels'));
-    chanBtn.addEventListener('click', () => { setChanOpen(!chanOpen); input.focus?.(); });
-    tabs.append(chanBtn, chanMenu);
-  }
+  tabs.append(tabList, addTab, tabMenu);
+  buildTabs();
   // TAB-WHEEL: the wheel over the strip turns it sideways (either wheel axis - a mouse's turns Y, a pad's X), and the
   // page under it does not scroll while the strip still can; each edge with tabs past it fades (tabEdges, the sheet).
   const tabEdges = () => {
@@ -933,7 +1111,7 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
   const socialOut = social ? socialButton('dfchat-social-out') : null;
   if (social) tabs.append(socialButton('dfchat-social-tab'));
   main.append(list, jump, emojiGrid, form);
-  cols.append(main, who);
+  cols.append(main, who, dialog.root);   // a tab's options stand over both columns
   // CHAT-FIND: the search strip - under the tabs, over the conversation AND the roster, because it filters both. Its
   // listeners are the elements' own (the panel keeps its one window listener, AUDIT CHAT D5); its keys are taken in
   // that listener, as the chat field's are (onKey), so a name typed here walks no one.
@@ -1071,14 +1249,21 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
   /** CHAT-FIT: a line is laid from its PARTS - time, the name, the badge (the guild's tag and the glyphs), the tag, the
    *  text - so the badge pass can re-lay one line when its author's badge changes, without rebuilding the list. */
   const layLine = (r) => { r.node.replaceChildren(...[r.chan, r.time, r.nameEl, ...r.after, r.tag, r.text].filter(Boolean)); };
-  /** CHAT-CHAN: the mark a PEEK line wears when it was said on a tab other than the one the chat opens on - the
-   *  peek is every tab's (net/chat.js peek), and a line with no mark is the open tab's own. A line the game said on
-   *  every tab (`tab` null) is everybody's and wears none. */
-  const chanOf = (line) => {
-    const tab = line.tab === log.active ? null : log.tab(line.tab);   // the game's line has no tab of its own (`tab` null): none
-    if (!tab) return null;
-    const c = el('span', 'dfchat-chan', tab.label);
-    c.dataset.tab = tab.id;
+  /** Whether a tab's lines wear the channel each was said on: a tab that shows more than one channel's do. */
+  const marksChannels = (view) => view.kinds.filter((kind) => kind !== 'system').length > 1;
+  /** CHAT-CHAN: the channel a line was said on, as a mark before it - on every line of a tab of several channels, and
+   *  on a one-channel tab's lines from elsewhere (the player's own, the Staff thread's). A line the game said on every
+   *  channel wears none. A private line always wears its own: "To" and the player it went to, or "Private". */
+  const chanOf = (line, view) => {
+    const kind = lineKind(line);
+    if (kind === PM_TAB_ID) return chanMark(kind, line.to ? t('net.chat.pmTo', 'To {name}', { name: line.to }) : t('net.chat.pmMark', 'Private'));
+    if (kind === 'system' || (!marksChannels(view) && view.kinds.includes(kind))) return null;
+    return chanMark(kind, chatKindLabel(kind));
+  };
+  /** A line's channel mark: its words, and the channel whose colour it wears. */
+  const chanMark = (kind, words) => {
+    const c = el('span', 'dfchat-chan', words);
+    c.dataset.tab = kind;
     return c;
   };
   /** CHAT-FIND: `node`'s words with each place the query stands in them marked - laid as spans and marks, never bare
@@ -1152,10 +1337,11 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
     b.addEventListener('click', (e) => { e.stopPropagation?.(); try { win.navigator?.clipboard?.writeText?.(words)?.catch?.(() => {}); } catch { /* the words stay on the line */ } });
     return b;
   };
-  const lineNode = (line, withTime, withChan = false, hit = '') => {
+  /** `markIn` is the tab whose law marks the line with its channel (chanOf), or null for no mark. */
+  const lineNode = (line, withTime, markIn = null, hit = '') => {
     const n = el('div', `dfchat-line${line.mine ? ' mine' : ''}${line.system ? ' system' : ''}${line.red ? ' red' : ''}${line.dm ? ' dm' : ''}${line.staff ? ' staffline' : ''}${line.kind === 'ooc' ? ' ooc' : ''}${line.kind === 'roll' ? ' roll' : ''}${line.kind === 'me' ? ' me' : ''}${line.kind === 'rp' ? ' rp' : ''}${line.ping ? ' ping' : ''}`);
     if (line.tab) n.dataset.ch = line.tab;   // CHAT-COLOURS: the channel it was said on - its colour is the sheet's
-    const chan = withChan ? chanOf(line) : null;
+    const chan = markIn ? chanOf(line, markIn) : null;
     if (chan) n.append(chan);
     const time = withTime ? el('span', 'dfchat-time', clockOf(line.at)) : null;
     if (time) n.append(time);
@@ -1190,8 +1376,8 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
   /** One drawn row of the two line lists: the node, its parts, and the record the colour and badge passes walk.
    *  `badgeKey` starts null so the first pass lays the badge the author wears NOW (or none), and after that only a
    *  change touches the line. */
-  const lineRow = (line, withTime, extra, withChan = false, hit = '') => {
-    const parts = lineNode(line, withTime, withChan, hit);
+  const lineRow = (line, withTime, extra, markIn = null, hit = '') => {
+    const parts = lineNode(line, withTime, markIn, hit);
     return { ...parts, id: line.id, css: null, badgeKey: null, after: [], ...extra };
   };
 
@@ -1262,41 +1448,41 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
     }
   };
 
-  /** The open list: the rows that left the cap dropped from the front, the rows that arrived appended at the
-   *  back, and the scroll kept where the reader had it unless it sat at the bottom (AUDIT CHAT C8: every line
-   *  rebuilt two hundred rows and yanked a reader who had scrolled up). A tab change rebuilds.
+  /** The open list: rows that left the cap dropped from the front, new rows appended at the back, and the scroll kept
+   *  where the reader had it unless it sat at the bottom, so a reader who scrolled up is never pulled down.
    *
-   *  CHAT-SCROLL: answers whether the list FOLLOWS - lands on its newest line once the paint is done (the paint's
-   *  last act, after the passes that can grow a line). `newest` is an open's: the list was hidden until this paint,
-   *  and what it remembers of the reader's place is the engine's, not the reader's. A tab change is another
+   *  Answers whether the list FOLLOWS - lands on its newest line once the paint is done (the paint's last act, after
+   *  the passes that can grow a line). `newest` is an open's: the list was hidden until this paint, so its remembered
+   *  place is the engine's, not the reader's. Another tab, its options changed or another talk channel is another
    *  conversation and starts at its newest too. Otherwise the reader's place is measured BEFORE the new rows go in. */
   const paintList = (newest = false) => {
     if (query) return paintFound(newest);   // CHAT-FIND: the search's results stand where the conversation does
     findKey = '';
-    const tab = log.tab(log.active);
-    const msgs = tab ? tab.messages : [];
-    const follow = newest || listTab !== log.active || !listNodes.length || atNewest();
+    const view = activeView();
+    const msgs = linesOf(view);
+    const drawn = `${view.id}|${viewsVersion}|${log.active}`;
+    const follow = newest || listTab !== drawn || !listNodes.length || atNewest();
     // AUDIT SAFE CLIENT-4: and no row taken out of the middle since it was drawn (a block's forgetSpeaker) - the grow below
     // trims the front and appends at the back, so a blocked account's rows stood drawn between the others'
-    const contiguous = listRemoved === (log.removed ?? 0) && listTab === log.active && listNodes.length && msgs.length && msgs.some((m) => m.seq === listNodes[listNodes.length - 1].seq);
+    const contiguous = listRemoved === (log.removed ?? 0) && listTab === drawn && listNodes.length && msgs.length && msgs.some((m) => m.seq === listNodes[listNodes.length - 1].seq);
     let arrived = 0;
     if (!contiguous) {
-      listNodes = msgs.map((line) => lineRow(line, true, { seq: line.seq }));
+      listNodes = msgs.map((line) => lineRow(line, true, { seq: line.seq }, view));
       list.replaceChildren(...listNodes.map((r) => r.node));
     } else {
       while (listNodes.length && listNodes[0].seq < msgs[0].seq) listNodes.shift().node.remove();
       const lastSeq = listNodes.length ? listNodes[listNodes.length - 1].seq : -1;
-      for (const line of msgs) if (line.seq > lastSeq) { const row = lineRow(line, true, { seq: line.seq }); listNodes.push(row); list.append(row.node); arrived++; }
+      for (const line of msgs) if (line.seq > lastSeq) { const row = lineRow(line, true, { seq: line.seq }, view); listNodes.push(row); list.append(row.node); arrived++; }
     }
-    listTab = log.active;
+    listTab = drawn;
     listRemoved = log.removed ?? 0;
     if (!follow) unseen += arrived;   // C8 stands: the reader keeps their place, and the bar counts what came in under it
     return follow;
   };
-  /** CHAT-FIND: THE RESULTS - every tab's lines from or about the player the query finds (net/chat.js findLines), oldest
-   *  first, each marked with the tab it was said on when that is not the open one (a peek line's mark, chanOf) and the
-   *  query marked where it stands. Rebuilt whole when what it is made of moves - the query, the log, the open tab (the
-   *  marks are the open tab's) - and only then; a search is a few hundred lines at the most (CHAT_KEEP a tab). It
+  /** CHAT-FIND: THE RESULTS - every channel's lines from or about the player the query finds (net/chat.js findLines),
+   *  oldest first, each marked with the channel it was said on (chanOf) and the query marked where it stands. Rebuilt
+   *  whole when what it is made of moves - the query, the log - and only then; a search is a few hundred lines at the
+   *  most (CHAT_KEEP a channel). It
    *  follows the newest line on a new query and while the reader is at the bottom, and leaves a reader who scrolled up
    *  where they are (C8's law), with no bar: the results are not a conversation arriving. */
   const paintFound = (newest) => {
@@ -1306,7 +1492,7 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
     const follow = newest || moved || listTab !== FIND_LIST || atNewest();
     findKey = key;
     const found = findLines(log.tabs, query);
-    listNodes = found.map((line) => lineRow(line, true, { seq: line.seq }, true, query));
+    listNodes = found.map((line) => lineRow(line, true, { seq: line.seq }, EVERY_KIND, query));
     list.replaceChildren(...(listNodes.length ? listNodes.map((r) => r.node) : [el('div', 'dfchat-line dfchat-find-none', `No lines from or about "${search.value.trim()}" on any tab.`)]));
     listTab = FIND_LIST;
     unseen = 0;
@@ -1397,7 +1583,7 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
     const key = label + '|' + total + '|' + (menuFor ?? '') + '|' + query + '|' + rows.map((r) => r.id + ':' + r.name + ':' + (r.me ? 1 : 0) + ':' + (r.glyphs ?? []).join('+') + ':' + (r.gt ?? '')).join(',');   // GUILD1c: and the guild's tag
     if (key === whoKey) return;
     whoKey = key;
-    whoHead.textContent = query ? `${label} \u2014 ${rows.length} of ${total}` : rosterTitle(total, label);   // CHAT-FIND: how many the search found, of the room (one line, as the heading always is)
+    whoHead.textContent = label;   // the list's name and no number: the chat does not show how many players are online
     // ROSTER-G (Mac: "the roster naming itself seems hardcoded"): the #tag is the tie-breaker for two players with ONE
     // name (net/roster.js's second sort clause, the chat line's own suffix), and it read as a fixed code stuck to every
     // name. It is drawn only where it does that work - beside a name another row shares.
@@ -1439,7 +1625,8 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
     whoList.replaceChildren(...whoRows);
     // a cut list says so rather than quietly under-reporting the room
     // CHAT-FIND: under a search, a column the search emptied says so in place of the room's overflow
-    whoMore.textContent = query ? (rows.length ? '' : 'No one here by that name') : total > shown ? '+' + (total - shown) + ' more' : '';
+    const isCut = total > shown;
+    whoMore.textContent = query ? (rows.length ? '' : 'No one here by that name') : isCut ? t('net.chat.rosterMore', 'More players are online. Find them by name.') : '';
     paintNames();   // SOC3: the spans are new, so the colours they wear are asked for once, here
   };
 
@@ -1449,26 +1636,15 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
     root.dataset.state = log.open ? 'open' : 'closed';
     root.dataset.hidden = hidden ? '1' : '0';
     root.dataset.colours = getPref('chatChannelColours') === false ? 'off' : 'on';   // CHAT-COLOURS: the player's own switch
-    for (const tab of log.tabs) {
-      const t = tabButtons.get(tab.id);
-      const display = tab.shown ? '' : 'none';   // CHAT-P: a tab off the bar (the Party tab outside a party) is not drawn
-      if (t.b.style.display !== display) t.b.style.display = display;
-      t.b.className = `dfchat-tab${tab.id === log.active ? ' active' : ''}${tab.pings ? ' pinged' : ''}`;   // PING1: a tab holding a line that names me
-      t.badge.textContent = tab.unread ? String(tab.unread) : '';
-      // CHAT-CHAN: who a tab reaches, a hover away - and the place a moving channel is (the Region tab's region)
-      const title = tab.place ? `${tab.place} - ${tab.hint ?? ''}` : (tab.hint ?? '');
-      if (t.b.title !== title) t.b.title = title;
-      // CHAT-CHAN: and the unread count is the tab's spoken NAME - the eye gets a dot (the sheet), a reader the number
-      const name = tab.unread ? `${tab.label}, ${tab.unread} unread${tab.pings ? `, ${tab.pings} mentioning you` : ''}` : tab.label;
-      if (t.name !== name) { t.name = name; t.b.setAttribute('aria-label', name); }
-    }
-    // CHAT-CHAN: the field says where a line typed into it goes
-    const on = log.tab(log.active);
-    const ph = on ? `Say something - ${on.place ?? on.label}` : 'Say something';
-    if (input.placeholder !== ph) input.placeholder = ph;
-    const unread = log.unreadTotal();
-    badgeOut.textContent = unread ? String(unread) : '';
-    const badgeCls = `dfchat-badge${log.pingTotal() > 0 ? ' ping' : ''}`;   // PING1: the Chat button's count in the mention's gold
+    if (log.open) markSeen();
+    paintTabs();
+    // the picker says where a line typed goes, and the words typed wear that channel's colour (the sheet reads `data-ch`)
+    const talking = log.tab(log.active);
+    picker.paint(log.active, talking ? talkLabel(talking) : '', talking ? chatTabTitle(talking) : '');
+    if ((input.dataset.ch ?? '') !== (log.active ?? '')) input.dataset.ch = log.active ?? '';
+    const waiting = unreadAll();
+    badgeOut.textContent = waiting.count ? String(waiting.count) : '';
+    const badgeCls = `dfchat-badge${waiting.pings > 0 ? ' ping' : ''}`;   // PING1: the Chat button's count in the mention's gold
     if (badgeOut.className !== badgeCls) badgeOut.className = badgeCls;
     let follow = false;
     placeFind();   // CHAT-FIND: the screen can narrow under an open chat
@@ -1484,9 +1660,10 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
 
   /** The closed state's lines: rebuilt when the set changes, their alpha stepped every frame. */
   const paintPeek = () => {
-    const shown = log.open ? [] : log.peek();
+    const view = activeView();
+    const shown = log.open ? [] : viewPeek(linesOf(view), log.tabs, log.now());
     if (shown.length !== peekNodes.length || shown.some((p, i) => peekNodes[i].line !== p.line)) {
-      peekNodes = shown.map((p) => lineRow(p.line, false, { line: p.line, alpha: -1 }, true));
+      peekNodes = shown.map((p) => lineRow(p.line, false, { line: p.line, alpha: -1 }, view));
       peek.replaceChildren(...peekNodes.map((p) => p.node));
     }
     for (let i = 0; i < shown.length; i++) {
@@ -1507,7 +1684,9 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
   const closePanel = () => {
     if (!alive || !log.open) return false;
     setEmojiOpen(false);   // EMOTE1: the picker goes with the panel
-    setChanOpen(false);   // CHAT-TRADE: and the channel list
+    picker.close();   // and the channel list, a tab's menu and its options
+    closeTabMenu();
+    dialog.close();
     hideChatItemTip();   // CHAT-POST: a tip over a closed panel is none
     log.setOpen(false);
     setQuery('');   // CHAT-FIND: a search is a look at the log, not a state of it - the next open is the conversation
@@ -1570,7 +1749,8 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
           }
         }
         if (emojiOpen) { setEmojiOpen(false); return; }
-        if (chanOpen) { setChanOpen(false); return; }
+        if (picker.isOpen()) { picker.close(); return; }
+        if (closeTabMenu() || dialog.close()) return;
         closePanel();
         return;
       }
@@ -1599,7 +1779,33 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
       }
       else if (e.code === 'Enter' && !e.shiftKey && !e.repeat) { e.preventDefault(); submit(); }   // C6: a held Enter opened once; its repeats send nothing
       else if (e.code === 'Tab' && voice?.shown(log.active)) { e.preventDefault(); voiceTab(input, e.shiftKey).focus?.(); }   // STAFF-CHAT-RED: onto the voice switch beside the field, whose keys are the panel's too (below)
+      else if (e.code === 'Tab' && e.shiftKey) { e.preventDefault(); picker.button.focus?.(); }   // back onto the channel picker, whose keys are the panel's (below)
       else if (e.code === 'Tab') e.preventDefault();   // C7: focus stays in the field - Tab walked it onto Send and gave the keyboard back to the game
+      else swallowBrowserKey(e);
+      e.stopPropagation();
+      return;
+    }
+    // A TAB'S OPTIONS' KEYS ARE THE PANEL'S (CG2): Escape cancels, Enter in the name saves, Tab walks the popup round
+    if (dialog.owns(e.target)) {
+      if (e.isComposing || e.keyCode === 229) { e.stopPropagation(); return; }
+      if (e.code === 'Escape') { if (above()) { e.stopPropagation(); return; } e.preventDefault(); e.stopImmediatePropagation(); dialog.close(); return; }
+      if (e.code === 'Tab') { e.preventDefault(); dialog.walk(e.target, e.shiftKey); }
+      else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && e.target === dialog.nameField) { e.preventDefault(); if (!e.repeat) dialog.save(); }
+      else swallowBrowserKey(e);
+      e.stopPropagation();
+      return;
+    }
+    // THE CHANNEL PICKER'S AND A TAB MENU'S KEYS: Up and Down walk the list, Escape and Tab give the field back
+    const inPicker = picker.owns(e.target);
+    if (inPicker || tabMenuRows.includes(e.target)) {
+      if (e.code === 'Escape') { if (above()) { e.stopPropagation(); return; } e.preventDefault(); e.stopImmediatePropagation(); picker.close(); closeTabMenu(); input.focus?.(); return; }
+      const back = e.code === 'ArrowUp';
+      if (back || e.code === 'ArrowDown') {
+        e.preventDefault();
+        if (!inPicker) tabMenuRows[(tabMenuRows.indexOf(e.target) + (back ? tabMenuRows.length - 1 : 1)) % tabMenuRows.length]?.focus?.();
+        else { if (!picker.isOpen()) picker.open(); picker.step(e.target, back); }
+      }
+      else if (e.code === 'Tab') { e.preventDefault(); picker.close(); closeTabMenu(); input.focus?.(); }
       else swallowBrowserKey(e);
       e.stopPropagation();
       return;
@@ -1705,6 +1911,10 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
   // a PRESS inside the panel is the panel's; a RELEASE is never stopped (C5: the host's mouseup clears its ring)
   const swallow = (e) => e.stopPropagation();
   for (const t of ['pointerdown', 'mousedown', 'click', 'touchstart', 'wheel', 'contextmenu']) box.addEventListener(t, swallow);
+  box.addEventListener('pointerdown', (e) => {   // a press anywhere else in the box puts the picker's list and a tab's menu away
+    if (picker.isOpen() && !picker.owns(e.target)) picker.close();
+    if (!tabMenuRows.includes(e.target)) closeTabMenu();
+  });
   for (const t of ['pointerdown', 'mousedown', 'click', 'touchstart']) openBtn.addEventListener(t, swallow);
   // SOC3: the closed-state Social button is outside the box, so it carries the box's own press rule - a thumb that
   // taps it must not also draw a weapon (D7). The tab-bar one is inside the box and already has it.
@@ -1785,6 +1995,7 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
       if (root.style.display !== '') root.style.display = '';
       publishFit();   // CHAT-SIZE: the screen can change under the chat (a rotate, a resized window) - said on a change only
     placeFind();   // CHAT-FIND: and the strip follows the roster column in and out of the page
+      followListening();   // Trade or LFG joined or left by a command or Settings: the tabs follow
       if (log.version !== painted) paint();
       paintVoice();   // STAFF-CHAT-RED: every frame - my glyphs, the tab in front and Me's ask move with no line said
       // CHAT-R2/R1: the dataset the sheet reads, and the roster - both
