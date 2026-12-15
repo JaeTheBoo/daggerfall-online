@@ -75,8 +75,8 @@
   {
     "name": "BAL2-a-foe-crits-at-a-fifth",
     "file": "src/combat/pcaao.js",
-    "old": "  return dice100(int(crit / (4 - luckTerm)), rolls()); // BAL2: one roll for every striker",
-    "new": "  if (isPlayer(attacker)) return dice100(int(crit / (4 - luckTerm)), rolls());\n  return dice100(int(crit / (5 - luckTerm)), rolls());",
+    "old": "  return dice100(int(crit / critLuckDivisor(luckTerm)), rolls()); // BAL2: one roll for every striker",
+    "new": "  if (isPlayer(attacker)) return dice100(int(crit / critLuckDivisor(luckTerm)), rolls());\n  return dice100(int(crit / (5 - luckTerm)), rolls());",
     "tests": [
       "test/systems/bal_arc.test.js",
       "test/systems/pcaao.test.js"

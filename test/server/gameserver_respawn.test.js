@@ -197,7 +197,7 @@ function client(roster, locationKey) {
     stampWonWeapons: () => {},
     dropFoeCard: () => {},
     capFoeLoot: () => {},
-    liveStat: () => 50,
+    lootLuck: () => 50, liveStat: () => 50,
     playerEntity: { isPlayer: true, items: [] },
     setFoeDead: (foe, dead) => {
       foe.dead = dead;

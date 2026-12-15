@@ -38,9 +38,9 @@
     ]
   },
   {
-    "name": "CASTSPEED-speed-unclamped",
+    "name": "CASTSPEED-speed-unfloored",
     "file": "src/systems/castSpeed.js",
-    "old": "  const s = Math.min(MAX_STAT_VALUE, Math.max(0, Number.isFinite(speed) ? speed : CAST_SPEED_PIVOT));",
+    "old": "  const s = Math.max(0, Number.isFinite(speed) ? speed : CAST_SPEED_PIVOT);",
     "new": "  const s = Number.isFinite(speed) ? speed : CAST_SPEED_PIVOT;",
     "tests": [
       "test/systems/castspeed.test.js"

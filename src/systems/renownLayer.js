@@ -40,6 +40,7 @@
 
 import { renownBonus } from '../net/renown.js';
 import { evenHpOf } from './levelEven.js'; // LEVEL-EVEN: the floor's health, a term of the layer
+import { enduranceHealthOf } from './statMods.js';
 
 /** The layer's health on an entity: whole, never negative. */
 export const renownHpOf = (e) => (Number.isFinite(e?.renownHp) && e.renownHp > 0 ? Math.trunc(e.renownHp) : 0);
@@ -88,8 +89,9 @@ export function setRenownLayer(entity, level) {
   const online = Number.isSafeInteger(level) && level >= 1;
   _levels.set(entity, online ? level : null);
   const x = online ? _extras.get(entity) : null;
-  // LEVEL-EVEN (systems/levelEven.js): the floor's health, at the permanent Endurance with the Firmament's in it
-  const even = online ? evenHpOf(entity, (entity.stats?.endurance ?? NaN) + (x?.end ?? 0)) : 0;
+  // LEVEL-EVEN (systems/levelEven.js): the floor's health, at the permanent Endurance. A bonus's Endurance, the
+  // Firmament's with it, reaches health through statMods.js enduranceHealthOf, so the floor never counts it twice.
+  const even = online ? evenHpOf(entity, entity.stats?.endurance ?? NaN) : 0;
   const b = x || even ? { hp: r.hp + (x?.hp ?? 0) + even, mp: r.mp + (x?.mp ?? 0) } : r;
   entity.evenHp = even; // AUDIT LEVEL-EVEN L2-3: the floor's share of the layer, for the readers that size the body (mentorMode.js)
   if (renownHpOf(entity) === b.hp && renownMpOf(entity) === b.mp) return b;
@@ -111,14 +113,13 @@ const _levels = new WeakMap();
  * the same two fields, so the same never-saved, fraction-kept law holds for them (offlineVitals takes the whole layer
  * off). `extra` `{ hp, mp }`, whole and never negative; laid on at once where the layer is on, and kept for when it
  * goes on. Answers the layer's bonus as it now stands.
- * @param {any} entity @param {{ hp?: number, mp?: number, end?: number }|null} extra
+ * @param {any} entity @param {{ hp?: number, mp?: number }|null} extra
  */
 export function setOnlineLayerExtra(entity, extra) {
   if (!entity) return { hp: 0, mp: 0 };
   const hp = Math.max(0, Math.trunc(Number(extra?.hp) || 0)),
     mp = Math.max(0, Math.trunc(Number(extra?.mp) || 0));
-  const end = Math.trunc(Number(extra?.end) || 0); // LEVEL-EVEN: the stars' Endurance, which the floor reads
-  if (hp || mp || end) _extras.set(entity, { hp, mp, end });
+  if (hp || mp) _extras.set(entity, { hp, mp });
   else _extras.delete(entity);
   const level = _levels.get(entity);
   return level == null ? { hp: renownHpOf(entity), mp: renownMpOf(entity) } : setRenownLayer(entity, level);
@@ -143,12 +144,17 @@ export function refreshOnlineLayer(entity, { keepHealth = false } = {}) {
  */
 export function maxHealthWith(entity, { raw, level, endurance }) {
   const on = _levels.get(entity) != null;
-  const even = on
-    ? evenHpOf({ career: entity.career, level, rawMaxHealth: raw }, endurance + (_extras.get(entity)?.end ?? 0))
-    : 0;
+  const even = on ? evenHpOf({ career: entity.career, level, rawMaxHealth: raw }, endurance) : 0;
   const lim = entity.maxHealthLimiter;
   const own = lim >= 1 && lim < raw ? lim : raw;
-  return own + renownHpOf(entity) - (on ? (entity.evenHp ?? 0) : 0) + even + spireHpOf(entity);
+  return (
+    own +
+    enduranceHealthOf(entity, level) +
+    renownHpOf(entity) -
+    (on ? (entity.evenHp ?? 0) : 0) +
+    even +
+    spireHpOf(entity)
+  );
 }
 
 /**

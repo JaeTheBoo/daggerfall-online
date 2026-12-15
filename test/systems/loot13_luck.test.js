@@ -19,15 +19,15 @@ import { createWeapon } from '../../src/combat/enemyEquipment.js';
 const on = () => { _resetForTests(); setPref('lootRarity', true); };
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 
-test('LOOT13: luck multiplies - 1 at 50, a point 1%, half at 0 and half again at 100, clamped; every threshold leans by it before its cap', () => {
+test('LOOT13: luck multiplies - 1 at 50, a point 1%, half at 0, half again at 100 and on past it; every threshold leans by it before its cap', () => {
   assert.equal(LR.luckMult(50), 1);
   assert.equal(LR.luckMult(), 1, 'no luck read is 50');
   assert.ok(near(LR.luckMult(65), 1.15) && near(LR.luckMult(40), 0.9) && near(LR.luckMult(51), 1.01));
   assert.equal(LR.luckMult(0), LR.LUCK_MULT_MIN);
-  assert.equal(LR.luckMult(100), LR.LUCK_MULT_MAX);
-  assert.deepEqual([LR.LUCK_MULT_MIN, LR.LUCK_MULT_MAX, LR.LUCK_PCT_PER_POINT], [0.5, 1.5, 1]);
+  assert.equal(LR.luckMult(100), 1.5);
+  assert.deepEqual([LR.LUCK_MULT_MIN, LR.LUCK_PCT_PER_POINT], [0.5, 1]);
   assert.equal(LR.luckMult(-40), 0.5, 'a drained luck under 0 reads 0');
-  assert.equal(LR.luckMult(400), 1.5, 'a fortified luck past 100 reads 100');
+  assert.ok(near(LR.luckMult(112), 1.62), 'a luck past 100 leans 1% a point on');
   const base = LR.rarityChances({ kind: 'corpse', tier: 8 });
   const lean = LR.rarityChances({ kind: 'corpse', tier: 8, luck: 65 });
   for (const k of ['magic', 'rare', 'legendary']) assert.ok(near(lean[k], base[k] * 1.15), `${k}: 15% more at Luck 65`);

@@ -66,7 +66,7 @@ Each scales with the maximum health, a departure from DFU's flat points (`src/sy
   character made before keeps its picks.
 - **Inability to Regenerate Spell Points**: offline a rest gives no magicka, as in DFU. Online a rest brings magicka
   up to half of its maximum and no further (`restMagickaCeiling`, `src/systems/rest/rest.js`), and so does a cautious
-  journey.
+  journey. Willpower's magicka each round (`Attributes.md`) follows the same rule: none offline, all of it online.
 - **Spell Absorption** from the class is a roll of 50% where its flag holds (`CAREER_ABSORB_CHANCE`,
   `src/systems/absorption.js`), the same as an absorbing item's. DFU's always absorbs. It still gives back half of
   what it drinks.

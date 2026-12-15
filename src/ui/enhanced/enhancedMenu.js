@@ -5388,8 +5388,22 @@ function statsEffects(detail) {
 function statsAttributes(detail, m) {
   detail.append(pxDivider(localizedText('helpAttributes', 'Attributes')));
   for (const a of m.attributes) {
-    detail.append(meterRow(localizedText(a.key, a.key[0].toUpperCase() + a.key.slice(1)), a.value, 100, ''));   // L10N4: DFU's own attribute keys (strength..luck)
+    const name = localizedText(a.key, a.key[0].toUpperCase() + a.key.slice(1));   // L10N4: DFU's own attribute keys (strength..luck)
+    if (a.value <= 100) {
+      detail.append(meterRow(name, a.value, 100, ''));
+      continue;
+    }
+    // past 100: the meter full, and the total with what it counts as
+    const r = el('div', 'px-mrow');
+    const top = el('div', 'px-mtop');
+    top.append(el('span', 'k', name), el('span', 'v', a.text));
+    r.append(top, pxMeter(100, 100, ''));
+    detail.append(r);
   }
+  if (m.pastHundred) detail.append(el('p', 'px-note', m.pastHundred));
+  const regen = el('div', 'px-stat');
+  regen.append(el('span', 'k', m.magickaRegen[0]), el('span', 'v', m.magickaRegen[1]));
+  detail.append(regen);
   const boons = boonStatRows(playerEntity);
   if (!boons.length) return;
   detail.append(pxDivider('Boons'));

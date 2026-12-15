@@ -37,7 +37,8 @@ import { fakeDoc, one } from '../decorFakes.mjs';
 import { createCharacter } from '../../src/systems/chargen.js';
 import { buildCustomCareer } from '../../src/systems/customClass.js';
 import { SKILLS, skillValue } from '../../src/systems/skills.js';
-import { liveStat } from '../../src/systems/statMods.js';
+import { liveStat, liveStatTotal, enduranceHealthOf } from '../../src/systems/statMods.js';
+import { effectiveAttribute } from '../../src/systems/attributeSoftcap.js';
 import { playerEntity, hurtPlayer } from '../../src/characters/playerEntity.js';
 import { computeEntityMods, weaponBlowMods } from '../../src/systems/entityMods.js';
 import { setStruck } from '../../src/systems/sigil/sigilSetPowers.js';
@@ -134,13 +135,13 @@ test('AUDIT UICALM-FIRM1 L1 H1: a key star\'s raw points and a small star\'s sha
   createCharacter(p, career, -1, { rolls: () => 0.5 });
   p.level = 30; p.activeEffects = []; p.rawMaxHealth = 600; p.health = p.maxHealth;   // FIRM2: the stars sum under the cap now - a Health big enough for the share to pass it
   setRenownLayer(p, 50);
-  const s0 = liveStat(p, 'strength'), h0 = p.maxHealth;
+  const s0 = liveStatTotal(p, 'strength'), h0 = p.maxHealth;
   setFirmamentOnline(true); setFirmamentTree(t); computeEntityMods(p); firmamentLayer(p);
-  assert.equal(liveStat(p, 'strength') - s0, statDef('strength').max, 'Strength +15');
-  assert.equal(p.maxHealth - h0, statDef('hp').max, 'Health +75');
+  assert.equal(liveStatTotal(p, 'strength') - s0, statDef('strength').max, 'Strength +15');
+  assert.equal(p.maxHealth - h0 - enduranceHealthOf(p), statDef('hp').max, 'Health +75, beside what the stars\' Endurance adds');
 });
 
-test('FIRM2: a Strength already at 100 still takes the stars\' points, up to the sky\'s own +15 and no further', () => {
+test('FIRM2: a Strength already at 100 still takes the stars\' points, up to the sky\'s own +15, and past 100 they count on Strength\'s curve', () => {
   const t = walk('wr.start', 'wr.c7.2', named('Warlord'), named('Headsman'), named("Giant's Heart"), named("Troll's Blood"), named('Shield Wall'), named("The Lady's Favor"), named('Reaver'));
   const p = structuredClone(FRESH);
   createCharacter(p, career, -1, { rolls: () => 0.5 });
@@ -148,7 +149,8 @@ test('FIRM2: a Strength already at 100 still takes the stars\' points, up to the
   setRenownLayer(p, 50);
   assert.equal(liveStat(p, 'strength'), 100, 'Ascend\'s points alone stop at 100');
   setFirmamentOnline(true); setFirmamentTree(t); computeEntityMods(p); firmamentLayer(p);
-  assert.equal(liveStat(p, 'strength'), 100 + statDef('strength').max, 'the sky takes it to 115, its own cap');
+  assert.equal(liveStatTotal(p, 'strength'), 100 + statDef('strength').max, 'the sky takes the total to 115, its own cap');
+  assert.equal(liveStat(p, 'strength'), effectiveAttribute('strength', 100 + statDef('strength').max), 'and 115 counts as Strength\'s curve says');
 });
 
 test('AUDIT UICALM-FIRM1 L1 M1: a mastered skill\'s share is held by the same budget - Stealth 200 (read 140) gains +15, not +53', () => {

@@ -9,7 +9,7 @@ import {
   VAMPIRE_STATS, VAMPIRE_STAT_SHARE, VAMPIRE_SKILL_MOD, SUNLIGHT_TRAVEL_TEXT, VAMPIRE_HOOD_TEXT, NOT_SATED_TEXT_ID,
 } from '../../src/systems/vampirism.js';
 import { VAMPIRE_CLANS } from '../../src/systems/infection.js';
-import { liveStat, killIfAnyLiveStatZero, REFRESH_MODS_DELAY } from '../../src/systems/statMods.js';
+import { liveStat, liveStatTotal, killIfAnyLiveStatZero, REFRESH_MODS_DELAY } from '../../src/systems/statMods.js';
 import { passiveSpecialsMagicRound, setPassiveSpecialsHost, sunBurnAmount, SUN_DAMAGE_AMOUNT, HOLY_DAMAGE_AMOUNT } from '../../src/systems/passiveSpecials.js';
 import { SPECIAL_ABILITY_BITS } from '../../src/systems/specialAdvantages.js';
 import { MINUTES_PER_DAY } from '../../src/systems/gameDate.js';
@@ -36,17 +36,15 @@ test('VAMP-DAY: the curse moves a quarter of each of the character\'s own stats 
   assert.equal(amount(80, { _mentor: { statCut: { strength: 20 } } }), 15, 'mentor mode\'s overlay is the stat');
 });
 
-test('VAMP-DAY: the round sets the seven stats (and an Anthotis mind) by the clock\'s hour, and by night lifts their cap; the skills keep their +30', () => {
+test('VAMP-DAY: the round sets the seven stats (and an Anthotis mind) by the clock\'s hour, and by night raises them; the skills keep their +30', () => {
   const p = vampire(VAMPIRE_CLANS.Anthotis);
   vampirismMagicRound(p, { nowMinutes: at(12) });
   for (const stat of VAMPIRE_STATS) assert.equal(p.racialOverride.statMods[stat], -Math.round(p.stats[stat] / 4), `${stat} by day`);
   assert.equal(p.racialOverride.statMods.intelligence, -13, 'the Anthotis mind dims with the rest');
-  assert.deepEqual(p.racialOverride.statMaxMods, {}, 'the day lifts no cap');
   assert.equal(p.racialOverride.skillMods[Object.keys(p.racialOverride.skillMods)[0]], VAMPIRE_SKILL_MOD, 'the skills are the curse\'s day and night');
   assert.deepEqual([liveStat(p, 'strength'), liveStat(p, 'intelligence')], [45, 37]);
   vampirismMagicRound(p, { nowMinutes: at(22) });
   for (const stat of VAMPIRE_STATS) assert.equal(p.racialOverride.statMods[stat], Math.round(p.stats[stat] / 4), `${stat} by night`);
-  assert.deepEqual(p.racialOverride.statMaxMods, p.racialOverride.statMods, 'the night lifts each cap by its gain');
   assert.deepEqual([liveStat(p, 'strength'), liveStat(p, 'intelligence')], [75, 63]);
   const lyrezi = vampire(VAMPIRE_CLANS.Lyrezi);
   vampirismMagicRound(lyrezi, { nowMinutes: at(12) });
@@ -65,12 +63,13 @@ test('VAMP-DAY: a day never kills - a quarter never takes a stat to 0, a drain w
   assert.equal(liveStat(p, 'strength'), 1, '60 - 45 = 15, and the day\'s 15 takes it to 1, not 0');
   vampirismMagicRound(p, { nowMinutes: at(21) });
   assert.deepEqual([liveStat(p, 'luck'), liveStat(p, 'strength')], [19, 30]);
-  // the cap rises with the night's gain, so a strong vampire keeps all of it
+  // the night carries a strong vampire past 100 with all of its gain, where a point counts for less
   const strong = vampire(VAMPIRE_CLANS.Lyrezi, { strength: 95, agility: 100 });
   vampirismMagicRound(strong, { nowMinutes: at(21) });
-  assert.deepEqual([liveStat(strong, 'strength'), liveStat(strong, 'agility')], [119, 125]);
+  assert.deepEqual([liveStatTotal(strong, 'strength'), liveStatTotal(strong, 'agility')], [119, 125]);
+  assert.deepEqual([liveStat(strong, 'strength'), liveStat(strong, 'agility')], [108, 109]);
   strong.activeEffects.push({ kind: 'fortifyAttribute', stat: 'strength', magnitude: 50 });
-  assert.equal(liveStat(strong, 'strength'), 124, 'a Fortify on top stops at the lifted cap');
+  assert.equal(liveStatTotal(strong, 'strength'), 169, 'a Fortify on top adds all of its own');
 });
 
 test('VAMP-DAY: the sun burns a vampire as it burns a sun-cursed CAREER - half under a hood, never indoors - and holy ground burns the vampire', () => {

@@ -29,7 +29,7 @@ import { makeEnemyEntity } from '../../src/characters/enemy/enemyEntity.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
 import { setEnemySpells } from '../../src/systems/enemySpells.js';
-import { liveStat, MAX_STAT_VALUE } from '../../src/systems/statMods.js';
+import { liveStat, liveStatTotal, MAX_STAT_VALUE } from '../../src/systems/statMods.js';
 import { runMagicRoundsFor } from '../../src/systems/worldTick.js';
 import { snapshotPlayer, restorePlayer } from '../../src/systems/save/save.js';
 import { SKILLS } from '../../src/systems/skills.js';
@@ -107,7 +107,7 @@ let clock = 10_000;
 setDefaultEnchantCtx({ now: () => clock });   // a host's mounted clock (hostEnchant.js createEnchantCtx's `now`)
 const sinksFor = (e) => ({ hurt: (n) => { e.health -= n; }, heal: () => {}, drainMagicka: () => {}, restoreMagicka: () => {}, drainFatigue: () => {}, restoreFatigue: () => {}, say: () => {} });
 
-test('MACE-MAX: a wielder at 100 Strength striking a dry foe gains the drained Strength past 100 - its max mod AND its mod, as ChangeStatMaxMod and ChangeStatMod raise both (MaceOfMolagBalEffect.cs:138-139); the foe loses it; the bill is DFU\'s (mutants: the max mod not added; the clamp ignoring max mods)', () => {
+test('MACE-MAX: a wielder at 100 Strength striking a dry foe gains the drained Strength past 100 - its mod (ChangeStatMod, MaceOfMolagBalEffect.cs:139), with no ceiling to lift; the foe loses it; the bill is DFU\'s', () => {
   const { p, mace } = wielder();
   assert.equal(hasArtifactSubtype(mace, ARTIFACTS.MaceOfMolagBal), true, 'the producer\'s Mace: SetArtifact\'s enchantment record');
   assert.deepEqual([mace.material, mace.maxCondition, mace.currentCondition], [9, 1500, 1500], 'Daedric, 1500 uses');
@@ -120,26 +120,22 @@ test('MACE-MAX: a wielder at 100 Strength striking a dry foe gains the drained S
   const d = strike(p, mace, foe, 0.5);   // 1 + floor(0.5 x 6) = 4
   assert.equal(liveStat(foe, 'strength'), foeStr - 4, 'the foe is drained of 4 (DrainTargetStrength)');
   const st = maceState(p);
-  assert.deepEqual([st.statMaxMods.strength, st.statMods.strength], [4, 4], 'the live effect carries the drain twice: max and mod');
-  assert.equal(liveStat(p, 'strength'), 104, 'more strength than fully rested - 100 lifted to 104');
+  assert.equal(st.statMods.strength, 4, 'the live effect carries the drain');
+  assert.equal(liveStatTotal(p, 'strength'), 104, 'more strength than fully rested - 100 lifted to 104');
+  assert.equal(liveStat(p, 'strength'), 101, 'past 100 it counts on Strength\'s curve');
   // THE BILL IS DFU'S, no more: DamageEquipment's (10 x D + 50) / 100 for the blow and the payload's durabilityLoss =
   // sourceDamage (:147-151) - nothing billed twice, no multiplier of the port's on either
   assert.equal(before - mace.currentCondition, Math.trunc((10 * d + 50) / 100) + d, 'wear(D) + D');
 
   // a second strike accumulates both (1 + floor(0.99 x 6) = 6)
   strike(p, mace, foe, 0.99);
-  assert.deepEqual([st.statMaxMods.strength, st.statMods.strength], [10, 10]);
-  assert.equal(liveStat(p, 'strength'), 110);
-  // THE CEILING IS THE CLAMP'S, max mods in it: a Fortify on top lifts the value, the max mods alone lift the ceiling
+  assert.equal(st.statMods.strength, 10);
+  assert.equal(liveStatTotal(p, 'strength'), 110);
+  // no ceiling: a Fortify on top adds all of its own
   p.activeEffects.push({ kind: 'fortifyAttribute', stat: 'strength', magnitude: 20, roundsRemaining: 5 });
-  assert.equal(liveStat(p, 'strength'), MAX_STAT_VALUE + 10, '130 clamped at MaxStatValue + maxMods');
-  // MergeStatMaxMods walks every live effect, whatever made it; an ended one's are not live
-  p.activeEffects.push({ kind: 'fortifyAttribute', stat: 'strength', magnitude: 0, roundsRemaining: 5, statMaxMods: { strength: 5 } });
-  assert.equal(liveStat(p, 'strength'), MAX_STAT_VALUE + 15);
-  p.activeEffects.at(-1).ended = true;
-  assert.equal(liveStat(p, 'strength'), MAX_STAT_VALUE + 10);
-  p.activeEffects.splice(-2, 2);
-  assert.equal(liveStat(p, 'intelligence'), p.stats.intelligence, 'the max mods are the stat\'s own - no other moves');
+  assert.equal(liveStatTotal(p, 'strength'), MAX_STAT_VALUE + 30);
+  p.activeEffects.pop();
+  assert.equal(liveStat(p, 'intelligence'), p.stats.intelligence, 'the gain is the stat\'s own - no other moves');
 });
 
 test('MACE-MAX: the bonus ends with the effect - the twelve-minute decay in the real magic round (SetStatMaxMod and SetStatMod to 0, :72-77), and taking the Mace off (UnequipHeldItem removes the Held bundle, EntityEffectManager.cs:1073-1083) (mutant: the unequip ends nothing)', () => {
@@ -147,19 +143,19 @@ test('MACE-MAX: the bonus ends with the effect - the twelve-minute decay in the 
   const foe = dryFoe();
   clock = 20_000;
   strike(p, mace, foe, 0.5);
-  assert.equal(liveStat(p, 'strength'), 104);
+  assert.equal(liveStatTotal(p, 'strength'), 104);
   assert.equal(maceState(p).lastStrikeTime, 20_000, 'the strike stamps the host clock');
   // twelve rounds, the last at minute 20,012: `now > lastStrikeTime + 12` is false - the bonus stands
   assert.equal(runMagicRoundsFor(p, 20_000, 20_000 + MACE_MAX_INCREASE_ROUNDS, { sinks: sinksFor(p) }), MACE_MAX_INCREASE_ROUNDS);
-  assert.equal(liveStat(p, 'strength'), 104, 'at the boundary nothing moves');
+  assert.equal(liveStatTotal(p, 'strength'), 104, 'at the boundary nothing moves');
   runMagicRoundsFor(p, 20_000 + MACE_MAX_INCREASE_ROUNDS, 20_000 + MACE_MAX_INCREASE_ROUNDS + 1, { sinks: sinksFor(p) });   // minute 20,013
-  assert.equal(liveStat(p, 'strength'), 100, 'past it, mod and max mod both gone');
-  assert.deepEqual([maceState(p).statMaxMods, maceState(p).statMods], [{}, {}]);
+  assert.equal(liveStatTotal(p, 'strength'), 100, 'past it, the mod is gone');
+  assert.deepEqual(maceState(p).statMods, {});
 
   // the unequip: the live effect goes, and with it every increase it held
   clock = 30_000;
   strike(p, mace, foe, 0.99);
-  assert.equal(liveStat(p, 'strength'), 106);
+  assert.equal(liveStatTotal(p, 'strength'), 106);
   unequipItem(p, mace);
   assert.equal(maceState(p), null, 'the Held bundle is removed');
   assert.equal(liveStat(p, 'strength'), 100, 'a Mace in the pack lifts nothing');
@@ -167,20 +163,20 @@ test('MACE-MAX: the bonus ends with the effect - the twelve-minute decay in the 
   assert.equal(liveStat(p, 'strength'), 100, 'worn again, a fresh live effect - nothing carried over');
 });
 
-test('MACE-MAX: a save round trip keeps the max mods - saved with their effect as effectData.statMaxMods is (EntityEffectManager.cs:2269), detached from the live entry the moment the snapshot is taken (mutant: the max mods not copied)', () => {
+test('MACE-MAX: a save round trip keeps the mods - saved with their effect, detached from the live entry the moment the snapshot is taken', () => {
   const { p, mace } = wielder();
   const foe = dryFoe();
   clock = 40_000;
   strike(p, mace, foe, 0.5);
-  assert.equal(liveStat(p, 'strength'), 104);
+  assert.equal(liveStatTotal(p, 'strength'), 104);
   const snap = snapshotPlayer(p, { classicMinutes: clock });
   strike(p, mace, foe, 0.99);   // after the snapshot - the live entry moves on, the save does not
-  assert.equal(liveStat(p, 'strength'), 110);
+  assert.equal(liveStatTotal(p, 'strength'), 110);
   const loaded = { isPlayer: true, items: [] };
   restorePlayer(loaded, JSON.parse(JSON.stringify(snap)));
   const st = maceState(loaded);
-  assert.deepEqual([st?.statMaxMods, st?.statMods], [{ strength: 4 }, { strength: 4 }], 'the save\'s own, as it was taken');
-  assert.equal(liveStat(loaded, 'strength'), 104, 'the loaded wielder stands past 100 as he was saved');
+  assert.deepEqual(st?.statMods, { strength: 4 }, 'the save\'s own, as it was taken');
+  assert.equal(liveStatTotal(loaded, 'strength'), 104, 'the loaded wielder stands past 100 as they were saved');
   assert.equal(st.lastStrikeTime, 40_000, 'and the decay\'s clock with it (CustomSaveData_v1.lastStrikeTime)');
 });
 

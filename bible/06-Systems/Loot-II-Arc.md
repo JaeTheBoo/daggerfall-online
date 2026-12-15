@@ -13,8 +13,9 @@ Rare, Legendary, an Exalted's extra line and a socketed gem's) count together to
 does nothing, and the card says how much counts. A body's own resistances (race, career, spells) and an Aetheric design
 or set tier are their own and stay whole.
 
-**Luck, a nudge** (`luckMult`). Luck multiplies every rarity threshold before its cap: 1% a point away from 50, from
-`LUCK_MULT_MIN` (half) to `LUCK_MULT_MAX` (half again). At Luck 50 nothing moves.
+**Luck, a nudge** (`luckMult`). Luck multiplies every rarity threshold before its cap: 1% a point away from 50, never
+under `LUCK_MULT_MIN` (half), with no top. At Luck 50 nothing moves. Loot reads `lootLuck`: what Luck counts as on its
+curve, gear's past 100 included, but a spell's or a potion's only up to 100 (`04-Characters/Attributes.md`).
 
 **The wardrobe.** All 76 DFU clothing templates roll the ladder from a pool of their own: breadth, never power.
 
