@@ -38,7 +38,7 @@
   {
     "name": "LORE-NAMES-champion-unnamed",
     "file": "src/scenes/specialFoeLook.js",
-    "old": "const takesLoreName = (entity) => isUnquiet(entity) || (typeof entity?.champion === 'string' && entity.champion !== '');",
+    "old": "const takesLoreName = (entity) => isUnquiet(entity) || isChampionFoe(entity);",
     "new": "const takesLoreName = (entity) => isUnquiet(entity);",
     "tests": [
       "test/systems/lorenames.test.js"
@@ -72,6 +72,15 @@
     ]
   },
   {
+    "name": "LORE-GLOW-champion-dark",
+    "file": "src/systems/eliteFoes.js",
+    "old": "const glowsAtAll = (entity) => isEliteFoe(entity) || isChampionFoe(entity) || glowsYellow(entity);",
+    "new": "const glowsAtAll = (entity) => isEliteFoe(entity) || glowsYellow(entity);",
+    "tests": [
+      "test/systems/lorenames.test.js"
+    ]
+  },
+  {
     "name": "LORE-GLOW-unquiet-blue",
     "file": "src/systems/eliteFoes.js",
     "old": "export const glowsYellow = (entity) => !!entity?.staffBoss || (isUnquiet(entity) && !entity.wildGiant);",
@@ -90,10 +99,10 @@
     ]
   },
   {
-    "name": "LORE-GLOW-unquiet-champion-body-dark",
+    "name": "LORE-GLOW-champion-body-dark",
     "file": "src/systems/eliteFoes.js",
-    "old": "export const glowsAfterDeath = (entity) => isEliteCorpse(entity) || glowsYellow(entity);",
-    "new": "export const glowsAfterDeath = (entity) => isEliteCorpse(entity);",
+    "old": "export const glowsAfterDeath = glowsAtAll;",
+    "new": "export const glowsAfterDeath = isEliteCorpse;",
     "tests": [
       "test/systems/lorenames.test.js"
     ]
@@ -110,7 +119,7 @@
   {
     "name": "DEATH-WARD-champions-die",
     "file": "src/systems/eliteFoes.js",
-    "old": "  (typeof entity?.champion === 'string' && entity.champion !== '') ||\n  (Array.isArray(entity?.bossTraits)",
+    "old": "  isChampionFoe(entity) ||\n  (Array.isArray(entity?.bossTraits)",
     "new": "  (Array.isArray(entity?.bossTraits)",
     "tests": [
       "test/systems/lorenames.test.js"

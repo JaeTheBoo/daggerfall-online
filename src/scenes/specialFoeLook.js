@@ -1,10 +1,10 @@
 // @ts-check
 // A special foe as its pool draws it: an Unquiet foe or a champion named once, at its first frame, from where it
-// stands, then every foe's glow pulsed - an elite's blue, an Unquiet foe's yellow (systems/eliteFoes.js glowsYellow), a
-// champion's none. The dungeon's and the street's pools call this for every foe they draw, so a foe is named wherever
+// stands, then every foe's glow pulsed - an elite's or a champion's blue, an Unquiet foe's yellow (systems/eliteFoes.js
+// glowsYellow). The dungeon's and the street's pools call this for every foe they draw, so a foe is named wherever
 // it is first seen. Its seed is its body's (characters/foeBodies.js foeSeed, which rides the wire), so every machine
 // that draws one foe draws one name.
-import { specialFoeGlow, setBatchEliteGlow } from '../systems/eliteFoes.js';
+import { isChampionFoe, specialFoeGlow, setBatchEliteGlow } from '../systems/eliteFoes.js';
 import { isUnquiet } from '../systems/revenant/unquietMark.js';
 import { loreFoeName, regionPlaceName } from '../systems/foeLoreNames.js';
 import { foeSeed, bodyRaceOf } from '../characters/foeBodies.js';
@@ -30,8 +30,8 @@ const keepsOwnName = (entity) =>
   );
 
 /** Whether a foe takes a lore name: one that carries the Unquiet mark (systems/revenant/unquietMark.js isUnquiet) or a
- *  champion (`champion`, its trait's id - systems/champions.js). @param {any} entity */
-const takesLoreName = (entity) => isUnquiet(entity) || (typeof entity?.champion === 'string' && entity.champion !== '');
+ *  champion. @param {any} entity */
+const takesLoreName = (entity) => isUnquiet(entity) || isChampionFoe(entity);
 
 /** The place's name in a title: a land's own past the Bay (the Reach, the Ashlands), else its region's.
  *  @param {{ x: number, y: number, region: number }} place */

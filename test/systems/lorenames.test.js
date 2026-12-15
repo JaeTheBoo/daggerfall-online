@@ -1,7 +1,7 @@
 // @ts-check
 // Unquiet foes and champions: a name drawn from the kind and the place (systems/foeLoreNames.js,
 // scenes/specialFoeLook.js) and the title every surface calls one by (systems/foeTitle.js); a yellow glow on an Unquiet
-// foe alone, while a plain elite keeps "Elite" and its blue and a champion no glow; and no hard foe (an elite, a
+// foe alone, while a plain elite keeps "Elite" and its blue and a champion glows blue; and no hard foe (an elite, a
 // champion, a foe with a boss's traits, a Greater Giant) takes an instant death at any damage door, while an ordinary
 // foe still does.
 import '../modsOff.js';
@@ -142,7 +142,7 @@ test('past the Bay an Unquiet foe is named by the land it stands in, through the
   assert.ok(titles.every((title) => !title.includes('Skyrim')), 'the land, never the province, where a land stands');
 });
 
-test('the pool\'s door names an Unquiet foe and a champion once: only the Unquiet one yellow, a plain elite blue', () => {
+test('the pool\'s door names an Unquiet foe and a champion once: only the Unquiet one yellow, the rest blue', () => {
   const marked = poolFoe(MOBILE_TYPES.Orc, UNQUIET_ELITE);
   drawSpecialFoe(marked, 10, 0.5, null);
   assert.ok(marked.batch.eliteGlow >= STAFF_BOSS_GLOW + PULSE_LOW, 'an Unquiet foe glows yellow');
@@ -154,7 +154,10 @@ test('the pool\'s door names an Unquiet foe and a champion once: only the Unquie
 
   const champion = poolFoe(MOBILE_TYPES.Orc, CHAMPION);
   drawSpecialFoe(champion, 10, 0.5, null);
-  assert.equal(champion.batch.eliteGlow || 0, 0, 'a champion does not glow');
+  assert.ok(
+    champion.batch.eliteGlow >= PULSE_LOW && champion.batch.eliteGlow <= PULSE_HIGH,
+    'a champion glows blue, never yellow',
+  );
   assert.ok(typeof champion.entity.loreName === 'string' && champion.entity.loreName, 'a champion named');
   const unquietChampion = poolFoe(MOBILE_TYPES.Orc, UNQUIET_CHAMPION);
   drawSpecialFoe(unquietChampion, 10, 0.5, null);
@@ -193,10 +196,10 @@ test('a copy waits for its owner\'s seed, and a foe named by something else keep
   }
 });
 
-test('the yellow glow is a mini boss\'s and an Unquiet foe\'s alone, alive and fallen, never a plain champion\'s', () => {
+test('the yellow glow is a mini boss\'s and an Unquiet foe\'s alone, alive and fallen; a champion\'s is blue', () => {
   assert.equal(glowsYellow({ eliteFoe: true }), false, 'a plain elite: blue');
   assert.equal(glowsYellow(UNQUIET_ELITE), true);
-  assert.equal(glowsYellow(CHAMPION), false, 'a champion does not glow');
+  assert.equal(glowsYellow(CHAMPION), false, 'a champion: blue');
   assert.equal(glowsYellow(UNQUIET_CHAMPION), true, 'an Unquiet champion does');
   assert.equal(glowsYellow({ eliteFoe: true, staffBoss: { size: 2 } }), true);
   assert.equal(glowsYellow({ ...UNQUIET_ELITE, wildFoe: true }), false, 'the zone\'s mark is never worn');
@@ -204,19 +207,23 @@ test('the yellow glow is a mini boss\'s and an Unquiet foe\'s alone, alive and f
   assert.equal(glowsYellow({ champion: '' }), false);
   assert.equal(glowsYellow(null), false);
   assert.equal(specialFoeGlow({}, 1), 0, 'a plain foe: no glow');
-  assert.equal(specialFoeGlow(CHAMPION, 1), 0, 'a champion: no glow');
+  const championPulse = specialFoeGlow(CHAMPION, 1);
+  assert.ok(championPulse >= PULSE_LOW && championPulse <= PULSE_HIGH, 'a champion glows blue');
   assert.ok(specialFoeGlow({ eliteFoe: true }, 1) <= PULSE_HIGH);
 
-  assert.equal(glowsAfterDeath(CHAMPION), false, 'a champion\'s body has no outline');
+  assert.equal(glowsAfterDeath(CHAMPION), true, 'a champion\'s body keeps its outline');
   assert.equal(glowsAfterDeath(UNQUIET_CHAMPION), true, 'an Unquiet champion\'s body keeps its outline');
   assert.equal(glowsAfterDeath({}), false);
   const size = { w: 1, h: 2 };
-  assert.deepEqual(eliteCorpseSize(size, UNQUIET_CHAMPION), size, 'only an elite\'s body lies larger');
+  assert.deepEqual(eliteCorpseSize(size, CHAMPION), size, 'only an elite\'s body lies larger');
+  assert.deepEqual(eliteCorpseSize(size, UNQUIET_CHAMPION), size);
   const batch = {};
   markEliteCorpseBatch(batch, 0.5, glowsYellow(UNQUIET_CHAMPION));
   assert.ok(batch.eliteGlow <= -(STAFF_BOSS_GLOW + 0.05), 'its outline stays yellow');
   markEliteCorpseBatch(batch, 0.5, glowsYellow({ eliteFoe: true }));
   assert.ok(batch.eliteGlow < 0 && batch.eliteGlow >= -PULSE_HIGH, 'an elite\'s stays blue');
+  markEliteCorpseBatch(batch, 0.5, glowsYellow(CHAMPION));
+  assert.ok(batch.eliteGlow < 0 && batch.eliteGlow >= -PULSE_HIGH, 'a champion\'s stays blue');
 });
 
 test('the title is the lore name, after the mark and a champion\'s word, and "Elite" before a plain elite', () => {
