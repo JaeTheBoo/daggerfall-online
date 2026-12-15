@@ -36,6 +36,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 - Everything drawn is culled to the view, every pool alike: yards, teams, wagons, peers, boats.
 - A pass never waits on its own compile (below).
 - Work that does not fit a frame takes a budget and resumes (the stream's breather, the snow's `budgetMs`, the grass rim).
+- Work that needs neither the GPU nor the page runs on a worker, with the page's own code, so its answer is the page's
+  to the byte. The page keeps its own path for when no worker can run, and a test compares the two.
 - Far things run on a cadence the eye cannot tell from every frame.
 - Settings are read once a search, never parsed per frame: `src/systems/pageQuery.js` `pageParam`.
 
@@ -96,6 +98,24 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   in a cycle the character's turns do not name. A townsperson the road never takes reads only the cycles they name
   (`src/systems/livingWorld/lives.js`).
 - **Desktop store.** The installed app answers a storage read from memory (`app/lib/fileStorage.cjs`).
+
+### Work off the main thread
+
+- **The job client.** A system hands a job to its worker through `src/systems/threads/jobClient.js`, and the worker
+  answers through `jobServer.js`. The page runs a job itself when no worker can be made, when the worker refuses it,
+  or when the worker fails or stays silent for 60 s. After three failed workers, every job stays on the page. Each
+  system has a switch: `?<name>thread=off` runs on the page, and `=verify` runs each job in both places, keeps the
+  page's answer and logs any difference.
+- **The snow.** The page makes the snow window's points, and a worker steps their packs (`snowpack`,
+  `src/systems/weather/snowpackThread.js`). The weather cells the steps read are made there too.
+- **The grass.** A worker places each grass cell with the page's placement and ground code (`grass`,
+  `src/render/grassPlaceClient.js`). The page keeps the snow and jungle checks and the GPU writes.
+- **The sea lanes.** The lanes past the Bay and across its edge, with the ways in reach, are made on a worker
+  (`lanes`, `src/scenes/naval/worldLanesClient.js`). The page makes only the Bay's lanes, a piece a frame.
+- **At the front door.** While the intro and menu show, a worker reads the town packs and dilates the climate map
+  (`townwarm`), and another makes the blood marks' atlas (`blood`). The page makes the towns' location files in idle
+  slices of at most 6 ms, and the boot takes them when its maps are the same (`?townwarm=off|verify`,
+  `src/formats/worldData/townFilesWarm.js`).
 
 ### Online and crowds
 
@@ -162,8 +182,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 ### The overworld
 
 Walking the overworld gives the same answers for less; the dry-ground answer is read only until it is certain
-(`src/world/spawnedDungeons.js`); the snow's sweep and integration keep to the snow's frame budget
-(`src/scenes/snowCoverHost.js`).
+(`src/world/spawnedDungeons.js`); the snow's sweep keeps to the snow's frame budget, and so does its integration
+where no worker runs it (`src/scenes/snowCoverHost.js`).
 
 ## Code and tests
 
@@ -172,6 +192,10 @@ Walking the overworld gives the same answers for less; the dry-ground answer is 
 - `src/systems/firstVisit/firstVisitStore.js` - kept answers
 - `src/net/peer/peerRange.js`, `src/net/yardRange.js` - distance tiers
 - `test/scenes/perfv8.test.js` - the frame functions under V8's ceiling
+- `test/systems/threads/jobclient.test.js`, `test/systems/weather/snowpackthread.test.js`,
+  `test/render/grassthread.test.js`, `test/systems/naval/laneworker_parity.test.js`,
+  `test/formats/worldData/townfileswarm.test.js`, `test/combat/bloodatlasahead.test.js` - each worker's answers
+  against the page's
 - `test/render/shaderstall.test.js`, `test/render/compilequeue.test.js`, `test/render/bootcompile.test.js`,
   `test/render/firstuse.test.js` - no pass waits on its compile
 - `test/systems/naval/laneships_making.test.js`, `test/systems/livingWorld/placeat_dice.test.js` - the first

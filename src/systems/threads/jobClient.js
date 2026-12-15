@@ -13,7 +13,7 @@ export const JOB_ANSWER_MS = 60000;
 
 /**
  * Whether `?<name>thread=off` keeps this work on the page's thread.
- * @param {string} name the work's name in the switch (`snow` reads `?snowthread=off`)
+ * @param {string} name the work's name in the switch (`snowpack` reads `?snowpackthread=off`)
  * @param {string} [search] the page's query (the tests' injectable form)
  * @returns {boolean}
  */
