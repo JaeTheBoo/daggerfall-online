@@ -91,9 +91,9 @@ export function createSnowpackThread({
      */
     advance(points, t) {
       if (pageOnly || !client.onWorker) return null;
-      const due = points.filter((point) => !pointStands(point, t));
-      if (!due.length) return true;
+      if (points.every((point) => pointStands(point, t))) return true;
       if (inFlight) return false;
+      const due = points.filter((point) => !pointStands(point, t));
       sendMovedState();
       inFlight = true;
       client
