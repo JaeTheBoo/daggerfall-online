@@ -182,9 +182,8 @@ const heldOf = (target, key, at) =>
  * A craft's answer laid on `target` (a save or a live character), in place: the pieces out taken, the changed ones laid
  * over their records (the fields a page may change kept), each new one into the pack under an id, and each stack's
  * count moved in its list (a fall from the unlocked and unworn first, from the back; a rise joins an unworn stack of
- * its kind and power, or stands alone). `mint` gives a new piece its id: the home's, where the page lays the ids
- * told. With `strict`, a piece or a count the lists no longer hold lays nothing and answers null. Answers the answer
- * as laid.
+ * its kind and power, or stands alone). `mint` gives a new piece its id: the home's, where the page lays the ids told.
+ * With `strict`, a piece or a count the lists no longer hold lays nothing and answers null. Answers the answer as laid.
  * @param {any} target @param {CraftPieces} pc @param {{ mint?: (() => string) | null, strict?: boolean }} [o] @returns {CraftPieces | null}
  */
 export function craftLaid(target, pc, { mint = null, strict = false } = {}) {
