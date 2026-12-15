@@ -29,7 +29,7 @@ test('the billboard pass walks its lists by index and sorts the blended phase by
   assert.equal(renderer.split('for (let batchIndex = 0, batchCount = batches.length; batchIndex < batchCount; batchIndex++)').length - 1, 2, 'both walks of the batches by index');
   once(renderer, 'for (let batchIndex = 0, batchCount = opaqueCount; batchIndex < batchCount; batchIndex++) drawOne(opaque[batchIndex]);', 'the opaque phase');
   assert.ok(!renderer.includes('blended.sort((a, b) => d2(b) - d2(a))'), 'the blended sort by sign');
-  once(grass, 'live.forEach(sweepHeld);', 'the grass sweep');
+  assert.equal(grass.split('live.forEach(sweepHeld);').length - 1, 2, 'the grass sweep, on the page\'s placing and the worker\'s');
   assert.ok(!grass.includes('for (const [key, held] of live)'), 'no entry walk a frame');
   once(clock, 'samples.splice(0, i);', 'the clock\'s trim');
   assert.ok(!clock.includes('samples.slice(i)'), 'no copy a frame');

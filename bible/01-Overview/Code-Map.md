@@ -335,6 +335,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/superDungeon/` | The Abyss Dungeon's law (`11-Multiplayer/Super-Dungeons-Look.md`): the site, the omen, the score, the spoils, the rift's sound and the slots kept on the device. |
 | `src/systems/survival/` | Survival: needs, camping, food, rest, exposure. |
 | `src/systems/talk/` | Talking to people: topics, sessions, macros - the law. |
+| `src/systems/threads/` | Work handed to a worker thread, with the page's own path when no worker can take it (`07-Rendering/Performance-Priority.md`, Work off the main thread). |
 | `src/systems/toybox/` | The developer's toybox (`11-Multiplayer/Toybox.md`): its law, the forge's pieces, the ghost, the invasion and dragon attack's cities, run, marks, news, rewards and offline runner. |
 | `src/systems/town/` | A town's population, seats and watch. |
 | `src/systems/travel/` | Travel's law: the trip, routes and paths, pace, the autopilot, ports, far places and the dungeons on the way. |
