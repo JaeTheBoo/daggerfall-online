@@ -2520,6 +2520,11 @@ pit's Bay pixel id, or the world's abyss lane with the bit no Bay pixel's id car
 template's size, which the relay cannot read, so its room at any size tag is the server's, but never with a block's
 tag. The server builds the one size the template draws.
 
+A lair's or a spawn's room past the Bay with a day's tag, `.d<day>` after its other tags, is the day's layout
+(`03-World/Dungeon-Day-Rolls.md`). Its size is the day's roll's, so the room is the server's at any size tag. A Bay
+dungeon's room with a day's tag is never the server's. The server reads the day's roll from the account service
+before it builds the room (`game-server/src/dayRollReads.js`).
+
 Every other room keeps its seat as before. That includes a building, a sea vault and a place past the
 Bay that is no spawn or lair. It also includes the whole room of a dungeon drawn smaller, where a lapsed
 instance or a guest's quest place stands, as the server never builds it. A dungeon too small to shrink, or kept

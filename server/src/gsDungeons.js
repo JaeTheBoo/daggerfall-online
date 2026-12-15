@@ -11,11 +11,11 @@ import { importGsPassKey, sealGsPass, GS_PASS_FIELD, GS_PASS_TTL_S, GS_PASS_ASK_
 import { onlineSizeOfId } from '../../src/world/dungeonSizeDraw.js';
 import { instanceOf } from '../../src/net/instanceRoom.js';
 import { gsReaches } from '../../src/net/gsReach.js';
-import { madeDungeonId, madeDungeonWhole, madeDungeonBorrowed } from '../../src/net/madeDungeonIds.js';
+import { madeDungeonId, madeDungeonWhole, madeDungeonBorrowed, isRerollingId } from '../../src/net/madeDungeonIds.js';
 
-/** A public dungeon's room, at any size or block, never an instance: the map id is its first group, the size's tag
- *  its second. */
-const DUNGEON_ROOM = /^dungeon:m([1-9]\d{0,9})(\.[ms])?(\.c[1-9]\d{0,2})?$/;
+/** A public dungeon's room, at any size, block or day, never an instance: the map id is its first group, the size's
+ *  tag its second, the curated block's its third and the day's its fourth (src/net/instanceRoom.js dungeonDayTag). */
+const DUNGEON_ROOM = /^dungeon:m([1-9]\d{0,9})(\.[ms])?(\.c[1-9]\d{0,2})?(\.d[1-9]\d{0,5})?$/;
 /** The size a room's tag names (net/wire.js dungeonRoomTag): no tag is the whole dungeon. */
 const SIZE_OF_TAG = Object.freeze({ '': 'full', '.m': 'medium', '.s': 'small' });
 /** MAPS.BSA's highest lane: its ids' high 12 bits reach this (world/worldWide/worldLanes.js). */
@@ -27,13 +27,14 @@ const BAY_PIXEL_IDS = 500000;
  * Whether a room is one the server lays out (game-server/src/levels.js dungeonLevel), at the size the online world
  * draws, which its tag must name. A whole room of a dungeon drawn smaller is a lapsed instance's or a guest's quest
  * place, never built. A dungeon too small to shrink, or kept whole by a guard, stays with its seat: the relay cannot
- * tell it from those. A curated block's tag is a made dungeon at its drawn size (world/smallerDungeons.js
- * dungeonLocationFor); a capital's castle is laid whole, so its one room has no tag. An abyss takes its template's
- * size, which the relay cannot read, so any size's room is the server's, and the server builds only the drawn one.
+ * tell it from those. A curated block's tag is a made dungeon at its drawn size; a capital's castle is laid whole.
+ * An abyss's size is its template's, and a day's room's is its day's roll's: the relay reads neither, so any size's
+ * room of either is the server's, and the server builds only the drawn one. A day is a rerolled dungeon's alone.
  */
 export function gsDungeonRoom(key) {
   const match = DUNGEON_ROOM.exec(String(key ?? ''));
   if (!match || !bayDungeonId(Number(match[1]))) return false;
+  if (match[4]) return isRerollingId(Number(match[1]));
   if (madeDungeonWhole(Number(match[1]))) return !match[2] && !match[3];
   if (madeDungeonBorrowed(Number(match[1]))) return !match[3];
   return (!!match[3] && madeDungeonId(Number(match[1]))) || onlineSizeOfId(Number(match[1])) === SIZE_OF_TAG[match[2] ?? ''];
@@ -47,15 +48,18 @@ function bayDungeonId(id) {
   // BAY-OWN: the server lays out MAPS.BSA's dungeons alone, and their ids' low 20 bits are a Bay pixel's id.
   return !(id % 0x100000 >= BAY_PIXEL_IDS || Math.floor(id / 0x100000) > MAPS_LANE_MAX);
 }
-/** A whole dungeon's public room, which an instance stands beside: its map id is the group. */
-const WHOLE_ROOM = /^dungeon:m([1-9]\d{0,9})$/;
+/** A whole dungeon's public room, which an instance stands beside: its map id is the first group, a rerolled
+ *  dungeon's day the second. */
+const WHOLE_ROOM = /^dungeon:m([1-9]\d{0,9})(\.d[1-9]\d{0,5})?$/;
+/** Whether a whole room's match is a dungeon the server lays out: a day only on a dungeon drawn again each day. */
+const wholeLaidOut = (/** @type {RegExpExecArray | null} */ match) =>
+  !!match && bayDungeonId(Number(match[1])) && (!match[2] || isRerollingId(Number(match[1])));
 /**
  * Whether a room is a whole instance of a dungeon the server lays out (levels.js dungeonLevel): its place's public
  * room, the dungeon whole, which the server builds for any MAPS.BSA dungeon whatever size the world draws for it.
  */
 export function gsInstanceRoom(key) {
-  const match = WHOLE_ROOM.exec(instanceOf(String(key ?? ''))?.base ?? '');
-  return !!match && bayDungeonId(Number(match[1]));
+  return wholeLaidOut(WHOLE_ROOM.exec(instanceOf(String(key ?? ''))?.base ?? ''));
 }
 
 /**
@@ -63,8 +67,7 @@ export function gsInstanceRoom(key) {
  * a quest's dungeon where no instance can be had, which the server builds whole as it builds an instance.
  */
 export function gsWholeRoom(key) {
-  const match = WHOLE_ROOM.exec(String(key ?? ''));
-  return !!match && bayDungeonId(Number(match[1]));
+  return wholeLaidOut(WHOLE_ROOM.exec(String(key ?? '')));
 }
 
 /** The game server's address when it runs dungeon foes, or null when the room's host runs them. */

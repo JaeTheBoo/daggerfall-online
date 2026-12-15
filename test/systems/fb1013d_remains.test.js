@@ -41,6 +41,7 @@ import { synthesizeDungeonLocation, WORLD_SALT } from '../../src/world/spawnedDu
 import { arenaFloorLocation } from '../../src/world/arena/arenaFloor.js';
 import { ARENA_REGION, ARENA_LOCATION, undercroftLocation } from '../../src/world/arena/arenaCity.js';
 import { builtDungeonSize, dungeonRoomSize, generateMediumDungeon } from '../../src/world/smallerDungeons.js';
+import { rolledDayOf } from '../../src/world/dungeon/dungeonDayRoll.js';
 
 const rd = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const W = rd('src/scenes/world.js');
@@ -132,11 +133,11 @@ function worldOf(w) {
   const names = ['playerTravelPixel', 'maps', 'locationIndex', 'modes', 'walkMode', 'playerSpawned', 'player', 'cam', 'REGION_NAMES', 'state',
     'heightAt', 'floorLanding', 'collider', 'LEGACY_REMAINS_NEAR_DUNGEON', 'LEGACY_REMAINS_NEAR', 'createRemainsStand', 'droppedLoot', 'REMAINS_FLAT',
     'areEnemiesNearby', 'exteriorFoePool', 'exteriorFoes', 'cityGuards', 'groundFrameHeight', 'restandHeight', 'scaleOf', 'STREAMING_TERRAIN_SCALE', 'LEGACY_TEXT',
-    'dungeonRoomSize', 'duelEnemyNear', 'navalHostileNear', 'RECORD_GROUND_STAMP'];   // PIN MOVED (DELVE II, AUDIT DLV5-6 M3): the size word names a curated block too   // PIN MOVED (BAY-LEFT-GROUND, D5): the scale and the frame's law, stamped together
+    'dungeonRoomSize', 'duelEnemyNear', 'navalHostileNear', 'RECORD_GROUND_STAMP', 'rolledDayOf'];   // PIN MOVED (DELVE II, AUDIT DLV5-6 M3): the size word names a curated block too   // PIN MOVED (BAY-LEFT-GROUND, D5): the scale and the frame's law, stamped together
   const vals = [() => ({ ...w.pixel }), maps, locationIndex, modes, true, true, player, { pos: [0, 0, 0] }, REGION_NAMES, state,
     heightAt, floorLanding, collider, 6, 2400, createRemainsStand, w.streetPool, REMAINS_FLAT,
     areEnemiesNearby, exteriorFoePool, exteriorFoes, cityGuards, groundFrameHeight, restandHeight, scaleOf, SCALE, LEGACY_TEXT,
-    dungeonRoomSize, () => !!w.duel, () => !!w.ship, { terrainScale: SCALE, groundFrame: 2 }];   // a duel or the one played's own bout (duelEnemyNear); a hostile ship in reach (navalHostileNear)
+    dungeonRoomSize, () => !!w.duel, () => !!w.ship, { terrainScale: SCALE, groundFrame: 2 }, rolledDayOf];   // a duel or the one played's own bout (duelEnemyNear); a hostile ship in reach (navalHostileNear)
   const body = `${HERE}\n${IN_DUNGEON}\n${AT_PLACE}\n${ANCHOR}\n${FEET}\n${STAND}\nconst inFight = ${FIGHT};\nconst letGoRemains = ${LET_GO};\nreturn { legacyHere, legacyAtPlace, legacyRemainsFeet, legacyRemainsStand, inFight, letGoRemains };`;
   return new Function(...names, body)(...vals);
 }
@@ -212,7 +213,7 @@ test('REMAINS-STAND: the report - an Enduring elder whose span was spent collaps
   const t = house();
   const row = fallAndHeir(t);
   assert.equal(row.place.mode, 'dungeon');
-  assert.deepEqual(row.place.dungeon, { ...CASTLE, key: CASTLE_KEY, size: 'full' }, 'laid in her own dungeon - its row, its own key, the size it was built at');
+  assert.deepEqual(row.place.dungeon, { ...CASTLE, key: CASTLE_KEY, size: 'full', day: null }, 'laid in her own dungeon - its row, its own key, the size it was built at');
   assert.deepEqual(row.place.pos, [10, -5, 30], 'at her last position');
   assert.ok(row.items.some(isRemainsItem) && row.items.some(isHeirloom), 'the bones and the heirloom lie there');
   assert.match(t.host.questLogEntries()[0].messages[0][0], /fell at Wayrest, Wayrest, deep inside/);
@@ -310,7 +311,7 @@ test('AUDIT FB1013d B1: and the dungeon\'s own key and the size it was built at 
   let t = house();
   enter(t, under);
   let row = fallAndHeir(t);
-  assert.deepEqual(row.place.dungeon, { ...summaryOf(under), key: keyOf(under), size: 'full' });
+  assert.deepEqual(row.place.dungeon, { ...summaryOf(under), key: keyOf(under), size: 'full', day: null });
   enter(t, city);
   assert.equal(t.world.legacyAtPlace(row.place), false, 'the castle is not the Undercroft');
   t.host.tick();

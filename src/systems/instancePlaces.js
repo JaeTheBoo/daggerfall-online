@@ -136,14 +136,19 @@ export function questInstanceEpoch(quest, random = randomEpoch) {
  * another player's instance admits only its owner's party: so the death quest's place is "a dungeon with your quest", and
  * its door offers the heir an instance of their own - the dungeon whole, which stands them where they fell. `rows` are the
  * line's lying remains (scenes/legacyHost.js remainsWhere: `{ line, id, place }`; a place has a `dungeon` underground
- * alone); the site a dungeon's (scenes/instanceDoor.js dungeonSite - `relaid` is a dungeon site's alone), by its map id:
- * the place's `mapId` is the location the fallen stood on, both read unsigned. Remains laid in the public room's own
+ * alone); the site a dungeon's (scenes/instanceDoor.js dungeonSite - `relaid` is a dungeon site's alone), by its map id
+ * (unsigned, the location the fallen stood on) and a rerolled dungeon's day. Remains laid in the public room's own
  * size, or in a row from before the size was kept (any build stands them), are the public room's, as they always were:
  * none here. Not a DFU member (DFU has one player and no rooms; Ledger A, INSTANCES).
  */
 export function remainsWholeAt(rows, site) {
   if (site?.relaid !== true) return [];
-  return (rows ?? []).filter((r) => r?.place?.dungeon?.size === 'full' && r.place.mapId === site.mapId);
+  return (rows ?? []).filter(
+    (r) =>
+      r?.place?.dungeon?.size === 'full' &&
+      r.place.mapId === site.mapId &&
+      (r.place.dungeon.day ?? null) === (site.day ?? null),
+  );
 }
 
 /** HEIR-WHOLE: THE EPOCH OF THE ROOM A LINE'S REMAINS OPEN - eight hex of SHA-256 over the line's id and the row's (one

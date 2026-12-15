@@ -106,12 +106,14 @@ export function fixture(mode, key, past, input = '', env = {}) {
   });
 }
 
-/** A signing pair: the private key mints tokens, the public one is what a game server believes. */
+/** A signing pair: the private key mints tokens, the public one is what a game server believes. `raw` is the public
+ *  half as a service's environment holds it, `pkcs8` the private half as a game server's does. */
 export async function keys() {
   const { subtle } = globalThis.crypto;
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const raw = Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url');
-  return { privateKey: kp.privateKey, publicKey: await importPublicKeyB64(raw, { subtle }) };
+  const pkcs8 = Buffer.from(new Uint8Array(await subtle.exportKey('pkcs8', kp.privateKey))).toString('base64');
+  return { privateKey: kp.privateKey, publicKey: await importPublicKeyB64(raw, { subtle }), raw, pkcs8 };
 }
 
 /** Whether `ok()` comes true within `ms`. */

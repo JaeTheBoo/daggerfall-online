@@ -2,7 +2,7 @@
   {
     "name": "DG-made-dungeon-unread",
     "file": "game-server/src/levels.js",
-    "old": "  const location = bayLocationOf(files.maps, Number(match[1])) ?? madeDungeonOf(files, Number(match[1]));",
+    "old": "  const location = bayLocationOf(files.maps, Number(match[1])) ?? madeDungeonOf(files, Number(match[1]), dayRoll);",
     "new": "  const location = bayLocationOf(files.maps, Number(match[1])) ?? null;",
     "tests": [
       "test/server/gameserver_madedungeons.test.js",
@@ -377,7 +377,7 @@
   {
     "name": "DG-level-builds-unwaited",
     "file": "game-server/src/levels.js",
-    "old": "    if (pastTheBayRoom(roomKey)) return tamrielReady(files).then(() => dungeonLevel(files, roomKey, getModel, { reach }));\n",
+    "old": "    if (pastTheBayRoom(roomKey)) return tamrielReady(files).then(() => pastTheBayLevel(files, roomKey, getModel, { reach, dayRolls }));\n",
     "new": "",
     "tests": [
       "test/server/gameserver_madedungeons.test.js",
@@ -406,8 +406,8 @@
   {
     "name": "DG-lair-unrouted",
     "file": "game-server/src/madeDungeons.js",
-    "old": "    : lair != null ? lairAt(files, lair) : k != null",
-    "new": "    : false ? lairAt(files, lair) : k != null",
+    "old": "    : lair != null ? lairAt(files, lair, dayRoll) : k != null",
+    "new": "    : false ? lairAt(files, lair, dayRoll) : k != null",
     "tests": [
       "test/server/gameserver_lairs.test.js"
     ]

@@ -21,6 +21,17 @@ export const DUNGEON_DAY_MS = 24 * 60 * 60 * 1000;
  */
 export const dungeonDayOf = (timeMs) => Math.floor(timeMs / DUNGEON_DAY_MS);
 
+/**
+ * The day a location's dungeon was laid from a roll for, or null for one laid on its map id: no roll, a held null roll,
+ * or a dungeon that never rerolls. Its room, its held map and its fallen's remains are that day's.
+ * @param {any} location a location as the world builds it
+ * @returns {?number}
+ */
+export const rolledDayOf = (location) => {
+  const held = location?.country?.dayRoll;
+  return held?.roll && Number.isSafeInteger(held.day) && held.day > 0 ? held.day : null;
+};
+
 /** The most dungeons one ask for a day's rolls names: with the day beside them, under the hundred values D1 binds. */
 export const DAY_ROLLS_ASK_MAX = 64;
 
@@ -201,12 +212,6 @@ export function isSpawnDayRoll(value) {
     isSeed(value.layoutSeed)
   );
 }
-
-/**
- * Whether a map id is a dungeon that rerolls: a lair past the Bay, or a spawned dungeon there.
- * @param {number} id
- */
-export const isRerollingId = (id) => lairCellOfId(id) !== null || isSpawnWorldId(id);
 
 /**
  * Whether `roll` is one the dungeon with map id `id` can be laid from: a lair's roll for a lair, a spawn's for a spawn.

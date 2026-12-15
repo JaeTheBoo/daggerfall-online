@@ -184,17 +184,19 @@ export function madeBlocks(files) {
 
 /**
  * The location of a dungeon the port made on map id `mapId`, as its page builds it, or null for an id the server
- * builds no dungeon for. The port's blocks it may lay are put on the door first.
+ * builds no dungeon for. A lair is laid from `dayRoll` where a day's room names one. The port's blocks it may lay are
+ * put on the door first.
  * @param {{ maps: any, blocks?: any, bytes?: (name: string) => Uint8Array }} files
  * @param {number} mapId
+ * @param {?object} [dayRoll] the day's roll a page laid the dungeon from (src/world/dungeon/dungeonDayRoll.js)
  */
-export function madeDungeonOf(files, mapId) {
+export function madeDungeonOf(files, mapId, dayRoll = null) {
   const bay = spawnBayPixel(mapId);
   const world = isSpawnWorldId(mapId) ? worldLanePixel(mapId) : null;
   const lair = lairCellOfId(mapId);
   const k = capitalOfCastleId(mapId);
   const location = bay ? baySpawnAt(files.maps, bay[0], bay[1]) : world ? worldSpawnAt(files.maps, world[0], world[1])
-    : lair != null ? lairAt(files, lair) : k != null ? capitalCastleAt(files.maps, k) : mapId === UNDERCROFT_ID ? undercroftAt(files.maps)
+    : lair != null ? lairAt(files, lair, dayRoll) : k != null ? capitalCastleAt(files.maps, k) : mapId === UNDERCROFT_ID ? undercroftAt(files.maps)
       : isAbyssId(mapId) ? abyssAt(files.maps, mapId) : null;
   if (location && files.blocks) madeBlocks(files);
   return location;

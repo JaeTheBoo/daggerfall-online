@@ -2,7 +2,7 @@
 // The day's dungeon rolls wired to the world (net/dungeonDayBook.js keeps them). The lairs around the player are asked
 // for ahead. At a lair's door the page waits a moment for its roll, then holds it while the player is inside. A quest's
 // site and a loaded save hold the roll their dungeon was laid from. A roll that arrives or moves stands its lair again.
-import { isRerollingId } from '../world/dungeon/dungeonDayRoll.js';
+import { isRerollingId } from '../net/madeDungeonIds.js';
 import { lairCellOfId } from '../net/madeDungeonIds.js';
 import { LAIR_CELL, lairSite } from '../world/tamrielDungeons.js';
 import { dungeonIdOfKey } from '../systems/save/save.js';

@@ -43,8 +43,8 @@
   {
     "name": "INSTANCES-NOT-A-WORLD-ROOM",
     "file": "src/net/wire.js",
-    "old": "(?:\\\\.[ms])?(?:\\\\.c[1-9]\\\\d{0,2})?(?:${INSTANCE_TAG_SOURCE})?|interior",
-    "new": "(?:\\\\.[ms])?(?:\\\\.c[1-9]\\\\d{0,2})?|interior",
+    "old": "${DUNGEON_BASE_SOURCE}(?:${INSTANCE_TAG_SOURCE})?|interior",
+    "new": "${DUNGEON_BASE_SOURCE}|interior",
     "tests": [
       "test/net/instances1.test.js",
       "test/net/instances2_relay.test.js"

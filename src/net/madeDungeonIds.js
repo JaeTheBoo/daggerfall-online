@@ -78,6 +78,10 @@ export const isAbyssId = (id) => {
 /** Whether the game server builds the dungeon of map id `id` though MAPS.BSA has no row for it. @param {number} id */
 export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);
 
+/** Whether the dungeon of map id `id` is drawn again each day online: a lair past the Bay, or a spawned dungeon there
+ *  (world/dungeon/dungeonDayRoll.js). Its room names the day it was drawn for (net/instanceRoom.js). @param {number} id */
+export const isRerollingId = (id) => lairCellOfId(id) !== null || isSpawnWorldId(id);
+
 /** Whether such a dungeon is laid whole whatever size the world draws for its id: a castle and the undercroft never
  *  shrink (world/smallerDungeons.js dungeonSizeFor). @param {number} id */
 export const madeDungeonWhole = (id) => capitalOfCastleId(id) != null || id === UNDERCROFT_ID;

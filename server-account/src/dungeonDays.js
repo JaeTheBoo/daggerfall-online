@@ -9,10 +9,13 @@ import {
   dayOddsOf,
   dungeonDayOf,
   isDayRollFor,
-  isRerollingId,
   rollDayFor,
 } from '../../src/world/dungeon/dungeonDayRoll.js';
+import { isRerollingId } from '../../src/net/madeDungeonIds.js';
+import { openGsDayRoll } from '../../src/net/gsDayRollLaw.js';
+import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import { overRate } from './accounts.js';
+import { grantKeyOf } from './gsGrants.js';
 import { DB_ROOT } from './service.js';
 
 /** The door a page asks a day's rolls through. */
@@ -164,6 +167,25 @@ export async function dungeonDays(ctx, player, body) {
     addRows(rolls, answers.at(-1)?.results);
   }
   return { day, rolls: Object.fromEntries(rolls) };
+}
+
+/**
+ * The game server's read of one dungeon's roll for a day (src/net/gsDayRollLaw.js), proven by its signature with its
+ * grant key, never a session. It reads the row kept and never draws one. Answers `{ day, roll }`, roll null where none
+ * is kept or its kind's check refuses it, or `{ error }` (gsGrants.js GS_GRANT_STATUS).
+ * @param {{ db: any, nowS: number, subtle: SubtleCrypto }} ctx @param {any} env @param {Uint8Array} bytes @param {unknown} sig
+ */
+export async function gsDungeonDay(ctx, env, bytes, sig) {
+  const opened = await openGsDayRoll(bytes, sig, await grantKeyOf(env, ctx.subtle), {
+    subtle: ctx.subtle,
+    nowMs: ctx.nowS * 1000,
+    audience: gsGrantAudienceOf(env),
+  });
+  if ('error' in opened) return opened;
+  /** @type {Map<number, object>} */
+  const rolls = new Map();
+  addRows(rolls, (await rowsStatement(ctx.db, opened.day, [opened.id]).all())?.results);
+  return { day: opened.day, roll: rolls.get(opened.id) ?? null };
 }
 
 /**

@@ -90,7 +90,7 @@ export const HUB_FIND_ASK_MS = 1500;
 export const HUB_FIND_FRESH_MS = 15_000;
 import { isLayered, LAYERS_MAX } from './wire.js';   // SCALE5d: a crowded place's layers
 import { hearMaulProof } from './maulProof.js';   // a Colossus's fall, proved for the Maul's claim
-import { instanceRoomOf, relaySupportsInstances, relaySupportsGuildInstances, relaySupportsLayoutInstances, relaySupportsHallInstances } from './instanceRoom.js';   // INSTANCES: a place's instance room (bible/11-Multiplayer/Instances.md)
+import { instanceRoomOf, dungeonDayTag, relaySupportsInstances, relaySupportsGuildInstances, relaySupportsLayoutInstances, relaySupportsHallInstances } from './instanceRoom.js';   // INSTANCES: a place's instance room (bible/11-Multiplayer/Instances.md)
 import { layoutRoomKey } from '../world/interior/interiorShared.js';   // WD3 (AUDIT WD3 B3): an interior's room is its layout's
 import { tabStorage } from '../systems/appStorage.js';   // the tab's own storage - the seam, never the browser's own (a PIN)
 import { STAMP_RE } from './safety/chatStamp.js';   // SAFE2: a line's stamp, carried as the relay said it
@@ -340,9 +340,8 @@ export const SNAP_SCENE_UNITS = 30;
 export const slug = (s) => String(s ?? '').replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 40) || 'x';
 
 /**
- * The room the player is in, from what the host knows, or null when
- * it does not know enough (no room: no join, rather than a pooled
- * room of the unknown).
+ * The room the player is in, from what the host knows, or null when it does not know enough (no room: no join, rather
+ * than a pooled room of the unknown).
  * @param {object} p
  * @param {'world'|'exterior'} p.host   the streaming world or the fixed city
  * @param {'exterior'|'interior'|'dungeon'} p.mode   the mode machine's mode
@@ -353,9 +352,10 @@ export const slug = (s) => String(s ?? '').replace(/[^A-Za-z0-9_.-]+/g, '_').sli
  * @param {{x:number,y:number}} [p.mapPixel] the player's map pixel (the streaming world's overworld)
  * @param {string|null} [p.layout] the interior's town's layout stamp (WD3 - its room is its layout's)
  * @param {string|null} [p.size] the dungeon's built size (smallerDungeons.js builtDungeonSize - SD-ONLINE: its room is its layout's)
+ * @param {number|null} [p.day] the day a rerolled dungeon's layout was drawn for (dungeonDayRoll.js rolledDayOf): its own room
  * @param {{owner:string,epoch:string}|null} [p.instance] INSTANCES: the place's instance (net/instanceRoom.js) - its room in place of the public one
  */
-export function roomKeyFor({ host, mode, mapId = null, regionIndex = -1, locationName = '', buildingKey = 0, mapPixel = null, layout = null, size = null, instance = null }) {   // INSTANCES: `instance` - { owner, epoch } (net/instanceRoom.js), the place's instance in place of its public room
+export function roomKeyFor({ host, mode, mapId = null, regionIndex = -1, locationName = '', buildingKey = 0, mapPixel = null, layout = null, size = null, day = null, instance = null }) {   // INSTANCES: `instance` - { owner, epoch } (net/instanceRoom.js), the place's instance in place of its public room
   // AUDIT WORLD34 A1: the map id is MAPS.BSA's 32-bit integer read SIGNED (formats/mapsFile.js getInt32), so one with
   // bit 31 set read negative here and fell to the name slug - a room the wire keeps no world for. The UNSIGNED value
   // is the id, the same on every client; 0 alone is "no map row" (the probe's fixture)
@@ -366,10 +366,10 @@ export function roomKeyFor({ host, mode, mapId = null, regionIndex = -1, locatio
   // malformed instance) is NO room, never the public one
   if (instance && (mode === 'dungeon' || mode === 'interior')) {
     const bk0 = Number.isFinite(buildingKey) ? buildingKey >>> 0 : 0;
-    const base = mode === 'dungeon' ? (id > 0 ? `dungeon:m${id}${dungeonRoomTag(size)}` : null) : (id > 0 && bk0 ? `interior:m${id}.${layoutRoomKey(bk0, layout)}` : null);
+    const base = mode === 'dungeon' ? (id > 0 ? `dungeon:m${id}${dungeonRoomTag(size)}${dungeonDayTag(day)}` : null) : (id > 0 && bk0 ? `interior:m${id}.${layoutRoomKey(bk0, layout)}` : null);
     return base ? instanceRoomOf(base, instance) : null;
   }
-  if (mode === 'dungeon') return loc ? `dungeon:${loc}${dungeonRoomTag(size)}` : null;   // SD-ONLINE: a re-laid dungeon's room is its layout's, `.m` or `.s` (wire.js WORLD_ROOM)
+  if (mode === 'dungeon') return loc ? `dungeon:${loc}${dungeonRoomTag(size)}${id > 0 ? dungeonDayTag(day) : ''}` : null;   // SD-ONLINE: a re-laid dungeon's room is its layout's, `.m` or `.s` (wire.js WORLD_ROOM)
   const bk = Number.isFinite(buildingKey) ? buildingKey >>> 0 : 0;   // AUDIT WORLD6a B5: unsigned, as the id is - the memory's key (interiorLocationKey) spells it so, and the two must agree by construction
   if (mode === 'interior') return loc && bk ? `interior:${loc}.${layoutRoomKey(bk, layout)}` : null;   // WD3 (AUDIT WD3 B3): the building's room in its town's layout (world/interior/interiorShared.js)   // a door the directory cannot key (0) is no room, not a pool of them
   if (host === 'exterior') return loc ? `town:${loc}` : null;

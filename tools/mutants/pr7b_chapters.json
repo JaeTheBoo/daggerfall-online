@@ -153,16 +153,16 @@
   },
   {
     "name": "PR7B-CHAP-door-law-domain",
-    "file": "src/net/gsChaptersLaw.js",
-    "old": "const head = enc.encode(`${GS_CHAPTERS_V}\\n${audience}\\n`);",
-    "new": "const head = enc.encode(`${audience}\\n`);",
+    "file": "src/net/gsSignedAsk.js",
+    "old": "    const head = encoder.encode(`${version}\\n${audience}\\n`);",
+    "new": "    const head = encoder.encode(`${audience}\\n`);",
     "tests": ["test/server/pr7b_chaptersheet.test.js"],
     "why": "an ask's signature no longer its own: a grant's could open it"
   },
   {
     "name": "PR7B-CHAP-door-law-age",
-    "file": "src/net/gsChaptersLaw.js",
-    "old": "if (Math.abs(nowMs - ask.at) > GS_CHAPTERS_AGE_MAX_MS) return { error: 'gs-stale' };",
+    "file": "src/net/gsSignedAsk.js",
+    "old": "if (Math.abs(nowMs - ask.at) > ageMaxMs) return { error: 'gs-stale' };",
     "new": "void ask;",
     "tests": ["test/server/pr7b_chaptersheet.test.js"],
     "why": "an old ask replayed reads the sheet"

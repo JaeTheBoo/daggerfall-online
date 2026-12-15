@@ -277,7 +277,7 @@ function host({ roads = new Set(), water = new Set(), dayRolls = null } = {}) {
     const provinceKeyBeyondBay = () => 'skyrim', provinceNameBank = () => d.bank ?? 2, getNameBankOfRegion = () => 0;   // AUDIT TESA II K5: the province's bank the test's to move
     const REGION_NAMES = { 23: 'Wrothgarian Mountains' }, getWorldClimateSettings = (c) => ({ worldClimate: c });
     const host = { _locIndexGen: 0 };
-    ${lift('  function lairRollAt(px, py) {')}
+    ${lift('  function lairRollAt(px, py, held) {')}
     ${W.slice(W.indexOf('  const _dayLairs = '), W.indexOf('\n  };\n', W.indexOf('  const dayLairOf = ')) + 5)}
     ${W.slice(W.indexOf('  const lairBlocksOf = '), W.indexOf('\n', W.indexOf('  const lairBlocksOf = ')))}
     ${lift('  function lairLocationAt(px, py) {')}
@@ -315,7 +315,7 @@ test('TESA8 the host\'s ask: a lair on its cell\'s site alone, stood once under 
   assert.equal(h.d.index.has(`${s.px},${s.py}`), false, 'out of the index');
   assert.equal(host({ water: new Set([`${s.px},${s.py}`]) }).lairLocationAt(s.px, s.py), null, 'water');
   // PIN MOVED (TESA14): the roads are laid round a lair (world/tamrielRoads.js: a dungeon is no node, a route goes round it)
-  assert.doesNotMatch(lift('  function lairRollAt(px, py) {'), /arenaPathsAt/, 'the roll reads no road');
+  assert.doesNotMatch(lift('  function lairRollAt(px, py, held) {'), /arenaPathsAt/, 'the roll reads no road');
   assert.ok(host({ roads: new Set([`${s.px},${s.py}`]) }).lairLocationAt(s.px, s.py), 'its pixel its own all the same');
 });
 

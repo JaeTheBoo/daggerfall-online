@@ -172,8 +172,8 @@
   {
     "name": "STANDING-LAYOUT-TAG-DROPPED",
     "file": "src/net/online.js",
-    "old": "    const base = mode === 'dungeon' ? (id > 0 ? `dungeon:m${id}${dungeonRoomTag(size)}` : null)",
-    "new": "    const base = mode === 'dungeon' ? (id > 0 ? `dungeon:m${id}` : null)",
+    "old": "    const base = mode === 'dungeon' ? (id > 0 ? `dungeon:m${id}${dungeonRoomTag(size)}${dungeonDayTag(day)}` : null)",
+    "new": "    const base = mode === 'dungeon' ? (id > 0 ? `dungeon:m${id}${dungeonDayTag(day)}` : null)",
     "tests": [
       "test/net/instances1.test.js"
     ],

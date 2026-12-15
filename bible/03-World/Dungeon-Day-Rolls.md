@@ -2,8 +2,8 @@
 
 Online, the dungeons the world makes past the Iliac Bay change each UTC day. A lair keeps its site. Its kind, dungeon
 type, size, plan, name and the ground at its door can be different each day. The account service draws one roll for
-each dungeon each day, and every page lays the dungeon from that roll with its own game files. Offline, a lair keeps
-its map id's own layout.
+each dungeon each day. Every page and the game server lay the dungeon from that roll with their own game files.
+Offline, a lair keeps its map id's own layout.
 
 ## How it works
 
@@ -39,8 +39,23 @@ its map id's own layout.
   the load does not go in. A quest's dungeon site records the roll its markers were chosen on
   (`src/systems/quest/place.js` `pastBaySite`), and the quest holds it while the site stands. A held null roll is the
   map id's own layout.
-- **Limits.** The game server lays every lair on its map id's own layout: it does not read the rolls. No page lays a
-  spawned dungeon from its roll.
+- **The day's room** (`src/net/instanceRoom.js` `dungeonDayTag`). A lair laid from a roll is a room of its own each
+  day: its key carries `.d<day>` after its size and curated tags, and before an instance's tag. A lair on its map id's
+  own layout has no day tag. The day is no layout tag: the place is still `dungeon:m<id>` (`instancePlaceOf`). The held
+  map (`automapKeyOf`, `@<day>`), the remains (`remainsWholeAt`), the instance door's site and a party ping's place are
+  each day's own. The room's memory and its Delve are the room's, so they are each day's too.
+- **The game server** (`game-server/src/dayRollReads.js`). The relay gives each day's room of a lair or a spawn past
+  the Bay to the game server (`server/src/gsDungeons.js` `gsDungeonRoom`), and no Bay dungeon's. Before it builds the
+  room, the server reads that day's roll at `POST /v1/gs/dungeon-day`, signed with `GS_GRANT_KEY`
+  (`src/net/gsDayRollLaw.js`). The door reads a roll a page drew and never draws one. Each thread keeps up to
+  `READS_KEPT_MAX` (4096) rolls and lays the lair from the roll as the page does (`lairLocationOn`). After a failed
+  read, the room runs no layout foes until it empties and is built again. With no grant key, the server builds no
+  day's room and says so once.
+- **Deploy order.** Deploy the relay (`world397`) before the pages. An older relay takes a day's room for no world
+  room.
+- **Limits.** A staff teleport to a player in a day's room lays the lair from the staff member's own book, which can
+  be another day just after midnight. Party members can hold different days for a short time after midnight. No page
+  lays a spawned dungeon from its roll.
 
 ## Rules
 
@@ -62,7 +77,10 @@ spawned dungeons past the Bay are the port's own, and online they are drawn agai
 - `src/world/dungeon/dungeonDayRoll.js`, `src/world/tamrielDungeons.js` `lairOfDayRoll` - the roll and its lair
 - `server-account/src/dungeonDays.js`, `server-account/migrations/0238_dungeon_days.sql` - the service's rows
 - `src/net/dungeonDayBook.js`, `src/scenes/dungeonDayHost.js` - the page
+- `src/net/gsDayRollLaw.js`, `src/net/gsSignedAsk.js`, `game-server/src/dayRollReads.js` - the game server's read
 - `tools/dungeonDayCensus.mjs` - every kind, dungeon type and size laid from rolls and walked, with an exit code
 - `test/world/dungeonDayRoll.test.js`, `test/server/dungeondays.test.js`, `test/net/dungeondaybook.test.js`,
   `test/scenes/dungeondayhost.test.js`, `test/tesa8_lairs.test.js` - the roll, the service, the book, the wiring and
   the laid lair
+- `test/net/dayrooms.test.js`, `test/server/gsdayroll.test.js`, `test/server/gameserver_lairs.test.js` - the day's
+  room, the game server's read and the lair it builds from the roll

@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world397: '63b87cd584ce18b299285b379a34fccc1b3ac7959829cf4b521445b64b5da561',   // world396's relay that admits a rerolled dungeon's day rooms and gives them to the game server: deploy it before the pages
   world396: '63d3e29fa7341df035d5d2bdcaa4f2f45802528a8bc9e99dff9d105bb8cd5245',   // world395's relay whose bundle adds a backstab's flat damage by the Backstabbing skill
   world395: '5e9e24cd9efad9404444e81f4e3bb29fc2b52a351aa64a391c36dac944945f30',   // world394's relay whose character homes keep their gathering ledger in storage and read the held character before a stand
   world394: '7f2642129225d58f2f78d40966c2cbcd7e4b78f05f4a02068a8dcc54ec8dc51a',   // world393's relay whose bundle draws each climate's common nodes by the gathering tables in force

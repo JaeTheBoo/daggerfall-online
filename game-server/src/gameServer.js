@@ -15,6 +15,7 @@ import { RoomTable, roomAccepted, CharacterSeats } from './rooms.js';
 import { startTicking, percentile, REPORT_MS } from './tick.js';
 import { loadPlace, PLACES_DIR } from './places.js';
 import { levelSourceFor } from './levels.js';
+import { dayRollReadsFromEnv } from './dayRollReads.js';
 import { gsReachOf } from '../../src/net/gsReach.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave, CLOSE_BAD_HELLO, CLOSE_BAD_FRAME } from './seats.js';
@@ -347,7 +348,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   // GS_REACH: how far the rooms go past the Bay's public dungeons (src/net/gsReach.js); unset, as they went before
   // the folder of place files has a name of its own: GS_PLACES is the placement law (placeCause.js), `log` or `on`
   const setup = { arena2, places: process.env.GS_PLACE_FILES || null, accountUrl: process.env.GS_ACCOUNT_URL || DEFAULT_ACCOUNT_SERVICE, homeUrl: process.env.GS_HOME_URL || null, reach: gsReachOf(process.env.GS_REACH) };
-  const local = workers > 0 ? {} : { placeOf: levelSourceFor(setup), seatOf: createSeatSource({ url: setup.accountUrl, homeUrl: setup.homeUrl, arena2, log: console.log, passKey: process.env.GS_PASS_KEY || null }) };
+  const local = workers > 0 ? {} : { placeOf: levelSourceFor({ ...setup, dayRolls: await dayRollReadsFromEnv(process.env, { url: setup.accountUrl }) }), seatOf: createSeatSource({ url: setup.accountUrl, homeUrl: setup.homeUrl, arena2, log: console.log, passKey: process.env.GS_PASS_KEY || null }) };
   const enforce = process.env.GS_ENFORCE === '1';
   const foes = process.env.GS_FOES === '1';
   const vitals = vitalsFromEnv(process.env.GS_VITALS);

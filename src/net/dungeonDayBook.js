@@ -4,7 +4,8 @@
 // turns (at this page's own moment past midnight, net/dayTurn.js). A quest, a save or the dungeon the player is inside
 // holds the roll it was made with, so that dungeon keeps its layout after the day turns. Offline there is no book, and
 // every lair stands on its map id's own layout.
-import { DAY_ROLLS_ASK_MAX, DUNGEON_DAY_MS, isDayRollFor, isRerollingId } from '../world/dungeon/dungeonDayRoll.js';
+import { DAY_ROLLS_ASK_MAX, DUNGEON_DAY_MS, isDayRollFor } from '../world/dungeon/dungeonDayRoll.js';
+import { isRerollingId } from './madeDungeonIds.js';
 import { turnedDayOf } from './dayTurn.js';
 
 /** @typedef {{ day: number, roll: any }} DayEntry a roll with the UTC day it stands for; a null roll is the map id's own layout */

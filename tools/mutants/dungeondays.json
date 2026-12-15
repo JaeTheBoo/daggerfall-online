@@ -106,5 +106,176 @@
     "tests": [
       "test/scenes/dungeondayhost.test.js"
     ]
+  },
+  {
+    "name": "dayrooms-public-day-dropped",
+    "file": "src/net/online.js",
+    "old": "`dungeon:${loc}${dungeonRoomTag(size)}${id > 0 ? dungeonDayTag(day) : ''}`",
+    "new": "`dungeon:${loc}${dungeonRoomTag(size)}`",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-instance-day-dropped",
+    "file": "src/net/online.js",
+    "old": "(id > 0 ? `dungeon:m${id}${dungeonRoomTag(size)}${dungeonDayTag(day)}` : null)",
+    "new": "(id > 0 ? `dungeon:m${id}${dungeonRoomTag(size)}` : null)",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-relay-refuses-day",
+    "file": "src/net/instanceRoom.js",
+    "old": "(?:\\\\.c[1-9]\\\\d{0,2})?(?:\\\\.d[1-9]\\\\d{0,5})?';",
+    "new": "(?:\\\\.c[1-9]\\\\d{0,2})?';",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-day-unread",
+    "file": "src/net/instanceRoom.js",
+    "old": "  return match?.[3] ? Number(match[3]) : null;",
+    "new": "  return null;",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-any-dungeon-has-days",
+    "file": "server/src/gsDungeons.js",
+    "old": "  if (match[4]) return isRerollingId(Number(match[1]));",
+    "new": "  if (match[4]) return true;",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-whole-day-any-dungeon",
+    "file": "server/src/gsDungeons.js",
+    "old": "(!match[2] || isRerollingId(Number(match[1])))",
+    "new": "(true)",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-unlaid-day-keyed",
+    "file": "src/world/dungeon/dungeonDayRoll.js",
+    "old": "  return held?.roll && Number.isSafeInteger(held.day)",
+    "new": "  return held && Number.isSafeInteger(held.day)",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-held-map-shared",
+    "file": "src/systems/automap/automap.js",
+    "old": "${rolledDayOf(loc) === null ? '' : `@${rolledDayOf(loc)}`}",
+    "new": "${''}",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-site-dayless",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "    day: rolledDayOf(dfLocation),",
+    "new": "    day: null,",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-ping-dayless",
+    "file": "src/systems/party/partyPing.js",
+    "old": "${Number.isSafeInteger(id.day) ? `.d${id.day}` : ''}",
+    "new": "${''}",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-remains-any-day",
+    "file": "src/systems/instancePlaces.js",
+    "old": " &&\n      (r.place.dungeon.day ?? null) === (site.day ?? null),",
+    "new": ",",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-law-any-dungeon",
+    "file": "src/net/gsDayRollLaw.js",
+    "old": "typeof ask?.id === 'number' && isRerollingId(ask.id) &&",
+    "new": "typeof ask?.id === 'number' && ask.id > 0 &&",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-door-reads-today-only",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "  addRows(rolls, (await rowsStatement(ctx.db, opened.day, [opened.id]).all())?.results);",
+    "new": "  addRows(rolls, (await rowsStatement(ctx.db, dungeonDayOf(ctx.nowS * 1000), [opened.id]).all())?.results);",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-reader-keeps-none",
+    "file": "game-server/src/dayRollReads.js",
+    "old": "    kept.set(rollKey, roll);\n",
+    "new": "",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-reader-asks-twice",
+    "file": "game-server/src/dayRollReads.js",
+    "old": "      if (!asking.has(rollKey)) {",
+    "new": "      if (true) {",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-reader-unbounded",
+    "file": "game-server/src/dayRollReads.js",
+    "old": "    while (kept.size > keptMax) kept.delete",
+    "new": "    while (false) kept.delete",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-reader-says-every-fail",
+    "file": "game-server/src/dayRollReads.js",
+    "old": "    if (nowMs() - saidAt < FAIL_SAID_MS) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "daylairs-server-ignores-roll",
+    "file": "game-server/src/pastTheBayLairs.js",
+    "old": "  return dayRoll ? places.lairLocationOn(px, py, dayRoll) : places.lairLocationAt(px, py);",
+    "new": "  return places.lairLocationAt(px, py);",
+    "tests": [
+      "test/server/gameserver_lairs.test.js"
+    ]
+  },
+  {
+    "name": "daylairs-level-ignores-roll",
+    "file": "game-server/src/levels.js",
+    "old": "(roll ? dungeonLevel(files, roomKey, getModel, { reach, dayRoll: { day, roll } }) : null)",
+    "new": "(roll ? dungeonLevel(files, roomKey, getModel, { reach }) : null)",
+    "tests": [
+      "test/server/gameserver_lairs.test.js"
+    ]
   }
 ]
