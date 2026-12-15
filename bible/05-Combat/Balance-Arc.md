@@ -29,6 +29,12 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   10, to 30, a foe's blows land x1.07 and its health x1.04; each Renown past 15, to 50, x1.01 and x1.005, compounding.
   It answers three quarters of the hero's measured growth, mostly in the blow. It stands while the loot ladder does; a
   mentor's Renown is not read; a puppet takes the blows only.
+- **A strong foe teaches a high skill** (`foeMarkStrength`, `src/systems/foeStrength.js`). Past 100, a combat skill counts
+  a use only against a foe near it: 5 times the foe's challenge level, plus 30 (`challengeTier`,
+  `src/systems/skillSoftcap.js`). That level is multiplied by the foe's strength, the square root of its health
+  multiplier times its blows multiplier. Every mark counts: a tiered ground, an elite, a champion, a boss, a Greater
+  Giant. The place, the climb and the hero's threat do not, as they follow the player. A puppet reads its owner's
+  marks and the game server its own build's, so every copy of a foe teaches alike.
 
 ## Rules
 
@@ -61,7 +67,7 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
 ## Daggerfall Unity
 
 Departures from DFU and the vendored overhaul: the shared to-hit and crit rule, the condition bands' gate, the place
-and hero scaling, offline elites, the curse changes, the gauntlet claws, the vampire's hood, the bows' damage and the
+and hero scaling, a foe's strength in what it teaches, offline elites, the curse changes, the gauntlet claws, the vampire's hood, the bows' damage and the
 shaft's speed. DFU's foes never scale past their row.
 
 ## Code and tests
@@ -69,8 +75,10 @@ shaft's speed. DFU's foes never scale past their row.
 - `src/combat/pcaao.js` - the overhaul's hit, crit and condition laws
 - `src/systems/skillSoftcap.js` - place threat and Master Skills layers
 - `src/systems/heroThreat.js`, `src/systems/eliteFoes.js` - hero threat, elites
+- `src/systems/foeStrength.js` - a foe's strength, which the level it teaches at is multiplied by
 - `src/systems/loot/lootPowers.js`, `src/systems/playerDoor.js` - loot caps, paid-back blows
 - `src/systems/lycanthropy.js`, `src/systems/vampirism.js`, `src/combat/clawMetal.js` - the curses
 - `test/systems/bal_arc.test.js` - the first four laws by execution
 - `test/systems/bal5_blowback.test.js`, `bal6_curses.test.js`, `bal7_loot.test.js`, `bal9_destruction.test.js`,
   `bal11_hero.test.js` - the later laws
+- `test/systems/foestrength.test.js` - a foe's strength: its marks, the player's layer left out, a puppet's

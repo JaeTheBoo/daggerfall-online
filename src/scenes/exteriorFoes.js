@@ -49,7 +49,7 @@ import { combatStanding, foeShare, progressionScaling, wildernessShare, placeVet
 import { heroThreatOf } from '../systems/heroThreat.js';   // BAL11: the hero's threat
 import { isNight } from '../world/worldClock.js';   // SOFTCAP5: the wilds' night share   // AUDIT WATCH1 A1: the watch's own puppet allowance
 import { MobileUnit, MOBILE_DAEDRA_SEDUCER, SeducerTransformBehaviour } from '../characters/mobile/mobileUnit.js';   // A5: the Seducer transform pair + its trigger
-import { spawnEnemyLoot, hasBowAttack, backstabChanceOf, zeroDamageHitSound, enemyMissSound, enemyAttackVoice, enemyPainVoice, playerAttackGrunt, tickEnemySound, playEnemyClip, tryLanguagePacification, applyDamageToNonPlayer, windupDoor, tellCues, takeAimedShot, aimedDirection, aimedArrowMeta, landBlowEffect } from './hostCombat.js';   // C2-slice (combat-9/17); MT-ii: the foe-vs-foe payload; TELL1: the poise door
+import { spawnEnemyLoot, hasBowAttack, backstabSkillOf, zeroDamageHitSound, enemyMissSound, enemyAttackVoice, enemyPainVoice, playerAttackGrunt, tickEnemySound, playEnemyClip, tryLanguagePacification, applyDamageToNonPlayer, windupDoor, tellCues, takeAimedShot, aimedDirection, aimedArrowMeta, landBlowEffect } from './hostCombat.js';   // C2-slice (combat-9/17); MT-ii: the foe-vs-foe payload; TELL1: the poise door
 import { wildLootAfter } from './hostCombat.js';   // WILD1: the open zone's gold, after the chain
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
 import { validLootList } from '../systems/loot/loot.js';   // WORLD4's projection: a foe's pile handed to its heir
@@ -75,7 +75,7 @@ import { MINUTES_PER_DAY, playerWeaponHitEntity, playerWeaponKillReported, world
 import { FOES_MS } from '../net/online.js';   // AUDIT ALL B2: the watchman moved since the frame the striker swung at
 import { applyChampion, rollStreetChampion, championIndex, championName, properName } from '../systems/champions.js';   // LOOT7: the street's champions
 import { tierRing, tierGround, applyWildFoe, wildLootOpts } from '../systems/wild/wildZone.js';   // the tiered grounds' foes: the open sea's and Cyrodiil's
-import { applyGreaterGiant, markGreaterGiant, wildGiantSize, WILD_GIANT, WILD_GIANT_DAMAGE_MULT } from '../systems/wild/wildGiants.js';   // Cyrodiil's Greater Giants
+import { applyGreaterGiant, standPuppetGiant, wildGiantSize, WILD_GIANT } from '../systems/wild/wildGiants.js';   // Cyrodiil's Greater Giants
 import { lootCrown } from './lootLines.js';   // LOOT11: a body's line of light
 import { validFoeRecord, LIVING_ID_RE, REVENANT_NAME_MAX, CELL_PUPPETS_MAX, CELL_WATCH_PUPPETS_MAX, CELL_FRAME_RECORDS_MAX, FOE_SEQ_MAX, POSE_BOUND, POSE_Y_BOUND, tokenGate, FOE_HEALTH_MAX, hitPoisonOf, hitSpellOf, hitSpellFields, HIT_ARROWS_MAX, hitClassField, hitClassOf, wallMsForClassicMinutes } from '../net/wire.js';   // STRIKE-SHARED: a strike spell rides the hit
 import { blowWire, blowWireKey, applyBlowRecord, puppetBlowTurn, puppetGapLanded, blowClassOf } from '../ai/puppetBlows.js';   // TELL8: a wind-up on the wire - the owner's word, the puppet's state, each judging its own feet, a blow's class
@@ -1989,7 +1989,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     const _held = _led ? { served: (f) => _led.held(f) } : undefined;
     const _thorns = (n) => { onPlayerHurt?.(n, null); flashPlayerDamage(n); };
     for (const { foe, damage, served } of playerWeapon.resolveHit(live, playerEntity, canSee, rolls,
-      (f) => backstabChanceOf(playerEntity, isBackFacing(f.ai.yaw, f.ai.feet, eye), f), say,
+      (f) => backstabSkillOf(playerEntity, isBackFacing(f.ai.yaw, f.ai.feet, eye), f), say,
       (f, pt) => poisonFoe(f, pt), _held)) {   // C2-slice (combat-11); WORLD6b-iii(e): through the one poison door (a puppet's rides the hit)
       any = true;
       // a held foe's blow is rolled on the server, yet it connected here: it reaches the strike's dispatcher below,
@@ -2991,8 +2991,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     // a Greater Giant is its owner's word - its size and its name, the same for everyone; its blows at me are judged on my
     // copy (ai/puppetBlows.js), which never stood its owner's four times, so they are its owner's: four times, once
     if (Number.isInteger(r.gg) && f.entity.zoneGiant !== r.gg && f.mobileType === WILD_GIANT && !markedOf(f.puppet, (x) => x.entity?.zoneGiant === r.gg)) {
-      markGreaterGiant(f.entity, r.gg);
-      if (!f.entity._ggBlows) { f.entity._ggBlows = true; f.entity.damageScale = (Number.isFinite(f.entity.damageScale) && f.entity.damageScale > 0 ? f.entity.damageScale : 1) * WILD_GIANT_DAMAGE_MULT; }
+      standPuppetGiant(f.entity, r.gg);
     }   // AUDIT WORLD6b-iii(a) B6: a drop against the last STREAMED health - a self-heal cast here made every record after it a hurt
     // AUDIT WORLD6b-iii(a) A3: the blow's and the cast's RECIPIENT ride with their counts (b, u); an older record without
     // them falls back on the live hunt (g), the slice's law

@@ -88,7 +88,7 @@ import {
   enemyLanguageSkill, calculateEnemyPacification,   // AUDIT 24 (wave 42)
 } from '../combat/formulas.js';
 import {
-  backstabChanceOf, tallySwingSkills,
+  backstabSkillOf, tallySwingSkills,
   zeroDamageHitSound,
   enemyMissSound, enemyAttackVoice, enemyPainVoice, playerAttackGrunt,   // C2-slice (combat-9/17)
   tickEnemySound, playEnemyClip, enemySoundOccluded,   // AUDIT 24 (wave 41); HALT-ONE: the one voice's call, dampened as an attract sound is
@@ -1590,7 +1590,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     const _held = _led ? { served: (g) => _led.held(g) } : undefined;   // a watchman the game server holds is reached and unrolled: his verdict plays the hit or the miss
     const _thorns = (n) => { onPlayerHurt?.(n, null); flashPlayerDamage(n); };
     for (const { foe, damage, served } of playerWeapon.resolveHit(live, playerEntity, canSee, rand,
-      (g) => backstabChanceOf(playerEntity, isBackFacing(g.ai.yaw, g.ai.feet, eye), g), say,
+      (g) => backstabSkillOf(playerEntity, isBackFacing(g.ai.yaw, g.ai.feet, eye), g), say,
       (g, pt) => inflictPoison(g.entity, pt, false, { currentMinute: Math.floor(currentMinute()) }), _held)) {   // C2-slice (combat-11)
       any = true;
       // a held watchman's blow is rolled on the server, yet it connected here: he turns, and the strike's dispatcher

@@ -434,8 +434,8 @@
   {
     "name": "GSUSES-copy-unscaled",
     "file": "game-server/src/seatChallenge.js",
-    "old": "  return level + (scaling?.challengeLevels ?? 0);",
-    "new": "  return level;",
+    "old": "  return (level + (scaling?.challengeLevels ?? 0)) * foeMarkStrength(entity);",
+    "new": "  return level * foeMarkStrength(entity);",
     "tests": [
       "test/server/gameserver_challenge.test.js"
     ]

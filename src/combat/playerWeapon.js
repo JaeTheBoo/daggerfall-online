@@ -1258,7 +1258,7 @@ export class PlayerWeapon {
     const off = this.offStrike; // AUDIT 2: the one predicate every arm reads (the duel's, the wild's, this)
     const offToHit = off ? offHandToHit(playerCombat ? liveStat(playerCombat, 'agility') : 50) : 0;
     const strike = (foe) => {
-      // The back is read before any roll, and the read counts Backstabbing (hostCombat.js backstabChanceOf).
+      // The back is read before any roll, and the read counts Backstabbing (hostCombat.js backstabSkillOf).
       const back = backstabOf(foe) || (techOn(foe) ? techniqueBackstab(tb, playerCombat, foe) : 0); // TECH-BACKSTAB: its back was to me at the press
       // A foe the game server rolls: the swing reached it, and what the blow did is the server's to say. The page still
       // counts what its own roll counts: the back above, and the foe the blow was traded with, which weighs the uses
@@ -1341,8 +1341,8 @@ export class PlayerWeapon {
  *  Callers pass the machine state they are resolving - 'StrikeDown'
  *  for a bow release. Swing mods ride the source's channels: toHit
  *  onto chanceToHitMod, damage INTO the damage call (before the
- *  skeletal rules and the <1 floor) - not post-hoc. Backstab rides
- *  its own: chance onto chanceToHitMod, x3 roll AFTER the damage. */
+ *  skeletal rules and the <1 floor) - not post-hoc. The backstab
+ *  joins the roll after the damage, never the chance to hit. */
 /** SET2 (Nocturnal's Shroud's Nightfall Strike, bible/11-Multiplayer/Sigil-Sets.md): has this foe NOT noticed the
  *  player - its AI's own `detected` (characters/enemy/enemyMotor.js: sight, earshot and stealth, vetoed by the illusion
  *  effects) is false. Read where the foe RECORD is in hand (the swing here, the arrow in arrowFlight.js): the formula is
@@ -1359,7 +1359,7 @@ export function registerPlayerSwingListener(name, fn) {
 export const foeUnaware = (foe) =>
   !!foe?.ai && !foe.puppet && foe.ai.detected === false && foe.entity?.revenant?.edge?.watchful !== true; // RVN2: a Watchful revenant is never unaware
 
-export function playerAttackOptions(weapon, machineState, backstabChance = 0, rolls = Math.random) {
+export function playerAttackOptions(weapon, machineState, backstabSkill = 0, rolls = Math.random) {
   const swing = SWING_MODS[machineState] ?? { damage: 0, toHit: 0 };
-  return { weapon, damageMod: swing.damage, toHitMod: swing.toHit, backstabChance, rolls };
+  return { weapon, damageMod: swing.damage, toHitMod: swing.toHit, backstabSkill, rolls };
 }

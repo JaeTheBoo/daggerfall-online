@@ -60,7 +60,7 @@ test('CF1 expertise: the -1 quirk - an unlisted weapon template masks every expe
 test('CF1 expertise: wired into the attack ladder in DFU\'s slot - player only, BEFORE racial', () => {
   const s = src('combat/formulas.js');
   const i = s.indexOf('if (attacker.isPlayer) {');
-  const block = s.slice(i, s.indexOf('chanceToHitMod += backstabChance;', i));
+  const block = s.slice(i, s.indexOf('chanceToHitMod += backstabSkill;', i));
   assert.ok(i > 0 && block.includes('proficiencyModifiers(attacker, weapon)'),
     'the proficiency mods ride the attacker == player block (:594-613)');
   assert.ok(block.indexOf('proficiencyModifiers') < block.indexOf('racialModifiers'),

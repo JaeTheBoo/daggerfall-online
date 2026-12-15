@@ -127,9 +127,10 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     seat.shadow = room.level.field
       ? new FieldBody({ level: room.level, clock, trail: seat.trail })
       : new MovementShadow({ level: room.level, stats, report, enforce, send: fixed, clock, trail: seat.trail, moved, picked, lot });
-    // a cell's body is held to its character's own pace, on the sheet the seat stands now (fieldBody.js fieldMps)
-    if (seat.shadow instanceof FieldBody) seat.shadow.sheetOf = () => seat.sheet;
-    // and its steps owe the fatigue its page's band charges, as a replayed body's do (poolDue.js)
+    // a body is held to its character's own pace, on the sheet the seat stands now: a cell's every step, a walled
+    // room's free batches (fieldBody.js fieldMps, shadow.js freePaceOf)
+    seat.shadow.sheetOf = () => seat.sheet;
+    // a cell's steps owe the fatigue its page's band charges, as a replayed body's do (poolDue.js)
     if (seat.shadow instanceof FieldBody) seat.shadow.exerted = (m, dt) => exerted(seat, m, dt);
     // a journey's pace counts only while one the server let go runs, a placement on its line is its step, and another
     // seat of the room may carry the body (seatTrip.js)

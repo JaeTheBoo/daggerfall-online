@@ -208,7 +208,7 @@ with no id in a hand, the record's pack stands.
 **The swing's terms.** The roll takes the page's own swing options (`game-server/src/seatSwing.js`), each held to
 what the server knows. The `hit` names the swing's way (`sw`, a place in `GS_SWING_WAYS`), a pair's off hand
 (`oh`), and a technique (`tc`) with its press's number (`tu`), sent by `src/net/gsSwingTerms.js`. The backstab is
-the server's own reading of the foe's back to the body it believes (`seatBehind`, `backstabChanceOf`), as a shaft's
+the server's own reading of the foe's back to the body it believes (`seatBehind`, `backstabSkillOf`), as a shaft's
 is. The way's modifiers are `playerAttackOptions`'; an off hand counts only where the record holds a pair.
 
 **A technique's blow.** A technique must be the line on the lead weapon (the gauntlets' when bare) or the martial path's signature for its
@@ -1768,8 +1768,8 @@ in reach tallies Dodging on the page, as in a dungeon. Under `skills:server` the
 server's count (`src/systems/skills.js` `tallySkill`). The server calls the death.
 
 A swing or a shaft of the player's that reaches a foe the server rolls, held or a dungeon's, still counts on the page
-what the page's own roll counts. A back turned to the player counts Backstabbing as its chance is read
-(`src/scenes/hostCombat.js` `backstabChanceOf`). The foe is noted as the one the blow was traded with, which weighs
+what the page's own roll counts. A back turned to the player counts Backstabbing as its skill is read
+(`src/scenes/hostCombat.js` `backstabSkillOf`). The foe is noted as the one the blow was traded with, which weighs
 the uses past 100 (`src/systems/skillSoftcap.js` `noteSkillChallenge`). The swing reads both in
 `src/combat/playerWeapon.js` `resolveHit`, the shaft in `src/scenes/gsBlowHost.js` `servedShaftHit`. Under
 `skills:server` these tallies also leave the use to the server's count.
@@ -2578,7 +2578,7 @@ blow, and a save that moved nothing tells nothing. A tell that was lost is caugh
 more than `BOSS_REC_FRESH_MS` (30 seconds) ago is read again by its revision.
 
 A swing is rolled with the record's right-hand weapon against the body's stand-in, the one the page rolls on
-(`src/world/gate/gateBoss.js`), with the Warden's traits. A blow on his back is a backstab chance, as the relay's
+(`src/world/gate/gateBoss.js`), with the Warden's traits. A blow on his back is a backstab, as the relay's
 referee judges the back. A shaft is rolled with the bow in the record's hands, else the best bow its pack holds, its
 draw the time since its last shaft. A spell is the one the frame names, its place and key in the record's book
 (`sp`), counted on the stand-in as the page counts it. Each kind keeps the record's own pace: two swings banked
@@ -3608,8 +3608,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   stays.
 - **A read refused late.** A seat whose read is still coming is told it gets a bonus (`lb`). Should that read be
   refused, the seat gets none while it stays, and its window shows the client's own roll.
-- **A free batch.** A batch the client calls free (a levitation, a climb, a swim stroke) is held to `FREE_M_PER_S` and the walls,
-  not to the motor, and the loot trusts it at once. So a client may cross open ground to a pile at that speed. The
+- **A free batch.** A batch the client calls free (a levitation, a climb, a swim stroke) is held to the walls, not
+  to the motor. Its pace is its character's top run at the relay's headroom, plus `TIME_SLACK_S` for early frames
+  (`shadow.js` `freePaceOf`). It is never less than `FREE_M_PER_S`. The pace is read again when the seat's sheet
+  changes, or each `PACE_ASK_MS`. The loot trusts such a batch at once. So a client may cross open ground to a pile at
+  that pace. The
   server did not step it, so it does not know whether the body crouched or swam: the walls are judged at a crouched
   body's chest, and a ceiling such a body passes under stops nothing.
 - **A take, then a leave.** A take followed by a leave within one round trip loses the piece. The server granted

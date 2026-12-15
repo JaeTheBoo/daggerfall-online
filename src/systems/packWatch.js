@@ -11,6 +11,7 @@ import {
   PIECE_UID_RE,
   printOf,
   stacks,
+  isJoinableStack,
   stackKeyOf,
   countOf,
   isPurse,
@@ -242,7 +243,7 @@ function unsoldBack(w, of, un) {
       continue;
     }
     const n = /** @type {number} */ (o.n);
-    const stack = items.find((/** @type {any} */ it) => it && typeof it === 'object' && !isPurse(it) && stacks(it) && stackKeyOf(it) === o.key);
+    const stack = items.find((/** @type {any} */ it) => it && typeof it === 'object' && !isPurse(it) && isJoinableStack(it) && stackKeyOf(it) === o.key);
     if (stack) stack.stackCount = countOf(stack) + n;
     else items.push({ ...o.it, stackCount: n });
     w.counts.set(/** @type {string} */ (o.key), (w.counts.get(/** @type {string} */ (o.key)) ?? 0) + n);

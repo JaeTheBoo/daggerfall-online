@@ -579,7 +579,7 @@ test('TECH1 THE GROUND OUTDOORS (AUDIT TECH1): on the real Collider the open gro
 
 // ---- the #feature-feedback pass (Mac, 2026-10-30, forwarding "Weapon Technique Tweaks") ------------------------------
 
-test('TECH-BACKSTAB ("Let them work with backstab"): a foe whose back was to me at the press is a backstab\'s chance for the technique\'s blow, however it turns before the hit; a Shadowstep that lands behind its foe takes it from behind; never a player\'s body (mutants: the backs never read; read at the hit alone; the landing not the press\'s point)', () => {
+test('TECH-BACKSTAB ("Let them work with backstab"): a foe whose back was to me at the press is a backstab for the technique\'s blow, however it turns before the hit; a Shadowstep that lands behind its foe takes it from behind; never a player\'s body (mutants: the backs never read; read at the hit alone; the landing not the press\'s point)', () => {
   reset();
   // the set: a foe facing away from the point (yaw 0 looks along +z; the point at -z is behind it), one facing it
   const away = foeAt(0, 2), toward = foeAt(0, 2, { ai: { feet: [0, 0, 2], height: 1.8, yaw: Math.PI } });
@@ -598,7 +598,7 @@ test('TECH-BACKSTAB ("Let them work with backstab"): a foe whose back was to me 
   pw.techniqueBlow = T.swingBlow('whirlwind', 0, { feet: [0, 0, 0], yaw: 0 }, { backs: new Set([away]) });
   const said = [];
   const backed = pw.resolveHit([away], me(), sight, () => 0.01, () => 0, (l) => said.push(l))[0].damage;
-  assert.ok(plain > 0 && backed === plain * 3, `the backstab's treble on the technique's number: ${plain} -> ${backed}`);
+  assert.ok(plain > 0 && backed === plain + 80, `Backstabbing 100's flat 80 on the technique's number: ${plain} -> ${backed}`);
   assert.deepEqual(said, ['Successful backstab!']);
   pw.techniqueBlow = null;
   assert.equal(pw.resolveHit([away], me(), sight, () => 0.01, () => 0)[0].damage, plain, 'a plain swing reads the host\'s back alone');

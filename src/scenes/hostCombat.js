@@ -10,7 +10,7 @@
 
 import { plainFoeLootRule, capFoeLoot, plainFoeRarityWeights, capLootList } from '../systems/foeLootCap.js';   // FOE-CAP: a plain foe's cap and ladder (RENOWN-LOOT: at the roller's Renown)
 import { renownLootQuarters, lootEased } from '../systems/renownLoot.js';   // RENOWN-LOOT: LOOT-EASE's buff by the roller's Renown
-import { SKILLS, tallySkill, skillValue, SKILL_NAMES } from '../systems/skills.js';
+import { SKILLS, tallySkill, skillValue, displaySkillValue, SKILL_NAMES } from '../systems/skills.js';
 import { tongueServed } from '../systems/tongueDoor.js';
 import { effectiveLevel, lootGateLevel } from '../systems/mentorMode.js';   // SOFTCAP2: mentor mode - the level the world is built around; MENTOR2: the gate's, the real one
 import { vampireAttackVoice } from '../systems/vampirism.js';   // V5: GetCustomRaceGenderAttackSoundData
@@ -325,13 +325,12 @@ export function tallySwingSkills(player, weapon, weight = 1) {
 const _swingTallyCarry = new WeakMap();
 
 // ---- FormulaHelper.CalculateBackstabChance (FormulaHelper.cs:975-990) ----
-/** The tally is INSIDE the chance calculation in DFU, so every
- *  back-facing swing counts a Backstabbing use whether or not the x3
- *  roll lands. No host tallied it, so Backstabbing could never rise. */
-export function backstabChanceOf(player, isEnemyFacingAwayFromPlayer, foe = null) {
+/** The Backstabbing a blow at a foe's back adds from (combat/backstabLaw.js), as the sheet shows it, or 0 off its back.
+ *  The tally is inside the read, as in DFU, so every back-facing blow counts a Backstabbing use. */
+export function backstabSkillOf(player, isEnemyFacingAwayFromPlayer, foe = null) {
   if (!backstabCounts(isEnemyFacingAwayFromPlayer, foe)) return 0;   // RVN2: a Watchful revenant - never unaware, no backstab (nor its tally)
   tallySkill(player, SKILLS.Backstabbing, 1);
-  return skillValue(player, SKILLS.Backstabbing);
+  return displaySkillValue(player, SKILLS.Backstabbing);
 }
 
 // ---- GetBonusOrPenaltyByEnemyType, the PlayerEntity arm (FormulaHelper.cs:1037-1053) ----

@@ -14,7 +14,7 @@
 // the overhaul reads a flat 60 off it whatever it wears (pcaaoArmorToHit). Damage is shown BEFORE the foe's armour
 // reduces it (the overhaul's reduction depends on the foe's materials and the blow's weight, applied after these figures).
 import { liveStat, liveStatTotal } from '../systems/statMods.js';
-import { skillValue, SKILLS } from '../systems/skills.js';
+import { skillValue, displaySkillValue, SKILLS } from '../systems/skills.js';
 import {
   formulaOverride,
   damageModifier,
@@ -63,6 +63,7 @@ import { skillsLevel } from '../characters/enemy/enemyEntity.js';
 import { equipTableOf, EQUIP_SLOTS } from '../systems/equip.js';
 import { getItemHands, ITEM_HANDS } from '../characters/equipTable.js';
 import { clawMetalDamage } from './clawMetal.js'; // BAL6-GAUNTLETS: the beast's claws take its gauntlets' metal
+import { backstabBonus } from './backstabLaw.js';
 import { weaponGearRoll } from '../systems/weaponMastery.js';
 
 const int = Math.trunc;
@@ -348,7 +349,7 @@ export function computeCombatStats(entity, opts = {}) {
     byFoe: foes.map((f) => perFoe(s.key, f.entity)),
   }));
   const head = swings.find((s) => s.key === headlineKey) ?? swings[0];
-  const backstabSkill = skillValue(entity, SKILLS.Backstabbing);
+  const backstabSkill = displaySkillValue(entity, SKILLS.Backstabbing);
   const str = liveStat(entity, 'strength');
   const agi = liveStat(entity, 'agility');
   const spd = liveStat(entity, 'speed');
@@ -388,11 +389,8 @@ export function computeCombatStats(entity, opts = {}) {
     head,
     headlineKey,
     crit: { ...ctx.crit, skill: skillValue(entity, SKILLS.CriticalStrike) },
-    backstab: {
-      skill: backstabSkill,
-      chance: backstabSkill > 1 ? Math.min(100, backstabSkill) / 100 : 0,
-      multiplier: 3,
-    },
+    // what every blow at a foe's back adds to its roll, before a critical strike multiplies it
+    backstab: { skill: backstabSkill, bonus: backstabBonus(backstabSkill) },
     dodging: skillValue(entity, SKILLS.Dodging),
     avoidHit: entity.biographyAvoidHitMod ?? 0,
     attributes,

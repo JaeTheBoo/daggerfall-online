@@ -39,7 +39,7 @@ const { setPlayerDoor } = await import('../../src/systems/playerDoor.js');
 const { TELL, poiseOf, blowGuard, windupSeconds, feintChance, trackShare } = await import('../../src/ai/tells.js');
 const { setTacticsClock, resetTactics, noteLocalPlayer } = await import('../../src/ai/tactics.js');
 const { liveBlows, resetBlows } = await import('../../src/ai/foeBlows.js');
-const { windupDoor, backstabChanceOf } = await import('../../src/scenes/hostCombat.js');
+const { windupDoor, backstabSkillOf } = await import('../../src/scenes/hostCombat.js');
 const { foeUnaware } = await import('../../src/combat/playerWeapon.js');
 const { Collider } = await import('../../src/player/collider.js');
 const { EnemyAI, enemyMoveSpeed } = await import('../../src/characters/enemy/enemyMotor.js');
@@ -302,17 +302,17 @@ test('RVN2 WATCHFUL: no backstab (and no tally), never unaware, and no back mult
   const w = { entity: adapted(['watchful']), ai: { detected: false } };
   const plain = { entity: adapted([]), ai: { detected: false } };
   const tallied = () => p.skillUses[SKILLS.Backstabbing];
-  assert.ok(backstabChanceOf(p, true, plain) > 0);
+  assert.ok(backstabSkillOf(p, true, plain) > 0);
   const before = tallied();
-  assert.equal(backstabChanceOf(p, true, w), 0);
+  assert.equal(backstabSkillOf(p, true, w), 0);
   assert.equal(tallied(), before, 'no tally');
   assert.equal(foeUnaware(plain), true);
   assert.equal(foeUnaware(w), false);
   // every backstab door hands the foe over: the shaft, the dungeon's swing, the street's, the watch's
-  assert.match(read('src/combat/arrowFlight.js'), /backstabChance: backstabChanceOf\(playerEntity, back, foe\),/);
-  assert.match(read('src/scenes/dungeonContext.js'), /\(f\) => backstabChanceOf\(playerEntity, !!f\._backFacing, f\)/);
-  assert.match(read('src/scenes/exteriorFoes.js'), /\(f\) => backstabChanceOf\(playerEntity, isBackFacing\(f\.ai\.yaw, f\.ai\.feet, eye\), f\)/);
-  assert.match(read('src/scenes/cityGuards.js'), /\(g\) => backstabChanceOf\(playerEntity, isBackFacing\(g\.ai\.yaw, g\.ai\.feet, eye\), g\)/);
+  assert.match(read('src/combat/arrowFlight.js'), /backstabSkill: backstabSkillOf\(playerEntity, back, foe\),/);
+  assert.match(read('src/scenes/dungeonContext.js'), /\(f\) => backstabSkillOf\(playerEntity, !!f\._backFacing, f\)/);
+  assert.match(read('src/scenes/exteriorFoes.js'), /\(f\) => backstabSkillOf\(playerEntity, isBackFacing\(f\.ai\.yaw, f\.ai\.feet, eye\), f\)/);
+  assert.match(read('src/scenes/cityGuards.js'), /\(g\) => backstabSkillOf\(playerEntity, isBackFacing\(g\.ai\.yaw, g\.ai\.feet, eye\), g\)/);
   // the poise door: a blow from behind weighs its front's on a Watchful one
   const weigh = (learned) => {
     resetTactics(); resetBlows(); T = 0;

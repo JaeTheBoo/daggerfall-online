@@ -19,7 +19,7 @@ import { GS_FOE_OWNER, hitHand } from '../net/gsWire.js';
 import { ledDoor, ledHeld } from '../systems/ledDoor.js';
 import { bloodCentre } from './hitEffects.js';
 import { playerWeaponHitEntity } from '../systems/worldTick.js';
-import { zeroDamageHitSound, playFoeVoice, enemyPainVoice, backstabChanceOf } from './hostCombat.js';
+import { zeroDamageHitSound, playFoeVoice, enemyPainVoice, backstabSkillOf } from './hostCombat.js';
 import { isBackFacing } from '../characters/enemy/enemyMotor.js';
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
@@ -156,14 +156,14 @@ export function servedShaftHit(m, foe, { playerEntity = null, playerFeet = null,
 
 /**
  * What the page's own roll of a shaft counts, for one the server rolls (arrowFlight.js playerArrowDamage): a back
- * turned to `playerFeet` counts Backstabbing as its chance is read, and the foe is noted as the one the blow was
+ * turned to `playerFeet` counts Backstabbing as its skill is read, and the foe is noted as the one the blow was
  * traded with, which weighs the Archery and Critical Strike uses of the next shots past 100.
  * @param {any} playerEntity @param {number[] | null} playerFeet @param {any} foe
  */
 function countServedShaft(playerEntity, playerFeet, foe) {
   if (!playerEntity) return;
   const isBehind = !!foe.ai && !!playerFeet && isBackFacing(foe.ai.yaw, foe.ai.feet, playerFeet);
-  backstabChanceOf(playerEntity, isBehind, foe);
+  backstabSkillOf(playerEntity, isBehind, foe);
   noteSkillChallenge(playerEntity, foe.entity);
 }
 

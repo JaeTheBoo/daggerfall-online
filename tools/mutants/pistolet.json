@@ -150,8 +150,8 @@
   {
     "name": "OH-no-share",
     "file": "src/combat/arrowFlight.js",
-    "old": "    ...(off ? OFF_HAND_BLOW : {}),\n    backstabChance",
-    "new": "    backstabChance",
+    "old": "    ...(off ? OFF_HAND_BLOW : {}),\n    backstabSkill",
+    "new": "    backstabSkill",
     "tests": [
       "test/combat/pistolet_law.test.js"
     ]

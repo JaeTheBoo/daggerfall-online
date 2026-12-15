@@ -112,10 +112,10 @@ health this game's hard foes have. A relay boss never took one: its referee caps
 
 **Lore names** (`foeLoreNames.js`, drawn by `src/scenes/specialFoeLook.js`). A foe with the Unquiet mark and a
 champion are named once, at the first frame, by kind and place. The body's seed makes the name, so every machine names
-it alike. Such a foe glows yellow (`glowsYellow`), as a mini boss does. A plain elite stays "Elite" and blue. A
-champion keeps its trait's word ("Swift Burak gro-Lurbash"). A revenant, a raid leader, a mini boss and a feature's
-named foe keep their own names. A foe that rises as a revenant keeps its name. The mark is not sent to other players,
-so only the player whose foe it is sees an Unquiet foe's name and yellow glow.
+it alike. Only an Unquiet foe glows yellow (`glowsYellow`), as a mini boss does. A champion glows blue, as an elite
+does, and a plain elite stays "Elite". A champion keeps its trait's word ("Swift Burak gro-Lurbash"). A revenant, a raid
+leader, a mini boss and a feature's named foe keep their own names. A foe that rises as a revenant keeps its name. The
+mark is not sent to other players, so only the player whose foe it is sees an Unquiet foe's name and yellow glow.
 
 A person takes a name of the place's people and a title of its calling ("Burak gro-Lurbash of the Alik'r Desert"). An
 undead foe takes the name it had in life, and a vampire its region's bloodline ("Zerik, Blood of the Haarvenu"). A
@@ -131,7 +131,8 @@ Reach, the Ashlands).
 - A load is the saved truth, not a merge.
 - Fewer spawned dungeons: a quarter thinned (the owner).
 - Wilderness camps and packs keep the world from feeling empty (Mac).
-- Unquiet foes and champions are named by kind and place, lore-accurate, and glow yellow (the owner).
+- Unquiet foes and champions are named by kind and place, lore-accurate; only Unquiet foes glow yellow, champions
+  blue (the owner).
 - Elites, champions, foes with a boss's traits and Greater Giants take no instant death; an ordinary foe still does
   (the owner).
 - TAMRIEL-WIDE: region conditions, faction powers and spawned dungeons cover the provinces past the Bay.

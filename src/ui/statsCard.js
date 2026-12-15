@@ -1,7 +1,7 @@
 // STATS-CARD: THE PAPERDOLL'S FLIP SIDE (enhanced pack only; the classic window keeps DFU's doll untouched).
 //
 // A "Stats" button sits at the bottom centre of the paperdoll card - in the figure's own column, clear of every slot. Pressing it turns the whole card over on a 3D
-// hinge to its back: what your swing does - damage, chance to hit, critical and backstab chances, per swing direction
+// hinge to its back: what your swing does - damage, chance to hit, critical chance and backstab damage, per swing direction
 // and against four reference foes (three monsters and a human) - built from your weapon, your attributes, your skills, your race and career and
 // everything you wear. The numbers come from combat/combatStats.js, which reads the same formulas the combat core
 // rolls (stock FormulaHelper or the Physical Combat And Armor Overhaul, whichever is in force). Armour is the card's
@@ -182,13 +182,13 @@ export function buildStatsPage(entity, repaint, opts = {}) {
     ),
     tile(
       t('stats.backstab', 'Backstab'),
-      pct(s.backstab.chance),
-      s.backstab.chance
-        ? t('stats.backstab.sub', '\u00d7{mult} from behind', { mult: s.backstab.multiplier })
-        : t('stats.backstab.needsSkill', 'needs skill 2+'),
+      `+${s.backstab.bonus}`,
+      s.backstab.bonus
+        ? t('stats.backstab.sub', 'damage from behind')
+        : t('stats.backstab.needsSkill', 'needs skill 1+'),
       t(
         'stats.backstab.tip',
-        'When the foe faces away, your Backstabbing skill is your chance to deal triple damage. It also adds to your chance to hit.',
+        'When the foe faces away, every hit adds damage from your Backstabbing skill. Each point past 100 adds half as much, and each past 200 a quarter. A critical strike multiplies it too.',
       ),
       5,
     ),

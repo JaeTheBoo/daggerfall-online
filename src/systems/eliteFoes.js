@@ -38,6 +38,7 @@ import { ENEMY_BASICS, isClassEnemyId } from '../characters/enemy/enemyBasics.js
 import { WEAPON_MATERIALS } from '../characters/weapons.js'; // BOSS-HARD: Silver, the Troll's floor
 import { renownOpens } from './sigil/sigil.js'; // RENOWN-GATE: the page's Renown, the door every Renown-woken power reads
 import { markUnquiet, isUnquiet } from './revenant/unquietMark.js'; // UNQUIET (Revenants.md section 46): one elite in four carries the mark - its own, never a puppet's
+import { noteOwnerMark } from './foeStrength.js';
 
 /** Health and damage, times the foe's own (rolled, before any Elite Dungeon doubling - an elite is 5x, not 10x). */
 export const ELITE_FOE_HEALTH_MULT = 5;
@@ -110,16 +111,20 @@ export const elitesAllowed = ({ onlinePage = false, inRoom = false } = {}) =>
 /** Is this entity an elite foe? */
 export const isEliteFoe = (entity) => !!entity?.eliteFoe;
 
+/** Is this entity a champion: `champion` holds its trait's id (systems/champions.js, which this module cannot import -
+ *  it would bring the combat code with it). @param {any} entity @returns {boolean} */
+export const isChampionFoe = (entity) => typeof entity?.champion === 'string' && entity.champion !== '';
+
 /**
  * Whether a foe is too hard a fight for one cast to end: an elite (a staff event's mini boss is one), a champion
  * (`champion`, its trait's id), a foe with a boss's traits (`bossTraits`: a raid's leader, a hunter's named mark, a
- * delve's lord) or a Greater Giant (`wildGiant`). Their fields are read here, as glowsYellow reads them, because
- * bossTraits.js imports this module and champions.js would bring the combat code with it.
+ * delve's lord) or a Greater Giant (`wildGiant`). The boss's field is read here, not through bossTraits.js, because
+ * bossTraits.js imports this module.
  * @param {any} entity @returns {boolean}
  */
 const isWardedFromInstantDeath = (entity) =>
   isEliteFoe(entity) ||
-  (typeof entity?.champion === 'string' && entity.champion !== '') ||
+  isChampionFoe(entity) ||
   (Array.isArray(entity?.bossTraits) && entity.bossTraits.length > 0) ||
   entity?.wildGiant === true;
 
@@ -148,16 +153,16 @@ export function promoteEliteFoe(
   entity.eliteFoe = true;
   // the hosts promote BEFORE any other scaling (and in place of the Elite Dungeon's doubling), so this is the foe's own
   // roll: an elite is 5x, not 10x
+  const hm = superDungeon
+    ? ELITE_FOE_SUPER_DUNGEON_HEALTH_MULT
+    : eliteDungeon
+      ? ELITE_FOE_ELITE_DUNGEON_HEALTH_MULT
+      : ELITE_FOE_HEALTH_MULT; // SD4a: a Super dungeon's
   if (own) {
-    const hm = superDungeon
-      ? ELITE_FOE_SUPER_DUNGEON_HEALTH_MULT
-      : eliteDungeon
-        ? ELITE_FOE_ELITE_DUNGEON_HEALTH_MULT
-        : ELITE_FOE_HEALTH_MULT; // SD4a: a Super dungeon's
     entity.maxHealth = Math.max(1, Math.round((entity.maxHealth || 1) * hm));
     entity.health = entity.maxHealth;
     entity.healthMult = (entity.healthMult ?? 1) * hm; // TELL1: what was stood on the kind's own health (ai/tells.js kindHealth - its poise)
-  }
+  } else noteOwnerMark(entity, { health: hm });
   const prior = Number.isFinite(entity.damageScale) && entity.damageScale > 0 ? entity.damageScale : 1;
   entity.damageScale =
     prior *
@@ -316,20 +321,20 @@ export function withdrawEliteLoot(entity) {
   return before - entity.items.length;
 }
 
-/** Whether a foe glows yellow, not an elite's blue: a staff event's mini boss, a foe that carries the Unquiet mark
- *  (revenant/unquietMark.js isUnquiet) or a champion (`champion`, its trait's id - systems/champions.js), which glows
- *  though it is no elite. @param {any} entity @returns {boolean} */
-export const glowsYellow = (entity) =>
-  !!entity?.staffBoss ||
-  (isUnquiet(entity) && !entity.wildGiant) || // a Greater Giant's mark is never said (foeTitle.js), so never shown
-  (typeof entity?.champion === 'string' && entity.champion !== '');
+/** Whether a foe glows yellow, not the blue of an elite or a champion: a staff event's mini boss, or a foe that carries
+ *  the Unquiet mark (revenant/unquietMark.js isUnquiet), an Unquiet champion too. A Greater Giant's mark is never said
+ *  (foeTitle.js), so never shown. @param {any} entity @returns {boolean} */
+export const glowsYellow = (entity) => !!entity?.staffBoss || (isUnquiet(entity) && !entity.wildGiant);
+
+/** Whether a foe glows at all: an elite or a champion blue, one that glowsYellow yellow. @param {any} entity */
+const glowsAtAll = (entity) => isEliteFoe(entity) || isChampionFoe(entity) || glowsYellow(entity);
 
 /** THE GLOW: a slow pulse, 0.55..1, phased per foe so a pack does not breathe in step. 0 for a foe that does not glow.
- *  An elite's reads blue; one that glowsYellow pulses past STAFF_BOSS_GLOW, which the shaders read as yellow.
- *  @param {any} entity @param {number} nowSeconds @param {number} [phase] @returns {number} */
+ *  An elite's or a champion's reads blue; one that glowsYellow pulses past STAFF_BOSS_GLOW, which the shaders read as
+ *  yellow. @param {any} entity @param {number} nowSeconds @param {number} [phase] @returns {number} */
 export function specialFoeGlow(entity, nowSeconds, phase = 0) {
+  if (!glowsAtAll(entity)) return 0;
   const yellow = glowsYellow(entity);
-  if (!entity?.eliteFoe && !yellow) return 0;
   const k = 0.775 + 0.225 * Math.sin(nowSeconds * 3.2 + phase);
   return yellow ? STAFF_BOSS_GLOW + k : k;
 }
@@ -351,9 +356,9 @@ export function setBatchEliteGlow(batch, k, nowSeconds = 0) {
 export const ELITE_CORPSE_GLOW = 0.85;
 export const ELITE_CORPSE_PAD = Object.freeze([0.08, 0.03, 0.08, 0.03]);
 export const isEliteCorpse = (entity) => !!entity?.eliteFoe;
-/** Whether a fallen foe's body keeps an outline: an elite's, and a champion's that glowed yellow (only an elite's body
- *  lies larger - isEliteCorpse). @param {any} entity @returns {boolean} */
-export const glowsAfterDeath = (entity) => isEliteCorpse(entity) || glowsYellow(entity);
+/** Whether a fallen foe's body keeps an outline: every foe's that glowed, an elite's or a champion's, blue or yellow
+ *  (only an elite's body lies larger - isEliteCorpse). @param {any} entity @returns {boolean} */
+export const glowsAfterDeath = glowsAtAll;
 export function markEliteCorpseBatch(batch, phase = Math.random(), yellow = false) {
   if (!batch) return;
   // negative: a corpse - its magnitude is the pulse's phase (0.05..1), so bodies side by side do not breathe in step;
@@ -403,7 +408,7 @@ export function promoteColossus(entity, { own = true, name = '', loot = true } =
     entity.health = entity.maxHealth;
     // what was stood on the kind's own health, which its poise reads
     entity.healthMult = (entity.healthMult ?? 1) * COLOSSUS_HEALTH;
-  }
+  } else noteOwnerMark(entity, { health: COLOSSUS_HEALTH });
   return true;
 }
 
@@ -463,18 +468,18 @@ export function promoteStaffBoss(
   entity.staffBoss = { size: Math.max(1.5, Math.min(3, sizePct / 100)) };
   entity.eliteFoe = true;
   entity.eventFoe = true; // STAR-MASTER-FLED: an event's own - never a revenant (revenant/unquietMark.js isEventFoe)
+  const base = entity.maxHealth || 1;
+  const hx =
+    Number.isSafeInteger(hp) && hp >= 1
+      ? Math.min(1000000, hp) / base // BOSS-HP: the exact health staff typed
+      : Number.isFinite(healthX) && healthX >= 1
+        ? Math.min(100, healthX)
+        : STAFF_BOSS_HEALTH_MULT; // staff's pick on the start form
   if (own) {
-    const base = entity.maxHealth || 1;
-    const hx =
-      Number.isSafeInteger(hp) && hp >= 1
-        ? Math.min(1000000, hp) / base // BOSS-HP: the exact health staff typed
-        : Number.isFinite(healthX) && healthX >= 1
-          ? Math.min(100, healthX)
-          : STAFF_BOSS_HEALTH_MULT; // staff's pick on the start form
     entity.maxHealth = Math.max(1, Math.round((entity.maxHealth || 1) * hx));
     entity.health = entity.maxHealth;
     entity.healthMult = (entity.healthMult ?? 1) * hx;
-  }
+  } else noteOwnerMark(entity, { health: hx });
   const prior = Number.isFinite(entity.damageScale) && entity.damageScale > 0 ? entity.damageScale : 1;
   entity.damageScale = prior * STAFF_BOSS_DAMAGE_MULT;
   // BOSS-HARD: owner and puppet alike - a peer's blow on a puppet is rolled against the puppet's entity
@@ -501,5 +506,6 @@ export function promoteInvasionBoss(entity, opts = {}) {
   entity.magicka = 0;
   entity.maxMagicka = 0;
   if (opts.own !== false) entity.damageScale = (entity.damageScale || 1) * INVASION_BOSS_DAMAGE_MULT;
+  else noteOwnerMark(entity, { blows: INVASION_BOSS_DAMAGE_MULT });
   return true;
 }

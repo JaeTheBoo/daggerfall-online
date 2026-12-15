@@ -187,10 +187,10 @@ export function _resetAurumCaches() { _closed = false; _last = null; }
 /**
  * STAND THE DUNGEON'S COFFER in a dungeon context, if it holds one: its billboard (the context owns it and frees it
  * with the level), its activation target and its name on the plaque, and a line that it is here. Answers the coffer -
- * `{ id, foot, open, press(key) }` - or null. The context's takeLoot presses it (its `aurum` arm). `deps` are the tests'
- * and the probes': `online`, `session`, `claim`, `storage`, `audio`, `lateSay` (said once the level is gone), `week`.
+ * `{ id, foot, open, press(key), takeAway() }` - or null. The context's takeLoot presses it (its `aurum` arm).
  * @param {any} ctx the context's api (dungeonContext.js) @param {any} loc its location @param {any[]} piles its treasure piles
- * @param {any} [deps]
+ * @param {any} [deps] the tests' and probes' `online`, `session`, `claim`, `storage`, `audio`, `lateSay` (said once the
+ *   level is gone) and `week`; `quiet`, restandAurumCache's, when the line that it is here was said already
  */
 export function standAurumCache(ctx, loc, piles, deps = {}) {
   const storage = deps.storage !== undefined ? deps.storage : appStorage();
@@ -209,7 +209,7 @@ export function standAurumCache(ctx, loc, piles, deps = {}) {
   const claim = deps.claim ?? accountAurumCache({ fetch: (/** @type {any} */ u, /** @type {any} */ i) => globalThis.fetch(u, i), storage }).claim;
   const say = (/** @type {string} */ line) => ctx.hudSay?.(line);
   let batch = /** @type {any} */ (null), stood = 0, asking = false, gone = false, away = false;
-  const coffer = { id, foot, open: kept.includes(id), yaw: aurumCofferYaw(piles, foot), press };
+  const coffer = { id, foot, open: kept.includes(id), yaw: aurumCofferYaw(piles, foot), press, takeAway };
   // CHEST3D (bible/03-World/Chests.md): the owner's chest in gold (world/chestModel.js), in the level's draws where the
   // host hands the mesh door, its lid open once emptied, its front away from its pile; else its picture
   const meshes = deps.meshes ?? null, draws = Array.isArray(ctx.dynamicDraws) ? ctx.dynamicDraws : null;
@@ -233,7 +233,7 @@ export function standAurumCache(ctx, loc, piles, deps = {}) {
   };
   const opened = () => { coffer.open = true; stand(); };
   /** AUDIT-STOREFRONT III D4: a coffer the service does not know (a page and a service of two laws) goes. */
-  const takeAway = () => { away = true; stood++; unstand(); if (_last === coffer) _last = null; };
+  function takeAway() { away = true; stood++; unstand(); if (_last === coffer) _last = null; }
   /** A press on the coffer: an open one says it is empty; a shut one asks the service once - a second press while the
    *  ask is out is the same ask (ASYNC NEVER DROPS). */
   function press(/** @type {unknown} */ key) {
@@ -265,6 +265,20 @@ export function standAurumCache(ctx, loc, piles, deps = {}) {
   ctx.addActivationNamer?.((/** @type {unknown} */ key) => (key === AURUM_CACHE_KEY && !away ? { title: coffer.open ? AURUM_CACHE_TEXT.emptyName() : AURUM_CACHE_TEXT.name() } : null));
   ctx.addTeardown?.(() => { gone = true; unstand(); if (_last === coffer) _last = null; });
   stand();
-  if (!coffer.open) say(AURUM_CACHE_TEXT.here());
+  if (!coffer.open && !deps.quiet) say(AURUM_CACHE_TEXT.here());
   return (_last = coffer);
+}
+
+/**
+ * STAND THE COFFER AGAIN once its dungeon is renamed. An Ocean Hole's drowned dungeon is built as the dungeon it borrows
+ * and only then takes the abyss's id (scenes/oceanHolesAbyss.js renameDungeon). The relay proves the abyss's room, so a
+ * coffer keyed by the borrowed dungeon could never be claimed there: it goes, and the abyss's own stands, quiet if the
+ * first already said one is here. A coffer whose id is unchanged stays as it is. Answers the coffer standing, or null.
+ * @param {any} coffer the coffer standing now (standAurumCache's answer), or null
+ * @param {any} ctx @param {any} loc the renamed location @param {any[]} piles @param {any} [deps] as standAurumCache's
+ */
+export function restandAurumCache(coffer, ctx, loc, piles, deps = {}) {
+  if (coffer && coffer.id === aurumCachePlaceOf(loc)) return coffer;
+  coffer?.takeAway();
+  return standAurumCache(ctx, loc, piles, { ...deps, quiet: coffer?.open === false });
 }
