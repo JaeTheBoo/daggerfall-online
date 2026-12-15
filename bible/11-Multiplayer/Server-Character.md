@@ -1003,8 +1003,9 @@ was refused stands on the stock sheet, so it holds its uses and no foe rolls its
 the value and mastery its uses were weighed at. Below 100 a pupil trains at the pupil's factor. Past 100 a mastered
 skill counts a challenging foe, the spam counter, or the ground the replayed body covered. A blow or a spell notes its
 foe where the page's roll does, at the tier the seat's own page copy of that foe teaches at
-(`game-server/src/seatChallenge.js`), scaled by the seat's standing as its page scales the copy. A blow's swing counts
-after the note, and a dodge before it. The carries live on the character's tally (`SeatTally`), never on its sheet,
+(`game-server/src/seatChallenge.js`), scaled by the seat's standing as its page scales the copy. That level is times
+the foe's strength (`src/systems/foeStrength.js`), read off the server's own build, which every copy reads alike. A
+blow's swing counts after the note, and a dodge before it. The carries live on the character's tally (`SeatTally`), never on its sheet,
 and run on the server's clock.
 
 **The carries between seats.** The game server's main thread keeps each character's carries (`game-server/src/pool.js`).

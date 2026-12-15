@@ -72,7 +72,7 @@ player is offline currently." when nobody online has the name, and "Message coul
 nowhere. With no echo in `PM_RECEIPT_MS` (8 s), the sender sees "Message could not be received." too. The sender's own
 line wears "To" and the player's name; a line from another player wears "Private" and pings. Dice are never rolled in
 one. The hub's budget is `PM_CHAT_ROOM_HZ_MAX` (40 lines a second), apart from every channel's, and a relay from
-`PM_RELAY_MIN` (world398) passes private lines. A mute, a block, a report and the new voice's pace hold a private line
+`PM_RELAY_MIN` (world399) passes private lines. A mute, a block, a report and the new voice's pace hold a private line
 as they hold any line (`11-Multiplayer/Chat-Safety-Arc.md`).
 
 **Dice** (`src/net/dice.js`). The client asks `{t:'roll', n, m, k}` (up to `ROLL_DICE_MAX` dice of up to

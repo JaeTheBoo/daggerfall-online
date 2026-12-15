@@ -7,6 +7,7 @@
 import { t } from '../textManager.js';
 import { WILD_RINGS } from './wildZone.js';
 import { maskWorld, ringOfCell, wildInside } from './wildMask.js';
+import { noteOwnerMark } from '../foeStrength.js';
 
 /** Daggerfall's Giant (MobileTypes 16): a Greater Giant is one, four times its size in the open country. */
 export const WILD_GIANT = 16;
@@ -26,6 +27,20 @@ export function applyGreaterGiant(entity, g) {
   entity.healthMult = (entity.healthMult ?? 1) * WILD_GIANT_HEALTH_MULT;
   const prior = Number.isFinite(entity.damageScale) && entity.damageScale > 0 ? entity.damageScale : 1;
   entity.damageScale = prior * WILD_GIANT_DAMAGE_MULT;
+}
+/**
+ * A puppet its owner's record names a Greater Giant (the foe pool's `gg`): its flag and its index, and its owner's
+ * WILD_GIANT_DAMAGE_MULT on its blows, once, as its blows at me are judged on this copy. Its maximum is its owner's
+ * word, so the giant's health share is only noted for its strength.
+ * @param {any} entity the puppet's entity @param {number} g the giant's index
+ */
+export function standPuppetGiant(entity, g) {
+  markGreaterGiant(entity, g);
+  if (entity._ggBlows) return;
+  entity._ggBlows = true;
+  const prior = Number.isFinite(entity.damageScale) && entity.damageScale > 0 ? entity.damageScale : 1;
+  entity.damageScale = prior * WILD_GIANT_DAMAGE_MULT;
+  noteOwnerMark(entity, { health: WILD_GIANT_HEALTH_MULT });
 }
 /** A Greater Giant's name, in the language of the moment. */
 export const greaterGiantName = () => t('cyrodiil.giant.name', 'Greater Giant');

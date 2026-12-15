@@ -23,14 +23,14 @@ async function hub(extra = {}) {
   return { world, room, alice: players.Alice, bran: players['Bran Stone'], carol: players.Carol };
 }
 
-test('the wire: a private line names its player in printable ASCII up to NAME_MAX; world398 is the first relay that passes one; its stamp names its own tab, never a public one', () => {
+test('the wire: a private line names its player in printable ASCII up to NAME_MAX; world399 is the first relay that passes one; its stamp names its own tab, never a public one', () => {
   assert.ok(CHAT_LINE_CHANNELS.includes('pm'));
   assert.deepEqual([...PM_FAIL_WHYS], ['offline', 'unsent']);
   assert.equal(pmTargetOf('  Bran Stone '), 'Bran Stone');
   assert.equal(pmTargetOf('x'.repeat(NAME_MAX)), 'x'.repeat(NAME_MAX));
   for (const bad of ['', '   ', 'x'.repeat(NAME_MAX + 1), 'Brán', 'Bran\nStone', 7, null]) assert.equal(pmTargetOf(bad), null, JSON.stringify(bad));
-  assert.equal(relaySupportsPm('world397'), false);
-  assert.equal(relaySupportsPm('world398'), true);
+  assert.equal(relaySupportsPm('world398'), false);
+  assert.equal(relaySupportsPm('world399'), true);
   assert.equal(stampTabOf(CHAT_WORLD_ROOM, 'pm'), 'pm');
   assert.ok(STAMP_TABS.includes('pm') && !PUBLIC_TABS.includes('pm'), 'reportable, and never in the reviewer\'s feed');
 });
