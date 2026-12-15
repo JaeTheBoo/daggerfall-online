@@ -3606,8 +3606,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   stays.
 - **A read refused late.** A seat whose read is still coming is told it gets a bonus (`lb`). Should that read be
   refused, the seat gets none while it stays, and its window shows the client's own roll.
-- **A free batch.** A batch the client calls free (a levitation, a climb, a swim stroke) is held to `FREE_M_PER_S` and the walls,
-  not to the motor, and the loot trusts it at once. So a client may cross open ground to a pile at that speed. The
+- **A free batch.** A batch the client calls free (a levitation, a climb, a swim stroke) is held to the walls, not
+  to the motor. Its pace is its character's top run at the relay's headroom, plus `TIME_SLACK_S` for early frames
+  (`shadow.js` `freePaceOf`). It is never less than `FREE_M_PER_S`. The pace is read again when the seat's sheet
+  changes, or each `PACE_ASK_MS`. The loot trusts such a batch at once. So a client may cross open ground to a pile at
+  that pace. The
   server did not step it, so it does not know whether the body crouched or swam: the walls are judged at a crouched
   body's chest, and a ceiling such a body passes under stops nothing.
 - **A take, then a leave.** A take followed by a leave within one round trip loses the piece. The server granted

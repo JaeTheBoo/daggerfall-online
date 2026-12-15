@@ -4,7 +4,7 @@
 // less in a room than the client (a house's furniture), so a path that only went another way
 // counts for nothing: a client must cover more ground than the server's body could, rise above
 // it, or pass through a fixed wall. A batch the client calls free or anchored cannot be replayed,
-// so it is held to a speed no honest body passes and to the walls. A long placement stands where
+// so it is held to its character's own top speed and to the walls. A long placement stands where
 // the server knows its cause (placeCause.js); under GS_PLACES=on any other is a warp, and in the
 // log mode it spends one of a few banked jumps. That word is never an exemption.
 import { PlayerMotor, GROUNDED_JUMP_GATE_S, FIXED_DT, CROUCH_HEIGHT } from '../../src/player/motor.js';
@@ -12,6 +12,9 @@ import { inputOf, IN_FRAMES_MAX } from '../../src/net/gsWire.js';
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { ActGate, stateOf } from './acts.js';
 import { PlaceCauses, PLACE_LAW } from './placeCause.js';
+import { sheetPaceMemo } from './sheetPaceMemo.js';
+import { stepCeilings } from '../../src/net/realm/stepLaw.js';
+import { paceOfSheet } from '../../src/systems/sheetPace.js';
 
 // With `enforce` the server is the authority on where a body stands: a flag that says the body
 // stands where the server says it cannot puts the server's body back where it last believed it,
@@ -56,8 +59,20 @@ export const CHEST = 0.75;
 export const WALL_EPSILON_M = 0.02;
 /** How far a building's turn as the client stood it may differ from the server's, per term. */
 export const TURN_EPSILON = 1e-3;
-/** Metres a second, over AHEAD_WINDOW_MS, that free and anchored batches may cover: past a full-speed, full-skill ride. */
+/** The least metres a second, over AHEAD_WINDOW_MS, that free and anchored batches may cover: past a full-speed,
+ *  full-skill ride, and past every run but the fastest characters' (freePaceOf). */
 export const FREE_M_PER_S = 25;
+/**
+ * Metres a second the free and anchored batches of the character on `sheet` may cover: its own top run (sheetPace.js)
+ * at the relay's headroom (stepLaw.js stepCeilings), with TIME_SLACK_S more of it for the frames a client may claim
+ * early, and never under FREE_M_PER_S. Running from worn pieces has no ceiling, so no fixed pace holds every runner.
+ * @param {any} sheet the seat's sheet, or null when it has none @returns {number}
+ */
+export function freePaceOf(sheet) {
+  if (!sheet) return FREE_M_PER_S;
+  const windowS = AHEAD_WINDOW_MS / 1000;
+  return Math.max(FREE_M_PER_S, (stepCeilings(paceOfSheet(sheet)).foot * (windowS + TIME_SLACK_S)) / windowS);
+}
 /** An anchor further than this is a jump. One with a cause stands, however many come (placeCause.js); in the log
  *  mode one with none spends a bank of a few, which refills slowly. */
 export const JUMP_M = 2;
@@ -159,6 +174,10 @@ export class MovementShadow {
     this.jumpAt = null;
     /** What explains a long placement of the body: the level's own spots until its seat says more (seats.js). */
     this.causes = new PlaceCauses({ level });
+    /** The seat's sheet, whose own run bounds its free batches (seats.js sets it), and that bound read from it. */
+    /** @type {(() => any) | null} */
+    this.sheetOf = null;
+    this.freePaceOfSheet = sheetPaceMemo(freePaceOf);
     /** The law placements are judged by (placeCause.js PLACE_LAWS), and a line for one the log mode lets stand. */
     this.placeLaw = PLACE_LAW;
     /** @type {((line: string) => void) | null} */
@@ -399,7 +418,7 @@ export class MovementShadow {
     // the server's body did not step these frames, so its height is stale: the client may have crouched or swum
     if (this._throughWall(from, b.pos, CROUCH_HEIGHT)) return this._flag('wall', moved, b.pos, from);
     // a seat the server holds paralysed moves by nothing of its own: its free batch gets the replay's margin
-    const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);
+    const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);
     return this._note('free', moved, most, nowMs, b.pos, from);
   }
 
@@ -437,9 +456,14 @@ export class MovementShadow {
     this.said?.(`placed with no cause the server knows ${Math.round(metres * 100) / 100} m at ${at.map((v) => Math.round(v * 100) / 100).join(',')}`);
   }
 
+  /** The metres a second this seat's free batches may cover at `nowMs`: its sheet's own (freePaceOf). */
+  _freePace(nowMs) {
+    return this.freePaceOfSheet(this.sheetOf?.() ?? null, nowMs);
+  }
+
   /** Whether a cause explains the batch's placement, the ground its frames ran after it allowed. */
   _caused(b, nowMs) {
-    const run = b.frames.reduce((s, f) => s + f[0], 0) * FREE_M_PER_S;
+    const run = b.frames.reduce((s, f) => s + f[0], 0) * this._freePace(nowMs);
     if (!this.causes?.of(b.pos, run, b.at ?? nowMs)) return false;
     this.caused++;
     return true;
