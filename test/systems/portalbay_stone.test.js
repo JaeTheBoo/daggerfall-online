@@ -257,7 +257,7 @@ test('PORTAL-BAY a refused step is refused BEFORE the black, said, and the scree
 test('PORTAL-BAY Recall is a teleport too: an anchor set past the Bay is reached by the world\'s own recallToAnchor, never refused as a journey; an anchor in the zone still refused (mutant: Recall\'s law the journey\'s)', async () => {
   // AUDIT TAMRIEL-WIDE E1 (PIN MOVED): the anchor makeAnchor mints - its feet inside its pixel, where a teleport now lands
   const anchorAt = (pixel) => { const o = mapPixelToWorldCoords(pixel.x, pixel.y); return { worldContext: 0, pixel, nativeX: o.x + 16384, nativeZ: o.z + 16384, y: 2, yaw: 0, pitch: 0, insideBuilding: false, insideDungeon: false, buildingKey: 0 }; };
-  const solitude = { x: 1728, y: -545 };
+  const solitude = { x: 1304, y: -361 };
   const W = worldHost({ stopAfterJump: true });
   W.scope.playerEntity.anchorPosition = anchorAt(solitude);
   await W.scope.recallToAnchor().catch(() => {});
@@ -265,7 +265,7 @@ test('PORTAL-BAY Recall is a teleport too: an anchor set past the Bay is reached
   // online, with the sea standing: an anchor on Cyrodiil's land is reached (no zone there); one on the open sea past
   // Veilhaven's peace, cast from her peace, is the zone's to refuse
   const online = (here) => worldHost({ stopAfterJump: true, online: { wildOk: true }, etherSea: true, here });
-  const cyrodiil = { x: 2359, y: 890 };
+  const cyrodiil = { x: 1519, y: 934 };
   const C = online({ x: 300, y: 300 });
   C.scope.playerEntity.anchorPosition = anchorAt(cyrodiil);
   await C.scope.recallToAnchor().catch(() => {});
@@ -292,10 +292,10 @@ test('PORTAL-BAY the wiring: the world host constructs the stone\'s host where i
 // ── PORTAL-ANYWHERE (2026-10-26; the owner, asked whether the stone should reach any point past the Bay: "Anywhere on land") ──
 /** A pixel of bare land past the Bay beside three capitals, off its city's reach (the land's own law, no trace: the
  *  authored shape the suite runs on), and a pixel of sea east of Alinor. */
-const LAND = [{ x: 1734, y: -545, name: 'Skyrim' }, { x: 2359, y: 890, name: 'Imperial Province' }, { x: -223, y: 2006, name: 'Sumurset Isle' }];
+const LAND = [{ x: 1304, y: -361, name: 'Skyrim' }, { x: 1519, y: 934, name: 'Imperial Province' }, { x: -34, y: 1693, name: 'Sumurset Isle' }];
 const SEA = { x: 240, y: 2006 };
 
-test('PORTAL-ANYWHERE the stone\'s map picks ANY land past the Bay, named by its province, and the portal goes there through the host\'s own road - the step, the world\'s teleportTo, the rebuild at that pixel under the black, "You arrive at"; the sea picks nothing and spends nothing; the guild\'s teleport map and the travel map pick no bare land; a quest\'s place past the Bay is a portal\'s end (PIN MOVED, TRAVEL-EVERYWHERE: on every teleport map, as a Bay place is); the hover points at it; online Cyrodiil\'s land a stone\'s end too (mutants: the law\'s sea; the press\'s land unread; the guild\'s map given it; the stone\'s map not asking; the hover; the quest place)', async () => {
+test('PORTAL-ANYWHERE the stone\'s map picks ANY land past the Bay, named by its province, and the portal goes there through the host\'s own road - the step, the world\'s teleportTo, the rebuild at that pixel under the black, "You arrive at"; the sea picks nothing and spends nothing; the guild\'s teleport map and the travel map pick no bare land; a quest\'s place past the Bay is a portal\'s end (PIN MOVED, TRAVEL-EVERYWHERE: on every teleport map, as a Bay place is); the hover points at it; online Cyrodiil\'s land a stone\'s end too, and a pick across the Veil refused with no stone spent (mutants: the law\'s sea; the press\'s land unread; the guild\'s map given it; the stone\'s map not asking; the hover; the quest place; the pick unasked)', async () => {
   skin('enhanced');
   globalThis.document = fakeDocument();
   setCapitalsStanding(true);
@@ -376,6 +376,17 @@ test('PORTAL-ANYWHERE the stone\'s map picks ANY land past the Bay, named by its
   closeMap(win);
   assert.deepEqual([W.said.at(-1), pack[0].stackCount, host.portalGates.mine()?.dest.name], [PORTAL_TEXT.opened(imperial.name), 1, imperial.name], 'Cyrodiil\'s land: picked');
   win.dispose?.();
+  // a pick across the Veil, from the Bay to Veilhaven: refused at the pick and said, no stone spent, no portal
+  const V = worldHost({ online: { wildOk: true }, etherSea: true });
+  let mapDeps = null;
+  const veiled = stoneHost(V, { buildTravelMapWindow: (deps) => { mapDeps = deps; return heldMap(deps); } });
+  const vpack = [portalStones(2)];
+  veiled.stone.openPortalStone(vpack[0], vpack);
+  const vh = veilhaven();
+  assert.equal(inEther(vh.px, vh.py), true, 'Veilhaven past the Veil');
+  mapDeps.onTeleport({ pixel: { x: vh.px, y: vh.py }, name: 'Veilhaven' });
+  assert.deepEqual([V.said, vpack[0].stackCount, veiled.host.portalGates.mine() ?? null], [['The Bay\'s magic does not reach across the Veil. Only the crossing does.'], 2, null], 'across the Veil: refused at the pick');
+  V.scope.overlay?.dispose?.();
 });
 
 /** world.js's own arrival landing (_teleportToPixel, from the reposition's landing to UNSTUCK-OUT's), cut whole and run

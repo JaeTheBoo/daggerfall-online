@@ -35,7 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world363: 'd0cce45e94efc5850042149d7734f2c314a45843356fd587c94ceebd21f84f1b',   // world362's relay on the lore land: the dragon cells, and the leap book's land span its frame (net/dragon/dragonLaw.js DRAGON_CELLS), and the ground past the Bay is its ground (GROUND_LAW 6)
+  world363: '550186a29a47f630b6c8f3e98bb59c714702a4a5577fd1819f60dea4fe20d600',   // world362's relay on the lore land: the dragon cells, and the leap book's land span its frame (net/dragon/dragonLaw.js DRAGON_CELLS), and the ground past the Bay is its ground (GROUND_LAW 6); the Sky-Ketch kept west of Falinesti and Torval (net/ketch/ketchLaw.js ketchStationSide)
   world362: '50b5cb57f6937e058fef7b89acb6b353fedd06ca5fddb5be160ed58e94772d57',   // world361's relay whose attack formula and spell effects note each step of a blow for the game server's balance log; no blow changes
   world361: 'c71a88bfc66d70cb7ddfe38d83b046434905c11985f99cab3f5410a62e2e9e44',   // world360's relay whose bundle makes a random piece's Daedric Ebony and whose caravan counter takes no Daedric piece
   world360: '3e1250f9d6f42df6c2e9fadfcb2a9b2bbb7d04860e687a9da428b4fb06fafece',   // world359's relay with Cyrodiil a province like every other: its lane 9 stands every site-bound world event, its raids and the fronts' turns (nine provinces, each twice a nine-day cycle); its ground its climate's

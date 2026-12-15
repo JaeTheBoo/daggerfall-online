@@ -61,5 +61,14 @@
     "tests": [
       "test/systems/ketch/ketch_words.test.js"
     ]
+  },
+  {
+    "name": "KTW-the-map-card-east-everywhere",
+    "file": "src/systems/ketch/ketchWords.js",
+    "old": "      ? t('ketch.sky.sightedWest', 'Sighted in the west')",
+    "new": "      ? t('ketch.sky.sighted', 'Sighted in the east')",
+    "tests": [
+      "test/systems/ketch/ketch_words.test.js"
+    ]
   }
 ]

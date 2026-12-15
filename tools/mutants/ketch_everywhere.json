@@ -326,8 +326,8 @@
   {
     "name": "KTE-the-sighting-the-bays-words",
     "file": "src/systems/ketch/ketchWords.js",
-    "old": "  sighted: (theatre = 0) =>\n    theatre",
-    "new": "  sighted: (theatre = 0) =>\n    false",
+    "old": "  sighted: (theatre = 0) =>\n    !theatre",
+    "new": "  sighted: (theatre = 0) =>\n    true",
     "tests": [
       "test/net/ketch/ketch_everywhere.test.js"
     ]
@@ -446,6 +446,60 @@
     "file": "src/ui/ink/inkMap.js",
     "old": "  for (const k of opts.ketches ?? (opts.ketch ? [opts.ketch] : []))",
     "new": "  for (const k of (opts.ketches ?? (opts.ketch ? [opts.ketch] : [])).slice(0, 1))",
+    "tests": [
+      "test/net/ketch/ketch_everywhere.test.js"
+    ]
+  },
+  {
+    "name": "KTE-falinesti-kept-east",
+    "file": "src/net/ketch/ketchLaw.js",
+    "old": "export const KT_WEST_STATIONS = Object.freeze([6, 7]);",
+    "new": "export const KT_WEST_STATIONS = Object.freeze([7]);",
+    "tests": [
+      "test/net/ketch/ketch_everywhere.test.js"
+    ]
+  },
+  {
+    "name": "KTE-helstrom-kept-west-needlessly",
+    "file": "src/net/ketch/ketchLaw.js",
+    "old": "export const KT_WEST_STATIONS = Object.freeze([6, 7]);",
+    "new": "export const KT_WEST_STATIONS = Object.freeze([6, 7, 8]);",
+    "tests": [
+      "test/net/ketch/ketch_everywhere.test.js"
+    ]
+  },
+  {
+    "name": "KTE-the-sighting-east-of-a-west-station",
+    "file": "src/systems/ketch/ketchWords.js",
+    "old": "    !theatre\n      ? KT_WORDS.sighted\n      : ketchStationSide(theatre) < 0",
+    "new": "    !theatre\n      ? KT_WORDS.sighted\n      : ketchStationSide(theatre) < -1",
+    "tests": [
+      "test/net/ketch/ketch_everywhere.test.js"
+    ]
+  },
+  {
+    "name": "KTE-the-arrival-east-of-a-west-station",
+    "file": "src/systems/ketch/ketchWords.js",
+    "old": "    !theatre\n      ? KT_WORDS.arrived\n      : ketchStationSide(theatre) < 0",
+    "new": "    !theatre\n      ? KT_WORDS.arrived\n      : ketchStationSide(theatre) < -1",
+    "tests": [
+      "test/net/ketch/ketch_everywhere.test.js"
+    ]
+  },
+  {
+    "name": "KTE-the-herald-east-everywhere",
+    "file": "src/net/ketch/ketchHerald.js",
+    "old": "const sideOf = (n) => (ketchStationSide(ketchTheatreOf(n)) < 0 ? 'west' : 'east');",
+    "new": "const sideOf = (n) => (ketchStationSide(ketchTheatreOf(n)) < -1 ? 'west' : 'east');",
+    "tests": [
+      "test/net/ketch/ketch_everywhere.test.js"
+    ]
+  },
+  {
+    "name": "KTE-the-rings-card-side-unasked",
+    "file": "src/scenes/ketch/ketchClient.js",
+    "old": "lines: [ketchSkyPhase(pose.phase, st.theatre), ketchWhenLine(t, st.theatre)]",
+    "new": "lines: [ketchSkyPhase(pose.phase), ketchWhenLine(t, st.theatre)]",
     "tests": [
       "test/net/ketch/ketch_everywhere.test.js"
     ]

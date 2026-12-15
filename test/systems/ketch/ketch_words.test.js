@@ -30,7 +30,8 @@ test('KETCH THE MAP CARD\'S LINE: sighted in, arrives in, over Daggerfall with w
   assert.equal(ketchWhenLine(v.departAt - 5 * 60 * 1000 + 1), 'over Daggerfall, 5m left');
   assert.equal(ketchWhenLine(v.departAt + 60 * 1000), 'weighing anchor, 44m');   // PIN MOVED (AUDIT KETCH II L5-1): 19m of twenty before
   assert.equal(ketchWhen({ ...v, phase: 'docked' }, v.departAt - 61 * 1000), '2m', 'a minute begun counts');
-  assert.deepEqual(['sighted', 'docked', 'departing'].map(ketchSkyPhase), ['Sighted in the east', 'Keeping station over the fields', 'Weighing anchor']);
+  assert.deepEqual(['sighted', 'docked', 'departing'].map((p) => ketchSkyPhase(p)), ['Sighted in the east', 'Keeping station over the fields', 'Weighing anchor']);
+  assert.deepEqual([ketchSkyPhase('sighted', 6), ketchSkyPhase('sighted', 7), ketchSkyPhase('sighted', 8)], ['Sighted in the west', 'Sighted in the west', 'Sighted in the east'], 'her side\'s');
 });
 
 test('KETCH THE DOOR\'S REFUSALS: each the relay says read back in the player\'s words, key for key; a word the page does not know passed as it came (mutants: a refusal unread)', () => {

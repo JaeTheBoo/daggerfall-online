@@ -19074,6 +19074,11 @@
   "tr": "3f2bbd1a0f07",
   "by": "claude-in-session"
  },
+ "ketch.arrivedWest": {
+  "en": "07f73176efaa",
+  "tr": "2b286ffd8e66",
+  "by": "claude-in-session"
+ },
  "ketch.bar.endsIn": {
   "en": "71cc8d614899",
   "tr": "e6bd48b142d7",
@@ -19774,6 +19779,11 @@
   "tr": "33f0f23285c5",
   "by": "claude-in-session"
  },
+ "ketch.sightedWest": {
+  "en": "30badbec06ee",
+  "tr": "f929fa2375fc",
+  "by": "claude-in-session"
+ },
  "ketch.sky.departing": {
   "en": "38abe881baee",
   "tr": "30bf1f37ce36",
@@ -19797,6 +19807,11 @@
  "ketch.sky.sighted": {
   "en": "03aa052822dd",
   "tr": "5fd0afba14bc",
+  "by": "claude-in-session"
+ },
+ "ketch.sky.sightedWest": {
+  "en": "1b582452142f",
+  "tr": "f72fb1b44634",
   "by": "claude-in-session"
  },
  "ketch.sky.up": {
@@ -47457,6 +47472,16 @@
  "wild.store.locked": {
   "en": "06bd34e2ce11",
   "tr": "fdb1edb15a57",
+  "by": "claude-in-session"
+ },
+ "world.landCarry.nearest": {
+  "en": "ef1c961db89d",
+  "tr": "5c487bba7487",
+  "by": "claude-in-session"
+ },
+ "world.landCarry.town": {
+  "en": "420d42ee8602",
+  "tr": "25844a81eb4e",
   "by": "claude-in-session"
  },
  "yard.admiraltyShort": {

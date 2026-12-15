@@ -158,8 +158,8 @@
   {
     "name": "CYRODIIL-WATERS-the-tributary-over-its-river-where-they-meet",
     "file": "src/world/tamriel/tamrielWaters.js",
-    "old": "        level[i] = j + (level[i] - j) * smooth01((total - len[i]) / run);",
-    "new": "        level[i] = j + (level[i] - j) * smooth01((total - len[i]) / run + 1);",
+    "old": "    level[i] = j + (level[i] - j) * smooth01((total - len[i]) / run);",
+    "new": "    level[i] = j + (level[i] - j) * smooth01((total - len[i]) / run + 1);",
     "tests": [
       "test/world/breathtaker.test.js"
     ]
@@ -240,8 +240,8 @@
   {
     "name": "CYRODIIL-WATERS-the-river-short-of-its-water",
     "file": "src/world/tamriel/tamrielWaters.js",
-    "old": "        if (t > 0) ctl.push([lx + ux * (t + 0.5), ly + uy * (t + 0.5)]);",
-    "new": "        if (t > 0) ctl.push([lx + ux * (t - 4), ly + uy * (t - 4)]);",
+    "old": "    if (t > 0) ctl.push([lx + ux * (t + 0.5), ly + uy * (t + 0.5)]);",
+    "new": "    if (t > 0) ctl.push([lx + ux * (t - 4), ly + uy * (t - 4)]);",
     "tests": [
       "test/world/breathtaker.test.js"
     ]

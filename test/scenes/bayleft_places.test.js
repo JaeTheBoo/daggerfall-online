@@ -174,7 +174,7 @@ test('BAY-LEFT-MAPS C3 on the player\'s data: a place found past the Bay, not st
   const listed = world.worldPlaces.all().filter((r) => !inBay(r.px, r.py));
   const arena = listed.find((r) => !isCapitalPlaceId(r.mapId) && r.type === T.TownVillage && !world.locationIndex.has(`${r.px},${r.py}`));
   const capital = listed.find((r) => r.mapId >>> 0 === capitalPlaceId(1, 0));   // Solitude's centre - the capital's own (IC-GRAND: a capital is one town)
-  const hamlet = pq.countryNear(1600, -400, 12, 1)[0];
+  const hamlet = pq.countryNear(1290, -340, 12, 1)[0];   // by Solitude
   assert.ok(arena && capital && hamlet, 'an Arena village, Solitude and a hamlet of Skyrim');
   const mp = mapPlacesOver(world);
   for (const r of [arena, capital, hamlet]) {
@@ -225,7 +225,9 @@ test('BAY-LEFT-MAPS C3 on the player\'s data: TV5 PAST THE BAY - about a village
   pq.refresh();
   const { farPlaces, TV_FAR_RANGE } = await import('../../src/systems/travel/travelFarPlaces.js');
   const { inBay } = await import('../../src/world/tamriel/tamrielFrame.js');
-  const town = world.worldPlaces.all().filter((r) => !inBay(r.px, r.py) && r.region === 64 && r.type === T.TownVillage)[3];   // a village of Skyrim
+  // a village of Skyrim's mainland, the nearest the Bjik Burial Ground: the Sea of Ghosts' isles are Skyrim's too, and bare
+  const off = (r) => Math.hypot(r.px - 1435, r.py + 124);
+  const town = world.worldPlaces.all().filter((r) => !inBay(r.px, r.py) && r.region === 64 && r.type === T.TownVillage).sort((a, b) => off(a) - off(b))[0];
   const at = { x: town.px, y: town.py };
   const country = pq.countryNear(at.x, at.y, TV_FAR_RANGE);
   addPastBayPlaces(country.map((r) => ({ x: r.px, y: r.py, type: r.type })));

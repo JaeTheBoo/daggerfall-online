@@ -22,7 +22,14 @@
 // on its own state (ketchHeraldDue's `theatre`; the hub keeps them a station - server/src/index.js ketchHeraldKey).
 //
 // Not a DFU member: Daggerfall has no other players and no Discord. Ledger A (KETCH).
-import { ketchVoyageAt, ketchVoyageOf, ketchTheatreOf, KT_CREW_MAX, KT_STATION_CITIES } from './ketchLaw.js';
+import {
+  ketchVoyageAt,
+  ketchVoyageOf,
+  ketchTheatreOf,
+  ketchStationSide,
+  KT_CREW_MAX,
+  KT_STATION_CITIES,
+} from './ketchLaw.js';
 import { heraldCard, heraldStamp, heraldWhen, heraldRole } from '../herald/heraldCard.js';
 
 /** The moments, in a voyage's order - each posted once a voyage. */
@@ -31,6 +38,8 @@ export const KT_HERALD_MOMENTS = Object.freeze(['sighted', 'arrived', 'departing
 export const ketchHeraldRole = (own, gate) => heraldRole(own) ?? heraldRole(gate);
 /** KETCH-EVERYWHERE: the city a voyage's station keeps over (its theatre's - Daggerfall's on the Bay). */
 const cityOf = (n) => KT_STATION_CITIES[ketchTheatreOf(n)] ?? KT_STATION_CITIES[0];
+/** The side of her city voyage `n`'s ship keeps (ketchLaw.js ketchStationSide). */
+const sideOf = (n) => (ketchStationSide(ketchTheatreOf(n)) < 0 ? 'west' : 'east');
 /** KETCH-EVERYWHERE: where the hub keeps a station's posted moment - the Bay's under its own key, as it always was, and a
  *  station past it under `<key>:<theatre>` (net/wire.js gateLaneKey's shape). */
 export const ketchHeraldKey = (theatre = 0) => (theatre ? `ktherald:${theatre}` : 'ktherald');
@@ -38,34 +47,36 @@ export const ketchHeraldKey = (theatre = 0) => (theatre ? `ktherald:${theatre}` 
 /** THE SIGHTING'S POST: she is coming, where she will keep station and when - the role pinged. */
 export function ketchSightedPost({ n, role = null }) {
   const v = ketchVoyageOf(n),
-    city = cityOf(n);
+    city = cityOf(n),
+    side = sideOf(n);
   return heraldCard({
     family: 'ketch',
     moment: 'Sighted',
     role,
     title: 'The Sky-Ketch has been sighted',
     ping: `The Sky-Ketch arrives over ${city} ${heraldStamp(v.at, 'R')}.`,
-    text: `The Sky-Ketch has been sighted east of ${city}. When it arrives, its anchor-lift comes down in the fields east of the city. Take your party up, ${KT_CREW_MAX} players at most.`,
+    text: `The Sky-Ketch has been sighted ${side} of ${city}. When it arrives, its anchor-lift comes down in the fields ${side} of the city. Take your party up, ${KT_CREW_MAX} players at most.`,
     fields: [
       ['Arrives', heraldWhen(v.at)],
       ['Weighs anchor', heraldStamp(v.departAt, 'f')],
-      ['Where', `Over the fields east of ${city}`],
+      ['Where', `Over the fields ${side} of ${city}`],
     ],
   });
 }
 /** THE ARRIVAL'S POST: the anchor-lift down, and until when crews may board. Pings nobody. */
 export function ketchArrivedPost({ n }) {
   const v = ketchVoyageOf(n),
-    city = cityOf(n);
+    city = cityOf(n),
+    side = sideOf(n);
   return heraldCard({
     family: 'ketch',
     moment: 'Arrived',
     title: `The Sky-Ketch is over ${city}`,
-    text: `The Sky-Ketch has arrived over ${city}. Its anchor-lift is down in the fields east of the city.`,
+    text: `The Sky-Ketch has arrived over ${city}. Its anchor-lift is down in the fields ${side} of the city.`,
     fields: [
       ['Boarding until', heraldWhen(v.departAt)],
       ['Crew', `Up to ${KT_CREW_MAX} a ship - your party`],
-      ['Where', `The fields east of ${city}`],
+      ['Where', `The fields ${side} of ${city}`],
     ],
   });
 }

@@ -6,15 +6,15 @@
 //
 // The trace's water (TAMRIEL3) is the picture's: a sea, Lake Rumare's ring, the Niben - fifteen kilometres a pixel, and
 // nothing narrower. The land past the Bay had no river. Cyrodiil's are here: the Corbolo out of Lake Arrius past Cheydinhal
-// into Niben Bay with the Reed and Lake Poppad's outflow, the Silverfish out of Lake Canulus, the Panther past Leyawiin
-// into the Lower Niben, the Lower Niben from Niben Bay to Topal Bay, the White Rose across the West Weald into Lake
-// Rumare, the Larsius into Niben Bay, the Strid and the Brena west to the Abecean.
+// into Niben Bay with the Reed, the Silverfish out of Lake Canulus, the Panther past Leyawiin into the Lower Niben, the
+// Lower Niben from Niben Bay to Topal Bay, the White Rose across the West Weald into Lake Rumare, the Larsius into Niben
+// Bay, the Strid into Topal Bay and the Brena to the Abecean. Lake Poppad's basin is closed: it has no outflow.
 //
 // WHERE THEY RUN - OUR OWN DATA. Each river's source and mouth were read off the reference map (WATERS_SOURCE: another
 // game's published art; nothing is traced or rendered from it) and laid on the lore grid by the province's cities. Its
 // course between is the cheapest path over the lore land's heights, a climb costing most, simplified to map squares: it
 // runs down a valley, its deepest cut under 12 height bytes. Where the land drains otherwise the land wins: the West
-// Weald and Colovia drain east to Lake Rumare (the White Rose), so the Strid and the Brena are the valleys that run west.
+// Weald and Colovia drain east to Lake Rumare (the White Rose), so the Strid and the Brena are the valleys to the sea.
 //
 // THE LAW (compiled once a trace and a fit - the courses in picture units, laid on the live frame):
 //   - a river is a dense centre line (Catmull-Rom through its points, meandering a few widths either side on a wavelength
@@ -190,15 +190,13 @@ export const CARVED_RIVERS = Object.freeze(
       from: null,
       into: 'water',
       width: [28, 150],
+      // the reference's mouth lies under the lore land's Topal Bay, far larger than its own: the river ends where its
+      // course first meets the bay, on its north shore
       pts: [
         [138.56, 149.19],
         [138.31, 152.81],
         [136.81, 154.31],
-        [133.81, 156.19],
-        [132.44, 156.44],
-        [132.06, 156.81],
-        [129.19, 156.69],
-        [128.44, 156.94],
+        [136.06, 154.78],
       ],
     },
     {
@@ -237,18 +235,6 @@ export const CARVED_RIVERS = Object.freeze(
         [185.69, 127.81],
         [184.69, 128.19],
         [180.44, 128.31],
-      ],
-    },
-    {
-      key: 'poppadOutflow',
-      name: null,
-      from: 'poppad',
-      into: 'corbolo',
-      width: [10, 24],
-      pts: [
-        [175.06, 121.06],
-        [175.56, 120.69],
-        [179.94, 120.69],
       ],
     },
     {
@@ -396,6 +382,40 @@ export function tamrielWaters() {
   return _law;
 }
 
+/**
+ * A river into the trace's water reaches it. Where its last control point stands on the land, its line runs on along
+ * its last leg to the first wet pixel within `reach` Bay pixels, and half a pixel into it. Pure but for `ctl`, added to.
+ * @param {number[][]} ctl its control points (Bay pixels) @param {(x: number, y: number) => boolean} wet the trace's water
+ * at a pixel @param {number} reach
+ */
+export function runOnToWater(ctl, wet, reach) {
+  const [lx, ly] = ctl[ctl.length - 1],
+    [qx, qy] = ctl[ctl.length - 2],
+    dl = Math.sqrt((lx - qx) * (lx - qx) + (ly - qy) * (ly - qy)) || 1;
+  const ux = (lx - qx) / dl,
+    uy = (ly - qy) / dl;
+  for (let t = 0; t <= reach; t += 0.25) {
+    if (!wet(Math.floor(lx + ux * t), Math.floor(ly + uy * t))) continue;
+    if (t > 0) ctl.push([lx + ux * (t + 0.5), ly + uy * (t + 0.5)]);
+    break;
+  }
+  return ctl;
+}
+
+/**
+ * A tributary meets its river at the river's surface `j`: never under it, and over its last `run` eased down to it. Both
+ * factors never rise downstream, so neither does the product. Pure but for `level`, changed in place.
+ * @param {Float32Array} level its surface @param {Float64Array} len the arc length at each point, `total` the last
+ * @param {number} total @param {number} j @param {number} run
+ */
+export function easeToJoin(level, len, total, j, run) {
+  for (let i = 0; i < level.length; i++) {
+    if (level[i] < j) level[i] = j;
+    level[i] = j + (level[i] - j) * smooth01((total - len[i]) / run);
+  }
+  return level;
+}
+
 function compile(version) {
   const D = WATER_DIALS,
     ppu = tamrielFit().ppu,
@@ -448,20 +468,9 @@ function compile(version) {
     // a tributary ends on its river's line: its last point the river's nearest
     const main = R.into !== 'water' ? riverOf.get(R.into) : null;
     if (main) ctl[ctl.length - 1] = nearestOn(main, ...ctl[ctl.length - 1]).at;
-    // a river into the trace's water reaches it: where its last point stands on the land (the lakes' smooth shores,
-    // world/tamriel/tamrielLand.js SMOOTH-LAND, move a shore a few pixels), its line runs on along its last leg into the water
-    else {
-      const [lx, ly] = ctl[ctl.length - 1],
-        [qx, qy] = ctl[ctl.length - 2],
-        dl = Math.sqrt((lx - qx) * (lx - qx) + (ly - qy) * (ly - qy)) || 1;
-      const ux = (lx - qx) / dl,
-        uy = (ly - qy) / dl;
-      for (let t = 0; t <= D.mouthReach; t += 0.25) {
-        if (continent().getHeightMapValue(Math.floor(lx + ux * t), Math.floor(ly + uy * t)) !== 0) continue;
-        if (t > 0) ctl.push([lx + ux * (t + 0.5), ly + uy * (t + 0.5)]);
-        break;
-      }
-    }
+    // a river into the trace's water reaches it, its line run on into the water where its last point stands on the land
+    // (the lakes' smooth shores, world/tamriel/tamrielLand.js SMOOTH-LAND, move a shore a few pixels)
+    else runOnToWater(ctl, (x, y) => continent().getHeightMapValue(x, y) === 0, D.mouthReach);
     const base = spline(ctl, stepPx);
     // the arc length, then the meanders: a swing either side on a wavelength of a dozen widths, nothing at either end
     const n = base.length,
@@ -517,16 +526,8 @@ function compile(version) {
       last = i;
       if (i < n - 1 && i + every > n - 1) i = n - 1 - every; // the mouth is surveyed too
     }
-    // a tributary meets its river at its river's surface: never under it, and over its last joinRun eased down to it (both
-    // factors never rising downstream, so neither does the product)
-    if (main) {
-      const j = nearestOn(main, pts[2 * n - 2], pts[2 * n - 1]).level,
-        run = D.joinRun / PIXEL_M;
-      for (let i = 0; i < n; i++) {
-        if (level[i] < j) level[i] = j;
-        level[i] = j + (level[i] - j) * smooth01((total - len[i]) / run);
-      }
-    }
+    // a tributary meets its river at its river's surface where they join
+    if (main) easeToJoin(level, len, total, nearestOn(main, pts[2 * n - 2], pts[2 * n - 1]).level, D.joinRun / PIXEL_M);
     const r = { key: R.key, name: R.name, into: R.into, from: R.from, pts, width, level, n };
     rivers.push(r);
     riverOf.set(R.key, r);

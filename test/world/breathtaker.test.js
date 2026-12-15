@@ -209,7 +209,8 @@ test('CYRODIIL-WATERS with ARENA2: every river runs down to its water - its surf
   assert.deepEqual(law.rivers.map((r) => r.key), W.CARVED_RIVERS.map((r) => r.key));
   assert.deepEqual(law.lakes.map((l) => l.key), W.LAKES.map((l) => l.key));
   const lakeOf = new Map(law.lakes.map((l) => [l.key, l])), riverOf = new Map(law.rivers.map((r) => [r.key, r]));
-  for (const l of law.lakes) assert.ok(l.level >= LANDFORM_FLOOR + 1 && l.level < 2000, `${l.key} level ${l.level}`);
+  // a lake under the peaks: Lake Arrius lies in the Valus' foothills, some 2,200 m up on the lore heights
+  for (const l of law.lakes) assert.ok(l.level >= LANDFORM_FLOOR + 1 && l.level < 2500, `${l.key} level ${l.level}`);
   for (const r of law.rivers) {
     for (let i = 1; i < r.n; i++) assert.ok(r.level[i] <= r.level[i - 1] + 1e-3, `${r.key} rises at ${i}: ${r.level[i - 1]} -> ${r.level[i]}`);
     for (let i = 0; i < r.n; i++) assert.ok(r.level[i] >= LANDFORM_FLOOR - 1e-3, `${r.key} under the floor at ${i}`);
@@ -229,6 +230,30 @@ test('CYRODIIL-WATERS with ARENA2: every river runs down to its water - its surf
       for (let i = 0; i < r.n; i++) assert.ok(r.level[i] >= lv - 0.5, `${r.key} never under ${r.into}'s surface where it joins`);
     }
   }
+});
+
+// Every river of today's lore land ends on its water and every tributary already meets its river's surface, so the two
+// laws below never change a course there: they are held on made-up courses.
+test("CYRODIIL-WATERS a river's last point on the land runs on along its last leg into the first water within reach, half a pixel in; one already wet, or with no water in reach, stays as it was (mutant: the river short of its water)", async () => {
+  const { runOnToWater } = await import('../../src/world/tamriel/tamrielWaters.js');
+  const wetFrom = (x0) => (x) => x >= x0;
+  assert.deepEqual(runOnToWater([[0, 0.5], [10, 0.5]], wetFrom(13), 8), [[0, 0.5], [10, 0.5], [13.5, 0.5]], 'on into the water');
+  assert.deepEqual(runOnToWater([[0, 0.5], [10, 0.5]], wetFrom(10), 8), [[0, 0.5], [10, 0.5]], 'already wet');
+  assert.deepEqual(runOnToWater([[0, 0.5], [10, 0.5]], wetFrom(30), 8), [[0, 0.5], [10, 0.5]], 'no water in reach');
+  const down = runOnToWater([[4.5, 0], [4.5, 10]], (x, y) => y >= 15, 8).at(-1);
+  assert.deepEqual(down, [4.5, 15.5], 'along its own leg, whichever way it runs');
+});
+
+test("CYRODIIL-WATERS a tributary meets its river's surface: over its last run eased down to it, the mouth on it, upstream of the run untouched, never under it and never rising (mutants: the tributary over its river where they meet)", async () => {
+  const { easeToJoin } = await import('../../src/world/tamriel/tamrielWaters.js');
+  const n = 11, len = Float64Array.from({ length: n }, (_, i) => i), level = Float32Array.from({ length: n }, (_, i) => 100 - 4 * i);
+  easeToJoin(level, len, 10, 50, 4);
+  assert.equal(level[10], 50, 'the mouth on its river');
+  assert.deepEqual([...level.slice(0, 7)], [100, 96, 92, 88, 84, 80, 76], 'upstream of the run untouched');
+  for (let i = 7; i < 10; i++) assert.ok(level[i] > 50 && level[i] < 100 - 4 * i, `eased at ${i}: ${level[i]}`);
+  for (let i = 1; i < n; i++) assert.ok(level[i] <= level[i - 1], `never rising at ${i}`);
+  const low = easeToJoin(Float32Array.from([60, 40, 30]), Float64Array.from([0, 5, 10]), 10, 50, 4);
+  assert.deepEqual([...low], [60, 50, 50], 'never under its river');
 });
 
 test('CYRODIIL-WATERS with ARENA2: no water reaches a capital - no slice of one, nor a pixel round it (the Imperial City\'s 25 x 25 - PIN MOVED, IC-GRAND; TS5\'s 7 x 7 - on its isle in Lake Rumare - its lake world/imperialCity.js IMPERIAL.lake past its isle, the trace\'s own water round that) - nor a place past the Bay\'s pixel (mutants: a river laid through a town)', { skip }, async () => {

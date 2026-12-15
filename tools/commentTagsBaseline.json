@@ -6188,7 +6188,7 @@
  "test/systems/naval/piers1.test.js": 2,
  "test/systems/naval/portships.test.js": 5,
  "test/systems/naval/portships_bay.test.js": 2,
- "test/systems/naval/portships_real.test.js": 7,
+ "test/systems/naval/portships_real.test.js": 6,
  "test/systems/naval/quaycrossing.test.js": 1,
  "test/systems/naval/quays.test.js": 17,
  "test/systems/naval/raidwon.test.js": 8,

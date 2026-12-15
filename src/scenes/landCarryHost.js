@@ -2,6 +2,7 @@
 // A load's carry onto today's land past the Bay (world/tamriel/landCarry.js), over the world's places: a place by its
 // id from the registry, and the nearest town as /unstuck finds it (scenes/tamrielPlacesHost.js nearestTownOf).
 import { carryPastLand } from '../world/tamriel/landCarry.js';
+import { t } from '../systems/textManager.js';
 
 /**
  * The town a save from an older land wakes its player in, or null where the player stays put. The save is changed in
@@ -25,5 +26,5 @@ export function landCarried(snap, { worldPlaces, nearestTownOf }) {
 /** What the player is told when a load carries them. @param {string} town */
 export const landCarriedText = (town) =>
   town
-    ? `The land beyond the Iliac Bay has changed since you last stood there. You wake in ${town}.`
-    : 'The land beyond the Iliac Bay has changed since you last stood there. You wake in the nearest town.';
+    ? t('world.landCarry.town', 'The land beyond the Iliac Bay has changed since you last stood there. You wake in {town}.', { town })
+    : t('world.landCarry.nearest', 'The land beyond the Iliac Bay has changed since you last stood there. You wake in the nearest town.');
