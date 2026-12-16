@@ -77,7 +77,8 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   goes away until called, a parked wagon or loose horse goes to the stable, and the portal book's houses and the
   scene cache's towns are dropped. A world save names the place it stands in (`world.place`), where that place keeps
   its id, so a later land carries it there. The countryside's, the lairs' and the spawned dungeons' ids are made from
-  their pixel, so they carry nothing.
+  their pixel, so they carry nothing. A countryside home is given back instead (`bible/06-Systems/Online-Arc.md`,
+  "A home on moved ground").
 
 ## Rules
 

@@ -1,0 +1,282 @@
+[
+  {
+    "name": "LANDREFUND-a-lair-counted",
+    "file": "src/net/landRefundLaw.js",
+    "old": "lane < COUNTRY_LANE_FIRST + COUNTRY_LANE_COUNT &&",
+    "new": "lane <= COUNTRY_LANE_FIRST + COUNTRY_LANE_COUNT &&",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A lair keeps its id when the land changes: its homes are owed nothing."
+  },
+  {
+    "name": "LANDREFUND-the-bit-unread",
+    "file": "src/net/landRefundLaw.js",
+    "old": " && (id & COUNTRY_BIT) !== 0;",
+    "new": ";",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "Every countryside id sets its bit."
+  },
+  {
+    "name": "LANDREFUND-the-land-unread",
+    "file": "src/net/landRefundLaw.js",
+    "old": "countryHomeId(mapId) && landOfStamp(land) < LAND_LAW;",
+    "new": "countryHomeId(mapId);",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A home claimed on today's land is never refunded."
+  },
+  {
+    "name": "LANDREFUND-a-shelf-taken",
+    "file": "src/net/landRefundLaw.js",
+    "old": "if (!isShelf(chest)) items.push",
+    "new": "items.push",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A shelf holds a shop's stock, not the owner's things."
+  },
+  {
+    "name": "LANDREFUND-a-layout-visit-kept",
+    "file": "src/net/landRefundLaw.js",
+    "old": "n === name || (typeof n === 'string' && n.startsWith(`${name}|`));",
+    "new": "n === name;",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "The home's visits in other layouts go with it."
+  },
+  {
+    "name": "LANDREFUND-the-permanence-kept",
+    "file": "src/net/landRefundLaw.js",
+    "old": "  if (Array.isArray(cache.permanentScenes)) cache.permanentScenes = cache.permanentScenes.filter((n) => !ours(n));\n",
+    "new": "",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "The home's scene leaves the permanent scenes."
+  },
+  {
+    "name": "LANDREFUND-the-decor-cost-left-out",
+    "file": "server-account/src/landRefunds.js",
+    "old": "const gold = whole(home.paid) + side.piecesPaid + whole(home.rent_due);",
+    "new": "const gold = whole(home.paid) + whole(home.rent_due);",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "The furnishings are paid back whole."
+  },
+  {
+    "name": "LANDREFUND-the-rent-left-out",
+    "file": "server-account/src/landRefunds.js",
+    "old": "const gold = whole(home.paid) + side.piecesPaid + whole(home.rent_due);",
+    "new": "const gold = whole(home.paid) + side.piecesPaid;",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "Rent held on the home is paid back."
+  },
+  {
+    "name": "LANDREFUND-the-other-character-unread",
+    "file": "server-account/src/landRefunds.js",
+    "old": "for (const { id } of live) {",
+    "new": "for (const { id } of live.filter((c) => c.id === home.char_id)) {",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "Every live character of the account gives up its own things in the home."
+  },
+  {
+    "name": "LANDREFUND-the-chest-goods-dropped",
+    "file": "server-account/src/landRefunds.js",
+    "old": "const goods = [...kept.goods, ...side.binGoods];",
+    "new": "const goods = [...kept.goods];",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "The shared chests' goods go to the mailbox."
+  },
+  {
+    "name": "LANDREFUND-the-listings-left-open",
+    "file": "server-account/src/landRefunds.js",
+    "old": "UPDATE market_listings SET state = 'removed', closed_at = ?3 WHERE",
+    "new": "UPDATE market_listings SET closed_at = ?3 WHERE",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "The trader's listings close, to come back at the market."
+  },
+  {
+    "name": "LANDREFUND-the-letter-unwritten",
+    "file": "server-account/src/landRefunds.js",
+    "old": "creditSave(save, gold, { bank: home.region, letter: true })",
+    "new": "creditSave(save, gold, { bank: home.region })",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "With no bank account the gold is a letter of credit in the pack."
+  },
+  {
+    "name": "LANDREFUND-the-gold-lost-with-the-character",
+    "file": "server-account/src/landRefunds.js",
+    "old": "mailedGold: !hall && !buyerPaid ? gold : 0,",
+    "new": "mailedGold: 0,",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A buyer who is gone gets the gold by mail."
+  },
+  {
+    "name": "LANDREFUND-the-treasury-unpaid",
+    "file": "server-account/src/landRefunds.js",
+    "old": "...(hall && gold > 0",
+    "new": "...(false && gold > 0",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A hall's gold goes to its guild's treasury."
+  },
+  {
+    "name": "LANDREFUND-the-goods-to-the-anchor",
+    "file": "server-account/src/landRefunds.js",
+    "old": "    if (master?.player) to = master.player;\n",
+    "new": "",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A hall's goods go to its guildmaster."
+  },
+  {
+    "name": "LANDREFUND-a-held-home-tried-every-minute",
+    "file": "server-account/src/landRefunds.js",
+    "old": "AND r.state = 'held' AND r.at > ?1)",
+    "new": "AND r.state = 'held' AND r.at > ?1 AND 0)",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A home held back waits a day."
+  },
+  {
+    "name": "LANDREFUND-the-pieces-unread-in-the-write",
+    "file": "server-account/src/landRefunds.js",
+    "old": "        AND (SELECT COUNT(*) FROM home_decor WHERE map_id = ?1 AND building_key = ?2) = ?6\n        AND (SELECT COALESCE(SUM(paid), 0) FROM home_decor WHERE map_id = ?1 AND building_key = ?2) = ?7\n",
+    "new": "        AND ?6 = ?6 AND ?7 = ?7\n",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A piece placed under the read fails the write."
+  },
+  {
+    "name": "LANDREFUND-never-rests",
+    "file": "server-account/src/landRefunds.js",
+    "old": "if (!ctx.bucket || ctx.nowS < quietUntil) return 0;",
+    "new": "if (!ctx.bucket) return 0;",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "With none owed the isolate rests an hour."
+  },
+  {
+    "name": "LANDREFUND-rests-for-ever",
+    "file": "server-account/src/landRefunds.js",
+    "old": "quietUntil = ctx.nowS + LAND_QUIET_S;",
+    "new": "quietUntil = Infinity;",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "It looks again an hour on."
+  },
+  {
+    "name": "LANDREFUND-the-land-unread-at-the-claim",
+    "file": "server-account/src/homes.js",
+    "old": "  // a page from before the lore land names a countryside place by its old pixel: asked to update, never seated\n  if (!claimLandOk(mapId, body?.land)) return { error: 'home-update' };\n",
+    "new": "",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A countryside claim names today's land."
+  },
+  {
+    "name": "LANDREFUND-the-claim-unstamped",
+    "file": "server-account/src/homes.js",
+    "old": "${TOWN_LAYOUT_SQL}, ?, ${LAND_LAW}",
+    "new": "${TOWN_LAYOUT_SQL}, ?, 0",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A claim is stamped with today's land."
+  },
+  {
+    "name": "LANDREFUND-the-land-unread-at-the-deed",
+    "file": "server-account/src/homes.js",
+    "old": "  if (!claimLandOk(mapId, body?.land)) return { error: 'home-update' };   // a countryside deed named on today's land\n",
+    "new": "",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A countryside deed names today's land."
+  },
+  {
+    "name": "LANDREFUND-the-deed-unstamped",
+    "file": "server-account/src/homes.js",
+    "old": "${TOWN_LAYOUT_SQL}, 1, ${LAND_LAW}",
+    "new": "${TOWN_LAYOUT_SQL}, 1, 0",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A deed's hold is stamped with today's land."
+  },
+  {
+    "name": "LANDREFUND-the-land-unread-at-the-hall",
+    "file": "server-account/src/halls.js",
+    "old": "  if (!claimLandOk(mapId, body?.land)) return { error: 'home-update' };",
+    "new": "",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A countryside hall names today's land."
+  },
+  {
+    "name": "LANDREFUND-the-hall-unstamped",
+    "file": "server-account/src/halls.js",
+    "old": "${TOWN_LAYOUT_SQL}, ${LAND_LAW}",
+    "new": "${TOWN_LAYOUT_SQL}, 0",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "A hall is stamped with today's land."
+  },
+  {
+    "name": "LANDREFUND-a-claim-that-names-none",
+    "file": "src/net/accountClient.js",
+    "old": "layout: layout || null, land: LAND_LAW, ...(ground",
+    "new": "layout: layout || null, ...(ground",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "The client says the land a claim was made on."
+  },
+  {
+    "name": "LANDREFUND-a-deed-that-names-none",
+    "file": "src/net/accountClient.js",
+    "old": "post('/v1/homes/deed', { mapId, buildingKey, region, character, layout: layout || null, land: LAND_LAW,",
+    "new": "post('/v1/homes/deed', { mapId, buildingKey, region, character, layout: layout || null,",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "The client says the land a deed was held on."
+  },
+  {
+    "name": "LANDREFUND-a-hall-that-names-none",
+    "file": "src/net/accountClient.js",
+    "old": "price, layout: layout || null, land: LAND_LAW })",
+    "new": "price, layout: layout || null })",
+    "tests": [
+      "test/server/landrefunds.test.js"
+    ],
+    "note": "The client says the land a hall was bought on."
+  }
+]

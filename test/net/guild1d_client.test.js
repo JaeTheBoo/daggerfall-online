@@ -23,6 +23,7 @@ import { GuildBook } from '../../src/net/guild/guildBook.js';
 import { createSocialPanel, GUILD_HALL_NONE_TEXT, GUILD_HERALDRY_NONE_TEXT, GUILD_LEDGER_WORDS, guildHallWhereText } from '../../src/ui/socialPanel.js';
 import { SocialState } from '../../src/net/social.js';
 import { REFUSALS, accountGuilds } from '../../src/net/accountClient.js';
+import { LAND_LAW } from '../../src/world/tamriel/landLaw.js';
 import { doorCornersOf, hallBannerAnchors, createHallBanners, BANNER_TOP_M, BANNER_SIDE_GAP_M, BANNER_OUT_M } from '../../src/scenes/hallBanners.js';
 import {
   BannerRenderer, clothVertices, bannerClock, BANNER_ROWS, BANNER_CLOCK_PERIOD, BANNER_SWING_HZ, BANNER_RIPPLE_HZ, BANNER_W_M, BANNERS_MAX, BANNER_FS, BANNER_VS,
@@ -205,7 +206,7 @@ test('GUILD1d the client\'s door: the four routes and their bodies; every refusa
   await door.heraldry('rabc', WOLF, 'herald-01');
   await door.heraldry('rabc', WOLF);
   assert.deepEqual(seen.map((s) => s[0]), ['/v1/guilds/hall/buy', '/v1/guilds/hall/sell', '/v1/guilds/hall/entry', '/v1/guilds/heraldry', '/v1/guilds/heraldry']);
-  assert.deepEqual(seen[0][1], { character: 'rabc', mapId: 7, buildingKey: 300, region: 17, price: 20_000, layout: null });   // AUDIT PRE-MERGE 1003 WD1: always said
+  assert.deepEqual(seen[0][1], { character: 'rabc', mapId: 7, buildingKey: 300, region: 17, price: 20_000, layout: null, land: LAND_LAW });   // AUDIT PRE-MERGE 1003 WD1: always said
   assert.deepEqual(seen[3][1], { character: 'rabc', heraldry: WOLF, rid: 'herald-01' });
   assert.equal(seen[4][1].rid, undefined, 'the first choice needs none');
   for (const w of ['guild-hall-have', 'guild-hall-none', 'guild-hall-moved', 'guild-hall', 'hall-item', 'hall-yard', 'bad-heraldry', 'heraldry-same', 'heraldry-moved', 'heraldry-drakes']) {

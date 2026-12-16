@@ -57,6 +57,7 @@
 !/server-account/src/keptBoard.js
 !/server-account/src/ketch.js
 !/server-account/src/lamp.js
+!/server-account/src/landRefunds.js
 !/server-account/src/leanWitness.js
 !/server-account/src/ledger.js
 !/server-account/src/lostSpoils.js
@@ -537,6 +538,7 @@
 !/src/net/ketch/*.mjs
 !/src/net/kingdomLaw.js
 !/src/net/kingsGambit.js
+!/src/net/landRefundLaw.js
 !/src/net/legalLaw.js
 !/src/net/loneSleep.js
 !/src/net/lostLaw.js
@@ -2745,6 +2747,9 @@
 !/test/render/
 /test/render/*
 !/test/render/grassthread.test.js
+!/test/server/
+/test/server/*
+!/test/server/landrefunds.test.js
 !/test/systems/
 /test/systems/*
 !/test/systems/naval/
