@@ -18,24 +18,40 @@
   {
     "name": "SANDBOX-every-read-waits-on-the-main-process",
     "file": "app/preload.cjs",
-    "old": "      if (kept && now >= kept.at && now - kept.at < READ_KEPT_MS) return kept.value;\n",
-    "new": "      if (false) return kept.value;\n",
+    "old": "    if (age < 0 || age >= SETTINGS_STAND_MS) askWithVersions('prefs');\n",
+    "new": "    if (true) askWithVersions('prefs');\n",
     "tests": ["test/tooling/sandboxpreload.test.js"],
     "why": "hundreds of synchronous asks a second in a town, each one a wait on the main process"
   },
   {
     "name": "SANDBOX-a-hand-edited-file-never-seen",
     "file": "app/preload.cjs",
-    "old": "now - kept.at < READ_KEPT_MS) return kept.value;",
-    "new": "now - kept.at >= 0) return kept.value;",
+    "old": "    else if (age >= READ_KEPT_MS) checkBehindReads();\n",
+    "new": "",
     "tests": ["test/tooling/sandboxpreload.test.js"],
     "why": "a file the player edits or copies in is never read until the page reloads"
   },
   {
+    "name": "SANDBOX-a-late-check-undoes-a-write",
+    "file": "app/preload.cjs",
+    "old": "if (answer?.changed && countAsked === changeCount) takeSettings(answer);",
+    "new": "if (answer?.changed) takeSettings(answer);",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "a check asked for before a write brings the old text back, and the next write builds on it"
+  },
+  {
+    "name": "SANDBOX-every-setting-sent-each-check",
+    "file": "app/lib/fileStorage.cjs",
+    "old": "        if (version === versions.get(key)) continue;\n",
+    "new": "",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "megabytes of settings cross to the page every second for nothing"
+  },
+  {
     "name": "SANDBOX-the-screenshot-kept",
     "file": "app/preload.cjs",
-    "old": "      if (keep) readKept.set(name, { value, at: now });\n",
-    "new": "      readKept.set(name, { value, at: now });\n",
+    "old": "    if (keep) slotsKept.set(name, { value, at: now });\n",
+    "new": "    slotsKept.set(name, { value, at: now });\n",
     "tests": ["test/tooling/sandboxpreload.test.js"],
     "why": "every save's picture held in the page, read only to be shown"
   },
@@ -50,7 +66,7 @@
   {
     "name": "SANDBOX-a-fresh-list-keeps-the-cache",
     "file": "app/preload.cjs",
-    "old": "    keyListAt = Date.now();\n    readKept.clear();\n",
+    "old": "    keyListAt = Date.now();\n    slotsKept.clear();\n",
     "new": "    keyListAt = Date.now();\n",
     "tests": ["test/tooling/sandboxpreload.test.js"],
     "why": "a save copied in by hand is listed while its old text is still read"
@@ -58,16 +74,16 @@
   {
     "name": "SANDBOX-a-failed-write-lists-its-key",
     "file": "app/preload.cjs",
-    "old": "      const { keep } = askStore({ op: 'set', key: name, value: text });\n",
-    "new": "      if (!keyList.includes(name)) keyList.push(name);\n      const { keep } = askStore({ op: 'set', key: name, value: text });\n",
+    "old": "      if (isSlotKey(name)) writeSlot(name, text);\n",
+    "new": "      if (!keyList.includes(name)) keyList.push(name);\n      if (isSlotKey(name)) writeSlot(name, text);\n",
     "tests": ["test/tooling/sandboxpreload.test.js"],
     "why": "a write the disk refused leaves a ghost key that enumerates and reads as null"
   },
   {
     "name": "SANDBOX-any-window-asks-the-store",
     "file": "app/main.cjs",
-    "old": "  if (!fromGame(e)) {\n    e.returnValue = { error: 'the file store answers the game window alone' };",
-    "new": "  if (false) {\n    e.returnValue = { error: 'the file store answers the game window alone' };",
+    "old": "  if (!fromGame(e)) return { error: 'the file store answers the game window alone' };\n",
+    "new": "",
     "tests": ["test/tooling/sandboxpreload.test.js"],
     "why": "any page that reaches ipcRenderer reads and writes the player's saves"
   },
