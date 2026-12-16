@@ -24,8 +24,8 @@
 // WHERE A ZONE IS: its province's land (tamrielLand.js provinceKeyBeyondBay - the player's own trace once it lands, the
 // authored rings before it or with `?tamrieltrace=off`), the zone whose SEEDS stand nearest the point moved first by two
 // octaves of value noise (BIOME_WANDER), so a border bends through the land and never runs as a straight bisector - and
-// (AUDIT TESA II J4) near a province's border the neighbour's seeds and peaks beside its own where the moved point stands
-// on the neighbour's land, so a zone's edge bends through the trace's province border too (biomeAtPicture). A seed
+// (AUDIT TESA II J4) near a province's border the neighbour's seeds and peaks beside its own where the point looks across
+// to the neighbour's land, so a zone's edge bends through the province border too (biomeAtPicture, acrossOf). A seed
 // is a city (tamrielGeography.js CITIES, by name) or a region's heart (a picture point), and it is STOOD on the land in use
 // (standSeeds): a seed off its province's land there is moved onto the nearest of it within SEED_SNAP, as the places
 // themselves are (tamrielPlaces.js snapToProvince) - so a zone holds its cities on the trace and on the rings alike
@@ -156,7 +156,7 @@ export const BIOMES = Object.freeze(/** @type {any[]} */ ([
     seeds: ['Rimmen', 'Orcrest', [163, 161]],
     lore: 'Rimmen\'s and Orcrest\'s steppes - the north\'s dry savanna' },
   { key: 'elsweyrPellitine', province: 'Elsweyr', name: 'the Pellitine Coast', climate: C.Subtropical,
-    seeds: ['Torval', 'Senchal', [158, 176]],
+    seeds: ['Torval', 'Senchal', [158, 176], [151, 171]],
     lore: 'Torval\'s and Senchal\'s shore on Topal Bay - white beaches, saltrice and sugar' },
   { key: 'elsweyrTenmar', province: 'Elsweyr', name: 'the Tenmar Forest', climate: C.Rainforest,
     seeds: ['Corinthe', [162, 168], [166, 166]],
@@ -354,24 +354,45 @@ function peaksAt(province, z, px, py) {
   for (const b of z.named) if (rangeLiftBy(px, py, (n) => b.peaks.includes(n)) >= PEAKS_LIFT) return b;
   return z.peaks && rangeLiftBy(px, py) >= PEAKS_LIFT ? z.peaks : null;   // a named range past the line is its own zone's, above
 }
+/** How far past a border a point looks for its neighbour's land: a share of the wander's whole reach, `least` of it
+ *  at the least and the rest a noise on a lattice of `cell` picture units, so the depth changes every few units along
+ *  a border and the zones' edge bends where the border runs straight. */
+export const BORDER_LOOK = Object.freeze({ least: 0.35, cell: 2.5 });
+const WANDER_REACH = BIOME_WANDER.reduce((sum, octave) => sum + octave.amp, 0);
+/**
+ * The other province a point looks across to, or null. It looks along its wander, the wander turned a quarter each
+ * way and the wander reversed, as deep as BORDER_LOOK says there: a wander that runs along a border never crosses it.
+ * @param {string} province the point's own
+ * @param {number} px @param {number} py the point
+ * @param {number} dx @param {number} dy its wander
+ */
+function acrossOf(province, px, py, dx, dy) {
+  const share = BORDER_LOOK.least + (1 - BORDER_LOOK.least) * valueNoise(px, py, BORDER_LOOK.cell, 0xacc0);
+  const scale = (share * WANDER_REACH) / (Math.hypot(dx, dy) || 1);
+  for (const [ax, ay] of [[dx, dy], [-dy, dx], [dy, -dx], [-dx, -dy]]) {
+    const key = provinceKeyAt(px + ax * scale, py + ay * scale);
+    if (key && key !== province) return key;
+  }
+  return null;
+}
 /** THE BIOME AT A PICTURE POINT of a province (its key - the one the point stands on), on the land in use:
  *   - a city's own ground first (CITY_GROUND);
  *   - a peaks zone where its province's ranges lift it past PEAKS_LIFT (those naming their ranges first; with the relief,
- *     its highest land near its ranges - AUDIT TESA II G5: peaksAt) - AUDIT TESA II J4: and where the wandered point falls
- *     on another province's land, that province's peaks there too (a ridge two provinces share wears its snow across);
+ *     its highest land near its ranges - AUDIT TESA II G5: peaksAt) - AUDIT TESA II J4: and where the point looks across
+ *     to another province's land (acrossOf), that province's peaks there too (a ridge two provinces share wears its snow);
  *   - else the zone whose stood seed stands nearest the wandered point (wanderPoint) - AUDIT TESA II J4: among its own
- *     province's seeds AND, where the wandered point falls on another province's land, that province's: so near a border
- *     the nearer country's zone takes the point across it, and a zone's edge bends through the trace's province border,
- *     whose staircase of 12.7 km picture pixels had run the jungle's edge straight for up to 88 km. The province (its
- *     name, its region, its people) stays the point's own; a point crosses only within the wander's reach of the border,
- *     and only to a country whose heart is nearer than its own's (Thorn and Torval stand in their own zones on the trace).
+ *     province's seeds AND, where the point looks across to another province's land, that province's: so near a border
+ *     the nearer country's zone takes the point across it, and a zone's edge bends through a province border rather than
+ *     run along it. The province (its name, its region, its people) stays the point's own; a point crosses only within
+ *     the wander's reach of the border, and only to a country whose heart is nearer than its own's (Thorn and Torval
+ *     stand in their own zones on the trace).
  * null for a province the table has no zones of. Pure over the land. */
 export function biomeAtPicture(province, px, py) {
   const z = ZONES.get(province);
   if (!z) return null;
   const stood = standSeeds(), seeds = stood.get(province) ?? [];
   const [wx, wy] = wanderPoint(px, py);
-  const across = provinceKeyAt(wx, wy);
+  const across = acrossOf(province, px, py, wx - px, wy - py);
   const other = across && across !== province ? stood.get(across) ?? [] : [];
   for (const [b, sx, sy, city] of seeds) if (city && (sx - px) * (sx - px) + (sy - py) * (sy - py) < CITY_GROUND * CITY_GROUND) return b;
   const peaks = peaksAt(province, z, px, py) ?? (other.length ? peaksAt(/** @type {string} */ (across), ZONES.get(across), px, py) : null);   // AUDIT TESA II J4: the neighbour's range too, across the border

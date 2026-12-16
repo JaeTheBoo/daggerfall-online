@@ -486,7 +486,7 @@ test('FB1031 W5 (ARENA2): the sea past the Bay and Morrowind\'s ground as the ho
   const maps = new MapsFile();
   maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
   groundMaps(maps);
-  const sea = [-300, -200], mw = [4571, -551];
+  const sea = [-300, -200], mw = [2400, 400];
   assert.deepEqual([maps.getClimateIndex(...sea), maps.getRegionIndexAt(...sea)], [MAP_CLIMATES.Ocean, 0], 'the sea past the Bay is Ocean, region 0, on the host\'s maps');
   assert.equal(maps.getRegionIndexAt(...mw), MORROWIND);
   assert.equal(REGION_NAMES[MORROWIND], 'Morrowind');

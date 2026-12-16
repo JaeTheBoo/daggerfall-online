@@ -2,7 +2,7 @@
 // The provinces of the lore land: border lines in map squares on loreLandData.js's grid, authored from UESP's copy of
 // Oblivion's codex map (the borders of 3E 433, so Blackwood is Cyrodiil's), since the heightmap carries no borders.
 // A province is the land a seed's flood reaches without crossing a line. An island takes the province nearest it by
-// sea if at most ISLAND_REACH squares of sea lie between; land on the way is free, so a chain of isles joins its
+// sea if at most ISLE_SEA_SQUARES squares of sea lie between; land on the way is free, so a chain of isles joins its
 // province. Farther land belongs to no province.
 
 /** The provinces' ids, as the trace numbers them (tamrielLand.js PROVINCE_OF_ID). */
@@ -19,7 +19,7 @@ export const PROVINCE_IDS = Object.freeze({
 });
 
 /** The most sea (map squares, in all) between an island and a province's land for the island to be the province's. */
-export const ISLAND_REACH = 12;
+export const ISLE_SEA_SQUARES = 12;
 /** A border line's half-width, in cells: wide enough that no flood leaks through between two of its cells. */
 const LINE_HALF_WIDTH = 1.2;
 
@@ -222,6 +222,6 @@ export function loreProvinces(cells, width, height, cellsPerUnit) {
     return found;
   };
   spread(labels, width, (index) => cells[index] > 0, labelled(), Math.ceil(LINE_HALF_WIDTH) + 1);
-  claimIslands(labels, cells, width, ISLAND_REACH * cellsPerUnit);
+  claimIslands(labels, cells, width, ISLE_SEA_SQUARES * cellsPerUnit);
   return labels;
 }

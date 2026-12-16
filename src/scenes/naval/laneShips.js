@@ -2,7 +2,7 @@
 // The lanes' packets handed to the naval host, which stands and steers them (navalHost.js liners): every
 // LANE_LIST_MS, every packet of each lane a ship of which may be in reach of the player (worldLanes.js near), where
 // the shared clock puts her (seaLanes.js packetsAt), in the scene. A lane's two legs in the scene - its way, and
-// the way reversed - are kept while the scene's frame holds, and each port's key and name are kept by the port, so
+// the way reversed - are kept while the scene's frame holds, and each port's key and name are kept by its id, so
 // a list holds the same numbers a list made afresh would, without remaking what the clock does not move.
 import { packetsAt } from '../../systems/naval/seaLanes.js';
 
@@ -41,13 +41,15 @@ export function createLaneShips({
   let listedAt = -Infinity;
   /** @type {WeakMap<object, { laid: number[], out: number[][], home: number[][] }>} */
   const sceneLegs = new WeakMap();
-  /** @type {WeakMap<object, { key: string, name: any }>} */
-  const portNames = new WeakMap();
+  // Kept by the port's id: each list of lanes holds its own copy of a port, so one that ends a lane past the Bay and
+  // a lane across its edge comes as two objects.
+  /** @type {Map<number, { key: string, name: any }>} */
+  const portNames = new Map();
   /** Her harbour's key and name, as the naval host knows a harbour (navalHarbourNear's). */
   const portOf = (/** @type {any} */ port) => {
     if (!port) return null;
-    let named = portNames.get(port);
-    if (!named) portNames.set(port, (named = { key: `port:${port.id}`, name: port.name }));
+    let named = portNames.get(port.id);
+    if (!named) portNames.set(port.id, (named = { key: `port:${port.id}`, name: port.name }));
     return named;
   };
   /** A way's legs in the scene, out and home: made again only where the scene's frame moved. */

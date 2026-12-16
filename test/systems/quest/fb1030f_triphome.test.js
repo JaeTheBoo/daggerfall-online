@@ -202,7 +202,7 @@ test('FIELD BUGS 2026-10-30f PAST THE BAY with ARENA2: levelled in Solitude, the
   QUEST_REACH_TUNING.override = true;
   try {
     const { w } = await world();
-    const solitude = { x: 1569, y: -430 };
+    const solitude = { x: 1273, y: -359 };
     const r = await letter({ pixel: solitude, location: w.places.provinceQuestPlaces.standAt(solitude.x, solitude.y) }, 3);
     assert.equal(r.sd.regionName, 'Skyrim');
     assert.ok(r.sd.worldPixel, 'a site past the Bay carries its pixel');
@@ -240,7 +240,7 @@ test('TRIP-HOME with ARENA2: Elysana\'s Robe offered in Daggerfall or in Solitud
   try {
     const { w } = await world();
     const dag = w.maps.getLocationByName('Daggerfall', 'Daggerfall');
-    const solitude = { x: 1569, y: -430 };
+    const solitude = { x: 1273, y: -359 };
     for (const [where, from] of [['Daggerfall', { pixel: pixelOf(dag), location: dag }], ['Solitude', { pixel: solitude, location: w.places.provinceQuestPlaces.standAt(solitude.x, solitude.y) }]]) {
       for (const seed of [3, 7]) {
         const r = await robe(from, seed);

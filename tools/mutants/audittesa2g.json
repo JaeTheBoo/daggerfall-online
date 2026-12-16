@@ -303,6 +303,33 @@
     ]
   },
   {
+    "name": "AUDITTESA2G-J4-the-wander-alone",
+    "file": "src/world/tamriel/tamrielBiomes.js",
+    "old": "  for (const [ax, ay] of [[dx, dy], [-dy, dx], [dy, -dx], [-dx, -dy]]) {",
+    "new": "  for (const [ax, ay] of [[dx, dy]]) {",
+    "tests": [
+      "test/world/audittesa2g_zones.test.js"
+    ]
+  },
+  {
+    "name": "AUDITTESA2G-J4-the-look-unvaried-least",
+    "file": "src/world/tamriel/tamrielBiomes.js",
+    "old": "  const share = BORDER_LOOK.least + (1 - BORDER_LOOK.least) * valueNoise(px, py, BORDER_LOOK.cell, 0xacc0);",
+    "new": "  const share = BORDER_LOOK.least;",
+    "tests": [
+      "test/world/audittesa2g_zones.test.js"
+    ]
+  },
+  {
+    "name": "AUDITTESA2G-J4-the-look-unvaried-whole",
+    "file": "src/world/tamriel/tamrielBiomes.js",
+    "old": "  const share = BORDER_LOOK.least + (1 - BORDER_LOOK.least) * valueNoise(px, py, BORDER_LOOK.cell, 0xacc0);",
+    "new": "  const share = 1;",
+    "tests": [
+      "test/world/audittesa2g_zones.test.js"
+    ]
+  },
+  {
     "name": "AUDITTESA2G-J5-the-word-unwitnessed",
     "file": "src/net/nodeLaw.js",
     "old": "(confirmed === true && jungle === true && jungleGroundOk(x, y, climate, region))",

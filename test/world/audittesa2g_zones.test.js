@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 import {
-  BIOMES, BIOME_WANDER, CITY_GROUND, biomeAtPicture, heartsAnchor, standSeeds, wanderPoint,
+  BIOMES, BIOME_WANDER, BORDER_LOOK, CITY_GROUND, biomeAtPicture, heartsAnchor, standSeeds, wanderPoint,
 } from '../../src/world/tamriel/tamrielBiomes.js';
 import { MOUNTAIN_RANGES } from '../../src/world/tamriel/tamrielGeography.js';
 import { setTamrielTrace, provinceKeyAt } from '../../src/world/tamriel/tamrielLand.js';
@@ -67,12 +67,15 @@ function border() {
   return { w, h, land, province };
 }
 
-test('AUDIT TESA II J4: a zone\'s province is read at the wandered point - near a border the nearer country\'s heart takes the point across it, so the zones\' edge bends through a straight province border; never farther than the wander reaches, and never over a city\'s own ground (mutants: the border unread; the neighbour\'s seeds unread; the neighbour\'s peaks unread)', () => {
-  const reach = BIOME_WANDER.reduce((a, o) => a + o.amp, 0) * Math.SQRT2;
+test('AUDIT TESA II J4: near a border a point looks across - along its wander, the wander turned a quarter and reversed, as deep as BORDER_LOOK says - and the nearer country\'s heart takes it across, so the zones\' edge bends through a straight province border; never farther than the wander reaches, and never over a city\'s own ground (mutants: the border unread; the neighbour\'s seeds unread; the neighbour\'s peaks unread; the wander alone)', () => {
+  const reach = BIOME_WANDER.reduce((a, o) => a + o.amp, 0);
+  assert.deepEqual(BORDER_LOOK, { least: 0.35, cell: 2.5 });
   try {
     setTamrielTrace(border());
-    let crossed = 0, cyrOnMw = 0;
+    let crossed = 0, cyrOnMw = 0, wanderHome = 0;
+    const rowDepths = new Map();   // each row's deepest cross, by how many rows reach it
     for (let y = 62.5; y < 178; y += 0.5) {
+      let deepest = 0;
       for (let x = 182.25; x < 218; x += 0.5) {
         const own = provinceKeyAt(x, y), z = biomeAtPicture(own, x, y);
         if (z.province === own) continue;
@@ -80,10 +83,20 @@ test('AUDIT TESA II J4: a zone\'s province is read at the wandered point - near 
         if (z.province === 'Imperial') cyrOnMw++;
         assert.ok(Math.abs(x - 200) <= reach, `a cross ${Math.abs(x - 200).toFixed(2)} from the border at ${x}, ${y} - past the wander's reach`);
         const [wx, wy] = wanderPoint(x, y);
-        assert.equal(provinceKeyAt(wx, wy), z.province, 'crossed only to the province its wandered point stands on');
+        if (provinceKeyAt(wx, wy) === own) wanderHome++;
+        deepest = Math.max(deepest, Math.abs(x - 200));
       }
+      if (deepest) rowDepths.set(deepest, (rowDepths.get(deepest) ?? 0) + 1);
     }
     assert.ok(crossed > 20, `the border crossed (${crossed})`);
+    assert.ok(wanderHome > 0, `crossed where the wander itself stays home (${wanderHome})`);
+    // the depth changes along the border, so the edge is no straight line beside it: the commonest depth and the one
+    // next to it hold at most three quarters of the rows crossed
+    const rows = [...rowDepths.values()].reduce((a, n) => a + n, 0);
+    const commonest = [...rowDepths].sort((a, b) => b[1] - a[1])[0][0];
+    const rowsAt = (d) => rowDepths.get(d) ?? 0;
+    const nearCommonest = rowsAt(commonest) + Math.max(rowsAt(commonest - 0.5), rowsAt(commonest + 0.5));
+    assert.ok(nearCommonest <= rows * 0.75, `the cross's depth varies along the border (${[...rowDepths].sort((a, b) => a[0] - b[0]).map(([d, n]) => `${d}:${n}`)})`);
     assert.ok(cyrOnMw > 0, 'Cyrodiil\'s zones over Morrowind\'s side');
     // a city's own ground holds: within CITY_GROUND of a stood city its own zone, whatever the wander says
     for (const [p, list] of standSeeds()) {

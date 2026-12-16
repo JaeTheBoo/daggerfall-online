@@ -90,7 +90,7 @@ test('F4 past the Bay: a row\'s height and climate are the ground\'s - the byte,
 });
 
 test('F4 past the Bay a row\'s climate is the pixel\'s air and its snow line too - Morrowind\'s Velothi foothills made woodland neither feel nor snow as the mountain under its zone\'s air did (AUDIT FOUNDATION II L4; mutants: the air unread, the felt unread, the line unread)', () => {
-  const x = 2973, y = 157, bay = () => CLIMATES.Woodlands;
+  const x = 2050, y = 66, bay = () => CLIMATES.Woodlands;
   dropGroundCache();
   const was = [groundAirClimateIndex(bay)(x, y), feltClimateIndex(x, y, tamrielClimateAt(x, y)), capLineOfPixel(x, y, tamrielClimateAt)];
   assert.deepEqual([tamrielClimateAt(x, y), was[0], was[1]], [CLIMATES.Mountain, CLIMATES.Subtropical, CLIMATES.Subtropical], 'a mountain under its zone\'s own air');

@@ -138,12 +138,12 @@ test('land carry: the wiring - every save stamps its land, the quick save names 
   const save = readFileSync(new URL('../../src/systems/save/save.js', import.meta.url), 'utf8');
   assert.match(save, /groundFrame: GROUND_FRAME_LAW, land: LAND_LAW \};/);
   const quick = readFileSync(new URL('../../src/scenes/worldQuickSave.js', import.meta.url), 'utf8');
-  assert.match(quick, /pixel: playerTravelPixel\(\), place: placeOfSave\(host\.placeHere\?\.\(\)\)/);
+  assert.match(quick, /world: \{\n\s+place: placeOfSave\(host\._questLoc\?\.\(\)\),\n\s+pixel: playerTravelPixel\(\),/);
   const { CLIENT_FIELDS } = await import('../../src/net/realm/saveOwners.js');
   assert.ok(CLIENT_FIELDS.includes('land'));
   const world = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
   const at = world.indexOf('const carried = landCarried(extras, { worldPlaces, nearestTownOf });');
   assert.ok(at > 0 && at < world.indexOf("} else if (extras.locationKey === 'world' && extras.world?.pixel) {"), 'the carry before the world branch');
   assert.match(world.slice(at, at + 700), /reposition: REPOSITION\.RandomStartMarker[\s\S]*csaElsewhere = true/);
-  assert.match(world, /placeHere: \(\) => _questLoc\(\),/);
+  assert.match(world, /get _questLoc\(\) \{ return _questLoc; \},/);
 });

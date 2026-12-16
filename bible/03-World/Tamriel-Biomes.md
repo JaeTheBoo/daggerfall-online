@@ -12,7 +12,9 @@ each province. What a zone looks like is `Tamriel-Lands.md`'s.
   lore's places: its cities (`src/world/tamriel/tamrielGeography.js` `CITIES`) and its regions' hearts, some as offsets
   from a named summit (`heartsAnchor`), all in map squares of the lore grid. Seeds off the land snap to the nearest land within `SEED_SNAP` or are dropped,
   and are stood again whenever the land moves (`standSeeds`). Within `CITY_GROUND` of a city a point is that city's
-  zone. Borders wander, but a zone keeps to its province except near a border.
+  zone. Borders wander, but a zone keeps to its province except near a border. There a point looks across along its
+  wander, the wander turned a quarter each way and reversed, at a depth that changes every few units (`BORDER_LOOK`).
+  Where the neighbour's seed is nearer, its zone takes the point, so a zone's edge bends through a border.
 - **Peaks.** A zone that names ranges takes every point they lift past `PEAKS_LIFT`; a province's `peaks: true` zone
   takes the rest. Where the trace stands with the owner's heightmap, the peaks follow the relief: a province's highest
   8% (`PEAKS_SHARE`) of land past the Bay, above a floor and near a peaks range's spine. Red Mountain is its own zone,

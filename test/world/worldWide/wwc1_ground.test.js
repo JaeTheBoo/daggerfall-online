@@ -27,7 +27,7 @@ const TODAY = utcDay(NOW);
 const C = CLIMATES;
 const PROVINCE_REGIONS = PROVINCE_REGION_NAMES.map((_, i) => regionOfTheatre(i + 1));
 /** A pixel of Cyrodiil's (the Imperial Province's - theatre 9), well inside it. */
-const CX = 2400, CY = 900;
+const CX = 1600, CY = 800;
 /** A pixel of High Rock's past the Bay (theatre 1), north of the Bay's map: Woodlands, rich in trees and herbs, Mithril. */
 const HX = 500, HY = -100;
 const HIGH_ROCK = regionOfTheatre(1);

@@ -5,6 +5,7 @@
 // Run: node tools/loreTamriel/bakeLoreRings.mjs
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { isMain } from '../lib/isMain.mjs';
 import { LORE_LAND } from '../../src/world/tamriel/loreLandData.js';
 import { decodeLoreCells } from '../../src/world/tamriel/loreLand.js';
 import { loreProvinces, PROVINCE_IDS } from '../../src/world/tamriel/loreBorders.js';
@@ -376,7 +377,7 @@ export function ringsModule(baked) {
   return lines.join('\n');
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   const baked = bakeLoreRings();
   const out = fileURLToPath(new URL('../../src/world/tamriel/loreRingsData.js', import.meta.url));
   writeFileSync(out, ringsModule(baked));

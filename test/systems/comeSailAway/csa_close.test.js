@@ -448,7 +448,7 @@ test('CSA-J (the audit): the load\'s doors - OnStartLoad ahead of the save\'s pl
   assert.match(m, /modStartLoad: \(\) => host\.modStartLoad\?\.\(\),/);
   assert.match(m, /modLoaded: \(\) => host\.modLoaded\?\.\(\),/);
   // landed elsewhere: the four branches, and the helm let go
-  assert.equal((w.match(/csaElsewhere = true/g) ?? []).length, 3, 'the online wake, no door, a save of elsewhere');
+  assert.equal((w.match(/csaElsewhere = true/g) ?? []).length, 4, 'the online wake, no door, a save of elsewhere, a save carried from an older land');
   assert.match(w, /csaElsewhere = !pixel;[^\n]*\n\s+if \(!pixel\) townTalk\.say\('\(the dungeon you saved in could not be found/, 'the dungeon not found');
   assert.match(w, /townTalk\.say\(undergroundWakeText\(wake\.kind\)\);\n\s+csaElsewhere = true;/);
   assert.match(w, /else \{ _wodInside = false; townTalk\.say\('\(the dungeon could not be entered[^\n]*\n\s+if \(!entered\) csaElsewhere = true;/);

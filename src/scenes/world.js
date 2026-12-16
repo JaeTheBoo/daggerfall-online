@@ -14205,7 +14205,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     HCC_VENDOR, _spawnLedger, cam, campToRecord, camps, cityGuards, droppedLoot, droppedTorches, exteriorFoes,
     groundFrameHeight, groundFrameNative, hccRuntime, player, playerTicker, playerTravelPixel, state,
     townTalk, walkMode, weaponRig,
-    placeHere: () => _questLoc(),   // the place a save names (world/tamriel/landCarry.js placeOfSave)
+    get _questLoc() { return _questLoc; },   // the place a save names (world/tamriel/landCarry.js placeOfSave)
     get magic() { return magic; },   // the seam's law: a name the host's scope writes (a shadow's spelling) is read live
     get _traveling() { return _traveling; },
     get modes() { return modes; },

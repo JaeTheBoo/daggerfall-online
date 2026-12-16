@@ -116,8 +116,8 @@ test('DRAGON-CELL the client: a null answer is asked again from another pixel, a
 });
 
 test('DRAGON-CELL a square\'s ground past the Bay (groundIn): its towns every place of a town\'s kind about it - one the theatre lists not - its ground in the square alone and on a lane that stands (never a lane shut); kept for the square (mutants: the towns the listed alone; the square unbounded; any lane)', () => {
-  const town = { px: 2001, py: -98, name: 'Helbenar', type: LOCATION_TYPES.TownVillage, area: 100, theatre: 3, mapId: 1 };
-  const imperial = { ...town, px: 2504, py: 804, name: 'Bruma Road', mapId: 2 };   // Cyrodiil's, its lane shut here (`open`)
+  const town = { px: 1601, py: -98, name: 'Helbenar', type: LOCATION_TYPES.TownVillage, area: 100, theatre: 3, mapId: 1 };
+  const imperial = { ...town, px: 1604, py: 804, name: 'Bruma Road', mapId: 2 };   // Cyrodiil's, its lane shut here (`open`)
   let asks = 0;
   const places = {
     generation: () => 1, theatres: () => [], inTheatre: () => [], sources: () => [COUNTRY_SOURCE],
@@ -126,18 +126,18 @@ test('DRAGON-CELL a square\'s ground past the Bay (groundIn): its towns every pl
   const scans = createTheatreGateScans({ places: /** @type {any} */ (places), wet: () => false, spawnSalt: 1, idle: null, land: () => 1, open: (lane) => lane !== 9 });
   assert.equal(theatreAt(town.px, town.py), 3);
   assert.equal(theatreAt(imperial.px, imperial.py), 9);
-  const g = scans.groundIn(2000, -100, 16);
+  const g = scans.groundIn(1600, -100, 16);
   const ground = [...g.byArea.values()].flatMap((l) => [...l]);
   assert.ok(ground.length > 0, 'a countryside village\'s ring');
   for (const k of ground) {
     const x = (k % 16384) - 8192, y = Math.floor(k / 16384) - 8192;
-    assert.ok(x >= 2000 && x < 2016 && y >= -100 && y < -84, `${x},${y} in the square`);
+    assert.ok(x >= 1600 && x < 1616 && y >= -100 && y < -84, `${x},${y} in the square`);
     const d = Math.max(Math.abs(x - town.px), Math.abs(y - town.py));
     assert.ok(d >= 2 && d <= 4, 'on its ring');
   }
   assert.equal(g.towns[0].name, 'Helbenar');
   const n = asks;
-  assert.equal(scans.groundIn(2000, -100, 16), g, 'kept');
+  assert.equal(scans.groundIn(1600, -100, 16), g, 'kept');
   assert.equal(asks, n);
-  assert.deepEqual([...scans.groundIn(2496, 800, 16).byArea.values()].flatMap((l) => [...l]), [], 'never on a lane that stands no gate');
+  assert.deepEqual([...scans.groundIn(1596, 800, 16).byArea.values()].flatMap((l) => [...l]), [], 'never on a lane that stands no gate');
 });

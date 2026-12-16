@@ -6512,7 +6512,7 @@
  "test/systems/revenant/lair_home.test.js": 2,
  "test/systems/revenant/lair_reach.test.js": 5,
  "test/systems/revenant/lair_walk.test.js": 3,
- "test/systems/revenant/lairworld.test.js": 5,
+ "test/systems/revenant/lairworld.test.js": 4,
  "test/systems/revenant/revenant_audit.test.js": 7,
  "test/systems/revenant/revenant_companions.test.js": 5,
  "test/systems/revenant/revenant_fate.test.js": 8,

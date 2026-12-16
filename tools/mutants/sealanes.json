@@ -615,8 +615,8 @@
   {
     "name": "FEED-port-key-bare",
     "file": "src/scenes/naval/laneShips.js",
-    "old": "    if (!named) portNames.set(port, (named = { key: `port:${port.id}`, name: port.name }));",
-    "new": "    if (!named) portNames.set(port, (named = { key: port.id, name: port.name }));",
+    "old": "    if (!named) portNames.set(port.id, (named = { key: `port:${port.id}`, name: port.name }));",
+    "new": "    if (!named) portNames.set(port.id, (named = { key: port.id, name: port.name }));",
     "tests": [
       "test/systems/naval/sealanes.test.js"
     ]
