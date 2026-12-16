@@ -51,14 +51,16 @@ that draws its scrolled pane again on every press goes through `src/ui/domRepain
 
 **The picked piece stands beside the Reforge.** On the Reforge, Imprint and Sockets pages the card is in a box of its
 own, to the right of the window, and follows the piece picked (`createBrokerPanes`' `shell`, `CARD_APART_PAGES` in
-`src/ui/reforgeWindow.js`). The window stands in one place on every page and for every piece: the sheet keeps the
-box's room when it is empty, and gives its height no part in the window's. A screen under 900px wide or 500px high
-(`CARD_APART_SCREEN`) has no room for it, so the card stays in the window.
+`src/ui/reforgeWindow.js`). The window makes room for the box only while a card is in it (the shell's `card-apart`),
+so a page without one has the window in the middle of the screen. Another piece never moves it: the box's height has no
+part in the window's. A screen under 900px wide or 500px high (`CARD_APART_SCREEN`) has no room for the box, so the
+card stays in the window.
 
 **A held imprint says what it does** (`src/ui/imprintTip.js`). Each row of "Your imprints" opens the HUD's hover card
 (`src/ui/hud/hudTip.js`) with its power, its Legendary and the power's whole text: under the pointer, on focus and on
-a tap. The card follows its row through a redraw and a scroll. The classic skin has no hover card of its own, so the
-Reforge lays the rules there (`reforgeSkinCss`).
+a tap. The card follows its row through a redraw and a scroll. The page has one hover card, and the HUD that a window
+hides closes it only when it speaks for something in the HUD (`hideHudTipIn`). The classic skin has no hover card of
+its own, so the Reforge lays the rules there (`reforgeSkinCss`).
 
 ## Rules
 

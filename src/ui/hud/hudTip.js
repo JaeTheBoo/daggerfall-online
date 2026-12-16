@@ -10,6 +10,8 @@
 const TIP_CLASS = 'inv-tip hud-tip';
 let tipEl = null;
 let tipFor = null;
+/** The node the open card speaks for. */
+let tipAnchor = null;
 
 /** The card for `tip`, built in `doc` (not placed). */
 export function buildHudTip(doc, tip) {
@@ -64,6 +66,7 @@ export function showHudTip(anchor, tip, key = null, doc = globalThis.document) {
   hideHudTip();
   tipEl = buildHudTip(doc, tip);
   tipFor = key;
+  tipAnchor = anchor;
   tipEl.style.position = 'fixed';
   tipEl.style.left = '0px';
   tipEl.style.top = '0px';
@@ -86,6 +89,16 @@ export function hideHudTip() {
   tipEl?.remove();
   tipEl = null;
   tipFor = null;
+  tipAnchor = null;
+}
+
+/**
+ * Takes the card down if it speaks for something inside `surface`. A surface that is hidden closes its own card this
+ * way: there is one card for the whole page, and an open window's is not the surface's to close.
+ * @param {HTMLElement} surface
+ */
+export function hideHudTipIn(surface) {
+  if (tipAnchor && surface.contains(tipAnchor)) hideHudTip();
 }
 
 /** Whether a card is up, and for what. */

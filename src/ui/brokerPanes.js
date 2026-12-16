@@ -16,17 +16,19 @@ import { CARD_APART_SCREEN } from './enhanced/enhancedPlusStyle.js';
 
 /** The width at which the Broker's sheet lays the window as one column (ui/enhanced/enhancedPlusStyle.js BROKER_CSS). */
 const ONE_COLUMN = '(max-width: 720px)';
+/** The shell's class while a card stands in the box: the sheet then lays the two side by side. Without it the window
+ *  stands alone in the middle of the screen. */
+const CARD_APART_CLASS = 'card-apart';
 
 /**
  * Builds the box that stands beside a window and holds its card. It wears the window's own class, so it has the same
- * frame, the same presses, and a tap on it is a tap inside. The sheet keeps its room free, so the window never moves.
+ * frame, the same presses, and a tap on it is a tap inside.
  * @param {HTMLElement} shell the window's shell, which takes the box after the window
  * @returns {HTMLElement}
  */
 function createCardBox(shell) {
   const box = document.createElement('aside');
   box.className = 'broker-win broker-apart';
-  shell.classList.add('card-apart');
   shell.append(box);
   return box;
 }
@@ -77,6 +79,8 @@ export function createBrokerPanes(body, list, shell = null) {
   /** Stands the card's pane where the layout shows it. It is moved only when it must be: a moved pane loses its scroll. */
   const placeSide = () => {
     const isCardDrawn = side.children.length > 0;
+    const isInBox = Boolean(cardBox && isApart && isCardDrawn && apartScreen?.matches);
+    shell?.classList.toggle(CARD_APART_CLASS, isInBox);
     const pickedRow = oneColumn?.matches && isCardDrawn ? rowsNow().find(isPicked) : undefined;
     if (pickedRow) {
       side.setAttribute('role', 'listitem');
@@ -84,7 +88,7 @@ export function createBrokerPanes(body, list, shell = null) {
       sideHome = list;
       return;
     }
-    const home = cardBox && isApart && isCardDrawn && apartScreen?.matches ? cardBox : body;
+    const home = cardBox && isInBox ? cardBox : body;
     if (home === sideHome) return;
     side.removeAttribute('role');
     home.append(side);

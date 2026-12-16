@@ -1110,10 +1110,10 @@ body .broker-shell .broker-win .act[aria-disabled="true"]:active, body .broker-s
   box-shadow: 0 0 0 1px rgba(5,6,8,0.6); translate: none; cursor: help; }
 body .broker-shell .broker-win .act[aria-disabled="true"]:focus-visible { outline: 2px solid #9c937d; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .broker-shell .aura-ring { animation: none; } }
-/* ui/brokerPanes.js: a window whose card stands in a box beside it, on a screen with room for both. The box's room is
-   kept when no card is in it and its height is its own, so the window stays where it is on every page and for every row.
-   The spare room is shared out so that a wide screen still has the window in its middle. A dress whose frame reaches
-   further out (ui/grimoireDress.js) asks for a wider gap and edge */
+/* ui/brokerPanes.js: a window whose card stands in a box beside it, on a screen with room for both. The shell has the
+   class only while a card is in the box, so a window alone stands in the middle. The box's height is its own, so the
+   window stays where it is for every row. The spare room is shared out so that a wide screen has the window in its
+   middle with the box too. A dress whose frame reaches further out (ui/grimoireDress.js) asks for a wider gap and edge */
 .broker-shell > .broker-apart:empty { display: none; }
 @media ${CARD_APART_SCREEN} {
   .broker-shell.card-apart { --gap: var(--apart-gap, 24px); padding: 16px var(--apart-edge, 16px);

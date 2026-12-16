@@ -206,6 +206,30 @@ test('BROKER-PANES the piece picked on the Reforge, Imprint and Sockets pages st
   });
 });
 
+test('BROKER-PANES the window makes room for the box only while a card is in it, and stands alone in the middle without one (mutants: the room always kept; never made)', () => {
+  onScreen(WIDE, (host, turnTo) => {
+    const items = rarePieces(6);
+    for (const piece of items) piece.sockets = [SOCKET_EMPTY];
+    const view = mountReforge(host, 0, { items: () => items, payer: () => ({ items, imprintCharges: {} }) });
+    const isBesideBox = () => one(host, 'reforge-shell').className.split(' ').includes('card-apart');
+    for (const page of ['reforge', 'salvage', 'imprint', 'codex', 'sockets', 'scry', 'reforge', 'imbue']) {
+      goToPage(host, page);
+      assert.equal(isBesideBox(), ['reforge', 'imprint', 'sockets'].includes(page), page);
+    }
+    goToPage(host, 'reforge');
+    byClass(host, 'broker-offer')[4].onclick();
+    assert.ok(isBesideBox(), 'another piece moves nothing');
+    turnTo(SMALL);
+    assert.ok(!isBesideBox(), 'no room on the screen');
+    turnTo(WIDE);
+    assert.ok(isBesideBox());
+    items.length = 0;
+    view.repaint();
+    assert.ok(!isBesideBox(), 'no piece to pick, no box');
+    view.unmount();
+  });
+});
+
 test('BROKER-PANES the box keeps its scroll as the same piece is drawn again, and opens the next piece at its top (mutants: the window\'s body alone held)', () => {
   onScreen(WIDE, (host) => {
     const view = mountReforge(host);
@@ -331,7 +355,7 @@ test('BROKER-PANES the sheet gives the rows and the card a scroll each, and one 
   assert.match(BROKER_CSS, /@media \(max-width: 720px\) \{[^@]*\.broker-side \{ flex: 0 0 auto; overflow: visible; \}/);
 });
 
-test('BROKER-PANES the sheet keeps the window still whatever the box holds: the box\'s column stands when it is empty, and its height is no part of the window\'s row', () => {
+test('BROKER-PANES the sheet keeps the window still whatever the box holds: the box\'s height is no part of the window\'s row', () => {
   const start = BROKER_CSS.indexOf(`@media ${CARD_APART_SCREEN} {`);
   assert.ok(start > 0, 'laid only where there is room');
   const apart = BROKER_CSS.slice(start, BROKER_CSS.indexOf('\n}', start));

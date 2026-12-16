@@ -42,7 +42,14 @@ class Node_ {
   get childNodes() { return this.children; }   // GUIDE2: the pause journal's PX22 meta line asks it (a real node's live NodeList)
   get dataset() { return (this._dataset ??= {}); }   // L10N merge: the enhanced hotbar's slots (enhancedHotbar.js) tag themselves, as a real node's DOMStringMap
   set dataset(v) { this._dataset = v; }   // ...and a test that hands a node its own keeps it
-  get classList() { const n = this; return { add: (c) => { n.className += ' ' + c; }, remove() {}, toggle() {}, contains: (c) => n.className.split(/\s+/).includes(c) }; }
+  get classList() {
+    const n = this;
+    const contains = (c) => n.className.split(/\s+/).includes(c);
+    const add = (c) => { n.className += ' ' + c; };
+    const remove = (c) => { if (contains(c)) n.className = n.className.split(/\s+/).filter((x) => x && x !== c).join(' '); };
+    const toggle = (c, force = !contains(c)) => { if (!force) remove(c); else if (!contains(c)) add(c); return Boolean(force); };
+    return { add, remove, toggle, contains };
+  }
 }
 /** AUDIT 31 U1: A NODE TAKEN OUT OF THE DOCUMENT TAKES THE FOCUS WITH IT, as a browser's does - the focus falls to the
  *  body. Without it a window that emptied itself before a tab looked for the focused field found it still "focused",

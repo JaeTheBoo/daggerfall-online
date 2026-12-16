@@ -124,5 +124,23 @@
     "tests": [
       "test/ui/imprinttip.test.js"
     ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-hidden-hud-closes-every-card",
+    "file": "src/ui/hud/hudTip.js",
+    "old": "if (tipAnchor && surface.contains(tipAnchor)) hideHudTip();",
+    "new": "if (tipAnchor) hideHudTip();",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-hidden-hud-keeps-its-own-card",
+    "file": "src/ui/enhanced/enhancedHud.js",
+    "old": "    hideHudTipIn(host);",
+    "new": "    ",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
   }
 ]

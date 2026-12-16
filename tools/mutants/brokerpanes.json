@@ -110,8 +110,8 @@
   {
     "name": "BROKER-PANES-the-card-left-in-the-window",
     "file": "src/ui/brokerPanes.js",
-    "old": "apartScreen?.matches ? cardBox : body;",
-    "new": "apartScreen?.matches ? body : body;",
+    "old": "cardBox && isInBox ? cardBox : body;",
+    "new": "cardBox && isInBox ? body : body;",
     "tests": [
       "test/ui/brokerpanes.test.js"
     ]
@@ -119,8 +119,8 @@
   {
     "name": "BROKER-PANES-the-room-unasked",
     "file": "src/ui/brokerPanes.js",
-    "old": "isCardDrawn && apartScreen?.matches ? cardBox",
-    "new": "isCardDrawn ? cardBox",
+    "old": "isCardDrawn && apartScreen?.matches);",
+    "new": "isCardDrawn);",
     "tests": [
       "test/ui/brokerpanes.test.js"
     ]
@@ -166,6 +166,24 @@
     "file": "src/ui/reforgeWindow.js",
     "old": "new Set(['reforge', 'imprint', 'sockets'])",
     "new": "new Set(['reforge', 'imprint'])",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-room-always-kept",
+    "file": "src/ui/brokerPanes.js",
+    "old": "shell?.classList.toggle(CARD_APART_CLASS, isInBox);",
+    "new": "shell?.classList.toggle(CARD_APART_CLASS, Boolean(cardBox));",
+    "tests": [
+      "test/ui/brokerpanes.test.js"
+    ]
+  },
+  {
+    "name": "BROKER-PANES-the-room-never-made",
+    "file": "src/ui/brokerPanes.js",
+    "old": "shell?.classList.toggle(CARD_APART_CLASS, isInBox);",
+    "new": "shell?.classList.toggle(CARD_APART_CLASS, false);",
     "tests": [
       "test/ui/brokerpanes.test.js"
     ]

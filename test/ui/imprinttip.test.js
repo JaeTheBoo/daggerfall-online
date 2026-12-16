@@ -6,6 +6,7 @@ import { imprintTip } from '../../src/ui/imprintTip.js';
 import { mountReforgeWindow, reforgeSkinCss } from '../../src/ui/reforgeWindow.js';
 import { bindHudTips, hideHudTip } from '../../src/ui/hud/hudTip.js';
 import { HUD_TIP_CSS, PLUS_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
+import { destroyEnhancedHud, drawEnhancedHud, hideEnhancedHud } from '../../src/ui/enhanced/enhancedHud.js';
 import { allLegendaries, legendaryById, powerOf, SURVIVAL_OFF_NOTE } from '../../src/systems/loot/lootRarity.js';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import { SURVIVAL_PREF } from '../../src/systems/survival/switch.js';
@@ -185,6 +186,30 @@ test('a box another part of the page opened is not the imprints\' to move or clo
     unbind();
     badge.remove();
     close();
+  }
+});
+
+test('the HUD an open window hides closes its own card every frame, and leaves the imprint\'s box up (mutants: every card closed; the HUD\'s own left up)', () => {
+  const character = { health: 1, maxHealth: 1, magicka: 0, maxMagicka: 1, fatigue: 1, items: [], equip: { slots: {} } };
+  drawEnhancedHud(character, 0, 0, { weapon: null, weaponSheathed: true });
+  const [hud] = byClass(document.body, 'hud');
+  const need = document.createElement('div');
+  hud.append(need);
+  const unbind = bindHudTips(need, () => ({ node: need, tip: { title: 'Hunger' }, key: 'stat:hunger' }));
+  const { list, rowOf, close } = mountImprints();
+  try {
+    need.dispatch('mouseover', {});
+    assert.equal(tips().length, 1, 'the need\'s card is up');
+    hideEnhancedHud();
+    assert.deepEqual(tips(), [], 'and goes with the HUD');
+    list.dispatch('mouseover', { target: rowOf('graveward') });
+    hideEnhancedHud();
+    hideEnhancedHud();
+    assert.equal(tipWords()[0]?.[0], powerOf('graveward').name, 'the window\'s card stays, frame after frame');
+  } finally {
+    close();
+    unbind();
+    destroyEnhancedHud();
   }
 });
 
