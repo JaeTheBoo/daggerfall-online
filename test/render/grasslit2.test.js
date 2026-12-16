@@ -21,6 +21,7 @@ import { packAdapt, unpackAdapt } from '../../src/render/airPass.js';
 import { SHADOW_POINT_CASTERS } from '../../src/render/shadowPass.js';
 import { glslFunctions } from '../glsl.mjs';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2: the world host whole
+import { grassGroundReads } from '../../src/render/grassGround.js';
 
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), 'utf8');
 const close = (a, b, e = 1e-9) => a.every((v, i) => Math.abs(v - b[i]) <= e);
@@ -353,7 +354,7 @@ test('GRASS-LIT2: the host reads the slope off the near grid\'s normals it keeps
   const w = hostText('src/scenes/world.js');
   assert.ok(w.includes('groundNormals: labGrass && stride === 1 ? normals : null,'), 'a near pixel keeps its grid\'s normals - AUDIT B1: only where there is grass');
   assert.ok(w.includes('p.groundNormals = labGrass && stride === 1 ? grid.normals : null;'), 'and a promotion or a demotion moves them with the surface');
-  assert.ok(w.includes('return surfaceNormalAt(p.groundNormals, x - t[0], z - t[2], grassNormalScratch);'));
+  assert.ok(src('render/grassGround.js').includes('return surfaceNormalAt(p.groundNormals, x - t[0], z - t[2], normalScratch);'));
   // the mod's tile set, asked before the three are learned so they land in one step
   // (AUDIT HOST-SPLIT 2, the second read: it ended at the build's createTerrainSurface, which now stands in the module the
   // join appends - so the slice ran to the end of world.js and any line below passed. It ends at the next door, in world.js)
@@ -644,15 +645,15 @@ function lift(text, names, values) {
 const hookText = (w, start) => { const i = w.indexOf(start); assert.ok(i >= 0, start); return w.slice(i, w.indexOf('\n    };\n', i) + 7); };
 
 test('AUDIT GRASS-LIT2 C8: the host\'s slope asks the drawn surface only where the pixel keeps its normals - a far pixel, or the field off, is level, not a throw', () => {
-  const w = hostText('src/scenes/world.js');
-  const start = w.indexOf('const slope = (x, z) => {\n        const hit = pieceAt(x, z);');
-  const text = w.slice(start, w.indexOf('\n      };', start) + 9);
-  const scratch = [0, 0, 0];
-  const run = (hit) => new Function('pieceAt', 'surfaceNormalAt', 'grassNormalScratch', `${text}\nreturn slope;`)(() => hit, surfaceNormalAt, scratch)(10, 20);
-  assert.equal(run(null), null, 'off the built pixels');
-  assert.equal(run({ p: { groundNormals: null }, t: [0, 0, 0] }), null, 'a pixel drawn at a stride keeps no normals: level');
+  const tables = { grassRecords: new Map(), groundPuddles: new Map(), groundMeanColour: new Map() };
+  const readsOver = (pixel) => grassGroundReads({ pieces: pixel ? [{ p: { px: 0, py: 0, ...pixel }, t: [0, 0, 0] }] : [], size: TERRAIN_SIZE, tables, sea: -Infinity, clearing: null });
+  assert.equal(readsOver(null).slope(10, 20), null, 'off the built pixels');
+  assert.equal(readsOver({ groundNormals: null }).slope(10, 20), null, 'a pixel drawn at a stride keeps no normals: level');
   const flat = new Float32Array(HEIGHTMAP_DIMENSION * HEIGHTMAP_DIMENSION * 3).map((_, i) => (i % 3 === 1 ? 1 : 0));
-  assert.equal(run({ p: { groundNormals: flat }, t: [0, 0, 0] }), scratch, 'and one that keeps them is read into the one scratch');
+  const kept = readsOver({ groundNormals: flat });
+  const first = kept.slope(10, 20);
+  assert.deepEqual([...first], [0, 1, 0], 'and one that keeps them is read');
+  assert.equal(kept.slope(30, 40), first, 'into the one scratch');
 });
 
 test('AUDIT GRASS-LIT2 C9: the shot hooks run - the hillside hook keeps to a slope steep enough, the wood hook to the most forest on grass', () => {

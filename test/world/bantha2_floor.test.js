@@ -19,6 +19,7 @@ import { TERRAIN_SIZE as PIXEL_M } from '../../src/world/terrain/terrainSampler.
 import { smoothstep } from '../../src/systems/mathf.js';
 import { glslFunctions } from '../glsl.mjs';
 import { hostText } from '../hostText.mjs';
+import { grassGroundText } from '../grassGroundText.mjs';   // the grass's ground: the host, its near ring and the ground law
 
 const A = process.env.ARENA2_PATH;
 const HAVE = !!A && existsSync(join(A, 'TEXTURE.402'));
@@ -264,8 +265,8 @@ test('BANTHA2 THE WIRING: the world builds the floor after the jungle, with the 
   assert.match(w, /onArrive: \(\) => \{ labGrassField = null; \}/, 'the meadow placed again beside it');
   // PIN MOVED (OW-HITCH): the records are learned in the ground sets' home, scenes/groundSets.js (HOST-SPLIT)
   assert.match(readFileSync(new URL('../../src/scenes/groundSets.js', import.meta.url), 'utf8'), /grassRecords\.set\(groundArchive, grassRecordsOf\(layers\)\); floorRecords\.set\(groundArchive, floorRecordsOf\(layers\)\);/);
-  assert.match(w, /const keep = \(x, z, floor = false\) => \{/);
-  const pair = w.indexOf('jungleFloor.pair(createGrassField(labGrass, { keep, ground, slope, density: grassDensity }))');
+  assert.match(grassGroundText(), /const keep = \(x, z, floor = false\) => \{/);
+  const pair = w.indexOf('jungleFloor.pair(createGrassField(labGrass, { keep, ground, slope, density: grassDensity, placer }))');
   const meadowWalk = w.indexOf('labGrassField.update(ex, ez, keep, ground, slope);');
   const floorWalk = w.indexOf('jungleFloor?.update(ex, ez, (x, z) => keep(x, z, true), ground, slope);');
   const meadowDraw = w.indexOf('LAB_GRASS.range, getPref(\'grassStyle\'));');

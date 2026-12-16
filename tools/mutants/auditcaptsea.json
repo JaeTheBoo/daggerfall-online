@@ -1043,9 +1043,9 @@
   },
   {
     "name": "ACS-G5-tv-water",
-    "file": "src/scenes/world.js",
-    "old": "!woods.isTamrielGround && !woods.etherLaw?.(px, py) && (px < 0",
-    "new": "!woods.isTamrielGround && (px < 0",
+    "file": "src/world/water/travelWater.js",
+    "old": "!woods.isTamrielGround && !woods.etherLaw?.(px, py) && !inBay(px, py)",
+    "new": "!woods.isTamrielGround && !inBay(px, py)",
     "tests": [
       "test/systems/naval/auditcaptsea.test.js"
     ]

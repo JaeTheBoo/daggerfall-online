@@ -194,7 +194,7 @@ test('AUDIT 58 F4: the host runs both repairs at ReadyCheck’s point - before t
     return i;
   };
   const dict = at(/const mapDict = buildMapDict\(maps\);/, 'builds the map dict');
-  const dilate = at(/const dilated = dilateCoastalClimate\(maps, 2\);/, 'dilates the coastal climate');
+  const dilate = at(/const dilated = dilateWorldClimate\(maps\);/, 'dilates the coastal climate');
   const smooth = at(/smoothLocationNeighbourhood\(mapDict, woods\);/, 'smooths the location neighbourhoods');
   const sync = at(/woods\.syncHeightMapBytes\(\);/, 'syncs the smoothed heights back');
   const client = at(/new TerrainGenClient\(\{ woods, woodsBytes \}\)/, 'builds the terrain client');
