@@ -1,7 +1,7 @@
 // @ts-check
 // A dungeon past the Bay that rerolls stands for one day on one roll: the account service draws it the first time
 // anyone asks that day, and every page and the game server lay the same dungeon from it with their own game files.
-// A roll holds only numbers and size names, so a service that has no game files can draw it, keep it and check it.
+// A roll holds only numbers and names, so a service that has no game files can draw it, keep it and check it.
 import { LOCATION_TYPES, DUNGEON_TYPES } from '../../formats/mapsFile.js';
 import { ONLINE_DUNGEON_SIZES } from '../dungeonSizeDraw.js';
 import { pickWeighted } from '../../systems/livingWorld/seed.js';
