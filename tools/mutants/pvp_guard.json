@@ -378,7 +378,7 @@
   {
     "name": "PVP-SPELL-CRIT-the-chance",
     "file": "src/combat/pvpSpellCrit.js",
-    "old": "Math.trunc(crit / (4 - luckTerm))",
+    "old": "Math.trunc(crit / divisor)",
     "new": "Math.trunc(crit / 4)",
     "tests": [
       "test/combat/pvp_guard.test.js"

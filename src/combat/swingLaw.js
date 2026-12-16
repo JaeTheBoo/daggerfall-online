@@ -7,7 +7,12 @@
 // and whether it takes both hands, and the live Strength. Bare hands and a beast's claws weigh nothing.
 //
 // Not a DFU member. Ledger A (SWING-LAW).
-import { registerSwingReader } from '../characters/weaponStates.js';
+import {
+  registerSwingReader,
+  registerSwingPaceMod,
+  SWING_TEMPO_AT_0,
+  SWING_TEMPO_AT_100,
+} from '../characters/weaponStates.js';
 import { WEAPON_TYPES } from './fpsWeapon.js';
 import { EQUIP_SLOTS } from '../systems/equip.js';
 import { getItemHands, ITEM_HANDS } from '../characters/equipTable.js';
@@ -68,5 +73,15 @@ export function swingFamily(ctx) {
  *  rig exists without it. Kept for a caller that cleared the reader and wants it back. */
 export function installSwingLaw() {
   registerSwingReader(readSwing);
+  registerSwingPaceMod(SWING_SPEED_PACE, speedPace);
 }
+
+/** The pace modifier for Speed past 100. swingTempo holds Speed at 100, so the rest quickens a swing as a pace
+ *  modifier and shares their cap (SWING_PACE_MOST) and the frame's floor. */
+export const SWING_SPEED_PACE = 'speedPast100';
+/** Percent a point of live Speed past 100 quickens a swing: the tempo's slope at 100 (its span over 100 points, as a
+ *  share of its value there, in percent), so the line runs on smooth. */
+export const SWING_SPEED_PAST_PCT = (SWING_TEMPO_AT_0 - SWING_TEMPO_AT_100) / SWING_TEMPO_AT_100;
+/** @param {any} ctx @returns {number} */
+export const speedPace = (ctx) => Math.max(0, liveStat(ctx.entity, 'speed') - 100) * SWING_SPEED_PAST_PCT;
 installSwingLaw();

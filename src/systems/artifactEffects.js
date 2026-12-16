@@ -27,8 +27,8 @@
 // MACE STATE is an activeEffects entry (kind 'artifact', key
 // 'maceOfMolagBal') - the same shape every other persistent modifier
 // takes, so the save carries it for free and liveStat reads its
-// strength mod through one added arm, and its strength MAX mod
-// (statMaxMods) through the max-mod layer every live entry has.
+// strength mod through one added arm. DFU raises the strength max mod
+// beside it (MaceOfMolagBalEffect.cs:138); here no ceiling stops the gain.
 
 import { savingThrow, ELEMENTS, EFFECT_FLAGS } from './spellcast.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
@@ -102,8 +102,7 @@ export const WABBAJACK_CAREER_IDS = Object.freeze([
 
 /** The Mace's incumbent state, as the entry every persistent modifier
  *  is: minted on first strike, read by liveStat's 'artifact' arm (its
- *  statMods) and max-mod layer (its statMaxMods - the live effect's
- *  StatMaxMods, MaceOfMolagBalEffect.cs:75/:138). */
+ *  statMods). */
 export function maceState(entity, mint = false) {
   let entry = (entity.activeEffects ?? []).find((a) => a.kind === 'artifact' && a.key === 'maceOfMolagBal' && !a.ended);
   if (!entry && mint) {
@@ -111,7 +110,6 @@ export function maceState(entity, mint = false) {
       kind: 'artifact',
       key: 'maceOfMolagBal',
       statMods: {},
-      statMaxMods: {},
       maxMagickaIncrease: 0,
       lastStrikeTime: 0,
     };
@@ -236,7 +234,6 @@ const HANDLERS = new Map([
         const st = maceState(entity);
         if (st && nowMinutes > (st.lastStrikeTime ?? 0) + MACE_MAX_INCREASE_ROUNDS) {
           st.maxMagickaIncrease = 0;
-          st.statMaxMods = {}; // SetStatMaxMod(Strength, 0) (:75)
           st.statMods = {}; // SetStatMod(Strength, 0) (:76)
         }
       },
@@ -272,8 +269,7 @@ const HANDLERS = new Map([
           // Random.Range(1, 7) - 1d6
           const strengthDrained = 1 + Math.min(5, Math.floor(rolls() * 6));
           drainStrength(target, strengthDrained);
-          // MACE-MAX: ChangeStatMaxMod then ChangeStatMod (:138-139) - the max too, or a wielder at 100 gains nothing
-          (st.statMaxMods ??= {}).strength = (st.statMaxMods.strength ?? 0) + strengthDrained;
+          // ChangeStatMod (:139); DFU's ChangeStatMaxMod (:138) has no ceiling to lift here
           st.statMods.strength = (st.statMods.strength ?? 0) + strengthDrained;
         }
         st.lastStrikeTime = nowMinutes;

@@ -429,7 +429,7 @@ test('LR1: four hosts - every list a host mints rolls at its source, and the pil
   assert.match(read('src/scenes/hostCombat.js'), /rollCorpseLoot\(entity, basics, \{ rolls, luck, find, qualityMult: lootQualityMult, weights: plain\?\.plainLadder \? plainFoeRarityWeights\(ease\) : null, level: lootGateLevel\(player\) \}\);/, 'the corpse door, in the one seam (RF2; FOE-CAP: a plain foe\'s ladder beside it)');   // PIN MOVED (AUDIT UPDATE L4): and its roller's level (LOOT-GATE)   // PIN MOVED (PARTY-LOOT): the caller's Luck and finders, the roller's own by default
   assert.match(read('src/systems/loot/pileRolls.js'), /addPileLootExtras\(generateLootItems\(lootKey, \{ level, gender \}, rolls\), lootKey, rolls, \{ locationIndex: locationType, luck, level \}\);\s*rollLootRarity\(items, pileSource\(INTERIOR_RARITY_TIER\), \{ rolls, luck, level \}\)/, 'a tavern\'s pile, one roll for the page and the stock');
   assert.match(read('src/scenes/interiorContext.js'), /stockPile\(source\) \?\? treasurePileItems\(locationType, \{ level, gender, luck \}\)/, 'the tavern asks the server\'s pile first');   // PIN MOVED (AUDIT UPDATE L4): and the player's level (LOOT-GATE)
-  assert.match(read('src/scenes/worldModes.js'), /luck: liveStat\(playerEntity, 'luck'\),   \/\/ LR1/, 'the interior host hands its luck in');
+  assert.match(read('src/scenes/worldModes.js'), /luck: lootLuck\(playerEntity\),   \/\/ LR1/, 'the interior host hands its luck in');
   // the reads, at DFU's own read sites
   const f = read('src/combat/formulas.js');
   // RF1: the reads are the entity's channels' - test/systems/rf1_entitymods.test.js pins each site; here, that the fold is registered there

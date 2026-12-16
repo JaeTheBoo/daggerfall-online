@@ -83,25 +83,6 @@
     ]
   },
   {
-    "name": "VAMPSHARE-the-server-keeps-a-forged-ceiling",
-    "file": "game-server/src/character.js",
-    "old": "    if (a.racial === 'vampirism') a.statMaxMods = Object.fromEntries(Object.entries(a.statMods).filter(([, v]) => v > 0));\n    else delete a.statMaxMods;\n",
-    "new": "",
-    "tests": [
-      "test/server/gameserver_tongue.test.js",
-      "test/server/gameserver_buffs.test.js"
-    ]
-  },
-  {
-    "name": "VAMPSHARE-told-off-strips-the-curse-ceiling",
-    "file": "game-server/src/seatBuffs.js",
-    "old": "    if (entry.statMaxMods && a.kind !== 'racialOverride') {",
-    "new": "    if (entry.statMaxMods) {",
-    "tests": [
-      "test/server/gameserver_buffs.test.js"
-    ]
-  },
-  {
     "name": "UTD-burns-through-a-jump",
     "file": "src/systems/enchantments.js",
     "old": "        if (syntheticTimeIncrease()) return;\n        if (round % DAMAGE_PER_ROUNDS !== 0) return;",

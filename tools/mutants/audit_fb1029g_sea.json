@@ -237,8 +237,8 @@
   {
     "name": "AFB-SEA-F5-the-bays-bound-unpadded",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "      if (inBay(lane.a.px, lane.a.py)) return Math.min(da, db) <= LANE_PATH_PX / 2 + pad;",
-    "new": "      if (inBay(lane.a.px, lane.a.py)) return Math.min(da, db) <= LANE_PATH_PX / 2 + LANE_NEAR_PX;",
+    "old": "    if (inBay(lane.a.px, lane.a.py)) return Math.min(da, db) <= LANE_PATH_PX / 2 + pad;",
+    "new": "    if (inBay(lane.a.px, lane.a.py)) return Math.min(da, db) <= LANE_PATH_PX / 2 + LANE_NEAR_PX;",
     "tests": [
       "test/systems/naval/fb1029g_searows.test.js"
     ],
@@ -247,8 +247,8 @@
   {
     "name": "AFB-SEA-F5-the-far-bound-unpadded",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "      return da + db <= beyondPathPx(lane) + 2 * pad; // NIBEN-SEA: a canal harbour's lane its own",
-    "new": "      return da + db <= beyondPathPx(lane) + 2 * LANE_NEAR_PX; // NIBEN-SEA: a canal harbour's lane its own",
+    "old": "    return da + db <= beyondPathPx(lane) + 2 * pad; // NIBEN-SEA: a canal harbour's lane its own",
+    "new": "    return da + db <= beyondPathPx(lane) + 2 * LANE_NEAR_PX; // NIBEN-SEA: a canal harbour's lane its own",
     "tests": [
       "test/systems/naval/fb1029g_searows.test.js"
     ],
@@ -257,8 +257,8 @@
   {
     "name": "AFB-SEA-F5-the-cross-bound-unpadded",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "      if (lane.cross) return da + db <= CROSS_LANE_PATH_PX + 2 * pad;",
-    "new": "      if (lane.cross) return da + db <= CROSS_LANE_PATH_PX + 2 * LANE_NEAR_PX;",
+    "old": "    if (lane.cross) return da + db <= CROSS_LANE_PATH_PX + 2 * pad;",
+    "new": "    if (lane.cross) return da + db <= CROSS_LANE_PATH_PX + 2 * LANE_NEAR_PX;",
     "tests": [
       "test/systems/naval/fb1029g_searows.test.js"
     ],

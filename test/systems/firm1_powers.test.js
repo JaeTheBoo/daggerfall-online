@@ -14,7 +14,7 @@ import { pathTo, treeStats, blowPct, pctOf } from '../../src/net/firmament/firma
 import { createCharacter } from '../../src/systems/chargen.js';
 import { buildCustomCareer } from '../../src/systems/customClass.js';
 import { SKILLS, skillValue, permanentSkillValue } from '../../src/systems/skills.js';
-import { liveStat } from '../../src/systems/statMods.js';
+import { liveStat, liveStatTotal } from '../../src/systems/statMods.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { mentorProfile } from '../../src/systems/mentorMode.js';   // MENTOR2: the profile the producer mints
 import { computeEntityMods, weaponBlowMods, entityWeightMult, EMPTY_MODS } from '../../src/systems/entityMods.js';
@@ -97,7 +97,7 @@ test('FIRM1 powers: RAW ON THE KEY STARS, PERCENT ON THE SMALL - a small star\'s
   assert.ok(liveStat(p, 'strength') - before < 40 * c['pct.strength'] / 100 + 1);
 });
 
-test('FIRM-MAX: A STAR LANDS ON A MAXED STAT - its gain lifts the attribute\'s live ceiling by itself, so +2% Speed on a 100 reads past 100; a Fortify still stops at the lifted ceiling, and with the sky off the ceiling is DFU\'s again (mutants: the fold writes no statMax; liveStat leaves it out of the ceiling)', () => {
+test('FIRM: A STAR LANDS ON A MAXED STAT - its gain carries the attribute past 100 as every bonus does, where it counts on the attribute\'s curve; a Fortify adds on top with no ceiling, online or off', () => {
   const p = hero();
   p.stats.speed = 100;
   setFirmamentOnline(true);
@@ -106,18 +106,15 @@ test('FIRM-MAX: A STAR LANDS ON A MAXED STAT - its gain lifts the attribute\'s l
   assert.deepEqual([c.speed, c['pct.speed']], [2, 2]);
   setFirmamentTree(t);
   computeEntityMods(p);
-  assert.equal(liveStat(p, 'speed'), 104, '100 + 2 + 2% of 100');
+  assert.equal(liveStatTotal(p, 'speed'), 104, '100 + 2 + 2% of 100');
+  assert.equal(liveStat(p, 'speed'), 101, 'past 100 a point counts for less');
   p.activeEffects.push({ kind: 'fortifyAttribute', stat: 'speed', magnitude: 20, roundsRemaining: 5 });
-  assert.equal(liveStat(p, 'speed'), 104, 'a Fortify fills the lift, never past it');
-  p.stats.speed = 95;
-  computeEntityMods(p);
-  assert.equal(liveStat(p, 'speed'), 103, 'the ceiling is 100 + the gain, whatever the stat under it (95 x 2% floors to 1: 100 + 2 + 1)');
+  assert.equal(liveStatTotal(p, 'speed'), 124, 'a Fortify adds on top');
   p.activeEffects.length = 0;
-  p.stats.speed = 100;
   setFirmamentOnline(false);
   computeEntityMods(p);
   p.activeEffects.push({ kind: 'fortifyAttribute', stat: 'speed', magnitude: 20, roundsRemaining: 5 });
-  assert.equal(liveStat(p, 'speed'), 100, 'offline: no sky, DFU\'s MaxStatValue');
+  assert.equal(liveStatTotal(p, 'speed'), 120, 'offline: no sky, the Fortify alone');
 });
 
 test('FIRM1 powers: A REFEREED FIGHT AND A MENTOR - in a duel the combat channels sleep and the life channels stay; MENTOR2: a mentor\'s combat channels act at the mentor\'s share and the life channels whole (it had carried no sky at all) (mutants: the duel wakes; the mentor asleep; a life channel scaled; the combat channels whole)', () => {

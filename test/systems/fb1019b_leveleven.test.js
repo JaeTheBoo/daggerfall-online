@@ -51,7 +51,7 @@ test('LEVEL-EVEN: online the floor rides the layer - the maximum lifted to it, h
   assert.equal(lucky.maxHealth, 300, 'above the floor: as rolled');
 });
 
-test('LEVEL-EVEN: the floor is retroactive - Endurance raised later pays every level back, and the Firmament\'s stars count; a save keeps the stored maximum and the health at its share (mutants: the stars\' Endurance left out)', () => {
+test('LEVEL-EVEN: the floor is retroactive - Endurance raised later pays every level back; a bonus to Endurance stays out of the floor and adds its own health above it; a save keeps the stored maximum and the health at its share', () => {
   const e = hero();
   setRenownLayer(e, 1);
   e.stats.endurance = 70;
@@ -59,7 +59,9 @@ test('LEVEL-EVEN: the floor is retroactive - Endurance raised later pays every l
   assert.equal(e.maxHealth, Math.floor(55 + 9 * 24.5), 'END 50 -> 70 lifts all nine levels');
   e.stats.endurance = 50;
   setOnlineLayerExtra(e, { end: 15 });
-  assert.equal(e.maxHealth, Math.floor(55 + 9 * 23.5), 'the stars\' +15 Endurance reads 65');
+  assert.equal(e.maxHealth, Math.floor(55 + 9 * 22.5), 'the layer takes no Endurance: the floor reads END 50');
+  e.activeEffects = [{ kind: 'fortifyAttribute', stat: 'endurance', magnitude: 15, roundsRemaining: 4 }];
+  assert.equal(e.maxHealth, Math.floor(55 + 9 * 22.5) + Math.floor(9 * 15 * 0.1), 'a +15 bonus: the floor at END 50, and a tenth a point a level above it');
   e.health = Math.round(e.maxHealth / 2);
   const off = offlineVitals(e);
   assert.equal(off.health, 100, 'half of the online body is half of the stored one');
@@ -99,7 +101,7 @@ test('LEVEL-EVEN: the leveling screen says the five online and the roll offline'
   assert.match(off, /Each level rolls 4 to 6 attribute points\./);
 });
 
-test('LEVEL-EVEN: the Firmament\'s Endurance reaches the floor through its own layer round - a star that lifts Endurance across a tenth lifts every level; asleep it lifts none (mutant: the round hands no Endurance)', async () => {
+test('LEVEL-EVEN: the Firmament\'s Endurance stays out of the floor - its layer round hands the floor none, asleep or awake, since a bonus to Endurance adds its own health (mutant: the round hands Endurance again)', async () => {
   const { setFirmamentTree, setFirmamentOnline, _resetFirmamentLiveForTests } = await import('../../src/systems/firmamentLive.js');
   const { firmamentLayer, _resetFirmamentPowersForTests } = await import('../../src/systems/firmamentPowers.js');
   const { _resetSigilForTests } = await import('../../src/systems/sigil/sigil.js');
@@ -113,13 +115,13 @@ test('LEVEL-EVEN: the Firmament\'s Endurance reaches the floor through its own l
   assert.equal(e.maxHealth, before, 'offline the sky sleeps - no Endurance reaches the floor');
   setFirmamentOnline(true);
   firmamentLayer(e);
-  assert.equal(e.maxHealth, Math.floor(33 + 9 * 7), 'END 60 with the sign: +1 a level, every level');
+  assert.equal(e.maxHealth, before, 'awake the floor still reads END 59: the sign\'s point is a bonus, not the floor\'s');
   setRenownLayer(e, null);
   _resetFirmamentLiveForTests(); _resetFirmamentPowersForTests(); _resetSigilForTests();
 });
 
 test('LEVEL-EVEN: the level-up screen\'s Endurance says so - online every level gained and to come, offline from now on (mutant: the online words never read)', async () => {
   const { ATTRIBUTE_BLURB } = await import('../../src/ui/levelUp/levelUpView.js');
-  assert.equal(ATTRIBUTE_BLURB.endurance, 'Raises the health you gain each level from now on.');
-  online(() => assert.equal(ATTRIBUTE_BLURB.endurance, 'Raises the health you gain each level. Online, your health is never below your class\'s average for your level at your current Endurance.'));   // AUDIT SUGGESTIONS-1019 L6-5
+  assert.equal(ATTRIBUTE_BLURB.endurance, 'Raises the health you gain each level from now on. Gear, spells and potions that raise it add health too.');
+  online(() => assert.equal(ATTRIBUTE_BLURB.endurance, 'Raises the health you gain each level. Online, your health is never below your class\'s average for your level at your current Endurance. Gear, spells and potions that raise it add health too.'));   // AUDIT SUGGESTIONS-1019 L6-5
 });

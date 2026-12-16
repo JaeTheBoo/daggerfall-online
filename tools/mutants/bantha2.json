@@ -379,7 +379,7 @@
   },
   {
     "name": "BANTHA2-FLOOR-the-meadow-not-kept-out",
-    "file": "src/scenes/world.js",
+    "file": "src/render/grassGround.js",
     "old": "|| (!floor && jungleFloor?.claims(x, z))) return null;",
     "new": ") return null;",
     "tests": [

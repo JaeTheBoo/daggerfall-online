@@ -1022,7 +1022,7 @@ const REFUSAL_WORDS = {
   'bad-click': () => t('account.refusal.badClick', 'That request was not sent properly. Try again.'),
   // STAFF-PANEL5-FREEZE (server-account/src/staffFreeze.js): a staff freeze - every door but signing out, the account, the
   // realm's loads, the token and the staff chat; a frozen seller's goods; a fall naming a frozen player; the Staff tab's own
-  frozen: () => t('account.refusal.frozen', 'Your account is frozen by staff. You can still talk to staff in the Staff tab.'),
+  frozen: () => t('account.refusal.frozen', 'Your account is frozen by staff. You can still talk to staff on the Staff channel in the chat.'),
   'market-seller-frozen': () => t('account.refusal.marketSellerFrozen', 'That seller\'s goods are on hold for now.'),
   'fallen-frozen': () => t('account.refusal.fallenFrozen', 'That player is held by staff. Nothing can be taken from them.'),
   'bad-text': () => t('account.refusal.badText', 'Write something to send.'),

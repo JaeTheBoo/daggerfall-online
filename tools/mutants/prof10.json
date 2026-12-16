@@ -1283,7 +1283,7 @@
   {
     "name": "PROF10-world-band-no-luck",
     "file": "src/scenes/professionsHost.js",
-    "old": "luck: liveStat(playerEntity, 'luck') }),",
+    "old": "luck: lootLuck(playerEntity) }),",
     "new": "luck: liveStat(playerEntity, 'willpower') }),",
     "tests": [
       "test/systems/prof10_client.test.js"

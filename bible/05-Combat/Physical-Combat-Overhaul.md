@@ -43,6 +43,8 @@ formulas. The vendored record is `vendor/pcaao/`.
   7. A bow doubles the strength term as a two-handed weapon does.
   8. The backstab is a flat bonus on every blow at a foe's back, never a chance of triple damage or a to-hit term
      (the owner, `Combat.md`).
+  9. Past 100 an attribute counts on its curve, so the shield's and natural resistance's discarded clamps hold
+     (`04-Characters/Attributes.md`).
 - Kept bug for bug: Unity's round-half-to-even and float32 arithmetic (`unityRound`, `Math.fround`); the other
   discarded clamps; C# integer truncation; the unreachable archery arm; a class enemy's bare fists deal nothing.
 - Not carried: the Vanilla Combat Event Handler mirror (no consumer) and a debug log line.

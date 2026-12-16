@@ -45,6 +45,9 @@ wearing.
   or rung moves.
 - The Realm Defender's Meridia's Preservation: +20% maximum health (maxHealth 20, a new role; the owner approved it).
   Its other numbers, and Retribution's Call's +8 fire a hit, sit at or under today's tops. No line, band or rung moves.
+- Attributes past 100 (`04-Characters/Attributes.md`; the owner approved it): gear, Fortify Attribute and potions carry
+  an attribute past 100, where each point counts a little less on the attribute's own curve. A bonus to Endurance adds
+  health. Willpower restores magicka each round, with no cap on regeneration. No line, band or rung moves.
 
 ## Code and tests
 

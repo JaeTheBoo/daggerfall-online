@@ -44,6 +44,7 @@ import { getTerrainGroundArchive, groundIsSnowy, SEASON } from '../world/climate
 import { ecoOrigin } from '../world/ecotone.js';
 import { snowCoverAt, SNOW_TILE_ROW0 } from '../render/snowCoverGlsl.js';
 import { createSnowpackKeeper } from '../systems/weather/snowpackKept.js';
+import { createSnowpackThread } from '../systems/weather/snowpackThread.js';
 import { derivedValueStore } from '../systems/firstVisit/firstVisitStore.js';
 import { mergeCapLine, capLineAt, CAP_NONE, ashShareAt, bareLine } from '../world/peaks/snowcap.js'; // PEAKS1: the snow that never melts, a floor under the pack; RED-MOUNTAIN: and the ash it never lies on
 
@@ -116,23 +117,23 @@ export function twinLayers(summer, winter) {
 
 /**
  * @param {{ renderer: any, climateAt: (px: number, py: number) => number, mapHeight: number, stateOf: () => any,
- *   builtOf: () => Map<string, any>, owns: () => boolean,
- *   markReskin: (key: string) => void, markRebuild: (key: string) => void, now: () => number, place?: () => { px: number, py: number }, arriving?: () => boolean,
- *   clock?: () => number, capLine?: ?((cx: number, cy: number) => number), keptStore?: any }} deps
+ *   builtOf: () => Map<string, any>, owns: () => boolean, markReskin: (key: string) => void, markRebuild: (key: string) => void,
+ *   now: () => number, place?: () => { px: number, py: number }, arriving?: () => boolean, clock?: () => number,
+ *   capLine?: ?((cx: number, cy: number) => number), keptStore?: any, makeSnowpackWorker?: () => any,
+ *   climateMap?: ?{ pak: { buffer: Uint8Array }, tamrielLand: boolean, ether: boolean } }} deps
  *   `climateAt` the map's climate index; `stateOf()` the stream's state and `builtOf()` its pixels (asked, never held);
- *   `owns()` whether the snow lane runs (weatherSim.js precipLawOn - the enhanced
- *   lane's law, with a host that handed the air its map); `markReskin(key)` the snow's re-skin of one pixel in place (world.js
- *   _reskin.skin - AUDIT PRECIP HOST-7); `markRebuild(key)` one pixel torn down and built again (world.js _reskin.mark -
- *   LANE-TURN, below); `now()` THE ONE CLOCK - the event minute the snow is read at; `place()` the player's pixel, for a build
- *   that asks before the first frame (`settle`); `arriving()` whether the world is still standing up (no ground under the
- *   player) - a build's wait then takes the arrival's budget (SNOW_COVER.arriveMs); `clock()` the frames' budget's clock
- *   (performance.now's - SNOW-BUDGET). OW-HITCH's `normalOf` (the drawn ground's normal, for the slope's shed) went with
- *   SNOW-FACE's slope: the snow reads no normal and no height. PEAKS1: `capLine(cx, cy)` the perennial snowline at map pixel corner
- *   (cx, cy) (world/peaks/snowcap.js capLineAt, m above the sea) - each point's lines the lower of its pack's and the cap's
- *   (mergeCapLine), so every reader of the lines wears the summits' snow; and the frame's texels carry it in their alpha
- *   for the bare faces (render/snowCapGlsl.js). Unhanded, the cap is the land's own wherever the air's ground is the
- *   landforms' (airGround.js lawAirGround `landforms` - the world host hands the air its map with the Landforms row, so the
- *   host's own scope never grows: HOST-SPLIT) - capLineAt on `climateAt`; null, no cap.
+ *   `owns()` whether the snow lane runs (weatherSim.js precipLawOn - the enhanced lane's law, with a host that handed the
+ *   air its map); `markReskin(key)` the snow's re-skin of one pixel in place (world.js _reskin.skin - AUDIT PRECIP HOST-7);
+ *   `markRebuild(key)` one pixel torn down and built again (world.js _reskin.mark - LANE-TURN, below); `now()` THE ONE
+ *   CLOCK - the event minute the snow is read at; `place()` the player's pixel, for a build that asks before the first
+ *   frame (`settle`); `arriving()` whether the world is still standing up (no ground under the player) - a build's wait
+ *   then takes the arrival's budget (SNOW_COVER.arriveMs); `clock()` the frames' budget's clock (performance.now's -
+ *   SNOW-BUDGET). PEAKS1: `capLine(cx, cy)` the perennial snowline at map pixel corner (cx, cy) (world/peaks/snowcap.js
+ *   capLineAt, m above the sea) - each point's lines the lower of its pack's and the cap's (mergeCapLine), so every reader
+ *   of the lines wears the summits' snow; and the frame's texels carry it in their alpha for the bare faces
+ *   (render/snowCapGlsl.js). Unhanded, the cap is the land's own wherever the air's ground is the landforms' (airGround.js
+ *   lawAirGround `landforms`) - capLineAt on `climateAt`; null, no cap. `climateMap` the CLIMATE.PAK reader and switches
+ *   `climateAt` is composed from: handed, the window is integrated on the snowpack's worker (snowpackThread.js).
  */
 export function createSnowCoverHost({
   renderer,
@@ -149,6 +150,8 @@ export function createSnowCoverHost({
   clock = () => performance.now(),
   capLine = undefined,
   keptStore = derivedValueStore(),
+  climateMap = null,
+  makeSnowpackWorker = undefined,
 }) {
   // the window's packs kept across launches (systems/weather/snowpackKept.js): a returning boot steps on from them
   const keeper = createSnowpackKeeper({
@@ -158,6 +161,11 @@ export function createSnowCoverHost({
     store: keptStore,
   });
   const lattice = new SnowpackLattice({ climateAt, spacing: SNOW_COVER.spacing, restore: keeper.restore });
+  const thread = climateMap
+    ? createSnowpackThread({ climateMap, spacing: SNOW_COVER.spacing, makeWorker: makeSnowpackWorker })
+    : null;
+  /** The window integrated toward `t`: on the worker where it takes the job, else here within `budgetMs`. */
+  const advanceWindow = (t, budgetMs) => thread?.advance(window, t) ?? lattice.advance(window, t, budgetMs, clock);
   /** PEAKS1: a corner's cap line - the handed law's, else the land's own on the landforms' ground, else none */
   const capOf = (cx, cy) =>
     capLine !== undefined
@@ -291,10 +299,10 @@ export function createSnowCoverHost({
    */
   function at(px, py, t, budgetMs, force) {
     windowAbout(px, py, t);
-    if (force) ready = lattice.advance(window, t, budgetMs, clock);
+    if (force) ready = advanceWindow(t, budgetMs);
     else {
       const w0 = clock();
-      ready = lattice.advance(window, t, budgetFor(budgetMs), clock);
+      ready = advanceWindow(t, budgetFor(budgetMs));
       spent += clock() - w0;
     }
     if (!ready) return false;

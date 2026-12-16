@@ -15,7 +15,7 @@ import { SKILLS } from '../../src/systems/skills.js';
 import { createLycanthropyCurse, morphSelf, lycanthropyMagicRound } from '../../src/systems/lycanthropy.js';
 import { createVampirismCurse, vampirismMagicRound } from '../../src/systems/vampirism.js';
 import { LYCANTHROPY_TYPES } from '../../src/systems/infection.js';
-import { liveStat } from '../../src/systems/statMods.js';
+import { liveStat, liveStatTotal } from '../../src/systems/statMods.js';
 import { isDayFromMinutes, CLASSIC_GAME_START_TIME } from '../../src/systems/gameDate.js';
 import { applySpell } from '../../src/systems/effects.js';
 import { LevelUpScreen, STAT_INCREASED_COLOR, STAT_DRAINED_COLOR } from '../../src/ui/charsheet.js';
@@ -54,7 +54,8 @@ function werewolf() {
   assert.ok(createLycanthropyCurse(p, LYCANTHROPY_TYPES.Werewolf, { now: NIGHT }));
   morphSelf(p, { force: true, nowMinutes: NIGHT });   // PIN MOVED (BAL6, bible/05-Combat/Balance-Arc.md section 12): the +40 is the beast's - the report's werewolf has changed
   lycanthropyMagicRound(p, { nowMinutes: NIGHT + 1 });
-  assert.equal(liveStat(p, 'strength'), 100, 'the curse\'s +40, read through liveStat itself');
+  assert.equal(liveStatTotal(p, 'strength'), 103, 'the curse\'s +40, read through the total itself');
+  assert.equal(liveStat(p, 'strength'), 101, 'and 103 counts as 101 on Strength\'s curve');
   return p;
 }
 const row = (screen, key) => rolloutRows(screen).find((r) => r.key === key);
@@ -63,23 +64,23 @@ test('ASCEND-LIVE: the report - a werewolf\'s stars wear what the character HAS,
   const p = werewolf();
   const s = new LevelUpScreen(p, seq(0), { fanfare: false });
   const str = row(s, 'strength');
-  assert.deepEqual([str.value, str.live, str.capped, str.canRaise], [63, 100, true, true],
-    'permanent 63 (what the presses move, DFU\'s law), live 100 (what the Stats page shows), and a press the law allows that cannot show');
-  assert.equal(liveNote(str), '100 with its bonus - a point here won\'t show');
+  assert.deepEqual([str.value, str.live, str.capped, str.canRaise], [63, 103, false, true],
+    'permanent 63 (what the presses move, DFU\'s law), the total 103 (what the Stats page shows), and a press shows past 100 too');
+  assert.equal(liveNote(str), '103 with its bonus');
   assert.deepEqual(['agility', 'endurance', 'speed'].map((k) => [row(s, k).live, row(s, k).capped]), [[93, false], [98, false], [90, false]]);
   assert.equal(liveNote(row(s, 'agility')), '93 with its bonus');
   assert.deepEqual([row(s, 'willpower').live, liveNote(row(s, 'willpower'))], [52, ''], 'a stat the curse leaves alone says nothing more');
   assert.deepEqual([liveTint(str), liveTint(row(s, 'willpower'))], ['boosted', ''], 'the classic sheet\'s tint above the permanent value, none where the two agree');
-  assert.equal(starLabel(str), 'Strength 100 (63 permanent), a point here won\'t show for now');   // PIN MOVED (AUDIT GROWTH LANE5-1)
+  assert.equal(starLabel(str), 'Strength 103 (63 permanent)');   // PIN MOVED (AUDIT GROWTH LANE5-1)
   assert.equal(starLabel(row(s, 'willpower')), 'Willpower 52');
-  // The live value follows the WORKING value: Endurance 58 + 40 = 98, two points from the ceiling.
+  // The live value follows the WORKING value: Endurance 58 + 40 = 98.
   focusAt(s, 'endurance');
   assert.ok(raiseAt(s, 'endurance') && raiseAt(s, 'endurance'));
-  assert.deepEqual([row(s, 'endurance').value, row(s, 'endurance').live, row(s, 'endurance').capped], [60, 100, true]);
+  assert.deepEqual([row(s, 'endurance').value, row(s, 'endurance').live, row(s, 'endurance').capped], [60, 100, false], 'at 100 a point still shows in the total');
   // ...and the law is untouched: the permanent point still goes in, and the window closes the same way.
   assert.ok(raiseAt(s, 'strength'));
-  assert.deepEqual([row(s, 'strength').value, row(s, 'strength').live], [64, 100]);
-  assert.equal(starLabel(row(s, 'strength')), 'Strength 100 (64 permanent), raised by 1, a point here won\'t show for now');   // PIN MOVED (AUDIT GROWTH LANE5-1)
+  assert.deepEqual([row(s, 'strength').value, row(s, 'strength').live], [64, 104]);
+  assert.equal(starLabel(row(s, 'strength')), 'Strength 104 (64 permanent), raised by 1');   // PIN MOVED (AUDIT GROWTH LANE5-1)
   assert.equal(canAscend(s), s.pool === 0);
 });
 
@@ -122,7 +123,7 @@ test('ASCEND-LIVE: the mod\'s lane and the view the Stats page opens read the sa
   assert.deepEqual(rolloutRows(view).map((r) => r.live), sheetModel(p).attributes.map((a) => a.value),
     'Ascend from the Stats page shows the Stats page\'s numbers');
   // A view has no points to place, so no star warns about one: the bonus is said, the press is not.
-  assert.deepEqual([row(view, 'strength').capped, liveNote(row(view, 'strength'))], [false, '100 with its bonus']);
+  assert.deepEqual([row(view, 'strength').capped, liveNote(row(view, 'strength'))], [false, '103 with its bonus']);
   initVirtueLeveling(p, LEVELING_VIRTUE);
   const reader = (k) => MOD_SETTINGS[ORL_VENDOR].keys[k].default;
   const v = new VirtueLevelUpScreen(p, { settings: levelingSettings(reader), rolls: seq(0), fanfare: false });

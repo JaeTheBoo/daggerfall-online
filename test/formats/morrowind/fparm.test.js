@@ -252,7 +252,7 @@ test('MW-D10: the draw is rule 54 and nothing else - no framing, no offsets, no 
   // The planes come off the arm's own reach, in RIG units, because the
   // file need not be authored in metres.
   // AUDIT 37 F1: TWO reaches - the near plane off the IDLE pose it was
-  // tuned against, the far off PX27's sweep of every clip, because one
+  // tuned against, the far off PX27's reach over every clip, because one
   // number could not answer both: growing it to stop the far plane
   // cutting a swing short pushed the near plane out with it, and a rig
   // whose widest pose is four times its idle would have clipped the
@@ -2793,7 +2793,8 @@ test('PX23: studioLight puts the key light at the eye and nothing from the world
   assert.ok(STUDIO_AMBIENT > 0.45 && STUDIO_AMBIENT + STUDIO_KEY <= 1.4);
   // borrowed and RETURNED: the read-back restores the frame's light state
   const src = readFileSync('src/render/renderer.js', 'utf8');
-  const body = src.slice(src.indexOf('renderCharacterSpriteImage('), src.indexOf('renderCharacterSpriteImage(') + 2200);
+  const draw = src.indexOf('  _drawSpriteImage(mesh');
+  const body = src.slice(draw, draw + 2200);
   assert.match(body, /const st = studioLight\(view\);/);
   assert.match(body, /finally \{\n      if \(saved\) \{\n        this\._lightDir = saved\.lightDir;/, 'the frame light must be returned in a finally');
 });
@@ -3211,47 +3212,32 @@ test('PX26 F1/F2/F3: the menu figure carries the hand, instantly, and a mid-buil
   assert.match(arm, /if \(pendingWeapon\) \{ const w = pendingWeapon; pendingWeapon = null; api\.setWeapon\(w\.item, \{ hasAmmo: w\.hasAmmo, ammoCount: w\.ammoCount \}\); \}/);
 });
 
-test('PX27: the arm\u2019s REACH is swept over every clip, not the idle alone', async () => {
-  const { clipSweepTimes } = await import('../../../src/formats/morrowind/mwFirstPerson.js');
-  // Mac's note 1: the full arms do not show on a swing or a bow. `reach`
-  // sets the fp camera's near and far planes (reach/200, reach*4) and
-  // was measured over the IDLE clip only - the shortest pose the arm
-  // ever holds. An attack extends it forward and a bow draw pulls it
-  // back, and either can leave a box measured on a resting hand; the
-  // far plane then cuts the swing off mid-arm.
-  // AUDIT 39 moved this fixture off a Map. A source's `keys` is
-  // normalizeTextKeys' ARRAY of {time,text} (mwAnim.js:"export function normalizeTextKeys"), which is what
-  // clipReport hands fpArm; read with Map semantics the callback took
-  // (element, index), no key ever carried ": ", and every sweep fell back
-  // to the idle span - the very failure PX27 landed to fix.
-  const keys = [
-    { time: 0, text: 'idle1h: start' }, { time: 2, text: 'idle1h: stop' },
-    { time: 5, text: 'weapononehand: chop start' }, { time: 6.5, text: 'weapononehand: chop stop' },
-    { time: 10, text: 'bowandarrow: shoot start' }, { time: 12, text: 'bowandarrow: shoot stop' },
-  ];
-  const t = clipSweepTimes([{ keys }], { startTime: 0, stopTime: 2 });
-  assert.ok(t.some((x) => x >= 5 && x <= 6.5), 'the swing is never sampled');
-  assert.ok(t.some((x) => x >= 10 && x <= 12), 'the bow draw is never sampled');
-  assert.ok(t.some((x) => x >= 0 && x <= 2), 'the idle is still sampled');
-  assert.ok(!t.some((x) => x > 2 && x < 5), 'and only the spans, not the gaps between clips');
-  // a stop before its start is not a span; a stop with no start is not a span
-  const bad = clipSweepTimes([{ keys: [
-    { time: 1, text: 'g: chop stop' }, { time: 9, text: 'g: slash start' }, { time: 3, text: 'g: slash stop' },
-  ] }], { startTime: 0, stopTime: 1 });
-  assert.equal(bad.length, 25, 'an unreadable source falls back to the idle span, no worse than before');
-  // no sources at all: the idle span, exactly as it was
-  assert.equal(clipSweepTimes([], { startTime: 0, stopTime: 2 }).length, 25);
-  assert.equal(clipSweepTimes(null, null).length, 25);
-  // and the build uses it
+test('PX27: the arm\u2019s REACH clears every clip, not the idle alone', async () => {
+  // Mac's note 1: the full arms do not show on a swing or a bow. `reach` sets the fp camera's far plane (reach*4), and
+  // the idle is the shortest pose the arm ever holds: an attack extends it forward and a bow draw pulls it back, so a
+  // far plane set off a resting hand cuts the swing off mid-arm.
+  const built = await fpFixtureBuild();
+  assert.equal(built.ok, true);
+  const eye = (mats) => mats.get(built.cameraRef).t;
+  for (const source of built.sources) {
+    const last = Math.max(...source.keys.map((key) => key.time));
+    for (let time = 0; time <= last; time += last / 40) {
+      poseAssembly(built.arm, { tracks: source.trackMap, sampleTrack, time, accumRoot: built.accumRoot });
+      const [x, y, z] = eye(built.arm.mats);
+      for (const { positions } of built.arm.pieces) {
+        for (let i = 0; i < positions.length; i += 3) {
+          const away = Math.hypot(positions[i] - x, positions[i + 1] - y, positions[i + 2] - z);
+          assert.ok(away <= built.reach, `${away} past the reach ${built.reach} at ${time}`);
+        }
+      }
+    }
+  }
   const arm = readFileSync('src/combat/fpArm.js', 'utf8');
-  // PIN MOVED (MWNPC3): the sweep is the default (the player's arm); a rig never looked out of (reachSweep: false -
-  // the peers' and the NPCs' builds) takes the idle's reach instead
-  assert.match(arm, /const sweep = reachSweep \? clipSweepTimes\(sources, idleCheck\) : null;\n    const union = sweep \? clipUnionBounds\(arm, poseAt, sweep\) : null;/,
-    'the build must measure the reach over the sweep');
-  assert.match(arm, /const reach = union \? armReach\(eye, union\) : idleReach;/);
-  assert.match(arm, /reachSweep = true,/, 'and sweeps unless asked not to');
+  assert.match(arm, /const reach = reachSweep \? everyClipReach\(\{ arm, sources, cameraRef, idleReach \}\) : idleReach;/);
+  assert.match(arm, /reachSweep = true,/, 'and clears them unless asked not to');
+  assert.match(arm, /token\.reach = everyClipReach\(token\);/, 'a weapon drawn live sets the far plane by the same law');
   // AUDIT 37 F1: and the IDLE reach is measured SEPARATELY, over the
-  // idle's own times - not aliased to the swept one, which would put
+  // idle's own times - not aliased to the other one, which would put
   // the near plane back on the widest pose.
   assert.match(arm, /const idleReach = armReach\(eye, clipUnionBounds\(arm, poseAt, idleTimes\)\);/);
   assert.match(arm, /const idleTimes = Array\.from\(\{ length: 25 \}/, 'the idle span is still swept at 25');

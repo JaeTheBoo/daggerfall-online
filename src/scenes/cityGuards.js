@@ -44,7 +44,7 @@
 // one-hit Murder + the response, striking a wandering guard NPC is
 // Assault + an on-the-spot conversion (WeaponManager verbatim).
 
-import { liveStat } from '../systems/statMods.js';   // AUDIT 23 (characters-11)
+import { liveStat, lootLuck } from '../systems/statMods.js';   // AUDIT 23 (characters-11)
 import { effectiveLevel } from '../systems/mentorMode.js';   // SOFTCAP2: mentor mode - the level the world is built around
 import { damageShieldPool } from '../characters/playerEntity.js';   // AUDIT 58: DecreaseHealth's shield hook is the BASE class's (DaggerfallEntity.cs:313-328)
 import { lycanthropeAttackVoice, isTransformedLycanthrope } from '../systems/lycanthropy.js';   // V4: the beast's attack voice   // GUARD1: EnemyEntity.cs:188's FOURTH despawn term
@@ -1016,9 +1016,9 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
       // already taking this pool's own `rand`. One kill in eight grew
       // two items nobody could predict, and the guard's rations ignored
       // the luck DFU rolls them against. Every pool hands both now.
-      rollCorpseKit(g.entity, { rolls: rand, luck: liveStat(playerEntity, 'luck') });   // KIT-ROLL: a watchman's kit on the plain ladder, before the sigils and the chime read the body (a peer's kill, or a DEFENDER's death by a monster or a fall, left it bare above - AUDIT 625 L7)
+      rollCorpseKit(g.entity, { rolls: rand, luck: lootLuck(playerEntity) });   // KIT-ROLL: a watchman's kit on the plain ladder, before the sigils and the chime read the body (a peer's kill, or a DEFENDER's death by a monster or a fall, left it bare above - AUDIT 625 L7)
       stampWonWeapons(g.entity.items, 1, { rolls: rand });   // SIGIL1: a body's Magic+ weapons won online may carry a sigil (the watch is never a party's fight)
-      raiseEnemyDeath(g.entity, { rolls: rand, luck: liveStat(playerEntity, 'luck') });
+      raiseEnemyDeath(g.entity, { rolls: rand, luck: lootLuck(playerEntity) });
       // a watchman the game server holds: his body's list is the server's roll (scenes/gsBodyHost.js); one it should
       // have held and did not leaves no roll of this page's either (systems/loot/serverBodies.js)
       if (!_led?.fell?.(g) && ledKind(g)) unservedBody(g.entity);

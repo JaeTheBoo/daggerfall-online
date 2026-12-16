@@ -15,8 +15,9 @@ every fight.
 - **The swing machine** (`src/characters/weaponStates.js`): DFU's weapon states for the player and foes: strike
   frames, the hit frame, the bow's draw, hold and loose, equip delays.
 - **The player's swing law** (`swingFrameSeconds`): a frame's time is DFU's frame at Speed 50
-  (`SWING_BASE_FRAME`) times `swingTempo(Speed)` (1.4 at 0, 1 at 50, 0.6 at 100) times `swingHeft` (the weapon's
-  base weight as the arm feels it, `(150 - Strength)%` of it, 4.5% a kilogram past 2.5 kg, at most 35%) times
+  (`SWING_BASE_FRAME`) times `swingTempo(Speed)` (1.4 at 0, 1 at 50, 0.6 at 100; past 100 Speed quickens through
+  the pace, `04-Characters/Attributes.md`) times `swingHeft` (the weapon's base weight as the arm feels it,
+  `(150 - Strength)%` of it with Strength read up to 150, 4.5% a kilogram past 2.5 kg, at most 35%) times
   `swingHandling` (per weapon type; every short blade handles as a dagger; two-handers 6% more). A frame is held to
   `SWING_FRAME_MIN`..`SWING_FRAME_MAX` (0.09 to 0.4 s). `src/combat/swingLaw.js` reads the weapon in hand for it.
   Foes, peers' walkers and viewers keep DFU's line.
@@ -27,7 +28,10 @@ every fight.
   With Morrowind's data the Morrowind arms stand instead (`src/combat/fpArm.js`); the arm fits each blow's wind-up and
   release to the machine's hit (`blowSchedule`), so a fast swing draws every blow.
 - **Player melee** (`src/combat/playerWeapon.js`): drag-to-swing, the direction buttons, the hit's reach and
-  resolution. Arrows fly as missiles (`src/combat/arrowFlight.js`).
+  resolution. Arrows fly as missiles (`src/combat/arrowFlight.js`). A body the relay runs (a boss, a crystal, a
+  tuning-fork, a boss's host, an arena rival) is reached at its surface (`bossReach`). It is in view when that surface
+  point is on the screen, or the point on its axis that the look aims at (`bodySight`, `src/world/gate/gateBoss.js`).
+  So a short body stays hittable up close, and from inside it.
 - **The backstab** (`src/combat/backstabLaw.js`): a player's blow that lands on a foe facing away always adds flat
   damage from Backstabbing. The skill is read as the sheet shows it, trained points and gear, with no ceiling
   (`backstabSkillOf`, `src/scenes/hostCombat.js`). Each point to 100 adds 0.8, each from 100 to 200 adds 0.4 and
@@ -54,7 +58,8 @@ The formulas, machine and first-person sprite follow `FormulaHelper.cs`, `Weapon
 Departures: the swing law (DFU's `GetMeleeWeaponAnimTime`, `3 * (115 - Speed) / 980` a frame, runs four times as fast
 at Speed 100 as at 50); the backstab (DFU's `CalculateBackstabChance` and `CalculateBackstabDamage` make the skill a
 chance of triple damage and add it to the chance to hit); the Morrowind arms; the techniques and martial paths; online
-combat.
+combat; the sight of a body the relay runs (DFU's `IsPositionInCameraView` tests a body's centre, which stands far
+over the eye on a tall boss and off the screen beside a short one).
 
 ## Pages
 

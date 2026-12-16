@@ -1,0 +1,146 @@
+[
+  {
+    "name": "ATTR-SOFTCAP-a-formula-reads-the-total",
+    "file": "src/systems/statMods.js",
+    "old": "  return effectiveAttribute(statName, liveStatTotal(entity, statName, skipKind));",
+    "new": "  return liveStatTotal(entity, statName, skipKind);",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-loot-counts-buffs-past-100",
+    "file": "src/systems/statMods.js",
+    "old": "  return Math.min(live, Math.max(MAX_STAT_VALUE, liveStat(entity, 'luck', BUFF_KINDS)));",
+    "new": "  return live;",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-the-getter-leaves-endurance-out",
+    "file": "src/systems/chargen.js",
+    "old": "return own + enduranceHealthOf(this) + foldHpOn(this, own)",
+    "new": "return own + foldHpOn(this, own)",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-a-drain-cuts-health",
+    "file": "src/systems/statMods.js",
+    "old": "  return gain > 0 ? Math.floor((level - 1) * gain * ENDURANCE_HP_PER_POINT_LEVEL + 1e-9) : 0;",
+    "new": "  return Math.floor((level - 1) * gain * ENDURANCE_HP_PER_POINT_LEVEL + 1e-9);",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-never-held-on-a-fall",
+    "file": "src/systems/attributeVitals.js",
+    "old": "  if (enduranceHp < was && entity.health > entity.maxHealth)\n    entity.health = Math.max(entity.maxHealth, entity.health - (was - enduranceHp));\n",
+    "new": "",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-held-on-any-fall",
+    "file": "src/systems/attributeVitals.js",
+    "old": "  if (enduranceHp < was && entity.health > entity.maxHealth)\n    entity.health = Math.max(entity.maxHealth, entity.health - (was - enduranceHp));",
+    "new": "  if (entity.health > entity.maxHealth)\n    entity.health = Math.max(entity.maxHealth, entity.health - (was - enduranceHp));",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-a-fall-takes-it-all",
+    "file": "src/systems/attributeVitals.js",
+    "old": "    entity.health = Math.max(entity.maxHealth, entity.health - (was - enduranceHp));",
+    "new": "    entity.health = entity.maxHealth;",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-no-willpower-magicka",
+    "file": "src/systems/attributeVitals.js",
+    "old": "  manaMine(entity, (entity.maxMagicka * willpowerRegenPct(entity)) / 100);",
+    "new": "  void manaMine;",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-no-regen-careers-regenerate-offline",
+    "file": "src/systems/attributeVitals.js",
+    "old": "  if (entity.magicka >= entity.maxMagicka || !regeneratesMagicka(entity)) return;",
+    "new": "  if (entity.magicka >= entity.maxMagicka) return;",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-the-crit-divides-by-nothing",
+    "file": "src/combat/pcaao.js",
+    "old": "export const critLuckDivisor = (luckTerm) => Math.max(1, 4 - luckTerm);",
+    "new": "export const critLuckDivisor = (luckTerm) => 4 - luckTerm;",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-pvp-crit-divides-by-nothing",
+    "file": "src/combat/pvpSpellCrit.js",
+    "old": "  const divisor = Math.max(1, 4 - luckTerm);",
+    "new": "  const divisor = 4 - luckTerm;",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-resistance-unclamped",
+    "file": "src/combat/pcaao.js",
+    "old": "  return Math.max(-NATURAL_RESIST_MAX, Math.min(NATURAL_RESIST_MAX, n));",
+    "new": "  return n;",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-a-strong-block-certain",
+    "file": "src/combat/pcaao.js",
+    "old": "    return dice100(clampChance(unityRound(n), SHIELD_STRONG_MIN, SHIELD_STRONG_MAX), rolls());",
+    "new": "    return dice100(unityRound(n), rolls());",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-a-weak-block-uncapped",
+    "file": "src/combat/pcaao.js",
+    "old": "  return dice100(clampChance(unityRound(n), 0, SHIELD_WEAK_MAX), rolls());",
+    "new": "  return dice100(unityRound(n), rolls());",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-offline-personality-unheld",
+    "file": "src/systems/shopStock.js",
+    "old": "  } else personality = Math.min(personality, ONLINE_HAGGLE_MAX);",
+    "new": "  }",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-speed-past-100-paces-nothing",
+    "file": "src/combat/swingLaw.js",
+    "old": "export const speedPace = (ctx) => Math.max(0, liveStat(ctx.entity, 'speed') - 100) * SWING_SPEED_PAST_PCT;",
+    "new": "export const speedPace = () => 0;",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  }
+]

@@ -11,8 +11,8 @@
   {
     "name": "SB-a-budget-a-reader",
     "file": "src/scenes/snowCoverHost.js",
-    "old": "      ready = lattice.advance(window, t, budgetFor(budgetMs), clock);",
-    "new": "      ready = lattice.advance(window, t, budgetMs, clock);",
+    "old": "      ready = advanceWindow(t, budgetFor(budgetMs));",
+    "new": "      ready = advanceWindow(t, budgetMs);",
     "tests": [
       "test/systems/weather/snowbudget.test.js"
     ]
