@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world401: 'e6eab959fa8f13eea8d2024d459c1012123f0bc53cd311bb7cc99e2474a0165a',   // world400's relay whose bundle counts a stolen piece at a third of its worth in the wealth measure
   world400: '6c24c995faef821a248911a21096cb53ddb026dc6e015350adc01dee6c83c015',   // world399's relay whose bundle reads an attribute past 100 on its curve, with no ceiling to lift
   world399: 'b7cc30db9416941febeb8ad36ee51f3e5fd53605e2ba499ead4096e3fcaafd81',   // world398's relay that passes a private line from one player to another online, found by name
   world398: 'cc9d1bd9cfbd1a2b826c4cbdb2e4202e72074070917eb8cfb4d570b17f56d8d4',   // world397's relay whose bundle weighs a foe's marks in the level it teaches skills past 100 at

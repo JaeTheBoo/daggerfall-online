@@ -38,7 +38,7 @@
 //     its shelf (AUDIT INT: a piece sold online was still "held" there, and its finding with it).
 //   - ITS WEALTH (wealthOf): the purse, the banks less what they lend (never past what the Empire lends a character of
 //     its level - realmLoanOwedMax), the deeds, and the worth of what it holds and what it laid on the ground (the
-//     piles it dropped - picked up again, a pile is no gain). INT5's budget reads it.
+//     piles it dropped - picked up again, a pile is no gain), a stolen piece at a part of it. INT5's budget reads it.
 // ═══════════════════════════════════════════════════════════════════
 
 import { itemFindings, itemWorth, lawTemplate, classicPiece, PROVENANCE_RE, ITEM_LAW_VERSION, GOLD_INT_MAX } from '../../src/systems/item/itemLaw.js';
@@ -56,6 +56,7 @@ import { pathFindings } from '../../src/systems/arcanePaths.js';   // SCHOOLS5: 
 import { isMasterWork, masterSignature, masterLinesOfRecord } from '../../src/net/masterLaw.js';   // MASTER-ART: a Master's work's lines, its record's
 import { readProductRecord } from '../../src/net/productRecord.js';
 import { DRAGON_MOUNT_TEMPLATE, isDragonMount, dragonMountWellFormed, dragonLookOfItem } from '../../src/systems/dragon/dragonMount.js';   // DRAGON5: a tamed dragon's provenance
+import { isStolen } from '../../src/systems/stolenGoods.js';
 
 /** The judge's version: the item law's, and its own character law beside it. */
 export const JUDGE_VERSION = ITEM_LAW_VERSION;
@@ -69,8 +70,9 @@ export const STRIKES_FOR_TIMED = 3;
 /** THE WEALTH MEASURE'S VERSION (wealthOf, itemLaw.js itemWorth, realmGoldLaw.js deedsOf's prices): moved whenever any of
  *  them counts a save differently, so a character's next checkpoint measures its stored record again under the new one
  *  and the change is no gain the budget charges (AUDIT INT: an open number moved was every character's gain at once).
- *  2: AUDIT WAGON-PRICE Y4 - a marked wagon counted at its kind's price (itemLaw.js worthCeiling). */
-export const WEALTH_VERSION = 2;
+ *  2: AUDIT WAGON-PRICE Y4 - a marked wagon counted at its kind's price (itemLaw.js worthCeiling).
+ *  3: a stolen piece counted at a part of its worth (STOLEN_WORTH_DIVISOR). */
+export const WEALTH_VERSION = 3;
 /** How many findings one judgement keeps for staff to read - a save of ten thousand forged pieces is one verdict. */
 export const FINDINGS_KEPT = 40;
 
@@ -106,16 +108,32 @@ export const realmLoanOwedMax = (/** @type {number} */ level) => Math.trunc(Math
  *  handed over, systems/item/itemBound.js) or a quest's (never sold). */
 const worthless = (/** @type {any} */ it) => it?.bound === true || lawTemplate(it?.templateIndex)?.bound === true || it?.questItem === true;
 
-/** The pieces wealthOf counts - every one the character holds or laid on the ground - and each as it counts it: a coin or
- *  a letter at its gold (`liquid`), a bound or quest piece at nothing, any other at its worth. */
+/** The pieces wealthOf counts: every one the character holds or laid on the ground. */
 const wealthLists = (/** @type {any} */ save) => [...possessedItemLists(save), ...groundItemLists(save)];
-export const pieceWealth = (/** @type {any} */ it, liquid = liquidWorthOf(it)) => (liquid > 0 ? liquid : worthless(it) ? 0 : itemWorth(it));
+
+/** A stolen piece counts for one part in this many of its worth: about what a middling counter pays for it. A thief's
+ *  haul comes off shelves the server stocks, and at its whole worth it spent the budget on gold no counter pays. The
+ *  measure stays whole: a sale that pays more than this part is a gain of the rest, and so is a mark taken off. */
+export const STOLEN_WORTH_DIVISOR = 3;
+
+/**
+ * What the wealth measure counts a piece as: a coin or a letter at its gold, a bound or quest piece at nothing, a stolen
+ * one at a part of its worth (STOLEN_WORTH_DIVISOR), and any other at its worth.
+ * @param {any} item @param {number} [liquid] the gold it holds, as a coin or a letter does; none for a piece
+ * @returns {number} whole gold, its whole stack
+ */
+export function pieceWealth(item, liquid = liquidWorthOf(item)) {
+  if (liquid > 0) return liquid;
+  if (worthless(item)) return 0;
+  const worth = itemWorth(item);
+  return isStolen(item) ? Math.trunc(worth / STOLEN_WORTH_DIVISOR) : worth;
+}
 
 /**
  * THE CHARACTER'S WEALTH: the purse, every bank account less what it owes (the debt counted no further than
  * realmLoanOwedMax at `level` - the save's own, or the level the realm trusts), each deed at the realm's buy-back
- * (realmGoldLaw.js deedsOf), and every piece it holds or laid on the ground - a coin or a letter at its gold, any other
- * at its worth (itemLaw.js itemWorth: its price, never past the law's ceiling). A whole number of gold, and a finite one.
+ * (realmGoldLaw.js deedsOf), and every piece it holds or laid on the ground, as pieceWealth counts it (a piece's worth
+ * is itemLaw.js itemWorth: its price, never past the law's ceiling). A whole number of gold, and a finite one.
  * @param {any} save @param {{ level?: number }} [o]
  */
 export function wealthOf(save, { level = save?.level } = {}) {
@@ -249,7 +267,7 @@ export function judgeSave(save, summary = null, o = {}) {
       items++;
       for (const code of findingsOf(it)) keep({ code, list: li, at: i, t: it?.templateIndex ?? null });
       if (isDragonMount(it) && dragonMountWellFormed(it)) dragons.push({ id: it.dragonId, look: dragonLookOfItem(it) });
-      if (typeof it?.provenance === 'string' && PROVENANCE_RE.test(it.provenance)) provenances.push({ provenance: it.provenance, t: it.templateIndex, m: it.material, q: it.quality, w: worthless(it) ? 0 : itemWorth(it), ...(isMasterWork(it) ? { l: masterSignature(it.affixes) } : {}) });   // MASTER-ART: a Master's work's lines
+      if (typeof it?.provenance === 'string' && PROVENANCE_RE.test(it.provenance)) provenances.push({ provenance: it.provenance, t: it.templateIndex, m: it.material, q: it.quality, w: pieceWealth(it), ...(isMasterWork(it) ? { l: masterSignature(it.affixes) } : {}) });   // MASTER-ART: a Master's work's lines
     });
   });
   // INT7: THE ARMS - the most reach of the weapons in the pack the law takes, and whether a lawful bow is among them
