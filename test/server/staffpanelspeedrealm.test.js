@@ -147,6 +147,10 @@ test('STAFF-PANEL-SPEED: trade holds in 2 trips, where they were 3 - the read an
   // the held and flagged characters alone are walked, never the realm (EXPLAIN QUERY PLAN of the statement the route sent)
   const read = s.sent.find((q) => q.includes('WHERE c.held IS NOT NULL OR c.review IS NOT NULL'));
   assert.match(s.raw.prepare(`EXPLAIN QUERY PLAN ${read}`).all().map((r) => r.detail).join(' | '), /SCAN c USING INDEX realm_characters_holds\b/);
+  const held = await s.trips('/v1/staff/trade-holds', { held: true });
+  assert.ok(held.trips <= 2, `the holds standing now: ${held.trips} trips`);
+  const heldRead = s.sent.find((q) => q.includes('WHERE (c.held IS NOT NULL OR c.review IS NOT NULL) AND '));
+  assert.match(s.raw.prepare(`EXPLAIN QUERY PLAN ${heldRead}`).all().map((r) => r.detail).join(' | '), /SCAN c USING INDEX realm_characters_holds\b/);
   // two holds laid in the same second list as the scan of the table listed them, the first made first
   for (const [i, name] of [[4, 'Dag'], [5, 'Eon']]) {
     s.raw.prepare("INSERT INTO realm_characters (id, player, name, created_at, updated_at, held, held_at) VALUES (?, ?, ?, 1, 1, 'law', ?)").run(`r${i.toString(16).padStart(20, '0')}`, s.fx.A, name, nowS() - 50);

@@ -283,11 +283,14 @@ button { cursor: pointer; user-select: none; }
 .toasts { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: grid; gap: 6px; max-width: min(380px, calc(100vw - 28px)); }
 .toast { padding: 8px 12px; background: var(--card-2); border: 1px solid var(--focus); border-radius: 5px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); cursor: pointer; }
 .toast.warn { border-color: var(--late); color: var(--late); }
-/* The Characters tab's moderation cards: Struck, Banned, the watchlist, direct chat and staff notes. */
+/* The Characters tab's moderation cards: Trade holds, Struck, Banned, the watchlist, direct chat and staff notes. */
 .characters .struckbanned { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 .characters .linkish { border: 0; background: none; padding: 0; color: var(--text); text-align: left; cursor: pointer; }
 .characters .linkish:hover b { text-decoration: underline dotted; }
 .characters .online { color: var(--ok); }
+.characters .holdname { color: var(--late); text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+.characters .pager { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.characters .pager[hidden] { display: none; }
 .characters .watchevents { display: grid; gap: 2px; margin-top: 6px; font-size: 12px; }
 .characters .watchevents h3, .characters .detail h3 { margin: 6px 0 2px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--dim); }
 .characters .directlines { max-height: 220px; }

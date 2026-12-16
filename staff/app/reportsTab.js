@@ -3,7 +3,8 @@
 // the tab's staff session (staffDoor.js); the service checks each act and writes it in the staff audit log.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
-import { doorGate, GATE_WORDS, BAN_DAYS, countWords, clickId } from './actionsModel.js';
+import { doorGate, GATE_WORDS, countWords, clickId } from './actionsModel.js';
+import { openForm, choiceField, reasonField, banLengthField } from './actForm.js';
 import {
   REPORTS_POLL_MS, reportsRefusalWords, casesHeadWords, caseRowView, lostLines, caseLineViews, aiWords, recordWords,
   historyLine, muteChoices, muteLengthWords, caseActedWords, levelWords, kindWords, claimWords,
@@ -192,36 +193,6 @@ export function createReportsTab({ staff, setStatus, toast = () => null, now = (
   // ═══ THE ACTS ═══
 
   /**
-   * A small form: its fields, then Confirm and Cancel. `send` gets the fields' values and answers whether the act was
-   * done; the form closes when it was.
-   */
-  function openForm(slot, fields, confirmWords, send) {
-    const confirm = h('button', { class: 'btn danger', type: 'submit' }, confirmWords);
-    const form = h('form', { class: 'actform' },
-      ...fields.map((field) => h('label', null, field.label, ' ', field.input)),
-      confirm,
-      h('button', { class: 'btn', type: 'button', hint: 'Closes this form. Nothing is sent.', onclick: () => fill(slot) }, 'Cancel'),
-    );
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      confirm.disabled = true;
-      const done = await send(Object.fromEntries(fields.map((field) => [field.label, field.read()])));
-      if (done) fill(slot);
-      else confirm.disabled = false;
-    });
-    fill(slot, form);
-    fields[0]?.input?.focus?.();
-  }
-  const reasonField = () => {
-    const input = h('input', { type: 'text', maxlength: '200', placeholder: 'What they did' });
-    return { label: 'Reason', input, read: () => input.value.trim() };
-  };
-  const choiceField = (label, choices, picked) => {
-    const input = h('select', null, ...choices.map((choice) => h('option', { value: String(choice.key), selected: choice.key === picked }, choice.words)));
-    return { label, input, read: () => input.value };
-  };
-
-  /**
    * An act's answer: told on the bar and in a toast. A sanction or a dismissal closes the case, so the list is shown
    * again; a claim or its release reads the case again.
    */
@@ -260,7 +231,7 @@ export function createReportsTab({ staff, setStatus, toast = () => null, now = (
     }, 'Mute');
     const ban = h('button', {
       class: 'btn danger', type: 'button', hint: 'Shuts the account out of the game for a time, or for good, and closes the case.',
-      onclick: () => openForm(slot, [choiceField('For', BAN_DAYS.map((days) => ({ key: days, words: days === 0 ? 'for good' : countWords(days, 'day') })), BAN_DAYS[0]), reasonField()], `Ban ${name}`,
+      onclick: () => openForm(slot, [banLengthField(), reasonField()], `Ban ${name}`,
         async (values) => acted(await staff.call('/v1/staff/ban', { ...ids, click: clickId(randomBytes()), days: Number(values.For), reason: values.Reason || undefined }), 'ban', which, name)),
     }, 'Ban');
     const dismiss = h('button', {

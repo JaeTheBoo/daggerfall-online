@@ -11,8 +11,10 @@ import {
 /** The most watchlist events the card lists. */
 const WATCH_EVENTS_SHOWN = 20;
 
-const quiet = (words) => h('p', { class: 'quiet', text: words });
-const card = (title, besideTitle, ...body) =>
+/** A line that says there is nothing to show, or why. @param {string} words */
+export const quiet = (words) => h('p', { class: 'quiet', text: words });
+/** A card: its title, what stands beside it, and its body. @param {string} title @param {any[]} besideTitle @param {...any} body */
+export const card = (title, besideTitle, ...body) =>
   h('section', { class: 'card' }, h('header', null, h('h2', { text: title }), ...besideTitle), h('div', { class: 'body' }, ...body));
 
 /**
@@ -21,7 +23,7 @@ const card = (title, besideTitle, ...body) =>
  */
 
 /** An act's refusal on the status bar; answers whether the act was done. @param {CardDeps['setStatus']} setStatus @param {any} answer */
-function refused(setStatus, answer) {
+export function refused(setStatus, answer) {
   if (answer.ok) return false;
   setStatus(moderationRefusalWords(answer.error), true);
   return true;
