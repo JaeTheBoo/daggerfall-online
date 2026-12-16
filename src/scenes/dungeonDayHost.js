@@ -12,6 +12,12 @@ import { dungeonIdOfKey } from '../systems/save/save.js';
 
 /** @typedef {{ line: string, id: string, place: any }} RemainsRow one of the family's fallen, and where they lie */
 
+/**
+ * A roll kept for a dungeon that rerolls: who keeps it, the dungeon's map id, and the roll with its day. A null `dayRoll`
+ * is what a record made on the map id's own layout keeps, one from before the rolls among them.
+ * @typedef {{ holder: string, mapId: number, dayRoll: ?{ day: number, roll: any } }} KeptRoll
+ */
+
 /** The lairs asked for ahead: those within two cells of the player, so a lair is rolled before it comes into view. */
 export const DAY_ROLLS_REACH = 2 * LAIR_CELL;
 /** The spawned dungeons asked for ahead: those in the player's cell and the cells beside it, counted from the cell's
@@ -63,12 +69,6 @@ export function dayPixelKeysOf(ids) {
   }
   return keys;
 }
-
-/**
- * A roll kept for a dungeon that rerolls: who keeps it, the dungeon's map id, and the roll with its day. A null `dayRoll`
- * is what a record made on the map id's own layout keeps, one from before the rolls among them.
- * @typedef {{ holder: string, mapId: number, dayRoll: ?{ day: number, roll: any } }} KeptRoll
- */
 
 /**
  * The rolls the quests running now keep: each dungeon site past the Bay with the roll its markers were chosen on, one for

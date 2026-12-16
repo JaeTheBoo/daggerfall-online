@@ -26,13 +26,16 @@ export function actionsMockAnswer(path, body = {}, nowMs = Date.now()) {
   return data ? { ok: true, data, status: 200 } : { ok: false, error: 'not-found', status: 404 };
 }
 
+const account = (id, name) => ({ id, name });
+/** Makes one made-up character's row. */
+const rowMaker = (nowSeconds) => (id, name, level, className, race, owner, playing, savedAgo, more = {}) => ({
+  id, name, level, className, race, playing, dead: false, held: null, heldUntil: null, lawStrikes: 0, wealth: level * 900, review: null, seq: 12,
+  savedAt: nowSeconds - savedAgo, seatedAt: playing ? nowSeconds - 120 : null, createdAt: nowSeconds - 40 * DAY, account: owner, ...more,
+});
+
 /** The made-up characters: two in play, three resting. */
 function characters(nowSeconds) {
-  const account = (id, name) => ({ id, name });
-  const row = (id, name, level, className, race, owner, playing, savedAgo, more = {}) => ({
-    id, name, level, className, race, playing, dead: false, held: null, heldUntil: null, lawStrikes: 0, wealth: level * 900, review: null, seq: 12,
-    savedAt: nowSeconds - savedAgo, seatedAt: playing ? nowSeconds - 120 : null, createdAt: nowSeconds - 40 * DAY, account: owner, ...more,
-  });
+  const row = rowMaker(nowSeconds);
   return [
     row('r00000000000000000001', 'Copyhand', 14, 'Nightblade', 'Dark Elf', account('mock000004', 'Copyhand'), true, 60, { held: 'law', lawStrikes: 2, wealth: 90_000 }),
     row('r00000000000000000002', 'Sela the Quick', 9, 'Bard', 'Breton', account('mock000002', 'Sela'), true, 300),
@@ -40,6 +43,33 @@ function characters(nowSeconds) {
     row('r00000000000000000004', 'Brenna', 4, 'Healer', 'Redguard', account('mock000005', 'Brenna'), false, 3 * DAY),
     row('r00000000000000000005', 'Talis', 30, 'Spellsword', 'High Elf', account('mock000006', 'Talis'), false, 12 * DAY, { dead: true }),
   ];
+}
+
+/** How many made-up characters are held beside Copyhand, so the holds fill more than one page. */
+const MORE_HELD = 22;
+const HOLD_KINDS = Object.freeze(['staff', 'budget', 'law']);
+
+/** The made-up characters in a trade hold: Copyhand, then more of each kind, every fifth account struck and one banned. */
+function heldCharacters(nowSeconds) {
+  const row = rowMaker(nowSeconds);
+  const more = Array.from({ length: MORE_HELD }, (_, index) => {
+    const name = `Held ${index + 1}`;
+    return row(`h${String(index + 1).padStart(20, '0')}`, name, 3 + index, 'Thief', 'Khajiit', account(`mock1${String(index).padStart(5, '0')}`, `Holder ${index + 1}`), false, (index + 3) * HOUR, { held: HOLD_KINDS[index % 3] });
+  });
+  return [characters(nowSeconds)[0], ...more];
+}
+
+/** A held character as /v1/staff/trade-holds lists it. */
+function heldMockRow(character, index, nowSeconds) {
+  const since = nowSeconds - (index + 1) * 7 * HOUR;
+  const strikes = index === 0 ? 3 : index % 5 === 0 ? 1 : 0;
+  return {
+    id: character.id, name: character.name, account: character.account, held: character.held, since, until: index === 0 ? since + 7 * DAY : null,
+    allowance: character.held === 'budget' ? -1250 * index : 4000, playing: character.playing, dead: false,
+    found: character.held === 'law' ? [{ code: 'provenance', piece: 'Longsword', count: 1 }, { code: 'gold', piece: null, count: 1 }] : [],
+    staffNote: character.held === 'staff' ? { act: 'hold', by: 'Mock Admin', note: 'Looking into a trade', at: since } : null,
+    standing: { strikes, next: [30, 1440, 10_080, 'ban'][strikes], mutedUntil: 0, bannedUntil: index === 4 ? nowSeconds + 6 * DAY : 0, banForever: false },
+  };
 }
 
 /** A made-up character's pieces: two worn, three carried. */
@@ -62,7 +92,13 @@ function mockData(path, body, nowSeconds) {
       .filter((row) => !word || row.name.toLowerCase().startsWith(word) || row.account.name.toLowerCase().startsWith(word));
     return { characters: shown, inactive: body.inactive === true, next: null, inPlay: characters(nowSeconds).filter((row) => row.playing).length };
   }
-  const character = characters(nowSeconds).find((row) => row.id === body.id) ?? characters(nowSeconds)[0];
+  if (path === '/v1/staff/trade-holds') {
+    const held = heldCharacters(nowSeconds).map((character, index) => heldMockRow(character, index, nowSeconds));
+    const from = Number.isSafeInteger(body.from) ? body.from : 0;
+    const next = from + (body.size ?? held.length);
+    return { characters: held.slice(from, next), next: next < held.length ? next : null, total: held.length };
+  }
+  const character = [...characters(nowSeconds), ...heldCharacters(nowSeconds)].find((row) => row.id === body.id) ?? characters(nowSeconds)[0];
   if (path === '/v1/staff/character') {
     return {
       character: { ...character, claimedLevel: character.level, trustedLevel: character.level - (character.held ? 2 : 0), deadAt: character.dead ? nowSeconds - DAY : null, deadWhy: character.dead ? 'fell' : null },
