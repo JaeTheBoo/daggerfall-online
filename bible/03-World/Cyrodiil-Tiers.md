@@ -1,16 +1,21 @@
 # Cyrodiil's Tiers
 
-Online, Cyrodiil is cut into four tiers by depth from the province's edge: the Borderlands, the Wilds, the Heartlands
-and the Heart. Foes grow stronger and loot richer toward the Heart. Each tier has elite halls that move every day and
+Online, Cyrodiil is cut into four tiers round the Imperial City: the Borderlands, the Wilds, the Heartlands and the
+Heart. Foes grow stronger and loot richer toward the Heart. Each tier has elite halls that move every day and
 two Greater Giants. A fast journey into a tier costs gold. No player may attack another on the tiers: the open PvP zone
 is the Eltheric Ocean's alone (`11-Multiplayer/Wild-Zone.md`). Offline, Cyrodiil is a province like the others.
 
 ## How it works
 
 **The mask** (`src/systems/wild/cyrodiilZone.js`, `src/systems/wild/wildMask.js`). Every map pixel the world's grid puts
-in the Imperial Province, and the water it holds (Lake Rumare, the Niben), on a grid of four-pixel cells. A cell's
-depth from the edge sets its tier: the outer quarter of the deepest depth is the Borderlands, the last quarter the
-Heart. The Imperial City stands in the Heart. The mask is built from the traced picture in the held map's idle job
+in the Imperial Province, and the water it holds (Lake Rumare, the Niben), on a grid of four-pixel cells.
+
+**The tiers** (`wildMask.js` `centredRings`). The tiers lie round the Imperial City (`cyrodiilZone.js` `tiersCentre`).
+A cell's way out is its distance from the city against its depth from the province's edge. The cells nearest the city
+on that measure are the Heart, a sixteenth of the province. The next three sixteenths are the Heartlands, the next five
+the Wilds and the last seven the Borderlands. These are the shares of four rings of equal width on a round ground
+(`CENTRED_RING_SHARES`). The Heart reaches farthest where the land is deepest, north of the city. A cell keeps its depth
+from the edge, which a Greater Giant's leash reads. The mask is built from the traced picture in the held map's idle job
 (`src/ui/tamrielInk.js` `tracedSteps`). Online there is no mask until the trace lands, so every client cuts the same
 tiers.
 

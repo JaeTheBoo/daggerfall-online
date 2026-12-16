@@ -45,7 +45,7 @@ Bay's edge, as the same life the Bay has.
   reaching mouth whose whole way is least.
 - **Gathering** (`src/net/nodeLaw.js`, `src/net/regionalNodes.js`, `src/net/provinceNodes.js`). Each province is
   rich in some node kinds and home to the rare materials lore places there; Cyrodiil stands its climate's counts.
-- **Cyrodiil's tiers** (`Cyrodiil-Tiers.md`). Online, four tiers by depth from the province's edge: foes and loot by
+- **Cyrodiil's tiers** (`Cyrodiil-Tiers.md`). Online, four tiers round the Imperial City: foes and loot by
   tier, elite halls and Greater Giants, a fee into a tier. No PvP.
 - **Hollows, stars, fissures and raids.** An Abyss dungeon slot, a Starfall coven night and the season's fissures in
   each theatre (`src/scenes/eventTheatres.js`); raids by area past the Bay (`Raiding-Parties.md`).
