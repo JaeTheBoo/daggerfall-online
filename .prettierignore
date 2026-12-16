@@ -2759,6 +2759,9 @@
 !/test/systems/weather/
 /test/systems/weather/*
 !/test/systems/weather/snowpackthread.test.js
+!/test/tooling/
+/test/tooling/*
+!/test/tooling/codex.test.js
 !/tools/
 /tools/*
 !/tools/_path.mjs
@@ -2847,6 +2850,16 @@
 !/tools/climbProbe.mjs
 !/tools/climbSfx.mjs
 !/tools/cloudNoiseProbe.mjs
+!/tools/codex/
+/tools/codex/*
+!/tools/codex/cli.mjs
+!/tools/codex/engine.mjs
+!/tools/codex/lib/
+/tools/codex/lib/*
+!/tools/codex/lib/cache.mjs
+!/tools/codex/lib/mainScanners.mjs
+!/tools/codex/lib/migrations.mjs
+!/tools/codex/lib/replay.mjs
 !/tools/collectionsProbe.mjs
 !/tools/colliderBench.mjs
 !/tools/comeSailAwayExtract.mjs
