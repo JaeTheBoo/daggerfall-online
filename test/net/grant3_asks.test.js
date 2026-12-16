@@ -5,7 +5,7 @@
 // measure under both accounts and read back by the service's own half.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fakeRoom } from '../fakeRoom.mjs';
+import { fakeRoom, grantFlushesOf } from '../fakeRoom.mjs';
 import { cellRoomOfWire, PIXEL_UNITS } from '../../src/net/wire.js';
 import { validGrantAsk, validGrantOut, validGrant, verifyGrant, grantRenewed, grantCarried, grantHanded, grantSignedHere, signGrant, grantRefusal,
   GRANT_TTL_MS, GRANT_RENEW_MAX, GRANT_TALLY_ROWS_MAX, GRANT_TALLY_MS, GRANT_READER_REFUSALS } from '../../src/net/grantLaw.js';
@@ -23,22 +23,25 @@ async function world(t) {
   t.mock.method(Date, 'now', () => now);
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const pk = Buffer.from(new Uint8Array(await subtle.exportKey('pkcs8', kp.privateKey))).toString('base64');
-  const posts = [];
+  const posts = [], waiters = [];
   const cell = (key) => {
     const r = fakeRoom(key, { now: () => now });
     r.env.GATE_SIGNING_KEY = pk;
     r.env.GRANT_FEED_URL = 'https://accounts.example/v1/mod/grant-feed';
     r.env.ACCOUNTS = { fetch: async (req) => { posts.push({ sig: req.headers.get(GRANT_MEASURE_SIG_HEADER), body: new Uint8Array(await req.arrayBuffer()) }); return new Response('{}', { status: 202 }); } };
+    waiters.push(grantFlushesOf(r));
     t.after(() => r.room._grantFlush());
     return r;
   };
+  /** Waits until every cell's flush has settled, its post sent or refused. */
+  const landed = async () => { for (const w of waiters) await w(); };
   const join = async (r, id, pose) => {
     const ws = r.connect();
     await r.hello(ws, id, pose, { lv: 7, charLevel: 12 });
     let n = 0;
     return { ws, ask: (body) => r.raw(ws, JSON.stringify({ t: 'grant', id: ++n, ...body })), last: () => ws.sent.filter((m) => m.t === 'grant').at(-1) };
   };
-  return { kp, privateKey: await importReceiptKey(pk, { subtle }), cell, join, posts, tick: (ms) => { now += ms; }, get now() { return now; } };
+  return { kp, privateKey: await importReceiptKey(pk, { subtle }), cell, join, posts, landed, tick: (ms) => { now += ms; }, get now() { return now; } };
 }
 
 test('GRANT3 THE ASKS\' LAW: a renewal and a carry only signed grants (AUDIT GRANT A8: a renewal whole), a free my grants\' numbers, a handover\'s heirs each a member its grant stands (AUDIT GRANT A7: a turn\'s frees and heirs one ask each), a tally a reader\'s reasons; an answer to a mint says the law in force (AUDIT GRANT A10); the answers read whole; a grant renewed, carried or handed on is the same foe - its seed and marks - under a new expiry, cell or owner; the relay checks its own signature by signing again (mutants: an heir past a handed grant\'s member; a carried grant\'s cell unchanged; the expiry not moved)', async () => {
@@ -163,9 +166,8 @@ test('GRANT3 A READER\'S TALLY: folded into the cell\'s window under the reader\
   assert.deepEqual([...c0.room._grants.w.tallies.values()], [{ a: 'acct-sock-ann-01', b: 'acct-sock-mac-01', r: 'marks', n: 4 }], 'a sender here alone, never the reader itself; one tally a window');
   W.tick(GRANT_TALLY_MS);
   await ann.ask({ k: 'tally', rows: [{ o: 'sock-mac-01', r: 'unsigned', n: 1 }] });
-  // PIN MOVED (GRANT-SLEEP, bible/11-Multiplayer/Spawn-Grants.md section 22): the window GRANT_MEASURE_MS old, the
-  // fold that finds it so posts it - no timer does
-  for (let i = 0; i < 200 && !W.posts.length; i++) await new Promise((r) => setImmediate(r));
+  // The fold that finds the window GRANT_MEASURE_MS old posts it; no timer does. That fold does not await its post.
+  await W.landed();
   assert.equal(W.posts.length, 1, 'the next window\'s tally folded, and the window posted by that fold');
   assert.equal(c0.room._grants.w.tallies.size, 0, 'a new window begun');
   const opened = await openGrantMeasure(W.posts.at(-1).body, W.posts.at(-1).sig, W.kp.publicKey, { subtle, nowMs: W.now });
