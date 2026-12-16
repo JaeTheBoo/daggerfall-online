@@ -167,36 +167,86 @@ export const CODEX_TITLE = 'The Codex';
 export const CODEX_SUB = 'Every Gilded, Legendary and Aetheric piece you have found, and where the rest are said to be';
 /** The imprint's words: a Legendary destroyed for one imprint of its power, asked first, and a Rare spending one. */
 export const IMPRINTED = (name, rec, power) => `Imprinted: ${name} - ${power} (of ${rec}).`;
-export const IMPRINT_NONE = 'You hold no imprint this piece can take. Destroy a Legendary of its kind to gain one.';
-export const IMPRINT_ONCE = 'A Rare can take only one power.';
-export const IMPRINT_NOTE = (price) => `An imprint costs ${price} and one imprint you hold. ${IMPRINT_ONCE}`;
-export const IMPRINTS_HEAD = 'Your imprints';
-export const IMPRINTS_NONE = 'You hold no imprints. Destroy a Legendary to gain one use of its power.';
-/** A held imprint's row: the power, its Legendary, and how many uses are held. */
-export const IMPRINTS_COUNT = (rec, n) => `of ${rec} · ${n} held`;
-export const GAIN_HEAD = 'Legendaries in your pack';
-export const RARES_HEAD = 'Rares in your pack';
-export const RARES_NONE = "Nothing in your pack can be imprinted. A Rare piece can take a Legendary's power.";
-export const GAIN_PRESS = 'Gain Imprint';
-export const GAIN_CONFIRM = 'Destroy it';
+export const IMPRINT_NONE = () =>
+  t('reforge.imprint.none', 'You hold no imprint this piece can take. Destroy a Legendary of its kind to gain one.');
+export const IMPRINT_ONCE = () => t('reforge.imprint.once', 'A Rare can take only one power.');
+export const IMPRINT_NOTE = (price) =>
+  t('reforge.imprint.note', 'An imprint costs {price} and one imprint you hold. A Rare can take only one power.', {
+    price,
+  });
+export const IMPRINTS_HEAD = () => t('reforge.imprint.heldHead', 'Your imprints');
+export const IMPRINTS_NONE = () =>
+  t('reforge.imprint.heldNone', 'You hold no imprints. Destroy a Legendary to gain one use of its power.');
+/** A held imprint's row, under its power's name: its Legendary, and how many uses are held. */
+export const IMPRINTS_COUNT = (legendary, count) =>
+  t('reforge.imprint.heldRow', 'of {legendary} · {count} held', { legendary, count });
+/** How many uses are held, at the end of a power the picked Rare can take. */
+export const IMPRINT_HELD = (count) => t('reforge.imprint.held', '{count} held', { count });
+export const GAIN_HEAD = () => t('reforge.gain.head', 'Legendaries in your pack');
+export const RARES_HEAD = () => t('reforge.imprint.rares', 'Rares in your pack');
+export const RARES_NONE = () =>
+  t('reforge.imprint.raresNone', "Nothing in your pack can be imprinted. A Rare piece can take a Legendary's power.");
+export const GAIN_PRESS = () => t('reforge.gain.press', 'Gain Imprint');
+/** The same press named with its piece, for a screen reader. */
+export const GAIN_PRESS_FROM = (name) => t('reforge.gain.pressFrom', 'Gain Imprint from {name}', { name });
+export const GAIN_CONFIRM = () => t('reforge.gain.confirm', 'Destroy it');
 export const GAIN_ASK = (name, power) =>
-  `Destroy ${name} to gain one imprint of ${power}? The Legendary is gone for good.`;
-export const GAINED = (name, power) => `${name} is destroyed. You gained one imprint of ${power}.`;
+  t('reforge.gain.ask', 'Destroy {name} to gain one imprint of {power}? The Legendary is gone for good.', {
+    name,
+    power,
+  });
+export const GAINED = (name, power) =>
+  t('reforge.gain.done', '{name} is destroyed. You gained one imprint of {power}.', { name, power });
 /** Why a Legendary may not be destroyed for an imprint, by the law's word (lootImprint.js imprintGainRefusalOf). */
 export const GAIN_REFUSALS = Object.freeze({
-  off: 'Loot rarity is off',
-  not: 'It has no power to imprint',
-  unknown: 'Not identified yet. Have the guild identify it first',
-  quest: "Quest items can't be destroyed",
-  held: 'Locked by the realm. It cannot be destroyed',
-  gems: 'Extract or unset its gem first',
-  worn: 'Take it off first',
-  locked: 'Locked. Unlock it first',
-  gone: 'No longer in your pack',
+  get off() {
+    return t('reforge.gain.refusal.off', 'Loot rarity is off');
+  },
+  get not() {
+    return t('reforge.gain.refusal.not', 'It has no power to imprint');
+  },
+  get unknown() {
+    return t('reforge.gain.refusal.unknown', 'Not identified yet. Have the guild identify it first');
+  },
+  get quest() {
+    return t('reforge.gain.refusal.quest', "Quest items can't be destroyed");
+  },
+  get held() {
+    return t('reforge.gain.refusal.held', 'Locked by the realm. It cannot be destroyed');
+  },
+  get gems() {
+    return t('reforge.gain.refusal.gems', 'Extract or unset its gem first');
+  },
+  get worn() {
+    return t('reforge.gain.refusal.worn', 'Take it off first');
+  },
+  get locked() {
+    return t('reforge.gain.refusal.locked', 'Locked. Unlock it first');
+  },
+  get gone() {
+    return t('reforge.gain.refusal.gone', 'No longer in your pack');
+  },
 });
-/** A Gain Imprint press's word: why not in a word or two, or the press itself, or its confirmation while asked. */
-const GAIN_WORDS = Object.freeze({ unknown: 'Not identified', worn: 'Worn', locked: 'Locked', gems: 'Gem set' });
-export const gainLabel = (why, asked) => (why ? (GAIN_WORDS[why] ?? 'Cannot') : asked ? GAIN_CONFIRM : GAIN_PRESS);
+/** Why a Gain Imprint press is refused, in a word or two that fits the button. */
+const GAIN_WORDS = Object.freeze({
+  get unknown() {
+    return t('reforge.gain.word.unknown', 'Not identified');
+  },
+  get worn() {
+    return t('reforge.gain.word.worn', 'Worn');
+  },
+  get locked() {
+    return t('reforge.imbue.locked', 'Locked');
+  },
+  get gems() {
+    return t('reforge.imbue.gemSet', 'Gem set');
+  },
+});
+/** A Gain Imprint press's word: why not, or its confirmation while asked, or the press itself. */
+export function gainLabel(why, asked) {
+  if (why) return GAIN_WORDS[why] ?? t('reforge.gain.word.cannot', 'Cannot');
+  return asked ? GAIN_CONFIRM() : GAIN_PRESS();
+}
 /** PURSE-MEND (FIELD BUGS 2026-10-19f): the gold the window says - the coins and the letters (court.js totalGoldAmount),
  *  whole and never below nothing; `| 0` wrapped a total past 2^31 (letters past one int's worth) to nothing. */
 const goldSaid = (gold) => Math.max(0, Math.trunc(gold) || 0);
@@ -217,7 +267,9 @@ export const REFORGE_REFUSALS = Object.freeze({
   }, // REFORGE-REPLACE: a record's line, or one nothing else can replace - the one-line lock is gone
   top: 'Already at its highest value', // LOOT17
   imprinted: 'It already has a power',
-  unheld: 'You hold no imprint of that power for it',
+  get unheld() {
+    return t('reforge.refusal.unheld', 'You hold no imprint of that power for it');
+  },
   none: 'Nothing left to find in this region',
   nowhere: 'No map to scry here',
   family: 'No such kin', // LOOT19
@@ -855,7 +907,7 @@ export function mountReforgeWindow(host, deps) {
     renderImprintGains(items, picture);
     const rows = items.filter((it) => it?.rarity === 'rare');
     if (!rows.includes(picked)) picked = rows[0] ?? null;
-    list.append(head2(rows.length ? RARES_HEAD : RARES_NONE));
+    list.append(head2(rows.length ? RARES_HEAD() : RARES_NONE()));
     for (const it of rows) {
       const row = el('li', `broker-offer${it === picked ? ' on' : ''}`);
       row.dataset.rarity = 'rare';
@@ -879,21 +931,21 @@ export function mountReforgeWindow(host, deps) {
     card.append(el('h3', null, nameOf(it)));
     const now = imprintLine(it);
     if (now) {
-      card.append(el('p', null, now), el('p', 'boundline', IMPRINT_ONCE));
+      card.append(el('p', null, now), el('p', 'boundline', IMPRINT_ONCE()));
       body.append(card);
       return;
     }
     const choices = imprintChoices(it, payer);
     const ul = el('ul', 'rarity');
     ul.append(el('li', null, tierLabel(it))); // AUDIT LOOT F6: the tier's line first, as the Reforge's card - the first choice wore its header's dress
-    if (!choices.length) ul.append(el('li', null, IMPRINT_NONE));
+    if (!choices.length) ul.append(el('li', null, IMPRINT_NONE()));
     for (const rec of choices) {
       const p = powerOf(rec.id);
       const held = imprintsHeld(payer, rec.id);
       const li = el(
         'li',
         'imprint-choice',
-        `${p?.name ?? ''} (of ${rec.name})${p?.brief ? ` - ${p.brief}` : ''} · ${held} held`,
+        `${p?.name ?? ''} (of ${rec.name})${p?.brief ? ` - ${p.brief}` : ''} · ${IMPRINT_HELD(held)}`,
       );
       li.dataset.record = rec.id;
       const why = imprintRefusal(it, rec.id, payer);
@@ -924,7 +976,7 @@ export function mountReforgeWindow(host, deps) {
   function renderImprintsHeld(payer) {
     const held = imprintChargesRead(payer?.imprintCharges);
     const records = allLegendaries().filter((rec) => held[rec.id] > 0);
-    list.append(head2(records.length ? IMPRINTS_HEAD : IMPRINTS_NONE));
+    list.append(head2(records.length ? IMPRINTS_HEAD() : IMPRINTS_NONE()));
     for (const rec of records) {
       const row = el('li', 'broker-offer imprint-held');
       row.dataset.record = rec.id;
@@ -945,7 +997,7 @@ export function mountReforgeWindow(host, deps) {
       (it) => it?.rarity === 'legendary' && !['off', 'not'].includes(imprintGainRefusal(it) ?? ''),
     );
     if (!legendaries.length) return;
-    list.append(head2(GAIN_HEAD));
+    list.append(head2(GAIN_HEAD()));
     for (const it of legendaries) {
       const power = powerOf(it.legendary)?.name ?? '';
       const why = imprintGainRefusal(it);
@@ -962,7 +1014,7 @@ export function mountReforgeWindow(host, deps) {
           ? `${nameOf(it)}: ${GAIN_REFUSALS[why] ?? ''}`
           : asked
             ? GAIN_ASK(nameOf(it), power)
-            : `${GAIN_PRESS} from ${nameOf(it)}`,
+            : GAIN_PRESS_FROM(nameOf(it)),
       );
       btn.onclick = (e) => {
         e.stopPropagation();
@@ -975,14 +1027,20 @@ export function mountReforgeWindow(host, deps) {
         asking = null;
         craftSettled(deps.imprintGain?.(it) ?? { ok: false, reason: 'not' }, (done) => {
           if (done?.ok) say(true, GAINED(nameOf(it), power));
-          else say(false, GAIN_REFUSALS[done?.reason ?? ''] ?? done?.text ?? 'The Reforge will not take that.');
+          else
+            say(
+              false,
+              GAIN_REFUSALS[done?.reason ?? ''] ??
+                done?.text ??
+                t('reforge.gain.refused', 'The Reforge will not take that.'),
+            );
           render();
         });
       };
       if (why) refusePress(btn, GAIN_REFUSALS[why] ?? '', refused); // pressed, it says why
       row.append(frameOf(it, picture), text, btn);
       if (asked) {
-        const keep = el('button', 'act broker-buy reforge-keep', 'Keep');
+        const keep = el('button', 'act broker-buy reforge-keep', t('inventory.destroy.keep', 'Keep'));
         keep.setAttribute('type', 'button');
         keep.onclick = (e) => {
           e.stopPropagation();

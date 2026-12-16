@@ -239,7 +239,7 @@ test('LOOT10: the pages - the Codex alone from the pack, the Imprint at the guil
       assert.ok(textOf(one(shell, 'imprint-card')).includes('Imprint: Silent Death'), 'its card says it now');
       assert.equal(kids(shell, 'imprint-held').length, 0, 'the one imprint spent');
       kids(shell, 'broker-offer').filter((row) => row.dataset.rarity === 'rare')[1].onclick();
-      assert.ok(textOf(one(shell, 'imprint-card')).includes(IMPRINT_NONE), 'a piece of a kind no imprint is held for');
+      assert.ok(textOf(one(shell, 'imprint-card')).includes(IMPRINT_NONE()), 'a piece of a kind no imprint is held for');
     } finally { view.unmount(); }
   });
   assert.match(read('src/scenes/worldModes.js'), /imprint: \(item, id\) => imprintPiece\(item, id, playerEntity\),/, 'the guild\'s window imprints on the player\'s own');

@@ -191,14 +191,14 @@ test("the Reforge's Gain Imprint asks first; Keep lets it go; Destroy it destroy
     try {
       const shell = one(host, 'reforge-shell');
       const pressOf = (name) => one(kids(shell, 'imprint-gain').find((row) => textOf(row).includes(name)), 'gain-press');
-      assert.ok(textOf(shell).includes(IMPRINTS_NONE), 'none held yet');
-      assert.equal(pressOf(nw.name).textContent, GAIN_PRESS);
+      assert.ok(textOf(shell).includes(IMPRINTS_NONE()), 'none held yet');
+      assert.equal(pressOf(nw.name).textContent, GAIN_PRESS());
       press(pressOf(nw.name));
       assert.deepEqual(calls, [], 'the first press only asks');
       assert.equal(one(shell, 'broker-note').textContent, GAIN_ASK(nw.name, 'Silent Death'));
-      assert.equal(pressOf(nw.name).textContent, GAIN_CONFIRM);
+      assert.equal(pressOf(nw.name).textContent, GAIN_CONFIRM());
       one(shell, 'reforge-keep').onclick({ stopPropagation() {} });
-      assert.equal(pressOf(nw.name).textContent, GAIN_PRESS, 'Keep lets the ask go');
+      assert.equal(pressOf(nw.name).textContent, GAIN_PRESS(), 'Keep lets the ask go');
       assert.equal(one(shell, 'reforge-keep'), null);
       press(pressOf(nw.name));
       press(pressOf(nw.name));
