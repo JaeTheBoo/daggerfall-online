@@ -25,7 +25,7 @@ const BAY_ID = 187853213;
 const DAY = 20437;
 const INSTANCE = Object.freeze({ owner: 'a1'.repeat(8), epoch: 'b2'.repeat(4) });
 const GS_ENV = Object.freeze({ GAME_SERVER_FOES: 'wss://gs.example.test' });
-const LAIR_ROLL = Object.freeze({ kind: 0, dungeonType: 4, size: 'medium', layoutSeed: 7, nameSeed: 9 });
+const LAIR_ROLL = Object.freeze({ kind: 0, dungeonType: 4, size: 'medium', richness: 'normal', layoutSeed: 7, nameSeed: 9 });
 
 /** A lair past the Bay as its page holds it: laid from `dayRoll` (`{ day, roll }`), or the map id's own layout. */
 const lairLocation = (dayRoll = null) => ({
@@ -92,7 +92,7 @@ test("day rooms: the held map, the door's site and a ping's place are each day's
   assert.equal(automapKeyOf(lairLocation({ day: DAY, roll: null })), automapKeyOf(lairLocation()));
   assert.notEqual(automapKeyOf(lairLocation({ day: DAY + 1, roll: LAIR_ROLL })), automapKeyOf(rolled), 'the next day: another map');
   const spawn = { name: 'Elite Ruins (1500,40)', regionIndex: 62, spawned: true, mapTableData: { mapId: SPAWN_ID } };
-  const spawnRoll = { elite: true, size: 'small', layoutSeed: 3 };
+  const spawnRoll = { elite: true, size: 'small', richness: 'rich', layoutSeed: 3 };
   assert.equal(automapKeyOf({ ...spawn, dayRoll: { day: DAY, roll: spawnRoll } }), `62/Elite Ruins (1500,40)@${DAY}`, 'a spawn of the day: its own map');
   assert.equal(automapKeyOf({ ...spawn, dayRoll: { day: DAY, roll: null } }), '62/Elite Ruins (1500,40)', 'a spawn on its map id: its map as before');
   assert.equal(dungeonSite(rolled).day, DAY);

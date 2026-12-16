@@ -8,9 +8,9 @@ import { spawnedMapId, WORLD_SALT } from '../../src/world/spawnedDungeons.js';
 import { isSpawnWorldId } from '../../src/net/madeDungeonIds.js';
 
 /** A lair's roll, its layout seed `seed`. @param {number} seed */
-export const lairRoll = (seed) => ({ kind: 4, dungeonType: 0, size: 'small', layoutSeed: seed, nameSeed: 7 });
+export const lairRoll = (seed) => ({ kind: 4, dungeonType: 0, size: 'small', richness: 'normal', layoutSeed: seed, nameSeed: 7 });
 /** A spawned dungeon's roll, its layout seed `seed`. @param {number} seed */
-export const spawnRoll = (seed) => ({ elite: true, size: 'medium', layoutSeed: seed });
+export const spawnRoll = (seed) => ({ elite: true, size: 'medium', richness: 'normal', layoutSeed: seed });
 /** Three lairs' map ids. */
 export const LAIRS = [11, 12, 13].map(lairPlaceId);
 /** Two spawned dungeons' map ids past the Bay, and their pixels. */

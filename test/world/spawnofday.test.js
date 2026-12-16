@@ -1,7 +1,8 @@
 // @ts-check
 // A spawned dungeon past the Bay laid from its day's roll (src/world/dungeon/spawnOfDay.js): the roll picks its
-// template, its Elite flag and its size, laid on its own seed; with no roll it is the world's own clone. The page's
-// spawn hosts read the roll in force, ask for the spawns near the player, and lay a stood spawn again when its roll moves.
+// template and its Elite flag and lays a plan as a lair's is laid, out of every block of its dungeon type; with no roll
+// it is the world's own clone. The page's spawn hosts read the roll in force, ask for the spawns near the player, and
+// lay a stood spawn again when its roll moves.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -16,8 +17,9 @@ import {
   createSpawnLedger,
   WORLD_SALT,
 } from '../../src/world/spawnedDungeons.js';
-import { blocksAtSizeOn, dungeonSizeFor, onlineDungeonSize } from '../../src/world/smallerDungeons.js';
-import { getSeed, setSeed } from '../../src/formats/dfRandom.js';
+import { dungeonSizeFor, onlineDungeonSize } from '../../src/world/smallerDungeons.js';
+import { interiorBlocksOfRoll, lairPools, planOfDayRoll } from '../../src/world/tamrielDungeons.js';
+import { getSeed } from '../../src/formats/dfRandom.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 import { isSpawnWorldId } from '../../src/net/madeDungeonIds.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
@@ -30,21 +32,26 @@ const DAY = 20_800;
 
 /**
  * A spawn template as spawnTemplates keeps one: a dungeon of four interior blocks in a ring of eight border blocks.
- * @param {number} n its map id and the stem of its blocks' names
+ * @param {number} n its map id and the stem of its blocks' names @param {number} [dungeonType]
  */
-function template(n) {
+function template(n, dungeonType = 5) {
   const interior = [0, 1, 2, 3].map((i) => ({ blockName: `M${n}${i}.RDB`, x: i, z: 0, isStartingBlock: i === 0 }));
   const border = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ blockName: `B${n}${i}.RDB`, x: i, z: 1, isStartingBlock: false }));
   return {
     name: `Template ${n}`,
     hasDungeon: true,
     regionIndex: 17,
-    mapTableData: { mapId: n, dungeonType: 5, longitude: 0, latitude: 0 },
+    mapTableData: { mapId: n, dungeonType, longitude: 0, latitude: 0 },
     exterior: { exteriorData: { width: 1, height: 1 } },
-    dungeon: { blocks: [...interior, ...border], recordElement: { header: {} } },
+    dungeon: { header: { blockCount: 12 }, blocks: [...interior, ...border], recordElement: { header: {} } },
   };
 }
-const TEMPLATES = [template(101), template(202), template(303)];
+/** Two dungeons of one type, whose blocks make one pool, and one of another. */
+const TEMPLATES = [template(101), template(202), template(303, 8)];
+/** A spawn's roll. @param {number} layoutSeed @param {string} size @param {boolean} [elite] */
+const rollOf = (layoutSeed, size, elite = false) => ({ elite, size, richness: 'normal', layoutSeed });
+/** The interior blocks of a plan. @param {any[]} blocks */
+const interiorOf = (blocks) => blocks.filter((block) => !/^b/i.test(block.blockName));
 
 /** The first pixel past the Bay at or east of (px, py) the world's roll stands a spawn on. */
 function spawnPixel(px = 2500, py = -1200) {
@@ -72,8 +79,9 @@ test('with no roll asked for, a spawn is the world\'s own clone, and a held null
   assert.equal(spawnCloneOn([], { salt: WORLD_SALT, px, py }), null, 'no templates, no spawn');
 });
 
-test('a spawn\'s roll picks its template and its Elite flag, and lays its size on its own seed, the shared draw left as it was', () => {
+test('a spawn\'s roll picks its template and its Elite flag and lays its plan, the shared draw left as it was', () => {
   const [px, py] = shrinkingSpawnPixel();
+  const pools = lairPools(new Map([[0, TEMPLATES]]));
   const picked = new Set();
   const elites = new Set();
   const random = seededRng(5);
@@ -92,31 +100,46 @@ test('a spawn\'s roll picks its template and its Elite flag, and lays its size o
     assert.equal(laid.dayRoll, dayRoll, 'the roll it was laid from, for a save and a quest to keep');
     assert.equal(rolledDayOf(laid), DAY);
     const blocks = laid.dungeon.blocks;
-    const interior = blocks.filter((b) => !/^b/i.test(b.blockName));
-    if (roll.size === 'full') assert.deepEqual(blocks, chosen.dungeon.blocks, 'full: the template\'s own blocks');
-    else assert.deepEqual([blocks.length, interior.length], roll.size === 'small' ? [5, 1] : [8, 2], roll.size);
-    assert.equal(new Set(interior.map((b) => b.blockName)).size, interior.length, 'no interior block laid twice');
+    assert.deepEqual(blocks, planOfDayRoll(chosen, roll, pools), 'a lair\'s plan, out of the spawns\' own pools');
+    assert.equal(interiorOf(blocks).length, interiorBlocksOfRoll(chosen, roll), roll.size);
+    assert.equal(laid.dungeon.header.blockCount, blocks.length, 'its header counts the plan');
+    assert.equal(laid.dungeon.recordElement.header.locationId, laid.mapTableData.mapId);
     assert.deepEqual(spawnCloneOn(TEMPLATES, { salt: WORLD_SALT, px, py, dayRoll }), laid, 'the same roll lays the same spawn');
     assert.equal(dungeonSizeFor(laid, { online: true }), 'full', 'the online size draw never shrinks it again');
   }
   assert.deepEqual([picked.size, elites.size], [TEMPLATES.length, 2], 'the rolls move the template and the Elite flag');
 });
 
-test('a size is laid on its seed: one seed one layout, another seed another, and a small dungeon keeps its own blocks', () => {
-  const big = template(404);
-  setSeed(12345);
-  const once = blocksAtSizeOn(big, 'medium', 77);
-  assert.equal(getSeed(), 12345);
-  assert.deepEqual(blocksAtSizeOn(big, 'medium', 77), once);
-  const seeds = new Set([1, 2, 3, 4, 5, 6, 7, 8].map((seed) => JSON.stringify(blocksAtSizeOn(big, 'medium', seed))));
-  assert.ok(seeds.size > 1, 'the seed moves the layout');
-  const small = { ...big, dungeon: { ...big.dungeon, blocks: big.dungeon.blocks.slice(0, 5) } };
-  assert.equal(blocksAtSizeOn(small, 'small', 9), small.dungeon.blocks, 'at or under the threshold: its own');
-  assert.equal(blocksAtSizeOn(big, 'full', 9), big.dungeon.blocks);
+test('a spawn\'s plan takes the blocks of every template of its dungeon type and no other\'s, and a full one is no template\'s copy', () => {
+  const [px, py] = spawnPixel();
+  const layouts = new Set();
+  const stems = new Set();
+  for (let seed = 1; seed <= 60; seed += 1) {
+    const roll = rollOf(seed, 'full');
+    const chosen = spawnTemplateOfRoll(TEMPLATES, roll);
+    const { blocks } = spawnCloneOn(TEMPLATES, { salt: WORLD_SALT, px, py, dayRoll: { day: DAY, roll } }).dungeon;
+    assert.notDeepEqual(blocks, chosen.dungeon.blocks);
+    assert.equal(interiorOf(blocks).length, 4, 'as many main blocks as its template');
+    const names = blocks.map((/** @type {any} */ block) => block.blockName.slice(1, 4));
+    const ownType = chosen.mapTableData.dungeonType === 8 ? ['303'] : ['101', '202'];
+    assert.ok(names.every((/** @type {string} */ stem) => ownType.includes(stem)), `${names} of ${ownType}`);
+    if (ownType.length > 1) stems.add([...new Set(names)].sort().join());
+    layouts.add(JSON.stringify(blocks));
+  }
+  assert.ok(stems.has('101,202'), 'blocks of two dungeons in one plan');
+  assert.ok(layouts.size > 50, `a layout a seed: ${layouts.size}`);
+});
+
+test('a spawn whose dungeon type has no blocks to plan from keeps its template\'s own', () => {
+  const [px, py] = spawnPixel();
+  const borderless = template(404);
+  borderless.dungeon.blocks = borderless.dungeon.blocks.slice(0, 4);
+  const laid = spawnCloneOn([borderless], { salt: WORLD_SALT, px, py, dayRoll: { day: DAY, roll: rollOf(9, 'small') } });
+  assert.deepEqual(laid.dungeon.blocks, borderless.dungeon.blocks);
 });
 
 test('a location is laid on a roll when it is that roll, or both are the map id\'s own layout', () => {
-  const roll = { elite: false, size: 'small', layoutSeed: 3 };
+  const roll = rollOf(3, 'small');
   const laid = { dayRoll: { day: DAY, roll } };
   assert.equal(isLaidOn(laid, { day: DAY, roll }), true);
   assert.equal(isLaidOn(laid, { day: DAY + 1, roll: { ...roll } }), false, 'another roll, even one alike, lays it again');
@@ -168,7 +191,7 @@ test('the page lays a spawn past the Bay from the roll in force, and a stood spa
   assert.deepEqual(first.dayRoll, { day: DAY, roll: null }, 'not asked for yet: the map id\'s own, kept as the day\'s');
   assert.equal(locationIndex.get(`${px},${py}`), first);
   assert.equal(_locationToBuild(px, py), first, 'the roll in force is the one it stands on: kept');
-  const roll = { elite: true, size: 'small', layoutSeed: 42 };
+  const roll = rollOf(42, 'small', true);
   inForce.set(id, { day: DAY, roll });
   const again = _locationToBuild(px, py);
   assert.notEqual(again, first, 'a roll that came lays it again');

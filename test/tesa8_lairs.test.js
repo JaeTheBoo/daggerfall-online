@@ -321,7 +321,7 @@ test('TESA8 the host\'s ask: a lair on its cell\'s site alone, stood once under 
 
 test('a lair past the Bay laid from the day\'s roll in force: its kind, type, size and name the roll\'s, on the same site; a moved roll lays it again; no roll, or one no template lays, the map id\'s own layout kept as that day\'s', () => {
   const c = lairCellOf(2179, -359), s = lairSite(c), id = lairPlaceId(c);
-  const roll = { kind: T.DungeonRuin, dungeonType: 2, size: 'small', layoutSeed: 123_456, nameSeed: 654_321 };
+  const roll = { kind: T.DungeonRuin, dungeonType: 2, size: 'small', richness: 'rich', layoutSeed: 123_456, nameSeed: 654_321 };
   const book = { entries: new Map([[id, { day: 20_800, roll }]]), inForce: (mapId) => book.entries.get(mapId) ?? null };
   const h = host({ dayRolls: book });
   const loc = h.lairLocationAt(s.px, s.py);

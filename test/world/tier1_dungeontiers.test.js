@@ -36,7 +36,7 @@ const loc = (n, mapId, extra = {}) => ({
 test('TIER1: the law - three tiers, their words, read off the location; null without a dungeon', () => {
   assert.deepEqual([...DUNGEON_TIERS], ['regular', 'elite', 'super']);
   assert.deepEqual({ ...DUNGEON_TIER_TEXT }, { regular: 'Regular Dungeon', elite: 'Elite Dungeon', super: 'Abyss Dungeon' });   // ABYSS-NAME (PIN MOVED): the player's word for the tier the code calls super
-  assert.deepEqual({ ...DUNGEON_SIZE_TEXT }, { small: 'Small', medium: 'Medium', large: 'Large' });
+  assert.deepEqual({ ...DUNGEON_SIZE_TEXT }, { small: 'Small', medium: 'Medium', large: 'Large', huge: 'Huge' });
   for (const t of [DUNGEON_TIERS, DUNGEON_TIER_TEXT, DUNGEON_SIZE_TEXT]) assert.ok(Object.isFrozen(t));
   assert.equal(dungeonTier(loc(10, 1)), 'regular');
   assert.equal(dungeonTier(loc(10, 1, { elite: true })), 'elite');
@@ -63,6 +63,12 @@ test('TIER1: the size - the BUILT dungeon\'s, by its block count, as the room bu
   assert.equal(dungeonSizeClass(loc(9, 1)), 'large');
   assert.equal(dungeonSizeClass({ dungeon: { blocks: [] } }), null, 'a summary row carries no blocks');
   assert.equal(dungeonSizeClass(null), null);
+  // a day's roll past the Bay lays the one size past large, and says so; a graveyard it lays small reads Small
+  const hugeRoll = { dayRoll: { day: 20_800, roll: { elite: true, size: 'huge', richness: 'normal', layoutSeed: 1 } } };
+  assert.equal(dungeonSizeClass(loc(18, 1, hugeRoll)), 'huge');
+  assert.equal(dungeonSizeClass(loc(5, 1, hugeRoll)), 'small');
+  assert.equal(dungeonSizeClass(loc(12, 1, { dayRoll: { day: 20_800, roll: { ...hugeRoll.dayRoll.roll, size: 'full' } } })), 'large');
+  assert.equal(tierPhrase(dungeonTierLabel(loc(18, SMALL_ID, { ...hugeRoll, elite: true }))), 'Elite Dungeon, Huge');
   assert.equal(onlineDungeonSize(loc(20, SMALL_ID)), 'small');
   assert.equal(dungeonSizeOnline(loc(20, SMALL_ID)), 'small');
   assert.equal(dungeonSizeOnline(loc(20, MEDIUM_ID)), 'medium');

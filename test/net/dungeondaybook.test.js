@@ -77,7 +77,7 @@ test("holds: a roll that is not the dungeon's is refused; holders let go one at 
   const clock = fakeClock();
   const told = [];
   const book = bookOn(clock, fakeDoor(answerFor(20_000)), { onRolls: (ids) => told.push(...ids) });
-  assert.equal(book.hold(LAIRS[0], { day: 19_990, roll: { elite: true, size: 'full', layoutSeed: 3 } }, 'save'), false);
+  assert.equal(book.hold(LAIRS[0], { day: 19_990, roll: { elite: true, size: 'full', richness: 'normal', layoutSeed: 3 } }, 'save'), false);
   assert.equal(book.hold(LAIRS[0], { day: 1.5, roll: lairRoll(3) }, 'save'), false);
   assert.ok(book.hold(LAIRS[0], { day: 19_990, roll: lairRoll(3) }, 'save'));
   assert.ok(book.hold(LAIRS[0], { day: 19_995, roll: lairRoll(4) }, 'inside'));

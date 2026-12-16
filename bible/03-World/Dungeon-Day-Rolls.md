@@ -2,37 +2,48 @@
 
 Online, the dungeons the world makes past the Iliac Bay change each UTC day. A lair keeps its site. Its kind, dungeon
 type, size, plan, name and the ground at its door can be different each day. A spawned dungeon keeps its pixel. Its
-template, its size and whether it is Elite can be different each day. The account service draws one roll for each
-dungeon each day. Every page and the game server lay the dungeon from that roll with their own game files. Offline,
-a lair keeps its map id's own layout.
+dungeon type, size, plan, name and whether it is Elite can be different each day. Each of them also holds more or less
+treasure on some days. The account service draws one roll for each dungeon each day. Every page and the game server lay
+the dungeon from that roll with their own game files. Offline, a lair keeps its map id's own layout.
 
 ## How it works
 
 - **The roll** (`src/world/dungeon/dungeonDayRoll.js`). A lair's roll is its kind (labyrinth, keep, ruin or graveyard),
-  its dungeon type, its size (small, medium or full) and two seeds, one for its plan and one for its name. A spawned
-  dungeon's roll is Elite or not, a size and a plan seed. A roll holds only numbers and size names, so the account
-  service draws and checks it with no game files. Whether a lair stands on its cell is never rolled
-  (`src/world/tamrielDungeons.js` `lairStandsAt`).
+  its dungeon type, its size (small, medium, full or huge), its richness (poor, normal or rich) and two seeds, one for
+  its plan and one for its name. A spawned dungeon's roll is Elite or not, a size, a richness and a plan seed. A roll
+  holds only numbers and names, so the account service draws and checks it with no game files. Whether a lair stands on
+  its cell is never rolled (`src/world/tamrielDungeons.js` `lairStandsAt`).
 - **The service** (`server-account/src/dungeonDays.js`, `POST /v1/dungeons/days`). A page asks for at most
   `DAY_ROLLS_ASK_MAX` (64) dungeons at once. The first ask of a UTC day draws a dungeon's roll and keeps it in
   `dungeon_days`. Each later ask that day reads the same row. An account draws new rolls at most
   `DUNGEON_ROLL_ASKS_MAX` (120) times an hour. A row is kept `DUNGEON_DAYS_KEEP` (30) days, and the hourly
   `crew-signs` job deletes older rows.
-- **The odds** are staff's: the realm setting `dungeons` on the Settings tab (`11-Multiplayer/Staff-Page.md`),
-  checked by `dayOddsOf`. Unset, a day is drawn by `DEFAULT_DAY_ODDS`: the Bay's own mix of lair kinds and dungeon types
-  (`BAY_LAIR_MIX`), the online world's sizes, and one Elite spawned dungeon in four. A change applies to the dungeons
-  not drawn yet that day.
+- **The odds** are staff's: the realm setting `dungeons` on the Settings tab (`11-Multiplayer/Staff-Page.md`), checked
+  by `dayOddsOf`. Unset, a day is drawn by `DEFAULT_DAY_ODDS`: the Bay's own mix of lair kinds and dungeon types
+  (`BAY_LAIR_MIX`), the online world's sizes with one dungeon in 25 huge, as many poor dungeons as rich, and one Elite
+  spawned dungeon in four. A change applies to the dungeons not drawn yet that day.
 - **Laying a lair** (`src/world/tamrielDungeons.js` `lairOfDayRoll`). The plan seed picks a template of the roll's kind
-  and dungeon type, which gives the ground at the door and the foes' table. A small lair has one interior block, a
-  medium lair two, a full lair as many as its template (`LAIR_INTERIOR_OF_SIZE`). `lairLayout` lays the plan on the plan
-  seed and `lairName` names the lair on the name seed. A roll that no template lays leaves the map id's own layout. The
-  online size draw never shrinks a lair laid from a roll (`src/world/smallerDungeons.js` `dungeonSizeFor`).
-- **Laying a spawn** (`src/world/dungeon/spawnOfDay.js` `spawnCloneOn`). The layout seed picks a template among the
-  spawns' templates, and the roll says whether the spawn is Elite. A small or medium spawn is laid as the Bay's own
-  small and medium dungeons are, but on the layout seed (`blocksAtSizeOn`). A full spawn keeps its template's blocks.
-  Which pixels stand a spawn, and each spawn's clocks, are the world's as before (`src/world/spawnedDungeons.js`).
-  With no roll, a spawn is the world's own clone of its pixel. The online size draw never shrinks a spawn laid from a
-  roll.
+  and dungeon type, which gives the ground at the door and the foes' table. `planOfDayRoll` lays the plan and `lairName`
+  names the lair on the name seed. A roll that no template lays leaves the map id's own layout. The online size draw
+  never shrinks a lair laid from a roll (`src/world/smallerDungeons.js` `dungeonSizeFor`).
+- **The plan** (`planOfDayRoll`), a lair's and a spawned dungeon's alike. `lairLayout` grows the interior blocks from
+  the starting block on the plan seed. It draws them from all the blocks Daggerfall has for that dungeon type, and
+  closes each open side with a border block. A small dungeon has one interior block, a medium one two
+  (`LAIR_INTERIOR_OF_SIZE`), and a full one as many as its template.
+- **The huge size** has six to eight interior blocks (`HUGE_INTERIOR_BLOCKS`), and about 15 to 25 blocks in all. No Bay
+  dungeon outside the main quest has more than four. The count comes off the plan seed. A cemetery has few blocks in all
+  its pool, so a huge one keeps its template's one interior block. The sign at the door says Huge
+  (`src/world/dungeon/dungeonLabel.js`). It says Large for a full dungeon.
+- **Laying a spawn** (`src/world/dungeon/spawnOfDay.js` `spawnCloneOn`). The plan seed picks a template among the
+  spawns' templates, which gives the dungeon type, the name and the ground at the door. The roll says whether the spawn
+  is Elite. The pools are the spawns' own templates' blocks, gathered as a lair's are. Which pixels stand a spawn, and
+  each spawn's clocks, are the world's as before (`src/world/spawnedDungeons.js`). With no roll, a spawn is the world's
+  own clone of its pixel. The online size draw never shrinks a spawn laid from a roll.
+- **Richness** (`src/world/dungeon/dungeonRichness.js`). The treasure piles of a poor dungeon hold half of a normal
+  dungeon's, and a rich one's hold half as much again (`RICHNESS_LOOT`). It moves how many pieces a pile rolls and its
+  gold, with an Elite dungeon's own share on top. It moves no foe's body and no piece's rarity. The page and the game
+  server read it in the one pile roll (`src/scenes/roomBaseRoll.js` `rollPileLoot`). On the default odds, a day's piles
+  hold as much on the whole as if no dungeon were poor or rich. No sign tells a player how rich a dungeon is.
 - **The page's book** (`src/net/dungeonDayBook.js` `createDungeonDayBook`), online only. It gathers asks for 250 ms,
   keeps today's rolls, and turns its day at its own moment in the ten minutes past midnight (`src/net/dayTurn.js`), or
   at once when the service answers a later day. After a failed ask it waits a minute. Until a roll comes, a dungeon
@@ -63,10 +74,11 @@ a lair keeps its map id's own layout.
   day's room and says so once.
 - **Deploy order.** Deploy the relay (`world401`) before the pages. An older relay takes a day's room for no world
   room.
-- **Limits.** A staff teleport to a player in a day's room lays the dungeon from the staff member's own book, which
-  can be another day just after midnight. Party members can hold different days for a short time after midnight. The
+- **Limits.** A staff teleport to a player in a day's room lays the dungeon from the staff member's own book, which can
+  be another day just after midnight. Party members can hold different days for a short time after midnight. The
   Overworld shows a far spawn not asked for yet as its map id's own clone. A spawn's clocks are its pixel's, so a spawn
-  that died stays gone over the day's turn until it stands again.
+  that died stays gone over the day's turn until it stands again. The service answers any dungeon's roll to a signed-in
+  account, so a player with a client of their own can look for the day's rich ones.
 
 ## Rules
 
@@ -85,12 +97,15 @@ spawned dungeons past the Bay are the port's own, and online they are drawn agai
 
 ## Code and tests
 
-- `src/world/dungeon/dungeonDayRoll.js`, `src/world/tamrielDungeons.js` `lairOfDayRoll` - the roll and its lair
-- `src/world/dungeon/spawnOfDay.js`, `src/world/smallerDungeons.js` `blocksAtSizeOn` - a spawn laid from its roll
+- `src/world/dungeon/dungeonDayRoll.js`, `src/world/tamrielDungeons.js` `lairOfDayRoll`, `planOfDayRoll` - the roll,
+  its lair and its plan
+- `src/world/dungeon/spawnOfDay.js`, `src/world/dungeon/dungeonRichness.js` - a spawn laid from its roll, and what the
+  piles hold
 - `server-account/src/dungeonDays.js`, `server-account/migrations/0238_dungeon_days.sql` - the service's rows
 - `src/net/dungeonDayBook.js`, `src/scenes/dungeonDayHost.js` - the page
 - `src/net/gsDayRollLaw.js`, `src/net/gsSignedAsk.js`, `game-server/src/dayRollReads.js` - the game server's read
-- `tools/dungeonDayCensus.mjs` - every kind, dungeon type and size laid from rolls and walked, with an exit code
+- `tools/dungeonDayCensus.mjs` - every kind, dungeon type and size, and the spawned dungeons, laid from rolls and
+  walked, with an exit code
 - `test/world/dungeonDayRoll.test.js`, `test/server/dungeondays.test.js`, `test/net/dungeondaybook.test.js`,
   `test/scenes/dungeondayhost.test.js`, `test/tesa8_lairs.test.js` - the roll, the service, the book, the wiring and
   the laid lair
@@ -98,3 +113,4 @@ spawned dungeons past the Bay are the port's own, and online they are drawn agai
   room, the game server's read and the lair it builds from the roll
 - `test/world/spawnofday.test.js`, `test/server/gameserver_spawndays.test.js` - a spawn laid from its roll on the page
   and on the game server
+- `test/world/dungeonrichness.test.js`, `test/world/tier1_dungeontiers.test.js` - the piles and the sign

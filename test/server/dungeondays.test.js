@@ -90,12 +90,13 @@ test('an ask the door cannot read is refused, and an earlier day is only read', 
 
 test("staff's odds draw the rolls, and odds no roll could be drawn by are refused or stand at the Bay's mix", async () => {
   const context = contextOf();
-  const keepsOnly = { ...DEFAULT_DAY_ODDS, kinds: { 4: 0, 7: 1, 10: 0, 12: 0 }, sizes: { small: 0, medium: 0, full: 1 }, eliteShare: 1 };
+  const keepsOnly = { ...DEFAULT_DAY_ODDS, kinds: { 4: 0, 7: 1, 10: 0, 12: 0 }, sizes: { small: 0, medium: 0, full: 0, huge: 1 }, richness: { poor: 0, normal: 0, rich: 1 }, eliteShare: 1 };
   assert.ok(await setDungeonOdds(context.db, keepsOnly, context.nowS, 'ada'));
   const { rolls } = await dungeonDays(context, PLAYER, { ids: [...LAIR_IDS, ...SPAWN_IDS] });
-  for (const id of LAIR_IDS) assert.deepEqual([rolls[id].kind, rolls[id].size], [7, 'full']);
-  for (const id of SPAWN_IDS) assert.deepEqual([rolls[id].elite, rolls[id].size], [true, 'full']);
+  for (const id of LAIR_IDS) assert.deepEqual([rolls[id].kind, rolls[id].size, rolls[id].richness], [7, 'huge', 'rich']);
+  for (const id of SPAWN_IDS) assert.deepEqual([rolls[id].elite, rolls[id].size, rolls[id].richness], [true, 'huge', 'rich']);
   assert.equal(await setDungeonOdds(context.db, { ...keepsOnly, sizes: { small: 0 } }, context.nowS, 'ada'), null);
+  assert.equal(await setDungeonOdds(context.db, { ...keepsOnly, richness: undefined }, context.nowS, 'ada'), null);
   const broken = d1();
   broken._raw.prepare("INSERT INTO realm_config (key, value, at, by) VALUES ('dungeons', '{\"kinds\":1}', 1, 'ada')").run();
   assert.equal(await dungeonOdds(broken), DEFAULT_DAY_ODDS);

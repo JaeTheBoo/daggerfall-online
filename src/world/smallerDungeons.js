@@ -21,7 +21,7 @@
 // mutates - it answers a shallow-cloned location with its own dungeon
 // and block array, and the caller hands THAT to the dungeon context.
 
-import { getSeed, setSeed, randomRange } from '../formats/dfRandom.js';
+import { setSeed, randomRange } from '../formats/dfRandom.js';
 import { getBool } from '../systems/settings/settings.js';
 import { SITE_TYPES } from '../systems/quest/place.js';
 import { isMainStoryDungeon } from './dungeon/dungeonTextures.js';
@@ -335,16 +335,6 @@ function laidAnew(dfLocation, threshold) {
 const SIZE_THRESHOLD = Object.freeze({ small: SMALLER_DUNGEON_THRESHOLD, medium: MEDIUM_DUNGEON_THRESHOLD });
 
 /**
- * The rows of a layout drawn from the location's own pools on DFRandom as it stands (GenerateSmallerDungeon :1390-1398),
- * no interior block laid twice (MEDIUM-DISTINCT). Answers the blocks and whether one was taken again.
- * @param {any} dfLocation @param {ReadonlyArray<ReadonlyArray<number | boolean>>} rows [x, z, border], the start first
- */
-function drawnLayout(dfLocation, rows) {
-  const layout = rows.map(([x, z, border], i) => generateRdbBlock(x, z, border, i === 0, dfLocation));
-  return { layout, distinct: distinctInterior(layout, dfLocation) };
-}
-
-/**
  * GenerateSmallerDungeon's body (:1366-1400) at a layout, NON-MUTATING: a clone of the location whose dungeon is `rows`
  * ([x, z, border], the first the starting block) drawn in order from its own pools, or the location itself at or under
  * `threshold`. Throws on a main-story dungeon, verbatim (:1372-1373). `mark` is the clone's size (FT1: the clone SAYS
@@ -359,7 +349,8 @@ function regenerateDungeon(dfLocation, threshold, rows, mark, member) {
   if (!laidAnew(dfLocation, threshold)) return dfLocation;
   // DFRandom.Seed = (uint)MapId (:1389) - the same layout every visit.
   setSeed(dfLocation.mapTableData.mapId);
-  const { layout, distinct } = drawnLayout(dfLocation, rows);
+  const layout = rows.map(([x, z, border], i) => generateRdbBlock(x, z, border, i === 0, dfLocation));
+  const distinct = distinctInterior(layout, dfLocation); // MEDIUM-DISTINCT: never one interior block twice
   return {
     ...dfLocation,
     dungeon: { ...dfLocation.dungeon, blocks: layout, [mark]: true, ...(distinct ? { distinct: true } : {}) },
@@ -391,29 +382,6 @@ export function isSmallerDungeon(dfLocation) {
  */
 export function generateMediumDungeon(dfLocation) {
   return regenerateDungeon(dfLocation, MEDIUM_DUNGEON_THRESHOLD, MEDIUM_LAYOUT, 'medium', 'generateMediumDungeon');
-}
-
-/** The layout rows of each size laid anew. */
-const SIZE_ROWS = Object.freeze({ small: SMALLER_LAYOUT, medium: MEDIUM_LAYOUT });
-
-/**
- * A dungeon's blocks at `size`, laid by the law the online sizes lay by but drawn on `seed`, with the shared DFRandom's
- * state put back after: a spawned dungeon past the Bay laid from its day's roll (world/dungeon/spawnOfDay.js). The full
- * size, and a dungeon at or under its size's threshold, keep the location's own blocks.
- * @param {any} dfLocation @param {string} size 'small', 'medium' or 'full' @param {number} seed
- * @returns {any[]}
- */
-export function blocksAtSizeOn(dfLocation, size, seed) {
-  const rows = SIZE_ROWS[/** @type {'small' | 'medium'} */ (size)];
-  if (!rows || !laidAnew(dfLocation, SIZE_THRESHOLD[/** @type {'small' | 'medium'} */ (size)]))
-    return dfLocation.dungeon.blocks;
-  const saved = getSeed();
-  try {
-    setSeed(seed);
-    return drawnLayout(dfLocation, rows).layout;
-  } finally {
-    setSeed(saved);
-  }
 }
 
 /** DSIZE1: was this location BUILT at the medium size? */

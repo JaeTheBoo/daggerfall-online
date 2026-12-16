@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // @ts-check
-// Lairs laid from day rolls (src/world/dungeon/dungeonDayRoll.js) on every kind, dungeon type and size, and on the
-// default odds, each plan held to what a walkable lair needs. A block's openings are read off its own collider: a floor
-// with headroom just inside an edge. Two blocks meet where both open at the same place and height. Within a block, the
-// way between its openings is the block's own, as Daggerfall lays it. Also counted: the lairs a quest can use.
+// Lairs laid from day rolls (src/world/dungeon/dungeonDayRoll.js) on every kind, dungeon type and size, and lairs and
+// spawned dungeons on the default odds, each plan held to what a walkable dungeon needs. A block's openings are read off
+// its own collider: a floor with headroom just inside an edge. Two blocks meet where both open at the same place and
+// height. Within a block, the way between its openings is the block's own. Also counted: the dungeons a quest can use.
 //
 //   node tools/dungeonDayCensus.mjs <arena2> [--rolls N]    prints the counts and each problem; exit 1 if any
 
@@ -14,17 +14,21 @@ import { layoutRdbBlock, RDB_SIDE } from '../src/world/rdbLayout.js';
 import { isDungeonExitDoor } from '../src/world/dungeon/dungeonLayout.js';
 import { isBorderBlock } from '../src/world/dungeon/dungeonFires.js';
 import { isMainStoryDungeon } from '../src/world/dungeon/dungeonTextures.js';
+import { lairTemplates, lairPools, lairOfDayRoll, interiorBlocksOfRoll } from '../src/world/tamrielDungeons.js';
 import {
-  lairTemplates,
-  lairPools,
-  lairOfDayRoll,
-  lairBlockCount,
-  LAIR_INTERIOR_OF_SIZE,
-} from '../src/world/tamrielDungeons.js';
-import { BAY_LAIR_MIX, DEFAULT_DAY_ODDS, DAY_ROLL_SIZES, rollLairDay } from '../src/world/dungeon/dungeonDayRoll.js';
+  BAY_LAIR_MIX,
+  DEFAULT_DAY_ODDS,
+  DAY_RICHNESS,
+  DAY_ROLL_SIZES,
+  rollLairDay,
+  rollSpawnDay,
+} from '../src/world/dungeon/dungeonDayRoll.js';
+import { spawnCloneOn, spawnTemplateOfRoll } from '../src/world/dungeon/spawnOfDay.js';
+import { WORLD_SALT } from '../src/world/spawnedDungeons.js';
 import { SPAWN_MARKER_RECORD, ITEM_MARKER_RECORD } from '../src/systems/quest/place.js';
 import { seededRng } from '../src/systems/wind/wind.js';
 import { hubRowsOf } from '../game-server/src/pastTheBayLairs.js';
+import { spawnIndexOf } from '../game-server/src/madeDungeons.js';
 
 /** How far inside a block's edge its floor is looked for: a corridor that runs to the edge has floor there. */
 const EDGE_INSET_M = 0.3;
@@ -45,8 +49,11 @@ const UNDER_FLOOR_M = 0.05;
 const FLOOR_NORMAL_MIN = 0.7;
 /** Rolls laid for each kind, dungeon type and size. */
 const ROLLS_EACH = 4;
-/** Rolls laid on the default odds, unless asked for more or fewer. */
+/** Lair rolls, and as many spawn rolls, laid on the default odds, unless asked for more or fewer. */
 const DEFAULT_ROLLS = 2000;
+/** A pixel past the Bay the spawns are laid on and the day they are laid for: neither is any part of a plan. */
+const SPAWN_PIXEL = Object.freeze({ px: 2500, py: -900 });
+const SPAWN_DAY = 1;
 /** The census's own seed, so two runs lay the same lairs. */
 const CENSUS_SEED = 0xd4e5;
 
@@ -181,7 +188,7 @@ export function readJoins(plan, factsOf) {
  * The openings Daggerfall's own dungeons leave unmet, `<block>:<side>` each, read off the templates' own plans: a
  * cemetery block's side door onto a border block that does not meet it is the Bay's own (a third of its graveyards).
  * A lair is held only to what the Bay's dungeons do.
- * @param {Map<number, any[]>} templates @param {ReturnType<typeof createBlockFacts>} factsOf
+ * @param {Map<number | string, any[]>} templates @param {ReturnType<typeof createBlockFacts>} factsOf
  * @returns {Set<string>}
  */
 export function daggerfallsOwnUnmet(templates, factsOf) {
@@ -191,10 +198,10 @@ export function daggerfallsOwnUnmet(templates, factsOf) {
 }
 
 /**
- * The problems of one lair's plan, none when it can be walked: its size's interior blocks, one starting block laid
+ * The problems of one dungeon's plan, none when it can be walked: its size's interior blocks, one starting block laid
  * first with the way in and out, no cell laid twice, every opening of an interior block met by its neighbour (save the
  * ones `daggerfallsOwn` names), and every interior block reached from the start through openings that meet.
- * @param {any[]} plan lairOfDayRoll's blocks @param {number} expectedInterior
+ * @param {any[]} plan planOfDayRoll's blocks @param {number} expectedInterior
  * @param {ReturnType<typeof createBlockFacts>} factsOf @param {Set<string>} daggerfallsOwn daggerfallsOwnUnmet's answer
  * @returns {string[]}
  */
@@ -231,12 +238,12 @@ export function planProblems(plan, expectedInterior, factsOf, daggerfallsOwn) {
  * The odds that draw only one kind, dungeon type and size: the census's way to lay every pair at every size.
  * @param {string} kind @param {string} dungeonType @param {string} size
  */
-const oddsOfOne = (kind, dungeonType, size) => ({ kinds: { [kind]: 1 }, dungeonTypes: { [kind]: { [dungeonType]: 1 } }, sizes: { [size]: 1 }, eliteShare: 0 });
+const oddsOfOne = (kind, dungeonType, size) => ({ kinds: { [kind]: 1 }, dungeonTypes: { [kind]: { [dungeonType]: 1 } }, sizes: { [size]: 1 }, richness: { [DAY_RICHNESS[0]]: 1 }, eliteShare: 0 });
 
 /**
- * The census: lairs laid from `rollsEach` rolls of every kind, dungeon type and size, and `defaultRolls` on the default
- * odds, each plan checked; the Bay's mix checked against the templates MAPS.BSA gives. Answers the counts and every
- * problem found.
+ * The census: lairs laid from `rollsEach` rolls of every kind, dungeon type and size, and `defaultRolls` lairs and as
+ * many spawned dungeons on the default odds, each plan checked; the Bay's mix checked against the templates MAPS.BSA
+ * gives. Answers the counts and every problem found.
  * @param {string} arena2 the game files' folder
  * @param {{ rollsEach?: number, defaultRolls?: number }} [options]
  */
@@ -246,7 +253,8 @@ export function censusDayRolls(arena2, { rollsEach = ROLLS_EACH, defaultRolls = 
   const templates = lairTemplates(hubRowsOf(data.maps), isMainStoryDungeon);
   const pools = lairPools(templates);
   const factsOf = createBlockFacts(data, getModel);
-  const daggerfallsOwn = daggerfallsOwnUnmet(templates, factsOf);
+  const spawnTemplates = spawnIndexOf(data.maps).templates;
+  const daggerfallsOwn = daggerfallsOwnUnmet(new Map([...templates, ['spawns', spawnTemplates]]), factsOf);
   /** @type {string[]} */
   const problems = [];
   const templatePairs = new Set([...templates].flatMap(([kind, list]) => list.map((template) => `${kind}:${template.mapTableData.dungeonType}`)));
@@ -263,7 +271,14 @@ export function censusDayRolls(arena2, { rollsEach = ROLLS_EACH, defaultRolls = 
   }
   for (let n = 0; n < defaultRolls; n++) rolls.push(rollLairDay(DEFAULT_DAY_ODDS, random));
 
-  const counts = { laid: 0, questUsable: 0, daggerfallsOwnUnmet: daggerfallsOwn.size, /** @type {Record<string, number>} */ interiorBlocks: {}, /** @type {Record<string, number>} */ byKind: {} };
+  const counts = { laid: 0, spawnsLaid: 0, questUsable: 0, daggerfallsOwnUnmet: daggerfallsOwn.size, /** @type {Record<string, number>} */ interiorBlocks: {}, /** @type {Record<string, number>} */ byKind: {} };
+  /** One dungeon's plan checked and counted. @param {string} label @param {any[]} plan @param {number} expectedInterior */
+  const checkPlan = (label, plan, expectedInterior) => {
+    for (const problem of planProblems(plan, expectedInterior, factsOf, daggerfallsOwn)) problems.push(`${label}: ${problem}`);
+    const interior = plan.filter((block) => !isBorderBlock(block.blockName));
+    counts.interiorBlocks[interior.length] = (counts.interiorBlocks[interior.length] ?? 0) + 1;
+    if (interior.some((block) => factsOf(block.blockName, block.isStartingBlock).questMarkers > 0)) counts.questUsable += 1;
+  };
   for (const roll of rolls) {
     if (!roll) {
       problems.push('a roll drew nothing');
@@ -278,13 +293,22 @@ export function censusDayRolls(arena2, { rollsEach = ROLLS_EACH, defaultRolls = 
     const again = lairOfDayRoll(roll, { templates, pools });
     if (again?.pick.template !== lair.pick.template || JSON.stringify(again?.blocks) !== JSON.stringify(lair.blocks)) problems.push(`${label}: the same roll laid another lair`);
     if (lair.pick.template.mapTableData.dungeonType !== roll.dungeonType || !templates.get(roll.kind)?.includes(lair.pick.template)) problems.push(`${label}: a template of another kind or type`);
-    const expectedInterior = Math.min(LAIR_INTERIOR_OF_SIZE[roll.size] ?? Infinity, lairBlockCount(lair.pick.template));
-    for (const problem of planProblems(lair.blocks, expectedInterior, factsOf, daggerfallsOwn)) problems.push(`${label}: ${problem}`);
-    const interior = lair.blocks.filter((block) => !isBorderBlock(block.blockName));
     counts.laid += 1;
-    counts.interiorBlocks[interior.length] = (counts.interiorBlocks[interior.length] ?? 0) + 1;
     counts.byKind[roll.kind] = (counts.byKind[roll.kind] ?? 0) + 1;
-    if (interior.some((block) => factsOf(block.blockName, block.isStartingBlock).questMarkers > 0)) counts.questUsable += 1;
+    checkPlan(label, lair.blocks, interiorBlocksOfRoll(lair.pick.template, roll));
+  }
+  for (let n = 0; n < defaultRolls; n++) {
+    const roll = rollSpawnDay(DEFAULT_DAY_ODDS, random);
+    const template = roll && spawnTemplateOfRoll(spawnTemplates, roll);
+    const spawn = template && spawnCloneOn(spawnTemplates, { salt: WORLD_SALT, ...SPAWN_PIXEL, dayRoll: { day: SPAWN_DAY, roll } });
+    if (!spawn) {
+      problems.push('a spawn roll laid nothing');
+      continue;
+    }
+    const label = `spawn of ${template.name} ${roll.size} seed ${roll.layoutSeed}`;
+    if (spawn.dungeon.blocks === template.dungeon.blocks) problems.push(`${label}: its template's own plan`);
+    counts.spawnsLaid += 1;
+    checkPlan(label, spawn.dungeon.blocks, interiorBlocksOfRoll(template, roll));
   }
   return { counts, problems };
 }
@@ -298,9 +322,9 @@ if (isMain(import.meta.url)) {
   const rollsAt = process.argv.indexOf('--rolls');
   const defaultRolls = rollsAt > 0 ? Number(process.argv[rollsAt + 1]) : DEFAULT_ROLLS;
   const { counts, problems } = censusDayRolls(arena2, { defaultRolls });
-  console.log(`lairs laid: ${counts.laid}; by kind ${JSON.stringify(counts.byKind)}`);
+  console.log(`lairs laid: ${counts.laid}; by kind ${JSON.stringify(counts.byKind)}; spawned dungeons laid: ${counts.spawnsLaid}`);
   console.log(`interior blocks: ${JSON.stringify(counts.interiorBlocks)}`);
-  console.log(`a quest can use: ${counts.questUsable} of ${counts.laid}`);
+  console.log(`a quest can use: ${counts.questUsable} of ${counts.laid + counts.spawnsLaid}`);
   console.log(`block sides the Bay's own dungeons leave unmet too: ${counts.daggerfallsOwnUnmet}`);
   for (const problem of problems) console.log(`PROBLEM ${problem}`);
   console.log(problems.length ? `${problems.length} problems` : 'no problems');

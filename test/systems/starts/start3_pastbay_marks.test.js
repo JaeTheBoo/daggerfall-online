@@ -98,7 +98,7 @@ test('START3 a province\'s start, played: its dungeon\'s site carries the pixel 
 });
 
 test('a dungeon site past the Bay keeps the day roll its dungeon was laid from, through the save, so its markers keep their blocks after the day turns', () => {
-  const dayRoll = Object.freeze({ day: 20_800, roll: Object.freeze({ kind: 1, dungeonType: 8, size: 'medium', layoutSeed: 4_321, nameSeed: 99 }) });
+  const dayRoll = Object.freeze({ day: 20_800, roll: Object.freeze({ kind: 1, dungeonType: 8, size: 'medium', richness: 'normal', layoutSeed: 4_321, nameSeed: 99 }) });
   const p = pastBay({ dayRoll });
   const q = p.m.startQuestByName(STARTS[1].quest);
   assert.ok(q);

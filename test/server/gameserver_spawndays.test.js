@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { spawnedMapId, spawnsDungeon, WORLD_SALT } from '../../src/world/spawnedDungeons.js';
 import { spawnCloneOn } from '../../src/world/dungeon/spawnOfDay.js';
-import { rollSpawnDay, rolledDayOf, DEFAULT_DAY_ODDS } from '../../src/world/dungeon/dungeonDayRoll.js';
+import { rollSpawnDay, rolledDayOf, DEFAULT_DAY_ODDS, HUGE_DAY_SIZE } from '../../src/world/dungeon/dungeonDayRoll.js';
 import { gsRunsLayout } from '../../server/src/gsDungeons.js';
 import { roomKeyFor } from '../../src/net/online.js';
 import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
@@ -23,8 +23,9 @@ const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fet
 const REACH_ALL = Object.freeze({ GAME_SERVER_FOES: 'wss://gs.example.test', GS_REACH: 'all' });
 /** The first day the spawns' rolls here are laid for. */
 const DAY = 20437;
-/** The spawns laid here. */
+/** The spawns laid here: one of them huge and Elite, the most a spawn can hold. */
 const SPAWNS_LAID = 8;
+const HUGE_STEP = 3;
 /** @type {any} */
 let files = null;
 const game = () => (files ??= loadGameFiles(ARENA2));
@@ -44,8 +45,9 @@ test("spawns: a day's room is laid from the roll its page laid it from and keyed
   let moved = 0, elites = 0;
   for (const [step, [px, py]] of pixels.entries()) {
     const id = spawnedMapId(WORLD_SALT, px, py), day = DAY + step;
-    const roll = rollSpawnDay(DEFAULT_DAY_ODDS, random);
-    assert.ok(roll);
+    const drawn = rollSpawnDay(DEFAULT_DAY_ODDS, random);
+    assert.ok(drawn);
+    const roll = step === HUGE_STEP ? { ...drawn, elite: true, size: HUGE_DAY_SIZE } : drawn;
     const own = worldSpawnAt(game().maps, px, py);
     const ours = worldSpawnAt(game().maps, px, py, { day, roll });
     const where = { regionIndex: own.regionIndex, regionName: own.regionName, politic: own.politic, climate: own.climate };

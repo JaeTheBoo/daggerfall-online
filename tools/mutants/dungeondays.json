@@ -297,19 +297,10 @@
     ]
   },
   {
-    "name": "dayspawns-size-unlaid",
-    "file": "src/world/dungeon/spawnOfDay.js",
-    "old": "  const blocks = blocksAtSizeOn(clone, roll.size, roll.layoutSeed);",
-    "new": "  const blocks = clone.dungeon.blocks;",
-    "tests": [
-      "test/world/spawnofday.test.js"
-    ]
-  },
-  {
     "name": "dayspawns-roll-unkept",
     "file": "src/world/dungeon/spawnOfDay.js",
-    "old": "  return { ...clone, dungeon: { ...clone.dungeon, blocks }, dayRoll };",
-    "new": "  return { ...clone, dungeon: { ...clone.dungeon, blocks } };",
+    "old": "  return { ...clone, dungeon: { ...clone.dungeon, ...(header ? { header } : {}), blocks }, dayRoll };",
+    "new": "  return { ...clone, dungeon: { ...clone.dungeon, ...(header ? { header } : {}), blocks } };",
     "tests": [
       "test/world/spawnofday.test.js"
     ]
@@ -319,24 +310,6 @@
     "file": "src/world/dungeon/dungeonDayRoll.js",
     "old": "location?.country?.dayRoll ?? location?.dayRoll ?? null;",
     "new": "location?.country?.dayRoll ?? null;",
-    "tests": [
-      "test/world/spawnofday.test.js"
-    ]
-  },
-  {
-    "name": "dayspawns-shared-draw-moved",
-    "file": "src/world/smallerDungeons.js",
-    "old": "  } finally {\n    setSeed(saved);\n  }",
-    "new": "  } finally {\n    void saved;\n  }",
-    "tests": [
-      "test/world/spawnofday.test.js"
-    ]
-  },
-  {
-    "name": "dayspawns-size-on-the-map-id",
-    "file": "src/world/smallerDungeons.js",
-    "old": "    setSeed(seed);\n    return drawnLayout(dfLocation, rows).layout;",
-    "new": "    setSeed(dfLocation.mapTableData.mapId);\n    return drawnLayout(dfLocation, rows).layout;",
     "tests": [
       "test/world/spawnofday.test.js"
     ]
@@ -447,6 +420,178 @@
     "new": "` : ''}${loc?.country && rolledDayOf(loc) !== null ? `@${rolledDayOf(loc)}` : ''}`);",
     "tests": [
       "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-plan-unlaid",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "  const blocks = planOfDayRoll(template, roll, spawnPools(templates)) ?? clone.dungeon.blocks;",
+    "new": "  const blocks = clone.dungeon.blocks;",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-own-blocks-alone",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "planOfDayRoll(template, roll, spawnPools(templates))",
+    "new": "planOfDayRoll(template, roll, lairPools(new Map([[0, [template]]])))",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-no-pool-no-blocks",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "spawnPools(templates)) ?? clone.dungeon.blocks;",
+    "new": "spawnPools(templates));",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-header-miscounts",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "{ ...clone.dungeon.header, blockCount: blocks.length }",
+    "new": "{ ...clone.dungeon.header }",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayhuge-laid-as-full",
+    "file": "src/world/tamrielDungeons.js",
+    "old": "  if (size === HUGE_DAY_SIZE && template",
+    "new": "  if (size === 'vast' && template",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayhuge-cemetery-grown",
+    "file": "src/world/tamrielDungeons.js",
+    "old": " && template.mapTableData?.dungeonType !== DUNGEON_TYPES.Cemetery) {",
+    "new": ") {",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayhuge-one-count",
+    "file": "src/world/tamrielDungeons.js",
+    "old": "    return least + (hash32(DAY_HUGE_SALT, layoutSeed) % (most - least + 1));",
+    "new": "    return least;",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayhuge-one-too-many",
+    "file": "src/world/tamrielDungeons.js",
+    "old": "% (most - least + 1));",
+    "new": "% (most - least + 2));",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayhuge-common",
+    "file": "src/world/dungeon/dungeonDayRoll.js",
+    "old": "const ONLINE_SIZE_WEIGHT = 6;",
+    "new": "const ONLINE_SIZE_WEIGHT = 1;",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayhuge-sign-says-large",
+    "file": "src/world/dungeon/dungeonLabel.js",
+    "old": "  return dayRollOf(built)?.roll?.size === HUGE_DAY_SIZE ? 'huge' : 'large';",
+    "new": "  return 'large';",
+    "tests": [
+      "test/world/tier1_dungeontiers.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-unchecked-lair",
+    "file": "src/world/dungeon/dungeonDayRoll.js",
+    "old": "    DAY_ROLL_SIZES.includes(value.size) &&\n    DAY_RICHNESS.includes(value.richness) &&\n    isSeed(value.layoutSeed) &&\n",
+    "new": "    DAY_ROLL_SIZES.includes(value.size) &&\n    isSeed(value.layoutSeed) &&\n",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-unchecked-spawn",
+    "file": "src/world/dungeon/dungeonDayRoll.js",
+    "old": "    DAY_ROLL_SIZES.includes(value.size) &&\n    DAY_RICHNESS.includes(value.richness) &&\n    isSeed(value.layoutSeed)\n",
+    "new": "    DAY_ROLL_SIZES.includes(value.size) &&\n    isSeed(value.layoutSeed)\n",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-odds-unchecked",
+    "file": "src/world/dungeon/dungeonDayRoll.js",
+    "old": "  if (!kinds || !sizes || !richness || !isShare) return null;",
+    "new": "  if (!kinds || !sizes || !isShare) return null;",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-more-rich-than-poor",
+    "file": "src/world/dungeon/dungeonDayRoll.js",
+    "old": "  richness: Object.freeze({ poor: 1, normal: 2, rich: 1 }),",
+    "new": "  richness: Object.freeze({ poor: 1, normal: 2, rich: 2 }),",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js",
+      "test/world/dungeonrichness.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-unread",
+    "file": "src/world/dungeon/dungeonRichness.js",
+    "old": "(dayRollOf(location)?.roll?.richness)] ?? 1;",
+    "new": "('normal')] ?? 1;",
+    "tests": [
+      "test/world/dungeonrichness.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-pile-unmoved",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "(scale.itemChanceScale ?? 1) * place.richness;",
+    "new": "scale.itemChanceScale ?? 1;",
+    "tests": [
+      "test/world/dungeonrichness.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-elite-share-lost",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "(scale.itemChanceScale ?? 1) * place.richness;",
+    "new": "place.richness;",
+    "tests": [
+      "test/systems/sd4a_super.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-gold-unmoved",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "richerGold(generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale }), place.richness);",
+    "new": "generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale });",
+    "tests": [
+      "test/world/dungeonrichness.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-gold-to-nothing",
+    "file": "src/world/dungeon/dungeonRichness.js",
+    "old": "Math.max(1, Math.round(",
+    "new": "Math.max(0, Math.round(",
+    "tests": [
+      "test/world/dungeonrichness.test.js"
     ]
   }
 ]

@@ -38,13 +38,14 @@ import {
 import { RANDOM_TREASURE_ARCHIVE } from '../systems/loot/lootDataTables.js';
 import { ELITE_LOOT_DROP_MULT, ELITE_LOOT_QUALITY_MULT } from '../world/spawnedDungeons.js';
 import { SUPER_LOOT_DROP_MULT, SUPER_LOOT_QUALITY_MULT, SUPER_LOOT_OPTS } from '../world/superDungeon/sdDungeon.js';
+import { richerGold, richnessOf } from '../world/dungeon/dungeonRichness.js';
 
 /**
- * @typedef {{ location: any, lootKey: string, superTier: boolean, elite: boolean, wild: boolean, ring: number,
- *   deepCleared: Set<string>|null, rollPile?: (terms: any) => any[], lootOptions?: (record: any) => any }} LootPlace
- * Where a dungeon's containers roll: its location, its piles' table, whether it is a Super or an Elite dungeon, and
- * the open zone's ring when it lies in one. `deepCleared` holds the piles a passing company emptied. A dungeon's host
- * may hand in its own pile roll and loot factors (`rollPile`, `lootOptions`), which wrap the two below.
+ * @typedef {{ location: any, lootKey: string, superTier: boolean, elite: boolean, richness: number, wild: boolean,
+ *   ring: number, deepCleared: Set<string>|null, rollPile?: (terms: any) => any[], lootOptions?: (record: any) => any }} LootPlace
+ * Where a dungeon's containers roll: its location, its piles' table, whether it is a Super or an Elite dungeon, how much
+ * its day's roll has its piles hold, and the open zone's ring when it lies in one. `deepCleared` holds the piles a
+ * passing company emptied. A dungeon's host may hand in its own pile roll and loot factors, which wrap the two below.
  */
 
 /** @returns {LootPlace} */
@@ -54,6 +55,7 @@ export function lootPlace({ location, superTier = false, wild = false, ring = 0,
     lootKey: DUNGEON_LOOT_KEYS[location?.mapTableData?.dungeonType] ?? '-',
     superTier: !!superTier,
     elite: !!location?.elite,
+    richness: richnessOf(location),
     wild: !!wild,
     ring,
     deepCleared,
@@ -85,7 +87,8 @@ export function rollPileLoot(place, { rolls, level, gender, luck, quarters = und
     : place.elite
       ? { itemChanceScale: ELITE_LOOT_DROP_MULT }
       : {};
-  const items = generateItems(place.lootKey, { level, gender }, rolls, scale);
+  const itemChanceScale = (scale.itemChanceScale ?? 1) * place.richness;
+  const items = richerGold(generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale }), place.richness);
   addPileLootExtras(items, place.lootKey, rolls, { locationIndex: type, luck, level, where: 'dungeon', quarters, roller });
   const quality = place.superTier ? SUPER_LOOT_QUALITY_MULT : place.elite ? ELITE_LOOT_QUALITY_MULT : 1;
   const source = { ...pileSource(dungeonRarityTier(type)), qualityMult: quality, family: dungeonFamily(type) };

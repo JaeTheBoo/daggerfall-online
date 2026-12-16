@@ -31,6 +31,7 @@ import { COUNTRY_GRID, LAIR_LANE, countryName } from './tamrielCountry.js';
 import { WATER_BYTE } from './roadsProducer.js';   // TESA14: the beach line a lair stands over
 import { onGhostfence } from './tamriel/ghostfence.js';   // GHOSTFENCE: no lair on the Ghostfence's line
 import { redMountainLavaIn } from './tamriel/redMountain.js';   // LAVA-CLEAR: nor where Red Mountain's lava runs
+import { HUGE_DAY_SIZE } from './dungeon/dungeonDayRoll.js'; // the size only a day's roll has
 
 /** The cell hash's salt. Changing it moves every lair. */
 export const LAIR_SALT = 0xd0c7;
@@ -205,16 +206,47 @@ export function lairLayout(pool, count, seed) {
   }
 }
 
-/** The interior blocks a rolled lair of each size lays: the Bay's own small and medium sizes' (GenerateSmallerDungeon's
- *  plus holds one, the medium pair two). A full lair lays as many as its template has. */
+/** The interior blocks a small and a medium roll lay: the Bay's own small and medium sizes' (GenerateSmallerDungeon's
+ *  plus holds one, the medium pair two). A full roll lays as many as its template has. */
 export const LAIR_INTERIOR_OF_SIZE = Object.freeze({ small: 1, medium: 2 });
-/** The salt a day's layout seed is mixed with to pick its template, so the pick is none of the plan's own draws. */
+/** The fewest and the most interior blocks a huge roll lays: past the Bay's own dungeons outside the main quest, whose
+ *  largest has four, and no larger than the main quest's largest. */
+export const HUGE_INTERIOR_BLOCKS = Object.freeze({ least: 6, most: 8 });
+/** The salts a day's layout seed is mixed with to pick a lair's template and to count a huge plan's blocks, so neither
+ *  is one of the plan's own draws. */
 const DAY_TEMPLATE_SALT = 0x7e3d;
+const DAY_HUGE_SALT = 0x1a59;
+
+/**
+ * The interior blocks a day's roll lays of `template`: a small or a medium roll its size's, never more than the
+ * template's own; a full roll the template's own; a huge roll a count drawn off its layout seed. A cemetery has a few
+ * blocks in all its pool, so a huge one keeps its template's own.
+ * @param {any} template @param {{ size: string, layoutSeed: number }} roll
+ * @returns {number}
+ */
+export function interiorBlocksOfRoll(template, { size, layoutSeed }) {
+  const ownBlocks = lairBlockCount(template);
+  if (size === HUGE_DAY_SIZE && template.mapTableData?.dungeonType !== DUNGEON_TYPES.Cemetery) {
+    const { least, most } = HUGE_INTERIOR_BLOCKS;
+    return least + (hash32(DAY_HUGE_SALT, layoutSeed) % (most - least + 1));
+  }
+  return Math.min(LAIR_INTERIOR_OF_SIZE[size] ?? Infinity, ownBlocks);
+}
+
+/**
+ * The plan a day's roll lays of `template`, a lair's or a spawned dungeon's: its size's interior blocks out of the
+ * pool of the template's dungeon type, by lairLayout on the layout seed. Null for a type with no blocks.
+ * @param {any} template @param {{ size: string, layoutSeed: number }} roll
+ * @param {Map<number, { interior: any[], start: any[], border: any[] }>} pools lairPools
+ * @returns {?any[]}
+ */
+export const planOfDayRoll = (template, roll, pools) =>
+  lairLayout(pools.get(template.mapTableData?.dungeonType), interiorBlocksOfRoll(template, roll), roll.layoutSeed);
 
 /**
  * A LAIR LAID FROM A DAY'S ROLL (world/dungeon/dungeonDayRoll.js): a template of its kind and type, its ground and its
- * foes' table, picked off the layout seed; its size's interior blocks, never more than the template's own; lairLayout's
- * plan on the layout seed. Null for a kind and type no template has, or a type with no blocks.
+ * foes' table, picked off the layout seed, and planOfDayRoll's plan. Null for a kind and type no template has, or a
+ * type with no blocks.
  * @param {{ kind: number, dungeonType: number, size: string, layoutSeed: number }} roll
  * @param {{ templates: Map<number, any[]>, pools: Map<number, { interior: any[], start: any[], border: any[] }> }} sources
  * @returns {?{ pick: { type: number, template: any }, dungeonType: number, blocks: any[] }} as lairRollAt names them
@@ -223,8 +255,7 @@ export function lairOfDayRoll(roll, { templates, pools }) {
   const matching = (templates.get(roll.kind) ?? []).filter((template) => template.mapTableData?.dungeonType === roll.dungeonType);
   if (!matching.length) return null;
   const template = matching[hash32(DAY_TEMPLATE_SALT, roll.layoutSeed) % matching.length];
-  const interiorBlocks = Math.min(LAIR_INTERIOR_OF_SIZE[roll.size] ?? Infinity, lairBlockCount(template));
-  const blocks = lairLayout(pools.get(roll.dungeonType), interiorBlocks, roll.layoutSeed);
+  const blocks = planOfDayRoll(template, roll, pools);
   return blocks ? { pick: { type: roll.kind, template }, dungeonType: roll.dungeonType, blocks } : null;
 }
 

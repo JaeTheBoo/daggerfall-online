@@ -101,7 +101,7 @@ test('lairs: a lair\'s id is the lairs\' lane over its cell, every cell one, and
 test('lairs: the server\'s lair is the one its page\'s place host stands, cell for cell, and the server builds it', { skip, timeout: 300_000 }, async () => {
   // the world host composes its maps and heights in this order, before its places are made
   const W = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
-  const order = ['const mapDict = buildMapDict(maps);', 'dilateCoastalClimate(maps, 2);', 'smoothLocationNeighbourhood(mapDict, woods);', 'woods = groundWoods(woods);', 'groundMaps(maps);',
+  const order = ['const mapDict = buildMapDict(maps);', 'dilateWorldClimate(maps)', 'smoothLocationNeighbourhood(mapDict, woods);', 'woods = groundWoods(woods);', 'groundMaps(maps);',
     'woods = etherWoods(woods);', 'maps.getClimateIndex = etherClimateIndex(maps.getClimateIndex.bind(maps));', 'maps.getPoliticIndex = etherPoliticIndex(maps.getPoliticIndex.bind(maps), ETHER_REGION);',
     'const _lairCounts = _lairTemplates ? countryCounts(_lairTemplates, (x, y) => filedClimate(x, y, maps.getClimateIndex(x, y))) : null;'];
   const at = order.map((line) => W.indexOf(line));
