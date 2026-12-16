@@ -2,7 +2,7 @@
 // window capture listeners first, then the focused element's own handler. Imported for its side effect (globals).
 class Node_ {
   constructor(tag) { this.tagName = String(tag).toUpperCase(); this.children = []; this.parentNode = null; this.style = { setProperty() {} }; this.attrs = {}; this.listeners = {}; this._text = ''; this.className = ''; this.scrollTop = 0; this.scrollLeft = 0; this.disabled = false; this.value = ''; }
-  append(...ns) { for (const raw of ns) { const n = toNode(raw); n.parentNode = this; this.children.push(n); } }   // AUDIT 68 X2-chargendom-append-throws: a string used to reassign the loop's const and throw
+  append(...ns) { for (const raw of ns) { const n = toNode(raw); if (n.parentNode) n.parentNode.children = n.parentNode.children.filter((c) => c !== n); n.parentNode = this; this.children.push(n); } }   // AUDIT 68 X2-chargendom-append-throws: a string used to reassign the loop's const and throw
   appendChild(n) { this.append(n); return n; }
   prepend(...ns) { const nodes = ns.map(toNode); for (const n of nodes) n.parentNode = this; this.children.unshift(...nodes); }
   replaceChildren(...ns) {   // AUDIT 28: the Notice Board's window repaints so
@@ -17,6 +17,7 @@ class Node_ {
     }
     this.children = []; this._text = ''; this.append(...ns);
   }
+  after(...ns) { const parent = this.parentNode; if (!parent) return; const nodes = ns.map(toNode); for (const n of nodes) { n.remove(); n.parentNode = parent; } parent.children.splice(parent.children.indexOf(this) + 1, 0, ...nodes); }
   remove() { if (this.parentNode) { unfocus(this); this.parentNode.children = this.parentNode.children.filter((c) => c !== this); this.parentNode = null; } }
   set textContent(t) { for (const c of this.children) unfocus(c); this.children = []; this._text = String(t); }
   get textContent() { return this._text + this.children.map((c) => c.textContent).join(''); }
@@ -41,7 +42,14 @@ class Node_ {
   get childNodes() { return this.children; }   // GUIDE2: the pause journal's PX22 meta line asks it (a real node's live NodeList)
   get dataset() { return (this._dataset ??= {}); }   // L10N merge: the enhanced hotbar's slots (enhancedHotbar.js) tag themselves, as a real node's DOMStringMap
   set dataset(v) { this._dataset = v; }   // ...and a test that hands a node its own keeps it
-  get classList() { const n = this; return { add: (c) => { n.className += ' ' + c; }, remove() {}, toggle() {}, contains: (c) => n.className.split(/\s+/).includes(c) }; }
+  get classList() {
+    const n = this;
+    const contains = (c) => n.className.split(/\s+/).includes(c);
+    const add = (c) => { n.className += ' ' + c; };
+    const remove = (c) => { if (contains(c)) n.className = n.className.split(/\s+/).filter((x) => x && x !== c).join(' '); };
+    const toggle = (c, force = !contains(c)) => { if (!force) remove(c); else if (!contains(c)) add(c); return Boolean(force); };
+    return { add, remove, toggle, contains };
+  }
 }
 /** AUDIT 31 U1: A NODE TAKEN OUT OF THE DOCUMENT TAKES THE FOCUS WITH IT, as a browser's does - the focus falls to the
  *  body. Without it a window that emptied itself before a tab looked for the focused field found it still "focused",

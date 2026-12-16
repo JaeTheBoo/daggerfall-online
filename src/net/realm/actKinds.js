@@ -127,8 +127,9 @@ const CRAFT_SOCKETS_MOST = 7;
 /** A socket a press names, or none for the first that fits. @param {unknown} v */
 const socketOk = (v) => v === undefined || whole(v, 0, CRAFT_SOCKETS_MOST);
 /** A craft the page once rolled (systems/item/itemActs.js): a money act on the home's seed `r`, whose pieces move in
- *  its answer (net/realm/craftBook.js). @param {(a: any) => boolean} ok */
-const craft = (ok) => money([], (a) => seedOk(a?.r) && ok(a), ACT_FRAME_MAX);
+ *  its answer (net/realm/craftBook.js), and `keys` the server fields its rule may change.
+ *  @param {(a: any) => boolean} ok @param {readonly string[]} [keys] */
+const craft = (ok, keys = []) => money(keys, (a) => seedOk(a?.r) && ok(a), ACT_FRAME_MAX);
 /** An enchant's piece: a single by its id, or one of a stack by the stack's key (pieceBook.js stackKeyOf). @param {any} a */
 const enchantPiece = (a) =>
   a?.k === undefined ? uidOk(a?.u) : a.u === undefined && typeof a.k === 'string' && /^[0-9a-z]{1,16}$/.test(a.k);
@@ -509,8 +510,13 @@ export const ACT_KINDS = Object.freeze({
       whole(a.s, 0, 9) &&
       (a.w === 'i' || a.w === 'b'),
   ),
-  // the Codex's imprint: the Rare by its id, `x` the found Legendary whose power it takes
-  imprint: craft((a) => uidOk(a?.u) && typeof a.x === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(a.x)),
+  // a Legendary destroyed for one imprint of its power, by its id; the imprint: the Rare by its id, `x` the Legendary
+  // record whose power it takes for one imprint held
+  imprintGain: craft((a) => uidOk(a?.u), ['imprintCharges']),
+  imprint: craft(
+    (a) => uidOk(a?.u) && typeof a.x === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(a.x),
+    ['imprintCharges'],
+  ),
   // a card pack bought at a tavern, `q` the counter's quality; a pack opened off a list (systems/card/cardPackActs.js)
   cardPackBuy: craft((a) => whole(a?.q, 0, 20)),
   // Portal Stones bought of a shop's keeper for Welkynd Shards: `n` how many (systems/portalActs.js)
@@ -544,6 +550,7 @@ export const CRAFT_KINDS = Object.freeze([
   'seaCask',
   'potionMix',
   'cook',
+  'imprintGain',
   'imprint',
   'cardPackBuy',
   'cardPackOpen',
@@ -619,6 +626,7 @@ export const SEAT_OF = Object.freeze({
   curseLift: 'building',
   // the Item Maker stands in the Mages Guild, and a home's or a caravan's enchanting station opens it too
   enchant: 'station',
+  imprintGain: 'building',
   imprint: 'building',
   // an account's acts are a bank's: its rule reads the building and its region (bankActs.js)
   deposit: 'building',

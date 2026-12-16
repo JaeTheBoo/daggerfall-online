@@ -776,7 +776,7 @@ const HARDCODED = {
   'src/ui/quest/questMarks.js': 1,
   'src/ui/quest/questRail.js': 1,
   'src/ui/quest/questTracker.js': 5,
-  'src/ui/reforgeWindow.js': 85,   // REFORGE-REPLACE: the card's note and the line's refusal through t(), the one-line lock's words gone; STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
+  'src/ui/reforgeWindow.js': 80,   // REFORGE-REPLACE: the card's note and the line's refusal through t(), the one-line lock's words gone; STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/restWindow.js': 7,
   'src/ui/revenant/revenantCard.js': 5,
   'src/ui/revenant/revenantFateView.js': 3,

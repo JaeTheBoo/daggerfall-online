@@ -27,6 +27,7 @@ import { egMayStart, EG_WAGER_MAX } from '../../net/eliteGates/egStartLaw.js';
 import { egWagerToggle, egNamesText, EG_WAGER_FAMILY_WORDS, EG_START_TICK, EG_START_CROSS } from './egStartWindow.js';
 import { EG_BOARD_TEXT } from './egBoardWindow.js';
 import { registerOverlay } from '../enhanced/enhancedOverlays.js';
+import { repaintKeepingScroll } from '../domRepaint.js';
 import { overlayAction } from '../input.js';
 import { dressEgKit, egEl, egHead, egSection } from './egKit.js';
 import { t } from '../../systems/textManager.js';
@@ -245,8 +246,11 @@ export function openEgStartPanel(o) {
     if (r.why) say(r.why);
     draw();
   }
+  /** Draws the panel again where the player had scrolled it: every press redraws the whole of it. */
   function draw() {
-    if (!root) return;
+    if (root) repaintKeepingScroll(root, drawPanel);
+  }
+  function drawPanel() {
     const m = model();
     const el = (tag, cls, text) => egEl(doc, tag, cls, text);
     root.replaceChildren();

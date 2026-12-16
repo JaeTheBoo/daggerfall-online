@@ -57,7 +57,6 @@ import { TRAINING_HOURS } from '../../src/systems/guild/guildServiceActions.js';
 import { RR_INTENSIVE_DAYS } from '../../src/systems/roleplayRealism/rrRealism.js';
 import { piecesAnswered } from '../../src/net/realm/actKinds.js';
 import { craftRead, craftMoved } from '../../src/net/realm/craftBook.js';
-import { craftHeld } from './craftHeld.js';
 import { fleetCarried } from '../../src/systems/fleetCarried.js';
 
 const SERVER_KEYS = Object.freeze(Object.keys(SERVER_FIELDS));
@@ -314,7 +313,7 @@ function judged(m, k, id, boot, spellsByIndex) {
     if (typeof m.id === 'string' && m.id) entity.characterId = m.id;
     // a craft's pieces are read before its rule runs, so its answer carries what the rule moved (craftBook.js)
     const pieces = piecesAnswered(m.k) ? craftRead(entity) : null;
-    const r = runActRule(entity, m.k, craftHeld(m.k, m.a, m.save));
+    const r = runActRule(entity, m.k, m.a);
     if (!r.ok) return { status: 200, body: { ok: false, why: r.text }, k, id, refused: true };
     const own = goldKind(m.k) ? goldMove(before, countGold(entity)) : {};
     const pc = pieces ? craftMoved(pieces, entity) : null;

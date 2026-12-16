@@ -201,9 +201,9 @@ for (const [size, viewport] of [
   });
   const y = await scrollTo(p, '.broker-offer', 900);
   await press(p, '.broker-offer .broker-buy:not(.reforge-keep)', 'Salvage');
-  const asked = (await panes(p)).find((x) => x.cls === 'broker-body')?.top;
+  const asked = (await panes(p)).find((x) => x.cls === 'broker-offers')?.top;
   await press(p, '.broker-offer .broker-buy:not(.reforge-keep)', 'Break it');
-  const broke = (await panes(p)).find((x) => x.cls === 'broker-body')?.top;
+  const broke = (await panes(p)).find((x) => x.cls === 'broker-offers')?.top;
   console.log(`reforge salvage page: ${y} -> asked ${asked} -> broken ${broke}`);
   await p.close();
 }

@@ -36,7 +36,7 @@ import {
 } from '../reforge.js';
 import { socketGem } from '../loot/lootRarity.js';
 import { liftRefusal, liftPrice } from '../loot/lootCurse.js';
-import { imprintRefusal } from '../loot/lootCodex.js';
+import { imprintRefusal, imprintGainRefusal } from '../loot/lootCodex.js';
 import { foodStage } from '../survival/food.js';
 import { t } from '../textManager.js';
 import { audio } from '../audio.js';
@@ -196,6 +196,16 @@ export function craftPresses(deps) {
       ? {
           imprint: (/** @type {any} */ item, /** @type {string} */ id) =>
             named(item) ? pressedBy('imprint', item, { x: id }, imprintRefusal(item, id, who())) : deps.imprint(item, id),
+        }
+      : {}),
+    ...(deps.imprintGain
+      ? {
+          /** A Legendary destroyed for one imprint of its power: `recordId` the record it gave, read before it goes. */
+          imprintGain: (/** @type {any} */ item) => {
+            if (!named(item)) return deps.imprintGain(item);
+            const recordId = item?.legendary;
+            return pressedBy('imprintGain', item, {}, imprintGainRefusal(item), () => ({ recordId }));
+          },
         }
       : {}),
     salvage: (/** @type {any} */ item) =>
