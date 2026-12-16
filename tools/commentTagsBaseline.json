@@ -2273,7 +2273,7 @@
  "src/ui/boxClickCatcher.js": 1,
  "src/ui/brandMark.js": 2,
  "src/ui/brokerDoor.js": 3,
- "src/ui/brokerWindow.js": 45,
+ "src/ui/brokerWindow.js": 44,
  "src/ui/capsFix.js": 1,
  "src/ui/captainPage.js": 12,
  "src/ui/captainTreeWindow.js": 9,

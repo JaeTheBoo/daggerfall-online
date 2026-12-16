@@ -73,6 +73,7 @@ import { inventoryItemImage } from '../systems/item/itemTemplates.js';
 import { requestFittedIcon, fittedImg } from './textureCanvas.js';
 import { SLOT_BOX, screenDpr } from './iconFit.js';
 import { closeOnOutsideTap } from './enhanced/enhancedOverlays.js';
+import { createBrokerPanes } from './brokerPanes.js';
 import { overlayAction } from './input.js';
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhanced/enhancedStyle.js';
 import { brokerSkinCss, BROKER_SKIN_STYLE_ID, refusePress } from './brokerWindow.js'; // MENU-ORDER: and a refused press that says why
@@ -462,7 +463,7 @@ export function mountReforgeWindow(host, deps) {
   const body = el('div', 'broker-body');
   const list = el('ul', 'broker-offers');
   list.setAttribute('role', 'list');
-  body.append(list);
+  const panes = createBrokerPanes(body, list);
   win.append(head, tabs, body);
   let card = null;
   let alive = true;
@@ -524,8 +525,15 @@ export function mountReforgeWindow(host, deps) {
     if (!note) noteLine.setAttribute('hidden', '');
     else noteLine.removeAttribute?.('hidden');
   };
+  /** Draws the page again. A press leaves the rows and the card where they were; another page starts at its top. */
   const render = () => {
     if (!alive) return;
+    panes.repaint(() => {
+      drawPage();
+      panes.shows(page, page === 'codex' ? pickedRec : picked);
+    });
+  };
+  const drawPage = () => {
     const items = deps.items() ?? [];
     const payer = deps.payer();
     const have = { shards: shardsHeld(items), gold: deps.gold() };
@@ -680,7 +688,7 @@ export function mountReforgeWindow(host, deps) {
       // its lines are not known yet - the guild's Identify first, and the card says nothing of them
       ul.append(el('li', null, 'Unidentified'));
       card.append(ul, el('p', 'boundline', REFORGE_REFUSALS.unknown));
-      body.append(card);
+      panes.side.append(card);
       return;
     }
     (it.affixes ?? []).forEach((_, i) => {
@@ -736,7 +744,7 @@ export function mountReforgeWindow(host, deps) {
     card.append(ul);
     if (price && may.length) card.append(el('p', 'boundline reforge-note', REFORGE_NOTE(price))); // REFORGE-REPLACE: no line is locked - the price says the count
     if (hp && hone.length) card.append(el('p', 'boundline hone-note', HONE_NOTE(hp))); // LOOT17
-    body.append(card);
+    panes.side.append(card);
   };
   /** LOOT18: SALVAGE EVERY MAGIC, at the head of the Salvage page - every Magic piece the page could break now (not worn,
    *  locked or bound), in one press that asks first ("Break them all" / "Keep"), through the host's own salvage a piece
@@ -898,7 +906,7 @@ export function mountReforgeWindow(host, deps) {
       };
       card.append(go);
     }
-    body.append(card);
+    panes.side.append(card);
   }
   /** THE IMPRINT - the imprints held, each Legendary of the pack with a press that destroys it for one (asked first),
    *  and each Rare of the pack, whose card spends one to take a power of its group. */
@@ -932,7 +940,7 @@ export function mountReforgeWindow(host, deps) {
     const now = imprintLine(it);
     if (now) {
       card.append(el('p', null, now), el('p', 'boundline', IMPRINT_ONCE()));
-      body.append(card);
+      panes.side.append(card);
       return;
     }
     const choices = imprintChoices(it, payer);
@@ -970,7 +978,7 @@ export function mountReforgeWindow(host, deps) {
       ul.append(li);
     }
     card.append(ul, el('p', 'boundline', IMPRINT_NOTE(reforgePriceText(IMPRINT_PRICE))));
-    body.append(card);
+    panes.side.append(card);
   }
   /** The imprints the payer holds, a row each in the Legendaries' order: its power, its Legendary and the uses held. */
   function renderImprintsHeld(payer) {
@@ -1185,7 +1193,7 @@ export function mountReforgeWindow(host, deps) {
       }
     }
     card.append(ul, el('p', 'boundline', SOCKETS_NOTE));
-    body.append(card);
+    panes.side.append(card);
   }
   /** LOOT19: THE SCRYERS - a row a family; a press names the nearest of its haunts not yet on the map. */
   let scryKin = null;

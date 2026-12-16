@@ -42,6 +42,13 @@ from the boat pool's `portrait`.
 presses are `aria-disabled`, not `disabled`: hover shows the reason, and a press writes the whole reason in the note
 line and does nothing else, so a touch screen gets it too. A press in flight stays `disabled`.
 
+**A press leaves the view where it was** (`src/ui/brokerPanes.js`). The Reforge, the Sigil Broker, the Wyrd's shop and
+the Wardrobe hold two panes: the rows, and the card of the row picked. On a wide screen each scrolls alone, so the card
+is in sight however far down the rows are. In one column (720px or less) the card opens under its row, and the row holds
+its place as the last card closes above it; only at the head of the list, with nothing left to scroll, does it rise. A
+pane that shows another page or item starts at its top (`shows`). The row pressed keeps the keyboard's focus. A window
+that draws its scrolled pane again on every press goes through `src/ui/domRepaint.js` `repaintKeepingScroll`.
+
 ## Rules
 
 - Organize the decoration, store and crafting menus so they are readable; text lists are too much, so pictures come
@@ -61,8 +68,10 @@ line and does nothing else, so a touch screen gets it too. A press in flight sta
 - `src/ui/decorPanel.js`, `src/scenes/decor/decorTool.js` - the decorator and model pictures
 - `src/ui/enhanced/enhancedTrade.js` - the counter
 - `src/ui/professions/profPages.js` - station tiles
+- `src/ui/brokerPanes.js` - the rows and the card of the Broker's windows, held in place
 - `src/scenes/shipPortraits.js`, `src/scenes/panelPicture.js` - ship and model portraits
 - `test/ui/menuorder.test.js` - glyphs, tiles, prices, stations, refused presses, portraits
+- `test/ui/brokerpanes.test.js` - a press leaves the view where it was
 - `tools/noticeBoardProbe.mjs` - the board's tabs in Chromium at desktop and phone sizes
 
 ## Open

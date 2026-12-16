@@ -17,6 +17,7 @@ class Node_ {
     }
     this.children = []; this._text = ''; this.append(...ns);
   }
+  after(...ns) { const parent = this.parentNode; if (!parent) return; const nodes = ns.map(toNode); for (const n of nodes) { n.remove(); n.parentNode = parent; } parent.children.splice(parent.children.indexOf(this) + 1, 0, ...nodes); }
   remove() { if (this.parentNode) { unfocus(this); this.parentNode.children = this.parentNode.children.filter((c) => c !== this); this.parentNode = null; } }
   set textContent(t) { for (const c of this.children) unfocus(c); this.children = []; this._text = String(t); }
   get textContent() { return this._text + this.children.map((c) => c.textContent).join(''); }

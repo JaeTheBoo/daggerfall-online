@@ -1038,7 +1038,13 @@ export const BROKER_CSS = `/* ── SET7: THE SIGIL BROKER'S WINDOW (ui/brokerW
 .broker-purse { flex: 0 0 auto; white-space: nowrap; padding: 4px 10px; font-size: 13px; color: #ffd6d0; letter-spacing: 0.06em; border: 1px solid #7a2a24;
   background: rgba(90,20,16,0.45); box-shadow: 0 0 8px rgba(224,64,48,0.35); text-shadow: 1px 1px 0 #050608; }
 .broker-body { display: flex; gap: 14px; padding: 12px 16px 16px; min-height: 0; overflow: auto; }
-.broker-offers { flex: 1 1 55%; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+/* ui/brokerPanes.js: the rows and the card each scroll alone, so a press far down the rows shows its card and moves
+   neither; in one column the card stands in the rows, under the one picked */
+.broker-offers, .broker-side { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.broker-offers { flex: 1 1 55%; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.broker-offers > li { flex: 0 0 auto; }
+.broker-side { flex: 1 1 45%; }
+.broker-side:empty { display: none; }
 .broker-offer { display: grid; grid-template-columns: 48px minmax(0, 1fr) 124px 148px; align-items: center; gap: 10px;   /* SS2: the price's column one width in every row - WB12a: "12 Deadlands Embers" is 120px, "4" 115 - so the prices stand in a line */
   padding: 6px 10px; cursor: pointer; border: 1px solid transparent; }
 .broker-offer.on { background: linear-gradient(90deg, rgba(243,207,134,0.12), transparent 85%); }
@@ -1057,7 +1063,7 @@ export const BROKER_CSS = `/* ── SET7: THE SIGIL BROKER'S WINDOW (ui/brokerW
 .broker-close { flex: 0 0 auto; }
 .broker-offer.no-bought .broker-name, .broker-offer.no-bought .broker-price { opacity: 0.5; }
 .broker-offer.no-stones .broker-price { color: #9a8e7c; }
-.broker-card { flex: 1 1 45%; min-width: 0; margin: 0; padding: 12px 14px; border: 2px solid; align-self: flex-start; }
+.broker-card { margin: 0; padding: 12px 14px; border: 2px solid; }
 .broker-card h3 { margin: 0 0 6px; font-family: inherit; font-size: 16px; color: var(--rar, #efe8d6); }   /* AUDIT SET U14: the window's pixel face, as the pack's own card (.pack-shell .card h3) - never the display serif */
 .broker-card ul.rarity { list-style: none; margin: 0 0 8px; padding: 0; font-size: 13px; line-height: 1.45; color: #e6dccb; }
 .broker-card ul.rarity li:first-child { text-transform: uppercase; letter-spacing: 0.16em; font-size: 11px; color: #b9ab93; }
@@ -1103,7 +1109,9 @@ body .broker-shell .broker-win .act[aria-disabled="true"]:focus-visible { outlin
   .broker-title { flex-basis: 100%; }
   .broker-title h2 { font-size: 17px; letter-spacing: 0.08em; }
   .broker-purse { margin-right: auto; font-size: 12px; letter-spacing: 0.02em; }
-  .broker-body { flex-direction: column; padding: 10px 12px 12px; }
+  .broker-body { flex-direction: column; gap: 10px; padding: 10px 12px 12px; }
+  .broker-offers { flex: 0 1 auto; min-height: 120px; }   /* never squeezed out by a card that stands under no row */
+  .broker-side { flex: 0 0 auto; overflow: visible; }
   .broker-offer { grid-template-columns: 44px minmax(0, 1fr) 112px; padding: 6px 8px; }
   .broker-offer .broker-price { grid-column: 2; grid-row: 2; }
   .broker-offer .broker-buy { grid-column: 3; grid-row: 1 / span 2; padding-left: 6px; padding-right: 6px; letter-spacing: 0.03em; }
