@@ -90,7 +90,6 @@ export const EXT_MIN_ZOOM = 250.0; // :39
  *  (ExteriorAutomap.cs:156-157, :165). */
 export const EXT_NUM_MAX_BLOCKS = 8;
 export const EXT_LAYOUT_MULTIPLIER = 1.0;
-export const LOCATION_BORDERS = ['Top', 'Bottom', 'Left', 'Right'];
 
 // ---- pure vector math, Unity's semantics ---------------------------
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];

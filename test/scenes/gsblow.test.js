@@ -11,9 +11,17 @@ import { PlayerWeapon } from '../../src/combat/playerWeapon.js';
 import { GS_FOE_OWNER } from '../../src/net/gsWire.js';
 import { audio } from '../../src/systems/audio.js';
 import { SOUND, ENEMY_HIT_VOLUME } from '../../src/systems/soundClips.js';
-import { setPlayerAttackHook } from '../../src/combat/formulas.js';
+import { setPlayerAttackHook, successfulBackstabText } from '../../src/combat/formulas.js';
+import { numberFor } from '../../src/ui/hitNumbers.js';
+import { registerPresenter } from '../../src/systems/notify.js';
 import { midScreenText } from '../../src/ui/midScreenText.js';
 import { GS_BLOW_REFUSED_TEXT } from '../../src/systems/gsWords.js';
+import { backstabSkillOf } from '../../src/scenes/hostCombat.js';
+import { SKILLS } from '../../src/systems/skills.js';
+import { challengeTier } from '../../src/systems/skillSoftcap.js';
+import { playerEntity } from './ledPoolRig.mjs';
+import { setPracticeHome } from '../../src/systems/practiceDoor.js';
+import { holdAllSkills } from '../../src/net/realm/saveOwners.js';
 
 /** Whether `clip` is one of a weapon's five hit sounds. */
 const isHitSound = (clip) => clip >= SOUND.Hit1 && clip < SOUND.Hit1 + 5;
@@ -112,6 +120,55 @@ test('gs blow: a blow the server refused plays neither a hit nor a miss, and the
   assert.ok(GS_BLOW_REFUSED_TEXT.split(/\s+/).length <= 25);
 });
 
+test('gs blow: the critical strike and the backstab a verdict names show on the hit numbers, and a backstab is said on the HUD line, for a swing and a shaft', (t) => {
+  const s = stage(t);
+  const shown = [];
+  setPlayerAttackHook((r) => shown.push(numberFor(r)));
+  const lines = [];
+  t.after(registerPresenter({ hudText: (line) => lines.push(line) > 0 }));
+  const foes = [foeAt(1)];
+  const weapon = weaponOver(foes);
+  const judged = (q, verdict, now) => {
+    swing(weapon, foes, GS_FOE_OWNER, s, now);
+    sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, () => true);
+    return landServedBlow({ i: 0, no: false, pz: false, q, ...verdict }, [], now + 40);
+  };
+  assert.equal(judged(1, { d: 6, cr: true }, 0), true);
+  assert.equal(judged(2, { d: 18, bs: true }, 100), true);
+  assert.equal(judged(3, { d: 5 }, 200), true);
+  assert.deepEqual(shown, [
+    { kind: 'crit', text: '6', tag: null },
+    { kind: 'crit', text: '18', tag: 'Backstab' },
+    { kind: 'hit', text: '5', tag: null },
+  ], 'gold for a critical strike, gold and tagged for a backstab, white for a plain hit');
+  assert.deepEqual(lines, [successfulBackstabText()], 'the backstab alone is said');
+  const bow = { name: 'Long Bow', templateIndex: 130, material: 0, group: 'Weapons' };
+  sendServedShot({ weapon: bow }, { t: 'shot', n: 5 }, () => true, 300);
+  assert.equal(landServedBlow({ i: 0, d: 9, no: false, pz: false, q: null, sh: 5, cr: true, bs: true }, foes, 310), true);
+  assert.deepEqual([shown.at(-1), lines.length], [{ kind: 'crit', text: '9', tag: 'Backstab' }, 2], 'a shaft\'s, the same');
+});
+
+test('gs blow: what a verdict\'s strike spells took shows on the hit numbers before the blow\'s own, for a hit, a miss and a shaft', (t) => {
+  const s = stage(t);
+  const foes = [foeAt(1)];
+  const weapon = weaponOver(foes);
+  const judged = (q, verdict, now) => {
+    swing(weapon, foes, GS_FOE_OWNER, s, now);
+    sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, () => true);
+    return landServedBlow({ i: 0, no: false, pz: false, q, ...verdict }, [], now + 40);
+  };
+  assert.equal(judged(1, { d: 4, ss: [1, 12.6] }, 0), true);
+  assert.deepEqual(s.numbers, [[true, 1], [true, 13], [true, 4]], 'each spell\'s number in the order it landed, rounded as the page\'s own strike shows it, then the blow\'s');
+  assert.equal(judged(2, { d: 0, ss: [3] }, 100), true);
+  assert.deepEqual(s.numbers.slice(3), [[true, 3], [false, 0]], 'a spell that landed shows its number on a blow that took nothing');
+  const bow = { name: 'Long Bow', templateIndex: 130, material: 0, group: 'Weapons' };
+  sendServedShot({ weapon: bow }, { t: 'shot', n: 5 }, () => true, 300);
+  assert.equal(landServedBlow({ i: 0, d: 9, no: false, pz: false, q: null, sh: 5, ss: [2] }, foes, 310), true);
+  assert.deepEqual(s.numbers.slice(5), [[true, 2], [true, 9]], 'a shaft\'s, the same');
+  assert.equal(judged(3, { d: 5 }, 400), true);
+  assert.deepEqual(s.numbers.slice(7), [[true, 5]], 'a verdict with no strike spell shows the blow alone');
+});
+
 test('gs blow: a dose the server spent comes off the blade, a frame the socket refused keeps its swing for the next try, and a swing unanswered is forgotten', (t) => {
   const s = stage(t);
   const foes = [foeAt(1)];
@@ -156,14 +213,55 @@ test('gs blow: a foe this page rolls is left to the weapon - no server stream, a
   assert.deepEqual(hits.map((h) => [h.damage, !!h.served]), [[0, true], [5, false], [5, false]], 'the room\'s own alone waits for the server');
 });
 
-test('gs blow: the real weapon reaches a served foe without a roll, a backstab read or a dose', () => {
+test('gs blow: the real weapon reaches a served foe without a roll or a dose, and still reads its back and notes the foe', () => {
   const pw = new PlayerWeapon({ weapon: SABER, liveSpeed: 50 });
   const never = () => {
     throw new Error('rolled');
   };
-  const foes = [foeAt(1), foeAt(2)];
-  const hits = pw.resolveHit(foes, null, () => ({ dist: 1, inView: true, losClear: true }), never, never, never, never, { served: () => true });
+  const tough = Object.assign(foeAt(2), { entity: { health: 20, maxHealth: 20, level: 30 } });
+  const foes = [foeAt(1), tough];
+  const backsRead = [];
+  const readBack = (foe) => {
+    backsRead.push(foes.indexOf(foe));
+    return 0;
+  };
+  const player = { isPlayer: true };
+  const hits = pw.resolveHit(foes, player, () => ({ dist: 1, inView: true, losClear: true }), never, readBack, never, never, { served: () => true });
   assert.deepEqual(hits.map((h) => [foes.indexOf(h.foe), h.damage, h.served]), [[0, 0, true], [1, 0, true]]);
+  assert.deepEqual(backsRead, [0, 1], 'each back is read, for the Backstabbing its read counts');
+  assert.equal(player._skillChallenge?.tier, challengeTier(tough.entity), 'the foe struck is the fight\'s, for the uses past 100');
+});
+
+test('gs blow: a swing from behind at a served foe counts Backstabbing as the page\'s own roll counts it', () => {
+  const pw = new PlayerWeapon({ weapon: SABER, liveSpeed: 50 });
+  const never = () => {
+    throw new Error('rolled');
+  };
+  const player = playerEntity();
+  const foes = [foeAt(1), foeAt(2)];
+  const fromBehind = (foe) => backstabSkillOf(player, true, foe);
+  pw.resolveHit(foes, player, () => ({ dist: 1, inView: true, losClear: true }), never, fromBehind, never, never, { served: () => true });
+  assert.equal(player.skillUses[SKILLS.Backstabbing], 2);
+  const fromFront = (foe) => backstabSkillOf(player, false, foe);
+  pw.resolveHit(foes, player, () => ({ dist: 1, inView: true, losClear: true }), never, fromFront, never, never, { served: () => true });
+  assert.equal(player.skillUses[SKILLS.Backstabbing], 2, 'a foe that faces me counts none');
+});
+
+test('gs blow: while the home holds every skill slot, a served swing from behind leaves Backstabbing to the server\'s count', () => {
+  const pw = new PlayerWeapon({ weapon: SABER, liveSpeed: 50 });
+  const never = () => {
+    throw new Error('rolled');
+  };
+  const player = playerEntity();
+  setPracticeHome(true);
+  holdAllSkills(true);
+  try {
+    pw.resolveHit([foeAt(1)], player, () => ({ dist: 1, inView: true, losClear: true }), never, (foe) => backstabSkillOf(player, true, foe), never, never, { served: () => true });
+    assert.equal(player.skillUses[SKILLS.Backstabbing], 0, 'the home saves the server\'s count, so the page counts none');
+  } finally {
+    holdAllSkills(false);
+    setPracticeHome(false);
+  }
 });
 
 test('gs blow, the foes host: a melee blow goes up through the swings\' door and a blow frame lands only while the server runs the foes in a dungeon', (t) => {
@@ -204,6 +302,14 @@ test('gs blow: this player\'s own shaft lands nothing on a foe the server rolls,
   assert.equal(servedShaftHit({ weapon: bow }, foes[1], { playerEntity: null, hitEffects: s.hitEffects, dealDamage: never, onInflictPoison: never, onAttackFromPlayer: (f, landed) => told.push([foes.indexOf(f), landed]) }), 0);
   assert.deepEqual([told, s.played, s.blood, s.numbers], [[[1, 0]], [], [], []]);
   assert.equal(servedShaftHit({ weapon: bow }, { ...foes[0], dead: true }, { onAttackFromPlayer: never }), 0, 'a body takes no shaft');
+  // what the page's own roll would count: Backstabbing from behind, and the foe noted for the uses past 100
+  const player = playerEntity();
+  const archer = Object.assign(foeAt(0), { entity: { health: 20, maxHealth: 20, level: 30 } });
+  archer.ai.yaw = 0;
+  servedShaftHit({ weapon: bow }, archer, { playerEntity: player, playerFeet: [0, 0, 5], hitEffects: s.hitEffects });
+  assert.deepEqual([player.skillUses[SKILLS.Backstabbing], player._skillChallenge?.tier], [0, challengeTier(archer.entity)], 'from the front');
+  servedShaftHit({ weapon: bow }, archer, { playerEntity: player, playerFeet: [0, 0, -5], hitEffects: s.hitEffects });
+  assert.equal(player.skillUses[SKILLS.Backstabbing], 1, 'from behind');
   // the verdict: on the layout foe, a surplus puppet by the server's number, and a rest encounter's by the room's
   assert.equal(landServedBlow({ i: 1, d: 7, no: false, pz: false, q: null, sh: 5 }, foes, 30), true);
   assert.deepEqual(s.played.map((p) => [p[0], isHitSound(p[1]), p[2]]), [['3d', true, foes[1].ai.feet]]);

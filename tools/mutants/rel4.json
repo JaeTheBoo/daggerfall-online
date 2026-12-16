@@ -2,8 +2,8 @@
   {
     "name": "REL4-1-publish-stops-waiting-for-the-matrix",
     "file": ".github/workflows/release-desktop.yml",
-    "old": "    needs: [version, build]\n",
-    "new": "    needs: [version]\n",
+    "old": "    needs: [version, build, sign]\n",
+    "new": "    needs: [version, sign]\n",
     "tests": [
       "test/tooling/rel4_release.test.js"
     ],
@@ -12,8 +12,8 @@
   {
     "name": "REL4-2-publish-runs-when-a-leg-failed",
     "file": ".github/workflows/release-desktop.yml",
-    "old": "    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' }}\n",
-    "new": "    if: ${{ !cancelled() && needs.version.outputs.tag != '' }}\n",
+    "old": "    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' && needs.sign.result == 'success' }}\n",
+    "new": "    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.sign.result == 'success' }}\n",
     "tests": [
       "test/tooling/rel4_release.test.js",
       "test/tooling/skipchain.test.js"

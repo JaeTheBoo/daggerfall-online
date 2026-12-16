@@ -220,8 +220,8 @@
   {
     "name": "CASTLETALK-the-relay-boxed",
     "file": "src/scenes/dungeonContext.js",
-    "old": "actions.addRelay(ns, position, action, person ? null : aabb, [x, y, z]);",
-    "new": "actions.addRelay(ns, position, action, aabb, [x, y, z]);",
+    "old": "aabb, { relayTarget: !person });",
+    "new": "aabb, { relayTarget: true });",
     "tests": [
       "test/scenes/fb1030_castletalk.test.js"
     ]

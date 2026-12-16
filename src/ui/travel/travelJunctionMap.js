@@ -41,11 +41,6 @@ import { nativeMetrics } from '../native/nativePanel.js';
 export const JUNCTION_TEX_W = JUNCTION_MAP_WIDTH * DOT_SCALE;
 export const JUNCTION_TEX_H = JUNCTION_MAP_HEIGHT * DOT_SCALE;
 
-/** :182 - the three filter modes the setting indexes. The port's
- *  renderer has nearest and linear; trilinear is linear with mips,
- *  which a 100x100 HUD texture never samples, so it maps to linear and
- *  the bible records it. */
-export const FILTER_MODES = Object.freeze(['Point', 'Bilinear', 'Trilinear']);
 export const filterModeName = (i) => (i === 0 ? 'nearest' : 'linear');
 
 let _texVer = 0;

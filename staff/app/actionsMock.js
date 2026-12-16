@@ -4,10 +4,11 @@ import { reportsMockData } from './reportsMock.js';
 import { settlementsMockData } from './settlementsMock.js';
 import { itemMockData } from './itemMock.js';
 import { moderationMockData } from './moderationMock.js';
+import { gatherTablesMockData } from './gatherTablesMock.js';
 import { STAFF_GRANTS } from '../../src/net/staffGrants.js';
 
 /** Each other tab's own made-up answers, asked before this file's. */
-const TAB_MOCKS = Object.freeze([reportsMockData, settlementsMockData, itemMockData, moderationMockData]);
+const TAB_MOCKS = Object.freeze([reportsMockData, settlementsMockData, itemMockData, moderationMockData, gatherTablesMockData]);
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;
@@ -59,7 +60,7 @@ function mockData(path, body, nowSeconds) {
     const shown = characters(nowSeconds)
       .filter((row) => (body.inactive === true ? !row.playing : row.playing))
       .filter((row) => !word || row.name.toLowerCase().startsWith(word) || row.account.name.toLowerCase().startsWith(word));
-    return { characters: shown, inactive: body.inactive === true, next: null };
+    return { characters: shown, inactive: body.inactive === true, next: null, inPlay: characters(nowSeconds).filter((row) => row.playing).length };
   }
   const character = characters(nowSeconds).find((row) => row.id === body.id) ?? characters(nowSeconds)[0];
   if (path === '/v1/staff/character') {
@@ -111,6 +112,12 @@ function mockData(path, body, nowSeconds) {
       moves: { homes: 1, item_uids: 14, prof_stores: 6, renown_tracks: 1, guild_members: 1 },
       total: 23,
     };
+  }
+  if (path === '/v1/staff/aurum/give') {
+    const amount = Number.isSafeInteger(body.amount) ? body.amount : 0;
+    const balance = 1200;
+    if (body.confirm !== true) return { preview: true, account: character.account, amount, balance, after: balance + amount, most: 50_000 };
+    return { ok: true, given: amount, again: false, balance: balance + amount };
   }
   if (path.startsWith('/v1/staff/')) return { ok: true };
   return null;

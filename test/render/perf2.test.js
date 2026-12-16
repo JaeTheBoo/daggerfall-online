@@ -207,9 +207,10 @@ test('PERF2 pins: the sky passes, the clouds\' composite and the ring sit AT the
   const wDrain = w.indexOf('for (const p of groundQueue) {');
   assert.ok(wDrain > wMesh && wDrain < terrainAt && terrainAt < w.indexOf('_camRight[0] = Math.cos(_bbYaw);'), 'the queue drains - the whole queue - before the flats are gathered for the draw');
   // NEAR-FIRST: the pixel walk is sorted nearest-first before the meshes go down, so near buildings hide far ones in the depth buffer
-  const wSort = w.indexOf('_pixelOrder.sort(byDist2);');
+  const wSort = w.indexOf('nearestFirstInto(_pixelOrder, built, state.current.x, state.current.y);');
   assert.ok(wSort > 0 && wSort < wMesh && w.indexOf('for (const p of _pixelOrder) {') > wSort && w.indexOf('for (const p of _pixelOrder) {') < wMesh, 'the walk runs over the sorted order');
-  assert.match(w, /pixelsInto\(_pixelOrder, built, state\.current\.x, state\.current\.y\);/, 'by grid distance from the player\u2019s own pixel');
+  assert.match(w, /nearestFirstInto\(_pixelOrder, built, state\.current\.x, state\.current\.y\);/, 'by grid distance from the player\u2019s own pixel');
+  assert.match(read('src/scenes/frameKept.js'), /pixelsInto\(out, built, x, y\);\n\s*out\.sort\(byDistanceSquared\);/, 'the walk lists the pixels and sorts them nearest first');
   assert.match(read('src/scenes/frameKept.js'), /pixel\._dist2 = \(pixel\.px - x\) \*\* 2 \+ \(pixel\.py - y\) \*\* 2;\n\s*out\[count\+\+\] = pixel;/, '...each pixel\u2019s, as the kept list is written');
   assert.match(w, /^const _pixelOrder = \[\];/m, 'a scratch kept across frames, not a per-frame array');
   const eMesh = e.lastIndexOf('renderer.drawMesh(d.mesh, d.matrix, d.texRemap ?? texRemap);'), eArrows = e.indexOf('arrows.draw(renderer, texRemap);');

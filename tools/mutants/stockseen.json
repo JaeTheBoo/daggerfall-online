@@ -1,0 +1,86 @@
+[
+  {
+    "name": "STOCKSEEN-null-list-not-asked-again",
+    "file": "src/systems/stockLists.js",
+    "old": "        if (unlisted.length) again(unlisted, 'not rolled');\n",
+    "new": "",
+    "tests": ["test/systems/stocklists.test.js"]
+  },
+  {
+    "name": "STOCKSEEN-player-never-told",
+    "file": "src/systems/stockLists.js",
+    "old": "  h.say(stockAwayText());\n",
+    "new": "",
+    "tests": ["test/systems/stocklists.test.js"]
+  },
+  {
+    "name": "STOCKSEEN-told-at-every-end",
+    "file": "src/systems/stockLists.js",
+    "old": "  if (a.toldAway) return;\n",
+    "new": "",
+    "tests": ["test/systems/stocklists.test.js"]
+  },
+  {
+    "name": "STOCKSEEN-said-for-lists-not-held",
+    "file": "src/systems/stockLists.js",
+    "old": "  const held = names.filter((n) => waiting.has(/** @type {any[]} */ (a.handed.get(n))));\n",
+    "new": "  const held = names;\n",
+    "tests": ["test/systems/stocklists.test.js"]
+  },
+  {
+    "name": "STOCKSEEN-home-logs-nothing",
+    "file": "server/src/characterHome.js",
+    "old": "      const count = this.stockUnanswered.noted(Date.now());\n",
+    "new": "      const count = 0;\n",
+    "tests": ["test/systems/stocklists.test.js"]
+  },
+  {
+    "name": "STOCKSEEN-home-logs-every-roll",
+    "file": "server/src/homeStock.js",
+    "old": "      if (now - lastLoggedAt < spacingMs) return 0;\n",
+    "new": "",
+    "tests": ["test/server/homestock_why.test.js", "test/systems/stocklists.test.js"]
+  },
+  {
+    "name": "STOCKSEEN-timeout-unnamed",
+    "file": "server/src/homeStock.js",
+    "old": "e?.name === 'TimeoutError' ? 'timeout' : 'unreachable'",
+    "new": "'unreachable'",
+    "tests": ["test/server/homestock_why.test.js"]
+  },
+  {
+    "name": "STOCKSEEN-nowhere-unlogged",
+    "file": "game-server/src/stock.js",
+    "old": "        if (entry && typeof a.body.no === 'string') log(",
+    "new": "        if (false) log(",
+    "tests": ["test/server/gameserver_stock.test.js"]
+  },
+  {
+    "name": "STOCKSEEN-failed-roll-unlogged",
+    "file": "game-server/src/stock.js",
+    "old": "        if (!entry) log(",
+    "new": "        if (false) log(",
+    "tests": ["test/server/gameserver_stock.test.js"]
+  },
+  {
+    "name": "STOCKSEEN-thrown-roll-unlogged",
+    "file": "game-server/src/stock.js",
+    "old": "        log(`${said}: not rolled, ${String(e?.message ?? e).slice(0, 200)}`);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_stock.test.js"]
+  },
+  {
+    "name": "STOCKSEEN-files-type-dropped",
+    "file": "game-server/src/stockRolls.js",
+    "old": "no, ...(Number.isSafeInteger(filesType) ? { ft: filesType } : {}) };",
+    "new": "no };",
+    "tests": ["test/server/stock_places.test.js"]
+  },
+  {
+    "name": "STOCKSEEN-turned-away-ask-unlogged",
+    "file": "game-server/src/actJudge.js",
+    "old": "        if (a.status >= 400) log(",
+    "new": "        if (false) log(",
+    "tests": ["test/server/gameserver_stock.test.js"]
+  }
+]

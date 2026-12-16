@@ -96,7 +96,7 @@ test('STAFF-PANEL5-FOLLOW LIVE: a staff pick follows a solo player over the real
     let n = 0;
     const kp = await signer.signer();
     // as server-account/src/staffFollow.js mints it (the harness's roomSigner signs no `fo`), each its own issued-at
-    const askToken = async (sub, r) => { asked.push(r); n++; return mintToken({ s: 'hd-0123456789abcdef01234567', n: 'Spectator', k: 'guest', hd: 1, fo: sub }, kp.privateKey, { subtle: globalThis.crypto.subtle, nowS: Math.floor(now() / 1000) - n }); };
+    const askToken = async (sub, r) => { asked.push(r); n++; return mintToken({ s: 'hd-0123456789abcdef01234567', n: 'Spectator', k: 'guest', hd: 1, fo: sub, ad: 'room' }, kp.privateKey, { subtle: globalThis.crypto.subtle, nowS: Math.floor(now() / 1000) - n }); };
     const links = [];
     const Spy = class extends Session { constructor(o) { super(o); links.push(this); } };
     const hook = createStaffHook({ main: () => ({ url: 'wss://relay.test' }), askToken, Session: Spy, WS: BridgeWS });

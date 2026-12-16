@@ -20,8 +20,6 @@ import { sigilView, sigilProgressText } from '../systems/sigil/sigil.js';
 import { setIdOf, setsSleep } from '../systems/sigil/sigilSets.js';
 import { SIGIL_RUNE_SVG } from './sigilRune.js';
 
-export { SIGIL_RUNE_SVG, SIGIL_RUNE_TILE_SVG, SIGIL_RUNE_TILE_URL } from './sigilRune.js';
-
 /** @param {string} tag @param {string|null} [cls] @param {string|null} [text] */
 const el = (tag, cls = null, text = null) => {
   const n = document.createElement(tag);

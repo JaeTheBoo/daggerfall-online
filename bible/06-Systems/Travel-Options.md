@@ -16,8 +16,8 @@ on for everyone: every trip over land is walked, and ships sail only from ports.
 **The journey.** `TravelOptionsMod.Update` is ported statement for statement in its own order
 (`src/systems/travel/travelOptions.js`): close a window that stopped travel, the help key, the autopilot (which runs
 under a paused window so the map can open mid-journey), any other window stops the journey, the follow key, cautious
-health and fatigue checks, a place nearby, the sea, enemies (with a chance to slip past: luck + Stealth - 50, capped),
-a new disease, then the junction map's upkeep. A death ends the journey and keeps the destination for the map's resume
+health and fatigue checks, a place nearby, the sea, enemies (with a chance to slip past: luck + Stealth - 50, capped;
+never a fight the traveller chose, such as a band attacked from the Overworld), a new disease, then the junction map's upkeep. A death ends the journey and keeps the destination for the map's resume
 prompt.
 
 **Following a road.** Standing on a road and facing along it, the follow key walks to the next junction
@@ -49,7 +49,7 @@ resolution, with time left, distance, whether the journey follows a road, and th
 is drawn from the HUD, not an overlay, because an overlay holds the clock.
 
 **A journey's fare online.** Through a character's home the page pays no fare for a skipped journey: a ship's passage,
-a driver's or a captain's trip, a party follower's journey or a wagon rider's. Before the journey leaves, the page asks
+a carriage ride, a party follower's journey or a wagon rider's. Before the journey leaves, the page asks
 the realm's `journey` act (`src/scenes/journeyFares.js`). The judge runs its rule (`src/systems/travel/journeyAct.js`)
 on the server's copy of the character. It sets out from the seat the relay told the home: a town's, a building's or a
 dungeon's own pixel, or the page's origin checked inside the world cell the character stands in. An origin outside that
@@ -57,8 +57,8 @@ cell is refused. The page's line says the gold the record kept. A party's arriva
 (`journeyBack`). Offline the window pays as Daggerfall pays.
 
 **What the judge reads.** The fare is the travel window's: the trip's time and cost, the Temple of Akatosh's blessing,
-a knight's free rooms and ship, the room's fare scales and then the online half. A driver's or a captain's trip takes
-Immersive Travel's fare instead. The climate, the regions and the sea's Tide come from the game's files, read as the
+a knight's free rooms and ship, the room's fare scales and then the online half. A carriage ride takes the carriage's
+fare by distance instead (`06-Systems/Carriages.md`). The climate, the regions and the sea's Tide come from the game's files, read as the
 page reads them (`game-server/src/judgePlaces.js`), past the Bay too. The inn nights come out of coin first. The judge
 answers the trip's minutes, and the home moves the held clock by them.
 
@@ -120,7 +120,8 @@ The mod's files map one to one: `TravelOptionsMod.cs` (`src/systems/travel/trave
 
 ## Open
 
-- Online gaps in the fare: the ports rule and a driver's list of places are not judged. A journey from an owned ship's deck takes the boarding pixel the record holds.
+- Online gaps in the fare: the ports rule and the fee into Cyrodiil's tiers
+  (`03-World/Cyrodiil-Tiers.md`) are not judged. A journey from an owned ship's deck takes the boarding pixel the record holds.
 - The judge's Tide reads `SEASON_ZERO_WEEK` and `SEATS_OPEN` from the game server's environment. The page reads the
   account service's. Both must name the same Season.
 - A follower who paid and then missed the leader's landing is not paid back. The hub keeps a leader's word in memory, so

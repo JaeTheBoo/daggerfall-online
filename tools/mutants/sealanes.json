@@ -547,8 +547,8 @@
   {
     "name": "FEED-every-frame",
     "file": "src/scenes/naval/laneShips.js",
-    "old": "    if (stamp - listedAt < LANE_LIST_MS || !naval()?.enabled || !ready()) return;",
-    "new": "    if (!naval()?.enabled || !ready()) return;",
+    "old": "      if (stamp - listedAt < LANE_LIST_MS) return;",
+    "new": "      if (stamp < listedAt) return;",
     "tests": [
       "test/systems/naval/sealanes.test.js"
     ]
@@ -556,8 +556,8 @@
   {
     "name": "FEED-host-off",
     "file": "src/scenes/naval/laneShips.js",
-    "old": "    if (stamp - listedAt < LANE_LIST_MS || !naval()?.enabled || !ready()) return;",
-    "new": "    if (stamp - listedAt < LANE_LIST_MS || !ready()) return;",
+    "old": "    if (!naval()?.enabled || !ready()) return;",
+    "new": "    if (!ready()) return;",
     "tests": [
       "test/systems/naval/sealanes.test.js"
     ]

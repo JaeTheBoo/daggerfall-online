@@ -74,8 +74,8 @@
   {
     "name": "START-INSTANCE-public-warned",
     "file": "src/scenes/instanceDoor.js",
-    "old": "      const quest = !site.isHold && !startLair && site.relaid === true && questHere(site); // START-INSTANCE: no Public row to warn of",
-    "new": "      const quest = !site.isHold && site.relaid === true && questHere(site); // START-INSTANCE: no Public row to warn of",
+    "old": "    const quest = !site.isHold && !startLair && site.relaid === true && questHere(site); // START-INSTANCE: no Public row to warn of",
+    "new": "    const quest = !site.isHold && site.relaid === true && questHere(site); // START-INSTANCE: no Public row to warn of",
     "tests": [
       "test/systems/quest/instances3_door.test.js"
     ]

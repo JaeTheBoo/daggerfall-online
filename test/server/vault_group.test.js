@@ -41,7 +41,7 @@ async function stood() {
     );
     return { status: res.status, body: await res.json().catch(() => null) };
   };
-  const tokFor = (secret, character) => async () => (await S.call('/v1/auth/token', { character }, secret)).body.token;
+  const tokFor = (secret, character) => async () => (await S.call('/v1/auth/token', { character, home: true }, secret)).body.token;
   const player = async (handle) => {
     const who = await S.seated(handle);
     return { ...who, tok: tokFor(who.secret, who.character) };

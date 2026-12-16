@@ -41,13 +41,17 @@ import { createMarkTell } from './gsMarkTell.js';
 import { createTripTell } from './gsTripTell.js';
 import { createGsRenownUp } from '../net/gsRenownUp.js';
 import { pageParam } from '../systems/pageQuery.js';
+import { firstRealmServer } from '../net/realmHosts.js';
+import { GS_TOKEN_ROOM } from '../net/accountClient.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
 /** The motor's own ways of placing or pushing the body: each one re-anchors the server. */
 export const PLACEMENTS = Object.freeze(['spawn', 'pinFeet', 'carryBy', 'offsetOrigin', 'restoreFall', 'blowPush', 'blowKnockDown', 'techniqueLaunch']);
 
-const pageGs = () => pageParam('gs');
+/** The game server the page's link names (`?gs=`), where it is a realm's own or one on this machine
+ *  (net/realmHosts.js): the host hands it the player's sign-in. Any other is read as none, so the relay's is joined. */
+const pageGs = () => firstRealmServer([pageParam('gs')], 'gameServer');
 
 /** The jump boost of the body's own skill and abilities, without a Jump spell: what the hello claims. */
 export const jumpBase = (motor) => (motor.jumpBoost ? motor.jumpBoost() - (motor.enhancedJumping?.() ? JUMP_SPELL_MULTIPLIER : 0) : 1);
@@ -56,16 +60,17 @@ export const jumpBase = (motor) => (motor.jumpBoost ? motor.jumpBoost() - (motor
  * Movement the server does not model yet, which it holds only to a speed and the walls. A PvP cap
  * is not here: it only slows a body, and the server flags only a client ahead of it. `held` is the
  * stats the server runs this body on: a buff past them is movement it cannot replay either. A
- * flight or a push keeps a speed the server's body never had, and a slow fall or a Jump spell
- * moves the body as the server's does not.
+ * flight or a push keeps a speed the server's body never had, a slow fall or a Jump spell moves
+ * the body as the server's does not, and a swim stroke moves it outside the motor's step.
  */
 export function unmodelled(motor, held = null) {
   const stats = motor.stats;
   return !!(motor.onWall || motor._pkMove || motor.levitating || motor.riding || motor.climb?.isClimbing
     || motor.techFlight || motor._pkLeap || motor._pushX || motor._pushZ || motor.slowFalling || motor.enhancedJumping?.()
+    || motor.movedByStroke
     || (motor.waterWalking && motor.waterSurfaceY != null) || (motor.swimming && motor.swimSpeedScale > 1)
     || timeScale() !== 1 || runSpeedMult() !== 1 || footSpeedMult() !== 1 || flySpeedMult() !== 1
-    || (held && (stats.speed > held.speed || stats.running > held.running || stats.swimming > held.swimming))
+    || (held && (stats.speed > held.speed || stats.running > held.running || stats.swimming > held.swimming || (stats.stride ?? 1) > (held.stride ?? 1)))
     || (held?.jump != null && jumpBase(motor) > held.jump));
 }
 
@@ -104,11 +109,9 @@ export const CLOSE_ROOM_SHUT = 4003;
 export const liveActions = (modes) =>
   (modes?.mode === 'dungeon' ? modes.dungeonCtx?.actions : modes?.mode === 'interior' ? modes.interiorCtx?.actions : null) ?? null;
 
-/**
- * The room the session's minter keeps the game server under. The server spends a token once in all its rooms, so to
- * the minter it is one room: a token a hello carried there is never handed to it again.
- */
-export const GS_TOKEN_ROOM = 'gs';
+// The room the session's minter keeps the game server under (net/accountClient.js). The server spends a token once in
+// all its rooms, so to the minter it is one room: a token a hello carried there is never handed to it again.
+export { GS_TOKEN_ROOM };
 
 /**
  * Tokens come from the online session's own minter, so the game server believes what the relay does.
@@ -259,7 +262,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
       // The sheet is read only when the server holds no record for this character, and only where it is weaker.
       const sheet = gsSheetOf(entity);
       sock.onopen = () => {
-        sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), ...(passSent ? { pass: passSent } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) }, ...(sheet ? { sheet } : {}), ...vitals.hello(), bt: BUILD_TAG }));
+        sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), ...(passSent ? { pass: passSent } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor), stride: stats.stride ?? 1 }, ...(sheet ? { sheet } : {}), ...vitals.hello(), bt: BUILD_TAG }));
         session()?.mintToken?.opened?.(GS_TOKEN_ROOM, tok);
       };
       sock.onmessage = (e) => {

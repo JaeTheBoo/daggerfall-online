@@ -1746,6 +1746,3 @@ function castInto(plan, cast, { flats, people, spots, keeper, beds, rng }) {
     });
   }
 }
-
-/** The kind a pool's building is laid out as (fabricInteriorKit.js POOL_KIND). */
-export const fabricInteriorKind = (pool) => POOL_KIND[pool] ?? 'house';

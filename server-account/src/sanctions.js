@@ -40,8 +40,6 @@ import {
 import { MUTE_MAX_MIN } from '../../src/net/moderation.js';
 import { SAFE_LAW_PATH } from '../../src/net/wire.js';
 
-/** The kinds of act the record keeps. */
-export const ACTION_KINDS = Object.freeze(['mute', 'unmute', 'ban', 'unban', 'dismiss']);
 /** The longest reason a ban or an act carries. */
 export const REASON_MAX = 200;
 /** How many of an account's acts a moderator's look reads, newest first. */

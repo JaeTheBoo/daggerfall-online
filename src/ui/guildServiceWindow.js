@@ -94,7 +94,7 @@ export const LIFT_ROW = 'Lift Curse';
 export const LIFT_KEY = 'KeyL';
 /** HEAL-CURSE: the temple's second row, under its Cure Disease (systems/healCurse.js) - the Reforge's shape, a row lower
  *  when the popup carries the Reforge's row or LOOT16's Lift Curse in that place (an item's curse there, the blood's here). */
-export { HEAL_CURSE_ROW, HEAL_CURSE_KEY } from '../systems/healCurse.js';
+export { HEAL_CURSE_ROW } from '../systems/healCurse.js';
 import { HEAL_CURSE_ROW, HEAL_CURSE_KEY } from '../systems/healCurse.js';
 import { noteFirstUse } from '../systems/tutorials.js'; // TUT1: the first touch of a system pops its tutorial page
 const healCurseRect = (reforge) =>

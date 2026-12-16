@@ -110,8 +110,8 @@
   {
     "name": "WK-M4-gift-unstripped",
     "file": "src/scenes/hostMagic.js",
-    "old": "icon: sp?.icon }, { companion: true });",
-    "new": "icon: sp?.icon });",
+    "old": "shieldRule: shieldRuleFor(playerEntity) }, { companion: true });",
+    "new": "shieldRule: shieldRuleFor(playerEntity) });",
     "tests": [
       "test/systems/auditwatchkit_magic.test.js"
     ]

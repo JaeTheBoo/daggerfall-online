@@ -108,17 +108,6 @@ export const SD_LIGHT = Object.freeze({
   moment: Object.freeze([1.0, 0.92, 0.62]),
 });
 
-/** THE VALUE LADDER (display luminance, measured in the lab on both lanes): what each rung may reach. Only signals and the
- *  critical may bloom; nothing on structure or ambient light exceeds 0.5. */
-export const SD_LADDER = Object.freeze({
-  void: 0.04,
-  haze: 0.18,
-  structure: 0.25,
-  ambient: 0.45,
-  signal: 0.8,
-  critical: 0.85,
-});
-
 /** The escapement's ease (s): render/auraRing.js TURNING_STEP_S - the Turning Hour aura's own. */
 export const SD_TICK_EASE_S = 0.25;
 /** THE ESCAPEMENT: the machine's seconds at clock time `t` - whole at each anchored second, eased over its first

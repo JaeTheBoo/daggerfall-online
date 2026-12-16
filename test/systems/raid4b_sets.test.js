@@ -158,7 +158,7 @@ test('RAID4b Riposte (the Broken Oath, 4): a foe\'s blow that TAKES my health op
   assert.equal(weaponBlowMods(s, 100, e, RAT), 100, 'the window closed');
   hurtPlayer(e, 5);
   assert.equal(weaponBlowMods(s, 100, e, RAT), 100, 'a hurt no foe\'s blow dealt (a fall) opens nothing');
-  e.activeEffects = [{ kind: 'shield', shieldRemaining: 100 }];
+  e.activeEffects = [{ kind: 'shield', shieldRemaining: 100, shieldShare: 100, shieldCap: null }];
   blow(e, 10);
   assert.equal(weaponBlowMods(s, 100, e, RAT), 100, 'a blow the Shield swallowed whole never landed');
   e.activeEffects = [];

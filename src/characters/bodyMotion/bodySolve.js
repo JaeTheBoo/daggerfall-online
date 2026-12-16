@@ -420,11 +420,3 @@ export function gripRequest(mats, body, side, wbRef, { grip = null, wrist = null
     frame: { blade: b, edge: e, flat: cross(e, b) },
   };
 }
-
-/** Where the Weapon Bone stands and how it is turned (the grip, the blade, the edge) in `mats` - or null. */
-export function weaponFrame(mats, wbRef) {
-  const m = wbRef == null ? null : mats.get(wbRef);
-  if (!m) return null;
-  const R = turnOf(mats, wbRef);
-  return { grip: m.t, blade: [R[1], R[4], R[7]], edge: [R[0], R[3], R[6]], flat: [R[2], R[5], R[8]] };
-}

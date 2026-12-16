@@ -23,6 +23,7 @@ import { SKILL_COUNT, SKILLS_RECENTLY_RAISED_WORDS } from '../systems/skills.js'
 import { SOCIAL_GROUP_COUNT } from '../formats/factionFile.js';   // AUDIT 65 SL-4: PlayerEntity.cs:128's socialGroupCount = 11
 import { pageHas } from '../systems/pageQuery.js';   // AUDIT ANTICHEAT A1: the probe gate's one parse a search
 import { openGuardCeiling, closeGuardCeiling } from '../systems/powerCeiling.js';   // POWER-CEILING: the guards composed, held to one share kept
+import { shieldTake, shieldRuleFor, validShieldRule } from '../systems/spell/shieldRule.js';
 
 export const playerEntity = {
   isPlayer: true,
@@ -181,27 +182,40 @@ function shieldSoakOf(entity, a) {
   for (const fn of _shieldSoaks.values()) { try { const v = fn(entity, a); if (Number.isFinite(v) && v > 1) k *= v; } catch { /* a Vestige is not the blow's problem */ } }
   return k;
 }
-/** X1: consume `dmg` from any live Shield pool and answer what is
- *  left. Emptying the pool ENDS the effect at once (ResignAsIncumbent
- *  + RoundsRemaining = 0), and exactly zeroing it still busts it.
- *  EG-ZR: a point of the pool soaks `k` of damage (shieldSoakOf) - the
- *  pool spends dmg / k, and the excess that gets through is whole points. */
+/**
+ * Runs `dmg` through the first live Shield pool on `entity` and answers the damage that lands. The pool takes its share
+ * of the hit, up to its cap (spell/shieldRule.js), where Daggerfall's Shield.cs DamageShield takes the whole hit.
+ * Emptying the pool ends the effect at once (ResignAsIncumbent, RoundsRemaining = 0), and zeroing it exactly still
+ * busts it. A point of pool takes `soak` of damage (shieldSoakOf), so a pool with soak above 1 lasts longer.
+ * @param {any} entity the one struck: the player, or a foe a Shield was cast on
+ * @param {number} dmg the damage that reached the Shield
+ * @returns {number} the damage that gets through
+ */
 export function damageShieldPool(entity, dmg) {
   for (const a of entity?.activeEffects ?? []) {
     if (a.kind !== 'shield' || a.ended) continue;
     if (!(a.shieldRemaining > 0)) continue;   // a busted pool absorbs nothing
-    const k = _shieldSoaks.size ? shieldSoakOf(entity, a) : 1;
-    a.shieldRemaining -= k === 1 ? dmg : dmg / k;
+    const soak = _shieldSoaks.size ? shieldSoakOf(entity, a) : 1;
+    const { taken, spent } = shieldTake(dmg, a.shieldRemaining, shieldRuleOfEntry(entity, a), soak);
+    a.shieldRemaining -= spent;
     if (a.shieldRemaining <= 0) {
-      const overflow = Math.abs(a.shieldRemaining);
       a.shieldRemaining = 0;
       a.ended = true;
       a.roundsRemaining = 0;
-      return k === 1 ? overflow : Math.round(overflow * k);   // only the excess gets through
     }
-    return 0;            // fully absorbed
+    return dmg - taken;
   }
   return dmg;
+}
+
+/**
+ * The rule a Shield entry keeps (effects.js stores it at the cast). An entry with no rule, from a save that kept
+ * none, reads its wearer's own Alteration, as most Shields are self-cast.
+ * @param {any} entity the wearer @param {any} entry the live Shield entry
+ * @returns {import('../systems/spell/shieldRule.js').ShieldRule}
+ */
+function shieldRuleOfEntry(entity, entry) {
+  return validShieldRule({ share: entry.shieldShare, cap: entry.shieldCap }) ?? shieldRuleFor(entity);
 }
 
 /**
@@ -251,8 +265,17 @@ export const playerDamageWithheld = () => { if (_staff.god || staffFrozen()) ret
 /** STAFF1 (net/staffCommands.js): THE STAFF'S OWN TWO SWITCHES - /god (no blow delivered: the veto's door above, so a
  *  caller asking before it spends a blow is told too) and /fly (levitation without the spell: every host's motor-flag
  *  write ORs `staffFly()` beside the Levitate effect). The typer's alone and never saved. /god is said to the
- *  listener below, and so is a /heal: a game server that counts this player's health must know of both. */
-export function setStaffPowers({ god, fly, noclip } = {}) { if (typeof god === 'boolean') _staff.god = god; if (typeof god === 'boolean') staffSaid({ k: 'god', on: god }); if (typeof fly === 'boolean') _staff.fly = fly; if (typeof noclip === 'boolean') _staff.noclip = noclip; }
+ *  listener below as it changes, and so is a /heal: a game server that counts this player's health must know of both.
+ *  @param {{ god?: boolean, fly?: boolean, noclip?: boolean }} [powers] */
+export function setStaffPowers({ god, fly, noclip } = {}) {
+  // a switch set as it stands says nothing: every page that is not staff sets god off at each token it is issued
+  if (typeof god === 'boolean' && god !== _staff.god) {
+    _staff.god = god;
+    staffSaid({ k: 'god', on: god });
+  }
+  if (typeof fly === 'boolean') _staff.fly = fly;
+  if (typeof noclip === 'boolean') _staff.noclip = noclip;
+}
 /** What hears a staff power used: the game server's socket (scenes/gsShadowHost.js), or nothing. */
 let _staffHeard = null;
 export function setStaffListener(fn) { _staffHeard = typeof fn === 'function' ? fn : null; }
@@ -362,6 +385,8 @@ export function withServedHurt(fn) {
   _servedHurt = true;
   try { return fn(); } finally { _servedHurt = was; }
 }
+/** Whether the hurt landing now is one the game server counted (withServedHurt). @returns {boolean} */
+export const servedHurtLanding = () => _servedHurt;
 /** The damage through every registered modifier, in registration order - a modifier that throws is skipped. POWER-CEILING:
  *  inside one share (powerCeiling.js) - each guard asks guardRoom, so together they keep GUARD_LEAST of the hurt. */
 export function playerDamageMods(entity, dmg, kept = null) {
@@ -447,9 +472,8 @@ export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null } =
   }
   // X1: THE SHIELD POOL (Shield.cs DamageShield :78-98) sits in front
   // of the health subtraction, on the ONE door every damage source
-  // already comes through. All-or-overflow per hit: a hit no larger
-  // than the pool is reduced to ZERO, and the hit that empties it
-  // passes only its excess. Returns the damage that survives.
+  // already comes through. It takes its share of each hit, up to its
+  // cap, and the rest lands (damageShieldPool).
   //
   // REVIEW FIX - bypassShield is the SetHealth(0) door. DFU's
   // drowning and lethal-exhaustion collapse SET health to zero rather

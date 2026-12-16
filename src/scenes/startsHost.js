@@ -28,6 +28,7 @@ import {
   startSiteId,
 } from '../systems/starts/starts.js';
 import { gameStartQuests } from './quest/questBridge.js'; // AUDIT STARTS W5: a story never begun, begun at its load
+import { SPINE, SPINE_CURSE } from '../systems/quest/mainSpine.js';
 import { Symbol as QuestSymbol } from '../systems/quest/symbol.js'; // AUDIT STARTS Q1: a task by the name the machine files it under
 import { getBool } from '../systems/settings/settings.js';
 import { REPOSITION } from '../systems/ship.js'; // AUDIT STARTS W6: the door's own landing, the death respawn's at a dungeon
@@ -214,20 +215,24 @@ export function createStartsHost(host) {
 
   /** AUDIT STARTS W5: a load restored the machine (world.js, its two load doors). A character saved before their story
    *  began - a save in the seconds a start waits on the land's trace and the world, or a page closed then - holds no
-   *  story at all: no start, no _BRISIEN, nothing of the main story ever begun (quest/machine.js storyStarted: a new
-   *  character's curse is among it from the first tick). Loaded, it is handed the commission (the curse beside it, as
-   *  every new game's), never left without a way into the story. A save from before the story was kept says nothing of
-   *  it (storyLegacy) and is left alone. Answers true: the game's start is the save's now (world.js _questStarted). */
+   *  story at all: no start, no curse, no _BRISIEN, no backbone, no court step (quest/machine.js storyStarted counts
+   *  court steps alone). Loaded, it is handed the commission (the curse beside it, as every new game's), never left
+   *  without a way into the story. A save from before the story was kept says nothing of it (storyLegacy) and is left
+   *  alone. Answers true: the game's start is the save's now (world.js _questStarted). */
   function restored() {
-    const m = machine?.();
+    const questMachine = machine?.();
+    const storyQuests = [MAIN_QUEST_OPENER, SPINE, SPINE_CURSE];
     const begun =
-      !m ||
-      m.storyLegacy ||
-      (m.storyStarted?.size ?? 0) > 0 ||
-      [...(m.quests?.values?.() ?? [])].some(
-        (q) => isStartQuestName(q?.questName) || String(q?.questName ?? '').toUpperCase() === MAIN_QUEST_OPENER,
+      !questMachine ||
+      questMachine.storyLegacy ||
+      (questMachine.storyStarted?.size ?? 0) > 0 ||
+      questMachine.spine?.opened === true ||
+      questMachine.spine?.ran === true ||
+      [...(questMachine.quests?.values?.() ?? [])].some(
+        (quest) =>
+          isStartQuestName(quest?.questName) || storyQuests.includes(String(quest?.questName ?? '').toUpperCase()),
       );
-    if (!begun) for (const name of gameStartQuests(HAND_START_QUEST)) m.startQuestByName(name);
+    if (!begun) for (const name of gameStartQuests(HAND_START_QUEST)) questMachine.startQuestByName(name);
     return true;
   }
 

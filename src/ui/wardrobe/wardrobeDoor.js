@@ -12,12 +12,6 @@ import { noteFirstUse } from '../../systems/tutorials.js'; // TUT1: the first to
 let _open = /** @type {any} */ (null);
 /** Is the Wardrobe up. */
 export const wardrobeDoorOpen = () => !!_open && !_open.done;
-/** Shut it, if it is up - and say whether it was. */
-export function closeWardrobeDoor() {
-  const was = wardrobeDoorOpen();
-  _open?.dispose();
-  return was;
-}
 
 /**
  * Open the window, as an overlay for the host's slot. `deps` is wardrobeWindow.js's own less `onExit` - the door's close

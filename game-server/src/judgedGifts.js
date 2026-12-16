@@ -84,7 +84,7 @@ export function judgedGift(vitals, seat, gift, nowMs = vitals.room.nowMs) {
   // a Regenerate's rounds the hours ran out on the page end here too
   const running = L.regenTo > nowMs ? (Math.min(L.regenTo - nowMs, away) / 1000) * (L.regenPerS || 0) : 0;
   if (running > 0) L.regenTo = Math.max(nowMs, L.regenTo - away);
-  vitals._credit(L, regenAway(vitals, L, seat, null, away, nowMs) + running + roundGift(book.round.h, L.hp, L.max, s), nowMs);
+  vitals._credit(L, regenAway(vitals, L, seat, null, away, nowMs, L.hp) + running + roundGift(book.round.h, L.hp, L.max, s), nowMs);
   vitals._poolCredit(L.m, roundGift(book.round.m, L.m.v, L.m.max, s), nowMs);
   vitals._poolCredit(L.f, roundGift(book.round.f, L.f.v, L.f.max, s), nowMs);
   /** @type {Record<string, any>} */
@@ -146,7 +146,7 @@ export function takeGifts(vitals, seat, L, nowMs) {
     const book = vitals._poolBook(L, seat);
     const running = L.regenTo > nowMs ? (Math.min(L.regenTo - nowMs, away) / 1000) * (L.regenPerS || 0) : 0;
     if (running > 0) L.regenTo = Math.max(nowMs, L.regenTo - away);
-    L.hp = Math.min(L.max, L.hp + regenAway(vitals, L, seat, null, away, nowMs) + running + roundGift(book.round.h, L.hp, L.max, s));
+    L.hp = Math.min(L.max, L.hp + regenAway(vitals, L, seat, null, away, nowMs, L.hp) + running + roundGift(book.round.h, L.hp, L.max, s));
     for (const which of /** @type {const} */ (['m', 'f'])) {
       const P = L[which];
       if (P.heard) P.v = Math.min(P.max, P.v + roundGift(book.round[which], P.v, P.max, s));

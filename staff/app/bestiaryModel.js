@@ -305,6 +305,24 @@ function renownAdjusted(data, monster, rates, stage, level) {
   return adjusted;
 }
 
+/** The levels the quality table spans, as the Stats view's level table does, and the chosen level. */
+export const qualityLevels = (level) => [...new Set([1, 5, 10, 15, 20, 25, 30, 35, 40, 45, level])].sort((a, b) => a - b);
+/** The Lucks the quality table spans, and the chosen Luck. */
+export const qualityLucks = (luck) => [...new Set([0, 20, 40, 50, 60, 80, 100, luck])].sort((a, b) => a - b);
+
+/**
+ * An enemy's quality as the level and the Luck move, each with the other held where it is chosen: for each, the
+ * shares of bodies whose best piece is at least Magic, at least Rare, and Legendary, as lootAt reads them.
+ * @param {any} data @param {any} monster @param {{ luck: number, level: number, online: boolean, renown: number }} choice
+ */
+export function qualityAcross(data, monster, choice) {
+  const quality = (rates) => ({ magicOrBetter: rates.magicOrBetter, rareOrBetter: rates.rareOrBetter, legendary: rates.legendary });
+  return {
+    byLevel: qualityLevels(choice.level).map((level) => ({ level, ...quality(lootAt(data, monster, { ...choice, level })) })),
+    byLuck: qualityLucks(choice.luck).map((luck) => ({ luck, ...quality(lootAt(data, monster, { ...choice, luck })) })),
+  };
+}
+
 /** An enemy's metals in an online dungeon at a room level: the game server's roll, blended between measured levels. */
 export function serverMetalsAt(data, monster, level) {
   const servers = data.places.filter((place) => place.kind === 'server').map((place) => ({ id: place.id, level: Number(place.id.replace('server', '')) }));

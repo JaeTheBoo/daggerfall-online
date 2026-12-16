@@ -68,5 +68,19 @@
     "old": "    if (!result && this.p1 === 0 && this._nearTowns) result = this._nearRegionTownSite(world, this.p2);   // QUEST-AUDIT II NEAR-REGION (AUDIT QA2: never a person's first ask)",
     "new": "",
     "tests": ["test/systems/quest/qa2_nearsite.test.js"]
+  },
+  {
+    "name": "NEARSITE-a-rolled-home-not-moved-to-the-region",
+    "file": "src/systems/quest/person.js",
+    "old": "      if (!isScopeRolled || scopeString !== 'local') throw error;",
+    "new": "      throw error;",
+    "tests": ["test/systems/quest/qa2_nearsite.test.js"]
+  },
+  {
+    "name": "NEARSITE-a-stated-local-home-moved-to-the-region",
+    "file": "src/systems/quest/person.js",
+    "old": "      if (!isScopeRolled || scopeString !== 'local') throw error;",
+    "new": "      if (scopeString !== 'local') throw error;",
+    "tests": ["test/systems/quest/qa2_nearsite.test.js"]
   }
 ]

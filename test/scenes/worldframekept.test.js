@@ -10,7 +10,8 @@ import { spawnSync } from 'node:child_process';
 import { parse } from 'acorn';
 import { ALLOC_CHILD_ARGS } from '../allocChild.mjs';
 import { recordFrameKey } from '../../src/scenes/townScratch.js';
-import { pixelsInto, bothInto, scaledInto, copiedInto } from '../../src/scenes/frameKept.js';
+import { createNearestFirstWalk, bothInto, scaledInto, copiedInto } from '../../src/scenes/frameKept.js';
+import { BuiltPixels } from '../../src/render/farRing.js';
 
 const WORLD = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
 const AST = parse(WORLD, { ecmaVersion: 'latest', sourceType: 'module' });
@@ -41,8 +42,7 @@ const argumentOf = (name) => text(one(IN_FRAME.filter((n) => n.type === 'CallExp
 const STREET_PASSES = ['navalTags', 'navalCrewBars', 'navalCrewLines', 'wildMarksFrame'];
 /** The host's lines, as world.js holds them. */
 const SRC = {
-  byDist2: text(one(AST.body.filter((s) => s.type === 'VariableDeclaration' && s.declarations[0].id.name === 'byDist2'), 'comparator').declarations[0].init),
-  fill: BODY.slice(BODY.indexOf(statement('standingHorses.begin(')) + 1, BODY.indexOf(statement('_pixelOrder.sort(byDist2);'))).map(text).join('\n'),
+  fill: BODY.slice(BODY.indexOf(statement('standingHorses.begin(')) + 1, BODY.indexOf(statement('nearestFirstInto(_pixelOrder')) + 1).map(text).join('\n'),
   light: text(one(BODY.filter((s) => s.type === 'BlockStatement' && text(s).includes('renderer.setIndirectLight(cam.pos')), 'light block')),
   rkey: text(one(IN_FRAME.filter((n) => n.type === 'VariableDeclaration' && n.declarations.some((d) => d.id.name === 'rkey')), 'record key')),
   doorways: argumentOf('clearDoorways'),
@@ -61,7 +61,7 @@ const SRC = {
 };
 /** Each as a function of what it reads. Names a version does not read are handed in unread. */
 const PARAMS = {
-  fill: ['_pixelOrder', 'built', 'state', 'pixelsInto'],
+  fill: ['_pixelOrder', 'built', 'state', 'nearestFirstInto'],
   light: ['renderer', 'cam', 'INDIRECT_LIGHT_RANGE', 'INDIRECT_LIGHT_COLOR', '_dwFogP', 'indirectLightScale', 'minute', 'wxNow', '_indirectRgb', 'scaledInto'],
   rkey: ['out', 'recordFrameKey'],
   doorways: ['cityGuards', 'exteriorFoes', '_foesBoth', 'bothInto'],
@@ -79,7 +79,6 @@ const BODIES = {
   size: SRC.size,
 };
 const make = (name) => new Function(...PARAMS[name], `"use strict";\n${BODIES[name]}`);
-const byDist2 = new Function(`return ${SRC.byDist2};`)();
 
 /** A town's worth of built pixels around (cx, cy), in a stream's order rather than by distance. */
 function pixelMap(count, cx, cy, seed = 7) {
@@ -92,20 +91,56 @@ function pixelMap(count, cx, cy, seed = 7) {
   return built;
 }
 
-test('the walk\'s pixel list: every built pixel with its distance, nearest first after the sort and in the map\'s order between equals - as a new list each frame lists them, at every size, the list kept (mutant: a stale tail left past the count)', () => {
+/** The order a new list sorts the map's pixels to from (cx, cy): each with its grid distance squared. */
+function freshOrder(built, cx, cy) {
+  const fresh = [];
+  for (const p of built.values()) fresh.push({ p, d: (p.px - cx) ** 2 + (p.py - cy) ** 2 });
+  return fresh.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+}
+
+test('the walk\'s pixel list: every built pixel with its distance, nearest first after the sort and in the map\'s order between equals - as a new list each frame lists them, at every size, the list kept (mutants: a stale tail left past the count; the order far first)', () => {
   const fill = make('fill');
   const kept = [];
+  const walk = createNearestFirstWalk();
   for (const [count, cx, cy] of [[120, 1000, 600], [120, 1001, 600], [40, 1001, 601], [200, 3, 2999], [0, 0, 0], [75, 900, 400], [121, 900, 401]]) {
     const built = pixelMap(count, cx, cy, count + cx);
-    fill(kept, built, { current: { x: cx, y: cy } }, pixelsInto);
-    kept.sort(byDist2);
-    const fresh = [];
-    for (const p of built.values()) fresh.push({ p, d: (p.px - cx) ** 2 + (p.py - cy) ** 2 });
-    fresh.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+    fill(kept, built, { current: { x: cx, y: cy } }, walk);
+    const fresh = freshOrder(built, cx, cy);
     assert.equal(kept.length, built.size, `${count} pixels: the list is as long as the map`);
     assert.deepEqual(kept.map((p) => p.name), fresh.map((f) => f.p.name), `${count} pixels around ${cx},${cy}: the order a new list sorts to`);
     assert.deepEqual(kept.map((p) => p._dist2), fresh.map((f) => f.d), 'each with its grid distance squared');
   }
+});
+
+test('the walk sorts again only when the order can move: the built map written (a pixel added, dropped, or its entry replaced under its key) or the player in a new pixel; otherwise the list is the last one, unsorted (mutants: a stale list kept past a write; the revision moved only on a key\'s change)', () => {
+  const fill = make('fill');
+  const kept = [];
+  const walk = createNearestFirstWalk();
+  const built = new BuiltPixels(pixelMap(120, 1000, 600));
+  const state = { current: { x: 1000, y: 600 } };
+  const matchesFresh = (why) => assert.deepEqual(kept.map((p) => p.name), freshOrder(built, state.current.x, state.current.y).map((f) => f.p.name), why);
+  fill(kept, built, state, walk);
+  matchesFresh('the first frame sorts');
+  kept.reverse();
+  fill(kept, built, state, walk);
+  assert.equal(kept[kept.length - 1].name, freshOrder(built, 1000, 600)[0].p.name, 'nothing moved: the list is the last one, not sorted again');
+  kept.reverse();
+  state.current = { x: 1001, y: 600 };
+  fill(kept, built, state, walk);
+  matchesFresh('a new pixel: sorted from it');
+  built.set('new,pixel', { px: 1001, py: 600, name: 'added' });
+  fill(kept, built, state, walk);
+  matchesFresh('a pixel added: listed and sorted');
+  assert.equal(kept[0].name, 'added', 'the player\'s own pixel first');
+  built.set('new,pixel', { px: 1001, py: 600, name: 'replaced' });
+  fill(kept, built, state, walk);
+  assert.ok(kept.some((p) => p.name === 'replaced') && !kept.some((p) => p.name === 'added'), 'an entry replaced under its key: the new entry walked, never the old');
+  built.delete('new,pixel');
+  fill(kept, built, state, walk);
+  assert.ok(!kept.some((p) => p.name === 'replaced') && kept.length === built.size, 'a pixel dropped: gone from the walk');
+  built.clear();
+  fill(kept, built, state, walk);
+  assert.equal(kept.length, 0, 'the map cleared: an empty walk');
 });
 
 test('the player\'s light: one kept colour, refilled each frame to the bits a new one held (mutant: a new array a frame)', () => {
@@ -240,12 +275,13 @@ test('the walk\'s list, the light, a record key, the two pools and the last posi
   const href = (p) => JSON.stringify(new URL(`../../${p}`, import.meta.url).href);
   const script = `
     const { recordFrameKey } = await import(${href('src/scenes/townScratch.js')}).catch(() => ({}));
-    const { pixelsInto, bothInto, scaledInto, copiedInto } = await import(${href('src/scenes/frameKept.js')}).catch(() => ({}));
+    const { createNearestFirstWalk, bothInto, scaledInto, copiedInto } = await import(${href('src/scenes/frameKept.js')}).catch(() => ({}));
     const PARAMS = ${JSON.stringify(PARAMS)}, BODIES = ${JSON.stringify(BODIES)};
     const make = (name) => new Function(...PARAMS[name], '"use strict";\\n' + BODIES[name]);
     const pixelMap = ${pixelMap.toString()};
     const fill = make('fill'), light = make('light'), rkey = make('rkey'), doorways = make('doorways'), reach = make('reach');
-    const built = pixelMap(120, 1000, 600), kept = [], state = { current: { x: 1000, y: 600 } };
+    const built = Object.assign(pixelMap(120, 1000, 600), { revision: 0 }), kept = [], state = { current: { x: 1000, y: 600 } };
+    const walk = createNearestFirstWalk();   // the map unwritten and the player still: the frame's case once the grid stands
     const renderer = { c: null, setIndirectLight(pos, range, color) { this.c = color; }, setWorldViewport(r, w, h) { this.r = r; } };
     const cam = { pos: [10.5, 2.25, -7.75] }, COLOR = [0.9019608, 0.8, 0.6509804], rgb = new Float32Array(3), fog = { under: false }, sky = { sun: 1 };
     const scale = () => 1;
@@ -254,7 +290,7 @@ test('the walk\'s list, the light, a record key, the two pools and the last posi
     const lastPos = make('lastPos')(cam, copiedInto);
     let sink = null, k = 0;
     const fns = {
-      fill: () => { fill(kept, built, state, pixelsInto); sink = kept; },
+      fill: () => { fill(kept, built, state, walk); sink = kept; },
       light: () => { light(renderer, cam, 20, COLOR, fog, scale, 600, sky, rgb, scaledInto); sink = renderer.c; },
       rkey: () => { sink = rkey(outs[(k = (k + 1) % 3)], recordFrameKey); },
       pools: () => { sink = doorways(guards, foes, both, bothInto); sink = reach(guards, foes, both, bothInto); },

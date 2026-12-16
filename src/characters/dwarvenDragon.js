@@ -112,7 +112,3 @@ export function installDwarvenDragon(opts = {}) {
   ]);
   return addVendorTextures(dwarvenDragonSpriteEntries(opts));
 }
-/** The test seam: the next install registers again. */
-export function _resetDwarvenDragon() {
-  _installed = false;
-}

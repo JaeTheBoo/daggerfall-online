@@ -174,8 +174,8 @@
   {
     "name": "FB1031II-K6-the-aspect-unread",
     "file": "src/systems/travel/travelBands.js",
-    "old": "  const half = (Math.atan(Math.tan((fovDegrees * Math.PI) / 360) * (aspect > 0 ? aspect : 1)) * 180) / Math.PI;",
-    "new": "  const half = (Math.atan(Math.tan((fovDegrees * Math.PI) / 360) * 1) * 180) / Math.PI;",
+    "old": "  const half = (horizontalHalfView((fovDegrees * Math.PI) / 180, aspect > 0 ? aspect : 1) * 180) / Math.PI;",
+    "new": "  const half = (horizontalHalfView((fovDegrees * Math.PI) / 180, 1) * 180) / Math.PI;",
     "tests": [
       "test/characters/fb1031ii_cover.test.js"
     ]

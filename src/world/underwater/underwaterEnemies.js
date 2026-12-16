@@ -72,8 +72,6 @@ export const MAX_PENDING_ENEMY_SPAWNS_PER_FRAME = 1;
 export const BOSS_SPAWN_CHANCE = 0.01;
 export const BOSS_MIN_DEPTH_FRACTION = 0.6;
 export const TREASURE_GUARD_BOSS_CHANCE = 0.02;
-/** EffectiveEnemyCap with no mod instance. */
-export const DEFAULT_ENEMY_CAP = 8;
 
 /** GetEnemyRoster: every type the deep can stand, the table's first, then the rare, then the bosses, each once. */
 export function enemyRoster() {

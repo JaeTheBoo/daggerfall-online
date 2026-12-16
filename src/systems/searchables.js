@@ -185,7 +185,8 @@ export function pickRosterFoe(roster, level = 1, rolls = Math.random) {
 export const SEARCH_ELITE_CHANCE = 0.5;
 /** SEARCH1-PARTY (Mac: "when enemies spawn it must be 2 per player and if the room is too small then in a floor
  *  connected to the door to the room"): two foes for every player of the party standing there; the first is the one the
- *  message names and the only one the elite roll can make an elite, the rest its plain kin. */
+ *  message names and the only one the elite roll can make an elite; each of the rest is one of its plain kin, drawn on
+ *  its own (characters/foeKin.js), so the group is mixed. */
 export const SEARCH_FOES_PER_PLAYER = 2;
 /** How far apart two of them stand, and how far off the room's door may be to take the overflow (metres). */
 export const SEARCH_FOE_SPACING = 0.9;

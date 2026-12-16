@@ -115,6 +115,7 @@ function heard(t) {
   return sounds;
 }
 const dodges = () => playerEntity.skillUses?.[SKILLS.Dodging] ?? 0;
+const backstabs = () => playerEntity.skillUses?.[SKILLS.Backstabbing] ?? 0;
 const arrows = () => ammoCountFor(playerEntity.items, LONG_BOW);
 
 test('gs shots: a shot frame is the shaft\'s point, its unit aim, the draw and the bow, read back by the server as sent', () => {
@@ -275,6 +276,7 @@ test('gs shots: in a cell or a building my shaft that meets a held foe is told t
     setShaftMetDoor(null);
     host.stop();
   });
+  heard(t);
   host.welcome(true);
   const foeAt = (more = {}) => ({ dead: false, mobileType: 0, ai: { feet: [0, 0, 5], yaw: 0, height: 1.8 }, entity: { health: 30, maxHealth: 30, skills: new Array(40).fill(1), stats: { agility: 10, luck: 10 }, level: 1, career: {}, armorValues: new Array(7).fill(100) }, ...more });
   const shaft = (more = {}) => ({ fromPlayer: true, pos: [0, 1.5, 4.5], dir: [0, 0, 1], weapon: { templateIndex: 130, material: 2, group: 'Weapons' }, ...more });
@@ -285,8 +287,10 @@ test('gs shots: in a cell or a building my shaft that meets a held foe is told t
   const shots = () => sent.filter((f) => f.t === 'shot');
   // a held foe: the server is told which, with the draw and the bow, and nothing is rolled or dealt here
   const held = foeAt({ heldHere: true, _gs: 12 });
+  const backstabsBefore = backstabs();
   assert.equal(playerArrowHitFoe(shaft(), held, opts), 0);
   assert.deepEqual([shots().length, shots()[0].on, shots()[0].dr, shots()[0].w, dealt, struck], [1, 12, 640, [130, 2], [], [0]]);
+  assert.equal(backstabs(), backstabsBefore + 1, 'its back was to my feet: Backstabbing counts as the page\'s own roll counts it');
   assert.equal(readGsShot(shots()[0]).on, 12, 'a frame the server reads');
   // each shaft of a Volley that meets a held foe is told by itself: its Volley's number, the Volley's count and
   // conjured bits, and its own place. Nothing is rolled or dealt here

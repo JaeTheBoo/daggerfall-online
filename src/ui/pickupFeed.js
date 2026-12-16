@@ -48,7 +48,7 @@ import { requestFittedIcon, fittedImg } from './textureCanvas.js'; // UI1: the p
 import { screenDpr } from './iconFit.js';
 import { PIXEL_STACK, PIXEL_FONT_CSS, PIXELIFY_FIVE_FACE, PIXEL_TEXT_SHADOW } from './pixelifyFive.js';
 import { rarityVarsCss } from './enhanced/enhancedPlusStyle.js'; // RARITY-UI: the tiers' colours, the one table
-import { FRAME_TONES, PLUS_THEMES, hudVeil, HUD_VEIL_LIGHT } from './enhanced/enhancedFrame.js'; // LOOT-BANNER: the veil's law, shared
+import { FRAME_TONES, PLUS_THEMES, hudVeil } from './enhanced/enhancedFrame.js'; // LOOT-BANNER: the veil's law, shared
 import { midScreenText } from './midScreenText.js';
 import { ENHANCED_MID_TEXT_ID, midTextTopPx } from './enhanced/enhancedHudText.js';
 import { crosshairCentreY, CROSSHAIR_ARM } from './hud/hudCrosshair.js';
@@ -263,10 +263,6 @@ export function pickupFeedLayout({
 // journey bar and the quest tracker read it). Each Plus theme tints the veil as it tints the plaque's.
 const T = FRAME_TONES;
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(String(hex).slice(i, i + 2), 16)).join(',');
-/** AUDIT HAUL-CARDS C4: the feed is words over the world, in brass, parchment and the tiers' colours - a veil lighter than
- *  HUD_VEIL_LIGHT (Stone's panel, 0.10) dropped them to 2:1; such a theme's feed wears its ink (ui/enhanced/enhancedFrame.js hudVeil -
- *  moved there at LOOT-BANNER, its second reader). */
-export const PICKUP_VEIL_LIGHT = HUD_VEIL_LIGHT;
 const THEME_TINTS = Object.entries(PLUS_THEMES)
   .filter(([, th]) => th.panel)
   .map(

@@ -223,8 +223,8 @@ test('DA10: the shell - Play is the only way in, the news is the check\'s own re
   // the saves door is the File menu's own
   assert.match(acts, /case 'open-saves': openSavesFolder\(\); break;/);
   assert.match(main, /\{ label: 'Open Saves Folder', click: \(\) => openSavesFolder\(\) \},/);
-  // a dock click with no window opens the launcher, as a launch does
-  assert.match(main, /app\.on\('activate', \(\) => \{ if \(BrowserWindow\.getAllWindows\(\)\.length === 0 && !directStarting\) runLauncher\(\); \}\);/);
+  // a dock click with no window opens what a launch opens
+  assert.match(main, /app\.on\('activate', \(\) => \{ if \(BrowserWindow\.getAllWindows\(\)\.length === 0 && !directStarting\) openFirstWindow\(\); \}\);/);
   // File > Locate ARENA2 with the launcher open is the launcher's own door (macOS: the menu bar is the app's)
   assert.match(main, /if \(launcher\) \{ launcherChooseFolder\(\); return; \}/);
 });
@@ -274,7 +274,8 @@ test('DA10: the page - the news, the card, the options, the bar and PLAY; every 
   assert.match(html, /<button id="play" class="play" type="button" data-act="play" disabled>Play<\/button>/, 'Play starts held - the first view frees it');
   const js = rd('app/launcher/launcher.js');
   assert.match(js, /\$\('update-check'\)\.addEventListener\('change', \(e\) => bridge\.act\('set-update-check', e\.target\.checked\)\);/);
-  assert.match(js, /if \(act && !act\.disabled\) bridge\.act\(act\.dataset\.act, act\.dataset\.act === 'private-join' \? \$\('private-address'\)\.value : undefined\);/, 'a held Play sends nothing');
+  assert.match(js, /if \(act && !act\.disabled\) bridge\.act\(act\.dataset\.act, act\.dataset\.act === 'private-join' \? joinAsks\(\) : undefined\);/, 'a held Play sends nothing');
+  assert.match(js, /const joinAsks = \(\) => \(\{ address: \$\('private-address'\)\.value, code: \$\('private-code'\)\.value \}\);/, 'Join sends the code typed beside the address');
   assert.match(js, /if \(Object\.hasOwn\(BADGE, note\.badge\)\) head\.append\(el\('span', `badge \$\{note\.badge\}`, BADGE\[note\.badge\]\)\);/, 'a mark is one of two words, never the shell\'s string');
   assert.match(js, /play\.disabled = !v\.play\.enabled;/);
 });

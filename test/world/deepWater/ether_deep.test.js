@@ -369,5 +369,5 @@ test('ETHER-DEEP: the host carves the Eltheric by every arm, and holds the conti
   const world = src('src/scenes/world.js');
   // PIN MOVED (AUDIT ETHER-OW C1-4, then BOOT-RECTS): one walk over every template - its tilemap and its blocks the reader's
   // (world/terrain/terrainTiles.js locationRectReader, test/world/terrain/bootrects.test.js), read as the isles' clones
-  assert.match(world, /ether: etherSea \? etherPlaceRects\(_etherTemplates, locationRectReader\(maps, blocks, \{ regionIndex: ETHER_REGION, locationIndex: -1000 \}\)\) : null,[^\n]*\n\s+\}\) : null;/, 'the world hands the host its places\' rects with the sea standing');
+  assert.match(world, /ether: etherSea \? keptEtherPlaceRects\(_etherTemplates, locationRectReader\(maps, blocks, \{ regionIndex: ETHER_REGION, locationIndex: -1000 \}\)\) : null,[^\n]*\n\s+\}\) : null;/, 'the world hands the host its places\' rects with the sea standing');
 });

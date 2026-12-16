@@ -31,6 +31,7 @@ export const MOTION_WINDOWS = [
   '.loot-win',
   '.px-about',
   '.px-profile',
+  '.px-update',
   '.px-support',
   '.hmbox',
   '.inputbox',

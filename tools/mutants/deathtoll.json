@@ -93,7 +93,7 @@
   {
     "name": "DEATHTOLL-home-takes-with-no-rules",
     "file": "server/src/characterHome.js",
-    "old": "const held = claimModeNow(this.env) !== 'off';",
+    "old": "const held = sessionClaimMode(this) !== 'off';",
     "new": "const held = true;",
     "tests": [
       "test/server/deathtoll.test.js"

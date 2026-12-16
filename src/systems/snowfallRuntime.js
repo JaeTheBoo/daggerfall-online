@@ -2588,7 +2588,4 @@ export class BlanketSamples {
   }
 }
 
-/** SnowDepthRules.Resolve over a context's four bytes, for the status line and the tests. */
-export const resolveContextBytes = (bytes, wild, settle, cap, s) =>
-  resolveSnowDepth(contextOf(bytes[0], bytes[1], bytes[2], bytes[3]), wild, settle, cap, s);
 export { outsideWeight };

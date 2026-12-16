@@ -308,8 +308,8 @@
   {
     "name": "GSFS-a-held-seat-drifts-free",
     "file": "game-server/src/shadow.js",
-    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
-    "new": "const most = FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
     "tests": [
       "test/server/gameserver_shadow.test.js"
     ]
@@ -596,8 +596,8 @@
   {
     "name": "GSFS-page-rolls-all-the-same",
     "file": "src/scenes/hostMagic.js",
-    "old": "const r = ctx.landed ? landServed(ctx.landed, spell, playerEntity, playerSinks) : applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);",
-    "new": "const r = applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);",
+    "old": "const land = () => (ctx.landed ? landServed(ctx.landed, spell, playerEntity, playerSinks) : applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx));",
+    "new": "const land = () => applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);",
     "tests": [
       "test/server/gameserver_foespells_page.test.js"
     ]
@@ -1235,8 +1235,8 @@
   {
     "name": "GSFS-grace-a-free-batch-asked-by-the-step",
     "file": "game-server/src/shadow.js",
-    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
-    "new": "const most = this.held?.(nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = this.held?.(nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
     "tests": [
       "test/server/gameserver_shadow.test.js"
     ]
@@ -1244,8 +1244,8 @@
   {
     "name": "GSFS-grace-a-free-batch-asked-with-no-time",
     "file": "game-server/src/shadow.js",
-    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
-    "new": "const most = this.held?.(b.at) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = this.held?.(b.at) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
     "tests": [
       "test/server/gameserver_shadow.test.js"
     ]

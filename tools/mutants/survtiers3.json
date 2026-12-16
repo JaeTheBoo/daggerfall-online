@@ -560,8 +560,8 @@
   {
     "name": "SURVTIERS3-corpse-food-a-joiner's-stream-rolls-none",
     "file": "src/scenes/dungeonContext.js",
-    "old": "if (r.d === 1 && !f.dead && !(roomLootOn() && roomCanonOfFoe(f) != null)) { rollCorpseKit(f.entity, { luck: liveStat(playerEntity, 'luck') }); addCorpseFood(f.entity, { luck: liveStat(playerEntity, 'luck') }); stampWonWeapons(",
-    "new": "if (r.d === 1 && !f.dead && !(roomLootOn() && roomCanonOfFoe(f) != null)) { rollCorpseKit(f.entity, { luck: liveStat(playerEntity, 'luck') }); stampWonWeapons(",
+    "old": "if (r.d === 1 && !f.dead && !(roomLootOn() && roomCanonOfFoe(f) != null)) { rollCorpseKit(f.entity, { luck: lootLuck(playerEntity) }); addCorpseFood(f.entity, { luck: lootLuck(playerEntity) }); stampWonWeapons(",
+    "new": "if (r.d === 1 && !f.dead && !(roomLootOn() && roomCanonOfFoe(f) != null)) { rollCorpseKit(f.entity, { luck: lootLuck(playerEntity) }); stampWonWeapons(",
     "tests": [
       "test/systems/survival/survtiers3.test.js"
     ]
@@ -569,8 +569,8 @@
   {
     "name": "SURVTIERS3-corpse-food-an-arrival's-body-rolls-none",
     "file": "src/scenes/dungeonContext.js",
-    "old": "if (wire && sf.dead && !f.dead && sf.items == null && !(roomLootOn() && roomCanonOfFoe(f) != null)) { rollCorpseKit(f.entity, { luck: liveStat(playerEntity, 'luck') }); addCorpseFood(f.entity, { luck: liveStat(playerEntity, 'luck') }); stampWonWeapons(",
-    "new": "if (wire && sf.dead && !f.dead && sf.items == null && !(roomLootOn() && roomCanonOfFoe(f) != null)) { rollCorpseKit(f.entity, { luck: liveStat(playerEntity, 'luck') }); stampWonWeapons(",
+    "old": "if (wire && sf.dead && !f.dead && sf.items == null && !(roomLootOn() && roomCanonOfFoe(f) != null)) { rollCorpseKit(f.entity, { luck: lootLuck(playerEntity) }); addCorpseFood(f.entity, { luck: lootLuck(playerEntity) }); stampWonWeapons(",
+    "new": "if (wire && sf.dead && !f.dead && sf.items == null && !(roomLootOn() && roomCanonOfFoe(f) != null)) { rollCorpseKit(f.entity, { luck: lootLuck(playerEntity) }); stampWonWeapons(",
     "tests": [
       "test/systems/survival/survtiers3.test.js"
     ]

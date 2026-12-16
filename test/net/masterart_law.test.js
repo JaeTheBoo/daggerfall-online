@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 
 import {
-  MASTER_RANK, MASTER_LINES, MASTER_PROCS_MAX, MASTER_KINDS, MASTER_CATALYSTS, MASTER_EVERY_ORIGIN, masterRecipe, masterOptions, masterLineOf, masterChoiceRefusal,
+  MASTER_RANK, MASTER_LINES, MASTER_PROCS_MAX, MASTER_KINDS, MASTER_CATALYSTS, masterRecipe, masterOptions, masterLineOf, masterChoiceRefusal,
   masterBand, rollMasterLines, isMasterWork, masterSignature, masterGroupOf, masterTrackOf, masterDayOf,
   masterRecordLines, masterRecordLinesValid, masterLinesOfRecord, masterKeyOf,
 } from '../../src/net/masterLaw.js';
@@ -94,12 +94,12 @@ test('MASTER-ART THE ROLL: each line in its Legendary band off the seed, in the 
   assert.equal(masterDayOf(86_400 * 3 + 5), 3);
 });
 
-test('MASTER-ART THE CATALYSTS ARE ONE TABLE, three pursuits: Logging\'s rarest find (Heartwood, on witnessed ground alone), the sea\'s own (a Pearl, a haul at sea alone) and Enchanting\'s Arcane Essence - each a registered material, a later one a row; the Pearl alone takes a unit of any origin, gold\'s and loose first (mutants: a row\'s count moved; the Pearl found ashore; the Pearl counted alone; own spent first)', () => {
+test('MASTER-ART THE CATALYSTS ARE ONE TABLE, three pursuits: Logging\'s rarest find (Heartwood, on witnessed ground alone), the sea\'s own (a Pearl, a haul at sea alone) and Enchanting\'s Arcane Essence - each a registered material, a later one a row; each takes a unit of any origin, as the goods do (mutants: a row\'s count moved; the Pearl found ashore; a catalyst given origins of its own)', () => {
   assert.deepEqual(MASTER_CATALYSTS.map((c) => ({ ...c })), [
-    { key: HEARTWOOD.key, n: 2, pursuit: 'gathering' }, { key: PEARL.key, n: 3, pursuit: 'sea', every: true }, { key: ARCANE_ESSENCE.key, n: 10, pursuit: 'enchanting' },
+    { key: HEARTWOOD.key, n: 2, pursuit: 'gathering' }, { key: PEARL.key, n: 3, pursuit: 'sea' }, { key: ARCANE_ESSENCE.key, n: 10, pursuit: 'enchanting' },
   ]);
   assert.equal(new Set(MASTER_CATALYSTS.map((c) => c.pursuit)).size, MASTER_CATALYSTS.length, 'every catalyst its own pursuit');
-  assert.deepEqual([...MASTER_EVERY_ORIGIN], ['gold', 'loose', 'bought', 'own'], 'the units that serve little else first, own last');
+  assert.equal(MASTER_CATALYSTS.some((c) => Object.keys(c).some((k) => !['key', 'n', 'pursuit'].includes(k))), false, 'no catalyst its own origins: each spent as goods are');
   for (const c of MASTER_CATALYSTS) assert.ok(minedMaterial(c.key), c.key);
   const always = () => 0;
   assert.equal(haulFinds({ sea: false, confirmed: true }, always).pearl, null, 'no Pearl from a river or a lake');

@@ -55,7 +55,7 @@ test('SET2 the blow\'s word: a foe whose AI has not detected me is unaware - nev
   assert.match(af, /calculateAttackDamage\(playerEntity, foe\.entity, \{[\s\S]*?unaware: foeUnaware\(foe\),[\s\S]*?\}\);/, 'the shaft\'s word');
   const f = strip(read('src/combat/formulas.js'));
   // PIN MOVED (TWO-HANDS AUDIT 2, bible/05-Combat/Two-Hands.md): and, after it, the off hand's share (`blowShare`)
-  assert.match(f, /core\(attacker, target, \{ weapon, wraps, damageMod, toHitMod, backstabChance, weaponAnimTime, rolls, dfRand, onMonsterHit, onInflictPoison, say, playerReflexes, notes, onStruck: \(part\) => \(struckPart = part\), unaware, blowShare \}\)/, 'a replacement core is handed the word');
+  assert.match(f, /core\(attacker, target, \{ weapon, wraps, damageMod, toHitMod, backstabSkill, weaponAnimTime, rolls, dfRand, onMonsterHit, onInflictPoison, say, playerReflexes, notes, onStruck: \(part\) => \(struckPart = part\), unaware, blowShare \}\)/, 'a replacement core is handed the word');
 });
 
 test('SET2 AUDIT SET M2: the strike tail - every named strike listener told MY attack\'s FINAL damage at a foe, with the weapon, after either core (a replaced core\'s number too); never a miss, a blow at a player, a peer\'s blow resolved here, or a foe\'s; a listener that throws is skipped (mutants: the strike listeners never told; a miss told; a blow at a player told; a peer\'s blow told; a foe\'s blow told)', () => {
@@ -133,8 +133,8 @@ test('SET2 the damage door: a registered modifier over the damage before the shi
     assert.equal(p.health, 40, 'halved');
     assert.deepEqual(told.splice(0), [{ dmg: 10, before: 50, after: 40 }]);
     assert.equal(playerDamageMods(p, 8), 4, 'the modifiers in order, a thrower skipped');
-    // the shield pool takes the (halved) blow whole: nothing landed, nobody told
-    const s = me(); s.activeEffects.push({ kind: 'shield', shieldRemaining: 100, startingShield: 100, roundsRemaining: 5 });
+    // a whole-rule shield pool takes the (halved) blow whole: nothing landed, nobody told
+    const s = me(); s.activeEffects.push({ kind: 'shield', shieldRemaining: 100, startingShield: 100, roundsRemaining: 5, shieldShare: 100, shieldCap: null });
     hurtPlayer(s, 20);
     assert.equal(s.health, 50);
     assert.equal(s.activeEffects[0].shieldRemaining, 90, 'the shield took the HALVED blow - the modifier stood before it');

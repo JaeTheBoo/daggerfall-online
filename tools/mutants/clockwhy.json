@@ -1,0 +1,79 @@
+[
+  {
+    "name": "CLOCKWHY-a-silent-page-never-named",
+    "file": "game-server/src/ledClockWhy.js",
+    "old": "if (foe.ledAt == null || nowMs - foe.ledAt > LED_REPORT_QUIET_MS) return",
+    "new": "if (false) return",
+    "tests": ["test/server/gameserver_field.test.js"]
+  },
+  {
+    "name": "CLOCKWHY-a-reporting-page-called-silent",
+    "file": "game-server/src/ledClockWhy.js",
+    "old": "nowMs - foe.ledAt > LED_REPORT_QUIET_MS",
+    "new": "nowMs - foe.ledAt >= 0",
+    "tests": ["test/server/gameserver_field.test.js"]
+  },
+  {
+    "name": "CLOCKWHY-the-page-swing-never-named",
+    "file": "game-server/src/ledClockWhy.js",
+    "old": "  if (lastSwingMs > lastBlowMs) return { cause: 'swing', with: null };\n",
+    "new": "",
+    "tests": ["test/server/gameserver_field.test.js"]
+  },
+  {
+    "name": "CLOCKWHY-the-blow-named-without-its-source",
+    "file": "game-server/src/ledClockWhy.js",
+    "old": "const blow = sourceOf(foe.byHow, foe.bySource);",
+    "new": "const blow = sourceOf(foe.byHow, null);",
+    "tests": ["test/server/gameserver_field.test.js"]
+  },
+  {
+    "name": "CLOCKWHY-the-source-not-kept-on-the-foe",
+    "file": "game-server/src/foes.js",
+    "old": "      f.bySource = source;\n",
+    "new": "",
+    "tests": ["test/server/gameserver_field.test.js"]
+  },
+  {
+    "name": "CLOCKWHY-the-finding-read-after-the-mark",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  const finding = clockFinding(f, seat, m.pos, { found, nowMs, waitMs: wait });\n  f.ledSwungMs = nowMs;\n",
+    "new": "  f.ledSwungMs = nowMs;\n  const finding = clockFinding(f, seat, m.pos, { found, nowMs, waitMs: wait });\n",
+    "tests": ["test/server/gameserver_field.test.js"]
+  },
+  {
+    "name": "CLOCKWHY-nothing-held-on-the-foe",
+    "file": "game-server/src/ledClockWhy.js",
+    "old": "(foe.entity.activeEffects ?? [])",
+    "new": "([])",
+    "tests": ["test/server/gameserver_field.test.js"]
+  },
+  {
+    "name": "CLOCKWHY-only-the-first-counted",
+    "file": "game-server/src/ledClockWhy.js",
+    "old": "  tally.count++;\n",
+    "new": "  tally.count = 1;\n",
+    "tests": ["test/server/gameserver_field.test.js"]
+  },
+  {
+    "name": "CLOCKWHY-causes-in-the-order-met",
+    "file": "game-server/src/ledClockWhy.js",
+    "old": ".sort(([, a], [, b]) => b - a)",
+    "new": ".sort(() => 0)",
+    "tests": ["test/server/gameserver_field.test.js"]
+  },
+  {
+    "name": "CLOCKWHY-swung-and-counted-said-alike",
+    "file": "game-server/src/ledClockWhy.js",
+    "old": "mode === 'server' ? 'swung' : 'would have swung'",
+    "new": "'would have swung'",
+    "tests": ["test/server/gameserver_field.test.js"]
+  },
+  {
+    "name": "CLOCKWHY-the-leave-line-says-nothing",
+    "file": "game-server/src/foes.js",
+    "old": "${unaskedSummary(this.ledUnasked, seat, this.heldSwings)}",
+    "new": "",
+    "tests": ["test/server/gameserver_field.test.js"]
+  }
+]

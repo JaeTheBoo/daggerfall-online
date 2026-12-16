@@ -2,7 +2,8 @@
 
 The staff page is the root of a site of its own, `staff.beta.daggerfalljs.dev` on the beta (`staff/index.html`,
 `staff/app/`). It reads the account service the game's page reads, with a staff session its own Discord sign-in
-opens. It has nine tabs: Metrics, Events, Characters, Reports, Settlements, Create Item, Audit log, Bestiary and Settings. It
+opens. It has ten tabs: Metrics, Events, Characters, Reports, Settlements, Create Item, Audit log, Bestiary, Gathering
+and Settings. It
 is staff work: no player patch notes describe it. The service's side of the metrics is `Staff-Metrics-Service.md`.
 A toast (`staff/app/toast.js`) says each act done, and stays up when the member changes tabs.
 
@@ -11,7 +12,17 @@ A toast (`staff/app/toast.js`) says each act done, and stays up when the member 
 **Who gets in.** With no staff session in the tab, the page shows one line and Sign in with Discord (below). Signed
 in, it asks `/v1/staff/me` who the member is now, and shows only the tabs their grants name (Staff positions,
 below). An Admin (on the beta, the Discord role Project Lead or Lead Developer) gets every tab. A member who holds
-Metrics also asks `GET /v1/metrics/now`. A service that keeps no metrics leaves the other tabs.
+Metrics also asks `GET /v1/metrics/now`. A service that keeps no metrics (`STAFF_METRICS` off) answers it 404. The
+Metrics tab then stays, says the setting is off, and, to a member who holds Settings, where to turn it on
+(`staff/app/metricsOff.js`). The page opens on the next tab.
+
+**Cards fold.** Every card folds: the chevron at the head of its header, or its title, hides the rest of the card
+(`staff/app/folds.js`). The page adds the chevron as each card appears, so no tab builds its own. This browser keeps
+the folded cards' titles, their counts taken out, under `dfo-staff-folded`.
+
+**Hints.** An action button names what it does with `h()`'s `hint` (`dom.js`), which a screen reader also reads.
+One floating line shows it while the pointer rests on the button or the keyboard is on it, until a press or Escape
+(`staff/app/hints.js`). A native title would wait a second and show nothing to the keyboard.
 
 **The Metrics tab's tiles.** Each tile reads the newest settled minute (`staff/app/metricsTab.js`, `model.js`).
 
@@ -28,13 +39,14 @@ Metrics also asks `GET /v1/metrics/now`. A service that keeps no metrics leaves 
 character's home has one every minute or few. So a homes' batch older than `PLAYERS_FRESH_MS` (5 minutes) means no
 one is on, and the tile shows 0. Homes that never sent show `-`.
 
-**The map** (`staff/app/mapView.js`) draws Tamriel as the player's game draws it, on the Metrics and Events tabs
-alike. Past the Bay it draws the lore land the game ships (`src/world/tamriel/loreLandData.js`), loaded as a chunk of
+**The map** (`staff/app/mapView.js`) draws Tamriel as the player's game draws it, on the Metrics, Events and Gathering
+tabs alike. Past the Bay it draws the lore land the game ships (`src/world/tamriel/loreLandData.js`), loaded as a chunk of
 its own, with no Bay seamed in (`continent.js`, `loreTrace.js` `loreTraceAlone`). So it needs none of the player's
 files for it. It draws the coast, the province borders and the names with the held map's own functions
 (`src/ui/tamrielTracedLines.js`). Inside the Bay it reads `WOODS.WLD`, `CLIMATE.PAK` and `POLITIC.PAK` (`bayLand.js`):
-the game's water rule, and each region's dashed border and name. Until each part loads, it draws the authored shape,
-and the map says it is a sketch.
+the game's water rule, each region's dashed border and name, and each land pixel's region, read once a page load for
+every map. Until each part loads, it draws the authored shape, and the map says it is a sketch. A tab may lay its own
+pictures over the land.
 
 **The game's files on the staff site.** The game's own store in a browser is its site's alone, so the top bar offers
 Set ARENA2 folder, and the map Choose ARENA2 folder (`arena2Pick.js`). The Bay's four files the page reads are kept in
@@ -43,22 +55,29 @@ them. It reads the game's store first, then that one. Dots and rooms stand under
 (`worldFrame.js` `SERVERS_FIT`). The region a POLITIC.PAK value names is `src/formats/politicRegion.js`, held to
 `MapsFile.getRegionIndexAt` by a test, because the relay bundles `mapsFile.js`.
 
-**The Characters tab** (`staff/app/charactersTab.js`, its models in `actionsModel.js`) lists the characters in play now,
-and every other one behind its toggle, with a search by character or account name. Above the list stand the
-member's watchlist and the struck and banned accounts (below). A character's page reads, in this order:
+**The Characters tab** (`staff/app/charactersTab.js`, its models in `actionsModel.js`) shows World chat at the top. Under
+it is the list of the characters in play now, and every other one behind its toggle, with a search by character or
+account name. Its header says how many are in play. Below the list stand the member's watchlist and the struck and
+banned accounts (below). A character's page reads, in this order:
 
 | Part | Route | What it holds |
 |---|---|---|
 | Direct chat | `/v1/staff/chat` and the thread's doors | while the player is online: lines only they read |
 | Record | `/v1/staff/character` | owner, last online, playing, place, levels, class and race, gold, wealth, renown, the account's silver, strikes, standing, trade hold |
 | Trends | `/v1/staff/character/trends` | gold and level by hour (the character's), renown by hour and silver by day (the account's), up to 30 days |
-| Actions | the panel's own routes | Ban, Mute, Freeze and their lifts, Message, Sign out, Trade hold and its lift, Remove gold and silver, Rename, Transfer, Watch |
+| Actions | the panel's own routes | Ban, Mute, Freeze and their lifts, Message, Sign out, Trade hold and its lift, Remove gold and silver, Give Aurum, Rename, Transfer, Watch |
 | Staff notes | `/v1/staff/notes`, `notes/add` | the account's staff notes, and Add |
 | Items | `/v1/staff/character/items` | every piece in every list, named, with its hover card, and the pieces on hold |
 
 The list is `/v1/staff/characters { inactive?, q?, from? }`, 50 a page, on migration 0228's two indexes: the seated by
-their seat, the rest by their last save. Silver is the account's Marks, so its graph and its removal are the account's. Each card, fact and act above stands
-only where the member's grants name it, and the page never asks a door they lack.
+their seat, the rest by their last save. Its `inPlay` counts every character in play, whatever the page lists. Silver is
+the account's Marks, so its graph and its removal are the account's. Each card, fact and act above stands only where
+the member's grants name it, and the page never asks a door they lack.
+
+**The list stays current.** While the list is shown, the page reads its first page again every `CHARACTERS_POLL_MS`
+(15 s), as a poll, with the search last sent. It draws the list again only when it changed, so players appear and go
+as they sign in and out. Once More has added pages, a read changes only the count, so the member keeps their place.
+Back to characters reads the list at once.
 
 **Hold, Release and Revoke** are Remove's own walk (`staffRealm.js`). Hold takes the piece out of the save, so it is
 unequipped, and keeps it until Release (`HOLD_KEPT_UNTIL`, which no sweep reaches). Release puts it back unequipped,
@@ -77,11 +96,16 @@ character in play sends its player to the title screen at once, so their game ho
 
 **The chat box** (`staff/app/chatBox.js`, `chatModel.js`) sits at the top of both of the tab's views. It reads World
 chat's recent lines every `CHAT_POLL_MS` (6 s) through `/v1/staff/chat/world`, sent as a poll so it never keeps an idle
-session alive. Send in red, or Enter, first shows the line as everyone will read it; a second press says it through
-`/v1/staff/chat/red` to everyone online, red and with no name, as the game's own /red does. Both doors are an
-Admin's, asked in the route (`server-account/src/staffChat.js`), or a position's whose grants name them. Without
-`red-line` the box reads World chat only. A line too long is refused, never cut. Only World chat shows:
-every other channel is a room the hub never hears.
+session alive. Send in red, or Enter, first shows the line as everyone will read it. A second press, Enter included,
+says it through `/v1/staff/chat/red` to everyone online, red and with no name, as the game's own /red does. Escape,
+or a change to the words, takes the question back (`redPress`). Both doors are an Admin's, asked in the route
+(`server-account/src/staffChat.js`), or a position's whose grants name them. Without `red-line` the box reads World
+chat only. A line too long is refused, never cut. Only World chat shows: every other channel is a room the hub never
+hears.
+
+**The chat keeps its place.** A box moved in the page loses its scroll, and the tab moves this one at every change of
+view. So the box keeps how far above the newest line its reader stands, and puts them back after each move, and when
+it is shown again after a fold or another tab. A reader at the newest line follows the new lines.
 
 **A red line's audit row**, its words included, is written before it goes out, and the same statement keeps the
 `STAFF_RED_GAP_S` (5 s) gap, so two lines sent at once cannot both pass. A line the relay did not take gets a second
@@ -131,6 +155,16 @@ offer, and goods at a trader in its homes. The service refuses a guest or banned
 account, a dead character, one of a family line, one never saved, a union with the new account, and a customs
 character the new account already holds. A test holds every migration's tables to the two lists.
 
+**Give Aurum** (`/v1/staff/aurum/give`, `staffAurum.js`) adds Aurum to the account of the character shown. Staff give
+an amount, and the door first answers a preview without changing anything: the account, the amount, and the balance
+before and after. The page shows these with a warning that Aurum buys at once and the page cannot take it back.
+Confirm sends `confirm: true`, a note and a one-time click id.
+
+**A gift is one ledger line.** It is one Aurum ledger line of kind `staff`, ref `<member>:<click>` (`Aurum.md`),
+written in one batch with its audit row, so a press sent twice gives once. The service refuses a guest account, an
+amount that is not a whole number of 1 or more, and one past `AURUM_GIVE_MOST` (50,000) or past the most a balance
+holds (`AURUM_MAX`). Only an Admin holds its grant, `give-aurum`.
+
 ## The Reports tab
 
 `staff/app/reportsTab.js`, `reportsModel.js`. The open chat cases from `/v1/staff/cases`, most urgent first or newest
@@ -179,6 +213,11 @@ attacks, armour, resistances and spells in a place, with an elite's, a champion'
 stand the bestiary by group, a sortable table of every enemy, and how the place and Luck change the drop. Its grant,
 `bestiary`, is an Admin's until a position names it.
 
+**Quality as level and Luck change.** Loot also shows the chosen enemy's Magic or better, Rare or better and
+Legendary chances across Luck, and, for a foe whose level is the player's, across the player's level
+(`bestiaryModel.js` `qualityAcross`). The member's own Luck and level stand in each table, marked. Any other foe has
+a level of its own, so the player's level does not move its rates, and the panel says so.
+
 **Where the numbers come from.** `npm run bestiary:build` (`tools/bestiary/buildBestiary.mjs`, with `ARENA2_PATH`)
 rolls every enemy through the game's own loot code many thousand times: in each place, at every ten Luck, at a dozen
 levels for a foe whose level is the player's, and at each Renown stage. It reads each foe's stats off a foe built as
@@ -196,6 +235,68 @@ orders are the game's (`mobileUnit.js` `stateAnims`). Elite foe draws the look t
 
 **On a developer's machine.** `npm run bestiary` (`tools/bestiary/bestiaryPage.mjs`) serves the same view with no
 sign-in, on the build's file, with the sprites read straight from `ARENA2_PATH`.
+
+## The Gathering tab
+
+`staff/app/gatherTablesTab.js`, its view models in `gatherTablesModel.js`. The regional tables say where the rare
+ores, woods and home herbs grow, and how often (`Professions-Arc.md`). The tab shows the version in force
+and the one that waits, an edit, what the edit changes, and the change log. Its grant, `gather-tables`, is an Admin's
+until a position names it.
+
+**The world map**, under In force, is the page's map with a region's tables beside it (`gatherMap.js`). A click on a
+region, or a pick from the list, lights the region and its name and lists its ores, trees and herbs in three tables:
+each resource's tier, spawn chance as a percent and as one in N, climates, and Main source, highest tier first. On the
+Bay a click reads the Bay's own regions from POLITIC.PAK, so it needs the ARENA2 folder; past the Bay each province is
+one region, read as the world's grid reads it (`regionMap.js`). The tables are the version in force: the newest saved,
+the code's own, or an older version from the version door. A switch shows the edit, which follows each change. Under
+each kind's table come its common draws.
+
+**Common draws** are what a node takes where it draws none of its region's own resources: its climate's common ores,
+trees and herbs (`src/net/commonNodes.js`, drawn by `commonDraws.js`), as the version in force holds them. The world
+map lists them for the region's climates, each with its tier and its share on each climate. Gold is one, on the Mountain, the Rainforest and the
+deserts. A Bay region's climates are read from CLIMATE.PAK over its land, so they need the ARENA2 folder. A province's
+are its own zones' (`tamrielBiomes.js`); near a border a neighbour's zone reaches a little way in, on a climate the
+list leaves out. A share holds on ground the game server read; elsewhere a vein stops at Silver and a tree at tier 2.
+A herb's share counts every herb as in season.
+
+**An edit** starts from the newest saved version the code takes, else from the code's own tables. Reset from Code,
+or Edit from this on a version in the log, starts it again. It holds the Surveyor's raise and a section for each
+region, which opens to list what the region holds: its ores, trees and herbs. Each has its spawn chance as a percent,
+a box for each climate it grows on, and Take out. An ore at its tier's full chance or more is marked Main source. A
+select adds what the region does not hold yet, at 0% on no climate. A region past the Bay says so. Save opens when
+the edit is whole, changes something and has a note.
+
+**Common tables**, a card under the edit (`gatherCommonEdit.js`), edits each climate's common ores, trees and
+herbs. Each entry has its tier, a weight, its share of its kind on that climate, and Take out. The weight multiplies
+the entry's part of its tier's weight, from above 0 to 100: Gold at 0.5 draws half as often as another tier 4 ore. A
+herb grows at tier 1 or 2. A select adds a raw ore or log of tier 1 to 4, or any plant. A table keeps one entry at
+least, and a kind keeps the climates the code's own tables hold. Where a forest holds no tier 1 wood, Pine stands in
+40% of its trees first, and the section says so. A version saved with no common tables draws by the code's own.
+
+**Every climate**, a panel at the top of the card (`gatherCommonAcrossModel.js`), edits one entry in every climate's
+table of its kind at once, as Every region does for a region's resources. Its select names each ore, tree and herb
+and how many climates hold it; a line gives its weights there and a herb's tiers. Each climate that holds it is a
+bubble whose hint names its weight and share there. Set where held puts one weight in each, and Scale multiplies each
+weight, refusing a result past 100. Set tier where held moves a herb. Add where missing gives every other climate with
+a table of its kind the entry, at the panel's weight. Take out everywhere keeps it where it is a table's only entry,
+and says where.
+
+**Every region**, a panel above the sections, edits one resource in all regions at once. Its select names each
+resource and how many regions hold it; a line gives its chances there and the climates they share. Under it, each
+region that holds it is a bubble, drawn from the edit as it stands, whose hint names its climates and chance there.
+Set where held puts one chance in each region that holds it. Scale multiplies each of those chances, so a main source
+stays above a lesser one; it refuses a result past 100%. Set climates where held puts the ticked climates in each. Add
+where missing gives every other region the resource at the panel's chance and climates. Take out everywhere removes
+it. Each changes only the edit: the status says how many regions moved, and nothing is kept until Save.
+
+**The doors** (`server-account/src/staffGatherTables.js`). The read, `/v1/staff/gather-tables`, answers the change log
+with who saved each version, the version the game draws by now, the code's own tables and what the tables may name:
+each material and plant the bounds take (`regionalNodes.js` `regionalTablesOf`), found by asking them, and each tier's
+chance at a main source. It lists what a common table may hold, found the same way, and each province's climates. A save needs a
+note of at most 200 characters and tables inside the bounds, and is refused where the newest version holds them
+already. Its body may be up to 512 KiB, where other staff doors keep 4 KiB. It is the next version, in
+force at the first half hour 5 minutes or more after it, and writes a `gather-tables-save` row in the audit log.
+`/v1/staff/gather-tables/version` answers one version's tables as the code reads them.
 
 ## The staff site's sign-in
 
@@ -218,6 +319,9 @@ account and a Discord account no game account stands behind get `staff-login`: t
 through. Every staff door asks Discord again once its word is 15 minutes old (`STAFF_DISCORD_FRESH_S`), and so does
 the game for an account with a staff power.
 
+**In the game.** A staff power holds there only in a game session a Discord sign-in opened, never one a password or
+recovery code opened (`Accounts-And-Cloud-Saves-Arc.md`, A staff power needs a Discord session).
+
 **Each act asks Discord.** An act runs on Discord's word on the role at most a minute old (`staff.js` `staffActs`,
 `STAFF_ACT_FRESH_S`): any door `STAFF_READ_ROUTES` does not name, and a preview only once it is confirmed. A minute,
 because Discord stops answering a member's roles for a while when asked a few times in a few seconds. A role gone
@@ -238,6 +342,19 @@ is no Admin and holds no position, and any session on a `game-door:` key row.
 it. A request the service answers `staff-session` forgets it, and the page asks the member to sign in again. Sign out
 of staff ends the session at the service.
 
+**Signing in again without leaving** (`staff/app/signInAgain.js`). The door tells the page when the session lapses
+(`onLapse`): an answer of `staff-session` or `discord-again` (`LAPSE_ERRORS`), or a session past its 8 hours, at a
+request or at the renewal. Signing out on purpose is no lapse. A red bar then stands at the top of the page, and its
+Refresh opens Discord's sign-in in a small window (`begin` with `goTo`). The tab keeps the state and verifier, as
+for a sign-in in the page. The Metrics read takes `discord-again` as a sign-in too (`data.js` `gateOf`).
+
+**The window hands its pass back.** Discord sends the window to the staff page with its pass. That window began no
+sign-in of its own (`pendingFor`), so it posts the pass on the `dfo-staff-sign-in` channel, which only this site's
+tabs hear (`handBack`). The tab that began the sign-in says it took it (`hearBack`), trades it for a new session and
+puts the bar away. Each tab that had given way to a sign-in line is made again, and the one shown reads again. The
+page keeps its place and every word typed in it. With no taker within `HAND_BACK_WAIT_MS` (1.5 s), the window
+finishes the sign-in itself, as a sign-in in the page does. A browser that blocks the window is told to allow it.
+
 ## Staff positions
 
 **What a position is.** A Discord role the config names as one (`DISCORD_STAFF_ROLES`, `position:roleId` pairs). It
@@ -249,7 +366,7 @@ that gets in (`DISCORD_LOGIN_ROLES`).
 
 | Position | Its grants |
 |---|---|
-| Manager, Developer | Metrics, Events, Reports, Settlements, and the whole Characters tab but Transfer |
+| Manager, Developer | Metrics, Events, Reports, Settlements, and the whole Characters tab but Transfer and Give Aurum |
 | Moderator | Metrics; World chat (read), Watchlist, Struck, Banned, the list; a character's basic record and staff notes; Mute, Ban, Rename, Freeze, Sign out |
 | Event Team | Metrics, Events; the Moderator's Characters cards and facts; Sign out |
 
@@ -396,14 +513,19 @@ A relay that knows no such order answers 403, which the page shows as a relay a 
 `settingsdoor.test.js` the door's key, files, restarts and look, `restartsettings_law.test.js` each restart setting's
 values against its server's reader, and `shownsettings.test.js` that every name is listed. `staffdiscorddoor.test.js` holds the sign-in, and
 `staffstruck.test.js` the struck list. `staffcharacters.test.js` holds the Characters routes,
-Hold, Release and Revoke, and the gold and silver acts. `staffcharacters_page.test.js` holds the tab's view models,
+Hold, Release and Revoke, and the gold and silver acts, and `staffaurum.test.js` Give Aurum. `staffcharacters_page.test.js` holds the tab's view models,
 its door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`
 holds the map's reads, its lines and its names, and `arena2pick.test.js` the chosen files. The mutant records are
 `tools/mutants/staff-discord-door.json` and
-`tools/mutants/staff-characters.json` and `tools/mutants/staff-settings.json`.
+`tools/mutants/staff-characters.json`, `tools/mutants/staff-settings.json` and `tools/mutants/staff-sign-in-again.json`.
 
 `staffpositions.test.js` holds the positions: their table, the door, the grant gate, the cut record and a role
 taken away, and `staffpositions_page.test.js` the page's side. `staffportal.test.js` holds the per-act Discord check,
 the audit log's Admin door, the town naming and the Settlements doors; `boardplace_client.test.js` the game's naming and the pink staff line. The page's tabs are held by
 `staffmoderation_page.test.js`, `staffreports_page.test.js`, `staffaudit_page.test.js`,
-`staffsettlements_page.test.js` and `staffitem_page.test.js`.
+`staffsettlements_page.test.js` and `staffitem_page.test.js`. `staffcards_page.test.js` holds the folds, where a hint stands and
+the Metrics tab with no metrics; `staffchat_page.test.js` the chat box's Enter and kept place; `staffsignin_page.test.js`
+signing in again without leaving the page.
+
+`staffgathertables.test.js` holds the Gathering doors, and `staffgathertables_page.test.js` the tab's view models
+and made-up answers. Their mutant record is `tools/mutants/staffGatherTables.json`.

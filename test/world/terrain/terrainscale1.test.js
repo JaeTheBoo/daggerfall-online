@@ -29,6 +29,7 @@ import { makeAnchor } from '../../../src/systems/teleportAnchor.js';
 import { hostText } from '../../hostText.mjs';   // HOST-SPLIT 2: the world host whole
 import { recordFrame } from '../../../src/scenes/groundFrameHost.js';   // BAY-LEFT-GROUND (D5): the frame's law, its own export
 import { createSwapBehind } from '../../../src/scenes/swapBehind.js';
+import { createLandFirst } from '../../../src/scenes/landFirst.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const rd = (p) => hostText(p);
@@ -225,7 +226,7 @@ function pump({ publish = false, behind = false } = {}) {
     state: { current: { x: 0, y: 0 } }, walkMode: () => false, playerSpawned: () => false, seasonHold: () => {} });
   if (behind) { built.set('1,1', { px: 1, py: 1, view: 'old' }); swap.mark(1, 1); }
   const hums = [], handed = [];
-  const env = { built, renderer, collider, buildingDoors, doorGeneration: 0, hums, swap,
+  const env = { built, renderer, collider, buildingDoors, doorGeneration: 0, hums, swap, createLandFirst,
     trees: { releasedBuild: (m) => handed.push(m) },   // LPT1 / BANTHA1: the far pictures' handles the build took, the trees' host's to give back (scenes/treesHost.js)
     // DW-D: DeepWaterRuntime's location-load count rides a location's build - none here
     locationIndex: new Map(), spawnedDungeonAt: () => null, _locationToBuild: () => null, dwLocationLoadBegan: () => {}, dwLocationLoadEnded: () => {} };   // AUDIT OW5b D2: the build's one ask

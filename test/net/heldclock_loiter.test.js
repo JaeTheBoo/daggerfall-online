@@ -1,32 +1,26 @@
-// A loiter on the home's held clock (src/net/realm/heldClock.js): its hours pass for a raise's wait and a training
-// session's, and the night's wait, which is live time, is not touched. A loiter told sooner than
+// A loiter on the home's held clock (src/net/realm/heldClock.js): its hours pass for a training session's wait, and
+// the night's wait, which is live time, is not touched. A loiter told sooner than
 // one of its hours could have run on a page is not open. The mark it leaves rides the clock's shape.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  newHeld, heldOf, heldTicked, heldNight, heldTrained, heldRaised, heldGateOpen, heldWaits, heldLoitered, loiterHeldOpen, loiterFrameOk,
+  newHeld, heldOf, heldTicked, heldNight, heldTrained, heldGateOpen, heldWaits, heldLoitered, loiterHeldOpen, loiterFrameOk,
   HELD_LOITER_HOURS_MOST, HELD_LOITER_SECONDS_PER_HOUR, HELD_TRAIN_MINUTES, HELD_SESSION_MINUTES,
 } from '../../src/net/realm/heldClock.js';
 import { LOITER_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
 
-test('held loiter: the hours open a raise and a session, and never a night', () => {
+test('held loiter: the hours open a session, and never a night', () => {
   let held = heldTicked(newHeld(), 100);
   held = heldNight(held);
-  held = heldRaised(held);
   held = heldTrained(held);
-  assert.deepEqual([heldGateOpen(held, 'raise'), heldGateOpen(held, 'train'), heldGateOpen(held, 'lesson')], [false, false, false]);
+  assert.deepEqual([heldGateOpen(held, 'train'), heldGateOpen(held, 'lesson')], [false, false]);
   const waits = heldWaits(held);
   const nine = heldLoitered(heldLoitered(heldLoitered(held, 3), 3), 3);
   assert.equal(nine.minutes - held.minutes, 540);
   assert.equal(nine.minutes - /** @type {number} */ (nine.train), HELD_SESSION_MINUTES + 540);
   assert.ok(HELD_SESSION_MINUTES + 540 >= HELD_TRAIN_MINUTES, 'three hours of the session and nine loitered are the twelve (guard)');
-  assert.deepEqual([heldGateOpen(nine, 'train'), heldGateOpen(nine, 'lesson'), heldGateOpen(nine, 'raise')], [true, true, true]);
-  assert.deepEqual([heldWaits(nine).raise, heldWaits(nine).night, heldWaits(nine).train], [0, waits.night, 0], 'the night waits as it did');
-  // six hours are not more than six: the raise opens past them, as it does on live time
-  const raised = heldRaised(heldTicked(newHeld(), 100));
-  const six = heldLoitered(heldLoitered(raised, 3), 3);
-  assert.deepEqual([heldGateOpen(raised, 'raise'), heldGateOpen(six, 'raise'), heldGateOpen(heldLoitered(six, 1), 'raise')], [false, false, true]);
-  assert.ok(heldWaits(six).raise > 0 && heldWaits(six).raise < heldWaits(raised).raise, 'and each loitered hour shortens its wait');
+  assert.deepEqual([heldGateOpen(nine, 'train'), heldGateOpen(nine, 'lesson')], [true, true]);
+  assert.deepEqual([heldWaits(nine).night, heldWaits(nine).train], [waits.night, 0], 'the night waits as it did');
   assert.equal(nine.night, held.night);
   assert.equal(nine.lo, held.seconds, 'the live second it was taken at');
   assert.deepEqual(heldOf(JSON.parse(JSON.stringify(nine))), nine, 'the mark rides the clock');

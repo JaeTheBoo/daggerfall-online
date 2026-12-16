@@ -15,15 +15,25 @@
 set -eu
 D="$(cd "$(dirname "$0")" && pwd)"
 DFU_PATH="${DFU_PATH:-$D/dfu}"
+# The DFU commit the patches below apply to. A newer DFU is taken on purpose:
+# change this, run the script, and re-derive any patch that fails.
+DFU_COMMIT="${DFU_COMMIT:-3d85a283672a4955e32992097ea7719e896dbadb}"
 
 if [ ! -d "$DFU_PATH/Assets/Scripts/API" ]; then
-  echo "== sparse-cloning Daggerfall Unity (MIT, Interkarma and contributors) =="
-  rm -rf "$DFU_PATH"
-  git clone --filter=blob:none --no-checkout --depth 1 \
-    https://github.com/Interkarma/daggerfall-unity.git "$DFU_PATH"
-  git -C "$DFU_PATH" sparse-checkout init --cone
-  git -C "$DFU_PATH" sparse-checkout set Assets/Scripts
-  git -C "$DFU_PATH" checkout
+  # Only this script's own clone is deleted. A folder DFU_PATH names may hold
+  # anything, so one with files in it stops the script.
+  if [ "$DFU_PATH" = "$D/dfu" ]; then
+    rm -rf "$DFU_PATH"
+  elif [ -n "$(ls -A "$DFU_PATH" 2>/dev/null)" ]; then
+    echo "DFU_PATH=$DFU_PATH has files but no Assets/Scripts/API. Point it at a DFU checkout or a new folder. Nothing was deleted." >&2
+    exit 1
+  fi
+  echo "== sparse-cloning Daggerfall Unity $DFU_COMMIT (MIT, Interkarma and contributors) =="
+  git init -q "$DFU_PATH"
+  git -C "$DFU_PATH" remote add origin https://github.com/Interkarma/daggerfall-unity.git
+  git -C "$DFU_PATH" sparse-checkout set --cone Assets/Scripts
+  git -C "$DFU_PATH" fetch -q --depth 1 --filter=blob:none origin "$DFU_COMMIT"
+  git -C "$DFU_PATH" checkout -q FETCH_HEAD
 fi
 API="$DFU_PATH/Assets/Scripts/API"
 [ -d "$API" ] || { echo "no Assets/Scripts/API under $DFU_PATH" >&2; exit 1; }
@@ -82,7 +92,7 @@ echo "== applying the harness patches =="
 for f in Arch3dFile BlocksFile DFBlock SpellRecord DaggerfallSpellReader FaceUVTool; do
   patch -s -p0 -d "$D/cs/api" -i "$D/patches/$f.cs.patch" -o "$D/cs/api/$f.cs.new" "$D/cs/api/$f.cs" \
     && mv "$D/cs/api/$f.cs.new" "$D/cs/api/$f.cs" \
-    || { echo "patch failed for $f.cs - DFU master has moved; re-derive it" >&2; exit 1; }
+    || { echo "patch failed for $f.cs at DFU $DFU_COMMIT - re-derive it" >&2; exit 1; }
 done
 
 echo "ready: $(ls "$D/cs/api" | wc -l) sources in cs/api"

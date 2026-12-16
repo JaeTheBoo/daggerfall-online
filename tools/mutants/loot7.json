@@ -272,8 +272,8 @@
   {
     "name": "LOOT7-unnamed",
     "file": "src/systems/foeTitle.js",
-    "old": "  const named = typeof c === 'string' && c ? `${c.charAt(0).toUpperCase()}${c.slice(1)} ${base}` : base;",
-    "new": "  const named = base;",
+    "old": "  const named = typeof c === 'string' && c ? `${c.charAt(0).toUpperCase()}${c.slice(1)} ${own}` : own;",
+    "new": "  const named = own;",
     "tests": [
       "test/systems/loot7_champions.test.js"
     ],

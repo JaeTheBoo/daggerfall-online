@@ -3,11 +3,13 @@
 // shelf and a stranger's cupboard hold what the game server rolled, never the page's own roll. The lists of a
 // building are asked for as it is entered, so they stand ready when a shelf is opened; one that has not come yet is
 // handed empty and filled as it comes. Each list is the character's own copy of the place's roll: each open asks
-// again, and what the character took since is out of it at the next open. With no home, or its door off, the page
-// rolls as it always did.
+// again, and what the character took since is out of it at the next open. One that never comes is said to the player.
+// With no home, or its door off, the page rolls as it always did.
 import { printOf, stacks, stackKeyOf, countOf } from '../net/realm/pieceBook.js';
 import { STOCK_ASKS_MAX, STOCK_KINDS, stockSourceOk } from '../net/realm/stockBook.js';
 import { stockOriginOf, stockOriginSet } from './stockOrigin.js';
+import { hudText } from './notify.js';
+import { t } from './textManager.js';
 
 /** How long until a list is asked again when the home has not been told the building yet, or could not answer, and
  *  how often at most. */
@@ -15,16 +17,19 @@ export const STOCK_AGAIN_MS = 500;
 export const STOCK_TRIES = 24;
 /** The least time between two asks for one list that a look at it starts. */
 export const STOCK_FRESH_MS = 3000;
+/** What the player reads when the realm sent no list for a shelf or a cupboard the game holds open. */
+export const STOCK_AWAY_TEXT = 'The realm did not answer. Open it again in a moment.';
+export const stockAwayText = () => t('realm.stock.away', STOCK_AWAY_TEXT);
 
-/** @type {{ session: any, entity: any, off: boolean, later: (fn: () => void, ms: number) => unknown } | null} */
+/** @type {{ session: any, entity: any, off: boolean, later: (fn: () => void, ms: number) => unknown, say: (text: string) => unknown } | null} */
 let home = null;
 /**
  * The building the page stands in: its room's key and its type, and by a source's name the source, the
- * server's list as it last came, the list handed to the game, and whether a newer one came since; and the building
- * itself, whose counter takes the terms the server names.
+ * server's list as it last came, the list handed to the game, and whether a newer one came since; the building
+ * itself, whose counter takes the terms the server names; and whether the player was told a list did not come.
  * @type {{ place: string, type: number, sources: Map<string, any>, lists: Map<string, any[]>,
  *   handed: Map<string, any[]>, newer: Set<string>, asking: Set<string>, askedAt: Map<string, number>,
- *   of: WeakMap<object, string>, building: any } | null}
+ *   of: WeakMap<object, string>, building: any, toldAway: boolean } | null}
  */
 let at = null;
 /** The lists this module handed, the ones still waiting for the server's, and the pieces that came from the server. */
@@ -47,9 +52,13 @@ const copyOf = (/** @type {any} */ it, /** @type {string} */ name) => {
 /** The list a piece of the server's came off (`shelf:1`), or null: the home tells the stock to look there first. */
 export { stockOriginOf };
 
-/** The home's session the lists are asked through, for `entity`, or null for none. @param {any} session @param {any} [entity] @param {{ later?: (fn: () => void, ms: number) => unknown }} [o] */
-export function setStockHome(session, entity = null, { later = waitFor } = {}) {
-  home = session && entity ? { session, entity, off: false, later } : null;
+/**
+ * The home's session the lists are asked through, for `entity`, or null for none. `say` shows the player a line.
+ * @param {any} session @param {any} [entity]
+ * @param {{ later?: (fn: () => void, ms: number) => unknown, say?: (text: string) => unknown }} [o]
+ */
+export function setStockHome(session, entity = null, { later = waitFor, say = hudText } = {}) {
+  home = session && entity ? { session, entity, off: false, later, say } : null;
   at = null;
   finds.clear();
   searching.clear();
@@ -89,6 +98,7 @@ export function stockEnter(place, building = null) {
           askedAt: new Map(),
           of: new WeakMap(),
           building,
+          toldAway: false,
         }
       : null;
 }
@@ -104,7 +114,20 @@ function termsLaid(building, r) {
   building.priceIndex = r.pa;
 }
 
-/** The sources named `names` asked of the home, a frame's worth at a time; one not answered is asked again. */
+/**
+ * Why an answer to a roll holds no lists for the building: the home's refusal, a seat the relay has not moved to yet,
+ * or no answer at all. @param {any} answer @param {string} place
+ */
+function whyNoLists(answer, place) {
+  if (!answer) return 'no answer';
+  if (!answer.ok) return typeof answer.why === 'string' ? answer.why : 'refused';
+  return answer.seat !== place ? 'another seat' : 'no lists';
+}
+
+/**
+ * The sources named `names` asked of the home, a frame's worth at a time. One not answered, or answered with no list,
+ * is asked again, STOCK_TRIES times at most.
+ */
 function ask(/** @type {string[]} */ names, tries = 0) {
   const a = at;
   const h = home;
@@ -116,24 +139,49 @@ function ask(/** @type {string[]} */ names, tries = 0) {
       a.asking.add(n);
       a.askedAt.set(n, Date.now());
     }
-    const again = () => {
-      for (const n of part) a.asking.delete(n);
-      if (tries < STOCK_TRIES) h.later(() => at === a && home === h && ask(part, tries + 1), STOCK_AGAIN_MS);
+    const again = (/** @type {string[]} */ unlisted, /** @type {string} */ why) => {
+      for (const n of unlisted) a.asking.delete(n);
+      if (tries < STOCK_TRIES) h.later(() => at === a && home === h && ask(unlisted, tries + 1), STOCK_AGAIN_MS);
+      else askingEnded(a, h, unlisted, why);
     };
     Promise.resolve(
       h.session.roll(
         part.map((n) => a.sources.get(n)),
         h.entity?.gender === 'female' ? 'female' : 'male',
       ),
-    ).then((r) => {
-      if (at !== a || home !== h) return;
-      if (r?.why === 'off') h.off = true;
-      if (!r?.ok || r.seat !== a.place || !Array.isArray(r.ls)) return again();
-      for (const n of part) a.asking.delete(n);
-      termsLaid(a.building, r);
-      for (const [j, n] of part.entries()) if (Array.isArray(r.ls[j])) came(a, n, r.ls[j]);
-    }, again);
+    ).then(
+      (r) => {
+        if (at !== a || home !== h) return;
+        if (r?.why === 'off') h.off = true;
+        if (!r?.ok || r.seat !== a.place || !Array.isArray(r.ls)) return again(part, whyNoLists(r, a.place));
+        termsLaid(a.building, r);
+        // the stock answers null for a list it could not roll: that one is asked again, the others came
+        const unlisted = part.filter((_, j) => !Array.isArray(r.ls[j]));
+        for (const [j, n] of part.entries()) {
+          if (!Array.isArray(r.ls[j])) continue;
+          a.asking.delete(n);
+          came(a, n, r.ls[j]);
+        }
+        if (unlisted.length) again(unlisted, 'not rolled');
+      },
+      (e) => again(part, String(e?.message ?? 'lost')),
+    );
   }
+}
+
+/**
+ * The asks for `names` ended with no list. A list the game holds still waits empty, so the player is told, once a
+ * building, as an unanswered search is, and the console says why. A list asked ahead of any open is asked again at it.
+ * @param {NonNullable<typeof at>} a @param {NonNullable<typeof home>} h @param {string[]} names @param {string} why
+ */
+function askingEnded(a, h, names, why) {
+  if (at !== a || home !== h || h.off) return;
+  const held = names.filter((n) => waiting.has(/** @type {any[]} */ (a.handed.get(n))));
+  if (!held.length) return;
+  console.warn(`[stock] no list for ${held.join(', ')} at ${a.place} after ${STOCK_TRIES + 1} asks: ${why}`);
+  if (a.toldAway) return;
+  a.toldAway = true;
+  h.say(stockAwayText());
 }
 
 /** The server's list for `name` came: kept, and a list handed empty is filled with it. */

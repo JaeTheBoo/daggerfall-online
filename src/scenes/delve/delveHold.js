@@ -1,10 +1,11 @@
 // @ts-check
 // DELVE II (bible/03-World/Delve-II.md section 5.1): THE HOLD'S FOES - the machine that stands what the ledger calls for.
-// A wave's foes at the ward's four gates, drawn off the dungeon's own encounter table (systems/encounters.js
-// chooseRandomEnemy, as the dungeon rolls its own), each a foe like any other (no leash: a follower's leash turns the
-// Enhanced AI's fighting off - ai/tactics.js). The captain: an elite of the table where elites stand, with its boss
-// traits. Each foe carries its stamp (`_delve`), which a body taking its place takes (the context's replace doors: the
-// Wabbajack's change, a rebuild in its slot), so the count is read off the pool. Not a DFU member (Ledger A: DELVE II).
+// A wave's foes at the ward's four gates: the first drawn off the dungeon's own encounter table (systems/encounters.js
+// chooseRandomEnemy), the rest that roll's kin of one team (characters/foeKin.js), each a foe like any other (no leash:
+// a follower's leash turns the Enhanced AI's fighting off - ai/tactics.js). The captain: an elite of the table where
+// elites stand, with its boss traits. Each foe carries its stamp (`_delve`), which a body taking its place takes (the
+// context's replace doors: the Wabbajack's change, a rebuild in its slot), so the count is read off the pool. Not a DFU
+// member (Ledger A: DELVE II).
 import { holdGates } from '../../net/delve/delveLaw.js';
 import { rollBossTraits, giveBossTraits } from '../../systems/bossTraits.js';
 import { PLACE_FOE_DEFAULTS } from '../../systems/quest/sceneMount.js';
@@ -39,10 +40,10 @@ export const holdDowned = (f) => !!f?.dead && (f.entity?.health <= 0 || !!f.exec
 
 /**
  * One site's foes. `host`: `spawn(mobileType, at, opts)` the dungeon's spawnLooseFoe, `remove(f)` its removeLooseFoe,
- * `pick()` a mobile id of the dungeon's table (-1 none), `elites()` whether an elite may stand, `alive()` the context's
- * life, `foes()` its pool, `now()` the encounter clock (ms), `rolls` the dice, `mark(f)` each foe as it stands (the
- * Vigil's hunt its relic). `frame()` reads the pool once a frame; `word(out)` fills the ledger's word from it. DLV4: a
- * Wellsprings' source pours one at a time (`pour`) and a rite's foes drift in (`drift`), each counted apart.
+ * `pick()` a mobile id of the dungeon's table (-1 none), `kin(type)` one of that kind's kin, `elites()` whether an
+ * elite may stand, `alive()` the context's life, `foes()` its pool, `now()` the encounter clock (ms), `rolls` the dice,
+ * `mark(f)` each foe as it stands (the Vigil's hunt its relic). `frame()` reads the pool once a frame; `word(out)` fills
+ * the ledger's word from it. A Wellsprings source pours one at a time (`pour`); a rite's foes drift in (`drift`).
  * @param {import('../../net/delve/delveLaw.js').DelveSite} site @param {any} host
  */
 export function createHoldFoes(site, host) {
@@ -61,11 +62,28 @@ export function createHoldFoes(site, host) {
   const srcLive = new Map(),
     srcPending = new Map();
   const ours = (f) => f?._delve?.i === site.i;
-  async function standOne(pos, opts, stamp) {
+  /**
+   * A group's picker: its first kind is the table's roll (`host.pick`), and each kind after it is one of that roll's
+   * kin (`host.kin`), so the group is mixed but of one team. With no `kin`, every kind is the table's own roll.
+   * @returns {() => number}
+   */
+  function groupPicker() {
+    let lead = -1;
+    return () => {
+      if (lead < 0 || !host.kin) {
+        lead = host.pick();
+        return lead;
+      }
+      return host.kin(lead);
+    };
+  }
+  /** The pickers of this attempt's loose groups: each Wellsprings source's pours, and the rite's drifters. */
+  const loosePickers = new Map();
+  async function standOne(pos, opts, stamp, pick = host.pick) {
     const fly = (type) => (ENEMY_BASICS[type]?.behaviour ?? 'General') === 'Flying';
     let f = null;
     for (let k = 0; k < HOLD_STAND_TRIES && !f && stamp.g === gen; k++) {
-      const type = host.pick();
+      const type = pick();
       if (!(type >= 0)) return null;
       const at = [pos[0], pos[1] + PLACE_FOE_DEFAULTS.separationDistance + (fly(type) ? 1.5 : 0), pos[2]];
       try {
@@ -86,14 +104,15 @@ export function createHoldFoes(site, host) {
     host.mark?.(f);
     return f;
   }
-  /** Stand `n` foes for wave `w`, each counted in flight until it stands (or never will). */
+  /** Stand `n` foes for wave `w`, one group of one team, each counted in flight until it stands (or never will). */
   function standWave(w, n) {
     wave = w;
     stood = 0;
-    const myGen = gen;
+    const myGen = gen,
+      pick = groupPicker();
     for (const p of holdStandPlaces(site, n)) {
       pending++;
-      void standOne(p, {}, { i: site.i, g: myGen, w, cap: false }).then((f) => {
+      void standOne(p, {}, { i: site.i, g: myGen, w, cap: false }, pick).then((f) => {
         if (myGen !== gen) return; // a later attempt's count is its own
         pending--;
         if (f && wave === w) stood++;
@@ -124,7 +143,8 @@ export function createHoldFoes(site, host) {
     const myGen = gen,
       key = extra.src ?? 'drift';
     inFlight.set(key, (inFlight.get(key) ?? 0) + 1);
-    void standOne(at, {}, { i: site.i, g: myGen, w: 0, cap: false, ...extra }).then(() => {
+    if (!loosePickers.has(key)) loosePickers.set(key, groupPicker());
+    void standOne(at, {}, { i: site.i, g: myGen, w: 0, cap: false, ...extra }, loosePickers.get(key)).then(() => {
       if (myGen !== gen) return;
       inFlight.set(key, Math.max(0, (inFlight.get(key) ?? 0) - 1));
     });
@@ -145,6 +165,7 @@ export function createHoldFoes(site, host) {
     srcLive.clear();
     srcPending.clear();
     driftFlight.clear();
+    loosePickers.clear();
     for (const f of [...(host.foes() ?? [])]) if (ours(f) && !f.dead) host.remove(f);
   }
   return {

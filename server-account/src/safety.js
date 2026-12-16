@@ -89,10 +89,6 @@ export const UNCOUNTED_CASES_HOUR = 60;
 /** How long a moderator's press holds a case before another may act on it, seconds (AUDIT SAFE DISCORD-3). */
 export const CASE_CLAIM_S = 60;
 
-/** STAFF-PANEL2-FIX (design doc, Weak spots: "Spawn cases share one case with chat reports"): a case's kind - `chat`
- *  (reports, the reviewer's feed) or `spawn` (the spawn grants' count, grants.js). One open case an account a kind. */
-export const CASE_KINDS = Object.freeze(['chat', 'spawn']);
-
 /** A case's id: 16 hex off the service's random source. @param {(b: Uint8Array) => void} rand */
 export const caseIdOf = (rand) => {
   const b = new Uint8Array(8);

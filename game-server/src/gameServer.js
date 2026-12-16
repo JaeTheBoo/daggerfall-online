@@ -173,7 +173,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     const deadline = setTimeout(() => close(CLOSE_BAD_HELLO, 'no hello'), HELLO_DEADLINE_MS);
     const believe = async (m) => {
       const nowS = Math.floor(nowMs() / 1000);
-      const r = await verifyToken(m.tok, publicKey, { subtle, nowS, maxTtlS: MAX_TTL_S });
+      // a token minted for a relay room or a home seats nobody here (identityToken.js TOKEN_AUDIENCES)
+      const r = await verifyToken(m.tok, publicKey, { subtle, nowS, maxTtlS: MAX_TTL_S, aud: 'gs' });
       if (!r.ok) return close(CLOSE_BAD_HELLO, `token ${r.why}`);
       // A character the realm does not hold plays nowhere online: the relay refuses it in every room too.
       if (r.claims.rc === 0) return close(CLOSE_BAD_HELLO, 'not a realm character');

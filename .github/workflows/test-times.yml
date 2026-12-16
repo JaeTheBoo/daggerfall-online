@@ -29,7 +29,7 @@ permissions:
 jobs:
   save:
     name: save the shards' times
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,6 +59,7 @@ jobs:
           key: test-times-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep them
         uses: actions/upload-artifact@v4
+        continue-on-error: true   # the cache holds them already; a full artifact storage never turns the run red
         with:
           name: test-times
           path: tools/testTimes.json

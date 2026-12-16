@@ -125,14 +125,14 @@ test('PROF1 book: a withdrawal whose answer is lost is kept and minted ONCE when
   assert.equal(new Set(rids).size, 2, 'answered, the next press is a new ask');
 });
 
-test('PROF1 book: the state is stale for another character or another UTC day; a closed switch reads open false; the pixels are asked once a day', async () => {
+test('PROF1 book: the state is stale for another character or another UTC day; a closed switch reads open false; a dungeon\'s ground is asked once a day', async () => {
   let t = 1_000_000_000;
   let who = 'c1';
-  let pixelAsks = 0;
+  let groundAsks = 0;
   const door = {
     account: () => 'a',
     state: async (c) => ({ ok: true, data: { character: c, day: Math.floor(t / 86_400_000), tracks: [], today: {}, taken: [], stores: [], writs: { today: 0, max: 3 }, caps: {} } }),
-    pixels: async (c, list) => { pixelAsks++; return { ok: true, data: { pixels: list.map(([x, y]) => ({ x, y, state: 'unconfirmed' })) } }; },
+    pixels: async (c, list, ids) => { groundAsks++; return { ok: true, data: { pixels: [], dungeons: ids.map((id) => ({ id, state: 'confirmed', climate: 231, region: 21 })) } }; },
   };
   const book = createProfBook({ door, storage: memStorage(), character: () => who, now: () => t, sleep: noWait });
   assert.equal(book.stale(), true);
@@ -143,9 +143,10 @@ test('PROF1 book: the state is stale for another character or another UTC day; a
   await book.refresh();
   t += 86_400_000;
   assert.equal(book.stale(), true, 'another day');
-  assert.equal((await book.askPixels([[1, 1], [2, 2]])).length, 2);
-  assert.equal((await book.askPixels([[1, 1], [2, 2]])).length, 0);
-  assert.equal(pixelAsks, 1, 'known today: not asked again');
+  assert.equal(await book.askDungeon(77), true);
+  assert.equal(await book.askDungeon(77), false);
+  assert.equal(groundAsks, 1, 'known today: not asked again');
+  assert.deepEqual(book.dungeon(77), { day: Math.floor(t / 86_400_000), state: 'confirmed', climate: 231, region: 21 });
   const shut = createProfBook({ door: { account: () => 'a', state: async () => ({ ok: false, error: 'prof-closed' }) }, character: () => 'c', sleep: noWait });
   await shut.refresh();
   assert.equal(shut.state.open, false);

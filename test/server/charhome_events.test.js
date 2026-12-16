@@ -116,7 +116,7 @@ async function stood() {
     const who = await S.seated(handle, { save });
     const tok = async () => {
       skew += 1000;
-      return (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.token;
+      return (await S.call('/v1/auth/token', { character: who.character, home: true }, who.secret)).body.token;
     };
     return { ...who, tok };
   };

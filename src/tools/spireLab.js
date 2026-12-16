@@ -312,7 +312,7 @@ function drawRoute(proj, view) {
     if (!(cw > 1e-6)) return null;
     return [((vp[0] * px + vp[4] * py + vp[8] * pz + vp[12]) / cw * 0.5 + 0.5) * w, (1 - ((vp[1] * px + vp[5] * py + vp[9] * pz + vp[13]) / cw * 0.5 + 0.5)) * h];
   };
-  window.__labMap = egMapDraw(mapCtx, SPEC, project, w, h);
+  egMapDraw(mapCtx, SPEC, project, w, h);
   routeOn = true;
 }
 requestAnimationFrame(frame);

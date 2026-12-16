@@ -545,6 +545,7 @@ export async function openStage({
         ci,
         cl: character.level ?? 10,
         wa: [armsTop(WEAPONS.Longsword, 2), character.kit?.bow || character.kind === 'ranger' ? 1 : 0],
+        ad: 'gs',
         ...(character.renown ? { lv: character.renown } : {}),
       };
       // the test's hand on a long placement stands for a cause the server knows (a Recall's anchor, a rise), so the

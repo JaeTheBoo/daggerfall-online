@@ -22,7 +22,7 @@ import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { OFF_HAND_BLOW } from '../../src/combat/twoHands/handsLaw.js';
 import { playerArrowDamage } from '../../src/combat/arrowFlight.js';
 import { foeUnaware, playerAttackOptions } from '../../src/combat/playerWeapon.js';
-import { backstabChanceOf } from '../../src/scenes/hostCombat.js';
+import { backstabSkillOf } from '../../src/scenes/hostCombat.js';
 import { isBackFacing } from '../../src/characters/enemy/enemyMotor.js';
 import { foeGroup } from '../../src/systems/loot/lootPowers.js';
 import { ammoCountFor } from '../../src/systems/inventory.js';
@@ -729,7 +729,7 @@ test('shots: a seat\'s martial path weighs its blows on the server as on its own
       foes.rolls = seeded(seed);
       const served = foes.hit(seat, { i: f.i, kind: 'melee', dmg: 0 }, nowMs);
       // the page's resolveHit: a backstab where the foe's back is to the seat, and a foe that has not noticed it
-      const back = backstabChanceOf(viewOf(seat), isBackFacing(f.ai.yaw, f.ai.feet, seat.shadow.motor.pos), f);
+      const back = backstabSkillOf(viewOf(seat), isBackFacing(f.ai.yaw, f.ai.feet, seat.shadow.motor.pos), f);
       const opts = playerAttackOptions(weaponOf(seat.sheet), undefined, back, seeded(seed));
       return [served, calculateAttackDamage(viewOf(seat), f.entity, { ...opts, unaware: foeUnaware(f) })];
     });
@@ -806,7 +806,7 @@ test('game server: a shot frame is judged and flown for the seat whose token sig
   t.after(() => gs.close());
   // Arms the judge signed (`wa` beside `rc` and `ci`): a reach of 12 and a bow.
   const signed = { rc: 1, ci: 'r0123456789abcdef0123', cl: 3, wa: [12, 1] };
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...signed }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs', ...signed }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   // Every listener goes on before the next await, so a quick open or close is never missed.
   const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
   const frames = [];

@@ -18,15 +18,5 @@
       "test/net/heldclock_loiter.test.js"
     ],
     "why": "a page opens a session's wait by sending loiters it never played"
-  },
-  {
-    "name": "LOITER-skills-ready-on-the-pages-word",
-    "file": "src/systems/advancement.js",
-    "old": "  if (!night && (skillCheckWait(entity, now) > 0 || heldWaitMs('raise') > 0)) return 0;",
-    "new": "  if (!night && skillCheckWait(entity, now) > 0) return 0;",
-    "tests": [
-      "test/systems/skillsready_home.test.js"
-    ],
-    "why": "Skills ready shows while the home will refuse the raise"
   }
 ]

@@ -39,6 +39,8 @@ import { setShippedDfmods } from '../dfmodTextures.js';
 import { decodePng, PRELOAD_CONCURRENCY } from '../textureReplacement.js';
 import { resampleRgba, mipFitSize } from '../../formats/resample.js';
 import { APP_ROOT } from '../appRoot.js';
+import { SHIPPED_ART_PACK_FILES } from './shippedArtPackFiles.js';
+import { shippedTextureFiles, shippedArtPackKey } from './shippedArtPacks.js';
 
 /** The repository and commit the pictures were read from. */
 export const VE_PACK_SOURCE = Object.freeze({ repo: pack.Source, commit: pack.Commit });
@@ -58,13 +60,91 @@ let _decode = decodePng;
 const defaultWorker = () =>
   new Worker(new URL('./vanillaEnhancedDecodeWorker.js', import.meta.url), { type: 'module' });
 let _makeWorker = defaultWorker;
+let packFiles = SHIPPED_ART_PACK_FILES;
 /** Test seam: this thread's fetch and decode (node has neither a server nor createImageBitmap), and the decode worker -
- *  none when a fetch or decode is handed in and no worker is, a fake one when it is. */
-export function _setVePackIoForTests({ fetch = null, decode = null, worker = null } = {}) {
+ *  none when a fetch or decode is handed in and no worker is, a fake one when it is. `packFiles` stands for a build's
+ *  packs (shippedArtPackFiles.js). */
+export function _setVePackIoForTests({
+  fetch = null,
+  decode = null,
+  worker = null,
+  packFiles: testPackFiles = null,
+} = {}) {
   _fetch = fetch ?? fetchBytes;
   _decode = decode ?? decodePng;
   _makeWorker = worker ?? (fetch || decode ? null : defaultWorker);
   _workers = null;
+  packFiles = testPackFiles ?? SHIPPED_ART_PACK_FILES;
+  for (const url of [...heldPacks.keys()]) letGoOfPack(url);
+}
+
+/** The site's root, where the served art and the build's assets stand. */
+const siteRoot = () => APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/';
+
+// ---- a build's packs: one fetch for a texture archive's pictures ----------------------------------------------------
+/** How many bytes of read packs stay held for the pictures still to be asked of them: an array's slices or a flat
+ *  archive's pictures are asked close together. A pack let go is fetched again from the browser's cache. */
+export const PACKS_HELD_BYTES = 8 * 1024 * 1024;
+/** Read packs by URL, the one asked last at the end: each a promise of its pictures' bytes by path. */
+const heldPacks = new Map();
+/** The bytes each read pack holds, by URL. A pack still being read has no entry. */
+const heldPackBytes = new Map();
+let heldBytes = 0;
+
+function letGoOfPack(url) {
+  heldBytes -= heldPackBytes.get(url) ?? 0;
+  heldPackBytes.delete(url);
+  heldPacks.delete(url);
+}
+
+/** Holds a read pack, and lets go of the packs asked longest ago while more than PACKS_HELD_BYTES are held. */
+function holdPack(url, pictures) {
+  const size = [...pictures.values()].reduce((sum, picture) => sum + picture.byteLength, 0);
+  heldPackBytes.set(url, size);
+  heldBytes += size;
+  for (const heldUrl of [...heldPacks.keys()]) {
+    if (heldBytes <= PACKS_HELD_BYTES) break;
+    if (heldUrl !== url && heldPackBytes.has(heldUrl)) letGoOfPack(heldUrl);
+  }
+}
+
+async function fetchPackPictures(url) {
+  const bytes = await _fetch(url);
+  const { readZipEntries } = await import('../../scenes/dataSource.js');
+  const zip = { arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) };
+  return new Map((await readZipEntries(zip)).map((entry) => [entry.name, entry.data]));
+}
+
+/** A pack's pictures by path, read once for every ask. A pack that fails is not held, so the next ask fetches it again. */
+function readPack(url) {
+  const held = heldPacks.get(url);
+  if (held) {
+    heldPacks.delete(url);
+    heldPacks.set(url, held);
+    return held;
+  }
+  const reading = fetchPackPictures(url);
+  heldPacks.set(url, reading);
+  reading.then(
+    (pictures) => {
+      if (heldPacks.get(url) === reading) holdPack(url, pictures);
+    },
+    () => {
+      if (heldPacks.get(url) === reading) heldPacks.delete(url);
+    },
+  );
+  return reading;
+}
+
+/** A shipped picture's bytes from its archive's pack, or null when the build packed none: the dev server and node
+ *  fetch each picture alone. */
+async function packedPicture(packRoot, path) {
+  const file = packFiles?.[shippedArtPackKey(packRoot, path)];
+  if (!file) return null;
+  const pictures = await readPack(new URL(file, siteRoot()).href);
+  const picture = pictures.get(path);
+  if (!picture) throw new Error(`${file} carries no ${path}`);
+  return new Uint8Array(picture);
 }
 
 // ---- AUDIT VE P1: THE DECODE, OFF THE MAIN THREAD -------------------------------------------------------------------
@@ -101,7 +181,7 @@ function decodeWorkers() {
   }
   return _workers;
 }
-const askWorker = (lanes, url, maxSize) =>
+const askWorker = (lanes, picture, maxSize) =>
   new Promise((resolve, reject) => {
     const live = lanes.filter((l) => !l.dead);
     if (!live.length) {
@@ -112,7 +192,7 @@ const askWorker = (lanes, url, maxSize) =>
     const id = _nextAsk++;
     lane.pending.set(id, { resolve, reject });
     try {
-      lane.w.postMessage({ id, url, maxSize });
+      lane.w.postMessage({ id, url: picture.url, bytes: picture.bytes, maxSize });
     } catch (e) {
       lane.pending.delete(id);
       reject(Object.assign(e, { unsupported: true }));
@@ -121,18 +201,19 @@ const askWorker = (lanes, url, maxSize) =>
 /** One shipped file as top-down RGBA, fitted to `maxSize` as a mip chain would be: a worker's decode where the page has
  *  one, else this thread's - and this thread's for good once a worker says it cannot. ALIKR1: `root` is the pack's. */
 async function decodeShipped(path, maxSize = Infinity, root = pack.Root) {
-  return decodeAt(vePackUrl(path, undefined, root), maxSize);
+  const bytes = await packedPicture(root, path);
+  return decodeAt(bytes ? { bytes } : { url: vePackUrl(path, undefined, root) }, maxSize);
 }
 /** FIRST-VISIT: any served PNG by its URL, top-down RGBA and whole, decoded as the pack's files are - in a decode worker
  *  where the page has one (the weapon rig's body sprites: 200 ms of a warm launch's boot on this thread). A relative URL
  *  is the page's, not the worker's. */
-export const decodeServedPng = (url) =>
-  decodeAt(new URL(url, APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/').href, Infinity);
-async function decodeAt(url, maxSize) {
+export const decodeServedPng = (url) => decodeAt({ url: new URL(url, siteRoot()).href }, Infinity);
+/** A picture, `{ bytes }` or `{ url }`, decoded and fitted to `maxSize`. */
+async function decodeAt(picture, maxSize) {
   const lanes = decodeWorkers();
   if (lanes) {
     try {
-      return await askWorker(lanes, url, maxSize);
+      return await askWorker(lanes, picture, maxSize);
     } catch (e) {
       if (!e?.unsupported) throw e;
       for (const l of lanes) {
@@ -145,27 +226,22 @@ async function decodeAt(url, maxSize) {
       _workers = false;
     }
   }
-  const img = await _decode(await _fetch(url));
+  const img = await _decode(picture.bytes ?? (await _fetch(picture.url)));
   const [w, h] = mipFitSize(img.width, img.height, maxSize);
   return w === img.width && h === img.height ? img : resampleRgba(img, w, h);
 }
 
 /** The served URL of a file under the pack's root (`base/302_0-0.png`). ALIKR1: `packRoot` - another shipped pack's
  *  root under the served art (`art/sands-of-the-alikr`). */
-export const vePackUrl = (
-  path,
-  root = APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/',
-  packRoot = pack.Root,
-) => new URL(`${packRoot}/${path.split('/').map(encodeURIComponent).join('/')}`, root).href;
+export const vePackUrl = (path, root = siteRoot(), packRoot = pack.Root) =>
+  new URL(`${packRoot}/${path.split('/').map(encodeURIComponent).join('/')}`, root).href;
 
 /** A shipped mod's client, in unityBundleClient's shape: `rgba(name, { maxSize })` a texture, top-down RGBA at the
  *  texture detail; `layers(name)` an array's slices, top-down, whole; `close()`. ALIKR1: `mod.root`, a pack's own root
  *  (Vanilla Enhanced's mods name none). */
 export function vePackClient(mod) {
   const root = mod.root ?? pack.Root;
-  const files = new Map(
-    mod.index.textures.map(([name]) => [name, `${mod.dir === '.' ? '' : `${mod.dir}/`}${name}.png`]),
-  );
+  const files = shippedTextureFiles(mod);
   const picture = (path) => decodeShipped(path, Infinity, root);
   return {
     async rgba(name, { maxSize = Infinity } = {}) {

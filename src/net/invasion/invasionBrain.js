@@ -42,12 +42,6 @@ import {
 export {
   INVASION_BLOW,
   INVASION_SLAM_EVERY_MS,
-  INVASION_SLAM_WINDUP_MS,
-  INVASION_SLAM_RADIUS_M,
-  INVASION_SLAM_SHARE,
-  INVASION_SLAM_NEAR_M,
-  INVASION_BOSS_SWING,
-  INVASION_FOE_SWING,
 } from './invasionBlows.js';
 
 /** The brain's version: a checkpoint of another is let go. */

@@ -172,8 +172,8 @@
   {
     "name": "STAFF-HIDE-TOGGLE-minter-flight-held",
     "file": "src/net/accountClient.js",
-    "old": "if (era === forgets) held = { token,",
-    "new": "held = { token,",
+    "old": "if (era === forgets) held = { token: pair.token,",
+    "new": "held = { token: pair.token,",
     "why": "a mint on its way across forget() held: a token from before the press opens the next room",
     "tests": [
       "test/net/staffpanel5hook.test.js"

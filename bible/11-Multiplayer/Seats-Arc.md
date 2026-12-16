@@ -46,12 +46,12 @@ minute clock (`server-account/src/cron.js`) also settles it. In order:
 1. totals after caps and reach;
 2. unheld seats: guilds past `CLAIM_THRESHOLD` (palace 6,000, crown 30,000) ranked; a runner-up within
    `CONTESTED_MARGIN` (10%) makes it Contested and the two fight a Tourney; else the first that can pay `CLAIM_FEE`
-   (8,000 / 80,000 Silver) takes the Charter;
+   (8,000 / 30,000 Silver) takes the Charter;
 3. held seats: the holder's defence is its influence, scaled by Standing, Overreach and a held last siege, plus Legacy;
 4. Rights of Siege: each guild over the threshold and the defence is a candidate, best first, at most one Right a
    guild and one a seat; a seat unchallenged gains Standing;
-5. upkeep (`SEAT_UPKEEP`, a crown's scaled by `CROWN_SCALE`); a short treasury means Neglect, and a second short week
-   lapses the Charter;
+5. upkeep (`SEAT_UPKEEP`: palace 1,500, crown 4,000 scaled by `CROWN_SCALE` to between 1,600 and 6,000; each
+   raised by Overreach); a short treasury means Neglect, and a second short week lapses the Charter;
 6. a truce for a seat that just changed hands; Legacy kept, Siege Camps spent;
 7. the battles scheduled, and a history row and notices written.
 

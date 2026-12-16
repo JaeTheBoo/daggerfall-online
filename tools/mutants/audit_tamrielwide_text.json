@@ -44,8 +44,8 @@
   {
     "name": "AUDIT-TW-D3-the-windows-flag-unread",
     "file": "src/ui/heldMap.js",
-    "old": "      continent: this._tamriel,   // AUDIT TAMRIEL-WIDE D3",
-    "new": "      continent: false,   // AUDIT TAMRIEL-WIDE D3",
+    "old": "      continent: this._tamriel || this._zoneMap,   // the world sheet is Tamriel's",
+    "new": "      continent: false,   // the world sheet is Tamriel's",
     "tests": [
       "test/world/worldWide/audit_tamrielwide_text.test.js",
       "test/ui/heldmap.test.js"

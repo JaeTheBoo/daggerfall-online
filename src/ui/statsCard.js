@@ -1,7 +1,7 @@
 // STATS-CARD: THE PAPERDOLL'S FLIP SIDE (enhanced pack only; the classic window keeps DFU's doll untouched).
 //
 // A "Stats" button sits at the bottom centre of the paperdoll card - in the figure's own column, clear of every slot. Pressing it turns the whole card over on a 3D
-// hinge to its back: what your swing does - damage, chance to hit, critical and backstab chances, per swing direction
+// hinge to its back: what your swing does - damage, chance to hit, critical chance and backstab damage, per swing direction
 // and against four reference foes (three monsters and a human) - built from your weapon, your attributes, your skills, your race and career and
 // everything you wear. The numbers come from combat/combatStats.js, which reads the same formulas the combat core
 // rolls (stock FormulaHelper or the Physical Combat And Armor Overhaul, whichever is in force). Armour is the card's
@@ -17,6 +17,7 @@ import { itemLongName } from '../systems/item/itemInfo.js';
 import { PIXEL_STACK } from './pixelifyFive.js'; // the Enhanced Plus face: Pixelify Sans, its 5 from Silkscreen
 import { temperatureStatRows, boonStatRows } from './temperatureCard.js'; // TEMP-UI: the felt temperature's parts; AUDIT SURV-BOONS C13: and the boons
 import { savingChance, elementalResistanceChance, ELEMENTS, EFFECT_FLAGS } from '../systems/spellcast.js'; // STATS-RESIST: the saving throw's own law
+import { countsAsText } from './attributeText.js';
 import { t, localizedText } from '../systems/textManager.js'; // L10N4: the card's words in the player's language; the attributes are DFU's own
 
 const FLIP_MS = 900;
@@ -181,13 +182,13 @@ export function buildStatsPage(entity, repaint, opts = {}) {
     ),
     tile(
       t('stats.backstab', 'Backstab'),
-      pct(s.backstab.chance),
-      s.backstab.chance
-        ? t('stats.backstab.sub', '\u00d7{mult} from behind', { mult: s.backstab.multiplier })
-        : t('stats.backstab.needsSkill', 'needs skill 2+'),
+      `+${s.backstab.bonus}`,
+      s.backstab.bonus
+        ? t('stats.backstab.sub', 'damage from behind')
+        : t('stats.backstab.needsSkill', 'needs skill 1+'),
       t(
         'stats.backstab.tip',
-        'When the foe faces away, your Backstabbing skill is your chance to deal triple damage. It also adds to your chance to hit.',
+        'When the foe faces away, every hit adds damage from your Backstabbing skill. Each point past 100 adds half as much, and each past 200 a quarter. A critical strike multiplies it too.',
       ),
       5,
     ),
@@ -352,11 +353,15 @@ export function buildStatsPage(entity, repaint, opts = {}) {
   const rs = section('Resistances', 10);
   const pillsR = el('div', 'sf-pills sf-res');
   for (const r of resistanceRows(entity)) {
-    const pl = el('span', `sf-pill${r.immune ? ' imm' : r.total >= 60 ? ' up' : r.total <= 25 ? ' down' : ''}`);
+    const pl = el(
+      'span',
+      `sf-pill${r.immune ? ' imm' : r.weak || r.total <= 25 ? ' down' : r.total >= 60 ? ' up' : ''}`,
+    );
     pl.append(el('i', null, r.label), el('b', null, r.immune ? 'Immune' : `${r.total}%`));
     pl.title = r.immune
       ? `${r.label}: immune`
-      : `${r.label}: ${r.save}% to resist${r.ward ? `, and a ${r.ward}% chance to block it outright first` : ''}`;
+      : `${r.label}: ${r.save}% to resist${r.ward ? `, and a ${r.ward}% chance to block it outright first` : ''}` +
+        (r.weak ? `. ${t('stats.critWeak', 'Critical Weakness: what lands does double damage.')}` : '');
     pillsR.append(pl);
   }
   rs.append(pillsR);
@@ -369,7 +374,13 @@ export function buildStatsPage(entity, repaint, opts = {}) {
   const grid = el('div', 'sf-attrs');
   s.attributes.forEach((a) => {
     const c = el('div', 'sf-attr');
-    const shown = a.value === a.base ? String(a.value) : `${a.value} (${a.base})`;
+    // past 100, what the total counts as; else the permanent value beside a total bonuses moved
+    const shown =
+      a.counts != null && a.counts !== a.value
+        ? countsAsText(a.value, a.counts)
+        : a.value === a.base
+          ? String(a.value)
+          : `${a.value} (${a.base})`;
     c.append(
       el('span', 'sf-ak', localizedText(a.key, cap(a.key))),
       el('span', `sf-av${a.value > a.base ? ' up' : a.value < a.base ? ' down' : ''}`, shown),
@@ -448,7 +459,7 @@ export const RESIST_ROWS = Object.freeze([
 ]);
 export function resistanceRows(entity) {
   return RESIST_ROWS.map(([label, element, flag]) => {
-    let sc = { immune: false, chance: 50 };
+    let sc = { immune: false, chance: 50, scale: 1 };
     try {
       sc = savingChance(element, flag, entity);
     } catch {
@@ -456,7 +467,8 @@ export function resistanceRows(entity) {
     }
     const ward = Math.max(0, Math.min(100, Math.round(elementalResistanceChance(entity, element) || 0)));
     const total = sc.immune ? 100 : Math.round(100 - (100 - ward) * (1 - sc.chance / 100));
-    return { label, save: sc.chance, ward, total, immune: sc.immune || ward >= 100 };
+    const immune = sc.immune || ward >= 100;
+    return { label, save: sc.chance, ward, total, immune, weak: !immune && sc.scale > 1 };
   });
 }
 

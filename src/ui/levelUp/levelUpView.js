@@ -86,7 +86,7 @@ import { LEVELUP_SKILL_SUM_PER_LEVEL, skillRecentlyIncreased } from '../../syste
 import { onlineLevelRawPoints } from '../../systems/levelClimb.js'; // LEVEL-45, LEVEL-BAR, LEVEL-RAW
 import { atLevelCap } from '../../systems/levelCap.js'; // LEVEL-45: the bar at the cap
 import { SKILL_NAMES, displaySkillValue } from '../../systems/skills.js';
-import { liveStat } from '../../systems/statMods.js'; // ASCEND-LIVE: what a star IS, beside what the rollout spends
+import { liveStatTotal } from '../../systems/statMods.js'; // ASCEND-LIVE: what a star IS, beside what the rollout spends
 import { sheetModel } from '../enhanced/enhancedCharSheet.js';
 import { t } from '../../systems/textManager.js'; // AUDIT GROWTH LANE5-1: the window's own words, read in the player's language when drawn
 import { isOnlinePage } from '../../systems/online/onlineLane.js'; // LEVEL-EVEN: Endurance's words online
@@ -168,8 +168,12 @@ export const ATTRIBUTE_BLURB = Object.freeze({
   // cited systems/quest/questMacros.js:"return 'BLANK';", which only PRINTS the same
   // figure for %mr, and a display is not evidence that a number does
   // anything (LV1's audit).
+  // systems/attributeVitals.js willpowerRegenPct restores magicka each magic round.
   get willpower() {
-    return t('levelup.blurb.willpower', 'Resists spells: a tenth of your Willpower is added to every saving throw.');
+    return t(
+      'levelup.blurb.willpower',
+      'Restores magicka over time and resists spells: a tenth of your Willpower is added to every saving throw.',
+    );
   },
   // combat/formulas.js:"export const statsToHit" statsToHit = floor((your luck - theirs) / 10)
   // + floor((your agility - theirs) / 10), read INSIDE the hit roll - every attack's, so it is the
@@ -186,13 +190,17 @@ export const ATTRIBUTE_BLURB = Object.freeze({
   // systems/chargen.js hitPointsPerLevelUp reads hitPointsModifier = floor(endurance / 10) - 5.
   // LEVEL-EVEN (systems/levelEven.js): online the health floor reads Endurance as it stands, so every level is lifted -
   // AUDIT SUGGESTIONS-1019 L6-5: for a body under the floor; a body that rolled above it keeps its rolls and gains nothing past
+  // systems/statMods.js enduranceHealthOf: a bonus's Endurance adds health for every level past the first.
   get endurance() {
     return isOnlinePage()
       ? t(
           'levelup.blurb.enduranceOnline',
-          "Raises the health you gain each level. Online, your health is never below your class's average for your level at your current Endurance.",
+          "Raises the health you gain each level. Online, your health is never below your class's average for your level at your current Endurance. Gear, spells and potions that raise it add health too.",
         )
-      : t('levelup.blurb.endurance', 'Raises the health you gain each level from now on.');
+      : t(
+          'levelup.blurb.endurance',
+          'Raises the health you gain each level from now on. Gear, spells and potions that raise it add health too.',
+        );
   },
   // systems/shopStock.js:"export function calculateTradePrice" haggles Mercantile and Personality against the
   // merchant's; scenes/townTalk.js:"personality: playerEntity.stats?.personality != null ? liveStat(playerEntity, 'personality') : 50,"
@@ -368,10 +376,10 @@ export function viewOnlyScreen(entity, virtue = false) {
  * GetPermanentStatValue (:202, :237-249) and the mod reads `.base` (helper.lua:112-114). But a werewolf's +40 rides
  * the live channel (LycanthropyEffect.cs:566-574 SetStatMod), so a star read off the permanent value said 63 on a
  * character whose Stats page says 100, and a point spent there moved nothing the player has while the curse lasts.
- * The star now wears the live value, beside the permanent one the presses move.
+ * The star now wears the live total (statMods.js liveStatTotal), beside the permanent value the presses move.
  */
 export const liveAttribute = (entity, key, permanent) =>
-  liveStat({ stats: { [key]: permanent }, activeEffects: entity?.activeEffects, _mods: entity?._mods }, key);
+  liveStatTotal({ stats: { [key]: permanent }, activeEffects: entity?.activeEffects, _mods: entity?._mods }, key);
 
 /** A row's live reading: the value, and whether a press the row allows would show in it - `capped` is a point the
  *  law takes that the live value cannot show: at the ceiling, or held at a floor (a vampire's day never takes a stat

@@ -38,7 +38,7 @@ async function classLevels(claims) {
   const { privateKey, publicKey } = await keys();
   const gs = await createGameServer({ port: 0, publicKey, log: () => {}, foes: true, workers: 1, setup: { arena2: ARENA2 } });
   try {
-    const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...claims }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+    const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs', ...claims }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
     const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
     const frames = [];
     const opened = new Promise((resolve, reject) => {

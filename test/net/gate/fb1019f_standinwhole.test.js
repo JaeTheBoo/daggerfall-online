@@ -93,7 +93,7 @@ test('STAND-IN-WHOLE A REAL DISINTEGRATE ON EVERY STAND-IN: counted whole on eac
       const { dealt } = countOnStandIn(duelSpellOf(DISINTEGRATE), e, playerEntity.level, playerEntity, SURE);
       assert.equal(dealt, STAND_IN_WHOLE, `${who}: a Disintegrate counts its whole`);
       assert.equal(countOnStandIn(duelSpellOf(DISINTEGRATE), e, playerEntity.level, playerEntity, SURE).dealt, STAND_IN_WHOLE, `${who}: and again - nothing took from it`);
-      calculateAttackDamage({ isPlayer: true, level: 20, skills: 80, stats: Object.fromEntries(['strength', 'intelligence', 'willpower', 'agility', 'endurance', 'personality', 'speed', 'luck'].map((k) => [k, 75])), health: 200, maxHealth: 200 }, e, { weapon: { templateIndex: 123, material: 8, flags: 0 }, damageMod: 0, toHitMod: 0, backstabChance: 0, rolls: () => 0.5 });
+      calculateAttackDamage({ isPlayer: true, level: 20, skills: 80, stats: Object.fromEntries(['strength', 'intelligence', 'willpower', 'agility', 'endurance', 'personality', 'speed', 'luck'].map((k) => [k, 75])), health: 200, maxHealth: 200 }, e, { weapon: { templateIndex: 123, material: 8, flags: 0 }, damageMod: 0, toHitMod: 0, backstabSkill: 0, rolls: () => 0.5 });
       assert.deepEqual([e.health, e.maxHealth, e.activeEffects], [STAND_IN_WHOLE, STAND_IN_WHOLE, []], `${who}: a swing's formula takes nothing either, and no lasting family stays`);
     }
     // the court's own stand-in, its claim out through the court's door, the wire and the brain

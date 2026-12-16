@@ -19,13 +19,10 @@
 // and 11 while their presses stood at 17 in capitals - the loudest thing on a page was a choice of coat colour. One
 // scale, small to large: a label 12, a line 14, a name 16, a head 18 - presses in the line's size, so the words a
 // player reads outweigh the buttons beside them.
-import { PIXEL_STACK } from './pixelifyFive.js';
 import { WINDOW_FRAME } from './enhanced/enhancedFrame.js'; // UI-CALM II: the walk's panels wear a window's frame
 
 export const UI_CALM_STYLE_ID = 'dagger-ui-calm';
 
-/** The scale, in px: a label (a meter's word, a chip), a line (what a page says), a name, a head. */
-export const CALM_TYPE = Object.freeze({ label: 12, line: 14, name: 16, head: 18 });
 /** The reading colours on the dark ground: the line (bone) and its quieter twin (no darker than 7:1 on #11141a). */
 export const CALM_INK = Object.freeze({ line: '#ddd5bd', quiet: '#bdb4a0' });
 /** The prefix a colour rule wears: Plus's alone - Daggerfall Online Grimoire inks every sheet into its own pages' colours
@@ -57,8 +54,8 @@ ${P} .px-menu[data-level="offline"] .px-page-games .px-pagenote { color: ${CALM_
 /* the way back is a smaller door, set apart - never mistaken for a game */
 .px-menu .doorbtn.door-back { margin-top: 10px; min-height: 40px; font-size: 18px; letter-spacing: 0.16em; text-indent: 0.16em; }
 .px-menu .doorbtn.door-back .px-c { font-size: 14px; }
-/* Settings and Overhauls stand in the foot's box, beside Screenshots and About (appendPxFoot) - four plaques in a row,
-   wrapping to two rows before they would run under the doors */
+/* Settings, Overhauls and Replacements stand in the foot's box over the row of Screenshots and About (appendPxFoot),
+   wrapping to more rows before they would run under the doors */
 .px-footright { flex-wrap: wrap; justify-content: flex-end; max-width: min(640px, 60vw); }
 /* AUDIT UICALM-FIRM1 L3 H1: THE STAGE ENDS WHERE THE FOOT BEGINS (--px-foot-h, measured: appendPxFoot) - its fixed
    reserve (PX8, DOOR-FIT, SUPPORT1) was the one-row foot's, the two-question door's foot is taller, and a door that ran
@@ -66,9 +63,22 @@ ${P} .px-menu[data-level="offline"] .px-page-games .px-pagenote { color: ${CALM_
    stands. A phone's plaques wrap in a row rather than stand four high. */
 .px-home:not(.px-over)[style*="--px-foot-h"] > .px-stage:not(.px-acctstage) { height: calc(100% - var(--px-foot-h)); padding-bottom: 12px; }
 @media (max-width: 480px), (max-height: 560px) {
-  .px-home:not(.px-over) .px-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  /* one centred row of plaques - Patch Notes, Settings and More - 8px between two frames that each reach 6px past their
+     plaque, the foot's top keeping only the frames' 6px. More's list, over the doors, holds the other pages and the
+     build line (footMore.js), so the doors keep their band between the mark and the foot. The open list stands over
+     the top corners' plaques too (z-index 4 and 5): on a phone on its side it reaches up to Sign In. */
+  .px-home:not(.px-over) .px-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px; padding-top: 6px; }
+  .px-home:not(.px-over) .px-footpages, .px-home:not(.px-over) .px-footreads { display: contents; }
   .px-home:not(.px-over) .px-footright, .px-home:not(.px-over) .px-footleft { display: contents; }
-  .px-home:not(.px-over) .px-foot .px-build { order: 9; flex-basis: 100%; text-align: center; }
+  .px-home:not(.px-over) .px-foot .px-folds, .px-home:not(.px-over) .px-foot .px-build { display: none; }
+  .px-home:not(.px-over) .px-foot .px-footmore { display: block; }
+  .px-home:not(.px-over) .px-foot .px-footmorelist:not([hidden]) { display: flex; flex-direction: column; position: absolute;
+    right: 16px; bottom: calc(100% + 2px); z-index: 6; min-width: 210px; max-height: calc(100dvh - var(--px-foot-h, 62px) - 24px);
+    overflow-y: auto; padding: 6px 4px; pointer-events: auto; }
+  .px-home:not(.px-over) .px-footmorerow { font: inherit; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: inherit; background: none; border: 0; min-height: 44px; padding: 0 12px; text-align: left; cursor: pointer; }
+  .px-home:not(.px-over) .px-footmorebuild { font-size: 11px; letter-spacing: 0.12em; opacity: 0.75; padding: 8px 12px 2px;
+    margin-top: 4px; border-top: 1px solid currentColor; }
 }
 @media (max-width: 480px) {
   .px-home:not(.px-over) .px-foot .px-about { font-size: 13px; letter-spacing: 0.06em; padding: 6px 10px; }
@@ -340,6 +350,3 @@ export function injectUiCalmStyle(doc = globalThis.document) {
   st.textContent = UI_CALM_CSS;
   doc.head.append(st);
 }
-
-/** The stack a calm rule that sets its own face names (the kit's, so a sheet injected alone still has it). */
-export const CALM_STACK = PIXEL_STACK;

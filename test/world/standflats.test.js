@@ -14,6 +14,7 @@ import {
 } from '../../src/world/standingHorses.js';
 import { outOfView } from '../../src/world/horseRig.js';
 import { isStandFlat, standFlatId, standFlatRecord } from '../../src/world/standFlats.js';
+import { placedHeadingPosition, placedHeadingYaw, rotationFacing } from '../../src/world/rmbRecordSpace.js';
 import { strangerHorseLook } from '../../src/systems/horse/horseCoats.js';
 import { figureLook } from '../../src/characters/peopleBodies.js';
 import { createMerchantYards } from '../../src/scenes/merchantYardsHost.js';
@@ -191,6 +192,18 @@ test('STAND-FLAT the one record: a horse its heading, idle seed and look off its
   const look = figureLook(p, { flats, race: 'Redguard' });
   assert.equal(look.gender, 'female');
   assert.equal(look.race, 'Redguard');
+});
+
+test('STAND-FLAT a placed heading: a horse the game placed facing a way (a carriage stand\'s team) faces it; one with a classic record\'s Position faces the way its id hashes to', () => {
+  const id = standFlatId('3,4', 12.345, -6.789);
+  const facingEast = placedHeadingPosition(rotationFacing([1, 0]));
+  const placed = standFlatRecord({ archive: 201, record: 0, x: 1, y: 2, z: 3, recordPosition: facingEast }, 'B', id);
+  assert.equal(placed.yaw, placedHeadingYaw(facingEast));
+  assert.ok(Math.abs(Math.sin(placed.yaw) - 1) < 1e-9 && Math.abs(Math.cos(placed.yaw)) < 1e-9, 'facing east');
+  assert.deepEqual([placed.seed, placed.look], [standingHorseSeed(id), strangerHorseLook(id)], 'its idle and its coat still off its id');
+  for (const recordPosition of [undefined, 0, 48213]) {
+    assert.equal(standFlatRecord({ archive: 201, record: 0, x: 1, y: 2, z: 3, recordPosition }, 'B', id).yaw, standingHorseYaw(id), `${recordPosition}`);
+  }
 });
 
 test('STAND-HORSE the Stable\'s horses: offered where they stand and the way they face, in the bay their sprite is drawn in, whether or not Horse Cart and Cargo\'s pictures are up (mutants: STAND-HORSE-yard-needs-art)', async () => {

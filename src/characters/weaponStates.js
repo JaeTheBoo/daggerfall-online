@@ -60,21 +60,25 @@ export const SWING_BASE_FRAME = (3 * (115 - 50)) / CLASSIC_FRAME_UPDATE;
  *  7.7 times from end to end. */
 export const SWING_TEMPO_AT_0 = 1.4;
 export const SWING_TEMPO_AT_100 = 0.6;
-/** The tempo at a Speed (held to 0..100; a Speed that is no number reads as 50). */
+/** The tempo at a Speed (held to 0..100; a Speed that is no number reads as 50). Speed past 100 quickens a swing
+ *  through the pace modifiers below (combat/swingLaw.js speedPace). */
 export function swingTempo(speed) {
   const s = Math.max(0, Math.min(100, Number.isFinite(speed) ? speed : 50));
   return 1 + ((50 - s) / 100) * (SWING_TEMPO_AT_0 - SWING_TEMPO_AT_100); // pivoted on 50, so the middle is DFU's frame exactly
 }
 /** THE HEFT: a weapon's base weight as the arm feels it - `(150 - Strength)%` of it (Items' weaponBalance scaling: all
- *  of it at 50, half at 100, half again at 0) - costs SWING_HEFT_PER_KG of the swing a kilogram past the
- *  SWING_HEFT_FREE_KG any arm carries lightly, to at most SWING_HEFT_MAX. A shortsword costs an average arm nothing; a
- *  claymore (7.5 kg) a fifth at Strength 50 and a tenth at 90. */
+ *  of it at 50, half at 100, half again at 0, none at 150, where a live Strength past 100 stops) - costs
+ *  SWING_HEFT_PER_KG of the swing a kilogram past the SWING_HEFT_FREE_KG any arm carries lightly, to at most
+ *  SWING_HEFT_MAX. A shortsword costs an average arm nothing; a claymore (7.5 kg) a fifth at Strength 50 and a tenth
+ *  at 90. */
 export const SWING_HEFT_FREE_KG = 2.5;
 export const SWING_HEFT_PER_KG = 0.045;
 export const SWING_HEFT_MAX = 0.35;
+/** The Strength at which a weapon weighs nothing to the arm. */
+export const SWING_HEFT_STRENGTH_MOST = 150;
 export function swingHeft(weightKg, strength) {
   const w = Math.max(0, Number.isFinite(weightKg) ? weightKg : 0);
-  const str = Math.max(0, Math.min(100, Number.isFinite(strength) ? strength : 50));
+  const str = Math.max(0, Math.min(SWING_HEFT_STRENGTH_MOST, Number.isFinite(strength) ? strength : 50));
   const load = (w * (150 - str)) / 100;
   return 1 + Math.min(SWING_HEFT_MAX, Math.max(0, (load - SWING_HEFT_FREE_KG) * SWING_HEFT_PER_KG));
 }
@@ -207,7 +211,6 @@ export function bowReloadSeconds(liveSpeed, ctx = null) {
 export const MAX_GESTURE_SECONDS = 1.0;
 export const MAX_BOW_HELD_DRAWN_SECONDS = 10;
 export const BOW_SWITCH_DIVISOR = 1.7;
-export const RESET_JOYSTICK_SWING_RADIUS = 0.4;
 export const ATTACK_THRESHOLD = 0.05; // gesture travel / longest screen dim
 // AUDIT 23 (characters-14/combat-13): SWING_WEAPON_FATIGUE_LOSS and
 // ARROW_MOVEMENT_SPEED were duplicates of the live single sources

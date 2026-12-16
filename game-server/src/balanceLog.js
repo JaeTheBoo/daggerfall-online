@@ -5,6 +5,8 @@
 // visit adds what kept the player going and what it earned: heals, potions, pools spent, loot, skill uses, and how
 // each death went. Blows are summed by source, so the log writes a line a room stood, a kill, a death and a visit,
 // never one a blow: a busy room's blows would pass the room worker's lines a second. Each is `balance: ` and JSON.
+// The harm a page landed itself, which the server never rolled, comes in its reports and is logged as the page said
+// it (notePageHarms): a foe's spell or round the page landed, the blow of a foe the page runs, a fall or a trap.
 import { registerAttackResolutionListener } from '../../src/combat/formulas.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { renownKillXp, renownPartyXp } from '../../src/net/renown.js';
@@ -18,6 +20,7 @@ import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 import { materialName } from '../../src/systems/item/itemInfo.js';
 import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { GS_DOOR_STEP, GS_GUARD_REGISTRIES } from '../../src/net/gsWire.js';
+import { GS_PAGE_HARM } from '../../src/net/gsPageHarms.js';
 // seatChallenge.js imports nothing of the game server's own: the rooms' modules import this one, and a module of
 // theirs imported here would close a ring that loads one of them half made
 import { termsOf } from './seatChallenge.js';
@@ -131,6 +134,8 @@ function marksOf(foe) {
     entity.bossTraits ? 'boss' : null,
     isStaffBoss(entity) ? 'staff boss' : null,
     foe?.quest ? 'quest' : null,
+    entity.wildFoe === true ? `tier ${entity.wildRing}` : null,
+    entity.wildGiant === true ? 'greater giant' : null,
   ].filter(Boolean);
 }
 
@@ -203,7 +208,7 @@ function addStep(steps, name, change) {
 function tallyIn(tallies, source) {
   const key = JSON.stringify(source);
   let tally = tallies.get(key);
-  if (!tally) tallies.set(key, (tally = { source, blows: 0, hits: 0, misses: 0, crits: 0, rolled: 0, steps: {}, landed: 0, most: 0, kills: 0, outcomes: {} }));
+  if (!tally) tallies.set(key, (tally = { source, blows: 0, hits: 0, misses: 0, crits: 0, backstabs: 0, rolled: 0, steps: {}, landed: 0, most: 0, kills: 0, outcomes: {} }));
   return tally;
 }
 
@@ -213,6 +218,7 @@ function addBlow(tally, blow) {
   if (blow.hit) tally.hits++;
   else tally.misses++;
   if (blow.crit) tally.crits++;
+  if (blow.backstab) tally.backstabs++;
   tally.rolled += blow.rolled;
   tally.landed += blow.landed;
   tally.most = Math.max(tally.most, blow.landed);
@@ -228,7 +234,9 @@ function talliesOut(tallies) {
     .map((tally) => {
       const steps = Object.fromEntries(Object.entries(tally.steps).map(([name, change]) => [name, rounded(change)]));
       const outcomes = Object.keys(tally.outcomes).length ? { outcomes: tally.outcomes } : {};
-      return { ...tally.source, blows: tally.blows, hits: tally.hits, misses: tally.misses, crits: tally.crits, rolled: rounded(tally.rolled), steps, landed: rounded(tally.landed), most: rounded(tally.most), kills: tally.kills, ...outcomes };
+      // only a player's blows backstab, so a tally says its count only when it has one
+      const backstabs = tally.backstabs ? { backstabs: tally.backstabs } : {};
+      return { ...tally.source, blows: tally.blows, hits: tally.hits, misses: tally.misses, crits: tally.crits, ...backstabs, rolled: rounded(tally.rolled), steps, landed: rounded(tally.landed), most: rounded(tally.most), kills: tally.kills, ...outcomes };
     });
 }
 
@@ -245,7 +253,7 @@ const blowOut = (blow, nowMs) => ({
 });
 
 /** A blow begun: the source it came from, what it rolled, and nothing landed yet. @param {any} source @param {number} nowMs */
-const newBlow = (source, nowMs) => ({ at: nowMs, source, foe: null, rolled: 0, steps: /** @type {Record<string, number>} */ ({}), landed: 0, hit: false, crit: false, outcomes: null, tallies: /** @type {any[]} */ ([]) });
+const newBlow = (source, nowMs) => ({ at: nowMs, source, foe: null, rolled: 0, steps: /** @type {Record<string, number>} */ ({}), landed: 0, hit: false, crit: false, backstab: false, outcomes: null, tallies: /** @type {any[]} */ ([]) });
 
 // ---- visits and fights -----------------------------------------------------------------------------------------
 
@@ -257,8 +265,8 @@ const fights = new WeakMap();
 const countedBlows = new WeakMap();
 
 /**
- * The visit of `seat` to its room, begun at the first thing the log heard of it: what it dealt and took, its kills
- * and the Renown they paid, each death and what followed it, the health it regained and what gave it, what it drank
+ * The visit of `seat` to its room, begun at the first thing the log heard of it: what it dealt and took (`otherTaken`
+ * the health no foe took, a fall's or a trap's), its kills and the Renown they paid, each death and what followed it, the health it regained and what gave it, what it drank
  * and used, the pools it spent, its skill uses and its loot.
  * @param {any} seat
  */
@@ -283,6 +291,7 @@ function visitOf(seat) {
         spent: { magicka: 0, fatigue: 0 },
         skillUses: {},
         looted: new Map(),
+        otherTaken: 0,
       }),
     );
   return visit;
@@ -409,6 +418,7 @@ export function noteFoeStruck(room, foe, seat, { dmg, how, source, struck, taken
   blow.rolled = resolution?.rolled ?? dmg;
   blow.hit = resolution ? resolution.damage > 0 : dmg > 0;
   blow.crit = !!resolution?.critical;
+  blow.backstab = !!resolution?.backstab;
   if (resolution) {
     for (const [name, change] of resolution.steps ?? []) addStep(blow.steps, name, change);
     addStep(blow.steps, blow.source.how === 'companion' ? 'shape' : 'technique', dmg - resolution.damage);
@@ -454,6 +464,59 @@ export function noteSeatStruck(room, seat, foe, { dmg, raw, counted, attack, spe
   blow.landed = counted;
   if (countedBlow) countedBlows.set(countedBlow, blow);
   commitOnSeat(seat, foe, blow, own, nowMs);
+}
+
+/** How a foe's page harm is named as a source, by its kind (GS_PAGE_HARM). */
+const PAGE_HARM_HOW = Object.freeze({ [GS_PAGE_HARM.spell]: 'spell', [GS_PAGE_HARM.round]: 'spellRound', [GS_PAGE_HARM.blow]: 'blow' });
+
+/**
+ * The foe a page harm names: the room's own foe when its id and type match, else a description from what the page
+ * said of it, with no marks and no health, since the page does not say them.
+ * @param {any} room the room's foes @param {import('../../src/net/gsPageHarms.js').GsPageHarm} harm
+ * @returns {{ foe: any, described: any }}
+ */
+function pageHarmFoe(room, harm) {
+  const held = harm.i == null ? null : harm.xs === 1 ? room.rest?.get?.(harm.i) : room.foes?.[harm.i];
+  if (held && (harm.t == null || held.t === harm.t)) return { foe: held, described: foeOf(held) };
+  const type = harm.t ?? null;
+  const kind = type == null ? 'a foe' : (enemyDisplayName(type) ?? `foe ${type}`);
+  return { foe: null, described: { kind, type, marks: [], level: harm.l ?? null, health: null, damageScale: rounded(harm.d ?? 1), place: null, hero: null } };
+}
+
+/**
+ * The harm a seat's page landed on it itself since its last report (seatVitals.js report, gsPageHarms.js): a foe's
+ * spell or round the page landed, the blow of a foe the page runs, or a hurt no foe dealt. Each is logged as the page
+ * said it, with `via: 'page'`: its roll and steps are the health it took, since the page does not say them. A foe's
+ * harm counts as damage taken, and as its foe's damage dealt when the room holds that foe; a hurt no foe dealt
+ * counts apart, and both are kept for a death's line.
+ * @param {any} room the room's foes @param {any} seat
+ * @param {import('../../src/net/gsPageHarms.js').GsPageHarm[]} harms
+ * @param {number} nowMs
+ */
+export function notePageHarms(room, seat, harms, nowMs) {
+  if (!seat) return;
+  const visit = visitOf(seat);
+  for (const harm of harms) {
+    const how = PAGE_HARM_HOW[harm.k];
+    if (!how) {
+      const blow = newBlow({ how: 'other', via: 'page' }, nowMs);
+      Object.assign(blow, { rolled: harm.n, landed: harm.n, hit: true });
+      visit.otherTaken += harm.n;
+      visit.recent.push(blow);
+      if (visit.recent.length > RECENT_BLOWS_KEPT) visit.recent.shift();
+      continue;
+    }
+    const { foe, described } = pageHarmFoe(room, harm);
+    const spell = harm.k === GS_PAGE_HARM.spell && harm.sp != null ? room.spells?.book?.get?.(harm.sp) : null;
+    /** @type {Record<string, any>} */
+    const own = { how };
+    if (harm.k === GS_PAGE_HARM.spell) Object.assign(own, { with: spell?.name ?? 'a spell', element: elementName(spell?.element ?? harm.el), effects: effectsOf(spell) });
+    else if (harm.k === GS_PAGE_HARM.round) own.element = elementName(harm.el);
+    own.via = 'page';
+    const blow = newBlow({ how, foe: described.kind, marks: described.marks, ...own }, nowMs);
+    Object.assign(blow, { foe: described, rolled: harm.n, landed: harm.n, hit: true });
+    commitOnSeat(seat, foe, blow, own, nowMs);
+  }
 }
 
 /**
@@ -647,7 +710,7 @@ const secondsBetween = (fromMs, toMs) => (fromMs == null || toMs == null ? null 
 /**
  * A seat left its room (seats.js seatLeave): a seat that fought or died there writes its visit's line, with its build,
  * its time in the fight, its kills and the Renown they paid, each death and what followed it, what it dealt and took
- * by source, the health it regained and what gave it, what it drank and used, the pools it spent, its skill uses and
+ * by source, the health no foe took, the health it regained and what gave it, what it drank and used, the pools it spent, its skill uses and
  * its loot.
  * @param {any} room the room's foes @param {any} seat @param {number} nowMs
  */
@@ -680,6 +743,7 @@ export function noteVisitEnded(room, seat, nowMs) {
         secondsFromLastDeathToLeave: secondsBetween(visit.deaths.at(-1)?.at ?? null, nowMs),
         damageDealt: sum(visit.dealt),
         damageTaken: sum(visit.taken),
+        otherDamageTaken: rounded(visit.otherTaken),
         healthRegained: rounded(visit.regained),
         heals: roundedSums(visit.heals),
         used: visit.used,

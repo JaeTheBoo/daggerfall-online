@@ -71,13 +71,13 @@ async function stood() {
   return { svc, raw, guild, member, treasury, purse, hold, held, watch, lines, chronicle, list };
 }
 
-test('SEAT1d THE UPKEEP AND NEGLECT: the Turning burns a palace\'s 2,500 from its holder\'s treasury; a short week is Neglect (the debt owed, Standing -10, a Chronicle row); the next week\'s Turning takes both weeks and calls it late (-5); a second short week lapses the Charter and voids its coming Edict (mutants: the burn; the debt; the late; the lapse; the void)', async (t) => {
+test('SEAT1d THE UPKEEP AND NEGLECT: the Turning burns a palace\'s 1,500 from its holder\'s treasury; a short week is Neglect (the debt owed, Standing -10, a Chronicle row); the next week\'s Turning takes both weeks and calls it late (-5); a second short week lapses the Charter and voids its coming Edict (mutants: the burn; the debt; the late; the lapse; the void)', async (t) => {
   let now = T0;
   t.mock.method(Date, 'now', () => now * 1000);
   const { raw, guild, treasury, purse, hold, held, watch, lines, chronicle, list } = await stood();
   const sh = await guild('Gamal', 'The Silver Hand', 'SH');
   hold(ANTICLERE, sh.gid);
-  treasury(sh.gid, 2600);
+  treasury(sh.gid, 1600);
   for (let w = W; w <= W + 4; w++) await watch(sh.gid, ANTICLERE, 100, w);
   now = AFTER(W);
   await list(sh.gm);
@@ -85,17 +85,17 @@ test('SEAT1d THE UPKEEP AND NEGLECT: the Turning burns a palace\'s 2,500 from it
   assert.deepEqual([purse(sh.gid), held(ANTICLERE.key).owed, held(ANTICLERE.key).standing], [100, 0, 55], 'held unchallenged +5, a Tithe of 6 moving nothing');
   now = AFTER(W + 1);
   await list(sh.gm);
-  assert.deepEqual([held(ANTICLERE.key).owed, held(ANTICLERE.key).standing], [2500, 50], 'Neglect: the week owed, Standing -10 (+5 unchallenged)');
+  assert.deepEqual([held(ANTICLERE.key).owed, held(ANTICLERE.key).standing], [1500, 50], 'Neglect: the week owed, Standing -10 (+5 unchallenged)');
   assert.equal(chronicle(ANTICLERE.key).at(-2), 'neglect');
-  treasury(sh.gid, 4900);   // 5,000 in all: both weeks
+  treasury(sh.gid, 2900);   // 3,000 in all: both weeks
   now = AFTER(W + 2);
   await list(sh.gm);
-  assert.deepEqual(lines('seat-upkeep').map((l) => l[4]), [2500, 5000], 'paid late: both weeks at once');
+  assert.deepEqual(lines('seat-upkeep').map((l) => l[4]), [1500, 3000], 'paid late: both weeks at once');
   assert.deepEqual([held(ANTICLERE.key).owed, held(ANTICLERE.key).standing, purse(sh.gid)], [0, 50, 0], 'late: -5 (+5 unchallenged)');
   assert.ok(chronicle(ANTICLERE.key).includes('late'));
   now = AFTER(W + 3);
   await list(sh.gm);
-  assert.equal(held(ANTICLERE.key).owed, 2500, 'Neglect again');
+  assert.equal(held(ANTICLERE.key).owed, 1500, 'Neglect again');
   // an Edict proclaimed for the week after the lapse falls with the Charter
   raw.prepare("INSERT INTO town_seat_edicts (key, week, edict, guild_id, set_by, at) VALUES (?, ?, 'market-day', ?, 'Gamal', ?)").run(ANTICLERE.key, W + 5, sh.gid, now);
   now = AFTER(W + 4);
@@ -106,7 +106,7 @@ test('SEAT1d THE UPKEEP AND NEGLECT: the Turning burns a palace\'s 2,500 from it
   assert.equal(raw.prepare('SELECT state FROM town_seat_edicts WHERE key = ? AND week = ?').get(ANTICLERE.key, W + 5).state, 'void');
 });
 
-test('SEAT1d OVERREACH AND THE CROWN\'S SCALE: a guild holding two palaces pays each one\'s upkeep a quarter more; a crown\'s 15,000 scaled by the week\'s accounts - at its floor of 0.4 on a server of few (mutants: the extra; the share; the scale; its floor)', async (t) => {
+test('SEAT1d OVERREACH AND THE CROWN\'S SCALE: a guild holding two palaces pays each one\'s upkeep a quarter more; a crown\'s 4,000 scaled by the week\'s accounts - at its floor of 0.4 on a server of few (mutants: the extra; the share; the scale; its floor)', async (t) => {
   let now = T0;
   t.mock.method(Date, 'now', () => now * 1000);
   const { raw, guild, treasury, hold, watch, lines, list } = await stood();
@@ -121,7 +121,7 @@ test('SEAT1d OVERREACH AND THE CROWN\'S SCALE: a guild holding two palaces pays 
   now = AFTER(W);
   await list(eo.gm);
   const paid = raw.prepare("SELECT src_id, amount FROM marks_ledger WHERE kind = 'seat-upkeep' ORDER BY seq").all().map((r) => [r.src_id, Number(r.amount)]);
-  assert.deepEqual(paid.filter(([g]) => g === eo.gid).map(([, a]) => a), [3125, 3125], 'two palaces: extra 1, +25% each');
+  assert.deepEqual(paid.filter(([g]) => g === eo.gid).map(([, a]) => a), [1875, 1875], 'two palaces: extra 1, +25% each');
   assert.deepEqual(paid.filter(([g]) => g === ic.gid).map(([, a]) => a), [Math.floor(SEAT_UPKEEP.crown * CROWN_SCALE.least)], 'a crown at the floor');
   assert.equal(lines('seat-upkeep').length, 3);
 });
@@ -245,7 +245,7 @@ test('SEAT1d THE EDICTS: proclaimed by an Officer for the coming week, replaced 
   assert.deepEqual((await edict(off, 'curfew')).body, { ok: true, next: 'curfew' });
   assert.deepEqual((await edict(off, 'festival')).body, { ok: true, next: 'festival' }, 'replaced');
   assert.equal(raw.prepare('SELECT edict, week FROM town_seat_edicts WHERE key = ?').get(ANTICLERE.key).week, W + 1, 'for the coming week');
-  treasury(sh.gid, 2500 + EDICTS.festival.cost.palace);
+  treasury(sh.gid, SEAT_UPKEEP.palace + EDICTS.festival.cost.palace);
   await watch(sh.gid, ANTICLERE, 100, W);
   now = AFTER(W);
   const seats = (await list(sh.gm)).seats;
@@ -261,7 +261,7 @@ test('SEAT1d THE EDICTS: proclaimed by an Officer for the coming week, replaced 
   // a Festival the treasury cannot pay falls
   raw.prepare("INSERT INTO town_seat_edicts (key, week, edict, guild_id, set_by, at) VALUES (?, ?, 'open-gates', ?, 'x', ?)").run(ANTICLERE.key, W + 2, sh.gid, now);
   await watch(sh.gid, ANTICLERE, 100, W + 1);
-  treasury(sh.gid, 2500);
+  treasury(sh.gid, SEAT_UPKEEP.palace);
   now = AFTER(W + 1);
   await list(sh.gm);
   assert.equal(raw.prepare('SELECT state FROM town_seat_edicts WHERE key = ? AND week = ?').get(ANTICLERE.key, W + 2).state, 'law', 'Open Gates costs nothing');
@@ -313,7 +313,7 @@ test('SEAT1d THE LEVY AND THE BOUNTY: a harvest in a Levy seat\'s bailiwick give
   const off = await member(sh, 'Ofelia', 1);
   assert.equal((await svc.call('/v1/seats/edict', { character: off.character, key: ANTICLERE.key, edict: 'bounty', setAside: 10 }, off.secret)).body.error, 'bad-bounty');
   assert.equal((await svc.call('/v1/seats/edict', { character: off.character, key: ANTICLERE.key, edict: 'bounty', setAside: 60 }, off.secret)).status, 200);
-  treasury(sh.gid, 2500 + 60);
+  treasury(sh.gid, SEAT_UPKEEP.palace + 60);
   await watch(sh.gid, ANTICLERE, 100, W);
   now = AFTER(W);
   await list(sh.gm);

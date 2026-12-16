@@ -76,7 +76,7 @@
   {
     "name": "BLM-C1-the-box-the-continent-with-it-off",
     "file": "src/ui/heldMap.js",
-    "old": "    return this._tamriel ? tamrielFrameInBay() : { x0: 0, y0: 0, w: this._size.width, h: this._size.height };",
+    "old": "    return this._tamriel || this._zoneMap ? tamrielFrameInBay() : { x0: 0, y0: 0, w: this._size.width, h: this._size.height };",
     "new": "    return tamrielFrameInBay();",
     "tests": [
       "test/ui/bayleft_marks.test.js"

@@ -1058,6 +1058,27 @@ test('AUDIT OW5b E1: THE ENEMIES STOP ASKED BY THE ENCOUNTER THAT MEETS THE TRAV
     assert.equal(to.update({ topWindowIsTravelUI: true }).stopped, undefined, 'the sweep keeps the same grace');
     assert.deepEqual(boxed, []);
   }
+  // a fight the traveller chose: stopped through the panel, no roll however cautious, no grace however fresh, no box
+  {
+    const { to, ui, boxed } = walking({ roll: 1 });
+    to.beginTravel({ pixel: { x: 900, y: 250 }, name: 'Nowhere' }, true);
+    assert.equal(to.encounter(), 'avoided', 'a won roll first, so its grace runs');
+    assert.equal(to.encounter({ sought: true }), 'stopped', 'the chosen fight is met inside the grace');
+    assert.deepEqual([ui.isShowing, !!to.state.autopilot, to.destinationName], [false, false, 'Nowhere'], 'stopped at once, kept for the Resume');
+    assert.deepEqual(boxed, [], 'the traveller chose it: nothing to tell them');
+    const rolled = walking({ roll: 1 });
+    rolled.to.beginTravel({ pixel: { x: 900, y: 250 }, name: 'Nowhere' }, true);
+    assert.equal(rolled.to.encounter({ sought: true }), 'stopped', 'a cautious traveller\'s winning roll never asked');
+    assert.equal(to.encounter({ sought: true }), null, 'the journey stopped: nothing more to stop');
+  }
+  // a won roll asked to be silent leaves the panel's line to its caller
+  {
+    const { to, ui, boxed } = walking({ roll: 1 });
+    to.beginTravel({ pixel: { x: 900, y: 250 }, name: 'Nowhere' }, true);
+    assert.equal(to.encounter({ silentAvoid: true }), 'avoided');
+    assert.deepEqual([ui.isShowing, !!to.state.autopilot, ui.message], [true, true, ''], 'taken up again, the panel says nothing');
+    assert.deepEqual(boxed, []);
+  }
 });
 
 test('TO1: the follow key - a road under the feet and a facing that matches begins a leg; nothing under the feet says so', () => {
@@ -1341,10 +1362,10 @@ test('TO1: the map and the popup carry the mod\'s own additions', () => {
   assert.match(p, /return \(settings\.cautiousTravel \|\| !speedCautious\) && \(settings\.stopAtInnsTravel \|\| !sleepModeInn\) && !travelShip;/);
   assert.match(p, /isPlayerControlledTravel\(\) \{\s*\n\s*return isPlayerControlledTravel\(this\._to\?\.settings, this\);/, 'the method is the pure law over its own three toggles');
   const ov = read('src/ui/heldMap.js');
-  assert.match(ov, /playerControlled: st\.it \? false : isPlayerControlledTravel\(st\.to\?\.settings, st\.opts\),/, 'and the DEFAULT skin commits the same word - the mod was unreachable from it before');   // IT1 (PIN MOVED): a driver's trip is never walked
+  assert.match(ov, /playerControlled: st\.carriage \? false : isPlayerControlledTravel\(st\.to\?\.settings, st\.opts\),/, 'and the DEFAULT skin commits the same word - the mod was unreachable from it before');   // IT1 (PIN MOVED): a driver's trip is never walked
   assert.match(ov, /enforceShipRestriction\(st\.to\.settings, st\.opts, this\._shipCtx\(\)\)/, 'OnPush\'s guard on the default skin');
   assert.match(ov, /const refusal = shipTravelRefusal\(\{ settings, \.\.\.this\._shipCtx\(\) \}\);/, 'and the ship click\'s');
-  assert.match(p, /if \(!this\.itKind && \(this\.coordsOnly \|\| this\.isPlayerControlledTravel\(\)\)\) \{/, 'the fork is in CallFastTravelGoldCheck, where the mod puts it');   // IT1 (PIN MOVED): Immersive Travel's popups have no walked arm
+  assert.match(p, /if \(!this\.carriage && \(this\.coordsOnly \|\| this\.isPlayerControlledTravel\(\)\)\) \{/, 'the fork is in CallFastTravelGoldCheck, where the mod puts it');   // a carriage driver's popup has no walked arm
   assert.match(p, /playerControlled: true,/);
   assert.match(p, /_scaleTripCost\(c0\)/);
   assert.match(p, /shipTravelRefusal\(\) \{/);

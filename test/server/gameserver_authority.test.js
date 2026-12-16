@@ -355,7 +355,7 @@ async function keys() {
   const raw = Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url');
   return { privateKey: kp.privateKey, publicKey: await importPublicKeyB64(raw, { subtle }) };
 }
-const tokenFor = (privateKey, s) => mintToken({ s, n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+const tokenFor = (privateKey, s) => mintToken({ s, n: 'Tester', k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
 
 /** A seat on a real socket: its welcome, and a way to wait for a frame of a kind. */
 async function seatOn(gs, privateKey) {

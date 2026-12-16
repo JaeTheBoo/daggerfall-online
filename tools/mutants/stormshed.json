@@ -42,8 +42,8 @@
   {
     "name": "STORM-SHED-mint-kept-past-token",
     "file": "src/net/accountClient.js",
-    "old": "        if (era === forgets) held = { token, secret: session.secret, character: named, at: now(), sent, rooms: new Set() };   // STORM-SHED: opened by a hello (`opened`), never by the mint\n        cool = { secret: null, fails: 0, until: -Infinity, why: null };\n",
-    "new": "        if (era === forgets) held = { token, secret: session.secret, character: named, at: now(), sent, rooms: new Set() };   // STORM-SHED: opened by a hello (`opened`), never by the mint\n",
+    "old": "        if (era === forgets) held = { token: pair.token, gs: pair.gs, secret: session.secret, character: named, at: now(), sent, rooms: new Set() };   // STORM-SHED: opened by a hello (`opened`), never by the mint\n        cool = { secret: null, fails: 0, until: -Infinity, why: null };\n",
+    "new": "        if (era === forgets) held = { token: pair.token, gs: pair.gs, secret: session.secret, character: named, at: now(), sent, rooms: new Set() };   // STORM-SHED: opened by a hello (`opened`), never by the mint\n",
     "tests": [
       "test/net/stormshed.test.js"
     ],
@@ -72,7 +72,7 @@
   {
     "name": "STORM-SHED-opened-unheard",
     "file": "src/net/accountClient.js",
-    "old": "      if (held && room != null && held.token === token) held.rooms.add(room);\n",
+    "old": "      if (held && room != null && (held.token === token || held.gs === token)) held.rooms.add(room);\n",
     "new": "",
     "tests": [
       "test/net/stormshed.test.js"
@@ -82,7 +82,7 @@
   {
     "name": "STORM-SHED-any-token-word",
     "file": "src/net/accountClient.js",
-    "old": "if (held && room != null && held.token === token) held.rooms.add(room);",
+    "old": "if (held && room != null && (held.token === token || held.gs === token)) held.rooms.add(room);",
     "new": "if (held && room != null) held.rooms.add(room);",
     "tests": [
       "test/net/stormshed.test.js"

@@ -111,7 +111,7 @@ async function stood() {
   const who = await S.seated('Aldric', { save: freshSave({ name: 'Aldric', race: 'breton', masteredSkills: [] }) });
   const tok = async () => {
     skew += 1000;   // the home takes each token once
-    return (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.token;
+    return (await S.call('/v1/auth/token', { character: who.character, home: true }, who.secret)).body.token;
   };
   return { judge, env, who, tok };
 }

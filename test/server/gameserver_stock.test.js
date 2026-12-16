@@ -18,7 +18,9 @@ const SEAT = 'interior:m99.3';
 const SHELF = { k: 'shelf', i: 2, bt: BUILDING_TYPES.Armorer };
 
 test('stock door: a list is rolled on a judge\'s thread, each character\'s copy at its own level, and a piece leaves a copy once; the key alone opens it', async () => {
-  const judge = await createActJudge({ key: KEY, port: 0, workers: 1, log: () => {} });
+  /** @type {string[]} */
+  const lines = [];
+  const judge = await createActJudge({ key: KEY, port: 0, workers: 1, log: (/** @type {string} */ line) => lines.push(line) });
   try {
     await judge.ready;
     const ask = async (/** @type {any} */ body, key = KEY) => {
@@ -38,6 +40,8 @@ test('stock door: a list is rolled on a judge\'s thread, each character\'s copy 
     // a shape the stock does not read, and a seat that is no building
     assert.equal((await ask({ seat: SEAT, asks: [{ ...SHELF, ql: 20 }] })).status, 400, 'a page names no quality');
     assert.equal((await ask({ seat: 'dungeon:m99', asks: [SHELF] })).status, 400);
+    // each ask turned away is a line of the judge's log, as a refused act is
+    assert.deepEqual(lines.filter((line) => line.startsWith('stock: ask')), ['stock: ask for -: shape', 'stock: ask for -: shape']);
   } finally {
     await judge.close();
   }
@@ -66,6 +70,40 @@ test('stock: a list is rolled once though two ask at once, a new day stocks anew
   now += 2 * 86_400_000;
   assert.deepEqual([(await stock.ask(asks)).body.lists, runs], [[[item]], 3]);
   assert.deepEqual(stock.size(), { seats: 1, lists: 2 }, 'the day\'s roll and the one character\'s copy of it');
+});
+
+test('stock: a list that stands nowhere is one log line with both types, and each roll that fails is one with why', async () => {
+  /** @type {string[]} */
+  const lines = [];
+  const nowhere = { status: 200, body: { ok: true, items: [], endless: [], floors: [], no: 'shop', ft: BUILDING_TYPES.House1 } };
+  /** @type {Record<string, () => any>} the thread's answer by the list's name */
+  const answers = {
+    'shelf:2': () => nowhere,
+    'shelf:0': () => ({ status: 500, body: { ok: false, why: 'error' }, note: 'TypeError' }),
+    'shelf:1': () => {
+      throw new Error('the pool is closed');
+    },
+  };
+  const stock = createStock({
+    clock: () => Date.UTC(2026, 10, 10),
+    log: (line) => lines.push(line),
+    run: async (bytes) => {
+      const roll = JSON.parse(Buffer.from(bytes).toString('utf8'));
+      return answers[`${roll.s.k}:${roll.s.i}`]();
+    },
+  });
+  const shelves = [{ ...SHELF, i: 0 }, { ...SHELF, i: 1 }, SHELF];
+  assert.deepEqual((await stock.ask({ id: 'a', seat: SEAT, lv: 5, g: 'male', asks: shelves })).body.lists, [null, null, []]);
+  const shelfSaid = (/** @type {number} */ index) => `stock: shelf:${index} at ${SEAT} for a`;
+  assert.deepEqual([...lines].sort(), [
+    `${shelfSaid(0)}: not rolled, error (TypeError)`,
+    `${shelfSaid(1)}: not rolled, the pool is closed`,
+    `${shelfSaid(2)}: nowhere, shop (page type ${BUILDING_TYPES.Armorer}, files ${BUILDING_TYPES.House1})`,
+  ]);
+  // the empty list is kept all day: another character's ask reads it, and is no new line
+  lines.length = 0;
+  assert.deepEqual((await stock.ask({ id: 'b', seat: SEAT, lv: 5, g: 'male', asks: [SHELF] })).body.lists, [[]]);
+  assert.deepEqual(lines, []);
 });
 
 test('stock: a shop\'s quality is the stock\'s own - the middle on most days, now and then a better or a poorer day, the same for every shelf', () => {

@@ -51,12 +51,18 @@ record (provenance, files, art) is `vendor/daggerfall-enemy-expansion/README.md`
   (`game-server/src/mods.js`, `11-Multiplayer/Server-Combat.md`), and sizes its enemies by their pictures' headers.
 - New enemies show their names in the player's language (`src/systems/enemyExpansion/dexNames.js`); the mod shows its
   English names in every language.
+- A soul the trap takes from one of the mod's monsters binds at the Item Maker as a classic monster of its kind, the
+  nearest in level (`src/systems/enemyExpansion/dexSouls.js`, the owner). The maker lists that classic soul, at its
+  price and with its side effects, and the item records it. Binding spends a gem that holds a mod's soul before one
+  that holds the classic soul, which a shop prices higher (`mysticism.js` `removeFilledTrap`). The mod's people are
+  humanoids, whom no trap takes.
 
 ## Daggerfall Unity
 
 The mod is a DFU mod (`BestiaryMod.cs`, `DEX_RRICompat.cs`, the troll corpse scripts). Departures: localized names;
 Morrowind bodies (DFU draws only sprites); online play; MUDEX is loaded for the player where Meaner Monsters only asks
-the player to switch.
+the player to switch; a mod monster's soul binds as a classic one, where DFU's Soul Bound (`SoulBound.cs`
+`EnumerateFilledTraps`) counts only the 43 classic souls and such a gem never enchants.
 
 ## Code and tests
 
@@ -65,6 +71,7 @@ the player to switch.
 - `src/characters/enemy/customEnemies.js`, `enemyBasics.js`, `enemyEntity.js` - DFU's enemy doors
 - `src/scenes/corpsePrefabHost.js` - the hosts' door for the troll's corpse prefab
 - `tools/dexExtract.mjs` - splits the bundle's art and measures it against every TEXTURE record
-- `test/systems/enemyExpansion/` - the port, the record against the DLL (`dex0_record.test.js`), sprites
+- `test/systems/enemyExpansion/` - the port, the record against the DLL (`dex0_record.test.js`), sprites, a
+  monster's soul at the Item Maker (`dexsouls_bind.test.js`)
 - `test/net/world2.test.js`, `test/net/bodyloot_protocol.test.js` - the troll online
 - `test/server/gameserver_mods.test.js` - the mod on the game server, against the online client's collection

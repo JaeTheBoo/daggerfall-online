@@ -4,7 +4,7 @@
 // A death screen or a duel holds the reload (at most UPDATE_HOLD_MAX_MS), so no corpse or duel health is saved.
 import { t } from '../systems/textManager.js';
 import { releaseUnloadGuard } from '../systems/unloadGuard.js';
-import { buildUpdateText, buildUpdateSeen, fetchLiveBuildTag } from '../net/updateNotice.js';
+import { buildUpdateText, buildUpdateSeen, fetchLiveBuildTag, askLiveBuildTag } from '../net/updateNotice.js';
 import { BUILD_TAG } from '../buildTag.js';
 import { forceShellUpdates } from '../systems/shellUpdates.js';
 import { getPref } from '../systems/uiPrefs.js';
@@ -160,8 +160,9 @@ export function startForcedUpdate(opts = {}) {
 export function pollForUpdate(opts, shell = globalThis.daggerShell) {
   _pollOpts = opts;
   forceShellUpdates(shell, () => autoUpdatesOn() && startForcedUpdate({ ...opts, app: true, reload: () => shell.restartForUpdate() }));   // AUTO-UPDATE: the switch read when the update is heard
-  // `fetchLiveBuildTag` swallows its own throws; the second handler is the belt for a rejection it cannot see
-  return fetchLiveBuildTag(globalThis.location?.href ?? '').then((tag) => buildUpdateSeen(tag, BUILD_TAG) === 'changed' && (autoUpdatesOn() ? startForcedUpdate(opts) : opts.notice?.(updateReadyNoticeText())), () => {});
+  // `fetchLiveBuildTag` swallows its own throws; the second handler is the belt for a rejection it cannot see. The ask
+  // is shared with the page's own watch (systems/updateReady.js), which shows the Update button for the same answer
+  return askLiveBuildTag(globalThis.location?.href ?? '').then((tag) => buildUpdateSeen(tag, BUILD_TAG) === 'changed' && (autoUpdatesOn() ? startForcedUpdate(opts) : opts.notice?.(updateReadyNoticeText())), () => {});
 }
 
 /** How often a page the game server calls old asks the site again: once a refused knock, at most this often. */

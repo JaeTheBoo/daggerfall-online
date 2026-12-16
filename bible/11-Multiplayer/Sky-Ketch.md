@@ -90,7 +90,8 @@ better, `KT_SPOILS_PELLETS` Pellets, the Dwarven Thunderlock (`KT_THUNDERLOCK_CH
 `KETCH_GILDED_CHANCE` each (`src/systems/gilded.js`).
 
 **On screen** (`src/ui/ketch/ketchHud.js`). The voyage tracker (stage, wave, cells, forks, crew, clocks) and the Warden's
-bar. Every line goes through the text core (`src/systems/ketch/ketchWords.js`); the relay's own English refusals are
+bar. A fork shows no health bar: a blow on it rings and flares at its tines at once (`src/scenes/ketch/ketchFight.js`
+`forkHit`, `KT_FORK_FLARE`). Every line goes through the text core (`src/systems/ketch/ketchWords.js`); the relay's own English refusals are
 read back by key (`ketchRefusal`).
 
 **The questline** (`skyKetch`, `src/systems/questlines/qlLines.js`, from Imrah Bel-Tavir): The Ketch That Never Lands,

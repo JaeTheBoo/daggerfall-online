@@ -73,7 +73,8 @@ import { buttonText } from '../../systems/controlsConfig.js'; // GetButtonText -
 // four more places to forget it. The module is a leaf here: it imports
 // systems/skills.js and a faction constant, and nothing in ui/.
 import { playerEntity } from '../../characters/playerEntity.js';
-import { skillsRestRaises } from '../../systems/restRaise.js'; // SKILL-TICK: the skills a rest now raises, as the Stats page says it
+import { countReadyToImprove } from '../../systems/advancement.js';
+import { ownMinutes } from '../../systems/worldTick.js';
 import { openLevelUpWindow } from './levelUpOpener.js'; // LV3: the strip's level row is a button now
 import { noteFirstUse } from '../../systems/tutorials.js'; // TUT1: the first touch of a system pops its tutorial page
 
@@ -544,7 +545,7 @@ function rowNode(doc, r) {
  */
 export const levelOwed = (e = playerEntity) => !!e?.readyToLevelUp;
 /** SKILL-TICK: how many skills a rest now raises - what the Skills ready tile counts. */
-export const skillsImprovable = (e = playerEntity) => skillsRestRaises(e);
+export const skillsImprovable = (e = playerEntity) => countReadyToImprove(e, { now: ownMinutes() });
 
 export function drawLevelNotices({
   owed = levelOwed(),

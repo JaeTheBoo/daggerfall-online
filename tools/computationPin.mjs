@@ -189,7 +189,7 @@ export const FIRST_VISIT_COMPUTATIONS = Object.freeze({
       ['src/formats/worldData/worldDataPack.js', 'openWorldDataPack'],
       ['src/formats/worldData/worldDataPatch.js', 'rebuildWorldDataPatch'],
       ['src/world/arena/arenaCity.js', 'installArena'],
-      ['src/world/immersiveTravelGates.js', 'installImmersiveTravelGates'],
+      ['src/world/carriageStops.js', 'installCarriageStops'],
       ['src/scenes/modWorldData.js', 'loadModWorldData'],
       ['src/world/terrain/groundTilesKept.js', 'pack'],
       ['src/world/terrain/groundTilesKept.js', 'unpack'],
@@ -198,6 +198,31 @@ export const FIRST_VISIT_COMPUTATIONS = Object.freeze({
     skip: [
       'src/world/terrain/terrainTiles.js',
       'src/world/terrain/groundTilesKept.js',
+      'src/world/portSitesKept.js',
+      ...KEPT,
+    ],
+  },
+  locationRects: {
+    // a town's rect and outline and an isle template's basis, off the blocks as the door serves them (groundTiles'
+    // roots): the rect reader, the outline code it reaches, the isles' answer and the kept form
+    roots: [
+      ['src/formats/blocksFile.js', 'BlocksFile'],
+      ['src/formats/worldData/worldDataReplacement.js', 'getDFBlockReplacementData'],
+      ['src/formats/worldData/worldDataPack.js', 'openWorldDataPack'],
+      ['src/formats/worldData/worldDataPatch.js', 'rebuildWorldDataPatch'],
+      ['src/world/arena/arenaCity.js', 'installArena'],
+      ['src/world/carriageStops.js', 'installCarriageStops'],
+      ['src/scenes/modWorldData.js', 'loadModWorldData'],
+      ['src/world/terrain/terrainTiles.js', 'locationRectReader'],
+      ['src/world/terrain/terrainTiles.js', 'locationRectText'],
+      ['src/world/etherWatersBake.js', 'etherPlaceRects'],
+      ['src/world/terrain/locationRectsKept.js', 'packRect'],
+      ['src/world/terrain/locationRectsKept.js', 'unpackRect'],
+    ],
+    files: [['vendor', /\/WorldData(Patches)?\/[^/]+\.json$|\.pack\.json\.gz$/]],
+    skip: [
+      'src/world/terrain/groundTilesKept.js',
+      'src/world/terrain/locationRectsKept.js',
       'src/world/portSitesKept.js',
       ...KEPT,
     ],
@@ -229,6 +254,27 @@ export const FIRST_VISIT_COMPUTATIONS = Object.freeze({
       ['src/world/dfLook.js', 'setDfLookPalette'],
     ],
     skip: ['src/world/ships/standInsKept.js', ...KEPT],
+  },
+  snowpack: {
+    // a lattice point's packs at a step: the lattice and the weather, air and clocks it reads; the kept form, the rule
+    // a kept point is used by, and the stamp of the map the births read
+    roots: [
+      ['src/systems/weather/snowpack.js', 'SnowpackLattice'],
+      ['src/systems/weather/snowpackKept.js', 'packPoint'],
+      ['src/systems/weather/snowpackKept.js', 'restorePoint'],
+      ['src/systems/weather/snowpackKept.js', 'regionStamp'],
+      ['src/systems/weather/snowpackKept.js', 'regionHalfPixels'],
+    ],
+    skip: ['src/systems/weather/snowpackKept.js', ...KEPT],
+  },
+  arenaSeal: {
+    // the colosseum's sealed mesh from the mesh as built: the seal, whole and a breath at a time, and the kept form
+    roots: [
+      ['src/world/arena/arenaModel.js', 'sealArenaSeams'],
+      ['src/world/arena/arenaModel.js', 'sealArenaSeamsSliced'],
+      ['src/world/arena/arenaSealKept.js', 'sealedRecord'],
+    ],
+    skip: ['src/world/arena/arenaSealKept.js', ...KEPT],
   },
 });
 

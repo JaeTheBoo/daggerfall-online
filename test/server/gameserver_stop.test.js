@@ -23,7 +23,7 @@ async function keys() {
 
 /** A socket welcomed into `room` as `name`. */
 async function seated(port, privateKey, name, room = DUNGEON) {
-  const tok = await mintToken({ s: `acct-${name}`, n: name, k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: `acct-${name}`, n: name, k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   const ws = new WebSocket(`ws://localhost:${port}/play`);
   const welcome = new Promise((resolve) => {
     ws.on('message', (d) => JSON.parse(String(d)).t === 'welcome' && resolve(true));

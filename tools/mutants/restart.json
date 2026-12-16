@@ -20,13 +20,83 @@
   "why": "a socket that never said who it is is sent the hub's frames"
  },
  {
-  "name": "RESTART-page-saves-nothing",
-  "file": "src/systems/online/onlineCheckpointClock.js",
-  "old": "    _asked = true;\n    say(restartSoonText(s));",
-  "new": "    say(restartSoonText(s));",
+  "name": "RESTART-done-word-not-held",
+  "file": "server/src/restartNotice.js",
+  "old": "  if ('done' in word) doneHeld.set(hub, { w: word.w, at: Date.now() });",
+  "new": "",
   "tests": [
    "test/server/restartnotice.test.js"
   ],
-  "why": "the player is told the game is saved and no save is asked"
+  "why": "a page that came back after a restarted relay never hears that the restart is done"
+ },
+ {
+  "name": "RESTART-hub-hello-says-no-done",
+  "file": "server/src/index.js",
+  "old": "{ await sayStaffBook(this, ws, now); sayRestartDone(this, ws, now); }",
+  "new": "{ await sayStaffBook(this, ws, now); }",
+  "tests": [
+   "test/server/restartnotice.test.js"
+  ],
+  "why": "a socket that joins the hub after the deploy said the restart is done never hears it"
+ },
+ {
+  "name": "RESTART-page-saves-nothing",
+  "file": "src/systems/online/onlineCheckpointClock.js",
+  "old": "    _asked = true;\n    say(restartSoonText(w));",
+  "new": "    say(restartSoonText(w));",
+  "tests": [
+   "test/server/restartnotice.test.js"
+  ],
+  "why": "the page is told a restart is coming and no save is asked"
+ },
+ {
+  "name": "RESTART-done-without-word-ahead",
+  "file": "src/net/restartSoon.js",
+  "old": "  if (!restartToldAhead(now)) return null;\n  const what",
+  "new": "  const what",
+  "tests": [
+   "test/server/restartnotice.test.js"
+  ],
+  "why": "every page that joins after a deploy, and every rejoin, says the restart is done"
+ },
+ {
+  "name": "RESTART-link-says-no-line",
+  "file": "src/net/online.js",
+  "old": "const text = restartHeard(m.s, m.w); if (text && this._lineIn(room, null, now)) this.onRed?.({ text, at: now });",
+  "new": "restartHeard(m.s, m.w);",
+  "tests": [
+   "test/server/restartnotice.test.js"
+  ],
+  "why": "a restart told ahead puts no line in the chat"
+ },
+ {
+  "name": "RESTART-version-change-over-deploy-word",
+  "file": "src/net/updateNotice.js",
+  "old": "  if (restartToldAhead(now)) return 'ahead';\n",
+  "new": "",
+  "tests": [
+   "test/server/restartnotice.test.js"
+  ],
+  "why": "a relay restart told ahead is said three times: ahead, as its sockets come back, and done"
+ },
+ {
+  "name": "RESTART-deploy-waits-not",
+  "file": "infra/realm/realm-stack.sh",
+  "old": "    sleep \"$RESTART_TELL_S\"\n",
+  "new": "",
+  "tests": [
+   "test/tooling/boxdeploy.test.js"
+  ],
+  "why": "players are told a restart is coming and it comes at once, before any page can save"
+ },
+ {
+  "name": "RESTART-deploy-says-no-done",
+  "file": "infra/realm/realm-stack.sh",
+  "old": "  said=$(tell_players \"{\\\"done\\\":true,\\\"w\\\":\\\"$RESTART_WHAT\\\"}\")\n",
+  "new": "",
+  "tests": [
+   "test/tooling/boxdeploy.test.js"
+  ],
+  "why": "players are told the server is being updated and never that it is done"
  }
 ]

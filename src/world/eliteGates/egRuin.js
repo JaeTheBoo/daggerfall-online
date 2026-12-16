@@ -3958,7 +3958,5 @@ export function egRuinBands(c) {
 }
 /** The lamp's tint for a column of band `band` (world/eliteGates/egAtmos.js - the band's fixtures' flame). */
 export const egRuinLampTint = (band) => egAtmosOf(band).lamp;
-/** Test seams: the hall's law as the ruin reads it, and its floor tests. */
-export const egRuinLaw = (spec) => ruinLaw(spec);
 export { onFloor as egRuinOnFloor, topOf as egRuinTopOf };
 void rng;

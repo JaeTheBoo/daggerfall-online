@@ -10,7 +10,8 @@ layouts and 2,413 instance lists in 44 region folders. The player meets it wande
 - **The loader** (`src/world/worldOfDaggerfall/worldOfDaggerfall.js` `WodWorld`). One per page, as the mod's
   `LocationLoader` lives for the game. `open` reads the prefabs and region 17's folder; each region the player enters
   appends its folder in event order. Online the list is every folder at once in one order (17, then ascending), so a
-  room agrees on the ground the mod levels.
+  room agrees on the ground the mod levels. The 65 prefabs come as one file (`wodPrefabTexts.js`), which `open` asks
+  for once.
 - **The pick** (`src/world/worldOfDaggerfall/wodLocationLoader.js`). When a terrain tile promotes, the whole instance
   list is walked in order, and an instance is refused when the tile already holds a location, the tile is sea, it
   names another pixel, its position is out of range, a road or track crosses the pixel, its prefab is missing or it
@@ -63,3 +64,4 @@ Departures:
 - `test/world/worldOfDaggerfall/roadsclear.test.js` - off the roads
 - `test/world/worldOfDaggerfall/audit_wod_branch.test.js` - the branch audit's pins
 - `test/world/worldOfDaggerfall/fb1018f_wodsea.test.js` - the sea test
+- `test/tree/boottexts.test.js` - the prefabs one file, asked for once

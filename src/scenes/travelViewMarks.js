@@ -26,6 +26,7 @@ import { vendorWaypoint } from '../systems/vendorWaypoint.js';
 import { warmAshesOn } from '../systems/warmAshesShips.js';
 import { WILD_MARK } from '../systems/wild/wildAlert.js';
 import { WILD_TEXT } from '../systems/wild/wildZone.js';
+import { greaterGiantName } from '../systems/wild/wildGiants.js';
 import { pvpSkullOf } from './pvpFlagHost.js';   // PVP-SKULL: a flagged player's skull on the Overworld too
 
 /** OW-QUEST: a quest mark's words on the Overworld - the first quest's title (the followed one first, questMapMarks'
@@ -47,7 +48,7 @@ export function createTravelViewMarks(host) {
   const {
     TV_PLACE_LIFT, _bandChase, _bandSpent, _hiddenPeers, _lodesSensed, _peerMapPoses, _townOfMapId, _tvBountyHold,
     _tvLodeHold, _tvPartyHold, _tvVendorHold, _tvWaypointHold, _veils, _wildStrangerIds, bandMake, bandNowMs,
-    bandPlace, cam, carriageTown, csaOn, livingHideoutsHostOf, lodeSense, lodeWords, motherlodeBook,
+    bandPlace, cam, carriageTown, csaOn, exteriorFoes, livingHideoutsHostOf, lodeSense, lodeWords, motherlodeBook,
     myGuildTag, owForecast, params, player, playerTravelPixel, questPixel, seaRaidPeerChase, townEcon, state, travelViewBands, tvPlaceRect, tvPlaceSummary,
     travelViewCamps, travelViewDungeons, travelViewFarPlaces, travelViewPlaces, travelViewRaiders, travellerBook,
     tvRaid, tvSceneKept, tvTrip, tvTripLive, walkMode, wildCampKeys, wildHidesPlayer
@@ -251,6 +252,12 @@ export function createTravelViewMarks(host) {
     const myGt = myGuildTag();   // OW-KIN: asked once a frame, not once a player
     // the room's drawable peers, as this frame's onlineFrame sifted them (it runs before the readout): the concealed
     // (`_hiddenPeers`) and the veiled (`_veils`) are never marked
+    // Cyrodiil's Greater Giants on the Overworld, as the foes they are
+    for (const giant of exteriorFoes.foes) {
+      if (!giant.entity?.wildGiant || giant.entity.health <= 0 || !giant.ai?.feet) continue;
+      const feet = giant.ai.feet;
+      marks.push({ key: `giant:${giant.id ?? giant.entity.name ?? marks.length}`, at: [feet[0], feet[1] + 8, feet[2]], label: greaterGiantName(), kind: 'stranger', edge: true });
+    }
     for (const d of host.online?.drawable?.() ?? []) {
       if (!d?.shown || _hiddenPeers.has(d.id) || _veils.has(d.id)) continue;
       const f = host.onlineToScene(_peerMapPoses.get(d.id) ?? d.shown);

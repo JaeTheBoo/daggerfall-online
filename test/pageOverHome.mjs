@@ -8,10 +8,11 @@ import { Character, _resetHomeKey } from '../server/src/characterHome.js';
 import { CHAR_HOME_PREFIX } from '../src/net/realm/charHome.js';
 import { openRealmBoot as hostBoot, createRealmSession as hostSession } from '../src/scenes/realmHomeHost.js';
 import { standService } from './accountDb.mjs';
+import { REALM_HOSTS } from '../src/net/realmHosts.js';
 import { freshSave } from './realmSeat.mjs';
 
 const P = '0011223344556677';
-const RELAY = 'wss://relay.test';
+const RELAY = `wss://${REALM_HOSTS.beta.relay}`;   // the page joins only a realm's own relay (net/realmHosts.js)
 export const ticks = async (n = 30) => {
   for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r));
 };

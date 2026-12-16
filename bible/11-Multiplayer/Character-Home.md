@@ -97,6 +97,10 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | `back { n, seq }` | home | The home read the record again and holds it at `seq`. |
 | `own { on }` | page | The socket asks for the game server's events (`on` true), or stops them. The page asks for none yet. |
 | `own { evs }` | home | The game server's events the home just applied to its owned copy (`Server-Character.md`), to each socket that asked. |
+| `spawn` | page | Asks for the character's own gathering nodes in sight. |
+| `spawns { at, r }` | home | The map pixel the character stands in, and each roll in sight as `[x, y, day, half hour, seed]` (Gathering nodes, below). Sent when the rolls in sight change, and to a `spawn`. |
+| `vouch { q, x, y, d, w }` | page | Asks for a voucher for a roll in sight, for a harvest. |
+| `vouched { q, v }` or `vouched { q, why }` | home | The voucher, or why not: `hello`, `shape`, `gone` (no such roll in sight) or `key` (no vault key). |
 | `lost { why }` | home | A newer checkout, a death or a ban took the character, or `elsewhere`: the player took another character. Close 4410. |
 | `bye` | both | The page leaves. The home commits, gives the lease back, says `bye` and closes 1000. |
 
@@ -114,6 +118,29 @@ a page from before it pays a session, a spell, a service, a journey and a statio
 cell outdoors (the newest one, at most once each 2 seconds a socket), and each fall
 the Wild signs, over an internal ask with the vault's key (`server/src/homeSeats.js`). The home keeps the 8 newest
 rooms in the owned copy, for the acts with a place, and files a fall's gold with the vault.
+
+**Gathering nodes.** The relay tells the home each map pixel the character stands in on the road, at most once each 2
+seconds a socket (`homeSeats.js`). The home rolls that pixel and the 8 around it (`server/src/homeSpawns.js`, its law
+`src/net/realm/spawnLaw.js`). A roll stays while its pixel stays in reach, or for a half hour after it was made. A
+pixel that comes back into reach after that rolls again. A roll of an earlier UTC day lapses, and a `spawn` rolls
+anew at the day's turn. The page sees each roll within 2 pixels. The home writes its ledger to its own storage
+(`home:spawns`) at each stand. So a home the relay let sleep wakes with its rolls and its budget, and reads its held
+character before it rolls the road's stand.
+
+**A roll's seed and its voucher.** The seed is a signature of the character, the pixel, the day and the half hour,
+with a key derived from the vault's. So a page cannot know a roll's nodes before the home makes it, and a home that
+forgot its rolls makes the same seeds again in that half hour. New rolls come from a budget of 45 that gets one roll
+back each 3 seconds, so a body that leaps the map rolls no faster than a rider. A voucher names the account, the
+character, the roll and the second the home signed it, for a roll in sight.
+
+**An act's seat.** Each act with a place names the kind of seat it needs (`SEAT_OF` in `src/net/realm/actKinds.js`).
+The home reads it off the rooms it keeps (`actSeatOf` in `server/src/homeSeats.js`). With no room told, the home
+answers `again` and the page asks again. A seat of the wrong kind is refused with `seat`. The Item Maker's enchant and
+the Spell Maker's spell read the newest seat, as a station's fee does. A building is their place, and a dungeon or a
+street is refused. A station in a house, a caravan or a ship's cabin opens them. The relay never seats those rooms,
+and a ship at sea rides its world cell, so no seat or a cell means no place. A spell made with no place costs ×1, as
+no hall's chapter stands there: the home drops any band or hall the page names (`actArgs` in
+`server/src/homeActs.js`).
 
 **A station's fee is the home's own act.** `stationFee` and `stationRefund` (`server/src/stationActs.js`) are money
 acts the home works out itself, with no judge (`homeKind`). Under claims `on` a fee is refused where the newest seat
@@ -183,8 +210,8 @@ event moves the copy in memory, and the home stores it when the game server's fe
 fight costs about one store a minute. `Server-Character.md` has the copy, the events, the door and the modes.
 
 **The game server reads the save.** When a seat joins a room, the game server asks the home for the character's
-record before it asks the vault (`gsRecDoor`, `POST /v1/gs/rec`). The player's token names the character, and the
-read does not take it. The home answers the save it holds and the save's revision, and leaves the save out when the
+record before it asks the vault (`gsRecDoor`, `POST /v1/gs/rec`). The game server's seal names the character. A
+player's token reads nothing there. The home answers the save it holds and the save's revision, and leaves the save out when the
 game server holds that revision. It answers none while an act is lent or the character goes. It reads outside its
 queue, so a checkout or a commit never holds a seat's welcome. `Server-Character.md` has the answers.
 

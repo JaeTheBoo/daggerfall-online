@@ -11,6 +11,7 @@ import { validLootList, LOOT_LIST_MAX, LOOT_STACK_MAX } from '../systems/loot/lo
 import { eventTagOk, EVENT_ROLE_PACK, EVENT_ROLE_NAMED } from './eventKillLaw.js';
 import { GS_VIT_ITEMS } from './gsItemUses.js';
 import { isPlaceCode } from './gsPlaceUses.js';
+import { GS_PAGE_HARM, GS_PAGE_HARMS_MAX } from './gsPageHarms.js';
 
 /** The most frames one input batch carries; a batch goes up every 50 ms. */
 export const IN_FRAMES_MAX = 64;
@@ -37,6 +38,8 @@ export const GS_FOE_OWNER = 'gs';
 export const GS_FOES_MAX = 4096;
 /** The most damage a blow the server does not roll itself may claim, as the room host holds a peer's blow. */
 export const GS_HIT_DMG_MAX = 10000;
+/** The most strike spells one blow's verdict tells: above the ten enchantments a piece may carry, with room. */
+export const GS_STRIKE_SPELLS_MAX = 16;
 /**
  * The kinds of blow a `hit` frame names. A melee blow is rolled on the server. An arrow and a spell are read so an
  * older client's frame is no bad frame, but the server refuses both: it flies the `shot` and lands the `cast` itself.
@@ -289,6 +292,10 @@ export const GS_STAND_SIDES = 22;
 export const GS_STAND_SIDE_ALLY = 1;
 /** The most health an ask names for a staff event's mini boss: the most its page stands one on. */
 export const GS_STAND_BOSS_HP_MAX = 1_000_000;
+/** How many Greater Giants an ask may name (`gg`, systems/wild/wildGiants.js WILD_GIANT_COUNT), and the one species
+ *  a Greater Giant is (WILD_GIANT, Daggerfall's Giant). */
+export const GS_STAND_GIANTS = 8;
+export const GS_STAND_GIANT_SPECIES = 16;
 /**
  * A page's ask that the server stand a foe of its own in a room the server runs (`stand`): the ask's number `n`,
  * which the answer carries, the species `m`, the feet `p` in the room's frame, a facing `y`, a gender `g` (1 female,
@@ -343,13 +350,18 @@ export function readGsStand(/** @type {any} */ frame) {
   // It changes whom the foe fights, never what it is worth.
   if (frame.sd != null && !(count(frame.sd) && frame.sd < GS_STAND_SIDES && frame.sd !== GS_STAND_SIDE_ALLY)) return null;
   if (frame.sd != null) Object.assign(marks, { side: frame.sd });
+  // `gg` the index of the Greater Giant a led Giant is: beside an elite's or a champion's mark and a side, never a
+  // leader's, a boss's, a revenant's, a named level, a quest's or a world event's. The server checks it (tierFoes.js).
+  const giantOk = frame.ld === 1 && frame.m === GS_STAND_GIANT_SPECIES && [frame.rl, frame.sb, frame.rv, frame.lv, frame.q, frame.ek, frame.cy].every((v) => v == null);
+  if (frame.gg != null && !(count(frame.gg) && frame.gg < GS_STAND_GIANTS && giantOk)) return null;
+  if (frame.gg != null) Object.assign(marks, { giant: frame.gg });
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
   return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1, ...marks, ...(frame.q === 1 ? { quest: true } : {}), ...(frame.wl === 1 ? { wild: true } : {}), ...(frame.cy === 1 ? { carry: true } : {}) };
 }
 
-/** The marks an ally's ask never carries: an ally is no elite, champion, leader or mini boss, no foe of the wilds
- *  and no body carried. */
-const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy']);
+/** The marks an ally's ask never carries: an ally is no elite, champion, leader, mini boss or Greater Giant, no foe
+ *  of the wilds and no body carried. */
+const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy', 'gg']);
 /**
  * An ask whose foe fights for its asker (`al` 1): an ally, a summon, a town's defender. It is always led. `lv`
  * names the level its maker stood it at, 1 to FOE_LEVEL_MAX, which the server holds to its asker's own; `q` 1 a
@@ -532,17 +544,22 @@ function readGsMaulOn(/** @type {any} */ frame) {
 const castNumber = (/** @type {unknown} */ n) => n == null || (count(n) && /** @type {number} */ (n) <= GS_CAST_N_MAX);
 /** A swing's number on a `hit` and on its verdict: none, or 1 to 65535. */
 const swingNumber = (/** @type {unknown} */ q) => q == null || (count(q) && /** @type {number} */ (q) >= 1 && /** @type {number} */ (q) <= 0xffff);
+/** A verdict's strike spells' damage (`ss`): none, or up to GS_STRIKE_SPELLS_MAX numbers, each above 0 and at most GS_HIT_DMG_MAX. */
+const strikeDamages = (/** @type {unknown} */ ss) =>
+  ss == null || (Array.isArray(ss) && ss.length >= 1 && ss.length <= GS_STRIKE_SPELLS_MAX && ss.every((damage) => finite(damage) && damage > 0 && damage <= GS_HIT_DMG_MAX));
 
 /**
- * The server's verdict on this player's blow, as the client takes it: the foe `i` (`xs`: a rest's encounter), `d`
- * the damage that reached its health (0 a miss), `no` a blow refused, `pz` the blade's dose spent on it, and `q`
- * the number the client's `hit` carried, or `sh` the number of the `shot` whose shaft it was, or `sp` the number of
- * the `cast` whose spell landed. Null for anything malformed.
- * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, sp: number|null, xs?: true }|null}
+ * The server's verdict on this player's blow: the foe `i` (`xs`: a rest's encounter), `d` the damage that reached its
+ * health (0 a miss; the damage rolled where the blow's own strike spell felled the foe), `no` a blow refused, `pz` the
+ * blade's dose spent, and `q` the `hit`'s number, `sh` the `shot`'s or `sp` the `cast`'s. The roll may say `cr`, its
+ * critical strike, `bs`, its backstab, and `ss` what each of the weapon's strike spells took. Null for anything malformed.
+ * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, sp: number|null, xs?: true, cr?: true, bs?: true, ss?: number[] }|null}
  */
 export function readGsBlow(/** @type {any} */ frame) {
   if (!frame || !servedFoe(frame) || !swingNumber(frame.q) || !swingNumber(frame.sh) || !castNumber(frame.sp) || !(finite(frame.d) && frame.d >= 0)) return null;
-  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
+  if (!strikeDamages(frame.ss)) return null;
+  const said = { ...(frame.cr === 1 ? { cr: /** @type {true} */ (true) } : {}), ...(frame.bs === 1 ? { bs: /** @type {true} */ (true) } : {}), ...(frame.ss != null ? { ss: [...frame.ss] } : {}) };
+  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...said };
 }
 
 /** The longest power name a follow-up's number is told with. */
@@ -1088,11 +1105,11 @@ export function readGsFx(/** @type {any} */ frame) {
 }
 
 /**
- * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], p: number[], g: number[][], cv: number|null, it?: number[], pl?: number[], x?: boolean }} GsVit
+ * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], p: number[], g: number[][], cv: number|null, it?: number[], pl?: number[], x?: boolean, ph?: import('./gsPageHarms.js').GsPageHarm[] }} GsVit
  * A client's report of its player's vitals: its number `n`, the last word `w` of the server's count it applied,
  * its health `h` and maximum `hm`, its magicka `m` and fatigue `f` with their maximums, `u`, the potions it
  * drank since its last report (net/wild/pvpVitals.js DECLARE: health, magicka, other), `p`, the recipe of each
- * bottle among them, and `g`, its door's claims.
+ * bottle among them, `g`, its door's claims, and `ph`, the harm it landed itself (gsPageHarms.js).
  */
 
 /** A claim as a report carries it (GS_DOOR_STEP). */
@@ -1103,6 +1120,35 @@ function doorClaim(/** @type {unknown} */ claim) {
   if (code === GS_DOOR_STEP.mercy) return n === 0;
   if (code === GS_DOOR_STEP.evade || code === GS_DOOR_STEP.save) return Number.isInteger(n) && n >= 1 && n <= GS_GUARD_REGISTRIES.length;
   return finite(n) && n > 0 && n < GS_VIT_MOST;
+}
+
+/** The highest kind a page harm may have (GS_PAGE_HARM). */
+const PAGE_HARM_KIND_MOST = Math.max(...Object.values(GS_PAGE_HARM));
+/** The most element codes a spell may name. */
+const PAGE_HARM_ELEMENTS = 8;
+
+/** A harm the page landed, as a report names it (gsPageHarms.js). */
+function pageHarm(/** @type {any} */ harm) {
+  if (!harm || typeof harm !== 'object' || Array.isArray(harm)) return false;
+  if (!Number.isInteger(harm.k) || harm.k < 0 || harm.k > PAGE_HARM_KIND_MOST) return false;
+  if (!(finite(harm.n) && harm.n > 0 && harm.n < GS_VIT_MOST)) return false;
+  if (harm.t != null && !(count(harm.t) && harm.t <= FOE_TYPE_MAX)) return false;
+  if (harm.l != null && !(Number.isInteger(harm.l) && harm.l >= 1 && harm.l <= FOE_LEVEL_MAX)) return false;
+  if (harm.d != null && !(finite(harm.d) && harm.d > 0 && harm.d < GS_VIT_MOST)) return false;
+  if (harm.sp != null && !(count(harm.sp) && harm.sp < GS_SPELL_INDEX_MAX)) return false;
+  if (harm.el != null && !(count(harm.el) && harm.el < PAGE_HARM_ELEMENTS)) return false;
+  if (harm.i != null && !(count(harm.i) && harm.i < VIT_WORD_MAX)) return false;
+  return harm.xs == null || (harm.xs === 1 && harm.i != null);
+}
+
+/** The fields a page harm may carry, copied in this order. */
+const PAGE_HARM_FIELDS = Object.freeze(['k', 'n', 't', 'l', 'd', 'sp', 'el', 'i', 'xs']);
+
+/** The page's harms a report names, each field copied: a malformed one is left out, never the report. */
+function pageHarms(/** @type {unknown} */ said) {
+  if (!Array.isArray(said)) return [];
+  const copy = (/** @type {any} */ harm) => Object.fromEntries(PAGE_HARM_FIELDS.filter((key) => harm[key] != null).map((key) => [key, harm[key]]));
+  return said.slice(0, GS_PAGE_HARMS_MAX).filter(pageHarm).map(copy);
 }
 
 /** A `vit` frame as the server takes it, or null for anything malformed. @returns {GsVit|null} */
@@ -1135,6 +1181,9 @@ export function readGsVit(/** @type {any} */ frame) {
   // `x`: the page collapsed from exhaustion since its last report, its fatigue at none (seatVitals.js collapsed)
   if (frame.x != null && frame.x !== 1) return null;
   if (frame.x === 1) Object.assign(used, { x: true });
+  // `ph`: the harm the page landed itself since its last report, for the balance log alone (gsPageHarms.js)
+  const harms = pageHarms(frame.ph);
+  if (harms.length) Object.assign(used, { ph: harms });
   return { n: frame.n, w: frame.w, h: frame.h, hm: frame.hm, m: frame.m ?? null, mm: frame.mm ?? null, f: frame.f ?? null, fm: frame.fm ?? null, u: drunk.slice(), p: poured.slice(), g: claims, cv: frame.cv ?? null, ...rose, ...used };
 }
 

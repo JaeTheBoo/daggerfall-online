@@ -9,6 +9,7 @@
 import { isNpcFlat } from './npcFlatArchives.js';
 import { isStandingHorseFlat, standingHorseYaw, standingHorseSeed } from './standingHorses.js';
 import { strangerHorseLook } from '../systems/horse/horseCoats.js';
+import { placedHeadingYaw } from './rmbRecordSpace.js';
 
 /** Does this flat stand for a body - a town horse, or a person's flat (one a StaticNPC holds is the NPC pass's, never
  *  asked here)? */
@@ -21,8 +22,10 @@ export const standFlatId = (place, x, z) => `flat:${place}:${Math.round(x * 100)
 /**
  * The record a host keeps for a stand flat it has batched: a horse's heading, idle seed and look (the road's strangers'
  * law, off its id - systems/horse/horseCoats.js strangerHorseLook), or a person's piece (`{ id, flat }` - the BORN flat, their
- * identity, whatever picture NUDE-FLATS drew). `x, y, z` its billboard's base in the host's frame.
- * @param {{ archive: number, record: number, x: number, y: number, z: number }} sf @param {any} batch @param {string} id
+ * identity, whatever picture NUDE-FLATS drew). `x, y, z` its billboard's base in the host's frame. A horse faces the
+ * way its id hashes to, or its own placed heading (`recordPosition`, world/rmbRecordSpace.js: a carriage stand's team).
+ * @param {{ archive: number, record: number, x: number, y: number, z: number, recordPosition?: number }} sf
+ * @param {any} batch @param {string} id
  */
 export function standFlatRecord(sf, batch, id) {
   if (isStandingHorseFlat(sf.archive, sf.record)) {
@@ -32,7 +35,7 @@ export function standFlatRecord(sf, batch, id) {
       y: sf.y,
       z: sf.z,
       batch,
-      yaw: standingHorseYaw(id),
+      yaw: placedHeadingYaw(sf.recordPosition) ?? standingHorseYaw(id),
       seed: standingHorseSeed(id),
       look: strangerHorseLook(id),
       feet: [sf.x, sf.y, sf.z],

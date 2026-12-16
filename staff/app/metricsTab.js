@@ -122,7 +122,7 @@ export function createMetricsTab({ data, onGate, setStatus, now = () => Date.now
   const chips = h('div', { class: 'chips', hidden: true });
   const legend = h('div', { class: 'legend', role: 'group', 'aria-label': 'Kinds of event shown' }, ...[...kindButtons.values()].map((k) => k.button));
   const noPlace = h('div', { class: 'noplace', hidden: true });
-  const whole = h('button', { class: 'btn', type: 'button', hidden: true, onclick: () => setSlice(null) }, 'Whole span');
+  const whole = h('button', { class: 'btn', type: 'button', hidden: true, hint: 'Shows the whole span again.', onclick: () => setSlice(null) }, 'Whole span');
   const layerBox = (key, words) => {
     const box = h('input', { type: 'checkbox', checked: true });
     box.addEventListener('change', () => {

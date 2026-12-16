@@ -22,7 +22,9 @@ swimming. The continent's sea past the Bay is carved by the same rules. It is th
 - **The swimmer** (`src/scenes/deepWater/deepWatersPlayer.js`, `deepWatersSwimMove.js`,
   `src/world/deepWater/deepWaterSwim.js`). The swim driver runs before and after the motor, as the mod's two scripts run
   first and last in DFU's frame: when the player is in the water and swimming, the stroke, the floor clamp, the breath
-  and the ear under water.
+  and the ear under water. The stroke moves the body outside the motor's step, so the frame after each of its moves
+  goes to the game server free (`src/scenes/gsShadowHost.js` `unmodelled`): the server replays only the motor, and
+  would put a stroking swimmer back.
 - **Seafloor life** (`src/world/underwater/underwaterDecorations.js`, `src/scenes/deepWater/deepWatersDecor.js`). Weed,
   coral, rock and dead sea life, placed per pixel and paced.
 - **Fish** (`src/world/passiveFish.js`, `src/scenes/deepWater/deepWatersFish.js`). Seven species, each one of the mod's

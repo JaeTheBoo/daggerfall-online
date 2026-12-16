@@ -191,8 +191,8 @@
   {
     "name": "SCR-switch-after-the-field",
     "file": "src/ui/chatPanel.js",
-    "old": "form.append(...(voiceBox ? [voiceBox] : []), input, emojiBtn, send, hide, close);",
-    "new": "form.append(input, ...(voiceBox ? [voiceBox] : []), emojiBtn, send, hide, close);",
+    "old": "form.append(...(voiceBox ? [voiceBox] : []), picker.button, input, emojiBtn, send, hide, close, picker.menu);",
+    "new": "form.append(picker.button, input, ...(voiceBox ? [voiceBox] : []), emojiBtn, send, hide, close, picker.menu);",
     "tests": [
       "test/ui/staffchatred.test.js"
     ]

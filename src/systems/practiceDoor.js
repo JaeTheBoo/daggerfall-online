@@ -6,9 +6,13 @@
 // save the motion of a batch the page sends free, which the server never steps. A Stealth check by a foe the page
 // runs there, as a quest's, goes to the server, which counts it in the minute its own foes count. With a checkpoint, a
 // training and a lesson the page names the relay room it stands in, so the home asks it whether a mentor stands by.
-import { PACED, SERVED_COUNTS, FREE_COUNTS, practiceCounts } from '../net/realm/practicePace.js';
+import { PACED, SERVED_COUNTS, FREE_COUNTS } from '../net/realm/practicePace.js';
 import { streamsFoes } from '../net/wire.js';
 import { skillsAllHeld } from '../net/realm/saveOwners.js';
+
+/** The skill slots a practice counts (skills.js SKILLS). */
+const PRACTICE_SLOTS = 35;
+const practiceSlot = (/** @type {number} */ id) => Number.isSafeInteger(id) && id >= 0 && id < PRACTICE_SLOTS;
 
 /** Whether a realm character plays through its home (realmHomeHost.js). */
 let homed = false;
@@ -94,18 +98,25 @@ export function servedUse(id) {
 }
 
 /**
- * `n` uses the page tallied of skill `id`, counted in the character's practice while it plays through its home.
+ * `n` uses the page tallied of skill `id`, counted in the character's practice while it plays through its home: the
+ * home takes a paced skill's (practicePace.js) and measures every other skill's (skillPace.js).
  * @param {any} entity @param {number} id @param {number} n
  */
 export function notePractice(entity, id, n) {
-  if (!homed || !(n > 0) || !PACED.includes(id)) return;
+  if (!homed || !(n > 0) || !practiceSlot(id)) return;
   const held = entity.practice;
   const p = held && typeof held === 'object' && !Array.isArray(held) ? held : (entity.practice = {});
   p[id] = (Number.isSafeInteger(p[id]) && p[id] >= 0 ? p[id] : 0) + n;
 }
 
-/** A practice as a save keeps it: the whole counts of the paced skills. @param {unknown} v */
-export const practiceSaved = (v) => practiceCounts(v);
+/** A practice as a save keeps it: the whole counts of every slot. @param {unknown} v */
+export function practiceSaved(v) {
+  /** @type {Record<string, number>} */
+  const out = {};
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+  for (const [slot, n] of Object.entries(v)) if (practiceSlot(Number(slot)) && Number.isSafeInteger(n) && n >= 0) out[slot] = n;
+  return out;
+}
 
 /** The most lessons a save keeps owed. */
 export const LESSONS_MAX = 8;

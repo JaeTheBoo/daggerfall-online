@@ -16,7 +16,7 @@ import { DRAGON_RC_PREFIX, DRAGON_INTERNAL_JUDGE, DRAGON_INTERNAL_FELL, SOCIAL_R
 import { DRAGON_TICK_MS } from '../../../src/net/dragon/dragonBrain.js';
 import { DRAGON_TELL_DWELL_MS, dragonFellInternal } from '../../../server/src/dragonFights.js';
 import { claimDragon, dragonTameRoll } from '../../../server-account/src/dragons.js';
-import { createGuest } from '../../../server-account/src/accounts.js';
+import { mintId } from '../../../server-account/src/accounts.js';
 import { importReceiptKey } from '../../../src/net/gate/gateReceipt.js';
 import { importPublicKeyB64 } from '../../../src/net/identityToken.js';
 import { d1 } from '../../accountDb.mjs';
@@ -222,9 +222,13 @@ async function keys() {
   const pub = await importPublicKeyB64(Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url'), { subtle });
   return { key, pub };
 }
+/** An account's row alone, written as a guest's is: a claim reads no session, and a database from before a later
+ *  migration has no room for the sessions' newer columns. */
 async function member(db, n, handle = true) {
-  const id = (await createGuest({ db, subtle, rand, nowS: 1_800_000_000 }, { deviceLabel: null })).id;
-  if (handle) db._raw.prepare('UPDATE players SET handle = ?, handle_lc = ? WHERE id = ?').run(`Three${n}`, `three${n}`, id);
+  const id = mintId(rand);
+  const createdAt = 1_800_000_000;
+  db._raw.prepare('INSERT INTO players (id, handle, handle_lc, guest_name, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(id, handle ? `Three${n}` : null, handle ? `three${n}` : null, `Guest Three ${n}`, createdAt, createdAt);
   return { id, handle: handle ? `Three${n}` : null };
 }
 const draws = (seed) => (b) => (b.length === 4 ? (b.set([(seed >>> 24) & 255, (seed >>> 16) & 255, (seed >>> 8) & 255, seed & 255]), b) : rand(b));

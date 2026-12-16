@@ -76,10 +76,6 @@ export function installLockSounds(audio, { fetchBytes = null } = {}) {
     return n;
   })());
 }
-/** Test seam. */
-export function _resetLockSounds() {
-  _install = null;
-}
 
 /**
  * THE EAR: `cue(answer)` plays what a press answered. `audio` the bus (systems/audio.js); `on` the port's own sounds

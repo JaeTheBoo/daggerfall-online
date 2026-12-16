@@ -21,7 +21,7 @@
   {
     "name": "ONE-VERIFY-the-gate-dropped-for-a-tag",
     "file": ".github/workflows/release-desktop.yml",
-    "old": "  gate:\n    if: github.event_name != 'workflow_run'\n",
+    "old": "  gate:\n    if: (github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name != 'workflow_run')\n",
     "new": "  gate:\n    if: false\n",
     "tests": [
       "test/tooling/oneverify.test.js"

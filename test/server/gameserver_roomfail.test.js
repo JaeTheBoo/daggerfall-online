@@ -20,7 +20,7 @@ async function keys() {
 
 /** A socket welcomed into `room` as `name`, with its close code once it closes. */
 async function seated(port, privateKey, name, room = DUNGEON) {
-  const tok = await mintToken({ s: `acct-${name}`, n: name, k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: `acct-${name}`, n: name, k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   const ws = new WebSocket(`ws://localhost:${port}/play`);
   const closed = new Promise((resolve) => ws.on('close', (code) => resolve(code)));
   const welcome = new Promise((resolve) => {

@@ -916,9 +916,9 @@
   },
   {
     "name": "EGZR-soak-unspent",
-    "file": "src/characters/playerEntity.js",
-    "old": "a.shieldRemaining -= k === 1 ? dmg : dmg / k;",
-    "new": "a.shieldRemaining -= dmg;",
+    "file": "src/systems/spell/shieldRule.js",
+    "old": "  return { taken, spent: taken / soak };",
+    "new": "  return { taken, spent: taken };",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -926,9 +926,9 @@
   },
   {
     "name": "EGZR-soak-overflow-unscaled",
-    "file": "src/characters/playerEntity.js",
-    "old": "return k === 1 ? overflow : Math.round(overflow * k);",
-    "new": "return overflow;",
+    "file": "src/systems/spell/shieldRule.js",
+    "old": "  const room = remaining * soak;",
+    "new": "  const room = remaining;",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -936,9 +936,9 @@
   },
   {
     "name": "EGZR-soak-overflow-unrounded",
-    "file": "src/characters/playerEntity.js",
-    "old": "return k === 1 ? overflow : Math.round(overflow * k);",
-    "new": "return k === 1 ? overflow : overflow * k;",
+    "file": "src/systems/spell/shieldRule.js",
+    "old": "  if (room <= offered) return { taken: Math.min(hit, Math.round(room)), spent: remaining };",
+    "new": "  if (room <= offered) return { taken: Math.min(hit, room), spent: remaining };",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -947,8 +947,8 @@
   {
     "name": "EGZR-run-mods-unread",
     "file": "src/player/motor.js",
-    "old": "      else if (_runMods.size) speed *= runSpeedMult();",
-    "new": "",
+    "old": "(_runMods.size ? runSpeedMult() : 1)",
+    "new": "1",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -957,8 +957,8 @@
   {
     "name": "EGZR-run-mods-gallop",
     "file": "src/player/motor.js",
-    "old": "      else if (_runMods.size) speed *= runSpeedMult();",
-    "new": "      if (_runMods.size) speed *= runSpeedMult();",
+    "old": "      else speed *= (this.stats.stride ?? 1)",
+    "new": "      speed *= (this.stats.stride ?? 1)",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -997,8 +997,8 @@
   {
     "name": "EGZR-accessor-unread",
     "file": "src/systems/chargen.js",
-    "old": "      return own + foldHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
-    "new": "      return own + foldHpOn(this, own) + renownHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
+    "old": "      return own + enduranceHealthOf(this) + foldHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
+    "new": "      return own + enduranceHealthOf(this) + foldHpOn(this, own) + renownHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],

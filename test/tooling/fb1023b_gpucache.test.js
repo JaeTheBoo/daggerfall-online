@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 const main = readFileSync(new URL('../../app/main.cjs', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
 
 test('GPUC1: the desktop shell sizes Chromium\'s kept programs to 128 MiB - one gpu-disk-cache-size-kb switch, after the storage root is pinned and before the app is ready (mutants: the switch dropped; the size Chromium\'s own 6 MiB; the switch misspelt; set after ready)', () => {
-  const from = main.indexOf("\nif (process.env.DAGGER_USER_DATA) app.setPath('userData'"), to = main.indexOf('\napp.whenReady()');
+  const from = main.indexOf("\napp.setPath('userData', userDataFolder("), to = main.indexOf('\napp.whenReady()');
   assert.ok(from > 0 && to > from, 'the storage root is pinned, then the app is readied');
   assert.equal([...main.matchAll(/'gpu-disk-cache-size-kb'/g)].length, 1, 'one cache-size switch in the shell');
   const before = main.slice(from, to);

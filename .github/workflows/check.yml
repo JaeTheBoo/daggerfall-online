@@ -38,7 +38,7 @@ jobs:
   check:
     if: ${{ always() }}
     needs: [verify]
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - name: Every part of the check passed
         run: |

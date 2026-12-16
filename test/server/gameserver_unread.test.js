@@ -134,7 +134,7 @@ async function served(t, seatOf, room, opts = {}) {
   const publicKey = await importPublicKeyB64(raw, { subtle });
   const gs = await createGameServer({ port: 0, publicKey, placeOf: () => ({ collider: new Collider(() => -Infinity) }), seatOf, log: () => {}, ...opts });
   t.after(() => gs.close());
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', rc: 1, ci: CI }, kp.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs', rc: 1, ci: CI }, kp.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
   t.after(() => ws.close());
   const frames = [];

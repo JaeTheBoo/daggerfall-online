@@ -340,7 +340,7 @@ test('SET3 x the damage door (AUDIT FINAL F10): the door takes a blow\'s mark AS
   rat.entity = RAT;
   const d = door([rat, orc]);
   e.health = 35; e.maxHealth = 100;
-  e.activeEffects = [{ kind: 'shield', shieldRemaining: 50 }];
+  e.activeEffects = [{ kind: 'shield', shieldRemaining: 50, shieldShare: 100, shieldCap: null }];
   at(0);
   blow(e, 10);
   assert.equal(e.health, 35, 'the Shield took it whole');
@@ -365,7 +365,7 @@ test('SET3 x the damage door (AUDIT FINAL F10): the door takes a blow\'s mark AS
   const m = wearSet(player(), 'malacath', 4);
   const d2 = door([rat]);
   m.health = 80; m.maxHealth = 100;
-  m.activeEffects = [{ kind: 'shield', shieldRemaining: 50 }];
+  m.activeEffects = [{ kind: 'shield', shieldRemaining: 50, shieldShare: 100, shieldCap: null }];
   at(0);
   blow(m, 10);
   m.activeEffects = [];
@@ -418,13 +418,13 @@ test('SET3 Spite of the Spurned: a foe\'s blow that LANDS on me - marked at the 
   at(T + BLOW_WINDOW_S + 0.05);
   hurtPlayer(e, 10);
   assert.deepEqual(d.hurts, [['rat', 4]], 'a mark nobody took is forgotten');
-  // a Shield spell's pool swallows the blow whole: nothing landed, nothing paid back; one it half-swallows pays back what got through
+  // a whole-rule Shield (the Reprieve's) swallows the blow: nothing landed, nothing paid back; a capped one pays back what got through
   e.health = 100;
-  e.activeEffects = [{ kind: 'shield', shieldRemaining: 100 }];
+  e.activeEffects = [{ kind: 'shield', shieldRemaining: 100, shieldShare: 100, shieldCap: null }];
   setStruck(rat, e, 40);
   hurtPlayer(e, 40);
   assert.deepEqual(d.hurts, [['rat', 4]], 'swallowed whole: nothing back');
-  e.activeEffects = [{ kind: 'shield', shieldRemaining: 20 }];
+  e.activeEffects = [{ kind: 'shield', shieldRemaining: 100, shieldShare: 50, shieldCap: 20 }];
   setStruck(rat, e, 60);
   hurtPlayer(e, 60);
   assert.deepEqual(d.hurts, [['rat', 4], ['rat', 4]], 'forty got through: 10% of that');

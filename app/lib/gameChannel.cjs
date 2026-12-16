@@ -232,17 +232,20 @@ function checkRangeAnswer({ status, contentRange, bytes }, { start, end, size })
 }
 
 /**
- * Which path a newer release takes on this copy: 'game' (the channel carries it) or 'installer' (DA7's updater, or
- * DA6's notice), and why. The installer's when this copy has no seed (an unpackaged run, a build cut without a release),
- * when the release's game was built for another shell or written in another generation, or when the channel already
+ * Which path a newer release takes on this copy: 'game' (the channel carries it), 'code' (the channel carries its game
+ * and its code pack carries the shell's code) or 'installer' (DA7's updater, or DA6's notice), and why. `shell` is the
+ * shell that runs now; `codeCarried` says this copy can take a code pack and the release has one. The installer's when
+ * this copy has no seed (an unpackaged run, a build cut without a release), when the release's game was built for
+ * another shell and no code pack can carry it, when it is written in another generation, or when the channel already
  * failed on that version here.
  */
-function routeFor({ seed, manifest, failed = [] }) {
+function routeFor({ seed, manifest, failed = [], shell = seed?.shell, codeCarried = false }) {
   if (!seed) return { route: 'installer', why: 'this copy carries no game index' };
   if (manifest.channel !== GAME_CHANNEL) return { route: 'installer', why: `channel ${manifest.channel}` };
-  if (manifest.shell !== seed.shell) return { route: 'installer', why: 'the release changes the app itself' };
+  const sameShell = manifest.shell === shell;
+  if (!sameShell && !codeCarried) return { route: 'installer', why: 'the release changes the app itself' };
   if (failed.includes(manifest.version)) return { route: 'installer', why: `the channel failed on v${manifest.version} here` };
-  return { route: 'game', why: '' };
+  return { route: sameShell ? 'game' : 'code', why: '' };
 }
 
 /**

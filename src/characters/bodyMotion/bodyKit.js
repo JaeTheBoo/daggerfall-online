@@ -62,8 +62,6 @@ const rotZ = (a) => rotAxisAngle([0, 0, 1], a);
 export const bodyTurn = (yaw, roll, pitch) => mul(rotZ(yaw), mul(rotY(roll), rotX(-pitch)));
 /** A vector in the body frame ([right, forward, up] shares) as rig space under the turn `R` (identity: the rig's own). */
 const inFrame = (R, v) => (R ? apply(R, v) : v);
-/** Mirror a body-frame vector across the body's middle (right becomes left). */
-export const mirrorX = (v) => [-v[0], v[1], v[2]];
 /** Reflect `v` across the plane through the origin with unit normal `n`. */
 export const reflect = (v, n) => sub(v, scale(n, 2 * dot(v, n)));
 /** The vector algebra above, as ONE export. Its names are the plainest there are and other modules export their own

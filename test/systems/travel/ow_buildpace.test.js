@@ -35,7 +35,7 @@ test('OW-BUILD, the host: the breather\'s budget asks whether the Overworld is u
   assert.ok(m, 'the breather\'s budget');
   assert.match(m[1], /overworld: !!travelView\?\.active/, 'the view\'s own flag');
   const view = { active: false };
-  const env = { frameFitBudget: BB.frameFitBudget, frameInterval: () => VSYNC, lastBusy: () => 8, performance: { now: () => 10000 }, travelView: view };
+  const env = { frameFitBudget: BB.frameFitBudget, frameInterval: () => VSYNC, lastBusy: () => 8, performance: { now: () => 10000 }, travelView: view, landFirst: { isBuildFirst: false } };
   const host = new Function(...Object.keys(env), `let _streamSince = null; let _awaitedBuilds = 0;
     const budget = ${m[1]};
     return { budget, stream: (v) => { _streamSince = v; }, wait: (n) => { _awaitedBuilds = n; } };`)(...Object.values(env));
@@ -47,8 +47,8 @@ test('OW-BUILD, the host: the breather\'s budget asks whether the Overworld is u
   view.active = false;
   host.stream(1000);   // nine seconds on
   assert.equal(host.budget(), BB.BUILD_SLICE_MS, 'down again: an old stream\'s whole slice, as ever');
-  const none = new Function('frameFitBudget', 'frameInterval', 'lastBusy', 'performance', 'travelView',
-    `let _streamSince = null; let _awaitedBuilds = 1; return (${m[1]})();`)(BB.frameFitBudget, () => VSYNC, () => 8, { now: () => 0 }, null);
+  const none = new Function('frameFitBudget', 'frameInterval', 'lastBusy', 'performance', 'travelView', 'landFirst',
+    `let _streamSince = null; let _awaitedBuilds = 1; return (${m[1]})();`)(BB.frameFitBudget, () => VSYNC, () => 8, { now: () => 0 }, null, { isBuildFirst: false });
   assert.equal(none, BB.BUILD_SLICE_MS, 'no view at all (the boot, before it is made): an awaited build\'s whole slice');
 });
 

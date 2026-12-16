@@ -51,10 +51,6 @@ export const EG_SPOILS_GOLD_PER_LEVEL = 200;
 /** Each Redoubt past the first adds this share of it, to EG_SPOILS_GOLD_MAX times (Redoubt 21). */
 export const EG_SPOILS_GOLD_STEP = 0.1;
 export const EG_SPOILS_GOLD_MAX = 3;
-/** The device's record of spoils no save holds yet, and the receipts spent - the spoils pool's two keys, the Spire's own. */
-export const EG_SPOILS_KEYS = Object.freeze({ store: 'eg.spoils', day: 'eg.spoilsDay' });
-/** The spoils the device keeps a crash's record of (a few Redoubts a breach, a breach or two a week). */
-export const EG_SPOILS_RECORDS_MAX = 12;
 /** The words: the burst at the Redoubt's beacon, what leaving gathers, spoils given outside the Spire, the crash's door. */
 export const EG_SPOILS_TEXT = Object.freeze({
   spilled: "The Redoubt's spoils spill from the beacon.",

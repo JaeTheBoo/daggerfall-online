@@ -46,4 +46,38 @@ function isNewerRelease(currentVersion, tag) {
   return false;
 }
 
-module.exports = { parseReleaseTag, parseVersion, isNewerRelease };
+/** A macOS version as Apple writes it, '13', '13.0' or '12.7.4'. */
+const MACOS_VERSION = /^\d+(?:\.\d+){0,2}$/;
+
+/**
+ * '12.7.4' -> [12, 7, 4] and '13' -> [13, 0, 0]; anything else -> null.
+ * @param {unknown} version
+ * @returns {number[] | null}
+ */
+function parseMacOSVersion(version) {
+  const text = String(version ?? '').trim();
+  if (!MACOS_VERSION.test(text)) return null;
+  const parts = text.split('.').map(Number);
+  while (parts.length < 3) parts.push(0);
+  return parts;
+}
+
+/**
+ * Whether a release needs a newer macOS than this Mac runs: a newer Electron drops old macOS versions, and an app that
+ * cannot open must never replace one that can. The failure direction is the old behaviour: a release that names no
+ * minimum, or a version that does not parse, does not need a newer Mac.
+ * @param {unknown} systemVersion this Mac's macOS version (Electron's process.getSystemVersion())
+ * @param {unknown} minimumMacOS the lowest macOS the release runs on, from its signed statement, or null
+ * @returns {boolean}
+ */
+function needsNewerMacOS(systemVersion, minimumMacOS) {
+  const system = parseMacOSVersion(systemVersion);
+  const minimum = parseMacOSVersion(minimumMacOS);
+  if (!system || !minimum) return false;
+  for (let i = 0; i < 3; i++) {
+    if (system[i] !== minimum[i]) return system[i] < minimum[i];
+  }
+  return false;
+}
+
+module.exports = { parseReleaseTag, parseVersion, isNewerRelease, MACOS_VERSION, needsNewerMacOS };

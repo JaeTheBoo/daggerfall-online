@@ -1,0 +1,38 @@
+[
+  {
+    "name": "FETCH-DATA-any-file-unpacked",
+    "file": "tools/fetch-data.sh",
+    "old": "  if [ \"$sum\" != \"$ZIP_SHA256\" ]; then\n",
+    "new": "  if false; then\n",
+    "tests": ["test/tooling/fetchdata.test.js"],
+    "note": "A changed file on Drive, or a warning page saved as the zip, reaches unzip."
+  },
+  {
+    "name": "FETCH-DATA-the-wrong-file-kept",
+    "file": "tools/fetch-data.sh",
+    "old": "    rm -f gamefiles.zip\n",
+    "new": "",
+    "tests": ["test/tooling/fetchdata.test.js"]
+  },
+  {
+    "name": "FETCH-DATA-an-error-page-saved",
+    "file": "tools/fetch-data.sh",
+    "old": "  curl -fsSL -o gamefiles.zip",
+    "new": "  curl -sL -o gamefiles.zip",
+    "tests": ["test/tooling/fetchdata.test.js"]
+  },
+  {
+    "name": "FETCH-DATA-the-right-file-refused",
+    "file": "tools/fetch-data.sh",
+    "old": "  unzip -q gamefiles.zip 'arena2/*'\n",
+    "new": "",
+    "tests": ["test/tooling/fetchdata.test.js"]
+  },
+  {
+    "name": "FETCH-DATA-a-download-over-arena2",
+    "file": "tools/fetch-data.sh",
+    "old": "if [ ! -d arena2 ]; then\n",
+    "new": "if true; then\n",
+    "tests": ["test/tooling/fetchdata.test.js"]
+  }
+]

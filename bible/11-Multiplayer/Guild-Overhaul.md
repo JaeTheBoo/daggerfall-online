@@ -16,7 +16,7 @@ its tag 2 to 4 capitals or digits (`GUILD_TAG_RE`). A guild holds up to `GUILD_M
 
 **A new name.** The guildmaster renames the guild, its tag, or both, for `GUILD_RENAME_SILVER` (2,500) from the silver
 treasury, at most once a `GUILD_RENAME_COOLDOWN_S` (a fortnight), never while the guild has a battle standing. A name and
-tag pass the name filter whole and word by word (`guildWordsOk`); the refusal names the word. The old name is free at
+tag pass the name filter whole and word by word (`guildWordRefusal`); the refusal names the word. The old name is free at
 once; the rename is written to `guild_renames`, and the Chronicle shows a renamed guild under its old name with "(now
 ...)".
 

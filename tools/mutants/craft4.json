@@ -387,10 +387,10 @@
     "why": "equivalent outside a race: the read before the batch says a piece of another quality first; this one says a temper made elsewhere between that read and the batch, which a test cannot stand between"
   },
   {
-    "name": "CRAFT4-svc-gold-short",
+    "name": "CRAFT4-svc-temper-gold-unread",
     "file": "server-account/src/professions.js",
-    "old": "  return { error: workHeld(st) + (st.gold ?? 0) >= cost.n ? 'stores-gold' : 'stores-short', material: cost.key };\n}",
-    "new": "  return { error: 'stores-short', material: cost.key };\n}",
+    "old": "      WHERE ${workableSql('?1', '?2', '?7')} >= ?8 AND ${piece}${sv.held}`)",
+    "new": "      WHERE ${spendableSql('?1', '?2', '?7')} + COALESCE((SELECT qty FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?7 AND origin = '${LOOSE_ORIGIN}'), 0) >= ?8 AND ${piece}${sv.held}`)",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -433,14 +433,14 @@
     ]
   },
   {
-    "name": "CRAFT4-svc-reforge-gold-word",
+    "name": "CRAFT4-svc-reforge-gold-unread",
     "file": "server-account/src/alchemy.js",
-    "old": "  return { error: workHeld(st) + (st.gold ?? 0) >= essence ? 'stores-gold' : 'stores-short', material: ARCANE_ESSENCE.key };",
-    "new": "  return { error: 'stores-short', material: ARCANE_ESSENCE.key };",
+    "old": "      SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8 WHERE ${workableSql('?1', '?2', '?9')} >= ?5${sv.held}`)",
+    "new": "      SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8 WHERE COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?9 AND origin != 'gold'), 0) >= ?5${sv.held}`)",
     "tests": [
-      "test/net/craft4_temper.test.js"
-    ],
-    "note": "FB1020h ESSENCE-LOOSE (RE-AIMED by content): the refusal counts a station's units (workHeld)."
+      "test/net/craft4_temper.test.js",
+      "test/net/fb1020h_essence.test.js"
+    ]
   },
   {
     "name": "CRAFT4-svc-routes",

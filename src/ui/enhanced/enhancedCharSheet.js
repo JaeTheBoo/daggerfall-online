@@ -73,7 +73,6 @@
 
 import { STAT_KEYS_ORDER } from '../../systems/chargen.js';
 import { skillAdvanceProgress } from '../../systems/advancement.js'; // SKILL-TICK: the uses toward each skill's next point
-import { withRestRaise } from '../../systems/restRaise.js';
 import {
   SKILLS,
   SKILL_NAMES,
@@ -107,6 +106,7 @@ import { classSpecials } from '../../systems/specialAdvantages.js'; // MAC-G: Ge
 import { arenaLadderRestore, ladderTitle } from '../../systems/arena/arenaLadder.js'; // ARENA2: the arena's name for you
 import { ARENA_TEXT } from '../../systems/arena/arenaText.js'; // ARENA3: the banner's name
 import { liveRaceTemplate, liveRaceName } from '../../systems/vampirism.js'; // MAC-G: the blood half of that list; DISC10-D V5: PlayerEntity.RaceTemplate, the LIVE (compound) race
+import { attributeReading, countsAsText, anyPastHundred, pastHundredText, magickaRegenRow } from '../attributeText.js';
 import { processGrammar } from '../../systems/textManager.js'; // L10N3g: the race label's grammar (DaggerfallCharacterSheetWindow.cs:398)
 
 /** ARENA2: the sheet's Arena lines - the title the ladder gives and the record ("12 won, 3 lost") - or null for a
@@ -173,7 +173,13 @@ export function sheetModel(entity) {
       max: Math.trunc(maxFatigue(e) / FATIGUE_MULTIPLIER),
     },
     encumbrance: { now: Math.trunc(carriedWeight(e)), max: entityMaxEncumbrance(e) },
-    attributes: STAT_KEYS_ORDER.map((key) => ({ key, value: liveStat(e, key) })),
+    // each attribute's total, and what it counts as past 100 (ui/attributeText.js)
+    attributes: STAT_KEYS_ORDER.map((key) => {
+      const { total, counts } = attributeReading(e, key);
+      return { key, value: total, counts, text: countsAsText(total, counts) };
+    }),
+    pastHundred: anyPastHundred(e, STAT_KEYS_ORDER) ? pastHundredText() : '',
+    magickaRegen: magickaRegenRow(e),
     // MAC-G (Mac: "the enhanced stat page ... doesn't have any listing
     // for character advantages/disadvantages"). GetClassSpecials, off
     // the career's flags and the race template - the same list the
@@ -197,8 +203,8 @@ export function sheetModel(entity) {
     skillReal: (id) => realSkillValue(e, id),
     skillText: (id) => skillValueText(e, id),
     // SKILL-TICK: where each skill stands against the next pass's raise (systems/advancement.js skillAdvanceProgress)
-    // `now` the character's own clock, for the gate; and what a rest does about it, as the Skills ready tile reads it
-    progress: (id, now = null) => withRestRaise(skillAdvanceProgress(e, id, { now }), e, now),
+    // `now` the character's own clock, for the gate, as the Skills ready tile reads it
+    progress: (id, now = null) => skillAdvanceProgress(e, id, { now }),
     mentor: mentorPartyNote(e), // automatic: said only while mentoring, or beside a mentor (MENTOR2)
     // ARENA2: the arena's title and record (systems/arena/arenaLadder.js) - null until a bout has been fought on its sand
     arena: arenaSheetLine(e.arenaLadder, e.arenaLeague),

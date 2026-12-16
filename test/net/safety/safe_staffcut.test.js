@@ -25,7 +25,7 @@ test('STAFF-PANEL2-FIX: A STAFF CUT AT THE SERVICE\'S DOOR closes the account\'s
   const hub = world.room(CHAT_WORLD_ROOM);
   const kp = await hub.signer();
   const nowS = Math.floor(Date.now() / 1000);
-  const tok = (n, at) => mintToken({ s: 'acct-cutt-0001', n, k: 'linked', g: ['dev'] }, kp.privateKey, { subtle, nowS: at });
+  const tok = (n, at) => mintToken({ s: 'acct-cutt-0001', n, k: 'linked', g: ['dev'], ad: 'room' }, kp.privateKey, { subtle, nowS: at });
   const staffer = hub.connect(); await hub.hello(staffer, 'cutt-0001', null, { tok: await tok('cutt-0001', nowS - 5) });
   const bob = hub.connect(); await hub.hello(bob, 'bobb-0003', null, { kind: 'linked' });
   const env = { ROOMS: world.ROOMS, IDENTITY_PUBLIC_KEY: hub.env.IDENTITY_PUBLIC_KEY };

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import data from '../../server-account/src/staffBestiaryData.json' with { type: 'json' };
 import {
   formatPercent, risingFit, placeRates, lootAt, metalDropMetals, metalDropChance, statsAt, renownStageOf, groupOfEnemy, GROUP_NAMES, mithrilOrBetter,
+  qualityAcross, qualityLevels, qualityLucks,
 } from '../../staff/app/bestiaryModel.js';
 
 const monster = (id) => data.monsters.find((entry) => entry.id === id);
@@ -93,4 +94,19 @@ test('a foe grows with the player in dungeons and the wilds, never in a town', (
   assert.ok(deep.health.average > statsAt(data, lord, { ...STANDING, place: 'dungeon16', level: 10 }).health.average);
   const knight = row(KNIGHT);
   assert.ok(statsAt(data, knight, { ...STANDING, level: 30 }).health.average > statsAt(data, knight, { ...STANDING, level: 1 }).health.average, "a class foe's health is its level's");
+});
+
+test("the quality tables walk Luck and the character's level, each holding the member's own choice once, in order", () => {
+  assert.deepEqual(qualityLevels(15), [1, 5, 10, 15, 20, 25, 30, 35, 40, 45]);
+  assert.deepEqual(qualityLevels(17), [1, 5, 10, 15, 17, 20, 25, 30, 35, 40, 45]);
+  assert.deepEqual(qualityLucks(55), [0, 20, 40, 50, 55, 60, 80, 100]);
+  const across = qualityAcross(data, monster(KNIGHT), OFFLINE);
+  assert.deepEqual(across.byLuck.map((entry) => entry.luck), qualityLucks(OFFLINE.luck));
+  assert.deepEqual(across.byLevel.map((entry) => entry.level), qualityLevels(OFFLINE.level));
+  const chosen = lootAt(data, monster(KNIGHT), OFFLINE);
+  const atChoice = across.byLuck.find((entry) => entry.luck === OFFLINE.luck);
+  assert.deepEqual([atChoice.magicOrBetter, atChoice.rareOrBetter, atChoice.legendary], [chosen.magicOrBetter, chosen.rareOrBetter, chosen.legendary]);
+  for (const key of ['magicOrBetter', 'rareOrBetter', 'legendary']) {
+    assert.ok(across.byLuck.every((entry, index) => index === 0 || entry[key] >= across.byLuck[index - 1][key] - 1e-9), `Luck never lowers ${key}`);
+  }
 });

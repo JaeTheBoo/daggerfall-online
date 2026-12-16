@@ -43,8 +43,6 @@ export const DUEL_REF = Object.freeze({ startWaitMs: 8000, outMs: 2000 });
 /** The most bouts and notes a room keeps - its peers' own bound, generously (a note is an ask or a yes on its way). */
 export const DUEL_REF_BOUTS_MAX = 64;
 export const DUEL_REF_NOTES_MAX = 256;
-/** A cast's kind on the wire's referee word (SIEGE_HIT's own): a swing, a shaft, a spell. */
-export const DUEL_REF_KIND = SIEGE_HIT;
 
 /** A room's duels: the notes of asks and answers on their way, the bouts on, and which bout each account fights. */
 export const newDuelRef = () => ({ asks: new Map(), yes: new Map(), bouts: new Map(), of: new Map() });

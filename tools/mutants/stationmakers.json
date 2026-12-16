@@ -1,0 +1,98 @@
+[
+  {
+    "name": "STATION-SEAT-asked-again",
+    "file": "server/src/homeSeats.js",
+    "old": "    if (newest == null || isCellRoom(newest)) return { at: null };",
+    "new": "    if (newest == null || isCellRoom(newest)) return { why: 'again' };",
+    "tests": [
+      "test/server/homeseats_station.test.js",
+      "test/server/homeenchantshare.test.js"
+    ],
+    "why": "an enchant at a home's station would be asked again for ever, and the page would say the realm did not answer"
+  },
+  {
+    "name": "STATION-SEAT-a-ship's-station-refused",
+    "file": "server/src/homeSeats.js",
+    "old": "    if (newest == null || isCellRoom(newest)) return { at: null };",
+    "new": "    if (newest == null) return { at: null };",
+    "tests": [
+      "test/server/homeseats_station.test.js",
+      "test/server/homeenchantshare.test.js"
+    ],
+    "why": "a ship's enchanting station at sea, whose cabin rides the cell it sails in, would be refused"
+  },
+  {
+    "name": "STATION-SEAT-a-street-taken",
+    "file": "server/src/homeSeats.js",
+    "old": "    return newest.startsWith('interior:') ? { at: newest } : { why: 'seat' };",
+    "new": "    return { at: newest };",
+    "tests": [
+      "test/server/homeseats_station.test.js",
+      "test/server/homeenchantshare.test.js"
+    ],
+    "why": "the Item Maker would be worked from a dungeon or a town's street, where no station stands"
+  },
+  {
+    "name": "STATION-SEAT-a-hall-read-as-none",
+    "file": "server/src/homeSeats.js",
+    "old": "    return newest.startsWith('interior:') ? { at: newest } : { why: 'seat' };",
+    "new": "    return newest.startsWith('interior:') ? { at: null } : { why: 'seat' };",
+    "tests": [
+      "test/server/homeseats_station.test.js"
+    ],
+    "why": "a spell made in a Mages Guild hall would cost the plain price, whatever its chapter"
+  },
+  {
+    "name": "STATION-SEAT-every-act-unseated",
+    "file": "server/src/homeSeats.js",
+    "old": "  if (!rooms.length) return { why: 'again' };",
+    "new": "  if (!rooms.length) return { at: null };",
+    "tests": [
+      "test/server/homeseats_station.test.js"
+    ],
+    "why": "a building's act would be judged with no place before the relay told its room"
+  },
+  {
+    "name": "STATION-SEAT-the-enchant-a-building's",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  enchant: 'station',",
+    "new": "  enchant: 'building',",
+    "tests": [
+      "test/server/homeseats_station.test.js",
+      "test/server/homeenchantshare.test.js"
+    ],
+    "why": "a home's enchanting station would open a maker the home never answers"
+  },
+  {
+    "name": "STATION-SEAT-the-spell-a-building's",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  spellMake: 'station',",
+    "new": "  spellMake: 'building',",
+    "tests": [
+      "test/server/homeseats_station.test.js",
+      "test/server/homestationspell.test.js"
+    ],
+    "why": "a station's spell maker would be asked again for ever, and the page would say the realm did not answer"
+  },
+  {
+    "name": "STATION-PRICE-the-page's-band",
+    "file": "server/src/homeActs.js",
+    "old": "  if (k === 'spellMake' && typeof at !== 'string') {\n    own.f = 1;\n    delete own.g;\n  }\n",
+    "new": "",
+    "tests": [
+      "test/server/homeseats_station.test.js",
+      "test/server/homestationspell.test.js"
+    ],
+    "why": "a page at a station could name the Ascendant band and pay a fifth less"
+  },
+  {
+    "name": "STATION-PRICE-a-hall's-band-taken",
+    "file": "server/src/homeActs.js",
+    "old": "  if (k === 'spellMake' && typeof at !== 'string') {",
+    "new": "  if (k === 'spellMake') {",
+    "tests": [
+      "test/server/homeseats_station.test.js"
+    ],
+    "why": "a hall's chapter band would never be read: a Failing chapter's spell would cost the plain price"
+  }
+]

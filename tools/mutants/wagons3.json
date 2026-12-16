@@ -37,7 +37,7 @@
   },
   {
     "name": "WAGONS3-the-bench-height-unread",
-    "file": "src/world/wagonModels.js",
+    "file": "src/world/wagonMeasures.js",
     "old": "bench: Object.freeze({ y: 1.54, z: 5.28 })",
     "new": "bench: Object.freeze({ y: 1.0, z: 5.28 })",
     "tests": [

@@ -112,7 +112,7 @@ const HARDCODED = {
   'src/net/eliteGates/egLords.js': 89,   // AUDIT EG V (the lords' group): +34, every lord's two phase cards, each its name and its one order (EG_LORD_PHASES, EG_GAROTH_SIG_ORDERS - section 13.2's card, drawn on every screen) - the arc's English, owed EG-L10N with the rest; AUDIT EG IV (the lords' group): +2, Garoth's third-phase card names the older signature he borrows (EG_GAROTH_SIG_CARDS - three names for the one 'The older signature.') - the arc's English, owed its localization wave with the rest
   'src/net/eliteGates/egRouteProof.js': 8,   // THE ASCENT - THE PROOFS (LAW 9): THE ROUTE'S refusals (egLegRefusal's and egClimbGrip's `why` - a stair too steep, a Drop upward or past the billed fall, a climb downward, faceless or past the grip) - read by a test and the sweep's tool, never said to a player, kept as egSpanLaw.js's are
   'src/net/eliteGates/egRoomLaw.js': 31,   // THE ASCENT - THE ROOMS AND THE WAYS (LAW 9): the room reader's faults (egRoomFault's `why` - read by a test, never said to a player, kept as egFragLaw.js's record faults are) and the ten rooms' names (EG_ROOM_NAMES - the lab's map; the arc's English, owed its localization wave with the rest)
-  'src/net/eliteGates/egRun.js': 18,
+  'src/net/eliteGates/egRun.js': 10,
   'src/net/eliteGates/egSpanLaw.js': 16,   // PIN MOVED (AUDIT EG V, f: +4, THE TIMED SOLVER's law-8 refusals (egSpanProof's `why` - the set pieces' margin, the Collapsing Tube's, the Forge Line's hammers) - read by a test and the sweep's tool, never said to a player, kept as egLaw.js's hero refusals are)
   'src/net/eliteGates/egVestige.js': 60,
   'src/net/firmament/firmamentLaw.js': 42,
@@ -126,7 +126,7 @@ const HARDCODED = {
   'src/net/gate/gateMods.js': 31,
   'src/net/gate/gateRite.js': 1,
   'src/net/guild/guildBook.js': 1,
-  'src/net/guild/guildPowers.js': 33,   // GUILD-RANKS: the ranks act's words through t()
+  'src/net/guild/guildPowers.js': 32,   // GUILD-RANKS: the ranks act's words through t()
   'src/net/guild/guildVaultLaw.js': 4,
   'src/net/herald/heraldCard.js': 4,   // HERALD-CARDS: the families' names on their cards ('The Sea Serpent', ...) - the Discord channel's English, as every herald post is; KETCH: +1, the Sky-Ketch's family name ('The Sky-Ketch') - the Discord channel's English, as every herald post is
   'src/net/heraldryLaw.js': 8,
@@ -198,7 +198,6 @@ const HARDCODED = {
   'src/net/wedSession.js': 21,
   'src/net/wild/wildRemains.js': 3,
   'src/net/wire.js': 27,
-  'src/net/writBook.js': 1,
   'src/player/enterExit.js': 2,
   'src/player/eyeOfTheBeholder/eotbCamera.js': 4,
   'src/player/eyeOfTheBeholder/eotbWagon.js': 1,
@@ -437,6 +436,7 @@ const HARDCODED = {
   'src/systems/features.js': 120,   // AUDIT TAMRIEL-WIDE D1: -8, the two Tamriel rows routed. RPT1026-CLIENT: the mod's 'Camera Shake.maxShake' on its tile - a mod's settings key the scan reads as words, as its three neighbours on the list are
   'src/systems/fleet.js': 10,
   'src/systems/fletching.js': 1,
+  'src/systems/foeLoreNames.js': 183,   // an Unquiet foe's or a champion's name and title: the lore's names and epithets, English in every language as a revenant's epithets are (revenant/revenant.js)
   'src/systems/festival/soulCake.js': 2,   // WITCH1: the Soul Cake's and the Hearth Offering's names - an item's canonical name is its row's, as the Weir Key's
   'src/systems/foraging/foragingInstall.js': 8,
   'src/systems/foraging/foragingLaw.js': 64,
@@ -457,7 +457,6 @@ const HARDCODED = {
   'src/systems/horse/trailingPoseCache.js': 3,   // STALE-PARK: the far-park warning's three - a console line through the runtime's injected `log`, which the scan reads as prose (it exempts `console.*` alone)
   'src/systems/iliac/iliacItems.js': 8,
   'src/systems/immersiveFootsteps.js': 10,
-  'src/systems/immersiveTravel.js': 13,
   'src/systems/improvedInteriorLighting.js': 1,
   'src/systems/inputActions.js': 86,   // TECH-KEY2: +1, the signature key's row label, beside its sibling rows'
   'src/systems/inventory.js': 2,
@@ -489,7 +488,7 @@ const HARDCODED = {
   'src/systems/map/mapWaypoints.js': 6,
   'src/systems/masterSkills.js': 52,
   'src/systems/merchantYards.js': 9,
-  'src/systems/modSettings.js': 241,
+  'src/systems/modSettings.js': 226,
   'src/systems/musicSheetRow.js': 1,   // MUSIC-BOX: the row's name, its catalogue column - each sheet carries its own name through t()
   'src/systems/mysticism.js': 1,
   'src/systems/naval/captainLedger.js': 15,
@@ -655,11 +654,11 @@ const HARDCODED = {
   'src/ui/chargen.js': 24,
   'src/ui/chargenArt.js': 5,
   'src/ui/charsheet.js': 16,
-  'src/ui/chatPanel.js': 18,
+  'src/ui/chatPanel.js': 16,
   'src/ui/classicLootPanel.js': 1,
   'src/ui/companionRoster.js': 17,   // STOREFRONT: 2 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/combatFeelReadout.js': 3,   // the ?perf=combat readout's measures - a developer's, never a player's
-  'src/ui/credits.js': 84,
+  'src/ui/credits.js': 80,
   'src/ui/cursor.js': 1,
   'src/ui/deathScreen.js': 2,
   'src/ui/decorPanel.js': 96,
@@ -684,7 +683,7 @@ const HARDCODED = {
   'src/ui/enhanced/enhancedHud.js': 5,   // HUD/GROWTH PATCHES (2026-10-20): counted as they arrived at their merge with main - English until a slice routes them through t() (SKILL-READY, FIRM-STARS: +3, the two tiles' names and their cell's class); STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/enhanced/enhancedInventory.js': 86,   // CHAT-POST: Link/Linked strings on the pack card (-3 Post strings); HUD/GROWTH PATCHES (2026-10-20): counted as they arrived at their merge with main - English until a slice routes them through t() (BELT-LANTERN: +5, the lantern slot's acts); STOREFRONT: 3 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/enhanced/enhancedLevelingChoice.js': 5,   // STOREFRONT: 1 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
-  'src/ui/enhanced/enhancedMenu.js': 47,   // AUDIT MEM-AUDIT G5: -2, the Graphics preset's name and note routed (with its effect, its Custom and its four labels). QUEST-AUDIT III SHELF-WORDS: -5, the shelf's buttons and lines through t(). AUDIT COLLECTIONS-II: -2, the empty Holdings rail's words, gone with the rail that is never empty now. AUDIT EG V (c, L7-10): the Spire's three accessibility rows routed; UI-CALM's doors at the merge of main. REALM-COPY: -1, the copy's slot name moved to systems/realmCopyMark.js; STOREFRONT: 5 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
+  'src/ui/enhanced/enhancedMenu.js': 43,   // AUDIT MEM-AUDIT G5: -2, the Graphics preset's name and note routed (with its effect, its Custom and its four labels). QUEST-AUDIT III SHELF-WORDS: -5, the shelf's buttons and lines through t(). AUDIT COLLECTIONS-II: -2, the empty Holdings rail's words, gone with the rail that is never empty now. AUDIT EG V (c, L7-10): the Spire's three accessibility rows routed; UI-CALM's doors at the merge of main. REALM-COPY: -1, the copy's slot name moved to systems/realmCopyMark.js; STOREFRONT: 5 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/enhanced/enhancedNotice.js': 1,
   'src/ui/enhanced/enhancedPlayerTrade.js': 13,   // STOREFRONT: 1 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/enhanced/enhancedPlusStyle.js': 1,
@@ -715,7 +714,7 @@ const HARDCODED = {
   'src/ui/guildServiceWindows.js': 8,
   'src/ui/hallOfRecords.js': 4,
   'src/ui/haulCards.js': 14,   // AUDIT STAR W2: the cap's card through the text core
-  'src/ui/heldMap.js': 38,   // -3: no zone map, zone ink or zone key row on the held map
+  'src/ui/heldMap.js': 37,   // -3: no zone map, zone ink or zone key row on the held map
   'src/ui/heraldryArt.js': 4,
   'src/ui/hitNumbers.js': 1,
   'src/ui/holdingsPages.js': 59,
@@ -750,7 +749,6 @@ const HARDCODED = {
   'src/ui/naval/navalPlunderWindow.js': 19,
   'src/ui/naval/navalYardWindow.js': 67,
   'src/ui/noticeWindow.js': 96,   // STOREFRONT: 3 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
-  'src/ui/oreMapTip.js': 1,   // the card's own English, its other lines through the text core; no province has a line of its own
   'src/ui/padGlyphsHD.js': 15,
   'src/ui/pageWindow.js': 4,
   'src/ui/partyMapMarks.js': 3,
@@ -846,7 +844,7 @@ const HARDCODED = {
   'src/world/ships/largeBoatModel.js': 8,
   'src/world/ships/largeBoatRig.js': 5,
   'src/world/lefayMonument.js': 11,
-  'src/world/oceanHoles.js': 9,
+  'src/world/oceanHoles.js': 8,
   'src/world/outdoors.js': 2,
   'src/world/passiveFish.js': 5,
   'src/tools/floraPlayground.js': 2,   // SKYRIM-FLORA playground: status lines for artists on /2d-playground - never a player's

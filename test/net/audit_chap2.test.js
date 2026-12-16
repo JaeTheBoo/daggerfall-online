@@ -24,6 +24,7 @@ import { materialCountLabel } from '../../src/systems/professions/profItems.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { standService, sessionStorageOf, T0 } from '../accountDb.mjs';
+import { judgeBound, landJudge } from '../fakeJudge.mjs';
 import { seatRealm } from '../realmSeat.mjs';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -94,7 +95,7 @@ test('AUDIT CHAP2 T19/E7: a hall report\'s edges - map ids 0 and 0xffffffff, one
 });
 
 test('AUDIT CHAP2 E5/T15/T21: a chapter\'s writs are the Court\'s law\'s slots AFTER its top one, under the chapter\'s own dice - a golden draw, the region in the dice, two writs where the guild\'s kinds are absent (mutants: the top slot taken, the salt, the region, the fallback)', () => {
-  assert.deepEqual(L.hallWrits(20000, ANTICLERE, 41, 2, table).map((w) => [w.slot, w.material, w.tier, w.units]), [[0, 'metal:copper', 1, 50], [1, 'metal:lodestone', 2, 20]]);
+  assert.deepEqual(L.hallWrits(20000, ANTICLERE, 41, 2, table).map((w) => [w.slot, w.material, w.tier, w.units]), [[0, 'metal:copper', 1, 50], [1, 'log:cherry', 3, 10]]);
   assert.notDeepEqual(L.hallWrits(20000, ANTICLERE, 41, 4, table), L.hallWrits(20000, 22, 41, 4, table));
   // the Court's slot 0 is the table's top tier every day; a chapter's first writ is not
   const top = Math.max(...table.map((m) => m.tier));
@@ -383,7 +384,7 @@ async function stand(open = 'on') {
   clock(NOON);
   forgetChapters();
   const devs = ['Devra', ...Array.from({ length: 60 }, (_, i) => `Wit${i}`)].join(',');
-  const s = await standService({ CHAPTERS_OPEN: open, PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: devs });
+  const s = await standService({ ...judgeBound(landJudge({ [ANTICLERE]: [WOODS] })), CHAPTERS_OPEN: open, PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: devs });
   const raw = s.env.DB._raw;
   const age = (who, days) => raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(_now - days * DAY, who.id);
   const give = (who, character, m, qty) => raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, 'own', ?)
@@ -485,7 +486,7 @@ test('AUDIT CHAP2 T10/T5/T18: the board\'s hall writs are the law\'s draw; a Thi
   await readRoll({ db: s.env.DB, nowS: _now }, { id: who.id }, { character: R.id, lease: R.lease, seed: { factions: { 42: 10 }, members: [{ f: 42, rank: 0 }] } });
   const list = async () => (await s.call('/v1/writs/list', { character: R.id, region: ANTICLERE }, who.secret)).body.writs.filter((w) => w.kind === 'hall');
   const day = utcDay(_now);
-  const t = regionWritTable(ANTICLERE, [{ climate: WOODS, confirmed: false }], daySeason(day));
+  const t = regionWritTable(ANTICLERE, [{ climate: WOODS, confirmed: true }], daySeason(day));
   const law = [41, 42].flatMap((f) => L.hallWrits(day, ANTICLERE, f, 2, t).map((w) => [f, w.material, w.tier, w.units, w.pay, w.renown]));
   const mine = await list();
   assert.deepEqual(mine.map((w) => [w.faction, w.material, w.tier, w.qty, w.pay, w.renown]), law);
@@ -558,21 +559,24 @@ test('AUDIT CHAP2 S2/S3: a hidden guild\'s writ is no writ to a stranger whateve
   assert.deepEqual([r.status, r.body.error], [403, 'chapters-closed']);
 });
 
-test('AUDIT CHAP2 S1: a board read in a region with no chapter, once the Court\'s day is written, reads no ground (mutants: the chapters asked after the ground)', async () => {
+test('AUDIT CHAP2 S1: a board read in a region with no chapter, once the Court\'s day is written, asks for no land (mutants: the chapters asked after the land)', async () => {
   const s = await stand();
   await s.ground();
   const mac = await s.registered('Mac');
-  // the isolate keeps a region's ground, so a read past the chapters shows in the week's active accounts it still counts
-  let ground = 0, active = 0;
+  // the isolate keeps a region's land, so a read past the chapters shows in the week's active accounts it still counts
+  const landAsks = () => s.env.JUDGE.asked.filter((ask) => ask.body?.k === 'land').length;
+  let active = 0;
   const real = s.env.DB.prepare.bind(s.env.DB);
-  s.env.DB.prepare = (sql) => { if (/kind = 'pixel'/.test(sql)) ground++; if (/played_at >= \?1 AND played_at < \?2/.test(sql)) active++; return real(sql); };
+  s.env.DB.prepare = (sql) => { if (/played_at >= \?1 AND played_at < \?2/.test(sql)) active++; return real(sql); };
+  const asksBefore = landAsks();
   await s.call('/v1/writs/list', { character: mac.character, region: ANTICLERE }, mac.secret);
-  assert.ok(ground >= 1 && active >= 1, 'the spy sees a read of the ground and a count of the active accounts when one comes');   // AUDIT CHAP3 T8: never a pass by a spy that sees nothing
-  ground = 0;
+  const ground = landAsks() - asksBefore;
+  assert.ok(ground >= 1 && active >= 1, 'the spy sees an ask for the land and a count of the active accounts when one comes');   // AUDIT CHAP3 T8: never a pass by a spy that sees nothing
+  const asksAfter = landAsks();
   active = 0;
   for (let i = 0; i < 3; i++) await s.call('/v1/writs/list', { character: mac.character, region: ANTICLERE }, mac.secret);
   s.env.DB.prepare = real;
-  assert.deepEqual([ground, active], [0, 0]);
+  assert.deepEqual([landAsks() - asksAfter, active], [0, 0]);
 });
 
 test('AUDIT CHAP2 C1: end to end - a hall writ\'s +2 between two pages never makes the second drop what the first page\'s save held unclaimed (mutants: the claim sequence)', async () => {

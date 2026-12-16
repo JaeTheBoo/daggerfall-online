@@ -381,7 +381,7 @@ test('AUDIT SHIP-REFIT the boot\'s install: DET\'s pieces and archive 1210/1230\
   assert.deepEqual([hasCustomModel(45190), hasCustomModel(69424), hasTextureReplacement(1210, 10)], [true, false, true], 'the towns off: the boot\'s stand');
   towns = true;
   assert.equal(hasCustomModel(69424), true);
-  assert.match(readFileSync(join(ROOT, 'src/scenes/shared.js'), 'utf8'), /installImmersiveTravel\(\);[^\n]*\n\s+installPortStandIns\(\);/, 'the boot calls it');
+  assert.match(readFileSync(join(ROOT, 'src/scenes/shared.js'), 'utf8'), /installCarriages\(\);[^\n]*\n\s+installPortStandIns\(\);/, 'the boot calls it');
   resetAll();
 });
 

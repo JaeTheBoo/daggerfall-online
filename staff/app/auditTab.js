@@ -24,14 +24,14 @@ export function createAuditTab({ staff, setStatus }) {
   const targetInput = filterInput('Account id acted on');
   const actorInput = filterInput('Staff account id');
   const searchForm = h('form', { class: 'lookup auditfilters' }, actInput, targetInput, actorInput,
-    h('button', { class: 'btn', type: 'submit' }, 'Search'),
-    h('button', { class: 'btn', type: 'button', onclick: () => { actInput.value = ''; targetInput.value = ''; actorInput.value = ''; load(); } }, 'Clear'));
+    h('button', { class: 'btn', type: 'submit', hint: 'Lists the rows that match every box filled in.' }, 'Search'),
+    h('button', { class: 'btn', type: 'button', hint: 'Empties the boxes and lists every row.', onclick: () => { actInput.value = ''; targetInput.value = ''; actorInput.value = ''; load(); } }, 'Clear'));
   searchForm.addEventListener('submit', (event) => {
     event.preventDefault();
     load();
   });
   const rows = h('div', { class: 'items auditrows' });
-  const moreButton = h('button', { class: 'btn', type: 'button', hidden: true, onclick: () => load({ reset: false }) }, 'More');
+  const moreButton = h('button', { class: 'btn', type: 'button', hidden: true, hint: 'Lists older rows.', onclick: () => load({ reset: false }) }, 'More');
   const listCard = h('section', { class: 'card' },
     h('header', null, h('h2', { text: 'Audit log' }), h('span', { class: 'dim', text: 'Newest first. Reading it is written down too.' }), searchForm),
     h('div', { class: 'body' }, rows, moreButton));

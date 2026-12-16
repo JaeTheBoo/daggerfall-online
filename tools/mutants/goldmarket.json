@@ -326,5 +326,32 @@
       "test/net/goldmarket_client.test.js"
     ],
     "note": "AUDIT PROF-541 R2-S3: a piece made of counter goods is silver's, in words."
+  },
+  {
+    "name": "STATION-ANY-gold-goods-unwalled",
+    "file": "server-account/src/professions.js",
+    "old": "  const goodsWalled = (/** @type {number} */ at) => `${anySql(at, LOOSE_ORIGIN)} OR ${anySql(at, 'gold')}`;",
+    "new": "  const goodsWalled = (/** @type {number} */ at) => `${anySql(at, LOOSE_ORIGIN)}`;",
+    "tests": [
+      "test/net/goldmarket_service.test.js"
+    ]
+  },
+  {
+    "name": "STATION-ANY-smelt-gold-products-bought",
+    "file": "server-account/src/professions.js",
+    "old": "    goldOf.push(reach([LOOSE_ORIGIN, 'gold']));",
+    "new": "    goldOf.push(reach([LOOSE_ORIGIN]));",
+    "tests": [
+      "test/net/goldmarket_service.test.js"
+    ]
+  },
+  {
+    "name": "STATION-ANY-temper-gold-unwalled",
+    "file": "server-account/src/professions.js",
+    "old": "material = ?8 AND origin IN ('${LOOSE_ORIGIN}', 'gold')), 0) > 0`;",
+    "new": "material = ?8 AND origin IN ('${LOOSE_ORIGIN}')), 0) > 0`;",
+    "tests": [
+      "test/net/craft4_temper.test.js"
+    ]
   }
 ]

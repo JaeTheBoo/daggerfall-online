@@ -325,7 +325,7 @@ test("saveOwners: a night stamp that falls, passes the character's clock or is n
 
 test('saveOwners: the held clock is never taken from the page', () => {
   const home = heldNight(newHeld());
-  const forged = { minutes: 99_999, seconds: 99_999, raise: null, train: null, night: null };
+  const forged = { minutes: 99_999, seconds: 99_999, train: null, night: null };
   const r = mergeServerFields({ ...clocked(), held: home }, { ...clocked(), held: forged }, { now: NOW });
   assert.deepEqual([r.save.held, r.told], [home, { held: home }], "the home's, from its fields when no clock is handed");
   const running = heldTicked(home, 60);

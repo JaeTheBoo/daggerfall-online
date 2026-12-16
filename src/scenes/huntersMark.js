@@ -22,13 +22,7 @@ import {
 } from '../net/huntLaw.js';
 import { wallMsForClassicMinutes } from '../net/wire.js';
 import { seatWeekStartMs, SEAT_WEEK_MS } from '../net/townSeatLaw.js';
-import {
-  compassWord,
-  distanceWord,
-  bountyTierLabel,
-  bountyTierIndex,
-  BOUNTY_MAP_LINE,
-} from '../systems/bounty/bountyBoard.js';
+import { compassWord, distanceWord, bountyTierLabel, BOUNTY_MAP_LINE } from '../systems/bounty/bountyBoard.js';
 import { BOUNTY_QUEST_PREFIX } from '../systems/bounty/bountyJournal.js';
 import { giveBossTraits } from '../systems/bossTraits.js';
 import { promoteEliteFoe, withdrawEliteLoot } from '../systems/eliteFoes.js';
@@ -397,5 +391,3 @@ export function createHuntersMark(deps) {
     _done: () => done,
   };
 }
-/** The tier a mark's level hunts, for a page that names it. */
-export const huntMarkTier = (/** @type {number} */ level) => bountyTierIndex(level) + 1;

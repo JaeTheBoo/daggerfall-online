@@ -126,7 +126,7 @@ test('R2-B2: a launcher that finds itself anywhere but its own origin goes home 
   assert.match(rd('app/launcherPreload.cjs'), /onView: \(cb\) => \{[\s\S]*?ipcRenderer\.send\('launcher:ready'\);/, 'and the page asks for its view each time it loads - home is drawn, not blank');
 });
 
-test('R2-B3: the launcher is granted nothing it ASKS for and nothing it merely CHECKS; every other page keeps Electron\'s defaults', () => {
+test('R2-B3: the launcher is granted nothing it ASKS for and nothing it merely CHECKS; the game page what the game uses', () => {
   // the predicate, run: the launcher's own window, or any page of its origin (a check may come with no WebContents)
   const src = /const isLauncherPage = (\(wc, url\) => .*);\n/.exec(main)?.[1];
   assert.ok(src, 'one predicate, for both sides');
@@ -138,11 +138,14 @@ test('R2-B3: the launcher is granted nothing it ASKS for and nothing it merely C
   assert.equal(isLauncherPage(gameWc, 'dagger://game/'), false, 'the game');
   assert.equal(isLauncherPage(null, null), false);
   assert.equal(isLauncherPage(null, 'dagger://launcherx/'), false, 'an origin that only begins the same way is not it');
-  assert.match(main, /session\.defaultSession\.setPermissionRequestHandler\(\(wc, _permission, callback, details\) => callback\(!isLauncherPage\(wc, details\?\.requestingUrl\)\)\);/);
-  assert.match(main, /session\.defaultSession\.setPermissionCheckHandler\(\(wc, permission, requestingOrigin\) => !isLauncherPage\(wc, requestingOrigin\) && permission !== 'deprecated-sync-clipboard-read'\);/,
-    'the check side - and with no handler Electron grants every check but the deprecated synchronous paste, which the game keeps');
+  assert.match(main, /const pageMay = \(wc, permission, address\) => !isLauncherPage\(wc, address\) && grantsPermission\(permission, address \|\| wc\?\.getURL\?\.\(\)\);/);
+  assert.match(main, /session\.defaultSession\.setPermissionRequestHandler\(\(wc, permission, callback, details\) => callback\(pageMay\(wc, permission, details\?\.requestingUrl\)\)\);/);
+  assert.match(main, /session\.defaultSession\.setPermissionCheckHandler\(\(wc, permission, requestingOrigin\) => pageMay\(wc, permission, requestingOrigin\)\);/,
+    'the check side, with the same answer: with no handler Electron grants every check but the deprecated synchronous paste');
+  const { grants } = createRequire(import.meta.url)('../../app/lib/pagePermissions.cjs');
+  assert.equal(grants('deprecated-sync-clipboard-read', 'dagger://game/', 'dagger://game'), false, 'the synchronous paste stays refused to the game');
   const ready = main.slice(main.indexOf('app.whenReady().then(() => {'));
-  assert.ok(ready.indexOf('setPermissionCheckHandler(') >= 0 && ready.indexOf('setPermissionCheckHandler(') < ready.indexOf('runLauncher();'), 'both fences stand before the first window');
+  assert.ok(ready.indexOf('setPermissionCheckHandler(') >= 0 && ready.indexOf('setPermissionCheckHandler(') < ready.indexOf('openFirstWindow();'), 'both fences stand before the first window');
 });
 
 // ---- the release notes -------------------------------------------------------
@@ -164,7 +167,7 @@ test('R2-D1: the saved folder is looked at BESIDE the window, never before it - 
   // round 1's L4-1 moved the search off the main process and left the saved folder on it: three blocking reads before
   // the window, and on a hard mount that never answers, no window at all. Measured on lane D's hung share since: the
   // launcher on screen in 0.36 s, "cannot be reached" at the deadline, and a quit with the probe stuck exits in 0.1 s.
-  const run = body('function runLauncher()');
+  const run = body('function runLauncher(');
   assert.match(run, /setArena2\(null\);/);
   assert.doesNotMatch(run, /readdirSync|existsSync|statSync|askArena2\(|judgeArena2|resolveArena2/, 'nothing on the disk before the window');
   assert.ok(run.indexOf('win: openLauncherWindow()') < run.indexOf('if (savedDir) judgeSaved(launcher, savedDir);'), 'the window first');
@@ -287,16 +290,19 @@ test('R2-A2: a check made while a download runs never takes the download\'s plac
   let settle = null;
   let running = null;
   let fail = false;
+  // the shell starts the download itself once the release's statement vouches for it: downloadUpdate hands back the
+  // download already running, whatever token it is given
   const au = {
     checkForUpdates: async () => {
       if (fail) throw new Error('HTTP 500');
-      const token = { id: Math.random() };
-      running ??= new Promise((res, rej) => { settle = { res, rej }; });
-      return { cancellationToken: token, downloadPromise: running, updateInfo: { version: '0.1.4701' } };
+      return { isUpdateAvailable: true, cancellationToken: { id: Math.random() }, updateInfo: { version: '0.1.4701' } };
     },
+    downloadUpdate: () => (running ??= new Promise((res, rej) => { settle = { res, rej }; })),
   };
-  const shell = new Function('autoUpdater', 'stopStallWatch', 'launcherDispatch', `let downloading = null;\n${src}\nreturn { askUpdater, now: () => downloading };`)(
-    () => au, () => events.push('stop-watch'), (ev) => events.push(ev.type));
+  const signedReleases = { statementOf: async () => ({}) };
+  const shell = new Function('autoUpdater', 'signedReleases', 'checkUpdateInfo', 'onUpdaterEvent', 'stopStallWatch', 'launcherDispatch',
+    `let downloading = null;\n${src}\nreturn { askUpdater, now: () => downloading };`)(
+    () => au, signedReleases, () => {}, () => {}, () => events.push('stop-watch'), (ev) => events.push(ev.type));
   const first = await shell.askUpdater();
   const token = shell.now().token;
   assert.equal(token, first.cancellationToken, 'the check that STARTED the download keeps its token');
@@ -531,7 +537,7 @@ test('R2-E (E-32..E-42, E-52..E-54): the shell\'s and the workflow\'s wiring the
   // E-33: the launcher is shown (built hidden, shown when ready)
   assert.match(body('function openLauncherWindow()'), /win\.once\('ready-to-show', \(\) => \{ if \(!win\.isDestroyed\(\)\) win\.show\(\); \}\);/);
   // E-36: the version last played reaches the state - the NEW marks and "Updated to" read it
-  assert.match(body('function runLauncher()'), /lastPlayed: cfg\.lastPlayed,/);
+  assert.match(body('function runLauncher('), /lastPlayed: cfg\.lastPlayed,/);
   // E-37: the saves folder exists before it is opened - a fresh install has none
   assert.match(body('function openSavesFolder()'), /fs\.mkdirSync\(dir, \{ recursive: true \}\);\s*shell\.openPath\(dir\);/);
   // E-38: the menu's checkbox follows the launcher's switch (the macOS menu bar outlives it)

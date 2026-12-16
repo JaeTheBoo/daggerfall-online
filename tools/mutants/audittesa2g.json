@@ -393,42 +393,6 @@
     ]
   },
   {
-    "name": "AUDITTESA2G-J5-the-report-s-bit-dropped",
-    "file": "src/net/nodeLaw.js",
-    "old": "`${climate},${region}${jungle === true ? ',1' : ''}`",
-    "new": "`${climate},${region}`",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2G-J5-every-report-a-jungle-s",
-    "file": "src/net/nodeLaw.js",
-    "old": "`${climate},${region}${jungle === true ? ',1' : ''}`",
-    "new": "`${climate},${region},1`",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2G-J5-the-bit-unparsed",
-    "file": "src/net/nodeLaw.js",
-    "old": "...(m[3] ? { jungle: true } : {})",
-    "new": "",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2G-J5-the-bit-refused",
-    "file": "src/net/nodeLaw.js",
-    "old": "/^(\\d{3}),(\\d{1,2})(,1)?$/",
-    "new": "/^(\\d{3}),(\\d{1,2})$/",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
     "name": "AUDITTESA2G-J5-the-slots-blind",
     "file": "src/net/nodeLaw.js",
     "old": "  if (kind === 'tree') return !WOOD_TABLES[climate] ? 0 : jungleWoods({ x, y, climate, region, confirmed, jungle }) ?",
@@ -465,18 +429,9 @@
     ]
   },
   {
-    "name": "AUDITTESA2G-J5-the-service-against-the-witnesses",
-    "file": "server-account/src/professions.js",
-    "old": " || (fact.jungle === true) !== jungleSaid)) {",
-    "new": ")) {",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
     "name": "AUDITTESA2G-J5-the-service-s-slots-blind",
     "file": "server-account/src/professions.js",
-    "old": "nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: fact?.jungle === true })",
+    "old": "nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: jungleSaid })",
     "new": "nodeSlots(n.kind, { x: n.x, y: n.y, climate, region, confirmed, jungle: false })",
     "tests": [
       "test/net/audittesa2g_jungle.test.js"
@@ -485,26 +440,8 @@
   {
     "name": "AUDITTESA2G-J5-the-service-s-tree-blind",
     "file": "server-account/src/professions.js",
-    "old": "tree({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed, jungle: fact?.jungle === true })",
-    "new": "tree({ x: n.x, y: n.y, day, slot: n.slot, climate, region, confirmed })",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2G-J5-the-witness-without-the-word",
-    "file": "server-account/src/professions.js",
-    "old": ".bind(player.id, rid, nonce, key, pixelReport(climate, region, jungleSaid), region,",
-    "new": ".bind(player.id, rid, nonce, key, pixelReport(climate, region), region,",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2G-J5-the-states-without-the-word",
-    "file": "server-account/src/professions.js",
-    "old": ", ...(f.jungle ? { jungle: true } : {}) }",
-    "new": " }",
+    "old": "tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, jungle: jungleSaid, tables })",
+    "new": "tree({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, tables })",
     "tests": [
       "test/net/audittesa2g_jungle.test.js"
     ]
@@ -537,10 +474,10 @@
     ]
   },
   {
-    "name": "AUDITTESA2G-J5-the-host-blind-to-the-witnesses-word",
+    "name": "AUDITTESA2G-J5-the-host-blind-to-the-jungle",
     "file": "src/scenes/gatherHost.js",
-    "old": " || (fact.jungle === true) !== (info.jungle === true))) { bare(); return; }",
-    "new": ")) { bare(); return; }",
+    "old": "  return tamrielBiomeAt(px, py)?.jungle === true ? { ...info, jungle: true } : info;",
+    "new": "  return info;",
     "tests": [
       "test/net/audittesa2g_jungle.test.js"
     ]
@@ -566,17 +503,8 @@
   {
     "name": "AUDITTESA2G-J5-the-stand-without-the-word",
     "file": "src/scenes/treeHost.js",
-    "old": "  for (const t of trees({ x: px, y: py, day, climate, region, confirmed, jungle })) {",
-    "new": "  for (const t of trees({ x: px, y: py, day, climate, region, confirmed })) {",
-    "tests": [
-      "test/net/audittesa2g_jungle.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2G-J5-the-book-forgets-the-word",
-    "file": "src/net/profBook.js",
-    "old": ", ...(p.jungle === true ? { jungle: true } : {}) });",
-    "new": " });",
+    "old": "  for (const t of trees({ x: px, y: py, day, seed, tables, climate, region, confirmed, jungle })) {",
+    "new": "  for (const t of trees({ x: px, y: py, day, seed, tables, climate, region, confirmed })) {",
     "tests": [
       "test/net/audittesa2g_jungle.test.js"
     ]

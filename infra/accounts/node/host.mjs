@@ -47,8 +47,9 @@ function lineBinding(/** @type {(key: string) => Promise<any>} */ ask) {
   return { idFromName: (/** @type {unknown} */ name) => String(name), get: () => stub };
 }
 
-/** The relay as the service reaches it: the request as made, sent to the relay's own address. @param {string} base */
-function relayBinding(base) {
+/** A server the service reaches by a binding, the relay or the judge: the request as made, sent to its own address.
+ *  @param {string} base */
+function addressBinding(base) {
   return {
     fetch(/** @type {Request} */ request) {
       const url = new URL(request.url);
@@ -103,7 +104,7 @@ export function hostEnv(s, { vars = serviceVars(s), ask = ownLine(vars) } = {}) 
   mkdirSync(s.objects, { recursive: true });
   const db = openDatabase(s.database, { sync: s.sync });
   const sink = metricsSink();
-  const env = { ...vars, DB: db, SAVES: objectFolder(s.objects), ADMIT: lineBinding(ask), METRICS: sink, ...(s.relay ? { RELAY: relayBinding(s.relay) } : {}) };
+  const env = { ...vars, DB: db, SAVES: objectFolder(s.objects), ADMIT: lineBinding(ask), METRICS: sink, ...(s.relay ? { RELAY: addressBinding(s.relay) } : {}), ...(s.judge ? { JUDGE: addressBinding(s.judge) } : {}) };
   // the game server's door to the characters: its requests are signed with the key its grants are, for this realm
   const subtle = globalThis.crypto.subtle;
   const allowed = async (/** @type {Uint8Array} */ body, /** @type {Request} */ request) =>

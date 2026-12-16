@@ -2488,10 +2488,31 @@ ${badgeCss()}
 /* MENU-TOGGLE: the skin switch that stood centred is retired; the centre is left open and About keeps the right. */
 .px-foot .px-about { grid-column: 3; }
 /* LOAD1: the Screenshots plaque - About's box, beside it on the right. */
-.px-footright { grid-column: 3; justify-self: end; display: flex; align-items: flex-end; gap: 10px; }
+.px-footright { grid-column: 3; justify-self: end; display: flex; align-items: flex-end; gap: 26px; }
 /* TUT1: the Tutorials plaque - About's box, over the build line at the left. */
 .px-footleft { grid-column: 1; justify-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .px-footleft .px-about { justify-self: auto; }
+/* Tutorials and Patch Notes in one row over the build line. Each plaque's frame reaches 6px past its box, so the
+   26px gaps here and in the right box hold two frames 14px apart, in a row and between rows. */
+.px-footreads { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 26px; }
+/* Where the foot holds both sides, the right box's last row ends level with the left pair: the box stands clear of
+   the build line under the pair, its height and the left column's 8px gap. A short or narrow screen's foot is one
+   centred flow, so it keeps no such rise. */
+.px-footpages { flex-basis: 100%; display: flex; justify-content: flex-end; align-items: flex-end; gap: 26px; }
+/* More and its list stand in a phone's foot alone (uiCalmStyle.js, footMore.js), in the plaques' ink: gold under the
+   pointer, underlined on the Grimoire's page, whose own ink the list wears */
+.px-footmore, .px-footmorelist { display: none; }
+.px-footmorelist { color: #d8cfae; }
+.px-footmorerow:hover, .px-footmorerow:focus-visible { outline: none; text-decoration: underline; }
+:root:not([data-plus-dress="grimoire"]) .px-footmorerow:hover,
+:root:not([data-plus-dress="grimoire"]) .px-footmorerow:focus-visible { color: rgb(243,239,44); text-decoration: none; }
+.px-foot { --px-build-line: 18px; }
+.px-footleft .px-build { line-height: var(--px-build-line); }
+@media (min-width: 481px) and (min-height: 561px) {
+  .px-footleft ~ .px-footright { margin-bottom: calc(var(--px-build-line) + 8px); }
+  /* the box takes the width the left pair leaves, up to its own bound, so the links keep one row on a narrower window */
+  .px-foot:has(> .px-footright) { grid-template-columns: auto 1fr auto; }
+}
 /* The About box: the ONE box on the boxless face, which is what makes
    it read as a plaque rather than a menu row. 2px border in whole
    pixels, gold on hover by the same pair. */
@@ -2632,6 +2653,25 @@ ${badgeCss()}
 .px-home:not(.px-over) .px-profilename { max-width: min(14ch, 140px); }
 .px-home:not(.px-over) .px-profilesub { max-width: min(22ch, 140px); }
 .px-profile:hover .px-profilename, .px-profile:focus-visible .px-profilename {
+  color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
+
+/* THE UPDATE BUTTON (ui/enhanced/enhancedUpdate.js): the profile mark's caption in a plaque of its own, as tall as the
+   portrait, shown only while an update is ready. Placed beside the profile mark, or the pause face's last mark
+   (enhancedSeason.js anchorSeason); 300px off the edge stands in until it has been. Its name is in the pale gold of a
+   thing that is new; its line is bounded in pixels, as the profile's caption is on the door. */
+.px-update {
+  position: absolute; top: 16px; right: 300px; z-index: 4;
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px;
+  min-height: 58px; padding: 0 14px; font: inherit; color: #d8cfae; cursor: pointer; text-align: right;
+  background: rgba(10,12,17,0.55); border: 2px solid #7d7460;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.8);
+}
+.px-update:focus-visible { outline: none; }
+.px-update:disabled { cursor: default; }
+.px-updatename, .px-updateline { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.px-updatename { font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: #f3e19a; }
+.px-updateline { font-size: 12px; letter-spacing: 0.04em; color: #9d957f; }
+.px-update:hover .px-updatename, .px-update:focus-visible .px-updatename {
   color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
 
 /* ── THE ASKS ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -2813,6 +2853,7 @@ ${SUPPORT_MARKS_CSS}
    under, which is what the door's deep top padding is for. */
 .px-over .px-profile { top: 10px; right: 12px; }
 .px-over .px-portrait { width: 48px; height: 48px; }
+.px-over .px-update { top: 10px; min-height: 48px; }   /* as tall as the portrait over a game */
 .px-over .px-acctstage { padding: 24px 16px; grid-template-rows: 1fr; align-items: center; }
 /* TIMERS1 (Mac: "a new unique UI element for reset times ... an enhanced plus button on the pause menu next to the
    profile icon"): THE HOURGLASS, beside the profile mark (ui/enhanced/enhancedTimers.js placeBeside measures the mark - its
@@ -3051,6 +3092,7 @@ ${SUPPORT_MARKS_CSS}
      and keeps its portrait and gem - a 48px target, over the 44px floor. */
   .px-profile { top: 10px; right: 10px; }
   .px-portrait { width: 48px; height: 48px; }
+  .px-update { top: 10px; min-height: 48px; }
   .px-profiletext { display: none; }
   .px-support { top: 10px; left: 10px; }   /* SUPPORT1: the asks mirror it, the opposite corner */
 }
@@ -3103,8 +3145,29 @@ ${SUPPORT_MARKS_CSS}
 @media (min-width: 481px) and (max-width: 836px) {
   .px-home:not(.px-over) > .px-stage:not(.px-acctstage) { padding: 84px 24px 76px; }
 }
+/* While the Update button stands, the right corner reaches further in: the profile's 228, the 26px gap, the plaque's
+   172 at most (a 140px line, 14px padding and a 2px border each side) and the frame's 6 - 432 in all. The wordmark
+   reaches under it at every width under 1233, so the band stands there too. Its top clears the plaque, which is no
+   taller than the portrait. Only its top: the foot below keeps the door's own reserve. */
+@media (min-width: 481px) and (max-width: 1232px) {
+  .px-home:not(.px-over):has(> .px-update) > .px-stage:not(.px-acctstage) { padding-top: 84px; }
+}
 @media (max-width: 480px) {
   .px-home:not(.px-over) > .px-stage:not(.px-acctstage) { padding-top: max(7dvh, 72px); }
+}
+/* The Patch Notes window stands centred over the whole front door, foot and all, and its list alone scrolls. Its
+   stage is not a .px-stage, so no rule that places the door's own stage (its height above the foot) reaches it. */
+.px-patchstage { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; place-items: center;
+  padding: 24px 16px; overflow: hidden; background: rgba(8,10,15,0.6); }
+.px-win.px-patchwin { height: min(760px, 88dvh); max-height: min(760px, 88dvh); width: min(720px, 94vw);
+  background: #0a0c11; }
+.px-win.px-patchwin .px-body { padding: 20px 24px 22px; display: flex; flex-direction: column; overflow: hidden; }
+@media (max-height: 560px) {
+  .px-patchstage { padding: 10px 12px; }
+  .px-win.px-patchwin { height: calc(100dvh - 20px); max-height: calc(100dvh - 20px); }
+}
+@media (max-width: 480px) {
+  .px-win.px-patchwin .px-body { padding: 16px 14px 18px; }
 }
 /* Inventory and Spellbook own direct window shells. Keep their controls above the measured controller legend. */
 html.plus-pad-prompts-visible .pack-shell,
@@ -3138,6 +3201,14 @@ html.plus-pad-prompts-visible .px-over > .px-stage.px-timersstage > .px-win { ma
    had the tops of the tabs under it below about 686px tall, a tap on GROWTH's top opening the season window. */
 @media (max-width: 480px) {
   .px-over .px-stage:not(.px-acctstage):not(.px-timersstage) { padding-top: max(7dvh, 64px); }
+}
+/* The Update button does not fit at the end of a phone's row of marks: it stands under the profile on a line of its
+   own, 14px clear of the row's frames (10 + 48 + 6 + 14 + 6), and the pause window below it. Over the anchor's
+   placing, which is for the row. */
+@media (max-width: 480px) {
+  .px-over > .px-update { top: 84px !important; right: 12px !important; }
+  .px-over:has(> .px-update) > .px-stage:not(.px-acctstage):not(.px-timersstage) { padding-top: 146px; }
+  .px-over:has(> .px-update) > .px-stage:not(.px-acctstage):not(.px-timersstage) > .px-win { max-height: calc(100dvh - 210px); }
 }
 
 /* ── PX8: THE SHELL WEARS THE PIXELS (Mac: "Settings next") ─────
@@ -6029,6 +6100,45 @@ ${tierMarkCss({ wash: (k) => TIER_MARKS[k], washAlpha: 0.2, edge: '#0b0805', sel
 /* OW-WHO: the Players row's word - the row's first cell, so never hidden with the glyphs' words on a phone (the
    grid's rows are display: contents, and a hidden first cell would shift every row after it a column) */
 .hmkeywho { font-size: 11px; color: #c5bda2; letter-spacing: 0.08em; text-transform: uppercase; text-shadow: 2px 2px 0 rgba(0,0,0,0.7); }
+/* THE TIERS' MAP'S LEGEND (ui/wild/wildZoneMap.js buildZoneLegend) - Cyrodiil's four tiers, where I stand and the tiers'
+   laws, in the held map's plaque language (the hover card's frame, the key's bone and brass): a panel on the right of
+   the paper, the room the tiers' map's view leaves it (ZONE_LEGEND_W). Each tier's swatch is its wash on the sheet; the
+   tier I stand in wears the brass edge. A solid panel, so a press on it is never a drag. */
+.hmwild { position: absolute; z-index: 2; top: 76px; right: 18px; width: min(300px, calc(100vw / var(--hm-ui, 1) - 36px));
+  max-height: calc(100% - 170px); overflow: hidden; padding: 12px 14px 14px; pointer-events: auto;
+  display: flex; flex-direction: column;   /* LEGEND-FIT: the laws scroll, the foot's buttons never leave the panel */
+  background: rgba(10,12,17,0.92); border: 2px solid rgba(216,207,174,0.7); outline: 2px solid rgba(125,116,96,0.35);
+  outline-offset: 3px; color: #d8cfae; font-family: inherit; text-shadow: 2px 2px 0 rgba(0,0,0,0.85); }
+.hmwild-head { border-bottom: 2px solid rgba(125,116,96,0.5); padding-bottom: 8px; margin-bottom: 8px; }
+.hmwild-kicker { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--cinnabar); }
+.hmwild-title { font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(243,239,44);
+  text-shadow: 2px 2px 0 rgb(93,77,12); }
+.hmwild-where { font-size: 13px; line-height: 1.35; color: #9c937d; margin-bottom: 10px; }
+.hmwild-where.in { color: #e9e4d9; }
+.hmwild-rings { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; }
+.hmwild-ring { display: grid; grid-template-columns: 16px 1fr auto; grid-template-rows: auto auto; gap: 0 8px;
+  align-items: center; padding: 5px 8px; border: 2px solid rgba(125,116,96,0.35); background: rgba(0,0,0,0.25); }
+.hmwild-ring.mine { border-color: var(--brass); background: rgba(192,138,62,0.12); }
+.hmwild-sw { grid-row: 1 / span 2; width: 14px; height: 14px; border: 2px solid; box-shadow: 0 0 0 1px rgba(0,0,0,0.8); }
+.hmwild-rname { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: #e9e4d9; }
+.hmwild-rname b { color: rgb(243,239,44); font-weight: 400; margin-right: 2px; text-shadow: 2px 2px 0 rgb(93,77,12); }
+.hmwild-bonus { font-size: 14px; color: #f08a6a; font-variant-numeric: tabular-nums; }
+.hmwild-depth { grid-column: 2 / span 2; font-size: 11px; color: #9c937d; letter-spacing: 0.06em; }
+.hmwild-rules { margin: 0 0 12px; padding-left: 16px; font-size: 12px; line-height: 1.4; color: #c5bda2; }
+.hmwild-rules li { margin: 0 0 3px; }
+.hmwild-head, .hmwild-where, .hmwild-rings, .hmwild-foot { flex: none; }
+.hmwild-rules { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.hmwild-foot { display: grid; gap: 6px; padding-top: 8px; border-top: 2px solid rgba(125,116,96,0.35); }
+.hmroot .act.hmwild-go { border-color: var(--brass); color: rgb(243,239,44); }
+.hmroot .act.hmwild-back { width: 100%; min-height: 36px; }
+.hmroot .act.hmkeyzone { border-color: var(--cinnabar); color: #f3d7c9; text-shadow: 2px 2px 0 rgba(0,0,0,0.85); }
+@media (max-width: 860px) {
+  /* a phone keeps the paper: the legend a compact strip of the four rings under the search, the laws left to the HUD */
+  .hmwild { top: 128px; bottom: auto; right: 12px; left: 12px; width: auto; max-height: calc(30vh / var(--hm-ui, 1)); padding: 8px 10px 10px; }
+  .hmwild-rules, .hmwild-depth { display: none; }
+  .hmwild-ring { padding: 3px 8px; }
+  .hmwild-title { font-size: 15px; }
+}
 @media (max-width: 860px) {
   .hmkey { max-width: calc(100vw / var(--hm-ui, 1) - 24px); }
   .hmkeyname { display: none; }   /* a phone keeps the toggles and the glyphs; each glyph's title names it */

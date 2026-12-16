@@ -34,9 +34,3 @@ export function logoImage(/** @type {unknown} */ id) {
   img.src = src;
   return null;
 }
-
-/** For the tests: every picture forgotten. */
-export function _resetLogoImages() {
-  _logos.clear();
-  _version = 0;
-}

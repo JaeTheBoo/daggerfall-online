@@ -252,6 +252,17 @@ export const RESTART_SETTINGS = Object.freeze([
     unset: deployConfigOr('off.'),
   },
   {
+    name: 'GATHER_SPAWNS',
+    ...ACCOUNT_ONLY,
+    ...choiceOf([
+      ['off', "A harvest of a node of the day's is taken."],
+      ['measure', "A harvest of a node of the day's is taken, and the service logs each one."],
+      ['on', "A harvest of a node of the day's is refused, so a character with no home gathers nothing on the land."],
+    ]),
+    words: "What the service does with a gathering node of the day's, which no character's home rolled.",
+    unset: deployConfigOr('off.'),
+  },
+  {
     name: 'CHAPTERS_OPEN',
     ...ACCOUNT_ONLY,
     ...featureSwitch("The service keeps everyone's guild standing.", "Guild standing stays the save's. Nothing settles and no hall writ is posted."),

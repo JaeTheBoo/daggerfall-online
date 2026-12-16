@@ -156,8 +156,8 @@
   {
     "name": "DA10-22-the-install-ignores-an-open-dialog",
     "file": "app/main.cjs",
-    "old": "  } else if (step === 'install') { if (!launcher.dialogs) installFromLauncher(); } else if (step === 'launch') launchGame();\n",
-    "new": "  } else if (step === 'install') { installFromLauncher(); } else if (step === 'launch') launchGame();\n",
+    "old": "  } else if (step === 'install') { if (!launcher.dialogs) installFromLauncher(); } else if (step === 'restart')",
+    "new": "  } else if (step === 'install') { installFromLauncher(); } else if (step === 'restart')",
     "tests": ["test/tooling/da10_launcher.test.js"]
   },
   {
@@ -177,15 +177,15 @@
   {
     "name": "DA10-25-a-dock-click-skips-the-launcher",
     "file": "app/main.cjs",
-    "old": "  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0 && !directStarting) runLauncher(); });\n",
+    "old": "  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0 && !directStarting) openFirstWindow(); });\n",
     "new": "  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0 && !directStarting) createWindow(); });\n",
     "tests": ["test/tooling/da10_launcher.test.js"]
   },
   {
     "name": "DA10-26-a-held-play-still-sends",
     "file": "app/launcher/launcher.js",
-    "old": "    if (act && !act.disabled) bridge.act(act.dataset.act, act.dataset.act === 'private-join' ? $('private-address').value : undefined);\n",
-    "new": "    if (act) bridge.act(act.dataset.act, act.dataset.act === 'private-join' ? $('private-address').value : undefined);\n",
+    "old": "    if (act && !act.disabled) bridge.act(act.dataset.act, act.dataset.act === 'private-join' ? joinAsks() : undefined);\n",
+    "new": "    if (act) bridge.act(act.dataset.act, act.dataset.act === 'private-join' ? joinAsks() : undefined);\n",
     "tests": ["test/tooling/da10_launcher.test.js"]
   },
   {

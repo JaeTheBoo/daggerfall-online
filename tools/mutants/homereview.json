@@ -335,7 +335,7 @@
   {
     "name": "HOMEREVIEW-DECOR-purse-unweighed",
     "file": "src/systems/decor/decorActs.js",
-    "old": "    if (totalGoldAmount(entity) + Math.max(0, Number(account?.accountGold) || 0) < gold)\n      return no(t('decor.tool.short', 'Not enough gold.'));",
+    "old": "    if (totalGoldAmount(entity) + bankGoldOf(account) < gold) return no(t('decor.tool.short', 'Not enough gold.'));",
     "new": "",
     "tests": [
       "test/systems/pr7a_decor_acts.test.js"

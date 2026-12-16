@@ -30,8 +30,6 @@ export function invasionBossPose(foe, nowMs) {
 }
 /** Is this foe an invasion's boss (the field's, promoted by eliteFoes.js promoteInvasionBoss)? @param {any} foe */
 export const isInvasionBossFoe = (foe) => !!foe?.entity?.invasionBoss;
-/** Is it still rising? @param {any} foe @param {number} nowMs */
-export const invasionBossRising = (foe, nowMs) => !foe?.dead && invasionBossPose(foe, nowMs).holds;
 
 // ── THE LAUGH ────────────────────────────────────────────────────────────────────────────────────────────────────
 /** The Daedra Lord's bark (DAGGER.SND by index, enemyBasics.js), slowed and so deepened, and its echoes. */

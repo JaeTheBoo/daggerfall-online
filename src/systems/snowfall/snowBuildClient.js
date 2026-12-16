@@ -10,7 +10,6 @@
 import { MID } from '../snowfallRuntime.js';
 import { snowGroundSources, snowPixelX, snowPixelY } from './snowGroundLaw.js';
 import { SnowBuildVerifier, snowThreadVerify } from './snowBuildVerify.js';
-import { pageHas } from '../pageQuery.js';
 
 /** `?snowthread=off`: every snow build on the main thread (the ?terrainthread=off shape), read once a host. */
 export function snowThreadDisabled(search = globalThis.location?.search) {
@@ -90,7 +89,6 @@ export class SnowBuildClient {
       if (verify) {
         this._verify = new SnowBuildVerifier({ masks, clock });
         this._verify.message({ t: 'init', masks: copies, settings });
-        if (pageHas('shot')) globalThis.__snowVerify = this._verify; // the in-game driver reads its report (a probe seam: behind the shot gate)
       }
       w.postMessage(
         { t: 'init', masks: copies, settings },

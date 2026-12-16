@@ -105,6 +105,7 @@ export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_W
           m = null;
         }
         const a = bytes ? await stock.ask(m) : SIZE;
+        if (a.status >= 400) log(`stock: ask for ${typeof m?.id === 'string' ? m.id : '-'}: ${a.body?.why ?? '?'}`);
         return res.writeHead(a.status, { 'content-type': 'application/json' }).end(JSON.stringify(a.body));
       })
       .catch(() => res.destroy());

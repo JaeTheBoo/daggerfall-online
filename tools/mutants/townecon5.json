@@ -507,12 +507,11 @@
   {
     "name": "TOWNECON-AUDIT2-PRICE2-station-refused",
     "file": "src/net/profBook.js",
-    "old": "    carriedWorkable(material) { return carry ? carriedWorkable(this.carried(material), heldAll(material)) : 0; },",
-    "new": "    carriedWorkable(material) { return carry ? carriedWorkable(this.carried(material), carry.held(material)) : 0; },",
+    "old": "carriedWorkable(material) { return carry ? Math.max(0, heldAll(material) | 0) : 0; },",
+    "new": "carriedWorkable(material) { return carry ? Math.max(0, carry.held(material) | 0) : 0; },",
     "tests": [
       "test/systems/townecon_audit2.test.js"
-    ],
-    "note": "a station blind to them"
+    ]
   },
   {
     "name": "TOWNECON-AUDIT2-PRICE2-world-unwired",

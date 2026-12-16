@@ -102,7 +102,7 @@
   {
     "name": "STAFF-PAGE-stale-session-sent",
     "file": "staff/app/staffDoor.js",
-    "old": "    if (!fresh()) return SIGNED_OUT;\n",
+    "old": "    if (!fresh()) {\n      // a session signed out on purpose is no lapse\n      if (held) lapsed();\n      return SIGNED_OUT;\n    }\n",
     "new": "",
     "why": "a session past its life is sent instead of asking the member to sign in",
     "tests": [

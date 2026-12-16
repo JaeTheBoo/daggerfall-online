@@ -262,7 +262,7 @@ test('INSTANCES every other way in (entryFor): NEVER a popup - a quest\'s place 
   assert.deepEqual(await door({ quest: false, instanceOk: false }).d.entryFor(d.dungeonSite(HOLD)), { instance: null, whole: false }, 'the Hold at an older relay: its public room (HOLD-ONCE refuses it)');
   assert.deepEqual(await door({ online: false }).d.entryFor(site), { instance: null, whole: false }, 'offline: DFU\'s');
   const zone = door({ wild: true });
-  assert.deepEqual(await zone.d.choose(site), { instance: null, whole: true }, 'the open zone: nothing keeps an instance (its dungeons sealed, its halls refused) - no popup ahead of the seal');
+  assert.deepEqual(await zone.d.choose(site), { instance: null, whole: true }, 'the open sea: nothing keeps an instance - no popup');
   assert.equal(zone.shown.length, 0);
   // recorded
   const word = instanceWord(mine.instance);
@@ -276,7 +276,7 @@ test('INSTANCES every other way in (entryFor): NEVER a popup - a quest\'s place 
   assert.deepEqual(await d.entryFor(site, {}), { instance: null, whole: false }, 'recorded public');
   assert.deepEqual(await d.entryFor(site, { whole: true }), { instance: null, whole: true }, 'recorded public, whole');
   const hall = { siteType: SITE_TYPES.Dungeon, mapId: Number(wdunRoomKey('210,99').slice(9)), buildingKey: 0, layout: null, isHold: false, home: false, name: '' };
-  assert.deepEqual(await d.entryFor(hall, { ins: word, staff: true }), { instance: null, whole: true }, 'a zone hall keeps none (the relay refuses one)');
+  assert.deepEqual(await d.entryFor(hall, { ins: word, staff: true }), { instance: null, whole: true }, 'a Cyrodiil hall keeps none at a relay that refuses its instance (no hallOk)');
 });
 
 test('QUEST-ELSEWHERE (FIELD BUGS 2026-10-16c, MD-Geist: "the Objective just did not want to spawn (I tried the dungeon in \'Public\' mode) even after \'Quest Repair\'"): a quest\'s dungeon the world lays smaller in public says so in the popup, before Public is chosen; a repair in that room says where its things are, never "nothing was missing" (mutants: relaid never read; the line never laid; the repair\'s word dropped)', async () => {
@@ -310,7 +310,7 @@ test('QUEST-ELSEWHERE (FIELD BUGS 2026-10-16c, MD-Geist: "the Objective just did
   questAt(m, CRYPT);
   const there = repairActiveQuests(m, { mountCurrentSite: () => 'elsewhere' });
   assert.deepEqual([there.elsewhere, there.text], [true, questElsewhereLine()]);
-  assert.match(questElsewhereLine(), /in your own instance/);   // PIN MOVED (VOICE2): no dash aside (Voice.md rule 5)
+  assert.match(questElsewhereLine(), /only in the full dungeon\. Leave and enter again/);   // the door reaches the full dungeon under either rule
   const home = repairActiveQuests(m, { mountCurrentSite: () => undefined });
   assert.deepEqual([home.elsewhere, home.text], [false, 'Nothing was missing from your active quest.'], 'anywhere else: as before');
 });
@@ -507,16 +507,16 @@ const fns = new Map(), arrows = new Map();
   if (n.type === 'VariableDeclarator' && n.id?.name && n.init?.type === 'ArrowFunctionExpression') arrows.set(n.id.name, WM.slice(n.start, n.end));
   for (const v of Object.values(n)) if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') walk(v);
 })(parse(WM, { ecmaVersion: 'latest', sourceType: 'module' }));
-function funnel(answer) {
-  const said = [], built = [], asked = [];
-  const host = { dungeonOnline: () => true, wildDungeonGate: null, instanceDoor: { dungeonSite: (loc) => ({ name: loc.name }), entryFor: async (site, recorded) => { asked.push({ site: site.name, recorded }); return answer; } } };
+function funnel(answer, startAnswer = null) {
+  const said = [], built = [], asked = [], started = [];
+  const host = { dungeonOnline: () => true, wildDungeonGate: null, instanceDoor: { dungeonSite: (loc) => ({ name: loc.name }), entryFor: async (site, recorded) => { asked.push({ site: site.name, recorded }); return answer; }, startEntry: async (site) => { started.push(site.name); return startAnswer; } } };
   const tryEnterDungeon = new Function('host', 'say', 'isPrivateersHold', 'HOLD_ONCE_TEXT', 'gatedTransition', 'dungeonTransition',
     `${fns.get('tryEnterDungeon')} return tryEnterDungeon;`)(host, (l) => said.push(l), isPrivateersHold, HOLD_ONCE_TEXT,
     (step) => step(() => true), async (hit, entries, preferEnterMarker, live, fromLoad, place) => { built.push({ name: hit.dfLocation.name, place }); return true; });
-  return { tryEnterDungeon, said, built, asked };
+  return { tryEnterDungeon, said, built, asked, started };
 }
 
-test('INSTANCES the funnel (worldModes.js tryEnterDungeon, from its source): the entry is DECIDED, never asked there - a player\'s door\'s answer rides to the build; every other way in takes the door\'s rule (what was recorded handed on); the new game\'s start the Hold\'s public room; an instance of the Hold passes HOLD-ONCE, its public room is refused', async () => {
+test('INSTANCES the funnel (worldModes.js tryEnterDungeon, from its source): the entry is DECIDED, never asked there - a player\'s door\'s answer rides to the build; every other way in takes the door\'s rule (what was recorded handed on); the new game\'s start its own rule - an instance where every dungeon is one, else the Hold\'s public room; an instance of the Hold passes HOLD-ONCE, its public room is refused', async () => {
   assert.doesNotMatch(fns.get('tryEnterDungeon'), /choose|atDoor|ChoiceWindow/, 'no popup can answer "not entered" to a quest\'s transfer');
   const inst = { owner: '0123456789abcdef', epoch: '89abcdef' };
   const handed = funnel(null);
@@ -531,7 +531,12 @@ test('INSTANCES the funnel (worldModes.js tryEnterDungeon, from its source): the
   const start = funnel({ instance: inst, whole: true });
   await start.tryEnterDungeon({ dfLocation: HOLD }, [], { holdOpen: true });
   assert.deepEqual(start.asked, [], 'the new game\'s start: never the rule');
-  assert.deepEqual(start.built, [{ name: HOLD.name, place: null }], 'the Hold\'s public room');
+  assert.deepEqual(start.started, [HOLD.name], 'its own start rule');
+  assert.deepEqual(start.built, [{ name: HOLD.name, place: null }], 'the start rule says none: the Hold\'s public room');
+  const standingStart = funnel(null, { instance: inst, whole: false });
+  await standingStart.tryEnterDungeon({ dfLocation: HOLD }, [], { holdOpen: true });
+  assert.deepEqual(standingStart.built, [{ name: HOLD.name, place: { instance: inst, whole: false } }], 'every dungeon an instance: the start is one too');
+  assert.deepEqual(standingStart.said, [], 'and HOLD-ONCE lets it in');
   const staff = funnel({ instance: inst, whole: true });
   await staff.tryEnterDungeon({ dfLocation: HOLD }, [], { holdOpen: true, recorded: { ins: 'x', staff: true } });
   assert.equal(staff.asked.length, 1, 'a staff landing: what it recorded');

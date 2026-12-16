@@ -15,12 +15,6 @@ import { mountLockpickWindow, lockKeyAct } from './lockpickWindow.js';
 let _open = null;
 /** Is a lock's window up. */
 export const lockpickDoorOpen = () => !!_open && !_open.done;
-/** Shut it, if it is up - and say whether it was. */
-export function closeLockpickDoor() {
-  const was = lockpickDoorOpen();
-  _open?.dispose();
-  return was;
-}
 
 /**
  * Open the window, as an overlay for the host's slot. `deps` is lockpickWindow.js's own, less `onExit` - the door's close

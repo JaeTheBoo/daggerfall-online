@@ -30,7 +30,11 @@ concurrency:
 
 jobs:
   copy:
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    # A run by hand acts on a game box with its keys: only the repository's owner may start one, and the keys come
+    # from the production environment, which serves main alone.
+    if: github.triggering_actor == github.repository_owner
+    environment: production
+    runs-on: ubuntu-latest
     env:
       # read from the environment, never pasted into a script
       TO: ${{ inputs.to }}

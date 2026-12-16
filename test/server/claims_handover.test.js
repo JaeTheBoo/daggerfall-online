@@ -9,7 +9,8 @@ import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
 import { stacks, stackKeyOf } from '../../src/net/realm/pieceBook.js';
 import { heldOf } from '../../src/net/realm/heldClock.js';
 import { handOverGate } from '../../src/net/realm/handOverLaw.js';
-import { standHome } from '../homeHarness.mjs';
+import { HOME_LAW_V } from '../../src/net/realm/charHome.js';
+import { standHome, skew } from '../homeHarness.mjs';
 
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
 const sword = (more = {}) => ({ group: 'Weapons', templateIndex: WEAPONS.Longsword, material: 6, currentCondition: 100, maxCondition: 100, stackCount: 1, ...more });
@@ -77,8 +78,10 @@ test('hand-over: where the home only watches, what his page forged is marked, an
 test('hand-over: once the home holds the rules, a pile gives only what it did not take in unproved', async () => {
   const { A, B, his } = await two('log');
   const { fake } = await forged(A, his);
-  // the realm goes to claims on: what the watching let in stays marked
+  // the realm goes to claims on and both pages boot again under it: what the watching let in stays marked
   A.env.CLAIMS = 'on';
+  skew.ms += 1000;
+  for (const side of [A, B]) await side.sendOnce({ t: 'hello', hv: HOME_LAW_V, tok: await side.mint() });
   await A.send({ t: 'pack', q: 2, of: [{ uid: fake.uid }, { uid: his.uid }, { key: K, n: 10 }, { g: 50 }] });
   await B.send({ t: 'pack', q: 1, as: [{ i: U(3), k: 'pile', from: A.a.character, it: fake }, { i: U(4), k: 'pile', from: A.a.character, it: his }, { i: U(5), k: 'pile', from: A.a.character, it: arrows(1), n: 10 }] });
   assert.deepEqual(B.ws.last('packed').rs.map((r) => r.uid ?? r.no), ['wait', his.uid, 'wait']);

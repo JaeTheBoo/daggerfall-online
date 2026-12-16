@@ -22,8 +22,8 @@
   {
     "name": "WW7-9-host-unasked",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "      if (asked && (roadsClient?.pending() ?? 0) === 0) return true;",
-    "new": "      if ((roadsClient?.pending() ?? 0) === 0) return true;",
+    "old": "      if (asked && (roadsClient?.pending() ?? 0) === 0 && !heldRegions.length) return true;",
+    "new": "      if ((roadsClient?.pending() ?? 0) === 0 && !heldRegions.length) return true;",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -32,8 +32,8 @@
   {
     "name": "WW7-9-host-pending-unread",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "      if (asked && (roadsClient?.pending() ?? 0) === 0) return true;",
-    "new": "      if (asked) return true;",
+    "old": "      if (asked && (roadsClient?.pending() ?? 0) === 0 && !heldRegions.length) return true;",
+    "new": "      if (asked && !heldRegions.length) return true;",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -72,7 +72,7 @@
   {
     "name": "WW7-9-host-untold",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "        for (const fn of told) fn(g, build);",
+    "old": "      for (const fn of told) fn(g, build);",
     "new": "",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
@@ -102,8 +102,8 @@
   {
     "name": "WW7-9-host-the-last-builds-word",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "        if (!g || build !== mine) return;",
-    "new": "        if (!g) return;",
+    "old": "      if (!g || build !== mine) return;",
+    "new": "      if (!g) return;",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -766,8 +766,8 @@
   {
     "name": "WW7-10-trade-the-bays-end-counted",
     "file": "src/scenes/townEconHost.js",
-    "old": "          if (inBay(p.px, p.py) && !inBay(q.px, q.py)) continue; // WW7-10: the Bay's end of a lane across the edge\n          const k = `${p.px},${p.py}`;",
-    "new": "          const k = `${p.px},${p.py}`;",
+    "old": "            if (inBay(port.px, port.py) && !inBay(farPort.px, farPort.py)) continue; // WW7-10: the Bay's end of a lane across the edge\n            const portKey = `${port.px},${port.py}`;",
+    "new": "            const portKey = `${port.px},${port.py}`;",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -776,8 +776,8 @@
   {
     "name": "WW7-10-trade-the-bays-lanes",
     "file": "src/scenes/world.js",
-    "old": "portLanes: () => (_lanesReady && mapDict ? worldLanes.all() : null) });",
-    "new": "portLanes: () => (_lanesReady && mapDict ? worldLanes.bay() : null) });",
+    "old": "portLanes: () => (_lanesReady && mapDict ? worldLanes.all() : null), bayLanes:",
+    "new": "portLanes: () => (_lanesReady && mapDict ? worldLanes.bay() : null), bayLanes:",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js",
       "test/world/worldWide/ww3_sea.test.js"

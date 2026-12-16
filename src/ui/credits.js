@@ -950,18 +950,6 @@ export const CREDITS = Object.freeze({
       },
       vendor: Object.freeze(['foraging']),
     }),
-    // IT1: kkgobkk's carriages at the gates.
-    Object.freeze({
-      title: 'Immersive Travel',
-      version: '1.5',
-      author: 'kkgobkk',
-      what: 'Carriages at the city gates. A carriage and driver wait outside walled cities and take you to a town or village for a fare: a daily fee plus any nights at an inn. Online, the carriage is how you fast travel over land.',
-      terms:
-        'Used with the author\u2019s permission. The 4 city gates are the author\u2019s edits applied to your own game files.',
-      contact: 'kkgobkk, through the Nexus page (daggerfallunity mod 986)',
-      vendor: Object.freeze(['immersive-travel']),
-      link: 'https://www.nexusmods.com/daggerfallunity/mods/986',
-    }),
     // PI1: demifiend000's items in the world as themselves.
     Object.freeze({
       title: 'Physical Items',

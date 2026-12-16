@@ -4,8 +4,6 @@
 import { addVendorTextures, decodePng } from '../../systems/textureReplacement.js';
 import { SKYRIM_FLORA, SKYRIM_FLORA_ARCHIVE } from './skyrimFlora.js';
 
-export { SKYRIM_FLORA, SKYRIM_FLORA_ARCHIVE, SKYRIM_FLORA_PATHS, skyrimCoverPicks } from './skyrimFlora.js';
-
 const floraUrl = (/** @type {{ zone: string, file: string }} */ e) =>
   new URL(`../../assets/skyrim/flora/${e.zone}/${e.file}`, import.meta.url).href;
 

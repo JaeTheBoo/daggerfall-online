@@ -18,7 +18,7 @@ import {
 } from '../../src/net/marketLaw.js';
 import { WEAVERS_STOCK, FURNISHER_STOCK, STOCKS, stockOf, WOOL, NO_PACK_FORM, withdrawable, minedMaterial, STORES_MAX } from '../../src/net/professionLaw.js';
 import { MARKS_KINDS } from '../../src/net/marksLaw.js';
-import { material, witnessedFact, pixelReport } from '../../src/net/nodeLaw.js';
+import { material } from '../../src/net/nodeLaw.js';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const H = 3600, D = 86_400;
@@ -68,9 +68,6 @@ test('PROF5 law: the road witnessed (SEAT0 3.2) - a hub\'s report "x,y" on MAPS.
   assert.equal(hubPixel([], null), null);
   assert.equal(hubPixel([], { x: 9000, y: 1 }), null, 'a pixel off the map is no answer');   // PIN MOVED (WW7-5): off the world's grid
   assert.deepEqual(hubPixel([row('a', 'bad', 1)], { x: 3, y: 4 }), { x: 3, y: 4, confirmed: false }, 'a report out of shape is no report');
-  // the pixels' law, the same function: a pixel's report still read as climate and region
-  const px = witnessedFact([row('a', pixelReport(231, 17), 1), row('b', pixelReport(231, 17), 2), row('c', pixelReport(231, 17), 3)]);
-  assert.deepEqual(px, { state: 'confirmed', climate: 231, region: 17 });
 });
 
 test('PROF5 law: a piece\'s wear - its condition over its most in thousandths, at least 1, a whole piece or one with no condition 1,000; a piece minted at that share; "worn to 62%"; the median - the middle unit\'s price, weighted by units, an even count\'s two middle units\' mean; the line of seven days', () => {

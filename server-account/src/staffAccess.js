@@ -72,6 +72,7 @@ const DOOR_GRANTS = Object.freeze({
   '/v1/staff/character/gold': 'remove-gold',
   '/v1/staff/marks/remove': 'remove-silver',
   '/v1/staff/character/transfer': 'transfer-character',
+  '/v1/staff/aurum/give': 'give-aurum',
   '/v1/staff/player/rename': 'rename',
   '/v1/staff/cases': 'reports',
   '/v1/staff/case': 'reports',
@@ -89,6 +90,9 @@ const DOOR_GRANTS = Object.freeze({
   '/v1/staff/config': 'settings',
   '/v1/staff/config/set': 'settings',
   '/v1/staff/bestiary': 'bestiary',
+  '/v1/staff/gather-tables': 'gather-tables',
+  '/v1/staff/gather-tables/version': 'gather-tables',
+  '/v1/staff/gather-tables/save': 'gather-tables',
 });
 
 /**

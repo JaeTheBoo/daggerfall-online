@@ -90,6 +90,8 @@ export const LOOT_SHED_KEPT_MS = 10 * 60_000;
 
 /** The fighters a body's sigils are rolled for, as the room's terms carry them. */
 const fightCount = (count) => Math.max(1, Math.min(8, Math.trunc(count) || 1));
+/** The container of a foe's body: an encounter's by its number, a layout foe's by its own. */
+const bodyCanon = (foe) => (foe.enc ? `enc:${foe.i}` : `corpse:${foe.i}`);
 /** Whether a led foe is a watchman: his page asked for him in the watch's own numbers (systems/ledDoor.js). */
 export const isWatchman = (foe) => foe.led === true && foe.askN > LED_NUMBERS;
 /** Whether a container is a seat's to hear of and take from: every seat's, or its one account's (`only`). */
@@ -225,23 +227,41 @@ export class RoomLoot {
 
   /**
    * A foe fell: its body's terms, minted on the wall clock at the room's level and the fight's count. What reached it
-   * alive is read when its word is first said, so the arrow that killed it, lodged after the blow, is in its list. The
-   * body lies where the client lays its corpse, on the floor below (dungeonContext.js spawnCorpseNow), so a flyer
-   * killed in the air is looted from the ground under it.
+   * alive is read when its word is first said, so the arrow that killed it, lodged after the blow, is in its list.
    */
   fell(foe, nowMs) {
     if (!this.place) return;
-    const canon = foe.enc ? `enc:${foe.i}` : `corpse:${foe.i}`;
-    const [x, y, z] = foe.ai.feet;
-    this._mint(canon, { foe, pos: floorLanding(this.foes.level.collider, [x, y + 0.1, z]) }, fightCount(foeFighters(foe, nowMs)));
-    // a room with no floor (a cell of the open world) lays the body where its page led the foe
-    this.boxes.get(canon).holder.pos ??= [x, y, z];
+    const canon = bodyCanon(foe);
+    this._mint(canon, { foe, pos: this._bodyPlace(foe.ai.feet) }, fightCount(foeFighters(foe, nowMs)));
     this.boxes.get(canon).alive = foe;
     // A watchman's body is his asker's alone, as his page's is, and carries his kit only for an asker who felled
     // him: a body another hand felled, or none, carries nothing.
     if (isWatchman(foe)) Object.assign(this.boxes.get(canon), { only: foe.asker, bare: (foe.killedBy?.account ?? foe.killedBy ?? null) !== foe.asker });
     // A quest's foe is its quest's: its body is its asker's alone, as its page keeps it.
     if (foe.quest === true) this.boxes.get(canon).only = foe.asker;
+  }
+
+  /**
+   * A led foe's body laid again where its feet are now, which its page named once it laid the corpse (ledFoes.js
+   * ledBodyLaid). Reach and sight are measured to there from then on. Answers whether the room holds its body.
+   * @param {any} foe
+   */
+  laid(foe) {
+    const box = this.boxes.get(bodyCanon(foe));
+    if (box?.holder.foe !== foe) return false;
+    box.holder.pos = this._bodyPlace(foe.ai.feet);
+    return true;
+  }
+
+  /**
+   * Where a body whose foe's feet are at `feet` lies: where the client lays its corpse, on the floor below
+   * (dungeonContext.js spawnCorpseNow), so a flyer killed in the air is looted from the ground under it. A room with
+   * no floor (a cell of the open world) lays it at the feet its page led the foe to.
+   * @param {ArrayLike<number>} feet
+   */
+  _bodyPlace(feet) {
+    const [x, y, z] = feet;
+    return floorLanding(this.foes.level.collider, [x, y + 0.1, z]) ?? [x, y, z];
   }
 
   /** A body's stored pieces: what reached its foe alive (lifeAdds.js), the rule a client host's birth says them by. */
@@ -318,7 +338,10 @@ export class RoomLoot {
     let holder = { pile: box.holder.pile };
     if (foe) {
       const mark = foe.enc ? (foe.marks ?? null) : this.markOf(foe);
-      const src = mark ? { ...foe.src, champion: mark.champion ?? undefined, eliteFoe: mark.elite } : foe.src;
+      const marked = mark ? { ...foe.src, champion: mark.champion ?? undefined, eliteFoe: mark.elite } : foe.src;
+      // a foe of a tiered ground rolls at its tier's share, and a Greater Giant takes its two drops (roomBaseRoll.js)
+      const tier = foe.rec?.street?.tier;
+      const src = tier ? { ...marked, tierRing: tier.ring, greaterGiant: Number.isInteger(tier.giant) } : marked;
       holder = { foe: { entity: foe.entity, mobileType: foe.t, src, eliteFoe: !!mark?.elite } };
     }
     // an Ocean Hole's abyss's lists take its upgrade, as its page's do

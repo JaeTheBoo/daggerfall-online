@@ -11,7 +11,7 @@ import { transform } from 'esbuild';
 import { isMain } from '../tools/lib/isMain.mjs';
 
 /** What of `app/` the test realm's app is packed with: files, and folders taken whole. */
-export const SHELL_PARTS = Object.freeze(['main.cjs', 'preload.cjs', 'launcherPreload.cjs', 'launcher', 'lib']);
+export const SHELL_PARTS = Object.freeze(['loader.cjs', 'main.cjs', 'preload.cjs', 'launcherPreload.cjs', 'launcher', 'lib']);
 /** The folder under `app/` the staged copy is written to, which the builder packs (app/ptr.builder.json). */
 export const STAGE_DIR = 'stage-ptr';
 

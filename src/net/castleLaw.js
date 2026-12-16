@@ -27,8 +27,7 @@ import { GUILD_RANK_MASTER } from './guild/guildLaw.js';
 import { HOME_SALE_SHARE } from './homeLaw.js'; // a hall's share, one home
 import { CASTLE_MAP_IDS } from './instanceRoom.js'; // AUDIT DOMAINS R2: the castles the relay admits a guild to
 
-/** What a castle costs its region's holder, in silver from the guild's treasury - burnt (one and a half crown claim
- *  fees, townSeatLaw.js CLAIM_FEE.crown). */
+/** What a castle costs its region's holder, in silver from the guild's treasury - burnt. */
 export const CASTLE_PRICE = 120_000;
 /** The share of the price that comes home when the Guildmaster gives the castle up while the region is held - a hall's
  *  (homeLaw.js HOME_SALE_SHARE). */

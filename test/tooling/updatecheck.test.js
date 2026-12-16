@@ -10,7 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parseReleaseTag, parseVersion, isNewerRelease } = require('../../app/lib/updateCheck.cjs');
+const { parseReleaseTag, parseVersion, isNewerRelease, needsNewerMacOS } = require('../../app/lib/updateCheck.cjs');
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 
 test('DA6/REL1/REL3: the release\'s number is ONE variable - the tag and the stamp both read it, and the committed version is only the base', () => {
@@ -129,4 +129,32 @@ test('DA6: the wiring pins - one API, two gates, and probes never touch the netw
   // Download opens the BROWSER - no download or code application here.
   assert.match(main, /if \(response === 0\) shell\.openExternal\(latest\.download\);/,
     'the notice hands the player their browser, never bytes');
+});
+
+test('a release needs a newer macOS only when this Mac is older, part by part - anything unread keeps the old behaviour', () => {
+  assert.equal(needsNewerMacOS('12.7.4', '13.0'), true);
+  assert.equal(needsNewerMacOS('12.9', '12.10'), true, 'a numeric compare: 12.9 is older than 12.10');
+  assert.equal(needsNewerMacOS('12.10', '12.9'), false);
+  assert.equal(needsNewerMacOS('13.0', '13.0'), false, 'the minimum itself opens the app');
+  assert.equal(needsNewerMacOS('13', '13.0.0'), false, 'a missing part is a zero');
+  assert.equal(needsNewerMacOS('14.2.1', '13.0'), false);
+  assert.equal(needsNewerMacOS('12.7.4', null), false, 'a statement from before the field names no minimum');
+  assert.equal(needsNewerMacOS('', '13.0'), false, 'a version the system did not give');
+  assert.equal(needsNewerMacOS('12.7.4', 'Ventura'), false);
+});
+
+test('a Mac is never offered a release its app cannot open on: no Download, no swap, and the menu check says why', () => {
+  const main = fs.readFileSync(path.join(root, 'app', 'main.cjs'), 'utf8');
+  assert.ok(
+    main.includes("const needsNewerMacHere = (statement) => process.platform === 'darwin' && needsNewerMacOS(process.getSystemVersion(), statement.minimumMacOS);"),
+    'only on a Mac, against the version the release signs',
+  );
+  const notice = main.slice(main.indexOf('async function noticeCheck()'), main.indexOf('function tellNotice('));
+  const guard = notice.indexOf('if (needsNewerMacHere(statement)) {');
+  assert.ok(guard > 0 && guard < notice.indexOf('manualUpdate = {') && guard < notice.indexOf('startSwap('), "before the menu's Download and before a swap");
+  const answered = notice.indexOf('return { newer: false };', guard);
+  assert.ok(answered > guard && answered < notice.indexOf('manualUpdate = {'), 'answered as no update, so the launcher offers none');
+  const menuCheck = main.slice(main.indexOf('async function checkForUpdates()'));
+  const said = menuCheck.indexOf('if (needsNewerMacHere(statement)) {');
+  assert.ok(said > 0 && said < menuCheck.indexOf("is out`"), 'the menu check says so before it offers a download');
 });

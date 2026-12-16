@@ -187,4 +187,4 @@ export function createWildInsureBook({
 }
 
 // THE PAGE'S BOOK, for the pack's card and menu: its registry is a leaf of its own (wildInsureSlot.js), re-exported here.
-export { setWildInsureBook, wildInsureBook } from './wildInsureSlot.js';
+export { setWildInsureBook } from './wildInsureSlot.js';

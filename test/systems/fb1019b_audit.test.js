@@ -278,8 +278,7 @@ test('AUDIT L6-3 and L2-2, by source (the hosts and the canvas sheet do not run 
   // SKILL-READY (2026-10-20): the strip no longer counts them - the HUD's tile beside the Renown bar does (ui/hud/hudAdvance.js)
   assert.match(notice, /const rows = hidden \? \[\] : levelNotices\.frame\(now, \{ owed, improvable: improvable \?\? 0 \}\);/);
   assert.match(src('src/ui/hud/hudAdvance.js'), /skillsImprovable\(/, 'the tile counts the skills');
-  assert.match(notice, /export const skillsImprovable = \(e = playerEntity\) => skillsRestRaises\(e\);/);
-  assert.match(src('src/systems/restRaise.js'), /countReadyToImprove\(entity, \{ now: ownNow, night: restSleepsNight\(entity, ownNow\) \}\)/, 'on the gate\'s clock, and the night');
+  assert.match(notice, /export const skillsImprovable = \(e = playerEntity\) => countReadyToImprove\(e, \{ now: ownMinutes\(\) \}\);/, 'on the gate\'s clock');
   assert.match(src('src/ui/hud/hud.js'), /drawLevelNotices\(\{ hidden: [^}]*\}\);/, 'the HUD hands no count of its own');
   assert.match(src('src/ui/charsheet.js'), /Object\.assign\(this\.entity\.stats, this\.working\);[^\n]*\n\s+refreshOnlineLayer\(this\.entity, \{ keepHealth: true \}\);/);
 });
@@ -293,7 +292,7 @@ test('AUDIT L6-4: the tutorial sends the classic skin to no Stats page line - it
     setUiSkin('enhanced');
     assert.match(body(), /Your Stats page shows how close each skill is\./);
     setUiSkin('classic');
-    assert.match(body(), /at most once every 6 hours\./);
+    assert.match(body(), /A used skill goes up when you rest or travel\.$/);
     assert.doesNotMatch(body(), /Stats page/);
   } finally { setUiSkin(had ? 'enhanced' : 'classic'); }
 });

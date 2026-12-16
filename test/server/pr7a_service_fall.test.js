@@ -44,7 +44,7 @@ async function stood() {
     save: { name: 'Riadne', level: 9, goldPieces: 1000, items: [{ ...letterOfCredit(50_000), uid: UID }], wagonItems: [] },
   });
   const bo = await S.registered('Borin');
-  const tok = (await S.call('/v1/auth/token', { character: ria.character }, ria.secret)).body.token;
+  const tok = (await S.call('/v1/auth/token', { character: ria.character, home: true }, ria.secret)).body.token;
   const out = (await vault(VAULT_CHECKOUT_PATH, { tok, id: ria.character })).body;
   assert.ok(out?.lease, 'the home checks her out');
   const file = (o = {}) => vault(VAULT_FALL_PATH, { id: out.id, lease: out.lease, epoch: out.epoch, at: nowS(), c: 0, p: 0, ...o });

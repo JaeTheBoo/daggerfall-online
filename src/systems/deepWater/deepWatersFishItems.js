@@ -84,10 +84,6 @@ export function installDeepWatersFishIcons({ fetchBytes = fetchPicture, decode =
     })),
   );
 }
-/** Tests: install again. */
-export function _resetFishIconsForTests() {
-  _iconsInstalled = false;
-}
 
 /**
  * TryCreateFishItem: ItemBuilder.CreateItem(UselessItems2, the species'
@@ -161,7 +157,3 @@ export function normalizeFishItems(items) {
   }
   return n;
 }
-
-/** The species an item is, or null. */
-export const fishSpeciesOfItem = (item) =>
-  item && isFishTemplateIndex(item.templateIndex) ? speciesOfTemplate(item.templateIndex) : null;

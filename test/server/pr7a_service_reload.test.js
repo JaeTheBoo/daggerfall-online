@@ -34,7 +34,7 @@ async function stood() {
   };
   const a = await S.seated('Aldric', { save: freshSave({ name: 'Aldric', level: 9, goldPieces: 1_000_000 }) });
   const tab = a.at();
-  const tok = (await S.call('/v1/auth/token', { character: a.character }, a.secret)).body.token;
+  const tok = (await S.call('/v1/auth/token', { character: a.character, home: true }, a.secret)).body.token;
   const out = (await vault(VAULT_CHECKOUT_PATH, { tok, id: a.character })).body;
   assert.ok(out?.lease && out.lease !== tab.lease, 'the home holds him under its own lease');
   const lent = () => ({ ...realmAt(S.env, a.character), lease: out.lease });

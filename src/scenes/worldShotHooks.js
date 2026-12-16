@@ -4,26 +4,14 @@
 // use as `host.<name>` - as the code read them where it was.
 import { areEnemiesNearby } from '../systems/encounters.js';
 import { arenaLadderRestore, exhibitionFor } from '../systems/arena/arenaLadder.js';
-import { audio } from '../systems/audio.js';
-import { canRunHeavyRuntimeWork, canRunLightRuntimeWork } from '../world/deepWater/deepWaterRuntime.js';
-import { AUDIO_CLIPS as CSA_AUDIO_CLIPS, setLights as csaSetLights } from '../systems/comeSailAway/comeSailAwayBoat.js';
-import {
-  BOAT_DEED_TEMPLATE as CSA_DEED_TEMPLATE,
-  BOAT_PARTS_TEMPLATE as CSA_PARTS_TEMPLATE,
-} from '../systems/comeSailAway/comeSailAwayItems.js';
-import { quatRotate as csaQuatRotate } from '../world/quat.js';
 import { forestAt } from '../world/terrain/terrainNature.js';
 import { GRASS_TONES, GRASS_TONES_CLASSIC } from '../render/labGrass.js';
-import { isEntityWaterWalking } from '../systems/effects.js';
-import { liveBundles } from '../systems/mysticism.js';
-import { liveStat } from '../systems/statMods.js';
 import { pastBayPlacesIn } from '../world/pastBayPlaces.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { PUDDLE_RECORDS, puddleWetAt } from '../world/puddleMask.js';
 import { REPOSITION } from '../systems/ship.js';
 import { SEASON } from '../world/climateSwaps.js';
 import { surfaceNormalAt, TERRAIN_TILE_DIM } from '../world/terrain/terrainSurface.js';
-import { useItem } from '../systems/useItem.js';
 import { WATER_DRAW_MASK_TABLE, waterCorners } from '../world/water/waterCorners.js';
 import { worldMinutes } from '../systems/worldTick.js';
 import { timeScale as worldTimeScale } from '../systems/timeScale.js';
@@ -31,10 +19,6 @@ import { timeScale as worldTimeScale } from '../systems/timeScale.js';
 /** @param {any} host */
 export function createWorldShotHooks(host) {
   const {
-    _csaBuckets,
-    _csaLoops,
-    _csaPics,
-    _csaWidgetFrames,
     _teleportToPixel,
     arenaBouts,
     arenaCityPixel,
@@ -47,28 +31,12 @@ export function createWorldShotHooks(host) {
     buildingDoors,
     built,
     cam,
-    cityGuards,
-    csa,
-    csaActivate,
     csaActivationPick,
-    csaCall,
-    csaClipKey,
-    csaModeCollider,
-    csaRaycast,
-    csaRender,
     csaRuntime,
     deepWaters,
     destroyPixel,
-    droppedLoot,
     duelEnemyNear,
-    dwDecor,
-    dwEnemies,
-    dwFish,
-    dwFishLootHooks,
-    dwPlayer,
-    dwPlaying,
     exteriorFoePool,
-    exteriorFoes,
     gamePaused,
     grassRecords,
     groundPuddles,
@@ -77,14 +45,11 @@ export function createWorldShotHooks(host) {
     labGrass,
     locationIndex,
     lookFilter,
-    makeInventoryWindow,
-    navalHostileNear,
     pauseDoorHooks,
     player,
     playerTravelPixel,
     queue,
     renderer,
-    ripples,
     shotMode,
     state,
     townTalk,
@@ -182,19 +147,6 @@ export function createWorldShotHooks(host) {
       };
     };
 
-    // OH-B probe surface: every streamed pixel's OceanPitTileState diagnostic past the hash's own "not selected", and its pit
-    window.__ohStat = () =>
-      host.oceanHoles
-        ? [...built.values()]
-            .map((e) => ({
-              px: e.px,
-              py: e.py,
-              d: host.oceanHoles.stateOf(e)?.diagnostic ?? null,
-              pit: e._ohPit ? host.oceanHoles.entranceOf(e) : null,
-              sea: state.pixelTranslation(e.px, e.py, [0, 0, 0])[1] + deepWaters.oceanLocalY,
-            }))
-            .filter((r) => r.d && r.d !== 'rejected:not-selected')
-        : null;
     window.__currentPixel = () => `${state.current.x},${state.current.y}`;
     // TESA2 probe surface (bible/03-World/Arena-Provinces.md): a jump to a pixel, as a fast travel lands (its start marker),
     // and what a built pixel stands - its place's name, its Arena slot, its blocks and buildings
@@ -300,24 +252,6 @@ export function createWorldShotHooks(host) {
       ctx.damageFoe?.(foe, dmg, player.pos, null, { fromPlayer: true });
       return true;
     };
-    // CSA-B probe surface: stand a boat at a pose (the placement ray is CSA-C's), light its lanterns, read the pool
-    window.__csaSpawn = async (hull = 0, variant = 0, x = 0, y = 0, z = 0, yaw = 0) => {
-      // CSA-C: through the runtime's own PlaceBoat (the int overload), the boat's forward along the yaw
-      if (!csaRuntime || !(await csa.preload())) return null;
-      csaRuntime.PlaceBoat([x, y, z], [Math.sin(yaw), 0, Math.cos(yaw)], hull, variant);
-      return csa.stat();
-    };
-    window.__csaConsole = (line) => {
-      const [name, ...args] = String(line).trim().split(/\s+/);
-      return csaRuntime?.console[name]?.(args) ?? null;
-    }; // CSA-C: a command, as the console runs it
-    window.__csaReady = () => !!csaRuntime && csa.ready();
-    window.__csaNodes = () =>
-      csaRuntime?.AllBoats.map((b) => ({
-        pixel: b.MapPixel,
-        nodes: [...b.NodeTileMapIndices],
-        active: b.GameObject.activeSelf,
-      })) ?? null;
     /** GRASS-LOOK probe (tools/grassLookProbe.mjs): where to stand to see a FIELD - the centre of the first `r`-tile
      *  square of grass the archive's own records call grass (the player's pixel first), off any location's tiles, and
      *  the yaw that looks along it. `skip` passes over the first so many such squares, for a second look. GRASS-LIT2:
@@ -392,276 +326,7 @@ export function createWorldShotHooks(host) {
         z = t[2] + (best.tz + 0.5) * 6.4;
       return { feet: [x, heightAt(x, z), z], pixel: [best.p.px, best.p.py], wood: best.wood, origin: [t[0], t[2]] };
     };
-    /** CSA-C probe: a land tile 3 tiles off a water tile (the player's pixel first) - where to stand, facing the water. */
-    window.__csaShore = () => {
-      const cur = built.get(`${state.current.x},${state.current.y}`);
-      for (const p of [cur, ...built.values()]) {
-        if (!p?.tilemapBytes) continue;
-        const t = state.pixelTranslation(p.px, p.py, [0, 0, 0]);
-        for (let tz = 4; tz < 124; tz += 2)
-          for (let tx = 4; tx < 124; tx += 2) {
-            if (p.tilemapBytes[tz * TERRAIN_TILE_DIM + tx] >> 2 !== 0) continue;
-            for (const [dx, dz] of [
-              [1, 0],
-              [-1, 0],
-              [0, 1],
-              [0, -1],
-            ]) {
-              const lx = tx + dx * 3,
-                lz = tz + dz * 3;
-              if (p.tilemapBytes[lz * TERRAIN_TILE_DIM + lx] >> 2 === 0) continue;
-              const x = t[0] + (lx + 0.5) * 6.4,
-                z = t[2] + (lz + 0.5) * 6.4,
-                wx = t[0] + (tx + 0.5) * 6.4,
-                wz = t[2] + (tz + 0.5) * 6.4;
-              return {
-                feet: [x, heightAt(x, z), z],
-                yaw: Math.atan2(wx - x, wz - z),
-                water: [wx, wz],
-                pixel: [p.px, p.py],
-              };
-            }
-          }
-      }
-      return null;
-    };
-    /** CSA-E probe: open water - a water tile every tile within `r` of which is water, the nearest the player's feet
-     *  (where a boat's five nodes all read water, so its sails can be raised). */
-    window.__csaOpenWater = (r = 3) => {
-      let best = null;
-      for (const p of built.values()) {
-        if (!p?.tilemapBytes) continue;
-        const t = state.pixelTranslation(p.px, p.py, [0, 0, 0]);
-        for (let tz = r; tz < TERRAIN_TILE_DIM - r; tz += 2)
-          for (let tx = r; tx < TERRAIN_TILE_DIM - r; tx += 2) {
-            let open = true;
-            for (let dz = -r; dz <= r && open; dz++)
-              for (let dx = -r; dx <= r; dx++)
-                if (p.tilemapBytes[(tz + dz) * TERRAIN_TILE_DIM + tx + dx] >> 2 !== 0) {
-                  open = false;
-                  break;
-                }
-            if (!open) continue;
-            const x = t[0] + (tx + 0.5) * 6.4,
-              z = t[2] + (tz + 0.5) * 6.4;
-            const d = Math.hypot(x - player.pos[0], z - player.pos[2]);
-            if (!best || d < best.d) best = { d, x, y: heightAt(x, z), z, pixel: [p.px, p.py] };
-          }
-      }
-      return best;
-    };
-    /** CSA-C probe: the save's record out and straight back in (GetSaveData, RestoreSaveData, OnLoad) - what a save and its load hand the mod. */
-    window.__csaRoundTrip = () => {
-      if (!csaRuntime) return null;
-      const rec = JSON.parse(JSON.stringify(csaRuntime.getSaveData()));
-      csaRuntime.restoreSaveData(rec);
-      csaRuntime.OnLoad();
-      return {
-        saved: rec.placedBoats.map((b) => ({
-          Hull: b.Hull,
-          Variant: b.Variant,
-          MapPixel: b.MapPixel,
-          Position: b.Position,
-        })),
-        stat: csa.stat(),
-      };
-    };
-    window.__csaStat = () => csa.stat();
-    window.__csaLights = (on) => {
-      for (const b of csa.boats) csaSetLights(b, !!on);
-      return csa.stat();
-    };
-    window.__csaClear = () => {
-      while (csaRuntime?.AllBoats.length) csaRuntime.console.purgeboat(['0']);
-      csa.destroyAll();
-      return csa.stat();
-    }; // CSA-C: purgeboat, boat by boat
-    // CSA-D: the helm's probes - the state a frame leaves, the helm taken through the activation's own arm (the pick
-    // off the ray from a point, as the F key's), the buckets the boats stand in the collider
-    window.__csaHelm = () => {
-      const b = csaRuntime?.state.CurrentBoat;
-      const r = (v) => (v ? v.map((x) => +(+x).toFixed(3)) : null);
-      return csaRuntime
-        ? {
-            sailing: csaRuntime.isSailing(),
-            current: b ? csaRuntime.AllBoats.indexOf(b) : -1,
-            boat: r(b?.GameObject.position),
-            yaw: b
-              ? +((Math.atan2(b.GameObject.worldMatrix()[8], b.GameObject.worldMatrix()[10]) * 180) / Math.PI).toFixed(
-                  2,
-                )
-              : null,
-            move: r(csaRuntime.state.MoveVectorCurrent),
-            turn: +csaRuntime.state.TurnCurrent.toFixed(3),
-            feet: r(player.pos),
-            camYaw: +((cam.yaw * 180) / Math.PI).toFixed(2),
-            frozen: +(player.freezeMotor ?? 0).toFixed(3),
-            drive: r(b?.DrivePosition.position),
-            nodes: b ? [...b.NodeTileMapIndices] : null,
-            collision: r(csaRuntime.state.CollisionVector),
-            buckets: _csaBuckets.size,
-            cargoMod: csaRuntime.state.boatCargoMod,
-            // CSA-E: the sails, the wind and the widget
-            sail: csaRuntime.state.sailPosition,
-            wind: r(csaRuntime.state.windVectorCurrent),
-            windTarget: r(csaRuntime.state.windVectorTarget),
-            widget: csaRuntime.state.windWidgetFrame,
-            target: r(csaRuntime.state.MoveVectorTarget),
-            sails: b
-              ? b.Sails.map((n) => {
-                  const a = n.getComponent('Animator')?.animator;
-                  return a
-                    ? {
-                        state: a.stateName,
-                        next: a.nextStateName,
-                        stowed: a.GetBool('Stowed'),
-                        wind: +a.GetFloat('Wind').toFixed(3),
-                      }
-                    : null;
-                })
-              : null,
-            rudder: b?.RudderAnimator?.animator
-              ? {
-                  state: b.RudderAnimator.animator.stateName,
-                  next: b.RudderAnimator.animator.nextStateName,
-                  sailing: b.RudderAnimator.animator.GetBool('Sailing'),
-                }
-              : null,
-            widgetFrames: _csaWidgetFrames.length,
-          }
-        : null;
-    };
-    // CSA-F: the waves' probe - the object, its mesh, its frame, the neighbours the current reads and the current;
-    // `rebuild` asks UpdateWaveMesh now (as the events do)
-    window.__csaWaves = (rebuild = false) => {
-      if (!csaRuntime) return null;
-      if (rebuild) csaCall(() => csaRuntime.UpdateWaveMesh());
-      const w = csaRuntime.waves();
-      const r = (v) => (v ? v.map((x) => +(+x).toFixed(3)) : null);
-      return {
-        position: r(w.position),
-        vertices: w.mesh ? w.mesh.vertices.length / 3 : 0,
-        triangles: w.mesh ? w.mesh.indices.length / 3 : 0,
-        frame: w.frame,
-        pictures: !!csaRender?.hasWaveFrames,
-        neighbors: csaRuntime.state.currentNeighbors,
-        current: r(csaRuntime.state.currentVector),
-        pixel: csaRuntime.state && [state.current.x, state.current.y],
-        compensation: r(state.compensation),
-        feet: r(player.pos),
-      };
-    };
-    /** CSA-F probe: every boat's particle systems that are alive - their node, count, playing and emitting */
-    window.__csaFx = () =>
-      csaRuntime
-        ? csaRuntime.AllBoats.map((b) => ({
-            wake: b.WakeEmitter && {
-              n: b.WakeEmitter.particleCount,
-              playing: b.WakeEmitter.isPlaying,
-              emitting: b.WakeEmitter.isEmitting,
-            },
-            loops: [b.AudioSourceSlow?.isPlaying, b.AudioSourceFast?.isPlaying],
-            live: (b.particleSystems ?? [])
-              .filter((p) => p.particleCount)
-              .map((p) => `${p.node.name}:${p.particleCount}`),
-            flag: b.FlagObject ? csaQuatRotate(b.FlagObject.rotation, [0, 0, 1]).map((v) => +v.toFixed(2)) : null,
-            bob: b.MeshObject ? b.MeshObject.localRotation.map((v) => +v.toFixed(4)) : null,
-          }))
-        : null;
-    /** CSA-G probe: the clock and the sounds - Time.timeScale and the helm's step, Travel Options' answer, each loop's
-     *  channel as the frame keeps it, the five clips' decode, the context's state; and a count of the oars' events
-     *  through a boat's rudder listener (armed by `__csaOarWatch(i)`). */
-    window.__csaTime = () =>
-      csaRuntime
-        ? {
-            timeScale: worldTimeScale(),
-            index: csaRuntime.state.timeScaleIndex,
-            travelling: csaRuntime.state.isTravelling,
-            loops: [..._csaLoops].map(([src, ch]) => ({
-              clip: src.clip,
-              volume: +src.volume.toFixed(3),
-              plays: src.plays,
-              channel: !!ch.handle,
-            })),
-            clips: CSA_AUDIO_CLIPS.map((n) => audio.buffers.get(csaClipKey(n)) != null),
-            context: audio.ctx?.state ?? null,
-            oarEvents: window.__csaOarCounts ?? null,
-            enemies:
-              areEnemiesNearby(
-                (host.modes?.mode ?? 'exterior') === 'exterior'
-                  ? [...exteriorFoes.foes, ...cityGuards.guards]
-                  : (host.modes?.insideFoes?.() ?? []),
-              ) || navalHostileNear(), // the time scale's own rule (NAV-H)
-            overlay: townTalk?.overlay?.constructor?.name ?? null,
-          }
-        : null;
-    /** CSA-H probe: the pack's boat items (name, message, value, weight, UID), a use of the first of a template through
-     *  the one use ladder (the registered handler, its result), the picker up and a pick on it, the cargo, a boat's
-     *  variant and whether a port is near. */
-    window.__csaItems = () =>
-      (playerEntity.items ?? [])
-        .filter((it) => it.templateIndex === CSA_PARTS_TEMPLATE || it.templateIndex === CSA_DEED_TEMPLATE)
-        .map((it) => ({
-          t: it.templateIndex,
-          name: it.name,
-          message: it.message,
-          value: it.value,
-          weight: it.weightInKg ?? null,
-          UID: it.UID ?? null,
-        }));
-    window.__csaUseItem = (templateIndex) => {
-      const list = playerEntity.items ?? [];
-      const item = list.find((it) => it.templateIndex === templateIndex);
-      if (!item) return null;
-      const r = useItem(item, list, { entity: playerEntity });
-      return { result: r ? { kind: r.kind, closesWindow: !!r.closesWindow } : null, placing: !!csaRuntime?.placing };
-    };
     window.__csaPicker = () => (host._csaPicker ? { rows: [...host._csaPicker.items] } : null);
-    window.__csaPickerRow = (i) => {
-      const w = host._csaPicker;
-      if (!w) return false;
-      w.onPick(i);
-      return true;
-    };
-    window.__csaBoatVariant = (i = 0) =>
-      csaRuntime?.AllBoats[i]
-        ? {
-            hull: csaRuntime.AllBoats[i].hull,
-            variant: csaRuntime.AllBoats[i].variant,
-            cargo: csaRuntime.AllBoats[i].Cargo.Items.length,
-          }
-        : null;
-    window.__csaNearPort = (range = 3) => (csaRuntime ? csaRuntime.IsNearPort(range) : null);
-    /** CSA-I probe: the position reading's state, and the water walk as the effect list stands. */
-    window.__csaMapState = () =>
-      csaRuntime
-        ? {
-            showing: csaRuntime.state.mapShowing,
-            reading: csaRuntime.state.mapShowingPosition,
-            running: csaRuntime.state.showingBoatPosition != null,
-            mode: csaRuntime.state.mapMarkerMode,
-            markers: csaRuntime.state.mapMarkers.map((m) => ({ position: m.position, label: m.label })),
-            window: !!host._csaMapWindow,
-            mouse: host._csaMouse.map((v) => +v.toFixed(1)),
-            pictures: { map: !!_csaPics.map, line: !!_csaPics.line },
-          }
-        : null;
-    window.__csaWaterWalk = () => ({
-      walking: isEntityWaterWalking(playerEntity),
-      flag: !!player.waterWalking,
-      bundles: liveBundles(playerEntity).map((b) => ({ name: b.name, icon: b.showIcon })),
-    });
-    window.__csaOverlay = () => {
-      const o = townTalk?.overlay;
-      return o
-        ? {
-            name: o.constructor?.name ?? null,
-            keys: Object.keys(o).slice(0, 12),
-            done: !!townTalk.overlayDone,
-            active: !!townTalk.overlayActive,
-          }
-        : null;
-    }; // the street's window slot, what holds it
     window.__csaOarWatch = (i = 0) => {
       const l = csaRuntime?.AllBoats[i]?.RudderObject?.getComponent?.('RudderAnimationEventListener');
       if (!l) return false;
@@ -675,85 +340,12 @@ export function createWorldShotHooks(host) {
       }
       return true;
     };
-    /** CSA-F probe: UpdateWaveMesh's first loop laid bare - each pixel round the player's, its WOODS.WLD height and the
-     *  heights its four quarter-point rays meet (null: nothing) */
-    window.__csaWaveRays = (d = 2) => {
-      const px = playerTravelPixel(),
-        wc = state.compensation,
-        out = [];
-      for (let i = -d; i <= d; i++)
-        for (let j = -d; j <= d; j++) {
-          const h = host.woods.getHeightMapValue(px.x + i, px.y + j);
-          const rays =
-            h > 2
-              ? null
-              : [
-                  [204.8, 204.8],
-                  [614.4, 204.8],
-                  [204.8, 614.4],
-                  [614.4, 614.4],
-                ].map(([x, z]) => {
-                  const hit = csaRaycast([x + 819.2 * i, wc[1] + 500, z - 819.2 * j], [0, -1, 0], 1000, {
-                    triggers: true,
-                  });
-                  return hit ? { y: +hit.point[1].toFixed(2), name: hit.name ?? null } : null;
-                });
-          out.push({ i, j, h, rays });
-        }
-      return out;
-    };
-    /** CSA-F probe: the wave vertex nearest the player's feet, in the world (the object's position plus 819.2 a unit). */
-    window.__csaWaveNearest = () => {
-      const w = csaRuntime?.waves();
-      if (!w?.mesh) return null;
-      let best = null;
-      for (let i = 0; i < w.mesh.vertices.length; i += 3) {
-        const p = [
-          w.position[0] + w.mesh.vertices[i] * w.scale,
-          w.position[1],
-          w.position[2] + w.mesh.vertices[i + 2] * w.scale,
-        ];
-        const d = Math.hypot(p[0] - player.pos[0], p[2] - player.pos[2]);
-        if (!best || d < best.d) best = { d: +d.toFixed(1), point: p.map((x) => +x.toFixed(2)) };
-      }
-      return best;
-    };
     window.__csaPick = (o, d) => {
       const p = csaActivationPick(
         o ?? cam.pos,
         d ?? [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)],
       );
       return p ? { key: p.key, distance: +p.distance.toFixed(3), modelId: p.modelId, node: p.hit.node?.name } : null;
-    };
-    window.__csaActivateAt = (i, part = 'drive', mode = 'grab') => {
-      // the boat's box as the ray from above it meets it, through the arm
-      const b = csaRuntime?.AllBoats[i];
-      const node =
-        part === 'board'
-          ? b?.BoardTriggers[0]
-          : part === 'status'
-            ? b?.StatusTrigger
-            : part === 'bed'
-              ? b?.BedObject
-              : part === 'cargo'
-                ? b?.CargoTrigger
-                : part === 'variant'
-                  ? b?.VariantTrigger
-                  : part === 'position'
-                    ? b?.PositionTrigger
-                    : b?.DriveTrigger;
-      if (!node) return null;
-      const c = node.position,
-        o = [c[0], c[1] + (part === 'bed' ? 1 : 2), c[2]];
-      const p = csaActivationPick(o, [0, -1, 0]);
-      if (p?.bed)
-        csaActivate(p); // CSA-G: the bed's arm, as the frame's race hands it
-      else if (p) csaCall(() => csaRuntime.activate(p.modelId, p.hit, mode));
-      return p ? { key: p.key, distance: +p.distance.toFixed(3), node: p.hit.node?.name ?? null } : null;
-    };
-    window.__csaWalkable = (x, z, top = 1000) => {
-      const h = csaModeCollider()?.raycastHit([x, top, z], [0, -1, 0], 2000);
-      return h && Number.isFinite(h.dist) ? { y: +(top - h.dist).toFixed(3), key: h.key } : null;
     };
     window.__cam = () => cam.pos.slice();
     window.__player = {
@@ -817,11 +409,6 @@ export function createWorldShotHooks(host) {
     window.__seaY = () => {
       const at = playerTravelPixel();
       return deepWaters && at ? state.pixelTranslation(at.x, at.y, [0, 0, 0])[1] + deepWaters.oceanLocalY : null;
-    };
-    // WATER-NEXT 4 probe: a stir dropped into the ripple field at a world point (a body's splash), so a shot sees rings
-    window.__ripple = (x, z, strength = 0.25) => {
-      ripples?.field.disturb(x, z, strength, 1.2);
-      return !!ripples;
     };
     // WATER-PUDDLE probe: every tile of these records in the built pixels, as world centres on the ground
     window.__findTiles = (records, max = 40) => {
@@ -888,124 +475,5 @@ export function createWorldShotHooks(host) {
     window.__frame = 0;
     window.__renderer = renderer; // EV2: the probe surface every host carries now (the dungeon's U38 precedent) - draw counts land against renderer.stats
     window.__playerEntity = playerEntity; // DW-D: the probe's entity - a shot's stub has no Endurance, so a dive drowns it at once unless the probe hands it breath
-    // DW-B: Deep Waters' probe - the bake, the promotes still owed, and what each standing pixel carries
-    window.__dwDecorDebug = () => dwDecor?.debug ?? null; // DW-E2 probe
-    window.__dwFishDebug = () => {
-      // DW-E3 probe: the counts, and the fish nearest the eye
-      if (!dwFish) return null;
-      const e = walkMode ? player.pos : cam.pos,
-        d = (o) => Math.hypot(o.fish.position[0] - e[0], o.fish.position[1] - e[1], o.fish.position[2] - e[2]);
-      return {
-        ...dwFish.debug,
-        near: [...dwFish.fishes]
-          .sort((a, b) => d(a) - d(b))
-          .slice(0, 6)
-          .map((o) => ({
-            key: o.key,
-            s: o.species.itemName,
-            p: o.fish.position.map((v) => +v.toFixed(2)),
-            d: +d(o).toFixed(1),
-            vis: o.fish.visible,
-            size: [+o.size.w.toFixed(2), +o.size.h.toFixed(2)],
-          })),
-      };
-    };
-    // DW-E4 probe: the deep's foes - the lane's counts, and each foe stood with where it is
-    window.__dwFoes = () =>
-      dwEnemies
-        ? {
-            live: dwEnemies.liveCount,
-            pending: dwEnemies.pendingCount,
-            level: dwPlayer?.waterLevelY ?? null,
-            foes: exteriorFoes.foes
-              .filter((f) => f.transient && !f.dead)
-              .map((f) => ({
-                t: f.mobileType,
-                team: f.entity.team,
-                feet: f.ai.feet.map((v) => +v.toFixed(2)),
-                hostile: !!f.ai.isHostile,
-              })),
-          }
-        : null;
-    // DW-E3 probe: the pile arm's window on a fish (a fish flees the reach before a shot's key lands)
-    window.__dwFishLoot = (key) => {
-      const o = dwFish?.fishFor(key);
-      if (!o) return null;
-      const w = makeInventoryWindow({ onClose: () => droppedLoot.releaseEmptied(), loot: dwFishLootHooks(o) });
-      if (w) townTalk.showOverlay(w);
-      return !!w;
-    };
-    window.__dwStat = () => ({
-      on: !!deepWaters,
-      bake: !!deepWaters?.bake,
-      pending: deepWaters?.pendingCount ?? 0,
-      queue: queue.length,
-      building: host.building,
-      built: built.size,
-      decor: dwDecor
-        ? {
-            playing: dwPlaying(),
-            light: canRunLightRuntimeWork(dwPlaying()),
-            heavy: canRunHeavyRuntimeWork(performance.now() / 1000, dwPlaying()),
-            tex: dwDecor.texturesReady,
-            pend: dwDecor.pendingBatchCount,
-            promoteMs: +deepWaters.promoteMs.toFixed(2),
-            work: dwDecor.pendingWorkCount,
-            batches: [...built.values()].filter((p) => dwDecor.batchOf(p)).length,
-            billboards: [...built.values()].reduce(
-              (n, p) => n + (dwDecor.batchOf(p)?.groups ?? []).reduce((m, g) => m + g.count / 6, 0),
-              0,
-            ),
-          }
-        : null, // DW-E2
-      floors: [...built.values()].filter((p) => p.deepWaters?.floor).length,
-      hidden: [...built.values()].filter((p) => p.deepWaters?.hide).length,
-      clipped: [...built.values()].filter((p) => p.dwTerrain).length,
-      surfaces: [...built.values()].filter((p) => p.deepWaters?.surface).length,
-      cur: state.current,
-      swim: dwPlayer?.decision ? { ...dwPlayer.decision } : null,
-      feet: walkMode ? player.pos.map((v) => +v.toFixed(2)) : null,
-      swimming: !!player.isPlayerSwimming,
-      motorSwim: !!player.swimming,
-      breath: playerEntity.currentBreath ?? 0,
-      health: playerEntity.health,
-      endurance: liveStat(playerEntity, 'endurance'),
-      race: playerEntity.raceId,
-      motor: {
-        sunk: !!player.sunk,
-        toggleSink: !!player.toggleSink,
-        ha: player.heightAction,
-        height: +(player.height ?? 0).toFixed(2),
-        grounded: !!player.grounded,
-        cancel: !!player.cancelMovement,
-        surf: player.waterSurfaceY == null ? null : +player.waterSurfaceY.toFixed(2),
-        onExt: !!player.onExteriorWater,
-        speed: +(player.speed ?? 0).toFixed(2),
-      },
-      fog: host._dwFogP
-        ? {
-            under: host._dwFogP.under,
-            oceanY: +host._dwFogP.oceanY.toFixed(2),
-            cam: +cam.pos[1].toFixed(2),
-            dfu: host._dwUnderFog ? { mode: host._dwUnderFog.mode, density: host._dwUnderFog.density } : null,
-          }
-        : null,
-      probe: (() => {
-        const q = built.get(`${state.current.x},${state.current.y}`);
-        const t = state.pixelTranslation(state.current.x, state.current.y);
-        return {
-          t,
-          loc: q?.locOrigin,
-          box: q?._box,
-          h: [0, 200, 400, 600, 800].map((z) => +heightAt(t[0] + 409.6, t[2] + z).toFixed(1)),
-        };
-      })(),
-      pixels: [...built.values()]
-        .map(
-          (p) =>
-            `${p.px},${p.py}:${p.deepWaters ? (p.deepWaters.floor ? 'F' : '') + (p.deepWaters.hide ? 'H' : '') + (p.dwTerrain ? 'C' : '') + (p.deepWaters.surface ? 'S' : '') : '-'}`,
-        )
-        .join(' '),
-    });
   }
 }

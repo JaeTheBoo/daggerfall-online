@@ -46,21 +46,12 @@ const f32 = Math.fround;
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 export const OCEAN_HOLES_VENDOR = 'ocean-holes';
-/** DeepWatersGuid: the one dependency, Iliac Puddle No More. */
-export const DEEP_WATERS_GUID = 'f1e8a1b3-8a4f-4f4e-bb6e-3d3a8a1b3f1e';
-export const PIT_ROOT_NAME = 'OceanHole_Pit';
-export const PIT_PIXEL_FREQUENCY = 48;
 export const MAX_FLOOR_WAIT_FRAMES = 600;
 export const PIT_RESTORE_GRACE_FRAMES = 30;
 export const MINIMUM_DEPTH = 70;
 export const MINIMUM_EDGE_DISTANCE = 256;
 export const FLOOR_FLATTEN_VARIANCE = 5;
 export const SURFACE_OUTER_RADIUS = 20;
-export const FLOOR_OUTER_RADIUS = 32;
-export const FLOOR_BLACK_RADIUS = 9;
-export const FLOOR_FLAT_RADIUS = 9;
-export const FLOOR_PIT_DEPTH = 14;
-export const SLIDER_MIDPOINT = 0.5;
 export const PLACEMENT_SALT = 1213156421;
 export const NAME_SALT = 1094867283;
 export const TEMPLATE_SALT = 1146441287;
@@ -69,7 +60,6 @@ export const MINIMUM_AQUATIC_ENEMY_FRACTION = f32(0.3);
 export const ABYSS_MAGIC_LIGHT_SCALE = 0.5;
 export const ABYSS_FOG_BLEND_AT_MIDPOINT = f32(0.85);
 export const ABYSS_FOG_DENSITY_AT_MIDPOINT = 0.25;
-export const SURFACE_MIASMA_NAME = 'Abyss Miasma';
 export const SURFACE_MIASMA_MAX_PARTICLES = 72;
 export const SURFACE_MIASMA_HEIGHT = 300;
 export const SURFACE_MIASMA_LIFETIME = 30;
@@ -98,8 +88,6 @@ export const NAME_ENDINGS = Object.freeze([
   'of the Sleepless Deep',
   'Beneath the Keel',
 ]);
-/** The pit's entrance: BuildPit's box (18 x 0.35 x 18 at scale 1), its centre 0.22 over the opening. */
-export const ENTRANCE_HALF_HEIGHT = f32(0.35) / 2;
 
 /** StableHash: Int32 arithmetic, every shift a logical one (the IL's shr.un). */
 export function stableHash(mapPixelX, mapPixelY, salt) {
@@ -737,12 +725,9 @@ export function createMiasmaTexture() {
 
 /** CreateMaterials' colours: the blue-black discs (renderQueue 3001 over the sea, 2001 under it), the pit's black, the miasma's tint and glow. */
 export const SURFACE_INNER_COLOR = Object.freeze([2 / 255, 15 / 255, 46 / 255, 1]);
-export const SURFACE_INNER_QUEUE = 3001;
-export const SURFACE_UNDERSIDE_QUEUE = 2001;
 export const FLOOR_INNER_COLOR = Object.freeze([0, 0, 0, 1]);
 export const MIASMA_COLOR = Object.freeze([f32(0.04), f32(0.005), f32(0.08), f32(0.72)]);
 export const MIASMA_EMISSION = Object.freeze([f32(0.25), f32(0.02), f32(0.38), 1]);
-export const MIASMA_QUEUE = 3002;
 
 /**
  * ValidateDeterminism: the mod refuses to run (Init throws) when the hash

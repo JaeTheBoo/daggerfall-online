@@ -19,7 +19,7 @@
   },
   {
     "name": "SP1-the-crc-is-not-updated-per-byte",
-    "file": "src/systems/save/saveTransfer.js",
+    "file": "src/formats/zipStore.js",
     "old": "  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 255] ^ (c >>> 8);",
     "new": "  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 255] ^ (c >>> 7);",
     "tests": [
@@ -28,7 +28,7 @@
   },
   {
     "name": "SP1-the-central-directory-forgets-the-offset",
-    "file": "src/systems/save/saveTransfer.js",
+    "file": "src/formats/zipStore.js",
     "old": "        ...u32(offset),",
     "new": "        ...u32(0),",
     "tests": [

@@ -28,7 +28,7 @@ const tickEntity = () => ({
 });
 const sinks = () => ({ drainFatigue() {}, hurt() {}, heal() {}, drainMagicka() {}, restoreFatigue() {}, restoreMagicka() {}, say() {} });
 
-test('practice door: through a home the tally of a server skill counts its practice, and only then (mutants: no count)', () => {
+test('practice door: through a home every tally counts its practice, the page\'s own skills for the measure too, and only then (mutants: no count)', () => {
   const e = fresh();
   setPracticeHome(false);
   tallySkill(e, RUN, 1);
@@ -38,7 +38,7 @@ test('practice door: through a home the tally of a server skill counts its pract
     tallyMovementSkill(e, RUN);
     tallySkill(e, CLIMB, 1);
     tallySkill(e, LongBlade, 1);
-    assert.deepEqual(e.practice, { [RUN]: 1, [CLIMB]: 1 }, 'the page\'s own skills count no practice');
+    assert.deepEqual(e.practice, { [RUN]: 1, [CLIMB]: 1, [LongBlade]: 1 }, 'the page\'s own skills count theirs for the measure');
     assert.equal(e.skillUses[RUN], 2);
     e.skillUses[STEALTH] = 20_000;
     tallySkill(e, STEALTH, 1);
@@ -117,8 +117,8 @@ test('practice door: in a served room a Stealth check the page makes goes to the
   }
 });
 
-test('practice door: the save carries the practice, whole counts of the paced skills', () => {
-  assert.deepEqual(practiceSaved({ [RUN]: 4, [LongBlade]: 2, [CLIMB]: -1 }), { [RUN]: 4 });
+test('practice door: the save carries the practice, whole counts of every slot', () => {
+  assert.deepEqual(practiceSaved({ [RUN]: 4, [LongBlade]: 2, [CLIMB]: -1, 35: 1 }), { [RUN]: 4, [LongBlade]: 2 });
   const e = { ...tickEntity(), name: 'Pace', practice: { [RUN]: 7 } };
   const snap = snapshotPlayer(e);
   assert.deepEqual(snap.practice, { [RUN]: 7 });

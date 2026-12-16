@@ -529,7 +529,7 @@ test('gs grants: a home\'s group commit reads each character\'s owed grants in i
     for (const [i, handle] of ['ann', 'cyd', 'dot'].entries()) {
       t.raw.prepare('DELETE FROM rate_limits').run();
       const who = await t.s.seated(handle);
-      const tok = (await t.s.call('/v1/auth/token', { character: who.character }, who.secret)).body.token;
+      const tok = (await t.s.call('/v1/auth/token', { character: who.character, home: true }, who.secret)).body.token;
       const out = (await vault(VAULT_CHECKOUT_PATH, { tok, id: who.character })).body;
       assert.ok(out?.lease, 'checked out by a home');
       outs.push(out);

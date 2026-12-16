@@ -15,6 +15,7 @@ import { LEVEL_WORDS } from '../../systems/survival/status.js';
 import { STIFF_PENALTY } from '../../systems/survival/rest.js';
 import { WILD_TEXT, zoneWord } from '../../systems/wild/wildZone.js';
 import { zoneSafe, ZONE_SAFE_TEXT } from '../../systems/wild/zoneSafe.js'; // ZONE-SAFE: a settlement's streets are peace
+import { CYRODIIL_TIER_TEXT } from '../../systems/wild/cyrodiilTiers.js'; // Cyrodiil's tiers: no PvP, their own words
 import { madeLevelRule } from '../../systems/madeLevel.js'; // EVENT-RULES: what a world event's made level holds
 import { REGEN_HELD_HURT_MS, regenHeldNow } from '../../systems/courtRules.js';
 import { PVP_POTION_MS } from '../../combat/pvpPotions.js'; // POTION-CLOCK: the wait a made level's potions keep
@@ -22,6 +23,7 @@ import { SD_REZ_MS } from '../../net/superDungeon/sdLaw.js'; // SD-REZ: the Hour
 import { SD_REZ_PAGE_SLACK_MS } from '../../systems/superDungeon/sdSlots.js'; // AUDIT WORLD-EVENTS L1-5: the page's own part of it
 import { mentorTipCard } from '../../systems/mentorText.js'; // MENTOR2: the mentor's tile, in its own words
 import { EG_DOWN_MS } from '../../net/eliteGates/egBrain.js'; // AUDIT WORLD-EVENTS L1-4: a fall's window to be raised in (the Ketch's KT_DOWN_MS pinned equal)
+import { validShieldRule } from '../../systems/spell/shieldRule.js';
 
 /** The attributes as the sheet names them. */
 export const STAT_WORDS = Object.freeze({
@@ -37,6 +39,22 @@ export const STAT_WORDS = Object.freeze({
 const statWord = (k) => STAT_WORDS[k] ?? String(k ?? '');
 /** ElementalResistance's subtypes (DFU ElementTypes order for the resist family). */
 const RESIST_WORDS = Object.freeze(['fire', 'frost', 'poison', 'shock', 'magic']);
+
+/**
+ * How a Shield entry splits each hit (spell/shieldRule.js), or null for an entry that carries no rule.
+ * @param {{ shieldShare?: number, shieldCap?: number|null }} entry the live Shield entry
+ * @returns {string|null} the sentence, in the player's language
+ */
+function shieldSplitWords(entry) {
+  const rule = validShieldRule({ share: entry.shieldShare, cap: entry.shieldCap });
+  if (!rule) return null;
+  if (rule.cap == null && rule.share >= 100) return t('status.shield.whole', 'It takes each hit whole.');
+  if (rule.cap == null) return t('status.shield.share', 'It takes {share}% of each hit.', { share: rule.share });
+  return t('status.shield.capped', 'It takes {share}% of each hit, up to {cap} damage.', {
+    share: rule.share,
+    cap: rule.cap,
+  });
+}
 
 /** The words for a tile's frame kind. */
 export const TIP_KIND_WORDS = Object.freeze({
@@ -67,10 +85,13 @@ export const ENTRY_WORDS = Object.freeze({
         )
       : 'Restores health every round.', // EVENT-RULES: never a promise the place breaks
   paralyze: () => 'You cannot move.',
-  shield: (a) =>
-    Number.isFinite(a.shieldRemaining)
+  shield: (a) => {
+    const left = Number.isFinite(a.shieldRemaining)
       ? `Absorbs ${Math.max(0, Math.round(a.shieldRemaining))} more damage.`
-      : 'Absorbs damage.',
+      : 'Absorbs damage.';
+    const split = shieldSplitWords(a);
+    return split ? `${left} ${split}` : left;
+  },
   elementalResistance: (a) =>
     `Resists ${RESIST_WORDS[a.element] ?? 'the element'}${Number.isFinite(a.chance) ? ` (${a.chance}% chance)` : ''}.`,
   slowfall: () => 'You fall slowly and take no damage from a fall.',
@@ -203,6 +224,7 @@ export function statusTip(tile, entity, extra = {}) {
     lines.push(zoneSafe() ? ZONE_SAFE_TEXT.enter : ZONE_SAFE_TEXT.rule); // ZONE-SAFE: in a settlement's streets, their peace; elsewhere, where it is
     return { title, meta: 'Zone', lines, foot: tile.foot ? `Ring ${tile.foot}` : null };
   }
+  if (tile.key === 'tier') return CYRODIIL_TIER_TEXT.tipCard(tile.ring, tile.foot); // Cyrodiil's tiers, which no PvP holds
   if (tile.key === 'mentor') {
     // MENTOR2: what mentoring does now - the level fought at, the powers' share, the pupil's bonus
     const card = mentorTipCard(entity);

@@ -1,0 +1,92 @@
+[
+  {
+    "name": "MAINSTORY-the-curse-beside-a-start-is-a-trace",
+    "file": "src/systems/quest/mainSpine.js",
+    "old": "  for (const q of m.quests.values()) if (isStartQuestName(q?.questName)) return false;\n  return m.spine.opened;",
+    "new": "  return m.spine.opened;",
+    "tests": [
+      "test/systems/quest/mainstory_faults.test.js"
+    ]
+  },
+  {
+    "name": "MAINSTORY-a-second-backbone-starts",
+    "file": "src/systems/quest/machine.js",
+    "old": "  startQuestOwed(questName) {\n    const single = this.standingSingle(questName);\n    if (single) return single;",
+    "new": "  startQuestOwed(questName) {",
+    "tests": [
+      "test/systems/quest/mainstory_faults.test.js"
+    ]
+  },
+  {
+    "name": "MAINSTORY-a-failed-start-unowed",
+    "file": "src/systems/quest/machine.js",
+    "old": "        if (isMainStoryQuest(quest.questName))\n          this.oweStart(String(quest.questName).toUpperCase(), quest.factionId ?? 0);",
+    "new": "        if (isMainStoryQuest(quest.questName)) void 0;",
+    "tests": [
+      "test/systems/quest/mainstory_faults.test.js"
+    ]
+  },
+  {
+    "name": "MAINSTORY-failed-starts-unsaved",
+    "file": "src/systems/quest/machine.js",
+    "old": "      ...(this.startFailures.length ? { startFailures: this.startFailures.map((failure) => ({ ...failure })) } : {}),",
+    "new": "      ...{},",
+    "tests": [
+      "test/systems/quest/mainstory_faults.test.js"
+    ]
+  },
+  {
+    "name": "MAINSTORY-a-rival-step-not-held",
+    "file": "src/systems/quest/actions.js",
+    "old": "    this.holdsTask = this.parentQuest.hooks?.startHeld?.(this.questName) === true;",
+    "new": "    this.holdsTask = false;",
+    "tests": [
+      "test/systems/quest/mainstory_faults.test.js"
+    ]
+  },
+  {
+    "name": "MAINSTORY-an-overtaken-blackmail-runs-on",
+    "file": "src/systems/quest/rivalSteps.js",
+    "old": "  if (!robeDelivered(machine)) return false;\n  consolation.start();",
+    "new": "  if (!robeDelivered(machine)) return false;",
+    "tests": [
+      "test/systems/quest/mainstory_faults.test.js"
+    ]
+  },
+  {
+    "name": "MAINSTORY-a-dropped-backbones-starts-lost",
+    "file": "src/systems/quest/storyRepair.js",
+    "old": "      if (name === SPINE) keepWhatCopySpent(kept, copy);",
+    "new": "      if (name === SPINE) void kept;",
+    "tests": [
+      "test/systems/quest/mainstory_faults.test.js"
+    ]
+  },
+  {
+    "name": "MAINSTORY-a-lost-court-step-not-asked-again",
+    "file": "src/systems/quest/storyRepair.js",
+    "old": "      action.isComplete = false;\n      const clicksTakenBack",
+    "new": "      const clicksTakenBack",
+    "tests": [
+      "test/systems/quest/mainstory_faults.test.js"
+    ]
+  },
+  {
+    "name": "MAINSTORY-a-dropped-click-not-taken-back",
+    "file": "src/systems/quest/storyRepair.js",
+    "old": "  task.dropped = false;\n  task.clear();",
+    "new": "  task.clear();",
+    "tests": [
+      "test/systems/quest/mainstory_faults.test.js"
+    ]
+  },
+  {
+    "name": "MAINSTORY-a-held-start-runs-its-unset",
+    "file": "src/systems/quest/task.js",
+    "old": "        isHeld = action.holdsTask === true;",
+    "new": "        isHeld = false;",
+    "tests": [
+      "test/systems/quest/mainstory_faults.test.js"
+    ]
+  }
+]

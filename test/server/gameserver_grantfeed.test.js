@@ -319,7 +319,7 @@ test('grant feed: a take a worker room grants is the main thread feed record, si
   // The room's twin on this thread rolls each pile's base on the terms the worker's word says, as a client does. A
   // pile no seat opened says no signature yet; the claim says the twin's, and the worker refuses a base it did not roll.
   const { foes: twin } = await roomFoes(PARITY);
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...REALM }, tokens.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs', ...REALM }, tokens.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
   t.after(() => ws.close());
   const frames = [];

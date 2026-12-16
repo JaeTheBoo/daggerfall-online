@@ -31,14 +31,14 @@ export const IDENTIFY_REFUND_FLOOR = 5;
  * The effect is priced alone, as a copy of its spell holding that one effect: DFU refunds only the Identify
  * effect's cost, and the other effects bundled with it stay paid. The copy keeps the spell's range type (the
  * target multiplier) and its signature path (the school it is cast in).
- *
  * @param {object} spell - the spell record that carries the effect.
  * @param {object} identifyEffect - the Identify effect (40, 255) of that spell.
  * @param {object} casterEntity - the entity whose skills and cost modifiers priced the cast.
+ * @param {Parameters<typeof calculateCastCost>[2]} [opts] - the pricing's options: the game server prices as online.
  * @returns {number} spell points, at least IDENTIFY_REFUND_FLOOR.
  */
-export function identifyRefund(spell, identifyEffect, casterEntity) {
+export function identifyRefund(spell, identifyEffect, casterEntity, opts) {
   const identifyAlone = { ...spell, effects: [identifyEffect] };
-  const { sp } = calculateCastCost(identifyAlone, casterEntity);
+  const { sp } = calculateCastCost(identifyAlone, casterEntity, opts);
   return Math.max(IDENTIFY_REFUND_FLOOR, sp);
 }

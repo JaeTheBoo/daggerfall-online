@@ -368,27 +368,6 @@
     ]
   },
   {
-    "name": "PROF7-svc-body-witnesses",
-    "file": "server-account/src/professions.js",
-    "old": "  const witness = !isBody && Number.isSafeInteger(player.registered_at)",
-    "new": "  const witness = Number.isSafeInteger(player.registered_at)",
-    "tests": [
-      "test/net/prof7_service.test.js"
-    ],
-    "equivalent": true,
-    "why": "A body's witness `key` is null, and world_witness's NOT NULL key under INSERT OR IGNORE writes nothing whoever asks - the `!isBody` says what the constraint also enforces, and keeps the witness statement's intent readable."
-  },
-  {
-    "name": "PROF7-svc-region-unbound",
-    "file": "server-account/src/professions.js",
-    "old": "...(isBody ? [] : [db.prepare(`INSERT OR IGNORE INTO world_witness",
-    "new": "...(false ? [] : [db.prepare(`INSERT OR IGNORE INTO world_witness",
-    "tests": [
-      "test/net/prof7_service.test.js",
-      "test/net/audit32_service.test.js"
-    ]
-  },
-  {
     "name": "PROF7-svc-high-post-check-gone",
     "file": "server-account/src/professions.js",
     "old": "    if (tier >= HIGH_HIDE_TIER && hunt.high >= HIGH_HIDES_PER_DAY) return { error: 'prof-hunt-high' };\n",

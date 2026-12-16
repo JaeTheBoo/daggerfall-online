@@ -12,7 +12,7 @@ import { isDeveloper } from '../../server-account/src/titles.js';
 import { AccountFlow } from '../../src/ui/accountFlow.js';
 import { keepSession } from '../../src/net/accountClient.js';
 import { collectReturn, finishAt } from '../../src/net/discordReturn.js';
-import { standInDiscord, gameSignIn, hashed, freshVerifier, staffCall, DISCORD_ONLY, DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE, SERVICE_BASE } from '../discordStandIn.mjs';
+import { standInDiscord, gameSignIn, linkDiscord, hashed, freshVerifier, staffCall, DISCORD_ONLY, DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE, SERVICE_BASE } from '../discordStandIn.mjs';
 
 const stood = standInDiscord();
 after(() => stood.restore());
@@ -26,15 +26,6 @@ async function answered(/** @type {any} */ service, /** @type {string} */ url, /
   discord.sent[code] = new URL(url).searchParams.get('code_challenge') ?? '';
   const back = await service.fetch(`${SERVICE_BASE}/v1/auth/discord/callback?state=${state}&code=${code}`);
   return new URLSearchParams(new URL(back.headers.get('location') ?? '').hash.slice(1)).get('pass') ?? '';
-}
-
-/** Link Discord, begun by the account `secret` opens and answered by Discord account `code`: the finish's answer. */
-async function linkDiscord(/** @type {any} */ service, /** @type {string} */ secret, /** @type {string} */ code) {
-  const verifier = freshVerifier();
-  const begun = await service.call('/v1/account/discord/link', { challenge: await hashed(verifier), back: 'page' }, secret);
-  if (begun.status !== 200) return begun;
-  const pass = await answered(service, begun.body.url, begun.body.state, code);
-  return service.call('/v1/auth/discord/finish', { state: begun.body.state, verifier, pass });
 }
 
 /** The account read, as the profile card asks it. */
@@ -72,7 +63,7 @@ test('Link Discord: a password account links a Discord account, and Discord sign
   const service = await standService(BESIDE);
   const linker = await service.registered('Linker');
   person('linker_dc', [DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE]);
-  const linked = await linkDiscord(service, linker.secret, 'linker_dc');
+  const linked = await linkDiscord(service, discord, linker.secret, 'linker_dc');
   assert.deepEqual([linked.status, linked.body], [200, { linked: true, name: 'linker_dc' }], 'no session: the account is signed in already');
   assert.deepEqual((await accountRead(service, linker.secret)).body.discord, { only: false, linked: true, name: 'linker_dc' });
   assert.equal(rowOf(service, linker.id).discord_admin, 1, "the link writes Discord's word on the roles, as a sign-in does");
@@ -90,7 +81,7 @@ test('Link Discord refuses a Discord account that signs in to another account, a
   person('twice', []);
   const madeByDiscord = await gameSignIn(service, discord, 'twice');
   const other = await service.registered('Other');
-  const refused = await linkDiscord(service, other.secret, 'twice');
+  const refused = await linkDiscord(service, discord, other.secret, 'twice');
   assert.deepEqual([refused.status, refused.body], [409, { error: 'discord-taken' }]);
   assert.equal(linkOf(service, other.id), undefined);
   assert.equal((await gameSignIn(service, discord, 'twice')).id, madeByDiscord.id, 'that Discord account still opens its own');

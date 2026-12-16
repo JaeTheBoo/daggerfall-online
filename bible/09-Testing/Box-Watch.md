@@ -49,7 +49,7 @@ no change, and its reload keeps the watch's sites. On the CI box the Caddyfile h
   timers, the RAID arrays and the disks. Each drive's health, wear and temperature. The box's log lines at warning or
   worse, newest first.
 
-The watched services are the game's (`dfo-*`), the CI runners, Caddy, fail2ban and the watch itself. A oneshot
+The watched services are the game's (`dfo-*`), Caddy, fail2ban and the watch itself. A oneshot
 service, such as a collector's, shows as stopped between its runs.
 
 ## The Database dashboard
@@ -149,8 +149,8 @@ that signs in by key.
 
 - **Tools for an incident**: `lsof`, `strace`, `sar`, `tmux`, `mtr`, `iotop` and `ncdu`.
 - **Upgrades that take effect.** Upgrades install on their own each day. needrestart then restarts each service still
-  running an old library. The game's services and the CI runners wait for a deploy or a reboot, since a restart would
-  drop the players or end the job. A new kernel waits for a reboot, and the reboot alert says so.
+  running an old library. The game's services wait for a deploy or a reboot, since a restart would drop the players.
+  A new kernel waits for a reboot, and the reboot alert says so.
 - **A record of load.** sysstat keeps the CPU, memory, disk and network every 10 minutes. `sar` reads it back.
 - **SSH by key alone.** `/etc/ssh/sshd_config.d/10-dfo-keys-only.conf` turns passwords off. It sorts before
   cloud-init's file, which turns them on, and sshd keeps the first value it reads. The script stops before the change

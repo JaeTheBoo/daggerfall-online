@@ -219,28 +219,6 @@ function chooseBackend(userDataRoot, backend, { loadConfig, saveConfig }) {
 /** The launcher's restart, after its Graphics option changed: the same arguments, without the guard's one-launch hold. */
 const restartArgs = (argv) => argv.slice(1).filter((a) => a !== HOLD_DEFAULT_ARG);
 
-/** The game page's own WebGL2 context, made once in its preload on a launch that took the switches: { webgl2, renderer }.
- *  `renderer` is the unmasked one (WEBGL_debug_renderer_info), ANGLE's string as getGPUInfo gives it. The context is lost
- *  again at once, so the page's own count of contexts is untouched. Never throws. */
-function webgl2Report(doc) {
-  let gl = null;
-  try {
-    gl = doc.createElement('canvas').getContext('webgl2');
-  } catch {
-    gl = null;
-  }
-  if (!gl) return { webgl2: false, renderer: '' };
-  let renderer = '';
-  try {
-    const debug = gl.getExtension('WEBGL_debug_renderer_info');
-    renderer = String(gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-  } catch {
-    // a context that made it but answers nothing still proves WebGL2; the renderer stays unknown
-  }
-  return { webgl2: true, renderer };
-}
-
 /** getGPUInfo with a deadline: null when it does not answer in time or fails. */
 function gpuInfoWithin(app, level, ms) {
   return new Promise((resolve) => {
@@ -406,7 +384,7 @@ function watchBackend({ app, launch, loadConfig, saveConfig, notify, confirm, on
     return armed;
   }
 
-  /** The game page's WebGL2 context (webgl2Report). The first report counts; a reload's is ignored. */
+  /** The game page's WebGL2 context (app/preload.cjs webgl2Report). The first report counts; a reload's is ignored. */
   function pageReport(report) {
     if (!armed || reported) return Promise.resolve();
     reported = true;
@@ -426,5 +404,5 @@ module.exports = {
   UI_PREFS, GRAPHICS_BACKEND_PREF, CONFIG_NAME, FAILURE_RECORD, CONFIRM_RECORD, BACKEND_ENV, GPU_GONE_GRACE_MS, PAGE_REPORT_TIMEOUT_MS,
   CONFIRM_TIMEOUT_MS, HOLD_DEFAULT_ARG, BACKEND_SWITCHES,
   savedBackend, failureRecord, backendLaunch, holdsVSync, isSoftwareRenderer, rendererMissesBackend, gpuKey, rendererOf, backendFailedNotice,
-  backendConfirmNotice, backendOption, chooseBackend, restartArgs, webgl2Report, watchBackend,
+  backendConfirmNotice, backendOption, chooseBackend, restartArgs, watchBackend,
 };

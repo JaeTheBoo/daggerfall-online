@@ -12,9 +12,6 @@ import { BOSS_REV_PATH, bossRevInternal } from './bossRev.js';
 
 export { gateBlowAsked, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised, siegeNpcStruck, serpentHitHeard, egBlowHeard, BOSS_REV_PATH, bossRevInternal };
 
-/** What a fighter's welcome says of the mode (gateBlowsSaid), for any fight. */
-export const bossBlowsSaid = gateBlowsSaid;
-
 /** The counts a beat moved, by the fight's word `t`, told to the game server's where it rolls that fight. */
 const TOLD = Object.freeze({ gate: gateBodiesTold, sd: sdBodiesTold, dragon: dragonBodiesTold, kt: ktBodiesTold });
 

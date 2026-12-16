@@ -14,6 +14,7 @@ import { tabStorage } from '../systems/appStorage.js';
 import { createRollTracker as rollTracker, rollDoorLent } from '../net/npcRollTracker.js';
 import { relayUrl } from '../net/wire.js';
 import { DEFAULT_SERVER } from '../net/online.js';
+import { firstRealmServer } from '../net/realmHosts.js';
 import { getPref } from '../systems/uiPrefs.js';
 import { pageParam } from '../systems/pageQuery.js';
 import { setLoadingLine, loadingLineNow } from '../ui/loadingScreen.js';
@@ -26,6 +27,7 @@ import { craftServed, craftPresses } from '../systems/item/craftAsk.js';
 import { setGainHome, goldPlaced, gainLeft } from '../systems/gainGate.js';
 import { setPackHome, packTold, packLeft, packChanged } from '../systems/packWatch.js';
 import { setLoiterHome, loiterLeft } from '../systems/loiterHome.js';
+import { setSpawnHome, spawnLeft } from '../systems/spawnHome.js';
 import { setSheetsServed } from '../systems/sheetServed.js';
 import { sheetTold } from '../systems/musicBox.js';
 import { setSheetHome, sheetLeft } from '../systems/sheetWatch.js';
@@ -53,9 +55,11 @@ import { servedPiecesAdded } from '../net/realm/servedPieceLaw.js';
 export const CHAR_HOME_PARAM = 'charhome';
 export const charHomeOn = (/** @type {BootParams} */ params) => params?.get?.(CHAR_HOME_PARAM) === '1';
 
-/** The relay this page plays on, as the world's sessions name it. */
+/** The relay this page plays on, as the world's sessions name it: the page's link (`?server=`), else the player's
+ *  Relay setting, where either names a realm's own relay or one on this machine (net/realmHosts.js); else the main
+ *  realm's. The relay is handed the player's sign-in, so an address a link names elsewhere is never joined. */
 export const realmRelayOf = (/** @type {BootParams} */ params) =>
-  relayUrl(params.get('server') || getPref('onlineServer') || DEFAULT_SERVER);
+  relayUrl(firstRealmServer([params.get('server'), getPref('onlineServer')], 'relay') ?? DEFAULT_SERVER);
 
 /** What the boot reads its switch and its relay from: the page's query, or a URLSearchParams a caller hands it.
  *  @typedef {{ get: (name: string) => string | null }} BootParams */
@@ -152,6 +156,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
     setGainHome(null);
     setPackHome(null);
     setLoiterHome(null);
+    setSpawnHome(null);
     setSheetsServed(false);
     setSheetHome(null);
     setPortalHome(null);
@@ -202,6 +207,8 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   setGainHome(s, entity);
   setPackHome(s, entity);
   setLoiterHome(s);
+  // the character's own gathering nodes, rolled by its home and asked at once (spawnHome.js)
+  setSpawnHome(s);
   // the pieces worn and the effects on the character, told as the character's pace moves (sheetWatch.js)
   setSheetHome(s, entity);
   // a portal the character opens is told as it opens (portalSay.js)
@@ -223,7 +230,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   s.onServed = (/** @type {any} */ f) => { soulTold(f) || conjureTold(f, entity) || identifyTold(f) || sheetTold(f, entity); };
   // the watch and the gate end with their session, once its last save has gone
   const left = s.leave;
-  s.leave = (/** @type {any} */ a) => Promise.resolve(left.call(s, a)).finally(() => { gainLeft(s); packLeft(s); loiterLeft(s); sheetLeft(s); portalLeft(s); questLeft(s); stockLeft(s); deathHomeLeft(s); });
+  s.leave = (/** @type {any} */ a) => Promise.resolve(left.call(s, a)).finally(() => { gainLeft(s); packLeft(s); loiterLeft(s); spawnLeft(s); sheetLeft(s); portalLeft(s); questLeft(s); stockLeft(s); deathHomeLeft(s); });
   const leftSpoils = s.leave;
   s.leave = (/** @type {any} */ a) => Promise.resolve(leftSpoils.call(s, a)).finally(() => { spoilLeft(s); setSoulHome(false); });
   setPracticeHome(true);

@@ -13,7 +13,7 @@ import {
   TV_KIN_COLORS, TV_WHO_GROUPS, TV_RENOWN_STEPS, TV_NODE_KM_STEPS, TV_WHO_TEXT, _resetTravelViewFilters, travelViewFilters,
 } from '../../src/systems/travel/travelViewFilters.js';
 import { FRIEND_CSS } from '../../src/net/social.js';
-import { hasCarriageGate } from '../../src/world/immersiveTravelGates.js';
+import { hasCarriageGate } from '../../src/world/carriageStops.js';
 import { wheelPath, WHEEL_SPOKES } from '../../src/ui/carriageWheel.js';
 import { buildInkMarks, paintCarriageWheel, carriageWheelAt, markReach, placeNames, CARRIAGE_WHEEL_R } from '../../src/ui/ink/inkMap.js';
 import { readTravellerMarks, travellerMarksKey } from '../../src/ui/partyMapMarks.js';
@@ -68,7 +68,7 @@ test('OW-WHO / OW-NODE-KM law: a player shows by their kin\'s switch and the Ren
   _resetTravelViewFilters();
 });
 
-test('OW-HUBS law: a town stands a carriage when one of its blocks is a gate Immersive Travel edits - a composite on one too; the wheel is a rim, six spokes and a hub (mutants: a gate block missed; the spokes gone)', () => {
+test('OW-HUBS law: a town stands a carriage when one of its blocks is a city gate block - a composite on one too; the wheel is a rim, six spokes and a hub (mutants: a gate block missed; the spokes gone)', () => {
   const town = (...names) => ({ exterior: { exteriorData: { blockNames: names } } });
   assert.equal(hasCarriageGate(town('TVRNAL01.RMB', 'WALLAA09.RMB')), true);
   assert.equal(hasCarriageGate(town('WALLAA11.FARMAA00.RMB')), true, 'Beautiful Cities\' composite on a gate');
@@ -155,7 +155,7 @@ test('OW-KIN / OW-WHO on the travel map: the rows keep their kin and Renown, a k
   // (DFU's mask, `y * 1000 + x`), one past the Bay by its whole id where the registry stands it - never every id as the Bay's
   assert.match(W, /on = isCarriageTown\(townOfKey\(id\)\);/);   // PIN MOVED (AUDIT CAPITAL-CARRIAGES L6): a capital's slice by its gates, else the blocks' word
   assert.match(W, /if \(key < BAY_PIXEL_IDS\) return locationIndex\.get\(`\$\{key % MAX_MAP_PIXEL_X\},\$\{Math\.floor\(key \/ MAX_MAP_PIXEL_X\)\}`\);/);
-  assert.match(W, /if \(!immersiveTravelLoaded\(\) \|\| !Number\.isFinite\(mapId\)\) return false;/, 'no carriages without the mod');
+  assert.match(W, /if \(!Number\.isFinite\(mapId\) \|\| isHallMapId\(mapId\)\) return false;/, 'drivers at every city gate, a hall no town');
   // PIN MOVED (TOWN-ECON TE1, test/systems/townecon.test.js): the Overworld's card is the town's (systems/town/townEcon.js tipFnAt -
   // made only when its plate is under the pointer, one kept a town); SEAT-TIP's seat card is its guild lines
   assert.match(W, /seaRaidPeerChase, townEcon, state, travelViewBands,/, 'a town\'s card, made only when its plate is asked');
@@ -323,5 +323,26 @@ test('OW-KIN / OW-WHO / OW-NODE-KM readout: a friend\'s and a guild-mate\'s name
     P.calls.length = 0;
     frame(hud, [{ key: 'gather:a', x: 600, y: 300, front: true, label: 'Mining x6', kind: 'gather mining', dist: 2.4 }, { key: 'gather:b', x: 700, y: 300, front: true, label: 'Logging x3', kind: 'gather logging', dist: 0.4 }]);
     assert.equal(drawn(), 1, 'the group 2.4 km off hidden, the one 0.4 km off shown');
+  } finally { hud.disposeTravelViewHud(); _resetTravelViewFilters(); }
+});
+
+test('the Overworld\'s own box: a question wears a yes and a no; a notice given no second press wears its one, and the press answers it and lets it go', async () => {
+  _resetTravelViewFilters();
+  const hud = await import('../../src/ui/travel/travelViewHud.js');
+  const question = fakeDoc();
+  hud.showTravelViewHud({}, question.doc);
+  try {
+    hud.showTravelViewConfirm({ rows: ['Attack the Orc?'], yes: 'Yes', no: 'No' });
+    assert.deepEqual(question.find('tview-confirm-presses').children.map((press) => press.textContent), ['Yes', 'No'], 'a question: yes and no');
+  } finally { hud.disposeTravelViewHud(); _resetTravelViewFilters(); }
+  const notice = fakeDoc();
+  hud.showTravelViewHud({}, notice.doc);
+  try {
+    let answered = 0;
+    hud.showTravelViewConfirm({ rows: ['You have avoided a travelling band of enemies.'], yes: 'OK', no: null, onYes: () => { answered += 1; } });
+    const presses = notice.find('tview-confirm-presses').children;
+    assert.deepEqual(presses.map((press) => press.textContent), ['OK'], 'a notice: its one press');
+    presses[0].onclick({ preventDefault() {} });
+    assert.deepEqual([answered, hud.travelViewConfirmOpen()], [1, false], 'pressed: answered, and gone');
   } finally { hud.disposeTravelViewHud(); _resetTravelViewFilters(); }
 });

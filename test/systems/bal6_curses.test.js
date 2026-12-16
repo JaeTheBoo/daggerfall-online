@@ -11,7 +11,7 @@
 // (liveStat, skillValue), both combat cores (the overhaul's pcaaoAttackDamage and DFU's calculateAttackDamage), the
 // claws' metal (combat/clawMetal.js, armorMaterials.js plateMetal) on gauntlets CreateArmor mints and the equip table
 // wears, the stats card's model (combat/combatStats.js) and the vampire's stat law (systems/vampirism.js
-// vampireStatMod) on the sun's own seam.
+// vampireStatSign) on the sun's own seam.
 
 import '../modsOff.js';
 import { test } from 'node:test';
@@ -36,7 +36,7 @@ import { ARMOR_MATERIAL, plateMetal } from '../../src/systems/armorMaterials.js'
 import { MATERIAL_INEFFECTIVE_TEXT } from '../../src/combat/formulas.js';
 import { makeEnemyEntity } from '../../src/characters/enemy/enemyEntity.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
-import { vampireStatMod, VAMPIRE_STAT_MOD } from '../../src/systems/vampirism.js';
+import { vampireStatSign } from '../../src/systems/vampirism.js';
 import { setPassiveSpecialsHost } from '../../src/systems/passiveSpecials.js';
 
 const QUIET = (() => {
@@ -199,7 +199,7 @@ test('BAL6-GAUNTLETS: the beast\'s claws take the metal of the gauntlets it wear
   assert.equal(clawMetalDamage(gauntletsOf(P(), ARMOR_MATERIAL.Daedric)), 0, 'a man\'s fist in Daedric gauntlets: DFU\'s bare hand');
 });
 
-test('BAL6-GAUNTLETS through both cores and the stats card: Daedric gauntlets add 6 to every claw hit where a weapon\'s metal stands - after Strength, before the overhaul\'s floor, inside a backstab\'s treble - the hit chance as it was; a man\'s fist and the man in human form in the same gauntlets untouched (mutants: either core without it; the metal as to-hit in either core or on the card; the metal past the floor or the enemy-type term; the metal outside the backstab; the card without it)', () => {
+test('BAL6-GAUNTLETS through both cores and the stats card: Daedric gauntlets add 6 to every claw hit where a weapon\'s metal stands - after Strength, before the overhaul\'s floor, once beside a backstab\'s flat bonus - the hit chance as it was; a man\'s fist and the man in human form in the same gauntlets untouched (mutants: either core without it; the metal as to-hit in either core or on the card; the metal past the floor or the enemy-type term; the card without it)', () => {
   const daedric = beastIn(ARMOR_MATERIAL.Daedric);
   const bareBeast = beastIn();
   const lichOpen = lich(-1);
@@ -214,14 +214,15 @@ test('BAL6-GAUNTLETS through both cores and the stats card: Daedric gauntlets ad
   // AUDIT CLAWS C3: BEFORE the overhaul's floor, after its Strength - a blow the swing's -15 takes under 1 floors to 0
   // bare and lands 3 in Daedric (past the floor it would land the whole 6)
   assert.deepEqual([pcaaoHandToHandAttackDamage(bareBeast, lichOpen, -15, true, () => 0), pcaaoHandToHandAttackDamage(daedric, lichOpen, -15, true, () => 0)], [0, 3]);
-  // AUDIT CLAWS C7: inside the blow a backstab trebles, in both cores: 6 x 3 (the overhaul's critical off, so its
-  // multiplier does not stand between)
-  const stab = (who) => [
-    calculateAttackDamage(who, warlord(), { backstabChance: 100, rolls: () => 0.01, dfRand: () => 0 }),
-    pcaaoAttackDamage(who, warlord(), { weapon: null, backstabChance: 100, rolls: () => 0.01, dfRand: () => 0, modules: modsOf({ criticalStrikesIncreaseDamage: false }) }),
+  // AUDIT CLAWS C7: a backstab adds its flat bonus beside the metal and multiplies nothing, in both cores: the metal
+  // counts once (the overhaul's critical off, so its multiplier does not stand between)
+  const stab = (who, backstabSkill) => [
+    calculateAttackDamage(who, warlord(), { backstabSkill, rolls: () => 0.01, dfRand: () => 0 }),
+    pcaaoAttackDamage(who, warlord(), { weapon: null, backstabSkill, rolls: () => 0.01, dfRand: () => 0, modules: modsOf({ criticalStrikesIncreaseDamage: false }) }),
   ];
-  const [sB, sD] = [stab(bareBeast), stab(daedric)];
-  assert.deepEqual([sD[0] - sB[0], sD[1] - sB[1]], [18, 18], `a backstab trebles the metal (${sB} -> ${sD})`);
+  const [sB, sD] = [stab(bareBeast, 100), stab(daedric, 100)];
+  assert.deepEqual([sD[0] - sB[0], sD[1] - sB[1]], [6, 6], `a backstab leaves the metal as it was (${sB} -> ${sD})`);
+  assert.equal(sD[0] - stab(daedric, 0)[0], 80, 'and adds Backstabbing 100\'s 80 on top');
   // 2,000 seeded swings through each whole core: the same blows land - no to-hit rides the metal - and every one is
   // heavier, DFU's core by exactly 6 a landed blow. The overhaul at a Lich's Mithril (the claws ungated, BAL6-CLAWS);
   // DFU's at the Orc Warlord (AUDIT CLAWS C2: at a Lich DFU's claws sit on the 3% floor, where +6 to hit lands nothing
@@ -270,18 +271,18 @@ test('BAL6-GAUNTLETS through both cores and the stats card: Daedric gauntlets ad
   assert.deepEqual([thrust(null, 'overhaul'), thrust(ARMOR_MATERIAL.Daedric, 'overhaul'), thrust(null, 'classic'), thrust(ARMOR_MATERIAL.Daedric, 'classic')], [0, 5, -1, 5]);
 });
 
-test('BAL6: the hood shields, it does not make it night - bare in the street\'s sun -20, hooded there 0, out of the sun +20 hooded or not (mutants: the hood the night\'s +20, HOOD-SUN\'s; the hood shielding nothing)', () => {
+test('BAL6: the hood shields, it does not make it night - bare in the street\'s sun down, hooded there 0, out of the sun up hooded or not (mutants: the hood the night\'s gain; the hood shielding nothing)', () => {
   const day = Math.floor(CLASSIC_GAME_START_TIME / MINUTES_PER_DAY) * MINUTES_PER_DAY;
   const noon = day + 12 * 60, midnight = day + 23 * 60;
   let inside = false;
   const prev = setPassiveSpecialsHost({ isInside: () => inside, inPrison: () => false });
   try {
-    assert.equal(vampireStatMod(noon, true), -VAMPIRE_STAT_MOD, 'bare-headed at noon in the street: the sun\'s -20');
-    assert.equal(vampireStatMod(noon, false), 0, 'hooded at noon in the street: shielded, no bonus');
-    assert.equal(vampireStatMod(midnight, true), VAMPIRE_STAT_MOD, 'by night: DFU\'s +20');
-    assert.equal(vampireStatMod(midnight, false), VAMPIRE_STAT_MOD, 'hooded by night: the same');
+    assert.equal(vampireStatSign(noon, true), -1, 'bare-headed at noon in the street: the sun lowers');
+    assert.equal(vampireStatSign(noon, false), 0, 'hooded at noon in the street: shielded, no bonus');
+    assert.equal(vampireStatSign(midnight, true), 1, 'by night: raised');
+    assert.equal(vampireStatSign(midnight, false), 1, 'hooded by night: the same');
     inside = true;
-    assert.equal(vampireStatMod(noon, true), VAMPIRE_STAT_MOD, 'under a roof at noon: DFU\'s +20 (VAMP-SUN, Mac\'s)');
-    assert.equal(vampireStatMod(noon, false), VAMPIRE_STAT_MOD, 'and hooded under it');
+    assert.equal(vampireStatSign(noon, true), 1, 'under a roof at noon: raised');
+    assert.equal(vampireStatSign(noon, false), 1, 'and hooded under it');
   } finally { setPassiveSpecialsHost(prev); }
 });

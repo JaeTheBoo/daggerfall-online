@@ -84,12 +84,12 @@ function dungeonHolds(seat) {
   if (!m || !files) return null;
   const location = bayLocation(files.maps, Number(m[1]));
   if (!location?.hasDungeon) return null;
-  // the room's own build, as the game server lays its level out (levels.js dungeonLevel)
-  const instance = instanceOf(seat);
-  const want = instance?.base ?? seat;
+  // the room's own build, as the game server lays its level out (levels.js dungeonLevel): the world's drawn layout, an
+  // instance's at that layout too, else the dungeon whole
+  const want = instanceOf(seat)?.base ?? seat;
   const keyOf = (/** @type {any} */ sized) => roomKeyFor({ mode: 'dungeon', mapId: location.mapTableData.mapId, size: dungeonRoomSize(sized) });
-  let built = dungeonLocationFor(location, { online: true, whole: !!instance });
-  if (!instance && keyOf(built) !== want) built = dungeonLocationFor(location, { online: true, whole: true });
+  let built = dungeonLocationFor(location, { online: true });
+  if (keyOf(built) !== want) built = dungeonLocationFor(location, { online: true, whole: true });
   if (keyOf(built) !== want) return null;
   const finds = [];
   for (const b of layoutDungeon(built, files.blocks, () => NO_SHAPE).blocks)

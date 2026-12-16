@@ -20,7 +20,7 @@
 import { KT_STATION_CITIES, ketchStationOk } from '../../net/ketch/ketchLaw.js';
 import { arenaPixels, arenaStanding } from '../../world/arenaPlaces.js';
 import { THEATRE_KEYS } from '../../world/worldWide/worldGrid.js';
-export { ketchStationsStanding, setKetchStationsStanding, ketchStationHere } from './ketchStanding.js'; // the light half, the Timers'
+export { setKetchStationsStanding, ketchStationHere } from './ketchStanding.js'; // the light half, the Timers'
 import { TERRAIN_SIZE } from '../../world/terrain/terrainSampler.js';
 import { ARENA_REGION, ARENA_LOCATION } from '../../world/arena/arenaCity.js'; // Daggerfall's own row (the arena's city)
 

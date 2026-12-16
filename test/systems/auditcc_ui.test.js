@@ -564,7 +564,7 @@ test('AUDIT C&C R5 (B11): THE ENHANCED MENU\'S ATTRIBUTES PAGE, DRIVEN - the pau
       host.querySelectorAll('.px-qrow').find((b) => b.textContent.includes('Attributes')).onclick();
       const detail = host.querySelectorAll('.px-qdetail')[0];
       const shown = detail.children.map((c) => (c.className === 'px-divider' ? `| ${c.textContent}` : c.className === 'px-mrow' ? c.children[0].children[0].textContent : c.className === 'px-stat' ? `${c.children[0].textContent}: ${c.children[1].textContent}` : null)).filter(Boolean);
-      assert.deepEqual(shown, ['| Attributes', 'Strength', 'Intelligence', 'Willpower', 'Agility', 'Endurance', 'Personality', 'Speed', 'Luck', '| Boons',
+      assert.deepEqual(shown, ['| Attributes', 'Strength', 'Intelligence', 'Willpower', 'Agility', 'Endurance', 'Personality', 'Speed', 'Luck', 'Magicka regeneration: 4.4% a minute', '| Boons',
         'Well fed: +5 Strength, +5 Endurance', 'Quenched: +5 Agility, +5 Speed', 'Well rested: +5 Intelligence, +5 Willpower (2 hours left)', 'Thriving: +5 Luck']);
     } finally { menu.unmount(); }
   } finally {

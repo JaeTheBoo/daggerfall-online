@@ -220,7 +220,6 @@ function done(lane) {
       .join(' ')}` +
     `, bar ${entity.levelProgress ?? 0}/${LEVELUP_TOTAL} (${lane}).`;
   host.append(note);
-  globalThis.__lvDone = { level: entity.level, stats: { ...entity.stats }, maxHealth: entity.maxHealth, lane };
 }
 
 // The lane picker. Kept out of the window's own tree so nothing on

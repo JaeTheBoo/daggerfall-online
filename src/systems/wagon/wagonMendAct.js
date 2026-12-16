@@ -19,7 +19,8 @@ const poorText = () => t('realm.service.poor', 'You do not have enough gold.');
 
 /** The yard's mend: the wagon named, its want of mending, the price's floor, then the gold. @param {any} entity @param {any} a */
 export function wagonMendRule(entity, a) {
-  // the seat is a town's or a building's (actKinds.js SEAT_OF): a place the judge cannot read is refused
+  // the seat is a street's (actKinds.js SEAT_OF): a yard stands in a town's street, which the world seats in the
+  // road's cell, and no dungeon holds one. A place the judge cannot read is refused
   if (actPlaceOf(a) === false) return no(refusedText());
   const w = (entity.items ?? []).find((/** @type {any} */ it) => typeof it?.uid === 'string' && it.uid === a.u);
   if (!w) return no(unheldText());

@@ -27,8 +27,6 @@ export function saveDecorFavourites(ids, storage = appStorage()) {
   }
 }
 
-export const decorIsFavourite = (key, storage = appStorage()) => loadDecorFavourites(storage).has(key);
-
 /** Mark or unmark `key`. Answers the ids now saved. */
 export function toggleDecorFavourite(key, storage = appStorage()) {
   const ids = loadDecorFavourites(storage);

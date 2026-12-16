@@ -96,8 +96,6 @@ export const EG_SHADE_MS = 6000;
 export const EG_ADD_RISE_MS = 900;
 /** A Kynval squad's affixes (section 8.7). */
 export const EG_AFFIXES = Object.freeze(['searing', 'shielded', 'wrathful', 'unshaken']);
-/** A pool's tick (ms): a Caster's Bolt, a Searing strike, Soul-Pools. */
-export const EG_POOL_TICK_MS = 1000;
 /** EG-ZB (section 8.2): a span's Diver circles the island it waits at this far out (m), and dives only at ground at least
  *  this wide (m - the Diver's rule: its lane's 4 m and 2 m more; a span's island is 6 m across). */
 export const EG_DIVER_WAIT_R = 6;

@@ -68,7 +68,8 @@ drops nothing. Another character's record starts every book over. A kept answer 
 
 **The warm** (`src/scenes/livingWorld/livingWarm.js`). A town's first tick asks the trips of the town and of every town
 within its visitors' reach. As the pixel's build makes the town's people it begins those asks a traveller a step, two
-milliseconds a frame, into the same book (`warmSteps`). The build waits on them up to 2.5 s before it publishes. A tick
+milliseconds a frame, into the same book (`warmSteps`). The build waits on them up to 2.5 s before it publishes. While
+the land in view is still to be built, it publishes at once, and the town's people come out when the warm settles. A tick
 that comes first makes what is left itself.
 
 **Past the Bay.** The towns and dungeons come from the world's registry (`src/scenes/livingWorld/livingIndex.js`), so

@@ -103,8 +103,8 @@
   {
     "name": "ANTICHEAT-devtools-webprefs",
     "file": "app/main.cjs",
-    "old": "      sandbox: false,",
-    "new": "      sandbox: false,\n      devTools: !app.isPackaged,",
+    "old": "keep the bridge on the game's pages\n      sandbox: true,",
+    "new": "keep the bridge on the game's pages\n      sandbox: true,\n      devTools: !app.isPackaged,",
     "why": "the same, one level down: the game's window built with its DevTools off",
     "tests": [
       "test/tooling/anticheat_devtools.test.js"

@@ -7,9 +7,15 @@ import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { PlayerMotor } from '../../src/player/motor.js';
 import { encodeFrame, readInputBatch, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
-import { MovementShadow, aboveBy, FREE_M_PER_S, JUMP_BANK, JUMP_REFILL_MS, AIR_GRACE_MS, OUTSIDE_M } from '../../game-server/src/shadow.js';
+import { MovementShadow, aboveBy, FREE_M_PER_S, freePaceOf, TIME_SLACK_S, JUMP_BANK, JUMP_REFILL_MS, AIR_GRACE_MS, OUTSIDE_M } from '../../game-server/src/shadow.js';
+import { stockSheet } from '../../game-server/src/character.js';
+import { paceOfSheet } from '../../src/systems/sheetPace.js';
+import { STEP_HEADROOM } from '../../src/net/realm/stepLaw.js';
+import { SKILLS } from '../../src/systems/skills.js';
+import { ENHANCE_SKILL_MOD } from '../../src/systems/enchantments.js';
 import { ActGate, ACT_REACH_M, ACT_CHAIN_MS } from '../../game-server/src/acts.js';
 import { MAGIC_LOCK_THRESHOLD } from '../../src/world/actionSystem.js';
+import { TRIGGER_FLAGS } from '../../src/world/rdbLayout.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { createGsShadowHost, unmodelled } from '../../src/scenes/gsShadowHost.js';
@@ -42,15 +48,56 @@ function seated(level = { collider: room() }) {
   return { flags, shadow, send, why: () => flags.map((f) => f.why), wait: (ms) => { now += ms; } };
 }
 
+/**
+ * The flags of three seconds of free batches, twenty a second, that cover `metresPerSecond` back and forth, from a
+ * seat whose sheet the room reads as `sheetOf` answers it.
+ */
+function freeRunFlags(metresPerSecond, sheetOf = null) {
+  const { why, send, shadow } = seated();
+  shadow.sheetOf = sheetOf;
+  const step = metresPerSecond / 20;
+  for (let b = 1; b <= 60; b++) send({ p: [b % 2 ? -step : 0, 0, 0], free: true });
+  return why();
+}
+
+/** Pieces of Enhances Skill: Running the fast runner wears, enough to run past FREE_M_PER_S with room to spare. */
+const FAST_RUNNER_PIECES = 40;
+
+/** A sheet whose run passes FREE_M_PER_S: Speed 100 and FAST_RUNNER_PIECES pieces of Enhances Skill: Running. */
+function fastRunnerSheet() {
+  const sheet = stockSheet();
+  sheet.stats.speed = 100;
+  sheet._enchantMods = { skillMods: { [SKILLS.Running]: FAST_RUNNER_PIECES * ENHANCE_SKILL_MOD } };
+  return sheet;
+}
+
 test('exempt: a client calling every batch free is held to a speed, and an honest ride under it stands', () => {
-  const pace = (mPerS) => {
-    const { why, send } = seated();
-    const step = mPerS / 20;
-    for (let b = 1; b <= 60; b++) send({ p: [b % 2 ? -step : 0, 0, 0], free: true });
-    return why();
-  };
-  assert.deepEqual(pace(FREE_M_PER_S - 5), []);
-  assert.ok(pace(FREE_M_PER_S + 15).includes('free'));
+  assert.deepEqual(freeRunFlags(FREE_M_PER_S - 5), []);
+  assert.ok(freeRunFlags(FREE_M_PER_S + 15).includes('free'));
+});
+
+test('exempt: a free batch may go as fast as its own character runs, with headroom, and never past it', () => {
+  const fast = fastRunnerSheet();
+  const own = freePaceOf(fast);
+  assert.ok(Math.abs(own - paceOfSheet(fast).foot * STEP_HEADROOM * (1 + TIME_SLACK_S)) < 1e-9, 'its run, the relay headroom, the early frames');
+  assert.ok(own > FREE_M_PER_S + 10, 'the sheet runs well past the floor');
+  assert.deepEqual(freeRunFlags(FREE_M_PER_S + 5, () => fast), [], 'its own pace stands');
+  assert.ok(freeRunFlags(FREE_M_PER_S + 5).includes('free'), 'a seat with no sheet is held to the floor');
+  assert.ok(freeRunFlags(own + 10, () => fast).includes('free'), 'past its own pace it is put back');
+  assert.equal(freePaceOf(stockSheet()), FREE_M_PER_S, "an ordinary character's run is under the floor, which holds it");
+  assert.equal(freePaceOf(null), FREE_M_PER_S);
+});
+
+test('exempt: a free pace follows the sheet the seat stands, read again the moment it changes', () => {
+  let sheet = fastRunnerSheet();
+  const { why, send, shadow } = seated();
+  shadow.sheetOf = () => sheet;
+  const step = (FREE_M_PER_S + 5) / 20;
+  for (let b = 1; b <= 30; b++) send({ p: [b % 2 ? -step : 0, 0, 0], free: true });
+  assert.deepEqual(why(), []);
+  sheet = stockSheet();
+  for (let b = 31; b <= 60; b++) send({ p: [b % 2 ? -step : 0, 0, 0], free: true });
+  assert.ok(why().includes('free'), 'the slower sheet holds the body at once');
 });
 
 test('exempt: free and anchored movement cannot pass a wall', () => {
@@ -62,6 +109,27 @@ test('exempt: free and anchored movement cannot pass a wall', () => {
   anchored.send({ p: [2, 0, 0], anchor: true });
   anchored.send({ p: [3.5, 0, 0], anchor: true });
   assert.deepEqual(anchored.why(), ['wall'], 'a short placement through a wall');
+});
+
+/** A floor 40 m square at y 0, and a beam across x = 3 from 1.2 m up to 4 m: a crouched or swimming body passes under it. */
+function roomWithLintel() {
+  const floor = [-20, 0, -20, 20, 0, -20, 20, 0, 20, -20, 0, -20, 20, 0, 20, -20, 0, 20];
+  const beam = [3, 1.2, -20, 3, 4, -20, 3, 4, 20, 3, 1.2, -20, 3, 4, 20, 3, 1.2, 20];
+  const beamBack = [3, 1.2, -20, 3, 4, 20, 3, 4, -20, 3, 1.2, -20, 3, 1.2, 20, 3, 4, 20];
+  return colliderOfPlace({ v: 1, room: 'dungeon:m1', buckets: [{ key: 'floor', tris: floor }, { key: 'beam', tris: [...beam, ...beamBack] }] });
+}
+
+test('exempt: a batch the server did not step passes under a beam a crouched body clears, and still not through a wall (mutant: the standing chest)', () => {
+  const ducked = seated({ collider: roomWithLintel() });
+  ducked.send({ p: [2, 0, 0], free: true });
+  ducked.send({ p: [4, 0, 0], free: true });
+  ducked.send({ p: [2, 0, 0], anchor: true });
+  ducked.send({ p: [3.5, 0, 0], anchor: true });
+  assert.deepEqual(ducked.why(), [], 'a swimmer or a crouched body under a low ceiling is no wall');
+  const walled = seated();
+  walled.send({ p: [2, 0, 0], free: true });
+  walled.send({ p: [4, 0, 0], free: true });
+  assert.deepEqual(walled.why(), ['wall'], 'a wall to the floor stops a crouched body too');
 });
 
 test('exempt: long jumps spend a bank that refills slowly; a teleport or a load stands, a stream of them does not', () => {
@@ -204,6 +272,56 @@ test('exempt: a seat opens only what its body reaches, and what that opened sets
 });
 const metresOk = (gate, at) => gate.admit([rec('noBox', 'forward')], { at: [at[0] + ACT_REACH_M + 1, 0, 0], sole: false, nowMs: 0 }).refused[0].metres > ACT_REACH_M;
 
+test('exempt: a lever listed after the far platform it moves still sets it off, measured to the lever\'s own point', () => {
+  // a torch lever is a flat: no box, its place its point (`pos` while it can move, `origin` otherwise)
+  const lever = { key: 'lever', state: 'start', pos: [1, 1, 0] };
+  const platform = { key: 'platform', state: 'start', aabb: { min: [30, 0, -1], max: [34, 3, 1] } };
+  const objects = new Map([platform, lever].map((o) => [o.key, o]));
+  const actions = { objects, nextOf: (o) => (o === lever ? platform : null) };
+  const at = [0, 1, 0];
+  const heard = (rs) => new ActGate(actions).admit(rs, { at, sole: false, nowMs: 0 });
+  const both = heard([rec('platform', 'forward'), rec('lever', 'forward')]);
+  assert.deepEqual(both.admitted.map((r) => r.key), ['platform', 'lever'], 'the page lists the models first');
+  assert.deepEqual(both.refused, []);
+  assert.equal(heard([rec('platform', 'forward')]).refused.length, 1, 'without its lever it is still too far');
+  lever.pos = [ACT_REACH_M + 2, 1, 0];
+  assert.equal(heard([rec('platform', 'forward'), rec('lever', 'forward')]).refused.length, 2, 'a lever out of reach arms nothing');
+  const relay = { key: 'relay', state: 'start', origin: [ACT_REACH_M + 2, 1, 0] };
+  objects.set('relay', relay);
+  assert.ok(heard([rec('relay', 'forward')]).refused[0].metres > ACT_REACH_M, 'a flat with no box is measured to its origin');
+});
+
+test('exempt: a riddle answered or a relay pressed within reach opens what its chain sets off, however far', () => {
+  // a relay's press changes no state, so it sends no record: the gate looks up the far door's chain instead
+  const at = [0, 1, 0];
+  const riddle = { key: 'riddle', state: 'start', origin: [1, 2, 0], triggerFlag: TRIGGER_FLAGS.Direct };
+  const plate = { key: 'plate', state: 'start', origin: [-1, 0, 0], triggerFlag: TRIGGER_FLAGS.Collision01 };
+  const inner = { key: 'inner', state: 'start', origin: [2, 1, 0], triggerFlag: TRIGGER_FLAGS.None };
+  const trapdoor = { key: 'trapdoor', state: 'start', aabb: { min: [5, -36, 5], max: [8, -35, 8] } };
+  const vault = { key: 'vault', state: 'start', aabb: { min: [60, 0, 0], max: [62, 3, 2] } };
+  const objects = new Map([riddle, plate, inner, trapdoor, vault].map((o) => [o.key, o]));
+  const links = new Map([[riddle, trapdoor], [plate, inner], [inner, vault], [vault, plate]]);
+  const actions = { objects, nextOf: (o) => links.get(o) ?? null };
+  const heard = (key, body = at) => new ActGate(actions).admit([rec(key, 'forward')], { at: body, sole: false, nowMs: 0 });
+  assert.equal(heard('trapdoor').admitted.length, 1, 'the riddle the body answered sets off the trap door 35 m below');
+  assert.equal(heard('vault').admitted.length, 1, 'a step plate within reach, through a link the player cannot press, and round a loop');
+  riddle.triggerFlag = TRIGGER_FLAGS.None;
+  assert.equal(heard('trapdoor').refused.length, 1, 'a link only its chain sets off is no press of the body\'s');
+  riddle.triggerFlag = 99;
+  assert.equal(heard('trapdoor').refused.length, 1, 'nor one whose trigger never fires');
+  riddle.triggerFlag = TRIGGER_FLAGS.Direct;
+  assert.equal(heard('trapdoor', [ACT_REACH_M + 3, 1, 0]).refused.length, 1, 'a riddle out of reach sets off nothing');
+  assert.equal(heard('vault', [30, 1, 0]).refused.length, 1, 'nor a plate out of reach');
+  const loose = { key: 'loose', state: 'start', aabb: { min: [40, 0, 0], max: [42, 3, 2] } };
+  objects.set('loose', loose);
+  links.set(loose, riddle);
+  assert.equal(heard('loose').refused.length, 1, 'what sets the riddle off is not set off by it');
+  const button = { key: 'button', state: 'start', origin: [0, 1, 1], triggerFlag: TRIGGER_FLAGS.Direct };
+  objects.set('button', button);
+  links.set(button, loose);
+  assert.equal(heard('loose').admitted.length, 1, 'a graph that grew is read again');
+});
+
 test('exempt: the state a seat joins with stands only in a room it has alone', () => {
   const actions = doors();
   const gate = new ActGate(actions);
@@ -274,7 +392,7 @@ test('exempt: a room with no walls is no room to stand in, and the client does n
   const { privateKey, publicKey } = await keys();
   const gs = await createGameServer({ port: 0, publicKey, placeOf: () => null, log: () => {} });
   t.after(() => gs.close());
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   // Past the Bay: a map id MAPS.BSA does not hold.
   const room = 'dungeon:m999999';
   const code = await new Promise((resolve) => {
@@ -322,7 +440,7 @@ test('exempt: a buff past the stats the server runs on goes as unmodelled moveme
   const { privateKey, publicKey } = await keys();
   const gs = await createGameServer({ port: 0, publicKey, placeOf: () => ({ collider: room() }), seatOf: async () => ({ record: { speed: 60, running: 30, swimming: 30 }, hidden: null }), log: () => {} });
   t.after(() => gs.close());
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   const welcome = await new Promise((resolve) => {
     const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
     ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', tok, room: 'dungeon:m1', stats: { speed: 200, running: 30, swimming: 30 } })));

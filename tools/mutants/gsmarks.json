@@ -119,8 +119,8 @@
   {
     "name": "GSMARKS-the-swing-not-a-swing",
     "file": "game-server/src/foes.js",
-    "old": "return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });",
-    "new": "return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'arrow', weapon });",
+    "old": "    const how = { kind: 'melee', weapon };",
+    "new": "    const how = { kind: 'arrow', weapon };",
     "tests": [
       "test/server/gameserver_marks.test.js"
     ]

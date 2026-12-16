@@ -530,7 +530,7 @@ test('play bots: a page that never asks for its held foe’s swings is hit at th
   t.diagnostic(`the orc was held ${freedAt - heldAt} ms: ${inHold.length} blows in the hold, the next ${after[0] ? after[0].at - freedAt : '-'} ms after it`);
   assert.deepEqual(inHold, [], 'no blow from a paralysed orc');
   assert.ok(after.length >= 1 && after[0].at - freedAt >= wait - 150, 'and one wait after the hold the clock swings it again');
-  assert.deepEqual([...new Set(stage.linesOf(bot).map((l) => l.replace(/\(\d+ so far\)/, '')))], [`foes: Gil in ${CELL} took a held foe's blow its page did not ask for `]);
+  assert.deepEqual([...new Set(stage.linesOf(bot).map((l) => l.replace(/\(\d+ so far\).*$/, '')))], [`foes: Gil in ${CELL} took a held foe's blow its page did not ask for `]);
   honest(t, stage);
 });
 
@@ -539,7 +539,7 @@ test('play bots: with the clock only logging, the same page is hit by nothing an
   const { bot } = await neverAsks(stage, 'Hal', 30_000);
   assert.deepEqual(bot.harms, [], 'no blow came');
   assert.equal(bot.entity.health, bot.entity.maxHealth);
-  assert.deepEqual(stage.linesOf(bot).map((l) => l.replace(/\(\d+ so far\)/, '')), [`foes: Hal in ${CELL} would have taken a held foe's blow its page did not ask for `]);
+  assert.deepEqual(stage.linesOf(bot).map((l) => l.replace(/\(\d+ so far\).*$/, '')), [`foes: Hal in ${CELL} would have taken a held foe's blow its page did not ask for `]);
   honest(t, stage);
 });
 

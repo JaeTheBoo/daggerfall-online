@@ -92,7 +92,7 @@ test('REALM P0.2: online, every key of a balance mod reads its shipped default -
       if (!room && !own.includes(key)) whole++;
     }
   }
-  assert.equal(whole, 65, 'sixty-five dials the room now owns beside the thirty-four it did');   // DEX0: Daggerfall Enemy Expansion's troll cheat (Cheat.DisableTrollRespawn) - online, the shipped default: a room's trolls get up. IT1: Immersive Travel's sixteen - the fares, the driver's destinations, his region lock, the captain's rules
+  assert.equal(whole, 49, 'forty-nine dials the room now owns beside the thirty-four it did');   // DEX0: Daggerfall Enemy Expansion's troll cheat (Cheat.DisableTrollRespawn) - online, the shipped default: a room's trolls get up.
   assert.equal(onlineWholeModKey('dynamic-skies', 'Enabled', '?online=1'), false, 'a looks mod is not the room\'s');
   assert.equal(onlineWholeModKey('roleplay-realism', 'variantNpcs', '?online=1'), false, 'who stands behind a counter is looks');
   assert.equal(onlineWholeModKey('oblivion-remaster-leveling', 'Enabled', '?online=1'), false, 'which leveling a character uses stays its own');
@@ -304,7 +304,7 @@ test('REALM P0.4: online a pile\'s gold is divided back by the level, every key,
   for (const f of ['src/scenes/roomBaseRoll.js', 'src/systems/loot/pileRolls.js', 'src/systems/naval/holdLots.js']) {
     const calls = [...src(f).matchAll(/addPileLootExtras\(([^\n]*)/g)].map((m) => m[1]);
     assert.ok(calls.length >= 1, `${f} mints a pile`);
-    for (const c of calls) assert.match(c, /\{ (locationIndex: [^,]+, luck(: liveStat\(playerEntity, 'luck'\))?, )?level(: (?:playerEntity\.level|effectiveLevel\(playerEntity\)))?(, where: '[a-z]+')?(, quarters)?(, roller)? \}\)/, `${f}: ${c}`);   // PIN MOVED (PARTY-LOOT): the dungeon's pile hands its Renown share on too   // THE MERGE: main's AUDIT OH-F B3 names the dungeon's own pile (`where`); MERGE 2: FORAGE3's index and luck before the level; SOFTCAP2: a mentor's pile at the group's level
+    for (const c of calls) assert.match(c, /\{ (locationIndex: [^,]+, luck(: lootLuck\(playerEntity\))?, )?level(: (?:playerEntity\.level|effectiveLevel\(playerEntity\)))?(, where: '[a-z]+')?(, quarters)?(, roller)? \}\)/, `${f}: ${c}`);   // PIN MOVED (PARTY-LOOT): the dungeon's pile hands its Renown share on too   // THE MERGE: main's AUDIT OH-F B3 names the dungeon's own pile (`where`); MERGE 2: FORAGE3's index and luck before the level; SOFTCAP2: a mentor's pile at the group's level
   }
 });
 

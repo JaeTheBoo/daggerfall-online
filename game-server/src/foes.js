@@ -19,18 +19,19 @@ import { floorLanding } from '../../src/player/enterExit.js';
 import { calculateAttackDamage, chooseEnemyWeapon } from '../../src/combat/formulas.js';
 import { WEAPON_REACH } from '../../src/combat/playerWeapon.js';
 import { SWING_FLOOR_S } from '../../src/characters/weaponStates.js';
-import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
+import { equipTableOf, EQUIP_SLOTS, fistsForbidden } from '../../src/systems/equip.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches, equipEnemy, SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
 import { blowScaled, withBlowRoom } from '../../src/ai/foeBlows.js';
 import { releaseTactics, withTacticsScope } from '../../src/ai/tactics.js';
 import { noteFighter, foeFighters, foeFightersUpTo, partyFoeHits } from '../../src/systems/party/partyScale.js';
-import { isStaffBoss, staffBossTaken, STAFF_BOSS_FIGHTERS_MAX } from '../../src/systems/eliteFoes.js';
+import { isStaffBoss, staffBossTaken, STAFF_BOSS_FIGHTERS_MAX, refusesInstantDeath } from '../../src/systems/eliteFoes.js';
 import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
 import { ledMoved, ledSwing, ledReaches, ledDeclared, ledClock, ledStandOff, LED_STAND_M } from './ledFoes.js';
+import { unaskedSummary } from './ledClockWhy.js';
 import { heldSwingAt, heldAlly } from './heldBlows.js';
 import { heldAllies, huntsAlly } from './allyHunt.js';
 import { bodySees, swingNear } from './sight.js';
@@ -42,7 +43,7 @@ export const FOES_DUE_MS = GS_FOES_MS - SIM_TICK_MS / 2;
 import { dungeonRespawnMsAt, dungeonRespawnDue, sweepRespawns, RESPAWN_SWEEP_S } from '../../src/systems/dungeon/dungeonRespawn.js';
 import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeon/roomEncounters.js';
 import { stockSheet } from './character.js';
-import { rollAsSeat } from './seatRolls.js';
+import { rollNotedAsSeat, rollWords } from './seatRolls.js';
 import { seatFollowUps, seatThorns } from './seatPowers.js';
 import { RestEncounters } from './restEncounters.js';
 import { createSpawnGate } from './spawnGrant.js';
@@ -53,7 +54,7 @@ import { restoreDead, settleKeptDead } from './roomKeep.js';
 import { installRoomMods, foeTexture } from './mods.js';
 import { magicFiles } from './magicFiles.js';
 import { RoomSpells } from './spells.js';
-import { strikeCtx } from './itemSpells.js';
+import { strikeCtx, strikeWords } from './itemSpells.js';
 import { take } from './bucket.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { lingerList } from './seatMagic.js';
@@ -81,6 +82,7 @@ import { unveil } from './seatConceal.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
 import { revenantNamed } from './ledRevenant.js';
+import { greaterGiantFell } from './tierFoes.js';
 import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
 import { armHeldReflect } from './heldReflect.js';
 import { heldCastAt } from './heldCasts.js';
@@ -194,6 +196,7 @@ export class RoomFoes {
     /** GS_GRANTS: the gate on the marks a page's ask names, read by the relay's spawn grant (spawnGrant.js). */
     this.spawnGrants = createSpawnGate({ ...spawnGrants, log });
     this.ledStruck = new WeakMap();
+    /** The blows the clock found, by seat: how many, and how many of each cause (ledClockWhy.js). */
     this.ledUnasked = new WeakMap();
     // GS_FOE_SPELLS=server: a foe's spell lands on the server's own target for the seat (seatMagic.js)
     if (foeSpells === 'server') this.spells.landsOnSeats();
@@ -584,20 +587,19 @@ export class RoomFoes {
   }
 
   /**
-   * A blow a seat claims on foe `hit.i`. A melee blow must reach and come no quicker than a swing can, a pair's
-   * flurry quicker than one weapon (seatHands.js). Its damage is rolled here from the seat's own sheet and the
-   * record's right-hand weapon, whose Cast When Strikes spells a hit casts on the foe (itemSpells.js). Any other
-   * kind is refused: the server flies the seat's `shot` itself, and a spell lands from its `cast` frame alone.
-   * Answers the damage that landed, or null, and tells the seat at once in a `blow` frame (`no`, `pz`, `q`).
-   * A swing that names the piece it struck with rolls with that piece where the record's pack holds it (seatHand.js).
+   * A blow a seat claims on foe `hit.i`: a melee blow that reaches, no quicker than a swing (a pair's flurry quicker,
+   * seatHands.js), rolled from the seat's sheet and the piece the swing names where the record holds it, else the right
+   * hand's (seatHand.js), its Cast When Strikes spells cast on a hit (itemSpells.js). Any other kind is refused: the
+   * server flies a `shot` and lands a `cast` itself. Answers the damage that landed (the damage rolled where the roll
+   * felled the foe: blowOnFelledFoe), or null, told at once in a `blow` frame (`no`, `pz`, `q`, `cr`, `bs`, `ss`).
    * @param {any} seat @param {{ i: number, kind: string, dmg: number, q?: number }} hit
    */
   hit(seat, hit, nowMs = this.nowMs) {
-    const told = { pz: null };
+    const told = { pz: null, noted: null, strikeDamages: [] };
     const landed = this._hit(seat, hit, nowMs, told);
     if (told.pz != null) this._dose(hit.xs ? this.rest.get(hit.i) : this.foes[hit.i], seat, told.pz);
     const refused = landed == null ? { no: 1 } : {};
-    seat.send?.({ t: 'blow', i: hit.i, ...(hit.xs ? { xs: 1 } : {}), d: landed ?? 0, ...refused, ...(told.pz != null ? { pz: 1 } : {}), ...(hit.q != null ? { q: hit.q } : {}) });
+    seat.send?.({ t: 'blow', i: hit.i, ...(hit.xs ? { xs: 1 } : {}), d: landed ?? 0, ...refused, ...(told.pz != null ? { pz: 1 } : {}), ...(hit.q != null ? { q: hit.q } : {}), ...rollWords(told.noted, landed ?? 0), ...strikeWords(told.strikeDamages) });
     return landed;
   }
 
@@ -607,7 +609,9 @@ export class RoomFoes {
     if (inflictPoison(f.entity, poison, false, { rolls: this.rolls, currentMinute: this.spells.minute })) this.spells._hold(f, seat);
   }
 
-  /** The blow itself (hit, above): the damage that landed, or null for one refused. `told.pz` takes the dose it spent. */
+  /** The blow itself (hit, above): the damage that landed, or null for one refused. `told.pz` takes the dose it spent,
+   *  `told.noted` what the roll said of the blow (seatRolls.js rollNotedAsSeat), and `told.strikeDamages` what each
+   *  of the weapon's strike spells took (itemSpells.js strikeCtx). */
   _hit(seat, hit, nowMs, told) {
     const s = this._seat(seat, nowMs);
     const f = hit.xs ? this.rest.get(hit.i) : this.foes[hit.i];
@@ -621,6 +625,7 @@ export class RoomFoes {
     if (this.spells.magic?.paralysed(seat)) return this._refuse(s);
     let dmg = hit.dmg;
     let weapon = null;
+    let felledByRoll = false;
     if (hit.kind === 'melee') {
       // the swing's own terms, judged against the record: its way, its hand, its technique and that one's reach, read
       // from the piece the swing names where the pack holds it, as a blade drawn since the read carries its own line
@@ -633,11 +638,16 @@ export class RoomFoes {
       weapon = weaponOf(seat.sheet);
       // the piece the swing named, where the record's pack holds it (seatHand.js)
       weapon = handWeapon(seat, hit.hand, weapon);
-      const enchantCtx = strikeCtx(this.spells, seat, f);
+      // a class that forbids Hand-to-Hand throws no punch (equip.js fistsForbidden): its page swings none
+      if (!weapon && fistsForbidden(seat.sheet.career)) return this._refuse(s);
+      const enchantCtx = strikeCtx(this.spells, seat, f, told.strikeDamages);
       const onInflictPoison = (_attacker, _target, poison) => (told.pz = poison);
-      dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));
+      told.noted = rollNotedAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));
+      dmg = told.noted.dmg;
       seatFollowUps(this, seat, f.entity, dmg, weapon, nowMs);
       dmg = swing.weigh(dmg);
+      // the weapon's strike spell or a power's follow-up may have taken the foe's last health inside the roll
+      felledByRoll = f.dead;
     }
     s.landed++;
     this.vitals.spent(seat, 'f', SWING_FATIGUE_COST, nowMs);
@@ -649,12 +659,27 @@ export class RoomFoes {
     if (f.led) f.ledMeleeMs = nowMs;
     // a blow that lands ends the seat's normal concealments, as its page's own blow ends them
     if (dmg > 0) unveil(this, seat, nowMs);
-    return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });
+    const how = { kind: 'melee', weapon };
+    const landed = this._land(f, seat, Math.max(0, dmg), nowMs, how);
+    return felledByRoll ? this.blowOnFelledFoe(seat, f, dmg, nowMs, how) : landed;
   }
 
   _refuse(s) {
     s.refused++;
     return null;
+  }
+
+  /**
+   * A seat's blow or shot whose own roll felled its foe: the weapon's strike spell or a power's follow-up took the last
+   * health first. The blow still connected, as DFU plays a hit whatever its Strikes payload did
+   * (FormulaHelper.CalculateAttackDamage), so its on-hit powers run and its page is told the damage it rolled.
+   * Answers that damage, 0 for a miss. @param {any} seat @param {any} foe the felled foe
+   * @param {number} rolledDamage @param {number} nowMs @param {{ kind: string, weapon?: any }} how as `_land` had it
+   */
+  blowOnFelledFoe(seat, foe, rolledDamage, nowMs, how) {
+    if (!(rolledDamage > 0)) return 0;
+    this.vitals.weaponLanded(seat, nowMs, foe, rolledDamage, how);
+    return rolledDamage;
   }
 
   /**
@@ -665,22 +690,28 @@ export class RoomFoes {
    * Answers the damage that reached the foe's health.
    */
   _land(f, seat, dmg, nowMs, how = PLAIN_BLOW, source = null) {
+    // a hard foe takes no instant death (a Disintegrate, a stat drained to zero): no blow at all, as its page's door
+    if (refusesInstantDeath(f.entity, how)) return 0;
     const standing = !f.dead;
     const landing = { struck: dmg, taken: dmg, spared: false, paid: null };
-    const reached = this._landBlow(f, seat, dmg, nowMs, how, landing);
+    const reached = this._landBlow(f, seat, dmg, nowMs, how, landing, source);
     if (standing) noteFoeStruck(this, f, seat, { dmg, how, source, ...landing, reached, killed: f.dead === true, ally: heldAlly(f) }, nowMs);
     return reached;
   }
 
   /** The landing itself (`_land`, above). `landing` takes what a boss's traits and a staff boss's share left of the
-   *  blow, whether a revenant took none of it, and what a kill told its killer's home (`paid`), for the balance log. */
-  _landBlow(f, seat, dmg, nowMs, how, landing) {
+   *  blow, whether a revenant took none of it, and what a kill told its killer's home (`paid`), for the balance log.
+   *  `source` is `_land`'s, kept on the foe with the blow for the clock's log. */
+  _landBlow(f, seat, dmg, nowMs, how, landing, source = null) {
     // a chained beast wakes nobody and turns on nobody: its page's bout gate answers such a blow
     if (seat && !f.chained) {
       if (!f.ai.isHostile) makeEnemiesHostile(this.foes);
       f.ai.makeEnemyHostileToAttacker(PLAYER_TARGET, seat.shadow?.motor?.pos ?? null);
       f.by = seat;
       f.byMs = nowMs;
+      // the blow itself, so the clock can name what last held a held foe's fight (ledClockWhy.js)
+      f.byHow = how;
+      f.bySource = source;
     }
     if (!(dmg > 0) || f.dead) return 0;
     // a revenant that is down takes no blow: what comes next is its page's to say
@@ -719,6 +750,8 @@ export class RoomFoes {
     this._unscope(f);
     f.killedBy = seat;
     f.killedMs = nowMs;
+    // a Greater Giant felled is down for its wait, and no page stands it here again before then
+    if (f.entity.wildGiant === true) greaterGiantFell(f.entity.zoneGiant, this.wallMs());
     this.spells.fell(f);
     if (seat) this.vitals.killed(seat, nowMs);
     const rg = regionOfLevel(this.level);
@@ -871,7 +904,7 @@ export class RoomFoes {
     const vitals = this.vitals.summary(seat);
     const told = s?.declared ? `, ${Math.round(s.declared)} damage on led foes as its page said` : '';
     const blows = s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}${told}` : '0 blows';
-    return `${blows}${this.spawnGrants.summary(seat)}${this.allies.summary(seat)}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}${vitals ? `, ${vitals}` : ''}`;
+    return `${blows}${this.spawnGrants.summary(seat)}${this.allies.summary(seat)}${unaskedSummary(this.ledUnasked, seat, this.heldSwings)}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}${vitals ? `, ${vitals}` : ''}`;
   }
 
   /** One foe's record, or null when nothing it streams changed since its last (every one when `full`). */

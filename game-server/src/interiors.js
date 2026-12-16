@@ -12,7 +12,7 @@ import { patchSeams } from '../../src/world/arch3dSeams.js';
 import { customModelBuilt, customAliasFor } from '../../src/world/customModels.js';
 import { installTownStandIns } from '../../src/world/townStandIns.js';
 import { isResidence, isTavern } from '../../src/world/buildingNames.js';
-import { madeBuilding } from './madeBuildings.js';
+import { madeBuilding, layoutPacksOfTag } from './madeBuildings.js';
 import { standRoomHidden } from '../../src/scenes/decor/decorBase.js';
 import { LAYOUT_ROOM_MODS } from '../../src/world/interior/interiorShared.js';
 import { INSTANCE_TAG_SOURCE } from '../../src/net/instanceRoom.js';
@@ -49,7 +49,7 @@ export function interiorKeyParts(roomKey) {
   const key = raw % TAG_UNIT;
   return {
     mapId: Number(m[1]),
-    vendors: LAYOUT_ROOM_MODS.filter((_, i) => tag & (1 << i)),
+    vendors: layoutPacksOfTag(tag),
     x: (key >> 16) & 0xff,
     y: (key >> 8) & 0xff,
     record: key & 0xff,

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
-import { stockSourceOk, stockFrameOk, stockKey, stockEntry, stockShown, stockTake, stockFloorOf, stockAskOf, stockAskOk, STOCK_ASKS_MAX } from '../../src/net/realm/stockBook.js';
+import { stockSourceOk, stockFrameOk, stockKey, stockPeriodOf, stockEntry, stockShown, stockTake, stockFloorOf, stockAskOf, stockAskOk, STOCK_ASKS_MAX } from '../../src/net/realm/stockBook.js';
 
 const sword = (more = {}) => ({ group: 'Weapons', templateIndex: WEAPONS.Longsword, material: 6, currentCondition: 100, maxCondition: 100, stackCount: 1, ...more });
 const arrows = (/** @type {number} */ n) => ({ group: 'Weapons', templateIndex: ARROW_TEMPLATE, stackCount: n });
@@ -24,6 +24,12 @@ test('stock book: a source and a frame are held to their shape', () => {
     [{ ...shelf, k: 'pile' }, false],
     [{ ...shelf, bt: -1 }, false],
     [null, false],
+    [{ k: 'rite', i: 0, n: 200001359 }, true],
+    [{ k: 'rite', i: 0 }, false],
+    [{ k: 'rite', i: 0, n: -1 }, false],
+    [{ k: 'rite', i: 0, n: 1.5 }, false],
+    [{ k: 'rite', i: 0, n: '1359' }, false],
+    [{ k: 'rite', i: 0, n: 1359, bt: 0 }, false],
   ]);
   for (const [s, want] of cases) assert.equal(stockSourceOk(s), want, JSON.stringify(s));
   assert.equal(stockFrameOk({ t: 'roll', q: 1, s: [shelf, house], g: 'female' }), true);
@@ -31,6 +37,10 @@ test('stock book: a source and a frame are held to their shape', () => {
   assert.equal(stockFrameOk({ t: 'roll', q: 1, s: Array(STOCK_ASKS_MAX + 1).fill(shelf) }), false);
   assert.equal(stockFrameOk({ t: 'roll', q: 1, s: [shelf], g: 'other' }), false);
   assert.equal(stockKey('interior:m1.2', 77, shelf), 'shelf|interior:m1.2|0|77');
+  // a rite's chest is kept a breach: its period is the breach it names, whatever the sky's day
+  const minutes = 5 * 1440 + 10;
+  assert.equal(stockPeriodOf(shelf, minutes), 5, 'a shelf is kept a day');
+  assert.equal(stockPeriodOf({ k: 'rite', i: 0, n: 200001359 }, minutes), 200001359, 'a rite\'s chest is kept a breach');
 });
 
 test('stock book: a list gives a piece up once, a stack by its count, and a piece that never sells out always', () => {

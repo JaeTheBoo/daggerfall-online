@@ -34,7 +34,6 @@ export const FISH_STROKE = 0.4;
 export const FISH_ANCHOR_M = 20;
 /** Her catch, by class: the fish in her hold, a draw in the range. */
 export const FISH_CATCH = Object.freeze({ fishingSkiff: Object.freeze([2, 6]), fishingSmack: Object.freeze([5, 12]) });
-export const FISH_KINDS = Object.freeze(['anchor', 'fish', 'home']);
 
 const TAU = Math.PI * 2;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -187,7 +186,7 @@ export function fishingErrand({ key, waters, lights }) {
 export const fishingHeld = (e) => e?.kind === 'anchor' || (e?.kind === 'fish' && !!e.ringing);
 
 /**
- * HER DAY, stepped (shipLife.js stepErrand's arm for FISH_KINDS); `ctx.lights` the lanterns lit.
+ * HER DAY, stepped (shipLife.js stepErrand's arm for a fishing boat); `ctx.lights` the lanterns lit.
  *   anchor - held at her anchorage; the lanterns out, she puts out ('fish').
  *   fish   - to her ground, then round its ring at FISH_STROKE; the lanterns lit, she makes for home.
  *   home   - to her anchorage, slowing as she comes in; there, 'anchor'.

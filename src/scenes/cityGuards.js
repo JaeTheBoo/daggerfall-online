@@ -44,7 +44,7 @@
 // one-hit Murder + the response, striking a wandering guard NPC is
 // Assault + an on-the-spot conversion (WeaponManager verbatim).
 
-import { liveStat } from '../systems/statMods.js';   // AUDIT 23 (characters-11)
+import { liveStat, lootLuck } from '../systems/statMods.js';   // AUDIT 23 (characters-11)
 import { effectiveLevel } from '../systems/mentorMode.js';   // SOFTCAP2: mentor mode - the level the world is built around
 import { damageShieldPool } from '../characters/playerEntity.js';   // AUDIT 58: DecreaseHealth's shield hook is the BASE class's (DaggerfallEntity.cs:313-328)
 import { lycanthropeAttackVoice, isTransformedLycanthrope } from '../systems/lycanthropy.js';   // V4: the beast's attack voice   // GUARD1: EnemyEntity.cs:188's FOURTH despawn term
@@ -88,7 +88,7 @@ import {
   enemyLanguageSkill, calculateEnemyPacification,   // AUDIT 24 (wave 42)
 } from '../combat/formulas.js';
 import {
-  backstabChanceOf, tallySwingSkills,
+  backstabSkillOf, tallySwingSkills,
   zeroDamageHitSound,
   enemyMissSound, enemyAttackVoice, enemyPainVoice, playerAttackGrunt,   // C2-slice (combat-9/17)
   tickEnemySound, playEnemyClip, enemySoundOccluded,   // AUDIT 24 (wave 41); HALT-ONE: the one voice's call, dampened as an attract sound is
@@ -1016,9 +1016,9 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
       // already taking this pool's own `rand`. One kill in eight grew
       // two items nobody could predict, and the guard's rations ignored
       // the luck DFU rolls them against. Every pool hands both now.
-      rollCorpseKit(g.entity, { rolls: rand, luck: liveStat(playerEntity, 'luck') });   // KIT-ROLL: a watchman's kit on the plain ladder, before the sigils and the chime read the body (a peer's kill, or a DEFENDER's death by a monster or a fall, left it bare above - AUDIT 625 L7)
+      rollCorpseKit(g.entity, { rolls: rand, luck: lootLuck(playerEntity) });   // KIT-ROLL: a watchman's kit on the plain ladder, before the sigils and the chime read the body (a peer's kill, or a DEFENDER's death by a monster or a fall, left it bare above - AUDIT 625 L7)
       stampWonWeapons(g.entity.items, 1, { rolls: rand });   // SIGIL1: a body's Magic+ weapons won online may carry a sigil (the watch is never a party's fight)
-      raiseEnemyDeath(g.entity, { rolls: rand, luck: liveStat(playerEntity, 'luck') });
+      raiseEnemyDeath(g.entity, { rolls: rand, luck: lootLuck(playerEntity) });
       // a watchman the game server holds: his body's list is the server's roll (scenes/gsBodyHost.js); one it should
       // have held and did not leaves no roll of this page's either (systems/loot/serverBodies.js)
       if (!_led?.fell?.(g) && ledKind(g)) unservedBody(g.entity);
@@ -1590,11 +1590,15 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     const _held = _led ? { served: (g) => _led.held(g) } : undefined;   // a watchman the game server holds is reached and unrolled: his verdict plays the hit or the miss
     const _thorns = (n) => { onPlayerHurt?.(n, null); flashPlayerDamage(n); };
     for (const { foe, damage, served } of playerWeapon.resolveHit(live, playerEntity, canSee, rand,
-      (g) => backstabChanceOf(playerEntity, isBackFacing(g.ai.yaw, g.ai.feet, eye), g), say,
+      (g) => backstabSkillOf(playerEntity, isBackFacing(g.ai.yaw, g.ai.feet, eye), g), say,
       (g, pt) => inflictPoison(g.entity, pt, false, { currentMinute: Math.floor(currentMinute()) }), _held)) {   // C2-slice (combat-11)
       any = true;
-      if (served) { _led.struck(foe, playerWeapon, guards, lookDir, hitEffects, _thorns, _ecvT); damageGuard(foe, 0, playerFeet); continue; }   // the swing reached him: he turns, as at any connect
-      if (damage > 0) {
+      // a held watchman's blow is rolled on the server, yet it connected here: he turns, and the strike's dispatcher
+      // below runs, which is where a vampire feeds
+      if (served) {
+        _led.struck(foe, playerWeapon, guards, lookDir, hitEffects, _thorns, _ecvT);
+        damageGuard(foe, 0, playerFeet);
+      } else if (damage > 0) {
         onHitSound?.(foe);
         // WeaponManager.cs:569-573, beside the hit sound (see the note
         // in exteriorFoes: no raycast impact point here, so the body
@@ -1928,7 +1932,8 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     _ledLanding = g;
     try { damageGuard(g, d, _ledFeet, null, how); } finally { _ledLanding = null; }
   }
-  /** A held watchman's blow at me as the server rolled it: its reach, its number and its dose are the server's. */
+  /** A held watchman's blow at me as the server rolled it: its reach, its number and its dose are the server's. One in
+   *  reach tallies Dodging, as his own blow does. */
   function ledBlow(g, harm) {
     const struck = _led?.rulesOf(harm);
     if (!struck || g.dead) return;
@@ -1936,6 +1941,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
     const chest = [g.ai.feet[0], g.ai.feet[1] + 0.9, g.ai.feet[2]];
     const whiff = () => audio?.play3d?.(enemyMissSound(blade), chest, 1, { maxDistance: 16 });
     if (struck.blowConnects()) {
+      struck.tallySkill(playerEntity, SKILLS.Dodging, 1);
       const took = struck.roll(g.entity, playerEntity, {
         weapon: blade,
         onInflictPoison: (_att, _tgt, pt) => inflictPoison(playerEntity, pt, false, { currentMinute: Math.floor(currentMinute()) }),

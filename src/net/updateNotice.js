@@ -63,6 +63,7 @@
 // Not a DFU member: Daggerfall Unity is not deployed to anybody.
 // Ledger A row (ONLINE).
 import { relayVersionOf } from './wire.js';
+import { restartToldAhead } from './restartSoon.js';
 import { t } from '../systems/textManager.js'; // L10N4: the two notices in the player's language
 
 /** What a relay restart says. Deliberately about the RELAY and not the
@@ -130,10 +131,10 @@ const _buildTold = new Set();
  *               which relay this page has been talking to all along.
  *   'same'    - a version already known. Another socket's welcome, or a
  *               reconnect: not news.
- *   'flood'   - news too soon after the last news (AUDIT-SRVN F2). A
- *               separate word from 'same' because they are different
- *               facts and a reader of this function should not have to
- *               guess which one happened; both are silent.
+ *   'flood'   - news too soon after the last news (AUDIT-SRVN F2). A separate word from 'same' because they are
+ *               different facts and a reader should not have to guess which one happened; both are silent.
+ *   'ahead'   - a version never seen, on a page told the restart ahead (net/restartSoon.js). Silent: the deploy's
+ *               own word that the restart is done says it.
  *   'changed' - a version never seen on this page. The relay moved
  *               under us. SAY SO.
  *
@@ -142,7 +143,7 @@ const _buildTold = new Set();
  *
  * @param {unknown} v
  * @param {number} [now]
- * @returns {'unknown'|'first'|'same'|'flood'|'changed'}
+ * @returns {'unknown'|'first'|'same'|'flood'|'ahead'|'changed'}
  */
 export function relayVersionSeen(v, now = Date.now()) {
   // The wire's law, not this file's idea of one: `relayVersionOf` is what
@@ -159,6 +160,7 @@ export function relayVersionSeen(v, now = Date.now()) {
   if (_relaySeen.size >= RELAY_SEEN_MAX) _relaySeen.clear();
   _relaySeen.add(s);
   if (now - _relayToldAt < RELAY_NOTICE_MIN_MS) return 'flood';
+  if (restartToldAhead(now)) return 'ahead';
   _relayToldAt = now;
   return 'changed';
 }
@@ -241,9 +243,31 @@ export async function fetchLiveBuildTag(url, fetchImpl = null, timeoutMs = BUILD
   }
 }
 
+/** How long one answer from the site serves every caller on the page, ms. The world's poll and the page's own watch
+ *  (systems/updateReady.js) ask on the same rhythm, so one request answers both. */
+export const BUILD_ASK_KEPT_MS = BUILD_POLL_MS / 2;
+/** @type {{ at: number, answer: Promise<string|null> } | null} the last request, for a caller inside its window */
+let _lastAsk = null;
+
+/**
+ * The site's build tag, asked at most once per BUILD_ASK_KEPT_MS: a caller inside that window gets the answer
+ * already asked for. A caller that must hear the site now (a game server refused this page) uses fetchLiveBuildTag.
+ * @param {string} url
+ * @param {number} [now]
+ * @param {((url: string, init?: any) => Promise<any>)|null} [fetchImpl]
+ * @returns {Promise<string|null>}
+ */
+export function askLiveBuildTag(url, now = Date.now(), fetchImpl = null) {
+  if (_lastAsk && now - _lastAsk.at < BUILD_ASK_KEPT_MS) return _lastAsk.answer;
+  const answer = fetchLiveBuildTag(url, fetchImpl);
+  _lastAsk = { at: now, answer };
+  return answer;
+}
+
 /** The tests drive a fresh page per case. */
 export function resetUpdateNotice() {
   _relaySeen.clear();
   _buildTold.clear();
   _relayToldAt = -Infinity;
+  _lastAsk = null;
 }

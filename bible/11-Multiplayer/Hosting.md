@@ -55,6 +55,37 @@ the branch's head and sends it, with the branch, through the beta box's door. Th
 readily as on. The run then checks that the beta serves the branch's own versions. The beta's data stays as newer code
 left it, so an older branch may not read all of it. One beta deploy runs at a time.
 
+**Serving the website.** The page at `/` is dfo-website's once the box serves a release. `realm-page.sh` sends `/`,
+`/index.html` and `/site/*` to `$REALM_SITE/served` (`realms.mjs`), a folder no game build replaces, and only when
+the file is there. Otherwise the game's own page answers. Those answers carry the website's header policy,
+`SITE_POLICY` in `site-pull.sh`: dfo-website's meta policy plus `frame-ancestors 'none'`. A browser enforces both, so
+the page can only narrow what the box allows. A release swaps the folder and never reloads Caddy. `/site/RELEASE`
+names the commit served and its build digest, the sha256 of the sums list dfo-website's build writes. A new address
+on the site needs a change to `realm-page.sh` first.
+
+**The website's gate.** The unit `dfo-site-pull` runs every five minutes as `dfo-site`, a user the unit shuts out
+of `/srv/dfo` and that cannot open the realm's secrets, with a read-only token for dfo-website. It swaps a new commit
+in only when GitHub shows that every first-parent commit since the installed one merged one pull request with nothing
+added. A person who neither opened it nor committed to it must have approved its final head before the merge, and
+`ci.yml`'s two `verify` jobs must have passed on the new commit. The tree must meet the rules dfo-website's CI holds:
+layout, names, file types, caps, and a page in strict UTF-8 with its one policy tag. A round waits while a game deploy
+holds the box. A refusal keeps the site and fails the unit, which raises `ServiceFailed`, as does an hour of GitHub
+unanswered or CI unfinished.
+
+**The website by hand.** The owner runs each as root. On a new box, `site-pull.sh setup <commit>` installs the pull,
+stores the token unless one is kept, and serves that commit, following nothing. `on` then follows `main`; on the
+beta, `on rehearsal` follows that branch. `token` replaces the token, and keeps the old one if GitHub refuses the
+new one. `at <commit>` serves one commit of `main` or `rehearsal`, on any realm, and follows nothing; `on` then
+proves from there. `setup` and `at` are root's own commands: they check the tree's rules, and the review and CI proof
+applies to every commit the box follows after them. `hold` stays on the commit served, `back` serves the one before
+from the box's own copy, and `off` gives `/` to the game's page (`off --no-page` once it has none). Each writes
+`/etc/dfo-site/pull` and starts a round.
+
+`status` shows the state, the release served, the one before, the last decision and the token's expiry. After `off`
+nothing is served, so `hold` refuses. A command whose round writes no decision says so, and
+`journalctl -u dfo-site-pull` says why. Each game deploy writes the command, units and the realm's folder again, so
+after a realm change `on` is all the owner runs.
+
 **What a deploy carries.** A merge deploys only the parts its files moved since the last run of `deploy.yml` that
 passed (`infra/realm/deployParts.mjs`). The client is the page, the GitHub Pages site and the desktop release. The
 server is the box's services and scripts. A module in `src/` that a service imports moves both. A file nothing is
@@ -70,6 +101,11 @@ by the next run. A relay restart drops every player, so it waits until no siege 
 between trials (`relay-hold.sh`), and the others wait with it. `RELAY_FORCE=1`, or `force` on a run of `deploy.yml`
 by hand, restarts the relay at once and voids each breach opened before it. `RESTART=all` restarts every service. A
 count or mode the box runs with stays unless the caller names another.
+
+**Players told.** Before it restarts the relay, the game server or the account service, the stack tells every player
+what is being updated, through the relay's restart door (`Server-Update-Notice.md`). When anyone is on it waits
+`RESTART_TELL_S` seconds (60 by default), so each page can save. Once every service answers again, it tells them the
+update is done. `RESTART_TELL_S=0` tells nobody. A relay that does not answer tells nobody, and the deploy goes on.
 
 **Hand-run operations.** Four workflows run by hand read or change live's account database: `account-recovery`,
 `guild-grant`, `server-post` and `sd-clears`. Each step goes through the box's operation door (`operation-door.sh`
@@ -87,15 +123,20 @@ as `wrangler d1 execute --json` printed it, so each workflow's summary reads it 
 **Realms.** A box serves one realm: the beta or live. `REALM` (`beta` or `live`) names it on the stack's first run,
 which records it in `/srv/dfo/realm`. A later run that names none keeps it, and one that names the other stops, since
 two realms would share the box's ports. A box with no record serves the beta. `realm-retire.sh <realm>` takes a
-realm off a box: a kept snapshot first (`retire-<realm>`), then its units, its sudo rule and its sites, and the
-record last. Its folder stays, for a restore on another box. Each realm has its own folder (`/srv/dfo/<realm>`),
-units (`dfo-<realm>-*`), configs (`wrangler.<realm>.toml`) and served folders. The scripts that run from a copy, such
-as the backup client and the secret door, read the record each time.
+realm off a box: a kept snapshot first (`retire-<realm>`), then its units, its sudo rule and its sites, with the
+website pull turned off, and the record last. Its folder stays, for a restore on another box. Each realm has its
+own folder (`/srv/dfo/<realm>`), units (`dfo-<realm>-*`), configs (`wrangler.<realm>.toml`) and served folders. The
+scripts that run from a copy, such as the backup client and the secret door, read the record each time.
 
-**Each realm's names** are in `realms.mjs`, the one table of them. The beta's are `beta.daggerfalljs.dev`,
-`beta-accounts`, `beta-relay`, `beta-gs` and `staff.beta`. Live's are `daggerfalljs.dev`, `accounts`, `relay`, `gs` and
-`staff`, and `www.daggerfalljs.dev` sends a browser on to the page with the path it asked. Each box's watch probes
-both realms' public names, wherever DNS points them.
+**Each realm's names** are in `src/net/realmHosts.js`, the one table of them, which `realms.mjs` reads. The beta's are
+`beta.daggerfalljs.dev`, `beta-accounts`, `beta-relay`, `beta-gs` and `staff.beta`. Live's are `daggerfalljs.dev`,
+`accounts`, `relay`, `gs` and `staff`, and `www.daggerfalljs.dev` sends a browser on to the page with the path it asked.
+Each box's watch probes both realms' public names, wherever DNS points them.
+
+**The page joins only its realms' servers.** It hands the relay and the game server the player's sign-in, so it joins
+the relay a link's `?server=` or the Relay setting names only where that is a realm's own relay or one on this machine
+(`isRealmServer`), and the main realm's relay otherwise (`src/scenes/realmHomeHost.js` `realmRelayOf`). A `?gs=` is held
+to the realms' game servers the same way. A realm's own server is joined only over `wss:`.
 
 **On one box** the account service runs beside the relay under `run.mjs`, and no line is made. The laws the service
 reads (`HANDOVER`, `LOST_SPOILS`, `STAFF_METRICS`) go into its file on the box too. The stack's Caddyfile gathers
@@ -114,7 +155,10 @@ counts players alone.
 a worktree with its own packages, and serves it, so the services' checkout is never touched. It keeps the served page
 instead when no file a page is built from changed since that page was built (`realm_page_after` in `realm.sh`). The
 commit the served page was built from is recorded in `$REALM_DIR/running/page`. Delete it to have the next deploy
-build the page again.
+build the page again. The build names each file under `/assets/` by its content, so the page tells a browser to keep
+those a year and never ask again (`Cache-Control: immutable`). Only a file that is there is kept that way. The page
+itself and every other file get no such word. Each build writes the patch notes beside the game's page
+(`scripts/patchNotesFeed.mjs`, `10-UI/Changelog-Window.md`).
 
 **The staff site.** `realm-page.sh` serves the staff page at the root of its own site (`STAFF_SITE`), with the
 build's `/assets/` and nothing else. Its `/staff/` and the game's `/staff/` send a browser to that root. Every answer
@@ -316,6 +360,14 @@ at its start. A relay process whose homes are on with no judge to ask does not s
 (`relayConfig.mjs` `startRefusal`) writes nothing and exits 1 unless `GS_JUDGE_KEY` is set with `RELAY_JUDGE`,
 `--judge` or `GS_JUDGE_URL`, and the journal says which is missing. The homes' switch itself needs no judge.
 
+**The account service's judge.** Where the account service runs on the box, `realm-stack.sh` writes its copy of
+`GS_JUDGE_KEY` into `account.env` from the relay's on every run, and names the judge's address in
+`ACCOUNT_JUDGE_URL`. `infra/accounts/run.mjs` binds `JUDGE` to that address, as it binds the settings door, and so
+does the plain-Node host (`infra/accounts/node/host.mjs`) when the setting names one. At each
+harvest the service asks the judge what ground the node's pixel or dungeon stands on (`server-account/src/pixelGround.js`).
+An account service across the line (`VAULT_AT`) has no judge bound: there every harvest is worked at its ground's least
+worth, and every dungeon vein counts as unconfirmed.
+
 **The deploy's check.** Before it stops any unit, `realm-stack.sh` checks the relay it will start
 (`infra/realm/relayPreflight.mjs`): with the homes on and no judge key or no judge to ask, it stops there and names what
 is missing, never a value.
@@ -364,6 +416,15 @@ writes the secret into the file and restarts the account service. The workflow f
 variables `BETA_BOX_HOST` and `BETA_BOX_HOST_KEY`, and logs in with the secret `BETA_DOOR_SSH_KEY`. Run it after the
 application's ID reaches the box, since a secret beside another application's ID refuses every sign-in too. The
 command reads `NAME=value` lines, and a bare line is this secret. One line it cannot take changes nothing.
+
+**The name lists.** Each role and title list (every `*_HANDLES`, `DISCORD_MODERATORS` and `OWNER_KEYS`) is a var
+that `server-account/wrangler.toml` keeps blank, since the repository is public. The names live in the repository's
+secret `HANDLE_LISTS`, one `NAME=value` line each. A line that starts with `#` is a note. The account service reads
+`secrets/account.env` over its config, so a list there wins. `live-secrets` sends every list to live.
+`beta-discord-secret` sends them too, and the beta's door keeps only `BETA_TITLE_LISTS` (`realmConfigs.mjs`) and
+skips the rest. A list holds letters, digits and `._,:+/=-`, since the file cannot hold a space, quote, `#` or `$`.
+An empty line clears a list. GitHub never shows a secret again, so keep a copy of the lines. To change a list,
+replace the whole secret and run the workflow.
 
 **The staff page's settings door.** While the account service runs on the box, `realm-stack.sh` also runs
 `dfo-<realm>-settings` (`infra/realm/settingsDoor.mjs`) as dfo on `127.0.0.1:8792`. The account service reaches it
@@ -773,6 +834,27 @@ shop sells, a made number past its spinner and an edit of an entry the book lack
 past the record, health past the count, cuts, deaths and would-be deaths, flags and fixes, and the leave line's other
 counts. Bots (`LoadBot`, `GsBot`) stand apart from testers, and `--json` keeps it all. The journal names no grant by
 character, and a malformed frame's close writes no line.
+
+### Play tests
+
+`tools/playFleet.mjs` plays bots as players do, through the account service, the relay and the game server. Each bot
+plays a persona's goals, and a share of the bots are cheaters who try one cheat at a time. `--local` stands the three
+services in a temporary folder with the beta's settings, the account service bound to the game server's judge as on a
+box. The run's file is judged at its end: honest refusals, cheats that got through, failed expectations, errors and
+timings.
+
+The gatherer registers its account, since a guest has no professions. It travels to a place in the Bay or past it,
+hears its home's roll of the pixel it stands in, and works that roll's nodes on the home's voucher. Each harvest must
+yield the material the page stood. Its cheats harvest with no voucher, a forged one, another pixel's, another half
+hour's, and a node of the day's. `--spawns` sets the local stack's `GATHER_SPAWNS` (the beta's `on` by default), and
+`--only` names the cheats a cheater tries:
+
+```sh
+node tools/playFleet.mjs --local --bots 8 --minutes 6 --cheats 0.5 --personas gatherer --spawns measure \
+  --only roll-no-voucher,roll-voucher-forged,roll-voucher-elsewhere,roll-later-half-hour,day-node
+```
+
+The beta signs players in through Discord alone, so these bots cannot play there.
 
 ## Open
 

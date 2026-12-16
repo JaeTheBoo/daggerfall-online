@@ -41,8 +41,6 @@ const _installer = createClipInstaller(SCAPE_SFX_FILES, { urlOf: scapeSfxUrl });
 /** Register every clip: asked every frame the soundscape is heard; answers the pass in flight, or the last one's count.
  *  A clip that will not load is silence, never a stopped voyage. @param {any} audio */
 export const installSoundscapeSounds = (audio) => _installer.install(audio);
-/** Whether a clip stands on the bus. */
-export const soundscapeSoundReady = (/** @type {string} */ key) => _installer.has(key);
 /** Test seam. */
 export function _resetSoundscapeSounds() {
   _installer._reset();

@@ -5,6 +5,7 @@
 import { calculateCastCost, castSchool } from '../../src/systems/spellcost.js';
 import { applySpell, isSpellReflectionEffect, isComprehendLanguages, rollDuration, chanceValue } from '../../src/systems/effects.js';
 import { isCreateItem, isIdentifyEffect } from '../../src/systems/effects.js';
+import { identifyRefund } from '../../src/systems/spell/identifyRefund.js';
 import { tellSpellLanded, schoolMult } from '../../src/systems/spell/spellPower.js';
 import { dice100 } from '../../src/combat/formulas.js';
 import { near } from '../../src/systems/loot/lootPowers.js';
@@ -74,6 +75,8 @@ const foeSpellOutcome = (word = 0) => ({
 export const SPELL_MEMORY_MS = REFLECT_WINDOW_MS;
 /** The most characters' spell state a room keeps; past it the least lately heard goes first. */
 export const SPELL_MEMORY_MOST = 256;
+/** How long an Identify's passes or a Create Item's piece stay owed after the cast or the last pass: a window's life. */
+export const SPELL_OWED_MS = 10 * 60_000;
 /** The releases of gifts kept per seat for a `gift` frame to name. */
 const GIFTS_KEPT = 8;
 /** How long a release waits for its `gift` frame: a missile's whole flight, and a frame's lag. */
@@ -222,11 +225,15 @@ export class RoomSpells {
     return s;
   }
 
-  /** The characters not heard of for SPELL_MEMORY_MS whose judged reflection ended let go, and the least lately heard past SPELL_MEMORY_MOST. */
+  /**
+   * The characters not heard of for SPELL_MEMORY_MS whose judged reflection ended and who are owed nothing let go, and
+   * the least lately heard past SPELL_MEMORY_MOST. A caster browsing a window is quiet, so what it owes outlasts that.
+   */
   _forget(nowMs) {
     for (const [key, s] of this.seats) {
       const live = nowMs < s.mirror.until || nowMs < s.mateMirror.until || nowMs < s.tongue.until || nowMs < s.mateTongue.until;
-      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || live)) break;
+      const owed = (s.idfy != null || s.conj?.length > 0) && nowMs - s.owedMs <= SPELL_OWED_MS;
+      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || live || owed)) break;
       this.seats.delete(key);
     }
   }
@@ -300,6 +307,8 @@ export class RoomSpells {
     token.n = cast.n;
     told.c = token.cost;
     s.cast++;
+    // the Identify window is shut before its caster can cast again, so the passes it was held for end here
+    s.idfy = null;
     tallyCast(seat, spell, nowMs, s.worn === worn);
     const level = castingLevel(seat.sheet);
     if (cast.a) return { landed: this._ally(seat, spell, level, cast.a, nowMs) ? 1 : 0 };
@@ -309,7 +318,7 @@ export class RoomSpells {
     if (spell.rangeType === 0) {
       this.room.vitals.healCast(seat, spell, level, seat, nowMs, !!how.ahead);
       this.magic?.selfCast(seat, spell, level, nowMs);
-      return this._self(seat, s, spell, level, nowMs);
+      return this._self(seat, s, spell, level, nowMs, !item);
     }
     if (spell.rangeType === 1 && cast.o) return { landed: 0 };
     if (spell.rangeType === 1) {
@@ -337,14 +346,17 @@ export class RoomSpells {
   /**
    * A seat's self cast, which its client lands. A Spell Reflection in it is judged as the client's landing keeps one
    * (effects.js renewRounds): onto a live one of the seat's own, judged here or saved on its record, it renews the
-   * rounds and the chance stands; else it holds the chance the cast froze, for the cast's rounds.
+   * rounds and the chance stands; else it holds the chance the cast froze, for the cast's rounds. `paid` is whether
+   * the cast was paid in magicka.
    */
-  _self(seat, s, spell, level, nowMs) {
+  _self(seat, s, spell, level, nowMs, paid = true) {
     for (const e of spell.effects ?? []) {
       // a Create Item the server saw land is one piece its seat may pick, for the rounds its page's picker reads
       if (e && isCreateItem(e)) (s.conj ??= []).push(Math.max(0, rollDuration(e, level) - 1));
-      // and an Identify one pass over the pieces its page stages, at the chance the cast froze
-      if (e && isIdentifyEffect(e)) (s.idfy ??= []).push(chanceValue(e, level));
+      // and an Identify holds its window's passes at the chance the cast froze, each at the price the window charges:
+      // the cast's magicka paid the first (Identify.cs IdentifySpellCost)
+      if (e && isIdentifyEffect(e)) s.idfy = { chance: chanceValue(e, level), cost: identifyRefund(spell, e, seat.sheet, { online: true }), paid };
+      if (e && (isCreateItem(e) || isIdentifyEffect(e))) s.owedMs = nowMs;
       if (e && isComprehendLanguages(e)) this._tongue(seat, s, e, level, nowMs);
       if (!e || !isSpellReflectionEffect(e)) continue;
       const rounds = rollDuration(e, level);
@@ -363,10 +375,22 @@ export class RoomSpells {
     return conj?.length ? conj.shift() : null;
   }
 
-  /** One Identify the seat cast and has not used yet (`_self`), taken: its chance, or null for none. @param {any} seat */
-  identifyTaken(seat) {
-    const idfy = this.seats.get(casterKeyOf(seat))?.idfy;
-    return idfy?.length ? idfy.shift() : null;
+  /**
+   * One pass of the Identify the seat holds (`_self`): its chance, or why it has none. Each pass after the one the
+   * cast paid for costs the window's price off the seat's magicka count, refused where the count cannot pay it.
+   * @param {any} seat @returns {{ chance: number } | { refused: string }}
+   */
+  identifyTaken(seat, nowMs = this.room.nowMs) {
+    const s = this.seats.get(casterKeyOf(seat));
+    const held = s?.idfy;
+    if (!held) return { refused: 'no Identify cast' };
+    if (!held.paid) {
+      if (!this.room.vitals.affords(seat, 'm', held.cost, nowMs)) return { refused: 'no magicka' };
+      this.room.vitals.spent(seat, 'm', held.cost, nowMs);
+    }
+    held.paid = false;
+    s.owedMs = nowMs;
+    return { chance: held.chance };
   }
 
   /**

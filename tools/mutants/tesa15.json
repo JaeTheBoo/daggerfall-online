@@ -164,8 +164,8 @@
   {
     "name": "TESA15-the-host-keeps-none",
     "file": "src/scenes/tamrielRoadsHost.js",
-    "old": "        addPastBayPlaces(places ?? []);",
-    "new": "        void places;",
+    "old": "      addPastBayPlaces(places ?? []);",
+    "new": "      void places;",
     "tests": [
       "test/tesa15_mapfidelity.test.js",
       "test/tesa14_roads.test.js"

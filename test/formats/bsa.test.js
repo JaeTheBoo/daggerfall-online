@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { BsaFile, DIRECTORY_TYPES } from '../../src/formats/bsaFile.js';
+import { buildNameBsa, buildNumberBsa } from '../bsaFakes.mjs';
 
 // Real-data tests run only when ARENA2_PATH points at the original game data
 // (freeware, never committed - see .gitignore and Port-Doctrine.md).
@@ -29,44 +30,6 @@ function assertStructuralClosure(bsa, byteLength) {
 // ---------------------------------------------------------------------------
 // Synthetic archives - exercise parsing logic with no game data (CI-safe).
 // ---------------------------------------------------------------------------
-
-function buildNameBsa(records) {
-  const dataSize = records.reduce((n, r) => n + r.bytes.length, 0);
-  const out = new Uint8Array(4 + dataSize + 18 * records.length);
-  const view = new DataView(out.buffer);
-  view.setInt16(0, records.length, true);
-  view.setUint16(2, DIRECTORY_TYPES.NameRecord, true);
-  let pos = 4;
-  for (const r of records) {
-    out.set(r.bytes, pos);
-    pos += r.bytes.length;
-  }
-  for (const r of records) {
-    for (let i = 0; i < r.name.length; i++) out[pos + i] = r.name.charCodeAt(i);
-    view.setInt32(pos + 14, r.bytes.length, true);
-    pos += 18;
-  }
-  return out;
-}
-
-function buildNumberBsa(records) {
-  const dataSize = records.reduce((n, r) => n + r.bytes.length, 0);
-  const out = new Uint8Array(4 + dataSize + 8 * records.length);
-  const view = new DataView(out.buffer);
-  view.setInt16(0, records.length, true);
-  view.setUint16(2, DIRECTORY_TYPES.NumberRecord, true);
-  let pos = 4;
-  for (const r of records) {
-    out.set(r.bytes, pos);
-    pos += r.bytes.length;
-  }
-  for (const r of records) {
-    view.setUint32(pos, r.id, true);
-    view.setInt32(pos + 4, r.bytes.length, true);
-    pos += 8;
-  }
-  return out;
-}
 
 test('bsa: synthetic name-record archive round-trips', () => {
   const a = new Uint8Array([1, 2, 3]);

@@ -37,7 +37,7 @@ async function stood() {
   };
   const player = async (handle, save = null) => {
     const who = await S.seated(handle, { save });
-    const tok = async () => (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.token;
+    const tok = async () => (await S.call('/v1/auth/token', { character: who.character, home: true }, who.secret)).body.token;
     return { ...who, tok };
   };
   const row = (id) => S.env.DB._raw.prepare('SELECT seq, lease, lease_epoch, judged_seq FROM realm_characters WHERE id = ?').get(id);

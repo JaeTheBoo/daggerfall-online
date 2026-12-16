@@ -11,7 +11,7 @@ const answer = { ok: true, data: {
 const operations = {
   smelt: (b) => b.smelt('ingot:iron', 1), stock: (b) => b.stock('ingot:iron', 1),
   deliver: (b) => b.deliver('court-writ', 1), spec: (b) => b.choose('smithing', 25, 'smith'),
-  writs: (b) => b.writs(1), pixels: (b) => b.askPixels([[1, 1]]), dungeon: (b) => b.askDungeon(1),
+  writs: (b) => b.writs(1), dungeon: (b) => b.askDungeon(1),
 };
 
 for (const [operation, run] of Object.entries(operations)) {

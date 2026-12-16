@@ -30,12 +30,6 @@ export const POI_GIZMO_PX = 110;
 export const POI_GIZMO_PICK_PX = 9;
 /** The snaps a builder starts with: a quarter metre, fifteen degrees, a tenth of the size. */
 export const POI_SNAP_DEFAULT = Object.freeze({ move: 0.25, turn: 15, size: 0.1 });
-/** The handles of each mode. */
-export const GIZMO_HANDLES = Object.freeze({
-  move: Object.freeze(['x', 'y', 'z', 'xy', 'yz', 'xz', 'view']),
-  turn: Object.freeze(['x', 'y', 'z', 'view']),
-  size: Object.freeze(['x', 'y', 'z', 'all']),
-});
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

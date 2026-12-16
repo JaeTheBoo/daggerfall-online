@@ -114,6 +114,10 @@ export const PREF_DEFAULTS = Object.freeze({
   // so a player who never does sees no new tab.
   chatTrade: false,
   chatLfg: false,
+  // The chat's tabs the player made, each a name and the kinds of line it shows (net/chatViews.js), and the one in
+  // front. Null is never set: the one Global tab.
+  chatTabs: null,
+  chatTabActive: '',
   // STAFF-CHAT-RED (2026-10-23): the voice an
   // Admin's chat lines go out in - 'me' (as themselves) or 'red' (each as /red would say it, net/chatVoice.js) - kept
   chatAs: 'me',

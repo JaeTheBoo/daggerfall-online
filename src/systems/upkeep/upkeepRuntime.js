@@ -23,7 +23,7 @@
 // A horse's breath is kept here, by its seed (no field: a gallop's breath is not a thing to save), and comes back whole
 // over any span of the clock skipped (steedCare.js SKIP_MINUTES - a rest, a wait, a journey, a load).
 
-import { activeHorseItem, birthHorses, isHorseItem, describeHorseLook, horseLookOf } from '../horse/horseCoats.js';
+import { activeHorseItem, birthHorses, describeHorseLook, horseLookOf } from '../horse/horseCoats.js';
 import { activeWagonItem, wagonHorsesOf, wagonKindOf } from '../wagon/wagonKinds.js';
 import {
   steedStats,
@@ -722,9 +722,3 @@ export function registerUpkeepUses(upkeep, { reach, pass, horseCare, wagonUpkeep
     ),
   );
 }
-
-/** Whether a pack's horses are all born and known to the law (a test's and a host's read). */
-export const horsesBorn = (items) =>
-  Array.isArray(items)
-    ? items.filter(isHorseItem).every((h) => Number.isInteger(h.horseSeed) && h.horseSeed > 0)
-    : true;

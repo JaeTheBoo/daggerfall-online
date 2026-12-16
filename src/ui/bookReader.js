@@ -108,7 +108,6 @@ export async function preloadBookArt(deps) {
     console.warn('[book] BOOK00I0.IMG unavailable; the text fallback stands in');
   }
 }
-export const bookArtLoaded = () => !!_art;
 
 // ROAD-D D10: the five FNT faces FontPrefix can name. Each is loaded
 // in its OWN guard, the chargenArt.js:"...c, player: new".."cels = [];" shape - a missing FNT costs

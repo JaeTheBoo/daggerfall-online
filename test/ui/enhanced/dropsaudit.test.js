@@ -70,8 +70,8 @@ test('CAMP-CULL and CAMP-CAP: a camp member outlives the 100-150 m band it stand
   assert.ok(ENCOUNTER_CULL_DISTANCE < MAX_CAMP_SPAWN_DISTANCE, 'the finding: the encounter cull alone took most of the band');
   const foes = rd('src/scenes/exteriorFoes.js');
   assert.match(foes, /const _cullAt = f\.campId != null \? CAMP_CULL_DISTANCE : ENCOUNTER_CULL_DISTANCE;\n\s*if \(!f\.placed && !f\.managed && !f\.refugee && _playerDist > _cullAt && /);   // DW-E4: a spawner-managed foe is exempt too; PIN MOVED (AUDIT WORLD-EVENTS L4-2): and a raid's refugee
-  // PVPDUNGEONS: the room is the pool's cap - MAX_ACTIVE_ENCOUNTER_FOES, four times it (WILD_PACK_MULT) in the open zone
-  assert.match(foes, /export const encounterCap = \(\) => \(wildHere\(\) \? MAX_ACTIVE_ENCOUNTER_FOES \* WILD_PACK_MULT : MAX_ACTIVE_ENCOUNTER_FOES\);/);
+  // the room is the pool's cap - MAX_ACTIVE_ENCOUNTER_FOES, four times it (WILD_PACK_MULT) on a tiered ground
+  assert.match(foes, /export const encounterCap = \(\) => \(tierRing\(\) > 0 \? MAX_ACTIVE_ENCOUNTER_FOES \* WILD_PACK_MULT : MAX_ACTIVE_ENCOUNTER_FOES\);/);
   assert.match(foes, /const encounterRoom = \(\) => encounterCap\(\) - activeCount\(\) - spawning\.filter\(\(s\) => s\.capped\)\.length;\n\n\s*return \{ foes, spawnFoe, damageFoe, encounterRoom,/);
   assert.match(rd('src/scenes/world.js'), /let room = exteriorFoes\.encounterRoom\?\.\(\) \?\? Infinity;\n\s*for \(const h of chunkCampHits\) \{\n(?:\s*\/\/[^\n]*\n)*\s*const size = campMembers\(h\.mobileTypes\)\.length;\n\s*if \(size > room\) continue;\n\s*room -= size;\n\s*_standCampEncounter\(h, player\.feetAt\(\)\);/, 'the room is asked for the group as it will stand - grown by the party (PSCALE1)');
 });

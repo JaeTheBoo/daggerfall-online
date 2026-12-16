@@ -91,7 +91,7 @@ test('CI-TIMES THE PIECES: a file\'s own event is the one at nesting 0 named its
   assert.deepEqual(JSON.parse(readFileSync(p, 'utf8')), { 'c.test.js': 4 }, 'a broken record written afresh');
 });
 
-test('CI-TIMES THE MERGE OF A RUN: every record under the downloaded folder (one folder a shard\'s artifact) onto the root\'s tools/testTimes.json, written back sorted, and counted - timed by the records, kept from before, untimed (mutants: the folders unread; the base unread)', (t) => {
+test('CI-TIMES THE MERGE OF A RUN: every record under the downloaded folder (one folder a shard\'s artifact) onto the root\'s tools/testTimes.json, written back sorted, and counted - timed by the records, kept from before, untimed; a run whose shards kept no record (the download made no folder) leaves the times as they were, warns and passes (mutants: the folders unread; the base unread; the missing folder crashing the merge)', (t) => {
   const root = scratch(t), dl = join(root, 'dl');
   for (const d of ['test/sub', 'tools', 'dl/test-times-shard-1', 'dl/test-times-shard-2']) mkdirSync(join(root, d), { recursive: true });
   for (const f of ['test/a.test.js', 'test/sub/b.test.js', 'test/c.test.js', 'test/d.test.js']) writeFileSync(join(root, f), '');
@@ -102,6 +102,13 @@ test('CI-TIMES THE MERGE OF A RUN: every record under the downloaded folder (one
   assert.deepEqual(mergeDir(dl, root), { files: 4, recorded: 2, kept: 1, untimed: 1 });
   assert.equal(readFileSync(join(root, 'tools/testTimes.json'), 'utf8'),
     JSON.stringify({ 'test/a.test.js': 40, 'test/c.test.js': 30, 'test/sub/b.test.js': 20 }, null, 1) + '\n');
+
+  const timesBefore = read('tools/testTimes.json');
+  const missingFolder = join(scratch(t), 'no-records');
+  const merge = spawnSync(process.execPath, ['tools/testTimes.mjs', '--merge', missingFolder], { cwd: ROOT, encoding: 'utf8', env: ENV });
+  assert.equal(merge.status, 0, merge.stderr);
+  assert.match(merge.stdout, /^::warning::no shard kept its times/m);
+  assert.equal(read('tools/testTimes.json'), timesBefore, 'the times as they were');
 });
 
 test('CI-TIMES THE SHARD RECORDS: runTests hands a runner with a record the summary\'s reporter - on even where the summary is not - and the record\'s path, absolute, in its environment, and none without one; `node tools/testShards.mjs i/n --record <file>` runs its files into it, and asks for the file when none is given (mutants: the reporter off with the summary; the path relative; the record not handed on)', (t) => {
@@ -124,7 +131,7 @@ test('CI-TIMES THE SHARD RECORDS: runTests hands a runner with a record the summ
   assert.match(bare.stderr, /--record wants the file/);
 });
 
-test('CI-TIMES THE WORKFLOWS: `times` finds the newest saved times (a lookup, nothing downloaded); every shard needs it and restores THAT key exactly, failing on a miss, before it runs - so all eight split by the same times; each shard records and keeps its record; after a green run the PR\'s check and the deploy save the merge under a key the lookup finds, beside the result, never ahead of it (mutants: the shards by the newest each; a miss run on; no record; a failed upload failing the shard; the save out of the lookup\'s reach; the check waiting on the save)', () => {
+test('CI-TIMES THE WORKFLOWS: `times` finds the newest saved times (a lookup, nothing downloaded); every shard needs it and restores THAT key exactly, failing on a miss, before it runs - so all eight split by the same times; each shard records and keeps its record; after a green run the PR\'s check and the deploy save the merge under a key the lookup finds, beside the result, never ahead of it, and a refused copy of them never turns the save red (mutants: the shards by the newest each; a miss run on; no record; a failed upload failing the shard; the save out of the lookup\'s reach; the check waiting on the save; a refused copy failing the save)', () => {
   const v = read('.github/workflows/verify.yml'), tt = read('.github/workflows/test-times.yml');
   const c = read('.github/workflows/check.yml'), d = read('.github/workflows/deploy.yml');
   assert.match(v, /\n {4}outputs:\n {6}times:\n {8}description: [^\n]+\n {8}value: \$\{\{ jobs\.times\.outputs\.key \}\}\n/);
@@ -155,6 +162,7 @@ test('CI-TIMES THE WORKFLOWS: `times` finds the newest saved times (a lookup, no
   const save = /uses: actions\/cache\/save@v4\n {8}with:\n {10}path: ([^\n]+)\n {10}key: ([^\n]+)\n/.exec(tt);
   assert.equal(save?.[1], 'tools/testTimes.json');
   assert.equal(save?.[2], 'test-times-${{ github.run_id }}-${{ github.run_attempt }}');
+  assert.match(tt, /- name: Keep them\n {8}uses: actions\/upload-artifact@v4\n {8}continue-on-error: true[^\n]*\n/, 'the copy, never the verdict');
   assert.ok(save[2].startsWith('test-times-'), 'the lookup\'s prefix finds it');
   for (const w of [v, tt]) for (const m of w.matchAll(/uses: actions\/cache\/(?:restore|save)@v4\n {8}with:\n {10}path: (\S+)\n/g)) assert.equal(m[1], 'tools/testTimes.json', 'one path - a cache is found only by the path it was saved with');
 

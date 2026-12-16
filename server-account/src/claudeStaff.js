@@ -15,14 +15,12 @@ import { reactionSummary, REACT_PATTERN } from './staffReactions.js';
 import { powerList, discordAdmin } from './titles.js';
 import { PLAY_GRACE_S } from '../../src/net/playClock.js';
 
-export const CLAUDE_KINDS = Object.freeze(['report', 'bot-ring', 'net', 'monster', 'dupe', 'gains', 'hold', 'reactions']);
 /** The acts a suggestion may name, each an existing staff door; the panel runs it, never this module. */
 export const CLAUDE_ACTS = Object.freeze({
   mute: '/v1/staff/mute',
   hold: '/v1/staff/trade-hold',
   watch: '/v1/staff/watch/add',
 });
-export const CLAUDE_SWITCH_DEFAULT = 'off';
 export const CLAUDE_MODEL_DEFAULT = 'claude-sonnet-5-5';
 export const CLAUDE_DAILY_DEFAULT = 200;
 export const CLAUDE_QUIET_MIN_DEFAULT = 50;

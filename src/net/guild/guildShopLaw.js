@@ -8,8 +8,6 @@
 
 /** Who pays for a ware: the buyer's own silver, or the guild's silver treasury. */
 export const GUILD_SHOP_PAYERS = Object.freeze(['account', 'guild']);
-/** The shop's sections, in the window's order. */
-export const GUILD_SHOP_KINDS = Object.freeze(['armory', 'icon', 'sails', 'furniture']);
 
 /** @typedef {Readonly<{ key: string, kind: string, payer: string, price: number, bit?: number, max?: number, model?: number }>} GuildWare */
 /** @returns {GuildWare} */

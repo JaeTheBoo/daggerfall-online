@@ -15,7 +15,6 @@ import {
 } from '../../systems/chargen.js';
 import { HEARTH_MAX } from '../../systems/legacy/legacyLaw.js';
 import { keptListsOf } from '../../systems/skillSwapKept.js';
-import { HELD_RAISE_MINUTES } from './heldClock.js';
 import { PACED, newPractice, practiceClaim } from './practicePace.js';
 import { LOAN_AMNESTY } from './realmGoldLaw.js';
 import { deedsOfHouses } from '../homeLaw.js';
@@ -134,6 +133,9 @@ function hearthsOf(heir) {
   });
 }
 
+/** The most game minutes a first save may stand past creation's stamps on the skill check and a session: six hours. */
+const BIRTH_CLOCK_MINUTES = 360;
+
 /**
  * Why a newborn's skills are none creation makes, or null. A skill outside the class rolls 3 to 6, and a class skill
  * its group's floor plus up to 3, with the group's pool of 6 on any of its skills ('skills'). An heir (`heir`) may
@@ -155,9 +157,9 @@ export function birthSkillsRefusal(save, { heir = null } = {}) {
   const now = save.classicMinutes;
   const since = (/** @type {unknown} */ at) => (Number.isFinite(at) && Number.isFinite(now) ? now - Number(at) : NaN);
   const checked = since(save.lastSkillCheckTime);
-  if (!(checked >= 0 && checked <= HELD_RAISE_MINUTES)) return 'clock';
+  if (!(checked >= 0 && checked <= BIRTH_CLOCK_MINUTES)) return 'clock';
   const trained = save.timeOfLastSkillTraining == null ? 0 : since(save.timeOfLastSkillTraining);
-  if (!(trained >= 0 && trained <= HELD_RAISE_MINUTES)) return 'clock';
+  if (!(trained >= 0 && trained <= BIRTH_CLOCK_MINUTES)) return 'clock';
   if (!absent(save.skillProgress)) return 'progress';
   return usesRefusal(save.skillUses, checked);
 }

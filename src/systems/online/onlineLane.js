@@ -219,6 +219,8 @@ export const ONLINE_PLAYERS_OWN_PREFS = [
   'chatPingSound', // CHAT-COLOURS, PING1: how THIS player's chat is coloured and whether a ping chimes - a screen and an ear, nothing the room agrees on
   'chatTrade',
   'chatLfg', // CHAT-TRADE: whether THIS player listens to the Trade and LFG channels - their tabs, nothing the room agrees on
+  'chatTabs',
+  'chatTabActive', // the chat tabs THIS player made and the one in front - what this screen shows, nothing the room agrees on
   'standingAll', // EVERY-STANDING: whether THIS player's Standing page lists every faction's number - a page they read, nothing the room agrees on
   'shopHidden', // SHOP-HIDE: whether THIS player's pause screen draws the shop's gem - the device's own choice, nothing the room agrees on
   'reducedMotion', // EG-G1: whether THIS player's HUD stands still (ui/eliteGates/egAccess.js) - an accessibility choice, nothing the room agrees on
@@ -407,19 +409,6 @@ export const ONLINE_ROOM_MOD_KEYS = Object.freeze({
     'FastTravelCostScaling.FastTravelCostScaleFactor': 1,
     'FastTravelCostScaling.ShipTravelCostScaleFactor': 1,
   }),
-  // IT1 (2026-10-04, the owner, on instant travel online "as an option but with a cost", then "let this be the next mod
-  // we integrate 1:1" - and the choice put to them, "a driver's trip is Daggerfall's fast travel online ... the map's own
-  // trips stay walked"): IMMERSIVE TRAVEL. Its switch is the room's for the floor's reason: it stands a carriage, two
-  // horses and a driver at every city gate (its four gate blocks, laid onto Beautiful Cities' as well), collidable
-  // models a player without them would walk through. And DisableNormalTravel is the room's, OFF - the port's shipped
-  // default (IT1's recorded departure: the mod ships it on) - so online the travel map's trips stay Travel Options'
-  // walked journeys and a driver's fare is fast travel over land (a port's ship passage, TRAVEL-ONLINE item 9, the other
-  // fast travel online - AUDIT IT1 W5); on, the map would refuse every trip to a place.
-  // The fares and the driver's rules are the room's too, whole (ONLINE_WHOLE_MODS below).
-  'immersive-travel': Object.freeze({
-    Enabled: true,
-    'General.DisableNormalTravel': false,
-  }),
   // DW-A to DW-D (2026-09-25): the fourth floor, and more than a floor. Iliac
   // Puddle No More carves the sea out from under the terrain - the switch
   // and the depth decide where the seafloor stands, so two players who
@@ -580,16 +569,6 @@ export const ONLINE_WHOLE_MODS = Object.freeze({
   'roleplay-realism-items': Object.freeze([]),
   'roleplay-realism': Object.freeze(['variantNpcs', 'variantResidents']), // who stands behind a counter and in a house: looks
   'oblivion-remaster-leveling': Object.freeze(['Enabled']), // which leveling a character uses stays its own; the dials are the room's
-  // IT1: a driver's fare is the price of fast travel over land online - a fee of 0, a dungeon on his list or the region
-  // lock off would be a free or a wider teleport a dial away, so every rule is the room's at the mod's own value. Only
-  // the map's looks stay the player's: the dots' sizes, the roads drawn on the page, a captain's map showing docks alone.
-  'immersive-travel': Object.freeze([
-    'General.ClearerMapDots',
-    'General.DrawRoads',
-    'General.DrawTracks',
-    'ShipTravel.ShowLargerDocks',
-    'ShipTravel.ShowOnlyDocks',
-  ]),
 });
 
 /** The forced value of a mod's switch on an online page, else undefined -

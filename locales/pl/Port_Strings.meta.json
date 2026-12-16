@@ -1370,8 +1370,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.frozen": {
-  "en": "22dc4be9156c",
-  "tr": "35f5b0b5f956",
+  "en": "c1bcfc6362a5",
+  "tr": "cf24f4d46559",
   "by": "claude-in-session"
  },
  "account.refusal.grace": {
@@ -2475,8 +2475,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.profDeepCap": {
-  "en": "dbae577597f7",
-  "tr": "7c3a73e71186",
+  "en": "9b86c7d7945f",
+  "tr": "23e132addee4",
   "by": "claude-in-session"
  },
  "account.refusal.profDye": {
@@ -2604,6 +2604,11 @@
   "tr": "2c75055c0b72",
   "by": "claude-in-session"
  },
+ "account.refusal.profSpawn": {
+  "en": "197ce18bdcaf",
+  "tr": "d37a0a9f27d7",
+  "by": "claude-in-session"
+ },
  "account.refusal.profSpec": {
   "en": "913b51782fbf",
   "tr": "2d9d94a1767f",
@@ -2637,6 +2642,11 @@
  "account.refusal.profTransmuter": {
   "en": "823eaf686441",
   "tr": "b340f23a85cc",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profVouch": {
+  "en": "295ef5864f48",
+  "tr": "549b5afc58b3",
   "by": "claude-in-session"
  },
  "account.refusal.protected": {
@@ -2925,8 +2935,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.storesGold": {
-  "en": "89ca7b1f088a",
-  "tr": "150a0d16445c",
+  "en": "f0fb6bcf6ea7",
+  "tr": "7cf4c72a18bd",
   "by": "claude-in-session"
  },
  "account.refusal.storesShort": {
@@ -4124,6 +4134,11 @@
   "tr": "3628a38832f9",
   "by": "claude-in-session"
  },
+ "combat.fistsForbidden": {
+  "en": "5476baad6ecf",
+  "tr": "f9f94d2c9a1d",
+  "by": "claude-in-session"
+ },
  "combat.leadLeftHand": {
   "en": "9a84e174d1b8",
   "tr": "4b808c0211f8",
@@ -5009,6 +5024,11 @@
   "tr": "b526e8b70968",
   "by": "claude-in-session"
  },
+ "eliteFoes.deathWard": {
+  "en": "4dc5bb123542",
+  "tr": "1ac011cd52fb",
+  "by": "claude-in-session"
+ },
  "enchant.gildedName": {
   "en": "7112548c12b9",
   "tr": "1fc007a6016f",
@@ -5597,11 +5617,6 @@
  "features.mod.foraging.effect": {
   "en": "a0053686bad9",
   "tr": "5fd3b8ad602b",
-  "by": "claude-in-session"
- },
- "features.mod.immersiveTravel.effect": {
-  "en": "1fc4114ff917",
-  "tr": "23a921c7666e",
   "by": "claude-in-session"
  },
  "features.mod.meanerMonsters.effect": {
@@ -7870,8 +7885,8 @@
   "by": "claude-in-session"
  },
  "menu.chat.coloursNote": {
-  "en": "65d4ea473b02",
-  "tr": "19e7195c4111",
+  "en": "2e83246473f8",
+  "tr": "7bdf8490b88e",
   "by": "claude-in-session"
  },
  "menu.chat.lang": {
@@ -7880,8 +7895,8 @@
   "by": "claude-in-session"
  },
  "menu.chat.langNote": {
-  "en": "92b570473ec2",
-  "tr": "223ddb357a74",
+  "en": "1e6f2c3d733b",
+  "tr": "7f19fe295019",
   "by": "claude-in-session"
  },
  "menu.chat.lfg": {
@@ -7890,8 +7905,8 @@
   "by": "claude-in-session"
  },
  "menu.chat.lfgNote": {
-  "en": "7e416b08ce54",
-  "tr": "a8d53383f44f",
+  "en": "a5ed47d1b831",
+  "tr": "0442d8d69086",
   "by": "claude-in-session"
  },
  "menu.chat.ping": {
@@ -7915,8 +7930,8 @@
   "by": "claude-in-session"
  },
  "menu.chat.tradeNote": {
-  "en": "83a83696941c",
-  "tr": "399c8651de75",
+  "en": "3fbf54c68266",
+  "tr": "83799a9bc1f4",
   "by": "claude-in-session"
  },
  "menu.classic.status.classicSaves": {
@@ -8729,11 +8744,6 @@
   "tr": "f7121af49cbc",
   "by": "claude-in-session"
  },
- "menu.online.carriageNote": {
-  "en": "de5ea4a219d2",
-  "tr": "f6bbd6147c7c",
-  "by": "claude-in-session"
- },
  "menu.online.closed": {
   "en": "371953f523ec",
   "tr": "bc8573e3326d",
@@ -8765,8 +8775,8 @@
   "by": "claude-in-session"
  },
  "menu.online.modsNote": {
-  "en": "c94c6f3265c3",
-  "tr": "8fce42b4ac90",
+  "en": "26c172029105",
+  "tr": "bb4c22fe7e9e",
   "by": "claude-in-session"
  },
  "menu.online.needsAccount": {
@@ -9689,6 +9699,16 @@
   "tr": "d455752c3d3e",
   "by": "claude-in-session"
  },
+ "menu.settings.nothingChanged": {
+  "en": "210d6ade28ee",
+  "tr": "4f6a166c33c7",
+  "by": "claude-in-session"
+ },
+ "menu.settings.nothingHere": {
+  "en": "76216f7884fd",
+  "tr": "95a798b0be0a",
+  "by": "claude-in-session"
+ },
  "menu.settings.preset.custom": {
   "en": "081ae3fdc403",
   "tr": "ce9643d38107",
@@ -9767,6 +9787,11 @@
  "menu.settings.restoreYes": {
   "en": "3cbe6d6b9a8d",
   "tr": "2856b7321119",
+  "by": "claude-in-session"
+ },
+ "menu.settings.search": {
+  "en": "9a6f37a7bf9c",
+  "tr": "60593050ad7f",
   "by": "claude-in-session"
  },
  "menu.settings.storedBlurb": {
@@ -12789,24 +12814,19 @@
   "tr": "e52eade066c5",
   "by": "claude-in-session"
  },
- "net.chat.channels": {
-  "en": "18e03e2a37ba",
-  "tr": "7d19c4435b42",
-  "by": "claude-in-session"
- },
- "net.chat.channelsTitle": {
-  "en": "52f21e7581b0",
-  "tr": "67e078a25f26",
-  "by": "claude-in-session"
- },
  "net.chat.copy": {
   "en": "af74f7c5362a",
   "tr": "9d76c3d08f65",
   "by": "claude-in-session"
  },
+ "net.chat.global": {
+  "en": "5f1184f7df96",
+  "tr": "af089cc56c93",
+  "by": "claude-in-session"
+ },
  "net.chat.joinHelp": {
-  "en": "be3e9bf84edb",
-  "tr": "e11919e744a2",
+  "en": "c5e898bb4413",
+  "tr": "d68028857ff9",
   "by": "claude-in-session"
  },
  "net.chat.joined": {
@@ -12817,6 +12837,61 @@
  "net.chat.joinedSay": {
   "en": "23ad4fca8b56",
   "tr": "90871b492dfc",
+  "by": "claude-in-session"
+ },
+ "net.chat.kind.guild": {
+  "en": "54241a3d0070",
+  "tr": "ef6efb892f07",
+  "by": "claude-in-session"
+ },
+ "net.chat.kind.lang": {
+  "en": "89b86ab0e66f",
+  "tr": "d86a603bac8a",
+  "by": "claude-in-session"
+ },
+ "net.chat.kind.lfg": {
+  "en": "a1abb7c1f05f",
+  "tr": "a1abb7c1f05f",
+  "by": "claude-in-session"
+ },
+ "net.chat.kind.local": {
+  "en": "dc99d54d9990",
+  "tr": "41c32a8dbb45",
+  "by": "claude-in-session"
+ },
+ "net.chat.kind.party": {
+  "en": "60b18fc8a85f",
+  "tr": "9238042a6793",
+  "by": "claude-in-session"
+ },
+ "net.chat.kind.pm": {
+  "en": "0ba0a9e78aab",
+  "tr": "aed3ee0e8f67",
+  "by": "claude-in-session"
+ },
+ "net.chat.kind.region": {
+  "en": "0f217179940c",
+  "tr": "0f217179940c",
+  "by": "claude-in-session"
+ },
+ "net.chat.kind.staff": {
+  "en": "a4730a22cf49",
+  "tr": "7171f8eab893",
+  "by": "claude-in-session"
+ },
+ "net.chat.kind.system": {
+  "en": "a307adbacdca",
+  "tr": "7d45dc4dcda5",
+  "by": "claude-in-session"
+ },
+ "net.chat.kind.trade": {
+  "en": "b0811e470d6b",
+  "tr": "9694a9aab610",
+  "by": "claude-in-session"
+ },
+ "net.chat.kind.world": {
+  "en": "70c07ec18ef8",
+  "tr": "43a34d6ffe8f",
   "by": "claude-in-session"
  },
  "net.chat.left": {
@@ -12834,14 +12909,69 @@
   "tr": "311498062284",
   "by": "claude-in-session"
  },
+ "net.chat.noTabs": {
+  "en": "3666f38c0275",
+  "tr": "a4a287e6bb9e",
+  "by": "claude-in-session"
+ },
  "net.chat.notJoined": {
   "en": "0bed70ff5a77",
   "tr": "d53e7a7cfb64",
   "by": "claude-in-session"
  },
+ "net.chat.pmHelp": {
+  "en": "0faf20fec7ef",
+  "tr": "19f4a42fea5f",
+  "by": "claude-in-session"
+ },
+ "net.chat.pmHint": {
+  "en": "103063e005b8",
+  "tr": "00a7b6802fb9",
+  "by": "claude-in-session"
+ },
+ "net.chat.pmMark": {
+  "en": "237dfa0a21c8",
+  "tr": "90b6c51e501a",
+  "by": "claude-in-session"
+ },
+ "net.chat.pmNoRoll": {
+  "en": "237c7c010096",
+  "tr": "acba4e12b524",
+  "by": "claude-in-session"
+ },
+ "net.chat.pmOffline": {
+  "en": "57a1f2339eeb",
+  "tr": "a5a6b0b6bf91",
+  "by": "claude-in-session"
+ },
+ "net.chat.pmOldRelay": {
+  "en": "9972e4089217",
+  "tr": "de92394e9c21",
+  "by": "claude-in-session"
+ },
+ "net.chat.pmTo": {
+  "en": "bf27ca99bb47",
+  "tr": "815f2eacdf8c",
+  "by": "claude-in-session"
+ },
+ "net.chat.pmUnsent": {
+  "en": "323eb517dffa",
+  "tr": "95dcd8c26cdb",
+  "by": "claude-in-session"
+ },
+ "net.chat.pmUsage": {
+  "en": "db1168a6057d",
+  "tr": "49e409baf7b0",
+  "by": "claude-in-session"
+ },
+ "net.chat.rosterMore": {
+  "en": "85493e882849",
+  "tr": "e048932d732f",
+  "by": "claude-in-session"
+ },
  "net.chat.rpHelp": {
-  "en": "9a0d952aeb8f",
-  "tr": "81a3fce48b0a",
+  "en": "ee4248eded49",
+  "tr": "3dffab49a2b5",
   "by": "claude-in-session"
  },
  "net.chat.staffHint": {
@@ -12849,9 +12979,89 @@
   "tr": "2d97a5f4b810",
   "by": "claude-in-session"
  },
+ "net.chat.switchHelp": {
+  "en": "216b8a6df27d",
+  "tr": "a545ced2b1ad",
+  "by": "claude-in-session"
+ },
+ "net.chat.tabAdd": {
+  "en": "bec687b574f7",
+  "tr": "304de09db7d5",
+  "by": "claude-in-session"
+ },
+ "net.chat.tabCancel": {
+  "en": "77dfd2135f4d",
+  "tr": "063426464cce",
+  "by": "claude-in-session"
+ },
+ "net.chat.tabDelete": {
+  "en": "f6fdbe48dc54",
+  "tr": "e0001c0974fc",
+  "by": "claude-in-session"
+ },
+ "net.chat.tabName": {
+  "en": "709a23220f2c",
+  "tr": "a094537b64bf",
+  "by": "claude-in-session"
+ },
+ "net.chat.tabNameCaught": {
+  "en": "b84fb3293e3b",
+  "tr": "41ac8366ec96",
+  "by": "claude-in-session"
+ },
+ "net.chat.tabNameEmpty": {
+  "en": "1b9035d7c2ce",
+  "tr": "a1e79b14cff0",
+  "by": "claude-in-session"
+ },
+ "net.chat.tabNew": {
+  "en": "dfd38a35d16c",
+  "tr": "71c99d505289",
+  "by": "claude-in-session"
+ },
+ "net.chat.tabOptions": {
+  "en": "ee04a96c1142",
+  "tr": "429833415ddd",
+  "by": "claude-in-session"
+ },
+ "net.chat.tabOptionsRow": {
+  "en": "6bf5da9c080b",
+  "tr": "ab2870129179",
+  "by": "claude-in-session"
+ },
+ "net.chat.tabSave": {
+  "en": "efc007a393f6",
+  "tr": "a042a2155732",
+  "by": "claude-in-session"
+ },
+ "net.chat.tabShows": {
+  "en": "93da03000f77",
+  "tr": "18df96cb223c",
+  "by": "claude-in-session"
+ },
+ "net.chat.tabsFull": {
+  "en": "b69323564d84",
+  "tr": "4abb7d97b239",
+  "by": "claude-in-session"
+ },
+ "net.chat.talkLabel": {
+  "en": "64e1ef5bda4c",
+  "tr": "b458366ff83b",
+  "by": "claude-in-session"
+ },
+ "net.chat.talkMenu": {
+  "en": "3e2dff6e0815",
+  "tr": "0391e7ce6f09",
+  "by": "claude-in-session"
+ },
+ "net.chat.talkTitle": {
+  "en": "216644093ff1",
+  "tr": "d1ca1de75837",
+  "by": "claude-in-session"
+ },
  "net.chat.tradeHelp": {
-  "en": "b60f4929ec10",
-  "tr": "b11043cda868",
+  "en": "1a877c7cdc27",
+  "tr": "e04e308d81b1",
   "by": "claude-in-session"
  },
  "net.chat.tradeHint": {
@@ -12870,13 +13080,13 @@
   "by": "claude-in-session"
  },
  "net.freeze.body": {
-  "en": "48b1c608fc01",
-  "tr": "c63e9d37adb0",
+  "en": "9ca72c59c821",
+  "tr": "06453a472deb",
   "by": "claude-in-session"
  },
  "net.freeze.chatShut": {
-  "en": "14d52adefeee",
-  "tr": "c7cb21f91ece",
+  "en": "ea98fb0f443d",
+  "tr": "12d5804f8599",
   "by": "claude-in-session"
  },
  "net.freeze.invite": {
@@ -13032,6 +13242,36 @@
  "net.online.waitingAccount": {
   "en": "f66a6e147e2c",
   "tr": "79499cf19867",
+  "by": "claude-in-session"
+ },
+ "net.restart.doneBoth": {
+  "en": "5779fef01eed",
+  "tr": "3ca7588a7cb1",
+  "by": "claude-in-session"
+ },
+ "net.restart.doneRelay": {
+  "en": "7929fdccf530",
+  "tr": "1be68eed6c3d",
+  "by": "claude-in-session"
+ },
+ "net.restart.doneServer": {
+  "en": "5a272abb1254",
+  "tr": "c0a5cf2ae5f7",
+  "by": "claude-in-session"
+ },
+ "net.restart.soonBoth": {
+  "en": "5d30cd1af308",
+  "tr": "4f82eb2f88b9",
+  "by": "claude-in-session"
+ },
+ "net.restart.soonRelay": {
+  "en": "690b6c6765b3",
+  "tr": "549a062a96a8",
+  "by": "claude-in-session"
+ },
+ "net.restart.soonServer": {
+  "en": "8e757a7c3e3e",
+  "tr": "e10610fe5907",
   "by": "claude-in-session"
  },
  "net.staffFlat.close": {
@@ -13409,54 +13649,9 @@
   "tr": "9ea355b0aebd",
   "by": "claude-in-session"
  },
- "ore.tip.both": {
-  "en": "2eb30f4d244b",
-  "tr": "2eb30f4d244b",
-  "by": "claude-in-session"
- },
- "ore.tip.deepOnly": {
-  "en": "806db9dd9302",
-  "tr": "97a6b15b858d",
-  "by": "claude-in-session"
- },
- "ore.tip.deepWitnessed": {
-  "en": "1437a2ed3056",
-  "tr": "097eb4c5f23b",
-  "by": "claude-in-session"
- },
  "ore.tip.dungeons": {
   "en": "9a59119e6602",
   "tr": "52ed418ad235",
-  "by": "claude-in-session"
- },
- "ore.tip.none": {
-  "en": "beffa700b3ee",
-  "tr": "cb6e6b47332b",
-  "by": "claude-in-session"
- },
- "ore.tip.notYet": {
-  "en": "835972d271b4",
-  "tr": "fe5f948827a6",
-  "by": "claude-in-session"
- },
- "ore.tip.onlyWitnessed": {
-  "en": "0665b170bf06",
-  "tr": "2409d49e8ad7",
-  "by": "claude-in-session"
- },
- "ore.tip.own": {
-  "en": "d67e12d5850d",
-  "tr": "be4497bbfec5",
-  "by": "claude-in-session"
- },
- "ore.tip.rule": {
-  "en": "3142ad83a3f4",
-  "tr": "ab49791e36c3",
-  "by": "claude-in-session"
- },
- "ore.tip.thisLand": {
-  "en": "8ba519859ad8",
-  "tr": "b86bd0a5e72c",
   "by": "claude-in-session"
  },
  "ore.tip.title": {
@@ -13467,11 +13662,6 @@
  "ore.tip.veins": {
   "en": "8b2436a6546c",
   "tr": "2546a9f1fa4d",
-  "by": "claude-in-session"
- },
- "ore.tip.witnessed": {
-  "en": "d7385ac3848d",
-  "tr": "556bd175c45d",
   "by": "claude-in-session"
  },
  "party.travel.followOnceAble": {
@@ -13492,6 +13682,41 @@
  "party.travel.yourLeader": {
   "en": "c48711f615f3",
   "tr": "30444cad94ed",
+  "by": "claude-in-session"
+ },
+ "patchNotes.close": {
+  "en": "bbfa773e5a63",
+  "tr": "7cf2ab82aaef",
+  "by": "claude-in-session"
+ },
+ "patchNotes.failed": {
+  "en": "1507efa5cdf2",
+  "tr": "4557b335a278",
+  "by": "claude-in-session"
+ },
+ "patchNotes.new": {
+  "en": "6403f2b7eb2a",
+  "tr": "20d05966317a",
+  "by": "claude-in-session"
+ },
+ "patchNotes.none": {
+  "en": "723a55e59fba",
+  "tr": "e31e81dc7ff5",
+  "by": "claude-in-session"
+ },
+ "patchNotes.reading": {
+  "en": "bb9332fa73e6",
+  "tr": "982ce1ba4bf2",
+  "by": "claude-in-session"
+ },
+ "patchNotes.title": {
+  "en": "9e4d06a744a7",
+  "tr": "e194e0617ca5",
+  "by": "claude-in-session"
+ },
+ "patchNotes.update": {
+  "en": "bfa66cc259bb",
+  "tr": "3bb89f1d8c41",
   "by": "claude-in-session"
  },
  "pause.ask.hint": {
@@ -14097,11 +14322,6 @@
  "prof.maker.storedRank": {
   "en": "cf68f09ccae5",
   "tr": "1ad9b5dd7f23",
-  "by": "claude-in-session"
- },
- "prof.master.walled": {
-  "en": "b4f58d206c07",
-  "tr": "63686b7836c2",
   "by": "claude-in-session"
  },
  "prof.page.act.strike": {
@@ -14795,8 +15015,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.miningGround": {
-  "en": "09e5de515a92",
-  "tr": "e70cdfddad2f",
+  "en": "45c04075e435",
+  "tr": "f69a09e841d5",
   "by": "claude-in-session"
  },
  "prof.page.how.outfitting": {
@@ -15844,6 +16064,16 @@
   "tr": "a47d8efbcf4d",
   "by": "claude-in-session"
  },
+ "quest.rival.elysanaWaits": {
+  "en": "78b7b338d39e",
+  "tr": "631c3626a892",
+  "by": "claude-in-session"
+ },
+ "quest.rival.helsethWaits": {
+  "en": "caeb4cee9e0e",
+  "tr": "9da3db2a3ef3",
+  "by": "claude-in-session"
+ },
  "realm.act.asking": {
   "en": "e2f9c946efcd",
   "tr": "6f1a62fbecbc",
@@ -16435,18 +16665,18 @@
   "by": "claude-in-session"
  },
  "stats.backstab.needsSkill": {
-  "en": "2363cf0d4309",
-  "tr": "c70466d8be7b",
+  "en": "3b1649647c47",
+  "tr": "7a69f78a0cc0",
   "by": "claude-in-session"
  },
  "stats.backstab.sub": {
-  "en": "6e65b48b243b",
-  "tr": "664fc096fa36",
+  "en": "0db38400b07c",
+  "tr": "f3763a8d32a6",
   "by": "claude-in-session"
  },
  "stats.backstab.tip": {
-  "en": "cac5e8ba05d9",
-  "tr": "c480fb1d8e5f",
+  "en": "a861a1cbd0d0",
+  "tr": "44dfead65da4",
   "by": "claude-in-session"
  },
  "stats.bareHands": {
@@ -16562,6 +16792,11 @@
  "stats.carryLimit.value": {
   "en": "6c8307b99358",
   "tr": "6c8307b99358",
+  "by": "claude-in-session"
+ },
+ "stats.critWeak": {
+  "en": "9c52c8a25ab9",
+  "tr": "63f07626229d",
   "by": "claude-in-session"
  },
  "stats.critical": {
@@ -17229,6 +17464,31 @@
   "tr": "4bf370b3cfd0",
   "by": "claude-in-session"
  },
+ "travel.carriage.driversFaction": {
+  "en": "9fb00692a5af",
+  "tr": "7813e17e883a",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.innsPaid": {
+  "en": "34a86fa920a9",
+  "tr": "7e2ae81fd799",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.roadOnly": {
+  "en": "ab01d59ade20",
+  "tr": "f5c2d573355c",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.service": {
+  "en": "d21ec967a12b",
+  "tr": "24d5d2d0d467",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.townsOnly": {
+  "en": "1c3c6c6ef71f",
+  "tr": "cd60d88a0d45",
+  "by": "claude-in-session"
+ },
  "travel.held.foes": {
   "en": "8b441a492a74",
   "tr": "2c87958637b1",
@@ -17279,6 +17539,16 @@
   "tr": "bd7e505a0a02",
   "by": "claude-in-session"
  },
+ "travelView.bandAvoided": {
+  "en": "decbaa47cd42",
+  "tr": "810af7491751",
+  "by": "claude-in-session"
+ },
+ "travelView.ok": {
+  "en": "9ce3bd4224c8",
+  "tr": "9ce3bd4224c8",
+  "by": "claude-in-session"
+ },
  "travelView.planning": {
   "en": "b08b975bf551",
   "tr": "749a20db9043",
@@ -17317,6 +17587,71 @@
  "tutorials.wildZone.body2": {
   "en": "87989055cf87",
   "tr": "cfc48e320347",
+  "by": "claude-in-session"
+ },
+ "update.held": {
+  "en": "d6bec58e1983",
+  "tr": "fd06c6fa0130",
+  "by": "claude-in-session"
+ },
+ "update.heldTip": {
+  "en": "81433f495333",
+  "tr": "3c26c785f2d3",
+  "by": "claude-in-session"
+ },
+ "update.hudReady": {
+  "en": "d3c0374708fe",
+  "tr": "fcad42022c92",
+  "by": "claude-in-session"
+ },
+ "update.name": {
+  "en": "fb91e24fa52d",
+  "tr": "1775965b3296",
+  "by": "claude-in-session"
+ },
+ "update.readyNew": {
+  "en": "e7b1ec90c3a3",
+  "tr": "d12904049aec",
+  "by": "claude-in-session"
+ },
+ "update.readyVersion": {
+  "en": "18efef7e700e",
+  "tr": "bfbcdeda6caf",
+  "by": "claude-in-session"
+ },
+ "update.reloading": {
+  "en": "b9032b6f32f6",
+  "tr": "2c434a7eb405",
+  "by": "claude-in-session"
+ },
+ "update.restarting": {
+  "en": "7113e64d4a16",
+  "tr": "342939812e27",
+  "by": "claude-in-session"
+ },
+ "update.saving": {
+  "en": "369c534df344",
+  "tr": "d22ff3888137",
+  "by": "claude-in-session"
+ },
+ "update.tipReload": {
+  "en": "0684f43cbb56",
+  "tr": "203512a64ade",
+  "by": "claude-in-session"
+ },
+ "update.tipRestart": {
+  "en": "c417e45de2cf",
+  "tr": "f620c8e95581",
+  "by": "claude-in-session"
+ },
+ "update.unsaved": {
+  "en": "54f60560b4c4",
+  "tr": "d9fcd12d95dc",
+  "by": "claude-in-session"
+ },
+ "update.unsavedTip": {
+  "en": "bbf6b0d95e4b",
+  "tr": "0477cfab343e",
   "by": "claude-in-session"
  },
  "vendor.buy.units": {

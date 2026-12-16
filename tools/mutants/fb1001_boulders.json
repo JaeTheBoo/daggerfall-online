@@ -92,8 +92,8 @@
   {
     "name": "SETTLE-SAID-the-patch-never-asks",
     "file": "src/scenes/herbHost.js",
-    "old": "    where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS), // SETTLE-SAID\n    /** PROF-MENU: the menu's title - the patch's herb. */",
-    "new": "    /** PROF-MENU: the menu's title - the patch's herb. */",
+    "old": "    where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS), // SETTLE-SAID\n    nodeName: herbNodeName,",
+    "new": "    nodeName: herbNodeName,",
     "tests": [
       "test/scenes/fb1001_settlesaid.test.js"
     ]
@@ -333,8 +333,8 @@
   {
     "name": "GATHER-OW-the-cap-unasked",
     "file": "src/scenes/gatherHost.js",
-    "old": "groupsKept = [...all.slice(0, GROUP_MAX), ...ones",
-    "new": "groupsKept = [...all, ...ones",
+    "old": "groupsKept = [...all.slice(0, GROUP_MAX), ...alone",
+    "new": "groupsKept = [...all, ...alone",
     "tests": [
       "test/scenes/gatherow.test.js"
     ]

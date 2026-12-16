@@ -384,6 +384,7 @@ function csaBoot(runtime, playerEntity) {
     // the mod-on arm's own calls, answered and ignored
     csa: { preload() {}, models: null }, registerCommand() {}, CSA_CONSOLE: comeSailAway.CONSOLE, registerItemUseHandler() {}, csaOn: () => true,
     playerTicker: { subscribe() {} }, csaCall: (f) => f(), WEATHER_TYPES: [],
+    landFirst: { whenLandStands: () => Promise.resolve() },
   });
   return cache;
 }

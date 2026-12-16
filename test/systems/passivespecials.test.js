@@ -15,12 +15,15 @@ import {
   passiveSpecialsMagicRound,
   SUN_DAMAGE_AMOUNT, HOLY_DAMAGE_AMOUNT, REGENERATE_AMOUNT,
   SUN_DAMAGE_PER_ROUNDS, HOLY_DAMAGE_PER_ROUNDS, REGENERATE_PER_ROUNDS,
-  MAGERY_REDUCED_FRACTION, MAGERY_UNABLE, FIGHTER_TRAINERS_FACTION,
+  MAGERY_REDUCED_FRACTION, MAGERY_UNABLE, FIGHTER_TRAINERS_FACTION, sunBurnAmount, holyBurnAmount,
 } from '../../src/systems/passiveSpecials.js';
+import { ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
+import { ITEM_GROUPS } from '../../src/characters/equipRules.js';
+import { setSyntheticTimeIncrease, resetSyntheticTimeIncrease } from '../../src/systems/effectBroker.js';
 import { parseCareerData, REGENERATION_FLAGS, SPECIAL_ABILITY_BITS } from '../../src/systems/specialAdvantages.js';
 import { defineLiveMaxMagicka, spellPoints, spellPointMultiplier } from '../../src/systems/chargen.js';
 import { runMagicRoundsFor } from '../../src/systems/worldTick.js';
-import { createVampirismCurse } from '../../src/systems/vampirism.js';
+import { createVampirismCurse, vampireStatAmount } from '../../src/systems/vampirism.js';
 import { VAMPIRE_CLANS } from '../../src/systems/infection.js';
 import { CLASSIC_GAME_START_TIME, dateFromClassicMinutes, isDayFromMinutes } from '../../src/systems/gameDate.js';
 
@@ -58,7 +61,7 @@ test('V2c: the six cs:31-36 constants, the magery pair, and faction 849', () => 
   assert.equal(REGENERATE_AMOUNT, 1);
   assert.equal(SUN_DAMAGE_PER_ROUNDS, 4);
   assert.equal(HOLY_DAMAGE_PER_ROUNDS, 4);
-  assert.equal(REGENERATE_PER_ROUNDS, 4);
+  assert.equal(REGENERATE_PER_ROUNDS, 1, "Regenerate Health heals every round, DFU's every fourth");
   assert.equal(MAGERY_REDUCED_FRACTION, -0.33);
   assert.equal(MAGERY_UNABLE, -10000000);
   assert.equal(FIGHTER_TRAINERS_FACTION, 849, 'FactionFile.FactionIDs.Fighter_Trainers');
@@ -119,14 +122,14 @@ test('V2c: sun/holy/magery read the SHAPE THE PRODUCER MINTS', () => {
 
 // ── 4. RegenerateHealth (:113-143) ────────────────────────────────
 
-test('V2c: regeneration - the %4 cadence and all four flags', () => {
+test('V2c: regeneration - every round, and all four flags', () => {
   const p = P(career({ primary: 'regenerateHealth', secondary: 'general' }));
   assert.equal(p.career.regeneration, REGENERATION_FLAGS.general);
   const { log, sinks } = sinkLog();
   passiveSpecialsMagicRound(p, { nowMinutes: noon4, sinks });
-  assert.equal(log.heal, REGENERATE_AMOUNT, 'Always: heals 1 on the 4th round');
+  assert.equal(log.heal, REGENERATE_AMOUNT, 'Always: heals its least, 1, of a body of 60');
   passiveSpecialsMagicRound(p, { nowMinutes: noon4 + 1, sinks });
-  assert.equal(log.heal, 1, 'off-cadence round heals nothing');
+  assert.equal(log.heal, 2, 'and the next round too');
 
   // InDarkness = IsNight || dungeon (:130)
   const dark = P(career({ primary: 'regenerateHealth', secondary: 'inDarkness' }));
@@ -164,7 +167,7 @@ test('V2c: regeneration - the %4 cadence and all four flags', () => {
 
 // ── 5. DamageFromSunlight / DamageFromHolyPlaces (:149-203) ───────
 
-test('V2c: the sun burns the career flag, only in sunlight, 12 per 4th round - and (VAMP-DAY) never the racial override', () => {
+test('V2c: the sun burns the career flag, only in sunlight, 12 per 4th round - and the racial override alike', () => {
   const p = P(career({ primary: 'damage', secondary: 'fromSunlight' }));
   const { log, sinks } = sinkLog();
   passiveSpecialsMagicRound(p, { nowMinutes: noon4, sinks });
@@ -177,13 +180,76 @@ test('V2c: the sun burns the career flag, only in sunlight, 12 per 4th round - a
   passiveSpecialsMagicRound(p, { nowMinutes: noon4, sinks });
   assert.equal(log.hurt, 12, 'inside: the sun cannot reach');
   setPassiveSpecialsHost(null);
-  // the RACE arm (:159-161) - the vampire's compound race flag, no career bit. VAMP-DAY (2026-09-26, Mac): the port's
-  // departure - the vampire's day is its -20 on the stats (test/systems/vampday.test.js), and the sun no longer burns it
+  // the RACE arm (:159-161) - the vampire's compound race flag, no career bit - burns as the career's does
   const v = P();
   v.racialOverride = { sunDamage: true };
   const r = sinkLog();
   passiveSpecialsMagicRound(v, { nowMinutes: noon4, sinks: r.sinks });
-  assert.equal(r.log.hurt, 0, 'the override burns no more');
+  assert.equal(r.log.hurt, SUN_DAMAGE_AMOUNT, 'the override burns');
+  passiveSpecialsMagicRound(v, { nowMinutes: midnight4, sinks: r.sinks });
+  assert.equal(r.log.hurt, SUN_DAMAGE_AMOUNT, 'night: nothing');
+  v.racialOverride.ended = true;
+  passiveSpecialsMagicRound(v, { nowMinutes: noon4, sinks: r.sinks });
+  assert.equal(r.log.hurt, SUN_DAMAGE_AMOUNT, 'a cured curse burns no more');
+});
+
+test('a synthetic window (a fast travel, its arrival, prison, the turn) burns no one, the career or the curse', () => {
+  const p = P(career({ primary: 'damage', secondary: 'fromSunlight' }));
+  const v = P();
+  v.racialOverride = { sunDamage: true };
+  const { log, sinks } = sinkLog();
+  setSyntheticTimeIncrease(true);
+  try {
+    passiveSpecialsMagicRound(p, { nowMinutes: noon4, sinks });
+    passiveSpecialsMagicRound(v, { nowMinutes: noon4, sinks });
+    assert.equal(log.hurt, 0, 'rounds that pass in no real time');
+  } finally { resetSyntheticTimeIncrease(); }
+  passiveSpecialsMagicRound(p, { nowMinutes: noon4, sinks });
+  assert.equal(log.hurt, SUN_DAMAGE_AMOUNT, 'out of the window the sun burns at its own rate');
+});
+
+test('a synthetic window burns no one on holy ground either', () => {
+  const p = P(career({ primary: 'damage', secondary: 'fromHolyPlaces' }));
+  const v = P();
+  v.racialOverride = { holyDamage: true };
+  const { log, sinks } = sinkLog();
+  setPassiveSpecialsHost({ isHolyPlace: () => true });
+  setSyntheticTimeIncrease(true);
+  try {
+    passiveSpecialsMagicRound(p, { nowMinutes: noon4, sinks });
+    passiveSpecialsMagicRound(v, { nowMinutes: noon4, sinks });
+    assert.equal(log.hurt, 0, 'rounds that pass in no real time');
+  } finally { resetSyntheticTimeIncrease(); }
+  passiveSpecialsMagicRound(v, { nowMinutes: noon4, sinks });
+  assert.equal(log.hurt, HOLY_DAMAGE_AMOUNT, 'out of the window the temple burns at its own rate');
+});
+
+/** A worn ring cursed with User Takes Damage: `place` 0 in sunlight, 1 in holy places. */
+const cursedRing = (place) => ({
+  name: 'Cursed Ring', templateIndex: 135, group: ITEM_GROUPS.Jewellery, currentCondition: 100, maxCondition: 100,
+  equipSlot: 9, enchantments: [{ type: ENCHANTMENT_TYPES.UserTakesDamage, param: place }],
+});
+/** What `entity` takes over the rounds from `from` to `to` through the real round runner. */
+const roundsHurt = (entity, from, to, enchantCtx) => {
+  const { log, sinks } = sinkLog();
+  runMagicRoundsFor(entity, from, to, { sinks, enchantCtx });
+  return log.hurt;
+};
+
+test('the sun burns once a round, whatever burns it: the curse, the class pick and two cursed rings burn as one', () => {
+  const inSun = { inSunlight: () => true };
+  const vampire = P(career({ primary: 'damage', secondary: 'fromSunlight' }));
+  createVampirismCurse(vampire, VAMPIRE_CLANS.Lyrezi, { now: noon4 });
+  vampire.items = [cursedRing(0), cursedRing(0)];
+  // eight rounds hold two on the 4-round cadence
+  assert.equal(roundsHurt(vampire, noon4, noon4 + 8, inSun), 2 * sunBurnAmount(vampire), 'one burn a round');
+  const wearer = P();
+  wearer.items = [cursedRing(0), cursedRing(0)];
+  assert.equal(roundsHurt(wearer, noon4, noon4 + 8, inSun), 2 * sunBurnAmount(wearer), 'two rings alone burn once too');
+  const pilgrim = P();
+  pilgrim.items = [cursedRing(1), cursedRing(1)];
+  assert.equal(roundsHurt(pilgrim, noon4, noon4 + 4, { inHolyPlace: () => true }), 2 * holyBurnAmount(pilgrim.maxHealth),
+    'holy ground still burns each ring');
 });
 
 test('V2c: holy places burn through the host\'s Temple/849 answer', () => {
@@ -258,15 +324,16 @@ test('V2c: THE POISON PIN - unable magery survives repeated rounds on the LIVE a
 
 // ── 7. THE ROUND (worldTick's order) + the vampire integration ────
 
-test('V2c: the vampire\'s noon runs through runMagicRoundsFor, after the enchant fold - and (VAMP-DAY) burns nothing: the day is its -20', () => {
+test('V2c: the vampire\'s noon runs through runMagicRoundsFor, after the enchant fold - one burn, and the day\'s loss', () => {
   const p = P();
   createVampirismCurse(p, VAMPIRE_CLANS.Lyrezi, { now: noon4 });
-  assert.equal(p.racialOverride.sunDamage, true, 'V2b minted the flag - the travel rules still read it');
+  assert.equal(p.racialOverride.sunDamage, true, 'V2b minted the flag');
   const before = p.health;
   // a 4-minute noon window crosses exactly one %4 boundary
   runMagicRoundsFor(p, noon4, noon4 + 4, { sinks: { hurt: (n) => { p.health -= n; } } });
-  assert.equal(before - p.health, 0, 'VAMP-DAY: the sun no longer burns');
-  assert.equal(p.racialOverride.statMods.strength, -20, '...the day is the stats\' -20 instead');
+  assert.equal(before - p.health, sunBurnAmount(p), 'the sun burns once');
+  assert.equal(p.racialOverride.statMods.strength, -vampireStatAmount(p, 'strength'), '...and the stats stand a quarter down');
+  assert.ok(p.racialOverride.statMods.strength < 0);
   const src = read('src/systems/worldTick.js');
   const body = src.slice(src.indexOf('export function runMagicRoundsFor'));
   assert.ok(body.indexOf('enchantmentMagicRound(') < body.indexOf('passiveSpecialsMagicRound('),

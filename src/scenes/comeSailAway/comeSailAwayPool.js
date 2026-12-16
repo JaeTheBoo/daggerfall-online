@@ -56,6 +56,7 @@ import { cullDisabled } from '../../render/frustum.js';
 import { mat4FromQuatPosScale, quatRotateInto } from '../../world/quat.js';
 import { colliderPoses, boxColliderTriangles, invertAffine, BUILTIN_COLLIDER_MESHES } from '../../world/prefabColliders.js';   // DECK-WALK: a hull's colliders at rest
 import { farLife, farTreeStep } from './farLife.js';   // BOAT-FAR: a boat's life by her range, navalHost's law (BOAT-OWN: her tree's, the switches' rule one with her Animators')
+import { waitForFrame } from '../../systems/buildBreather.js';
 import { buildDeck } from '../../systems/naval/navalDeck.js';   // DECK-WALK: her walkable deck
 import { hullBuild, setGalleonStanding, setShipStanding } from '../../systems/naval/navalShips.js';   // AUDIT GN-G4: and hull 2's build follows the hull that stands (SHIPS-2: hull 4's and hull 1's)
 import { registerGalleonArt, GALLEON_ARCHIVE, galleonCut, galleonGlow, GALLEON_NIGHT } from '../../world/ships/galleonArt.js';   // GALLEON: the new galleon's own pictures, on the texture door before her meshes ask
@@ -168,14 +169,14 @@ export const RIG_STILL_M = 0.001;
 
 /**
  * @param {{ renderer?: any, pipeline?: any, fetchFn?: any, log?: any, liveryOf?: ((boat: any) => any) | null, fittingsOf?: ((boat: any) => any[]) | null,
- *   plaqueOf?: ((boat: any) => string | null) | null, plaqueFont?: (() => Promise<Uint8Array>) | null, figureheadOf?: ((boat: any) => number) | null }} [o]
+ *   plaqueOf?: ((boat: any) => string | null) | null, plaqueFont?: (() => Promise<Uint8Array>) | null, figureheadOf?: ((boat: any) => number) | null, waitFrame?: () => Promise<void> }} [o]
  *   SHIP-LIVERY: `liveryOf(boat)` a boat of mine's livery (the Fleet's ledger, by her number); a peer's boat says its own
  *   (`boat.livery`, its owner's word), and a sea ship her own (SEA-COLOURS: the naval host's, systems/naval/seaColours.js). DECK-PROPS: `fittingsOf(boat)` a boat of mine's deck
  *   fittings, the same way (a peer's `boat.fittings`). SHIP-PLAQUE: `plaqueOf(boat)` the name a boat of mine shows on her
  *   bows (null: none; a peer's `boat.plaqueName`, a sea ship none); `plaqueFont()` FONT0003's bytes, the boards' lettering
- *   (none, or none to be had: the block letters)
+ *   (none, or none to be had: the block letters). `waitFrame()` the next frame: the preload's bakes take one each.
  */
-export function createComeSailAwayPool({ renderer = null, pipeline = null, fetchFn = null, log = console, liveryOf = null, fittingsOf = null, plaqueOf = null, plaqueFont = null, figureheadOf = null } = {}) {
+export function createComeSailAwayPool({ renderer = null, pipeline = null, fetchFn = null, log = console, liveryOf = null, fittingsOf = null, plaqueOf = null, plaqueFont = null, figureheadOf = null, waitFrame = waitForFrame } = {}) {
   /** @type {any} */ let models = null;
   let modelsLoading = null, modelsFailed = false;
   /** @type {any[]} */ const boats = [];
@@ -509,11 +510,12 @@ export function createComeSailAwayPool({ renderer = null, pipeline = null, fetch
         try { await pipeline.getTexture(art.archive); for (const n of Object.values(art.night)) art.glow(n); }
         catch (e) { warnOnce(`tex:${art.archive}`, `[come-sail-away] TEXTURE.${art.archive} will not load - the boats' faces in it draw nothing`, e); }
       }
-      for (let hull = 0; hull < HULL_NAMES.length; hull++) deckOf(hull, 0);   // DECK-WALK: baked while the world loads (10-50 ms a hull), never mid-voyage (AUDIT NAV2 F57: every rig's deck, one a hull)
+      for (let hull = 0; hull < HULL_NAMES.length; hull++) { await waitFrame(); deckOf(hull, 0); }   // DECK-WALK: baked while the world loads (10-50 ms a hull), never mid-voyage (AUDIT NAV2 F57: every rig's deck, one a hull)
       // AUDIT 2: and, the same way, each hull's planking and bows read for her name boards (SHIP-PLAQUE: 10-50 ms a hull, the
       // pool's draw's the first time a named ship of it was seen) and the livery painter's base pictures
-      for (let hull = 0; hull < HULL_NAMES.length; hull++) plaques.prime(hull);
-      for (let hull = 0; hull < HULL_NAMES.length; hull++) figureheads.prime(hull);   // FIGUREHEAD: her stem read and the carving fitted (20-100 ms a hull)
+      for (let hull = 0; hull < HULL_NAMES.length; hull++) { await waitFrame(); plaques.prime(hull); }
+      for (let hull = 0; hull < HULL_NAMES.length; hull++) { await waitFrame(); figureheads.prime(hull); }   // FIGUREHEAD: her stem read and the carving fitted (20-100 ms a hull)
+      await waitFrame();
       try { warmLiveryArt(); } catch { /* painted as she is first seen painted - the paint shop's own ask says what failed */ }
       preloaded = true;
       return true;

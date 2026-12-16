@@ -40,7 +40,7 @@ async function carriers(r, n, tag = 'carr') {
  *  what the service mints once the order has moved the account's row. */
 async function tokenAt(r, id, nowS, k = 'guest') {
   const kp = await r.signer();
-  return mintToken({ s: `acct-${id}`, n: id, k }, kp.privateKey, { subtle, nowS });
+  return mintToken({ s: `acct-${id}`, n: id, k, ad: 'room' }, kp.privateKey, { subtle, nowS });
 }
 const quiet = async (fn) => { const keep = { info: console.info, warn: console.warn }; console.info = console.warn = () => {}; try { return await fn(); } finally { Object.assign(console, keep); } };
 

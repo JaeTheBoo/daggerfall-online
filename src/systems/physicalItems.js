@@ -25,7 +25,7 @@
 //   "cannotRemoveItem".
 //
 // Not a DFU member: a vendored mod. Ledger A (PI).
-import { RARITIES, rarityOf, lootRarityOn } from './loot/lootRarity.js';
+import { rarityOf, lootRarityOn } from './loot/lootRarity.js';
 import { tierColour } from '../render/spoilsGlow.js';
 import { modSetting } from './modSettings.js';
 import { TEMPLATES, isPotion } from './useItem.js';
@@ -718,7 +718,6 @@ export const itemLook = (item) =>
     : '';
 /** RaycastPhysicalItem's reach [IL_5b54]: an item is pressed from 3 m. */
 export const PI_REACH = 3;
-export const isRareOrBetter = (item) => lootRarityOn() && (RARITIES[rarityOf(item)]?.rank ?? 0) >= RARITIES.rare.rank;
 
 // ---- what the world holds as itself ----------------------------------------------------------------------------------
 

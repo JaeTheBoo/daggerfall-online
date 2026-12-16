@@ -31,7 +31,6 @@ import { ONLINE_BONUS_POOL } from './levelEven.js'; // LEVEL-EVEN: online, every
 import { onlineLevelFor, heldSum } from './levelClimb.js'; // the online level: the climb shared out to 45
 import { refreshOnlineLayer } from './renownLayer.js'; // LEVEL-EVEN: the online health floor read again over the level's new maximum
 import { isOnlinePage } from './online/onlineLane.js';
-import { heldWaitMs } from './heldWaits.js'; // the home's raise wait, as it last told it
 import { LEVEL_CAP, atLevelCap, releaseCapLatch } from './levelCap.js'; // LEVEL-45: the level stops at 45
 // ORL1: the ONE question this file asks the vendored mod - whose law
 // levels this character. Everything DFU below is untouched by the
@@ -84,6 +83,9 @@ export const SKILL_ADVANCEMENT_MULTIPLIER = Object.freeze([
 ]);
 
 export const SKILL_RAISE_CHECK_INTERVAL = 360; // classic minutes
+/** Whether DFU's six-hour gate holds a raise: offline only. Online the clock runs at the world's pace, where six hours
+ *  are half an hour of play, so a rest raises whatever the uses have earned. @param {any} entity */
+export const raiseGateHolds = (entity) => entity?._online !== true;
 export const LEVELUP_BONUS_POOL_MIN = 4; // FormulaHelper.BonusPool
 export const LEVELUP_BONUS_POOL_MAX = 6;
 
@@ -178,7 +180,8 @@ export function raiseSkills(
   onMilestone = null,
 ) {
   if (!entity.chargenDone) return [];
-  if (classicTimeMinutes - (entity.lastSkillCheckTime ?? 0) <= SKILL_RAISE_CHECK_INTERVAL) return [];
+  if (raiseGateHolds(entity) && classicTimeMinutes - (entity.lastSkillCheckTime ?? 0) <= SKILL_RAISE_CHECK_INTERVAL)
+    return [];
   entity.lastSkillCheckTime = classicTimeMinutes;
   // ORL1: read ONCE per pass, not per raise - the mod's Lua reads its
   // three impact keys out of `skillsSettings` inside the handler
@@ -339,10 +342,10 @@ export function skillAdvanceProgress(entity, i, { now = null } = {}) {
         : null;
   return { have, need: needed, ready: !held && have >= needed, held, wait };
 }
-/** AUDIT SUGGESTIONS-1019 L3-1: the game minutes before raiseSkills' gate opens (`now` strictly more than
- *  SKILL_RAISE_CHECK_INTERVAL past the last check) - 0 when it is open, or when no clock is given. */
+/** The game minutes before raiseSkills' gate opens (`now` strictly more than SKILL_RAISE_CHECK_INTERVAL past the last
+ *  check): 0 when it is open, online, or when no clock is given. @param {any} entity @param {number | null} [now] */
 export function skillCheckWait(entity, now = null) {
-  if (!Number.isFinite(now)) return 0;
+  if (!Number.isFinite(now) || !raiseGateHolds(entity)) return 0;
   return Math.max(0, Math.floor(entity?.lastSkillCheckTime ?? 0) + SKILL_RAISE_CHECK_INTERVAL + 1 - Math.floor(now));
 }
 /** The pass's raise of skill `i` below 100: its uses reach the requirement (the uses as Reflexes scales them). */
@@ -364,13 +367,11 @@ function lockedBy(entity, i) {
   }
   return false;
 }
-/** SKILL-TICK: how many skills a rest now would raise, building nothing (the HUD asks every frame - AUDIT
- *  SUGGESTIONS-1019 L3-4); 0 before chargen is done. A rest runs the pass once two waits are over: the gate on the
- *  character's clock (`now` given) and, for a character its home plays, the home's raise wait. `night` says a rest
- *  now sleeps a night online, which moves both clocks eight hours, past both waits (systems/restRaise.js). */
-export function countReadyToImprove(entity, { now = null, night = false } = {}) {
+/** SKILL-TICK: how many skills a rest now would raise, building nothing (the HUD asks every frame); 0 before chargen
+ *  is done, and 0 offline while the gate on the character's clock (`now` given) is shut. */
+export function countReadyToImprove(entity, { now = null } = {}) {
   if (!entity?.chargenDone || !Array.isArray(entity.skillUses)) return 0;
-  if (!night && (skillCheckWait(entity, now) > 0 || heldWaitMs('raise') > 0)) return 0;
+  if (skillCheckWait(entity, now) > 0) return 0;
   let n = 0;
   for (let i = 0; i < entity.skillUses.length; i++) if (skillAdvanceProgress(entity, i).ready) n++;
   return n;

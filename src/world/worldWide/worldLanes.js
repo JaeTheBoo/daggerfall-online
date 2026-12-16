@@ -12,7 +12,7 @@
 // step in the high 12. So an id is
 //   - never a Bay pixel id's: TESA II P6's law for every place the port made past the Bay (systems/discovery.js) - its
 //     low 20 bits are 500,000 and up (0x80000 is 524,288), where every Bay pixel id is under 500,000 - so the discovered
-//     places file it by its whole id and Immersive Travel's docks and capitals meet none of their pixel ids in it;
+//     places file it by its whole id and no Bay table keyed by pixel id meets it;
 //   - none of the other lanes' whatever its pixel: MAPS.BSA's ids' high 12 reach 0x728 with a Bay pixel's low 20; the
 //     Bay's spawns (salt 1), the Abyss Dungeons (salts 2049-4095, high 12 0x801-0xfff) and the Bay's abyss (0x600) carry a
 //     Bay pixel's; Arena's (0xa7) and the isles' (0xe7, 0xe8) and the countryside's, the lairs' and the capitals'

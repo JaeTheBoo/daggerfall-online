@@ -24,8 +24,6 @@
 // Not a DFU member. Ledger A (GALLEON).
 import { GUN } from '../../world/ships/galleonModel.js';
 
-/** The ship's two broadsides, as the nodes spell them. */
-export const GUN_DECK_SIDES = Object.freeze({ starboard: 'Starboard', port: 'Port' });
 /** A battery stays laid this long (s) after its last word - a lay, a run-out, a gun fired. */
 export const HOLD_S = 2.5;
 /** Where a gun stands along its own +x (m, from her centreline): run in to load, run out to fire (world/ships/galleonModel.js

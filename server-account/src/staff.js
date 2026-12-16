@@ -52,6 +52,7 @@ import { staffStatus, STATUS_ROUTES } from './staffStatus.js';   // STAFF-PANEL6
 import { staffRealm, REALM_ROUTES } from './staffRealm.js';
 import { staffCharacters, CHARACTER_ROUTES } from './staffCharacters.js';   // the staff page's Characters tab: Admins'
 import { staffCharacterTransfer, CHARACTER_TRANSFER_ROUTES } from './staffCharacterTransfer.js';
+import { staffAurum, AURUM_GIVE_ROUTES } from './staffAurum.js';
 import { staffChat, CHAT_ROUTES, CHAT_STATUS } from './staffChat.js';
 import { staffConfig, CONFIG_ROUTES, CONFIG_STATUS } from './staffConfig.js';   // the staff page's Settings: every setting the servers take at run time - Admins'   // the staff page's chat box: World chat read, a red line said - Admins'
 import { staffCensus, CENSUS_ROUTES } from './staffCensus.js';   // STAFF-PANEL4-CENSUS: the item and gold census, the contested pieces
@@ -72,6 +73,7 @@ import { claudeHandle } from './claudeStaff.js';
 import { staffFreeze, FREEZE_ROUTES, FREEZE_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE
 import { staffSettlement, SETTLEMENT_ROUTES } from './staffSettlement.js';
 import { staffBestiary, BESTIARY_ROUTES } from './staffBestiary.js';
+import { staffGatherTables, GATHER_TABLES_ROUTES, GATHER_SAVE_BODY_MAX } from './staffGatherTables.js';
 import { discordLoginOf, discordGate, STAFF_DISCORD_FRESH_S } from './discordLogin.js';
 import { staffDoorAccess, staffGrantOpens, actAsGranted, answerForGrants } from './staffAccess.js';
 
@@ -138,6 +140,8 @@ export const STAFF_ACT_FRESH_S = 60;
  *  once it is this old, so it never reaches STAFF_DISCORD_FRESH_S while the page is open. */
 export const STAFF_RENEW_PATH = '/v1/staff/renew';
 export const STAFF_RENEW_AT_S = 10 * 60;
+/** The staff doors whose body may be larger than the service's usual cap: a Gathering save carries whole tables. */
+export const STAFF_BODY_MAX = Object.freeze({ '/v1/staff/gather-tables/save': GATHER_SAVE_BODY_MAX });
 /** The doors every member's session opens, whatever their grants: who they are, the page's renewal, and signing out. */
 const MEMBER_DOORS = Object.freeze(new Set(['/v1/staff/me', STAFF_RENEW_PATH, '/v1/staff/logout']));
 /** The staff doors that only read. Every other door acts, and an act asks Discord's word on the role first. */
@@ -153,10 +157,11 @@ export const STAFF_READ_ROUTES = Object.freeze(new Set([
   '/v1/staff/econ/economy', '/v1/staff/econ/guilds', '/v1/staff/econ/shop', '/v1/staff/messages', '/v1/staff/events', '/v1/staff/net',
   '/v1/staff/monsters', '/v1/staff/reactions', '/v1/staff/claude/list', '/v1/staff/claude/digest', '/v1/staff/order-key/list',
   '/v1/staff/freezes', '/v1/staff/chat', '/v1/staff/chats', '/v1/staff/settlement/find', '/v1/staff/settlement', '/v1/staff/bestiary',
+  '/v1/staff/gather-tables', '/v1/staff/gather-tables/version',
 ]));
 /** The doors that only show their act until it is sent with `confirm: true`. */
 const STAFF_PREVIEW_ROUTES = Object.freeze(new Set(['/v1/staff/rollback', '/v1/staff/item/purge-dupes', '/v1/staff/item/take',
-  '/v1/staff/item/revoke', '/v1/staff/item/give', '/v1/staff/character/transfer']));
+  '/v1/staff/item/revoke', '/v1/staff/item/give', '/v1/staff/character/transfer', '/v1/staff/aurum/give']));
 /**
  * Whether a staff request acts, so Discord must confirm the role as it runs. A door no list names acts, so a new door
  * is checked until it is listed as a read. @param {string} path @param {any} body
@@ -192,6 +197,10 @@ export const STAFF_STATUS = Object.freeze({
   'transfer-same': 409, 'transfer-guest': 409, 'transfer-banned': 409, 'too-many-characters': 409, 'transfer-lineage': 409,
   'transfer-origin': 409, 'transfer-union': 409, 'trade-open': 409, 'realm-market-open': 409, 'home-vendor-stocked': 409,
   'home-offer-open': 409, 'cards-held': 409, 'transfer-conflict': 409,
+  // Aurum given to an account (staffAurum.js): a guest's, and a gift past the most one gives or a balance holds
+  'aurum-guest': 409, 'aurum-most': 400,
+  // the Gathering tab (staffGatherTables.js): tables out of bounds, tables the newest version holds already, no such version
+  'gather-tables-bad': 400, 'gather-tables-same': 409, 'no-gather-version': 404,
   // STAFF-SET-BANK (net/repairLaw.js applyBankSet): a record that keeps no Empire account, and a bank not the total staff read
   'bank-none': 409, 'bank-moved': 409,
   // GUILD-LETTER-FIX (net/repairLaw.js applyGuildLetter): a member already, the initiation quest still held, a letter on
@@ -625,6 +634,7 @@ export async function staffDispatch(ctx, env, path, body, who) {
   if (STATUS_ROUTES.includes(path)) return staffStatus(ctx, env, path, body, who, audit);   // STAFF-PANEL6-STATUS (staffStatus.js)
   if (CHARACTER_ROUTES.includes(path)) return staffCharacters(ctx, env, path, body, who, audit);
   if (CHARACTER_TRANSFER_ROUTES.includes(path)) return staffCharacterTransfer(ctx, env, path, body, who, audit);
+  if (AURUM_GIVE_ROUTES.includes(path)) return staffAurum(ctx, env, path, body, who, audit);
   if (CHAT_ROUTES.includes(path)) return staffChat(ctx, env, path, body, who, audit);
   if (CONFIG_ROUTES.includes(path)) return staffConfig(ctx, env, path, body, who, audit);
   if (REALM_ROUTES.includes(path)) return staffRealm(ctx, env, path, body, who, audit);   // STAFF-PANEL3-REALM: trade holds, rollbacks, fixes, gains, removals - Admins'
@@ -643,6 +653,7 @@ export async function staffDispatch(ctx, env, path, body, who) {
   if (FREEZE_ROUTES.includes(path)) return staffFreeze(ctx, env, path, body, who, audit);   // STAFF-PANEL5-FREEZE: freeze (Admins) and the staff chat (both)
   if (SETTLEMENT_ROUTES.includes(path)) return staffSettlement(ctx, env, path, body, who, audit);   // the staff page's Settlements: Admins'
   if (BESTIARY_ROUTES.includes(path)) return staffBestiary();   // the Bestiary's numbers, as the build measured them
+  if (GATHER_TABLES_ROUTES.includes(path)) return staffGatherTables(ctx, env, path, body, who, audit);
 
   // ═══ THE ADMINS' DOORS: THE PANEL'S MODERATORS ═══
   // /v1/staff/mods lists them; /v1/staff/mod/remove { handle } takes one away. No door adds one: Moderators are to come

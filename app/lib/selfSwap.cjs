@@ -3,20 +3,14 @@
 // electron-updater replaces only an installed Windows copy and an AppImage (lib/autoUpdate.cjs). The macOS app
 // (unsigned: Squirrel.Mac refuses it) and the Windows portable exe (a bare file, no install) were told to download
 // each release that changes the app itself by hand. Now the app downloads its own file from the release, checks it
-// against the release's size and sha256, and swaps it in once it has quit: a small script waits for this process to
-// end, puts the new copy where the old one was, and starts it. Where that cannot work - a Mac app run from the disk
-// image or from macOS's translocated copy, a folder this user cannot write - the plan is null and the HUD line stays.
+// against the size and sha256 the release's signed statement lists (lib/releaseSignature.cjs), and swaps it in once it
+// has quit: a small script waits for this process to end, puts the new copy where the old one was, and starts it.
+// Where that cannot work - a Mac app run from the disk image or from macOS's translocated copy, a folder this user
+// cannot write - the plan is null and the HUD line stays.
 //
 // Pure, no Electron: test/tooling/selfswap.test.js pins the plan and the scripts; app/main.cjs keeps the wiring.
 'use strict';
 const path = require('node:path');
-
-/** The download a release's asset must match: its size, and its sha256 where GitHub lists one. */
-function assetCheck(asset) {
-  const size = Number.isSafeInteger(asset?.size) && asset.size > 0 ? asset.size : null;
-  const m = typeof asset?.digest === 'string' ? asset.digest.match(/^sha256:([0-9a-f]{64})$/) : null;
-  return size ? { size, sha256: m ? m[1] : null } : null;
-}
 
 /**
  * How this copy swaps itself, or null with why. `writable(dir)` answers whether this user may write `dir`.
@@ -112,4 +106,4 @@ function swapStarterVbs(script) {
   ].join('\r\n');
 }
 
-module.exports = { assetCheck, swapPlan, swapScript, swapStarterVbs, shq, cmdq };
+module.exports = { swapPlan, swapScript, swapStarterVbs, shq, cmdq };

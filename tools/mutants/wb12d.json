@@ -458,8 +458,8 @@
   {
     "name": "WB12d-the-day-kept-untouched",
     "file": "src/scenes/riteHost.js",
-    "old": "      if (!riteChestOpened(C.day) && !untouched(C.pile)) markRiteChest(C.day);",
-    "new": "      if (!riteChestOpened(C.day)) markRiteChest(C.day);",
+    "old": "      if (!awaitingServer && !riteChestOpened(C.day) && (emptied || !untouched(pile))) markRiteChest(C.day);",
+    "new": "      if (!awaitingServer && !riteChestOpened(C.day)) markRiteChest(C.day);",
     "tests": [
       "test/net/gate/wb12d_rite_world.test.js"
     ]
@@ -467,8 +467,8 @@
   {
     "name": "WB12d-the-day-never-kept",
     "file": "src/scenes/riteHost.js",
-    "old": "      if (!riteChestOpened(C.day) && !untouched(C.pile)) markRiteChest(C.day);\n      if (C.pile.dead || !C.pile.items?.length) {",
-    "new": "      if (C.pile.dead || !C.pile.items?.length) {",
+    "old": "      if (!awaitingServer && !riteChestOpened(C.day) && (emptied || !untouched(pile))) markRiteChest(C.day);\n      if (pile.dead || emptied) {",
+    "new": "      if (pile.dead || emptied) {",
     "tests": [
       "test/net/gate/wb12d_rite_world.test.js"
     ]
@@ -476,8 +476,44 @@
   {
     "name": "WB12d-a-dead-pile-never-seeded-again",
     "file": "src/scenes/riteHost.js",
-    "old": "      if (C.pile.dead || !C.pile.items?.length) {",
-    "new": "      if (!C.pile.items?.length) {",
+    "old": "      if (pile.dead || emptied) {",
+    "new": "      if (emptied) {",
+    "tests": [
+      "test/net/gate/wb12d_rite_world.test.js"
+    ]
+  },
+  {
+    "name": "WB12d-the-pile-let-go-while-it-waits",
+    "file": "src/scenes/riteHost.js",
+    "old": "      if (awaitingServer && !pile.dead) return;",
+    "new": "",
+    "tests": [
+      "test/net/gate/wb12d_rite_world.test.js"
+    ]
+  },
+  {
+    "name": "WB12d-a-dead-waiting-pile-kept",
+    "file": "src/scenes/riteHost.js",
+    "old": "      if (awaitingServer && !pile.dead) return;",
+    "new": "      if (awaitingServer) return;",
+    "tests": [
+      "test/net/gate/wb12d_rite_world.test.js"
+    ]
+  },
+  {
+    "name": "WB12d-a-waiting-pile-opened",
+    "file": "src/scenes/riteHost.js",
+    "old": "      if (!awaitingServer && !riteChestOpened(C.day) && (emptied || !untouched(pile))) markRiteChest(C.day);",
+    "new": "      if (!riteChestOpened(C.day) && (emptied || !untouched(pile))) markRiteChest(C.day);",
+    "tests": [
+      "test/net/gate/wb12d_rite_world.test.js"
+    ]
+  },
+  {
+    "name": "WB12d-an-empty-list-never-opens",
+    "file": "src/scenes/riteHost.js",
+    "old": "      if (!awaitingServer && !riteChestOpened(C.day) && (emptied || !untouched(pile))) markRiteChest(C.day);",
+    "new": "      if (!awaitingServer && !riteChestOpened(C.day) && !untouched(pile)) markRiteChest(C.day);",
     "tests": [
       "test/net/gate/wb12d_rite_world.test.js"
     ]
@@ -1364,8 +1400,8 @@
   {
     "name": "AUDIT-WB12d-the-pile-let-go-at-a-take",
     "file": "src/scenes/riteHost.js",
-    "old": "      if (!riteChestOpened(C.day) && !untouched(C.pile)) markRiteChest(C.day);",
-    "new": "      if (!riteChestOpened(C.day) && !untouched(C.pile)) {\n        markRiteChest(C.day);\n        C.pile = null;\n        return;\n      }",
+    "old": "      if (!awaitingServer && !riteChestOpened(C.day) && (emptied || !untouched(pile))) markRiteChest(C.day);",
+    "new": "      if (!awaitingServer && !riteChestOpened(C.day) && (emptied || !untouched(pile))) {\n        markRiteChest(C.day);\n        C.pile = null;\n        return;\n      }",
     "tests": [
       "test/net/gate/wb12d_rite_world.test.js"
     ]
@@ -2712,13 +2748,22 @@
   {
     "name": "AUDIT-WB12d-T-host-chest-level-ignored",
     "file": "src/scenes/riteHost.js",
-    "old": "      stockPile(RITE_STOCK, [], () => riteChestItems(level(), rolls), mark) ?? riteChestItems(level(), rolls),",
-    "new": "      stockPile(RITE_STOCK, [], () => riteChestItems(1, rolls), mark) ?? riteChestItems(1, rolls),",
+    "old": "      stockPile(riteStockOf(C.day), [], () => riteChestItems(level(), rolls), mark) ?? riteChestItems(level(), rolls),",
+    "new": "      stockPile(riteStockOf(C.day), [], () => riteChestItems(1, rolls), mark) ?? riteChestItems(1, rolls),",
     "tests": [
       "test/net/gate/wb12d_rite_world.test.js",
       "test/net/gate/wb12d_rite_law.test.js",
       "test/net/gate/wb12d_rite_relay.test.js",
       "test/net/gate/wb12d_rite_host.test.js"
+    ]
+  },
+  {
+    "name": "WB12d-the-chest-asked-for-another-breach",
+    "file": "src/scenes/riteHost.js",
+    "old": "      stockPile(riteStockOf(C.day), [], () => riteChestItems(level(), rolls), mark) ?? riteChestItems(level(), rolls),",
+    "new": "      stockPile(riteStockOf(0), [], () => riteChestItems(level(), rolls), mark) ?? riteChestItems(level(), rolls),",
+    "tests": [
+      "test/net/gate/wb12d_rite_world.test.js"
     ]
   },
   {

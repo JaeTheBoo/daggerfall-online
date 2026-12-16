@@ -334,17 +334,18 @@ function inHole(px, py, { holeX, holeY, holeRadius, built = null }) {
  * published over its own pixel covers the same ground). punchHole keys the hole by it, so the hole is asked again
  * exactly when the pixels it covers may have moved - the set's size alone stood still when the stream dropped one
  * pixel and built another between two frames (a season's re-skin tearing a pixel down while another's build lands),
- * and left the dropped one open to the sky.
+ * and left the dropped one open to the sky. `revision` moves on every write, a replaced entry too (scenes/frameKept.js).
  */
 export class BuiltPixels extends Map {
   constructor(entries) {
     super();
     this.changes = 0;
+    this.revision = 0;
     if (entries) for (const [k, v] of entries) this.set(k, v);
   }
-  set(k, v) { if (!this.has(k)) this.changes++; return super.set(k, v); }
-  delete(k) { const had = super.delete(k); if (had) this.changes++; return had; }
-  clear() { if (this.size) this.changes++; super.clear(); }
+  set(k, v) { if (!this.has(k)) this.changes++; this.revision++; return super.set(k, v); }
+  delete(k) { const had = super.delete(k); if (had) { this.changes++; this.revision++; } return had; }
+  clear() { if (this.size) { this.changes++; this.revision++; } super.clear(); }
 }
 
 /** RED-MOUNTAIN F2: the widest square about (holeX, holeY), within the hole, whose every pixel the host has built

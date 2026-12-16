@@ -43,6 +43,8 @@ echo "== its sites"
 rm -f /etc/caddy/sites/page.caddy
 printf 'import sites/*.caddy\n' > "$CADDYFILE"
 systemctl reload caddy
+# The website pull stops too, until its owner turns it on for the next realm (site-pull.sh).
+if [ -f /etc/dfo-site/pull ]; then printf 'off\n' > /etc/dfo-site/pull; fi
 
 rm -f "$REALM_RECORD"
 echo "== the $said realm is off this box; /srv/dfo/$said stays"

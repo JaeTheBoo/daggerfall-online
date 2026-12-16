@@ -93,12 +93,6 @@ export const EG_CANTRIPS = Object.freeze([
 ]);
 /** A CACHE's kinds (section 17.1). */
 export const EG_CACHES = Object.freeze(['shard', 'tonic', 'cant', 'lumen']);
-export const EG_CACHE_NAMES = Object.freeze({
-  shard: 'a Vestige shard',
-  tonic: 'a Spire Tonic',
-  cant: 'a Cantrip',
-  lumen: '10 lumen',
-});
 /** Lumen for a slain add (to its slayer) and a closed rift (to every living member). */
 export const EG_LUMEN_ADD = 1;
 export const EG_LUMEN_RIFT = 3;
@@ -112,14 +106,6 @@ export const EG_TIDE_NAMES = Object.freeze({
   hungering: 'Hungering Dark',
 });
 export const EG_STRATA = Object.freeze(['twincourt', 'mingled', 'oldmasters', 'moltenrim', 'kynchampions', 'hollow']);
-export const EG_STRATA_NAMES = Object.freeze({
-  twincourt: 'The Twin Court',
-  mingled: 'The Mingled Legion',
-  oldmasters: 'The Old Masters',
-  moltenrim: 'The Molten Rim',
-  kynchampions: 'Kyn Champions',
-  hollow: 'The Hollow Offer',
-});
 
 // ── the company's word ──────────────────────────────────────────────────────────────────────────────────────
 /** A choice put to the company: `q` its question's key, `o` its options (1 for yes/no), open EG_ASK_MS. */

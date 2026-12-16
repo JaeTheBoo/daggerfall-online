@@ -128,14 +128,32 @@ test('CRAFT4 a made piece: its products row a step better and its record re-sign
   assert.deepEqual([fine.quality, fine.rarity, fine.customEnchantments.length], [3, undefined, 1], 'enchanted since, never minted again - no roll over what it carries');
 });
 
-test('CRAFT4 the temper\'s refusals: the rank, the Stores (gold\'s units never), a piece no temper takes, a quality with no step, another\'s piece, none, a listed one, a bad id; a request asked twice answered once', async () => {
+test('CRAFT4 a temper is a station\'s: Steel bought with gold raises a made piece, which is walled to gold as its goods are (bought_with gold, loose 1); own Steel leaves a piece unwalled (mutants: the temper reads loose alone; the temper unmarked)', async () => {
+  const t = await stand({ tracks: { smithing: 10 } });
+  const wall = (pv) => ({ ...t.raw.prepare('SELECT quality, bought_with, loose FROM products WHERE provenance = ?').get(pv) });
+  const gilt = await madePiece(t, { quality: 2 });
+  t.give(STEEL, 2, 'gold');
+  const r = await t.ask('/v1/prof/temper', { recipe: 'longsword:steel', quality: 2, provenance: gilt.provenance, rid: rid() });
+  assert.equal(r.body.ok, true, JSON.stringify(r.body));
+  assert.deepEqual(wall(gilt.provenance), { quality: 3, bought_with: 'gold', loose: 1 });
+  assert.equal(t.held(STEEL), 0, 'both of gold\'s spent');
+  const plain = await madePiece(t, { provenance: '4444444444444444', quality: 2 });
+  t.give(STEEL, 2);
+  const p = await t.ask('/v1/prof/temper', { recipe: 'longsword:steel', quality: 2, provenance: plain.provenance, rid: rid() });
+  assert.equal(p.body.ok, true, JSON.stringify(p.body));
+  assert.deepEqual(wall(plain.provenance), { quality: 3, bought_with: null, loose: 0 });
+});
+
+test('CRAFT4 the temper\'s refusals: the rank, the Stores (gold\'s units count, a station\'s), a piece no temper takes, a quality with no step, another\'s piece, none, a listed one, a bad id; a request asked twice answered once', async () => {
   const t = await stand({ tracks: { smithing: 9 }, stores: { [STEEL]: 1 } });
   const ask = (body) => t.ask('/v1/prof/temper', { recipe: 'longsword:steel', quality: 1, rid: rid(), ...body });
   assert.equal((await ask({})).body.error, 'prof-rank', 'the Steel\'s rank, 10');
   t.raw.prepare('UPDATE prof_tracks SET xp = ? WHERE player = ?').run(xpForRank(10), t.mac.id);
   assert.equal((await ask({})).body.error, 'stores-short');
-  t.give(STEEL, 5, 'gold');
-  assert.equal((await ask({})).body.error, 'stores-gold', 'units bought with gold are the market\'s, never a temper\'s');
+  t.give(STEEL, 1, 'gold');
+  const both = await ask({});
+  assert.equal(both.body.ok, true, `a temper is a station's: the ingot bought with gold counts beside the own one - ${JSON.stringify(both.body)}`);
+  assert.equal(t.held(STEEL), 0, 'both spent');
   for (const recipe of ['ring:silver', 'staff:pine', 'repair-kit:iron', 'nope']) assert.equal((await ask({ recipe })).body.error, 'prof-temper', recipe);
   for (const quality of [3, 4, -1, 1.5, '1']) assert.equal((await ask({ quality })).body.error, 'prof-temper-top', String(quality));
   assert.equal((await ask({ provenance: 'zz' })).body.error, 'bad-piece');
@@ -148,11 +166,11 @@ test('CRAFT4 the temper\'s refusals: the rank, the Stores (gold\'s units never),
   assert.equal((await ask({ provenance: '2222222222222222', recipe: 'longsword:iron' })).body.error, 'prof-temper', 'of the recipe asked');
   t.raw.prepare('UPDATE products SET listed = 1 WHERE provenance = ?').run('2222222222222222');
   assert.equal((await ask({ provenance: '2222222222222222' })).body.error, 'prof-piece-busy', 'listed');
-  assert.equal(t.held(STEEL), 14, 'nothing spent by a refusal');
+  assert.equal(t.held(STEEL), 9, 'nothing spent by a refusal');
   const once = { recipe: 'longsword:steel', quality: 1, rid: 'the-one-temper' };
   const a = await t.ask('/v1/prof/temper', once), b = await t.ask('/v1/prof/temper', once);
   assert.deepEqual([a.body.ok, a.body.repeat, b.body.ok, b.body.repeat, b.body.quality], [true, undefined, true, true, 2]);
-  assert.equal(t.held(STEEL), 12, 'spent once');
+  assert.equal(t.held(STEEL), 7, 'spent once');
   const asked = await t.ask('/v1/prof/temper', { ...once, quality: 3 });
   assert.deepEqual([asked.body.repeat, asked.body.quality], [true, 2], 'a request asked again is its first answer, whatever it says now');
   for (const k of ['prof-temper', 'prof-temper-top', 'prof-temper-stale', 'prof-reforge']) assert.equal(typeof REFUSALS[k], 'string', k);
@@ -198,7 +216,7 @@ test('CRAFT4 law: the recipe a piece is tempered by - its own where made; a foun
 
 // ─── THE REFORGE WITH ESSENCE ────────────────────────────────────────
 
-test('CRAFT4 the Reforge with Essence through the real Worker: Enchanting 50, 2 Essence a Magic line and 5 a Rare\'s, never gold\'s units, no XP; the seed the service\'s and the piece\'s line rolled off it; a request asked twice the same seed', async () => {
+test('CRAFT4 the Reforge with Essence through the real Worker: Enchanting 50, 2 Essence a Magic line and 5 a Rare\'s, gold\'s units too, no XP; the seed the service\'s and the piece\'s line rolled off it; a request asked twice the same seed', async () => {
   const t = await stand({ tracks: { enchanting: 49 }, stores: { [ARCANE_ESSENCE.key]: 7 } });
   const ask = (tier, id = rid(), count) => t.ask('/v1/prof/reforge', { tier, rid: id, ...(count === undefined ? {} : { count }) });
   assert.equal((await ask('magic')).body.error, 'prof-rank');
@@ -226,12 +244,12 @@ test('CRAFT4 the Reforge with Essence through the real Worker: Enchanting 50, 2 
   assert.equal(t.held(ARCANE_ESSENCE.key), 0, 'spent once');
   assert.equal((await ask('magic')).body.error, 'stores-short');
   t.give(ARCANE_ESSENCE.key, 9, 'gold');
-  assert.equal((await ask('magic')).body.error, 'stores-gold');
-  assert.equal(t.raw.prepare('SELECT COUNT(*) AS n FROM prof_reforges').get().n, 2);
+  assert.equal((await ask('magic')).body.essence, 2, 'a reforge is a station\'s: Essence bought with gold counts');
+  assert.equal(t.raw.prepare('SELECT COUNT(*) AS n FROM prof_reforges').get().n, 3);
   // REFORGE-REPLACE: the piece's count doubles the Essence - the book asks it with the piece's (reforgeCount), and a count
   // no piece holds is refused before a unit moves
   t.give(ARCANE_ESSENCE.key, 30);
-  const had = t.held(ARCANE_ESSENCE.key);   // the 30, and the 9 gold's units no reforge spends
+  const had = t.held(ARCANE_ESSENCE.key);   // the 30, and the 7 gold's units left
   for (const bad of [-1, REFORGES_MAX + 1, 1.5, '1']) assert.equal((await ask('rare', rid(), bad)).body.error, 'prof-reforge', `count ${bad}`);
   assert.equal(t.held(ARCANE_ESSENCE.key), had, 'nothing spent for a count refused');
   const second = await t.book.reforge('magic', reforgeCount(sword));
@@ -241,7 +259,7 @@ test('CRAFT4 the Reforge with Essence through the real Worker: Enchanting 50, 2 
   assert.deepEqual([fresh.data?.essence, once.data?.essence, fresh.data?.seed === once.data?.seed, t.held(ARCANE_ESSENCE.key)], [2, 4, false, had - 10]);
   assert.equal((await ask('rare', rid(), 1)).body.essence, 10);
   assert.equal(t.held(ARCANE_ESSENCE.key), had - 20);
-  assert.equal((await ask('magic', rid(), 3)).body.error, 'stores-gold', 'eight times the Essence, or none - the 10 left and gold\'s units never');
+  assert.equal((await ask('rare', rid(), 2)).body.error, 'stores-short', 'four times a Rare\'s Essence, or none - 17 left');
 });
 
 test('CRAFT4 the Reforge with Essence on the piece: the Loot arc\'s own Reforge - a known Magic or Rare piece, not worn, REFORGE-REPLACE: any line however often, never one nothing else can replace; nothing rolled for a refusal', () => {

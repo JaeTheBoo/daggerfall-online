@@ -3,7 +3,7 @@
 // training session and a quest's lesson. Each reads the character's own clock, `lastGameMinutes` (the save's on the
 // judge, the world tick's on the page), and never a clock the act carries. A session's roll is seeded by the home
 // (`a.r`, a keyed hash the page cannot know ahead), so waiting, moving a clock or practising rolls nothing again.
-import { raiseSkills, skillCheckWait, SKILL_ADVANCEMENT_MULTIPLIER } from './advancement.js';
+import { raiseSkills, SKILL_ADVANCEMENT_MULTIPLIER } from './advancement.js';
 import { usesVirtueLeveling } from './oblivionLeveling.js';
 import { tallySkill } from './skills.js';
 import { trainSkill, trainingTooSoon, tooSkilledToTrain, trainingPriceAt } from './guild/guildServiceActions.js';
@@ -118,15 +118,14 @@ export function trainPrice(entity, a) {
 const sessionTally = (k, roll) => (10 + Math.floor(roll() * 11)) * (SKILL_ADVANCEMENT_MULTIPLIER[k] ?? 1);
 
 /**
- * The raise: DFU's pass on the character's clock, which needs more than six hours since the last. The level-up stays
- * its own act, so the pass never spends a level here, and only the classic leveling is played online. The uses a
- * pass the held clock refused would have read (`a.o`, the home's) pass first, as that pass would have, and the pass
- * then weighs only the uses gained since.
+ * The raise: DFU's pass on the character's clock, with no six-hour wait online. The level-up stays its own act, so the
+ * pass never spends a level here, and only the classic leveling is played online. The uses a raise still owes (`a.o`,
+ * the home's) pass first, and the pass then weighs only the uses gained since.
  * @param {any} entity @param {any} [a]
  */
 export function raiseRule(entity, a = {}) {
   const minutes = minutesOf(entity);
-  if (!entity.chargenDone || usesVirtueLeveling(entity) || skillCheckWait(entity, minutes) > 0) return refused();
+  if (!entity.chargenDone || usesVirtueLeveling(entity)) return refused();
   // an act's lists go whole, and a save that never passed 100 holds no progress yet: the pass's own start for it
   if (!Array.isArray(entity.skillProgress)) entity.skillProgress = new Array(entity.skillUses?.length ?? 35).fill(0);
   if (Array.isArray(a?.o)) owedPass(entity, a.o, minutes);
@@ -135,7 +134,7 @@ export function raiseRule(entity, a = {}) {
 }
 
 /**
- * The pass a refused raise owes: each skill weighs the uses it held then (`owed`), or fewer if it holds fewer now, and
+ * The pass a raise still owes: each skill weighs the uses it held then (`owed`), or fewer if it holds fewer now, and
  * gets back what it gained since. The check's stamp is left for the pass that follows.
  * @param {any} entity @param {number[]} owed @param {number} minutes
  */

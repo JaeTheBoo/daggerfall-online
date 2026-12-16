@@ -92,8 +92,8 @@
   {
     "name": "SD-ONLINE-the-small-room-refused",
     "file": "src/net/wire.js",
-    "old": "dungeon:m[1-9]\\\\d{0,9}(?:(?:\\\\.[ms])?",
-    "new": "dungeon:m[1-9]\\\\d{0,9}(?:(?:\\\\.m)?",
+    "old": "dungeon:m[1-9]\\\\d{0,9}(?:\\\\.[ms])?(?:\\\\.c[1-9]\\\\d{0,2})?(?:${INSTANCE_TAG_SOURCE})?|",
+    "new": "dungeon:m[1-9]\\\\d{0,9}(?:\\\\.m)?(?:\\\\.c[1-9]\\\\d{0,2})?(?:${INSTANCE_TAG_SOURCE})?|",
     "tests": [
       "test/systems/sdonline.test.js"
     ],

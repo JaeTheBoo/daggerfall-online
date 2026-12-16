@@ -77,17 +77,15 @@ test('c2combat combat-17: the host gates - class-only, the rolls, the cached voi
   assert.equal(g.clip, 408, 'the player grunt reads the PLAYER race (Khajiit male)');
 });
 
-test('c2combat combat-12: the backstab roll draws ONLY behind the >1 gate; a landed backstab speaks', () => {
-  // level <= 1: the rolls function must never be consulted
-  const bomb = () => { throw new Error('drawn'); };
-  assert.equal(backstabDamage(10, 0, bomb), 10);
-  assert.equal(backstabDamage(10, 1, bomb), 10);
-  // level > 1: the roll draws; a success triples and SAYS so
+test('c2combat combat-12: a backstab draws no roll; a landed backstab speaks', () => {
+  // no skill: no bonus, and nothing said
   const said = [];
-  assert.equal(backstabDamage(10, 50, () => 0.4, (l) => said.push(l)), 30);
+  assert.equal(backstabDamage(10, 0, (l) => said.push(l)), 10);
+  assert.deepEqual(said, []);
+  // any skill: the bonus lands every time and SAYS so
+  assert.equal(backstabDamage(10, 50, (l) => said.push(l)), 50);
   assert.deepEqual(said, [SUCCESSFUL_BACKSTAB_TEXT]);
   assert.deepEqual(said, ['Successful backstab!'], 'the row, not a paraphrase (Internal_Strings.csv:57)');
-  assert.equal(backstabDamage(10, 50, () => 0.6), 10);
 });
 
 test('c2combat combat-12: the enemy melee DFRandom byte draws on every idle classic tick', () => {

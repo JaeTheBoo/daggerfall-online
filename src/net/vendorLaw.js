@@ -46,9 +46,6 @@ export function vendorOf(raw) {
   return { map, id };
 }
 
-/** Whether two vendors are the same one. */
-export const sameVendor = (a, b) => !!a && !!b && a.map === b.map && a.id === b.id;
-
 /** A search's words, folded: lower case, the spaces squeezed, bounded. */
 export function vendorQuery(q) {
   return typeof q === 'string' ? q.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, VENDOR_QUERY_MAX) : '';

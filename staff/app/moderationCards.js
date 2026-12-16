@@ -35,12 +35,12 @@ function refused(setStatus, answer) {
 export function createStruckBannedCard({ staff, setStatus, toast, onFind, showStruck = true, showBanned = true, canUnban = true }) {
   const struckRows = h('div', { class: 'items' });
   const bannedRows = h('div', { class: 'items' });
-  const struckMore = h('button', { class: 'btn', type: 'button', hidden: true }, 'More');
-  const bannedMore = h('button', { class: 'btn', type: 'button', hidden: true }, 'More');
+  const struckMore = h('button', { class: 'btn', type: 'button', hidden: true, hint: 'Lists more struck accounts.' }, 'More');
+  const bannedMore = h('button', { class: 'btn', type: 'button', hidden: true, hint: 'Lists more banned accounts.' }, 'More');
   let struckNext = null;
   let bannedNext = null;
   const nameButton = (line, findName) =>
-    h('button', { class: 'linkish', type: 'button', title: "Find this account's characters", onclick: () => onFind(findName) }, h('b', { text: line.title }));
+    h('button', { class: 'linkish', type: 'button', hint: "Lists this account's characters.", onclick: () => onFind(findName) }, h('b', { text: line.title }));
 
   async function loadStruck(reset = true) {
     if (reset) fill(struckRows, quiet('Loading.'));
@@ -76,9 +76,9 @@ export function createStruckBannedCard({ staff, setStatus, toast, onFind, showSt
       const line = bannedLine(row);
       const slot = h('div');
       const unban = h('button', {
-        class: 'btn', type: 'button',
+        class: 'btn', type: 'button', hint: 'Lets the account play again now. You confirm first.',
         onclick: () => {
-          const confirm = h('button', { class: 'btn danger', type: 'button' }, `Unban ${line.title}`);
+          const confirm = h('button', { class: 'btn danger', type: 'button', hint: 'Lifts the ban now.' }, `Unban ${line.title}`);
           confirm.addEventListener('click', async () => {
             confirm.disabled = true;
             const done = await staff.call('/v1/staff/unban', { target: row.id });
@@ -90,7 +90,7 @@ export function createStruckBannedCard({ staff, setStatus, toast, onFind, showSt
             toast?.(`Unbanned ${line.title}.`);
             await loadBanned();
           });
-          fill(slot, h('div', { class: 'actform' }, confirm, h('button', { class: 'btn', type: 'button', onclick: () => fill(slot) }, 'Cancel')));
+          fill(slot, h('div', { class: 'actform' }, confirm, h('button', { class: 'btn', type: 'button', hint: 'Nothing is sent.', onclick: () => fill(slot) }, 'Cancel')));
         },
       }, 'Unban');
       bannedRows.append(h('div', { class: 'item' }, h('div', { class: 'line' }, nameButton(line, row.handle || row.name), h('span', { class: 'dim', text: line.facts }), ...(canUnban ? [h('span', { class: 'acts' }, unban)] : [])), slot));
@@ -136,7 +136,7 @@ export function createWatchlistCard({ staff, setStatus, onFind }) {
     fill(rows, ...(watched.length ? [] : [quiet("Nobody is on your watchlist. Watch a player from their character's Actions.")]));
     for (const row of watched) {
       const remove = h('button', {
-        class: 'btn', type: 'button',
+        class: 'btn', type: 'button', hint: 'Takes the account off your watchlist.',
         onclick: async () => {
           remove.disabled = true;
           const done = await staff.call('/v1/staff/watch/remove', { target: row.sub });
@@ -150,7 +150,7 @@ export function createWatchlistCard({ staff, setStatus, onFind }) {
       }, 'Stop watching');
       const facts = [row.playing ? 'playing now' : 'not playing', row.events ? `${row.events} lately` : null].filter(Boolean).join(' · ');
       rows.append(h('div', { class: 'item' }, h('div', { class: 'line' },
-        h('button', { class: 'linkish', type: 'button', onclick: () => onFind(row.name) }, h('b', { text: row.name })),
+        h('button', { class: 'linkish', type: 'button', hint: "Lists this account's characters.", onclick: () => onFind(row.name) }, h('b', { text: row.name })),
         h('span', { class: `dim${row.playing ? ' online' : ''}`, text: facts }), h('span', { class: 'acts' }, remove))));
     }
     if (!happened.ok) {
@@ -186,10 +186,10 @@ export function createWatchlistCard({ staff, setStatus, onFind }) {
 export function createDirectChatCard({ staff, setStatus, target, name }) {
   const lines = h('div', { class: 'chatlines directlines', role: 'log', 'aria-live': 'polite' }, quiet('Reading the chat.'));
   const input = h('input', { type: 'text', maxlength: String(DIRECT_CHAT_MAX), placeholder: `A line only ${name} reads`, 'aria-label': `A line only ${name} reads` });
-  const send = h('button', { class: 'btn', type: 'submit' }, 'Send');
+  const send = h('button', { class: 'btn', type: 'submit', hint: `Sends the line to ${name} alone.` }, 'Send');
   const form = h('form', { class: 'chatsend' }, input, send);
   const state = h('span', { class: 'dim' });
-  const closeButton = h('button', { class: 'btn', type: 'button', hidden: true }, 'Close chat');
+  const closeButton = h('button', { class: 'btn', type: 'button', hidden: true, hint: 'Ends this chat for you and the player.' }, 'Close chat');
   let timer = 0;
   let open = false;
   let shownPrint = '';
@@ -266,9 +266,9 @@ export function createDirectChatCard({ staff, setStatus, target, name }) {
 /** An account's staff notes, newest first, and a box to add one where the member may (`canAdd`). @param {CardDeps & { target: string, canAdd?: boolean }} deps */
 export function createNotesCard({ staff, setStatus, toast, target, canAdd = true }) {
   const rows = h('div', { class: 'items' }, quiet('Reading the notes.'));
-  const more = h('button', { class: 'btn', type: 'button', hidden: true }, 'Older notes');
+  const more = h('button', { class: 'btn', type: 'button', hidden: true, hint: 'Shows older notes.' }, 'Older notes');
   const text = h('textarea', { rows: '2', maxlength: String(NOTE_MAX), placeholder: 'What staff should know about this player', 'aria-label': 'A new staff note' });
-  const add = h('button', { class: 'btn', type: 'submit' }, 'Add');
+  const add = h('button', { class: 'btn', type: 'submit', hint: 'Adds the note. Every member who reads staff notes sees it.' }, 'Add');
   const form = h('form', { class: 'noteadd' }, text, add);
   let next = null;
 

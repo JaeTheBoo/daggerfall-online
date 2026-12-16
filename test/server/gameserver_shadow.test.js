@@ -267,7 +267,7 @@ async function keys() {
   return { privateKey: kp.privateKey, publicKey: await importPublicKeyB64(raw, { subtle }) };
 }
 
-const tokenFor = (privateKey, s) => mintToken({ s, n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+const tokenFor = (privateKey, s) => mintToken({ s, n: 'Tester', k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
 
 test('game server: a seat gets a shadow on the room walls, takes `in` batches, and is closed on a bad one', async (t) => {
   const { privateKey, publicKey } = await keys();

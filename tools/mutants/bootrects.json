@@ -2,7 +2,7 @@
   {
     "name": "BR-every-block-read-again",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "    return setLocationTiles(loc, mapsFile, own ? blocksFile : shared, scratch.fill(0));",
+    "old": "    return keptLocationRect(() => locationRectText(loc, mapsFile), () => setLocationTiles(loc, mapsFile, shared, scratch.fill(0)));",
     "new": "    return setLocationTiles(loc, mapsFile, blocksFile, scratch.fill(0));",
     "tests": [
       "test/world/terrain/bootrects.test.js"
@@ -38,8 +38,8 @@
   {
     "name": "BR-as-dropped",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "    const loc = as ? { ...dfLocation, ...as } : dfLocation;",
-    "new": "    const loc = dfLocation;",
+    "old": "  const readAs = (dfLocation) => (as ? { ...dfLocation, ...as } : dfLocation);",
+    "new": "  const readAs = (dfLocation) => dfLocation;",
     "tests": [
       "test/world/terrain/bootrects.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "BR-no-door-reads-through",
     "file": "src/world/terrain/terrainTiles.js",
-    "old": "    const own = door !== null && (",
-    "new": "    const own = door === null || (",
+    "old": "    return door !== null && (",
+    "new": "    return door === null || (",
     "tests": [
       "test/world/terrain/bootrects.test.js"
     ]

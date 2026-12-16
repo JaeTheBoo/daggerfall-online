@@ -17,7 +17,7 @@
 #   leaf-trust IP    on the leaf: reads that watcher's certificate on stdin, then sends it the logs
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
-# needrestart would restart services whose libraries an install touched, and a restarted runner loses its job.
+# needrestart would restart services whose libraries an install touched, and a restarted game service drops its players.
 export NEEDRESTART_SUSPEND=1
 
 # Grafana, Loki and Alloy take Grafana Labs' updates on their own, each within this major version.

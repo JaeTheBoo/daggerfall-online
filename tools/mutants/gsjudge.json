@@ -49,8 +49,8 @@
   {
     "name": "GSJUDGE-characters-never-forgotten",
     "file": "game-server/src/spells.js",
-    "old": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || live)) break;\n      this.seats.delete(key);",
-    "new": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || live)) break;",
+    "old": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || live || owed)) break;\n      this.seats.delete(key);",
+    "new": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || live || owed)) break;",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]

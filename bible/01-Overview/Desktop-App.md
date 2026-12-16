@@ -3,7 +3,7 @@
 The desktop app is the same game outside the browser: an Electron shell (`app/`) that loads the same `dist/` the
 website deploys, with no fork of the game code. It adds saves as real files, ARENA2 read straight from the player's
 folder, a launcher, and updates that fetch only the files that changed. Players download it from the landing page's
-installer links; it opens on the launcher, and Play starts the game.
+installer links. It opens the game, and the launcher only on the first run or when asked (The launcher, below).
 
 ## How it works
 
@@ -13,17 +13,28 @@ installer links; it opens on the launcher, and Play starts the game.
   browser. `app/lib/fileStorage.cjs` keeps localStorage's words over files under userData:
   `Saves/SAVE<n>/SaveData.txt`, `SaveInfo.txt` and `Screenshot.jpg` for a slot, `Prefs/<key>` for the rest. Writes go
   to a temp file, then rename.
+- **The sandbox.** The game window, like the launcher, runs in Chromium's sandbox, so its preload (`app/preload.cjs`)
+  can require `electron` alone. The store runs in the main process (`app/lib/storageHost.cjs`) and answers the game's
+  own window over one synchronous channel. The preload keeps the read cache and the list of keys with the store's
+  timings: a value stands 1 s, the list 2 s, and a fresh list empties the cache. A town reads one key hundreds of
+  times a second, so nearly every read stays in the page. A failed write throws in the page, as localStorage's does.
 - **userData** is `<appData>/Daggerfall JavaScript` whatever the product is called, so a rename never strands saves,
-  prefs or `config.json` (`DAGGER_USER_DATA` moves it). Updates never touch it.
+  prefs or `config.json` (`DAGGER_USER_DATA` moves it). The loader and the shell read one rule for it
+  (`app/lib/userDataFolder.cjs`). Updates never move it.
 - **The protocol.** `app/main.cjs` `handleDagger` serves `dagger://game` from `dist/` (inside `app.asar` when
   packaged) and answers `./arena2/*` from the player's folder, case-insensitively, with the `BOOKS/` fallback. With no
   folder the requests fail and the game's own in-page picker takes over. `dagger://launcher` is a separate origin.
   The scheme has `codeCache: true`, so V8 keeps compiled scripts between launches.
 - **Fences.** One instance runs per userData. Navigation stays on `dagger://`; http(s) opens in the system browser.
+- **Permissions.** `app/lib/pagePermissions.cjs` answers both of Chromium's questions, a request and a check, the
+  same way. The game page gets what the game uses: the pointer lock, fullscreen, MIDI out, copy and paste, and the
+  Save As dialog. Electron asks a MIDI request as `midiSysex`, so that name is granted too. The launcher and every
+  other page or frame get nothing.
 - **Leaving.** Electron draws no "Leave site?" box, so when the player closes, quits or reloads while the game's
   unload guard holds, the shell asks **Leave / Stay** itself, Stay the default (`app/lib/shellDialogs.cjs`).
-- **The File menu** has Open Saves Folder, Locate ARENA2 Folder, the update checks and Restart to Update. A folder
-  pick clears the game's stored in-page ARENA2 at the next boot (`arena2IngestClear`), so it never shadows the folder.
+- **The File menu** has Open Saves Folder, Locate ARENA2 Folder, Private Server, the update checks and Restart to
+  Update. A folder pick clears the game's stored in-page ARENA2 at the next boot (`arena2IngestClear`), so it never
+  shadows the folder.
 
 Music packs, texture packs and Morrowind data stay in IndexedDB, which Chromium keeps under userData.
 
@@ -40,22 +51,39 @@ npm run dist           # installers into app/release/
 headless runs. `tools/appShellProbe.mjs` drives the real shell under xvfb; `DAGGER_SHELL_EXE` points it at a packaged
 build.
 
+**The Windows installer** is electron-builder's assisted NSIS installer. It asks where to install, then shows its own
+page with a **Create a desktop shortcut** box, ticked at first (`app/installer/desktopShortcut.nsh`). electron-builder
+makes the shortcut and keeps the player's choice across silent updates. The page only asks, and on a fresh install
+the player said no on, it takes the new shortcut away. An update and a silent install never show the page. The
+portable exe and the test realm's installer have no such page.
+
 ### Releases
 
-`.github/workflows/release-desktop.yml` cuts a release for a merge to main once `deploy.yml` has passed on it, for
-a pushed `app-v*` tag, or for a dispatch with `release_tag`. A merge is released only when the client moved since the
+`.github/workflows/release-desktop.yml` cuts a release for a merge to main once `deploy.yml` has passed on it, or for
+a dispatch on main with `release_tag`. A pushed `app-v*` tag starts nothing: anyone with write access can push one,
+and `publish` takes `RELEASE_TOKEN` from the `production` environment, which serves main alone (`CI-Box.md`). Only an
+admin may move or delete an `app-v*` tag (the "Release tags" ruleset). A merge is released only when the client moved since the
 newest release on main's line, whose tag this repository keeps (`infra/realm/deployParts.mjs`). A dispatch with no tag builds artifacts only, with
 `publish: null` and no update metadata.
 
 1. `version` resolves one number for every job: on main `app-v<MAJOR.MINOR>.<commits>`, MAJOR.MINOR from
-   `app/package.json` and the patch from `git rev-list --count HEAD`. It also derives the update number and shell id,
-   and names the commit every job builds and tags: for a main release, the one the deploy verified and published.
-2. `gate` runs `.github/workflows/verify.yml` on the commit of a tag or a dispatch. A main release skips it, because
+   `app/package.json` and the patch from `git rev-list --count HEAD`. It also derives the update number, the shell id
+   and the fixed part's id (`fixed`), and names the commit every job builds and tags: for a main release, the one the
+   deploy verified and published. When the client moved, it writes the game's patch notes file once
+   (`10-UI/Changelog-Window.md`).
+2. `gate` runs `.github/workflows/verify.yml` on the commit of a dispatch. A main release skips it, because
    the deploy's run verified that commit already.
-3. `build` runs on Ubuntu, Windows and macOS with a 4 GB Node heap. Each stamps the version, indexes the bundled
-   game (`scripts/desktopRelease.mjs seed`) and runs electron-builder. The Ubuntu leg packs the game (`pack`).
-4. `publish` runs only when every leg passed. It adds each download under its two older names (`alias`) and checks
-   the set is whole (`check`). `delta` fails it when the game update would re-download over half the game. It writes
+3. `build` runs on Ubuntu, Windows and macOS with a 4 GB Node heap. Each stamps the version, puts the patch notes file
+   beside the game's page, indexes the bundled game (`scripts/desktopRelease.mjs seed`), writes the code seed
+   (`codeseed`) and runs electron-builder. The Ubuntu leg packs the game (`pack`).
+4. `sign` runs when every leg passed. It builds the code pack from the commit and signs it, and adds the signed key
+   list when the tree has one. Then it lists each file's size, sha256 and sha512 and signs the list with
+   `RELEASE_SIGNING_KEY` (`sign`), and reads it back with the shell's own keys. It is the only job in the
+   `release-signing` environment and holds no other secret (Signed releases, below).
+5. `publish` runs only when every leg passed and `sign` did. It adds each download under its two older names
+   (`alias`), checks the set is whole (`check`), and checks the signed statement against every file's bytes, and
+   the code pack and key list against the shell's keys (`verify`). `delta` fails it when the game update would
+   re-download over half the game. It writes
    the notes (`notes`), refuses an already published tag, and stages a draft at the built commit. One PATCH publishes
    it. `shouldMarkLatest` keeps a re-cut of an older build from taking `latest`.
 
@@ -64,8 +92,10 @@ The downloads keep fixed names (`app/lib/downloads.cjs` `DOWNLOAD_FILES`): `Dagg
 `releases/latest/download/<name>` always serves the newest, and the landing page links them directly. Each release
 also carries every download under the names it had before (`OLD_DOWNLOAD_FILES`, one set per earlier product
 name), so older copies and shared links still reach it. The game channel's own files keep their names
-(`DFO-Online-game.json.gz`, `DFO-Online-game.pack`): every installed launcher asks for exactly those. Builds are
-unsigned; the macOS app is signed ad hoc (`app/afterPack.cjs`).
+(`DFO-Online-game.json.gz`, `DFO-Online-game.pack`): every installed launcher asks for exactly those. The signed
+statement is `Daggerfall-Online-release.json`, the code pack `Daggerfall-Online-code.json`, and the key list, when
+there is one, `Daggerfall-Online-keys.json`. The installers carry no operating system's code signature; the macOS
+app is signed ad hoc (`app/afterPack.cjs`).
 
 **Update numbers.** The player sees `Update MAJOR.MINOR.PATCH`, not the installer's version.
 `scripts/updateLine.mjs` `UPDATE_LINE` holds the line. `scripts/updateNumber.mjs` makes each first-parent commit on
@@ -84,13 +114,14 @@ Discord (Hosting.md, The Release Notes post).
 (`app/main.cjs` `RELEASES_LATEST_API`, `app/lib/downloads.cjs` `RELEASES_URL`, and `app/package.json`'s `publish`,
 which the updater reads). The website's downloads link there too. That repository must stay public, and its Actions
 stay off. Unset, `vars.RELEASE_REPO` is the repository the workflow runs in. Set to another, `publish` stages there
-with `secrets.RELEASE_TOKEN`, a token for that repository alone. Its tag goes on the host's default branch, because
+with `secrets.RELEASE_TOKEN`, a token for that repository alone, kept in the `production` environment. Its tag goes on the host's default branch, because
 the built commit is not there. The same tag is cut here at the built commit, so `notes` and `renotes` still find it.
 
 **The old host.** Copies installed before the move ask `Lattymoy/daggerfall-js-source` for updates. Its newest release
 is the first one built to read the new host, so an old copy that updates moves across. No release is published there
 again, and that release stays its newest. The new host also carries the private servers' pinned release
-(`app/lib/hostingPin.cjs`), because a copy fetches that release's game by its tag.
+(`app/lib/hostingPin.cjs`), because a copy fetches that release's game by its tag. That release has no signed
+statement, so the pin also names its manifest's sha256, and a copy takes no other manifest under that tag.
 
 **The public copy.** `.github/workflows/public-copy.yml` fills a new public repository by hand, and its Actions must
 be off. `seed` pushes main's tree as one commit with no history and no tags. It leaves out the bible, every
@@ -123,32 +154,107 @@ first. A clean run is not proof: the dictionary, the topics, the articles and th
 ### Updating a copy
 
 Every check runs inside two gates: the Check for Updates Automatically switch (`updateCheck` in `config.json`) and
-`DAGGER_NO_UPDATE_CHECK`. The launcher checks at launch, and a running copy checks again every `RECHECK_MS`
-(`app/lib/launcherState.cjs`).
+`DAGGER_NO_UPDATE_CHECK`. Every start checks, the game's as it opens and the launcher's before Play, and a running
+copy checks again every `RECHECK_MS` (`app/lib/launcherState.cjs`).
 
 - **The game's files** come first, on every platform (`app/main.cjs` `askGame`). A release carries the game as
   `DFO-Online-game.pack` (each file of `dist/` compressed on its own, in path order) and `DFO-Online-game.json.gz`
   (each file's path, size, sha256 and place in the pack, plus the version and the shell id). `app/lib/gameChannel.cjs`
   `planUpdate` keeps what the copy holds and fetches the rest by HTTP Range, one range a request, four at a time.
-  Every file is hashed before it is written. `gameFetch` reaches only this repository's release downloads.
+  The manifest is held to the signed statement before it is read, and every file is hashed against the manifest
+  before it is written. `gameFetch` reaches only this repository's release downloads.
 - **On disk** (`app/lib/gameStore.cjs`), a version lives in `<userData>/Game/v<version>/`: its index and only the files
   that differ from the installer's seed. It is staged, made whole when `index.json` lands, then put on trial. The
   game's first boot proves it, and the version before it is deleted. A boot that fails rolls back.
+- **On its own shell.** Each version's index names the shell it was built for, and a version plays only on that shell:
+  the installed copy's, or the code pack's that runs. A version readied for another shell is dropped. A version in use
+  that was built for another gives way to the one before it, or to the install's own, whichever was built for this
+  shell. A version on trial whose code pack is on trial too gets the pack's starts before it rolls back. A private
+  server's pinned game is the one exception (Private servers, below).
 - **When it plays.** With the launcher open it plays at once. With the game running it plays at the next start.
-- **The shell itself** updates only by its installer, when a release changes the shell id or the channel fails.
+- **The shell's code.** When a release changes only the main process's scripts (`main.cjs` and `lib/`), its fixed
+  part is the installed copy's, and its code pack carries the change (`routeFor` answers `code`). The copy fetches the
+  pack and holds it to the signed statement and the code store's checks (`app/lib/codeChannel.cjs`). Then it stages
+  the game built for that pack, and keeps the pack only once that game is whole. Both play from the next start.
+  With the launcher waiting, the app starts again before play. With a game running, the player is told, and the
+  Update button, File > Restart to Update or the update screen starts the app again.
+- **The shell itself** updates only by its installer, when a release changes the fixed part or the channel fails.
   `app/lib/autoUpdate.cjs` `updateTransport`: an installed NSIS copy and a running AppImage use electron-updater, which
-  installs at quit (no prerelease, no downgrade). Every other copy uses the notice.
-- **Self-swap.** On the notice transport the macOS app and the portable exe download their own file, check the
-  release's size and sha256, and swap it in after quit (`app/lib/selfSwap.cjs` `swapPlan`). From a disk image, a
-  translocated copy or a folder it cannot write, the notice's Download remains.
-- **In the game.** `src/systems/shellUpdates.js` says a ready update on the HUD. With the player's auto-update switch
-  on (`autoUpdates` in `src/systems/uiPrefs.js`, off by default), `src/ui/updateScreen.js` warns for a minute, saves,
-  and the shell restarts onto the update (`restartForUpdate`). File > Restart to Update applies it on request
-  (`restartToUpdate`): a game version on the page's next load, a shell update by its installer or swap.
+  installs at quit (no prerelease, no downgrade). It never downloads on its own: `askUpdater` holds `latest.yml`'s
+  files to the signed statement, then starts the download. Every other copy uses the notice.
+- **Self-swap.** On the notice transport the macOS app and the portable exe download their own file, check the size
+  and sha256 the signed statement lists, and swap it in after quit (`app/lib/selfSwap.cjs` `swapPlan`). From a disk
+  image, a translocated copy or a folder it cannot write, the notice's Download remains.
+- **A Mac too old for a release.** The signed statement names the lowest macOS the release's app opens on
+  (`minimumMacOS`, from `app/package.json` `build.mac.minimumSystemVersion`, which electron-builder also writes into
+  the app's Info.plist). On an older Mac that release is not offered: no swap, no Download, and the launcher shows no
+  update (`app/lib/updateCheck.cjs` `needsNewerMacOS`). File > Check for Updates says which macOS it needs. The game's
+  channel does not carry it either, since it changes the shell id, so the copy stays on the version it has.
+- **In the game.** `src/systems/shellUpdates.js` says a ready update on the HUD. The news carries a `kind` (`readyKind`),
+  and while it stands the menu's Update button shows. A press saves the game, then asks the shell to apply it
+  (`applyUpdate`): a game version reloads the page, and the shell's code, a swap or an installer restarts the app (no
+  box: the page saved). With the player's auto-update switch on (`autoUpdates` in `src/systems/uiPrefs.js`, off by
+  default), `src/ui/updateScreen.js` warns for a minute, saves, and the shell restarts onto the update
+  (`restartForUpdate`). File > Restart to Update applies it on request (`restartToUpdate`): a game version on the
+  page's next load, a shell update by its installer or swap.
+
+#### Signed releases
+
+Anyone who can write the release host could otherwise send code to every copy. So each release carries
+`Daggerfall-Online-release.json` (`app/lib/releaseSignature.cjs`): its tag, its commit, the lowest macOS its app opens
+on, and each built file's size, sha256 and sha512, signed with an Ed25519 key. The shell trusts the public keys in `app/lib/releaseKeys.json` and reads a
+release's statement before it takes anything from that release (`createSignedReleases`). It fails closed. A statement
+that is missing, signed by another key, about another tag or silent on a file means nothing is downloaded, swapped in
+or offered. File > Check for Updates says it could not verify the update and keeps the version in use. The older
+download names are copies made after signing, which no updater reads, so the statement does not list them.
+
+**The keys.** `node tools/releaseKey.mjs <name> <file>` makes one. It writes the private half to a file outside the
+repository, never over another, and adds the public half to `releaseKeys.json`. The shell trusts two keys. `main` is
+the `sign` job's `RELEASE_SIGNING_KEY`, in the `release-signing` environment. `backup` is kept offline. The `sign`
+job reads its statement back with the shell's own keys, so a key the shell does not trust signs nothing.
+
+**Replacing `main`.** If `main` is lost or leaked, make its successor, take the old key out of `releaseKeys.json`, and
+run `node tools/signKeyList.mjs <backup-key-file>`. It signs the trusted keys with `backup` into
+`signedKeyList.json` in `tools`, each list one serial past the last. Every release carries that file while it is in the
+tree. A copy takes it before it reads the release's statement, so a release signed with the new key reaches it
+(The loader and code packs, below). The same release ships the new `releaseKeys.json` to new installs.
+
+The test realm's copy updates from its own feed (A test realm's copy, below), which carries no signed statement.
+
+#### The loader and code packs
+
+The app starts at `app/loader.cjs`, which only an installer changes. It sets the userData folder, takes the
+single-copy lock and chooses the code to run (`app/lib/shellStart.cjs` `startShell`). A second copy quits before it
+reads anything. A code pack is the main process's scripts, `main.cjs` and `lib/`, in one signed file
+(`app/lib/codePack.cjs`). It never carries `INSTALLED_ONLY`: the loader, `package.json`, `releaseKeys.json`, and the
+ARENA2 probe, which a utility process starts from its file on disk.
+
+A release's pack arrives with the update check (The shell's code, above). Packs wait in `<userData>/Shell/` as
+`code-v<version>.json` (`app/lib/codeStore.cjs`). At every start the loader checks
+each pack again, newest first, and runs the first that passes. It must be signed by a trusted key, newer than the
+installed copy, not below the floor, not failed here, and built for the installed copy's fixed part. The fixed part's
+id is in `code-seed.json`, which the release writes into the app. A pack that does not pass is deleted.
+
+The pack runs from the bytes checked, never from a file (`app/lib/memoryModules.cjs` `runFromMemory`). Its scripts
+stand in the installed folder, so `__dirname`, the preloads, the launcher page, the game and the packages are the
+installed copy's. A relative require is answered from the pack alone, or from the installed copy for `INSTALLED_ONLY`.
+
+- **Trial.** A newer pack runs on trial. The launcher's first word or the game's `dagger:game-up` proves it
+  (`codeUp`): it becomes the floor, and older packs are deleted. A pack that does not come up in `TRIAL_STARTS`
+  starts has failed, and the one before it runs. A pack that throws while it loads fails at once, and the app starts
+  again with `--installed-shell`.
+- **Doubt runs the installed copy:** an unpackaged run, a realm's copy, `--installed-shell`, no code seed, a state or
+  key list that does not read, or no pack that passes. `state.json` holds only the floor, the trial and the failed
+  versions, so no unsigned file names the code to run.
+- **Key lists.** `<userData>/Shell/keys.json` replaces the keys that packs and release statements are checked with.
+  Only an installed key marked `signsKeyLists`, the offline `backup`, signs one, and its `serial` never goes back. A
+  leaked `backup` needs an installer.
+- **`loader.log`** in the same folder has a line for each start.
 
 ### The launcher
 
-`app/launcher/` is the app's first window on every launch, drawn from `app/lib/launcherState.cjs`. It is sandboxed
+`app/launcher/` is the app's window for the choices made before the game boots, drawn from
+`app/lib/launcherState.cjs`. It is sandboxed
 behind a small bridge (`app/launcherPreload.cjs`), with a CSP that allows nothing remote or inline. Every word,
 GitHub's notes included, reaches the page as text.
 
@@ -160,9 +266,42 @@ GitHub's notes included, reaches the page as text.
   `CHECK_TIMEOUT_MS`), a download or install, or no game files. An installer update installs before play and reopens
   the app; **Play without updating** skips it. A download that stalls for `DOWNLOAD_STALL_MS`, or an install that
   never starts within `INSTALL_GIVEUP_MS`, frees Play.
-- **`--play`** goes straight into the game (`runDirect`), for game managers and Steam shortcuts. With no game files, or
-  a saved folder that is not whole, the launcher opens instead.
+- **When it opens** (`launcherState.cjs` `directPlay`). The app opens the game (`runDirect`). The launcher opens
+  instead with no game files chosen (the first run), for a saved folder that is not whole, or when the start asks:
+  `--launcher` opens its front page, `--private-server` its Private server screen. A realm's copy opens its launcher
+  unless it is started with `--play`. A restart into the game passes `--play` alone (`argsForFirstWindow`), as game
+  managers may. A code update with the launcher waiting starts the window the launcher had (`relaunchOntoUpdate`).
+- **A restart** goes through `app/lib/relaunch.cjs` `relaunchApp`, in the shell and the loader alike. On Linux
+  it starts the AppImage file (`APPIMAGE`), not the binary inside it: the folder the AppImage mounted or unpacked goes
+  when the app quits. Electron's relaunch is not used there. Its helper runs with no-new-privileges, which stops the
+  AppImage's setuid mount helper. A `/bin/sh` started from Node waits on a pipe that closes when this copy ends, then
+  starts the AppImage. A run that was unpacked (`--appimage-extract-and-run`) is unpacked again, once the AppImage
+  that unpacked it has deleted its folder.
 - **A controller** drives it: `app/launcher/pad.js` runs the game's own `src/ui/menu/menuPad.js` over the page.
+
+### Private servers
+
+From the launcher's Private server screen a player hosts a game for 2 to 10 friends on their own PC, or joins a
+friend's. File > Private Server reaches it from the game: the game window closes, through the unload guard's Leave or
+Stay, and the app starts again with `--private-server`, because the server is chosen before the game boots. `app/lib/privateHost.mjs` runs the game's own relay, bundled by `scripts/privateRelay.mjs`, in Cloudflare's
+local runtime, and keeps the world under userData. While a private server is on, `dagger://` serves the release that
+`app/lib/hostingPin.cjs` names, so every player runs the same game.
+
+- **The pinned game** plays on whatever shell runs: the pin names its manifest's sha256, which vouches for the shell
+  that manifest names. The first Host or Join fetches it into `<userData>/Hosting game/`, a `pinned` game store. It
+  stays there between starts, though the install's own game is newer. A new install fetches it again, because the
+  files it shares with the install were the old install's.
+- **The front** listens on port 7777 on every address. It mints sign-in tokens with the host's own key
+  (`/private/token`), answers `/private/info`, and pipes each WebSocket to the relay. It counts a player per address
+  and refuses a new one past the cap.
+- **The join code** is new each time a server starts: eight letters, with no 0, O, 1 or I. The front answers nothing
+  without it. A loopback caller is held to it too, because a tunnel's agent reaches the front from 127.0.0.1. The
+  host's launcher shows the code beside the host's addresses.
+- **The bridge.** Every game, the host's own included, reaches the front through a bridge on 127.0.0.1
+  (`startBridge`). It adds the join code to each request and socket. It answers the game page's origin alone
+  (`dagger://game`, or the dev server's), so a website the player has open cannot use it.
+- **Joining.** The player types the address and the code. The shell starts a bridge and asks `/private/info` through
+  it. No answer, a wrong code and a full server each get their own message.
 
 ### Game files
 
@@ -256,15 +395,30 @@ nobody who began it.
 - Players never install each release by hand: the game updates by the per-file channel (Mac).
 - The macOS app and the portable exe update themselves where they can (the owner).
 - Forced updates are off by default; the player turns them on (the owner).
-- The launcher opens on every launch and waits for Play (Mac).
+- The app opens the game. The launcher opens only on the first run, for a folder that is not whole, or when asked,
+  and then waits for Play (the owner).
+- The Windows installer asks where to install and whether to make a desktop shortcut (the owner).
 - Saves move between the website and the app (Mac).
 - VSync off lets the app run above the screen's refresh (Mac).
 - DevTools stay in the installed app (Mac). `test/tooling/anticheat_devtools.test.js` holds this.
+- The game page is granted only the permissions the game uses, and no other page anything (the owner).
 - ARENA2 never enters the repo, the build or the installer. The shell reads the player's folder.
 - The appId `dev.daggerfalljs.app` never changes, or installed copies stop seeing updates.
 - The repository named `JaeTheBoo/dfo-online-releases` stays public, keeps that name and is never archived. Installed
   copies ask it for every update, and accept downloads from it alone.
 - `Lattymoy/daggerfall-js-source` keeps the release that moves old copies to the new host as its newest.
+- The main app takes no update its release's signed statement does not vouch for. A release key's private half never
+  enters the repository, and only the `sign` job holds `main` (the owner).
+- The app starts at a loader only an installer changes. It runs newer signed code only when every check passes, and
+  any doubt runs the installed copy (the owner).
+- Only the offline `backup` key signs a key list, and `main` never changes it. A leaked `backup` needs an installer
+  (the owner).
+- A release that changes only the shell's code reaches every copy built with the same fixed part as a code pack,
+  with no installer. Electron, the packages, the loader and the rest of the fixed part still go by the installer
+  (the owner).
+- A code pack on trial gets two starts to come up before it fails, and `--installed-shell` starts the installed code
+  whatever packs there are (the owner).
+- A private server answers nothing without its join code, and a bridge answers the game page alone (the owner).
 
 ## Daggerfall Unity
 
@@ -281,14 +435,28 @@ nobody who began it.
 - `app/main.cjs` - the shell: protocol, windows, menus, update wiring; `app/preload.cjs`, `app/launcherPreload.cjs` -
   the bridges; `app/lib/` - one pure module per concern, named above
 - `scripts/desktopRelease.mjs`, `scripts/steNotes.mjs`, `scripts/updateNumber.mjs` - release, notes, update number
+- `app/lib/releaseSignature.cjs`, `app/lib/releaseKeys.json`, `app/lib/signingKeys.cjs`, `tools/releaseKey.mjs`,
+  `test/tooling/releasesigning.test.js` - signed releases
+- `app/loader.cjs`, `app/lib/shellStart.cjs`, `app/lib/codePack.cjs`, `app/lib/codeStore.cjs`,
+  `app/lib/memoryModules.cjs`, `app/lib/userDataFolder.cjs`, `test/tooling/codepack.test.js`,
+  `test/tooling/codestore.test.js`, `test/tooling/shellloader.test.js`, `tools/mutants/shellcode.json` - the loader
+  and code packs
+- `app/lib/codeChannel.cjs`, `tools/signKeyList.mjs`, `test/tooling/shellchannel.test.js`,
+  `tools/mutants/shellrelease.json` - code packs and key lists through releases
 - `test/systems/save/filestorage.test.js`, `test/systems/save/savetransfer.test.js` - the stores
+- `app/lib/storageHost.cjs`, `test/tooling/sandboxpreload.test.js` - the sandboxed game page's store, its preload run
+  in a vm that, like the sandbox, gives out `electron` alone
 - `test/tooling/rel4_release.test.js`, `test/tooling/rel7_renotes.test.js`, `test/tooling/rel8_updates.test.js`,
   `test/tooling/ste_notes.test.js`, `test/tooling/audit_install2.test.js` - releases and notes
 - `.github/workflows/public-copy.yml`, `test/tooling/releasehost.test.js` - the release host and the public copy
 - `test/tooling/updatecheck.test.js`, `test/tooling/autoupdate.test.js`, `test/tooling/selfswap.test.js`,
   `test/tooling/da13_gamechannel.test.js` - updating
 - `test/tooling/da10_launcher.test.js`, `test/tooling/da12_directplay.test.js`, `test/tooling/da9_arena2detect.test.js`
-  - the launcher, `--play`, detection
+  - the launcher, the first window, detection
+- `app/installer/desktopShortcut.nsh`, `test/tooling/installer_desktopshortcut.test.js` - the Windows installer's page
+- `app/lib/pagePermissions.cjs`, `test/tooling/pagepermissions.test.js` - page permissions
+- `app/lib/privateHost.mjs`, `test/net/private_host.test.js`, `tools/mutants/joincode.json`,
+  `tools/privateHostProbe.mjs` - private servers
 - `test/tooling/gpubackend.test.js`, `test/tooling/shaderease_cacheturn.test.js`, `test/tooling/boot_hidden.test.js`,
   `test/render/gputrail.test.js` - graphics and boot
 - `app/lib/realm.cjs`, `app/lib/realmGame.cjs`, `app/lib/realmSignIn.cjs`, `app/launcher/ptr.html`,
@@ -298,7 +466,11 @@ nobody who began it.
 
 ## Open
 
-- Not seen on real hardware: a silent NSIS install and reopen on Windows, an AppImage swap, the macOS app.
+- No release has carried a code pack yet. The first release with the loader goes out by the installer, since it
+  changes the fixed part. The loader is checked on a packaged Windows copy with test keys, not on a player's PC.
+- No key list is signed yet, so every copy checks with its installed keys.
+- Not seen on real hardware: a silent NSIS install and reopen on Windows, an AppImage swap, the macOS app, and the
+  Windows installer's desktop shortcut page.
 - Vulkan: the blank-window box over a truly blank window and the backdrop flip are not checked on a Windows GPU.
 - `LEGACY_DOWNLOAD_FILES` copies go once no copy older than the rename is left to ask for them.
 - The test realm's copy: a whole sign-in through its launcher and a session of play in it are not seen yet. Windows

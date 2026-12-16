@@ -29,7 +29,7 @@ x1.4 at 200 (`src/systems/spell/spellPower.js` `schoolPotency`):
 |---|---|
 | Destruction | damage of Damage Health and Continuous Damage Health at a foe |
 | Restoration | Heal Health and Regenerate on the player |
-| Alteration | Shield strength on the player |
+| Alteration | Shield pool on the player (the share of each hit and its cap grow with Alteration too, `Shield-Spell.md`) |
 | Illusion | duration of Invisibility, Chameleon and Shadow on the player |
 | Mysticism | chance of Silence, Dispel Undead/Daedra and Soul Trap at a foe |
 | Thaumaturgy | chance of Spell Reflection and Spell Resistance on the player |

@@ -1,0 +1,56 @@
+[
+  {
+    "name": "BANKGOLD-balance-read-raw",
+    "file": "src/net/realm/realmGoldLaw.js",
+    "old": "export const bankGoldOf = (account) => whole(account?.accountGold);",
+    "new": "export const bankGoldOf = (account) => Math.max(0, Number(account?.accountGold) || 0);",
+    "tests": [
+      "test/net/bankgold.test.js"
+    ]
+  },
+  {
+    "name": "BANKGOLD-payable-reads-raw",
+    "file": "src/net/realm/realmGoldLaw.js",
+    "old": "  const bank = accountsOfSave(save, region).reduce((sum, account) => sum + bankGoldOf(account), 0);",
+    "new": "  const bank = accountsOfSave(save, region).reduce((sum, account) => sum + Math.max(0, Number(account.accountGold) || 0), 0);",
+    "tests": [
+      "test/net/bankgold.test.js"
+    ]
+  },
+  {
+    "name": "BANKGOLD-respec-gate-reads-raw",
+    "file": "src/systems/specReset.js",
+    "old": "  return totalGoldAmount(entity) + bankGoldOf(account);",
+    "new": "  return totalGoldAmount(entity) + Math.max(0, Number(account?.accountGold) || 0);",
+    "tests": [
+      "test/net/bankgold.test.js"
+    ]
+  },
+  {
+    "name": "BANKGOLD-decor-gate-reads-raw",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    if (totalGoldAmount(entity) + bankGoldOf(account) < gold) return no(t('decor.tool.short', 'Not enough gold.'));",
+    "new": "    if (totalGoldAmount(entity) + Math.max(0, Number(account?.accountGold) || 0) < gold) return no(t('decor.tool.short', 'Not enough gold.'));",
+    "tests": [
+      "test/net/bankgold.test.js"
+    ]
+  },
+  {
+    "name": "BANKGOLD-letter-deposited-raw",
+    "file": "src/systems/banking.js",
+    "old": "    const letterGold = letterGoldOf(letter);",
+    "new": "    const letterGold = letter.value ?? 0;",
+    "tests": [
+      "test/net/bankgold.test.js"
+    ]
+  },
+  {
+    "name": "BANKGOLD-letter-worth-raw",
+    "file": "src/net/realm/realmGoldLaw.js",
+    "old": "  isCoins(item) ? Math.max(0, item?.stackCount ?? 0) : isLetter(item) ? letterGoldOf(item) : 0;",
+    "new": "  isCoins(item) ? Math.max(0, item?.stackCount ?? 0) : isLetter(item) ? Math.max(0, item?.value ?? 0) : 0;",
+    "tests": [
+      "test/net/bankgold.test.js"
+    ]
+  }
+]

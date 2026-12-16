@@ -16,6 +16,7 @@
 // Equipment (SetEnemyEquipment) and loot generation: E3b/E4.
 
 import { effectiveSkill, rawSkillForEffective } from '../../systems/skillSoftcap.js'; // SOFTCAP2: a leaf
+import { notePlayerScale } from '../../systems/foeStrength.js';
 import { KNIGHT_CITY_WATCH as KNIGHT_CITYWATCH_ID } from '../mobile/mobileTypes.js';
 import { meanerMonstersRow as pcaaoMeanerMonstersRow } from '../../combat/pcaaoMeanerMonsters.js'; // PCO1: Kirk.O's Meaner Monsters edit, when both mods are on
 import { applyMeanerMonsters } from '../meanerMonsters.js'; // MM1: Ralzar's Meaner Monsters, when its switch is on
@@ -140,6 +141,8 @@ export function applyProgressionScaling(entity, scaling) {
   entity.health = entity.maxHealth;
   if (scaling.heroHealth > 1) entity.healthMult = (entity.healthMult ?? 1) * scaling.heroHealth; // BAL11: TELL1's poise reads the kind's own health
   entity.damageScale = (Number.isFinite(entity.damageScale) ? entity.damageScale : 1) * scaling.damageMult;
+  // what this layer stood on the two numbers the foe's marks also stand on, so its strength leaves it out
+  notePlayerScale(entity, { health: scaling.heroHealth > 1 ? scaling.heroHealth : 1, blows: scaling.damageMult });
   entity.challengeLevel = (entity.level ?? 1) + scaling.challengeLevels;
   entity.progression = {
     share: scaling.share,

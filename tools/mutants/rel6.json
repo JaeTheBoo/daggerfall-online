@@ -22,8 +22,8 @@
   {
     "name": "REL6-3-a-squash-names-no-pull-request",
     "file": "scripts/desktopRelease.mjs",
-    "old": "    const m = /^Merge pull request #(\\d+)\\b/.exec(subject) ?? /\\(#(\\d+)\\)\\s*$/.exec(subject);",
-    "new": "    const m = /^Merge pull request #(\\d+)\\b/.exec(subject);",
+    "old": "  const found = /^Merge pull request #(\\d+)\\b/.exec(subject) ?? /\\(#(\\d+)\\)\\s*$/.exec(subject);",
+    "new": "  const found = /^Merge pull request #(\\d+)\\b/.exec(subject);",
     "tests": [
       "test/tooling/rel4_release.test.js"
     ],
@@ -42,8 +42,8 @@
   {
     "name": "REL6-5-a-number-twice-is-two",
     "file": "scripts/desktopRelease.mjs",
-    "old": "    if (m) numbers.add(Number(m[1]));",
-    "new": "    if (m) numbers.add(numbers.has(Number(m[1])) ? m[1] : Number(m[1]));",
+    "old": "    if (pr !== null) numbers.add(pr);",
+    "new": "    if (pr !== null) numbers.add(numbers.has(pr) ? String(pr) : pr);",
     "tests": [
       "test/tooling/rel4_release.test.js"
     ],
@@ -132,8 +132,8 @@
   {
     "name": "REL6-14-the-title-dropped",
     "file": "scripts/desktopRelease.mjs",
-    "old": "    blocks.push(`# Patch Notes${s.title ? `: ${s.title}` : ''}\\n\\n${body}`);",
-    "new": "    blocks.push(`# Patch Notes\\n\\n${body}`);",
+    "old": "    .map((section) => `# Patch Notes${section.title ? `: ${section.title}` : ''}\\n\\n${section.body}`)",
+    "new": "    .map((section) => `# Patch Notes\\n\\n${section.body}`)",
     "tests": [
       "test/tooling/rel4_release.test.js"
     ],
@@ -172,8 +172,8 @@
   {
     "name": "REL6-18-anyone-s-notes",
     "file": "scripts/desktopRelease.mjs",
-    "old": "    if (!NOTES_AUTHORS.includes(got.author_association)) {",
-    "new": "    if (false) {",
+    "old": "  if (!NOTES_AUTHORS.includes(got.author_association)) {",
+    "new": "  if (false) {",
     "tests": [
       "test/tooling/rel4_release.test.js"
     ],
@@ -182,8 +182,8 @@
   {
     "name": "REL6-19-an-unmerged-pull-request-s-notes",
     "file": "scripts/desktopRelease.mjs",
-    "old": "    if (!got?.merged_at) {",
-    "new": "    if (!got) {",
+    "old": "  if (!got?.merged_at) {",
+    "new": "  if (!got) {",
     "tests": [
       "test/tooling/rel4_release.test.js"
     ],

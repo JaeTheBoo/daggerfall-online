@@ -390,6 +390,34 @@ test('mixed room: a page without ?gs= starts its game server host on the relay\'
   assert.deepEqual(FakeSocket.made.map((s) => s.url), ['ws://page-gs:8790/play'], 'the page\'s address wins');
 });
 
+test('mixed room: a ?gs= that names no realm\'s game server is read as none, so the sign-in goes to the relay\'s alone', async () => {
+  const keptLocation = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  try {
+    globalThis.location = /** @type {any} */ ({ search: '?gs=wss://evil.example' });
+    const session = { room: CEMETERY, id: 'aaaa-0001', gsAt: null, mintToken: async () => 'tok' };
+    const motor = floorMotor();
+    FakeSocket.made = [];
+    const started = startGsShadowHost(motor, () => session, dungeonModes(), { WebSocketImpl: FakeSocket, log: () => {} });
+    for (let i = 0; i < 3; i++) motor.update(1 / 60, STILL, 0);
+    await new Promise((r) => setImmediate(r));
+    assert.equal(started.host, null, 'the link\'s server is never joined');
+    assert.equal(FakeSocket.made.length, 0, 'and no socket opens to it');
+    session.gsAt = BETA_GS;
+    motor.update(1 / 60, STILL, 0);
+    motor.update(1 / 60, STILL, 0);
+    await new Promise((r) => setImmediate(r));
+    assert.deepEqual(FakeSocket.made.map((s) => s.url), [`${BETA_GS}/play`], 'the relay\'s game server is joined instead');
+
+    globalThis.location = /** @type {any} */ ({ search: `?gs=${BETA_GS}` });
+    FakeSocket.made = [];
+    const own = startGsShadowHost(floorMotor(), () => ({ ...session, gsAt: null }), dungeonModes(), { WebSocketImpl: FakeSocket, log: () => {} });
+    assert.ok(own.host, 'a realm\'s own game server on the link starts at once');
+  } finally {
+    if (keptLocation) Object.defineProperty(globalThis, 'location', keptLocation);
+    else delete (/** @type {any} */ (globalThis)).location;
+  }
+});
+
 test('mixed room: an address the page cannot join starts nothing and is said once, from the page or from the relay', async () => {
   for (const [url, gsAt] of [[`${BETA_GS}/?a=b`, BETA_GS], ['not an address', null], [null, `${BETA_GS}/x?y`]]) {
     const session = { room: CEMETERY, id: 'aaaa-0001', gsAt, mintToken: async () => 'tok' };
@@ -430,7 +458,7 @@ test('mixed room: from the relay\'s welcome to the server\'s, a page without ?gs
   assert.equal(s.gsAt, address);
   const authority = [];
   const motor = floorMotor();
-  const mint = () => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const mint = () => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   // The host puts the socket's every listener on as it makes it, before anything is awaited.
   const started = startGsShadowHost(motor, () => s, dungeonModes(authority), { url: null, mint, WebSocketImpl: WebSocket, log: () => {} });
   motor.update(1 / 60, STILL, 0);

@@ -457,7 +457,8 @@ export function showTravelViewConfirm({ rows = [], yes = 'Yes', no = 'No', onYes
     b.onclick = (e) => { e.preventDefault(); hideTravelViewConfirm(answer); };
     return b;
   };
-  presses.append(press(yes, true, true), press(no, false, false));
+  presses.append(press(yes, true, true));
+  if (no) presses.append(press(no, false, false));   // no second press: a notice, its one press its answer
   box.append(words, presses);
   const own = (e) => e.stopPropagation?.();
   box.addEventListener?.('mousedown', own); box.addEventListener?.('pointerdown', own);

@@ -176,7 +176,7 @@ export function insideWall(wall, cells, CW, o) {
 }
 
 /** AUDIT CAPITAL-CARRIAGES L2: the wall carrier's gate things standing outside its wall (world/townWalls.js gateFurniture:
- *  Immersive Travel's carriage, team and driver) - [x, z, model] in the town's metres; never its wall's model nor a start
+ *  the carriage stop's carriage, horse and driver) - [x, z, model] in the town's metres; never its wall's model nor a start
  *  marker. @param {any} rmb the carrier's RMB half @param {any} wall */
 function gateThingsOutside(rmb, wall) {
   const line = wall?.line ?? [],

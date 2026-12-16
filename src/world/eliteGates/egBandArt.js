@@ -196,7 +196,7 @@ export const EG_BAND_RAMPS = Object.freeze([
 /** The edge line's gold, the same in every band (the Galleries' gold leaf). */
 const GOLD = EG_BAND_RAMPS[0].metal;
 
-/** Display luminance of an sRGB triple, 0-1 (the value ladder's measure - world/superDungeon/sdLook.js SD_LADDER). */
+/** Display luminance of an sRGB triple, 0-1 (the measure the Super Dungeons' value ladder is held to). */
 export const egLuma = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
 /** Band `band`'s liquid's emission over its albedo: EG_MOLTEN_GLOW, or less where its brightest step would pass
  *  EG_MOLTEN_LUMA_MAX (a texel's rounding held a hair under it). */

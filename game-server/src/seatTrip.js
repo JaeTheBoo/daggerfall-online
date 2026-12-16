@@ -1,11 +1,11 @@
 // A journey a seat's page names (src/net/gsTripLaw.js `trip`): the line its body walks while an accelerated journey
-// runs, for the body of a cell (fieldBody.js under GS_CELL_PACE=own). The page names no pace. The server decides it
-// from what it holds: the ground under the body (journeyGround.js), the held foes alerted to the seat, which slow it
-// as the page's governor does (travelThreat.js) down to the near-enemies pace its player set, and the paralysis it
-// holds; at no more than the room's most (paceLaw.js paceCapOf). A step that ends off the line is the character's own.
-// A journey ends at the page's word and at the seat's death, and goes with its character over a cell's edge, on its
-// carries (seatEvents.js carryOut). A fight's frame does not end one: the page travels on past a foe that swings at
-// it, and names its line again only when its way changes, so a journey ended here would hold it to its own pace.
+// runs, for the body of a cell (fieldBody.js): its pace under GS_CELL_PACE=own, and a long placement along it as a
+// step under any law. The page names no pace. The server decides it from what it holds: the ground under the body
+// (journeyGround.js), the held foes alerted to the seat, which slow it as the page's governor does (travelThreat.js)
+// down to the near-enemies pace its player set, and the paralysis it holds; at no more than the room's most
+// (paceLaw.js paceCapOf). A step that ends off the line is the character's own. A journey ends at the page's word and
+// at the seat's death, and goes with its character over a cell's edge (seatEvents.js carryOut). A fight's frame does
+// not end one: the page travels on past a foe that swings at it, so a journey ended here would hold it to its own pace.
 import { readGsTrip, offLineM, lineHeading, foeFloorOf, JOURNEY_LANE_M } from '../../src/net/gsTripLaw.js';
 import { paceCapOf } from '../../src/net/realm/paceLaw.js';
 import { threatCap } from '../../src/systems/travel/travelThreat.js';
@@ -47,13 +47,23 @@ export function tripFrame(rooms, seat, frame) {
  * @param {any} seat @param {any} room @param {number} atMs @param {ArrayLike<number>} from @param {ArrayLike<number>} to
  */
 export function tripPace(seat, room, atMs, from, to) {
+  if (!onTripLine(seat, atMs, to)) return 1;
   const w = holderOf(seat).walk;
-  if (!w || seat.vitals?.dead === true || seat.shadow?.held?.(atMs) === true) return 1;
   const p = [to[0], to[2]];
-  if (offLineM(p, w.line) > JOURNEY_LANE_M) return 1;
   const maps = room?.level?.maps ?? null;
   const ground = Math.max(groundPace(maps, [from[0], from[2]]), groundPace(maps, p));
   return Math.max(1, Math.min(ground, foesPace(seat, room, p, w, ground), paceCapOf(seat.roomKey)));
+}
+
+/**
+ * Whether `seat`'s body walks its journey at `to` (the room's frame) at `atMs`: a journey runs, the body is neither
+ * held nor dead, and `to` lies within JOURNEY_LANE_M of the journey's line.
+ * @param {any} seat @param {number} atMs @param {ArrayLike<number>} to @returns {boolean}
+ */
+export function onTripLine(seat, atMs, to) {
+  const w = holderOf(seat).walk;
+  if (!w || seat.vitals?.dead === true || seat.shadow?.held?.(atMs) === true) return false;
+  return offLineM([to[0], to[2]], w.line) <= JOURNEY_LANE_M;
 }
 
 /**

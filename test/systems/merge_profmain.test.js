@@ -71,5 +71,5 @@ test('THE MERGE: Come Sail Away\'s shelf subscriber is one of PlayerActivate.OnL
   assert.doesNotMatch(w, /csaShelfStocked: \(items\)/, 'no host hook beside the event');
   const m = rd('src/scenes/worldModes.js');
   assert.doesNotMatch(m, /host\.csaShelfStocked/, 'no shelf door calls the mod by name');
-  assert.equal((m.match(/shelfLootSpawned\(stockShopShelf\(/g) ?? []).length, 3, 'the two doors and the probe');
+  assert.equal((m.match(/shelfLootSpawned\(stockShopShelf\(/g) ?? []).length, 2, 'the two doors');
 });

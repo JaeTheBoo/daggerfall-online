@@ -5976,17 +5976,7 @@ export async function bootExterior(canvas, renderer, params, status) {
       rigMat = trs(px, gy - rig.liveFootY * s, rigPos[2], 0, yawDeg, 0, s, s, s);   // live support point: feet kiss the ground every frame
       // THE CHARACTER PIXELIZE PASS: shared implementation (C8 E1
       // extraction of slice 4 - characterSprite.js), identical math.
-      const diag = drawCharacterSprite(renderer, canvas, rig, rigMat, proj, view, eye);
-      if (params.has('shot')) {
-        const { center, halfH, pw, ph } = diag;
-        const pv = multiply(proj, view);
-        const prj = (x, y, z) => { const w = pv[3]*x + pv[7]*y + pv[11]*z + pv[15]; return [ (pv[0]*x + pv[4]*y + pv[8]*z + pv[12]) / w, (pv[1]*x + pv[5]*y + pv[9]*z + pv[13]) / w ]; };
-        const cN = prj(center[0], center[1], center[2]);
-        const tN = prj(center[0], center[1] + halfH, center[2]);
-        const W2 = canvas.clientWidth / 2, H2 = canvas.clientHeight / 2;
-        window.__rigGround = { ty: rigMat[13], gy, footY: rig.liveFootY, s, pw, ph,
-          scrX: cN[0] * W2 + W2, scrY: H2 - cN[1] * H2, scrHalfHpx: Math.abs((tN[1] - cN[1]) * H2) };
-      }
+      drawCharacterSprite(renderer, canvas, rig, rigMat, proj, view, eye);
     }
     // Classic Daggerfall billboards rotate about Y only: right from the view,
     // up stays world-Y.

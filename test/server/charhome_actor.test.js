@@ -167,7 +167,7 @@ async function stood() {
     const who = await S.seated(handle, { save });
     const tok = async (ask = {}) => {
       later(1000);   // a token's claims differ only by their second, and the home takes each token once
-      return (await S.call('/v1/auth/token', { character: who.character, ...ask }, who.secret)).body.token;
+      return (await S.call('/v1/auth/token', { character: who.character, home: true, ...ask }, who.secret)).body.token;
     };
     return { ...who, tok };
   };
@@ -359,7 +359,7 @@ test('home: a character at rest boots again - after a bye, a mint asked for a ho
   await one.home.webSocketMessage(one.ws, JSON.stringify({ t: 'bye' }));
   await ring(one.home);
   assert.equal(row(a.character).lease, null, 'at rest');
-  const world = await claimsOf(await a.tok());
+  const world = await claimsOf(await a.tok({ home: false }));
   assert.deepEqual([world.rc, 'ci' in world, 'ri' in world], [0, false, false], 'a mint for the world: no character');
   const tok = await a.tok({ home: true });
   const asked = await claimsOf(tok);
@@ -880,7 +880,7 @@ test('home: a checkout of another character of the player asks its home to commi
   // a token names a realm character only while it holds a lease: the second's is minted while it holds its first
   const second = await seatRealm(S.env, a.secret, 'Aldwin');
   later(1000);
-  const tok2 = (await S.call('/v1/auth/token', { character: second.id }, a.secret)).body.token;
+  const tok2 = (await S.call('/v1/auth/token', { character: second.id, home: true }, a.secret)).body.token;
   await realmJoinAt(S.env, a.secret, a.character);
   const one = await seat(a);
   await ck(one.home, one.ws, 1, freshSave({ name: 'Aldric', readiedSpellIndex: 21 }));

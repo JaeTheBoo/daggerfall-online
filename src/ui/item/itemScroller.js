@@ -18,7 +18,7 @@ import { drawText, measureText } from '../text.js';
 import { loadImg, drawImgCrop, drawRect } from '../native/nativePanel.js';
 import { audio } from '../../systems/audio.js';
 import { SOUND } from '../../systems/soundClips.js';
-import { thumbSpan, drawScrollThumb, VerticalScrollBar, dragScrollIndex } from '../verticalScrollBar.js';   // MAC-N2: and Update's drag arm, for the thumb
+import { thumbSpan, drawScrollThumb, dragScrollIndex } from '../verticalScrollBar.js';   // MAC-N2: and Update's drag arm, for the thumb
 import { itemLongName } from '../../systems/item/itemInfo.js';
 import { rarityTint, rarityLines } from '../../systems/loot/lootRarity.js';   // LR1: the cell's tier tint and the tooltip's tier lines   // D7: ResolveItemLongName, the tooltip's text
 import { pieceLines } from '../../net/recipeLaw.js';   // PROF3: a crafted piece's quality and maker, above its powers
@@ -58,18 +58,6 @@ export const SCROLLBAR_H = 117;
  *  rect is ever computed. */
 export function scrollThumbSpan(scroll, len) {
   return thumbSpan(SCROLLBAR_H, len, LIST_SLOTS, scroll);
-}
-
-/** ROAD-A7: the scroller's own VerticalScrollBar, for a window that
- *  wants the DRAG. `rect` is the scroller's virtual [x,y,w,h]; the bar
- *  sits at (1,18) inside it (ItemListScroller.cs:279-284) and its
- *  DisplayUnits are the four rows. `onScroll` is
- *  ItemsScrollBar_OnScroll (:585-588). */
-export function makeScrollerBar(rect, len, scroll, onScroll = null) {
-  return new VerticalScrollBar({
-    rect: [rect[0] + 1, rect[1] + SCROLLBAR_Y, SCROLLBAR_W, SCROLLBAR_H],
-    totalUnits: len, displayUnits: LIST_SLOTS, scrollIndex: scroll, onScroll,
-  });
 }
 
 /** Draw the thumb over a scroller rect (Draw -> DrawScrollBar). */
@@ -183,7 +171,6 @@ export async function preloadScrollerArrowArt(deps) {
     _arrowArt = { green, red };
   } catch { console.warn('[scroller] INVE06I0/INVE07I0 unavailable; the arrows keep the background art'); }
 }
-export const scrollerArrowArtLoaded = () => !!_arrowArt;
 
 /** Overlay both arrows in their current state onto a scroller rect. */
 export function drawScrollerArrows(renderer, m, rect, index, count) {

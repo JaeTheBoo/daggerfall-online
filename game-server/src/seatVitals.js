@@ -10,7 +10,7 @@ import { VITAL_WHOLE, PVP_VITALS, DECLARE, healthCapAt, potionHealAt } from '../
 import { foeDamageScaled } from '../../src/combat/formulas.js';
 import { enemyDisplayName } from '../../src/characters/enemy/enemyBasics.js';
 import { GS_DOOR_STEP, GS_GAIN_MAX } from '../../src/net/gsWire.js';
-import { healthRecoveryRate, fatigueRecoveryRate, spellPointRecoveryRate } from '../../src/systems/rest/rest.js';
+import { healthRecoveryRate, fatigueRecoveryRate, spellPointRecoveryRate, hasSpecialAbility, SPECIAL_ABILITY, NO_REGEN_REST_SHARE } from '../../src/systems/rest/rest.js';
 import { REST_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
 import { RESTING_DISTANCE } from '../../src/systems/encounters.js';
 import { inPitRing } from '../../src/world/arena/arenaUndercroft.js';
@@ -26,6 +26,7 @@ import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { ALLY_RANGE_REACH } from '../../src/systems/allyCast.js';
 import { take } from './bucket.js';
 import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised } from './seatGuards.js';
+import { shieldRuleFor } from '../../src/systems/spell/shieldRule.js';
 import { tellDeath, tellRaised, tallyUse } from './seatEvents.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
@@ -39,9 +40,10 @@ import { WEAR_REREAD_MS, WEAR_WAIT_MS } from './seatWear.js';
 import { ARTIFACTS, hasArtifactSubtype, isWearingArtifact } from '../../src/systems/artifactEffects.js';
 import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { placeGift } from './placeUses.js';
+import { careerHeal } from './careerHeal.js';
 import { notePast, takeGifts } from './judgedGifts.js';
 import { tell, measureOn } from './measure.js';
-import { noteSeatStruck, noteGuarded, noteSeatDied, noteSeatRose, noteHealthRegained, noteHealed, noteUsed, noteItemUsed, noteSpent } from './balanceLog.js';
+import { noteSeatStruck, noteGuarded, noteSeatDied, noteSeatRose, noteHealthRegained, noteHealed, noteUsed, noteItemUsed, noteSpent, notePageHarms } from './balanceLog.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -221,12 +223,14 @@ export class RoomVitals {
   /**
    * A staff member's word (gsWire.js readGsStaff). `heal`: its page filled its health, magicka and fatigue, so the
    * count is full and its next rise is paid whole. `god`: no blow comes off the count until it is said off, as its
-   * page withholds every blow. Only a seat whose token names it staff is heard: any other is logged once.
+   * page withholds every blow. Only a seat whose token names it staff is heard: any other's word is logged once,
+   * but `god` said off, which claims nothing.
    */
   staffWord(seat, word, nowMs = this.room.nowMs) {
     const L = this.ledger(seat, nowMs);
     if (!seat.staff) {
-      if (L.staffNo++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} said a staff word (${word.k}) with no staff glyph on its token`);
+      // a page that is not staff may say god off at each token it is issued
+      if ((word.k !== 'god' || word.on) && L.staffNo++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} said a staff word (${word.k}) with no staff glyph on its token`);
       return false;
     }
     if (word.k === 'god') {
@@ -371,8 +375,9 @@ export class RoomVitals {
     // the sky's regeneration, tenths of a per cent of the maximum a magic round, as the page's round heals it
     const sky = s > 0 && L.seat ? (this._book(L, L.seat).sky?.regen ?? 0) : 0;
     if (sky > 0) this._credit(L, this._lack(L, (s * L.max * sky) / ROUND_MS), nowMs);
-    // the record's other round heals (poolCount.js), never past what the count lacks, as its page's rounds stop at full
-    const rh = L.seat ? roundGift(this._poolBook(L, L.seat).round.h, L.hp, L.max, s) : 0;
+    // the record's other round heals (poolCount.js) and its career's (careerHeal.js), never past what the count lacks,
+    // as its page's rounds stop at full
+    const rh = L.seat ? roundGift(this._poolBook(L, L.seat).round.h, L.hp, L.max, s) + careerHeal(L.seat.sheet, L.max, from, nowMs, L.harmedAt) : 0;
     if (rh > 0) L.credit = Math.min(L.credit + rh, Math.max(L.credit, L.max - L.hp));
   }
 
@@ -674,6 +679,8 @@ export class RoomVitals {
     for (const key of vit.p ?? []) noteUsed(seat, 'potion', String(key));
     this._healers(L, seat, nowMs);
     this._claims(L, seat, vit.g, nowMs);
+    // the harm the page landed itself, for the balance log: before the count settles, so a death's line holds it
+    if (vit.ph?.length) notePageHarms(this.room, seat, vit.ph, nowMs);
     this._pools(L, seat, vit, nowMs);
     if (vit.x) this._collapsed(L, seat, nowMs);
     const restFrom = L.restAt;
@@ -812,14 +819,18 @@ export class RoomVitals {
     if (!sheet || !(ms > 0)) return;
     const hours = ms / 1000 / REST_WAIT_PER_HOUR;
     this._creditFor(L, seat, Math.min(L.max, healthRecoveryRate(sheet, { inside: true }) * VIT_PVE.restSlack * hours), nowMs, 'rest');
-    // Online a rest pays every career its magicka (rest.js spellPointRecoveryRate's online rule).
-    this._poolCredit(L.m, Math.max(Math.floor(L.m.max / 8), 1) * VIT_PVE.restSlack * hours, nowMs);
+    // Online a rest pays every career its magicka, a career that cannot regenerate it only up to its share
+    // (rest.js restMagickaCeiling's online rule).
+    const mRest = Math.max(Math.floor(L.m.max / 8), 1) * VIT_PVE.restSlack * hours;
+    const noRegen = hasSpecialAbility(sheet.career, SPECIAL_ABILITY.NoRegenSpellPoints);
+    this._poolCredit(L.m, noRegen ? Math.min(mRest, Math.max(0, Math.ceil(L.m.max * NO_REGEN_REST_SHARE) - L.m.v)) : mRest, nowMs);
     this._poolCredit(L.f, fatigueRecoveryRate(L.f.max) * VIT_PVE.restSlack * hours, nowMs);
-    // Each rested minute is a magic round its page runs (worldTick.js runMagicRoundsFor): the sky's heal and the
-    // record's round gifts (poolCount.js) run through them too.
+    // Each rested minute is a magic round its page runs (worldTick.js runMagicRoundsFor): the sky's heal, the
+    // record's round gifts (poolCount.js) and its career's heals (careerHeal.js) run through them too.
     const rounds = hours * 60;
     const book = this._poolBook(L, seat);
-    this._credit(L, (rounds * L.max * (this._book(L, seat).sky?.regen ?? 0)) / 1000 + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S), nowMs);
+    const career = careerHeal(sheet, L.max, nowMs - rounds * ROUND_S * 1000, nowMs, L.harmedAt);
+    this._credit(L, (rounds * L.max * (this._book(L, seat).sky?.regen ?? 0)) / 1000 + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S) + career, nowMs);
     this._poolCredit(L.m, roundGift(book.round.m, L.m.v, L.m.max, rounds * ROUND_S), nowMs);
     this._poolCredit(L.f, roundGift(book.round.f, L.f.v, L.f.max, rounds * ROUND_S), nowMs);
   }
@@ -1035,7 +1046,8 @@ export class RoomVitals {
    * A heal spell the seat cast that the server saw, on itself or on `target`: a Heal Health's most at the cast's level
    * and the caster's school, and a Regenerate's most each round for its rounds. A Heal Fatigue credits fatigue in the
    * count's own unit, FATIGUE_MULTIPLIER to a point, as its page lands it (effects.js), and a Heal Spell Points credits
-   * magicka. A Shield raises the pool a claim of Shield is held to. With `ahead` the instant heals were credited
+   * magicka. A Shield raises the pool a claim of Shield is held to, with the share and cap the caster's own record
+   * gives (shieldRule.js shieldRuleFor), never a rule the page sent. With `ahead` the instant heals were credited
    * already (healAhead), and only the rest is.
    */
   healCast(seat, spell, level, target = seat, nowMs = this.room.nowMs, ahead = false) {
@@ -1049,7 +1061,7 @@ export class RoomVitals {
     for (const e of spell?.effects ?? []) {
       if (!e || !(isRegenerate(e) || isShieldEffect(e))) continue;
       const most = rollMagnitude(e, level, TOP) * this._school(seat, spell, e);
-      if (isShieldEffect(e)) shieldRaised(L.g, Math.round(most), nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs);
+      if (isShieldEffect(e)) shieldRaised(L.g, Math.round(most), nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs, shieldRuleFor(seat.sheet, level));
       else {
         L.regenTo = Math.max(L.regenTo, nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS);
         L.regenPerS = Math.max(L.regenPerS, most / (ROUND_MS / 1000));

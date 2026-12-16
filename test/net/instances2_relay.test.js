@@ -85,13 +85,15 @@ test('INSTANCES at the relay: an instance\'s memory is forgotten INSTANCE_TTL_MS
   }
 });
 
-test('INSTANCES on the party pose: inside, the instance ROOM a member stands in rides as `ins` - so a partner is matched by the room itself, never by a pixel two places share; outside, a public room, a bare word or a re-laid room\'s tag: none (the audit)', () => {
+test('INSTANCES on the party pose: inside, the instance ROOM a member stands in rides as `ins`, its layout\'s tags with it - so a partner is matched by the room itself, never by a pixel two places share; outside, a public room, a bare word or a malformed tag: none', () => {
   const base = { px: 100, py: 120, in: 1, loc: 'x', h: 10, hm: 10, f: 10, fm: 10, m: 10, mm: 10 };
   const dungeon = 'dungeon:m187853213.i0123456789abcdef.89abcdef', building = 'interior:m206728581.131590.i0123456789abcdef.89abcdef';
+  const medium = 'dungeon:m4294967295.s.c999.i0123456789abcdef.89abcdef';
   assert.equal(validPartyPose({ ...base, ins: dungeon })?.ins, dungeon);
+  assert.equal(validPartyPose({ ...base, ins: medium })?.ins, medium, 'the world\'s layout: the room a partner must find');
   assert.equal(validPartyPose({ ...base, in: 2, bk: 131590, ins: building })?.ins, building);
   assert.equal('ins' in validPartyPose({ ...base, in: 0, ins: dungeon }), false, 'outside there is no instance');
-  for (const bad of ['0123456789abcdef.89abcdef', 'dungeon:m187853213', 'dungeon:m187853213.m.i0123456789abcdef.89abcdef', 7]) {
+  for (const bad of ['0123456789abcdef.89abcdef', 'dungeon:m187853213', 'dungeon:m187853213.c0.i0123456789abcdef.89abcdef', 7]) {
     assert.equal('ins' in validPartyPose({ ...base, ins: bad }), false, String(bad));
   }
   assert.equal('ins' in validPartyPose(base), false, 'none said, none kept - every other pose reads as it always did');
@@ -173,18 +175,40 @@ test('INSTANCES at the relay (the audit): the hub answers by the party AS IT STA
   } finally { Date.now = realNow; }
 });
 
-test('INSTANCES at the relay (the audit): a zone hall keeps no instance - its PvP, its locks and the hub\'s reset are its public room\'s - refused to everyone, staff and owner alike', async () => {
+test('INSTANCES at the relay: a Cyrodiil hall\'s instance is a dungeon\'s like any other - its owner, staff and the owner\'s party come in at any layout, a stranger is refused; its public room is as it was (mutants: the hall refused)', async () => {
+  const world = fakeRooms();
+  partyHub(world, ['acct-alice', 'acct-bobby']);
+  world.room(SOCIAL_ROOM).store.set('acct:acct-carol', { name: 'carol', party: null });
   const hall = wdunRoomKey('210,99');
-  const key = instanceRoomOf(hall, { owner: await instanceOwnerOf('acct-alice'), epoch: '89abcdef' });
-  assert.ok(key, 'the law keys it (the page never asks one)');
-  const r = fakeRoom(key);
-  const alice = r.connect(); await r.hello(alice, 'alice');
-  assert.equal(refusal(alice), INSTANCE_DOOR_WORD, 'its owner');
-  const staff = r.connect(); await r.hello(staff, 'mod1', null, { glyphs: ['dev'] });
-  assert.equal(refusal(staff), INSTANCE_DOOR_WORD, 'staff');
+  for (const base of [hall, `${hall}.m`]) {
+    const r = world.room(instanceRoomOf(base, { owner: await instanceOwnerOf('acct-alice'), epoch: '89abcdef' }));
+    const alice = r.connect(); await r.hello(alice, 'alice');
+    assert.ok(welcomed(alice), `${base}: its owner`);
+    const staff = r.connect(); await r.hello(staff, 'mod1', null, { glyphs: ['dev'] });
+    assert.ok(welcomed(staff), `${base}: staff`);
+    const bob = r.connect(); await r.hello(bob, 'bobby');
+    assert.ok(welcomed(bob), `${base}: the owner's party`);
+    const carol = r.connect(); await r.hello(carol, 'carol');
+    assert.equal(refusal(carol), INSTANCE_DOOR_WORD, `${base}: a stranger`);
+  }
   const pub = fakeRoom(hall);
-  const carol = pub.connect(); await pub.hello(carol, 'carol');
-  assert.ok(welcomed(carol), 'its public room is as it was');
+  const dave = pub.connect(); await pub.hello(dave, 'dave');
+  assert.ok(welcomed(dave), 'its public room is as it was');
+});
+
+test('STANDING INSTANCES at the relay: an instance at the world\'s layout (its size\'s tag kept) is a world room that admits its owner and the owner\'s party, and refuses a stranger', async () => {
+  const world = fakeRooms();
+  partyHub(world, ['acct-alice', 'acct-bobby']);
+  world.room(SOCIAL_ROOM).store.set('acct:acct-carol', { name: 'carol', party: null });
+  const key = await instanceOf('acct-alice', 'dungeon:m52646490.m');
+  assert.equal(key.endsWith('.m.i' + (await instanceOwnerOf('acct-alice')) + '.89abcdef'), true);
+  const r = world.room(key);
+  const alice = r.connect(); await r.hello(alice, 'alice');
+  assert.ok(welcomed(alice), 'its owner');
+  const bob = r.connect(); await r.hello(bob, 'bobby');
+  assert.ok(welcomed(bob), 'the owner\'s party');
+  const carol = r.connect(); await r.hello(carol, 'carol');
+  assert.equal(refusal(carol), INSTANCE_DOOR_WORD, 'a stranger, as at a whole instance');
 });
 
 test('INSTANCES at the relay (the audit): the hello gate is BY ACCOUNT, after the token - junk at the door, or one account\'s storm, never holds it shut for its owner (AUDIT SD II L7 M1\'s, a realm\'s)', async () => {

@@ -308,5 +308,25 @@
       "test/tooling/citimes.test.js"
     ],
     "why": "CI-TIMES: the PR's check waits on the save"
+  },
+  {
+    "name": "CI-TIMES-merge-missing-folder-crashes",
+    "file": "tools/testTimes.mjs",
+    "old": "    if (!existsSync(argv[m + 1])) {\n      console.log(`::warning::no shard kept its times (${argv[m + 1]} is missing): ${TIMES_FILE} stays as it was`);\n      return;\n    }\n",
+    "new": "",
+    "tests": [
+      "test/tooling/citimes.test.js"
+    ],
+    "why": "CI-TIMES: a run whose shards kept no record turns the save red"
+  },
+  {
+    "name": "CI-TIMES-keep-fails-save",
+    "file": ".github/workflows/test-times.yml",
+    "old": "        continue-on-error: true   # the cache holds them already; a full artifact storage never turns the run red\n",
+    "new": "",
+    "tests": [
+      "test/tooling/citimes.test.js"
+    ],
+    "why": "CI-TIMES: a refused copy of the merged times turns the save red"
   }
 ]

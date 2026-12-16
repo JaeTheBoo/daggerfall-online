@@ -2,7 +2,8 @@
 // the page's swing rolls nothing: it reaches the foe, sends the blow and keeps what the swing was. The server's
 // `blow` frame says what the blow did, and the hit or the miss is played from that: the hit's sound, the blood, the
 // foe's cry, its thorns and a concealed foe's flash, or the miss's sound, and the number the server landed in the
-// HUD's hit numbers. A dose the server spent comes off the blade. So no hit shows that the server did not land.
+// HUD's hit numbers, with the critical strike and the backstab the server's roll told, and the number of each strike
+// spell the weapon cast. A dose the server spent comes off the blade. So no hit shows that the server did not land.
 // A shaft is the same: the page's own arrow lands nothing on such a foe, and the server's shaft says what it did.
 // A blow that landed gives this player what its powers give for one (systems/servedStrikeGifts.js).
 import { audio } from '../systems/audio.js';
@@ -12,12 +13,15 @@ import { monsterVolume } from '../systems/monsterVolume.js';
 import { bossStrikeAt } from '../systems/bossTraits.js';
 import { markConcealedHit } from '../systems/combatVisuals.js';
 import { bloodHit } from '../combat/blood/bloodDecals.js';
-import { reportPlayerAttack } from '../combat/formulas.js';
+import { reportPlayerAttack, successfulBackstabText } from '../combat/formulas.js';
+import { popupMessage } from '../systems/notify.js';
 import { GS_FOE_OWNER, hitHand } from '../net/gsWire.js';
 import { ledDoor, ledHeld } from '../systems/ledDoor.js';
 import { bloodCentre } from './hitEffects.js';
 import { playerWeaponHitEntity } from '../systems/worldTick.js';
-import { zeroDamageHitSound, playFoeVoice, enemyPainVoice } from './hostCombat.js';
+import { zeroDamageHitSound, playFoeVoice, enemyPainVoice, backstabSkillOf } from './hostCombat.js';
+import { isBackFacing } from '../characters/enemy/enemyMotor.js';
+import { noteSkillChallenge } from '../systems/skillSoftcap.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { gsBlowRefusedText } from '../systems/gsWords.js';
 import { gsSwingTerms } from '../net/gsSwingTerms.js';
@@ -139,13 +143,28 @@ export function sendServedShot(shaft, frame, send, now = performance.now()) {
  * This player's own shaft met `foe`, one the server rolls: it lands nothing here, no roll, no dose, no arrow left in
  * the body. The foe is told it was struck at, as every shaft that connects tells it, and the dungeon's blood is
  * kept for the verdict. The dungeon's host calls it in the arrow law's place (combat/arrowFlight.js), with its options.
+ * The page still counts what its own roll counts (countServedShaft).
  */
-export function servedShaftHit(m, foe, { playerEntity = null, hitEffects = null, onAttackFromPlayer = null } = {}) {
+export function servedShaftHit(m, foe, { playerEntity = null, playerFeet = null, hitEffects = null, onAttackFromPlayer = null } = {}) {
   if (!foe || foe.dead) return 0;
   stage = { ...stage, hitEffects };
+  countServedShaft(playerEntity, playerFeet, foe);
   onAttackFromPlayer?.(foe, 0);
   playerWeaponHitEntity(playerEntity, foe.entity, { mobileType: foe.mobileType ?? null });
   return 0;
+}
+
+/**
+ * What the page's own roll of a shaft counts, for one the server rolls (arrowFlight.js playerArrowDamage): a back
+ * turned to `playerFeet` counts Backstabbing as its skill is read, and the foe is noted as the one the blow was
+ * traded with, which weighs the Archery and Critical Strike uses of the next shots past 100.
+ * @param {any} playerEntity @param {number[] | null} playerFeet @param {any} foe
+ */
+function countServedShaft(playerEntity, playerFeet, foe) {
+  if (!playerEntity) return;
+  const isBehind = !!foe.ai && !!playerFeet && isBackFacing(foe.ai.yaw, foe.ai.feet, playerFeet);
+  backstabSkillOf(playerEntity, isBehind, foe);
+  noteSkillChallenge(playerEntity, foe.entity);
 }
 
 /**
@@ -157,7 +176,7 @@ function landServedShot(blow, foes, now, run) {
   const laid = blow.i < run ? foes[blow.i] : null;
   const foe = blow.xs ? foes.find((f) => heldAs(f) === blow.i) : (foes.find((f) => f?._surI === blow.i) ?? laid);
   if (!shot || !foe?.ai || !foe.entity) return false;
-  reportPlayerAttack({ hit: blow.d > 0, damage: blow.d, target: foe.entity, weapon: shot.weapon });
+  reportServedBlow(blow, foe, shot.weapon);
   if (!(blow.d > 0)) return true;
   audio.play3d(hitSoundFor(shot.weapon), foe.ai.feet, ENEMY_HIT_VOLUME, { maxDistance: 16 });
   stage.hitEffects?.showBloodSplash(ENEMY_BASICS[foe.mobileType]?.bloodIndex ?? 0, bloodCentre(foe.ai.feet, foe.ai.height), null,
@@ -201,7 +220,7 @@ export function landServedBlow(blow, foes = [], now = performance.now(), run = f
   refusals = 0;
   if (blow.pz && blade) blade.poisonType = -1;
   s.weapon.onAttackResult?.({ foe, damage: blow.d });
-  reportPlayerAttack({ hit: blow.d > 0, damage: blow.d, target: foe.entity, weapon: blade });
+  reportServedBlow(blow, foe, blade);
   if (!(blow.d > 0)) {
     const snd = zeroDamageHitSound({ weapon: blade, arrowHit: false, parrySounds: !!ENEMY_BASICS[foe.mobileType]?.parrySounds, roll: Math.random() });
     if (snd?.at === 'enemy') audio.play3d(snd.sound, foe.ai.feet, 1.1, { maxDistance: 16 });
@@ -216,6 +235,19 @@ export function landServedBlow(blow, foes = [], now = performance.now(), run = f
   markConcealedHit(foe, s.ecvT + (now - s.at) / 1000);
   giveServedStrikeGifts(playerHere(), foe, blow.d, { weapon: blade, wraps: s.wraps, offHand: s.offHand, technique: s.technique, healthBefore: s.healthBefore });
   return true;
+}
+
+/**
+ * A swing's or a shaft's verdict on `foe`, told to the HUD's hit numbers as the page's own roll tells them: what each
+ * of the weapon's strike spells took (`ss`), then the damage, with the critical strike and the backstab the server's
+ * roll said (`cr`, `bs`). The strike spells come first because they land inside the blow's roll. A backstab is also
+ * said on the HUD line, as the page's own roll says it (formulas.js backstabDamage).
+ * @param {{ d: number, cr?: boolean, bs?: boolean, ss?: number[] }} blow @param {any} foe @param {any} weapon the piece it struck with
+ */
+function reportServedBlow(blow, foe, weapon) {
+  for (const strikeDamage of blow.ss ?? []) reportPlayerAttack({ hit: true, damage: Math.round(strikeDamage), target: foe.entity });
+  reportPlayerAttack({ hit: blow.d > 0, damage: blow.d, target: foe.entity, weapon, critical: !!blow.cr, backstab: !!blow.bs });
+  if (blow.bs && blow.d > 0) popupMessage(successfulBackstabText());
 }
 
 /**

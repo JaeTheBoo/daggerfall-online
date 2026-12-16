@@ -100,7 +100,7 @@ export function createSettingsTab({ data, staff, setStatus, wait = (ms) => new P
     const input = inputOf(setting);
     const why = h('span', { class: 'fault' });
     const confirmSlot = h('div', { class: 'settingconfirm' });
-    const saveButton = h('button', { class: 'btn', type: 'button', disabled: true }, 'Save');
+    const saveButton = h('button', { class: 'btn', type: 'button', disabled: true, hint: 'Saves the value. A setting read at start asks before it restarts servers.' }, 'Save');
     const check = () => {
       const draft = input.read();
       saveButton.disabled = !saveable(setting, draft);
@@ -117,13 +117,13 @@ export function createSettingsTab({ data, staff, setStatus, wait = (ms) => new P
         save(setting, value, button);
         return;
       }
-      const yesButton = h('button', { class: 'btn danger', type: 'button' }, setting.restart ? 'Save and restart' : 'Back to its var');
+      const yesButton = h('button', { class: 'btn danger', type: 'button', hint: setting.restart ? 'Saves and restarts the servers that read it.' : 'Hands the setting back to its var.' }, setting.restart ? 'Save and restart' : 'Back to its var');
       yesButton.addEventListener('click', () => {
         fill(confirmSlot);
         save(setting, value, button);
       });
       const words = setting.restart ? restartWarning(setting) : backToVarWarning(setting);
-      fill(confirmSlot, h('div', { class: 'actform', role: 'alert' }, h('span', { text: words }), yesButton, h('button', { class: 'btn', type: 'button', onclick: () => fill(confirmSlot) }, 'Cancel')));
+      fill(confirmSlot, h('div', { class: 'actform', role: 'alert' }, h('span', { text: words }), yesButton, h('button', { class: 'btn', type: 'button', hint: 'Nothing is saved.', onclick: () => fill(confirmSlot) }, 'Cancel')));
     };
     saveButton.addEventListener('click', () => {
       const reading = valueFromDraft(setting, input.read());
@@ -133,7 +133,7 @@ export function createSettingsTab({ data, staff, setStatus, wait = (ms) => new P
     // holds back to the deploy's word
     const backWords = setting.system === 'relay' ? 'Back to its var' : setting.system === 'restart' ? "Back to the deploy's word" : null;
     const backToVar = backWords && setting.held && setting.editable
-      ? h('button', { class: 'btn', type: 'button', onclick: (event) => send(null, event.currentTarget) }, backWords)
+      ? h('button', { class: 'btn', type: 'button', hint: 'Stops this page holding the value, so the deploy sets it again.', onclick: (event) => send(null, event.currentTarget) }, backWords)
       : null;
     return h(
       'div',

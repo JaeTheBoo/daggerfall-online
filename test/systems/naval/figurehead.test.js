@@ -398,5 +398,5 @@ test('FIGUREHEAD wired: a peer\'s boat carved from her first word and on every w
   assert.match(world, /figureheadOf: shipFigureheadOf,   \/\/ FIGUREHEAD: her carving at her stem/);
   assert.match(world, /figurehead: b\.uid \? fleetShip\(b\.uid\)\?\.figurehead \?\? 0 : 0,   \/\/ FIGUREHEAD: her carving/);
   const poolSrc = readFileSync(new URL('../../../src/scenes/comeSailAway/comeSailAwayPool.js', import.meta.url), 'utf8');
-  assert.match(poolSrc, /for \(let hull = 0; hull < HULL_NAMES\.length; hull\+\+\) figureheads\.prime\(hull\);/);
+  assert.match(poolSrc, /for \(let hull = 0; hull < HULL_NAMES\.length; hull\+\+\) \{ await waitFrame\(\); figureheads\.prime\(hull\); \}/);
 });

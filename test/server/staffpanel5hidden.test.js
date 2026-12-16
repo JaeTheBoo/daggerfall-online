@@ -168,6 +168,17 @@ test('STAFF-PANEL5-HIDDEN: HIDE ME (pressed - STAFF-HIDE-TOGGLE made it off by d
   } finally { s.restore(); }
 });
 
+test("STAFF-PANEL5-HIDDEN: a hidden mint names its door as any mint does - the relay rooms' token, and the game server's beside it, both the spectator's", async () => {
+  const s = await stand();
+  try {
+    assert.deepEqual((await s.staff('/v1/staff/hide', {}, s.chief.session)).body, { hidden: true });
+    const r = await s.call('/v1/auth/token', { aud: 'room' }, s.game.SirMcMobdon.secret);
+    const [room, gs] = [claimsOf(r.body.token), claimsOf(r.body.gsToken)];
+    assert.deepEqual([room.hd, room.ad, gs.hd, gs.ad, gs.s], [1, 'room', 1, 'gs', room.s]);
+    assert.equal(claimsOf((await s.mint('SirMcMobdon')).body.token).ad, 'room', "a mint that names no door, the rooms' token");
+  } finally { s.restore(); }
+});
+
 test('STAFF-PANEL5-HIDDEN: SHOW MYSELF - the switch off is written with its row, the hidden sockets\' subjects are each pushed a hide order, and the next mint is the account\'s own; on again hides the same session again (mutants: the switch unwritten; the row unwritten; no order pushed; the order for the account\'s id)', async () => {
   const s = await stand();
   try {

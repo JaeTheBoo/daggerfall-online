@@ -6,6 +6,24 @@ import { refusalWords } from './actionsModel.js';
 export const CHAT_POLL_MS = 6000;
 /** The most characters a red line holds: chat's own CHAT_MAX (src/net/wire.js). */
 export const RED_TEXT_MAX = 240;
+/** A reader this close to the newest line, in pixels, follows the new lines. */
+export const CHAT_FOLLOW_PX = 8;
+
+/** How far above the newest line a scrolled box stands, in pixels. @param {{ scrollHeight: number, scrollTop: number, clientHeight: number }} box */
+export const scrollFromBottom = (box) => Math.max(0, box.scrollHeight - box.scrollTop - box.clientHeight);
+
+/**
+ * What one press of Send in red, or Enter, does: shows the question for the line, or says the line when the question
+ * already stands for the same words (`asking`), or names what is wrong with it.
+ * @param {unknown} value the box's words @param {string} asking the line the standing question shows, or ''
+ * @returns {{ fault: string, say: boolean, text: string }}
+ */
+export function redPress(value, asking) {
+  const fault = redTextFault(value);
+  if (fault) return { fault, say: false, text: '' };
+  const text = String(value).trim();
+  return { fault: '', say: !!asking && asking === text, text };
+}
 
 /** The chat doors' refusals in plain words; any other is the staff page's own word for it. */
 const CHAT_REFUSALS = Object.freeze({

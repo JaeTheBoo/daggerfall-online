@@ -41,16 +41,6 @@ export { rangeInt, rangeFloat, insideUnitSphere };
 const f32 = Math.fround;
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-/** The fish items' templates (PassiveFishSpeciesCatalog's *TemplateIndex). */
-export const FISH_TEMPLATE = Object.freeze({
-  LongnoseButterflyfish: 9001,
-  LargemouthBass: 9002,
-  CanaryRockfish: 9003,
-  CrucianCarp: 9004,
-  Mackerel: 9005,
-  WhiteZebraAngelfish: 9006,
-  Finulon: 9007,
-});
 /** CustomItemTemplateIndices. */
 export const FISH_TEMPLATE_INDICES = Object.freeze([9001, 9002, 9003, 9004, 9005, 9006, 9007]);
 /** FishItemGroup: ItemGroups.UselessItems2 (9), where DFU's custom items live. */
@@ -709,7 +699,6 @@ export const MINIMUM_FISH_COLUMN_DEPTH = 8;
 export const SPAWN_SEAFLOOR_CLEARANCE = 1.2;
 export const SPAWN_SURFACE_CLEARANCE = 1.4;
 export const SCHOOL_MEMBER_RADIUS = Object.freeze([1.2, 5]);
-export const SCHOOL_MEMBER_MIN_SEPARATION = 2.2;
 const SCHOOL_MEMBER_MIN_SEPARATION_SQ = f32(4.84); // IsFarEnoughFromSchoolmates' literal
 export const SCHOOL_POSITION_ATTEMPTS = 24;
 export const DEEP_FISH_FLOOR_BIAS_START = 0.55;

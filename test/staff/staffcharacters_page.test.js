@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {
   refusalWords, doorGate, standingWords, holdWords, clickId, countWords, characterLine, locationWords, characterActs,
   itemCardLines, trendGraphs, MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX,
-  TRAIL_FINDINGS, trailNeeded, actedWords, transferWords,
+  TRAIL_FINDINGS, trailNeeded, actedWords, transferWords, ACT_GRANTS, ACT_HINTS, CHARACTERS_POLL_MS, inPlayWords, aurumAmountOk, aurumAskWords,
 } from '../../staff/app/actionsModel.js';
 import { TRANSFER_REFUSALS } from '../../server-account/src/staffCharacterTransfer.js';
 import {
@@ -71,9 +71,9 @@ test("a Transfer's preview in words: who moves where, the new account's room, th
 
 test("a character's acts: Unban, Lift mute, Unfreeze and Lift trade hold only while they stand, their opposites only while they do not", () => {
   const free = { standing: {}, character: { held: null } };
-  assert.deepEqual(characterActs(free, NOW_SECONDS), ['ban', 'mute', 'freeze', 'message', 'signout', 'tradehold', 'gold', 'silver', 'rename', 'transfer', 'watch']);
+  assert.deepEqual(characterActs(free, NOW_SECONDS), ['ban', 'mute', 'freeze', 'message', 'signout', 'tradehold', 'gold', 'silver', 'aurum', 'rename', 'transfer', 'watch']);
   const bound = { standing: { bannedUntil: NOW_SECONDS + 60, mutedUntil: NOW_SECONDS + 60, frozenUntil: NOW_SECONDS + 60 }, character: { held: 'staff' } };
-  assert.deepEqual(characterActs(bound, NOW_SECONDS, { watched: true }), ['unban', 'unmute', 'unfreeze', 'message', 'signout', 'unhold', 'gold', 'silver', 'rename', 'transfer', 'unwatch']);
+  assert.deepEqual(characterActs(bound, NOW_SECONDS, { watched: true }), ['unban', 'unmute', 'unfreeze', 'message', 'signout', 'unhold', 'gold', 'silver', 'aurum', 'rename', 'transfer', 'unwatch']);
   const lapsed = { standing: { bannedUntil: NOW_SECONDS - 1, mutedUntil: NOW_SECONDS - 1, frozenUntil: NOW_SECONDS }, character: {} };
   assert.deepEqual(characterActs(lapsed, NOW_SECONDS).slice(0, 3), ['ban', 'mute', 'freeze'], 'a lapsed sanction stands no more');
   assert.equal(standingWords({ bannedUntil: NOW_SECONDS + 60, banForever: true }, NOW_SECONDS), 'banned for good');
@@ -267,4 +267,35 @@ test('an act on a character in play says its player went to the title screen, an
   assert.equal(actedWords('Held Ebony Longsword.', { ok: true, live: true }), 'Held Ebony Longsword. Their game went to the title screen.');
   assert.equal(actedWords('Held Ebony Longsword.', { ok: true, live: false, playing: true }), 'Held Ebony Longsword.', 'the home let nothing go');
   assert.equal(actedWords('Held Ebony Longsword.', null), 'Held Ebony Longsword.');
+});
+
+test("every act on a character has a hint that says what it does, in a few plain words", () => {
+  assert.deepEqual(Object.keys(ACT_HINTS).sort(), Object.keys(ACT_GRANTS).sort());
+  for (const [act, hint] of Object.entries(ACT_HINTS)) {
+    assert.ok(hint.split(/\s+/).length <= 25 && hint.endsWith('.'), act);
+  }
+  assert.ok(characterActs({ standing: {}, character: {} }, 0).includes('aurum'), 'an Admin is offered Give Aurum');
+  assert.ok(!characterActs({ standing: {}, character: {} }, 0, { may: (grant) => grant !== 'give-aurum' }).includes('aurum'), 'and nobody else');
+});
+
+test('the list says how many play now, and is read again every few seconds while it is shown', () => {
+  assert.deepEqual([inPlayWords(0), inPlayWords(1), inPlayWords(12_345)], ['0 in play now', '1 in play now', '12,345 in play now']);
+  assert.deepEqual([inPlayWords(undefined), inPlayWords(-1), inPlayWords(2.5)], ['', '', '']);
+  assert.ok(CHARACTERS_POLL_MS >= 5000 && CHARACTERS_POLL_MS <= 60_000);
+  const mock = actionsMockAnswer('/v1/staff/characters', {}, NOW_SECONDS * 1000).data;
+  assert.equal(mock.inPlay, mock.characters.filter((row) => row.playing).length);
+});
+
+test('Give Aurum asks a whole amount, then names it, the account and its balance after, with a warning', () => {
+  assert.deepEqual([1, 500, 0, -3, 2.5, NaN, '10'].map(aurumAmountOk), [true, true, false, false, false, false, false]);
+  const words = aurumAskWords({ preview: true, account: { id: 'a1', name: 'Buyer' }, amount: 1500, balance: 200, after: 1700 });
+  assert.equal(words.ask, 'Give 1,500 Aurum to Buyer?');
+  assert.equal(words.balance, 'Buyer holds 200 Aurum now, and 1,700 after.');
+  assert.match(words.warning, /cannot take it back/);
+  assert.equal(aurumAskWords({ amount: 5 }).ask, 'Give 5 Aurum to this account?');
+  for (const error of ['aurum-guest', 'aurum-most']) assert.notEqual(refusalWords(error), refusalWords('no-such-word'), error);
+  const preview = actionsMockAnswer('/v1/staff/aurum/give', { target: 'mock000001', amount: 300 }, NOW_SECONDS * 1000).data;
+  assert.deepEqual([preview.preview, preview.amount, preview.after - preview.balance], [true, 300, 300]);
+  const given = actionsMockAnswer('/v1/staff/aurum/give', { target: 'mock000001', amount: 300, confirm: true, click: 'press-0001', note: 'n' }, NOW_SECONDS * 1000).data;
+  assert.deepEqual([given.ok, given.given, given.again], [true, 300, false]);
 });

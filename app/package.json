@@ -10,7 +10,7 @@
     "type": "git",
     "url": "https://github.com/JaeTheBoo/dfo-online-releases.git"
   },
-  "main": "main.cjs",
+  "main": "loader.cjs",
   "scripts": {
     "start": "electron .",
     "predist": "cd .. && npm run build && node scripts/desktopRelease.mjs stage",
@@ -39,6 +39,7 @@
       }
     ],
     "files": [
+      "loader.cjs",
       "main.cjs",
       "preload.cjs",
       "launcherPreload.cjs",
@@ -46,6 +47,7 @@
       "lib/**",
       "private/**",
       "game-seed.json",
+      "code-seed.json",
       "dist/**",
       "!**/node_modules/@img/**",
       "!**/node_modules/sharp/**"
@@ -66,7 +68,8 @@
       "artifactName": "Daggerfall-Online-win-${arch}-setup.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "perMachine": false
+      "perMachine": false,
+      "include": "installer/desktopShortcut.nsh"
     },
     "portable": {
       "artifactName": "Daggerfall-Online-win-${arch}-portable.${ext}"
@@ -76,6 +79,7 @@
         "dmg"
       ],
       "category": "public.app-category.games",
+      "minimumSystemVersion": "12.0",
       "extendInfo": {
         "NSDownloadsFolderUsageDescription": "Daggerfall Online looks here for the Daggerfall game files you unpacked, only when it found none elsewhere. Nothing is copied or uploaded.",
         "NSDesktopFolderUsageDescription": "Daggerfall Online looks here for the Daggerfall game files you unpacked, only when it found none elsewhere. Nothing is copied or uploaded.",

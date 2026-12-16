@@ -150,8 +150,13 @@ test('wave D: a move-flag flat SAVES and settles like the model beside it', () =
 test('wave D: the dungeon host mints a move-flag flat its OWN batch and keeps it out of the group', () => {
   // A member of a grouped billboard batch cannot be moved on its own,
   // which is the whole of why this stayed INTERIM.
-  assert.match(DC, /\} else if \(MOVE_ACTION_FLAGS\.has\(action\.actionFlag\)\) \{\n\s*const o = actions\.addMoveFlat\(ns, position, action, \[x, y, z\], aabb\);/,
-    'the registration forks to the mover before the relay arm');
+  // the fork by flag is ActionSystem.addFlat's, which the game server shares; the host keeps the mover it hands back
+  assert.match(DC, /const o = actions\.addFlat\(ns, position, action, \[x, y, z\], aabb, \{ relayTarget: !person \}\);\n\s*if \(o\.kind === 'moveFlat'\) moveFlats\.push\(\{ o, archive, record, drawn \}\);/,
+    'the registration keeps the mover it was handed');
+  const a = new ActionSystem(stubCollider());
+  const step = { index: 0, magnitude: 8, axisRaw: 1, duration: 50, rotation: { x: 0, y: 0, z: 0 }, translation: { x: 0, y: 3, z: 0 }, nextObject: -1, triggerFlag: 0x02 };
+  assert.equal(a.addFlat(0, 1, { ...step, actionFlag: ACTION_FLAGS.PositiveY }, [0, 0, 0], flatBox(0, 0, 0, 1)).kind, 'moveFlat', 'a move flag forks to the mover');
+  assert.equal(a.addFlat(0, 2, { ...step, actionFlag: ACTION_FLAGS.Activate }, [0, 0, 0], flatBox(0, 0, 0, 1)).kind, 'relay', 'and the rest to the relay');
   // PIN MOVED (MWNPC8b, bible/04-Characters/Morrowind-NPCs.md section 13b): a person leaves the group too (a batch of
   // their own), so the group's line sits in the guard's else arm, a few lines down - still only under the guard
   assert.match(DC, /if \(!\(f\.action && MOVE_ACTION_FLAGS\.has\(f\.action\.actionFlag\)\)\) \{\n(?:[^\n]*\n){0,6}?\s*else \{ if \(!flatGroups\.has\(key\)\)/,

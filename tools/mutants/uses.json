@@ -319,8 +319,8 @@
   {
     "name": "US-theft-judged-under-page",
     "file": "server/src/characterHome.js",
-    "old": "if (claimModeNow(this.env) === 'off' || !theftJudged()) return no('off');",
-    "new": "if (claimModeNow(this.env) === 'off') return no('off');",
+    "old": "if (sessionClaimMode(this) === 'off' || !theftJudged()) return no('off');",
+    "new": "if (sessionClaimMode(this) === 'off') return no('off');",
     "tests": [
       "test/server/homethefts.test.js"
     ]

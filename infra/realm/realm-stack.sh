@@ -51,6 +51,10 @@ RESTART=${RESTART:-changed}
 case "$RESTART" in changed | all) ;; *) echo "RESTART is changed or all, not $RESTART"; exit 1 ;; esac
 RELAY_FORCE=${RELAY_FORCE:-}
 case "$RELAY_FORCE" in '' | 1) ;; *) echo "RELAY_FORCE is 1 or unset, not $RELAY_FORCE"; exit 1 ;; esac
+# How many seconds ahead players are told that a restart is coming (server/src/restartNotice.js), 5 to 900. The run
+# waits them out when anyone is on, so each page can save. 0 tells nobody, before the restart or after it.
+RESTART_TELL_S=${RESTART_TELL_S:-60}
+case "$RESTART_TELL_S" in 0 | [5-9] | [1-9][0-9] | [1-8][0-9][0-9] | 900) ;; *) echo "RESTART_TELL_S is 0 or 5 to 900, not $RESTART_TELL_S"; exit 1 ;; esac
 # The load bots' box, or several with commas between. Its requests that carry the load key name their own address
 # (tools/loadFleet.mjs). This box's own address is one when a part of a fleet runs here.
 LOAD_FROM=${LOAD_FROM:-}
@@ -168,7 +172,8 @@ if [ -z "$VAULT_AT" ] && [ -f "$REALM_DIR/secrets/relay.env" ] && [ ! -f "$REALM
 fi
 # The box serves this realm from now on, and a run that names none keeps it.
 echo "== the $REALM realm"
-install -d -m 755 /srv/dfo
+# The mode box-base.sh gives a new box, so each deploy leaves /srv/dfo as setup made it.
+install -d -m 750 /srv/dfo
 printf '%s\n' "$REALM" > "$REALM_RECORD"
 
 # The files each service reads as it starts, beside its code, so a run that changes one restarts that service.
@@ -225,6 +230,12 @@ grep '^GS_PASS_KEY=.' "$REALM_DIR/secrets/relay.env" >> "$REALM_DIR/secrets/gs.e
 grep -q '^GS_JUDGE_KEY=.' "$REALM_DIR/secrets/relay.env" || { sed -i '/^GS_JUDGE_KEY=/d' "$REALM_DIR/secrets/relay.env"; printf 'GS_JUDGE_KEY=%s\n' "$(openssl rand -hex 32)" >> "$REALM_DIR/secrets/relay.env"; }
 sed -i '/^GS_JUDGE_KEY=/d' "$REALM_DIR/secrets/gs.env"
 grep '^GS_JUDGE_KEY=.' "$REALM_DIR/secrets/relay.env" >> "$REALM_DIR/secrets/gs.env"
+# The account service asks the same judge what ground a harvest's pixel stands on, with the same key. Its copy is
+# written again from the relay's on every run, where the service runs on this box.
+if [ -f "$REALM_DIR/secrets/account.env" ]; then
+  sed -i '/^GS_JUDGE_KEY=/d' "$REALM_DIR/secrets/account.env"
+  grep '^GS_JUDGE_KEY=.' "$REALM_DIR/secrets/relay.env" >> "$REALM_DIR/secrets/account.env"
+fi
 # The judge prices a voyage by the sea's Tide, which turns on the Season and the seats. Both are settings in the
 # account service's config, and the game server's copy is written again from it on every run.
 sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' "$REALM_DIR/secrets/gs.env"
@@ -446,6 +457,7 @@ Environment=ACCOUNT_ENV_FILE=$REALM_DIR/secrets/account.env
 Environment=ACCOUNTS_RELAY_URL=http://127.0.0.1:8400
 Environment=ACCOUNT_MIGRATE=on
 Environment=ACCOUNT_SETTINGS_DOOR_URL=http://127.0.0.1:$SETTINGS_DOOR_PORT
+Environment=ACCOUNT_JUDGE_URL=http://127.0.0.1:$GS_JUDGE_PORT
 ExecStart=/usr/local/bin/node infra/accounts/run.mjs
 KillMode=control-group
 TimeoutStopSec=20
@@ -591,6 +603,40 @@ if restarting relay; then
     if systemctl is-active --quiet $(units_of relay); then APP=$APP bash "$APP/infra/realm/relay-hold.sh"; fi
   fi
 fi
+
+# Players hear that a restart is coming, and later that it is done (server/src/restartNotice.js). The relay is the
+# Relay; the game server and the account service are the Server. The vault's key goes to curl on stdin, so it is never
+# on a command line. A relay that does not answer tells nobody, and the run goes on.
+RESTART_WHAT=
+if restarting relay && { restarting gs || restarting accounts; }; then
+  RESTART_WHAT=both
+elif restarting relay; then
+  RESTART_WHAT=relay
+elif restarting gs || restarting accounts; then
+  RESTART_WHAT=server
+fi
+tell_players() { # the word's JSON; prints the door's answer, or nothing when the relay did not answer
+  local key
+  key=$(sed -n 's/^VAULT_KEY=//p' "$REALM_DIR/secrets/relay.env" | tail -1)
+  printf 'x-dfo-vault-key: %s\n' "$key" | curl -sS -m 10 -H @- -H 'content-type: application/json' --data-binary "$1" http://127.0.0.1:8400/v1/restart 2>/dev/null || true
+}
+told_count() { # the door's answer; prints how many sockets the hub told, 0 for none
+  local n
+  n=$(printf '%s' "$1" | sed -n 's/.*"n":\([0-9]*\).*/\1/p')
+  echo "${n:-0}"
+}
+PLAYERS_TOLD=0
+if [ -n "$RESTART_WHAT" ] && [ "$RESTART_TELL_S" != 0 ]; then
+  echo "== telling players the $RESTART_WHAT is being updated"
+  said=$(tell_players "{\"s\":$RESTART_TELL_S,\"w\":\"$RESTART_WHAT\"}")
+  PLAYERS_TOLD=$(told_count "$said")
+  echo "the relay said: ${said:-nothing}"
+  if [ "$PLAYERS_TOLD" -gt 0 ]; then
+    echo "waiting $RESTART_TELL_S s, so each page can save"
+    sleep "$RESTART_TELL_S"
+  fi
+fi
+
 if restarting accounts; then systemctl restart $REALM_UNIT-accounts; fi
 if restarting gs; then systemctl restart $REALM_UNIT-gs; fi
 # Every relay process is PartOf the target, so this restarts them all.
@@ -728,6 +774,14 @@ fi
 # What each restarted service runs now, for the next run to measure against. A start that failed above leaves its
 # record as it was, so the next run restarts it again.
 for service in "${RESTARTING[@]}"; do printf '%s\n' "${RUNNING_NOW[$service]:-unknown}" > "$RUNNING_DIR/$service"; done
+
+# Every service answers, so the players told of the restart hear that it is done. The hub says it again to each page
+# that comes back over the next few minutes, since a restarted relay dropped them all.
+if [ "$PLAYERS_TOLD" -gt 0 ]; then
+  echo "== telling players the $RESTART_WHAT has been updated"
+  said=$(tell_players "{\"done\":true,\"w\":\"$RESTART_WHAT\"}")
+  echo "the relay said: ${said:-nothing}"
+fi
 
 # Live's bot answers at the realm's accounts name, as Cloudflare's deploy points it each time. The services are up
 # whatever Discord says, so a refusal is only reported: Discord refuses until that name points at this box.

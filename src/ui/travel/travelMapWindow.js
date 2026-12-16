@@ -106,7 +106,7 @@ import {
   portsBarAnchors, portsFilterAllows, drawRegionPageWithPaths, PORTS_SIZE,
   locationInfoRows, INFO_TABS, resumePrompt, teleportCost, teleportCostPrompt,
 } from './travelMapOptions.js';
-import { DOT_SCALE } from './travelPathsOverlay.js';
+import { DOT_SCALE, isLocationLarge } from './travelPathsOverlay.js';
 import { TRAVEL_OPTIONS_TEXT as TO_TEXT, format as toFormat } from '../../systems/travel/travelOptionsText.js';
 import { readPartyMarks, partyMarksKey, PARTY_DOT_RGB, PARTY_OFFLINE_DOT_RGB } from '../partyMapMarks.js';   // SOC6: the party's marks, the one reading both maps share
 import { readGateMark, gateRingKey, gateRingTexels, GATE_DOT_RGB } from '../gate/gateMapMark.js';   // WB1: the Oblivion Gate's ring, on the open province's page
@@ -116,6 +116,7 @@ import { POI_DOT_RGB, POI_MARKS_MAX, poiLegendText } from '../poi/poiMapMark.js'
 import { readVendorMark, vendorMarkKey, vendorRingTexels, VENDOR_DOT_RGB } from '../vendor/vendorMapMark.js';   // HOME-VENDOR: the trader's waypoint's gold ring
 import { MAP_WIDTH, MAP_HEIGHT } from '../../formats/woodsFile.js';
 import { layoutMessageBox, drawMessageBox, messageBoxHit, MB_BUTTONS, messageBoxArtLoaded, fitBoxRows } from '../messageBox.js';
+import { carriageGoesTo, CARRIAGE_TEXT } from '../../systems/travel/carriages.js';   // a driver goes to towns and taverns alone
 import { ListPickerWindow, preloadListPickerArt, listPickerArtLoaded } from '../listPicker.js';
 import { TravelPopUpWindow, preloadTravelPopUpArt, NOT_ENOUGH_GOLD_TEXT_ID } from './travelPopUp.js';  import { classicScope } from '../enhanced/enhancedScope.js';   // PORT0: the classic map keeps its own boxes and lists
 import { TeleportPopUpWindow, preloadTeleportPopUpArt } from '../teleportPopUp.js';   // G5
@@ -138,7 +139,6 @@ import { travelMapFilters, freshTravelMapFilters, travelMapPopUpState, setTravel
 import { audio } from '../../systems/audio.js';
 import { SOUND } from '../../systems/soundClips.js';
 import { localizedText, formatText, getLocalizedLocationName, getLocalizedRegionName } from '../../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language; L10N3e: the place names shown
-import { IT_POPUP, IT_TEXT, itMapRefusal, itMapPaths, carriageLocationLarge, seafarerLocationLarge, seafarerDiscovered } from '../../systems/immersiveTravel.js';   // IT1: Immersive Travel's CarriageMap and SeafarersMap
 
 // --- DFU's fields (:38-63) ---
 export const BETONY_INDEX = 19;
@@ -520,9 +520,9 @@ export class TravelMapWindow {
     this.identifyState = false;
     this.identifyChanges = 0;
     this.identifyLastChangeTime = 0;
-    // the store, so a filter outlives the window - AUDIT IT1 C1: but a driver's or a captain's map is a NEW window
-    // (CarriageTravelService IL_05a2, ShipTravelService IL_05e8), its four filters its own and every place shown
-    this.filters = deps.immersive ? freshTravelMapFilters() : travelMapFilters();
+    // the store, so a filter outlives the window - but a driver's map is a new window, its filters its own and every
+    // place shown
+    this.filters = deps.carriage ? freshTravelMapFilters() : travelMapFilters();
     this.lastMousePos = [0, 0];
     this.selectedRegionMapNames = getRegionMapNames(this._getPlayerRegion());
     this.borderEnabled = false;
@@ -606,17 +606,10 @@ export class TravelMapWindow {
     this._distance = null;
     this._distanceRegionName = null;
     this._shownNames = null;   // L10N3e: localizedMapNameLookup, and the region it was built for
-    // IT1: IMMERSIVE TRAVEL. `_it` is a driver's or a captain's map - `{ kind, settings }`, the mod's CarriageMap built
-    // CreatedByNPC (CarriageTravelService IL_059c-05b3) or its SeafarersMap (ShipTravelService IL_05e8-05fe);
-    // `_itSettings` the mod's settings while it is on, read as the window opens; `_carriageMap` whether this window IS
-    // the mod's CarriageMap - a driver's, a captain's, or the player's own while Travel Options is off (Init
-    // IL_03bf-03d2 registers CarriageMap for DFU's travel map then). Its Setup (IL_080c-0862) always makes the page five
-    // times over, Basic Roads or not.
-    this._it = deps.immersive ?? null;
-    this._itSettings = this._it?.settings ?? deps.immersiveSettings?.() ?? null;
-    this._carriageMap = !!this._it || (!!this._itSettings && !this._to);
-    this._itRefusal = null;   // the refusal box's words, while `top` is 'itRefusal'
-    if (this._to?.settings?.roadsIntegration || this._carriageMap) {
+    // A carriage driver's map: every place a ride may go, on the five-texel page with the roads and tracks drawn, no
+    // mark and no ports filter; its popup is the driver's (ui/travel/travelPopUp.js `carriage`).
+    this._carriage = !!deps.carriage;
+    if (this._to?.settings?.roadsIntegration || this._carriage) {
       this._dotsScale = DOT_SCALE;
       this._dotsBuf = new Uint32Array(REGION_W * DOT_SCALE * REGION_H * DOT_SCALE);
     }
@@ -678,10 +671,8 @@ export class TravelMapWindow {
   /** checkLocationDiscovered (:1121-1131) - the instance door onto the
    *  module member below, which is where the law lives. */
   checkLocationDiscovered(summary) {
-    // AUDIT IT1 C4: the mod's maps are DFU's window under the mod, never Travel Options' (no ports filter), and the
-    // captain's is SeafarersMap.checkLocationDiscovered (IL_17a0-17ee) - ShowOnlyDocks - for the dots, the hover, the
-    // click and the find alike, as the one virtual all four ask
-    if (this._it) return this._it.kind === IT_POPUP.seafarer ? seafarerDiscovered(summary, checkLocationDiscovered(summary), this._it.settings) : checkLocationDiscovered(summary);
+    // a driver's map is DFU's window, never Travel Options' ports filter - for the dots, the hover, the click and the find
+    if (this._carriage) return checkLocationDiscovered(summary);
     // TO1 (:828-844): with the PORTS filter on, a place without a
     // harbour is not on the map at all - the mod's override answers
     // false before DFU's own discovery test is even reached.
@@ -725,10 +716,9 @@ export class TravelMapWindow {
     // exception (:582) and takes the classic walk: its page is a
     // quarter-scale zoom whose pixel coordinates are not scaled to
     // match, so a five-times buffer would plot it in the wrong place.
-    // IT1: CarriageMap.UpdateMapLocationDotsTexture (IL_0b63-0b80) - the mod's own five-texel page, the same exception
-    // for Cybiades
-    if (this._carriageMap && this.selectedRegion !== 61 && this._dotsScale === DOT_SCALE) {
-      this._updateMapLocationDotsWithIt(originX, originY, width, height, colors, outline, outlineOn);
+    // a driver's map always draws the five-texel page with its roads, Cybiades the same exception
+    if (this._carriage && this.selectedRegion !== 61 && this._dotsScale === DOT_SCALE) {
+      this._updateMapLocationDotsForCarriage(originX, originY, width, height, colors, outline, outlineOn);
       this._drawPartyMarks(originX, originY, width, height);
       this._dotsDirty = true;
       return;
@@ -920,23 +910,18 @@ export class TravelMapWindow {
     });
   }
 
-  /** IT1: CarriageMap.UpdateMapLocationDotsTextureWithPaths (IL_0ecc-114c) - Travel Options' routine as the mod copied
-   *  it: its roads and tracks (no water), each by the mod's own switch with Basic Roads loaded and never the shared
-   *  store's chips (the mod has no path buttons); no politic containment, as Travel Options' has none; no middle-click
-   *  mark (CarriageMap has no handler, its markedLocationId stays -1). The dot's size is the mod's IsLocationLarge -
-   *  the captain's map's by the docks (IL_17f0) - and the captain's map shows only what its checkLocationDiscovered
-   *  lets through (ShowOnlyDocks, IL_17a0). */
-  _updateMapLocationDotsWithIt(originX, originY, width, height, colors, outline, outlineOn) {
+  /** A driver's map's page: Travel Options' five-texel routine with the roads and tracks a carriage keeps to (no water)
+   *  wherever the road network is loaded, never the shared store's chips; no middle-click mark; cities and hamlets as
+   *  large dots, the clearer page. */
+  _updateMapLocationDotsForCarriage(originX, originY, width, height, colors, outline, outlineOn) {
     const maps = this.deps.maps;
     const net = this.deps.roads?.() ?? null;
-    const s = this._itSettings ?? {};
-    const seafarer = this._it?.kind === IT_POPUP.seafarer;
     drawRegionPageWithPaths(this._dotsBuf, this._outlineBuf, {
       originX, originY, width, height, scale: this.scale, selectedRegion: this.selectedRegion,
     }, {
       politicAt: (x, y) => maps.getPoliticIndex(x, y),
       summaryAt: (x, y) => locationSummaryAt(this.deps.mapDict, x, y),
-      discovered: (summary) => this.checkLocationDiscovered(summary),   // AUDIT IT1 C4: the captain's ShowOnlyDocks rides the instance test
+      discovered: (summary) => this.checkLocationDiscovered(summary),
       colorIndexOf: (t) => getPixelColorIndex(t, this.filters),
       colors,
       pathsAt: (x, y, type) => {
@@ -944,8 +929,8 @@ export class TravelMapWindow {
         const arr = [net.roads, net.tracks, net.rivers, net.streams][type];
         return arr ? (arr[y * MAP_WIDTH + x] & 0xff) : 0;
       },
-      showPaths: itMapPaths(s),
-      largeOf: (summary) => (seafarer ? seafarerLocationLarge(summary, s) : carriageLocationLarge(summary.locationType, s)),
+      showPaths: [true, true, false, false],
+      largeOf: (summary) => isLocationLarge(summary.locationType, false),
       markedMapId: -1,
       outlineOn, outlineColor: outline,
     });
@@ -1377,20 +1362,12 @@ export class TravelMapWindow {
       });
       return;
     }
-    // IT1: a driver's or a captain's map asks the mod first (CarriageMap.CreatePopUpWindow IL_08f9-0a49,
-    // SeafarersMap's IL_1677-1792) - a refusal is a box with an OK over the map, and the map stays
-    if (this._it) {
-      const refusal = itMapRefusal(this._it.kind, this._itSettings, {
-        here: this.deps.itHere?.() ?? {}, summary: this.locationSummary, politicAt: (x, y) => this.deps.maps.getPoliticIndex(x, y),
-      });
-      if (refusal) { this._itRefusal = IT_TEXT[refusal]; this.top = 'itRefusal'; return; }
+    if (this._carriage && !carriageGoesTo(this.locationSummary.locationType)) {
+      this.top = 'carriageRefusal';   // the driver's words over the map, closed by a click as 'notfound' is
+      return;
     }
-    // IT1: the popup the mod makes - over its own maps, ImmersiveTravelPopUp or SeafarersPopUp (IL_09e5, IL_16e6);
-    // over the player's own map while DisableNormalTravel registers ImmersiveTravelPopUp in DFU's (IL_03d7-03f9)
-    const itKind = this._it?.kind ?? (this._itSettings?.disableNormalTravel ? IT_POPUP.player : null);
     this.popUp = new TravelPopUpWindow(pos, {
-      // IT1: the mod's popup, its settings beside it - null for DFU's (or Travel Options') own
-      immersive: itKind ? { kind: itKind, settings: this._itSettings } : null,
+      carriage: this._carriage,   // a driver's map opens the driver's popup
       // TravelTimeCalculator.cs:163's Knightly Order consult, the
       // host's online word, TP1's entity for GuildManager.FastTravel
       // and TO1's mod handle all ride in the one shared bag
@@ -1411,15 +1388,11 @@ export class TravelMapWindow {
         this.closeTravelWindows(true);
       },
     });
-    // IT1: the mod's popups are each a NEW one (`newobj`) with their own OnPush, never the persistent popup the map
-    // reuses - nothing remembered rides into them, and Travel Options' ports guard is not theirs
-    if (itKind) { this.popUp.refresh(); return; }
+    // a driver's popup is new each time: nothing remembered rides into it, and Travel Options' ports guard is not its
+    if (this._carriage) { this.popUp.refresh(); return; }
     // The three toggles DFU's persistent popup would still be
-    // holding (SetTravelMapFromSaveData's half, :1325-1336). AUDIT IT1 C2: not on the mod's CarriageMap - the
-    // player's own while Travel Options is off - whose CreatePopUpWindow nulls the persistent popup before every
-    // pick (IL_0870-0885), so DFU's base builds a NEW one on its own three (Cautious, By ship, At inns). What it
-    // chooses is still remembered (_rememberPopUpState): GetTravelMapSaveData reads the last popup.
-    if (!this._carriageMap) Object.assign(this.popUp, travelMapPopUpState());
+    // holding (SetTravelMapFromSaveData's half, :1325-1336).
+    Object.assign(this.popUp, travelMapPopUpState());
     // AUDIT-TO1 D2: ...and THEN the mod's OnPush guard (TravelOptionsPopUp.cs
     // :53-67), which was ported and never called: with the ports
     // restriction on, a trip that cannot sail does not START on the
@@ -1491,7 +1464,7 @@ export class TravelMapWindow {
    *  `highlight`), so on a classic page the mark is remembered and not
    *  seen, which is what the mod does without its roads integration. */
   _markLocationHandler() {
-    if (this._it) return;   // AUDIT IT1 C1: CarriageMap has no MarkLocationHandler - its markedLocationId stays -1
+    if (this._carriage) return;   // a driver's map draws no mark
     if (!(this.regionSelected && this.locationSelected && !this.mouseOverOtherRegion)) return;
     const id = this.locationSummary?.mapID ?? this.locationSummary?.mapId ?? -1;
     this.markedMapId = this.markedMapId === id ? -1 : id;
@@ -1557,7 +1530,7 @@ export class TravelMapWindow {
   /** The popup is minted per trip here where DFU keeps one; its three
    *  toggles go back to the module store as it closes. */
   _rememberPopUpState() {
-    if (!this.popUp || this.popUp.itKind) return;   // IT1: the mod's popups are new each time - nothing of theirs is the map's to keep
+    if (!this.popUp || this.popUp.carriage) return;   // a driver's popup is new each time - nothing of it is the map's to keep
     setTravelMapPopUpState(this.popUp);
   }
 
@@ -1698,13 +1671,7 @@ export class TravelMapWindow {
       if (box?.done && this.findBox === box) this.findBox = null;
       return;
     }
-    if (this.top === 'notfound') { this.top = null; return; }     // ClickAnywhereToClose
-    // IT1: the mod's refusal - AddButton(OK, true) and an OnButtonClick of CloseWindow (IL_09a8-09cd, IL_0a1f-0a44,
-    // IL_1720-1745, IL_1768-178d): Return presses the default button, O is OK's own key, nothing else closes it
-    if (this.top === 'itRefusal') {
-      if (code === 'Enter' || code === 'NumpadEnter' || code === 'KeyO') { this._click(); this.top = null; this._itRefusal = null; }
-      return;
-    }
+    if (this.top === 'notfound' || this.top === 'carriageRefusal') { this.top = null; return; }     // ClickAnywhereToClose
     if (this.top === 'confirm') {
       // ConfirmTravelPopupButtonClick (:977-988)
       if (code === 'KeyY') { this._click(); this.top = null; this._createPopUpWindow(); return; }
@@ -1819,7 +1786,7 @@ export class TravelMapWindow {
     // the middle button marks the place under the cursor and does
     // nothing else - it never reaches a sub-window or the bar.
     if (middle) {
-      // AUDIT IT1 C6: only while the map is the top window - under a popup or a box the native panel hears nothing,
+      // only while the map is the top window - under a popup or a box the native panel hears nothing,
       // and a mark re-aimed `locationSummary` under the popup that would travel off it
       if (this.popUp || this.telePopUp || this.picker || this.top || this.infoBox) return true;
       this.lastMousePos = [vx, vy];
@@ -1843,10 +1810,6 @@ export class TravelMapWindow {
       if (this.picker?.done) this.picker = null;
       return true;
     }
-    if (this.top === 'itRefusal') {   // IT1: the OK button alone answers
-      if (this._box && messageBoxHit(this._box, vx, vy) === MB_BUTTONS.OK) this.input('KeyO');
-      return true;
-    }
     if (this.top === 'confirm' || this.top === 'resume' || this.top === 'teleportcost') {
       const hit = this._box ? messageBoxHit(this._box, vx, vy) : null;
       if (hit === MB_BUTTONS.Yes) this.input('KeyY');
@@ -1859,7 +1822,7 @@ export class TravelMapWindow {
     if (this.infoBox) { this.infoBox = null; return true; }
     // TEXT.RSC 13 is ClickAnywhereToClose (:1454); the find box is a
     // FIELD and answers only Return and Escape.
-    if (this.top === 'notfound') { this.top = null; return true; }
+    if (this.top === 'notfound' || this.top === 'carriageRefusal') { this.top = null; return true; }
     if (this.top) return true;
     if (right) {
       // Zoom to mouse position (:388-395)
@@ -2130,10 +2093,6 @@ export class TravelMapWindow {
     } else if (this.top === 'notfound') {
       this._box = layoutMessageBox(font, _art?.textRsc?.linesById?.(13) ?? ['That place does not exist.'], []);
       this._drawBox(renderer, m, font);
-    } else if (this.top === 'itRefusal') {
-      // IT1: SetText(text) and one OK (the mod's own words, ui's own wrap)
-      this._box = layoutMessageBox(font, fitBoxRows(font, [this._itRefusal ?? '']), [MB_BUTTONS.OK]);   // SS5's wrap: the mod's lines are longer than the screen
-      this._drawBox(renderer, m, font);
     } else if (this.top === 'confirm') {
       this._box = layoutMessageBox(font, this._confirmRows(), [MB_BUTTONS.Yes, MB_BUTTONS.No]);
       this._drawBox(renderer, m, font);
@@ -2143,6 +2102,9 @@ export class TravelMapWindow {
       this._drawBox(renderer, m, font);
     } else if (this.top === 'teleportcost') {
       this._box = layoutMessageBox(font, [{ text: teleportCostPrompt(this._teleportCost ?? 0), center: true }], [MB_BUTTONS.Yes, MB_BUTTONS.No]);
+      this._drawBox(renderer, m, font);
+    } else if (this.top === 'carriageRefusal') {
+      this._box = layoutMessageBox(font, fitBoxRows(font, [CARRIAGE_TEXT.townsOnly]), []);
       this._drawBox(renderer, m, font);
     } else if (this.top === 'teleportpoor') {
       this._box = layoutMessageBox(font, _art?.textRsc?.linesById?.(NOT_ENOUGH_GOLD_TEXT_ID) ?? ['You do not have enough gold.'], []);   // TO1 (:500) - DFU's own record, one home (ui/travel/travelPopUp.js)

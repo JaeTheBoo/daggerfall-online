@@ -643,7 +643,7 @@
     {
       "type": "table",
       "title": "Services",
-      "description": "The game's services, the CI runners and the watch itself. A oneshot service runs and ends, so it is stopped between runs.",
+      "description": "The game's services and the watch itself. A oneshot service runs and ends, so it is stopped between runs.",
       "gridPos": {
         "h": 12,
         "w": 24,

@@ -245,7 +245,7 @@ test('AUDIT BRANCH (WoD) M2: a region heard before Awake waits for region 17; a 
   assert.deepEqual(w.session.regions, [17, 16], 'Awake\'s folder first, as the C# event cannot fire before Awake');
   assert.equal(w.prefabs.get('WOD_Rocks_Small_01'), null, 'a null text reads as a layout that failed');
   assert.ok(w.prefabs.get('WOD_Rocks_Small_02'), 'and the rest read');
-  assert.match(rd('src/world/worldOfDaggerfall/worldOfDaggerfall.js'), /out\.set\(baseName\(p\)\.replace\(\/\\\.txt\$\/, ''\), await load\(\)\.catch\(\(\) => null\)\);/, 'the browser source catches per file');
+  assert.match(rd('src/world/worldOfDaggerfall/worldOfDaggerfall.js'), /\} catch \(e\) \{\n\s*console\.warn\(`\[wod\] the prefabs did not load: \$\{e\?\.message \?\? e\}`\);\n\s*return new Map\(\);/, 'the browser source answers no layout when the prefabs\' one file did not load, and the world goes on');
 });
 
 test('WOD6: a region whose pack failed is tried again off the chain and lands in its own place - the list built again in the order the events came, the host told which pixels it names', async () => {
@@ -381,7 +381,7 @@ function host({ online = null, removeSiteFoes = () => {} } = {}) {
     alignBillboardToGround, WOD_LOOT_ALIGN, WOD_LOOT_LOCATION_INDEX, DUNGEON_LOOT_KEYS: ['A', 'B', 'C', 'N'],
     generateLootItems: () => [{ name: 'Gold' }], playerEntity: { level: 1, gender: 'male' }, addPileLootExtras: () => {}, rollLootRarity: () => {}, stampWonWeapons: () => 0,
     stockPile: () => null, campStockSource: () => ({}), campPileItems: () => [{ name: 'Gold' }],
-    pileSource: () => 0, dungeonRarityTier: () => 0, liveStat: () => 50, getTexture, billboardSize: () => ({ w: 0.8, h: 0.6 }), droppedLoot,
+    pileSource: () => 0, dungeonRarityTier: () => 0, lootLuck: () => 50, liveStat: () => 50, getTexture, billboardSize: () => ({ w: 0.8, h: 0.6 }), droppedLoot,
     uploadRecord: () => {}, centredBase: (c) => c, renderer, flatBatchAabb: () => [0, 0, 0, 0, 0, 0], armFlatAnim: () => {}, uploadRecordFrame: () => {},
     _seasonStraightening: false, _loading: false, _recalling: false, _partyArrivalPending: false, rollHoldFoes: () => [], online, wodSiteId, yieldsTo, performance: { now: () => 0 },
     buildingDoors: [], doorGeneration: 0, droppedTorches: { collectPixel: () => {} }, cityGuards: { collectPixel: () => {} },

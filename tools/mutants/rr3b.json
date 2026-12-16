@@ -83,8 +83,8 @@
   {
     "name": "RR3b-10-a-variant-block-with-no-file-is-cached-as-none",
     "file": "src/formats/worldData/worldDataReplacement.js",
-    "old": "    if (variant === NO_VARIANT) cacheBlock(blockName, NO_REPLACEMENT);",
-    "new": "    cacheBlock(blockKey, NO_REPLACEMENT);",
+    "old": "    if (variant !== NO_VARIANT) return null;",
+    "new": "    if (variant !== NO_VARIANT) {\n      cacheBlock(blockKey, NO_REPLACEMENT);\n      return null;\n    }",
     "tests": [
       "test/systems/talk/rr3b_worlddata.test.js"
     ]

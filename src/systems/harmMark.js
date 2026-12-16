@@ -66,8 +66,40 @@ export function clearPlayerHarm(entity = null) {
   if (!entity || _mark?.entity === entity) _mark = null;
   if (entity) _fights.delete(entity); // RVN10: a judged foe's fight is over
 }
+/**
+ * @typedef {object} FoeHarmLanding
+ * @property {any} foe the foe entity whose harm it is
+ * @property {'spell' | 'round'} kind a spell's landing, or a round of what one left on the player
+ * @property {any} [spell] the spell record, for a landing
+ * @property {number | null} [element] the element of a round
+ */
+/** The foe's spell or round landing on the player at this moment, or null. @type {FoeHarmLanding | null} */
+let _landing = null;
+
+/**
+ * Runs `land` as a foe's harm landing on the player. A hurt listener told while it runs can name the foe and the kind
+ * of harm, which the mark above cannot: the mark outlasts its harm, so a fall after a spell would read as the spell.
+ * @template T
+ * @param {FoeHarmLanding} landing
+ * @param {() => T} land
+ * @returns {T} what `land` answers
+ */
+export function withFoeHarmLanding(landing, land) {
+  const outer = _landing;
+  _landing = landing;
+  try {
+    return land();
+  } finally {
+    _landing = outer;
+  }
+}
+
+/** The foe's harm landing on the player now (withFoeHarmLanding), or null. @returns {FoeHarmLanding | null} */
+export const foeHarmLanding = () => _landing;
+
 /** Tests only. */
 export function _resetHarmMarkForTests() {
   _mark = null;
+  _landing = null;
   endPlayerFights();
 }

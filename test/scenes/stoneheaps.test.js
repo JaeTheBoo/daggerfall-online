@@ -8,9 +8,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { createGatherHost, GROUP_REFRESH_MS, groupLabel } from '../../src/scenes/gatherHost.js';
+import { createGatherHost, GROUP_REFRESH_MS } from '../../src/scenes/gatherHost.js';
+import { nodesShown, marksNode } from '../overworldMarks.mjs';
 import { herbKind } from '../../src/scenes/herbHost.js';
-import { mineKind, standMineNodes, NODE_SPACING_M, VEIN_STONE_REACH } from '../../src/scenes/mineHost.js';
+import { mineKind, mineNodeName, standMineNodes, NODE_SPACING_M, VEIN_STONE_REACH } from '../../src/scenes/mineHost.js';
 import { treeKind } from '../../src/scenes/treeHost.js';
 import { boulders, veins, utcDayOfMs } from '../../src/net/nodeLaw.js';
 import { WoodsFile } from '../../src/formats/woodsFile.js';
@@ -152,7 +153,7 @@ function builtPast(px, py) {
   return { px, py, samples: g.samples, tilemap: g.tilemap, locationRect: null, batches: [], rocks: [], forest };
 }
 
-test('STONE-HEAPS on the Overworld: through the real gathering host a pixel past the Bay stands its heaps, and its Mining group counts them with its veins - beside its Herbalism and, where wood grows, its Logging - on confirmed ground and not (mutants: Mining\'s kind reads the Bay\'s rule everywhere)', async () => {
+test('STONE-HEAPS on the Overworld: through the real gathering host a pixel past the Bay stands its heaps, and the Overworld shows them with its veins, each named or in Mining\'s count - beside its Herbalism and, where wood grows, its Logging - on confirmed ground and not (mutants: Mining\'s kind reads the Bay\'s rule everywhere)', async () => {
   for (const [key, px, py] of [ZONES[0], ZONES[1], ZONES[2]]) {
     const entry = builtPast(px, py), info = infoAt(px, py);
     for (const confirmed of [false, true]) {
@@ -162,10 +163,11 @@ test('STONE-HEAPS on the Overworld: through the real gathering host a pixel past
         const heaps = mine.filter((n) => n.what === 'boulder');
         assert.ok(heaps.length >= boulders({ x: px, y: py, day: DAY, climate: info.climate, region: info.region, confirmed }).length - 1 && heaps.length > 0, `${key}: ${heaps.length} heaps`);
         s.now += GROUP_REFRESH_MS + 1;
-        const groups = s.host.overworldGroups(s.mid(entry));
-        const kinds = groups.map((m) => m.kind).sort();
-        assert.deepEqual(kinds, info.climate === CLIMATES.Desert ? ['gather herbalism', 'gather mining'] : ['gather herbalism', 'gather logging', 'gather mining'], `${key}: its groups`);
-        assert.equal(groups.find((m) => m.kind === 'gather mining').label, groupLabel('mining', mine.length), `${key}: the heaps in Mining's count`);
+        const marks = s.host.overworldGroups(s.mid(entry));
+        const kinds = [...new Set(marks.map((m) => m.kind))].sort();
+        assert.deepEqual(kinds, info.climate === CLIMATES.Desert ? ['gather herbalism', 'gather mining'] : ['gather herbalism', 'gather logging', 'gather mining'], `${key}: its professions`);
+        assert.equal(nodesShown(marks, mine, px, py, 'mining'), mine.length, `${key}: the heaps shown with the veins, on their own or in Mining's count`);
+        for (const node of mine) for (const m of marks.filter((mark) => marksNode(mark, node))) assert.equal(m.label, mineNodeName(node), `${key}: named as its menu names it`);
       } finally { s.host.dispose(); }
     }
   }

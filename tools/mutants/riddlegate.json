@@ -1,0 +1,49 @@
+[
+  {
+    "name": "RIDDLEGATE-chain-head-never-read",
+    "file": "game-server/src/acts.js",
+    "old": "if (metres > ACT_REACH_M && !(this.armed.get(rec.key) > nowMs) && !this._setOffNear(o, at)) {",
+    "new": "if (metres > ACT_REACH_M && !(this.armed.get(rec.key) > nowMs)) {",
+    "tests": [
+      "test/server/gameserver_exemptions.test.js",
+      "test/server/gameserver_levels.test.js"
+    ]
+  },
+  {
+    "name": "RIDDLEGATE-chain-only-link-counts-as-a-press",
+    "file": "game-server/src/acts.js",
+    "old": "(TRIGGER_GATE[o.triggerFlag ?? TRIGGER_FLAGS.None]?.length ?? 0) > 0;",
+    "new": "(TRIGGER_GATE[o.triggerFlag ?? TRIGGER_FLAGS.None]?.length ?? 1) >= 0;",
+    "tests": [
+      "test/server/gameserver_exemptions.test.js"
+    ]
+  },
+  {
+    "name": "RIDDLEGATE-press-from-anywhere",
+    "file": "game-server/src/acts.js",
+    "old": "if (setOffByPlayer(up) && metresTo(up, at) <= ACT_REACH_M) return true;",
+    "new": "if (setOffByPlayer(up)) return true;",
+    "tests": [
+      "test/server/gameserver_exemptions.test.js",
+      "test/server/gameserver_levels.test.js"
+    ]
+  },
+  {
+    "name": "RIDDLEGATE-one-link-up-only",
+    "file": "game-server/src/acts.js",
+    "old": "above.push(...(ups.get(up) ?? []));",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_exemptions.test.js"
+    ]
+  },
+  {
+    "name": "RIDDLEGATE-grown-graph-kept-stale",
+    "file": "game-server/src/acts.js",
+    "old": "if (built && built.size === actions.objects.size) return built.ups;",
+    "new": "if (built) return built.ups;",
+    "tests": [
+      "test/server/gameserver_exemptions.test.js"
+    ]
+  }
+]

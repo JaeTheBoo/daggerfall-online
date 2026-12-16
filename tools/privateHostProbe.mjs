@@ -32,9 +32,11 @@ const { Miniflare, supportedCompatibilityDate } = await import(createRequire(joi
 const host = await import(join(ROOT, 'app/private/host.mjs'));
 
 const dir = mkdtempSync(join(tmpdir(), 'daggerfall-online-private-'));
-const server = await host.startHost({ dir, relayScript: join(ROOT, 'dist/private/relay.mjs'), Miniflare, compatibilityDate: supportedCompatibilityDate, port: 0, maxPlayers: 10, name: 'Probe' });
-const bridge = await host.startBridge({ host: '127.0.0.1', port: server.port });
-console.log(`== host ${server.url}, guest bridge ${bridge.url}`);
+// the pages are vite's, so vite's origin is the one each bridge answers - as dagger://game is in the shell
+const origin = `http://localhost:${PORT}`;
+const server = await host.startHost({ dir, relayScript: join(ROOT, 'dist/private/relay.mjs'), Miniflare, compatibilityDate: supportedCompatibilityDate, origin, port: 0, maxPlayers: 10, name: 'Probe' });
+const bridge = await host.startBridge({ host: '127.0.0.1', port: server.port, code: server.code, origin });
+console.log(`== host ${server.url}, guest bridge ${bridge.url}, join code ${server.code}`);
 const vite = await createServer({ root: ROOT, logLevel: 'error', server: { port: PORT, strictPort: true }, plugins: probePlugins() });
 await vite.listen();
 const browser = await chromium.launch({ args: SWIFTSHADER_ARGS, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });   // CHROMIUM: a browser of its own (tools/delveProbe.mjs)

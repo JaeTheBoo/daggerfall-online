@@ -54,17 +54,6 @@ export const CRIME_GUILD_LETTER_DELAY_MINUTES = 4320;
  *  says it is online (the tick, which owns the shared clock's word). */
 export const CRIME_GUILD_LETTER_ONLINE_MINUTES = 24;
 
-/** The four entity fields, defaulted the way PlayerEntity.cs:90-93
- *  declares them (all zero). A classic import overwrites them. */
-export function crimeGuildDefaults() {
-  return {
-    timeForThievesGuildLetter: 0,
-    timeForDarkBrotherhoodLetter: 0,
-    thievesGuildRequirementTally: 0,
-    darkBrotherhoodRequirementTally: 0,
-  };
-}
-
 /**
  * TallyCrimeGuildRequirements (:1271-1299), verbatim.
  *

@@ -267,7 +267,7 @@ test('GPU-BACKEND: a getGPUInfo that never answers does not hold the guard (muta
 
 test('GPU-BACKEND by source: the shell appends the switches before the app is ready, checks once the first window loads, and hears the GPU process gone; the shelf and the config file are the page\'s and main.cjs\'s', () => {
   const main = read('app/main.cjs');
-  const from = main.indexOf("\nif (process.env.DAGGER_USER_DATA) app.setPath('userData'"), to = main.indexOf('\napp.whenReady()');
+  const from = main.indexOf("\napp.setPath('userData', userDataFolder("), to = main.indexOf('\napp.whenReady()');
   assert.ok(from > 0 && to > from);
   const early = main.slice(from, to);
   codeHasOnce(early, /\nconst BACKEND_LAUNCH = backendLaunch\(app\.getPath\('userData'\)\);/);
@@ -279,27 +279,8 @@ test('GPU-BACKEND by source: the shell appends the switches before the app is re
   assert.match(read('src/systems/uiPrefs.js'), new RegExp(`\\nconst STORAGE_KEY = '${B.UI_PREFS.replace(/\./g, '\\.')}';`));
 });
 
-/** A document whose canvas answers getContext('webgl2') with `gl` (null: no context), as the preload's document does. */
-function docWith(gl) {
-  return { createElement: (tag) => ({ getContext: (kind) => (tag === 'canvas' && kind === 'webgl2' ? gl : null) }) };
-}
-/** A WebGL2 context that names `renderer` through WEBGL_debug_renderer_info, and records its own loss. */
-function glNaming(renderer) {
-  const gl = { lost: false, RENDERER: 0x1f01 };
-  const debug = { UNMASKED_RENDERER_WEBGL: 0x9246 };
-  gl.getExtension = (name) => (name === 'WEBGL_debug_renderer_info' ? debug : name === 'WEBGL_lose_context' ? { loseContext: () => { gl.lost = true; } } : null);
-  gl.getParameter = (p) => (p === debug.UNMASKED_RENDERER_WEBGL ? renderer : 'WebKit WebGL');
-  return gl;
-}
-
-test('GPU-BACKEND webgl2Report: the page\'s own WebGL2 context, its unmasked renderer, lost again at once; no context, or a throwing one, is no WebGL2 (mutants: the masked renderer read; the context kept; a throw escaping)', () => {
-  const gl = glNaming(VK);
-  assert.deepEqual(B.webgl2Report(docWith(gl)), { webgl2: true, renderer: VK });
-  assert.equal(gl.lost, true, 'the probe\'s context is given back');
-  assert.deepEqual(B.webgl2Report(docWith(null)), { webgl2: false, renderer: '' });
-  const throwing = { createElement: () => ({ getContext: () => { throw new Error('no GPU'); } }) };
-  assert.deepEqual(B.webgl2Report(throwing), { webgl2: false, renderer: '' });
-});
+/** What the preload reports when its page got no WebGL2 context (test/tooling/sandboxpreload.test.js runs it). */
+const NO_WEBGL2_REPORT = Object.freeze({ webgl2: false, renderer: '' });
 
 test('GPU-BACKEND: an armed launch whose game page got no WebGL2 context records the failure and relaunches, though Chromium\'s renderer names Vulkan (mutant: the page\'s report unread)', async () => {
   const { guard, calls, state } = rig({ launch: ARMED, info: infoOf(VK), seen: true });
@@ -334,7 +315,7 @@ test('GPU-BACKEND: the d3d9 probe door draws on the card under its own name, so 
   const { guard, calls, state } = rig({ launch, info: infoOf(D3D9), seen: true });
   await guard.check();
   assert.deepEqual(calls, [], 'Chromium\'s renderer names the backend');
-  await guard.pageReport(B.webgl2Report(docWith(null)));
+  await guard.pageReport(NO_WEBGL2_REPORT);
   assert.deepEqual(calls, ['save', 'notice: Direct3D 9 could not start on this graphics card', 'flush', 'unlock', 'relaunch', 'exit 0']);
   assert.equal(state.config[B.FAILURE_RECORD].reason, 'the game page got no WebGL2 context');
 });
@@ -607,6 +588,6 @@ test('VULKAN-BLANK and GPU-BACKEND-LAUNCHER by source: the box is owned by its w
   assert.match(set, /const backend = arg === 'vulkan' \? 'vulkan' : 'default';/, 'only a real "vulkan" turns it on');
   assert.match(set, /\{ type: 'backend-chosen', backend \} : \{ type: 'backend-refused' \}/, 'a refused write redraws the box as it was, and says so');
   const restart = main.slice(main.indexOf('function restartFromLauncher('), main.indexOf('/** DA10: Reinstall'));
-  assert.match(restart, /if \(!launcher \|\| !viewOf\(launcher\.state\)\.options\.graphics\?\.restart\) return;\n  if \(updateReady\?\.swap\) \{ quitForSwap\(\); return; \}\n  app\.relaunch\(\{ args: restartArgs\(process\.argv\) \}\);\n  app\.quit\(\);/,
+  assert.match(restart, /if \(!launcher \|\| !viewOf\(launcher\.state\)\.options\.graphics\?\.restart\) return;\n  if \(updateReady\?\.swap\) \{ quitForSwap\(\); return; \}\n  relaunchApp\(app, restartArgs\(process\.argv\)\);\n  app\.quit\(\);/,
     'only while the view offers it; a staged swap restarts by its own quit');
 });

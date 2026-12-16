@@ -88,12 +88,12 @@
   },
   {
     "name": "VE4-slices-served-from-the-wrong-mod",
-    "file": "src/systems/vanillaEnhanced/vanillaEnhancedPack.js",
+    "file": "src/systems/vanillaEnhanced/shippedArtPacks.js",
     "tests": [
       "test/systems/ve4_vanillaEnhancedShipped.test.js"
     ],
-    "old": "  const files = new Map(\n    mod.index.textures.map(([name]) => [name, `${mod.dir === '.' ? '' : `${mod.dir}/`}${name}.png`]),\n  );",
-    "new": "  const files = new Map(mod.index.textures.map(([name]) => [name, `base/${name}.png`]));"
+    "old": "  const folder = mod.dir === '.' ? '' : `${mod.dir}/`;",
+    "new": "  const folder = 'base/';"
   },
   {
     "name": "VE4-addons-worn-by-default",

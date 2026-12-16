@@ -41,12 +41,12 @@ async function keys() {
   return { privateKey: kp.privateKey, publicKey: await importPublicKeyB64(raw, { subtle }) };
 }
 
-const tokenFor = (privateKey, s) => mintToken({ s, n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+const tokenFor = (privateKey, s) => mintToken({ s, n: 'Tester', k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
 
 /** A token minted a second further back than the last: a token is its claims' bytes, so two minted alike in one second
  *  are one token, which a server holding the relay's key opens one seat with. */
 let minted = 0;
-const freshToken = (privateKey, s, more = {}) => mintToken({ s, n: s, k: 'linked', ...more }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) - (minted++ % 200) });
+const freshToken = (privateKey, s, more = {}) => mintToken({ s, n: s, k: 'linked', ad: 'gs', ...more }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) - (minted++ % 200) });
 
 /** The relay's pass for account `s` as relay id `id` in `room`, as the relay seals it (server/src/gsDungeons.js). */
 const passFor = async (s, id, room = DUNGEON, ci = null, secret = PASS_KEY) => sealGsPass(await importGsPassKey(secret), { s, ci, room, id, e: Math.floor(Date.now() / 1000) + 600 });

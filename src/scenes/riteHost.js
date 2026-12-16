@@ -65,10 +65,13 @@ import { FlatAnim } from '../render/flatAnimation.js';
 import { GLOBAL_SCALE } from '../player/activate.js';
 import { FIRE_FLAT, TENT_MODEL, FIRE_LIGHT_RANGE } from '../systems/survival/camp.js';
 import { riteChestItems, riteChestOpened, markRiteChest, riteMemory, riteSeen } from '../systems/riteChest.js';
-import { stockPile } from '../systems/stockLists.js';
+import { stockPile, stockPending } from '../systems/stockLists.js';
 
-/** The source the day's chest is asked by: one a character a day, wherever the circle stands (stockBook.js). */
-const RITE_STOCK = Object.freeze({ k: 'rite', i: 0 });
+/**
+ * The source a breach's chest is asked by: one a character a breach, wherever its circle stands (stockBook.js `rite`).
+ * @param {number} breach the breach's gate number @returns {{ k: 'rite', i: 0, n: number }}
+ */
+const riteStockOf = (breach) => ({ k: 'rite', i: 0, n: breach });
 import { trs } from '../world/mat4.js';
 
 const listOf = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : (xs[0] ?? ''));
@@ -618,14 +621,23 @@ export function createRiteHost({
     if (items.length !== snap.length) return false;
     return snap.every(([it, n]) => items.includes(it) && (it.stackCount ?? 1) === n);
   }
-  /** THE CASKET: the day's pile, seeded for a player near it once the rite is broken and this character has not opened
-   *  it today. AUDIT WB12d (C4, C9): opened is anything changed in it - a stack split, a piece swapped - and the day is
-   *  the character's at once; the pile keeps the casket's place and name until it is emptied or goes with its pixel
-   *  (then the casket says it was opened, or - gone untouched - is seeded again). */
+  /** THE CASKET: the breach's pile, seeded for a player near it once the rite is broken and this character has not
+   *  opened it this breach. AUDIT WB12d (C4, C9): opened is anything changed in it - a stack split, a piece swapped -
+   *  and the day is the character's at once; the pile keeps the casket's place and name until it is emptied or goes
+   *  with its pixel (then the casket says it was opened, or - gone untouched - is seeded again). A pile still waiting
+   *  for the server's list is kept as it stands, and an empty list from the server is a chest already opened this
+   *  breach.
+   *  @param {number} d the player's distance from the circle's heart, in metres */
   function chest(d) {
     if (C.pile) {
-      if (!riteChestOpened(C.day) && !untouched(C.pile)) markRiteChest(C.day);
-      if (C.pile.dead || !C.pile.items?.length) {
+      const pile = C.pile;
+      // Until the server's list comes the pile stands empty, neither opened nor emptied. Dropped, another would be
+      // seeded every frame, and each would fill with the whole chest when its own list came.
+      const awaitingServer = stockPending(pile.items);
+      if (awaitingServer && !pile.dead) return;
+      const emptied = !pile.items?.length;
+      if (!awaitingServer && !riteChestOpened(C.day) && (emptied || !untouched(pile))) markRiteChest(C.day);
+      if (pile.dead || emptied) {
         C.pile = null;
         C.snap = null;
       }
@@ -639,7 +651,7 @@ export function createRiteHost({
       if (C.pile?.items === got) C.snap = got.map((it) => [it, it.stackCount ?? 1]);
     };
     C.pile = loot.seed(
-      stockPile(RITE_STOCK, [], () => riteChestItems(level(), rolls), mark) ?? riteChestItems(level(), rolls),
+      stockPile(riteStockOf(C.day), [], () => riteChestItems(level(), rolls), mark) ?? riteChestItems(level(), rolls),
       [p[0], p[1] + 0.6, p[2]],
       `${C.px},${C.py}`,
     ); // dies with its pixel

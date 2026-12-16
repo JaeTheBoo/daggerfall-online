@@ -44,6 +44,7 @@ import { seededRng } from '../../../src/systems/wind/wind.js';
 import { sigilParty } from '../../../src/systems/sigil/sigil.js';
 import { GLOBAL_SCALE } from '../../../src/player/activate.js';
 import { cardOf } from '../../heraldCards.mjs';   // HERALD-CARDS: a post read as its card
+import { setStockHome, stockPending } from '../../../src/systems/stockLists.js';
 
 const read = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const DAY = 700;
@@ -503,6 +504,80 @@ test('WB12d the casket: sealed, named and said so until the rite is broken; then
   built = true; g.host.frame();
   assert.equal(g.piles.length, 1, 'built: seeded');
   fresh();
+});
+
+/**
+ * A home whose server stocks the rite's chest, answering only when the test says. Each ask is kept in order.
+ * @returns {{ asks: { sources: any[], resolve: (answer: any) => void }[], answer: (list: any[]) => void }}
+ */
+function riteStockHome() {
+  const asks = [];
+  const session = { roll: (sources) => new Promise((resolve) => asks.push({ sources, resolve })) };
+  setStockHome(session, { gender: 'female' }, { later: () => {} });
+  return { asks, answer: (list) => asks.shift().resolve({ ok: true, ls: [list] }) };
+}
+/** The rig with a pile that holds the very list it is seeded with, as the world's dropped-loot piles do: a list the
+ *  server fills later fills the pile. */
+function servedRig() {
+  const piles = [];
+  const seedKeepingList = (items, feet, key) => {
+    const pile = { id: piles.length + 1, items, feet, key, dead: false };
+    piles.push(pile);
+    return pile;
+  };
+  const r = rig({ loot: { seed: seedKeepingList, keyOf: (p) => `droppedLoot:${p.id}` } });
+  r.piles = piles;
+  return r;
+}
+
+test('the casket where the server stocks it: one pile waits, empty, for the server\'s list and fills with it; emptied, it is opened and never seeded again; an empty list is a chest already opened; a pile gone with its pixel while it waits is seeded again (mutants: the pile let go while it waits; a dead waiting pile kept; a waiting pile opened; an empty list never opens)', async () => {
+  const home = riteStockHome();
+  try {
+    fresh();
+    const r = servedRig();
+    r.host.onBroken(BROKEN());
+    r.at(5);
+    r.host.frame();
+    assert.equal(r.piles.length, 1);
+    assert.equal(stockPending(r.piles[0].items), true, 'the server\'s list has not come (guard)');
+    for (let i = 0; i < 10; i++) r.host.frame();
+    assert.equal(r.piles.length, 1, 'one pile while it waits, never one a frame');
+    assert.equal(home.asks.length, 1, 'and one ask');
+    assert.deepEqual(home.asks[0].sources, [{ k: 'rite', i: 0, n: DAY }], 'the chest of this breach');
+    home.answer(riteChestItems(10, seededRng(3)));
+    await settle();
+    const pile = r.piles[0];
+    assert.equal(pile.items[0].group, 'Currency', 'filled with the server\'s chest');
+    r.host.frame();
+    assert.equal(riteChestOpened(DAY), false, 'filled, untouched');
+    pile.items.length = 0;
+    r.host.frame(); r.host.frame(); r.host.frame();
+    assert.equal(riteChestOpened(DAY), true, 'emptied: opened');
+    assert.equal(r.piles.length, 1, 'never again that day');
+    assert.equal(home.asks.length, 0, 'nor asked again');
+
+    // the day's list taken already (the save older than the take): the server sends it empty
+    fresh();
+    const taken = servedRig();
+    taken.host.onBroken(BROKEN()); taken.at(5); taken.host.frame();
+    home.answer([]);
+    await settle();
+    taken.host.frame(); taken.host.frame(); taken.host.frame();
+    assert.equal(riteChestOpened(DAY), true, 'an empty list: opened');
+    assert.equal(taken.piles.length, 1);
+    assert.equal(home.asks.length, 0, 'not asked again');
+
+    fresh();
+    const gone = servedRig();
+    gone.host.onBroken(BROKEN()); gone.at(5); gone.host.frame();
+    gone.piles[0].dead = true;
+    gone.host.frame(); gone.host.frame();
+    assert.equal(gone.piles.length, 2, 'gone with its pixel while it waits: seeded again');
+    assert.equal(riteChestOpened(DAY), false, 'never opened');
+  } finally {
+    setStockHome(null);
+    fresh();
+  }
 });
 
 test('WB12d what a frame pays for (AUDIT WB C7, AUDIT WB12d C13, G7): no circle, the one frozen empty list; the casket\'s target and the matrices made once a heart; the lights the same two - the braziers\' glow at the heart and the camp\'s fire - wherever the player walks in their reach; the flames one frozen list (mutants: a new list a frame; the target made every frame; the matrices every draw; the nearest of seven lights)', () => {

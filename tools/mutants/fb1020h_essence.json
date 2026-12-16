@@ -11,7 +11,7 @@
   {
     "name": "ESSENCE-LOOSE-the-craft-never-marks-its-goods-wall",
     "file": "server-account/src/professions.js",
-    "old": "  const looseWall = `CASE WHEN ${anySql(13, LOOSE_ORIGIN)} THEN 1 ELSE 0 END`;",
+    "old": "  const looseWall = `CASE WHEN ${goodsWalled(13)} THEN 1 ELSE 0 END`;",
     "new": "  const looseWall = '0';",
     "tests": [
       "test/net/fb1020h_essence.test.js"
@@ -63,18 +63,9 @@
     ]
   },
   {
-    "name": "ESSENCE-LOOSE-the-reforge-refusal-counts-no-loose",
-    "file": "server-account/src/alchemy.js",
-    "old": "  return { error: workHeld(st) + (st.gold ?? 0) >= essence ? 'stores-gold' : 'stores-short', material: ARCANE_ESSENCE.key };",
-    "new": "  return { error: st.own + st.bought + (st.gold ?? 0) >= essence ? 'stores-gold' : 'stores-short', material: ARCANE_ESSENCE.key };",
-    "tests": [
-      "test/net/fb1020h_essence.test.js"
-    ]
-  },
-  {
     "name": "ESSENCE-LOOSE-the-disenchants-room-word-counts-no-loose",
     "file": "server-account/src/alchemy.js",
-    "old": "  if (workHeld(room) + (room.gold ?? 0) + essence > STORES_MAX)",
+    "old": "  if (workHeld(room) + essence > STORES_MAX)",
     "new": "  if (room.own + room.bought + (room.gold ?? 0) + essence > STORES_MAX)",
     "tests": [
       "test/net/fb1020h_essence.test.js"

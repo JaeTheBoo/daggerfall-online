@@ -1187,7 +1187,7 @@ export function calculateTradePrice(
     // MERC-CAP: the haggle's own range
     mercantile = Math.min(Math.max(mercantile, 0), ONLINE_HAGGLE_MAX);
     personality = Math.min(Math.max(personality, 0), ONLINE_HAGGLE_MAX);
-  }
+  } else personality = Math.min(personality, ONLINE_HAGGLE_MAX); // a live Personality past 100, held where DFU held it
   const merchantLevel = 5 * (shopQuality - 10) + 50; // mercantile and personality alike
   let dm, dp;
   if (selling) {

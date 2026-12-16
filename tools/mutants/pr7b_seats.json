@@ -121,9 +121,9 @@
   },
   {
     "name": "JOURNEY-SEAT-unread-by-the-home",
-    "file": "server/src/characterHome.js",
-    "old": "m.k === 'journey' || SEAT_OF[m.k] === 'street' ? seatHoldingPixel(h.owned.rooms, m.a?.o, SEAT_OF[m.k]) : seatFor(h.owned.rooms, SEAT_OF[m.k]);",
-    "new": "seatFor(h.owned.rooms, SEAT_OF[m.k]);",
+    "file": "server/src/homeSeats.js",
+    "old": "  const at = k === 'journey' || want === 'street' ? seatHoldingPixel(rooms, o, want) : seatFor(rooms, want);",
+    "new": "  const at = seatFor(rooms, want);",
     "tests": [
       "test/server/charhome_changes.test.js"
     ],

@@ -106,6 +106,7 @@
 
   let screen = null;   // PLAY's question ('choose') or the Private server screen ('private') over the news: the page's own
   let privateOn = false;   // hosting or joined: PLAY loads the game there, with no question
+  let openOnShown = false;   // the screen the start asked for (view.openOn) is shown once, never forced back
   let lastView = null;
   function render(v) {
     lastView = v;
@@ -185,6 +186,7 @@
       $('private-stop').hidden = !pv.on;
       for (const b of document.querySelectorAll('#private [data-act]')) b.disabled = !pv.enabled;
       $('private-address').disabled = !pv.enabled;
+      $('private-code').disabled = !pv.enabled;
     }
 
     // Enter takes the screen's own answer - the first run's card's, or PLAY once it can be pressed -
@@ -199,14 +201,19 @@
       if (v.panel === 'setup') document.querySelector('#setup .plaque.primary')?.focus({ preventScroll: true });
       else if (v.play.enabled && idle) play.focus({ preventScroll: true });
     }
+    if (v.openOn && !openOnShown && v.panel === 'news') {
+      openOnShown = true;
+      show(v.openOn);
+    }
   }
 
   document.addEventListener('click', (e) => {
     const act = e.target.closest('[data-act]');
     // PLAY asks first - the main servers or a private server - unless a private server is already on
     if (act?.id === 'play' && !act.disabled && !privateOn && lastView?.panel === 'news') { show('choose'); return; }
-    // Join carries the address typed beside it
-    if (act && !act.disabled) bridge.act(act.dataset.act, act.dataset.act === 'private-join' ? $('private-address').value : undefined);
+    // Join carries the address and the join code typed beside it
+    const joinAsks = () => ({ address: $('private-address').value, code: $('private-code').value });
+    if (act && !act.disabled) bridge.act(act.dataset.act, act.dataset.act === 'private-join' ? joinAsks() : undefined);
     const link = e.target.closest('[data-open]');
     if (link) bridge.act('open', link.dataset.open);
   });

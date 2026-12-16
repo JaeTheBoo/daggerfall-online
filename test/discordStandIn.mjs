@@ -107,6 +107,19 @@ export async function gameSignIn(/** @type {any} */ service, /** @type {any} */ 
   return (await service.call('/v1/auth/discord/finish', { state, verifier, label: 'test', pass })).body;
 }
 
+/**
+ * Link Discord, begun by the game account `secret` opens and answered by Discord account `code`: the finish's
+ * `{ status, body }`, or the start's where it refused.
+ * @param {any} service @param {any} discord @param {string} secret @param {string} code
+ */
+export async function linkDiscord(service, discord, secret, code) {
+  const verifier = freshVerifier();
+  const begun = await service.call('/v1/account/discord/link', { challenge: await hashed(verifier), back: 'page' }, secret);
+  if (begun.status !== 200) return begun;
+  const { pass } = await answered(service, discord, begun.body.url, begun.body.state, code);
+  return service.call('/v1/auth/discord/finish', { state: begun.body.state, verifier, pass });
+}
+
 /** POST a staff route with a JSON body, as the staff site asks: `{ status, body }`. */
 export async function staffCall(/** @type {any} */ service, /** @type {string} */ path, body = {}, session = '') {
   const headers = { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.21', ...(session ? { 'x-staff-session': session } : {}) };

@@ -10,7 +10,8 @@ import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { motorStats } from '../../src/scenes/shared.js';
 import { paceOfSheet } from '../../src/systems/sheetPace.js';
 import { treeStats, unpackTree } from '../../src/net/firmament/firmamentLaw.js';
-import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER } from '../../src/systems/skills.js';
+import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER, ATHLETICISM_RUN_SCALE } from '../../src/systems/skills.js';
+import { readStats } from '../../src/net/gsWire.js';
 import { magicFiles } from './magicFiles.js';
 import { heldBook } from './spellBook.js';
 import { validBonusRecord, ROOM_BONUS_SAVE_VENDOR } from '../../src/systems/roomLoot.js';
@@ -20,7 +21,7 @@ import { GS_REC_PATH } from '../../src/net/realm/charHome.js';
 import { sealGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
 import { importGsPassKey } from '../../src/net/gsPass.js';
 import { LYCANTHROPE_SKILLS, LYCANTHROPE_SKILL_MOD, LYCANTHROPE_STATS, LYCANTHROPE_STAT_MOD } from '../../src/systems/lycanthropy.js';
-import { VAMPIRE_SKILLS, VAMPIRE_SKILL_MOD, VAMPIRE_STATS, VAMPIRE_STAT_MOD } from '../../src/systems/vampirism.js';
+import { VAMPIRE_SKILLS, VAMPIRE_SKILL_MOD, VAMPIRE_STATS, vampireStatAmount } from '../../src/systems/vampirism.js';
 import { liveLycanthropy } from '../../src/systems/lycanthropy.js';
 import { liveVampirism } from '../../src/systems/racialLive.js';
 import { WEAPON_MATERIALS } from '../../src/characters/weapons.js';
@@ -46,7 +47,16 @@ let folds = null;
 export const foldsLoaded = () => (folds ??= Promise.all(FOLDS.map((load) => load())));
 
 /** How far past its record a client's claim may go before it is held there: five points of each skill. */
-export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5, jump: 0.025 });
+export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5, jump: 0.025, stride: 0 });
+/** The highest run scale a hello may claim: Athleticism's (src/systems/skills.js ATHLETICISM_RUN_SCALE). */
+export const STRIDE_MAX = ATHLETICISM_RUN_SCALE;
+
+/** A hello's motor stats as the wire reads them (gsWire.js readStats), and `stride`, the run's Athleticism scale, read
+ *  only when the hello carries it. */
+export function readSeatStats(/** @type {any} */ stats) {
+  const s = stats?.stride;
+  return { ...readStats(stats), ...(Number.isFinite(s) ? { stride: Math.min(STRIDE_MAX, Math.max(1, s)) } : {}) };
+}
 const RECORDS_KEPT = 256;
 /** A hello waits this long for the account service, then joins on the client's stats. */
 export const SEAT_WAIT_MS = 3000;
@@ -69,25 +79,29 @@ function blankSheet() {
 
 const NONE = new Set();
 /**
- * A curse entry's own table: the skills and attributes it may raise, and by how much at most either way. A
- * werewolf's stand in beast form alone, and an Anthotis vampire's take Intelligence too.
+ * A curse entry's own table: the skills and attributes it may raise, and by how much at most either way (a number, or
+ * a stat's own amount). A werewolf's stand in beast form alone, and an Anthotis vampire's take Intelligence too. A
+ * vampire's amount is its share of the sheet's own stat (vampirism.js vampireStatAmount).
+ * @param {any} a @param {any} entity
  */
-function curseTable(/** @type {any} */ a) {
+function curseTable(a, entity) {
   if (a.racial === 'lycanthropy') {
     const beast = a.isTransformed === true;
     return { skills: beast ? new Set(LYCANTHROPE_SKILLS) : NONE, skill: LYCANTHROPE_SKILL_MOD, stats: beast ? new Set(LYCANTHROPE_STATS) : NONE, stat: LYCANTHROPE_STAT_MOD };
   }
   if (a.racial !== 'vampirism') return { skills: NONE, skill: 0, stats: NONE, stat: 0 };
   const stats = a.clan === VAMPIRE_CLANS.Anthotis ? [...VAMPIRE_STATS, 'intelligence'] : VAMPIRE_STATS;
-  return { skills: new Set(VAMPIRE_SKILLS), skill: VAMPIRE_SKILL_MOD, stats: new Set(stats), stat: VAMPIRE_STAT_MOD };
+  return { skills: new Set(VAMPIRE_SKILLS), skill: VAMPIRE_SKILL_MOD, stats: new Set(stats), stat: (/** @type {string} */ k) => vampireStatAmount(entity, k) };
 }
 
-/** A map of mods held to `keys`, each within `most` either way. */
-function clipMods(/** @type {any} */ mods, /** @type {Set<any>} */ keys, /** @type {number} */ most) {
+/** A map of mods held to `keys`, each within `most` (a number, or a key's own) either way. */
+function clipMods(/** @type {any} */ mods, /** @type {Set<any>} */ keys, /** @type {number | ((k: string) => number)} */ most) {
   /** @type {Record<string, number>} */
   const out = {};
   for (const [k, v] of Object.entries(mods && typeof mods === 'object' ? mods : {})) {
-    if (keys.has(k) || keys.has(Number(k))) out[k] = Math.max(-most, Math.min(most, Number(v) || 0));
+    if (!keys.has(k) && !keys.has(Number(k))) continue;
+    const m = typeof most === 'function' ? most(k) : most;
+    out[k] = Math.max(-m, Math.min(m, Number(v) || 0)) || 0;
   }
   return out;
 }
@@ -99,7 +113,7 @@ function clipMods(/** @type {any} */ mods, /** @type {Set<any>} */ keys, /** @ty
 export function clipCurses(/** @type {any} */ entity) {
   for (const a of entity.activeEffects ?? []) {
     if (a?.kind !== 'racialOverride') continue;
-    const t = curseTable(a);
+    const t = curseTable(a, entity);
     a.skillMods = clipMods(a.skillMods, t.skills, t.skill);
     a.statMods = clipMods(a.statMods, t.stats, t.stat);
   }
@@ -183,7 +197,7 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   // and whether it holds a boat, which carries its body in the open country (cellPace.js)
   noteBoats(entity, snap);
   const spells = { dropped, held };
-  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap) };
+  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, stride: live.stride, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap) };
 }
 
 /**
@@ -233,7 +247,7 @@ export function boundStats(claim, record) {
   if (!record) return { stats: claim, over: [] };
   const stats = {};
   const over = [];
-  for (const k of /** @type {const} */ (['speed', 'running', 'swimming', 'jump'])) {
+  for (const k of /** @type {const} */ (['speed', 'running', 'swimming', 'jump', 'stride'])) {
     if (claim[k] == null) continue;
     if (record[k] == null) {
       stats[k] = claim[k];
@@ -247,14 +261,15 @@ export function boundStats(claim, record) {
 }
 
 /**
- * Reads a seat's record with the player's own token: from the character's home on the relay (`homeUrl`) while it holds
- * the character, since its save is the newest, else from the account service's `/v1/gs/seat`. A record is restored once
+ * Reads a seat's record: from the character's home on the relay (`homeUrl`) while it holds the character, since its
+ * save is the newest, else from the account service's `/v1/gs/seat` with the player's own token. A record is restored once
  * a save and kept, so a player who moves room is not restored again. A seat in a player's house asks the service too,
  * for the pieces taken out of it. When the service is not reached, the record kept stands. A refusal stands none and
  * says `refused`: a client can make the service refuse its read, and the record kept may be older than the realm's. A
- * read past `waitMs` answers what it has and hands the answer in later as `late`. Null when nothing has a record. With
- * `passKey` (GS_PASS_KEY) the home's read is sealed with the seat's nonce, its account and the wall clock, so the home
- * folds the uses of the seat that read it last (src/net/realm/ownSeats.js); with none, the read names no seat.
+ * read past `waitMs` answers what it has and hands the answer in later as `late`. Null when nothing has a record. The
+ * home's read is sealed under `passKey` (GS_PASS_KEY) with the seat's nonce, its account and the wall clock, so the
+ * home folds the uses of the seat that read it last (src/net/realm/ownSeats.js). The home answers no other read, so
+ * without the key, or a seat's nonce and account, only the service is asked.
  */
 export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = globalThis.fetch, log = () => {}, waitMs = SEAT_WAIT_MS, passKey = null }) {
   const sealKey = passKey ? importGsPassKey(passKey).catch(() => null) : Promise.resolve(null);
@@ -284,16 +299,17 @@ export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = g
    * answered in time, or its save does not read. Its number is the vault's the save stands on, so a later answer of
    * the service replaces it only once a newer save landed there.
    */
-  const fromHome = async (tok, ci, kept, nonce, account) => {
+  const fromHome = async (ci, kept, nonce, account) => {
+    const key = nonce && account ? await sealKey : null;
+    if (!key) return null;
     let answer = null;
     try {
-      const key = nonce && account ? await sealKey : null;
-      const read = key ? { ci, s: account, seat: nonce, at: Date.now() } : null;
-      const sig = read ? await sealGsRec(key, read) : null;
+      const read = { ci, s: account, seat: nonce, at: Date.now() };
+      const sig = await sealGsRec(key, read);
       const res = await fetch(`${homeUrl}${GS_REC_PATH}`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', ...(sig ? { [GS_REC_SIG_HEADER]: sig } : {}) },
-        body: JSON.stringify({ tok, ...(kept?.rev ? { rev: kept.rev } : {}), ...(sig ? read : {}) }),
+        headers: { 'content-type': 'application/json', [GS_REC_SIG_HEADER]: sig },
+        body: JSON.stringify({ ...(kept?.rev ? { rev: kept.rev } : {}), ...read }),
         signal: globalThis.AbortSignal.timeout(SEAT_HOME_WAIT_MS),
       });
       // a relay without homes answers 404, and the service's record is then the only one
@@ -361,15 +377,15 @@ export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = g
     if (!homeUrl || !ci) return fromService(tok, ci, home, kept);
     // the pieces taken out of a player's house are the service's alone, so a seat in one asks it beside the home
     const beside = home ? fromService(tok, ci, home, kept) : null;
-    const record = await fromHome(tok, ci, kept, nonce, account);
+    const record = await fromHome(ci, kept, nonce, account);
     if (!record) return beside ?? fromService(tok, ci, home, kept);
     return { record, hidden: beside ? ((await beside)?.hidden ?? null) : null };
   };
   /**
-   * The home's record again, for a seat it asked to read it (seatReread.js): sealed with the seat's nonce, so it needs
-   * no token. Null with no `passKey`, or when the home holds no save, and the record kept when its save is the same.
+   * The home's record again, for a seat it asked to read it (seatReread.js), sealed with the seat's nonce. Null with no
+   * `passKey`, or when the home holds no save, and the record kept when its save is the same.
    */
   source.reread = (/** @type {string} */ ci, /** @type {string} */ nonce, /** @type {string} */ account) =>
-    homeUrl && passKey ? fromHome(null, ci, records.get(ci) ?? null, nonce, account) : Promise.resolve(null);
+    homeUrl && passKey ? fromHome(ci, records.get(ci) ?? null, nonce, account) : Promise.resolve(null);
   return source;
 }

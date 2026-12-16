@@ -27,8 +27,7 @@ const DEFAULT_FILTERS = Object.freeze({
   tracks: false,
   rivers: false,
   streams: false,
-  witnessed: false,
-}); // ROADS 24: water too; WITNESS-MAP: the held map's witnessed ground
+}); // ROADS 24: water too
 const DEFAULT_POPUP = Object.freeze({ speedCautious: true, sleepModeInn: true, travelShip: true });
 
 let _filters = { ...DEFAULT_FILTERS };
@@ -82,7 +81,6 @@ export function travelMapSaveData(live = null) {
     filterTracks: _filters.tracks,
     filterRivers: _filters.rivers,
     filterStreams: _filters.streams, // ROADS 24
-    filterWitnessed: _filters.witnessed, // WITNESS-MAP
     sleepInn: p.sleepModeInn,
     speedCautious: p.speedCautious,
     travelShip: p.travelShip,
@@ -102,7 +100,6 @@ export function restoreTravelMapSaveData(data) {
     tracks: !!d.filterTracks, // ROADS 12: absent in an older save -> shown
     rivers: !!d.filterRivers,
     streams: !!d.filterStreams, // ROADS 24
-    witnessed: !!d.filterWitnessed, // WITNESS-MAP: absent in an older save -> shown
   };
   _popUp = {
     speedCautious: d.speedCautious ?? true,
@@ -112,18 +109,13 @@ export function restoreTravelMapSaveData(data) {
   return _filters;
 }
 
-/** A new game (and every test) starts from DFU's defaults. */
-/** AUDIT IT1 C1: a NEW window's four filters and the rest - the struct's own defaults, every place shown. The mod's
- *  CarriageMap and SeafarersMap are each a new DaggerfallTravelMapWindow (`newobj`), never DaggerfallUI's persistent
- *  one the store stands for. */
+/** A new window's four filters and the rest - the struct's own defaults, every place shown: a carriage driver's map
+ *  opens with its own, never the player's map's remembered ones the store stands for. */
 export function freshTravelMapFilters() {
   return { ...DEFAULT_FILTERS };
 }
-/** AUDIT IT1 C2: a NEW DaggerfallTravelPopUp's three (:85-87) - Cautious, By ship, At inns. */
-export function freshTravelMapPopUpState() {
-  return { ...DEFAULT_POPUP };
-}
 
+/** A new game (and every test) starts from DFU's defaults. */
 export function resetTravelMapState() {
   _filters = { ...DEFAULT_FILTERS };
   _popUp = { ...DEFAULT_POPUP };

@@ -96,15 +96,14 @@ test('SKILL-TICK: the HUD strip\'s standing line - there while any skill is read
 
 test('SKILL-TICK: the tutorial says when a used skill goes up and where to look', () => {
   const page = TUTORIALS.find((p) => p.id === 'character-sheet');
-  assert.match(page.body.join(' '), /rest or travel, at most once every 6 hours/);
+  assert.match(page.body.join(' '), /A used skill goes up when you rest or travel\./);
 });
 
 test('SKILL-TICK: the Stats page\'s model hands each row its reading, and the row draws it under the bar (mutant: the model\'s reading dropped)', async () => {
   const { sheetModel } = await import('../../src/ui/enhanced/enhancedCharSheet.js');
   const p = fresh();
   p.skillUses[SKILLS.Axe] = 7;
-  // offline no night or home wait is asked, so what a rest does adds nothing to the reading
-  assert.deepEqual(sheetModel(p).progress(SKILLS.Axe), { ...skillAdvanceProgress(p, SKILLS.Axe), byNight: false, homeWait: 0 });
+  assert.deepEqual(sheetModel(p).progress(SKILLS.Axe), skillAdvanceProgress(p, SKILLS.Axe));
   const src = (await import('node:fs')).readFileSync(new URL('../../src/ui/enhanced/enhancedMenu.js', import.meta.url), 'utf8');
   const rows = src.slice(src.indexOf('function statsSkills(detail, m) {'), src.indexOf('/** ADVANTAGES: GetClassSpecials'));
   assert.match(rows, /const tick = m\.progress \? skillTickText\(m\.progress\(id, ownMinutes\(\)\)\) : '';/);

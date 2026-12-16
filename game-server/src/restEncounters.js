@@ -27,6 +27,7 @@ import { streetRevenant, heldRevenant, revenantCarried } from './ledRevenant.js'
 import { undercroftHallNear } from '../../src/world/arena/arenaUndercroft.js';
 import { drownedSpawn, abyssFires } from './abyssFoes.js';
 import { eventAskRefusal } from './eventAsks.js';
+import { askTier, tierMark, greaterGiantRefusal, holdGreaterGiant } from './tierFoes.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
 export const ASK_FEET_SLACK_M = 2;
@@ -37,7 +38,7 @@ export const ASK_FEET_SLACK_M = 2;
 export const ASKER_STANDING_MAX = 2;
 /** The most of one account's asked foes standing in a walled room at once: a quest's wave, a pack round its bounty. */
 export const ASKED_STANDING_MAX = 8;
-/** The most foes one account asks a room to stand in ASKED_WINDOW_MS. */
+/** The most foes one account asks a room to stand in ASKED_WINDOW_MS while its body stays put (asksAllowed). */
 export const ASKED_PER_WINDOW = 12;
 export const ASKED_WINDOW_MS = 10_000;
 /** How far outside the room's walls an asked foe's feet may be named, in metres. */
@@ -63,6 +64,33 @@ export const LED_ROOM_FOES_MAX = 2048;
  * frame's worth, so a seat is told every standing foe of its own (recordsBySeat).
  */
 export const LED_ASKED_STANDING_MAX = SHARED_FOES_MAX;
+/**
+ * How far a body moves in a room with no walls before its page has let go every foe it stood there: the page lets
+ * an encounter's foe go this far behind its player (src/scenes/exteriorFoes.js ENCOUNTER_CULL_DISTANCE). A fast
+ * journey meets new foes at that rate, so each this many metres its body moved lets its account ask for a whole
+ * LED_ASKED_STANDING_MAX more in the window (asksAllowed).
+ */
+export const ASKED_RENEW_M = 120;
+/**
+ * The most standing sets a body earns by moving in one window. The server believes a cell's body as fast as a
+ * journey's top (fieldBody.js fieldMps), and where an unexplained placement puts it while GS_PLACES is off, so the
+ * distance alone bounds nothing: a page that takes its foes down could ask again as fast as it says it moved.
+ */
+export const ASKED_MOVING_SETS = 2;
+/**
+ * How many foes one account may ask a room to stand in ASKED_WINDOW_MS: ASKED_PER_WINDOW, and in a room with no
+ * walls (`led`) LED_ASKED_STANDING_MAX more for each ASKED_RENEW_M its body moved across the ground since the first
+ * of the window's asks (`lately`, the oldest first) that knew where it stood, to `feet`, where the server believes it
+ * stands now, up to ASKED_MOVING_SETS sets. A body that stands still, or walks back and forth, asks for no more.
+ * @param {boolean} led @param {{ at: number, feet: number[] | null }[]} lately @param {ArrayLike<number> | null} feet
+ * @returns {number}
+ */
+export function asksAllowed(led, lately, feet) {
+  const from = led && feet ? lately.find((s) => s.feet)?.feet : null;
+  if (!from || !feet) return ASKED_PER_WINDOW;
+  const sets = Math.min(ASKED_MOVING_SETS, Math.hypot(feet[0] - from[0], feet[2] - from[2]) / ASKED_RENEW_M);
+  return ASKED_PER_WINDOW + Math.floor(sets * LED_ASKED_STANDING_MAX);
+}
 /** How far from a seat's body another seat's held foe is told to it, in metres. */
 export const LED_TOLD_M = 300;
 /**
@@ -83,6 +111,8 @@ const sameFoe = (/** @type {any} */ carried, /** @type {any} */ ask) => {
   if ((carried.rec?.ally === true) !== (ask.ally === true)) return false;
   // a revenant is its record's alone: another record's ask, or a plain foe's, is another foe
   if ((street?.revenant?.id ?? null) !== (ask.revenant?.id ?? null)) return false;
+  // a Greater Giant is its index's alone, and a Giant that is none is another foe
+  if ((street?.tier?.giant ?? null) !== (ask.giant ?? null)) return false;
   const special = (street?.leader ?? 0) === (ask.leader ?? 0) && !!street?.boss === !!ask.boss && (street?.side ?? null) === (ask.side ?? null);
   return special && (street?.eliteFoe === true) === (ask.elite === true) && (street?.champion ?? null) === (ask.champion ?? null);
 };
@@ -105,7 +135,8 @@ export class RestEncounters {
     this.askedAt = new Map();
     /** Each account's asks taken whose foe is still being built. @type {Map<unknown, number>} */
     this.building = new Map();
-    /** When each account asked the room to stand a foe of its own, the newest ASKED_PER_WINDOW. @type {Map<unknown, number[]>} */
+    /** When each account asked the room to stand a foe of its own, and where its body stood then, within the window.
+     *  @type {Map<unknown, { at: number, feet: number[] | null }[]>} */
     this.standsAt = new Map();
     /** The same for the foes of a world event, the newest EVENT_ASKS_PER_WINDOW. @type {Map<unknown, number[]>} */
     this.eventStandsAt = new Map();
@@ -316,9 +347,9 @@ export class RestEncounters {
     const wrong = eventAskRefusal(ask, this.room.key, Date.now());
     if (wrong) return wrong;
     if (ask.event) return this._eventAsksRefusal(who, nowMs);
-    const lately = (this.standsAt.get(who) ?? []).filter((at) => nowMs - at < ASKED_WINDOW_MS);
-    if (lately.length >= ASKED_PER_WINDOW) return 'too many asks';
-    this.standsAt.set(who, [...lately, nowMs]);
+    const lately = (this.standsAt.get(who) ?? []).filter((s) => nowMs - s.at < ASKED_WINDOW_MS);
+    if (lately.length >= asksAllowed(!!this.room.led, lately, body)) return 'too many asks';
+    this.standsAt.set(who, [...lately, { at: nowMs, feet: body ? [body[0], body[1], body[2]] : null }]);
     return null;
   }
 
@@ -347,9 +378,15 @@ export class RestEncounters {
     if (ungranted) return ungranted;
     return this._taken(
       seat,
-      (body, who) => this._standRefusal(body, ask, who, nowMs),
-      (who) => this._standNamed(who, ask, seat),
+      (body, who) => this._giantRefusal(body, ask) ?? this._standRefusal(body, ask, who, nowMs),
+      (who, body) => this._standNamed(who, ask, seat, body),
     );
+  }
+
+  /** Why an ask naming one of Cyrodiil's Greater Giants is refused, or null (tierFoes.js greaterGiantRefusal). */
+  _giantRefusal(body, ask) {
+    if (ask.giant == null) return null;
+    return greaterGiantRefusal(askTier(this.room.level, body, ask), ask, this.room.wallMs());
   }
 
   /** A carried foe stood again: a body where it lay, with no ask of the room; a standing foe where its page leads
@@ -391,6 +428,9 @@ export class RestEncounters {
     if (carried.quest) foe.quest = true;
     if (carried.rec?.evt) foe.evt = carried.rec.evt;
     if (carried.rev) revenantCarried(foe, carried.rev);
+    // a Greater Giant at its asker's heels is still its one standing copy
+    const giant = carried.rec?.street?.tier?.giant;
+    if (Number.isInteger(giant) && !carried.dead) holdGreaterGiant(giant, foe, this.byId);
     if (carried.dead) {
       foe.dead = true;
       foe.ai.moving = false;
@@ -404,8 +444,11 @@ export class RestEncounters {
     return foe;
   }
 
-  /** The named foe built where it was asked and numbered among the room's encounters, or null where none stands. */
-  async _standNamed(who, ask, seat) {
+  /**
+   * The named foe built where it was asked and numbered among the room's encounters, or null where none stands.
+   * `body` is where the server believes its asker's body, which a cell's tiered ground is read under.
+   */
+  async _standNamed(who, ask, seat, body = null) {
     const record = { mobileType: ask.t, gender: ask.gender, x: ask.p[0], y: ask.p[1], z: ask.p[2], spawnDistanceType: 0, ...(ask.passive ? { reaction: 'passive' } : {}) };
     // A led foe is built at its asker's level, as that page's own spawner draws it; a walled room's at the room's.
     const led = this.room.led === true || ask.led === true;
@@ -417,6 +460,8 @@ export class RestEncounters {
     // (or a plain foe's traits) or a champion's trait, and in a cell the wilderness's scaling by the server's own
     // terms (wilds.js).
     const wilds = led ? wildsTermsOf(this.room.level, seat, ask, this.room.loot.clock()) : null;
+    // and the tiered ground under its asker's body: Cyrodiil's tiers and the open sea's rings (tierFoes.js)
+    const tier = led ? tierMark(askTier(this.room.level, body, ask), ask) : null;
     // In a dungeon a led foe is one its page stood loose: its page's build scales it by the place and by its
     // player (foes.js _build), so the server's copy takes its asker's terms.
     const place = this.room.level?.location;
@@ -427,11 +472,11 @@ export class RestEncounters {
     // A raid's leader, the season's Colossus, a staff event's mini boss and a spawner's side are marks too, worn by
     // the same rule.
     const special = { leader: ask.leader ?? 0, boss: ask.boss ?? null, ownDrop: ask.ownDrop === true, side: ask.side ?? null };
-    if (ask.elite || ask.champion != null || ask.traits || ask.side != null || wilds || dungeon || ask.boss) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special };
+    if (ask.elite || ask.champion != null || ask.traits || ask.side != null || wilds || tier || dungeon || ask.boss) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, tier, dungeon, ...special };
     // an ally wears no mark and no scaling: its side, and the level its maker named (heldBlows.js)
     if (ask.ally) allyRecord(record, ask);
     // A revenant's terms are a mark too, worn over the rest; a class foe of it is built its rank's levels higher (foes.js _build).
-    if (ask.revenant) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special, revenant: streetRevenant(ask.revenant, ask.t, this.room.loot.clock()) };
+    if (ask.revenant) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, tier, dungeon, ...special, revenant: streetRevenant(ask.revenant, ask.t, this.room.loot.clock()) };
     const foe = await this.room._build(record, level, null, led);
     if (!foe) return null;
     if (ask.y != null) foe.ai.yaw = ask.y;
@@ -453,6 +498,7 @@ export class RestEncounters {
     // what the server keeps of a revenant past its sheet: its last stands, and whether it is down (ledRevenant.js)
     if (record.street?.revenant) foe.rev = heldRevenant(record.street.revenant);
     this.byId.set(foe.i, foe);
+    if (Number.isInteger(tier?.giant)) holdGreaterGiant(/** @type {number} */ (tier?.giant), foe, this.byId);
     this.stood++;
     return foe;
   }

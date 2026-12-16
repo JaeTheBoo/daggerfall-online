@@ -2,7 +2,7 @@
 // ═══════════════════════════════════════════════════════════════════
 // PROF1 (2026-09-28, Mac: "Begin!") — THIS DEVICE'S PROFESSIONS: the
 // character's tracks, Stores and day as the account service last said
-// them, its streamed pixels' witnessed states, the harvests on their way,
+// them, the ground of the dungeons it stands in, the harvests on their way,
 // the withdrawals to the pack, the region's Court writs and a delivery.
 // The service keeps every unit and point (server-account/src/
 // professions.js); the laws both ends read are src/net/professionLaw.js
@@ -56,20 +56,20 @@
 // the pins drive it without a network.
 // ═══════════════════════════════════════════════════════════════════
 import { HARVEST_LATE_S, HIGH_HIDES_PER_DAY, WITHDRAW_MAX, smeltRecipe, trackOf, craftLimitOf, specTrialShown, workEmbers } from './professionLaw.js';   // PROF7: the day's rare hides (CAP-OFF: no day's cap); BAG1: a work's inputs; CRAFT-LIMIT-SAID: the crafter's limit over a track; DAEDRIC-SMELT: a work's embers
-import { CARRIED_MAX, DEPOSIT_MAX, LOOSE_ORIGIN, carriedUsable, carriedWorkable, carriedTotal, clampCarried, extraStored } from './bagLaw.js';   // BAG1: what a character carries, counted; BUTCHER-STORES: a body's meat the Stores'
+import { CARRIED_MAX, DEPOSIT_MAX, LOOSE_ORIGIN, carriedUsable, carriedTotal, clampCarried, extraStored } from './bagLaw.js';   // BAG1: what a character carries, counted; BUTCHER-STORES: a body's meat the Stores'
 import { recipeById, recipeInputs, recipeOpen, counterMade } from './recipeLaw.js';   // BAG1: a craft's inputs, moved in from the bag first; AUDIT CRAFT1: whether the rank opens it
 import { potionById, brewSpends } from './alchemyLaw.js';   // BAG1: a brew's
 import { chainPlan, chainNeeded, storesRoom } from './chainLaw.js';   // CRAFT1: the works a craft's inputs want first
 import { temperableRecipe, temperCost } from './temperLaw.js';   // CRAFT4: a temper's input, moved in from the bag first
 import { MASTER_CATALYSTS, masterDayOf } from './masterLaw.js';   // MASTER-ART: a Master's work's catalysts, moved in from the bag first; its day
-import { pixelKey, parseNodeKey, pixelOk, factConfirmed } from './nodeLaw.js';   // WITNESS-MAP: a ground's pixel the world's
-import { WITNESS_TILES_ASK, tileOk, tileOf, tileKey, unpackTile } from './witnessTileLaw.js';   // AUDIT FB1031 W1 W4: the ground in tiles
+import { parseNodeKey } from './nodeLaw.js';
 import { accountRefusalText } from './accountClient.js';
 import { ASK_AGAIN_NOW, jittered } from './backoff.js';   // SCALE1: asks again spread out, and never at once into a minute's refusal
 import { t } from '../systems/textManager.js';   // L10N4: the Stores' words in the player's language
 import { noteAct } from '../systems/questlines/qlActs.js';   // QL11: the features' acts, heard by the running quests
 import { turnedDayOf } from './dayTurn.js';   // DAY-TURN: a page's day turns at its own moment past midnight
 import { madeAnswered } from '../systems/madeWords.js';   // a professions answer's made word, kept for the pack watch
+import { createRegionalBook } from './regionalBook.js';
 
 /** Where this device keeps the acts whose answers did not come: { [account|character]: { harvests, withdrawals } }. */
 export const PROF_KEPT_KEY = 'prof1.kept';
@@ -85,16 +85,12 @@ export const PROF_PUMP_MS = Object.freeze([2_000, 5_000, 15_000, 30_000]);
 export const PUMP_IDLE_MAX_MS = 1_000;
 /** A region's Court writs are read through a minute's cache (the board's own, PROF0 19). */
 export const PROF_WRITS_CACHE_MS = 60_000;
-/** The pixels one read asks after (the service's PIXELS_READ_MAX). */
-export const PROF_PIXELS_MAX = 25;
 /** PROF2: the dungeons one read asks after (the service's DUNGEONS_READ_MAX). */
 export const PROF_DUNGEONS_MAX = 4;
 /** AUDIT 29 C1: a read the service did not answer is not asked again for this long (the pages drew one a frame); a
  *  read answered for another UTC day than this device's (the two clocks either side of midnight) is not stale again
  *  before it either. */
 export const PROF_REFRESH_BACKOFF_MS = 30_000;
-/** AUDIT FB1031 II T2: the least wait between two ground reads that landed - the map takes at most 60 a minute. */
-export const PROF_GROUND_ASK_GAP_MS = 1000;
 /** AUDIT HORIZONTAL A (the read held across a craft): a state read an act's answer overtook is read again, at most this
  *  many times in all - then applied as it stands. */
 export const PROF_STATE_READS = 3;
@@ -291,7 +287,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
    *  read answered before a craft and heard after it put back the goods it spent, its XP and its first (writGen's way). */
   let stateGen = 0;
   const applyTrack = (t) => { if (t && typeof t.profession === 'string') { stateGen++; state.tracks.set(t.profession, t); } };
-  // GOLD-MARKET: and what gold bought, where there is any - to the pack or back on the market for gold, nowhere else.
+  // GOLD-MARKET: and what gold bought, where there is any - to a station, the pack or back on the market for gold.
   // AUDIT BAG-CRAFT A1: and what a station's put-in brought loose from the pack - to a station or back to the pack
   const applyStore = (s) => {
     if (!s || typeof s.material !== 'string') return;
@@ -351,40 +347,19 @@ export function createProfBook({ door, storage = null, character = () => null, n
     if (h && typeof h === 'object') { stateGen++; state.hunt = { hides: Math.max(0, h.hides | 0), high: Math.max(0, h.high | 0) }; }
   }
 
-  /** The pixels' states, as the service last said them this UTC day: 'x,y' -> { day, state, climate?, region?, stale? }. */
-  const pixels = new Map();
-  /** PROF2: the dungeons' states the same way: id -> { day, state, climate?, region?, stale? }. */
+  /** The dungeons' ground, as the service last said it this UTC day: id -> { day, state, climate?, region?, stale? }. */
   const dungeons = new Map();
-  let _pixelsBusy = null;
-  /** WITNESS-MAP, AUDIT FB1031 W1 W4: the day's witnessed tiles as the service laid them - 'tx,ty' -> { day, pixels }, a
-   *  tile asked and holding none an empty one; `groundGen` moves with every tile landed and every pixel heard. */
-  const groundTiles = new Map();
-  /** AUDIT FB1031 W6: the pixels this page heard confirmed (a harvest's read again, the ore card's), by tile - 'tx,ty' ->
-   *  ('x,y' -> [x, y, day]). */
-  const groundHeard = new Map();
-  let _groundBusy = null, _groundWait = -Infinity, groundGen = 0;
-  /** W6: a pixel heard confirmed on `day` joins its tile's wash at once - the day's tiles were laid at its start. */
-  function hearGround(x, y, day) {
-    if (!pixelOk(x, y)) return;
-    const tk = tileKey(...tileOf(x, y));
-    const t = groundTiles.get(tk);
-    if (t && t.day >= day && !t.pixels.some((p) => p[0] === x && p[1] === y)) { t.pixels = [...t.pixels, [x, y]]; groundGen++; }
-    if (!groundHeard.has(tk)) groundHeard.set(tk, new Map());
-    groundHeard.get(tk).set(pixelKey(x, y), [x, y, day]);
-  }
+  let _dungeonBusy = null;
   /**
-   * GROUND-STALE (AUDIT 2026-10-01 part four): A HARVEST'S ANSWER IS WHEN ITS GROUND CAN MOVE. The service reads a
-   * pixel's or a dungeon's witnesses fresh at every harvest, and the third week-old account's harvest confirms it in that
-   * very statement; the book kept the morning's state for the whole UTC day, so its client went on standing the ground's
-   * least (an Oak where the service rolls Cherry, Iron where it rolls Silver), offered a novice the act, wore the tool
-   * and was refused `prof-rank` - every try, until midnight. Now the answered node's ground is marked stale: it stands as
-   * it did, and the host's next ask reads it again (`pixelWanted`, `dungeonWanted`); a state that moved stands its
-   * nodes again. A body names no ground.
+   * A HARVEST'S ANSWER IS WHEN A DUNGEON'S GROUND CAN MOVE: one the judge did not read when the book asked (a judge
+   * restarting, an answer late) may be read since, and its veins would stand the ground's least while the service rolls
+   * the ground's own. Such a dungeon is marked stale: its veins stand as they did, and the host's next ask reads it again
+   * (`dungeonWanted`). A confirmed dungeon's ground never moves, and a pixel's is read by the judge at each harvest.
    */
   function staleGround(node) {
     const n = parseNodeKey(node);
-    const g = !n || n.kind === 'body' ? null : n.kind === 'dvein' ? dungeons.get(n.dungeon) : pixels.get(pixelKey(n.x, n.y));
-    if (g) g.stale = true;
+    const ground = n?.kind === 'dvein' ? dungeons.get(n.dungeon) : null;
+    if (ground && ground.state !== 'confirmed') ground.stale = true;
   }
   /** The writs' cache: `slot|region` -> { at, data, error } (AUDIT 31 B7: the list carries this account's and
    *  character's own - PROF6's "yours", its guild, its balance). */
@@ -448,6 +423,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
 
   const book = {
     state,
+    /** The regional tables' versions the nodes stand by (regionalBook.js). */
+    regional: createRegionalBook({ ask: () => ask(() => door.tables(character())), now }),
     /** Who asks a station's fee back when the service refused the work its voucher paid for. @param {((v: string, rs: string) => void) | null} fn */
     setStationRefund(fn) { stationRefund = typeof fn === 'function' ? fn : null; },
     /** The character's professions, from the service - on arrival online, at the UTC day's turn, and after a character
@@ -486,8 +463,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
       if (state.reread && now() - state.readAt >= PROF_REFRESH_BACKOFF_MS) return true;   // REFUSALS-LEARNED
       return state.day < heldDay() && now() - state.readAt >= PROF_REFRESH_BACKOFF_MS;   // DAY-TURN: another day at this page's turn
     },
-    /** REFUSALS-LEARNED: whether today a refusal closed `key` for the account - `deep` (its veins in dungeons nobody has
-     *  vouched for). CAP-OFF: the account's day in a craft (`account:<profession>`) closes nothing - there is none. */
+    /** REFUSALS-LEARNED: whether today a refusal closed `key` for the account - `deep` (its veins in dungeons the server
+     *  cannot confirm). CAP-OFF: the account's day in a craft (`account:<profession>`) closes nothing - there is none. */
     closed(key) { return state.closed.get(key) === dayOf(now()); },
     /** A track as the service last said it (never null: a profession not worked yet is at nothing). */
     /** A track as the service said it - CRAFT3: a discipline's its craft's ('jewelcrafting' the Smithing track). */
@@ -528,15 +505,15 @@ export function createProfBook({ door, storage = null, character = () => null, n
     },
     /** BAG-CRAFT (FIELD BUGS 2026-10-09d, Mac: "I just want players to also be able to craft from their inventory, not
      *  just the store"): WHAT A STATION MAY WORK OF IT - a craft, a brew, a smelt, a temper: the Stores' and everything the
-     *  bag, the pack and the wagon hold of it, counted or not, but gold's (bagLaw.js carriedWorkable) - the shortfall put
-     *  in first (`ensureInStores` with `work`). */
+     *  bag, the pack and the wagon hold of it, of any origin (bagLaw.js STATION_ORIGINS) - the shortfall put in first
+     *  (`ensureInStores` with `work`). */
     workable(material) { return this.storesWorkable(material) + this.carriedWorkable(material); },
     /** BAG1: what the Stores alone may spend of it - the Stores page's, and every act that reads the Stores alone (a writ,
      *  the market, the guild - never loose: AUDIT BAG-CRAFT A1). */
     storesHeld(material) { const s = this.store(material); return s.own + s.bought; },
-    /** AUDIT BAG-CRAFT A1: what a station may spend of the Stores alone - their own and bought, and the loose units a
-     *  station's put-in brought there (bagLaw.js STATION_ORIGINS). */
-    storesWorkable(material) { const s = this.store(material); return s.own + s.bought + (s[LOOSE_ORIGIN] | 0); },
+    /** What a station may spend of the Stores alone - every origin: own, bought, gold's and the loose units a station's
+     *  put-in brought there (bagLaw.js STATION_ORIGINS). */
+    storesWorkable(material) { const s = this.store(material); return s.own + s.bought + (s.gold | 0) + (s[LOOSE_ORIGIN] | 0); },
     /** BAG1: whether this book carries (a host handed it the bag and the pack) - every harvest and withdrawal is then
      *  the bag's or the pack's, never the Stores'. */
     carrying() { return !!carry; },
@@ -546,10 +523,10 @@ export function createProfBook({ door, storage = null, character = () => null, n
     embers() { return carry?.embers ? carry.embers.held() : null; },
     /** BAG1: the service's carried count of a material, as it last said it. */
     carried(material) { return state.carried.get(material) ?? { material, own: 0, bought: 0 }; },
-    /** BAG1: what of the carried count a station may use - as far as the bag and the pack still hold it, never gold's. */
+    /** BAG1: what of the carried count a writ or a seat may use - as far as the bag and the pack still hold it, never gold's. */
     carriedUsable(material) { return carry ? carriedUsable(this.carried(material), carry.held(material)) : 0; },
-    /** BAG-CRAFT: what of what the character carries a station may work - every unit held but gold's, counted or not. */
-    carriedWorkable(material) { return carry ? carriedWorkable(this.carried(material), heldAll(material)) : 0; },   // AUDIT TOWN-ECON 2 PRICE-2: a counter's pieces a station's
+    /** BAG-CRAFT: what of what the character carries a station may work - every unit held, counted or not. */
+    carriedWorkable(material) { return carry ? Math.max(0, heldAll(material) | 0) : 0; },   // AUDIT TOWN-ECON 2 PRICE-2: a counter's pieces a station's
     /** WOVEN-PAYS (AUDIT WOVEN-PAYS): a cloth's silver count as the service last said it - the bolts bought with silver its
      *  stations have not used since; while it stands, a piece made wholly of cloth lays no first on (recipeLaw firstCraftPays).
      *  The loom's first-time line reads it (ui/professions/profPages.js silverOf). */
@@ -563,108 +540,31 @@ export function createProfBook({ door, storage = null, character = () => null, n
     /** BAG1: a carried count another book heard (none yet - the deposit's and the withdrawal's are this book's own). */
     applyCarried(c) { if (state.open === true && state.character === character()) applyCarried(c); },
 
-    // ─── THE PIXELS ─────────────────────────────────────────────────
-    /** A streamed pixel's witnessed state today, or null not yet asked. */
-    pixel(x, y) { const p = pixels.get(pixelKey(x, y)); return p && p.day >= heldDay() ? p : null; },   // DAY-TURN: yesterday's until this page's turn
-    /** GROUND-STALE: whether the host should ask after a pixel - not yet known today, or a harvest answered on it since. */
-    pixelWanted(x, y) { const p = this.pixel(x, y); return !p || p.stale === true; },
-    /** Asks after the pixels not yet known today, PROF_PIXELS_MAX at a time, one read in flight. Answers the pixels
-     *  whose state is new (the host re-stands their patches). */
-    async askPixels(list) {
-      if (_pixelsBusy || state.open === false) return [];
-      const c = character();
-      const day = dayOf(now());
-      const owner = slot();
-      const held = heldDay();
-      const want = (list ?? []).filter(([x, y]) => { const p = pixels.get(pixelKey(x, y)); return !(p && p.day >= held) || p.stale === true; }).slice(0, PROF_PIXELS_MAX);   // GROUND-STALE: and one a harvest answered on - DAY-TURN: one held for a day before this page's turn
-      if (!c || !want.length) return [];
-      _pixelsBusy = (async () => {
-        const r = await ask(() => door.pixels(c, want));
-        if (owner !== slot()) return [];
-        if (!r?.ok) { shutBy(r); return []; }
-        const changed = [];
-        for (const p of r.data?.pixels ?? []) {
-          const k = pixelKey(p.x, p.y);
-          const before = pixels.get(k);
-          pixels.set(k, { day, state: p.state, climate: p.climate ?? null, region: p.region ?? null, ...(p.jungle === true ? { jungle: true } : {}) });   // AUDIT TESA II J5: a confirmed jungle's word
-          if (factConfirmed(p)) hearGround(p.x, p.y, day);   // AUDIT FB1031 W6: on the map's wash the moment it is heard
-          // GROUND-MIDNIGHT (AUDIT 2026-10-01 part four): yesterday's word is no word - the day's turn stood every pixel
-          // again before today's states were read (the ground's least), so a pixel confirmed yesterday AND today was
-          // never stood again: it stood unconfirmed all day, its signature veins gone
-          if (!before || before.day !== day || before.state !== p.state) changed.push(p);
-        }
-        return changed;
-      })().finally(() => { _pixelsBusy = null; });
-      return _pixelsBusy;
-    },
-
-    // ─── THE DUNGEONS (PROF2) ───────────────────────────────────────
-    /** A dungeon's witnessed state today (its id scenes/dungeonIdentity.js's), or null not yet asked. */
-    dungeon(id) { const d = dungeons.get(id); return d && d.day >= heldDay() ? d : null; },   // DAY-TURN: as the pixels
-    /** GROUND-STALE: whether the host should ask after a dungeon - not yet known today, or a harvest answered in it since. */
+    // ─── THE DUNGEONS ───────────────────────────────────────────────
+    /** A dungeon's ground today (its id scenes/dungeonIdentity.js's), or null not yet asked. */
+    dungeon(id) { const d = dungeons.get(id); return d && d.day >= heldDay() ? d : null; },   // DAY-TURN: yesterday's until this page's turn
+    /** Whether the host should ask after a dungeon - not yet known today, or marked stale by a harvest in it. */
     dungeonWanted(id) { const d = this.dungeon(id); return !d || d.stale === true; },
-    /** Asks after a dungeon not yet known today, beside no pixels - one read in flight. Answers whether its state is
-     *  new (the dungeon's veins stand again). */
+    /** Asks after a dungeon's ground - one read in flight. Answers whether its state is new (the dungeon's veins stand
+     *  again). The host stands a dungeon it has no word on as unconfirmed, so a first word of none is no news. */
     async askDungeon(id) {
-      if (_pixelsBusy || state.open === false || !this.dungeonWanted(id)) return false;   // GROUND-STALE: or one a harvest answered in
+      if (_dungeonBusy || state.open === false || !this.dungeonWanted(id)) return false;
       const c = character();
       if (!c) return false;
       const day = dayOf(now());
       const owner = slot();
-      _pixelsBusy = (async () => {
+      _dungeonBusy = (async () => {
         const r = await ask(() => door.pixels(c, [], [id]));
         if (owner !== slot()) return [];
         if (!r?.ok) { shutBy(r); return []; }
         const d = (r.data?.dungeons ?? []).find((x) => x.id === id);
         const before = dungeons.get(id);
-        dungeons.set(id, { day, state: d?.state ?? 'none', climate: d?.climate ?? null, region: d?.region ?? null });
-        return !before || before.day !== day || before.state !== (d?.state ?? 'none') ? [id] : [];   // GROUND-MIDNIGHT: yesterday's is no word
-      })().finally(() => { _pixelsBusy = null; });
-      return (await _pixelsBusy).length > 0;
-    },
-
-    // ─── WITNESS-MAP: THE WITNESSED GROUND, TILE BY TILE ─────────────
-    /** A tile's confirmed pixels today (`{ day, pixels: [[x, y]...] }`, with those heard confirmed since), or null not yet
-     *  heard. AUDIT FB1031 W1 W4: tiles, not regions - a province is one region, the sea past the Bay region 0. */
-    groundTile(tx, ty) { const g = groundTiles.get(tileKey(tx, ty)); return g && g.day >= heldDay() ? g : null; },
-    /** What the held ground is: moves with a tile landed, a pixel heard, the page's day turned. */
-    groundKey() { return `${heldDay()}:${groundGen}`; },
-    /** Asks the tiles of `list` not yet heard today, in its order, WITNESS_TILES_ASK at a time, while the professions are
-     *  open - one read in flight, and none inside PROF_REFRESH_BACKOFF_MS of a read that failed, was answered for an
-     *  older day (this device's clock past midnight first) or came before the day was laid. Answers whether tiles landed. */
-    async askGround(list) {
-      const c = character();
-      if (_groundBusy || state.open !== true || !c || now() < _groundWait) return false;
-      const want = new Map();
-      for (const t of list ?? []) {
-        if (want.size >= WITNESS_TILES_ASK) break;
-        const [tx, ty] = Array.isArray(t) ? t : [];
-        if (tileOk(tx, ty) && !this.groundTile(tx, ty)) want.set(tileKey(tx, ty), [tx, ty]);
-      }
-      if (!want.size) return false;
-      const owner = slot();
-      _groundBusy = (async () => {
-        const r = await ask(() => door.ground(c, [...want.values()]));
-        if (owner !== slot()) return false;
-        const day = r?.data?.day;
-        if (!r?.ok || r.data?.laid !== true || !Number.isSafeInteger(day) || day < heldDay()) {
-          shutBy(r);
-          _groundWait = now() + PROF_REFRESH_BACKOFF_MS;
-          return false;
-        }
-        const got = new Map((Array.isArray(r.data.tiles) ? r.data.tiles : []).filter(Array.isArray).map((t) => [tileKey(t[0], t[1]), t[2]]));
-        for (const [k, [tx, ty]] of want) {
-          const pixels = (got.has(k) ? unpackTile(tx, ty, got.get(k)) : null) ?? [];
-          for (const [x, y, d] of groundHeard.get(k)?.values() ?? []) {   // W6: and what this page heard since the day was laid
-            if (d >= day && !pixels.some((p) => p[0] === x && p[1] === y)) pixels.push([x, y]);
-          }
-          groundTiles.set(k, { day, pixels });
-        }
-        groundGen++;
-        _groundWait = now() + PROF_GROUND_ASK_GAP_MS;   // AUDIT FB1031 II T2: a pan asked at the 4 Hz poll, the account's whole door rate
-        return true;
-      })().finally(() => { _groundBusy = null; });
-      return _groundBusy;
+        const ground = d?.state ?? 'none';
+        dungeons.set(id, { day, state: ground, climate: d?.climate ?? null, region: d?.region ?? null });
+        const same = before ? before.day === day && before.state === ground : ground === 'none';   // GROUND-MIDNIGHT: yesterday's is no word
+        return same ? [] : [id];
+      })().finally(() => { _dungeonBusy = null; });
+      return (await _dungeonBusy).length > 0;
     },
 
     // ─── A HARVEST ──────────────────────────────────────────────────
@@ -795,9 +695,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
      * `qty` carried units of `material` into the Stores, each origin as it was (server-account/src/professions.js
      * depositStores): the items taken out of the bag and then the pack first, `held` what they held before, the request
      * asked; given back on the service's refusal. An answer that never comes keeps them out and asks again at the next
-     * settle (pendingDeposits). `order` 'all' (the Stores page's Put in) or 'spend' (a craft's shortfall - never gold's).
-     * FB1020c ONE-SAVE: a batch of one (depositMany, below) - its answer the batch's one; every guard and word is the
-     * batch's.
+     * settle (pendingDeposits). `order` 'all' (Put in), 'spend' (a writ's or a seat's - never gold's) or 'work' (a
+     * station's - every origin). FB1020c ONE-SAVE: a batch of one (depositMany) - every guard and word its.
      * @returns {Promise<{ ok: boolean, data?: any, error?: string, kept?: boolean }>}
      */
     async deposit(material, qty, { order = 'all', counter = false } = {}) {
@@ -883,22 +782,21 @@ export function createProfBook({ door, storage = null, character = () => null, n
     get pendingDeposits() { return depositsOut().length; },
     /**
      * BAG1: A STATION'S, A CRAFT'S OR A WRIT'S SHORTFALL PUT IN THE STORES FIRST - for each input `{ key, n }` (summed by
-     * key), what the Stores lack of `n` deposited from what is carried (`spend`: bought first, never gold's), so the act's
-     * own route spends the Stores as it always has. A carried count that cannot cover a shortfall moves nothing and
-     * answers `materials-short`; a deposit refused answers its refusal (one unanswered: `deposit-kept`). A book that does not carry answers `ok` at once.
-     * BAG-CRAFT: `work` - a station's (a craft, a brew, a smelt, a temper): what is carried counted or not (`carriedWorkable`),
-     * put in by the `work` order; a writ's and the market's move the service's count alone, as before.
+     * key), what the Stores lack deposited from what is carried. A count that cannot cover it moves nothing
+     * (`materials-short`); a refused deposit answers its refusal (unanswered: `deposit-kept`); a book that does not carry
+     * answers `ok`. Orders: `spend` a writ's or a seat's (the count alone, never gold's); BAG-CRAFT `work` a station's
+     * (a craft, a brew, a smelt, a temper: all carried, `carriedWorkable`).
      * @param {{ key: string, n: number }[]|null|undefined} inputs
-     * @param {{ work?: boolean, gold?: boolean }} [opts]
+     * @param {{ work?: boolean }} [opts]
      */
-    async ensureInStores(inputs, { work = false, gold = false } = {}) {   // `gold` with `work`: the Stores' gold units count as in, never moved (a Master's `every` catalyst)
+    async ensureInStores(inputs, { work = false } = {}) {
       if (!carry || !Array.isArray(inputs)) return { ok: true, moved: 0 };
       const need = new Map();
       for (const i of inputs) if (i && typeof i.key === 'string' && i.n > 0) need.set(i.key, (need.get(i.key) ?? 0) + i.n);
       // AUDIT2 BAG1 K6: an input whose put-in is still unanswered is on its way - said so at once; read as short, the press
       // the words invite said `materials-short` or put the shortfall in a second time
       // AUDIT BAG-CRAFT A1: a station reads the Stores' loose units too - they are its own, put in by an earlier press
-      const inStores = (k) => (work === true ? this.storesWorkable(k) + (gold === true ? this.store(k).gold | 0 : 0) : this.storesHeld(k));
+      const inStores = (k) => (work === true ? this.storesWorkable(k) : this.storesHeld(k));
       for (const [k] of need) {
         if (depositsOut().some((d) => d.material === k) && inStores(k) < need.get(k)) return { ok: false, error: 'deposit-kept', material: k };
       }
@@ -960,27 +858,20 @@ export function createProfBook({ door, storage = null, character = () => null, n
             if (!s?.ok) {
               // AUDIT CRAFT1 F2: a work refused for what the Stores hold says the book's view is not the service's (an answer
               // lost, a press elsewhere) - read again, so the page stops offering the plan it cannot make
-              if (s?.error === 'stores-short' || s?.error === 'stores-gold' || s?.error === 'stores-full') state.reread = true;
+              if (s?.error === 'stores-short' || s?.error === 'stores-full') state.reread = true;
               return { ok: false, error: s?.error ?? 'offline', material: s?.material, moved: s?.moved ?? 0, refined, stopped: w.id, ...(s?.elsewhere ? { elsewhere: true } : {}) };   // F4: the work it stopped at
             }
-            refined.push({ id: w.id, count: w.count, xp: Number(s.data?.xp) || 0, made: (Number(s.data?.own) || 0) + (Number(s.data?.bought) || 0) + (Number(s.data?.loose) || 0) });   // AUDIT CRAFT1 F4: what the service made
+            refined.push({ id: w.id, count: w.count, xp: Number(s.data?.xp) || 0, made: (Number(s.data?.own) || 0) + (Number(s.data?.bought) || 0) + (Number(s.data?.gold) || 0) + (Number(s.data?.loose) || 0) });   // AUDIT CRAFT1 F4: what the service made
           }
         }
-        const ready = r0 ? await book.ensureInStores(inputs, { work: true }) : { ok: true };   // BAG-CRAFT: the bag and the pack, counted or not
-        // AUDIT2 BAG1 K5: never `kept` - no craft was kept; an unanswered put-in is said as such (`deposit-kept`)
-        if (!ready.ok) return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: ready.moved ?? 0, ...(refined.length ? { refined } : {}) };
-        // MASTER-ART: a Master's work's catalysts, the counted units alone. AUDIT HORIZONTAL B6: a key its goods ask too (a
-        // Black Pearl jewel's pearl) held for both after, the goods' share loose or counted - as the service holds them (masterWork.js).
-        // An `every` catalyst takes any unit: put in as a station's, the Stores' gold units counted where they are
+        // BAG-CRAFT: the bag and the pack, counted or not. MASTER-ART: a Master's work's catalysts with its goods, any unit,
+        // a key both ask (a Black Pearl jewel's pearl) summed - as the service holds them (masterWork.js)
         const lines = Array.isArray(master) ? master.filter((x) => typeof x === 'string') : null;
-        const share = (/** @type {{ key: string }} */ k) => inputs.filter((i) => i.key === k.key).reduce((n, i) => n + i.n, 0);
-        const counted = MASTER_CATALYSTS.filter((k) => k.every !== true);
-        const cats = lines ? await book.ensureInStores(counted.map((k) => ({ key: k.key, n: k.n }))) : { ok: true };
-        const both = lines && cats.ok ? await book.ensureInStores(counted.filter((k) => share(k) > 0).map((k) => ({ key: k.key, n: k.n + share(k) })), { work: true }) : { ok: true };
-        const every = lines && both.ok ? await book.ensureInStores(MASTER_CATALYSTS.filter((k) => k.every === true).map((k) => ({ key: k.key, n: k.n + share(k) })), { work: true, gold: true }) : { ok: true };
-        const fell = !cats.ok ? cats : !both.ok ? both : every;
-        const putIn = (ready.moved ?? 0) + (cats.moved ?? 0) + (both.moved ?? 0) + (every.moved ?? 0);
-        if (!fell.ok) return { ok: false, error: fell.error ?? 'materials-short', material: fell.material, moved: putIn, ...(refined.length ? { refined } : {}) };
+        const spends = lines ? [...inputs, ...MASTER_CATALYSTS.map((k) => ({ key: k.key, n: k.n }))] : inputs;
+        const ready = r0 ? await book.ensureInStores(spends, { work: true }) : { ok: true };
+        const putIn = ready.moved ?? 0;
+        // AUDIT2 BAG1 K5: never `kept` - no craft was kept; an unanswered put-in is said as such (`deposit-kept`)
+        if (!ready.ok) return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: putIn, ...(refined.length ? { refined } : {}) };
         // the station's fee last, once nothing else can stop the craft: its voucher is kept with the craft
         const paid = pay ? await pay() : NO_FEE;
         if (!paid.ok) return { ok: false, error: 'station-fee', text: paid.text, moved: putIn, ...(refined.length ? { refined } : {}) };
@@ -1352,9 +1243,10 @@ export function createProfBook({ door, storage = null, character = () => null, n
     if (key !== slot()) return { ok: false, error: 'elsewhere', kept: true };
     const body = {
       character: h.character, node: h.node, kind: h.kind, climate: h.climate, region: h.region, act: h.act, at: h.at, rid: h.rid,
-      ...(h.jungle === true ? { jungle: true } : {}),   // AUDIT TESA II J5: its pixel past the Bay a jungle zone's (nodeLaw.js jungleWoods - witnessed)
+      ...(h.jungle === true ? { jungle: true } : {}),   // AUDIT TESA II J5: its pixel past the Bay a jungle zone's (nodeLaw.js jungleWoods - read by the judge)
       ...(h.foe === undefined ? {} : { foe: h.foe }),   // PROF7: the foe a body is (PROF0 6: the client's claim)
       ...(typeof h.watch === 'string' ? { watch: h.watch } : {}),   // PROF2b: a Motherlode's - the relay's Watch receipt for its pixel
+      ...(typeof h.v === 'string' ? { v: h.v } : {}),   // a node of the character's own: its home's voucher for the roll
       ...(h.carry === true ? { carry: true, butcheryStores: true, ...heldBody(h) } : {}),   // BAG1: into the bag or the pack; BUTCHER-STORES: a body's meat to the Stores
     };
     let r;
@@ -1378,7 +1270,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
         if (had && carry) r.data.put = mintHarvest(r.data);
       }
       state.taken.add(`${h.node}|${h.kind}`);
-      staleGround(h.node);   // GROUND-STALE: this harvest may be the witness that confirmed its ground
+      staleGround(h.node);   // a dungeon the judge did not read is asked again
       applyStore(r.data?.store);
       applyStore(r.data?.gemStore);   // PROF2: a gem the strikes found
       applyStore(r.data?.extraStore);   // PROF7 (FOUND): a tree's Resin and a body's butchery - PROF4 never applied it
@@ -1406,11 +1298,11 @@ export function createProfBook({ door, storage = null, character = () => null, n
     if (r?.error === 'node-taken') state.taken.add(`${h.node}|${h.kind}`);
     // REFUSALS-LEARNED (AUDIT 2026-10-01 part four): WHAT A REFUSAL SAYS OF THE DAY IS KEPT - the plan went on offering
     // the act as ready, the act played, the tool wore, and the same refusal came every try. The Stores filled elsewhere
-    // (another device): the state is read again. Its veins in dungeons nobody has vouched for - a count the state does not
+    // (another device): the state is read again. Its veins in dungeons the server cannot confirm - a count the state does not
     // carry: closed until the UTC day turns. CAP-OFF: the character's day and the account's day in a craft are no more.
     if (r?.error === 'stores-full' || r?.error === 'carried-full') state.reread = true;   // AUDIT2 BAG1 K9: and the carried count's own
     if (r?.error === 'prof-deep-cap') state.closed.set('deep', dayOf(now()));
-    staleGround(h.node);   // GROUND-STALE: a refusal (`prof-rank` on a node the client stood within the rank) is the stale ground's word too
+    staleGround(h.node);   // a refusal (`prof-rank` on a vein the client stood within the rank) says its ground may have moved too
     // AUDIT 32 B2: the account's rare hides as the refusal says them - the book counted what this device saw, and another
     // character (or device) of the account may have taken the rest; a knife worn on every try until the next day's read
     if (r?.error === 'prof-hunt-high') state.hunt = { ...(state.hunt ?? { hides: 0, high: 0 }), high: Math.max(state.hunt?.high ?? 0, state.caps?.highHides ?? HIGH_HIDES_PER_DAY) };

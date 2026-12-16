@@ -19,6 +19,7 @@ import { runMagicRoundsFor } from '../../src/systems/worldTick.js';
 import { equipItem, unequipSlot, lowerCondition } from '../../src/systems/equip.js';
 import { ITEM_GROUPS } from '../../src/characters/equipRules.js';
 import { MINUTES_PER_DAY } from '../../src/systems/gameDate.js';
+import { sunBurnAmount, SUN_DAMAGE_AMOUNT } from '../../src/systems/burnAmounts.js';
 
 const item = (type, param = -1, over = {}) => ({
   name: 'Test Item', templateIndex: 135, group: ITEM_GROUPS.Jewellery,
@@ -78,11 +79,17 @@ test('E1 pump: RegensHealth cadence + conditions; UserTakesDamage bills through 
   const sun2 = wearer([item(T.RegensHealth, 1)]);
   for (let r = 1; r <= 8; r++) enchantmentMagicRound(sun2, r, { ctx: { inSunlight: () => true } });
   assert.equal(sun2.health, 22);
-  // UserTakesDamage: -1 per 4 rounds in sunlight, through the sink
+  // UserTakesDamage: the sun's burn per 4 rounds in sunlight, through the sink - never under 12
   const hurt = [];
   const utd = wearer([item(T.UserTakesDamage, 0)]);
   for (let r = 1; r <= 8; r++) enchantmentMagicRound(utd, r, { ctx: { inSunlight: () => true, hurtSelf: (n) => hurt.push(n) } });
-  assert.deepEqual(hurt, [1, 1]);
+  assert.deepEqual(hurt, [SUN_DAMAGE_AMOUNT, SUN_DAMAGE_AMOUNT]);
+  // 2% of a large body, and each item burns its own
+  const two = [];
+  const big = wearer([item(T.UserTakesDamage, 0), item(T.UserTakesDamage, 0)], { maxHealth: 1000 });
+  for (let r = 1; r <= 4; r++) enchantmentMagicRound(big, r, { ctx: { inSunlight: () => true, hurtSelf: (n) => two.push(n) } });
+  assert.deepEqual(two, [20, 20], 'two items, two burns of 2%');
+  assert.equal(sunBurnAmount(big), 20);
   // the broken-item gate: condition 0 stops MagicRound (:1018) - no regen
   const broken = wearer([item(T.RegensHealth, 0, { currentCondition: 0 })]);
   for (let r = 1; r <= 8; r++) enchantmentMagicRound(broken, r, {});

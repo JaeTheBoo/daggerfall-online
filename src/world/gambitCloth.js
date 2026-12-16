@@ -22,7 +22,6 @@ export const GAMBIT_FELT_SHORT = CARD_TABLE_D - 2 * CARD_TABLE_RAIL;
 /** The mat stands this far proud of the felt (5.3: "a mat a few millimetres proud of the felt"), and a piece's card this
  *  far over the mat - each surface its own plane, so none flickers through another. */
 export const GAMBIT_MAT_LIFT = 0.003;
-export const GAMBIT_CARD_LIFT = 0.0015;
 
 /**
  * THE BOARD ON THIS TABLE for the host in the chair at `hostFeet`: `{end, cell, top, right, toHost, width, depth, at(c,

@@ -2,7 +2,7 @@
   {
     "name": "GSSWING-1-no-backstab-on-the-server",
     "file": "game-server/src/seatSwing.js",
-    "old": "  const opts = playerAttackOptions(weapon, way, sheet ? backstabChanceOf(sheet, behind, f) : 0);",
+    "old": "  const opts = playerAttackOptions(weapon, way, sheet ? backstabSkillOf(sheet, behind, f) : 0);",
     "new": "  const opts = playerAttackOptions(weapon, way, 0);",
     "tests": [
       "test/server/gameserver_seatswing.test.js"

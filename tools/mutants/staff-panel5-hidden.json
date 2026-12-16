@@ -705,8 +705,8 @@
   {
     "name": "STAFF-PANEL5-HIDDEN-sub-account",
     "file": "server-account/src/staffHidden.js",
-    "old": "    { s: sub, n: HIDDEN_NAME, k: accountKind(player), ...(g.length ? { g } : {}), ...(mu ? { mu } : {}), hd: 1 },",
-    "new": "    { s: player.id, n: HIDDEN_NAME, k: accountKind(player), ...(g.length ? { g } : {}), ...(mu ? { mu } : {}), hd: 1 },",
+    "old": "    s: sub,\n    n: HIDDEN_NAME,",
+    "new": "    s: player.id,\n    n: HIDDEN_NAME,",
     "why": "the account's own subject",
     "tests": [
       "test/server/staffpanel5hidden.test.js"
@@ -715,8 +715,8 @@
   {
     "name": "STAFF-PANEL5-HIDDEN-name-account",
     "file": "server-account/src/staffHidden.js",
-    "old": "    { s: sub, n: HIDDEN_NAME, k: accountKind(player), ...(g.length ? { g } : {}), ...(mu ? { mu } : {}), hd: 1 },",
-    "new": "    {\n      s: sub,\n      n: displayName(player),\n      k: accountKind(player),\n      ...(g.length ? { g } : {}),\n      ...(mu ? { mu } : {}),\n      hd: 1,\n    },",
+    "old": "    s: sub,\n    n: HIDDEN_NAME,",
+    "new": "    s: sub,\n    n: displayName(player),",
     "why": "the account's own name",
     "tests": [
       "test/server/staffpanel5hidden.test.js"
@@ -735,8 +735,8 @@
   {
     "name": "STAFF-PANEL5-HIDDEN-mark-unminted",
     "file": "server-account/src/staffHidden.js",
-    "old": "    { s: sub, n: HIDDEN_NAME, k: accountKind(player), ...(g.length ? { g } : {}), ...(mu ? { mu } : {}), hd: 1 },",
-    "new": "    { s: sub, n: HIDDEN_NAME, k: accountKind(player), ...(g.length ? { g } : {}), ...(mu ? { mu } : {}) },",
+    "old": "    hd: 1,\n    ...(ad ? { ad } : {}),\n  };",
+    "new": "    ...(ad ? { ad } : {}),\n  };",
     "why": "the hidden token unmarked",
     "tests": [
       "test/server/staffpanel5hidden.test.js"

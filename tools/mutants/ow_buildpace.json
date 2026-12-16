@@ -2,8 +2,8 @@
   {
     "name": "OW-BUILD-the-host-never-says-the-view-is-up",
     "file": "src/scenes/world.js",
-    "old": "awaited: _awaitedBuilds > 0, overworld: !!travelView?.active }),",
-    "new": "awaited: _awaitedBuilds > 0, overworld: false }),",
+    "old": "awaited: _awaitedBuilds > 0, overworld: !!travelView?.active, landOwed: landFirst.isBuildFirst }),",
+    "new": "awaited: _awaitedBuilds > 0, overworld: false, landOwed: landFirst.isBuildFirst }),",
     "tests": [
       "test/systems/travel/ow_buildpace.test.js"
     ],
@@ -12,8 +12,8 @@
   {
     "name": "OW-BUILD-the-arm-never-taken",
     "file": "src/systems/buildBreather.js",
-    "old": "  if (overworld) {",
-    "new": "  if (false) {",
+    "old": "  if (overworld || landOwed) {",
+    "new": "  if (landOwed) {",
     "tests": [
       "test/systems/travel/ow_buildpace.test.js"
     ],
@@ -42,8 +42,8 @@
   {
     "name": "OW-BUILD-no-cap",
     "file": "src/systems/buildBreather.js",
-    "old": "    return Number.isNaN(left) ? BUILD_SLICE_MS : Math.max(BUILD_SLICE_MS, Math.min(BUILD_SLICE_OVERWORLD_MS, left));",
-    "new": "    return Number.isNaN(left) ? BUILD_SLICE_MS : Math.max(BUILD_SLICE_MS, left);",
+    "old": "    return Number.isNaN(left) ? least : Math.max(least, Math.min(BUILD_SLICE_OVERWORLD_MS, left));",
+    "new": "    return Number.isNaN(left) ? least : Math.max(least, left);",
     "tests": [
       "test/systems/travel/ow_buildpace.test.js"
     ],
@@ -52,8 +52,8 @@
   {
     "name": "OW-BUILD-the-prover-floor-under-the-view",
     "file": "src/systems/buildBreather.js",
-    "old": "    return Number.isNaN(left) ? BUILD_SLICE_MS : Math.max(BUILD_SLICE_MS, Math.min(BUILD_SLICE_OVERWORLD_MS, left));",
-    "new": "    return Number.isNaN(left)\n      ? BUILD_SLICE_MS\n      : Math.max(BUILD_SLICE_FLOOR_MS, Math.min(BUILD_SLICE_OVERWORLD_MS, left));",
+    "old": "    return Number.isNaN(left) ? least : Math.max(least, Math.min(BUILD_SLICE_OVERWORLD_MS, left));",
+    "new": "    return Number.isNaN(left)\n      ? least\n      : Math.max(BUILD_SLICE_FLOOR_MS, Math.min(BUILD_SLICE_OVERWORLD_MS, left));",
     "tests": [
       "test/systems/travel/ow_buildpace.test.js"
     ],
@@ -62,8 +62,8 @@
   {
     "name": "OW-BUILD-a-NaN-stalls",
     "file": "src/systems/buildBreather.js",
-    "old": "    return Number.isNaN(left) ? BUILD_SLICE_MS : Math.max(BUILD_SLICE_MS, Math.min(BUILD_SLICE_OVERWORLD_MS, left));",
-    "new": "    return Math.max(BUILD_SLICE_MS, Math.min(BUILD_SLICE_OVERWORLD_MS, left));",
+    "old": "    return Number.isNaN(left) ? least : Math.max(least, Math.min(BUILD_SLICE_OVERWORLD_MS, left));",
+    "new": "    return Math.max(least, Math.min(BUILD_SLICE_OVERWORLD_MS, left));",
     "tests": [
       "test/systems/travel/ow_buildpace.test.js"
     ],

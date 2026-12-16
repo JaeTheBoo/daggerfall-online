@@ -16,6 +16,32 @@ export function pixelsInto(out, built, x, y) {
   return out;
 }
 
+/** Nearer first by `_dist2`; ties keep the map's order (the sort is stable). */
+const byDistanceSquared = (a, b) => (a._dist2 < b._dist2 ? -1 : a._dist2 > b._dist2 ? 1 : 0);
+
+/**
+ * The frame's walk over the built pixels, nearest the player's pixel first. Between two calls the order moves only when
+ * the map was written (its `revision`, render/farRing.js BuiltPixels) or the player's pixel changed, so the list is
+ * filled and sorted again only then. A map with no `revision` is sorted every call.
+ * @returns {(out: any[], built: Map<any, any> & { revision?: number }, x: number, y: number) => any[]} the walk:
+ *   `out`, each pixel given `_dist2` from x, y as pixelsInto gives it, nearest first
+ */
+export function createNearestFirstWalk() {
+  let sortedRevision = -1;
+  let sortedX = NaN;
+  let sortedY = NaN;
+  return function nearestFirstInto(out, built, x, y) {
+    const revision = built.revision;
+    if (revision !== undefined && revision === sortedRevision && x === sortedX && y === sortedY) return out;
+    pixelsInto(out, built, x, y);
+    out.sort(byDistanceSquared);
+    sortedRevision = revision ?? -1;
+    sortedX = x;
+    sortedY = y;
+    return out;
+  };
+}
+
 /**
  * `first` and then `second`, written into `out` from its front: the list `[...first, ...second]` makes.
  * @param {any[]} out the caller's kept list

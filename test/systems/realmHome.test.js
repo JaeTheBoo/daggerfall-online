@@ -30,11 +30,12 @@ import {
 import { armUnloadGuard, unloadGuardArmed, unloadGuardWouldAsk, resetUnloadGuard } from '../../src/systems/unloadGuard.js';
 import { tellHeldWaits, heldWaitMs } from '../../src/systems/heldWaits.js';
 import { setPracticeHome, setPracticeRoom } from '../../src/systems/practiceDoor.js';
+import { REALM_HOSTS } from '../../src/net/realmHosts.js';
 
 const ID = `r${'a'.repeat(20)}`;
 const MARK = '0123456789abcdef';
 const OTHER = 'fedcba9876543210';
-const RELAY = 'wss://relay.test';
+const RELAY = `wss://${REALM_HOSTS.beta.relay}`;   // the page joins only a realm's own relay (net/realmHosts.js)
 const b64url = (/** @type {string} */ s) => Buffer.from(s).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const tokOf = (/** @type {any} */ claims) => `v1.${b64url(JSON.stringify(claims))}.sig`;
 const saveOf = (/** @type {any} */ o = {}) => JSON.stringify({ name: 'Ada', level: 2, goldPieces: 10, ...o });
@@ -2438,18 +2439,18 @@ test('the held waits the home tells: with the ready, with each answer, and with 
   /** @type {unknown[]} */
   const told = [];
   s.onHeldWaits = (/** @type {unknown} */ w) => { told.push(w); };
-  home.w = { night: 240, raise: 30 };
+  home.w = { night: 240, train: 30 };
   assert.equal((await s.checkpoint(saveOf({ level: 3 }))).ok, true);
   home.w = null;
   assert.equal((await s.act('master', { id: 3 })).ok, true);
-  home.judge = () => ({ ok: false, why: 'early', w: { raise: 20 } });
+  home.judge = () => ({ ok: false, why: 'early', w: { train: 20 } });
   assert.equal((await s.act('master', { id: 3 })).ok, false);
   home.w = { night: 100 };
   home.last().drop(1006);
   await clk.run(HOME_AGAIN_MS);
   await flush();
   assert.equal(home.sockets.length, 2);
-  assert.deepEqual(told, [{ night: 240, raise: 30 }, null, { raise: 20 }, { night: 100 }], 'an answer that tells none opens them all');
+  assert.deepEqual(told, [{ night: 240, train: 30 }, null, { train: 20 }, { night: 100 }], 'an answer that tells none opens them all');
   await s.leave();
 });
 
@@ -2457,11 +2458,11 @@ test("the page's held waits: the boot's ready tells them as its session starts, 
   const home = fakeHome();
   home.w = { night: 300 };
   const boot = await openRealmBoot({ io: ioOf(fakeAccount()), id: ID }, { params: new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`), WS: home.WS });
-  const left = () => ['night', 'raise'].map((k) => Math.ceil(heldWaitMs(/** @type {any} */ (k)) / 1000));
-  tellHeldWaits({ raise: 50 });
+  const left = () => ['night', 'train'].map((k) => Math.ceil(heldWaitMs(/** @type {any} */ (k)) / 1000));
+  tellHeldWaits({ train: 50 });
   const s = createRealmSession({ io: null, id: ID, lease: boot.lease, seq: boot.seq, gzip: boot.gzip, onLost: () => {} });
   assert.deepEqual(left(), [300, 0], "the ready's waits, and none from before");
-  home.w = { raise: 30 };
+  home.w = { train: 30 };
   assert.equal((await s.checkpoint(saveOf())).ok, true);
   assert.deepEqual(left(), [0, 30], "a checkpoint's answer tells them anew");
   createRealmSession({ io: null, id: ID, lease: 'L9', seq: 1, gzip: false, onLost: () => {} });
@@ -2604,3 +2605,26 @@ test("a roll's answer hands on the counter's terms and the searches' outcomes th
     stockLeft(s);
   }
 });
+
+for (const [where, x, y] of /** @type {const} */ ([['in the Bay', 412, 188], ['past the Bay', -120, 640]])) {
+  test(`the character's own nodes ${where}: the page asks its rolls, hears them, and asks a roll's voucher by its number (mutants: the page's session)`, async () => {
+    const { home, s } = await booted();
+    const heard = /** @type {any[]} */ ([]);
+    s.onSpawns = (/** @type {any} */ frame) => heard.push(frame);
+    s.askSpawns();
+    assert.deepEqual(home.got.at(-1), { t: 'spawn' });
+    const told = { t: 'spawns', at: [x, y], r: [[x, y, 20500, 8, 7]] };
+    home.last().say(told);
+    assert.deepEqual(heard, [told]);
+    const roll = { x, y, d: 20500, w: 8 };
+    const asked = s.vouch(roll);
+    const ask = home.got.at(-1);
+    assert.deepEqual({ ...ask, q: 0 }, { t: 'vouch', q: 0, ...roll });
+    home.last().say({ t: 'vouched', q: ask.q + 1, v: 'another ask' });
+    home.last().say({ t: 'vouched', q: ask.q, v: 'the voucher' });
+    assert.deepEqual(await asked, { ok: true, v: 'the voucher' });
+    const refused = s.vouch(roll);
+    home.last().say({ t: 'vouched', q: home.got.at(-1).q, why: 'gone' });
+    assert.deepEqual(await refused, { ok: false, why: 'gone' });
+  });
+}

@@ -1,26 +1,26 @@
 // @ts-check
 // CHAT-CHAN (2026-09-23, the community arc): THE CHAT'S SLASH COMMANDS - one grammar, pure, DOM-free.
 //
-// Before this slice the host's onSend (scenes/world.js) tested a handful of commands by regex and sent EVERYTHING else
-// to the room, so a mistyped `/pary hi` was said to everyone online, literally. Now a line that starts with `/` is a
-// command or it is refused in words: `parseChatLine` answers what a typed line IS, and the host does it.
+// A line that starts with `/` is a command or it is refused in words, so a mistyped `/pary hi` is never said to
+// everyone online: `parseChatLine` answers what a typed line IS, and the host (scenes/world.js) does it.
 //
-//   /world /g <text>        the World channel          /region /r <text>     the region you stand in
+//   /world /w <text>        the World channel          /region /r <text>     the region you stand in
 //   /party /p <text>        your party                 /local /l /say /s     those near enough to hear you
-//   /guild /gu <text>       your guild (GUILD1c)
+//   /guild /gu /g <text>    your guild (GUILD1c)
+//   A channel command alone switches the channel the player types in; with text it says the line there and switches.
 //   /lc <text>              your language channel (CHAT-LANG)   /lang [code|off]  choose it; alone, the list
 //   /ooc <text>             a Local aside out of character - the line wrapped in (( ))
-//   /rp <text>              a line of roleplay on the active tab - wrapped in *asterisks*, drawn green and leaning (CHAT-RP)
-//   /trade /tr <text>       the Trade channel      /lfg <text>  the LFG channel (CHAT-TRADE) - each joined by choice:
+//   /rp <text>              a line of roleplay in the channel typed in - wrapped in *asterisks*, drawn green, leaning
+//   /trade /tr /t <text>    the Trade channel      /lfg <text>  the LFG channel (CHAT-TRADE) - each joined by choice:
 //   /join <trade|lfg>       on the bar and in the channel      /leave <trade|lfg>  off it (a bare /leave is a battle's)
-//   /roll /dice [NdM+K]     dice the RELAY rolls, on the active tab (DICE1, net/dice.js) - a d20 when nothing is said
-//   /me <action>            an ACTION on the active tab - "Bran looks around" (EMOTE1)
+//   /roll /dice [NdM+K]     dice the RELAY rolls, in the channel typed in (net/dice.js) - a d20 when nothing is said
+//   /me <action>            an ACTION in the channel typed in - "Bran looks around"
 //   /wave /bow ... [name]   a GESTURE, to those near you (Local) - "Bran waves at Ann." (EMOTE1, EMOTES; /emotes lists them)
 //   :smile: :sword: ...     a shortcode is its emoji in anything said (EMOTE1, SHORTCODES)
 //   /find /who <name>       who is online by that name, anywhere in the world - the hub's answer (SCALE5c)
 //   /search <name>          the panel's own search of every tab's lines and the roster - never sent (CHAT-FIND)
 //   /help /?                the list, as lines only you see
-//   //text                  a line that starts with a slash, said as it stands on the active tab
+//   //text                  a line that starts with a slash, said as it stands in the channel typed in
 //
 // The commands the host has always handled itself - `/unstuck` (UNSTUCK1), `/red` (RED1), `/mute` and `/unmute`
 // (MOD1), `/ready` (PARTY-REST2), `/leader` and `/travel` (PARTY-TRAVEL) - are KNOWN here and answered `host`: the host tests them first, by the regexes their
@@ -29,7 +29,7 @@
 // Not a DFU member: Daggerfall Unity has no chat. Ledger A row (ONLINE).
 
 import { parseRollSpec, ROLL_DICE_MAX, ROLL_SIDES_MAX } from './dice.js'; // DICE1: the dice's grammar
-import { LIVE_EVENTS, CHAT_LANGS } from './wire.js'; // EVENT1: the live events a dev may stage; CHAT-LANG: the language channels
+import { LIVE_EVENTS, CHAT_LANGS, pmTargetOf } from './wire.js'; // EVENT1: the live events a dev may stage; CHAT-LANG: the language channels
 import { HUB_FIND_MAX } from './hubShards.js'; // SCALE5c: a search's bound
 import { rpText } from './chat.js'; // CHAT-RP: the roleplay mark
 import { t } from '../systems/textManager.js'; // CHAT-TRADE: the new rows' words in the player's language, each read when /help is asked; AUDIT EG V (c, L7-21): and /help's line for /breach
@@ -37,10 +37,10 @@ import { t } from '../systems/textManager.js'; // CHAT-TRADE: the new rows' word
 /** The channel commands: each names the tab its text is said on. `wrap` is what the text becomes first. */
 export const CHANNEL_COMMANDS = Object.freeze([
   Object.freeze({
-    names: Object.freeze(['world', 'g']),
+    names: Object.freeze(['world', 'w']),
     tab: 'world',
     wrap: null,
-    help: '/world or /g <text> - to everyone online',
+    help: '/world or /w <text> - to everyone online',
   }),
   Object.freeze({
     names: Object.freeze(['region', 'r']),
@@ -61,11 +61,11 @@ export const CHANNEL_COMMANDS = Object.freeze([
     help: '/party or /p <text> - to your party',
   }),
   Object.freeze({
-    names: Object.freeze(['guild', 'gu']),
+    names: Object.freeze(['guild', 'gu', 'g']),
     tab: 'guild',
     wrap: null,
-    help: '/guild or /gu <text> - to your guild',
-  }), // GUILD1c: /g is the World's
+    help: '/guild, /gu or /g <text> - to your guild',
+  }), // GUILD1c
   Object.freeze({
     names: Object.freeze(['local', 'l', 'say', 's']),
     tab: 'local',
@@ -80,11 +80,11 @@ export const CHANNEL_COMMANDS = Object.freeze([
   }),
   // CHAT-TRADE: the two channels a player joins by choice - said on a channel not joined joins it (scenes/world.js)
   Object.freeze({
-    names: Object.freeze(['trade', 'tr']),
+    names: Object.freeze(['trade', 'tr', 't']),
     tab: 'trade',
     wrap: null,
     get help() {
-      return t('net.chat.tradeHelp', '/trade or /tr <text> - to the Trade channel: buying, selling, swapping');
+      return t('net.chat.tradeHelp', '/trade, /tr or /t <text> - to the Trade channel: buying, selling, swapping');
     },
   }),
   Object.freeze({
@@ -303,11 +303,17 @@ const lazyLines = (rows) => {
 export const HELP_LINES = lazyLines([
   'Chat commands:',
   ...CHANNEL_COMMANDS.map((c) => () => c.help),
+  () => t('net.chat.switchHelp', '/w, /r, /t, /lfg, /g, /l ... on its own - type in that channel from now on'),
   '/lang de, /lang en ... - join a language channel (/lang off leaves it, /lang lists them)',
-  '/roll or /dice [NdM+K] - roll dice on this tab: /roll 2d6+3, /roll d20, /roll 100',
-  () => t('net.chat.joinHelp', '/join trade, /join lfg - add a channel tab (/leave trade, /leave lfg removes it)'),
-  '/me <action> - an action on this tab: /me looks around',
-  () => t('net.chat.rpHelp', '/rp <text> - a roleplay line on this tab, in green italics: /rp draws her blade'),
+  '/roll or /dice [NdM+K] - roll dice in your channel: /roll 2d6+3, /roll d20, /roll 100',
+  () => t('net.chat.joinHelp', '/join trade, /join lfg - join a channel (/leave trade, /leave lfg leaves it)'),
+  () =>
+    t(
+      'net.chat.pmHelp',
+      '/pm <name> <words> - a private message to one player (/pm <name> on its own talks to them from now)',
+    ),
+  '/me <action> - an action in your channel: /me looks around',
+  () => t('net.chat.rpHelp', '/rp <text> - a roleplay line in your channel, in green italics: /rp draws her blade'),
   '/wave, /bow, /nod ... [name] - a gesture to players nearby (/emotes lists them all)',
   ':smile: :sword: :heart: ... - shortcodes become emoji',
   '/ready - how party resting works online (resting at a fire rests the whole party)',
@@ -319,7 +325,7 @@ export const HELP_LINES = lazyLines([
   () => t('net.chat.bugHelp', '/bug - tell the developers privately about an exploit, a bug or a security hole'), // PRIVATE-REPORT
   () => t('net.chat.seasonHelp', '/season - this season, your standings and the time left'), // SEASON-BOOK
   '/find or /who <name> - find who is online by that name', // SCALE5c
-  "/search <name> - show a player's lines on every tab and who is online by that name (/search on its own clears it)", // CHAT-FIND
+  "/search <name> - show a player's lines in every channel and who is online by that name (/search on its own clears it)", // CHAT-FIND
   () =>
     t(
       'net.chat.blockHelp',
@@ -356,24 +362,24 @@ export function breachCommandOf(text) {
 
 /**
  * What a typed line IS:
- *   { kind: 'say', text }                   - no command: said on the active tab, as typed
+ *   { kind: 'say', text }                   - no command: said in the channel typed in, as typed
  *   { kind: 'channel', tab, text, wrap }    - said on `tab` (wrap: 'ooc' puts it in (( )))
  *   { kind: 'help' }                        - the list
  *   { kind: 'host', name }                  - one of HOST_COMMANDS (the host tests these first)
- *   { kind: 'empty', name }                 - a channel command with nothing to say
+ *   { kind: 'switch', tab }                 - a channel command with nothing to say: type on `tab` from now
+ *   { kind: 'empty', name }                 - a command that needs words and was given none
  *   { kind: 'unknown', name }               - `/name` is no command: refused in words, never said
  *   { kind: 'roll', spec }                  - DICE1: dice the relay rolls, on the active tab
  *   { kind: 'me', text }                    - EMOTE1: an action, on the active tab
  *   { kind: 'emote', text }                 - EMOTE1: a gesture's line, said as an action on the Local tab
  *   { kind: 'lang', code }                  - CHAT-LANG: choose the language channel ('off' none, '' the list)
  *   { kind: 'emotes' }                      - EMOTE1: the gestures' list
- *   { kind: 'badroll', name }               - a roll the dice's grammar or bounds refuse
+ *   { kind: 'badroll' | 'badpm', name }     - a roll the dice's grammar or bounds refuse; a /pm that names no player
  *   { kind: 'find', q }                     - SCALE5c: a search of everyone online by name (the World tab's link asks)
- *   { kind: 'join', chan } / { kind: 'leave', chan } - CHAT-TRADE: a channel joined or left by choice (JOIN_CHANNELS;
- *                                             `chan` '' for one the line did not name - refused in words)
+ *   { kind: 'join' | 'leave', chan }        - a channel joined or left by choice ('' when the line names none)
  *   { kind: 'rp', text }                    - CHAT-RP: a line of roleplay, on the active tab - the text in its *mark*
- * A line starting `//` is said with one slash off it. `extra` is a later slice's own table of commands, each
- * { names, parse(rest) } - parse answers a result of its own or null to decline.
+ *   { kind: 'pm', to, text }                - a private line to the player named `to` ('' text: talk to them from now)
+ * `//` says a line with one slash off. `extra`: more commands, each { names, parse(rest) }, parse null to decline.
  */
 export function parseChatLine(text, extra = []) {
   const raw = String(text ?? '');
@@ -400,9 +406,11 @@ export function parseChatLine(text, extra = []) {
   } // CHAT-TRADE
   if (name === 'emotes') return { kind: 'emotes' };
   if (name === 'find' || name === 'who') return rest ? { kind: 'find', q: rest } : { kind: 'empty', name }; // SCALE5c (Mac's decision 2)
+  if (name === 'pm' || name === 'msg') return pmCommandOf(rest, name);
   if (Object.hasOwn(EMOTES, name)) return { kind: 'emote', text: emoteText(name, rest) };
   const chan = CHANNEL_COMMANDS.find((c) => c.names.includes(name));
-  if (chan) return rest ? { kind: 'channel', tab: chan.tab, text: rest, wrap: chan.wrap } : { kind: 'empty', name };
+  if (chan && rest) return { kind: 'channel', tab: chan.tab, text: rest, wrap: chan.wrap };
+  if (chan) return chan.wrap ? { kind: 'empty', name } : { kind: 'switch', tab: chan.tab }; // an aside is a line's, never a channel
   for (const e of extra) {
     if (!e?.names?.includes?.(name)) continue;
     const r = e.parse?.(rest, name);
@@ -410,6 +418,18 @@ export function parseChatLine(text, extra = []) {
   }
   return { kind: 'unknown', name };
 }
+
+/** `/pm <name> [words]`: the player's name is the first word, or the words in quotes for a name of more than one
+ *  (`/pm "Bran Stone" hello`). The hub finds a name without its spaces too, so `/pm BranStone` reaches Bran Stone. */
+function pmCommandOf(rest, name) {
+  const quoted = /^"([^"]*)"\s*([\s\S]*)$/.exec(rest);
+  const target = quoted ? quoted[1] : rest.split(/\s+/)[0];
+  const words = quoted ? quoted[2] : rest.slice(target.length);
+  const to = pmTargetOf(target);
+  return to ? { kind: 'pm', to, text: words.trim() } : { kind: 'badpm', name };
+}
+/** The line a `/pm` with no name answers. */
+export const badPmText = () => t('net.chat.pmUsage', 'Name a player after /pm, then your words: /pm Bran hello.');
 
 /** CHAT-FIND: `/search <name>` - the panel's own command, answered before the host is asked (it sends nothing and
  *  says nothing: it fills the panel's search). `{ query }` ('' to clear), or null for any other line. `/find` and `/who`

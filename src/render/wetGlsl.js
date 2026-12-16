@@ -18,10 +18,6 @@ export const PUDDLE_WIN_GLINT = 3;
 export const PUDDLE_STRETCH = 9;
 /** Window glint - near keeps the lattice; far dissolves the hard square (soft + fade), metres to the window. */
 export const WIN_GLINT_LOD0 = 0.5;   // +25% stone scatter (was 0.4)
-export const WIN_GLINT_LOD1 = 3.0;
-export const WIN_GLINT_NEAR_M = 4;
-export const WIN_GLINT_FAR_M = 16;
-export const WIN_GLINT_FADE_M = 22;
 /** How much of the ambient a night mirror shows - all of it read as a grey sheet. */
 export const WET_SKY_AMBIENT = 0.5;   // Stronger sky in the wet when the proxy misses
 /** A wall's gloss. Ground splits: soil almost matte, a road a dull sheen, a puddle a mirror (wetGlossGround). */

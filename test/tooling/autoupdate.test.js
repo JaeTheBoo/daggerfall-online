@@ -51,7 +51,11 @@ test('DA7: the shell - the updater downloads on its own, installs on quit, never
     'the live facts: packaged, the platform, the portable launcher\'s mark, whether the copy carries update metadata at all (AUDIT INSTALL L3-4) - and whether it runs as its AppImage (R2-A10)');
   const cfg = main.slice(main.indexOf('function autoUpdater()'), main.indexOf('async function checkForUpdatesViaUpdater'));
   assert.match(cfg, /require\('electron-updater'\)/, 'loaded lazily - a copy on the notice never loads it');
-  assert.match(cfg, /au\.autoDownload = true;/, 'the download starts on its own');
+  // the shell starts the download itself, and only for files the release's signed statement lists
+  assert.match(cfg, /au\.autoDownload = false;/, 'the updater never downloads before the shell has checked the release');
+  assert.match(cfg, /checkUpdateInfo\(await signedReleases\.statementOf\(`app-v\$\{r\.updateInfo\?\.version\}`\), r\.updateInfo\);\s*onUpdaterEvent\('available', r\.updateInfo\);\s*(\/\/[^\n]*\n\s*)*const downloadPromise = au\.downloadUpdate\(r\.cancellationToken\);/,
+    'the download starts on its own once the statement vouches for it - the player does nothing');
+  assert.doesNotMatch(cfg, /au\.on\('update-available'/, 'a release is said to be coming only once it is checked');
   assert.match(cfg, /au\.autoInstallOnAppQuit = true;/, 'and installs when the app quits - the player does nothing');
   assert.match(cfg, /au\.allowPrerelease = false;/);
   assert.match(cfg, /au\.allowDowngrade = false;/);
@@ -69,10 +73,10 @@ test('DA7: the shell - the updater downloads on its own, installs on quit, never
   // THE LAUNCH (DA8: the launcher's): the same two gates DA6 had, then the transport fork - both arms inside them
   assert.match(main, /const updateChecksEnabled = \(\) => loadConfig\(\)\.updateCheck !== false && !process\.env\.DAGGER_NO_UPDATE_CHECK;/);
   // DA10: the launch check, the news (the check's own request) and the hourly re-check - all inside the gates
-  const run = main.slice(main.indexOf('function runLauncher()'), main.indexOf('// The launcher\'s two words.'));
+  const run = main.slice(main.indexOf('function runLauncher('), main.indexOf('// The launcher\'s two words.'));
   assert.match(run, /const checkEnabled = updateChecksEnabled\(\);/, 'the launcher checks only inside the gates');
   assert.match(run, /if \(checkEnabled\) \{\s*startLaunchCheck\(\);\s*fetchNews\(\);\s*startRechecks\(\);\s*\}/);
-  const launch = main.slice(main.indexOf('function startLaunchCheck()'), main.indexOf('function runLauncher()'));
+  const launch = main.slice(main.indexOf('function startLaunchCheck()'), main.indexOf('function runLauncher('));
   assert.match(launch, /if \(currentUpdateTransport\(\) === 'updater'\) \{[\s\S]*?askUpdater\(\)\s*\.then\(\(r\) => \{ if \(!r\) launcherDispatch\(\{ type: 'check-failed' \}\); \}\)\s*\.catch\(\(\) => launcherDispatch\(\{ type: 'check-failed' \}\)\);\s*return;\s*\}\s*noticeCheck\(\)/,
     'the launch forks on the transport - and an updater that declines to check at all (null, no event to come) is said at once, not after the timeout');
   assert.match(main, /if \(recheckTimer \|\| !updateChecksEnabled\(\)\) return;/, 'and the hourly re-check sits inside the same gates');
@@ -109,7 +113,7 @@ test('DA7: the build - a publish PROVIDER (so latest.yml and app-update.yml are 
 test('DA7: DA6 stands under it - the notice is the fallback, not a casualty', () => {
   const main = read('app/main.cjs');
   // DA8: the notice's launch check is the LAUNCHER's - shown in its window, silent when GitHub does not answer
-  const launch = main.slice(main.indexOf('function startLaunchCheck()'), main.indexOf('function runLauncher()'));
+  const launch = main.slice(main.indexOf('function startLaunchCheck()'), main.indexOf('function runLauncher('));
   assert.match(launch, /noticeCheck\(\)\.then\(\(r\) => \{\s*if \(!r\) launcherDispatch\(\{ type: 'check-failed' \}\);/, 'the notice still runs for the transports that need it');
   assert.match(main, /if \(response === 0\) shell\.openExternal\(latest\.download\);/, 'and its Download button still opens the browser - on this copy\'s own file (REL5)');
   assert.equal((main.match(/net\.fetch\(RELEASES_LATEST_API/g) ?? []).length, 1, 'still one call of its own');

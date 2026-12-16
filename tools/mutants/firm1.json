@@ -184,23 +184,5 @@
     "tests": [
       "test/net/firmament/firm1_law.test.js"
     ]
-  },
-  {
-    "name": "FIRM-MAX-no-lift",
-    "file": "src/systems/firmamentPowers.js",
-    "old": "    if (v > 0) mods.statMax[a] = v;\n  }",
-    "new": "  }",
-    "tests": [
-      "test/systems/firm1_powers.test.js"
-    ]
-  },
-  {
-    "name": "FIRM-MAX-ceiling-unread",
-    "file": "src/systems/statMods.js",
-    "old": "  maxMod += entity._mods?.statMax?.[statName] ?? 0; // FIRM-MAX: a channel's lift of the ceiling (entityMods.js statMax)",
-    "new": "  // FIRM-MAX: a channel's lift of the ceiling (entityMods.js statMax)",
-    "tests": [
-      "test/systems/firm1_powers.test.js"
-    ]
   }
 ]

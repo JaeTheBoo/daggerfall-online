@@ -102,7 +102,7 @@ for (const leaves of [false, true]) for (const hide of ['shown', 'hidden', 'reli
     const note = () => ({ px: 100, py: 100, in: 0, loc: 'Daggerfall', h: 50, hm: 60, f: 40, fm: 40, m: 10, mm: 20, rk: main.room ?? cell });
     let n = 0;
     const kp = await signer.signer();
-    const askToken = async (sub, r) => { n++; return mintToken({ s: 'hd-0123456789abcdef01234567', n: 'Spectator', k: 'guest', hd: 1, fo: sub }, kp.privateKey, { subtle: globalThis.crypto.subtle, nowS: Math.floor(now() / 1000) - n }); };
+    const askToken = async (sub, r) => { n++; return mintToken({ s: 'hd-0123456789abcdef01234567', n: 'Spectator', k: 'guest', hd: 1, fo: sub, ad: 'room' }, kp.privateKey, { subtle: globalThis.crypto.subtle, nowS: Math.floor(now() / 1000) - n }); };
     // the browser's tab storage: a session made with no id of its own takes the TAB's - the staff member's game's (online.js peerId)
     const TabSession = class extends Session { constructor(o) { super({ id: 'stf-0001', secret: 'secret-of-stf-0001', ...o }); } };
     const hook = createStaffHook({ main: () => ({ url: 'wss://relay.test' }), askToken, WS: BridgeWS, Session: TabSession });
@@ -152,7 +152,7 @@ test('FOLLOW-GROUND-HINT: a target whose game has sent the hub no where note - n
     const cell = roomKeyFor({ host: 'world', mode: 'exterior', mapPixel: { x: 100, y: 100 } });
     let n = 0;
     const kp = await signer.signer();
-    const askToken = async (sub, r) => { n++; return mintToken({ s: 'hd-0123456789abcdef01234567', n: 'Spectator', k: 'guest', hd: 1, fo: sub }, kp.privateKey, { subtle: globalThis.crypto.subtle, nowS: Math.floor(now() / 1000) - n }); };
+    const askToken = async (sub, r) => { n++; return mintToken({ s: 'hd-0123456789abcdef01234567', n: 'Spectator', k: 'guest', hd: 1, fo: sub, ad: 'room' }, kp.privateKey, { subtle: globalThis.crypto.subtle, nowS: Math.floor(now() / 1000) - n }); };
     const hook = createStaffHook({ main: () => ({ url: 'wss://relay.test' }), askToken, WS: BridgeWS, Session });
     const frame = async () => {
       if (main.room !== cell) main.join(cell, { ...pose }); else main.sendPose({ ...pose });

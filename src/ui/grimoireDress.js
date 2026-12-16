@@ -29,7 +29,7 @@
 //                      the dark wood as the pack's own gold-on-wood labels do.
 // The pictures are the pack's, cut at run time (ui/grimoireArt.js) - nothing new is committed.
 import { FRAME_ROLES, FRAME_CSS } from './enhanced/enhancedFrame.js';
-import { CHANNEL_COLOURS, NAME_COLOURS, PING_COLOURS, RP_COLOURS, channelRules, pipRules } from './chatColours.js';   // CHAT-COLOURS, NAME-INK, PING1: the chat's colours on the page
+import { CHANNEL_COLOURS, NAME_COLOURS, PING_COLOURS, RP_COLOURS, channelRules, pipRules, talkRules } from './chatColours.js';   // CHAT-COLOURS, NAME-INK, PING1: the chat's colours on the page
 import { tierMarkCss } from './lootTierMarks.js';   // LOOT-MARKS: the quick loot's tier gem and wash, on the page
 import { buildGrimoireArt, grimoireFontUrl, grimoireImg, artVar, FRAME_ART, nativeSize, BOOK_SLICE, PLATE_SLICE,
   VIAL_CUT, DIAL_ICONS, dialIconSize, dialArtName, grimoireDeskUrl } from './grimoireArt.js';
@@ -836,7 +836,7 @@ ${G} :is([data-grim="ink"], .px-journal) :is(.opt-tools, .poolbar, .reviewhead, 
   background: linear-gradient(180deg, #ddc28e, #d6b982) !important; border-bottom: ${px(1)} solid rgba(74,44,18,0.45) !important;
   box-shadow: 0 ${px(1)} 0 rgba(74,44,18,0.12) !important; }`;
 /** The windows too small or too thin for the board's frame. */
-export const SMALL_WINDOWS = Object.freeze(['.px-about', '.px-profile', '.px-support', '.travelpanel-bar', '.tview-bar', '.tview-side',
+export const SMALL_WINDOWS = Object.freeze(['.px-about', '.px-footmorelist', '.px-profile', '.px-update', '.px-support', '.travelpanel-bar', '.tview-bar', '.tview-side',
   '.tview-confirm', '#wp-menu', '#travel-pace-box', '.helmpanel-bar', '.saddlepanel-bar', '.hmroot .hmtools', 'body .dfdecor-bar',
   'body .dfcards', 'body .dfiliac', 'body .dfgambit']);   // AUDIT CARDS-PLUS B4: the card tables' panels - the torn page's frame ran off the screen's edges; KG3: the third's
 
@@ -1402,6 +1402,11 @@ ${G} body .dfchat-box { background: ${PAGE} !important; }
 ${channelRules(`${G} body .dfchat[data-colours="on"] .dfchat-box`, 'dark', true)}
 ${pipRules(`${G} body .dfchat[data-colours="on"] .dfchat-box`, 'dark', true)}
 ${G} body .dfchat[data-colours="on"] .dfchat-box :is(.dfchat-tab, .dfchat-chan)[data-tab]::before { box-shadow: 0 0 0 1px rgba(255,240,205,0.7) !important; }
+/* the chat's tab options, a tab's menu and the channel picker's list are the page too, written in ink; the channel a
+   line goes to, and the words typed, in that channel's deep colour */
+${G} body .dfchat-box :is(.dfchat-tabdlg, .dfchat-tabmenu, .dfchat-talk-menu) { background: ${PAGE} !important; }
+${G} body .dfchat-box :is(.dfchat-tabdlg-title, .dfchat-tabdlg-name, .dfchat-tabmenu-row, .dfchat-talk-row, .dfchat-talk, .dfchat-tab-add) { color: ${T.ink} !important; -webkit-text-fill-color: ${T.ink} !important; text-shadow: none !important; }
+${talkRules(`${G} body .dfchat[data-colours="on"] .dfchat-box`, 'dark', true)}
 ${Object.entries(CHANNEL_COLOURS).map(([ch, c]) => `${G} body .dfchat[data-colours="on"] .dfchat-box .dfchat-chan[data-tab="${ch}"] { color: ${c.dark} !important; }`).join('\n')}
 /* ...and the lines standing over the world keep the light colours, under the HUD's outline (the box's ink is the box's) */
 ${channelRules(`${G} body .dfchat[data-colours="on"] .dfchat-peek`, 'light', true)}

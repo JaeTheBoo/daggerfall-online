@@ -24,6 +24,9 @@ import { MAX_EFFECTS_PER_SPELL, SPELL_ICON_COUNT } from './spell/spellMaker.js';
 import { TOUCH_RANGE, TOUCH_SPHERE_CAST_RADIUS } from './spellcast.js';
 import { CAST_LEVEL_MAX } from '../net/wire.js'; // PEER-CAST: the frame's level bound, clamped to at the sender
 
+/** The Shield effect's classic type (effects.js isShieldEffect): a gift with one carries its caster's rule. */
+const SHIELD_EFFECT_TYPE = 35;
+
 /** A person's controller radius (scenes/townTalk.js PERSON_HIT_RADIUS, MobilePersonNPC's) - the lateral band the
  *  ray must pass within to be "on" someone; written here so systems/ does not import a scene. */
 export const PERSON_RADIUS = 0.45;
@@ -162,6 +165,8 @@ export function allyCastSpell(d, { stranger = false, companion = false } = {}) {
     icon,
     index: -1,
     custom: true,
+    // a Shield's share and cap are its caster's (effects.js checks the rule where it lands)
+    ...(d.shieldRule ? { shieldRule: d.shieldRule } : {}),
   };
 }
 
@@ -173,17 +178,17 @@ export function allyReachFor(rangeType) {
   return null;
 }
 
-/** The frame the caster sends: the spell's REAL effects, the caster's level, the target. A CasterOnly spell goes
- *  out as a touch (rangeType 1) - it is one, on the ally.
- *
- *  PEER-CAST (2026-09-27, Discord: "we both are high level (My character is at lvl 34) and that is when i notice can't
- *  cast beneficial spell on others"). The level is CLAMPED to the frame's bound (net/wire.js CAST_LEVEL_MAX) - the
- *  duel's law, "the sender clamps, so an honest frame is never refused". Unclamped, a caster past level 30 minted a
- *  frame every door refuses - the caster's own (online.js sendCast), the relay's (which closes the socket) and the
- *  target's - so their gift never left and a CasterOnly heal fell back onto the caster. The port caps no level
- *  (FormulaHelper.CalculateCasterLevel is `caster.Level`, EntityEffect.cs:742-929 scale by it), so a caster past 30
- *  casts on a mate AT 30 (06-Systems/Online-Arc.md PEER-CAST - DFU has no cast on another player to be 1:1 with). */
-export function allyCastFrame(spell, level, to) {
+/**
+ * The frame the caster sends: the spell's real effects, the caster's level and the target. A CasterOnly spell goes
+ * out as a touch (rangeType 1), which it is on the ally. The level is clamped to the wire's bound (net/wire.js
+ * CAST_LEVEL_MAX), so an honest frame is never refused. A Shield's rule rides with it, the spell's own (the Reprieve's
+ * whole one) or else the caster's, so a mate's pool takes the caster's share of each hit (spell/shieldRule.js).
+ * @param {any} spell @param {number} level @param {string} to
+ * @param {{ share: number, cap: number|null }|null} [shieldRule] the caster's Shield rule
+ */
+export function allyCastFrame(spell, level, to, shieldRule = null) {
+  const shields = Array.isArray(spell?.effects) && spell.effects.some((e) => e?.type === SHIELD_EFFECT_TYPE);
+  const rule = shields ? (spell?.shieldRule ?? shieldRule) : null;
   return {
     to,
     level: Math.min(CAST_LEVEL_MAX, Math.max(1, Math.trunc(Number(level) || 1))),
@@ -195,6 +200,7 @@ export function allyCastFrame(spell, level, to) {
       effects: (Array.isArray(spell?.effects) ? spell.effects : [])
         .filter((e) => e && Number.isInteger(e.type) && e.type >= 0)
         .slice(0, MAX_EFFECTS_PER_SPELL),
+      ...(rule ? { shieldRule: { share: rule.share, cap: rule.cap } } : {}),
     },
   };
 }

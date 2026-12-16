@@ -38,7 +38,7 @@ async function stood({ steel = 8, hold = false } = {}) {
       ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = excluded.qty`).run(mac.id, mac.character, STEEL, n);
   if (steel) give(steel);
   if (hold) {
-    const tok = (await S.call('/v1/auth/token', { character: mac.character }, mac.secret)).body.token;
+    const tok = (await S.call('/v1/auth/token', { character: mac.character, home: true }, mac.secret)).body.token;
     const res = await worker.fetch(
       new Request(`https://accounts.invalid${VAULT_CHECKOUT_PATH}`, {
         method: 'POST',

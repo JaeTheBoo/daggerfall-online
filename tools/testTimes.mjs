@@ -13,7 +13,7 @@
 //   npm run test:times                # every file, as many at a time as the machine has cores
 //   node tools/testTimes.mjs --jobs 2
 //   node tools/testTimes.mjs --merge <dir>   # the records under <dir> (*.json) onto tools/testTimes.json
-import { writeFileSync, readFileSync, readdirSync } from 'node:fs';
+import { writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
@@ -83,6 +83,12 @@ async function main(argv) {
     if (!argv[m + 1]) {
       console.error('usage: node tools/testTimes.mjs --merge <dir of records>');
       process.exitCode = 2;
+      return;
+    }
+    // A shard whose upload was refused (the artifact storage full) keeps no record, and with none kept the download
+    // makes no folder. The times stand as they were: saving them is the next run's balance, never this run's verdict.
+    if (!existsSync(argv[m + 1])) {
+      console.log(`::warning::no shard kept its times (${argv[m + 1]} is missing): ${TIMES_FILE} stays as it was`);
       return;
     }
     const r = mergeDir(argv[m + 1]);

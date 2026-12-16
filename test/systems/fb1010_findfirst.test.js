@@ -8,8 +8,6 @@ import { readFileSync } from 'node:fs';
 import { HeldMapWindow } from '../../src/ui/heldMap.js';
 import { CLIMATES } from '../../src/formats/mapsFile.js';
 import { resetTravelMapState } from '../../src/systems/travel/travelMapState.js';
-import { MOD_SETTINGS } from '../../src/systems/modSettings.js';
-import { readImmersiveTravelSettings, IT_POPUP, IMMERSIVE_TRAVEL_VENDOR } from '../../src/systems/immersiveTravel.js';
 
 function fakeDocument() {
   const node = () => {
@@ -107,10 +105,8 @@ test('FIND-FIRST (AUDIT FB1010 B1): a paper that changes size under the open kee
   w.dispose();
 }));
 
-test('FIND-FIRST (AUDIT FB1010 B2): a driver\'s map opens on the Bay even when asked - the carriage\'s and the ship\'s are the driver\'s routes', () => withDocument(() => {
-  const all = Object.fromEntries(Object.entries(MOD_SETTINGS[IMMERSIVE_TRAVEL_VENDOR].keys).map(([k, d]) => [k, d.default]));
-  const settings = readImmersiveTravelSettings((v, k) => all[k]);
-  const driver = mkWin({ findMeFirst: true, immersive: { kind: IT_POPUP.carriage, settings } });
+test('FIND-FIRST (AUDIT FB1010 B2): a carriage driver\'s map opens on the Bay even when asked - its routes are the driver\'s', () => withDocument(() => {
+  const driver = mkWin({ findMeFirst: true, carriage: true });
   driver.tick(0.05);
   assert.ok(!(driver._findMeT > 0), 'no cross');
   assert.deepEqual(driver._goal, driver._view, 'the Bay at rest');

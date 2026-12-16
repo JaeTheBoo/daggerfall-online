@@ -79,17 +79,8 @@
   {
     "name": "JOURNEY-the-training-mark-left-behind",
     "file": "src/net/realm/heldClock.js",
-    "old": "  return { ...held, minutes: held.minutes + n, raise: on(held.raise), train: on(held.train) };",
-    "new": "  return { ...held, minutes: held.minutes + n, raise: on(held.raise) };",
-    "tests": [
-      "test/net/heldclock.test.js"
-    ]
-  },
-  {
-    "name": "JOURNEY-the-raise-mark-left-behind",
-    "file": "src/net/realm/heldClock.js",
-    "old": "  return { ...held, minutes: held.minutes + n, raise: on(held.raise), train: on(held.train) };",
-    "new": "  return { ...held, minutes: held.minutes + n, train: on(held.train) };",
+    "old": "  return { ...held, minutes: held.minutes + n, train: held.train == null ? null : held.train + n };",
+    "new": "  return { ...held, minutes: held.minutes + n };",
     "tests": [
       "test/net/heldclock.test.js"
     ]
@@ -97,8 +88,8 @@
   {
     "name": "JOURNEY-an-unset-mark-set",
     "file": "src/net/realm/heldClock.js",
-    "old": "  const on = (/** @type {number | null} */ mark) => (mark == null ? null : mark + n);",
-    "new": "  const on = (/** @type {number | null} */ mark) => (mark ?? 0) + n;",
+    "old": "  return { ...held, minutes: held.minutes + n, train: held.train == null ? null : held.train + n };",
+    "new": "  return { ...held, minutes: held.minutes + n, train: (held.train ?? 0) + n };",
     "tests": [
       "test/net/heldclock.test.js"
     ]
@@ -161,8 +152,8 @@
   {
     "name": "PR7B-JOURNEY-BACK-the-marks-kept",
     "file": "src/net/realm/heldClock.js",
-    "old": "    raise: off(held.raise),\n    train: off(held.train),",
-    "new": "    raise: held.raise,\n    train: held.train,",
+    "old": "    train: held.train == null ? null : Math.max(0, held.train - j.m),",
+    "new": "    train: held.train,",
     "tests": [
       "test/server/charhome_journeyback.test.js"
     ]

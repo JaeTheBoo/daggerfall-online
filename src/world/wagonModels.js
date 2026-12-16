@@ -37,6 +37,7 @@ import { benchPart } from './ships/galleonModel.js';
 import { pointsOf, boxOfPoints } from './shipKit.js';
 import { quatAngleAxis, quatRotate, quatMultiply } from './quat.js';
 import { NORMAL_GROUND_OFFSET } from '../systems/horse/horseCartLaw.js';
+import { MEASURED, TEAM } from './wagonMeasures.js';   // the wagons' and the team's measurements, in a module with no imports
 import { CARGO_DEFINITIONS } from '../systems/wagon/wagon41214.js';
 import { WAGON_KINDS, activeWagonKind, activeWagonItem } from '../systems/wagon/wagonKinds.js';
 import { wagonLookOf } from '../systems/wagon/wagonLooks.js';   // WAGONS2: the driven wagon's paint
@@ -54,21 +55,7 @@ export const WAGON_MODEL_URLS = Object.freeze({
 /** How far down every part is lifted: the mod's own metre (above). */
 export const LIFT = NORMAL_GROUND_OFFSET;
 
-/** Each wagon's measurements in its frame (metres over the ground, before the lift): read off the bake and pinned
- *  there (test/systems/item/wagons1.test.js). `floorY` the bed's (or the caravan's) floor, `sideX` the body's half width outside,
- *  `innerX` inside, `bedZ` the bed's run (back to front), `frontZ` the wagon's foremost point. */
-export const MEASURED = Object.freeze({
-  cart: Object.freeze({ axleY: 0.5445, floorY: 0.69, innerX: 1.0543, sideX: 1.1589, bedZ: Object.freeze([-0.37, 2.2]), frontZ: 3.14, bottomFront: Object.freeze([0.1452, 2.1778]), bottomBack: Object.freeze([0.6201, -0.4852]) }),
-  openWagon: Object.freeze({ axleY: 0.7811, floorY: 1.0142, innerX: 1.2, sideX: 1.36, bedZ: Object.freeze([-0.6, 5.0]), frontZ: 5.65, frontAxle: Object.freeze([0, 0.824, 3.8659]), bench: Object.freeze({ y: 1.54, z: 5.28 }) }),
-  caravan: Object.freeze({ axleY: 0.7811, floorY: 0.9425, innerX: 1.2, sideX: 1.36, bedZ: Object.freeze([-0.7077, 5.1164]), frontZ: 6.25, frontAxle: Object.freeze([0, 0.824, 3.8659]), rearZ: -0.7077, endTopY: 3.5166, bench: Object.freeze({ y: 2.476, z: 5.49 }) }),
-});
-/** WAGONS3: `bench` above - where the driver's hips sit on a front bench (metres, the bake's frame): `y` the bench's top
- *  under them, `z` their run - a thigh's length or less behind the bench's front edge, so the knees stand at its lip,
- *  and clear of the body's front wall behind them. Read off the bake (test/player/wagons3.test.js): the open wagon's bench is
- *  level at 1.525-1.556 m over 4.90-5.65 m, its back half under the body's front wall (5.12 m) - the hips 0.37 m before
- *  its edge, 0.16 m before the wall; the caravan's falls from 2.564 m at its back (4.81 m) to 2.417 m at its front
- *  (5.94 m), the hips a thigh (0.45 m) before its edge, and its step - the footboard before it, 1.88-1.92 m high - is
- *  where the seated feet come down. */
+export { MEASURED, TEAM };
 
 /** THE CART'S REST: its bottom's fall from its back edge to its front (degrees) - as Mac drew it, unhitched. */
 export const CART_REST_PITCH_DEG = (() => {
@@ -189,25 +176,6 @@ function poleGeometry(bench, kind) {
   prism(bench, TEX.iron, [0, tip[1], tip[2]], [0, tip[1], tip[2] + 0.2], 0.04, 0.025, 6);   // its iron
 }
 
-/**
- * WAGONS3 (2026-10-10, Mac: "requiring 2 horses to use" and "Proper animated rope mechanics that connect the horses to
- * the wagon"): THE TEAM, measured on the horse the pool draws (scenes/horseCartPool.js - the mod's billboard, 121 x 94
- * pixels at the global scale: 3.03 m long, 2.35 m high, its body HORSE_BOX_SIZE's 2.6 m) in a horse's own frame (metres:
- * +x its right, +y up, +z the way it faces, the origin on the ground under its middle). A pair stands `side` either side
- * of the pole; each horse's two TRACES run from its `collar` (either side of its chest) back to the ends of its
- * singletree (`tree`: `back` behind its middle, `y` over the ground, `half` its half width - the bake's frame, before the
- * lift); the REINS from the driver's hands to its `bit`. The Small Cart's one horse pulls from its shafts' roots
- * (`cartTrace`, the bake's frame: either side of the body's front at the shafts' line). The neck yoke rides the pole's
- * tip `poleTip` past the hitch at `yokeY`.
- */
-export const TEAM = Object.freeze({
-  side: 0.65,
-  collar: Object.freeze([0.24, 1.35, 0.75]),
-  bit: Object.freeze([0, 1.7, 1.3]),
-  tree: Object.freeze({ back: 1.55, y: 0.92, half: 0.3 }),
-  cartTrace: Object.freeze([0.57, 0.62, 2.2]),
-  poleTip: 0.5, yokeY: 1.15,
-});
 /** WAGONS3: where each horse of a kind's team stands across its hitch - its x in the wagon's frame (the pole's line):
  *  the Small Cart's one on it, a pair either side. */
 export const teamSidesOf = (kind) => (WAGON_KINDS[kind]?.horses === 2 ? [-TEAM.side, TEAM.side] : [0]);

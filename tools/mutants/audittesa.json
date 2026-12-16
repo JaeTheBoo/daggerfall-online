@@ -56,8 +56,8 @@
   {
     "name": "AUDIT-TESA-A6-1-marker-unshifted",
     "file": "src/world/tamrielCapitals.js",
-    "old": "XPos: Math.round(x / 0.025), YPos: h ? -Math.round(h / 0.025) : 0, ZPos: Math.round(z / 0.025) - RMB_UNITS,",
-    "new": "XPos: Math.round(x / 0.025), YPos: h ? -Math.round(h / 0.025) : 0, ZPos: Math.round(z / 0.025),",
+    "old": "Position: 0, ...blockMetresToRecord(x, z), YPos: h ?",
+    "new": "Position: 0, ...blockMetresToRecord(x, z), ZPos: Math.round(z / GLOBAL_SCALE), YPos: h ?",
     "tests": [
       "test/audit_tesa.test.js"
     ]

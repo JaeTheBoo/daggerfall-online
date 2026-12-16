@@ -77,7 +77,9 @@ export const FRAME_ROLES = {
     '.pack-win',
     '.loot-win',
     '.px-about',
+    '.px-footmorelist', // the foot's More list: the plaques' own frame (footMore.js)
     '.px-profile',
+    '.px-update', // the Update button: the profile mark's plaque frame
     '.hmbox',
     '.px-support', // SUPPORT1: the door's asks - the About plaque's and the profile mark's carved frame
     // PLUS8: the journey's bar (ui/enhanced/enhancedTravelControl.js) - carved stone, brass fittings, the theme's ground

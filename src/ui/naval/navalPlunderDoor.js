@@ -168,8 +168,6 @@ export const createNavalYardOverlay = (deps) => openNavalWindow(YARD, deps);
  *  (scenes/seaBountyHost.js). */
 export const repaintNavalYard = () => { YARD.open?.repaint?.(); };
 
-/** ETHER-CHART: is the chart of the Eltheric Ocean up. */
-export const etherChartOpen = () => isOpen(ETHER_CHART);
 /** ETHER-CHART: shut it, if it is up - and say whether it was. */
 export const closeEtherChart = () => shut(ETHER_CHART);
 /** ETHER-CHART: the chart (ui/etherChartWindow.js), as an overlay for the host's slot; `deps` as that window's, plus
@@ -184,18 +182,10 @@ export const closeShipyard = () => shut(SHIPYARD);
  *  `onClose(reason)`. */
 export const createShipyardOverlay = (deps) => openNavalWindow(SHIPYARD, deps);
 
-/** CAPTAIN-TREE: are the captain's stars up. */
-export const captainStarsOpen = () => isOpen(CAPTAIN_STARS);
-/** CAPTAIN-TREE: shut them, if they are up - and say whether they were. */
-export const closeCaptainStars = () => shut(CAPTAIN_STARS);
 /** CAPTAIN-TREE: the captain's stars (ui/captainTreeWindow.js), as an overlay for the host's slot; `deps` as that window's
  *  (`ledger`, `changed`), plus `onClose(reason)`. */
 export const createCaptainStarsOverlay = (deps) => openNavalWindow(CAPTAIN_STARS, deps);
 
-/** DECK-PROPS: is the plan of her deck up. */
-export const deckPlanOpen = () => isOpen(DECK_PLAN);
-/** DECK-PROPS: shut it, if it is up - and say whether it was. */
-export const closeDeckPlan = () => shut(DECK_PLAN);
 /** DECK-PROPS: the plan of her deck (ui/deckPlanWindow.js), as an overlay for the host's slot; `deps` as that window's,
  *  plus `onClose(reason)`. */
 export const createDeckPlanOverlay = (deps) => openNavalWindow(DECK_PLAN, deps);

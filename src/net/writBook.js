@@ -34,8 +34,6 @@ const WAIT = Object.freeze(['no-session', 'auth']);
 export const WRIT_MOVED = Object.freeze(['writ-gone', 'writ-short', 'writ-moved', 'no-writ']);
 /** AUDIT 31 B5: the acts that move this account's Marks - the market's reads begun before one are overtaken by it. */
 const MOVES_MARKS = Object.freeze(['supply', 'commission', 'cancel', 'decline', 'fulfil']);
-/** What the Work tab says while a kept fill waits for its answer. */
-export const WRIT_KEPT_TEXT = 'The counting-house has your piece and will settle the commission when it answers.';
 
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 /** A request id: `w` and fifteen of [a-z0-9] (WRIT_RID_RE's shape). */

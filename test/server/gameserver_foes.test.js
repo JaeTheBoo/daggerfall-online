@@ -215,7 +215,7 @@ async function joined(foes, t, opts = {}) {
   const { privateKey, publicKey } = await keys();
   const gs = await createGameServer({ port: 0, publicKey, placeOf: () => dungeonLevel(files, CEMETERY), log: () => {}, foes, ...opts });
   t.after(() => gs.close());
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   // A busy machine can open the socket before an await returns, so every listener goes on
   // before the next await, and a close before the welcome fails the test instead of hanging it.
   const ws = new WebSocket(`ws://localhost:${gs.port}/play`);

@@ -54,8 +54,6 @@ import {
 } from './egFragLaw.js';
 import { EG_CLIMB_MPS, EG_GRIP_S, EG_CLIMB_HANG_M, EG_CLIMB_LEDGE_MIN_M } from './egRouteProof.js';
 
-/** The room record's version (a change to a room's law is a spec law - net/eliteGates/egLaw.js EG_SPEC). */
-export const EG_ROOM_V = 1;
 /** THE ARCHETYPES (section 3) and the ways that turn and climb between them. */
 export const EG_ROOMS = Object.freeze(['stair', 'tower', 'gallery', 'cloister', 'broken', 'undercroft', 'crossing']);
 export const EG_ROOM_WAYS = Object.freeze(['corridor', 'switchback', 'scarp']);

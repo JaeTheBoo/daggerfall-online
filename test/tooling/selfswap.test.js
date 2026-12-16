@@ -6,18 +6,9 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { assetCheck, swapPlan, swapScript, swapStarterVbs, shq, cmdq } = require('../../app/lib/selfSwap.cjs');
+const { swapPlan, swapScript, swapStarterVbs, shq, cmdq } = require('../../app/lib/selfSwap.cjs');
 const yes = () => true;
 const no = () => false;
-
-test('UPDATE-SWAP: the release\'s own size and sha256 are what a download is held to', () => {
-  const sha = 'a'.repeat(64);
-  assert.deepEqual(assetCheck({ size: 10, digest: `sha256:${sha}` }), { size: 10, sha256: sha });
-  assert.deepEqual(assetCheck({ size: 10 }), { size: 10, sha256: null }, 'a release from before GitHub listed digests: the size alone');
-  assert.equal(assetCheck({ size: 0 }), null);
-  assert.equal(assetCheck(null), null);
-  assert.deepEqual(assetCheck({ size: 10, digest: 'md5:abc' }), { size: 10, sha256: null });
-});
 
 test('UPDATE-SWAP: who swaps - the portable exe and a Mac app in a folder it can write; never the disk image, a translocated copy, or a folder it cannot', () => {
   const portable = swapPlan({ platform: 'win32', packaged: true, portableFile: 'C:\\Games\\Daggerfall-Online-win-x64-portable.exe', execPath: 'C:\\x\\a.exe', file: 'Daggerfall-Online-win-x64-portable.exe', writable: yes });
@@ -56,13 +47,18 @@ test('UPDATE-SWAP: the scripts wait for the app to end, keep the old copy until 
 test('UPDATE-SWAP: the wiring - a notice starts the swap, the game is told it can restart, and the script starts only once the quit is sure', () => {
   const main = readFileSync(new URL('../../app/main.cjs', import.meta.url), 'utf8');
   const notice = main.slice(main.indexOf('async function noticeCheck()'), main.indexOf('/** AUDIT INSTALL L2-6'));
-  assert.match(notice, /startSwap\(version, latest\);/);
+  // the download is held to the size and sha256 the release's signed statement lists, never to what the host says
+  assert.match(notice, /if \(!statement\) return null;[\s\S]*startSwap\(version, latest, statement\);/, 'a release whose statement fails is never swapped in');
+  const swap = main.slice(main.indexOf('function startSwap('), main.indexOf('/** AUDIT INSTALL L2-6'));
+  assert.match(swap, /const signed = latest\.assetName \? statement\.files\.get\(latest\.assetName\) : null;\s*if \(!plan\.kind \|\| !signed \|\| !latest\.download\) return;/,
+    'a file the statement does not list is never downloaded');
+  assert.match(swap, /await downloadChecked\(latest\.download, plan\.kind === 'portable' \? plan\.staged : dest, signed\);/);
   assert.match(main, /if \(swapping\(r\.version\)\) return;/, 'no download-it line while the copy updates itself');
   assert.match(main, /updateReady = \{ version, told: false, swap: plan \};\s*updateReady\.told = tellGame\(\{ version, manual: false \}\);/);
   assert.match(main, /if \(updateReady\?\.swap\) \{ restartingForUpdate = true; quitForSwap\(\); return; \}/, 'the update screen\'s end');
   assert.match(main, /app\.on\('will-quit', \(\) => \{\s*const plan = updateReady\?\.swap;/, 'at will-quit: a quit called off swaps nothing');
   assert.match(main, /if \(size !== check\.size\) throw/);
-  assert.match(main, /if \(check\.sha256 && hash\.digest\('hex'\) !== check\.sha256\) throw/);
+  assert.match(main, /if \(hash\.digest\('hex'\) !== check\.sha256\) throw/, 'the sha256 is always checked: every signed file lists one');
 });
 
 test('UPDATE-SWAP-HIDDEN: the Windows script starts in one hidden console, and its starter deletes itself', () => {

@@ -92,6 +92,12 @@ export function createHomeFeed(options) {
     }
     // a mate's kill the seat stood in the fight of, for the bounty and the mark it holds (seatEvents.js killBeside)
     else if (ev.k === 'beside') Object.assign(rec, { t: ev.t, l: ev.l, ...(ev.hm === 1 ? { hm: 1 } : {}) });
+    // a crime the seat's room saw, and whether a watchman fell to it (seatCrimes.js)
+    else if (ev.k === 'crime') Object.assign(rec, { c: ev.c, ...(ev.w === 1 ? { w: 1 } : {}) });
+    // the pieces the home lays (servedPieceLaw.js): a soul the trap took, a Create Item's piece, an Identify's pass
+    else if (ev.k === 'soul') Object.assign(rec, { t: ev.t, ok: ev.ok });
+    else if (ev.k === 'conj') Object.assign(rec, { x: ev.x, r: ev.r });
+    else if (ev.k === 'idfy') Object.assign(rec, { u: [...ev.u], y: [...ev.y] });
     return rec;
   };
   /** @type {import('./laneFeed.js').LaneSpec} */

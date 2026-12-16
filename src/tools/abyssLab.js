@@ -388,8 +388,6 @@ canvas.addEventListener('pointerup', () => { drag = null; });
 
 let last = performance.now();
 window.__frame = 0;
-/** The lab's parts, for a probe's questions. */
-window.__labParts = { renderer, sky, riftPass, halo, hollowEnd, wayBack, hang };
 window.__lab = {
   view: (name) => { viewSel.value = name; setView(name); },
   eye: (x, y, z, yawDeg, pitchDeg) => { cam.pos = [x, y, z]; cam.yaw = yawDeg * Math.PI / 180; cam.pitch = pitchDeg * Math.PI / 180; },

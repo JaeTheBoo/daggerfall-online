@@ -1,0 +1,56 @@
+[
+  {
+    "name": "RAISE-six-hours-online",
+    "file": "src/systems/advancement.js",
+    "old": "export const raiseGateHolds = (entity) => entity?._online !== true;",
+    "new": "export const raiseGateHolds = () => true;",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js",
+      "test/systems/skillsready_online.test.js",
+      "test/systems/mac_online_level.test.js"
+    ],
+    "why": "online a raise would wait six game hours again"
+  },
+  {
+    "name": "RAISE-no-gate-offline",
+    "file": "src/systems/advancement.js",
+    "old": "export const raiseGateHolds = (entity) => entity?._online !== true;",
+    "new": "export const raiseGateHolds = () => false;",
+    "tests": [
+      "test/systems/fb1019b_audit.test.js",
+      "test/systems/skillsready_online.test.js"
+    ],
+    "why": "offline a rest of an hour would raise skills, against DFU's six"
+  },
+  {
+    "name": "RAISE-held-by-training",
+    "file": "src/net/realm/heldClock.js",
+    "old": "export const HELD_GATES = Object.freeze({ train: 'train', lesson: 'train' });",
+    "new": "export const HELD_GATES = Object.freeze({ raise: 'train', train: 'train', lesson: 'train' });",
+    "tests": [
+      "test/net/heldclock.test.js"
+    ],
+    "why": "a raise would wait on training's gate"
+  },
+  {
+    "name": "RAISE-page-waits-on-training",
+    "file": "src/systems/realmActs.js",
+    "old": "const raiseRefusal = (/** @type {any} */ entity) => (!entity.chargenDone ? refusedText() : null);",
+    "new": "const raiseRefusal = (/** @type {any} */ entity) => (!entity.chargenDone || heldWaitMs('train') > 0 ? refusedText() : null);",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "the page would hold a raise back while training's wait runs"
+  },
+  {
+    "name": "RAISE-owed-uses-kept",
+    "file": "src/net/realm/heldClock.js",
+    "old": "  if (k === 'raise') return heldRaised(held);",
+    "new": "  if (k === 'raise') return held;",
+    "tests": [
+      "test/net/heldclock.test.js",
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a raise would pass the same owed uses at every raise after"
+  }
+]

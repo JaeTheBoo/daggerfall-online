@@ -54,24 +54,14 @@
     ]
   },
   {
-    "name": "BLACK-PEARL-MASTER-pearl-counted-alone",
-    "file": "src/net/masterLaw.js",
-    "old": "Object.freeze({ key: PEARL.key, n: 3, pursuit: 'sea', every: true }),",
-    "new": "Object.freeze({ key: PEARL.key, n: 3, pursuit: 'sea' }),",
+    "name": "STATION-ANY-own-spent-first",
+    "file": "src/net/bagLaw.js",
+    "old": "export const STATION_ORIGINS = Object.freeze([LOOSE_ORIGIN, 'gold', 'bought', 'own']);",
+    "new": "export const STATION_ORIGINS = Object.freeze(['own', 'bought', 'gold', LOOSE_ORIGIN]);",
     "tests": [
-      "test/net/masterart_law.test.js",
       "test/net/masterart_service.test.js",
-      "test/ui/professions/masterart_ui.test.js"
-    ]
-  },
-  {
-    "name": "BLACK-PEARL-MASTER-own-spent-first",
-    "file": "src/net/masterLaw.js",
-    "old": "export const MASTER_EVERY_ORIGIN = Object.freeze(['gold', LOOSE_ORIGIN, 'bought', 'own']);",
-    "new": "export const MASTER_EVERY_ORIGIN = Object.freeze(['own', 'bought', LOOSE_ORIGIN, 'gold']);",
-    "tests": [
-      "test/net/masterart_law.test.js",
-      "test/net/masterart_service.test.js"
+      "test/net/fb1020h_essence.test.js",
+      "test/net/goldmarket_service.test.js"
     ]
   },
   {
@@ -93,64 +83,19 @@
     ]
   },
   {
-    "name": "BLACK-PEARL-MASTER-the-rings-own-pearl-of-golds",
-    "file": "server-account/src/masterWork.js",
-    "old": "if (s.every) return `${everySql(k)} >= ${n} + ${c} AND ${workableSql('?1', '?2', k)} >= ${n}`;",
-    "new": "if (s.every) return `${everySql(k)} >= ${n} + ${c}`;",
-    "tests": [
-      "test/net/masterart_service.test.js"
-    ]
-  },
-  {
-    "name": "BLACK-PEARL-MASTER-every-spent-as-counted",
-    "file": "server-account/src/masterWork.js",
-    "old": "return s.every ? spendOrigins(db, { ...spend, order: MASTER_EVERY_ORIGIN }) : spendStatements(db, spend);",
-    "new": "return spendStatements(db, spend);",
-    "tests": [
-      "test/net/masterart_service.test.js"
-    ]
-  },
-  {
-    "name": "BLACK-PEARL-MASTER-gold-refusal-said-short",
-    "file": "server-account/src/masterWork.js",
-    "old": "if (workHeld(st) < s.in) return { error: 'stores-gold', material: s.key };",
-    "new": "if (workHeld(st) < s.in) return { error: 'stores-short', material: s.key };",
-    "tests": [
-      "test/net/masterart_service.test.js"
-    ]
-  },
-  {
-    "name": "BLACK-PEARL-MASTER-book-stores-gold-unread",
+    "name": "STATION-ANY-book-stores-gold-unread",
     "file": "src/net/profBook.js",
-    "old": "this.storesWorkable(k) + (gold === true ? this.store(k).gold | 0 : 0)",
-    "new": "this.storesWorkable(k)",
+    "old": "storesWorkable(material) { const s = this.store(material); return s.own + s.bought + (s.gold | 0) + (s[LOOSE_ORIGIN] | 0); },",
+    "new": "storesWorkable(material) { const s = this.store(material); return s.own + s.bought + (s[LOOSE_ORIGIN] | 0); },",
     "tests": [
       "test/net/masterart_service.test.js"
     ]
   },
   {
-    "name": "BLACK-PEARL-MASTER-box-pearl-counted-alone",
+    "name": "MASTER-ANY-box-catalyst-counted-alone",
     "file": "src/ui/professions/masterBox.js",
-    "old": "const any = c.every === true && workable !== null;",
-    "new": "const any = false;",
-    "tests": [
-      "test/ui/professions/masterart_ui.test.js"
-    ]
-  },
-  {
-    "name": "BLACK-PEARL-MASTER-box-stores-gold-unread",
-    "file": "src/ui/professions/masterBox.js",
-    "old": "  Math.max(0, (typeof book?.store === 'function' ? book.store(k)?.gold : 0) | 0);",
-    "new": "  0;",
-    "tests": [
-      "test/ui/professions/masterart_ui.test.js"
-    ]
-  },
-  {
-    "name": "BLACK-PEARL-MASTER-box-golds-share-unlifted",
-    "file": "src/ui/professions/masterBox.js",
-    "old": "n + (c.every === true ? Math.max(0, c.n - goldOf(book, k)) : c.n)",
-    "new": "n + c.n",
+    "old": "  const needs = masterNeeds((k) => workOf(book, k), { goods: share });",
+    "new": "  const needs = masterNeeds((k) => (typeof book?.held === 'function' ? book.held(k) : 0), { goods: share });",
     "tests": [
       "test/ui/professions/masterart_ui.test.js"
     ]

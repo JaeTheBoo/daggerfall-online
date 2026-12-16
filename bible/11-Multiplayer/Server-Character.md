@@ -45,10 +45,13 @@ minute and tells the page. The character's clock has no ceiling yet, so journeys
 move it on the page's word. The page moves a told clock only forward, and a told world minute is the lowest its next
 saves stamp (`src/systems/serverFields.js`).
 
+The page did not live the minutes a told clock moves, so their magic rounds run shielded, as a fast travel's do
+(`syntheticTimeIncrease`). Effects still age over them, but the sun and holy ground burn nothing in them.
+
 **The held clock.** `held` is an `act` field that only the home writes (`src/net/realm/heldClock.js`). It counts
 game minutes the server vouches for: 12 for each real minute the home holds the character on a live socket, and
 during the 30 seconds it waits after a socket drops. Each night the home takes adds 480. Its marks say where the last
-night, raise and training read it, and `ts` counts the sessions it judged. A checkout that finds none starts
+night and training read it, and `ts` counts the sessions it judged. A checkout that finds none starts
 one at 0, the home's commits carry it to the next checkout, and the boot leaves it. A newborn carries none. The home
 keeps its own against any the page sends, and tells the page.
 
@@ -63,7 +66,7 @@ night too, and the home cannot tell it from a whole one, so it adds 480 as well.
 stamp and tells the page, and takes the page's at a later checkpoint once the wait is over.
 
 **The held waits.** With `ready` and each `ckd` and `did` the home tells `w`: the real seconds of live play before the
-held clock opens a night, a raise or training. A wait left out is open, and a socket that has not said hello hears
+held clock opens a night or training. A wait left out is open, and a socket that has not said hello hears
 none. The page counts them down between answers (`src/systems/heldWaits.js`). It sleeps a night only when one is due
 and the night's wait is over, and a told `restNightAt` that would open a night again is not set
 (`06-Systems/Rest-Arc.md`).
@@ -94,7 +97,8 @@ Jumping, Stealth, Swimming, Climbing and Running (`SERVER_SKILL_SLOTS`) are the 
 are the page's. A checkpoint keeps the home's value, uses and progress of a server slot. Their uses move only by the
 game server's events, an act, or the page's practice taken within its pace. `lastSkillCheckTime` and
 `timeOfLastSkillTraining` are `act` fields, which the raise and a session write. `practice`, the page's count of each
-motion skill, and `lessons`, the quest lessons it owes, are the page's (`CLIENT_FIELDS`). So is `minMetalToHit`, since
+skill's uses while it plays through its home, and `lessons`, the quest lessons it owes, are the page's
+(`CLIENT_FIELDS`). So is `minMetalToHit`, since
 the game server takes the metal a blow needs from the record's curse (`curseMetal`). `PAGE_FIELDS` holds 58.
 
 **Every slot the server's.** Under `ownMode` `skills:server` all 35 slots are the server's (`holdAllSkills`,
@@ -104,6 +108,16 @@ weighed them. A checkpoint keeps the home's value, uses and progress of each slo
 stands, and a level is owed only on the server's skills (`heldSum` reads the save the home holds). Each answer says it
 (`ss`: the ready, each `ckd` and `did`). The page then tallies no skill it does not practise for its home
 (`serverCounts`): it shows what the home tells it.
+
+**The page's own skills, measured.** Under `ownMode` `skills:measure` the home measures the thirty page skills
+against paces of their own at each checkpoint (`src/net/realm/skillPace.js`, `server/src/homeSkillPace.js`). It
+keeps the page's word and logs a `skills:` line: each skill whose practice rose, the held seconds since the last
+checkpoint, and what a pace would hold back. Thirteen skills have a pace. A weapon skill, Archery and Critical
+Strike take a pair's swing floor each, 0.36 s (`SWING_PAIR_FLOOR_S`). A school takes a third of a cast's
+0.35 s, since a spell holds three effects. Each lane has room for the held time since the last checkpoint and a bank
+of 16 uses (`HOME_SWING_BANK`). A pupil goes at its factor. The other seventeen have no timer in play: a talk window
+opened again, a trade confirmed, a foe met, a bandage used. Their counts are only logged. The held clock keeps the
+record (`sp`).
 
 **The acts the home judges.** Under `skills:server` the home gives the uses of acts it judges itself
 (`server/src/homeSkills.js`). A night it takes on the held clock earns Medical once for each of its eight hours, as
@@ -217,28 +231,25 @@ as outside served rooms. Stealth there is the server's alone: a foe the page run
 as a `sneak` frame (`Server-Combat.md`). The climb is not served, so its claims go on. A seat puts no claim off.
 
 **The raise, a session and a lesson are acts** (`src/systems/skillActs.js`). `raise` runs DFU's pass (`raiseSkills`)
-on the save's own clock. It is refused within six hours of the last check, before creation's end and under the virtue
-rules, and it never spends a level. `train { g, k, f, x }` asks hall `g` for skill `k` at band `f`. It is refused for a skill the
+on the save's own clock, with no wait: DFU's six hours since the last check hold offline only (`advancement.js`
+`raiseGateHolds`). It is refused before creation's end and under the virtue rules, and never spends a level. `train { g, k, f, x }` asks hall `g` for skill `k` at band `f`. It is refused for a skill the
 hall does not teach, a guild's hall for a stranger, a skill past training's cap, within twelve hours, and in a
 building that is not the hall's (A paid session). `lesson { k }` is
 a quest's lesson: a session's uses with no hall and no cap. Each waits for the page's checkpoint to land (`landed`),
 and the page writes the answer before it shows anything (`SET_FIRST`).
 
-**The held gates.** Before the judge, the home asks the held clock. A raise needs more than 360 held minutes since the
-last raise. A session and a lesson share training's gate, 720 minutes since the last. A kept raise stamps its mark. A
-kept session or lesson stamps training's, adds 180 minutes for its three hours, and counts one more session (`ts`). A
-gate that is shut answers `soon`, with the waits. A kept journey moves the raise's and training's marks on by its
-minutes, so the gates count live time and nights alone. A session's and a lesson's roll is seeded by the home: an HMAC of the
+**The held gates.** Before the judge, the home asks the held clock. A session and a lesson share training's gate, 720
+minutes since the last. A raise has no gate. A kept session or lesson stamps training's mark, adds 180 minutes for its
+three hours, and counts one more session (`ts`). A gate that is shut answers `soon`, with the waits. A kept journey
+moves training's mark on by its minutes, so the gate counts live time and nights alone. A session's and a lesson's roll is seeded by the home: an HMAC of the
 act, the character and `ts` under the vault's key (`server/src/homeActs.js` `seededArgs`), written over any seed the
 page sends. So waiting, moving a clock or practising rolls nothing again.
 
 **A loiter.** A page tells the home the whole hours a loiter passed (`loiter { h }`, `server/src/homeLoiter.js`),
-one to twelve. They pass on the held clock (`heldLoitered`), so the raise's gate and training's count them, as
-DFU's clock does; the night's wait is live time, which no loiter moves. A loiter takes real seconds to play, so one told sooner after the
+one to twelve. They pass on the held clock (`heldLoitered`), so training's gate counts them, as DFU's clock does; the night's wait is live time, which no loiter moves. A loiter takes real seconds to play, so one told sooner after the
 last than its hours could have run answers `soon` and moves nothing (`loiterHeldOpen`). The answer tells the
-waits anew. The page shows Skills ready while a rest would raise them: the home's raise wait is over, or a night is
-open, since a night moves the held clock eight hours past it (`src/systems/restRaise.js`). The Stats page's line reads
-the same answer, and a raise the wait holds says how long is left (`raiseAct.js`).
+waits anew. Online the page shows Skills ready whenever a skill has earned its rise, and the Stats page's line says
+the same (`src/systems/advancement.js` `countReadyToImprove`).
 
 **A paid session** is a money act. The judge prices it as the hall's window does: DFU's 100 a level for a member and
 400 for a stranger, times the chapter's band, or Refined Training's cost when the room's rules hold it. `x` asks the
@@ -248,10 +259,9 @@ faction, or a temple for a divine. Where the game's files name the building's ty
 a temple takes the page's word for its hall (Departures). The band must be the chapter sheet's (`Chapters-Arc.md`). The gold comes from the
 save, coin first, as the home's change.
 
-**An owed raise.** A raise the held gate shuts keeps the uses each skill held then (`held.ro`). The next raise kept
-first runs a pass on those uses, or fewer where a skill holds fewer now, then its own pass on the uses since
-(`skillActs.js` `owedPass`). So a point a rest or a journey made is not lost to the wait. The home writes `ro` over
-any the page sends (`homeActs.js` `actArgs`).
+**Owed uses.** A held clock may hold uses a raise still owes (`held.ro`). The next raise kept first runs a pass on
+those uses, or fewer where a skill holds fewer now, then its own pass on the uses since (`skillActs.js` `owedPass`),
+and the clock lets them go (`heldRaised`). The home writes `ro` over any the page sends (`homeActs.js` `actArgs`).
 
 **On the page.** A rest's end or a journey's arrival asks the raise (`src/systems/raiseAct.js`). The page shows what
 the answer moved in the pass's order: each raise, a milestone past 100 or a primary's mastery on 100, then the
@@ -425,6 +435,12 @@ keeps a price or a mark of its own. A spell no shop sells stands only as the liv
 dropped, and so are a made one no maker could make and an index no record answers. A made number may be 0 here, as
 in the mod's Knock. The boot keeps 1,024 spells at most.
 
+**A made spell's index on the boot.** The hotbar and the readied spell name a spell by its index, so each made spell
+keeps an index no other entry holds (`ownMadeIndices`). A made spell numbered in a ready-made band, or under an index
+that a stock spell, a known spell or an earlier made spell holds, takes the next made index (`nextMadeIndex`). The
+first made spell under an index keeps it. The boot's `lastMadeIndex` goes down to the lowest index given, so the maker
+never gives it again. The seat's book (`heldBook`) numbers them the same way.
+
 **The judge's records.** Each judge thread reads SPELLS.STD and the mods' spells off the game's files once
 (`judgeSetup`), where the rules read them, as a page's loader does. A thread without them answers a spell act 503
 `files`, and its boot leaves the book out. A shop reads the calendar at the sky's law for the server's clock
@@ -565,11 +581,15 @@ pixel (`actPlace.js` `actStreetPlaceOf`). A pixel outside the seated cell is ans
 **What the judge reads of a building** (`game-server/src/judgePlaces.js` `buildingOf`). A building in a town laid
 out from its classic blocks gives its type from its block, and the Order of the Raven's block is a guild hall. Its
 guild and quality are the town's draw (`talkTopics.js` `mergeNamedBuildings`), so they stay unread (`null`). A
-building in a town pack's layout gives the type of its block under the packs its key's tag names, and a building of a
-town the port made past the Bay (a capital, an Arena place, a country place) gives its made town's type
-(`game-server/src/judgeLaidPlaces.js`). Both are the game server's own room's type. A capital and an Arena place are
-found by the pixel their id names. A building the reader cannot read gives no type, and a rule reads that as its own
-rule says: the bank refuses it, most others take the page's word.
+building the reader cannot read gives no type, and a rule reads that as its own rule says: the bank refuses it, most
+others take the page's word.
+
+**A building a town pack lays out, or past the Bay** (`game-server/src/judgeLaidPlaces.js`). A building in a town
+pack's layout gives the type of its block under the packs its key's tag names. A building of a town the port made past
+the Bay (a capital, an Arena place, a country place) gives its made town's type, and a capital and an Arena place are
+found by the pixel their id names. Both are the game server's own room's type. Each is read with its packs set up for
+that read alone, so a thread types a building the same whatever it read before. A wrong type there would stock a shop
+as no shop: every shelf empty.
 
 **A journey** (`src/systems/travel/journeyAct.js`, `06-Systems/Travel-Options.md`) takes any seat: a place room, or the
 world cell the relay told. The judge prices it from that seat, never the page's pixel. Each thread reads the places and
@@ -719,10 +739,11 @@ before a save fill twice.
 may mend is the ring's, to whole. The tick runs through rests, so it is not paced.
 
 **The Wagon Yard's mend** (`src/systems/wagon/wagonMendAct.js`, `wagonMend`). Where the home holds the purse (claims
-`on` or `log`), the yard's wright is a money act asked in a town. `u` names a wagon in the held pack that is short of
-whole, and `g` is the price. The judge refuses a price under the wright's own for that wagon at the yard (`mendPrice`),
-which reads the wagon alone. It takes the price from the held gold, and the home writes the wagon in `rp` at its whole,
-as a counter's repair. The page mends the wagon as the act's half (`src/systems/wagon/yardMend.js`).
+`on` or `log`), the yard's wright is a money act with a `street` seat: a yard stands in a town's street, which the
+world seats in the road's cell. A dungeon is refused. `u` names a wagon in the held pack that is short of whole, and
+`g` is the price. The judge refuses a price under the wright's own for that wagon at the yard (`mendPrice`), which
+reads the wagon alone. It takes the price from the held gold, and the home writes the wagon in `rp` at its whole, as a
+counter's repair. The page mends the wagon as the act's half (`src/systems/wagon/yardMend.js`).
 
 **The page** (`src/systems/serviceAsk.js`, `src/scenes/summonAsk.js`). Online the summoning, donation and tavern
 windows ask the act and pay nothing themselves. The window says "Asking the realm..." and then the realm's answer.
@@ -759,9 +780,10 @@ ahead.
 rule and answers what moved as `pc`: the single pieces gone (`x`), the ones changed (`b`, whole), the ones made (`n`),
 and each stacking kind's count moved in a list (`s`, with the record that rose). The home lays it on the save it holds
 at once (`server/src/homeCrafts.js` `craftOnSave`). Each new piece goes in under an id the home mints, and a made
-piece must pass the item law. The home lets go of any arrival or change it recorded for those pieces before. A piece
-or a count the answer names that the save no longer holds lays nothing, and the act answers `again`. The `did`
-carries `pc` as laid, and the page lays the same answer. So the next frame and checkpoint find the result held.
+piece must pass the item law. A rise never joins a worn piece. The home lets go of any arrival or change it recorded
+for those pieces before. A piece or a count the answer names that the save no longer holds lays nothing, and the act
+answers `again`. The `did` carries `pc` as laid, and the page lays the same answer. So the next frame and checkpoint
+find the result held.
 
 **A piece with no id.** With `claims` off the home gives single pieces no id, so no act can name them. The page then
 works a craft on such a piece itself, as offline (`src/systems/homeClaims.js` `homeNamesPieces`): the Reforge's
@@ -834,6 +856,27 @@ object. The kind may also be `boot`, the home's own ask at a checkout.
 | 503 `files` | A spell act, on a thread that read no spell records. |
 | 503 `busy` | 64 acts wait already, the act waited 4 seconds unrun, or the judge is closing. |
 
+**A pixel's ground.** The account service asks the same door `{ k: 'ground', px, py }`, with no save
+(`src/net/realm/groundLaw.js`), at each harvest of a node on a map pixel. The judge answers
+`{ ok: true, climate, region, jungle }` from its maps, composed as the page composes them, and the continent's jungle
+zones (`game-server/src/groundJudge.js`). `region` is null at sea. A thread without the game's files, or without the
+continent for a pixel past the Bay, answers `{ ok: false, why: 'files' }`. The service reaches the judge through its
+own `JUDGE` binding (`ACCOUNT_JUDGE_URL`).
+
+**A dungeon's ground.** The service asks `{ k: 'dungeonground', id }`, with no save, at a dungeon vein's harvest and
+for the dungeon a page stands in. The id is the one the professions key a dungeon by (`src/systems/discovery.js`
+`discoveryKeyOf`): a Bay location's map pixel, else the whole id of a place past the Bay. The judge answers
+`{ ok: true, climate, region }` for that place's pixel (`game-server/src/judgePlaces.js` `dungeonGround`). An id that
+names no place answers `{ ok: false, why: 'unknown' }`. A thread without the game's files, or without the continent for
+an id past the Bay, answers `{ ok: false, why: 'files' }`.
+
+**A region's land and the day's Motherlodes.** The service asks the same door `{ k: 'land', region }` and
+`{ k: 'lodes', day }`, with no save (`src/net/realm/landLaw.js`). The judge reads the continent's maps once a thread,
+every eighth pixel each way, by region and climate (`game-server/src/landJudge.js`). `land` answers
+`{ ok: true, climates }`, the climates the region stands on, for its Court writs. `lodes` answers `{ ok: true, sites }`,
+the day's three Motherlode sites on mountains and deserts, picked by `src/net/motherlodeLaw.js` `motherlodeSites`. A
+thread that has not installed the continent answers `{ ok: false, why: 'files' }`.
+
 **How it judges** (`actVerdict.js`). The save is restored onto a fresh sheet, as a seat's record is
 (`character.js` `restoredSheet`): an online character, as its page is, with its own powers counted. The rule runs on
 the sheet, and the sheet is saved again. An act answers its own fields alone, and a boot every server field. The
@@ -897,6 +940,10 @@ uses its referees counted, and the pupil state it verified.
 | `kill { t, l, hm, tg }` | at once | a foe the seat is credited with: its kind and its level, `hm` 1 for a hunter's mark, and `tg` the gold its worn Tributes pay (Spoils) |
 | `death` | at once | the seat's count calls its death, or under `GS_RISE=refuse` calls a refused rise dead again, under `GS_VITALS=enforce` only (A death's toll) |
 | `raised` | at once | a dead count rises by a Resurrect the server heard, under `GS_VITALS=enforce` only |
+| `crime { c, w }` | at once | a crime the room saw the seat do, and `w` 1 when a watchman fell to it (`game-server/src/seatCrimes.js`) |
+| `soul { t, ok }` | at once | a foe the seat's trap held fell: its kind, and `ok` 1 when the roll took the soul |
+| `conj { x, r }` | when the seat's picker names a piece | a Create Item the server saw land: the row picked and the rounds it lasts |
+| `idfy { u, y }` | when the seat's Identify window takes a pass | the pieces staged and the ones the roll took |
 
 **One seat a character.** The main thread keeps one seat for each realm character, whatever room or worker holds it
 (`game-server/src/rooms.js` `CharacterSeats`). A hello for a character that holds a seat makes that seat leave at
@@ -956,8 +1003,9 @@ was refused stands on the stock sheet, so it holds its uses and no foe rolls its
 the value and mastery its uses were weighed at. Below 100 a pupil trains at the pupil's factor. Past 100 a mastered
 skill counts a challenging foe, the spam counter, or the ground the replayed body covered. A blow or a spell notes its
 foe where the page's roll does, at the tier the seat's own page copy of that foe teaches at
-(`game-server/src/seatChallenge.js`), scaled by the seat's standing as its page scales the copy. A blow's swing counts
-after the note, and a dodge before it. The carries live on the character's tally (`SeatTally`), never on its sheet,
+(`game-server/src/seatChallenge.js`), scaled by the seat's standing as its page scales the copy. That level is times
+the foe's strength (`src/systems/foeStrength.js`), read off the server's own build, which every copy reads alike. A
+blow's swing counts after the note, and a dodge before it. The carries live on the character's tally (`SeatTally`), never on its sheet,
 and run on the server's clock.
 
 **The carries between seats.** The game server's main thread keeps each character's carries (`game-server/src/pool.js`).
@@ -1078,22 +1126,21 @@ When a seat joins a room, the game server reads the character's record to stand 
 
 | Answer | Why |
 | --- | --- |
-| 200 `{ held: true, seq, rev, save }` | The home holds the character for the token's player. `seq` is the vault's sequence the save stands on, and `rev` names the save. `save` is left out when the read named that `rev`. |
+| 200 `{ held: true, seq, rev, save }` | The home holds the character for the sealed read's account. `seq` is the vault's sequence the save stands on, and `rev` names the save. `save` is left out when the read named that `rev`. |
 | 200 `{ held: false }` | No home holds it, an act is lent, or the character goes. The game server reads the account service's. |
 | 400, 413 `body` | Not a read, or past 16 KiB. |
-| 401 `token` | A read with no good seal, and a token that does not verify. |
-| 404 | Homes are off (`CHAR_HOME`). |
+| 401 `seal` | A read with no good seal. A player's token is no seal. |
+| 404 | Homes are off (`CHAR_HOME`), or the relay holds no `GS_PASS_KEY`. |
 | 503 `homes` | The home did not answer within 5 seconds. |
 
 **The proof.** The game server seals its read with an HMAC under `GS_PASS_KEY` (`src/net/gsRecLaw.js`): the
 character, its account, the seat's nonce and the time. A sealed read names its seat, at its time held to the relay's
-clock, and needs no token. One more than `GS_REC_STALE_MS` (a minute) from the relay's clock is no seal. Any other
-read has the player's token as its proof, as at the account service's `/v1/gs/seat`, and names no seat, so a page
-that knows a seat's nonce cannot name it. Either way the read reaches only its character's home. The read does not
-take the token. A home names its save by the first 16 bytes of its SHA-256, and hashes each save once.
+clock, and needs no token. One more than `GS_REC_STALE_MS` (a minute) from the relay's clock is no seal. The
+door answers no other read, so a page, or a token that leaks, reads no save there and names no seat. The read reaches
+only its character's home. A home names its save by the first 16 bytes of its SHA-256, and hashes each save once.
 
-**The game server's side** (`game-server/src/character.js` `createSeatSource`) seals its read when it holds
-`GS_PASS_KEY`. It waits `SEAT_HOME_WAIT_MS`, 1.5 seconds, for the home, then reads the account service's record. It keeps a record by the home's revision, so a save
+**The game server's side** (`game-server/src/character.js` `createSeatSource`) seals its read with `GS_PASS_KEY`.
+Without the key, or a seat's nonce and account, it asks only the account service. It waits `SEAT_HOME_WAIT_MS`, 1.5 seconds, for the home, then reads the account service's record. It keeps a record by the home's revision, so a save
 it holds is neither sent nor restored again. A seat in a player's house asks the service as well, for the pieces taken
 out of the house. An answer of the service at the same sequence keeps the home's save, which is the newer.
 
@@ -1210,6 +1257,19 @@ the vault files them in `claim_flags` in the same batch that moves the row, by a
 `off`. Under `log` it pays every claim whole and counts what each rule would have said, as `log-` and the rule's
 name. On the beta, the stack writes `CLAIMS` into the relay's file when its caller names a value, and a run that
 names none keeps what the file holds (`infra/realm/realm-stack.sh`).
+
+**A session's mode.** A page sets up its claims features once, at its boot, from the mode its `ready` tells
+(`src/scenes/realmHomeHost.js`). So the home judges each session by that mode and never harder
+(`src/net/realm/claimSession.js`). A boot's hello names no change applied (`ca`). It writes the mode into the held
+clock (`cm`), and the save carries it to the vault. A page booted under `off` is judged `off`. A page booted under
+`log` or `on` is judged `on` only while the setting is `on` too, and `log` otherwise. A session with no boot on
+record is judged as the setting says, but `log` where it says `on`.
+
+**When the setting moves.** A setting that moves from a page's boot, other than from `on` down to `log`, leaves the
+page 15 minutes under its boot's mode. Then the home ends the session with `reload` after its next kept checkpoint,
+so nothing is left unsent. A session that sends none in the next 11 minutes is ended at its next frame, and its
+reconnect is refused (`server/src/homeClaimSession.js`). Each end is logged as a `claims:` line. The page's reload
+is a boot, judged under the new mode.
 
 **A proof.** A claim, an arrival or a change of a piece's power may carry the server's proof of it, `pf`, of at
 most 2,048 characters (`src/net/realm/proofBook.js`). Its kind picks its prover (`server/src/homeProofs.js`
@@ -1355,9 +1415,9 @@ save.
 answer (`server/src/homeArrivals.js`): a bought piece, a body's piece the server granted, a quest's piece, one
 another character gave. So the record the game server reads holds it, and the moved pack asks the seat to read
 again. A single piece goes in under its id, as the home holds it; never the page's word on its power. A stack goes
-in up to the room the home gave its kind, and that room is given back. A piece goes in worn by nothing: what is
-worn is the game server's word (What is worn, below). The checkpoint that carries the piece finds it held and
-counts it once.
+in up to the room the home gave its kind, and that room is given back. It never joins a worn piece. A piece goes in
+worn by nothing: what is worn is the game server's word (What is worn, below). The checkpoint that carries the piece
+finds it held and counts it once.
 
 **The record laid is the server's** (`server/src/homeServedArrivals.js`). A door proves an arrival; the home then
 lays the server's own record of it. A place's stock answers each take's records (`ps`). A quest's minted piece keeps
@@ -1375,7 +1435,13 @@ A grant past them goes into the save at once; another record past them is let go
 the least the server stands behind: not known, at the record's wear or `LEAST_WEAR`. Under `log` the page's row is
 laid.
 
-Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
+Under `log` nothing is taken but what the item law refuses, and each rule that would have spoken is counted as
+`log-item-` and its name.
+
+**The item law judges new pieces** (`heldUnchanged`). An arrival the game could not make is refused (`law`) under
+`log` too. A page sends its held pieces again at a join. A single piece the home holds under that id, with nothing
+gained, is the home's own, so the law does not refuse it there. The checkpoint's law judges a held piece instead,
+holds the character, and staff may excuse the finding. A held piece that came back stronger is judged as new.
 
 **A piece taken back is told.** When the home's answer takes pieces back out of the lists, the player reads one HUD
 line (`src/systems/packRefusals.js`). It names the first piece, with its count for a stack, says how many more went,
@@ -1513,15 +1579,29 @@ page's index stands within its kind's most. A guild's shelf asks no membership y
 | `search` | what a search of a crate, a chest or a grave turns up, taken | each character's own | the search's period |
 | `treasure` | a tavern's or a guild hall's treasure pile, taken | each character's own | the day |
 | `camp` | a World of Daggerfall camp's pile, taken | each character's own | the day |
-| `rite` | the casket of a broken rite, taken | each character's own, wherever it stands | the day |
+| `rite` | the casket of a broken rite, taken | each character's own, wherever it stands | its breach |
+
+**When a list does not come.** A shelf opened before its list came is handed empty and fills when the list comes.
+The page asks again every `STOCK_AGAIN_MS` while the home refuses, or answers null for a list the stock could not
+roll, `STOCK_TRIES` times at most (`src/systems/stockLists.js`). When the asks end on a list the game holds, the
+console says why and the player reads one line a building (`realm.stock.away`). The next open asks again. The home
+logs a roll the stock did not answer, with why (`server/src/homeStock.js` `askStockWhy`), one line a minute at most
+for a character. The game server logs a list that stands nowhere, with the page's type and the files' (`ft`). It
+also logs a roll that failed on its thread and an ask turned away for its shape. A list that stands nowhere is kept
+empty all day, so its line comes once.
 
 **A scene's own container.** A treasure pile, a camp's pile and a rite's casket are rolled by the chain the page
 rolls them with (`src/systems/loot/pileRolls.js`, `riteChest.js`), at the stock's Luck. A treasure pile stands only
 at a marker the building's files hold, in a tavern or a hall of the Thieves Guild or the Dark Brotherhood. A camp
-is named by its marker's site (`stockLists.js` `campStockSource`), twice the matrix under a Bounty. A rite's
-casket is one a character a day, so a second circle that day hands the same, emptied casket. The page lays the
-server's list (`stockPile`) and rolls its own only where no server stocks. A camp's site and its Bounty, and a
+is named by its marker's site (`stockLists.js` `campStockSource`), twice the matrix under a Bounty. The page lays
+the server's list (`stockPile`) and rolls its own only where no server stocks. A camp's site and its Bounty, and a
 hall's guild, are the page's word, bounded by the kind's most.
+
+**A rite's casket.** A rite's casket is one a character a breach, the same wherever it is asked. The page names the
+breach by its gate number (`n`). The stock rolls a casket only while that breach's circle stands, or within a minute
+after (`game-server/src/stock.js` `riteChestAskable`). Each theatre's breach is its own, so two breaches on one day
+hand two caskets. The casket's pile waits, empty, for its list, and an empty list is a casket already opened
+(`src/scenes/riteHost.js` `chest`).
 
 **Coin off a list.** Gold taken off one of the server's lists is claimed by that list (`stock` with the list's
 name, `src/systems/stockOrigin.js`). The home asks the stock to give that many coins up there, as it asks for a
@@ -1565,11 +1645,12 @@ the page paid past it. The roll also names the region and a guild's hall (`rg`, 
 holiday that region keeps on the sky's day and halves a piece where the window halves it (`stock.js` `holidayAt`).
 
 **A restart told.** Before a deploy restarts anything it asks the relay's door `/v1/restart` with the seconds until
-the restart, under the vault's key, which only the box holds (`server/src/restartNotice.js`). The door hands the word
-to the hub's bus, which sends every named socket `{ t: 'restart', s }` and a line in the chat, through the shards as
-any line goes. The page's link hands the frame on (`src/net/restartSoon.js`), and the checkpoint clock asks one
-checkpoint at once and tells the player (`onlineCheckpointClock.js`). The deploy waits those seconds when anyone is
-on. A caller with no key, or with seconds out of the law's range, tells nobody.
+the restart and what restarts, under the vault's key, which only the box holds (`server/src/restartNotice.js`). The
+door hands the word to the hub's bus, which sends every named socket `{ t: 'restart', s, w }`, through the shards as
+any line goes. The page's link says the line in the chat (`src/net/restartSoon.js`), and the checkpoint clock asks one
+checkpoint at once (`onlineCheckpointClock.js`). The deploy waits those seconds when anyone is on, and tells the door
+once the restart is done (`Server-Update-Notice.md`). A caller with no key, or with a word out of the law, tells
+nobody.
 
 **Sheet music.** A foe the character struck down may drop a sheet (`src/systems/musicBox.js`). The home rolls it on
 each kill the game server tells it, at the game's own chance on its own dice, and picks the tune off the music box
@@ -1635,7 +1716,8 @@ run; a fall is never judged. A halo's socket is not watched: the cell whose cove
 (`stepCeilings`). The judge on the game server works them out (`PACE_KIND`, `game-server/src/character.js`
 `recordPace`): it restores the save the home holds, as a seat's record is restored, and runs the game's formulas on
 it. So the Speed attribute, the Running skill, what the character wears, the effects on it and its powers all count,
-and a skill mastered past 100 counts as the game counts it. The run on foot is `runSpeed`; the gallop is the ride
+and a skill mastered past 100 counts as the game counts it. The run on foot is `runSpeed` with Athleticism's stride
+(`runStrideOf`); the gallop is the ride
 base on the best horse there is. Flight and a boat have no pace of their own yet: a body that flies or stands
 aboard is held to `wing`. Until a pace is known, the game's top speeds stand (`STEP_MPS`).
 
@@ -2466,6 +2548,8 @@ alone, and a stack carries no id, so its mark is the page's word.
 - `test/server/containers_played.test.js` - a tavern's treasure pile, a camp's pile and a rite's casket, each the
   server's for its character, their pieces and coin kept once; a take from afar, a hall that stands none, another's
   pile, a coin the list never held; the law's bare take, sea sale and wager, and the stake's room.
+- `test/server/stock_ritebreach.test.js` - a rite's casket one a breach: the same breach's wherever it is asked,
+  another breach's its own on the same day, and none for a breach whose circle does not stand.
   `test/server/counter_played.test.js` - a counter's buy and sale at the server's price, a page that says it paid
   one gold or sold at the piece's worth, one short of gold, the law off, and the page laying the terms.
 - `test/server/gameserver_challenge.test.js` - a served foe's tier past 100, against a page copy the page scaled.
@@ -2662,8 +2746,6 @@ alone, and a stack carries no id, so its mark is the page's word.
   room.
 - **Practice made while the socket is down** counts only as far as the held clock ran, which is 30 seconds past a
   drop.
-- **The skill screen** reads the save's six hours and the told held wait apart, so it can say a raise is open that the
-  home holds shut for a while.
 - **Owed lessons** are asked only while the page is open.
 - **A spell's price and the spellbook it needs are the page's word.** A sale and a made spell pay gold, and a sale
   needs a spellbook in the pack. The price's other inputs are the page's too: the shop's quality `q`, the hall's band

@@ -103,6 +103,8 @@ import { questTracker, followOn, trackButton } from '../quest/questTracker.js'; 
 import { closeOnOutsideTap } from './enhancedOverlays.js';   // OT1: a tap on the scrim resumes
 import { drawTutorialsPane, releaseTutorialsPane } from '../tutorialsPane.js';   // TUT1: the Tutorials tab and section - every tutorial page, to read again
 import { drawShotsPane, releaseShotsPane } from '../shotsPane.js';   // LOAD1: the Screenshots pane - the gallery the PrintScreen key keeps
+import { patchNotesWindow } from '../patchNotesPane.js';   // the Patch Notes window, which opens by itself for a new update
+import { patchNotesVisitOpens, readPatchNotesOnce } from '../../systems/patchNotesReader.js';
 import { drawReplacementsPane, releaseReplacementsPane } from '../replacementsPane.js';
 import { TEST_PRESETS, TEST_RIDE, TEST_SEA, TEST_LOOT } from '../../systems/testRoom.js';   // TR3: the one home the pane shows; TSR4: the ride; LR3: the loot ladder
 import { mwRaceId } from '../../formats/morrowind/mwNpc.js';
@@ -135,6 +137,7 @@ import { REALM_COPY_SAVE_NAME, realmCopyIds } from '../../systems/realmCopyMark.
 import { copyStrandedToOffline, hasStranded } from '../../systems/online/strandedCopy.js';   // STRANDED: a save set aside, back as an offline character
 import { strandedNotice } from './strandedNotice.js';   // STRANDED: and said on its tile
 import { bringOnlineButton, CUSTOMS_OPEN } from './bringOnlineButton.js';
+import { foldFootPlaques, footMoreOpen, closeFootMore } from './footMore.js';   // a phone's foot: Patch Notes, Settings and More
 import { createRealmLine } from '../../systems/legacy/realmLine.js';   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): the account's lines, read at the door
 import { loadFamily } from '../../systems/legacy/store.js';
 import { waitingHouses, spareFamilies, withoutLine, takeUpLine, houseWaitsTitle, houseWaitsLine, heirButtonLabel, newbornButtonLabel } from '../../systems/legacy/waitingHouses.js';
@@ -259,6 +262,7 @@ import { loadFace } from '../facePortrait.js';
 import { timersMark, timersWindow, anchorBeside } from './enhancedTimers.js';   // TIMERS1: the hourglass beside the profile mark, and its window
 import { postMark, postWindow, watchPostMark, anchorPost } from './enhancedPost.js';   // SERVER-POST: the mailbox beside the hourglass, and its window
 import { seasonMark, seasonWindow, seasonSource, anchorSeason } from './enhancedSeason.js';   // SEASON-BOOK: the laurel beside the envelope, and its window
+import { showUpdatePlaque } from './enhancedUpdate.js';   // the Update button, top right while an update is ready
 import { shopMark, shopWindow, shopNow, shopReread } from './enhancedShop.js';   // SHOP: the gem at the end of the row of marks, and its window - AUDIT-STOREFRONT III B8: its clock the shared one
 import { profileBadge, portraitSave, liveCharacter, characterLine } from '../profileBadge.js';   // PROFILE1: the mark is the last character's portrait   // TILE1: the character's face, the one home chargen also reads
 import { profileIconNode } from '../profileIcons.js';   // WITCH1: a profile icon worn, in the mark's portrait
@@ -463,6 +467,9 @@ let shopFocusIn = false;     // the window just opened - the focus goes into it,
 let shopFlow = null;
 let shopKeep = {};
 const stopShop = () => { shopView?.stop(); shopView = null; shopAnchor?.(); shopAnchor = null; };
+/** The Update button's live view on the face drawn now (ui/enhanced/enhancedUpdate.js). */
+let updateView = null;
+const stopUpdate = () => { updateView?.stop(); updateView = null; };
 const closeShop = () => { shopOpen = false; shopFocusBack = true; render(); };
 /** SHOP: the visit's flow - made and started on the window's first ask, after the draw that asked (a read's first word
  *  draws the window again, in place). */
@@ -485,6 +492,9 @@ function shopGem(home, chain) {
   return gem;
 }
 let accountOffered = false;
+/** Whether the Patch Notes window stands over the front door, and whether it waits to open by itself. */
+let patchNotesOpen = false;
+let patchNotesWaiting = false;
 // ═══ TILE2/ACC2: WHAT THE CLOUD HOLDS, ASKED ONCE PER VISIT ═══════
 //
 // A pane repaints on every press, every skin switch and every Escape.
@@ -2127,7 +2137,7 @@ function paintOptionsBody(body, { pause = false } = {}) {
     if (many) body.append(sectionHead(tab, s, n));
     body.append(...nodes);
   }
-  if (!sections.length) body.append(empty(optFilter === 'changed' ? 'Nothing changed' : 'Nothing here'));
+  if (!sections.length) body.append(empty(optFilter === 'changed' ? t('menu.settings.nothingChanged', 'Nothing changed') : t('menu.settings.nothingHere', 'Nothing here')));
   if (pause) body.append(el('p', 'meta opt-note', 'More options in the main menu\u2019s Settings.'));   // PX10: the closing line says so
   // the tiers a tab folds: SAVED FOR LATER and NOT AVAILABLE HERE (SO1), counted and remembered per tab
   if (!pause) {
@@ -2156,8 +2166,8 @@ function optionsToolbar(body, { pause = false } = {}) {
   const search = el('input', 'opt-search');
   search.type = 'search';
   search.id = 'opt-search';   // AUDIT 32 P3: a repaint gives the caret back by id
-  search.placeholder = 'Search settings';
-  search.setAttribute('aria-label', 'Search settings');
+  search.placeholder = t('menu.settings.search', 'Search settings');
+  search.setAttribute('aria-label', search.placeholder);
   search.value = optQuery;
   search.oninput = () => {
     discardControlsStaging();   // FIX-F: a search repaints the page - a walk away from the bindings, which drops what they staged
@@ -2602,7 +2612,7 @@ const ONLINE_LOCK_NOTE = 'Always on online: the shared world uses every enhancem
 /** MODS-ONLINE-2: the Mods pane's own line. The lane's note (above)
  *  is about the PORT's switches and was wrong over the tiles the
  *  moment a mod stopped being forced. */
-const ONLINE_MODS_NOTE = 'Most mods are your choice online. A few are set for everyone, so all players share the same ground and rules. Ground: Basic Roads, World of Daggerfall, Iliac Puddle No More\u2019s sea and depth, and There\u2019s a Hole in the Bottom of the Ocean. Rules: every setting of Meaner Monsters, the Combat and Armor Overhaul, Unleveled Loot, Roleplay & Realism, Roleplay & Realism: Items and Oblivion leveling, except who stands behind shop counters and which leveling your character uses. Travel Options is on for everyone, so every trip over land is traveled and ships sail only from ports. Immersive Travel is on for everyone too: carriages wait at every city gate, a driver\u2019s fare is your fast travel over land, and fares are the same for everyone. Its map style stays your choice.';   // AUDIT IT1 W5: a port's ship passage is fast travel online too
+const ONLINE_MODS_NOTE = 'Most mods are your choice online. A few are set for everyone, so all players share the same ground and rules. Ground: Basic Roads, World of Daggerfall, Iliac Puddle No More\u2019s sea and depth, and There\u2019s a Hole in the Bottom of the Ocean. Rules: every setting of Meaner Monsters, the Combat and Armor Overhaul, Unleveled Loot, Roleplay & Realism, Roleplay & Realism: Items and Oblivion leveling, except who stands behind shop counters and which leveling your character uses. Travel Options is on for everyone, so every trip over land is traveled and ships sail only from ports.';
 const ONLINE_GROUND_NOTE = 'Set for everyone online, because everyone has to stand on the same ground: roads, rivers, camp sites and the seafloor. Offline, your own choice applies.';   // AUDIT LANDFORMS C4: the rivers' row is one of the ground's since LANDFORM3 cut their channels
 /** WOD1: the vendors whose room-owned switch is the GROUND's - the two
  *  that write terrain heights (roads' beds, World of Daggerfall's sites). */
@@ -2630,10 +2640,6 @@ const ONLINE_WORLD_EVENT_NOTE = 'On for everyone online: a raid is shared, so ev
 /** TRAVEL-ONLINE: Travel Options' three room switches - the mod and its two journey dials - and their own reason. */
 const ONLINE_TRAVEL_VENDORS = Object.freeze(['travel-options']);
 const ONLINE_TRAVEL_NOTE = 'On for everyone online: every trip over land is traveled, and ships sail only from ports. Offline, your own choice applies.';
-/** IT1: Immersive Travel's two room switches - the mod (its carriages stand at the gates, ground everyone walks among) and
- *  Disable Normal Travel held off - and their own reason. */
-const ONLINE_CARRIAGE_VENDORS = Object.freeze(['immersive-travel']);
-const ONLINE_CARRIAGE_NOTE = 'Set for everyone online. Carriages wait at every city gate, trips on the travel map are traveled in full, and a driver\u2019s fare is your fast travel over land, at the same price for everyone. Offline, your own choice applies.';   // AUDIT IT1 W5
 /** L10N4: the notes above in the player's language. Each constant stays the English identity the ladders below hand
  *  round (and the pins read); a note is turned into words where it is shown (noteText). */
 const NOTE_TEXT = new Map([
@@ -2646,10 +2652,9 @@ const NOTE_TEXT = new Map([
   [ONLINE_SETTING_NOTE, () => t('menu.online.settingNote', ONLINE_SETTING_NOTE)],
   [ONLINE_WORLD_EVENT_NOTE, () => t('menu.online.worldEventNote', ONLINE_WORLD_EVENT_NOTE)],
   [ONLINE_TRAVEL_NOTE, () => t('menu.online.travelNote', ONLINE_TRAVEL_NOTE)],
-  [ONLINE_CARRIAGE_NOTE, () => t('menu.online.carriageNote', ONLINE_CARRIAGE_NOTE)],
 ]);
 const noteText = (note) => NOTE_TEXT.get(note)?.() ?? note;
-const onlineLockNote = (vendor, key) => (ONLINE_GROUND_VENDORS.includes(vendor) || ONLINE_GROUND_KEYS[vendor]?.includes(key) ? ONLINE_GROUND_NOTE : ONLINE_RULESET_KEYS[vendor]?.includes(key) ? ONLINE_RULESET_NOTE : ONLINE_WORLD_EVENT_VENDORS.includes(vendor) ? ONLINE_WORLD_EVENT_NOTE : ONLINE_TRAVEL_VENDORS.includes(vendor) ? ONLINE_TRAVEL_NOTE : ONLINE_CARRIAGE_VENDORS.includes(vendor) ? ONLINE_CARRIAGE_NOTE : ONLINE_SHARED_NOTE);   // IT1
+const onlineLockNote = (vendor, key) => (ONLINE_GROUND_VENDORS.includes(vendor) || ONLINE_GROUND_KEYS[vendor]?.includes(key) ? ONLINE_GROUND_NOTE : ONLINE_RULESET_KEYS[vendor]?.includes(key) ? ONLINE_RULESET_NOTE : ONLINE_WORLD_EVENT_VENDORS.includes(vendor) ? ONLINE_WORLD_EVENT_NOTE : ONLINE_TRAVEL_VENDORS.includes(vendor) ? ONLINE_TRAVEL_NOTE : ONLINE_SHARED_NOTE);
 /** REALM P0.2: a key the room owns only because its mod is owned whole wears the balance note; a key the room table names keeps its own. */
 const modLockNote = (vendor, key) => (!Object.hasOwn(ONLINE_ROOM_MOD_KEYS[vendor] ?? {}, key) && onlineWholeModKey(vendor, key, undefined, { offline: true }) ? ONLINE_BALANCE_NOTE : onlineLockNote(vendor, key));
 /** REALM P0.2: a DIAL the room owns online - its steppers and buttons answer nothing, and say why. */
@@ -3468,15 +3473,15 @@ function peerSpritesCard() {
   // channel", "A unique color or alert for @name pings"): the chat's own three, beside the other players'
   c.append(el('h3', null, t('menu.chat.title', 'Chat')));
   c.append(choiceRow('chatLang', t('menu.chat.lang', 'Language channel'),
-    t('menu.chat.langNote', 'A chat tab for players who speak your language, wherever they are. /lang in the chat chooses it too.'),
+    t('menu.chat.langNote', 'A channel for players who speak your language, wherever they are. /lang in the chat chooses it too.'),
     [['', t('menu.toggle.off', 'Off')], ...Object.entries(CHAT_LANGS).map(([code, name]) => [code, name])], { home: true }));
   // CHAT-TRADE (2026-10-14, Mac: "New channels: Trading, LFG"): the two channels a player joins, beside the language's
   c.append(prefRow('chatTrade', t('menu.chat.trade', 'Trade channel'),
-    t('menu.chat.tradeNote', 'A chat tab for buying, selling and swapping with players anywhere. /join trade in the chat joins it too.'), { home: true }));
+    t('menu.chat.tradeNote', 'A channel for buying, selling and swapping with players anywhere. A chat tab that shows Trade, or /t in the chat, joins it too.'), { home: true }));
   c.append(prefRow('chatLfg', t('menu.chat.lfg', 'LFG channel'),
-    t('menu.chat.lfgNote', 'A chat tab for finding a group, or one more for yours. /join lfg in the chat joins it too.'), { home: true }));
+    t('menu.chat.lfgNote', 'A channel for finding a group, or one more for yours. A chat tab that shows LFG, or /lfg in the chat, joins it too.'), { home: true }));
   c.append(prefRow('chatChannelColours', t('menu.chat.colours', 'Chat colors by channel'),
-    t('menu.chat.coloursNote', 'World white, Region green, Guild purple, Local gray, Party teal, Language rose, Trade gold, LFG blue.'), { home: true }));
+    t('menu.chat.coloursNote', 'World white, Region green, Guild purple, Local gray, Party teal, Language coral, Trade gold, LFG blue, private messages pink.'), { home: true }));
   c.append(prefRow('chatPingSound', t('menu.chat.ping', 'Chime when someone @mentions you'),
     t('menu.chat.pingNote', 'A line with @YourName is always marked in gold; this adds a chime.'), { home: true }));
   return c;
@@ -4709,7 +4714,10 @@ function renderHome() {
     // scrim - outside the window, the clock and the foot - resumes,
     // the way Escape does; the front door has no scrim and no resume.
     // PROFILE2: the mark is inside too (a press on it opens the window), and with the window open the tap is its.
-    else closeOnOutsideTap(home, '.px-win, .px-clock, .px-foot, .px-profile, .px-timersmark, .px-postmark, .px-seasonmark, .px-shopmark', () => { if (pauseTab === 'growth' && growthAsks()) return; onAction('resume'); });   // SERVER-POST: the envelope inside too - AUDIT GROWTH LANE3-4: a Growth face asked first (GROWTH5)
+    else closeOnOutsideTap(home, '.px-win, .px-clock, .px-foot, .px-profile, .px-timersmark, .px-postmark, .px-seasonmark, .px-shopmark, .px-update', () => { if (pauseTab === 'growth' && growthAsks()) return; onAction('resume'); });   // SERVER-POST: the envelope inside too - AUDIT GROWTH LANE3-4: a Growth face asked first (GROWTH5)
+    // the Update button at the row's end, out of reach under a window as the marks are; the windows' stages stand
+    // above it whatever the order
+    updateView = showUpdatePlaque(home, { chain: [mark, envelope, laurel, gem], inert: accountOpen || timersOpen || postOpen || seasonOpen || shopOpen });
     // PX4 (Mac): NO FOOT AT PAUSE - no skin toggle, no About plaque;
     // About is a System-tab row instead, and the skin switch stays on
     // the boot face and the settings shell.
@@ -4758,6 +4766,7 @@ function renderHome() {
   // ACC1f: the profile mark, top-right - the corner the foot's About
   // box does not use.
   home.append(profileMark());
+  updateView = showUpdatePlaque(home);   // the Update button left of it, while an update is ready
   // SUPPORT1: the asks, top-left - the front door's alone; PX4 keeps the
   // pause face to its window, so they are not drawn over a game.
   home.append(supportMarks());
@@ -4782,6 +4791,17 @@ function renderHome() {
   }
 
   appendPxFoot(home);
+  // The patch notes wait for the language offer and the account window, then open by themselves. Over the door,
+  // nothing the window covers takes a Tab or a press.
+  if (patchNotesWaiting && !offer && !accountOpen) {
+    patchNotesWaiting = false;
+    patchNotesOpen = true;
+  }
+  if (patchNotesOpen && !accountOpen) {
+    for (const node of home.children) node.setAttribute('inert', '');
+    home.append(patchNotesWindow({ onClose: closePatchNotes }));
+    closeOnOutsideTap(home, '.px-patchwin', closePatchNotes, { swallow: true });
+  }
   app.append(home);
 }
 
@@ -4887,7 +4907,12 @@ function appendPxFoot(home) {
     tuts.onclick = () => go('tutorials');
     const left = el('div', 'px-footleft');
     build.remove();
-    left.append(tuts, build);
+    // the two pages to read stand in one row, so the column is no taller than it was with Tutorials alone
+    const reads = el('div', 'px-footreads');
+    const patchNotes = el('button', 'px-about px-patchnotes door-patch', t('patchNotes.title', 'Patch Notes'));
+    patchNotes.onclick = () => { patchNotesOpen = true; render(); };
+    reads.append(tuts, patchNotes);
+    left.append(reads, build);
     foot.prepend(left);
   }
   // LOAD1: the gallery's plaque stands beside About, in About's own box, so the foot keeps one shape - the centre
@@ -4906,9 +4931,13 @@ function appendPxFoot(home) {
         right.append(b);
       }
     }
-    right.append(shots, about);
+    // Screenshots and About stand in a row of their own, under the links and level with Tutorials and Patch Notes
+    const pages = el('div', 'px-footpages');
+    pages.append(shots, about);
+    right.append(pages);
     foot.append(right);
   }
+  if (mode !== 'pause') foldFootPlaques(foot);
   home.append(foot);
   // AUDIT UICALM-FIRM1 L3 H1: THE STAGE RESERVES THE FOOT IT HAS (PX8's law, measured): UI-CALM's two plaques wrap the
   // foot to a second row the stage's fixed reserve did not hold, and Settings stood over Offline, Load and Back - a tap
@@ -5359,8 +5388,22 @@ function statsEffects(detail) {
 function statsAttributes(detail, m) {
   detail.append(pxDivider(localizedText('helpAttributes', 'Attributes')));
   for (const a of m.attributes) {
-    detail.append(meterRow(localizedText(a.key, a.key[0].toUpperCase() + a.key.slice(1)), a.value, 100, ''));   // L10N4: DFU's own attribute keys (strength..luck)
+    const name = localizedText(a.key, a.key[0].toUpperCase() + a.key.slice(1));   // L10N4: DFU's own attribute keys (strength..luck)
+    if (a.value <= 100) {
+      detail.append(meterRow(name, a.value, 100, ''));
+      continue;
+    }
+    // past 100: the meter full, and the total with what it counts as
+    const r = el('div', 'px-mrow');
+    const top = el('div', 'px-mtop');
+    top.append(el('span', 'k', name), el('span', 'v', a.text));
+    r.append(top, pxMeter(100, 100, ''));
+    detail.append(r);
   }
+  if (m.pastHundred) detail.append(el('p', 'px-note', m.pastHundred));
+  const regen = el('div', 'px-stat');
+  regen.append(el('span', 'k', m.magickaRegen[0]), el('span', 'v', m.magickaRegen[1]));
+  detail.append(regen);
   const boons = boonStatRows(playerEntity);
   if (!boons.length) return;
   detail.append(pxDivider('Boons'));
@@ -5521,12 +5564,8 @@ export function skillTickText(p) {
   // AUDIT SUGGESTIONS-1019 L3-3: a 100 a mastery is still open to is not at its limit, and a locked skill above 95 is not "at 95"
   if (p.held === 'master') return t('pause.skills.tickMaster', 'At 100 - master it to climb further');
   if (p.held === 'lock') return t('pause.skills.tickLock', 'Held while a primary skill is at 100 - uses are not kept');
-  // a wait holds it, but a rest now sleeps a night online, which passes both waits; a trip does not (systems/restRaise.js)
-  if (p.ready && p.byNight) return t('pause.skills.tickReadyNight', 'Ready - rest to raise it');
   // AUDIT SUGGESTIONS-1019 L3-1: ready, but the gate shut - a rest or a journey before it opens raises nothing
   if (p.ready && p.wait > 0) return t('pause.skills.tickReadyLater', 'Ready - a rest or a trip raises it once {hours, plural, one {# more hour has} other {# more hours have}} passed', { hours: Math.ceil(p.wait / 60) });
-  // the home's raise wait holds it, and no night is open yet to pass it
-  if (p.ready && p.homeWait > 0) return t('pause.skills.tickReadyHome', 'Ready - a rest can raise it in {minutes, plural, one {# minute} other {# minutes}}', { minutes: p.homeWait });
   if (p.ready) return t('pause.skills.tickReady', 'Ready - rest or travel to raise it');
   return t('pause.skills.tick', '{have} / {need} uses to the next point', { have: p.have, need: p.need });
 }
@@ -6267,6 +6306,7 @@ function render() {
  *  list carries the same steppers, and a repaint that forgets the
  *  scroll throws the player back to the top of 66 Video rows. */
 function renderInto() {
+  stopUpdate();   // the last face's Update button lets its watch go
   if (groundTimer) { clearInterval(groundTimer); groundTimer = null; }
   if (questTimer) { clearInterval(questTimer); questTimer = null; }
   stopTimers();   // TIMERS1: a rebuild builds the window again, with its own tick
@@ -6480,6 +6520,8 @@ function onKey(e) {
     : postOpen && postView ? () => { postOpen = false; postKeep = {}; postFocusBack = true; render(); }   // SERVER-POST: the mailbox's window, as the timers'
     : seasonOpen && seasonView ? () => closeSeason()   // SEASON-BOOK: the season window, as the timers'
     : shopOpen && shopView ? () => { if (!shopView.back()) closeShop(); }   // SHOP: the shop's window, as the timers' - AUDIT-STOREFRONT III C8: an open folio first
+    : patchNotesOpen ? () => closePatchNotes()   // the Patch Notes window over the front door
+    : footMoreOpen() ? () => closeFootMore()   // the foot's More list, open over the doors
     // AUDIT 32 P12: an act under way on the Stores page is set down first (nothing spent, said) - never the window
     : profActUnderWay() ? () => { setDownProfAct(); render(); }
     : confirming ? () => { answered(); render(); }   // RPT1026-MISC CONFIRM-SHEET: and the sheet the ask raised
@@ -6557,6 +6599,8 @@ export function mountEnhancedMenu(host, {
   // open on the door (or on the last pause) must not be standing over the next one before the player asks for it
   accountOpen = false;
   acctFlow = null; acctPaint = null;
+  patchNotesOpen = false;
+  patchNotesWaiting = false;
   timersOpen = false;   // TIMERS1: and the timers window the same
   timersFocusBack = false;
   postOpen = false;   // SERVER-POST: and the mailbox's
@@ -6677,6 +6721,7 @@ export function mountEnhancedMenu(host, {
     sections: sections.map(idOf),
     rows: [...host.querySelectorAll('.row')].length,
   });
+  if (mode === 'boot') openPatchNotesWhenNew(host);
   return {
     /** GROWTH5: a door about to put this window away (the sheet's key, the QuickDial's) asks first: whether a face on the
      *  Growth stage held the press (its unaccepted stars said once - the second press goes). */
@@ -6699,6 +6744,7 @@ export function mountEnhancedMenu(host, {
       releaseTutorialsPane();   // TUT1: the next visit opens on the first page
       stopSeason();   // SEASON-BOOK: and the season window's
       stopShop();   // SHOP: and the shop's
+      stopUpdate();   // and the Update button's watch
       releaseGrowthTab();   // GROWTH3: a face on the Growth stage goes with the window (full screen too)
       askUp?.();   // AUDIT GROWTH LANE3-9: and a Yes/No card standing over it
       // FIX-F: and the rebind pane's own capture listener, which is on
@@ -6721,6 +6767,26 @@ export function mountEnhancedMenu(host, {
       delete globalThis.__menu;
     },
   };
+}
+
+/**
+ * Has the Patch Notes window open over the front door once the notes are read, when they hold an update new to the
+ * player (systems/patchNotesReader.js). It waits while the language offer or the account window stands, or while the
+ * player is on another page, and opens on the door's face when they are gone.
+ * @param {HTMLElement} host the front door this visit mounted
+ */
+function openPatchNotesWhenNew(host) {
+  void readPatchNotesOnce().then((read) => {
+    if (!patchNotesVisitOpens(read.updates) || app !== host || mode !== 'boot') return;
+    patchNotesWaiting = true;
+    if (section === 'home') render();
+  });
+}
+
+/** Closes the Patch Notes window. */
+function closePatchNotes() {
+  patchNotesOpen = false;
+  render();
 }
 
 /**

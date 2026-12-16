@@ -8,6 +8,9 @@ export const FREEZE_MINUTES = Object.freeze([15, 60, 240, 1440, 10080]);
 export const BAN_DAYS = Object.freeze([1, 3, 7, 30, 0]);
 /** The trend windows offered, in days (the service keeps the hours 30). */
 export const TREND_DAYS = Object.freeze([1, 7, 30]);
+/** How often the character list is read again while it is shown, ms. A read is sent as a poll, so it never keeps an
+ *  idle session alive; a character comes into play or leaves it within one read. */
+export const CHARACTERS_POLL_MS = 15_000;
 /** The most characters a Message may hold (server-account/src/staffMessage.js). */
 export const MESSAGE_MAX = 200;
 /** What a trail check found (server-account/src/staffCensus.js /v1/staff/contested/trail). */
@@ -83,6 +86,8 @@ const REFUSALS = Object.freeze({
   'home-offer-open': 'Its home is offered to another player. The offer must end first.',
   'cards-held': 'A card table still holds its stake.',
   'transfer-conflict': 'A record on that account clashes with one that would move. Ask a developer.',
+  'aurum-guest': 'That is a guest account, and a guest holds no Aurum.',
+  'aurum-most': 'That is more Aurum than one gift may give.',
 });
 
 /** The words said when an act is done: and, where the player was in play, that their game went to the title screen
@@ -182,7 +187,28 @@ export function locationWords(location, placeWordsOf) {
 export const ACT_GRANTS = Object.freeze({
   ban: 'ban', unban: 'unban', mute: 'mute', unmute: 'unmute', freeze: 'freeze', unfreeze: 'unfreeze', message: 'message',
   signout: 'sign-out', tradehold: 'trade-hold', unhold: 'trade-hold', gold: 'remove-gold', silver: 'remove-silver',
-  rename: 'rename', transfer: 'transfer-character', watch: 'watchlist', unwatch: 'watchlist',
+  aurum: 'give-aurum', rename: 'rename', transfer: 'transfer-character', watch: 'watchlist', unwatch: 'watchlist',
+});
+
+/** What each act on a character does, as its button's hint says it. */
+export const ACT_HINTS = Object.freeze({
+  ban: 'Shuts the account out of the game for a time, or for good. It counts as a strike.',
+  unban: 'Lets the account play again now.',
+  mute: 'Stops the account speaking in chat for a time. It counts as a strike.',
+  unmute: 'Lets the account speak in chat again now.',
+  freeze: 'Holds the player still in the game and opens a staff chat with them.',
+  unfreeze: 'Lets the player move again.',
+  message: 'Shows the player a message on screen, which they close with OK.',
+  signout: 'Ends every session the account has open, on every device.',
+  tradehold: 'Stops this character trading with players and on the market until the hold is lifted.',
+  unhold: 'Lets this character trade again.',
+  gold: "Takes gold from this character's purse, never below nothing.",
+  silver: "Takes silver from the account, never below nothing. Silver is the account's, shared by its characters.",
+  aurum: "Gives Aurum to the account. Aurum is the account's, shared by its characters. You confirm the amount first.",
+  rename: 'Changes the character name or the account name. For a name that breaks the rules.',
+  transfer: 'Moves this character to another account. You see what would move first.',
+  watch: 'Puts the account on your watchlist, above the character list.',
+  unwatch: 'Takes the account off your watchlist.',
 });
 
 /**
@@ -199,8 +225,28 @@ export function characterActs(record, nowSeconds, { watched = false, may = () =>
   acts.push(standing.frozenUntil > nowSeconds ? 'unfreeze' : 'freeze');
   acts.push('message', 'signout');
   acts.push(record?.character?.held ? 'unhold' : 'tradehold');
-  acts.push('gold', 'silver', 'rename', 'transfer', watched ? 'unwatch' : 'watch');
+  acts.push('gold', 'silver', 'aurum', 'rename', 'transfer', watched ? 'unwatch' : 'watch');
   return acts.filter((act) => may(ACT_GRANTS[/** @type {keyof typeof ACT_GRANTS} */ (act)]));
+}
+
+/** How many characters are in play, in words, or '' where the service did not say. @param {unknown} count */
+export const inPlayWords = (count) => (Number.isSafeInteger(count) && /** @type {number} */ (count) >= 0 ? `${wholeWords(count)} in play now` : '');
+
+/** Whether an amount of Aurum is one the page may ask about: a whole number, 1 or more. @param {unknown} amount */
+export const aurumAmountOk = (amount) => Number.isSafeInteger(amount) && /** @type {number} */ (amount) >= 1;
+
+/**
+ * What Give Aurum asks before it gives: the amount, whose account, and the balance before and after, from the door's
+ * preview. @param {any} preview the door's answer without `confirm`
+ */
+export function aurumAskWords(preview) {
+  const amount = wholeWords(preview?.amount);
+  const name = preview?.account?.name ?? 'this account';
+  return {
+    ask: `Give ${amount} Aurum to ${name}?`,
+    balance: `${name} holds ${wholeWords(preview?.balance)} Aurum now, and ${wholeWords(preview?.after)} after.`,
+    warning: 'Aurum buys from the shop at once. This page cannot take it back.',
+  };
 }
 
 /**

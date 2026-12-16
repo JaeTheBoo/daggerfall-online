@@ -45,7 +45,6 @@ export const PATRON_SELLER_DAY_GOLD = 20_000;
 export const PATRON_RECKON_HOURS = 48;
 /** A real hour, and a real day (seconds). */
 export const PATRON_HOUR_S = 3600;
-export const PATRON_DAY_S = 86_400;
 /** The keepsake's template (systems/livingWorld/keepsake.js KEEPSAKE_TEMPLATE - the town's own, never sold back). */
 export const PATRON_KEEPSAKE_TEMPLATE = 1800;
 /** A patron's mark - the buyer a sale names: the town and the seed. @param {number} map @param {number} seed */

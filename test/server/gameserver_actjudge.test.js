@@ -439,11 +439,12 @@ const NOW = 10_000;
 // a session is paid: the purse holds a hall's price unless a test says otherwise
 const skillSave = (o = {}, extra = {}) => ({ ...saveOf({ ...o, extra: { chargenDone: true, ...sums(240), goldPieces: 100_000, ...extra } }), classicMinutes: NOW });
 
-test('act judge: raise - DFU\'s pass on the save\'s clock, refused inside six hours or on the virtue rules, and a level owed is never spent here (mutants: the clock the pass reads; the headless arm)', async () => {
+test('act judge: raise - DFU\'s pass on the save\'s clock with no six-hour wait online, refused on the virtue rules, and a level owed is never spent here (mutants: a raise held to a wait; the clock the pass reads; the headless arm)', async () => {
   const { SKILL_ADVANCEMENT_MULTIPLIER } = await import('../../src/systems/advancement.js');
   const uses = new Array(35).fill(0);
   uses[LB] = 20_000;
-  assert.equal(act('raise', {}, skillSave({}, { skillUses: uses, lastSkillCheckTime: NOW - 360 })).body.ok, false, 'six hours are not past six hours');
+  const soon = act('raise', {}, skillSave({}, { skillUses: uses, lastSkillCheckTime: NOW - 1 })).body;
+  assert.deepEqual([soon.ok, soon.set.skills[LB]], [true, 41], 'a minute after the last check');
   assert.equal(act('raise', {}, skillSave({}, { skillUses: uses, lastSkillCheckTime: 0, levelingSystem: LEVELING_VIRTUE })).body.ok, false);
   assert.equal(act('raise', {}, skillSave({}, { skillUses: uses, lastSkillCheckTime: 0, chargenDone: false })).body.ok, false);
   // a sum that owes a level: the pass asks the level-up's own act, and spends nothing
@@ -457,7 +458,7 @@ test('act judge: raise - DFU\'s pass on the save\'s clock, refused inside six ho
   assert.ok(SKILL_ADVANCEMENT_MULTIPLIER[LB] > 0);
 });
 
-test('act judge: raise - the uses a pass the held clock refused would have read pass first, and the pass then weighs those gained since (mutants: the owed pass; its stamp)', () => {
+test('act judge: raise - the uses a clock still owes pass first, and the pass then weighs those gained since (mutants: the owed pass; its stamp)', () => {
   // a career's own price, so a pass raises only a skill whose uses reach it (some 34 uses of Long Blade at 40)
   const priced = (/** @type {number[]} */ uses) => {
     const s = skillSave({}, { skillUses: uses, lastSkillCheckTime: 0 });

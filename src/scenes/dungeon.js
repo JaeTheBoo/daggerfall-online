@@ -650,13 +650,6 @@ export async function bootDungeon(canvas, renderer, params, status) {
     };
     window.__chargenFlow = () => ctx.chargenFlow?.() ?? null;   // AUDIT 17i probe surface
     window.__activate = () => tryActivate();
-    window.__activateKey = (k) => ctx.actions.activate(k);
-    window.__ray = () => {
-      const dir = [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)];
-      return ctx.collider.raycast(walkMode ? player.eye : cam.pos, dir, 50);
-    };
-    window.__actions = () => JSON.stringify(
-      [...ctx.actions.objects.values()].map((o) => ({ key: o.key, state: o.state, t: Number(o.t.toFixed(3)), pos: [o.matrix[12], o.matrix[13], o.matrix[14]].map((v) => Number(v.toFixed(2))) })));
     // Combat probes (2026-08-13 audit): the live-play smoke reads
     // vitals + the foe roster to verify the frame-loop combat path.
     window.__hp = () => JSON.stringify({ health: playerEntity.health, maxHealth: playerEntity.maxHealth });
@@ -681,7 +674,6 @@ export async function bootDungeon(canvas, renderer, params, status) {
     // this host call it by this name. `window.__console` beside it is the
     // console's own door, where any registered command is reachable.
     window.__automapCommand = (name) => ctx.automapCommand?.(name) ?? 'Automap instance not found';
-    window.__toggleInventory = () => { ctx.toggleInventory(); return window.__overlay(); };
     window.__piles = () => JSON.stringify(ctx.dropped?.().map((p) => ({ n: p.items.length, flat: !!p.batch })) ?? []);
     // The fist repro (2026-08-18): the entity + the rig's two combat
     // entries, so a probe can strip the worn weapon and swing bare.

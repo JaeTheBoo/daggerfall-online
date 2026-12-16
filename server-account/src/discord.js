@@ -12,7 +12,7 @@
 //     nobody (`allowed_mentions` empty); a player's words are drawn in a code block, and every name and reason outside
 //     it has its markdown escaped (AUDIT SAFE DISCORD-9: a handle `A[Appeal](https://...)` drew a link). A post carries
 //     the case's id as its nonce, enforced, so a post whose answer was lost is never posted twice (DISCORD-7).
-//   - IN: Discord posts each press and each /mod to the service's DISCORD_INTERACTIONS_PATH, signed with the
+//   - IN: Discord posts each press and each /mod to the service's /v1/discord/interactions, signed with the
 //     application's Ed25519 key; the signature (DISCORD_PUBLIC_KEY, the application's public key - not a secret) is
 //     checked over the exact bytes before anything is read, as the Patreon webhook's is.
 //
@@ -53,8 +53,6 @@ import {
   reportReasonLabel,
 } from '../../src/net/safety/safetyLaw.js';
 
-/** The door Discord posts its interactions to (the application's Interactions Endpoint URL). */
-export const DISCORD_INTERACTIONS_PATH = '/v1/discord/interactions';
 /** Discord's API. */
 export const DISCORD_API = 'https://discord.com/api/v10';
 /** The most bytes an interaction's body may be. */

@@ -15,7 +15,7 @@ import {
   seededRolls,
 } from '../systems/roomLoot.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
-import { grantEliteLoot } from '../systems/eliteFoes.js';
+import { grantEliteLoot, eliteLoot } from '../systems/eliteFoes.js';
 import { raiseEnemyDeath } from './corpseMarker.js';
 import { rollCorpseKit } from '../systems/foeLootCap.js';
 import { spawnEnemyLoot, wildLootAfter } from './hostCombat.js';
@@ -60,10 +60,14 @@ export function lootPlace({ location, superTier = false, wild = false, ring = 0,
   };
 }
 
-/** The drop and quality factors a foe's record gives its loot: a Super dungeon's, an elite's, the open zone's. */
+/**
+ * The drop and quality factors a foe's record gives its loot: a Super dungeon's, an elite's, the open zone's. A foe
+ * the game server stood on a tiered ground carries its tier's ring (`tierRing`), which stands in for the place's.
+ */
 export function eliteLootOptions(/** @type {any} */ record, /** @type {LootPlace} */ place) {
   if (record?.superTier) return SUPER_LOOT_OPTS;
   const base = record?.elite ? { lootDropMult: ELITE_LOOT_DROP_MULT, lootQualityMult: ELITE_LOOT_QUALITY_MULT } : {};
+  if (record?.tierRing > 0) return wildLootOpts(base, record.tierRing);
   return place.wild ? wildLootOpts(base, place.ring) : base;
 }
 
@@ -146,8 +150,10 @@ function bodyBase(place, foe, terms, rolls, gender, rejects) {
     const factors = place.lootOptions ? place.lootOptions(src) : eliteLootOptions(src, place);
     const options = { ...factors, where: 'dungeon', ...dice, rejects };
     spawnEnemyLoot(entity, foe.mobileType, basics, roller, options);
-    if (place.wild) wildLootAfter(entity);
+    if (place.wild || src?.tierRing > 0) wildLootAfter(entity);
     if (src?.eliteFoe) grantEliteLoot(entity, terms.lv, rolls);
+    // a Greater Giant is no elite, and carries an elite's drop twice, as its page's build gives it
+    if (src?.greaterGiant) entity.items.push(...eliteLoot(terms.lv, rolls), ...eliteLoot(terms.lv, rolls));
     rollCorpseKit(entity, dice);
     stampWonWeapons(entity.items, terms.n ?? 1, { rolls });
     raiseEnemyDeath(entity, { ...dice, level: terms.lv, room: true });

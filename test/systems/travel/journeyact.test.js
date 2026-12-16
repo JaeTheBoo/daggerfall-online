@@ -9,7 +9,7 @@ import { asOnlinePage } from '../../../game-server/src/lootRolls.js';
 import { TravelPopUpWindow } from '../../../src/ui/travel/travelPopUp.js';
 import { guildFastTravel } from '../../../src/systems/guild/guildVariants.js';
 import { CLIMATES } from '../../../src/formats/mapsTables.js';
-import { IT_POPUP, itTrip, readImmersiveTravelSettings } from '../../../src/systems/immersiveTravel.js';
+import { carriageFare, carriageTrip } from '../../../src/systems/travel/carriages.js';
 import { calculateTravelTime, setSeaTide } from '../../../src/systems/travel/travel.js';
 import { ACT_KINDS, ACT_ASK_AGAIN, JOURNEY_RIDE_MS, JOURNEY_WAYS, actValid, SEAT_OF } from '../../../src/net/realm/actKinds.js';
 import { GO_HOLD_MS } from '../../../src/scenes/wagon/wagonRiders.js';
@@ -65,20 +65,25 @@ test('JOURNEY the rule charges what the travel window quotes online, for each to
   }
 });
 
-test("JOURNEY a driver's and a captain's journeys are Immersive Travel's fares, at the room's settings", () => {
+test("JOURNEY a driver's ride is the carriage's: the time by road and the fare by distance, never the room's scale nor the online half - in the Bay and past it", () => {
   setJourneyGround(GROUND);
   setActPlaces(placed);
-  for (const [w, kind] of [[JOURNEY_WAY.carriage, IT_POPUP.carriage], [JOURNEY_WAY.seafarer, IT_POPUP.seafarer]]) {
-    const e = purse(5000);
-    const want = asOnlinePage(() =>
-      itTrip(kind, readImmersiveTravelSettings(), {
-        start: { x: 200, y: 150 }, end: { x: 420, y: 160 }, opts: { speedCautious: true, sleepModeInn: true, travelShip: true },
-        getClimateIndex: (x) => climateAt(x), playerEntity: e, calc: { calculateTravelTime, guildFastTravel },
-      }));
-    const r = asOnlinePage(() => journeyRule(e, ask([200, 150], [420, 160], { w })));
-    assert.equal(r.ok, true, r.text);
-    assert.deepEqual([5000 - totalGoldAmount(e), r.minutes], [want.totalCost, want.minutes], kind);
+  for (const speedCautious of [true, false]) {
+    const traveller = purse(5000);
+    const want = carriageTrip({
+      start: { x: 200, y: 150 }, end: { x: 420, y: 160 }, speedCautious,
+      getClimateIndex: (x) => climateAt(x), playerEntity: traveller, calc: { calculateTravelTime, guildFastTravel },
+    });
+    const answer = asOnlinePage(() => journeyRule(traveller, ask([200, 150], [420, 160], { w: JOURNEY_WAY.carriage, sp: speedCautious ? 1 : 0 })));
+    assert.equal(answer.ok, true, answer.text);
+    assert.deepEqual([5000 - totalGoldAmount(traveller), answer.minutes], [want.totalCost, want.minutes]);
+    assert.equal(want.totalCost, carriageFare({ x: 200, y: 150 }, { x: 420, y: 160 }), 'the same fare at either speed');
   }
+  // a ride into the continent: the toggles the act carries change nothing of a driver's fare
+  const continental = purse(5000);
+  const far = asOnlinePage(() => journeyRule(continental, ask([200, 150], [1800, 1200], { w: JOURNEY_WAY.carriage, ship: 1, inn: 0 })));
+  assert.equal(far.ok, true, far.text);
+  assert.equal(5000 - totalGoldAmount(continental), carriageFare({ x: 200, y: 150 }, { x: 1800, y: 1200 }));
 });
 
 test("JOURNEY a wagon rider rides free only on the home's word; without it the rider pays the map's fare (mutants: the wagon rider's party check)", () => {
@@ -173,13 +178,13 @@ test("JOURNEY a Storm Season's sea slows the voyage on the judge as on the page"
   assert.ok(storm > calm, `${storm} > ${calm}`);
 });
 
-test("JOURNEY the act's shape: a money act seated anywhere, its pixels the world's, its way one of four", () => {
+test("JOURNEY the act's shape: a money act seated anywhere, its pixels the world's, its way one of three (2 is no way)", () => {
   assert.equal(SEAT_OF.journey, 'any');
   assert.deepEqual(ACT_KINDS.journey.keys, []);
   assert.equal(ACT_KINDS.journey.gold, true);
   const ok = { i: ID, to: [-4000, 7000], o: [10, 10], sp: 0, inn: 1, ship: 0, w: 3, rd: 1 };
   assert.equal(actValid({ k: 'journey', a: ok }), true);
-  for (const bad of [{ to: [8192, 0] }, { o: [1.5, 2] }, { w: 4 }, { sp: 2 }, { rd: true }, { i: 'x' }, { to: [1, 2, 3] }])
+  for (const bad of [{ to: [8192, 0] }, { o: [1.5, 2] }, { w: 4 }, { w: 2 }, { sp: 2 }, { rd: true }, { i: 'x' }, { to: [1, 2, 3] }])
     assert.equal(actValid({ k: 'journey', a: { ...ok, ...bad } }), false, JSON.stringify(bad));
   assert.equal(JOURNEY_RIDE_MS, GO_HOLD_MS, "a leader's journey vouches as long as its word stands");
   assert.equal(JOURNEY_WAY, JOURNEY_WAYS);
@@ -193,8 +198,8 @@ test("JOURNEY the page's ask: its way, its origin and its riders; offline the wi
   const besideAt = () => null;
   assert.equal(journeyWayOf({ besideAt }, {}, seated), JOURNEY_WAYS.rider);
   assert.equal(journeyWayOf({ besideAt }, {}, leading), JOURNEY_WAYS.fast, 'a follower');
-  assert.equal(journeyWayOf({}, { immersive: IT_POPUP.carriage }, leading), JOURNEY_WAYS.carriage);
-  assert.equal(journeyWayOf({}, { immersive: IT_POPUP.seafarer }, null), JOURNEY_WAYS.seafarer);
+  assert.equal(journeyWayOf({}, { carriage: true }, leading), JOURNEY_WAYS.carriage);
+  assert.deepEqual(Object.values(JOURNEY_WAYS), [0, 1, 3], "the numbers are the wire's");
   const pick = { pixel: { x: 420, y: 160 } };
   assert.deepEqual(journeyArgs(pick, { speedCautious: true, sleepModeInn: false, travelShip: true }, { x: 200, y: 150 }, leading),
     { to: [420, 160], o: [200, 150], sp: 1, inn: 0, ship: 1, w: 0, rd: 1 });

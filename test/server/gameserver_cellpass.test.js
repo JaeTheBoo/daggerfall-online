@@ -65,7 +65,7 @@ const keys = async () => {
   return { privateKey: kp.privateKey, publicKey: await importPublicKeyB64(raw, { subtle }) };
 };
 let minted = 0;
-const token = (privateKey, s) => mintToken({ s, n: s, k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) - (minted++ % 200) });
+const token = (privateKey, s) => mintToken({ s, n: s, k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) - (minted++ % 200) });
 /** A hello into `room` from `account` naming `id`, with `pass` when there is one: its welcome, or null when closed. */
 async function hailed(port, privateKey, account, id, room, pass = null) {
   // The token first: a socket that opened while the token was minted would miss its own `open`, send no hello, and be

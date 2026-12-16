@@ -344,8 +344,8 @@
   {
     "name": "SPECIAL-a-boss-on-a-towns-ground-unworn",
     "file": "game-server/src/restEncounters.js",
-    "old": "|| wilds || dungeon || ask.boss) record.street",
-    "new": "|| wilds || dungeon) record.street",
+    "old": "|| wilds || tier || dungeon || ask.boss) record.street",
+    "new": "|| wilds || tier || dungeon) record.street",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]

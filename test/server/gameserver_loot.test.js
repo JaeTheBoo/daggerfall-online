@@ -593,7 +593,7 @@ test('game server: the welcome names the dungeon whose loot it judges, a body\'s
   t.after(() => gs.close());
   const grants = [];
   gs.rooms.onGrant = (g) => grants.push(g);
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...REALM }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs', ...REALM }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   // A busy machine can open the socket before an await returns, so every listener goes on before the next await.
   const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
   const frames = [];
@@ -615,7 +615,7 @@ test('game server: the welcome names the dungeon whose loot it judges, a body\'s
   const seat = room.players.get('acct-one');
   assert.equal(seat.ci, REALM.ci, 'the token\'s realm character, whether a record came or not');
   // a seat with no realm character is told the server rolls it no bonus
-  const plain = await mintToken({ s: 'acct-two', n: 'Plain', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const plain = await mintToken({ s: 'acct-two', n: 'Plain', k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   const other = new WebSocket(`ws://localhost:${gs.port}/play`);
   const otherWelcome = new Promise((resolve) => other.on('message', (d) => JSON.parse(String(d)).t === 'welcome' && resolve(JSON.parse(String(d)))));
   other.on('open', () => other.send(JSON.stringify({ t: 'hello', tok: plain, room: CEMETERY, id: 'relay0002' })));
@@ -659,7 +659,7 @@ test('game server: the welcome names the dungeon whose loot it judges, a body\'s
 test('game server: the welcome says the server rolls a seat a bonus only when its record\'s read answered or may yet', { skip }, async (t) => {
   const { subtle } = globalThis.crypto;
   const { privateKey, publicKey } = await keys();
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...REALM }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs', ...REALM }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   const welcomeOf = async (seatOf) => {
     const gs = await createGameServer({ port: 0, publicKey, placeOf: () => dungeonLevel(files, CEMETERY), seatOf, log: () => {}, foes: true });
     t.after(() => gs.close());

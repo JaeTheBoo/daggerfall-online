@@ -10,7 +10,7 @@ import { keptFiles } from './bayLand.js';
 import { STAFF_DB, STAFF_FILE_STORE, keepMapFiles } from './arena2Pick.js';
 import {
   BESTIARY_GROUPS, GROUP_NAMES, WEAPON_METALS, ARMOUR_MATERIALS, formatPercent, formatNumber, formatTimes, difficultyOf, placeRates,
-  mithrilOrBetter, lootAt, metalDropChance, metalDropMetals, renownStageOf, serverMetalsAt, statPlaces, statsAt,
+  mithrilOrBetter, lootAt, metalDropChance, metalDropMetals, renownStageOf, serverMetalsAt, statPlaces, statsAt, qualityAcross,
 } from './bestiaryModel.js';
 import { createSpriteSource, spriteFileNames, SPRITE_PALETTE } from './bestiarySprites.js';
 import { createSpriteViewer } from './bestiaryViewer.js';
@@ -42,6 +42,18 @@ const HIT_RIDERS = Object.freeze({
 const PROOF_ELEMENT = Object.freeze({ flameproof: 'Fire', frostproof: 'Frost', venomproof: 'Poison', stormproof: 'Shock', spellproof: 'Magic' });
 const titleCase = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 const percentWords = (share) => `${Math.round(share * 100)}%`;
+/** The rows of a quality table: each tier's name, its field and its colour. */
+const QUALITY_ROWS = Object.freeze([['Magic or better', 'magicOrBetter', 'magic'], ['Rare or better', 'rareOrBetter', 'rare'], ['Legendary', 'legendary', 'legendary']]);
+
+/** A table of the three quality shares across levels or Lucks, the chosen column marked. */
+function qualityTable(caption, heading, entries, keyOf, chosen) {
+  const marked = (entry) => (keyOf(entry) === chosen ? ' current' : '');
+  return h('div', { class: 'tablewrap' }, h('table', { class: 'grid' },
+    h('caption', { text: caption }),
+    h('thead', null, h('tr', null, h('th', { scope: 'col', text: heading }), ...entries.map((entry) => h('th', { scope: 'col', class: marked(entry).trim(), text: String(keyOf(entry)) })))),
+    h('tbody', null, ...QUALITY_ROWS.map(([name, field, colour]) => h('tr', null, h('th', { scope: 'row' }, h('i', { class: `key ${colour}` }), name),
+      ...entries.map((entry) => h('td', { class: `num${marked(entry)}`, text: formatPercent(entry[field]) })))))));
+}
 
 /** What each boss trait does, in the rules' own shares. */
 function bossTraitWords(rules) {
@@ -255,6 +267,15 @@ export function createBestiaryView({ data, readFile, pickFiles = null, artBase =
       h('div', { class: 'legend' }, ...tierOrder.map(([name, colour]) => h('span', null, h('i', { class: `key ${colour}` }), `${name} `, h('b', { class: 'num', text: formatPercent(now.tiers[name]) })))),
       h('p', { class: 'notice small', text: 'Rare and Legendary gear is rarer early on and becomes more common as a character grows. These rates leave that out.' }),
     ] : [h('p', { class: 'dim small', text: 'It drops no gear, so there is nothing to grade.' })]));
+    // a foe whose level follows the player's grades its gear by its own level; any other foe's level is its own
+    const across = drops ? qualityAcross(data, monster, choice) : null;
+    const acrossPanel = across ? h('section', { class: 'infopanel wide' }, h('h3', { text: 'Quality as your level and Luck change' }),
+      h('p', { class: 'dim small', text: 'Share of bodies whose best piece is at least each tier.' }),
+      qualityTable(`By Luck, at level ${state.level}`, 'Luck', across.byLuck, (entry) => entry.luck, state.luck),
+      row.isClass
+        ? qualityTable(`By your level, at Luck ${state.luck}`, 'Level', across.byLevel, (entry) => entry.level, state.level)
+        : h('p', { class: 'dim small', text: `Its level is ${monster.level}, whatever yours is, so your level does not move these rates.` }),
+      h('p', { class: 'notice small', text: 'Rare and Legendary gear is rarer early on and becomes more common as a character grows. These rates leave that out.' })) : null;
     const materialPanel = (title, materials, baseMaterials, names, own) => panel(title, ...(drops ? [
       own ? null : h('p', { class: 'notice small', text: 'Too few pieces to measure this enemy alone. This is the shared roll outdoors.' }),
       h('div', { class: 'bars' }, ...names.filter((name) => (materials[name] ?? 0) >= 0.05 || (baseMaterials[name] ?? 0) >= 0.05)
@@ -307,7 +328,7 @@ export function createBestiaryView({ data, readFile, pickFiles = null, artBase =
     const favoured = monster.family ? rules.legendariesByFamily[monster.family] : null;
     fill(lootBody,
       h('p', { class: 'dim small wide', text: `Rarity odds ${formatTimes(multiplier)} · metal roll +${luckTenth}${drop ? ` · metal drop ${formatPercent(metalDropChance(rules, monster.id, state.luck))}` : ''} · ${state.online ? `online, ${stage.name}` : 'offline'}` }),
-      whatPanel, qualityPanel, materialPanel('Weapon metal', now.weaponMetals, base.weaponMetals, WEAPON_METALS, now.ownWeapons),
+      whatPanel, qualityPanel, acrossPanel, materialPanel('Weapon metal', now.weaponMetals, base.weaponMetals, WEAPON_METALS, now.ownWeapons),
       materialPanel('Armour material', now.armourMaterials, base.armourMaterials, ARMOUR_MATERIALS, now.ownArmour),
       luckPanel, panel(`What level ${state.level} does here`, list(levelLines)), playPanel, dungeonPanel,
       favoured ? panel('Legendaries it favours', h('p', { class: 'small', text: `A Legendary from it is ${rules.signatureWeight} times as likely to be one of these, where one fits the piece: ${favoured.join(', ')}.` })) : null,

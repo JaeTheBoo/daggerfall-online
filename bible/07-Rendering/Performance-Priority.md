@@ -60,19 +60,39 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   made, so a cold cache compiles with the page alive; the loading screen says "Preparing the graphics". The terrain's
   clip is built the turn the driver says done (`terrainClipSoon`), and the boot takes one breath there, so its work
   before and after is two tasks.
-- **First visit.** Answers whose inputs never change between launches (port sites, ground tiles, ship builds, ship
-  stand-ins, land pieces) are kept in the player's IndexedDB under a key naming the computation's pin and its inputs
-  (`src/systems/firstVisit/firstVisitStore.js`), so a stale answer is never read.
+- **First visit.** Answers whose inputs never change between launches (port sites, ground tiles, the coastal towns'
+  and the isles' rects, ship builds, ship stand-ins, land pieces, the colosseum's sealed mesh) are kept in the player's IndexedDB under a key naming the computation's pin and its inputs
+  (`src/systems/firstVisit/firstVisitStore.js`), so a stale answer is never read. The snow's packs about the player are
+  kept the same way, and a returning boot steps them on from their kept step (`src/systems/weather/snowpackKept.js`).
+- **An online load starts at its save.** The world stands first on the save's pixel, so the boot builds the place the
+  player returns to, with its kept snow, and never the classic start's (`src/scenes/bootStartHost.js`
+  `savedStartPixelOf`). Online the relay's clock runs the world, so that place stands in the hour the load restores.
+  An offline load, a save underground and a save past the Bay keep the boot's own start.
+- **The first files are read early.** While the intro and menu play, the front door reads the world's first files into
+  memory (`src/scenes/worldFilesHost.js` `warmWorldFiles`). They come from where the data gate lets the boot read: a
+  whole stored set, or the server when nothing is stored (`src/scenes/dataSource.js` `warmArena2Bytes`). It never asks
+  for a folder and never wipes a set. A realm character's boot parses them beside its join, because that boot plays
+  online or returns to the door whatever the join answers. Other boots parse them at their data step.
 - **Boot reads.** The network is asked beside the boot's work; a MAPS region's records are read where MAPS.BSA holds them
   (`src/formats/mapsFile.js`); the rect walks read each block once; a town file's edits are laid on its own base
-  (`src/formats/worldData/`); the isles' rects read a template's outline basis and draw no outline of it
-  (`src/world/etherWatersBake.js` `etherPlaceRects`); a port block's name is found by its index in a table.
+  (`src/formats/worldData/`); the isles' rects read a template's outline basis and draw no outline of it (`src/world/etherWatersBake.js` `etherPlaceRects`); a port
+  block's name is found by its index in a table. A block's index and its alternate name are read from one table of the
+  archive's names (`src/formats/blocksFile.js`), where DFU walks every record for each name. A province is found by
+  testing only the rings whose box holds the point (`src/world/tamriel/tamrielGeography.js` `provinceAt`), and a
+  capital's search reads each pixel's province once (`src/world/tamrielCapitals.js` `capitalPixel`).
 - **Town blocks.** A pack's block files are rebuilt on a worker ahead of the pixel that reads them, and read a breath
   apart (`src/scenes/blockAhead.js`, `bible/02-Formats/World-Data-Patches.md`).
 - **Town people.** A town's roads' word is begun during its build, a traveller a step (`bible/06-Systems/Living-World.md`,
   the warm). The atlas's check reads a capital only where it stands (`src/scenes/atlasHost.js`). A blade of grass asks
   the snow cover's lattice cell, kept between asks (`src/scenes/snowCoverHost.js`). The skin and two weather switches
   answer once a frame.
+- **The first frame.** What a game's first frame reads for the first time is kept small or spread out. The ship feed
+  makes the lanes past the Bay and each way in reach a piece a frame, and hands its list over once all stand
+  (`src/scenes/naval/laneShips.js` `LANE_MAKING_MS`). A Bay port counts the Bay's lanes alone, which give its count
+  (`src/scenes/townEconHost.js`). A pixel outside Cyrodiil's tiers is no hall, answered without the day's picks
+  (`src/systems/wild/wildDungeons.js` `wildHallMayStand`). A place's walk back to its last death reads the dice alone
+  in a cycle the character's turns do not name. A townsperson the road never takes reads only the cycles they name
+  (`src/systems/livingWorld/lives.js`).
 - **Desktop store.** The installed app answers a storage read from memory (`app/lib/fileStorage.cjs`).
 
 ### Online and crowds
@@ -152,12 +172,18 @@ Walking the overworld gives the same answers for less; the dry-ground answer is 
 - `test/scenes/perfv8.test.js` - the frame functions under V8's ceiling
 - `test/render/shaderstall.test.js`, `test/render/compilequeue.test.js`, `test/render/bootcompile.test.js`,
   `test/render/firstuse.test.js` - no pass waits on its compile
+- `test/systems/naval/laneships_making.test.js`, `test/systems/livingWorld/placeat_dice.test.js` - the first
+  frame's first reads, spread out or kept small
 - `test/systems/settings/parsememo.test.js`, `test/systems/modsettingsmemo.test.js`, `test/systems/bindingmemo.test.js`,
   `test/systems/frameclock_trim.test.js`, `test/systems/comeSailAway/tilexz.test.js`, `test/world/nearestfirst.test.js`,
   `test/systems/modsettingkept.test.js`, `test/systems/uiskinmemo.test.js`, `test/systems/windfallsettle.test.js` - the
   reads kept across frames
 - `test/player/keptscratch.test.js`, `test/render/framekept.test.js`, `test/scenes/worldframekept.test.js` - the lists
   and records kept across frames
+- `test/world/provinceringboxes.test.js` - the province lookup's ring boxes give every ring's answer
+- `test/scenes/bootstarthost.test.js` - an online load starts at its save's pixel
+- `test/scenes/worldfileswarm.test.js`, `test/systems/realm3.test.js` - the first files read at the front door and
+  beside a realm character's join
 - `test/systems/peerrange.test.js`, `test/scenes/perfyard.test.js`, `test/scenes/yardmerge.test.js`,
   `test/systems/naval/navfarai.test.js`, `test/systems/firstVisit/fv_versions.test.js`, `test/systems/memaudit.test.js`,
   `test/ai/coverCompact.test.js`, `test/tooling/storecache.test.js`, `test/scenes/ow_wide.test.js`
