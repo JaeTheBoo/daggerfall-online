@@ -1521,12 +1521,13 @@ export class Character {
       }
       if (unsold) console.log(`gains: ${h.id} ${mode} sale: ${unsold} sold ${unsold === 1 ? 'piece' : 'pieces'} not taken, ${heldBack === 'seat' ? 'no counter where it stood' : 'the stock did not price it'}`);
       // a sale is paid as its pieces are taken, at the counter's price: a change told now, with no room and no claim
-      // to wait for it (homeCounter.js salesPaidAtOnce). Coin past what one change carries keeps the room, as it was
+      // to wait for it (homeCounter.js salesPaidAtOnce). Coin past what one change carries keeps the room, as it was.
+      // The room lasts from the sale: the clock on the record stands at its last fold, which may be minutes ago
       let sale = null;
       if (soldWorth > 0) {
         const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
         const paysNow = atOnce && coinIn(h.owned.pc + soldWorth);
-        h.heldClock = { ...clock, cb: overKept(paysNow ? (clock.cb ?? null) : saleRoomed(clock.cb ?? null, soldWorth, clock.seconds ?? 0), soldOver, Infinity) };
+        h.heldClock = { ...clock, cb: overKept(paysNow ? (clock.cb ?? null) : saleRoomed(clock.cb ?? null, soldWorth, this._heldNow(h).clock.seconds), soldOver, Infinity) };
         if (paysNow) {
           sale = this._change(h.owned, { c: soldWorth });
           h.owned.pc += soldWorth;

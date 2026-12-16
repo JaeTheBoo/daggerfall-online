@@ -1207,9 +1207,10 @@ Gold from a source nobody named (`misc`: the console's and the probes' door) cap
 nothing too, so it is paid only where the home watches.
 
 **Kinds paid out of a server's record.** Under `claims on` a `held` kind is paid only out of what the server holds: a
-quest's take, a receipt's roll for a bounty, a contract, a spoil or a deed, and a sale's room. The hour's ceiling
-neither cuts it nor counts it, and its cap is that record's. The other kinds still share the ceiling, since part of
-each is the page's word: `cache`, `misc`, `pick`, `prize`, `sea`, `start`, `take`, `trade` and `wager`.
+quest's take, a receipt's roll for a bounty, a contract, a spoil or a deed, and a sale's room. A sale's room lasts
+`SALE_ROOM_S` held seconds from the sale (`claimBook.js` `saleRoomed`). The hour's ceiling neither cuts a `held` kind
+nor counts it, and its cap is that record's. The other kinds still share the ceiling, since part of each is the
+page's word: `cache`, `misc`, `pick`, `prize`, `sea`, `start`, `take`, `trade` and `wager`.
 
 **Load gifts** (`src/net/realm/giftBook.js`, `server/src/homeGifts.js`). A save from before a gift (the wallet, the
 binder and its starter deck, the lockpicks, the Portal Stones, the Portal Book) is given it once as it is restored. The
