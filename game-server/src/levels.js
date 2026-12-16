@@ -20,6 +20,7 @@ import { roomKeyFor } from '../../src/net/online.js';
 import { isCellRoom } from '../../src/net/wire.js';
 import { instanceOf, dungeonRoomDayOf } from '../../src/net/instanceRoom.js';
 import { rolledDayOf } from '../../src/world/dungeon/dungeonDayRoll.js';
+import { ownSpawnEntryOf, OWN_ROLL_DAY } from '../../src/world/dungeon/spawnOfDay.js';
 import { gsReaches } from '../../src/net/gsReach.js';
 import { trs, multiply } from '../../src/world/mat4.js';
 import { Collider } from '../../src/player/collider.js';
@@ -214,7 +215,8 @@ export function drownAbyss(built, dungeon, top) {
 
 /**
  * The level of a dungeon room the port made past the Bay, the continent installed: a day's room laid from that day's
- * roll, once `dayRolls` reads it, and null with no reader or no roll kept; any other room as dungeonLevel builds it.
+ * roll, once `dayRolls` reads it, and null with no reader or no roll kept; a spawn's room on its own roll, which is
+ * worked out here; any other room as dungeonLevel builds it.
  * @param {any} files @param {string} roomKey @param {(id: number) => any} getModel
  * @param {{ reach: string, dayRolls: ?{ rollOf: (id: number, day: number) => Promise<object | null> } }} options
  */
@@ -222,6 +224,8 @@ function pastTheBayLevel(files, roomKey, getModel, { reach, dayRolls }) {
   const day = dungeonRoomDayOf(roomKey);
   if (day === null) return dungeonLevel(files, roomKey, getModel, { reach });
   const id = Number(DUNGEON_KEY.exec(roomKey)?.[1]);
+  const own = day === OWN_ROLL_DAY ? ownSpawnEntryOf(id) : null;
+  if (own) return dungeonLevel(files, roomKey, getModel, { reach, dayRoll: own });
   if (!dayRolls) return null;
   return dayRolls.rollOf(id, day).then((roll) => (roll ? dungeonLevel(files, roomKey, getModel, { reach, dayRoll: { day, roll } }) : null));
 }

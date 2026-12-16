@@ -4,7 +4,8 @@ Online, the dungeons the world makes past the Iliac Bay change each UTC day. A l
 type, size, plan, name and the ground at its door can be different each day. A spawned dungeon keeps its pixel. Its
 dungeon type, size, plan, name and whether it is Elite can be different each day. Each of them also holds more or less
 treasure on some days. The account service draws one roll for each dungeon each day. Every page and the game server lay
-the dungeon from that roll with their own game files. Offline, a lair keeps its map id's own layout.
+the dungeon from that roll with their own game files. Offline, a lair keeps its map id's own layout, and no spawned
+dungeon stands.
 
 ## How it works
 
@@ -41,10 +42,16 @@ the dungeon from that roll with their own game files. Offline, a lair keeps its 
   its pool, so a huge one keeps its template's one interior block. The sign at the door says Huge
   (`src/world/dungeon/dungeonLabel.js`). It says Large for a full dungeon.
 - **Laying a spawn** (`src/world/dungeon/spawnOfDay.js` `spawnCloneOn`). The plan seed picks a template among the
-  spawns' templates, which gives the dungeon type, the name and the ground at the door. The roll says whether the spawn
-  is Elite. The pools are the spawns' own templates' blocks, gathered as a lair's are. Which pixels stand a spawn, and
-  each spawn's clocks, are the world's as before (`src/world/spawnedDungeons.js`). With no roll, a spawn is the world's
-  own clone of its pixel. The online size draw never shrinks a spawn laid from a roll.
+  spawns' templates, which gives the kind, the dungeon type and the ground at the door. The roll says whether the
+  spawn is Elite. `lairName` names it as it names a lair, so it does not keep its template's name. The pools are the
+  spawns' own templates' blocks, gathered as a lair's are. Which pixels stand a spawn, and each spawn's clocks, are
+  the world's as before (`src/world/spawnedDungeons.js`). The online size draw never shrinks a spawn laid from a roll.
+- **A spawn's own roll** (`src/world/dungeon/spawnOfDay.js` `ownSpawnEntryOf`). Until a day's roll comes, or when none
+  does, a spawn stands on a roll worked out from its pixel. It is Elite as the pixel is, at the size the online world
+  draws for its id, with normal treasure. It is kept under `OWN_ROLL_DAY`, day 1 of the clock, which the service never
+  draws. So its room is `.d1`, and the game server works the roll out itself and asks nobody. A spawn held on a null
+  roll is a clone of a Bay dungeon, under that dungeon's name and in the room with no day tag. Only a record from before
+  the rolls holds one, as its markers, remains or anchor lie in that clone.
 - **Richness** (`src/world/dungeon/dungeonRichness.js`). The treasure piles of a poor dungeon hold half of a normal
   dungeon's, and a rich one's hold half as much again (`RICHNESS_LOOT`). It moves how many pieces a pile rolls and its
   gold, with an Elite dungeon's own share on top. It moves no foe's body and no piece's rarity. The page and the game
@@ -52,14 +59,15 @@ the dungeon from that roll with their own game files. Offline, a lair keeps its 
   hold as much on the whole as if no dungeon were poor or rich. No sign tells a player how rich a dungeon is.
 - **The page's book** (`src/net/dungeonDayBook.js` `createDungeonDayBook`), online only. It gathers asks for 250 ms,
   keeps today's rolls, and turns its day at its own moment in the ten minutes past midnight (`src/net/dayTurn.js`), or
-  at once when the service answers a later day. After a failed ask it waits a minute. Until a roll comes, a dungeon
-  stands on its map id's own layout.
+  at once when the service answers a later day. After a failed ask it waits a minute. Until a roll comes, a lair
+  stands on its map id's own layout and a spawn on its own roll.
 - **The world's wiring** (`src/scenes/dungeonDayHost.js` `createDungeonDayHost`). Each time the player comes into
   another 8-pixel cell, the page asks for the lairs within two cells. In the same ask it names the spawns in that cell
   and the cells beside it (`SPAWN_ROLLS_REACH`), on land past the Bay (`src/scenes/spawnGroundHost.js`
   `spawnIdsNear`). A roll that comes or moves builds its dungeon's pixel again, and a spawn stood on another roll is
   laid again (`src/scenes/spawnStandHost.js`). At a dungeon's door the page waits up to 4 s for the roll, then enters
-  the dungeon as the roll lays it.
+  the dungeon as the roll lays it. The entered dungeon's roll is held from the door on, also while the dungeon still
+  builds.
 - **What keeps a roll.** The book holds a roll for each holder: the dungeon the player is in, a loaded save or a
   Recall, each running quest, and the remains of each of the family's fallen. A held roll stays in force over the day's
   turn until its last holder lets go. Where two holders keep different rolls, the first holder's is in force. A held
@@ -76,22 +84,23 @@ the dungeon from that roll with their own game files. Offline, a lair keeps its 
   the entrance.
 - **The day's room** (`src/net/instanceRoom.js` `dungeonDayTag`). A lair or a spawn laid from a roll is a room of its
   own each day: its key carries `.d<day>` after its size and curated tags, and before an instance's tag. A dungeon on
-  its map id's own layout has no day tag. The day is no layout tag: the place is still `dungeon:m<id>` (`instancePlaceOf`). The held
-  map (`automapKeyOf`, `@<day>`), the remains (`remainsWholeAt`), the instance door's site and a party ping's place are
-  each day's own. The room's memory and its Delve are the room's, so they are each day's too.
+  its map id's own layout has no day tag, and a spawn on its own roll has `.d1`. The day is no layout tag: the place
+  is still `dungeon:m<id>` (`instancePlaceOf`). The held map (`automapKeyOf`, `@<day>`), the remains
+  (`remainsWholeAt`), the instance door's site and a party ping's place are each day's own. The room's memory and its
+  Delve are the room's, so they are each day's too.
 - **The game server** (`game-server/src/dayRollReads.js`). The relay gives each day's room of a lair or a spawn past
   the Bay to the game server (`server/src/gsDungeons.js` `gsDungeonRoom`), and no Bay dungeon's. Before it builds the
   room, the server reads that day's roll at `POST /v1/gs/dungeon-day`, signed with `GS_GRANT_KEY`
   (`src/net/gsDayRollLaw.js`). The door reads a day a page's ask drew and never draws one. Each thread keeps up to
   `READS_KEPT_MAX` (4096) rolls and lays the dungeon from the roll as the page does (`lairLocationOn`,
-  `spawnCloneOn`). After a failed read, the room runs no layout foes until it empties and is built again. With no grant key, the server builds no
-  day's room and says so once.
-- **Deploy order.** Deploy the relay (`world404`) before the pages. An older relay takes a day's room for no world
-  room.
+  `spawnCloneOn`). After a failed read, the room runs no layout foes until it empties and is built again. With no
+  grant key, the server builds no day's room and says so once.
+- **Deploy order.** Deploy the relay (`world404`) and the game server before the pages. An older relay takes a day's
+  room for no world room. An older game server lays no foes in a spawn's own room.
 - **Limits.** A staff teleport to a player in a day's room lays the dungeon from the staff member's own book, which can
   be another day just after midnight. Party members can hold different days for a short time after midnight. A quest is
   shared with its roll, but the remains and an anchor are one player's: a party member enters the day's own layout. The
-  Overworld shows a far spawn not asked for yet as its map id's own clone. A spawn's clocks are its pixel's, so a spawn
+  Overworld shows a far spawn not asked for yet as its own roll lays it. A spawn's clocks are its pixel's, so a spawn
   that died stays gone over the day's turn until it stands again. The service answers any dungeon's roll to a signed-in
   account, so a player with a client of their own can look for the day's rich ones.
 

@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import { DAY_ROLLS_GATHER_MS, DAY_ROLLS_RETRY_MS } from '../../src/net/dungeonDayBook.js';
 import { DAY_ROLLS_ASK_MAX, DUNGEON_DAY_MS } from '../../src/world/dungeon/dungeonDayRoll.js';
 import { lairPlaceId } from '../../src/world/tamrielDungeons.js';
-import { LAIRS, NOON, answerFor, bookOn, fakeClock, fakeDoor, lairRoll } from './dungeonDayFakes.mjs';
+import { ownSpawnEntryOf } from '../../src/world/dungeon/spawnOfDay.js';
+import { LAIRS, NOON, SPAWNS, answerFor, bookOn, fakeClock, fakeDoor, lairRoll, spawnRoll } from './dungeonDayFakes.mjs';
 
 test('asks are gathered, cut to the bound the service takes, and the host told which rolls came', async () => {
   const clock = fakeClock();
@@ -110,6 +111,30 @@ test("a wait for a dungeon's roll is answered when it comes, and given up when i
   const lost = book.ready(LAIRS[1], 5000);
   await clock.advance(5000);
   assert.equal(await lost, null);
+});
+
+test("a spawned dungeon no roll has come for stands on its own, one object, until one comes; the host is told only of a change", async () => {
+  const clock = fakeClock();
+  const told = [];
+  const door = fakeDoor(answerFor(20_000));
+  const book = bookOn(clock, door, { onRolls: (ids) => told.push(...ids) });
+  const [spawn] = SPAWNS;
+  const own = book.inForce(spawn);
+  assert.deepEqual(own, ownSpawnEntryOf(spawn));
+  assert.equal(book.inForce(spawn), own, 'the same object, so what is laid on it is kept');
+  assert.equal(book.rollOf(spawn), own.roll);
+  assert.equal(book.entryOf(spawn), null, 'none has come');
+  assert.ok(book.hold(spawn, own, 'inside'), 'held as any roll is');
+  assert.deepEqual(told, [], 'entered on the roll it stood on: nothing to stand again');
+  book.release(spawn, 'inside');
+  assert.deepEqual(told, [], 'and left so');
+  await clock.advance(DAY_ROLLS_GATHER_MS);
+  assert.deepEqual(book.inForce(spawn), { day: 20_000, roll: spawnRoll(1) }, "the day's, asked for as it was let go");
+  assert.deepEqual(told, [spawn]);
+  assert.ok(book.hold(spawn, { day: 20_000, roll: null }, 'quest-1'), 'a record from before the rolls');
+  assert.equal(book.rollOf(spawn), null, "the clone it was made in, not the spawn's own roll");
+  assert.deepEqual(told, [spawn, spawn]);
+  book.stop();
 });
 
 test("a page turns its day at its own moment past midnight, not at midnight", async () => {

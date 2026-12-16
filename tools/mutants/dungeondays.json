@@ -20,8 +20,8 @@
   {
     "name": "dungeondays-inside-let-go",
     "file": "src/scenes/dungeonDayHost.js",
-    "old": "    if (insideId !== null && here !== insideId) {",
-    "new": "    if (false) {",
+    "old": "    else if (entered && (entered.wasIn || nowMs() - entered.at > SAVED_ROLL_HOLD_MS)) letGoOfEntered();",
+    "new": "",
     "tests": [
       "test/scenes/dungeondayhost.test.js"
     ]
@@ -687,8 +687,8 @@
   {
     "name": "dungeondays-recall-over-the-entered",
     "file": "src/scenes/dungeonDayHost.js",
-    "old": "    if (!isRerollingId(id)) return;\n    letGoBehind();\n",
-    "new": "    if (!isRerollingId(id)) return;\n",
+    "old": "    if (dungeonIdOfKey(insideKey()) !== entered?.id) letGoOfEntered();\n",
+    "new": "",
     "tests": [
       "test/scenes/dungeondayhost.test.js",
       "test/scenes/recallday.test.js"
@@ -728,6 +728,141 @@
     "new": "          modes?.setPlayerLocalPosition(anchorLanding(a));",
     "tests": [
       "test/scenes/recallday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-names-kept",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "  const named = roll ? { ...template,",
+    "new": "  const named = false ? { ...template,",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-name-not-by-roll",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "hash32(SPAWN_DAY_NAME_SALT, roll.layoutSeed)",
+    "new": "hash32(SPAWN_DAY_NAME_SALT, 1)",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-name-kind-unread",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "  return lairName(locationType, dungeonType, bank,",
+    "new": "  return lairName(0, dungeonType, bank,",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-elite-lost",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "    elite: isEliteSpawn(WORLD_SALT, px, py),\n    size:",
+    "new": "    elite: false,\n    size:",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-size-full",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "    size: String(onlineSizeOfId(id)),",
+    "new": "    size: 'full',",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-rich",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "    richness: 'normal',",
+    "new": "    richness: 'rich',",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-one-layout",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "    layoutSeed: hash32(SPAWN_OWN_LAYOUT_SALT, px, py),",
+    "new": "    layoutSeed: SPAWN_OWN_LAYOUT_SALT,",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-any-dungeon",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "  if (!isSpawnWorldId(id)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-book-without",
+    "file": "src/net/dungeonDayBook.js",
+    "old": "      return entryOf(id) ?? ownEntryOf(id) ?? (isRerollingId(id)",
+    "new": "      return entryOf(id) ?? (isRerollingId(id)",
+    "tests": [
+      "test/net/dungeondaybook.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-book-made-anew",
+    "file": "src/net/dungeonDayBook.js",
+    "old": "    if (made) own.set(id, made);\n",
+    "new": "",
+    "tests": [
+      "test/net/dungeondaybook.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-book-over-held-null",
+    "file": "src/net/dungeonDayBook.js",
+    "old": "(entryOf(id) ?? ownEntryOf(id))?.roll ?? null;",
+    "new": "entryOf(id)?.roll ?? ownEntryOf(id)?.roll ?? null;",
+    "tests": [
+      "test/net/dungeondaybook.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-server-asks",
+    "file": "game-server/src/levels.js",
+    "old": "  const own = day === OWN_ROLL_DAY ? ownSpawnEntryOf(id) : null;",
+    "new": "  const own = null;",
+    "tests": [
+      "test/server/gameserver_spawndays.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-server-every-day",
+    "file": "game-server/src/levels.js",
+    "old": "  const own = day === OWN_ROLL_DAY ? ownSpawnEntryOf(id) : null;",
+    "new": "  const own = ownSpawnEntryOf(id);",
+    "tests": [
+      "test/server/gameserver_spawndays.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-let-go-while-building",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    else if (entered && (entered.wasIn || nowMs() - entered.at > SAVED_ROLL_HOLD_MS)) letGoOfEntered();",
+    "new": "    else if (entered) letGoOfEntered();",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-never-in-held",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "(entered.wasIn || nowMs() - entered.at > SAVED_ROLL_HOLD_MS)",
+    "new": "entered.wasIn",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
     ]
   }
 ]

@@ -111,6 +111,34 @@ test('a lair\'s door waits for its roll, holds it while the player is inside, an
   assert.deepEqual(book.inForce(lairPlaceId(11)), { day: TODAY + 1, roll: null }, 'out: today\'s, asked for again');
 });
 
+test('a dungeon still building as the host ticks keeps the roll it was entered on, over the day\'s turn too; an entry that never stands lets go', async () => {
+  const { clock, book, state, host } = world();
+  const [id] = SPAWNS;
+  const entering = host.enter(spawnHit(id));
+  await clock.advance(DAY_ROLLS_GATHER_MS);
+  await entering;
+  host.tick();
+  assert.deepEqual(book.entryOf(id), { day: TODAY, roll: spawnRoll(5) });
+  await clock.advance(DUNGEON_DAY_MS / 2);
+  assert.deepEqual(book.inForce(id), { day: TODAY, roll: spawnRoll(5) }, 'the day turned while it built: still held');
+  state.inside = `dungeon:${id}`;
+  host.tick();
+  state.inside = null;
+  host.tick();
+  assert.notEqual(book.inForce(id)?.day, TODAY, 'been in and out: let go');
+  const [, other] = SPAWNS;
+  const refused = host.enter(spawnHit(other));
+  await clock.advance(DAY_ROLL_ENTRY_WAIT_MS);
+  await refused;
+  const stood = book.inForce(other);
+  host.tick();
+  assert.equal(book.hold(other, { day: TODAY - 1, roll: spawnRoll(9) }, 'quest'), true);
+  assert.deepEqual(book.inForce(other), stood, 'the entry holds before the quest');
+  await clock.advance(SAVED_ROLL_HOLD_MS + 1);
+  host.tick();
+  assert.deepEqual(book.inForce(other), { day: TODAY - 1, roll: spawnRoll(9) }, 'never stood in: let go after the wait');
+});
+
 test('a spawn\'s door waits for its roll, holds it while the player is inside, and hands the door the spawn its pixel stands on that roll', async () => {
   const { clock, book, state, laidAt, host } = world();
   const [id] = SPAWNS;

@@ -1,14 +1,50 @@
 // @ts-check
 // A spawned dungeon past the Bay stands each day as that day's roll lays it: the roll picks its template, the ground at
-// its door and its foes' table, says whether it is Elite, and lays a plan of its own as a lair's is laid, out of every
-// block Daggerfall has for that dungeon type. Where it stands is never rolled. With no roll in force it is the world's
-// own clone of its pixel. The page's spawn host and the game server both lay a spawn here, so they agree.
-import { hash32, isEliteSpawn, pickTemplate, synthesizeDungeonLocation } from '../spawnedDungeons.js';
-import { lairPools, planOfDayRoll } from '../tamrielDungeons.js';
+// its door and its foes' table, says whether it is Elite, names it, and lays a plan of its own as a lair's is laid, out
+// of every block Daggerfall has for that dungeon type. Where it stands is never rolled. Until a day's roll comes it
+// stands on a roll of its own, worked out from its pixel. A spawn on the Bay, or one held for a record from before the
+// rolls, is a clone of a Bay dungeon. The page's spawn host and the game server both lay a spawn here, so they agree.
+import { hash32, isEliteSpawn, pickTemplate, synthesizeDungeonLocation, WORLD_SALT } from '../spawnedDungeons.js';
+import { lairName, lairPools, planOfDayRoll } from '../tamrielDungeons.js';
+import { onlineSizeOfId } from '../dungeonSizeDraw.js';
+import { provinceNameBank } from '../tamrielPeople.js';
+import { provinceKeyBeyondBay } from '../tamriel/tamrielLand.js';
+import { worldLanePixel } from '../worldWide/worldLanes.js';
+import { getNameBankOfRegion } from '../../characters/nameHelper.js';
+import { isSpawnWorldId } from '../../net/madeDungeonIds.js';
 import { isSpawnDayRoll } from './dungeonDayRoll.js';
 
 /** The salt a day's layout seed is mixed with to pick a spawn's template, so the pick is none of the plan's draws. */
 const SPAWN_DAY_TEMPLATE_SALT = 0x5a7d;
+/** The salt a day's layout seed is mixed with to draw a spawn's name, so the name is none of the plan's draws either. */
+const SPAWN_DAY_NAME_SALT = 0x3c19;
+/** The salt a spawn's own layout seed is drawn on, off its pixel. */
+const SPAWN_OWN_LAYOUT_SALT = 0x61e7;
+
+/**
+ * The day a spawn's own roll is kept under. It is a day of 1970, which the account service never draws, so the room
+ * laid from a spawn's own roll is neither a day's room nor the room of the clone from before the rolls.
+ */
+export const OWN_ROLL_DAY = 1;
+
+/**
+ * The roll a spawned dungeon past the Bay stands on while no day's roll is known, under OWN_ROLL_DAY: Elite as its pixel
+ * is, the size the online world draws for its id, and treasure as normal, so it is worth no more than it was before the
+ * rolls. The page and the game server each work out the same one. Null for any other dungeon.
+ * @param {number} id a map id
+ * @returns {?Readonly<{ day: number, roll: import('./dungeonDayRoll.js').SpawnDayRoll }>}
+ */
+export function ownSpawnEntryOf(id) {
+  if (!isSpawnWorldId(id)) return null;
+  const [px, py] = worldLanePixel(id);
+  const roll = Object.freeze({
+    elite: isEliteSpawn(WORLD_SALT, px, py),
+    size: String(onlineSizeOfId(id)),
+    richness: 'normal',
+    layoutSeed: hash32(SPAWN_OWN_LAYOUT_SALT, px, py),
+  });
+  return Object.freeze({ day: OWN_ROLL_DAY, roll });
+}
 
 /** @type {WeakMap<readonly any[], ReturnType<typeof lairPools>>} each template list's block pools, read once */
 const poolsOfTemplates = new WeakMap();
@@ -34,18 +70,32 @@ export const spawnTemplateOfRoll = (templates, roll) =>
   templates?.length ? templates[hash32(SPAWN_DAY_TEMPLATE_SALT, roll.layoutSeed) % templates.length] : null;
 
 /**
- * The spawned dungeon on pixel (px, py), dressed as where it stands, or null with no template. A spawn's roll in
- * `dayRoll` (net/dungeonDayBook.js inForce, past the Bay only) picks its template and Elite flag and lays its plan; with
- * no roll the world's hash picks them. A clone laid while a roll was asked for keeps `dayRoll`, for a save and a quest.
+ * The name a roll gives the spawn on pixel (px, py), as a lair is named: its template's kind and dungeon type's frame,
+ * round the names of the province's people or the frame's monsters. It does not keep the Bay dungeon's name.
+ * @param {any} template @param {{ layoutSeed: number }} roll
+ * @param {{ px: number, py: number, regionIndex: number }} place
+ */
+function spawnNameOfRoll(template, roll, { px, py, regionIndex }) {
+  const { locationType, dungeonType } = template.mapTableData;
+  const bank = provinceNameBank(provinceKeyBeyondBay(px, py)) ?? getNameBankOfRegion(regionIndex);
+  return lairName(locationType, dungeonType, bank, hash32(SPAWN_DAY_NAME_SALT, roll.layoutSeed));
+}
+
+/**
+ * The spawned dungeon on pixel (px, py), dressed as where it stands, or null with no template. The roll in `dayRoll`
+ * (net/dungeonDayBook.js inForce, past the Bay only) picks its template, name, plan and Elite flag, and it keeps
+ * `dayRoll` for a save and a quest. With no roll it is a clone of the template the world's hash picks, under its name.
  * @param {readonly any[]} templates the spawns' templates (spawnedDungeons.js spawnTemplates)
- * @param {{ salt: number, px: number, py: number, where?: object, dayRoll?: ?{ day: number, roll: any } }} place
+ * @param {{ salt: number, px: number, py: number, where?: { regionIndex?: number, regionName?: string, politic?: number, climate?: any }, dayRoll?: ?{ day: number, roll: any } }} place
  * @returns {?any}
  */
 export function spawnCloneOn(templates, { salt, px, py, where = {}, dayRoll = null }) {
   const roll = isSpawnDayRoll(dayRoll?.roll) ? dayRoll.roll : null;
   const template = roll ? spawnTemplateOfRoll(templates, roll) : pickTemplate(templates, salt, px, py);
   if (!template) return null;
-  const clone = synthesizeDungeonLocation(template, {
+  const regionIndex = where.regionIndex ?? template.regionIndex;
+  const named = roll ? { ...template, name: spawnNameOfRoll(template, roll, { px, py, regionIndex }) } : template;
+  const clone = synthesizeDungeonLocation(named, {
     salt,
     px,
     py,

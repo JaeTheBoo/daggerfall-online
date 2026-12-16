@@ -23,11 +23,13 @@ export const DAY_ROLLS_REACH = 2 * LAIR_CELL;
 /** The spawned dungeons asked for ahead: those in the player's cell and the cells beside it, counted from the cell's
  *  middle, so each pixel the land view builds stands its spawn on its roll wherever the player goes in the cell. */
 export const SPAWN_ROLLS_REACH = LAIR_CELL + LAIR_CELL / 2;
-/** How long a dungeon's door waits for its roll. Past it, the dungeon is laid on its map id's own layout. */
+/** How long a dungeon's door waits for its roll. Past it, a lair is laid on its map id's own layout and a spawned dungeon
+ *  on its own roll (world/dungeon/spawnOfDay.js ownSpawnEntryOf). */
 export const DAY_ROLL_ENTRY_WAIT_MS = 4000;
 /** How often the player's cell, the dungeon entered and the quests' sites are read. */
 export const DAY_ROLLS_TICK_MS = 2000;
-/** How long a save's or an anchor's roll is held for the load or the Recall to re-enter its dungeon. */
+/** How long a save's or an anchor's roll is held for the load or the Recall to re-enter its dungeon, and an entered
+ *  dungeon's for the player to stand in it. */
 export const SAVED_ROLL_HOLD_MS = 60_000;
 
 /**
@@ -130,8 +132,8 @@ export function createDungeonDayHost({
   stopEvery = clearInterval,
 }) {
   let askedCell = '';
-  /** @type {?number} */
-  let insideId = null;
+  /** @type {?{ id: number, at: number, wasIn: boolean }} the dungeon entered, and whether the player has stood in it */
+  let entered = null;
   /** @type {?{ id: number, at: number }} */
   let saved = null;
   /** @type {Map<string, number>} each quest and each of the fallen that holds a roll, with the dungeon it holds */
@@ -153,13 +155,18 @@ export function createDungeonDayHost({
     book.want([...lairIdsNear(pixel.x, pixel.y, DAY_ROLLS_REACH), ...spawns]);
   }
 
-  /** Lets go of the entered dungeon once the player is out of it, and of a save's roll no load re-entered. */
+  /** Lets go of the dungeon entered. */
+  function letGoOfEntered() {
+    if (entered) book.release(entered.id, INSIDE);
+    entered = null;
+  }
+
+  /** Lets go of the entered dungeon once the player is out of it, never while it still builds, and of a save's roll no
+   *  load re-entered. */
   function letGoBehind() {
     const here = dungeonIdOfKey(insideKey());
-    if (insideId !== null && here !== insideId) {
-      book.release(insideId, INSIDE);
-      insideId = null;
-    }
+    if (entered && here === entered.id) entered.wasIn = true;
+    else if (entered && (entered.wasIn || nowMs() - entered.at > SAVED_ROLL_HOLD_MS)) letGoOfEntered();
     if (saved && saved.id !== here && nowMs() - saved.at > SAVED_ROLL_HOLD_MS) {
       book.release(saved.id, SAVED);
       saved = null;
@@ -187,10 +194,11 @@ export function createDungeonDayHost({
   }
 
   /** Holds `dayRoll` for dungeon `id` until the player is inside it, or the wait is past. A dungeon the player has just
-   *  come out of is let go of first, so the roll it was entered on gives way. @param {number} id @param {any} dayRoll */
+   *  come out of, however soon, is let go of first, so the roll it was entered on gives way.
+   *  @param {number} id @param {any} dayRoll */
   function holdForReturn(id, dayRoll) {
     if (!isRerollingId(id)) return;
-    letGoBehind();
+    if (dungeonIdOfKey(insideKey()) !== entered?.id) letGoOfEntered();
     if (saved && saved.id !== id) book.release(saved.id, SAVED);
     saved = null;
     if (book.hold(id, rollKept(dayRoll), SAVED)) saved = { id, at: nowMs() };
@@ -203,7 +211,7 @@ export function createDungeonDayHost({
     /**
      * At a rerolling dungeon's door: waits a moment for its roll, holds the roll in force while the player is inside,
      * and hands the door the dungeon as that roll lays it. Always answers true: a roll that does not come leaves the
-     * map id's layout.
+     * dungeon as it stands with none.
      * @param {any} hit the door's hit, its `dfLocation` the dungeon as the exterior stood it
      */
     async enter(hit) {
@@ -211,9 +219,9 @@ export function createDungeonDayHost({
       const pixel = isRerollingId(id) ? rerollingPixelOf(id) : null;
       if (!pixel) return true;
       await book.ready(id, DAY_ROLL_ENTRY_WAIT_MS);
-      if (insideId !== null && insideId !== id) book.release(insideId, INSIDE);
+      if (entered?.id !== id) letGoOfEntered();
       book.hold(id, book.inForce(id), INSIDE);
-      insideId = id;
+      entered = { id, at: nowMs(), wasIn: false };
       if (saved?.id === id) {
         book.release(id, SAVED);
         saved = null;

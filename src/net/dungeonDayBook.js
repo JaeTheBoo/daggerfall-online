@@ -2,13 +2,19 @@
 // The day's rolls of the dungeons past the Bay that reroll, on this page (the account service draws and keeps them):
 // asked ahead for the dungeons around the player, kept for the UTC day they stand for, and asked again when the day
 // turns (at this page's own moment past midnight, net/dayTurn.js). A quest, a save or the dungeon the player is inside
-// holds the roll it was made with, so that dungeon keeps its layout after the day turns. Offline there is no book, and
-// every lair stands on its map id's own layout.
+// holds the roll it was made with, so that dungeon keeps its layout after the day turns. Until a roll comes, a lair
+// stands on its map id's own layout and a spawned dungeon on its own roll. Offline there is no book: every lair stands
+// on its map id's layout, and no spawned dungeon stands.
 import { DAY_ROLLS_ASK_MAX, DUNGEON_DAY_MS, isDayRollFor } from '../world/dungeon/dungeonDayRoll.js';
+import { ownSpawnEntryOf } from '../world/dungeon/spawnOfDay.js';
 import { isRerollingId } from './madeDungeonIds.js';
 import { turnedDayOf } from './dayTurn.js';
 
-/** @typedef {{ day: number, roll: any }} DayEntry a roll with the UTC day it stands for; a null roll is the map id's own layout */
+/**
+ * A roll with the day it stands for. A null roll is the map id's own layout: a lair's plan off its id, or the Bay clone a
+ * spawned dungeon was before the rolls, which a record from then holds.
+ * @typedef {{ day: number, roll: any }} DayEntry
+ */
 /** @typedef {{ ok: boolean, data?: any, error?: string }} DoorAnswer the service door's answer (net/accountClient.js `call`) */
 
 /** The asks gathered this long before one is sent, so a pixel's neighbours go in one ask. */
@@ -37,6 +43,8 @@ export function createDungeonDayBook({
   const today = new Map();
   /** @type {Map<number, Map<string, DayEntry>>} the rolls held by a quest, a save or the dungeon entered, by map id */
   const held = new Map();
+  /** @type {Map<number, DayEntry>} the spawned dungeons' own rolls, one object each, so a spawn laid on one is kept */
+  const own = new Map();
   /** @type {Set<number>} the dungeons to ask today's roll of */
   const wanted = new Set();
   /** @type {Set<number>} the dungeons in an ask not answered yet */
@@ -54,6 +62,16 @@ export function createDungeonDayBook({
     if (holders?.size) return holders.values().next().value ?? null;
     return today.has(id) ? { day, roll: today.get(id) } : null;
   };
+
+  /** A spawned dungeon's own roll, made once, or null for any other dungeon. @param {number} id */
+  const ownEntryOf = (id) => {
+    const made = own.get(id) ?? ownSpawnEntryOf(id);
+    if (made) own.set(id, made);
+    return made;
+  };
+
+  /** The roll a dungeon is laid from now: the one known, else a spawned dungeon's own, else null. @param {number} id */
+  const laidRollOf = (id) => (entryOf(id) ?? ownEntryOf(id))?.roll ?? null;
 
   /** Tells the host the dungeons whose roll in force moved. @param {number[]} ids */
   const told = (ids) => {
@@ -153,16 +171,16 @@ export function createDungeonDayBook({
     /** A count that moves each time a roll in force moves, for a reader keeping what it laid from them. */
     version: () => version,
     /**
-     * The roll a dungeon is laid from now: the one a quest, a save or the entered dungeon holds, else today's, else
-     * null - asked for, and its map id's own layout stands until it comes.
+     * The roll a dungeon is laid from now: the one a quest, a save or the entered dungeon holds, else today's, else a
+     * spawned dungeon's own, else null for a lair, which stands on its map id's own layout until its roll comes.
      * @param {number} id
      */
     rollOf(id) {
       turnIfDue();
-      return entryOf(id)?.roll ?? null;
+      return laidRollOf(id);
     },
     /**
-     * The roll in force with its day, for a quest or a save to keep, or null.
+     * The roll held or come for a dungeon, with its day, or null while none has.
      * @param {number} id
      * @returns {?DayEntry}
      */
@@ -182,7 +200,7 @@ export function createDungeonDayBook({
     },
     /**
      * The roll in force for a dungeon, waited for up to `waitMs` when none is held yet. Answers null for a dungeon that
-     * does not reroll, or when no roll came in time: its map id's own layout stands.
+     * does not reroll, or when no roll came in time: it stands as inForce says.
      * @param {number} id @param {number} waitMs
      * @returns {Promise<?DayEntry>}
      */
@@ -210,14 +228,14 @@ export function createDungeonDayBook({
     },
     /**
      * What a quest, a save or an entry keeps of a dungeon that rerolls: the roll in force with its day, or, when none
-     * has come yet, the map id's own layout (a null roll) - the layout the page stands now either way. Null for a
-     * dungeon that does not reroll.
+     * has come yet, a spawned dungeon's own roll or a lair's map id's own layout (a null roll) - the layout the page
+     * stands now each way. Null for a dungeon that does not reroll.
      * @param {number} id
      * @returns {?DayEntry}
      */
     inForce(id) {
       turnIfDue();
-      return entryOf(id) ?? (isRerollingId(id) ? { day, roll: null } : null);
+      return entryOf(id) ?? ownEntryOf(id) ?? (isRerollingId(id) ? { day, roll: null } : null);
     },
     /**
      * Holds a roll for a dungeon under `holder` (a quest's id, 'save', 'inside'), so the dungeon is laid from it whatever
@@ -229,11 +247,11 @@ export function createDungeonDayBook({
       const kept = /** @type {any} */ (entry);
       const isLayout = kept?.roll === null ? isRerollingId(id) : isDayRollFor(id, kept?.roll);
       if (!kept || !Number.isInteger(kept.day) || !isLayout) return false;
-      const before = entryOf(id);
+      const before = laidRollOf(id);
       const holders = held.get(id) ?? new Map();
       holders.set(holder, Object.freeze({ day: kept.day, roll: kept.roll }));
       held.set(id, holders);
-      if ((before?.roll ?? null) !== (entryOf(id)?.roll ?? null)) told([id]);
+      if (before !== laidRollOf(id)) told([id]);
       return true;
     },
     /**
@@ -244,10 +262,10 @@ export function createDungeonDayBook({
     release(id, holder) {
       const holders = held.get(id);
       if (!holders?.has(holder)) return;
-      const before = entryOf(id);
+      const before = laidRollOf(id);
       holders.delete(holder);
       if (!holders.size) held.delete(id);
-      if ((before?.roll ?? null) !== (entryOf(id)?.roll ?? null)) told([id]);
+      if (before !== laidRollOf(id)) told([id]);
       if (!held.has(id) && !today.has(id) && !asking.has(id)) {
         wanted.add(id);
         scheduleAsk(DAY_ROLLS_GATHER_MS);

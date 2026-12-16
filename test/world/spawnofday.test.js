@@ -1,13 +1,14 @@
 // @ts-check
 // A spawned dungeon past the Bay laid from its day's roll (src/world/dungeon/spawnOfDay.js): the roll picks its
-// template and its Elite flag and lays a plan as a lair's is laid, out of every block of its dungeon type; with no roll
-// it is the world's own clone. The page's spawn hosts read the roll in force, ask for the spawns near the player, and
-// lay a stood spawn again when its roll moves.
+// template and its Elite flag, names it and lays a plan as a lair's is laid, out of every block of its dungeon type.
+// Until a day's roll comes it stands on a roll of its own off its pixel, and a record from before the rolls holds the
+// world's own clone. The page's spawn hosts read the roll in force, ask for the spawns near the player, and lay a stood
+// spawn again when its roll moves.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { spawnCloneOn, spawnTemplateOfRoll } from '../../src/world/dungeon/spawnOfDay.js';
-import { dayRollOf, isLaidOn, rolledDayOf, rollSpawnDay, DEFAULT_DAY_ODDS } from '../../src/world/dungeon/dungeonDayRoll.js';
+import { ownSpawnEntryOf, spawnCloneOn, spawnTemplateOfRoll, OWN_ROLL_DAY } from '../../src/world/dungeon/spawnOfDay.js';
+import { dayRollOf, dungeonDayOf, isDayRollFor, isLaidOn, rolledDayOf, rollSpawnDay, DEFAULT_DAY_ODDS, HUGE_DAY_SIZE } from '../../src/world/dungeon/dungeonDayRoll.js';
 import {
   isEliteSpawn,
   pickTemplate,
@@ -18,14 +19,17 @@ import {
   WORLD_SALT,
 } from '../../src/world/spawnedDungeons.js';
 import { dungeonSizeFor, onlineDungeonSize } from '../../src/world/smallerDungeons.js';
-import { interiorBlocksOfRoll, lairPools, planOfDayRoll } from '../../src/world/tamrielDungeons.js';
+import { interiorBlocksOfRoll, lairPlaceId, lairPools, planOfDayRoll } from '../../src/world/tamrielDungeons.js';
 import { getSeed } from '../../src/formats/dfRandom.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
+import { LOCATION_TYPES } from '../../src/formats/mapsFile.js';
 import { isSpawnWorldId } from '../../src/net/madeDungeonIds.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { createSpawnGroundHost } from '../../src/scenes/spawnGroundHost.js';
 import { createSpawnStand } from '../../src/scenes/spawnStandHost.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
+import { DAY_ROLLS_GATHER_MS } from '../../src/net/dungeonDayBook.js';
+import { answerFor, bookOn, fakeClock, fakeDoor } from '../net/dungeonDayFakes.mjs';
 
 /** The day the rolls here stand for. */
 const DAY = 20_800;
@@ -84,6 +88,7 @@ test('a spawn\'s roll picks its template and its Elite flag and lays its plan, t
   const pools = lairPools(new Map([[0, TEMPLATES]]));
   const picked = new Set();
   const elites = new Set();
+  const names = new Set();
   const random = seededRng(5);
   for (let i = 0; i < 24; i += 1) {
     const roll = rollSpawnDay(DEFAULT_DAY_ODDS, random);
@@ -95,7 +100,10 @@ test('a spawn\'s roll picks its template and its Elite flag and lays its plan, t
     const chosen = spawnTemplateOfRoll(TEMPLATES, roll);
     picked.add(chosen.mapTableData.mapId);
     elites.add(laid.elite);
-    assert.equal(laid.name, `${roll.elite ? 'Elite ' : ''}${chosen.name} (${px},${py})`);
+    assert.match(laid.name, roll.elite ? /^Elite \S.* \(\d+,-\d+\)$/ : /^(?!Elite )\S.* \(\d+,-\d+\)$/);
+    assert.ok(laid.name.endsWith(` (${px},${py})`), laid.name);
+    assert.ok(!laid.name.includes(chosen.name), `${laid.name}: never the Bay dungeon's name`);
+    names.add(laid.name);
     assert.equal(laid.mapTableData.mapId, spawnedMapId(WORLD_SALT, px, py), 'where it stands is never rolled');
     assert.equal(laid.dayRoll, dayRoll, 'the roll it was laid from, for a save and a quest to keep');
     assert.equal(rolledDayOf(laid), DAY);
@@ -108,6 +116,43 @@ test('a spawn\'s roll picks its template and its Elite flag and lays its plan, t
     assert.equal(dungeonSizeFor(laid, { online: true }), 'full', 'the online size draw never shrinks it again');
   }
   assert.deepEqual([picked.size, elites.size], [TEMPLATES.length, 2], 'the rolls move the template and the Elite flag');
+  assert.ok(names.size > 18, `a name a roll: ${names.size} of 24`);
+});
+
+test('a spawn is named as a lair of its kind is: a keep a castle, a ruin the ruins of a place', () => {
+  const [px, py] = spawnPixel();
+  const kinds = [LOCATION_TYPES.DungeonKeep, LOCATION_TYPES.DungeonRuin];
+  const [keeps, ruins] = kinds.map((locationType) => {
+    const ofKind = template(505);
+    Object.assign(ofKind.mapTableData, { locationType });
+    return Array.from({ length: 12 }, (_, seed) => spawnCloneOn([ofKind], { salt: WORLD_SALT, px, py, dayRoll: { day: DAY, roll: rollOf(seed, 'small') } }).name);
+  });
+  assert.ok(ruins.every((name) => name.startsWith('Ruins of ')), ruins.join('; '));
+  assert.ok(keeps.every((name) => /Castle|Tower|Guard|Hold|Fortress|Citadel/.test(name) && !name.startsWith('Ruins')), keeps.join('; '));
+});
+
+test('a spawn\'s own roll is its pixel\'s: Elite and sized as the world draws it, never huge or richer, and no other dungeon has one', () => {
+  const layoutSeeds = new Set();
+  const elites = new Set();
+  let [px, py] = spawnPixel();
+  for (let i = 0; i < 40; i += 1, [px, py] = spawnPixel(px + 1, py)) {
+    const id = spawnedMapId(WORLD_SALT, px, py);
+    const entry = ownSpawnEntryOf(id);
+    assert.ok(entry && isDayRollFor(id, entry.roll), 'a roll a page can lay and a save can keep');
+    assert.equal(entry.day, OWN_ROLL_DAY);
+    assert.equal(entry.roll.elite, isEliteSpawn(WORLD_SALT, px, py));
+    assert.equal(entry.roll.size, onlineDungeonSize({ mapTableData: { mapId: id } }));
+    assert.notEqual(entry.roll.size, HUGE_DAY_SIZE);
+    assert.equal(entry.roll.richness, 'normal');
+    assert.deepEqual(ownSpawnEntryOf(id), entry, 'the same on every page and the server');
+    layoutSeeds.add(entry.roll.layoutSeed);
+    elites.add(entry.roll.elite);
+  }
+  assert.deepEqual([layoutSeeds.size, elites.size], [40, 2], 'a layout a pixel');
+  assert.ok(OWN_ROLL_DAY > 0 && OWN_ROLL_DAY < DAY, 'a day its room can name and the service never draws');
+  assert.equal(ownSpawnEntryOf(spawnedMapId(WORLD_SALT, 200, 100)), null, 'a Bay spawn');
+  assert.equal(ownSpawnEntryOf(lairPlaceId(42)), null, 'a lair stands on its map id\'s own layout');
+  assert.equal(ownSpawnEntryOf(187_853_213), null, 'a dungeon of MAPS.BSA\'s');
 });
 
 test('a spawn\'s plan takes the blocks of every template of its dungeon type and no other\'s, and a full one is no template\'s copy', () => {
@@ -150,9 +195,9 @@ test('a location is laid on a roll when it is that roll, or both are the map id\
 
 /**
  * The page's two spawn hosts over fakes, the world host's handles each a test's to move: the map files all land but
- * where `sea` says, a book whose rolls in force the test sets, and no tiers, places or roads.
+ * where `sea` says, a book whose rolls in force the test sets unless it hands `dayBook`, and no tiers, places or roads.
  */
-function spawnHosts({ sea = () => false, booked = true } = {}) {
+function spawnHosts({ sea = () => false, booked = true, dayBook = /** @type {any} */ (null) } = {}) {
   /** @type {Map<number, { day: number, roll: any }>} */
   const inForce = new Map();
   const book = { inForce: (/** @type {number} */ id) => inForce.get(id) ?? { day: DAY, roll: null } };
@@ -171,7 +216,7 @@ function spawnHosts({ sea = () => false, booked = true } = {}) {
   const handles = {
     _arenaTemplates: null, _capitalBase: null, _countryTemplates: [], _insideSpawn: () => false, _spawnGround: () => true,
     _spawnLedger: ledger, _spawnSalt: WORLD_SALT, _spawnUnroaded: new Set(), etherPlaceAt: () => null, etherSea: false,
-    locationIndex, maps, params, terrainGen, zoneHalls: { standIn: () => null }, dungeonDayBook: booked ? book : null,
+    locationIndex, maps, params, terrainGen, zoneHalls: { standIn: () => null }, dungeonDayBook: booked ? (dayBook ?? book) : null,
     provinceQuestPlaces: { placeOnPixel: () => false }, _spawnTemplates: TEMPLATES, built: new Map(),
     get _locIndexGen() { return gen; }, set _locIndexGen(v) { gen = v; },
     _spawnClock: () => NaN,
@@ -202,6 +247,31 @@ test('the page lays a spawn past the Bay from the roll in force, and a stood spa
   assert.equal(ground.tvSpawnAt(px, py).dayRoll.roll, roll, 'the Overworld marks the spawn the roll lays');
   const bay = [200, 120];
   assert.equal('dayRoll' in (ground._spawnCloneAt(bay[0], bay[1]) ?? {}), false, 'a Bay spawn never rerolls');
+});
+
+test('a spawn whose roll has not come stands on its own, kept as it is until one does; a record from before the rolls holds the Bay\'s clone', async () => {
+  const [px, py] = spawnPixel();
+  const id = spawnedMapId(WORLD_SALT, px, py);
+  const clock = fakeClock();
+  const today = dungeonDayOf(clock.nowMs());
+  const dayBook = bookOn(clock, fakeDoor(answerFor(today)));
+  const { _locationToBuild } = spawnHosts({ dayBook });
+  const first = _locationToBuild(px, py);
+  assert.deepEqual(dayRollOf(first), ownSpawnEntryOf(id));
+  assert.equal(rolledDayOf(first), OWN_ROLL_DAY, 'a room of its own, never the clone\'s');
+  const copied = TEMPLATES.some((bayDungeon) => bayDungeon.dungeon.blocks === first.dungeon.blocks || first.name.includes(bayDungeon.name));
+  assert.equal(copied, false, 'no Bay dungeon\'s plan or name');
+  assert.equal(_locationToBuild(px, py), first, 'built again with none come: the same spawn');
+  dayBook.want([id]);
+  await clock.advance(DAY_ROLLS_GATHER_MS);
+  const rolled = _locationToBuild(px, py);
+  assert.equal(rolledDayOf(rolled), today, 'the day\'s roll came');
+  dayBook.hold(id, { day: today, roll: null }, 'quest:1:_place_');
+  const before = _locationToBuild(px, py);
+  const { climate, regionName } = before;
+  assert.deepEqual(before, { ...synthesizeDungeonLocation(pickTemplate(TEMPLATES, WORLD_SALT, px, py), { salt: WORLD_SALT, px, py, elite: isEliteSpawn(WORLD_SALT, px, py), where: { regionIndex: 62, regionName, politic: 190, climate } }), dayRoll: { day: today, roll: null } });
+  assert.equal(rolledDayOf(before), null, 'in the room it was made in');
+  dayBook.stop();
 });
 
 test('the spawns asked for near the player are those past the Bay the roll stands, on land, and none without a book', () => {
