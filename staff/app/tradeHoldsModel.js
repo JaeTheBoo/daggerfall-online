@@ -1,10 +1,18 @@
-// The Trade holds card's view models: a standing hold's facts in words - why, since when, what ends it, who laid it and
-// what the server found - the law's count, and each line of the holds' history. Pure: nothing here touches the document,
-// the network or the clock. The answer is server-account/src/staffCharacterHolds.js's.
-import { holdWords, whenWords, wholeWords } from './actionsModel.js';
+// The Trade holds card's view models: a held character's line, what its hold is and what ends it, what Strike and Ban
+// do to its account, and the page's place in the list. Pure: nothing here touches the document, the network or the
+// clock. The rows are /v1/staff/trade-holds's (server-account/src/staffRealm.js).
+import { whenWords, wholeWords, countWords, standingWords } from './actionsModel.js';
+import { muteLengthWords } from './reportsModel.js';
 
-/** The most findings one line names; the rest are counted. */
-export const FOUND_SHOWN = 5;
+/** The holds one page lists: few, so the struck and the banned below stay near. */
+export const HOLDS_PAGE = 10;
+/** The most findings a hold's explanation names; the rest are counted. */
+export const FOUND_SHOWN = 3;
+/** The ban a strike past the mutes lays, in days (src/net/safety/safetyLaw.js BAN_DAYS_DEFAULT). */
+export const STRIKE_BAN_DAYS = 30;
+
+/** A hold's name in the list, by why it stands. */
+const HOLD_NAMES = Object.freeze({ law: 'Law hold', budget: 'Allowance hold', staff: 'Staff hold' });
 
 /** What a finding on the character itself is about, by its code (server-account/src/judge.js characterFindings). */
 const CHARACTER_FINDINGS = Object.freeze({
@@ -18,17 +26,6 @@ const CHARACTER_FINDINGS = Object.freeze({
   'skill-start': 'its starting skills',
   'skill-sum': 'its skill sum',
   skills: 'its skill list',
-});
-
-/** The title of each line of the history, by its act. An act not here is shown as the service wrote it. */
-const HISTORY_TITLES = Object.freeze({
-  law: 'The server found something',
-  budget: 'Gained past its allowance',
-  hold: 'Held by staff',
-  clear: 'Hold lifted',
-  timed: 'Held for a time',
-  rollback: 'Rolled back to a clean save',
-  mend: 'Hold lifted with a purse mend',
 });
 
 const wordOf = (/** @type {Record<string, string>} */ words, /** @type {unknown} */ key) =>
@@ -48,46 +45,68 @@ export function foundWords(found) {
   return shown.join(', ');
 }
 
-/** What ends a standing hold, in words. @param {any} hold @param {number} nowSeconds @param {string} [locale] */
-export function holdEndWords(hold, nowSeconds, locale = undefined) {
-  if (hold?.why === 'staff') return 'when staff lift it';
-  if (hold?.why === 'budget') return 'when play refills its allowance';
-  if (hold?.until > nowSeconds) return `at its first clean save after ${whenWords(hold.until, locale)}`;
-  return 'at its next clean save';
-}
-
-/** The law's count in words: the strikes toward a timed hold, and when they are forgotten. */
-function strikeWords(law, nowSeconds, locale) {
-  const count = `${law.strikes} of ${law.strikesForTimed}`;
-  if (!law.forgottenAt) return count;
-  return law.forgottenAt > nowSeconds ? `${count}, forgotten ${whenWords(law.forgottenAt, locale)}` : `${count}, forgotten at its next save`;
+/**
+ * A hold explained: why it stands, then what ends it. @param {any} row @param {number} nowSeconds @param {string} [locale]
+ */
+export function holdExplained(row, nowSeconds, locale = undefined) {
+  if (row?.held === 'staff') {
+    const note = row.staffNote?.note ? `: "${row.staffNote.note}"` : '';
+    return `Held by ${row.staffNote?.by ?? 'staff'}${note}. It ends when staff lift it.`;
+  }
+  if (row?.held === 'budget') {
+    const past = row.allowance < 0 ? `, by ${wholeWords(-row.allowance)} gold` : '';
+    return `It gained more than its allowance${past}. It ends when play refills the allowance, or when staff lift it.`;
+  }
+  const found = foundWords(row?.found);
+  const until = row?.until > nowSeconds ? ` after ${whenWords(row.until, locale)}` : '';
+  return `The server found something no honest game makes${found ? `: ${found}` : ''}. It ends at its first clean save${until}, or when staff lift it.`;
 }
 
 /**
- * The card's facts, as `[term, words]` pairs: the standing hold's, or that there is none, then the law's count and the
- * copies found. Only what the answer has. @param {any} data @param {number} nowSeconds @param {string} [locale]
- * @returns {[string, string][]}
+ * A held character's row: its name, its hold's name and explanation, then its account, since when and until when it is
+ * held, and how the account stands. @param {any} row @param {number} nowSeconds @param {string} [locale]
  */
-export function holdFacts(data, nowSeconds, locale = undefined) {
-  const { hold, law, copies } = data;
-  /** @type {[string, string][]} */
-  const facts = [['Trade', hold ? holdWords(hold.why) : 'free to trade']];
-  if (hold) {
-    facts.push(['Since', whenWords(hold.since, locale) || '-'], ['Ends', holdEndWords(hold, nowSeconds, locale)]);
-    if (hold.by) facts.push(['Held by', hold.by]);
-    if (hold.note) facts.push(['Note', hold.note]);
-    if (hold.found?.length) facts.push(['Found', foundWords(hold.found)]);
-    if (hold.why === 'budget' && hold.allowance < 0) facts.push(['Short by', `${wholeWords(-hold.allowance)} gold`]);
-  }
-  facts.push(['Law strikes', strikeWords(law, nowSeconds, locale)]);
-  if (law.timedHolds) facts.push(['Timed holds', wholeWords(law.timedHolds)]);
-  if (copies) facts.push(['Copies found', wholeWords(copies)]);
-  return facts;
+export function heldLine(row, nowSeconds, locale = undefined) {
+  return {
+    title: row?.name || '?',
+    hold: wordOf(HOLD_NAMES, row?.held),
+    explained: holdExplained(row, nowSeconds, locale),
+    facts: [
+      `account ${row?.account?.name || '?'}`,
+      row?.dead ? 'dead' : row?.playing ? 'playing now' : null,
+      row?.since ? `since ${whenWords(row.since, locale)}` : null,
+      row?.until > nowSeconds ? `until ${whenWords(row.until, locale)}` : null,
+      row?.standing?.strikes ? countWords(row.standing.strikes, 'strike') : null,
+      standingWords(row?.standing, nowSeconds, locale) || null,
+    ].filter(Boolean).join(' · '),
+  };
 }
 
-/** One line of the history: its title, then when, who and why. @param {any} line @param {string} [locale] */
-export function holdHistoryLine(line, locale = undefined) {
-  const about = line.act === 'law' ? foundWords(line.found) : line.act === 'budget' && Number.isFinite(line.over) ? `${wholeWords(line.over)} gold past` : null;
-  const facts = [whenWords(line.at, locale) || '-', line.by ? `by ${line.by}` : null, about, line.note].filter(Boolean);
-  return { title: wordOf(HISTORY_TITLES, line.act), facts: facts.join(' · ') };
+/**
+ * What Strike does to a row's account: the next rung of the strike ladder, a mute or past the mutes a ban, as the act's
+ * grant, door and body, and what the member is told first. A mute that stands longer is never cut short (`keepLonger`).
+ * @param {any} row @returns {{ grant: 'mute'|'ban', path: string, body: Record<string, any>, words: string }}
+ */
+export function strikeStep(row) {
+  const { strikes, next } = row.standing;
+  const has = `${row.account.name} has ${strikes ? countWords(strikes, 'strike') : 'no strike'}.`;
+  if (next === 'ban') {
+    return { grant: 'ban', path: '/v1/staff/ban', body: { days: STRIKE_BAN_DAYS, keepLonger: true }, words: `${has} This one bans the account for ${countWords(STRIKE_BAN_DAYS, 'day')}.` };
+  }
+  return { grant: 'mute', path: '/v1/staff/mute', body: { minutes: next, keepLonger: true }, words: `${has} This one mutes the account for ${muteLengthWords(next)}.` };
 }
+
+/**
+ * The acts a row offers the member: Lift always, Strike and Ban while the account is not banned and their grants hold.
+ * @param {any} row @param {number} nowSeconds @param {(grant: string) => boolean} may @returns {('lift'|'strike'|'ban')[]}
+ */
+export function heldActs(row, nowSeconds, may) {
+  if (row.standing.bannedUntil > nowSeconds) return ['lift'];
+  return ['lift', ...(may(strikeStep(row).grant) ? /** @type {const} */ (['strike']) : []), ...(may('ban') ? /** @type {const} */ (['ban']) : [])];
+}
+
+/** The page's place in the list: `26 to 50 of 63`. @param {number} from its first row's offset @param {number} shown @param {number} total */
+export const pageWords = (from, shown, total) => `${wholeWords(from + 1)} to ${wholeWords(from + shown)} of ${wholeWords(total)}`;
+
+/** The offset of the list's last page. @param {number} total */
+export const lastPageFrom = (total) => Math.max(0, Math.ceil(total / HOLDS_PAGE) - 1) * HOLDS_PAGE;

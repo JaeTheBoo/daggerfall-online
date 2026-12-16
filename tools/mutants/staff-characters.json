@@ -190,51 +190,91 @@
     ]
   },
   {
-    "name": "STAFF-HOLDS-staff-hold-told-an-end",
-    "file": "server-account/src/staffCharacterHolds.js",
-    "old": "character.held === 'law' && Number(character.held_until) > nowS",
-    "new": "Number(character.held_until) > nowS",
-    "why": "a hold of staff's reads as ending with the law's timed hold under it",
+    "name": "STAFF-HOLDS-flagged-listed",
+    "file": "server-account/src/staffRealm.js",
+    "old": "WHERE ${onlyHeld ? `(${listed}) AND ${holdStandsSql('c', '?3')}` : listed}",
+    "new": "WHERE ${onlyHeld ? `(${listed}) AND ?3 > 0` : listed}",
+    "why": "a character only flagged for review, and a dead one whose timed hold ran out, listed as held",
     "tests": [
-      "test/server/staffcharacters.test.js"
+      "test/server/staffpanel3realm.test.js"
     ]
   },
   {
-    "name": "STAFF-HOLDS-run-out-end-told",
-    "file": "server-account/src/staffCharacterHolds.js",
-    "old": "Number(character.held_until) > nowS ?",
-    "new": "character.held_until ?",
-    "why": "a timed hold that has run out still names its end",
+    "name": "STAFF-HOLDS-other-finding-said",
+    "file": "server-account/src/staffRealm.js",
+    "old": "ORDER BY f.kind = c.held DESC, f.id DESC LIMIT 1) AS finding",
+    "new": "ORDER BY f.id DESC LIMIT 1) AS finding",
+    "why": "a later finding of another kind hides what the law hold stands on",
     "tests": [
-      "test/server/staffcharacters.test.js"
+      "test/server/staffpanel3realm.test.js"
     ]
   },
   {
-    "name": "STAFF-HOLDS-excused-finding-listed",
-    "file": "server-account/src/staffCharacterHolds.js",
-    "old": "return detail.excused === true ? null : {",
-    "new": "return false ? null : {",
-    "why": "a finding staff excused reads as a hold",
+    "name": "STAFF-HOLDS-size-unbounded",
+    "file": "server-account/src/staffRealm.js",
+    "old": "Number(size) >= 1 && Number(size) <= REALM_PAGE ?",
+    "new": "Number(size) >= 1 ?",
+    "why": "a page longer than the panel's own given to whoever asks",
     "tests": [
-      "test/server/staffcharacters.test.js"
+      "test/server/staffpanel3realm.test.js"
     ]
   },
   {
-    "name": "STAFF-HOLDS-every-mend-a-lift",
-    "file": "server-account/src/staffCharacterHolds.js",
-    "old": "detail.act === 'mend' && detail.lifted === true",
-    "new": "detail.act === 'mend'",
-    "why": "a purse mend that lifted nothing reads as a lift",
+    "name": "STAFF-HOLDS-voided-strike-counted",
+    "file": "server-account/src/sanctions.js",
+    "old": "AND a.at > ${since} AND a.void_at IS NULL)`",
+    "new": "AND a.at > ${since})`",
+    "why": "a strike a moderator voided still climbs the ladder in the holds' list",
     "tests": [
-      "test/server/staffcharacters.test.js"
+      "test/server/staffpanel3realm.test.js"
     ]
   },
   {
-    "name": "STAFF-HOLDS-strikes-forgotten-word-swapped",
+    "name": "STAFF-HOLDS-strike-cuts-a-longer-mute",
+    "file": "server-account/src/staffCases.js",
+    "old": "keepLonger: body.keepLonger === true,",
+    "new": "keepLonger: false,",
+    "why": "a Strike's half hour ends a mute of a week",
+    "tests": [
+      "test/server/staffstruck.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-HOLDS-page-never-turns",
+    "file": "staff/app/tradeHoldsCard.js",
+    "old": "size: HOLDS_PAGE, from: at }",
+    "new": "size: HOLDS_PAGE, from: 0 }",
+    "why": "Next shows the first page again",
+    "tests": [
+      "test/staff/stafftradeholds_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-HOLDS-emptied-page-kept",
+    "file": "staff/app/tradeHoldsCard.js",
+    "old": "if (!characters.length && at > 0) {",
+    "new": "if (!characters.length && at < 0) {",
+    "why": "the last page's holds lifted: an empty page, and no way back but Previous",
+    "tests": [
+      "test/staff/stafftradeholds_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-HOLDS-strike-that-bans-a-mute",
     "file": "staff/app/tradeHoldsModel.js",
-    "old": "law.forgottenAt > nowSeconds ?",
-    "new": "law.forgottenAt < nowSeconds ?",
-    "why": "strikes past their month read as standing to a date gone by",
+    "old": "may(strikeStep(row).grant)",
+    "new": "may('mute')",
+    "why": "a member with Mute alone offered a strike that bans",
+    "tests": [
+      "test/staff/stafftradeholds_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-HOLDS-banned-struck-again",
+    "file": "staff/app/tradeHoldsModel.js",
+    "old": "if (row.standing.bannedUntil > nowSeconds) return ['lift'];",
+    "new": "if (row.standing.bannedUntil < 0) return ['lift'];",
+    "why": "an account banned already offered a strike and a ban",
     "tests": [
       "test/staff/stafftradeholds_page.test.js"
     ]

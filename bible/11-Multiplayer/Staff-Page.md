@@ -59,16 +59,15 @@ servers' own fit either way. The region a POLITIC.PAK value names is `src/format
 
 **The Characters tab** (`staff/app/charactersTab.js`, its models in `actionsModel.js`) shows World chat at the top. Under
 it is the list of the characters in play now, and every other one behind its toggle, with a search by character or
-account name. Its header says how many are in play. Below the list stand the member's watchlist and the struck and
-banned accounts (below). A character's page reads, in this order:
+account name. Its header says how many are in play. Below the list stand the member's watchlist, the trade holds, and
+the struck and banned accounts (below). A character's page reads, in this order:
 
 | Part | Route | What it holds |
 |---|---|---|
 | Direct chat | `/v1/staff/chat` and the thread's doors | while the player is online: lines only they read |
 | Record | `/v1/staff/character` | owner, last online, playing, place, levels, class and race, gold, wealth, renown, the account's silver, strikes, standing, trade hold |
 | Trends | `/v1/staff/character/trends` | gold and level by hour (the character's), renown by hour and silver by day (the account's), up to 30 days |
-| Actions | the panel's own routes | Ban, Mute, Freeze and their lifts, Message, Sign out, Remove gold and silver, Give Aurum, Rename, Transfer, Watch |
-| Trade holds | `/v1/staff/character/holds` | why the character is held, since when and what ends it, the law's count, the holds before it; Trade hold and its lift |
+| Actions | the panel's own routes | Ban, Mute, Freeze and their lifts, Message, Sign out, Trade hold and its lift, Remove gold and silver, Give Aurum, Rename, Transfer, Watch |
 | Staff notes | `/v1/staff/notes`, `notes/add` | the account's staff notes, and Add |
 | Items | `/v1/staff/character/items` | every piece in every list, named, with its hover card, and the pieces on hold |
 
@@ -88,17 +87,6 @@ and only a hold. Revoke shows the piece, then removes it for good: its row lapse
 its ledger row stays taken by staff. Revoke asks the trail Remove asks. Where the ledger marks this character with a
 copy of the piece and no trail check stands (`actionsModel.js` `trailNeeded`), the Revoke form asks what the trail
 showed and writes it through `/v1/staff/contested/trail` before it revokes.
-
-**The Trade holds card** (`tradeHoldsModel.js`, `staffCharacterHolds.js`) stands with the `trade-hold` grant. A
-standing hold says why (the law, the budget or staff), since when, and what ends it. A staff hold names who laid it
-and their note. A law hold names what the judge found, by piece, and its end only while a timed hold runs. Below are
-the law's strikes toward a timed hold, when they are forgotten, the timed holds served and the copies found.
-
-**The holds' history** is read from the character's findings, newest first, at most `HOLD_HISTORY_MAX` lines. It shows
-a law or budget finding, and a staff act that laid or lifted a hold. A finding staff had excused, and an act that
-touched no hold, are left out. The findings are kept 90 days. A hold a clean save ends writes no finding, so the card
-says that it leaves no line. Lift trade hold says what else it does: it excuses the finding, clears the strikes and
-refills the allowance.
 
 **Remove gold and Remove silver** (`staffCharacters.js`). Remove gold lowers the purse through the record's own write,
 never below nothing, and writes a finding. Remove silver writes one `staff-remove` line to the Marks ledger: what the
@@ -130,8 +118,24 @@ lastKind, mutedUntil, bannedUntil, banForever, next }], next }`. It lists every 
 `sanctions.js` `strikesOf` counts them: a mute or a ban inside the strike window, none voided. The account struck most
 lately comes first, 25 a page, paged by `lastAt:id` as the Banned list is. Moderators and Admins read it.
 
+**The Trade holds card** (`staff/app/tradeHoldsCard.js`, `tradeHoldsModel.js`) stands under the watchlist, with the
+`trade-hold` grant. It lists every character a hold stands on now, the latest held first, `HOLDS_PAGE` (10) a page with
+Previous and Next. A line shows the hold's kind, the account, since when, and how the account stands. The hold explains
+itself on hover: what the server found, who laid it or how far past its allowance it is, and what ends it. The name
+opens the character's page.
+
+**Its buttons.** Lift hold lifts it as the character's Actions do. Strike lays the strike ladder's next rung on the
+account: a mute that names its length first, or a 30-day ban past the last mute. It sends `keepLonger`, so it never
+cuts short a mute or a ban that stands longer. Ban asks how long. An account banned already offers neither. Each needs
+its own grant and asks first.
+
+**The held list.** `POST /v1/staff/trade-holds { held: true, sort: 'newest', size?, from? }` answers `{ characters,
+next, total }`. Without `held` it also ranks the characters only flagged for review. A dead character whose timed hold
+ran out is held no more (`realm.js` `holdStandsSql`). Each row carries `found`, the judge's findings by piece, and
+`standing`: the account's strikes, the next strike, and its mute or ban now.
+
 **The moderation cards** (`staff/app/moderationCards.js`, `moderationModel.js`). Struck and Banned stand side by side
-above the list: `/v1/staff/struck` and `/v1/staff/banned`, each paged, Banned with Unban. A name in either, or in the
+below the list: `/v1/staff/struck` and `/v1/staff/banned`, each paged, Banned with Unban. A name in either, or in the
 watchlist, searches the list for that account. The watchlist reads `/v1/staff/watch` and `/v1/staff/watch/events`
 every `WATCH_POLL_MS` (60 s) as a poll: each watched player, playing or not, and the last day's reports, findings, big
 trades and sales. Watch and Stop watching on a character's Actions change it.
@@ -526,9 +530,10 @@ A relay that knows no such order answers 403, which the page shows as a relay a 
 `relaysettings_relay.test.js` the relay's order and its refusals, `staffsettings_page.test.js` the tab's view models,
 `settingsdoor.test.js` the door's key, files, restarts and look, `restartsettings_law.test.js` each restart setting's
 values against its server's reader, and `shownsettings.test.js` that every name is listed. `staffdiscorddoor.test.js` holds the sign-in, and
-`staffstruck.test.js` the struck list. `staffcharacters.test.js` holds the Characters routes,
-Hold, Release and Revoke, a character's trade hold, and the gold and silver acts, and `staffaurum.test.js` Give Aurum. `staffcharacters_page.test.js` holds the tab's view models,
-its door against a made-up service, and its made-up answers. `stafftradeholds_page.test.js` holds the Trade holds card's words. `model.test.js` holds Players online. `continent.test.js`
+`staffstruck.test.js` the struck list and a Strike's length, and `staffpanel3realm.test.js` the holds standing now.
+`stafftradeholds_page.test.js` holds the Trade holds card. `staffcharacters.test.js` holds the Characters routes,
+Hold, Release and Revoke, and the gold and silver acts, and `staffaurum.test.js` Give Aurum. `staffcharacters_page.test.js` holds the tab's view models,
+its door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`
 holds the map's reads, its lines and its names, and `arena2pick.test.js` the chosen files. The mutant records are
 `tools/mutants/staff-discord-door.json` and
 `tools/mutants/staff-characters.json`, `tools/mutants/staff-settings.json` and `tools/mutants/staff-sign-in-again.json`.

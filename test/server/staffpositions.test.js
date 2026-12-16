@@ -163,8 +163,8 @@ test("a Moderator signs in on the staff site and opens only a Moderator's doors;
   // World chat is read from the relay, and this stand has none: the door let the read through to ask it
   assert.deepEqual(Object.values(await t.staff('mona', '/v1/staff/chat/world', {})), [503, { error: 'chat-relay' }]);
   assert.equal((await t.service.fetch('https://accounts.invalid/v1/metrics/now', { headers: { 'x-staff-session': signedIn.body.session } })).status, 200, 'Metrics');
-  const shut = ['/v1/staff/audit', '/v1/staff/config', '/v1/staff/events', '/v1/staff/cases', '/v1/staff/settlement/find', '/v1/staff/item/catalogue', '/v1/staff/character/items', '/v1/staff/character/holds',
-    '/v1/staff/character/trends', '/v1/staff/notes/add', '/v1/staff/chat/red', '/v1/staff/talk', '/v1/staff/unban', '/v1/staff/unfreeze', '/v1/staff/message', '/v1/staff/trade-hold',
+  const shut = ['/v1/staff/audit', '/v1/staff/config', '/v1/staff/events', '/v1/staff/cases', '/v1/staff/settlement/find', '/v1/staff/item/catalogue', '/v1/staff/character/items',
+    '/v1/staff/character/trends', '/v1/staff/notes/add', '/v1/staff/chat/red', '/v1/staff/talk', '/v1/staff/unban', '/v1/staff/unfreeze', '/v1/staff/message', '/v1/staff/trade-hold', '/v1/staff/trade-holds',
     '/v1/staff/character/gold', '/v1/staff/marks/remove', '/v1/staff/keys', '/v1/staff/team'];
   for (const path of shut) {
     assert.deepEqual(Object.values(await t.staff('mona', path, { id: t.character, target: t.player.id, text: 'x' })), [403, { error: 'staff-grant' }], path);
@@ -215,7 +215,7 @@ test('a Manager and a Developer read the whole Characters tab, Reports and Settl
     const record = await t.staff(code, '/v1/staff/character', { id: t.character });
     assert.equal(record.status, 200, JSON.stringify(record.body));
     assert.ok(record.body.gold !== undefined && record.body.renown && record.body.standing.strikes !== undefined, `${code} reads every fact`);
-    for (const path of ['/v1/staff/character/items', '/v1/staff/character/trends', '/v1/staff/cases', '/v1/staff/settlement/find', '/v1/staff/events', '/v1/staff/notes']) {
+    for (const path of ['/v1/staff/character/items', '/v1/staff/character/trends', '/v1/staff/trade-holds', '/v1/staff/cases', '/v1/staff/settlement/find', '/v1/staff/events', '/v1/staff/notes']) {
       const answer = await t.staff(code, path, { id: t.character, target: t.player.id, q: 'a' });
       assert.equal(answer.status, 200, `${code} ${path}: ${JSON.stringify(answer.body)}`);
     }
