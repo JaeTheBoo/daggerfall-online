@@ -39,8 +39,8 @@
   {
     "name": "INT2-the-bound-worth",
     "file": "server-account/src/judge.js",
-    "old": "liquid > 0 ? liquid : worthless(it) ? 0 : itemWorth(it));",
-    "new": "liquid > 0 ? liquid : itemWorth(it));",
+    "old": "  if (worthless(item)) return 0;\n",
+    "new": "",
     "tests": [
       "test/server/int2_judge.test.js"
     ]

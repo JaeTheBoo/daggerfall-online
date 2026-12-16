@@ -16,9 +16,12 @@ import { standService, T0 } from '../accountDb.mjs';
 import { seatRealm, freshSave, layRecord } from '../realmSeat.mjs';
 import { stepBudget, budgetConfigOf, bandOf, BUDGET_DEFAULT, spoilsGrant, grantSpoils } from '../../server-account/src/budget.js';
 import { trustedLevel, LEVEL_RISE_S } from '../../server-account/src/verdict.js';
-import { WEALTH_VERSION } from '../../server-account/src/judge.js';
+import { WEALTH_VERSION, pieceWealth } from '../../server-account/src/judge.js';
 import { MEASURE_PLAYED_MIN } from '../../server-account/src/review.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
+import { itemWorth } from '../../src/systems/item/itemLaw.js';
+import { setItemFields, mintCondition } from '../../src/systems/item/itemTemplates.js';
+import { WEAPONS, WEAPON_MATERIALS } from '../../src/characters/weapons.js';
 import { seeded } from '../honestItems.mjs';
 import { REALM_BIRTH_WEALTH_MAX } from '../../src/net/realm/realmGoldLaw.js';
 
@@ -193,5 +196,59 @@ test('INT5 service: the MEASURE\'S VERSION moved - the stored record measured ag
     const after = t.row().allowance;
     assert.equal(await t.put(1_100_100, { items: [sword] }), null, 'measuring');
     assert.ok(t.row().allowance < after, 'taken up again, the same piece is no new craft');
+  } finally { t.done(); }
+});
+
+test('service: a thief\'s haul is charged at what the counters pay for it - a haul whose list price passes the bucket holds no trade, its sale at that price is no gain, a sale that pays more is charged the rest, and the haul with its marks off is charged whole', async () => {
+  const t = await stand();
+  try {
+    const mac = await t.s.registered('mac');
+    const gold = 100;
+    const shelf = Array.from({ length: 6 }, (_, i) => mintCondition(setItemFields(createWeapon(WEAPONS.Dai_Katana, WEAPON_MATERIALS.Ebony, seeded(i + 1)))));
+    const haul = shelf.map((piece) => ({ ...piece, stolen: true }));
+    const listPrice = shelf.reduce((sum, piece) => sum + itemWorth(piece), 0);
+    const charged = haul.reduce((sum, piece) => sum + pieceWealth(piece), 0);
+    const cap = Math.trunc(listPrice / 2);
+    assert.ok(charged < cap && cap < listPrice, `${charged} under ${cap} under ${listPrice}`);
+    const config = { enforce: true, bands: [{ upTo: 1000, rate: 0, cap }] };
+    assert.equal((await t.s.call('/v1/mod/realm-budget', { set: config }, mac.secret)).status, 200);
+    const refill = async () => {
+      await t.put(gold);
+      assert.equal((await t.s.call('/v1/mod/realm-clear', { id: t.R.id }, mac.secret)).status, 200);
+      assert.equal(await t.put(gold), null);
+      assert.equal(t.row().allowance, cap);
+    };
+    await refill();
+    assert.equal(await t.put(gold, { items: haul }), null, 'the haul home: no hold');
+    assert.equal(t.row().allowance, cap - charged);
+    assert.equal(await t.put(gold + charged), null, 'sold at what it counted for');
+    assert.equal(t.row().allowance, cap - charged, 'and the gold is no second gain');
+    await refill();
+    await t.put(gold, { items: haul });
+    assert.equal(await t.put(gold + charged + 900), null);
+    assert.equal(t.row().allowance, cap - charged - 900, 'a better counter: the rest of its price charged');
+    // a page that takes the marks off has the pieces' whole worth charged
+    await refill();
+    await t.put(gold, { items: haul });
+    assert.equal(await t.put(gold, { items: shelf }), 'budget');
+    assert.equal(t.row().allowance, cap - listPrice);
+    await refill();
+    assert.equal(await t.put(gold, { items: shelf }), 'budget', 'pieces of no shop\'s shelf: charged whole, as ever');
+  } finally { t.done(); }
+});
+
+test('service: a stolen piece the service made, come into the record, is credited at what it counts for - the gold that came with it is charged, every piece of it', async () => {
+  const t = await stand();
+  try {
+    await t.put(100);
+    const provenance = 'feedfacefeedfacd';
+    const sword = { ...createWeapon(WEAPONS.Dagger, WEAPON_MATERIALS.Daedric, seeded(7)), quality: 4, provenance, value: 300_000, stolen: true };
+    t.raw.prepare(`INSERT INTO products (provenance, owner, char_id, maker, recipe, template, material, quality, seed, record, made_at)
+      VALUES (?, ?, ?, NULL, 'dagger:daedric', ?, ?, 4, 7, 'p1..', ?)`).run(provenance, t.who.id, t.R.id, WEAPONS.Dagger, WEAPON_MATERIALS.Daedric, T0);
+    const before = t.row().allowance;
+    const found = 1_500;
+    assert.ok(itemWorth(sword) - pieceWealth(sword) > found, 'its whole worth would have hidden the gold');
+    assert.equal(await t.put(100 + found, { items: [sword] }), null);
+    assert.equal(t.row().allowance, before - found);
   } finally { t.done(); }
 });
