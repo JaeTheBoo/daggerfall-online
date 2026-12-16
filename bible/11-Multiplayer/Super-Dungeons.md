@@ -86,9 +86,9 @@ a quarter of the time else Rare, two Rare or better, a Brass of Numidium piece o
 way home rises, and for `SD_COLLAPSE_MS` the copy stays open for the spoils.
 
 **Labels.** `src/systems/dungeon/dungeonTier.js` `dungeonTier` gives every dungeon one tier: **Regular**, **Elite** or
-**Abyss Dungeon**. Online a dungeon also shows its world size, **Small**, **Medium** or **Large**
-(`src/world/dungeon/dungeonLabel.js` `dungeonTierLabel`), on the entrance plaque, held-map hover, overworld plates,
-sight line and entry line. Native windows (travel map, automap, logbook) do not show it.
+**Abyss Dungeon**. Online a dungeon also shows its world size, **Small**, **Medium** or **Large**, and past the Bay the
+rare **Huge** of a day's roll (`src/world/dungeon/dungeonLabel.js` `dungeonTierLabel`), on the entrance plaque, held-map
+hover, overworld plates, sight line and entry line. Native windows (travel map, automap, logbook) do not show it.
 
 **World dungeon sizes.** Online every dungeon has one size for everyone, drawn once from its map id
 (`src/world/smallerDungeons.js` `onlineDungeonSize`, weights small 1, medium 2, whole 1). Five blocks or fewer is always

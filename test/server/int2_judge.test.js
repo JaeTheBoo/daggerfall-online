@@ -17,7 +17,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import worker from '../../server-account/src/index.js';
 import { standService } from '../accountDb.mjs';
 import { seatRealm, freshSave } from '../realmSeat.mjs';
-import { judgeSave, wealthOf, possessedItemLists, groundItemLists, characterFindings, realmLoanOwedMax, STRIKES_FOR_TIMED } from '../../server-account/src/judge.js';
+import { judgeSave, wealthOf, goodsOf, pieceWealth, possessedItemLists, groundItemLists, characterFindings, realmLoanOwedMax, STRIKES_FOR_TIMED, STOLEN_WORTH_DIVISOR } from '../../server-account/src/judge.js';
+import { counterPriceOf, COUNTER_QUALITY_MID } from '../../src/systems/counterPrice.js';
+import { ONLINE_HAGGLE_MAX } from '../../src/systems/shopStock.js';
 import { itemWorth } from '../../src/systems/item/itemLaw.js';
 import { calculateMaxBankLoan, calculateBankLoanRepayment } from '../../src/systems/banking.js';
 import { prepareRealmRecord, holdRefusal, dropObjects, JUDGE_COLUMNS } from '../../server-account/src/realm.js';
@@ -260,4 +262,31 @@ test('INT5/INT6: the service\'s own writes are WITNESSED, the next judgement cha
   assert.equal((await s.call('/v1/mod/realm-clear', { id: R.id }, mac.secret)).status, 200);
   assert.equal(s.row(R.id).held, null);
   assert.equal((await s.call('/v1/mod/realm-rollback', { id: 'r00000000000000000000' }, mac.secret)).status, 404);
+});
+
+test('a stolen piece counts to the wealth at a part of its worth, wherever it lies and its whole stack; a mark taken off counts the rest, and no other piece, coin or bound piece moves', () => {
+  const sword = rareDagger();
+  const stolenSword = { ...sword, stolen: true };
+  const part = Math.trunc(itemWorth(sword) / STOLEN_WORTH_DIVISOR);
+  assert.ok(part > 0 && part < itemWorth(sword), 'a part of it, and not nothing');
+  assert.equal(pieceWealth(sword), itemWorth(sword), 'an honest piece at its worth');
+  assert.equal(pieceWealth(stolenSword), part);
+  assert.equal(pieceWealth({ ...sword, stolen: 'yes' }), itemWorth(sword), 'no mark the game writes: at its worth');
+  const books = { group: 'Books', templateIndex: 277, name: 'Book', value: 580, stackCount: 6 };
+  assert.equal(pieceWealth({ ...books, stolen: true }), Math.trunc(itemWorth(books) / STOLEN_WORTH_DIVISOR), 'a stack as a whole');
+  assert.equal(pieceWealth({ ...sword, bound: true, stolen: true }), 0, 'a bound piece at nothing still');
+  const letter = { group: 'MiscItems', templateIndex: 275, name: 'Letter of Credit', value: 175_000, stackCount: 1 };
+  assert.equal(pieceWealth({ ...letter, stolen: true }), 175_000, 'a letter is the gold it holds, whatever its mark');
+  // the pack, the wagon and the pile on the ground alike
+  const save = freshSave({ goldPieces: 500, items: [stolenSword], wagonItems: [{ ...stolenSword }], world: { piles: [{ items: [{ ...stolenSword }] }] } });
+  assert.equal(wealthOf(save), 500 + 3 * part);
+  assert.equal(goodsOf(save), 3 * part, 'staff read the goods in the same measure');
+});
+
+test('the part a stolen piece counts at is what a middling counter pays online, between its worst seller\'s price and its best\'s', () => {
+  const sword = { ...rareDagger(), value: 90_000 };
+  const paid = (/** @type {number} */ skill) => counterPriceOf('Sell', sword, { quality: COUNTER_QUALITY_MID, mercantile: skill, personality: skill });
+  const part = sword.value / STOLEN_WORTH_DIVISOR;
+  assert.ok(paid(0) < part, `the worst seller is paid less: ${paid(0)} under ${part}`);
+  assert.ok(paid(ONLINE_HAGGLE_MAX) > part, `the best is paid more: ${paid(ONLINE_HAGGLE_MAX)} over ${part}`);
 });

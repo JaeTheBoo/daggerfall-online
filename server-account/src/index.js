@@ -353,6 +353,8 @@ import {
 } from './writs.js';   // PROF6: guild writs, commissions and the guild Stores
 import { contractBoard, postContract, withdrawContract, contractPayStatements, contractPaysOf } from './contracts.js';   // SILVER-WAYS: guild contracts
 import { motherlodesRead, strikeMotherlode, isMotherlodeNode } from './motherlodes.js';   // PROF2b: the Motherlodes
+import { dungeonDays, gsDungeonDay, DUNGEON_DAY_ROUTES } from './dungeonDays.js';   // a rerolling dungeon's day roll
+import { GS_DAY_ROLL_PATH, GS_DAY_ROLL_SIG_HEADER, GS_DAY_ROLL_MAX_BYTES } from '../../src/net/gsDayRollLaw.js';
 import { marketRead, marketStamp, marketList, marketBuy, marketCancel, marketOrder, marketFill, marketUnorder, marketCollect, marketReport, marketRemove, marketAuction, marketBid, marketGoldCollect, marketVendor, marketVendors, marketMyVendors, marketRoad } from './market.js';   // PROF5: the market; PROF5b: its auctions; GOLD-MARKET: gold held collected; RPT1026-MARKET: the road alone
 import {
   listRealm, createRealm, customsRealm, joinRealm, checkpointRealm, getRealmBlob, leaveRealm, deleteRealm, undoRealm,
@@ -1121,6 +1123,14 @@ const service = {
         if (!bytes) return no('too-large', 413, origin);
         const r = await gsChapterSheet(ctx, env, new Uint8Array(bytes), request.headers.get(GS_CHAPTERS_SIG_HEADER));
         return 'error' in r ? no(r.error, GS_CHAPTERS_STATUS[/** @type {keyof typeof GS_CHAPTERS_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
+      }
+      // The game server's read of a rerolled dungeon's roll for a day (dungeonDays.js): proven by its signature, never a session.
+      if (path === GS_DAY_ROLL_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const bytes = await readCapped(request, GS_DAY_ROLL_MAX_BYTES);
+        if (!bytes) return no('too-large', 413, origin);
+        const r = await gsDungeonDay(ctx, env, new Uint8Array(bytes), request.headers.get(GS_DAY_ROLL_SIG_HEADER));
+        return 'error' in r ? no(r.error, GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
       }
 
       // The game server's part of the staff's measure (staffMetrics.js): proven as its grants are, answered as they are.
@@ -2335,6 +2345,12 @@ const service = {
         const r = await act();
         if (progressRoute) await progressSpent(ctx, who.player.id, path, r);   // INT17: a camp, the Watch's ticks
         return 'error' in r ? no(r.error, SEAT_STATUS[r.error] ?? 400, origin) : json(r, 200, origin);
+      }
+
+      // Today's rolls of the dungeons past the Bay that reroll (dungeonDays.js)
+      if (DUNGEON_DAY_ROUTES.includes(path) && request.method === 'POST') {
+        const r = await dungeonDays(ctx, who.player, body);
+        return 'error' in r ? no(r.error, r.error === 'rate' ? 429 : 400, origin) : json(r, 200, origin);
       }
 
       // ═══ PROF1: THE PROFESSIONS ══════════════════════════════════════

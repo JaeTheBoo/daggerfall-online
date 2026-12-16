@@ -16,6 +16,9 @@ import { hardcodedCounts, hardcodedStrings, isProse } from '../../tools/l10nHard
  *  here as it arrived - English until a slice routes them through t() (Elite-Gates.md section 31, EG-L10N owed). */
 const HARDCODED = {
   'src/formats/worldData/packAheadClient.js': 2,   // the packs' worker's two warnings - console lines through the client's injected logger, as tamrielRoadsClient.js's
+  'src/systems/threads/jobClient.js': 6,   // a worker's failures and verify mismatches - console lines through the job client's injected logger, as packAheadClient.js's
+  'src/formats/worldData/townFilesWarm.js': 4,   // the front door's town files let go or taken - console lines through its injected logger
+  'src/scenes/naval/worldLanesClient.js': 1,   // the lanes worker's failure - a console line through its injected logger
   'src/ai/nav/navClient.js': 1,
   'src/characters/atronachs.js': 4,
   'src/characters/beasts.js': 7,
@@ -773,7 +776,7 @@ const HARDCODED = {
   'src/ui/quest/questMarks.js': 1,
   'src/ui/quest/questRail.js': 1,
   'src/ui/quest/questTracker.js': 5,
-  'src/ui/reforgeWindow.js': 85,   // REFORGE-REPLACE: the card's note and the line's refusal through t(), the one-line lock's words gone; STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
+  'src/ui/reforgeWindow.js': 80,   // REFORGE-REPLACE: the card's note and the line's refusal through t(), the one-line lock's words gone; STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/restWindow.js': 7,
   'src/ui/revenant/revenantCard.js': 5,
   'src/ui/revenant/revenantFateView.js': 3,

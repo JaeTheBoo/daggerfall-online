@@ -596,7 +596,7 @@ test('WOD6 (dungeon loads): an arrival that lands INSIDE runs no marker - DFU\'s
   assert.match(WORLD, /if \(!wod \|\| _wodInside\) return;/);
   assert.match(WORLD, /_wodInside = plan\.arrive === 'dungeon' \|\| plan\.arrive === 'building';[^\n]*\n      await _teleportToPixel\(a\.pixel\.x, a\.pixel\.y\);/, 'a recall inside');
   assert.match(WORLD, /_wodInside = !!extras\.interior;[^\n]*\n        await _teleportToPixel\(w\.pixel\.x, w\.pixel\.y/, 'a load inside a building');
-  assert.match(WORLD, /_wodInside = true;[^\n]*\n          await _teleportToPixel\(pixel\.x, pixel\.y, null, \{ modEvent: 'load' \}\);/, 'a load inside a dungeon');
+  assert.match(WORLD, /_wodInside = true;[^\n]*\n          dungeonDays\?\.holdSaved\(extras\.dungeon\);[^\n]*\n          await _teleportToPixel\(pixel\.x, pixel\.y, null, \{ modEvent: 'load' \}\);/, 'a load inside a dungeon');   // the save's day roll held first
   assert.match(WORLD, /_wodInside = true;[^\n]*\n      await _teleportToPixel\(pos\.x, pos\.y\);/, 'the vampire\'s crypt');
   assert.equal((WORLD.match(/_wodInside = false;/g) ?? []).length, 7, 'the declaration, frame, four existing arrivals and failed exact-player interior travel');
 });

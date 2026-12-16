@@ -87,7 +87,8 @@ Both terrain programs (classic and lane) are built from shared GLSL chunks, each
   that mod is on (`Windfall.md`).
 - **Grass** (`grassDensity`: Full, Half, Quarter, Off; style `grassStyle`, the meadow by default): the prototype's
   instanced field (`src/render/labGrass.js`), with the pixel-tuft style (`src/render/grassPixelArt.js`) and the owner's
-  meadow sprites (`src/render/grassMeadow.js`). Grass dims at night.
+  meadow sprites (`src/render/grassMeadow.js`). Grass dims at night. A cell's blades are placed on the grass worker
+  (`Performance-Exterior.md`).
 - **Skies:** the classic painted panorama (`src/render/skyRenderer.js`); the port's dome (`src/render/enhancedSky.js`);
   Dynamic Skies; volumetric clouds; the aurora (`Dynamic-Skies.md`, `Volumetric-Clouds-Arc.md`, `Skyrim-Aurora.md`).
 
@@ -148,7 +149,8 @@ Sky-Ketch (`src/render/ketch/`), and the event passes (`src/render/rocketPass.js
 `src/render/riteSmoke.js`, `src/render/serpentRender.js`, `src/render/deadlands.js`, `src/render/courtCrystals.js`,
 `src/render/spoilsGlow.js`).
 
-World pieces: `src/render/labGrass.js`, `src/render/grassPixelArt.js`, `src/render/grassMeadow.js`,
+World pieces: `src/render/labGrass.js`, `src/render/grassPlacer.js`, `src/render/grassGround.js`,
+`src/render/grassPlaceClient.js`, `src/render/grassPixelArt.js`, `src/render/grassMeadow.js`,
 `src/render/lowPolyTreesRender.js`, `src/render/realWindows.js`, `src/render/windowLight.js`, `src/render/bannerPass.js`,
 `src/render/shipFlagPass.js`, `src/render/navalRender.js`, `src/render/comeSailAwayRender.js`,
 `src/render/ambientLifePass.js`, `src/render/nodeGlow.js`, `src/render/nodeGlint.js`, `src/render/npcMarkPass.js`,

@@ -130,10 +130,9 @@ function wagonStabled(d, past) {
 }
 
 /**
- * A save made on an older land, carried onto today's: stamped with LAND_LAW, its records past the Bay let go, and
- * the town its player wakes in where the save stood past the Bay. `placeAt` finds a place by id, `townNear` the town
- * nearest a pixel; each answers `{ x, y, name }` or null. Answers that town, or null where the player stays put (a
- * save from today's land, one in the Bay, or one no town is found for).
+ * A save made on an older land, carried onto today's: stamped with LAND_LAW, its records past the Bay let go. Answers
+ * the town its player wakes in where it stood past the Bay (`placeAt` a place by id, `townNear` the town nearest a
+ * pixel, each `{ x, y, name }` or null), or null where the player stays put: today's land, the Bay, no town found.
  * @param {any} snap
  * @param {{ placeAt: (id: number) => ({ x: number, y: number, name?: string } | null), townNear: (p: { x: number, y: number }) => ({ x: number, y: number, name?: string } | null) }} find
  * @returns {{ x: number, y: number, name: string } | null}

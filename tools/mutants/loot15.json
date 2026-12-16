@@ -394,8 +394,8 @@
   {
     "name": "LOOT15-codex-imprint-own-group",
     "file": "src/systems/loot/lootImprint.js",
-    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && found(r.id) && powerFits(item, powerOf(r.id)))",
-    "new": "    ? allLegendaries().filter((r) => r.group === item.group && found(r.id) && powerFits(item, powerOf(r.id)))",
+    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
+    "new": "    ? allLegendaries().filter((r) => r.group === item.group && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
     "tests": [
       "test/systems/loot15_garments.test.js"
     ]

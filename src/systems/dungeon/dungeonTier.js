@@ -23,8 +23,8 @@ export const DUNGEON_TIER_TEXT = Object.freeze({
   elite: 'Elite Dungeon',
   super: 'Abyss Dungeon',
 }); // ABYSS-NAME (2026-10-07, Mac: "lets rename Super Dungeons to Abyss Dungeons (Keep the code in tact, this is for player facing putposes)"): the tier the code calls `super` is the player's Abyss Dungeon
-/** The three sizes' words (world/dungeon/dungeonLabel.js reads which, off the built dungeon's block count). */
-export const DUNGEON_SIZE_TEXT = Object.freeze({ small: 'Small', medium: 'Medium', large: 'Large' });
+/** The sizes' words (world/dungeon/dungeonLabel.js reads which, off the built dungeon's blocks and its day's roll). */
+export const DUNGEON_SIZE_TEXT = Object.freeze({ small: 'Small', medium: 'Medium', large: 'Large', huge: 'Huge' });
 
 /** The tier of a location's dungeon: 'super', 'elite' or 'regular' - or null when the place has no dungeon. */
 export function dungeonTier(loc) {

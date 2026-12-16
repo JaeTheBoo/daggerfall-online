@@ -30,7 +30,9 @@ Bay's edge, as the same life the Bay has.
 - **The sea** (`src/world/worldWide/worldPorts.js`, `src/scenes/naval/worldLanes.js`). Packet lanes over the registry's
   ports on the world's water; the raiders' and the director's sea world-wide; a harbourmaster at every port. On the Bay
   a lane's water is sea at a pixel's four corners by CLIMATE.PAK's own climate; past it, the picture's open sea. Every
-  raider keeps to the kernel's own ground (`src/world/water/kernelSea.js`). A lane sails at most 400 packets.
+  raider keeps to the kernel's own ground (`src/world/water/kernelSea.js`). A lane sails at most 400 packets. The lanes
+  past the Bay are made on their own worker, from the same modules and bytes as the page's
+  (`src/scenes/naval/worldLanesWorker.js`).
 - **Lanes past the Bay** (`src/scenes/naval/worldLanes.js` `beyondLaneWay`). A lane takes a way whose every step holds
   on the lane water and the kernel's ground, where one exists. Where a ragged coast's capes hide inside the picture's
   squares, it takes the picture's own way, and a leg that crosses a cape sails round it a map pixel at a time

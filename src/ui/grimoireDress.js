@@ -1087,6 +1087,10 @@ ${G} .reforge-shell .broker-offer .broker-set { color: ${T.ink} !important; text
 ${G} .reforge-shell .broker-buy[data-grim-on="page"]:not(:disabled):not([disabled]):not(:hover) { color: #7a170c !important; }
 ${G} .reforge-shell .broker-buy[data-grim-on="page"]:is(:disabled, [disabled]) { color: #4f3218 !important; font-style: italic; }   /* 5:1 */
 ${G} .reforge-shell .broker-offer { padding-top: 8px !important; padding-bottom: 8px !important; }
+/* the picked piece's box beside the window (ui/brokerPanes.js): the wooden frame reaches 27px out of a window, so two of
+   them stand clear of each other and of the screen's edge; the box's own page is the card's, with no scrap laid on it */
+${G} .card-apart { --apart-gap: 62px; --apart-edge: 30px; }
+${G} .broker-apart .broker-card { background: none !important; box-shadow: none !important; }
 ${G} body .reforge-shell .reforge-tabs .act.reforge-tab.on[data-grim-on]:not(:hover):not(:focus-visible) { color: #7a170c !important; text-decoration: underline solid #7a170c !important; text-underline-offset: 0.22em; }   /* the open page's word, 4.7:1 and underlined */
 
 /* THE NOTICE - GRIM3 (Dudey: "the notification box is unreadable"): a note on the tan scroll is written in the pack's

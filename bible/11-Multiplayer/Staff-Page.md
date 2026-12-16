@@ -57,8 +57,8 @@ them. It reads the game's store first, then that one. Dots and rooms stand under
 
 **The Characters tab** (`staff/app/charactersTab.js`, its models in `actionsModel.js`) shows World chat at the top. Under
 it is the list of the characters in play now, and every other one behind its toggle, with a search by character or
-account name. Its header says how many are in play. Below the list stand the member's watchlist and the struck and
-banned accounts (below). A character's page reads, in this order:
+account name. Its header says how many are in play. Below the list stand the member's watchlist, the trade holds, and
+the struck and banned accounts (below). A character's page reads, in this order:
 
 | Part | Route | What it holds |
 |---|---|---|
@@ -116,8 +116,24 @@ lastKind, mutedUntil, bannedUntil, banForever, next }], next }`. It lists every 
 `sanctions.js` `strikesOf` counts them: a mute or a ban inside the strike window, none voided. The account struck most
 lately comes first, 25 a page, paged by `lastAt:id` as the Banned list is. Moderators and Admins read it.
 
+**The Trade holds card** (`staff/app/tradeHoldsCard.js`, `tradeHoldsModel.js`) stands under the watchlist, with the
+`trade-hold` grant. It lists every character a hold stands on now, the latest held first, `HOLDS_PAGE` (10) a page with
+Previous and Next. A line shows the hold's kind, the account, since when, and how the account stands. The hold explains
+itself on hover: what the server found, who laid it or how far past its allowance it is, and what ends it. The name
+opens the character's page.
+
+**Its buttons.** Lift hold lifts it as the character's Actions do. Strike lays the strike ladder's next rung on the
+account: a mute that names its length first, or a 30-day ban past the last mute. It sends `keepLonger`, so it never
+cuts short a mute or a ban that stands longer. Ban asks how long. An account banned already offers neither. Each needs
+its own grant and asks first.
+
+**The held list.** `POST /v1/staff/trade-holds { held: true, sort: 'newest', size?, from? }` answers `{ characters,
+next, total }`. Without `held` it also ranks the characters only flagged for review. A dead character whose timed hold
+ran out is held no more (`realm.js` `holdStandsSql`). Each row carries `found`, the judge's findings by piece, and
+`standing`: the account's strikes, the next strike, and its mute or ban now.
+
 **The moderation cards** (`staff/app/moderationCards.js`, `moderationModel.js`). Struck and Banned stand side by side
-above the list: `/v1/staff/struck` and `/v1/staff/banned`, each paged, Banned with Unban. A name in either, or in the
+below the list: `/v1/staff/struck` and `/v1/staff/banned`, each paged, Banned with Unban. A name in either, or in the
 watchlist, searches the list for that account. The watchlist reads `/v1/staff/watch` and `/v1/staff/watch/events`
 every `WATCH_POLL_MS` (60 s) as a poll: each watched player, playing or not, and the last day's reports, findings, big
 trades and sales. Watch and Stop watching on a character's Actions change it.
@@ -448,7 +464,7 @@ words are the service's: `server-account/src/staffSettingDocs.js` for the relay,
 | Group | Kept by | Changed by |
 |---|---|---|
 | Relay | the hub's settings (`src/net/relayCfg.js`), over each one's Worker var | an `rcfg` order through the law door (`server/src/relaySettings.js`) |
-| Realm | `realm_config` rows `budget` and `progress` | `setBudgetConfig` and `setProgressConfig`, which the developers' realm doors use too |
+| Realm | `realm_config` rows `budget`, `progress` and `dungeons` (the day's dungeon odds, `03-World/Dungeon-Day-Rolls.md`) | `setBudgetConfig`, `setProgressConfig` and `setDungeonOdds`; the developers' realm doors use the first two too |
 | Status limits | `staff_limits`, one row a status metric | the status page's own limit setter |
 | Needs a restart | the box's env files and each server's config, read at start | the box's settings door (`infra/realm/settingsDoor.mjs`), which restarts the servers that read it |
 | Read only: account service, relay, game server | the same files, units and configs, read at start | nothing on the page: a redeploy |
@@ -512,7 +528,8 @@ A relay that knows no such order answers 403, which the page shows as a relay a 
 `relaysettings_relay.test.js` the relay's order and its refusals, `staffsettings_page.test.js` the tab's view models,
 `settingsdoor.test.js` the door's key, files, restarts and look, `restartsettings_law.test.js` each restart setting's
 values against its server's reader, and `shownsettings.test.js` that every name is listed. `staffdiscorddoor.test.js` holds the sign-in, and
-`staffstruck.test.js` the struck list. `staffcharacters.test.js` holds the Characters routes,
+`staffstruck.test.js` the struck list and a Strike's length, and `staffpanel3realm.test.js` the holds standing now.
+`stafftradeholds_page.test.js` holds the Trade holds card. `staffcharacters.test.js` holds the Characters routes,
 Hold, Release and Revoke, and the gold and silver acts, and `staffaurum.test.js` Give Aurum. `staffcharacters_page.test.js` holds the tab's view models,
 its door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`
 holds the map's reads, its lines and its names, and `arena2pick.test.js` the chosen files. The mutant records are

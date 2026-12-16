@@ -35,7 +35,11 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world401: 'a4848c4977adbf8c40c26328c7fef504cc25720c8b55660c94e8f08d6b9a3484',   // world400's relay on the lore land: the dragon cells, and the leap book's land span its frame (net/dragon/dragonLaw.js DRAGON_CELLS), and the ground past the Bay is its ground (GROUND_LAW 6); the Sky-Ketch kept west of Falinesti and Torval (net/ketch/ketchLaw.js ketchStationSide)
+  world405: 'acf58fb14ad5d6f6391898eb38a8e90f6d115ccc69a04aa10e4c285d643cd2dc',   // world404's relay on the lore land: the dragon cells, and the leap book's land span its frame (net/dragon/dragonLaw.js DRAGON_CELLS), and the ground past the Bay is its ground (GROUND_LAW 6); the Sky-Ketch kept west of Falinesti and Torval (net/ketch/ketchLaw.js ketchStationSide)
+  world404: 'bcd6fd77a275e69779756e47f7a7704fc7a39a75eb3d949b1b4aa6a4121e3856',   // world403's relay that admits a rerolled dungeon's day rooms and gives them to the game server: deploy it before the pages
+  world403: '0a85e01299a10ff452d887432e720cbf1e52e2fc53534b89761af6fcfbe79482',   // world402's relay whose character homes count a sale's room from the sale, not from the clock's last fold
+  world402: 'c358245c6f232458d0b7c9c8783c47b477ae6ee84fea458ba44c8e884b7c6ba9',   // world401's relay whose bundle counts a stolen piece at a third of its worth in the wealth measure
+  world401: '85b1b78d09b0c44be1673d2776f57ed7d00081613366ac205c07c017aaeef734',   // world400's relay whose character homes destroy a Legendary for one imprint of its power and keep each character's imprints as a count
   world400: '6c24c995faef821a248911a21096cb53ddb026dc6e015350adc01dee6c83c015',   // world399's relay whose bundle reads an attribute past 100 on its curve, with no ceiling to lift
   world399: 'b7cc30db9416941febeb8ad36ee51f3e5fd53605e2ba499ead4096e3fcaafd81',   // world398's relay that passes a private line from one player to another online, found by name
   world398: 'cc9d1bd9cfbd1a2b826c4cbdb2e4202e72074070917eb8cfb4d570b17f56d8d4',   // world397's relay whose bundle weighs a foe's marks in the level it teaches skills past 100 at

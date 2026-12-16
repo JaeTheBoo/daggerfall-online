@@ -59,6 +59,7 @@
 
 import { stampLayout, layoutStampOfPixel } from './layoutPins.js'; // WD3: an anchor set inside keeps its town's layout
 import { instanceOfWord } from '../net/instanceRoom.js'; // INSTANCES (the audit): a dungeon anchor's room
+import { rolledDayOf } from '../world/dungeon/dungeonDayRoll.js'; // a dungeon past the Bay is another layout each day
 
 /** WorldContext (DaggerfallUnityEnums.cs:582-588), whole. The anchor
  *  carries one, and the interior arm of the compensation restore
@@ -98,9 +99,9 @@ export const ANCHOR_MUST_BE_SET = 4001;
  * @param {object|null} p.interior - the exteriorDoors +
  *   buildingDiscoveryData pair (:110-111), null outside a building.
  * @param {number} p.buildingKey - buildingDiscoveryData.buildingKey.
- * @param {{ins?: string, whole?: boolean}|null} [p.dungeon] - INSTANCES (the audit): inside a dungeon, the room and the
- *   layout the position stands in (worldModes.js anchorContext) - its instance's word and whether it was built whole -
- *   which a Recall hands back (scenes/instanceDoor.js entryFor). Not a DFU field: DFU has one layout and no rooms.
+ * @param {{ins?: string, whole?: boolean, dayRoll?: any}|null} [p.dungeon] - inside a dungeon, the room and the layout
+ *   the position stands in (worldModes.js anchorContext): its instance's word, whether it was built whole, and the day's
+ *   roll it was laid from past the Bay. A Recall hands them back. Not a DFU field: DFU has one layout and no rooms.
  *
  * There is deliberately NO `worldCompensation` field, and so no port
  * of RestoreWorldCompensationHeight (:139-143). DFU stores the
@@ -153,7 +154,11 @@ export function makeAnchor({
     interior: insideBuilding ? interior : null,
     dungeon:
       insideDungeon && dungeon
-        ? { ...(instanceOfWord(dungeon.ins) ? { ins: dungeon.ins } : {}), whole: dungeon.whole === true }
+        ? {
+            ...(instanceOfWord(dungeon.ins) ? { ins: dungeon.ins } : {}),
+            whole: dungeon.whole === true,
+            ...(dungeon.dayRoll ? { dayRoll: dungeon.dayRoll } : {}),
+          }
         : null, // INSTANCES (the audit)
   };
   // WD3: an anchor inside a building re-enters it by its door, and a door names a building only in the layout its town
@@ -176,6 +181,13 @@ export function anchorContextOf(anchor) {
 }
 
 /**
+ * Whether a dungeon laid for `day` is the layout a dungeon's anchor was set in: the same day's, or the map id's own both
+ * times. Another is another interior, where the anchor's spot is some other room or none. DFU's dungeons never change.
+ * @param {any} anchor @param {?number} [day] the day the dungeon was laid for (dungeonDayRoll.js rolledDayOf)
+ */
+export const standsInAnchorsLayout = (anchor, day = null) => rolledDayOf(anchor?.dungeon) === (day ?? null);
+
+/**
  * IsSameInterior (:190-222), verbatim including the map-pixel test
  * DFU added after the forum report at :202.
  *
@@ -196,6 +208,7 @@ export function isSameInterior(anchor, here = {}) {
     return anchor.pixel?.x === here.pixel?.x && anchor.pixel?.y === here.pixel?.y;
   }
   if (here.insideDungeon && ctx === WORLD_CONTEXT.Dungeon) {
+    if (!standsInAnchorsLayout(anchor, here.dungeonDay)) return false;
     // "only one dungeon per map pixel allowed" (:211).
     return anchor.pixel?.x === here.pixel?.x && anchor.pixel?.y === here.pixel?.y;
   }

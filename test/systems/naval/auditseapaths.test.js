@@ -15,7 +15,7 @@ import { holdsLine, laneNetwork, laneWay, wayOffSea, subWay, packetsAt, LANE_PAC
 import { kernelLine, createKernelSea } from '../../../src/world/water/kernelSea.js';
 import { mendSeaLegs } from '../../../src/systems/travel/seaLegsMend.js';
 import { raiderOf } from '../../../src/systems/seaRaiders.js';
-import { bayLaneWater, bayLanePorts, nearWay, beyondPathPx, worldLaneWater, beyondLaneWay, createWorldLanes } from '../../../src/scenes/naval/worldLanes.js';
+import { bayLaneWater, bayLaneWaters, bayLanePorts, nearWay, beyondPathPx, worldLaneWater, beyondLaneWay, createWorldLanes } from '../../../src/scenes/naval/worldLanes.js';
 import { CLIMATES } from '../../../src/formats/mapsTables.js';
 import { setTamrielTrace, tamrielTrace } from '../../../src/world/tamriel/tamrielLand.js';
 import { undilatedClimateIndex } from '../../../src/world/terrain/terrainHelper.js';
@@ -205,7 +205,11 @@ test('AUDIT SEA PATHS LN-1: the Bay\'s lane water is a square sea at its four co
   const maps = { climatePak: { buffer, undilated } };
   assert.equal(undilatedClimateIndex(maps, 30, 20), 223, 'the file\'s own climate');
   assert.equal(undilatedClimateIndex({ climatePak: { buffer } }, 30, 20), 230, 'no dilation kept: the buffer as read');
-  assert.match(WORLD, /const laneOpen = bayLaneWater\(tvWater, \(px, py\) => \(inBay\(px, py\) \? undilatedClimateIndex\(maps, px, py\) : maps\.getClimateIndex\(px, py\)\) === CLIMATES\.Ocean\);/, 'the host\'s lanes read it');
+  const lanes = bayLaneWaters(() => true, { climatePak: { buffer, undilated }, getClimateIndex: () => 230 });
+  assert.equal(lanes.open(30, 20), true, 'the host\'s lane water reads the file\'s own climate on the Bay');
+  assert.equal(bayLaneWaters(() => true, { climatePak: { buffer }, getClimateIndex: () => 223 }).open(30, 20), false, 'read through the dilation: no lane water');
+  assert.equal(lanes.openNative(30.5 * NATIVE_PIXEL, (499 - 20 + 0.5) * NATIVE_PIXEL), true, 'its native twin, the point\'s pixel floored');
+  assert.match(WORLD, /const \{ open: laneOpen, openNative: laneOpenNative \} = bayLaneWaters\(tvWater, maps\);/, 'the host\'s lanes read it');
 });
 
 test('AUDIT SEA PATHS LN-1 with ARENA2: in the Bay the game builds (the boot\'s coastal dilation and smoothing), Daggerfall, Sentinel and Wayrest each keep a roadstead and run packets, and the book serves 280 ports and more - read through the dilation it served 233, the three capitals none', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {

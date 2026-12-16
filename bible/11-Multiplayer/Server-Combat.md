@@ -46,11 +46,13 @@ wherever the roll stands one and no location stands.
 **A spawn past the Bay.** A spawn the world stands past the Bay has its id in the world's spawn lane, over the
 world pixel's key. Its page dresses it off the continent it traces at boot, so the server installs the same one for
 its thread first (`game-server/src/serverTamriel.js` `tamrielReady`): the lore land seamed to the folder's own Bay by
-the page's own `preloadLoreTrace`, with its fit. The level source waits for it before it builds
-such a room. `worldSpawnAt` reads the pixel's region, politic and climate through the maps composed as the page
-composes them, then clones the same template. It refuses a pixel at sea, past the Veil or on Cyrodiil's tiers, where its
-page stands no spawn. The install reads the Bay's land, heights and regions. If it fails, from a missing file or a fault, the
-thread logs why once and builds nothing past the Bay.
+the page's own `preloadLoreTrace`, with its fit. The install reads the Bay's land, heights and regions. If it fails,
+from a missing file or a fault, the thread logs why once and builds nothing past the Bay. The level source waits for
+the install before it builds such a room.
+
+`worldSpawnAt` reads the pixel's region, politic and climate through the maps composed as the page composes them, then
+clones the same template. It refuses a pixel at sea, past the Veil or on Cyrodiil's tiers, where its page stands no
+spawn. A day's room is laid from that day's roll, as its page lays it (`src/world/dungeon/spawnOfDay.js`).
 
 **A lair past the Bay.** A lair stands on its cell's one site, and its id is the lairs' lane over the cell. The
 server reads it from the page's own place host (`createTamrielPlaces` `lairLocationAt`), handed what the world host
@@ -2522,6 +2524,11 @@ An Ocean Hole's abyss is the mod's own lane over its
 pit's Bay pixel id, or the world's abyss lane with the bit no Bay pixel's id carries (`isAbyssId`). It takes its
 template's size, which the relay cannot read, so its room at any size tag is the server's, but never with a block's
 tag. The server builds the one size the template draws.
+
+A lair's or a spawn's room past the Bay with a day's tag, `.d<day>` after its other tags, is the day's layout
+(`03-World/Dungeon-Day-Rolls.md`). Its size is the day's roll's, so the room is the server's at any size tag. A Bay
+dungeon's room with a day's tag is never the server's. The server reads the day's roll from the account service
+before it builds the room (`game-server/src/dayRollReads.js`).
 
 Every other room keeps its seat as before. That includes a building, a sea vault and a place past the
 Bay that is no spawn or lair. It also includes the whole room of a dungeon drawn smaller, where a lapsed

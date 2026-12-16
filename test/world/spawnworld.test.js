@@ -111,6 +111,7 @@ function stand({ places = new Set(), online = true } = {}) {
     const etherSea = false, inEther = () => false, etherPlaceAt = () => null, onTheBay = (x, y) => x >= 0 && y >= 0 && x < 1000 && y < 500;
     const cyrodiilMask = () => null, wildInside = () => false, zoneHalls = { standOf: () => null, standIn: () => null };   // no tiers' mask (untraced): the spawner as any province's
     const _arenaTemplates = {}, _countryTemplates = {}, _capitalBase = {};
+    const dungeonDayBook = null;   // no day's rolls: the stand as offline has it
     const farm = { name: 'The Ulfgar Farmstead', country: { type: 0 } };
     const host = { get _locIndexGen() { return d.gen; }, set _locIndexGen(v) { d.gen = v; }, _spawnClock: () => d.now, _spawnCloneAt: cloneAt,
       capitalLocationAt: () => null, arenaLocationAt: () => null, countryLocationAt: (x, y) => (places.has(x + ',' + y) ? farm : null), lairLocationAt: () => null,

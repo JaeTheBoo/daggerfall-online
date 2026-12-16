@@ -12,8 +12,8 @@
   {
     "name": "HOLD-SHARED-SOLO-MARK-BACK",
     "file": "src/scenes/worldModes.js",
-    "old": ", size: dungeonRoomSize(dungeonLoc), instance: placeInstance })",
-    "new": ", size: dungeonRoomSize(dungeonLoc), instance: placeInstance, ...(isStartDungeon(dungeonLoc) ? { solo: true } : {}) })",
+    "old": ", day: rolledDayOf(dungeonLoc), instance: placeInstance })",
+    "new": ", day: rolledDayOf(dungeonLoc), instance: placeInstance, ...(isStartDungeon(dungeonLoc) ? { solo: true } : {}) })",
     "tests": [
       "test/net/holdshared.test.js"
     ],

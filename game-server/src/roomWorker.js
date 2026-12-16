@@ -8,6 +8,7 @@ import { setImmediate } from 'node:timers';
 import { RoomTable } from './rooms.js';
 import { startTicking, deferBuilds, percentile } from './tick.js';
 import { levelSourceFor } from './levels.js';
+import { dayRollReadsFromEnv } from './dayRollReads.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave } from './seats.js';
 import { carryJoin, carryLeave } from './seatEvents.js';
@@ -90,7 +91,9 @@ const log = budgeted.log;
 const fault = faultLines(log, clock);
 hearRejections(process, fault);
 
-const builds = deferBuilds(levelSourceFor({ arena2, places, log, reach }));
+// a rerolled dungeon's day room is laid from the roll the account service keeps for it (dayRollReads.js)
+const dayRolls = accountUrl ? await dayRollReadsFromEnv(process.env, { url: accountUrl, log }) : null;
+const builds = deferBuilds(levelSourceFor({ arena2, places, log, reach, dayRolls }));
 // what a first build works out once a thread is worked out now, before any seat: it takes hundreds of milliseconds,
 // and a build has only a tick's gap
 setImmediate(() => void builds.warm().then((ms) => (ms == null ? null : log(`worker ${index}: warmed for its first builds in ${Math.round(ms)} ms`))));

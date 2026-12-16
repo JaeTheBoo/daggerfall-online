@@ -20,6 +20,13 @@ frame is `Performance-Exterior.md`.
 - **Crowd budget.** At most `SKIN_BUDGET` (4) bodies are skinned in one frame; the rest keep last frame's skin and are
   owed the next. At most `BODIES_MAX` (8) bodies are built, within `BODY_RANGE` (120 m), handed between strangers with a
   dwell (`SWAP_DWELL_MS`) and a margin (`SWAP_MARGIN`) so they do not thrash.
+- **The first-person arm's far plane** clears every clip the arm can play. Its distance is a limit off the rig's bone
+  lengths and the clips' own offsets (`src/formats/morrowind/mwRigReach.js` `rigReachBound`), found without posing the
+  arm. The limit is never nearer than a pose can reach, and 3 to 5 times as far in practice. The near plane keeps the
+  idle pose's reach.
+- **A head portrait's pixels** are copied on the GPU and collected on a later frame
+  (`src/render/pixelReadback.js` `readPixelsLater`), so a face asked for while the world loads never holds the page
+  until the GPU has caught up.
 - A look's stand-in is built once per look, not per frame, and skins are decided on the current view.
 
 ### Sprites, names and poses
@@ -75,6 +82,8 @@ still animation clip is posed once and a rope's bones are read off the frame's o
 - `src/formats/morrowind/mwGpuSkin.js` - the GPU skin
 - `src/net/peer/peerBodies.js` - cadence, budget, body pool
 - `src/combat/fpArm.js` - the rig, `?gpuskin=off`
+- `src/formats/morrowind/mwRigReach.js`, `test/formats/morrowind/mwrigreach.test.js` - the arm's reach
+- `src/render/pixelReadback.js`, `test/render/pixelreadback.test.js` - pixels collected on a later frame
 - `src/net/remotePlayers.js`, `src/ui/nameLayer.js` - peers and names
 - `src/net/peer/peerRiders.js` - the walkers' sprites and their art's decode
 - `test/net/peer/wb9h_crowd_bodies.test.js` - the crowd's bodies

@@ -7,25 +7,45 @@ import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';
 import { getWorldClimateSettings, REGION_NAMES } from '../formats/mapsFile.js';
 import { inEtherLaw } from '../world/ethericSea.js';
 import { inBay as onTheBay } from '../world/tamriel/tamrielFrame.js';   // BAY-LEFT-GROUND (D5): the lift's Bay
-import { isEliteSpawn, pickTemplate, spawnsDungeon, spawnTemplates, synthesizeDungeonLocation } from '../world/spawnedDungeons.js';
+import { spawnedMapId, spawnsDungeon, spawnTemplates } from '../world/spawnedDungeons.js';
+import { spawnCloneOn } from '../world/dungeon/spawnOfDay.js';
 import { isMainStoryDungeon } from '../world/dungeon/dungeonTextures.js';
+import { inWorldGrid } from '../world/worldWide/worldGrid.js';
 
 /** @param {any} host */
 export function createSpawnGroundHost(host) {
   const {
-    _insideSpawn, _spawnGround, _spawnLedger, _spawnSalt, etherSea, locationIndex, maps, params, terrainGen, provinceQuestPlaces, _locationToBuild
+    _insideSpawn, _spawnGround, _spawnLedger, _spawnSalt, etherSea, locationIndex, maps, params, terrainGen, provinceQuestPlaces, _locationToBuild,
+    dungeonDayBook = null,
   } = host;
   /** AUDIT OW4 D4: THE CLONE a pixel's spawn IS - the template its hash picks, dressed as where it stands (region, politic,
    *  climate, elite). Pure in the salt, the pixel and the map files, so the one answer serves spawnedDungeonAt (which stands
-   *  it) and the Overworld's far found spawns (tvSpawnAt, which marks it without building its pixel). */
+   *  it) and the Overworld's far found spawns (tvSpawnAt, which marks it without building its pixel). Past the Bay, online,
+   *  the day's roll in force picks the template, the Elite flag and the size instead (world/dungeon/spawnOfDay.js). */
   function _spawnCloneAt(px, py) {
     host._spawnTemplates ??= spawnTemplates(locationIndex.values(), isMainStoryDungeon);
-    const template = pickTemplate(host._spawnTemplates, _spawnSalt, px, py);
-    if (!template) return null;
     const regionIndex = maps.getRegionIndexAt(px, py);
-    return synthesizeDungeonLocation(template, { salt: _spawnSalt, px, py, where: {
-      regionIndex, regionName: REGION_NAMES[regionIndex], politic: maps.getPoliticIndex(px, py), climate: getWorldClimateSettings(maps.getClimateIndex(px, py)),
-    }, elite: isEliteSpawn(_spawnSalt, px, py) });   // ELITE: the same hash on every client
+    const where = { regionIndex, regionName: REGION_NAMES[regionIndex], politic: maps.getPoliticIndex(px, py), climate: getWorldClimateSettings(maps.getClimateIndex(px, py)) };
+    const dayRoll = onTheBay(px, py) ? null : (dungeonDayBook?.inForce(spawnedMapId(_spawnSalt, px, py)) ?? null);
+    return spawnCloneOn(host._spawnTemplates, { salt: _spawnSalt, px, py, where, dayRoll });
+  }
+  /**
+   * The map ids of the spawns past the Bay that may stand within `reach` pixels of (px, py), for the day's rolls to be
+   * asked ahead (scenes/dungeonDayHost.js). Only the cheap gates are read: the roll, the Veil, Cyrodiil's tiers and the
+   * sea. A few asked for may stand none.
+   * @param {number} px @param {number} py @param {number} reach
+   * @returns {number[]}
+   */
+  function spawnIdsNear(px, py, reach) {
+    const ids = [];
+    if (!dungeonDayBook) return ids;
+    for (let y = py - reach; y <= py + reach; y += 1) {
+      for (let x = px - reach; x <= px + reach; x += 1) {
+        if (onTheBay(x, y) || !inWorldGrid(x, y) || !spawnsDungeon(_spawnSalt, x, y)) continue;
+        if (spawnGroundPlace.mayStandAt(x, y)) ids.push(spawnedMapId(_spawnSalt, x, y));
+      }
+    }
+    return ids;
   }
   /** AUDIT OW4 D2: HAS A SPAWN'S TIME RUN OUT - the spawned feature's own test (spawnedDungeonAt's: the ledger's two
    *  clocks, never while the player is in it), asked NOW: the index lets an expired spawn go only when its pixel next
@@ -67,5 +87,5 @@ export function createSpawnGroundHost(host) {
    *  the wild lift and every later save wrote them on the spawn's: a camp at a spawned dungeon drifted by up to 24 m a
    *  session (the Citadel of Copperton), and a camp is never stood again. */
   const _liftLocationAt = (x, y) => (onTheBay(x, y) ? spawnGroundPlace.groundLocationAt(x, y, locationIndex.get(`${x},${y}`)) : _locationToBuild(x, y));   // BAY-LEFT-GROUND (D5): past the Bay the build's own place - no spawn stands there (A1's reading), and what stands the build stands - carried here from world.js at AUDIT BAY-LEFT's merge (SPAWN-WORLD moved this law)
-  return { _liftLocationAt, _spawnCloneAt, spawnGroundPlace, tvLocationAt, tvSpawnAt, tvSpawnGone };
+  return { _liftLocationAt, _spawnCloneAt, spawnGroundPlace, spawnIdsNear, tvLocationAt, tvSpawnAt, tvSpawnGone };
 }

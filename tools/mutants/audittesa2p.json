@@ -211,8 +211,8 @@
   {
     "name": "P7-near-the-bays",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "      return da + db <= beyondPathPx(lane) + 2 * pad; // NIBEN-SEA: a canal harbour's lane its own",
-    "new": "      return Math.min(da, db) <= LANE_PATH_PX / 2 + pad; // NIBEN-SEA: a canal harbour's lane its own",
+    "old": "    return da + db <= beyondPathPx(lane) + 2 * pad; // NIBEN-SEA: a canal harbour's lane its own",
+    "new": "    return Math.min(da, db) <= LANE_PATH_PX / 2 + pad; // NIBEN-SEA: a canal harbour's lane its own",
     "tests": [
       "test/scenes/audittesa2p_hosts.test.js"
     ]
@@ -220,8 +220,8 @@
   {
     "name": "P7-near-no-margin",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "      return da + db <= beyondPathPx(lane) + 2 * pad; // NIBEN-SEA: a canal harbour's lane its own",
-    "new": "      return da + db <= beyondPathPx(lane); // NIBEN-SEA: a canal harbour's lane its own",
+    "old": "    return da + db <= beyondPathPx(lane) + 2 * pad; // NIBEN-SEA: a canal harbour's lane its own",
+    "new": "    return da + db <= beyondPathPx(lane); // NIBEN-SEA: a canal harbour's lane its own",
     "tests": [
       "test/scenes/audittesa2p_hosts.test.js"
     ]
@@ -430,8 +430,8 @@
   {
     "name": "K5-renamed-kept",
     "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name;",
-    "new": "had.country.template === at.pick.template.mapTableData?.mapId;",
+    "old": "had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name\n",
+    "new": "had.country.template === at.pick.template.mapTableData?.mapId\n",
     "tests": [
       "test/tesa8_lairs.test.js"
     ]

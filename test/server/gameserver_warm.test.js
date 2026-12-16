@@ -71,5 +71,5 @@ test('warm: the worker\'s source carries the door, a source with no game files h
   assert.equal(said.filter((l) => l.startsWith('build: the warm-up failed: ')).length, 1);
   // the worker starts it before any seat, and says how long it took
   const worker = readFileSync(new URL('../../game-server/src/roomWorker.js', import.meta.url), 'utf8');
-  assert.match(worker, /const builds = deferBuilds\(levelSourceFor\(\{ arena2, places, log, reach \}\)\);\n\/\/[^\n]*\n\/\/[^\n]*\nsetImmediate\(\(\) => void builds\.warm\(\)\.then\(\(ms\) => \(ms == null \? null : log\(`worker \$\{index\}: warmed for its first builds in \$\{Math\.round\(ms\)\} ms`\)\)\)\);/);
+  assert.match(worker, /const builds = deferBuilds\(levelSourceFor\(\{ arena2, places, log, reach, dayRolls \}\)\);\n\/\/[^\n]*\n\/\/[^\n]*\nsetImmediate\(\(\) => void builds\.warm\(\)\.then\(\(ms\) => \(ms == null \? null : log\(`worker \$\{index\}: warmed for its first builds in \$\{Math\.round\(ms\)\} ms`\)\)\)\);/);
 });

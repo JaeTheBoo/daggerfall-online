@@ -40,8 +40,7 @@ const stamped = (/** @type {unknown} */ v) =>
  * The leap book, which rides the held clock as `lp`: the pixel the character last stood in (`s`), the anchor the home
  * saw it lay (`a`, with `k` 1 once the home looked at its save's anchor), and with the time of each in milliseconds
  * the last journey's end (`j`), the far end of the last portal it opened (`p`) and where it last said it died (`d`).
- * `w` is the land past the Bay its pixels stand on (world/tamriel/landLaw.js): a book from an older land explains
- * nothing and accuses nothing, since a save from it is carried to a town as it loads.
+ * `w` is its pixels' land past the Bay (landLaw.js): a book from an older land explains and accuses nothing.
  * @typedef {{ s?: [number, number], a?: [number, number], k?: 1, j?: [number, number, number], p?: [number, number, number], d?: [number, number, number], w?: number }} LeapBook
  */
 /** `v` as a leap book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {LeapBook | null} */

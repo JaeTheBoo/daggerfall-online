@@ -10,7 +10,8 @@ import { createTamrielRoadsHost } from './tamrielRoadsHost.js';
 import { getNameBankOfRegion } from '../characters/nameHelper.js';
 import { getWorldClimateSettings, REGION_NAMES, LOCATION_TYPES } from '../formats/mapsFile.js';
 import { isWaterPixel } from '../ui/overworldModel.js';
-import { LAIR_TYPES, lairBlockCount, lairCellOf, lairLayout, lairMayStandAt, lairName, lairNameSeed, lairPlaceId, lairSite, lairStandsAt, synthesizeLairLocation } from '../world/tamrielDungeons.js';
+import { LAIR_TYPES, lairBlockCount, lairCellOf, lairLayout, lairMayStandAt, lairName, lairNameSeed, lairOfDayRoll, lairPlaceId, lairSite, lairStandsAt, synthesizeLairLocation } from '../world/tamrielDungeons.js';
+import { isLaidOn, isLairDayRoll } from '../world/dungeon/dungeonDayRoll.js';
 import { provinceKeyBeyondBay, tamrielLandVersion, PROVINCE_OF_ID } from '../world/tamriel/tamrielLand.js';
 import { regionOfTheatre } from '../formats/mapsTables.js';
 import { THEATRE_KEYS } from '../world/worldWide/worldGrid.js';   // AUDIT FOUNDATION A1: a capital's province's theatre
@@ -38,8 +39,8 @@ import { worldDataDoorOpen } from '../formats/worldData/worldDataReplacement.js'
 export function createTamrielPlaces(host) {
   const {
     _arenaTemplates, _capitalBase, _capitalNames, _countryCounts, _countryTemplates, _lairCounts, _lairPools,
-    _lairTemplates, arenaJoinLand, arenaRoadsLanded, arenaStands, blocks, locationIndex, maps, tamrielLand, terrainGen,
-    townSeats, woodsBytes, worldPlaces, zoneHalls
+    _lairTemplates, arenaJoinLand, arenaRoadsLanded, arenaStands, blocks, dungeonDayBook = null, locationIndex, maps, tamrielLand,
+    terrainGen, townSeats, woodsBytes, worldPlaces, zoneHalls
   } = host;
   /** TESA2 (world/arenaLocations.js): THE PLACE A PIXEL PAST THE BAY STANDS - the place standing on it (world/arenaPlaces.js
    *  arenaPlaceOnPixel: TESA12, the port's own, on the trace) cloned off the game's own rows under its own id, name and
@@ -127,22 +128,36 @@ export function createTamrielPlaces(host) {
   /** TESA8 (world/tamrielDungeons.js): THE LAIRS' ROLL ON A PIXEL PAST THE BAY - lairStandsAt (its cell's one site, the
    *  cell's roll, the countryside's ground law; TESA14: no road takes its pixel), named off its province's people or its
    *  dungeon type's monster bank - `{ c, pick, regionIndex, dungeonType, name }`, or null. TESA13: it reads the world and
-   *  writes nothing. */
-  function lairRollAt(px, py) {
+   *  writes nothing. `held`, when given, is the day's roll to lay it from in place of the book's (lairLocationOn). */
+  function lairRollAt(px, py, held) {
     if (!_lairTemplates) return null;
     const at = lairStandsAt(_pastBay.lairRoll ??= { ..._pastBayAt, rates: lairRatesNow(), templates: _lairTemplates }, px, py);
     if (!at) return null;
-    const { c, pick } = at, regionIndex = maps.getRegionIndexAt(px, py), dungeonType = pick.template.mapTableData?.dungeonType;
-    return { c, pick, regionIndex, dungeonType, name: lairName(pick.type, dungeonType, provinceNameBank(provinceKeyBeyondBay(px, py)) ?? getNameBankOfRegion(regionIndex), lairNameSeed(c)) };
+    const { c } = at, regionIndex = maps.getRegionIndexAt(px, py), bank = provinceNameBank(provinceKeyBeyondBay(px, py)) ?? getNameBankOfRegion(regionIndex);
+    const inForce = held !== undefined ? held : (dungeonDayBook?.inForce(lairPlaceId(c)) ?? null), laid = inForce ? dayLairOf(inForce.roll) : null;
+    if (laid) return { c, pick: laid.pick, regionIndex, dungeonType: laid.dungeonType, blocks: laid.blocks, dayRoll: inForce, name: lairName(laid.pick.type, laid.dungeonType, bank, inForce.roll.nameSeed) };
+    // no roll, or one no template lays: the map id's own layout, kept as that day's (a save or quest holds it so)
+    const { pick } = at, dungeonType = pick.template.mapTableData?.dungeonType, dayRoll = inForce && { day: inForce.day, roll: null };
+    return { c, pick, regionIndex, dungeonType, dayRoll, name: lairName(pick.type, dungeonType, bank, lairNameSeed(c)) };
   }
-  /** TESA8: a rolled lair's own plan off its dungeon type's blocks (lairLayout), or null - a lair with none stands nowhere. */
-  const lairBlocksOf = (at) => lairLayout(_lairPools.get(at.dungeonType), lairBlockCount(at.pick.template), lairPlaceId(at.c));
+  /** A lair laid from a day's roll (world/tamrielDungeons.js lairOfDayRoll): its template, dungeon type and plan, kept by
+   *  the roll, or null for none (the map id's own layout) or a roll no template or plan stands. */
+  const _dayLairs = new WeakMap();
+  const dayLairOf = (roll) => {
+    if (!isLairDayRoll(roll)) return null;
+    if (!_dayLairs.has(roll)) _dayLairs.set(roll, lairOfDayRoll(roll, { templates: _lairTemplates, pools: _lairPools }));
+    return _dayLairs.get(roll);
+  };
+  /** TESA8: a rolled lair's own plan off its dungeon type's blocks (lairLayout), or null - a lair with none stands nowhere.
+   *  A lair laid from a day's roll has its plan already. */
+  const lairBlocksOf = (at) => at.blocks ?? lairLayout(_lairPools.get(at.dungeonType), lairBlockCount(at.pick.template), lairPlaceId(at.c));
   /** TESA8: THE LAIR A PIXEL PAST THE BAY STANDS that neither Arena nor the countryside takes - its roll (lairRollAt) laid
    *  out to its plan (lairBlocksOf) and cloned under its own id, name and index - stood in the index once, and again when
    *  what the pixel stands moves. */
   function lairLocationAt(px, py) {
     const key = `${px},${py}`, had = locationIndex.get(key), at = lairRollAt(px, py);
-    const same = !!had?.country?.dungeon && !!at && had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name;
+    const same = !!had?.country?.dungeon && !!at && had.country.cell === at.c && had.country.template === at.pick.template.mapTableData?.mapId && had.name === at.name
+      && isLaidOn(had, at.dayRoll);   // a day's roll that moved lays the lair again
     if (same) return had;
     if (had?.country?.dungeon) { host._locIndexGen += 1; locationIndex.delete(key); }   // its cell's roll moved (the trace landing, a road): out
     const loc = at ? lairCloneOf(at, px, py) : null;
@@ -151,13 +166,16 @@ export function createTamrielPlaces(host) {
     locationIndex.set(key, loc);
     return loc;
   }
+  /** The lair a pixel past the Bay stands as the day's roll `held` lays it (`{ day, roll }`, a null roll the map id's own
+   *  layout), NOT stood: the game server lays a day's room by the roll its page laid it from. Null where none stands. */
+  const lairLocationOn = (px, py, held) => { const at = lairRollAt(px, py, held ?? null); return at ? lairCloneOf(at, px, py) : null; };
   /** TESA8: a rolled lair laid out to its plan and cloned under its own id, name and index - NOT stood (START2: the start
    *  host weighs a candidate's dungeon before any stands); null for a lair with no plan. */
   function lairCloneOf(at, px, py) {
     const blocks = lairBlocksOf(at);
     if (!blocks) return null;
-    const { c, pick, regionIndex, name } = at;
-    return synthesizeLairLocation(pick.template, { c, px, py, type: pick.type, name, blocks }, { regionIndex, regionName: REGION_NAMES[regionIndex], politic: 128 + regionIndex, climate: getWorldClimateSettings(maps.getClimateIndex(px, py)) });
+    const { c, pick, regionIndex, name, dayRoll } = at;
+    return synthesizeLairLocation(pick.template, { c, px, py, type: pick.type, name, blocks, dayRoll }, { regionIndex, regionName: REGION_NAMES[regionIndex], politic: 128 + regionIndex, climate: getWorldClimateSettings(maps.getClimateIndex(px, py)) });
   }
   /** A pixel a lair may stand on as the build stands it: no capital, Arena place or countryside place first (world.js
    *  _locationToBuild) - START2's start lairs and AUDIT RELEASE R2-5's quest lairs. */
@@ -389,7 +407,7 @@ export function createTamrielPlaces(host) {
    *  millisecond a pixel; a questor a pixel over asks the same cells). */
   const _lairCells = { key: '', rows: new Map() };
   const lairCellKept = (c) => {
-    const key = `${tamrielLandVersion()}|${arenaPlacesVersion()}|${capitalsVersion()}`;
+    const key = placesVersion();
     if (key !== _lairCells.key) { _lairCells.key = key; _lairCells.rows.clear(); }
     return _lairCells.rows.has(c);
   };
@@ -416,11 +434,31 @@ export function createTamrielPlaces(host) {
   /** LAIR-WORLD: that lair laid out as it would stand, NOT stood (lairCloneOf) - what the lair door lays to ask whether
    *  the player can go down into it (a graveyard's template may place no door: scenes/lairHost.js LAIR-DOOR); or null. */
   const lairCloneAt = (px, py) => { const at = lairAt(px, py) ? lairRollAt(px, py) : null; return at ? lairCloneOf(at, px, py) : null; };
+  /** The map ids of the lairs that may stand within `reach` pixels of (px, py), past the Bay: what the day's rolls are
+   *  asked ahead for (net/dungeonDayBook.js). Read without the dry plateau (lairMayStandAt), so a cell's few
+   *  milliseconds are never spent; a cell whose plateau then stands none asks for a roll nothing lays. */
+  function lairIdsNear(px, py, reach) {
+    const ids = [];
+    if (!_lairTemplates) return ids;
+    const roll = (_pastBay.lairRoll ??= { ..._pastBayAt, rates: lairRatesNow(), templates: _lairTemplates });
+    const seen = new Set();
+    for (let y = py - reach; y <= py + reach; y += 1) {
+      for (let x = px - reach; x <= px + reach; x += 1) {
+        const c = lairCellOf(x, y);
+        if (c < 0 || seen.has(c)) continue;
+        seen.add(c);
+        const site = lairSite(c);
+        const near = Math.max(Math.abs(site.px - px), Math.abs(site.py - py)) <= reach;
+        if (near && !inBay(site.px, site.py) && lairMayStandAt(roll, site.px, site.py)) ids.push(lairPlaceId(c));
+      }
+    }
+    return ids;
+  }
   /** LAIR-WORLD: does a place stand on a pixel past the Bay - a capital's, an Arena place, the countryside's or a lair - as
    *  a board's hunt ground asks of it (the Bay's: the game's own rows' pixels). */
   const placeOnPixel = (px, py) => !lairFree(px, py) || !!lairAt(px, py);
   /** LAIR-WORLD: the stamp of what the places past the Bay stand on - a board keeps a town's ground and dungeons under it. */
-  const placesVersion = () => `${tamrielLandVersion()}|${arenaPlacesVersion()}|${capitalsVersion()}`;
+  const placesVersion = () => `${tamrielLandVersion()}|${arenaPlacesVersion()}|${capitalsVersion()}|${dungeonDayBook?.version() ?? 0}`;   // and the day's rolls, which name and lay the lairs
   /** AUDIT RELEASE R2-5e (scenes/quest/questProvinceSites.js; the owner: "Take care of exclusions and gaps"): THE
    *  COUNTRYSIDE A QUEST PAST THE BAY MAY BE SENT TO - the nearest `count` places the countryside's roll stands (TESA7:
    *  its hamlets, villages, farms, homes, inns, temples and shrines; on a pixel no capital or Arena place takes - the build
@@ -509,5 +547,5 @@ export function createTamrielPlaces(host) {
    *  serves edits. */
   const worldAtlas = worldPlaces ? createAtlasHost({ places: worldPlaces, blocks, standing: (p) => locationIndex.get(`${p.px},${p.py}`) ?? null, stand: (p) => locationIndex.get(`${p.px},${p.py}`) ?? standAt(p.px, p.py), slow: (p) => !inBay(p.px, p.py) && !!capitalOnPixel(p.px, p.py), peek: peekAt, listings: homeListings, additions: modAdditions, stamp: () => host._locIndexGen }) : null;
   if (worldAtlas && (worldDataDoorOpen() || homeListings().length)) worldAtlas.check();   // FOUNDATION F3: and where property rows stand
-  return { _tamrielRoads, arenaLocationAt, arenaWarm, capitalLocationAt, countryLocationAt, lairLocationAt, nearestTownOf, provinceQuestPlaces, registerTamrielPlaces, startLairAt, tamrielPlaceName, worldAtlas };
+  return { _tamrielRoads, arenaLocationAt, arenaWarm, capitalLocationAt, countryLocationAt, lairIdsNear, lairLocationAt, lairLocationOn, nearestTownOf, provinceQuestPlaces, registerTamrielPlaces, startLairAt, tamrielPlaceName, worldAtlas };
 }
