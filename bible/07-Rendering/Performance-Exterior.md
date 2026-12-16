@@ -100,6 +100,10 @@ cheap without changing the picture. The general laws and instruments are `Perfor
   hull's deck, name boards or stem a frame (`src/scenes/comeSailAway/comeSailAwayPool.js` `preload`): laid or baked
   together, they would hold one frame for a quarter to a third of a second. The frame rate drops a little while the
   land is owed; the gain is largest on a slow machine.
+- A save with a boat in the world waits for the hulls' models and pictures alone (`comeSailAwayPool.js` `loadHulls`);
+  their bakes wait for the land as every boat's do. A hull's bakes share one boat at rest.
+- The kept road regions and the list of regions with land are found by a print of WOODS.WLD's height map
+  (`src/formats/woodsFile.js` `heightMapBytes`), half a megabyte, never of the whole 26 MB file.
 - The frame's pixel walk is sorted again only when the built pixels or the player's pixel change
   (`src/scenes/frameKept.js` `createNearestFirstWalk`, `BuiltPixels.revision` in `src/render/farRing.js`).
 - The grass field's slot count is swept once; the field survives the floating-origin shift; its rim is placed a slice a
