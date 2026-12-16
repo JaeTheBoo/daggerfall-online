@@ -509,7 +509,7 @@
   {
     "name": "INSTANCES-ANCHOR-FORGETS",
     "file": "src/systems/teleportAnchor.js",
-    "old": "    dungeon:\n      insideDungeon && dungeon\n        ? { ...(instanceOfWord(dungeon.ins) ? { ins: dungeon.ins } : {}), whole: dungeon.whole === true }\n        : null, // INSTANCES (the audit)",
+    "old": "    dungeon:\n      insideDungeon && dungeon\n        ? {\n            ...(instanceOfWord(dungeon.ins) ? { ins: dungeon.ins } : {}),\n            whole: dungeon.whole === true,\n            ...(dungeon.dayRoll ? { dayRoll: dungeon.dayRoll } : {}),\n          }\n        : null, // INSTANCES (the audit)",
     "new": "    dungeon: null, // INSTANCES (the audit)",
     "tests": [
       "test/systems/quest/instances3_door.test.js"

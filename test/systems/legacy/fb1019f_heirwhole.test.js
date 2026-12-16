@@ -33,7 +33,7 @@ import { hurtPlayer, setDeathListener } from '../../../src/characters/playerEnti
 import { planTake, applyTransfer } from '../../../src/systems/item/itemTransfer.js';
 import { isRemainsItem } from '../../../src/systems/legacy/heirloom.js';
 import { builtDungeonSize, dungeonRoomSize, dungeonLocationFor, onlineDungeonSize, dungeonSizeFor, builtSizeFor } from '../../../src/world/smallerDungeons.js';
-import { rolledDayOf } from '../../../src/world/dungeon/dungeonDayRoll.js';
+import { dayRollOf, rolledDayOf } from '../../../src/world/dungeon/dungeonDayRoll.js';
 import { createInstanceDoor, INSTANCE_TEXT, dungeonSite, siteBase } from '../../../src/scenes/instanceDoor.js';
 import { remainsWholeAt, remainsInstanceEpoch } from '../../../src/systems/instancePlaces.js';
 import { instanceRoomOf, instanceWord, instanceAdmission } from '../../../src/net/instanceRoom.js';
@@ -132,9 +132,9 @@ function worldOf(w) {
   const state = { compensation: [0, 0, 0], worldCoords: (p) => ({ x: p[0] * 40, z: p[2] * 40 }), localFromWorld: (x, z) => [x / 40, z / 40] };
   const locationIndex = new Map([[`${PIXEL.x},${PIXEL.y}`, w.at]]);
   const names = ['playerTravelPixel', 'maps', 'locationIndex', 'modes', 'walkMode', 'playerSpawned', 'player', 'cam', 'REGION_NAMES', 'state', 'heightAt', 'floorLanding', 'collider',
-    'LEGACY_REMAINS_NEAR_DUNGEON', 'LEGACY_REMAINS_NEAR', 'createRemainsStand', 'droppedLoot', 'REMAINS_FLAT', 'groundFrameHeight', 'restandHeight', 'scaleOf', 'STREAMING_TERRAIN_SCALE', 'LEGACY_TEXT', 'dungeonRoomSize', 'rolledDayOf'];   // PIN MOVED (DELVE II, AUDIT DLV5-6 M3)
+    'LEGACY_REMAINS_NEAR_DUNGEON', 'LEGACY_REMAINS_NEAR', 'createRemainsStand', 'droppedLoot', 'REMAINS_FLAT', 'groundFrameHeight', 'restandHeight', 'scaleOf', 'STREAMING_TERRAIN_SCALE', 'LEGACY_TEXT', 'dungeonRoomSize', 'dayRollOf', 'rolledDayOf'];   // PIN MOVED (DELVE II, AUDIT DLV5-6 M3)
   const vals = [() => ({ ...PIXEL }), { getRegionIndexAt: () => 23 }, locationIndex, modes, true, true, { get pos() { return w.pos; } }, { pos: [0, 0, 0] }, REGION_NAMES, state, () => -Infinity, floorLanding, { raycast: () => Infinity },
-    NEAR_DUNGEON, 2400, createRemainsStand, groundPool(), REMAINS_FLAT, (y) => y, (y) => y, () => 1, 1, LEGACY_TEXT, dungeonRoomSize, rolledDayOf];
+    NEAR_DUNGEON, 2400, createRemainsStand, groundPool(), REMAINS_FLAT, (y) => y, (y) => y, () => 1, 1, LEGACY_TEXT, dungeonRoomSize, dayRollOf, rolledDayOf];
   return new Function(...names, `${HERE}\n${IN_DUNGEON}\n${AT_PLACE}\n${ANCHOR}\n${FEET}\n${STAND}\nreturn { legacyHere, legacyAtPlace, legacyRemainsStand };`)(...vals);
 }
 
@@ -220,7 +220,7 @@ test('HEIR-WHOLE the report: the fallen dies in another player\'s instance of a 
   assert.equal(onlineDungeonSize(RUINS), 'medium', 'the world lays the ruin medium');
   const t = fallenIn(RUINS, ANN_ENTRY);
   assert.equal(builtDungeonSize(t.w.dungeonLoc), 'full', 'Ann\'s instance: the dungeon whole');
-  assert.deepEqual(t.row.place.dungeon, { regionIndex: 23, locationIndex: 12, key: 'dungeon:8008', size: 'full', day: null }, 'the death records the size it was built at');
+  assert.deepEqual(t.row.place.dungeon, { regionIndex: 23, locationIndex: 12, key: 'dungeon:8008', size: 'full', dayRoll: null }, 'the death records the size it was built at');
   assert.equal(t.row.place.mapId, RUINS.mapTableData.mapId, 'and the location she stood on');
   assert.deepEqual(t.row.place.pos, [10, -5, 30]);
   assert.equal(t.row.id, 'r1');

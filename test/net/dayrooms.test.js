@@ -104,9 +104,9 @@ test("day rooms: the held map, the door's site and a ping's place are each day's
 });
 
 test("day rooms: remains stand in the day's layout they fell in alone", () => {
-  const row = (day) => ({ place: { mapId: LAIR_ID, dungeon: { size: 'full', ...(day === undefined ? {} : { day }) } } });
+  const row = (dayRoll) => ({ place: { mapId: LAIR_ID, dungeon: { size: 'full', ...(dayRoll === undefined ? {} : { dayRoll }) } } });
   const site = (day) => ({ mapId: LAIR_ID, relaid: true, day });
-  const rows = [row(DAY), row(DAY + 1), row(undefined), row(null)];
+  const rows = [row({ day: DAY, roll: LAIR_ROLL }), row({ day: DAY + 1, roll: LAIR_ROLL }), row(undefined), row({ day: DAY, roll: null })];
   assert.deepEqual(remainsWholeAt(rows, site(DAY)), [rows[0]]);
   assert.deepEqual(remainsWholeAt(rows, site(DAY + 1)), [rows[1]]);
   assert.deepEqual(remainsWholeAt(rows, site(null)), [rows[2], rows[3]], 'a row from before days, and the map id layout');

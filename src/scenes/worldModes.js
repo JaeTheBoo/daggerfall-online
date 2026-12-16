@@ -14025,7 +14025,7 @@ export function createWorldModes(host) {
         };
       }
       if (mode === 'dungeon') {
-        return { worldContext: WORLD_CONTEXT.Dungeon, local: [...player.pos], buildingKey: 0, interior: null, dungeon: { ...(placeInstance ? { ins: instanceWord(placeInstance) } : {}), whole: dungeonRoomSize(dungeonLoc) === 'full' } };   // INSTANCES (the audit): the room and the layout the position stands in
+        return { worldContext: WORLD_CONTEXT.Dungeon, local: [...player.pos], buildingKey: 0, interior: null, dungeon: { ...(placeInstance ? { ins: instanceWord(placeInstance) } : {}), whole: dungeonRoomSize(dungeonLoc) === 'full', ...(dayRollOf(dungeonLoc) ? { dayRoll: dayRollOf(dungeonLoc) } : {}) } };   // INSTANCES (the audit): the room and the layout the position stands in
       }
       return { worldContext: WORLD_CONTEXT.Exterior, local: null, buildingKey: 0, interior: null };
     },
@@ -14044,7 +14044,7 @@ export function createWorldModes(host) {
     insideContext() {
       return {
         insideBuilding: mode === 'interior',
-        insideDungeon: mode === 'dungeon',
+        insideDungeon: mode === 'dungeon', dungeonDay: rolledDayOf(dungeonLoc),
         buildingKey: mode === 'interior' ? (interiorBuilding?.buildingKey ?? 0) : 0,
         dungeonType: mode === 'dungeon' ? (host.currentLocation?.()?.mapTableData?.dungeonType ?? 255) : 255,
       };

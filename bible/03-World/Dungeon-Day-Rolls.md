@@ -60,12 +60,20 @@ the dungeon from that roll with their own game files. Offline, a lair keeps its 
   `spawnIdsNear`). A roll that comes or moves builds its dungeon's pixel again, and a spawn stood on another roll is
   laid again (`src/scenes/spawnStandHost.js`). At a dungeon's door the page waits up to 4 s for the roll, then enters
   the dungeon as the roll lays it.
-- **What keeps a roll.** The book holds a roll for each holder: the dungeon the player is in, a loaded save, and each
-  running quest. A held roll stays in force over the day's turn until its last holder lets go. A save records the roll
-  in its dungeon record (`dayRoll`), and the load holds it until the player is out of that dungeon, or for a minute if
-  the load does not go in. A quest's dungeon site records the roll its markers were chosen on
-  (`src/systems/quest/place.js` `pastBaySite`), and the quest holds it while the site stands. A held null roll is the
-  map id's own layout.
+- **What keeps a roll.** The book holds a roll for each holder: the dungeon the player is in, a loaded save or a
+  Recall, each running quest, and the remains of each of the family's fallen. A held roll stays in force over the day's
+  turn until its last holder lets go. Where two holders keep different rolls, the first holder's is in force. A held
+  null roll is the map id's own layout. A record that kept no roll holds that layout, as it was made on it.
+- **A quest** holds the roll its markers were chosen on, which its dungeon site records (`src/systems/quest/place.js`
+  `pastBaySite`), while the site stands. **The fallen** (`06-Systems/Legacy-Arc.md`) hold the roll of the dungeon they
+  fell in, which their death records (`place.dungeon.dayRoll`), until an heir takes the remains (`remainsDayRolls`). So
+  an heir finds them on a later day, with the things that lie with them.
+- **A save** records the roll in its dungeon record (`dayRoll`). The load holds it until the player is out of that
+  dungeon, or for a minute if the load does not go in.
+- **A Recall's anchor** records the roll too (`src/systems/teleportAnchor.js`). The Recall holds it the same way, so it
+  comes into the layout the anchor was set in. Another day's layout on the same pixel is another interior
+  (`isSameInterior`). Where a quest or the fallen hold the dungeon on another layout, the Recall stands the player at
+  the entrance.
 - **The day's room** (`src/net/instanceRoom.js` `dungeonDayTag`). A lair or a spawn laid from a roll is a room of its
   own each day: its key carries `.d<day>` after its size and curated tags, and before an instance's tag. A dungeon on
   its map id's own layout has no day tag. The day is no layout tag: the place is still `dungeon:m<id>` (`instancePlaceOf`). The held
@@ -81,7 +89,8 @@ the dungeon from that roll with their own game files. Offline, a lair keeps its 
 - **Deploy order.** Deploy the relay (`world403`) before the pages. An older relay takes a day's room for no world
   room.
 - **Limits.** A staff teleport to a player in a day's room lays the dungeon from the staff member's own book, which can
-  be another day just after midnight. Party members can hold different days for a short time after midnight. The
+  be another day just after midnight. Party members can hold different days for a short time after midnight. A quest is
+  shared with its roll, but the remains and an anchor are one player's: a party member enters the day's own layout. The
   Overworld shows a far spawn not asked for yet as its map id's own clone. A spawn's clocks are its pixel's, so a spawn
   that died stays gone over the day's turn until it stands again. The service answers any dungeon's roll to a signed-in
   account, so a player with a client of their own can look for the day's rich ones.
@@ -108,7 +117,7 @@ spawned dungeons past the Bay are the port's own, and online they are drawn agai
 - `src/world/dungeon/spawnOfDay.js`, `src/world/dungeon/dungeonRichness.js` - a spawn laid from its roll, and what the
   piles hold
 - `server-account/src/dungeonDays.js`, `server-account/migrations/0238_dungeon_days.sql` - the service's day
-- `src/net/dungeonDayBook.js`, `src/scenes/dungeonDayHost.js` - the page
+- `src/net/dungeonDayBook.js`, `src/scenes/dungeonDayHost.js` - the page, and what keeps a roll there
 - `src/net/gsDayRollLaw.js`, `src/net/gsSignedAsk.js`, `game-server/src/dayRollReads.js` - the game server's read
 - `tools/dungeonDayCensus.mjs` - every kind, dungeon type and size, and the spawned dungeons, laid from rolls and
   walked, with an exit code
@@ -117,6 +126,7 @@ spawned dungeons past the Bay are the port's own, and online they are drawn agai
   the laid lair
 - `test/net/dayrooms.test.js`, `test/server/gsdayroll.test.js`, `test/server/gameserver_lairs.test.js` - the day's
   room, the game server's read and the lair it builds from the roll
+- `test/scenes/recallday.test.js` - a Recall into another day's layout
 - `test/world/spawnofday.test.js`, `test/server/gameserver_spawndays.test.js` - a spawn laid from its roll on the page
   and on the game server
 - `test/world/dungeonrichness.test.js`, `test/world/tier1_dungeontiers.test.js` - the piles and the sign

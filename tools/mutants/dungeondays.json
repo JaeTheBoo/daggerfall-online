@@ -11,7 +11,7 @@
   {
     "name": "dungeondays-one-save-held",
     "file": "src/scenes/dungeonDayHost.js",
-    "old": "      if (saved && saved.id !== id) book.release(saved.id, SAVED);\n",
+    "old": "    if (saved && saved.id !== id) book.release(saved.id, SAVED);\n",
     "new": "",
     "tests": [
       "test/scenes/dungeondayhost.test.js"
@@ -200,7 +200,7 @@
   {
     "name": "dayrooms-remains-any-day",
     "file": "src/systems/instancePlaces.js",
-    "old": " &&\n      (r.place.dungeon.day ?? null) === (site.day ?? null),",
+    "old": " &&\n      rolledDayOf(r.place.dungeon) === (site.day ?? null),",
     "new": ",",
     "tests": [
       "test/net/dayrooms.test.js"
@@ -646,6 +646,88 @@
     "new": "Math.max(0, Math.round(",
     "tests": [
       "test/world/dungeonrichness.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-quest-no-roll-unheld",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "      dayRoll: place.siteDetails.dayRoll ?? null,\n    });",
+    "new": "      dayRoll: place.siteDetails.dayRoll ?? null,\n    });\n    if (!place.siteDetails.dayRoll) holds.pop();",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-remains-unheld",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "const kept = [...questDayRolls(questMachine()), ...remainsDayRolls(remains())];",
+    "new": "const kept = questDayRolls(questMachine());",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-remains-bay-skipped",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    if (isRerollingId(mapId))\n      holds.push({ holder: `remains:",
+    "new": "    if (mapId !== null)\n      holds.push({ holder: `remains:",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-remains-old-row",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "const mapId = dungeonIdOfKey(place.dungeon.key) ?? place.mapId;",
+    "new": "const mapId = dungeonIdOfKey(place.dungeon.key);",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-recall-over-the-entered",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    if (!isRerollingId(id)) return;\n    letGoBehind();\n",
+    "new": "    if (!isRerollingId(id)) return;\n",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js",
+      "test/scenes/recallday.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-anchor-no-roll",
+    "file": "src/systems/teleportAnchor.js",
+    "old": "            ...(dungeon.dayRoll ? { dayRoll: dungeon.dayRoll } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/scenes/recallday.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-anchor-any-day",
+    "file": "src/systems/teleportAnchor.js",
+    "old": "    if (!standsInAnchorsLayout(anchor, here.dungeonDay)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/recallday.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-recall-unheld",
+    "file": "src/scenes/world.js",
+    "old": "      if (plan.arrive === 'dungeon') dungeonDays?.holdAnchor(a);",
+    "new": "      if (false) dungeonDays?.holdAnchor(a);",
+    "tests": [
+      "test/scenes/recallday.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-recall-spot-elsewhere",
+    "file": "src/scenes/world.js",
+    "old": "          if (standsInAnchorsLayout(a, rolledDayOf(modes?.dungeonLocation))) modes?.setPlayerLocalPosition(anchorLanding(a));",
+    "new": "          modes?.setPlayerLocalPosition(anchorLanding(a));",
+    "tests": [
+      "test/scenes/recallday.test.js"
     ]
   }
 ]

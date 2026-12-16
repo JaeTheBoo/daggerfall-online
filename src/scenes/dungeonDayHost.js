@@ -1,14 +1,16 @@
 // @ts-check
 // The day's dungeon rolls wired to the world (net/dungeonDayBook.js keeps them). The lairs and spawned dungeons around
 // the player are asked for ahead. At a door the page waits a moment for the dungeon's roll, then holds it while the
-// player is inside. A quest's site and a loaded save hold the roll their dungeon was laid from. A roll that arrives or
-// moves stands its dungeon again.
+// player is inside. A quest's site, the remains of the family's fallen, a loaded save and a Recall's anchor hold the roll
+// their dungeon was laid from. A roll that arrives or moves stands its dungeon again.
 import { isRerollingId, isSpawnWorldId, lairCellOfId } from '../net/madeDungeonIds.js';
 import { LAIR_CELL, lairSite } from '../world/tamrielDungeons.js';
 import { worldLanePixel } from '../world/worldWide/worldLanes.js';
 import { dungeonIdOfKey } from '../systems/save/save.js';
 
 /** @typedef {ReturnType<typeof import('../net/dungeonDayBook.js').createDungeonDayBook>} DayBook */
+
+/** @typedef {{ line: string, id: string, place: any }} RemainsRow one of the family's fallen, and where they lie */
 
 /** The lairs asked for ahead: those within two cells of the player, so a lair is rolled before it comes into view. */
 export const DAY_ROLLS_REACH = 2 * LAIR_CELL;
@@ -19,8 +21,16 @@ export const SPAWN_ROLLS_REACH = LAIR_CELL + LAIR_CELL / 2;
 export const DAY_ROLL_ENTRY_WAIT_MS = 4000;
 /** How often the player's cell, the dungeon entered and the quests' sites are read. */
 export const DAY_ROLLS_TICK_MS = 2000;
-/** How long a save's roll is held for the load to re-enter its dungeon. */
+/** How long a save's or an anchor's roll is held for the load or the Recall to re-enter its dungeon. */
 export const SAVED_ROLL_HOLD_MS = 60_000;
+
+/**
+ * What the world hands the host. `locationAt` is what it stands on a pixel now, `insideKey` the dungeon entered
+ * (`dungeon:<id>`) or null, and `remains` where the family's fallen lie.
+ * @typedef {{ book: DayBook, lairIdsNear: (px: number, py: number, reach: number) => number[],
+ *   spawnIdsNear: (px: number, py: number, reach: number) => number[], locationAt: (px: number, py: number) => any,
+ *   playerPixel: () => { x: number, y: number }, insideKey: () => (string | null), questMachine: () => any }} WorldReads
+ */
 
 const INSIDE = 'inside';
 const SAVED = 'save';
@@ -55,29 +65,56 @@ export function dayPixelKeysOf(ids) {
 }
 
 /**
- * The rolls the quests running now keep: each dungeon site past the Bay whose place recorded the roll its markers were
- * chosen on, `{ holder, mapId, dayRoll }`, one for each quest and place.
+ * A roll kept for a dungeon that rerolls: who keeps it, the dungeon's map id, and the roll with its day. A null `dayRoll`
+ * is what a record made on the map id's own layout keeps, one from before the rolls among them.
+ * @typedef {{ holder: string, mapId: number, dayRoll: ?{ day: number, roll: any } }} KeptRoll
+ */
+
+/**
+ * The rolls the quests running now keep: each dungeon site past the Bay with the roll its markers were chosen on, one for
+ * each quest and place.
  * @param {any} machine the quest machine (systems/quest/machine.js)
+ * @returns {KeptRoll[]}
  */
 export function questDayRolls(machine) {
   const holds = [];
   for (const link of machine?.siteLinks ?? []) {
     if (!isRerollingId(link.mapId)) continue;
     const place = machine.getQuest?.(link.questUID)?.getPlace?.(link.placeSymbol);
-    const dayRoll = place?.siteDetails?.dayRoll;
+    if (!place?.siteDetails) continue;
     const symbol = String(link.placeSymbol?.name ?? link.placeSymbol);
-    if (dayRoll) holds.push({ holder: `quest:${link.questUID}:${symbol}`, mapId: link.mapId, dayRoll });
+    holds.push({
+      holder: `quest:${link.questUID}:${symbol}`,
+      mapId: link.mapId,
+      dayRoll: place.siteDetails.dayRoll ?? null,
+    });
   }
   return holds;
 }
 
 /**
+ * The rolls the remains of the family's fallen keep: each who lies in a dungeon past the Bay, with the roll it was laid
+ * from when they fell. Their things lie at a spot of that layout, so an heir finds them there on a later day.
+ * @param {RemainsRow[]} rows the line's lying remains (scenes/legacyHost.js remainsWhere)
+ * @returns {KeptRoll[]}
+ */
+export function remainsDayRolls(rows) {
+  const holds = [];
+  for (const { line, id, place } of rows) {
+    if (!place?.dungeon) continue;
+    const mapId = dungeonIdOfKey(place.dungeon.key) ?? place.mapId;
+    if (isRerollingId(mapId))
+      holds.push({ holder: `remains:${line}:${id}`, mapId, dayRoll: place.dungeon.dayRoll ?? null });
+  }
+  return holds;
+}
+
+/** @typedef {{ remains?: () => RemainsRow[], nowMs?: () => number, every?: (run: () => void, ms: number) => any,
+ *   stopEvery?: (handle: any) => void }} HostOptions */
+
+/**
  * The day's rolls wired to the world: asked for around the player, waited for at a dungeon's door, and held.
- * @param {{ book: DayBook, lairIdsNear: (px: number, py: number, reach: number) => number[],
- *   spawnIdsNear: (px: number, py: number, reach: number) => number[], locationAt: (px: number, py: number) => any,
- *   playerPixel: () => { x: number, y: number }, insideKey: () => (string | null), questMachine: () => any,
- *   nowMs?: () => number, every?: (run: () => void, ms: number) => any, stopEvery?: (handle: any) => void }} deps
- *   `locationAt` what the world stands on a pixel now; `insideKey` the dungeon entered (`dungeon:<id>`), or null
+ * @param {WorldReads & HostOptions} deps
  */
 export function createDungeonDayHost({
   book,
@@ -87,6 +124,7 @@ export function createDungeonDayHost({
   playerPixel,
   insideKey,
   questMachine,
+  remains = () => [],
   nowMs = Date.now,
   every = setInterval,
   stopEvery = clearInterval,
@@ -96,8 +134,11 @@ export function createDungeonDayHost({
   let insideId = null;
   /** @type {?{ id: number, at: number }} */
   let saved = null;
-  /** @type {Map<string, number>} each quest holder and the dungeon it holds */
-  const questHeld = new Map();
+  /** @type {Map<string, number>} each quest and each of the fallen that holds a roll, with the dungeon it holds */
+  const keepers = new Map();
+
+  /** The roll a record keeps: its own, or the map id's own layout for one that kept none. @param {any} dayRoll */
+  const rollKept = (dayRoll) => dayRoll ?? { day: book.day(), roll: null };
 
   /** Asks for the lairs and spawned dungeons around the player once each time it comes into another cell. */
   function askAround() {
@@ -125,22 +166,34 @@ export function createDungeonDayHost({
     }
   }
 
-  /** Holds each running quest's roll, and lets go of those whose quest or place is gone. */
-  function holdQuests() {
-    const wanted = new Map(questDayRolls(questMachine()).map((hold) => [hold.holder, hold]));
-    for (const [holder, id] of questHeld)
+  /** Holds the roll of each running quest and of each of the fallen, and lets go once the quest's place or the remains
+   *  are gone. */
+  function holdKept() {
+    const kept = [...questDayRolls(questMachine()), ...remainsDayRolls(remains())];
+    const wanted = new Map(kept.map((hold) => [hold.holder, hold]));
+    for (const [holder, id] of keepers)
       if (!wanted.has(holder)) {
         book.release(id, holder);
-        questHeld.delete(holder);
+        keepers.delete(holder);
       }
     for (const [holder, hold] of wanted)
-      if (!questHeld.has(holder) && book.hold(hold.mapId, hold.dayRoll, holder)) questHeld.set(holder, hold.mapId);
+      if (!keepers.has(holder) && book.hold(hold.mapId, rollKept(hold.dayRoll), holder)) keepers.set(holder, hold.mapId);
   }
 
   function tick() {
     askAround();
     letGoBehind();
-    holdQuests();
+    holdKept();
+  }
+
+  /** Holds `dayRoll` for dungeon `id` until the player is inside it, or the wait is past. A dungeon the player has just
+   *  come out of is let go of first, so the roll it was entered on gives way. @param {number} id @param {any} dayRoll */
+  function holdForReturn(id, dayRoll) {
+    if (!isRerollingId(id)) return;
+    letGoBehind();
+    if (saved && saved.id !== id) book.release(saved.id, SAVED);
+    saved = null;
+    if (book.hold(id, rollKept(dayRoll), SAVED)) saved = { id, at: nowMs() };
   }
 
   const ticker = every(tick, DAY_ROLLS_TICK_MS);
@@ -175,12 +228,16 @@ export function createDungeonDayHost({
      * @param {any} dungeonRecord the save's `dungeon` record (`{ pixel, mapId, dayRoll? }`)
      */
     holdSaved(dungeonRecord) {
-      const id = dungeonRecord?.mapId;
-      if (!isRerollingId(id)) return;
-      if (saved && saved.id !== id) book.release(saved.id, SAVED);
-      saved = null;
-      const kept = dungeonRecord.dayRoll ?? { day: book.day(), roll: null };
-      if (book.hold(id, kept, SAVED)) saved = { id, at: nowMs() };
+      holdForReturn(dungeonRecord?.mapId, dungeonRecord?.dayRoll);
+    },
+    /**
+     * A Recall back into the dungeon its anchor was set in: holds the roll the dungeon was laid from then, so the anchor's
+     * spot is a spot of the layout the player lands in.
+     * @param {any} anchor the Recall's anchor (systems/teleportAnchor.js makeAnchor), set inside a dungeon
+     */
+    holdAnchor(anchor) {
+      const laid = locationAt(anchor.pixel.x, anchor.pixel.y);
+      holdForReturn(laid?.mapTableData?.mapId, anchor.dungeon?.dayRoll);
     },
     /** Stops the reads: the page is leaving the world. */
     stop() {

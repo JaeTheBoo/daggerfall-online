@@ -200,7 +200,7 @@ import {
   removePermanentScene,   // CSA-D: Come Sail Away's StopSailing takes its borrowed ship's scenes back
   graftPermanentScene,   // PERMADEATH-HOUSES: a fallen member's house handed on as they left it
 } from '../systems/sceneCache.js';
-import { WORLD_CONTEXT, makeAnchor, teleportPlan } from '../systems/teleportAnchor.js';   // A10: the Recall anchor's law - shape, IsSameInterior, the cross-context plan
+import { WORLD_CONTEXT, makeAnchor, teleportPlan, standsInAnchorsLayout } from '../systems/teleportAnchor.js';   // A10: the Recall anchor's law - shape, IsSameInterior, the cross-context plan
 import { isPlayerInTown } from '../systems/nearbyObjects.js';
 import { createTravelMapWindow, travelMapDoorReady, preloadTravelMapArt, canFindPlace, placePixelMemo } from '../ui/travel/travelMapDoor.js';
 import { getPixelColorIndex as travelPixelColorIndex } from '../ui/travel/travelMapWindow.js';
@@ -278,7 +278,7 @@ import { createProfBook } from '../net/profBook.js';   // PROF1: this character'
 import { dayTurnMs } from '../net/dayTurn.js';   // DAY-TURN: this page's moment in the day's turn
 import { createDungeonDayBook } from '../net/dungeonDayBook.js';   // the day's rolls of the dungeons past the Bay
 import { createDungeonDayHost, dayPixelKeysOf } from './dungeonDayHost.js';
-import { rolledDayOf } from '../world/dungeon/dungeonDayRoll.js';
+import { dayRollOf, rolledDayOf } from '../world/dungeon/dungeonDayRoll.js';
 import { createMotherlodeBook } from '../net/motherlodeBook.js';   // PROF2b: the day's Motherlodes - read, warned of, their Watch receipts kept
 import { nodeCompassPoints } from '../ui/nodeMarks.js'; import { createNodeGlintPass } from '../render/nodeGlint.js';   // PROF2: Mining's veins and Quarrying's boulders, a kind in it; NODE-MARKS: every profession's nodes on the compass in its colour, and lit where they stand; NODE-GLINT: glinting on their own pictures
 import { seatFlora } from './floraSeat.js';   // FLORA-GROUND, THE RINGS: a pixel's plants drawn on the ground it draws, at every ring
@@ -5989,7 +5989,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   /** The day's rolls wired to the world (scenes/dungeonDayHost.js): asked ahead, waited for at a dungeon's door, held
    *  inside. Made below the player and the quest bridge, whose bindings its tick reads. */
   const dungeonDays = dungeonDayBook ? createDungeonDayHost({ book: dungeonDayBook, lairIdsNear, spawnIdsNear, locationAt: _locationToBuild, playerPixel: () => playerTravelPixel(),
-    insideKey: () => (modes?.mode === 'dungeon' ? modes?.dungeonCtx?.locationKey?.() ?? null : null), questMachine: () => questBridge?.machine ?? null }) : null;
+    insideKey: () => (modes?.mode === 'dungeon' ? modes?.dungeonCtx?.locationKey?.() ?? null : null), questMachine: () => questBridge?.machine ?? null, remains: () => legacyHost?.remainsWhere() ?? [] }) : null;
   // AUDIT 21 (hosts lane, F3): onLevelUp. Without it advancement.js takes its
   // HEADLESS arm - `spendPoolLowest`, which dumps every point into your LOWEST
   // stats with no message and no choice. Cross a level threshold walking a
@@ -13333,6 +13333,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         modes?.forceExitToExterior({ cacheScene: plan.cacheScene === 'building' });
       }
       const a = plan.anchor;
+      if (plan.arrive === 'dungeon') dungeonDays?.holdAnchor(a);   // a dungeon past the Bay re-entered on the layout the anchor was set in
       _wodInside = plan.arrive === 'dungeon' || plan.arrive === 'building';   // WOD6: an arrival that lands inside
       await _teleportToPixel(a.pixel.x, a.pixel.y);
       // RestorePositionHelper's three arms (PlayerEnterExit.cs
@@ -13348,7 +13349,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         if (landed) {
           // `landed` implies modes existed, but the wave-37 law is the
           // GUARD ON THE OBJECT above its declaration - hold the shape.
-          modes?.setPlayerLocalPosition(anchorLanding(a));
+          if (standsInAnchorsLayout(a, rolledDayOf(modes?.dungeonLocation))) modes?.setPlayerLocalPosition(anchorLanding(a));   // a quest or the fallen hold another day's layout: the entrance stands
         } else {
           // No entrance at the anchor's pixel: DFU's "all else fails"
           // exterior landing (:645-655), the same fallback the quest
@@ -24761,7 +24762,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // AUDIT FB1013d B1: and the dungeon's own key - its save's and its room's (`dungeon:<locationId>`): a made dungeon
       // shares its region's row, the Arena's Undercroft its city's - and the size it was built at (Smaller Dungeons: another
       // size is another layout, where the fallen's floor position is some other room or none)
-      dungeon: dl ? { regionIndex: dl.regionIndex, locationIndex: dl.locationIndex, key: modes?.dungeonCtx?.locationKey?.() ?? null, size: dungeonRoomSize(modes?.dungeonLocation), day: rolledDayOf(modes?.dungeonLocation) } : null,
+      dungeon: dl ? { regionIndex: dl.regionIndex, locationIndex: dl.locationIndex, key: modes?.dungeonCtx?.locationKey?.() ?? null, size: dungeonRoomSize(modes?.dungeonLocation), dayRoll: dayRollOf(modes?.dungeonLocation) } : null,
       pos: mode === 'dungeon' ? pos : null,
       // FB1013d: and the height they stood at - the body stands there (a roof, a bridge): a record's, so in DFU's frame
       // (AUDIT LANDFORMS C1) on the ground it was measured on (TERRAIN-SCALE1), as the Recall anchor keeps its own.
@@ -24777,7 +24778,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  AND, where the row kept them, its own key and the size it was built at (AUDIT FB1013d B1: the Undercroft is its
    *  city's row on its city's pixel, Castle Daggerfall's; another size is another layout). A row from before keeps the
    *  row and the pixel. */
-  const legacyInDungeonOf = (h, place) => h.mode === 'dungeon' && !!place?.dungeon && h.pixel?.x === place.pixel?.x && h.pixel?.y === place.pixel?.y && h.dungeon?.regionIndex === place.dungeon.regionIndex && h.dungeon?.locationIndex === place.dungeon.locationIndex && (place.dungeon.key == null || h.dungeon?.key === place.dungeon.key) && (place.dungeon.size == null || h.dungeon?.size === place.dungeon.size) && (h.dungeon?.day ?? null) === (place.dungeon.day ?? null);
+  const legacyInDungeonOf = (h, place) => h.mode === 'dungeon' && !!place?.dungeon && h.pixel?.x === place.pixel?.x && h.pixel?.y === place.pixel?.y && h.dungeon?.regionIndex === place.dungeon.regionIndex && h.dungeon?.locationIndex === place.dungeon.locationIndex && (place.dungeon.key == null || h.dungeon?.key === place.dungeon.key) && (place.dungeon.size == null || h.dungeon?.size === place.dungeon.size) && rolledDayOf(h.dungeon) === rolledDayOf(place.dungeon);
   /** LEGACY4: is the player where these remains lie - in their dungeon, or within a stone's throw of where they fell
    *  outdoors (in a building: anywhere on its town's pixel, in the street). */
   const legacyAtPlace = (place) => {

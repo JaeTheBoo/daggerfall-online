@@ -15,6 +15,7 @@ import {
 } from '../net/instanceRoom.js';
 import { capitalOfCastleId, UNDERCROFT_ID } from '../net/madeDungeonIds.js';
 import { digest } from '../net/privateInterior.js';
+import { rolledDayOf } from '../world/dungeon/dungeonDayRoll.js';
 
 /**
  * Is this dungeon one shared room online, where every other dungeon is a player's or a party leader's own instance? The
@@ -147,7 +148,7 @@ export function remainsWholeAt(rows, site) {
     (r) =>
       r?.place?.dungeon?.size === 'full' &&
       r.place.mapId === site.mapId &&
-      (r.place.dungeon.day ?? null) === (site.day ?? null),
+      rolledDayOf(r.place.dungeon) === (site.day ?? null),
   );
 }
 
