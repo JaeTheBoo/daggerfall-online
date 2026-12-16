@@ -515,7 +515,7 @@ test('WB9c the seams, by source: the relay judges an `xhit` by applyCrystalHit a
   assert.match(wm, /gateCrystals: \(\) => host\.gateCrystals\?\.\(\) \?\? null,/);
   assert.match(wm, /onCrystalHit: \(hit\) => !!host\.onCrystalHit\?\.\(hit\),/);
   const dc = read('src/scenes/dungeonContext.js');
-  assert.match(dc, /if \(f\.crystal != null\) return bossSight\(eye, inViewFn, f\);/);
+  assert.match(dc, /if \(f\.crystal != null\) return bossSight\(eye, inViewFn, f, lookDir\);/);
   assert.match(dc, /for \(const cr of gateCrystalBodies\(\)\) \{ cr\._backFacing = false; live\.push\(cr\); \}/);
   assert.match(dc, /if \(foe\.crystal != null\) \{ hitEnemy = true; swingOnCrystal\(foe, damage\); continue; \}/);
   assert.match(dc, /const landOnCrystal = \(cr, damage, r\) => \{ damage \+= takeOwed\(cr\.entity\); return isDelveCrystal\(cr\.crystal\) \? delve\.hit\(cr\.crystal, damage, r\) : sdRemnant \? sdRemnant\.heartHit\(bossSwing\(\{ c: cr\.crystal, d: damage, r \}, playerWeapon\)\) : !!opts\.onCrystalHit\?\.\(bossSwing\(\{ c: cr\.crystal, d: damage, r \}, playerWeapon\)\); \};/);   // PIN MOVED (DELVE II DLV4): a dungeon encounter's piece, to its host; PIN MOVED (SD8c): a Heart's of the Reset in the Hour; PIN MOVED (FIELD BUGS 2026-10-12g OPEN-HAND): and the follow-up the blow owes

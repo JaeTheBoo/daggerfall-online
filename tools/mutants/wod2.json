@@ -202,8 +202,8 @@
   },
   {
     "name": "the-grass-grows-through-the-site",
-    "file": "src/scenes/world.js",
-    "old": "        if (p.wodSite && tx >= p.wodSite.xMin && tx < p.wodSite.xMax && tz >= p.wodSite.yMin && tz < p.wodSite.yMax) return null;\n",
+    "file": "src/render/grassGround.js",
+    "old": "    if (p.wodSite && tx >= p.wodSite.xMin && tx < p.wodSite.xMax && tz >= p.wodSite.yMin && tz < p.wodSite.yMax) return null;\n",
     "new": "",
     "tests": [
       "test/world/terrain/wod2_loader.test.js"

@@ -1528,10 +1528,12 @@ seats are told what the character wears, read off the copy (`kit`), and draw it 
 (`_wornLaid`). Only the seat that plays the record is heard.
 
 **A piece the copy lacks waits.** A set naming a piece the copy does not hold yet, bought or taken a moment ago,
-waits while the record is read again each `WEAR_REREAD_MS`. Its home took the piece into its save when it came, so
-the next read finds it. Past `WEAR_WAIT_MS` the set is refused (`worn`, its reason and the server's set): the page
-lays the server's set back and shows one line. A seat with no realm character has no copy, and its sets are let go.
-A seat no relay's pass opened for (`seatPassGate.js`) waits too, and its room is told nothing of it until one opens.
+waits while the record is read again each `WEAR_REREAD_MS`. A bought or granted piece went into its home's save when
+it came. A piece taken out of the character's own storage or its wagon is in the save already, but not in its pack,
+so that take asks a checkpoint at once (`src/systems/item/itemTransfer.js` `applyTransfer`). Either way the next read
+finds it. Past `WEAR_WAIT_MS` the set is refused (`worn`, its reason and the server's set): the page lays the
+server's set back and shows one line. A seat with no realm character has no copy, and its sets are let go. A seat no
+relay's pass opened for (`seatPassGate.js`) waits too, and its room is told nothing of it until one opens.
 
 ## A place's stock
 
@@ -1636,7 +1638,8 @@ arena bookmaker's collected winnings, which are claimed as `wager` on the page's
 companion's pack is no stock kind. The home counts the coin in it with the purse (`homeChange.js` `countGold`).
 The window that opens such a list marks it (`src/systems/ownStorage.js`), and coin taken out of it is told as moved,
 claimed of nobody. A checkpoint weighs the purse and the storage together against the home's count. A page that
-marks a stranger's pile as its storage is cut to that count and flagged (`purse`).
+marks a stranger's pile as its storage is cut to that count and flagged (`purse`). A piece taken out of it into the
+pack asks a checkpoint at once, as one out of the wagon does, so the game server finds it in the pack (What is worn).
 
 **A counter's price.** A shelf's roll names its counter's terms: the shop's quality that day and the region's
 index on the world's price walk (`stockRolls.js` `counterTerms`). The home's `rolled` frame carries them as `qy`
@@ -2528,7 +2531,9 @@ alone, and a stack carries no id, so its mark is the page's word.
   - the page's side. `test/systems/wearlaw.test.js`, `test/scenes/gswearhost.test.js` and
   `test/tooling/playwear.test.js` - the law, the host, and bots on a real server: a blade, plate and an amulet worn at
   once, the next blow, another player told, a bought piece, a made-up piece refused. `charhome_events.test.js` - the
-  set laid on the save and over a checkpoint, and another seat's let be. Mutants: `tools/mutants/equip.json`.
+  set laid on the save and over a checkpoint, and another seat's let be. `storage_take_checkpoint.test.js` - a piece
+  taken out of the character's own chest or wagon asks a checkpoint, and a body's piece or coin asks none. Mutants:
+  `tools/mutants/equip.json`.
 - `test/server/charhome_record.test.js` - over the real vault: the record door's answers and refusals, a revision not
   sent twice, and the game server's read from the home, from the service, and in a player's house. A read the page
   forged names no seat, and a sealed one needs no token. A seat's read again, with no token.

@@ -16,6 +16,9 @@ import { hardcodedCounts, hardcodedStrings, isProse } from '../../tools/l10nHard
  *  here as it arrived - English until a slice routes them through t() (Elite-Gates.md section 31, EG-L10N owed). */
 const HARDCODED = {
   'src/formats/worldData/packAheadClient.js': 2,   // the packs' worker's two warnings - console lines through the client's injected logger, as tamrielRoadsClient.js's
+  'src/systems/threads/jobClient.js': 6,   // a worker's failures and verify mismatches - console lines through the job client's injected logger, as packAheadClient.js's
+  'src/formats/worldData/townFilesWarm.js': 4,   // the front door's town files let go or taken - console lines through its injected logger
+  'src/scenes/naval/worldLanesClient.js': 1,   // the lanes worker's failure - a console line through its injected logger
   'src/ai/nav/navClient.js': 1,
   'src/characters/atronachs.js': 4,
   'src/characters/beasts.js': 7,

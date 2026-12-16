@@ -873,8 +873,8 @@
   {
     "name": "BAY-A19-lane-margin-dropped",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "      if (inBay(lane.a.px, lane.a.py)) return Math.min(da, db) <= LANE_PATH_PX / 2 + pad;",
-    "new": "      if (inBay(lane.a.px, lane.a.py)) return Math.min(da, db) <= LANE_PATH_PX / 2;",
+    "old": "    if (inBay(lane.a.px, lane.a.py)) return Math.min(da, db) <= LANE_PATH_PX / 2 + pad;",
+    "new": "    if (inBay(lane.a.px, lane.a.py)) return Math.min(da, db) <= LANE_PATH_PX / 2;",
     "tests": [
       "test/systems/naval/auditbay_lanes.test.js"
     ]
