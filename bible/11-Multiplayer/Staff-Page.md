@@ -67,7 +67,8 @@ banned accounts (below). A character's page reads, in this order:
 | Direct chat | `/v1/staff/chat` and the thread's doors | while the player is online: lines only they read |
 | Record | `/v1/staff/character` | owner, last online, playing, place, levels, class and race, gold, wealth, renown, the account's silver, strikes, standing, trade hold |
 | Trends | `/v1/staff/character/trends` | gold and level by hour (the character's), renown by hour and silver by day (the account's), up to 30 days |
-| Actions | the panel's own routes | Ban, Mute, Freeze and their lifts, Message, Sign out, Trade hold and its lift, Remove gold and silver, Give Aurum, Rename, Transfer, Watch |
+| Actions | the panel's own routes | Ban, Mute, Freeze and their lifts, Message, Sign out, Remove gold and silver, Give Aurum, Rename, Transfer, Watch |
+| Trade holds | `/v1/staff/character/holds` | why the character is held, since when and what ends it, the law's count, the holds before it; Trade hold and its lift |
 | Staff notes | `/v1/staff/notes`, `notes/add` | the account's staff notes, and Add |
 | Items | `/v1/staff/character/items` | every piece in every list, named, with its hover card, and the pieces on hold |
 
@@ -87,6 +88,17 @@ and only a hold. Revoke shows the piece, then removes it for good: its row lapse
 its ledger row stays taken by staff. Revoke asks the trail Remove asks. Where the ledger marks this character with a
 copy of the piece and no trail check stands (`actionsModel.js` `trailNeeded`), the Revoke form asks what the trail
 showed and writes it through `/v1/staff/contested/trail` before it revokes.
+
+**The Trade holds card** (`tradeHoldsModel.js`, `staffCharacterHolds.js`) stands with the `trade-hold` grant. A
+standing hold says why (the law, the budget or staff), since when, and what ends it. A staff hold names who laid it
+and their note. A law hold names what the judge found, by piece, and its end only while a timed hold runs. Below are
+the law's strikes toward a timed hold, when they are forgotten, the timed holds served and the copies found.
+
+**The holds' history** is read from the character's findings, newest first, at most `HOLD_HISTORY_MAX` lines. It shows
+a law or budget finding, and a staff act that laid or lifted a hold. A finding staff had excused, and an act that
+touched no hold, are left out. The findings are kept 90 days. A hold a clean save ends writes no finding, so the card
+says that it leaves no line. Lift trade hold says what else it does: it excuses the finding, clears the strikes and
+refills the allowance.
 
 **Remove gold and Remove silver** (`staffCharacters.js`). Remove gold lowers the purse through the record's own write,
 never below nothing, and writes a finding. Remove silver writes one `staff-remove` line to the Marks ledger: what the
@@ -515,8 +527,8 @@ A relay that knows no such order answers 403, which the page shows as a relay a 
 `settingsdoor.test.js` the door's key, files, restarts and look, `restartsettings_law.test.js` each restart setting's
 values against its server's reader, and `shownsettings.test.js` that every name is listed. `staffdiscorddoor.test.js` holds the sign-in, and
 `staffstruck.test.js` the struck list. `staffcharacters.test.js` holds the Characters routes,
-Hold, Release and Revoke, and the gold and silver acts, and `staffaurum.test.js` Give Aurum. `staffcharacters_page.test.js` holds the tab's view models,
-its door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`
+Hold, Release and Revoke, a character's trade hold, and the gold and silver acts, and `staffaurum.test.js` Give Aurum. `staffcharacters_page.test.js` holds the tab's view models,
+its door against a made-up service, and its made-up answers. `stafftradeholds_page.test.js` holds the Trade holds card's words. `model.test.js` holds Players online. `continent.test.js`
 holds the map's reads, its lines and its names, and `arena2pick.test.js` the chosen files. The mutant records are
 `tools/mutants/staff-discord-door.json` and
 `tools/mutants/staff-characters.json`, `tools/mutants/staff-settings.json` and `tools/mutants/staff-sign-in-again.json`.

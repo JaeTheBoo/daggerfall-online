@@ -51,6 +51,24 @@ const pieces = () => [
   { where: 'wagon', li: 2, i: 0, name: 'Silver Dagger', t: 113, group: 'Weapons', material: 2, materialName: 'Silver', quality: 2, count: 1, worth: 350, slot: null, key: 'mock-key-4' },
 ];
 
+/** A made-up character's trade hold, where it is held, and a staff hold laid and lifted before it. */
+function holdsMockAnswer(character, nowSeconds) {
+  const found = [{ code: 'provenance', piece: 'Longsword', count: 1 }, { code: 'gold', piece: null, count: 1 }];
+  const since = nowSeconds - 2 * DAY;
+  return {
+    character: { id: character.id, name: character.name },
+    hold: character.held ? { why: character.held, since, until: since + 7 * DAY, by: null, note: null, found, allowance: 4000 } : null,
+    law: { strikes: character.lawStrikes, strikesForTimed: 3, timedHolds: character.held ? 1 : 0, forgottenAt: character.held ? since + 37 * DAY : null },
+    copies: character.held ? 1 : 0,
+    history: [
+      ...(character.held ? [{ at: since, act: 'law', found }] : []),
+      { at: nowSeconds - 20 * DAY, act: 'clear', by: 'Mock Admin', note: 'The trade was a gift', was: 'staff' },
+      { at: nowSeconds - 21 * DAY, act: 'hold', by: 'Mock Admin', note: 'Looking into a trade', was: null },
+    ],
+    historyDays: 90,
+  };
+}
+
 function mockData(path, body, nowSeconds) {
   if (path === '/v1/staff/me') {
     return { session: 'mock-staff-session', role: 'admin', positions: [], grants: [...STAFF_GRANTS], handle: 'Mock Admin', owner: false, expiresAt: nowSeconds + 8 * HOUR };
@@ -98,6 +116,7 @@ function mockData(path, body, nowSeconds) {
       held: [{ evidence: 'mock-evidence-1', name: 'Daedric Helm', key: 'mock-key-9', note: 'Seen copied in the trade log', by: 'Mock Admin', at: nowSeconds - 2 * HOUR }],
     };
   }
+  if (path === '/v1/staff/character/holds') return holdsMockAnswer(character, nowSeconds);
   if (path === '/v1/staff/item/revoke' && body.confirm !== true) {
     const piece = pieces().find((item) => item.li === body.at?.[0] && item.i === body.at?.[1]) ?? pieces()[0];
     return { character: { id: body.id, name: character.name, account: character.account }, seq: 12, at: body.at, piece: { name: piece.name }, key: piece.key, worth: piece.worth, contested: !!piece.locked, trail: null, playing: character.playing };

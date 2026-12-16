@@ -11,6 +11,9 @@ import { seatRealm, freshSave, recordOf } from '../realmSeat.mjs';
 import { staffWords, STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
 import { REALM_ROUTES, HOLD_KEPT_UNTIL } from '../../server-account/src/staffRealm.js';
 import { CHARACTER_ROUTES, CHARACTERS_PAGE, MARKS_STAFF_KIND, namedPiece, locationOf } from '../../server-account/src/staffCharacters.js';
+import { foundOf, HOLD_HISTORY_MAX } from '../../server-account/src/staffCharacterHolds.js';
+import { LAW_FADE_S } from '../../server-account/src/verdict.js';
+import { STRIKES_FOR_TIMED } from '../../server-account/src/judge.js';
 import { STAFF_ROUTES } from '../../server-account/src/service.js';
 import { runCron, CRON_HOUR, HOUR_JOBS } from '../../server-account/src/cron.js';
 import { SEIZED } from '../../server-account/src/ledger.js';
@@ -292,4 +295,68 @@ test("a piece's row names its material and enchantments in words", () => {
   assert.equal(row.enchantments[0].type, 2);
   assert.ok(typeof row.enchantments[0].name === 'string' && row.enchantments[0].name.length > 0);
   assert.equal(namedPiece({ group: 'Books', material: 1 }).materialName, null);
+});
+
+test("a character's trade hold: free, held by the law with what it found, held by staff with who and why, and lifted", async () => {
+  const service = await stand();
+  const holdsOf = async (id) => (await service.admin('/v1/staff/character/holds', { id })).body;
+  const free = await service.seat('Trader');
+  assert.deepEqual(await holdsOf(free.id), {
+    character: { id: free.id, name: 'Trader' }, hold: null, law: { strikes: 0, strikesForTimed: STRIKES_FOR_TIMED, timedHolds: 0, forgottenAt: null }, copies: 0, history: [], historyDays: 90,
+  });
+
+  // a dagger written as a gem is a piece no honest client mints: the checkpoint itself holds the character
+  const lawless = await service.seat('Lawless');
+  const landed = await service.put(lawless.who, lawless.id, freshSave({ name: 'Lawless', items: [{ ...createWeapon(113, 1, seeded(7)), group: 'Gems' }] }));
+  assert.equal(landed.body.tradeHeld, 'law');
+  const byLaw = await holdsOf(lawless.id);
+  assert.deepEqual([byLaw.hold.why, byLaw.hold.since, byLaw.hold.until, byLaw.hold.by], ['law', service.row(lawless.id).held_at, null, null]);
+  assert.ok(byLaw.hold.found.length && byLaw.hold.found.every((found) => found.code && found.piece === 'Dagger'), JSON.stringify(byLaw.hold.found));
+  assert.deepEqual([byLaw.law.strikes, byLaw.law.forgottenAt], [1, service.row(lawless.id).law_at + LAW_FADE_S]);
+  assert.deepEqual(byLaw.history.map((line) => [line.act, line.found]), [['law', byLaw.hold.found]]);
+
+  // a timed hold is told its end only while it runs, and never on a hold of staff's that stands over it
+  const setUntil = (until) => service.database.prepare('UPDATE realm_characters SET held_until = ? WHERE id = ?').run(until, lawless.id);
+  const later = nowSeconds() + 86_400;
+  setUntil(later);
+  assert.equal((await holdsOf(lawless.id)).hold.until, later);
+  setUntil(nowSeconds() - 60);
+  assert.equal((await holdsOf(lawless.id)).hold.until, null, 'one run out');
+  setUntil(later);
+  assert.equal((await service.admin('/v1/staff/trade-hold', { id: lawless.id, note: 'asked about it' })).status, 200);
+  const byStaff = await holdsOf(lawless.id);
+  assert.deepEqual([byStaff.hold.why, byStaff.hold.by, byStaff.hold.note, byStaff.hold.until, byStaff.hold.found], ['staff', 'SirMcMobdon', 'asked about it', null, []]);
+
+  assert.equal((await service.admin('/v1/staff/trade-unhold', { id: lawless.id, note: 'a bug of ours' })).status, 200);
+  const lifted = await holdsOf(lawless.id);
+  assert.equal(lifted.hold, null);
+  assert.equal(lifted.law.strikes, 0);
+  assert.deepEqual(lifted.history.map((line) => [line.act, line.by ?? null, line.note ?? null]), [
+    ['clear', 'SirMcMobdon', 'a bug of ours'], ['hold', 'SirMcMobdon', 'asked about it'], ['law', null, null],
+  ]);
+  assert.equal(service.audits('trade-hold-read').filter((entry) => entry.detail.char === lawless.id).length, 1, 'the read written once in its window');
+});
+
+test("the holds' history keeps only what laid or lifted a hold, newest first, and no more than it may", async () => {
+  const service = await stand();
+  const held = await service.seat('Historic');
+  const owner = service.row(held.id).player;
+  const write = (at, kind, detail) => service.database.prepare('INSERT INTO realm_findings (player, char_id, seq, at, law, kind, detail) VALUES (?, ?, 1, ?, 0, ?, ?)').run(owner, held.id, at, kind, JSON.stringify(detail));
+  write(100, 'budget', { gain: 900, over: 250 });
+  write(200, 'measure', { gain: 900, over: 250 });
+  write(300, 'law', { count: 1, findings: [{ code: 'gold' }], excused: true });
+  write(400, 'staff', { act: 'gold-remove', by: 'SirMcMobdon', note: 'n' });
+  write(500, 'staff', { act: 'mend', by: 'SirMcMobdon', note: 'n', lifted: false });
+  write(600, 'staff', { act: 'mend', by: 'SirMcMobdon', note: 'ticket', lifted: true });
+  const { history } = (await service.admin('/v1/staff/character/holds', { id: held.id })).body;
+  assert.deepEqual(history.map((line) => [line.at, line.act]), [[600, 'mend'], [100, 'budget']]);
+  assert.equal(history[1].over, 250);
+  for (let index = 0; index < HOLD_HISTORY_MAX + 3; index++) write(1000 + index, 'staff', { act: 'hold', by: 'SirMcMobdon', note: `n${index}` });
+  const full = (await service.admin('/v1/staff/character/holds', { id: held.id })).body.history;
+  assert.deepEqual([full.length, full[0].note], [HOLD_HISTORY_MAX, `n${HOLD_HISTORY_MAX + 2}`]);
+
+  assert.deepEqual(foundOf([{ code: 'gold' }, { code: 'affixes', list: 0, at: 1, t: 113 }, { code: 'affixes', list: 0, at: 4, t: 113 }, { at: 2 }]), [
+    { code: 'gold', piece: null, count: 1 }, { code: 'affixes', piece: 'Dagger', count: 2 },
+  ]);
+  assert.deepEqual(foundOf(null), []);
 });

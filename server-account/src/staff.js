@@ -152,7 +152,7 @@ export const STAFF_READ_ROUTES = Object.freeze(new Set([
   '/v1/staff/board/reported', '/v1/staff/market/reported', '/v1/staff/players', '/v1/staff/player', '/v1/staff/player/devices',
   '/v1/staff/status', '/v1/staff/home', '/v1/staff/limits', '/v1/staff/trade-holds', '/v1/staff/findings', '/v1/staff/gains',
   '/v1/staff/evidence', '/v1/staff/item/catalogue', '/v1/staff/characters', '/v1/staff/character', '/v1/staff/character/trends',
-  '/v1/staff/character/items', '/v1/staff/chat/world', '/v1/staff/config', '/v1/staff/census', '/v1/staff/census/find',
+  '/v1/staff/character/items', '/v1/staff/character/holds', '/v1/staff/chat/world', '/v1/staff/config', '/v1/staff/census', '/v1/staff/census/find',
   '/v1/staff/census/jumps', '/v1/staff/contested', '/v1/staff/contested/piece', '/v1/staff/econ/stream', '/v1/staff/econ/harvests',
   '/v1/staff/econ/economy', '/v1/staff/econ/guilds', '/v1/staff/econ/shop', '/v1/staff/messages', '/v1/staff/events', '/v1/staff/net',
   '/v1/staff/monsters', '/v1/staff/reactions', '/v1/staff/claude/list', '/v1/staff/claude/digest', '/v1/staff/order-key/list',

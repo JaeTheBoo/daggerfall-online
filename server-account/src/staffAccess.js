@@ -42,6 +42,7 @@ const DOOR_GRANTS = Object.freeze({
   '/v1/staff/character': 'characters',
   '/v1/staff/character/trends': 'trends',
   '/v1/staff/character/items': 'items',
+  '/v1/staff/character/holds': 'trade-hold',
   '/v1/staff/item/hold': 'items',
   '/v1/staff/item/release': 'items',
   '/v1/staff/item/revoke': 'items',

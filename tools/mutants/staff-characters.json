@@ -188,5 +188,55 @@
     "tests": [
       "test/server/staffcharacters.test.js"
     ]
+  },
+  {
+    "name": "STAFF-HOLDS-staff-hold-told-an-end",
+    "file": "server-account/src/staffCharacterHolds.js",
+    "old": "character.held === 'law' && Number(character.held_until) > nowS",
+    "new": "Number(character.held_until) > nowS",
+    "why": "a hold of staff's reads as ending with the law's timed hold under it",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-HOLDS-run-out-end-told",
+    "file": "server-account/src/staffCharacterHolds.js",
+    "old": "Number(character.held_until) > nowS ?",
+    "new": "character.held_until ?",
+    "why": "a timed hold that has run out still names its end",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-HOLDS-excused-finding-listed",
+    "file": "server-account/src/staffCharacterHolds.js",
+    "old": "return detail.excused === true ? null : {",
+    "new": "return false ? null : {",
+    "why": "a finding staff excused reads as a hold",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-HOLDS-every-mend-a-lift",
+    "file": "server-account/src/staffCharacterHolds.js",
+    "old": "detail.act === 'mend' && detail.lifted === true",
+    "new": "detail.act === 'mend'",
+    "why": "a purse mend that lifted nothing reads as a lift",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-HOLDS-strikes-forgotten-word-swapped",
+    "file": "staff/app/tradeHoldsModel.js",
+    "old": "law.forgottenAt > nowSeconds ?",
+    "new": "law.forgottenAt < nowSeconds ?",
+    "why": "strikes past their month read as standing to a date gone by",
+    "tests": [
+      "test/staff/stafftradeholds_page.test.js"
+    ]
   }
 ]

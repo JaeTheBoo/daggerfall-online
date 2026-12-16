@@ -1,9 +1,9 @@
 // The Characters tab: World chat, then the realm's characters in play now (the rest behind a toggle) with how many play,
 // read again while the list is shown, then the watchlist and the struck and banned accounts; and one character's page
-// - a direct chat while they play, its record, its trends, the acts the member can take on it and its account, the
-// account's staff notes, and every piece it owns with Hold, Release and Revoke. Each card, fact and act stands only
-// where the member's grants name it (staffDoor.js `may`), so the page never asks a door the service would refuse. The
-// service checks each act and writes it in the staff audit log.
+// - a direct chat while they play, its record, its trends, the acts the member can take on it and its account, its trade
+// holds, the account's staff notes, and every piece it owns with Hold, Release and Revoke. Each card, fact and act
+// stands only where the member's grants name it (staffDoor.js `may`), so the page never asks a door the service would
+// refuse. The service checks each act and writes it in the staff audit log.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { placeWords } from './worldFrame.js';
@@ -11,6 +11,7 @@ import { trendCard } from './trendChart.js';
 import { createChatBox } from './chatBox.js';
 import { createStruckBannedCard, createWatchlistCard, createDirectChatCard, createNotesCard, createMessageWatch, messageSentWords } from './moderationCards.js';
 import { RENAME_KINDS, RENAME_MAX, renameBody, moderationRefusalWords } from './moderationModel.js';
+import { holdFacts, holdHistoryLine } from './tradeHoldsModel.js';
 import {
   MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX, TRAIL_FINDINGS, trailNeeded, actedWords, refusalWords, doorGate, GATE_WORDS, whenWords, countWords,
   wholeWords, standingWords, holdWords, clickId, characterLine, locationWords, characterActs, itemCardLines, trendGraphs, memberWords,
@@ -39,6 +40,8 @@ const ACT_WORDS = Object.freeze({
 });
 /** The acts that take something from a player, drawn red. */
 const HEAVY_ACTS = new Set(['ban', 'freeze', 'gold', 'silver', 'transfer']);
+/** The acts the Trade holds card draws, beside what they change. The Actions card draws the rest. */
+const HOLD_ACTS = new Set(['tradehold', 'unhold']);
 
 const randomBytes = () => globalThis.crypto.getRandomValues(new Uint8Array(16));
 const quiet = (words) => h('p', { class: 'quiet', text: words });
@@ -267,10 +270,11 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     watchlist?.stop();
     stopListPoll();
     if (!quietly) show(h('p', { class: 'quiet', text: 'Reading the character.' }));
-    const [record, items, trends, watched] = await Promise.all([
+    const [record, items, trends, holds, watched] = await Promise.all([
       staff.call('/v1/staff/character', { id }),
       callIf('items', '/v1/staff/character/items', { id }),
       callIf('trends', '/v1/staff/character/trends', { id, days: trendDays }),
+      callIf('trade-hold', '/v1/staff/character/holds', { id }),
       callIf('watchlist', '/v1/staff/watch'),
     ]);
     if (shownId !== id) return;
@@ -298,6 +302,7 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
       factsCard(record.data),
       may('trends') ? trendsCard(id, trends) : null,
       actionsCard(id, record.data, { watching }),
+      may('trade-hold') ? tradeHoldsCard(id, record.data, holds) : null,
       notes?.el ?? null,
       may('items') ? itemsCard(id, items) : null,
       tip,
@@ -312,9 +317,15 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     pollList();
   }
 
+  /** One fact of a card's list: its term, then its value. */
+  const fact = (term, ...value) => [h('dt', { text: term }), h('dd', null, ...value)];
+
+  /** The acts' buttons, each opening its form. @param {string[]} acts @param {Record<string, () => unknown>} forms */
+  const actButtons = (acts, forms) =>
+    acts.map((act) => h('button', { class: `btn${HEAVY_ACTS.has(act) ? ' danger' : ''}`, type: 'button', hint: ACT_HINTS[act], onclick: () => forms[act]() }, ACT_WORDS[act]));
+
   function factsCard(record) {
     const character = record.character;
-    const fact = (term, ...value) => [h('dt', { text: term }), h('dd', null, ...value)];
     const levels = [character.claimedLevel != null ? `${character.claimedLevel} by its save` : null, character.trustedLevel != null ? `${character.trustedLevel} as the judge trusts` : null]
       .filter(Boolean).join(', ');
     // the basic record every member who reads the list sees: owner, last online, playing, location, level and created
@@ -356,6 +367,37 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     if (!trends.ok) return card('Trends', dayButtons, quiet(refusalWords(trends.error)));
     const window = { from: trends.data.from * 1000, to: now() };
     return card('Trends', [h('span', { class: 'spans' }, ...dayButtons)], h('div', { class: 'graphs' }, ...trendGraphs(trends.data).map((graph) => trendCard(graph, window))));
+  }
+
+  // ═══ TRADE HOLDS ═══
+
+  /** Whether the character may trade, why not and what ends it, the hold laid or lifted, and the holds before it. The
+   *  buttons read the record, so they stand where the holds' own read was refused. */
+  function tradeHoldsCard(id, record, holds) {
+    const slot = h('div');
+    const name = record.character.name;
+    const noteField = () => textField('Note', 'Why');
+    const forms = {
+      tradehold: () => openForm(slot, [noteField()], `Hold ${name} from trading`, async (values) => acted(await staff.call('/v1/staff/trade-hold', { id, note: values.Note || undefined }), `${name} is held from trading.`)),
+      unhold: () => openForm(slot, [noteField()], `Lift ${name}'s trade hold`, async (values) => acted(await staff.call('/v1/staff/trade-unhold', { id, note: values.Note || undefined }), `${name} may trade again.`),
+        [h('p', { class: 'dim', text: 'It also excuses what the server found, clears the law strikes and refills the allowance.' })]),
+    };
+    const buttons = actButtons(characterActs(record, nowSeconds(), { may }).filter((act) => HOLD_ACTS.has(act)), forms);
+    const acts = [h('div', { class: 'acts' }, ...buttons), slot];
+    if (!holds.ok) return card('Trade holds', [], quiet(refusalWords(holds.error)), ...acts);
+    const history = holds.data.history.map((line) => {
+      const words = holdHistoryLine(line);
+      return h('div', { class: 'item' }, h('div', { class: 'line' }, h('b', { text: words.title }), h('span', { class: 'dim', text: words.facts })));
+    });
+    return card(
+      'Trade holds',
+      [],
+      h('dl', { class: 'facts' }, ...holdFacts(holds.data, nowSeconds()).flatMap(([term, words]) => fact(term, words))),
+      ...acts,
+      h('h3', { text: `The last ${countWords(holds.data.historyDays, 'day')}` }),
+      history.length ? h('div', { class: 'items' }, ...history) : quiet('No hold was laid or lifted.'),
+      h('p', { class: 'dim', text: 'A hold that ends at a clean save leaves no line here.' }),
+    );
   }
 
   // ═══ PIECES: Hold, Release, Revoke ═══
@@ -469,8 +511,6 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
         return acted(answer, messageSentWords(answer.data));
       }),
       signout: () => openForm(slot, [], `Sign ${record.account.name} out everywhere`, async () => acted(await staff.call('/v1/staff/player/signout', { target }), `Signed ${record.account.name} out.`)),
-      tradehold: () => openForm(slot, [noteField()], `Hold ${name} from trading`, async (values) => acted(await staff.call('/v1/staff/trade-hold', { id, note: values.Note || undefined }), `${name} is held from trading.`)),
-      unhold: () => openForm(slot, [noteField()], `Lift ${name}'s trade hold`, async (values) => acted(await staff.call('/v1/staff/trade-unhold', { id, note: values.Note || undefined }), `${name} may trade again.`)),
       gold: () => openForm(slot, [numberField('Gold'), noteField()], `Remove gold from ${name}`, async (values) => {
         const answer = await staff.call('/v1/staff/character/gold', { id, amount: values.Gold, seq: record.character.seq, note: values.Note });
         return acted(answer, `Removed ${wholeWords(answer.data?.removed ?? values.Gold)} gold. The purse holds ${wholeWords(answer.data?.purse)}.`);
@@ -521,9 +561,7 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
       watch: async () => acted(await staff.call('/v1/staff/watch/add', { target }), `${record.account.name} is on your watchlist.`),
       unwatch: async () => acted(await staff.call('/v1/staff/watch/remove', { target }), `${record.account.name} is off your watchlist.`),
     };
-    const buttons = characterActs(record, nowSeconds(), { watched: watching, may }).map((act) =>
-      h('button', { class: `btn${HEAVY_ACTS.has(act) ? ' danger' : ''}`, type: 'button', hint: ACT_HINTS[act], onclick: () => forms[act]() }, ACT_WORDS[act]),
-    );
+    const buttons = actButtons(characterActs(record, nowSeconds(), { watched: watching, may }).filter((act) => !HOLD_ACTS.has(act)), forms);
     if (!buttons.length) return null;
     return card('Actions', [h('span', { class: 'dim', text: 'Each one is checked by the service and written in the audit log.' })], h('div', { class: 'acts' }, ...buttons), slot);
   }

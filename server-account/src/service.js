@@ -930,6 +930,7 @@ export const ROUTES = new Set([
   '/v1/staff/character',
   '/v1/staff/character/trends',
   '/v1/staff/character/items',
+  '/v1/staff/character/holds',
   '/v1/staff/character/gold',
   '/v1/staff/marks/remove',
   // a character moved to another account, shown first, then made with `confirm` (staffCharacterTransfer.js)
