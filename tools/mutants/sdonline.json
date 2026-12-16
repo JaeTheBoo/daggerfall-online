@@ -91,9 +91,9 @@
   },
   {
     "name": "SD-ONLINE-the-small-room-refused",
-    "file": "src/net/wire.js",
-    "old": "dungeon:m[1-9]\\\\d{0,9}(?:\\\\.[ms])?(?:\\\\.c[1-9]\\\\d{0,2})?(?:${INSTANCE_TAG_SOURCE})?|",
-    "new": "dungeon:m[1-9]\\\\d{0,9}(?:\\\\.m)?(?:\\\\.c[1-9]\\\\d{0,2})?(?:${INSTANCE_TAG_SOURCE})?|",
+    "file": "src/net/instanceRoom.js",
+    "old": "'dungeon:m[1-9]\\\\d{0,9}(?:\\\\.[ms])?",
+    "new": "'dungeon:m[1-9]\\\\d{0,9}(?:\\\\.m)?",
     "tests": [
       "test/systems/sdonline.test.js"
     ],
@@ -102,8 +102,8 @@
   {
     "name": "SD-ONLINE-the-room-blind",
     "file": "src/net/online.js",
-    "old": "if (mode === 'dungeon') return loc ? `dungeon:${loc}${dungeonRoomTag(size)}` : null;",
-    "new": "if (mode === 'dungeon') return loc ? `dungeon:${loc}` : null;",
+    "old": "if (mode === 'dungeon') return loc ? `dungeon:${loc}${dungeonRoomTag(size)}${id > 0 ? dungeonDayTag(day) : ''}` : null;",
+    "new": "if (mode === 'dungeon') return loc ? `dungeon:${loc}${id > 0 ? dungeonDayTag(day) : ''}` : null;",
     "tests": [
       "test/systems/sdonline.test.js"
     ],
@@ -112,8 +112,8 @@
   {
     "name": "SD-ONLINE-the-identity-blind",
     "file": "src/scenes/worldModes.js",
-    "old": "name: dungeonLoc?.name ?? '', size: dungeonRoomSize(dungeonLoc), instance:",
-    "new": "name: dungeonLoc?.name ?? '', size: null, instance:",
+    "old": "name: dungeonLoc?.name ?? '', size: dungeonRoomSize(dungeonLoc), day:",
+    "new": "name: dungeonLoc?.name ?? '', size: null, day:",
     "tests": [
       "test/systems/sdonline.test.js"
     ],

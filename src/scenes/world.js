@@ -200,7 +200,7 @@ import {
   removePermanentScene,   // CSA-D: Come Sail Away's StopSailing takes its borrowed ship's scenes back
   graftPermanentScene,   // PERMADEATH-HOUSES: a fallen member's house handed on as they left it
 } from '../systems/sceneCache.js';
-import { WORLD_CONTEXT, makeAnchor, teleportPlan } from '../systems/teleportAnchor.js';   // A10: the Recall anchor's law - shape, IsSameInterior, the cross-context plan
+import { WORLD_CONTEXT, makeAnchor, teleportPlan, standsInAnchorsLayout } from '../systems/teleportAnchor.js';   // A10: the Recall anchor's law - shape, IsSameInterior, the cross-context plan
 import { isPlayerInTown } from '../systems/nearbyObjects.js';
 import { createTravelMapWindow, travelMapDoorReady, preloadTravelMapArt, canFindPlace, placePixelMemo } from '../ui/travel/travelMapDoor.js';
 import { getPixelColorIndex as travelPixelColorIndex } from '../ui/travel/travelMapWindow.js';
@@ -276,6 +276,9 @@ import { createNoticeBook, parseNoteCommand, planNoteAnswer, NOTE_LETTER_LOST } 
 import { createNoticeOverlay, closeNoticeDoor, noticeDoorOpen } from '../ui/noticeDoor.js';   // NOTICE1: the board's window, through its one door
 import { createProfBook } from '../net/profBook.js';   // PROF1: this character's professions - its Stores, its day, its harvests kept until answered
 import { dayTurnMs } from '../net/dayTurn.js';   // DAY-TURN: this page's moment in the day's turn
+import { createDungeonDayBook } from '../net/dungeonDayBook.js';   // the day's rolls of the dungeons past the Bay
+import { createDungeonDayHost, dayPixelKeysOf } from './dungeonDayHost.js';
+import { dayRollOf, rolledDayOf } from '../world/dungeon/dungeonDayRoll.js';
 import { createMotherlodeBook } from '../net/motherlodeBook.js';   // PROF2b: the day's Motherlodes - read, warned of, their Watch receipts kept
 import { nodeCompassPoints } from '../ui/nodeMarks.js'; import { createNodeGlintPass } from '../render/nodeGlint.js';   // PROF2: Mining's veins and Quarrying's boulders, a kind in it; NODE-MARKS: every profession's nodes on the compass in its colour, and lit where they stand; NODE-GLINT: glinting on their own pictures
 import { seatFlora } from './floraSeat.js';   // FLORA-GROUND, THE RINGS: a pixel's plants drawn on the ground it draws, at every ring
@@ -867,7 +870,7 @@ import { createFirmamentBook, setFirmamentBook } from '../net/firmament/firmamen
 import { setFirmamentTree, setFirmamentOnline } from '../systems/firmamentLive.js';   // FIRM1: the tree in force, online alone
 import { starsFor } from '../net/firmament/firmamentLaw.js';   // FIRM1: the Stars a Renown level brings, said with it
 import { withoutFirmament } from '../systems/firmamentPowers.js';   // FIRM1: a strike or a spell at a player - a duel's, a siege's, the open zone's - is rolled with the sky off
-import { accountTokenMinter, storedSession, muteAccount, serviceBase, accountRefusalText, accountDuels, accountWild, accountRenown, accountRoll, accountHomes, accountDecor, accountGuilds, accountGates, accountMarks, accountCards, accountBoard, accountProf, accountRaids, accountMarket, accountWrits, accountSeats, accountSerpents, accountSds, accountLamp, accountFirmament, nameWhyText } from '../net/accountClient.js';   // NAME-AS: nameWhyText, why my character's name stood aside   // ACC1d: the hello's signed word, minted per connection from the account session this device holds   // ACC4's beat knocks through the tab's heartbeat (SCALE4c), not from here
+import { accountTokenMinter, storedSession, muteAccount, serviceBase, accountRefusalText, accountDuels, accountWild, accountRenown, accountRoll, accountHomes, accountDecor, accountGuilds, accountGates, accountMarks, accountCards, accountBoard, accountProf, accountDungeonDays, accountRaids, accountMarket, accountWrits, accountSeats, accountSerpents, accountSds, accountLamp, accountFirmament, nameWhyText } from '../net/accountClient.js';   // NAME-AS: nameWhyText, why my character's name stood aside   // ACC1d: the hello's signed word, minted per connection from the account session this device holds   // ACC4's beat knocks through the tab's heartbeat (SCALE4c), not from here
 import { parseModCommand, runModCommand, mutedText, mutedNotices } from '../net/moderation.js';   // MOD1: /mute and /unmute, and the line a muted player reads
 import { createHeartbeat, whileLive } from '../net/heartbeat.js';   // SCALE4c: the beat, the letterbox and the town's board in one request
 import { startPlayClock } from '../net/playClock.js';   // ACC4: time played, knocked from here and measured by the account service's clock
@@ -2193,6 +2196,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     ? createProfBook({ door: accountProf({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }), storage: appStorage(),
       character: () => characterIdOf(playerEntity), now: () => Date.now() + _sharedOffsetMs, carry: carryHands, turnMs: dayTurnMs() })   // DAY-TURN: its day's reads turn at this page's moment past midnight
     : null;
+  // THE DAY'S ROLLS of the dungeons past the Bay that reroll (net/dungeonDayBook.js): online only; a roll that comes or
+  // moves builds its dungeon's pixel again, between builds, as a Hollow risen late does (sweepSdLate)
+  const dungeonDayBook = params.has('online')
+    ? createDungeonDayBook({ door: accountDungeonDays({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }), nowMs: () => Date.now() + _sharedOffsetMs,
+      turnMs: dayTurnMs(), onRolls: (ids) => { for (const key of dayPixelKeysOf(ids)) _sdLate.add(key); } })
+    : null;
   // FIRM1 (bible/06-Systems/Firmament.md): THE FIRMAMENT'S BOOK - the character's passive tree and its purses as the account
   // service keeps them (net/firmament/firmamentBook.js); what it hears is the tree in force (systems/firmamentLive.js), and the window
   // (ui/firmamentWindow.js) reads the page's book where any door opens it. Online only: offline there is no sky.
@@ -2568,6 +2577,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const { _locationToBuild } = createSpawnStand({   // HOST-SPLIT: src/scenes/spawnStandHost.js
     _arenaTemplates, _capitalBase, _countryTemplates, _insideSpawn, _spawnGround, _spawnLedger, _spawnSalt,
     _spawnUnroaded, etherPlaceAt, etherSea, locationIndex, maps, params, terrainGen, zoneHalls,
+    dungeonDayBook,   // a spawn past the Bay stood on another day's roll is laid again
     get _locIndexGen() { return _locIndexGen; }, set _locIndexGen(v) { _locIndexGen = v; },
     get _spawnClock() { return _spawnClock; },
     get _spawnCloneAt() { return _spawnCloneAt; },
@@ -2593,10 +2603,11 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     locationIndex.set(key, loc);
     return loc;
   }
-  const { _tamrielRoads, arenaLocationAt, arenaWarm, capitalLocationAt, countryLocationAt, lairLocationAt, nearestTownOf, provinceQuestPlaces, tamrielPlaceName } = createTamrielPlaces({   // HOST-SPLIT: src/scenes/tamrielPlacesHost.js; WW7: arenaWarm registers TESA's places
+  const { _tamrielRoads, arenaLocationAt, arenaWarm, capitalLocationAt, countryLocationAt, lairIdsNear, lairLocationAt, nearestTownOf, provinceQuestPlaces, tamrielPlaceName } = createTamrielPlaces({   // HOST-SPLIT: src/scenes/tamrielPlacesHost.js; WW7: arenaWarm registers TESA's places
     _arenaTemplates, _capitalBase, _capitalNames, _countryCounts, _countryTemplates, _lairCounts, _lairPools,
     _lairTemplates, arenaJoinLand, arenaRoadsLanded, arenaStands, blocks, locationIndex, maps, tamrielLand, terrainGen,
     townSeats, woodsBytes, worldPlaces, zoneHalls,   // AUDIT TESA II P7: the places past the Bay on the world's registry; the rolls Cyrodiil's halls keep off
+    dungeonDayBook,   // a lair past the Bay laid from the day's roll in force
     get _locIndexGen() { return _locIndexGen; }, set _locIndexGen(v) { _locIndexGen = v; },
     get woods() { return woods; },
   });
@@ -2607,8 +2618,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (!template) return null;
     return synthesizeEtherLocation(template, isle, { regionIndex: ETHER_REGION, regionName: REGION_NAMES[ETHER_REGION] ?? ETHER_REGION_NAME, politic: 128 + ETHER_REGION, climate: getWorldClimateSettings(isle.climate) });   // AUDIT CAPTAIN'S SEA P8: its region's own name - the quests resolve and gate a site by it
   }
-  const { _liftLocationAt, _spawnCloneAt, spawnGroundPlace, tvLocationAt, tvSpawnAt, tvSpawnGone } = createSpawnGroundHost({   // HOST-SPLIT: src/scenes/spawnGroundHost.js
+  const { _liftLocationAt, _spawnCloneAt, spawnGroundPlace, spawnIdsNear, tvLocationAt, tvSpawnAt, tvSpawnGone } = createSpawnGroundHost({   // HOST-SPLIT: src/scenes/spawnGroundHost.js
     _insideSpawn, _spawnGround, _spawnLedger, _spawnSalt, etherSea, locationIndex, maps, params, terrainGen,
+    dungeonDayBook,   // a spawn past the Bay laid from the day's roll in force
     provinceQuestPlaces,   // SPAWN-WORLD: past the Bay a place stands first
     _locationToBuild,   // BAY-LEFT-GROUND (D5): the lift past the Bay the build's own place (the stand is made above)
     get _spawnClock() { return _spawnClock; },
@@ -5974,6 +5986,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const walkMode = params.has('play') || (!params.has('fly') && !shotMode);
   const startKey = `${startPixel.x},${startPixel.y}`;
   const player = new PlayerMotor(collider, motorStats(playerEntity), { jumpBoost: () => jumpSpeedMultiplier(playerEntity), enhancedJumping: () => isEnhancedJumping(playerEntity), carriedWeight: () => carriedWeight(playerEntity), travelling: () => travellingOutdoors(), climbing: climbingDeps(playerEntity, (l) => townTalk?.say(l)), parkour: parkourDeps(playerEntity, (l) => townTalk?.say(l), { hold: () => !!gatherHost && (gatherHost.acting() || !!gatherHost.target) }) });   // CLIMB-NODE: a node under the look, or an act, holds the free climb's walk-in start (the street's, the dungeon's and a building's - one motor); CLIMB-TRAVEL: no climb of either lane while a journey or the keys' travel runs (the thunk runs in the frame, after wildTravelling is declared)   // AcrobatMotor skill jump (P14) + M3 climbing; motorStats = the LIVE entity (PlayerSpeedChanger reads LiveSpeed/Running/Swimming every step)
+  /** The day's rolls wired to the world (scenes/dungeonDayHost.js): asked ahead, waited for at a dungeon's door, held
+   *  inside. Made below the player and the quest bridge, whose bindings its tick reads. */
+  const dungeonDays = dungeonDayBook ? createDungeonDayHost({ book: dungeonDayBook, lairIdsNear, spawnIdsNear, locationAt: _locationToBuild, playerPixel: () => playerTravelPixel(),
+    insideKey: () => (modes?.mode === 'dungeon' ? modes?.dungeonCtx?.locationKey?.() ?? null : null), questMachine: () => questBridge?.machine ?? null, remains: () => legacyHost?.remainsWhere() ?? [] }) : null;
   // AUDIT 21 (hosts lane, F3): onLevelUp. Without it advancement.js takes its
   // HEADLESS arm - `spendPoolLowest`, which dumps every point into your LOWEST
   // stats with no message and no choice. Cross a level threshold walking a
@@ -13317,6 +13333,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         modes?.forceExitToExterior({ cacheScene: plan.cacheScene === 'building' });
       }
       const a = plan.anchor;
+      if (plan.arrive === 'dungeon') dungeonDays?.holdAnchor(a);   // a dungeon past the Bay re-entered on the layout the anchor was set in
       _wodInside = plan.arrive === 'dungeon' || plan.arrive === 'building';   // WOD6: an arrival that lands inside
       await _teleportToPixel(a.pixel.x, a.pixel.y);
       // RestorePositionHelper's three arms (PlayerEnterExit.cs
@@ -13332,7 +13349,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         if (landed) {
           // `landed` implies modes existed, but the wave-37 law is the
           // GUARD ON THE OBJECT above its declaration - hold the shape.
-          modes?.setPlayerLocalPosition(anchorLanding(a));
+          if (standsInAnchorsLayout(a, rolledDayOf(modes?.dungeonLocation))) modes?.setPlayerLocalPosition(anchorLanding(a));   // a quest or the fallen hold another day's layout: the entrance stands
         } else {
           // No entrance at the anchor's pixel: DFU's "all else fails"
           // exterior landing (:645-655), the same fallback the quest
@@ -14721,6 +14738,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
           standOuterCamps(); carrySavedFires();   // AUDIT REST II H5 + H6: woken outside - my fires come with me
         } else {
           _wodInside = true;   // WOD6: a dungeon save lands inside - no marker hears this load
+          dungeonDays?.holdSaved(extras.dungeon);   // a lair or spawn past the Bay re-entered on the layout it was saved on
           await _teleportToPixel(pixel.x, pixel.y, null, { modEvent: 'load' });   // SIB2: SaveLoadManager.OnLoad
           const entered = await (modes?.startInDungeon?.({ locationKey: extras.locationKey, fromLoad: true, recorded: starts.resumesAt(pixel) ? undefined : extras.dungeon ?? {} }) ?? false);   // AUDIT STARTS W3: a start's dungeon through the quest's own entry (its instance)   // StartDungeonInterior: the enter marker first, the saved position over it; CASTLE1: the SAVED dungeon's door, not the first one loaded
           if (entered) { playerSpawned = true; await modes?.restoreDungeonSave?.(extras); }   // AUDIT OH-F B1: RestoreEnemyData whole before the mod loop below
@@ -24744,7 +24762,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // AUDIT FB1013d B1: and the dungeon's own key - its save's and its room's (`dungeon:<locationId>`): a made dungeon
       // shares its region's row, the Arena's Undercroft its city's - and the size it was built at (Smaller Dungeons: another
       // size is another layout, where the fallen's floor position is some other room or none)
-      dungeon: dl ? { regionIndex: dl.regionIndex, locationIndex: dl.locationIndex, key: modes?.dungeonCtx?.locationKey?.() ?? null, size: dungeonRoomSize(modes?.dungeonLocation) } : null,
+      dungeon: dl ? { regionIndex: dl.regionIndex, locationIndex: dl.locationIndex, key: modes?.dungeonCtx?.locationKey?.() ?? null, size: dungeonRoomSize(modes?.dungeonLocation), dayRoll: dayRollOf(modes?.dungeonLocation) } : null,
       pos: mode === 'dungeon' ? pos : null,
       // FB1013d: and the height they stood at - the body stands there (a roof, a bridge): a record's, so in DFU's frame
       // (AUDIT LANDFORMS C1) on the ground it was measured on (TERRAIN-SCALE1), as the Recall anchor keeps its own.
@@ -24760,7 +24778,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  AND, where the row kept them, its own key and the size it was built at (AUDIT FB1013d B1: the Undercroft is its
    *  city's row on its city's pixel, Castle Daggerfall's; another size is another layout). A row from before keeps the
    *  row and the pixel. */
-  const legacyInDungeonOf = (h, place) => h.mode === 'dungeon' && !!place?.dungeon && h.pixel?.x === place.pixel?.x && h.pixel?.y === place.pixel?.y && h.dungeon?.regionIndex === place.dungeon.regionIndex && h.dungeon?.locationIndex === place.dungeon.locationIndex && (place.dungeon.key == null || h.dungeon?.key === place.dungeon.key) && (place.dungeon.size == null || h.dungeon?.size === place.dungeon.size);
+  const legacyInDungeonOf = (h, place) => h.mode === 'dungeon' && !!place?.dungeon && h.pixel?.x === place.pixel?.x && h.pixel?.y === place.pixel?.y && h.dungeon?.regionIndex === place.dungeon.regionIndex && h.dungeon?.locationIndex === place.dungeon.locationIndex && (place.dungeon.key == null || h.dungeon?.key === place.dungeon.key) && (place.dungeon.size == null || h.dungeon?.size === place.dungeon.size) && rolledDayOf(h.dungeon) === rolledDayOf(place.dungeon);
   /** LEGACY4: is the player where these remains lie - in their dungeon, or within a stone's throw of where they fell
    *  outdoors (in a building: anywhere on its town's pixel, in the street). */
   const legacyAtPlace = (place) => {
@@ -26363,6 +26381,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         buildingKey: ident?.buildingKey ?? 0,
         layout: ident?.layout ?? null,   // WD3 (AUDIT WD3 B3): an interior's room is its layout's
         size: ident?.kind === 'dungeon' ? (ident.size ?? null) : null,   // SD-ONLINE: and a dungeon's (`dungeon:m<id>.m` or `.s`, re-laid medium or small)
+        day: ident?.kind === 'dungeon' ? (ident.day ?? null) : null,   // and a rerolled dungeon's day, `.d<day>`: each day's layout its own room
         instance: ident?.instance ?? null,   // INSTANCES: the place's instance, entered through its door (scenes/instanceDoor.js) - its own room
       });
     }
@@ -27004,7 +27023,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     raiseFallen: (f) => raiseFallenDoor(f),
     plaquePeerAct: (eye, dir) => plaquePeerAct(eye ?? cam.pos, dir ?? socialFwd()),   // ACT-MENU: the building's and the dungeon's press on a player the plaque lit, on the press's own ray (AUDIT DISC7 A9)
     pointerSurfaceUp: () => pointerSurfaces.size > 0,   // AUDIT DROPS E1: the plaque comes down under the F-menu, the chat and the friends panel indoors and underground too (AUDIT-WH2 L3-F3's law, the street's own term)
-    wildDungeonGate: (hit, fromLoad) => wildDungeonGate(hit, fromLoad),   // PVPDUNGEONS: only the day's halls open, an hour's lock after leaving one
+    wildDungeonGate: async (hit, fromLoad) => (await wildDungeonGate(hit, fromLoad)) && (await (dungeonDays?.enter(hit) ?? true)),   // PVPDUNGEONS: only the day's halls open, an hour's lock after leaving one; a rerolling dungeon's day roll waited for
     wildDungeonElite: () => wildDungeonIsOpenHere(),   // PVPDUNGEONS: every open hall is an elite dungeon
     wildHallRing: () => wildHallHere()?.ring ?? 0,   // PVPDUNGEONS: its tier
     wildHallEpoch: () => { const h = wildHallHere(); return h ? (_wdunEpoch.get(h.key) ?? 0) : 0; },   // PVPDUNGEONS: its reset's epoch

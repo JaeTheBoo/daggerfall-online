@@ -158,6 +158,6 @@ test('SD4a the host by source: the tier read once by its one law before the fire
   assert.match(DC, /pickDungeonElites\(enemies, [^\n]*\{ elite: !!dfLocation\?\.elite, count: _superTier \? SUPER_ELITE_FOES : null, classLevel: _eliteOnline \? Infinity : [^\n]*\}\);/);
   const piles = read('src/scenes/roomBaseRoll.js');
   assert.match(DC, /const _lootPlace = lootPlace\(\{ location: dfLocation, superTier: _superTier, /);
-  assert.match(piles, /const scale = place\.superTier\s*\n\s*\? \{ itemChanceScale: SUPER_LOOT_DROP_MULT \}\s*\n\s*: place\.elite\s*\n\s*\? \{ itemChanceScale: ELITE_LOOT_DROP_MULT \}\s*\n\s*: \{\};\s*\n\s*const items = generateItems\(place\.lootKey, \{ level, gender \}, rolls, scale\);/);
+  assert.match(piles, /const scale = place\.superTier\s*\n\s*\? \{ itemChanceScale: SUPER_LOOT_DROP_MULT \}\s*\n\s*: place\.elite\s*\n\s*\? \{ itemChanceScale: ELITE_LOOT_DROP_MULT \}\s*\n\s*: \{\};\s*\n\s*const itemChanceScale = \(scale\.itemChanceScale \?\? 1\) \* place\.richness;\s*\n\s*const items = richerGold\(generateItems\(/);
   assert.match(piles, /const quality = place\.superTier \? SUPER_LOOT_QUALITY_MULT : place\.elite \? ELITE_LOOT_QUALITY_MULT : 1;/);
 });

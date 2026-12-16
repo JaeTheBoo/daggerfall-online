@@ -35,9 +35,11 @@ import {
   standingEpochOf,
   instanceOf,
   instanceOfWord,
+  instancePlaceOf,
   isInstanceRoom,
   INSTANCE_DOOR_WORD,
 } from '../net/instanceRoom.js';
+import { rolledDayOf } from '../world/dungeon/dungeonDayRoll.js';
 import { roomKeyFor } from '../net/online.js';
 import { wdunHallOfRoom, seaRoomCell } from '../net/wire.js';
 import {
@@ -120,6 +122,7 @@ export const dungeonSite = (dfLocation) => {
     name: dfLocation?.name ? getLocalizedLocationName(mapId, dfLocation.name) : '',
     relaid: relaidOnline(dfLocation),
     shared: isSharedDungeon(mapId), // a castle or the fighters' hall: one room for everyone, never a standing instance
+    day: rolledDayOf(dfLocation), // a rerolled dungeon's day: each day's layout is a room of its own
   };
 };
 /** A building's site in the town `mapId`, from its building record (buildingDataForDoor's): `layout` its town's (the
@@ -133,8 +136,8 @@ export const buildingSite = (mapId, building, { layout = null, home = false } = 
   home: !!home,
   name: '',
 });
-/** The place's public room - the room an instance of it stands beside (net/instanceRoom.js): a dungeon whole, a building
- *  in its town's layout. Null for a place no room keys. */
+/** The place's public room - the room an instance of it stands beside (net/instanceRoom.js): a dungeon whole on its
+ *  day's layout, a building in its town's layout. Null for a place no room keys. */
 export const siteBase = (site) =>
   roomKeyFor({
     host: 'world',
@@ -142,6 +145,7 @@ export const siteBase = (site) =>
     mapId: site?.mapId ?? 0,
     buildingKey: site?.buildingKey ?? 0,
     layout: site?.layout ?? null,
+    day: site?.day ?? null,
   });
 /**
  * Does this place keep no instance? A home is its owner's room, and an isle's dungeon is the open sea's, whose instance
@@ -260,7 +264,7 @@ export function createInstanceDoor(deps) {
     const owners = await partyOwners();
     return partyRoomAt({
       members: deps.members?.() ?? [],
-      place: siteBase(site),
+      place: instancePlaceOf(siteBase(site)),
       ownerOf: (acct) => owners.get(acct) ?? null,
       leader: deps.leader?.() ?? null,
       mine: await myOwner(),

@@ -30,13 +30,18 @@ import { loadGameFiles, dungeonLevel, createLevelSource } from '../../game-serve
 import { madeDungeonOf, pastTheBayRoom } from '../../game-server/src/madeDungeons.js';
 import { lairAt, pageGround } from '../../game-server/src/pastTheBayLairs.js';
 import { tamrielReady } from '../../game-server/src/serverTamriel.js';
+import { rollLairDay, rolledDayOf, DEFAULT_DAY_ODDS } from '../../src/world/dungeon/dungeonDayRoll.js';
+import { seededRng } from '../../src/systems/wind/wind.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
 const REACH = Object.freeze({ bay: { GAME_SERVER_FOES: 'wss://gs.example.test' }, all: { GAME_SERVER_FOES: 'wss://gs.example.test', GS_REACH: 'all' } });
 let files = null;
 const game = () => (files ??= loadGameFiles(ARENA2));
-const keyOf = (loc, deps = { online: true }) => roomKeyFor({ mode: 'dungeon', mapId: loc.mapTableData.mapId, size: dungeonRoomSize(dungeonLocationFor(loc, deps)) });
+const keyOf = (loc, deps = { online: true }) =>
+  roomKeyFor({ mode: 'dungeon', mapId: loc.mapTableData.mapId, size: dungeonRoomSize(dungeonLocationFor(loc, deps)), day: rolledDayOf(loc) });
+/** A day the lairs' rolls are laid for in these tests. */
+const DAY = 20437;
 
 /**
  * The page's place host as its world host makes it at boot (scenes/world.js), step for step: the maps and WOODS.WLD
@@ -96,7 +101,7 @@ test('lairs: a lair\'s id is the lairs\' lane over its cell, every cell one, and
 test('lairs: the server\'s lair is the one its page\'s place host stands, cell for cell, and the server builds it', { skip, timeout: 300_000 }, async () => {
   // the world host composes its maps and heights in this order, before its places are made
   const W = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
-  const order = ['const mapDict = buildMapDict(maps);', 'dilateCoastalClimate(maps, 2);', 'smoothLocationNeighbourhood(mapDict, woods);', 'woods = groundWoods(woods);', 'groundMaps(maps);',
+  const order = ['const mapDict = buildMapDict(maps);', 'dilateWorldClimate(maps)', 'smoothLocationNeighbourhood(mapDict, woods);', 'woods = groundWoods(woods);', 'groundMaps(maps);',
     'woods = etherWoods(woods);', 'maps.getClimateIndex = etherClimateIndex(maps.getClimateIndex.bind(maps));', 'maps.getPoliticIndex = etherPoliticIndex(maps.getPoliticIndex.bind(maps), ETHER_REGION);',
     'const _lairCounts = _lairTemplates ? countryCounts(_lairTemplates, (x, y) => filedClimate(x, y, maps.getClimateIndex(x, y))) : null;'];
   const at = order.map((line) => W.indexOf(line));
@@ -138,4 +143,41 @@ test('lairs: the server\'s lair is the one its page\'s place host stands, cell f
     }
   }
   assert.ok(stood >= 40 && none > 0 && regions.size >= 4, `a sample across the provinces, some cells bare: ${stood}, ${none}, ${[...regions]}`);
+});
+
+test("lairs: a day's room is laid from the roll its page laid it from and keyed by its day; the server builds that lair from the roll it reads, and none without one", { skip, timeout: 300_000 }, async () => {
+  assert.equal(await tamrielReady(game()), true);
+  const { places: page } = pageLairHost();
+  const cells = [];
+  for (let py = -600; py < 1400 && cells.length < 8; py += 8 * 13) for (let px = -900; px < 3300 && cells.length < 8; px += 8 * 17) {
+    if (!inBay(px, py) && lairAt(game(), lairCellOf(px, py))) cells.push(lairCellOf(px, py));
+  }
+  assert.equal(cells.length, 8, 'lairs to lay');
+  const random = seededRng(11);
+  let laid = 0, moved = 0;
+  for (const [step, c] of cells.entries()) {
+    const site = lairSite(c), id = lairPlaceId(c), day = DAY + step;
+    const roll = rollLairDay(DEFAULT_DAY_ODDS, random);
+    const ours = lairAt(game(), c, { day, roll });
+    assert.deepEqual(ours, page.lairLocationOn(site.px, site.py, { day, roll }), `cell ${c}: the page's lair of the day`);
+    assert.deepEqual(madeDungeonOf(game(), id, { day, roll }), ours, 'by its id');
+    if (rolledDayOf(ours) === null) continue;   // a roll no template lays: the map id's own layout, keyed as ever
+    laid++;
+    const mapIdLair = lairAt(game(), c);
+    if (JSON.stringify(ours.dungeon.blocks) !== JSON.stringify(mapIdLair.dungeon.blocks) || ours.name !== mapIdLair.name) moved++;
+    const key = keyOf(ours);
+    assert.ok(key.endsWith(`.d${day}`), key);
+    assert.ok(gsRunsLayout(REACH.all, key), `${key} is the server's`);
+    const asks = [];
+    const dayRolls = { rollOf: async (askedId, askedDay) => (asks.push([askedId, askedDay]), askedId === id && askedDay === day ? roll : null) };
+    const level = await createLevelSource(ARENA2, undefined, { reach: 'all', loaded: game(), dayRolls })(key);
+    assert.equal(level?.roomKey, key, `${key} built`);
+    assert.deepEqual(level.location.dungeon.blocks, dungeonLocationFor(ours, { online: true }).dungeon.blocks, 'the day\'s plan');
+    assert.deepEqual(asks, [[id, day]], 'its roll read once');
+    assert.equal(await createLevelSource(ARENA2, undefined, { reach: 'all', loaded: game() })(key), null, 'no reader: no level');
+    const unread = { rollOf: async () => null };
+    assert.equal(await createLevelSource(ARENA2, undefined, { reach: 'all', loaded: game(), dayRolls: unread })(key), null, 'no roll kept: no level');
+    assert.equal((await createLevelSource(ARENA2, undefined, { reach: 'all', loaded: game(), dayRolls: unread })(keyOf(mapIdLair)))?.roomKey, keyOf(mapIdLair), 'the map id layout is built as ever');
+  }
+  assert.ok(laid >= 6 && moved >= 4, `the rolls lay their own lairs: ${laid} laid, ${moved} moved`);
 });

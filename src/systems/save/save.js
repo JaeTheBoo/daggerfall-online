@@ -1393,9 +1393,9 @@ export function clampMarkersAheadOf(entity, own) {
  *  @param {{group?:string}|null} site  host.dungeonStartSite()'s answer
  *  @param {string|null} locationKey  the save's `dungeon:<id>` */
 export function dungeonStartDoorFor(doors, site, locationKey = null) {
-  const id = /^dungeon:(\d+)$/.exec(String(locationKey ?? ''))?.[1] ?? null;
+  const id = dungeonIdOfKey(locationKey);
   const list = doors ?? [];
-  const own = id != null ? list.find((e) => String(e?.dfLocation?.dungeon?.recordElement?.header?.locationId ?? '') === id) : null;
+  const own = id != null ? list.find((e) => String(e?.dfLocation?.dungeon?.recordElement?.header?.locationId ?? '') === String(id)) : null;
   if (own) return own;
   const here = site?.group != null ? list.find((e) => e?.group === site.group) : null;
   // AUDIT SD II (L1 F8): and NEVER a neighbour's - a pixel with no dungeon of its own enters nothing (DFU's
@@ -1405,6 +1405,17 @@ export function dungeonStartDoorFor(doors, site, locationKey = null) {
   return here ?? site ?? null;
 }
 
+/**
+ * The dungeon's id a dungeon host's location key names (`dungeon:<recordElement.header.locationId>`), or null for any
+ * other key.
+ * @param {unknown} locationKey
+ * @returns {?number}
+ */
+export function dungeonIdOfKey(locationKey) {
+  const match = /^dungeon:(\d+)$/.exec(String(locationKey ?? ''));
+  return match ? Number(match[1]) : null;
+}
+
 /** MAC6 #1: the dungeon a save was taken in, found by its id across
  *  the world's locations - for an envelope from before `dungeon`
  *  carried the pixel. `locationKey` is the dungeon host's
@@ -1412,9 +1423,8 @@ export function dungeonStartDoorFor(doors, site, locationKey = null) {
  *  iterable of MapsFile locations; `toPixel(mapTableData)` is the
  *  host's longitude/latitude-to-pixel. Null for anything else. */
 export function dungeonPixelFor(locationKey, locations, toPixel) {
-  const m = /^dungeon:(\d+)$/.exec(String(locationKey ?? ''));
-  if (!m) return null;
-  const id = Number(m[1]);
+  const id = dungeonIdOfKey(locationKey);
+  if (id === null) return null;
   for (const loc of locations ?? []) {
     if (!loc?.hasDungeon || loc.dungeon?.recordElement?.header?.locationId !== id || !loc.mapTableData) continue;
     const p = toPixel(loc.mapTableData);

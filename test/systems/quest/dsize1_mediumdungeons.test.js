@@ -115,6 +115,9 @@ test('DSIZE1: the size a dungeon is built at - the guards, the quest\'s frozen s
   assert.equal(onlineDungeonSize(big), 'medium', 'map 777\'s draw (test/systems/sdonline.test.js holds the law)');
   assert.equal(dungeonSizeFor(loc(20, PRIVATEERS_HOLD), { setting: true, medium: true }), 'full', 'main story never shrinks');
   assert.equal(dungeonSizeFor({ hasDungeon: false }, { setting: true }), 'full');
+  const laid = (roll) => ({ ...big, country: { dungeon: true, dayRoll: { day: 20_800, roll } } });
+  assert.equal(dungeonSizeFor(laid({ size: 'small' }), { setting: true, medium: true, online: true }), 'full', 'a lair laid from its day\'s roll has its size already');
+  assert.equal(dungeonSizeFor(laid(null), { setting: false, medium: false, online: true }), onlineDungeonSize(big), 'no roll: the world\'s size');
   const machine = (state) => ({
     getSiteLinks: (type, mapId) => (type === SITE_TYPES.Dungeon && mapId === 777 ? [{ questUID: 5 }] : []),
     getQuest: () => ({ smallerDungeonsState: state }),

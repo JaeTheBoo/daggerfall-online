@@ -18,7 +18,9 @@ import { worldAabb } from '../../src/player/activate.js';
 import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
 import { roomKeyFor } from '../../src/net/online.js';
 import { isCellRoom } from '../../src/net/wire.js';
-import { instanceOf } from '../../src/net/instanceRoom.js';
+import { instanceOf, dungeonRoomDayOf } from '../../src/net/instanceRoom.js';
+import { rolledDayOf } from '../../src/world/dungeon/dungeonDayRoll.js';
+import { ownSpawnEntryOf, OWN_ROLL_DAY } from '../../src/world/dungeon/spawnOfDay.js';
 import { gsReaches } from '../../src/net/gsReach.js';
 import { trs, multiply } from '../../src/world/mat4.js';
 import { Collider } from '../../src/player/collider.js';
@@ -36,8 +38,8 @@ import { abyssWaterLevel, boundsTopY } from '../../src/world/oceanHoles.js';
 /** A block's water level that means no water. */
 const DRY = 10000;
 const DUNGEON_KEY = /^dungeon:m(\d+)/;
-/** A room key's curated block tag (src/net/online.js roomKeyFor). */
-const CURATED_TAG = /\.c\d+$/;
+/** A room key's curated block tag (src/net/online.js roomKeyFor), a rerolled dungeon's day tag the one after it. */
+const CURATED_TAG = /\.c\d+(?=(?:\.d\d+)?$)/;
 
 /**
  * A cell of open country or a town's streets: a room the server has no walls for. Its level is open ground with no
@@ -121,14 +123,15 @@ export const boxLockOf = (p, bi, mapId) => (p.action ? 0 : searchLockValue(searc
  * layout is built at any reach, as its public room is; the dungeon whole where `reach` holds `dungeons`. So is the whole
  * public room of a dungeon the world draws smaller: a quest's dungeon where no instance can be had.
  * A dungeon the port made on an id of its own is built as its page builds it (madeDungeons.js), an abyss flooded (drownAbyss).
+ * A rerolled dungeon's day room is laid from `dayRoll`, the roll its page laid it from (dayRollReads.js); its key names the day.
  */
-export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch), { reach = 'bay' } = {}) {
+export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch), { reach = 'bay', dayRoll = null } = {}) {
   const match = DUNGEON_KEY.exec(roomKey);
   if (!match) return null;
   const instance = instanceOf(roomKey);
-  const location = bayLocationOf(files.maps, Number(match[1])) ?? madeDungeonOf(files, Number(match[1]));
+  const location = bayLocationOf(files.maps, Number(match[1])) ?? madeDungeonOf(files, Number(match[1]), dayRoll);
   if (!location?.hasDungeon) return null;
-  const keyOf = (sized) => roomKeyFor({ mode: 'dungeon', mapId: location.abyss?.id ?? location.mapTableData.mapId, size: dungeonRoomSize(sized) });
+  const keyOf = (sized) => roomKeyFor({ mode: 'dungeon', mapId: location.abyss?.id ?? location.mapTableData.mapId, size: dungeonRoomSize(sized), day: rolledDayOf(sized) });
   const want = instance?.base ?? roomKey;
   let built = dungeonLocationFor(location, { online: true });
   // a curated block is a game-made dungeon's drawn build's alone: its room without the block's tag is the whole
@@ -211,12 +214,29 @@ export function drownAbyss(built, dungeon, top) {
 }
 
 /**
+ * The level of a dungeon room the port made past the Bay, the continent installed: a day's room laid from that day's
+ * roll, once `dayRolls` reads it, and null with no reader or no roll kept; a spawn's room on its own roll, which is
+ * worked out here; any other room as dungeonLevel builds it.
+ * @param {any} files @param {string} roomKey @param {(id: number) => any} getModel
+ * @param {{ reach: string, dayRolls: ?{ rollOf: (id: number, day: number) => Promise<object | null> } }} options
+ */
+function pastTheBayLevel(files, roomKey, getModel, { reach, dayRolls }) {
+  const day = dungeonRoomDayOf(roomKey);
+  if (day === null) return dungeonLevel(files, roomKey, getModel, { reach });
+  const id = Number(DUNGEON_KEY.exec(roomKey)?.[1]);
+  const own = day === OWN_ROLL_DAY ? ownSpawnEntryOf(id) : null;
+  if (own) return dungeonLevel(files, roomKey, getModel, { reach, dayRoll: own });
+  if (!dayRolls) return null;
+  return dayRolls.rollOf(id, day).then((roll) => (roll ? dungeonLevel(files, roomKey, getModel, { reach, dayRoll: { day, roll } }) : null));
+}
+
+/**
  * Where a server's rooms get their levels: built from the game files at `arena2` when it is set
  * and the room is one it can build, and otherwise read from the place files in `places`. A build
  * that throws is logged and falls back to the place file, so one bad room never stops a thread.
  */
-export function levelSourceFor({ arena2 = null, places = null, log = console.log, reach = 'bay' } = {}) {
-  const levelOf = arena2 ? createLevelSource(arena2, undefined, { reach }) : () => null;
+export function levelSourceFor({ arena2 = null, places = null, log = console.log, reach = 'bay', dayRolls = null } = {}) {
+  const levelOf = arena2 ? createLevelSource(arena2, undefined, { reach, dayRolls }) : () => null;
   const dir = places || PLACES_DIR;
   const source = (/** @type {string} */ key) =>
     Promise.resolve()
@@ -241,9 +261,10 @@ export function levelSourceFor({ arena2 = null, places = null, log = console.log
 /**
  * Builds levels for the rooms a server is asked for, the game's files read on the first: a dungeon
  * at once, a building as a promise. `root` is the repository, whose vendor folder holds the town packs. `reach` is
- * how far the server's rooms go (src/net/gsReach.js).
+ * how far the server's rooms go (src/net/gsReach.js). `dayRolls` reads the roll a rerolled dungeon's day room is laid
+ * from (dayRollReads.js); with none, no day's room is built.
  */
-export function createLevelSource(arena2, root = new URL('../../', import.meta.url), { reach = 'bay', loaded = null } = {}) {
+export function createLevelSource(arena2, root = new URL('../../', import.meta.url), { reach = 'bay', loaded = null, dayRolls = null } = {}) {
   let files = loaded;
   let getModel = null;
   const levelOf = (/** @type {string} */ roomKey) => {
@@ -259,7 +280,7 @@ export function createLevelSource(arena2, root = new URL('../../', import.meta.u
     if (!dungeon) return interiorLevel(files, roomKey, root, undefined, foes);
     getModel ??= modelReader(files.arch);
     // a dungeon the port made past the Bay is dressed off the continent, which this thread installs first
-    if (pastTheBayRoom(roomKey)) return tamrielReady(files).then(() => dungeonLevel(files, roomKey, getModel, { reach }));
+    if (pastTheBayRoom(roomKey)) return tamrielReady(files).then(() => pastTheBayLevel(files, roomKey, getModel, { reach, dayRolls }));
     return dungeonLevel(files, roomKey, getModel, { reach });
   };
   /**

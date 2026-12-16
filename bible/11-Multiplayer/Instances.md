@@ -11,8 +11,9 @@ the door.
 **The room** (`src/net/instanceRoom.js`). An instance key is `<public room>.i<owner>.<epoch>`. The public room is a
 dungeon at a layout or a building (`interior:m<id>.<key>`); `instanceRoomOf` refuses anything else. A dungeon's room
 carries its layout's tags, as its public room does: `dungeon:m<id>` whole, `.m` or `.s` for a smaller size, `.c<n>` for
-a curated block. So two layouts of one place are never one room. `instancePlaceOf` strips the tags back to the place,
-and `dungeonBaseWhole` says whether a key is the dungeon whole. The owner is 16 hex of SHA-256 over the account
+a curated block, then `.d<day>` for a rerolled dungeon's day (`03-World/Dungeon-Day-Rolls.md`). So two layouts of one
+place are never one room. `instancePlaceOf` strips the tags back to the place, and `dungeonBaseWhole` says whether a
+key is the dungeon whole: a day is no layout tag. The owner is 16 hex of SHA-256 over the account
 (`instanceOwnerOf`) or a guild (`instanceGuildOwnerOf`). The epoch is 8 hex:
 
 - the standing epoch, a digest of the owner (`standingEpochOf`): one room an owner, a place and a layout. A party

@@ -37,9 +37,10 @@ const LAIR_MAP_ID = ((0x340 << 20) | 0x80000 | 12345) >>> 0;
 const FLAT = (record, x, y, z) => ({ type: 3, position: record, xPos: x, yPos: y, zPos: z, resources: { flatResource: { textureArchive: 199, textureRecord: record } } });
 const LAIR_BLOCK = { position: 0, rdbBlock: { objectRootList: [{ rdbObjects: [FLAT(ITEM, 800, -40, 1200), FLAT(SPAWN, 200, -40, 300)] }] } };
 
-function pastBay() {
+function pastBay({ dayRoll = null } = {}) {
   loadTables();
   const lair = dungeon({ name: 'The Haunt of Baringon', locationIndex: 99, mapId: LAIR_MAP_ID, dungeonType: 8, block: 'N0000099.RDB', regionIndex: 64, regionName: 'Skyrim' });
+  if (dayRoll) lair.country = { dungeon: true, dayRoll };   // online, the day's roll the lair was laid from
   const ll = mapPixelToLongitudeLatitude(LAIR_PX.x, LAIR_PX.y);
   lair.mapTableData = { ...lair.mapTableData, longitude: ll.x, latitude: ll.y };
   const city = town({ name: 'Daggerfall', locationIndex: 0, mapId: 1291010263, grid: ['CITY.RMB'] });
@@ -93,6 +94,22 @@ test('START3 a province\'s start, played: its dungeon\'s site carries the pixel 
   lair.siteDetails = null;
   lair.restoreSaveData(saved);
   assert.deepEqual(lair.siteDetails.worldPixel, LAIR_PX, 'kept by the save');
+  assert.equal('dayRoll' in lair.siteDetails, false, 'offline: no day roll');
+});
+
+test('a dungeon site past the Bay keeps the day roll its dungeon was laid from, through the save, so its markers keep their blocks after the day turns', () => {
+  const dayRoll = Object.freeze({ day: 20_800, roll: Object.freeze({ kind: 1, dungeonType: 8, size: 'medium', richness: 'normal', layoutSeed: 4_321, nameSeed: 99 }) });
+  const p = pastBay({ dayRoll });
+  const q = p.m.startQuestByName(STARTS[1].quest);
+  assert.ok(q);
+  p.tick(2);
+  const lair = q.getPlace({ name: 'lair' });
+  assert.deepEqual(lair.siteDetails.dayRoll, dayRoll);
+  assert.equal('dayRoll' in q.getPlace({ name: 'daggerfall' }).siteDetails, false, 'a Bay site: none');
+  const saved = JSON.parse(JSON.stringify(lair.getSaveData()));
+  lair.siteDetails = null;
+  lair.restoreSaveData(saved);
+  assert.deepEqual(lair.siteDetails.dayRoll, dayRoll, 'kept by the save');
 });
 
 test('START3 the one "on my map" law: a site past the Bay is on the player\'s map exactly where the map they open shows the land past the Bay - the held sheet, its continent on - and never asks MAPS.BSA; a Bay site asks it as before (mutants: the site unread; the classic map answering yes; the continent\'s switch unread)', () => {

@@ -1,0 +1,868 @@
+[
+  {
+    "name": "dungeondays-release-asks-again",
+    "file": "src/net/dungeonDayBook.js",
+    "old": "      if (!held.has(id) && !today.has(id) && !asking.has(id)) {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-one-save-held",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    if (saved && saved.id !== id) book.release(saved.id, SAVED);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-inside-let-go",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    else if (entered && (entered.wasIn || nowMs() - entered.at > SAVED_ROLL_HOLD_MS)) letGoOfEntered();",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-door-laid-again",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "      if (laid && laid !== hit.dfLocation && laid.mapTableData?.mapId === id) hit.dfLocation = laid;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-quest-bay-skipped",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    if (!isRerollingId(link.mapId)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-moved-roll-relaid",
+    "file": "src/scenes/tamrielPlacesHost.js",
+    "old": "\n      && isLaidOn(had, at.dayRoll);",
+    "new": ";",
+    "tests": [
+      "test/tesa8_lairs.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-unlaid-roll-is-layout",
+    "file": "src/scenes/tamrielPlacesHost.js",
+    "old": "dayRoll = inForce && { day: inForce.day, roll: null };",
+    "new": "dayRoll = inForce;",
+    "tests": [
+      "test/tesa8_lairs.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-laid-name-seed",
+    "file": "src/scenes/tamrielPlacesHost.js",
+    "old": "lairName(laid.pick.type, laid.dungeonType, bank, inForce.roll.nameSeed)",
+    "new": "lairName(laid.pick.type, laid.dungeonType, bank, lairNameSeed(c))",
+    "tests": [
+      "test/tesa8_lairs.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-rolled-size-kept",
+    "file": "src/world/smallerDungeons.js",
+    "old": "  if (dayRollOf(dfLocation)?.roll) return 'full';\n",
+    "new": "",
+    "tests": [
+      "test/systems/quest/dsize1_mediumdungeons.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-site-keeps-roll",
+    "file": "src/systems/quest/place.js",
+    "old": "return { ...(p ? { worldPixel: p } : {}), ...(dayRoll ? { dayRoll } : {}) };",
+    "new": "return { ...(p ? { worldPixel: p } : {}) };",
+    "tests": [
+      "test/systems/starts/start3_pastbay_marks.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-save-keeps-roll",
+    "file": "src/scenes/worldModes.js",
+    "old": "...(dayRollOf(dfLocation) ? { dayRoll: dayRollOf(dfLocation) } : {})",
+    "new": "...({})",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-load-holds-save",
+    "file": "src/scenes/world.js",
+    "old": "          dungeonDays?.holdSaved(extras.dungeon);",
+    "new": "          void 0;",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-public-day-dropped",
+    "file": "src/net/online.js",
+    "old": "`dungeon:${loc}${dungeonRoomTag(size)}${id > 0 ? dungeonDayTag(day) : ''}`",
+    "new": "`dungeon:${loc}${dungeonRoomTag(size)}`",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-instance-day-dropped",
+    "file": "src/net/online.js",
+    "old": "(id > 0 ? `dungeon:m${id}${dungeonRoomTag(size)}${dungeonDayTag(day)}` : null)",
+    "new": "(id > 0 ? `dungeon:m${id}${dungeonRoomTag(size)}` : null)",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-relay-refuses-day",
+    "file": "src/net/instanceRoom.js",
+    "old": "(?:\\\\.c[1-9]\\\\d{0,2})?(?:\\\\.d[1-9]\\\\d{0,5})?';",
+    "new": "(?:\\\\.c[1-9]\\\\d{0,2})?';",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-day-unread",
+    "file": "src/net/instanceRoom.js",
+    "old": "  return match?.[3] ? Number(match[3]) : null;",
+    "new": "  return null;",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-any-dungeon-has-days",
+    "file": "server/src/gsDungeons.js",
+    "old": "  if (match[4]) return isRerollingId(Number(match[1]));",
+    "new": "  if (match[4]) return true;",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-whole-day-any-dungeon",
+    "file": "server/src/gsDungeons.js",
+    "old": "(!match[2] || isRerollingId(Number(match[1])))",
+    "new": "(true)",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-unlaid-day-keyed",
+    "file": "src/world/dungeon/dungeonDayRoll.js",
+    "old": "  return held?.roll && Number.isSafeInteger(held.day)",
+    "new": "  return held && Number.isSafeInteger(held.day)",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-held-map-shared",
+    "file": "src/systems/automap/automap.js",
+    "old": "${rolledDayOf(loc) === null ? '' : `@${rolledDayOf(loc)}`}",
+    "new": "${''}",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-site-dayless",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "    day: rolledDayOf(dfLocation),",
+    "new": "    day: null,",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-ping-dayless",
+    "file": "src/systems/party/partyPing.js",
+    "old": "${Number.isSafeInteger(id.day) ? `.d${id.day}` : ''}",
+    "new": "${''}",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayrooms-remains-any-day",
+    "file": "src/systems/instancePlaces.js",
+    "old": " &&\n      rolledDayOf(r.place.dungeon) === (site.day ?? null),",
+    "new": ",",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-law-any-dungeon",
+    "file": "src/net/gsDayRollLaw.js",
+    "old": "typeof ask?.id === 'number' && isRerollingId(ask.id) &&",
+    "new": "typeof ask?.id === 'number' && ask.id > 0 &&",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-door-reads-today-only",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "  const drawn = await drawnDay(ctx, opened.day);",
+    "new": "  const drawn = await drawnDay(ctx, dungeonDayOf(ctx.nowS * 1000));",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-door-draws-a-day",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "  const drawn = await drawnDay(ctx, opened.day);",
+    "new": "  const drawn = await drawDay({ ...ctx, rand: (bytes) => crypto.getRandomValues(bytes) }, opened.day);",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-one-roll-for-every-dungeon",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "encoder.encode(`dungeon:${id}`)",
+    "new": "encoder.encode('dungeon:')",
+    "tests": [
+      "test/server/dungeondays.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-second-ask-draws-the-day-again",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "INSERT OR IGNORE INTO dungeon_days",
+    "new": "INSERT OR REPLACE INTO dungeon_days",
+    "tests": [
+      "test/server/dungeondays.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-day-drawn-by-the-odds-of-now",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "  const odds = row ? oddsOfText(row.odds) : null;",
+    "new": "  const odds = row ? await dungeonOdds(ctx.db) : null;",
+    "tests": [
+      "test/server/dungeondays.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-asks-unbounded",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "DUNGEON_DAY_ASKS_MAX, DUNGEON_DAY_ASKS_WINDOW_S))",
+    "new": "Infinity, DUNGEON_DAY_ASKS_WINDOW_S))",
+    "tests": [
+      "test/server/dungeondays.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-secret-left-empty",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "  ctx.rand(bytes);\n",
+    "new": "",
+    "tests": [
+      "test/server/dungeondays.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-reader-keeps-none",
+    "file": "game-server/src/dayRollReads.js",
+    "old": "    kept.set(rollKey, roll);\n",
+    "new": "",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-reader-asks-twice",
+    "file": "game-server/src/dayRollReads.js",
+    "old": "      if (!asking.has(rollKey)) {",
+    "new": "      if (true) {",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-reader-unbounded",
+    "file": "game-server/src/dayRollReads.js",
+    "old": "    while (kept.size > keptMax) kept.delete",
+    "new": "    while (false) kept.delete",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-reader-says-every-fail",
+    "file": "game-server/src/dayRollReads.js",
+    "old": "    if (nowMs() - saidAt < FAIL_SAID_MS) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "daylairs-server-ignores-roll",
+    "file": "game-server/src/pastTheBayLairs.js",
+    "old": "  return dayRoll ? places.lairLocationOn(px, py, dayRoll) : places.lairLocationAt(px, py);",
+    "new": "  return places.lairLocationAt(px, py);",
+    "tests": [
+      "test/server/gameserver_lairs.test.js"
+    ]
+  },
+  {
+    "name": "daylairs-level-ignores-roll",
+    "file": "game-server/src/levels.js",
+    "old": "(roll ? dungeonLevel(files, roomKey, getModel, { reach, dayRoll: { day, roll } }) : null)",
+    "new": "(roll ? dungeonLevel(files, roomKey, getModel, { reach }) : null)",
+    "tests": [
+      "test/server/gameserver_lairs.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-template-off-the-hash",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "  const template = roll ? spawnTemplateOfRoll(templates, roll) : pickTemplate(templates, salt, px, py);",
+    "new": "  const template = pickTemplate(templates, salt, px, py);",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-elite-off-the-hash",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "    elite: roll ? roll.elite : isEliteSpawn(salt, px, py),\n",
+    "new": "    elite: isEliteSpawn(salt, px, py),\n",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-roll-unkept",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "  return { ...clone, dungeon: { ...clone.dungeon, ...(header ? { header } : {}), blocks }, dayRoll };",
+    "new": "  return { ...clone, dungeon: { ...clone.dungeon, ...(header ? { header } : {}), blocks } };",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-spawn-roll-unread",
+    "file": "src/world/dungeon/dungeonDayRoll.js",
+    "old": "location?.country?.dayRoll ?? location?.dayRoll ?? null;",
+    "new": "location?.country?.dayRoll ?? null;",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-shrunk-again",
+    "file": "src/world/smallerDungeons.js",
+    "old": "  if (dayRollOf(dfLocation)?.roll) return 'full';",
+    "new": "  if (dfLocation.country?.dayRoll?.roll) return 'full';",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-page-reads-no-roll",
+    "file": "src/scenes/spawnGroundHost.js",
+    "old": "    const dayRoll = onTheBay(px, py) ? null : (dungeonDayBook?.inForce(spawnedMapId(_spawnSalt, px, py)) ?? null);",
+    "new": "    const dayRoll = null;",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-bay-rerolls",
+    "file": "src/scenes/spawnGroundHost.js",
+    "old": "    const dayRoll = onTheBay(px, py) ? null : (dungeonDayBook?.inForce(spawnedMapId(_spawnSalt, px, py)) ?? null);",
+    "new": "    const dayRoll = dungeonDayBook?.inForce(spawnedMapId(_spawnSalt, px, py)) ?? null;",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-stood-never-relaid",
+    "file": "src/scenes/spawnStandHost.js",
+    "old": "? loc : spawnedDungeonAt(px, py);",
+    "new": "? loc : loc;",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-sea-asked",
+    "file": "src/scenes/spawnGroundHost.js",
+    "old": "        if (spawnGroundPlace.mayStandAt(x, y)) ids.push(spawnedMapId(_spawnSalt, x, y));",
+    "new": "        ids.push(spawnedMapId(_spawnSalt, x, y));",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-bay-asked",
+    "file": "src/scenes/spawnGroundHost.js",
+    "old": "        if (onTheBay(x, y) || !inWorldGrid(x, y) || !spawnsDungeon(_spawnSalt, x, y)) continue;",
+    "new": "        if (!inWorldGrid(x, y) || !spawnsDungeon(_spawnSalt, x, y)) continue;",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-unasked",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    book.want([...lairIdsNear(pixel.x, pixel.y, DAY_ROLLS_REACH), ...spawns]);",
+    "new": "    book.want(lairIdsNear(pixel.x, pixel.y, DAY_ROLLS_REACH));",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-door-unwaited",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "  return isSpawnWorldId(id) ? worldLanePixel(id) : null;",
+    "new": "  return null;",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-door-any-place",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "      if (laid && laid !== hit.dfLocation && laid.mapTableData?.mapId === id) hit.dfLocation = laid;",
+    "new": "      if (laid && laid !== hit.dfLocation) hit.dfLocation = laid;",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-server-ignores-roll",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "worldSpawnAt(files.maps, world[0], world[1], dayRoll)",
+    "new": "worldSpawnAt(files.maps, world[0], world[1])",
+    "tests": [
+      "test/server/gameserver_spawndays.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-server-clone-ignores-roll",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "{ salt: WORLD_SALT, px, py, where, dayRoll });",
+    "new": "{ salt: WORLD_SALT, px, py, where });",
+    "tests": [
+      "test/server/gameserver_spawndays.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-held-map-shared",
+    "file": "src/systems/automap/automap.js",
+    "old": "` : ''}${rolledDayOf(loc) === null ? '' : `@${rolledDayOf(loc)}`}`);",
+    "new": "` : ''}${loc?.country && rolledDayOf(loc) !== null ? `@${rolledDayOf(loc)}` : ''}`);",
+    "tests": [
+      "test/net/dayrooms.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-plan-unlaid",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "  const blocks = planOfDayRoll(template, roll, spawnPools(templates)) ?? clone.dungeon.blocks;",
+    "new": "  const blocks = clone.dungeon.blocks;",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-own-blocks-alone",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "planOfDayRoll(template, roll, spawnPools(templates))",
+    "new": "planOfDayRoll(template, roll, lairPools(new Map([[0, [template]]])))",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-no-pool-no-blocks",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "spawnPools(templates)) ?? clone.dungeon.blocks;",
+    "new": "spawnPools(templates));",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayspawns-header-miscounts",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "{ ...clone.dungeon.header, blockCount: blocks.length }",
+    "new": "{ ...clone.dungeon.header }",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "dayhuge-laid-as-full",
+    "file": "src/world/tamrielDungeons.js",
+    "old": "  if (size === HUGE_DAY_SIZE && template",
+    "new": "  if (size === 'vast' && template",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayhuge-cemetery-grown",
+    "file": "src/world/tamrielDungeons.js",
+    "old": " && template.mapTableData?.dungeonType !== DUNGEON_TYPES.Cemetery) {",
+    "new": ") {",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayhuge-one-count",
+    "file": "src/world/tamrielDungeons.js",
+    "old": "    return least + (hash32(DAY_HUGE_SALT, layoutSeed) % (most - least + 1));",
+    "new": "    return least;",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayhuge-one-too-many",
+    "file": "src/world/tamrielDungeons.js",
+    "old": "% (most - least + 1));",
+    "new": "% (most - least + 2));",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayhuge-common",
+    "file": "src/world/dungeon/dungeonDayRoll.js",
+    "old": "const ONLINE_SIZE_WEIGHT = 6;",
+    "new": "const ONLINE_SIZE_WEIGHT = 1;",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayhuge-sign-says-large",
+    "file": "src/world/dungeon/dungeonLabel.js",
+    "old": "  return dayRollOf(built)?.roll?.size === HUGE_DAY_SIZE ? 'huge' : 'large';",
+    "new": "  return 'large';",
+    "tests": [
+      "test/world/tier1_dungeontiers.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-unchecked-lair",
+    "file": "src/world/dungeon/dungeonDayRoll.js",
+    "old": "    DAY_ROLL_SIZES.includes(value.size) &&\n    DAY_RICHNESS.includes(value.richness) &&\n    isSeed(value.layoutSeed) &&\n",
+    "new": "    DAY_ROLL_SIZES.includes(value.size) &&\n    isSeed(value.layoutSeed) &&\n",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-unchecked-spawn",
+    "file": "src/world/dungeon/dungeonDayRoll.js",
+    "old": "    DAY_ROLL_SIZES.includes(value.size) &&\n    DAY_RICHNESS.includes(value.richness) &&\n    isSeed(value.layoutSeed)\n",
+    "new": "    DAY_ROLL_SIZES.includes(value.size) &&\n    isSeed(value.layoutSeed)\n",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-odds-unchecked",
+    "file": "src/world/dungeon/dungeonDayRoll.js",
+    "old": "  if (!kinds || !sizes || !richness || !isShare) return null;",
+    "new": "  if (!kinds || !sizes || !isShare) return null;",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-more-rich-than-poor",
+    "file": "src/world/dungeon/dungeonDayRoll.js",
+    "old": "  richness: Object.freeze({ poor: 1, normal: 2, rich: 1 }),",
+    "new": "  richness: Object.freeze({ poor: 1, normal: 2, rich: 2 }),",
+    "tests": [
+      "test/world/dungeonDayRoll.test.js",
+      "test/world/dungeonrichness.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-unread",
+    "file": "src/world/dungeon/dungeonRichness.js",
+    "old": "(dayRollOf(location)?.roll?.richness)] ?? 1;",
+    "new": "('normal')] ?? 1;",
+    "tests": [
+      "test/world/dungeonrichness.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-pile-unmoved",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "(scale.itemChanceScale ?? 1) * place.richness;",
+    "new": "scale.itemChanceScale ?? 1;",
+    "tests": [
+      "test/world/dungeonrichness.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-elite-share-lost",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "(scale.itemChanceScale ?? 1) * place.richness;",
+    "new": "place.richness;",
+    "tests": [
+      "test/systems/sd4a_super.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-gold-unmoved",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "richerGold(generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale }), place.richness);",
+    "new": "generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale });",
+    "tests": [
+      "test/world/dungeonrichness.test.js"
+    ]
+  },
+  {
+    "name": "dayrich-gold-to-nothing",
+    "file": "src/world/dungeon/dungeonRichness.js",
+    "old": "Math.max(1, Math.round(",
+    "new": "Math.max(0, Math.round(",
+    "tests": [
+      "test/world/dungeonrichness.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-quest-no-roll-unheld",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "      dayRoll: place.siteDetails.dayRoll ?? null,\n    });",
+    "new": "      dayRoll: place.siteDetails.dayRoll ?? null,\n    });\n    if (!place.siteDetails.dayRoll) holds.pop();",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-remains-unheld",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "const kept = [...questDayRolls(questMachine()), ...remainsDayRolls(remains())];",
+    "new": "const kept = questDayRolls(questMachine());",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-remains-bay-skipped",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    if (isRerollingId(mapId))\n      holds.push({ holder: `remains:",
+    "new": "    if (mapId !== null)\n      holds.push({ holder: `remains:",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-remains-old-row",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "const mapId = dungeonIdOfKey(place.dungeon.key) ?? place.mapId;",
+    "new": "const mapId = dungeonIdOfKey(place.dungeon.key);",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-recall-over-the-entered",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    if (dungeonIdOfKey(insideKey()) !== entered?.id) letGoOfEntered();\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js",
+      "test/scenes/recallday.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-anchor-no-roll",
+    "file": "src/systems/teleportAnchor.js",
+    "old": "            ...(dungeon.dayRoll ? { dayRoll: dungeon.dayRoll } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/scenes/recallday.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-anchor-any-day",
+    "file": "src/systems/teleportAnchor.js",
+    "old": "    if (!standsInAnchorsLayout(anchor, here.dungeonDay)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/recallday.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-recall-unheld",
+    "file": "src/scenes/world.js",
+    "old": "      if (plan.arrive === 'dungeon') dungeonDays?.holdAnchor(a);",
+    "new": "      if (false) dungeonDays?.holdAnchor(a);",
+    "tests": [
+      "test/scenes/recallday.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-recall-spot-elsewhere",
+    "file": "src/scenes/world.js",
+    "old": "          if (standsInAnchorsLayout(a, rolledDayOf(modes?.dungeonLocation))) modes?.setPlayerLocalPosition(anchorLanding(a));",
+    "new": "          modes?.setPlayerLocalPosition(anchorLanding(a));",
+    "tests": [
+      "test/scenes/recallday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-names-kept",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "  const named = roll ? { ...template,",
+    "new": "  const named = false ? { ...template,",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-name-not-by-roll",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "hash32(SPAWN_DAY_NAME_SALT, roll.layoutSeed)",
+    "new": "hash32(SPAWN_DAY_NAME_SALT, 1)",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-name-kind-unread",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "  return lairName(locationType, dungeonType, bank,",
+    "new": "  return lairName(0, dungeonType, bank,",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-elite-lost",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "    elite: isEliteSpawn(WORLD_SALT, px, py),\n    size:",
+    "new": "    elite: false,\n    size:",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-size-full",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "    size: String(onlineSizeOfId(id)),",
+    "new": "    size: 'full',",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-rich",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "    richness: 'normal',",
+    "new": "    richness: 'rich',",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-one-layout",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "    layoutSeed: hash32(SPAWN_OWN_LAYOUT_SALT, px, py),",
+    "new": "    layoutSeed: SPAWN_OWN_LAYOUT_SALT,",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-any-dungeon",
+    "file": "src/world/dungeon/spawnOfDay.js",
+    "old": "  if (!isSpawnWorldId(id)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/world/spawnofday.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-book-without",
+    "file": "src/net/dungeonDayBook.js",
+    "old": "      return entryOf(id) ?? ownEntryOf(id) ?? (isRerollingId(id)",
+    "new": "      return entryOf(id) ?? (isRerollingId(id)",
+    "tests": [
+      "test/net/dungeondaybook.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-book-made-anew",
+    "file": "src/net/dungeonDayBook.js",
+    "old": "    if (made) own.set(id, made);\n",
+    "new": "",
+    "tests": [
+      "test/net/dungeondaybook.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-book-over-held-null",
+    "file": "src/net/dungeonDayBook.js",
+    "old": "(entryOf(id) ?? ownEntryOf(id))?.roll ?? null;",
+    "new": "entryOf(id)?.roll ?? ownEntryOf(id)?.roll ?? null;",
+    "tests": [
+      "test/net/dungeondaybook.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-server-asks",
+    "file": "game-server/src/levels.js",
+    "old": "  const own = day === OWN_ROLL_DAY ? ownSpawnEntryOf(id) : null;",
+    "new": "  const own = null;",
+    "tests": [
+      "test/server/gameserver_spawndays.test.js"
+    ]
+  },
+  {
+    "name": "ownroll-server-every-day",
+    "file": "game-server/src/levels.js",
+    "old": "  const own = day === OWN_ROLL_DAY ? ownSpawnEntryOf(id) : null;",
+    "new": "  const own = ownSpawnEntryOf(id);",
+    "tests": [
+      "test/server/gameserver_spawndays.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-let-go-while-building",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    else if (entered && (entered.wasIn || nowMs() - entered.at > SAVED_ROLL_HOLD_MS)) letGoOfEntered();",
+    "new": "    else if (entered) letGoOfEntered();",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-never-in-held",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "(entered.wasIn || nowMs() - entered.at > SAVED_ROLL_HOLD_MS)",
+    "new": "entered.wasIn",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  }
+]

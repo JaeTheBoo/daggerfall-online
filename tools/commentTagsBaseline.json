@@ -1880,7 +1880,7 @@
  "src/systems/quest/parseUtils.js": 4,
  "src/systems/quest/parser.js": 3,
  "src/systems/quest/person.js": 36,
- "src/systems/quest/place.js": 117,
+ "src/systems/quest/place.js": 116,
  "src/systems/quest/quest.js": 47,
  "src/systems/quest/questActionsExtension.js": 6,
  "src/systems/quest/questFoeLine.js": 1,

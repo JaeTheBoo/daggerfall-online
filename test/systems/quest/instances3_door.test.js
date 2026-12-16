@@ -578,12 +578,12 @@ test('INSTANCES a player\'s door (worldModes.js enterDungeonDoor, enterBuildingD
 test('INSTANCES the hosts, by source: the place\'s instance is the MODE\'s - set as a dungeon or a building is built, gone with the mode, read by the room\'s identity; recorded by the save, the anchor and a staff landing, and handed back by each; a re-laid public room mounts no quest\'s things; world.js keys the room and the party pose by what the relay joined', () => {
   assert.match(fns.get('dungeonTransition'), /whole: !!place\?\.whole \}\)/);
   assert.match(fns.get('dungeonTransition'), /placeInstance = place\?\.instance \?\? null;[^\n]*\n\s*dungeonLoc = dfLocation;/);
-  assert.match(fns.get('dungeonTransition'), /placeRecord: \(\) => \(place\?\.instance \? \{ ins: instanceWord\(place\.instance\) \} : \{\}\),/);
+  assert.match(fns.get('dungeonTransition'), /placeRecord: \(\) => \(\{ \.\.\.\(place\?\.instance \? \{ ins: instanceWord\(place\.instance\) \} : \{\}\), /);   // and a lair's day roll beside it
   assert.match(fns.get('interiorTransition'), /placeInstance = place\?\.instance \?\? null;[^\n]*\n(?:\s*stand[A-Za-z]+\(\);[^\n]*\n)*\s*interiorBuilding = building;/);
   assert.match(WM, /if \(next === 'exterior'\) placeInstance = null;/, 'gone with the mode');
   assert.equal((WM.match(/instance: placeInstance/g) ?? []).length, 2, 'the identity of a dungeon and of a building');
   assert.match(fns.get('interiorIdentity'), /\.\.\.\(placeInstance \? \{ ins: instanceWord\(placeInstance\) \} : \{\}\)/);
-  assert.match(WM, /dungeon: \{ \.\.\.\(placeInstance \? \{ ins: instanceWord\(placeInstance\) \} : \{\}\), whole: dungeonRoomSize\(dungeonLoc\) === 'full' \} \};/, 'the anchor: room and layout');   // PIN MOVED (DELVE II, AUDIT DLV5-6 M3): a curated block's layout is no whole dungeon
+  assert.match(WM, /dungeon: \{ \.\.\.\(placeInstance \? \{ ins: instanceWord\(placeInstance\) \} : \{\}\), whole: dungeonRoomSize\(dungeonLoc\) === 'full', \.\.\.\(dayRollOf\(dungeonLoc\) \? \{ dayRoll: dayRollOf\(dungeonLoc\) \} : \{\}\) \} \};/, 'the anchor: room, layout and the day\'s roll it was laid from');   // PIN MOVED (DELVE II, AUDIT DLV5-6 M3): a curated block's layout is no whole dungeon
   assert.doesNotMatch(fns.get('enterInteriorCore'), /choose|atDoor/, 'a building\'s entry never asks either');
   assert.match(fns.get('enterInteriorCore'), /place = entry \?\? \(restore\?\.ins != null && door \? await door\.entryFor\(/);
   assert.match(fns.get('mountQuestResources'), /host\.instanceDoor\?\.questElsewhere\?\.\(dungeonLoc\); return 'elsewhere'; \}/);   // PIN MOVED (QUEST-ELSEWHERE, FIELD BUGS 2026-10-16c): the gate answers 'elsewhere', and a repair says so

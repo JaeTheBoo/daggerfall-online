@@ -20,7 +20,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { snapshotPlayer, restorePlayer, dungeonPixelFor } from '../../../src/systems/save/save.js';
+import { snapshotPlayer, restorePlayer, dungeonPixelFor, dungeonIdOfKey } from '../../../src/systems/save/save.js';
 
 const rd = (p) => readFileSync(new URL('../../../' + p, import.meta.url), 'utf8');
 
@@ -59,6 +59,7 @@ test('MAC6 #1: the envelope carries where the dungeon stands - `dungeon` {pixel,
   const lazy = { *[Symbol.iterator]() { walked++; yield loc(1234, 3, 4); walked++; yield loc(5, 9, 9); } };
   assert.deepEqual(dungeonPixelFor('dungeon:1234', lazy, toPixel), { x: 3, y: 4 });
   assert.equal(walked, 1, 'any iterable, and the walk stops at the first match');
+  assert.deepEqual(['dungeon:1234', 'dungeon:probe', 'world', null].map(dungeonIdOfKey), [1234, null, null, null], 'the id a dungeon key names');
 });
 
 test('MAC6 #1: the hosts by source - the dungeon host\'s composer names its pixel and its load arm is split (restoreSaved after restorePlayer, the session restore gated); the mode machine forwards a restored envelope to its dungeon with the key route\'s own position applier and no second session restore; the world host\'s boot load teleports to the save\'s pixel (the envelope\'s, or the finder\'s for an old one), enters through StartDungeonInterior and restores over the enter marker; "saved elsewhere" is what is left', () => {
