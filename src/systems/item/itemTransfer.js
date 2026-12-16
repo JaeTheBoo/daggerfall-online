@@ -40,6 +40,7 @@
 
 import { coinTaken } from '../gainGate.js'; // a quest's reward coin, named by its key
 import { isOwnStorage } from '../ownStorage.js';
+import { askCheckpoint } from '../online/onlineCheckpointClock.js';
 import {
   addItem, canHoldAmount, effectiveUnitWeightInKg, totalWeight, isSummoned,
   splitStack, GOLD_PIECE_WEIGHT_KG, goldPiecesOf, addGoldPieces, isGoldPieces, tellTaken,
@@ -596,7 +597,23 @@ export function applyTransfer(item, plan, from, to, { entity = null, fromLocal =
   const landed = _applyTransfer(item, plan, from, to, rolls, (moved) => { takenFromKeeping(stolenFrom, item, moved); returnedToKeeping(returnTo, item, moved); },
     (moved, held) => landedInKeeping(returnTo, item, moved, held));
   if (toPlayer && landed) tellTaken(landed);   // LOOT8: a piece taken into the pack - the loot window's, quick loot's
+  // The game server judges what is worn against the pack of the realm's save (game-server/src/seatWear.js). That save
+  // still holds this piece in the chest or the wagon until a checkpoint goes, so one goes now: a piece put on at once
+  // is then found in the pack, not refused as one the server cannot see.
+  if (toPlayer && landed && isSavedOutsidePack(from, entity)) askCheckpoint();
   return landed;
+}
+
+/**
+ * Whether `from` is a list the realm's save already holds outside the pack: the character's own storage (a cupboard of
+ * its house, a placed chest, a ship's store, a companion's pack) or its wagon. A take out of such a list moves the
+ * piece on this page alone; the server hears of it only from the next checkpoint.
+ * @param {unknown} from the list the piece was taken out of
+ * @param {any} entity the character it was taken by
+ * @returns {boolean}
+ */
+function isSavedOutsidePack(from, entity) {
+  return isOwnStorage(from) || (Array.isArray(from) && from === entity?.wagonItems);
 }
 /**
  * The half of a partial move that TRAVELS - or the item itself on a
