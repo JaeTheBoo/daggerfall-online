@@ -1,11 +1,11 @@
 // DA4: THE BRIDGE - the shell's file store, handed to the page.
 //
 // The game window runs in Chromium's sandbox, so this preload can require electron alone and never touches the disk.
-// The store (app/lib/fileStorage.cjs) lives in the main process (app/lib/storageHost.cjs), asked over one synchronous
-// channel. The page sees ONE global, `daggerShell`, whose storage speaks in FUNCTIONS (length(), key(i), getItem,
-// setItem, removeItem): contextBridge cannot carry a live `length` property, so the DA1 seam (src/systems/appStorage.js)
-// wraps these back into localStorage's shape. Every call is synchronous, as localStorage is, and a failed setItem
-// throws in the page as localStorage's QuotaExceededError does.
+// The store (app/lib/fileStorage.cjs) lives in the main process (app/lib/storageHost.cjs), asked over one channel. The
+// page sees ONE global, `daggerShell`, whose storage speaks in FUNCTIONS (length(), key(i), getItem, setItem,
+// removeItem): contextBridge cannot carry a live `length` property, so the DA1 seam (src/systems/appStorage.js) wraps
+// these back into localStorage's shape. Every call is synchronous, as localStorage is, and a failed setItem throws in
+// the page as localStorage's QuotaExceededError does.
 
 'use strict';
 
@@ -13,16 +13,20 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 /** The channel the store answers on: app/lib/storageHost.cjs STORAGE_CHANNEL, which a sandboxed preload cannot require. */
 const STORAGE_CHANNEL = 'dagger:storage';
-/** How long a value read or written stays the page's answer before the store is asked again, and how long the list of
- *  keys stands before a fresh one: the store's own timings, so a file edited or copied in by hand shows as soon as it
- *  did before. Most reads never leave the page, and a town reads one key hundreds of times a second. */
+/** What a save slot's keys start with: app/lib/fileStorage.cjs's three prefixes. Every other key is a setting. */
+const SLOT_PREFIXES = ['dagger.save.', 'dagger.saveinfo.', 'dagger.saveshot.'];
+/** How long a slot's text stays the page's answer, and the settings go unchecked, before the store is asked again. */
 const READ_KEPT_MS = 1000;
+/** How long the list of keys stands before a fresh one. */
 const KEYS_KEPT_MS = 2000;
+/** The longest the settings go unchecked and still answer a read: a page that read nothing for longer waits for a check. */
+const SETTINGS_STAND_MS = 10_000;
 
 /**
  * One request to the store in the main process: its answer, or its error thrown here, in the page's own call.
- * @param {{ op: string, key?: string, value?: string }} request
- * @returns {{ value?: string | null, keep?: boolean, keys?: string[] }}
+ * @param {{ op: string, key?: string, value?: string, versions?: Map<string, string | null> }} request
+ * @returns {{ value?: string | null, keep?: boolean, version?: string | null, keys?: string[],
+ *   changed?: { key: string, value: string, version: string }[], gone?: string[] }}
  */
 function askStore(request) {
   const answer = ipcRenderer.sendSync(STORAGE_CHANNEL, request);
@@ -32,19 +36,81 @@ function askStore(request) {
 }
 
 /**
- * localStorage's five words over the store, with the read cache and the list of keys kept in the page: the store's
- * own rules, moved here so a read the cache answers never waits on the main process. A fresh list of keys empties the
- * cache, as the store's rescan does, and a screenshot is never kept.
+ * localStorage's five words over the store. The page holds every setting, taken in one request at its first read, so a
+ * read never waits on a main process that is busy. The files are checked for changes made by hand behind the reads: the
+ * page asks, plays on, and takes the answer when it comes. A save slot's text is asked for by its key and kept a
+ * second, a screenshot never.
  */
 function createStorage() {
-  const readKept = new Map();   // key -> { value, at }
+  const settings = new Map();   // key -> { value, version }, as the disk last held it
+  const slotsKept = new Map();   // key -> { value, at }
+  let settingsAt = null;   // when the settings were last checked; null: the next read waits for a check
+  let isChecking = false;
+  let changeCount = 0;   // every write, removal and waited-for check: an answer asked for before one is out of date
   let keyList = [];
   let keyListAt = null;
-  const refreshKeys = () => {
-    keyList = askStore({ op: 'keys' }).keys;
-    keyListAt = Date.now();
-    readKept.clear();
+
+  const isSlotKey = (name) => SLOT_PREFIXES.some((prefix) => name.startsWith(prefix));
+  const versionsHeld = () => new Map(Array.from(settings, ([key, { version }]) => [key, version]));
+  const takeSettings = ({ changed, gone }) => {
+    for (const { key, value, version } of changed) settings.set(key, { value, version });
+    for (const key of gone) settings.delete(key);
+    settingsAt = Date.now();
   };
+  const askWithVersions = (op) => {
+    changeCount++;
+    const answer = askStore({ op, versions: versionsHeld() });
+    takeSettings(answer);
+    return answer;
+  };
+  const checkBehindReads = async () => {
+    if (isChecking) return;
+    isChecking = true;
+    const countAsked = changeCount;
+    try {
+      const answer = await ipcRenderer.invoke(STORAGE_CHANNEL, { op: 'prefs', versions: versionsHeld() });
+      if (answer?.changed && countAsked === changeCount) takeSettings(answer);
+    } catch {
+      // the next read asks again, and past SETTINGS_STAND_MS waits for the answer and throws what went wrong
+    } finally {
+      isChecking = false;
+    }
+  };
+  const refreshKeys = () => {
+    keyList = askWithVersions('keys').keys;
+    keyListAt = Date.now();
+    slotsKept.clear();
+  };
+
+  const readSetting = (name) => {
+    const age = settingsAt === null ? Infinity : Date.now() - settingsAt;
+    if (age < 0 || age >= SETTINGS_STAND_MS) askWithVersions('prefs');
+    else if (age >= READ_KEPT_MS) checkBehindReads();
+    return settings.get(name)?.value ?? null;
+  };
+  const readSlot = (name) => {
+    const now = Date.now();
+    const kept = slotsKept.get(name);
+    if (kept && now >= kept.at && now - kept.at < READ_KEPT_MS) return kept.value;
+    const { value, keep } = askStore({ op: 'get', key: name });
+    if (keep) slotsKept.set(name, { value, at: now });
+    return value;
+  };
+  const writeSetting = (name, text) => {
+    changeCount++;
+    try {
+      settings.set(name, { value: text, version: askStore({ op: 'set', key: name, value: text }).version });
+    } catch (error) {
+      settingsAt = null;   // a write that fails may still have moved the file
+      throw error;
+    }
+  };
+  const writeSlot = (name, text) => {
+    slotsKept.delete(name);   // a write that fails may still have moved the file: ask the store again
+    const { keep } = askStore({ op: 'set', key: name, value: text });
+    if (keep) slotsKept.set(name, { value: text, at: Date.now() });
+  };
+
   return {
     length() {
       if (keyListAt === null || Date.now() - keyListAt >= KEYS_KEPT_MS) refreshKeys();
@@ -56,25 +122,20 @@ function createStorage() {
     },
     getItem(key) {
       const name = String(key);
-      const now = Date.now();
-      const kept = readKept.get(name);
-      if (kept && now >= kept.at && now - kept.at < READ_KEPT_MS) return kept.value;
-      const { value, keep } = askStore({ op: 'get', key: name });
-      if (keep) readKept.set(name, { value, at: now });
-      return value;
+      return isSlotKey(name) ? readSlot(name) : readSetting(name);
     },
     setItem(key, value) {
       const name = String(key);
       const text = String(value);
-      readKept.delete(name);   // a write that fails may still have moved the file: ask the store again
-      const { keep } = askStore({ op: 'set', key: name, value: text });
-      if (keep) readKept.set(name, { value: text, at: Date.now() });
+      if (isSlotKey(name)) writeSlot(name, text);
+      else writeSetting(name, text);
       if (!keyList.includes(name)) keyList.push(name);   // after the write: a failed one adds no ghost key
     },
     removeItem(key) {
       const name = String(key);
-      readKept.delete(name);
-      askStore({ op: 'remove', key: name });
+      slotsKept.delete(name);
+      changeCount++;
+      if (askStore({ op: 'remove', key: name }).version === null) settings.delete(name);   // a file that would not go still reads
       const index = keyList.indexOf(name);
       if (index !== -1) keyList.splice(index, 1);
     },

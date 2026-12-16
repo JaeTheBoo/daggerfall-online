@@ -74,8 +74,8 @@
   {
     "name": "MWNPC3-sweep-always",
     "file": "src/combat/fpArm.js",
-    "old": "    const sweep = reachSweep ? clipSweepTimes(sources, idleCheck) : null;",
-    "new": "    const sweep = clipSweepTimes(sources, idleCheck);",
+    "old": "    const reach = reachSweep ? everyClipReach({ arm, sources, cameraRef, idleReach }) : idleReach;",
+    "new": "    const reach = everyClipReach({ arm, sources, cameraRef, idleReach });",
     "tests": [
       "test/combat/mwnpc3_bodyservice.test.js"
     ]

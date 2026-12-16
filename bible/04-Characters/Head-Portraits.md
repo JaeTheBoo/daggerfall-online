@@ -20,6 +20,7 @@ column and the NPC talk window.
   open one shows it. A vampire wears the race's vampire head; a transformed werewolf, Bloodmoon's head in its skin.
   The wereboar keeps Daggerfall's picture. `headBounds` frames the head pieces and `headFrame` puts the eye before the
   face. The head is lit as the inventory figure is, on a transparent ground, rendered once per head and what it wears.
+  Its pixels are collected on a later frame (`src/render/pixelReadback.js`).
 - **Keys.** `headDataStamp` (`src/characters/headPortraits.js`) is the data generation while Morrowind's data is
   attached. `playerHeadKey` adds the helm worn and the steel helm's style, so a helm, a visor, a curse or new data
   draws the head again.

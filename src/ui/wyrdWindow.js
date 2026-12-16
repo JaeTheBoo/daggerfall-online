@@ -22,6 +22,7 @@ import { setCard } from './setCard.js';
 import { requestFittedIcon, fittedImg } from './textureCanvas.js';
 import { SLOT_BOX, screenDpr } from './iconFit.js';
 import { closeOnOutsideTap } from './enhanced/enhancedOverlays.js';
+import { createBrokerPanes } from './brokerPanes.js';
 import { overlayAction } from './input.js';
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhanced/enhancedStyle.js';
 import { isEnhancedPlus } from '../systems/uiSkin.js';
@@ -233,7 +234,6 @@ export const WYRD_CSS = `
 .wyrd-shell svg.wyrd-icon { display: block; }
 .wyrd-shell .insignia-sign.hero svg.wyrd-icon { width: 110px; height: 110px; }
 .wyrd-shell .broker-insig.earned:not(.owned) .broker-name { opacity: 0.7; }
-.wyrd-shell .broker-card { position: sticky; top: 0; }
 .wyrd-shell .broker-buy, .wyrd-shell .broker-price { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 `;
 function injectWyrdStyle(doc = document) {
@@ -293,8 +293,7 @@ export function mountWyrdWindow(host, deps) {
     return items.get(w.id);
   };
   let picked = null,
-    pending = null,
-    reveal = false;
+    pending = null;
   let note = /** @type {{ ok: boolean, text: string } | null} */ (null);
   const say = (/** @type {string} */ text, ok = false) => {
     note = text ? { ok, text } : null;
@@ -325,7 +324,7 @@ export function mountWyrdWindow(host, deps) {
   const body = el('div', 'broker-body');
   const list = el('ul', 'broker-offers');
   list.setAttribute('role', 'list');
-  body.append(list);
+  const panes = createBrokerPanes(body, list);
   win.append(head, body);
   let card = null;
   let alive = true;
@@ -386,8 +385,15 @@ export function mountWyrdWindow(host, deps) {
       !!done?.ok,
     );
   };
+  /** Draws the shop again. A press leaves the rows and the card where they were. */
   const render = () => {
     if (!alive) return;
+    panes.repaint(() => {
+      drawWares();
+      panes.shows('wares', picked);
+    });
+  };
+  const drawWares = () => {
     const st = deps.state();
     const rows = wyrdRows(st, deps.worn(), itemOf, deps.nameOf);
     const s = { cakes: st.cakes, shut: deps.shut(), busy: pending != null };
@@ -466,7 +472,6 @@ export function mountWyrdWindow(host, deps) {
         li.append(tile(row), text, price, btn);
         pressable(li, () => {
           picked = row.id;
-          reveal = true;
           render();
         });
         list.append(li);
@@ -505,11 +510,7 @@ export function mountWyrdWindow(host, deps) {
       const set = row.part === 'raiment' ? setCard(row.item, deps.wearer ?? null, deps.nameOf) : null;
       if (set) card.append(set);
     }
-    body.append(card);
-    // the Broker's reveal (U4): on a phone the card stands under the whole list - brought into view as it is pressed
-    if (reveal && globalThis.matchMedia?.('(max-width: 720px)')?.matches)
-      card.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
-    reveal = false;
+    panes.side.append(card);
   };
   render();
   host.append(shell);

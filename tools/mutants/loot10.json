@@ -182,8 +182,8 @@
   {
     "name": "LOOT10-imprint-any-group",
     "file": "src/systems/loot/lootImprint.js",
-    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && found(r.id) && powerFits(item, powerOf(r.id)))",
-    "new": "    ? allLegendaries().filter((r) => found(r.id) && powerFits(item, powerOf(r.id)))",
+    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
+    "new": "    ? allLegendaries().filter((r) => imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
     "tests": [
       "test/systems/loot10_codex.test.js"
     ],
@@ -192,7 +192,7 @@
   {
     "name": "LOOT10-imprint-unfound",
     "file": "src/systems/loot/lootImprint.js",
-    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && found(r.id) && powerFits(item, powerOf(r.id)))",
+    "old": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && imprintsHeld(player, r.id) > 0 && powerFits(item, powerOf(r.id)))",
     "new": "    ? allLegendaries().filter((r) => recordFitsGroup(r, item) && powerFits(item, powerOf(r.id)))",
     "tests": [
       "test/systems/loot10_codex.test.js"

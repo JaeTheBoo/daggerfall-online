@@ -28,6 +28,7 @@
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhancedStyle.js';
 import { noticeHold, noticeRelease } from './enhancedNotice.js'; // ENH-NOTICE3: this window's own click-anywhere box, as the enhanced panel
 import { closeOnOutsideTap } from './enhancedOverlays.js';
+import { repaintKeepingScroll } from '../domRepaint.js';
 import { overlayAction } from '../input.js';
 import { audio } from '../../systems/audio.js';
 import { SOUND } from '../../systems/soundClips.js';
@@ -546,8 +547,12 @@ function boxScrim() {
   return scrim;
 }
 
+/** Draws the panel again where the player had scrolled it: a dish refused leaves the food list open under the words. */
 function render() {
-  if (!host) return;
+  if (host) repaintKeepingScroll(host, drawPanel);
+}
+
+function drawPanel() {
   host.innerHTML = '';
   const shell = el('div', 'px-home px-over tavern-shell');
   const win = el('div', 'px-win tavern-win');

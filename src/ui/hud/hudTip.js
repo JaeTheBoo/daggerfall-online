@@ -10,6 +10,8 @@
 const TIP_CLASS = 'inv-tip hud-tip';
 let tipEl = null;
 let tipFor = null;
+/** The node the open card speaks for. */
+let tipAnchor = null;
 
 /** The card for `tip`, built in `doc` (not placed). */
 export function buildHudTip(doc, tip) {
@@ -64,6 +66,7 @@ export function showHudTip(anchor, tip, key = null, doc = globalThis.document) {
   hideHudTip();
   tipEl = buildHudTip(doc, tip);
   tipFor = key;
+  tipAnchor = anchor;
   tipEl.style.position = 'fixed';
   tipEl.style.left = '0px';
   tipEl.style.top = '0px';
@@ -86,6 +89,16 @@ export function hideHudTip() {
   tipEl?.remove();
   tipEl = null;
   tipFor = null;
+  tipAnchor = null;
+}
+
+/**
+ * Takes the card down if it speaks for something inside `surface`. A surface that is hidden closes its own card this
+ * way: there is one card for the whole page, and an open window's is not the surface's to close.
+ * @param {HTMLElement} surface
+ */
+export function hideHudTipIn(surface) {
+  if (tipAnchor && surface.contains(tipAnchor)) hideHudTip();
 }
 
 /** Whether a card is up, and for what. */
@@ -93,7 +106,8 @@ export const hudTipShowing = () => (tipEl ? (tipFor ?? true) : null);
 
 /**
  * Give `host` hover cards: a pointer over one of its children that `pick(node)` answers for (its node and its tip, or
- * null) shows that tip; leaving it, or the host, takes it down. Returns the unbinding.
+ * null) shows that tip, and so do the keys' focus and a tap on a child that takes one; leaving it, or the host, takes it
+ * down. Returns the unbinding.
  * @param {HTMLElement} host
  * @param {(target: any) => ({ node: any, tip: any, key?: any } | null)} pick
  */
@@ -109,11 +123,15 @@ export function bindHudTips(host, pick) {
   const out = (e) => {
     if (!host.contains(e.relatedTarget)) hideHudTip();
   };
-  host.addEventListener?.('mouseover', over);
-  host.addEventListener?.('mouseout', out);
+  const bound = /** @type {const} */ ([
+    ['mouseover', over],
+    ['focusin', over],
+    ['mouseout', out],
+    ['focusout', out],
+  ]);
+  for (const [type, listener] of bound) host.addEventListener?.(type, listener);
   return () => {
-    host.removeEventListener?.('mouseover', over);
-    host.removeEventListener?.('mouseout', out);
+    for (const [type, listener] of bound) host.removeEventListener?.(type, listener);
     hideHudTip();
   };
 }
