@@ -32,7 +32,7 @@ import { lootBlow, wornPowers, _resetLootPowersForTests } from '../../src/system
 import { equipItem, equipTableOf } from '../../src/systems/equip.js';
 import { welkyndShards } from '../../src/systems/gate/gateSpoils.js';
 import { withDom } from '../invdrag.mjs';
-import { mountReforgeWindow, REFORGE_SKIN_STYLE_ID } from '../../src/ui/reforgeWindow.js';
+import { mountReforgeWindow, reforgeSkinCss, REFORGE_SKIN_STYLE_ID } from '../../src/ui/reforgeWindow.js';
 import { REFORGE_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
 import { BROKER_SKIN_STYLE_ID } from '../../src/ui/brokerWindow.js';
 import { mountEnhancedInventory } from '../../src/ui/enhanced/enhancedInventory.js';
@@ -156,7 +156,8 @@ test('AUDIT LOOT F6: the Reforge\'s window laid - its tabs, the Codex\'s rows, t
       try {
         const ids = dom.doc.head.children.map((c) => c.id);
         assert.deepEqual([ids.filter((i) => i === BROKER_SKIN_STYLE_ID).length, ids.filter((i) => i === REFORGE_SKIN_STYLE_ID).length], [1, 1], 'the window\'s own rules beside his, once');
-        assert.equal(dom.doc.head.children.find((c) => c.id === REFORGE_SKIN_STYLE_ID).textContent, REFORGE_CSS);
+        assert.equal(dom.doc.head.children.find((c) => c.id === REFORGE_SKIN_STYLE_ID).textContent, reforgeSkinCss());
+        assert.ok(reforgeSkinCss().startsWith(REFORGE_CSS), 'its rules whole');
         const shell = one(host, 'reforge-shell');
         const tab = (p) => kids(shell, 'reforge-tab').find((t) => t.dataset.page === p);
         assert.deepEqual([tab('reforge').classList.contains('on'), tab('codex').classList.contains('on')], [true, false], 'the page it opened on, brass');

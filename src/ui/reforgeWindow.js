@@ -3,7 +3,7 @@
 // and do all of the above?" - "spend it at the Mages Guild to reroll one affix"): THE REFORGE'S WINDOW.
 //
 // Two pages over the player's own pack: REFORGE - every piece the Reforge takes (a Magic or Rare piece, an Exalted
-// Legendary), a row each in its tier's frame; a row pressed shows the piece whole beside the list, and each line the
+// Legendary), a row each in its tier's frame; a row pressed shows the piece whole in a box beside the window, and each line the
 // Reforge may replace (REFORGE-REPLACE: by another kind) carries its own press with the price on it (or why not, in a word or two: "Need 2 more
 // shards", "Not identified") - and SALVAGE - every laddered piece that will break, what it breaks into, and a press
 // that asks before it breaks it ("Break it" / "Keep"); after them (FB1012d SALVAGE-CLASSIC) every piece that wears
@@ -74,11 +74,13 @@ import { requestFittedIcon, fittedImg } from './textureCanvas.js';
 import { SLOT_BOX, screenDpr } from './iconFit.js';
 import { closeOnOutsideTap } from './enhanced/enhancedOverlays.js';
 import { createBrokerPanes } from './brokerPanes.js';
+import { bindImprintTips, imprintTip } from './imprintTip.js';
 import { overlayAction } from './input.js';
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhanced/enhancedStyle.js';
 import { brokerSkinCss, BROKER_SKIN_STYLE_ID, refusePress } from './brokerWindow.js'; // MENU-ORDER: and a refused press that says why
 import { techniqueDetail } from '../systems/loot/lootRarity.js'; // AUDIT TECH1: a technique line's "what a press does", as the card says it
-import { REFORGE_CSS } from './enhanced/enhancedPlusStyle.js'; // AUDIT LOOT F6: the window's own rules, beside the Broker's sheet
+import { REFORGE_CSS, HUD_TIP_CSS } from './enhanced/enhancedPlusStyle.js'; // the window's own rules, beside the Broker's sheet, and the hover card's
+import { frameCss, scopeRules } from './enhanced/enhancedFrame.js';
 import { isEnhancedPlus } from '../systems/uiSkin.js';
 import { craftSettled } from '../systems/item/craftDoor.js'; // a press the realm answers later
 import { t } from '../systems/textManager.js'; // REFORGE-REPLACE: the Reforge's new words in the player's language; LOOT-GATE: the Imbue's, read when they are said
@@ -126,6 +128,8 @@ export const REFORGE_GUILD_PAGES = Object.freeze([
   'scry',
   'sockets',
 ]); // LOOT20: and its sockets; LOOT-GATE: the Imbue
+/** The pages whose picked piece stands in a box of its own beside the window (ui/brokerPanes.js). */
+const CARD_APART_PAGES = new Set(['reforge', 'imprint', 'sockets']);
 /** LOOT20 (the Loot arc II, bible/06-Systems/Loot-II-Arc.md section 12): THE SOCKETS' PAGE - every piece of the pack with
  *  a socket; picked, its card - an empty socket offers each gem the pack holds, a set one its unsetting, asked first.
  *  GEM1 (bible/06-Systems/Gem-Sockets.md section 3): a row a socket of the piece, and a set one's EXTRACTION beside its
@@ -360,13 +364,17 @@ function classicPicture(item, wearer, onReady) {
 /** The classic skin wears the Broker's own sheet (its rows are his classes) - and, AUDIT LOOT F6, the window's own rules
  *  beside it, under their own id (the Broker's window may have laid his first). The Plus sheet carries both. */
 export const REFORGE_SKIN_STYLE_ID = 'reforge-skin-style';
+/** The classic skin's share of the window's dress: its own rules, and the hover card's, which that skin has nowhere else.
+ *  @returns {string} */
+export const reforgeSkinCss = () =>
+  [REFORGE_CSS, HUD_TIP_CSS, scopeRules(frameCss(), (selector) => selector.includes('.inv-tip'))].join('\n');
 function injectSkinStyle(doc = document) {
   if (isEnhancedPlus()) return;
   const has = (id) => !!doc.getElementById?.(id) || [...(doc.head?.children ?? [])].some((c) => c.id === id);
   /** @type {Array<[string, () => string]>} */
   const sheets = [
     [BROKER_SKIN_STYLE_ID, brokerSkinCss],
-    [REFORGE_SKIN_STYLE_ID, () => REFORGE_CSS],
+    [REFORGE_SKIN_STYLE_ID, reforgeSkinCss],
   ];
   for (const [id, css] of sheets) {
     if (has(id)) continue;
@@ -463,7 +471,8 @@ export function mountReforgeWindow(host, deps) {
   const body = el('div', 'broker-body');
   const list = el('ul', 'broker-offers');
   list.setAttribute('role', 'list');
-  const panes = createBrokerPanes(body, list);
+  const panes = createBrokerPanes(body, list, pages.some((id) => CARD_APART_PAGES.has(id)) ? shell : null);
+  const imprintTips = bindImprintTips(list);
   win.append(head, tabs, body);
   let card = null;
   let alive = true;
@@ -530,8 +539,9 @@ export function mountReforgeWindow(host, deps) {
     if (!alive) return;
     panes.repaint(() => {
       drawPage();
-      panes.shows(page, page === 'codex' ? pickedRec : picked);
+      panes.shows(page, page === 'codex' ? pickedRec : picked, CARD_APART_PAGES.has(page));
     });
+    imprintTips.follow();
   };
   const drawPage = () => {
     const items = deps.items() ?? [];
@@ -980,7 +990,8 @@ export function mountReforgeWindow(host, deps) {
     card.append(ul, el('p', 'boundline', IMPRINT_NOTE(reforgePriceText(IMPRINT_PRICE))));
     panes.side.append(card);
   }
-  /** The imprints the payer holds, a row each in the Legendaries' order: its power, its Legendary and the uses held. */
+  /** The imprints the payer holds, a row each in the Legendaries' order: its power, its Legendary and the uses held. What
+   *  the power does is the row's hover card (ui/imprintTip.js), and is said with the row to a screen reader. */
   function renderImprintsHeld(payer) {
     const held = imprintChargesRead(payer?.imprintCharges);
     const records = allLegendaries().filter((rec) => held[rec.id] > 0);
@@ -989,11 +1000,12 @@ export function mountReforgeWindow(host, deps) {
       const row = el('li', 'broker-offer imprint-held');
       row.dataset.record = rec.id;
       row.dataset.rarity = 'legendary';
+      row.setAttribute('tabindex', '0');
+      const powerName = powerOf(rec.id)?.name ?? rec.name;
+      const count = IMPRINTS_COUNT(rec.name, held[rec.id]);
+      row.setAttribute('aria-label', [powerName, count, ...(imprintTip(rec.id)?.lines ?? [])].join('. '));
       const text = el('div', 'broker-offer-body');
-      text.append(
-        el('span', 'broker-name', powerOf(rec.id)?.name ?? rec.name),
-        el('span', 'broker-set', IMPRINTS_COUNT(rec.name, held[rec.id])),
-      );
+      text.append(el('span', 'broker-name', powerName), el('span', 'broker-set', count));
       row.append(text);
       list.append(row);
     }
@@ -1369,6 +1381,7 @@ export function mountReforgeWindow(host, deps) {
       alive = false;
       globalThis.removeEventListener('keydown', onKey, { capture: true });
       offOutside();
+      imprintTips.unbind();
       shell.remove();
     },
   };

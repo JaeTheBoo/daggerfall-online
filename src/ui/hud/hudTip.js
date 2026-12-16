@@ -93,7 +93,8 @@ export const hudTipShowing = () => (tipEl ? (tipFor ?? true) : null);
 
 /**
  * Give `host` hover cards: a pointer over one of its children that `pick(node)` answers for (its node and its tip, or
- * null) shows that tip; leaving it, or the host, takes it down. Returns the unbinding.
+ * null) shows that tip, and so do the keys' focus and a tap on a child that takes one; leaving it, or the host, takes it
+ * down. Returns the unbinding.
  * @param {HTMLElement} host
  * @param {(target: any) => ({ node: any, tip: any, key?: any } | null)} pick
  */
@@ -109,11 +110,15 @@ export function bindHudTips(host, pick) {
   const out = (e) => {
     if (!host.contains(e.relatedTarget)) hideHudTip();
   };
-  host.addEventListener?.('mouseover', over);
-  host.addEventListener?.('mouseout', out);
+  const bound = /** @type {const} */ ([
+    ['mouseover', over],
+    ['focusin', over],
+    ['mouseout', out],
+    ['focusout', out],
+  ]);
+  for (const [type, listener] of bound) host.addEventListener?.(type, listener);
   return () => {
-    host.removeEventListener?.('mouseover', over);
-    host.removeEventListener?.('mouseout', out);
+    for (const [type, listener] of bound) host.removeEventListener?.(type, listener);
     hideHudTip();
   };
 }

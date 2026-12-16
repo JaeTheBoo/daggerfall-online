@@ -7,12 +7,12 @@ import { createBrokerPanes } from '../../src/ui/brokerPanes.js';
 import { mountReforgeWindow } from '../../src/ui/reforgeWindow.js';
 import { mountBrokerWindow } from '../../src/ui/brokerWindow.js';
 import { mountWyrdWindow } from '../../src/ui/wyrdWindow.js';
-import { BROKER_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
+import { BROKER_CSS, CARD_APART_SCREEN } from '../../src/ui/enhanced/enhancedPlusStyle.js';
 import { openPlusPadBinds, closePlusPadBinds } from '../../src/ui/plus/plusPadBinds.js';
 import { openEgStartPanel } from '../../src/ui/eliteGates/egStartPanel.js';
 import { mountEnhancedTavern } from '../../src/ui/enhanced/enhancedTavern.js';
 import { brokerStock, BROKER_DAY_MS } from '../../src/systems/sigil/sigilBroker.js';
-import { applyRarity } from '../../src/systems/loot/lootRarity.js';
+import { applyRarity, SOCKET_EMPTY } from '../../src/systems/loot/lootRarity.js';
 import { weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { seededRng } from '../../src/systems/wind/wind.js';
 
@@ -28,15 +28,30 @@ const one = (root, className) => {
   return found[0];
 };
 
-/** Runs `check` on a screen of one column (a phone) or two, and gives the page back its own answer after. */
-const onScreen = (isOneColumn, check) => {
+// The sheet's two questions of a screen: whether the window is one column, and whether a box has room beside it.
+const PHONE = { isOneColumn: true, isCardApart: false };
+const SMALL = { isOneColumn: false, isCardApart: false };
+const WIDE = { isOneColumn: false, isCardApart: true };
+
+/** Runs `check` on a screen, and gives the page back its own answer after. `check` is handed `turnTo`, which makes the
+ *  screen another one and tells those who listen to a question whose answer changed. */
+const onScreen = (screen, check) => {
   const before = globalThis.matchMedia;
-  const media = { matches: isOneColumn, listeners: [], addEventListener: (_type, fn) => media.listeners.push(fn), removeEventListener() {} };
-  globalThis.matchMedia = () => media;
+  const mediaOf = (name) => {
+    const listeners = [];
+    return { matches: screen[name], listeners, addEventListener: (_type, listener) => listeners.push(listener), removeEventListener() {} };
+  };
+  const media = { isOneColumn: mediaOf('isOneColumn'), isCardApart: mediaOf('isCardApart') };
+  const turnTo = (next) => {
+    const changed = Object.keys(media).filter((name) => media[name].matches !== next[name]);
+    for (const name of changed) media[name].matches = next[name];
+    for (const name of changed) for (const listener of media[name].listeners) listener();
+  };
+  globalThis.matchMedia = (query) => (query === CARD_APART_SCREEN ? media.isCardApart : media.isOneColumn);
   const host = document.createElement('div');
   document.body.append(host);
   try {
-    return check(host, media);
+    return check(host, turnTo);
   } finally {
     host.remove();
     document.activeElement = null;
@@ -77,7 +92,7 @@ const rarePieces = (count) =>
     return piece;
   });
 
-const mountReforge = (host, count = 40) => {
+const mountReforge = (host, count = 40, deps = {}) => {
   const items = rarePieces(count);
   return mountReforgeWindow(host, {
     items: () => items,
@@ -87,11 +102,16 @@ const mountReforge = (host, count = 40) => {
     salvage: () => ({ ok: false }),
     picture: () => null,
     nameOf: (piece) => piece.name,
+    ...deps,
   });
 };
+const goToPage = (host, page) =>
+  byClass(host, 'reforge-tab')
+    .find((tab) => tab.dataset.page === page)
+    .onclick(PRESS);
 
 test('BROKER-PANES the Reforge: an item clicked far down the list leaves the list where it was, though the page is measured mid-draw; its card stands in a pane of its own, at its top for another item and kept for the same one (mutants: the list drawn unheld; another item\'s card left scrolled)', () => {
-  onScreen(false, (host) => {
+  onScreen(WIDE, (host) => {
     const view = mountReforge(host);
     const list = one(host, 'broker-offers');
     const side = one(host, 'broker-side');
@@ -112,7 +132,7 @@ test('BROKER-PANES the Reforge: an item clicked far down the list leaves the lis
 });
 
 test('BROKER-PANES another page of the Reforge starts at its top (mutants: the page\'s scroll carried over)', () => {
-  onScreen(false, (host) => {
+  onScreen(WIDE, (host) => {
     const view = mountReforge(host);
     const list = one(host, 'broker-offers');
     list.scrollTop = 900;
@@ -123,7 +143,7 @@ test('BROKER-PANES another page of the Reforge starts at its top (mutants: the p
 });
 
 test('BROKER-PANES the row pressed keeps the keyboard\'s focus; a press whose word may change never hands it to another row\'s (mutants: the rows unkeyed)', () => {
-  onScreen(false, (host) => {
+  onScreen(WIDE, (host) => {
     const view = mountReforge(host);
     byClass(host, 'broker-offer')[7].focus();
     byClass(host, 'broker-offer')[7].onclick();
@@ -139,7 +159,7 @@ test('BROKER-PANES the row pressed keeps the keyboard\'s focus; a press whose wo
 });
 
 test('BROKER-PANES on a phone the card opens under the row pressed, and that row stays under the finger as the last card closes above it (mutants: the row pulled up; the card left under the whole list)', () => {
-  onScreen(true, (host) => {
+  onScreen(PHONE, (host) => {
     const view = mountReforge(host);
     const list = one(host, 'broker-offers');
     const restore = laidOut(list);
@@ -159,8 +179,83 @@ test('BROKER-PANES on a phone the card opens under the row pressed, and that row
   });
 });
 
+test('BROKER-PANES the piece picked on the Reforge, Imprint and Sockets pages stands whole in a box beside the window, and the box shows the next one pressed (mutants: the card left in the window; the box on every page)', () => {
+  onScreen(WIDE, (host) => {
+    const items = rarePieces(6);
+    for (const piece of items) piece.sockets = [SOCKET_EMPTY];
+    const view = mountReforge(host, 0, { items: () => items, payer: () => ({ items, imprintCharges: {} }) });
+    const shell = one(host, 'reforge-shell');
+    const box = one(host, 'broker-apart');
+    assert.deepEqual(shell.children, [byClass(host, 'broker-win')[0], box], 'the window, then its box');
+    for (const page of ['reforge', 'imprint', 'sockets']) {
+      goToPage(host, page);
+      assert.equal(one(host, 'broker-card').parentNode.parentNode, box, page);
+      byClass(one(host, 'broker-offers'), 'broker-offer')[4].onclick();
+      assert.equal(one(box, 'broker-card').children[0].textContent, 'Piece 4', page);
+      assert.equal(box.getAttribute('aria-label'), 'Piece 4', 'the box is named for its piece');
+      assert.equal(one(host, 'broker-body').children.length, 1, 'the rows have the window to themselves');
+    }
+    for (const page of ['salvage', 'codex', 'scry', 'imbue']) {
+      goToPage(host, page);
+      assert.equal(box.children.length, 0, `no box on ${page}`);
+    }
+    goToPage(host, 'codex');
+    byClass(host, 'codex-row')[0].onclick();
+    assert.equal(one(host, 'codex-card').parentNode.parentNode, one(host, 'broker-body'), 'the Codex keeps its card');
+    view.unmount();
+  });
+});
+
+test('BROKER-PANES the box keeps its scroll as the same piece is drawn again, and opens the next piece at its top (mutants: the window\'s body alone held)', () => {
+  onScreen(WIDE, (host) => {
+    const view = mountReforge(host);
+    const side = one(one(host, 'broker-apart'), 'broker-side');
+    measuredMidDraw(side);
+    side.scrollTop = 140;
+    view.repaint();
+    assert.equal(side.scrollTop, 140);
+    byClass(host, 'broker-offer')[3].onclick();
+    assert.equal(side.scrollTop, 0);
+    view.unmount();
+  });
+});
+
+test('BROKER-PANES a screen with no room for a box, and a window whose pages pick no piece, keep the card in the window (mutants: the room unasked)', () => {
+  onScreen(SMALL, (host) => {
+    const view = mountReforge(host);
+    assert.equal(one(host, 'broker-apart').children.length, 0);
+    assert.equal(one(host, 'broker-side').parentNode, one(host, 'broker-body'));
+    view.unmount();
+  });
+  onScreen(WIDE, (host) => {
+    for (const pages of [['codex'], ['lift']]) {
+      const view = mountReforge(host, 2, { pages });
+      assert.equal(byClass(host, 'broker-apart').length, 0, `${pages} alone`);
+      assert.ok(!one(host, 'reforge-shell').className.includes('card-apart'), 'and keeps the middle of the screen');
+      view.unmount();
+    }
+  });
+});
+
+test('BROKER-PANES a window made smaller brings the box\'s card back into it, and one made bigger puts it out again (mutants: the size unheard)', () => {
+  onScreen(WIDE, (host, turnTo) => {
+    const view = mountReforge(host);
+    const box = one(host, 'broker-apart');
+    const side = one(host, 'broker-side');
+    turnTo(SMALL);
+    assert.equal(side.parentNode, one(host, 'broker-body'));
+    turnTo(PHONE);
+    assert.equal(side.parentNode, one(host, 'broker-offers'));
+    assert.equal(side.getAttribute('role'), 'listitem');
+    turnTo(WIDE);
+    assert.equal(side.parentNode, box);
+    assert.equal(side.getAttribute('role'), undefined, 'a row of the list no more');
+    view.unmount();
+  });
+});
+
 test('BROKER-PANES a phone turned on its side moves the card beside the rows, and back under its row (mutants: the turn unheard)', () => {
-  onScreen(true, (host, media) => {
+  onScreen(PHONE, (host, turnTo) => {
     const body = document.createElement('div');
     const list = document.createElement('ul');
     host.append(body);
@@ -175,11 +270,9 @@ test('BROKER-PANES a phone turned on its side moves the card beside the rows, an
       panes.shows('rows', 'second');
     });
     assert.equal(panes.side.parentNode, list);
-    media.matches = false;
-    for (const onChange of media.listeners) onChange();
-    assert.equal(panes.side.parentNode, body);
-    media.matches = true;
-    for (const onChange of media.listeners) onChange();
+    turnTo(WIDE);
+    assert.equal(panes.side.parentNode, body, 'this window has no box: the card is in it on a wide screen too');
+    turnTo(PHONE);
     assert.equal(list.children[2], panes.side);
   });
 });
@@ -192,7 +285,7 @@ test('BROKER-PANES the Broker and the Wyrd move nothing on a phone\'s press: the
     scrolledTo.push(this.className);
   };
   try {
-    onScreen(true, (host) => {
+    onScreen(PHONE, (host) => {
       const day = 20000;
       const stock = brokerStock(day);
       const view = mountBrokerWindow(host, {
@@ -209,7 +302,7 @@ test('BROKER-PANES the Broker and the Wyrd move nothing on a phone\'s press: the
       assert.equal(one(host, 'broker-card').parentNode.className, 'broker-side');
       view.unmount();
     });
-    onScreen(true, (host) => {
+    onScreen(PHONE, (host) => {
       const view = mountWyrdWindow(host, {
         state: () => ({ cakes: 10, wares: [], given: 3, taken: 0 }),
         worn: () => null,
@@ -236,6 +329,16 @@ test('BROKER-PANES the Broker and the Wyrd move nothing on a phone\'s press: the
 test('BROKER-PANES the sheet gives the rows and the card a scroll each, and one column puts the card in the rows\' own', () => {
   assert.match(BROKER_CSS, /\.broker-offers, \.broker-side \{ [^}]*min-height: 0; overflow-y: auto;/);
   assert.match(BROKER_CSS, /@media \(max-width: 720px\) \{[^@]*\.broker-side \{ flex: 0 0 auto; overflow: visible; \}/);
+});
+
+test('BROKER-PANES the sheet keeps the window still whatever the box holds: the box\'s column stands when it is empty, and its height is no part of the window\'s row', () => {
+  const start = BROKER_CSS.indexOf(`@media ${CARD_APART_SCREEN} {`);
+  assert.ok(start > 0, 'laid only where there is room');
+  const apart = BROKER_CSS.slice(start, BROKER_CSS.indexOf('\n}', start));
+  assert.match(apart, /grid-template-rows: minmax\(0, 1fr\) auto minmax\(0, 1fr\);/);
+  assert.match(apart, /\.card-apart > \.broker-win \{ grid-row: 2; grid-column: 2;/);
+  assert.match(apart, /\.card-apart > \.broker-apart \{ grid-row: 2 \/ 4; grid-column: 3;[^}]*max-height: 100%;/);
+  assert.match(BROKER_CSS, /\.broker-apart:empty \{ display: none; \}/);
 });
 
 test('BROKER-PANES the controller\'s bindings stay where the player scrolled them as a binding is pressed (mutants: the card drawn unheld)', () => {

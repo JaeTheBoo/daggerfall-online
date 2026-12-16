@@ -123,7 +123,7 @@
   {
     "name": "AUDITLOOT-F6-classic-sheet-without",
     "file": "src/ui/reforgeWindow.js",
-    "old": "  const sheets = [\n    [BROKER_SKIN_STYLE_ID, brokerSkinCss],\n    [REFORGE_SKIN_STYLE_ID, () => REFORGE_CSS],\n  ];",
+    "old": "  const sheets = [\n    [BROKER_SKIN_STYLE_ID, brokerSkinCss],\n    [REFORGE_SKIN_STYLE_ID, reforgeSkinCss],\n  ];",
     "new": "  const sheets = [[BROKER_SKIN_STYLE_ID, brokerSkinCss]];",
     "tests": [
       "test/systems/auditloot.test.js"

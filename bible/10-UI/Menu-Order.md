@@ -49,6 +49,17 @@ its place as the last card closes above it; only at the head of the list, with n
 pane that shows another page or item starts at its top (`shows`). The row pressed keeps the keyboard's focus. A window
 that draws its scrolled pane again on every press goes through `src/ui/domRepaint.js` `repaintKeepingScroll`.
 
+**The picked piece stands beside the Reforge.** On the Reforge, Imprint and Sockets pages the card is in a box of its
+own, to the right of the window, and follows the piece picked (`createBrokerPanes`' `shell`, `CARD_APART_PAGES` in
+`src/ui/reforgeWindow.js`). The window stands in one place on every page and for every piece: the sheet keeps the
+box's room when it is empty, and gives its height no part in the window's. A screen under 900px wide or 500px high
+(`CARD_APART_SCREEN`) has no room for it, so the card stays in the window.
+
+**A held imprint says what it does** (`src/ui/imprintTip.js`). Each row of "Your imprints" opens the HUD's hover card
+(`src/ui/hud/hudTip.js`) with its power, its Legendary and the power's whole text: under the pointer, on focus and on
+a tap. The card follows its row through a redraw and a scroll. The classic skin has no hover card of its own, so the
+Reforge lays the rules there (`reforgeSkinCss`).
+
 ## Rules
 
 - Organize the decoration, store and crafting menus so they are readable; text lists are too much, so pictures come
@@ -68,10 +79,12 @@ that draws its scrolled pane again on every press goes through `src/ui/domRepain
 - `src/ui/decorPanel.js`, `src/scenes/decor/decorTool.js` - the decorator and model pictures
 - `src/ui/enhanced/enhancedTrade.js` - the counter
 - `src/ui/professions/profPages.js` - station tiles
-- `src/ui/brokerPanes.js` - the rows and the card of the Broker's windows, held in place
+- `src/ui/brokerPanes.js` - the rows and the card of the Broker's windows, held in place, and the card's box
+- `src/ui/imprintTip.js` - what a held imprint does, in a hover card
 - `src/scenes/shipPortraits.js`, `src/scenes/panelPicture.js` - ship and model portraits
 - `test/ui/menuorder.test.js` - glyphs, tiles, prices, stations, refused presses, portraits
-- `test/ui/brokerpanes.test.js` - a press leaves the view where it was
+- `test/ui/brokerpanes.test.js` - a press leaves the view where it was, and the box beside the Reforge
+- `test/ui/imprinttip.test.js` - a held imprint's hover card
 - `tools/noticeBoardProbe.mjs` - the board's tabs in Chromium at desktop and phone sizes
 
 ## Open

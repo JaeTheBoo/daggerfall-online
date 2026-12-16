@@ -49,7 +49,8 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
   to Rare, never to Legendary (`IMBUE_PRICE`). The piece is marked `imbued` and sells as the piece it was (Dudey).
 - **The codex** (`src/systems/loot/lootCodex.js`) records each Legendary found.
 - **Gain Imprint**, on the Reforge's Imprint page, destroys a known Legendary for one imprint of its power. It asks
-  first. Imprints stack, one for each Legendary destroyed, and belong to the character (`imprintCharges`).
+  first. Imprints stack, one for each Legendary destroyed, and belong to the character (`imprintCharges`). The page
+  lists the imprints held, and each says what it does in a hover card (`10-UI/Menu-Order.md`).
 - **The imprint**: a Rare of the same group spends one imprint, 20 Welkynd Shards and 5,000 gold to take that power.
   It stays Rare. A save with no count starts with one imprint of each Legendary its codex found.
 - **A line of light** stands over a body or pile holding Rare or better, in its tier's colour

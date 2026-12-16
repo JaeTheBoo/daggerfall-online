@@ -151,6 +151,22 @@ export const VITALS_CSS = `
 }
 `;
 
+/** The hover card's own rules (ui/hud/hudTip.js, and the pack's). The Plus sheet carries them, and the Reforge lays them
+ *  on the classic skin, where its imprints wear the card (ui/imprintTip.js). */
+export const HUD_TIP_CSS = `.inv-tip, .inv-menu { position: fixed; z-index: 39; font-family: ${PIXEL_STACK}; -webkit-font-smoothing: none;
+  font-variant-ligatures: none; color: #d8cfae; }
+.inv-tip { pointer-events: none; width: min(290px, 80vw); max-height: calc(100vh - 16px); overflow: hidden; }
+.inv-tip > .card { margin: 0; padding: 14px 16px 12px; border: 2px solid; }
+.inv-tip h3 { margin: 0 0 4px; font: inherit; font-size: 17px; letter-spacing: 0.04em; color: #efe8d6;
+  text-shadow: 1px 1px 0 #050608, 2px 2px 0 rgba(0,0,0,0.45); }
+.inv-tip .meta { margin: 0 0 8px; font-size: 12px; color: #a89f88; }
+/* HUD-TIP / STATUS-TIPS (ui/hud/hudTip.js): the HUD's hover card is the pack's card - a narrower one, its lines plain words */
+.inv-tip.hud-tip { width: min(260px, 80vw); z-index: 39; }   /* over the HUD (z 4), under the asset picker (dataSource.js ASSET_PICKER_Z, MWFIX 1) */
+.inv-tip.hud-tip .hud-tip-line { margin: 0 0 4px; font-size: 14px; line-height: 1.3; color: #efe8d6; }
+.inv-tip.hud-tip .hud-tip-foot { margin: 6px 0 0; padding-top: 6px; font-size: 12px; color: #a89f88;
+  border-top: 2px solid rgba(5,6,8,0.45); box-shadow: inset 0 1px 0 rgba(163,152,128,0.16); }
+`;
+
 /** PLUS1: the Plus-only fixes that are not the kit's paint. */
 export const PLUS_FIX_CSS = `
 /* DROPS-AUDIT F4: the drop's PLUS4/PLUS5 edits to the held map's choices and the counter's columns landed in the
@@ -425,33 +441,21 @@ body .dfchat-form .dfchat-close { min-width: 32px; padding: 4px 8px; }
 
 /* PLUS7: THE INVENTORY'S HOVER CARD AND RIGHT-CLICK MENU (ui/enhanced/enhancedInventory.js). They float on <body>, outside
    the pack's own sheet scope, so they carry their own face; the kit's panel role colours them per theme. */
-.inv-tip, .inv-menu { position: fixed; z-index: 39; font-family: ${PIXEL_STACK}; -webkit-font-smoothing: none;
-  font-variant-ligatures: none; color: #d8cfae; }
-.inv-tip { pointer-events: none; width: min(290px, 80vw); max-height: calc(100vh - 16px); overflow: hidden; }
-/* AUDIT SET U13: a hover card taller than the screen sheds what a glance can spare (ui/enhanced/enhancedInventory.js fitTip) -
+${HUD_TIP_CSS}/* AUDIT SET U13: a hover card taller than the screen sheds what a glance can spare (ui/enhanced/enhancedInventory.js fitTip) -
    CARD-FIT: its set and sigil blocks are the card's short dress already, so the steps take the picture's size, then
    the picture and the tiers' briefs (their names stay); the Info box keeps every word. The screen's edge is the last
    word. */
 .inv-tip.tip-compact .bigicon img { width: 56px; height: 56px; }
 .inv-tip.tip-compact .set-tier-text { font-size: 11px; line-height: 1.2; }
 .inv-tip.tip-tight .bigicon, .inv-tip.tip-tight .set-tier-text, .inv-tip.tip-tight .sigil-note { display: none; }
-.inv-tip > .card { margin: 0; padding: 14px 16px 12px; border: 2px solid; }
 .inv-tip .bigicon { display: flex; justify-content: center; margin: 0 0 8px; }
 .inv-tip .bigicon img { width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
-.inv-tip h3 { margin: 0 0 4px; font: inherit; font-size: 17px; letter-spacing: 0.04em; color: #efe8d6;
-  text-shadow: 1px 1px 0 #050608, 2px 2px 0 rgba(0,0,0,0.45); }
-.inv-tip .meta { margin: 0 0 8px; font-size: 12px; color: #a89f88; }
 .inv-tip .rarity { margin: 0 0 8px; padding: 0; list-style: none; font-size: 12px; color: ${FRAME_TONES.brassHi}; }   /* RARITY-UI: the tier line wears its pips, so the list's bullets went */
 .inv-tip dl.stats > .pair { display: contents; }   /* CARD-FIT: a pair's group steps out of the hover card's grid */
 .inv-tip dl.stats { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0; padding-top: 8px;
   border-top: 2px solid rgba(5,6,8,0.45); box-shadow: inset 0 1px 0 rgba(163,152,128,0.16); }
 .inv-tip dt { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #a89f88; align-self: center; }
 .inv-tip dd { margin: 0; font-size: 14px; color: #efe8d6; text-align: right; font-variant-numeric: tabular-nums; }
-/* HUD-TIP / STATUS-TIPS (ui/hud/hudTip.js): the HUD's hover card is the pack's card - a narrower one, its lines plain words */
-.inv-tip.hud-tip { width: min(260px, 80vw); z-index: 39; }   /* over the HUD (z 4), under the asset picker (dataSource.js ASSET_PICKER_Z, MWFIX 1) */
-.inv-tip.hud-tip .hud-tip-line { margin: 0 0 4px; font-size: 14px; line-height: 1.3; color: #efe8d6; }
-.inv-tip.hud-tip .hud-tip-foot { margin: 6px 0 0; padding-top: 6px; font-size: 12px; color: #a89f88;
-  border-top: 2px solid rgba(5,6,8,0.45); box-shadow: inset 0 1px 0 rgba(163,152,128,0.16); }
 .inv-menu { min-width: 190px; padding: 6px; display: flex; flex-direction: column; border: 2px solid; }
 .inv-menu-head { margin: 2px 6px 6px; padding-bottom: 6px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
   color: ${FRAME_TONES.brassHi}; border-bottom: 2px solid rgba(5,6,8,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1021,6 +1025,9 @@ body .lk-host .lk-win .lk-acts button[aria-disabled="true"]:active, body .lk-hos
 html.plus-pad-prompts-visible .lk-host { padding-bottom: calc(var(--plus-pad-clearance, 0px) + 8px); }
 html.plus-pad-prompts-visible .lk-win { max-height: calc(100dvh - var(--plus-pad-clearance, 0px) - 16px); }
 @media (prefers-reduced-motion: reduce) { .lk-win { scroll-behavior: auto; } }`;
+/** The screens with room for a card's box beside its window (ui/brokerPanes.js). A phone on its side has neither the
+ *  width for both nor the height for the narrower window's tabs. */
+export const CARD_APART_SCREEN = '(min-width: 900px) and (min-height: 500px)';
 /** SET7: the Sigil Broker's window (ui/brokerWindow.js) - every rule the window's own class; the window lays it itself on the classic skin (AUDIT SET U1), with the kit made for its roles alone. */
 export const BROKER_CSS = `/* ── SET7: THE SIGIL BROKER'S WINDOW (ui/brokerWindow.js) - the Info box's kind: a stone window over the world, the
    day's six offers in a list, the one pressed shown whole beside it (under it on a phone). The kit dresses the window,
@@ -1103,6 +1110,21 @@ body .broker-shell .broker-win .act[aria-disabled="true"]:active, body .broker-s
   box-shadow: 0 0 0 1px rgba(5,6,8,0.6); translate: none; cursor: help; }
 body .broker-shell .broker-win .act[aria-disabled="true"]:focus-visible { outline: 2px solid #9c937d; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .broker-shell .aura-ring { animation: none; } }
+/* ui/brokerPanes.js: a window whose card stands in a box beside it, on a screen with room for both. The box's room is
+   kept when no card is in it and its height is its own, so the window stays where it is on every page and for every row.
+   The spare room is shared out so that a wide screen still has the window in its middle. A dress whose frame reaches
+   further out (ui/grimoireDress.js) asks for a wider gap and edge */
+.broker-shell > .broker-apart:empty { display: none; }
+@media ${CARD_APART_SCREEN} {
+  .broker-shell.card-apart { --gap: var(--apart-gap, 24px); padding: 16px var(--apart-edge, 16px);
+    display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 980px) minmax(calc(var(--gap) + clamp(270px, 32vw, 436px)), 1fr); }
+  .broker-shell.card-apart > .broker-win { grid-row: 2; grid-column: 2; width: 100%; }
+  .broker-shell.card-apart > .broker-apart { grid-row: 2 / 4; grid-column: 3; align-self: start;
+    width: min(436px, 100% - var(--gap)); max-height: 100%; margin-left: var(--gap); }
+  .broker-apart > .broker-side { flex: 0 1 auto; padding: 14px 16px; }
+  .broker-apart > .broker-side > .broker-card { padding: 0; border: 0; background: none; box-shadow: none; }   /* the box is its frame */
+}
 @media (max-width: 720px) {
   .broker-shell { padding: 8px; }
   .broker-head { padding: 10px 12px; }
@@ -1124,6 +1146,9 @@ body .broker-shell .broker-win .act[aria-disabled="true"]:focus-visible { outlin
 export const REFORGE_CSS = `/* ── LOOT9/LOOT10: THE REFORGE'S WINDOW (ui/reforgeWindow.js) ── */
 .reforge-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px 0; }
 .reforge-tabs[hidden] { display: none; }
+@media ${CARD_APART_SCREEN} {
+  .card-apart .reforge-tab { padding-left: 12px; padding-right: 12px; }   /* seven pages in one line of the narrower window */
+}
 .broker-offer.codex-row, .broker-offer.codex-set { grid-template-columns: minmax(0, 1fr); }
 .broker-offer.codex-set { cursor: default; }
 .broker-offer.imprint-held { cursor: default; }

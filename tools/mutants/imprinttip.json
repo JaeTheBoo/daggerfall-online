@@ -1,0 +1,128 @@
+[
+  {
+    "name": "IMPRINT-TIP-the-brief-in-its-place",
+    "file": "src/ui/imprintTip.js",
+    "old": "`${power.text}${offNote}.`",
+    "new": "`${power.brief}${offNote}.`",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-survival-note-dropped",
+    "file": "src/ui/imprintTip.js",
+    "old": "power.survival && !survivalOn() ? SURVIVAL_OFF_NOTE : ''",
+    "new": "''",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-rows-unbound",
+    "file": "src/ui/imprintTip.js",
+    "old": "return tip ? { node: row, tip, key: keyOf(row) } : null;",
+    "new": "return null;",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-box-left-over-a-gone-row",
+    "file": "src/ui/imprintTip.js",
+    "old": "    hideHudTip();\n    if (row && isInSight(row, list))",
+    "new": "    if (!row) return;\n    hideHudTip();\n    if (isInSight(row, list))",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-box-left-over-a-scrolled-row",
+    "file": "src/ui/imprintTip.js",
+    "old": "if (row && isInSight(row, list))",
+    "new": "if (row)",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-scroll-unheard",
+    "file": "src/ui/imprintTip.js",
+    "old": "  list.addEventListener('scroll', follow, { passive: true });\n",
+    "new": "",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-another-box-taken",
+    "file": "src/ui/imprintTip.js",
+    "old": "if (typeof openKey !== 'string' || !openKey.startsWith(KEY_PREFIX)) return;",
+    "new": "if (!openKey) return;",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-list-never-let-go",
+    "file": "src/ui/imprintTip.js",
+    "old": "      unbindTips();\n",
+    "new": "",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-redraw-unfollowed",
+    "file": "src/ui/reforgeWindow.js",
+    "old": "    imprintTips.follow();\n",
+    "new": "",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-window-shut-over-it",
+    "file": "src/ui/reforgeWindow.js",
+    "old": "      imprintTips.unbind();\n",
+    "new": "",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-row-out-of-reach",
+    "file": "src/ui/reforgeWindow.js",
+    "old": "      row.dataset.rarity = 'legendary';\n      row.setAttribute('tabindex', '0');\n",
+    "new": "      row.dataset.rarity = 'legendary';\n",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-focus-unheard",
+    "file": "src/ui/hud/hudTip.js",
+    "old": "    ['focusin', over],\n",
+    "new": "",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-focus-lost-unheard",
+    "file": "src/ui/hud/hudTip.js",
+    "old": "    ['focusout', out],\n",
+    "new": "",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  },
+  {
+    "name": "IMPRINT-TIP-the-classic-skin-undressed",
+    "file": "src/ui/reforgeWindow.js",
+    "old": "[REFORGE_CSS, HUD_TIP_CSS, ",
+    "new": "[REFORGE_CSS, ",
+    "tests": [
+      "test/ui/imprinttip.test.js"
+    ]
+  }
+]
