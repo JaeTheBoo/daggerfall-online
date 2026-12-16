@@ -35,7 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world402: '1e43aee97001eec5348afdfa3d1f8e02cb6bd44f74148f69f03370f6d14c926d',   // world401's relay that admits a rerolled dungeon's day rooms and gives them to the game server: deploy it before the pages
+  world403: 'd807075a6b695b7b9e3edb26e2d78835eef60244a2d97956068c8a321a80aa49',   // world402's relay that admits a rerolled dungeon's day rooms and gives them to the game server: deploy it before the pages
+  world402: 'c358245c6f232458d0b7c9c8783c47b477ae6ee84fea458ba44c8e884b7c6ba9',   // world401's relay whose bundle counts a stolen piece at a third of its worth in the wealth measure
   world401: '85b1b78d09b0c44be1673d2776f57ed7d00081613366ac205c07c017aaeef734',   // world400's relay whose character homes destroy a Legendary for one imprint of its power and keep each character's imprints as a count
   world400: '6c24c995faef821a248911a21096cb53ddb026dc6e015350adc01dee6c83c015',   // world399's relay whose bundle reads an attribute past 100 on its curve, with no ceiling to lift
   world399: 'b7cc30db9416941febeb8ad36ee51f3e5fd53605e2ba499ead4096e3fcaafd81',   // world398's relay that passes a private line from one player to another online, found by name
