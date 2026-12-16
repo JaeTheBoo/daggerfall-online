@@ -218,10 +218,64 @@
   {
     "name": "gsdayroll-door-reads-today-only",
     "file": "server-account/src/dungeonDays.js",
-    "old": "  addRows(rolls, (await rowsStatement(ctx.db, opened.day, [opened.id]).all())?.results);",
-    "new": "  addRows(rolls, (await rowsStatement(ctx.db, dungeonDayOf(ctx.nowS * 1000), [opened.id]).all())?.results);",
+    "old": "  const drawn = await drawnDay(ctx, opened.day);",
+    "new": "  const drawn = await drawnDay(ctx, dungeonDayOf(ctx.nowS * 1000));",
     "tests": [
       "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "gsdayroll-door-draws-a-day",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "  const drawn = await drawnDay(ctx, opened.day);",
+    "new": "  const drawn = await drawDay({ ...ctx, rand: (bytes) => crypto.getRandomValues(bytes) }, opened.day);",
+    "tests": [
+      "test/server/gsdayroll.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-one-roll-for-every-dungeon",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "encoder.encode(`dungeon:${id}`)",
+    "new": "encoder.encode('dungeon:')",
+    "tests": [
+      "test/server/dungeondays.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-second-ask-draws-the-day-again",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "INSERT OR IGNORE INTO dungeon_days",
+    "new": "INSERT OR REPLACE INTO dungeon_days",
+    "tests": [
+      "test/server/dungeondays.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-day-drawn-by-the-odds-of-now",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "  const odds = row ? oddsOfText(row.odds) : null;",
+    "new": "  const odds = row ? await dungeonOdds(ctx.db) : null;",
+    "tests": [
+      "test/server/dungeondays.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-asks-unbounded",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "DUNGEON_DAY_ASKS_MAX, DUNGEON_DAY_ASKS_WINDOW_S))",
+    "new": "Infinity, DUNGEON_DAY_ASKS_WINDOW_S))",
+    "tests": [
+      "test/server/dungeondays.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-secret-left-empty",
+    "file": "server-account/src/dungeonDays.js",
+    "old": "  ctx.rand(bytes);\n",
+    "new": "",
+    "tests": [
+      "test/server/dungeondays.test.js"
     ]
   },
   {

@@ -2686,8 +2686,7 @@ export function accountHunt({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
 }
 
 /** The day's rolls of the dungeons past the Bay that reroll (server-account/src/dungeonDays.js): `days` asks today's
- *  roll of each map id, drawn by the service the first time anyone asks. Every answer is `call`'s shape; each is waited
- *  for ACCOUNT_ACT_WAIT_MS at most. */
+ *  roll of each map id. Every answer is `call`'s shape; each is waited for ACCOUNT_ACT_WAIT_MS at most. */
 export function accountDungeonDays({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   const post = waitedPost({ fetch, storage }, waitMs);
   return { days: (ids) => post('/v1/dungeons/days', { ids }) };

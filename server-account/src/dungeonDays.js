@@ -1,68 +1,77 @@
 // @ts-check
-// A rerolling dungeon past the Bay stands for a UTC day on one roll, drawn here the first time anyone asks for it that
-// day and kept, so every page and the game server lay the same dungeon from it. A roll holds only numbers
-// (src/world/dungeon/dungeonDayRoll.js), so this service draws and checks it with no game files. The odds it is drawn
-// by are staff's, a realm setting on the Settings tab (staffConfig.js), else the Bay's own mix.
+// The dungeons past the Bay that reroll stand for a UTC day on that day's rolls, the same for every page and the game
+// server. The day's first ask keeps one row: a random secret and the odds in force. A dungeon's roll is drawn from a
+// keyed hash of its map id under that secret, so the whole world's day is one row, and a roll told gives away no
+// other's. A roll holds only numbers (src/world/dungeon/dungeonDayRoll.js), so no game files are needed here. The odds
+// are staff's, a realm setting on the Settings tab (staffConfig.js), else the Bay's own mix.
 import {
   DAY_ROLLS_ASK_MAX,
   DEFAULT_DAY_ODDS,
   dayOddsOf,
   dungeonDayOf,
-  isDayRollFor,
   rollDayFor,
 } from '../../src/world/dungeon/dungeonDayRoll.js';
 import { isRerollingId } from '../../src/net/madeDungeonIds.js';
 import { openGsDayRoll } from '../../src/net/gsDayRollLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
-import { overRate } from './accounts.js';
+import { overAccountRate } from './accounts.js';
 import { grantKeyOf } from './gsGrants.js';
 import { DB_ROOT } from './service.js';
+
+/** @typedef {import('../../src/world/dungeon/dungeonDayRoll.js').DayOdds} DayOdds */
+/** @typedef {{ key: CryptoKey, odds: DayOdds }} DrawnDay what a day's rolls are worked out from */
 
 /** The door a page asks a day's rolls through. */
 export const DUNGEON_DAY_ROUTES = Object.freeze(['/v1/dungeons/days']);
 
-/** The days a roll is kept and can be read again. A quest or a save keeps its own roll, so an older row is unused. */
-export const DUNGEON_DAYS_KEEP = 30;
-
-/** The asks an account may make in an hour that draw new rolls: a walk across a province asks a few dozen. */
-export const DUNGEON_ROLL_ASKS_MAX = 120;
-/** The window DUNGEON_ROLL_ASKS_MAX is counted over. */
-export const DUNGEON_ROLL_WINDOW_S = 60 * 60;
+/** The asks an account may make in an hour. The fastest journey crosses about 650 cells in one, an ask each. */
+export const DUNGEON_DAY_ASKS_MAX = 1200;
+/** The window DUNGEON_DAY_ASKS_MAX is counted over. */
+export const DUNGEON_DAY_ASKS_WINDOW_S = 60 * 60;
 
 /** The key the odds are kept under in realm_config. */
 const ODDS_KEY = 'dungeons';
 
-/** How long an isolate keeps the odds it read: a change staff make is read within a minute everywhere. */
-const ODDS_KEEP_MS = 60_000;
-/** @type {WeakMap<object, { at: number, odds: import('../../src/world/dungeon/dungeonDayRoll.js').DayOdds }>} */
-const keptOdds = new WeakMap();
-/** The binding behind a request's counted database, which the odds are kept by. @param {any} db */
-const keepKeyOf = (db) => (db && typeof db === 'object' ? (db[DB_ROOT] ?? db) : null);
+/** The bytes of a day's secret. */
+const SECRET_BYTES = 32;
+/** The numbers one dungeon's roll may take, one for each 32-bit word of its hash. A lair's takes six. */
+const DRAWS_MAX = 8;
+/** The span of a 32-bit word. */
+const WORD_SPAN = 2 ** 32;
+
+/** The days an isolate keeps ready: today's, and those that quests still hold. */
+const READY_DAYS_MAX = 64;
+/** @type {WeakMap<object, Map<number, DrawnDay>>} the days read so far, oldest first, by the database they came from */
+const readyDays = new WeakMap();
+
+const encoder = new TextEncoder();
 
 /**
- * The odds in force: the ones staff saved, else the Bay's own mix. Kept by the isolate for a minute.
- * @param {any} db
- * @returns {Promise<import('../../src/world/dungeon/dungeonDayRoll.js').DayOdds>}
+ * A JSON text's odds, or null for one no roll could be drawn by.
+ * @param {unknown} text
+ * @returns {?DayOdds}
  */
-export async function dungeonOdds(db) {
-  const keepKey = keepKeyOf(db);
-  const kept = keepKey ? keptOdds.get(keepKey) : null;
-  if (kept && Date.now() - kept.at < ODDS_KEEP_MS) return kept.odds;
-  const row = await db.prepare('SELECT value FROM realm_config WHERE key = ?').bind(ODDS_KEY).first();
-  let saved = null;
+function oddsOfText(text) {
   try {
-    saved = dayOddsOf(JSON.parse(row?.value ?? 'null'));
+    return dayOddsOf(JSON.parse(String(text)));
   } catch {
-    saved = null;
+    return null;
   }
-  const odds = saved ?? DEFAULT_DAY_ODDS;
-  if (keepKey) keptOdds.set(keepKey, { at: Date.now(), odds });
-  return odds;
 }
 
 /**
- * Staff's odds saved: checked by dayOddsOf, kept under `by` (a handle) and read again at once here. Answers the odds
- * kept and the value they replaced (`was`, null when none stood), or null for odds no roll could be drawn by.
+ * The odds the next day is drawn by: the ones staff saved, else the Bay's own mix.
+ * @param {any} db
+ * @returns {Promise<DayOdds>}
+ */
+export async function dungeonOdds(db) {
+  const row = await db.prepare('SELECT value FROM realm_config WHERE key = ?').bind(ODDS_KEY).first();
+  return oddsOfText(row?.value ?? 'null') ?? DEFAULT_DAY_ODDS;
+}
+
+/**
+ * Staff's odds saved: checked by dayOddsOf and kept under `by` (a handle). A day already drawn keeps its own. Answers
+ * the odds kept and the value they replaced (`was`, null when none stood), or null for odds no roll could be drawn by.
  * @param {any} db @param {unknown} value @param {number} nowS @param {string|null} by
  */
 export async function setDungeonOdds(db, value, nowS, by) {
@@ -75,9 +84,86 @@ export async function setDungeonOdds(db, value, nowS, by) {
     )
     .bind(ODDS_KEY, JSON.stringify(odds), nowS, by)
     .run();
-  const keepKey = keepKeyOf(db);
-  if (keepKey) keptOdds.delete(keepKey);
   return { config: odds, was: was?.value ?? null };
+}
+
+/**
+ * The days this isolate keeps ready for a database. A request's counted database stands on its binding, which is the
+ * same from one request to the next.
+ * @param {any} db
+ * @returns {Map<number, DrawnDay>}
+ */
+function readyDaysOf(db) {
+  const root = db[DB_ROOT] ?? db;
+  const days = readyDays.get(root) ?? new Map();
+  readyDays.set(root, days);
+  return days;
+}
+
+/** The statement that reads a day's row. @param {any} db @param {number} day */
+const dayStatement = (db, day) => db.prepare('SELECT secret, odds FROM dungeon_days WHERE day = ?').bind(day);
+
+/**
+ * A day's row made ready to draw from, and kept ready: a row never changes. Null for no row, or odds this build cannot
+ * draw by.
+ * @param {{ db: any, subtle: SubtleCrypto }} ctx @param {number} day @param {{ secret: string, odds: string } | null | undefined} row
+ * @returns {Promise<?DrawnDay>}
+ */
+async function readyDay(ctx, day, row) {
+  const odds = row ? oddsOfText(row.odds) : null;
+  if (!row || !odds) return null;
+  const hmac = { name: 'HMAC', hash: 'SHA-256' };
+  const key = await ctx.subtle.importKey('raw', encoder.encode(row.secret), hmac, false, ['sign']);
+  const drawn = { key, odds };
+  const days = readyDaysOf(ctx.db);
+  days.set(day, drawn);
+  while (days.size > READY_DAYS_MAX) days.delete(days.keys().next().value ?? day);
+  return drawn;
+}
+
+/**
+ * A day already drawn, or null.
+ * @param {{ db: any, subtle: SubtleCrypto }} ctx @param {number} day
+ * @returns {Promise<?DrawnDay>}
+ */
+async function drawnDay(ctx, day) {
+  return readyDaysOf(ctx.db).get(day) ?? readyDay(ctx, day, await dayStatement(ctx.db, day).first());
+}
+
+/**
+ * A day, drawn now if no ask has drawn it yet. Two asks at once both read the row that was kept.
+ * @param {{ db: any, subtle: SubtleCrypto, nowS: number, rand: (bytes: Uint8Array) => unknown }} ctx @param {number} day
+ * @returns {Promise<?DrawnDay>}
+ */
+async function drawDay(ctx, day) {
+  const drawn = await drawnDay(ctx, day);
+  if (drawn) return drawn;
+  const bytes = new Uint8Array(SECRET_BYTES);
+  ctx.rand(bytes);
+  const secret = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  const insert = 'INSERT OR IGNORE INTO dungeon_days (day, secret, odds, drawn_at) VALUES (?, ?, ?, ?)';
+  const odds = JSON.stringify(await dungeonOdds(ctx.db));
+  const answers = await ctx.db.batch([
+    ctx.db.prepare(insert).bind(day, secret, odds, ctx.nowS),
+    dayStatement(ctx.db, day),
+  ]);
+  return readyDay(ctx, day, answers.at(-1)?.results?.[0]);
+}
+
+/**
+ * A dungeon's roll on a drawn day. A past day's rooms are laid from it again, so a day kept must always draw the same:
+ * a change to what a roll draws, or in what order, needs a way of its own beside this one.
+ * @param {SubtleCrypto} subtle @param {DrawnDay} drawn @param {number} id
+ */
+async function rollOn(subtle, { key, odds }, id) {
+  const words = new DataView(await subtle.sign('HMAC', key, encoder.encode(`dungeon:${id}`)));
+  let taken = 0;
+  return rollDayFor(id, odds, () => {
+    if (taken === DRAWS_MAX) throw new RangeError(`a roll takes ${DRAWS_MAX} numbers at most`);
+    const word = words.getUint32(taken * Uint32Array.BYTES_PER_ELEMENT);
+    taken += 1;
+    return word / WORD_SPAN;
+  });
 }
 
 /**
@@ -91,88 +177,27 @@ function askedIdsOf(ids) {
 }
 
 /**
- * A draw in [0, 1) from the request's own random bytes.
- * @param {(bytes: Uint32Array) => unknown} fillRandom
- * @returns {() => number}
- */
-const drawsFrom = (fillRandom) => () => {
-  const word = new Uint32Array(1);
-  fillRandom(word);
-  return word[0] / 2 ** 32;
-};
-
-/**
- * A stored roll read back, or null for one its kind's check refuses.
- * @param {number} id @param {string} text
- */
-function storedRollOf(id, text) {
-  let roll = null;
-  try {
-    roll = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  return isDayRollFor(id, roll) ? roll : null;
-}
-
-/**
- * The statement that reads a day's rolls for the ids, the day first among its values.
- * @param {any} db @param {number} day @param {readonly number[]} ids
- */
-const rowsStatement = (db, day, ids) =>
-  db
-    .prepare(`SELECT map_id, roll FROM dungeon_days WHERE day = ? AND map_id IN (${ids.map(() => '?').join(', ')})`)
-    .bind(day, ...ids);
-
-/**
- * Adds each row's roll the kind's check reads to `rolls`, by map id.
- * @param {Map<number, object>} rolls @param {any[] | undefined} rows
- */
-function addRows(rolls, rows) {
-  for (const row of rows ?? []) {
-    const roll = storedRollOf(Number(row.map_id), String(row.roll));
-    if (roll) rolls.set(Number(row.map_id), roll);
-  }
-}
-
-/**
- * A day's rolls for the dungeons a page names in `ids`. Today's are drawn where none stands yet, and the first draw
- * kept is everyone's: two asks at once both read the one that was kept. An earlier day (`day`, within
- * DUNGEON_DAYS_KEEP) is only read. Answers `{ day, rolls }`, rolls keyed by map id, or `{ error }`: 'body' for ids or a
- * day it will not read, 'rate' past the account's draws for the hour.
- * @param {{ db: any, nowS: number, rand: (bytes: Uint32Array) => unknown }} ctx
+ * Today's rolls for the dungeons a page names in `ids`. Answers `{ day, rolls }`, rolls keyed by map id, or `{ error }`:
+ * 'body' for ids it will not read, 'rate' past the account's asks for the hour.
+ * @param {{ db: any, subtle: SubtleCrypto, nowS: number, rand: (bytes: Uint8Array) => unknown }} ctx
  * @param {{ id: string }} player @param {any} body
  */
 export async function dungeonDays(ctx, player, body) {
   const ids = askedIdsOf(body?.ids);
-  const today = dungeonDayOf(ctx.nowS * 1000);
-  const day = body?.day ?? today;
-  if (!ids || !Number.isInteger(day) || day > today || day < today - DUNGEON_DAYS_KEEP) return { error: 'body' };
-  /** @type {Map<number, object>} */
-  const rolls = new Map();
-  addRows(rolls, (await rowsStatement(ctx.db, day, ids).all())?.results);
-  const missing = day === today ? ids.filter((id) => !rolls.has(id)) : [];
-  if (missing.length) {
-    if (await overRate(ctx, `dungeon-days:${player.id}`, DUNGEON_ROLL_ASKS_MAX, DUNGEON_ROLL_WINDOW_S))
-      return { error: 'rate' };
-    const odds = await dungeonOdds(ctx.db);
-    const random = drawsFrom(ctx.rand);
-    const inserts = missing.flatMap((id) => {
-      const roll = rollDayFor(id, odds, random);
-      if (!roll) return [];
-      const insert = 'INSERT OR IGNORE INTO dungeon_days (map_id, day, roll, rolled_at) VALUES (?, ?, ?, ?)';
-      return [ctx.db.prepare(insert).bind(id, day, JSON.stringify(roll), ctx.nowS)];
-    });
-    const answers = await ctx.db.batch([...inserts, rowsStatement(ctx.db, day, missing)]);
-    addRows(rolls, answers.at(-1)?.results);
-  }
-  return { day, rolls: Object.fromEntries(rolls) };
+  if (!ids) return { error: 'body' };
+  if (overAccountRate(`dungeon-days:${player.id}`, ctx.nowS, DUNGEON_DAY_ASKS_MAX, DUNGEON_DAY_ASKS_WINDOW_S))
+    return { error: 'rate' };
+  const day = dungeonDayOf(ctx.nowS * 1000);
+  const drawn = await drawDay(ctx, day);
+  if (!drawn) return { day, rolls: {} };
+  const rolls = await Promise.all(ids.map((id) => rollOn(ctx.subtle, drawn, id)));
+  return { day, rolls: Object.fromEntries(ids.map((id, index) => [id, rolls[index]])) };
 }
 
 /**
  * The game server's read of one dungeon's roll for a day (src/net/gsDayRollLaw.js), proven by its signature with its
- * grant key, never a session. It reads the row kept and never draws one. Answers `{ day, roll }`, roll null where none
- * is kept or its kind's check refuses it, or `{ error }` (gsGrants.js GS_GRANT_STATUS).
+ * grant key, never a session. It draws no day. Answers `{ day, roll }`, roll null for a day no page has asked about, or
+ * `{ error }` (gsGrants.js GS_GRANT_STATUS).
  * @param {{ db: any, nowS: number, subtle: SubtleCrypto }} ctx @param {any} env @param {Uint8Array} bytes @param {unknown} sig
  */
 export async function gsDungeonDay(ctx, env, bytes, sig) {
@@ -182,18 +207,6 @@ export async function gsDungeonDay(ctx, env, bytes, sig) {
     audience: gsGrantAudienceOf(env),
   });
   if ('error' in opened) return opened;
-  /** @type {Map<number, object>} */
-  const rolls = new Map();
-  addRows(rolls, (await rowsStatement(ctx.db, opened.day, [opened.id]).all())?.results);
-  return { day: opened.day, roll: rolls.get(opened.id) ?? null };
+  const drawn = await drawnDay(ctx, opened.day);
+  return { day: opened.day, roll: drawn ? await rollOn(ctx.subtle, drawn, opened.id) : null };
 }
-
-/**
- * The hourly clock's sweep of the days past their keeping: its statement and the first day kept.
- * @param {number} nowS
- * @returns {[string, number]}
- */
-export const dungeonDaysSweep = (nowS) => [
-  'DELETE FROM dungeon_days WHERE rowid IN (SELECT rowid FROM dungeon_days WHERE day < ?1 LIMIT ?2)',
-  dungeonDayOf(nowS * 1000) - DUNGEON_DAYS_KEEP,
-];

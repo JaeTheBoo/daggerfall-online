@@ -1,7 +1,7 @@
 // @ts-check
-// A dungeon past the Bay that rerolls stands for one day on one roll: the account service draws it the first time
-// anyone asks that day, and every page and the game server lay the same dungeon from it with their own game files.
-// A roll holds only numbers and names, so a service that has no game files can draw it, keep it and check it.
+// A dungeon past the Bay that rerolls stands for one day on one roll: the account service draws it from the day's own
+// secret, and every page and the game server lay the same dungeon from it with their own game files. A roll holds only
+// numbers and names, so a service that has no game files can draw it.
 import { LOCATION_TYPES, DUNGEON_TYPES } from '../../formats/mapsFile.js';
 import { ONLINE_DUNGEON_SIZES } from '../dungeonSizeDraw.js';
 import { pickWeighted } from '../../systems/livingWorld/seed.js';
@@ -47,8 +47,8 @@ export const rolledDayOf = (location) => {
  */
 export const isLaidOn = (location, entry) => (dayRollOf(location)?.roll ?? null) === (entry?.roll ?? null);
 
-/** The most dungeons one ask for a day's rolls names: with the day beside them, under the hundred values D1 binds. */
-export const DAY_ROLLS_ASK_MAX = 64;
+/** The most dungeons one ask for a day's rolls names: about 200 stand round a player who comes to a new place. */
+export const DAY_ROLLS_ASK_MAX = 256;
 
 /** The size only a roll has, rare: more interior blocks than any dungeon of the Bay's outside the main quest. A full
  *  dungeon is Large to a player (dungeonLabel.js), so this one is Huge. */

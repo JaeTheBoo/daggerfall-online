@@ -211,7 +211,7 @@ export const REALM_SETTING_DOCS = Object.freeze({
   },
   dungeons: {
     kind: 'json',
-    words: 'The odds the dungeons past the Bay are drawn by each day. A dungeon already drawn today keeps its roll.',
+    words: 'The odds the dungeons past the Bay are drawn by each day. A day keeps the odds it began with, so a change starts the next UTC day.',
     values: 'JSON {kinds, dungeonTypes, sizes, richness, eliteShare}: whole-number weights from 0 to 1000000, and a share from 0 to 1.',
     options: optionsOf([
       ['kinds', 'A weight for each lair kind: 4 labyrinth, 7 keep, 10 ruin, 12 graveyard.'],

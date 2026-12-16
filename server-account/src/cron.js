@@ -50,7 +50,6 @@
 
 import { seaSweeps } from './seaBounty.js'; // AUDIT SEA VENTURES B5
 import { crewSweep } from './crewSigns.js'; // CREW-SIGNED
-import { dungeonDaysSweep } from './dungeonDays.js';
 import {
   closeAuctions,
   pruneMarketHistory,
@@ -429,13 +428,7 @@ export const HOUR_JOBS = Object.freeze([
     },
   ],
   // CREW-SIGNED (crewSigns.js): a hall's signed recruits, past their day's keeping
-  // and a rerolling dungeon's days past their keeping (dungeonDays.js), in the same job so no job's share shrinks
-  [
-    'crew-signs',
-    async (ctx) =>
-      (await rounds(() => deleted(ctx.db, ...crewSweep(ctx.nowS)), SWEEP_ROWS)) +
-      (await rounds(() => deleted(ctx.db, ...dungeonDaysSweep(ctx.nowS)), SWEEP_ROWS)),
-  ],
+  ['crew-signs', (ctx) => rounds(() => deleted(ctx.db, ...crewSweep(ctx.nowS)), SWEEP_ROWS)],
   // LW15 (bible/06-Systems/Living-World-II.md): the towns' patrons at their traders, the towns waiting (a read reckons its
   // own). AUDIT LW-II P8: while the market is open to everyone (market.js marketOpenFor, no account's - every switch
   // `on`); shut, its every route answers 'market-closed', and the clock paid patrons' gold anyway. AUDIT LW-II-2 S3: and

@@ -2,7 +2,7 @@
 // The game server's read of a rerolled dungeon's roll for a day (server-account/src/dungeonDays.js gsDungeonDay), so
 // it lays the room a page names as the page laid it. Pure: the game server (game-server/src/dayRollReads.js) and the
 // service both import it. The ask is signed with the game server's grant key under its own word, "gs-day-roll1"
-// (net/gsSignedAsk.js). It reads a roll already drawn and never draws one: a page names a day's room only after the
+// (net/gsSignedAsk.js). It reads a day already drawn and never draws one: a page names a day's room only after the
 // service gave it that day's roll.
 import { gsSignedAsk } from './gsSignedAsk.js';
 import { isRerollingId } from './madeDungeonIds.js';

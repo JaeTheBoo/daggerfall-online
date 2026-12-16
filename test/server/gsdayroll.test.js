@@ -1,7 +1,7 @@
 // The game server's read of a rerolled dungeon's day roll: the ask's law (src/net/gsDayRollLaw.js on
 // src/net/gsSignedAsk.js), the account service's door that answers it (server-account/src/dungeonDays.js gsDungeonDay)
 // on the real Worker and its node:sqlite database, and the reader each game server thread keeps
-// (game-server/src/dayRollReads.js). The door reads a roll a page's ask drew and never draws one.
+// (game-server/src/dayRollReads.js). The door reads a day a page's ask drew and never draws one.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../../server-account/src/index.js';
@@ -80,7 +80,7 @@ test("day roll's law: an ask for a rerolled dungeon's day opens for its audience
   assert.deepEqual(await open(body, sig), { error: 'gs-shape' });
 });
 
-test("day roll's door: the game server reads the roll a page's ask drew; a day not drawn answers none and draws nothing", async () => {
+test("day roll's door: the game server reads the roll a page was told; a day not drawn answers none and draws nothing", async () => {
   assert.ok(ROUTES.has(GS_DAY_ROLL_PATH));
   const stood = await standDrawn();
   const { day, rolls } = stood.drawn;
@@ -91,7 +91,7 @@ test("day roll's door: the game server reads the roll a page's ask drew; a day n
   assert.ok(isSpawnDayRoll(spawn.body.roll));
   assert.deepEqual(spawn.body, { day, roll: rolls[SPAWN_ID] });
   const kept = rowCount(stood.service);
-  assert.deepEqual(await askDoor(stood, { id: OTHER_LAIR_ID, day }), { status: 200, body: { day, roll: null } }, 'no page asked for it');
+  assert.ok(isLairDayRoll((await askDoor(stood, { id: OTHER_LAIR_ID, day })).body.roll), 'the whole day is drawn, so a lair no page named has its roll');
   assert.deepEqual(await askDoor(stood, { id: LAIR_ID, day: day + 1 }), { status: 200, body: { day: day + 1, roll: null } }, 'tomorrow is not drawn yet');
   assert.equal(rowCount(stood.service), kept, 'the door draws nothing');
 });
@@ -109,7 +109,7 @@ test("day roll's door: a stranger's ask, a stale one, an unsigned one and a serv
   assert.deepEqual(res, { status: 503, body: { error: 'gs-closed' } });
 });
 
-test("day roll's reader: it reads the page's roll once and keeps it; two asks at once are one; a roll not drawn is asked again", async () => {
+test("day roll's reader: it reads the page's roll once and keeps it; two asks at once are one; a day not drawn is asked again", async () => {
   const stood = await standDrawn();
   const { day, rolls } = stood.drawn;
   const reads = createDayRollReads({ url: SERVICE_URL, key: stood.pair.privateKey, fetch: stood.fetch, log: () => assert.fail('nothing failed') });
@@ -118,9 +118,9 @@ test("day roll's reader: it reads the page's roll once and keeps it; two asks at
   assert.equal(other, one);
   assert.equal(await reads.rollOf(LAIR_ID, day), one, 'kept');
   assert.equal(stood.asks.length, 1, 'one ask for three reads');
-  assert.equal(await reads.rollOf(OTHER_LAIR_ID, day), null);
-  assert.equal(await reads.rollOf(OTHER_LAIR_ID, day), null);
-  assert.equal(stood.asks.length, 3, 'a roll not drawn is not kept, so a page that draws it later is read');
+  assert.equal(await reads.rollOf(LAIR_ID, day + 1), null);
+  assert.equal(await reads.rollOf(LAIR_ID, day + 1), null);
+  assert.equal(stood.asks.length, 3, 'a day not drawn is not kept, so once a page draws it the roll is read');
   assert.deepEqual(reads.stats(), { kept: 1, failed: 0 });
 });
 

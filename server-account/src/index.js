@@ -2347,7 +2347,7 @@ const service = {
         return 'error' in r ? no(r.error, SEAT_STATUS[r.error] ?? 400, origin) : json(r, 200, origin);
       }
 
-      // A rerolling dungeon's rolls for a day (dungeonDays.js): read where they stand, drawn where none does yet
+      // Today's rolls of the dungeons past the Bay that reroll (dungeonDays.js)
       if (DUNGEON_DAY_ROUTES.includes(path) && request.method === 'POST') {
         const r = await dungeonDays(ctx, who.player, body);
         return 'error' in r ? no(r.error, r.error === 'rate' ? 429 : 400, origin) : json(r, 200, origin);

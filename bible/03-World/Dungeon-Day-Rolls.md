@@ -13,15 +13,21 @@ the dungeon from that roll with their own game files. Offline, a lair keeps its 
   its plan and one for its name. A spawned dungeon's roll is Elite or not, a size, a richness and a plan seed. A roll
   holds only numbers and names, so the account service draws and checks it with no game files. Whether a lair stands on
   its cell is never rolled (`src/world/tamrielDungeons.js` `lairStandsAt`).
-- **The service** (`server-account/src/dungeonDays.js`, `POST /v1/dungeons/days`). A page asks for at most
-  `DAY_ROLLS_ASK_MAX` (64) dungeons at once. The first ask of a UTC day draws a dungeon's roll and keeps it in
-  `dungeon_days`. Each later ask that day reads the same row. An account draws new rolls at most
-  `DUNGEON_ROLL_ASKS_MAX` (120) times an hour. A row is kept `DUNGEON_DAYS_KEEP` (30) days, and the hourly
-  `crew-signs` job deletes older rows.
+- **The service** (`server-account/src/dungeonDays.js`, `POST /v1/dungeons/days`). The first ask of a UTC day keeps
+  one row in `dungeon_days`: 32 random bytes, the day's secret, and the odds in force. Each dungeon's roll is drawn from
+  an HMAC of its map id under that secret (`rollOn`). So the row holds the whole world's day, and nothing is written
+  for a dungeon. About 1.25 million spawned dungeons stand past the Bay, and a journey of 300 pixels passes 2,500 of
+  them. A roll a player is told says nothing of another dungeon's roll.
+- **A kept day** is never changed or deleted, because a quest may stand on it and the game server lays its room again.
+  A change to what a roll draws, or in what order, must leave the old days' way in place. A test holds one day's rolls
+  to their exact values.
+- **The asks.** A page asks for at most `DAY_ROLLS_ASK_MAX` (256) dungeons at once, so one ask covers the ground round a
+  player. An account may ask `DUNGEON_DAY_ASKS_MAX` (1,200) times an hour, counted in each account process's memory.
+  The fastest journey crosses about 650 cells in an hour, an ask each.
 - **The odds** are staff's: the realm setting `dungeons` on the Settings tab (`11-Multiplayer/Staff-Page.md`), checked
   by `dayOddsOf`. Unset, a day is drawn by `DEFAULT_DAY_ODDS`: the Bay's own mix of lair kinds and dungeon types
   (`BAY_LAIR_MIX`), the online world's sizes with one dungeon in 25 huge, as many poor dungeons as rich, and one Elite
-  spawned dungeon in four. A change applies to the dungeons not drawn yet that day.
+  spawned dungeon in four. A change starts with the next UTC day, as a day drawn keeps its odds.
 - **Laying a lair** (`src/world/tamrielDungeons.js` `lairOfDayRoll`). The plan seed picks a template of the roll's kind
   and dungeon type, which gives the ground at the door and the foes' table. `planOfDayRoll` lays the plan and `lairName`
   names the lair on the name seed. A roll that no template lays leaves the map id's own layout. The online size draw
@@ -68,7 +74,7 @@ the dungeon from that roll with their own game files. Offline, a lair keeps its 
 - **The game server** (`game-server/src/dayRollReads.js`). The relay gives each day's room of a lair or a spawn past
   the Bay to the game server (`server/src/gsDungeons.js` `gsDungeonRoom`), and no Bay dungeon's. Before it builds the
   room, the server reads that day's roll at `POST /v1/gs/dungeon-day`, signed with `GS_GRANT_KEY`
-  (`src/net/gsDayRollLaw.js`). The door reads a roll a page drew and never draws one. Each thread keeps up to
+  (`src/net/gsDayRollLaw.js`). The door reads a day a page's ask drew and never draws one. Each thread keeps up to
   `READS_KEPT_MAX` (4096) rolls and lays the dungeon from the roll as the page does (`lairLocationOn`,
   `spawnCloneOn`). After a failed read, the room runs no layout foes until it empties and is built again. With no grant key, the server builds no
   day's room and says so once.
@@ -87,7 +93,7 @@ the dungeon from that roll with their own game files. Offline, a lair keeps its 
 - Every part of a dungeon rerolls except where it stands (the owner).
 - Lairs, spawned dungeons and Elite dungeons past the Bay reroll. The Bay's own dungeons, castles, abysses and Super
   dungeons do not (the owner).
-- A day is an epoch: each day has rows of its own, and no table is emptied (the owner).
+- A day is an epoch: each day has a row of its own, and no table is emptied (the owner).
 - A rolled plan has no forced quest block (the owner).
 
 ## Daggerfall Unity
@@ -101,7 +107,7 @@ spawned dungeons past the Bay are the port's own, and online they are drawn agai
   its lair and its plan
 - `src/world/dungeon/spawnOfDay.js`, `src/world/dungeon/dungeonRichness.js` - a spawn laid from its roll, and what the
   piles hold
-- `server-account/src/dungeonDays.js`, `server-account/migrations/0238_dungeon_days.sql` - the service's rows
+- `server-account/src/dungeonDays.js`, `server-account/migrations/0238_dungeon_days.sql` - the service's day
 - `src/net/dungeonDayBook.js`, `src/scenes/dungeonDayHost.js` - the page
 - `src/net/gsDayRollLaw.js`, `src/net/gsSignedAsk.js`, `game-server/src/dayRollReads.js` - the game server's read
 - `tools/dungeonDayCensus.mjs` - every kind, dungeon type and size, and the spawned dungeons, laid from rolls and
