@@ -56,6 +56,8 @@ export function fakeNode(tag, doc) {
     addEventListener(t, fn) { (n.listeners[t] ??= []).push(fn); },
     fire(t, ev = {}) { for (const fn of n.listeners[t] ?? []) fn({ stopPropagation() {}, preventDefault() {}, ...ev }); },
     focus() {}, remove() { n.removed = true; },
+    /** Every node under this one for `*`, as ui/domRepaint.js asks; no other selector is answered here. */
+    querySelectorAll(selector) { return selector === '*' ? n.children.flatMap((c) => [c, ...(c.querySelectorAll?.('*') ?? [])]) : []; },
   };
   return n;
 }
