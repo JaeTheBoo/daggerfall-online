@@ -29,8 +29,8 @@ test('the wire: a private line names its player in printable ASCII up to NAME_MA
   assert.equal(pmTargetOf('  Bran Stone '), 'Bran Stone');
   assert.equal(pmTargetOf('x'.repeat(NAME_MAX)), 'x'.repeat(NAME_MAX));
   for (const bad of ['', '   ', 'x'.repeat(NAME_MAX + 1), 'Brán', 'Bran\nStone', 7, null]) assert.equal(pmTargetOf(bad), null, JSON.stringify(bad));
-  assert.equal(relaySupportsPm('world401'), false);
-  assert.equal(relaySupportsPm('world401'), true);
+  assert.equal(relaySupportsPm('world402'), false);
+  assert.equal(relaySupportsPm('world402'), true);
   assert.equal(stampTabOf(CHAT_WORLD_ROOM, 'pm'), 'pm');
   assert.ok(STAMP_TABS.includes('pm') && !PUBLIC_TABS.includes('pm'), 'reportable, and never in the reviewer\'s feed');
 });

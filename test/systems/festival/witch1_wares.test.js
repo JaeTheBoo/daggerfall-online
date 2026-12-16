@@ -227,7 +227,7 @@ test('WITCH1 THE RAIMENT IS LEATHER, A CASTER\'S - the Athame Elven; and the Wit
 });
 
 const kidsOf = (n, cls) => (n?.children ?? []).flatMap((c) => [...(c.classList?.contains(cls) ? [c] : []), ...kidsOf(c, cls)]);
-test('WITCH1 THE WINDOW MOUNTED: the reason a press cannot be said (a guest\'s, offline\'s), an earned row\'s progress said once, the bowl\'s row never its name twice, the card sticky and brought into view on a phone; it looks again at what no answer says, and leaves nothing behind (AUDIT WITCH1 E3/E8/E10)', () => {
+test('WITCH1 THE WINDOW MOUNTED: the reason a press cannot be said (a guest\'s, offline\'s), an earned row\'s progress said once, the bowl\'s row never its name twice, the card in a pane of its own; it looks again at what no answer says, and leaves nothing behind (AUDIT WITCH1 E3/E8/E10)', () => {
   withDom(() => {
     mock.timers.enable({ apis: ['setInterval'] });
     let shut = 'guest', renders = 0;
@@ -258,7 +258,7 @@ test('WITCH1 THE WINDOW MOUNTED: the reason a press cannot be said (a guest\'s, 
       assert.equal(price('earned:hearthkeeper').textContent, '', 'its progress the press\'s word alone');
       assert.notEqual(kidsOf(row('item:offering'), 'broker-set')[0].textContent, kidsOf(row('item:offering'), 'broker-name')[0].textContent, 'the bowl\'s kind line is its own');
       btn('card:warlock').onclick?.({ stopPropagation() {} });
-      assert.ok(WYRD_CSS.includes('.wyrd-shell .broker-card { position: sticky; top: 0; }'));
+      assert.equal(kidsOf(host, 'broker-side').length, 1, 'the card\'s own pane, in sight beside the rows (test/ui/brokerpanes.test.js)');
       assert.ok(WYRD_CSS.includes('text-overflow: ellipsis'));
       // the relay comes back, no answer says so: the window looks again
       const before = renders;

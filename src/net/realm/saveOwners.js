@@ -91,6 +91,9 @@ export const SERVER_FIELDS = Object.freeze({
   // the sea fights the server counted, its batteries' clocks, the legends it ended and the harbour contracts they prove
   // (systems/naval/seaFight.js, seaTasks.js)
   seaFights: 'act',
+  // the imprints destroyed Legendaries gave, one spent on each Rare imprinted (systems/loot/lootImprint.js): their acts
+  // alone, and the boot's first count from the codex
+  imprintCharges: 'act',
 });
 
 /** A finite number. @param {unknown} v @returns {v is number} */
@@ -182,6 +185,10 @@ const jobRow = (v) =>
   v[2] >= 0 &&
   v[2] <= 1_000_000 &&
   (v[3] === 0 || v[3] === 1 || v[3] === 2);
+/** The Legendary records a count of imprints names at most, well past the tables' records, and a record's id as the
+ *  codex keeps it (systems/loot/lootImprint.js CODEX_ID_RE). */
+const IMPRINT_RECORDS_MOST = 256;
+const IMPRINT_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /** The most sea fights the record keeps (seaFight.js), well past a sea's ships at once. */
 export const SEA_FIGHTS_MOST = 32;
 /** The most harbour contracts the record keeps: open, and paid while their board's offer could still be taken (seaTasks.js). */
@@ -347,6 +354,10 @@ export const FIELD_LAWS = Object.freeze({
     v.g.length <= 4 &&
     v.g.every(gunRow) &&
     new Set(v.g.map((/** @type {any[]} */ r) => r[0])).size === v.g.length,
+  imprintCharges: (v) =>
+    record(v) &&
+    Object.keys(v).length <= IMPRINT_RECORDS_MOST &&
+    Object.entries(v).every(([id, n]) => IMPRINT_ID_RE.test(id) && Number.isSafeInteger(n) && n > 0),
 });
 /** Whether each value of `set` keeps its field's bounds. @param {Record<string, unknown>} set */
 export const lawfulSet = (set) =>

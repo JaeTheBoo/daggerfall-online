@@ -72,7 +72,7 @@ the dungeon from that roll with their own game files. Offline, a lair keeps its 
   `READS_KEPT_MAX` (4096) rolls and lays the dungeon from the roll as the page does (`lairLocationOn`,
   `spawnCloneOn`). After a failed read, the room runs no layout foes until it empties and is built again. With no grant key, the server builds no
   day's room and says so once.
-- **Deploy order.** Deploy the relay (`world401`) before the pages. An older relay takes a day's room for no world
+- **Deploy order.** Deploy the relay (`world402`) before the pages. An older relay takes a day's room for no world
   room.
 - **Limits.** A staff teleport to a player in a day's room lays the dungeon from the staff member's own book, which can
   be another day just after midnight. Party members can hold different days for a short time after midnight. The

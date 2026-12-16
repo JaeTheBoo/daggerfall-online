@@ -34,6 +34,7 @@ import { setCard, markSetFrame } from './setCard.js';
 import { requestFittedIcon, fittedImg } from './textureCanvas.js';
 import { SLOT_BOX, screenDpr } from './iconFit.js'; // UI1: the offer's picture box
 import { closeOnOutsideTap } from './enhanced/enhancedOverlays.js';
+import { createBrokerPanes } from './brokerPanes.js';
 import { overlayAction } from './input.js';
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhanced/enhancedStyle.js';
 import {
@@ -342,7 +343,7 @@ export function mountBrokerWindow(host, deps) {
   const body = el('div', 'broker-body');
   const list = el('ul', 'broker-offers');
   list.setAttribute('role', 'list');
-  body.append(list);
+  const panes = createBrokerPanes(body, list);
   win.append(head, body);
   let card = null;
   let alive = true;
@@ -379,9 +380,15 @@ export function mountBrokerWindow(host, deps) {
     stage = { id: g.id, canvas, live };
     return canvas;
   };
-  /** @param {{ reveal?: boolean }} [opts] reveal: a row was pressed - the card brought into view where it stands below the list */
-  const render = ({ reveal = false } = {}) => {
+  /** Draws the stock again. A press leaves the rows and the card where they were. */
+  const render = () => {
     if (!alive) return;
+    panes.repaint(() => {
+      drawStock();
+      panes.shows('stock', pickedInsig ?? (pickedSlot === -1 ? pickedPan : pickedSlot));
+    });
+  };
+  const drawStock = () => {
     const offers = deps.stock();
     const state = { items: deps.items(), bought: deps.bought(), day: deps.day() };
     const picture = deps.picture !== undefined ? deps.picture : (it) => classicPicture(it, deps.wearer, () => render());
@@ -454,7 +461,7 @@ export function mountBrokerWindow(host, deps) {
       pressable(row, () => {
         pickedSlot = o.slot;
         pickedInsig = null;
-        render({ reveal: true });
+        render();
       }); // U10
       list.append(row);
     }
@@ -518,7 +525,7 @@ export function mountBrokerWindow(host, deps) {
         row.append(frame, text, price, btn);
         pressable(row, () => {
           pickedInsig = g.id;
-          render({ reveal: true });
+          render();
         });
         list.append(row);
       }
@@ -601,7 +608,7 @@ export function mountBrokerWindow(host, deps) {
           pickedPan = p.id;
           pickedSlot = -1;
           pickedInsig = null;
-          render({ reveal: true });
+          render();
         });
         list.append(row);
       }
@@ -632,9 +639,7 @@ export function mountBrokerWindow(host, deps) {
             : `${stonesText(pickedG.price)}. One per account.`,
         ),
       ); // WB13b
-      body.append(card);
-      if (reveal && globalThis.matchMedia?.('(max-width: 720px)')?.matches)
-        card.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+      panes.side.append(card);
       return;
     }
     if (panPick) {
@@ -656,9 +661,7 @@ export function mountBrokerWindow(host, deps) {
               : `${stonesText(EG_SINK_EMBERS)}. One a week.`,
         ),
       );
-      body.append(card);
-      if (reveal && globalThis.matchMedia?.('(max-width: 720px)')?.matches)
-        card.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+      panes.side.append(card);
       return;
     }
     const o = offers.find((x) => x.slot === pickedSlot) ?? offers[0];
@@ -678,10 +681,7 @@ export function mountBrokerWindow(host, deps) {
       const set = setCard(o.item, deps.wearer ?? null, nameOf);
       if (set) card.append(set);
       if (isBound(o.item)) card.append(el('p', 'boundline', BOUND_LINE)); // SS4: what the stones buy stays with its buyer - said before the sale
-      body.append(card);
-      // U4: on a phone the card stands under the six rows - a press brings it up, rather than leaving it off the screen
-      if (reveal && globalThis.matchMedia?.('(max-width: 720px)')?.matches)
-        card.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+      panes.side.append(card);
     }
   };
   render();
