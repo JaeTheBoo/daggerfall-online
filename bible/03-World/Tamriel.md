@@ -16,8 +16,9 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
 - **The trace** (`src/world/tamriel/loreTrace.js`). At boot the lore land is seamed to the player's own Bay
   (`loreSeam.js`): inside the Bay's rectangle the cells are the Bay's own land and heights, and over a band 8 map squares
   wide a membrane bends the lore's coast and heights to meet them. The provinces flood between border lines
-  (`loreBorders.js`), and an island joins the province nearest it by sea within 12 squares. Inside the rectangle a land
-  cell takes its region's province: Breton regions are High Rock, Redguard ones Hammerfell. The game server makes the
+  (`loreBorders.js`), and an island joins the province nearest it by sea within 12 squares. Land no province reaches
+  is sea. Inside the rectangle a land cell takes its region's province: Breton regions are High Rock, Redguard ones
+  Hammerfell. The game server makes the
   same trace from the same files. `?tamrieltrace=off` keeps the authored shape (`tamrielGeography.js`), offline only.
 - **The authored tables** (`src/world/tamriel/tamrielGeography.js`). The cities, ranges, rivers, lakes and seas sit on
   the lore grid, placed from the lore maps: 73 cities, at most 16 a province, the Imperial City at map square
@@ -100,6 +101,7 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
 - Past the Bay the land is the lore's: Transbot9's All Tamriel Heightmap at the Bay's own scale, coasts and heights
   alike (the owner). Its derived data ships, credited to Transbot9 in `LICENSE` and the page's credits.
 - Borders are those of 3E 433, from Oblivion's codex map (the owner's reference); Solstheim is Skyrim's.
+- The heightmap's isles past the nine provinces are sea, so the map, the ground and the lanes agree (the owner).
 - The Imperial City's lake and the Niben are part of the sea, sailable by AI and player ships (the owner).
 - Landscapes follow the heightmap and are diverse below its grain; mountains stand as mountains (KPbICA's spec,
   forwarded by the owner). Coasts and borders are smoothed to the most detail (the owner).

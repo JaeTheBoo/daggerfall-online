@@ -158,7 +158,7 @@ test('AUDIT TESA II P12 (ARENA2): the lore land\'s picture holds only ponds, non
     sizes.push(n);
   }
   sizes.sort((a, b) => b - a);
-  assert.deepEqual([sizes.length, sizes[0]], [57, 9], 'the heightmap\'s ponds');
+  assert.deepEqual([sizes.length, sizes[0]], [51, 9], 'the heightmap\'s ponds, the isles past the provinces sea');
   // Lake Rumare: the water on the picture within six picture pixels of the Imperial City's pin (the city's isle is four
   // across) - PIN MOVED (NIBEN-SEA): every such cell the open sea's, joined to the Topal Bay down the Niben
   const ic = CAPITALS.find((c) => c.name === 'Imperial City'), at = capitalPin({ name: ic.name, province: ic.province });

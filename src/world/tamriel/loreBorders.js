@@ -3,7 +3,7 @@
 // Oblivion's codex map (the borders of 3E 433, so Blackwood is Cyrodiil's), since the heightmap carries no borders.
 // A province is the land a seed's flood reaches without crossing a line. An island takes the province nearest it by
 // sea if at most ISLE_SEA_SQUARES squares of sea lie between; land on the way is free, so a chain of isles joins its
-// province. Farther land belongs to no province.
+// province. Farther land belongs to no province, and the trace makes it sea (loreTrace.js).
 
 /** The provinces' ids, as the trace numbers them (tamrielLand.js PROVINCE_OF_ID). */
 export const PROVINCE_IDS = Object.freeze({

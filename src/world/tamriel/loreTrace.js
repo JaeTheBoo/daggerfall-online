@@ -2,8 +2,9 @@
 // The lore trace: Tamriel as the game reads it, made on the player's machine from the lore land (loreLandData.js) and
 // the player's own Bay. The Niben is carved to sea (loreNiben.js), the Imperial City's causeway is raised
 // (loreCauseway.js), the Bay is seamed in (loreSeam.js), the provinces flood between the border lines (loreBorders.js),
-// and inside the Bay's rectangle each land cell takes its own region's province. The trace keeps a coarse cell a map
-// square for the readers that walk that grid, and the fine cells for the land law and the ground.
+// and inside the Bay's rectangle each land cell takes its own region's province. Land no province reaches is sea. The
+// trace keeps a coarse cell a map square for the readers that walk that grid, and the fine cells for the land law and
+// the ground.
 import { decodeLoreCells } from './loreLand.js';
 import { carveLoreNiben, loreNibenSquares } from './loreNiben.js';
 import { raiseLoreCauseway } from './loreCauseway.js';
@@ -44,8 +45,7 @@ export function loreFit(lore) {
 
 /**
  * The lore trace over the player's Bay. A coarse square is land where most of its cells are, and takes the province most
- * of its land holds; land of no province is NO_PROVINCE in `labels` and 0 in `province`. A square the Niben runs
- * through is sea.
+ * of its land holds. Land no province reaches is sea. A square the Niben runs through is sea.
  * @param {LoreLand} lore the lore land
  * @param {BayMap} bay the Bay's own map by pixel: land, WOODS.WLD heights, province ids
  */
@@ -78,13 +78,14 @@ export const loreCells = (lore) => raiseLoreCauseway(carveLoreNiben(decodeLoreCe
  */
 function traceOfCells(lore, relief, labels) {
   const { width, cellsPerUnit } = lore;
-  for (let index = 0; index < labels.length; index++) if (relief[index] && !labels[index]) labels[index] = NO_PROVINCE;
+  // The heightmap draws isles past the nine provinces. They are sea, so the map, the ground and the lanes agree.
+  for (let index = 0; index < labels.length; index++) if (!labels[index]) relief[index] = 0;
 
   const w = lore.pictureWidth;
   const h = lore.pictureHeight;
   const land = new Uint8Array(w * h);
   const province = new Uint8Array(w * h);
-  const counts = new Uint32Array(NO_PROVINCE + 1);
+  const counts = new Uint32Array(NO_PROVINCE);   // the provinces' ids run below NO_PROVINCE
   const squareCells = cellsPerUnit * cellsPerUnit;
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -93,9 +94,9 @@ function traceOfCells(lore, relief, labels) {
         for (let column = x * cellsPerUnit; column < (x + 1) * cellsPerUnit; column++) counts[labels[row * width + column]]++;
       if (2 * (squareCells - counts[0]) <= squareCells) continue;
       let most = 1;
-      for (let id = 2; id <= NO_PROVINCE; id++) if (counts[id] > counts[most]) most = id;
+      for (let id = 2; id < NO_PROVINCE; id++) if (counts[id] > counts[most]) most = id;
       land[y * w + x] = 1;
-      province[y * w + x] = most === NO_PROVINCE ? 0 : most;
+      province[y * w + x] = most;
     }
   for (const [x, y] of loreNibenSquares()) {
     land[y * w + x] = 0;

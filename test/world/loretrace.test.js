@@ -61,9 +61,15 @@ test("lore trace: inside the Bay's rectangle a land cell takes its region's prov
       const most = 2 * land > cellsPerUnit * cellsPerUnit ? 1 : 0;
       assert.equal(trace.land[y * trace.w + x], niben.has(y * trace.w + x) ? 0 : most, `square ${x},${y}`);
     }
-  // the far western isles belong to no province: land to the law, no province's key
-  const isle = Math.floor(95.5 * cellsPerUnit) * width + Math.floor(24 * cellsPerUnit);
-  assert.equal(trace.labels[isle], NO_PROVINCE);
+  // isles past the nine provinces are land on the heightmap and sea on the trace, and all its land is a province's
+  for (const [u, v, name] of [[24, 95.5, 'the far western isles'], [98.8, 235.6, 'Pyandonea']]) {
+    const cell = Math.floor(v * cellsPerUnit) * width + Math.floor(u * cellsPerUnit);
+    assert.ok(cells[cell] > 0, `${name}: land on the heightmap`);
+    assert.deepEqual([trace.labels[cell], trace.relief[cell]], [0, 0], `${name}: sea on the trace`);
+  }
+  for (let cell = 0; cell < trace.labels.length; cell++) {
+    if (trace.relief[cell] && !(trace.labels[cell] > 0 && trace.labels[cell] < NO_PROVINCE)) assert.fail(`cell ${cell} is land of no province`);
+  }
 });
 
 const ARENA2 = process.env.ARENA2_PATH;
