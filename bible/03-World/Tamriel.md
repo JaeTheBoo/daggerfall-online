@@ -79,6 +79,12 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   its id, so a later land carries it there. The countryside's, the lairs' and the spawned dungeons' ids are made from
   their pixel, so they carry nothing. A countryside home is given back instead (`bible/06-Systems/Online-Arc.md`,
   "A home on moved ground").
+- **What the witnesses said past the Bay** (`src/net/landWitnessLaw.js`). A report of a hall, town, seat, seat of
+  power or market hub in a province's region counts only where it names today's land, and so does a board's name
+  past the Bay's own map. The service let go what was said on the older land
+  (`server-account/migrations/0240_land_witness.sql`): every such town, seat, seat of power, hub and board name,
+  and a countryside place's or a lair's halls, trade and strikes. A capital's and an Arena place's halls stand, since
+  those places keep their ids and buildings. Players say the rest again as they walk in.
 
 ## Rules
 

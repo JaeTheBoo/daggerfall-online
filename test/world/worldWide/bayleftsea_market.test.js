@@ -16,6 +16,7 @@ import { LOCATION_TYPES } from '../../../src/formats/mapsFile.js';
 import { setTamrielTrace } from '../../../src/world/tamriel/tamrielLand.js';
 import { setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
 import { codeOnly } from '../../codeOnly.mjs';
+import { hubsOnLand } from '../../../src/net/landWitnessLaw.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
@@ -134,18 +135,19 @@ test('BAY-LEFT-SEA (ARENA2): on the lore land every province has its hub - the s
       let n = 0; const rid = () => `bls-${String(++n).padStart(6, '0')}`;
       const mac = await s.registered('Mac'), ann = await s.registered('Ann');
       fund(mac, 5000); fund(ann, 5000); give(ann, 'ore:mithril', 100); give(ann, 'metal:iron', 50);
-      const order = (await s.call('/v1/market/order', { character: mac.character, region: 17, material: 'ore:mithril', units: 200, price: 8, hubs, rid: rid() }, mac.secret)).body.order;
+      const sent = hubsOnLand(hubs);   // as the tab sends them: a province's hubs witnessed on today's land
+      const order = (await s.call('/v1/market/order', { character: mac.character, region: 17, material: 'ore:mithril', units: 200, price: 8, hubs: sent, rid: rid() }, mac.secret)).body.order;
       const fill = (h) => s.call('/v1/market/fill', { character: ann.character, region: 64, order: order.id, units: 40, hubs: h, rid: rid() }, ann.secret);
       assert.equal((await fill(before)).body.error, 'market-no-road', 'HUB1\'s hubs alone: no road to Skyrim (the audit\'s finding)');
-      const filled = (await fill(hubs)).body;
+      const filled = (await fill(sent)).body;
       assert.equal(filled.ok, true, JSON.stringify(filled));
       assert.equal(filled.fill.courier, 99, 'the courier\'s fee off the road Solitude to Daggerfall (1,210 pixels)');
-      const read = (await s.call('/v1/market/read', { character: ann.character, region: 64, view: 'orders', hubs }, ann.secret)).body;
+      const read = (await s.call('/v1/market/read', { character: ann.character, region: 64, view: 'orders', hubs: sent }, ann.secret)).body;
       assert.deepEqual(read.orders.map((o) => [o.region, o.road?.road]), [[17, 1210]]);
-      const listing = (await s.call('/v1/market/list', { character: ann.character, region: 64, kind: 'material', material: 'metal:iron', units: 10, price: 5, hubs, rid: rid() }, ann.secret)).body.listing;
+      const listing = (await s.call('/v1/market/list', { character: ann.character, region: 64, kind: 'material', material: 'metal:iron', units: 10, price: 5, hubs: sent, rid: rid() }, ann.secret)).body.listing;
       const buy = (h) => s.call('/v1/market/buy', { character: mac.character, region: 17, listing: listing.id, units: 5, max: 100_000, hubs: h, rid: rid() }, mac.secret);
       assert.equal((await buy(Object.fromEntries(Object.entries(before)))).body.error, 'market-no-road');
-      assert.equal((await buy(hubs)).body.ok, true, 'bought in Daggerfall from a board in Solitude');
+      assert.equal((await buy(sent)).body.ok, true, 'bought in Daggerfall from a board in Solitude');
     } finally { Date.now = realNow; }
   } finally { setTamrielTrace(null); setTamrielFit(null); }
 });

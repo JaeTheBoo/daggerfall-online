@@ -539,6 +539,7 @@
 !/src/net/kingdomLaw.js
 !/src/net/kingsGambit.js
 !/src/net/landRefundLaw.js
+!/src/net/landWitnessLaw.js
 !/src/net/legalLaw.js
 !/src/net/loneSleep.js
 !/src/net/lostLaw.js
@@ -2750,6 +2751,7 @@
 !/test/server/
 /test/server/*
 !/test/server/landrefunds.test.js
+!/test/server/landwitness.test.js
 !/test/systems/
 /test/systems/*
 !/test/systems/naval/

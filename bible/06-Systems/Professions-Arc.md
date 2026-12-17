@@ -198,7 +198,8 @@ standing seven days.
 from anything that earns Marks), for 72 hours on every board. A buyer in the listing's region takes it at once;
 elsewhere the courier's fee is paid by the road between region hubs. Buy orders stand seven days. A sale pays 5% tax.
 Masterworks may go to a 24-hour auction (5% least raise; a bid in the last two minutes adds two). Every province past
-the Bay has a market hub: its capital, else its largest city (`src/systems/region/marketHubs.js`).
+the Bay has a market hub: its capital, else its largest city (`src/systems/region/marketHubs.js`). The service
+witnesses a province's hub only from a page on today's land (`src/net/landWitnessLaw.js`).
 
 **Seeing nodes.** Nodes near the player show on the compass in their profession's colour. In the world they glint, show
 an outline, or both, by the Resource highlights setting. On the Overworld each profession's nearest 8 nodes (veins and
