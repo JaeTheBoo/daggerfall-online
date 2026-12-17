@@ -82,6 +82,7 @@ export const EFFECT_COST_TABLE = Object.freeze({
   '4,1': row(SKILLS.Destruction, { magnitude: costs(20, 28) }), // DamageFatigue
   '4,2': row(SKILLS.Destruction, { magnitude: costs(20, 28) }), // DamageSpellPoints
   '5,255': row(SKILLS.Destruction, { chance: costs(80, 140) }), // Disintegrate
+  '47,255': row(SKILLS.Destruction, { magnitude: costs(20, 28) }), // Stone's Throw - the port's own; Damage Health's price, as it lands as one
   ...family(7, STATS, row(SKILLS.Destruction, { magnitude: costs(8, 100, 116) })), // Drain{Attribute}
   ...family(11, [...STATS, 8, 9], row(SKILLS.Destruction, { magnitude: costs(60, 100, 40) })), // Transfer{Attribute} + TransferHealth (11,8) / TransferFatigue (11,9)
 

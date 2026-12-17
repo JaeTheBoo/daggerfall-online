@@ -60,9 +60,9 @@ jobs:
 
       # One commit, so a file left out here is in no older commit there either. Left out: the
       # bible, every CLAUDE.md, .claude/, and every Markdown file but the third-party credits and
-      # permissions (vendor/), the sound credits and the two policies players read. Its README is
-      # .github/public-copy/README.md. No tag goes: each names a commit of this history. A copy
-      # is seeded once; a second seed is refused.
+      # permissions (vendor/), the sound and art credits (public/**/SOURCES.md) and the two
+      # policies players read. Its README is .github/public-copy/README.md. No tag goes: each
+      # names a commit of this history. A copy is seeded once; a second seed is refused.
       - name: Seed it with main as one commit, the internal docs left out
         if: inputs.seed
         env:
@@ -72,7 +72,7 @@ jobs:
         run: |
           DAY=$(git log -1 --format=%cs HEAD)
           git ls-files -z -- '*.md' '.claude' 'bible' \
-            | grep -zv -e '^vendor/' -e '^SECURITY\.md$' -e '^SUPPORT\.md$' -e '^public/sfx/SOURCES\.md$' \
+            | grep -zv -e '^vendor/' -e '^SECURITY\.md$' -e '^SUPPORT\.md$' -e '^public/.*/SOURCES\.md$' \
             | xargs -0 -r git rm -q --cached --
           sed "s/{{DAY}}/$DAY/" .github/public-copy/README.md > "$RUNNER_TEMP/README.md"
           git update-index --add --cacheinfo "100644,$(git hash-object -w "$RUNNER_TEMP/README.md"),README.md"

@@ -68,6 +68,8 @@ export const ELEMENT_FLAGS = Object.freeze({ Fire: 1, Cold: 2, Poison: 4, Shock:
 export const TARGET_FLAGS_ALL = 31; // every bit
 export const TARGET_FLAGS_SELF = 1; // CasterOnly
 export const TARGET_FLAGS_OTHER = 30; // every bit BUT CasterOnly
+/** Single Target at Range alone: one stone, thrown at one point. */
+export const TARGET_FLAGS_THROWN = 4;
 export const ELEMENT_FLAGS_ALL = 31;
 export const ELEMENT_FLAGS_MAGIC_ONLY = 16;
 /** The window stores a classic index 0..4; the enums declare their
@@ -133,11 +135,14 @@ const OTHER_TARGET_KEYS = new Set([
   '33,3',
   '34,255',
 ]);
+/** The port's own effects that fly as a thrown body: Stone's Throw. */
+const THROWN_TARGET_KEYS = new Set(['47,255']);
 
 export const allowedTargetsOf = (type, subType) => {
   const k = `${type},${subType}`;
   if (SELF_TARGET_KEYS.has(k)) return TARGET_FLAGS_SELF;
   if (OTHER_TARGET_KEYS.has(k)) return TARGET_FLAGS_OTHER;
+  if (THROWN_TARGET_KEYS.has(k)) return TARGET_FLAGS_THROWN;
   return TARGET_FLAGS_ALL;
 };
 /** The element half needs no second table: MAGIC_ONLY_KEYS already IS

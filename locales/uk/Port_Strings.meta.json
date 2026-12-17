@@ -5949,6 +5949,21 @@
   "tr": "4814ba476b53",
   "by": "claude-in-session"
  },
+ "spellbook.effect.stoneThrow.line1": {
+  "en": "502eefb7e87c",
+  "tr": "38780fc497b4",
+  "by": "claude-in-session"
+ },
+ "spellbook.effect.stoneThrow.line2": {
+  "en": "9495e3e28a77",
+  "tr": "dbb70975eb09",
+  "by": "claude-in-session"
+ },
+ "spellbook.effect.stoneThrow.line3": {
+  "en": "901a61eb84f3",
+  "tr": "725202ea63cc",
+  "by": "claude-in-session"
+ },
  "staff.pilot.bar.health": {
   "en": "b1462cbdd74f",
   "tr": "cd553cf28482",

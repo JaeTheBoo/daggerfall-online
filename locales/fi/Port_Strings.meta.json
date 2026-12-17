@@ -16464,6 +16464,21 @@
   "tr": "94daead24eab",
   "by": "claude-in-session"
  },
+ "spellbook.effect.stoneThrow.line1": {
+  "en": "502eefb7e87c",
+  "tr": "e74f215f6fed",
+  "by": "claude-in-session"
+ },
+ "spellbook.effect.stoneThrow.line2": {
+  "en": "9495e3e28a77",
+  "tr": "8c94de00a0a1",
+  "by": "claude-in-session"
+ },
+ "spellbook.effect.stoneThrow.line3": {
+  "en": "901a61eb84f3",
+  "tr": "cfb4826c4052",
+  "by": "claude-in-session"
+ },
  "staff.pilot.bar.health": {
   "en": "b1462cbdd74f",
   "tr": "52378633f04e",

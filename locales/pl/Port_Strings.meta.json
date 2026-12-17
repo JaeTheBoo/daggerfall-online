@@ -16539,6 +16539,21 @@
   "tr": "7c9ac230be65",
   "by": "claude-in-session"
  },
+ "spellbook.effect.stoneThrow.line1": {
+  "en": "502eefb7e87c",
+  "tr": "37a1ced3178e",
+  "by": "claude-in-session"
+ },
+ "spellbook.effect.stoneThrow.line2": {
+  "en": "9495e3e28a77",
+  "tr": "f92263cc6c3b",
+  "by": "claude-in-session"
+ },
+ "spellbook.effect.stoneThrow.line3": {
+  "en": "901a61eb84f3",
+  "tr": "6ab645e708d6",
+  "by": "claude-in-session"
+ },
  "staff.pilot.bar.health": {
   "en": "b1462cbdd74f",
   "tr": "9d7569a5fad5",

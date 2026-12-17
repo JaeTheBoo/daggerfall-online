@@ -35,6 +35,7 @@ import { armorValuesOf } from '../systems/equip.js'; // AUDIT C&C H5: the stand-
 import { clawMetalDamage, CLAW_METAL_MAX } from './clawMetal.js'; // AUDIT CLAWS A1: the beast's claws' metal rides the sheet
 import { weaponPvpClimbPct, weaponGearRoll } from '../systems/weaponMastery.js'; // PVP-SCALE: the weapon's climb, and GEAR-ROLL its gear's roll, on a blow at a player
 import { blowRoom } from '../systems/powerCeiling.js';
+import { STONE_THROW_TYPE } from '../systems/spellcast.js';
 import { breakNormalPowerConcealment } from '../systems/concealment.js';
 import { pvpGearBlowPct, pvpGearBlowFlat, pvpGearLanded } from './pvpGearPowers.js'; // PVP-GEAR: the striker's lines and powers on a blow at a player   // RPT1026-FIGHTS (STRIKE-UNVEILS): the striker's own concealment, on its blow that lands
 import {
@@ -66,10 +67,11 @@ export const DUEL_TRAIL_MS = 500;
  *  honestly deal is its own top roll with its material and the striker's strength, at most doubled by the combat
  *  overhaul's critical strike, with room to spare: six of that bounds the wear. No blow between players backstabs. */
 export const DUEL_WEAR_MULT = 6;
-/** The spell families a duel's spell may carry, by classic type: Paralyze (0), Continuous Damage (1), Damage (4),
- *  Disintegrate (5), Drain (7), Silence (19). Everything else stays home: a beneficial spell is ALLY-CAST's, and the
- *  rest (Dispel, Soul Trap, Charm, Transfer's caster heal, Teleport ...) is nothing one player may do to another. */
-export const DUEL_SPELL_TYPES = Object.freeze(new Set([0, 1, 4, 5, 7, 19]));
+/** The spell families a duel's spell may carry, by type: Paralyze (0), Continuous Damage (1), Damage (4),
+ *  Disintegrate (5), Drain (7), Silence (19) and the port's own Stone's Throw (47). Everything else stays home: a
+ *  beneficial spell is ALLY-CAST's, and the rest (Dispel, Soul Trap, Charm, Transfer's caster heal, Teleport ...) is
+ *  nothing one player may do to another. */
+export const DUEL_SPELL_TYPES = Object.freeze(new Set([0, 1, 4, 5, 7, 19, STONE_THROW_TYPE]));
 
 const int = (v) => Math.trunc(Number(v) || 0);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, int(v)));

@@ -45664,6 +45664,21 @@
   "tr": "d69f8dae24dc",
   "by": "claude-in-session"
  },
+ "spellbook.effect.stoneThrow.line1": {
+  "en": "502eefb7e87c",
+  "tr": "4897d96c556b",
+  "by": "claude-in-session"
+ },
+ "spellbook.effect.stoneThrow.line2": {
+  "en": "9495e3e28a77",
+  "tr": "276cb7f27edd",
+  "by": "claude-in-session"
+ },
+ "spellbook.effect.stoneThrow.line3": {
+  "en": "901a61eb84f3",
+  "tr": "45866faeef9a",
+  "by": "claude-in-session"
+ },
  "spoils.lost.back": {
   "en": "3c518bdae2fa",
   "tr": "8e63251e3f98",

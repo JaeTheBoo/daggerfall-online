@@ -129,7 +129,7 @@ statement, so the pin also names its manifest's sha256, and a copy takes no othe
 
 **The public copy.** `.github/workflows/public-copy.yml` fills a new public repository by hand, and its Actions must
 be off. `seed` pushes main's tree as one commit with no history and no tags. It leaves out the bible, every
-`CLAUDE.md`, `.claude/` and all Markdown but `vendor/`, `SECURITY.md`, `SUPPORT.md` and `public/sfx/SOURCES.md`. Its
+`CLAUDE.md`, `.claude/` and all Markdown but `vendor/`, `SECURITY.md`, `SUPPORT.md` and the sound and art credits (`public/**/SOURCES.md`). Its
 README is `.github/public-copy/README.md`. It goes on top of GitHub's creation commit (a licence, README or
 `.gitignore`) if the repository has one, and on nothing else. A second seed is refused. `tags` copies releases whole,
 and the newest takes `latest`.

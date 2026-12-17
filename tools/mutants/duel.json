@@ -227,8 +227,8 @@
   {
     "name": "DUEL1-a-heal-travels",
     "file": "src/combat/duelCombat.js",
-    "old": "export const DUEL_SPELL_TYPES = Object.freeze(new Set([0, 1, 4, 5, 7, 19]));",
-    "new": "export const DUEL_SPELL_TYPES = Object.freeze(new Set([0, 1, 4, 5, 7, 10, 19]));",
+    "old": "export const DUEL_SPELL_TYPES = Object.freeze(new Set([0, 1, 4, 5, 7, 19, STONE_THROW_TYPE]));",
+    "new": "export const DUEL_SPELL_TYPES = Object.freeze(new Set([0, 1, 4, 5, 7, 10, 19, STONE_THROW_TYPE]));",
     "tests": [
       "test/combat/duel_combat.test.js"
     ]

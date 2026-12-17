@@ -26457,7 +26457,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       wd: rig.playerWeapon.sheathed ? 0 : (wm?.isBow && wm.state === 'StrikeUp' ? 2 : 1),
       an: rig.swing.n, as: Math.max(0, POSE_STRIKES.indexOf(rig.swing.strike)),
       am: hasDaggerfallArrows(playerEntity.items) ? 1 : 0, sr: (live ? live.armed : magic.spellArmed()) ? 1 : 0,
-      cn: wireCast.n, cr: wireCast.rangeType | 0, ce: wireCast.element ?? 4,   // SPELLFX1: and its element, so the peers draw the right missile; DRAGON-SHOTS: the dragon's volleys counted in
+      cn: wireCast.n, cr: wireCast.rangeType | 0, ce: wireCast.element ?? 4, cs: wireCast.stone ? 1 : 0,   // a Stone's Throw's stone; SPELLFX1: and its element, so the peers draw the right missile; DRAGON-SHOTS: the dragon's volleys counted in
       ar: rig.shot?.n ?? 0,   // SPELLFX1: and the arrows loosed, so the peers draw the shafts
       // RIDE: the mount - the horse or the cart, outdoors (a door dismounts), and which of Eye Of The Beholder's five
       // mounted sprite sets this player chose, so the others draw the rider they drew themselves
@@ -26639,7 +26639,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       const eye = [feet[0], feet[1] + (s.rd ? RIDE_EYE_HEIGHT : h - 0.2), feet[2]];   // AUDIT RIDE: a rider's eye is the saddle's (PlayerHeightChanger's ride height), not a standing body's
       const dir = [Math.sin(s.yaw) * Math.cos(s.pitch), Math.sin(s.pitch), Math.cos(s.yaw) * Math.cos(s.pitch)];   // socialFwd's own formula - the pose's yaw/pitch ARE the sender's cam
       if (was.cn !== cn) {
-        try { drawPeerCast(fx, { from: eye, dir, element: s.ce ?? 4, rangeType: s.cr | 0, casterId: p.id }, s.rd); } catch (err) { console.warn(`[online] a peer's cast visual threw: ${err?.message ?? err}`); }   // DRAGON-SHOTS: a dragon rider's from both cannons
+        try { drawPeerCast(fx, { from: eye, dir, element: s.ce ?? 4, rangeType: s.cr | 0, stone: s.cs === 1, casterId: p.id }, s.rd); } catch (err) { console.warn(`[online] a peer's cast visual threw: ${err?.message ?? err}`); }   // DRAGON-SHOTS: a dragon rider's from both cannons
       }
       // SPELLFX1: and their ARROW - a shaft from their eye along their aim, in the live mode's own arrow pool
       if (was.ar !== ar) {

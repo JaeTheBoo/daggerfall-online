@@ -24,6 +24,7 @@ import { SIEGE_HIT } from '../net/siege/siegeRef.js';
 import { SIEGE_DMG_WIRE_MAX, PVP_ELEMENTS } from '../net/wire.js';
 import { duelSpellOf } from './duelCombat.js';
 import { applySpell } from '../systems/effects.js';
+import { STONE_THROW_TYPE } from '../systems/spellcast.js';
 import { pvpSpellScale } from './pvpTriangle.js'; // PVP-TRIANGLE
 import { pvpCritHarm, pvpCastHold } from './pvpSpellCrit.js'; // PVP-SPELL-CRIT, PVP-CAST-SKILL
 
@@ -46,7 +47,7 @@ export const SIEGE_DISMOUNT_TEXT = "You can't ride a horse on a battlefield.";
  *  disitigrate", "remove silence"): a spell at a player lands its FIRST effect only ("multi spell skill only use the
  *  first"), and only Damage (4) reaches a player. Paralyze, Continuous Damage, Disintegrate, Silence and Drain (7; PVP-NO-DRAIN,
  *  "remove drain till we can balance it") stay home until they are rebalanced. */
-export const PVP_SPELL_TYPES = Object.freeze([4]);
+export const PVP_SPELL_TYPES = Object.freeze([4, STONE_THROW_TYPE]); // Stone's Throw lands as Damage
 /** PVP-NO-POISON ("poison need diable in pvp"): DFU's poison element (2) harms no player. A weapon's poison never rode a
  *  PvP blow (duelCombat.js duelStub: `poisonType = -1`, no onInflictPoison). */
 export const PVP_POISON_ELEMENT = 2;

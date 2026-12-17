@@ -263,8 +263,27 @@ export function rollMagnitude(effect, casterLevel, rolls = Math.random) {
  *  application - the rounds system pends the effect-library slice)".
  *  It ships: (1,0) enters activeEffects as a `continuousDamage` entry
  *  and tickActiveEffects re-rolls its magnitude every round for the
- *  duration, which is the verbatim GetMagnitude-per-MagicRound law. */
-export const isDamageHealthEffect = (e) => (e.type === 4 && e.subType === 0) || (e.type === 1 && e.subType === 0);
+ *  duration, which is the verbatim GetMagnitude-per-MagicRound law.
+ *  Stone's Throw deals its magnitude as Damage Health does, so it is one too. */
+export const isDamageHealthEffect = (e) =>
+  (e.type === 4 && e.subType === 0) || (e.type === 1 && e.subType === 0) || isStoneThrowEffect(e);
+
+/** Stone's Throw's effect type, the port's own: no classic effect uses 47. Its sub type is 255, none. */
+export const STONE_THROW_TYPE = 47;
+
+/**
+ * Whether `effect` is Stone's Throw, a Destruction effect whose cast throws a stone in place of its element's bolt.
+ * @param {{ type?: number } | null | undefined} effect
+ * @returns {boolean}
+ */
+export const isStoneThrowEffect = (effect) => effect?.type === STONE_THROW_TYPE;
+
+/**
+ * Whether a cast of `spell` throws a stone: one of its effects is Stone's Throw.
+ * @param {{ effects?: ReadonlyArray<any> } | null | undefined} spell
+ * @returns {boolean}
+ */
+export const throwsStone = (spell) => Array.isArray(spell?.effects) && spell.effects.some(isStoneThrowEffect);
 
 /** U42: the FLIGHT PROBE's spell picker, and nothing else. It moved
  *  here when the U4 keyed spellbook - whose `knownSpells` fallback

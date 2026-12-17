@@ -1437,6 +1437,9 @@ missile radius and life, and meets a wall from its middle, as the client's spell
 - **A seat's** (`flight.spell`) leaves the cast's eye down its aim. It strikes the room's foes, the rest
   encounters among them. A single target lands on the foe it meets through `RoomSpells.landAt`, as a touch lands.
   A room full of others' flights refuses the cast first (`a room full of missiles`), so it spends nothing.
+- **A stone** (Stone's Throw, `06-Systems/Stones-Throw.md`) is a seat's flight that starts where the stone rises,
+  beside the caster at eye height, and aims at the point under the crosshair (`stoneLaunch`, the page's own law). It
+  waits there for its `hold`, `STONE_RISE_S`, and meets nothing while it waits. Its life counts from then.
 - **A foe's** (`flight.foeSpell`) leaves its middle, aimed once as it leaves at the middle of the hunted seat's
   believed body: the client's aim for a caster's missile. It strikes the seats, never its caster, and meets a foe
   only where it stands now (`rewind` false). A single target lands on the first seat it meets, which gets one
