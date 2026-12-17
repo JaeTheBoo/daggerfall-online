@@ -80,6 +80,22 @@ A formula built for 0..100 is held where a value past 100 would break it.
 Every bonus follows the curve, and none lifts a ceiling, since there is none. The Firmament's attribute stars, a
 vampire's night, an artifact such as the Mace of Molag Bal, Fortify Attribute, potions and gear all add to the total.
 
+## Fortify Attribute
+
+**The price.** A Fortify Attribute's magnitude is priced by what it gives at the caster's level
+(`fortifyMagnitudeGold`, `src/systems/spellcost.js`). Each point of its average magnitude costs 40 gold
+(`FORTIFY_GOLD_PER_POINT`). Past 100 points (`FORTIFY_STEEP_FROM`), the square of the points past 100 is added. Skill
+turns the gold into magicka as for every effect. So a spell that gives more at a higher level costs more there. The
+cast, the spell maker's label and the shop's price all read the level the spell is cast at: a mentor's is their
+mentor level (`castingLevel`). A Fortify with no per-level part costs what it costs in DFU. Duration is priced as in
+DFU.
+
+**Stacking.** Of the Fortify spells on one stat, only the strongest counts (`isSpellFortify`, `liveStatTotal`). A
+spell is one the character cast on itself, an item's Cast When Used, or a party mate's gift. A potion, a dish, a
+shared party feast, a loot power's proc and a worn item's constant effect are not spells here: each adds on top. A
+weaker spell counts again when the stronger one ends, and its status tip says so. The game server keeps the same
+rule: a feast is known by its record on each side (`isFeastRecord`), never by a mark its sender sets.
+
 ## Daggerfall Unity
 
 DFU clamps a live attribute to 0..`MaxStatValue` (`DaggerfallStats.GetLiveStatValue`). The Mace of Molag Bal raises
@@ -87,11 +103,18 @@ that ceiling beside its gain (`MaceOfMolagBalEffect.cs`). Daggerfall Online depa
 only the curves. DFU restores magicka only by rest, and its maximum health ignores a bonus to Endurance. Both are departures
 too, and the guards above are the port's own.
 
+DFU prices a per-level magnitude as if the caster were level 1 (`FormulaHelper.CalculateEffectCosts`), and its
+parallel Fortify bundles add up. Its clamp at 100 kept both small. With no clamp, Fortify Attribute departs on both
+counts (Fortify Attribute, above).
+
 ## Code and tests
 
 - `src/systems/attributeSoftcap.js` - the curves
-- `src/systems/statMods.js` - `liveStatTotal`, `liveStat`, `lootLuck`, `enduranceHealthOf`
+- `src/systems/statMods.js` - `liveStatTotal`, `liveStat`, `lootLuck`, `enduranceHealthOf`, `isSpellFortify`
+- `src/systems/spellcost.js` - `fortifyMagnitudeGold`, Fortify's price at the casting level
 - `src/systems/attributeVitals.js` - Willpower's magicka and the Endurance fall, each magic round
 - `src/ui/attributeText.js` - the total, what it counts as, and the regeneration row
 - `test/systems/attributesoftcap.test.js` - the curves, the total, loot Luck, Endurance health, Willpower's magicka,
   the guards
+- `test/systems/fortifyprice.test.js` - Fortify's price at the casting level, the strongest spell alone counting, and
+  what adds on top, on the page and on the game server
