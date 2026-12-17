@@ -1,0 +1,155 @@
+[
+  {
+    "name": "LANDCARRY-BOATS-never-laid-up",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "  if (snap.modData && typeof snap.modData === 'object') boatsLaidUp(snap.modData, past);\n",
+    "new": "",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-the-bay-laid-up",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "!!at && past({ x: at.X, y: at.Y })",
+    "new": "!!at",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-the-charter-laid-up",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "!boat.Charter && ",
+    "new": "",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-the-numberless-laid-up",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "shipNumberOk(boat.UID) && ",
+    "new": "",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-the-hold-dropped",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "boat.Items.length > 0",
+    "new": "boat.Items.length > 99",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-the-kept-hold-overwritten",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "holds[key] = [...(Array.isArray(holds[key]) ? holds[key] : []), ...boat.Items];",
+    "new": "holds[key] = [...boat.Items];",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-the-helm-unmoved",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "  if (helm !== undefined) csa.currentBoat = kept.indexOf(helm);\n",
+    "new": "",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-a-ledger-always-made",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "  if (kept.length === csa.placedBoats.length) return;\n",
+    "new": "",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-the-new-ledger-unsaved",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "  modData[FLEET_SAVE_VENDOR] = fleet;\n",
+    "new": "",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-the-hull-unasked",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "if (!hullOk(boat.Hull) || !kept) return false;",
+    "new": "if (!kept) return false;",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-the-ledger-unbounded",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": ": ships.length < FLEET_MAX;",
+    "new": ": true;",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-the-late-record-taken",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "hullOk(rec.hull) && ships.indexOf(rec) < FLEET_MAX",
+    "new": "hullOk(rec.hull)",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-the-rig-unread",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "    if (rec.hull === boat.Hull && Number.isInteger(boat.Variant)) rec.variant = boat.Variant;\n",
+    "new": "",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-the-title-unset",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "Object.assign(rec, { title: true, port: null });",
+    "new": "Object.assign(rec, { port: null });",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-the-old-port-kept",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "Object.assign(rec, { title: true, port: null });",
+    "new": "Object.assign(rec, { title: true });",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-a-new-record-untitled",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "name: '', upgrades: {}, credit: null, port: null, title: true });",
+    "new": "name: '', upgrades: {}, credit: null, port: null, title: false });",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDCARRY-BOATS-her-worth-lost",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "Number.isFinite(boat.Value) ? { value: boat.Value } : {}",
+    "new": "{}",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  }
+]

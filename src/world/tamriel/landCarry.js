@@ -10,7 +10,12 @@ import { isArenaPlaceId } from '../arenaLocations.js';
 import { isCapitalPlaceId } from '../capitalLane.js';
 import { DRAGON_WHERE } from '../../systems/dragon/dragonKeep.js';
 import { HCC_VENDOR, WAGON_MODE, HORSE_MODE } from '../../systems/horse/horseCartLaw.js';
+import { HULL_NAMES } from '../../systems/comeSailAway/comeSailAwayHulls.js';
+import { FLEET_SAVE_VENDOR, FLEET_MAX, newFleetSaveData } from '../../systems/fleet.js';
 import { LAND_LAW, landOfStamp } from './landLaw.js';
+
+/** Come Sail Away's record in a save's mod data: its placed boats and the holds kept under their numbers. */
+export const CSA_RECORD = 'come-sail-away';
 
 /** Each city both maps hold: its Bay pixel on Daggerfall's traced map (x, y), then on the lore land (x, y). */
 export const PICTURE_CITIES = Object.freeze([
@@ -94,8 +99,9 @@ export function saveStanding(snap) {
 }
 
 /** The records of a save that hold a pixel past the Bay, let go: the Recall mark and the ship's boarding spot cleared,
- *  a waiting dragon away until called, a wagon or horse left past the Bay at the stable, the portal book's houses past
- *  the Bay dropped, and the towns past the Bay that the scene cache kept forgotten. @param {any} snap */
+ *  a waiting dragon away until called, a wagon or horse left past the Bay at the stable, a boat there laid up, the
+ *  portal book's houses past the Bay dropped, and the towns past the Bay that the scene cache kept forgotten.
+ *  @param {any} snap */
 function letGoPastBay(snap) {
   const past = (/** @type {any} */ p) => pixelOk(p) && pastBay(p.x, p.y);
   if (past(snap.anchorPosition?.pixel)) snap.anchorPosition = null;
@@ -114,6 +120,61 @@ function letGoPastBay(snap) {
   }
   const cart = snap.modData?.[HCC_VENDOR];
   if (cart && typeof cart === 'object') snap.modData[HCC_VENDOR] = wagonStabled(cart, past);
+  if (snap.modData && typeof snap.modData === 'object') boatsLaidUp(snap.modData, past);
+}
+
+const shipNumberOk = (/** @type {unknown} */ uid) => Number.isSafeInteger(uid) && /** @type {number} */ (uid) > 0;
+const hullOk = (/** @type {unknown} */ hull) => Number.isInteger(hull) && /** @type {number} */ (hull) >= 0 && /** @type {number} */ (hull) < HULL_NAMES.length;
+
+/**
+ * Each boat of the player's that stands past the Bay, laid up as the Fleet page's "send away" lays one up: her hold
+ * kept under her number, her title in the Fleet's book, no port named, and she is gone from the water. Summon stands
+ * her at a port. A booked passage's ship, a boat with no number, and one the Fleet's restore would not keep (a hull it
+ * does not know, or no room left in the ledger) stay where they are. The helm's index follows the boats that stay.
+ * @param {any} modData @param {(p: any) => boolean} past
+ */
+function boatsLaidUp(modData, past) {
+  const csa = modData[CSA_RECORD];
+  if (!csa || typeof csa !== 'object' || !Array.isArray(csa.placedBoats)) return;
+  const held = modData[FLEET_SAVE_VENDOR];
+  const fleet = held && typeof held === 'object' ? held : newFleetSaveData();
+  if (!Array.isArray(fleet.ships)) fleet.ships = [];
+  const helm = Number.isInteger(csa.currentBoat) ? csa.placedBoats[csa.currentBoat] : undefined;
+  const kept = [];
+  for (const boat of csa.placedBoats) {
+    const at = boat?.MapPixel;
+    const away = !!at && past({ x: at.X, y: at.Y }) && !boat.Charter && shipNumberOk(boat.UID) && titled(fleet.ships, boat);
+    if (!away) {
+      kept.push(boat);
+      continue;
+    }
+    if (Array.isArray(boat.Items) && boat.Items.length > 0) {
+      const holds = csa.packedCargoes && typeof csa.packedCargoes === 'object' ? csa.packedCargoes : (csa.packedCargoes = {});
+      const key = String(boat.UID);
+      holds[key] = [...(Array.isArray(holds[key]) ? holds[key] : []), ...boat.Items];
+    }
+  }
+  if (kept.length === csa.placedBoats.length) return;
+  csa.placedBoats = kept;
+  if (helm !== undefined) csa.currentBoat = kept.indexOf(helm);
+  modData[FLEET_SAVE_VENDOR] = fleet;
+}
+
+/** A boat's record in the Fleet's ledger, made where she has none, with her title in the book and no port named.
+ *  Answers false, and changes nothing, where the Fleet's restore would drop her record. @param {any[]} ships @param {any} boat */
+function titled(ships, boat) {
+  const rec = ships.find((s) => s?.uid === boat.UID);
+  const kept = rec ? hullOk(rec.hull) && ships.indexOf(rec) < FLEET_MAX : ships.length < FLEET_MAX;
+  if (!hullOk(boat.Hull) || !kept) return false;
+  if (rec) {
+    if (rec.hull === boat.Hull && Number.isInteger(boat.Variant)) rec.variant = boat.Variant;
+    Object.assign(rec, { title: true, port: null });
+  } else {
+    const variant = Number.isInteger(boat.Variant) ? boat.Variant : 0;
+    const value = Number.isFinite(boat.Value) ? { value: boat.Value } : {};
+    ships.push({ uid: boat.UID, hull: boat.Hull, variant, ...value, name: '', upgrades: {}, credit: null, port: null, title: true });
+  }
+  return true;
 }
 
 /** A wagon or horse record whose wagon or loose horse stands past the Bay, as if sent to the stable.

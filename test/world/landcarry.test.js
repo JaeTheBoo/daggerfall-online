@@ -4,7 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PICTURE_CITIES, carriedPixel, carryPastLand, placeIdKept, placeOfSave, saveStanding, pastBay } from '../../src/world/tamriel/landCarry.js';
+import { PICTURE_CITIES, carriedPixel, carryPastLand, placeIdKept, placeOfSave, saveStanding, pastBay, CSA_RECORD } from '../../src/world/tamriel/landCarry.js';
+import { COME_SAIL_AWAY_VENDOR } from '../../src/systems/comeSailAway/comeSailAway.js';
+import { FLEET_SAVE_VENDOR, FLEET_MAX, restoreFleetSaveData, titleOf, fleetShip, _resetFleetForTests } from '../../src/systems/fleet.js';
 import { LAND_LAW, landOfStamp } from '../../src/world/tamriel/landLaw.js';
 import { landCarried, landCarriedText } from '../../src/scenes/landCarryHost.js';
 import { arenaPlaceId } from '../../src/world/arenaLocations.js';
@@ -110,6 +112,73 @@ test('land carry: a save in the Bay stays put, stamped, with only its records pa
   assert.equal(carryPastLand(today, { placeAt: () => assert.fail(), townNear: () => assert.fail() }), null);
   assert.equal(JSON.stringify(today), before);
   assert.equal(carryPastLand(null, { placeAt: () => null, townNear: () => null }), null);
+});
+
+test('land carry: a boat past the Bay is laid up as the Fleet sends one away - her hold kept under her number, her title in the book, no port named - while a passage ship, a boat with no number, a hull or a ledger the Fleet cannot keep, and the Bay\'s and the isles\' boats stay; the helm follows its boat', () => {
+  assert.equal(CSA_RECORD, COME_SAIL_AWAY_VENDOR);
+  const PAST = { X: 2000, Y: 600 }, BAY = { X: 500, Y: 250 }, ISLE = { X: 100, Y: -3000 };
+  const boat = (UID, MapPixel, more = {}) => ({ UID, Hull: 1, Variant: 2, MapPixel, Position: { x: 1, y: 2, z: 3 }, Direction: { x: 0, y: 0, z: 1 }, Items: [], lights: false, inside: false, ...more });
+  const inBaySave = () => oldSave({ locationKey: 'world', world: { pixel: { x: 500, y: 250 } } });
+  const carry = (snap) => carryPastLand(snap, { placeAt: () => assert.fail(), townNear: () => assert.fail() });
+  try {
+    const snap = inBaySave();
+    snap.modData[CSA_RECORD] = {
+      placedBoats: [
+        boat(11, PAST, { Items: [{ id: 'rope' }], Value: 9000 }),
+        boat(22, PAST, { Hull: 4, Variant: 0, Items: [{ id: 'sail' }] }),
+        boat(33, BAY),
+        boat(44, PAST, { Charter: { to: { name: 'Sentinel', px: 1, py: 2 } } }),
+        boat(0, PAST),
+        boat(88, PAST, { Variant: 5 }),
+        boat(55, ISLE),
+        boat(66, PAST, { Hull: 9 }),
+        boat(77, null),
+      ],
+      currentBoat: 2,
+      packedCargoes: { 22: [{ id: 'old' }] },
+    };
+    snap.modData[FLEET_SAVE_VENDOR] = { v: 1, ships: [{ uid: 22, hull: 4, variant: 0, value: 150000, name: 'Wave', upgrades: { hull: 2 }, credit: null, port: { name: 'Daggerfall' }, title: true }, { uid: 88, hull: 1, variant: 0, title: false }], crossed: [] };
+    assert.equal(carry(snap), null);
+    const csa = snap.modData[CSA_RECORD];
+    assert.deepEqual(csa.placedBoats.map((b) => b.UID), [33, 44, 0, 55, 66, 77]);
+    assert.equal(csa.currentBoat, 0, 'the helm on the Bay\'s boat, at her new place in the list');
+    assert.deepEqual(csa.packedCargoes, { 11: [{ id: 'rope' }], 22: [{ id: 'old' }, { id: 'sail' }] }, 'each hold under her number, after what was kept there');
+    const ships = snap.modData[FLEET_SAVE_VENDOR].ships;
+    assert.deepEqual(ships.map((s) => [s.uid, s.hull, s.variant, s.port, s.title]), [[22, 4, 0, null, true], [88, 1, 5, null, true], [11, 1, 2, null, true]], 'the record of a Large Boat takes her rig as she was laid up');
+    assert.deepEqual([ships[0].name, ships[0].upgrades], ['Wave', { hull: 2 }], 'her name and refits kept');
+    // the Fleet's own restore keeps both, each with her title in the book and her worth
+    restoreFleetSaveData(snap.modData[FLEET_SAVE_VENDOR]);
+    assert.deepEqual([titleOf(11)?.UID, titleOf(22)?.UID, fleetShip(11)?.value, fleetShip(11)?.variant], [11, 22, 9000, 2]);
+    assert.equal(titleOf(44), null, 'no title for a booked passage\'s ship');
+
+    const full = inBaySave();
+    full.modData[CSA_RECORD] = { placedBoats: [boat(11, PAST), boat(22, PAST)], currentBoat: 1, packedCargoes: {} };
+    const ledger = Array.from({ length: FLEET_MAX }, (_, i) => ({ uid: i === 0 ? 22 : 1000 + i, hull: 0, variant: 0, title: true }));
+    full.modData[FLEET_SAVE_VENDOR] = { v: 1, ships: ledger, crossed: [] };
+    carry(full);
+    assert.deepEqual(full.modData[CSA_RECORD].placedBoats.map((b) => b.UID), [11], 'no room in the ledger for a new record: she stands');
+    assert.equal(full.modData[CSA_RECORD].currentBoat, -1, 'the helm let go with the boat laid up');
+    assert.equal(full.modData[FLEET_SAVE_VENDOR].ships.length, FLEET_MAX);
+    const late = inBaySave();
+    late.modData[CSA_RECORD] = { placedBoats: [boat(99, PAST)], currentBoat: -1 };
+    late.modData[FLEET_SAVE_VENDOR] = { v: 1, ships: [...ledger.slice(1), { uid: 1, hull: 0 }, { uid: 99, hull: 1 }], crossed: [] };
+    carry(late);
+    assert.deepEqual(late.modData[CSA_RECORD].placedBoats.map((b) => b.UID), [99], 'her record past the restore\'s reach: she stands');
+
+    const fresh = inBaySave();
+    fresh.modData[CSA_RECORD] = { placedBoats: [boat(11, PAST)], currentBoat: -1 };
+    carry(fresh);
+    assert.deepEqual(fresh.modData[FLEET_SAVE_VENDOR]?.ships.map((s) => [s.uid, s.title]), [[11, true]], 'a ledger made for a save that had none');
+    assert.deepEqual(fresh.modData[CSA_RECORD].placedBoats, []);
+
+    const bayOnly = inBaySave();
+    bayOnly.modData[CSA_RECORD] = { placedBoats: [boat(33, BAY)], currentBoat: -1 };
+    carry(bayOnly);
+    assert.deepEqual(bayOnly.modData[CSA_RECORD].placedBoats.map((b) => b.UID), [33]);
+    assert.equal(bayOnly.modData[FLEET_SAVE_VENDOR], undefined, 'no ledger made where nothing was laid up');
+  } finally {
+    _resetFleetForTests();
+  }
 });
 
 test('land carry: the host finds a place by id on the registry and the nearest town as /unstuck does, and says where the player woke', () => {

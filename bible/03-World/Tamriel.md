@@ -79,6 +79,10 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   its id, so a later land carries it there. The countryside's, the lairs' and the spawned dungeons' ids are made from
   their pixel, so they carry nothing. A countryside home is given back instead (`bible/06-Systems/Online-Arc.md`,
   "A home on moved ground").
+- **Boats past the Bay.** A carried save lays up each boat that stands past the Bay, as the Fleet page sends one away
+  (`bible/03-World/Holdings.md`). Her hold is kept under her number and her title goes in the Fleet's book, with no
+  port named, so Summon stands her at any port. A booked passage's ship stays, and its voyage ends when its passenger
+  is off her. A boat with no number stays, and so does one the Fleet's ledger cannot keep.
 - **What the witnesses said past the Bay** (`src/net/landWitnessLaw.js`). A report of a hall, town, seat, seat of
   power or market hub in a province's region counts only where it names today's land, and so does a board's name
   past the Bay's own map. The service let go what was said on the older land
