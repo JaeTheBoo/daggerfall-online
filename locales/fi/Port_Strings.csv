@@ -3545,4 +3545,5 @@ wild.safe.enter,"Olet kaupungin, kauppalan tai kylän kaduilla: turva-alueella. 
 wild.safe.leave,"Poistut turvallisilta kaduilta. Muut pelaajat voivat taas hyökätä kimppuusi."
 wild.safe.rule,"Kaupungit, kauppalat ja kylät ovat turva-alueita: kukaan pelaaja ei voi hyökätä toisen kimppuun niiden kaduilla. Roisto ei ole koskaan turvassa, ja voit hyökätä sen kimppuun kaduilta."
 world.landCarry.nearest,"Maa Iliac Bayn tuolla puolen on muuttunut viime käyntisi jälkeen. Heräät lähimmässä kaupungissa."
+world.landCarry.questsEnded,"Maa Iliac Bayn tuolla puolen on muuttunut. Tehtäväsi, joiden paikkoja siellä ei enää ole, ovat päättyneet ilman että asemasi kärsi."
 world.landCarry.town,"Maa Iliac Bayn tuolla puolen on muuttunut viime käyntisi jälkeen. Heräät kaupungissa {town}."

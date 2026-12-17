@@ -9646,6 +9646,7 @@ wild.safe.leave,"Vous quittez les rues sûres. Les autres joueurs peuvent de nou
 wild.safe.rule,"Les cités, les bourgs et les villages sont des zones sûres : aucun joueur ne peut en attaquer un autre dans leurs rues. Un scélérat n'est jamais en sécurité, et vous pouvez l'attaquer depuis les rues."
 wild.store.locked,"Vous ne pouvez rien ranger pendant encore {s, plural, one {# seconde} other {# secondes}} après avoir combattu un autre joueur."
 world.landCarry.nearest,"Les terres au-delà de la baie d’Iliac ont changé depuis votre dernier passage. Vous vous réveillez dans la ville la plus proche."
+world.landCarry.questsEnded,"Les terres au-delà de la baie d’Iliac ont changé. Vos quêtes dont les lieux y ont disparu ont pris fin, sans perte de réputation."
 world.landCarry.town,"Les terres au-delà de la baie d’Iliac ont changé depuis votre dernier passage. Vous vous réveillez à {town}."
 yard.admiraltyShort,"L’Amirauté demande {g} pièces d’or."
 yard.cargoShort,"Pas assez d'or - {p} l'unité."

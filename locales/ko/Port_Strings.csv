@@ -9646,6 +9646,7 @@ wild.safe.leave,"안전한 거리를 벗어납니다. 다른 플레이어가 다
 wild.safe.rule,"도시, 마을, 촌락은 안전 지대입니다. 그 거리에서는 어떤 플레이어도 다른 플레이어를 공격할 수 없습니다. 악당은 결코 안전하지 않으며, 거리에서 악당을 공격할 수 있습니다."
 wild.store.locked,"다른 플레이어와 싸운 뒤 {s, plural, other {#초}} 동안은 아무것도 보관할 수 없습니다."
 world.landCarry.nearest,"일리악 만 너머의 땅이 당신이 마지막으로 머문 뒤로 바뀌었습니다. 가장 가까운 마을에서 깨어납니다."
+world.landCarry.questsEnded,"일리악 만 너머의 땅이 바뀌었습니다. 그곳의 장소가 사라진 퀘스트는 평판 손실 없이 종료되었습니다."
 world.landCarry.town,"일리악 만 너머의 땅이 당신이 마지막으로 머문 뒤로 바뀌었습니다. {town}에서 깨어납니다."
 yard.admiraltyShort,"해군성이 금화 {g}개를 요구합니다."
 yard.cargoShort,"금화가 부족합니다 - 한 단위에 {p}."

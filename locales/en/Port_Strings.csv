@@ -9646,6 +9646,7 @@ wild.safe.leave,"You leave the safe streets. Other players may attack you again.
 wild.safe.rule,"Cities, towns and villages are safe zones: no player can attack another in their streets. A villain is never safe, and you can attack one from the streets."
 wild.store.locked,"You cannot store anything for {s, plural, one {# more second} other {# more seconds}} after fighting another player."
 world.landCarry.nearest,"The land beyond the Iliac Bay has changed since you last stood there. You wake in the nearest town."
+world.landCarry.questsEnded,"The land beyond the Iliac Bay has changed. Your quests whose places there are gone have ended, with no loss of standing."
 world.landCarry.town,"The land beyond the Iliac Bay has changed since you last stood there. You wake in {town}."
 yard.admiraltyShort,"The Admiralty asks {g} gold."
 yard.cargoShort,"Not enough gold - {p} a unit."

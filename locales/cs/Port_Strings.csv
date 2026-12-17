@@ -9646,6 +9646,7 @@ wild.safe.leave,"Opouštíš bezpečné ulice. Ostatní hráči na tebe mohou zn
 wild.safe.rule,"Města, městečka a vesnice jsou bezpečné zóny: v jejich ulicích žádný hráč nemůže napadnout jiného. Padouch není nikdy v bezpečí a z ulic ho můžete napadnout."
 wild.store.locked,"Po boji s jiným hráčem nemůžeš nic uložit ještě {s, plural, one {# sekundu} few {# sekundy} many {# sekundy} other {# sekund}}."
 world.landCarry.nearest,"Země za Iliackým zálivem se od tvé poslední návštěvy změnila. Probouzíš se v nejbližším městě."
+world.landCarry.questsEnded,"Země za Iliackým zálivem se změnila. Tvé úkoly, jejichž místa tam už nejsou, skončily bez ztráty pověsti."
 world.landCarry.town,"Země za Iliackým zálivem se od tvé poslední návštěvy změnila. Probouzíš se ve městě {town}."
 yard.admiraltyShort,"Admiralita žádá {g} zlatých."
 yard.cargoShort,"Nemáš dost zlata - {p} za kus."

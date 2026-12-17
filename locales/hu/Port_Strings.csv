@@ -3345,4 +3345,5 @@ wild.safe.enter,"Egy város, mezőváros vagy falu utcáin vagy: biztonságos z�
 wild.safe.leave,"Elhagyod a biztonságos utcákat. A többi játékos ismét megtámadhat."
 wild.safe.rule,"A városok, mezővárosok és falvak biztonságos zónák: az utcáikon egyik játékos sem támadhat meg egy másikat. Egy gazember sosincs biztonságban, és az utcákról megtámadhatod."
 world.landCarry.nearest,"Az Iliac Bay túloldalán fekvő föld megváltozott, mióta utoljára ott jártál. A legközelebbi városban ébredsz."
+world.landCarry.questsEnded,"Az Iliac Bay túloldalán fekvő föld megváltozott. Azok a küldetéseid, amelyek helyszínei ott már nincsenek meg, véget értek, az állásod nem romlott."
 world.landCarry.town,"Az Iliac Bay túloldalán fekvő föld megváltozott, mióta utoljára ott jártál. {town} városában ébredsz."

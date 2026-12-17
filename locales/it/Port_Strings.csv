@@ -9646,6 +9646,7 @@ wild.safe.leave,"Lasci le strade sicure. Gli altri giocatori possono di nuovo at
 wild.safe.rule,"Città, borghi e villaggi sono zone sicure: nessun giocatore può attaccarne un altro nelle loro strade. Un malvagio non è mai al sicuro, e puoi attaccarlo dalle strade."
 wild.store.locked,"Non puoi riporre nulla per altri {s, plural, one {# secondo} other {# secondi}} dopo aver combattuto contro un altro giocatore."
 world.landCarry.nearest,"Le terre oltre la Baia Iliaca sono cambiate dalla tua ultima visita. Ti risvegli nella città più vicina."
+world.landCarry.questsEnded,"Le terre oltre la Baia Iliaca sono cambiate. Le tue missioni i cui luoghi lì non esistono più sono terminate, senza perdita di reputazione."
 world.landCarry.town,"Le terre oltre la Baia Iliaca sono cambiate dalla tua ultima visita. Ti risvegli a {town}."
 yard.admiraltyShort,"L’Ammiragliato chiede {g} monete d’oro."
 yard.cargoShort,"Oro insufficiente - {p} a unità."

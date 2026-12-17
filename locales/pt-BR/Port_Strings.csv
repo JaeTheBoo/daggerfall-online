@@ -9646,6 +9646,7 @@ wild.safe.leave,"Você sai das ruas seguras. Os outros jogadores podem atacar vo
 wild.safe.rule,"Cidades, vilas e aldeias são zonas seguras: nenhum jogador pode atacar outro em suas ruas. Um vilão nunca está seguro, e você pode atacá-lo a partir das ruas."
 wild.store.locked,"Você não pode guardar nada por mais {s, plural, one {# segundo} other {# segundos}} depois de lutar com outro jogador."
 world.landCarry.nearest,"As terras além de Iliac Bay mudaram desde a última vez que você esteve lá. Você acorda na cidade mais próxima."
+world.landCarry.questsEnded,"As terras além de Iliac Bay mudaram. Suas missões cujos lugares lá não existem mais foram encerradas, sem perda de reputação."
 world.landCarry.town,"As terras além de Iliac Bay mudaram desde a última vez que você esteve lá. Você acorda em {town}."
 yard.admiraltyShort,"O Almirantado pede {g} de ouro."
 yard.cargoShort,"Ouro insuficiente - {p} por unidade."

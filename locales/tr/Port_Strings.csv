@@ -1549,4 +1549,5 @@ wild.safe.enter,"Bir şehrin, kasabanın ya da köyün sokaklarındasın: güven
 wild.safe.leave,"Güvenli sokaklardan ayrılıyorsun. Diğer oyuncular sana yeniden saldırabilir."
 wild.safe.rule,"Şehirler, kasabalar ve köyler güvenli bölgelerdir: sokaklarında hiçbir oyuncu bir başkasına saldıramaz. Kötü adam asla güvende değildir ve ona sokaklardan saldırabilirsin."
 world.landCarry.nearest,"Iliac Körfezi’nin ötesindeki topraklar, en son orada bulunduğunuzdan beri değişti. En yakın şehirde uyanıyorsunuz."
+world.landCarry.questsEnded,"Iliac Körfezi’nin ötesindeki topraklar değişti. Oradaki yerleri artık olmayan görevleriniz, itibar kaybı olmadan sona erdi."
 world.landCarry.town,"Iliac Körfezi’nin ötesindeki topraklar, en son orada bulunduğunuzdan beri değişti. {town} şehrinde uyanıyorsunuz."

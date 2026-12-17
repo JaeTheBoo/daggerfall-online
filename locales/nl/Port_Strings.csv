@@ -2878,4 +2878,5 @@ wild.safe.enter,"Je bent in de straten van een stad, een stadje of een dorp: een
 wild.safe.leave,"Je verlaat de veilige straten. Andere spelers kunnen je weer aanvallen."
 wild.safe.rule,"Steden, stadjes en dorpen zijn veilige zones: geen speler kan een ander in hun straten aanvallen. Een schurk is nooit veilig, en je kunt er een vanuit de straten aanvallen."
 world.landCarry.nearest,"Het land voorbij de Iliac Bay is veranderd sinds je er voor het laatst was. Je ontwaakt in de dichtstbijzijnde stad."
+world.landCarry.questsEnded,"Het land voorbij de Iliac Bay is veranderd. Je opdrachten waarvan de plaatsen daar verdwenen zijn, zijn beëindigd zonder verlies van aanzien."
 world.landCarry.town,"Het land voorbij de Iliac Bay is veranderd sinds je er voor het laatst was. Je ontwaakt in {town}."

@@ -1440,4 +1440,5 @@ wild.safe.enter,"你身處城市、城鎮或村莊的街道：安全區。其他
 wild.safe.leave,"你離開了安全的街道。其他玩家可以再次攻擊你。"
 wild.safe.rule,"城市、城鎮和村莊是安全區：在其街道上，任何玩家都無法攻擊他人。惡人從不安全，你可以從街道上攻擊惡人。"
 world.landCarry.nearest,"自你上次到過那裡以來，Iliac 灣以外的土地已經改變。你在最近的城鎮醒來。"
+world.landCarry.questsEnded,"Iliac 灣以外的土地已經改變。你那些地點已不復存在的任務已經結束，聲望不受影響。"
 world.landCarry.town,"自你上次到過那裡以來，Iliac 灣以外的土地已經改變。你在{town}醒來。"

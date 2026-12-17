@@ -2524,6 +2524,26 @@ export class QuestMachine {
   }
 
   /**
+   * Each unfinished quest with a Place on a site `moved` answers (ground the land under it no longer holds) ends the way
+   * an error ends one (removeQuest): its quest items leave the pack and its links go, with no reputation and no journal
+   * entry. A quest set aside ends too. The world's own quests and a quest already ending are left. A shared copy leaves
+   * the party's step first, so it is not filed as a finished share. Answers the quests ended.
+   * @param {(site: any) => boolean} moved
+   */
+  endQuestsOnMovedGround(moved) {
+    const ended = [];
+    for (const quest of [...this.quests.values()]) {
+      if (quest.questComplete || quest.questTombstoned || quest.ticksToEnd > 0 || isProtectedQuest(quest)) continue;
+      if (![...quest.resources.values()].some((r) => r?.isPlace && r.siteDetails && moved(r.siteDetails))) continue;
+      if (this.sharedCandidateNamed(quest.questName) === quest) this.sharedQuestNames.delete(quest.questName);
+      this.removeQuest(quest);
+      ended.push(quest);
+    }
+    if (ended.length) this.deps.forceTopicListsUpdate?.();
+    return ended;
+  }
+
+  /**
    * STORY-AGAIN (#982, levelman123: S0000012's messenger was not found in the two days the quest gives, "Quest fails. I
    * am unable to continue main story"): A STEP OF THE MAIN STORY THAT FAILED IS TAKEN UP AGAIN. Daggerfall's main
    * quests end on a refusal, a missed window or a death (S0000012's `_S.07_`, every `_no_` task), and the step that

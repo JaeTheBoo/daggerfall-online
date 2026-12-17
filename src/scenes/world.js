@@ -14598,7 +14598,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       if (restoreSessionState(extras, { questBridge, talk: { mill: rumorMill, tree: topicTree, session: npcSession }, entity: playerEntity, spawnLedger: _spawnLedger })) _questStarted = starts.restored();   // AUDIT STARTS W5: a story never begun is handed its commission
       await applyLayoutPins(extras);   // WD3: the save's towns in the layouts its things were made in, before its place is built
       let csaElsewhere = false;   // CSA-J (the audit): the load did not land where its save stood
-      const carried = landCarried(extras, { worldPlaces, nearestTownOf });   // the land past the Bay changed under the save
+      const carried = landCarried(extras, { worldPlaces, nearestTownOf, quests: questBridge?.machine ?? null, say: (line) => townTalk.say(line) });   // the land past the Bay changed under the save, and its quests there with it
       if (carried) {
         await _teleportToPixel(carried.x, carried.y, null, { modEvent: 'load', reposition: REPOSITION.RandomStartMarker });
         townTalk.say(landCarriedText(carried.name));

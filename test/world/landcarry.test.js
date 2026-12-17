@@ -4,11 +4,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PICTURE_CITIES, carriedPixel, carryPastLand, placeIdKept, placeOfSave, saveStanding, pastBay, CSA_RECORD } from '../../src/world/tamriel/landCarry.js';
+import { PICTURE_CITIES, carriedPixel, carryPastLand, placeIdKept, placeOfSave, saveStanding, pastBay, CSA_RECORD, siteOnMovedGround } from '../../src/world/tamriel/landCarry.js';
+import { lairPlaceId } from '../../src/world/tamrielDungeons.js';
 import { COME_SAIL_AWAY_VENDOR } from '../../src/systems/comeSailAway/comeSailAway.js';
 import { FLEET_SAVE_VENDOR, FLEET_MAX, restoreFleetSaveData, titleOf, fleetShip, _resetFleetForTests } from '../../src/systems/fleet.js';
 import { LAND_LAW, landOfStamp } from '../../src/world/tamriel/landLaw.js';
-import { landCarried, landCarriedText } from '../../src/scenes/landCarryHost.js';
+import { landCarried, landCarriedText, landQuestsEndedText } from '../../src/scenes/landCarryHost.js';
 import { arenaPlaceId } from '../../src/world/arenaLocations.js';
 import { capitalPlaceId } from '../../src/world/tamrielCapitals.js';
 import { countryPlaceId, countryOrdinal } from '../../src/world/tamrielCountry.js';
@@ -193,6 +194,31 @@ test('land carry: the host finds a place by id on the registry and the nearest t
   assert.match(landCarriedText('Bruma'), /You wake in Bruma\.$/);
 });
 
+test('land carry: a quest whose site stood on a countryside place or a lair past the Bay ends quietly when an older save loads, told once; a capital\'s, an Arena place\'s and the Bay\'s sites stand, and a save on today\'s land ends none', () => {
+  const country = countryPlaceId(countryOrdinal(2400, 600));
+  assert.deepEqual([country, lairPlaceId(77), capitalPlaceId(0, 0), arenaPlaceId({ provinceIndex: 5, id: 2 }), 1234, null].map((mapId) => siteOnMovedGround({ mapId })), [true, true, false, false, false, false]);
+  assert.equal(siteOnMovedGround(null), false);
+  const world = { worldPlaces: { byMapId: () => null }, nearestTownOf: () => ({ mapPixel: { x: 9, y: 10 }, place: { name: 'Bruma' } }) };
+  const run = (snap, ends) => {
+    const asked = [], said = [];
+    const quests = { endQuestsOnMovedGround: (moved) => (asked.push(moved), ends) };
+    const town = landCarried(snap, { ...world, quests, say: (line) => said.push(line) });
+    return { town, asked, said };
+  };
+  const bay = run(oldSave({ locationKey: 'world', world: { pixel: { x: 500, y: 250 } } }), [{ uid: 1 }, { uid: 2 }]);
+  assert.equal(bay.town, null, 'a Bay save stays put');
+  assert.deepEqual(bay.asked, [siteOnMovedGround], 'its quests asked once, by the moved-ground law');
+  assert.deepEqual(bay.said, [landQuestsEndedText()], 'told once, however many ended');
+  const none = run(oldSave(), []);
+  assert.deepEqual([none.town?.name, none.asked.length, none.said], ['Bruma', 1, []], 'nothing ended: nothing said');
+  const today = run({ ...oldSave(), land: LAND_LAW }, [{ uid: 3 }]);
+  assert.deepEqual([today.town, today.asked, today.said], [null, [], []], 'a save of today\'s land: no quest asked');
+  assert.equal(landCarried(oldSave(), world)?.name, 'Bruma', 'no machine handed: the carry alone');
+  const text = landQuestsEndedText();
+  assert.ok(text.split(/\s+/).length <= 40, text);
+  for (const s of text.split(/(?<=\.)\s/)) assert.ok(s.split(/\s+/).length <= 25, s);
+});
+
 test('land carry: the server\'s leap book from an older land explains and accuses nothing, and a book kept today carries its land', () => {
   const old = leapBookOf({ s: [200, 200] });
   assert.equal(landingJudged(old, { at: [900, 900], k: 'first' }, { now: 1, heard: null }).v, 'start', 'no warp for a carried save');
@@ -211,8 +237,10 @@ test('land carry: the wiring - every save stamps its land, the quick save names 
   const { CLIENT_FIELDS } = await import('../../src/net/realm/saveOwners.js');
   assert.ok(CLIENT_FIELDS.includes('land'));
   const world = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
-  const at = world.indexOf('const carried = landCarried(extras, { worldPlaces, nearestTownOf });');
+  const at = world.indexOf('const carried = landCarried(extras, { worldPlaces, nearestTownOf, quests: questBridge?.machine ?? null, say: (line) => townTalk.say(line) });');
   assert.ok(at > 0 && at < world.indexOf("} else if (extras.locationKey === 'world' && extras.world?.pixel) {"), 'the carry before the world branch');
+  assert.ok(world.lastIndexOf('if (restoreSessionState(extras, { questBridge,', at) > 0, 'the quests restored before the carry, so it ends them on the live machine');
+  assert.ok(world.indexOf('restoreModSaveRecords(extras.modData, csaModLoadFailed);', at) > at, 'the mod records restored after it, so the boats it laid up stand laid up');
   assert.match(world.slice(at, at + 700), /reposition: REPOSITION\.RandomStartMarker[\s\S]*csaElsewhere = true/);
   assert.match(world, /get _questLoc\(\) \{ return _questLoc; \},/);
 });

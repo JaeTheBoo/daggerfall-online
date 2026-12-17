@@ -83,6 +83,10 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   (`bible/03-World/Holdings.md`). Her hold is kept under her number and her title goes in the Fleet's book, with no
   port named, so Summon stands her at any port. A booked passage's ship stays, and its voyage ends when its passenger
   is off her. A boat with no number stays, and so does one the Fleet's ledger cannot keep.
+- **Quests past the Bay** (`src/scenes/landCarryHost.js`). The save's quests are restored before the carry. Each
+  unfinished quest with a site on a countryside place or a lair (`siteOnMovedGround`) then ends as an error ends one:
+  no standing lost, no journal entry, and its items leave the pack. The player is told once. A capital's and an Arena
+  place's sites keep their ids, so their quests run on. The world's own quests, and a quest already ending, are left.
 - **What the witnesses said past the Bay** (`src/net/landWitnessLaw.js`). A report of a hall, town, seat, seat of
   power or market hub in a province's region counts only where it names today's land, and so does a board's name
   past the Bay's own map. The service let go what was said on the older land

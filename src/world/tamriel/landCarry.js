@@ -13,6 +13,7 @@ import { HCC_VENDOR, WAGON_MODE, HORSE_MODE } from '../../systems/horse/horseCar
 import { HULL_NAMES } from '../../systems/comeSailAway/comeSailAwayHulls.js';
 import { FLEET_SAVE_VENDOR, FLEET_MAX, newFleetSaveData } from '../../systems/fleet.js';
 import { LAND_LAW, landOfStamp } from './landLaw.js';
+import { pixelMadeId } from '../../net/landWitnessLaw.js';
 
 /** Come Sail Away's record in a save's mod data: its placed boats and the holds kept under their numbers. */
 export const CSA_RECORD = 'come-sail-away';
@@ -73,6 +74,10 @@ export function carriedPixel(x, y) {
 /** Whether a map id names a place that keeps its id when the land changes: an Arena or lore place, or a capital's.
  *  The countryside's, the lairs' and the spawned dungeons' ids are made from their pixel. @param {unknown} id */
 export const placeIdKept = (id) => Number.isSafeInteger(id) && (isArenaPlaceId(id) || isCapitalPlaceId(id));
+
+/** Whether a quest's site stood on ground a new land moves: a countryside place or a lair, whose id is its pixel's.
+ *  @param {any} site a Place's site details */
+export const siteOnMovedGround = (site) => pixelMadeId(site?.mapId);
 
 /** The id a save keeps for the place on the player's pixel, where it keeps its id: none for any other.
  *  @param {any} loc a location of the world's index @returns {number | undefined} */

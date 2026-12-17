@@ -3560,4 +3560,5 @@ wild.safe.enter,"Jesteś na ulicach miasta, miasteczka lub wsi: w strefie bezpie
 wild.safe.leave,"Opuszczasz bezpieczne ulice. Inni gracze znów mogą cię zaatakować."
 wild.safe.rule,"Miasta, miasteczka i wsie są strefami bezpiecznymi: na ich ulicach żaden gracz nie może zaatakować innego. Złoczyńca nigdy nie jest bezpieczny i możesz go zaatakować z ulic."
 world.landCarry.nearest,"Ziemie za Zatoką Iliacką zmieniły się od twojej ostatniej wizyty. Budzisz się w najbliższym mieście."
+world.landCarry.questsEnded,"Ziemie za Zatoką Iliacką się zmieniły. Twoje zadania, których miejsc już tam nie ma, zakończyły się bez utraty pozycji."
 world.landCarry.town,"Ziemie za Zatoką Iliacką zmieniły się od twojej ostatniej wizyty. Budzisz się w mieście {town}."

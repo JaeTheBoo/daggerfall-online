@@ -2923,4 +2923,5 @@ wild.safe.enter,"Du är på gatorna i en stad, köping eller by: en säker zon. 
 wild.safe.leave,"Du lämnar de säkra gatorna. Andra spelare kan anfalla dig igen."
 wild.safe.rule,"Städer, köpingar och byar är säkra zoner: ingen spelare kan anfalla en annan på deras gator. En skurk är aldrig säker, och du kan anfalla en från gatorna."
 world.landCarry.nearest,"Landet bortom Iliac Bay har förändrats sedan du senast var där. Du vaknar i närmaste stad."
+world.landCarry.questsEnded,"Landet bortom Iliac Bay har förändrats. Dina uppdrag vars platser där har försvunnit har avslutats utan att din ställning har påverkats."
 world.landCarry.town,"Landet bortom Iliac Bay har förändrats sedan du senast var där. Du vaknar i {town}."

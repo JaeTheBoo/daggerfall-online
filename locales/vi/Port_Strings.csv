@@ -1440,4 +1440,5 @@ wild.safe.enter,"Bạn đang ở trên đường phố của một thành phố,
 wild.safe.leave,"Bạn rời khỏi những con phố an toàn. Người chơi khác lại có thể tấn công bạn."
 wild.safe.rule,"Thành phố, thị trấn và làng là vùng an toàn: không người chơi nào có thể tấn công người khác trên đường phố của chúng. Kẻ ác không bao giờ an toàn, và bạn có thể tấn công hắn từ đường phố."
 world.landCarry.nearest,"Vùng đất bên kia Vịnh Iliac đã thay đổi kể từ lần cuối bạn đứng ở đó. Bạn tỉnh dậy ở thị trấn gần nhất."
+world.landCarry.questsEnded,"Vùng đất bên kia Vịnh Iliac đã thay đổi. Các nhiệm vụ có địa điểm ở đó không còn nữa đã kết thúc, không làm giảm danh tiếng của bạn."
 world.landCarry.town,"Vùng đất bên kia Vịnh Iliac đã thay đổi kể từ lần cuối bạn đứng ở đó. Bạn tỉnh dậy ở {town}."

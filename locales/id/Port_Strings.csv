@@ -9646,6 +9646,7 @@ wild.safe.leave,"Kamu meninggalkan jalanan yang aman. Pemain lain bisa menyerang
 wild.safe.rule,"Kota, kota kecil, dan desa adalah zona aman: tidak ada pemain yang dapat menyerang pemain lain di jalanannya. Penjahat tidak pernah aman, dan kamu dapat menyerangnya dari jalanan."
 wild.store.locked,"Kamu tidak bisa menyimpan apa pun selama {s, plural, other {# detik}} lagi setelah bertarung dengan pemain lain."
 world.landCarry.nearest,"Daratan di seberang Iliac Bay telah berubah sejak terakhir kali kamu berada di sana. Kamu terbangun di kota terdekat."
+world.landCarry.questsEnded,"Daratan di seberang Iliac Bay telah berubah. Misimu yang tempatnya di sana sudah tiada telah berakhir, tanpa kehilangan reputasi."
 world.landCarry.town,"Daratan di seberang Iliac Bay telah berubah sejak terakhir kali kamu berada di sana. Kamu terbangun di {town}."
 yard.admiraltyShort,"Admiralitas meminta {g} emas."
 yard.cargoShort,"Emas tidak cukup - {p} per unit."

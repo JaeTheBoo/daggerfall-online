@@ -9646,6 +9646,7 @@ wild.safe.leave,"Du verlässt die sicheren Straßen. Andere Spieler können dich
 wild.safe.rule,"Städte, Marktflecken und Dörfer sind sichere Zonen: In ihren Straßen kann kein Spieler einen anderen angreifen. Ein Schurke ist nie sicher, und du kannst ihn aus den Straßen angreifen."
 wild.store.locked,"Nach einem Kampf gegen einen anderen Spieler kannst du noch {s, plural, one {# Sekunde} other {# Sekunden}} lang nichts einlagern."
 world.landCarry.nearest,"Das Land jenseits der Iliac-Bucht hat sich verändert, seit du zuletzt dort warst. Du erwachst in der nächsten Stadt."
+world.landCarry.questsEnded,"Das Land jenseits der Iliac-Bucht hat sich verändert. Deine Quests, deren Orte dort verschwunden sind, wurden ohne Verlust an Ansehen beendet."
 world.landCarry.town,"Das Land jenseits der Iliac-Bucht hat sich verändert, seit du zuletzt dort warst. Du erwachst in {town}."
 yard.admiraltyShort,"Die Admiralität verlangt {g} Gold."
 yard.cargoShort,"Nicht genug Gold - {p} pro Einheit."

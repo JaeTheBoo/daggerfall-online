@@ -9646,6 +9646,7 @@ wild.safe.leave,"Du forlader de sikre gader. Andre spillere kan angribe dig igen
 wild.safe.rule,"Byer, købstæder og landsbyer er sikre zoner: ingen spiller kan angribe en anden i deres gader. En skurk er aldrig sikker, og du kan angribe en fra gaderne."
 wild.store.locked,"Du kan ikke lægge noget til opbevaring i {s, plural, one {# sekund} other {# sekunder}} mere efter at have kæmpet mod en anden spiller."
 world.landCarry.nearest,"Landet hinsides Iliac Bay har forandret sig, siden du sidst stod der. Du vågner i den nærmeste by."
+world.landCarry.questsEnded,"Landet hinsides Iliac Bay har forandret sig. Dine opgaver, hvis steder der er forsvundet, er afsluttet uden tab af anseelse."
 world.landCarry.town,"Landet hinsides Iliac Bay har forandret sig, siden du sidst stod der. Du vågner i {town}."
 yard.admiraltyShort,"Admiralitetet beder om {g} guld."
 yard.cargoShort,"Ikke nok guld - {p} pr. enhed."

@@ -9646,6 +9646,7 @@ wild.safe.leave,"Sales de las calles seguras. Los demás jugadores pueden volver
 wild.safe.rule,"Las ciudades, los pueblos y las aldeas son zonas seguras: ningún jugador puede atacar a otro en sus calles. Un villano nunca está a salvo, y puedes atacarlo desde las calles."
 wild.store.locked,"No puedes guardar nada durante {s, plural, one {# segundo más} other {# segundos más}} después de luchar contra otro jugador."
 world.landCarry.nearest,"La tierra más allá de la Bahía Iliaca ha cambiado desde la última vez que estuviste allí. Despiertas en la ciudad más cercana."
+world.landCarry.questsEnded,"La tierra más allá de la Bahía Iliaca ha cambiado. Tus misiones cuyos lugares ya no existen allí han terminado, sin pérdida de reputación."
 world.landCarry.town,"La tierra más allá de la Bahía Iliaca ha cambiado desde la última vez que estuviste allí. Despiertas en {town}."
 yard.admiraltyShort,"El Almirantazgo pide {g} de oro."
 yard.cargoShort,"No tienes suficiente oro: {p} por unidad."

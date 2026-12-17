@@ -9646,6 +9646,7 @@ wild.safe.leave,"Părăsești străzile sigure. Ceilalți jucători te pot ataca
 wild.safe.rule,"Orașele, târgurile și satele sunt zone sigure: niciun jucător nu poate ataca pe altul pe străzile lor. Un nelegiuit nu este niciodată în siguranță și îl poți ataca de pe străzi."
 wild.store.locked,"Nu poți depozita nimic încă {s, plural, one {# secundă} few {# secunde} other {# de secunde}} după o luptă cu alt jucător."
 world.landCarry.nearest,"Ținuturile de dincolo de Iliac Bay s-au schimbat de când ai fost ultima oară acolo. Te trezești în cel mai apropiat oraș."
+world.landCarry.questsEnded,"Ținuturile de dincolo de Iliac Bay s-au schimbat. Misiunile tale ale căror locuri nu mai există acolo s-au încheiat, fără pierdere de reputație."
 world.landCarry.town,"Ținuturile de dincolo de Iliac Bay s-au schimbat de când ai fost ultima oară acolo. Te trezești în {town}."
 yard.admiraltyShort,"Amiralitatea cere {g} aur."
 yard.cargoShort,"Nu ai destul aur - {p} pe unitate."
