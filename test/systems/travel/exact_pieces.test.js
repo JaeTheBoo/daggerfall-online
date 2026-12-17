@@ -89,6 +89,17 @@ test('EXACT-PIECES a plan past the Bay with no way by land at the pixel is refus
   assert.match(read('src/world/tamrielRoads.js'), /const pieces = regionLand\(region, \(x, y\) => \(inBay\(x, y\) \? heightAt\(x, y\) : heights\[\(y - gy\) \* MAP_W \+ \(x - gx\)\]\)\);/);
 });
 
+test('EXACT-PIECES the regions a build lays: each whose core meets the Bay\'s own table, with land past the Bay or only sea, and each past the Bay with land; one past the Bay all sea is not (mutants: the Bay unlaid)', async () => {
+  const { regionWanted } = await import('../../../src/world/tamrielRoads.js');
+  const { WATER_BYTE } = await import('../../../src/world/roadsProducer.js');
+  const sea = () => 0, isle = (x, y) => (x === 1208 && y === 608 ? WATER_BYTE + 30 : 0);
+  // every region about the lore land's Bay holds land past it too, so only a made-up sea asks the Bay's own clause
+  assert.equal(regionWanted({ core: { x0: -200, y0: 100, x1: 600, y1: 400 } }, sea), true, 'across the Bay\'s west edge, the sea past it');
+  assert.equal(regionWanted({ core: { x0: 100, y0: 100, x1: 900, y1: 400 } }, sea), true, 'wholly the Bay\'s');
+  assert.equal(regionWanted({ core: { x0: 1200, y0: 600, x1: 2000, y1: 900 } }, isle), true, 'past the Bay, an isle');
+  assert.equal(regionWanted({ core: { x0: 1200, y0: 600, x1: 2000, y1: 900 } }, sea), false, 'past the Bay, all sea');
+});
+
 // ── WITH ARENA2: the lore land ─────────────────────
 test('EXACT-PIECES on the lore land, every region the build lays labelled as it labels them: Mournhold to Ebonheart apart (water narrower than the trace\'s grid between), Mournhold to Vivec and the Imperial City to Bruma not, Alinor to the Imperial City apart', { skip: NO_ARENA2 }, async () => {
   const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
