@@ -325,7 +325,8 @@
     "old": "(bx, by) => !!capitalOnPixel(bx, by), continentDry);",
     "new": "(bx, by) => !!capitalOnPixel(bx, by), null);",
     "tests": [
-      "test/tesa6_ports.test.js"
+      "test/tesa6_ports.test.js",
+      "test/tesa10_capitals.test.js"
     ]
   },
   {
