@@ -243,8 +243,8 @@
   {
     "name": "KNIGHT-HOUSE-arena-cell-held",
     "file": "server-account/src/homes.js",
-    "old": "  if (homeInArenaCell(mapId, buildingKey)) return { error: 'home-arena' };\n  if (typeof character",
-    "new": "  if (typeof character",
+    "old": "  if (homeInArenaCell(mapId, buildingKey)) return { error: 'home-arena' };\n  if (!claimLandOk(mapId, body?.land))",
+    "new": "  if (!claimLandOk(mapId, body?.land))",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"
     ],
@@ -273,8 +273,8 @@
   {
     "name": "KNIGHT-HOUSE-move-drops-deed",
     "file": "server-account/src/homes.js",
-    "old": "'rent_due', 'look', 'layout', 'deed', 'ground']);",
-    "new": "'rent_due', 'look', 'layout', 'ground']);",
+    "old": "'rent_due', 'look', 'layout', 'deed', 'ground', 'land']);",
+    "new": "'rent_due', 'look', 'layout', 'ground', 'land']);",
     "tests": [
       "test/net/arena4b_homes.test.js"
     ],
