@@ -32,7 +32,7 @@ function land() {
 
 test('AUDIT TESA II F6: a band may stand past the Bay on land a zone answers, once the trace stands - never at sea, never on the Bay\'s map (its own law), never on a place: Arena\'s, a capital\'s, the countryside\'s or a lair\'s (mutants: the trace unasked; the places unread; the host\'s roll unread)', () => {
   setTamrielFit(null);
-  const [x, y] = pictureToBay(170.5, 45.5).map(Math.floor), [sx, sy] = pictureToBay(170.5, 170.5).map(Math.floor);
+  const [x, y] = pictureToBay(165.5, 65.5).map(Math.floor), [sx, sy] = pictureToBay(170.5, 170.5).map(Math.floor);
   assert.equal(bandGroundPastBay(x, y), false, 'no trace: the authored rings are no client\'s shared land');
   try {
     setTamrielTrace(land());
