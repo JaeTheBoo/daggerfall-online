@@ -22,6 +22,7 @@ import { DIR } from '../../src/world/road/roadNetwork.js';
 import { veilhaven, inEtherLaw } from '../../src/world/ethericSea.js';
 import { BIOME_BY_KEY } from '../../src/world/tamriel/tamrielBiomes.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
+import { isWaterPixel } from '../../src/ui/overworldModel.js';
 import { MAX_TERRAIN_HEIGHT, SCALED_OCEAN_ELEVATION, BASE_HEIGHT_SCALE, HEIGHTMAP_DIMENSION, NOISE_MAP_SCALE } from '../../src/world/terrain/terrainSampler.js';
 import { MAP_HEIGHT, MAP_WIDTH } from '../../src/formats/woodsFile.js';
 
@@ -218,9 +219,14 @@ test('CYRODIIL-WATERS with ARENA2: every river runs down to its water - its surf
     if (r.from) assert.ok(r.level[0] <= lakeOf.get(r.from).level + 1e-3, `${r.key} from ${r.from}'s level`);
     const mx = r.pts[2 * r.n - 2], my = r.pts[2 * r.n - 1];
     if (r.into === 'water') {
+      // the trace's water, or the Bay's own where a river comes down into it: the ground's water either way
       let wet = false;
-      for (let dy = -1; dy <= 1 && !wet; dy++) for (let dx = -1; dx <= 1 && !wet; dx++) wet = woods.getHeightMapValue(Math.floor(mx) + dx, Math.floor(my) + dy) === 0;
-      assert.ok(wet, `${r.key} ends on the trace's water`);
+      for (let dy = -1; dy <= 1 && !wet; dy++)
+        for (let dx = -1; dx <= 1 && !wet; dx++) {
+          const x = Math.floor(mx) + dx, y = Math.floor(my) + dy;
+          wet = isWaterPixel(tamrielClimateAt(x, y), woods.getHeightMapValue(x, y));
+        }
+      assert.ok(wet, `${r.key} ends on the ground's water`);
     } else {
       const main = riverOf.get(r.into);
       let best = Infinity, lv = 0;

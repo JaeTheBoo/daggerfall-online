@@ -884,7 +884,7 @@ const HARDCODED = {
   // data tables, as the districts' and Lake Rumare's above - none yet shown a player; routing them through t() is their
   // arcs' own to do when a label shows them.
   'src/world/road/cyrodiilRoads.js': 8,   // VOYAGER-CYRODIIL: the named roads (the Red Ring Road, the Gold Road...)
-  'src/world/tamriel/tamrielWaters.js': 20,   // CYRODIIL-WATERS: the rivers', lakes' and named waters' names, and the reference's credit (WATERS_SOURCE)
+  'src/world/tamriel/tamrielWaters.js': 21,   // CYRODIIL-WATERS: the rivers', lakes' and named waters' names, and the reference's credit (WATERS_SOURCE)
   'src/world/urban/townLook.js': 15,   // URBANIZER U1: why each province's towns wear their building set - the table's own notes, read by no screen
 };
 

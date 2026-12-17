@@ -87,7 +87,7 @@ export const LAKES = Object.freeze([
 ]);
 
 /** THE RIVERS, in the order they are laid (a tributary after its river): `from` a lake's key (its outflow) or null (a
- *  spring); `into` 'water' (the trace's - a sea, Lake Rumare, Niben Bay, Topal Bay) or a river's key; `width` metres at the
+ *  spring); `into` 'water' (the trace's - a sea, Lake Rumare, Niben Bay, Topal Bay - or the Iliac Bay's own) or a river's key; `width` metres at the
  *  source and the mouth; `pts` picture units, source to mouth. A river with no `name` is a stream the reference does not
  *  name (held map: unnamed). */
 export const CARVED_RIVERS = Object.freeze(
@@ -253,6 +253,31 @@ export const CARVED_RIVERS = Object.freeze(
         [174.06, 165.06],
         [171.81, 164.81],
         [169.19, 165.19],
+      ],
+    },
+    // From where High Rock, Hammerfell and Skyrim meet to the end of the Bay's own water, past the Bay's east edge. Its
+    // course is the land's valley beside their border; the last leg runs in along the Bay's channel.
+    {
+      key: 'bjoulsae',
+      name: 'Bjoulsae River',
+      from: null,
+      into: 'water',
+      width: [20, 110],
+      pts: [
+        [134.56, 83.56],
+        [134.94, 84.44],
+        [134.44, 85.06],
+        [134.31, 86.94],
+        [133.81, 87.44],
+        [133.81, 88.81],
+        [133.06, 89.56],
+        [132.81, 90.44],
+        [132.69, 92.81],
+        [131.69, 94.06],
+        [131.69, 95.06],
+        [130.44, 96.44],
+        [130.19, 97.31],
+        [129.94, 97.44],
       ],
     },
   ].map((r) =>
@@ -809,7 +834,8 @@ export function tamrielWatersShaper(px, py, span) {
  * @param {number} [tdDim] @param {?Uint8Array} [paths] RIVER-FORDS: the tiles the road painter wrote (GRASS-PATH1), kept
  */
 export function paintTamrielWaters(tileData, px, py, rect = null, tdDim = HEIGHTMAP_DIMENSION, paths = null) {
-  if (bayEdgeDistance(px, py) <= SEAM_PX + BLEND_PX) return 0;
+  // painted wherever the shaper carves (landforms.js continentPixel), so a river that comes down into the Bay is wet to it
+  if (bayEdgeDistance(px, py) <= SEAM_PX) return 0;
   const law = tamrielWaters();
   if (!law) return 0;
   const k = px * 65536 + py,
@@ -856,13 +882,14 @@ const pixelIds = (law, x, y) => [
 /**
  * THE WATER A POINT STANDS IN (Bay pixel coordinates): `{ kind: 'river', key, name, level }` in a river's channel,
  * `{ kind: 'lake', key, name, level }` in one of LAKES, `{ kind: 'sea', key: null, name }` on the trace's own water past the
- * Bay (a sea, Lake Rumare, Niben Bay - NAMED_WATERS' name where one is near, else null), or null on dry land and on the
+ * Bay's blend (a sea, Lake Rumare, Niben Bay - NAMED_WATERS' name where one is near, else null), or null on dry land and on the
  * Bay (its own water is WOODS.WLD's and Basic Roads'). `level` the water's surface, metres in the terrain's own frame (the
  * sea at 34 m - terrainSampler.js SCALED_OCEAN_ELEVATION at 1.25 m a unit).
  * @param {number} x @param {number} y
  */
 export function waterAt(x, y) {
-  if (bayEdgeDistance(Math.floor(x), Math.floor(y)) <= SEAM_PX + BLEND_PX) return null;
+  const fromBay = bayEdgeDistance(Math.floor(x), Math.floor(y));
+  if (fromBay <= SEAM_PX) return null;
   const law = tamrielWaters();
   if (!law) return null;
   const [rids, lids] = pixelIds(law, x, y);
@@ -875,6 +902,8 @@ export function waterAt(x, y) {
     const r = nearestRiver(law, rids, x, y);
     if (r && r.d < r.w / 2) return { kind: 'river', key: r.river.key, name: r.river.name, level: r.level * UNIT_M };
   }
+  // inside the blend the seam bends the trace's coasts, so its sea is named only past it
+  if (fromBay <= SEAM_PX + BLEND_PX) return null;
   if (continent().getHeightMapValue(Math.floor(x), Math.floor(y)) > 0) return null; // the trace's water is the ground's byte 0
   let name = null,
     bd = NAME_REACH * tamrielFit().ppu;

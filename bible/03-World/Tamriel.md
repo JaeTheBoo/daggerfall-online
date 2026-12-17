@@ -43,7 +43,10 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
 - **Waters** (`src/world/tamriel/tamrielWaters.js`). Cyrodiil's rivers and lakes are carved into the land. A river's
   source and mouth are where the lore map puts them; its course between is the cheapest path over the lore land's
   heights, so it runs down a valley. Lake Rumare and the Niben are the sea's own water. The city's lake is reached
-  through a mouth in the far shore (`src/world/imperialCity.js` `IMPERIAL.mouth`).
+  through a mouth in the far shore (`src/world/imperialCity.js` `IMPERIAL.mouth`). Past the Bay's east end the
+  Bjoulsae comes down from where High Rock, Hammerfell and Skyrim meet, in the valley beside their border, into the
+  Bay's own channel, so that water runs on past the Bay's edge. A river is carved, painted and answered from the seam
+  on; the trace's sea is named only past the seam's blend.
 - **The Niben** (`src/world/tamriel/loreNiben.js`). The heightmap draws the river thinner than a cell, so the trace
   carves it to sea along `LORE_NIBEN`: a channel three cells wide from the lake below the city to the Niben Bay, and
   from the bay down to the Topal Bay. The course runs through the centres of its map squares, and each of those squares
@@ -132,3 +135,4 @@ DFU's map ends at the Bay's edges. The continent, its trace, heights, landforms 
 - `test/systems/naval/lanemend.test.js` - a lane's leg sailed round a cape a pixel at a time, the way pulled taut
 - `test/world/breathtaker.test.js`, `test/world/smoothland.test.js`, `test/world/reliefpeaks.test.js` - landforms,
   the land law, the ranges
+- `test/world/bjoulsae.test.js` - the Bjoulsae into the Bay's water, and the waters by the Bay

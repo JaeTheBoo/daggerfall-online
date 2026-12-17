@@ -1,0 +1,47 @@
+[
+  {
+    "name": "BJOULSAE-unlaid",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "    {\n      key: 'bjoulsae',\n      name: 'Bjoulsae River',\n      from: null,\n      into: 'water',\n      width: [20, 110],\n      pts: [\n        [134.56, 83.56],\n        [134.94, 84.44],\n        [134.44, 85.06],\n        [134.31, 86.94],\n        [133.81, 87.44],\n        [133.81, 88.81],\n        [133.06, 89.56],\n        [132.81, 90.44],\n        [132.69, 92.81],\n        [131.69, 94.06],\n        [131.69, 95.06],\n        [130.44, 96.44],\n        [130.19, 97.31],\n        [129.94, 97.44],\n      ],\n    },\n",
+    "new": "",
+    "tests": [
+      "test/world/bjoulsae.test.js"
+    ]
+  },
+  {
+    "name": "BJOULSAE-mouth-short-of-the-bay",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "        [130.19, 97.31],\n        [129.94, 97.44],\n",
+    "new": "",
+    "tests": [
+      "test/world/bjoulsae.test.js"
+    ]
+  },
+  {
+    "name": "BJOULSAE-paint-held-to-the-blend",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "  if (bayEdgeDistance(px, py) <= SEAM_PX) return 0;",
+    "new": "  if (bayEdgeDistance(px, py) <= SEAM_PX + BLEND_PX) return 0;",
+    "tests": [
+      "test/world/bjoulsae.test.js"
+    ]
+  },
+  {
+    "name": "BJOULSAE-river-unanswered-by-the-bay",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "  if (fromBay <= SEAM_PX) return null;",
+    "new": "  if (fromBay <= SEAM_PX + BLEND_PX) return null;",
+    "tests": [
+      "test/world/bjoulsae.test.js"
+    ]
+  },
+  {
+    "name": "BJOULSAE-sea-named-in-the-blend",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "  if (fromBay <= SEAM_PX + BLEND_PX) return null;\n",
+    "new": "",
+    "tests": [
+      "test/world/bjoulsae.test.js"
+    ]
+  }
+]
