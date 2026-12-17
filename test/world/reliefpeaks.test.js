@@ -57,7 +57,7 @@ class StubWoods {
     return dst;
   }
 }
-/** Morrowind in a box with relief (tamrielrelief.test.js's shape): a plain at 60 bytes, a cone to 123 at picture (235, 54) -
+/** Morrowind in a box with relief (tamrielrelief.test.js's shape): a plain at 60 bytes, a cone to 123 at picture (220.5, 88.5) -
  *  Red Mountain's summit (namedSummit) - and Skyrim's strip north of it at 150. */
 function reliefTrace() {
   const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
@@ -67,7 +67,7 @@ function reliefTrace() {
   for (let j = 0; j < h * s; j++) for (let i = 0; i < w * s; i++) {
     const px = (i + 0.5) / s, py = (j + 0.5) / s, k = Math.floor(py) * w + Math.floor(px);
     if (!land[k]) continue;
-    cells[j * w * s + i] = province[k] === 3 ? 150 : Math.max(60, Math.round(123 - 9 * Math.hypot(px - 235, py - 54)));
+    cells[j * w * s + i] = province[k] === 3 ? 150 : Math.max(60, Math.round(123 - 9 * Math.hypot(px - 220.5, py - 88.5)));
   }
   return { w, h, land, province, relief: cells };
 }
