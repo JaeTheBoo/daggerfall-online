@@ -1183,8 +1183,9 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       // additive stat mod. IsLikeKind = same stat AND CompareSettings
       // (F12); a like-kind re-cast RENEWS the incumbent's rounds
       // (STACK-CAP) and keeps its magnitude; a different-settings fortify of the
-      // same stat coexists (liveStat sums the mods, as DFU's parallel
-      // instances do).
+      // same stat coexists as its own entry, as DFU's parallel instances do,
+      // but of the Fortify spells on a stat only the strongest counts
+      // (statMods.js isSpellFortify).
       const rounds = rollDuration(e, casterLevel);
       if (rounds > 0) {
         const stat = STAT_KEYS_ORDER[e.subType];
@@ -1950,6 +1951,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
         if (duelCast) list[i].bundleDuel = true;   // DUEL1: the duel opponent's - floored, and stripped when the duel ends
         if (spell?.pvpKit != null) list[i].bundleKit = true;   // PVP-KIT: the PvP bar's - the flag's limits keep it (systems/wild/pvpRules.js)
         if (powerCast) list[i].bundlePower = true;   // AUDIT SCHOOLS: a power's - a merge with it takes the larger pool or chance
+        if (ctx.feast === true) list[i].bundleFeast = true;   // a party feast shared, which adds as a dish does, never as a Fortify spell (statMods.js isSpellFortify)
       }
     }
   }

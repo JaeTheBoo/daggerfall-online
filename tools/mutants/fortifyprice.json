@@ -1,0 +1,164 @@
+[
+  {
+    "name": "FP-the-fortify-priced-at-level-one",
+    "file": "src/systems/spellcost.js",
+    "old": "      e.type === FORTIFY_ATTRIBUTE_TYPE",
+    "new": "      e.type === -FORTIFY_ATTRIBUTE_TYPE",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-square-dropped",
+    "file": "src/systems/spellcost.js",
+    "old": "  return FORTIFY_GOLD_PER_POINT * averageMagnitude + pointsPastSteep * pointsPastSteep;",
+    "new": "  return FORTIFY_GOLD_PER_POINT * averageMagnitude;",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-per-level-steps-ignored",
+    "file": "src/systems/spellcost.js",
+    "old": "  const averageMagnitude = averageBase + averagePlus * levelSteps;",
+    "new": "  const averageMagnitude = averageBase + averagePlus;",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-cast-priced-at-level-one",
+    "file": "src/systems/spellcost.js",
+    "old": "  const casterLevel = castingLevel(casterEntity);",
+    "new": "  const casterLevel = 1;",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-mentor-level-unread",
+    "file": "src/systems/spellcost.js",
+    "old": "  const casterLevel = castingLevel(casterEntity);",
+    "new": "  const casterLevel = casterEntity?.level ?? 1;",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-editor-label-at-level-one",
+    "file": "src/systems/spell/spellMaker.js",
+    "old": "    casterLevel: castingLevel(entity),\n",
+    "new": "    casterLevel: 1,\n",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-spells-summed",
+    "file": "src/systems/statMods.js",
+    "old": "      if (isSpellFortify(a)) strongestSpellFortify = Math.max(strongestSpellFortify, a.magnitude);",
+    "new": "      if (isSpellFortify(a)) strongestSpellFortify += a.magnitude;",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-strongest-never-added",
+    "file": "src/systems/statMods.js",
+    "old": "  mod += strongestSpellFortify;",
+    "new": "  mod += 0;",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-a-dish-a-spell",
+    "file": "src/systems/statMods.js",
+    "old": "  entry.settingsKey != null &&",
+    "new": "  entry.kind != null &&",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-a-potion-a-spell",
+    "file": "src/systems/statMods.js",
+    "old": "  (entry.bundleSelfCast === true || entry.bundleAlly === true) &&",
+    "new": "  (entry.bundleSelfCast !== 1 || entry.bundleAlly === true) &&",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-a-mates-gift-not-a-spell",
+    "file": "src/systems/statMods.js",
+    "old": "  (entry.bundleSelfCast === true || entry.bundleAlly === true) &&",
+    "new": "  (entry.bundleSelfCast === true) &&",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-a-worn-item-a-spell",
+    "file": "src/systems/statMods.js",
+    "old": "  entry.bundleType !== 'HeldMagicItem' &&",
+    "new": "  entry.bundleType !== 'Worn' &&",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-a-feast-a-spell",
+    "file": "src/systems/statMods.js",
+    "old": "  entry.bundleFeast !== true;",
+    "new": "  entry.bundleFeast !== 1;",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-feast-never-stamped",
+    "file": "src/systems/effects.js",
+    "old": "        if (ctx.feast === true) list[i].bundleFeast = true;",
+    "new": "        if (ctx.feast === 1) list[i].bundleFeast = true;",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-page-takes-every-gift-for-a-feast",
+    "file": "src/scenes/hostMagic.js",
+    "old": "    if (ctx.allyCast && isFeastRecord(spell)) ctx.feast = true;",
+    "new": "    if (ctx.allyCast) ctx.feast = true;",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-page-marks-no-feast",
+    "file": "src/scenes/hostMagic.js",
+    "old": "    if (ctx.allyCast && isFeastRecord(spell)) ctx.feast = true;",
+    "new": "    if (ctx.allyCast && !isFeastRecord(spell)) ctx.feast = true;",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-server-marks-no-feast",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (ally && isFeastRecord(spell)) Object.assign(ctx, { feast: true });",
+    "new": "      if (ally && !isFeastRecord(spell)) Object.assign(ctx, { feast: true });",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-tip-never-says-outranked",
+    "file": "src/ui/hud/statusTips.js",
+    "old": "      other.magnitude > entry.magnitude,",
+    "new": "      other.magnitude < entry.magnitude,",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  }
+]

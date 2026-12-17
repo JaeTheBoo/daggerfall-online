@@ -10,9 +10,9 @@
 // entity.activeEffects for a duration (DFU ChangeStatMod:
 // statMods[stat] += magnitude); Drain/Transfer effects (types 7/11)
 // push a PERMANENT-until-healed negative one (DFU SetStatMod(stat,
-// -magnitude)). The live value any consumer reads is base + the sum
-// of active mods on that stat, so expiry/heal restores the base
-// cleanly and the raw (permanent) stat is never mutated.
+// -magnitude)). The live value is base + the active mods on that stat,
+// of the Fortify spells the strongest alone (isSpellFortify), so expiry
+// or heal restores the base and the raw (permanent) stat never changes.
 
 import { mentoredStat } from './mentorMode.js'; // mentor mode's overlay - a leaf, so this file stays cycle-free
 import { effectiveAttribute } from './attributeSoftcap.js'; // a leaf too
@@ -34,12 +34,27 @@ export const MAX_STAT_VALUE = 100;
 /** Entry kinds a spell or a potion puts on a character: a Fortify, and a drug's poison entry. */
 const BUFF_KINDS = Object.freeze(['fortifyAttribute', 'poison']);
 
+/**
+ * Whether a live entry is a Fortify Attribute from a spell someone cast: the character's own, an item's Cast When Used,
+ * or a party mate's gift. Of these, only the strongest on a stat counts (liveStatTotal). A potion, a dish, a shared
+ * feast, a loot power's proc and a worn item's constant effect are not spells here, and add as before.
+ * A departure from DFU, whose parallel Fortify bundles add up: it clamps a stat at 100, and this game does not.
+ * @param {any} entry an entry of `entity.activeEffects`
+ * @returns {boolean}
+ */
+export const isSpellFortify = (entry) =>
+  entry?.kind === 'fortifyAttribute' &&
+  entry.settingsKey != null &&
+  (entry.bundleSelfCast === true || entry.bundleAlly === true) &&
+  entry.bundleType !== 'HeldMagicItem' &&
+  entry.bundleFeast !== true;
+
 /** True when `skipKind` (one kind, a list of kinds or null) leaves an entry of `kind` out. */
 const skips = (skipKind, kind) =>
   skipKind != null && (Array.isArray(skipKind) ? skipKind.includes(kind) : kind === skipKind);
 
-/** The total of a stat: base + every active mod on it (fortify
- *  adds, drain/transfer subtracts, disease entries carry an
+/** The total of a stat: base + every active mod on it (fortify adds, the strongest Fortify spell
+ *  alone of those on the stat, drain/transfer subtracts, disease entries carry an
  *  accumulated NEGATIVE per-stat statMods map), never below 0. There is
  *  no ceiling: DFU clamps at MaxStatValue (DaggerfallStats.GetLiveStatValue
  *  :155-161), and this game lets bonuses carry a total past it.
@@ -51,6 +66,7 @@ export function liveStatTotal(entity, statName, skipKind = null) {
   let mod = 0;
   let survival = 0; // the needs' entry, capped below against everything else
   let curse = 0; // a racial override's PENALTY (the vampire's day), capped below so it never zeroes a stat
+  let strongestSpellFortify = 0; // of the Fortify spells on this stat, the largest alone counts (isSpellFortify)
   const list = entity.activeEffects;
   if (list) {
     for (const a of list) {
@@ -81,10 +97,12 @@ export function liveStatTotal(entity, statName, skipKind = null) {
         continue;
       }
       if (a.stat !== statName) continue;
-      if (a.kind === 'fortifyAttribute') mod += a.magnitude;
+      if (isSpellFortify(a)) strongestSpellFortify = Math.max(strongestSpellFortify, a.magnitude);
+      else if (a.kind === 'fortifyAttribute') mod += a.magnitude;
       else if (a.kind === 'drainAttribute' || a.kind === 'transferAttribute') mod -= a.magnitude;
     }
   }
+  mod += strongestSpellFortify;
   // the entity's modifier channels (systems/entityMods.js computeEntityMods sums every registered fold onto
   // entity._mods at every equip change and every magic round) - a field read, so this leaf stays cycle-free
   mod += entity._mods?.stats?.[statName] ?? 0;

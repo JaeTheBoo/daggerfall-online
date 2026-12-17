@@ -1288,9 +1288,12 @@ again. A seat with no carries keeps its wards in the room.
 attribute (`seatBuffs.js` `toldOff`): no Fortify, no artifact's gain, no raised ceiling, and a disease's or a
 poison's map only where it lowers. The needs' map keeps what the needs give: a boon is five points of a stat its
 table names (`NEEDS_TOP`, from `needs.js` `BOON`), so a told entry lifts no stat past an honest one. The body's pace is read before, so movement is judged as it was.
+
 A Fortify Attribute the seat casts on itself or drinks lands on its target with the room's dice (`selfCast`), runs
 the room's rounds, and goes with the character beside its wards (`buffs`). The sheet every roll reads wears what
-the target holds (`wearBuffs`). The magnitude is the server's roll, not the page's.
+the target holds (`wearBuffs`). The magnitude is the server's roll, not the page's. Of the Fortify spells on one
+stat only the strongest counts, as on the page (`statMods.js` `isSpellFortify`). A party feast's gift is known by
+its record (`isFeastRecord`) and adds as a dish does.
 
 **A vampire's night.** A curse's maps are held to its own table (`character.js` `clipCurses`). A vampire's stat is
 held to a quarter of the record's own stat (`vampireStatAmount`). Its raised ceiling is not the page's: the server
