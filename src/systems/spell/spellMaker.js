@@ -28,6 +28,7 @@
 
 import { calculateCastCost, effectCost } from '../spellcost.js';
 import { skillValue } from '../skills.js'; // E8: the editor's per-effect cost reads the caster's own skill
+import { castingLevel } from '../mentorMode.js'; // a Fortify's label is priced at the level it would be cast at
 import { MAGIC_ONLY_KEYS } from '../effects.js'; // AUDIT 26 F181: the AllowedElements set, already read off the effect classes
 import { totalGoldAmount, deductGold } from '../court.js';
 import { localizedText } from '../textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
@@ -403,7 +404,9 @@ export function spellMakerCost(spell, entity) {
 export function editedEffectCost(slot, entity) {
   if (!slot || slot.type == null || slot.type < 0) return { gold: 0, sp: 0 };
   const st = { ...blankEffectSettings(), ...(slot.settings ?? {}) };
-  return effectCost({ type: slot.type, subType: slot.subType ?? -1, ...st }, (id) => skillValue(entity, id));
+  return effectCost({ type: slot.type, subType: slot.subType ?? -1, ...st }, (id) => skillValue(entity, id), {
+    casterLevel: castingLevel(entity),
+  });
 }
 
 // ---- the purchase ladder -------------------------------------------

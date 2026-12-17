@@ -35,7 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world405: 'acf58fb14ad5d6f6391898eb38a8e90f6d115ccc69a04aa10e4c285d643cd2dc',   // world404's relay on the lore land: the dragon cells, and the leap book's land span its frame (net/dragon/dragonLaw.js DRAGON_CELLS), and the ground past the Bay is its ground (GROUND_LAW 6); the Sky-Ketch kept west of Falinesti and Torval (net/ketch/ketchLaw.js ketchStationSide)
+  world406: '319f213c42a107c6bac4d6f3122cb67080d4b5cf196244ec7108de2f11ff1366',   // world405's relay on the lore land: the dragon cells, and the leap book's land span its frame (net/dragon/dragonLaw.js DRAGON_CELLS), and the ground past the Bay is its ground (GROUND_LAW 6); the Sky-Ketch kept west of Falinesti and Torval (net/ketch/ketchLaw.js ketchStationSide)
+  world405: '72742477230284deeb5cb619a7828478898a937db653fdfd83c75759533c5023',   // world404's relay whose bundle prices a Fortify Attribute at the casting level and counts only the strongest Fortify spell on a stat
   world404: 'bcd6fd77a275e69779756e47f7a7704fc7a39a75eb3d949b1b4aa6a4121e3856',   // world403's relay that admits a rerolled dungeon's day rooms and gives them to the game server: deploy it before the pages
   world403: '0a85e01299a10ff452d887432e720cbf1e52e2fc53534b89761af6fcfbe79482',   // world402's relay whose character homes count a sale's room from the sale, not from the clock's last fold
   world402: 'c358245c6f232458d0b7c9c8783c47b477ae6ee84fea458ba44c8e884b7c6ba9',   // world401's relay whose bundle counts a stolen piece at a third of its worth in the wealth measure

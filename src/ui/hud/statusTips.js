@@ -10,6 +10,7 @@
 
 import { DISEASE_NAMES, DISEASE_DATA } from '../../systems/diseases.js';
 import { BOON } from '../../systems/survival/needs.js';
+import { isSpellFortify } from '../../systems/statMods.js';
 import { t } from '../../systems/textManager.js'; // L10N4: HEARTY-MEAL's line in the player's language
 import { LEVEL_WORDS } from '../../systems/survival/status.js';
 import { STIFF_PENALTY } from '../../systems/survival/rest.js';
@@ -37,6 +38,23 @@ export const STAT_WORDS = Object.freeze({
   luck: 'Luck',
 });
 const statWord = (k) => STAT_WORDS[k] ?? String(k ?? '');
+/**
+ * Whether a Fortify spell's entry counts for nothing now, because a stronger Fortify spell stands on the same stat
+ * (statMods.js isSpellFortify: of those, only the strongest counts).
+ * @param {any} entry the entry the tip describes
+ * @param {any} entity whose live effects it stands among
+ * @returns {boolean}
+ */
+const outrankedFortify = (entry, entity) =>
+  isSpellFortify(entry) &&
+  (entity?.activeEffects ?? []).some(
+    (other) =>
+      other !== entry &&
+      !other?.ended &&
+      isSpellFortify(other) &&
+      other.stat === entry.stat &&
+      other.magnitude > entry.magnitude,
+  );
 /** ElementalResistance's subtypes (DFU ElementTypes order for the resist family). */
 const RESIST_WORDS = Object.freeze(['fire', 'frost', 'poison', 'shock', 'magic']);
 
@@ -68,8 +86,12 @@ export const TIP_KIND_WORDS = Object.freeze({
 
 /** What one live effect entry does, in a sentence - or null for an entry that says nothing a player can use. */
 export const ENTRY_WORDS = Object.freeze({
-  fortifyAttribute: (a) =>
-    Number.isFinite(a.magnitude) ? `Raises ${statWord(a.stat)} by ${a.magnitude}.` : `Raises ${statWord(a.stat)}.`,
+  fortifyAttribute: (a, entity) => {
+    if (!Number.isFinite(a.magnitude)) return `Raises ${statWord(a.stat)}.`;
+    const raises = `Raises ${statWord(a.stat)} by ${a.magnitude}.`;
+    if (!outrankedFortify(a, entity)) return raises;
+    return `${raises} ${t('status.fortify.outranked', 'It counts when the stronger Fortify spell on this attribute ends.')}`;
+  },
   drainAttribute: (a) =>
     Number.isFinite(a.magnitude) ? `Lowers ${statWord(a.stat)} by ${a.magnitude}.` : `Lowers ${statWord(a.stat)}.`,
   transferAttribute: (a) => `Takes ${statWord(a.stat)} from you.`,
@@ -131,7 +153,7 @@ export function spellTipLines(entity, bundleId) {
   if (bundleId == null) return out;
   for (const a of entity?.activeEffects ?? []) {
     if (!a || a.ended || a.bundleId !== bundleId || a.instant) continue;
-    const say = Object.hasOwn(ENTRY_WORDS, a.kind) ? ENTRY_WORDS[a.kind](a) : kindSaid(a.kind);
+    const say = Object.hasOwn(ENTRY_WORDS, a.kind) ? ENTRY_WORDS[a.kind](a, entity) : kindSaid(a.kind);
     if (say && !out.includes(say)) out.push(say);
   }
   return out;

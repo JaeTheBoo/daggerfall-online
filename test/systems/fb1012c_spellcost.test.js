@@ -51,7 +51,8 @@ function onlinePage(fn) {
   }
 }
 
-// Fortify Strength (9,0): duration (28,100) + magnitude (40,120) - 28*10 + 100*5 + 40*15 + 120*3 = 1740 gold
+// Fortify Strength (9,0) cast at level 1: duration (28,100) + 40 a point of the magnitude it gives at that level
+// (spellcost.js fortifyMagnitudeGold) - 28*10 + 100*5 + 40*(15 + 3*1) = 1500 gold
 const FORTIFY = { type: 9, subType: 0, durationBase: 10, durationMod: 5, durationPerLevel: 1,
   magnitudeBaseLow: 10, magnitudeBaseHigh: 20, magnitudeLevelBase: 2, magnitudeLevelHigh: 4, magnitudePerLevel: 1 };
 // Damage Health (4,0): magnitude (20,28) - 20*10 + 28*3 = 284 gold, Destruction
@@ -65,21 +66,21 @@ test('SPELL-COST-PAST: the field\'s Area Around Caster Fortify at a mastered Res
       cast: calculateCastCost({ rangeType: AREA, effects: [FORTIFY] }, p, { online }).sp };
   };
   // the root, in DFU's own numbers (offline, where they stand): past an effective 110 the effect prices under nothing
-  assert.deepEqual(at(100, false), { eff: 100, sp: 43, cast: 86 });
-  assert.deepEqual(at(150, false), { eff: 117, sp: -30, cast: CAST_COST_FLOOR });
-  assert.deepEqual(at(200, false), { eff: 140, sp: -130, cast: CAST_COST_FLOOR });
+  assert.deepEqual(at(100, false), { eff: 100, sp: 37, cast: 74 });
+  assert.deepEqual(at(150, false), { eff: 117, sp: -26, cast: CAST_COST_FLOOR });
+  assert.deepEqual(at(200, false), { eff: 140, sp: -112, cast: CAST_COST_FLOOR });
   // online now: to 100 nothing moves; past it every point is still cheaper, and the cast never reaches the floor
-  assert.deepEqual(at(100, true), { eff: 100, sp: 43, cast: 86 });
-  assert.deepEqual(at(120, true), { eff: 105, sp: 41, cast: 82 });
-  assert.deepEqual(at(150, true), { eff: 117, sp: 37, cast: 74 });
-  assert.deepEqual(at(200, true), { eff: 140, sp: 31, cast: 62 });
+  assert.deepEqual(at(100, true), { eff: 100, sp: 37, cast: 74 });
+  assert.deepEqual(at(120, true), { eff: 105, sp: 35, cast: 70 });
+  assert.deepEqual(at(150, true), { eff: 117, sp: 32, cast: 64 });
+  assert.deepEqual(at(200, true), { eff: 140, sp: 26, cast: 52 });
   // through the doors that read the page themselves: the ready's price and the spell maker's two labels
   onlinePage(() => {
     const p = mage(200);
-    assert.equal(calculateCastCost({ rangeType: AREA, effects: [FORTIFY] }, p).sp, 62);
-    assert.equal(spellMakerCost({ rangeType: AREA, effects: [FORTIFY] }, p).sp, 62);
+    assert.equal(calculateCastCost({ rangeType: AREA, effects: [FORTIFY] }, p).sp, 52);
+    assert.equal(spellMakerCost({ rangeType: AREA, effects: [FORTIFY] }, p).sp, 52);
     const { type, subType, ...settings } = FORTIFY;
-    assert.equal(editedEffectCost({ type, subType, settings }, p).sp, 31, 'the settings editor\'s label is never under nothing');
+    assert.equal(editedEffectCost({ type, subType, settings }, p).sp, 26, 'the settings editor\'s label is never under nothing');
   });
 });
 
@@ -114,13 +115,13 @@ test('SPELL-COST-PAST: online an effect never takes cost off another - a spell w
   const p = mage(200);
   const skillOf = (id) => skillValue(p, id);
   const cost = (effects, online) => calculateCastCost({ rangeType: AREA, effects }, p, { online }).sp;
-  // offline (DFU's own): the mastered Fortify's -130 is subtracted from the Destruction effect's 42, and the pair costs the floor
+  // offline (DFU's own): the mastered Fortify's -112 is subtracted from the Destruction effect's 42, and the pair costs the floor
   assert.equal(effectCost(DAMAGE, skillOf, { online: false }).sp, 42);
   assert.equal(cost([DAMAGE], false), 84);
   assert.equal(cost([DAMAGE, FORTIFY], false), CAST_COST_FLOOR, 'the second effect made the spell cheaper');
   // online: each effect adds what it costs
   assert.equal(cost([DAMAGE], true), 84);
-  assert.equal(cost([DAMAGE, FORTIFY], true), 2 * (42 + 31));
+  assert.equal(cost([DAMAGE, FORTIFY], true), 2 * (42 + 26));
   for (const raw of [100, 110, 125, 150, 175, 200]) {
     const q = mage(raw);
     const c = (effects) => calculateCastCost({ rangeType: AREA, effects }, q, { online: true }).sp;

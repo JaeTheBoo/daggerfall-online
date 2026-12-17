@@ -54,6 +54,7 @@ import '../systems/arcanePowers.js';   // AUDIT SCHOOLS L2 F8: what the paths DO
 import '../systems/attributeVitals.js';   // Willpower's magicka and Endurance's health each magic round, registered beside the powers'
 import '../systems/firmamentPowers.js';   // FIRM1: what the Firmament DOES, registered with the one cast engine every page builds, as the paths' are
 import { applySpell, spellReflectedText, hasActiveEffect, isSoulTrapEffect, spellSways } from '../systems/effects.js';   // WBX7: a soul trap meets the court's boss too
+import { isFeastRecord } from '../systems/cookItems.js';
 import { shieldRuleFor } from '../systems/spell/shieldRule.js';   // a Shield given to a mate takes its caster's share of each hit
 import { spellToFoeOwner } from '../systems/enchantments.js';   // RPT1026-FIGHTS (TRAP-TO-OWNER): the session's door to a foe another player runs
 import { refusesInstantDeath } from '../systems/eliteFoes.js';   // a hard foe takes no instant death
@@ -936,6 +937,8 @@ export function createPlayerMagic({
     // Lycanthropy cast in any host reaches the racial override.
     base.morphSelf = () => morphSelf(playerEntity, { nowMinutes: now ? Math.floor(now()) : 0, say });
     const ctx = { ...(lastCastCost > 0 ? { ...base, selfCastCost: lastCastCost } : base), ...(extraCtx ?? {}) };
+    // a party feast's gift adds as a dish does: known by its record here, never by a mark its sender could set
+    if (ctx.allyCast && isFeastRecord(spell)) ctx.feast = true;
     // my own held foe's spell that my ward turns back lands on it at the game server, from its own copy's spells: here
     // its caster's door takes none of it
     const turnsOff = !ctx.landed && !!servedFoeCasts()?.leads(caster?.foe);
