@@ -208,7 +208,7 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     assert.equal(box('The Fire')[1].at(-1), 'First time cooking this: 3,171 more Provisioning experience.');   // PIN MOVED (FIRST-BUDGET): Provisioning's share; PIN MOVED (CRAFT-HALL): still to earn
     // THE ALCHEMY STATION: a potion wholly of the Apothecaries' goods says why it pays no first (AUDIT 32 S1's law, brewFirstPays)
     press('The Alchemy Station', 'Water Breathing');
-    assert.match(box('The Alchemy Station')[1].join('|'), /60 Provisioning experience\. It is made only from the Apothecaries' goods, so it earns no first-time bonus\./);
+    assert.match(box('The Alchemy Station')[1].join('|'), /60 Alchemy experience\. It is made only from the Apothecaries' goods, so it earns no first-time bonus\./);
     // PIN MOVED (CRAFT-LIMIT-SAID): Building 99, an Expert's top tier 7 with room to take it - a Pine Staff, tier 1, is a
     // quarter (5) and its first still the 500; the mason's works their first. PIN MOVED (FIRST-BUDGET): Building 90 - the
     // first is Building's share now (1,832), a Master's room past it at 90

@@ -9,7 +9,7 @@
 //
 // THE SHAPE. An ACCOUNT is asked three a UTC day (`k:<day>:<the character that read first>:<slot>`), drawn by the service
 // from the account's own dice the first time any of its realm characters reads a board that day, within its best
-// crafter's ranks - a potion and a dish of Provisioning's, and a Repair Kit of Smithing's where one of its characters has
+// crafter's ranks - a potion of Alchemy's, a dish of Provisioning's, and a Repair Kit of Smithing's where one of its characters has
 // smithed at all (else a second potion). AUDIT CRAFT-WRITS E1: a character's own three let an account of six pick its
 // best three of eighteen - the draw is the account's, and any of its characters fills a writ with its own goods.
 // The guild that would want it asks it (CRAFT_GUILDS): the Mages Guild most potions, the Temple of Stendarr the remedies,
@@ -76,8 +76,8 @@ export const CRAFT_WRIT_PAY_MAX = 200;
 export const NOVICE_YIELD = Object.freeze({ potion: 2, dish: 1, kit: 1 });
 /** A crafting writ's own dice salt - never the Court's, a hall's or a member's. */
 export const CRAFT_WRIT_SALT = 0x6c3a;
-/** The kinds a crafting writ asks, and the track each is made on (CRAFT3: Alchemy and Cooking are Provisioning's). */
-export const CRAFT_KINDS = Object.freeze({ potion: 'provisioning', dish: 'provisioning', kit: 'smithing' });
+/** The kinds a crafting writ asks, and the track each is made on. */
+export const CRAFT_KINDS = Object.freeze({ potion: 'alchemy', dish: 'provisioning', kit: 'smithing' });
 
 /** THE GUILD THAT ASKS EACH (the port's own choice - DFU's guilds post no writs): the Mages Guild most potions; the Temple
  *  of Stendarr, the god of mercy, the remedies; the Fighters Guild the potions of strength and wind, a soldier's dishes
@@ -276,21 +276,21 @@ export function craftWritChoices(/** @type {'potion'|'dish'|'kit'} */ kind, /** 
 export const CRAFT_WRIT_SEED_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
 /**
- * AN ACCOUNT'S CRAFTING WRITS FOR A UTC DAY: three, drawn from its own dice (keyed by the account's id, the day and the
- * slot - E1: never a character's, whose three each let an account choose among its characters' draws), within its best
- * crafter's ranks - slot 0 a potion of Provisioning's, slot 1 a dish of Provisioning's, slot 2 a Repair Kit of Smithing's
- * where one of its characters has smithed (`smithed`), else a second potion, another than slot 0's where Provisioning
- * opens another. Each `{ slot, ...craftWritOf }`; none for a seed that is no account id.
- * @param {number} day @param {unknown} account @param {{ provisioning?: number, smithing?: number, smithed?: boolean }|null} [ranks]
+ * An account's crafting writs for a UTC day: three from its own dice (its id, the day and the slot, never a
+ * character's), within its best crafter's ranks - slot 0 a potion of Alchemy's, slot 1 a dish of Provisioning's, slot 2
+ * a Repair Kit of Smithing's where one of its characters has smithed, else a second potion, another than slot 0's where
+ * Alchemy opens another. Each `{ slot, ...craftWritOf }`; none for a seed that is no account id.
+ * @param {number} day @param {unknown} account
+ * @param {{ alchemy?: number, provisioning?: number, smithing?: number, smithed?: boolean }|null} [ranks]
  */
 export function craftWritsFor(day, account, ranks = {}) {
   if (!Number.isSafeInteger(day) || typeof account !== 'string' || !CRAFT_WRIT_SEED_RE.test(account)) return [];
-  const { provisioning = 0, smithing = 0, smithed = false } = ranks ?? {}; // E6: a null read as none
+  const { alchemy = 0, provisioning = 0, smithing = 0, smithed = false } = ranks ?? {}; // E6: a null read as none
   const id = [...account].map((ch) => ch.charCodeAt(0));
   const roll = (/** @type {number} */ slot) => gateHash(CRAFT_WRIT_SALT, day, ...id, slot) / 4294967296;
   const pick = (/** @type {string[]} */ from, /** @type {number} */ slot) =>
     from[Math.min(from.length - 1, Math.floor(roll(slot) * from.length))];
-  const potions = craftWritChoices('potion', provisioning);
+  const potions = craftWritChoices('potion', alchemy);
   const first = pick(potions, 0);
   const third = smithed
     ? pick(craftWritChoices('kit', smithing), 2)

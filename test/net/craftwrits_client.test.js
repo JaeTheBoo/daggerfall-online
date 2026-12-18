@@ -22,7 +22,7 @@ const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const tick = () => new Promise((r) => setImmediate(r));
 const KEY = writPotionKey('potion:healing');
 const bottle = (n, extra = {}) => ({ group: 'UselessItems1', templateIndex: GROUP_TEMPLATE_INDICES.UselessItems1[1], potionRecipeKey: KEY, stackCount: n, value: 50, ...extra });
-const HEALING = { id: 'k:20383:r0123456789abcdef0123:0', product: 'potion:healing', kind: 'potion', tier: 1, faction: 33, qty: 4, pay: 42, xp: 84, renown: 63, track: 'provisioning', expiresAt: 20384 * 86400, state: 'open', brewed: 4 };
+const HEALING = { id: 'k:20383:r0123456789abcdef0123:0', product: 'potion:healing', kind: 'potion', tier: 1, faction: 33, qty: 4, pay: 42, xp: 84, renown: 63, track: 'alchemy', expiresAt: 20384 * 86400, state: 'open', brewed: 4 };
 /** a realm session the realm act asks through (systems/realmSaves.js realmGoldAct's own shape) */
 const session = () => ({ transact: async (fn) => fn({ id: 'r0123456789abcdef0123', lease: 'l'.repeat(32), seq: 3 }), abandon() {} });
 
@@ -150,7 +150,7 @@ test('AUDIT CRAFT-WRITS T4: the book\'s delivery (net/profBook.js craftDeliver) 
   assert.deepEqual([again.ok, again.data?.repeat, rids[0] === rids[1]], [true, true, true], JSON.stringify(again));
   const kept = (await book.writs(17)).data.crafts;
   assert.deepEqual([kept.writs[0].state, kept.today.filled, reads], ['mine', 1, r0 + 1], 'the list kept moved with it, nothing read');
-  assert.equal(book.track('provisioning')?.xp, Number(raw.prepare("SELECT xp FROM prof_tracks WHERE char_id = ? AND profession = 'provisioning'").get(mac.character).xp));
+  assert.equal(book.track('alchemy')?.xp, Number(raw.prepare("SELECT xp FROM prof_tracks WHERE char_id = ? AND profession = 'alchemy'").get(mac.character).xp));
   // C4: a record moved under the ask - the book stale past the backoff
   const id1 = aim(2, 'potion:healing');
   nowS += 120;
@@ -198,7 +198,7 @@ test('CRAFT-WRITS client: the Work tab - the character\'s crafting writs under t
   const cards = byClass(host, 'notice-craft');
   assert.equal(cards.length, 2);
   assert.deepEqual(['writ-kind', 'writ-need', 'writ-made', 'writ-pay'].map((c) => byClass(cards[0], c)[0].textContent), [
-    'Crafting writ', 'The Temple of Stendarr asks you for 4 Potions of Healing', 'Of your own brewing - the bottles leave your pack.', 'Pays 42 silver, 84 Provisioning experience, 63 Renown and standing with the Temple of Stendarr']);
+    'Crafting writ', 'The Temple of Stendarr asks you for 4 Potions of Healing', 'Of your own brewing - the bottles leave your pack.', 'Pays 42 silver, 84 Alchemy experience, 63 Renown and standing with the Temple of Stendarr']);
   assert.match(byClass(cards[0], 'writ-take')[0].textContent, /4 brewed by you, 5 in your pack/);
   const stew = cards[1].querySelector('button');
   assert.deepEqual([stew.disabled, stew.title, byClass(cards[1], 'writ-walled')[0].textContent], [true, 'Make 2 more yourself - pieces you bought or sold do not count', 'Make 2 more yourself - pieces you bought or sold do not count.']);
@@ -209,7 +209,7 @@ test('CRAFT-WRITS client: the Work tab - the character\'s crafting writs under t
   for (let i = 0; i < 5; i++) await tick();
   assert.deepEqual([delivered, taken], [[HEALING.id], [42]]);
   assert.ok(reads > before, 'the list read again');
-  assert.match(host.textContent, /The Temple of Stendarr thanks you: 42 silver, 84 Provisioning experience and 63 Renown\./);
+  assert.match(host.textContent, /The Temple of Stendarr thanks you: 42 silver, 84 Alchemy experience and 63 Renown\./);
 });
 
 test('AUDIT CRAFT-WRITS C1/C6/C8: the Work tab - the day\'s three filled said on the card and in Deliver\'s name, not its title alone; a fill marks its card at once, before the list read again comes back; the realm\'s silence and a character changed are said in their own words; a throw never holds the board (mutants: the full reason\'s place; the local mark; the silence\'s words; elsewhere\'s words; the throw caught)', async () => {

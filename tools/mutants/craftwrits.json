@@ -281,8 +281,8 @@
   {
     "name": "CRAFT-WRITS-svc-never-smithed",
     "file": "server-account/src/craftWrits.js",
-    "old": "smithed: (xp.smithing ?? 0) > 0 };",
-    "new": "smithed: false };",
+    "old": "    smithed: (xp.smithing ?? 0) > 0,",
+    "new": "    smithed: false,",
     "tests": [
       "test/net/craftwrits_service.test.js"
     ]
@@ -678,8 +678,8 @@
   {
     "name": "AUDIT-CRAFT-WRITS-E6-null-ranks",
     "file": "src/net/craftWritLaw.js",
-    "old": "  const { provisioning = 0, smithing = 0, smithed = false } = ranks ?? {}; // E6: a null read as none",
-    "new": "  const { provisioning = 0, smithing = 0, smithed = false } = ranks; // E6: a null read as none",
+    "old": "  const { alchemy = 0, provisioning = 0, smithing = 0, smithed = false } = ranks ?? {}; // E6: a null read as none",
+    "new": "  const { alchemy = 0, provisioning = 0, smithing = 0, smithed = false } = ranks; // E6: a null read as none",
     "tests": [
       "test/net/craftwrits_law.test.js"
     ]

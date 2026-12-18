@@ -759,6 +759,11 @@
   "tr": "5a671251a69c",
   "by": "claude-in-session"
  },
+ "account.refusal.profTransmuter": {
+  "en": "0d04f5356a53",
+  "tr": "6b8dce496d6a",
+  "by": "claude-in-session"
+ },
  "account.refusal.profVouch": {
   "en": "295ef5864f48",
   "tr": "0f53b5fa5bdd",
@@ -5339,6 +5344,31 @@
   "tr": "814a83fa865a",
   "by": "claude-in-session"
  },
+ "prof.hall.src.brewWrit": {
+  "en": "63900e6f0cfb",
+  "tr": "d73ea072b9ef",
+  "by": "claude-in-session"
+ },
+ "prof.hall.src.discovery": {
+  "en": "2721478eb0bc",
+  "tr": "4aa88f66fe4d",
+  "by": "claude-in-session"
+ },
+ "prof.hall.src.dishWrit": {
+  "en": "d25f27dd3ee3",
+  "tr": "477c4e6afd79",
+  "by": "claude-in-session"
+ },
+ "prof.hall.src.firstDishOnly": {
+  "en": "1465365aef1b",
+  "tr": "e4d5b23b4de9",
+  "by": "claude-in-session"
+ },
+ "prof.hall.src.firstPotion": {
+  "en": "b735dcafb23c",
+  "tr": "72090318fb6b",
+  "by": "claude-in-session"
+ },
  "prof.page.craft.xpBought": {
   "en": "64d819c83da0",
   "tr": "ff63cb550b15",
@@ -5357,6 +5387,11 @@
  "prof.page.forge.daedric": {
   "en": "403a1fe356fa",
   "tr": "d4e024ff39fc",
+  "by": "claude-in-session"
+ },
+ "prof.page.how.alchemy": {
+  "en": "cfd62b70560a",
+  "tr": "002b9a00cd7b",
   "by": "claude-in-session"
  },
  "prof.page.how.miningGround": {
@@ -5392,6 +5427,11 @@
  "prof.page.jewel.grade.plain": {
   "en": "7fa3b040ed4e",
   "tr": "13a2be88b573",
+  "by": "claude-in-session"
+ },
+ "prof.page.later.mix": {
+  "en": "3eda6e5d6c89",
+  "tr": "f7b5104bb55a",
   "by": "claude-in-session"
  },
  "prof.page.loom.noCloth": {

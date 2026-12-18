@@ -389,9 +389,9 @@ test('PROF10 pages: Jewelcrafting practised on the Professions page - its four c
   stubPages({ rank: 55, specs: { 50: 'goldsmith', 100: null } });
   const page = pageOf(drawProfessionsPage);
   try {
-    // PIN MOVED (CRAFT3): Jewelcrafting is practised on the Smithing track - the five crafts listed, no Jewelcrafting row
+    // Jewelcrafting is practised on the Smithing track - the six crafts listed, no Jewelcrafting row
     const rows = page.buttons().filter((b) => b.className.includes('prof-row')).map((b) => b.querySelector('.prof-name').textContent);
-    assert.deepEqual(rows, ['Mining', 'Logging', 'Herbalism', 'Hunting', 'Fishing', 'Smithing', 'Building', 'Outfitting', 'Provisioning', 'Enchanting']);
+    assert.deepEqual(rows, ['Mining', 'Logging', 'Herbalism', 'Hunting', 'Fishing', 'Smithing', 'Building', 'Outfitting', 'Provisioning', 'Alchemy', 'Enchanting']);
     page.buttons().find((b) => b.textContent.startsWith('Smithing')).onclick();
     page.draw();
     assert.doesNotMatch(page.text(), /not practiced yet/);   // PIN MOVED (AUDIT TAMRIEL-WIDE D6): the line names no place

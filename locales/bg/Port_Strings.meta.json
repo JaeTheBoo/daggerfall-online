@@ -3845,8 +3845,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.profTransmuter": {
-  "en": "823eaf686441",
-  "tr": "3a10e9753421",
+  "en": "0d04f5356a53",
+  "tr": "8047cd06a57e",
   "by": "claude-in-session"
  },
  "account.refusal.profTrialOver": {
@@ -34879,6 +34879,11 @@
   "tr": "d1210160df6a",
   "by": "claude-in-session"
  },
+ "prof.hall.src.brewWrit": {
+  "en": "63900e6f0cfb",
+  "tr": "aa6b05d00fb7",
+  "by": "claude-in-session"
+ },
  "prof.hall.src.courtHerb": {
   "en": "9a2a5bbec107",
   "tr": "1b370952ca03",
@@ -34899,6 +34904,11 @@
   "tr": "235621a90925",
   "by": "claude-in-session"
  },
+ "prof.hall.src.discovery": {
+  "en": "2721478eb0bc",
+  "tr": "128577cbd4a6",
+  "by": "claude-in-session"
+ },
  "prof.hall.src.disenchant": {
   "en": "beeb74600b1d",
   "tr": "6a22dd75c0de",
@@ -34912,6 +34922,11 @@
  "prof.hall.src.dish": {
   "en": "2a22b7ff6cd5",
   "tr": "6f9815dd1b2f",
+  "by": "claude-in-session"
+ },
+ "prof.hall.src.dishWrit": {
+  "en": "d25f27dd3ee3",
+  "tr": "29843bcb1a06",
   "by": "claude-in-session"
  },
  "prof.hall.src.dishXp": {
@@ -34929,14 +34944,19 @@
   "tr": "4c9230ed59e7",
   "by": "claude-in-session"
  },
- "prof.hall.src.firstDish": {
-  "en": "a6bf5f7956ac",
-  "tr": "f44db2948177",
+ "prof.hall.src.firstDishOnly": {
+  "en": "1465365aef1b",
+  "tr": "05883a526096",
   "by": "claude-in-session"
  },
  "prof.hall.src.firstPiece": {
   "en": "c4667851bee2",
   "tr": "9c06d142ac8e",
+  "by": "claude-in-session"
+ },
+ "prof.hall.src.firstPotion": {
+  "en": "b735dcafb23c",
+  "tr": "f5b01a5d896f",
   "by": "claude-in-session"
  },
  "prof.hall.src.firstShare": {
@@ -34997,11 +35017,6 @@
  "prof.hall.src.none": {
   "en": "b09189a3f468",
   "tr": "a57d0720120e",
-  "by": "claude-in-session"
- },
- "prof.hall.src.potionWrit": {
-  "en": "76d13a10fc69",
-  "tr": "04b24c0c2645",
   "by": "claude-in-session"
  },
  "prof.hall.src.saw": {
@@ -35965,8 +35980,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.alchemy": {
-  "en": "034ddeaa495e",
-  "tr": "11b2ceeb2341",
+  "en": "cfd62b70560a",
+  "tr": "571eafb82b0c",
   "by": "claude-in-session"
  },
  "prof.page.how.building": {
@@ -36132,6 +36147,11 @@
  "prof.page.later.anyLine": {
   "en": "a806b7b62d6b",
   "tr": "f48a53ec79e3",
+  "by": "claude-in-session"
+ },
+ "prof.page.later.mix": {
+  "en": "3eda6e5d6c89",
+  "tr": "daa48085cf16",
   "by": "claude-in-session"
  },
  "prof.page.later.seat2": {

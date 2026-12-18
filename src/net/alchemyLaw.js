@@ -213,7 +213,7 @@ export function potentAble(potion) {
 }
 /** A brew's XP (3.2: "a craft 20 x tier x units"): a brew is one unit, whatever it makes (a Brewer's third potion earns
  *  nothing more, as a Cook's second serving does not, PROF9), at its potion's tier, quartered more than two tiers below the
- *  rank's top. FIRST-BUDGET (Professions-Arc 52): its first time's XP is Provisioning's first-make share (brewFirstXp), laid on by
+ *  rank's top. Its first time's XP is a discovery at the brewer's rank (brewFirstXp), laid on by
  *  the service's decision beside it, never this law's. */
 export const brewXp = (potion, rank) => craftXp(potion.tier, rank);
 

@@ -50,7 +50,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { clampCarried, carriedTotal, DEPOSIT_MAX, BAG_WORDS } from '../../net/bagLaw.js';   // BAG1: what a character carries
 import {
-  PROFESSIONS, SPECIALISATIONS, SPEC_RANKS, RESPEC, xpForRank, rankName, PROF_RANK_MAX, TIER_RANKS, CRAFTS_ABOVE_JOURNEYMAN, specTrialShown,   // PERK-TRIAL
+  PROFESSIONS, SPECIALISATIONS, SPEC_RANKS, RESPEC, trackXpForRank, rankName, PROF_RANK_MAX, TIER_RANKS, CRAFTS_ABOVE_JOURNEYMAN, specTrialShown,   // PERK-TRIAL
   JOURNEYMAN_RANK, MATERIAL_FAMILIES, HIGH_HIDES_PER_DAY, WITHDRAW_MAX, professionName, SMELT_RECIPES, SMELT_MAX, FORGE_FEE,
   withdrawable, stockOf, STOCK_MAX, BURN_RECIPES, SAW_RECIPES, WORKBENCH_FEE, WOODS, workPer, workSpecRank, CURE_RECIPES,
   WEAVE_RECIPES, SPIN_RECIPES, LINEN, LOOM_FEE, WEAVERS_STOCK, STANDARD_SILK,   // CLOTH-GEMS: the loom's Linen and Wool
@@ -68,7 +68,7 @@ import { xpPct } from '../../net/firmament/firmamentLaw.js';   // CRAFT-LIMIT-SA
 import { GEM_GRADES } from '../../systems/loot/gemGrades.js';   // CLOTH-GEMS: the grades the jeweller's bench lists, poorest first
 import { firmamentStats } from '../../systems/firmamentLive.js';   // CRAFT-LIMIT-SAID: the stars in force
 import {
-  POTIONS, brewKeys, brewSpends, brewCount, potentChance, potentPct, potentLasts, potentAble, brewXp, brewFirstXp, ingredientKeys, DISTILLER, POTENT,   // FIRST-BUDGET: a brew's first, Provisioning's first-make share
+  POTIONS, brewKeys, brewSpends, brewCount, potentChance, potentPct, potentLasts, potentAble, brewXp, brewFirstXp, ingredientKeys, DISTILLER, POTENT,   // a brew's first, a discovery
   enchantDiscountPct, DISENCHANTER, disenchantXp, essenceOf,
   piecePoints, ESSENCE_POINTS,   // DISENCHANT-SAID: the station's list made here, and a piece under one Essence said
 } from '../../net/alchemyLaw.js';   // PROF12: Alchemy's brew, Enchanting's layer and Disenchanting
@@ -194,6 +194,7 @@ const LATER_WORDS = Object.freeze({
   // PROF7 (Professions-Arc.md 29): what DFU gives these nothing to stand as - for Mac (HUNTERS-MARK built the trophy)
   get 'two-colour'() { return t('prof.page.later.twoColour', 'Comes when cloth can take a second dye'); },   // AUDIT 32 R11: never "DFU" where a player reads it; BR5: nor the game's name - the original game, the classic
   get wagon() { return t('prof.page.later.wagon', 'Comes when wagons can be upgraded'); },
+  get mix() { return t('prof.page.later.mix', 'Comes with potion mixing'); },   // Frugal acts on the Mix page's ingredients
 });
 /** Whether the pages stand: a book, and the professions this account's. */
 export const profPagesShown = () => !!_provider && _provider.book?.state?.open === true;
@@ -564,13 +565,13 @@ const UNLOCKS = Object.freeze({
  */
 export function unlocksOf(track) {
   const of = disciplinesOf(track);
-  if (of.length < 2) return UNLOCKS[track]?.() ?? null;   // L10N4: UNLOCKS' rows are read when asked
+  if (of.length < 2) return UNLOCKS[of[0] ?? track]?.() ?? null;   // L10N4: UNLOCKS' rows are read when asked; a lone discipline's are its own
   return of.flatMap((d, i) => (UNLOCKS[d]?.() ?? []).map(([what, tier]) => ({ what: `${disciplineName(d)}: ${what}`, tier, i })))
     .sort((a, b) => a.tier - b.tier || a.i - b.i).map((u) => Object.freeze([u.what, u.tier]));
 }
 /** PROF4 (FOUND): Smithing was practised from PROF3 and the page never said so - its cards stood locked. PROF7: Hunting
  *  and Outfitting. CRAFT3: the five crafts. */
-const PRACTISED = Object.freeze(['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'enchanting']);   // PROF8: Fishing; PROF11: Masonry; PROF9: Cooking; PROF10: Jewelcrafting; PROF12: Alchemy and Enchanting - CRAFT3: Building and Provisioning theirs
+const PRACTISED = Object.freeze(['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);   // PROF8: Fishing; PROF11: Masonry; PROF9: Cooking; PROF10: Jewelcrafting; PROF12: Alchemy and Enchanting - CRAFT3: Building and Provisioning theirs
 /** PROF8: how a haul is made, as the page says it. */
 export const FISHING_HOW = 'With a Fishing-Net in your pack, fish while standing or swimming in water, or aboard a ship, at any hour. Hold the use key to draw back and release to cast. When the floats dip, press it again. Then hold to raise the band and release to lower it, keeping the net\'s weight inside the band to fill the net. Cast at a rising school for an extra fish.';
 /** FIELD BUGS 2026-09-30b (TOOL-SAID): how the other three gathering professions gather, as the page says it - the page
@@ -602,14 +603,14 @@ const storesEmptyCarryLine = () => t('prof.page.stores.emptyCarry', STORES_EMPTY
 /** PROF12: how Alchemy is practised, as the Professions page says it. FB1018D CRAFT-HOWTO: with what the bag and the pack
  *  hold too - "with what your Stores hold" stood from before BAG-CRAFT, and the brew reads the station's own (workOf).
  *  POTION-DOOR (Professions-Arc 52): a Mages Guild hall a station, and its potion maker the brew's door there. */
-export const ALCHEMY_HOW = 'Brew on the Crafting page at an alchemy station: Alchemists, Mages Guild halls and your home have one. It brews the classic potion maker\'s 20 recipes from what you carry or store. Elsewhere, a potion maker earns no Provisioning experience.';
+export const ALCHEMY_HOW = 'Brew on the Crafting page at an alchemy station: Alchemists, Mages Guild halls and your home have one. It brews the classic potion maker\'s 20 recipes from what you carry or store. Elsewhere, a potion maker earns no Alchemy experience.';
 const fishingHow = () => t('prof.page.how.fishing', FISHING_HOW);
 const alchemyHow = () => t('prof.page.how.alchemy', ALCHEMY_HOW);
 /**
  * FB1018D CRAFT-HOWTO (FIELD BUGS 2026-10-18d, the Discord's #bug-reports, MoonGeneral: "for the crafting side of this
  * mechanic i have no clue on how to start it ... when it comes to the crafting skills you no explanation there"): HOW A
  * CRAFT IS PRACTISED, as the page says it - each crafting profession's paragraph where a gathering one's stands
- * (GATHER_HOW, TOOL-SAID), each a function read when the page is drawn (L10N4, UNLOCKS' shape). Provisioning's brew is
+ * (GATHER_HOW, TOOL-SAID), each a function read when the page is drawn (L10N4, UNLOCKS' shape). Alchemy's word is
  * ALCHEMY_HOW's and Enchanting's whole word ENCHANTING_HOW's; this says the rest. The port's own: DFU has no crafting
  * profession (Ledger A, the professions' row). Every claim is the code's:
  * - WHERE: a station is worked on the Crafting page (CRAFT-HALL - the Professions key lands there at a station,
@@ -633,7 +634,7 @@ export const CRAFT_HOW = Object.freeze({
   smithing: () => t('prof.page.how.smithing', 'Smith at a forge: Weaponsmiths, Armorers and your home have one. It smelts ore into ingots; its anvil makes weapons, armor and tools, even from raw ore. Jewelry needs a jeweler\'s bench, in Pawn Shops, Gem Stores and your home.'),
   building: () => t('prof.page.how.building', 'Carpentry needs a workbench: Furniture Stores, joineries and your home have one. It saws logs into planks and makes staves, bows, arrows and furniture. A mason\'s bench, in General Stores and your home, cuts stone and mixes Mortar.'),
   outfitting: () => t('prof.page.how.outfitting', 'Outfitting needs a loom: Clothing Stores and your home have one. It cures hides into leather, weaves Root Tendrils into Linen and spins furs into Wool. It makes leather armor, clothing, rugs and tapestries. Weavers sell Linen and Wool too.'),
-  provisioning: () => t('prof.page.how.cooking', 'Cook at any lit fire: a campfire, a hearth or a brazier. Stand close to the flame. Dishes use the meat you skin, the fish you net, herbs and Basket finds, and go to your pack.'),   // beside ALCHEMY_HOW: Provisioning's cooking (CRAFT3)
+  provisioning: () => t('prof.page.how.cooking', 'Cook at any lit fire: a campfire, a hearth or a brazier. Stand close to the flame. Dishes use the meat you skin, the fish you net, herbs and Basket finds, and go to your pack.'),
 });
 /**
  * POTION-DOOR (bible/06-Systems/Professions-Arc.md 52; SaberGGaming's report, 2026-10-25): THE POTION MAKER'S DOOR TO THE
@@ -677,7 +678,7 @@ const PARTLY = Object.freeze({});
 export function xpLine(track, limit = null) {
   if (track.rank >= PROF_RANK_MAX) return t('prof.page.xpMaster', '{xp, number} XP - Master', { xp: track.xp });
   if (limit?.by?.length && track.rank >= limit.rank) return t('prof.page.xpHeld', '{xp, number} / {cap, number} XP - the crafter\'s limit holds it at rank {rank}', { xp: track.xp, cap: Math.max(limit.cap, track.xp), rank: limit.rank });
-  return t('prof.page.xp', '{xp, number} / {next, number} XP', { xp: track.xp, next: xpForRank(track.rank + 1) });
+  return t('prof.page.xp', '{xp, number} / {next, number} XP', { xp: track.xp, next: trackXpForRank(track.profession, track.rank + 1) });
 }
 /**
  * CRAFT-HALL: a track's header - name, rank, progress bar, XP and, for a craft, its first-time bonuses. Drawn on every
@@ -698,7 +699,7 @@ export function trackHeader(kit, book, track, { onOpen = null } = {}) {
   if (meter) head.append(meter(bar.now, bar.max, ''));
   const next = toNextWords(tr, limit);
   head.append(el('span', 'prof-track-xp', next ? `${xpLine(tr, limit)} · ${next}` : xpLine(tr, limit)));
-  const firsts = firstsLine(firstStanding(madeOf(book), track));
+  const firsts = firstsLine(firstStanding(madeOf(book), track, tr.rank));
   if (firsts && PROFESSIONS.find((x) => x.id === trackOf(track))?.kind === 'crafting') head.append(el('span', 'prof-track-firsts', firsts));
   return head;
 }
@@ -847,9 +848,8 @@ export function drawProfessionsPage(detail, rerender, kit) {
   } else if (_sel === 'enchanting') {
     // PROF12: Enchanting's layer said where its rank is read - the item maker's gold, and what raises it
     pane.append(el('p', 'px-note', ENCHANTING_HOW(enchantDiscountPct(tr.rank, tr.specs?.[50] ?? null))));
-  } else if (_sel === trackOf('alchemy')) {   // CRAFT3: Provisioning's brewing
+  } else if (_sel === 'alchemy') {
     pane.append(el('p', 'px-note', alchemyHow()));
-    pane.append(el('p', 'px-note', CRAFT_HOW.provisioning()));   // FB1018D CRAFT-HOWTO: and its cooking
   } else if (Object.hasOwn(CRAFT_HOW, _sel)) {
     pane.append(el('p', 'px-note', CRAFT_HOW[_sel]()));   // FB1018D CRAFT-HOWTO: Smithing, Building, Outfitting
   } else if (PROFESSIONS.find((x) => x.id === _sel)?.kind === 'gathering' && practised) {
@@ -868,7 +868,7 @@ export function drawProfessionsPage(detail, rerender, kit) {
   const when = (at) => utcMoment(at * 1000);   // AUDIT PERK-TRIAL P6: in the player's language
   for (const r of SPEC_RANKS) {
     pane.append(divider(t('prof.page.specs.at', 'At {rank}', { rank: r })));
-    const cards = el('div', 'prof-specs');
+    const cards = el('div', SPECIALISATIONS[_sel][r].length === 3 ? 'prof-specs three' : 'prof-specs');   // Alchemy's three at 100 in one row
     const chosen = tr.specs?.[r] ?? null;
     const trial = !!chosen && specTrialShown(tr, r, nowS);   // PERK-TRIAL: the choice's day of trial
     const lock = Number(tr.lock ?? 0) > nowS ? Number(tr.lock) : null;   // PERK-TRIAL: the week after a paid change
@@ -953,7 +953,7 @@ function drawRaises(pane, kit, book, id, tr) {
   if (note) pane.append(el('p', 'px-note', note));
   if (PROFESSIONS.find((x) => x.id === id)?.kind !== 'crafting') return;
   const made = madeOf(book);
-  const standing = firstStanding(made, id);
+  const standing = firstStanding(made, id, tr.rank);
   if (!standing?.all) return;
   pane.append(divider(t('prof.page.firsts', 'First-time bonuses')));
   pane.append(el('p', 'prof-firsts', firstsLine(standing)));
@@ -3224,11 +3224,11 @@ function drawAlchemyStation(detail, rerender, kit) {
     const gathered = potentAble(potion) ? potion.ingredients.filter((t) => ingredientKeys(t).some((k) => k.startsWith('p'))).length : 0;   // AUDIT PROF-541 B3: a cure's herbs add nothing
     const made = brewCount(rank, specs[50], potion);   // AUDIT PROF-541 R2-S1: the counter's goods alone brew one
     // CRAFT-LIMIT-SAID: the brew's XP as the service pays it (its ?10 the Firmament's percent on brewXp, its ?11 the first's
-    // whole - FIRST-BUDGET: Provisioning's first-make share, brewFirstXp), and the limit's line in its
+    // whole - a discovery at the brewer's rank, brewFirstXp), and the limit's line in its
     // place where the track cannot take it
     const pay = craftPayOf(book, 'alchemy'), profession = professionName('alchemy');   // CRAFT3: the craft's own name
     const xp = paidXp(brewXp(potion, rank), { pct: pay.pct }), owed = brewFirstOwed(madeOf(book), potion);   // CRAFT-HALL
-    const more = owed === false ? 0 : brewFirstXp(potion);
+    const more = owed === false ? 0 : brewFirstXp(potion, rank);
     box.append(el('p', 'px-note', [
       t('prof.page.alchemy.made', '{n, plural, one {A potion} other {# potions}} a brew.', { n: made }),
       t('prof.page.alchemy.potentLine', '{potent}{gathered, select, yes { - and +{unbruised}% for each of its herbs you picked unbruised} other {}}.', { potent: potentLine(rank, specs, 0, potion, steps), gathered: gathered ? 'yes' : 'no', unbruised: POTENT.unbruised }),

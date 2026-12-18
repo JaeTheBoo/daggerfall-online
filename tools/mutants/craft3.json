@@ -75,8 +75,8 @@
   {
     "name": "CRAFT3-service-view-unmapped",
     "file": "server-account/src/professions.js",
-    "old": "  return { profession: trackOf(profession), xp, rank: rankOfXp(xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
-    "new": "  return { profession, xp, rank: rankOfXp(xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
+    "old": "  return { profession: trackOf(profession), xp, rank: trackRankOfXp(profession, xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
+    "new": "  return { profession, xp, rank: trackRankOfXp(profession, xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
     "tests": [
       "test/net/craft3_five.test.js"
     ]
@@ -84,8 +84,8 @@
   {
     "name": "CRAFT3-service-free-unsaid",
     "file": "server-account/src/professions.js",
-    "old": "  return { profession: trackOf(profession), xp, rank: rankOfXp(xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
-    "new": "  return { profession: trackOf(profession), xp, rank: rankOfXp(xp), specs, respec: null, ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
+    "old": "  return { profession: trackOf(profession), xp, rank: trackRankOfXp(profession, xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
+    "new": "  return { profession: trackOf(profession), xp, rank: trackRankOfXp(profession, xp), specs, respec: null, ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
     "tests": [
       "test/net/craft3_five.test.js"
     ]
@@ -256,8 +256,8 @@
   {
     "name": "CRAFT3-page-unlocks-one-discipline",
     "file": "src/ui/professions/profPages.js",
-    "old": "  if (of.length < 2) return UNLOCKS[track]?.() ?? null;",
-    "new": "  if (of.length < 99) return UNLOCKS[track]?.() ?? null;",
+    "old": "  if (of.length < 2) return UNLOCKS[of[0] ?? track]?.() ?? null;",
+    "new": "  if (of.length < 99) return UNLOCKS[of[0] ?? track]?.() ?? null;",
     "tests": [
       "test/net/craft3_five.test.js"
     ]
@@ -274,8 +274,8 @@
   {
     "name": "CRAFT3-page-building-unpractised",
     "file": "src/ui/professions/profPages.js",
-    "old": "'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'enchanting']);",
-    "new": "'logging', 'smithing', 'outfitting', 'provisioning', 'enchanting']);",
+    "old": "'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
+    "new": "'logging', 'smithing', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
     "tests": [
       "test/net/craft3_five.test.js"
     ]

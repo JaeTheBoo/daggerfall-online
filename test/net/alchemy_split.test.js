@@ -1,6 +1,7 @@
 // Alchemy as a craft of its own: the law (professionLaw.js) lists it as the eleventh track on its own rank curve, with
 // its choices off Provisioning and three at rank 100; the crafter's limit is three crafts, each read on its curve; and
-// migration 0239 starts every Alchemy track at 0, takes Alchemy's choices off Provisioning and keeps the Transmuters.
+// migration 0239 starts every Alchemy track at 0, takes Alchemy's choices off Provisioning and keeps the Transmuters;
+// 0240 moves the open potion writs to Alchemy.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -128,4 +129,39 @@ test("0239: a change written for Alchemy's choice is dropped, its lock kept; fal
   ]);
   assert.deepEqual(out['to-brewer|provisioning'], { xp: 30000, s50: 'cook', s100: null, rr: null, rt: null, ra: 99, s50at: null, s100at: null, free: 1 });
   assert.deepEqual(out['to-distiller-bare|provisioning'], { xp: 30000, s50: null, s100: null, rr: null, rt: null, ra: 99, s50at: null, s100at: null, free: 0 });
+});
+
+/** Every migration before 0240 applied, `rows` written as the crafting writs stood, then 0240: the table it leaves. */
+function writs(rows) {
+  const db = new DatabaseSync(':memory:');
+  db.exec('PRAGMA foreign_keys = OFF');
+  for (const f of MIGRATIONS.filter((m) => m < '0240')) db.exec(src(`server-account/migrations/${f}`));
+  const put = db.prepare(`INSERT INTO craft_writs (id, player, owner, day, slot, product, faction, tier, qty, pay, xp, renown, track,
+    expires_at, filled_at, filled_char, xp_given, goods, rid, n) VALUES (?, 'a', 'c1', 20383, ?, ?, 33, 1, 4, 32, 64, 48, ?, 99, ?, ?, ?, ?, ?, ?)`);
+  for (const r of rows) put.run(r.id, r.slot, r.product, r.track, r.filled ?? null, r.filled ? 'c2' : null, r.filled ? 64 : null, r.goods ?? null, r.rid ?? null, r.n ?? null);
+  const before = db.prepare('SELECT * FROM craft_writs ORDER BY id').all();
+  db.exec(src('server-account/migrations/0240_alchemy_writs.sql'));
+  return { db, before, after: db.prepare('SELECT * FROM craft_writs ORDER BY id').all() };
+}
+
+test("0240: a potion writ still open moves to Alchemy; a filled one keeps the track it paid, and every other column stands", () => {
+  const { before, after } = writs([
+    { id: 'open-potion', slot: 0, product: 'potion:healing', track: 'provisioning', n: 'x1' },
+    { id: 'filled-potion', slot: 1, product: 'potion:stamina', track: 'provisioning', filled: 500, goods: '["a"]', rid: 'r1' },
+    { id: 'open-dish', slot: 2, product: 'dish:stew', track: 'provisioning' },
+  ]);
+  assert.deepEqual(after.map((r) => [r.id, r.track]), [['filled-potion', 'provisioning'], ['open-dish', 'provisioning'], ['open-potion', 'alchemy']]);
+  assert.deepEqual(after.map((r) => ({ ...r, track: null })), before.map((r) => ({ ...r, track: null })), 'nothing else moves');
+});
+
+test('0240: the rebuilt table takes an Alchemy writ, refuses a track no craft is, and keeps its four indexes and its one writ a slot', () => {
+  const { db } = writs([{ id: 'kit', slot: 2, product: 'kit:iron', track: 'smithing' }]);
+  const put = db.prepare(`INSERT INTO craft_writs (id, player, owner, day, slot, product, faction, tier, qty, pay, xp, renown, track, expires_at)
+    VALUES (?, 'a', 'c1', ?, ?, 'potion:healing', 33, 1, 4, 32, 64, 48, ?, 99)`);
+  put.run('new', 20384, 0, 'alchemy');
+  assert.throws(() => put.run('bad', 20384, 1, 'cooking'), /CHECK/);
+  assert.throws(() => put.run('twice', 20384, 0, 'alchemy'), /UNIQUE/);
+  const indexes = db.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'craft_writs' AND name LIKE 'idx_%' ORDER BY name").all().map((r) => r.name);
+  assert.deepEqual(indexes, ['idx_craft_writs_day', 'idx_craft_writs_open', 'idx_craft_writs_rid', 'idx_craft_writs_taken']);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name = 'craft_writs_new'").get().n, 0, 'the copy renamed, none left over');
 });

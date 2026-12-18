@@ -69,11 +69,11 @@ test('PROF9 law: a dish takes no quality and lists among the Dishes (a commissio
 });
 
 test('PROF9 law: Cooking\'s four (3.3) - the Cook and the Field Cook at 50, the Chef and the Provisioner at 100, every one chosen now; the cook\'s hand: a Provisioner\'s on any dish (never spoils), a Chef\'s on a feast alone (half again), none on anything else', () => {
-  // PIN MOVED (CRAFT3): SPECIALISATIONS is keyed by track - Cooking's four stand under Provisioning beside Alchemy's,
-  // four a rank, one chosen; each still Cooking's own (specDiscipline), and a cooking ask reads its craft's (trackOf)
+  // SPECIALISATIONS is keyed by track - Cooking's four alone stand under Provisioning, two a rank, one chosen; each
+  // Cooking's own (specDiscipline), and a cooking ask reads its craft's (trackOf)
   assert.equal(SPECIALISATIONS.cooking, undefined, 'no track of Cooking\'s own');
-  assert.deepEqual(SPECIALISATIONS.provisioning[50].map((s) => [s.id, s.name, s.later ?? null]), [['brewer', 'Brewer', null], ['distiller', 'Distiller', null], ['cook', 'Cook', null], ['field-cook', 'Field Cook', null]]);
-  assert.deepEqual(SPECIALISATIONS.provisioning[100].map((s) => [s.id, s.name, s.later ?? null]), [['master-alchemist', 'Master Alchemist', null], ['transmuter', 'Transmuter', null], ['chef', 'Chef', null], ['provisioner', 'Provisioner', null]]);
+  assert.deepEqual(SPECIALISATIONS.provisioning[50].map((s) => [s.id, s.name, s.later ?? null]), [['cook', 'Cook', null], ['field-cook', 'Field Cook', null]]);
+  assert.deepEqual(SPECIALISATIONS.provisioning[100].map((s) => [s.id, s.name, s.later ?? null]), [['chef', 'Chef', null], ['provisioner', 'Provisioner', null]]);
   for (const [r, id] of [[50, 'cook'], [50, 'field-cook'], [100, 'chef'], [100, 'provisioner']]) {
     assert.ok(specOk('cooking', r, id) && specOk('provisioning', r, id), id);
     assert.equal(specDiscipline(id), 'cooking', id);

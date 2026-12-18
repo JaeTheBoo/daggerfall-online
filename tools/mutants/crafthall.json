@@ -65,8 +65,8 @@
   {
     "name": "CRAFT-HALL-share-another-track",
     "file": "src/ui/professions/craftHall.js",
-    "old": "  const share = /** @type {Record<string, number>} */ (FIRST_MAKE_SHARE)[id] ?? 0;",
-    "new": "  const share = FIRST_MAKE_SHARE.smithing;",
+    "old": "  const share = firstPayOf(id, rank);",
+    "new": "  const share = firstPayOf('smithing', rank);",
     "tests": [
       "test/ui/professions/crafthall.test.js"
     ]
@@ -74,7 +74,7 @@
   {
     "name": "CRAFT-HALL-bar-floor-nought",
     "file": "src/ui/professions/craftHall.js",
-    "old": "  const floor = xpForRank(track.rank),",
+    "old": "  const floor = trackXpForRank(track.profession, track.rank),",
     "new": "  const floor = 0,",
     "tests": [
       "test/ui/professions/crafthall.test.js"

@@ -66,9 +66,9 @@ function panes() {
   return out;
 }
 
-test('CRAFT-HOWTO THE PAGE: every profession\'s pane says how it is done - each craft its CRAFT_HOW words where a gathering one\'s stand (Provisioning its brew and then its cooking, Enchanting its disenchanting), every gatherer as before; no profession of the ten without one (mutants: Smithing\'s, Building\'s, Outfitting\'s and the cooking line dropped; the crafts\' branch, the brew, the disenchanting, the three gatherers\', Hunting\'s and Fishing\'s dropped)', () => {
+test('CRAFT-HOWTO THE PAGE: every profession\'s pane says how it is done - each craft its CRAFT_HOW words where a gathering one\'s stand (Provisioning its cooking, Alchemy its brew, Enchanting its disenchanting), every gatherer as before; no profession of the eleven without one (mutants: Smithing\'s, Building\'s, Outfitting\'s and the cooking line dropped; the crafts\' branch, the brew, the disenchanting, the three gatherers\', Hunting\'s and Fishing\'s dropped)', () => {
   const said = panes();
-  assert.deepEqual(Object.keys(said), PROFESSIONS.map((p) => p.id), 'the ten, every one drawn');
+  assert.deepEqual(Object.keys(said), PROFESSIONS.map((p) => p.id), 'the eleven, every one drawn');
   // CRAFT-HALL: a pane's last note is its grade note where it has one (craftHall.js gradeNote), after the how-to
   for (const p of PROFESSIONS) if (gradeNote(p.id, 0)) assert.equal(said[p.id].pop(), gradeNote(p.id, 0), `${p.name}: its grade note last`);
   assert.deepEqual(said, {
@@ -80,7 +80,8 @@ test('CRAFT-HOWTO THE PAGE: every profession\'s pane says how it is done - each 
     smithing: [CRAFT_HOW.smithing()],
     building: [CRAFT_HOW.building()],
     outfitting: [CRAFT_HOW.outfitting()],
-    provisioning: [ALCHEMY_HOW, CRAFT_HOW.provisioning()],
+    provisioning: [CRAFT_HOW.provisioning()],
+    alchemy: [ALCHEMY_HOW],
     enchanting: [ENCHANTING_HOW(0)],
   });
   assert.match(said.hunting[0], /^With a Skinning Knife in your pack, you can skin a creature you killed\./, 'PIN MOVED (VOICE2): Hunting\'s own words');
@@ -181,7 +182,8 @@ test('CRAFT-HOWTO THE WORDS ARE THE CODE\'S: each craft names the shops its stat
   // WOVEN-PAYS: cloth bought with silver earns no first-time bonus - said once, in What raises (CRAFT-HALL, PLAIN-TEXT)
   assert.ok(raises('outfitting')['Your first piece at each grade (not of cloth bought with silver)']);
   assert.ok(RECIPES.some((r) => r.kind === 'dish') && RECIPES.filter((r) => r.kind === 'dish').every((r) => trackOf(r.profession) === 'provisioning'), 'a dish pays Provisioning');
-  assert.ok(pays(raises('provisioning')['Cooking a dish']) && raises('provisioning')['Your first of each dish and potion']);
+  assert.ok(pays(raises('provisioning')['Cooking a dish']) && raises('provisioning')['Your first of each dish']);
+  assert.ok(pays(raises('alchemy')['Brewing a potion']) && raises('alchemy')['Your first of each potion'], 'a brew pays Alchemy');
   // a dish's goods: the meat a body gives, the net's fish, the herbs and the Basket's food
   const goods = new Set(COOKING_RECIPES.flatMap((r) => r.inputs.map((i) => i.key.split(':')[0] === 'food' ? i.key : 'herb')));
   assert.deepEqual([...goods].sort(), ['food:apple', 'food:egg', 'food:fish', 'food:meat', 'food:mushroom', 'food:orange', 'herb']);

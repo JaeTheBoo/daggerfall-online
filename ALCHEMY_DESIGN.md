@@ -115,9 +115,9 @@ The departures:
 - **Fortify has no ceiling and never stacks.** Health, Magicka, Fatigue and Attack rise by a percentage; an attribute
   gains points past 100. See "Fortify scales with the character" below.
 - **Fortify Attack raises damage, not the chance to hit.** A percentage of each blow, so it scales with the weapon.
-- **A DFO cost never shortens a potion.** It sets the strength; the duration takes the lower of Morrowind's cost
-  and DFO's.
-- **DFO costs** where Morrowind's cost breaks DFU's balance or the effect is a percentage: Restore Fatigue 4 (not 1),
+- **A Daggerfall Online cost never shortens a potion.** It sets the strength; the duration takes the lower of Morrowind's cost
+  and Daggerfall Online's.
+- **Daggerfall Online costs** where Morrowind's cost breaks DFU's balance or the effect is a percentage: Restore Fatigue 4 (not 1),
   Restore Magicka 10 (not 5), Fortify Health, Magicka and Attack 4 (not 1), Fortify Fatigue 1.75 (not 0.5), Fortify
   Maximum Magicka 1.75 (not 4), Fortify of an attribute 3 (not 1), and Invisibility 5 (not 20).
 
@@ -169,7 +169,7 @@ Fortify has no ceiling. What a Master brews is the most it gives, and it grows w
   stars lift it the same way (`src/systems/firmamentPowers.js`). Every attribute already runs past 100 under them,
   Speed and Willpower included, so the lift needs no new reader.
 
-| Effect | Scales with | DFO cost | Novice | Journeyman | Master | Master, INT and Luck 100 |
+| Effect | Scales with | Daggerfall Online cost | Novice | Journeyman | Master | Master, INT and Luck 100 |
 |---|---|---|---|---|---|---|
 | Fortify of an attribute | points, lifting the 100 ceiling by as many | 3 | +1 for 20 s | +10 for 128 s | +31 for 488 s | +33 for 513 s |
 | Fortify Health | % of max Health | 4 | +1% for 20 s | +8% for 128 s | +24% for 488 s | +25% for 513 s |
@@ -178,7 +178,7 @@ Fortify has no ceiling. What a Master brews is the most it gives, and it grows w
 | Fortify Maximum Magicka | % of Intelligence, added to max Magicka | 1.75 | +2% for 11 s | +15% for 76 s | +50% for 283 s | +52% for 297 s |
 | Fortify Attack | % of blow damage | 4 | +1% for 20 s | +8% for 128 s | +24% for 488 s | +25% for 513 s |
 
-**How long.** A DFO cost never shortens a potion, so a Master's Fortify lasts about 8 minutes and a Journeyman's
+**How long.** A Daggerfall Online cost never shortens a potion, so a Master's Fortify lasts about 8 minutes and a Journeyman's
 about 2. On the live server a dungeon visit with a fight lasts 1.4 to 3.6 minutes from the first blow at the
 median, and 5 to 10 at the 75th percentile. Nine overworld fights in ten end within 10 minutes.
 
@@ -316,7 +316,7 @@ higher each 20 ranks, without the discovery bonus. Hours use the live rates unde
 "Built" means the game already runs the effect; "new" means it is built in sessions 3 and 4. "Ingredients" counts the
 ingredients that carry it; two or more are needed for it to reach a potion.
 
-| Effect | Morrowind cost | DFO cost | Key | Built | Lands | Ceiling | Ingredients |
+| Effect | Morrowind cost | Daggerfall Online cost | Key | Built | Lands | Ceiling | Ingredients |
 |---|---|---|---|---|---|---|---|
 | Restore Health | 5 |  | 10,8 | built | at once |  | 23 |
 | Restore Fatigue | 1 | 4 | 10,9 | built | at once |  | 19 |
@@ -401,7 +401,7 @@ combat and movement online.
 - **Fortify Health, Fatigue, Magicka*:** raise the maximum and the current amount by magnitude percent of the maximum.
   On expiry the current falls back, never below 1.
 - **Fortify Maximum Magicka*:** adds magnitude percent of Intelligence to the maximum. Morrowind's adds magnitude/10 x
-  Intelligence; DFO counts it in percent, like the other Fortify effects.
+  Intelligence; Daggerfall Online counts it in percent, like the other Fortify effects.
 - **Fortify Attack*:** each blow that lands deals + magnitude percent damage. It covers weapons, fists and arrows,
   never spells. One rider in `calculateAttackDamage` (`src/combat/formulas.js`) after either core, so a
   mod's core, the game server's blows and PvP all get it. **Blind*:** - magnitude to the chance to hit.
@@ -423,9 +423,9 @@ Frost Damage is Damage Health as frost. DFU's Chameleon, Shadow and Slowfall sta
 ## Ingredients
 
 The effects are in order: the first shows from Alchemy 0, the second from 50, the third from 75, the fourth from 90. Tier 1
-is common, 5 rare. Kinds: **DFU** a Daggerfall ingredient given effects; **DFO item** an item the game already has that
+is common, 5 rare. Kinds: **DFU** a Daggerfall ingredient given effects; **Daggerfall Online item** an item the game already has that
 gains effects; **Morrowind** a new item from Morrowind; **Signature** a new item from later Elder Scrolls lore. Where
-Morrowind gave a DFU or DFO item effects, those are kept. A new item's picture is the found image named in Art, or "No art yet."
+Morrowind gave a DFU or Daggerfall Online item effects, those are kept. A new item's picture is the found image named in Art, or "No art yet."
 
 | Ingredient | Kind | Template | Tier | Effects | Sources | Homes | Lore | Picture |
 |---|---|---|---|---|---|---|---|---|
@@ -507,13 +507,13 @@ Morrowind gave a DFU or DFO item effects, those are kept. A new item's picture i
 | Platinum | DFU | 75 | 5 | Reflect / Resist Magicka / Burden / Drain Speed | vein, Alchemist | everywhere | everywhere | Daggerfall's own |
 | Ivory | DFU | 76 | 2 | Water Breathing / Restore Strength / Fortify Endurance / Drain Speed | foe, counter, Alchemist (Minotaur) | Skyrim, High Rock | mammoth tusk; Orsinium's ivory trade | Daggerfall's own |
 | Pearl | DFU | 77 | 4 | Water Breathing / Dispel / Cure Poison / Drain Agility | fishing, counter, Alchemist | Morrowind, High Rock, Summerset | Azura's Coast kollops; the Sea of Pearls | Daggerfall's own |
-| Ebony Ore | DFO item | 614 | 5 | Drain Agility / Cure Poison / Frost Shield / Restore Speed | vein | Morrowind, Skyrim | Morrowind's Raw Ebony | the game's own |
-| Adamantium Ore | DFO item | 613 | 5 | Burden / Restore Magicka / Poison / Reflect | vein | Morrowind | Morrowind's Adamantium Ore (Mournhold) | the game's own |
-| Wolf Pelt | DFO item | 681 | 2 | Drain Fatigue / Fortify Speed / Resist Common Disease / Night Eye | skinning (Wolf, Snow Wolf) | Skyrim, High Rock | Solstheim's wolves | the game's own |
-| Bear Hide | DFO item | 657 | 2 | Drain Fatigue / Fortify Strength / Resist Common Disease / Night Eye | skinning (Grizzly Bear) | Skyrim, High Rock | Solstheim's bears | the game's own |
-| Boar Hide | DFO item | 682 | 2 | Blind / Frost Damage / Resist Frost / Recall | skinning (Boar) | Skyrim, High Rock | Solstheim's Bristleback | the game's own |
-| Slaughterfish Scales | DFO item | 661 | 2 | Drain Personality / Water Walking / Restore Endurance / Swift Swim | skinning, fishing (Slaughterfish) | everywhere | Morrowind's Scales | the game's own |
-| Harpy Feathers | DFO item | 662 | 3 | Drain Willpower / Levitate / Feather / Fortify Speed | skinning (Harpy) | High Rock, Hammerfell | Morrowind's Racer Plumes | the game's own |
+| Ebony Ore | Daggerfall Online item | 614 | 5 | Drain Agility / Cure Poison / Frost Shield / Restore Speed | vein | Morrowind, Skyrim | Morrowind's Raw Ebony | the game's own |
+| Adamantium Ore | Daggerfall Online item | 613 | 5 | Burden / Restore Magicka / Poison / Reflect | vein | Morrowind | Morrowind's Adamantium Ore (Mournhold) | the game's own |
+| Wolf Pelt | Daggerfall Online item | 681 | 2 | Drain Fatigue / Fortify Speed / Resist Common Disease / Night Eye | skinning (Wolf, Snow Wolf) | Skyrim, High Rock | Solstheim's wolves | the game's own |
+| Bear Hide | Daggerfall Online item | 657 | 2 | Drain Fatigue / Fortify Strength / Resist Common Disease / Night Eye | skinning (Grizzly Bear) | Skyrim, High Rock | Solstheim's bears | the game's own |
+| Boar Hide | Daggerfall Online item | 682 | 2 | Blind / Frost Damage / Resist Frost / Recall | skinning (Boar) | Skyrim, High Rock | Solstheim's Bristleback | the game's own |
+| Slaughterfish Scales | Daggerfall Online item | 661 | 2 | Drain Personality / Water Walking / Restore Endurance / Swift Swim | skinning, fishing (Slaughterfish) | everywhere | Morrowind's Scales | the game's own |
+| Harpy Feathers | Daggerfall Online item | 662 | 3 | Drain Willpower / Levitate / Feather / Fortify Speed | skinning (Harpy) | High Rock, Hammerfell | Morrowind's Racer Plumes | the game's own |
 | Bonemeal | Morrowind | 720 | 1 | Restore Agility / Drain Fatigue / Drain Personality | foe, dungeon (Skeletal Warrior, Skeletal Soldier, Necromancer Acolyte, Necromancer Glaivier, Necromancer Assassin) | everywhere | skeletons and tomb urns; Telekinesis left out | art/bonemeal.png |
 | Crab Meat | Morrowind | 721 | 1 | Restore Fatigue / Resist Shock / Lightning Shield / Restore Luck | foe (Mudcrab) | everywhere | Mudcrabs | art/crab-meat.png |
 | Daedra Skin | Morrowind | 722 | 4 | Fortify Strength / Cure Common Disease / Paralyze / Swift Swim | foe (Daedroth) | everywhere | Daedroth hide | art/daedra-skin.png |

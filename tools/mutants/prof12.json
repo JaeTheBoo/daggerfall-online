@@ -842,8 +842,8 @@
   {
     "name": "PROF12-svc-brew-first-always",
     "file": "server-account/src/alchemy.js",
-    "old": "brewFirstXp(potion), nowS, nonce];",
-    "new": "brewFirstXp(potion) || 5022, nowS, nonce];",
+    "old": "brewFirstXp(potion, rank), nowS, nonce];",
+    "new": "brewFirstXp(potion, rank) || 5022, nowS, nonce];",
     "tests": [
       "test/net/prof12_service.test.js"
     ]
@@ -1286,8 +1286,8 @@
   {
     "name": "PROF12-pages-unpractised",
     "file": "src/ui/professions/profPages.js",
-    "old": "'provisioning', 'enchanting']);",
-    "new": "]);",
+    "old": "'provisioning', 'alchemy', 'enchanting']);",
+    "new": "'provisioning', 'enchanting']);",
     "tests": [
       "test/systems/prof12_client.test.js"
     ],

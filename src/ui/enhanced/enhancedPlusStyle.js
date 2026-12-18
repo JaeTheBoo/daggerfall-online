@@ -1789,6 +1789,7 @@ export const PROF_CSS = `/* ── PROF1: THE PROFESSIONS ── */
 .prof-rankline, .prof-xp, .prof-today, .prof-limit { font-size: 12px; color: #b9ab93; }
 .prof-xp, .prof-today, .prof-limit { margin: 4px 0; }
 .prof-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.prof-specs.three { grid-template-columns: 1fr 1fr 1fr; }
 .prof-spec { display: flex; flex-direction: column; gap: 4px; padding: 8px; text-align: left; font: inherit; font-size: 12px; color: #d9cfbd;
   background: rgba(10,8,6,0.6); border: 1px solid rgba(192,138,62,0.3); cursor: pointer; }
 .prof-spec b { color: #f3cf86; letter-spacing: 0.06em; }
@@ -1944,7 +1945,7 @@ button.prof-track:hover, button.prof-track:focus-visible { border-color: var(--b
 .prof-gem { display: inline-block; min-width: 1.6em; text-align: center; color: #cfe3ff; font-weight: bold; }
 @media (pointer: coarse) { .prof-recipe { min-height: 40px; } }
 .prof-matline { flex: 1 1 220px; }
-@media (max-width: 720px) { .prof-cols { grid-template-columns: 1fr; } .prof-specs { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .prof-cols { grid-template-columns: 1fr; } .prof-specs, .prof-specs.three { grid-template-columns: 1fr; } }
 @media (pointer: coarse) { .prof-row, .prof-mat, .prof-spec, .prof-family { min-height: 40px; } }
 /* in the world */
 .prof-prompt { position: fixed; left: 50%; bottom: calc(96px * var(--hud-scale, 1)); transform: translateX(-50%); z-index: 12; pointer-events: none;

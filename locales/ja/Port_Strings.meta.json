@@ -2640,8 +2640,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.profTransmuter": {
-  "en": "823eaf686441",
-  "tr": "fcb4912253dd",
+  "en": "0d04f5356a53",
+  "tr": "b7866913a895",
   "by": "claude-in-session"
  },
  "account.refusal.profTrialOver": {
@@ -13654,6 +13654,31 @@
   "tr": "b8e683299772",
   "by": "claude-in-session"
  },
+ "prof.hall.src.brewWrit": {
+  "en": "63900e6f0cfb",
+  "tr": "10647d0a059c",
+  "by": "claude-in-session"
+ },
+ "prof.hall.src.discovery": {
+  "en": "2721478eb0bc",
+  "tr": "15d499434c53",
+  "by": "claude-in-session"
+ },
+ "prof.hall.src.dishWrit": {
+  "en": "d25f27dd3ee3",
+  "tr": "0fcffc39e739",
+  "by": "claude-in-session"
+ },
+ "prof.hall.src.firstDishOnly": {
+  "en": "1465365aef1b",
+  "tr": "af5096f5dd64",
+  "by": "claude-in-session"
+ },
+ "prof.hall.src.firstPotion": {
+  "en": "b735dcafb23c",
+  "tr": "e253117a0a33",
+  "by": "claude-in-session"
+ },
  "prof.maker.away": {
   "en": "06e687439460",
   "tr": "42eaf4032e60",
@@ -14330,8 +14355,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.alchemy": {
-  "en": "034ddeaa495e",
-  "tr": "949b555f6128",
+  "en": "cfd62b70560a",
+  "tr": "d315fcaa3e26",
   "by": "claude-in-session"
  },
  "prof.page.how.enchanting": {
@@ -14477,6 +14502,11 @@
  "prof.page.later.anyLine": {
   "en": "a806b7b62d6b",
   "tr": "b0a3022a0c41",
+  "by": "claude-in-session"
+ },
+ "prof.page.later.mix": {
+  "en": "3eda6e5d6c89",
+  "tr": "846cc090481f",
   "by": "claude-in-session"
  },
  "prof.page.later.seat2": {

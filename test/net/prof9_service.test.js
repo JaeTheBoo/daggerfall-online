@@ -150,13 +150,13 @@ test('PROF9 service: the cook\'s choices - a Cook\'s dish two servings, each its
   assert.deepEqual([stew.body.hand, readProductRecord(stew.body.pieces[0].record).f, s.product(stew.body.pieces[0].provenance).hand], [null, undefined, null]);
 });
 
-test('PROF9 service: the crafter\'s limit holds Cooking at Journeyman while two other crafts stand past it - credited to the cap, answered so', async () => {
+test('PROF9 service: the crafter\'s limit holds Cooking at Journeyman while three other crafts stand past it - credited to the cap, answered so', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  // PIN MOVED (CRAFT3): the limit counts the five crafts' tracks - a dish's Provisioning held while Smithing and Building
-  // (Carpentry's craft) stand past 50
+  // the limit counts the crafts' tracks: a dish's Provisioning held while Smithing, Building and Enchanting stand past 50
   s.setXp(mac, xpForRank(60), 'smithing');
   s.setXp(mac, xpForRank(60), 'building');
+  s.setXp(mac, xpForRank(60), 'enchanting');
   s.setXp(mac, xpForRank(JOURNEYMAN_RANK + 1) - 10, 'provisioning');
   s.stock(mac, STEW);
   const r = await s.cook(mac, 'stew:north');

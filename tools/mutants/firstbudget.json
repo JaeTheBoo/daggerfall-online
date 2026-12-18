@@ -61,8 +61,8 @@
   {
     "name": "FIRST-BUDGET-discipline-unmapped",
     "file": "src/net/recipeLaw.js",
-    "old": "export const firstMakeXp = (track, key) => FIRST_XP.get(`${trackOf(track)} ${key}`) ?? 0;",
-    "new": "export const firstMakeXp = (track, key) => FIRST_XP.get(`${track} ${key}`) ?? 0;",
+    "old": "  if (trackOf(track) !== 'alchemy') return FIRST_XP.get(`${trackOf(track)} ${key}`) ?? 0;",
+    "new": "  if (trackOf(track) !== 'alchemy') return FIRST_XP.get(`${track} ${key}`) ?? 0;",
     "tests": [
       "test/net/firstbudget_law.test.js"
     ]
@@ -70,8 +70,8 @@
   {
     "name": "FIRST-BUDGET-brew-keyed-by-name",
     "file": "src/net/recipeLaw.js",
-    "old": "export const brewFirstXp = (potion) => (!potion ? 0 : firstMakeXp('alchemy', potion.id));",
-    "new": "export const brewFirstXp = (potion) => (!potion ? 0 : firstMakeXp('alchemy', potion.name));",
+    "old": "export const brewFirstXp = (potion, rank) => (!potion ? 0 : firstMakeXp('alchemy', potion.id, rank));",
+    "new": "export const brewFirstXp = (potion, rank) => (!potion ? 0 : firstMakeXp('alchemy', potion.name, rank));",
     "tests": [
       "test/net/firstbudget_law.test.js",
       "test/net/prof12_service.test.js"
@@ -101,8 +101,8 @@
   {
     "name": "FIRST-BUDGET-svc-brew-the-old-500",
     "file": "server-account/src/alchemy.js",
-    "old": "brewFirstXp(potion), nowS, nonce];",
-    "new": "brewFirstXp(potion) && 500, nowS, nonce];",
+    "old": "brewFirstXp(potion, rank), nowS, nonce];",
+    "new": "brewFirstXp(potion, rank) && 500, nowS, nonce];",
     "tests": [
       "test/net/firstbudget_law.test.js",
       "test/net/prof12_service.test.js"
@@ -139,8 +139,8 @@
   {
     "name": "FIRST-BUDGET-pages-brew-first-the-old-500",
     "file": "src/ui/professions/profPages.js",
-    "old": "    const more = owed === false ? 0 : brewFirstXp(potion);",
-    "new": "    const more = owed === false ? 0 : brewFirstXp(potion) && 500;",
+    "old": "    const more = owed === false ? 0 : brewFirstXp(potion, rank);",
+    "new": "    const more = owed === false ? 0 : brewFirstXp(potion, rank) && 500;",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js",
       "test/systems/prof12_client.test.js"

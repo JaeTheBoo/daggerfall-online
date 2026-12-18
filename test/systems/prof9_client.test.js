@@ -342,29 +342,24 @@ test('PROF9 pages: the pan\'s keys - Space takes it off (a held key\'s repeat no
   } finally { page.done(); setProfessionsPages(null); }
 });
 
-test('PROF9 pages: Cooking practised on the Professions page - its four cards chosen at their ranks, its unlocks by rank (the Stew and the Supper at 0, the Tart at 10, the Feast at 70)', () => {
+test('PROF9 pages: Cooking practised on the Professions page - its cards chosen at their ranks, its unlocks by rank (the Stew and the Supper at 0, the Tart at 10, the Feast at 70)', () => {
   stubPages({ rank: 55, specs: { 50: 'field-cook', 100: null } });
   const page = pageOf(drawProfessionsPage);
   try {
-    // PIN MOVED (CRAFT3): Cooking is practised under Provisioning, Alchemy's craft and its - no row of its own; the craft's
-    // four a rank, each card naming its discipline, Cooking's four among them; its unlocks both disciplines' by rank
+    // Cooking is practised under Provisioning - no row of its own; Provisioning's two cards a rank are Cooking's, named
+    // for no discipline, and its unlocks are Cooking's alone (Alchemy is a craft of its own)
     assert.equal(page.buttons().find((b) => b.textContent.startsWith('Cooking')), undefined, 'no Cooking row');
     page.buttons().find((b) => b.textContent.startsWith('Provisioning')).onclick();
     page.draw();
     assert.doesNotMatch(page.text(), /isn't available in the Bay yet/);
     const cards = page.buttons().filter((b) => b.className.includes('prof-spec'));
     assert.deepEqual(cards.map((c) => [c.querySelector('b')?.textContent, c.querySelector('.prof-of')?.textContent, c.disabled]), [
-      ['Brewer', 'Alchemy', false], ['Distiller', 'Alchemy', false], ['Cook', 'Cooking', false], ['Field Cook', 'Cooking', true],
-      ['Master Alchemist', 'Alchemy', true], ['Transmuter', 'Alchemy', true], ['Chef', 'Cooking', true], ['Provisioner', 'Cooking', true],
-    ], 'the Brewer, the Distiller and the Cook offered (a change), the Field Cook chosen, the four at 100 shut below it');
+      ['Cook', undefined, false], ['Field Cook', undefined, true], ['Chef', undefined, true], ['Provisioner', undefined, true],
+    ], 'the Cook offered (a change), the Field Cook chosen, the two at 100 shut below it');
     // PIN MOVED (CRAFT-HALL): the unlocks' rows, not the What raises rows beside them (prof-raise)
     assert.deepEqual([...page.root().querySelectorAll('.px-stat')].filter((r) => !r.className.includes('prof-raise')).map((r) => [r.querySelector('.k')?.textContent, r.querySelector('.v')?.textContent]), [
-      ['Alchemy: Orc Strength, Stamina, Healing, Water Walking', 'rank 0'], ['Cooking: Hunter\'s Stew, Fisherman\'s Supper', 'rank 0'],
-      ['Alchemy: Resist Fire, Resist Frost, Resist Shock, Restore Power', 'rank 10'], ['Cooking: Orchard Tart', 'rank 10'],
-      ['Alchemy: Slow Falling, Water Breathing, Cure Disease, Heal True', 'rank 25'], ['Alchemy: Resist Poison, Free Action, Levitation', 'rank 40'],
-      ['Alchemy: Chameleon Form, Shadow Form, Cure Poison', 'rank 55'], ['Alchemy: Invisibility', 'rank 70'], ['Cooking: Feast of the Hearth', 'rank 70'],
-      ['Alchemy: Purification', 'rank 90'],
-    ], 'the Stew and the Supper at 0, the Tart at 10, the Feast at 70 - each beside Alchemy\'s of its tier');
+      ['Hunter\'s Stew, Fisherman\'s Supper', 'rank 0'], ['Orchard Tart', 'rank 10'], ['Feast of the Hearth', 'rank 70'],
+    ], 'the Stew and the Supper at 0, the Tart at 10, the Feast at 70');
   } finally { page.done(); setProfessionsPages(null); }
 });
 

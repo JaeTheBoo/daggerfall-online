@@ -324,7 +324,7 @@ const OWN_CHOICES = Object.freeze({
     100: Object.freeze([
       spec('master-alchemist', 'Master Alchemist', 'Potent is +40%, not +25%.'),
       spec('transmuter', 'Transmuter', 'Two of a metal and a Mercury make one of the next metal up.'),
-      spec('frugal', 'Frugal', 'Each ingredient has a 20% chance not to be spent.', 'the Mix page'),
+      spec('frugal', 'Frugal', 'Each ingredient has a 20% chance not to be spent.', 'mix'),
     ]),
   }),
   enchanting: Object.freeze({
@@ -1695,7 +1695,12 @@ export function craftLimit(profession, ranks, xp) {
           (p) => p.id,
         )
       : [];
-  return { cap, room: Math.max(0, cap - (Number(xp) || 0)), by, rank: trackRankOfXp(own, Math.max(cap, Number(xp) || 0)) };
+  return {
+    cap,
+    room: Math.max(0, cap - (Number(xp) || 0)),
+    by,
+    rank: trackRankOfXp(own, Math.max(cap, Number(xp) || 0)),
+  };
 }
 /** CRAFT-LIMIT-SAID: craftLimit read off a character's track views as the service answers them (its state's `tracks`,
  *  an act's `track` - `{ profession, xp }`), each rank the service's own (trackRankOfXp of its XP) - the client's way to

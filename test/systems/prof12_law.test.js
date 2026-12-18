@@ -137,7 +137,8 @@ test('PROF12 law: THE BREW - its potions (CRAFT-PAYS: two below Journeyman, two 
   assert.equal(potentEffect(e, 30), e, 'a share no brew makes moves nothing');
   const h = potionById('healing'), inv = potionById('invisibility');
   assert.deepEqual([brewXp(h, 0), brewXp(h, 0, true), brewXp(inv, 70), brewXp(h, 55)], [20, 20, 120, 5], 'a tier-1 brew past rank 55 quartered');   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp, brewFirstXp, workFirstXp), no longer a flat 500 - the brew's law no longer takes a first (brewFirstXp, beside it)
-  assert.deepEqual([brewFirstXp(h), brewFirstXp(inv), brewFirstXp(potionById('levitation'))], [3171, 3171, 0], 'Provisioning\'s share - none for the Apothecaries\' goods alone');
+  // a first brew is a discovery: half the XP from the brewer's Alchemy rank to the next - none for the Apothecaries' goods alone
+  assert.deepEqual([brewFirstXp(h, 0), brewFirstXp(inv, 70), brewFirstXp(h, 50), brewFirstXp(h, 90), brewFirstXp(h, 100), brewFirstXp(potionById('levitation'), 50)], [1, 267, 37, 1934, 0, 0]);
 });
 
 test('PROF12 law: THE TRANSMUTER (3.3; 4.1: "Mercury (Alchemy\'s Transmuter)"; AUDIT PROF12 E3, Mac: "2 + Mercury -> 1") - two of a metal and a Mercury make one of the next up the ladder (Tin, Copper, Silver, Gold, Platinum) at the alchemy station, no XP, its door the choice at 100; the Transmuter\'s card chosen', () => {
@@ -235,7 +236,7 @@ test('AUDIT PROF12 A3 law (Mac: "Potent lasts longer"): the fourteen potions who
 test('AUDIT PROF12 E3 law (Mac: "2 + Mercury -> 1"): the Transmuter\'s recipe is two of a metal and a Mercury for one of the next, and its card says so', () => {
   assert.equal(TRANSMUTE_IN, 2);
   for (const r of TRANSMUTE_RECIPES) assert.deepEqual(r.inputs.map((i) => i.n), [2, 1], r.id);
-  assert.equal(SPECIALISATIONS.provisioning[100].find((sp) => sp.id === 'transmuter')?.text, 'Two of a metal and a Mercury make one of the next metal up.');   // PIN MOVED (CRAFT3): SPECIALISATIONS is keyed by track - the Transmuter's card stands under Provisioning, Alchemy's craft
+  assert.equal(SPECIALISATIONS.alchemy[100].find((sp) => sp.id === 'transmuter')?.text, 'Two of a metal and a Mercury make one of the next metal up.');   // the Transmuter's card stands under Alchemy, a craft of its own
 });
 
 test('AUDIT PROF-541 B1 law: a cauldron is its recipe\'s own ingredients - DFU\'s int32 hash collides (a Purification with Jade for its Diamond: 4 9 17 27 33 60 62 63; a Healing of 17 19 62 65), and a collision answers no potion; the recipe\'s own, in any order, still does', () => {

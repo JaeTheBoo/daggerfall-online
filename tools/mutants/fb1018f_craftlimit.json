@@ -32,8 +32,8 @@
   {
     "name": "CRAFT-LIMIT-SAID-law-room-floor",
     "file": "src/net/professionLaw.js",
-    "old": "  return { cap, room: Math.max(0, cap - (Number(xp) || 0)), by, rank: rankOfXp(Math.max(cap, Number(xp) || 0)) };",
-    "new": "  return { cap, room: cap - (Number(xp) || 0), by, rank: rankOfXp(Math.max(cap, Number(xp) || 0)) };",
+    "old": "    room: Math.max(0, cap - (Number(xp) || 0)),\n    by,\n    rank: trackRankOfXp(own, Math.max(cap, Number(xp) || 0)),",
+    "new": "    room: cap - (Number(xp) || 0),\n    by,\n    rank: trackRankOfXp(own, Math.max(cap, Number(xp) || 0)),",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -52,7 +52,7 @@
   {
     "name": "CRAFT-LIMIT-SAID-law-views-rank",
     "file": "src/net/professionLaw.js",
-    "old": "  return craftLimit(\n    profession,\n    Object.fromEntries(list.map((v) => [v.profession, rankOfXp(Number(v.xp))])),\n    own?.xp ?? 0,\n  );",
+    "old": "  return craftLimit(\n    profession,\n    Object.fromEntries(list.map((v) => [v.profession, trackRankOfXp(v.profession, Number(v.xp))])),\n    own?.xp ?? 0,\n  );",
     "new": "  return craftLimit(profession, Object.fromEntries(list.map((v) => [v.profession, v.rank])), own?.xp ?? 0);",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
@@ -533,8 +533,8 @@
   {
     "name": "L5-svc-capsql-threshold",
     "file": "server-account/src/professions.js",
-    "old": "AND xp >= ${past}) >=",
-    "new": "AND xp >= ${past - 1}) >=",
+    "old": "AND xp >= ${trackXpForRank(x.id, JOURNEYMAN_RANK + 1)})",
+    "new": "AND xp >= ${trackXpForRank(x.id, JOURNEYMAN_RANK + 1) - 1})",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -543,8 +543,8 @@
   {
     "name": "L5-svc-capsql-own-counted",
     "file": "server-account/src/professions.js",
-    "old": ".filter((x) => x.kind === 'crafting' && x.id !== own).map((x) => `'${x.id}'`)",
-    "new": ".filter((x) => x.kind === 'crafting').map((x) => `'${x.id}'`)",
+    "old": "PROFESSIONS.filter((x) => x.kind === 'crafting' && x.id !== own)",
+    "new": "PROFESSIONS.filter((x) => x.kind === 'crafting')",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -553,8 +553,8 @@
   {
     "name": "L5-svc-capsql-gathering",
     "file": "server-account/src/professions.js",
-    "old": ".filter((x) => x.kind === 'crafting' && x.id !== own).map((x) => `'${x.id}'`)",
-    "new": ".filter((x) => x.id !== own).map((x) => `'${x.id}'`)",
+    "old": "PROFESSIONS.filter((x) => x.kind === 'crafting' && x.id !== own)",
+    "new": "PROFESSIONS.filter((x) => x.id !== own)",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -573,8 +573,8 @@
   {
     "name": "L5-law-held-rank-cap",
     "file": "src/net/professionLaw.js",
-    "old": "  return { cap, room: Math.max(0, cap - (Number(xp) || 0)), by, rank: rankOfXp(Math.max(cap, Number(xp) || 0)) };",
-    "new": "  return { cap, room: Math.max(0, cap - (Number(xp) || 0)), by, rank: rankOfXp(cap) };",
+    "old": "    room: Math.max(0, cap - (Number(xp) || 0)),\n    by,\n    rank: trackRankOfXp(own, Math.max(cap, Number(xp) || 0)),",
+    "new": "    room: Math.max(0, cap - (Number(xp) || 0)),\n    by,\n    rank: trackRankOfXp(own, cap),",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],

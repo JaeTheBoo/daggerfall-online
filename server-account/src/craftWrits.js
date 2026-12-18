@@ -28,7 +28,7 @@ import { rollServed, rollGivenStatement } from './rollServed.js';
 import { renownHeldSql } from './renownTracks.js';
 import { utcDay, MARKS_MAX } from '../../src/net/marksLaw.js';
 import { RENOWN_XP_MAX, RENOWN_TRACKS_MAX } from '../../src/net/renown.js';
-import { PROF_OPS_MAX, PROF_OPS_WINDOW_S, rankOfXp } from '../../src/net/professionLaw.js';
+import { PROF_OPS_MAX, PROF_OPS_WINDOW_S, rankOfXp, trackRankOfXp } from '../../src/net/professionLaw.js';
 import { HALL_WRIT_REP } from '../../src/net/npcChapterLaw.js';
 import { MAX_REPUTATION } from '../../src/systems/guild/guildFactions.js';
 import { COOKING_RECIPES } from '../../src/net/recipeLaw.js';
@@ -72,13 +72,18 @@ export const pieceOkSql = (p, c, pv, recipes) => `EXISTS (SELECT 1 FROM products
     AND NOT EXISTS (SELECT 1 FROM market_deliveries WHERE player = ${p} AND collected = 0 AND item IS NOT NULL AND json_extract(item, '$.provenance') = pk.provenance)
     AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = +pk.provenance))`;   // AUDIT CRAFT-WRITS S2: its own alias (`pk`) - the board's outer `pr` named here made the check its own piece's
 
-/** The ranks the day's draw reads: the account's best crafter's - the most Provisioning and Smithing any living realm
- *  character of it holds, and whether one has smithed at all (E1: the writs are the account's). */
+/** The ranks the day's draw reads: the account's best crafter's - the most Alchemy, Provisioning and Smithing any living
+ *  realm character of it holds, and whether one has smithed at all (E1: the writs are the account's). */
 async function ranksOf(db, player) {
   const { results = [] } = await db.prepare(`SELECT t.profession, MAX(t.xp) AS xp FROM prof_tracks t JOIN realm_characters c ON c.id = t.char_id AND c.player = t.player AND c.dead_at IS NULL
-    WHERE t.player = ?1 AND t.profession IN ('provisioning', 'smithing') GROUP BY t.profession`).bind(player).all();
+    WHERE t.player = ?1 AND t.profession IN ('alchemy', 'provisioning', 'smithing') GROUP BY t.profession`).bind(player).all();
   const xp = Object.fromEntries(results.map((r) => [r.profession, Number(r.xp) || 0]));
-  return { provisioning: rankOfXp(xp.provisioning ?? 0), smithing: rankOfXp(xp.smithing ?? 0), smithed: (xp.smithing ?? 0) > 0 };
+  return {
+    alchemy: trackRankOfXp('alchemy', xp.alchemy ?? 0),
+    provisioning: rankOfXp(xp.provisioning ?? 0),
+    smithing: rankOfXp(xp.smithing ?? 0),
+    smithed: (xp.smithing ?? 0) > 0,
+  };
 }
 
 /** THE ACCOUNT'S WRITS FOR THE DAY, written down on the first read of it by a living realm character of the account's

@@ -10,6 +10,7 @@
 import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 import { readFileSync } from 'node:fs';
 import { parse } from 'acorn';
 
@@ -50,7 +51,7 @@ async function stand({ station = true, rank = 0 } = {}) {
   const give = (m, qty) => raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, 'own', ?)
     ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = excluded.qty`).run(mac.id, mac.character, m, qty);
   const stored = (m) => raw.prepare('SELECT COALESCE(SUM(qty), 0) AS n FROM prof_stores WHERE player = ? AND material = ?').get(mac.id, m).n;
-  if (rank) raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, \'provisioning\', ?, 1)').run(mac.id, mac.character, 10 * rank * rank);
+  if (rank) raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, \'alchemy\', ?, 1)').run(mac.id, mac.character, ALCHEMY_RANK_XP[rank]);
   const door = accountProf({ fetch: s.fetch, storage: sessionStorageOf(SESSION_KEY, mac) });
   const book = createProfBook({ door, storage: memStorage(), character: () => mac.character, now: () => NOON * 1000, sleep: noWait });
   const player = { items: [], wagonItems: [], goldPieces: 500 };
@@ -70,7 +71,7 @@ async function stand({ station = true, rank = 0 } = {}) {
 
 // ─── THE DONE-WHEN ───────────────────────────────────────────────────
 
-test('POTION-DOOR DONE WHEN: at an alchemy station, online, the potion maker lists the Stores\' Red Berries, Troll\'s Blood, Elixir Vitae and Mercury beside the pack, its Healing filled from them and mixed IS the brew - asked of the real Worker, its 20 XP and its first\'s 3,171 credited to Provisioning, two potions into the pack, the four out of the Stores, the cauldron emptied, the answer said (mutants: the Stores unlisted; the mix minted on the client; the brew\'s keys the herb\'s other group; the cauldron kept)', async (t) => {
+test('POTION-DOOR DONE WHEN: at an alchemy station, online, the potion maker lists the Stores\' Red Berries, Troll\'s Blood, Elixir Vitae and Mercury beside the pack, its Healing filled from them and mixed IS the brew - asked of the real Worker, its 20 XP and its first\'s discovery credited to Alchemy, two potions into the pack, the four out of the Stores, the cauldron emptied, the answer said (mutants: the Stores unlisted; the mix minted on the client; the brew\'s keys the herb\'s other group; the cauldron kept)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const { give, stored, book, player, asked, open } = await stand();
   for (const k of HEALING) give(k, 1);
@@ -92,12 +93,12 @@ test('POTION-DOOR DONE WHEN: at an alchemy station, online, the potion maker lis
   assert.equal(w.cauldron.length, 4, 'the pot it brews is not touched while it is asked');
   await settled(w);
   assert.deepEqual(asked, [['healing', ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury']]], 'the cauldron as the Stores hold it');
-  assert.equal(book.track('alchemy').xp, 20 + 3171, 'the brew\'s XP and Provisioning\'s first-make share, the service\'s');
+  assert.equal(book.track('alchemy').xp, 20 + 1, 'the brew\'s XP and rank 0\'s discovery, the service\'s');
   assert.deepEqual([player.items.length, player.items[0].stackCount], [1, 2], 'two potions, one stack, minted on the answer');
   assert.equal(player.items[0].potionRecipeKey, potionById('healing').key);
   assert.deepEqual(HEALING.map(stored), [0, 0, 0, 0], 'the four out of the Stores');
   assert.deepEqual(w.cauldron, [], 'the cauldron emptied');
-  assert.deepEqual(rows(w), [POTION_MIXED, `You brewed 2 Potions of Healing (+3191 ${professionName('alchemy')} XP).`]);
+  assert.deepEqual(rows(w), [POTION_MIXED, `You brewed 2 Potions of Healing (+21 ${professionName('alchemy')} XP).`]);
 });
 
 // ─── THE DOOR'S LAW ──────────────────────────────────────────────────
@@ -141,7 +142,7 @@ test('POTION-DOOR the door: a failed cauldron holding the Stores\' goods is refu
   resetProfPages();
 });
 
-test('POTION-DOOR away from a station, online: the maker lists no Stores, its mix is the client\'s - DFU\'s potion minted, the pack spent, no XP - and it says it earns no Provisioning experience and where it would; offline it is DFU\'s maker as it is, nothing said (mutants: the word unsaid; the word offline; the Stores listed away from a station)', async (t) => {
+test('POTION-DOOR away from a station, online: the maker lists no Stores, its mix is the client\'s - DFU\'s potion minted, the pack spent, no XP - and it says it earns no Alchemy experience and where it would; offline it is DFU\'s maker as it is, nothing said (mutants: the word unsaid; the word offline; the Stores listed away from a station)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const { give, book, player, asked, open } = await stand({ station: false });
   give('p1:16', 5);
@@ -153,7 +154,7 @@ test('POTION-DOOR away from a station, online: the maker lists no Stores, its mi
   w._mix();
   assert.equal(w._brewing, undefined);
   assert.deepEqual(rows(w), [POTION_MIXED, POTION_DOOR_WORDS.away()]);
-  assert.match(POTION_DOOR_WORDS.away(), /^A potion mixed here earns no Provisioning experience\. At an alchemy station \(an Alchemist's, a Mages Guild hall or your own home\)/);
+  assert.match(POTION_DOOR_WORDS.away(), /^A potion mixed here earns no Alchemy experience\. At an alchemy station \(an Alchemist's, a Mages Guild hall or your own home\)/);
   assert.deepEqual([player.items.length, player.items[0].potionRecipeKey, asked.length, book.track('alchemy')?.xp ?? 0], [1, potionById('healing').key, 0, 0], 'DFU\'s own potion, the pack\'s four spent, nothing asked, no XP');
   // offline: no door, DFU's maker as it is
   setProfessionsPages(null);

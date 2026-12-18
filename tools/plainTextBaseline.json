@@ -724,7 +724,7 @@
   "src/net/realm/realmGoldLaw.js": 37,
   "src/net/realm/realmSaveCodec.js": 19,
   "src/net/realm/realmTradeLaw.js": 33,
-  "src/net/recipeLaw.js": 88,
+  "src/net/recipeLaw.js": 73,
   "src/net/reconnectWave.js": 5,
   "src/net/relayCfg.js": 4,
   "src/net/remotePlayers.js": 167,

@@ -26,7 +26,7 @@ carries any cost. Every star has a fixed key; a star removed from the sky is ref
 start only through it.
 
 **The purses** (`src/net/firmament/firmamentLaw.js`). Stars: 2 for each Renown level past the first (98 at Renown
-50), spent anywhere. Craft points: 1 for every 8 profession ranks summed over the ten tracks (125 at ten Masters),
+50), spent anywhere. Craft points: 1 for every 8 profession ranks summed over the eleven tracks (137 at eleven Masters),
 spent on the life ring only. A tree is judged whole (`treeFault`): one start, every star joined to it, within the purses.
 At most 223 of the 518 stars can ever be held.
 

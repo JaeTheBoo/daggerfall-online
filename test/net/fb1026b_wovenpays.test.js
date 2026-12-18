@@ -103,10 +103,10 @@ test('WOVEN-PAYS law: an old row\'s XP says whether it paid its first - every ju
 });
 
 test('AUDIT WOVEN-PAYS the loom\'s line under the crafter\'s limit: room between a cloth piece\'s own XP and its first\'s share says "At most" while no silver count stands, and the plain line with the count while one does - the limit read against what the craft would lay on (mutants: the cloth\'s most without its share; the share said beside a count)', () => {
-  const r = recipeById('garment-141:linen'), xp = craftXp(r.tier, 50), ranks = { building: 60, provisioning: 60, outfitting: 50 };
+  const r = recipeById('garment-141:linen'), xp = craftXp(r.tier, 50), ranks = { building: 60, provisioning: 60, alchemy: 60, outfitting: 50 };
   const pay = { limit: craftLimit('outfitting', ranks, craftLimit('outfitting', ranks, 0).cap - (xp + 5)) };
   assert.equal(pay.limit.room, xp + 5);
-  assert.equal(craftXpLine(r, 50, 'Outfitting', pay, 0), `At most ${xp + 5} Outfitting experience: Building and Provisioning are past Journeyman, so the crafter's limit holds Outfitting at rank 50.`);
+  assert.equal(craftXpLine(r, 50, 'Outfitting', pay, 0), `At most ${xp + 5} Outfitting experience: Building, Provisioning, and Alchemy are past Journeyman, so the crafter's limit holds Outfitting at rank 50.`);
   assert.equal(craftXpLine(r, 50, 'Outfitting', pay, 3), `${xp} Outfitting experience. Bolts of this cloth bought with silver and not yet used: 3. Until you have used that many, no piece of it earns a first-time bonus.`);
 });
 

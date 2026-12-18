@@ -19,6 +19,7 @@ import { mintPieces, temperItem } from '../../src/systems/smithItems.js';
 import { addItem } from '../../src/systems/inventory.js';
 import { withdrawIntoPack } from '../../src/systems/professions/profItems.js';
 import { xpForRank, ARCANE_ESSENCE } from '../../src/net/professionLaw.js';
+import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 import { REFORGE_RANK } from '../../src/net/temperLaw.js';
 import { weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { applyRarity, reforgeableLines, reforgeCount } from '../../src/systems/loot/lootRarity.js';
@@ -456,9 +457,9 @@ const steered = async (b, fn) => {
     globalThis.crypto.getRandomValues = realRandom;
   }
 };
-/** An Expert Alchemist (Provisioning, the brew's track), whose low roll is Potent, the herbs for one more brew given. */
+/** An Expert Alchemist (Alchemy, the brew's track), whose low roll is Potent, the herbs for one more brew given. */
 const expert = (c) => {
-  c.raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1) ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp').run(c.who.id, c.who.character, 'provisioning', xpForRank(75));
+  c.raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1) ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp').run(c.who.id, c.who.character, 'alchemy', ALCHEMY_RANK_XP[75]);
   for (const k of HEALING) c.give(k, 1);
 };
 const potentCount = (items, key, pt) => items.filter((it) => stackKeyOf(it) === key && (it.potent ?? 0) === pt).reduce((n, it) => n + (it.stackCount ?? 1), 0);

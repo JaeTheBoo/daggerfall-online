@@ -11,6 +11,7 @@
 import '../../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { ALCHEMY_RANK_XP, alchemyDiscoveryXp } from '../../../src/net/alchemyRanks.js';
 
 import { standService, T0, sessionStorageOf } from '../../accountDb.mjs';
 import { accountProf, SESSION_KEY } from '../../../src/net/accountClient.js';
@@ -90,7 +91,8 @@ test('CRAFT-HALL the service\'s state says what the character has made - its cra
   assert.deepEqual([[...book.state.made.crafts].sort(), [...book.state.made.works], [...book.state.made.brews]],
     [['longsword:adamantium', 'longsword:ebony'], ['cut:stone'], ['healing']], 'every craft by its recipe, the cut (never the iron smelt - it pays no first), the brew by its potion');
   assert.equal(brewFirstOwed(book.state.made, POTIONS.find((p) => p.id === 'healing')), false);
-  assert.equal(firstStanding(book.state.made, 'provisioning').spent, 1, 'the brew counts on Provisioning');
+  assert.equal(firstStanding(book.state.made, 'alchemy').spent, 1, 'the brew counts on Alchemy');
+  assert.equal(firstStanding(book.state.made, 'provisioning').spent, 0, 'and never on Provisioning');
   assert.equal(firstStanding(book.state.made, 'building').spent, 1, 'the cut on Building');
   assert.deepEqual(firstStanding(book.state.made, 'smithing'), { all: firstMakesOf('smithing').length, spent: 1, share: 500, closed: false });   // PIN MOVED (AUDIT HORIZONTAL A2): the standing says whether its craft is closed
 });
@@ -103,7 +105,8 @@ test('CRAFT-HALL the law alone: a made set unknown says nothing (null), never "a
   const made = { crafts: new Set(['dagger:iron', 'stew:north']), works: new Set(['cut:stone', 'ingot:iron']), brews: new Set(['healing']) };
   assert.deepEqual([...firstMakesSpent(made, 'smithing')], ['dagger@1']);
   assert.deepEqual([...firstMakesSpent(made, 'building')], ['cut:stone']);
-  assert.deepEqual([...firstMakesSpent(made, 'provisioning')].sort(), ['healing', 'stew@1']);
+  assert.deepEqual([...firstMakesSpent(made, 'provisioning')], ['stew@1']);
+  assert.deepEqual([...firstMakesSpent(made, 'alchemy')], ['healing']);
   assert.equal(firstOwed(made, 'dagger@1', 'building'), null, 'Smithing\'s key on Building\'s track is none of it');
   for (const tr of CRAFT_TRACKS) for (const k of firstMakesOf(tr)) assert.ok(RECIPES.some((r) => firstCraftKey(r) === k) || MASON_RECIPES.some((w) => w.id === k) || POTIONS.some((p) => p.id === k), `${tr} ${k}`);
 });
@@ -123,7 +126,11 @@ test('CRAFT-HALL what raises a track is reckoned by the laws the service credits
   assert.equal(rows('outfitting').get('Curing, weaving and spinning'), 'No XP');
   assert.equal(rows('provisioning').get('Cooking a dish'), `${cookXp(rank)} XP, ${cookXp(rank, { clean: true })} with every pan on time`);
   const best = POTIONS.filter((p) => rank >= p.rank).sort((a, b) => b.tier - a.tier)[0];
-  assert.equal(rows('provisioning').get('Brewing a potion'), `${brewXp(best, rank)} XP at grade ${best.tier}`);
+  assert.equal(rows('alchemy').get('Brewing a potion'), `${brewXp(best, rank)} XP at grade ${best.tier}`);
+  assert.equal(rows('provisioning').has('Brewing a potion'), false, 'a brew is Alchemy\'s');
+  assert.equal(rows('provisioning').get('Your first of each dish'), `+${FIRST_MAKE_SHARE.provisioning.toLocaleString('en')} XP, once each`);
+  assert.equal(rows('alchemy').get('Your first of each potion'), `+${alchemyDiscoveryXp(rank)} XP at your rank, once each`, 'a discovery: half the step to the next rank');
+  assert.equal(rows('alchemy').get('Guild writ for potions'), 'Twice its pay');
   assert.equal(rows('enchanting').get('Disenchanting a crafted piece'), `${DISENCHANT_XP} XP per Essence per grade (${DISENCHANT_XP * top} at grade ${top})`);
   for (let pay = 0; pay < 400; pay += 7) assert.equal(writXp(pay), craftWritXp(pay), 'one writ law - the row says it once');
   assert.equal(rows('herbalism').get('Court writ for herbs'), 'Twice its pay');
@@ -160,7 +167,7 @@ test('CRAFT-HALL the owed first-makes a rank opens: still owed and makeable, the
   assert.deepEqual(owedOpenFirsts(null, 'smithing', 70), []);
   assert.deepEqual(Object.fromEntries(Object.entries(STATION_TRACKS)), {
     forge: 'smithing', anvil: 'smithing', 'temper-anvil': 'smithing', jeweller: 'smithing', workbench: 'building', mason: 'building',
-    loom: 'outfitting', 'temper-loom': 'outfitting', fire: 'provisioning', alchemy: 'provisioning', enchant: 'enchanting',
+    loom: 'outfitting', 'temper-loom': 'outfitting', fire: 'provisioning', alchemy: 'alchemy', enchant: 'enchanting',
   });
   assert.deepEqual([...CRAFT_TRACKS], PROFESSIONS.filter((p) => p.kind === 'crafting').map((p) => p.id));
   assert.equal(firstsLine({ all: 221, spent: 12, share: 500 }), 'First-time bonuses: 12 of 221 made (+500 XP each)');
@@ -226,7 +233,7 @@ test('CRAFT-HALL the rails: the Crafting page beside the Professions page on the
   assert.match(menu, /const profKit = \{ el, divider: pxDivider, meter: pxMeter, go: profGo, keyName: /);
 });
 
-test('CRAFT-HALL the Crafting page: the five crafts\' headers - each its rank, its bar from the rank\'s floor, its XP and what is left, its first-time bonuses made - pressed to open the Professions page on it; the crafter\'s rule; where no station stands here, where they are and the bound key; the stations tiled, the one here drawn with its own header; a door to the Stores (mutants: a header gone; the press\'s track; the key unread)', async (t) => {
+test('CRAFT-HALL the Crafting page: the six crafts\' headers - each its rank, its bar from the rank\'s floor, its XP and what is left, its first-time bonuses made - pressed to open the Professions page on it; the crafter\'s rule; where no station stands here, where they are and the bound key; the stations tiled, the one here drawn with its own header; a door to the Stores (mutants: a header gone; the press\'s track; the key unread)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   resetProfPages();
   setPref('gentleActs', false);
@@ -245,7 +252,8 @@ test('CRAFT-HALL the Crafting page: the five crafts\' headers - each its rank, i
     assert.equal(heads[0].querySelector('.prof-rank').textContent, 'Apprentice 34');
     assert.equal(heads[0].querySelector('.prof-track-xp').textContent, `${(xpForRank(34) + 100).toLocaleString('en')} / ${xpForRank(35).toLocaleString('en')} XP · ${(xpForRank(35) - xpForRank(34) - 100).toLocaleString('en')} XP to rank 35`);
     assert.equal(heads[0].querySelector('.prof-track-firsts').textContent, `First-time bonuses: 0 of ${firstMakesOf('smithing').length} made (+500 XP each)`);
-    assert.equal(heads[4].querySelector('.prof-track-firsts').textContent, 'No first-time bonuses', 'Enchanting has none');
+    assert.equal(heads[4].querySelector('.prof-track-firsts').textContent, `First-time bonuses: 0 of ${firstMakesOf('alchemy').length} made (+1 XP each)`, 'Alchemy\'s a discovery at rank 0');
+    assert.equal(heads[5].querySelector('.prof-track-firsts').textContent, 'No first-time bonuses', 'Enchanting has none');
     assert.deepEqual(meters[0], [100, xpForRank(35) - xpForRank(34)]);
     heads[2].onclick();
     assert.deepEqual(went, ['professions']);
@@ -255,7 +263,7 @@ test('CRAFT-HALL the Crafting page: the five crafts\' headers - each its rank, i
     root = el('div');
     drawCraftingPage(root, () => {}, pageKit);
     assert.match(root.textContent, /Press P there to open this page on it\./);
-    assert.match(root.textContent, /Only 2 crafts can rise past Journeyman/);
+    assert.match(root.textContent, /Only 3 crafts can rise past Journeyman/);
     assert.ok(root.querySelector('.prof-stations'), 'the stations tiled');
     [...root.querySelector('.prof-doors').querySelectorAll('button')].find((b) => b.textContent === 'Your Stores').onclick();
     assert.deepEqual(went, ['professions', 'stores']);
@@ -411,7 +419,7 @@ test('CRAFT-HALL AUDIT HORIZONTAL A2: a craft that takes no more XP - held by th
   resetProfPages();
   setPref('gentleActs', false);
   const { track, give, book } = await standBook();
-  track('building', xpForRank(60)); track('provisioning', xpForRank(60)); track('smithing', xpForRank(51) - 1);
+  track('building', xpForRank(60)); track('provisioning', xpForRank(60)); track('alchemy', ALCHEMY_RANK_XP[60]); track('smithing', xpForRank(51) - 1);
   give('ingot:iron', 'own', 6); give('metal:tin', 'own', 6);
   await book.refresh();
   const made = madeOf(book), dagger = recipeById('dagger:iron');
@@ -447,7 +455,7 @@ test('CRAFT-HALL AUDIT HORIZONTAL A2: a craft that takes no more XP - held by th
   assert.deepEqual([r.ok, r.data.xp, r.data.first, r.data.firstPaid], [true, 0, true, true]);
   const none = { crafts: new Set(), works: new Set(), brews: new Set() };
   assert.deepEqual(madeShown(none, [{ profession: 'smithing', xp: xpForRank(100) }]).closed, ['smithing'], 'Master: closed');
-  assert.deepEqual(madeShown(none, [{ profession: 'building', xp: xpForRank(60) }, { profession: 'provisioning', xp: xpForRank(60) }, { profession: 'smithing', xp: xpForRank(10) }]).closed, [], 'a third craft at 10 still climbs to 50');
+  assert.deepEqual(madeShown(none, [{ profession: 'building', xp: xpForRank(60) }, { profession: 'provisioning', xp: xpForRank(60) }, { profession: 'alchemy', xp: ALCHEMY_RANK_XP[60] }, { profession: 'smithing', xp: xpForRank(10) }]).closed, [], 'a fourth craft at 10 still climbs to 50');
   assert.deepEqual(madeShown(none, [{ profession: 'smithing', xp: xpForRank(100) - 1 }]).closed, [], 'one XP short of Master');
   assert.equal(madeShown(null, []), null);
 });

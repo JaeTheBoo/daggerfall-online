@@ -1,12 +1,9 @@
 // @ts-check
-// Alchemy's rank curve. Every other track climbs 10 x rank²; Alchemy climbs the way Old School RuneScape's skills
-// level, each rank about a tenth dearer than the last, so the first ranks come in a few potions and the last ones take
-// most of the time. The table is written out rather than computed: a browser and the account service must agree on
-// every rank, and Math.pow with a fractional exponent need not round alike on every engine. A leaf: no imports.
-
 /**
- * The XP an Alchemy track holds at each rank, 0 to 100. Rank r is OSRS's XP for level r + 1, scaled so Master is
- * 100,000, rounded, and never less than r, so each rank still needs more than the last. Rank 93 holds half of Master's.
+ * The XP an Alchemy track holds at each rank, 0 to 100: Old School RuneScape's for level r + 1, scaled so Master is
+ * 100,000, rounded, and never less than r. Each rank is about a tenth dearer than the last, so the first come in a few
+ * potions; rank 93 holds half of Master's. Every other track climbs 10 x rank². Written out, not computed: a browser and
+ * the service must agree on every rank, and Math.pow need not round alike on every engine. A leaf: no imports.
  * @type {readonly number[]}
  */
 export const ALCHEMY_RANK_XP = Object.freeze([

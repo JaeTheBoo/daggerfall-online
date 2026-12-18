@@ -33,8 +33,8 @@
   {
     "name": "CRAFT-HOWTO-cooking-undrawn",
     "file": "src/ui/professions/profPages.js",
-    "old": "    pane.append(el('p', 'px-note', CRAFT_HOW.provisioning()));   // FB1018D CRAFT-HOWTO: and its cooking\n",
-    "new": "",
+    "old": "  } else if (Object.hasOwn(CRAFT_HOW, _sel)) {",
+    "new": "  } else if (Object.hasOwn(CRAFT_HOW, _sel) && _sel !== 'provisioning') {",
     "tests": [
       "test/ui/professions/fb1018d_crafthowto.test.js"
     ],

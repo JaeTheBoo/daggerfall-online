@@ -8,6 +8,7 @@
 // migration applied (test/accountDb.mjs). bible/06-Systems/Professions-Arc.md 3.3, 4.3, 4.5, 9.3, 37.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 
 import { standService, T0 } from '../accountDb.mjs';
 import { xpForRank } from '../../src/net/professionLaw.js';
@@ -91,18 +92,18 @@ test('PROF12 service: a Healing brewed at rank 0 - DFU\'s own recipe law on the 
   const ask = { character: mac.character, potion: 'healing', keys: HEALING, rid: rid() };
   const r = await steered(0x00, () => s.call('/v1/prof/brew', ask, mac.secret));
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.deepEqual([r.body.potion, r.body.count, r.body.potent, r.body.unbruised, r.body.steps, r.body.first, r.body.xp], ['healing', 2, 0, 0, 0, true, 20 + 3171], 'Novice: two potions (PIN MOVED: CRAFT-PAYS, one), the lowest roll never Potent');   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp, brewFirstXp, workFirstXp), no longer a flat 500 - Healing's, Provisioning's 3,171
-  assert.equal(brewFirstXp(potionById('healing')), 3171);
-  assert.deepEqual([r.body.track.profession, r.body.track.xp, s.xpOf(mac, 'provisioning')], ['provisioning', 3191, 3191]);   // PIN MOVED (CRAFT3): a brew raises Provisioning, Alchemy's craft - the track answered and the row credited are its
+  assert.deepEqual([r.body.potion, r.body.count, r.body.potent, r.body.unbruised, r.body.steps, r.body.first, r.body.xp], ['healing', 2, 0, 0, 0, true, 20 + 1], 'Novice: two potions (PIN MOVED: CRAFT-PAYS, one), the lowest roll never Potent');   // the first's XP a discovery: half of rank 0's step to rank 1
+  assert.equal(brewFirstXp(potionById('healing'), 0), 1);
+  assert.deepEqual([r.body.track.profession, r.body.track.xp, s.xpOf(mac, 'alchemy')], ['alchemy', 21, 21]);   // a brew raises Alchemy - the track answered and the row credited are its
   assert.deepEqual(r.body.keys, HEALING);
   assert.deepEqual([s.stores(mac, 'p1:16'), s.stores(mac, 'metal:mercury')], [[['own', 2]], [['own', 1]]], 'the bought Red Berries spent first');
   assert.deepEqual(r.body.stores.map((st) => st.material).sort(), [...HEALING].sort());
   s.env.PROFESSIONS_OPEN = 'off';
   const again = await s.call('/v1/prof/brew', ask, mac.secret);
-  assert.deepEqual([again.body.repeat, again.body.xp, again.body.count], [true, 3191, 2], 'asked twice: the row\'s answer - looked for before the switch (AUDIT 28 M2\'s rule)');   // PIN MOVED (FIRST-BUDGET)
+  assert.deepEqual([again.body.repeat, again.body.xp, again.body.count], [true, 21, 2], 'asked twice: the row\'s answer - looked for before the switch (AUDIT 28 M2\'s rule)');   // PIN MOVED (FIRST-BUDGET)
   assert.deepEqual((await s.brew(mac, 'healing', HEALING)).body, { error: 'prof-closed' }, 'a new brew under a shut switch');
   s.env.PROFESSIONS_OPEN = 'on';
-  assert.deepEqual([s.stores(mac, 'metal:mercury'), s.xpOf(mac, 'provisioning')], [[['own', 1]], 3191], 'nothing moved twice');   // PIN MOVED (CRAFT3): Provisioning's row, Alchemy's craft's
+  assert.deepEqual([s.stores(mac, 'metal:mercury'), s.xpOf(mac, 'alchemy')], [[['own', 1]], 21], 'nothing moved twice');   // Alchemy's row
   const shuffled = await s.brew(mac, 'healing', [HEALING[3], HEALING[1], HEALING[0], HEALING[2]]);
   assert.deepEqual([shuffled.status, shuffled.body.first, shuffled.body.xp], [200, false, 20], 'DFU sorts the cauldron: any order; the second no 500');
   assert.deepEqual((await s.brew(mac, 'healing', HEALING)).body, { error: 'stores-short' }, 'the Red Berries\' own one left, the Troll\'s Blood none');
@@ -128,14 +129,14 @@ test('PROF12 service: the alchemist\'s ladder asked (Invisibility at 70, refused
   const mac = await s.seated('Mac');
   const INVIS = ['gem:diamond', 'reagent:ectoplasm', 'reagent:rain-water', 'reagent:nectar'];
   s.cauldron(mac, INVIS);
-  s.setXp(mac, 'provisioning', xpForRank(69));   // PIN MOVED (CRAFT3): the brewer's rank (and choices) on Provisioning, Alchemy's craft's track
+  s.setXp(mac, 'alchemy', ALCHEMY_RANK_XP[69]);   // the brewer's rank (and choices) on Alchemy's own track
   assert.deepEqual((await s.brew(mac, 'invisibility', INVIS)).body, { error: 'prof-rank' });
   assert.deepEqual(s.stores(mac, 'gem:diamond'), [['own', 1]], 'refused before anything moved');
-  s.setXp(mac, 'provisioning', xpForRank(70));   // PIN MOVED (CRAFT3): the brewer's rank (and choices) on Provisioning, Alchemy's craft's track
+  s.setXp(mac, 'alchemy', ALCHEMY_RANK_XP[70]);   // the brewer's rank (and choices) on Alchemy's own track
   const inv = await steered(0xff, () => s.brew(mac, 'invisibility', INVIS));
-  assert.deepEqual([inv.status, inv.body.count, inv.body.potent, inv.body.xp], [200, 2, 0, 120 + brewFirstXp(potionById('invisibility'))], 'tier 6: 120, and two potions past Journeyman');   // PIN MOVED (FIRST-BUDGET)
+  assert.deepEqual([inv.status, inv.body.count, inv.body.potent, inv.body.xp], [200, 2, 0, 120 + brewFirstXp(potionById('invisibility'), 70)], 'tier 6: 120 and rank 70\'s discovery, and two potions past Journeyman');
   const plain = async (spec50 = null, spec100 = null, rank = 50) => {
-    s.setXp(mac, 'provisioning', xpForRank(rank), { spec50, spec100 });   // PIN MOVED (CRAFT3): the brewer's rank (and choices) on Provisioning, Alchemy's craft's track
+    s.setXp(mac, 'alchemy', ALCHEMY_RANK_XP[rank], { spec50, spec100 });   // the brewer's rank (and choices) on Alchemy's own track
     s.cauldron(mac, HEALING);
     return s.brew(mac, 'healing', HEALING);
   };
@@ -151,14 +152,14 @@ test('PROF12 service: the alchemist\'s ladder asked (Invisibility at 70, refused
   assert.equal((await steered(0x32, () => plain(null, null, 100))).body.potent, 25, 'a roll of 19.5 Potent - at +25%');
   assert.equal((await steered(0x00, () => plain(null, 'master-alchemist', 100))).body.potent, 40, 'a Master Alchemist\'s +40%');
   const LEVIT = ['reagent:ectoplasm', 'reagent:pure-water', 'reagent:nectar'];
-  s.setXp(mac, 'provisioning', xpForRank(40));   // PIN MOVED (CRAFT3): the brewer's rank (and choices) on Provisioning, Alchemy's craft's track
+  s.setXp(mac, 'alchemy', ALCHEMY_RANK_XP[40]);   // the brewer's rank (and choices) on Alchemy's own track
   s.cauldron(mac, LEVIT, 'bought');
   const lev = await s.brew(mac, 'levitation', LEVIT);
   assert.deepEqual([lev.status, lev.body.first, lev.body.xp], [200, false, 80], 'the counter\'s goods alone: tier 4\'s 80 and no 500 (AUDIT 32 S1\'s law) - and not called the first (AUDIT PROF-541 B6: as smeltAtForge\'s)');
   assert.equal(s.raw.prepare("SELECT first FROM prof_brews WHERE potion = 'levitation'").get().first, 0, 'nor stored so');
   // AUDIT PROF-541 R2-S1: the counter's goods alone brew ONE, whatever the rank or the Brewer - the Apothecaries' silver is
   // no gold past the Bank; a cauldron with a gathered herb still the rank's
-  s.setXp(mac, 'provisioning', xpForRank(100), { spec50: 'brewer' });   // PIN MOVED (CRAFT3): the brewer's rank (and choices) on Provisioning, Alchemy's craft's track
+  s.setXp(mac, 'alchemy', ALCHEMY_RANK_XP[100], { spec50: 'brewer' });   // the brewer's rank (and choices) on Alchemy's own track
   s.cauldron(mac, LEVIT, 'bought');
   const lev3 = await s.brew(mac, 'levitation', LEVIT);
   assert.deepEqual([lev3.status, lev3.body.count], [200, 1], 'a Master Brewer: one Levitation');
@@ -197,7 +198,7 @@ test('PROF12 service: an herb picked unbruised is counted beside the Stores (a b
   assert.equal(bruised.status, 200, JSON.stringify(bruised.body));
   assert.equal(s.unbruised(mac, 'p2:28'), got, 'a bruised herb is not');
   const FREE = ['p1:8', 'p2:28', 'part:venom', 'reagent:ichor'];
-  s.setXp(mac, 'provisioning', xpForRank(75));   // PIN MOVED (CRAFT3): the brewer's rank (and choices) on Provisioning, Alchemy's craft's track
+  s.setXp(mac, 'alchemy', ALCHEMY_RANK_XP[75]);   // the brewer's rank (and choices) on Alchemy's own track
   s.give(mac, 'p2:28', 'bought', 1);
   s.cauldron(mac, ['p1:8', 'part:venom', 'reagent:ichor']);
   const boughtBrew = await steered(0x22, () => s.brew(mac, 'freeAction', FREE));
@@ -223,11 +224,11 @@ test('PROF12 service: the Apothecaries\' counter sells its sixteen into the Stor
   const smelt = (count = 1) => s.call('/v1/prof/smelt', { character: mac.character, recipe: 'transmute:tin', count, rid: rid() }, mac.secret);
   s.give(mac, 'metal:tin', 'own', 4);
   s.give(mac, 'metal:mercury', 'own', 2);
-  s.setXp(mac, 'provisioning', xpForRank(100), { spec100: 'master-alchemist' });   // PIN MOVED (CRAFT3): the brewer's rank (and choices) on Provisioning, Alchemy's craft's track
+  s.setXp(mac, 'alchemy', ALCHEMY_RANK_XP[100], { spec100: 'master-alchemist' });   // the brewer's rank (and choices) on Alchemy's own track
   const no = await smelt();
   assert.deepEqual([no.status, no.body], [403, { error: 'prof-transmuter' }]);
   assert.deepEqual([s.stores(mac, 'metal:tin'), s.stores(mac, 'metal:mercury')], [[['own', 4]], [['own', 2]]], 'nothing spent');
-  s.setXp(mac, 'provisioning', xpForRank(100), { spec100: 'transmuter' });   // PIN MOVED (CRAFT3): the brewer's rank (and choices) on Provisioning, Alchemy's craft's track
+  s.setXp(mac, 'alchemy', ALCHEMY_RANK_XP[100], { spec100: 'transmuter' });   // the brewer's rank (and choices) on Alchemy's own track
   const yes = await smelt();
   assert.equal(yes.status, 200, JSON.stringify(yes.body));
   assert.deepEqual([yes.body.own, yes.body.bought, yes.body.xp, yes.body.track], [1, 0, 0, null]);
@@ -382,7 +383,7 @@ test('AUDIT PROF12 A1 service: the unbruised count never outlives its herbs - a 
 test('AUDIT PROF-541 B1/B3 service: a cauldron whose templates only COLLIDE with a recipe\'s hash is refused (Purification of Jade for its Diamond - bad-brew, nothing spent); a Cure of DFU\'s default magnitude is never Potent at the roll that makes a Purification Potent', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
-  s.setXp(mac, 'provisioning', xpForRank(100));   // PIN MOVED (CRAFT3): the brewer's rank (and choices) on Provisioning, Alchemy's craft's track
+  s.setXp(mac, 'alchemy', ALCHEMY_RANK_XP[100]);   // the brewer's rank (and choices) on Alchemy's own track
   const JADE = ['gem:jade', 'p1:9', 'p1:17', 'p2:27', 'reagent:werewolf-blood', 'reagent:rain-water', 'reagent:elixir-vitae', 'reagent:nectar'];
   const PURE = ['gem:diamond', 'p2:31', 'reagent:ectoplasm', 'reagent:mummy-wrappings', 'part:tooth', 'reagent:rain-water', 'reagent:elixir-vitae', 'reagent:nectar'];
   assert.equal(potionKeyFromCauldron(JADE.map(keyTemplate)), potionKeyFromCauldron(PURE.map(keyTemplate)), 'DFU\'s hash: the same key');

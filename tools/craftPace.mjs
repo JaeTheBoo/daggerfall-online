@@ -2,14 +2,14 @@
 // FIRST-BUDGET (2026-10-25, SaberGGaming's report: "Provisioning is slow"; bible/06-Systems/Professions-Arc.md 52): THE
 // CRAFTS A TRACK TAKES TO JOURNEYMAN AND TO MASTER, MEASURED. Each crafting track is walked from no XP: every act the best
 // the rank opens - an unmade first-make where one is open (its own XP and its first's), else the best repeat - each a
-// unit (a cut, a mix, a dish, a brew, a piece); the clean act wherever the act has one (a clean pan, a clean chisel - a
+// unit (a cut, a mix, a dish, a piece); the clean act wherever the act has one (a clean pan, a clean chisel - a
 // player levelling plays it well); a cloth pattern's first paid as own (CLOTH-GEMS: the loom's Linen and Wool his own -
 // the weave and the spin are the loom's works, not counted, and pay no first); no Firmament, no seat, no crafter's limit;
 // a Sculptor's carvings only at 100. `first` what a first-make pays: the law's own share (recipeLaw firstCraftXp asked as
-// own, workFirstXp, brewFirstXp), a flat figure every track (500, the law before FIRST-BUDGET), or a figure a track.
+// own, workFirstXp), a flat figure every track (500, the law before FIRST-BUDGET), or a figure a track.
 // FIRST-BUDGET RETUNED (the owner, asked: "Match Smithing's pace"): firstShares DERIVES the law's shares - each track's
 // the least, never under the floor's 500, at which this walk reaches Master in the crafts Smithing takes at its 500;
-// recipeLaw.js FIRST_MAKE_SHARE pins them and test/net/firstbudget_law.test.js holds the two equal.
+// recipeLaw.js FIRST_MAKE_SHARE pins them, Provisioning's held, and test/net/firstbudget_law.test.js holds the rest equal.
 //
 //   node tools/craftPace.mjs           the law's
 //   node tools/craftPace.mjs 500       a flat first of 500 (as it stood)
@@ -20,7 +20,6 @@ import {
   firstCraftPays,
   firstCraftXp,
   workFirstXp,
-  brewFirstXp,
   craftXp,
   cookXp,
   masonXp,
@@ -34,7 +33,6 @@ import {
   JOURNEYMAN_RANK,
   PROF_RANK_MAX,
 } from '../src/net/professionLaw.js';
-import { POTIONS, brewXp, brewFirstPays } from '../src/net/alchemyLaw.js';
 import { isMain } from './lib/isMain.mjs';
 
 /** What a first-make pays in the walk on `track`: the law's (`flat` null), one figure every track (a number), or a figure
@@ -70,16 +68,7 @@ function actsOf(flat) {
       xp: (rank) => masonXp(1, rank, { clean: true }),
     });
   }
-  for (const p of POTIONS) {
-    add(trackOf('alchemy'), {
-      key: `brew:${p.id}`,
-      rank: p.rank,
-      spec: null,
-      first: firstOf(flat, trackOf('alchemy'), brewFirstXp(p), brewFirstPays(p)),
-      xp: (rank) => brewXp(p, rank),
-    });
-  }
-  return acts;
+  return acts; // Alchemy is walked by its own curve, not here: its firsts are discoveries, not a share
 }
 
 /**
