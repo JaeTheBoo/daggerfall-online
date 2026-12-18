@@ -1,26 +1,32 @@
 # Professions
 
-Online play has ten life skills: five that gather (Mining, Logging, Herbalism, Hunting, Fishing) and five that craft
-(Smithing, Building, Outfitting, Provisioning, Enchanting). The player gathers at nodes in the world with Foraging's
+Online play has eleven life skills: five that gather (Mining, Logging, Herbalism, Hunting, Fishing) and six that craft
+(Smithing, Building, Outfitting, Provisioning, Alchemy, Enchanting). The player gathers at nodes in the world with Foraging's
 tools, refines and crafts at stations in town shops, homes and guild halls, and trades on the Notice Board's market in
 Marks, the server's own currency (shown to the player as silver). Offline play has none of it.
 
 ## How it works
 
-**Tracks and ranks.** Each track runs rank 0 to 100 on 10 x rank squared XP (Novice 0, Apprentice 25, Journeyman 50,
-Expert 75, Master 100). Seven material tiers open at ranks 0, 10, 25, 40, 55, 70 and 90. A harvest gives 15 XP a tier,
-half again for a clean act, a quarter for a node more than two tiers below the rank's top. Most crafts give 20 XP a tier
-on the same quarter rule; the first make of each pattern at each tier pays the track's own first-make share
-(`FIRST_MAKE_SHARE`). A character may take at most two crafts above Journeyman. There is no daily cap on gathering;
-each node is worked once a character a UTC day.
+**Tracks and ranks.** Each track runs rank 0 to 100 (Novice 0, Apprentice 25, Journeyman 50, Expert 75, Master 100).
+Every track but Alchemy climbs 10 x rank squared XP. Alchemy climbs its own table, shaped like Old School RuneScape's
+levels: the first ranks come in a few potions, and Master holds 100,000 XP (`src/net/alchemyRanks.js`). Seven material
+tiers open at ranks 0, 10, 25, 40, 55, 70 and 90. A character may take at most three crafts above Journeyman, each rank
+read on its own track's curve. There is no daily cap on gathering; each node is worked once a character a UTC day.
 
-**Disciplines.** The five crafts hold eight disciplines: Smithing (smithing, jewelcrafting), Building (carpentry,
-masonry), Outfitting, Provisioning (alchemy, cooking) and Enchanting. A recipe raises its craft's track.
+**XP.** A harvest gives 15 XP a tier, half again for a clean act, a quarter for a node more than two tiers below the
+rank's top. Most crafts give 20 XP a tier on the same quarter rule. The first make of each pattern at each tier pays the
+track's own first-make share (`FIRST_MAKE_SHARE`, `src/net/recipeLaw.js`). Alchemy has no share: its first brew of
+each potion is a discovery, half the XP from the brewer's rank to the next.
 
-**Specialisations.** At rank 50 and rank 100 a track takes one choice (a merged craft offers its disciplines' four).
+**Disciplines.** The six crafts hold eight disciplines: Smithing (smithing, jewelcrafting), Building (carpentry,
+masonry), Outfitting, Provisioning (cooking), Alchemy and Enchanting. A recipe raises its craft's track. Every character
+starts Alchemy at 0: no Provisioning XP counts toward it.
+
+**Specialisations.** At rank 50 and rank 100 a track takes one choice (a merged craft offers its disciplines' four, and
+Alchemy three at 100).
 A new choice is free and immediate for a day after it is made; after that a change costs 1,000 Marks, takes effect at
-once and locks the track's next paid change for seven days. Two choices (Couturier, Saddler) are shown but not yet
-choosable.
+once and locks the track's next paid change for seven days. Three choices (Couturier, Saddler, Frugal) are shown but not
+yet choosable.
 
 **Nodes.** Which nodes stand on a map pixel today is a hash of the pixel and the UTC day, so every client sees the same
 herb patches, veins, boulders, trees, fishing schools and bodies, unless a character's home rolled them (below). The
@@ -191,7 +197,7 @@ The Settlements tab). The board also opens the Work tab and the Market.
 **Writs.** Court writs ask a region's materials from the Stores and pay Marks (units x value x 1.2), XP and Renown,
 three an account a day. A region's writs ask what its land holds, as the game server's judge reads it off the map
 (`server-account/src/judgedLand.js`). Crafting writs ask potions, dishes or Repair Kits the character made, from the guild that
-would want them, three an account a day. Guild writs and commissions move Marks a guild or player already holds,
+would want them, three an account a day. A potion's writ raises Alchemy, a dish's Provisioning and a kit's Smithing. Guild writs and commissions move Marks a guild or player already holds,
 standing seven days.
 
 **The Market.** A listing is a Stores material or a crafted piece, in Marks (or a realm character's gold, walled off
@@ -254,6 +260,7 @@ This is a departure.
 
 - `src/net/professionLaw.js` - tracks, ranks, tiers, specialisations, materials, works, Court writs
 - `src/net/recipeLaw.js` - every recipe, quality, craft XP, first makes, station acts
+- `src/net/alchemyRanks.js` - Alchemy's rank table and what a discovery pays
 - `src/net/nodeLaw.js`, `src/net/regionalNodes.js`, `src/net/provinceNodes.js` - nodes, yields, and the witnesses' law for halls and towns
   other systems share, the regions' rare materials, province richness
 - `src/net/chainLaw.js`, `src/net/temperLaw.js`, `src/net/masterLaw.js` - the chain, temper and reforge, a Master's work
@@ -282,7 +289,9 @@ This is a departure.
 - `test/net/stationlaw.test.js`, `test/server/charhome_stations.test.js`, `test/server/pr7b_stations_service.test.js`,
   `test/scenes/stationfees.test.js` - the fee law, the home's fee, the service's voucher, the page
 - `test/net/prof1_service.test.js` .. `test/net/prof12_service.test.js` - each profession's law and service
-- `test/net/craft1_chain.test.js` .. `test/net/craft5_consumables.test.js` - the chain, patterns, five crafts, temper,
+- `test/net/alchemy_split.test.js`, `test/net/alchemy_ranks.test.js` - Alchemy as its own craft, its curve, the
+  migrations that split it from Provisioning
+- `test/net/craft1_chain.test.js` .. `test/net/craft5_consumables.test.js` - the chain, patterns, the crafts, temper,
   consumables
 - `test/net/masterart_law.test.js`, `test/net/perktrial.test.js`, `test/net/craftwrits_law.test.js`,
   `test/net/prof2b_motherlode.test.js`, `test/net/marks1.test.js`, `test/net/notice1.test.js`
@@ -299,4 +308,5 @@ This is a departure.
 ## Open
 
 - Couturier (two-colour dyes) and Saddler (a wagon upgrade) wait for their systems and cannot be chosen.
+- Frugal (a chance to keep each ingredient) waits for potion mixing and cannot be chosen.
 - A fee paid for a work that never reaches the service, and is never asked again, stays paid.
