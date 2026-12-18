@@ -105,6 +105,20 @@ test('GEAR-ROLL: every family takes the same roll for the same gear; the fists, 
   assert.equal(weaponGearRoll(player(100, 0), daedric(WEAPONS.Longsword), ON), null, 'no gear, no roll');
 });
 
+test('GEAR-ROLL: a game server\'s record rolls its gear with no page address - the server rolls each seat\'s blows on it', () => {
+  assert.equal(globalThis.location, undefined, 'no page here, as on the game server');
+  const sword = daedric(WEAPONS.Longsword);
+  // the server restores a record as a peer that is served (game-server/src/character.js)
+  const record = (gear) => ({ ...player(100, gear), peer: true, servedPlayer: true });
+  assert.deepEqual(weaponGearRoll(record(600), sword), [60, 120], 'the served record counts as online and as mine');
+  assert.equal(weaponGearRoll(player(100, 600), sword), null, 'a sheet off any page that is no served record: none');
+  assert.equal(weaponGearRoll(record(600), sword, { online: false }), null, 'offline when the caller says so');
+  assert.equal(weaponGearAdd(record(600), sword, foe, () => 0), 60, 'its add is its own roll, not a duel stand-in\'s');
+  assert.equal(weaponGearAdd({ ...player(100, 600), peer: true, duelGearAdd: 7 }, sword, foe, () => 0), 7, 'a stand-in keeps its sheet\'s');
+  const at = (sheet) => pcaaoWeaponAttackDamage(sheet, foe, 0, 0, sword, () => 0, M);
+  assert.equal(at(record(600)) - at(record(0)), 60, 'the low roll of 600 points, through the real core');
+});
+
 test('GEAR-ROLL: a blow between players carries the same roll - the sheet\'s `gr`, its percent `wp` the climb alone', () => online(() => {
   const sword = daedric(WEAPONS.Longsword);
   const a = duelAttackerOf(player(200, 600), sword);
