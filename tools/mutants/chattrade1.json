@@ -99,19 +99,19 @@
     ]
   },
   {
-    "name": "CT-picker-row-not-toggled",
+    "name": "CT-tab-listens-backwards",
     "file": "src/ui/chatPanel.js",
-    "old": "channels.set?.(c.id, !c.joined);",
-    "new": "channels.set?.(c.id, c.joined);",
+    "old": "      if (!!channels.joined(id) !== shows) channels.listen(id, shows);",
+    "new": "      if (!!channels.joined(id) !== shows) channels.listen(id, !shows);",
     "tests": [
-      "test/ui/chattrade1.test.js"
+      "test/ui/chattabs.test.js"
     ]
   },
   {
     "name": "CT-picker-escape-closes-the-chat",
     "file": "src/ui/chatPanel.js",
-    "old": " if (chanOpen) { setChanOpen(false); return; }",
-    "new": "",
+    "old": "        if (picker.isOpen()) { picker.close(); return; }\n        if (closeTabMenu() || dialog.close()) return;",
+    "new": "        if (closeTabMenu() || dialog.close()) return;",
     "tests": [
       "test/ui/chattrade1.test.js"
     ]
@@ -119,7 +119,7 @@
   {
     "name": "CT-picker-left-open-on-close",
     "file": "src/ui/chatPanel.js",
-    "old": "    setChanOpen(false);   // CHAT-TRADE: and the channel list\n",
+    "old": "    picker.close();   // and the channel list, a tab's menu and its options\n",
     "new": "",
     "tests": [
       "test/ui/chattrade1.test.js"
@@ -128,26 +128,26 @@
   {
     "name": "CT-picker-not-wired",
     "file": "src/scenes/world.js",
-    "old": ", set: (id, on) => optSet(id, on) },",
-    "new": ", set: () => {} },",
+    "old": "      channels: chatTalk,\n",
+    "new": "      channels: null,\n",
     "tests": [
       "test/ui/chattrade1.test.js"
     ]
   },
   {
     "name": "CT-picker-mark-wrong",
-    "file": "src/ui/chatPanel.js",
-    "old": "c.joined ? '\\u2713' : ''",
-    "new": "c.joined ? '' : '\\u2713'",
+    "file": "src/ui/chatTalkPicker.js",
+    "old": "row.setAttribute('aria-pressed', channel.id === current ? 'true' : 'false');",
+    "new": "row.setAttribute('aria-pressed', channel.id === current ? 'false' : 'true');",
     "tests": [
       "test/ui/chattrade1.test.js"
     ]
   },
   {
     "name": "CT-A2-picker-claims-a-menu",
-    "file": "src/ui/chatPanel.js",
-    "old": "chanMenu.setAttribute('role', 'group');",
-    "new": "chanMenu.setAttribute('role', 'menu');",
+    "file": "src/ui/chatTalkPicker.js",
+    "old": "  menu.setAttribute('role', 'group');",
+    "new": "  menu.setAttribute('role', 'menu');",
     "tests": [
       "test/ui/chattrade1.test.js"
     ]

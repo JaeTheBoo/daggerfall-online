@@ -24,14 +24,16 @@ import { lawfulBirth, FIGHTER_SKILLS } from './lib/lawfulBirth.mjs';
 import { snapshotPlayer } from '../src/systems/save/save.js';
 import { createLevelSource } from '../game-server/src/levels.js';
 import { WireChar } from './lib/playWire.mjs';
-import { PERSONAS, planPeople, nextGoal, seededRand, botSeed, cheatOrder } from './lib/playPersonas.mjs';
+import { PERSONAS, CHEATS, planPeople, nextGoal, seededRand, botSeed, cheatOrder } from './lib/playPersonas.mjs';
 import { GOALS as TRADE_GOALS, CHEAT_PLAYS as TRADE_CHEATS, PLACES } from './lib/playGoals.mjs';
 import { ROAD_GOALS, ROAD_CHEATS, travel, GUILD_SKILLS, pixelOfRoom } from './lib/playRoads.mjs';
 import { judgeRun, reportLines } from './lib/playJudge.mjs';
+import { GATHER_GOALS, GATHER_CHEATS, groundReaderOf } from './lib/playGather.mjs';
+import { SPAWNS_MODES } from '../server-account/src/harvestSpawns.js';
 
 /** Every goal and every cheat's play the fleet has, by name. */
-const GOALS = { ...TRADE_GOALS, ...ROAD_GOALS };
-const CHEAT_PLAYS = { ...TRADE_CHEATS, ...ROAD_CHEATS };
+const GOALS = { ...TRADE_GOALS, ...ROAD_GOALS, ...GATHER_GOALS };
+const CHEAT_PLAYS = { ...TRADE_CHEATS, ...ROAD_CHEATS, ...GATHER_CHEATS };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
@@ -61,6 +63,8 @@ export const PLAY_KNOBS = Object.freeze({
   keep: [0, '1 keeps a local stack\'s state folder'],
   procs: [1, 'processes the bots are shared over, each under a core; one run file and one report'],
   slice: ['', 'k/N: this process plays the k-th of N shares (set by --procs, not by hand)'],
+  only: ['', 'the cheats a cheater tries, their ids comma-separated (none: every one)'],
+  spawns: ['', `GATHER_SPAWNS: a local stack's (${SPAWNS_MODES.join(', ')}; none: the beta's strict on), or the servers' on a remote run`],
 });
 
 const ADDRESS = Object.freeze({ accounts: /^https:\/\/[^/?#]+$/, relay: /^wss:\/\/[^/?#]+$/, gs: /^wss:\/\/[^/?#]+$/ });
@@ -85,6 +89,8 @@ export function parsePlayArgs(argv) {
     out[m[1]] = v;
   }
   if (out.judge) return out;
+  out.onlyCheats = out.only ? String(out.only).split(',') : null;
+  for (const id of out.onlyCheats ?? []) if (!CHEATS.some((cheat) => cheat.id === id)) throw new Error(`no cheat ${id}`);
   if (!Number.isSafeInteger(out.procs) || out.procs < 1 || out.procs > 32) throw new Error('--procs is a whole number, 1 to 32');
   if (out.slice) {
     const m = /^(\d+)\/(\d+)$/.exec(out.slice);
@@ -104,6 +110,7 @@ export function parsePlayArgs(argv) {
   if (!(out.minutes > 0 && out.rate > 0 && out.pace > 0 && out.delve > 0)) throw new Error('--minutes, --rate, --pace and --delve are above 0');
   out.personaList = out.personas ? String(out.personas).split(',') : Object.keys(PERSONAS);
   for (const p of out.personaList) if (!(p in PERSONAS)) throw new Error(`no persona ${p}: ${Object.keys(PERSONAS).join(', ')}`);
+  if (out.spawns && !SPAWNS_MODES.includes(out.spawns)) throw new Error(`--spawns is ${SPAWNS_MODES.join(', ')}, not ${out.spawns}`);
   return out;
 }
 
@@ -145,6 +152,8 @@ async function life(person, run) {
       said.add(what);
     },
     levelOf: run.levelOf,
+    groundOf: run.groundOf,
+    spawnsMode: run.o.spawns,
     statsOf,
     owe: (/** @type {string} */ what, /** @type {any} */ v) => owed.push({ what, ...v }),
     travel: (/** @type {string} */ room) => travel(ctx, room),
@@ -187,7 +196,7 @@ async function life(person, run) {
     try {
       const done = [];
       const closed = closedGoals(persona);
-      const cheats = person.cheater ? cheatOrder(rand) : [];
+      const cheats = person.cheater ? cheatOrder(rand).filter((cheat) => !run.o.onlyCheats || run.o.onlyCheats.includes(cheat.id)) : [];
       while (!run.stopping && Date.now() < run.endsAt) {
         if (cheats.length && (done.length % 2 === 1 || !persona)) {
           const c = cheats.shift();
@@ -238,6 +247,12 @@ async function playPeople(o, people, { arena2, targets, build, journal, say }) {
     RelayWS: localWebSocket({ port: 0, tally, allowed: `${targets.relay}/room/` }),
     bots: new Map(),
     offers: new Map(),
+    // a pixel's ground as the judge reads it, read off the game's files once, the first time a gatherer asks
+    groundOf: (() => {
+      /** @type {Promise<any> | null} */
+      let reader = null;
+      return () => (reader ??= groundReaderOf(arena2));
+    })(),
     levelOf: (() => {
       const source = createLevelSource(arena2);
       const levels = new Map();
@@ -285,7 +300,7 @@ async function playPeople(o, people, { arena2, targets, build, journal, say }) {
  */
 async function shareOut(o, { out, build, targets, say }) {
   const base = out.replace(/\.jsonl$/, '');
-  const knobs = ['minutes', 'seed', 'cheats', 'personas', 'pace', 'delve', 'bots'].flatMap((k) => (o[k] === '' ? [] : [`--${k}`, String(o[k])]));
+  const knobs = ['minutes', 'seed', 'cheats', 'personas', 'pace', 'delve', 'bots', 'spawns', 'only'].flatMap((k) => (o[k] === '' ? [] : [`--${k}`, String(o[k])]));
   const parts = Array.from({ length: o.procs }, (_, k) => `${base}.p${k}.jsonl`);
   const env = { ...process.env, DFO_PLAY_TARGETS: JSON.stringify(targets) };
   await Promise.all(parts.map((part, k) => new Promise((resolve) => {
@@ -330,7 +345,9 @@ async function main(o) {
     state = mkdtempSync(join(tmpdir(), 'dfo-play-'));
     writeFileSync(logFile, '');
     say(`== standing the stack (account service, relay, game server) with the beta's settings in ${state}`);
-    stack = await (await import('./lib/playStack.mjs')).standStack({ state, base: o.port, arena2, build, workers: o.workers, onLine: ([at, side, text]) => appendFileSync(logFile, `${at}\t${side}\t${text}\n`) });
+    const { standStack, BETA_SETTINGS } = await import('./lib/playStack.mjs');
+    o.spawns ||= BETA_SETTINGS.accounts.GATHER_SPAWNS;
+    stack = await standStack({ state, base: o.port, arena2, build, workers: o.workers, spawns: o.spawns, onLine: ([at, side, text]) => appendFileSync(logFile, `${at}\t${side}\t${text}\n`) });
     targets = stack.targets;
     say(`== stood: ${targets.accounts} ${targets.relay} ${targets.gs}; build ${build.slice(0, 12)}`);
   }

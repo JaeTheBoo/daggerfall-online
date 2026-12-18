@@ -506,7 +506,34 @@ test('WW7-10 THE SEA\'S TRADE PAST THE BAY: a port\'s lanes are counted off the 
   assert.equal(host.prosperityOf(12), p(12, 1), 'the lanes moved: counted again');
   lanes = null;
   assert.equal(host.prosperityOf(11), p(11, 0), 'none standing: none');
-  assert.match(hostText('src/scenes/world.js'), /portLanes: \(\) => \(_lanesReady && mapDict \? worldLanes\.all\(\) : null\) \}\);/, 'the world\'s lanes');
+  assert.match(hostText('src/scenes/world.js'), /portLanes: \(\) => \(_lanesReady && mapDict \? worldLanes\.all\(\) : null\), bayLanes: \(\) => \(_lanesReady && mapDict \? worldLanes\.bay\(\) : null\) \}\);/, 'the world\'s lanes, and the Bay\'s for a Bay port');
+});
+
+test('A BAY PORT\'S LANES ARE THE BAY\'S LIST ALONE: its count is read off the Bay\'s lanes and never makes the world\'s, and it is the count the world\'s list gives; a port past the Bay still reads the world\'s (mutants: the Bay\'s list for a port past the Bay; the world\'s list for a Bay port)', () => {
+  const towns = new Map([[11, { name: 'Bayport', px: 300, py: 250, region: 17, type: 0, location: 1 }], [13, { name: 'Westport', px: 320, py: 240, region: 17, type: 0, location: 3 }], [12, { name: 'Farport', px: -50, py: 250, region: 64, type: 0, location: -2 }]]);
+  const end = (px, py) => ({ px, py });
+  const bayLanes = [{ a: end(300, 250), b: end(320, 240) }, { a: end(320, 240), b: end(300, 230) }];
+  const worldLanes = [...bayLanes, { a: end(-50, 250), b: end(150, -100) }, { a: end(300, 250), b: end(-50, 250), cross: true }, { a: end(320, 240), b: end(-50, 250), cross: true }];
+  let worldAsked = 0, bayAsked = 0;
+  const door = { econ: async () => ({ ok: true, data: { towns: [] } }), witness: async () => ({ ok: true, data: {} }), watch: async () => ({ ok: true, data: {} }), me: () => 'acct-me' };
+  const made = (extra) => createTownEconHost({ online: () => true, townOf: (id) => towns.get(id), seatAt: () => null, seats: () => [], raidedAt: () => false, nowMs: () => 1_800_000_000_000,
+    locAt: () => null, portLanes: () => (worldAsked++, worldLanes), door, storage: null, ...extra });
+  const split = made({ bayLanes: () => (bayAsked++, bayLanes) });
+  const whole = made({});
+  for (const id of [11, 13]) {
+    worldAsked = 0;
+    assert.equal(split.prosperityOf(id), whole.prosperityOf(id), `${towns.get(id).name}: the same as the world's list`);
+    worldAsked = 0;
+    split.prosperityOf(id);
+    assert.equal(worldAsked, 0, `${towns.get(id).name}: the world's lanes never asked`);
+  }
+  assert.ok(bayAsked > 0, 'the Bay\'s lanes asked');
+  const day = townDayOf(1_800_000_000_000);
+  assert.equal(split.prosperityOf(11), townProsperity({ key: townKeyOf(300, 250), type: 0, day, lanes: 1 }));
+  assert.equal(split.prosperityOf(13), townProsperity({ key: townKeyOf(320, 240), type: 0, day, lanes: 2 }));
+  worldAsked = 0;
+  assert.equal(split.prosperityOf(12), townProsperity({ key: townKeyOf(-50, 250), type: 0, day, lanes: 3 }), 'past the Bay: its lane and both crossings');
+  assert.ok(worldAsked > 0, 'past the Bay: the world\'s lanes asked');
 });
 
 // ─── 8. ON THE FREEWARE'S WORLD ──────────────────────────────────

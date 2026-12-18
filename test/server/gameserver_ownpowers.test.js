@@ -23,6 +23,7 @@ import { equipItem } from '../../src/systems/equip.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { calculateAttackDamage } from '../../src/combat/formulas.js';
+import { weaponGearRoll } from '../../src/systems/weaponMastery.js';
 import { playerArrowDamage } from '../../src/combat/arrowFlight.js';
 import { computeEnchantmentMods, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { computeEntityMods } from '../../src/systems/entityMods.js';
@@ -166,6 +167,19 @@ test('own powers: a record\'s blows and arrows are its client\'s - its weapon\'s
   const shot = blows(f, archer, bow, true, { arrow: true });
   assert.deepEqual(blows(f, record, weaponOf(record), false, { arrow: true }), shot, 'the server\'s arrows are the client\'s');
   assert.ok(sum(blows(f, standIn(record), weaponOf(record), false, { arrow: true })) < sum(shot), 'and more than a stand-in\'s');
+});
+
+test('own powers: a record\'s gear on its weapon skill rolls into its served blows as into its client\'s', { skip }, async () => {
+  const { used: [f] } = await room([[1.5, 0, 0]]);
+  const sword = createWeapon(120, 3, () => 0.5);
+  const gear = () => ring([{ id: 'skill', param: LB, value: 30 }]);
+  const client = character(swordsman, [LB], {}, [sword, gear(), gear()]);
+  const sheet = await served(client);
+  assert.equal(sheet.peer && sheet.servedPlayer, true, 'the record is a peer the server rolls for');
+  assert.deepEqual(page(false, () => weaponGearRoll(sheet, weaponOf(sheet))), [6, 12], '60 points of Long Blade gear');
+  const mine = blows(f, client, sword, true);
+  assert.deepEqual(blows(f, sheet, weaponOf(sheet), false), mine, 'the server\'s blows are the client\'s, the gear\'s roll in them');
+  assert.ok(sum(blows(f, standIn(sheet), weaponOf(sheet), false)) < sum(mine), 'and more than a stand-in\'s');
 });
 
 test('own powers: a path\'s stacks build on the server as on the client, in each seat\'s own memory', { skip }, async () => {

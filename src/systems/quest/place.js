@@ -42,6 +42,7 @@ import { boundWorldDataBlocks } from '../../formats/worldData/worldDataReplaceme
 import { startOfSiteId } from '../starts/starts.js';   // START2: a start's own site, named by the world
 import '../starts/startPlaces.js';   // START2: ...and its row in Quests-Places, laid before any Place reads the table
 import { inBay } from '../../world/tamriel/tamrielFrame.js';   // START3: a site off the Bay's table
+import { dayRollOf } from '../../world/dungeon/dungeonDayRoll.js';   // the roll a dungeon past the Bay was laid from
 
 /** QUEST-AUDIT III MARKERLESS-DRAW: how many dungeons of a remote draw's pool are walked before it gives up. */
 const REMOTE_DUNGEON_DRAWS = 6;
@@ -62,8 +63,13 @@ export function siteWorldPixel(location) {
   const p = longitudeLatitudeToMapPixel(t.longitude, t.latitude);
   return inBay(p.x, p.y) ? null : p;
 }
-/** START3: the field a site built off `location` adds - `{ worldPixel }` past the Bay, nothing on it. */
-const pastBaySite = (location) => { const p = siteWorldPixel(location); return p ? { worldPixel: p } : {}; };
+/** The fields a site built off `location` adds past the Bay, nothing on it: its pixel and, online, the day's roll its
+ *  dungeon was laid from, so the quest's markers keep their blocks after the day turns (net/dungeonDayBook.js). */
+const pastBaySite = (location) => {
+  const p = siteWorldPixel(location);
+  const dayRoll = dayRollOf(location);
+  return { ...(p ? { worldPixel: p } : {}), ...(dayRoll ? { dayRoll } : {}) };
+};
 
 /** MarkerTypes (DaggerfallUnityEnums.cs:624) - the enum VALUES are the
  *  editor flat records themselves. */
@@ -74,8 +80,10 @@ export const MARKER_PREFERENCE = Object.freeze({ Default: 0, UseQuestMarker: 1, 
 
 // Place.cs:36-38 - the editor flat archive and the two quest records.
 const EDITOR_FLAT_ARCHIVE = 199;
-const SPAWN_MARKER_RECORD = 11;
-const ITEM_MARKER_RECORD = 18;
+/** The editor flat record a quest's person or foe is placed on. */
+export const SPAWN_MARKER_RECORD = 11;
+/** The editor flat record a quest's item is placed on. */
+export const ITEM_MARKER_RECORD = 18;
 
 /**
  * QUEST-CAPS (2026-10-14, Dudey: "almost every quest has problems to spawn enemies inside dungeons ... since we have

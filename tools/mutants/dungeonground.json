@@ -1,0 +1,124 @@
+[
+  {
+    "name": "DUNGEON-GROUND-any-id",
+    "file": "src/net/realm/groundLaw.js",
+    "old": "  return dungeonOk(request.id) ? request.id : null;",
+    "new": "  return request.id;",
+    "tests": [
+      "test/server/gameserver_dungeonground.test.js"
+    ]
+  },
+  {
+    "name": "DUNGEON-GROUND-any-region",
+    "file": "src/net/realm/groundLaw.js",
+    "old": "  if (ok !== true || !Number.isSafeInteger(climate) || !regionOk(region)) return null;\n  return { climate: /** @type {number} */ (climate), region: /** @type {number} */ (region) };",
+    "new": "  if (ok !== true || !Number.isSafeInteger(climate)) return null;\n  return { climate: /** @type {number} */ (climate), region: /** @type {number} */ (region) };",
+    "tests": [
+      "test/server/gameserver_dungeonground.test.js"
+    ]
+  },
+  {
+    "name": "DUNGEON-GROUND-unknown-as-unread",
+    "file": "game-server/src/groundJudge.js",
+    "old": "body: ground ? { ok: true, ...ground } : NO_DUNGEON",
+    "new": "body: ground ? { ok: true, ...ground } : NOT_READ",
+    "tests": [
+      "test/server/gameserver_dungeonground.test.js"
+    ]
+  },
+  {
+    "name": "DUNGEON-GROUND-the-continent-unasked",
+    "file": "game-server/src/groundJudge.js",
+    "old": "if (!reader || !(id < BAY_PIXEL_IDS || tamrielInstalled()))",
+    "new": "if (!reader)",
+    "tests": [
+      "test/server/gameserver_dungeonground.test.js"
+    ]
+  },
+  {
+    "name": "DUNGEON-GROUND-the-region-s-pixel",
+    "file": "game-server/src/judgePlaces.js",
+    "old": "climate: maps.climatePak.getValue(place.pixel.x, place.pixel.y), region: place.region }",
+    "new": "climate: maps.climatePak.getValue(place.pixel.x, place.pixel.y), region: regionAt(place.pixel.x, place.pixel.y) }",
+    "tests": [
+      "test/server/gameserver_dungeonground.test.js"
+    ],
+    "equivalent": true,
+    "why": "Every Bay place lies in the region it is listed in: all 15,251 of MAPS.BSA's first places at a pixel read their own region off POLITIC.PAK. So reading the region at the pixel changes no answer on the game's files. The listing is kept because it is the region the page names the place by."
+  },
+  {
+    "name": "DUNGEON-GROUND-the-climate-s-place",
+    "file": "game-server/src/judgePlaces.js",
+    "old": "climate: maps.climatePak.getValue(place.pixel.x, place.pixel.y), region: place.region }",
+    "new": "climate: maps.getClimateIndex(place.pixel.x, place.pixel.y), region: place.region }",
+    "tests": [
+      "test/server/gameserver_dungeonground.test.js"
+    ]
+  },
+  {
+    "name": "DUNGEON-GROUND-the-made-place-unread",
+    "file": "game-server/src/judgePlaces.js",
+    "old": "    const pixel = madePixelOf(id);\n    const region = pixel ?",
+    "new": "    const pixel = null;\n    const region = pixel ?",
+    "tests": [
+      "test/server/gameserver_dungeonground.test.js"
+    ]
+  },
+  {
+    "name": "JUDGED-DUNGEON-the-reading-unkept",
+    "file": "server-account/src/pixelGround.js",
+    "old": "  if (ground) keepAnswer(keptDungeons, id, ground);\n",
+    "new": "",
+    "tests": [
+      "test/server/harvest_judgeddungeon.test.js"
+    ]
+  },
+  {
+    "name": "JUDGED-DUNGEON-the-region-unchecked",
+    "file": "server-account/src/professions.js",
+    "old": "dungeonJudged.climate === climate && dungeonJudged.region === region",
+    "new": "dungeonJudged.climate === climate",
+    "tests": [
+      "test/server/harvest_judgeddungeon.test.js"
+    ]
+  },
+  {
+    "name": "JUDGED-DUNGEON-the-climate-unchecked",
+    "file": "server-account/src/professions.js",
+    "old": "dungeonJudged.climate === climate && dungeonJudged.region === region",
+    "new": "dungeonJudged.region === region",
+    "tests": [
+      "test/net/prof2_service.test.js",
+      "test/net/deepopen.test.js"
+    ]
+  },
+  {
+    "name": "JUDGED-DUNGEON-the-judge-unasked",
+    "file": "server-account/src/professions.js",
+    "old": "    deep ? judgedDungeon(env, n.dungeon) : null,\n",
+    "new": "    null,\n",
+    "tests": [
+      "test/server/harvest_judgeddungeon.test.js",
+      "test/net/prof2_service.test.js"
+    ]
+  },
+  {
+    "name": "JUDGED-DUNGEON-the-pixels-read-blind",
+    "file": "server-account/src/professions.js",
+    "old": "return ground ? { id, state: 'confirmed', climate: ground.climate, region: ground.region } : { id, state: 'none' };",
+    "new": "return { id, state: 'none' };",
+    "tests": [
+      "test/net/prof2_service.test.js",
+      "test/world/worldWide/audit_tamrielwide_account.test.js"
+    ]
+  },
+  {
+    "name": "JUDGED-DUNGEON-the-judge-s-answer-unread",
+    "file": "game-server/src/actVerdict.js",
+    "old": "  if (record(m) && m.k === DUNGEON_GROUND_KIND && m.save === undefined) return dungeonGroundBody(m);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_dungeonground.test.js"
+    ]
+  }
+]

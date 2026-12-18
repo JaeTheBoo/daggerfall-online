@@ -32,6 +32,10 @@ import { atLevelCap } from '../../src/systems/levelCap.js';
 import { restoredSheet, foldsLoaded, recordPace } from './character.js';
 import { PACE_KIND } from '../../src/net/realm/stepLaw.js';
 import { PLACE_KIND } from '../../src/net/realm/leapLaw.js';
+import { PIXEL_GROUND_KIND, DUNGEON_GROUND_KIND } from '../../src/net/realm/groundLaw.js';
+import { groundBody, dungeonGroundBody } from './groundJudge.js';
+import { REGION_LAND_KIND, LODE_SITES_KIND } from '../../src/net/realm/landLaw.js';
+import { landBody, lodeSitesBody } from './landJudge.js';
 import { QUEST_ROLL_KIND } from '../../src/net/realm/questBook.js';
 import { questRolledBody } from './questRolls.js';
 import { QUEST_GEAR_KIND } from '../../src/net/realm/questBook.js';
@@ -53,7 +57,6 @@ import { TRAINING_HOURS } from '../../src/systems/guild/guildServiceActions.js';
 import { RR_INTENSIVE_DAYS } from '../../src/systems/roleplayRealism/rrRealism.js';
 import { piecesAnswered } from '../../src/net/realm/actKinds.js';
 import { craftRead, craftMoved } from '../../src/net/realm/craftBook.js';
-import { craftHeld } from './craftHeld.js';
 import { fleetCarried } from '../../src/systems/fleetCarried.js';
 
 const SERVER_KEYS = Object.freeze(Object.keys(SERVER_FIELDS));
@@ -197,6 +200,13 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   if (record(m) && m.k === STOCK_ROLL_KIND && m.save === undefined) return stockRolledBody(m);
   // where a place room stands on the map, which reads no save either
   if (record(m) && m.k === PLACE_KIND && m.save === undefined) return placedBody(m);
+  // a map pixel's ground, as the account service asks it at a harvest: no save either
+  if (record(m) && m.k === PIXEL_GROUND_KIND && m.save === undefined) return groundBody(m);
+  // and a dungeon's ground by its id, at a dungeon vein's harvest
+  if (record(m) && m.k === DUNGEON_GROUND_KIND && m.save === undefined) return dungeonGroundBody(m);
+  // a region's land and the day's Motherlode sites, as the account service asks them for its writs and its clock
+  if (record(m) && m.k === REGION_LAND_KIND && m.save === undefined) return landBody(m);
+  if (record(m) && m.k === LODE_SITES_KIND && m.save === undefined) return lodeSitesBody(m);
   // a quest's items minted on a home's seed, which reads no save: the home says the level it holds
   if (record(m) && m.k === QUEST_ROLL_KIND && m.save === undefined) return questRolledBody(m);
   // a receipt's spoils rolled at the level the home holds, which reads no save either
@@ -303,7 +313,7 @@ function judged(m, k, id, boot, spellsByIndex) {
     if (typeof m.id === 'string' && m.id) entity.characterId = m.id;
     // a craft's pieces are read before its rule runs, so its answer carries what the rule moved (craftBook.js)
     const pieces = piecesAnswered(m.k) ? craftRead(entity) : null;
-    const r = runActRule(entity, m.k, craftHeld(m.k, m.a, m.save));
+    const r = runActRule(entity, m.k, m.a);
     if (!r.ok) return { status: 200, body: { ok: false, why: r.text }, k, id, refused: true };
     const own = goldKind(m.k) ? goldMove(before, countGold(entity)) : {};
     const pc = pieces ? craftMoved(pieces, entity) : null;

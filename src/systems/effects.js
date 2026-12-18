@@ -363,10 +363,14 @@ export const effectKindLoaded = (kind) => !_modEffectKinds.has(kind) || !!_modEf
 // see isEntityImmuneToParalysis below (L2-slice, magic-10).
 export const isImmuneToParalysis = (entity) => hasActiveEffect(entity, 'freeAction') || !!entity?.staffBoss;   // BOSS-UNSHAKEN: a staff event's mini boss is never held - a departure from DFU, which has no such foe
 
+/** Whether a foe's career is Immune to `flag`. A player's class Immunity never makes it immune: it adds to the save
+ *  (spellcast.js savingChance), so the class pick cannot shut a danger out. @param {any} entity @param {number} flag */
+const classImmune = (entity, flag) => !entity.isPlayer && careerTolerance(entity.career ?? {}, flag) === 'Immune';
+
 /** EntityEffectManager.IsEntityImmuneToParalysis (:644-660, L2-slice
  *  AUDIT 23 magic-10) - the HARD-immunity gate AssignBundle tests
  *  before an incoming Paralyze even starts:
- *  1. career Paralysis tolerance Immune, or the FreeAction flag;
+ *  1. a foe's career Paralysis Immune (a player's adds 50 to the save), or FreeAction;
  *  2. the PLAYER's racial immunity bit - unless the career overrides
  *     with LowTolerance or CriticalWeakness;
  *  3. otherwise not hard-immune (the saving throw still applies).
@@ -374,7 +378,7 @@ export const isImmuneToParalysis = (entity) => hasActiveEffect(entity, 'freeActi
  *  reads Resistant BEFORE Immune, so a career flagged both is merely
  *  Resistant here and falls through to the save. */
 export function isEntityImmuneToParalysis(entity) {
-  if (careerTolerance(entity.career ?? {}, EFFECT_FLAGS.Paralysis) === 'Immune' || isImmuneToParalysis(entity)) return true;
+  if (classImmune(entity, EFFECT_FLAGS.Paralysis) || isImmuneToParalysis(entity)) return true;
   // V2b: the vampire's compound race carries Paralysis immunity
   // (VampirismEffect.CreateCompoundRace + ConstantEffect's
   // IsImmuneToParalysis) - the curse entry is the race now
@@ -394,7 +398,7 @@ export function isEntityImmuneToParalysis(entity) {
  *  `if (effect is DiseaseEffect && IsEntityImmuneToDisease() &&
  *   !specialInfection || effect is Paralyze && ...) continue;`).
  *  Same three steps:
- *  1. career Disease tolerance Immune, or Entity.IsImmuneToDisease -
+ *  1. a foe's career Disease Immune (a player's adds 50), or Entity.IsImmuneToDisease -
  *     which VampirismEffect.cs:123 and LycanthropyEffect.cs:194 both
  *     set on every ConstantEffect pass, i.e. for as long as the curse
  *     stands. The port's stand-in is the racialOverride entry itself
@@ -414,7 +418,7 @@ export function isEntityImmuneToParalysis(entity) {
  *  where DFU drops the effect outright. */
 export function isEntityImmuneToDisease(entity) {
   if (!entity) return false;
-  if (careerTolerance(entity.career ?? {}, EFFECT_FLAGS.Disease) === 'Immune') return true;
+  if (classImmune(entity, EFFECT_FLAGS.Disease)) return true;
   if ((entity.racialOverride && !entity.racialOverride.ended) || entity.racialOverridePending) return true;
   if (entity.isPlayer) {
     const rt = entity.raceTemplate ?? raceById(entity.raceId) ?? raceByKey(entity.race) ?? null;
@@ -1179,8 +1183,9 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       // additive stat mod. IsLikeKind = same stat AND CompareSettings
       // (F12); a like-kind re-cast RENEWS the incumbent's rounds
       // (STACK-CAP) and keeps its magnitude; a different-settings fortify of the
-      // same stat coexists (liveStat sums the mods, as DFU's parallel
-      // instances do).
+      // same stat coexists as its own entry, as DFU's parallel instances do,
+      // but of the Fortify spells on a stat only the strongest counts
+      // (statMods.js isSpellFortify).
       const rounds = rollDuration(e, casterLevel);
       if (rounds > 0) {
         const stat = STAT_KEYS_ORDER[e.subType];
@@ -1946,6 +1951,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
         if (duelCast) list[i].bundleDuel = true;   // DUEL1: the duel opponent's - floored, and stripped when the duel ends
         if (spell?.pvpKit != null) list[i].bundleKit = true;   // PVP-KIT: the PvP bar's - the flag's limits keep it (systems/wild/pvpRules.js)
         if (powerCast) list[i].bundlePower = true;   // AUDIT SCHOOLS: a power's - a merge with it takes the larger pool or chance
+        if (ctx.feast === true) list[i].bundleFeast = true;   // a party feast shared, which adds as a dish does, never as a Fortify spell (statMods.js isSpellFortify)
       }
     }
   }

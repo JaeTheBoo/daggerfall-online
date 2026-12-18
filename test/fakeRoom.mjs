@@ -241,3 +241,24 @@ export function fakeRooms({ now = () => Date.now(), poll = 'driven', vars = {} }
   }
   return { room, ROOMS, made };
 }
+
+/**
+ * Watches a room's grant flushes, so a test can wait for a post that a fold started and did not await. The waiter
+ * returns once no flush is in flight. It waits on that condition, never on a count of event-loop turns: the post is
+ * signed on libuv's thread pool, and a loaded machine can take longer than any fixed count of turns.
+ * @param {{ room: any }} r a fakeRoom harness
+ * @returns {() => Promise<void>} resolves when every flush started so far has settled
+ */
+export function grantFlushesOf(r) {
+  const flying = new Set(),
+    flush = r.room._grantFlush;
+  r.room._grantFlush = function grantFlushWatched(...a) {
+    const p = flush.apply(this, a);
+    flying.add(p);
+    void p.finally(() => flying.delete(p));
+    return p;
+  };
+  return async () => {
+    while (flying.size) await Promise.allSettled([...flying]);
+  };
+}

@@ -36,8 +36,8 @@ takes every star back. A full respec, sign included, costs 10,000 gold (`FIRM_RE
 refused.
 
 **What a star gives.** Key stars (starts, notables, keystones) give raw points; small stars give a share of the
-character's own attribute, skill, Health or Spell Points. A gain on an attribute lifts that attribute's ceiling past
-100 by itself.
+character's own attribute, skill, Health or Spell Points. A gain on an attribute adds to its total, which may pass 100;
+past 100 it counts on the attribute's curve, as any bonus does (`04-Characters/Attributes.md`).
 
 **The budget, so PvE balance holds.**
 1. Every channel is capped for the whole sky: an attribute +15, a combat skill +15, spell damage +30%, spell price 25%
@@ -83,8 +83,8 @@ keystones are named on the sky.
 ## Daggerfall Unity
 
 DFU has no passive tree. Trading, swimming, climbing, lockpicking and pickpocketing stay DFU's own formulas, reading
-the skills the sky raises. One departure: an attribute's sky gain lifts its live ceiling past DFU's `MaxStatValue`,
-for the sky's own gains only.
+the skills the sky raises. An attribute's sky gain passes DFU's `MaxStatValue` as every bonus does, on the attribute's
+curve (`04-Characters/Attributes.md`).
 
 ## Code and tests
 

@@ -90,14 +90,16 @@ const fresh = () => {
 /** A body the relay runs, its word `s` (a share, or what a reader answers). */
 const relayBody = (s) => bossStandIn({ mobile: 31 }, 'a body the relay runs', () => s);
 
-/** MY player wearing a Rare cuirass imprinted at the Reforge with The Night Mother's Embrace's power - the codex's record
- *  found, the price paid, the power taken (systems/loot/lootCodex.js imprintPiece), the piece put on. */
+/** MY player wearing a Rare cuirass imprinted at the Reforge with The Night Mother's Embrace's power - the Legendary
+ *  destroyed for one imprint (systems/loot/lootCodex.js imprintGain), the price paid, the power taken (imprintPiece), the
+ *  piece put on. */
 function imprinted() {
   const rec = LR.legendaryById('night-mothers-embrace');
   const legend = LR.applyRarity(cuirass(), 'legendary', lcg(1), [rec]);
   legend.isIdentified = true;
-  CX.noteFind(legend, { quiet: true });
   const me = player();
+  me.items.push(legend);
+  assert.deepEqual(CX.imprintGain(legend, me), { ok: true, recordId: 'night-mothers-embrace' });
   const rare = LR.applyRarity(cuirass(), 'rare', lcg(7));
   rare.isIdentified = true;
   me.items.push(rare, welkyndShards(40));

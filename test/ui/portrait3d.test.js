@@ -57,7 +57,7 @@ function countingRenderer({ answer = true } = {}) {
     gl: { deleteVertexArray: () => { c.vaosFreed++; }, deleteBuffer: () => {}, deleteTexture: () => { c.texturesFreed++; } },
     createCharacterMesh: () => { c.meshes++; return { vao: {}, buffers: [{}] }; },
     createCharacterTexture: () => { c.textures++; return {}; },
-    renderCharacterSpriteImage(mesh, model, proj, view, w, h) {
+    async renderCharacterSpriteImageLater(_readLater, mesh, model, proj, view, w, h) {
       c.shots.push({
         slots: [...new Set(mesh.ranges.map((r) => r.piece.slot))].sort(),
         textures: [...new Set(mesh.ranges.map((r) => r.textureFile).filter(Boolean))].sort(),

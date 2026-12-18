@@ -410,8 +410,8 @@
   {
     "name": "SIGIL1-dungeon-arrival-unwired",
     "file": "src/scenes/dungeonContext.js",
-    "old": "addCorpseFood(f.entity, { luck: liveStat(playerEntity, 'luck') }); stampWonWeapons(f.entity.items, 1); dropFoeCard(f.entity); capFoeLoot(f.entity); }",
-    "new": "addCorpseFood(f.entity, { luck: liveStat(playerEntity, 'luck') }); dropFoeCard(f.entity); capFoeLoot(f.entity); }",
+    "old": "addCorpseFood(f.entity, { luck: lootLuck(playerEntity) }); stampWonWeapons(f.entity.items, 1); dropFoeCard(f.entity); capFoeLoot(f.entity); }",
+    "new": "addCorpseFood(f.entity, { luck: lootLuck(playerEntity) }); dropFoeCard(f.entity); capFoeLoot(f.entity); }",
     "tests": [
       "test/systems/sigil/sigil1.test.js"
     ]

@@ -164,10 +164,14 @@ test('PCO1: CriticalStrikeHandler - luck bends the divisor, the clamp is discard
   assert.equal(pcaaoCriticalStrike(mon, fixed(0.45)), false);
 });
 
-test('PCO1: the mod\'s GetBonusOrPenaltyByEnemyType - willpower\'s random bonus, the level\'s penalty, the career\'s bits', () => {
+test('PCO1: the mod\'s GetBonusOrPenaltyByEnemyType - a player\'s tenth of the blow, the level\'s penalty, a foe\'s willpower roll, the career\'s bits', () => {
   const p = mkPlayer({ stats: stats({ willpower: 60 }), career: { attackModifierFlags: 0x01 } });   // undead BONUS
   const skel = monster(15); skel.level = 4;
-  assert.equal(pcaaoBonusOrPenaltyByEnemyType(p, skel, fixed(0.5)), 5, 'Range(0, 10 + 2 - 2 = 10) at a half roll: 5');
+  // a player's Bonus to Hit is a tenth of the blow at every level, where the mod's willpower roll faded
+  assert.equal(pcaaoBonusOrPenaltyByEnemyType(p, skel, fixed(0.5), 30), 3, 'a tenth of 30');
+  skel.level = 40;
+  assert.equal(pcaaoBonusOrPenaltyByEnemyType(p, skel, fixed(0.5), 30), 3, 'and against a level-40 foe the same');
+  skel.level = 4;
   const phobic = mkPlayer({ career: { attackModifierFlags: 0x10 } });   // undead PHOBIA
   skel.level = 12;
   assert.equal(pcaaoBonusOrPenaltyByEnemyType(phobic, skel, fixed(0.5)), -6, 'penalty = target level / 2 - will = 6');

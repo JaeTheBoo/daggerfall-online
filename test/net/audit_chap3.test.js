@@ -25,6 +25,7 @@ import { materialCountLabel } from '../../src/systems/professions/profItems.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { standService, T0 } from '../accountDb.mjs';
+import { judgeBound, landJudge } from '../fakeJudge.mjs';
 import { seatRealm } from '../realmSeat.mjs';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -47,7 +48,7 @@ const rid = () => `audit3-${String(++_rid).padStart(6, '0')}`;
 /** Confirmed towns of `towns` ([key, region, factions]), the ground of Anticlere witnessed, a member of `members`. */
 async function stand({ open = 'on', towns = [[77, ANTICLERE, [41, 368]]], members = [41], extra = {} } = {}) {
   clock(NOON);
-  const s = await standService({ CHAPTERS_OPEN: open, PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Devra,Wit0,Wit1,Wit2,Ground', ...extra });
+  const s = await standService({ ...judgeBound(landJudge({ [ANTICLERE]: [WOODS] })), CHAPTERS_OPEN: open, PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Devra,Wit0,Wit1,Wit2,Ground', ...extra });
   const raw = s.env.DB._raw;
   const age = (who, days) => raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(_now - days * DAY, who.id);
   const wits = [];
@@ -376,6 +377,6 @@ test('AUDIT CHAP3 T6: a kept record missing a faction adopts the Roll\'s number 
   assert.equal(local[41], 20, 'the Roll\'s 20 - not 20 + 25');
 });
 
-test('AUDIT CHAP3 T8: the no-ground pin\'s spy sees the ground read when there is one to see', () => {
-  assert.match(src('test/net/audit_chap2.test.js'), /assert\.ok\(ground >= 1 && active >= 1, 'the spy sees a read of the ground and a count of the active accounts when one comes'\);/);
+test('AUDIT CHAP3 T8: the no-land pin\'s spy sees the land asked when there is one to ask', () => {
+  assert.match(src('test/net/audit_chap2.test.js'), /assert\.ok\(ground >= 1 && active >= 1, 'the spy sees an ask for the land and a count of the active accounts when one comes'\);/);
 });

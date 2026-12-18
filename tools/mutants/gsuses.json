@@ -434,8 +434,8 @@
   {
     "name": "GSUSES-copy-unscaled",
     "file": "game-server/src/seatChallenge.js",
-    "old": "  return level + (scaling?.challengeLevels ?? 0);",
-    "new": "  return level;",
+    "old": "  return (level + (scaling?.challengeLevels ?? 0)) * foeMarkStrength(entity);",
+    "new": "  return level * foeMarkStrength(entity);",
     "tests": [
       "test/server/gameserver_challenge.test.js"
     ]
@@ -2411,8 +2411,8 @@
   {
     "name": "GSUSES-pair-blow-floor-unread",
     "file": "game-server/src/foes.js",
-    "old": "      if (!take(bank, nowMs, 1 / swingFloorOf(seat.sheet), SWING_BANK)) return this._refuse(s);",
-    "new": "      if (!take(bank, nowMs, 1 / SWING_FLOOR_S, SWING_BANK)) return this._refuse(s);",
+    "old": "      if (!take(bank, nowMs, 1 / swingFloorOf(seat.sheet), SWING_BANK)) return this._refuse(seat, s, BLOW_REFUSALS.swingPace, nowMs);",
+    "new": "      if (!take(bank, nowMs, 1 / SWING_FLOOR_S, SWING_BANK)) return this._refuse(seat, s, BLOW_REFUSALS.swingPace, nowMs);",
     "tests": [
       "test/server/gameserver_foes.test.js"
     ]

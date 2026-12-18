@@ -39,8 +39,7 @@ export const needsHeld = (/** @type {any} */ mods) =>
 const lowersOnly = (/** @type {any} */ mods) => Object.fromEntries(Object.entries(mods && typeof mods === 'object' ? mods : {}).filter(([, v]) => Number(v) < 0));
 
 /**
- * The record's list without what the page told of an attribute raised: no Fortify, no artifact's gain, no raised
- * ceiling, a disease's or a poison's map held to what it takes away, and the needs' to what the needs give (a boon
+ * The record's list without what the page told of an attribute raised: no Fortify, no artifact's gain, a disease's or a poison's map held to what it takes away, and the needs' to what the needs give (a boon
  * is five points of a stat its table names, so a told entry lifts no stat past an honest one). A curse's entry is the record's
  * own, clipped to its table already (character.js clipCurses). The wards are read on their own (seatMagic.js
  * savedWards). Answers how many entries raised something.
@@ -57,10 +56,6 @@ export function toldOff(sheet) {
       continue;
     }
     const entry = { ...a };
-    if (entry.statMaxMods) {
-      delete entry.statMaxMods;
-      raised++;
-    }
     if (a.kind === 'disease' || a.kind === 'poison') entry.statMods = lowersOnly(a.statMods);
     if (a.kind === 'survival') entry.statMods = needsHeld(a.statMods);
     kept.push(entry);

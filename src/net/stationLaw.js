@@ -7,6 +7,7 @@ import { ALCHEMY_FEE, ENCHANT_FEE, FORGE_FEE, JEWEL_FEE, LOOM_FEE, MASON_FEE, WO
 import { recipeById } from './recipeLaw.js';
 import { countGold } from './realm/homeChange.js';
 import { REALM_LETTER_TEMPLATE } from './realm/realmGoldLaw.js';
+import { sameSig, vaultSigned } from './realm/vaultSigning.js';
 
 /** Each station's fee, by its name in a voucher. */
 export const STATION_FEES = Object.freeze({
@@ -104,37 +105,10 @@ export function voucherParts(v) {
 /** A voucher as the wire carries it. @param {string} w @param {string} f @param {number} g @param {string} sig */
 export const voucherText = (w, f, g, sig) => `${w}.${f}.${g}.${sig}`;
 
-const enc = new TextEncoder();
-/** @type {{ raw: string, key: Promise<CryptoKey> } | null} the key last derived */
-let derived = null;
-/** The stations' key: the vault's key's HMAC of the stations' own words, so no seed or other use shares it. */
-async function deriveKey(/** @type {string} */ raw) {
-  const hmac = { name: 'HMAC', hash: 'SHA-256' };
-  const base = await globalThis.crypto.subtle.importKey('raw', enc.encode(raw), hmac, false, ['sign']);
-  const bytes = await globalThis.crypto.subtle.sign('HMAC', base, enc.encode('dfo station vouchers'));
-  return globalThis.crypto.subtle.importKey('raw', bytes, hmac, false, ['sign']);
-}
-/** The stations' key for vault key `vault`, or null with none. @param {unknown} vault */
-function stationKey(vault) {
-  const raw = typeof vault === 'string' ? vault : '';
-  if (!raw) return null;
-  if (derived?.raw !== raw) derived = { raw, key: deriveKey(raw) };
-  return derived.key;
-}
+/** The stations' own words for their key, so no seed or other use of the vault's key shares it. */
+const STATION_WORDS = 'dfo station vouchers';
 /** `text` signed with the stations' key, in hex, or null with no vault key. @param {unknown} vault @param {string} text */
-async function signed(vault, text) {
-  const key = stationKey(vault);
-  if (!key) return null;
-  const sig = await globalThis.crypto.subtle.sign('HMAC', await key, enc.encode(text));
-  return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, '0')).join('');
-}
-/** Whether two hex signatures match, in time that does not depend on where they differ. @param {string} a @param {string} b */
-const sameSig = (a, b) => {
-  if (a.length !== b.length) return false;
-  let d = 0;
-  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return d === 0;
-};
+const signed = (vault, text) => vaultSigned(vault, STATION_WORDS, text);
 
 /** The voucher's signature for work `w` of character `ci` at station `f`, fee `g`. @param {unknown} vault
  *  @param {string} ci @param {string} w @param {string} f @param {number} g */

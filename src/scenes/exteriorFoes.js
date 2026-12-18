@@ -49,7 +49,7 @@ import { combatStanding, foeShare, progressionScaling, wildernessShare, placeVet
 import { heroThreatOf } from '../systems/heroThreat.js';   // BAL11: the hero's threat
 import { isNight } from '../world/worldClock.js';   // SOFTCAP5: the wilds' night share   // AUDIT WATCH1 A1: the watch's own puppet allowance
 import { MobileUnit, MOBILE_DAEDRA_SEDUCER, SeducerTransformBehaviour } from '../characters/mobile/mobileUnit.js';   // A5: the Seducer transform pair + its trigger
-import { spawnEnemyLoot, hasBowAttack, backstabChanceOf, zeroDamageHitSound, enemyMissSound, enemyAttackVoice, enemyPainVoice, playerAttackGrunt, tickEnemySound, playEnemyClip, tryLanguagePacification, applyDamageToNonPlayer, windupDoor, tellCues, takeAimedShot, aimedDirection, aimedArrowMeta, landBlowEffect } from './hostCombat.js';   // C2-slice (combat-9/17); MT-ii: the foe-vs-foe payload; TELL1: the poise door
+import { spawnEnemyLoot, hasBowAttack, backstabSkillOf, zeroDamageHitSound, enemyMissSound, enemyAttackVoice, enemyPainVoice, playerAttackGrunt, tickEnemySound, playEnemyClip, tryLanguagePacification, applyDamageToNonPlayer, windupDoor, tellCues, takeAimedShot, aimedDirection, aimedArrowMeta, landBlowEffect } from './hostCombat.js';   // C2-slice (combat-9/17); MT-ii: the foe-vs-foe payload; TELL1: the poise door
 import { wildLootAfter } from './hostCombat.js';   // WILD1: the open zone's gold, after the chain
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
 import { validLootList } from '../systems/loot/loot.js';   // WORLD4's projection: a foe's pile handed to its heir
@@ -58,11 +58,12 @@ import { peerHanded } from '../systems/peerWord.js';   // SS3: a bound piece nev
 import { ledKind } from './gsLedHost.js';
 import { toldFall, toldQuestKill } from './gsToldHost.js';
 import { unservedBody } from '../systems/loot/serverBodies.js';
+import { drawSpecialFoe } from './specialFoeLook.js';   // an Unquiet foe's or a champion's name, once, and every glow's pulse
 import { createBodyLoot } from './bodyLootHost.js';   // OUTDOOR-LOOT: a foe's body is one list, taken by claims its owner judges (the block this pool wires)
 import { TAKE_WINDOW_MS } from '../net/bodyLoot.js';
 import { calculateAttackDamage, meleeHitConnects, MELEE_HIT_YAW_DEG, chooseEnemyWeapon, dropWeaponIfTargetImmune, enemyWeightClassicUnits, weaponKnockbackSpeed, weaponKnockbackApplies, enemyLanguageSkill, calculateEnemyPacification } from '../combat/formulas.js';   // AUDIT 24 (wave 42): pacification
 import { tallySkill, SKILLS } from '../systems/skills.js';
-import { liveStat } from '../systems/statMods.js';
+import { liveStat, lootLuck } from '../systems/statMods.js';
 import { billboardSize, mobileBillboardSize } from '../world/rmbFlats.js';
 import { enemyControllerHeight, idleSpriteHeight, spriteOriginY } from '../characters/enemy/enemyAnchor.js';   // INCIDENT 2026-09-04 (ceiling bats)
 import { alignControllerToGround } from '../world/groundAlign.js';   // WOD3: CreateFoeGameObjects' drop
@@ -73,8 +74,8 @@ import { onMonsterHit } from '../systems/diseases.js';   // AUDIT 24 (wave 30): 
 import { MINUTES_PER_DAY, playerWeaponHitEntity, playerWeaponKillReported, worldMinutes } from '../systems/worldTick.js';   // DISC10-D H1: OnWeaponHitEntity's one dispatcher
 import { FOES_MS } from '../net/online.js';   // AUDIT ALL B2: the watchman moved since the frame the striker swung at
 import { applyChampion, rollStreetChampion, championIndex, championName, properName } from '../systems/champions.js';   // LOOT7: the street's champions
-import { tierRing, applyWildFoe, wildLootOpts } from '../systems/wild/wildZone.js';   // the tiered grounds' foes: the open sea's and Cyrodiil's
-import { applyGreaterGiant, markGreaterGiant, wildGiantSize, WILD_GIANT, WILD_GIANT_DAMAGE_MULT } from '../systems/wild/wildGiants.js';   // Cyrodiil's Greater Giants
+import { tierRing, tierGround, applyWildFoe, wildLootOpts } from '../systems/wild/wildZone.js';   // the tiered grounds' foes: the open sea's and Cyrodiil's
+import { applyGreaterGiant, standPuppetGiant, wildGiantSize, WILD_GIANT } from '../systems/wild/wildGiants.js';   // Cyrodiil's Greater Giants
 import { lootCrown } from './lootLines.js';   // LOOT11: a body's line of light
 import { validFoeRecord, LIVING_ID_RE, REVENANT_NAME_MAX, CELL_PUPPETS_MAX, CELL_WATCH_PUPPETS_MAX, CELL_FRAME_RECORDS_MAX, FOE_SEQ_MAX, POSE_BOUND, POSE_Y_BOUND, tokenGate, FOE_HEALTH_MAX, hitPoisonOf, hitSpellOf, hitSpellFields, HIT_ARROWS_MAX, hitClassField, hitClassOf, wallMsForClassicMinutes } from '../net/wire.js';   // STRIKE-SHARED: a strike spell rides the hit
 import { blowWire, blowWireKey, applyBlowRecord, puppetBlowTurn, puppetGapLanded, blowClassOf } from '../ai/puppetBlows.js';   // TELL8: a wind-up on the wire - the owner's word, the puppet's state, each judging its own feet, a blow's class
@@ -123,7 +124,7 @@ import { isBodyFoe, foeActor, foeFx, foeWireLook, applyWireLook, kitWire } from 
 import { raidLeaderNameOf } from '../systems/raidKinds.js';   // RAID5: a raid's leader, by its party's word
 import { toyboxRaidKey } from '../systems/staffEvents.js';
 import { huntMarkSeen } from '../systems/hunt/namedMark.js';   // HUNTERS-MARK-II: a hunter's named mark, read off its record
-import { elitesAllowed, promoteEliteFoe, promoteRaidLeader, rollOverworldElite, grantEliteLoot, eliteLoot, eliteGlow, setBatchEliteGlow, eliteSize, isEliteCorpse, markEliteCorpseBatch, isStaffBoss, promoteStaffBoss, STAFF_BOSS_SPELL_TAKEN, staffBossHit, STAFF_BOSS_FIGHTERS_MAX } from '../systems/eliteFoes.js';   // ELITE FOES: 5% of the wilds' foes   // HITFLASH1
+import { elitesAllowed, promoteEliteFoe, promoteRaidLeader, rollOverworldElite, grantEliteLoot, eliteLoot, refusesInstantDeath, eliteSize, glowsAfterDeath, glowsYellow, markEliteCorpseBatch, promoteStaffBoss, STAFF_BOSS_SPELL_TAKEN, staffBossHit, STAFF_BOSS_FIGHTERS_MAX } from '../systems/eliteFoes.js';   // ELITE FOES: 5% of the wilds' foes   // HITFLASH1
 import { ledDoorOf, ledNumberOf, LED_VERDICT, ledDeathBlow } from '../systems/ledDoor.js';
 import { grantKindOf, grantElite } from '../net/grantLaw.js';   // GRANT3-GRANT4: a stand's grant - its kind, its member's elite (bible/11-Multiplayer/Spawn-Grants.md)
 
@@ -520,7 +521,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // word); never an ally. A Greater Giant is one of Cyrodiil's eight (`zoneGiant` its index); a puppet of one is told by
       // its owner's record (`gg`, the stream below), so the ten giants its call stands are giants of the ordinary kind
       const wild = tierRing() > 0 && !allied;
-      if (wild) applyWildFoe(entity, { own: !puppet, ring: tierRing() });   // the tier the player stands on
+      if (wild) applyWildFoe(entity, { own: !puppet, ring: tierRing(), ground: tierGround() });   // the tier the player stands on, and its ground's blows
       if (wild && mobileType === WILD_GIANT && zoneGiant != null && !puppet) applyGreaterGiant(entity, zoneGiant);
       else if (zoneGiant != null) entity.zoneGiant = zoneGiant;
       // AUDIT WORLD6b B14: a PUPPET carries no loot of this player's (its body is its owner's - WORLD6b-iii(c): taken under the owner's grant), wears no
@@ -726,7 +727,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     sizeScale: eliteSize(f.entity) * wildGiantSize(f.entity),   // ELITE FOES: the body as large as the elite was, and a Greater Giant its four
   }).then((c) => {
     if (!c) return;
-    if (isEliteCorpse(f.entity)) { c.elite = true; c.elitePhase = Math.random(); c.boss = isStaffBoss(f.entity); markEliteCorpseBatch(c.batch, c.elitePhase, c.boss); }   // ELITE FOES: the blue outline stays and pulses, the embers stop
+    if (glowsAfterDeath(f.entity)) { c.elite = true; c.elitePhase = Math.random(); c.yellow = glowsYellow(f.entity); markEliteCorpseBatch(c.batch, c.elitePhase, c.yellow); }   // ELITE FOES: the outline stays and pulses, blue or yellow, the embers stop
     // AUDIT-39r: the sweep took this pool's world while the marker
     // was still loading its art. Its pixelKey would be the
     // departure pixel, which the teleport has already torn down -
@@ -953,12 +954,12 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     if (f.dead || (fromPlayer && !peer && sparedBySwing(f))) return;   // AUDIT 68 S20-foe-dies-twice: a corpse takes no blow - a magic round after the killing one re-ran the whole death (notice, loot handlers, corpse)   // AUDIT NAV2 F55: and a shipmate none of the player's, whatever road it took here (cityGuards' damageGuard holds a raid's defender so) - the vampiric drain's reached him as the player's attack and turned him
     const bout = f.entity?.bout ?? null;   // ARENA2: a fighter on the arena's sand (scenes/arena/arenaBouts.js)
     if (fromPlayer && !peer && !bout) renownFoeStruck(f);   // RENOWN1: MY blow - a puppet's too, before the divert sends it to the owner; ARENA2: never a bout fighter's (no renown on the sand)
-    if (f.yielded || f.executing || f.sparing || f.leaving || f.roaring) return;   // REVENANT-FATE: a beaten revenant takes no blow - its fate is the player's choice (RVN3: nor one tearing away; RVN4: nor one roaring)
+    if (f.yielded || f.executing || f.sparing || f.leaving || f.roaring || refusesInstantDeath(f.entity, { kind, whole })) return;   // REVENANT-FATE: a beaten revenant takes no blow - its fate is the player's choice (RVN3: nor one tearing away; RVN4: nor one roaring); a hard foe takes no instant death
     if (invasion.takes(f, damage, kind, fromPlayer && !peer)) return;   // an invasion's foe is its cell's: my blow goes there to be judged, and its rising boss takes none
     // AUDIT PSCALE1 DOORS-1: a KILL is not a blow - a Disintegrate, a stat drained to zero (the sinks' `whole`), the
     // Razor's whole-health strike (its mark on the foe) - and no fighters' toughness divides it, here or at the owner
     // BOSS-SPELL-WARD: a staff event's mini boss takes a tenth of every spell, where its health is (a puppet's goes to its
-    // owner whole, `kind` and all, and is cut there); a whole-health one (a Disintegrate) takes a tenth of its health
+    // owner whole, `kind` and all, and is cut there); a whole-health one (a Disintegrate) takes nothing, as on any elite
     const _bossSpell = kind === 'spell' && !f.puppet && !!f.entity?.staffBoss;
     const _whole = whole || takeWholeBlow(f.entity);
     // BOSS-TRAITS (bible/05-Combat/Boss-Traits.md): MY blow on a foe with traits - its resistances, its thorns at me - on
@@ -1115,9 +1116,9 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       if (!peer) sayEnemyDied(say, f.mobileType, f.entity);   // EnemyDeath:79-83, the kill notice - mine alone (AUDIT WORLD6b B2); LOOT7: a champion by its name
       if (f.entity?.revenant) scatterBand(f);   // RVN6: it dies - its band breaks
       if (f.entity?.revenant) { const nr = revenantSlain(playerEntity, f.entity); if (nr && !peer) revenantSay(revenantSlainEvent(nr, playerEntity?.name, { archive: f.archive }), say); }   // REVENANT: slain at last - its record closed, whoever struck last
-      rollCorpseKit(f.entity, { rolls, luck: liveStat(playerEntity, 'luck') });   // KIT-ROLL: a plain foe's kit, worn by nobody now, on its ladder - before the sigils and the chime read the body
+      rollCorpseKit(f.entity, { rolls, luck: lootLuck(playerEntity) });   // KIT-ROLL: a plain foe's kit, worn by nobody now, on its ladder - before the sigils and the chime read the body
       stampWonWeapons(f.entity.items, _sharedFoe(f) ? fightN(f) : 1, { rolls });   // SIGIL1: the body's Magic+ weapons won online may carry a sigil - here, where its list lives, whoever struck last; a bigger fight, better odds
-      raiseEnemyDeath(f.entity, { rolls, luck: liveStat(playerEntity, 'luck') });   // UL1: OnEnemyDeath (:139) - the corpse's items are the entity's. AUDIT VC6: a handler that ROLLS (SURV2's food) takes this pool's own stream and the player's luck, as spawnEnemyLoot does
+      raiseEnemyDeath(f.entity, { rolls, luck: lootLuck(playerEntity) });   // UL1: OnEnemyDeath (:139) - the corpse's items are the entity's. AUDIT VC6: a handler that ROLLS (SURV2's food) takes this pool's own stream and the player's luck, as spawnEnemyLoot does
       // AUDIT 24 (wave 38): EnemyDeath.CompleteDeath, through the one
       // home. This pool minted the marker inline at f.ai.feet - so a
       // flying encounter foe left its corpse hanging in the air where
@@ -1570,7 +1571,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     if (!isClassEnemyId(f.mobileType) && isAzurasStarEquipped(playerEntity) && fillEmptyTrap(playerEntity.items, f.mobileType, { azurasStarOnly: true })) say?.(SOUL_TRAP_TEXT.trapSuccess);
     reportPlayerKill(f.entity, { kind: 'melee' });   // SET2: a kill of mine
     renownFoeDied(f);
-    raiseEnemyDeath(f.entity, { rolls, luck: liveStat(playerEntity, 'luck') });   // UL1: OnEnemyDeath - its handlers' items join its pile
+    raiseEnemyDeath(f.entity, { rolls, luck: lootLuck(playerEntity) });   // UL1: OnEnemyDeath - its handlers' items join its pile
     scatterBand(f);   // RVN6: executed - its band broke at its kneel (once)
     const items = finishExecution(playerEntity, f);
     releaseFoeBatch(f);
@@ -1988,11 +1989,15 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     const _held = _led ? { served: (f) => _led.held(f) } : undefined;
     const _thorns = (n) => { onPlayerHurt?.(n, null); flashPlayerDamage(n); };
     for (const { foe, damage, served } of playerWeapon.resolveHit(live, playerEntity, canSee, rolls,
-      (f) => backstabChanceOf(playerEntity, isBackFacing(f.ai.yaw, f.ai.feet, eye), f), say,
+      (f) => backstabSkillOf(playerEntity, isBackFacing(f.ai.yaw, f.ai.feet, eye), f), say,
       (f, pt) => poisonFoe(f, pt), _held)) {   // C2-slice (combat-11); WORLD6b-iii(e): through the one poison door (a puppet's rides the hit)
       any = true;
-      if (served) { _led.struck(foe, playerWeapon, foes, lookDir, hitEffects, _thorns, _ecvT); if (!foe.puppet) handleAttackFromPlayer(foe, playerFeet); continue; }
-      if (damage > 0) {
+      // a held foe's blow is rolled on the server, yet it connected here: it reaches the strike's dispatcher below,
+      // which is where a vampire feeds
+      if (served) {
+        _led.struck(foe, playerWeapon, foes, lookDir, hitEffects, _thorns, _ecvT);
+        if (!foe.puppet) handleAttackFromPlayer(foe, playerFeet);
+      } else if (damage > 0) {
         onHitSound?.(foe);
         // WeaponManager.cs:569-573 - the splash sits right beside the
         // hit sound, and takes the struck foe's OWN BloodIndex, which
@@ -2166,7 +2171,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       f.batch.conceal = ecv.kind === 'conceal' ? ecv.visual : null;
       setBatchHitFlash(f.batch, foeHitFlash(f, performance.now() / 1000));   // HITFLASH1: a foe struck flashes red - any blow, mine, a peer's, or its owner's stream
       setBatchGlint(f.batch, foeGlint(f.ai, undefined, prefersReducedMotion()) ?? lastStandGlint(f.entity));   // TELL2: a wind-up's glint on the body; RVN4: else phase two's ember rim
-      setBatchEliteGlow(f.batch, eliteGlow(f.entity, performance.now() / 1000, (f.seq * 1.7) % 6.28), performance.now() / 1000);   // ELITE FOES: the pulse
+      drawSpecialFoe(f, performance.now() / 1000, (f.seq * 1.7) % 6.28, playerEntity);   // an Unquiet foe or a champion named where it stands, then its glow's pulse
       const _dv = f.executing || f.sparing || f.portalFx ? fateDissolve(f, Date.now()) : f._pupExec ? fateDissolve({ executing: { at: f._pupExec } }, Date.now()) : f._pupSpare ? fateDissolve({ sparing: { at: f._pupSpare } }, Date.now()) : null;   // REVENANT-FATE / COMPANION-PORTAL: burning away (its owner's too), or through a portal
       if (!_dv && f.portalFx && f.portalFx.dir === 'in') f.portalFx = null;   // through: whole
       setBatchDissolve(f.batch, _dv ? _dv[0] : 0, _dv ? _dv.slice(1) : undefined);
@@ -2331,7 +2336,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       renderer.destroyBatch(c.batch);
       c.batch = renderer.createBillboardBatch(c.archive, c.record, c.size, [c.pos]);
       c.batch.frame = c.anim?.frame ?? 0;   // FA1 slice 3: a REBUILT batch is a new object - it needs the frame too (AUDIT DEX B3: its clock's)
-      if (c.elite) markEliteCorpseBatch(c.batch, c.elitePhase, c.boss);   // ELITE FOES: ...and its outline, in step with itself
+      if (c.elite) markEliteCorpseBatch(c.batch, c.elitePhase, c.yellow);   // ELITE FOES: ...and its outline, in step with itself
     }
   }
 
@@ -2350,7 +2355,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       renderer.destroyBatch(c.batch);
       c.batch = renderer.createBillboardBatch(c.archive, c.record, c.size, [c.pos]);
       c.batch.frame = c.anim?.frame ?? 0;   // FA1 slice 3: a REBUILT batch is a new object - it needs the frame too (AUDIT DEX B3: its clock's)
-      if (c.elite) markEliteCorpseBatch(c.batch, c.elitePhase, c.boss);   // ELITE FOES: ...and its outline, in step with itself
+      if (c.elite) markEliteCorpseBatch(c.batch, c.elitePhase, c.yellow);   // ELITE FOES: ...and its outline, in step with itself
     }
   }
 
@@ -2986,8 +2991,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
     // a Greater Giant is its owner's word - its size and its name, the same for everyone; its blows at me are judged on my
     // copy (ai/puppetBlows.js), which never stood its owner's four times, so they are its owner's: four times, once
     if (Number.isInteger(r.gg) && f.entity.zoneGiant !== r.gg && f.mobileType === WILD_GIANT && !markedOf(f.puppet, (x) => x.entity?.zoneGiant === r.gg)) {
-      markGreaterGiant(f.entity, r.gg);
-      if (!f.entity._ggBlows) { f.entity._ggBlows = true; f.entity.damageScale = (Number.isFinite(f.entity.damageScale) && f.entity.damageScale > 0 ? f.entity.damageScale : 1) * WILD_GIANT_DAMAGE_MULT; }
+      standPuppetGiant(f.entity, r.gg);
     }   // AUDIT WORLD6b-iii(a) B6: a drop against the last STREAMED health - a self-heal cast here made every record after it a hurt
     // AUDIT WORLD6b-iii(a) A3: the blow's and the cast's RECIPIENT ride with their counts (b, u); an older record without
     // them falls back on the live hunt (g), the slice's law

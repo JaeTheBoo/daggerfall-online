@@ -273,7 +273,7 @@ test('SEAT1d THE HOSTS BY SOURCE: the service\'s routes and the Turning\'s write
   assert.match(mk, /const ct = road\.courier > 0 \? await titheAt\(db, nowS, region, boardOf\(board\), env\) : null;/);
   assert.match(mk, /const tt = high == null \? null : await titheAt\(db, nowS, Number\(a\.region\), rowBoard\(a\), env\);/);
   const pr = rd('server-account/src/professions.js');
-  assert.match(pr, /!deep && !isBody && seatsOpenFor\(player, env\) \? levyAt\(db, nowS, region, \[n\.x, n\.y\], env\) : null,/);   // PIN MOVED (GATHER-SPEED): asked beside the ground and the track, at once
+  assert.match(pr, /pixelGround && seatsOpenFor\(player, env\) \? levyAt\(db, nowS, region, \[n\.x, n\.y\], env\) : null,/);   // PIN MOVED (GATHER-SPEED): asked beside the ground and the track, at once
   assert.match(pr, /\.bind\(player\.id, rid, nonce, character, key2, day, node, kind, profession, kept, ROOM,/);   // PIN MOVED (BAG1): the bound is the Stores' or the bag's carried count's (ROOM)
   const w = rd('src/scenes/world.js');
   assert.match(w, /else if \(hub\) townTalk\.say\(hubArrivalLine\(hub\), 5\);\n\s*if \(seat\) seatEdicts\.arrived\(seat\);/);
@@ -281,7 +281,7 @@ test('SEAT1d THE HOSTS BY SOURCE: the service\'s routes and the Turning\'s write
   assert.match(w, /registerEntityFold\(FESTIVE_FOLD, \(e\) => \(e === playerEntity && seatEdicts\.festive\(\) \? festiveMods\(STAT_KEYS_ORDER\) : EMPTY_MODS\)\);/);
   assert.match(w, /setCrimeRepFactor\(\(\) => seatEdicts\.crimeFactor\(\)\);/);
   assert.match(w, /levelBonus: \(\) => seatEdicts\.guardLevelBonus\(Math\.floor\(skyMinutes\(\)\)\),/);   // PIN MOVED (AUDIT SEATS-3 E1): the sky's night
-  assert.match(w, /campPileItems\(\{ level: playerEntity\.level, gender: playerEntity\.gender, luck: liveStat\(playerEntity, 'luck'\), bounty: seatEdicts\.bountyAt\(p\.px, p\.py\) \}\)/);
+  assert.match(w, /campPileItems\(\{ level: playerEntity\.level, gender: playerEntity\.gender, luck: lootLuck\(playerEntity\), bounty: seatEdicts\.bountyAt\(p\.px, p\.py\) \}\)/);
   assert.match(rd('src/systems/loot/pileRolls.js'), /if \(bounty\) items\.push\(\.\.\.generateLootItems\(lootKey,/, 'the Bounty rolls the matrix twice, in the roll both sides call');
   assert.match(w, /sigilDrinks\(xp\); seatEdicts\.campCleared\(foe\?\.site \?\? lairDenOf\(modes\?\.mode === 'dungeon' \? modes\?\.dungeonLocation : null\)\)\.catch\(\(\) => \{\}\); \}\);/);   // PIN MOVED (AUDIT BAY-LEFT, its packages merged: the mode read guarded on its object, audit24_wave37). PIN MOVED (BAY-LEFT-SEA): a foe of no camp in a lair past the Bay - its den's (seatEdicts.js lairDenOf)
   assert.match(w, /minutes: \(\) => worldMinutes\(\),\n\s*regionAt: \(px, py\) => maps\.getRegionIndexAt\(px, py\),/);   // PIN MOVED (AUDIT SEATS-3 F5): the edicts' own, not REP4's

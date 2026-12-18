@@ -4,7 +4,7 @@ Where the server decides what a realm character holds. Each field of a realm sav
 fields move only by an act the game server's judge ran or by the home's own rule, and a checkpoint keeps the home's
 values of them. Today they are the character's makeup (race, class, reflexes, biography, masteries and
 specialisations), its level, attributes and maximum health, its spellbook, its five motion skills, its two clocks,
-its last night, its held clock, and its bank, deeds and ship. The fields of the systems not under the server yet still take the page's word, in a list that only
+its last night, its held clock, its bank, deeds and ship, and its imprints. The fields of the systems not under the server yet still take the page's word, in a list that only
 shrinks.
 
 A character's home (`Character-Home.md`) also keeps an **owned copy** of its save's values beside the save. Only what
@@ -30,7 +30,7 @@ count. That is a departure the multiplayer game needs, and every rule it counts 
 `masteredSkills`, `arcanePath` and `martialPath`, the level's fields (`level`, `stats`, `maxHealth`, the two
 level-up skill sums, `levelingSystem`, `levelProgress` and `levelRollUp`), `lastMadeIndex`, the index the spell
 maker gave last, `swappedFrom`, the lists a skill swap gave up, and the bank's, the deeds' and the ship's fields
-(Gold, the bank and the ship). Only an act or the boot moves them. `once`:
+(Gold, the bank and the ship), and the imprints held (`imprintCharges`). Only an act or the boot moves them. `once`:
 `characterId`, `legacyChoice`, `pathPrompted` and `martialPrompted`. The page may set one that is unset, and never
 clear it. `rises`: the five gift markers and `oghmaRead`. The page may raise one, as a whole number,
 and never lower it. A field the server holds no value for takes an empty value from the page: null, false, an empty
@@ -44,6 +44,9 @@ never passes the realm's minute at the checkpoint (`sharedClassicMinutes`): past
 minute and tells the page. The character's clock has no ceiling yet, so journeys, sentences, quests and cures still
 move it on the page's word. The page moves a told clock only forward, and a told world minute is the lowest its next
 saves stamp (`src/systems/serverFields.js`).
+
+The page did not live the minutes a told clock moves, so their magic rounds run shielded, as a fast travel's do
+(`syntheticTimeIncrease`). Effects still age over them, but the sun and holy ground burn nothing in them.
 
 **The held clock.** `held` is an `act` field that only the home writes (`src/net/realm/heldClock.js`). It counts
 game minutes the server vouches for: 12 for each real minute the home holds the character on a live socket, and
@@ -754,7 +757,7 @@ empty book. The refusals are `summon`, `rooms` and `book`, under `realm-birth`.
 ## Crafts
 
 **The acts** (`src/systems/item/itemActs.js`). Where acts go through a home, the crafts the page once rolled are
-money acts. The Reforge's hone, reforge, imbue, gem extraction and Codex imprint, a temple's curse lift and the Item
+money acts. The Reforge's hone, reforge, imbue, gem extraction, Gain Imprint and imprint, a temple's curse lift and the Item
 Maker's enchant need a seat in a building. A gem set or shattered out, a salvage, a fletching, the classic potion maker's mix that
 makes a potion and a raw food cooked at a fire need none. The home adds its seed `r`. Each rule is the craft's own
 function, run by the judge on the home's copy of the character and rolled on that seed, so no page knows the roll
@@ -771,15 +774,17 @@ ahead.
 | `enchant` | `u`, the piece, or `k`, a stack's key; `e`, the picks, each `[effect, setting, list]`; `nm`, a new name. The home writes `d`, the rank's share off, and `m`, the classic minute |
 | `potionMix` | `c`, the cauldron's units, each `[template, group]`, 1 to 8 |
 | `cook` | `t`, `g` and `s`, the raw food's template, group and stage; `w`, `i` or `b` |
-| `imprint` | `u`, the Rare; `x`, the found Legendary whose power it takes |
+| `imprintGain` | `u`, the Legendary to destroy |
+| `imprint` | `u`, the Rare; `x`, the Legendary whose power it takes, one imprint of it held |
 
 **The answer's pieces** (`src/net/realm/craftBook.js`). The judge reads the character's lists before and after the
 rule and answers what moved as `pc`: the single pieces gone (`x`), the ones changed (`b`, whole), the ones made (`n`),
 and each stacking kind's count moved in a list (`s`, with the record that rose). The home lays it on the save it holds
 at once (`server/src/homeCrafts.js` `craftOnSave`). Each new piece goes in under an id the home mints, and a made
-piece must pass the item law. The home lets go of any arrival or change it recorded for those pieces before. A piece
-or a count the answer names that the save no longer holds lays nothing, and the act answers `again`. The `did`
-carries `pc` as laid, and the page lays the same answer. So the next frame and checkpoint find the result held.
+piece must pass the item law. A rise never joins a worn piece. The home lets go of any arrival or change it recorded
+for those pieces before. A piece or a count the answer names that the save no longer holds lays nothing, and the act
+answers `again`. The `did` carries `pc` as laid, and the page lays the same answer. So the next frame and checkpoint
+find the result held.
 
 **A piece with no id.** With `claims` off the home gives single pieces no id, so no act can name them. The page then
 works a craft on such a piece itself, as offline (`src/systems/homeClaims.js` `homeNamesPieces`): the Reforge's
@@ -802,9 +807,11 @@ for the account. The page's `d` is dropped. If the service does not answer, the 
 taken. The page still shows its own price, and the home's price is the one paid. The minute the rows are laid at is
 the save's classic minutes, never the page's `m`.
 
-**The imprint** asks which Legendaries are found of the codex in the save the home sent
-(`game-server/src/craftHeld.js` `craftHeld`, `src/systems/loot/lootImprint.js` `codexFoundIn`). A codex the page puts
-on the act is never read. The codex itself is the page's record in the save.
+**The imprints** are a count in the save, `imprintCharges`, under `act` (`src/systems/loot/lootImprint.js`).
+`imprintGain` destroys a known Legendary for one imprint of its power, and `imprint` spends one. Each answers the
+count as `set`, and the page lays it. A count the page sends is never taken. A save with no count gets one imprint of
+each Legendary its codex found, at its boot (`src/systems/save/save.js` `restorePlayer`). The codex is the page's
+record in the save. A home with no count yet tells the page none, and the page keeps the count its own load made.
 
 **The page** (`src/systems/item/craftAsk.js`). The Reforge's window, the pack's gem and salvage presses, the Item
 Maker, the potion maker and the camp's cooking list ask the realm when acts go through a home. Each asks the craft's
@@ -851,6 +858,27 @@ object. The kind may also be `boot`, the home's own ask at a checkout.
 | 500 `error` | The rule threw, or its thread ran past 3 seconds or was lost. |
 | 503 `files` | A spell act, on a thread that read no spell records. |
 | 503 `busy` | 64 acts wait already, the act waited 4 seconds unrun, or the judge is closing. |
+
+**A pixel's ground.** The account service asks the same door `{ k: 'ground', px, py }`, with no save
+(`src/net/realm/groundLaw.js`), at each harvest of a node on a map pixel. The judge answers
+`{ ok: true, climate, region, jungle }` from its maps, composed as the page composes them, and the continent's jungle
+zones (`game-server/src/groundJudge.js`). `region` is null at sea. A thread without the game's files, or without the
+continent for a pixel past the Bay, answers `{ ok: false, why: 'files' }`. The service reaches the judge through its
+own `JUDGE` binding (`ACCOUNT_JUDGE_URL`).
+
+**A dungeon's ground.** The service asks `{ k: 'dungeonground', id }`, with no save, at a dungeon vein's harvest and
+for the dungeon a page stands in. The id is the one the professions key a dungeon by (`src/systems/discovery.js`
+`discoveryKeyOf`): a Bay location's map pixel, else the whole id of a place past the Bay. The judge answers
+`{ ok: true, climate, region }` for that place's pixel (`game-server/src/judgePlaces.js` `dungeonGround`). An id that
+names no place answers `{ ok: false, why: 'unknown' }`. A thread without the game's files, or without the continent for
+an id past the Bay, answers `{ ok: false, why: 'files' }`.
+
+**A region's land and the day's Motherlodes.** The service asks the same door `{ k: 'land', region }` and
+`{ k: 'lodes', day }`, with no save (`src/net/realm/landLaw.js`). The judge reads the continent's maps once a thread,
+every eighth pixel each way, by region and climate (`game-server/src/landJudge.js`). `land` answers
+`{ ok: true, climates }`, the climates the region stands on, for its Court writs. `lodes` answers `{ ok: true, sites }`,
+the day's three Motherlode sites on mountains and deserts, picked by `src/net/motherlodeLaw.js` `motherlodeSites`. A
+thread that has not installed the continent answers `{ ok: false, why: 'files' }`.
 
 **How it judges** (`actVerdict.js`). The save is restored onto a fresh sheet, as a seat's record is
 (`character.js` `restoredSheet`): an online character, as its page is, with its own powers counted. The rule runs on
@@ -978,8 +1006,9 @@ was refused stands on the stock sheet, so it holds its uses and no foe rolls its
 the value and mastery its uses were weighed at. Below 100 a pupil trains at the pupil's factor. Past 100 a mastered
 skill counts a challenging foe, the spam counter, or the ground the replayed body covered. A blow or a spell notes its
 foe where the page's roll does, at the tier the seat's own page copy of that foe teaches at
-(`game-server/src/seatChallenge.js`), scaled by the seat's standing as its page scales the copy. A blow's swing counts
-after the note, and a dodge before it. The carries live on the character's tally (`SeatTally`), never on its sheet,
+(`game-server/src/seatChallenge.js`), scaled by the seat's standing as its page scales the copy. That level is times
+the foe's strength (`src/systems/foeStrength.js`), read off the server's own build, which every copy reads alike. A
+blow's swing counts after the note, and a dodge before it. The carries live on the character's tally (`SeatTally`), never on its sheet,
 and run on the server's clock.
 
 **The carries between seats.** The game server's main thread keeps each character's carries (`game-server/src/pool.js`).
@@ -1178,9 +1207,10 @@ Gold from a source nobody named (`misc`: the console's and the probes' door) cap
 nothing too, so it is paid only where the home watches.
 
 **Kinds paid out of a server's record.** Under `claims on` a `held` kind is paid only out of what the server holds: a
-quest's take, a receipt's roll for a bounty, a contract, a spoil or a deed, and a sale's room. The hour's ceiling
-neither cuts it nor counts it, and its cap is that record's. The other kinds still share the ceiling, since part of
-each is the page's word: `cache`, `misc`, `pick`, `prize`, `sea`, `start`, `take`, `trade` and `wager`.
+quest's take, a receipt's roll for a bounty, a contract, a spoil or a deed, and a sale's room. A sale's room lasts
+`SALE_ROOM_S` held seconds from the sale (`claimBook.js` `saleRoomed`). The hour's ceiling neither cuts a `held` kind
+nor counts it, and its cap is that record's. The other kinds still share the ceiling, since part of each is the
+page's word: `cache`, `misc`, `pick`, `prize`, `sea`, `start`, `take`, `trade` and `wager`.
 
 **Load gifts** (`src/net/realm/giftBook.js`, `server/src/homeGifts.js`). A save from before a gift (the wallet, the
 binder and its starter deck, the lockpicks, the Portal Stones, the Portal Book) is given it once as it is restored. The
@@ -1389,9 +1419,9 @@ save.
 answer (`server/src/homeArrivals.js`): a bought piece, a body's piece the server granted, a quest's piece, one
 another character gave. So the record the game server reads holds it, and the moved pack asks the seat to read
 again. A single piece goes in under its id, as the home holds it; never the page's word on its power. A stack goes
-in up to the room the home gave its kind, and that room is given back. A piece goes in worn by nothing: what is
-worn is the game server's word (What is worn, below). The checkpoint that carries the piece finds it held and
-counts it once.
+in up to the room the home gave its kind, and that room is given back. It never joins a worn piece. A piece goes in
+worn by nothing: what is worn is the game server's word (What is worn, below). The checkpoint that carries the piece
+finds it held and counts it once.
 
 **The record laid is the server's** (`server/src/homeServedArrivals.js`). A door proves an arrival; the home then
 lays the server's own record of it. A place's stock answers each take's records (`ps`). A quest's minted piece keeps
@@ -1409,7 +1439,13 @@ A grant past them goes into the save at once; another record past them is let go
 the least the server stands behind: not known, at the record's wear or `LEAST_WEAR`. Under `log` the page's row is
 laid.
 
-Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
+Under `log` nothing is taken but what the item law refuses, and each rule that would have spoken is counted as
+`log-item-` and its name.
+
+**The item law judges new pieces** (`heldUnchanged`). An arrival the game could not make is refused (`law`) under
+`log` too. A page sends its held pieces again at a join. A single piece the home holds under that id, with nothing
+gained, is the home's own, so the law does not refuse it there. The checkpoint's law judges a held piece instead,
+holds the character, and staff may excuse the finding. A held piece that came back stronger is judged as new.
 
 **A piece taken back is told.** When the home's answer takes pieces back out of the lists, the player reads one HUD
 line (`src/systems/packRefusals.js`). It names the first piece, with its count for a stack, says how many more went,
@@ -1493,10 +1529,12 @@ seats are told what the character wears, read off the copy (`kit`), and draw it 
 (`_wornLaid`). Only the seat that plays the record is heard.
 
 **A piece the copy lacks waits.** A set naming a piece the copy does not hold yet, bought or taken a moment ago,
-waits while the record is read again each `WEAR_REREAD_MS`. Its home took the piece into its save when it came, so
-the next read finds it. Past `WEAR_WAIT_MS` the set is refused (`worn`, its reason and the server's set): the page
-lays the server's set back and shows one line. A seat with no realm character has no copy, and its sets are let go.
-A seat no relay's pass opened for (`seatPassGate.js`) waits too, and its room is told nothing of it until one opens.
+waits while the record is read again each `WEAR_REREAD_MS`. A bought or granted piece went into its home's save when
+it came. A piece taken out of the character's own storage or its wagon is in the save already, but not in its pack,
+so that take asks a checkpoint at once (`src/systems/item/itemTransfer.js` `applyTransfer`). Either way the next read
+finds it. Past `WEAR_WAIT_MS` the set is refused (`worn`, its reason and the server's set): the page lays the
+server's set back and shows one line. A seat with no realm character has no copy, and its sets are let go. A seat no
+relay's pass opened for (`seatPassGate.js`) waits too, and its room is told nothing of it until one opens.
 
 ## A place's stock
 
@@ -1601,7 +1639,8 @@ arena bookmaker's collected winnings, which are claimed as `wager` on the page's
 companion's pack is no stock kind. The home counts the coin in it with the purse (`homeChange.js` `countGold`).
 The window that opens such a list marks it (`src/systems/ownStorage.js`), and coin taken out of it is told as moved,
 claimed of nobody. A checkpoint weighs the purse and the storage together against the home's count. A page that
-marks a stranger's pile as its storage is cut to that count and flagged (`purse`).
+marks a stranger's pile as its storage is cut to that count and flagged (`purse`). A piece taken out of it into the
+pack asks a checkpoint at once, as one out of the wagon does, so the game server finds it in the pack (What is worn).
 
 **A counter's price.** A shelf's roll names its counter's terms: the shop's quality that day and the region's
 index on the world's price walk (`stockRolls.js` `counterTerms`). The home's `rolled` frame carries them as `qy`
@@ -1684,7 +1723,8 @@ run; a fall is never judged. A halo's socket is not watched: the cell whose cove
 (`stepCeilings`). The judge on the game server works them out (`PACE_KIND`, `game-server/src/character.js`
 `recordPace`): it restores the save the home holds, as a seat's record is restored, and runs the game's formulas on
 it. So the Speed attribute, the Running skill, what the character wears, the effects on it and its powers all count,
-and a skill mastered past 100 counts as the game counts it. The run on foot is `runSpeed`; the gallop is the ride
+and a skill mastered past 100 counts as the game counts it. The run on foot is `runSpeed` with Athleticism's stride
+(`runStrideOf`); the gallop is the ride
 base on the best horse there is. Flight and a boat have no pace of their own yet: a body that flies or stands
 aboard is held to `wing`. Until a pace is known, the game's top speeds stand (`STEP_MPS`).
 
@@ -2492,7 +2532,9 @@ alone, and a stack carries no id, so its mark is the page's word.
   - the page's side. `test/systems/wearlaw.test.js`, `test/scenes/gswearhost.test.js` and
   `test/tooling/playwear.test.js` - the law, the host, and bots on a real server: a blade, plate and an amulet worn at
   once, the next blow, another player told, a bought piece, a made-up piece refused. `charhome_events.test.js` - the
-  set laid on the save and over a checkpoint, and another seat's let be. Mutants: `tools/mutants/equip.json`.
+  set laid on the save and over a checkpoint, and another seat's let be. `storage_take_checkpoint.test.js` - a piece
+  taken out of the character's own chest or wagon asks a checkpoint, and a body's piece or coin asks none. Mutants:
+  `tools/mutants/equip.json`.
 - `test/server/charhome_record.test.js` - over the real vault: the record door's answers and refusals, a revision not
   sent twice, and the game server's read from the home, from the service, and in a player's house. A read the page
   forged names no seat, and a sealed one needs no token. A seat's read again, with no token.

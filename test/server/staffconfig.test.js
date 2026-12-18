@@ -18,6 +18,7 @@ import { createSettingsDoor } from '../../infra/realm/settingsDoor.mjs';
 import { STATUS_METRICS } from '../../server-account/src/staffStatus.js';
 import { BUDGET_DEFAULT } from '../../server-account/src/budget.js';
 import { PROGRESS_LINE } from '../../server-account/src/progress.js';
+import { DEFAULT_DAY_ODDS } from '../../src/world/dungeon/dungeonDayRoll.js';
 import { verifyOrder } from '../../src/net/identityToken.js';
 import { RELAY_CFG_KEYS } from '../../src/net/relayCfg.js';
 import { SAFE_LAW_PATH } from '../../src/net/wire.js';
@@ -142,9 +143,10 @@ test('an Admin reads every group: the relay\'s settings as its hub holds them, t
   const gateRole = relay.find((setting) => setting.key === 'gateRole');
   assert.deepEqual([gateRole.value, gateRole.held, gateRole.fromVar], ['111111111111111111', false, '111111111111111111'], 'from its var');
   const realm = groupOf(read, 'realm').settings;
-  assert.deepEqual(realm.map((setting) => [setting.key, setting.held]), [['budget', false], ['progress', false]]);
+  assert.deepEqual(realm.map((setting) => [setting.key, setting.held]), [['budget', false], ['progress', false], ['dungeons', false]]);
   assert.deepEqual(realm[0].value, BUDGET_DEFAULT);
   assert.deepEqual(realm[1].value, PROGRESS_LINE);
+  assert.deepEqual(realm[2].value, DEFAULT_DAY_ODDS, "the dungeons' odds stand at the Bay's own mix");
   assert.deepEqual(groupOf(read, 'limits').settings.map((setting) => setting.key), Object.keys(STATUS_METRICS));
   const restart = groupOf(read, 'restart').settings;
   assert.deepEqual(restart.map((setting) => setting.key), RESTART_SETTINGS.map((setting) => setting.name));
@@ -328,6 +330,19 @@ test('the realm\'s lines are set by their own law, through the setter the develo
   const rows = service.audits('config-set');
   assert.deepEqual(rows.map((entry) => [entry.detail.key, entry.outcome]), [['budget', 'ok'], ['budget', 'failed'], ['progress', 'ok'], ['wages', 'failed']], 'a setting no group names is written down too');
   assert.equal(rows[0].detail.was, null, 'nothing stood before');
+});
+
+test("the dungeons' odds are a realm line too: saved by their own law, read back, and a kind with no types refused", async () => {
+  const service = await stand();
+  const odds = { ...DEFAULT_DAY_ODDS, kinds: { 4: 0, 7: 1, 10: 0, 12: 0 }, sizes: { small: 0, medium: 1, full: 0 }, eliteShare: 0.5 };
+  const set = await service.admin('/v1/staff/config/set', { system: 'realm', key: 'dungeons', value: odds });
+  assert.equal(set.status, 200, JSON.stringify(set.body));
+  assert.deepEqual(set.body.value, odds);
+  const shown = groupOf(await service.admin('/v1/staff/config'), 'realm').settings.find((setting) => setting.key === 'dungeons');
+  assert.deepEqual([shown.held, shown.by, shown.value], [true, 'SirMcMobdon', odds]);
+  const typeless = { ...odds, dungeonTypes: { 4: DEFAULT_DAY_ODDS.dungeonTypes[4] } };
+  assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'realm', key: 'dungeons', value: typeless })).body, { error: 'config-value' });
+  assert.deepEqual(service.audits('config-set').map((entry) => [entry.detail.key, entry.outcome]), [['dungeons', 'ok'], ['dungeons', 'failed']]);
 });
 
 test("a status limit is set through the status page's own setter, checked and audited there", async () => {

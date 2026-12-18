@@ -18,7 +18,7 @@ import { tokenHidden as mapTokenHidden } from '../../src/net/staffMap.js';
 import { reconnectWave } from '../../src/net/reconnectWave.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
 import * as H from '../../src/net/hubShards.js';
-import { rosterRows, rosterTitle, partyRosterSource, guildRosterSource, localRosterSource, placedRosterSource } from '../../src/net/roster.js';
+import { rosterRows, partyRosterSource, guildRosterSource, localRosterSource, placedRosterSource } from '../../src/net/roster.js';
 
 const quiet = async (fn) => { const keep = { info: console.info, warn: console.warn, log: console.log }; console.info = console.warn = console.log = () => {}; try { return await fn(); } finally { Object.assign(console, keep); } };
 const turn = () => new Promise((r) => setImmediate(r));
@@ -106,7 +106,7 @@ for (const hidden of [true, false]) test(`HIDDEN-UNCOUNTED: a staff game's World
     assert.deepEqual(all.map((s) => s.roomCount), [want, want, want], 'AUDIT P3: the hub\'s own count, as every room says it (`sayCounts`)');
     assert.equal(staff.hidden, hidden, 'the session notes its hello\'s mark');
     assert.equal(a.hidden, false);
-    for (const s of all) assert.equal(rosterRows(s).total, want, `${s.name}: ${rosterTitle(rosterRows(s).total)}`);
+    for (const s of all) assert.equal(rosterRows(s).total, want, `${s.name} counts the room as everyone else does`);
     const own = rosterRows(staff).rows.filter((r) => r.me);
     assert.deepEqual(own.map((r) => r.id), hidden ? [] : ['stf-0003'], hidden ? 'no row of its own' : 'its own row, marked');
     assert.deepEqual(rosterRows(staff).rows.map((r) => r.name).filter((n) => n !== 'Mob'), ['Alpha', 'Beta'], 'and everyone it can see');

@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { hostText } from '../hostText.mjs';
 
 import { standService, T0, clockPicksLodes } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { watchPixelOk, watchReceiptValid } from '../../src/net/watchReceipt.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { motherlodeSites } from '../../src/net/motherlodeLaw.js';
@@ -42,52 +43,45 @@ const DAY0 = utcDay(T0);
 
 // ─── C2-1: THE MOTHERLODES' GROUND ─────────────────────────────────────────────────────────────────────────────────
 
-test('AUDIT ETHER-OW C2-1, the law: the Watch\'s ground is the Bay\'s map, one home - the relay mints on it, the service takes a receipt on it, and a Motherlode is sited on it alone: an isle\'s witnessed mountain past the Veil is never a site, the Bay\'s beside it are (mutants: the site\'s pixel unread, the Watch\'s ground the world\'s)', () => {
+test('AUDIT ETHER-OW C2-1, the law: the Watch\'s ground is the Bay\'s map, one home - the relay mints on it, the service takes a receipt on it, and a Motherlode is sited on it alone: an isle\'s mountain past the Veil is never a site, the Bay\'s beside it are (mutants: the site\'s pixel unread, the Watch\'s ground the world\'s)', () => {
   // PIN MOVED (WW7-5, World-Wide.md WW7-5): the land past the Bay is the Watch's too - never the Veil's box, the isles' still none
   assert.deepEqual([watchPixelOk(0, 0), watchPixelOk(999, 499), watchPixelOk(1000, 0), watchPixelOk(0, 500), watchPixelOk(-1, 0), watchPixelOk(0, -1), watchPixelOk(1.5, 2), watchPixelOk(H.px, H.py)],
     [true, true, true, true, true, true, false, false]);
   const claims = { s: 'a'.repeat(16), x: 10, y: 20, c: 1, i: 1000, e: 1060 };
   assert.equal(watchReceiptValid({ ...claims }), true, 'a receipt on the map');
   assert.equal(watchReceiptValid({ ...claims, x: H.px, y: H.py }), false, 'never past the Veil');
-  // the sites: the isles' confirmed mountains are never one - alone, none; beside the Bay's, the Bay's
-  const isles = Array.from({ length: 6 }, (_, i) => ({ x: H.px + i, y: H.py, climate: M, region: ETHER_REGION }));
-  const bay = Array.from({ length: 4 }, (_, i) => ({ x: 200 + i, y: 80, climate: M, region: 21 }));
+  // the sites: the isles' mountains are never one - alone, none; beside the Bay's, the Bay's
+  const isles = Array.from({ length: 6 }, (_, i) => ({ x: H.px + i, y: H.py, climate: M }));
+  const bay = new Map([21, 22, 24].map((region, r) => [region, Array.from({ length: 4 }, (_, i) => ({ x: 200 + i, y: 80 + r, climate: M }))]));
   for (let day = DAY0; day < DAY0 + 20; day++) {
-    assert.deepEqual(motherlodeSites(day, isles), [], 'the isles alone: none');
-    const both = motherlodeSites(day, [...isles, ...bay]);
+    assert.deepEqual(motherlodeSites(day, new Map([[ETHER_REGION, isles]])), [], 'the isles alone: none');
+    const both = motherlodeSites(day, new Map([[ETHER_REGION, isles], ...bay]));
     assert.equal(both.length, 3);
     assert.ok(both.every((s) => watchPixelOk(s.x, s.y)), 'the Bay\'s, every day');
-    assert.deepEqual(both, motherlodeSites(day, bay), 'as if the isles were never witnessed');
+    assert.deepEqual(both, motherlodeSites(day, bay), 'as if the isles held no mountains');
   }
   // one home: the relay's mint and the service's site read it
   assert.match(src('server/src/index.js'), /const \[x, y\] = mapPixelOfWire\(p\.x, p\.z\);\n {4}if \(!watchPixelOk\(x, y\)\) return;/);
-  assert.match(src('src/net/motherlodeLaw.js'), /\.filter\(\(c\) => c && watchPixelOk\(c\.x, c\.y\) && motherlodeGround\(c\.climate\)\)/);
+  assert.match(src('src/net/motherlodeLaw.js'), /const lodeGroundOk = \(pixel\) => !!pixel && watchPixelOk\(pixel\.x, pixel\.y\) && MOTHERLODE_CLIMATES\.includes\(pixel\.climate\);/);
+  assert.match(src('src/net/motherlodeLaw.js'), /pixels: \(pixels \?\? \[\]\)\.filter\(lodeGroundOk\)/);
 });
 
-test('AUDIT ETHER-OW C2-1, the service: the day\'s three read from witnessed ground (the real Worker over node:sqlite) - an isle\'s confirmed pixels past the Veil give no Motherlode, and beside the Bay\'s the three are the Bay\'s (mutant: the site\'s pixel unread)', async () => {
+test('AUDIT ETHER-OW C2-1, the service: the day\'s three the judge picks (the real Worker over node:sqlite) - an isle\'s mountains past the Veil give no Motherlode, and beside the Bay\'s the three are the Bay\'s (mutant: the site\'s pixel unread)', async () => {
   const realNow = Date.now;
   Date.now = () => (DAY0 * DAY + 60) * 1000;
   try {
-    const stand = async (pixels) => {
-      const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac' });
-      const raw = s.env.DB._raw;
-      const witnesses = [await s.registered('Wita'), await s.registered('Witb'), await s.registered('Witc')];
-      for (const [x, y, region] of pixels) {
-        for (const w of witnesses) {
-          raw.prepare('INSERT INTO world_witness (kind, key, account, report, region, at) VALUES (?, ?, ?, ?, ?, ?)')
-            .run('pixel', `${x},${y}`, w.id, `${M},${region}`, region, DAY0 * DAY - 3600);
-        }
-      }
+    const stand = async (lodeLand) => {
+      const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...judgeBound(fakeJudge(() => null, { lodeLand })) });
       const ann = await s.registered('Ann');
       await clockPicksLodes(s);
       return s.call('/v1/prof/motherlodes', { character: ann.character }, ann.secret);
     };
-    const isles = Array.from({ length: 6 }, (_, i) => [H.px + i, H.py, ETHER_REGION]);
-    const none = await stand(isles);
+    const isles = [ETHER_REGION, Array.from({ length: 6 }, (_, i) => ({ x: H.px + i, y: H.py, climate: M }))];
+    const none = await stand(new Map([isles]));
     assert.equal(none.status, 200, JSON.stringify(none.body));
     assert.deepEqual(none.body.lodes, [], 'the isles alone: no Motherlode');
-    const bay = Array.from({ length: 4 }, (_, i) => [200 + i, 80, 21]);
-    const r = await stand([...isles, ...bay]);
+    const bay = [21, 22, 24].map((region, r) => [region, Array.from({ length: 4 }, (_, i) => ({ x: 200 + i, y: 80 + r, climate: M }))]);
+    const r = await stand(new Map([isles, ...bay]));
     assert.equal(r.body.lodes.length, 3);
     assert.ok(r.body.lodes.every((l) => watchPixelOk(l.x, l.y)), 'every one a pixel the Watch can vouch for');
   } finally {

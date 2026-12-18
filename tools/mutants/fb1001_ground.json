@@ -2,7 +2,7 @@
   {
     "name": "GROUND-STALE-the-answer-never-marks",
     "file": "src/net/profBook.js",
-    "old": "      staleGround(h.node);   // GROUND-STALE: this harvest may be the witness that confirmed its ground\n",
+    "old": "      staleGround(h.node);   // a dungeon the judge did not read is asked again\n",
     "new": "",
     "tests": [
       "test/net/fb1001_ground.test.js"
@@ -11,26 +11,17 @@
   {
     "name": "GROUND-STALE-the-refusal-never-marks",
     "file": "src/net/profBook.js",
-    "old": "    staleGround(h.node);   // GROUND-STALE: a refusal",
-    "new": "    // staleGround(h.node);   // GROUND-STALE: a refusal",
+    "old": "    staleGround(h.node);   // a refusal",
+    "new": "    // staleGround(h.node);   // a refusal",
     "tests": [
       "test/net/fb1001_ground.test.js"
     ]
   },
   {
-    "name": "GROUND-STALE-the-book-asks-past-the-stale",
-    "file": "src/net/profBook.js",
-    "old": "return !(p && p.day >= held) || p.stale === true; }).slice(0, PROF_PIXELS_MAX);",
-    "new": "return !(p && p.day >= held); }).slice(0, PROF_PIXELS_MAX);",
-    "tests": [
-      "test/net/fb1001_ground.test.js"
-    ]
-  },
-  {
-    "name": "GROUND-STALE-the-host-never-asks-a-known-pixel",
+    "name": "GROUND-READ-the-pixel-stood-at-its-least",
     "file": "src/scenes/gatherHost.js",
-    "old": "(book.pixelWanted ? book.pixelWanted(x, y) : !book.pixel(x, y))",
-    "new": "!book.pixel(x, y)",
+    "old": "...rolled, tables, info, confirmed: true, specs, book, near:",
+    "new": "...rolled, info, confirmed: false, specs, book, near:",
     "tests": [
       "test/net/fb1001_ground.test.js"
     ]
@@ -54,21 +45,23 @@
     ]
   },
   {
-    "name": "GROUND-MIDNIGHT-yesterday-as-today",
+    "name": "GROUND-MIDNIGHT-the-dungeon-yesterday-as-today",
     "file": "src/net/profBook.js",
-    "old": "if (!before || before.day !== day || before.state !== p.state) changed.push(p);",
-    "new": "if (!before || before.state !== p.state) changed.push(p);",
+    "old": "        const same = before ? before.day === day && before.state === ground : ground === 'none';",
+    "new": "        const same = before ? before.state === ground : ground === 'none';",
     "tests": [
       "test/net/fb1001_ground.test.js"
     ]
   },
   {
-    "name": "GROUND-MIDNIGHT-the-dungeon-yesterday-as-today",
+    "name": "GROUND-STALE-a-first-none-stands-again",
     "file": "src/net/profBook.js",
-    "old": "return !before || before.day !== day || before.state !== (d?.state ?? 'none') ? [id] : [];",
-    "new": "return !before || before.state !== (d?.state ?? 'none') ? [id] : [];",
+    "old": "        const same = before ? before.day === day && before.state === ground : ground === 'none';",
+    "new": "        const same = before ? before.day === day && before.state === ground : false;",
     "tests": [
-      "test/net/fb1001_ground.test.js"
+      "test/net/fb1001_ground.test.js",
+      "test/net/dayturn.test.js",
+      "test/systems/gf2_veincracks.test.js"
     ]
   },
   {

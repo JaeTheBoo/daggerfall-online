@@ -1,0 +1,20 @@
+[
+  {
+    "name": "sale-room-from-the-last-fold",
+    "file": "server/src/characterHome.js",
+    "old": "soldWorth, this._heldNow(h).clock.seconds)",
+    "new": "soldWorth, clock.seconds ?? 0)",
+    "tests": [
+      "test/server/claims_purse.test.js"
+    ]
+  },
+  {
+    "name": "sale-room-lapsed-kept",
+    "file": "src/net/realm/claimBook.js",
+    "old": "  const live = until > seconds ? room : 0;\n  return claimBookOf({ ...b, sr:",
+    "new": "  const live = room;\n  return claimBookOf({ ...b, sr:",
+    "tests": [
+      "test/server/claims_purse.test.js"
+    ]
+  }
+]

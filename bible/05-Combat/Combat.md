@@ -15,8 +15,9 @@ every fight.
 - **The swing machine** (`src/characters/weaponStates.js`): DFU's weapon states for the player and foes: strike
   frames, the hit frame, the bow's draw, hold and loose, equip delays.
 - **The player's swing law** (`swingFrameSeconds`): a frame's time is DFU's frame at Speed 50
-  (`SWING_BASE_FRAME`) times `swingTempo(Speed)` (1.4 at 0, 1 at 50, 0.6 at 100) times `swingHeft` (the weapon's
-  base weight as the arm feels it, `(150 - Strength)%` of it, 4.5% a kilogram past 2.5 kg, at most 35%) times
+  (`SWING_BASE_FRAME`) times `swingTempo(Speed)` (1.4 at 0, 1 at 50, 0.6 at 100; past 100 Speed quickens through
+  the pace, `04-Characters/Attributes.md`) times `swingHeft` (the weapon's base weight as the arm feels it,
+  `(150 - Strength)%` of it with Strength read up to 150, 4.5% a kilogram past 2.5 kg, at most 35%) times
   `swingHandling` (per weapon type; every short blade handles as a dagger; two-handers 6% more). A frame is held to
   `SWING_FRAME_MIN`..`SWING_FRAME_MAX` (0.09 to 0.4 s). `src/combat/swingLaw.js` reads the weapon in hand for it.
   Foes, peers' walkers and viewers keep DFU's line.
@@ -27,7 +28,22 @@ every fight.
   With Morrowind's data the Morrowind arms stand instead (`src/combat/fpArm.js`); the arm fits each blow's wind-up and
   release to the machine's hit (`blowSchedule`), so a fast swing draws every blow.
 - **Player melee** (`src/combat/playerWeapon.js`): drag-to-swing, the direction buttons, the hit's reach and
-  resolution. Arrows fly as missiles (`src/combat/arrowFlight.js`).
+  resolution. Arrows fly as missiles (`src/combat/arrowFlight.js`). A body the relay runs (a boss, a crystal, a
+  tuning-fork, a boss's host, an arena rival) is reached at its surface (`bossReach`). It is in view when that surface
+  point is on the screen, or the point on its axis that the look aims at (`bodySight`, `src/world/gate/gateBoss.js`).
+  So a short body stays hittable up close, and from inside it.
+- **The backstab** (`src/combat/backstabLaw.js`): a player's blow that lands on a foe facing away always adds flat
+  damage from Backstabbing. The skill is read as the sheet shows it, trained points and gear, with no ceiling
+  (`backstabSkillOf`, `src/scenes/hostCombat.js`). Each point to 100 adds 0.8, each from 100 to 200 adds 0.4 and
+  each past 200 adds 0.2, rounded: 100 adds 80, 200 adds 120, 300 adds 140. The bonus joins the roll before the
+  critical strike, so a critical strike multiplies it too. It adds nothing to the chance to hit, and a miss or a blow
+  that rolled nothing takes none. The stats card shows it, and the balance log names it as the `backstab` step.
+- **Short-blade follow-ups** (`src/combat/shortBladeFollowUps.js`): online, a short blade's blow that lands on a foe
+  lands again for a share of its damage, so a small blade deals its damage in more, smaller hits. A Dagger adds two
+  hits of 15%, a Tanto and a Shortsword one of 30%, a Wakizashi one of 25%. A hit under one point is left out. The
+  hits land at once with no roll of their own, each with its own number tagged Quick Cut, and the balance log counts
+  them as a `power`. The page's strike, a game server's seat blow and a relay body's blow all land them through
+  `lootFollowUps` (`src/systems/loot/lootPowers.js`). Never offline, at a player or at a warded foe.
 - **Foes** use the same formulas and machine through the enemy port (`Characters-Arc.md`), with their equipment and
   per-part armour from `src/combat/enemyEquipment.js`.
 - **Voices** (`src/combat/combatVoices.js`) and blood (`Blood-Arc.md`) answer hits.
@@ -37,14 +53,20 @@ every fight.
 - The classic first-person weapon is the Daggerfall method, 1:1 with the true art (Mac).
 - The player's swing is the port's own law, not DFU's hyperbola: do whatever is most detailed, departures allowed
   where better (Mac). Short blades swing faster (the owner).
+- A short blade's blow lands again in smaller follow-up hits, more of them the smaller the blade (the owner).
 - A blow is never quicker than 0.45 s or slower than 2 s, and a frame is never zero.
 - The Morrowind arm's blows scale with attack speed (Mac).
+- A backstab always lands its whole bonus, with no multiplier of its own. Only the Critical Strike skill and other
+  critical sources multiply a blow, the backstab's bonus with it. The backstab never changes the chance to hit (the owner).
 
 ## Daggerfall Unity
 
 The formulas, machine and first-person sprite follow `FormulaHelper.cs`, `WeaponManager.cs` and `FPSWeapon.cs`.
 Departures: the swing law (DFU's `GetMeleeWeaponAnimTime`, `3 * (115 - Speed) / 980` a frame, runs four times as fast
-at Speed 100 as at 50); the Morrowind arms; the techniques and martial paths; online combat.
+at Speed 100 as at 50); the backstab (DFU's `CalculateBackstabChance` and `CalculateBackstabDamage` make the skill a
+chance of triple damage and add it to the chance to hit); the Morrowind arms; the techniques and martial paths; online
+combat; the sight of a body the relay runs (DFU's `IsPositionInCameraView` tests a body's centre, which stands far
+over the eye on a tall boss and off the screen beside a short one).
 
 ## Pages
 
@@ -60,6 +82,10 @@ at Speed 100 as at 50); the Morrowind arms; the techniques and martial paths; on
 ## Code and tests
 
 - `src/combat/formulas.js` - FormulaHelper
+- `src/combat/backstabLaw.js` - the backstab's bonus; `test/combat/backstabLaw.test.js`,
+  `test/characters/backstab.test.js`
+- `src/combat/shortBladeFollowUps.js` - a short blade's follow-up hits; `test/combat/short_blade_follow_ups.test.js`,
+  `test/server/gameserver_seatpowers.test.js`
 - `src/characters/weaponStates.js` - the swing machine and the swing law
 - `src/combat/swingLaw.js` - the weapon the swing reads
 - `src/combat/playerWeapon.js`, `src/combat/fpsWeapon.js`, `src/combat/weapon/weaponRig.js` - the player's weapon

@@ -21,6 +21,7 @@ import { FOODS, FORAGING_GROUP } from '../../src/systems/foraging/foragingLaw.js
 import { WELKYND_STONE_TEMPLATE } from '../../src/systems/ayleidStones.js';
 import { hasSpecialAbility, SPECIAL_ABILITY } from '../../src/systems/rest/rest.js';
 import { DISH_STAMINA_DIVISOR } from '../../src/systems/cookItems.js';
+import { willpowerRegenPct } from '../../src/systems/attributeVitals.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 
 /** A magic round in seconds, as the page's clock runs it: a classic minute. */
@@ -34,8 +35,8 @@ const share = (pct, low) => Object.freeze({ pct, low });
 
 /**
  * The record's gifts to its pools, in per cent of each pool's maximum unless named otherwise:
- * - `round` each magic round: the sky's mpRegen (tenths of a per cent), the Wellspring of Artaeum, Grit's health and
- *   fatigue, Hist-Sap and Steadfast;
+ * - `round` each magic round: Willpower's magicka (attributeVitals.js, every career's online), the sky's mpRegen
+ *   (tenths of a per cent), the Wellspring of Artaeum, Grit's health and fatigue, Hist-Sap and Steadfast;
  * - `kill` each foe its blow fells: the sky's killMana, the wellspring lines, Soul Siphon, Death's Due, Soul Well,
  *   Soul Harvest and Tireless;
  * - `blow` each weapon blow that lands: Conduit and Azura magicka (points), the Discipline's refund, Meridia's `h`;
@@ -62,12 +63,13 @@ export function poolBookOf(sheet, renown = null) {
   const attune = first('attune');
   const hist = first('regen');
   const skyM = (Number(sky.mpRegen) || 0) / 10;
+  const willM = willpowerRegenPct(sheet);
   const healthRound = (martial === 'brawler' ? scaled(M.grit.health) : 0) + (arcane === 'warden' ? scaled(A.steadfast.pct) : 0);
   const grit = martial === 'brawler' ? scaled(M.grit.fatigue) : 0;
   const soulWell = arcane === 'soulbinder' ? scaled(Math.max(A.soulWell.magicka, A.soulWell.trapped)) : 0;
   return {
     round: {
-      m: share(skyM + (attune?.pct ?? 0), skyM + (attune?.low ?? attune?.pct ?? 0)),
+      m: share(skyM + willM + (attune?.pct ?? 0), skyM + willM + (attune?.low ?? attune?.pct ?? 0)),
       f: share(grit, grit),
       h: share(healthRound + (hist?.pct ?? 0), healthRound + (hist?.low ?? hist?.pct ?? 0)),
     },

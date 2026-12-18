@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fakeRoom, fakeRooms } from '../fakeRoom.mjs';
+import { fakeRoom, fakeRooms, grantFlushesOf } from '../fakeRoom.mjs';
 import { cellRoomOfWire, PIXEL_UNITS, chatRegionRoom, CHAT_BAY_REGIONS, CHAT_REGION_COUNT, isChatRoom } from '../../src/net/wire.js';
 import { openGrantMeasure, GRANT_MEASURE_SIG_HEADER, GRANT_MEASURE_MS, grantMeasureDue, newGrantMeasure, foldGrantAsk } from '../../src/net/grantMeasure.js';
 import * as H from '../../src/net/hubShards.js';
@@ -28,16 +28,6 @@ function longTimers(t) {
   t.after(() => { globalThis.setTimeout = real; });
   return armed;
 }
-/** The posts a `void`ed flush owes, let land - AUDIT RELEASE R3-2: every post the cell has STARTED, awaited until none is in
- *  flight (a condition, never a count of turns: 200 setImmediate rounds lost the signed post under a loaded machine, 1 run
- *  in 3 at a load of 13 on four cores). A post never started is nothing to wait for - the fold or the drain that would owe
- *  it starts it before its handler returns (index.js _grantFold, server/src/drainWindows.js flushAtDrain). */
-function flushesOf(r) {
-  const flying = new Set(), flush = r.room._grantFlush;
-  r.room._grantFlush = function grantFlushWatched(...a) { const p = flush.apply(this, a); flying.add(p); void p.finally(() => flying.delete(p)); return p; };
-  return async () => { while (flying.size) await Promise.allSettled([...flying]); };
-}
-
 /** A cell room with the relay's receipt key and the measure's door, one player helloed into it at P0. */
 async function cell(t) {
   let now = T * 1000;
@@ -48,7 +38,7 @@ async function cell(t) {
   r.env.GRANT_FEED_URL = 'https://accounts.example/v1/mod/grant-feed';
   const posts = [];
   r.env.ACCOUNTS = { fetch: async (req) => { posts.push({ sig: req.headers.get(GRANT_MEASURE_SIG_HEADER), body: new Uint8Array(await req.arrayBuffer()) }); return new Response('{}', { status: 202 }); } };
-  const landed = flushesOf(r);
+  const landed = grantFlushesOf(r);
   const ws = r.connect();
   await r.hello(ws, 'peer-0001', P0, { lv: 7, charLevel: 12 });
   const ask = (kind, n, id) => r.raw(ws, JSON.stringify({ t: 'grant', k: 'mint', id, kind, n }));

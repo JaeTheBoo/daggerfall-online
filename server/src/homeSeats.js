@@ -3,11 +3,11 @@
 // building, a dungeon), and the world cell its pose stands in on the road, as an internal ask with the vault's key, as
 // the game server's events are. The home keeps the rooms and an act with a place (actKinds.js SEAT_OF) checks that the
 // character sits there. Social and chat rooms are not told. A fall the Wild signs is told too, so the home files what
-// the fallen held then (fallSnap.js).
+// the fallen held then (fallSnap.js). The map pixel a pose stands in is told as well, for its gathering nodes.
 import { askHome, charHomesOn } from './characterHome.js';
 import { inCover } from './cellNodes.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
-import { cellRoomOfWire, isCellRoom, worldRoom } from '../../src/net/wire.js';
+import { cellRoomOfWire, isCellRoom, mapPixelOfWire, worldRoom } from '../../src/net/wire.js';
 import { SEAT_OF } from '../../src/net/realm/actKinds.js';
 
 /** The rooms a home keeps for its character, the newest: a page sits in one, and a moment in two. */
@@ -44,6 +44,8 @@ export const SEAT_CELLS_MAX = 4;
 
 /** The cell each socket last told, and when. @type {WeakMap<object, { cell: string, at: number }>} */
 const cellsTold = new WeakMap();
+/** The map pixel each socket last told, and when. @type {WeakMap<object, { x: number, y: number, at: number }>} */
+const pixelsTold = new WeakMap();
 
 /**
  * The seat of kind `want` an act the road's cell may seat is asked at (actKinds.js cellSeated): a journey's origin, or
@@ -130,12 +132,29 @@ export function tellSeat(room, a, on, ws = null) {
 export function tellCell(room, ws, a, pose, now) {
   if (!isCellRoom(a?.key) || !Number.isFinite(pose?.x) || !Number.isFinite(pose?.z)) return;
   const cell = cellRoomOfWire(pose.x, pose.z);
+  tellPixel(room, ws, a, pose, cell, now);
   const was = cellsTold.get(ws);
   if (was?.cell === cell || !inCover(a, cell) || (was && now - was.at < SEAT_CELL_MS)) return;
   const env = room?.env;
   if (!homed(env, a)) return;
   cellsTold.set(ws, { cell, at: now });
   void askHome(env, a.ci, { t: 'seat', room: cell, on: true, ...(was ? { was: was.cell } : {}) }).catch(() => null);
+}
+
+/**
+ * A pose's map pixel, told to the character's home when it changed (homeSpawns.js), from the socket whose cover holds
+ * the pose's cell `cell`, at most once each SEAT_CELL_MS: the pixel stood in at the next pose after the wait is told.
+ * @param {any} room @param {any} ws @param {any} a @param {{ x: number, z: number }} pose @param {string} cell @param {number} now
+ */
+function tellPixel(room, ws, a, pose, cell, now) {
+  if (!inCover(a, cell)) return;
+  const at = mapPixelOfWire(pose.x, pose.z);
+  const was = pixelsTold.get(ws);
+  if (was && ((was.x === at[0] && was.y === at[1]) || now - was.at < SEAT_CELL_MS)) return;
+  const env = room?.env;
+  if (!homed(env, a)) return;
+  pixelsTold.set(ws, { x: at[0], y: at[1], at: now });
+  void askHome(env, a.ci, { t: 'stand', at }).catch(() => null);
 }
 
 /**

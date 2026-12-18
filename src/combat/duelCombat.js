@@ -24,7 +24,7 @@ import { isHandWraps } from '../characters/handWrapsIds.js'; // HAND-WRAPS (AUDI
 import { weaponDamageMods } from '../systems/entityMods.js';
 import { SWING_MODS, WEAPON_REACH } from './playerWeapon.js';
 import { createWeapon } from './enemyEquipment.js';
-import { SKILLS, skillValue } from '../systems/skills.js';
+import { SKILLS, skillValue, displaySkillValue } from '../systems/skills.js';
 import { liveStat } from '../systems/statMods.js';
 import { offHandToHit, OFF_HAND_BLOW } from './twoHands/handsLaw.js'; // TWO-HANDS (AUDIT): the off hand's terms on a blow between players
 import { STAT_KEYS_ORDER } from '../systems/chargen.js';
@@ -63,8 +63,8 @@ export const DUEL_MELEE_POS_SLACK_M = 3;
 export const DUEL_TRAIL_MS = 500;
 /** AUDIT DUEL1 A2: a result's damage wears the striker's own weapon ((10 dmg + 50) / 100, DFU's wear), and the
  *  damage is the DEFENDER's word - a forged 99999 broke a Daedric blade with one answer. The most a weapon can
- *  honestly deal is its own top roll with its material and the striker's strength, trebled by a backstab and at
- *  most doubled by the combat overhaul's critical strike: six of that bounds the wear. */
+ *  honestly deal is its own top roll with its material and the striker's strength, at most doubled by the combat
+ *  overhaul's critical strike, with room to spare: six of that bounds the wear. No blow between players backstabs. */
 export const DUEL_WEAR_MULT = 6;
 /** The spell families a duel's spell may carry, by classic type: Paralyze (0), Continuous Damage (1), Damage (4),
  *  Disintegrate (5), Drain (7), Silence (19). Everything else stays home: a beneficial spell is ALLY-CAST's, and the
@@ -95,8 +95,9 @@ export function duelAttackerOf(entity, weapon = null, wraps = null, foe = null) 
     lv: clamp(entity?.level ?? 1, 1, DUEL_LEVEL_MAX),
     r: clamp(entity?.raceId ?? 0, 0, DUEL_RACE_MAX),
     st: STAT_KEYS_ORDER.map((k) => clamp(liveStat(entity, k), 0, DUEL_STAT_MAX)),
+    // Backstabbing as the sheet shows it, the value a backstab reads (backstabLaw.js); the rest as the formula reads them
     sk: [ws, SKILLS.HandToHand, SKILLS.CriticalStrike, SKILLS.Backstabbing].map((id) =>
-      clamp(skillValue(entity, id), 0, PVP_SKILL_TOP),
+      clamp(id === SKILLS.Backstabbing ? displaySkillValue(entity, id) : skillValue(entity, id), 0, PVP_SKILL_TOP),
     ),
     cf: [
       clamp(entity?.career?.attackModifierFlags ?? 0, 0, 255),
@@ -215,7 +216,7 @@ export function duelStandIn(striker = null) {
  * ONE STRIKE ROLLED (`d`: the striker's sheet `a` - duelAttackerOf - its weapon `w`, swing `sw`, a bow's draw `at`): the
  * one formula, the striker's stub against `target` - in every host the neutral stand-in (duelStandIn; INT8 moved the roll
  * to the striker's machine) - with the striker's swing mods (a bow's shaft is the release's StrikeDown - playerWeapon.js
- * playerAttackOptions) and a backstab's chance when `backFacing` (no host's: no referee backstabs a player - BAL8).
+ * playerAttackOptions) and a backstab when `backFacing` (no host's: no referee backstabs a player - BAL8).
  * `{ hit, dmg }`; nothing is taken from anyone here - the number is the referee's to clip.
  *
  * RPT1026-FIGHTS (STRIKE-UNVEILS; a private report: a Chameleon stayed up after its wearer attacked a player): the
@@ -245,7 +246,7 @@ export function resolveDuelStrike(d, target, { rolls = Math.random, backFacing =
     damageMod: swing.damage,
     toHitMod: swing.toHit + (off ? offHandToHit(stub.stats.agility) : 0),
     ...(off ? OFF_HAND_BLOW : {}),
-    backstabChance: backFacing ? stub.skillOverrides[SKILLS.Backstabbing] : 0,
+    backstabSkill: backFacing ? stub.skillOverrides[SKILLS.Backstabbing] : 0,
     weaponAnimTime: d.at ?? 0,
     rolls,
     say: null,

@@ -102,18 +102,18 @@ test('CHAT-FIT / TITLE-C: a chat LINE wears its author\'s badge - the glyphs aft
   log.setOpen(true); panel.render?.(); panel.paint?.();
   const list = one(root, 'dfchat-list');
   const [l1, l2, l3, l4] = list.children;
-  assert.equal(shape(l1), 'dfchat-time dfchat-name dfchat-line-glyph dfchat-tag dfchat-text', 'the name, its glyph after it, then the tag and the text - the Founder wears no title here');
+  assert.equal(shape(l1), 'dfchat-chan dfchat-time dfchat-name dfchat-line-glyph dfchat-tag dfchat-text', 'the name, its glyph after it, then the tag and the text - the Founder wears no title here');
   const words = (n) => [n.textContent, ...n.children.map(words)].join(' ');
   assert.equal(words(l1).includes(TITLE_TEXT.founder), false, 'TITLE-C: the title\'s word is nowhere on the line');
   assert.equal(one(l1, 'dfchat-line-glyph').children[0].attrs.d, GLYPH_PATH.sprout, 'the glyph is the vocabulary\'s own path');
-  assert.equal(shape(l2), 'dfchat-time dfchat-name dfchat-tag dfchat-text', 'an unknown author: no badge, the line as it was');
-  assert.equal(shape(l3), 'dfchat-time dfchat-name dfchat-line-glyph dfchat-line-glyph dfchat-tag dfchat-text', 'two glyphs');
-  assert.equal(shape(l4), 'dfchat-time dfchat-text', 'a notice is not attributed and wears nothing');
+  assert.equal(shape(l2), 'dfchat-chan dfchat-time dfchat-name dfchat-tag dfchat-text', 'an unknown author: no badge, the line as it was');
+  assert.equal(shape(l3), 'dfchat-chan dfchat-time dfchat-name dfchat-line-glyph dfchat-line-glyph dfchat-tag dfchat-text', 'two glyphs');
+  assert.equal(shape(l4), 'dfchat-chan dfchat-time dfchat-text', 'a notice is not attributed: its channel, and no name or tag');
   // the peek rows (closed state) wear the same
   log.setOpen(false); panel.render?.(); panel.paint?.();
   const peek = one(root, 'dfchat-peek');
   const p1 = peek.children.find((n) => one(n, 'dfchat-name')?.textContent === 'Icebreyker');
-  assert.ok(p1, 'the peek shows the line'); assert.equal(shape(p1), 'dfchat-name dfchat-line-glyph dfchat-tag dfchat-text', 'no time in the peek, the badge the same - no title');
+  assert.ok(p1, 'the peek shows the line'); assert.equal(shape(p1), 'dfchat-chan dfchat-name dfchat-line-glyph dfchat-tag dfchat-text', 'no time in the peek, the badge the same - no title');
 });
 
 test('CHAT-FIT / TITLE-C: the badge pass re-lays a line ONLY when what it DRAWS changes - a glyph shown mid-conversation reaches the lines already said, a title put on or taken off alone touches nothing (no line draws one), an unchanged answer touches nothing, and the name keeps its colour (mutants: the title back in the badge key)', () => {
@@ -125,7 +125,7 @@ test('CHAT-FIT / TITLE-C: the badge pass re-lays a line ONLY when what it DRAWS 
   const root = doc.body.children[0];
   log.push('world', { id: 'p1', name: 'Ice', text: 'a', at: 1000 }); log.setOpen(true); panel.render?.(); panel.paint?.();
   const line = one(root, 'dfchat-list').children[0];
-  assert.equal(shape(line), 'dfchat-time dfchat-name dfchat-tag dfchat-text');
+  assert.equal(shape(line), 'dfchat-chan dfchat-time dfchat-name dfchat-tag dfchat-text');
   const nameEl = one(line, 'dfchat-name');
   let lays = 0; const orig = line.replaceChildren; line.replaceChildren = (...cs) => { lays++; orig(...cs); };
   panel.render?.(); panel.paint?.(); panel.render?.();
@@ -135,22 +135,22 @@ test('CHAT-FIT / TITLE-C: the badge pass re-lays a line ONLY when what it DRAWS 
   assert.equal(lays, 0, 'TITLE-C: a title put on alone re-lays nothing - the line draws no title');
   badges.set('p1', { title: 'founder', glyphs: ['sprout'] }); colour = 'rgb(1, 2, 3)';
   panel.render?.(); panel.paint?.();
-  assert.equal(lays, 1, 'one re-lay for the glyph'); assert.equal(shape(line), 'dfchat-time dfchat-name dfchat-line-glyph dfchat-tag dfchat-text');
+  assert.equal(lays, 1, 'one re-lay for the glyph'); assert.equal(shape(line), 'dfchat-chan dfchat-time dfchat-name dfchat-line-glyph dfchat-tag dfchat-text');
   assert.equal(one(line, 'dfchat-name'), nameEl, 'the same name span, re-laid'); assert.equal(nameEl.style.color, 'rgb(1, 2, 3)', 'and the colour pass still paints it');
   badges.set('p1', { title: null, glyphs: [] });
   panel.render?.(); panel.paint?.();
-  assert.equal(lays, 2); assert.equal(shape(line), 'dfchat-time dfchat-name dfchat-tag dfchat-text', 'a badge taken off leaves the line');
+  assert.equal(lays, 2); assert.equal(shape(line), 'dfchat-chan dfchat-time dfchat-name dfchat-tag dfchat-text', 'a badge taken off leaves the line');
 });
 
 test('CHAT-FIT: a document with no SVG door draws no glyph and does not throw; without `badgeOf` no line wears a badge', () => {
   const badges = new Map([['p1', { title: 'founder', glyphs: ['sprout'] }]]);
   const { root, log, panel } = mount({ badges, svg: false });
   log.push('world', { id: 'p1', name: 'Ice', text: 'a', at: 1000 }); log.setOpen(true); panel.render?.(); panel.paint?.();
-  assert.equal(shape(one(root, 'dfchat-list').children[0]), 'dfchat-time dfchat-name dfchat-tag dfchat-text', 'no glyph (no SVG door) - and no title (TITLE-C)');
+  assert.equal(shape(one(root, 'dfchat-list').children[0]), 'dfchat-chan dfchat-time dfchat-name dfchat-tag dfchat-text', 'no glyph (no SVG door) - and no title (TITLE-C)');
   const doc = fakeDocument(), win = fakeWindow(); const log2 = new ChatLog({ now: () => 1000 });
   const panel2 = createChatPanel({ log: log2, onSend: () => true, doc, win, touch: false, action: () => null, overlay: () => false });
   log2.push('world', { id: 'p1', name: 'Ice', text: 'a', at: 1000 }); log2.setOpen(true); panel2.render?.(); panel2.paint?.();
-  assert.equal(shape(one(doc.body.children[0], 'dfchat-list').children[0]), 'dfchat-time dfchat-name dfchat-tag dfchat-text');
+  assert.equal(shape(one(doc.body.children[0], 'dfchat-list').children[0]), 'dfchat-chan dfchat-time dfchat-name dfchat-tag dfchat-text');
 });
 
 test('CHAT-FIT: OnlineSession.badgeOf - mine as adopted, a peer in the room, a peer this session once met and has since lost, null for a stranger and for no id', () => {

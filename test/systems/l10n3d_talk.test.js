@@ -284,7 +284,7 @@ test('L10N3d talk: Place\'s "The %s Residence", GetItem\'s gold line and RevealL
 test('L10N3d talk: FormulaHelper\'s two combat lines - a successful backstab, and a weapon whose material cannot bite - said in the language', () => {
   const lines = () => {
     const said = [];
-    backstabDamage(10, 50, () => 0.4, (l) => said.push(l));
+    backstabDamage(10, 50, (l) => said.push(l));
     calculateAttackDamage({ isPlayer: true }, { minMetalToHit: 2 }, { weapon: { group: 'Weapons', templateIndex: 113, material: 1 }, say: (l) => said.push(l) });
     return said;
   };

@@ -13,6 +13,7 @@ import { unveil } from './seatConceal.js';
 import { noteLedHeight, toldUnderRefuse } from './ledTold.js';
 import { tell } from './measure.js';
 import { clockCause, clockFinding, countUnasked } from './ledClockWhy.js';
+import { BLOW_REFUSALS } from './refusalTally.js';
 
 /** How far from its asker's body a led foe may be stood, in metres: a camp at the edge of sight. */
 export { LED_STAND_M, ledStandOff };
@@ -72,7 +73,8 @@ export function ledStandRefusal(body, ask, law = STAND_FAR) {
 
 /**
  * A seat's report of where the led foes it asked for stand (gsWire.js readGsLed). Only its own are moved, and none
- * faster than a foe goes: a report past that moves the body as far as the pace allows. Answers how many it moved.
+ * faster than a foe goes: a report past that moves the body as far as the pace allows. A dead one's row says where
+ * its page laid its body (ledBodyLaid). Answers how many it moved.
  * @param {any} room the room's foes @param {any} seat @param {{ i: number, p: number[], y: number|null }[]} list @param {number} nowMs
  */
 export function ledMoved(room, seat, list, nowMs) {
@@ -80,7 +82,11 @@ export function ledMoved(room, seat, list, nowMs) {
   let moved = 0;
   for (const r of list) {
     const f = room.rest.get(r.i);
-    if (!f?.led || f.dead || f.asker !== who) continue;
+    if (!f?.led || f.asker !== who) continue;
+    if (f.dead) {
+      if (ledBodyLaid(room, seat, f, r.p)) moved++;
+      continue;
+    }
     const feet = f.ai.feet;
     const d = [r.p[0] - feet[0], r.p[1] - feet[1], r.p[2] - feet[2]];
     const far = Math.hypot(d[0], d[1], d[2]);
@@ -100,6 +106,34 @@ export function ledMoved(room, seat, list, nowMs) {
 }
 
 /**
+ * How long a led foe's page may still have moved it after the server felled it, in milliseconds: the word of its
+ * death on its way to the page, and the page's frame that lays the body.
+ */
+export const LED_DEATH_HEARD_MS = 500;
+
+/**
+ * A dead led foe's body laid where its page laid the corpse. The server felled the foe where it last heard it stood,
+ * which a running foe or a flyer has left by the time its page hears of the death, so the page's corpse lies metres
+ * from the server's and a take the page allows is refused as too far. The body moves to the page's place, but no
+ * farther from where the server felled it than the foe's pace allows, from its last report until its page heard.
+ * Answers whether the room holds a body for it.
+ * @param {any} room the room's foes @param {any} seat the foe's asker @param {any} foe a dead led foe
+ * @param {number[]} place where the page laid the corpse, in the room's frame
+ */
+export function ledBodyLaid(room, seat, foe, place) {
+  const felled = (foe.felledFeet ??= [...foe.ai.feet]);
+  const lastReportMs = foe.ledAt ?? foe.killedMs;
+  const movingMs = Math.max(0, foe.killedMs - lastReportMs) + LED_DEATH_HEARD_MS;
+  const most = (LED_PACE_MPS * movingMs) / 1000 + LED_SLACK_M;
+  const offset = place.map((value, axis) => value - felled[axis]);
+  const far = Math.hypot(offset[0], offset[1], offset[2]);
+  const share = far > most ? most / far : 1;
+  if (share < 1) room.log?.(`led: ${seat.name ?? '?'} in ${room.key} laid the body of ${foe.i} ${far.toFixed(1)} m from where it fell, past ${most.toFixed(1)} m`);
+  for (const axis of [0, 1, 2]) foe.ai.feet[axis] = felled[axis] + offset[axis] * share;
+  return room.loot.laid(foe);
+}
+
+/**
  * A blow on a led foe that is no melee blow: a number its page resolved and told (gsLedHost.js told), with why where
  * it is no shaft or spell of the seat's own (`wy`). Each is logged with its kind. One that names a reason is taken as
  * told, to the wire's bound and the seat's blow rate, and counted on the seat for its leave line. One that names none
@@ -108,13 +142,13 @@ export function ledMoved(room, seat, list, nowMs) {
  * @param {any} room the room's foes @param {any} f @param {any} seat @param {any} s the seat's tally @param {{ kind: string, dmg: number, wy?: string }} hit @param {number} nowMs
  */
 export function ledDeclared(room, f, seat, s, hit, nowMs) {
-  if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return room._refuse(s);
+  if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return room._refuse(seat, s, BLOW_REFUSALS.blowRate, nowMs);
   if (declared === 'refuse') return toldUnderRefuse(room, f, seat, s, hit, nowMs);
   const own = hit.wy == null;
   const refused = own && declared === 'refuse';
   room.log?.(`declared: ${seat.name ?? '?'} in ${room.key} told ${hit.dmg} on led foe ${f.i} as ${own ? `its own ${hit.kind}` : `${hit.kind} (${hit.wy})`}: ${refused ? 'refused' : 'stands'}`);
   if (refused) tell('cheat', 'blow-number', seat, { told: hit.dmg });
-  if (refused) return room._refuse(s);
+  if (refused) return room._refuse(seat, s, BLOW_REFUSALS.unbackedNumber, nowMs);
   s.declared = (s.declared ?? 0) + hit.dmg;
   s.landed++;
   // the page's own blow ended the seat's normal concealments on its page: they end here too, and no one else's ends them

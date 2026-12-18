@@ -49,6 +49,9 @@ wearing.
   maximum health or more heals 30% over two magic rounds, then recovers 30 s (hitTrigger 30, a new role; the owner
   approved these numbers). Its heal, rounds and recovery sit at or under today's tops. The cap's role, hitCap, leaves
   the measure. No line, band or rung moves.
+- Attributes past 100 (`04-Characters/Attributes.md`; the owner approved it): gear, Fortify Attribute and potions carry
+  an attribute past 100, where each point counts a little less on the attribute's own curve. A bonus to Endurance adds
+  health. Willpower restores magicka each round, with no cap on regeneration. No line, band or rung moves.
 
 ## Code and tests
 

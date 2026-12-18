@@ -56,8 +56,8 @@
   {
     "name": "SD4A-the-Elite-Dungeon's-stack-in-a-Super",
     "file": "src/systems/eliteFoes.js",
-    "old": "    const hm = superDungeon\n      ? ELITE_FOE_SUPER_DUNGEON_HEALTH_MULT\n      : eliteDungeon\n        ? ELITE_FOE_ELITE_DUNGEON_HEALTH_MULT\n        : ELITE_FOE_HEALTH_MULT; // SD4a: a Super dungeon's",
-    "new": "    const hm = eliteDungeon ? ELITE_FOE_ELITE_DUNGEON_HEALTH_MULT : ELITE_FOE_HEALTH_MULT; // SD4a: a Super dungeon's",
+    "old": "  const hm = superDungeon\n    ? ELITE_FOE_SUPER_DUNGEON_HEALTH_MULT\n    : eliteDungeon\n      ? ELITE_FOE_ELITE_DUNGEON_HEALTH_MULT\n      : ELITE_FOE_HEALTH_MULT; // SD4a: a Super dungeon's",
+    "new": "  const hm = eliteDungeon ? ELITE_FOE_ELITE_DUNGEON_HEALTH_MULT : ELITE_FOE_HEALTH_MULT; // SD4a: a Super dungeon's",
     "tests": [
       "test/systems/sd4a_super.test.js"
     ]

@@ -9,6 +9,7 @@ import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantme
 import { castingLevel } from '../../src/systems/mentorMode.js';
 import { equipTableOf } from '../../src/systems/equip.js';
 import { allyCastSpell } from '../../src/systems/allyCast.js';
+import { isFeastRecord } from '../../src/systems/cookItems.js';
 import { potionBundle } from '../../src/systems/potions.js';
 import { signatureSelfWard } from '../../src/systems/arcanePowers.js';
 import { isPotion } from '../../src/systems/item/itemKinds.js';
@@ -325,6 +326,8 @@ export class SeatMagic {
     try {
       const by = ally || bottle ? null : { entity: M.target, sinks: {} };
       const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : ally ? { allyCast: true } : {};
+      // a party feast's gift adds as a dish does, as on the page (hostMagic.js applySpellToPlayer)
+      if (ally && isFeastRecord(spell)) Object.assign(ctx, { feast: true });
       if (mine.length) applySpell({ ...spell, effects: mine }, level, M.target, this._sinks({ dmg: 0, m: 0, f: 0 }), this.rolls, by, ctx);
       if (rider) applySpell(rider, castingLevel(M.sheet), M.target, this._sinks({ dmg: 0, m: 0, f: 0 }), this.rolls, null, { bypassSavingThrows: true, bypassChance: true, powerCast: true });
     } catch (e) {

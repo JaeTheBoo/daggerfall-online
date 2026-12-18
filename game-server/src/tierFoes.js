@@ -47,13 +47,14 @@ export function askTier(level, body, ask) {
 }
 
 /**
- * The street mark a foe's tier is worn by (dungeon/foeMarks.js wearStreetMarks): its ring, and a Greater Giant's
- * index where the ask names one. Null with no tier.
+ * The street mark a foe's tier is worn by (dungeon/foeMarks.js wearStreetMarks): its ring, its ground, and a Greater
+ * Giant's index where the ask names one. Null with no tier.
  * @param {Tier | null} tier @param {{ giant?: number }} ask
  */
 export function tierMark(tier, ask) {
   if (!tier) return null;
-  return Number.isInteger(ask.giant) ? { ring: tier.ring, giant: ask.giant } : { ring: tier.ring };
+  const mark = { ring: tier.ring, ground: tier.ground };
+  return Number.isInteger(ask.giant) ? { ...mark, giant: ask.giant } : mark;
 }
 
 /** Each Greater Giant standing on this thread: its foe and the encounters' map it is numbered in. */

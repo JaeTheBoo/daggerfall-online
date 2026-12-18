@@ -52,9 +52,9 @@
   },
   {
     "name": "DLV56-M3-room-refused",
-    "file": "src/net/wire.js",
-    "old": "(?:\\\\.c[1-9]\\\\d{0,2})?(?:${INSTANCE_TAG_SOURCE})?|interior",
-    "new": "(?:\\\\.c0)?(?:${INSTANCE_TAG_SOURCE})?|interior",
+    "file": "src/net/instanceRoom.js",
+    "old": "(?:\\\\.c[1-9]\\\\d{0,2})?(?:\\\\.d[1-9]\\\\d{0,5})?';",
+    "new": "(?:\\\\.c0)?(?:\\\\.d[1-9]\\\\d{0,5})?';",
     "tests": [
       "test/world/dlv56_audit.test.js"
     ],

@@ -4,6 +4,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -17,6 +18,8 @@ import { takeOver } from '../../infra/accounts/node/takeOver.mjs';
 import { ACCOUNT_VERSION } from '../../server-account/src/service.js';
 import { CRON_MINUTE } from '../../server-account/src/cron.js';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
+import { JUDGE_KEY_HEADER, JUDGE_PATH } from '../../src/net/realm/actKinds.js';
+import { askJudge, judgeBound } from '../../server-account/src/judgeAsk.js';
 import { freshSave } from '../realmSeat.mjs';
 
 const dirs = [];
@@ -186,6 +189,39 @@ test('the service answers over the web on the file, and a second process on it k
   assert.ok(one.metrics(false).rows.some((r) => r.route === '/v1/auth/guest' && r.n === 1), 'each request is counted by its route');
   await one.stop();
   await two.stop();
+});
+
+test("the judge named by ACCOUNT_JUDGE_URL is the service's JUDGE: a question reaches it on its path with the judge's key, and no address binds none (mutants: the setting unread; the binding left out)", async () => {
+  /** @type {{ path: string, key: string | undefined, question: unknown }[]} */
+  const heard = [];
+  const judge = createServer((request, response) => {
+    let body = '';
+    request.on('data', (chunk) => (body += chunk));
+    request.on('end', () => {
+      heard.push({ path: String(request.url), key: request.headers[JUDGE_KEY_HEADER], question: JSON.parse(body) });
+      response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ ok: true, region: 17 }));
+    });
+  });
+  await new Promise((resolve) => judge.listen(0, '127.0.0.1', () => resolve(undefined)));
+  try {
+    const judgeUrl = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (judge.address()).port}`;
+    const vars = { ...(await testVars()), GS_JUDGE_KEY: 'judge-key' };
+    const bound = settingsOf({ ACCOUNT_DATA: tmp(), ACCOUNT_JUDGE_URL: judgeUrl });
+    assert.equal(bound.judge, judgeUrl);
+    prepare(bound);
+    const host = hostEnv(bound, { vars });
+    host.db.close();
+    assert.deepEqual(await askJudge(host.env, { kind: 'ground', x: 242, y: 133 }, 2000), { ok: true, region: 17 });
+    assert.deepEqual(heard, [{ path: JUDGE_PATH, key: 'judge-key', question: { kind: 'ground', x: 242, y: 133 } }]);
+    const unbound = settingsOf({ ACCOUNT_DATA: tmp() });
+    prepare(unbound);
+    const judgeless = hostEnv(unbound, { vars });
+    judgeless.db.close();
+    assert.equal(judgeless.env.JUDGE, undefined);
+    assert.equal(judgeBound(judgeless.env), false, 'with no address the service asks no judge');
+  } finally {
+    await new Promise((resolve) => judge.close(() => resolve(undefined)));
+  }
 });
 
 test("the service's own addresses take the browser's scheme from Caddy's header: the Patreon return is https behind it (mutants: the header unread; any word taken)", async () => {

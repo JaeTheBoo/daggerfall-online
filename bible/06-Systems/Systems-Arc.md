@@ -41,7 +41,7 @@ heal, the attribute and Fortify layer (`statMods.js`), drains and transfers, the
 (`mysticism.js`: Silence, Dispel, Soul Trap and the rest), concealment (`concealment.js`), Free Action, Paralyze,
 absorption (`absorption.js`) and Recall (`teleportAnchor.js`). Casting (`spellcast.js`, `playerCasts.js`) covers
 touch, target, area and caster ranges in every host, above ground and below; costs are DFU's formula (`spellcost.js`)
-with its saving throws. Enemies cast from DFU's spell lists (`enemySpells.js`). Magic items carry DFU's enchantment
+with its saving throws, but Fortify Attribute's magnitude is priced at the casting level (`04-Characters/Attributes.md`). Enemies cast from DFU's spell lists (`enemySpells.js`). Magic items carry DFU's enchantment
 catalogue (`enchantments.js`, `enchantmentCatalogue.js`), cast when used, held or struck, and wear by condition; the
 item maker and spell maker are DFU's. Potions brew from DFU's recipes (`potions.js`, `potionRecipes.js`).
 
@@ -78,7 +78,8 @@ placed where DFU places one. Transport (`transport.js`) is DFU's horse, cart and
 
 **Curses.** Vampirism (`vampirism.js`) and lycanthropy (`lycanthropy.js`) are DFU's: the infection's three days
 (`infection.js`), the racial override, passive specials (`passiveSpecials.js`), sunlight, the transformed form's laws,
-the curse quests and their cures; a vampire may travel by day with a hood up.
+the curse quests and their cures. A vampire burns in the sun and may travel by day with a hood up. Its stats move by
+a quarter of each: up out of the sun, past 100 on the stat's curve if need be, and down in it.
 
 **Artifacts and Daedra.** DFU's artifact payloads (`artifactEffects.js`) and Daedra summoning on their holy days, with
 the summoning videos (`daedraSummoning.js`).
@@ -100,7 +101,26 @@ the world's pixels too.
 
 **Elite foes** (`eliteFoes.js`). One foe in twenty in the open world (`ELITE_FOE_OVERWORLD_CHANCE`), three or four in an
 Elite Dungeon, and at most one, one time in five, in any other dungeon: five times the health (`ELITE_FOE_HEALTH_MULT`), three times the blows,
-a quarter larger, glowing, with a gear drop of its own. Never under level 3, never the watch or an ally.
+a quarter larger, glowing blue, with a gear drop of its own. Never under level 3, never the watch or an ally.
+
+**No instant death for hard foes** (`refusesInstantDeath`, `eliteFoes.js`). An instant-death spell (a Disintegrate,
+a stat drained to zero) does nothing to an elite, a champion, a foe with a boss's traits (`05-Combat/Boss-Traits.md`)
+or a Greater Giant. The player is told so, once a cast. An ordinary foe still dies, as in DFU. A weapon's whole-health
+strike is no spell and still lands. Every page's damage door and the game server refuse it. A departure from DFU's
+`Disintegrate.MagicRound` and `EntityEffectManager.UpdateEntityMods`, which kill any foe: its foes never had the
+health this game's hard foes have. A relay boss never took one: its referee caps every blow.
+
+**Lore names** (`foeLoreNames.js`, drawn by `src/scenes/specialFoeLook.js`). A foe with the Unquiet mark and a
+champion are named once, at the first frame, by kind and place. The body's seed makes the name, so every machine names
+it alike. Only an Unquiet foe glows yellow (`glowsYellow`), as a mini boss does. A champion glows blue, as an elite
+does, and a plain elite stays "Elite". A champion keeps its trait's word ("Swift Burak gro-Lurbash"). A revenant, a raid
+leader, a mini boss and a feature's named foe keep their own names. A foe that rises as a revenant keeps its name. The
+mark is not sent to other players, so only the player whose foe it is sees an Unquiet foe's name and yellow glow.
+
+A person takes a name of the place's people and a title of its calling ("Burak gro-Lurbash of the Alik'r Desert"). An
+undead foe takes the name it had in life, and a vampire its region's bloodline ("Zerik, Blood of the Haarvenu"). A
+Daedra, a dragon, a Dwemer construct or a beast takes words of its own lore. Past the Bay the place is its land (the
+Reach, the Ashlands).
 
 **The Test Room** (`testRoom.js`): a room for trying items, foes and effects; asked for online, it boots offline.
 
@@ -111,6 +131,10 @@ a quarter larger, glowing, with a gear drop of its own. Never under level 3, nev
 - A load is the saved truth, not a merge.
 - Fewer spawned dungeons: a quarter thinned (the owner).
 - Wilderness camps and packs keep the world from feeling empty (Mac).
+- Unquiet foes and champions are named by kind and place, lore-accurate; only Unquiet foes glow yellow, champions
+  blue (the owner).
+- Elites, champions, foes with a boss's traits and Greater Giants take no instant death; an ordinary foe still does
+  (the owner).
 - TAMRIEL-WIDE: region conditions, faction powers and spawned dungeons cover the provinces past the Bay.
 
 ## Daggerfall Unity

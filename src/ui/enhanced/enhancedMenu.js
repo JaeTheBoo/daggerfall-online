@@ -137,6 +137,7 @@ import { REALM_COPY_SAVE_NAME, realmCopyIds } from '../../systems/realmCopyMark.
 import { copyStrandedToOffline, hasStranded } from '../../systems/online/strandedCopy.js';   // STRANDED: a save set aside, back as an offline character
 import { strandedNotice } from './strandedNotice.js';   // STRANDED: and said on its tile
 import { bringOnlineButton, CUSTOMS_OPEN } from './bringOnlineButton.js';
+import { foldFootPlaques, footMoreOpen, closeFootMore } from './footMore.js';   // a phone's foot: Patch Notes, Settings and More
 import { createRealmLine } from '../../systems/legacy/realmLine.js';   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): the account's lines, read at the door
 import { loadFamily } from '../../systems/legacy/store.js';
 import { waitingHouses, spareFamilies, withoutLine, takeUpLine, houseWaitsTitle, houseWaitsLine, heirButtonLabel, newbornButtonLabel } from '../../systems/legacy/waitingHouses.js';
@@ -3472,15 +3473,15 @@ function peerSpritesCard() {
   // channel", "A unique color or alert for @name pings"): the chat's own three, beside the other players'
   c.append(el('h3', null, t('menu.chat.title', 'Chat')));
   c.append(choiceRow('chatLang', t('menu.chat.lang', 'Language channel'),
-    t('menu.chat.langNote', 'A chat tab for players who speak your language, wherever they are. /lang in the chat chooses it too.'),
+    t('menu.chat.langNote', 'A channel for players who speak your language, wherever they are. /lang in the chat chooses it too.'),
     [['', t('menu.toggle.off', 'Off')], ...Object.entries(CHAT_LANGS).map(([code, name]) => [code, name])], { home: true }));
   // CHAT-TRADE (2026-10-14, Mac: "New channels: Trading, LFG"): the two channels a player joins, beside the language's
   c.append(prefRow('chatTrade', t('menu.chat.trade', 'Trade channel'),
-    t('menu.chat.tradeNote', 'A chat tab for buying, selling and swapping with players anywhere. /join trade in the chat joins it too.'), { home: true }));
+    t('menu.chat.tradeNote', 'A channel for buying, selling and swapping with players anywhere. A chat tab that shows Trade, or /t in the chat, joins it too.'), { home: true }));
   c.append(prefRow('chatLfg', t('menu.chat.lfg', 'LFG channel'),
-    t('menu.chat.lfgNote', 'A chat tab for finding a group, or one more for yours. /join lfg in the chat joins it too.'), { home: true }));
+    t('menu.chat.lfgNote', 'A channel for finding a group, or one more for yours. A chat tab that shows LFG, or /lfg in the chat, joins it too.'), { home: true }));
   c.append(prefRow('chatChannelColours', t('menu.chat.colours', 'Chat colors by channel'),
-    t('menu.chat.coloursNote', 'World white, Region green, Guild purple, Local gray, Party teal, Language rose, Trade gold, LFG blue.'), { home: true }));
+    t('menu.chat.coloursNote', 'World white, Region green, Guild purple, Local gray, Party teal, Language coral, Trade gold, LFG blue, private messages pink.'), { home: true }));
   c.append(prefRow('chatPingSound', t('menu.chat.ping', 'Chime when someone @mentions you'),
     t('menu.chat.pingNote', 'A line with @YourName is always marked in gold; this adds a chime.'), { home: true }));
   return c;
@@ -4936,6 +4937,7 @@ function appendPxFoot(home) {
     right.append(pages);
     foot.append(right);
   }
+  if (mode !== 'pause') foldFootPlaques(foot);
   home.append(foot);
   // AUDIT UICALM-FIRM1 L3 H1: THE STAGE RESERVES THE FOOT IT HAS (PX8's law, measured): UI-CALM's two plaques wrap the
   // foot to a second row the stage's fixed reserve did not hold, and Settings stood over Offline, Load and Back - a tap
@@ -5386,8 +5388,22 @@ function statsEffects(detail) {
 function statsAttributes(detail, m) {
   detail.append(pxDivider(localizedText('helpAttributes', 'Attributes')));
   for (const a of m.attributes) {
-    detail.append(meterRow(localizedText(a.key, a.key[0].toUpperCase() + a.key.slice(1)), a.value, 100, ''));   // L10N4: DFU's own attribute keys (strength..luck)
+    const name = localizedText(a.key, a.key[0].toUpperCase() + a.key.slice(1));   // L10N4: DFU's own attribute keys (strength..luck)
+    if (a.value <= 100) {
+      detail.append(meterRow(name, a.value, 100, ''));
+      continue;
+    }
+    // past 100: the meter full, and the total with what it counts as
+    const r = el('div', 'px-mrow');
+    const top = el('div', 'px-mtop');
+    top.append(el('span', 'k', name), el('span', 'v', a.text));
+    r.append(top, pxMeter(100, 100, ''));
+    detail.append(r);
   }
+  if (m.pastHundred) detail.append(el('p', 'px-note', m.pastHundred));
+  const regen = el('div', 'px-stat');
+  regen.append(el('span', 'k', m.magickaRegen[0]), el('span', 'v', m.magickaRegen[1]));
+  detail.append(regen);
   const boons = boonStatRows(playerEntity);
   if (!boons.length) return;
   detail.append(pxDivider('Boons'));
@@ -6505,6 +6521,7 @@ function onKey(e) {
     : seasonOpen && seasonView ? () => closeSeason()   // SEASON-BOOK: the season window, as the timers'
     : shopOpen && shopView ? () => { if (!shopView.back()) closeShop(); }   // SHOP: the shop's window, as the timers' - AUDIT-STOREFRONT III C8: an open folio first
     : patchNotesOpen ? () => closePatchNotes()   // the Patch Notes window over the front door
+    : footMoreOpen() ? () => closeFootMore()   // the foot's More list, open over the doors
     // AUDIT 32 P12: an act under way on the Stores page is set down first (nothing spent, said) - never the window
     : profActUnderWay() ? () => { setDownProfAct(); render(); }
     : confirming ? () => { answered(); render(); }   // RPT1026-MISC CONFIRM-SHEET: and the sheet the ask raised

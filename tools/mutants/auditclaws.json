@@ -11,8 +11,8 @@
   {
     "name": "AUDIT-CLAWS-C3-the-overhaul-metal-past-the-enemy-type-term",
     "file": "src/combat/pcaao.js",
-    "old": "    damage += clawMetalDamage(attacker);\n  } else {\n    damage += damageModifier;\n  }\n  if (damage < 1) damage = 0;\n  if (damage >= 1) damage += pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls);",
-    "new": "  } else {\n    damage += damageModifier;\n  }\n  if (damage < 1) damage = 0;\n  if (damage >= 1) damage += pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls);\n  if (player) damage += clawMetalDamage(attacker);",
+    "old": "    damage += clawMetalDamage(attacker);\n  } else {\n    damage += damageModifier;\n  }\n  if (damage < 1) damage = 0;\n  if (damage >= 1) damage += pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls, damage);",
+    "new": "  } else {\n    damage += damageModifier;\n  }\n  if (damage < 1) damage = 0;\n  if (damage >= 1) damage += pcaaoBonusOrPenaltyByEnemyType(attacker, target, rolls, damage);\n  if (player) damage += clawMetalDamage(attacker);",
     "tests": [
       "test/systems/bal6_curses.test.js"
     ]
@@ -22,24 +22,6 @@
     "file": "src/combat/formulas.js",
     "old": "  if (weapon) chanceToHitMod += _overrides.get('calculateWeaponToHit')?.(weapon) ?? (WEAPON_MATERIAL_MODIFIER[weapon.material] ?? 0) * 10;\n",
     "new": "  if (weapon) chanceToHitMod += _overrides.get('calculateWeaponToHit')?.(weapon) ?? (WEAPON_MATERIAL_MODIFIER[weapon.material] ?? 0) * 10;\n  else chanceToHitMod += clawMetalDamage(attacker);\n",
-    "tests": [
-      "test/systems/bal6_curses.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-CLAWS-C7-dfu-metal-outside-the-backstab",
-    "file": "src/combat/formulas.js",
-    "old": "      damage = backstabDamage(damage, backstabChance, rolls, say);\n      if (before > 0 && damage === before * 3) notes.backstab = true;\n    }\n  } else {",
-    "new": "      damage = backstabDamage(damage, backstabChance, rolls, say);\n      if (before > 0 && damage === before * 3) damage -= 2 * clawMetalDamage(attacker);\n      if (before > 0 && damage - before * 3 === -2 * clawMetalDamage(attacker)) notes.backstab = true;\n    }\n  } else {",
-    "tests": [
-      "test/systems/bal6_curses.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-CLAWS-C7-the-overhaul-metal-outside-the-backstab",
-    "file": "src/combat/pcaao.js",
-    "old": "        backstabbed(before, damage);",
-    "new": "        if (before > 0 && damage === before * 3) damage -= 2 * clawMetalDamage(attacker);\n        backstabbed(before, damage + 2 * clawMetalDamage(attacker));",
     "tests": [
       "test/systems/bal6_curses.test.js"
     ]

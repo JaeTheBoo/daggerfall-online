@@ -598,14 +598,16 @@ function runReforge(run, minted, seedsOf) {
   });
   run('lootCodex.imprintPiece', (one) => {
     CODEX._resetCodexForTests();
-    for (const it of minted) if (it?.rarity === 'legendary') CODEX.noteFind(copyItem(it), { quiet: true });
+    const held = {};
+    for (const it of minted) if (it?.rarity === 'legendary' && it.legendary) held[it.legendary] = 1;
     let n = 0;
     for (const base of spread(minted.filter((it) => it?.rarity === 'rare'), 300)) {
       n++;
       const item = copyItem(base);
       item.isIdentified = true;
       const p = purse(item);
-      const choices = CODEX.imprintChoices(item) ?? [];
+      p.imprintCharges = { ...held };
+      const choices = CODEX.imprintChoices(item, p) ?? [];
       if (!choices.length) continue;
       const id = choices[n % choices.length]?.id ?? choices[n % choices.length];
       const r = CODEX.imprintPiece(item, id, p);

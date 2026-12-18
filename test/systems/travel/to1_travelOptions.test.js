@@ -1058,6 +1058,27 @@ test('AUDIT OW5b E1: THE ENEMIES STOP ASKED BY THE ENCOUNTER THAT MEETS THE TRAV
     assert.equal(to.update({ topWindowIsTravelUI: true }).stopped, undefined, 'the sweep keeps the same grace');
     assert.deepEqual(boxed, []);
   }
+  // a fight the traveller chose: stopped through the panel, no roll however cautious, no grace however fresh, no box
+  {
+    const { to, ui, boxed } = walking({ roll: 1 });
+    to.beginTravel({ pixel: { x: 900, y: 250 }, name: 'Nowhere' }, true);
+    assert.equal(to.encounter(), 'avoided', 'a won roll first, so its grace runs');
+    assert.equal(to.encounter({ sought: true }), 'stopped', 'the chosen fight is met inside the grace');
+    assert.deepEqual([ui.isShowing, !!to.state.autopilot, to.destinationName], [false, false, 'Nowhere'], 'stopped at once, kept for the Resume');
+    assert.deepEqual(boxed, [], 'the traveller chose it: nothing to tell them');
+    const rolled = walking({ roll: 1 });
+    rolled.to.beginTravel({ pixel: { x: 900, y: 250 }, name: 'Nowhere' }, true);
+    assert.equal(rolled.to.encounter({ sought: true }), 'stopped', 'a cautious traveller\'s winning roll never asked');
+    assert.equal(to.encounter({ sought: true }), null, 'the journey stopped: nothing more to stop');
+  }
+  // a won roll asked to be silent leaves the panel's line to its caller
+  {
+    const { to, ui, boxed } = walking({ roll: 1 });
+    to.beginTravel({ pixel: { x: 900, y: 250 }, name: 'Nowhere' }, true);
+    assert.equal(to.encounter({ silentAvoid: true }), 'avoided');
+    assert.deepEqual([ui.isShowing, !!to.state.autopilot, ui.message], [true, true, ''], 'taken up again, the panel says nothing');
+    assert.deepEqual(boxed, []);
+  }
 });
 
 test('TO1: the follow key - a road under the feet and a facing that matches begins a leg; nothing under the feet says so', () => {

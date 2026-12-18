@@ -29,7 +29,7 @@ import { offHandToHit, OFF_HAND_BLOW } from './twoHands/handsLaw.js';   // AUDIT
 import { liveStat } from '../systems/statMods.js';
 import { segmentBoxEntry } from '../systems/naval/navalBallistics.js';   // SERPENT4: a shaft's step through a box - the guns' own test
 import { bowDamageArrow } from './enemyEquipment.js';   // MAC-N1: the recovered shaft is CreateWeapon's arrow, value and all
-import { backstabChanceOf, enemyPainVoice } from '../scenes/hostCombat.js';
+import { backstabSkillOf, enemyPainVoice } from '../scenes/hostCombat.js';
 import { isBackFacing } from '../characters/enemy/enemyMotor.js';
 import { hitSoundFor, ENEMY_HIT_VOLUME } from '../systems/soundClips.js';
 import { addItem, ARROW_TEMPLATE } from '../systems/inventory.js';
@@ -436,7 +436,7 @@ export class ArrowFlight {
  * DaggerfallMissile.cs:681-687 routes an arrow into
  * WeaponManager.WeaponDamage with `arrowHit` true, which is the SAME
  * CalculateAttackDamage a melee swing runs - `attacker == player`, so
- * the swing modifiers, the backstab chance and the enemy-type modifier
+ * the swing modifiers, the backstab and the enemy-type modifier
  * all apply, and the hit sound and the splash ring BEFORE the
  * knockback and the pain voice. The arrow is recoverable from the
  * target whatever the damage was (BowDamage).
@@ -516,7 +516,7 @@ export function playerArrowHitFoe(m, foe, {
   // lands nothing: no blow, no poison, no rage, no Archery (the kill door refused the damage; the rest still landed)
   if (foe.yielded || foe.executing || foe.sparing || foe.leaving || foe.roaring) return 0;   // RVN4: nor one roaring its last stand
   // a foe the game server holds: the page says which foe its shaft met, and the server rolls the blow
-  const served = shaftMetDoor ? shaftMetDoor(m, foe, { playerEntity, playerWeapon, hitEffects, onAttackFromPlayer }) : null;
+  const served = shaftMetDoor ? shaftMetDoor(m, foe, { playerEntity, playerWeapon, playerFeet, hitEffects, onAttackFromPlayer }) : null;
   if (served != null) return served;
   const swing = SWING_MODS[playerWeapon?.machine?.state] ?? { damage: 0, toHit: 0 };
   const back = foe.ai && playerFeet ? isBackFacing(foe.ai.yaw, foe.ai.feet, playerFeet) : false;
@@ -580,7 +580,7 @@ export function playerArrowDamage(shaft, foe, { playerEntity, swing, off = false
     weapon: shaft.weapon ?? null,
     damageMod: swing.damage, toHitMod: swing.toHit + (off ? offHandToHit(liveStat(playerEntity, 'agility')) : 0),
     ...(off ? OFF_HAND_BLOW : {}),
-    backstabChance: backstabChanceOf(playerEntity, back, foe),
+    backstabSkill: backstabSkillOf(playerEntity, back, foe),
     weaponAnimTime,
     rolls, onInflictPoison, say, enchantCtx,
     unaware: foeUnaware(foe),   // SET2: a shaft at a foe that had not noticed me - Nightfall Strike's "arrows too"

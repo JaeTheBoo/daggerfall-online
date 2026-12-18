@@ -13,8 +13,8 @@
 // a monster takes the +40 (overhaul +50) adjustment and its per-part armour value; a class foe takes neither, and
 // the overhaul reads a flat 60 off it whatever it wears (pcaaoArmorToHit). Damage is shown BEFORE the foe's armour
 // reduces it (the overhaul's reduction depends on the foe's materials and the blow's weight, applied after these figures).
-import { liveStat } from '../systems/statMods.js';
-import { skillValue, SKILLS } from '../systems/skills.js';
+import { liveStat, liveStatTotal } from '../systems/statMods.js';
+import { skillValue, displaySkillValue, SKILLS } from '../systems/skills.js';
 import {
   formulaOverride,
   damageModifier,
@@ -45,12 +45,14 @@ import {
   pcaaoRacialModifiers,
   pcaaoWeaponToHit,
   pcaaoAdrenalineRushToHit,
+  pcaaoBonusToHit,
   pcaaoStatDiffsToHit,
   pcaaoAdjustmentsToHit,
   pcaaoAlterDamageBasedOnWepCondition,
   PCAAO_BODY_PARTS,
   unityRound,
   pcaaoArmorToHit,
+  critLuckDivisor,
 } from './pcaao.js';
 import { SWING_MODS } from './playerWeapon.js';
 import { enchantChanceToHitMod } from '../systems/enchantments.js';
@@ -61,6 +63,7 @@ import { skillsLevel } from '../characters/enemy/enemyEntity.js';
 import { equipTableOf, EQUIP_SLOTS } from '../systems/equip.js';
 import { getItemHands, ITEM_HANDS } from '../characters/equipTable.js';
 import { clawMetalDamage } from './clawMetal.js'; // BAL6-GAUNTLETS: the beast's claws take its gauntlets' metal
+import { backstabBonus } from './backstabLaw.js';
 import { weaponGearRoll } from '../systems/weaponMastery.js';
 
 const int = Math.trunc;
@@ -168,7 +171,7 @@ export function criticalModel(entity, core) {
     return { chance: pct(int(crit / 3)), hitBonus: int(crit / 3), damageMult: 1, kind: 'hit' };
   const luckTerm = Math.floor(Math.fround((liveStat(entity, 'luck') - 50) / 25));
   return {
-    chance: pct(int(crit / (4 - luckTerm))),
+    chance: pct(int(crit / critLuckDivisor(luckTerm))),
     hitBonus: int(crit / 4),
     damageMult: Math.fround(Math.fround(int(crit / 5) * Math.fround(0.05)) + 1),
     kind: 'damage',
@@ -218,6 +221,7 @@ function hitModel(ctx, swing, foe) {
       (weapon ? pcaaoWeaponToHit(weapon) : 0);
     other =
       pcaaoAdrenalineRushToHit(entity, foe) +
+      pcaaoBonusToHit(entity, foe) +
       enchantChanceToHitMod(entity) +
       pcaaoStatDiffsToHit(entity, foe) -
       int(dodge / 2) +
@@ -345,12 +349,18 @@ export function computeCombatStats(entity, opts = {}) {
     byFoe: foes.map((f) => perFoe(s.key, f.entity)),
   }));
   const head = swings.find((s) => s.key === headlineKey) ?? swings[0];
-  const backstabSkill = skillValue(entity, SKILLS.Backstabbing);
+  const backstabSkill = displaySkillValue(entity, SKILLS.Backstabbing);
   const str = liveStat(entity, 'strength');
   const agi = liveStat(entity, 'agility');
   const spd = liveStat(entity, 'speed');
   const lck = liveStat(entity, 'luck');
-  const attributes = STAT_KEYS.map((k) => ({ key: k, value: liveStat(entity, k), base: entity.stats?.[k] ?? 0 }));
+  // `value` the total a player has, `counts` what a formula reads (statMods.js liveStat), `base` the permanent value
+  const attributes = STAT_KEYS.map((k) => ({
+    key: k,
+    value: liveStatTotal(entity, k),
+    counts: liveStat(entity, k),
+    base: entity.stats?.[k] ?? 0,
+  }));
   const effect = {
     strength: `Damage ${sgn(core.overhaul ? pcaaoDamageModifier(str) * (ctx.twoHanded ? 2 : 1) : damageModifier(str))}`,
     agility: `Hit ${sgn(core.overhaul ? int((agi - 50) / 4) : int((agi - 50) / 10))}`,
@@ -379,11 +389,8 @@ export function computeCombatStats(entity, opts = {}) {
     head,
     headlineKey,
     crit: { ...ctx.crit, skill: skillValue(entity, SKILLS.CriticalStrike) },
-    backstab: {
-      skill: backstabSkill,
-      chance: backstabSkill > 1 ? Math.min(100, backstabSkill) / 100 : 0,
-      multiplier: 3,
-    },
+    // what every blow at a foe's back adds to its roll, before a critical strike multiplies it
+    backstab: { skill: backstabSkill, bonus: backstabBonus(backstabSkill) },
     dodging: skillValue(entity, SKILLS.Dodging),
     avoidHit: entity.biographyAvoidHitMod ?? 0,
     attributes,

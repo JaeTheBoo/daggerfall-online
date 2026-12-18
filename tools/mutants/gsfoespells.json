@@ -281,7 +281,7 @@
   {
     "name": "GSFS-a-held-seat-swings",
     "file": "game-server/src/foes.js",
-    "old": "    if (this.spells.magic?.paralysed(seat)) return this._refuse(s);\n",
+    "old": "    if (this.spells.magic?.paralysed(seat)) return this._refuse(seat, s, BLOW_REFUSALS.paralysed, nowMs);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -308,8 +308,8 @@
   {
     "name": "GSFS-a-held-seat-drifts-free",
     "file": "game-server/src/shadow.js",
-    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
-    "new": "const most = FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
     "tests": [
       "test/server/gameserver_shadow.test.js"
     ]
@@ -1235,8 +1235,8 @@
   {
     "name": "GSFS-grace-a-free-batch-asked-by-the-step",
     "file": "game-server/src/shadow.js",
-    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
-    "new": "const most = this.held?.(nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = this.held?.(nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
     "tests": [
       "test/server/gameserver_shadow.test.js"
     ]
@@ -1244,8 +1244,8 @@
   {
     "name": "GSFS-grace-a-free-batch-asked-with-no-time",
     "file": "game-server/src/shadow.js",
-    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
-    "new": "const most = this.held?.(b.at) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = this.held?.(b.at) ? AHEAD_FLAG_M : this._freePace(nowMs) * (AHEAD_WINDOW_MS / 1000);",
     "tests": [
       "test/server/gameserver_shadow.test.js"
     ]

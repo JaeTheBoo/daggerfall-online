@@ -522,7 +522,7 @@ test('UNQUIET THE DREAD: a rank-V revenant that gets away once more ascends - "t
   assert.equal(N.revenantsFor(p).find((x) => x.id === q.id).dread, false, 'under rank V: none');
 });
 
-test('UNQUIET THE DREAD KEPT: a deserter past the cap buries the weakest, oldest of those that hunt - never the Dread, however old, and the Dread is not counted (mutants: the Dread buried; the Dread counted)', () => {
+test('UNQUIET THE DREAD KEPT: a deserter past the cap forgets no one, the Dread among them, and the Dread is not counted (mutants: the Dread counted)', () => {
   const p = me();
   const s = made(p, { now: DAY * 1 });
   N.revenantSpared(p, { revenant: { id: s.id } }, { state: 'away' });
@@ -535,7 +535,8 @@ test('UNQUIET THE DREAD KEPT: a deserter past the cap buries the weakest, oldest
   assert.ok(e, 'a third rises beside the Dread');
   b.rank = 5; c.rank = 5; e.rank = 5;
   N.revenantDeserts(p, N.revenantById(s.id), { now: DAY * 6 });
-  assert.deepEqual(N.livingRevenants().map((x) => x.id).sort(), [a.id, c.id, e.id, s.id].sort(), 'the oldest but the Dread buried');
+  assert.deepEqual(N.livingRevenants().map((x) => x.id).sort(), [a.id, b.id, c.id, e.id, s.id].sort(), 'none forgotten for the deserter');
+  assert.deepEqual(N.huntingRevenants().map((x) => x.id).sort(), [b.id, c.id, e.id, s.id].sort(), 'the Dread hunts no one');
 });
 
 test('UNQUIET THE DREAD AT HOME: it never comes on the road, never festers, is always at home in its lair (known or due or not), and the hunt says go to it (mutants: returning; festering; not at home; the hunt\'s line)', () => {

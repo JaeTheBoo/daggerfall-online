@@ -51,11 +51,14 @@ import { silenceBlocksCast, silencedText, pressButtonToFireSpellText, DOOR_SPELL
 import { calculateCastCost, castSchool, EFFECT_COST_TABLE } from '../systems/spellcost.js';   // SCHOOLS3: castSchool - the school a signature spell teaches
 import { tellSpellLanded } from '../systems/spell/spellPower.js';   // SCHOOLS3: my spell landed - the paths' riders answer it
 import '../systems/arcanePowers.js';   // AUDIT SCHOOLS L2 F8: what the paths DO, registered with THE ONE CAST ENGINE every page builds - the standalone dungeon page (scenes/dungeon.js) had their price and potency and none of their powers
+import '../systems/attributeVitals.js';   // Willpower's magicka and Endurance's health each magic round, registered beside the powers'
 import '../systems/firmamentPowers.js';   // FIRM1: what the Firmament DOES, registered with the one cast engine every page builds, as the paths' are
 import { applySpell, spellReflectedText, hasActiveEffect, isSoulTrapEffect, spellSways } from '../systems/effects.js';   // WBX7: a soul trap meets the court's boss too
+import { isFeastRecord } from '../systems/cookItems.js';
 import { shieldRuleFor } from '../systems/spell/shieldRule.js';   // a Shield given to a mate takes its caster's share of each hit
 import { spellToFoeOwner } from '../systems/enchantments.js';   // RPT1026-FIGHTS (TRAP-TO-OWNER): the session's door to a foe another player runs
-import { localizedText } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
+import { refusesInstantDeath } from '../systems/eliteFoes.js';   // a hard foe takes no instant death
+import { localizedText, t } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
 import { potionBundle } from '../systems/potions.js';   // U44: DrinkPotion's bundle
 import { pvpPotionBundle } from '../combat/pvpPotions.js';   // PVP-POTIONS
 import { potentEffect } from '../net/alchemyLaw.js';   // PROF12: a Potent potion's magnitudes
@@ -874,7 +877,9 @@ export function createPlayerMagic({
     // Lich counted as a light cast in an empty room (the quarter, UNCHALLENGED_MAGIC_WEIGHT)
     if (mine && foe?.entity && foe.entity.team !== 'PlayerAlly') noteSkillChallenge(playerEntity, foe.entity);
     let dealt = 0;   // SPELL-NUMBERS: what MY landing struck off the foe, for the damage numbers
+    let shruggedOff = 0;   // an instant death a hard foe shrugged off: no number, nothing taken, one line said
     const landing = sinks?.hurt ? { ...sinks, hurt: (n, o) => {
+      if (refusesInstantDeath(foe.entity, { kind: 'spell', whole: o?.whole })) { shruggedOff += n; return; }
       const d = o?.whole || o?.round ? n : blowTaken(n, striker, foe.entity, null, { kind: 'spell', element: spell?.element ?? null }); if (mine && !o?.round && Number.isFinite(d) && d > 0) dealt += d;   // SPELL-NUMBERS: what it struck, for the number
       if (mine && !o?.round) noteFeudHarm(foe.entity, elementFeudClass(spell?.element), d);
       return sinks.hurt(d, { ...(o ?? {}), element: spell?.element ?? null });   // RVN3: the element rides to the door (its weakness's weight)
@@ -885,8 +890,9 @@ export function createPlayerMagic({
     // answer it (systems/arcanePowers.js). Never a peer's strike spell landed here (its caster is a stand-in), nor a foe's.
     // AUDIT SCHOOLS L1 M6: `took` is what the foe could lose - a 3-point rat takes 3 of a 95-point bolt
     if (caster?.entity === playerEntity && foe?.entity && r) {
-      tellSpellLanded({ caster: playerEntity, target: foe.entity, foe, spell, r, self: false, took: tookOf(r, healthBefore), cast: caster.cast ?? null });
+      tellSpellLanded({ caster: playerEntity, target: foe.entity, foe, spell, r, self: false, took: tookOf({ damage: (r.damage ?? 0) - shruggedOff }, healthBefore), cast: caster.cast ?? null });
     }
+    if (mine && shruggedOff > 0) say(t('eliteFoes.deathWard', 'Elites, champions, bosses and Greater Giants are immune to instant death.'));
     // SPELL-NUMBERS (2026-10-28, a player: "they only show on the boss"): MY spell's landing on any foe pops its number
     // as a blow's does (ui/hitNumbers.js, the enhanced HUD's) - only the court's boss and the relay's stand-ins said one
     if (dealt > 0) reportPlayerAttack({ hit: true, damage: Math.round(dealt), target: foe.entity });
@@ -931,6 +937,8 @@ export function createPlayerMagic({
     // Lycanthropy cast in any host reaches the racial override.
     base.morphSelf = () => morphSelf(playerEntity, { nowMinutes: now ? Math.floor(now()) : 0, say });
     const ctx = { ...(lastCastCost > 0 ? { ...base, selfCastCost: lastCastCost } : base), ...(extraCtx ?? {}) };
+    // a party feast's gift adds as a dish does: known by its record here, never by a mark its sender could set
+    if (ctx.allyCast && isFeastRecord(spell)) ctx.feast = true;
     // my own held foe's spell that my ward turns back lands on it at the game server, from its own copy's spells: here
     // its caster's door takes none of it
     const turnsOff = !ctx.landed && !!servedFoeCasts()?.leads(caster?.foe);

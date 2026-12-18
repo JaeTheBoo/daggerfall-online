@@ -1,0 +1,466 @@
+[
+  {
+    "name": "SPAWNS-step-back-rerolls",
+    "file": "src/net/realm/spawnLaw.js",
+    "old": "if (roll && (stayed || now - roll.made < SPAWN_HALF_HOUR_MS)) continue;",
+    "new": "if (roll && stayed) continue;",
+    "tests": [
+      "test/net/spawnlaw.test.js"
+    ],
+    "why": "a pixel stepped out of and back into inside its half hour rolls fresh nodes"
+  },
+  {
+    "name": "SPAWNS-standing-still-refills",
+    "file": "src/net/realm/spawnLaw.js",
+    "old": "if (roll && (stayed || now - roll.made < SPAWN_HALF_HOUR_MS)) continue;",
+    "new": "if (roll && now - roll.made < SPAWN_HALF_HOUR_MS) continue;",
+    "tests": [
+      "test/net/spawnlaw.test.js"
+    ],
+    "why": "a character who stands still past the half hour gets fresh nodes"
+  },
+  {
+    "name": "SPAWNS-no-budget",
+    "file": "src/net/realm/spawnLaw.js",
+    "old": "if (budget < 1) continue;",
+    "new": "if (false) continue;",
+    "tests": [
+      "test/net/spawnlaw.test.js"
+    ],
+    "why": "poses that leap the map roll every pixel they land on"
+  },
+  {
+    "name": "SPAWNS-old-day-kept",
+    "file": "src/net/realm/spawnLaw.js",
+    "old": "if (roll.d === d && (young || spawnApart([roll.x, roll.y], at) <= SPAWN_SHOWN_PX)) rolls.set(key, roll);",
+    "new": "if (young || spawnApart([roll.x, roll.y], at) <= SPAWN_SHOWN_PX) rolls.set(key, roll);",
+    "tests": [
+      "test/net/spawnlaw.test.js"
+    ],
+    "why": "yesterday's roll stands past midnight, its nodes refused as another day's"
+  },
+  {
+    "name": "SPAWNS-shown-too-far",
+    "file": "src/net/realm/spawnLaw.js",
+    "old": ".filter((roll) => spawnApart([roll.x, roll.y], at) <= SPAWN_SHOWN_PX)",
+    "new": ".filter((roll) => spawnApart([roll.x, roll.y], at) <= SPAWN_SHOWN_PX + 1)",
+    "tests": [
+      "test/net/spawnlaw.test.js"
+    ],
+    "why": "a roll three pixels off still shows, and is still vouched for"
+  },
+  {
+    "name": "SPAWNS-seed-any-character",
+    "file": "src/net/realm/spawnLaw.js",
+    "old": "`seed:${ci}:${x}:${y}:${d}:${w}`",
+    "new": "`seed:${x}:${y}:${d}:${w}`",
+    "tests": [
+      "test/net/spawnlaw.test.js"
+    ],
+    "why": "every character's roll of a pixel is the same, so alts share one ledger's nodes"
+  },
+  {
+    "name": "SPAWNS-voucher-any-account",
+    "file": "src/net/realm/spawnLaw.js",
+    "old": "`vouch:${player}:${ci}:${x}:${y}:${d}:${w}:${t}`",
+    "new": "`vouch:${ci}:${x}:${y}:${d}:${w}:${t}`",
+    "tests": [
+      "test/net/spawnlaw.test.js",
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "a voucher stands for any account that names the character"
+  },
+  {
+    "name": "SPAWNS-voucher-unsigned",
+    "file": "src/net/realm/spawnLaw.js",
+    "old": "return want && sameSig(want, m[6]) ? { x, y, d, w, t } : null;",
+    "new": "return want ? { x, y, d, w, t } : null;",
+    "tests": [
+      "test/net/spawnlaw.test.js",
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "a voucher with any signature stands"
+  },
+  {
+    "name": "SPAWNS-voucher-never-stale",
+    "file": "src/net/realm/spawnLaw.js",
+    "old": "export const spawnVoucherFresh = (t, at) => t >= at - SPAWN_VOUCH_LIFE_S && t <= at + SPAWN_VOUCH_SKEW_S;",
+    "new": "export const spawnVoucherFresh = (t, at) => t <= at + SPAWN_VOUCH_SKEW_S;",
+    "tests": [
+      "test/net/spawnlaw.test.js",
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "a voucher kept from hours ago still stands"
+  },
+  {
+    "name": "SPAWNS-home-vouches-any-roll",
+    "file": "server/src/homeSpawns.js",
+    "old": "const roll = shownRoll(ledger, m.x, m.y, m.d, m.w);",
+    "new": "const roll = { x: m.x, y: m.y, d: m.d, w: m.w };",
+    "tests": [
+      "test/server/home_spawns.test.js"
+    ],
+    "why": "the home signs a voucher for a roll it never made"
+  },
+  {
+    "name": "SPAWNS-home-tells-every-stand",
+    "file": "server/src/homeSpawns.js",
+    "old": "if (told !== spawns.told) {",
+    "new": "if (true) {",
+    "tests": [
+      "test/server/home_spawns.test.js"
+    ],
+    "why": "every pose a pixel change tells the page its whole list again"
+  },
+  {
+    "name": "SPAWNS-home-ask-stands-nothing",
+    "file": "server/src/homeSpawns.js",
+    "old": "if (at) {",
+    "new": "if (false) {",
+    "tests": [
+      "test/server/home_spawns.test.js"
+    ],
+    "why": "the page's ask at the day's turn hears yesterday's rolls"
+  },
+  {
+    "name": "SPAWNS-home-vouch-without-hello",
+    "file": "server/src/homeSpawns.js",
+    "old": "if (!saidHello(ws) || typeof h?.id !== 'string' || typeof h.player !== 'string') return no('hello');",
+    "new": "if (typeof h?.id !== 'string' || typeof h.player !== 'string') return no('hello');",
+    "tests": [
+      "test/server/home_spawns.test.js"
+    ],
+    "why": "a socket that never said hello gets a voucher"
+  },
+  {
+    "name": "SPAWNS-home-ledger-unkept",
+    "file": "server/src/homeSpawns.js",
+    "old": "await home.state.storage.put(SPAWNS_KEY, ledgerRecord(spawns.ledger));",
+    "new": "void ledgerRecord(spawns.ledger);",
+    "tests": [
+      "test/server/home_spawns.test.js"
+    ],
+    "why": "a home that slept forgets its rolls and refuses a voucher for each roll its page still shows"
+  },
+  {
+    "name": "SPAWNS-home-ledger-unread",
+    "file": "server/src/homeSpawns.js",
+    "old": "ledger = ledgerFromRecord(await home.state.storage.get(SPAWNS_KEY));",
+    "new": "ledger = null;",
+    "tests": [
+      "test/server/home_spawns.test.js"
+    ],
+    "why": "a woken home starts a new ledger over the one it kept"
+  },
+  {
+    "name": "SPAWNS-home-stand-unloaded",
+    "file": "server/src/homeSpawns.js",
+    "old": "await home._ready();",
+    "new": "void 0;",
+    "tests": [
+      "test/server/home_spawns.test.js"
+    ],
+    "why": "a home the road woke ignores its stand until the page speaks"
+  },
+  {
+    "name": "SPAWNS-home-ask-unkept",
+    "file": "server/src/homeSpawns.js",
+    "old": "spawns.ledger = standSpawns(spawns.ledger, at, now).ledger;\n    await keepLedger(home, spawns);",
+    "new": "spawns.ledger = standSpawns(spawns.ledger, at, now).ledger;",
+    "tests": [
+      "test/server/home_spawns.test.js"
+    ],
+    "why": "the rolls the day's-turn ask made are lost when the home sleeps"
+  },
+  {
+    "name": "SPAWNS-pixel-untold",
+    "file": "server/src/homeSeats.js",
+    "old": "void askHome(env, a.ci, { t: 'stand', at }).catch(() => null);",
+    "new": "void at;",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "the home never hears where the character stands, and rolls nothing"
+  },
+  {
+    "name": "SPAWNS-pixel-told-each-pose",
+    "file": "server/src/homeSeats.js",
+    "old": "if (was && ((was.x === at[0] && was.y === at[1]) || now - was.at < SEAT_CELL_MS)) return;",
+    "new": "if (was && now - was.at < SEAT_CELL_MS) return;",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "the road asks the home again for a pixel it already told"
+  },
+  {
+    "name": "SPAWNS-on-takes-day-nodes",
+    "file": "server-account/src/harvestSpawns.js",
+    "old": "if (mode === 'on') {",
+    "new": "if (false) {",
+    "tests": [
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "under `on` a node of the day's, which no home rolled, is still taken"
+  },
+  {
+    "name": "SPAWNS-on-refusal-silent",
+    "file": "server-account/src/harvestSpawns.js",
+    "old": "console.log(`spawns: ${player.id} refused a day's ${node.kind}`);",
+    "new": "void node;",
+    "tests": [
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "under `on` a refused node of the day's leaves no line, so a page that still stands one is never seen"
+  },
+  {
+    "name": "SPAWNS-measure-silent",
+    "file": "server-account/src/harvestSpawns.js",
+    "old": "if (mode === 'measure') console.log(`spawns: ${player.id} took a day's ${node.kind}`);",
+    "new": "if (false) console.log('');",
+    "tests": [
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "under `measure` a node of the day's leaves no line to count"
+  },
+  {
+    "name": "SPAWNS-voucher-any-roll",
+    "file": "server-account/src/harvestSpawns.js",
+    "old": "if (!sameRoll) return 'another roll';",
+    "new": "if (false) return 'another roll';",
+    "tests": [
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "one roll's voucher takes another pixel's or half hour's nodes"
+  },
+  {
+    "name": "SPAWNS-voucher-stale-taken",
+    "file": "server-account/src/harvestSpawns.js",
+    "old": "return spawnVoucherFresh(told.t, at) ? null : 'stale';",
+    "new": "return null;",
+    "tests": [
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "an old voucher takes a roll the character left long ago"
+  },
+  {
+    "name": "SPAWNS-voucher-refusal-silent",
+    "file": "server-account/src/harvestSpawns.js",
+    "old": "console.log(`spawns: ${player.id} voucher refused (${fault}) for a ${node.kind} at ${node.x},${node.y}`);",
+    "new": "void fault;",
+    "tests": [
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "a refused voucher leaves no line, and a soak cannot tell an honest player's refusal from a cheat's"
+  },
+  {
+    "name": "SPAWNS-voucher-cause-unsigned-unsaid",
+    "file": "server-account/src/harvestSpawns.js",
+    "old": "return voucher === undefined || voucher === null ? 'none' : 'unsigned';",
+    "new": "return 'none';",
+    "tests": [
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "a voucher signed for another character is logged as none sent"
+  },
+  {
+    "name": "SPAWNS-seed-of-the-day",
+    "file": "server-account/src/harvestSpawns.js",
+    "old": "const seed = await spawnSeed(env?.VAULT_KEY, character, node.x, node.y, node.day, node.w);",
+    "new": "const seed = node.day;",
+    "tests": [
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "the service rolls a home's node by the day, not by the roll the page stood"
+  },
+  {
+    "name": "SPAWNS-refusal-ignored",
+    "file": "server-account/src/professions.js",
+    "old": "if ('error' in rolled) return { error: rolled.error };",
+    "new": "if (false) return { error: rolled.error };",
+    "tests": [
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "a harvest with no voucher that stands is taken"
+  },
+  {
+    "name": "SPAWNS-service-vein-by-day",
+    "file": "server-account/src/professions.js",
+    "old": "vein({ x: n.x, y: n.y, day, seed, slot: n.slot,",
+    "new": "vein({ x: n.x, y: n.y, day, slot: n.slot,",
+    "tests": [
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "the vein the service rolls is the day's, not the one the page stood"
+  },
+  {
+    "name": "SPAWNS-page-tells-all",
+    "file": "src/systems/spawnHome.js",
+    "old": "changed(first ? ['*'] : pixels);",
+    "new": "changed(['*']);",
+    "tests": [
+      "test/systems/spawnhome.test.js"
+    ],
+    "why": "every telling stands every built pixel again"
+  },
+  {
+    "name": "SPAWNS-page-keeps-bad-roll",
+    "file": "src/systems/spawnHome.js",
+    "old": "return spawnWindowOk(d, w) && seed >= 0 && seed < 2 ** 32 ? { x, y, d, w, seed } : null;",
+    "new": "return { x, y, d, w, seed };",
+    "tests": [
+      "test/systems/spawnhome.test.js"
+    ],
+    "why": "a malformed roll stands nodes no service would take"
+  },
+  {
+    "name": "SPAWNS-page-voucher-never-kept",
+    "file": "src/systems/spawnHome.js",
+    "old": "if (held && now - held.at < VOUCHER_KEEP_MS) return held.v;",
+    "new": "if (false) return held.v;",
+    "tests": [
+      "test/systems/spawnhome.test.js"
+    ],
+    "why": "each harvest of a roll's nodes asks the home again"
+  },
+  {
+    "name": "SPAWNS-page-voucher-kept-forever",
+    "file": "src/systems/spawnHome.js",
+    "old": "if (held && now - held.at < VOUCHER_KEEP_MS) return held.v;",
+    "new": "if (held) return held.v;",
+    "tests": [
+      "test/systems/spawnhome.test.js"
+    ],
+    "why": "a voucher past its life is sent, and the service refuses the harvest"
+  },
+  {
+    "name": "SPAWNS-page-refusal-kept",
+    "file": "src/systems/spawnHome.js",
+    "old": "else vouchers.delete(key);",
+    "new": "else vouchers.set(key, { v: null, at: now });",
+    "tests": [
+      "test/systems/spawnhome.test.js"
+    ],
+    "why": "a refused voucher is kept, and the roll's nodes are never vouched for"
+  },
+  {
+    "name": "SPAWNS-page-dropped-roll-keeps-voucher",
+    "file": "src/systems/spawnHome.js",
+    "old": "if (!roll || rollKey(roll) !== key) vouchers.delete(key);",
+    "new": "if (!roll) vouchers.delete(key);",
+    "tests": [
+      "test/systems/spawnhome.test.js"
+    ],
+    "why": "a pixel rolled anew keeps the old roll's voucher"
+  },
+  {
+    "name": "SPAWNS-host-unrolled-stands-day",
+    "file": "src/scenes/gatherHost.js",
+    "old": "const rolled = !spawnsTold() ? { seed: day } : todays ? { seed: todays.seed, w: todays.w } : { seed: null };",
+    "new": "const rolled = !spawnsTold() ? { seed: day } : todays ? { seed: todays.seed, w: todays.w } : { seed: day };",
+    "tests": [
+      "test/systems/spawnhome.test.js"
+    ],
+    "why": "a pixel the home rolled nothing on stands the day's nodes, which the service refuses"
+  },
+  {
+    "name": "SPAWNS-host-other-day-roll",
+    "file": "src/scenes/gatherHost.js",
+    "old": "const todays = roll?.d === day ? roll : null;",
+    "new": "const todays = roll;",
+    "tests": [
+      "test/systems/spawnhome.test.js"
+    ],
+    "why": "yesterday's roll stands nodes the service refuses as another day's"
+  },
+  {
+    "name": "SPAWNS-host-no-voucher",
+    "file": "src/scenes/gatherHost.js",
+    "old": "...(typeof a.voucher === 'string' ? { v: a.voucher } : {}),",
+    "new": "...{},",
+    "tests": [
+      "test/systems/spawnhome.test.js"
+    ],
+    "why": "a harvest of a roll's node carries no voucher, and is refused"
+  },
+  {
+    "name": "SPAWNS-host-unheard",
+    "file": "src/scenes/gatherHost.js",
+    "old": "if (pixels.includes('*')) { for (const entry of deps.built().values()) stand(entry); return; }",
+    "new": "if (pixels.includes('*')) return;",
+    "tests": [
+      "test/systems/spawnhome.test.js"
+    ],
+    "why": "the home's first telling stands nothing anew, and the day's nodes stay"
+  },
+  {
+    "name": "SPAWNS-herb-unrolled",
+    "file": "src/scenes/herbHost.js",
+    "old": "if (seed === null || !HERB_TABLES[info.climate]) return [];",
+    "new": "if (!HERB_TABLES[info.climate]) return [];",
+    "tests": [
+      "test/systems/spawnhome.test.js"
+    ],
+    "why": "a pixel the home rolled nothing on stands herb patches"
+  },
+  {
+    "name": "SPAWNS-tree-unrolled",
+    "file": "src/scenes/treeHost.js",
+    "old": "if (seed === null) return [];",
+    "new": "if (false) return [];",
+    "tests": [
+      "test/systems/spawnhome.test.js"
+    ],
+    "why": "a pixel the home rolled nothing on stands trees to fell"
+  },
+  {
+    "name": "SPAWNS-mine-unrolled",
+    "file": "src/scenes/mineHost.js",
+    "old": "const nodes = seed === null ? [] : standMineNodes({",
+    "new": "const nodes = standMineNodes({",
+    "tests": [
+      "test/systems/spawnhome.test.js"
+    ],
+    "why": "a pixel the home rolled nothing on stands veins and boulders"
+  },
+  {
+    "name": "SPAWNS-key-without-half-hour",
+    "file": "src/net/nodeLaw.js",
+    "old": "`${kind}:${x}:${y}:${day}:${slot}${w === undefined ? '' : `:${w}`}`",
+    "new": "`${kind}:${x}:${y}:${day}:${slot}`",
+    "tests": [
+      "test/systems/spawnhome.test.js",
+      "test/server/harvest_spawns.test.js"
+    ],
+    "why": "a roll's node is keyed as the day's, and the service rolls it by the day"
+  },
+  {
+    "name": "SPAWNS-session-frame-unheard",
+    "file": "src/systems/realmHome.js",
+    "old": "try { session.onSpawns?.(f); } catch (e) { console.warn('[realm] the spawns handler failed', e); }",
+    "new": "void f;",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "the home's rolls never reach the gathering host"
+  },
+  {
+    "name": "SPAWNS-session-ask-unsent",
+    "file": "src/systems/realmHome.js",
+    "old": "if (!lost && link) link.send({ t: 'spawn' });",
+    "new": "void link;",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "the page never asks its rolls, and stands none until the road tells a pixel"
+  },
+  {
+    "name": "SPAWNS-session-any-answer",
+    "file": "src/systems/realmHome.js",
+    "old": "const f = await waitFor((/** @type {any} */ g) => g.t === 'vouched' && g.q === q, HOME_ANSWER_MS, true);",
+    "new": "const f = await waitFor((/** @type {any} */ g) => g.t === 'vouched', HOME_ANSWER_MS, true);",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "one ask takes another ask's voucher, for another roll"
+  }
+]

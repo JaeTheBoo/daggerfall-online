@@ -582,7 +582,11 @@ const REFUSAL_WORDS = {
   'prof-cap': () => t('account.refusal.profCap', 'You have gathered all a day allows.'),
   // AUDIT 29
   'prof-account-cap': () => t('account.refusal.profAccountCap', 'Your account has gathered all a day allows in this craft, across your characters.'),
-  'prof-deep-cap': () => t('account.refusal.profDeepCap', 'Dungeons not yet confirmed by other players give you {max} veins a day.', { max: DEEP_UNCONFIRMED_PER_DAY }),
+  'prof-deep-cap': () => t('account.refusal.profDeepCap', 'Dungeons the server cannot confirm give you {max} veins a day.', { max: DEEP_UNCONFIRMED_PER_DAY }),
+  // a node of the character's own whose home's voucher was missing, stale or not its roll's (harvestSpawns.js)
+  'prof-vouch': () => t('account.refusal.profVouch', 'The server could not confirm that you stood near that node. Try again.'),
+  // a node of the day's, which the service takes no more once every node is a home's
+  'prof-spawn': () => t('account.refusal.profSpawn', 'Gathering nodes now come from the server. Reload the game to see them.'),
   'prof-spec-stale': () => t('account.refusal.profSpecStale', 'Your specialization changed elsewhere. Look again before you choose.'),
   'prof-trial-over': () => t('account.refusal.profTrialOver', 'The free day to change this specialization has ended. Nothing was spent - look again before you choose.'),   // AUDIT PERK-TRIAL P4
   'prof-spec-taken': () => t('account.refusal.profSpecTaken', 'A specialization was chosen there already. Look again.'),
@@ -1018,7 +1022,7 @@ const REFUSAL_WORDS = {
   'bad-click': () => t('account.refusal.badClick', 'That request was not sent properly. Try again.'),
   // STAFF-PANEL5-FREEZE (server-account/src/staffFreeze.js): a staff freeze - every door but signing out, the account, the
   // realm's loads, the token and the staff chat; a frozen seller's goods; a fall naming a frozen player; the Staff tab's own
-  frozen: () => t('account.refusal.frozen', 'Your account is frozen by staff. You can still talk to staff in the Staff tab.'),
+  frozen: () => t('account.refusal.frozen', 'Your account is frozen by staff. You can still talk to staff on the Staff channel in the chat.'),
   'market-seller-frozen': () => t('account.refusal.marketSellerFrozen', 'That seller\'s goods are on hold for now.'),
   'fallen-frozen': () => t('account.refusal.fallenFrozen', 'That player is held by staff. Nothing can be taken from them.'),
   'bad-text': () => t('account.refusal.badText', 'Write something to send.'),
@@ -1142,7 +1146,6 @@ export const D1_BOOKMARK_READS = new Map([
   ['/v1/arena/board', 'POST'],
   ['/v1/festival/town', 'POST'],   // WITCH1: a town's Hearth Offerings
   ['/v1/hunt/state', 'POST'],   // HUNT-LEAN: a character's hunt
-  ['/v1/prof/ground', 'POST'],   // AUDIT FB1031 W3: the held map's witnessed tiles
 ]);
 let _d1Mark = { secret: null, mark: null };
 /** AUDIT SCALE II A-2: how many times the page's bookmark has been forgotten - a read's answer is kept only under the
@@ -2647,8 +2650,8 @@ export function accountProf({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   return {
     account: () => storedSession(storage)?.id ?? null,
     state: (character) => post('/v1/prof/state', { character }),
-    pixels: (character, pixels, dungeons = []) => post('/v1/prof/pixels', { character, pixels, dungeons }),   // PROF2: the dungeon stood in
-    ground: (character, tiles) => post('/v1/prof/ground', { character, tiles }),   // WITNESS-MAP, AUDIT FB1031 W1: the day's witnessed tiles asked
+    pixels: (character, pixels, dungeons = []) => post('/v1/prof/pixels', { character, pixels, dungeons }),   // the ground of the dungeon stood in
+    tables: (character) => post('/v1/prof/tables', { character }),   // the regional tables' versions (net/regionalBook.js)
     harvest: (req) => post('/v1/prof/harvest', req),
     spec: (character, profession, rank, spec, from, rid, trial = false) => post('/v1/prof/spec', { character, profession, rank, spec, from, rid, ...(trial ? { trial: true } : {}) }),   // AUDIT 29 A15: `from`, the choice the client saw standing; PERK-TRIAL: `trial`, asked as the choice's free day
     // BAG1: `carry` - the units counted as carried, into the bag or the pack - with what the client holds of it (`held`)
@@ -2680,6 +2683,13 @@ export function accountHunt({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
     state: (character) => post('/v1/hunt/state', { character }),
     clear: (character, id, region = null) => post('/v1/hunt/clear', { character, id, ...(Number.isSafeInteger(region) ? { region } : {}) }),
   };
+}
+
+/** The day's rolls of the dungeons past the Bay that reroll (server-account/src/dungeonDays.js): `days` asks today's
+ *  roll of each map id. Every answer is `call`'s shape; each is waited for ACCOUNT_ACT_WAIT_MS at most. */
+export function accountDungeonDays({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
+  const post = waitedPost({ fetch, storage }, waitMs);
+  return { days: (ids) => post('/v1/dungeons/days', { ids }) };
 }
 
 /** FIRM1: THE FIRMAMENT'S DOOR (server-account/src/firmament.js) - a character's tree and purses read, and the whole tree

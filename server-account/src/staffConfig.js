@@ -13,6 +13,7 @@ import { RELAY_CFG_KEYS } from '../../src/net/relayCfg.js';
 import { RELAY_SETTING_DOCS, REALM_SETTING_DOCS, LIMIT_OPTIONS } from './staffSettingDocs.js';
 import { budgetConfig, setBudgetConfig, BUDGET_DEFAULT } from './budget.js';
 import { progressConfig, setProgressConfig, PROGRESS_LINE } from './progress.js';
+import { dungeonOdds, setDungeonOdds } from './dungeonDays.js';
 import { staffStatus, limitsOf, STATUS_METRICS } from './staffStatus.js';
 import { RESTART_SETTINGS, restartValueRefusal, restartOf, askSettingsDoor, settingsDoorBound } from './restartSettings.js';
 import { shownGroupsOf } from './shownSettings.js';
@@ -26,6 +27,8 @@ export const CONFIG_ROUTES = Object.freeze(['/v1/staff/config', '/v1/staff/confi
 export const CONFIG_STATUS = Object.freeze({ 'config-key': 400, 'config-value': 400, 'config-relay': 503, 'config-restart': 400, 'config-locked': 409, 'config-door': 503, 'config-busy': 409, 'config-order': 403 });
 /** A read of the settings is written in the audit log once in this, a member. */
 const CONFIG_READ_ROW_S = 10 * 60;
+/** Each realm setting's setter: its own law checks the value, keeps it with who saved it, and answers what stood. */
+const REALM_SETTERS = Object.freeze({ budget: setBudgetConfig, progress: setProgressConfig, dungeons: setDungeonOdds });
 
 /** Why a restart setting stays read only: no settings door, one that did not answer, or one still restarting. */
 const NO_DOOR = "This box has no settings door, so a redeploy changes this setting.";
@@ -135,11 +138,12 @@ export async function staffConfig(ctx, env, path, body, who, audit) {
 
   if (path === '/v1/staff/config') {
     const bound = settingsDoorBound(env);
-    const [{ took, said }, rows, budget, progress, limits, door] = await Promise.all([
+    const [{ took, said }, rows, budget, progress, odds, limits, door] = await Promise.all([
       askRelay({ rw: 'look' }),
-      db.prepare("SELECT key, at, by FROM realm_config WHERE key IN ('budget', 'progress')").all(),
+      db.prepare("SELECT key, at, by FROM realm_config WHERE key IN ('budget', 'progress', 'dungeons')").all(),
       budgetConfig(db),
       progressConfig(db),
+      dungeonOdds(db),
       limitsOf(db),
       bound ? askSettingsDoor(env, '/look', {}) : null,
     ]);
@@ -147,14 +151,14 @@ export async function staffConfig(ctx, env, path, body, who, audit) {
     // a relay a version behind refuses the kind it does not know; one that answers nothing is missing
     const relayState = took && said?.settings ? 'ok' : said?.error === 'bad law' ? 'old' : 'missing';
     const rowOf = (/** @type {string} */ key) => (rows?.results ?? []).find((row) => row.key === key) ?? null;
-    const realmSetting = (/** @type {'budget'|'progress'} */ key, /** @type {any} */ value) => {
+    const realmSetting = (/** @type {keyof typeof REALM_SETTING_DOCS} */ key, /** @type {any} */ value) => {
       const row = rowOf(key);
       return { system: 'realm', key, ...REALM_SETTING_DOCS[key], value, held: !!row, by: row?.by ?? null, at: row?.at ?? null, editable: true };
     };
     return {
       groups: [
         { id: 'relay', title: 'Relay', state: relayState, settings: RELAY_CFG_KEYS.map((k) => relaySettingOf(k, relayState === 'ok' ? said.settings[k] : null)) },
-        { id: 'realm', title: 'Realm', state: 'ok', settings: [realmSetting('budget', budget ?? BUDGET_DEFAULT), realmSetting('progress', progress ?? PROGRESS_LINE)] },
+        { id: 'realm', title: 'Realm', state: 'ok', settings: [realmSetting('budget', budget ?? BUDGET_DEFAULT), realmSetting('progress', progress ?? PROGRESS_LINE), realmSetting('dungeons', odds)] },
         {
           id: 'limits',
           title: 'Status limits',
@@ -200,8 +204,8 @@ export async function staffConfig(ctx, env, path, body, who, audit) {
       return refused ? { ok: false, refused } : { error };
     }
     if (system === 'realm') {
-      if (key !== 'budget' && key !== 'progress') return refusedSave(audit, system, key, 'config-key');
-      const set = key === 'budget' ? setBudgetConfig : setProgressConfig;
+      const set = typeof key === 'string' && Object.hasOwn(REALM_SETTERS, key) ? REALM_SETTERS[/** @type {keyof typeof REALM_SETTERS} */ (key)] : null;
+      if (!set) return refusedSave(audit, system, key, 'config-key');
       const done = await set(db, body.value, nowS, me.handle ?? me.id);
       if (!done) {
         await audit('config-set', null, { system, key, error: 'config-value' }, { outcome: 'failed' }).run();

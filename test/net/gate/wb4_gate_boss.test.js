@@ -102,7 +102,7 @@ test('WB4 what a strike does: a share of the struck player\'s own maximum health
   assert.equal(strikeDamage(0.3, 40, -5), 12, 'a base is never a heal');
   assert.equal(strikeDamage(0.001, 10), 1, 'at least one');
   assert.ok(strikeDamage(ATTACKS.wrath.pct, 900) > 900, 'more than any health');
-  assert.equal(savedShare(40, 50), 20); assert.equal(savedShare(40, 0), 0); assert.equal(savedShare(40, 250), 40); assert.equal(savedShare(41, 50), 20);   // WB8b: fireShare, for every element now
+  assert.equal(savedShare(40, 50), 20); assert.equal(savedShare(40, 0), 0); assert.equal(savedShare(40, 200), 80); assert.equal(savedShare(40, 250), 80); assert.equal(savedShare(41, 50), 20);   // WB8b: fireShare, for every element now; up to double, a Critical Weakness's
   const t1 = telegraphAt(W('slam'), 1, 10000 - ATTACKS.slam.windup / 2);
   assert.equal(t1.t, 0.5); assert.equal(t1.landing, false); assert.equal(t1.key, 'slam');
   const w3 = Math.round(ATTACKS.slam.windup * PHASE3_WINDUP);

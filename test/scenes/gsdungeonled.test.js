@@ -282,6 +282,28 @@ test('gs dungeon led: a held stand’s body takes the server’s list and its wi
   assert.deepEqual([levelled.entity.items.length, layout.entity.items.length], [1, 1]);
 });
 
+test('gs dungeon led: a held stand’s body is told to the server where the dungeon laid its corpse, once, so a take beside it is judged from there', (t) => {
+  t.after(() => setStoodRoom(null));
+  const loose = foe({ _loose: true });
+  const D = dungeon(t, [loose]);
+  D.host.welcome(true, ROOM);
+  setStoodRoom(ROOM);
+  D.step();
+  D.host.stood({ t: 'stood', n: dungeonLedNumber(1), i: 5 });
+  D.host.foes({ x: [{ i: 5, ld: 1, an: dungeonLedNumber(1), ao: ME, h: 0, d: 1 }] });
+  D.led.fell(loose);
+  D.lane.bases.set('enc:5', { g: 1, h: '0a0a0a0a', items: [DAGGER], full: [null] });
+  D.host.loot({ l: [{ k: 'enc:5', g: 1, lv: 1, tm: 5, s: [], si: [] }] });
+  const rowsFor = () => D.sent.filter((frame) => frame.t === 'led').flatMap((frame) => frame.f.filter((row) => row[0] === 5));
+  D.step();
+  assert.deepEqual(rowsFor(), [], 'no row before the corpse lies');
+  // where the dungeon's own mint lays a body: on the foe, the floor under where it fell, not on a marker
+  loose.corpsePos = [7, 0, 11];
+  D.step();
+  D.step();
+  assert.deepEqual(rowsFor().map((row) => row.slice(1, 4)), [[7, 0, 11]], 'the corpse’s ground, told once');
+});
+
 test('gs dungeon led: a dungeon’s own ally is held, and its blow at a foe is the server’s: a held stand by `at`, a foe of the server’s own by `fo`, as a hit names it; the server’s word of a blow between the two plays here', (t) => {
   const layout = foe({ _loose: undefined });
   const enc = foe({ _loose: undefined, _encId: 41 });

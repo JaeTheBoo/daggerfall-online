@@ -1,0 +1,116 @@
+[
+  {
+    "name": "PB-box-left-open",
+    "file": "src/world/tamriel/tamrielGeography.js",
+    "old": "    if (y < box.minY || y >= box.maxY || x < box.minX || x > box.maxX) continue;",
+    "new": "    if (y < box.minY || y >= box.maxY || x > box.maxX) continue;",
+    "tests": ["test/world/provinceringboxes.test.js"],
+    "equivalent": true,
+    "why": "left of a ring's box every crossing of the point's row counts, an even number, so inRing answers false there too: the left test only saves work"
+  },
+  {
+    "name": "PB-box-right-turned",
+    "file": "src/world/tamriel/tamrielGeography.js",
+    "old": "    if (y < box.minY || y >= box.maxY || x < box.minX || x > box.maxX) continue;",
+    "new": "    if (y < box.minY || y >= box.maxY || x < box.minX || x < box.maxX) continue;",
+    "tests": ["test/world/provinceringboxes.test.js"]
+  },
+  {
+    "name": "PB-box-y-collapsed",
+    "file": "src/world/tamriel/tamrielGeography.js",
+    "old": "          maxY: Math.max(...ys),",
+    "new": "          maxY: Math.min(...ys),",
+    "tests": ["test/world/provinceringboxes.test.js"]
+  },
+  {
+    "name": "PB-first-ring-only",
+    "file": "src/world/tamriel/tamrielGeography.js",
+    "old": "    if (inRing(box.ring, x, y)) return box.province;",
+    "new": "    return inRing(box.ring, x, y) ? box.province : null;",
+    "tests": ["test/world/provinceringboxes.test.js"]
+  },
+  {
+    "name": "CP-ground-one-row",
+    "file": "src/world/tamrielCapitals.js",
+    "old": "    const pixelKey = worldPixelKey(bx, by);",
+    "new": "    const pixelKey = worldPixelKey(bx, 0);",
+    "tests": ["test/audit_tesa.test.js"]
+  },
+  {
+    "name": "CP-sea-slices-shifted",
+    "file": "src/world/tamrielCapitals.js",
+    "old": "  const seaSlices = Array.from({ length: D.w * D.h }, (_, slice) => isSeaSlice(cap, slice));",
+    "new": "  const seaSlices = Array.from({ length: D.w * D.h }, (_, slice) => isSeaSlice(cap, slice + 1));",
+    "tests": ["test/audit_tesa.test.js"]
+  },
+  {
+    "name": "AS-record-never-read",
+    "file": "src/world/arena/arenaSealKept.js",
+    "old": "  const kept = await store.get(key);",
+    "new": "  const kept = null;",
+    "tests": ["test/world/arena/arenasealkept.test.js"]
+  },
+  {
+    "name": "AS-record-unchecked",
+    "file": "src/world/arena/arenaSealKept.js",
+    "old": "  if (isSealedMesh(kept)) return kept;",
+    "new": "  if (kept) return kept;",
+    "tests": ["test/world/arena/arenasealkept.test.js"]
+  },
+  {
+    "name": "AS-corners-unchecked",
+    "file": "src/world/arena/arenaSealKept.js",
+    "old": "  if (positions.length !== corners * 3 || normals.length !== corners * 3 || uvs.length !== corners * 2) return false;",
+    "new": "  if (positions.length !== corners * 3) return false;",
+    "tests": ["test/world/arena/arenasealkept.test.js"]
+  },
+  {
+    "name": "AS-submesh-unbounded",
+    "file": "src/world/arena/arenaSealKept.js",
+    "old": "      subMesh.startIndex + subMesh.primitiveCount * 3 <= corners,",
+    "new": "      true,",
+    "tests": ["test/world/arena/arenasealkept.test.js"]
+  },
+  {
+    "name": "AS-stamp-skips-an-array",
+    "file": "src/world/arena/arenaSealKept.js",
+    "old": "const MESH_ARRAYS = Object.freeze(['positions', 'normals', 'uvs', 'indices']);",
+    "new": "const MESH_ARRAYS = Object.freeze(['positions', 'uvs', 'indices']);",
+    "tests": ["test/world/arena/arenasealkept.test.js"]
+  },
+  {
+    "name": "AS-stamp-skips-submeshes",
+    "file": "src/world/arena/arenaSealKept.js",
+    "old": "textStamp(JSON.stringify(mesh.subMeshes), ...lengths)",
+    "new": "textStamp(...lengths)",
+    "tests": ["test/world/arena/arenasealkept.test.js"]
+  },
+  {
+    "name": "AS-pin-out-of-key",
+    "file": "src/world/arena/arenaSealKept.js",
+    "old": "`${ARENA_SEAL_SCOPE}${firstVisitPin('arenaSeal')}:${meshStamp(mesh)}`",
+    "new": "`${ARENA_SEAL_SCOPE}${meshStamp(mesh)}`",
+    "tests": ["test/world/arena/arenasealkept.test.js"]
+  },
+  {
+    "name": "AS-record-shares-the-answer",
+    "file": "src/world/arena/arenaSealKept.js",
+    "old": "  keepAnswer(store, key, sealedRecord(sealed), ARENA_SEAL_SCOPE).catch(() => {});",
+    "new": "  keepAnswer(store, key, sealed, ARENA_SEAL_SCOPE).catch(() => {});",
+    "tests": ["test/world/arena/arenasealkept.test.js"]
+  },
+  {
+    "name": "AS-never-written",
+    "file": "src/world/arena/arenaSealKept.js",
+    "old": "  keepAnswer(store, key, sealedRecord(sealed), ARENA_SEAL_SCOPE).catch(() => {});",
+    "new": "",
+    "tests": ["test/world/arena/arenasealkept.test.js"]
+  },
+  {
+    "name": "AS-colosseum-unkept",
+    "file": "src/world/arena/arenaCity.js",
+    "old": "  withStairRamps(await keptArenaSeal(built, breathe, store));",
+    "new": "  withStairRamps(await keptArenaSeal(built, breathe, null));",
+    "tests": ["test/world/arena/arenasealkept.test.js"]
+  }
+]

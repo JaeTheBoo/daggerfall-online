@@ -53,13 +53,16 @@ const standInFoe = (index = 0) => ({ t: 7, i: index, entity: { level: 6, maxHeal
 /** A level 5 character with a 60-point count. */
 const standInSeat = () => ({ ci: 'r0123456789abcdef0123', name: 'Tester', level: 5, renown: 3, sheet: { level: 5, career: { name: 'Warrior' }, stats: { strength: 60 }, skills: [40, 30] }, vitals: { max: 60 } });
 
-/** Every roll of the attack formula answers `damage`, noting `rolled` and an armour step down to it. */
-function pinnedRoll(t, rolled, damage, { critical = false } = {}) {
+/** Every roll of the attack formula answers `damage`, noting `rolled`, a `backstab` step when one is given, and an
+ *  armour step down to `damage`. */
+function pinnedRoll(t, rolled, damage, { critical = false, backstab = 0 } = {}) {
   registerFormulaOverride('calculateAttackDamage', (_attacker, _target, opts) => {
     opts.notes.rolled = rolled;
     opts.notes.hit = damage > 0;
     opts.notes.critical = critical;
-    noteBlowStep(opts.notes, 'armour', rolled, damage);
+    opts.notes.backstab = backstab > 0;
+    noteBlowStep(opts.notes, 'backstab', rolled, rolled + backstab);
+    noteBlowStep(opts.notes, 'armour', rolled + backstab, damage);
     return damage;
   });
   t.after(() => registerFormulaOverride('calculateAttackDamage', null));
@@ -98,6 +101,24 @@ test('balance log: a kill writes the foe, what struck it, each step from the rol
   const [power, melee] = kill.taken;
   assert.deepEqual(melee, { how: 'melee', with: 'Hand-to-Hand', blows: 1, hits: 1, misses: 0, crits: 1, rolled: 14, steps: { armour: -4, technique: 2 }, landed: 12, most: 12, kills: 0 }, 'the roll, the armour the formula noted, the technique after it');
   assert.deepEqual([power.rolled, power.steps, power.landed, power.kills], [30, { boss: -6 }, 24, 1], 'a boss\'s ward is a step of its own');
+});
+
+test('balance log: a backstab is a step of its own, and a tally counts the blows that took one', (t) => {
+  const { room, balance } = standInRoom();
+  const foe = standInFoe();
+  const seat = standInSeat();
+  pinnedRoll(t, 14, 70, { backstab: 80 });
+  calculateAttackDamage(seat.sheet, foe.entity, {});
+  noteFoeStruck(room, foe, seat, { dmg: 70, how: { kind: 'melee', weapon: null }, source: null, struck: 40, taken: 40, spared: false, reached: 40, killed: false }, 1000);
+  pinnedRoll(t, 14, 10);
+  calculateAttackDamage(seat.sheet, foe.entity, {});
+  noteFoeStruck(room, foe, seat, { dmg: 10, how: { kind: 'melee', weapon: null }, source: null, struck: 10, taken: 10, spared: false, reached: 10, killed: false }, 1500);
+  noteFoeStruck(room, foe, seat, { dmg: 10, how: { kind: 'spell' }, source: { power: 'Hammerfall' }, struck: 10, taken: 10, spared: false, reached: 10, killed: true }, 2000);
+  const [kill] = balance();
+  const melee = kill.taken.find((tally) => tally.how === 'melee');
+  const power = kill.taken.find((tally) => tally.how === 'power');
+  assert.deepEqual([melee.blows, melee.backstabs, melee.rolled, melee.steps.backstab], [2, 1, 28, 80], 'the roll before the backstab, the backstab after it');
+  assert.equal(Object.hasOwn(power, 'backstabs'), false, 'a tally with no backstab says no count');
 });
 
 test('balance log: a foe\'s blow at a seat, the guards allowed after it, the death and the visit', (t) => {

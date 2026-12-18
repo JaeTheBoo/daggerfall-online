@@ -10,11 +10,12 @@
 // entity.activeEffects for a duration (DFU ChangeStatMod:
 // statMods[stat] += magnitude); Drain/Transfer effects (types 7/11)
 // push a PERMANENT-until-healed negative one (DFU SetStatMod(stat,
-// -magnitude)). The live value any consumer reads is base + the sum
-// of active mods on that stat, so expiry/heal restores the base
-// cleanly and the raw (permanent) stat is never mutated.
+// -magnitude)). The live value is base + the active mods on that stat,
+// of the Fortify spells the strongest alone (isSpellFortify), so expiry
+// or heal restores the base and the raw (permanent) stat never changes.
 
-import { mentoredStat } from './mentorMode.js'; // SOFTCAP1: mentor mode's overlay - a leaf, so this file stays cycle-free
+import { mentoredStat } from './mentorMode.js'; // mentor mode's overlay - a leaf, so this file stays cycle-free
+import { effectiveAttribute } from './attributeSoftcap.js'; // a leaf too
 export const STAT_KEYS_ORDER = Object.freeze([
   'strength',
   'intelligence',
@@ -26,99 +27,112 @@ export const STAT_KEYS_ORDER = Object.freeze([
   'luck',
 ]);
 
-/** FormulaHelper.MaxStatValue(), verbatim - the live ceiling before
- *  DaggerfallStats' maxMods, which liveStat adds below. */
+/** The ceiling on a PERMANENT attribute: chargen, a level-up and a save stop one here. A live total goes past it with
+ *  gear, Fortify, potions and every other bonus; attributeSoftcap.js says what a total past it counts as. */
 export const MAX_STAT_VALUE = 100;
 
-/** The live value of a stat: base + every active mod on it (fortify
- *  adds, drain/transfer subtracts, disease entries carry an
- *  accumulated NEGATIVE per-stat statMods map - S18), CLAMPED to
- *  0..maxValue exactly as DaggerfallStats.GetLiveStatValue does
- *  (:155-161 - `maxValue = FormulaHelper.MaxStatValue() + maxMods[stat]`,
- *  then `value = Mathf.Clamp(permanent + mods, 0, maxValue)`).
- *  The clamp is on the READ only: the producers (poison/disease
- *  per-minute and per-day damage, fortify magnitudes) accumulate
- *  unbounded, as DFU's do. Combat and advancement read THIS, never
- *  the raw base.
- *
- *  MACE-MAX (FIELD BUGS 2026-10-13e): THE MAX MODS. maxMods is
- *  EntityEffectManager.MergeStatMaxMods (:1878-1883) - the sum of
- *  every live effect's StatMaxMods, assigned beside the stat mods
- *  (AssignMods, DaggerfallStats.cs:225-229) and saved with the effect
- *  (effectData.statMaxMods, EntityEffectManager.cs:2269). Here a live
- *  entry carries them as `statMaxMods`, the stat-keyed map `statMods`
- *  is, whatever its kind; an ended entry's are not live. DFU's one
- *  writer is the Mace of Molag Bal (MaceOfMolagBalEffect.cs:138), and
- *  without the layer its strength arm could not lift a 100 at all. */
-export function liveStat(entity, statName, skipKind = null) {
-  // AUDIT SURV-TIERS: `skipKind` leaves one entry kind out - the survival law caps its own entry against the stat WITHOUT it
-  const base = mentoredStat(entity, statName, entity.stats?.[statName] ?? 0); // SOFTCAP1: mentor mode's attribute overlay (a no-op outside it)
+/** Entry kinds a spell or a potion puts on a character: a Fortify, and a drug's poison entry. */
+const BUFF_KINDS = Object.freeze(['fortifyAttribute', 'poison']);
+
+/**
+ * Whether a live entry is a Fortify Attribute from a spell someone cast: the character's own, an item's Cast When Used,
+ * or a party mate's gift. Of these, only the strongest on a stat counts (liveStatTotal). A potion, a dish, a shared
+ * feast, a loot power's proc and a worn item's constant effect are not spells here, and add as before.
+ * A departure from DFU, whose parallel Fortify bundles add up: it clamps a stat at 100, and this game does not.
+ * @param {any} entry an entry of `entity.activeEffects`
+ * @returns {boolean}
+ */
+export const isSpellFortify = (entry) =>
+  entry?.kind === 'fortifyAttribute' &&
+  entry.settingsKey != null &&
+  (entry.bundleSelfCast === true || entry.bundleAlly === true) &&
+  entry.bundleType !== 'HeldMagicItem' &&
+  entry.bundleFeast !== true;
+
+/** True when `skipKind` (one kind, a list of kinds or null) leaves an entry of `kind` out. */
+const skips = (skipKind, kind) =>
+  skipKind != null && (Array.isArray(skipKind) ? skipKind.includes(kind) : kind === skipKind);
+
+/** The total of a stat: base + every active mod on it (fortify adds, the strongest Fortify spell
+ *  alone of those on the stat, drain/transfer subtracts, disease entries carry an
+ *  accumulated NEGATIVE per-stat statMods map), never below 0. There is
+ *  no ceiling: DFU clamps at MaxStatValue (DaggerfallStats.GetLiveStatValue
+ *  :155-161), and this game lets bonuses carry a total past it.
+ *  The producers (poison/disease damage, fortify magnitudes) accumulate
+ *  unbounded, as DFU's do. A screen prints this; a formula reads liveStat.
+ *  `skipKind` leaves one entry kind, or a list of kinds, out. */
+export function liveStatTotal(entity, statName, skipKind = null) {
+  const base = mentoredStat(entity, statName, entity.stats?.[statName] ?? 0); // mentor mode's attribute overlay (a no-op outside it)
   let mod = 0;
-  let maxMod = 0; // MACE-MAX: MergeStatMaxMods
-  let survival = 0; // AUDIT SURV-TIERS: the needs' entry, capped below against everything else
-  let curse = 0; // VAMP-DAY: a racial override's PENALTY (the vampire's day), capped below so it never zeroes a stat
+  let survival = 0; // the needs' entry, capped below against everything else
+  let curse = 0; // a racial override's PENALTY (the vampire's day), capped below so it never zeroes a stat
+  let strongestSpellFortify = 0; // of the Fortify spells on this stat, the largest alone counts (isSpellFortify)
   const list = entity.activeEffects;
   if (list) {
     for (const a of list) {
-      if (skipKind != null && a?.kind === skipKind) continue;
-      if (a?.statMaxMods && !a.ended) maxMod += a.statMaxMods[statName] ?? 0; // MACE-MAX: every live effect's, whatever its kind
-      // disease/poison entries carry a signed per-stat statMods map
-      // (poison drugs push POSITIVE mods - S19b)
+      if (skips(skipKind, a?.kind)) continue;
+      // disease/poison entries carry a signed per-stat statMods map (poison drugs push POSITIVE mods)
       if (a.kind === 'disease' || a.kind === 'poison') {
         mod += a.statMods?.[statName] ?? 0;
         continue;
       }
-      // V2a: the racial override's SetStatMod channel - the curse
-      // entry's map, re-applied every round by lycanthropyMagicRound
-      // exactly as RacialOverrideEffect's constant pass does
+      // the racial override's SetStatMod channel - the curse entry's map, re-applied every round by
+      // lycanthropyMagicRound exactly as RacialOverrideEffect's constant pass does
       if (a.kind === 'racialOverride') {
         const v = a.ended ? 0 : (a.statMods?.[statName] ?? 0);
         if (v < 0) curse += v;
         else mod += v;
         continue;
       }
-      // V3: the artifact channel - the Mace of Molag Bal's strength
-      // gain (the WIELDER's; AUDIT 39 moved the target's drain onto the
-      // ordinary drainAttribute channel, where DFU's own DrainStrength
-      // incumbent puts it) rides an entry of this kind,
-      // reset by the effect's own 12-minute decay rather than a
-      // duration. Its MAX rides the same entry (statMaxMods, above).
+      // the artifact channel - the Mace of Molag Bal's strength gain, reset by the effect's own 12-minute decay
+      // rather than a duration
       if (a.kind === 'artifact') {
         if (!a.ended) mod += a.statMods?.[statName] ?? 0;
         continue;
       }
-      // SURV1: the needs' one entry - hunger, thirst, sleep, exposure and
-      // drink as a signed map rewritten every world minute
-      // (survival/needs.js applySurvivalMods), never a duration
+      // the needs' one entry - hunger, thirst, sleep, exposure and drink as a signed map rewritten every world
+      // minute (survival/needs.js applySurvivalMods), never a duration
       if (a.kind === 'survival') {
         survival += a.statMods?.[statName] ?? 0;
         continue;
       }
       if (a.stat !== statName) continue;
-      if (a.kind === 'fortifyAttribute') mod += a.magnitude;
+      if (isSpellFortify(a)) strongestSpellFortify = Math.max(strongestSpellFortify, a.magnitude);
+      else if (a.kind === 'fortifyAttribute') mod += a.magnitude;
       else if (a.kind === 'drainAttribute' || a.kind === 'transferAttribute') mod -= a.magnitude;
     }
   }
-  // RF1: the entity's modifier channels (systems/entityMods.js -
-  // computeEntityMods sums every registered fold onto entity._mods at
-  // every equip change and every magic round) - a field read, so this
-  // leaf stays import-free; empty with every switch off.
+  mod += strongestSpellFortify;
+  // the entity's modifier channels (systems/entityMods.js computeEntityMods sums every registered fold onto
+  // entity._mods at every equip change and every magic round) - a field read, so this leaf stays cycle-free
   mod += entity._mods?.stats?.[statName] ?? 0;
-  maxMod += entity._mods?.statMax?.[statName] ?? 0; // FIRM-MAX: a channel's lift of the ceiling (entityMods.js statMax)
-  // VAMP-DAY: THE CURSE'S DAY NEVER KILLS. A live 0 is death (killIfAnyLiveStatZero below), and a vampire's -20 by
-  // day on a stat of twenty or less would have killed at dawn - so its penalty stops at a live 1, against the stat
-  // without it, here where every read sees it (as DFU's DrainEffect stops at 1).
-  if (curse < 0) curse = -Math.min(-curse, Math.max(0, Math.min(Math.max(base + mod, 0), MAX_STAT_VALUE) - 1));
+  // A live 0 is death (killIfAnyLiveStatZero below), and a vampire's -20 by day on a stat of twenty or less would
+  // kill at dawn, so the curse's penalty stops at a live 1, as DFU's DrainEffect stops at 1.
+  if (curse < 0) curse = -Math.min(-curse, Math.max(0, Math.max(base + mod, 0) - 1));
   mod += curse;
-  // AUDIT SURV-TIERS (the second pass): THE NEEDS' DRAIN IS CAPPED WHERE THE STAT IS READ. The minute law caps its
-  // entry five above the stat as it stands (survival/needs.js applySurvivalMods) - but only once a minute, and the
-  // zero-stat kill below reads every 0.2 real seconds: an ale's -2 on a live 7, then a Drain of 5 between two
-  // minutes, made a live 0 and killed. So the entry's drain is held here too, against the stat WITHOUT it (and never
-  // past the permanent stat's five), whatever lands between the minutes.
-  if (survival < 0)
-    survival = -Math.min(-survival, Math.max(0, Math.min(base, Math.min(Math.max(base + mod, 0), MAX_STAT_VALUE)) - 5));
+  // The minute law caps the needs' entry five above the stat (survival/needs.js applySurvivalMods), but the zero-stat
+  // kill below reads every 0.2 real seconds, and a Drain between two minutes could make a live 0. So the entry's drain
+  // is held here too, against the stat without it and never past the permanent stat's five.
+  if (survival < 0) survival = -Math.min(-survival, Math.max(0, Math.min(base, Math.max(base + mod, 0)) - 5));
   mod += survival;
-  return Math.min(Math.max(base + mod, 0), MAX_STAT_VALUE + maxMod); // MACE-MAX: GetLiveStatValue's maxValue, the max mods in it
+  return Math.max(base + mod, 0);
+}
+
+/** The value of a stat that every formula reads: its total (liveStatTotal) as it counts, so a total past 100 counts
+ *  for less on the attribute's own curve (attributeSoftcap.js). Combat and advancement read THIS, never the raw base.
+ *  `skipKind` leaves one entry kind, or a list of kinds, out: the survival law caps its own entry against the stat
+ *  without it. */
+export function liveStat(entity, statName, skipKind = null) {
+  return effectiveAttribute(statName, liveStatTotal(entity, statName, skipKind));
+}
+
+/** The Luck a loot roll reads. A spell or a potion counts up to 100, and only gear and lasting bonuses carry it past,
+ *  so nobody casts Fortify Luck before every chest. Below 100 it is liveStat's. */
+export function lootLuck(entity) {
+  if (!entity) return 50;
+  const live = liveStat(entity, 'luck');
+  if (live <= MAX_STAT_VALUE) return live;
+  return Math.min(live, Math.max(MAX_STAT_VALUE, liveStat(entity, 'luck', BUFF_KINDS)));
 }
 
 /** DrainEffect.IncreaseMagnitude, verbatim: the drain never reduces
@@ -215,6 +229,21 @@ export function fillVitalSigns(entity) {
   entity.health = entity.maxHealth ?? entity.health;
   entity.fatigue = maxFatigue(entity);
   entity.magicka = entity.maxMagicka ?? entity.magicka;
+}
+
+/** Health a level for each point bonuses add to Endurance. A level-up adds HitPointsModifier(Endurance), a tenth of a
+ *  point a point (chargen.js hitPointsModifier), so a bonus counts as if every level past the first had it. */
+export const ENDURANCE_HP_PER_POINT_LEVEL = 0.1;
+
+/** The maximum health Endurance bonuses add: (level - 1) x a tenth of what gear, spells, potions and every other bonus
+ *  add over the permanent Endurance, rounded down. A drain takes none away; Daggerfall's level-ups read the permanent
+ *  value, so this is the only place a bonus reaches health. `level` is the character's own unless a preview names one. */
+export function enduranceHealthOf(entity, atLevel = entity?.level) {
+  const level = Math.trunc(atLevel ?? 1);
+  if (!(level > 1)) return 0;
+  const permanent = mentoredStat(entity, 'endurance', entity.stats?.endurance ?? 0);
+  const gain = liveStat(entity, 'endurance') - permanent;
+  return gain > 0 ? Math.floor((level - 1) * gain * ENDURANCE_HP_PER_POINT_LEVEL + 1e-9) : 0;
 }
 
 /** DaggerfallEntity.MaxBreath, verbatim: LiveEndurance / 2 (C# int

@@ -102,6 +102,7 @@ button { cursor: pointer; user-select: none; }
 .map .citydot { fill: #8492a0; }
 .map .bayname { fill: #6f7d8b; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
 .map .regionname { fill: #5f6c7a; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; text-anchor: middle; }
+.map .province.lit, .map .regionname.lit { fill: #ffffff; font-weight: 700; stroke: #0e1116; stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; }
 .map .room { stroke-width: 1.5; fill-opacity: 0.3; cursor: pointer; }
 .map .room.hot { stroke-width: 2.5; }
 .map .roomseats { fill: #fff; font: 600 10px var(--mono); text-anchor: middle; dominant-baseline: central; }
@@ -282,11 +283,14 @@ button { cursor: pointer; user-select: none; }
 .toasts { position: fixed; right: 14px; bottom: 14px; z-index: 50; display: grid; gap: 6px; max-width: min(380px, calc(100vw - 28px)); }
 .toast { padding: 8px 12px; background: var(--card-2); border: 1px solid var(--focus); border-radius: 5px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); cursor: pointer; }
 .toast.warn { border-color: var(--late); color: var(--late); }
-/* The Characters tab's moderation cards: Struck, Banned, the watchlist, direct chat and staff notes. */
+/* The Characters tab's moderation cards: Trade holds, Struck, Banned, the watchlist, direct chat and staff notes. */
 .characters .struckbanned { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 .characters .linkish { border: 0; background: none; padding: 0; color: var(--text); text-align: left; cursor: pointer; }
 .characters .linkish:hover b { text-decoration: underline dotted; }
 .characters .online { color: var(--ok); }
+.characters .holdname { color: var(--late); text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+.characters .pager { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.characters .pager[hidden] { display: none; }
 .characters .watchevents { display: grid; gap: 2px; margin-top: 6px; font-size: 12px; }
 .characters .watchevents h3, .characters .detail h3 { margin: 6px 0 2px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--dim); }
 .characters .directlines { max-height: 220px; }
@@ -405,12 +409,12 @@ button { cursor: pointer; user-select: none; }
 .bestiary .traits legend { font-size: 11px; color: var(--dim); padding: 0 4px; }
 .bestiary .trait { display: flex; align-items: center; gap: 4px; font-size: 12px; }
 .bestiary .trait.off { color: var(--faint); }
-.bestiary .tablewrap { overflow-x: auto; }
-.bestiary table.grid { border-collapse: collapse; width: 100%; font-size: 12px; }
+.bestiary .tablewrap, .gathertables .tablewrap { overflow-x: auto; }
+.bestiary table.grid, .gathertables table.grid { border-collapse: collapse; width: 100%; font-size: 12px; }
 .bestiary table.grid caption { text-align: left; color: var(--dim); padding: 6px 0; }
-.bestiary table.grid th, .bestiary table.grid td { padding: 3px 7px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-.bestiary table.grid th { color: var(--dim); font-weight: 600; }
-.bestiary table.grid td.num { text-align: right; }
+.bestiary table.grid th, .bestiary table.grid td, .gathertables table.grid th, .gathertables table.grid td { padding: 3px 7px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.bestiary table.grid th, .gathertables table.grid th { color: var(--dim); font-weight: 600; }
+.bestiary table.grid td.num, .gathertables table.grid td.num { text-align: right; }
 .bestiary table.grid .current { background: #16263a; }
 .bestiary table.grid tr.total td { font-weight: 600; }
 .bestiary table.sortable tbody tr { cursor: pointer; }
@@ -460,3 +464,32 @@ button { cursor: pointer; user-select: none; }
 .signagain { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 58; display: flex; align-items: center; gap: 12px; max-width: min(680px, calc(100vw - 28px)); padding: 10px 14px; background: #3a1418; border: 1px solid var(--bad); border-radius: 6px; color: #ffd9d9; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
 .signagain[hidden] { display: none; }
 .signagain > .btn { flex: none; border-color: var(--bad); }
+/* The Gathering tab: a row a material or herb, its climates and regions as chips; the change log's version in force stands out. */
+.gathertables { display: grid; gap: 12px; }
+.gathertables .gatherrow, .gathertables .gatherlog { display: grid; gap: 6px; padding: 7px 9px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--card-2); }
+.gathertables .gatherhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.gathertables .gatherhead > .btn { margin-left: auto; }
+.gathertables .gatherregion { border: 1px solid var(--line); border-radius: 4px; padding: 0 9px; margin-bottom: 6px; }
+.gathertables .gatherregion[open] { padding-bottom: 8px; }
+.gathertables .gatherregion > summary { cursor: pointer; padding: 6px 0; }
+.gathertables .gatherregion h4 { margin: 8px 0 4px; font-size: 12px; font-weight: 600; color: var(--dim); }
+.gathertables .gatherregion select, .gathertables .gatheracross select { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; color: var(--text); }
+.gathertables .gatheracross { display: grid; gap: 6px; padding: 7px 9px; margin-bottom: 10px; border: 1px solid var(--coast); border-radius: 4px; background: var(--card-2); }
+.gathertables .gatheracross h4 { margin: 0; font-size: 12px; font-weight: 600; color: var(--dim); }
+.gathertables .gatherholders { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.gathertables .gatherholders .tag { cursor: default; }
+.gathertables .gathermapgrid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 12px; align-items: start; }
+.gathertables .gathermapside { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.gathertables .gathermapside select { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; color: var(--text); }
+.gathertables .gathermaptables h3 { margin: 2px 0 4px; font-size: 14px; }
+.gathertables .gathermaptables h4 { margin: 10px 0 2px; font-size: 12px; font-weight: 600; color: var(--dim); }
+.gathertables .gathermaptables p.quiet { margin: 4px 0; }
+.gathertables table.grid td.wrap { white-space: normal; }
+.gathertables table.grid .tag { margin-left: 6px; }
+@media (max-width: 1000px) { .gathertables .gathermapgrid { grid-template-columns: minmax(0, 1fr); } }
+.gathertables .tag:not(:empty) { display: inline-block; padding: 1px 8px; border: 1px solid var(--ok); border-radius: 10px; font-size: 12px; color: var(--ok); }
+.gathertables .gatherlog p { margin: 0; }
+.gathertables .gatherlog.in-force { border-color: var(--ok); }
+.gathertables .gatherlog.waiting { border-color: var(--late); }
+.gathertables .gatherchanges { margin: 0 0 8px; padding-left: 18px; }
+.gathertables input.short { width: 5em; min-width: 0; }

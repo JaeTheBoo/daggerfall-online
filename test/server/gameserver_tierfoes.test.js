@@ -15,7 +15,7 @@ import { rollContainerBase, lootPlace, eliteLootOptions } from '../../src/scenes
 import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
 import { wildRingAt } from '../../src/systems/wild/wildMask.js';
 import { etherWildRingAt } from '../../src/systems/wild/etherWild.js';
-import { WILD_FOE_HEALTH_MULT, WILD_FOE_DAMAGE_MULT, wildRingLoot } from '../../src/systems/wild/wildZone.js';
+import { WILD_FOE_HEALTH_MULT, WILD_FOE_DAMAGE_MULT, CYRODIIL_FOE_DAMAGE_MULT, wildRingLoot } from '../../src/systems/wild/wildZone.js';
 import { WILD_GIANT, WILD_GIANT_COUNT, WILD_GIANT_HEALTH_MULT, WILD_GIANT_DAMAGE_MULT, WILD_GIANT_RESPAWN_MS, wildGiantRing } from '../../src/systems/wild/wildGiants.js';
 import { ETHER_BOX } from '../../src/world/ethericSea.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
@@ -125,22 +125,24 @@ test('the tier under a body: the sea is read with no continent, Cyrodiil once it
   assert.equal(tierAtBody(bodyAt(BAY_PIXEL[0], BAY_PIXEL[1])), null, 'the Bay is on no tier');
 });
 
-test("a foe asked for on a tier stands its tier's strength on the server, the sea's ring too; off the tiers it stands plain (mutant: no tier worn)", { skip }, async () => {
+test("a foe asked for on a tier stands its tier's strength on the server, the sea's ring too, each ground's own blows; off the tiers it stands plain (mutant: no tier worn)", { skip }, async () => {
   await tamrielReady(/** @type {any} */ (files));
   const { tiers, untiered } = cyrodiilPixels(cyrodiilMask());
   const plainAt = bodyAt(untiered[0], untiered[1]);
   const plainRoom = await roomAt(cellOf(untiered[0], untiered[1]));
   const plain = await plainRoom.askStand(seatAt(plainAt), askAt(1, RAT, plainAt), 1000).stood;
   assert.ok(plain && !plain.entity.wildFoe, 'off the tiers: no tier worn');
-  const grounds = [...Object.entries(tiers).map(([ring, at]) => [Number(ring), at]), [4, seaPixels()[4]]];
-  for (const [ring, [x, y]] of /** @type {[number, number[]][]} */ (grounds)) {
+  const grounds = [...Object.entries(tiers).map(([ring, at]) => [Number(ring), at, 'cyrodiil']), [4, seaPixels()[4], 'sea']];
+  const blowsOf = { cyrodiil: CYRODIIL_FOE_DAMAGE_MULT, sea: WILD_FOE_DAMAGE_MULT };
+  for (const [ring, [x, y], ground] of /** @type {[number, number[], 'cyrodiil' | 'sea'][]} */ (grounds)) {
     const at = bodyAt(x, y);
     const room = await roomAt(cellOf(x, y));
     const foe = await room.askStand(seatAt(at), askAt(1, RAT, at), 1000).stood;
     const share = WILD_FOE_HEALTH_MULT * wildRingLoot(ring);
-    assert.deepEqual([foe.entity.wildFoe, foe.entity.wildRing, foe.rec.street.tier], [true, ring, { ring }], `pixel ${x},${y}`);
+    const blows = blowsOf[ground] * wildRingLoot(ring);
+    assert.deepEqual([foe.entity.wildFoe, foe.entity.wildRing, foe.rec.street.tier], [true, ring, { ring, ground }], `pixel ${x},${y}`);
     assert.ok(Math.abs(foe.entity.healthMult / (plain.entity.healthMult ?? 1) - share) < 1e-9, `health ${share} times a plain one's`);
-    assert.ok(Math.abs(foe.entity.damageScale / (plain.entity.damageScale ?? 1) - WILD_FOE_DAMAGE_MULT * wildRingLoot(ring)) < 1e-9, 'its blows too');
+    assert.ok(Math.abs(foe.entity.damageScale / (plain.entity.damageScale ?? 1) - blows) < 1e-9, `blows ${blows} times a plain one's on ${ground}'s ground`);
   }
   const [x, y] = tiers[2];
   const at = bodyAt(x, y);
@@ -163,7 +165,7 @@ test('a Greater Giant stands once on its tier, ten times a tier Giant, and is re
   const ask = (/** @type {any} */ more = {}) => room.askStand(seat, askAt(++n, WILD_GIANT, at, more), (now += 11_000));
   const ordinary = await ask().stood;
   const giant = await ask({ giant: g }).stood;
-  assert.deepEqual([giant.entity.wildGiant, giant.entity.zoneGiant, giant.rec.street.tier], [true, g, { ring, giant: g }]);
+  assert.deepEqual([giant.entity.wildGiant, giant.entity.zoneGiant, giant.rec.street.tier], [true, g, { ring, ground: 'cyrodiil', giant: g }]);
   assert.ok(Math.abs(giant.entity.healthMult / ordinary.entity.healthMult - WILD_GIANT_HEALTH_MULT) < 1e-9, 'ten times a tier Giant');
   assert.ok(Math.abs(giant.entity.damageScale / ordinary.entity.damageScale - WILD_GIANT_DAMAGE_MULT) < 1e-9, 'four times its blows');
   assert.equal(ask({ giant: g }).refused, 'already standing');

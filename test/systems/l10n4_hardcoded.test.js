@@ -16,6 +16,9 @@ import { hardcodedCounts, hardcodedStrings, isProse } from '../../tools/l10nHard
  *  here as it arrived - English until a slice routes them through t() (Elite-Gates.md section 31, EG-L10N owed). */
 const HARDCODED = {
   'src/formats/worldData/packAheadClient.js': 2,   // the packs' worker's two warnings - console lines through the client's injected logger, as tamrielRoadsClient.js's
+  'src/systems/threads/jobClient.js': 6,   // a worker's failures and verify mismatches - console lines through the job client's injected logger, as packAheadClient.js's
+  'src/formats/worldData/townFilesWarm.js': 4,   // the front door's town files let go or taken - console lines through its injected logger
+  'src/scenes/naval/worldLanesClient.js': 1,   // the lanes worker's failure - a console line through its injected logger
   'src/ai/nav/navClient.js': 1,
   'src/characters/atronachs.js': 4,
   'src/characters/beasts.js': 7,
@@ -436,6 +439,7 @@ const HARDCODED = {
   'src/systems/features.js': 120,   // AUDIT TAMRIEL-WIDE D1: -8, the two Tamriel rows routed. RPT1026-CLIENT: the mod's 'Camera Shake.maxShake' on its tile - a mod's settings key the scan reads as words, as its three neighbours on the list are
   'src/systems/fleet.js': 10,
   'src/systems/fletching.js': 1,
+  'src/systems/foeLoreNames.js': 183,   // an Unquiet foe's or a champion's name and title: the lore's names and epithets, English in every language as a revenant's epithets are (revenant/revenant.js)
   'src/systems/festival/soulCake.js': 2,   // WITCH1: the Soul Cake's and the Hearth Offering's names - an item's canonical name is its row's, as the Weir Key's
   'src/systems/foraging/foragingInstall.js': 8,
   'src/systems/foraging/foragingLaw.js': 64,
@@ -653,7 +657,7 @@ const HARDCODED = {
   'src/ui/chargen.js': 24,
   'src/ui/chargenArt.js': 5,
   'src/ui/charsheet.js': 16,
-  'src/ui/chatPanel.js': 18,
+  'src/ui/chatPanel.js': 16,
   'src/ui/classicLootPanel.js': 1,
   'src/ui/companionRoster.js': 17,   // STOREFRONT: 2 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/combatFeelReadout.js': 3,   // the ?perf=combat readout's measures - a developer's, never a player's
@@ -748,7 +752,6 @@ const HARDCODED = {
   'src/ui/naval/navalPlunderWindow.js': 19,
   'src/ui/naval/navalYardWindow.js': 67,
   'src/ui/noticeWindow.js': 96,   // STOREFRONT: 3 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
-  'src/ui/oreMapTip.js': 1,   // the card's own English, its other lines through the text core; no province has a line of its own
   'src/ui/padGlyphsHD.js': 15,
   'src/ui/pageWindow.js': 4,
   'src/ui/partyMapMarks.js': 3,
@@ -773,7 +776,7 @@ const HARDCODED = {
   'src/ui/quest/questMarks.js': 1,
   'src/ui/quest/questRail.js': 1,
   'src/ui/quest/questTracker.js': 5,
-  'src/ui/reforgeWindow.js': 85,   // REFORGE-REPLACE: the card's note and the line's refusal through t(), the one-line lock's words gone; STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
+  'src/ui/reforgeWindow.js': 80,   // REFORGE-REPLACE: the card's note and the line's refusal through t(), the one-line lock's words gone; STOREFRONT: 4 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/restWindow.js': 7,
   'src/ui/revenant/revenantCard.js': 5,
   'src/ui/revenant/revenantFateView.js': 3,

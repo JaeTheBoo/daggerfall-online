@@ -67,6 +67,7 @@ const DOOR_GRANTS = Object.freeze({
   '/v1/staff/message': 'message',
   '/v1/staff/messages': 'message',
   '/v1/staff/player/signout': 'sign-out',
+  '/v1/staff/trade-holds': 'trade-hold',
   '/v1/staff/trade-hold': 'trade-hold',
   '/v1/staff/trade-unhold': 'trade-hold',
   '/v1/staff/character/gold': 'remove-gold',
@@ -90,6 +91,9 @@ const DOOR_GRANTS = Object.freeze({
   '/v1/staff/config': 'settings',
   '/v1/staff/config/set': 'settings',
   '/v1/staff/bestiary': 'bestiary',
+  '/v1/staff/gather-tables': 'gather-tables',
+  '/v1/staff/gather-tables/version': 'gather-tables',
+  '/v1/staff/gather-tables/save': 'gather-tables',
 });
 
 /**

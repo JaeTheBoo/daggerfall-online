@@ -1,5 +1,5 @@
-// C8 E3d: back-facing wheel (Unity rounding preserved), the backstab
-// channels, FP pose composition.
+// C8 E3d: back-facing wheel (Unity rounding preserved), the backstab's flat add,
+// FP pose composition.
 import '../modsOff.js';   // MO1: this suite pins Daggerfall Unity's own numbers - the game without its mods
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,22 +28,38 @@ test('isBackFacing: the 8-orientation wheel, records 3/4 = back, banker boundary
   assert.equal(at(-90), false);
 });
 
-test('backstab: chance rides chanceToHitMod, x3 rides the post-calc roll', () => {
+test('backstab: a flat add on every back hit, never the chance to hit', () => {
   const A = { isPlayer: true, level: 1, skills: 30, stats: { strength: 50, agility: 50, luck: 50 } };
   const T = { isPlayer: false, isClass: false, careerIndex: 0, armor: 0, skills: 0, minMetalToHit: -1, stats: { strength: 50, agility: 50, luck: 50 } };
   const dagger = { templateIndex: WEAPONS.Dagger, material: 0, flags: 0x10 };
-  // rolls: [struck, crit(fail .99), hitRoll, damageRoll, backstabRoll]
+  // rolls: [struck, crit(fail .99), hitRoll, damageRoll] - the backstab draws none
   // MEASURED chain (F1/F3): skill 30 + weaponToHit(iron -1 x10 = -10)
   // + adjustments(+40 monster - 50 = -10) = 10
-  assert.equal(calculateAttackDamage(A, T, { weapon: dagger, rolls: seq(0, 0.99, 0.09, 0.999, 0.99) }), 5);   // 9 < 10 hits: 6 -1 iron
-  assert.equal(calculateAttackDamage(A, T, { weapon: dagger, rolls: seq(0, 0.99, 0.10, 0, 0.99) }), 0);       // 10 misses
-  // backstab 30 joins chanceToHitMod: 10 + 30 = 40 -> .30 hits
-  const d = calculateAttackDamage(A, T, { weapon: dagger, backstabChance: 30, rolls: seq(0, 0.99, 0.30, 0.999, 0.10) });
-  // dagger max 6, +0 str, -1 iron = 5; backstab roll .10 < 30 -> x3 = 15
-  assert.equal(d, 15);
-  const noTriple = calculateAttackDamage(A, T, { weapon: dagger, backstabChance: 30, rolls: seq(0, 0.99, 0.30, 0.999, 0.50) });
-  assert.equal(noTriple, 5);
-  assert.equal(backstabDamage(7, 0, () => 0.0), 7);   // no chance, no triple
+  assert.equal(calculateAttackDamage(A, T, { weapon: dagger, rolls: seq(0, 0.99, 0.09, 0.999) }), 5);   // 9 < 10 hits: 6 -1 iron
+  assert.equal(calculateAttackDamage(A, T, { weapon: dagger, rolls: seq(0, 0.99, 0.10, 0) }), 0);       // 10 misses
+  // Backstabbing 30 adds nothing to the chance to hit: .10 still misses, and a miss takes no bonus
+  assert.equal(calculateAttackDamage(A, T, { weapon: dagger, backstabSkill: 30, rolls: seq(0, 0.99, 0.10, 0.999) }), 0);
+  // a hit takes the whole bonus every time: 5 + round(30 x 0.8) = 29
+  const told = [];
+  const d = calculateAttackDamage(A, T, { weapon: dagger, backstabSkill: 30, rolls: seq(0, 0.99, 0.09, 0.999), say: (line) => told.push(line) });
+  assert.equal(d, 29);
+  assert.deepEqual(told, ['Successful backstab!']);
+  // a player's blow alone backstabs
+  assert.equal(calculateAttackDamage({ ...A, isPlayer: false }, T, { weapon: dagger, backstabSkill: 30, rolls: seq(0, 0.99, 0.09, 0.999) }), 5);
+  assert.equal(backstabDamage(7, 0), 7);    // no skill, no bonus
+  assert.equal(backstabDamage(0, 30), 0);   // a blow that rolled nothing takes none
+  assert.equal(backstabDamage(7, 30), 31);
+});
+
+test('backstab: the log names it as a step between the roll and what follows', () => {
+  const notes = { backstab: false };
+  assert.equal(backstabDamage(10, 100, null, notes), 90);
+  assert.equal(notes.backstab, true);
+  assert.deepEqual(notes.steps, [['backstab', 80]]);
+  const none = { backstab: false };
+  backstabDamage(0, 100, null, none);
+  assert.equal(none.backstab, false);
+  assert.equal(none.steps, undefined);
 });
 
 test('FP pose: fpMelee1H base composited with the FP sweep on the machine clock', () => {

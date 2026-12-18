@@ -176,7 +176,8 @@ test('EMOTE1 the picker: a button in the form opens a grid of the shortcodes\' o
   panel.open(); panel.render({});
   const btn = one(root, 'dfchat-emoji'), grid = one(root, 'dfchat-emojis'), input = one(root, 'dfchat-input');
   assert.ok(btn && grid && input);
-  assert.equal(one(root, 'dfchat-form').children.indexOf(btn), 1, 'beside the field, before Send');
+  const row = one(root, 'dfchat-form').children;
+  assert.equal(row.indexOf(btn), row.indexOf(input) + 1, 'beside the field, before Send');
   const picks = find(grid, 'dfchat-emoji-pick');
   assert.equal(picks.length, new Set(Object.values(SHORTCODES)).size, 'one button an emoji');
   assert.equal(picks[0].textContent, SHORTCODES.smile); assert.equal(picks[0].title, ':smile:');

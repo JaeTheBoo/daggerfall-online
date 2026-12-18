@@ -1,0 +1,856 @@
+[
+  {
+    "name": "REGIONAL-TABLES-a-chance-past-one",
+    "file": "src/net/regionalNodes.js",
+    "old": "chance >= 0 && chance <= 1;",
+    "new": "chance >= 0 && chance <= 2;",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A saved chance past 1 is refused."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-chance-under-nought",
+    "file": "src/net/regionalNodes.js",
+    "old": "typeof chance === 'number' && chance >= 0 &&",
+    "new": "typeof chance === 'number' && chance >= -1 &&",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A saved chance under 0 is refused."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-region-past-the-world",
+    "file": "src/net/regionalNodes.js",
+    "old": "region >= 0 && region < REGION_NAMES.length;",
+    "new": "region >= 0 && region <= REGION_NAMES.length;",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A region the map does not hold is refused."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-list-member-twice",
+    "file": "src/net/regionalNodes.js",
+    "old": "list.every(ok) && new Set(list).size === list.length;",
+    "new": "list.every(ok);",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A climate or region named twice is refused."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-surveyor-past-the-most",
+    "file": "src/net/regionalNodes.js",
+    "old": "saved.surveyor <= SURVEYOR_MULT_MOST)",
+    "new": "saved.surveyor <= SURVEYOR_MULT_MOST + 1)",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A Surveyor's raise past the most is refused."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-surveyor-under-one",
+    "file": "src/net/regionalNodes.js",
+    "old": "saved.surveyor >= 1 &&",
+    "new": "saved.surveyor >= 0 &&",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A Surveyor's raise under 1 is refused."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-resource-s-chance-unchecked",
+    "file": "src/net/regionalNodes.js",
+    "old": "if (!chanceOk(saved?.chance) || !climatesOk(saved.climates)) return null;",
+    "new": "if (!climatesOk(saved?.climates)) return null;",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "Each resource's chance is bounded."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-tier-unread",
+    "file": "src/net/regionalNodes.js",
+    "old": "!REGIONAL_TIERS.includes(mined.tier) || ",
+    "new": "",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "Only a tier 4-6 material is regional."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-kind-unread",
+    "file": "src/net/commonNodes.js",
+    "old": "Object.hasOwn(RAW_OF_KIND, String(kind)) && ",
+    "new": "",
+    "tests": [
+      "test/net/regionalversions.test.js",
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A material stands only as a vein or a tree."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-raw-unread",
+    "file": "src/net/commonNodes.js",
+    "old": "RAW_OF_KIND[/** @type {'vein' | 'tree'} */ (kind)].test(material) && !SMELTED.has(material)",
+    "new": "!SMELTED.has(material)",
+    "tests": [
+      "test/net/regionalversions.test.js",
+      "test/net/commondraws.test.js"
+    ],
+    "why": "A node gives the raw ore, metal or log of its kind, never an ingot or a plank."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-resource-twice",
+    "file": "src/net/regionalNodes.js",
+    "old": " || new Set(resources.map(resourceKey)).size !== resources.length",
+    "new": "",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A region that names a material or a herb twice is refused."
+  },
+  {
+    "name": "REGIONAL-TABLES-herbs-alike",
+    "file": "src/net/regionalNodes.js",
+    "old": "(resource.kind === 'herb' ? `plant ${resource.herb}` : resource.material)",
+    "new": "(resource.kind === 'herb' ? 'plant' : resource.material)",
+    "tests": [
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "Two herbs are two resources of their region, not one named twice."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-herb-no-plant",
+    "file": "src/net/regionalNodes.js",
+    "old": "PLANTS.has(saved.herb) ?",
+    "new": "Number.isInteger(saved.herb) ?",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A herb that is no plant is refused."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-draws-the-code-s-tables",
+    "file": "src/net/regionalNodes.js",
+    "old": "return heldOn(kind, climate, region, tables)",
+    "new": "return heldOn(kind, climate, region, REGIONAL_DEFAULTS)",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A draw's materials and chances are the tables'."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-surveyor-the-code-s",
+    "file": "src/net/regionalNodes.js",
+    "old": "surveyed ? tables.surveyor : 1",
+    "new": "surveyed ? SURVEYOR_REGIONAL_MULT : 1",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A Surveyor's raise is the tables'."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-main-sources-the-code-s",
+    "file": "src/net/regionalNodes.js",
+    "old": "resourcesOf(region, tables).filter((resource) => resource.kind === 'vein')",
+    "new": "resourcesOf(region, REGIONAL_DEFAULTS).filter((resource) => resource.kind === 'vein')",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A region's main sources are the tables'."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-herb-homes-the-code-s",
+    "file": "src/net/regionalNodes.js",
+    "old": "heldOn('herb', climate, region, tables)",
+    "new": "heldOn('herb', climate, region, REGIONAL_DEFAULTS)",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A herb's homes are the tables'."
+  },
+  {
+    "name": "REGIONAL-TABLES-in-force-without-the-lead",
+    "file": "src/net/regionalVersions.js",
+    "old": "Math.ceil((savedMs + REGIONAL_LEAD_MS) / SPAWN_HALF_HOUR_MS)",
+    "new": "Math.ceil(savedMs / SPAWN_HALF_HOUR_MS)",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A version waits the lead before it is in force."
+  },
+  {
+    "name": "REGIONAL-TABLES-in-force-a-half-hour-early",
+    "file": "src/net/regionalVersions.js",
+    "old": "Math.ceil((savedMs + REGIONAL_LEAD_MS)",
+    "new": "Math.floor((savedMs + REGIONAL_LEAD_MS)",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A version comes in force at the next half hour past the lead, never before it."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-half-hour-unread",
+    "file": "src/net/regionalVersions.js",
+    "old": "day * DAY_MS + w * SPAWN_HALF_HOUR_MS;",
+    "new": "day * DAY_MS;",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A roll's start is its own half hour's."
+  },
+  {
+    "name": "REGIONAL-TABLES-in-force-past-its-start",
+    "file": "src/net/regionalVersions.js",
+    "old": "version.from <= atMs",
+    "new": "version.from < atMs",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A version is in force from its start."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-older-wins",
+    "file": "src/net/regionalVersions.js",
+    "old": "version.v > newest.v",
+    "new": "version.v < newest.v",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "Of two in force, the newer."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-first-listed-wins",
+    "file": "src/net/regionalVersions.js",
+    "old": "(!newest || version.v > newest.v)",
+    "new": "!newest",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "The newest, wherever it is listed."
+  },
+  {
+    "name": "REGIONAL-TABLES-version-nought-kept",
+    "file": "src/net/regionalVersions.js",
+    "old": "entry.v >= 1 && ",
+    "new": "",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A version is numbered from 1."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-start-unchecked",
+    "file": "src/net/regionalVersions.js",
+    "old": " && Number.isSafeInteger(entry.from)) versions.push",
+    "new": ") versions.push",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A version's start is checked."
+  },
+  {
+    "name": "REGIONAL-TABLES-known-the-whole-lead",
+    "file": "src/net/regionalVersions.js",
+    "old": "REGIONAL_KNOWN_MS = REGIONAL_LEAD_MS / 2;",
+    "new": "REGIONAL_KNOWN_MS = REGIONAL_LEAD_MS;",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A read is complete for half the lead, so a save that lands while it runs is past it."
+  },
+  {
+    "name": "REGIONAL-TABLES-kept-forever",
+    "file": "server-account/src/gatherTables.js",
+    "old": "ctx.nowS - held.at < GATHER_TABLES_KEEP_S",
+    "new": "true",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "A process keeps its read a minute, no longer."
+  },
+  {
+    "name": "REGIONAL-TABLES-kept-never",
+    "file": "server-account/src/gatherTables.js",
+    "old": "if (held && ctx.nowS >= held.at && ",
+    "new": "if (false && held && ctx.nowS >= held.at && ",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "A process keeps its read a minute."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-last-before-unread",
+    "file": "server-account/src/gatherTables.js",
+    "old": "WHERE from_s >= ?1 OR version = (SELECT MAX(version) FROM gather_tables WHERE from_s < ?1)",
+    "new": "WHERE from_s >= ?1",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "A version from before yesterday stands while no later one is in force."
+  },
+  {
+    "name": "REGIONAL-TABLES-in-force-at-once",
+    "file": "server-account/src/gatherTables.js",
+    "old": "const from = regionalFromOf(ctx.nowS * 1000);",
+    "new": "const from = ctx.nowS * 1000;",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "A save waits for its half hour."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-note-unbounded",
+    "file": "server-account/src/gatherTables.js",
+    "old": "String(note).slice(0, GATHER_NOTE_MOST)",
+    "new": "String(note)",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "A note is kept to its bound."
+  },
+  {
+    "name": "REGIONAL-TABLES-saved-unchecked",
+    "file": "server-account/src/gatherTables.js",
+    "old": "  if (!tables) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "Tables out of bounds are never saved."
+  },
+  {
+    "name": "REGIONAL-TABLES-who-unsaved",
+    "file": "server-account/src/gatherTables.js",
+    "old": ", by, String(note)",
+    "new": ", 'staff', String(note)",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "Each version names who saved it."
+  },
+  {
+    "name": "REGIONAL-TABLES-until-past-the-read",
+    "file": "server-account/src/gatherTables.js",
+    "old": "until: at * 1000 + REGIONAL_KNOWN_MS",
+    "new": "until: at * 1000 + 2 * REGIONAL_KNOWN_MS",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "A page holds an answer only as long as it is complete."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-harvest-the-code-s",
+    "file": "server-account/src/professions.js",
+    "old": "    pixelGround ? regionalTablesAt(ctx, rollStartMs(day, n.w)) : REGIONAL_DEFAULTS,\n",
+    "new": "    REGIONAL_DEFAULTS,\n",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "A harvest draws by the version in force."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-harvest-the-day-s-start",
+    "file": "server-account/src/professions.js",
+    "old": "rollStartMs(day, n.w)",
+    "new": "rollStartMs(day)",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "A harvest draws by its roll's half hour's version."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-service-s-vein-the-code-s",
+    "file": "server-account/src/professions.js",
+    "old": "confirmed, surveyed, tables })",
+    "new": "confirmed, surveyed })",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "The service's vein draws by the tables."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-service-s-tree-the-code-s",
+    "file": "server-account/src/professions.js",
+    "old": "confirmed, jungle: jungleSaid, tables });",
+    "new": "confirmed, jungle: jungleSaid });",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "The service's tree draws by the tables."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-service-s-herb-the-code-s",
+    "file": "server-account/src/professions.js",
+    "old": "seasonalEye: specs[100] === 'seasonal-eye', tables });",
+    "new": "seasonalEye: specs[100] === 'seasonal-eye' });",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "The service's herb patch draws by the tables."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-writs-the-code-s",
+    "file": "server-account/src/professions.js",
+    "old": "daySeason(day), await regionalTablesAt({ db, nowS }, rollStartMs(day)));",
+    "new": "daySeason(day));",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "A region's writs ask what the day's tables grow."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-writs-now",
+    "file": "server-account/src/professions.js",
+    "old": "await regionalTablesAt({ db, nowS }, rollStartMs(day))",
+    "new": "await regionalTablesAt({ db, nowS }, nowS * 1000)",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "The writs read the version at the day's start."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-lode-the-code-s",
+    "file": "server-account/src/motherlodes.js",
+    "old": "motherlodeSiteOf(day, site, tables)",
+    "new": "motherlodeSiteOf(day, site)",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "The day's Motherlodes draw by the tables."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-lode-now",
+    "file": "server-account/src/motherlodes.js",
+    "old": "rollStartMs(day)); // the day",
+    "new": "nowS * 1000); // the day",
+    "tests": [
+      "test/server/gather_tables.test.js"
+    ],
+    "why": "The Motherlodes read the version at the day's start."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-lode-s-ore-the-code-s",
+    "file": "src/net/motherlodeLaw.js",
+    "old": "mainSourceOres(region, tables).find",
+    "new": "mainSourceOres(region).find",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A Motherlode's ore is its main source's by the tables."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-lode-site-the-code-s",
+    "file": "src/net/motherlodeLaw.js",
+    "old": "material: motherlodeOre(day, k, region, tables),",
+    "new": "material: motherlodeOre(day, k, region),",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A site passes the tables on."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-draws-the-code-s",
+    "file": "src/net/nodeLaw.js",
+    "old": "regionalDraws(kind, climate, region, surveyed, tables)",
+    "new": "regionalDraws(kind, climate, region, surveyed)",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A node's rare find draws by the tables."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-home-herb-chance-the-code-s",
+    "file": "src/net/nodeLaw.js",
+    "old": "< draw.chance);",
+    "new": "< 1 / 6);",
+    "tests": [
+      "test/net/regionalversions.test.js",
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "A home herb's chance is the tables' for that herb in that region."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-patch-s-homes-the-code-s",
+    "file": "src/net/nodeLaw.js",
+    "old": "homeHerbDraws(climate, region, tables) : []",
+    "new": "homeHerbDraws(climate, region) : []",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A patch's homes are the tables'."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-patches-the-code-s",
+    "file": "src/net/nodeLaw.js",
+    "old": "confirmed, seasonalEye, tables });",
+    "new": "confirmed, seasonalEye });",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "Every patch passes the tables on."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-vein-s-find-the-code-s",
+    "file": "src/net/nodeLaw.js",
+    "old": "region, surveyed, tables }) : null",
+    "new": "region, surveyed }) : null",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A vein's find passes the tables on."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-tree-s-find-the-code-s",
+    "file": "src/net/nodeLaw.js",
+    "old": "regionalFind('tree', { x, y, seed, slot, climate, region, tables })",
+    "new": "regionalFind('tree', { x, y, seed, slot, climate, region })",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A tree's find passes the tables on."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-writ-herbs-the-code-s",
+    "file": "src/net/nodeLaw.js",
+    "old": "homeHerbs(p.climate, region, tables).forEach",
+    "new": "homeHerbs(p.climate, region).forEach",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "The writs' herbs are the tables'."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-writ-ores-the-code-s",
+    "file": "src/net/nodeLaw.js",
+    "old": "regionalDraws('vein', p.climate, region, false, tables)",
+    "new": "regionalDraws('vein', p.climate, region)",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "The writs' ores are the tables'."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-writ-woods-the-code-s",
+    "file": "src/net/nodeLaw.js",
+    "old": "regionalDraws('tree', p.climate, region, false, tables)",
+    "new": "regionalDraws('tree', p.climate, region)",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "The writs' woods are the tables'."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-card-s-rares-the-code-s",
+    "file": "src/ui/oreMapTip.js",
+    "old": "regionalDraws('vein', climate, at, false, tables)",
+    "new": "regionalDraws('vein', climate, at)",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "The map's card says the tables' rare ores."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-card-s-sources-the-code-s",
+    "file": "src/ui/oreMapTip.js",
+    "old": "mainSourceOres(at, tables)",
+    "new": "mainSourceOres(at)",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "The map's card says the tables' main sources."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-map-unhanded",
+    "file": "src/scenes/world.js",
+    "old": ", tables: profBook?.regional.tablesNow() });",
+    "new": " });",
+    "tests": [
+      "test/ui/fb1011_oremap.test.js"
+    ],
+    "why": "The map's card is handed the tables in force."
+  },
+  {
+    "name": "REGIONAL-TABLES-asked-each-time",
+    "file": "src/net/regionalBook.js",
+    "old": "if (startMs >= until) askVersions();",
+    "new": "askVersions();",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The book asks only past what it holds."
+  },
+  {
+    "name": "REGIONAL-TABLES-asked-past-the-edge",
+    "file": "src/net/regionalBook.js",
+    "old": "if (startMs >= until) askVersions();",
+    "new": "if (startMs > until) askVersions();",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "A roll at the end of what the book holds asks again."
+  },
+  {
+    "name": "REGIONAL-TABLES-many-asks-at-once",
+    "file": "src/net/regionalBook.js",
+    "old": "if (asking || now() - failedAt < REGIONAL_RETRY_MS) return;",
+    "new": "if (now() - failedAt < REGIONAL_RETRY_MS) return;",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "One ask at a time."
+  },
+  {
+    "name": "REGIONAL-TABLES-no-wait-after-a-failure",
+    "file": "src/net/regionalBook.js",
+    "old": "if (asking || now() - failedAt < REGIONAL_RETRY_MS) return;",
+    "new": "if (asking) return;",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The book waits after a failed ask."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-failed-answer-unmarked",
+    "file": "src/net/regionalBook.js",
+    "old": "      failedAt = now();\n      return;\n",
+    "new": "      return;\n",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "An answer that failed starts the wait."
+  },
+  {
+    "name": "REGIONAL-TABLES-an-answer-without-its-time",
+    "file": "src/net/regionalBook.js",
+    "old": "if (answer?.ok !== true || !Number.isSafeInteger(answer.data?.until)) {",
+    "new": "if (answer?.ok !== true) {",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "An answer that names no time it covers is a failure."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-cover-unmoved",
+    "file": "src/net/regionalBook.js",
+    "old": "    until = answer.data.until;\n",
+    "new": "",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "An answer moves what the book holds."
+  },
+  {
+    "name": "REGIONAL-TABLES-told-every-answer",
+    "file": "src/net/regionalBook.js",
+    "old": "if (changed) told();",
+    "new": "told();",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "Only a change is told."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-listener-stops-the-rest",
+    "file": "src/net/regionalBook.js",
+    "old": "      try {\n        hear();\n      } catch (e) {\n        console.warn('[regional] a listener failed', e);\n      }\n",
+    "new": "      hear();\n",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "A listener that throws stops no other."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-book-never-asks",
+    "file": "src/net/profBook.js",
+    "old": "regional: createRegionalBook({ ask: () => ask(() => door.tables(character())), now }),",
+    "new": "regional: createRegionalBook({ ask: async () => ({ ok: false }), now }),",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The page's book asks the service."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-host-the-code-s",
+    "file": "src/scenes/gatherHost.js",
+    "old": "const tables = book.regional ? book.regional.tablesAt(rollStartMs(day, rolled.w)) : REGIONAL_DEFAULTS;",
+    "new": "const tables = REGIONAL_DEFAULTS;",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The host stands by the version in force."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-host-the-day-s-start",
+    "file": "src/scenes/gatherHost.js",
+    "old": "book.regional.tablesAt(rollStartMs(day, rolled.w))",
+    "new": "book.regional.tablesAt(rollStartMs(day))",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The host stands a roll by its half hour's version."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-host-unhanded",
+    "file": "src/scenes/gatherHost.js",
+    "old": "...rolled, tables, info, confirmed: true",
+    "new": "...rolled, info, confirmed: true",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The host hands the kinds the tables."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-host-deaf",
+    "file": "src/scenes/gatherHost.js",
+    "old": "book.regional?.onChanged(restandAll)",
+    "new": "book.regional?.onChanged(() => {})",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "A change stands every pixel again."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-herbs-unhanded",
+    "file": "src/scenes/herbHost.js",
+    "old": "herbPatches({ x: px, y: py, day, seed, tables, climate,",
+    "new": "herbPatches({ x: px, y: py, day, seed, climate,",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The herb host stands patches by the tables."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-herb-host-unhanded",
+    "file": "src/scenes/herbHost.js",
+    "old": "        w,\n        tables,\n        climate: info.climate,",
+    "new": "        w,\n        climate: info.climate,",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The herb host passes the tables on."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-veins-unhanded",
+    "file": "src/scenes/mineHost.js",
+    "old": "veins({ x: px, y: py, day, seed, tables, climate,",
+    "new": "veins({ x: px, y: py, day, seed, climate,",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The mine host stands veins by the tables."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-mine-host-unhanded",
+    "file": "src/scenes/mineHost.js",
+    "old": "standMineNodes({ px, py, day, seed, w, tables, climate: info.climate",
+    "new": "standMineNodes({ px, py, day, seed, w, climate: info.climate",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The mine host passes the tables on."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-trees-unhanded",
+    "file": "src/scenes/treeHost.js",
+    "old": "trees({ x: px, y: py, day, seed, tables, climate,",
+    "new": "trees({ x: px, y: py, day, seed, climate,",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The tree host stands trees by the tables."
+  },
+  {
+    "name": "REGIONAL-TABLES-the-tree-host-unhanded",
+    "file": "src/scenes/treeHost.js",
+    "old": "standTrees({ px, py, day, seed, w, tables, climate: info.climate",
+    "new": "standTrees({ px, py, day, seed, w, climate: info.climate",
+    "tests": [
+      "test/net/regionalbook.test.js"
+    ],
+    "why": "The tree host passes the tables on."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-region-twice",
+    "file": "src/net/regionalNodes.js",
+    "old": " || new Set(regions.map((home) => home.region)).size !== regions.length",
+    "new": "",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A region named twice is refused."
+  },
+  {
+    "name": "REGIONAL-TABLES-an-empty-region-kept",
+    "file": "src/net/regionalNodes.js",
+    "old": ".filter((home) => home.resources.length > 0)",
+    "new": "",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "A region that holds nothing is left out, so equal tables read alike."
+  },
+  {
+    "name": "REGIONAL-TABLES-regions-out-of-order",
+    "file": "src/net/regionalNodes.js",
+    "old": ".sort((first, second) => first.region - second.region)",
+    "new": "",
+    "tests": [
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "The regions are kept in map order, so equal tables read alike."
+  },
+  {
+    "name": "REGIONAL-TABLES-drawn-at-no-chance",
+    "file": "src/net/regionalNodes.js",
+    "old": "resource.chance > 0 && ",
+    "new": "",
+    "tests": [
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "A resource held at no chance is drawn by nothing, a Court writ included."
+  },
+  {
+    "name": "REGIONAL-TABLES-drawn-in-list-order",
+    "file": "src/net/regionalNodes.js",
+    "old": "second.tier - first.tier);",
+    "new": "0);",
+    "tests": [
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "A node rolls its region's materials highest tier first."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-main-source-at-any-chance",
+    "file": "src/net/regionalNodes.js",
+    "old": ".filter((ore) => ore.chance >= (REGIONAL_TIER_CHANCE[ore.tier] ?? Infinity))",
+    "new": "",
+    "tests": [
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "A main source holds the ore at its tier's full chance or more."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-roll-shared",
+    "file": "src/net/nodeLaw.js",
+    "old": "unit(kind, x, y, seed, slot, REGIONAL_ROLL_K + draw.index)",
+    "new": "unit(kind, x, y, seed, slot, REGIONAL_ROLL_K)",
+    "tests": [
+      "test/net/regionalnodes.test.js",
+      "test/net/regionalversions.test.js"
+    ],
+    "why": "Each regional material rolls on its own roll."
+  },
+  {
+    "name": "REGIONAL-TABLES-a-herb-roll-shared",
+    "file": "src/net/nodeLaw.js",
+    "old": "unit('herb', x, y, seed, slot, REGIONAL_ROLL_K + draw.index)",
+    "new": "unit('herb', x, y, seed, slot, REGIONAL_ROLL_K)",
+    "tests": [
+      "test/net/regionalnodes.test.js"
+    ],
+    "why": "Each home herb rolls on its own roll."
+  }
+]

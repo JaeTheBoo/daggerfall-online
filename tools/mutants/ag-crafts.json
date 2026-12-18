@@ -216,10 +216,10 @@
     ]
   },
   {
-    "name": "CRAFTS2-imprint-codex-the-pages",
-    "file": "game-server/src/craftHeld.js",
-    "old": "  delete own.cx;\n  if (k === 'imprint') own.cx = save?.modData?.[CODEX_SAVE_VENDOR] ?? null;",
-    "new": "  if (k === 'imprint') own.cx ??= save?.modData?.[CODEX_SAVE_VENDOR] ?? null;",
+    "name": "CRAFTS2-imprint-count-the-pages",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  imprintCharges: 'act',\n",
+    "new": "",
     "tests": [
       "test/server/homeheldcrafts.test.js"
     ]
@@ -236,8 +236,26 @@
   {
     "name": "CRAFTS2-imprint-no-rule",
     "file": "src/systems/item/itemActs.js",
-    "old": "  imprint: onPiece('imprint', true, (entity, it, a) => imprintPieceOf(it, a.x, entity, codexFoundIn(a.cx))),\n",
+    "old": "  imprint: onPiece('imprint', true, (entity, it, a) => imprintPieceOf(it, a.x, entity)),\n",
     "new": "",
+    "tests": [
+      "test/server/homeheldcrafts.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS2-imprint-gain-no-rule",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  imprintGain: onPiece('imprintGain', true, (entity, it) => imprintGainOf(it, entity)),\n",
+    "new": "",
+    "tests": [
+      "test/server/homeheldcrafts.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS2-imprint-gain-count-not-its",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  imprintGain: craft((a) => uidOk(a?.u), ['imprintCharges']),",
+    "new": "  imprintGain: craft((a) => uidOk(a?.u)),",
     "tests": [
       "test/server/homeheldcrafts.test.js"
     ]

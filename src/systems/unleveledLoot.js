@@ -55,7 +55,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { modSetting } from './modSettings.js';
-import { liveStat } from './statMods.js';
+import { lootLuck } from './statMods.js';
 import { registerFormulaOverride, dice100 } from '../combat/formulas.js';
 import { createWeapon, withoutDaedric } from '../combat/enemyEquipment.js';
 import { createRandomArmor } from './loot/loot.js';
@@ -116,7 +116,7 @@ const player = () => _world?.playerEntity?.() ?? null;
 let _raiserLuck = null,
   _raiserLevel = null;
 const playerLevel = () => _raiserLevel ?? Math.max(1, player()?.level | 0);
-const playerLuck = () => _raiserLuck ?? liveStat(player(), 'luck');
+const playerLuck = () => _raiserLuck ?? lootLuck(player());
 const insideOpenShop = () => !!_world?.insideOpenShop?.();
 const insideDungeon = () => !!_world?.insideDungeon?.();
 const buildingQuality = () => _world?.buildingQuality?.() ?? 0;

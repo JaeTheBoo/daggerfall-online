@@ -140,16 +140,13 @@ test('AUDIT FEUD 2 R3: WHAT IT HELD, ON A RECORD SINCE FORGOTTEN - the save\'s l
   me.items = [X];
   N.revenantTakes(me, { online: true });
   const save = modSaveRecords(); const savedItems = me.items.slice();
-  N.revenantHandBack(me, N.revenantById(a.id));
-  N.revenantSpared(me, { revenant: { id: a.id } }, { state: 'away' });
-  N.revenantDeserts(me, N.revenantById(a.id), { now: DAY * 11 });
-  // UNQUIET (Revenants.md section 46): no birth past REVENANT_MAX buries one any more - a deserter living again past it
-  // does: one more sworn, two more born, and that sworn one deserting forgets the weakest, oldest (this one)
-  const b = N.revenantDeed(me, orc({ level: 9 }), 'fled', { mobileType: M.Orc, rolls: () => 0, now: DAY * 12 });
-  N.revenantSpared(me, { revenant: { id: b.id } }, { state: 'away' });
-  for (let i = 1; i < N.REVENANT_MAX; i++) N.revenantDeed(me, orc({ level: 9 }), 'fled', { mobileType: M.Orc, rolls: () => 0, now: DAY * 12 + i });
-  N.revenantDeserts(me, N.revenantById(b.id), { now: DAY * 13 });
-  assert.equal(N.revenantById(a.id), null, 'buried by the cap');
+  // it falls since, and the fallen past REVENANT_FALLEN_MAX are forgotten: this one, the oldest of them
+  N.revenantSlain(me, { revenant: { id: a.id } }, { now: DAY * 9 });
+  for (let i = 0; i < N.REVENANT_FALLEN_MAX; i++) {
+    const later = N.revenantDeed(me, orc({ level: 9 }), 'fled', { mobileType: M.Orc, rolls: () => 0, now: DAY * 10 + i });
+    N.revenantSlain(me, { revenant: { id: later.id } }, { now: DAY * 10 + i + 1 });
+  }
+  assert.equal(N.revenantById(a.id), null, 'forgotten with the long-fallen');
   restoreModSaveRecords(save); me.items = savedItems.slice();
   N.revenantRecord(me, a.id);
   assert.ok(me.items.includes(X) || me.items.some((i) => i.value === 900), 'the piece is mine');

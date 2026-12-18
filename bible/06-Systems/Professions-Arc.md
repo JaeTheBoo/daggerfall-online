@@ -23,19 +23,49 @@ once and locks the track's next paid change for seven days. Two choices (Couturi
 choosable.
 
 **Nodes.** Which nodes stand on a map pixel today is a hash of the pixel and the UTC day, so every client sees the same
-herb patches, veins, boulders, trees, fishing schools and bodies. The service rolls every yield. It holds no map: it
-learns a pixel's climate and region from clients, and a pixel is confirmed once three accounts at least a week old
-agree. On unconfirmed ground herbs and trees stay at tier 2 and veins at tier 3, and a region's signature ore waits for
-witnesses. Each province past the Bay is rich in some node kinds and may stand its own ore; Cyrodiil is rich in all
-(`src/net/provinceNodes.js`).
+herb patches, veins, boulders, trees, fishing schools and bodies, unless a character's home rolled them (below). The
+service rolls every yield. It holds no map. At each harvest of a node on a map pixel it asks the game server's judge
+for the pixel's climate, region and jungle zone, and refuses a client that claims other ground
+(`server-account/src/pixelGround.js`). Ground the judge read stands its whole law. Without the judge's answer the
+claim is taken at its least worth: herbs and trees at tier 2, veins at tier 3, and no rare material, gem, Heartwood,
+pearl, province richness, March or Tide.
 
-**Witnessed ground on the map.** Online, the held map washes confirmed ground in copper, the legend's "Witnessed
-ground", with a Ground switch in its key that is on by default and kept in the save (`src/ui/witnessMapMark.js`). The
-farthest zoom draws none, and the switch there says to zoom in. Once a UTC day the service lays the day's confirmed
-ground as tiles of 64 x 64 map pixels keyed by the world pixel, so a province and the sea past the Bay show as the Bay
-does (`server-account/src/witnessTiles.js`). The map reads the tiles in view (`POST /v1/prof/ground`) through the
-professions' book (`src/net/profBook.js` `askGround`). A pixel the player's own reads hear confirmed shows at once.
-Ground other players confirm today shows the next UTC day.
+**A character's own nodes.** A realm character's home rolls the 3x3 map pixels around it (`src/net/realm/spawnLaw.js`,
+`server/src/homeSpawns.js`). A pixel keeps its roll for half an hour, and after that until the character leaves it.
+The page stands herb patches, veins, boulders and trees only from these rolls, at the day's counts, out to 2 pixels.
+A harvest of such a node carries the home's voucher for its roll. The service checks it and works out the roll's seed
+itself (`server-account/src/harvestSpawns.js`). `GATHER_SPAWNS` says what the service does with a node of the day's,
+which no home rolled: `off` takes it, `measure` takes it and logs it, `on` refuses it and logs it. Fishing schools,
+bodies and dungeon veins stay the day's.
+
+**Dungeons.** A dungeon vein's ground is the judge's too. The service asks it for the climate and region of the place
+the dungeon's id names (`server-account/src/pixelGround.js` `judgedDungeon`), and the page asks the same through
+`/v1/prof/pixels` before it stands the veins. A dungeon the judge reads, where the claim agrees, draws its climate's
+whole deep table, a woodland dungeon's Moonstone with the rest. Any other dungeon vein is not refused. It draws the
+table without its climate's own ore, and counts toward an account's four such veins a day (`DEEP_UNCONFIRMED_PER_DAY`).
+
+**Rates.** Each climate's common table holds its tier 1-4 materials everywhere, drawn by the tier weights 40 : 25 :
+15 : 10. Inside a tier each entry draws by its weight: Gold, at 0.5, draws half as often as an ore at 1
+(`src/net/commonNodes.js`, `commonDraws.js`). The rare ores and woods are regional
+(`src/net/regionalNodes.js`). The tables list each region's resources, each with its own chance and climates. A node
+rolls its region's first, highest tier first, each on its own roll. By default a main source holds a material at 1 in
+10 for tier 4, 1 in 20 for tier 5 and 1 in 40 for tier 6, and a lesser one at half that. A node that misses takes the
+common table.
+
+The homes follow lore: Ebony in Morrowind, Orichalcum at Wayrest, Mithril in the Dragontail Mountains, Moonstone in
+Sumurset Isle and Elsweyr. A region that holds an ore at its tier's full chance or more is its main source, where a
+Motherlode of it rises. A Surveyor's own veins roll them twice as often. Each tier 3 herb grows only in its homes, by
+default in 1 patch in 6, each herb on its own roll. A province rich in a node kind stands more of it; Cyrodiil stands
+its climate's counts (`src/net/provinceNodes.js`).
+
+**The regional tables' versions.** Staff save other regional tables on the staff page's Gathering tab: the Surveyor's
+raise, in each region each material's and herb's chance and climates, and each climate's common table
+(`server-account/src/gatherTables.js`, table `gather_tables`). Each save is a numbered version and a row of the change
+log. It comes in force at the first half hour that starts 5 minutes or more after the save
+(`src/net/regionalVersions.js`). A roll draws by the version in force when its half hour began, so a change reaches a
+pixel at its next roll. A node of the day's, a region's Court writs and the day's Motherlodes draw by the version in
+force at the day's start. With no version saved, the code's own tables stand. The page asks for the versions at
+`/v1/prof/tables` and stands its pixels again when they change (`src/net/regionalBook.js`).
 
 **The acts.** Every harvest is played, and a clean act yields and pays more within a fixed bound:
 
@@ -50,9 +80,12 @@ Ground other players confirm today shows the next UTC day.
 Each station has its own act too: heat at the anvil, plane at the workbench, stitch at the loom, chisel at the mason's
 bench, facet at the jeweller's bench, the pan at a fire.
 
-**Motherlodes.** Three tier-6 veins rise each UTC day on confirmed ground (mountains and deserts first), one in each
-third of the day. Each stands two hours or until 20 characters have struck it; each striker gets ore and 10 Marks, once an account a
-day. Warnings come 10 minutes ahead (30 with Motherlode Sense).
+**Motherlodes.** Three tier-6 veins rise each UTC day on the world's mountains and deserts, one in each third of the
+day and each in its own region. Every region that holds such land is as likely as another, so most rise in the Bay's
+many regions. The game server's judge picks them off the map (`game-server/src/landJudge.js`). Each is of the tier-6
+ore its region is a main source of, else one of the three by the day's roll. Each stands two hours or until 20
+characters have struck it; each striker gets ore and 10 Marks, once an account a day. Warnings come 10 minutes ahead
+(30 with Motherlode Sense).
 
 **Where materials go.** A harvest lands in the Materials Bag, else the pack, as an ordinary item. A skinned body's meat
 goes to the Stores, for a client that asks it so (`butcheryStores`, `server-account/src/professions.js` `harvestNode`).
@@ -67,7 +100,7 @@ writs and seats. What it makes takes the most walled origin it used: a smelt's i
 piece crafted or tempered with loose or gold-bought goods is walled to gold. A writ, a seat writ, a gift to a town, the
 guild Stores and a Drakes listing take only counted own and silver-bought units (`WRIT_ORIGINS`), never walled goods.
 
-**Two pearls.** A net hauled at sea on witnessed ground may bring a **Black Pearl** (`src/net/professionLaw.js`
+**Two pearls.** A net hauled at sea may bring a **Black Pearl** (`src/net/professionLaw.js`
 `PEARL`, key `gem:pearl`). It is Fishing's own item, with its own card under Gems in the Stores. Its picture is
 `public/art/black-pearl.png`, DFU's Pearl recoloured black, on archive 679 (`src/systems/professions/blackPearlArt.js`).
 It is the doctrine's one game-data raster, shipped by the owner's choice and listed in `test/tooling/doctrine.test.js`.
@@ -156,7 +189,8 @@ town's board to the service once a page, by its name and map pixel, so the staff
 The Settlements tab). The board also opens the Work tab and the Market.
 
 **Writs.** Court writs ask a region's materials from the Stores and pay Marks (units x value x 1.2), XP and Renown,
-three an account a day. Crafting writs ask potions, dishes or Repair Kits the character made, from the guild that
+three an account a day. A region's writs ask what its land holds, as the game server's judge reads it off the map
+(`server-account/src/judgedLand.js`). Crafting writs ask potions, dishes or Repair Kits the character made, from the guild that
 would want them, three an account a day. Guild writs and commissions move Marks a guild or player already holds,
 standing seven days.
 
@@ -167,7 +201,10 @@ Masterworks may go to a 24-hour auction (5% least raise; a bid in the last two m
 the Bay has a market hub: its capital, else its largest city (`src/systems/region/marketHubs.js`).
 
 **Seeing nodes.** Nodes near the player show on the compass in their profession's colour. In the world they glint, show
-an outline, or both, by the Resource highlights setting.
+an outline, or both, by the Resource highlights setting. On the Overworld each profession's nearest 8 nodes (veins and
+boulders, trees, herb patches) show as marks of their own, named as their menu names them ("Silver Vein", "Oak Tree"). Every other node
+shows in its profession's count over its pixel, and Fishing's schools show only there
+(`src/scenes/gatherHost.js` `overworldGroups`).
 
 ## Rules
 
@@ -195,6 +232,13 @@ an outline, or both, by the Resource highlights setting.
 - **Resource highlights are the player's choice** (the owner): Glint, Outline or Both (`src/systems/features.js`
   `resource-highlights`).
 - The switch is `PROFESSIONS_OPEN` in `server-account/wrangler.toml` (`off`, `dev`, `on`); it is `on`.
+- `GATHER_SPAWNS` in the same file (`off`, `measure`, `on`) is `off`, and the staff page's Settings tab changes it on
+  a box (`server-account/src/restartSettings.js`). Under `on` the service refuses every node of the day's, so a
+  character with no home gathers nothing on the land.
+- A box goes to `on` through `measure`. Under `measure` each node of the day's logs `spawns: <player> took a day's
+  <kind>`, and under `on` it logs `spawns: <player> refused a day's <kind>`. Under any mode a refused voucher logs
+  `spawns: <player> voucher refused (<cause>) for a <kind> at <x>,<y>`, the cause `none`, `unsigned`, `another roll`
+  or `stale`. When the testers' harvests log none of these lines, the box goes to `on`.
 
 ## Daggerfall Unity
 
@@ -210,18 +254,25 @@ This is a departure.
 
 - `src/net/professionLaw.js` - tracks, ranks, tiers, specialisations, materials, works, Court writs
 - `src/net/recipeLaw.js` - every recipe, quality, craft XP, first makes, station acts
-- `src/net/nodeLaw.js`, `src/net/provinceNodes.js` - nodes, yields, the witnessed world, province richness
+- `src/net/nodeLaw.js`, `src/net/regionalNodes.js`, `src/net/provinceNodes.js` - nodes, yields, and the witnesses' law for halls and towns
+  other systems share, the regions' rare materials, province richness
 - `src/net/chainLaw.js`, `src/net/temperLaw.js`, `src/net/masterLaw.js` - the chain, temper and reforge, a Master's work
 - `src/net/marksLaw.js`, `src/net/boardLaw.js`, `src/net/marketLaw.js` - Marks, the board, the market and auctions
 - `src/net/writLaw.js`, `src/net/craftWritLaw.js` - guild writs and commissions, crafting writs
 - `src/net/motherlodeLaw.js`, `src/net/trophyLaw.js`, `src/net/bagLaw.js` - Motherlodes, trophies, carried counts
+- `src/net/realm/landLaw.js`, `game-server/src/landJudge.js`, `server-account/src/judgedLand.js` - the land the judge
+  reads for the writs and the day's Motherlodes
 - `src/systems/herbAct.js`, `src/systems/mineAct.js`, `src/systems/chopAct.js`, `src/systems/traceAct.js`,
   `src/systems/fishAct.js` - the gathering acts
 - `src/scenes/gatherHost.js`, `src/ui/professions/profPages.js`, `src/ui/professions/craftHall.js` - gathering in the
   world, the station pages, the Crafting page
 - `src/ui/nodeMarks.js`, `src/render/nodeGlint.js` - compass marks and the glint
-- `server-account/src/witnessTiles.js`, `src/net/witnessTileLaw.js`, `src/ui/witnessMapMark.js` - the witnessed ground's
-  tiles, their law and the held map's wash
+- `src/net/realm/groundLaw.js`, `game-server/src/groundJudge.js`, `game-server/src/judgePlaces.js`,
+  `server-account/src/pixelGround.js` - the ground the judge reads for a harvest, a pixel's and a dungeon's
+- `src/net/realm/spawnLaw.js`, `server/src/homeSpawns.js`, `src/systems/spawnHome.js`,
+  `server-account/src/harvestSpawns.js` - a character's own nodes: the home's rolls, the page's list, the voucher
+- `src/net/regionalVersions.js`, `src/net/regionalBook.js`, `server-account/src/gatherTables.js` - the regional tables'
+  versions: when each is in force, the page's copy, the service's store
 - `server-account/src/professions.js`, `server-account/src/market.js`, `server-account/src/marks.js` - the service
 - `src/net/stationLaw.js`, `server/src/stationActs.js`, `server-account/src/stationVouchers.js`,
   `src/scenes/stationFeeHost.js` - a station's fee, its voucher and its refund
@@ -236,9 +287,14 @@ This is a departure.
 - `test/net/masterart_law.test.js`, `test/net/perktrial.test.js`, `test/net/craftwrits_law.test.js`,
   `test/net/prof2b_motherlode.test.js`, `test/net/marks1.test.js`, `test/net/notice1.test.js`
 - `test/scenes/nodemarks.test.js`, `test/scenes/nodeglint.test.js`, `test/ui/professions/crafthall.test.js`
-- `test/net/smithrri.test.js`, `test/net/butcherstores.test.js`, `test/ui/professions/fb1029_benchstores.test.js`,
-  `test/ui/fb1031_witness.test.js`, `test/ui/witness_map.test.js` - the anvil's mod weapons, the meat to the Stores, the
-  bench's Stores bar, the witnessed ground
+- `test/net/smithrri.test.js`, `test/net/butcherstores.test.js`, `test/ui/professions/fb1029_benchstores.test.js` - the
+  anvil's mod weapons, the meat to the Stores, the bench's Stores bar
+- `test/server/harvest_judgedground.test.js`, `test/server/harvest_judgeddungeon.test.js`,
+  `test/server/gameserver_dungeonground.test.js` - the judge's ground at a harvest, a pixel's and a dungeon's
+- `test/net/spawnlaw.test.js`, `test/server/home_spawns.test.js`, `test/server/harvest_spawns.test.js` - the rolls'
+  law, the home's rolls and vouchers, the service's check
+- `test/net/regionalversions.test.js`, `test/net/regionalbook.test.js`, `test/server/gather_tables.test.js` - the saved
+  tables and their versions, the page's book, the service's store and what draws by it
 
 ## Open
 

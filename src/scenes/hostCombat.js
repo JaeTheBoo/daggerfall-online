@@ -10,7 +10,7 @@
 
 import { plainFoeLootRule, capFoeLoot, plainFoeRarityWeights, capLootList } from '../systems/foeLootCap.js';   // FOE-CAP: a plain foe's cap and ladder (RENOWN-LOOT: at the roller's Renown)
 import { renownLootQuarters, lootEased } from '../systems/renownLoot.js';   // RENOWN-LOOT: LOOT-EASE's buff by the roller's Renown
-import { SKILLS, tallySkill, skillValue, SKILL_NAMES } from '../systems/skills.js';
+import { SKILLS, tallySkill, skillValue, displaySkillValue, SKILL_NAMES } from '../systems/skills.js';
 import { tongueServed } from '../systems/tongueDoor.js';
 import { effectiveLevel, lootGateLevel } from '../systems/mentorMode.js';   // SOFTCAP2: mentor mode - the level the world is built around; MENTOR2: the gate's, the real one
 import { vampireAttackVoice } from '../systems/vampirism.js';   // V5: GetCustomRaceGenderAttackSoundData
@@ -36,7 +36,7 @@ import { championOf } from '../systems/champions.js';   // LOOT7: the champions'
 import { isGoldPieces, ARROW_TEMPLATE } from '../systems/inventory.js';   // PLAIN-LOOT: a plain foe's gold all of it; PARTY-LOOT: a shaft is never counted under the cap
 import { bonusShare, rollBonusSupplies, ROOM_BASE_QUARTERS } from '../systems/roomLoot.js';   // PARTY-LOOT: a player's own layer over a room's shared base
 import { wildFoeLoot } from '../systems/wild/wildZone.js';   // WILD1: the open zone's gold (wildLootAfter)
-import { liveStat, FATIGUE_DRAIN_SCALE } from '../systems/statMods.js';   // RF2: the player's live luck for the roll   // AUDIT 58: ItemHelper's EquipItem half - a foe's equip table is what DamageEquipment's struck side reads
+import { lootLuck, FATIGUE_DRAIN_SCALE } from '../systems/statMods.js';   // the player's loot Luck for the roll   // AUDIT 58: ItemHelper's EquipItem half - a foe's equip table is what DamageEquipment's struck side reads
 import { GLOBAL_SCALE } from '../world/meshReader.js';
 import { swingSoundFor, hitSoundFor, ENEMY_HIT_VOLUME, SOUND } from '../systems/soundClips.js';
 import { bloodCentre } from './hitEffects.js';   // AUDIT 62 F19: EnemyAttack.cs:326-328's one home, the same law the four player-melee sites cite
@@ -155,7 +155,7 @@ const eliteLooted = (entity) => !!(entity?.eliteFoe || entity?.elite || champion
 // the dice reach every draw (the table's, the kit's variant and its poison were Math.random), and `quarters`, `luck` and
 // `find` default to the roller's own (renownLootQuarters, the live Luck, legendaryFindMult) only when the caller names
 // none. `rejects`, when given, receives the pieces PLAIN-LOOT's keep let go - the personal bonus's own draw.
-export function spawnEnemyLoot(entity, mobileType, basics, player, { rolls = Math.random, lootDropMult = 1, lootQualityMult = 1, where = null, quarters = renownLootQuarters(), luck = liveStat(player, 'luck'), find = undefined, rejects = null } = {}) {
+export function spawnEnemyLoot(entity, mobileType, basics, player, { rolls = Math.random, lootDropMult = 1, lootQualityMult = 1, where = null, quarters = renownLootQuarters(), luck = lootLuck(player), find = undefined, rejects = null } = {}) {
   const itemChanceScale = (isHumanoid(entity) ? HUMANOID_LOOT_ITEM_SCALE : 1) * lootDropMult;
   const ease = quarters;   // RENOWN-LOOT: the roller's Renown, read once for the keep and the ladder alike (PARTY-LOOT: the caller's terms)
   entity.items = generateItems(enemyLootTableKey(mobileType, basics?.lootTableKey ?? '-'), { level: effectiveLevel(player), gender: player.gender }, rolls, { itemChanceScale, mobileType });   // PARTY-LOOT: on the caller's dice (it rolled Math.random whatever `rolls` said)
@@ -200,7 +200,7 @@ export function rollRoomBonus({ rolls, player, pile = false, deepPile = false, r
     if (key && key !== '-') rollBonusSupplies(pieces, 'enemy', ROOM_BASE_QUARTERS, own, rolls);   // addEnemyLootExtras' own gate: a foe with a table
     if (pieces.length) {
       const body = { items: pieces, level, mobileType, champion };
-      rollCorpseLoot(body, basics, { rolls, luck: liveStat(player, 'luck'), weights: Number.isInteger(lootCap) ? plainFoeRarityWeights(own) : null });
+      rollCorpseLoot(body, basics, { rolls, luck: lootLuck(player), weights: Number.isInteger(lootCap) ? plainFoeRarityWeights(own) : null });
       pieces = body.items;
     }
   } else if (deepPile) rollBonusSupplies(pieces, 'pile', ROOM_BASE_QUARTERS, own, rolls);
@@ -325,13 +325,12 @@ export function tallySwingSkills(player, weapon, weight = 1) {
 const _swingTallyCarry = new WeakMap();
 
 // ---- FormulaHelper.CalculateBackstabChance (FormulaHelper.cs:975-990) ----
-/** The tally is INSIDE the chance calculation in DFU, so every
- *  back-facing swing counts a Backstabbing use whether or not the x3
- *  roll lands. No host tallied it, so Backstabbing could never rise. */
-export function backstabChanceOf(player, isEnemyFacingAwayFromPlayer, foe = null) {
+/** The Backstabbing a blow at a foe's back adds from (combat/backstabLaw.js), as the sheet shows it, or 0 off its back.
+ *  The tally is inside the read, as in DFU, so every back-facing blow counts a Backstabbing use. */
+export function backstabSkillOf(player, isEnemyFacingAwayFromPlayer, foe = null) {
   if (!backstabCounts(isEnemyFacingAwayFromPlayer, foe)) return 0;   // RVN2: a Watchful revenant - never unaware, no backstab (nor its tally)
   tallySkill(player, SKILLS.Backstabbing, 1);
-  return skillValue(player, SKILLS.Backstabbing);
+  return displaySkillValue(player, SKILLS.Backstabbing);
 }
 
 // ---- GetBonusOrPenaltyByEnemyType, the PlayerEntity arm (FormulaHelper.cs:1037-1053) ----

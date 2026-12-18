@@ -122,8 +122,8 @@
   {
     "name": "AEOW-C2-1-sites-anywhere",
     "file": "src/net/motherlodeLaw.js",
-    "old": ".filter((c) => c && watchPixelOk(c.x, c.y) && motherlodeGround(c.climate))",
-    "new": ".filter((c) => c && motherlodeGround(c.climate))",
+    "old": "const lodeGroundOk = (pixel) => !!pixel && watchPixelOk(pixel.x, pixel.y) && MOTHERLODE_CLIMATES",
+    "new": "const lodeGroundOk = (pixel) => !!pixel && MOTHERLODE_CLIMATES",
     "tests": [
       "test/systems/audit_etherow.test.js",
       "test/net/prof2b_motherlode.test.js"

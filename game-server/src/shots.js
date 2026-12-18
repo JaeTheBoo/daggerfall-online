@@ -36,6 +36,7 @@ import { strikeCtx, strikeWords } from './itemSpells.js';
 import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge, decline } from './seatEvents.js';
 import { ACT_REACH_M } from './acts.js';
 import { wornHands } from './seatWear.js';
+import { countRefusal, refusalReasons } from './refusalTally.js';
 
 /** The quickest a bow looses again: its release's frames at the classic tick, with no reload, as the weapon machine allows. */
 export const SHOT_FLOOR_S = BOW_NUM_FRAMES.StrikeDown * CLASSIC_UPDATE_INTERVAL;
@@ -231,10 +232,7 @@ export class RoomShots {
   }
 
   _refuse(seat, s, why) {
-    s.refused++;
-    const n = (s.why.get(why) ?? 0) + 1;
-    s.why.set(why, n);
-    if (n === 1) this.room.log(`shots: ${seat.name ?? '?'} in ${this.room.key} loosed a shot refused for ${why}`);
+    if (countRefusal(s, why) === 1) this.room.log(`shots: ${seat.name ?? '?'} in ${this.room.key} loosed a shot refused for ${why}`);
     return null;
   }
 
@@ -659,8 +657,7 @@ export class RoomShots {
   summary(seat) {
     const s = this.seats.get(shotKeyOf(seat));
     if (!s || !(s.flown || s.refused)) return '';
-    const why = [...s.why].map(([k, n]) => `${n} for ${k}`).join(', ');
     const malformed = s.malformed ? `, a bow its record cannot roll passed over` : '';
-    return `, ${s.flown} shots flown, ${s.landed} landed, ${s.refused} refused${why ? ` (${why})` : ''}${s.past ? `, ${s.past} past its record's rounds` : ''}${malformed}`;
+    return `, ${s.flown} shots flown, ${s.landed} landed, ${s.refused} refused${refusalReasons(s.why)}${s.past ? `, ${s.past} past its record's rounds` : ''}${malformed}`;
   }
 }

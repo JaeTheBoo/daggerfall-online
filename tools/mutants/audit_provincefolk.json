@@ -2,8 +2,8 @@
   {
     "name": "APF-A5-the-viewer's-place",
     "file": "src/characters/provinceFolk.js",
-    "old": "  const p = _pixelOf && _regionAt ? _pixelOf(feet) : null;",
-    "new": "  const p = _pixelOf && _regionAt ? _pixelOf(null) : null;",
+    "old": "  const pixel = _pixelOf && _regionAt ? _pixelOf(feet) : null;",
+    "new": "  const pixel = _pixelOf && _regionAt ? _pixelOf(null) : null;",
     "tests": [
       "test/scenes/audit_provincefolk.test.js"
     ]

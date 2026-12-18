@@ -67,6 +67,12 @@ const SEAT_LINES = [
     (m) => ({ id: m[3], canon: m[4], why: m[5] }),
   ],
   ['shotRefused', /^shots: (.+) in (\S+) loosed a shot refused for (.*)$/, (m) => ({ why: m[3] })],
+  ['blowRefused', /^blows: (.+) in (\S+) refused a blow for (.*) \((\d+) so far\)$/, (m) => ({ why: m[3], n: +m[4] })],
+  [
+    'blowOnNothing',
+    /^blows: (.+) in (\S+) struck foe (\d+), which (.*) \((\d+) so far\)$/,
+    (m) => ({ foe: +m[3], what: m[4], n: +m[5] }),
+  ],
   ['bowMalformed', /^shots: (.+) in (\S+) holds a bow its record cannot roll, passed over$/, () => ({})],
   ['bowUnheld', /^shots: (.+) in (\S+) loosed a bow its record does not hold: no strike spell is cast$/, () => ({})],
   [
@@ -162,9 +168,18 @@ export function readLeave(tail) {
     fixes: n(shadow[5]),
     stale: n(shadow[6]),
   };
-  const blows = /, (\d+) blows landed, (\d+) refused(?:, (\d+) rest asks refused)?/.exec(tail);
-  out.blows = { landed: n(blows?.[1]), refused: n(blows?.[2]) };
-  out.restAsksRefused = n(blows?.[3]);
+  const blows =
+    /, (\d+) blows landed, (\d+) refused(?: \(([^)]*)\))?(?:, (\d+) blows on a foe the server does not hold)?(?:, (\d+) on a fallen foe)?(?:, (\d+) rest asks refused)?/.exec(
+      tail,
+    );
+  out.blows = {
+    landed: n(blows?.[1]),
+    refused: n(blows?.[2]),
+    why: reasons(blows?.[3]),
+    unheld: n(blows?.[4]),
+    fallen: n(blows?.[5]),
+  };
+  out.restAsksRefused = n(blows?.[6]);
   const allies = /, (\d+) companion blows landed, (\d+) refused(?: \(([^)]*)\))?/.exec(tail);
   out.allies = { landed: n(allies?.[1]), refused: n(allies?.[2]), why: reasons(allies?.[3]) };
   const shots =
@@ -258,6 +273,7 @@ function tally(name, bot) {
     visits: 0,
     refusals: {
       blows: 0,
+      blowReasons: {},
       allies: {},
       shots: {},
       casts: 0,
@@ -342,6 +358,7 @@ export function digestOf(lines, { bots = new Set(), botName = BOT_NAME } = {}) {
       t.rooms.add(e.room);
       t.visits++;
       t.refusals.blows += e.blows.refused;
+      add(t.refusals.blowReasons, e.blows.why);
       t.refusals.restAsks += e.restAsksRefused;
       add(t.refusals.allies, e.allies.why);
       if (e.allies.refused && !Object.keys(e.allies.why).length) add(t.refusals.allies, { unsaid: e.allies.refused });

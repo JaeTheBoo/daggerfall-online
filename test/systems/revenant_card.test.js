@@ -359,23 +359,20 @@ test('REVENANT AAA: a returning revenant is CLAIMED by the roll that stands it -
   assert.equal(N.revenantToReturn(me, { now: late, rolls: () => 0 }), r, 'free for a later roll');
 });
 
-test('REVENANT AAA: the forgotten and the long-fallen leave TOMBSTONES a merge keeps - an older save never raises one; the page keeps the newest fallen; the tombstones themselves are bounded (mutants: spliced, not buried; no fallen bound; the tombstone loses the merge)', () => {
+test('REVENANT AAA: the long-fallen leave TOMBSTONES a merge keeps - an older save never raises one; the page keeps the newest fallen; the tombstones themselves are bounded (mutants: spliced, not buried; no fallen bound; the tombstone loses the merge)', () => {
   fresh();
   const me = player('char-tomb');
   const first = N.revenantDeed(me, orc(), 'fled', { now: 0, rolls: () => 0 });
   const save = JSON.parse(JSON.stringify(modSave()));
-  // UNQUIET (Revenants.md section 46): no birth past the cap buries one now - a deserter living again past it does
-  const s = N.revenantDeed(me, orc({ champion: 'swift' }), 'fled', { now: 1, rolls: () => 0 });
-  N.revenantSpared(me, { revenant: { id: s.id } }, { state: 'away' });
-  for (let i = 1; i < N.REVENANT_MAX; i++) { const x = N.revenantDeed(me, orc({ champion: 'swift' }), 'fled', { now: 1 + i, rolls: () => 0 }); x.rank = 2; }
-  N.revenantDeserts(me, N.revenantById(s.id), { now: 50 });
-  assert.equal(N.revenantById(first.id), null, 'past the cap the weakest, oldest is forgotten');
-  assert.equal(N.livingRevenants().length, N.REVENANT_MAX);
+  // it falls since, and the fallen past REVENANT_FALLEN_MAX are forgotten: this one, the oldest of them
+  N.revenantSlain(me, { revenant: { id: first.id } }, { now: 10 });
+  for (let i = 0; i < N.REVENANT_FALLEN_MAX; i++) { const x = N.revenantDeed(me, orc(), 'fled', { now: 20 + i, rolls: () => 0 }); N.revenantSlain(me, { revenant: { id: x.id } }, { now: 100 + i }); }
+  assert.equal(N.revenantById(first.id), null, 'the oldest fallen past the bound is forgotten');
   restore(save);
   assert.equal(N.livingRevenants().length, 1, 'the old save alone');
   N.revenantToReturn(me, { now: 0 });   // the mirror read in
   assert.equal(N.revenantById(first.id), null, 'the tombstone outranks the older save - never raised');
-  assert.equal(N.livingRevenants().length, N.REVENANT_MAX);
+  assert.equal(N.livingRevenants().length, 0);
   // the fallen, bounded
   fresh();
   const me2 = player('char-fallen');

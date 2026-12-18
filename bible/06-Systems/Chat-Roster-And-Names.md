@@ -13,13 +13,16 @@ the same lists starring rude words in their own chat lines. DFU has no chat, ros
 - Then by tag, so two players with one name never swap places when a pose arrives.
 - The player is in the list, marked, not pinned to the top.
 - `#tag` is drawn only beside a name another row shares.
-- At most `ROSTER_ROWS_MAX` (200) rows; the heading counts everyone and a cut list says `+N more`.
+- At most `ROSTER_ROWS_MAX` (200) rows. The heading is the list's name alone (Online, Party, Guild, Nearby, a region),
+  with no count, also during a search. A cut list says more players are online and that a search finds them, with no
+  number (`net.chat.rosterMore`).
 - Rows are keyed by what is drawn (id, name, self), so an unchanged roster touches no DOM.
 
-**Which room.** The panel reads the active chat tab's link (World, Party, Guild, Nearby, Region, Trade, LFG, a
-language), with the presence session standing in until the tab's link exists. A channel's welcome names its members
+**Which room.** The panel reads the link of the channel typed in (World, Party, Guild, Nearby, Region, Trade, LFG, a
+language), with the presence session standing in until the channel's link exists. A channel's welcome names its members
 (`{ id, name }`, no look or pose), cut at `CHAT_ROSTER_MAX` (512) with the true count beside it, and the channel says
-its joins and leaves. The header uses the room's count only when the welcome's list was cut.
+its joins and leaves. The client keeps the room's count only when the welcome's list was cut; the panel reads it to
+know the list is cut, and never shows it.
 
 **Hide.** Hiding takes away the peek, hint, open button, status line and box, leaving one control. The panel keeps
 running: the log fills, unread counts count, and the badge waits. The state is remembered across launches
@@ -53,12 +56,13 @@ so the relay enforces it. A character's name chosen as the online name (`06-Syst
 must pass the same filter.
 
 **Words in a line are starred.** `maskText` stars each caught word letter for letter inside `sanitizeChat`; a
-name-shaped text (a rank's name, a custom class, a maker's mark, an item's new name) is refused, naming the word
-(`textCaught`).
+name-shaped text (a rank's name, a custom class, a maker's mark, an item's new name, a chat tab's name) is refused,
+naming the word (`textCaught`).
 
 ## Rules
 
 - A hide-chat button and a scrollable, alphabetical side panel of everyone online (Mac).
+- The chat shows no player count (the owner).
 - A proper filter for online names (Mac), word-aware so real names pass.
 - Any human input is filtered, notes included (Mac): names are refused, sentences are starred.
 - Titles do not appear in chat (Mac).
@@ -76,7 +80,7 @@ name-shaped text (a rank's name, a custom class, a maker's mark, an item's new n
 - `src/ui/chatPanel.js` - the column, Hide, the line layout
 - `test/net/chatroster_namefilter.test.js` - the order, the hide state and the filter's verdicts
 - `test/net/audit637_roster.test.js` - the roster audit's fixes
-- `test/net/rosterg.test.js` - a channel's roster, its cut and count, the conditional tag
+- `test/net/rosterg.test.js` - a channel's roster, its cut and the count kept for it, the conditional tag
 - `test/ui/chatfit.test.js` - a line without a title
 - `test/net/hiddenuncounted.test.js`, `test/server/hiddenuncounted_guild.test.js` - hidden staff in no count
 

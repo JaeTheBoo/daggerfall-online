@@ -95,7 +95,7 @@
   {
     "name": "VITALS-carried-health-full",
     "file": "game-server/src/vitalsCarry.js",
-    "old": "    L.hp = Math.min(L.max, v.hp + regenAway(vitals, L, seat, timed, away, wallMs));\n",
+    "old": "    L.hp = Math.min(L.max, v.hp + regenAway(vitals, L, seat, timed, away, wallMs, v.hp));\n",
     "new": "    L.hp = L.max;\n",
     "tests": [
       "test/server/gameserver_vitalscarry.test.js",
@@ -431,8 +431,8 @@
   {
     "name": "POOLS-no-wellspring-round",
     "file": "game-server/src/poolCount.js",
-    "old": "      m: share(skyM + (attune?.pct ?? 0), skyM + (attune?.low ?? attune?.pct ?? 0)),\n",
-    "new": "      m: share(skyM, skyM),\n",
+    "old": "      m: share(skyM + willM + (attune?.pct ?? 0), skyM + willM + (attune?.low ?? attune?.pct ?? 0)),\n",
+    "new": "      m: share(skyM + willM, skyM + willM),\n",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]
@@ -467,7 +467,7 @@
   {
     "name": "POOLS-health-round-gives-nothing",
     "file": "game-server/src/seatVitals.js",
-    "old": "    const rh = L.seat ? roundGift(this._poolBook(L, L.seat).round.h, L.hp, L.max, s) : 0;\n",
+    "old": "    const rh = L.seat ? roundGift(this._poolBook(L, L.seat).round.h, L.hp, L.max, s) + careerHeal(L.seat.sheet, L.max, from, nowMs, L.harmedAt) : 0;\n",
     "new": "    const rh = 0;\n",
     "tests": [
       "test/server/gameserver_pools.test.js"
@@ -891,8 +891,8 @@
   {
     "name": "POOLS-rest-runs-no-health-rounds",
     "file": "game-server/src/seatVitals.js",
-    "old": ") / 1000 + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S), nowMs);\n",
-    "new": ") / 1000, nowMs);\n",
+    "old": ") / 1000 + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S) + career, nowMs);\n",
+    "new": ") / 1000 + career, nowMs);\n",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]
@@ -1629,7 +1629,7 @@
   {
     "name": "GIFT-health-not-credited",
     "file": "game-server/src/judgedGifts.js",
-    "old": "  vitals._credit(L, regenAway(vitals, L, seat, null, away, nowMs) + running + roundGift(book.round.h, L.hp, L.max, s), nowMs);\n",
+    "old": "  vitals._credit(L, regenAway(vitals, L, seat, null, away, nowMs, L.hp) + running + roundGift(book.round.h, L.hp, L.max, s), nowMs);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_judgedgifts.test.js"
@@ -2325,8 +2325,8 @@
   {
     "name": "GIFT-kept-past-most",
     "file": "game-server/src/judgedGifts.js",
-    "old": "    L.hp = Math.min(L.max, L.hp + regenAway(vitals, L, seat, null, away, nowMs)",
-    "new": "    L.hp = (L.hp + regenAway(vitals, L, seat, null, away, nowMs)",
+    "old": "    L.hp = Math.min(L.max, L.hp + regenAway(vitals, L, seat, null, away, nowMs, L.hp)",
+    "new": "    L.hp = (L.hp + regenAway(vitals, L, seat, null, away, nowMs, L.hp)",
     "tests": [
       "test/server/gameserver_giftcarry.test.js"
     ]

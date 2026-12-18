@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CHAT_WORLD_ROOM, CHAT_ROSTER_MAX, CHAT_SOCKETS_MAX, SOCKETS_MAX, RELAY_VERSION } from '../../src/net/wire.js';
 import { OnlineSession } from '../../src/net/online.js';
-import { rosterRows, rosterTitle, ROSTER_ROWS_MAX } from '../../src/net/roster.js';
+import { rosterRows, ROSTER_ROWS_MAX } from '../../src/net/roster.js';
 import { fakeRoom } from '../fakeRoom.mjs';
 import { fakeSocketClass } from '../fakeSocket.mjs';
 
@@ -68,7 +68,7 @@ test('ROSTER-G: a channel link (presence: false) HOLDS the roster it is told - t
   ws.receive({ t: 'welcome', id: 'mac-0001', peers: [{ id: 'aaaa-0001', name: 'Alpha' }, { id: 'bbbb-0002', name: 'Bravo' }], n: 3, v: RELAY_VERSION });
   let rr = rosterRows(s);
   assert.deepEqual(rr.rows.map((x) => x.name), ['Alpha', 'Bravo', 'Mac'], 'the channel\'s members, in the roster\'s order, mine among them');
-  assert.equal(rr.total, 3); assert.equal(rosterTitle(rr.total), 'Online — 3');
+  assert.equal(rr.total, 3);
   ws.receive({ t: 'join', id: 'cccc-0003', name: 'Charlie' });
   rr = rosterRows(s); assert.deepEqual(rr.rows.map((x) => x.name), ['Alpha', 'Bravo', 'Charlie', 'Mac'], 'a join is a row at once'); assert.equal(rr.total, 4, 'and the count follows the rows past the welcome\'s');
   ws.receive({ t: 'leave', id: 'aaaa-0001' });
@@ -77,7 +77,6 @@ test('ROSTER-G: a channel link (presence: false) HOLDS the roster it is told - t
   // a CUT welcome: the room says 600, the list is 2 - the header is the room's word, and it FOLLOWS the joins and leaves
   ws.receive({ t: 'welcome', id: 'mac-0001', peers: [{ id: 'aaaa-0001', name: 'Alpha' }, { id: 'bbbb-0002', name: 'Bravo' }], n: 600, v: RELAY_VERSION });
   rr = rosterRows(s); assert.equal(rr.total, 600, 'the count is the room\'s'); assert.ok(rr.rows.length <= ROSTER_ROWS_MAX);
-  assert.equal(rosterTitle(rr.total), 'Online — 600');
   ws.receive({ t: 'leave', id: 'aaaa-0001' }); assert.equal(rosterRows(s).total, 599, 'a leave the channel says takes one off the count');
   // PIN MOVED (SCALE5a): this said a leave for an id the list never held moves nothing - but the relay says a leave only for
   // a socket that said hello in the room, so an id this list never held is one the welcome CUT, counted in its 600; its
@@ -98,7 +97,7 @@ test('ROSTER-G: a channel link (presence: false) HOLDS the roster it is told - t
 test('ROSTER-G: world.js hands the panel the ACTIVE CHANNEL\'s link, with the presence session as the stand-in; and the #tag is drawn only beside a name another row shares (mutants: `online` alone, as CHAT-R1 wired it; the tag on every row, as it was)', async () => {
   const world = rd('src/scenes/world.js');
   assert.match(world, /roster: \(\) => chatRosterOf\(chatLog\?\.active\),/, 'the tab\'s own roster');   // CHAT-CHAN: through the tab
-  assert.match(world, /const chatSessionOf = \(tabId\) => \(tabId === 'local' \? online : tabId === 'party' \|\| tabId === 'guild' \? chatLinks\?\.get\('world'\) : chatLinks\?\.get\(tabId\)\) \?\? online \?\? null;/, 'the tab\'s own link first, the presence session the stand-in');
+  assert.match(world, /const chatSessionOf = \(tabId\) => \(tabId === 'local' \? online : tabId === 'party' \|\| tabId === 'guild' \|\| tabId === PM_TAB_ID \? chatLinks\?\.get\('world'\) : chatLinks\?\.get\(tabId\)\) \?\? online \?\? null;/, 'the tab\'s own link first, the presence session the stand-in');
   const panel = rd('src/ui/chatPanel.js');
   assert.match(panel, /if \(dup\.has\(r\.name\.toLowerCase\(\)\)\) line\.append\(el\('span', 'dfchat-who-tag', '#' \+ r\.tag\)\);/, 'the tag is conditional on a shared name (CHAT-FIT: on the row\'s one line)');
   // the relay's side, by source: a channel's welcome is built from `others` by name, cut and counted

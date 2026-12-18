@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { startRelay } from '../../infra/relay/relayRun.mjs';
 import { realmAccountToml, realmRelayToml, tideEnv } from '../../infra/realm/realmConfigs.mjs';
 import { gatePublicKeyOf } from '../gatePublicKey.mjs';
-import { killTree } from './wranglerLaunch.mjs';
+import { devSpawnOptions, killTree } from './wranglerLaunch.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
@@ -52,7 +52,7 @@ export const BETA_SETTINGS = Object.freeze({
     GS_CHARACTERS: 'load',
     GS_GRANT_AUDIENCE: 'beta',
   }),
-  accounts: Object.freeze({ HANDOVER: 'on', LOST_SPOILS: 'home' }),
+  accounts: Object.freeze({ HANDOVER: 'on', LOST_SPOILS: 'home', GATHER_SPAWNS: 'on' }),
 });
 
 /** The ports a stack at `base` takes: the account service's supervisor and its one process, the relay, the game server. */
@@ -78,7 +78,9 @@ export function localToml(toml, at) {
       at.accounts,
     )
     .replace(/https:\/\/(?:daggerfall-online\.mackcothran\.workers\.dev|beta-relay\.daggerfalljs\.dev)/g, at.relay)
-    .replace(/wss:\/\/beta-gs\.daggerfalljs\.dev/g, 'ws://127.0.0.1:1');
+    .replace(/wss:\/\/beta-gs\.daggerfalljs\.dev/g, 'ws://127.0.0.1:1')
+    // the pages a player is sent to for a Discord sign-in, which a local stack's guests never open
+    .replace(/https:\/\/(?:staff\.)?beta\.daggerfalljs\.dev/g, 'http://127.0.0.1:1');
   const left = text.split('\n').filter((l) => !/^\s*#/.test(l) && /workers\.dev|daggerfalljs\.dev/.test(l)).length;
   return { text, left };
 }
@@ -115,10 +117,18 @@ function answers(port, path) {
 /**
  * The stack, stood in `state`: answers its addresses, its build, the lines its servers printed (`lines`, each
  * `[ms, side, text]`, kept as they come and handed to `onLine`) and `stop()`. `build` is the commit the game server
- * plays (its page gate, GS_BUILD), `workers` its room workers.
- * @param {{ state: string, base: number, arena2: string, build: string, workers?: number, onLine?: (row: [number, string, string]) => void }} o
+ * plays (its page gate, GS_BUILD), `workers` its room workers, `spawns` the account service's GATHER_SPAWNS.
+ * @param {{ state: string, base: number, arena2: string, build: string, workers?: number, spawns?: string, onLine?: (row: [number, string, string]) => void }} o
  */
-export async function standStack({ state, base, arena2, build, workers = 2, onLine = () => {} }) {
+export async function standStack({
+  state,
+  base,
+  arena2,
+  build,
+  workers = 2,
+  spawns = BETA_SETTINGS.accounts.GATHER_SPAWNS,
+  onLine = () => {},
+}) {
   const P = stackPorts(base);
   mkdirSync(state, { recursive: true });
   const lines = /** @type {[number, string, string][]} */ ([]);
@@ -172,7 +182,10 @@ export async function standStack({ state, base, arena2, build, workers = 2, onLi
       GATE_PUBLIC_KEY: gate.pub,
       VAULT_KEY: vaultKey,
       GS_GRANT_PUBLIC_KEY: grant.pub,
+      // the judge the account service asks a harvest's ground of, as the box's account unit has it (realm-stack.sh)
+      GS_JUDGE_KEY: judgeKey,
       ...BETA_SETTINGS.accounts,
+      GATHER_SPAWNS: spawns,
     }),
     { mode: 0o600 },
   );
@@ -180,7 +193,7 @@ export async function standStack({ state, base, arena2, build, workers = 2, onLi
   /** @type {import('node:child_process').ChildProcess[]} */
   const kids = [];
   let relay = /** @type {any} */ (null);
-  const stop = async () => {
+  const killKids = () => {
     for (const k of kids.splice(0)) {
       try {
         killTree(/** @type {number} */ (k.pid), 'SIGKILL');
@@ -188,25 +201,35 @@ export async function standStack({ state, base, arena2, build, workers = 2, onLi
         /* gone */
       }
     }
+  };
+  // each server leads its own process group, so a fleet that exits at once (a second Ctrl-C) still takes them with it
+  process.once('exit', killKids);
+  const stop = async () => {
+    killKids();
+    process.off('exit', killKids);
     if (relay) await relay.stop().catch(() => {});
     relay = null;
   };
   try {
-    const acct = spawn(process.execPath, [join(ROOT, 'infra/accounts/node/serve.mjs')], {
-      cwd: ROOT,
-      env: {
-        ...process.env,
-        ACCOUNT_PROCS: '1',
-        ACCOUNT_CONFIG: acctTomlFile,
-        ACCOUNT_DATA: join(state, 'accounts'),
-        ACCOUNT_ENV_FILE: acctEnvFile,
-        ACCOUNT_PORT_BASE: String(P.accountBase),
-        ACCOUNT_CTL_PORT: String(P.accountCtl),
-        ACCOUNTS_RELAY_URL: at.relay,
-      },
-      stdio: ['ignore', 'pipe', 'pipe'],
-      windowsHide: true,
-    });
+    const acct = spawn(
+      process.execPath,
+      [join(ROOT, 'infra/accounts/node/serve.mjs')],
+      devSpawnOptions({
+        cwd: ROOT,
+        env: {
+          ...process.env,
+          ACCOUNT_PROCS: '1',
+          ACCOUNT_CONFIG: acctTomlFile,
+          ACCOUNT_DATA: join(state, 'accounts'),
+          ACCOUNT_ENV_FILE: acctEnvFile,
+          ACCOUNT_PORT_BASE: String(P.accountBase),
+          ACCOUNT_CTL_PORT: String(P.accountCtl),
+          ACCOUNTS_RELAY_URL: at.relay,
+          ACCOUNT_JUDGE_URL: `http://127.0.0.1:${P.judge}`,
+        },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      }),
+    );
     kids.push(acct);
     acct.stdout?.on('data', hear('accounts'));
     acct.stderr?.on('data', hear('accounts'));
@@ -235,12 +258,11 @@ export async function standStack({ state, base, arena2, build, workers = 2, onLi
       GS_BUILD: build,
       ...Object.fromEntries(tideEnv(acctToml.text).map((l) => l.split('='))),
     };
-    const gs = spawn(process.execPath, [join(ROOT, 'game-server/src/gameServer.js')], {
-      cwd: ROOT,
-      env: { ...process.env, ...gsEnv },
-      stdio: ['ignore', 'pipe', 'pipe'],
-      windowsHide: true,
-    });
+    const gs = spawn(
+      process.execPath,
+      [join(ROOT, 'game-server/src/gameServer.js')],
+      devSpawnOptions({ cwd: ROOT, env: { ...process.env, ...gsEnv }, stdio: ['ignore', 'pipe', 'pipe'] }),
+    );
     kids.push(gs);
     gs.stdout?.on('data', hear('gs'));
     gs.stderr?.on('data', hear('gs'));

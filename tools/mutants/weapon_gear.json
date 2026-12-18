@@ -42,8 +42,8 @@
   {
     "name": "WEAPON-GEAR-the-fists-too",
     "file": "src/systems/weaponMastery.js",
-    "old": "  if (\n    !online ||\n    !ownPowers(entity) ||\n    entity._mentor ||\n    entity.isInBeastForm ||\n    !Number.isInteger(skill) ||\n    skill === SKILLS.HandToHand\n  )",
-    "new": "  if (!online || !ownPowers(entity) || entity._mentor || entity.isInBeastForm || !Number.isInteger(skill))",
+    "old": "  if (\n    !online ||\n    !ownPowers(entity) ||\n    entity._mentor ||\n    entity.isInBeastForm ||\n    !Number.isInteger(skill) ||\n    skill === SKILLS.HandToHand\n  )\n    return 0;",
+    "new": "  if (!online || !ownPowers(entity) || entity._mentor || entity.isInBeastForm || !Number.isInteger(skill))\n    return 0;",
     "tests": [
       "test/combat/weapon_gear.test.js"
     ],
@@ -52,8 +52,8 @@
   {
     "name": "WEAPON-GEAR-offline",
     "file": "src/systems/weaponMastery.js",
-    "old": "    !online ||\n    !ownPowers(entity) ||",
-    "new": "    !ownPowers(entity) ||",
+    "old": "skill, { online = isOnlinePage() || servedRecord(entity) } = {}) {\n  if (\n    !online ||\n    !ownPowers(entity) ||",
+    "new": "skill, { online = isOnlinePage() || servedRecord(entity) } = {}) {\n  if (\n    !ownPowers(entity) ||",
     "tests": [
       "test/combat/weapon_gear.test.js"
     ],
@@ -68,5 +68,35 @@
       "test/combat/weapon_gear.test.js"
     ],
     "note": "the other option, the top ~9% higher"
+  },
+  {
+    "name": "GEAR-ROLL-served-record-offline",
+    "file": "src/systems/weaponMastery.js",
+    "old": "export function weaponGearRoll(entity, weapon, { online = isOnlinePage() || servedRecord(entity) } = {}) {",
+    "new": "export function weaponGearRoll(entity, weapon, { online = isOnlinePage() } = {}) {",
+    "tests": [
+      "test/combat/weapon_gear.test.js"
+    ],
+    "note": "the game server rolls no gear into a seat blow"
+  },
+  {
+    "name": "GEAR-ROLL-served-record-a-peer",
+    "file": "src/systems/weaponMastery.js",
+    "old": "  const skill = blowSkillOf(weapon);\n  if (\n    !online ||\n    !ownPowers(entity) ||",
+    "new": "  const skill = blowSkillOf(weapon);\n  if (\n    !online ||\n    !entity?.isPlayer ||\n    entity.peer ||",
+    "tests": [
+      "test/combat/weapon_gear.test.js"
+    ],
+    "note": "the server record, a peer, rolls no gear"
+  },
+  {
+    "name": "GEAR-ROLL-served-record-a-stand-in",
+    "file": "src/systems/weaponMastery.js",
+    "old": "  if (attacker?.peer && !servedRecord(attacker)) return",
+    "new": "  if (attacker?.peer) return",
+    "tests": [
+      "test/combat/weapon_gear.test.js"
+    ],
+    "note": "the server record adds a duel stand-in sheet add, nought"
   }
 ]

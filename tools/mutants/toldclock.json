@@ -1,0 +1,21 @@
+[
+  {
+    "name": "TOLD-CLOCK-step-lived",
+    "file": "src/systems/serverFields.js",
+    "old": "      setSyntheticTimeIncrease(true);\n      setOwnMinutes(v);\n",
+    "new": "      setOwnMinutes(v);\n",
+    "tests": [
+      "test/systems/toldclock_burn.test.js"
+    ]
+  },
+  {
+    "name": "HOLY-the-step-burns",
+    "file": "src/systems/passiveSpecials.js",
+    "old": "    !syntheticTimeIncrease() &&\n    playerInHolyPlace()\n",
+    "new": "    playerInHolyPlace()\n",
+    "tests": [
+      "test/systems/passivespecials.test.js",
+      "test/systems/toldclock_burn.test.js"
+    ]
+  }
+]

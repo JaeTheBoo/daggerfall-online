@@ -506,10 +506,10 @@ test('AUDIT CAPTAIN\'S SEA G4/G5/G6/G7/G8/G9/G14: the ring\'s climate past the m
   assert.match(w, /pastOwn: tamrielLand \? null : inEtherLaw,/);
   const { etherWoods, inEtherLaw: lawOf } = await import('../../../src/world/ethericSea.js');
   assert.equal(etherWoods(Object.create(null)).etherLaw, lawOf, 'the composed ground answers by the law it composes by');
-  // the Overworld's water law, lifted and run
-  const line = w.match(/^ {2}const tvWater = \(px, py\) => [^\n]+$/m)?.[0];
+  // the Overworld's water law, the host's own (world/water/travelWater.js)
+  assert.match(w, /const tvWater = travelWaterOf\(woods\);/);
   const { inEtherLaw } = await import('../../../src/world/ethericSea.js');
-  const tvWaterOf = (woods) => new Function('woods', 'WATER_BYTE', `${line}\nreturn tvWater;`)(woods, 2);
+  const { travelWaterOf: tvWaterOf } = await import('../../../src/world/water/travelWater.js');
   const sea = tvWaterOf({ etherLaw: inEtherLaw, getHeightMapValue: (x, y) => (x === 8068 && y === -5185 ? 6 : 0) });
   assert.equal(sea(8068, -5185), false, 'an isle past the map is land - the continent switched off');
   assert.equal(sea(8100, -5185), true, 'its sea the sea');

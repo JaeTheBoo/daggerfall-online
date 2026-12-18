@@ -77,6 +77,8 @@ import { questGearEnded } from './homeQuestGear.js';
 import { metricsAround, metricsAnswer, metricsClaims, metricsGained, metricsPacked, metricsActed, metricsLooted, metricsDeath, metricsNote, metricsPurse } from './homeMetrics.js';
 import { questGoldDue } from './homeQuestGold.js';
 import { loiterTold } from './homeLoiter.js';
+import { spawnStood, spawnsAsked, vouchAsked } from './homeSpawns.js';
+import { spawnPixelOk } from '../../src/net/realm/spawnLaw.js';
 import { sheetsServed } from './homeSheets.js';
 import { cacheClaims, cachesRefused } from './homeCaches.js';
 import { seaJobsDue, seaJobsKept } from './homeSeaJobs.js';
@@ -1519,12 +1521,13 @@ export class Character {
       }
       if (unsold) console.log(`gains: ${h.id} ${mode} sale: ${unsold} sold ${unsold === 1 ? 'piece' : 'pieces'} not taken, ${heldBack === 'seat' ? 'no counter where it stood' : 'the stock did not price it'}`);
       // a sale is paid as its pieces are taken, at the counter's price: a change told now, with no room and no claim
-      // to wait for it (homeCounter.js salesPaidAtOnce). Coin past what one change carries keeps the room, as it was
+      // to wait for it (homeCounter.js salesPaidAtOnce). Coin past what one change carries keeps the room, as it was.
+      // The room lasts from the sale: the clock on the record stands at its last fold, which may be minutes ago
       let sale = null;
       if (soldWorth > 0) {
         const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
         const paysNow = atOnce && coinIn(h.owned.pc + soldWorth);
-        h.heldClock = { ...clock, cb: overKept(paysNow ? (clock.cb ?? null) : saleRoomed(clock.cb ?? null, soldWorth, clock.seconds ?? 0), soldOver, Infinity) };
+        h.heldClock = { ...clock, cb: overKept(paysNow ? (clock.cb ?? null) : saleRoomed(clock.cb ?? null, soldWorth, this._heldNow(h).clock.seconds), soldOver, Infinity) };
         if (paysNow) {
           sale = this._change(h.owned, { c: soldWorth });
           h.owned.pc += soldWorth;
@@ -1868,6 +1871,8 @@ export class Character {
     if (m.t === 'steal') return this._steal(ws, m);
     if (m.t === 'pocket') return pocketAsked(this, ws, m);
     if (m.t === 'loiter') return loiterTold(this, ws, m);
+    if (m.t === 'spawn') return spawnsAsked(this, ws);
+    if (m.t === 'vouch') return vouchAsked(this, ws, m);
     // behind a hello, which writes back the attachment it read before its checkout
     if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
     return this._serial(async () => {
@@ -2233,6 +2238,8 @@ export class Character {
       return json(await this._seat(m.room, m.on, m.was ?? null));
     }
     if (m?.t === 'give') return json(await this._give(m));
+    // the map pixel the character stands in on the road: its own gathering nodes rolled (homeSpawns.js)
+    if (m?.t === 'stand') return spawnPixelOk(m.at) ? json(await spawnStood(this, m.at)) : json({ error: 'body' }, 400);
     if (m?.t === 'steps') {
       if (!stepsFrameOk(m)) return json({ error: 'body' }, 400);
       return json(await this._steps(m));

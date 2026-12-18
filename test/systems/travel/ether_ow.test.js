@@ -27,6 +27,7 @@ import { bandsNear, validBandWord, BAND_LIFE_MS } from '../../../src/systems/tra
 import { raidersNear, raiderAt, validRaiderWord, NATIVE_PIXEL, RAIDER_LIFE_MS, RAIDER_LEG_MS } from '../../../src/systems/seaRaiders.js';
 import { createCaptainLedger } from '../../../src/systems/naval/captainLedger.js';
 import { WATER_BYTE } from '../../../src/world/roadsProducer.js';
+import { travelWaterOf } from '../../../src/world/water/travelWater.js';
 import { CLIMATES, REGION_NAMES } from '../../../src/formats/mapsTables.js';
 import { LOCATION_TYPES, getWorldClimateSettings } from '../../../src/formats/mapsFile.js';
 import { onWorldSea } from '../../../src/scenes/naval/worldLanes.js';
@@ -45,10 +46,10 @@ const run = (env, body) => { const names = Object.keys(env); return new Function
 
 const H = ES.veilhaven();
 /** The world's ground with the sea in it: the Bay's land a flat 60 on the map, nothing past it - composed as the host
- *  composes it (ethericSea.js etherWoods), and the host's own water law over it. */
+ *  composes it (ethericSea.js etherWoods), and the host's own water law over it (world/water/travelWater.js). */
 const bayWoods = { getHeightMapValue: (x, y) => (x >= 0 && y >= 0 && x < 1000 && y < 500 ? 60 : 0), getLargeMapData: () => [] };
 const woods = ES.etherWoods(bayWoods);
-const tvWater = run({ woods, WATER_BYTE }, `${liftLine('  const tvWater = (px, py) =>')}\nreturn tvWater;`);
+const tvWater = travelWaterOf(woods);
 const maps = { getClimateIndex: ES.etherClimateIndex(() => 231) };
 
 test('ETHER-OW, the door: the chart wears the held map\'s Overworld door - its words one home, shown only where the view can rise (asked at every paint), its press and its key O shutting the chart for the Overworld; hidden, O is no key of the chart\'s (mutants: never shown, the key unheard, the reason a plain close)', () => {
@@ -279,7 +280,7 @@ test('ETHER-OW, the bands: an isle\'s land is a band\'s ground - its town\'s and
   // AUDIT ETHER-OW T-11: and for its ground, not its water - over the continent's land (TAMRIEL-GROUND), which the
   // water law reads as land west of the box and off the map, a band stands on neither
   const tamriel = ES.etherWoods({ isTamrielGround: true, getHeightMapValue: () => 60, getLargeMapData: () => [] });
-  const landWater = run({ woods: tamriel, WATER_BYTE }, `${liftLine('  const tvWater = (px, py) =>')}\nreturn tvWater;`);
+  const landWater = travelWaterOf(tamriel);
   const landOk = run({ onBayOrEther: ES.onBayOrEther, tvWater: landWater, _bandPlacePixels: new Set(), etherPlaceIsle, ...PAST_BAY_OFF }, `${lift('  const bandOk = (x, z) => {', '\n  };\n')}\nreturn bandOk;`);
   assert.deepEqual([landWater(-5, 250), landWater(ES.ETHER_BOX.x0 - 70, H.py)], [false, false], 'land there');
   assert.deepEqual([landOk(...native(-5, 250)), landOk(...native(ES.ETHER_BOX.x0 - 70, H.py)), landOk(...native(500, 250))], [false, false, true]);

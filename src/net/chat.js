@@ -32,6 +32,8 @@ import { REPORT_PICK_AGE_MS, REPORT_LINES_MAX } from './safety/safetyLaw.js';   
 
 /** The Staff tab's id (net/staffChat.js STAFF_TAB, kept here so the chat's law imports no account door). */
 export const STAFF_TAB_ID = 'staff';
+/** The private channel's id: a line said to one player (`ch: 'pm'` on the wire, net/wire.js CHAT_LINE_CHANNELS). */
+export const PM_TAB_ID = 'pm';
 
 /** The tabs, in bar order. A tab is {id, label, room, link, hint}.
  *
@@ -54,7 +56,7 @@ export const STAFF_TAB_ID = 'staff';
  *  and is put on it by the host while it has something to say - the Party tab while the player sits in a party
  *  (ChatLog.setShown). `peekAll` (CHAT-W): a line on this tab stands over the world whatever tab the chat opens on -
  *  a party's line is said to the player, where every other tab's is said to a room they happen to be in. */
-/** @typedef {{ id: string, label: string, room: string|null, link: boolean, hint: string, hidden?: boolean, peekAll?: boolean }} ChatTabRow */
+/** @typedef {{ id: string, label: string, room: string|null, link: boolean, hint: string, hidden?: boolean, peekAll?: boolean, toMe?: boolean }} ChatTabRow */
 /** @type {ReadonlyArray<ChatTabRow>} */
 export const CHAT_TABS = Object.freeze([
   Object.freeze({ id: 'world', label: 'World', room: CHAT_WORLD_ROOM, link: true, hint: 'Everyone online' }),
@@ -74,6 +76,10 @@ export const CHAT_TABS = Object.freeze([
   // `ch: 'guild'` and reach the guild's members online alone, and the tab is on the bar while the character is in one
   Object.freeze({ id: 'guild', label: 'Guild', room: null, link: false, hint: 'Only your guild', hidden: true, peekAll: true }),
   Object.freeze({ id: 'local', label: 'Local', room: null, link: false, hint: 'Players near enough to hear you. Speak in character here, and put out-of-character remarks in (( )).' }),
+  // A PRIVATE LINE rides the hub's link with `ch: 'pm'` and reaches one player (server/src/privateLines.js). The tab's
+  // `place` is the player the next line goes to, and it is on the bar once the player has one (/pm)
+  // toMe: another player's line on this tab is said to the player alone, so it pings as a mention does
+  Object.freeze({ id: PM_TAB_ID, label: 'Private', room: null, link: false, get hint() { return t('net.chat.pmHint', 'Private messages to one player'); }, hidden: true, peekAll: true, toMe: true }),
 ]);
 /** STAFF-PANEL5-FREEZE: the word on a line's Copy button (a line's `copy`, ChatLog._line). */
 export const copyText = () => t('net.chat.copy', 'Copy');
@@ -233,7 +239,7 @@ export function findLines(tabs, query) {
 }
 
 /** A tab as the log keeps it, from its row (CHAT_TABS's shape). */
-const tabOf = (t) => ({ id: t.id, label: t.label, room: t.room, link: t.link !== false, hint: t.hint ?? '', place: null, messages: [], unread: 0, pings: 0, shown: t.hidden !== true, peekAll: t.peekAll === true });
+const tabOf = (t) => ({ id: t.id, label: t.label, room: t.room, link: t.link !== false, hint: t.hint ?? '', place: null, messages: [], unread: 0, pings: 0, shown: t.hidden !== true, peekAll: t.peekAll === true, toMe: t.toMe === true });
 
 export class ChatLog {
   constructor({ tabs = CHAT_TABS, keep = CHAT_KEEP, now = () => Date.now() } = {}) {
@@ -258,6 +264,9 @@ export class ChatLog {
   }
 
   tab(id) { return this.tabs.find((t) => t.id === id) ?? null; }
+
+  /** The log's clock: what every line's `t` was stamped by, so a reader ages lines on the same clock. */
+  now() { return this._now(); }
 
   /** CHAT-CHAN: a tab's channel moved (the Region tab, as the player crosses into another region) - its room, and the
    *  PLACE the channel is (the region's name, which the bar's hover, the roster's head and the host's line say; the
@@ -291,9 +300,11 @@ export class ChatLog {
     const line = tab ? this._line(fields, tab.id) : null;
     if (!line) return null;
     this._keepOn(tab, line);
+    if (quiet) Object.assign(line, { quiet: true });   // a field only a quiet line carries: the chat's tabs count it read
     if (!quiet && !(this.open && tab.id === this.active)) tab.unread++;
-    // PING1: a line someone else said naming me with an @ - marked on the line, counted on its tab until it is read
-    if (!line.mine && !line.system && mentions(line.text, this.self)) {
+    // PING1: a line someone else said naming me with an @, or said to me alone - marked on the line, counted on its tab
+    // until it is read
+    if (!line.mine && !line.system && (tab.toMe || mentions(line.text, this.self))) {
       Object.assign(line, { ping: true });   // a field only a ping carries - every other line's shape stands as it was
       this.pingSeq = line.seq;
       if (!(this.open && tab.id === this.active)) tab.pings++;
@@ -319,7 +330,7 @@ export class ChatLog {
   /** The line's record, or null for nothing to say. DICE1: `roll` is a roll the RELAY made (the host hands it from the
    *  frame type, `onRoll`, never from a chat line) - kept only when the dice's law holds, and then the line's words are
    *  the dice's (rollText), its kind 'roll'. */
-  _line({ id = '', name = '', text = '', at = null, mine = false, system = false, red = false, dm = false, staff = false, roll = null, me = false, sub = null, sg = null, raw = null, copy = null, item = null, items = null } = {}, tabId) {
+  _line({ id = '', name = '', text = '', at = null, mine = false, system = false, red = false, dm = false, staff = false, roll = null, me = false, sub = null, sg = null, raw = null, copy = null, item = null, items = null, to = null } = {}, tabId) {
     const rolled = roll && validRoll(roll) ? { n: roll.n, m: roll.m, k: roll.k, dice: [...roll.dice], total: roll.total } : null;
     if (roll && !rolled) return null;
     if (rolled) text = rollText(rolled);
@@ -361,7 +372,9 @@ export class ChatLog {
     // a staff member's line to this player alone, drawn pink: the Staff tab's own, read from the account service's
     // thread (net/staffChat.js), so no line on another tab can wear it
     const fromStaff = staff === true && tabId === STAFF_TAB_ID && !mine ? { staff: true } : {};
-    return { seq: ++this._seq, id: String(id), name: String(name), text, at: Number.isFinite(at) ? at : now, t: now, mine: !!mine, system: sys, red: !!red, ...(dm ? { dm: true } : {}), kind, tab: tabId, ...(rolled ? { roll: rolled } : {}), ...said, ...copied, ...linked, ...fromStaff };
+    // a private line keeps the name it was said to, which the player's own line shows (`to` on the wire)
+    const toName = tabId === PM_TAB_ID && typeof to === 'string' && to ? { to } : {};
+    return { seq: ++this._seq, id: String(id), name: String(name), text, at: Number.isFinite(at) ? at : now, t: now, mine: !!mine, system: sys, red: !!red, ...(dm ? { dm: true } : {}), kind, tab: tabId, ...(rolled ? { roll: rolled } : {}), ...said, ...copied, ...linked, ...fromStaff, ...toName };
   }
 
   /** SAFE1: AN ACCOUNT'S LINES TAKEN BACK - every line `sub` said, off every tab, the moment it is blocked: a block hides

@@ -181,14 +181,14 @@ const pair = (a, b) => Object.freeze([a, b]);
  *  merged craft offers its disciplines' (SPECIALISATIONS, below). */
 const OWN_CHOICES = Object.freeze({
   mining: Object.freeze({
-    // MINE-PERKS (Professions-Arc 43, the players' "Mining perks need buff" thread): the four made worth a choice - the
-    // Prospector's compass 500 m and its veins one by one on the Overworld, the Deep Delver's x2 and every vein of the
-    // dungeon on the compass, the day's Motherlodes on a Sense's map, and the Stonebreaker made the Surveyor (SURVEYOR)
+    // the four made worth a choice: the Prospector's compass 500 m, the Deep Delver's x2 and every vein of the dungeon
+    // on the compass, the day's Motherlodes on a Sense's map, and the Stonebreaker made the Surveyor (SURVEYOR); every
+    // node named on the Overworld is everyone's
     50: pair(
       spec(
         'prospector',
         'Prospector',
-        "Surface veins within 500 m are marked on the compass (a dungeon's within 200 m), and each vein on the Overworld by its ore; gems come a tenth more often.",
+        "Surface veins within 500 m are marked on the compass (a dungeon's within 200 m); gems come twice as often.",
       ),
       spec(
         'deep-delver',
@@ -205,7 +205,7 @@ const OWN_CHOICES = Object.freeze({
       spec(
         SURVEYOR,
         'Surveyor',
-        "You witness the ground yourself: unwitnessed veins can hold any ore of their land for you (a region's own ore still needs the other players). Quarrying yields Cut Stone directly.",
+        'Rare ores turn up twice as often in your veins. Quarrying yields Cut Stone directly.',
       ),
     ),
   }),
@@ -391,9 +391,9 @@ export function specsAt(row, nowS) {
 // harvests a UTC day and an account 120 (AUDIT 29 A3), Fishing 40 hauls an account and Hunting 30 hides; none is counted
 // now. A day is bounded by the world - each node once a character a UTC day (PROF0 6), the travel between them - and by
 // the hour's writes (PROF_OPS_MAX). Two bounds stand, asked by Mac, because they bound a modified client's claim and no
-// player's progress: the veins of a dungeon nobody has vouched for (below) and Hunting's rare hides (HIGH_HIDES_PER_DAY).
+// player's progress: the veins of a dungeon the judge cannot confirm (below) and Hunting's rare hides (HIGH_HIDES_PER_DAY).
 
-/** AUDIT 29 A5: the veins an account may work a UTC day in dungeons nobody has vouched for - one dungeon's most. A
+/** AUDIT 29 A5: the veins an account may work a UTC day in dungeons the judge cannot confirm - one dungeon's most. A
  *  dungeon's id is the client's word, and an unconfirmed dungeon's least (Silver, tier 3, at any hour) was worth more
  *  than any unconfirmed pixel; a confirmed dungeon is bounded by its own veins (1-4 a day, each once a character).
  *  DEEP-OPEN (Professions-Arc.md section 53; the owner: "FULL ORE TABLE"): such a dungeon draws its whole deep table now
@@ -548,10 +548,10 @@ export const METALS = Object.freeze([
 /** DFU's pictures the new templates borrow (TEXTURE.254): Lodestone's lump, Iron's bar. */
 export const ICON_LODESTONE = Object.freeze([254, 66]);
 export const ICON_IRON = Object.freeze([254, 63]);
-/** The new ores (610-615): Moonstone 4, Dwarven Scrap 4, Mithril 5, Adamantium 6, Ebony 6, Orichalcum 6. */
+/** The new ores (610-615): Moonstone 4, Dwarven Ore 4, Mithril 5, Adamantium 6, Ebony 6, Orichalcum 6. */
 export const ORES = Object.freeze([
   made('ore:moonstone', 'metals', 4, 610, 'Moonstone Ore', ICON_LODESTONE, 'Elven'),
-  made('ore:dwarven', 'metals', 4, 611, 'Dwarven Scrap', ICON_LODESTONE, 'Dwarven'),
+  made('ore:dwarven', 'metals', 4, 611, 'Dwarven Ore', ICON_LODESTONE, 'Dwarven'),
   made('ore:mithril', 'metals', 5, 612, 'Mithril Ore', ICON_LODESTONE, 'Mithril'),
   made('ore:adamantium', 'metals', 6, 613, 'Adamantium Ore', ICON_LODESTONE, 'Adamantium'),
   made('ore:ebony', 'metals', 6, 614, 'Ebony Ore', ICON_LODESTONE, 'Ebony'),
@@ -960,7 +960,7 @@ export const GROUND_WHERE_WORDS = Object.freeze({ town: 'not in a settlement' })
 //
 // The Fishing-Net is Foraging's own (1603, FORAGE0 6.4: in water, swimming, or at sea). A haul names no node: like
 // Hunting, Fishing is BOUNDED, NOT WITNESSED - by the hour's writes (CAP-OFF: its forty hauls an account a day are gone)
-// - its pixel the client's word, read for the ground the witnesses confirmed (the sea's finds) and its day.
+// - its pixel the client's word, read for the ground the game server read (the sea's finds) and its day.
 
 /** The catch in the Stores: Raw Fish (FOOD_KEYS), tier 1, a Mark (5.2) - the species named in the toast alone. */
 export const FISH_KEY = 'food:fish';
@@ -986,7 +986,7 @@ export const SCHOOL_FISH = Object.freeze({ plain: 1, netter: 2 });
  *  are counted (the harvest row's `school`, migration 0176), never every haul - an honest angler's first school after forty
  *  plain hauls was refused its fish. */
 export const SCHOOL_HAULS_DAY = 40;
-/** The finds, a haul each (5.2): at sea, on ground the witnesses confirmed, a Black Pearl 1 in 50 (a Pearl Diver's
+/** The finds, a haul each (5.2): at sea, on ground the game server read, a Black Pearl 1 in 50 (a Pearl Diver's
  *  x3, a Deep-Sea's x2) and a Slaughterfish 1 in 100 (a Deep-Sea's x2); a trophy 1 in 200 anywhere. */
 export const FISH_CHANCE = Object.freeze({
   pearl: 1 / 50,
@@ -1261,9 +1261,9 @@ export const MINE_ACT = Object.freeze({
 });
 /** The most strikes a finish can hold on the glint - every one of them, each counting two. */
 export const glintsMax = (tier) => Math.ceil(strikesFor(tier) / 2);
-/** A gem: 3% a strike on the glint (a Prospector's x1.1), on a confirmed pixel or dungeon only. */
+/** A gem: 3% a strike on the glint (a Prospector's x2), on a confirmed pixel or dungeon only. */
 export const GEM_CHANCE = 0.03;
-export const PROSPECTOR_GEM = 1.1;
+export const PROSPECTOR_GEM = 2;
 /** Deep Delver's dungeon veins, x2 - MINE-PERKS (Professions-Arc 43; it was x1.5: "50% more from the veins is kinda
  *  meh"). */
 export const DEEP_DELVER_MULT = 2;

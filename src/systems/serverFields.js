@@ -22,6 +22,7 @@ import { spellRecordOfIndex } from './loot/loot.js';
 import { seedCustomSpellIndex, lastMadeIndexOf } from './spell/spellMaker.js';
 import { settleTold } from './levelUpAct.js';
 import { sharedClockOn, ownMinutes, setOwnMinutes, floorWorldMinutesToSave } from './worldTick.js';
+import { setSyntheticTimeIncrease } from './effectBroker.js';
 import { nightDue } from './rest/restAct.js';
 import { heldOf, heldWaits } from '../net/realm/heldClock.js';
 import { tellHeldWaits } from './heldWaits.js';
@@ -31,6 +32,7 @@ import { storedRewardBook } from '../net/realm/rewardBook.js';
 import { heldPageField } from '../net/realm/saveOwners.js';
 import { seaFightsCopy } from '../net/realm/saveOwners.js';
 import { HELD_SETTERS } from './heldFieldSetters.js';
+import { imprintChargesRead } from './loot/lootImprint.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
 
@@ -116,9 +118,12 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     lastSkillCheckTime: finite,
     timeOfLastSkillTraining: finite,
     // the home tells a clock only where it kept its own, and the page's clock moves only forward on it, so a clock told
-    // never pulls an honest page back
+    // never pulls an honest page back. This page did not live the minutes it moves: the broker's next window runs them
+    // shielded, as a fast travel's, so the sun and holy ground do not burn every round of the step at once.
     classicMinutes: (_entity, v) => {
-      if (sharedClockOn() && typeof v === 'number' && v >= 0 && v < 2 ** 31 && v > ownMinutes()) setOwnMinutes(v);
+      if (!sharedClockOn() || typeof v !== 'number' || !(v >= 0 && v < 2 ** 31) || !(v > ownMinutes())) return;
+      setSyntheticTimeIncrease(true);
+      setOwnMinutes(v);
     },
     // the world's clock is the realm's: a minute told is the lowest the page's saves stamp, and the sky stays
     worldMinutes: (_entity, v) => floorWorldMinutesToSave(v),
@@ -208,6 +213,11 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     },
     seaFights: (entity, v) => {
       entity.seaFights = seaFightsCopy(v);
+    },
+    // the imprints held (loot/lootImprint.js), a fresh record. Null is a home whose record has no count yet: the page
+    // keeps the one its load counted from the codex, since an empty record sent back would be taken as the count
+    imprintCharges: (entity, v) => {
+      if (v != null) entity.imprintCharges = imprintChargesRead(v);
     },
   })
 );

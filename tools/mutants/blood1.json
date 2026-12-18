@@ -2194,8 +2194,8 @@
   {
     "name": "AUDIT4-the-atlas-is-built-at-boot",
     "file": "src/combat/blood/bloodMarks.js",
-    "old": "  let _atlas = null;\n  const atlas = () => (_atlas ??= bloodAtlas());",
-    "new": "  let _atlas = bloodAtlas();\n  const atlas = () => _atlas;",
+    "old": "  let _atlas = null;\n  const atlas = () => (_atlas ??= madeBloodAtlas());",
+    "new": "  let _atlas = madeBloodAtlas();\n  const atlas = () => _atlas;",
     "tests": [
       "test/combat/blood1_decals.test.js"
     ]
@@ -2419,7 +2419,7 @@
   {
     "name": "BLOOD2e-the-hud-forgets-the-lens",
     "file": "src/ui/hud/hud.js",
-    "old": "  if (blow && bloodScreenOn() && lastHealthLostPercent() >= SCREEN_SPATTER_MIN) playerBloodScreen.spatter(lastHealthLostPercent(), bloodAtlas());\n",
+    "old": "  if (blow && bloodScreenOn() && lastHealthLostPercent() >= SCREEN_SPATTER_MIN) playerBloodScreen.spatter(lastHealthLostPercent(), madeBloodAtlas());\n",
     "new": "",
     "tests": [
       "test/combat/blood1_decals.test.js"

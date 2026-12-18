@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { standService, T0, clockPicksLodes } from '../accountDb.mjs';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { mintWatchReceipt } from '../../src/net/watchReceipt.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { xpForRank, glintsMax, SCHOOL_HAULS_DAY } from '../../src/net/professionLaw.js';
@@ -34,11 +35,9 @@ async function zeroDice(fn) {
 
 test('AUDIT GATHER F2: a Motherlode is struck only once it has risen on the service\'s clock - thirty seconds before, an act\'s end claimed thirty seconds ahead is refused and takes no slot; risen, the same strike lands (mutants: the service\'s clock unread at the door; at the strike\'s insert)', async () => {
   clock(DAY0 * DAY + 60);
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
+  const lodeLand = new Map([[21, [{ x: 200, y: 80, climate: CLIMATES.Mountain }]]]);
+  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', ...judgeBound(fakeJudge(() => null, { lodeLand })) });
   const raw = s.env.DB._raw;
-  const M = CLIMATES.Mountain;
-  const wit = [await s.seated('Wita'), await s.seated('Witb'), await s.seated('Witc')];
-  for (let i = 0; i < 6; i++) for (const w of wit) raw.prepare('INSERT INTO world_witness (kind, key, account, report, region, at) VALUES (?, ?, ?, ?, ?, ?)').run('pixel', `${200 + i},80`, w.id, `${M},21`, 21, DAY0 * DAY - 3600);
   const ann = await s.seated('Ann');
   raw.prepare("INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, 'mining', ?, ?)").run(ann.id, ann.character, xpForRank(MOTHERLODE_RANK), _now);
   await clockPicksLodes(s);

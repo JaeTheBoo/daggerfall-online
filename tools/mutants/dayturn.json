@@ -54,33 +54,6 @@
     ]
   },
   {
-    "name": "DT-pixel-unturned",
-    "file": "src/net/profBook.js",
-    "old": "return p && p.day >= heldDay() ? p : null; },",
-    "new": "return p && p.day === dayOf(now()) ? p : null; },",
-    "tests": [
-      "test/net/dayturn.test.js"
-    ]
-  },
-  {
-    "name": "DT-pixel-same-day",
-    "file": "src/net/profBook.js",
-    "old": "return p && p.day >= heldDay() ? p : null; },",
-    "new": "return p && p.day === heldDay() ? p : null; },",
-    "tests": [
-      "test/net/dayturn.test.js"
-    ]
-  },
-  {
-    "name": "DT-ask-unturned",
-    "file": "src/net/profBook.js",
-    "old": "return !(p && p.day >= held) || p.stale === true; }",
-    "new": "return p?.day !== day || p.stale === true; }",
-    "tests": [
-      "test/net/dayturn.test.js"
-    ]
-  },
-  {
     "name": "DT-dungeon-unturned",
     "file": "src/net/profBook.js",
     "old": "return d && d.day >= heldDay() ? d : null; },",
