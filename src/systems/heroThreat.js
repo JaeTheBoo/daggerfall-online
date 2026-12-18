@@ -52,6 +52,7 @@ export const HERO_THREAT = Object.freeze({
   renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.005, accuracy: 0 }),
 });
 
+/** @typedef {{ damage: number, health: number, accuracy: number, level: number, renown: number }} HeroThreat */
 /** How many of a track's levels pay: `v` past `from`, never past `to` (a whole number; 0 for anything not a number). */
 const stepsOf = (v, { from, to }) =>
   Number.isFinite(v) ? Math.max(0, Math.min(to, Math.trunc(/** @type {number} */ (v))) - from) : 0;
@@ -74,8 +75,6 @@ export function heroThreat(level, renown = null) {
     renown: R,
   };
 }
-
-/** @typedef {{ damage: number, health: number, accuracy: number, level: number, renown: number }} HeroThreat */
 
 /**
  * The spawn door's reader: the threat a foe built now stands at against `player` - its level as the world is built

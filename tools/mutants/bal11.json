@@ -354,8 +354,8 @@
   {
     "name": "HERO-ACCURACY-never-worn",
     "file": "src/characters/enemy/enemyEntity.js",
-    "old": "  if (scaling.heroAccuracy > 0) entity.heroAccuracy = scaling.heroAccuracy;\n",
-    "new": "",
+    "old": "  if (scaling.heroAccuracy > 0) entity.heroAccuracy = scaling.heroAccuracy;",
+    "new": "  if (scaling.heroAccuracy > Infinity) entity.heroAccuracy = scaling.heroAccuracy;",
     "tests": [
       "test/combat/heroAccuracy.test.js"
     ]
