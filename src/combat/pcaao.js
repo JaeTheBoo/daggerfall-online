@@ -126,6 +126,7 @@ import {
   noteBlowStep,
 } from './formulas.js';
 import { meanerMonstersOn } from './pcaaoMeanerMonsters.js';
+import { heroAccuracyToHit } from './heroAccuracy.js';
 import {
   RR_VENDOR,
   rrAdjustWeaponHitChanceMod,
@@ -465,7 +466,8 @@ export function pcaaoSuccessfulHit(attacker, target, chanceToHitMod, struckBodyP
     enchantChanceToHitMod(attacker) +
     pcaaoStatDiffsToHit(attacker, target) +
     pcaaoSkillsToHit(attacker, target, rolls, modules, notes) +
-    pcaaoAdjustmentsToHit(target);
+    pcaaoAdjustmentsToHit(target) +
+    heroAccuracyToHit(attacker, target); // not the mod's: a foe built against a high-level player hits it more often
   return dice100(Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, chance)), rolls());
 }
 

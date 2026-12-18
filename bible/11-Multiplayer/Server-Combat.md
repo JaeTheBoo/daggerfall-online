@@ -509,7 +509,8 @@ At the damage frame, `RoomFoes.blow` judges the blow against the seat the foe hu
 - **The roll.** `calculateAttackDamage` from the foe's entity on the seat's sheet (The seat's sheet), with the
   weapon `chooseEnemyWeapon` picks. A seat with no sheet yet is rolled on the stock one. The foe's own
   `damageScale` is held out of the roll (`rollAtSeat`, `game-server/src/seatRolls.js`), since the struck client
-  puts its copy's on once (How the client shows it).
+  puts its copy's on once (How the client shows it). The hit is the server's, so the roll reads the struck seat's own
+  hero accuracy (`seatThreatOf`) where the foe answers the hero (`answersSeatHero`).
 - **The weight.** `partyFoeHits` by the players fighting the foe. The fighters are the seats that landed a blow on
   the foe in the last `PARTY_FIGHT_WINDOW_MS`.
 
@@ -2157,6 +2158,11 @@ blows is not: the server rolls a foe's blow at a seat with the foe's scale held 
 and the struck page multiplies the roll by its own copy's scale (`gsFoesHost.js` `servedRoll`). So each player is
 struck by its own level and Renown, in a cell as in a dungeon.
 
+**Whose accuracy a blow takes.** Whether a blow lands is the server's roll, so the roll reads the struck seat's own
+hero accuracy (`Balance-Arc.md`), not the accuracy of the seat the room was built for. A foe answers the hero where
+each page's copy of it reads its own: a layout foe and a rest's encounter, unless its record names its level, and a
+led foe that its asker's dungeon or wilds terms scale (`answersSeatHero`, `seatChallenge.js`). An ally never does.
+
 **A foe promoted after its ask.** A raid crowns its leader, a bout tags its fighter and a quest may take a foe once
 it stands, after the ask has gone. Each report compares a held foe's kind and marks with its ask's. One that
 changed is let go (`gone`), and asked for again where its kind is still one the server holds.
@@ -2874,6 +2880,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A seat's back | None in DFU: our ring lets a waiting foe in when its target turns its back | Kept, from the yaw of the seat's last batch. |
 | A blow on a wind-up | None in DFU: our poise breaks a wind-up, and the first blow on an overreached foe staggers it | **Departure.** A seat's blow on the server's foe fills no poise and staggers nothing (Open). |
 | A foe's scale | None: our elite, champion, place and hero scales set a foe's `damageScale` | **Departure.** The server's foe wears its marks' scale, and its roll at a seat holds it out (`rollAtSeat`). The client puts its own copy's `damageScale` on the served number once, so the scaling is the client copy's. A foe's spell on another foe takes the server's scale. |
+| A foe's accuracy | None: our hero's accuracy raises a foe's hit chance at a high-level player | **Departure.** The server rolls the blow at the struck seat's own accuracy (`rollAtSeat`, `answersSeatHero`). |
 | A foe's riders | `EnemyAttack.cs` `OnMonsterHit` per hit, `FormulaHelper.InflictPoison` | **Departure.** The server says which hits set off a rider and which poison its blade dosed. The client rolls each rider's own chances. |
 | A blow under a window | `GameManager.PauseGame`: an open window stops the world | **Departure.** The server's world does not pause, so a foe's blow lands while this player has a window open. |
 | Melee tokens | None in DFU: our brain keeps `TACT.MELEE_TOKENS` on a board for each player a host's foes hunt | Kept for each seat: a foe takes its token on the board of the seat it hunts (`withTacticsScope`). |
@@ -3024,7 +3031,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   (`realRoundsOf`, `isRealRound`, `gained`) and the lodge they allow, a foe's loose, the rolls both ways and each
   character's shot clocks.
 - `game-server/src/seatRolls.js` - `asSeat` and `rollAsSeat`, a seat's swing, shaft and spell rolled with its
-  paths, in that seat's own memory of them; `rollAtSeat`, a foe's blow at a seat with its scale held out.
+  paths, in that seat's own memory of them; `rollAtSeat`, a foe's blow at a seat with its scale held out and the
+  seat's own hero accuracy put in.
+- `game-server/src/seatChallenge.js` - `seatThreatOf`, a seat's hero threat, and `answersSeatHero`, whether a served
+  foe is rolled at each seat's own accuracy.
 - `src/systems/martialPowers.js` - `asMartialSeat` and `martialSeatMemory`, a seat's memory of its martial path.
 - `src/combat/arrowFlight.js` - `playerArrowDamage` and `lodgeShaft`, the shaft formula and the lodge the client
   and the server share.

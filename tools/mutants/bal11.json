@@ -2,8 +2,8 @@
   {
     "name": "BAL11-a-level-hits-8-percent",
     "file": "src/systems/heroThreat.js",
-    "old": "  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.04 }),",
-    "new": "  level: Object.freeze({ from: 10, to: 30, damage: 1.08, health: 1.04 }),",
+    "old": "  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.04, accuracy: 2 }),",
+    "new": "  level: Object.freeze({ from: 10, to: 30, damage: 1.08, health: 1.04, accuracy: 2 }),",
     "tests": [
       "test/systems/bal11_hero.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "BAL11-a-level-stands-3-percent",
     "file": "src/systems/heroThreat.js",
-    "old": "  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.04 }),",
-    "new": "  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.03 }),",
+    "old": "  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.04, accuracy: 2 }),",
+    "new": "  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.03, accuracy: 2 }),",
     "tests": [
       "test/systems/bal11_hero.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "BAL11-the-threat-from-level-9",
     "file": "src/systems/heroThreat.js",
-    "old": "  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.04 }),",
-    "new": "  level: Object.freeze({ from: 9, to: 30, damage: 1.07, health: 1.04 }),",
+    "old": "  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.04, accuracy: 2 }),",
+    "new": "  level: Object.freeze({ from: 9, to: 30, damage: 1.07, health: 1.04, accuracy: 2 }),",
     "tests": [
       "test/systems/bal11_hero.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "BAL11-the-top-at-level-31",
     "file": "src/systems/heroThreat.js",
-    "old": "  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.04 }),",
-    "new": "  level: Object.freeze({ from: 10, to: 31, damage: 1.07, health: 1.04 }),",
+    "old": "  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.04, accuracy: 2 }),",
+    "new": "  level: Object.freeze({ from: 10, to: 31, damage: 1.07, health: 1.04, accuracy: 2 }),",
     "tests": [
       "test/systems/bal11_hero.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "BAL11-a-renown-hits-2-percent",
     "file": "src/systems/heroThreat.js",
-    "old": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.005 }),",
-    "new": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.02, health: 1.005 }),",
+    "old": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.005, accuracy: 0 }),",
+    "new": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.02, health: 1.005, accuracy: 0 }),",
     "tests": [
       "test/systems/bal11_hero.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "BAL11-a-renown-stands-1-percent",
     "file": "src/systems/heroThreat.js",
-    "old": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.005 }),",
-    "new": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.01 }),",
+    "old": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.005, accuracy: 0 }),",
+    "new": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.01, accuracy: 0 }),",
     "tests": [
       "test/systems/bal11_hero.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "BAL11-the-threat-from-renown-14",
     "file": "src/systems/heroThreat.js",
-    "old": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.005 }),",
-    "new": "  renown: Object.freeze({ from: 14, to: 50, damage: 1.01, health: 1.005 }),",
+    "old": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.005, accuracy: 0 }),",
+    "new": "  renown: Object.freeze({ from: 14, to: 50, damage: 1.01, health: 1.005, accuracy: 0 }),",
     "tests": [
       "test/systems/bal11_hero.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "BAL11-the-top-at-renown-49",
     "file": "src/systems/heroThreat.js",
-    "old": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.005 }),",
-    "new": "  renown: Object.freeze({ from: 15, to: 49, damage: 1.01, health: 1.005 }),",
+    "old": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.005, accuracy: 0 }),",
+    "new": "  renown: Object.freeze({ from: 15, to: 49, damage: 1.01, health: 1.005, accuracy: 0 }),",
     "tests": [
       "test/systems/bal11_hero.test.js"
     ]
@@ -164,7 +164,7 @@
   {
     "name": "BAL11-the-hero-alone-is-none",
     "file": "src/systems/skillSoftcap.js",
-    "old": "  if (!(vet > 0 || over > 0 || hd > 1 || hh > 1)) return null;",
+    "old": "  if (!(vet > 0 || over > 0 || hd > 1 || hh > 1 || heroAccuracy > 0)) return null;",
     "new": "  if (!(vet > 0 || over > 0)) return null;",
     "tests": [
       "test/systems/bal11_hero.test.js",
@@ -310,6 +310,81 @@
     "new": "      } else if (puppet && !allied) {",
     "tests": [
       "test/systems/bal11_hero.test.js"
+    ]
+  },
+  {
+    "name": "HERO-ACCURACY-a-level-adds-3",
+    "file": "src/systems/heroThreat.js",
+    "old": "  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.04, accuracy: 2 }),",
+    "new": "  level: Object.freeze({ from: 10, to: 30, damage: 1.07, health: 1.04, accuracy: 3 }),",
+    "tests": [
+      "test/systems/bal11_hero.test.js",
+      "test/combat/heroAccuracy.test.js"
+    ]
+  },
+  {
+    "name": "HERO-ACCURACY-renown-adds-1",
+    "file": "src/systems/heroThreat.js",
+    "old": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.005, accuracy: 0 }),",
+    "new": "  renown: Object.freeze({ from: 15, to: 50, damage: 1.01, health: 1.005, accuracy: 1 }),",
+    "tests": [
+      "test/systems/bal11_hero.test.js",
+      "test/combat/heroAccuracy.test.js"
+    ]
+  },
+  {
+    "name": "HERO-ACCURACY-one-step-pays-all",
+    "file": "src/systems/heroThreat.js",
+    "old": "    accuracy: HERO_THREAT.level.accuracy * L + HERO_THREAT.renown.accuracy * R,",
+    "new": "    accuracy: HERO_THREAT.level.accuracy + HERO_THREAT.renown.accuracy * R,",
+    "tests": [
+      "test/systems/bal11_hero.test.js",
+      "test/combat/heroAccuracy.test.js"
+    ]
+  },
+  {
+    "name": "HERO-ACCURACY-never-handed-on",
+    "file": "src/systems/skillSoftcap.js",
+    "old": "    heroAccuracy,\n    challengeLevels:",
+    "new": "    challengeLevels:",
+    "tests": [
+      "test/combat/heroAccuracy.test.js"
+    ]
+  },
+  {
+    "name": "HERO-ACCURACY-never-worn",
+    "file": "src/characters/enemy/enemyEntity.js",
+    "old": "  if (scaling.heroAccuracy > 0) entity.heroAccuracy = scaling.heroAccuracy;\n",
+    "new": "",
+    "tests": [
+      "test/combat/heroAccuracy.test.js"
+    ]
+  },
+  {
+    "name": "HERO-ACCURACY-every-blow-gains",
+    "file": "src/combat/heroAccuracy.js",
+    "old": "  if (!attacker || attacker.isPlayer || !target?.isPlayer) return 0;",
+    "new": "  if (!attacker || !target) return 0;",
+    "tests": [
+      "test/combat/heroAccuracy.test.js"
+    ]
+  },
+  {
+    "name": "HERO-ACCURACY-the-stock-core-forgets",
+    "file": "src/combat/formulas.js",
+    "old": "  chance += heroAccuracyToHit(attacker, target);",
+    "new": "  chance += 0;",
+    "tests": [
+      "test/combat/heroAccuracy.test.js"
+    ]
+  },
+  {
+    "name": "HERO-ACCURACY-the-overhaul-forgets",
+    "file": "src/combat/pcaao.js",
+    "old": "    pcaaoAdjustmentsToHit(target) +\n    heroAccuracyToHit(attacker, target);",
+    "new": "    pcaaoAdjustmentsToHit(target);",
+    "tests": [
+      "test/combat/heroAccuracy.test.js"
     ]
   }
 ]

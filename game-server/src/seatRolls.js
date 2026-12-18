@@ -6,6 +6,7 @@
 import { asMartialSeat, martialSeatMemory, martialStrike } from '../../src/systems/martialPowers.js';
 import { asArcaneSeat, arcaneSeatMemory } from '../../src/systems/arcanePowers.js';
 import { registerAttackResolutionListener } from '../../src/combat/formulas.js';
+import { seatThreatOf } from './seatChallenge.js';
 
 /** Each sheet's memory of its paths, for as long as the sheet is the seat's. */
 const memories = new WeakMap();
@@ -72,18 +73,30 @@ export function rollWords(noted, landed) {
   return { ...(noted.critical ? { cr: 1 } : {}), ...(noted.backstab ? { bs: 1 } : {}) };
 }
 
+/** Sets `key` on `entity` back to `value`, or takes it off where it was never set. */
+function putBack(entity, key, value) {
+  if (value === undefined) delete entity[key];
+  else entity[key] = value;
+}
+
 /**
- * `roll()`, a foe's blow at a seat, with the foe's own scale held out. The struck client scales the blow by its copy
+ * `roll()`, a foe's blow at `seat`, with the foe's own scale held out. The struck client scales the blow by its copy
  * of the foe (gsFoesHost.js servedRoll), which wears the foe's marks and holds its own player's scales of it, so the
- * scale is applied there, once. Answers the roll.
+ * scale is applied there, once. Whether the blow lands is the server's, so the roll reads the struck seat's own hero
+ * accuracy where the foe answers it (seatChallenge.js answersSeatHero), not the accuracy of the seat it was built for.
+ * Answers the roll.
+ * @param {any} entity @param {any} seat @param {() => number} roll
  */
-export function rollAtSeat(entity, roll) {
-  const scale = entity.damageScale;
-  if (scale === undefined || scale === 1) return roll();
+export function rollAtSeat(entity, seat, roll) {
+  const [scale, accuracy] = [entity.damageScale, entity.heroAccuracy];
+  const seatAccuracy = entity.answersHero ? seatThreatOf(seat).accuracy : 0;
+  if ((scale === undefined || scale === 1) && (accuracy ?? 0) === seatAccuracy) return roll();
   entity.damageScale = 1;
+  entity.heroAccuracy = seatAccuracy;
   try {
     return roll();
   } finally {
-    entity.damageScale = scale;
+    putBack(entity, 'damageScale', scale);
+    putBack(entity, 'heroAccuracy', accuracy);
   }
 }

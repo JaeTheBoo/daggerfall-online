@@ -29,6 +29,11 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   10, to 30, a foe's blows land x1.07 and its health x1.04; each Renown past 15, to 50, x1.01 and x1.005, compounding.
   It answers three quarters of the hero's measured growth, mostly in the blow. It stands while the loot ladder does; a
   mentor's Renown is not read; a puppet takes the blows only.
+- **The hero's accuracy** (`HERO_THREAT.level.accuracy`; `heroAccuracyToHit`, `src/combat/heroAccuracy.js`). Each
+  of those levels also adds 2 to a foe's hit chance on a blow at the player, summed, so +40 at level 30, before the
+  3..97 clamp. Renown adds none. Dodging past 100 and evasion gear grow with the hero, and a blow that misses carries
+  no damage. Both combat cores add it. A foe's blow at a foe or an ally, and a player's blow, gain none. The game
+  server rolls a served foe's blow at the struck seat's own accuracy (`Server-Combat.md`).
 - **A strong foe teaches a high skill** (`foeMarkStrength`, `src/systems/foeStrength.js`). Past 100, a combat skill counts
   a use only against a foe near it: 5 times the foe's challenge level, plus 30 (`challengeTier`,
   `src/systems/skillSoftcap.js`). That level is multiplied by the foe's strength, the square root of its health
@@ -67,7 +72,7 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
 ## Daggerfall Unity
 
 Departures from DFU and the vendored overhaul: the shared to-hit and crit rule, the condition bands' gate, the place
-and hero scaling, a foe's strength in what it teaches, offline elites, the curse changes, the gauntlet claws, the vampire's hood, the bows' damage and the
+and hero scaling, the hero's accuracy, a foe's strength in what it teaches, offline elites, the curse changes, the gauntlet claws, the vampire's hood, the bows' damage and the
 shaft's speed. DFU's foes never scale past their row.
 
 ## Code and tests
@@ -75,10 +80,12 @@ shaft's speed. DFU's foes never scale past their row.
 - `src/combat/pcaao.js` - the overhaul's hit, crit and condition laws
 - `src/systems/skillSoftcap.js` - place threat and Master Skills layers
 - `src/systems/heroThreat.js`, `src/systems/eliteFoes.js` - hero threat, elites
+- `src/combat/heroAccuracy.js` - the hit chance a foe's blow at the player gains from the hero's threat
 - `src/systems/foeStrength.js` - a foe's strength, which the level it teaches at is multiplied by
 - `src/systems/loot/lootPowers.js`, `src/systems/playerDoor.js` - loot caps, paid-back blows
 - `src/systems/lycanthropy.js`, `src/systems/vampirism.js`, `src/combat/clawMetal.js` - the curses
 - `test/systems/bal_arc.test.js` - the first four laws by execution
 - `test/systems/bal5_blowback.test.js`, `bal6_curses.test.js`, `bal7_loot.test.js`, `bal9_destruction.test.js`,
   `bal11_hero.test.js` - the later laws
+- `test/combat/heroAccuracy.test.js` - the hero's accuracy: its table, its writer and both cores
 - `test/systems/foestrength.test.js` - a foe's strength: its marks, the player's layer left out, a puppet's

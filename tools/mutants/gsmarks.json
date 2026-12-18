@@ -47,8 +47,8 @@
   {
     "name": "GSMARKS-the-swing-scaled-twice",
     "file": "game-server/src/foes.js",
-    "old": "const rolled = rollAtSeat(f.entity, () =>",
-    "new": "const rolled = ((_e, roll) => roll())(f.entity, () =>",
+    "old": "const rolled = rollAtSeat(f.entity, seat, () =>",
+    "new": "const rolled = ((_e, _s, roll) => roll())(f.entity, seat, () =>",
     "tests": [
       "test/server/gameserver_marks.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "GSMARKS-the-shaft-scaled-twice",
     "file": "game-server/src/shots.js",
-    "old": "const rolled = rollAtSeat(foe.entity, () =>",
-    "new": "const rolled = ((_e, roll) => roll())(foe.entity, () =>",
+    "old": "const rolled = rollAtSeat(foe.entity, seat, () =>",
+    "new": "const rolled = ((_e, _s, roll) => roll())(foe.entity, seat, () =>",
     "tests": [
       "test/server/gameserver_marks.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "GSMARKS-the-scale-never-held",
     "file": "game-server/src/seatRolls.js",
-    "old": "  entity.damageScale = 1;\n  try {",
-    "new": "  try {",
+    "old": "  entity.damageScale = 1;\n  entity.heroAccuracy = seatAccuracy;\n  try {",
+    "new": "  entity.heroAccuracy = seatAccuracy;\n  try {",
     "tests": [
       "test/server/gameserver_marks.test.js"
     ]
@@ -74,7 +74,7 @@
   {
     "name": "GSMARKS-the-scale-never-put-back",
     "file": "game-server/src/seatRolls.js",
-    "old": "    entity.damageScale = scale;\n",
+    "old": "    putBack(entity, 'damageScale', scale);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_marks.test.js"
@@ -250,6 +250,42 @@
     "new": "gender === 'female' || gender === 'male' ? gender : undefined }, true, { at: i });",
     "tests": [
       "test/scenes/gsfoemarks_race.test.js"
+    ]
+  },
+  {
+    "name": "HERO-ACCURACY-the-builder-seat-rolls",
+    "file": "game-server/src/seatRolls.js",
+    "old": "  entity.heroAccuracy = seatAccuracy;\n  try {",
+    "new": "  try {",
+    "tests": [
+      "test/server/gameserver_heroaccuracy.test.js"
+    ]
+  },
+  {
+    "name": "HERO-ACCURACY-never-put-back",
+    "file": "game-server/src/seatRolls.js",
+    "old": "    putBack(entity, 'heroAccuracy', accuracy);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heroaccuracy.test.js"
+    ]
+  },
+  {
+    "name": "HERO-ACCURACY-an-ally-answers",
+    "file": "game-server/src/seatChallenge.js",
+    "old": "  if (!record || record.ally || record.allied) return false;",
+    "new": "  if (!record) return false;",
+    "tests": [
+      "test/server/gameserver_heroaccuracy.test.js"
+    ]
+  },
+  {
+    "name": "HERO-ACCURACY-the-mark-never-worn",
+    "file": "game-server/src/foes.js",
+    "old": "    if (answersSeatHero(e, asTold)) entity.answersHero = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
     ]
   }
 ]

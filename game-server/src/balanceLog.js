@@ -694,7 +694,7 @@ export function noteRoomStood(room, seat, foes, scale) {
     group.damageScale += Number.isFinite(entity.damageScale) ? entity.damageScale : 1;
   }
   const roster = [...groups.values()].sort((a, b) => b.count - a.count).map((group) => ({ ...group, health: rounded(group.health / group.count), damageScale: rounded(group.damageScale / group.count) }));
-  const hero = scale?.hero ? { damage: rounded(scale.hero.damage), health: rounded(scale.hero.health), level: scale.hero.level, renown: scale.hero.renown } : null;
+  const hero = scale?.hero ? { damage: rounded(scale.hero.damage), health: rounded(scale.hero.health), accuracy: scale.hero.accuracy ?? 0, level: scale.hero.level, renown: scale.hero.renown } : null;
   room.log?.(
     BALANCE_LINE +
       JSON.stringify({ kind: 'room', room: room.key, ...placeOf(room), level: room.playerLevel ?? null, for: seat ? whoOf(seat, seat.vitals?.max, false) : null, hero, standing: scale?.standing ?? null, foes: roster }),
