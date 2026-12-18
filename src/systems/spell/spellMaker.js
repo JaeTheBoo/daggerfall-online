@@ -40,6 +40,7 @@ import {
   STONE_COUNT_MIN,
   STONE_COUNT_MAX,
 } from './stoneEffect.js';
+import { spellMakerGroups, spellMakerSubgroups } from './spellEffects.js';
 
 /** AUDIT 26 F181 - THE ALLOWED TARGET AND ELEMENT SETS.
  *
@@ -215,6 +216,43 @@ export function cycleAllowed(index, dir, flags) {
 }
 
 export const MAX_EFFECTS_PER_SPELL = 3; // maxEffectsPerSpell (SpellMakerWindow:131)
+/** The most Stone's Throw effects one spell holds: one Stone's Throw sets its cast's whole volley. */
+export const STONE_THROWS_PER_SPELL_MAX = 1;
+
+/**
+ * Whether the Spell Maker lets `effect` join a spell that holds `effects`. Any other effect may repeat, as in DFU;
+ * Stone's Throw may not pass STONE_THROWS_PER_SPELL_MAX.
+ * @param {{ type?: number } | null | undefined} effect
+ * @param {ReadonlyArray<{ type?: number } | null | undefined>} effects
+ * @returns {boolean}
+ */
+export const effectJoins = (effect, effects) =>
+  !isStoneThrowEffect(effect) || effects.filter(isStoneThrowEffect).length < STONE_THROWS_PER_SPELL_MAX;
+
+/**
+ * Whether each of `effects` could have joined the ones before it (effectJoins): a spell the maker could have built.
+ * @param {ReadonlyArray<{ type?: number } | null | undefined>} effects
+ * @returns {boolean}
+ */
+export const effectsJoin = (effects) => effects.every((effect, index) => effectJoins(effect, effects.slice(0, index)));
+
+/**
+ * The effects of `group` the subgroup picker offers beside `effects`: those that may join them, in the catalogue's
+ * order.
+ * @param {string} group
+ * @param {ReadonlyArray<{ type?: number } | null | undefined>} effects
+ */
+export const subgroupsOfferedBeside = (group, effects) =>
+  spellMakerSubgroups(group).filter((effect) => effectJoins(effect, effects));
+
+/**
+ * The effect groups the Spell Maker's picker offers beside `effects`: each with an effect that may join them. A
+ * spell that holds a Stone's Throw is offered no other.
+ * @param {ReadonlyArray<{ type?: number } | null | undefined>} effects
+ * @returns {string[]}
+ */
+export const groupsOfferedBeside = (effects) =>
+  spellMakerGroups().filter((group) => subgroupsOfferedBeside(group, effects).length > 0);
 export const DEFAULT_SPELL_ICON = 1; // defaultSpellIcon (:132)
 export const SPELL_ICON_COUNT = 69; // SpellIconCollection.SpellIconCount
 export const MAX_SPELL_NAME = 31; // TextBox.MaxCharacters default

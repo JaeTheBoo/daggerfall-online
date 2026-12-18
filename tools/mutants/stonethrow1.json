@@ -1,0 +1,47 @@
+[
+  {
+    "name": "STONE1-a-second-stones-throw-joins",
+    "file": "src/systems/spell/spellMaker.js",
+    "old": "  !isStoneThrowEffect(effect) || effects.filter(isStoneThrowEffect).length < STONE_THROWS_PER_SPELL_MAX;",
+    "new": "  !isStoneThrowEffect(effect) || effects.filter(isStoneThrowEffect).length <= STONE_THROWS_PER_SPELL_MAX;",
+    "tests": [
+      "test/systems/stonethrow.test.js"
+    ]
+  },
+  {
+    "name": "STONE1-the-act-takes-two-stones-throws",
+    "file": "src/systems/spell/madeSpell.js",
+    "old": "  if (!effectsJoin(used)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/systems/stonethrow.test.js"
+    ]
+  },
+  {
+    "name": "STONE1-a-saved-spell-keeps-both-stones-throws",
+    "file": "src/systems/spell/madeSpell.js",
+    "old": "    if (!effectJoins(e, effects)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/systems/stonethrow.test.js"
+    ]
+  },
+  {
+    "name": "STONE1-the-window-lists-every-group",
+    "file": "src/ui/spell/spellMakerWindow.js",
+    "old": "  _addEffect() {\n    audio.playOneShot(SOUND.ButtonClick, 1);\n    if (this.firstFreeSlot() === -1) {\n      this._box(NO_MORE_THAN_3_EFFECTS_ID);\n      return;\n    }\n    this.tip = ''; // tipLabel.Text = string.Empty (:719)\n    const groups = groupsOfferedBeside(this.slots);",
+    "new": "  _addEffect() {\n    audio.playOneShot(SOUND.ButtonClick, 1);\n    if (this.firstFreeSlot() === -1) {\n      this._box(NO_MORE_THAN_3_EFFECTS_ID);\n      return;\n    }\n    this.tip = ''; // tipLabel.Text = string.Empty (:719)\n    const groups = groupsOfferedBeside([]);",
+    "tests": [
+      "test/systems/stonethrow.test.js"
+    ]
+  },
+  {
+    "name": "STONE1-the-sub-picker-offers-every-effect",
+    "file": "src/systems/spell/spellMaker.js",
+    "old": "  spellMakerSubgroups(group).filter((effect) => effectJoins(effect, effects));",
+    "new": "  spellMakerSubgroups(group);",
+    "tests": [
+      "test/systems/stonethrow.test.js"
+    ]
+  }
+]

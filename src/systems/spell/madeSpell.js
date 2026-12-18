@@ -12,6 +12,8 @@ import {
   flagOfIndex,
   isReadyMadeSpellIndex,
   emptyEffect,
+  effectJoins,
+  effectsJoin,
   MAX_EFFECTS_PER_SPELL,
   DEFAULT_SPELL_ICON,
   TARGET_FLAGS_ALL,
@@ -72,13 +74,15 @@ const allowedBy = (spell, targets, elements) =>
   (!targets || !!(targets & flagOfIndex(spell.rangeType))) && !!(elements & flagOfIndex(spell.element));
 
 /**
- * Whether the spell maker could have made `spell`: one to three effects it offers, each number a whole one from 0 to
- * its spinner's most, and a range and an element its effects allow (allowedBy).
+ * Whether the spell maker could have made `spell`: one to three effects it offers, each able to join the ones before it
+ * (effectJoins: one Stone's Throw at most), each number a whole one from 0 to its spinner's most, and a range and an
+ * element its effects allow (allowedBy).
  * @param {any} spell
  */
 export function madeByMaker(spell) {
   const used = Array.isArray(spell?.effects) ? spell.effects.filter((/** @type {any} */ e) => e && e.type >= 0) : [];
   if (!used.length || used.length > MAX_EFFECTS_PER_SPELL || !fiveWay(spell.rangeType) || !fiveWay(spell.element)) return false;
+  if (!effectsJoin(used)) return false;
   let targets = TARGET_FLAGS_ALL;
   let elements = ELEMENT_FLAGS_MAGIC_ONLY;
   for (const e of used) {
@@ -94,11 +98,11 @@ export function madeByMaker(spell) {
 }
 
 /**
- * `spell` held to the maker's limits, in the shape the maker gives a spell (spellMaker.js buildCustomSpell), or null
- * for one it could not make. Each number goes to the most its spinner allows (and no lower than 0), and its range and
- * element must be ones madeByMaker takes. Only its name (1 to SPELL_RENAME_MAX characters, else none), its icon (else
- * the maker's first), the no-icon mark and its own index come with it: an index not its own comes out null, for its
- * book to number (game-server/src/spellBook.js ownMadeIndices). An honest made spell comes out as it went in.
+ * `spell` held to the maker's limits in its shape (spellMaker.js buildCustomSpell), or null for one it could not make:
+ * each number within its spinner, a range and an element madeByMaker takes, and no effect that could not have joined
+ * those before it (effectJoins: a second Stone's Throw is left out). Only its name (1 to SPELL_RENAME_MAX characters,
+ * else none), icon (else the maker's first), no-icon mark and own index come with it; an index not its own comes out
+ * null, for its book to number (game-server/src/spellBook.js ownMadeIndices). An honest made spell comes out as is.
  * @param {any} spell a spell whose effects are a list of whole effects
  */
 export function madeSpellHeld(spell) {
@@ -110,6 +114,7 @@ export function madeSpellHeld(spell) {
   for (const e of used) {
     const key = madeEffectKey(e);
     if (!offered().has(key)) return null;
+    if (!effectJoins(e, effects)) continue;
     targets &= allowedTargetsOf(e.type & 0xff, e.subType & 0xff);
     elements |= allowedElementsOf(e.type & 0xff, e.subType & 0xff);
     /** @type {Record<string, number>} */

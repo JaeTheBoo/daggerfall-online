@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { effectByKey, spellMakerGroups, portEffectDescription } from '../../src/systems/spell/spellEffects.js';
-import { allowedTargetsOf, allowedElementsOf, updateAllowedButtons, blankEffectSettings, spinnerRange, buildCustomSpell, editedEffectCost, TARGET_FLAGS, ELEMENT_FLAGS } from '../../src/systems/spell/spellMaker.js';
+import { allowedTargetsOf, allowedElementsOf, updateAllowedButtons, blankEffectSettings, spinnerRange, buildCustomSpell, editedEffectCost, TARGET_FLAGS, ELEMENT_FLAGS, effectJoins, groupsOfferedBeside, STONE_THROWS_PER_SPELL_MAX, SPELLBOOK_TEMPLATE_INDEX } from '../../src/systems/spell/spellMaker.js';
 import { EFFECT_COST_TABLE, effectSchool, calculateCastCost } from '../../src/systems/spellcost.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { applySpell } from '../../src/systems/effects.js';
@@ -28,6 +28,7 @@ import { colliderOfPlace } from '../../game-server/src/places.js';
 import { createStoneThrowFx, loadStoneArt, STONE_ART_FOLDER, STONE_ART_FILES, STONE_TEXTURE, STONE_BURIED_SHARE } from '../../src/scenes/stoneThrowFx.js';
 import { readGltf, bakeGltf } from '../../src/poi/gltfImport.js';
 import { createPlayerMagic } from '../../src/scenes/hostMagic.js';
+import { SpellMakerWindow, SPELL_MAKER_RECTS } from '../../src/ui/spell/spellMakerWindow.js';
 
 /** A Stone's Throw effect of magnitude `size`, or another effect of the same settings. */
 const effectOf = (size, type = STONE_THROW_TYPE, subType = 255) => ({
@@ -139,6 +140,33 @@ test('a made spell carries its stones on the act, in its key and on the server, 
   assert.equal(madeSpellHeld(spell)?.effects[0][STONE_COUNT_FIELD], 5, 'the server keeps them');
   const withStones = (stones) => spellKey({ ...spell, effects: [{ ...spell.effects[0], [STONE_COUNT_FIELD]: stones }] });
   assert.notEqual(withStones(2), withStones(3), 'a cast names its stones');
+});
+
+test("a spell holds one Stone's Throw: the maker's list offers no second, the act refuses one, and a saved spell keeps its first", () => {
+  const stone = { type: STONE_THROW_TYPE, subType: 255 };
+  const damage = { type: 4, subType: 0 };
+  assert.equal(STONE_THROWS_PER_SPELL_MAX, 1);
+  assert.ok(groupsOfferedBeside([null, null, null]).includes("Stone's Throw"));
+  assert.ok(groupsOfferedBeside([damage, null, null]).includes("Stone's Throw"));
+  assert.deepEqual(groupsOfferedBeside([stone, null, null]), spellMakerGroups().filter((group) => group !== "Stone's Throw"), 'every other group stays');
+  assert.equal(effectJoins(damage, [damage, stone]), true, 'another effect may repeat, as in DFU');
+
+  const stoneSlot = (stones) => ({ type: 47, subType: 255, settings: { [STONE_COUNT_FIELD]: stones } });
+  const twice = buildCustomSpell({ slots: [stoneSlot(2), stoneSlot(7)], rangeType: 2, index: -11 });
+  assert.equal(madeByMaker(twice), false, 'the spellMake act refuses a second');
+  assert.equal(madeByMaker(buildCustomSpell({ slots: [stoneSlot(2), { type: 4, subType: 0 }], rangeType: 2, index: -12 })), true, 'beside another effect it stands');
+  assert.deepEqual(madeSpellHeld(twice)?.effects.filter(isStoneThrowEffect).map((effect) => effect[STONE_COUNT_FIELD]), [2], 'a saved spell keeps its first');
+
+  const maker = new SpellMakerWindow({ entity: { name: 'S', level: 1, stats: {}, skills: [50], maxMagicka: 40, goldPieces: 100000, items: [{ group: 'MiscItems', templateIndex: SPELLBOOK_TEMPLATE_INDEX }], spells: [] } });
+  const pressAddEffect = () => maker.click(SPELL_MAKER_RECTS.addEffect[0] + 1, SPELL_MAKER_RECTS.addEffect[1] + 1);
+  pressAddEffect();
+  maker.picker.selectedIndex = maker.picker.items.indexOf("Stone's Throw");
+  maker.picker.input('Enter');
+  assert.ok(isStoneThrowEffect(maker.slots[0]) && maker.editor, "the first Stone's Throw goes into its editor");
+  maker.editor = null;
+  pressAddEffect();
+  assert.equal(maker.picker.items.includes("Stone's Throw"), false, 'the window offers no second');
+  assert.ok(maker.picker.items.includes('Damage'));
 });
 
 test('a stone is as wide as its magnitude: a quarter metre at the least, a metre at 100, never past 1.2 m, in whole centimetres', () => {

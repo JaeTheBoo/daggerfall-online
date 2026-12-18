@@ -16,6 +16,12 @@ Stones group (`enhancedPorts.js`). Its one target is Single Target at Range (`TA
 `allowedTargetsOf`). Its element is Magic alone (`MAGIC_ONLY_KEYS`, `src/systems/effects.js`): a stone has no element
 to resist. No shop or guild sells it.
 
+**One a spell.** A spell holds one Stone's Throw at most, since one sets the cast's whole volley (`spellMaker.js`
+`effectJoins`). Once a spell has one, the Spell Maker's effect list leaves it out (`groupsOfferedBeside`), the filter
+Daggerfall Unity's own note at that list asks for (`DaggerfallSpellMakerWindow.cs`, AddEffectButton_OnMouseClick).
+The `spellMake` act refuses a spell with two (`madeSpell.js` `madeByMaker`), and a saved spell with two keeps the
+first (`madeSpellHeld`). Any other effect may still repeat, as in Daggerfall Unity.
+
 **The price.** One stone costs what Damage Health costs (`spellcost.js`, row `47,255`). Each stone carries the whole
 spell, so `calculateCastCost` multiplies the spell's gold and spell points by its stones. The effect editor's own
 label does the same (`editedEffectCost`). A made spell carries its stones on the `spellMake` act as a fourteenth

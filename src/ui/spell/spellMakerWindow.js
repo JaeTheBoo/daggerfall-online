@@ -87,12 +87,7 @@ import { preloadLargeFont, questJournalLargeFont } from '../quest/questJournal.j
 import { enterSpellNameLabel } from '../spellbookWindow.js';
 import { audio } from '../../systems/audio.js';
 import { SOUND } from '../../systems/soundClips.js';
-import {
-  SPELL_MAKER_EFFECTS,
-  spellMakerGroups,
-  spellMakerSubgroups,
-  spellMakerDescriptionId,
-} from '../../systems/spell/spellEffects.js';
+import { SPELL_MAKER_EFFECTS, spellMakerDescriptionId } from '../../systems/spell/spellEffects.js';
 import {
   MAX_EFFECTS_PER_SPELL,
   MAX_SPELL_NAME,
@@ -117,6 +112,8 @@ import {
   TARGET_FLAGS_ALL,
   ELEMENT_FLAGS_MAGIC_ONLY,
   SPELL_ICON_COUNT,
+  groupsOfferedBeside,
+  subgroupsOfferedBeside,
 } from '../../systems/spell/spellMaker.js';
 import { goldAmount } from '../../systems/court.js';
 import { firstHotkey, shortcutBinding, sequenceString, normalizeCode } from '../../systems/dialogShortcuts.js';
@@ -644,7 +641,8 @@ export class SpellMakerWindow {
   }
 
   // ---- the buttons ---------------------------------------------------
-  /** AddEffectButton_OnMouseClick (:703-733). */
+  /** AddEffectButton_OnMouseClick (:703-733), its list held to the effects that may join the spell's (one Stone's
+   *  Throw at most), as DFU's own TODO there asks (:729). */
   _addEffect() {
     audio.playOneShot(SOUND.ButtonClick, 1);
     if (this.firstFreeSlot() === -1) {
@@ -652,7 +650,7 @@ export class SpellMakerWindow {
       return;
     }
     this.tip = ''; // tipLabel.Text = string.Empty (:719)
-    const groups = spellMakerGroups();
+    const groups = groupsOfferedBeside(this.slots);
     this.picker = new ListPickerWindow({
       items: groups,
       selectedIndex: 0, // ListBox.SelectedIndex = 0 (:727)
@@ -665,7 +663,7 @@ export class SpellMakerWindow {
 
   /** AddEffectGroupListBox_OnUseSelectedItem (:934-969). */
   _pickGroup(group) {
-    const subs = spellMakerSubgroups(group);
+    const subs = subgroupsOfferedBeside(group, this.slots);
     if (subs.length === 1 && !subs[0].subgroup) {
       // "If this is a solo effect without any subgroups names defined
       // (e.g. "Regenerate") then go straight to effect editor" (:945)
@@ -692,7 +690,7 @@ export class SpellMakerWindow {
   /** The group picker reopened by the subgroup picker's Escape - the
    *  same window, without AddEffectButton's click sound. */
   _addEffectNoSound() {
-    const groups = spellMakerGroups();
+    const groups = groupsOfferedBeside(this.slots);
     this.picker = new ListPickerWindow({
       items: groups,
       selectedIndex: 0,
