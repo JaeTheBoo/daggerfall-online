@@ -10784,6 +10784,11 @@
   "tr": "ac1baed4f40a",
   "by": "claude-in-session"
  },
+ "credits.attributionSound.terms": {
+  "en": "25e437c32aa9",
+  "tr": "fc69353af418",
+  "by": "claude-in-session"
+ },
  "credits.author.andContributors": {
   "en": "5aeb443464d2",
   "tr": "92818face839",
@@ -11197,6 +11202,26 @@
  "credits.silkscreen.what": {
   "en": "394d2d009d49",
   "tr": "e687b80756bd",
+  "by": "claude-in-session"
+ },
+ "credits.stoneImpact.title": {
+  "en": "4778aa017f15",
+  "tr": "5460b12e3ff0",
+  "by": "claude-in-session"
+ },
+ "credits.stoneImpact.what": {
+  "en": "3d229b64fd1f",
+  "tr": "d0e0ee0a8447",
+  "by": "claude-in-session"
+ },
+ "credits.stoneWhoosh.title": {
+  "en": "e910958809da",
+  "tr": "635501e5e809",
+  "by": "claude-in-session"
+ },
+ "credits.stoneWhoosh.what": {
+  "en": "0df06a2e227e",
+  "tr": "76e746249cc1",
   "by": "claude-in-session"
  },
  "credits.travelOptions.terms": {

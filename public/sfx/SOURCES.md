@@ -1,6 +1,6 @@
 # public/sfx — where these came from
 
-The gun lab’s shooting and reloading sounds. Every file here is
+The gun lab’s shooting and reloading sounds. Each of them is
 **CC0** (public domain) from [Freesound](https://freesound.org), found with
 `tools/freesoundPick.mjs` and baked to Daggerfall’s own format —
 11025 Hz unsigned 8-bit mono, DAGGER.SND’s parameters
@@ -56,11 +56,14 @@ time and ship no file (`src/systems/soundscape/soundBeds.js`); a town's murmur a
 of the player's own DAGGER.SND people.
 
 The `stone-*.wav` files are Stone's Throw's: the stone torn out of the ground, its throw, its crack where it lands and
-the debris settling after. RECORDED, each **CC0** (public domain) from [Freesound](https://freesound.org) - a brick
-wrenched through rubble, a bamboo stick swung, a stone breaking on the ground and small boulders tumbling down a slope,
-each taken with a microphone and none synthesised - fetched from each sound page's own preview and baked by
-`tools/stoneSfxInstall.mjs`. Re-run it to rebuild them from the same sources; it checks each preview's SHA-256 before
-it bakes, so a rebuild makes the same files or stops.
+the debris settling after, all from [Freesound](https://freesound.org). The rise and the crack are two events of one
+take by Artninja, rock hits the author recorded at home, pitched lower and distorted. The throw is newagesoup's
+slowed-down whoosh. Both takes are **CC BY 4.0** ([license](https://creativecommons.org/licenses/by/4.0/)), so the
+game's About screen credits each author by name (`src/ui/credits.js`). The crumble is **CC0** (public domain), small
+boulders tumbling down a slope. What the game changed: each is cut to one event, eased in and out, mixed to mono,
+filtered and baked to 11025 Hz unsigned 8-bit. `tools/stoneSfxInstall.mjs` fetches each sound page's own preview and
+bakes it. Re-run it to rebuild them from the same sources; it checks each preview's SHA-256 before it bakes, so a
+rebuild makes the same files or stops.
 
 The `spell-heal.wav` file is the heal spell's landing (IMPACTFX, HEAL-FILE): the project owner's chosen heal sound
 (`02_Heal_02.wav`), softened for the game - its top tilted down 4.5 dB from 4.5 kHz and rolled off over 9 kHz, a soft
@@ -194,8 +197,8 @@ over 5 kHz, which DAGGER.SND's format cannot hold. **Source and license: to be f
 | `wild-frog-4.wav` | wild: a frog | [croak_04.mp3](https://opengameart.org/content/frog-croaks) | EZduzziteh | CC0 | a deeper one |
 | `town-anvil-1.wav` | town: a smithy | [blacksmithhammer.wav](https://opengameart.org/content/blacksmiths-hammer) | VishwaJai | CC0 | one hammer blow on an anvil, ringing - a smithy at work |
 | `town-anvil-2.wav` | town: a smithy | [forger_0.ogg](https://opengameart.org/content/hammer-on-anvil) | themightyglider | CC0 | a run of blows on an anvil, a smith's rhythm |
-| `stone-rise.wav` | Stone's Throw: the stone torn out of the ground | [Rubble Trouble](https://freesound.org/people/magnuswaker/sounds/758580/) | magnuswaker | CC0 | a brick wrenched through rubble by a boot, recorded outdoors: stone grinding loose with its weight in it, and grit after |
-| `stone-throw.wav` | Stone's Throw: the stone thrown | [Whoosh - Long Bamboo stick - OS ST 13](https://freesound.org/people/Sadiquecat/sounds/855844/) | Sadiquecat | CC0 | one swing of a long bamboo stick: a single low whoosh, dark enough (460 Hz) to keep its body through the bake |
-| `stone-crack.wav` | Stone's Throw: the stone breaking where it lands | [stone falls and breaks low pitch.aiff](https://freesound.org/people/SoundCollectah/sounds/109360/) | SoundCollectah | CC0 | a stone landing and breaking into pieces: a 5 ms crack with weight under it, and the pieces after |
+| `stone-rise.wav` | Stone's Throw: the stone torn out of the ground | [artninja__custom_rock_impact_sound_pt4_03122026](https://freesound.org/people/Artninja/sounds/847898/) | Artninja | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | the take's first event from 0.97 s, cut on its first crunch so the cast is heard at once: rock breaking loose, a heavier blow as it comes free, and grit after |
+| `stone-throw.wav` | Stone's Throw: the stone thrown | [long wispy woosh1.wav](https://freesound.org/people/newagesoup/sounds/377830/) | newagesoup | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | a long, slowed-down whoosh made for motion design, whole: light and airy, it swells for a quarter second and fades |
+| `stone-crack.wav` | Stone's Throw: the stone breaking where it lands | [artninja__custom_rock_impact_sound_pt4_03122026](https://freesound.org/people/Artninja/sounds/847898/) | Artninja | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | the take's second event from 3.35 s: a rock hit at full force from its first 20 ms, and the pieces after |
 | `stone-crumble.wav` | Stone's Throw: the debris settling | [RockFall1b.wav](https://freesound.org/people/AlanCat/sounds/381645/) | AlanCat | CC0 | small boulders tumbling down a slope, cut in after the first blow: rubble rolling and settling away |
 | `spell-heal.wav` | heal impact | `02_Heal_02.wav`, supplied by the project owner (2026-10-05) | TO FILL IN | TO FILL IN | the heal the player picked as perfect, softened and smoothed; kept at 22050 Hz 16-bit so its shimmer survives |

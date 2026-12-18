@@ -290,6 +290,30 @@ test("the stone is Poly Haven's Moon Rock 02 as shipped, centred, a unit wide, i
   assert.deepEqual([art.colours.width, art.colours.height], [2, 2]);
 });
 
+/** Where a baked file's header holds its channels, its rate and its bits (tools/sndify.mjs writeWav8). */
+const WAV_CHANNELS_AT = 22;
+const WAV_RATE_AT = 24;
+const WAV_BITS_AT = 34;
+
+test("each stone sound is a Freesound take baked to DAGGER.SND's format, and one under CC BY is credited on the About screen", async () => {
+  const { STONE_SOUND_PICKS } = await import('../../tools/stoneSfxInstall.mjs');
+  const { CREDITS } = await import('../../src/ui/credits.js');
+  assert.deepEqual(STONE_SOUND_PICKS.map((pick) => pick.file), ['stone-rise.wav', 'stone-throw.wav', 'stone-crack.wav', 'stone-crumble.wav']);
+  const sources = readFileSync(new URL('../../public/sfx/SOURCES.md', import.meta.url), 'utf8');
+  for (const pick of STONE_SOUND_PICKS) {
+    assert.ok(['CC0', 'CC BY 4.0'].includes(pick.license), `${pick.file}: a license the game can carry`);
+    const sourceRow = sources.split('\n').find((line) => line.startsWith(`| \`${pick.file}\` |`));
+    assert.ok(sourceRow?.includes(pick.page) && sourceRow.includes(pick.author), `${pick.file}: its SOURCES.md row names its page and author`);
+    const wave = readFileSync(new URL(`../../public/sfx/${pick.file}`, import.meta.url));
+    assert.deepEqual([wave.readUInt16LE(WAV_CHANNELS_AT), wave.readUInt32LE(WAV_RATE_AT), wave.readUInt16LE(WAV_BITS_AT)], [1, 11025, 8], `${pick.file}: 11025 Hz 8-bit mono`);
+    if (pick.license === 'CC0') continue;
+    const credit = CREDITS.builtOn.find((row) => row.link === pick.page);
+    assert.ok(credit, `${pick.file}: the About screen does not credit ${pick.page}`);
+    assert.equal(credit.author, pick.author);
+    assert.match(credit.terms, /CC BY 4\.0/);
+  }
+});
+
 /** A stone engine on a renderer that records each mesh it draws: its place, and its scale (its matrix's first column). */
 function drawnStones() {
   const drawn = [];

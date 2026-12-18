@@ -54,7 +54,7 @@ const CHIP_SHRINK_S = 0.35;
 /** A frame's clock is cut to this, so a stalled frame does not throw the chips through the floor. */
 const STEP_MAX_S = 0.05;
 
-/** The sounds: recordings in public/sfx (each CC0, its source in public/sfx/SOURCES.md), under keys of their own. */
+/** The sounds, under keys of their own: each one's source and license are in public/sfx/SOURCES.md. */
 const STONE_SOUND_FILES = Object.freeze({
   'stone:rise': 'stone-rise.wav',
   'stone:throw': 'stone-throw.wav',

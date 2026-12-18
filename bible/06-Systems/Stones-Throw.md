@@ -44,13 +44,16 @@ body, wall or ground along the aim, or the point `STONE_AIM_MAX_M` along it (`st
 foes as the bodies and the game server names the room's live foes, so a volley meets at the foe aimed at. A stone's
 life counts from its throw.
 
-**The look and the sound** (`src/scenes/stoneThrowFx.js`). The stone is Poly Haven's Moon Rock 02 (CC0), shipped in
+**The look** (`src/scenes/stoneThrowFx.js`). The stone is Poly Haven's Moon Rock 02 (CC0), shipped in
 `public/art/stone-throw/` with its credit in `SOURCES.md`. The POI glTF importer reads it, and the game draws each
 stone at its own width with its colour map alone. It comes up from the ground under its risen point, at most 3 m
 below, so on a bridge it does not come from the river bed. Chips of rock fly where it comes up and where it breaks.
-It spins as it flies. Its sounds are recordings in `public/sfx`, each CC0 and credited in `public/sfx/SOURCES.md`:
-one rise for a volley, a throw for each stone, and a crack and a crumble where each breaks. They play when Enhanced
-Sounds is on.
+It spins as it flies.
+
+**The sound** (`src/scenes/stoneThrowFx.js`). The sounds are Freesound's, in `public/sfx`: one rise for a volley, a
+throw for each stone, and a crack and a crumble where each breaks. They play when Enhanced Sounds is on. The rise and
+the crack are two cuts of Artninja's rock hits and the throw is newagesoup's whoosh, all CC BY 4.0, so the About screen
+credits both authors (`src/ui/credits.js`). The crumble is CC0. `public/sfx/SOURCES.md` names each source and cut.
 
 **Online.** In a dungeon the game server flies the seat's volley, each stone with a `hold` on its flight
 (`11-Multiplayer/Server-Combat.md`, A spell in flight). In a cell and a building the page flies the stones. It tells

@@ -1,9 +1,9 @@
 // @ts-check
 // STONE'S THROW'S RECORDINGS, INSTALLED.
-// The spell tears a stone out of the ground, throws it, and the stone breaks where it lands. Its four sounds are
-// recordings people made with a microphone: each CC0 (public domain) on Freesound, fetched from its sound page's own
-// preview, decoded in Chromium (tools/sfxBake.mjs decodeAudio) and baked to DAGGER.SND's 11025 Hz unsigned 8-bit mono
-// by tools/sndify.mjs, as the soundscape's recordings are (tools/soundscapeSfxInstall.mjs).
+// The spell tears a stone out of the ground, throws it, and the stone breaks where it lands. Its four sounds come from
+// Freesound, each fetched from its sound page's own preview, decoded in Chromium (tools/sfxBake.mjs decodeAudio) and
+// baked to DAGGER.SND's 11025 Hz unsigned 8-bit mono by tools/sndify.mjs, as the soundscape's recordings are
+// (tools/soundscapeSfxInstall.mjs).
 //
 //     node tools/stoneSfxInstall.mjs     # fetches into scratch/stone-sounds/ (gitignored), writes public/sfx/
 import { createHash } from 'node:crypto';
@@ -13,11 +13,12 @@ import { bake, writeWav8 } from './sndify.mjs';
 import { decodeAudio, withDecoder, measure, measureLine } from './sfxBake.mjs';
 import { isMain } from './lib/isMain.mjs';
 
-// Why these: CC0 is the only license public/README.md lets ship out of public/ without an attribution trail, and the
-// bake keeps nothing above about 5 kHz, so each pick is a weighty take of one event. A pick's `startSeconds` and
-// `maxSeconds` cut that event out of its take, and its `edges` ease the cut in and out so neither end clicks. Each
-// preview's SHA-256 is held, so a rebuild bakes the same bytes or stops. public/sfx/SOURCES.md's table carries the
-// provenance, and test/tooling/doctrine.test.js a row for each file.
+// Why these: the owner chose the rise, the throw and the crack. Their takes are CC BY 4.0, which asks that a player be
+// told whose they are, so each is credited by name on the About screen (src/ui/credits.js); the crumble is CC0. A
+// pick's `startSeconds` and `maxSeconds` cut one event out of its take, so the rise and the crack are two events of one
+// take, and its `edges` ease the cut in and out so neither end clicks. Each preview's SHA-256 is held, so a rebuild
+// bakes the same bytes or stops. public/sfx/SOURCES.md's table carries the provenance, and
+// test/tooling/doctrine.test.js a row for each file.
 
 /** Where the fetched previews are kept: gitignored, so a rebuild fetches only what it lacks. */
 const DOWNLOAD_DIRECTORY = 'scratch/stone-sounds';
@@ -35,50 +36,50 @@ export const STONE_SOUND_PICKS = Object.freeze([
   Object.freeze({
     file: 'stone-rise.wav',
     slot: 'the stone torn out of the ground',
-    page: 'https://freesound.org/people/magnuswaker/sounds/758580/',
-    freesoundId: 758580,
-    title: 'Rubble Trouble',
-    author: 'magnuswaker',
-    license: 'CC0',
-    preview: 'https://cdn.freesound.org/previews/758/758580_11537497-hq.mp3',
-    previewSha256: 'a1f5d90330a29a0fe8da419c19e7ffaec34efbad013cf2ef745d93ca0df1a155',
-    startSeconds: 0,
-    maxSeconds: 0.9,
-    edges: Object.freeze([0.005, 0.2]),
+    page: 'https://freesound.org/people/Artninja/sounds/847898/',
+    freesoundId: 847898,
+    title: 'artninja__custom_rock_impact_sound_pt4_03122026',
+    author: 'Artninja',
+    license: 'CC BY 4.0',
+    preview: 'https://cdn.freesound.org/previews/847/847898_10996917-hq.mp3',
+    previewSha256: '4b5f84a22fce38790795bf6f80672438439bc6aa858d4ba28b151adec681f490',
+    startSeconds: 0.97,
+    maxSeconds: 1.2,
+    edges: Object.freeze([0.005, 0.35]),
     peak: 0.86,
-    why: 'a brick wrenched through rubble by a boot: stone grinding loose with its weight in it, and grit after',
+    why: "the take's first event, cut on its first crunch so the cast is heard at once: rock breaking loose, a heavier blow as it comes free, and grit after",
   }),
   Object.freeze({
     file: 'stone-throw.wav',
     slot: 'the stone thrown',
-    page: 'https://freesound.org/people/Sadiquecat/sounds/855844/',
-    freesoundId: 855844,
-    title: 'Whoosh - Long Bamboo stick - OS ST 13',
-    author: 'Sadiquecat',
-    license: 'CC0',
-    preview: 'https://cdn.freesound.org/previews/855/855844_5287430-hq.mp3',
-    previewSha256: '890c7c1324b991b7db4d4505f2addccb6c9e42783a6042f6c8f723e74953d95a',
+    page: 'https://freesound.org/people/newagesoup/sounds/377830/',
+    freesoundId: 377830,
+    title: 'long wispy woosh1.wav',
+    author: 'newagesoup',
+    license: 'CC BY 4.0',
+    preview: 'https://cdn.freesound.org/previews/377/377830_4067257-hq.mp3',
+    previewSha256: '881d69bafae790484243c9244e92cd1871e54abbde4826070eec220ffa6b93b5',
     startSeconds: 0,
-    maxSeconds: 0.5,
-    edges: Object.freeze([0.003, 0.06]),
+    maxSeconds: 0.9,
+    edges: Object.freeze([0.003, 0.1]),
     peak: 0.86,
-    why: 'one swing of a long bamboo stick: a single low whoosh, dark enough to keep its body through the bake',
+    why: 'a long, slowed-down whoosh made for motion design, whole: light and airy, it swells for a quarter second and fades',
   }),
   Object.freeze({
     file: 'stone-crack.wav',
     slot: 'the stone breaking where it lands',
-    page: 'https://freesound.org/people/SoundCollectah/sounds/109360/',
-    freesoundId: 109360,
-    title: 'stone falls and breaks low pitch.aiff',
-    author: 'SoundCollectah',
-    license: 'CC0',
-    preview: 'https://cdn.freesound.org/previews/109/109360_1868848-hq.mp3',
-    previewSha256: 'e4527bd8cec2045f4d84fad1cb59c34c295ad748d62c538256ccf134799056aa',
-    startSeconds: 0,
-    maxSeconds: 0.75,
-    edges: Object.freeze([0.002, 0.12]),
+    page: 'https://freesound.org/people/Artninja/sounds/847898/',
+    freesoundId: 847898,
+    title: 'artninja__custom_rock_impact_sound_pt4_03122026',
+    author: 'Artninja',
+    license: 'CC BY 4.0',
+    preview: 'https://cdn.freesound.org/previews/847/847898_10996917-hq.mp3',
+    previewSha256: '4b5f84a22fce38790795bf6f80672438439bc6aa858d4ba28b151adec681f490',
+    startSeconds: 3.35,
+    maxSeconds: 0.9,
+    edges: Object.freeze([0.002, 0.25]),
     peak: 0.9,
-    why: 'a stone landing and breaking into pieces: a 5 ms crack with weight under it, and the pieces after',
+    why: "the take's second event, a rock hit at full force from its first 20 ms, and the pieces after",
   }),
   Object.freeze({
     file: 'stone-crumble.wav',
@@ -99,11 +100,11 @@ export const STONE_SOUND_PICKS = Object.freeze([
 ]);
 
 /**
- * Where a pick's preview is kept: its Freesound id first, so the download folder reads by source.
+ * Where a pick's preview is kept: one file a Freesound id, so two cuts of one take fetch it once.
  * @param {(typeof STONE_SOUND_PICKS)[number]} pick
  * @returns {string}
  */
-const downloadPathOf = (pick) => join(DOWNLOAD_DIRECTORY, `${pick.freesoundId}-${pick.file.replace(/\.wav$/, '')}.mp3`);
+const downloadPathOf = (pick) => join(DOWNLOAD_DIRECTORY, `${pick.freesoundId}.mp3`);
 
 /**
  * The SHA-256 of some bytes, in lowercase hex.

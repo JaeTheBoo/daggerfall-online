@@ -1224,6 +1224,11 @@
   "tr": "a011af50fdea",
   "by": "claude-in-session"
  },
+ "credits.attributionSound.terms": {
+  "en": "25e437c32aa9",
+  "tr": "c0850016fb17",
+  "by": "claude-in-session"
+ },
  "credits.mudex.terms": {
   "en": "e2ad3a44cdad",
   "tr": "aa691e617a1e",
@@ -1232,6 +1237,26 @@
  "credits.mudex.what": {
   "en": "dab7ae5a1402",
   "tr": "7c78d13f17f5",
+  "by": "claude-in-session"
+ },
+ "credits.stoneImpact.title": {
+  "en": "4778aa017f15",
+  "tr": "9f9799b30673",
+  "by": "claude-in-session"
+ },
+ "credits.stoneImpact.what": {
+  "en": "3d229b64fd1f",
+  "tr": "55a0b3ba1656",
+  "by": "claude-in-session"
+ },
+ "credits.stoneWhoosh.title": {
+  "en": "e910958809da",
+  "tr": "1e139c17fefc",
+  "by": "claude-in-session"
+ },
+ "credits.stoneWhoosh.what": {
+  "en": "0df06a2e227e",
+  "tr": "71a2832b5e08",
   "by": "claude-in-session"
  },
  "decor.act.none": {
