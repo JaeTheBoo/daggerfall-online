@@ -21,6 +21,7 @@ import { NAVAL_VENDOR, REVENANT_VENDOR } from '../../src/net/realm/realmGoldLaw.
 import { FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
 import { take } from './bucket.js';
 import { declaredMode } from './ledFoes.js';
+import { countRefusal, refusalReasons } from './refusalTally.js';
 
 /** How much a companion's swing may bunch on the wire: two at once, as a seat's may. */
 export const ALLY_SWING_BANK = 2;
@@ -238,9 +239,8 @@ export class AllyBlows {
 
   /** A refused blow, counted for the seat's leave line and written to the log once an `ALLY_TOLD_MS` with its reason. */
   _refuse(seat, state, why, nowMs) {
-    state.refused++;
+    countRefusal(state, why);
     state.untold++;
-    state.why.set(why, (state.why.get(why) ?? 0) + 1);
     if (nowMs - state.toldAt >= ALLY_TOLD_MS) {
       this.foes.log(`ally: ${seat.name ?? '?'} in ${this.foes.key}: ${state.untold} companion blows refused, the last for ${why}`);
       state.toldAt = nowMs;
@@ -262,7 +262,6 @@ export class AllyBlows {
   summary(seat) {
     const state = this.seats.get(seat);
     if (!state || !(state.landed || state.refused)) return '';
-    const why = [...state.why].map(([reason, n]) => `${n} for ${reason}`).join(', ');
-    return `, ${state.landed} companion blows landed, ${state.refused} refused${why ? ` (${why})` : ''}`;
+    return `, ${state.landed} companion blows landed, ${state.refused} refused${refusalReasons(state.why)}`;
   }
 }

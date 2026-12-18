@@ -281,7 +281,7 @@
   {
     "name": "GSFS-a-held-seat-swings",
     "file": "game-server/src/foes.js",
-    "old": "    if (this.spells.magic?.paralysed(seat)) return this._refuse(s);\n",
+    "old": "    if (this.spells.magic?.paralysed(seat)) return this._refuse(seat, s, BLOW_REFUSALS.paralysed, nowMs);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells.test.js"

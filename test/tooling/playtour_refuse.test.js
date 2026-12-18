@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CELL, CELL_HOME } from '../../tools/lib/playStage.mjs';
 import { PLAYS, SPELL } from '../../tools/lib/playKinds.mjs';
-import { staged, skip, story, honest, heldFoe, untilFell, NAMES, KIND_NAMES } from '../../tools/lib/playTour.mjs';
+import { staged, skip, story, honest, heldFoe, untilFell, refusedBlowsFor, NAMES, KIND_NAMES } from '../../tools/lib/playTour.mjs';
+import { BLOW_REFUSALS } from '../../game-server/src/refusalTally.js';
 import { GS_TOLD_WHY } from '../../src/net/gsWire.js';
 import { ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { magicFiles } from '../../game-server/src/magicFiles.js';
@@ -151,5 +152,5 @@ test('play tour: under GS_DECLARED=refuse a page that tells numbers on a held or
   bot._say({ t: 'hit', i: quest.i, xs: 1, kind: 'spell', dmg: 1, wy: GS_TOLD_WHY.indexOf('world'), qk: 1 }, stage.clock.now);
   assert.ok(await untilFell(stage, quest, 200), `the quest's kill stood\n${story(stage, bot)}`);
   assert.ok(told(stage).at(-1).endsWith('stands as its quest’s kill'));
-  honest(t, stage, { allow: [/^declared: /, /refused \(in /, /damage on led foes as its page said/] });
+  honest(t, stage, { allow: [/^declared: /, ...refusedBlowsFor(BLOW_REFUSALS.unbackedNumber), /damage on led foes as its page said/] });
 });

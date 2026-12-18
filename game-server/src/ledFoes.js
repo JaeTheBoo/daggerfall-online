@@ -13,6 +13,7 @@ import { unveil } from './seatConceal.js';
 import { noteLedHeight, toldUnderRefuse } from './ledTold.js';
 import { tell } from './measure.js';
 import { clockCause, clockFinding, countUnasked } from './ledClockWhy.js';
+import { BLOW_REFUSALS } from './refusalTally.js';
 
 /** How far from its asker's body a led foe may be stood, in metres: a camp at the edge of sight. */
 export { LED_STAND_M, ledStandOff };
@@ -141,13 +142,13 @@ export function ledBodyLaid(room, seat, foe, place) {
  * @param {any} room the room's foes @param {any} f @param {any} seat @param {any} s the seat's tally @param {{ kind: string, dmg: number, wy?: string }} hit @param {number} nowMs
  */
 export function ledDeclared(room, f, seat, s, hit, nowMs) {
-  if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return room._refuse(s);
+  if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return room._refuse(seat, s, BLOW_REFUSALS.blowRate, nowMs);
   if (declared === 'refuse') return toldUnderRefuse(room, f, seat, s, hit, nowMs);
   const own = hit.wy == null;
   const refused = own && declared === 'refuse';
   room.log?.(`declared: ${seat.name ?? '?'} in ${room.key} told ${hit.dmg} on led foe ${f.i} as ${own ? `its own ${hit.kind}` : `${hit.kind} (${hit.wy})`}: ${refused ? 'refused' : 'stands'}`);
   if (refused) tell('cheat', 'blow-number', seat, { told: hit.dmg });
-  if (refused) return room._refuse(s);
+  if (refused) return room._refuse(seat, s, BLOW_REFUSALS.unbackedNumber, nowMs);
   s.declared = (s.declared ?? 0) + hit.dmg;
   s.landed++;
   // the page's own blow ended the seat's normal concealments on its page: they end here too, and no one else's ends them
