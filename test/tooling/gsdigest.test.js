@@ -120,6 +120,22 @@ test('gsDigest: a leave line with every part', () => {
   assert.equal(readLeave('not a leave line'), null);
 });
 
+test('gsDigest: a leave line names its refused blows by reason, and its blows on no standing foe apart', () => {
+  const tail =
+    '40 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows landed, 7 refused ' +
+    '(6 for out of reach, 1 for quicker than its swing), 2 blows on a foe the server does not hold, 1 on a fallen foe, ' +
+    '3 rest asks refused';
+  const s = readLeave(tail);
+  const why = { 'out of reach': 6, 'quicker than its swing': 1 };
+  assert.deepEqual(s.blows, { landed: 0, refused: 7, why, unheld: 2, fallen: 1 });
+  assert.equal(s.restAsksRefused, 3);
+  const said = 'blows: Ann in dungeon:m1 refused a blow for out of reach, the foe 9.0 m from its body (1 so far)';
+  const d = digestOf([`left: Ann from dungeon:m1: ${tail}`, said]);
+  assert.ok(characterLines(of(d, 'Ann')).includes('  refused: 7 blows (6 out of reach, 1 quicker than its swing); 3 rest asks'));
+  assert.equal(readGsLine(said).kind, 'blowRefused');
+  assert.equal(readGsLine('blows: Ann in world:3,4 struck foe 12, which the server does not hold (2 so far)').kind, 'blowOnNothing');
+});
+
 test('gsDigest: the identity lines name their seat', () => {
   assert.deepEqual(readGsLine('pass: GsBot3xlocal in dungeon:m131233 showed a pass the relay did not seal for it'), {
     kind: 'passRefused',
