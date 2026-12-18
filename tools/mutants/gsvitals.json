@@ -29,8 +29,8 @@
   {
     "name": "GSVIT-unseen-harm-ignored",
     "file": "game-server/src/seatVitals.js",
-    "old": "    const want = vit.h + unseen - L.owed;",
-    "new": "    const want = vit.h - L.owed;",
+    "old": "    const told = vit.h + unseen - L.owed;",
+    "new": "    const told = vit.h - L.owed;",
     "tests": [
       "test/server/gameserver_vitals.test.js"
     ]
@@ -1059,6 +1059,61 @@
     "old": "sheet: hello.sheet, vt: hello.vt }",
     "new": "sheet: hello.sheet }",
     "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-death-report-rises",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    const want = vit.h > 0 ? told : Math.min(told, L.hp);",
+    "new": "    const want = told;",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "MENDING-never-judged",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this._mendingJudged(L, seat, w, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "MENDING-rounds-never-stepped",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    for (const { ledger, heal, round } of this.mending.due(nowMs)) this._mended(ledger, heal, round, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "MENDING-took-before-the-claims",
+    "file": "game-server/src/seatMending.js",
+    "old": "      const took = blow.d - (blow.back ?? 0);",
+    "new": "      const took = blow.d;",
+    "tests": [
+      "test/server/gameserver_mending.test.js"
+    ]
+  },
+  {
+    "name": "MENDING-a-spell-wakes-it",
+    "file": "game-server/src/seatMending.js",
+    "old": "      if (blow.spell || blow.raised > 0 || nowMs < state.readyAt) continue;",
+    "new": "      if (blow.raised > 0 || nowMs < state.readyAt) continue;",
+    "tests": [
+      "test/server/gameserver_mending.test.js"
+    ]
+  },
+  {
+    "name": "MENDING-never-recovers",
+    "file": "game-server/src/seatMending.js",
+    "old": "    state.readyAt = nowMs + power.recover * 1000;",
+    "new": "    state.readyAt = nowMs;",
+    "tests": [
+      "test/server/gameserver_mending.test.js",
       "test/server/gameserver_guards.test.js"
     ]
   }

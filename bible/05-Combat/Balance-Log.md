@@ -71,7 +71,7 @@ every foe's harm, the page's own among it; `otherDamageTaken` is the health no f
 
 **A visit's upkeep.** `healthRegained` is what the count took back at the page's reports, whatever gave it. `heals`
 names the causes the server saw, each as far as the count lacked it: `leech`, `onKill`, `weapon`, `vampiric`,
-`path`, `potion`, `server spell`, a heal spell by name, `rest`, `collapse`, `healers` and `service`. What is left
+`mending`, `path`, `potion`, `server spell`, a heal spell by name, `rest`, `collapse`, `healers` and `service`. What is left
 of the health regained is the body's own regeneration. `used` counts the potions and items drunk or used, `spent`
 the magicka and fatigue, and `skillUses` the uses each skill earned, weighed as the home weighs them.
 

@@ -483,7 +483,7 @@ const HARDCODED = {
   'src/systems/loot/loot.js': 2,
   'src/systems/loot/lootCodex.js': 12,
   'src/systems/loot/lootPowers.js': 7,
-  'src/systems/loot/lootRarity.js': 250,
+  'src/systems/loot/lootRarity.js': 249,
   'src/systems/loot/lootScry.js': 8,
   'src/systems/lowPolyTreesAssets.js': 1,
   'src/systems/lycanthropy.js': 3,

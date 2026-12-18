@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { WebSocket } from 'ws';
-import { readGsCast, readGsGain, readGsReflect, carriedPart, encodeFrame, spellKey, GS_SPELL_INDEX_MAX } from '../../src/net/gsWire.js';
+import { readGsCast, readGsGain, readGsReflect, carriedPart, encodeFrame, spellKey, GS_SPELL_INDEX_MAX, GS_MENDING_ROUND_MAX } from '../../src/net/gsWire.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer, restorePlayer } from '../../src/systems/save/save.js';
 import { applySpell } from '../../src/systems/effects.js';
@@ -229,9 +229,10 @@ test('gs wire: what a cast carries is bounded, and a gain and a reflect read onl
     assert.equal(readGsCast({ ...base, ...bad }), null, JSON.stringify(bad).slice(0, 60));
   }
   assert.deepEqual(carriedPart({ ...ROT, effects: [fx(1, 0), fx(2, 0), fx(3, 0), fx(4, 0)] }), {}, 'a spell the frame cannot carry goes with none');
-  assert.deepEqual(readGsGain({ t: 'gain', h: 7 }), { h: 7, f: 0, m: 0, r: null, rn: 0 });
-  assert.deepEqual(readGsGain({ t: 'gain', m: 3, r: 'battlemage', rn: 40 }), { h: 0, f: 0, m: 3, r: 'battlemage', rn: 40 });
-  for (const bad of [{}, { h: -1 }, { f: 0.5 }, { h: 2e6 }, { m: -2 }, { r: 'necromancer' }, { rn: 4 }, { r: 'trickster', rn: 1.5 }]) assert.equal(readGsGain({ t: 'gain', ...bad }), null, JSON.stringify(bad));
+  assert.deepEqual(readGsGain({ t: 'gain', h: 7 }), { h: 7, f: 0, m: 0, r: null, rn: 0, mr: 0 });
+  assert.deepEqual(readGsGain({ t: 'gain', m: 3, r: 'battlemage', rn: 40 }), { h: 0, f: 0, m: 3, r: 'battlemage', rn: 40, mr: 0 });
+  assert.deepEqual(readGsGain({ t: 'gain', h: 6, mr: 2 }), { h: 6, f: 0, m: 0, r: null, rn: 0, mr: 2 }, 'a round of Titan\'s Mending');
+  for (const bad of [{}, { h: -1 }, { f: 0.5 }, { h: 2e6 }, { m: -2 }, { r: 'necromancer' }, { rn: 4 }, { r: 'trickster', rn: 1.5 }, { h: 6, mr: 0 }, { h: 6, mr: GS_MENDING_ROUND_MAX + 1 }, { h: 6, mr: 1.5 }, { m: 6, mr: 1 }]) assert.equal(readGsGain({ t: 'gain', ...bad }), null, JSON.stringify(bad));
   assert.deepEqual(readGsReflect({ t: 'reflect', i: 2, sp: 8 }), { i: 2, sp: 8 });
   assert.deepEqual(readGsReflect({ t: 'reflect', i: 2, sp: 8, xs: 1 }), { i: 2, sp: 8, xs: true });
   for (const bad of [{ i: -1, sp: 8 }, { i: 2 }, { i: 2, sp: GS_SPELL_INDEX_MAX }, { i: 0, sp: 8, xs: 1 }]) assert.equal(readGsReflect({ t: 'reflect', ...bad }), null, JSON.stringify(bad));

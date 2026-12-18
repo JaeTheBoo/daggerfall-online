@@ -18,6 +18,7 @@ import { setPotionListener } from '../combat/pvpPotions.js';
 import { setItemUseListener } from '../net/gsItemUses.js';
 import { setPlaceUseListener } from '../net/gsPlaceUses.js';
 import { setOutColdListener } from '../systems/survival/needs.js';
+import { setHealthCountedProbe } from '../net/gsHealthCounted.js';
 
 /** A potion's kind as a report declares it. */
 const DECLARED = Object.freeze({ health: DECLARE.hpPotion, magicka: DECLARE.mpPotion, other: DECLARE.otherPotion });
@@ -88,6 +89,8 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
   // a dungeon the server runs, a building or a cell of the open world where it holds foes: the welcome counts this
   // player's health in each
   const served = () => on && live() && (modes?.mode === 'dungeon' || modes?.mode === 'interior' || modes?.mode === 'exterior');
+  // the powers the server runs on its own count of this player's health stay off the page while it counts
+  setHealthCountedProbe(served);
   setPotionListener((kinds, recipe) => {
     if (!served()) return;
     for (const kind of kinds) if (DECLARED[kind] && drunk.length < DECLARES_PER_REPORT) drunk.push(DECLARED[kind]);

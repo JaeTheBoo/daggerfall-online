@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world407: '2039b37f346d6e0a32ff0588c031b54a8f6e5d071fdbccbca61eea45e5781d69',   // world405's relay whose bundle's Titanheart carries Titan's Mending
   world405: '72742477230284deeb5cb619a7828478898a937db653fdfd83c75759533c5023',   // world404's relay whose bundle prices a Fortify Attribute at the casting level and counts only the strongest Fortify spell on a stat
   world404: 'bcd6fd77a275e69779756e47f7a7704fc7a39a75eb3d949b1b4aa6a4121e3856',   // world403's relay that admits a rerolled dungeon's day rooms and gives them to the game server: deploy it before the pages
   world403: '0a85e01299a10ff452d887432e720cbf1e52e2fc53534b89761af6fcfbe79482',   // world402's relay whose character homes count a sale's room from the sale, not from the clock's last fold

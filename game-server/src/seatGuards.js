@@ -78,7 +78,7 @@ export function guardBookOf(sheet, renown = null) {
   const grace = worn('grace');
   return {
     evaders,
-    loot: { hex: worn('hex'), bedrock: worn('bedrock'), bulwark: worn('bulwark')?.less ?? 0, last: worn('laststand'), cap: worn('unyielding')?.most ?? 0, dawn: worn('dawnward')?.charges ?? 0, raven: worn('evade')?.chance ?? 0 },
+    loot: { hex: worn('hex'), bedrock: worn('bedrock'), bulwark: worn('bulwark')?.less ?? 0, last: worn('laststand'), dawn: worn('dawnward')?.charges ?? 0, raven: worn('evade')?.chance ?? 0 },
     sets: { unbroken: tier('malacath', 2), hold: tier('oath', 2)?.less ?? 0, ward: tier('orcsbane', 2), gear: tier('numidium', 1), reprieve: tier('panoply', 2) },
     martial: lighter[martial] ? scaled(lighter[martial]) : 0,
     arcane: arcane === 'warden' ? scaled(A.livingAegis.lighter) : 0,
@@ -207,10 +207,10 @@ function dawnReady(G, blows, blow, charges) {
   return true;
 }
 
-/** The loot's guards the door asks of any hurt, a spell's among them: the Last Stand's share and Unyielding's cap. */
+/** The loot's guards the door asks of any hurt, a spell's among them: the Last Stand's share. */
 const lootOfAnyHurt = (L) => ({ ...L, hex: null, bedrock: null, bulwark: 0, dawn: 0, raven: 0 });
 
-/** The loot's guards on `x`: Hex, Bedrock and the Last Stand's shares, Bulwark's points, Unyielding's cap; Dawnward, or the Raven on its roll, for a whole blow. */
+/** The loot's guards on `x`: Hex, Bedrock and the Last Stand's shares, Bulwark's points; Dawnward, or the Raven on its roll, for a whole blow. */
 function lootKept(G, book, x, n, blow, blows) {
   const L = blow.spell ? lootOfAnyHurt(book.loot) : book.loot;
   let k = 1;
@@ -219,9 +219,8 @@ function lootKept(G, book, x, n, blow, blows) {
   if (L.last && below(blow, L.last.below / 100)) k *= 1 - L.last.less / 100;
   let left = x * Math.max(k, 1 - GUARD_TOPS.loot / 100);
   if (L.bulwark) left = Math.max(1, left - L.bulwark);
-  if (L.cap) left = Math.min(left, Math.max(1, Math.ceil((blow.max * L.cap) / 100)));
   // The door rounds what it leaves to whole points, so its rounding of the least it can leave is the most it keeps.
-  const most = k < 1 || L.bulwark || L.cap ? Math.min(x, x - Math.max(1, Math.round(left))) : 0;
+  const most = k < 1 || L.bulwark ? Math.min(x, x - Math.max(1, Math.round(left))) : 0;
   if (n + GUARD_CARRY < x || most >= x) return Math.min(n, most);
   if (L.dawn && dawnReady(G, blows, blow, L.dawn)) {
     G.dawnW = blow.w;
