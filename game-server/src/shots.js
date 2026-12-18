@@ -611,7 +611,7 @@ export class RoomShots {
     const harm = { t: 'harm', i: foe.i, dmg: 0, k: 'arrow', ra: 1 };
     if (foe.enc) harm.xs = 1;
     seat.sheet ??= stockSheet();
-    const rolled = rollAtSeat(foe.entity, () =>
+    const rolled = rollAtSeat(foe.entity, seat, () =>
       calculateAttackDamage(foe.entity, seat.sheet, {
         weapon,
         blowInfo: aimedBlowInfo({ aimed }),

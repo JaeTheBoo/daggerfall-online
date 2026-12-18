@@ -47,6 +47,7 @@ import { breakNormalPowerConcealment } from '../systems/concealment.js';   // wa
 import { localizedText } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language (an import-free leaf)
 import { blowTaken } from '../systems/blowTaken.js';   // TELL1: what the target takes - a leaf, for the brain that registers into it imports the motor that imports this file
 import { ENEMY_GROUPS, enemyEntityGroup, _resetEnemyGroups } from './enemyGroups.js';   // AUDIT DEX C3: the group switch and its mod door, a leaf
+import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
 
 // ---- Dice100.cs verbatim ----
 export const dice100 = (chance, roll01 = Math.random()) => Math.floor(roll01 * 100) < chance;   // Random.Range(0,100) < chance
@@ -383,6 +384,10 @@ export function adrenalineRushToHit(attacker, target) {
 }
 
 // ---- CalculateSuccessfulHit (clamp 3..97) ----
+/** DFU's clamp on a blow's hit chance (FormulaHelper.CalculateSuccessfulHit): it lands 3 in 100 at worst and misses 3
+ *  in 100 at best. */
+const HIT_CHANCE_MIN = 3;
+const HIT_CHANCE_MAX = 97;
 export function calculateSuccessfulHit(attacker, target, chanceToHitMod, struckBodyPart, rolls = Math.random, notes = null) {
   let chance = chanceToHitMod;
   // CalculateArmorToHit (FormulaHelper.cs:1149-1161): the per-part
@@ -410,7 +415,8 @@ export function calculateSuccessfulHit(attacker, target, chanceToHitMod, struckB
   chance += statsToHit(attacker, target);
   chance += skillsToHit(attacker, target, rolls(), notes);
   chance += adjustmentsToHit(target);   // the +40 monster mod and flat -50 (F1)
-  chance = Math.max(3, Math.min(97, chance));
+  chance = Math.max(HIT_CHANCE_MIN, Math.min(HIT_CHANCE_MAX, chance));
+  chance = hitChanceWithHeroAccuracy(attacker, target, chance, HIT_CHANCE_MAX);   // not DFU's: a foe built against a high-level player misses it less often
   return dice100(chance, rolls());
 }
 

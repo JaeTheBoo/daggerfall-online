@@ -38,7 +38,7 @@ const online = (renown) => { _resetSigilForTests(); if (renown != null) { setSig
 // ── THE LAW ───────────────────────────────────────────────────────
 
 test('BAL11 the law: nothing at or under level 10 and Renown 15; each level past 10 x1.07 blows and x1.04 health, each Renown past 15 x1.01 and x1.005, compounding; level 30 and Renown 50 the top; anything not a number pays nothing', () => {
-  assert.deepEqual(HERO_THREAT, { level: { from: 10, to: 30, damage: 1.07, health: 1.04 }, renown: { from: 15, to: 50, damage: 1.01, health: 1.005 } });
+  assert.deepEqual(HERO_THREAT, { level: { from: 10, to: 30, damage: 1.07, health: 1.04, missCut: 1.5 }, renown: { from: 15, to: 50, damage: 1.01, health: 1.005, missCut: 0 } });
   assert.ok(Object.isFrozen(HERO_THREAT) && Object.isFrozen(HERO_THREAT.level) && Object.isFrozen(HERO_THREAT.renown), 'the table is frozen');
   // the measured ladder's points (Balance-Arc.md section 17.4's table)
   const TABLE = [
@@ -56,7 +56,7 @@ test('BAL11 the law: nothing at or under level 10 and Renown 15; each level past
   assert.deepEqual([heroThreat(20, 30).level, heroThreat(20, 30).renown], [10, 15], 'the steps paid');
   assert.deepEqual([heroThreat(30, 50).level, heroThreat(30, 50).renown], [20, 35], 'the steps at the top');
   assert.deepEqual([heroThreat(12.9, 15.9).level, heroThreat(12.9, 15.9).renown], [2, 0], 'whole levels only');
-  for (const bad of [NaN, undefined, null, Infinity, -Infinity, '20']) assert.deepEqual(heroThreat(/** @type {any} */ (bad), /** @type {any} */ (bad)), { damage: 1, health: 1, level: 0, renown: 0 }, `${String(bad)}: nothing`);
+  for (const bad of [NaN, undefined, null, Infinity, -Infinity, '20']) assert.deepEqual(heroThreat(/** @type {any} */ (bad), /** @type {any} */ (bad)), { damage: 1, health: 1, missCut: 0, level: 0, renown: 0 }, `${String(bad)}: nothing`);
   // the report's own ask, reached at the top of the curve and not at its foot (4x-6x the blows, 2x-3x the health)
   const top = heroThreat(30, 50);
   assert.ok(top.damage >= 4 && top.damage <= 6 && top.health >= 2 && top.health <= 3, 'the top is the report\'s');

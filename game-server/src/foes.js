@@ -63,7 +63,7 @@ import { spellFlight } from './spellFlight.js';
 import { wearDungeonMarks, wearStreetMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { wearAllyTeam, allyLevelOf } from '../../src/systems/dungeon/foeMarks.js';
 import { wildsScalingOf } from './wilds.js';
-import { buildScaling, roomChallenge, seatScaleOf } from './seatChallenge.js';
+import { answersSeatHero, buildScaling, roomChallenge, seatScaleOf } from './seatChallenge.js';
 import { parkLed, bodyStays } from './ledCarry.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
@@ -312,6 +312,7 @@ export class RoomFoes {
     }
     // A foe of the street stood on its page's ask wears the marks that page named, by the street's own rule.
     if (e.street) wearStreetMarks(entity, { ...e.street, scaling: this._ledScaling(entity, basics, e.street) });
+    if (answersSeatHero(e, asTold)) entity.answersHero = true;
     if (e.ally) wearAllyTeam(entity);
     // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its
     // blow and its guard. Its body's list is rolled apart (loot.js), and a piece past its kit reached it alive.
@@ -532,7 +533,7 @@ export class RoomFoes {
       seat.sheet ??= stockSheet();
       const weapon = chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.t]);
       armHeldReflect(this, f, seat, nowMs);
-      const rolled = rollAtSeat(f.entity, () =>
+      const rolled = rollAtSeat(f.entity, seat, () =>
         this.blowRoll(f, seat.sheet, weapon, {
           onMonsterHit: (_attacker, _target, hit) => hits.push(hit),
           onInflictPoison: (_attacker, _target, poison) => (harm.pt = poison),
