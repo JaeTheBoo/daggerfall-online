@@ -227,6 +227,17 @@ export function buildStatsPage(entity, repaint, opts = {}) {
     tbl.append(tr);
   });
   sw.append(tbl);
+  if (s.isBow && s.pace)
+    sw.append(
+      row(
+        t('stats.shot.pace', 'Full damage'),
+        t('stats.shot.paceValue', 'a shot every {seconds} s', { seconds: s.pace }),
+        t(
+          'stats.shot.paceTip',
+          'A shot sooner than this after your last loses 20%, and 20% more for each quick shot in a row, up to 80%. The ring at the crosshair fills until your next shot does full damage.',
+        ),
+      ),
+    );
   page.append(sw);
 
   // how the damage and the hit are built
@@ -263,6 +274,14 @@ export function buildStatsPage(entity, repaint, opts = {}) {
         t('stats.breakdown.race', 'Race'),
         signed(p.racial),
         t('stats.breakdown.raceTip', 'Your race\u2019s bonus with this kind of attack.'),
+      ),
+    );
+  if (p.pull && p.pull !== 1)
+    build.append(
+      row(
+        t('stats.breakdown.draw', 'Draw'),
+        `\u00d7${p.pull}`,
+        t('stats.breakdown.drawTip', 'This bow\u2019s heavy draw multiplies the damage of each shot.'),
       ),
     );
   const terms = head.terms;

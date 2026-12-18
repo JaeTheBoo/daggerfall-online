@@ -15,7 +15,7 @@ import { CAST_FLOOR_S, CAST_BANK, bookSpell } from './spells.js';
 import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { playerAttackOptions } from '../../src/combat/playerWeapon.js';
 import { playerArrowDamage } from '../../src/combat/arrowFlight.js';
-import { bowFastDamage, bowFastStacks, bowKindOf } from '../../src/combat/bowBloom.js';
+import { bowFastDamage, bowFastHeard, bowKindOf } from '../../src/combat/bowBloom.js';
 import { backstabSkillOf } from '../../src/scenes/hostCombat.js';
 import { duelSpellOf } from '../../src/combat/duelCombat.js';
 import { applySpell } from '../../src/systems/effects.js';
@@ -467,10 +467,16 @@ function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} 
     if (loose.opened && !take((clocks.shot ??= { n: SHOT_BANK, at }), at, 1 / SHOT_FLOOR_S, SHOT_BANK)) return { d: 0, why: 'a shaft quicker than its bow' };
     if (ammo) ammo.spent++;
     // the draw is the time since its last loose, as the server's own clock holds a seat's (shots.js); a technique has none
-    // and leaves the bow's stacks as they stood
+    // and leaves the bow's stacks and their clock as they stood. The stacks allow the seat's slack, as a seat's shot does.
     const drawMs = tech ? 0 : Math.min(DRAW_MS_MOST, at - (clocks.drawnAt ?? -Infinity));
     const kind = bowKindOf(bow);
-    if (!tech) clocks.stacks = bowFastStacks(clocks.stacks ?? 0, (at - (clocks.drawnAt ?? -Infinity)) / 1000, kind);
+    if (!tech) {
+      const pace = { stacks: clocks.stacks ?? 0, lastMs: clocks.loosedAt ?? -Infinity, earlyMs: clocks.earlyMs ?? 0 };
+      const heard = bowFastHeard(pace, at, kind, SHOT_CLOCK_SLACK_MS);
+      clocks.stacks = heard.stacks;
+      clocks.loosedAt = heard.lastMs;
+      clocks.earlyMs = heard.earlyMs;
+    }
     clocks.drawnAt = at;
     if (blow.t.k === 'n') return { d: siegeStrike(sheet, 'arrow', bow, drawMs, rolls) };
     const shaft = tech ? { weapon: bow, fast: 0, pull: 1, summoned: true } : { weapon: bow, fast: clocks.stacks, pull: kind.pull, summoned: false };

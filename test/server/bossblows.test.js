@@ -14,7 +14,8 @@ import { GS_BOOK_MAX, spellKey } from '../../src/net/gsWire.js';
 import { JUDGE_KEY_HEADER } from '../../src/net/realm/actKinds.js';
 import { validGateIn, GATE_BRAIN_V } from '../../src/net/wire.js';
 import { RELAY_CFG_VARS } from '../../src/net/relayCfg.js';
-import { createBossBlows, bossBodyOf, bodyKeyOf, BOSS_ROUND_MS } from '../../game-server/src/bossBlows.js';
+import { createBossBlows, bossBodyOf, bodyKeyOf, bowOf, BOSS_ROUND_MS } from '../../game-server/src/bossBlows.js';
+import { bowKindOf } from '../../src/combat/bowBloom.js';
 import { bossCarried } from '../../game-server/src/bossCarry.js';
 import { createActJudge } from '../../game-server/src/actJudge.js';
 import { createBossDoor } from '../../server/src/bossDoor.js';
@@ -587,4 +588,19 @@ test('the bridge\'s round trip, measured: a fighter striking at its weapon\'s pa
   } finally {
     Date.now = realNow;
   }
+});
+
+test('a ranger\'s shafts at a relay body take BOW-FAST\'s stacks on the server\'s clock with the seat\'s slack, as a seat\'s shots do (mutants: the slack; what is owed)', { skip: NO_DATA }, async () => {
+  const { boss, ci, sheet } = await folded('ranger', 10, { n: 61 });
+  const windowMs = bowKindOf(bowOf(sheet)).within * 1000;
+  const clocks = boss.sheets.get(ci).clocks;
+  let at = 4_000_000;
+  const seen = [];
+  for (const [q, gapMs] of [0, windowMs - 200, windowMs + 150, 500, windowMs - 100].entries()) {
+    at += gapMs;
+    await boss.answer({ f: 't', saves: [], blows: [{ q, s: 'a', ci, r: BOSS_KINDS.Shaft, t: WARDEN, at }], hurts: [] });
+    seen.push(clocks.stacks);
+  }
+  assert.deepEqual(seen, [0, 0, 0, 1, 0], 'paced shots up to the slack early or late stay whole; a quick one stacks');
+  assert.equal(clocks.earlyMs, 150, 'the last whole shot came 150 ms before its due time, 50 owed from the one before');
 });

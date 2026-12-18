@@ -13919,6 +13919,16 @@
   "tr": "5cb47ee8a0ca",
   "by": "claude-in-session"
  },
+ "stats.breakdown.draw": {
+  "en": "bfa50c7a3838",
+  "tr": "9c01d6165a9f",
+  "by": "claude-in-session"
+ },
+ "stats.breakdown.drawTip": {
+  "en": "fcb4d89c68a7",
+  "tr": "cdc5b466d2ed",
+  "by": "claude-in-session"
+ },
  "stats.breakdown.fists": {
   "en": "e59654af018d",
   "tr": "19463ad7a1e0",
@@ -14172,6 +14182,21 @@
  "stats.rules.overhaul": {
   "en": "35d5415bc069",
   "tr": "385e1ccc99e7",
+  "by": "claude-in-session"
+ },
+ "stats.shot.pace": {
+  "en": "bcb79660f8a5",
+  "tr": "8c42ca596bfc",
+  "by": "claude-in-session"
+ },
+ "stats.shot.paceTip": {
+  "en": "aa65010133cd",
+  "tr": "134ca3ed0164",
+  "by": "claude-in-session"
+ },
+ "stats.shot.paceValue": {
+  "en": "5e9588077c06",
+  "tr": "e5624a36c396",
   "by": "claude-in-session"
  },
  "stats.skill": {

@@ -14,6 +14,7 @@ import { blowTerms, setBossServed } from '../../src/scenes/gate/bossBlowTerms.js
 import { shaftOnRelayBody } from '../../src/combat/arrowFlight.js';
 import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
 import { createBossBlows, bowOf } from '../../game-server/src/bossBlows.js';
+import { bowKindOf } from '../../src/combat/bowBloom.js';
 import { siegeStrike } from '../../game-server/src/siegeBlows.js';
 import { siegeSwingOf } from '../../server/src/siegeBlows.js';
 import { duelAttackerOf, duelWeaponOf, duelStandIn, resolveDuelStrike } from '../../src/combat/duelCombat.js';
@@ -112,6 +113,22 @@ test('a Piercing Shot on the Warden, rolled on the record\'s bow: its technique 
     await rolled(through, 3, BOSS_KINDS.Shaft, () => ({ tc: 'pierce', tu: 1 }), () => 10_000, (i) => bodies[i]);
     const press = through.clocks.loose.press;
     assert.deepEqual([press.n, press.struck.size], [2, 2], 'each body once a press');
+  });
+});
+
+test('a Piercing Shot between two plain shafts leaves BOW-FAST\'s stacks and their clock as they stood, as a seat\'s shot does (mutants: the technique counted)', { skip: NO_DATA }, async () => {
+  await quiet(async () => {
+    const archer = await folded('ranger', 7, seeded(3), ['pierce', 20]);
+    const windowMs = bowKindOf(bowOf(archer.sheet)).within * 1000;
+    // the technique 400 ms after the first shaft, the second plain one just past the window from the first
+    const loosed = [[10_000, {}], [10_400, { tc: 'pierce', tu: 1 }], [10_000 + windowMs + 50, {}]];
+    const seen = [];
+    for (const [q, [at, terms]] of loosed.entries()) {
+      await archer.boss.answer({ f: 't', saves: [], blows: [{ q, s: 'a', ci: archer.ci, r: BOSS_KINDS.Shaft, t: WARDEN, at, ...terms }], hurts: [] });
+      seen.push([archer.clocks.stacks, archer.clocks.loosedAt]);
+    }
+    assert.equal(archer.clocks.loose.press.at, 10_400, 'the second shaft was the Piercing Shot');
+    assert.deepEqual(seen, [[0, 10_000], [0, 10_000], [0, 10_000 + windowMs + 50]], 'the technique left the clock at the first shaft');
   });
 });
 

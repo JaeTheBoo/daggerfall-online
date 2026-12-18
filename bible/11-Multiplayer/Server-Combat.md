@@ -981,8 +981,10 @@ socket with 4002. `game-server/src/shots.js` `RoomShots.loose` then judges it:
   instant shot, which a bow looses when it is not set to draw and release (the default). Roleplay & Realism's draw
   rule leaves it whole, as on the client.
 - **BOW-FAST.** A bow's own shot carries its stacks and its bow's pull, as the client stamps them (`bowShotStamp`):
-  the stacks count on the server's own gap since the seat's last such shot, with no slack. A technique's shaft and
-  a gun's ball carry neither, and leave the stacks and their clock as they stood.
+  the stacks count on the server's own gap since the seat's last such shot, less `SHOT_CLOCK_SLACK_MS`, so a paced
+  shot that the network or the room's tick brings early stays whole. A shot let in early owes its lead: the next
+  window counts from when that shot was due, so the slack never adds up to a quicker pace (`bowFastHeard`). A
+  technique's shaft and a gun's ball carry neither, and leave the stacks and their clock as they stood.
 - **The hand.** A shot the client says left a pair's off hand (`oh`) is rolled at the off hand's terms,
   `offHandToHit` and `OFF_HAND_BLOW`, where the record holds a pair: a weapon in each hand and no shield, as the
   two-hands law reads them (`handsModeOf`).
@@ -2633,8 +2635,9 @@ them (`src/combat/arrowFlight.js` struckShaft). Only a Volley or a Piercing Shot
 the technique from the record's bow as a seat's is read (`game-server/src/shots.js` shotTechnique). The first shaft
 of a press opens it after its cooldown. A Volley's later shafts fly with it up to its shaft count and spend no
 round. A Piercing Shot's meet each body once. Such a shaft is weighed by its technique and is not stamped with the
-bow's draw, as the page looses it. A technique the bow does not carry, one before its cooldown, or a shaft past its
-press rolls as a plain shaft.
+bow's draw, as the page looses it. It leaves the bow's BOW-FAST stacks alone, and a plain shaft counts them as a
+seat's shot does. A technique the bow does not carry, one before its cooldown, or a shaft past its press rolls as a
+plain shaft.
 
 Each fight's room tells the body's share of its health with each blow (`hs`, bossBlowLaw.js bodyShareOf) while the
 body is hurt. The stand-in wears that share for that roll alone, so a power that reads a wound, such as Headsman's
@@ -2886,7 +2889,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A player's shot | `DaggerfallMissile.cs`: the player's own game flies the shaft and rolls what it strikes | **Departure.** The server flies it on the client's missile law and rolls it with the client's shaft formula on the seat's sheet. The client's own shaft is drawn, and its blow is dropped. |
 | The shot's bow | The bow in the player's hand | **Departure.** BOW-HELD: a bow of the named template in the record's pack, or for a seat with no record a bow its token signs, at Iron at most. |
 | The shot's point and rate | The bow hand by the camera, one shot a release | **Departure.** Within `SHOT_FROM_SLACK_M` of the believed eye, with a clear line, and a bank of `SHOT_BANK` refilled every `SHOT_FLOOR_S`. |
-| The draw | The player's own draw timer | **Departure.** The claimed draw, held to the server's clock since the seat's last shot, plus `SHOT_CLOCK_SLACK_MS`. A technique's is 0, as the client's machine is cut for it, and it starts the clock again. BOW-FAST's stacks count on the server's own gap, with no slack, for a bow's own shot alone. |
+| The draw | The player's own draw timer | **Departure.** The claimed draw, held to the server's clock since the seat's last shot, plus `SHOT_CLOCK_SLACK_MS`. A technique's is 0, as the client's machine is cut for it, and it starts the clock again. BOW-FAST's stacks count on the server's own gap, less the same slack and any lead owed, for a bow's own shot alone. |
 | A technique's shot | None in DFU: our techniques, run by the player's game | **Departure.** The server judges the technique by the client's key and its cooldown on its own clock, flies a Volley's fall and a Piercing Shot's lane, and weighs each shaft. |
 | The shot's swing terms | None in DFU: the game reads the bow's live swing terms when its shaft lands | **Departure.** The resting bow's terms, since the server never sees the live state. |
 | Where a shot meets a foe | The foe's collider where it stands | **Departure.** A player's shot: the foe's place or any of its last `TRAIL_TICKS` places, since a client shoots the puppet it sees. The nearest contact along a step is struck first. |
@@ -3285,9 +3288,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   server's clock; a draw of 0; the rounds; a seat's technique; a Volley's fall and its refusals; a Piercing Shot
   through its lane; a foe's loose, a hit, a miss and a body between; a stepped archer's shafts; the caps, their
   refusal and `forget`, the cost and the grid's order; a step's nearest body, a foe's shaft past a trail; BOW-FAST
-  against the client's stamp, a technique and a gun left out; a Volley over a storey; a character's clocks across a
-  rejoin, and the memory's bounds; a seat that left; a malformed bow; the off hand; a ranger's path, served and on
-  its client; a shot over a socket.
+  against the client's stamp and its slack, a technique and a gun left out; a Volley over a storey; a character's
+  clocks across a rejoin, and the memory's bounds; a seat that left; a malformed bow; the off hand; a ranger's path,
+  served and on its client; a shot over a socket.
 - `test/server/gameserver_rounds.test.js` - with no game files: the real and conjured counts, a Volley's rounds and
   its uses, a shaft stuck in a wall and taken back within reach, and the shafts that never stick.
 - `test/scenes/gsshots_client.test.js` - the frame the client sends, a technique's once, and the off hand's word;
