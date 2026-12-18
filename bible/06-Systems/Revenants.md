@@ -22,8 +22,9 @@ row off, nothing here happens; online, a character under Renown 10 has none.
 
 **What it becomes.** A record per character: a given name from DFU's name banks (drawn on DFRandom seeded by its id,
 the shared seed restored; a foe with a lore name keeps the name it fought by), an epithet by its deed, a rank 1 to 5
-that rises with every deed, a personality and an ambition (vengeance, mastery or plunder). At most three hunt the
-player at once.
+that rises with every deed, a personality and an ambition (vengeance, mastery or plunder). None rises while three
+hunt the player (`REVENANT_MAX`). The cap stops a rising and forgets no one: a sworn one that deserts or betrays hunts
+the player again even past three, and every other revenant stays.
 
 **Its return.** It is due two to four days later on the character's own clock (sooner for vengeance). A due revenant
 takes 40% of open-world encounter rolls, one out at a time, highest rank first. It stands with its old glow and trait,
@@ -81,8 +82,10 @@ Offline, or with no home that holds the rules, the page draws its own haul as be
   (`src/systems/revenant/revenant.js` `REVENANT_FLEE_HEALTH_YOUNG`, `REVENANT_FLEE_CHANCE_YOUNG`).
 - **The Renown gate** (the owner): online, revenants wait for Renown 10; offline unchanged (`REVENANT_MIN_RENOWN`).
   Return chance 40% (`REVENANT_RETURN_CHANCE`).
-- **Harder, rarer, more flight** (the owner): the mark (`UNQUIET_MARK`), three at most (`REVENANT_MAX`), two to four
-  days, the rank's weight (`REVENANT_HEALTH_PER_RANK`, `REVENANT_DAMAGE_PER_RANK`, `REVENANT_LEVEL_PER_RANK`).
+- **Harder, rarer, more flight** (the owner): the mark (`UNQUIET_MARK`), none rising past three (`REVENANT_MAX`), two
+  to four days, the rank's weight (`REVENANT_HEALTH_PER_RANK`, `REVENANT_DAMAGE_PER_RANK`, `REVENANT_LEVEL_PER_RANK`).
+- **The cap forgets no one** (the owner): a deserter or a betrayer hunts past three, and no other revenant is
+  forgotten to make room.
 - **Gear, arts, errands and stars must be balanced** (the owner).
 - **Names**: the system and everything in it are called revenants (Mac).
 - An event's own foe (a Starfall master, a staff event's boss, a rite's faithful) never rises (`unquietMark.js`

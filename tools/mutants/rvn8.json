@@ -234,15 +234,6 @@
     ]
   },
   {
-    "name": "RVN8-cap-buries",
-    "file": "src/systems/revenant/revenant.js",
-    "old": "!x.out && !x.took?.length).sort(",
-    "new": "!x.out).sort(",
-    "tests": [
-      "test/systems/rvn8_took.test.js"
-    ]
-  },
-  {
     "name": "RVN8-mirror-wins",
     "file": "src/systems/revenant/revenant.js",
     "old": "    r.took = s?.took ? s.took.slice() : [];   // RVN8",
