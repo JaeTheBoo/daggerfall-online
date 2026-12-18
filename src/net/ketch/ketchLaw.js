@@ -83,11 +83,20 @@ export const KT_THEATRES = Object.freeze([0, 2, 3, 4, 5, 6, 7, 8]);
 export const KT_STATION_CITIES = Object.freeze(
   Array.from({ length: 9 }, (_, t) => (KT_STATION_CROWNS[t] ? kingdomSeatName(KT_STATION_CROWNS[t]) : null)),
 );
-/** The lanes whose ship keeps station west of her city: on the lore land the sea lies east of Torval, so she keeps the
- *  landward side, turned half round. Every other station is kept east, as Daggerfall's. */
-export const KT_WEST_STATIONS = Object.freeze([7]);
+/** The lanes whose ship keeps station west of her city, turned half round: one whose east is sea or another province's.
+ *  On the lore land every station's east is its own ground, so each is kept east, as Daggerfall's. */
+export const KT_WEST_STATIONS = Object.freeze([]);
+let westStations = KT_WEST_STATIONS;
+/**
+ * Stands another list of west stations in for KT_WEST_STATIONS: a test's, so the west side is tried on a land that has
+ * none. No list, the law's again.
+ * @param {ReadonlyArray<number> | null} [list] the theatres kept west
+ */
+export function setKetchWestStations(list = null) {
+  westStations = list ?? KT_WEST_STATIONS;
+}
 /** The side of her city a station's ship keeps: 1 east, -1 west. */
-export const ketchStationSide = (theatre = 0) => (KT_WEST_STATIONS.includes(theatre) ? -1 : 1);
+export const ketchStationSide = (theatre = 0) => (westStations.includes(theatre) ? -1 : 1);
 /** KETCH-EVERYWHERE: a theatre's voyage numbers start this far past the last's - the gates' lane span (net/gate/gateLaw.js
  *  GATE_LANE_SPAN, pinned equal), a hundred million voyages of ten hours a theatre. */
 export const KT_THEATRE_SPAN = 100_000_000;

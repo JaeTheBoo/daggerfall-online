@@ -160,7 +160,7 @@ export const MOUNTAIN_RANGES = Object.freeze([
     pts: [
       [137.65, 72.51],
       [141.74, 79.96],
-      [144.86, 84.97],
+      [143.6, 82],
     ],
   }),
   Object.freeze({
@@ -177,7 +177,7 @@ export const MOUNTAIN_RANGES = Object.freeze([
     w: 3.5,
     gain: 1,
     pts: [
-      [147.45, 93.46],
+      [150.8, 97.6],
       [159.27, 102.94],
       [168.68, 100.96],
       [176.33, 106.5],
@@ -269,10 +269,13 @@ export const RIVERS = Object.freeze([
   Object.freeze({
     name: 'White River',
     pts: [
-      [169.4, 86.2],
-      [170.36, 83.06],
-      [173.65, 78.77],
-      [176.72, 76.23],
+      [156.3, 93.8],
+      [156.6, 89.5],
+      [158.2, 86.3],
+      [163, 85.4],
+      [169, 84.6],
+      [173.65, 82],
+      [176.72, 78.5],
       [178.59, 73.96],
     ],
   }),
@@ -288,23 +291,37 @@ export const RIVERS = Object.freeze([
   Object.freeze({
     name: 'Strid',
     pts: [
-      [157.8, 137.93],
-      [144.11, 145.6],
-      [131.09, 151.01],
+      [152.5, 146.7],
+      [147.5, 145.8],
+      [142.82, 144.99],
+      [142.33, 148.06],
+      [140.37, 149.55],
+      [138.3, 150.75],
+      [136.23, 151.57],
+      [134.16, 151.89],
+      [132.1, 152.1],
+      [130.07, 152.31],
+      [128.68, 152.41],
     ],
   }),
   Object.freeze({
     name: 'Xylo',
     pts: [
-      [137.15, 157.84],
-      [141.35, 166.31],
-      [147.08, 178.64],
-      [148.87, 188.92],
+      [139.5, 155],
+      [143.5, 160.5],
+      [142.2, 166.5],
+      [141.6, 172.5],
+      [142.8, 179],
+      [145.6, 183.4],
+      [148.6, 186.6],
+      [150, 190.5],
+      [150.3, 195.8],
     ],
   }),
   Object.freeze({
     name: 'Thir',
     pts: [
+      [223.2, 130.2],
       [228.25, 128.52],
       [234.83, 123.16],
       [243.41, 118.79],
@@ -324,12 +341,12 @@ export const SEAS = Object.freeze([
 ]);
 
 /** The cities beyond the Bay: each province's capital and great towns, at most sixteen a province, in map squares on
- *  the lore land. Each stands where UESP's copy of Oblivion's codex map sets it (Morthal, which the codex lacks, where
- *  Skyrim sets it), carried with the land onto ESO's coasts, or where ESO's zone maps set it (Summerset, Vvardenfell,
- *  Stros M'Kai and many coastal towns). Each is moved onto its own province's land where a coast or a border lies
- *  otherwise, and out of the Bay's rectangle, whose land and cities are MAPS.BSA's: Skaven and Dragonstar stand past
- *  its edge. A province's order is its cities' place ids, so a new city goes last. `capital` marks the seat the
- *  continent shows at any zoom; `port` a city the lore sets on the sea, which stands on its shore. */
+ *  the lore land. Each stands about where Lady Nerevar's map of Tamriel's nations, fitted to these coasts, or ESO's
+ *  zone maps set it. Near the Bay her map's west misses Daggerfall's land, so western Skyrim's and Hammerfell's stand
+ *  where Oblivion's codex map does, carried with the land (Morthal, which it lacks, where Skyrim does). None stands on
+ *  another province's land or in the Bay's rectangle, whose cities are MAPS.BSA's. A province's order is its cities'
+ *  place ids, so a new city goes last. `capital` marks the seat the continent shows at any zoom; `port` a city the
+ *  lore sets on the sea, which stands on its shore. */
 /** @type {ReadonlyArray<Readonly<{ name: string, province: string, at: number[], capital?: boolean, port?: boolean }>>} */
 export const CITIES = Object.freeze(
   [
@@ -351,7 +368,7 @@ export const CITIES = Object.freeze(
     // Skyrim
     { name: 'Solitude', province: 'Skyrim', at: [149.69, 63.94], capital: true, port: true },
     { name: 'Windhelm', province: 'Skyrim', at: [180.94, 77.19], port: true },
-    { name: 'Whiterun', province: 'Skyrim', at: [170.32, 82.71] },
+    { name: 'Whiterun', province: 'Skyrim', at: [155.2, 87] },
     { name: 'Riften', province: 'Skyrim', at: [187, 95.76] },
     { name: 'Winterhold', province: 'Skyrim', at: [169.81, 68.44], port: true },
     { name: 'Markarth', province: 'Skyrim', at: [143.37, 75.15] },
@@ -360,52 +377,52 @@ export const CITIES = Object.freeze(
     { name: 'Morthal', province: 'Skyrim', at: [154.96, 69.93] },
     { name: 'Raven Rock', province: 'Skyrim', at: [197.21, 72.17], port: true },
     // Morrowind
-    { name: 'Mournhold', province: 'Morrowind', at: [231.12, 124.81], capital: true },
+    { name: 'Mournhold', province: 'Morrowind', at: [222.5, 130.7], capital: true },
     { name: 'Blacklight', province: 'Morrowind', at: [189.06, 78.06] },
-    { name: 'Necrom', province: 'Morrowind', at: [252, 105.1], port: true },
+    { name: 'Necrom', province: 'Morrowind', at: [257.2, 108.4], port: true },
     { name: 'Ebonheart', province: 'Morrowind', at: [217.5, 107.4], port: true },
     { name: 'Tear', province: 'Morrowind', at: [241.76, 144.67] },
     { name: "Ald'ruhn", province: 'Morrowind', at: [214.45, 88.73] },
     { name: 'Vivec', province: 'Morrowind', at: [220.45, 106.74], port: true },
     { name: 'Balmora', province: 'Morrowind', at: [214.39, 97.01] },
     { name: 'Sadrith Mora', province: 'Morrowind', at: [234.57, 91.16], port: true },
-    { name: 'Narsis', province: 'Morrowind', at: [223.38, 134.39] },
+    { name: 'Narsis', province: 'Morrowind', at: [214.9, 136.7] },
     // the Imperial Province
     { name: 'Imperial City', province: 'Imperial', at: [167.58, 130.66], capital: true },
-    { name: 'Anvil', province: 'Imperial', at: [111.77, 147.77], port: true },
-    { name: 'Kvatch', province: 'Imperial', at: [137.25, 139.03] },
-    { name: 'Skingrad', province: 'Imperial', at: [158.34, 131] },
-    { name: 'Chorrol', province: 'Imperial', at: [154.51, 114.71] },
-    { name: 'Bruma', province: 'Imperial', at: [166.86, 101.4] },
-    { name: 'Cheydinhal', province: 'Imperial', at: [189.42, 112.84] },
-    { name: 'Bravil', province: 'Imperial', at: [175.44, 144.57] },
+    { name: 'Anvil', province: 'Imperial', at: [116.5, 151.4], port: true },
+    { name: 'Kvatch', province: 'Imperial', at: [131.2, 144.1] },
+    { name: 'Skingrad', province: 'Imperial', at: [143.9, 141.6] },
+    { name: 'Chorrol', province: 'Imperial', at: [147.4, 122.6] },
+    { name: 'Bruma', province: 'Imperial', at: [168.1, 110.4] },
+    { name: 'Cheydinhal', province: 'Imperial', at: [184, 122] },
+    { name: 'Bravil', province: 'Imperial', at: [174.5, 150.9] },
     { name: 'Leyawiin', province: 'Imperial', at: [179.24, 174.4], port: true },
     // Black Marsh
     { name: 'Helstrom', province: 'BlackMarsh', at: [215.27, 170.81], capital: true },
-    { name: 'Stormhold', province: 'BlackMarsh', at: [218.77, 149.23] },
-    { name: 'Gideon', province: 'BlackMarsh', at: [194.37, 178.76] },
+    { name: 'Stormhold', province: 'BlackMarsh', at: [212.5, 146.8] },
+    { name: 'Gideon', province: 'BlackMarsh', at: [188.7, 174.2] },
     { name: 'Blackrose', province: 'BlackMarsh', at: [211.98, 193.68] },
     { name: 'Lilmoth', province: 'BlackMarsh', at: [219.79, 200.69], port: true },
-    { name: 'Soulrest', province: 'BlackMarsh', at: [194.03, 200.6], port: true },
+    { name: 'Soulrest', province: 'BlackMarsh', at: [190.5, 196.7], port: true },
     { name: 'Archon', province: 'BlackMarsh', at: [230.18, 186.88], port: true },
     { name: 'Thorn', province: 'BlackMarsh', at: [233.37, 149.53] },
     // Elsweyr
-    { name: 'Torval', province: 'Elsweyr', at: [163.53, 181.55], capital: true, port: true },
+    { name: 'Torval', province: 'Elsweyr', at: [153.6, 191.8], capital: true, port: true },
     { name: 'Senchal', province: 'Elsweyr', at: [171.01, 194.44], port: true },
-    { name: 'Riverhold', province: 'Elsweyr', at: [168.25, 140.33] },
-    { name: 'Dune', province: 'Elsweyr', at: [158.8, 146.04] },
-    { name: 'Rimmen', province: 'Elsweyr', at: [173.72, 153.52] },
-    { name: 'Orcrest', province: 'Elsweyr', at: [168.47, 150.25] },
-    { name: 'Corinthe', province: 'Elsweyr', at: [170.67, 176.77] },
+    { name: 'Riverhold', province: 'Elsweyr', at: [158.9, 157.3] },
+    { name: 'Dune', province: 'Elsweyr', at: [150.1, 155] },
+    { name: 'Rimmen', province: 'Elsweyr', at: [170.4, 159.7] },
+    { name: 'Orcrest', province: 'Elsweyr', at: [159.1, 165.8] },
+    { name: 'Corinthe', province: 'Elsweyr', at: [162.2, 180] },
     // Valenwood
     { name: 'Falinesti', province: 'Valenwood', at: [127.7, 156.07], capital: true },
-    { name: 'Elden Root', province: 'Valenwood', at: [147.25, 175.13] },
-    { name: 'Silvenar', province: 'Valenwood', at: [136.88, 157.43] },
-    { name: 'Haven', province: 'Valenwood', at: [162.44, 191.36], port: true },
-    { name: 'Woodhearth', province: 'Valenwood', at: [119.18, 175.45], port: true },
-    { name: 'Southpoint', province: 'Valenwood', at: [148.92, 192.13], port: true },
-    { name: 'Arenthia', province: 'Valenwood', at: [155.78, 141.16] },
-    { name: 'Greenheart', province: 'Valenwood', at: [131.74, 183.93] },
+    { name: 'Elden Root', province: 'Valenwood', at: [140.5, 187.6] },
+    { name: 'Silvenar', province: 'Valenwood', at: [130.1, 160.9] },
+    { name: 'Haven', province: 'Valenwood', at: [146.5, 196], port: true },
+    { name: 'Woodhearth', province: 'Valenwood', at: [106.5, 182.8], port: true },
+    { name: 'Southpoint', province: 'Valenwood', at: [134, 195], port: true },
+    { name: 'Arenthia', province: 'Valenwood', at: [145.1, 147.66] },
+    { name: 'Greenheart', province: 'Valenwood', at: [120.7, 190.1] },
     // Sumurset Isle
     { name: 'Alinor', province: 'Sumurset', at: [57.26, 195.06], capital: true, port: true },
     { name: 'Cloudrest', province: 'Sumurset', at: [67.41, 176.88] },

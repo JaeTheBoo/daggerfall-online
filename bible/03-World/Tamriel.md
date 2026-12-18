@@ -32,8 +32,9 @@ and `Arena-Provinces.md`.
 - **The authored tables** (`src/world/tamriel/tamrielGeography.js`). The cities, ranges, rivers, lakes and seas sit on
   the lore grid, placed from the lore maps: 73 cities, at most 16 a province, the Imperial City at map square
   (167.58, 130.66). The provinces' rings are the lore land's coast cut by the border lines, baked into `loreRingsData.js`
-  by `tools/loreTamriel/bakeLoreRings.mjs`; a test holds the module to a fresh bake. Below Lake Rumare the Niben is
-  the border of the Imperial Province and Elsweyr. The zones' seeds are on the same grid (`Tamriel-Biomes.md`).
+  by `tools/loreTamriel/bakeLoreRings.mjs`; a test holds the module to a fresh bake. Cyrodiil meets Valenwood along
+  the Strid and Hammerfell along the Brena; Elsweyr's border runs two or three squares west of the Niben. The zones'
+  seeds are on the same grid (`Tamriel-Biomes.md`).
 - **The land law** (`src/world/tamriel/fineLandLaw.js`, read through `tamrielLand.js` `landLaw`). One law answers land,
   sea and province for every point past the Bay: signed distances from the cells' labels, made a 64-cell tile at a time
   as reads need them and read bilinear, so each cell keeps its label and coasts and borders run straight across
@@ -61,7 +62,7 @@ and `Arena-Provinces.md`.
   the city to the Niben Bay and from the bay down to the Topal Bay. The course runs through the centres of its map
   squares, each of them sea on the trace's square grid, so the sea lanes find the river too. `LORE_WATERFRONT_ARM`
   carves an arm from under the city's south edge to the river, so the Waterfront canal is short. Ships sail up the
-  Niben to the Waterfront, and its packets run to Leyawiin and Torval. A lake is water the open sea cannot reach through
+  Niben to the Waterfront, and its packet runs to Leyawiin. A lake is water the open sea cannot reach through
   the trace's fine cells, so a strait narrower than a square still joins the sea.
 - **The causeway** (`src/world/tamriel/loreCauseway.js`). Talos Bridge crosses the city's own lake due west and lands
   at the span's edge. Past the span the heightmap draws a channel, an islet and Lake Rumare's west arm, which alone
@@ -113,7 +114,9 @@ and `Arena-Provinces.md`.
 - Past the Bay the land is the lore's: Transbot9's All Tamriel Heightmap at the Bay's own scale, bent onto the coasts
   of ESO's 2023 map (the owner). Its derived data ships, credited to Transbot9 and ZeniMax Online Studios in `LICENSE`
   and the page's credits. Neither map is in the repository.
-- Borders are those of 3E 433, from Oblivion's codex map (the owner's reference); Solstheim is Skyrim's.
+- Borders and the cities past the Bay follow Lady Nerevar's map of Tamriel's nations, fitted to these coasts, and
+  Oblivion's codex map (3E 433) where the Third Era differs: Solstheim is Skyrim's (the owner). Near the Bay her map's
+  west misses Daggerfall's land, so western Skyrim's and Hammerfell's cities keep the codex's places.
 - The heightmap's isles past the nine provinces are sea, so the map, the ground and the lanes agree (the owner).
 - The Imperial City's lake and the Niben are part of the sea, sailable by AI and player ships (the owner).
 - Landscapes follow the heightmap and are diverse below its grain; mountains stand as mountains (KPbICA's spec,

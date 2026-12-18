@@ -115,10 +115,13 @@ test('TESA12 the made places: PLACE_COUNTS a province - towns from TOWN_SLOT, vi
   const next = madePoint(cells, taken, 2, 16);
   assert.ok(Math.hypot(next.x - first.x, next.y - first.y) > 0, 'one taken: another point, farther than the first draw (0 from it)');
   assert.equal(madePoint([], [], 2, 16), null);
-  // spread: 33 places on Skyrim's 100 x 50 - no two nearer than three picture pixels (45 km)
+  // spread: 33 places on Skyrim's 100 x 50 - no two nearer than three picture pixels (45 km), but two lore cities: those
+  // stand where the lore sets them, and two south of this strip (Whiterun, Falkreath) snap onto its edge side by side
   const sk = model.places.filter((p) => p.province === 'Skyrim');
   let near = Infinity;
-  for (let i = 0; i < sk.length; i++) for (let j = 0; j < i; j++) near = Math.min(near, Math.hypot(sk[i].px - sk[j].px, sk[i].py - sk[j].py));
+  for (let i = 0; i < sk.length; i++)
+    for (let j = 0; j < i; j++)
+      if (sk[i].kind !== 'city-state' || sk[j].kind !== 'city-state') near = Math.min(near, Math.hypot(sk[i].px - sk[j].px, sk[i].py - sk[j].py));
   assert.ok(near >= 3, `the nearest two ${near.toFixed(2)} apart`);
   // no land, no places; the same trace, the same places
   assert.deepEqual(makeTamrielPlaces(rectTrace([SKYRIM_LAND])).places.filter((p) => p.province === 'Morrowind'), []);
@@ -203,7 +206,7 @@ test('TESA12 no Arena: no reader, no card, no store read - the boot empties the 
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 
-test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 73 cities stands on its own point (none lost, none snapped), and every province has its eight towns and sixteen villages - 289 places, 39 of them ports (Woodhearth inland on this land), every one on a pixel', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 73 cities stands on its own point (none lost, none snapped), and every province has its eight towns and sixteen villages - 289 places, 43 of them ports, every one on a pixel', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   await installLoreWorld();
   const m = arenaPlaces();
   assert.equal(CITIES.length, 73);
@@ -214,7 +217,7 @@ test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 73 cities st
     assert.deepEqual([mine.filter((p) => p.kind === 'town').length, mine.filter((p) => p.kind === 'village').length], [8, 16], key);
   }
   const px = arenaPixels();
-  assert.deepEqual([m.places.length, px.stood.filter((p) => p.port).length], [289, 39], 'the places, and the ports: the lore\'s and those the sea bears on');
-  assert.deepEqual(px.stood.filter((p) => !p.port && CITIES.some((c) => c.port && c.name === p.name)).map((p) => p.name), ['Woodhearth'], 'no shore within SHORE_REACH: no port');
+  assert.deepEqual([m.places.length, px.stood.filter((p) => p.port).length], [289, 43], 'the places, and the ports: the lore\'s and those the sea bears on');
+  assert.deepEqual(px.stood.filter((p) => !p.port && CITIES.some((c) => c.port && c.name === p.name)).map((p) => p.name), [], 'every lore port within SHORE_REACH of a shore');
   assert.deepEqual([px.unstood.map((p) => p.name), px.stood.length], [[], 289], 'every place on a pixel');
 });

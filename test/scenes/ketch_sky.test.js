@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ketchSkyPose, ketchSkyMatrix, createKetchSky, KT_SKY, KT_STATION_MID, KT_LIFT_AT, KT_BOARD_HOLD_MS, KT_SKY_BUCKET, KT_SKY_TEXT, KT_LIFT_NEAR_M, ketchStationMid, ketchLiftAt, ketchSkyBucket } from '../../src/scenes/ketch/ketchSky.js';
-import { ketchVoyageOf, KT_SIGHT_MS, ketchVoyageNumber } from '../../src/net/ketch/ketchLaw.js';
+import { ketchVoyageOf, KT_SIGHT_MS, ketchVoyageNumber, setKetchWestStations } from '../../src/net/ketch/ketchLaw.js';
 import { deckToDungeon, KT_ANCHOR_LIFT } from '../../src/net/ketch/ketchDeck.js';
 import { KT_GROUND, KT_SKY_CHAIN, buildKetchShip } from '../../src/world/ketch/ketchModel.js';
 
@@ -51,7 +51,9 @@ test('KETCH HER MATRIX: at her station her anchor-lift hangs where the map says 
   assert.ok(bow0[2] < stern0[2], 'at her heading the bow south (deck +z north)');
 });
 
-test("KETCH A STATION KEPT WEST: Torval's ship is the east's turned half round about her city - sighted far to the west, bow east; at her station bow north, her lift west of the city; gone east - and her whole ship the east's mirrored through the city's middle; every other station's as Daggerfall's (mutants: the west side forgotten in the pose; her lift left east; her middle left east)", () => {
+test("KETCH A STATION KEPT WEST: a ship kept west of her city (Torval's, stood in: the lore land keeps none west) is the east's turned half round about her city - sighted far to the west, bow east; at her station bow north, her lift west of the city; gone east - and her whole ship the east's mirrored through the city's middle; every other station's as Daggerfall's (mutants: the west side forgotten in the pose; her lift left east; her middle left east)", (t) => {
+  setKetchWestStations([7]);
+  t.after(() => setKetchWestStations());
   const w = ketchVoyageOf(ketchVoyageNumber(2, 7));
   const s0 = ketchSkyPose(w.sightAt, 7);
   assert.ok(near(s0.dx, -KT_SKY.approach) && near(s0.yaw, (3 * Math.PI) / 2), 'far west, bow east');

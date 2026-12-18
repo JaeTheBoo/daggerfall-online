@@ -175,7 +175,7 @@ async function world() {
   const { Arch3dFile } = await import('../../../src/formats/arch3dFile.js');
   const arch = new Arch3dFile(); arch.load(new Uint8Array(readFileSync(join(ARENA2, 'ARCH3D.BSA'))));
   const P = w.places.provinceQuestPlaces;
-  const door = createLairDoor({ maps: w.maps, blocks: w.blocks, arch, locations: w.locationIndex, dungeons: new Map(), regions: new Map(), here: () => ({ x: 1591, y: 892 }), enhanced: () => false, pastBay: P });
+  const door = createLairDoor({ maps: w.maps, blocks: w.blocks, arch, locations: w.locationIndex, dungeons: new Map(), regions: new Map(), here: () => ({ x: 1572, y: 798 }), enhanced: () => false, pastBay: P });
   return (_world = { ...w, P, door });
 }
 
@@ -205,16 +205,16 @@ test('LAIR-WORLD on the player\'s data: THE PLACES HOST - `lairAt` is the build\
   assert.equal(P.lairCloneAt(1591, 892), null);
 });
 
-test('LAIR-WORLD on the player\'s data: THE DOOR - the ring about a pixel past the Bay names its lairs, each one the player can go down into, in Cyrodiil\'s region; of the 305 graveyards past the Bay within 200 pixels of the Imperial City 11 are laid on a doorless template - never offered, each mended to an enterable lair (mutants: the door\'s lairs past the Bay unread; their plan unlaid)', { skip: !HAS && 'no ARENA2_PATH' }, async () => {
+test('LAIR-WORLD on the player\'s data: THE DOOR - the ring about a pixel past the Bay names its lairs, each one the player can go down into, in Cyrodiil\'s region; of the 347 graveyards past the Bay within 200 pixels of the Imperial City 13 are laid on a doorless template - never offered, each mended to an enterable lair (mutants: the door\'s lairs past the Bay unread; their plan unlaid)', { skip: !HAS && 'no ARENA2_PATH' }, async () => {
   const { P, door } = await world();
-  const ring = door({ x: 1591, y: 892 }).dungeons;
-  for (const name of ['The Hold of Xersion', 'Ruins of The Percles Farmstead', 'Ruins of Caecles Hall']) assert.ok(ring.some((d) => d.name === name), name);
+  const ring = door({ x: 1572, y: 798 }).dungeons;
+  for (const name of ['Tower Androsar', 'Ruins of Old Germanandros\'s Shack', 'Ruins of Calision\'s Hold']) assert.ok(ring.some((d) => d.name === name), name);
   assert.ok(ring.length >= 3 && ring.every((d) => d.region === 70 && door().enterable(d.px, d.py)), 'enterable, Cyrodiil\'s');
-  assert.ok(!ring.some((d) => d.name === 'The Graves of Mesar'), 'its doorless graveyard never offered');
+  assert.ok(!ring.some((d) => d.name === 'The Graves of Caesar'), 'its doorless graveyard never offered');
   const graves = P.lairsNear(1591, 800, 200).filter((r) => r.type === LOCATION_TYPES.Graveyard);
   const shut = graves.filter((r) => !door().enterable(r.px, r.py));
   // the lore land's graveyards about the Imperial City, and the doorless among them
-  assert.deepEqual([graves.length, shut.length], [305, 11]);
+  assert.deepEqual([graves.length, shut.length], [347, 13]);
   for (const g of shut) {
     const to = door({ x: g.px, y: g.py }).nearest(g.px, g.py);
     assert.ok(to && door().enterable(to.px, to.py) && to.px >= 1000, `${g.name}: mended past the Bay`);
@@ -227,9 +227,9 @@ test('LAIR-WORLD on the player\'s data: A DEED AND A BOARD PAST THE BAY - a reve
   const r = N.revenantDeed(me('char-lairworld-data'), foeOf(), 'slew', { mobileType: M.Orc, rolls: () => 0 });
   assert.ok(r.lair && r.lair.px >= 1000 && r.lair.region === 70 && door().enterable(r.lair.px, r.lair.py), JSON.stringify(r.lair));
   const dungeonAt = (x, y) => P.lairAt(x, y)?.name || null, graveyardAt = (x, y) => P.lairAt(x, y)?.type === LOCATION_TYPES.Graveyard;
-  const d = B.bountyDungeons(1591, 892, dungeonAt, graveyardAt);
-  assert.ok(d.some((x) => x.name === 'The Graves of Mesar' && x.graveyard), 'a graveyard\'s hunt in the open air outside it');
-  assert.ok(d.some((x) => x.name === 'Ruins of The Percles Farmstead' && !x.graveyard));
-  const posts = B.boardPostings({ day: 900, px: 1591, py: 892, name: 'Imperial City', level: 5, sites: B.bountySites(1591, 892, () => true), dungeons: d });
+  const d = B.bountyDungeons(1572, 798, dungeonAt, graveyardAt);
+  assert.ok(d.some((x) => x.name === 'The Graves of Caesar' && x.graveyard), 'a graveyard\'s hunt in the open air outside it');
+  assert.ok(d.some((x) => x.name === 'Ruins of Old Germanandros\'s Shack' && !x.graveyard));
+  const posts = B.boardPostings({ day: 900, px: 1572, py: 798, name: 'Imperial City', level: 5, sites: B.bountySites(1572, 798, () => true), dungeons: d });
   assert.ok(posts.some((p) => p.kind === 'dungeon'), 'an underground hunt past the Bay');
 });

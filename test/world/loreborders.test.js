@@ -1,6 +1,6 @@
 // The lore land's provinces (src/world/tamriel/loreBorders.js): authored border lines, seed floods between them, and
-// islands joined to the province nearest them by sea. The cities are the codex map's, read off it in map squares and
-// carried through the bend onto ESO's coasts.
+// islands joined to the province nearest them by sea. The cities are points in map squares on the bent land, at or
+// near their places in tamrielGeography.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LORE_LAND } from '../../src/world/tamriel/loreLandData.js';
@@ -21,8 +21,8 @@ const CITIES = Object.freeze({
   HighRock: { Northpoint: [106.01, 67.04], Evermor: [119.56, 78.16] },
   Morrowind: { Vivec: [216.33, 106.97], Balmora: [214.39, 97.01], Necrom: [248.37, 106.24], Narsis: [223.66, 134.92], Tear: [242.05, 143.83] },
   BlackMarsh: { Stormhold: [214.49, 152.26], Thorn: [233.45, 149.61], Gideon: [197.35, 178.42], Helstrom: [213.86, 182.47], Archon: [231.03, 184.21] },
-  Elsweyr: { Dune: [160.64, 145.85], Rimmen: [174.56, 150.34] },
-  Valenwood: { Silvenar: [144.26, 156.44], Woodhearth: [116.11, 175.33], 'Elden Root': [141.36, 177.73] },
+  Elsweyr: { Dune: [150.1, 155], Rimmen: [170.4, 159.7] },
+  Valenwood: { Silvenar: [144.26, 156.44], Woodhearth: [116.11, 175.33], 'Elden Root': [140.5, 187.6] },
   Sumurset: { Alinor: [65.46, 183.67], Shimmerene: [77.2, 186.21] },
 });
 

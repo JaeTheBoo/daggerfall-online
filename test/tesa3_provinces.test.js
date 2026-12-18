@@ -101,8 +101,8 @@ const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK']
 test('TESA3 with ARENA2: on the lore land Winterhold\'s pixel is Skyrim\'s, Mournhold\'s country Morrowind\'s and the Bay\'s own Daggerfall none', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   await installLoreWorld();
   const pixelOf = (name) => pictureToBay(...CITIES.find((c) => c.name === name).at).map(Math.floor);
-  assert.deepEqual([pixelOf('Winterhold'), pixelOf('Mournhold')], [[1618, -170], [2566, 702]]);
+  assert.deepEqual([pixelOf('Winterhold'), pixelOf('Mournhold')], [[1618, -170], [2432, 793]]);
   assert.equal(provinceKeyBeyondBay(1618, -170), 'Skyrim');
-  assert.equal(provinceKeyBeyondBay(2566, 702), 'Morrowind', 'Mournhold\'s own point');
+  assert.equal(provinceKeyBeyondBay(2432, 793), 'Morrowind', 'Mournhold\'s own point');
   assert.equal(provinceKeyBeyondBay(207, 213), null);
 });

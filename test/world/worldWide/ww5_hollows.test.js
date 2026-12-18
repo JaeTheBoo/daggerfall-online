@@ -275,7 +275,7 @@ test('WW5 THE PAGE: the hub\'s `ev` to the Bay\'s host, a province\'s `ln` to it
   assert.equal(P.scans, 0, 'Skyrim\'s risen Hollow a province away: its ground never asked');
   assert.equal(P.lanes.record(), P.lanes.record(1));
   assert.equal(P.lanes.record(SKY_S + 1).s, SKY_S + 1, 'a slot\'s own lane\'s record');
-  P.here = { x: 1520, y: -190 };   // in Skyrim
+  P.here = { x: 1465, y: -135 };   // in Skyrim
   P.lanes.frame();
   assert.ok(P.scans > 0, 'standing in its province: its ground asked');
   const sky = P.lanes.hollow(SKY_S + 1);
@@ -306,7 +306,7 @@ test('WW5 THE PAGE: the hub\'s `ev` to the Bay\'s host, a province\'s `ln` to it
   assert.deepEqual(P.cast, [], 'nor Skyrim\'s end me out of the Bay\'s');
   assert.ok(!P.stood.has(sky.key), 'Skyrim\'s taken down');
   // the Timers and the map: every lane's
-  const Q = page({ here: { x: 1520, y: -190 } });
+  const Q = page({ here: { x: 1465, y: -135 } });
   Q.clock = T0 + SD_FIRST_RISE_MS + M;
   Q.lanes.heard({ k: 'ev', ...bayRec });
   const found = sdFind(skyRec, T0 + SD_FIRST_RISE_MS + M, 'Mara');
@@ -327,7 +327,7 @@ test('WW5 A PROVINCE\'S GROUND MADE AGAIN: its Hollow stands while its theatre i
   const moved = scanTheatreGate({ towns: movedTowns, placeAt: (x, y) => movedAt.get(`${x},${y}`) ?? null, inTheatre: () => true, areaAt: () => 300, wet: () => false, theatre: SKY });
   const G = { gen: 1, cur: sk.scan, towns: sk.towns, queue: [], stood: new Map(), said: [], clock: T0 + SD_FIRST_RISE_MS + M };
   const seams = (over) => createSdLanes({
-    now: () => G.clock, here: () => ({ x: 1520, y: -190 }), scan: () => null, cities: () => [], templates: () => [LAB], where: () => ({}),
+    now: () => G.clock, here: () => ({ x: 1465, y: -135 }), scan: () => null, cities: () => [], templates: () => [LAB], where: () => ({}),
     stand: (key, loc) => G.stood.set(key, loc), unstand: (key) => G.stood.delete(key), inside: () => false,
     door: () => null, feet: () => null, sendFound: () => true, say: (t) => G.said.push(t), regionName: (r) => `Region ${r}`, castOut: () => true, standing: () => null,
     landVersion: () => 1, ...over,

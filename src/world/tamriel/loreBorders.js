@@ -1,6 +1,7 @@
 // @ts-check
-// The provinces of the lore land: border lines in map squares on loreLandData.js's grid, authored from UESP's copy of
-// Oblivion's codex map (the borders of 3E 433, so Blackwood is Cyrodiil's), since the heightmap carries no borders.
+// The provinces of the lore land: border lines in map squares on loreLandData.js's grid, since the heightmap carries
+// no borders. They follow Lady Nerevar's map of Tamriel's nations, fitted to these coasts and eased to meet the cities
+// (tamrielGeography.js), and Oblivion's codex map where the Third Era differs.
 // A province is the land a seed's flood reaches without crossing a line. An island takes the province nearest it by
 // sea if at most ISLE_SEA_SQUARES squares of sea lie between; land on the way is free, so a chain of isles joins its
 // province. Farther land belongs to no province, and the trace makes it sea (loreTrace.js).
@@ -29,30 +30,103 @@ export const BORDER_LINES = Object.freeze([
   // Wrothgarians run on a little past the Bay
   {
     between: ['HighRock', 'Hammerfell'],
-    points: [[112, 90], [126, 95], [129, 97.35], [130.62, 97.4], [131.49, 91.85], [133.43, 85.66], [134.55, 83.22]],
+    points: [
+      [112, 90], [126, 95], [129, 97.35], [130.62, 97.4], [131.49, 91.85], [133.43, 85.66], [134.55, 83.22],
+    ],
   },
-  { between: ['HighRock', 'Skyrim'], points: [[134.8, 59.96], [133.36, 66.19], [130.68, 69.1], [128.44, 72.24], [127.59, 76.61], [130, 79.22], [134.55, 83.22]] },
-  { between: ['Skyrim', 'Hammerfell'], points: [[134.55, 83.22], [140.59, 86.99], [147.15, 89.62], [153.09, 96.08]] },
-  { between: ['Hammerfell', 'Imperial'], points: [[153.09, 96.08], [146.96, 107.59], [135.06, 121.36], [123.83, 129.34], [120.84, 134.43], [116.28, 136.77]] },
-  { between: ['Skyrim', 'Imperial'], points: [[153.09, 96.08], [173.59, 94.46], [183.24, 96.29], [191.47, 97.12]] },
-  { between: ['Skyrim', 'Morrowind'], points: [[176.23, 65.64], [181.87, 75.91], [186.36, 86.49], [191.47, 97.12]] },
-  { between: ['Imperial', 'Morrowind'], points: [[191.47, 97.12], [193.41, 109.06], [199.08, 126.26], [208.58, 146.16]] },
-  { between: ['Morrowind', 'BlackMarsh'], points: [[208.58, 146.16], [221.35, 146.74], [235.15, 145.69], [241.15, 147.74], [248.69, 150.48]] },
-  { between: ['Imperial', 'BlackMarsh'], points: [[208.58, 146.16], [196.22, 152.26], [194.03, 166.28], [191.54, 182.84], [190.04, 185.36], [189, 187.1]] },
-  { between: ['Imperial', 'Valenwood'], points: [[111.62, 149.42], [119.81, 147.63], [127, 145.2], [130, 146.2], [139.45, 143.67], [156.59, 140.53]] },
-  // east to the Niben below Lake Rumare, then down the river to the Topal Bay
+  {
+    between: ['HighRock', 'Skyrim'],
+    points: [
+      [134.8, 59.96], [133.36, 66.19], [130.68, 69.1], [128.44, 72.24], [127.59, 76.61], [130, 79.22],
+      [134.55, 83.22],
+    ],
+  },
+  {
+    between: ['Skyrim', 'Hammerfell'],
+    points: [
+      [134.55, 83.22], [136.05, 84.43], [137.92, 84.67], [141.22, 83.47], [144.19, 82.9], [145.93, 84],
+      [147.36, 87.02], [149.24, 90.12], [150.84, 94.01], [151.4, 96.54],
+    ],
+  },
+  // down to the Brena, then along it to the sea south of Rihad
+  {
+    between: ['Hammerfell', 'Imperial'],
+    points: [
+      [151.4, 96.54], [150.78, 99.04], [149.28, 100.48], [147.58, 101.02], [146.23, 103.05], [143.65, 107.49],
+      [142.18, 110.28], [141.22, 113.97], [139.64, 118.7], [137.75, 122.75], [135.9, 124.82], [134.32, 126.09],
+      [133.5, 130.68], [132.28, 131.8], [130.51, 132.72], [126.63, 132.84], [125.19, 134.22], [124.78, 134.11],
+      [121.68, 136.87], [121.15, 137.01], [121.26, 136.22], [120.69, 135.81], [120.3, 135.5],
+    ],
+  },
+  {
+    between: ['Skyrim', 'Imperial'],
+    points: [
+      [151.4, 96.54], [153.67, 99.32], [156.18, 102.35], [157.95, 102.48], [160.47, 102.9], [163.48, 102.3],
+      [167.46, 100.17], [171.46, 98.17], [174.33, 98.37], [177.1, 98.28], [180.57, 97.45], [184.1, 97.4],
+      [187.4, 97.9], [189.95, 98.6], [191.59, 98.93],
+    ],
+  },
+  {
+    between: ['Skyrim', 'Morrowind'],
+    points: [
+      [183.51, 75.22], [184.52, 77.26], [185.81, 80.24], [187.05, 82.81], [188.27, 85.22], [189.75, 87.59],
+      [191.36, 90.13], [191.96, 92.83], [191.96, 95.27], [191.59, 98.93],
+    ],
+  },
+  {
+    between: ['Imperial', 'Morrowind'],
+    points: [
+      [191.59, 98.93], [195.06, 102.03], [197.46, 105.94], [197.26, 109.79], [196.69, 115.31], [196.5, 119.8],
+      [198.73, 124.42], [201.04, 128.89], [202.31, 133.31], [203.45, 137.04],
+    ],
+  },
+  // east, then south into the inlet between Thorn and Tear's peninsula
+  {
+    between: ['Morrowind', 'BlackMarsh'],
+    points: [
+      [203.45, 137.04], [209.67, 138.2], [215.27, 138.4], [217.9, 139.3], [221.9, 140.9], [225.5, 143],
+      [229.2, 144.6], [232.9, 145.4], [235, 146.7], [236, 148.3], [236.3, 150.4], [235.9, 152.3],
+    ],
+  },
+  {
+    between: ['Imperial', 'BlackMarsh'],
+    points: [
+      [203.45, 137.04], [204.6, 141.45], [205.52, 145.37], [205.72, 147.56], [205.07, 148.96], [204.57, 151.74],
+      [204.58, 154.4], [204.15, 157.55], [202.77, 159.54], [200.9, 161.28], [198.91, 163.38], [196.59, 164.59],
+      [193.95, 166.69], [191.58, 168.87], [189, 171], [187.2, 173.4], [186.5, 176.5], [186.62, 178.72],
+      [185.81, 181.64], [185.12, 184.28], [184.5, 184.8],
+    ],
+  },
+  // up the Strid from its mouth to its source, then east to where Elsweyr begins
+  {
+    between: ['Imperial', 'Valenwood'],
+    points: [
+      [128.68, 152.41], [129.06, 152.42], [130.07, 152.31], [131.08, 152.32], [132.1, 152.1], [133.13, 152.12],
+      [134.16, 151.89], [135.2, 151.67], [136.23, 151.57], [137.26, 151.21], [138.3, 150.75], [139.39, 150.05],
+      [140.37, 149.55], [142.33, 148.06], [142.82, 144.99], [152.53, 146.73],
+    ],
+  },
+  // east above Dune and Rimmen, then south two or three squares west of the Niben to the Topal Bay
   {
     between: ['Imperial', 'Elsweyr'],
     points: [
-      [156.59, 140.53], [169, 139.5], [170.94, 140.01], [172.44, 144.4], [174.35, 148.27], [176.14, 151.08], [176.98, 155.78], [176.88, 160.51],
-      [176.94, 163.73], [176.49, 166.65], [176.14, 169.4], [177.03, 171.52], [177.6, 173.96], [177.46, 177.6], [179.05, 177.98], [180.03, 178.97],
+      [152.53, 146.73], [155.71, 147.32], [158.66, 148.39], [161.6, 149.58], [164.54, 151.02], [167.38, 152.58],
+      [170.37, 154.14], [172.48, 155.96], [173.93, 157.96], [174.26, 161.06], [174.2, 164.37], [174.32, 169.8],
+      [174.51, 173.97], [174.15, 177.9], [174, 180.64], [173.9, 183.47], [174.2, 184.8],
     ],
   },
-  { between: ['Valenwood', 'Elsweyr'], points: [[156.59, 140.53], [151.76, 155.37], [159.23, 176.85], [163.32, 188.65], [164.16, 195.35], [164.75, 201.14], [164.86, 202.07]] },
+  {
+    between: ['Valenwood', 'Elsweyr'],
+    points: [
+      [152.53, 146.73], [150.21, 151], [148.65, 154.11], [146.23, 157.45], [142.72, 162.25], [140.28, 167.01],
+      [139.27, 170.57], [140.15, 177.35], [142.31, 181.91], [144.87, 185.21], [147.13, 187.58], [148.23, 189.89],
+      [148.61, 192.86], [148.8, 194.04], [148.82, 196.35], [148.6, 196.7],
+    ],
+  },
 ]);
 
 /**
- * Where each province's flood starts, in map squares: a city of the province, well inside it. An island whose province
+ * Where each province's flood starts, in map squares: a point well inside the province. An island whose province
  * the lore names, not its distance, has a seed of its own: Solstheim is Skyrim's in the Third Era, and the Tenmar
  * coast, cut off from the rest of Elsweyr by sea, is Elsweyr's.
  */

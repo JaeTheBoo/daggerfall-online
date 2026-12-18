@@ -315,7 +315,7 @@ test('RUMARE-WATER the host\'s wiring: the ports\' open sea and the voyages\' se
 });
 
 const realSkip = HAVE ? false : 'ARENA2_PATH not set (sh tools/fetch-data.sh)';
-test('RUMARE-WATER (ARENA2): on the player\'s own files the Imperial City stands at the sea - its lake\'s samples the sea\'s own height, its isle a freeboard over it, its mouth the canal\'s water to the span\'s edge; the hull sails the lake and not the streets; the bake carves the lake deep; its harbour the Waterfront with lanes to Leyawiin and Torval and a voyage from the Topal Bay ashore at it', { skip: realSkip }, async () => {
+test('RUMARE-WATER (ARENA2): on the player\'s own files the Imperial City stands at the sea - its lake\'s samples the sea\'s own height, its isle a freeboard over it, its mouth the canal\'s water to the span\'s edge; the hull sails the lake and not the streets; the bake carves the lake deep; its harbour the Waterfront with a lane to Leyawiin and a voyage from the Topal Bay ashore at it', { skip: realSkip }, async () => {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
   const bytes = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
   const { MapsFile } = await import('../../src/formats/mapsFile.js');
@@ -381,9 +381,9 @@ test('RUMARE-WATER (ARENA2): on the player\'s own files the Imperial City stands
   const ports = createWorldPorts({ places, openSea: (x, y) => (water(x, y) && !pastBayLakeAt(x, y)) || rumareSeaPixel(x, y) }).list();
   const ic = /** @type {any} */ (ports.find((p) => p.name === 'Imperial City'));
   assert.deepEqual([ic?.px, ic?.py], [cx, cy + 10], 'the Waterfront');
-  // its packets down the Niben: the Niben Bay, the river's mouth and on across the Topal Bay
+  // its packet down the Niben to Leyawiin at the river's mouth
   const lanes = laneNetwork(ports, lw.open, BEYOND_LANE_MAX_PX, true).filter((l) => [l.a.id, l.b.id].includes(ic.id) && beyondLaneWay(l, lw.openNative));
-  assert.deepEqual(lanes.map((l) => (l.a.id === ic.id ? l.b.name : l.a.name)).sort(), ['Leyawiin', 'Torval']);
+  assert.deepEqual(lanes.map((l) => (l.a.id === ic.id ? l.b.name : l.a.name)).sort(), ['Leyawiin']);
   const sea = (x, y) => ground.getHeightMapValue(x, y) <= WATER_BYTE || rumareSeaPixel(x, y);
   // from the Topal Bay, up the Lower Niben and across Lake Rumare
   const [tx, ty] = pictureToBay(180.5, 185).map(Math.floor);

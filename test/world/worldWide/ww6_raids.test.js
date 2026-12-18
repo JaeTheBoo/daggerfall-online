@@ -571,7 +571,7 @@ test('WW6 with ARENA2: every province\'s lane over the lore land\'s registry wit
     places.registerLive(PAST_BAY_SOURCE, { stamp: () => [arenaPixels()], rows: () => pastBayPlaceRows({ pixels: arenaPixels(), templateOf: (p) => arenaTemplateOf(aT, p), capitals: true }) });
     // every lane: its towns, its areas, its day's raids (measured on the lore land)
     const lanes = Array.from({ length: RAID_LANES - 1 }, (_, i) => { const g = raidLaneGroups(places, i + 1, capitalStreet); return [PROVINCE_OF_ID[i + 1], g.reduce((s, x) => s + x.towns.length, 0), g.length, raidsForLane(frontNextDay(D, i + 1), i + 1, g).length]; });   // PIN MOVED: FRONTS - a province's day's raids on its turn
-    assert.deepEqual(lanes, [['HighRock', 29, 19, 10], ['Hammerfell', 32, 32, 16], ['Skyrim', 34, 32, 16], ['Morrowind', 34, 34, 17], ['Sumurset', 32, 32, 16], ['Valenwood', 32, 32, 16], ['Elsweyr', 31, 26, 13], ['BlackMarsh', 32, 32, 16], ['Imperial', 33, 33, 17]]);
+    assert.deepEqual(lanes, [['HighRock', 29, 19, 10], ['Hammerfell', 32, 32, 16], ['Skyrim', 34, 33, 17], ['Morrowind', 34, 34, 17], ['Sumurset', 32, 32, 16], ['Valenwood', 32, 31, 16], ['Elsweyr', 31, 30, 15], ['BlackMarsh', 32, 31, 16], ['Imperial', 33, 33, 17]]);
     for (let lane = 1; lane < RAID_LANES; lane++) { const off = frontNextDay(D, lane) + 1; assert.equal(frontStands(off, lane), false); assert.equal(raidsForLane(off, lane, raidLaneGroups(places, lane, capitalStreet)).length, 0, `${PROVINCE_OF_ID[lane]}: none off its turn`); }
     for (let lane = 1; lane < RAID_LANES; lane++) for (const g of raidLaneGroups(places, lane, capitalStreet)) for (const t of g.towns) assert.ok(raidSideOk({ key: `${g.region}:${t.index}:${D}`, px: t.px, py: t.py }), `${t.name}: its own side`);
     // the Bay's roll on the real table the old law's, to the byte
@@ -579,16 +579,16 @@ test('WW6 with ARENA2: every province\'s lane over the lore land\'s registry wit
     for (let day = D; day < D + 30; day++) assert.deepEqual(rollRaidTowns(day, bay, raidsPerDay(bay.length), raidDayRandom(day)), OLD.roll(day, bay, raidsPerDay(bay.length), OLD.random(day)));
     // a raid on a Skyrim town
     const r = raidsForLane(SKY, 3, raidLaneGroups(places, 3, capitalStreet))[0];   // PIN MOVED: FRONTS - Skyrim's turn, day 602
-    assert.deepEqual([raidKey(r), r.locationName, r.px, r.py, raidTypeName(r.type), r.startMinute, r.attackAmount], [`64:-1000130:${SKY}`, 'Ingmald', 1505, 123, 'bandits', 867857, 25]);
+    assert.deepEqual([raidKey(r), r.locationName, r.px, r.py, raidTypeName(r.type), r.startMinute, r.attackAmount], [`64:-1000102:${SKY}`, 'Falkreath', 1354, 224, 'bandits', 867857, 25]);
     const word = wordOf(r, { n: 3, s: 1 });
     assert.deepEqual(parseClient(JSON.stringify({ t: 'raid', ...word }), { hasHello: true }), { t: 'raid', ...word }, 'the relay\'s parse');
     assert.ok(raidWordSane(word) && raidOnSlot(word, raidDaySlots(SKY, 3)) && !raidOnSlot(word, raidDaySlots(SKY, 0)), 'its lane\'s slots, not the Bay\'s');
-    assert.equal(worldRoom(word.px, word.py), 'world:94,7');
+    assert.equal(worldRoom(word.px, word.py), 'world:84,14');
     await onTheRelay(async ({ world }) => {
       const cell = world.room(worldRoom(r.px, r.py));
       const a = cell.connect(); await quiet(() => cell.hello(a, 'peer-0001', poseOn(r.px, r.py)));
       await quiet(() => cell.raw(a, JSON.stringify({ t: 'raid', ...wordOf(r, { s: 1 }) })));
-      assert.deepEqual(a.sent.filter((m) => m.t === 'raid').at(-1), { t: 'raid', k: 'st', key: raidKey(r), n: 0, tg: r.attackAmount, st: r.startMinute, c: 0, g: raidSig(word) }, 'the relay keeps Ingmald\'s raid');
+      assert.deepEqual(a.sent.filter((m) => m.t === 'raid').at(-1), { t: 'raid', k: 'st', key: raidKey(r), n: 0, tg: r.attackAmount, st: r.startMinute, c: 0, g: raidSig(word) }, 'the relay keeps Falkreath\'s raid');
     }, r);
     // a staff event at Solitude, as the picker offers it
     const sol = staffPlaces({ getRegion: () => null, getRegionName: (x) => REGION_NAMES[x] ?? '' }, 64, places).list.find((x) => x.name === 'Solitude');

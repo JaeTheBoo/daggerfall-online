@@ -120,7 +120,7 @@ test('BAY-LEFT-SEA (ARENA2): on the lore land every province has its hub - the s
     assert.deepEqual(Object.fromEntries(Object.entries(hubs).filter(([r]) => Number(r) < 62)), before, 'the Bay\'s hubs HUB1\'s, byte for byte');
     assert.equal(Object.keys(before).length, 43);
     assert.deepEqual(Object.fromEntries(PROVINCE_HUB_REGIONS.map((r) => [r, hubs[r]])), {
-      62: [907, -185], 63: [303, 689], 64: [1300, -246], 65: [2573, 710], 66: [-171, 1748], 67: [975, 1193], 68: [1613, 1672], 69: [2328, 1421], 70: [1591, 800],
+      62: [907, -185], 63: [303, 689], 64: [1300, -246], 65: [2440, 801], 66: [-171, 1748], 67: [975, 1193], 68: [1372, 1765], 69: [2328, 1421], 70: [1591, 800],
     });
     // the real Worker over node:sqlite (lane E's probe): a board in Daggerfall (17) and one in Solitude (Skyrim, 64)
     const { standService, T0 } = await import('../../accountDb.mjs');

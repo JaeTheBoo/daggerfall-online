@@ -28,7 +28,7 @@ import { LAIR_LANE } from '../../../src/world/tamrielCountry.js';
 const ARENA2 = process.env.ARENA2_PATH;
 const NO_DATA = ARENA2 ? false : 'ARENA2_PATH unset (sh tools/fetch-data.sh)';
 const rd = (f) => readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
-const SOLITUDE = Object.freeze({ x: 1273, y: -359 }), SKYRIM = 64;
+const SOLITUDE = Object.freeze({ x: 1300, y: -246 }), SKYRIM = 64;
 const seeded = (seed) => () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 4294967296; };
 const quiet = (fn) => { const w = console.warn, l = console.log; console.warn = () => {}; console.log = () => {}; try { return fn(); } finally { console.warn = w; console.log = l; } };
 
@@ -64,8 +64,8 @@ async function directions(pixel, location, name, factionID) {
 
 test('BAY-LEFT-B B3: %di names the direction of a site past the Bay - the quest layer\'s province table, the regions bounded by the world\'s 71 - and the Bay\'s are as they were (mutants: the raw maps; the Bay\'s 62 bound)', { skip: NO_DATA }, async () => {
   const w = await world();
-  assert.deepEqual(await directions(SOLITUDE, w.sol, 'M0B00Y07', 41), { house: ['Asgorn', 'southeast'], newdung: ['Ruins of The Old Asgar Hovel', 'northeast'] });
-  assert.deepEqual(await directions(SOLITUDE, w.sol, 'N0B00Y06', 40), { mondung: ['Ruins of Old Ingmar\'s Farm', 'south'] });
+  assert.deepEqual(await directions(SOLITUDE, w.sol, 'M0B00Y07', 41), { house: ['Bjen', 'south'], newdung: ['The Ereld Pit', 'northeast'] });
+  assert.deepEqual(await directions(SOLITUDE, w.sol, 'N0B00Y06', 40), { mondung: ['The Ereld Pit', 'northeast'] });
   assert.deepEqual(await directions(w.bayPx, w.bay, 'M0B00Y07', 41), { house: ['Uplech', 'northwest'], newdung: ['Greenfield\'s Hold', 'northwest'] });
 });
 

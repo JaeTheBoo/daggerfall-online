@@ -14,7 +14,7 @@ import { _resetToyboxNews, setToyboxSound, invasionBossText } from '../../src/sy
 import { startToyboxEvent } from '../../src/net/toyboxEvents.js';
 
 const BAY = { rg: 3, loc: 7, px: 200, py: 100, nm: 'Gothway Garden', ct: 1 };
-const PAST = { rg: 64, loc: -1000123, px: 1450, py: -220, nm: 'Mournhold', ct: 1 };
+const PAST = { rg: 64, loc: -1000123, px: 1200, py: -100, nm: 'Mournhold', ct: 1 };
 
 beforeEach(() => {
   _resetRaidingParties();
@@ -55,7 +55,7 @@ test('THE LAUGH ON THE BAY: heard in the boss\'s region, not in another, not at 
 });
 
 test('THE LAUGH PAST THE BAY: heard in the boss\'s district of its province, not in a far district of the same province, nor on the Bay (mutants: the province\'s region for its district)', async () => {
-  assert.deepEqual(await bossRiseHeard(PAST, 64, { x: 1450, y: -220 }), { rose: true, sounds: ['laugh'] });
-  assert.deepEqual(await bossRiseHeard(PAST, 64, { x: 1450 + 400, y: -220 }), { rose: true, sounds: [] });
+  assert.deepEqual(await bossRiseHeard(PAST, 64, { x: 1200, y: -100 }), { rose: true, sounds: ['laugh'] });
+  assert.deepEqual(await bossRiseHeard(PAST, 64, { x: 1200 + 400, y: -100 }), { rose: true, sounds: [] });
   assert.deepEqual(await bossRiseHeard(PAST, 3, { x: 200, y: 100 }), { rose: true, sounds: [] });
 });

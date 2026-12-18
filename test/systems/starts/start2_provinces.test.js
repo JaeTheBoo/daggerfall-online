@@ -725,7 +725,7 @@ test('START2 on the lore land: a voyage from every port past the Bay to the city
       const voyage = { start: 'sea', goal: 'land', voyage: true, again: false };
       // every port past the Bay - the provinces' starts' ways home among them - from the water about it a voyage reaches
       const ports = arenaPixels().stood.filter((p) => p.port);
-      assert.equal(ports.length, 39, 'every place the lore land stands a port');
+      assert.equal(ports.length, 43, 'every place the lore land stands a port');
       let most = 0;   // PIN MOVED (PLAN-SLICES): a plan's cells, an op count, never a clock (a flake on a shared runner)
       for (const p of ports) {
         let routed = null;

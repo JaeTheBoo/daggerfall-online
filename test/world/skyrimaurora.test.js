@@ -49,9 +49,9 @@ test('SKYRIM-AURORA THE DIALS: as the record gives them (mutants: any dial moved
 test('SKYRIM-AURORA THE PLACE: Skyrim alone, by its own rows on the land in use - 1 on its north coast, less to the south; none on the Bay, none in the provinces beside it (mutants: the theatre any province; the latitude unturned; the Bay let in; the pixel\'s centre dropped)', () => {
   assert.equal(THEATRE_KEYS[SKYRIM_THEATRE], 'Skyrim');
   assert.equal(theatreAt(...COAST), SKYRIM_THEATRE);
-  assert.deepEqual(skyrimRows(), [60.25, 96.75], 'the authored mainland\'s first and last rows');
+  assert.deepEqual(skyrimRows(), [60.25, 102.75], 'the authored mainland\'s first and last rows');
   assert.equal(auroraLatitude(...COAST), 1, 'the mainland\'s northern tip');
-  close(auroraLatitude(...PINES), 0.18449057845646516, 1e-12);
+  close(auroraLatitude(...PINES), 0.2996213203214348, 1e-12);
   for (const [name, p] of [['Morrowind', MORROWIND], ['High Rock', HIGH_ROCK], ['Cyrodiil', CYRODIIL], ['the Bay', DAGGERFALL]]) {
     assert.notEqual(theatreAt(...p), SKYRIM_THEATRE, name);
     assert.equal(auroraLatitude(...p), null, name);
@@ -79,12 +79,12 @@ test('SKYRIM-AURORA THE LAND IN USE: a trace\'s Skyrim gives its own mainland\'s
   close(auroraLatitude(...pix(150, 50)), 0.5, 0.002);   // the pixel's centre, within half a pixel's row of 50
   assert.equal(auroraLatitude(...pix(150, 35)), 1, 'the sea north of its coast');
   setTamrielTrace(null);
-  assert.deepEqual(skyrimRows(), [60.25, 96.75], 'the authored shape again');
+  assert.deepEqual(skyrimRows(), [60.25, 102.75], 'the authored shape again');
 });
 
 test('SKYRIM-AURORA on the lore land: Skyrim\'s rows are its mainland\'s, Solitude on its north coast, and the sea north of Solitude and past the Sea of Ghosts\' isles under its sky, the full of it (mutant: the isles counted)', { skip: NO_ARENA2 }, async () => {
   await installLoreWorld();
-  assert.deepEqual(skyrimRows(), [60.25, 96.75]);
+  assert.deepEqual(skyrimRows(), [60.25, 102.75]);
   const { capitalCentrePixel } = await import('../../src/world/tamrielCapitals.js');
   const sol = capitalCentrePixel(1);
   assert.ok(auroraLatitude(sol.px, sol.py) > 0.9, `Solitude ${auroraLatitude(sol.px, sol.py)}`);

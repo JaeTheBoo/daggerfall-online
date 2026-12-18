@@ -142,7 +142,7 @@ test('HARBOUR WATER on the lore land: every port past the Bay stands beside wate
   setArenaStanding(true);
   try {
     const ports = arenaPixels().stood.filter((p) => p.port);
-    assert.equal(ports.length, 39);
+    assert.equal(ports.length, 43);
     // within the ring the sea bears on a town from (net/fortLaw.js SEA_RING)
     const near = (p) => { for (let dy = -SEA_RING; dy <= SEA_RING; dy++) for (let dx = -SEA_RING; dx <= SEA_RING; dx++) if (harbourSea(trace, p.bx + dx, p.by + dy)) return true; return false; };
     for (const p of ports) assert.ok(near(p), `${p.name}: beside harbour water`);

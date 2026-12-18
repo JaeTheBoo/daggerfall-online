@@ -102,7 +102,7 @@ test('BAY-LEFT-SEA (ARENA2): on the lore land the registry\'s four capital harbo
       if (byte) ported.push([r.name, r.px, r.py]);
     }
     assert.equal(registry.length, 625 + 6 + 2);   // the Imperial City's 625, each other capital's centre and Alinor's and Torval's sea slices - PIN MOVED (AUDIT FB1029g P1): the build stands a sea slice (its quay), and the rows read a span's square, so they left it out
-    assert.deepEqual(ported, [['Waterfront District', 1591, 810], ['Solitude', 1300, -246], ['Alinor', -171, 1748], ['Torval', 1613, 1672]]);
+    assert.deepEqual(ported, [['Waterfront District', 1591, 810], ['Solitude', 1300, -246], ['Alinor', -171, 1748], ['Torval', 1372, 1765]]);
     // each harbour measured as townPlacesFor measures a town: its layout, every model's box - a capital's landmark by its
     // footprint (`foot`) or, as before, by its box - its yards, then the port's two on what they left, off the sea
     const sizes = new Map();

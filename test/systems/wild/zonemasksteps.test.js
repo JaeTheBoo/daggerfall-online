@@ -257,13 +257,13 @@ test('ON A PAGE THE IDLE PERIOD\'S DEADLINE REACHES THE SLICE: the idle job\'s o
   }
 });
 
-test('THE FREEWARE\'S PICTURE: on the player\'s own trace and fit, and on that fit moved three pixels, the mask in steps is the one build\'s to the byte - a reader on the way gets it whole - and its asks take twenty steps and more', { skip: realSkip }, async () => {
+test('THE FREEWARE\'S PICTURE: on the player\'s own trace and fit, and on that fit moved three pixels, the mask in steps is the one build\'s to the byte - a reader on the way gets it whole - and its asks take nineteen steps and more', { skip: realSkip }, async () => {
   await installLoreWorld();
   const ref = oneShot();
   const steps = stepsToMake();
   assert.equal(maskText(cyrodiilMask()), maskText(ref));
   assert.ok(steps >= 1 + Math.floor((ref.width * ref.height) / zone.CYRODIIL_MASK_STEP_ASKS), `${steps} steps for ${ref.width * ref.height} cells`);
-  assert.ok(steps >= 20);
+  assert.ok(steps >= 19);
   const own = tamrielFit();
   setTamrielFit({ ...own, ox: own.ox + 3 });
   const moved = oneShot();

@@ -39,7 +39,7 @@ const infoAt = (px, py) => ({ climate: tamrielClimateAt(px, py), region: politic
  *  inside it whole. */
 const ZONES = Object.freeze([
   ['skyrimReach', 1175, -87], ['hammerfellAlikr', 791, 573], ['cyrodiilGoldCoast', 972, 952], ['morrowindAshlands', 2292, 22],
-  ['highRockNorthpoint', 414, -230], ['elsweyrAnequina', 1513, 968], ['summersetEtonNir', 106, 1710], ['valenwoodReapersMarch', 1342, 1045],
+  ['highRockNorthpoint', 414, -230], ['elsweyrAnequina', 1437, 1059], ['summersetEtonNir', 106, 1710], ['valenwoodReapersMarch', 1342, 1045],
 ]);
 const _ground = new Map();
 /** The kernel's ground for a pixel past the Bay, its zone's own flats - pixelBuild.js's call, its lands and woods on. */

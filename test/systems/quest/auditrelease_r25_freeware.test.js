@@ -25,7 +25,7 @@ const HAVE = !!ARENA2 && ['MAPS.BSA', 'BLOCKS.BSA', 'WOODS.WLD', 'CLIMATE.PAK', 
  *  leave town, and a Daedra summoned in each province. */
 const GIVERS = [
   ['Solitude', [1300, -246], 'Skyrim', [['Fighters Guild', 'M0B00Y07', 41], ['Mages Guild', 'N0B00Y06', 40], ['temple', 'C0B00Y00', 0], ['social (commoner)', 'A0C00Y00', 0], ['Daedra (Azura)', 'T0C00Y00', 0]]],
-  ['Mournhold', [2573, 710], 'Morrowind', [['Fighters Guild', 'M0B00Y07', 41], ['Mages Guild', 'N0B00Y06', 40], ['temple', 'C0B00Y00', 0], ['social (commoner)', 'A0C00Y00', 0], ['Daedra (Hircine)', 'X0C00Y00', 0]]],
+  ['Mournhold', [2440, 801], 'Morrowind', [['Fighters Guild', 'M0B00Y07', 41], ['Mages Guild', 'N0B00Y06', 40], ['temple', 'C0B00Y00', 0], ['social (commoner)', 'A0C00Y00', 0], ['Daedra (Hircine)', 'X0C00Y00', 0]]],
   ['Imperial City, Arena District', [1596, 800], 'Cyrodiil', [['Fighters Guild', 'M0B00Y07', 41]]],
   ['Imperial City, Arcane University', [1598, 806], 'Cyrodiil', [['Mages Guild', 'N0B00Y06', 40]]],
   ['Imperial City, Temple District', [1588, 802], 'Cyrodiil', [['temple', 'C0B00Y00', 0], ['social (commoner)', 'A0C00Y00', 0], ['Daedra (Azura)', 'T0C00Y00', 0]]],
