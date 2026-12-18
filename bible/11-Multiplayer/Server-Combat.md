@@ -2002,8 +2002,8 @@ does not hold (Which foes).
 
 **A power on a blow the server rolled.** The loot's follow-ups and Ruhn's Cleave ride a seat's swing or shaft
 the server rolled, as the page's strike listener hears its own blow (`game-server/src/seatPowers.js`
-`seatFollowUps`): Many Endings, Open Hand, Chain Lightning, Earthshaker, Dragonfire, Hammerfall, and the Cleave on a
-melee blow. They run the page's own code (`lootPowers.js` `lootFollowUps`, `sigilSetPowers.js` `setCleave`) on the
+`seatFollowUps`): Many Endings, Open Hand, Chain Lightning, Earthshaker, Dragonfire, Hammerfall, a short blade's
+follow-up hits, and the Cleave on a melee blow. They run the page's own code (`lootPowers.js` `lootFollowUps`, `sigilSetPowers.js` `setCleave`) on the
 seat's record, with the room as the door (`playerDoor.js`): its live foes but another seat's allies, its walls, and a
 hurt that lands as the seat's blow. A set wakes at the seat's own Renown (`asSetSeat`). A loot power's number goes to
 the seat as `fu`, with the power's name, and the page shows it as its own follow-up (`gsShadowHost.js`

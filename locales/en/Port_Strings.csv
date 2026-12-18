@@ -2145,6 +2145,7 @@ combat.fistsForbidden,"Your class forbids Hand-to-Hand. You cannot fight with ba
 combat.leadLeftHand,"Leading with the left hand."
 combat.leadRightHand,"Leading with the right hand."
 combat.noPellets,"You have no pellets."
+combat.quickCut,"Quick Cut"
 court.held.accused,"You stand accused. How do you plead?"
 court.held.convince,"How will you convince the court?"
 court.held.free,"The court finds you not guilty. You are free to go."

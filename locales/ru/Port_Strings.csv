@@ -2145,6 +2145,7 @@ combat.fistsForbidden,"Ваш класс запрещает Рукопашный
 combat.leadLeftHand,"Ведущая рука — левая."
 combat.leadRightHand,"Ведущая рука — правая."
 combat.noPellets,"У вас нет пуль."
+combat.quickCut,"Быстрый порез"
 court.held.accused,"Вы обвиняетесь. Признаёте ли вы вину?"
 court.held.convince,"Как вы убедите суд?"
 court.held.free,"Суд признаёт вас невиновным. Вы свободны."

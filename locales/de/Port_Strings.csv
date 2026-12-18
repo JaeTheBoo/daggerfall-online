@@ -2145,6 +2145,7 @@ combat.fistsForbidden,"Deine Klasse verbietet Faustkampf. Du kannst nicht mit bl
 combat.leadLeftHand,"Führung mit der linken Hand."
 combat.leadRightHand,"Führung mit der rechten Hand."
 combat.noPellets,"Du hast keine Kugeln."
+combat.quickCut,"Schneller Schnitt"
 court.held.accused,"Du bist angeklagt. Wie bekennst du dich?"
 court.held.convince,"Wie willst du das Gericht überzeugen?"
 court.held.free,"Das Gericht spricht dich frei. Du darfst gehen."

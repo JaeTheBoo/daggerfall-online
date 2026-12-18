@@ -2145,6 +2145,7 @@ combat.fistsForbidden,"Tvé povolání zakazuje Boj beze zbraně. Nemůžeš boj
 combat.leadLeftHand,"Vedeš levou rukou."
 combat.leadRightHand,"Vedeš pravou rukou."
 combat.noPellets,"Nemáš žádné broky."
+combat.quickCut,"Rychlý řez"
 court.held.accused,"Jsi obžalován. Cítíš se vinen?"
 court.held.convince,"Jak přesvědčíš soud?"
 court.held.free,"Soud tě uznal nevinným. Můžeš jít."

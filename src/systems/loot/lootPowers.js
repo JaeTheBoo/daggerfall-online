@@ -67,6 +67,7 @@ import {
 import { registerRollerLevel } from './lootLevelGate.js'; // LOOT-GATE
 import { lootGateLevel } from '../mentorMode.js'; // LOOT-GATE, MENTOR2: the real level - a mentor is no young character
 import { playerDoor, paidBack, oweFoe } from '../playerDoor.js'; // BAL5: a blow paid back never kills; OPEN-HAND: a follow-up owed to a relay's body
+import { shortBladeFollowUps, shortBladeFollowUpWord } from '../../combat/shortBladeFollowUps.js';
 import { showFollowUp } from '../../ui/hitNumbers.js'; // FIELD BUGS 2026-10-15e ROSE-SEEN: a follow-up's own number
 import { careerTolerance, EFFECT_FLAGS } from '../spellcast.js';
 import {
@@ -436,10 +437,12 @@ export function lootStrike(attacker, target, damage, weapon, info = null) {
 }
 
 /** The powers whose share of a landed blow lands again, on the struck foe or on its neighbours: Many Endings, Open
- *  Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall. They keep no memory of their own, so a game server
- *  rolls them on a blow it rolled, from the seat's record, with its room as the door; the page rolls them on its own. */
+ *  Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall, and a short blade's own follow-up hits. They keep no
+ *  memory of their own, so a game server rolls them on a blow it rolled, from the seat's record, with its room as the
+ *  door; the page rolls them on its own. */
 export function lootFollowUps(attacker, target, damage, weapon, info = null) {
   if (!mine(attacker) || !(damage > 0) || !target || target.isPlayer || target.warded) return;
+  for (const amount of shortBladeFollowUps(attacker, weapon, damage)) again(target, amount, shortBladeFollowUpWord());
   const held = weapon ?? info?.wraps ?? null;
   for (const { power: p } of blowPowers(attacker, held)) {
     switch (p.kind) {

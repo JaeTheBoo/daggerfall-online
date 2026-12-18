@@ -2145,6 +2145,7 @@ combat.fistsForbidden,"Clasa ta interzice Corp la corp. Nu poți lupta cu pumnii
 combat.leadLeftHand,"Conduci cu mâna stângă."
 combat.leadRightHand,"Conduci cu mâna dreaptă."
 combat.noPellets,"Nu ai alice."
+combat.quickCut,"Tăietură rapidă"
 court.held.accused,"Ești acuzat. Cum pledezi?"
 court.held.convince,"Cum vei convinge tribunalul?"
 court.held.free,"Tribunalul te găsește nevinovat. Ești liber să pleci."

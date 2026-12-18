@@ -2145,6 +2145,7 @@ combat.fistsForbidden,"Din klasse forbyder Nærkamp. Du kan ikke kæmpe med bare
 combat.leadLeftHand,"Fører med venstre hånd."
 combat.leadRightHand,"Fører med højre hånd."
 combat.noPellets,"Du har ingen kugler."
+combat.quickCut,"Hurtigt snit"
 court.held.accused,"Du står anklaget. Hvordan erklærer du dig?"
 court.held.convince,"Hvordan vil du overbevise retten?"
 court.held.free,"Retten finder dig ikke skyldig. Du kan gå."

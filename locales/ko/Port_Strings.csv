@@ -2145,6 +2145,7 @@ combat.fistsForbidden,"당신의 직업은 맨손 격투를 금지합니다. 맨
 combat.leadLeftHand,"왼손으로 먼저 공격합니다."
 combat.leadRightHand,"오른손으로 먼저 공격합니다."
 combat.noPellets,"탄환이 없습니다."
+combat.quickCut,"빠른 베기"
 court.held.accused,"당신은 기소되었습니다. 어떻게 답변하겠습니까?"
 court.held.convince,"법정을 어떻게 설득하겠습니까?"
 court.held.free,"법정은 당신에게 무죄를 선고합니다. 이제 자유롭게 떠나도 됩니다."
