@@ -63,8 +63,9 @@ stand's burst) wait for Enhanced AI; the rest run without it.
   wraths it ranks up.
 - **New deeds.** A special foe that knocks out your companion, or that you flee from past 70 m while hurt below half
   (`ROUT`), becomes a revenant.
-- **The sworn have loyalty.** Kept well they are devoted; below `DESERT.AT` (20) they may desert (15% a day); an
-  Unhinged, Craven or Brutal one under `BETRAY.AT` (10) may turn on you below a quarter of your health, once.
+- **The sworn have loyalty.** Kept well they are devoted; each day sent away costs one. Below `DESERT.AT` (20) they
+  may desert (15% a day); an Unhinged, Craven or Brutal one under `BETRAY.AT` (10) may turn on you below a quarter of
+  your health, once. Either one hunts you again, past the cap of three if need be; no other revenant is forgotten.
 - **Shown.** The Revenants page on the Holdings tab (`src/ui/revenant/revenantPage.js`) and the card
   (`src/ui/revenant/revenantCard.js`) show learned habits, weakness, will, signature, band, lair, what it took and its
   festering.

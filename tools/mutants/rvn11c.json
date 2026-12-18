@@ -180,6 +180,15 @@
     ]
   },
   {
+    "name": "RVN11c-forgets-one",
+    "file": "src/systems/revenant/revenant.js",
+    "old": "  deed(r, 'betrayed', now);\n",
+    "new": "  deed(r, 'betrayed', now);\n  if (huntingRevenants().length > REVENANT_MAX) bury(huntingRevenants().find((x) => x !== r));\n",
+    "tests": [
+      "test/systems/rvn11c_betray.test.js"
+    ]
+  },
+  {
     "name": "RVN11c-due-unset",
     "file": "src/systems/revenant/revenant.js",
     "old": "  r.dueAt = dueFrom(now, rolls, r);   // should it get away (UNQUIET: by its ambition)\n",
