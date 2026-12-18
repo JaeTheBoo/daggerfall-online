@@ -95,16 +95,16 @@ test('DRAGON-RIDE my pose says the dragon only while I ride, and only to a relay
 test('DRAGON-SHOTS each volley moves the pose\'s cast count as a ranged shock, so the peers draw it; a refused press and the ground move nothing (mutants: the volley uncounted; the rig\'s range and element kept in the saddle; a cooled-down press counted)', () => {
   _resetDragonRide();
   const rig = { n: 7, rangeType: 1, element: 0 };
-  assert.deepEqual(dragonWireCast(rig), { n: 7, rangeType: 1, element: 0, stone: false }, 'on foot the rig\'s cast stands');
+  assert.deepEqual(dragonWireCast(rig), { n: 7, rangeType: 1, element: 0, stone: null }, 'on foot the rig\'s cast stands');
   mountDragon(false);
   assert.equal(dragonFire(1000), true);
-  assert.deepEqual(dragonWireCast(rig), { n: 8, rangeType: 2, element: 3, stone: false }, 'one volley, one cast: ranged, shock');
+  assert.deepEqual(dragonWireCast(rig), { n: 8, rangeType: 2, element: 3, stone: null }, 'one volley, one cast: ranged, shock');
   assert.equal(dragonFire(1000 + DRAGON_BOLT_COOLDOWN_MS - 1), false);
   assert.equal(dragonWireCast(rig).n, 8, 'a press the cannons refuse is no cast');
   assert.equal(dragonFire(1000 + DRAGON_BOLT_COOLDOWN_MS), true);
   assert.equal(dragonWireCast({ ...rig, n: 0xffff }).n, 1, 'the count wraps as the rig\'s does');
   landDragon();
-  assert.deepEqual(dragonWireCast(rig), { n: 9, rangeType: 1, element: 0, stone: false }, 'landed: the count kept (peers read a change), the rig\'s range and element back');
+  assert.deepEqual(dragonWireCast(rig), { n: 9, rangeType: 1, element: 0, stone: null }, 'landed: the count kept (peers read a change), the rig\'s range and element back');
   _resetDragonRide();
 });
 

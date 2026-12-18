@@ -263,8 +263,8 @@
   {
     "name": "AUDIT-SCHOOLS-L1-L2-the-missile-forgets-its-cast",
     "file": "src/scenes/hostMagic.js",
-    "old": "    missiles.push({ spell: sp, cast, pos:",
-    "new": "    missiles.push({ spell: sp, pos:",
+    "old": "missiles.push(withBolt({ spell: sp, cast, age: 0,",
+    "new": "missiles.push(withBolt({ spell: sp, age: 0,",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]

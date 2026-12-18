@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dragonWireCast, mountDragon, dragonFire, landDragon, _resetDragonRide } from '../../src/systems/staffDragon.js';
-import { POSE_STRIKES } from '../../src/net/wire.js';
+import { POSE_STRIKES, stonePoseFields } from '../../src/net/wire.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
@@ -48,7 +48,7 @@ function armOf(slice, cast) {
   };
   const scope = {
     modes: { mode: 'exterior', footstepKind: 0, liveArm: () => null }, weaponRig: rig, mv: 1, _lastFootstepKind: 0,
-    POSE_STRIKES, hasDaggerfallArrows: () => false, playerEntity: { items: [], lightSource: null },
+    POSE_STRIKES, stonePoseFields, hasDaggerfallArrows: () => false, playerEntity: { items: [], lightSource: null },
     magic: { spellArmed: () => false }, dragonWireCast: (c) => { asks.push(c); return dragonWireCast(c); },
     dragonPoseRide: () => null, riding: false, player: { transportMode: 0 }, TRANSPORT_MODES: { Cart: 2, Dragon: 9 },
     modSetting: () => 0, dragonLookOfItem: () => 0, dragonMountOf: () => null, riddenHorseLook: () => 0,
@@ -76,5 +76,8 @@ test('the pose asks dragonWireCast once a frame, and its three cast fields read 
   ({ arm, asks } = armOf(slice, { n: 0xffff, rangeType: undefined, element: undefined }));
   assert.equal(asks.length, 1);
   assert.deepEqual([arm.cn, arm.cr, arm.ce], [0, 0, 4], 'landed: the count wraps, no range is 0, no element is Magic');
+  assert.deepEqual([arm.cs, arm.cz], [0, 0], 'no stones thrown');
+  ({ arm } = armOf(slice, { n: 1, rangeType: 2, element: 4, stone: { count: 3, size: 0.5 } }));
+  assert.deepEqual([arm.cs, arm.cz], [3, 50], "a Stone's Throw's stones and their width in cm, from the same answer");
   _resetDragonRide();
 });
