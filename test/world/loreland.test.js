@@ -1,6 +1,7 @@
-// The lore land: Tamriel's coasts and heights from Transbot9's All Tamriel Heightmap, baked onto the map grid at the
-// Bay's own scale (tools/loreTamriel/bakeLoreLand.mjs). Where ARENA2_PATH and LORE_MASTER (the reduced master's base
-// path) name the data, the bake is re-run and held to the shipped cells.
+// The lore land: Tamriel's heights from Transbot9's All Tamriel Heightmap, bent onto ESO's coasts past the Bay and baked
+// onto the map grid at the Bay's own scale (tools/loreTamriel/bakeLoreLand.mjs). Where ARENA2_PATH and LORE_MASTER (the
+// reduced master's base path, with the bend's .aim and .bend beside it) name the data, the bake is re-run and held to
+// the shipped cells.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -14,6 +15,7 @@ import {
   fitHeightCurve,
   MASTER_PX_PER_UNIT,
   quantile,
+  readBend,
   sampleBay,
 } from '../../tools/loreTamriel/bakeLoreLand.mjs';
 import { readMaster } from '../../tools/loreTamriel/reduceHeightmap.mjs';
@@ -68,13 +70,18 @@ const MASTER = process.env.LORE_MASTER;
 const ARENA2 = process.env.ARENA2_PATH;
 test(
   'lore land: the bake re-run from the master and the Bay reproduces the shipped cells',
-  { skip: !MASTER || !ARENA2 || !existsSync(`${MASTER}.u16`) ? 'needs LORE_MASTER and ARENA2_PATH' : false },
+  {
+    skip:
+      !MASTER || !ARENA2 || !['u16', 'aim', 'bend'].every((ending) => existsSync(`${MASTER}.${ending}`))
+        ? 'needs LORE_MASTER, its bend beside it, and ARENA2_PATH'
+        : false,
+  },
   async () => {
     const master = readMaster(/** @type {string} */ (MASTER));
     const { bayBytes, loreHeights } = await sampleBay(/** @type {string} */ (ARENA2), master);
     const curve = fitHeightCurve(bayBytes, loreHeights);
     assert.ok(Math.abs(curve.scale - LORE_LAND.curve.scale) < 1e-6 && Math.abs(curve.power - LORE_LAND.curve.power) < 1e-5);
-    const grid = bakeCells(master, curve);
+    const grid = bakeCells(master, curve, readBend(/** @type {string} */ (MASTER)));
     assert.deepEqual([grid.width, grid.height], [LORE_LAND.width, LORE_LAND.height]);
     assert.ok(Buffer.from(grid.cells).equals(Buffer.from(decodeLoreCells(LORE_LAND))), 'the cells, byte for byte');
   },

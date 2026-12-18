@@ -1,5 +1,5 @@
-// Bakes the lore land: Tamriel's coasts and heights from Transbot9's All Tamriel Heightmap, on the map grid the
-// continent is drawn on, at the Bay's own scale.
+// Bakes the lore land: Tamriel's heights from Transbot9's All Tamriel Heightmap, bent onto the coasts of ESO's 2023 map
+// past the Bay, on the map grid the continent is drawn on, at the Bay's own scale.
 //
 //     ARENA2_PATH=... node tools/loreTamriel/bakeLoreLand.mjs <masterBase>
 //
@@ -7,13 +7,24 @@
 // cell is a box of master pixels. A cell's byte is its height in WOODS.WLD's units (0 at sea), by one power curve fitted
 // to the Bay's own heights where the lore map draws the Bay. Only the lore land ships: the Bay's data is read for two
 // numbers (the curve's), and the seam into the Bay's coasts is made on the player's machine.
+//
+// The bend lies beside the master: the coast it aims at, `<masterBase>.aim`, and its field, `<masterBase>.bend`
+// (bendLoreLand.mjs). Past the Bay's rectangle each cell reads the master at its place in the field. Its coast is the
+// aim's, blended into the heightmap's towards the rectangle (bendField.mjs esoShareAt), so the seam sees its own. Lake Rumare
+// and the Niben, the one water inside the heightmap's land, go where the field carries them. Other inland water fills,
+// and land ESO draws where the bent heightmap has sea gets new ground (newGround.mjs).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 import { isMain } from '../lib/isMain.mjs';
 import { readMaster, SEA_LEVEL } from './reduceHeightmap.mjs';
+import { displacementAt, esoShareAt, freedomAt, readField } from './bendField.mjs';
+import { readCoast } from './esoCoast.mjs';
+import { bilinear, signedDistance } from './fieldMath.mjs';
+import { growNewGround } from './newGround.mjs';
 import { gradientFilter } from '../../src/world/tamriel/loreLand.js';
+import { BAY_H, BAY_W } from '../../src/world/tamriel/tamrielFrame.js';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 export const OUT = 'src/world/tamriel/loreLandData.js';
@@ -29,6 +40,33 @@ export const CURVE_QUANTILES = Object.freeze({ low: 0.5, high: 0.99 });
 export const CEILING_BYTE = 180;
 /** Land pieces smaller than this many cells are a master's noise, not islands. */
 export const SPECK_CELLS = 3;
+/** A point of Lake Rumare on the unbent heightmap, map squares: the lake and the Niben are the water it floods. */
+export const LORE_LAKE_SEED = Object.freeze([160.06, 132.06]);
+/** How far from its coast each signed distance counts where the two coasts are blended, cells. */
+const COAST_BLEND_CLAMP = 64;
+
+/** @typedef {{ width: number, height: number, aboveSea: Float32Array }} CellHeights - master units over sea a cell */
+/** @typedef {{ field: import('./bendField.mjs').BendField, aim: { width: number, height: number, land: Uint8Array } }} Bend */
+
+/**
+ * The Bay's rectangle on the frame, map squares.
+ * @returns {import('./bendField.mjs').SquareBox} the box
+ */
+export function bayRectangle() {
+  const u0 = BAY_PLACEMENT.originX / MASTER_PX_PER_UNIT;
+  const v0 = BAY_PLACEMENT.originY / MASTER_PX_PER_UNIT;
+  const squaresPerBayPixel = BAY_PLACEMENT.scale / MASTER_PX_PER_UNIT;
+  return { u0, v0, u1: u0 + BAY_W * squaresPerBayPixel, v1: v0 + BAY_H * squaresPerBayPixel };
+}
+
+/**
+ * Reads the bend's inputs beside the master.
+ * @param {string} masterBase the master's base path
+ * @returns {Bend} the field and the coast it aims at
+ */
+export function readBend(masterBase) {
+  return { field: readField(`${masterBase}.bend`), aim: readCoast(`${masterBase}.aim`) };
+}
 
 /**
  * The value at a quantile of a list of numbers.
@@ -58,30 +96,151 @@ export function fitHeightCurve(bayBytes, loreHeights) {
 }
 
 /**
- * The lore land's cells: each the mean of its box of master pixels, 0 where that mean is at or under sea level, else its
- * byte by the curve (at least 1); land pieces under SPECK_CELLS cells dropped.
+ * The lore land's cells: the master's heights bent onto ESO's coasts (bendHeights), each 0 at sea, else its byte by
+ * the curve (at least 1); the bend's new land given its ground; land pieces under SPECK_CELLS cells dropped.
  * @param {{ width: number, height: number, heights: Uint16Array }} master the master
  * @param {{ scale: number, power: number }} curve the height curve
+ * @param {Bend} bend the field and the coast it aims at
  * @returns {{ width: number, height: number, cells: Uint8Array }} the grid
  */
-export function bakeCells(master, curve) {
+export function bakeCells(master, curve, bend) {
+  const unbent = cellHeights(master);
+  const { width, height } = unbent;
+  const { aboveSea, isNew } = bendHeights(unbent, bend);
+  const cells = new Uint8Array(width * height);
+  for (let at = 0; at < cells.length; at++)
+    if (aboveSea[at] > 0 && !isNew[at]) {
+      const byte = Math.round(curve.scale * aboveSea[at] ** curve.power);
+      cells[at] = Math.max(1, Math.min(CEILING_BYTE, byte));
+    }
+  growNewGround(cells, isNew, width, height, CEILING_BYTE);
+  dropSpecks(cells, width, height);
+  return { width, height, cells };
+}
+
+/**
+ * Each cell's height over sea level: the mean of its box of master pixels.
+ * @param {{ width: number, height: number, heights: Uint16Array }} master the master
+ * @returns {CellHeights} the heights, master units, at or under 0 at sea
+ */
+export function cellHeights(master) {
   const box = MASTER_PX_PER_UNIT / CELLS_PER_UNIT;
   const width = Math.floor(master.width / box);
   const height = Math.floor(master.height / box);
-  const cells = new Uint8Array(width * height);
+  const aboveSea = new Float32Array(width * height);
   for (let row = 0; row < height; row++)
     for (let column = 0; column < width; column++) {
       let sum = 0;
       for (let j = 0; j < box; j++)
         for (let i = 0; i < box; i++) sum += master.heights[(row * box + j) * master.width + column * box + i];
-      const aboveSea = sum / (box * box) - SEA_LEVEL;
-      if (aboveSea > 0) {
-        const byte = Math.round(curve.scale * aboveSea ** curve.power);
-        cells[row * width + column] = Math.max(1, Math.min(CEILING_BYTE, byte));
-      }
+      aboveSea[row * width + column] = sum / (box * box) - SEA_LEVEL;
     }
-  dropSpecks(cells, width, height);
-  return { width, height, cells };
+  return { width, height, aboveSea };
+}
+
+/**
+ * The heights bent onto ESO's coasts past the Bay's rectangle, and the land the bend adds.
+ * @param {CellHeights} unbent the heightmap's heights
+ * @param {Bend} bend the field and the coast it aims at
+ * @returns {{ aboveSea: Float32Array, isNew: Uint8Array }} the bent heights (over 0 on the heightmap's land), and 1 on
+ *   new land
+ */
+export function bendHeights(unbent, { field, aim }) {
+  const { width, height } = unbent;
+  const size = width * height;
+  const box = bayRectangle();
+  const lake = lakeCells(unbent);
+  const aboveSea = new Float32Array(size);
+  const bentLand = new Uint8Array(size);
+  const aimLand = new Uint8Array(size);
+  const keptLake = new Uint8Array(size);
+  for (let row = 0; row < height; row++)
+    for (let column = 0; column < width; column++) {
+      const at = row * width + column;
+      const u = (column + 0.5) / CELLS_PER_UNIT;
+      const v = (row + 0.5) / CELLS_PER_UNIT;
+      if (!freedomAt(u, v, box)) {
+        aboveSea[at] = unbent.aboveSea[at];
+      } else {
+        const [du, dv] = displacementAt(field, u, v);
+        const sourceColumn = column + du * CELLS_PER_UNIT;
+        const sourceRow = row + dv * CELLS_PER_UNIT;
+        aboveSea[at] = bilinear(unbent.aboveSea, width, height, sourceColumn, sourceRow);
+        const nearest =
+          Math.max(0, Math.min(height - 1, Math.round(sourceRow))) * width +
+          Math.max(0, Math.min(width - 1, Math.round(sourceColumn)));
+        keptLake[at] = lake[nearest];
+      }
+      bentLand[at] = aboveSea[at] > 0 ? 1 : 0;
+      aimLand[at] = aim.land[at];
+    }
+  const bentSigned = signedDistance(bentLand, width, height, COAST_BLEND_CLAMP);
+  const aimSigned = signedDistance(aimLand, width, height, COAST_BLEND_CLAMP);
+  const isNew = new Uint8Array(size);
+  const isSea = new Uint8Array(size);
+  for (let at = 0; at < size; at++) {
+    const u = ((at % width) + 0.5) / CELLS_PER_UNIT;
+    const v = (Math.floor(at / width) + 0.5) / CELLS_PER_UNIT;
+    if (!freedomAt(u, v, box)) {
+      isSea[at] = bentLand[at] ? 0 : 1;
+      continue;
+    }
+    const esoShare = esoShareAt(u, v, box);
+    const land = (1 - esoShare) * bentSigned[at] + esoShare * aimSigned[at] > 0;
+    if (keptLake[at] || !land) isSea[at] = 1;
+    else if (!bentLand[at]) isNew[at] = 1;
+  }
+  // water past the rectangle that reaches neither the frame's edge nor the lake is land
+  const open = new Uint8Array(size);
+  const stack = [];
+  for (let at = 0; at < size; at++) {
+    const column = at % width;
+    const row = (at - column) / width;
+    const onEdge = column === 0 || row === 0 || column === width - 1 || row === height - 1;
+    if (isSea[at] && (onEdge || keptLake[at])) {
+      open[at] = 1;
+      stack.push(at);
+    }
+  }
+  while (stack.length) {
+    const at = /** @type {number} */ (stack.pop());
+    const column = at % width;
+    for (const near of [column > 0 ? at - 1 : -1, column < width - 1 ? at + 1 : -1, at - width, at + width])
+      if (near >= 0 && near < size && isSea[near] && !open[near]) {
+        open[near] = 1;
+        stack.push(near);
+      }
+  }
+  for (let at = 0; at < size; at++) {
+    if (!isSea[at] || open[at]) continue;
+    const u = ((at % width) + 0.5) / CELLS_PER_UNIT;
+    const v = (Math.floor(at / width) + 0.5) / CELLS_PER_UNIT;
+    if (freedomAt(u, v, box)) isNew[at] = 1;
+  }
+  for (let at = 0; at < size; at++) if (isSea[at] && !isNew[at]) aboveSea[at] = Math.min(aboveSea[at], 0);
+  return { aboveSea, isNew };
+}
+
+/**
+ * The unbent heightmap's Lake Rumare and Niben: the sea cells the lake's seed floods, 4-connected.
+ * @param {CellHeights} unbent the heightmap's heights
+ * @returns {Uint8Array} 1 on the lake
+ */
+function lakeCells({ width, height, aboveSea }) {
+  const lake = new Uint8Array(width * height);
+  const seed = Math.floor(LORE_LAKE_SEED[1] * CELLS_PER_UNIT) * width + Math.floor(LORE_LAKE_SEED[0] * CELLS_PER_UNIT);
+  const stack = [seed];
+  lake[seed] = 1;
+  while (stack.length) {
+    const at = /** @type {number} */ (stack.pop());
+    const column = at % width;
+    for (const near of [column > 0 ? at - 1 : -1, column < width - 1 ? at + 1 : -1, at - width, at + width])
+      if (near >= 0 && near < lake.length && aboveSea[near] <= 0 && !lake[near]) {
+        lake[near] = 1;
+        stack.push(near);
+      }
+  }
+  return lake;
 }
 
 /**
@@ -177,7 +336,7 @@ if (isMain(import.meta.url)) {
   const master = readMaster(masterBase);
   const { bayBytes, loreHeights } = await sampleBay(arena2, master);
   const curve = fitHeightCurve(bayBytes, loreHeights);
-  const grid = bakeCells(master, curve);
+  const grid = bakeCells(master, curve, readBend(masterBase));
   const text = moduleText(grid, curve);
   writeFileSync(join(ROOT, OUT), text);
   let land = 0;
