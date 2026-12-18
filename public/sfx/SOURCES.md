@@ -55,6 +55,13 @@ from the same sources). The soundscape's beds (the swell, the wash, the rigging,
 time and ship no file (`src/systems/soundscape/soundBeds.js`); a town's murmur and its tavern are made at run time out
 of the player's own DAGGER.SND people.
 
+The `stone-*.wav` files are Stone's Throw's: the stone torn out of the ground, its throw, its crack where it lands and
+the debris settling after. RECORDED, each **CC0** (public domain) from [Freesound](https://freesound.org) - a brick
+wrenched through rubble, a bamboo stick swung, a stone breaking on the ground and small boulders tumbling down a slope,
+each taken with a microphone and none synthesised - fetched from each sound page's own preview and baked by
+`tools/stoneSfxInstall.mjs`. Re-run it to rebuild them from the same sources; it checks each preview's SHA-256 before
+it bakes, so a rebuild makes the same files or stops.
+
 The `spell-heal.wav` file is the heal spell's landing (IMPACTFX, HEAL-FILE): the project owner's chosen heal sound
 (`02_Heal_02.wav`), softened for the game - its top tilted down 4.5 dB from 4.5 kHz and rolled off over 9 kHz, a soft
 diffuse bloom mixed under it, its sparkle's flicker evened out with a slow 3:1 compressor, a 25 ms fade in and a
@@ -187,4 +194,8 @@ over 5 kHz, which DAGGER.SND's format cannot hold. **Source and license: to be f
 | `wild-frog-4.wav` | wild: a frog | [croak_04.mp3](https://opengameart.org/content/frog-croaks) | EZduzziteh | CC0 | a deeper one |
 | `town-anvil-1.wav` | town: a smithy | [blacksmithhammer.wav](https://opengameart.org/content/blacksmiths-hammer) | VishwaJai | CC0 | one hammer blow on an anvil, ringing - a smithy at work |
 | `town-anvil-2.wav` | town: a smithy | [forger_0.ogg](https://opengameart.org/content/hammer-on-anvil) | themightyglider | CC0 | a run of blows on an anvil, a smith's rhythm |
+| `stone-rise.wav` | Stone's Throw: the stone torn out of the ground | [Rubble Trouble](https://freesound.org/people/magnuswaker/sounds/758580/) | magnuswaker | CC0 | a brick wrenched through rubble by a boot, recorded outdoors: stone grinding loose with its weight in it, and grit after |
+| `stone-throw.wav` | Stone's Throw: the stone thrown | [Whoosh - Long Bamboo stick - OS ST 13](https://freesound.org/people/Sadiquecat/sounds/855844/) | Sadiquecat | CC0 | one swing of a long bamboo stick: a single low whoosh, dark enough (460 Hz) to keep its body through the bake |
+| `stone-crack.wav` | Stone's Throw: the stone breaking where it lands | [stone falls and breaks low pitch.aiff](https://freesound.org/people/SoundCollectah/sounds/109360/) | SoundCollectah | CC0 | a stone landing and breaking into pieces: a 5 ms crack with weight under it, and the pieces after |
+| `stone-crumble.wav` | Stone's Throw: the debris settling | [RockFall1b.wav](https://freesound.org/people/AlanCat/sounds/381645/) | AlanCat | CC0 | small boulders tumbling down a slope, cut in after the first blow: rubble rolling and settling away |
 | `spell-heal.wav` | heal impact | `02_Heal_02.wav`, supplied by the project owner (2026-10-05) | TO FILL IN | TO FILL IN | the heal the player picked as perfect, softened and smoothed; kept at 22050 Hz 16-bit so its shimmer survives |
