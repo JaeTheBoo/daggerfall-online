@@ -99,7 +99,7 @@ test('TESA-BIOME: the peaks by range - each range\'s spine its province\'s peaks
   assert.equal(biomeAtPicture('Imperial', ...spine('Jerall Mountains', 1))?.key, 'cyrodiilJerall');
   assert.equal(biomeAtPicture('Skyrim', ...spine('Throat of the World', 1))?.key, 'skyrimPeaks');
   assert.equal(biomeAtPicture('Sumurset', ...spine('Eton Nir', 0))?.key, 'summersetEtonNir');
-  assert.equal(biomeAtPicture('Morrowind', ...spine('Velothi Mountains', 1))?.key, 'morrowindVelothi');
+  assert.equal(biomeAtPicture('Morrowind', ...spine('Velothi Mountains', 2))?.key, 'morrowindVelothi');   // its second point is Blacklight's own ground
   assert.equal(biomeAtPicture('Hammerfell', ...spine('Dragontail Mountains', 1))?.key, 'hammerfellDragontail');
   // AUDIT TESA-BIOME Z6/L2: Red Mountain - ash and an air of its own, the Velothi wall's peaks not its
   for (const k of [0, 1]) assert.equal(biomeAtPicture('Morrowind', ...spine('Red Mountain', k))?.key, 'morrowindRedMountain', `Red Mountain ${k}`);
@@ -135,16 +135,16 @@ test('TESA-BIOME: a city\'s own ground - within CITY_GROUND of its stood seed a 
     const cities = list.filter((s) => s[3]);
     for (const s of list) if (!s[3]) assert.ok(!cities.some((c) => c[0] !== s[0] && Math.hypot(c[1] - s[1], c[2] - s[2]) < CITY_GROUND), `${s[0].key}'s heart`);
   }
-  // a synthetic trace that makes it happen: the Imperial province four pixels about the Imperial City (161, 139.3) - the
+  // a synthetic trace that makes it happen: the Imperial province four pixels about the Imperial City (167.58, 130.66) - the
   // Nibenay's five hearts within SEED_SNAP all stand within a pixel of the city, and give way to it
   const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
-  for (let y = 138; y <= 139; y++) for (let x = 160; x <= 161; x++) { land[y * w + x] = 1; province[y * w + x] = 9; }
+  for (let y = 130; y <= 131; y++) for (let x = 167; x <= 168; x++) { land[y * w + x] = 1; province[y * w + x] = 9; }
   setTamrielTrace({ w, h, land, province, dist: null });
   try {
     assert.equal(PROVINCE_OF_ID[9], 'Imperial');
     // Skingrad and Bravil snap onto the four pixels too - the law read is the Nibenay's: its hearts give way, its cities stand
     const stood = standSeeds().get('Imperial').map(([b, x, y, isCity]) => [b.key, x, y, isCity]);
-    assert.deepEqual(stood.filter(([k]) => k === 'cyrodiilNibenayValley'), [['cyrodiilNibenayValley', 161, 139.3, true]]);
+    assert.deepEqual(stood.filter(([k]) => k === 'cyrodiilNibenayValley'), [['cyrodiilNibenayValley', 167.58, 130.66, true]]);
     assert.ok(stood.filter(([k]) => k === 'cyrodiilNibenay').every(([, , , isCity]) => isCity), 'the Nibenay\'s hearts gave way');
   } finally { setTamrielTrace(null); }
 });

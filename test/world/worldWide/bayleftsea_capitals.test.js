@@ -102,7 +102,7 @@ test('BAY-LEFT-SEA (ARENA2): on the lore land the registry\'s four capital harbo
       if (byte) ported.push([r.name, r.px, r.py]);
     }
     assert.equal(registry.length, 625 + 6 + 2);   // the Imperial City's 625, each other capital's centre and Alinor's and Torval's sea slices - PIN MOVED (AUDIT FB1029g P1): the build stands a sea slice (its quay), and the rows read a span's square, so they left it out
-    assert.deepEqual(ported, [['Waterfront District', 1489, 944], ['Solitude', 1273, -359], ['Alinor', -45, 1689], ['Torval', 1365, 1562]]);
+    assert.deepEqual(ported, [['Waterfront District', 1591, 810], ['Solitude', 1300, -246], ['Alinor', -171, 1748], ['Torval', 1613, 1672]]);
     // each harbour measured as townPlacesFor measures a town: its layout, every model's box - a capital's landmark by its
     // footprint (`foot`) or, as before, by its box - its yards, then the port's two on what they left, off the sea
     const sizes = new Map();
@@ -135,7 +135,7 @@ test('BAY-LEFT-SEA (ARENA2): on the lore land the registry\'s four capital harbo
       // the Sea of Ghosts lies north-west of its pixel, its plateau's edges the cliffs' rock and the sea, closed
       // PIN MOVED (IC-PROPS): the Waterfront's yards placed by their law, the port's two along the same quay on what they left
       'Waterfront District': [['shipyard', 200, 316, 5], ['lighthouse', 246, 316, 5]],
-      Solitude: [['shipyard', 129, 369, null], ['lighthouse', 129, 334, null]],
+      Solitude: [['shipyard', 135, 369, null], ['lighthouse', 161, 414, null]],
       Alinor: [['shipyard', 62, 93, 2], ['lighthouse', 105, 93, 2]],
       Torval: [['shipyard', 67, 93, 2], ['lighthouse', 110, 93, 2]],
     });

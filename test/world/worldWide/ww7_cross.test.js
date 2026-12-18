@@ -578,7 +578,7 @@ test('A BAY PORT\'S LANES ARE THE BAY\'S LIST ALONE: its count is read off the B
 
 // ─── 8. ON THE LORE LAND ─────────────────────────────────────────
 
-test('WW7-10 with ARENA2: on the lore land the Bay opens on the sea past it at its north, south and west edges; its crossing lanes (Wickhart, Gilane, Tlarpka and Hegathe to the Bay\'s seaward ports nearest them by sea; Taneth, whose sea no mouth reaches, none) each find a way - the Bay\'s water to a mouth, the picture\'s sea on, every leg on the world\'s lane water, none on a lake - and a passage on them fits the cycles it fits (the costs logged)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('WW7-10 with ARENA2: on the lore land the Bay opens on the sea past it at its north, south and west edges; its crossing lanes (Hegathe to the Bay\'s seaward ports nearest it by sea; Gilane, whose sea no mouth reaches, none) each find a way - the Bay\'s water to a mouth, the picture\'s sea on, every leg on the world\'s lane water, none on a lake - and a passage on them fits the cycles it fits (the costs logged)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
   const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { tamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
@@ -615,9 +615,9 @@ test('WW7-10 with ARENA2: on the lore land the Bay opens on the sea past it at i
     places.register('tesa', arenaPixels().stood.map((p) => ({ mapId: arenaPlaceId(p), name: p.name, px: p.bx, py: p.by, type: ARENA_TEMPLATE_KINDS[p.kind].type, port: !!p.port })));
     const ports = createWorldPorts({ places, openSea: (x, y) => water(x, y) && !pastBayLakeAt(x, y) });
     const lanes = crossLanes(ports.list(), bay, lw.open, bayOpen, { mouths, seaward });
-    assert.deepEqual(lanes.map((l) => `${l.a.name} - ${l.b.name}`), ['The Elyzanna Assembly - Wickhart', 'Lambrugh - Wickhart', 'The Mole and Giant Tavern - Gilane', 'Tsetudax - Gilane', 'The Mole and Giant Tavern - Tlarpka', 'Tsetudax - Tlarpka', 'The Mole and Giant Tavern - Hegathe', 'Tsetudax - Hegathe'], 'each its two nearest by sea: the south coast\'s at the Bay\'s south-west mouths');
-    const taneth = ports.list().find((p) => p.name === 'Taneth');
-    assert.equal(mouthsReaching({ ...taneth, road: roadsteadOf(taneth, lw.open, true) }, mouths).size, 0, 'Taneth: the Bay\'s south shore is land east of its south-west mouths');
+    assert.deepEqual(lanes.map((l) => `${l.a.name} - ${l.b.name}`), ['The Mole and Giant Tavern - Hegathe', 'Tsetudax - Hegathe'], 'each its two nearest by sea: the south coast\'s at the Bay\'s south-west mouths');
+    const gilane = ports.list().find((p) => p.name === 'Gilane');
+    assert.equal(mouthsReaching({ ...gilane, road: roadsteadOf(gilane, lw.open, true) }, mouths).size, 0, 'Gilane: its sea joins no mouth within its cap');
     t0 = performance.now();
     const ways = lanes.map((l) => crossLaneWay(l, { bayOpen, openNative: lw.openNative, mouths }));
     const tWays = performance.now() - t0;
@@ -641,7 +641,7 @@ test('WW7-10 with ARENA2: on the lore land the Bay opens on the sea past it at i
     const fits = (list) => Object.fromEntries(Object.entries(CYCLE_DAYS).map(([job, days]) => [job, list.filter((w) => span(w.len) <= days).length]));
     const km = (list) => list.map((w) => Math.round(w.len / 1000)).sort((a, b) => a - b);
     console.log(`[ww7-10] mouths ${mouths.length} (${JSON.stringify(edges)}), seaward ${seaward.reduce((a, b) => a + b, 0)} px, ${tSea.toFixed(0)} ms; ${lanes.length} crossing ways ${tWays.toFixed(0)} ms; crossing km ${km(found)} fit ${JSON.stringify(fits(found))}; past the Bay km ${km(past)} fit ${JSON.stringify(fits(past))}`);
-    assert.ok(fits(found).pilgrim >= 2, 'a pilgrim sails the shorter crossings');
+    assert.equal(fits(found).pilgrim, 0, 'Hegathe\'s crossings, 558 km each, run past a pilgrim\'s cycle: the longest any job keeps');
     // the ways found are held to their law above; every lane must have one, each lacking named
     assert.deepEqual(lanes.filter((l, i) => !ways[i]).map((l) => `${l.a.name} to ${l.b.name}`), [], 'every one a way');
   } finally { setTamrielTrace(null); setTamrielFit(null); dropGroundCache(); }

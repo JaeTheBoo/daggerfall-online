@@ -238,10 +238,10 @@ test('AUDIT TESA II M7: a city past the Bay is its bucket\'s - under the map\'s 
 test('AUDIT TESA II M14: on the Bay\'s side of the seam a glyph past the Bay answers within its reach - a countryside mark on the first column past the Bay, its province its own pixel\'s; deep in the Bay nothing, and the land and the sea past it alone (mutants: the seam shut again)', () => {
   try {
     setTamrielTrace(null); setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
-    addPastBayPlaces([{ x: 1000, y: 120, type: LOCATION_TYPES.ReligionTemple }]);
-    const view = { ox: 960, oy: 100, scale: 8 };
+    addPastBayPlaces([{ x: 1000, y: 250, type: LOCATION_TYPES.ReligionTemple }]);
+    const view = { ox: 960, oy: 230, scale: 8 };
     const marks = { placesIn: pastBayPlacesIn, band: 'near', filters: {}, nameOf: () => 'A temple' };
-    const at = (x) => tamrielHoverAt(x, 120.5, view, null, marks);
+    const at = (x) => tamrielHoverAt(x, 250.5, view, null, marks);
     assert.equal(at(1000.5)?.on, 'mark');
     const west = at(999.95);
     assert.equal(west?.on, 'mark', '4.4 paper pixels west of its centre, on the Bay\'s side');

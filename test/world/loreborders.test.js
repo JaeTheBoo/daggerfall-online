@@ -15,15 +15,15 @@ const cellAt = ([u, v]) => Math.floor(v * cellsPerUnit) * width + Math.floor(u *
 
 /** Cities well inside their provinces and off the coast, outside the Bay, where the Bay's own data rules. */
 const CITIES = Object.freeze({
-  Imperial: { Anvil: [125.73, 140.1], Skingrad: [158.16, 131.55], Bruma: [165.61, 103.91], 'Imperial City': [174.66, 117.32], Bravil: [179.95, 143.79] },
-  Hammerfell: { Rihad: [121.72, 130.11], Elinhir: [137.33, 94.86] },
-  Skyrim: { Whiterun: [167.63, 87.26], Riften: [186.44, 97.91], Windhelm: [177.65, 78.42], Markarth: [143.81, 77.47] },
-  HighRock: { Northpoint: [105.92, 67.67], Evermor: [119.55, 78.23] },
-  Morrowind: { Vivec: [216.18, 107.19], Balmora: [214.31, 97.31], Necrom: [248.18, 106.18], Narsis: [223.1, 134.71], Tear: [241.7, 143.56] },
-  BlackMarsh: { Stormhold: [214.16, 151.95], Thorn: [233.08, 149.32], Gideon: [197.87, 178.03], Helstrom: [214.17, 182.01], Archon: [230.98, 183.79] },
-  Elsweyr: { Dune: [160.92, 145.43], Rimmen: [174.78, 149.87] },
-  Valenwood: { Silvenar: [144.81, 156.53], Woodhearth: [116.54, 175.19], 'Elden Root': [142.02, 177.41] },
-  Sumurset: { Alinor: [65.57, 183.66], Shimmerene: [77.1, 186.1] },
+  Imperial: { Anvil: [125.23, 140.25], Skingrad: [158.14, 131.68], Bruma: [166.47, 101.32], 'Imperial City': [174.88, 116.55], Bravil: [179.79, 144.16] },
+  Hammerfell: { Rihad: [121.37, 130.3], Elinhir: [137.5, 93.52] },
+  Skyrim: { Whiterun: [169.87, 82.7], Riften: [186.98, 95.12], Windhelm: [180.94, 77.19], Markarth: [144.35, 74.22] },
+  HighRock: { Northpoint: [106.01, 67.04], Evermor: [119.56, 78.16] },
+  Morrowind: { Vivec: [216.33, 106.97], Balmora: [214.39, 97.01], Necrom: [248.37, 106.24], Narsis: [223.66, 134.92], Tear: [242.05, 143.83] },
+  BlackMarsh: { Stormhold: [214.49, 152.26], Thorn: [233.45, 149.61], Gideon: [197.35, 178.42], Helstrom: [213.86, 182.47], Archon: [231.03, 184.21] },
+  Elsweyr: { Dune: [160.64, 145.85], Rimmen: [174.56, 150.34] },
+  Valenwood: { Silvenar: [144.26, 156.44], Woodhearth: [116.11, 175.33], 'Elden Root': [141.36, 177.73] },
+  Sumurset: { Alinor: [65.46, 183.67], Shimmerene: [77.2, 186.21] },
 });
 
 test('lore borders: a line ends at sea or on another line, so no flood leaks round its end', () => {

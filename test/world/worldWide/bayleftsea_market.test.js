@@ -33,10 +33,10 @@ test('BAY-LEFT-SEA THE PROVINCES\' MARKET HUBS: a province\'s hub its crown seat
   assert.deepEqual([settlementRank(TownCity), settlementRank(TownHamlet), settlementRank(TownVillage), settlementRank(LOCATION_TYPES.DungeonKeep)], [3, 2, 1, 0]);
   assert.deepEqual(PROVINCE_HUB_REGIONS, [62, 63, 64, 65, 66, 67, 68, 69, 70]);
   // Skyrim (64): Solitude its crown - the seat of power the seats past the Bay stand, whatever larger city it holds
-  const seats = seatsOf([{ key: 0x34180001, name: 'Solitude', px: 1278, py: -361, region: 64 }], [{ key: 0x0a77a121, name: 'Dragonstar', px: 1409, py: -231, region: 64 }, { key: 0x0a77a0c0, name: 'Evermor', px: 841, py: -17, region: 62 }]);
+  const seats = seatsOf([{ key: 0x34180001, name: 'Solitude', px: 1278, py: -361, region: 64 }], [{ key: 0x0a77a121, name: 'Dragonstar', px: 1409, py: -131, region: 64 }, { key: 0x0a77a0c0, name: 'Evermor', px: 841, py: -17, region: 62 }]);
   assert.deepEqual([seats.byMapId.get(seats.powers.get(64)).tier, seats.byMapId.get(seats.powers.get(62)).tier], ['crown', 'palace']);
   const rows = [
-    { mapId: 0x0a77a121, name: 'Dragonstar', px: 1409, py: -231, type: TownCity, w: 8, h: 8 },   // Skyrim's largest - not its hub
+    { mapId: 0x0a77a121, name: 'Dragonstar', px: 1409, py: -131, type: TownCity, w: 8, h: 8 },   // Skyrim's largest - not its hub
     // High Rock past the Bay (62): no capital - its palace seat is no crown, its hub its largest listed city
     { mapId: 0x0a77a0c0, name: 'Evermor', px: 841, py: -17, type: TownCity, w: 4, h: 4 },
     { mapId: 0x0a77a0c1, name: 'Bigger Town', px: 852, py: -20, type: TownHamlet, w: 6, h: 6 },   // a town, though larger
@@ -51,7 +51,7 @@ test('BAY-LEFT-SEA THE PROVINCES\' MARKET HUBS: a province\'s hub its crown seat
   assert.deepEqual([places.byMapId(0x0a77a0c2).region, places.byMapId(0x0a77a201).region, places.byMapId(0x0a77a121).region, places.byMapId(0x0001a6c6).region], [62, 63, 64, 17], 'the registry\'s own regions (WW-R)');
   assert.deepEqual(PROVINCE_HUB_REGIONS.map((r) => provinceHubOf(r, { seats, places })), [[862, -30], [791, 573], [1278, -361], null, null, null, null, null, null]);
   assert.equal(provinceHubOf(17, { seats, places }), null, 'a Bay region\'s hub is HUB1\'s, never this');
-  assert.deepEqual(provinceHubOf(64, { seats: null, places }), [1409, -231], 'no seats read: Skyrim\'s largest listed city');
+  assert.deepEqual(provinceHubOf(64, { seats: null, places }), [1409, -131], 'no seats read: Skyrim\'s largest listed city');
   assert.equal(provinceHubOf(65, {}), null, 'nothing stands: no hub of this client\'s (the witnesses\' answer is the road\'s)');
 });
 
@@ -120,7 +120,7 @@ test('BAY-LEFT-SEA (ARENA2): on the lore land every province has its hub - the s
     assert.deepEqual(Object.fromEntries(Object.entries(hubs).filter(([r]) => Number(r) < 62)), before, 'the Bay\'s hubs HUB1\'s, byte for byte');
     assert.equal(Object.keys(before).length, 43);
     assert.deepEqual(Object.fromEntries(PROVINCE_HUB_REGIONS.map((r) => [r, hubs[r]])), {
-      62: [884, -274], 63: [303, 702], 64: [1273, -359], 65: [2547, 674], 66: [-45, 1689], 67: [959, 1249], 68: [1365, 1562], 69: [2211, 1373], 70: [1489, 934],
+      62: [907, -185], 63: [303, 689], 64: [1300, -246], 65: [2573, 710], 66: [-171, 1748], 67: [975, 1193], 68: [1613, 1672], 69: [2328, 1421], 70: [1591, 800],
     });
     // the real Worker over node:sqlite (lane E's probe): a board in Daggerfall (17) and one in Solitude (Skyrim, 64)
     const { standService, T0 } = await import('../../accountDb.mjs');
@@ -141,9 +141,9 @@ test('BAY-LEFT-SEA (ARENA2): on the lore land every province has its hub - the s
       assert.equal((await fill(before)).body.error, 'market-no-road', 'HUB1\'s hubs alone: no road to Skyrim (the audit\'s finding)');
       const filled = (await fill(sent)).body;
       assert.equal(filled.ok, true, JSON.stringify(filled));
-      assert.equal(filled.fill.courier, 99, 'the courier\'s fee off the road Solitude to Daggerfall (1,210 pixels)');
+      assert.equal(filled.fill.courier, 97, 'the courier\'s fee off the road Solitude to Daggerfall (1,185 pixels)');
       const read = (await s.call('/v1/market/read', { character: ann.character, region: 64, view: 'orders', hubs: sent }, ann.secret)).body;
-      assert.deepEqual(read.orders.map((o) => [o.region, o.road?.road]), [[17, 1210]]);
+      assert.deepEqual(read.orders.map((o) => [o.region, o.road?.road]), [[17, 1185]]);
       const listing = (await s.call('/v1/market/list', { character: ann.character, region: 64, kind: 'material', material: 'metal:iron', units: 10, price: 5, hubs: sent, rid: rid() }, ann.secret)).body.listing;
       const buy = (h) => s.call('/v1/market/buy', { character: mac.character, region: 17, listing: listing.id, units: 5, max: 100_000, hubs: h, rid: rid() }, mac.secret);
       assert.equal((await buy(Object.fromEntries(Object.entries(before)))).body.error, 'market-no-road');

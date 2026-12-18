@@ -22,7 +22,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 
 /** A 320 x 200 trace of Morrowind in a box (picture units 168..258 x 78..148), with relief: a plain at 20, Vvardenfell's
- *  cone (120 at 203, 102), the Valus' ridge (128 at 183, 136) and a lone height far from every range (100 at 248, 138) - or
+ *  cone (120 at 203, 102), the Valus' ridge (128 at 187, 136) and a lone height far from every range (100 at 248, 138) - or
  *  none. AUDIT TESA II G7: and a strip of Skyrim north of it (208..228 x 68..78) higher than the cone (150), within
  *  NAMED_SEEK of Red Mountain's spine - a summit of another province, which Red Mountain's is never. */
 function morrowindTrace({ relief = true } = {}) {
@@ -35,8 +35,8 @@ function morrowindTrace({ relief = true } = {}) {
     const px = (i + 0.5) / s, py = (j + 0.5) / s, k = Math.floor(py) * w + Math.floor(px);
     if (!land[k]) continue;
     if (province[k] === 3) { cells[j * w * s + i] = 150; continue; }
-    const cone = 120 - 8 * Math.hypot(px - 203, py - 102), ridge = 128 - 8 * Math.hypot(px - 183, py - 136), lone = 100 - 8 * Math.hypot(px - 248, py - 138);
-    const spine = 100 - 16 * Math.hypot(px - 221, py - 88);   // on Red Mountain's authored spine, past NAMED_REACH of the cone
+    const cone = 120 - 8 * Math.hypot(px - 203, py - 102), ridge = 128 - 8 * Math.hypot(px - 187, py - 136), lone = 100 - 8 * Math.hypot(px - 248, py - 138);
+    const spine = 100 - 16 * Math.hypot(px - 221, py - 91);   // on Red Mountain's authored spine, past NAMED_REACH of the cone
     cells[j * w * s + i] = Math.max(20, Math.round(cone), Math.round(ridge), Math.round(lone), Math.round(spine));
   }
   return { w, h, land, province, relief: cells };
@@ -118,7 +118,7 @@ test('TAMRIEL-RELIEF the peaks: a province\'s peaks zone is its highest PEAKS_SH
     const s = namedSummit('Morrowind', 'Red Mountain', red.pts);
     assert.ok(s && Math.hypot(s[0] - 203, s[1] - 102) < 1, `Red Mountain's summit Vvardenfell's cone, never Skyrim's higher strip within NAMED_SEEK (${s})`);
     assert.equal(biomeAtPicture('Morrowind', 203.2, 102.2)?.key, 'morrowindRedMountain');
-    assert.equal(biomeAtPicture('Morrowind', 183.2, 136.2)?.key, 'morrowindVelothi', 'the ridge past NAMED_REACH: the province\'s peaks');
+    assert.equal(biomeAtPicture('Morrowind', 187.2, 136.2)?.key, 'morrowindVelothi', 'the ridge past NAMED_REACH: the province\'s peaks');
     assert.ok(t.relief[Math.floor(138.2 * 2) * 640 + Math.floor(248.2 * 2)] >= peaksLine('Morrowind'), 'the lone height over the line');
     const lone = biomeAtPicture('Morrowind', 248.2, 138.2);
     assert.ok(lone && !lone.peaks, `a lone height ${PEAKS_SEEK} and more from every range is no range's peaks (${lone?.key})`);
@@ -126,8 +126,8 @@ test('TAMRIEL-RELIEF the peaks: a province\'s peaks zone is its highest PEAKS_SH
     assert.ok(low && !low.peaks, `the plain a seeded zone (${low?.key})`);
     // AUDIT TESA II G5: a range a zone names is sought by that zone alone - high land on Red Mountain's authored spine, past
     // NAMED_REACH of the cone, is no peaks zone's; nor is a range whose gain the law calls hills (the Colovian Highlands, 0.6)
-    assert.ok(t.relief[176 * 640 + 442] >= peaksLine('Morrowind'), 'the spine\'s height over the line');
-    const onSpine = biomeAtPicture('Morrowind', 221.2, 88.2);
+    assert.ok(t.relief[182 * 640 + 442] >= peaksLine('Morrowind'), 'the spine\'s height over the line');
+    const onSpine = biomeAtPicture('Morrowind', 221.2, 91.2);
     assert.ok(onSpine && !onSpine.peaks, `Red Mountain's spine past its reach no other zone's peaks (${onSpine?.key})`);
     // AUDIT TESA II G11: the line is of the land past the Bay - a province's cells inside the Bay's rectangle (WOODS' ground,
     // where no zone stands) are not counted

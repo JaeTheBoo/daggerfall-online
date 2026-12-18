@@ -135,20 +135,25 @@ test('THE WAY OUT OF AN INLET (moorPath): a roadstead no straight leg moors runs
   assert.equal(moorPath({ x: 0, y: 10 }, sea, native, farHolds, farWet), null, 'past its reach');
 });
 
-test('HARBOUR WATER on the lore land: every port past the Bay stands beside water a ship reaches, Alinor\'s harbour faces it, and the four places whose water is a pond are no ports (mutants: a port by any picture sea, a capital\'s sea any water)', { skip: NO_ARENA2 }, async () => {
+test('HARBOUR WATER on the lore land: every port past the Bay stands beside water a ship reaches, Alinor\'s harbour faces it, and a shore whose water no hull reaches (a Summerset inlet whose mouth no hull passes) bears no port (mutants: a port by any picture sea, a capital\'s sea any water)', { skip: NO_ARENA2 }, async () => {
   const { trace } = await installLoreWorld();
-  const { arenaPixels, harbourSea, setArenaStanding } = await import('../../src/world/arenaPlaces.js');
+  const { arenaPixels, harbourSea, pictureSea, setArenaStanding } = await import('../../src/world/arenaPlaces.js');
   const { capitalPixel, CAPITALS } = await import('../../src/world/tamrielCapitals.js');
   setArenaStanding(true);
   try {
     const ports = arenaPixels().stood.filter((p) => p.port);
-    assert.equal(ports.length, 49);
+    assert.equal(ports.length, 39);
     // within the ring the sea bears on a town from (net/fortLaw.js SEA_RING)
     const near = (p) => { for (let dy = -SEA_RING; dy <= SEA_RING; dy++) for (let dx = -SEA_RING; dx <= SEA_RING; dx++) if (harbourSea(trace, p.bx + dx, p.by + dy)) return true; return false; };
     for (const p of ports) assert.ok(near(p), `${p.name}: beside harbour water`);
-    for (const name of ['Caemwatch', 'Kibus', 'Moorham', 'Nightlake']) assert.ok(!ports.some((p) => p.name === name), `${name}: no port`);
+    // no place on this land stands by water no hull reaches, so a shore pixel stands witness: Summerset's land beside an
+    // inlet whose mouth no hull passes, the picture's sea within its ring and no harbour water
+    const inletShore = { bx: -127, by: 1108 };
+    const anySea = (p) => { for (let dy = -SEA_RING; dy <= SEA_RING; dy++) for (let dx = -SEA_RING; dx <= SEA_RING; dx++) if (pictureSea(trace, p.bx + dx, p.by + dy)) return true; return false; };
+    assert.ok(!pictureSea(trace, inletShore.bx, inletShore.by) && anySea(inletShore), 'the inlet\'s shore: land beside the picture\'s sea');
+    assert.ok(!near(inletShore), 'the inlet\'s shore: no harbour water, no port');
     const alinor = capitalPixel(CAPITALS.find((c) => c.key === 'alinor'));
-    assert.deepEqual(alinor, { px: -45, py: 1689 }, 'Alinor on its inlet, off the pond its authored point heads');
+    assert.deepEqual(alinor, { px: -171, py: 1748 }, 'Alinor on the shore its harbour faces');
   } finally {
     setArenaStanding(false);
   }

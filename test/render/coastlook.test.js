@@ -436,7 +436,7 @@ test('COAST-LOOK on the Bay\'s coasts and the lore land\'s past it: no cell puts
     const places = { bay: 0, past: 0 };
     let shore = 0, two = 0, seams = 0, odd = 0;
     // past the Bay: High Rock's north coast, Hammerfell's south coast, Skyrim's on the Sea of Ghosts
-    for (const [px, py] of [[509, 151], [354, 182], [819, 213], [461, -302], [804, 776], [1382, -371]]) {
+    for (const [px, py] of [[509, 151], [354, 182], [819, 213], [589, -258], [828, 790], [1304, -247]]) {
       const td = generateTileData(generateSamples(woods, px, py, HEIGHTMAP_DIMENSION, landforms), px, py), b = bytesOf(td);
       const shoreBefore = shore;
       const plain = new Uint8Array(D * D);   // a cell of one kind or two neighbouring ones, its byte the law's

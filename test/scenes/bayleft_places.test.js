@@ -170,7 +170,7 @@ test('BAY-LEFT-MAPS C3 on the player\'s data: a place found past the Bay, not st
   const listed = world.worldPlaces.all().filter((r) => !inBay(r.px, r.py));
   const arena = listed.find((r) => !isCapitalPlaceId(r.mapId) && r.type === T.TownVillage && !world.locationIndex.has(`${r.px},${r.py}`));
   const capital = listed.find((r) => r.mapId >>> 0 === capitalPlaceId(1, 0));   // Solitude's centre - the capital's own (IC-GRAND: a capital is one town)
-  const hamlet = pq.countryNear(1290, -340, 12, 1)[0];   // by Solitude
+  const hamlet = pq.countryNear(1274, -230, 12, 1)[0];   // by Solitude
   assert.ok(arena && capital && hamlet, 'an Arena village, Solitude and a hamlet of Skyrim');
   const mp = mapPlacesOver(world);
   for (const r of [arena, capital, hamlet]) {

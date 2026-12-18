@@ -537,7 +537,7 @@
   {
     "name": "BAY-LEFT-GROUND-GROUND-LAW-not-moved",
     "file": "src/net/wire.js",
-    "old": "export const GROUND_LAW = 6;",
+    "old": "export const GROUND_LAW = 7;",
     "new": "export const GROUND_LAW = 1;",
     "tests": [
       "test/net/fb1017f_groundgate.test.js"

@@ -65,7 +65,7 @@ test('BAY-LEFT-SEA THE HARBOURMASTER\'S TAB STANDS PAST THE BAY: the office\'s m
 });
 
 const realSkip = HAVE ? false : 'ARENA2_PATH not set (sh tools/fetch-data.sh)';
-test('BAY-LEFT-SEA (ARENA2): on the lore land all 50 ports past the Bay keep a crown\'s office - Wayrest\'s 33, Sentinel\'s 15, Daggerfall\'s Wickhart and Mastersmith - each with its board', { skip: realSkip }, async () => {
+test('BAY-LEFT-SEA (ARENA2): on the lore land all 40 ports past the Bay keep a crown\'s office - Wayrest\'s 24, Sentinel\'s 16, Daggerfall\'s none - each with its board', { skip: realSkip }, async () => {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
   const bytes = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
   const { MapsFile, REGION_NAMES, longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
@@ -95,9 +95,8 @@ test('BAY-LEFT-SEA (ARENA2): on the lore land all 50 ports past the Bay keep a c
     for (const p of ports) (by[p.crown] ??= []).push(p.name);
     assert.deepEqual(by, {
       // the lore's ports on their shores and every other place the open sea bears on; Northpoint stands nearer Wayrest
-      Wayrest: ['Imperial City', 'Solitude', 'Torval', 'Northpoint', 'Jehanna', 'Copperfield', 'Taneth', 'Rihad', 'Baegten', 'Windhelm', 'Winterhold', 'Dawnstar', 'Raven Rock', 'Sorik', 'Jurgen', 'Necrom', 'Ebonheart', 'Vivec', 'Sadrith Mora', 'Helbaron', 'Haven', 'Southpoint', 'Senchal', 'Adavi', 'Baradavi', 'Lilmoth', 'Soulrest', 'Archon', 'Galmus', 'Nimean', 'Androcles', 'Anvil', 'Leyawiin'],
-      Sentinel: ['Alinor', 'Hegathe', 'Gilane', "Stros M'Kai", 'Raarpan', 'Tlarpka', 'Dusk', 'Lillandril', 'Shimmerene', 'Sunhold', 'Firsthold', 'Skywatch', 'Highire', 'Pinewood', 'Forestshade'],
-      Daggerfall: ['Wickhart', 'Mastersmith'],
+      Wayrest: ['Imperial City', 'Solitude', 'Torval', 'Northpoint', 'Jehanna', 'Hawksley', 'Rihad', 'Windhelm', 'Winterhold', 'Dawnstar', 'Raven Rock', 'Necrom', 'Ebonheart', 'Vivec', 'Sadrith Mora', 'Grulathil', 'Haven', 'Southpoint', 'Senchal', 'Lilmoth', 'Soulrest', 'Archon', 'Leyawiin', 'Caenes'],
+      Sentinel: ['Alinor', 'Hegathe', 'Taneth', 'Gilane', "Stros M'Kai", 'Dusk', 'Lillandril', 'Shimmerene', 'Sunhold', 'Firsthold', 'Skywatch', 'Caemthar', 'Adorin', 'Caemaire', 'Nightbrook', 'Anvil'],
     });
     for (const port of ports) {
       const m = officeAt(port, ports).model({ uid: 1 });

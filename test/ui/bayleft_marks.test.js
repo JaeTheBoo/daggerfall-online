@@ -31,7 +31,7 @@ import { WORLD_PIXEL_BOUND } from '../../src/net/wire.js';
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const BAY = { width: 1000, height: 500 };
 const BAY_BOX = { x0: 0, y0: 0, w: 1000, h: 500 };
-const SOLITUDE = { px: 1289, py: -357 }, WHITERUN = { px: 1613, py: 25 }, BAY_TOWN = { px: 500, py: 250 };
+const SOLITUDE = { px: 1276, py: -200 }, WHITERUN = { px: 1592, py: 121 }, BAY_TOWN = { px: 500, py: 250 };
 
 /** Just enough document for the chrome (test/ui/heldmap.test.js fakeDocument's shape). */
 function fakeDocument() {
@@ -93,15 +93,15 @@ test('BAY-LEFT-MAPS C1 THE BOX READERS: over the Bay\'s own box each reads exact
   setTamrielFit(null);
   const f = tamrielFrameInBay();   // the lore land's frame, its corner fractional
   assert.deepEqual(readPartyMarksIn(party, f).map((m) => m.acct), ['in', 'east', 'neg', 's']);
-  assert.deepEqual(readPartyMarksIn(party, f).find((m) => m.acct === 's'), { acct: 's', name: 'Solitude', px: 1289, py: -357, in: 0, loc: '', online: true, leader: false });
+  assert.deepEqual(readPartyMarksIn(party, f).find((m) => m.acct === 's'), { acct: 's', name: 'Solitude', px: 1276, py: -200, in: 0, loc: '', online: true, leader: false });
   const trav = () => [{ id: 'a', name: 'A', px: 999.9, py: 0, fx: 3, fy: 4 }, { id: 'b', name: 'B', px: 1000, py: 0 }, { id: 'c', name: 'C', ...WHITERUN, fx: 255, fy: 0 }];
   assert.deepEqual(readTravellerMarksIn(trav, BAY_BOX), readTravellerMarks(trav, BAY));
-  assert.deepEqual(readTravellerMarksIn(trav, f).map((m) => [m.id, m.x, m.y]), [['a', 999 + 3.5 / 256, 1 - 4.5 / 256], ['b', 1000.001953125, 0.998046875], ['c', 1613 + 255.5 / 256, 25 + 1 - 0.5 / 256]]);
+  assert.deepEqual(readTravellerMarksIn(trav, f).map((m) => [m.id, m.x, m.y]), [['a', 999 + 3.5 / 256, 1 - 4.5 / 256], ['b', 1000.001953125, 0.998046875], ['c', 1592 + 255.5 / 256, 121 + 1 - 0.5 / 256]]);
   for (const v of [{ px: 0, py: 0 }, { px: 999, py: 499 }, { px: 1000, py: 0 }, { px: -1, py: 3 }, SOLITUDE, { px: 1.5, py: 2 }]) {
     const fn = () => ({ ...v, label: 'L', town: 'T' });
     assert.deepEqual(readVendorMarkIn(fn, BAY_BOX), readVendorMark(fn, BAY), `the vendor at ${v.px},${v.py}`);
   }
-  assert.equal(readVendorMarkIn(() => ({ ...SOLITUDE, town: 'Solitude' }), f).key, '1289,-357|Trader waypoint|Solitude');
+  assert.equal(readVendorMarkIn(() => ({ ...SOLITUDE, town: 'Solitude' }), f).key, '1276,-200|Trader waypoint|Solitude');
   assert.equal(readVendorMarkIn(() => ({ px: f.x0 + f.w, py: 0 }), f), null, 'the box\'s far edge is out, as the Bay\'s 1000 is');
   for (const g of [{ cx: -3, cy: 4, r: 3 }, { cx: -3.01, cy: 4, r: 3 }, { cx: 1003, cy: 4, r: 3 }, { cx: 1003.01, cy: 4, r: 3 }, { cx: 4, cy: 503, r: 3 }, { cx: 4, cy: -3.5, r: 3 }, { cx: SOLITUDE.px, cy: SOLITUDE.py, r: 12 }]) {
     assert.deepEqual(readGateMarkIn(() => g, BAY_BOX), readGateMark(() => g, BAY), `the ring at ${g.cx},${g.cy}`);
@@ -157,22 +157,22 @@ const fresh = () => { delete globalThis.localStorage; _resetWaypoints(); };
 
 test('BAY-LEFT-MAPS C2 WAYPOINTS PAST THE BAY: a flag of mine, my party\'s and my guild\'s stands in Solitude and Torval, a party line naming one is heard, a kept one comes back from the device, and the world\'s edge - the wire\'s own - is the edge (mutants: the Bay\'s bound back; the world\'s bound a pixel short)', () => {
   fresh();
-  const mine = addWaypoint({ kind: 'personal', mx: 1289.5, my: -356.5, name: 'Solitude' });
-  assert.deepEqual([mine.waypoint.mx, mine.waypoint.my, mine.waypoint.name], [1289.5, -356.5, 'Solitude']);
-  assert.ok(addWaypoint({ kind: 'party', mx: 1365.5, my: 1562.5, name: 'Torval' }), 'a party\'s past the Bay');
+  const mine = addWaypoint({ kind: 'personal', mx: 1276.5, my: -199.5, name: 'Solitude' });
+  assert.deepEqual([mine.waypoint.mx, mine.waypoint.my, mine.waypoint.name], [1276.5, -199.5, 'Solitude']);
+  assert.ok(addWaypoint({ kind: 'party', mx: 1527.5, my: 1569.5, name: 'Torval' }), 'a party\'s past the Bay');
   assert.ok(addWaypoint({ kind: 'guild', mx: -200.25, my: 300, name: 'West' }), 'west of the Bay\'s corner');
   assert.ok(addWaypoint({ mx: WORLD_PIXEL_BOUND - 0.5, my: 1 - WORLD_PIXEL_BOUND }), 'the world\'s last pixels');
   assert.equal(addWaypoint({ mx: WORLD_PIXEL_BOUND, my: 0 }), null, 'off the world');
   assert.equal(addWaypoint({ mx: 0, my: -WORLD_PIXEL_BOUND }), null);
-  assert.deepEqual(decodeWaypointLine(`${WP_WIRE_PREFIX} add abc123 1289.5 -356.5 red Solitude`), { op: 'add', id: 'abc123', mx: 1289.5, my: -356.5, color: 'red', name: 'Solitude' });
-  assert.equal(receiveWaypointLine({ ch: 'party', text: `${WP_WIRE_PREFIX} add zz1 1613.5 25.5 gold Whiterun`, id: 'peer', name: 'Ann' }), true);
-  assert.deepEqual([waypointById('zz1').mx, waypointById('zz1').my, waypointById('zz1').by], [1613.5, 25.5, 'Ann']);
+  assert.deepEqual(decodeWaypointLine(`${WP_WIRE_PREFIX} add abc123 1276.5 -199.5 red Solitude`), { op: 'add', id: 'abc123', mx: 1276.5, my: -199.5, color: 'red', name: 'Solitude' });
+  assert.equal(receiveWaypointLine({ ch: 'party', text: `${WP_WIRE_PREFIX} add zz1 1592.5 121.5 gold Whiterun`, id: 'peer', name: 'Ann' }), true);
+  assert.deepEqual([waypointById('zz1').mx, waypointById('zz1').my, waypointById('zz1').by], [1592.5, 121.5, 'Ann']);
   // the device's word: a reload keeps the flags past the Bay (readState held them to the Bay and dropped them)
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
   _resetWaypoints();
-  addWaypoint({ mx: 1489.5, my: 934.5, name: 'Imperial City' });
-  assert.match(store.get(WAYPOINT_STORE_KEY), /"mx":1489.5/);
+  addWaypoint({ mx: 1591.5, my: 800.5, name: 'Imperial City' });
+  assert.match(store.get(WAYPOINT_STORE_KEY), /"mx":1591.5/);
   _resetWaypoints();
   assert.deepEqual(listWaypoints().map((w) => w.name), ['Imperial City'], 'read back from the device');
   fresh();
@@ -191,10 +191,10 @@ test('BAY-LEFT-MAPS C2 WILD-WAYPOINT IN CYRODIIL: a death in the open zone by th
   fresh();
   const W = await import('../../src/systems/wild/wildRemainsWaypoint.js');
   const until = Date.now() + 3600e3;
-  const ic = W.markRemains({ mx: 1489.5, my: 934.5, until });
+  const ic = W.markRemains({ mx: 1591.5, my: 800.5, until });
   assert.ok(ic && waypointById(ic), 'by the Imperial City');
-  assert.deepEqual([waypointById(ic).mx, waypointById(ic).my, waypointById(ic).name], [1489.5, 934.5, W.WILD_WP_NAME]);
-  const bruma = W.markRemains({ mx: 1528.5, my: 388.5, until });
+  assert.deepEqual([waypointById(ic).mx, waypointById(ic).my, waypointById(ic).name], [1591.5, 800.5, W.WILD_WP_NAME]);
+  const bruma = W.markRemains({ mx: 1559.5, my: 380.5, until });
   assert.ok(bruma && waypointById(bruma) && !waypointById(ic), 'by Bruma - the last flag gone first');
   W.clearRemainsMark();
   fresh();
@@ -213,11 +213,11 @@ test('BAY-LEFT-MAPS C2 THE HELD MAP\'S RIGHT CLICK: the add menu opens on a poin
   withDocument(() => {
     const win = armed(mkWin());
     win._waypointAt = () => null;
-    assert.equal(win._waypointContext(1289.5, -356.5), true, 'past the Bay, the continent shown');
+    assert.equal(win._waypointContext(1592.5, 121.5), true, 'past the Bay, the continent shown');
     assert.ok(texts(globalThis.document.body).includes('New waypoint'));
     assert.equal(win._waypointContext(500, 250), true, 'on the Bay');
     assert.equal(win._waypointContext(9000, 0), false, 'off the frame');
-    const far = addWaypoint({ mx: 1289.5, my: -356.5, name: 'Solitude' }).waypoint;
+    const far = addWaypoint({ mx: 1592.5, my: 121.5, name: 'Whiterun' }).waypoint;
     const near = addWaypoint({ mx: 500.5, my: 250.5, name: 'Bayside' }).waypoint;
     win._waypointAt = () => near;
     globalThis.document.body.children.length = 0;
@@ -236,13 +236,13 @@ test('BAY-LEFT-MAPS C2 THE HELD MAP\'S RIGHT CLICK: the add menu opens on a poin
     assert.ok(wet.includes('Follow') && !wet.includes('Travel here'), 'a flag on the sea past the Bay: no walk there');
     win._tamriel = true;
     win._waypointTravel(far);
-    assert.deepEqual([win._selected?.pastBay, win._selected?.walk, win._selected?.door, win._selected?.x, win._panel], [true, true, false, 1289.5, 'travel'], 'its journey: the walk to its bare pixel (TRAVEL-EVERYWHERE)');
+    assert.deepEqual([win._selected?.pastBay, win._selected?.walk, win._selected?.door, win._selected?.x, win._panel], [true, true, false, 1592.5, 'travel'], 'its journey: the walk to its bare pixel (TRAVEL-EVERYWHERE)');
     menu.closeWaypointMenu();
     win.dispose();
     setPref('tamrielMap', false);
     const off = armed(mkWin());
     off._waypointAt = () => null;
-    assert.equal(off._waypointContext(1289.5, -356.5), false, 'the continent put away: the Bay\'s sheet alone');
+    assert.equal(off._waypointContext(1592.5, 121.5), false, 'the continent put away: the Bay\'s sheet alone');
     assert.equal(off._waypointContext(500, 250), true);
     menu.closeWaypointMenu();
     off.dispose();

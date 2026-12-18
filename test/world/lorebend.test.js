@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { bilinear, doubled, gaussianBlur, signedDistance, squaredDistance } from '../../tools/loreTamriel/fieldMath.mjs';
-import { esoLandMask, maskPieces } from '../../tools/loreTamriel/esoCoast.mjs';
+import { cutStraits, esoLandMask, maskPieces } from '../../tools/loreTamriel/esoCoast.mjs';
 import {
   bendField,
   bentPoint,
@@ -42,8 +42,9 @@ test('lore bend: the distance transform is exact, the blur keeps its sum, the si
 });
 
 /**
- * A made-up map in ESO's colours: paper, the sea's halo round each island, a warm island with a lake, an island drawn
- * in a pale fill of its own, and a warm patch with no halo round it.
+ * A made-up map in ESO's colours: paper, the sea's halo round each island, a warm island with a lake, inked round, its
+ * south pale and its halo broken on the north-west, an island drawn in a pale fill of its own, a warm patch with no halo
+ * round it, and a ring of ink drawn on the paper.
  * @returns {{ width: number, height: number, data: Uint8Array }} RGBA
  */
 function madeUpMap() {
@@ -55,33 +56,40 @@ function madeUpMap() {
   const PAPER = [185, 178, 160];
   const HALO = [140, 152, 140];
   const WARM = [212, 170, 110];
-  const PALE = [176, 170, 150];
+  const PALE = [205, 186, 120];
+  const INK = [110, 84, 33];
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
       const warm = Math.hypot(x - 70, y - 100);
       const pale = Math.hypot(x - 180, y - 100);
       const patch = Math.hypot(x - 260, y - 40);
       let colour = PAPER;
+      const drawing = Math.hypot(x - 250, y - 150);
       if (warm < 38 || pale < 38) colour = HALO;
-      if (warm < 30) colour = WARM;
+      if (warm >= 30 && x < 70 && y < 100 && Math.abs(x - y + 30) < 5) colour = PAPER;
+      if (warm < 30) colour = INK;
+      if (warm < 29) colour = y > 112 ? PALE : WARM;
       if (warm < 5) colour = HALO;
       if (pale < 30) colour = PALE;
       if (patch < 12) colour = WARM;
+      if (drawing >= 30 && drawing < 32) colour = INK;
       paint(x, y, colour);
     }
   return { width, height, data };
 }
 
-test('lore bend: ESO land is warm land the halo rings, and what the halo closes in; a lake is land, a bare patch is not', () => {
+test('lore bend: ESO land is warm land the halo rings, and pale land the halo and ink close in; a lake is land, a bare patch and a drawing are not', () => {
   const map = madeUpMap();
   const land = esoLandMask(map);
   const at = (/** @type {number} */ x, /** @type {number} */ y) => land[y * map.width + x];
   assert.equal(at(70, 120), 1, 'the warm island');
   assert.equal(at(70, 100), 1, 'its lake, filled');
+  assert.equal(at(70, 122), 1, 'its pale south, inked in where its halo breaks');
   assert.equal(at(180, 100), 1, 'the pale island the halo closes in');
   assert.equal(at(260, 40), 0, 'the warm patch with no halo round it');
   assert.equal(at(70, 134), 0, 'the halo round the warm island');
   assert.equal(at(5, 5), 0, 'the paper');
+  assert.equal(at(250, 150), 0, 'the paper a drawing rings');
   assert.equal(maskPieces(land, 1, map.width, map.height).pieces.length, 2);
 });
 
@@ -107,6 +115,17 @@ function diskCells(squaresWide, squaresHigh, cellsPerUnit, centre, radius) {
 
 const FAR_BOX = Object.freeze({ u0: 0, v0: 0, u1: 1, v1: 1 });
 const ONE_LEVEL = Object.freeze([Object.freeze({ perUnit: 1, passes: 150, smoothing: 3 })]);
+
+test('lore bend: a strait the map draws shut is cut to sea along its line, and a line past the map is clipped', () => {
+  const width = 40;
+  const height = 20;
+  const land = new Uint8Array(width * height).fill(1);
+  cutStraits(land, width, height, [{ from: [20, -3], to: [20, 23] }, { from: [-6, 10], to: [2, 10] }], 1);
+  assert.deepEqual([land[10 * width + 19], land[10 * width + 20], land[10 * width + 21]], [0, 0, 0], 'the strait, three wide');
+  assert.deepEqual([land[10 * width + 18], land[10 * width + 22]], [1, 1], 'the land beside it');
+  assert.deepEqual([land[10 * width + 2], land[10 * width + 4]], [0, 1], 'the cut off the map clipped to it');
+  assert.equal(maskPieces(land, 1, width, height).pieces.length, 2, 'the two shores apart');
+});
 
 test('lore bend: the field carries a disk of land onto a coast three squares east', () => {
   const land = diskCells(40, 30, 2, [15, 15], 6);

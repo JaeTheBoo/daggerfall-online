@@ -46,8 +46,8 @@ import { hostText } from './hostText.mjs';   // HOST-SPLIT (at the merge of main
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 afterEach(() => { setTamrielFit(null); setTamrielTrace(null); });
-/** A synthetic fit: the Imperial City (161, 139.3) on the pixel (2069, 658). */
-const IC_FIT = { ox: 1059.8125, oy: 2049.875, ppu: 19.375 };
+/** A synthetic fit: the Imperial City (167.58, 130.66) on the pixel (2069, 658). */
+const IC_FIT = { ox: 872, oy: 1636.5, ppu: 17.5 };
 const IC = CAPITALS[0], B = BLOCK_M, HALF = IMPERIAL_CELLS / 2, N = IMPERIAL_SPAN, CENTRE = (N * N - 1) / 2;   // PIN MOVED (IC-GRAND): twenty-five pixels a side (TS5's seven)
 const isOwn = (cell) => /^I[0-9a-z]{4}$/.test(cell ?? '');
 const cellRect = (r, c) => [(c - HALF) * B, (r - HALF) * B, (c - HALF + 1) * B, (r - HALF + 1) * B];
@@ -139,14 +139,14 @@ test('TESA11 the pixel law over six hundred and twenty-five (PIN MOVED, IC-GRAND
   assert.equal(capitalOnPixel(at.px + hs + 1, at.py), null);
   assert.equal(capitalOnPixel(at.px, at.py - hs - 1), null);
   assert.deepEqual(capitalPin({ name: 'Imperial City', province: 'Imperial' }), at);
-  // a picture whose Imperial land begins at column 162, east of the point's: the pixels of column 161 another
+  // a picture whose Imperial land begins at column 170, two east of the point's 168: the point's pixels another
   // province's - the centre moves east till all six hundred and twenty-five stand on the Imperial land, twelve past the
   // single pixel's law
   const w = 320, h = 200, land = new Uint8Array(w * h).fill(1), province = new Uint8Array(w * h).fill(9);
-  for (let y = 0; y < h; y++) for (let x = 0; x < 162; x++) province[y * w + x] = 3;
+  for (let y = 0; y < h; y++) for (let x = 0; x < 170; x++) province[y * w + x] = 3;
   setTamrielTrace({ w, h, land, province });
-  const first = 2079;   // the first pixel whose centre is column 162's: (2079.5 + 1059.8125) / 19.375 = 162.03
-  assert.deepEqual([Math.floor((first - 1 + 0.5 + IC_FIT.ox) / IC_FIT.ppu), Math.floor((first + 0.5 + IC_FIT.ox) / IC_FIT.ppu)], [161, 162]);
+  const first = 2103;   // the first pixel whose centre is column 170's: (2103.5 + 872) / 17.5 = 170.03
+  assert.deepEqual([Math.floor((first - 1 + 0.5 + IC_FIT.ox) / IC_FIT.ppu), Math.floor((first + 0.5 + IC_FIT.ox) / IC_FIT.ppu)], [169, 170]);
   assert.deepEqual(capitalPixel(IC), { px: first + hs, py: 658 }, 'its west slice on the land\'s first pixel');   // twelve slices west of its centre
   assert.deepEqual(capitalPixel({ ...IC, span: 1 }), { px: first, py: 658 }, 'one pixel: the first');
 });

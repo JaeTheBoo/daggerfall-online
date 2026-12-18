@@ -241,10 +241,10 @@ test('PEAKS1 with ARENA2: on the lore land\'s ground every range the relief stan
     };
     // the summits: past the Bay each range's highest pixel near its authored spine on the lore land; the Bay's highest
     const white = [
-      ['Skyrim\'s summit (the Throat)', 1549, 216, 'skyrimPeaks', 3000],
+      ['Skyrim\'s summit (the Throat)', 1587, 197, 'skyrimPeaks', 3000],
       ['the Jerall', 1489, 442, 'cyrodiilJerall', 2600],
-      ['the Reach\'s shoulder', 1161, 131, ['skyrimPeaks', 'hammerfellDragontail'], 2500],
-      ['the Wrothgarians past the Bay', 629, -84, 'highRockWrothgar', 1400],
+      ['the Reach\'s shoulder', 1164, 159, ['skyrimPeaks', 'hammerfellDragontail'], 2500],
+      ['the Wrothgarians past the Bay', 632, -59, 'highRockWrothgar', 1400],
       ['the Bay\'s Wrothgarians', 951, 3, null, 1500],
       ['the Bay\'s Dragontails', 964, 442, null, 2300],
     ];
@@ -258,7 +258,7 @@ test('PEAKS1 with ARENA2: on the lore land\'s ground every range the relief stan
       assert.ok(t.line < t.h - 150, `${name}: its line ${t.line} under its top ${t.h.toFixed(0)}`);
       assert.ok(capCover(t.h, t.line) > 0.95, `${name} white (${capCover(t.h, t.line).toFixed(3)})`);
     }
-    for (const [name, x, y, zone] of [['Red Mountain', 2407, 138, 'morrowindRedMountain']]) {
+    for (const [name, x, y, zone] of [['Red Mountain', 2399, 167, 'morrowindRedMountain']]) {
       const t = top(x, y);
       assert.equal(t.zone, zone);
       assert.equal(t.line, CAP_NONE, `${name}: none`);
@@ -272,7 +272,7 @@ test('PEAKS1 with ARENA2: on the lore land\'s ground every range the relief stan
     }
     assert.ok(deserts > 10, `the Alik'r's high ground: ${deserts}`);
     // a corner past the Bay: the four pixels' mean - one number from either pixel on its edge
-    for (const [cx, cy] of [[1549, 216], [1490, 443], [630, -83]]) {
+    for (const [cx, cy] of [[1587, 197], [1490, 443], [633, -58]]) {
       const four = [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]].map(([x, y]) => capLineOfPixel(x, y, climateAt));
       assert.equal(capLineAt(cx, cy, climateAt), (four[0] + four[1] + four[2] + four[3]) / 4);
     }

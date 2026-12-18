@@ -39,6 +39,6 @@ test('F1 with ARENA2, the served world: the Bay\'s 15,251 and the 915 listed pas
   const P = tamriel.provinceQuestPlaces, sol = places.all().find((p) => p.name === 'Solitude');
   const rows = [...P.countryNear(sol.px, sol.py, 24), ...P.lairsNear(sol.px, sol.py, 24)];
   const rolled = fillAtlas(atlas, rows.map((r) => ({ ...r, region: P.regionAt(r.px, r.py), source: 'rolled' })), (p) => P.standAt(p.px, p.py));
-  assert.deepEqual([rows.length, rolled.unlocated.length, atlas.problems().length], [81, 0, 0], 'the countryside and the lairs within 24 of Solitude, every block served');
+  assert.deepEqual([rows.length, rolled.unlocated.length, atlas.problems().length], [29, 0, 0], 'the countryside and the lairs within 24 of Solitude, every block served');
   assert.ok(rows.every((r) => atlas.place(r.mapId).place.region === 64));
 });

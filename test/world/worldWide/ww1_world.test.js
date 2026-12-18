@@ -280,7 +280,7 @@ test('WW1 the living world groups by AREA: a patrol keeps its own (a region on t
   const along = Array.from({ length: 9 }, (_, i) => ({ x: 100 + i, y: 0 }));
   const skyrim = THEATRE_KEYS.indexOf('Skyrim'), highRock = THEATRE_KEYS.indexOf('HighRock');
   const inSkyrim = Array.from({ length: 9 }, (_, i) => ({ x: 1600, y: -100 + i }));
-  const byBorder = Array.from({ length: 9 }, (_, i) => ({ x: 971, y: -140 + i }));
+  const byBorder = Array.from({ length: 9 }, (_, i) => ({ x: 971, y: -80 + i }));
   for (const p of byBorder) assert.deepEqual([theatreAt(p.x - 2, p.y), theatreAt(p.x, p.y), theatreAt(p.x + 1, p.y), theatreAt(p.x + 2, p.y)], [highRock, highRock, skyrim, skyrim], 'the border the road runs by');
   let bays = 0, beyonds = 0, borders = 0;
   for (let r = 0; r < 40; r++) {
@@ -294,7 +294,7 @@ test('WW1 the living world groups by AREA: a patrol keeps its own (a region on t
       assert.ok(theatreAt(h.px, h.py) === skyrim && h.key === `O${a}.${h.i}`, 'a band past the Bay in its own province');
     }
     const hr = areaOfDistrict(highRock, 80 + r, 80);
-    for (const h of hideoutsOf(hr, world([town(1, 971, -140, hr), town(2, 971, -132, hr)], byBorder))) {
+    for (const h of hideoutsOf(hr, world([town(1, 971, -80, hr), town(2, 971, -72, hr)], byBorder))) {
       borders++;
       assert.equal(theatreAt(h.px, h.py), highRock, `High Rock's band never over the border (${h.px},${h.py})`);
     }

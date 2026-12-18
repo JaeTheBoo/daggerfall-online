@@ -5,9 +5,10 @@
 //
 //     node tools/loreTamriel/esoCoast.mjs <eso-tamriel-2023.png> <coast.bin>
 //
-// The map draws land in warm parchment and the sea in grey-green, with a paler halo along each coast. Vvardenfell and
-// Solstheim have fills of their own. Land is the union of three readings: the warm pieces the halo rings, what the
-// halo closes in, and Solstheim's pale piece in its box. Isles under MIN_ISLE pixels go, and inland water is land:
+// The map draws land in warm parchment and the sea in grey-green, with a paler halo along each coast and the coast
+// itself in dark ink. Vvardenfell, Solstheim and the zones ESO never built are drawn paler. Land is the union of three
+// readings: the warm pieces the halo rings, the pale land the halo and the ink close in, and Solstheim's pale piece in
+// its box. The ties the map draws at its scale are cut. Isles under MIN_ISLE pixels go, and inland water is land:
 // the lakes the game draws are its own.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isMain } from '../lib/isMain.mjs';
@@ -20,16 +21,34 @@ export const ESO_MAP_SIZE = Object.freeze({ width: 2048, height: 1724 });
  * (0, 0) corner. The fit gives the most overlap between the map's land and the heightmap's.
  */
 export const ESO_FIT = Object.freeze({ squaresPerPixel: 0.11275, originU: 40.5, originV: 32 });
-/** The colour tests, on red less green: parchment at least `warm`, the sea's halo under `halo`. */
-export const ESO_COLOURS = Object.freeze({ warm: 27, halo: 2 });
+/**
+ * The colour tests, on red less green: parchment at least `warm`, pale parchment at least `pale`, the sea's halo under
+ * `halo`.
+ */
+export const ESO_COLOURS = Object.freeze({ warm: 27, pale: 12, halo: 2 });
+/** The coast's dark ink: red, green and blue summing under this. It walls the sea off as the halo does. */
+export const INK_SUM = 330;
+/** Pale is read on the mean of red less green over the square this many pixels about a pixel. */
+export const PALE_MEAN_REACH = 1;
 /** A warm piece is land when at least this share of the outer water 3 to 8 pixels from it is halo. */
 export const HALO_SHARE = 0.05;
 /** A warm piece this large is the mainland, kept whatever its ring holds. */
 const MAINLAND_PIXELS = 100000;
-/** A piece the halo closes in is land if it is this large or holds a warm pixel; smaller ones are the paper's grain. */
+/** A piece the halo and ink close in is land if it is this large or holds a warm pixel; smaller ones are grain. */
 export const CLOSED_PIECE_PIXELS = 2000;
 /** Solstheim's box on the map, pixels: the island is drawn pale, so the largest piece of non-sea in the box is it. */
 export const SOLSTHEIM_BOX = Object.freeze({ x0: 1265, y0: 235, x1: 1420, y1: 388 });
+/**
+ * Ties the map draws at its scale, map pixels, each a line cut to sea. Solstheim's tip is inked against Eastmarch's
+ * coast, though the island stands apart. A dot off Valenwood's coast is inked to it by a stalk; parted, it is under
+ * MIN_ISLE.
+ */
+export const ESO_STRAITS = Object.freeze([
+  Object.freeze({ from: Object.freeze([1321, 377]), to: Object.freeze([1334, 389]) }),
+  Object.freeze({ from: Object.freeze([669, 1120]), to: Object.freeze([674, 1123]) }),
+]);
+/** How far either side of a strait's line it is cut to sea, pixels. */
+export const STRAIT_HALF_WIDTH = 4;
 /** Land pieces under this many pixels are the sea's drawings, not isles. */
 export const MIN_ISLE = 40;
 
@@ -46,6 +65,59 @@ function eachNeighbour(at, width, height, visit) {
   if (x < width - 1) visit(at + 1);
   if (at >= width) visit(at - width);
   if (at < width * (height - 1)) visit(at + width);
+}
+
+/**
+ * A value's mean over the square `reach` pixels about each pixel, cut by the image's edge.
+ * @param {(at: number) => number} valueAt a pixel's value
+ * @param {number} width the image's width
+ * @param {number} height the image's height
+ * @param {number} reach the square's half side
+ * @returns {Float32Array} the means
+ */
+export function boxMean(valueAt, width, height, reach) {
+  const rows = new Float32Array(width * height);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      let sum = 0;
+      let count = 0;
+      for (let i = Math.max(0, x - reach); i <= Math.min(width - 1, x + reach); i++, count++) sum += valueAt(y * width + i);
+      rows[y * width + x] = sum / count;
+    }
+  const means = new Float32Array(width * height);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      let sum = 0;
+      let count = 0;
+      for (let j = Math.max(0, y - reach); j <= Math.min(height - 1, y + reach); j++, count++) sum += rows[j * width + x];
+      means[y * width + x] = sum / count;
+    }
+  return means;
+}
+
+/**
+ * Cuts each strait to sea: the pixels within `halfWidth` of its line.
+ * @param {Uint8Array} land 1 on land, cut in place
+ * @param {number} width the image's width
+ * @param {number} height the image's height
+ * @param {ReadonlyArray<{ from: readonly number[], to: readonly number[] }>} straits each strait's line, pixels
+ * @param {number} halfWidth the cut's half-width, pixels
+ */
+export function cutStraits(land, width, height, straits, halfWidth) {
+  for (const { from, to } of straits) {
+    const [ax, ay] = from;
+    const [bx, by] = to;
+    const length2 = (bx - ax) ** 2 + (by - ay) ** 2;
+    const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - halfWidth));
+    const x1 = Math.min(width - 1, Math.ceil(Math.max(ax, bx) + halfWidth));
+    const y0 = Math.max(0, Math.floor(Math.min(ay, by) - halfWidth));
+    const y1 = Math.min(height - 1, Math.ceil(Math.max(ay, by) + halfWidth));
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / length2));
+        if (Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)) <= halfWidth) land[y * width + x] = 0;
+      }
+  }
 }
 
 /**
@@ -180,11 +252,19 @@ export function esoLandMask(image) {
   for (let y = 0; y < height; y++) border.push(y * width, y * width + width - 1);
 
   const warm = warmLand(redLessGreen, width, height, border);
-  // what the halo closes in: an island drawn in a fill of its own, as Vvardenfell is
+  // what the halo and the coast's ink close in, drawn pale: an island in a fill of its own, as Vvardenfell is, and the
+  // zones ESO leaves unbuilt, as Skyrim's north. Where the sea is pale the halo thins, and the ink holds. The sea's
+  // drawings close in sea, which is grey. Pale is read on the mean about a pixel, as the sea's grain has pale specks.
   const halo = (/** @type {number} */ at) => redLessGreen(at) < ESO_COLOURS.halo;
-  const open = flood(border, (at) => !halo(at), width, height);
-  const closed = new Uint8Array(width * height);
-  for (let at = 0; at < closed.length; at++) closed[at] = !open[at] && !halo(at) ? 1 : 0;
+  const ink = new Uint8Array(width * height);
+  for (let at = 0; at < ink.length; at++) ink[at] = data[at * 4] + data[at * 4 + 1] + data[at * 4 + 2] < INK_SUM ? 1 : 0;
+  const open = flood(border, (at) => !halo(at) && !ink[at], width, height);
+  const meanRedLessGreen = boxMean(redLessGreen, width, height, PALE_MEAN_REACH);
+  const pale = new Uint8Array(width * height);
+  for (let at = 0; at < pale.length; at++)
+    pale[at] = !open[at] && !halo(at) && meanRedLessGreen[at] >= ESO_COLOURS.pale ? 1 : 0;
+  // a one-pixel opening parts an isle from the coast its pale fringe touches
+  const closed = morph(morph(pale, false, width, height), true, width, height);
   for (const pixels of maskPieces(closed, 1, width, height).pieces)
     if (pixels.length < CLOSED_PIECE_PIXELS && !pixels.some((at) => warm[at])) for (const at of pixels) closed[at] = 0;
   // Solstheim, drawn pale: the largest piece in its box clearly off the halo
@@ -197,6 +277,7 @@ export function esoLandMask(image) {
   const land = new Uint8Array(width * height);
   for (let at = 0; at < land.length; at++) land[at] = warm[at] || closed[at] ? 1 : 0;
   for (const at of solstheim) land[at] = 1;
+  cutStraits(land, width, height, ESO_STRAITS, STRAIT_HALF_WIDTH);
   for (const pixels of maskPieces(land, 1, width, height).pieces)
     if (pixels.length < MIN_ISLE) for (const at of pixels) land[at] = 0;
   const sea = flood(border, (at) => !land[at], width, height);

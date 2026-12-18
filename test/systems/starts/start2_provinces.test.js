@@ -697,9 +697,8 @@ test('START2 on the lore land: every province\'s start dungeon is a lair of a ki
       assert.equal(t.places.lairLocationAt(p.x, p.y), loc, 'the one the pixel\'s build stands');
       assert.equal(t.places.startLairAt(start, usable), loc, 'and the same asked again');
     }
-    // the first kind its story wants, but for Torval's: its coast holds no stronghold within reach, its ruined castle
-    // stands
-    assert.deepEqual(wants, { Skyrim: 0, Morrowind: 0, Imperial: 0, BlackMarsh: 0, Elsweyr: 2, Valenwood: 0, Sumurset: 0 });
+    // the first kind its story wants, every province's: a stronghold stands within reach of Torval
+    assert.deepEqual(wants, { Skyrim: 0, Morrowind: 0, Imperial: 0, BlackMarsh: 0, Elsweyr: 0, Valenwood: 0, Sumurset: 0 });
     // AUDIT TAMRIEL-WIDE D-test: each lair stands in its province's region (WW-R's 62..70), never the Bay's 0, measured
     assert.deepEqual(regions, { Skyrim: 64, Morrowind: 65, Imperial: 70, BlackMarsh: 69, Elsweyr: 68, Valenwood: 67, Sumurset: 66 });
     // a graveyard is never a start's: Solitude's nearest lairs are cemeteries, marker-free - a story that wanted one first
@@ -726,7 +725,7 @@ test('START2 on the lore land: a voyage from every port past the Bay to the city
       const voyage = { start: 'sea', goal: 'land', voyage: true, again: false };
       // every port past the Bay - the provinces' starts' ways home among them - from the water about it a voyage reaches
       const ports = arenaPixels().stood.filter((p) => p.port);
-      assert.equal(ports.length, 49, 'every place the lore land stands a port');
+      assert.equal(ports.length, 39, 'every place the lore land stands a port');
       let most = 0;   // PIN MOVED (PLAN-SLICES): a plan's cells, an op count, never a clock (a flake on a shared runner)
       for (const p of ports) {
         let routed = null;

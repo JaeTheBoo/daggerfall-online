@@ -171,8 +171,8 @@ test('TAMRIEL1 geography: every city stands in the province it is listed under a
   assert.equal(provinceAt(r.x1 + 0.5, r.y0 + 4)?.key, 'HighRock');
   assert.equal(provinceAt(r.x1 + 0.5, r.y1 - 4)?.key, 'Hammerfell');
   assert.equal(provinceAt(r.x0 - 0.5, (r.y0 + r.y1) / 2), null, 'the Bay opens west to the Eltheric');
-  assert.ok(inRing(pts(ISLANDS.solstheim), 201, 49) && !inRing(pts(ISLANDS.solstheim), 169, 81));
-  assert.equal(provinceAt(201, 49)?.key, 'Skyrim', 'Solstheim is Skyrim\'s');
+  assert.ok(inRing(pts(ISLANDS.solstheim), 192, 67) && !inRing(pts(ISLANDS.solstheim), 169, 81));
+  assert.equal(provinceAt(192, 67)?.key, 'Skyrim', 'Solstheim is Skyrim\'s');
 });
 
 // ── THE INK ─────────────────────────────────────────────────────
@@ -355,7 +355,7 @@ test('TAMRIEL1 ink: a hover beyond the Bay answers a city within CITY_HIT_PX, el
   assert.equal(tamrielPlaceAt(500, 250, view, ink), null, 'the Bay\'s reads are the window\'s');
   const solitude = ink.cities.find((c) => c.name === 'Solitude');
   assert.equal(tamrielPlaceAt(solitude.x + 2, solitude.y - 3, view, ink), TAMRIEL_TEXT.city('Skyrim', 'Solitude'));
-  assert.equal(tamrielPlaceAt(solitude.x + (CITY_HIT_PX + 1) / view.scale, solitude.y, view, ink), TAMRIEL_TEXT.land('Skyrim'), 'past reach, the province');
+  assert.equal(tamrielPlaceAt(solitude.x, solitude.y + (CITY_HIT_PX + 1) / view.scale, view, ink), TAMRIEL_TEXT.land('Skyrim'), 'past reach, the province');
   // the reach is PAPER pixels: zoomed out it is more map pixels, zoomed in fewer
   assert.equal(tamrielPlaceAt(solitude.x + 12, solitude.y, view, ink), TAMRIEL_TEXT.city('Skyrim', 'Solitude'), '12 map px at scale 0.5 is 6 paper px: hit');
   assert.equal(tamrielPlaceAt(solitude.x + 6, solitude.y, { ...view, scale: 2 }, ink), TAMRIEL_TEXT.land('Skyrim'), '6 map px at scale 2 is 12 paper px: missed');

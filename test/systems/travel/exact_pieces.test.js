@@ -101,7 +101,7 @@ test('EXACT-PIECES the regions a build lays: each whose core meets the Bay\'s ow
 });
 
 // ── WITH ARENA2: the lore land ─────────────────────
-test('EXACT-PIECES on the lore land, every region the build lays labelled as it labels them: Mournhold to Ebonheart apart (water narrower than the trace\'s grid between), Mournhold to Vivec and the Imperial City to Bruma not, Alinor to the Imperial City apart', { skip: NO_ARENA2 }, async () => {
+test('EXACT-PIECES on the lore land, every region the build lays labelled as it labels them: Mournhold to Ebonheart and to Vivec apart (Vvardenfell\'s water narrower than the trace\'s grid between), Vivec to Ebonheart, Mournhold to Necrom and the Imperial City to Bruma not, Alinor to the Imperial City apart', { skip: NO_ARENA2 }, async () => {
   const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit, tamrielFrameInBay } = await import('../../../src/world/tamriel/tamrielFrame.js');
   const { arenaPixels } = await import('../../../src/world/arenaPlaces.js');
@@ -116,9 +116,11 @@ test('EXACT-PIECES on the lore land, every region the build lays labelled as it 
     for (const r of regions) addExactPieces(r, regionLand(r, heightAt));
     // the places where world/arenaPlaces.js stands them on the lore land
     const at = (name) => { const p = arenaPixels().stood.find((q) => q.name === name); assert.ok(p, name); return { x: p.bx, y: p.by }; };
-    const MOURNHOLD = at('Mournhold'), EBONHEART = at('Ebonheart'), VIVEC = at('Vivec'), IC = at('Imperial City'), BRUMA = at('Bruma'), ALINOR = at('Alinor');
+    const MOURNHOLD = at('Mournhold'), EBONHEART = at('Ebonheart'), VIVEC = at('Vivec'), NECROM = at('Necrom'), IC = at('Imperial City'), BRUMA = at('Bruma'), ALINOR = at('Alinor');
     assert.equal(apartExact(MOURNHOLD, EBONHEART), true, 'Mournhold to Ebonheart');
-    assert.equal(apartExact(MOURNHOLD, VIVEC), false, 'Mournhold to Vivec');
+    assert.equal(apartExact(MOURNHOLD, VIVEC), true, 'Mournhold to Vivec: Vvardenfell an island');
+    assert.equal(apartExact(VIVEC, EBONHEART), false, 'Vivec to Ebonheart, both on Vvardenfell');
+    assert.equal(apartExact(MOURNHOLD, NECROM), false, 'Mournhold to Necrom, both on the mainland');
     assert.equal(apartExact(IC, BRUMA), false, 'the Imperial City to Bruma');
     assert.equal(apartExact(ALINOR, IC), true, 'Alinor to the Imperial City');
     const DAGGERFALL = { x: 207, y: 213 }, KVATCH = at('Kvatch');

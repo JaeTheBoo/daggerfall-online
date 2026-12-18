@@ -31,7 +31,7 @@ const PROVINCE_REGIONS = PROVINCE_REGION_NAMES.map((_, i) => regionOfTheatre(i +
 /** A pixel of Cyrodiil's (the Imperial Province's - theatre 9), well inside it. */
 const CX = 1600, CY = 800;
 /** A pixel of High Rock's past the Bay (theatre 1), north of the Bay's map: Woodlands, rich in trees and herbs. */
-const HX = 500, HY = -100;
+const HX = 500, HY = -80;
 const HIGH_ROCK = regionOfTheatre(1);
 /** A pixel of Skyrim's (theatre 3): Mountain, three times its veins. */
 const SX = 1900, SY = -600;

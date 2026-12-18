@@ -371,10 +371,10 @@ test('CYRODIIL-WATERS with ARENA2: the queries - waterAt a river\'s channel, a l
     assert.ok(W.watersIn(l.at[0] - 0.2, l.at[1] - 0.2, l.at[0] + 0.2, l.at[1] + 0.2).lakes.includes(l.key));
   }
   const { pictureToBay } = await import('../../src/world/tamriel/tamrielFrame.js');
-  const [rx, ry] = pictureToBay(157.6, 133);
+  const [rx, ry] = pictureToBay(164.5, 128);
   assert.deepEqual([W.waterAt(rx, ry)?.kind, W.waterAt(rx, ry)?.name], ['sea', 'Lake Rumare']);
   assert.equal(W.waterAt(500, 250), null, 'the Bay is its own');
-  const [dx, dy] = pictureToBay(168, 134);
+  const [dx, dy] = pictureToBay(172, 133);
   assert.equal(W.waterAt(dx, dy), null, 'the Nibenay Valley dry');
   assert.equal(W.riverAt(dx, dy), null);
   assert.deepEqual(W.watersIn(dx - 1, dy - 1, dx + 1, dy + 1), { rivers: [], lakes: [] });

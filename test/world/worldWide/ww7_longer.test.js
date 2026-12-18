@@ -269,7 +269,7 @@ test('WW7-11 THE BAY\'S PASSAGES AS THEY WERE: a port with no far lane sails the
 test('WW7-11 A CAPITAL IS ONE TOWN: the Imperial City\'s 625 slices are places, but no square, area or town\'s list past the Bay names a street - its centre alone, the capital\'s own map id - and a street sends no traveller; a street\'s own record stands for a reader on it (mutants: the streets binned; the roads\' places\' streets; the street\'s roster; the centre a street)', () => {
   const k = CAPITALS.findIndex((c) => c.key === 'imperial-city'), n = capitalSpan(CAPITALS[k]), h = (n - 1) / 2;
   assert.equal(n * n, 625);
-  const cx = 600, cy = -300;
+  const cx = 700, cy = -150;
   const rows = [];
   for (let s = 0; s < n * n; s++) rows.push({ mapId: capitalPlaceId(k, s === 312 ? 0 : s < 312 ? s + 1 : s), name: `IC${s}`, px: cx + (s % n) - h, py: cy + Math.floor(s / n) - h, type: LOCATION_TYPES.TownCity, w: 8, h: 8, port: false });
   rows.push({ mapId: 31, name: 'Near', px: cx + 15, py: cy, type: LOCATION_TYPES.TownHamlet });

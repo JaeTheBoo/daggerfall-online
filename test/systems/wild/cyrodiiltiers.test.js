@@ -344,7 +344,7 @@ test('ON THE PLAYER\'S OWN PICTURE: the tiers lie round the Imperial City, on La
   for (let cy = mask.box.y0; cy <= mask.box.y1; cy++) for (let cx = mask.box.x0; cx <= mask.box.x1; cx++) counts[ringOfCell(mask, cx, cy)]++;
   const n = counts[1] + counts[2] + counts[3] + counts[4];
   assert.ok(Math.abs(counts[4] / n - 1 / 16) < 0.001 && Math.abs(counts[1] / n - 7 / 16) < 0.001, `each tier its share (${counts.slice(1)})`);
-  const lake = { x: 1520, y: 934 };
+  const lake = { x: 1536, y: 751 };
   assert.equal(theatreAt(lake.x, lake.y), -1, 'Lake Rumare: water');
   assert.equal(wildInside(mask, lake.x, lake.y), true, 'but the tiers\'');
   assert.equal(cyrodiilJourney({ to: lake, mask, gold: 1e9 }).fee, cyrodiilTravelFee(wildRingAt(lake.x, lake.y, mask)), 'a journey to the lake pays its tier');

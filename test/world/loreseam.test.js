@@ -104,7 +104,7 @@ test("lore seam: inside the Bay's rectangle a land cell takes its Bay pixel's pr
 
 const ARENA2 = process.env.ARENA2_PATH;
 test(
-  'lore seam: the real Bay meets the lore land along its whole edge, and the isles west of it keep their land',
+  "lore seam: the real Bay meets the lore land along its whole edge, and the isles west of it that twinned its own land are sea",
   { skip: !ARENA2 || !existsSync(join(ARENA2, 'WOODS.WLD')) ? 'needs ARENA2_PATH' : false },
   async () => {
     const { WoodsFile } = await import('../../src/formats/woodsFile.js');
@@ -153,15 +153,15 @@ test(
         if (out >= band && seamed[row * width + column] !== cells[row * width + column]) changedBeyond++;
       }
     assert.equal(changedBeyond, 0, 'past the band every cell is the lore land');
-    // the isles west of the Bay, between squares 52..62 and 100..118: those touching its open-sea edge lose their tips
+    // the isles west of the Bay, between squares 52..62 and 100..118, twinned its own land: the bake drops them, and the
+    // seam lays none there
     let lore = 0;
-    let kept = 0;
+    let seamedLand = 0;
     for (let row = 100 * cellsPerUnit; row < 118 * cellsPerUnit; row++)
-      for (let column = 52 * cellsPerUnit; column < 62 * cellsPerUnit; column++)
-        if (cells[row * width + column]) {
-          lore++;
-          if (seamed[row * width + column]) kept++;
-        }
-    assert.ok(lore > 1000 && kept / lore > 0.8, `${kept} of the isles' ${lore} land cells kept`);
+      for (let column = 52 * cellsPerUnit; column < 62 * cellsPerUnit; column++) {
+        if (cells[row * width + column]) lore++;
+        if (seamed[row * width + column]) seamedLand++;
+      }
+    assert.deepEqual([lore, seamedLand], [0, 0], "the isles that twinned the Bay's land are sea");
   },
 );

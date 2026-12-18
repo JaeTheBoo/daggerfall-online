@@ -410,7 +410,7 @@ test('RED-MOUNTAIN with ARENA2: on the lore land the volcano stands at Red Mount
     const woods = G.groundWoods(bay);
     const lf = createLandforms({ woods, climates: landformClimates((x, y) => maps.getClimateIndex(x, y)) });
     const f = redMountainFrame();
-    assert.deepEqual(heartsAnchor('Morrowind', 'Red Mountain'), [221.0625, 88.3125], 'the relief\'s summit, half a map square off the authored spine');
+    assert.deepEqual(heartsAnchor('Morrowind', 'Red Mountain'), [220.3125, 90.1875], 'the relief\'s summit, half a map square off the authored spine');
     const H = (px, py, x = 64, y = 64) => sampleKernel(woods, px, py, 129, true, lf)(x, y) * MAX_TERRAIN_HEIGHT * UNIT - SCALED_OCEAN_ELEVATION * UNIT;
     const cx = Math.floor(f.bx), cy = Math.floor(f.by);
     let rim = -Infinity;

@@ -17,8 +17,8 @@ export const MIN_PIECE = 8;
 /** Islands the lore names, by a square on each. */
 export const NAMED_ISLANDS = Object.freeze([
   { name: 'solstheim', at: [195.4, 64.36] },
-  { name: 'strosMKai', at: [78, 143.5] },
-  { name: 'sumurset', at: [67.52, 185.97] },
+  { name: 'strosMKai', at: [77.7, 143.5] },
+  { name: 'sumurset', at: [67.45, 186.03] },
 ]);
 
 const PROVINCE_OF = Object.fromEntries(Object.entries(PROVINCE_IDS).map(([key, id]) => [id, key]));

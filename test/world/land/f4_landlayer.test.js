@@ -71,7 +71,7 @@ test('F4 the tool writes a row as data: checked, appended, the file\'s own shape
 test('F4 past the Bay: a row\'s height and climate are the ground\'s - the byte, the large map\'s sea, the climate read - and every water law agrees on it (mutants: the height unread, the climate unread)', () => {
   dropGroundCache();
   let at = null;
-  for (let x = 1200; x < 1900 && !at; x += 9) for (let y = -800; y < -100 && !at; y += 9) if (tamrielHeightByte(x, y) >= 20) at = [x, y];   // Skyrim's
+  for (let x = 1200; x < 1900 && !at; x += 9) for (let y = -800; y < 300 && !at; y += 9) if (tamrielHeightByte(x, y) >= 20) at = [x, y];   // Skyrim's
   assert.ok(at, 'a land pixel past the Bay');
   const [x, y] = at, bay = () => CLIMATES.Woodlands;
   setLandLayer(landLayerOf({ edits: [{ x, y, height: 0, climate: CLIMATES.Ocean, note: 'a cove past the Bay' }, { x: x + 20, y, climate: CLIMATES.Desert, note: 'a dry patch' }] }));
@@ -90,7 +90,7 @@ test('F4 past the Bay: a row\'s height and climate are the ground\'s - the byte,
 });
 
 test('F4 past the Bay a row\'s climate is the pixel\'s air and its snow line too - Morrowind\'s Velothi foothills made woodland neither feel nor snow as the mountain under its zone\'s air did (AUDIT FOUNDATION II L4; mutants: the air unread, the felt unread, the line unread)', () => {
-  const x = 2050, y = 66, bay = () => CLIMATES.Woodlands;
+  const x = 1914, y = 30, bay = () => CLIMATES.Woodlands;
   dropGroundCache();
   const was = [groundAirClimateIndex(bay)(x, y), feltClimateIndex(x, y, tamrielClimateAt(x, y)), capLineOfPixel(x, y, tamrielClimateAt)];
   assert.deepEqual([tamrielClimateAt(x, y), was[0], was[1]], [CLIMATES.Mountain, CLIMATES.Subtropical, CLIMATES.Subtropical], 'a mountain under its zone\'s own air');
@@ -156,7 +156,7 @@ test('F4 with ARENA2, on the Bay: the served WOODS.WLD holds the rows\' heights 
   // AUDIT FOUNDATION L1: past the Bay the composed ground (tamrielGround.js groundWoods, the world's reader) stands a
   // water row as water too - the kernel's samples under the ocean's line across its middle pixel
   let far = null;
-  for (let fx = 1200; fx < 1900 && !far; fx += 9) for (let fy = -800; fy < -100 && !far; fy += 9) if (tamrielHeightByte(fx, fy) >= 20) far = [fx, fy];
+  for (let fx = 1200; fx < 1900 && !far; fx += 9) for (let fy = -800; fy < 300 && !far; fy += 9) if (tamrielHeightByte(fx, fy) >= 20) far = [fx, fy];
   setLandLayer(landLayerOf({ edits: [{ x: far[0] - 2, y: far[1] - 2, w: 5, h: 5, height: 0, climate: CLIMATES.Ocean, note: 'a lake past the Bay' }] }));
   dropGroundCache();
   try {

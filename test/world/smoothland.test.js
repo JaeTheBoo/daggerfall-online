@@ -413,7 +413,7 @@ test('SMOOTH-LAND with ARENA2: on the lore land no staircase is left - no corner
   assert.equal(tr.cellsPerUnit, 8);
   const loops = linkPieces(lines.all().segs.filter((s) => s.kind === 'coast'), lines.points).filter((c) => Math.hypot(c[0].x - c.at(-1).x, c[0].y - c.at(-1).y) < 1e-6);
   const span = (c) => Math.max(Math.max(...c.map((p) => p.x)) - Math.min(...c.map((p) => p.x)), Math.max(...c.map((p) => p.y)) - Math.min(...c.map((p) => p.y)));
-  assert.ok(loops.filter((c) => span(c) < 3).length > 100, 'islets and ponds a cell wide, each its own coast');
+  assert.ok(loops.filter((c) => span(c) < 3).length > 25, 'islets and ponds a cell wide, each its own coast');
   // the places: each on its own province's land by the one law, a port beside its sea
   const AP = await import('../../src/world/arenaPlaces.js');
   const { seaBears } = await import('../../src/net/fortLaw.js');

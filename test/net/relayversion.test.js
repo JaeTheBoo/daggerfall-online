@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world407: '60f202d2e41f91d09e1ec4db44af12990eb16f16e6f41dff782fe63622095cf4',   // world406's relay on the bent lore land: its ground past the Bay ESO's coasts' (GROUND_LAW 7), and its Sky-Ketch east of Falinesti, west of Torval alone (net/ketch/ketchLaw.js)
   world406: '319f213c42a107c6bac4d6f3122cb67080d4b5cf196244ec7108de2f11ff1366',   // world405's relay on the lore land: the dragon cells, and the leap book's land span its frame (net/dragon/dragonLaw.js DRAGON_CELLS), and the ground past the Bay is its ground (GROUND_LAW 6); the Sky-Ketch kept west of Falinesti and Torval (net/ketch/ketchLaw.js ketchStationSide)
   world405: '72742477230284deeb5cb619a7828478898a937db653fdfd83c75759533c5023',   // world404's relay whose bundle prices a Fortify Attribute at the casting level and counts only the strongest Fortify spell on a stat
   world404: 'bcd6fd77a275e69779756e47f7a7704fc7a39a75eb3d949b1b4aa6a4121e3856',   // world403's relay that admits a rerolled dungeon's day rooms and gives them to the game server: deploy it before the pages

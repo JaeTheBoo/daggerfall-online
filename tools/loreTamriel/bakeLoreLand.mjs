@@ -40,6 +40,11 @@ export const CURVE_QUANTILES = Object.freeze({ low: 0.5, high: 0.99 });
 export const CEILING_BYTE = 180;
 /** Land pieces smaller than this many cells are a master's noise, not islands. */
 export const SPECK_CELLS = 3;
+/** The Bay's twins: ESO's map draws Glenumbra and Betnikh (Daggerfall's Betony) some 15 map squares west of the Bay's
+ *  own, and the bend keeps them past the Bay's edge as isles. A point on each, map squares: its land piece is sea. */
+export const BAY_TWINS = Object.freeze([Object.freeze([58.05, 95.39]), Object.freeze([63.09, 116.38])]);
+/** The most cells a twin holds: a flood past it has reached land that is no twin. */
+const TWIN_MOST_CELLS = 12000;
 /** A point of Lake Rumare on the unbent heightmap, map squares: the lake and the Niben are the water it floods. */
 export const LORE_LAKE_SEED = Object.freeze([160.06, 132.06]);
 /** How far from its coast each signed distance counts where the two coasts are blended, cells. */
@@ -97,7 +102,8 @@ export function fitHeightCurve(bayBytes, loreHeights) {
 
 /**
  * The lore land's cells: the master's heights bent onto ESO's coasts (bendHeights), each 0 at sea, else its byte by
- * the curve (at least 1); the bend's new land given its ground; land pieces under SPECK_CELLS cells dropped.
+ * the curve (at least 1); the bend's new land given its ground; the Bay's twins and land pieces under SPECK_CELLS
+ * cells dropped.
  * @param {{ width: number, height: number, heights: Uint16Array }} master the master
  * @param {{ scale: number, power: number }} curve the height curve
  * @param {Bend} bend the field and the coast it aims at
@@ -114,6 +120,7 @@ export function bakeCells(master, curve, bend) {
       cells[at] = Math.max(1, Math.min(CEILING_BYTE, byte));
     }
   growNewGround(cells, isNew, width, height, CEILING_BYTE);
+  dropBayTwins(cells, width);
   dropSpecks(cells, width, height);
   return { width, height, cells };
 }
@@ -241,6 +248,32 @@ function lakeCells({ width, height, aboveSea }) {
       }
   }
   return lake;
+}
+
+/**
+ * Clears the land piece, 4-connected, that holds each of BAY_TWINS' points, in place.
+ * @param {Uint8Array} cells the grid
+ * @param {number} width the grid's width
+ */
+function dropBayTwins(cells, width) {
+  for (const [u, v] of BAY_TWINS) {
+    const start = Math.floor(v * CELLS_PER_UNIT) * width + Math.floor(u * CELLS_PER_UNIT);
+    if (!cells[start]) throw new Error(`the Bay's twin at ${u}, ${v} is not land`);
+    const piece = [start];
+    const seen = new Set(piece);
+    for (let k = 0; k < piece.length; k++) {
+      const at = piece[k], column = at % width;
+      for (const next of [at - 1, at + 1, at - width, at + width]) {
+        if (next < 0 || next >= cells.length || Math.abs((next % width) - column) > 1) continue;
+        if (cells[next] && !seen.has(next)) {
+          seen.add(next);
+          piece.push(next);
+        }
+      }
+      if (piece.length > TWIN_MOST_CELLS) throw new Error(`the Bay's twin at ${u}, ${v} runs past ${TWIN_MOST_CELLS} cells`);
+    }
+    for (const at of piece) cells[at] = 0;
+  }
 }
 
 /**

@@ -42,9 +42,9 @@ test('BAY-LEFT-SEA (ARENA2): a winter at sea past the Bay is the sea\'s - the Oc
     const seas = { 'Sea of Ghosts': seaAt('Sea of Ghosts'), 'Topal Bay': seaAt('Topal Bay'), Padomaic: seaAt('Padomaic Ocean') };
     for (const [, [x, y]] of Object.entries(seas)) assert.equal(climateAt(x, y), CLIMATES.Ocean);
     assert.deepEqual(Object.fromEntries(Object.entries(seas).map(([n, [x, y]]) => [n, [winterAt(x, y, before), winterAt(x, y, climateAt)]])), {
-      'Sea of Ghosts': [{ cloudy: 69, fog: 10, overcast: 97, snow: 160, sunny: 64 }, { cloudy: 54, fog: 95, overcast: 108, snow: 95, sunny: 48 }],
-      'Topal Bay': [{ cloudy: 87, fog: 7, overcast: 120, snow: 145, sunny: 41 }, { cloudy: 63, fog: 122, overcast: 99, snow: 56, sunny: 60 }],
-      Padomaic: [{ cloudy: 69, fog: 8, overcast: 115, snow: 143, sunny: 65 }, { cloudy: 74, fog: 96, overcast: 113, snow: 57, sunny: 60 }],
+      'Sea of Ghosts': [{ cloudy: 112, fog: 14, overcast: 97, snow: 108, sunny: 69 }, { cloudy: 95, fog: 92, overcast: 83, snow: 37, sunny: 93 }],
+      'Topal Bay': [{ cloudy: 78, fog: 2, overcast: 103, rain: 21, snow: 75, sunny: 120, thunder: 1 }, { cloudy: 71, fog: 71, overcast: 124, rain: 21, snow: 20, sunny: 92, thunder: 1 }],
+      Padomaic: [{ cloudy: 71, fog: 6, overcast: 132, snow: 139, sunny: 52 }, { cloudy: 73, fog: 106, overcast: 118, snow: 58, sunny: 45 }],
     });
   } finally { setTamrielTrace(null); setTamrielFit(null); }
 });

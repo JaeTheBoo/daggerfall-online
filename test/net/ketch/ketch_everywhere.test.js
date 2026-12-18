@@ -140,8 +140,9 @@ test('KETCH-EVERYWHERE THE HERALD: every station\'s three cards name its own cit
     if (k !== 'departing') assert.ok(p.includes('Solitude') && !p.includes('Daggerfall'), `${k}: Solitude's`);
   }
   // a station kept west says so on every card that places her
-  const fal = JSON.stringify(ketchHeraldPost(ketchVoyageNumber(7, 6), 'sighted', '112233445566778899'));
-  assert.ok(fal.includes('The Sky-Ketch has been sighted west of Falinesti. When it arrives, its anchor-lift comes down in the fields west of the city.') && fal.includes('Over the fields west of Falinesti') && !fal.includes('east'));
+  const torSighted = JSON.stringify(ketchHeraldPost(ketchVoyageNumber(7, 7), 'sighted', '112233445566778899'));
+  assert.ok(torSighted.includes('The Sky-Ketch has been sighted west of Torval. When it arrives, its anchor-lift comes down in the fields west of the city.') && torSighted.includes('Over the fields west of Torval') && !torSighted.includes('east'));
+  assert.ok(JSON.stringify(ketchHeraldPost(ketchVoyageNumber(7, 6), 'sighted')).includes('sighted east of Falinesti'), 'Falinesti\'s kept east, her sea north');
   const tor = JSON.stringify(ketchHeraldPost(ketchVoyageNumber(7, 7), 'arrived'));
   assert.ok(tor.includes('Its anchor-lift is down in the fields west of the city.') && tor.includes('The fields west of Torval') && !tor.includes('east'));
   assert.deepEqual([ketchHeraldKey(0), ketchHeraldKey(SKYRIM)], ['ktherald', `ktherald:${SKYRIM}`]);
@@ -165,7 +166,7 @@ test('KETCH-EVERYWHERE THE HERALD: every station\'s three cards name its own cit
         clock = ketchVoyageOf(ketchVoyageNumber(7, th)).sightAt; await r.room._ktHeraldBeat(clock);
         assert.deepEqual(readKetchHeraldState(r.store.get(ketchHeraldKey(th))), { n: ketchVoyageNumber(7, th), k: 0 }, `station ${th}'s sighting kept on its own key`);
       }
-      // each on its station's side of its city: Falinesti's and Torval's west, the rest east
+      // each on its station's side of its city: Torval's west, the rest east
       const side = (th) => (ketchStationSide(th) < 0 ? 'west' : 'east');
       const sightings = posts.filter((p) => /has been sighted (east|west) of/.test(JSON.stringify(p)));
       assert.deepEqual(sightings.map((p) => KT_STATION_CITIES.findIndex((c, th) => JSON.stringify(p).includes(`sighted ${side(th)} of ${c}.`))), [...KT_THEATRES], 'each station\'s, at its own instant');
@@ -300,8 +301,8 @@ test('KETCH-EVERYWHERE THE TIMERS AND THE WORDS: in a province whose station is 
     'The Ketch has gone. You are back in the fields outside Torval.',
   ]);
   // a station kept west of its city says west
-  assert.deepEqual([KT_STATION_WORDS.sighted(6), KT_STATION_WORDS.arrived(7)], [
-    'The Sky-Ketch has been sighted west of Falinesti.',
+  assert.deepEqual([KT_STATION_WORDS.sighted(7), KT_STATION_WORDS.arrived(7)], [
+    'The Sky-Ketch has been sighted west of Torval.',
     'The Sky-Ketch has arrived over Torval. Its anchor-lift is down in the fields west of the city.',
   ]);
   const docked = ketchVoyageOf(ketchVoyageNumber(3, 8)).at + 60_000;
@@ -376,7 +377,7 @@ test('KETCH-EVERYWHERE THE MAPS: the held map reads the host\'s every station\'s
 
 // ─── the freeware: the stations' cities, and the page ─────────────────────────────────────────
 
-test('KETCH-EVERYWHERE (ARENA2) EACH STATION OVER ITS CROWN\'S SEAT: on the freeware the Bay\'s two crown stations are Daggerfall\'s and Sentinel\'s own MAPS.BSA rows, and every province\'s seat past the Bay stands in its own province on the lore land; each anchor-lift\'s pixel (KT_STATION off the city\'s middle) the pixel east of it, or west where the east is sea (Falinesti\'s, Torval\'s), its province\'s own dry land with no place on it; and the page frames a station\'s ship where she can be seen - Skyrim\'s at Solitude, Hammerfell\'s at Sentinel - says her words in her province, rings her on the map and boards her own voyage (mutants: the station\'s pixel; the reach; the page\'s province unasked; Sentinel\'s row)', { skip: HAVE ? false : 'ARENA2_PATH not set', timeout: 300_000 }, async () => {
+test('KETCH-EVERYWHERE (ARENA2) EACH STATION OVER ITS CROWN\'S SEAT: on the freeware the Bay\'s two crown stations are Daggerfall\'s and Sentinel\'s own MAPS.BSA rows, and every province\'s seat past the Bay stands in its own province on the lore land; each anchor-lift\'s pixel (KT_STATION off the city\'s middle) the pixel east of it, or west where the east is sea (Torval\'s), its province\'s own dry land with no place on it; and the page frames a station\'s ship where she can be seen - Skyrim\'s at Solitude, Hammerfell\'s at Sentinel - says her words in her province, rings her on the map and boards her own voyage (mutants: the station\'s pixel; the reach; the page\'s province unasked; Sentinel\'s row)', { skip: HAVE ? false : 'ARENA2_PATH not set', timeout: 300_000 }, async () => {
   const bytes = (f) => new Uint8Array(readFileSync(join(ARENA2, f)));
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { groundWoods, tamrielClimateAt, dropGroundCache } = await import('../../../src/world/tamriel/tamrielGround.js');
@@ -438,8 +439,8 @@ test('KETCH-EVERYWHERE (ARENA2) EACH STATION OVER ITS CROWN\'S SEAT: on the free
     }
     assert.equal(lifts.length, KT_THEATRES.length);
     assert.ok(lifts.every(([, dx, dy]) => Math.abs(dx) === 1 && dy === 0), 'the lift on the pixel beside the city, east or west');
-    assert.deepEqual(lifts.filter(([, dx]) => dx < 0).map(([c]) => c), KT_WEST_STATIONS.map((th) => KT_STATION_CITIES[th]), 'west of the city only where the sea lies east: Falinesti\'s, Torval\'s');
-    assert.deepEqual(KT_WEST_STATIONS.map((th) => KT_STATION_CITIES[th]), ['Falinesti', 'Torval']);
+    assert.deepEqual(lifts.filter(([, dx]) => dx < 0).map(([c]) => c), KT_WEST_STATIONS.map((th) => KT_STATION_CITIES[th]), 'west of the city only where the sea lies east: Torval\'s');
+    assert.deepEqual(KT_WEST_STATIONS.map((th) => KT_STATION_CITIES[th]), ['Torval']);
     assert.ok(KT_STATION.x > 0);
     // THE PAGE in Skyrim: her sky framed near Solitude, her words, her ring, her own voyage boarded
     const sol = ketchStationPixel(SKYRIM), nSky = ketchVoyageNumber(4, SKYRIM), V = ketchVoyageOf(nSky);
@@ -475,12 +476,12 @@ test('KETCH-EVERYWHERE (ARENA2) EACH STATION OVER ITS CROWN\'S SEAT: on the free
     // THE PAGE AT SENTINEL: Hammerfell's station on the Bay - her sky framed at Sentinel, her words, her ring about Sentinel,
     // her own voyage boarded, the lift's default the station of Sentinel's crown (the Bay's politic map read)
     online.ktTheatresOk = true;
-    // THE PAGE AT FALINESTI, kept west of the city: her word and her ring's card say west
-    const fal = ketchStationPixel(6), nFal = ketchVoyageNumber(4, 6), V6 = ketchVoyageOf(nFal);
-    st.clock = V6.sightAt + 60_000; st.here.x = fal.x; st.here.y = fal.y; st.said.length = 0;
+    // THE PAGE AT TORVAL, kept west of the city: her word and her ring's card say west
+    const tor = ketchStationPixel(7), nTor = ketchVoyageNumber(4, 7), V7 = ketchVoyageOf(nTor);
+    st.clock = V7.sightAt + 60_000; st.here.x = tor.x; st.here.y = tor.y; st.said.length = 0;
     await quiet(() => { kc.frame(); kc.frame(); });
-    assert.ok(st.said.includes('The Sky-Ketch has been sighted west of Falinesti.'), 'her word at Falinesti');
-    assert.deepEqual(kc.mapMarks().filter((m) => m.day === nFal).map((m) => m.tip.lines[0]), ['Sighted in the west'], 'her card says west');
+    assert.ok(st.said.includes('The Sky-Ketch has been sighted west of Torval.'), 'her word at Torval');
+    assert.deepEqual(kc.mapMarks().filter((m) => m.day === nTor).map((m) => m.tip.lines[0]), ['Sighted in the west'], 'her card says west');
     const sen = KT_BAY_STATION_ROWS[2].px, nSen = ketchVoyageNumber(4, 2), V2 = ketchVoyageOf(nSen);
     assert.equal(V2.at - ketchVoyageOf(4).at, KT_THEATRE_STAGGER_MS, 'Sentinel\'s a station after Daggerfall\'s');
     st.clock = V2.at + KT_SKY.lower + 5000; st.here.x = sen.x; st.here.y = sen.y; st.said.length = 0; st.entered.length = 0;

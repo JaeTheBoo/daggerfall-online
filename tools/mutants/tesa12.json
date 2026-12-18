@@ -156,8 +156,8 @@
   {
     "name": "TESA12-windhelm-inland",
     "file": "src/world/tamriel/tamrielGeography.js",
-    "old": "    { name: 'Windhelm', province: 'Skyrim', at: [178.56, 78.69], port: true },",
-    "new": "    { name: 'Windhelm', province: 'Skyrim', at: [178.56, 78.69] },",
+    "old": "    { name: 'Windhelm', province: 'Skyrim', at: [180.94, 77.19], port: true },",
+    "new": "    { name: 'Windhelm', province: 'Skyrim', at: [180.94, 77.19] },",
     "tests": [
       "test/tesa12_places.test.js"
     ]

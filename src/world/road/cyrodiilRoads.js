@@ -42,7 +42,7 @@ export const CYRODIIL_ROADS = Object.freeze([
   Object.freeze({ name: 'Silver Road', fromRing: true, stops: Object.freeze(['Bruma']) }),
   Object.freeze({ name: 'Orange Road', fromRing: false, stops: Object.freeze(['Chorrol', 'Bruma']) }),   // to the Silver Road below Bruma: routed after it, it takes its last stretch
   Object.freeze({ name: 'Blue Road', fromRing: true, stops: Object.freeze(['Cheydinhal']) }),
-  Object.freeze({ name: 'Yellow Road', fromRing: true, stops: Object.freeze([Object.freeze([174.3, 137.87]), 'Leyawiin']) }),   // the Niben's east bank
+  Object.freeze({ name: 'Yellow Road', fromRing: true, stops: Object.freeze([Object.freeze([174.17, 138.18]), 'Leyawiin']) }),   // the Niben's east bank
   Object.freeze({ name: 'Green Road', fromRing: true, stops: Object.freeze(['Bravil', 'Leyawiin']) }),
 ]);
 /** The Red Ring Road's points about the city, clockwise from north. */

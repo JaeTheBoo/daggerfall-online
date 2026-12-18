@@ -15,12 +15,13 @@ and `Arena-Provinces.md`.
 - **The lore land** (`src/world/tamriel/loreLand.js`, data `loreLandData.js`, baked by `tools/loreTamriel/`). The
   heightmap reduced to 8 cells a map square (about 1.6 km), each a height in WOODS.WLD's bytes, 0 at sea.
 - **The bend** (`tools/loreTamriel/bendLoreLand.mjs`, `bendField.mjs`, `esoCoast.mjs`, `newGround.mjs`). The bake bends
-  the heightmap onto the coasts of ESO's 2023 map past the Bay. `esoCoast.mjs` reads the map's land from its colours.
-  Two demons registrations follow. The first moves ESO's land onto the heightmap's near the Bay, since ESO sets the
-  Bay's lands apart from Daggerfall's. The second bends the heightmap onto that coast. It is held inside the Bay's
-  rectangle, pinned at the Imperial City's isle and Red Mountain, and smooth enough that nothing folds. The bake reads
-  the master through the field and keeps Lake Rumare and the Niben. It fills other inland water and grows ground where
-  ESO has land the heightmap lacks. The map and the fields lie beside the master, out of the repository.
+  the heightmap onto the coasts of ESO's 2023 map past the Bay. `esoCoast.mjs` reads the map's land from its colours,
+  its inked coast and its pale zones, and cuts the ties it draws shut (`ESO_STRAITS`). Two demons registrations follow.
+  The first moves ESO's land onto the heightmap's near the Bay, since ESO sets the Bay's lands apart from Daggerfall's.
+  The second bends the heightmap onto that coast. It is held inside the Bay's rectangle, pinned at the Imperial City's
+  isle and Red Mountain, and never folds. The bake reads the master through the field and keeps Lake Rumare and the
+  Niben. It fills other inland water and grows ground where ESO has land the heightmap lacks. It drops two isles off the
+  Bay's west that twin its land (`BAY_TWINS`). The map and fields lie beside the master, outside the repository.
 - **The trace** (`src/world/tamriel/loreTrace.js`). At boot the lore land is seamed to the player's own Bay
   (`loreSeam.js`): inside the Bay's rectangle the cells are the Bay's own land and heights, and over a band 8 map squares
   wide a membrane bends the lore's coast and heights to meet them. The provinces flood between border lines

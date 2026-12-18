@@ -85,10 +85,17 @@ export const inCore = (region, x, y) => x >= region.core.x0 && x < region.core.x
 
 /** How finely a core is looked over for land, Bay pixels. */
 export const LAND_LOOK = 8;
-/** Does a region's core hold land past the Bay - a pixel every LAND_LOOK over the beach line. */
+/**
+ * Does a region's core hold land past the Bay over the beach line: a pixel every LAND_LOOK within, then every pixel of
+ * its rim. Land running in from a neighbour's core is seen however narrow, so the edge it crosses is never left unknown.
+ * @param {ReturnType<typeof regionOf>} region @param {(x: number, y: number) => number} heightAt
+ */
 export function regionHasLand(region, heightAt) {
   const { x0, y0, x1, y1 } = region.core;
-  for (let y = y0; y < y1; y += LAND_LOOK) for (let x = x0; x < x1; x += LAND_LOOK) if (!inBay(x, y) && heightAt(x, y) > WATER_BYTE) return true;
+  const dry = (x, y) => !inBay(x, y) && heightAt(x, y) > WATER_BYTE;
+  for (let y = y0; y < y1; y += LAND_LOOK) for (let x = x0; x < x1; x += LAND_LOOK) if (dry(x, y)) return true;
+  for (let x = x0; x < x1; x++) if (dry(x, y0) || dry(x, y1 - 1)) return true;
+  for (let y = y0; y < y1; y++) if (dry(x0, y) || dry(x1 - 1, y)) return true;
   return false;
 }
 /**

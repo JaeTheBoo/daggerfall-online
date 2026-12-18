@@ -190,20 +190,20 @@ test('TAMRIEL-DEEP the host: with the land past the Bay streaming, the continent
   assert.ok(!asked.includes(`${past.px},${past.py}`), 'the land past the Bay not streaming: held');
 });
 
-test('TAMRIEL-DEEP (ARENA2): on the lore land the Topal Bay is carved to the planes\' cap, the Niben and the Waterfront canal carved, Black Marsh\'s lake not, and the coast\'s first pixel part sea', { skip: NO_ARENA2 }, async () => {
+test('TAMRIEL-DEEP (ARENA2): on the lore land the Topal Bay is carved to the planes\' cap, the Niben and the Waterfront canal carved, Cyrodiil\'s lake not, and the coast\'s first pixel part sea', { skip: NO_ARENA2 }, async () => {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
   await installLoreWorld();
   const woods = new WoodsFile(); woods.load(arena2Bytes('WOODS.WLD'));
   const b = new TamrielWatersBake({ woods: groundWoods(woods) });
   const all = (x, y) => b.seaBits(x, y).every((v) => v === 0xff), none = (x, y) => b.seaBits(x, y).every((v) => v === 0);
-  // the Topal Bay where its name stands, and the first pixel north of it off the open sea, on its coast
-  assert.ok(all(1590, 1555), 'the Topal Bay');
-  b.prepare(1590, 1555);
-  assert.equal(b.sampleDistanceMeters(1590, 1555, 0.5, 0.5), BAKE_DISTANCE_CAP * BAKE_DISTANCE_SCALE_METERS);
-  assert.ok(none(2401, 1207), 'Black Marsh\'s lake');
-  assert.ok(!all(1590, 1413) && !none(1590, 1413), 'the coast\'s pixel part sea');
+  // the Topal Bay off the shore its name stands on, and the first pixel north of it off the open sea, on its coast
+  assert.ok(all(1750, 1620), 'the Topal Bay');
+  b.prepare(1750, 1620);
+  assert.equal(b.sampleDistanceMeters(1750, 1620, 0.5, 0.5), BAKE_DISTANCE_CAP * BAKE_DISTANCE_SCALE_METERS);
+  assert.ok(none(1987, 1126), 'Lake Canulus: the picture holds no lake past the Bay, and a river\'s lake is no sea');
+  assert.ok(!all(1750, 1590) && !none(1750, 1590), 'the coast\'s pixel part sea');
   assert.ok(TAMRIEL_CELL_PX >= 16);
-  assert.ok(inFrame(b.frame, 1590, 1555));
-  assert.ok(all(1489, 957), 'the Waterfront canal');
-  assert.ok(all(1511, 934) && all(1520, 1037), 'Lake Rumare\'s ring and the Niben');
+  assert.ok(inFrame(b.frame, 1750, 1620));
+  assert.ok(all(1591, 813), 'the Waterfront canal');
+  assert.ok(all(1615, 790) && all(1625, 890), 'Lake Rumare\'s ring and the Niben');
 });

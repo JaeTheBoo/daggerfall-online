@@ -72,7 +72,7 @@ test('AUDIT TESA II P7 THE LIVE LIST: a provider\'s rows read again whenever its
   assert.deepEqual(places.sources(), []);
 });
 
-test('AUDIT TESA II P7/P13 (ARENA2) THE ROWS PAST THE BAY on the lore land: every capital\'s every slice (the Imperial City\'s six hundred and twenty-five - PIN MOVED, IC-GRAND; TS5\'s forty-nine) and every other place a template clones, never a capital\'s pinned place twice; the 50 ports (the lore\'s on their shores, the places the open sea bears on and the capitals\' harbours); on the registry each a town of its province\'s area - its people named by its province\'s bank, not its region\'s number read as an area (mutants: the slices; the pinned kept; the port\'s word; the area)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('AUDIT TESA II P7/P13 (ARENA2) THE ROWS PAST THE BAY on the lore land: every capital\'s every slice (the Imperial City\'s six hundred and twenty-five - PIN MOVED, IC-GRAND; TS5\'s forty-nine) and every other place a template clones, never a capital\'s pinned place twice; the 40 ports (the lore\'s on their shores, the places the open sea bears on and the capitals\' harbours); on the registry each a town of its province\'s area - its people named by its province\'s bank, not its region\'s number read as an area (mutants: the slices; the pinned kept; the port\'s word; the area)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   await installLoreWorld();
   const t = arenaTemplates(await gameRows());
   const px = arenaPixels();
@@ -88,9 +88,9 @@ test('AUDIT TESA II P7/P13 (ARENA2) THE ROWS PAST THE BAY on the lore land: ever
   assert.deepEqual(icRows.map((r) => [r.px - at.px, r.py - at.py]).sort(), Array.from({ length: span * span }, (_, s) => [s % span - h, Math.floor(s / span) - h]).sort());
   assert.ok(icRows.every((r) => r.type === LOCATION_TYPES.TownCity && r.w === 8 && r.h === 8));
   for (const p of px.stood.filter((q) => q.pinned)) assert.ok(!rows.some((r) => r.mapId === arenaPlaceId(p)), `${p.name} stands as its capital alone`);
-  // the lore's 29 ports past the capitals standing on their shores (Woodhearth has none in reach), 18 places the open sea
+  // the lore's 29 ports past the capitals standing on their shores (Woodhearth has none in reach), 7 places the open sea
   // bears on, and four capitals' harbour slices: Solitude's, Alinor's, Torval's and the Imperial City's Waterfront
-  assert.equal(rows.filter((r) => r.port).length, 50, 'the lore\'s ports, a pinned one its capital\'s centre, the Imperial City\'s Waterfront and the places the sea bears on');
+  assert.equal(rows.filter((r) => r.port).length, 40, 'the lore\'s ports, a pinned one its capital\'s centre, the Imperial City\'s Waterfront and the places the sea bears on');
   // PIN MOVED (RUMARE-WATER): the Waterfront's own slice, row 22 - its quay and its piers' ends, the lake the sea's - where
   // it was the south edge's
   assert.deepEqual(icRows.filter((r) => r.port).map((r) => [r.px - at.px, r.py - at.py]), [[0, 22 - h]], 'the Imperial City\'s port its Waterfront\'s slice');
@@ -140,7 +140,7 @@ test('AUDIT TESA II P12 THE PICTURE\'S LAKES: the water its border joins - eight
   assert.equal(pastBayLakeAt(bx, by), false, 'no picture, no lake');
 });
 
-test('AUDIT TESA II P12 (ARENA2): the lore land\'s picture holds only ponds, none past nine squares - Lake Rumare\'s ring round the Imperial City and the Niben the sea\'s, down the river, and the open sea none (mutant: the lakes unflooded)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('AUDIT TESA II P12 (ARENA2): the lore land\'s picture holds no lake - Lake Rumare\'s ring round the Imperial City and the Niben the sea\'s, down the river, and the open sea none (mutant: the lakes unflooded)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   await installLoreWorld();
   const tr = tamrielTrace(), L = pictureLakes(tr), seen = new Uint8Array(L.length), sizes = [];
   for (let i = 0; i < L.length; i++) {
@@ -158,14 +158,14 @@ test('AUDIT TESA II P12 (ARENA2): the lore land\'s picture holds only ponds, non
     sizes.push(n);
   }
   sizes.sort((a, b) => b - a);
-  assert.deepEqual([sizes.length, sizes[0]], [51, 9], 'the heightmap\'s ponds, the isles past the provinces sea');
+  assert.deepEqual(sizes, [], 'no lake: its water all the sea\'s, the isles past the provinces sea');
   // Lake Rumare: the water on the picture within six picture pixels of the Imperial City's pin (the city's isle is four
   // across) - PIN MOVED (NIBEN-SEA): every such cell the open sea's, joined to the Topal Bay down the Niben
   const ic = CAPITALS.find((c) => c.name === 'Imperial City'), at = capitalPin({ name: ic.name, province: ic.province });
   const [cx, cy] = bayToPicture(at.px + 0.5, at.py + 0.5).map(Math.floor);
   let water = 0;
   for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const k = (cy + dy) * tr.w + cx + dx; if (!tr.land[k]) { water++; assert.equal(L[k], 0, `(${cx + dx}, ${cy + dy}) Lake Rumare's, the sea's`); } }
-  assert.ok(water > 30, `Lake Rumare round the city (${water})`);
+  assert.ok(water > 25, `Lake Rumare round the city (${water})`);
 });
 
 test('AUDIT TESA II P10 THE NAMES PAST THE BAY are the game\'s banks\' on every client: a translation pack\'s NameGen names its people, never the places TESA stands (mutant: the session\'s banks read)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {

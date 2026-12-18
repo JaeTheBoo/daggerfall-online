@@ -117,9 +117,10 @@ test('PITS-WORLD with ARENA2: over the lore land and the continent\'s carved sea
   try {
     const woods = new WoodsFile(); woods.load(arena2Bytes('WOODS.WLD'));
     const real = rig({ bake: new TamrielWatersBake({ woods: groundWoods(woods) }) });   // the continent's own bake, its floors 150 m down
-    // the Topal Bay's open water about its name, 24 x 24 pixels: every pit the hash picks there that the bake verifies stands
+    // the Topal Bay's open water off the shore its name stands on, 24 x 24 pixels: every pit the hash picks there that the
+    // bake verifies stands
     const out = { built: 0, rejected: {} };
-    for (let y = 1545; y < 1569; y++) for (let x = 1579; x < 1603; x++) {
+    for (let y = 1608; y < 1632; y++) for (let x = 1738; x < 1762; x++) {
       if (!isPitPixel(x, y, 0.5)) continue;
       const d = real.stand(x, y);
       if (d === 'built' || d === 'built:flattened') out.built++;
@@ -130,7 +131,7 @@ test('PITS-WORLD with ARENA2: over the lore land and the continent\'s carved sea
     // online, Cyrodiil's water about the Imperial City stands its pits as any sea's: no zone holds them back
     globalThis.location = /** @type {any} */ ({ search: '?online=1' });
     const lake = { built: 0, rejected: {} };
-    for (let y = 902; y < 942; y++) for (let x = 1509; x < 1549; x++) {
+    for (let y = 815; y < 855; y++) for (let x = 1595; x < 1635; x++) {
       if (!isPitPixel(x, y, 0.5)) continue;
       const d = real.stand(x, y);
       if (d === 'built' || d === 'built:flattened') lake.built++;

@@ -27,7 +27,7 @@ test('VOYAGER-CYRODIIL the table: eight roads, their names and their cities in o
     ['Silver Road', false, true, ['Bruma']],
     ['Orange Road', false, false, ['Chorrol', 'Bruma']],
     ['Blue Road', false, true, ['Cheydinhal']],
-    ['Yellow Road', false, true, [[169, 145], 'Leyawiin']],
+    ['Yellow Road', false, true, [[174.17, 138.18], 'Leyawiin']],
     ['Green Road', false, true, ['Bravil', 'Leyawiin']],
   ]);
   const imperial = new Set(CITIES.filter((c) => c.province === 'Imperial').map((c) => c.name));
@@ -43,7 +43,7 @@ test('VOYAGER-CYRODIIL the spec: each city by the pixel its place stands on, a p
   assert.deepEqual(spec.ring, { centre: [140, 60], half: 4, gates: [[135, 60]] });
   assert.deepEqual(spec.roads.map((r) => [r.name, r.stops]), [
     ['Red Ring Road', []], ['Gold Road', [[100, 50], [80, 60], [60, 70]]], ['Black Road', [[100, 20]]], ['Silver Road', [[130, 10]]],
-    ['Orange Road', [[100, 20], [130, 10]]], ['Blue Road', [[200, 30]]], ['Yellow Road', [[339, 291], [190, 160]]], ['Green Road', [[180, 120], [190, 160]]],
+    ['Orange Road', [[100, 20], [130, 10]]], ['Blue Road', [[200, 30]]], ['Yellow Road', [[349, 277], [190, 160]]], ['Green Road', [[180, 120], [190, 160]]],
   ]);
   const noKvatch = cyrodiilTrunkSpec({ cityAt: (n) => (n === 'Kvatch' ? null : at[n] ?? null), pictureAt: (px, py) => [px, py], capital });
   assert.deepEqual(noKvatch.roads.find((r) => r.name === 'Gold Road').stops, [[100, 50]], 'the Gold Road to Skingrad, no further');

@@ -229,8 +229,9 @@ test('ROAD-BEYOND on the lore land, the host\'s own ground: the Imperial City to
       assert.ok(r.pixels.slice(1, -1).every((p) => !rg.isWater(p.x, p.y)), `${label}: never a swim`);
       assert.ok(tally.n <= 2 * BEYOND_MAX_EXPANSIONS, `${label}: ${tally.n} cells`);
     }
-    // it leaves by the causeway: due west on the city's own rows to the lake's west shore, then north round the lake
-    const way = planRoute(IC, BRUMA, { ...rg }).pixels, shore = way.findIndex((p) => p.x <= IC.x - 80);
+    // it leaves by the causeway: due west on the city's own rows to the lake's west shore (62 pixels out), then north
+    // round the lake
+    const way = planRoute(IC, BRUMA, { ...rg }).pixels, shore = way.findIndex((p) => p.x <= IC.x - 62);
     assert.ok(shore > 0 && way.slice(0, shore).every((p) => Math.abs(p.y - IC.y) <= 2), 'over the causeway, west of the city');
   } finally { setTamrielTrace(null); setTamrielFit(null); }
 });

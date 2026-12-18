@@ -152,7 +152,7 @@ test('ASHFALL1 the map: under the volcano the ash stands its law\'s share of the
   const red = share('morrowindRedMountain'), ash = share('morrowindAshlands'), stone = share('morrowindStonefalls');
   assert.ok(red > 0.4 && red < 0.6, `Red Mountain ${red}`);
   assert.ok(ash > 0.2 && ash < 0.36, `the Ashlands ${ash}`);
-  assert.ok(stone > 0.08 && stone < 0.22, `Stonefalls ${stone}`);
+  assert.ok(stone > 0.05 && stone < 0.22, `Stonefalls ${stone}`);   // its heart on Ebonheart's shore reads less ash than its inland's 0.12
   assert.ok(red > ash && ash > stone, 'the nearer the vents, the more ash');
   for (const key of ['morrowindGrazelands', 'morrowindVelothi', 'morrowindDeshaan']) assert.equal(share(key), 0, key);
   for (let i = 0; i < 40; i++) assert.notEqual(weatherAt(200000 + i * 9000, 150000, 525600 + i * 4000, continent).word, 'ashfall', 'never on the Bay');

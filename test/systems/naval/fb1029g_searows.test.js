@@ -207,9 +207,9 @@ test('SEA-ROWS with ARENA2: the crossing\'s waters on the lore land - no lane\'s
     assert.equal(way(HOME_WATERS.px, HOME_WATERS.py), 'out', 'the Bay\'s mouth');
     assert.equal(way(-300, 1500), 'out', 'west of Sumurset');
     assert.equal(way(100, -200), 'out', 'north-west of High Rock');
-    // open water out of sight of land, on Firsthold's lane to Lillandril: the lane alone keeps it from the crossing
-    assert.equal(landPx(206, 1215), Infinity, 'off Firsthold, out of sight of land');
-    assert.equal(way(206, 1215), null, 'off Firsthold, on its lane');
-    assert.equal(crossingWaters(206, 1215, Infinity, sea(206, 1215)), false);
+    // open water out of sight of land, on Alinor's lane to Stormian: the lane alone keeps it from the crossing
+    assert.equal(landPx(-209, 1701), Infinity, 'off Alinor, out of sight of land');
+    assert.equal(way(-209, 1701), null, 'off Alinor, on its lane');
+    assert.equal(crossingWaters(-209, 1701, Infinity, sea(-209, 1701)), false);
   } finally { setTamrielTrace(null); setTamrielFit(null); dropGroundCache(); }
 });

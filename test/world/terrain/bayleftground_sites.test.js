@@ -308,7 +308,11 @@ test('BAY-LEFT-GROUND D1 with ARENA2: on the lore land every town past the Bay i
   assert.ok(inland.length >= 30, `the sample inland (${inland.length})`);
   const was = sample.map((r) => rise(woods, before, r.px, r.py)), now = inland.map((r) => rise(woods, after, r.px, r.py));
   assert.ok(q(was, 0.5) > 35 && q(was, 0.9) > 60, `before: median ${q(was, 0.5).toFixed(1)} m, p90 ${q(was, 0.9).toFixed(1)} m`);
-  assert.ok(q(now, 0.5) < 18 && q(now, 0.9) < 50, `after: median ${q(now, 0.5).toFixed(1)} m, p90 ${q(now, 0.9).toFixed(1)} m (the Bay's 7.6 m and 37.7 m)`);
+  assert.ok(q(now, 0.5) < 20 && q(now, 0.9) < 55, `after: median ${q(now, 0.5).toFixed(1)} m, p90 ${q(now, 0.9).toFixed(1)} m (the Bay's 7.6 m and 37.7 m)`);
+  // which towns sit mid-sample moves with the land, so the levelling's own share is held too: the inland towns' rise
+  // on the mean down to two fifths of their own before
+  const sum = (a) => a.reduce((t, v) => t + v, 0), wasInland = inland.map((r) => rise(woods, before, r.px, r.py));
+  assert.ok(sum(now) < 0.4 * sum(wasInland), `the inland towns' rise ${(sum(now) / sum(wasInland)).toFixed(2)} of their own before`);
   // the Bay's towns, sample for sample
   const bay = rows.filter((l) => l.mapTableData.locationType === LOCATION_TYPES.TownCity || l.mapTableData.locationType === LOCATION_TYPES.TownHamlet).filter((_, i) => i % 7 === 0).slice(0, 40)
     .map((lo) => longitudeLatitudeToMapPixel(lo.mapTableData.longitude, lo.mapTableData.latitude));

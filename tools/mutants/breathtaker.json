@@ -176,7 +176,7 @@
   {
     "name": "CYRODIIL-WATERS-a-river-laid-through-the-city",
     "file": "src/world/tamriel/tamrielWaters.js",
-    "old": "        [171.68, 130.95],",
+    "old": "        [171.62, 131.02],",
     "new": "        [168.0, 131.0],",
     "tests": [
       "test/world/breathtaker.test.js"

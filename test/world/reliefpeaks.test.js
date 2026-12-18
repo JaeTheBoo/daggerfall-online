@@ -114,7 +114,7 @@ test('RELIEF-PEAKS the continent\'s large map is the law of its bytes: each cell
     // the kernel: its large term the law of its small, sample for sample, within the cells' rounding and their cubic
     const g = groundWoods(new StubWoods(() => 20));
     let worst = 0;
-    for (const [px, py] of [[2200, -300], [2600, 500], [1800, 1200]]) {
+    for (const [px, py] of [[2200, -300], [2620, 500], [1800, 1200]]) {
       const { base, noise } = kernelTerms(g, px, py);
       for (let y = 0; y <= 128; y += 16) for (let x = 0; x <= 128; x += 16) worst = Math.max(worst, Math.abs(noise(x, y) - largeOfByte(base(x, y))));
     }
@@ -225,7 +225,7 @@ test('RELIEF-PEAKS the ranges on the land (a relief standing): none with no reli
     // pure in world position: the same sample, whatever pixel asks
     assert.equal(tamrielRangeAt(2101 * 128, 300 * 128, units(2100)), tamrielRangeAt(2101 * 128, 300 * 128, units(2100)));
     // the waters' valleys: none on a carved river's course (the Corbolo's first point, Lake Arrius)
-    const [rx, ry] = [181.31 * FIT.ppu - FIT.ox, 116.31 * FIT.ppu - FIT.oy];
+    const [rx, ry] = [183.01 * FIT.ppu - FIT.ox, 112.82 * FIT.ppu - FIT.oy];
     assert.equal(waterDistance(rx, ry), 0);
     assert.equal(tamrielRangeAt(rx * 128, (MAP_HEIGHT + 1 - ry) * 128, units(2000)), 0, 'the river runs down a valley of the mountains, never a gorge');
     assert.notEqual(tamrielRangeAt((rx + 10) * 128, (MAP_HEIGHT + 1 - ry - 10) * 128, units(2000)), 0, 'the ranges whole past its reach');
@@ -246,7 +246,7 @@ test('RELIEF-PEAKS the far views stand on the kernel\'s own ground: the far ring
     // there DFU's cubic of the cells is no law of the bytes' at all)
     const woods = new StubWoods((x, y) => 30 + Math.round(25 * (1 + Math.sin(x / 6) * Math.cos(y / 7)))), g = groundWoods(woods), byteAt = (x, y) => g.getHeightMapValue(x, y);
     let worstC = 0, worstN = 0;
-    for (const [x, y] of [[300, 200], [301, 200], [640, 420], [2200, -300], [2600, 500]]) {
+    for (const [x, y] of [[300, 200], [301, 200], [640, 420], [2200, -300], [2620, 500]]) {
       worstC = Math.max(worstC, Math.abs(centreGround(byteAt, x, y) - meanGroundField(g, x, y, true)(64, 64)));
       worstN = Math.max(worstN, Math.abs(nodeGroundAt(byteAt, x, y) - meanGroundField(g, x, y, true)(128, 0)));
     }
@@ -323,12 +323,12 @@ test('RELIEF-PEAKS DFU\'s own ground\'s move under a record: the reader of befor
   dropGroundCache();
   try {
     const woods = new StubWoods((x, y) => 30 + Math.round(25 * (1 + Math.sin(x / 6) * Math.cos(y / 7)))), g = groundWoods(woods), b = groundBefore(g);
-    assert.deepEqual(b.getLargeMapData(1950, -150), largeMapBefore(1950, -150), 'past the seam: the swell of before');
+    assert.deepEqual(b.getLargeMapData(1950, 100), largeMapBefore(1950, 100), 'past the seam: the swell of before');
     assert.deepEqual(b.getLargeMapData(400, -SEAM_PX), g.getLargeMapData(400, -SEAM_PX), 'the seam band its own');
     assert.deepEqual(b.getLargeMapData(400, 200), g.getLargeMapData(400, 200), 'the Bay its own');
-    const swell = largeMapBefore(1950, -150).flatMap((c) => [...c]);
+    const swell = largeMapBefore(1950, 100).flatMap((c) => [...c]);
     assert.ok(swell.every((v) => v >= 2 && v <= 7), `the swell about ${LARGE_SWELL_BEFORE.mean} (${swell})`);
-    const px = 1950, py = -150, f = groundMovedField(g, px, py), H = 129;
+    const px = 1950, py = 100, f = groundMovedField(g, px, py), H = 129;
     const nowK = sampleKernel(g, px, py, H, true, null), wasK = sampleKernel(b, px, py, H, true, null);
     for (const [sx, sy] of [[0, 0], [64, 64], [128, 17], [40, 100]]) assert.ok(Math.abs(f(sx, sy) - (Math.fround(nowK(sx, sy)) - Math.fround(wasK(sx, sy))) * MAX_TERRAIN_HEIGHT) < 1e-6, `(${sx}, ${sy})`);
     assert.ok(f(64, 64) * U > 100, `the land a third higher at its byte (${(f(64, 64) * U).toFixed(0)} m)`);
@@ -416,7 +416,7 @@ test('RELIEF-PEAKS with ARENA2: the ranges past the Bay stand as mountains - ove
       for (let py = cy - r; py <= cy + r; py++) for (let px = cx - r; px <= cx + r; px++) for (let y = 0; y < 128; y += st) for (let x = 0; x < 128; x += st) { const h = H(px, py, x, y); lo = Math.min(lo, h); hi = Math.max(hi, h); }
       return { lo, hi, span: hi - lo };
     };
-    for (const [name, x, y] of [['the Throat', 1549, 216], ['the Jerall', 1489, 442], ['the Reach\'s shoulder', 1161, 131], ['the Velothi', 1941, 210]]) {
+    for (const [name, x, y] of [['the Throat', 1587, 197], ['the Jerall', 1489, 442], ['the Reach\'s shoulder', 1164, 159], ['the Velothi', 1968, 337]]) {
       const s = span(x, y);
       assert.ok(s.span > 800, `${name} spans ${s.span.toFixed(0)} m`);
       assert.ok(s.hi < (CONTINENT_CEILING - SCALED_OCEAN_ELEVATION) * U, `${name} under the ceiling (${s.hi.toFixed(0)} m)`);
@@ -440,7 +440,7 @@ test('RELIEF-PEAKS with ARENA2: the ranges past the Bay stand as mountains - ove
 test('RELIEF-PEAKS with ARENA2: the far ring\'s vertex on the kernel\'s mean ground - past the Bay within 2 m, on the Bay within 35 m (the law of WOODS.WLD\'s own large map), where it stood 410 to 500 m off in the ranges (mutants: the large map left out of the far views; the byte at the centre)', { skip, timeout: 600000 }, async () => {
   try {
     const { woods, byteAt } = await world();
-    for (const [name, cx, cy, most] of [['the Jerall', 1489, 442, 2], ['Skyrim', 1549, 216, 2], ['Red Mountain', 2407, 138, 2], ['the Bay\'s Dragontails', 940, 440, 35]]) {
+    for (const [name, cx, cy, most] of [['the Jerall', 1489, 442, 2], ['Skyrim', 1587, 197, 2], ['Red Mountain', 2399, 167, 2], ['the Bay\'s Dragontails', 940, 440, 35]]) {
       let sum = 0, n = 0;
       for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
         const x = cx + dx, y = cy + dy;

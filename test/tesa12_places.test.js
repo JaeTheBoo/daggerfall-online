@@ -39,15 +39,15 @@ function rectTrace(rects) {
 }
 /** The Bay at picture (40, 50), ten Bay pixels a picture pixel: its rectangle picture x 40..140, y 50..100. */
 const FIT = { ox: 400, oy: 500, ppu: 10 };
-/** Skyrim's land below TAMRIEL1's north coast (its points at y 22 to 26 lie off it), High Rock's straddling the Bay. */
+/** Skyrim's land from row 30 to 80 (its cities south of it snapped onto it), High Rock's straddling the Bay. */
 const SKYRIM_LAND = [3, 110, 30, 210, 80], HIGH_ROCK_LAND = [1, 30, 30, 110, 90];
 
 test('TESA12 the cities: TAMRIEL1\'s own, a province\'s from slot 0 in TAMRIEL1\'s order - on its point where that is its province\'s land, else the nearest of it within SNAP_REACH, SNAP_INSET inside, else lost; a port where TAMRIEL1 sets it on the sea (mutant: the reach, the inset, the order, the port flag)', () => {
   assert.deepEqual([SNAP_REACH, SNAP_INSET], [24, 0.1]);
   setTamrielFit(FIT);
   const trace = rectTrace([SKYRIM_LAND]);
-  // Skyrim's land below a north coast at row 62: Solitude, Winterhold, Dawnstar and Raven Rock lie off it
-  const COAST = 62;
+  // Skyrim's land below a north coast at row 69: Solitude, Winterhold and Dawnstar lie off it
+  const COAST = 69;
   const { places, lost } = makeTamrielPlaces(rectTrace([[3, 110, COAST, 210, 112]]));
   const cities = places.filter((p) => p.kind === 'city-state');
   const lore = CITIES.filter((c) => c.province === 'Skyrim');
@@ -61,10 +61,10 @@ test('TESA12 the cities: TAMRIEL1\'s own, a province\'s from slot 0 in TAMRIEL1\
   assert.deepEqual(cities.filter((p) => p.port).map((p) => p.name), lore.filter((c) => c.port).map((c) => c.name));
   assert.deepEqual(cities.filter((p) => p.port).map((p) => p.name), ['Solitude', 'Windhelm', 'Winterhold', 'Dawnstar', 'Raven Rock'], 'the lore\'s ports of the Sea of Ghosts');
   assert.deepEqual(lost.map((p) => p.province).filter((k) => k === 'Skyrim'), []);
-  // the reach: Skyrim's land from row 86 - the north coast's cities lost, the inland stand
-  const far = makeTamrielPlaces(rectTrace([[3, 110, 86, 210, 112]]));
-  assert.deepEqual(far.lost.filter((p) => p.province === 'Skyrim').map((p) => p.name), ['Solitude', 'Winterhold', 'Dawnstar', 'Raven Rock'], 'past SNAP_REACH (24) from y 53 to 61');
-  assert.ok(far.places.some((p) => p.name === 'Morthal' && Math.abs(p.py - 86.1) < 1e-9), 'y 64.6: 21.4 off, within it');
+  // the reach: Skyrim's land from row 93 - the north coast's cities lost, the inland stand
+  const far = makeTamrielPlaces(rectTrace([[3, 110, 93, 210, 112]]));
+  assert.deepEqual(far.lost.filter((p) => p.province === 'Skyrim').map((p) => p.name), ['Solitude', 'Winterhold', 'Dawnstar'], 'past SNAP_REACH (24) from y 63.9 to 68.7');
+  assert.ok(far.places.some((p) => p.name === 'Morthal' && Math.abs(p.py - 93.1) < 1e-9), 'y 69.93: 23.17 off, within it');
   // the snap itself
   const own = provinceLand(trace, 'Skyrim');
   assert.deepEqual(snapToProvince(150, 40, own), { x: 150, y: 40, d: 0 });
@@ -203,7 +203,7 @@ test('TESA12 no Arena: no reader, no card, no store read - the boot empties the 
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 
-test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 73 cities stands on its own point (none lost, none snapped), and every province has its eight towns and sixteen villages - 289 places, 49 of them ports (Woodhearth inland on this land), every one on a pixel', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 73 cities stands on its own point (none lost, none snapped), and every province has its eight towns and sixteen villages - 289 places, 39 of them ports (Woodhearth inland on this land), every one on a pixel', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   await installLoreWorld();
   const m = arenaPlaces();
   assert.equal(CITIES.length, 73);
@@ -214,7 +214,7 @@ test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 73 cities st
     assert.deepEqual([mine.filter((p) => p.kind === 'town').length, mine.filter((p) => p.kind === 'village').length], [8, 16], key);
   }
   const px = arenaPixels();
-  assert.deepEqual([m.places.length, px.stood.filter((p) => p.port).length], [289, 49], 'the places, and the ports: the lore\'s and those the sea bears on');
+  assert.deepEqual([m.places.length, px.stood.filter((p) => p.port).length], [289, 39], 'the places, and the ports: the lore\'s and those the sea bears on');
   assert.deepEqual(px.stood.filter((p) => !p.port && CITIES.some((c) => c.port && c.name === p.name)).map((p) => p.name), ['Woodhearth'], 'no shore within SHORE_REACH: no port');
   assert.deepEqual([px.unstood.map((p) => p.name), px.stood.length], [[], 289], 'every place on a pixel');
 });

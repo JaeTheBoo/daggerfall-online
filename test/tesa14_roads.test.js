@@ -141,6 +141,10 @@ test('TESA14 the regions to build: those with land past the Bay in their core (a
   assert.equal(regionHasLand(regionOf(lat, 1, 1), sea), false);
   const bayOnly = (x, y) => (inBay(x, y) ? 40 : 0);
   assert.equal(regionHasLand(regionOf(lat, 1, 1), bayOnly), false, 'the Bay\'s own ground is no region\'s');
+  // land three pixels wide running in at the core's east rim, off every LAND_LOOK sample
+  const { x1 } = regionOf(lat, 1, 1).core;
+  assert.equal(regionHasLand(regionOf(lat, 1, 1), (x, y) => (x >= x1 - 3 && y === 301 ? 40 : 0)), true, 'a neighbour\'s land at its rim');
+  assert.equal(regionHasLand(regionOf(lat, 1, 1), (x, y) => (x === 1101 && y === 499 ? 40 : 0)), true, 'at its south rim');
   const order = regionsByNearness(lat, () => true, { x: 900, y: 350 }).map((r) => `${r.i},${r.j}`);
   assert.deepEqual(order, ['1,1', '1,0', '1,2', '0,1', '2,1', '0,0', '2,0', '0,2', '2,2'], 'the middle, then by distance, ties north first then west');
   assert.deepEqual(regionsByNearness(lat, (r) => r.i === 0, { x: 100, y: 350 }).map((r) => `${r.i},${r.j}`), ['0,1', '0,0', '0,2']);
@@ -542,8 +546,15 @@ test('TESA14 with ARENA2: a region of the lore land, built twice in two orders t
     assert.ok(served.length > 0);
     const reached = served.filter((p) => paths.has(beyondKey(p.x, p.y)));
     // AUDIT TESA II R11: every one - where the bar was nine in ten, and the beach line's ponds (R1) left one off a path here
-    // and thirty-three in (4, 3) under it
-    assert.deepEqual(served.filter((p) => !paths.has(beyondKey(p.x, p.y))).map((p) => [p.x, p.y, p.type]), [], `${reached.length} of ${served.length} hamlets and villages on a path`);
+    // and thirty-three in (4, 3) under it. One hamlet stands by the core's north edge with its two nearest road nodes north
+    // of it: a neighbours' edge is its first end's, so its road is the north region's to lay, and that region lays it
+    const theirs = served.filter((p) => !paths.has(beyondKey(p.x, p.y)));
+    assert.deepEqual(theirs.map((p) => [p.x, p.y, p.type]), [[577, -17, T.TownHamlet]], `${reached.length} of ${served.length} hamlets and villages on this region's path`);
+    let north = null;
+    once.handle({ t: 'build', id: 3, i: region.i, j: region.j - 1 }, (m) => { north = m; });
+    assert.ok(north && !north.error, north?.error);
+    const northPaths = both(unpackArenaRoads(north.layer));
+    assert.deepEqual(theirs.filter((p) => !northPaths.has(beyondKey(p.x, p.y))), [], 'the north region\'s road reaches it');
     assert.equal(MAP_WIDTH, MAP_W);
   } finally { setTamrielTrace(null); setTamrielFit(null); }
 });

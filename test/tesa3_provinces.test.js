@@ -40,7 +40,7 @@ test('TESA3 the province past the Bay: a Bay pixel beyond the Bay answers the pr
   assert.equal(provinceKeyBeyondBay(700, -200), 'Skyrim');
   // no trace: the authored shape's own answer, as provinceKeyAt gives it
   setTamrielTrace(null); setTamrielFit(null);
-  const [px, py] = [1660, -284];   // Winterhold's pixel
+  const [px, py] = [1618, -170];   // Winterhold's pixel
   assert.equal(provinceKeyBeyondBay(px, py), provinceKeyAt(...bayToPicture(px + 0.5, py + 0.5)));
   assert.equal(provinceKeyBeyondBay(px, py), 'Skyrim');
 });
@@ -101,8 +101,8 @@ const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK']
 test('TESA3 with ARENA2: on the lore land Winterhold\'s pixel is Skyrim\'s, Mournhold\'s country Morrowind\'s and the Bay\'s own Daggerfall none', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   await installLoreWorld();
   const pixelOf = (name) => pictureToBay(...CITIES.find((c) => c.name === name).at).map(Math.floor);
-  assert.deepEqual([pixelOf('Winterhold'), pixelOf('Mournhold')], [[1660, -284], [2539, 666]]);
-  assert.equal(provinceKeyBeyondBay(1660, -284), 'Skyrim');
-  assert.equal(provinceKeyBeyondBay(2539, 666), 'Morrowind', 'Mournhold\'s own point');
+  assert.deepEqual([pixelOf('Winterhold'), pixelOf('Mournhold')], [[1618, -170], [2566, 702]]);
+  assert.equal(provinceKeyBeyondBay(1618, -170), 'Skyrim');
+  assert.equal(provinceKeyBeyondBay(2566, 702), 'Morrowind', 'Mournhold\'s own point');
   assert.equal(provinceKeyBeyondBay(207, 213), null);
 });

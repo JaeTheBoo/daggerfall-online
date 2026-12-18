@@ -43,7 +43,7 @@ test('AUDIT TESA II G3 with ARENA2: a summit past the Bay read before the trace 
   setTamrielFit(fit);
   try {
     const air = lawAirGround({ woods: groundWoods(woods), maps, landforms: false });
-    const [sx, sy] = pictureToBay(162.75, 95.75).map(Math.floor);   // a height of the Throat of the World the authored ground leaves low
+    const [sx, sy] = pictureToBay(164.5, 93.75).map(Math.floor);   // a height of the Throat of the World the authored ground leaves low
     const before = air.topAt(sx, sy), groundBefore = air.groundAt((sx + 0.5) * 819.2, (499 - sy + 0.5) * 819.2);
     setTamrielTrace(trace); dropGroundCache();
     const fresh = lawAirGround({ woods: groundWoods(woods), maps, landforms: false });

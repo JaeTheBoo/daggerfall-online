@@ -54,7 +54,7 @@ test('lore causeway: two cells wide along a due-west course, each raised cell wa
     assert.ok(off <= LORE_CAUSEWAY_HALF, `cell ${x},${y} raised ${off} cells off the course`);
     assert.deepEqual([before[i], after[i]], [0, shore], `cell ${x},${y}`);
   }
-  assert.equal(raised, 28, 'the cells raised: two rows over the west arm and the channel');
+  assert.equal(raised, 30, 'the cells raised: two rows over the west arm and the channel');
   // every cell along the course's middle is land, so the way over it has no gap
   for (let t = 0; t <= 1; t += 0.02) assert.ok(after[cellOf(SHORE_END[0] + t * (CITY_END[0] - SHORE_END[0]), row / C)] > 0, `${t}`);
 });

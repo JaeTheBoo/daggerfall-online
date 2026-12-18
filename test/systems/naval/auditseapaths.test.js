@@ -503,7 +503,7 @@ const pastBayWorld = () => (_pastBay ??= (async () => {
   return { wl, ports, woods, kernel, laneOpen, tvWater, maps, lanesOf };
 })());
 
-test('AUDIT SEA PATHS O2 with ARENA2: past the Bay a channel a picture cell wide on the slant is sailed where the Bay\'s scale holds the step (Vivec to Ebonheart); every port past the Bay with a roadstead is served, none of them alone; and a port with none in its reach and no way runs farther to the nearest that join it (Necrom, Sadrith Mora gone) (mutants: the corner unasked at the Bay\'s scale; the lone search gone)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('AUDIT SEA PATHS O2 with ARENA2: past the Bay a channel a picture cell wide on the slant is sailed where the Bay\'s scale holds the step (Vivec to Ebonheart); every port past the Bay with a roadstead is served, none of them alone; and a port with none in its reach and no way runs farther to the nearest that join it (Necrom, Sadrith Mora and Grulathil gone) (mutants: the corner unasked at the Bay\'s scale; the lone search gone)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const { wl, ports, lanesOf } = await pastBayWorld();
   const past = wl.beyond(), served = new Set(), name = (l) => [l.a.name, l.b.name].sort().join(' - ');
   for (const l of past) if (wl.way(l)) { served.add(l.a.name); served.add(l.b.name); }
@@ -513,10 +513,10 @@ test('AUDIT SEA PATHS O2 with ARENA2: past the Bay a channel a picture cell wide
   assert.deepEqual(past.filter((l) => l.path && !l.long).map(name), [], 'every port on the lore land has another in its reach');
   const roadsteaded = ports.list().filter((p) => past.some((l) => l.a.id === p.id || l.b.id === p.id)).map((p) => p.name);
   assert.deepEqual(roadsteaded.filter((n) => !served.has(n)), [], 'every port past the Bay a lane holds is served');
-  // Necrom alone: its one port in reach gone, it asks its nearest farther and keeps the two that join it
-  const alone = lanesOf(ports.list().filter((p) => p.name !== 'Sadrith Mora'));
+  // Necrom alone: its two ports in reach gone, it asks its nearest farther and keeps the two that join it
+  const alone = lanesOf(ports.list().filter((p) => !['Sadrith Mora', 'Grulathil'].includes(p.name)));
   const lone = alone.beyond().filter((l) => l.path && !l.long);
-  assert.deepEqual(lone.map(name).sort(), ['Androcles - Necrom', 'Helbaron - Necrom'], 'the lone port\'s nearest that join it');
+  assert.deepEqual(lone.map(name).sort(), ['Necrom - Raven Rock', 'Necrom - Windhelm'], 'the lone port\'s nearest that join it');
   for (const l of lone) assert.ok(alone.way(l) && l.path > beyondPathPx({ ...l, path: undefined }), `${name(l)}: sailed, past the common cap`);
 });
 
@@ -579,12 +579,12 @@ test('AUDIT SEA PATHS C1: a lane sails a packet every LANE_HEADWAY_S each way, L
   assert.equal(nearWay(pts, { x: 50, y: 40 }, 4), false, 'inside the bend');
 });
 
-test('AUDIT SEA PATHS C1 with ARENA2: a lane past the Bay whose search finds no way under its cap is sought over the picture\'s whole sea and runs at its own length - Anvil to the Imperial City round the south and up the Niben, Alinor to Sunhold, Tlarpka to Wickhart; every lane past the Bay sails, each leg on the lane water and the kernel\'s sea; near within its pad of its way (mutants: the long search gone; every lane long; near by the ellipse; the kernel\'s last pixel kept by its column alone)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('AUDIT SEA PATHS C1 with ARENA2: a lane past the Bay whose search finds no way under its cap is sought over the picture\'s whole sea and runs at its own length - the Imperial City down the Niben to Rihad, Ebonheart and Windhelm, Necrom to Sadrith Mora, Gilane to Hegathe, Caemaire to Shimmerene, Southpoint to Torval; every lane past the Bay sails, each leg on the lane water and the kernel\'s sea; near within its pad of its way (mutants: the long search gone; every lane long; near by the ellipse; the kernel\'s last pixel kept by its column alone)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const { wl, kernel, woods, laneOpen, tvWater, maps } = await pastBayWorld();
   const past = wl.beyond(), name = (l) => [l.a.name, l.b.name].sort().join(' - ');
   assert.deepEqual(past.filter((l) => !wl.way(l)).map(name), [], 'every lane past the Bay sails');
   const long = past.filter((l) => l.long);
-  assert.deepEqual(long.map(name).sort(), ['Alinor - Sunhold', 'Anvil - Imperial City', 'Tlarpka - Wickhart']);
+  assert.deepEqual(long.map(name).sort(), ['Caemaire - Shimmerene', 'Ebonheart - Imperial City', 'Gilane - Hegathe', 'Imperial City - Rihad', 'Imperial City - Windhelm', 'Necrom - Sadrith Mora', 'Southpoint - Torval']);
   const { openNative } = worldLaneWater({ bayOpen: laneOpen, water: tvWater, climateAt: (x, y) => maps.getClimateIndex(x, y), beyond: () => true });
   for (const l of long) {
     const way = wl.way(l), n = way.pts.length;
@@ -597,7 +597,7 @@ test('AUDIT SEA PATHS C1 with ARENA2: a lane past the Bay whose search finds no 
     assert.equal(wl.near(l, here), true, `${name(l)}: near its way`);
     assert.equal(wl.near(l, { x: here.x + 40, y: here.y + 40 }), false, `${name(l)}: 56 px off it`);
   }
-  assert.ok(Math.max(...long.map((l) => wl.way(l).len)) > 2e6, 'Anvil\'s to the Imperial City round the south');
+  assert.ok(Math.max(...long.map((l) => wl.way(l).len)) > 2e6, 'the Imperial City\'s down the Niben: over 2,000 km');
   // the kernel's last pixel kept: a sweep up a column across a coast answers as a reader asked afresh each time
   const sweep = (sea, reset) => { let s = ''; for (let z = 463 * NATIVE_PIXEL; z < 467 * NATIVE_PIXEL; z += NATIVE_PIXEL / 8) { if (reset) sea(0, 0); s += sea(162.5 * NATIVE_PIXEL, z) ? 1 : 0; } return s; };
   const fresh = sweep(createKernelSea(() => woods), true);
