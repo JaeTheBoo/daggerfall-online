@@ -50,11 +50,12 @@ import { MARKS_MAX, utcDay, gatherFindOf } from '../../src/net/marksLaw.js';
 import { renownForXp, RENOWN_XP_MAX, RENOWN_TRACKS_MAX } from '../../src/net/renown.js';
 import {
   PROFESSIONS, isProfession, rankOfXp, tierOpen, harvestXp, writXp, specOk, specsAt, SPEC_RANKS, RESPEC, trackOf,   // CRAFT3: a discipline's track its craft's
+  trackXpForRank, trackRankOfXp,
   SPEC_TRIAL_S, specTrialUntil, respecLockUntil,   // PERK-TRIAL: a choice's day of trial, and the lock after a paid change
   STORES_MAX, WITHDRAW_MAX, PROF_OPS_MAX, PROF_OPS_WINDOW_S, HARVEST_LATE_S, HARVEST_EARLY_S,
   PROF_RID_RE, PROF_XP_MAX, profSwitchOf, basketStep, herbKey, professionOfFamily, courtWritCount, COURT_WRITS_PER_DAY,
   glintsMax, smeltRecipe, SMELT_MAX, smeltXp, DEEP_UNCONFIRMED_PER_DAY,   // CAP-OFF: no day's cap to import
-  xpForRank, JOURNEYMAN_RANK, CRAFTS_ABOVE_JOURNEYMAN,   // AUDIT FB1018f L5-1: the crafter's limit read in the decision (craftCapSql)
+  JOURNEYMAN_RANK, CRAFTS_ABOVE_JOURNEYMAN,   // AUDIT FB1018f L5-1: the crafter's limit read in the decision (craftCapSql)
   stockOf, STOCK_MAX, withdrawable, cutsMax, workPer, workSpecRank, hideOfFoe, HIGH_HIDES_PER_DAY, HIGH_HIDE_TIER,
   HAUL_YIELD, FISH_KEY, haulTier,   // PROF8
   herbXpTier,   // HERB-XP
@@ -155,7 +156,7 @@ export function trackView(row, profession, nowS) {
   const free = SPEC_RANKS.filter((r) => (Number(row?.free_respec ?? 0) & freeBit(r)) !== 0);
   const trial = Object.fromEntries(SPEC_RANKS.map((r) => [r, specTrialUntil(row, r, nowS)]).filter(([, at]) => at !== null));
   const lock = respecLockUntil(row, nowS);
-  return { profession: trackOf(profession), xp, rank: rankOfXp(xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };
+  return { profession: trackOf(profession), xp, rank: trackRankOfXp(profession, xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };
 }
 /** CRAFT3: a rank's bit in a track's `free_respec` (0088) - 1 the choice at 50, 2 at 100. */
 export const freeBit = (rank) => (rank === 50 ? 1 : rank === 100 ? 2 : 0);
@@ -265,15 +266,17 @@ export const workableSql = (p, c, m) => `COALESCE((SELECT SUM(qty) FROM prof_sto
 /** AUDIT FB1018f L5-1 (the crafter's limit was not one decision): THE CRAFTER'S LIMIT IN SQL - professionLaw craftXpCap's
  *  ceiling over `profession`'s track (a discipline its craft's), read off the character's tracks as they stand when the
  *  statement runs: one XP short of rank 51 where CRAFTS_ABOVE_JOURNEYMAN of its other crafts hold rank 51's XP, else
- *  Master's. Every act's decision and its track's write read it in the act's own batch (a D1 batch is one transaction):
+ *  Master's. Each track's rank 51 is on its own curve, so Alchemy's threshold is its own. Every act's decision and its track's write read it in the act's own batch (a D1 batch is one transaction):
  *  the cap was craftXpCap of a SELECT several awaits before the batch, bound in as a literal, so two acts at once on two
  *  tracks at 50 with one other craft past each read one past, each bound Master's 100,000 and both crossed - three past,
  *  and every craft of the three then held at 26,009 for good (nothing lowers a track). `p` and `c` the player's and the
  *  character's SQL. Pinned to craftXpCap over every craft and every standing of the others (fb1018f_craftlimit.test.js). */
 export function craftCapSql(p, c, profession) {
-  const own = trackOf(profession), past = xpForRank(JOURNEYMAN_RANK + 1);
-  const others = PROFESSIONS.filter((x) => x.kind === 'crafting' && x.id !== own).map((x) => `'${x.id}'`).join(', ');
-  return `(CASE WHEN (SELECT COUNT(*) FROM prof_tracks WHERE player = ${p} AND char_id = ${c} AND profession IN (${others}) AND xp >= ${past}) >= ${CRAFTS_ABOVE_JOURNEYMAN} THEN ${past - 1} ELSE ${PROF_XP_MAX} END)`;
+  const own = trackOf(profession), past = trackXpForRank(own, JOURNEYMAN_RANK + 1);
+  const othersPast = PROFESSIONS.filter((x) => x.kind === 'crafting' && x.id !== own)
+    .map((x) => `(profession = '${x.id}' AND xp >= ${trackXpForRank(x.id, JOURNEYMAN_RANK + 1)})`)
+    .join(' OR ');
+  return `(CASE WHEN (SELECT COUNT(*) FROM prof_tracks WHERE player = ${p} AND char_id = ${c} AND (${othersPast})) >= ${CRAFTS_ABOVE_JOURNEYMAN} THEN ${past - 1} ELSE ${PROF_XP_MAX} END)`;
 }
 /** A character's harvests today, by profession. */
 async function todayOf(db, player, character, day) {
@@ -893,7 +896,7 @@ export async function chooseSpec(ctx, player, env, { character, profession: aske
   if (!isProfession(profession) || !SPEC_RANKS.includes(rank) || !specOk(profession, rank, spec)) return { error: 'prof-spec' };
   if (from !== null && typeof from !== 'string') return { error: 'prof-spec' };
   const row = await trackRow(db, player.id, character, profession);
-  if (rankOfXp(Number(row?.xp ?? 0)) < rank) return { error: 'prof-rank' };
+  if (trackRankOfXp(profession, Number(row?.xp ?? 0)) < rank) return { error: 'prof-rank' };
   const col = rank === 50 ? 'spec50' : 'spec100';
   if (!row[col]) {
     // THE FREE FIRST CHOICE: its row decides, only while the rank has none; the track takes it by the row's nonce
@@ -1260,11 +1263,11 @@ export async function smeltAtForge(ctx, player, env, { character, recipe: id, co
   const out = material(r.out);
   // the crafter's limit, read from the character's crafts as they stand
   const { results: tracks = [] } = await db.prepare('SELECT * FROM prof_tracks WHERE player = ?1 AND char_id = ?2').bind(player.id, character).all();
-  const ranks = Object.fromEntries(tracks.map((t) => [t.profession, rankOfXp(Number(t.xp))]));
+  const ranks = Object.fromEntries(tracks.map((t) => [t.profession, trackRankOfXp(t.profession, Number(t.xp))]));
   // PROF3 (FOUND): a Quartermaster's ingots are two a unit (PROF0 3.3) - the choice was offered and the doubling unbuilt;
   // PROF4: the recipe names its yield a unit and the choice that raises it (a Charcoal Burner's, a Timberwright's too);
   // PROF7: at the rank the choice is made at - a Tanner's at 50
-  // CRAFT3: each read on its discipline's craft's track (a Quarryman's Building, a Transmuter's Provisioning)
+  // CRAFT3: each read on its discipline's craft's track (a Quarryman's Building, a Transmuter's Alchemy)
   const specsHere = r.more ? { [r.more.profession]: specsAt(tracks.find((t) => t.profession === trackOf(r.more.profession)), nowS)[workSpecRank(r)] } : {};
   const per = workPer(r, specsHere);
   const rank = ranks[trackOf(r.xp)] ?? 0;
@@ -1448,7 +1451,7 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   if (!dyeOk(r, dye)) return { error: 'prof-dye' };   // PROF7: a garment's dye, of its ten - nothing else is dyed
   if (await overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S)) return { error: 'prof-rate' };
   const { results: tracks = [] } = await db.prepare('SELECT * FROM prof_tracks WHERE player = ?1 AND char_id = ?2').bind(player.id, character).all();
-  const ranks = Object.fromEntries(tracks.map((t) => [t.profession, rankOfXp(Number(t.xp))]));
+  const ranks = Object.fromEntries(tracks.map((t) => [t.profession, trackRankOfXp(t.profession, Number(t.xp))]));
   const prof = r.profession;   // the discipline - a hall's steps are its (seatStepsFor)
   const craft = trackOf(prof);   // CRAFT3: the track it is read and raised on - a Ring's Smithing
   const rank = ranks[craft] ?? 0;
@@ -1624,7 +1627,7 @@ export async function temperPiece(ctx, player, env, { character, recipe: id, qua
   if (provenance !== null && (typeof provenance !== 'string' || !PROVENANCE_RE.test(provenance))) return { error: 'bad-piece' };
   if (await overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S)) return { error: 'prof-rate' };
   const { results: tracks = [] } = await db.prepare('SELECT * FROM prof_tracks WHERE player = ?1 AND char_id = ?2').bind(player.id, character).all();
-  const ranks = Object.fromEntries(tracks.map((t) => [t.profession, rankOfXp(Number(t.xp))]));
+  const ranks = Object.fromEntries(tracks.map((t) => [t.profession, trackRankOfXp(t.profession, Number(t.xp))]));
   const craft = trackOf(r.profession);   // Smithing's or Outfitting's
   const rank = ranks[craft] ?? 0;
   if (rank < r.rank) return { error: 'prof-rank' };

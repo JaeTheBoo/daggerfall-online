@@ -30,6 +30,7 @@
 import { REGION_RACES } from '../formats/mapsTables.js';
 import { attributeBand } from '../systems/foraging/foragingCore.js'; // Foraging's bands, one home (FORAGE0 14.4)
 import { renownRate } from './renown.js'; // MERGE 2: a writ's Renown at every source's rate (RENOWN-ACCOUNT)
+import { ALCHEMY_RANK_XP, alchemyRankOfXp } from './alchemyRanks.js';
 import {
   GEM_IDS,
   GEM_ROW_GRADES,
@@ -40,11 +41,11 @@ import {
   gradedGemPrice,
 } from '../systems/loot/gemGrades.js'; // CLOTH-GEMS: a gem's kind and grade, one home (a leaf)
 
-// ─── THE TEN (PROF0 3.1; CRAFT3, Professions-Arc 41.6) ───────────────
+// ─── THE ELEVEN (PROF0 3.1; CRAFT3, Professions-Arc 41.6) ────────────
 
 /** Every profession - every TRACK a character holds - in the Professions tab's order: the five that gather, then the
- *  five that craft (CRAFT3, Mac: "Lets do it" - Smithing with Jewelcrafting, Building of Carpentry and Masonry,
- *  Outfitting, Provisioning of Alchemy and Cooking, Enchanting; the eight crafts until then). */
+ *  six that craft (Smithing with Jewelcrafting, Building of Carpentry and Masonry, Outfitting, Provisioning of Cooking,
+ *  Alchemy, Enchanting). Alchemy is a craft of its own, on its own rank curve (trackXpForRank). */
 export const PROFESSIONS = Object.freeze([
   Object.freeze({ id: 'mining', name: 'Mining', kind: 'gathering' }),
   Object.freeze({ id: 'logging', name: 'Logging', kind: 'gathering' }),
@@ -55,6 +56,7 @@ export const PROFESSIONS = Object.freeze([
   Object.freeze({ id: 'building', name: 'Building', kind: 'crafting' }),
   Object.freeze({ id: 'outfitting', name: 'Outfitting', kind: 'crafting' }),
   Object.freeze({ id: 'provisioning', name: 'Provisioning', kind: 'crafting' }),
+  Object.freeze({ id: 'alchemy', name: 'Alchemy', kind: 'crafting' }),
   Object.freeze({ id: 'enchanting', name: 'Enchanting', kind: 'crafting' }),
 ]);
 /**
@@ -69,7 +71,7 @@ export const DISCIPLINES = Object.freeze([
   Object.freeze({ id: 'carpentry', name: 'Carpentry', craft: 'building' }),
   Object.freeze({ id: 'masonry', name: 'Masonry', craft: 'building' }),
   Object.freeze({ id: 'outfitting', name: 'Outfitting', craft: 'outfitting' }),
-  Object.freeze({ id: 'alchemy', name: 'Alchemy', craft: 'provisioning' }),
+  Object.freeze({ id: 'alchemy', name: 'Alchemy', craft: 'alchemy' }),
   Object.freeze({ id: 'cooking', name: 'Cooking', craft: 'provisioning' }),
   Object.freeze({ id: 'enchanting', name: 'Enchanting', craft: 'enchanting' }),
 ]);
@@ -111,6 +113,22 @@ export function rankOfXp(xp) {
   const x = Number.isFinite(xp) ? Math.max(0, Math.min(PROF_XP_MAX, Math.floor(xp))) : 0;
   return Math.floor(Math.sqrt(x / 10));
 }
+/**
+ * The XP a track holds at rank `n`. Alchemy climbs its own curve (alchemyRanks.js); every other track 10 x n².
+ * @param {string} profession a track or a discipline (a discipline reads its craft's track)
+ * @param {number} n the rank, 0 to 100
+ * @returns {number} the XP that rank needs
+ */
+export const trackXpForRank = (profession, n) =>
+  trackOf(profession) === 'alchemy' ? ALCHEMY_RANK_XP[n] : xpForRank(n);
+/**
+ * A track's rank from its XP, on that track's own curve: Alchemy's table, every other track rankOfXp.
+ * @param {string} profession a track or a discipline (a discipline reads its craft's track)
+ * @param {number} xp the track's XP
+ * @returns {number} the rank, 0 to 100
+ */
+export const trackRankOfXp = (profession, xp) =>
+  trackOf(profession) === 'alchemy' ? alchemyRankOfXp(xp) : rankOfXp(xp);
 /** A rank's name: "Novice" to "Master". */
 export const rankName = (rank) => RANK_NAMES.reduce((name, [n, at]) => (rank >= at ? n : name), RANK_NAMES[0][0]);
 /** The rank each tier needs - tier t's is TIER_RANKS[t - 1] (PROF0 3.2's ladder). */
@@ -137,8 +155,8 @@ export function harvestXp(tier, rank, clean) {
 export const herbXpTier = (rank) => topTierOf(rank);
 /** A writ's XP: twice its Mark value - its pay (PROF0 3.2), to the profession its material is gathered by. */
 export const writXp = (pay) => 2 * pay;
-/** The crafter's limit (PROF0 3.2): two crafts above Journeyman. The crafts come with PROF3; the tab says it now. */
-export const CRAFTS_ABOVE_JOURNEYMAN = 2;
+/** The crafter's limit: three crafts above Journeyman, of six. */
+export const CRAFTS_ABOVE_JOURNEYMAN = 3;
 export const JOURNEYMAN_RANK = 50;
 
 // ─── SPECIALISATIONS (PROF0 3.3) ─────────────────────────────────────
@@ -302,10 +320,12 @@ const OWN_CHOICES = Object.freeze({
       spec('brewer', 'Brewer', '3 potions a brew at Journeyman.'),
       spec('distiller', 'Distiller', 'Potent chance +10%.'),
     ),
-    100: pair(
+    // Alchemy's rank 100 offers three: Frugal waits for the Mix page, the act it acts on
+    100: Object.freeze([
       spec('master-alchemist', 'Master Alchemist', 'Potent is +40%, not +25%.'),
       spec('transmuter', 'Transmuter', 'Two of a metal and a Mercury make one of the next metal up.'),
-    ),
+      spec('frugal', 'Frugal', 'Each ingredient has a 20% chance not to be spent.', 'the Mix page'),
+    ]),
   }),
   enchanting: Object.freeze({
     50: pair(
@@ -1642,16 +1662,20 @@ export function smeltOrigin(r, count, bought) {
   b = Math.min(count, b);
   return { own: count - b, bought: b };
 }
-/** THE CRAFTER'S LIMIT (PROF0 3.2): a character raises at most two crafts past Journeyman. A craft that is not one of
- *  them while two others are stops at rank 50 - the XP one short of rank 51. `ranks` every crafting track's rank.
- *  CRAFT3 (41.2: "the crafter's limit stays two above Journeyman - of five, a real choice"): the five crafts' tracks; a
- *  discipline asked is its craft's. */
+/**
+ * THE CRAFTER'S LIMIT: a character raises at most three of the six crafts past Journeyman. A craft that is not one of
+ * them while three others are stops at rank 50 - the XP one short of rank 51 on its own curve. A discipline asked is
+ * its craft's.
+ * @param {string} profession the craft (or discipline) asked about
+ * @param {Record<string, number>} ranks every crafting track's rank, each read on its own curve (trackRankOfXp)
+ * @returns {number} the most XP the craft's track may hold
+ */
 export function craftXpCap(profession, ranks) {
   const own = trackOf(profession);
   const past = Object.entries(ranks ?? {}).filter(
     ([p, r]) => p !== own && BY_ID.get(p)?.kind === 'crafting' && r > JOURNEYMAN_RANK,
   ).length;
-  return past >= CRAFTS_ABOVE_JOURNEYMAN ? xpForRank(JOURNEYMAN_RANK + 1) - 1 : PROF_XP_MAX;
+  return past >= CRAFTS_ABOVE_JOURNEYMAN ? trackXpForRank(own, JOURNEYMAN_RANK + 1) - 1 : PROF_XP_MAX;
 }
 /** CRAFT-LIMIT-SAID (FIELD BUGS 2026-10-18f; the Discord, "Smithing stuck at 50": "it is literally 1xp off of levelling
  *  up but everything I craft gives me 0xp"): THE LIMIT AS IT STANDS OVER ONE CRAFT'S TRACK, for the words that say it -
@@ -1671,17 +1695,17 @@ export function craftLimit(profession, ranks, xp) {
           (p) => p.id,
         )
       : [];
-  return { cap, room: Math.max(0, cap - (Number(xp) || 0)), by, rank: rankOfXp(Math.max(cap, Number(xp) || 0)) };
+  return { cap, room: Math.max(0, cap - (Number(xp) || 0)), by, rank: trackRankOfXp(own, Math.max(cap, Number(xp) || 0)) };
 }
 /** CRAFT-LIMIT-SAID: craftLimit read off a character's track views as the service answers them (its state's `tracks`,
- *  an act's `track` - `{ profession, xp }`), each rank the service's own (rankOfXp of its XP) - the client's way to the
- *  very limit the service's decision binds. A discipline asked is its craft's. */
+ *  an act's `track` - `{ profession, xp }`), each rank the service's own (trackRankOfXp of its XP) - the client's way to
+ *  the very limit the service's decision binds. A discipline asked is its craft's. */
 export function craftLimitOf(tracks, profession) {
   const list = [...(tracks ?? [])].filter((v) => v && typeof v.profession === 'string');
   const own = list.find((v) => v.profession === trackOf(profession));
   return craftLimit(
     profession,
-    Object.fromEntries(list.map((v) => [v.profession, rankOfXp(Number(v.xp))])),
+    Object.fromEntries(list.map((v) => [v.profession, trackRankOfXp(v.profession, Number(v.xp))])),
     own?.xp ?? 0,
   );
 }
