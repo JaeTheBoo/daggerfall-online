@@ -32,6 +32,14 @@ import { castingLevel } from '../mentorMode.js'; // a Fortify's label is priced 
 import { MAGIC_ONLY_KEYS } from '../effects.js'; // AUDIT 26 F181: the AllowedElements set, already read off the effect classes
 import { totalGoldAmount, deductGold } from '../court.js';
 import { localizedText } from '../textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
+import {
+  isStoneThrowEffect,
+  stoneCountOf,
+  STONE_THROW_KEY,
+  STONE_COUNT_FIELD,
+  STONE_COUNT_MIN,
+  STONE_COUNT_MAX,
+} from './stoneEffect.js';
 
 /** AUDIT 26 F181 - THE ALLOWED TARGET AND ELEMENT SETS.
  *
@@ -227,11 +235,17 @@ export const SPINNER_RANGES = Object.freeze({
   magnitudePerLevel: [1, 20],
 });
 
+/** Stone's Throw's Stones spinner, a setting no other effect has. Every stone carries the whole spell, and the spell
+ *  costs as much again for each (spellcost.js calculateCastCost). */
+const STONE_COUNT_RANGE = Object.freeze([STONE_COUNT_MIN, STONE_COUNT_MAX]);
+
 /** A fresh effect's settings: every spinner at 1 (the editor's own
- *  initial state - the ctor's 0 clamped up by SetRange). */
-export function blankEffectSettings() {
+ *  initial state - the ctor's 0 clamped up by SetRange), and a Stone's Throw's stones at one.
+ *  @param {string | null} [effectKey] the effect's `type,subType` key */
+export function blankEffectSettings(effectKey = null) {
   const s = {};
   for (const k of Object.keys(SPINNER_RANGES)) s[k] = 1;
+  if (effectKey === STONE_THROW_KEY) s[STONE_COUNT_FIELD] = STONE_COUNT_MIN;
   return s;
 }
 
@@ -242,6 +256,7 @@ export const SPELL_ABSORPTION_KEY = '20,255';
 export const SPELL_ABSORPTION_CHANCE_BASE_MAX = 50;
 /** The [min, max] of `field` for the effect `effectKey` (its `type,subType` key), or undefined for no such field. */
 export function spinnerRange(field, effectKey = null) {
+  if (field === STONE_COUNT_FIELD) return STONE_COUNT_RANGE;
   const r = SPINNER_RANGES[field];
   if (r && field === 'chanceBase' && effectKey === SPELL_ABSORPTION_KEY)
     return [r[0], SPELL_ABSORPTION_CHANCE_BASE_MAX];
@@ -358,7 +373,7 @@ export function buildCustomSpell({
     // ABSORB-NERF: a Spell Absorption record never carries a chanceBase past the maker's own 50
     if (`${s.type},${s.subType ?? -1}` === SPELL_ABSORPTION_KEY && st.chanceBase > SPELL_ABSORPTION_CHANCE_BASE_MAX)
       st.chanceBase = SPELL_ABSORPTION_CHANCE_BASE_MAX;
-    effects.push({
+    const effect = {
       type: s.type,
       subType: s.subType ?? -1,
       durationBase: st.durationBase,
@@ -372,7 +387,9 @@ export function buildCustomSpell({
       magnitudeLevelBase: st.magnitudeLevelBase,
       magnitudeLevelHigh: st.magnitudeLevelHigh,
       magnitudePerLevel: st.magnitudePerLevel,
-    });
+    };
+    if (isStoneThrowEffect(effect)) effect[STONE_COUNT_FIELD] = stoneCountOf(st);
+    effects.push(effect);
     if (effects.length >= MAX_EFFECTS_PER_SPELL) break;
   }
   while (effects.length < MAX_EFFECTS_PER_SPELL) effects.push(emptyEffect());
@@ -409,9 +426,12 @@ export function spellMakerCost(spell, entity) {
 export function editedEffectCost(slot, entity) {
   if (!slot || slot.type == null || slot.type < 0) return { gold: 0, sp: 0 };
   const st = { ...blankEffectSettings(), ...(slot.settings ?? {}) };
-  return effectCost({ type: slot.type, subType: slot.subType ?? -1, ...st }, (id) => skillValue(entity, id), {
+  const cost = effectCost({ type: slot.type, subType: slot.subType ?? -1, ...st }, (id) => skillValue(entity, id), {
     casterLevel: castingLevel(entity),
   });
+  // a Stone's Throw's label weighs its stones, as the spell's own price does
+  const stones = isStoneThrowEffect(slot) ? stoneCountOf(st) : 1;
+  return { gold: cost.gold * stones, sp: cost.sp * stones };
 }
 
 // ---- the purchase ladder -------------------------------------------

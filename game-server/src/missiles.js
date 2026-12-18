@@ -7,11 +7,14 @@
 import { missileReach, sweptSphereContact, MISSILE_COLLIDER_RADIUS, MISSILE_LIFESPAN_S, BODY_CAPSULE_RADIUS, PLAYER_BODY_RADIUS } from '../../src/systems/spellcast.js';
 import { flightStop } from '../../src/systems/flightStop.js';
 import { CAPSULE_HEIGHT } from '../../src/player/motor.js';
+import { STONE_COUNT_MAX } from '../../src/systems/spell/stoneEffect.js';
 
-/** The most flights one owner keeps in the air: past it the owner's oldest is dropped. */
-export const FLIGHTS_PER_OWNER_MAX = 8;
+/** The most flights one owner keeps in the air, a Stone's Throw's fullest volley: past it the owner's oldest is dropped. */
+export const FLIGHTS_PER_OWNER_MAX = STONE_COUNT_MAX;
+/** The owners a room keeps room for at their own cap: the eight seats its missiles' cost is measured with. */
+const OWNERS_AT_CAP = 8;
 /** The most flights one room keeps in the air: past it the launching owner's oldest is dropped, or the launch refused. */
-export const FLIGHTS_PER_ROOM_MAX = 64;
+export const FLIGHTS_PER_ROOM_MAX = OWNERS_AT_CAP * FLIGHTS_PER_OWNER_MAX;
 /** A flight strikes the room's foes. */
 export const VS_FOES = 1;
 /** A flight strikes the seats' believed bodies. */

@@ -43,7 +43,7 @@ const NO_SPELLBOOK_TEXT = 'You have no spellbook!';   // TextManager noSpellbook
 import {
   missileArchive, MISSILE_SPEED, MISSILE_COLLIDER_RADIUS, missileReach, missileHitsFoe,   // ROAD-H tail: the reach along the normalised direction; the foe's CAPSULE at contact
   MISSILE_LIFESPAN_S, EXPLOSION_RADIUS, BODY_CAPSULE_RADIUS, pickTouchTarget, sweepFoes, sphereOverlapsCapsule,   // ROAD-H H2: DoAreaOfEffect's OverlapSphere, against the player's capsule too
-  missileHitsCapsule, PLAYER_BODY_RADIUS, flightBodies, throwsStone,   // TRUNK-FOES: the bodies a flight strikes   // AUDIT 62 F21 (review): the SphereCast contact test   // AUDIT 65 CV-2: the PLAYER's own controller radius (motor.js CAPSULE_RADIUS), not the foe's
+  missileHitsCapsule, PLAYER_BODY_RADIUS, flightBodies,   // TRUNK-FOES: the bodies a flight strikes   // AUDIT 62 F21 (review): the SphereCast contact test   // AUDIT 65 CV-2: the PLAYER's own controller radius (motor.js CAPSULE_RADIUS), not the foe's
 } from '../systems/spellcast.js';
 import { corpsePrefabStruck, corpsePrefabBodies } from './corpseMarker.js';   // DEX5: a body a mod's corpse prefab stands, which my missile meets (AUDIT FB1031 II K4: and its line names)
 import { toBoxLocal } from '../systems/naval/navalBallistics.js';   // SERPENT4: a missile inside a box mark
@@ -94,6 +94,7 @@ import { noteSkillChallenge } from '../systems/skillSoftcap.js';   // BAL9: a sp
 import { sandSpellRefusal } from '../systems/arena/arenaKit.js';   // AUDIT ARENA-LADDER: the sand's kit law
 import { pvpSpellRefusal } from '../systems/wild/pvpRules.js';   // PVP-RULES: a flagged fighter's spells
 import { createStoneThrowFx } from './stoneThrowFx.js';   // Stone's Throw: the stone a spell of it throws
+import { stoneVolleyOf } from '../systems/spell/stoneThrow.js';
 import { createMwMagicFx } from './mwMagicFx.js';   // MW-SPELLFX1: Morrowind's spell effects, drawn by every host through this engine
 import { egAllyLook } from '../ui/eliteGates/egAccess.js';   // EG-ZG (Elite-Gates.md section 25.4): THE QUIET COMPANY - another player's spell effects in a Spire trial
 import { CONCEAL_MODE } from '../systems/combatVisuals.js';   // EG-ZG: an ally's flat drawn translucent, as a revealed foe's is (alpha alone)
@@ -1329,8 +1330,10 @@ export function createPlayerMagic({
     lastCastCost = cost;
     tallyCastSkills(sp);
     surfacePlayer();
-    missiles.push({ spell: sp, cast, pos: [eye[0], eye[1], eye[2]], dir: [...dir], age: 0, batch: null, fromPlayer: true, ally: !readiedFree && allyCastable(sp), duel: !!duelSpellOf(sp), boss: !!duelSpellOf(sp) || (sp.effects ?? []).some((e) => e && isSoulTrapEffect(e)) || spellSways(sp), ...(throwsStone(sp) ? stones.launchOf(eye, dir) : {}) });   // Stone's Throw: it rises beside me first
-    withBolt(missiles[missiles.length - 1]);   // MW-SPELLFX1: and its bolt   // AID1 onto ALLY-CAST: may be given to a party mate it strikes (never a free ready's); DUEL1: may strike my duel opponent; AUDIT WBX F5: may meet the court's boss - a harmful spell, or a Soul Trap (at range or bursting, as by touch)
+    const volley = stoneVolleyOf(sp, castingLevel(playerEntity));   // Stone's Throw: its stones rise round me first, each the whole spell
+    const flights = volley ? stones.volleyOf(eye, dir, volley, playerTargets()) : [{ pos: [eye[0], eye[1], eye[2]], dir: [...dir] }];
+    const reaches = { ally: !readiedFree && allyCastable(sp), duel: !!duelSpellOf(sp), boss: !!duelSpellOf(sp) || (sp.effects ?? []).some((e) => e && isSoulTrapEffect(e)) || spellSways(sp) };
+    for (const flight of flights) missiles.push(withBolt({ spell: sp, cast, age: 0, batch: null, fromPlayer: true, ...reaches, ...flight }));   // MW-SPELLFX1: and its bolt   // AID1 onto ALLY-CAST: may be given to a party mate it strikes (never a free ready's); DUEL1: may strike my duel opponent; AUDIT WBX F5: may meet the court's boss - a harmful spell, or a Soul Trap (at range or bursting, as by touch)
     if (sp.rangeType === 4) giveAreaToCaster(sp, cast);   // AREA-CASTER: an Area at Range spell of gifts lands on me too, wherever it bursts
     return done(true);
   }
@@ -2016,8 +2019,9 @@ export function createPlayerMagic({
      *  a missile of its element from their eye along their aim, and a touch, self or area cast flashes where it went
      *  off. Visual only - nothing is applied, spent, tallied or heard as a hit. A foe the game server runs casts through
      *  here too (`casterFoe`, gsMagicHost.js castOneShot): its missile passes its caster by, and stops on another foe
-     *  only for an area at range, as the server flies it. A `stone` cast (Stone's Throw) rises beside them and is thrown. */
-    spellVisual({ from, dir, element = 4, rangeType = 2, casterId = null, casterFoe = null, stone = false }) {
+     *  only for an area at range, as the server flies it. A cast of `stones` (Stone's Throw's count and width) rises
+     *  round them and is thrown. */
+    spellVisual({ from, dir, element = 4, rangeType = 2, casterId = null, casterFoe = null, stones: volley = null }) {
       if (!Array.isArray(from) || from.length !== 3 || !from.every(Number.isFinite)) return false;
       const el = Number.isInteger(element) && element >= 0 && element <= 4 ? element : 4;
       // SPELLFX2 (2026-09-23, per-request: "give the spell projectiles sound and casting sound like the player has
@@ -2036,7 +2040,8 @@ export function createPlayerMagic({
       mwFx.cast(look, feet, quiet ? { alpha: quiet.alpha } : undefined);
       if (rangeType === 2 || rangeType === 4) {
         if (!Array.isArray(dir) || dir.length !== 3 || !dir.every(Number.isFinite)) return false;
-        missiles.push(withBolt({ spell: look, pos: [...from], dir: [...dir], age: 0, batch: null, fromPlayer: null, casterFoe, visual: true, casterId, quiet, ...(stone ? stones.launchOf(from, dir) : {}) }));   // MW-SPELLFX1: its bolt; EG-ZG: and its quiet share; a peer's Stone's Throw rises as mine does
+        const flights = volley ? stones.volleyOf(from, dir, volley, foes()) : [{ pos: [...from], dir: [...dir] }];   // a peer's Stone's Throw rises as mine does
+        for (const flight of flights) missiles.push(withBolt({ spell: look, age: 0, batch: null, fromPlayer: null, casterFoe, visual: true, casterId, quiet, ...flight }));   // MW-SPELLFX1: its bolt; EG-ZG: and its quiet share
         return true;
       }
       // a touch goes off at arm's length along the aim; a self or area cast on the caster's own body

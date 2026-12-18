@@ -32,6 +32,7 @@ import { skillValue, SKILLS } from './skills.js';
 import { castingLevel } from './mentorMode.js';
 import { isOnlinePage } from './online/onlineLane.js'; // SPELL-COST-PAST: online, a skill past 100 never prices a spell under nothing
 import { pathCastSchool } from './arcanePaths.js'; // SCHOOLS3: a signature spell is cast in its path's two schools (a leaf)
+import { stonesThrownBy } from './spell/stoneEffect.js'; // a Stone's Throw is priced once for each stone
 
 export const CAST_COST_FLOOR = 5;
 
@@ -251,6 +252,10 @@ export function calculateCastCost(spell, casterEntity, { portMods = true, online
     gold += c.gold;
     sp += c.sp;
   }
+  // Each stone a Stone's Throw throws carries the whole spell, so the spell is priced once for each stone
+  const stones = Math.max(1, stonesThrownBy(spell));
+  gold *= stones;
+  sp *= stones;
   const m = TARGET_COST_MULT[spell.rangeType] ?? 1.0;
   gold = Math.trunc(gold * m);
   sp = Math.trunc(sp * m);

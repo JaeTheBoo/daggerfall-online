@@ -4,9 +4,10 @@
 // foes as well. Both fly at the client's missile speed, radius and life, and meet a wall from their middle, as the
 // client's spell missile does. A single target lands on the body it meets. An area at range bursts on its first
 // contact, where it then is, or where it struck a wall. Each landing goes back to spells.js through its `land`.
-// A stone (Stone's Throw) rises beside its caster first and is thrown from there, on the client's own law.
-import { MISSILE_SPEED, throwsStone } from '../../src/systems/spellcast.js';
-import { stoneLaunch } from '../../src/systems/spell/stoneThrow.js';
+// A cast of Stone's Throw flies a volley: each stone rises beside its caster first and is thrown from there, on the
+// client's own law, and each lands the whole spell on what it meets.
+import { MISSILE_SPEED } from '../../src/systems/spellcast.js';
+import { stoneVolley, stoneVolleyOf } from '../../src/systems/spell/stoneThrow.js';
 import { CAPSULE_HEIGHT } from '../../src/player/motor.js';
 import { VS_FOES, VS_SEATS } from './missiles.js';
 
@@ -43,11 +44,14 @@ export function spellFlight(flights) {
   return {
     /** Whether a missile of `owner`'s would be refused now (missiles.js refuses), so its cast is refused first. */
     refuses: (owner) => flights.refuses(owner),
-    /** A seat's missile: `shot` as its cast was judged (the spell, the eye and the unit aim). Answers the flight, or
-     *  null when the room's flights are full of others'. */
-    spell({ seat, shot, land }) {
-      const path = throwsStone(shot.spell) ? stoneLaunch(shot.from, shot.dir, flights.collider) : { from: shot.from, dir: shot.dir, hold: 0 };
-      return flights.launch({ owner: seat, ...path, speed: MISSILE_SPEED, vs: VS_FOES, swept: false, data: shot, ...landings(shot.spell, land) });
+    /** A seat's missile: `shot` as its cast was judged (the spell, its level, the eye and the unit aim), or a
+     *  Stone's Throw's volley of them, thrown at the first of the room's `bodies` under the aim. Answers the first
+     *  flight, or null when the room's flights are full of others'. */
+    spell({ seat, shot, land, bodies = [] }) {
+      const volley = stoneVolleyOf(shot.spell, shot.level ?? 1);
+      const paths = volley ? stoneVolley(shot.from, shot.dir, flights.collider, volley, bodies) : [{ from: shot.from, dir: shot.dir, hold: 0 }];
+      const flown = paths.map((path) => flights.launch({ owner: seat, ...path, speed: MISSILE_SPEED, vs: VS_FOES, swept: false, data: shot, ...landings(shot.spell, land) }));
+      return flown.find(Boolean) ?? null;
     },
     /** A foe's missile from `from` at the seat it hunts, meeting a foe only where it stands now. Null when the seat
      *  stands no body, or the room's flights are full of others'. */

@@ -1,10 +1,10 @@
 // @ts-check
-// Stone's Throw, seen and heard: the stone torn out of the ground, rising to eye height, thrown, and broken where it
-// lands. The cast engine (scenes/hostMagic.js) flies it as a missile that waits while it rises; the launch is the
-// shared law (systems/spell/stoneThrow.js) the game server flies it by too. This module gives the missile its body.
+// Stone's Throw, seen and heard: each stone torn out of the ground, rising to eye height, thrown, and broken where it
+// lands. The cast engine (scenes/hostMagic.js) flies each as a missile that waits while it rises; the volley is the
+// shared law (systems/spell/stoneThrow.js) the game server flies it by too. This module gives each missile its body.
 // The rock is Poly Haven's Moon Rock 02 (CC0), shipped as Poly Haven made it under public/art/stone-throw/ and read
 // by the POI glTF importer. Its normal and roughness maps are not shipped: the game's lit mesh draws one colour map.
-import { stoneLaunch } from '../systems/spell/stoneThrow.js';
+import { stoneVolley, STONE_RISE_S, STONE_SIZE_DEFAULT_M } from '../systems/spell/stoneThrow.js';
 import { readGltf, bakeGltf } from '../poi/gltfImport.js';
 import { decodePoiImage } from '../poi/poiImageDecode.js';
 import { toColor32 } from '../formats/color32Order.js';
@@ -26,20 +26,20 @@ const UNSHIPPED_MAPS = Object.freeze(['textures/moon_rock_02_nor_gl_1k.jpg', 'te
 /** The texture key the colour map is uploaded under. */
 export const STONE_TEXTURE = Object.freeze({ archive: 'stone-throw', record: 'moon-rock-02' });
 
-/** The stone's width in metres: a rock one hand can be imagined throwing, big enough to read at range. */
-export const STONE_SIZE_M = 0.5;
-/** How deep under the ground the stone starts, as a share of its width: it is torn out, not set down. */
-const STONE_BURIED_SHARE = 0.6;
+/** How deep under the ground a stone starts, as a share of its width: it is torn out, not set down. */
+export const STONE_BURIED_SHARE = 0.6;
 /** The farthest the stone rises, in metres: over a floor further down (a bridge, a ledge) it rises from this far. */
 const STONE_RISE_MAX_M = 3;
 /** The stone's turn in flight, degrees a second at most on each axis; a third of it while it rises. */
 const STONE_SPIN_DEG_S = 540;
 const RISING_SPIN_SHARE = 1 / 3;
 
-/** The chips thrown up where the stone is torn out, and where it breaks. */
+/** The chips thrown up where a stone of the default width is torn out, and where it breaks; a bigger stone throws more. */
 const RISE_CHIPS = 5;
 const BREAK_CHIPS = 9;
-/** A chip's width in metres, smallest and largest. */
+/** The most chips in the air at once: a full volley's stay under it, and past it no more are thrown. */
+const CHIPS_MAX = 120;
+/** A chip's width in metres, smallest and largest, from a stone of the default width; a bigger stone's are bigger. */
 const CHIP_SIZE_MIN_M = 0.06;
 const CHIP_SIZE_MAX_M = 0.16;
 /** A chip's outward and upward speed in metres a second, at most, and the gravity that brings it down. */
@@ -54,12 +54,12 @@ const CHIP_SHRINK_S = 0.35;
 /** A frame's clock is cut to this, so a stalled frame does not throw the chips through the floor. */
 const STEP_MAX_S = 0.05;
 
-/** The sounds: the port's own clips in public/sfx, under keys of their own. */
+/** The sounds: recordings in public/sfx (each CC0, its source in public/sfx/SOURCES.md), under keys of their own. */
 const STONE_SOUND_FILES = Object.freeze({
-  'stone:rise': 'gather-rubble.wav',
-  'stone:throw': 'climb-whoosh.wav',
-  'stone:crack': 'gather-pick-2.wav',
-  'stone:crumble': 'climb-crumble.wav',
+  'stone:rise': 'stone-rise.wav',
+  'stone:throw': 'stone-throw.wav',
+  'stone:crack': 'stone-crack.wav',
+  'stone:crumble': 'stone-crumble.wav',
 });
 /** Each sound's volume (the bus's 0..1) and how far it is heard in metres. */
 const STONE_SOUNDS = Object.freeze({
@@ -70,6 +70,10 @@ const STONE_SOUNDS = Object.freeze({
 });
 /** A clip's pitch is moved by up to this either way, so no two stones sound the same. */
 const PITCH_JITTER = 0.08;
+/** A bigger stone sounds deeper: its pitch is the default width over its own, to this power, held between these. */
+const SIZE_PITCH_POWER = 0.35;
+const SIZE_PITCH_LOW = 0.75;
+const SIZE_PITCH_HIGH = 1.3;
 
 /**
  * Where a file of the rock or a sound is served: the site's root, never the document's.
@@ -158,8 +162,8 @@ const meshes = new WeakMap();
 const between = (random, low, high) => low + random() * (high - low);
 
 /**
- * Stone's Throw's look and sound for one cast engine. `launchOf(eye, aim)` answers a missile's stone fields (risen
- * place, throw, hold, state); the engine calls `step` each frame, `shatter` where one lands, `draw`, `shift`, `clear`.
+ * Stone's Throw's look and sound for one cast engine. `volleyOf(eye, aim, volley, bodies)` answers each stone's missile fields
+ * (risen place, throw, hold, state); the engine calls `step` each frame, `shatter` where one lands, `draw`, `shift`, `clear`.
  * @param {{ renderer: any, audio: any, collider: any, groundUnder: (at: number[]) => number,
  *   fetchBytes?: (path: string) => Promise<Uint8Array>,
  *   decodeImage?: (bytes: Uint8Array) => Promise<{ width: number, height: number, data: Uint8Array }>,
@@ -196,16 +200,18 @@ export function createStoneThrowFx({
   }
 
   /**
-   * Plays one of the stone's sounds at `at`, where the port's own sounds are on.
+   * Plays one of the stones' sounds at `at`, deeper for a bigger stone, where the port's own sounds are on.
    * @param {keyof typeof STONE_SOUNDS} name
    * @param {number[]} at
+   * @param {number} size the stone's width in metres
    */
-  function play(name, at) {
+  function play(name, at, size) {
     if (!enhancedSoundsOn() || !audio?.registerSound) return;
     void clips.install(audio);
     const sound = STONE_SOUNDS[name];
+    const sizePitch = Math.min(SIZE_PITCH_HIGH, Math.max(SIZE_PITCH_LOW, (STONE_SIZE_DEFAULT_M / size) ** SIZE_PITCH_POWER));
     try {
-      audio.play3d(sound.key, at, sound.volume, { maxDistance: sound.heard, pitch: 1 + between(random, -PITCH_JITTER, PITCH_JITTER) });
+      audio.play3d(sound.key, at, sound.volume, { maxDistance: sound.heard, pitch: sizePitch * (1 + between(random, -PITCH_JITTER, PITCH_JITTER)) });
     } catch {
       /* a sound never costs the stone */
     }
@@ -215,13 +221,17 @@ export function createStoneThrowFx({
   const spinOf = (share) => [0, 1, 2].map(() => between(random, -STONE_SPIN_DEG_S, STONE_SPIN_DEG_S) * share);
 
   /**
-   * Throws `count` chips of rock up and out from `at`, to fall to `ground`.
+   * Throws chips of rock up and out from `at`, to fall to `ground`: `count` for a stone of the default width, more and
+   * bigger for a bigger one, and none past CHIPS_MAX in the air.
    * @param {number[]} at
    * @param {number} count
+   * @param {number} size the stone's width in metres
    * @param {number} [ground] the floor's height under `at`
    */
-  function throwChips(at, count, ground = groundUnder(at)) {
-    for (let i = 0; i < count; i++) {
+  function throwChips(at, count, size, ground = groundUnder(at)) {
+    const scale = size / STONE_SIZE_DEFAULT_M;
+    const thrown = Math.min(Math.round(count * scale), CHIPS_MAX - chips.length);
+    for (let i = 0; i < thrown; i++) {
       const heading = random() * Math.PI * 2;
       const outward = between(random, 0.3, 1) * CHIP_OUT_M_S;
       chips.push({
@@ -229,7 +239,7 @@ export function createStoneThrowFx({
         velocity: [Math.cos(heading) * outward, between(random, 0.4, 1) * CHIP_UP_M_S, Math.sin(heading) * outward],
         turn: spinOf(1),
         spin: spinOf(1),
-        size: between(random, CHIP_SIZE_MIN_M, CHIP_SIZE_MAX_M),
+        size: between(random, CHIP_SIZE_MIN_M, CHIP_SIZE_MAX_M) * scale,
         ground,
         age: 0,
         bounced: false,
@@ -260,34 +270,48 @@ export function createStoneThrowFx({
   }
 
   /**
-   * Where a stone is drawn now: rising out of the ground while it holds, then where its missile flies.
+   * Where a stone is drawn now: rising out of the ground, then waiting at eye height for its throw, then where its
+   * missile flies.
    * @param {any} missile
    * @returns {number[]}
    */
   function stoneAt(missile) {
-    const { ground, top } = missile.stone;
+    const { ground, top, rise } = missile.stone;
     if (missile.age >= missile.hold) return missile.pos;
-    const share = Math.max(0, missile.age / missile.hold);
+    const share = Math.min(1, Math.max(0, missile.age / rise));
     const eased = 1 - (1 - share) ** 3;
     return [ground[0] + (top[0] - ground[0]) * eased, ground[1] + (top[1] - ground[1]) * eased, ground[2] + (top[2] - ground[2]) * eased];
   }
 
+  /**
+   * One stone's missile fields, torn out of the ground under its risen place `from`.
+   * @param {{ from: number[], dir: number[], hold: number }} launch
+   * @param {number} size the stone's width in metres
+   */
+  function tearOut({ from, dir, hold }, size) {
+    const surface = Math.max(groundUnder(from), from[1] - STONE_RISE_MAX_M);
+    const ground = [from[0], surface - size * STONE_BURIED_SHARE, from[2]];
+    throwChips([from[0], surface, from[2]], RISE_CHIPS, size, surface);
+    const stone = { ground, top: [...from], rise: STONE_RISE_S, size, turn: spinOf(1), spin: spinOf(1), thrown: false, broken: false };
+    return { pos: from, dir, hold, stone };
+  }
+
   return {
     /**
-     * The fields a missile takes to be a stone thrown from `eye` along `aim`: `pos` its risen place, `dir` its throw,
-     * `hold` the seconds it rises, `stone` its state here. The stone is torn out of the ground as this is asked.
-     * @param {number[]} eye
-     * @param {number[]} aim
+     * Each stone's missile fields for a volley thrown from `eye` along `aim`, in the order they are thrown: `pos` its
+     * risen place, `dir` its throw, `hold` the seconds it waits, `stone` its state here. The stones are torn out of
+     * the ground as this is asked, and heard once.
+     * @param {number[]} eye @param {number[]} aim
+     * @param {import('../systems/spell/stoneThrow.js').StoneVolley} volley
+     * @param {Iterable<any>} [bodies] the foes a stone may be thrown at, so the volley meets at the one aimed at
      */
-    launchOf(eye, aim) {
-      const { from, dir, hold } = stoneLaunch(eye, aim, collider);
-      const surface = Math.max(groundUnder(from), from[1] - STONE_RISE_MAX_M);
-      const tornFrom = [from[0], surface, from[2]];
-      const ground = [from[0], surface - STONE_SIZE_M * STONE_BURIED_SHARE, from[2]];
+    volleyOf(eye, aim, volley, bodies = []) {
+      const size = volley.size > 0 ? volley.size : STONE_SIZE_DEFAULT_M;
+      const launches = stoneVolley(eye, aim, collider, { count: volley.count, size }, bodies);
       stoneMesh();
-      throwChips(tornFrom, RISE_CHIPS, surface);
-      play('rise', tornFrom);
-      return { pos: from, dir, hold, stone: { ground, top: [...from], turn: spinOf(1), spin: spinOf(1), thrown: false, broken: false } };
+      const flights = launches.map((launch) => tearOut(launch, size));
+      if (flights.length) play('rise', flights[0].stone.ground, size);
+      return flights;
     },
     /**
      * A frame: each stone turns, and is heard as it is thrown; the chips fly and fall.
@@ -303,7 +327,7 @@ export function createStoneThrowFx({
         for (let axis = 0; axis < 3; axis++) stone.turn[axis] += stone.spin[axis] * share * frame;
         if (stone.thrown || missile.age < missile.hold) continue;
         stone.thrown = true;
-        play('throw', missile.pos);
+        play('throw', missile.pos, stone.size);
       }
       stepChips(frame);
     },
@@ -315,9 +339,9 @@ export function createStoneThrowFx({
     shatter(missile, at) {
       if (!missile.stone || missile.stone.broken) return;
       missile.stone.broken = true;
-      throwChips(at, BREAK_CHIPS);
-      play('crack', at);
-      play('crumble', at);
+      throwChips(at, BREAK_CHIPS, missile.stone.size);
+      play('crack', at, missile.stone.size);
+      play('crumble', at, missile.stone.size);
     },
     /**
      * Draws every stone in flight or rising, and every chip. Answers how many it drew.
@@ -330,8 +354,8 @@ export function createStoneThrowFx({
       for (const missile of missiles) {
         if (missile.dead || !missile.stone || missile.stone.broken) continue;
         const at = stoneAt(missile);
-        const [pitch, yaw, roll] = missile.stone.turn;
-        renderer.drawMesh(mesh, trs(at[0], at[1], at[2], pitch, yaw, roll, STONE_SIZE_M, STONE_SIZE_M, STONE_SIZE_M), null, { noShadow: true });
+        const { size, turn } = missile.stone;
+        renderer.drawMesh(mesh, trs(at[0], at[1], at[2], turn[0], turn[1], turn[2], size, size, size), null, { noShadow: true });
         drawn++;
       }
       for (const chip of chips) {

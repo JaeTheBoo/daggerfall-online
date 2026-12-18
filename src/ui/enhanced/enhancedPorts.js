@@ -32,8 +32,10 @@ import { enchantmentName, enchantmentParams, enchantmentParamName, PARAM_NONE } 
 import { makerKeepsName } from '../../systems/enchanting.js';   // GILDED-MAKER: the rename's one law, both skins
 import {
   SPELL_MAKER_RECTS, SPELL_MAKER_TIPS, EFFECT_NAME_PANELS, TARGET_BUTTONS, ELEMENT_BUTTONS,
-  EDITOR_RECTS, SPINNER_UP, SPINNER_DOWN, spinnerPart,
+  EDITOR_RECTS, SPINNER_UP, SPINNER_DOWN, spinnerPart, stonesLabel,
 } from '../spell/spellMakerWindow.js';
+import { STONE_COUNT_FIELD } from '../../systems/spell/stoneEffect.js';
+import { t } from '../../systems/textManager.js';
 import { flagOfIndex, spinnerRange } from '../../systems/spell/spellMaker.js';   // HOLD-STEP: a typed value's range, said on its field
 import { SPELLBOOK_RECTS, spellPointCost, spellEffects } from '../spellbookWindow.js';   // SHOP-PLUS: the spell shop is the book in buy mode
 import { effectWords, spellFrame } from './enhancedSpellbook.js';        // ...and says a spell in the enhanced book's own words
@@ -306,6 +308,8 @@ function spellEditorView(w) {
     blocks: [
       { type: 'text', rows: ed.descriptionRows().map((r) => (typeof r === 'string' ? r : r?.text ?? '')) },
       ...EDITOR_ROWS.map(([title, fields]) => ({ type: 'group', title, cls: 'port-spins', blocks: fields.map(([f, l]) => spin(f, l)) })),
+      // Stone's Throw's own row, shown only for it: how many stones it throws
+      ...(ed.enabled(STONE_COUNT_FIELD) ? [{ type: 'group', title: stonesLabel(), cls: 'port-spins', blocks: [spin(STONE_COUNT_FIELD, t('spellmaker.stonesThrown', 'Thrown'))] }] : []),
       { type: 'stats', items: [['Spell point cost', String(ed.cost())]] },
     ],
     foot: [{ label: 'Done', primary: true, act: at(w, EDITOR_RECTS.exit) }],

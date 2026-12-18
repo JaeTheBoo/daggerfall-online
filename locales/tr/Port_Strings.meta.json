@@ -6509,6 +6509,21 @@
   "tr": "4955226a6215",
   "by": "claude-in-session"
  },
+ "spellbook.effect.stones": {
+  "en": "81867c038bc3",
+  "tr": "50f4f00ff612",
+  "by": "claude-in-session"
+ },
+ "spellmaker.stones": {
+  "en": "09c28ae8f83b",
+  "tr": "4db661c44fd7",
+  "by": "claude-in-session"
+ },
+ "spellmaker.stonesThrown": {
+  "en": "8c8420d2fa03",
+  "tr": "55a696df9149",
+  "by": "claude-in-session"
+ },
  "staff.pilot.bar.health": {
   "en": "b1462cbdd74f",
   "tr": "ba402f53ba5d",

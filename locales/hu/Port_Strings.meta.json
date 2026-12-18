@@ -15479,6 +15479,21 @@
   "tr": "c4819d57dfc8",
   "by": "claude-in-session"
  },
+ "spellbook.effect.stones": {
+  "en": "81867c038bc3",
+  "tr": "04dc9684d763",
+  "by": "claude-in-session"
+ },
+ "spellmaker.stones": {
+  "en": "09c28ae8f83b",
+  "tr": "b847fa67ec55",
+  "by": "claude-in-session"
+ },
+ "spellmaker.stonesThrown": {
+  "en": "8c8420d2fa03",
+  "tr": "45b40bd77d14",
+  "by": "claude-in-session"
+ },
  "staff.pilot.bar.health": {
   "en": "b1462cbdd74f",
   "tr": "8f3ad8d0a8db",

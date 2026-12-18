@@ -20,6 +20,7 @@ import { raceById, raceByKey } from './races.js'; // AUDIT 18: the racial saving
 import { getInt } from './settings/settings.js'; // ROAD-H H1c: Controls/Handedness, the screen weapon's FlipHorizontal (DaggerfallMissile.cs:546)
 import { CAPSULE_RADIUS } from '../player/motor.js'; // AUDIT 65 CV-2: the PLAYER's own CharacterController radius, imported rather than restated
 import { CAPSULE_HEIGHT } from '../player/motor.js'; // TRUNK-FOES: a struck body's standing height where it states none (struckPoints)
+import { isStoneThrowEffect } from './spell/stoneEffect.js'; // Stone's Throw lands as Damage Health
 
 // ---- DaggerfallMissile constants, verbatim ----
 export const MISSILE_SPEED = 25.0;
@@ -258,6 +259,18 @@ export function rollMagnitude(effect, casterLevel, rolls = Math.random) {
   return base + plus * Math.floor(casterLevel / per);
 }
 
+/**
+ * The magnitude rollMagnitude gives on average for a classic effect record at `casterLevel`.
+ * @param {{ magnitudeBaseLow: number, magnitudeBaseHigh: number, magnitudeLevelBase: number, magnitudeLevelHigh: number, magnitudePerLevel: number }} effect
+ * @param {number} casterLevel
+ * @returns {number}
+ */
+export function averageMagnitude(effect, casterLevel) {
+  const base = (effect.magnitudeBaseLow + effect.magnitudeBaseHigh) / 2;
+  const plus = (effect.magnitudeLevelBase + effect.magnitudeLevelHigh) / 2;
+  return base + plus * Math.floor(casterLevel / Math.max(1, effect.magnitudePerLevel));
+}
+
 /** The classic damage-health pair: (4,0) Damage Health and (1,0)
  *  Continuous Damage Health. EF1c: the parenthesis here read "(instant
  *  application - the rounds system pends the effect-library slice)".
@@ -267,23 +280,6 @@ export function rollMagnitude(effect, casterLevel, rolls = Math.random) {
  *  Stone's Throw deals its magnitude as Damage Health does, so it is one too. */
 export const isDamageHealthEffect = (e) =>
   (e.type === 4 && e.subType === 0) || (e.type === 1 && e.subType === 0) || isStoneThrowEffect(e);
-
-/** Stone's Throw's effect type, the port's own: no classic effect uses 47. Its sub type is 255, none. */
-export const STONE_THROW_TYPE = 47;
-
-/**
- * Whether `effect` is Stone's Throw, a Destruction effect whose cast throws a stone in place of its element's bolt.
- * @param {{ type?: number } | null | undefined} effect
- * @returns {boolean}
- */
-export const isStoneThrowEffect = (effect) => effect?.type === STONE_THROW_TYPE;
-
-/**
- * Whether a cast of `spell` throws a stone: one of its effects is Stone's Throw.
- * @param {{ effects?: ReadonlyArray<any> } | null | undefined} spell
- * @returns {boolean}
- */
-export const throwsStone = (spell) => Array.isArray(spell?.effects) && spell.effects.some(isStoneThrowEffect);
 
 /** U42: the FLIGHT PROBE's spell picker, and nothing else. It moved
  *  here when the U4 keyed spellbook - whose `knownSpells` fallback

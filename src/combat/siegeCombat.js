@@ -24,7 +24,7 @@ import { SIEGE_HIT } from '../net/siege/siegeRef.js';
 import { SIEGE_DMG_WIRE_MAX, PVP_ELEMENTS } from '../net/wire.js';
 import { duelSpellOf } from './duelCombat.js';
 import { applySpell } from '../systems/effects.js';
-import { STONE_THROW_TYPE } from '../systems/spellcast.js';
+import { STONE_THROW_TYPE } from '../systems/spell/stoneEffect.js';
 import { pvpSpellScale } from './pvpTriangle.js'; // PVP-TRIANGLE
 import { pvpCritHarm, pvpCastHold } from './pvpSpellCrit.js'; // PVP-SPELL-CRIT, PVP-CAST-SKILL
 

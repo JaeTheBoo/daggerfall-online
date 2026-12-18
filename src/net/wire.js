@@ -98,7 +98,7 @@ import { HUB_SHARD_ROOMS, isHubShard, HUB_FIND_Q_MAX, REGION_SHARD_ROOMS } from 
 //                    {t:'party', acct, p}               a party member's pose, to the party alone (SOC1)
 //                    {t:'quest', acct, name, quest:{questName, displayName, data}}   a party member's shared quest, to the party alone (QUEST1)
 //                    {t:'amap', acct, name, k, r:[key...]}   PARTY-MAP: a party member's revealed automap rows, to the party alone
-// A pose is {x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, cs, ar} in the room's frame -
+// A pose is {x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, cs, cz, ar} in the room's frame -
 // a world cell's in MapsFile world units (the streaming world's
 // map-pixel origin, PIXEL_UNITS a pixel), every other room's in the
 // scene's own - mv 1 when walking, 2 when running (the sender's own
@@ -112,7 +112,7 @@ import { HUB_SHARD_ROOMS, isHubShard, HUB_FIND_Q_MAX, REGION_SHARD_ROOMS } from 
 // while a spell is readied, cn the sender's cast count and cr the
 // cast's range type (spellcast.js TARGET_TYPES' index) - MAC7 #2 - and ce
 // its element (spellcast.js ELEMENTS, 0..4 - SPELLFX1: the missile a peer
-// draws for it, the Unity co-op's cast visual), cs 1 when the cast threw a stone (Stone's Throw), and ar the count of arrows
+// draws for it, the Unity co-op's cast visual), cs the stones the cast threw and cz their width in cm (Stone's Throw), and ar the count of arrows
 // the sender has loosed (SPELLFX1: the shaft a peer draws). A look is the paperdoll's recipe: race, gender,
 // face, and the equipped items projected onto the six fields the doll
 // art reads (AUDIT ONLINE A12: nothing else travels, so a look is small
@@ -321,6 +321,29 @@ export const POSE_STRIKES = Object.freeze(['Idle', 'StrikeDown', 'StrikeDownLeft
 export const POSE_CAST_RANGES = 5;
 /** SPELLFX1: a cast's element on the wire - the classic element index (fire, frost, poison, shock, magic), the pose's `ce`. */
 export const POSE_CAST_ELEMENTS = 5;
+/** The most stones a pose's cast threw (`cs`), and the widest, in centimetres (`cz`): Stone's Throw's own most
+ *  (systems/spell/stoneEffect.js STONE_COUNT_MAX, systems/spell/stoneThrow.js STONE_SIZE_MAX_M, each pinned by test). */
+export const POSE_STONES_MAX = 10;
+export const POSE_STONE_CM_MAX = 120;
+const CENTIMETRES_PER_METRE = 100;
+/**
+ * A cast's stones as a pose carries them: `cs` how many, `cz` each one's width in whole centimetres, both 0 for a cast
+ * that threw none.
+ * @param {{ count: number, size: number } | null | undefined} volley
+ * @returns {{ cs: number, cz: number }}
+ */
+export function stonePoseFields(volley) {
+  if (!volley || !(volley.count > 0)) return { cs: 0, cz: 0 };
+  const width = Math.round(volley.size * CENTIMETRES_PER_METRE);
+  return { cs: Math.min(POSE_STONES_MAX, Math.trunc(volley.count)), cz: Number.isFinite(width) ? Math.min(POSE_STONE_CM_MAX, Math.max(0, width)) : 0 };
+}
+/**
+ * The stones a peer's pose says its cast threw, as the cast engine draws them, or null for none. A width the pose does
+ * not name is null, for the engine's own.
+ * @param {{ cs?: number, cz?: number } | null | undefined} pose
+ * @returns {{ count: number, size: number | null } | null}
+ */
+export const stonesOfPose = (pose) => (pose?.cs > 0 ? { count: pose.cs, size: pose.cz > 0 ? pose.cz / CENTIMETRES_PER_METRE : null } : null);
 /** World units per map pixel in the frame the streaming world's poses
  *  travel in: MapsFile's (world/streamingWorld.js NATIVE_PIXEL). */
 export const PIXEL_UNITS = 32768;
@@ -2024,7 +2047,7 @@ export const ROSTER_BATCH_MS = 1000;
  *  every socket, twice over. A relay's queue that reaches it goes out at once. */
 export const WIRE2_BATCH_MAX = 2 * 256;
 /** SCALE5b: the fields validPose always writes, at the value it writes for a pose that never set them. */
-export const POSE_DEFAULTS = Object.freeze({ mv: 0, wd: 0, an: 0, as: 0, am: 0, sr: 0, cn: 0, cr: 0, ce: 4, cs: 0, ar: 0, fk: 0 });
+export const POSE_DEFAULTS = Object.freeze({ mv: 0, wd: 0, an: 0, as: 0, am: 0, sr: 0, cn: 0, cr: 0, ce: 4, cs: 0, cz: 0, ar: 0, fk: 0 });
 /** SCALE5b: a validated pose (validPose's own) as the second wire carries it - its defaults left out, its place and turn
  *  rounded. validPose(slimPose(p)) is p, but for the rounding.
  *  SLIM-FRAME (2026-10-11, the owner: "I notice some players look like they are walking off the ground"): THE PLACE IS
@@ -2087,7 +2110,7 @@ export const poseHandsOf = (usingRightHand, strikeHand) => ({ ...(usingRightHand
 /** A pose the room will relay, or null. */
 export function validPose(p) {
   if (!p || typeof p !== 'object') return null;
-  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, cs, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, st, ga, gb, gm, ts, pl, ab, fy, jp, tv, gh: ghost } = p;
+  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, cs, cz, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, st, ga, gb, gm, ts, pl, ab, fy, jp, tv, gh: ghost } = p;
   if (![x, y, z, yaw, pitch].every(finite)) return null;
   if (Math.abs(x) > POSE_BOUND || Math.abs(z) > POSE_BOUND || Math.abs(y) > POSE_Y_BOUND) return null;
   // ONCRASH1 (2026-09-15, Mac: "reports of player browser crashing when
@@ -2114,7 +2137,7 @@ export function validPose(p) {
     wd: wd === 2 ? 2 : wd ? 1 : 0, an: uint(an, 65535) ?? 0, as: uint(as, POSE_STRIKES.length - 1) ?? 0,
     am: am ? 1 : 0, sr: sr ? 1 : 0, cn: uint(cn, 65535) ?? 0, cr: uint(cr, POSE_CAST_RANGES - 1) ?? 0,
     ce: uint(ce, POSE_CAST_ELEMENTS - 1) ?? 4,   // SPELLFX1: the cast's element - a pose from before it reads Magic
-    cs: cs === 1 ? 1 : 0,   // the cast threw a stone (Stone's Throw): its peers draw it rising and thrown
+    cs: uint(cs, POSE_STONES_MAX) ?? 0, cz: uint(cz, POSE_STONE_CM_MAX) ?? 0,   // the stones the cast threw and their width (Stone's Throw): its peers draw them rising and thrown
     ar: uint(ar, 65535) ?? 0,   // SPELLFX1: arrows loosed - a peer draws a shaft for each new one
     fk: uint(fk, 5) ?? 0,   // PEER-FS1: the footstep-sound kind (systems/footsteps.js FOOTSTEP_KIND), 0-5
     // RIDE (2026-09-23, Mac: "need to ensure other people see others riding on horses"): THE MOUNT. `rd` is the

@@ -20,7 +20,8 @@ import {
   MUST_CHOOSE_NAME_ID,
   MAX_SPELL_NAME,
 } from './spellMaker.js';
-import { madeByMaker, madeEffectKey, MADE_SETTINGS } from './madeSpell.js';
+import { madeByMaker, madeEffectKey, madeStonesOk, MADE_SETTINGS } from './madeSpell.js';
+import { STONE_COUNT_FIELD } from './stoneEffect.js';
 import { spellOfferPrice, makerPrice, onlineOf } from './spellPrices.js';
 import { totalGoldAmount } from '../court.js';
 import { resurrectionSpell } from '../resurrect.js';
@@ -134,25 +135,35 @@ export function nextMadeIndex(entity) {
   return low - 1;
 }
 
-/** A spell's effects as the spellMake act carries them: each real one's 13 numbers (gsWire.js SPELL_EFFECT_KEYS). @param {any} spell */
+/** Where a row's stones stand: past its type, its subtype and its settings. */
+const STONES_AT = 2 + MADE_SETTINGS.length;
+
+/** A spell's effects as the spellMake act carries them: each real one's 13 numbers (gsWire.js SPELL_EFFECT_KEYS), and a
+ *  Stone's Throw's stones as a 14th. @param {any} spell */
 export const madeRows = (spell) =>
   spell.effects
     .filter((/** @type {any} */ e) => e && e.type >= 0)
-    .map((/** @type {any} */ e) => [e.type, e.subType, ...MADE_SETTINGS.map((k) => e[k])]);
+    .map((/** @type {any} */ e) => [e.type, e.subType, ...MADE_SETTINGS.map((k) => e[k]), ...(e[STONE_COUNT_FIELD] == null ? [] : [e[STONE_COUNT_FIELD]])]);
 
-/** The maker's slots from the act's rows (each the 13 numbers in gsWire.js SPELL_EFFECT_KEYS). @param {number[][]} rows */
+/** The maker's slots from the act's rows (each the 13 numbers in gsWire.js SPELL_EFFECT_KEYS, and its stones). @param {number[][]} rows */
 const slotsOf = (rows) =>
-  rows.map((row) => ({ type: row[0], subType: row[1], settings: Object.fromEntries(MADE_SETTINGS.map((k, j) => [k, row[j + 2]])) }));
+  rows.map((row) => {
+    const settings = Object.fromEntries(MADE_SETTINGS.map((k, j) => [k, row[j + 2]]));
+    if (row.length > STONES_AT) settings[STONE_COUNT_FIELD] = row[STONES_AT];
+    return { type: row[0], subType: row[1], settings };
+  });
 
 /** Each number a whole one in its spinner's range, from its least (1, where every spinner starts) to its most, as the
- *  act sent it: one outside is refused, never moved. @param {any[]} slots */
+ *  act sent it, and stones only on a Stone's Throw: one outside is refused, never moved. @param {any[]} slots */
 const withinSpinners = (slots) =>
-  slots.every((s) =>
-    MADE_SETTINGS.every((k) => {
-      const n = s.settings[k];
-      const [least, most] = spinnerRange(k, madeEffectKey(s));
-      return Number.isSafeInteger(n) && n >= least && n <= most;
-    }),
+  slots.every(
+    (s) =>
+      madeStonesOk({ type: s.type, ...s.settings }) &&
+      MADE_SETTINGS.every((k) => {
+        const n = s.settings[k];
+        const [least, most] = spinnerRange(k, madeEffectKey(s));
+        return Number.isSafeInteger(n) && n >= least && n <= most;
+      }),
   );
 
 /** The record act `a` makes for `entity`: the maker's own, at the book's next made index. @param {any} entity @param {any} a */

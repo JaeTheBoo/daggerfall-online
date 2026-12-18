@@ -35,7 +35,7 @@ import { armorValuesOf } from '../systems/equip.js'; // AUDIT C&C H5: the stand-
 import { clawMetalDamage, CLAW_METAL_MAX } from './clawMetal.js'; // AUDIT CLAWS A1: the beast's claws' metal rides the sheet
 import { weaponPvpClimbPct, weaponGearRoll } from '../systems/weaponMastery.js'; // PVP-SCALE: the weapon's climb, and GEAR-ROLL its gear's roll, on a blow at a player
 import { blowRoom } from '../systems/powerCeiling.js';
-import { STONE_THROW_TYPE } from '../systems/spellcast.js';
+import { STONE_THROW_TYPE } from '../systems/spell/stoneEffect.js';
 import { breakNormalPowerConcealment } from '../systems/concealment.js';
 import { pvpGearBlowPct, pvpGearBlowFlat, pvpGearLanded } from './pvpGearPowers.js'; // PVP-GEAR: the striker's lines and powers on a blow at a player   // RPT1026-FIGHTS (STRIKE-UNVEILS): the striker's own concealment, on its blow that lands
 import {

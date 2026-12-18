@@ -51,7 +51,8 @@ export const STAT_SUBGROUPS = Object.freeze([
 
 const D = 'duration',
   C = 'chance',
-  M = 'magnitude';
+  M = 'magnitude',
+  S = 'stones'; // Stone's Throw's own: how many stones it throws
 // [type, subType, group, subgroup, supports]
 const ROWS = [
   [0, 255, 'Paralyze', '', [D, C]],
@@ -125,7 +126,7 @@ const ROWS = [
   [46, 255, 'Shared Cartography', '', [D]],
   // The port's own (no classic key uses 47): a stone torn from the ground and thrown at the crosshair, dealing its
   // magnitude as Damage Health does (systems/spell/stoneThrow.js).
-  [47, 255, "Stone's Throw", '', [M]],
+  [47, 255, "Stone's Throw", '', [M, S]],
   [30, 255, 'Water Breathing', '', [D]],
   [31, 255, 'Water Walking', '', [D]],
   [33, 0, 'Pacify', 'Animal', [C]],
@@ -374,7 +375,7 @@ const PAREN_DISPLAY_NAME = new Set([
 const ENGLISH_NAMES = new Map();
 
 /** Every effect the Spell Maker offers: { key, type, subType, group,
- *  subgroup, name, duration, chance, magnitude, ported }. `group`,
+ *  subgroup, name, duration, chance, magnitude, stones, ported }. `group`,
  *  `subgroup` and `name` are GroupName, SubGroupName and DisplayName,
  *  read in the player's language each time they are read. */
 export const SPELL_MAKER_EFFECTS = Object.freeze(
@@ -407,6 +408,7 @@ export const SPELL_MAKER_EFFECTS = Object.freeze(
           duration: supports.includes(D),
           chance: supports.includes(C),
           magnitude: supports.includes(M),
+          stones: supports.includes(S),
           ported: PORTED_KEYS.has(key),
           // AllowedCraftingStations != None. A false row is in the REGISTRY
           // (so the spellbook can name the effect) and out of the maker's

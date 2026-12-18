@@ -30,7 +30,8 @@
 // counter did - a stale sentence propagates, because the next reader
 // finds it twice and believes it.
 
-import { savingThrow, rollMagnitude, EFFECT_FLAGS, careerTolerance, isDamageHealthEffect, isStoneThrowEffect } from './spellcast.js';   // BAL9: the damage-health pair a pierce reads
+import { savingThrow, rollMagnitude, EFFECT_FLAGS, careerTolerance, isDamageHealthEffect } from './spellcast.js';   // BAL9: the damage-health pair a pierce reads
+import { isStoneThrowEffect } from './spell/stoneEffect.js';
 import { mentorDamageTakenMult } from './mentorMode.js';   // SOFTCAP2: a leaf
 import { spellPowerMult, spellPierce, schoolMult } from './spell/spellPower.js';   // BAL9: my damage spell's power and pierce (a leaf); SCHOOLS2: every school past 100
 import { shieldRuleOf, shieldRuleFor, validShieldRule, strongerShieldRule } from './spell/shieldRule.js';

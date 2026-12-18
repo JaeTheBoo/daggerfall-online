@@ -40,6 +40,7 @@ import {
 import { bookAct, bookActWaits, bookWaitText } from '../../systems/spell/bookActs.js';   // a new name, a new icon and the no-icon mark are realm acts
 import { effectByKey, classicEffectSettings } from '../../systems/spell/spellEffects.js';   // the classic book's own source (spellbookWindow.js:"computed from the"); SB-FX: and the settings its effect popup reads
 import { t } from '../../systems/textManager.js';   // SB-FX: an effect's numbers in the player's language
+import { stoneCountOf } from '../../systems/spell/stoneEffect.js';
 import { shownSpellName } from '../../systems/loot/loot.js';   // L10N3e: a stock spell's name in the player's language
 import { spellQuickslot, setSpellQuickslot, clearSpellQuickslot } from '../../systems/quickslots.js';   // HOTSLOT: the book is where a spell is slotted
 import { TARGET_DESCRIPTIONS, ELEMENT_DESCRIPTIONS, SPELL_ICON_COUNT } from '../spell/spellIcons.js';
@@ -142,6 +143,7 @@ export function effectWords(effect) {
     parts.push(t('spellbook.effect.magnitude', 'Magnitude: {baseMin} - {baseMax} + {plusMin} - {plusMax} per {per} level(s)',
       { baseMin: s.magnitudeBaseMin, baseMax: s.magnitudeBaseMax, plusMin: s.magnitudePlusMin, plusMax: s.magnitudePlusMax, per: s.magnitudePerLevel }));
   }
+  if (template.stones) parts.push(t('spellbook.effect.stones', 'Stones: {n, number}', { n: stoneCountOf(effect) }));
   return { group: template.group, subgroup: template.subgroup ?? '', parts };
 }
 

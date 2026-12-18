@@ -10,7 +10,8 @@ import { TECHNIQUES, techniqueMult } from '../../src/combat/technique/techniqueR
 import { scaleBlowDamage } from '../../src/combat/technique/techniqueBlow.js';
 import { bowFastDamage } from '../../src/combat/bowBloom.js';
 import { ARROW_FLIGHT_SPEED } from '../../src/systems/spellcast.js';
-import { REACHED_WIDTH_M } from '../../game-server/src/spells.js';
+import { REACHED_WIDTH_M, THROW_WINDOW_MS } from '../../game-server/src/spells.js';
+import { STONE_COUNT_FIELD } from '../../src/systems/spell/stoneEffect.js';
 import { fx } from './spellRoom.mjs';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
@@ -389,6 +390,29 @@ test('led foes: a missile its page flew strikes the held foes it says it reached
   for (const bad of [[], [1, 1], [-1], [1.5], Array.from({ length: GS_CAST_ON_MAX + 1 }, (_, k) => k), 'x', [GS_LOOT_NUMBER_MAX + 1]]) assert.equal(readGsCast({ ...frame, on: bad }), null, JSON.stringify(bad));
   assert.deepEqual(readGsCast({ ...frame, on: [GS_LOOT_NUMBER_MAX] }).on, [GS_LOOT_NUMBER_MAX], 'the last number a room gives a foe');
   assert.deepEqual([readGsCast({ ...frame, on: [1], o: 1 }), readGsCast({ ...frame, on: [1], a: 'relay0001' })], [null, null]);
+});
+
+test("led foes: a Stone's Throw its page flew is paid as it leaves, and each stone strikes the held foe it names, by the server's roll, no more often than it threw", { skip }, async () => {
+  const foes = await room();
+  const stones = { name: 'Stones', element: 4, rangeType: 2, custom: true, effects: [fx(47, 255, { durationBase: 0, [STONE_COUNT_FIELD]: 3 })] };
+  const seat = caster(HERE, [stones]);
+  seat.level = 7;
+  seat.account = 'acct-mage';
+  const near = await foes.askStand(seat, ask(1, [HERE[0] + 20, HERE[1], HERE[2]]), 1000).stood;
+  const away = await foes.askStand(seat, ask(2, [HERE[0] + 240, HERE[1], HERE[2]]), 1000).stood;
+  for (const f of [near, away]) f.entity.health = f.entity.maxHealth = 5000;
+  foes.rolls = () => 0.99;
+  const cast = (n, at) => foes.spells.cast(seat, readGsCast({ t: 'cast', n, k: 0, h: spellKey(stones), d: [0, 0, 1] }), at);
+  const stone = (n, f, at) => foes.spells.stone(seat, { n, i: f.i }, at);
+  assert.deepEqual(cast(1, 3000), { flew: false }, 'its page flies it');
+  assert.equal(near.entity.health, 5000, 'nothing is struck as it leaves');
+  assert.deepEqual(stone(1, away, 3500), { landed: 0 }, "a foe past a missile's whole flight");
+  for (let k = 0; k < 3; k++) assert.deepEqual(stone(1, near, 3600 + k * 150), { landed: 1 }, `stone ${k + 1}`);
+  assert.ok(near.entity.health < 5000);
+  assert.deepEqual(stone(1, near, 4200), { landed: 0 }, 'three stones, three strikes');
+  assert.deepEqual(stone(9, near, 4200), { landed: 0 }, 'a throw it never made');
+  assert.deepEqual(cast(2, 6000), { flew: false });
+  assert.deepEqual(stone(2, near, 6000 + THROW_WINDOW_MS + 1), { landed: 0 }, 'a stone told too late');
 });
 
 /** A cell whose held foes' swings are under the clock, a seat in it, and one held foe at `dx` metres from the seat. */

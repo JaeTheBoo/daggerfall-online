@@ -14,6 +14,7 @@ import { clearServedLingering, setServedLingering } from '../systems/servedSpell
 import { ledHeld } from '../systems/ledDoor.js';
 import { silenceBlocksCast, silencedText } from '../systems/mysticism.js';
 import { allyCastable } from '../systems/allyCast.js';
+import { throwsStone } from '../systems/spell/stoneEffect.js';
 import { spellKey, carriedPart, usedPart, readGsGain, readGsSpell, readGsFx, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX, GS_CAST_ON_MAX } from '../net/gsWire.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { targetAimPoint } from '../characters/enemy/enemyTargets.js';
@@ -103,6 +104,9 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
   const counts = () => served() || ledRoom();
   // A release made only of gifts is told in a cell and a building at any range: the mates it reaches name it (`gift`).
   const given = (/** @type {any} */ spell) => ledRoom() && allyCastable(spell);
+  // A Stone's Throw is told in a cell and a building as it leaves, and paid there once: each of its stones then names
+  // the held foe it reached (`stone`), so a volley is not paid again for each stone.
+  const thrown = (/** @type {any} */ spell) => ledRoom() && throwsStone(spell);
   /** The held foes each release's missile reached, by its token, until the frame that names them all goes. @type {WeakMap<object, number[]>} */
   const reached = new WeakMap();
   /** The piece each item's release came from, by its token: its missile names the piece where it reached held foes. @type {WeakMap<object, any>} */
@@ -133,7 +137,7 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
     cast(spell, eye, dir, free, elsewhere = false, token = null, item = null) {
       // an item's release keeps its piece: a missile the page flies names it when it reaches a held foe
       if (token && free && item) items.set(token, item);
-      if (!spell || !eye || !dir || !(served() || counted(spell) || (ledRoom() && near(spell)) || given(spell))) return false;
+      if (!spell || !eye || !dir || !(served() || counted(spell) || (ledRoom() && near(spell)) || given(spell) || thrown(spell))) return false;
       const at = inRoom(eye);
       if (!at) return false;
       const it = free ? usedPart(entity.items, item, spell) : null;
@@ -159,6 +163,8 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
     land(spell, foe, token = null) {
       const far = spell?.rangeType === 2 || spell?.rangeType === 4;
       if (!ledRoom() || !far || !ledHeld(foe) || !Number.isInteger(foe._gs) || (!usedOf(token, spell) && bookPlace(entity.spells, spell) < 0)) return false;
+      // a stone of a Stone's Throw told as it left names the foe it reached, and the server lands it there
+      if (token?.served != null && throwsStone(spell)) return send({ t: 'stone', n: token.served, i: foe._gs });
       // a missile of gifts was told as it left, for the mates it reaches: it is not told again, and lands on no foe
       if (token?.served != null) return true;
       if (!token) return landed(spell, null, [foe._gs]);
