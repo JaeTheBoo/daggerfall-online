@@ -144,13 +144,13 @@ export function applyProgressionScaling(entity, scaling) {
   // what this layer stood on the two numbers the foe's marks also stand on, so its strength leaves it out
   notePlayerScale(entity, { health: scaling.heroHealth > 1 ? scaling.heroHealth : 1, blows: scaling.damageMult });
   entity.challengeLevel = (entity.level ?? 1) + scaling.challengeLevels;
-  if (scaling.heroAccuracy > 0) entity.heroAccuracy = scaling.heroAccuracy; // its blows at the player (combat/heroAccuracy.js)
+  if (scaling.heroMissCut > 0) entity.heroMissCut = scaling.heroMissCut; // its blows at the player (combat/heroAccuracy.js)
   entity.progression = {
     share: scaling.share,
     veteran: scaling.veteran,
     place: scaling.place ?? 0,
     edge: scaling.edge,
-    hero: { damage: scaling.heroDamage ?? 1, health: scaling.heroHealth ?? 1, accuracy: scaling.heroAccuracy ?? 0 },
+    hero: { damage: scaling.heroDamage ?? 1, health: scaling.heroHealth ?? 1, missCut: scaling.heroMissCut ?? 0 },
   }; // for a HUD or a debugger; nothing reads it as law (BAL3: the place's veteran beside the player's; BAL11: the hero's threat)
   return entity;
 }

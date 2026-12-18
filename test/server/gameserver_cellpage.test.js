@@ -1109,8 +1109,8 @@ test('cell, both ends: a foe of the wilds is as tough on the server as its page 
   const hero = await stand(BEAST, [me[0], me[1], me[2] - 0.8]);
   const threat = heroThreat(25, 40);
   assert.ok(threat.health > 1 && threat.damage > 1);
-  assert.deepEqual(hero.theirs.entity.progression.hero, { damage: threat.damage, health: threat.health, accuracy: threat.accuracy });
-  assert.equal(hero.theirs.entity.answersHero, true, 'a foe of the wilds is rolled at each struck seat\'s own accuracy');
+  assert.deepEqual(hero.theirs.entity.progression.hero, { damage: threat.damage, health: threat.health, missCut: threat.missCut });
+  assert.equal(hero.theirs.entity.answersHero, true, 'a foe of the wilds is rolled at each struck seat\'s own miss cut');
   assert.equal(J.lines.some((l) => /closed:|threw/.test(l)), false, J.lines.join('\n'));
   seatLeave(J.rooms, J.server.seat, J.clock.now, () => {});
 });

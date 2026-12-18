@@ -83,20 +83,20 @@ function putBack(entity, key, value) {
  * `roll()`, a foe's blow at `seat`, with the foe's own scale held out. The struck client scales the blow by its copy
  * of the foe (gsFoesHost.js servedRoll), which wears the foe's marks and holds its own player's scales of it, so the
  * scale is applied there, once. Whether the blow lands is the server's, so the roll reads the struck seat's own hero
- * accuracy where the foe answers it (seatChallenge.js answersSeatHero), not the accuracy of the seat it was built for.
+ * miss cut where the foe answers it (seatChallenge.js answersSeatHero), not the cut of the seat it was built for.
  * Answers the roll.
  * @param {any} entity @param {any} seat @param {() => number} roll
  */
 export function rollAtSeat(entity, seat, roll) {
-  const [scale, accuracy] = [entity.damageScale, entity.heroAccuracy];
-  const seatAccuracy = entity.answersHero ? seatThreatOf(seat).accuracy : 0;
-  if ((scale === undefined || scale === 1) && (accuracy ?? 0) === seatAccuracy) return roll();
+  const [scale, missCut] = [entity.damageScale, entity.heroMissCut];
+  const seatMissCut = entity.answersHero ? seatThreatOf(seat).missCut : 0;
+  if ((scale === undefined || scale === 1) && (missCut ?? 0) === seatMissCut) return roll();
   entity.damageScale = 1;
-  entity.heroAccuracy = seatAccuracy;
+  entity.heroMissCut = seatMissCut;
   try {
     return roll();
   } finally {
     putBack(entity, 'damageScale', scale);
-    putBack(entity, 'heroAccuracy', accuracy);
+    putBack(entity, 'heroMissCut', missCut);
   }
 }

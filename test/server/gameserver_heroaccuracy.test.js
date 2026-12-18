@@ -1,5 +1,5 @@
 // @ts-check
-// A served foe's blow at a seat is rolled at that seat's own hero accuracy, not the accuracy of the seat its room was
+// A served foe's blow at a seat is rolled at that seat's own hero miss cut, not the cut of the seat its room was
 // built for (game-server/src/seatRolls.js rollAtSeat, seatChallenge.js answersSeatHero and seatThreatOf).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,8 +9,8 @@ import { heroThreat } from '../../src/systems/heroThreat.js';
 
 /** A seat whose record is still being read: its own level and Renown stand in. */
 const seatAt = (/** @type {number} */ level, renown = null) => ({ level, renown });
-/** The accuracy a level-12 seat's build gives a foe. */
-const BUILDER_ACCURACY = heroThreat(12, null).accuracy;
+/** The miss cut a level-12 seat's build gives a foe. */
+const BUILDER_MISS_CUT = heroThreat(12, null).missCut;
 
 test('served foe: each seat\'s page copy reads its own hero where the server\'s build reads a seat\'s, never an ally\'s or a named level\'s', () => {
   assert.equal(answersSeatHero({}, false), true, 'a room\'s layout foe');
@@ -31,18 +31,18 @@ test('served foe: a seat\'s threat is its own level and Renown, the mentored lev
   assert.deepEqual(seatThreatOf(mentored), heroThreat(12, null));
 });
 
-test('served foe: the blow is rolled at the struck seat\'s accuracy with the scale held out, and both are put back', () => {
-  const foe = { damageScale: 1.5, heroAccuracy: BUILDER_ACCURACY, answersHero: true };
+test('served foe: the blow is rolled at the struck seat\'s miss cut with the scale held out, and both are put back', () => {
+  const foe = { damageScale: 1.5, heroMissCut: BUILDER_MISS_CUT, answersHero: true };
   /** @type {any[]} */
   const seen = [];
   const roll = () => {
-    seen.push([foe.damageScale, foe.heroAccuracy]);
+    seen.push([foe.damageScale, foe.heroMissCut]);
     return 7;
   };
   assert.equal(rollAtSeat(foe, seatAt(30), roll), 7);
   assert.equal(rollAtSeat(foe, seatAt(5), roll), 7);
-  assert.deepEqual(seen, [[1, heroThreat(30, null).accuracy], [1, 0]], 'a level-30 seat at +40, a level-5 seat at none');
-  assert.deepEqual([foe.damageScale, foe.heroAccuracy], [1.5, BUILDER_ACCURACY]);
+  assert.deepEqual(seen, [[1, heroThreat(30, null).missCut], [1, 0]], 'a level-30 seat at a 30% cut, a level-5 seat at none');
+  assert.deepEqual([foe.damageScale, foe.heroMissCut], [1.5, BUILDER_MISS_CUT]);
 });
 
 test('served foe: a foe that answers no hero strikes every seat at none, and a roll that throws puts the foe back', () => {
@@ -50,7 +50,7 @@ test('served foe: a foe that answers no hero strikes every seat at none, and a r
   /** @type {any[]} */
   const seen = [];
   rollAtSeat(ally, seatAt(30), () => {
-    seen.push(/** @type {any} */ (ally).heroAccuracy);
+    seen.push(/** @type {any} */ (ally).heroMissCut);
     return 0;
   });
   assert.deepEqual(seen, [0]);
@@ -60,11 +60,11 @@ test('served foe: a foe that answers no hero strikes every seat at none, and a r
   rollAtSeat(plain, seatAt(30), () => 0);
   assert.deepEqual(plain, {}, 'an unscaled foe that answers no hero is never touched');
 
-  const foe = { damageScale: 3, heroAccuracy: BUILDER_ACCURACY, answersHero: true };
+  const foe = { damageScale: 3, heroMissCut: BUILDER_MISS_CUT, answersHero: true };
   assert.throws(() =>
     rollAtSeat(foe, seatAt(30), () => {
       throw new Error('the roll failed');
     }),
   );
-  assert.deepEqual(foe, { damageScale: 3, heroAccuracy: BUILDER_ACCURACY, answersHero: true });
+  assert.deepEqual(foe, { damageScale: 3, heroMissCut: BUILDER_MISS_CUT, answersHero: true });
 });

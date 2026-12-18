@@ -45,8 +45,8 @@ formulas. The vendored record is `vendor/pcaao/`.
      (the owner, `Combat.md`).
   9. Past 100 an attribute counts on its curve, so the shield's and natural resistance's discarded clamps hold
      (`04-Characters/Attributes.md`).
-- Not the mod's either: a foe built against a player past level 10 adds the hero's accuracy to its hit chance at that
-  player (`Balance-Arc.md`).
+- Not the mod's either: a foe built against a player past level 10 misses that player less often, after the clamp
+  (the hero's accuracy, `Balance-Arc.md`).
 - Kept bug for bug: Unity's round-half-to-even and float32 arithmetic (`unityRound`, `Math.fround`); the other
   discarded clamps; C# integer truncation; the unreachable archery arm; a class enemy's bare fists deal nothing.
 - Not carried: the Vanilla Combat Event Handler mirror (no consumer) and a debug log line.

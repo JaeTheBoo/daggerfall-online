@@ -65,8 +65,8 @@
   {
     "name": "GSMARKS-the-scale-never-held",
     "file": "game-server/src/seatRolls.js",
-    "old": "  entity.damageScale = 1;\n  entity.heroAccuracy = seatAccuracy;\n  try {",
-    "new": "  entity.heroAccuracy = seatAccuracy;\n  try {",
+    "old": "  entity.damageScale = 1;\n  entity.heroMissCut = seatMissCut;\n  try {",
+    "new": "  entity.heroMissCut = seatMissCut;\n  try {",
     "tests": [
       "test/server/gameserver_marks.test.js"
     ]
@@ -255,7 +255,7 @@
   {
     "name": "HERO-ACCURACY-the-builder-seat-rolls",
     "file": "game-server/src/seatRolls.js",
-    "old": "  entity.heroAccuracy = seatAccuracy;\n  try {",
+    "old": "  entity.heroMissCut = seatMissCut;\n  try {",
     "new": "  try {",
     "tests": [
       "test/server/gameserver_heroaccuracy.test.js"
@@ -264,7 +264,7 @@
   {
     "name": "HERO-ACCURACY-never-put-back",
     "file": "game-server/src/seatRolls.js",
-    "old": "    putBack(entity, 'heroAccuracy', accuracy);\n",
+    "old": "    putBack(entity, 'heroMissCut', missCut);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_heroaccuracy.test.js"

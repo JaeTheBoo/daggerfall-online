@@ -424,8 +424,8 @@ export const wildernessThreat = (night) => (night ? PLACE_THREAT.wilderness.nigh
  *  (placeVeteran, 0..1 - BAL3). The veteran layer is the place's, or the player's veteran in this kind of place
  *  (dShare), whichever is more; the overcap is the player's climb, in this kind of place. `hero` (BAL11,
  *  systems/heroThreat.js heroThreatOf - the host hands it in, as it hands the place) multiplies onto both: its own
- *  `damage` and `health`, whatever the foe's share - every kind answers the hero - and hands its `accuracy` on
- *  whole as `heroAccuracy`. null = none. */
+ *  `damage` and `health`, whatever the foe's share - every kind answers the hero - and hands its `missCut` on
+ *  whole as `heroMissCut`. null = none. */
 export function progressionScaling(standing, dShare, fShare, place = 0, hero = null) {
   const share = clamp01(dShare) * clamp01(fShare);
   const v = clamp01(standing?.veteran ?? 0);
@@ -435,8 +435,8 @@ export function progressionScaling(standing, dShare, fShare, place = 0, hero = n
   const over = share * o;
   const hd = hero?.damage > 1 ? hero.damage : 1,
     hh = hero?.health > 1 ? hero.health : 1; // BAL11: never under 1
-  const heroAccuracy = hero?.accuracy > 0 ? hero.accuracy : 0;
-  if (!(vet > 0 || over > 0 || hd > 1 || hh > 1 || heroAccuracy > 0)) return null;
+  const heroMissCut = hero?.missCut > 0 ? hero.missCut : 0;
+  if (!(vet > 0 || over > 0 || hd > 1 || hh > 1 || heroMissCut > 0)) return null;
   const { veteran: V, overcap: O } = ENEMY_SCALING;
   const skillGain = V.skill * vet + O.skill * over;
   return {
@@ -449,7 +449,7 @@ export function progressionScaling(standing, dShare, fShare, place = 0, hero = n
     damageMult: (1 + V.damage * vet + O.damage * over) * hd,
     heroHealth: hh,
     heroDamage: hd,
-    heroAccuracy,
+    heroMissCut,
     challengeLevels: Math.round(skillGain * CHALLENGE_LEVELS_PER_SKILL),
   };
 }

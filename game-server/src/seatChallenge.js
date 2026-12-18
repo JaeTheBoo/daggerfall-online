@@ -82,7 +82,7 @@ export function seatScaleOf(seat) {
  * Whether each seat's page copy of a served foe reads that page's own hero threat, as the server's build reads its
  * seat's (buildScaling, wilds.js wildsScalingOf): a room's layout foe and a rest's encounter, unless its record names
  * its level, and a led foe its asker's dungeon or wilds terms scale. Never an ally. A room is built for one seat, so a
- * blow at another seat is rolled at that seat's own accuracy where this holds (seatRolls.js rollAtSeat).
+ * blow at another seat is rolled at that seat's own miss cut where this holds (seatRolls.js rollAtSeat).
  * @param {any} record the foe's record (foes.js _build) @param {boolean} led whether its page leads it
  */
 export function answersSeatHero(record, led) {
