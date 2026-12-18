@@ -2145,6 +2145,7 @@ combat.fistsForbidden,"Tu clase prohíbe el Cuerpo a cuerpo. No puedes luchar co
 combat.leadLeftHand,"Atacas primero con la mano izquierda."
 combat.leadRightHand,"Atacas primero con la mano derecha."
 combat.noPellets,"No tienes perdigones."
+combat.quickCut,"Corte rápido"
 court.held.accused,"Se te acusa. ¿Cómo te declaras?"
 court.held.convince,"¿Cómo convencerás al tribunal?"
 court.held.free,"El tribunal te declara inocente. Puedes irte."

@@ -2145,6 +2145,7 @@ combat.fistsForbidden,"Класът ви забранява Ръкопашен �
 combat.leadLeftHand,"Водиш с лявата ръка."
 combat.leadRightHand,"Водиш с дясната ръка."
 combat.noPellets,"Нямате сачми."
+combat.quickCut,"Бърз разрез"
 court.held.accused,"Обвиняват ви. Как пледирате?"
 court.held.convince,"Как ще убедите съда?"
 court.held.free,"Съдът ви признава за невинен. Можете да си вървите."

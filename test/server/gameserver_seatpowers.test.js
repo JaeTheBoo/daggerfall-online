@@ -73,6 +73,20 @@ test('seat powers: Open Hand\'s second blow lands for half on a fist the server 
   assert.deepEqual(followUps(armed), []);
 });
 
+test('seat powers: a short blade\'s blow the server rolled lands its follow-up hits, a Dagger\'s two and a Wakizashi\'s one, each told by its word', { skip }, async (t) => {
+  const { foes, used: [f] } = await room([[1.5, 0, 0]]);
+  rolls(t, 20);
+  const dagger = wearer(createWeapon(113, 3, () => 0.5));
+  foes.hit(dagger, readGsHit({ t: 'hit', i: 0, kind: 'melee', q: 1 }), 1000);
+  assert.equal(f.entity.health, 474, 'the blow and two hits of 15%');
+  assert.deepEqual(followUps(dagger), [{ t: 'fu', i: 0, d: 3, w: 'Quick Cut' }, { t: 'fu', i: 0, d: 3, w: 'Quick Cut' }]);
+  const wakizashi = wearer(createWeapon(117, 3, () => 0.5));
+  foes.hit(wakizashi, readGsHit({ t: 'hit', i: 0, kind: 'melee', q: 2 }), 1000);
+  assert.equal(f.entity.health, 449, 'the blow and one hit of 25%');
+  assert.deepEqual(followUps(wakizashi), [{ t: 'fu', i: 0, d: 5, w: 'Quick Cut' }]);
+  assert.equal(playerDoor(), null, 'and the door is put back');
+});
+
 test('seat powers: a follow-up reaches no foe behind a wall, no ally of another seat and no foe at peace', { skip }, async (t) => {
   const { foes, used: [f, g, h, k] } = await room([[1.5, 0, 0], [3.5, 0, 0], [0, 0, 2], [1.5, 0, -2]]);
   rolls(t, 20);

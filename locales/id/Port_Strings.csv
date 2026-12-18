@@ -2145,6 +2145,7 @@ combat.fistsForbidden,"Kelasmu melarang Pertarungan Tangan Kosong. Kamu tidak bi
 combat.leadLeftHand,"Memimpin dengan tangan kiri."
 combat.leadRightHand,"Memimpin dengan tangan kanan."
 combat.noPellets,"Kamu tidak punya peluru."
+combat.quickCut,"Sayatan Cepat"
 court.held.accused,"Kamu didakwa. Bagaimana pengakuanmu?"
 court.held.convince,"Bagaimana kamu akan meyakinkan pengadilan?"
 court.held.free,"Pengadilan menyatakan kamu tidak bersalah. Kamu bebas pergi."

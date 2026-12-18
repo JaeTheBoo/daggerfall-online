@@ -2145,6 +2145,7 @@ combat.fistsForbidden,"Votre classe interdit le Corps à corps. Vous ne pouvez p
 combat.leadLeftHand,"Vous attaquez d’abord de la main gauche."
 combat.leadRightHand,"Vous attaquez d’abord de la main droite."
 combat.noPellets,"Vous n’avez pas de plombs."
+combat.quickCut,"Entaille rapide"
 court.held.accused,"On vous accuse. Comment plaidez-vous ?"
 court.held.convince,"Comment allez-vous convaincre la cour ?"
 court.held.free,"La cour vous déclare non coupable. Vous êtes libre de partir."
