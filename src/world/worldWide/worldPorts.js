@@ -46,9 +46,9 @@ import { capitalOnPixel } from '../tamrielCapitals.js'; // NIBEN-SEA: a capital'
 export const CANAL_PORT_REACH_PX = 1200;
 /** RUMARE-WATER: how many of its nearest ports a harbour up a canal asks a lane of - past the lanes' own two
  *  (systems/naval/seaLanes.js LANE_NEIGHBOURS): its nearest as the crow flies may lie across the land (the Imperial
- *  City's, on the Waterfront: Anvil, past the Colovian Highlands, sailed round the south), and a lane the water does
- *  not join has no way and sails nothing. */
-export const CANAL_PORT_NEIGHBOURS = 4;
+ *  City's, on the Waterfront: Rihad, Windhelm and Ebonheart, all nearer than Torval), and a lane the water
+ *  does not join has no way and sails nothing. */
+export const CANAL_PORT_NEIGHBOURS = 5;
 /** The compass's eight ways, east first, turning north (map y runs south). */
 export const COMPASS_WAYS = Object.freeze([
   'east',

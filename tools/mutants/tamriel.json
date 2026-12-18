@@ -67,8 +67,8 @@
   {
     "name": "TAMRIEL1-a-city-moved-across-its-border",
     "file": "src/world/tamriel/tamrielGeography.js",
-    "old": "    { name: 'Markarth', province: 'Skyrim', at: [142.6, 73.4] },",
-    "new": "    { name: 'Markarth', province: 'Skyrim', at: [142.6, 90] },",
+    "old": "    { name: 'Markarth', province: 'Skyrim', at: [142.89, 78.29] },",
+    "new": "    { name: 'Markarth', province: 'Skyrim', at: [142.89, 94.89] },",
     "tests": [
       "test/ui/tamriel.test.js"
     ]

@@ -35,14 +35,14 @@ import { pictureToBay } from '../../src/world/tamriel/tamrielFrame.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'BLOCKS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-// a synthetic fit: the Imperial City (161, 139.3) on the pixel (2069, 658), the picture's row 141 from Bay row 682
-const FIT = { ox: 1059.8125, oy: 2049.875, ppu: 19.375 };
+// a synthetic fit: the Imperial City (167.58, 130.66) on the pixel (2069, 658), the picture's row 133 from Bay row 691
+const FIT = { ox: 872, oy: 1636.5, ppu: 17.5 };
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 afterEach(() => { setTamrielTrace(null); setTamrielFit(null); dropGroundCache(); });
 
 /** The synthetic fit over a 320 x 200 picture of the Imperial Province's land, its water every row from `row` down -
- *  row 141 the canal's (2068-2070 by 671-681 under the city's span at (2069, 658)). */
-function lakeBelow(row = 141) {
+ *  row 133 the canal's (2068-2070 by 671-690 under the city's span at (2069, 658)). */
+function lakeBelow(row = 133) {
   const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
   for (let y = 0; y < row; y++) for (let x = 0; x < w; x++) { land[y * w + x] = 1; province[y * w + x] = IMPERIAL_ID; }
   setTamrielTrace({ w, h, land, province });
@@ -186,10 +186,10 @@ test('RUMARE-WATER the harbour: the Waterfront\'s own slice on the middle line -
   const fh = { rmbBlock: { fldHeader: { numBlockDataRecords: 0, buildingDataList: [] } } };
   const base = { name: 'Broadvale', regionIndex: 1, regionName: 'R', politic: 129, climate: {}, hasDungeon: false, mapTableData: { mapId: 9, locationType: LOCATION_TYPES.TownCity }, exterior: { exteriorData: { blockNames: ['X'], width: 1, height: 1 }, buildings: [] } };
   const loc = () => synthesizeCapitalLocation({ cap, k, s: capitalHarbourSlice(cap) }, { base, names, blockOf: () => fh, px: 2069, py: 668 });
-  lakeBelow(141);
+  lakeBelow(133);
   assert.equal(capitalCanalOpen(k), true);
   assert.deepEqual(loc().capital.flattenAt, { px: 2069, py: 658, sea: true });
-  lakeBelow(142);   // the water past the canal's reach: no canal
+  lakeBelow(134);   // the water past the canal's reach: no canal
   assert.equal(capitalCanalOpen(k), false);
   assert.equal(loc().capital.flattenAt.sea, undefined, 'its own ground');
 });
@@ -315,7 +315,7 @@ test('RUMARE-WATER the host\'s wiring: the ports\' open sea and the voyages\' se
 });
 
 const realSkip = HAVE ? false : 'ARENA2_PATH not set (sh tools/fetch-data.sh)';
-test('RUMARE-WATER (ARENA2): on the player\'s own files the Imperial City stands at the sea - its lake\'s samples the sea\'s own height, its isle a freeboard over it, its mouth the canal\'s water to the span\'s edge; the hull sails the lake and not the streets; the bake carves the lake deep; its harbour the Waterfront with lanes to Senchal and Torval and a voyage from the Topal Bay ashore at it', { skip: realSkip }, async () => {
+test('RUMARE-WATER (ARENA2): on the player\'s own files the Imperial City stands at the sea - its lake\'s samples the sea\'s own height, its isle a freeboard over it, its mouth the canal\'s water to the span\'s edge; the hull sails the lake and not the streets; the bake carves the lake deep; its harbour the Waterfront with lanes to Leyawiin and Torval and a voyage from the Topal Bay ashore at it', { skip: realSkip }, async () => {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
   const bytes = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
   const { MapsFile } = await import('../../src/formats/mapsFile.js');
@@ -353,7 +353,7 @@ test('RUMARE-WATER (ARENA2): on the player\'s own files the Imperial City stands
   const M = MAX_TERRAIN_HEIGHT * 1.25, SEA = SCALED_OCEAN_ELEVATION * 1.25;
   const k = tc.CAPITALS.findIndex((c) => c.key === 'imperial-city');
   const { px: cx, py: cy } = tc.capitalCentrePixel(k);
-  assert.deepEqual([cx, cy], [1489, 934], 'the city on the lore land');
+  assert.deepEqual([cx, cy], [1591, 800], 'the city on the lore land');
   // the lake south of the isle, the city's street, the mouth's row and the Waterfront, off the city's centre
   const lake = gen(cx, cy + 11), city = gen(cx, cy + 2), mouth = gen(cx, cy + 12);
   assert.deepEqual(lake.loc.capital.flattenAt, { px: cx, py: cy, sea: true });
@@ -383,10 +383,10 @@ test('RUMARE-WATER (ARENA2): on the player\'s own files the Imperial City stands
   assert.deepEqual([ic?.px, ic?.py], [cx, cy + 10], 'the Waterfront');
   // its packets down the Niben: the Niben Bay, the river's mouth and on across the Topal Bay
   const lanes = laneNetwork(ports, lw.open, BEYOND_LANE_MAX_PX, true).filter((l) => [l.a.id, l.b.id].includes(ic.id) && beyondLaneWay(l, lw.openNative));
-  assert.deepEqual(lanes.map((l) => (l.a.id === ic.id ? l.b.name : l.a.name)).sort(), ['Baradavi', 'Leyawiin', 'Torval']);
+  assert.deepEqual(lanes.map((l) => (l.a.id === ic.id ? l.b.name : l.a.name)).sort(), ['Leyawiin', 'Torval']);
   const sea = (x, y) => ground.getHeightMapValue(x, y) <= WATER_BYTE || rumareSeaPixel(x, y);
   // from the Topal Bay, up the Lower Niben and across Lake Rumare
-  const [tx, ty] = pictureToBay(172, 174).map(Math.floor);
+  const [tx, ty] = pictureToBay(180.5, 185).map(Math.floor);
   assert.ok(sea(tx, ty), 'the Topal Bay at sea');
   const voyage = planSeaLanes({ x: tx, y: ty }, { x: cx, y: cy + 10 }, { isWater: (x, y) => ground.getHeightMapValue(x, y) <= WATER_BYTE, seaWater: sea, sea: { start: 'sea', voyage: true } });
   assert.deepEqual(voyage?.pixels.at(-1), { x: cx, y: cy + 10 }, 'ashore at the Waterfront');

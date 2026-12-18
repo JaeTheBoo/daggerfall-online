@@ -1,9 +1,10 @@
 # Tamriel
 
-The whole continent round the Iliac Bay, on the Bay's own grid and scale, joined to its coast. Its land, coasts and
-heights are the lore's, from Transbot9's All Tamriel Heightmap. It is drawn on the held map, streamed as land the player
-walks, and shaped with its own landforms. The player meets it zooming the held map out past the Bay and walking or
-sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `World-Wide.md` and `Arena-Provinces.md`.
+The whole continent round the Iliac Bay, on the Bay's own grid and scale, joined to its coast. Its heights are the
+lore's, from Transbot9's All Tamriel Heightmap, bent onto the coasts of ESO's 2023 map. It is drawn on the held map,
+streamed as land the player walks, and shaped with its own landforms. The player meets it zooming the held map out
+past the Bay and walking or sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `World-Wide.md`
+and `Arena-Provinces.md`.
 
 ## How it works
 
@@ -29,7 +30,7 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   same trace from the same files. `?tamrieltrace=off` keeps the authored shape (`tamrielGeography.js`), offline only.
 - **The authored tables** (`src/world/tamriel/tamrielGeography.js`). The cities, ranges, rivers, lakes and seas sit on
   the lore grid, placed from the lore maps: 73 cities, at most 16 a province, the Imperial City at map square
-  (161, 139.3). The provinces' rings are the lore land's coast cut by the border lines, baked into `loreRingsData.js`
+  (167.58, 130.66). The provinces' rings are the lore land's coast cut by the border lines, baked into `loreRingsData.js`
   by `tools/loreTamriel/bakeLoreRings.mjs`; a test holds the module to a fresh bake. Below Lake Rumare the Niben is
   the border of the Imperial Province and Elsweyr. The zones' seeds are on the same grid (`Tamriel-Biomes.md`).
 - **The land law** (`src/world/tamriel/fineLandLaw.js`, read through `tamrielLand.js` `landLaw`). One law answers land,
@@ -55,12 +56,12 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   Bay's own channel, so that water runs on past the Bay's edge. A river is carved, painted and answered from the seam
   on; the trace's sea is named only past the seam's blend.
 - **The Niben** (`src/world/tamriel/loreNiben.js`). The heightmap draws the river thinner than a cell, so the trace
-  carves it to sea along `LORE_NIBEN`: a channel three cells wide from the lake below the city to the Niben Bay, and
-  from the bay down to the Topal Bay. The course runs through the centres of its map squares, and each of those squares
-  is sea on the trace's square grid, so the sea lanes find the river too. Ships sail from the open sea up the Niben to
-  the Imperial City's Waterfront canal, and its packets run to the Niben Bay, Leyawiin and the Topal Bay. A lake is
-  water the open sea cannot reach through the trace's fine cells, so a strait narrower than a square, like Lake
-  Rumare's ring round the city's isle, still joins the sea.
+  carves it to sea along `LORE_NIBEN`: a channel four cells wide, about a voyage's coarse cell, from the lake below
+  the city to the Niben Bay and from the bay down to the Topal Bay. The course runs through the centres of its map
+  squares, each of them sea on the trace's square grid, so the sea lanes find the river too. `LORE_WATERFRONT_ARM`
+  carves an arm from under the city's south edge to the river, so the Waterfront canal is short. Ships sail up the
+  Niben to the Waterfront, and its packets run to Leyawiin and Torval. A lake is water the open sea cannot reach through
+  the trace's fine cells, so a strait narrower than a square still joins the sea.
 - **The causeway** (`src/world/tamriel/loreCauseway.js`). Talos Bridge crosses the city's own lake due west and lands
   at the span's edge. Past the span the heightmap draws a channel, an islet and Lake Rumare's west arm, which alone
   would leave the city's isle with no way out by land. So the trace raises the bridge's line on west to the lake's west
@@ -108,8 +109,9 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
 ## Rules
 
 - Build the entirety of Tamriel connected accurately to Daggerfall; detailed; performance unaffected (Mac).
-- Past the Bay the land is the lore's: Transbot9's All Tamriel Heightmap at the Bay's own scale, coasts and heights
-  alike (the owner). Its derived data ships, credited to Transbot9 in `LICENSE` and the page's credits.
+- Past the Bay the land is the lore's: Transbot9's All Tamriel Heightmap at the Bay's own scale, bent onto the coasts
+  of ESO's 2023 map (the owner). Its derived data ships, credited to Transbot9 and ZeniMax Online Studios in `LICENSE`
+  and the page's credits. Neither map is in the repository.
 - Borders are those of 3E 433, from Oblivion's codex map (the owner's reference); Solstheim is Skyrim's.
 - The heightmap's isles past the nine provinces are sea, so the map, the ground and the lanes agree (the owner).
 - The Imperial City's lake and the Niben are part of the sea, sailable by AI and player ships (the owner).

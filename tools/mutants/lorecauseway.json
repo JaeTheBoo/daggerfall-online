@@ -23,8 +23,8 @@
   {
     "name": "LORE-CAUSEWAY-short",
     "file": "src/world/tamriel/loreCauseway.js",
-    "old": "Object.freeze([156.25, 139.825])",
-    "new": "Object.freeze([158.25, 139.825])",
+    "old": "Object.freeze([163.9, 131.1573])",
+    "new": "Object.freeze([165.9, 131.1573])",
     "tests": ["test/world/lorecauseway.test.js"]
   },
   {
@@ -37,8 +37,8 @@
   {
     "name": "LORE-CAUSEWAY-off-row",
     "file": "src/world/tamriel/loreCauseway.js",
-    "old": "Object.freeze([Object.freeze([160.75, 139.825]), Object.freeze([156.25, 139.825])])",
-    "new": "Object.freeze([Object.freeze([160.75, 139.575]), Object.freeze([156.25, 139.575])])",
+    "old": "Object.freeze([Object.freeze([167.61, 131.1573]), Object.freeze([163.9, 131.1573])])",
+    "new": "Object.freeze([Object.freeze([167.61, 130.9073]), Object.freeze([163.9, 130.9073])])",
     "tests": ["test/world/lorecauseway.test.js"]
   }
 ]

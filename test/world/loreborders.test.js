@@ -1,5 +1,6 @@
 // The lore land's provinces (src/world/tamriel/loreBorders.js): authored border lines, seed floods between them, and
-// islands joined to the province nearest them by sea. The cities are the codex map's, read off it in map squares.
+// islands joined to the province nearest them by sea. The cities are the codex map's, read off it in map squares and
+// carried through the bend onto ESO's coasts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LORE_LAND } from '../../src/world/tamriel/loreLandData.js';
@@ -14,15 +15,15 @@ const cellAt = ([u, v]) => Math.floor(v * cellsPerUnit) * width + Math.floor(u *
 
 /** Cities well inside their provinces and off the coast, outside the Bay, where the Bay's own data rules. */
 const CITIES = Object.freeze({
-  Imperial: { Anvil: [125, 142], Skingrad: [149.6, 139.4], Bruma: [163.6, 104.4], 'Imperial City': [171.6, 121.6], Bravil: [175.6, 148] },
-  Hammerfell: { Rihad: [121.6, 131], Elinhir: [137, 94.4] },
-  Skyrim: { Whiterun: [169, 81], Riften: [187.4, 95.1], Windhelm: [180.75, 68.5], Markarth: [143.6, 72] },
-  HighRock: { Northpoint: [104, 61], Evermor: [119.5, 78] },
-  Morrowind: { Vivec: [217, 106], Balmora: [207, 96], Necrom: [244, 103.6], Narsis: [220, 132], Tear: [240, 142] },
-  BlackMarsh: { Stormhold: [207, 149], Thorn: [230, 148], Gideon: [191, 173], Helstrom: [207, 178], Archon: [224, 181] },
-  Elsweyr: { Dune: [153, 154], Rimmen: [168, 155] },
-  Valenwood: { Silvenar: [140, 163], Woodhearth: [115, 179], 'Elden Root': [136, 180] },
-  Sumurset: { Alinor: [68, 188], Shimmerene: [86, 180] },
+  Imperial: { Anvil: [125.73, 140.1], Skingrad: [158.16, 131.55], Bruma: [165.61, 103.91], 'Imperial City': [174.66, 117.32], Bravil: [179.95, 143.79] },
+  Hammerfell: { Rihad: [121.72, 130.11], Elinhir: [137.33, 94.86] },
+  Skyrim: { Whiterun: [167.63, 87.26], Riften: [186.44, 97.91], Windhelm: [177.65, 78.42], Markarth: [143.81, 77.47] },
+  HighRock: { Northpoint: [105.92, 67.67], Evermor: [119.55, 78.23] },
+  Morrowind: { Vivec: [216.18, 107.19], Balmora: [214.31, 97.31], Necrom: [248.18, 106.18], Narsis: [223.1, 134.71], Tear: [241.7, 143.56] },
+  BlackMarsh: { Stormhold: [214.16, 151.95], Thorn: [233.08, 149.32], Gideon: [197.87, 178.03], Helstrom: [214.17, 182.01], Archon: [230.98, 183.79] },
+  Elsweyr: { Dune: [160.92, 145.43], Rimmen: [174.78, 149.87] },
+  Valenwood: { Silvenar: [144.81, 156.53], Woodhearth: [116.54, 175.19], 'Elden Root': [142.02, 177.41] },
+  Sumurset: { Alinor: [65.57, 183.66], Shimmerene: [77.1, 186.1] },
 });
 
 test('lore borders: a line ends at sea or on another line, so no flood leaks round its end', () => {
@@ -45,12 +46,12 @@ test('lore borders: every province holds land, and its cities stand in it', () =
     }
 });
 
-test('lore borders: Solstheim is Skyrim\'s, near isles join their coast, far isles have no province', () => {
-  assert.equal(provinces[cellAt([201, 49])], PROVINCE_IDS.Skyrim, 'Solstheim');
-  assert.equal(provinces[cellAt([185.8, 23.9])], PROVINCE_IDS.Skyrim, 'the isle north of Solstheim, by way of it');
-  assert.equal(provinces[cellAt([93.4, 140.3])], PROVINCE_IDS.Hammerfell, "Stros M'Kai");
-  assert.equal(provinces[cellAt([98.8, 235.6])], 0, 'Pyandonea');
-  assert.equal(provinces[cellAt([24, 95.5])], 0, 'the far western isles');
+test("lore borders: Solstheim is Skyrim's, near isles join their coast, and the isles ESO's map lacks are sea", () => {
+  assert.equal(provinces[cellAt([191.8, 67.1])], PROVINCE_IDS.Skyrim, 'Solstheim');
+  assert.equal(provinces[cellAt([214.1, 72.2])], PROVINCE_IDS.Morrowind, "the isle off Vvardenfell's north coast");
+  assert.equal(provinces[cellAt([78, 143.5])], PROVINCE_IDS.Hammerfell, "Stros M'Kai");
+  assert.equal(cells[cellAt([98.8, 235.6])], 0, 'Pyandonea');
+  assert.equal(cells[cellAt([24, 95.5])], 0, 'the far western isles');
 });
 
 test('lore borders: sea is no province, and no island is split between two', () => {

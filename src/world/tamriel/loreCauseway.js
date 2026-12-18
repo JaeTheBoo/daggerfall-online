@@ -6,7 +6,7 @@
 import { toSegment } from './loreNiben.js';
 
 /** The causeway's course in map squares: from inside the city's span, on its centre's row, due west to the west shore. */
-export const LORE_CAUSEWAY = Object.freeze([Object.freeze([160.75, 139.825]), Object.freeze([156.25, 139.825])]);
+export const LORE_CAUSEWAY = Object.freeze([Object.freeze([167.61, 131.1573]), Object.freeze([163.9, 131.1573])]);
 /** How near the course, in fine cells, a cell's centre lies to be raised: a causeway two cells wide. */
 export const LORE_CAUSEWAY_HALF = 1;
 /** The height a raised cell takes: the land's lowest, a shore's. */

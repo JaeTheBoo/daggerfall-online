@@ -7,14 +7,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LORE_LAND } from '../../src/world/tamriel/loreLandData.js';
 import { decodeLoreCells } from '../../src/world/tamriel/loreLand.js';
-import { LORE_NIBEN, LORE_NIBEN_HALF, carveLoreNiben, loreNibenSquares } from '../../src/world/tamriel/loreNiben.js';
+import { LORE_NIBEN, LORE_WATERFRONT_ARM, LORE_NIBEN_HALF, carveLoreNiben, loreNibenSquares, toSegment } from '../../src/world/tamriel/loreNiben.js';
 import { loreTraceAlone } from '../../src/world/tamriel/loreTrace.js';
 
 const { width: W, height: H, cellsPerUnit: C } = LORE_LAND;
 const cellOf = (u, v) => Math.floor(v * C) * W + Math.floor(u * C);
-const TOPAL_BAY = [172, 174], LAKE_EAST = [163.6, 139], LAKE_WEST = [156.8, 134.5], NIBEN_BAY = [165, 150];
-/** Each leg of the course, [a, b] in map squares. */
-const LEGS = LORE_NIBEN.flatMap((run) => run.slice(1).map((b, k) => [run[k], b]));
+const TOPAL_BAY = [180.5, 185], LAKE_EAST = [169.68, 130.78], LAKE_WEST = [164.12, 126.85], NIBEN_BAY = [171.73, 142.47];
+/** Each leg of a run, [a, b] in map squares. */
+const legsOf = (run) => run.slice(1).map((b, k) => [run[k], b]);
+/** Each leg of the river's course, and each leg carved: the river's and the Waterfront's arm. */
+const LEGS = LORE_NIBEN.flatMap(legsOf), CARVED = [...LEGS, ...legsOf(LORE_WATERFRONT_ARM)];
 
 /** The sea cells (height 0) 4-connected to `from`. @param {Uint8Array} cells @param {number[]} from */
 function seaFrom(cells, from) {
@@ -41,7 +43,7 @@ test('lore Niben: the heightmap alone leaves Lake Rumare cut off from the Topal 
   for (const at of [LAKE_EAST, LAKE_WEST, NIBEN_BAY]) assert.equal(joined[cellOf(...at)], 1, `${at} reached from the Topal Bay`);
 });
 
-test('lore Niben: the carve is a channel about three cells wide along its course, and nothing else moves', () => {
+test('lore Niben: the carve is a channel about four cells wide along its course, and nothing else moves', () => {
   const before = decodeLoreCells(LORE_LAND), after = carveLoreNiben(decodeLoreCells(LORE_LAND), LORE_LAND);
   let changed = 0;
   for (let i = 0; i < before.length; i++) {
@@ -49,7 +51,7 @@ test('lore Niben: the carve is a channel about three cells wide along its course
     changed++;
     const x = (i % W) + 0.5, y = Math.floor(i / W) + 0.5;
     let near = Infinity;
-    for (const [a, b] of LEGS) {
+    for (const [a, b] of CARVED) {
       const [ax, ay] = a.map((v) => v * C), [bx, by] = b.map((v) => v * C);
       const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
       near = Math.min(near, Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)));
@@ -57,18 +59,24 @@ test('lore Niben: the carve is a channel about three cells wide along its course
     assert.ok(near <= LORE_NIBEN_HALF, `cell ${x},${y} carved ${near} cells off the course`);
     assert.equal(after[i], 0);
   }
-  assert.ok(changed > 100 && changed < 600, `${changed} cells carved`);
-  // every cell along the course's middle is sea, so the channel has no gap a ship cannot pass
-  for (const [a, b] of LEGS)
-    for (let t = 0; t <= 1; t += 0.05) {
-      const u = a[0] + t * (b[0] - a[0]), v = a[1] + t * (b[1] - a[1]);
-      assert.equal(after[cellOf(u, v)], 0, `${u.toFixed(2)},${v.toFixed(2)}`);
-    }
+  assert.ok(changed > 500 && changed < 1500, `${changed} cells carved`);
+  // every cell along the course's middle is sea, and a cell and a half either side of a straight reach (a cell on the
+  // slant, whose cells' centres lie farther off the line): a channel four cells wide, as wide as a voyage's coarse
+  // cell, so the channel has no gap a ship cannot pass and a voyage's grid follows it
+  for (const [a, b] of CARVED) {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]), across = [(a[1] - b[1]) / length, (b[0] - a[0]) / length];
+    const reach = a[0] === b[0] || a[1] === b[1] ? 1.5 : 1;
+    for (let t = 0; t <= 1; t += 0.05)
+      for (const side of [-reach, 0, reach]) {
+        const u = a[0] + t * (b[0] - a[0]) + (side / C) * across[0], v = a[1] + t * (b[1] - a[1]) + (side / C) * across[1];
+        assert.equal(after[cellOf(u, v)], 0, `${u.toFixed(2)},${v.toFixed(2)}`);
+      }
+  }
 });
 
 test('lore Niben: the trace without the Bay carries the carve, and the trace over the Bay carves before its seam', () => {
   const alone = loreTraceAlone(LORE_LAND);
-  for (const [u, v] of LORE_NIBEN.flat()) assert.equal(alone.labels[cellOf(u, v)], 0, `${u},${v} is sea in the trace`);
+  for (const [u, v] of [...LORE_NIBEN.flat(), ...LORE_WATERFRONT_ARM]) assert.equal(alone.labels[cellOf(u, v)], 0, `${u},${v} is sea in the trace`);
   const source = readFileSync(new URL('../../src/world/tamriel/loreTrace.js', import.meta.url), 'utf8');
   assert.match(source, /export const loreCells = \(lore\) => raiseLoreCauseway\(carveLoreNiben\(decodeLoreCells\(lore\), lore\), lore\);/);
   assert.match(source, /seamLoreToBay\(loreCells\(lore\), lore, bay\)/);
@@ -82,7 +90,12 @@ test('lore Niben: every square the course runs through is sea on the square grid
     assert.ok(Number.isInteger(a[0] - 0.5) && Number.isInteger(a[1] - 0.5), `${a} a square's centre`);
     assert.ok(dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy), `${a} to ${b} straight or on the slant`);
   }
-  assert.equal(squares.length, LEGS.reduce((n, [a, b]) => n + Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])), 0) + LORE_NIBEN.length);
+  // the river's squares, and one more: the arm's square under the city, the arm ending on a square of the river's
+  const river = LEGS.reduce((n, [a, b]) => n + Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])), 0) + LORE_NIBEN.length;
+  assert.equal(squares.length, river + 1);
+  assert.ok(squares.some(([x, y]) => x === 168 && y === 132), 'the square under the Imperial City');
+  const end = LORE_WATERFRONT_ARM.at(-1);
+  assert.ok(LEGS.some(([a, b]) => toSegment(end[0], end[1], a[0], a[1], b[0], b[1]) < 1e-9), `the arm ends on the river at ${end}`);
   for (const [x, y] of squares) {
     assert.equal(alone.land[y * alone.w + x], 0, `square ${x},${y} is sea`);
     assert.equal(alone.province[y * alone.w + x], 0, `square ${x},${y} is no province's`);

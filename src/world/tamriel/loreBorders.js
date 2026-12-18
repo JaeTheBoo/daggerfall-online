@@ -29,26 +29,26 @@ export const BORDER_LINES = Object.freeze([
   // Wrothgarians run on a little past the Bay
   {
     between: ['HighRock', 'Hammerfell'],
-    points: [[112, 90], [126, 95], [129, 97.35], [130.6, 97.45], [131.5, 92], [133.5, 86], [134.5, 83.5]],
+    points: [[112, 90], [126, 95], [129, 97.35], [130.61, 97.46], [131.46, 92.05], [133.39, 86.57], [134.46, 84.58]],
   },
-  { between: ['HighRock', 'Skyrim'], points: [[133.5, 51], [132.5, 61], [130, 65.5], [128, 70], [127.5, 76], [130, 79.2], [134.5, 83.5]] },
-  { between: ['Skyrim', 'Hammerfell'], points: [[134.5, 83.5], [140, 88], [146, 91], [151, 98]] },
-  { between: ['Hammerfell', 'Imperial'], points: [[151, 98], [144, 110], [134, 122], [124, 130], [121, 135.6], [116.5, 138]] },
-  { between: ['Skyrim', 'Imperial'], points: [[151, 98], [172, 96.4], [183, 97.2], [192, 97]] },
-  { between: ['Skyrim', 'Morrowind'], points: [[179, 55.6], [184, 70], [188, 84], [192, 97]] },
-  { between: ['Imperial', 'Morrowind'], points: [[192, 97], [194, 110], [198, 126], [201, 143]] },
-  { between: ['Morrowind', 'BlackMarsh'], points: [[201, 143], [216, 143.6], [232, 144], [239, 146.4], [248, 149.5]] },
-  { between: ['Imperial', 'BlackMarsh'], points: [[201, 143], [190, 150], [188, 162], [186, 178], [184.5, 181]] },
-  { between: ['Imperial', 'Valenwood'], points: [[120, 150], [136, 147], [149, 148]] },
+  { between: ['HighRock', 'Skyrim'], points: [[134.14, 62.11], [132.92, 68.15], [130.36, 70.67], [128.23, 73.36], [127.54, 76.99], [130, 79.28], [134.46, 84.58]] },
+  { between: ['Skyrim', 'Hammerfell'], points: [[134.46, 84.58], [140.38, 89.32], [146.76, 92.91], [152.43, 99.09]] },
+  { between: ['Hammerfell', 'Imperial'], points: [[152.43, 99.09], [146.61, 108.86], [135.13, 121.31], [124.14, 129.13], [121.26, 134.26], [116.72, 136.66]] },
+  { between: ['Skyrim', 'Imperial'], points: [[152.43, 99.09], [172.36, 97.95], [182.6, 99.26], [190.97, 99.33]] },
+  { between: ['Skyrim', 'Morrowind'], points: [[175, 68.94], [180.86, 79.52], [185.84, 89.92], [190.97, 99.33]] },
+  { between: ['Imperial', 'Morrowind'], points: [[190.97, 99.33], [193.19, 110.2], [198.76, 126.43], [208.16, 145.85]] },
+  { between: ['Morrowind', 'BlackMarsh'], points: [[208.16, 145.85], [220.93, 146.47], [234.77, 145.39], [240.81, 147.47], [248.39, 150.26]] },
+  { between: ['Imperial', 'BlackMarsh'], points: [[208.16, 145.85], [196.16, 151.87], [194.29, 165.88], [192.25, 182.5], [190.84, 185.04], [189.87, 186.79]] },
+  { between: ['Imperial', 'Valenwood'], points: [[112.08, 149.54], [120.39, 147.74], [139.94, 143.5], [156.84, 140.16]] },
   // east to the Niben below Lake Rumare, then down the river to the Topal Bay
   {
     between: ['Imperial', 'Elsweyr'],
     points: [
-      [149, 148], [162, 147.6], [164.5, 147.6], [166, 151], [168, 153.5], [170, 155], [170.6, 158], [170, 161],
-      [169.8, 163], [169, 165], [168.4, 167], [169.5, 168.5], [170.2, 170.5], [170, 174],
+      [156.84, 140.16], [169.16, 139.11], [171.1, 139.62], [172.63, 143.95], [174.56, 147.81], [176.36, 150.63], [177.23, 155.33], [177.16, 160.05],
+      [177.24, 163.27], [176.82, 166.18], [176.49, 168.92], [177.4, 171.04], [178, 173.48], [177.9, 177.1], [179.5, 177.5], [180.5, 178.5],
     ],
   },
-  { between: ['Valenwood', 'Elsweyr'], points: [[149, 148], [146.4, 162], [149, 176], [154, 188], [156, 195], [157.5, 201]] },
+  { between: ['Valenwood', 'Elsweyr'], points: [[156.84, 140.16], [152.17, 155.24], [159.59, 176.29], [163.8, 187.85], [164.76, 194.33], [165.39, 200.27], [165.5, 201.26]] },
 ]);
 
 /**
@@ -57,20 +57,20 @@ export const BORDER_LINES = Object.freeze([
  * coast, cut off from the rest of Elsweyr by sea, is Elsweyr's.
  */
 export const PROVINCE_SEEDS = Object.freeze([
-  { province: 'HighRock', at: [96, 67] },
-  { province: 'Hammerfell', at: [118, 112] },
-  { province: 'Skyrim', at: [169, 81] },
-  { province: 'Skyrim', at: [201, 49] },
-  { province: 'Imperial', at: [149, 118.6] },
-  { province: 'Imperial', at: [189, 114.4] },
-  { province: 'Morrowind', at: [229, 123] },
-  { province: 'Morrowind', at: [221, 89] },
-  { province: 'BlackMarsh', at: [209, 166] },
-  { province: 'Elsweyr', at: [160.5, 173.5] },
-  { province: 'Elsweyr', at: [161, 193] },
-  { province: 'Valenwood', at: [132, 170] },
-  { province: 'Sumurset', at: [68, 191] },
-  { province: 'Sumurset', at: [88, 180] },
+  { province: 'HighRock', at: [95.31, 73.81] },
+  { province: 'Hammerfell', at: [117.97, 112.02] },
+  { province: 'Skyrim', at: [167.63, 87.26] },
+  { province: 'Skyrim', at: [195.4, 64.36] },
+  { province: 'Imperial', at: [154.17, 115.47] },
+  { province: 'Imperial', at: [189.17, 113.4] },
+  { province: 'Morrowind', at: [230.4, 125.25] },
+  { province: 'Morrowind', at: [220.35, 90.79] },
+  { province: 'BlackMarsh', at: [216.42, 168.61] },
+  { province: 'Elsweyr', at: [170.29, 175.66] },
+  { province: 'Elsweyr', at: [169.75, 193.09] },
+  { province: 'Valenwood', at: [135.01, 165.07] },
+  { province: 'Sumurset', at: [65.64, 186.91] },
+  { province: 'Sumurset', at: [89.48, 174.54] },
 ]);
 
 /**

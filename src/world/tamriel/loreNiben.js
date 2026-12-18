@@ -9,25 +9,46 @@
 export const LORE_NIBEN = Object.freeze(
   [
     [
-      [161.5, 142.5],
-      [162.5, 143.5],
-      [163.5, 144.5],
-      [163.5, 146.5],
+      [169.5, 131.5],
+      [169.5, 134.5],
+      [170.5, 135.5],
+      [170.5, 138.5],
     ],
     [
-      [170.5, 156.5],
-      [170.5, 159.5],
-      [169.5, 160.5],
-      [169.5, 164.5],
-      [170.5, 165.5],
-      [170.5, 170.5],
+      [176.5, 152.5],
+      [177.5, 153.5],
+      [177.5, 158.5],
+      [176.5, 158.5],
+      [176.5, 159.5],
+      [177.5, 160.5],
+      [177.5, 167.5],
+      [178.5, 168.5],
+      [178.5, 175.5],
+      [179.5, 176.5],
+      [179.5, 177.5],
+      [180.5, 178.5],
     ],
   ].map((run) => Object.freeze(run.map((p) => Object.freeze(p)))),
 );
-/** Every point of the course, its runs in turn. */
-const POINTS = LORE_NIBEN.flat();
-/** How near the course, in fine cells, a cell's centre lies to be carved: a channel three cells wide. */
-export const LORE_NIBEN_HALF = 1;
+/** The Waterfront's arm, carved with the river: from under the Imperial City's south edge down its middle column, then
+ *  east to the river. The carve round its first leg takes in the Waterfront canal's three columns, so the canal meets it
+ *  a few rows past the city. Its last leg crosses the centre of the square under the city, so that square is sea to the
+ *  lanes and the city's harbour moors there. */
+export const LORE_WATERFRONT_ARM = Object.freeze(
+  [
+    [168.125, 132.375],
+    [168.125, 132.5],
+    [169.5, 132.5],
+  ].map((p) => Object.freeze(p)),
+);
+/** The runs carved: the river's and the arm. */
+const RUNS = [...LORE_NIBEN, LORE_WATERFRONT_ARM];
+/** Every point carved, its runs in turn. */
+const POINTS = RUNS.flat();
+/** How near the course, in fine cells, a cell's centre lies to be carved: a channel four cells wide, about the size of a
+ *  voyage's coarse cell (systems/travel/travelRoute.js LANE_CELL). Narrower, a voyage's grid loses the river between
+ *  its two ends, and no ship sails from the Topal Bay to the Imperial City. */
+export const LORE_NIBEN_HALF = 2;
 
 /** Distance from (x, y) to the segment from a to b. @param {number} x @param {number} y @param {number} ax @param {number} ay @param {number} bx @param {number} by */
 export function toSegment(x, y, ax, ay, bx, by) {
@@ -39,7 +60,7 @@ export function toSegment(x, y, ax, ay, bx, by) {
 /** Distance from (u, v) to the course, both in one unit: `scale` of them a map square. */
 function toCourse(u, v, scale) {
   let near = Infinity;
-  for (const run of LORE_NIBEN)
+  for (const run of RUNS)
     for (let k = 1; k < run.length; k++) {
       const [ax, ay] = run[k - 1], [bx, by] = run[k];
       near = Math.min(near, toSegment(u, v, ax * scale, ay * scale, bx * scale, by * scale));
@@ -61,7 +82,7 @@ export function carveLoreNiben(cells, { width, height, cellsPerUnit }) {
   return cells;
 }
 
-/** The map squares the Niben runs through, [x, y] each: the ones whose centre lies on its course. */
+/** The map squares the Niben and the Waterfront's arm run through, [x, y] each: the ones whose centre lies on them. */
 export function loreNibenSquares() {
   const xs = POINTS.map((p) => p[0]), ys = POINTS.map((p) => p[1]), out = [];
   for (let y = Math.floor(Math.min(...ys)); y <= Math.floor(Math.max(...ys)); y++)

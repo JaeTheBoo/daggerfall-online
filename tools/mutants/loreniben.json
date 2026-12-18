@@ -9,22 +9,22 @@
   {
     "name": "LORE-NIBEN-a-thread",
     "file": "src/world/tamriel/loreNiben.js",
-    "old": "export const LORE_NIBEN_HALF = 1;",
+    "old": "export const LORE_NIBEN_HALF = 2;",
     "new": "export const LORE_NIBEN_HALF = 0.4;",
     "tests": ["test/world/loreniben.test.js"]
   },
   {
     "name": "LORE-NIBEN-upper-reach-uncarved",
     "file": "src/world/tamriel/loreNiben.js",
-    "old": "    [\n      [161.5, 142.5],\n      [162.5, 143.5],\n      [163.5, 144.5],\n      [163.5, 146.5],\n    ],\n",
+    "old": "    [\n      [169.5, 131.5],\n      [169.5, 134.5],\n      [170.5, 135.5],\n      [170.5, 138.5],\n    ],\n",
     "new": "",
     "tests": ["test/world/loreniben.test.js"]
   },
   {
     "name": "LORE-NIBEN-off-the-centres",
     "file": "src/world/tamriel/loreNiben.js",
-    "old": "      [169.5, 160.5],\n      [169.5, 164.5],",
-    "new": "      [169.8, 160.5],\n      [169.8, 164.5],",
+    "old": "      [177.5, 160.5],\n      [177.5, 167.5],",
+    "new": "      [177.8, 160.5],\n      [177.8, 167.5],",
     "tests": ["test/world/loreniben.test.js"]
   },
   {
@@ -47,5 +47,19 @@
     "old": "export const loreCells = (lore) => raiseLoreCauseway(carveLoreNiben(decodeLoreCells(lore), lore), lore);",
     "new": "export const loreCells = (lore) => raiseLoreCauseway(decodeLoreCells(lore), lore);",
     "tests": ["test/world/loreniben.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-no-waterfront-arm",
+    "file": "src/world/tamriel/loreNiben.js",
+    "old": "const RUNS = [...LORE_NIBEN, LORE_WATERFRONT_ARM];",
+    "new": "const RUNS = [...LORE_NIBEN];",
+    "tests": ["test/world/loreniben.test.js", "test/world/rumarewater.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-narrower-than-a-voyage-cell",
+    "file": "src/world/tamriel/loreNiben.js",
+    "old": "export const LORE_NIBEN_HALF = 2;",
+    "new": "export const LORE_NIBEN_HALF = 1;",
+    "tests": ["test/world/loreniben.test.js", "test/world/rumarewater.test.js"]
   }
 ]

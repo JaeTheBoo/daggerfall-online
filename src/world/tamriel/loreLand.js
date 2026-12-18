@@ -1,6 +1,6 @@
 // @ts-check
-// The lore land: Tamriel past the Bay as Transbot9's All Tamriel Heightmap draws it, baked by
-// tools/loreTamriel/bakeLoreLand.mjs into loreLandData.js. A cell is a height in WOODS.WLD's bytes, 0 at sea.
+// The lore land: Tamriel past the Bay as Transbot9's All Tamriel Heightmap draws it, bent onto the coasts of ESO's 2023
+// map and baked by tools/loreTamriel/bakeLoreLand.mjs into loreLandData.js. A cell is a height in WOODS.WLD's bytes, 0 at sea.
 //
 // The cells ship gradient-filtered (each the difference from left + above - upper-left, clamped) and raw-deflated: the
 // filter turns smooth ground into small numbers deflate packs well. Pure, so the terrain and roads workers can hold it.
