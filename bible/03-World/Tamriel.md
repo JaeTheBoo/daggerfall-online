@@ -115,8 +115,9 @@ and `Arena-Provinces.md`.
   of ESO's 2023 map (the owner). Its derived data ships, credited to Transbot9 and ZeniMax Online Studios in `LICENSE`
   and the page's credits. Neither map is in the repository.
 - Borders and the cities past the Bay follow Lady Nerevar's map of Tamriel's nations, fitted to these coasts, and
-  Oblivion's codex map (3E 433) where the Third Era differs: Solstheim is Skyrim's (the owner). Near the Bay her map's
-  west misses Daggerfall's land, so western Skyrim's and Hammerfell's cities keep the codex's places.
+  Oblivion's codex map (3E 433) where the Third Era differs: Solstheim is Skyrim's (the owner). Near the Bay that map's
+  west misses Daggerfall's land, so western Skyrim's and Hammerfell's cities keep the codex's places. The map is
+  credited to Lady Nerevar in `LICENSE` and the page's credits, and is not in the repository.
 - The heightmap's isles past the nine provinces are sea, so the map, the ground and the lanes agree (the owner).
 - The Imperial City's lake and the Niben are part of the sea, sailable by AI and player ships (the owner).
 - Landscapes follow the heightmap and are diverse below its grain; mountains stand as mountains (KPbICA's spec,
