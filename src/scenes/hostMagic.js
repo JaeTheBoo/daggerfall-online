@@ -93,6 +93,8 @@ import { noteFeudHarm, elementFeudClass } from '../systems/feudLedger.js';   // 
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';   // BAL9: a spell answers its foe, as a blow does
 import { sandSpellRefusal } from '../systems/arena/arenaKit.js';   // AUDIT ARENA-LADDER: the sand's kit law
 import { pvpSpellRefusal } from '../systems/wild/pvpRules.js';   // PVP-RULES: a flagged fighter's spells
+import { createStoneThrowFx } from './stoneThrowFx.js';   // Stone's Throw: the stone a spell of it throws
+import { stoneVolleyOf } from '../systems/spell/stoneThrow.js';
 import { createMwMagicFx } from './mwMagicFx.js';   // MW-SPELLFX1: Morrowind's spell effects, drawn by every host through this engine
 import { egAllyLook } from '../ui/eliteGates/egAccess.js';   // EG-ZG (Elite-Gates.md section 25.4): THE QUIET COMPANY - another player's spell effects in a Spire trial
 import { CONCEAL_MODE } from '../systems/combatVisuals.js';   // EG-ZG: an ally's flat drawn translucent, as a revealed foe's is (alpha alone)
@@ -297,6 +299,7 @@ export function createPlayerMagic({
   mwMagicFx = null,
 }) {
   const mwFx = mwMagicFx ?? createMwMagicFx({ renderer });
+  const stones = createStoneThrowFx({ renderer, audio, collider, groundUnder: (at) => impactGround(collider, at) });
   // AUDIT SCHOOLS (L1 L1-L2, L2 F6-F7): `cast` - ONE CAST's token, minted at the release (`newCast`) and carried by every
   // landing of it (a missile's, each foe an area sweeps, the court's boss): the paths' riders read the magicka it really
   // took (`cost` - nothing for a free ready), and a passive that counts casts counts it once however many it struck
@@ -795,6 +798,7 @@ export function createPlayerMagic({
    *  missile's own element archive, one-shot at 15fps, gated on
    *  `elementType != None && targetType != ByTouch` (rangeType 1). */
   function showImpactFlash(m, pos) {
+    if (m.stone) { stones.shatter(m, pos); return; }   // a stone breaks, in place of its element's flash
     if (!m.spell || m.spell.element == null || m.spell.rangeType === 1) return;
     // EG-ZG (Elite-Gates.md section 25.4 - THE QUIET COMPANY): an ally's missile in a Spire trial lands as its classic flash
     // alone, at the quiet share - no bloom, no chunks, no burst in light of its own, no kick
@@ -1326,8 +1330,10 @@ export function createPlayerMagic({
     lastCastCost = cost;
     tallyCastSkills(sp);
     surfacePlayer();
-    missiles.push({ spell: sp, cast, pos: [eye[0], eye[1], eye[2]], dir: [...dir], age: 0, batch: null, fromPlayer: true, ally: !readiedFree && allyCastable(sp), duel: !!duelSpellOf(sp), boss: !!duelSpellOf(sp) || (sp.effects ?? []).some((e) => e && isSoulTrapEffect(e)) || spellSways(sp) });
-    withBolt(missiles[missiles.length - 1]);   // MW-SPELLFX1: and its bolt   // AID1 onto ALLY-CAST: may be given to a party mate it strikes (never a free ready's); DUEL1: may strike my duel opponent; AUDIT WBX F5: may meet the court's boss - a harmful spell, or a Soul Trap (at range or bursting, as by touch)
+    const volley = stoneVolleyOf(sp, castingLevel(playerEntity));   // Stone's Throw: its stones rise round me first, each the whole spell
+    const flights = volley ? stones.volleyOf(eye, dir, volley, playerTargets()) : [{ pos: [eye[0], eye[1], eye[2]], dir: [...dir] }];
+    const reaches = { ally: !readiedFree && allyCastable(sp), duel: !!duelSpellOf(sp), boss: !!duelSpellOf(sp) || (sp.effects ?? []).some((e) => e && isSoulTrapEffect(e)) || spellSways(sp) };
+    for (const flight of flights) missiles.push(withBolt({ spell: sp, cast, age: 0, batch: null, fromPlayer: true, ...reaches, ...flight }));   // MW-SPELLFX1: and its bolt   // AID1 onto ALLY-CAST: may be given to a party mate it strikes (never a free ready's); DUEL1: may strike my duel opponent; AUDIT WBX F5: may meet the court's boss - a harmful spell, or a Soul Trap (at range or bursting, as by touch)
     if (sp.rangeType === 4) giveAreaToCaster(sp, cast);   // AREA-CASTER: an Area at Range spell of gifts lands on me too, wherever it bursts
     return done(true);
   }
@@ -1501,13 +1507,14 @@ export function createPlayerMagic({
     audio.playOneShotId(SPELL_CAST_SOUND[3], 1);
   }
   function withBolt(m) {
+    if (m.stone) return m;   // a stone is its own look
     m.mwBolt = mwFx.bolt(m.spell, m.quiet ? { alpha: m.quiet.alpha } : undefined);
     m.mwBolt.at(m.pos, m.dir);
     return m;
   }
 
   async function ensureMissileBatch(m) {
-    if (m.batch !== null) return;
+    if (m.batch !== null || m.stone) return;
     if (m.mwBolt && ['pending', 'live'].includes(m.mwBolt.state())) return;   // MW-SPELLFX1: the bolt is its look; the classic flat stands in where it draws nothing - nothing to draw it with, or the effects switched off in flight
     m.batch = false;   // in-flight guard
     const archive = missileArchive(m.spell.element);
@@ -1576,6 +1583,7 @@ export function createPlayerMagic({
     fx.step(dt);      // IMPACTFX: the light's
     stepKills(dt);    // STOREFRONT: the kill effects and their ghosts
     mwFx.update(dt);  // MW-SPELLFX1: Morrowind's spell effects - their clocks, their places, their streams
+    stones.step(dt, missiles);   // Stone's Throw: the stones' turn and the chips' fall
     for (const m of missiles) if (!m.dead && m.spell && !m._artNoted) { m._artNoted = true; noteElementArt(m.spell.element); }   // ART-COLOUR: sampled while it flies, so its landing wears it
     // FA1: the missile flats' clock rides the module's OWN update, not
     // each host's frame - hostMagic is shared by three of them and a
@@ -1599,7 +1607,8 @@ export function createPlayerMagic({
       if (m.dead) continue;
       ensureMissileBatch(m);
       m.age += dt;
-      if (m.age > MISSILE_LIFESPAN_S) { retireMissile(m); continue; }
+      if (m.age > MISSILE_LIFESPAN_S + (m.hold ?? 0)) { retireMissile(m); continue; }
+      if (m.age < (m.hold ?? 0)) continue;   // a stone still rising meets nothing (the game server holds it as long)
       const step = (m.speed ?? MISSILE_SPEED) * dt;   // DRAGON-RIDE: a shock ball flies faster
       const { unit: _unit, reach } = missileReach(m.dir, step);   // ROAD-H tail: DaggerfallMissile.cs:333/:337-339's reach along the normalised direction
       // TACT1: cover stops a bolt, and an area spell bursts on it; AUDIT TACT B5: by touch, the bodies before it tested first
@@ -1878,6 +1887,7 @@ export function createPlayerMagic({
           if (m.firePos) m.firePos[a] += offset[a];
         }
       }
+      stones.shift(offset, missiles);   // Stone's Throw: a stone's rise and its chips
       killFx.shift(offset); for (const g of ghosts) { g.batch.origin[0] += offset[0]; g.batch.origin[1] += offset[1]; g.batch.origin[2] += offset[2]; }   // STOREFRONT: and the kill effects
     },
     batches: () => batches,
@@ -1918,6 +1928,7 @@ export function createPlayerMagic({
       for (const m of peerCandleMounts.values()) m.clear();   // PEERLIGHT2
       peerCandleMounts.clear();
       clearSparks(); fx.clear();   // IMPACTFX: the bursts die with the engine
+      stones.clear();   // Stone's Throw: and the chips
       clearKills();   // STOREFRONT: and the kill effects, ghosts and all
       if (killPass) { const p = killPass; killPass = null; p.destroy(); }
       mwFx.destroy();   // MW-SPELLFX1: and the Morrowind effects, GL and all
@@ -1935,6 +1946,7 @@ export function createPlayerMagic({
       for (const m of missiles) retireMissile(m);
       missiles.length = 0;
       clearSparks(); fx.clear();   // IMPACTFX: a load or a teleport leaves no burst behind in the old place
+      stones.clear();   // Stone's Throw: nor a chip
       clearKills();   // STOREFRONT: nor a kill effect
       mwFx.clear();   // MW-SPELLFX1: nor a Morrowind effect
     },
@@ -1952,7 +1964,7 @@ export function createPlayerMagic({
      *  no depth: whatever is drawn after it paints over it - AUDIT STOREFRONT RENDER L3), under the renderer's own camera
      *  and fog. Answers whether it drew (it marks the foreign pass itself). */
     drawFx() {
-      const mw = drawKills() + Number(mwFx.draw()) > 0;   // STOREFRONT: the kill effects; MW-SPELLFX1: Morrowind's spell effects, through the renderer's own particle path
+      const mw = stones.draw(missiles) + drawKills() + Number(mwFx.draw()) > 0;   // STOREFRONT: the kill effects; MW-SPELLFX1: Morrowind's spell effects, through the renderer's own particle path
       if (!fx.live || fxBroken || !renderer?.gl || !renderer._proj || !renderer._view) return mw;
       const n = fx.build();
       if (!n) return mw;
@@ -2007,8 +2019,9 @@ export function createPlayerMagic({
      *  a missile of its element from their eye along their aim, and a touch, self or area cast flashes where it went
      *  off. Visual only - nothing is applied, spent, tallied or heard as a hit. A foe the game server runs casts through
      *  here too (`casterFoe`, gsMagicHost.js castOneShot): its missile passes its caster by, and stops on another foe
-     *  only for an area at range, as the server flies it. */
-    spellVisual({ from, dir, element = 4, rangeType = 2, casterId = null, casterFoe = null }) {
+     *  only for an area at range, as the server flies it. A cast of `stones` (Stone's Throw's count and width) rises
+     *  round them and is thrown. */
+    spellVisual({ from, dir, element = 4, rangeType = 2, casterId = null, casterFoe = null, stones: volley = null }) {
       if (!Array.isArray(from) || from.length !== 3 || !from.every(Number.isFinite)) return false;
       const el = Number.isInteger(element) && element >= 0 && element <= 4 ? element : 4;
       // SPELLFX2 (2026-09-23, per-request: "give the spell projectiles sound and casting sound like the player has
@@ -2027,7 +2040,8 @@ export function createPlayerMagic({
       mwFx.cast(look, feet, quiet ? { alpha: quiet.alpha } : undefined);
       if (rangeType === 2 || rangeType === 4) {
         if (!Array.isArray(dir) || dir.length !== 3 || !dir.every(Number.isFinite)) return false;
-        missiles.push(withBolt({ spell: look, pos: [...from], dir: [...dir], age: 0, batch: null, fromPlayer: null, casterFoe, visual: true, casterId, quiet }));   // MW-SPELLFX1: its bolt; EG-ZG: and its quiet share
+        const flights = volley ? stones.volleyOf(from, dir, volley, foes()) : [{ pos: [...from], dir: [...dir] }];   // a peer's Stone's Throw rises as mine does
+        for (const flight of flights) missiles.push(withBolt({ spell: look, age: 0, batch: null, fromPlayer: null, casterFoe, visual: true, casterId, quiet, ...flight }));   // MW-SPELLFX1: its bolt; EG-ZG: and its quiet share
         return true;
       }
       // a touch goes off at arm's length along the aim; a self or area cast on the caster's own body

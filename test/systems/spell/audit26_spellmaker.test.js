@@ -14,7 +14,7 @@ import {
   allowedTargetsOf, allowedElementsOf, updateAllowedButtons,
   enforceSelected, cycleAllowed, firstAllowedIndex,
   TARGET_FLAGS, ELEMENT_FLAGS,
-  TARGET_FLAGS_ALL, TARGET_FLAGS_SELF, TARGET_FLAGS_OTHER,
+  TARGET_FLAGS_ALL, TARGET_FLAGS_SELF, TARGET_FLAGS_OTHER, TARGET_FLAGS_THROWN,
   ELEMENT_FLAGS_ALL, ELEMENT_FLAGS_MAGIC_ONLY,
   DEFAULT_TARGET_INDEX, DEFAULT_ELEMENT_INDEX,
 } from '../../../src/systems/spell/spellMaker.js';
@@ -46,9 +46,14 @@ test('audit26 F181: every offered effect classifies, and the three target sets a
   const seen = new Set();
   for (const e of SPELL_MAKER_EFFECTS) {
     const t = allowedTargetsOf(e.type, e.subType);
-    assert.ok([TARGET_FLAGS_ALL, TARGET_FLAGS_SELF, TARGET_FLAGS_OTHER].includes(t),
-      `${e.key} got ${t}, which is not one of DFU's three sets`);
-    seen.add(t);
+    if (e.key === '47,255') {
+      // Stone's Throw, the port's own: a stone is thrown, so at range alone - the one set DFU never uses
+      assert.equal(t, TARGET_FLAGS_THROWN, `${e.key} is thrown at range alone`);
+    } else {
+      assert.ok([TARGET_FLAGS_ALL, TARGET_FLAGS_SELF, TARGET_FLAGS_OTHER].includes(t),
+        `${e.key} got ${t}, which is not one of DFU's three sets`);
+      seen.add(t);
+    }
     const el = allowedElementsOf(e.type, e.subType);
     assert.ok(el === ELEMENT_FLAGS_ALL || el === ELEMENT_FLAGS_MAGIC_ONLY, `${e.key} elements ${el}`);
   }

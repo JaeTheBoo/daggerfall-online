@@ -200,8 +200,8 @@
   {
     "name": "MWSPELLFX1-my-missile-flies-bare",
     "file": "src/scenes/hostMagic.js",
-    "old": "    withBolt(missiles[missiles.length - 1]);   // MW-SPELLFX1: and its bolt",
-    "new": "    void 0;",
+    "old": "for (const flight of flights) missiles.push(withBolt({ spell: sp, cast, age: 0, batch: null, fromPlayer: true, ...reaches, ...flight }));",
+    "new": "for (const flight of flights) missiles.push({ spell: sp, cast, age: 0, batch: null, fromPlayer: true, ...reaches, ...flight });",
     "tests": [
       "test/formats/morrowind/mwspellfx1.test.js"
     ]
@@ -264,8 +264,8 @@
   {
     "name": "MWSPELLFX1-drawn-by-nobody",
     "file": "src/scenes/hostMagic.js",
-    "old": "      const mw = drawKills() + Number(mwFx.draw()) > 0;   // STOREFRONT: the kill effects; MW-SPELLFX1: Morrowind's spell effects, through the renderer's own particle path",
-    "new": "      const mw = drawKills() > 0;",
+    "old": "      const mw = stones.draw(missiles) + drawKills() + Number(mwFx.draw()) > 0;   // STOREFRONT: the kill effects; MW-SPELLFX1: Morrowind's spell effects, through the renderer's own particle path",
+    "new": "      const mw = stones.draw(missiles) + drawKills() > 0;",
     "tests": [
       "test/formats/morrowind/mwspellfx1.test.js"
     ]

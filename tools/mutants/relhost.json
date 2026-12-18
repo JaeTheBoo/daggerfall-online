@@ -87,8 +87,8 @@
   {
     "name": "RELHOST-seed-drops-the-third-party-credits",
     "file": ".github/workflows/public-copy.yml",
-    "old": "            | grep -zv -e '^vendor/' -e '^SECURITY\\.md$' -e '^SUPPORT\\.md$' -e '^public/sfx/SOURCES\\.md$' \\\n",
-    "new": "            | grep -zv -e '^SECURITY\\.md$' -e '^SUPPORT\\.md$' -e '^public/sfx/SOURCES\\.md$' \\\n",
+    "old": "            | grep -zv -e '^vendor/' -e '^SECURITY\\.md$' -e '^SUPPORT\\.md$' -e '^public/.*/SOURCES\\.md$' \\\n",
+    "new": "            | grep -zv -e '^SECURITY\\.md$' -e '^SUPPORT\\.md$' -e '^public/.*/SOURCES\\.md$' \\\n",
     "tests": [
       "test/tooling/releasehost.test.js"
     ],

@@ -18,6 +18,7 @@ import {
   ELEMENT_FLAGS_MAGIC_ONLY,
 } from './spellMaker.js';
 import { SPELL_MAKER_EFFECTS } from './spellEffects.js';
+import { isStoneThrowEffect, stoneCountOf, STONE_COUNT_FIELD, STONE_COUNT_MIN, STONE_COUNT_MAX } from './stoneEffect.js';
 
 /** The numbers past an effect's type and subtype, in the wire's order: each one a spinner of the maker's. */
 export const MADE_SETTINGS = Object.freeze(SPELL_EFFECT_KEYS.slice(2));
@@ -34,12 +35,26 @@ const real = (e) => e?.type >= 0;
 /** An effect's key as the maker lists it. @param {{ type: number, subType: number }} e */
 export const madeEffectKey = (e) => `${e.type & 0xff},${e.subType & 0xff}`;
 
+/** An effect's numbers as text, a Stone's Throw's stones last where it names them. @param {any} e */
+const effectNumbers = (e) => [...SPELL_EFFECT_KEYS.map((k) => e[k]), ...(e[STONE_COUNT_FIELD] == null ? [] : [`s${e[STONE_COUNT_FIELD]}`])].join(',');
+
 /** What a spell does, as text: its range, its element and each real effect's numbers. Two spells alike do the same. @param {any} spell */
 export const whatItDoes = (spell) =>
   `${spell.rangeType};${spell.element}${spell.effects
     .filter(real)
-    .map((/** @type {any} */ e) => `|${SPELL_EFFECT_KEYS.map((k) => e[k]).join(',')}`)
+    .map((/** @type {any} */ e) => `|${effectNumbers(e)}`)
     .join('')}`;
+
+/**
+ * Whether an effect's stones are ones the maker gives: a whole number on its Stones spinner for Stone's Throw, where it
+ * names them, and none at all on any other effect.
+ * @param {any} e
+ */
+export const madeStonesOk = (e) => {
+  const stones = e[STONE_COUNT_FIELD];
+  if (stones == null) return true;
+  return isStoneThrowEffect(e) && Number.isSafeInteger(stones) && stones >= STONE_COUNT_MIN && stones <= STONE_COUNT_MAX;
+};
 
 /** A made spell's own index, kept when it can name no stock record and no ready-made band. @param {unknown} i */
 const ownIndex = (i) =>
@@ -71,6 +86,7 @@ export function madeByMaker(spell) {
     const key = madeEffectKey(e);
     if (!offered().has(key)) return false;
     if (!MADE_SETTINGS.every((k) => Number.isSafeInteger(e[k]) && e[k] >= 0 && e[k] <= spinnerRange(k, key)[1])) return false;
+    if (!madeStonesOk(e)) return false;
     targets &= allowedTargetsOf(e.type & 0xff, e.subType & 0xff);
     elements |= allowedElementsOf(e.type & 0xff, e.subType & 0xff);
   }
@@ -99,6 +115,7 @@ export function madeSpellHeld(spell) {
     /** @type {Record<string, number>} */
     const held = { type: e.type, subType: e.subType };
     for (const k of MADE_SETTINGS) held[k] = Math.max(0, Math.min(spinnerRange(k, key)[1], Math.trunc(e[k])));
+    if (isStoneThrowEffect(e) && e[STONE_COUNT_FIELD] != null) held[STONE_COUNT_FIELD] = stoneCountOf(e);
     effects.push(held);
   }
   if (!allowedBy(spell, targets, elements)) return null;

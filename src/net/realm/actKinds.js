@@ -44,10 +44,11 @@ export const spellNameOk = (v, most = SPELL_NAME_MAX) =>
   typeof v === 'string' && v.length >= 1 && v.length <= most && !/[\u0000-\u001f\u007f]/.test(v);
 /** One of the icons the pickers show. @param {unknown} v */
 export const iconOk = (v) => whole(v, 0, SPELL_ICONS - 1);
-/** A made effect as the wire carries it: its type, its subtype and its 11 settings (gsWire.js SPELL_EFFECT_KEYS). */
+/** A made effect as the wire carries it: its type, its subtype and its 11 settings (gsWire.js SPELL_EFFECT_KEYS), and a
+ *  Stone's Throw's stones as a 14th (spellActs.js madeRows). */
 const madeRow = (/** @type {unknown} */ v) =>
   Array.isArray(v) &&
-  v.length === 13 &&
+  (v.length === 13 || v.length === 14) &&
   whole(v[0], 0, 255) &&
   whole(v[1], -1, 255) &&
   v.slice(2).every((n) => whole(n, 0, 255));

@@ -29,8 +29,8 @@
   {
     "name": "GSSF-a-thrown-gift-untold-in-a-cell",
     "file": "src/scenes/gsMagicHost.js",
-    "old": " || (ledRoom() && near(spell)) || given(spell))) return false;\n",
-    "new": " || (ledRoom() && near(spell)))) return false;\n",
+    "old": " || (ledRoom() && near(spell)) || given(spell) || thrown(spell))) return false;\n",
+    "new": " || (ledRoom() && near(spell)) || thrown(spell))) return false;\n",
     "tests": [
       "test/server/gameserver_mategift.test.js"
     ]
@@ -74,8 +74,8 @@
   {
     "name": "GSSF-the-server-flies-a-missile-over-no-ground",
     "file": "game-server/src/spells.js",
-    "old": "    if (!this.flight?.spell || !this._hasGround()) return { flew: false };\n",
-    "new": "    if (!this.flight?.spell) return { flew: false };\n",
+    "old": "    if (!this.flight?.spell || !this._hasGround()) return throwsStone(spell) ? this._thrown(s, cast.n, spell, level, place, token, m.pos, nowMs) : { flew: false };\n",
+    "new": "    if (!this.flight?.spell) return throwsStone(spell) ? this._thrown(s, cast.n, spell, level, place, token, m.pos, nowMs) : { flew: false };\n",
     "tests": [
       "test/server/gameserver_mategift.test.js"
     ]

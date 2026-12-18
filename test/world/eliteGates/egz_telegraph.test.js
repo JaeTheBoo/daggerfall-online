@@ -559,7 +559,7 @@ test('EG-ZG THE QUIET COMPANY\'S ALLIES (section 25.4): no word, every ally\'s s
   // the spell engine's doors (scenes/hostMagic.js) and the effects' (scenes/mwMagicFx.js)
   const M = read('src/scenes/hostMagic.js');
   assert.match(M, /const quiet = egAllyLook\(\);\n {6}mwFx\.cast\(look, feet, quiet \? \{ alpha: quiet\.alpha \} : undefined\);/, 'a peer\'s casting effects at the share');
-  assert.match(M, /visual: true, casterId, quiet \}\)\);/, 'its missile carries it');
+  assert.match(M, /visual: true, casterId, quiet(?:, [^\n]*)? \}\)\);/, 'its missile carries it');
   assert.match(M, /if \(m\.quiet\) m\.batch\.conceal = allyConceal\(m\.quiet\);/, 'its flat translucent');
   assert.match(M, /if \(m\.quiet\) \{ impacts\.showImpactFlash\(missileArchive\(m\.spell\.element\), pos, m\.scale \?\? 1, allyConceal\(m\.quiet\)\); return; \}/, 'its impact the classic flash alone - no burst in light, no kick');
   assert.match(M, /if \(rangeType === 1 && !quiet\) landFx\(/, 'a touch\'s spray and light none');

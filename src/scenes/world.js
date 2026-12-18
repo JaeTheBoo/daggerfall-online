@@ -923,7 +923,7 @@ import { appStorage } from '../systems/appStorage.js';   // ACC1d: where that se
 import { createStaffMessages } from '../net/staffMessages.js';   // STAFF-PANEL5-MESSAGE: Message on screen, the game's half
 import { createStaffFreezeHost } from './staffFreezeHost.js';   // STAFF-PANEL5-FREEZE: the staff freeze's screen and the Staff tab
 import { skyClassicMinutes, wallMsForSkyMinutes, skyMinutesPerMsAt } from '../net/skyLaw.js';   // TIME1: the sky's own clock, installed beside the event clock
-import { POSE_STRIKES, isWorldRoom, isCellRoom, cellHaloFor, actFrameFits, sharedClassicMinutes, wallMsForClassicMinutes } from '../net/wire.js';   // WORLD6b-iii(b): the cell seam's halo   // MAC7 #1: the swing's kind on the wire; AUDIT WORLD4 A1: whether an act frame can be said at all
+import { POSE_STRIKES, stonePoseFields, stonesOfPose, isWorldRoom, isCellRoom, cellHaloFor, actFrameFits, sharedClassicMinutes, wallMsForClassicMinutes } from '../net/wire.js';   // WORLD6b-iii(b): the cell seam's halo   // MAC7 #1: the swing's kind on the wire; AUDIT WORLD4 A1: whether an act frame can be said at all
 import { WILD_DATA_MAX, WILD_ITEMS_MAX, POSE_RIDE } from '../net/wire.js';   // INT9 (AUDIT): a deposit's chunks, bounded by the wire's frame; COATS3D: POSE_RIDE - a peer on a horse rides the 3D one
 import { hasDaggerfallArrows } from '../combat/fpArm.js';   // MAC7 #2: the arrow bit on the wire - weaponRig's own read
 import { drawText } from '../ui/text.js';   // ONLINE1: the session's status line
@@ -26457,7 +26457,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       wd: rig.playerWeapon.sheathed ? 0 : (wm?.isBow && wm.state === 'StrikeUp' ? 2 : 1),
       an: rig.swing.n, as: Math.max(0, POSE_STRIKES.indexOf(rig.swing.strike)),
       am: hasDaggerfallArrows(playerEntity.items) ? 1 : 0, sr: (live ? live.armed : magic.spellArmed()) ? 1 : 0,
-      cn: wireCast.n, cr: wireCast.rangeType | 0, ce: wireCast.element ?? 4,   // SPELLFX1: and its element, so the peers draw the right missile; DRAGON-SHOTS: the dragon's volleys counted in
+      cn: wireCast.n, cr: wireCast.rangeType | 0, ce: wireCast.element ?? 4, ...stonePoseFields(wireCast.stone),   // a Stone's Throw's stones; SPELLFX1: and its element, so the peers draw the right missile; DRAGON-SHOTS: the dragon's volleys counted in
       ar: rig.shot?.n ?? 0,   // SPELLFX1: and the arrows loosed, so the peers draw the shafts
       // RIDE: the mount - the horse or the cart, outdoors (a door dismounts), and which of Eye Of The Beholder's five
       // mounted sprite sets this player chose, so the others draw the rider they drew themselves
@@ -26639,7 +26639,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       const eye = [feet[0], feet[1] + (s.rd ? RIDE_EYE_HEIGHT : h - 0.2), feet[2]];   // AUDIT RIDE: a rider's eye is the saddle's (PlayerHeightChanger's ride height), not a standing body's
       const dir = [Math.sin(s.yaw) * Math.cos(s.pitch), Math.sin(s.pitch), Math.cos(s.yaw) * Math.cos(s.pitch)];   // socialFwd's own formula - the pose's yaw/pitch ARE the sender's cam
       if (was.cn !== cn) {
-        try { drawPeerCast(fx, { from: eye, dir, element: s.ce ?? 4, rangeType: s.cr | 0, casterId: p.id }, s.rd); } catch (err) { console.warn(`[online] a peer's cast visual threw: ${err?.message ?? err}`); }   // DRAGON-SHOTS: a dragon rider's from both cannons
+        try { drawPeerCast(fx, { from: eye, dir, element: s.ce ?? 4, rangeType: s.cr | 0, stones: stonesOfPose(s), casterId: p.id }, s.rd); } catch (err) { console.warn(`[online] a peer's cast visual threw: ${err?.message ?? err}`); }   // DRAGON-SHOTS: a dragon rider's from both cannons
       }
       // SPELLFX1: and their ARROW - a shaft from their eye along their aim, in the live mode's own arrow pool
       if (was.ar !== ar) {

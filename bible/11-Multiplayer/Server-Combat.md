@@ -933,7 +933,8 @@ of its own (`_fault`). The core counts it (`faults`), logs the first, and flies 
 room's foes then run their held effects' rounds even when the shots' step throws (`RoomFoes.step`), and the throw
 still reaches the room's guard.
 
-**The caps.** One owner keeps at most `FLIGHTS_PER_OWNER_MAX` flights in the air, and a room `FLIGHTS_PER_ROOM_MAX`.
+**The caps.** One owner keeps at most `FLIGHTS_PER_OWNER_MAX` flights in the air, a full volley of Stone's Throw,
+and a room `FLIGHTS_PER_ROOM_MAX`, eight owners at that cap.
 Past either cap the launching owner's own oldest drops, so no owner's shot ends another's. A full room refuses an
 owner that holds none of its flights and counts it (`refused`). A seat's shot and cast ask first (`refuses`), so one
 refused for a room full of shots or missiles takes nothing from the bank, sets no cooldown, starts no draw's clock
@@ -1444,6 +1445,11 @@ missile radius and life, and meets a wall from its middle, as the client's spell
 - **A seat's** (`flight.spell`) leaves the cast's eye down its aim. It strikes the room's foes, the rest
   encounters among them. A single target lands on the foe it meets through `RoomSpells.landAt`, as a touch lands.
   A room full of others' flights refuses the cast first (`a room full of missiles`), so it spends nothing.
+- **A volley of stones** (Stone's Throw, `06-Systems/Stones-Throw.md`) is a seat's flight for each stone. Each
+  starts where its stone rises in front of the caster at eye height, and aims at the point under the crosshair, the
+  room's live foes the bodies the aim may meet (`stoneVolley`, the page's own law). Each waits there for its
+  `hold`, `STONE_RISE_S` and `STONE_THROW_GAP_S` for each stone before it, and meets nothing while it waits. Its
+  life counts from then, and it lands the whole spell.
 - **A foe's** (`flight.foeSpell`) leaves its middle, aimed once as it leaves at the middle of the hunted seat's
   believed body: the client's aim for a caster's missile. It strikes the seats, never its caster, and meets a foe
   only where it stands now (`rewind` false). A single target lands on the first seat it meets, which gets one
@@ -1458,8 +1464,7 @@ missile radius and life, and meets a wall from its middle, as the client's spell
 casters): about 0.19 ms a tick at p50 and 0.37 ms at p99, about 0.006 ms more at p50 than with no spells. That is
 mostly each caster's choice. With 30 foes each holding a burn, a tick costs about 0.012 ms more.
 
-**The cost of missiles.** Measured on the box in the castle with 8 seats and the room's cap of 64 spell missiles
-kept in the air: a tick costs about 2.30 ms at p50, against 2.16 ms with none. The flights' own step
+**The cost of missiles.** Measured on the box in the castle with 8 seats and 64 spell missiles kept in the air: a tick costs about 2.30 ms at p50, against 2.16 ms with none. The flights' own step
 (`flights.step`) is about 0.13 ms of that, since the grid hands each step only the bodies near its missiles.
 
 ## Loot
@@ -1867,6 +1872,13 @@ server (`gsMagicHost.js` `land`): one `cast` frame a release, naming each held f
 strikes each by its own roll (`spells.js` `_reached`) if it is held and alive, within a missile's whole flight
 of the seat's body, and within `REACHED_WIDTH_M` of the first one struck. A spell at one target strikes one.
 The cast is paid for then, once. In a dungeon the server flies the missile itself, at a held loose stand too.
+
+**A Stone's Throw at a held foe.** In a cell and a building the page tells a Stone's Throw as it leaves
+(`gsMagicHost.js` `thrown`), and the server charges the cast then, once, and keeps it (`spells.js` `_thrown`). Each
+stone that reaches a held foe sends a `stone` frame, naming the cast's number and the foe (`gsWire.js`
+`readGsStone`). The server strikes the foe by its own roll (`spells.js` `stone`) while the cast has stones left,
+within `THROW_WINDOW_MS` of the cast, if the foe is held, alive and within a missile's whole flight of where the cast
+left. A seat's last `THROWS_KEPT` casts are kept.
 
 **Which foes.** `ledKind`: an encounter's own foe, a quest's foe or a watchman, plain or standing as an elite or a
 champion, and a plain foe with boss traits, such as a hold's captain where no elite stands. A raid's leader, the

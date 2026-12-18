@@ -228,7 +228,7 @@ test('public copy: the seed is main\'s tree as one commit with no history, the i
       'src/a.js': 'export const a = 1;\n', LICENSE: 'MIT\n', 'README.md': 'the old readme\n',
       'CLAUDE.md': 'rules\n', 'src/scenes/CLAUDE.md': 'rules\n', '.claude/skills/x/SKILL.md': 'skill\n', 'bible/Home.md': 'docs\n',
       'bible/01-Overview/notes.txt': 'not markdown, still the bible\n', 'WORLD_2.0.md': 'plan\n', 'tools/l10n/BRIEF.md': 'brief\n',
-      'vendor/mod/README.md': 'permission record\n', 'public/sfx/SOURCES.md': 'credits\n', 'SECURITY.md': 'policy\n', 'SUPPORT.md': 'support\n',
+      'vendor/mod/README.md': 'permission record\n', 'public/sfx/SOURCES.md': 'credits\n', 'public/art/rock/SOURCES.md': 'credits\n', 'SECURITY.md': 'policy\n', 'SUPPORT.md': 'support\n',
       '.github/public-copy/README.md': '# Open edition\n\nAs it stood on {{DAY}}.\n',
     };
     for (const [f, text] of Object.entries(files)) {
@@ -262,7 +262,7 @@ test('public copy: the seed is main\'s tree as one commit with no history, the i
         GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.file://${into}.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/o/pub.git',
       },
     });
-    const KEPT = ['LICENSE', 'README.md', 'SECURITY.md', 'SUPPORT.md', 'public/sfx/SOURCES.md', 'src/a.js', 'vendor/mod/README.md'];
+    const KEPT = ['LICENSE', 'README.md', 'SECURITY.md', 'SUPPORT.md', 'public/art/rock/SOURCES.md', 'public/sfx/SOURCES.md', 'src/a.js', 'vendor/mod/README.md'];
     const r = seed(far);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /::add-mask::/, 'the encoded token is masked before it is used');

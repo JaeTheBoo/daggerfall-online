@@ -34,7 +34,7 @@
 // window says so. DFU has no such marking; it is the port telling
 // the truth about its own residue rather than taking the money quietly.
 
-import { localizedStrings, localizedTable } from '../textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
+import { localizedStrings, localizedTable, t } from '../textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 
 /** The 8 attributes in DFCareer.Stats order - note PERSONALITY is 5,
  *  ahead of Speed, which is the order the classic subType uses. */
@@ -51,7 +51,8 @@ export const STAT_SUBGROUPS = Object.freeze([
 
 const D = 'duration',
   C = 'chance',
-  M = 'magnitude';
+  M = 'magnitude',
+  S = 'stones'; // Stone's Throw's own: how many stones it throws
 // [type, subType, group, subgroup, supports]
 const ROWS = [
   [0, 255, 'Paralyze', '', [D, C]],
@@ -123,6 +124,9 @@ const ROWS = [
   // caster reveals reach party mates in the same dungeon (systems/party/partyMap.js). Duration alone, and CRAFTABLE: a copy
   // made offline is a harmless buff (no party, nothing shared); sold ready-made at the spell shop online.
   [46, 255, 'Shared Cartography', '', [D]],
+  // The port's own (no classic key uses 47): a stone torn from the ground and thrown at the crosshair, dealing its
+  // magnitude as Damage Health does (systems/spell/stoneThrow.js).
+  [47, 255, "Stone's Throw", '', [M, S]],
   [30, 255, 'Water Breathing', '', [D]],
   [31, 255, 'Water Walking', '', [D]],
   [33, 0, 'Pacify', 'Animal', [C]],
@@ -318,6 +322,7 @@ export const PORTED_KEYS = new Set([
   '29,255', // Morph Self (V2a - the arm calls the racial override)
   '45,255', // Resurrect (RESURRECT1 - the arm is the cast engine's, at a fallen party member's body)
   '46,255', // Shared Cartography (PARTY-MAP - BUFF_KINDS; the share is systems/party/partyMap.js)
+  '47,255', // Stone's Throw (the Damage Health arm; the stone is the cast engine's)
   '30,255', // Water Breathing
   '31,255', // Water Walking
   '6,0',
@@ -370,7 +375,7 @@ const PAREN_DISPLAY_NAME = new Set([
 const ENGLISH_NAMES = new Map();
 
 /** Every effect the Spell Maker offers: { key, type, subType, group,
- *  subgroup, name, duration, chance, magnitude, ported }. `group`,
+ *  subgroup, name, duration, chance, magnitude, stones, ported }. `group`,
  *  `subgroup` and `name` are GroupName, SubGroupName and DisplayName,
  *  read in the player's language each time they are read. */
 export const SPELL_MAKER_EFFECTS = Object.freeze(
@@ -403,6 +408,7 @@ export const SPELL_MAKER_EFFECTS = Object.freeze(
           duration: supports.includes(D),
           chance: supports.includes(C),
           magnitude: supports.includes(M),
+          stones: supports.includes(S),
           ported: PORTED_KEYS.has(key),
           // AllowedCraftingStations != None. A false row is in the REGISTRY
           // (so the spellbook can name the effect) and out of the maker's
@@ -655,7 +661,23 @@ export const PORT_EFFECT_DESCRIPTIONS = new Map([
     ]),
   ],
 ]);
-export const portEffectDescription = (key) => PORT_EFFECT_DESCRIPTIONS.get(key) ?? null;
+/** The port's own effects whose rows go through the text core, read as the box asks for them so they come in the
+ *  player's language. */
+const PORT_EFFECT_DESCRIPTIONS_READ = new Map([
+  [
+    '47,255',
+    () =>
+      Object.freeze([
+        "Stone's Throw",
+        t('spellbook.effect.stoneThrow.line1', 'Tears a stone from the ground.'),
+        t('spellbook.effect.stoneThrow.line2', 'Throws it at the point you aim at.'),
+        t('spellbook.effect.stoneThrow.line3', 'The first foe it strikes takes damage.'),
+      ]),
+  ],
+]);
+/** The rows of a port effect's spellbook box, or null for a key the port did not add. */
+export const portEffectDescription = (key) =>
+  PORT_EFFECT_DESCRIPTIONS.get(key) ?? PORT_EFFECT_DESCRIPTIONS_READ.get(key)?.() ?? null;
 
 /** ROAD-E E8 - SpellMakerDescription, the record the SETTINGS EDITOR
  *  puts on its parchment (DaggerfallEffectSettingsEditorWindow.cs

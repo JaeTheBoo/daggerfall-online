@@ -120,7 +120,8 @@ import {
 } from '../../systems/spell/spellMaker.js';
 import { goldAmount } from '../../systems/court.js';
 import { firstHotkey, shortcutBinding, sequenceString, normalizeCode } from '../../systems/dialogShortcuts.js';
-import { localizedStrings } from '../../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
+import { localizedStrings, t } from '../../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
+import { STONE_COUNT_FIELD } from '../../systems/spell/stoneEffect.js';
 import { makerPrice } from '../../systems/spell/spellPrices.js'; // the maker's price, the one the realm's spellMake act charges
 import { madeRows } from '../../systems/spell/spellActs.js';
 import { bookAct } from '../../systems/spell/bookActs.js'; // a made spell is a realm act
@@ -287,8 +288,15 @@ export const EDITOR_RECTS = Object.freeze({
   magnitudeLevelBase: [144, 134, SPINNER_W, SPINNER_H],
   magnitudeLevelHigh: [184, 134, SPINNER_W, SPINNER_H],
   magnitudePerLevel: [235, 134, SPINNER_W, SPINNER_H],
+  // Stone's Throw's Stones: no cell of the art's, in the free space between the duration row's end and Exit
+  [STONE_COUNT_FIELD]: [256, 94, SPINNER_W, SPINNER_H],
   exit: [281, 94, 24, 16],
 });
+/** The Stones spinner's label, centred in the free space left of its cell, and the shade drawn where the art has no box. */
+export const EDITOR_STONES_LABEL = Object.freeze([228, 99, 27]);
+const EDITOR_STONES_BOX_COLOR = Object.freeze([0.2, 0.2, 0.2, 0.9]);
+/** The Stones spinner's label: one word, so the narrow space holds it. */
+export const stonesLabel = () => t('spellmaker.stones', 'Stones');
 /** Which support flag gates each spinner (InitControlState, :268-315). */
 export const EDITOR_COMPONENT = Object.freeze({
   durationBase: 'duration',
@@ -302,6 +310,7 @@ export const EDITOR_COMPONENT = Object.freeze({
   magnitudeLevelBase: 'magnitude',
   magnitudeLevelHigh: 'magnitude',
   magnitudePerLevel: 'magnitude',
+  [STONE_COUNT_FIELD]: 'stones',
 });
 /** The description parchment: parent (5,19,312,69) centred (:168-170)
  *  puts it at x4, and the 306-wide child centred inside that at x7
@@ -461,6 +470,12 @@ export class EffectSettingsEditorWindow {
     drawImg(renderer, _editorArt, m, 0, 0);
 
     const slot = this.deps.slot;
+    if (this.enabled(STONE_COUNT_FIELD)) {
+      const [x, y, w, h] = EDITOR_RECTS[STONE_COUNT_FIELD];
+      drawRect(renderer, m, x, y, w, h, EDITOR_STONES_BOX_COLOR);
+      const [labelX, labelY, labelW] = EDITOR_STONES_LABEL;
+      shadowText(renderer, font, stonesLabel(), m, labelX, labelY, { align: 'center', w: labelW });
+    }
     for (const [field, cell] of Object.entries(EDITOR_RECTS)) {
       if (field === 'exit' || !this.enabled(field)) continue;
       const value = String(slot?.settings?.[field] ?? 0);
@@ -698,7 +713,7 @@ export class SpellMakerWindow {
       key: effect.key,
       // SetEffectTemplate -> SetSpinners(new EffectSettings()) (:388-392):
       // a fresh template starts every spinner at its own range floor.
-      settings: blankEffectSettings(),
+      settings: blankEffectSettings(effect.key),
     };
     this._updateAllowedButtons();
     this.editOrDeleteSlot = slot;

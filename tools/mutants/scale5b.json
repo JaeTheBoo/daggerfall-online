@@ -12,8 +12,8 @@
   {
     "name": "SCALE5b-field-dropped",
     "file": "src/net/wire.js",
-    "old": "export const POSE_DEFAULTS = Object.freeze({ mv: 0, wd: 0, an: 0, as: 0, am: 0, sr: 0, cn: 0, cr: 0, ce: 4, ar: 0, fk: 0 });",
-    "new": "export const POSE_DEFAULTS = Object.freeze({ mv: 0, wd: 0, an: 0, as: 0, am: 0, sr: 0, cn: 0, cr: 0, ce: 0, ar: 0, fk: 0 });",
+    "old": "export const POSE_DEFAULTS = Object.freeze({ mv: 0, wd: 0, an: 0, as: 0, am: 0, sr: 0, cn: 0, cr: 0, ce: 4, cs: 0, cz: 0, ar: 0, fk: 0 });",
+    "new": "export const POSE_DEFAULTS = Object.freeze({ mv: 0, wd: 0, an: 0, as: 0, am: 0, sr: 0, cn: 0, cr: 0, ce: 0, cs: 0, cz: 0, ar: 0, fk: 0 });",
     "tests": [
       "test/net/scale5b.test.js"
     ],

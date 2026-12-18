@@ -7,11 +7,14 @@
 import { missileReach, sweptSphereContact, MISSILE_COLLIDER_RADIUS, MISSILE_LIFESPAN_S, BODY_CAPSULE_RADIUS, PLAYER_BODY_RADIUS } from '../../src/systems/spellcast.js';
 import { flightStop } from '../../src/systems/flightStop.js';
 import { CAPSULE_HEIGHT } from '../../src/player/motor.js';
+import { STONE_COUNT_MAX } from '../../src/systems/spell/stoneEffect.js';
 
-/** The most flights one owner keeps in the air: past it the owner's oldest is dropped. */
-export const FLIGHTS_PER_OWNER_MAX = 8;
+/** The most flights one owner keeps in the air, a Stone's Throw's fullest volley: past it the owner's oldest is dropped. */
+export const FLIGHTS_PER_OWNER_MAX = STONE_COUNT_MAX;
+/** The owners a room keeps room for at their own cap: the eight seats its missiles' cost is measured with. */
+const OWNERS_AT_CAP = 8;
 /** The most flights one room keeps in the air: past it the launching owner's oldest is dropped, or the launch refused. */
-export const FLIGHTS_PER_ROOM_MAX = 64;
+export const FLIGHTS_PER_ROOM_MAX = OWNERS_AT_CAP * FLIGHTS_PER_OWNER_MAX;
 /** A flight strikes the room's foes. */
 export const VS_FOES = 1;
 /** A flight strikes the seats' believed bodies. */
@@ -120,13 +123,14 @@ class FoeCells {
 
 /**
  * @typedef {{ owner: any, from: number[], dir: number[], speed: number, radius?: number, life?: number, vs?: number,
- *   swept?: boolean, skip?: any, data?: any, rewind?: boolean,
+ *   swept?: boolean, skip?: any, data?: any, rewind?: boolean, hold?: number,
  *   onHit: (flight: Flight, kind: 'foe'|'seat', body: any) => boolean,
  *   onWall?: ((flight: Flight, at: number[]) => void)|null, onEnd?: ((flight: Flight, why: string) => void)|null }} FlightSpec
  * `dir` is the aim, flown as the client flies it (a crouch dip may leave it longer than 1). `vs` says which bodies it
  * strikes, `skip` one it never strikes (its shooter). `swept` meets a wall by touch, as the client's player shaft
  * does. `rewind` (a player's flight, the default) meets a foe along its trail too, where the player saw it; a foe's
- * flight passes `false`. `onHit` answers true when the contact spends the flight, false to fly on through.
+ * flight passes `false`. `hold` is the seconds it waits at `from` before it flies, meeting nothing (a stone that
+ * rises first); its life counts from then. `onHit` answers true when the contact spends the flight, false to fly on.
  * @typedef {FlightSpec & { pos: number[], age: number, dead: boolean, struck: any[]|null, unit: number[], reach: number, stepLen: number, dt: number }} Flight
  */
 
@@ -196,6 +200,7 @@ export class Flights {
       skip: null,
       data: null,
       rewind: true,
+      hold: 0,
       onWall: null,
       onEnd: null,
       ...spec,
@@ -281,7 +286,9 @@ export class Flights {
 
   _fly(flight, dt, foes, seats) {
     flight.age += dt;
-    if (flight.age > flight.life) return this._end(flight, 'life');
+    const flown = flight.age - (flight.hold ?? 0);
+    if (flown <= 0) return undefined;
+    if (flown > flight.life) return this._end(flight, 'life');
     const step = flight.speed * dt;
     if (flight.dt !== dt) {
       // The client's reach for the step, at this flight's own radius; a tick of the same length reuses it.

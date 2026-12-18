@@ -31,6 +31,7 @@
 // finds it twice and believes it.
 
 import { savingThrow, rollMagnitude, EFFECT_FLAGS, careerTolerance, isDamageHealthEffect } from './spellcast.js';   // BAL9: the damage-health pair a pierce reads
+import { isStoneThrowEffect } from './spell/stoneEffect.js';
 import { mentorDamageTakenMult } from './mentorMode.js';   // SOFTCAP2: a leaf
 import { spellPowerMult, spellPierce, schoolMult } from './spell/spellPower.js';   // BAL9: my damage spell's power and pierce (a leaf); SCHOOLS2: every school past 100
 import { shieldRuleOf, shieldRuleFor, validShieldRule, strongerShieldRule } from './spell/shieldRule.js';
@@ -260,6 +261,7 @@ export const MAGIC_ONLY_KEYS = new Set([
   '33,2', '33,3', '35,255', '39,0', '39,1', '39,2', '40,255',
   '43,255', '44,255',
   '46,255',   // PARTY-MAP: Shared Cartography, the port's own - a self-buff, Magic as every buff here
+  '47,255',   // Stone's Throw, the port's own: a stone has no element to resist
 ]);
 
 /** THE BUFF LANDING ALERTS - every line DFU speaks on the frame a
@@ -446,7 +448,8 @@ export const entityIsParalyzed = (entity) =>
 const servedHolds = (entity, kind) => !!entity.activeEffects?.some((a) => a.served && a.kind === kind && !a.ended);
 
 export const isHealHealth = (e) => e.type === 10 && e.subType === 8;
-export const isDamageHealth = (e) => e.type === 4 && e.subType === 0;
+// Stone's Throw lands as Damage Health: only its flight differs.
+export const isDamageHealth = (e) => (e.type === 4 && e.subType === 0) || isStoneThrowEffect(e);
 export const isContinuousDamage = (e) => e.type === 1 && e.subType === 0;
 // SpellPoints (magicka): DamageSpellPoints (4, 2) and
 // ContinuousDamageSpellPoints (1, 2), verbatim. S15 PARITY FIX: the

@@ -75,13 +75,14 @@ export function dragonFire(now) {
   _volleys = (_volleys + 1) & 0xffff;
   return true;
 }
-/** DRAGON-SHOTS: the pose's cast from the rig's (`{ n, rangeType, element }`, combat/weapon/weaponRig.js) - its count plus my
- *  volleys, so each volley moves `cn` as a cast does; in the saddle every press is the cannons', a ranged shock.
- *  @param {{ n: number, rangeType: number, element: number }} cast */
+/** DRAGON-SHOTS: the pose's cast from the rig's (`{ n, rangeType, element, stone }`, combat/weapon/weaponRig.js) - its count
+ *  plus my volleys, so each volley moves `cn` as a cast does; in the saddle every press is the cannons', a ranged shock.
+ *  @param {{ n: number, rangeType: number, element: number, stone?: { count: number, size: number } | null }} cast */
 export const dragonWireCast = (cast) => ({
   n: (cast.n + _volleys) & 0xffff,
   rangeType: _ride ? 2 : cast.rangeType,
   element: _ride ? 3 : cast.element,
+  stone: _ride ? null : (cast.stone ?? null),
 });
 /** DRAGON-SHOTS: a peer's cast drawn (`fx`, the engine's spellVisual, with `look` its { from, dir, ... }) - from both cannons
  *  when the peer rides the dragon (`rd`, the pose's ride), else from the eye as any cast.

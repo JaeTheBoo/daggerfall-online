@@ -1769,6 +1769,11 @@
   "tr": "0fb70fe49711",
   "by": "claude-in-session"
  },
+ "credits.attributionSound.terms": {
+  "en": "25e437c32aa9",
+  "tr": "96f6e4932dd6",
+  "by": "claude-in-session"
+ },
  "credits.mudex.terms": {
   "en": "e2ad3a44cdad",
   "tr": "92515106644a",
@@ -1777,6 +1782,26 @@
  "credits.mudex.what": {
   "en": "dab7ae5a1402",
   "tr": "9bc83b07c72a",
+  "by": "claude-in-session"
+ },
+ "credits.stoneImpact.title": {
+  "en": "4778aa017f15",
+  "tr": "aed1d9efaa08",
+  "by": "claude-in-session"
+ },
+ "credits.stoneImpact.what": {
+  "en": "3d229b64fd1f",
+  "tr": "bb6128a3bedb",
+  "by": "claude-in-session"
+ },
+ "credits.stoneWhoosh.title": {
+  "en": "e910958809da",
+  "tr": "cbc578d96b50",
+  "by": "claude-in-session"
+ },
+ "credits.stoneWhoosh.what": {
+  "en": "0df06a2e227e",
+  "tr": "568b705c7fc3",
   "by": "claude-in-session"
  },
  "decor.act.none": {
@@ -6492,6 +6517,36 @@
  "spellbook.effect.magnitude": {
   "en": "032e12a22bdd",
   "tr": "f6f5a7f5cae4",
+  "by": "claude-in-session"
+ },
+ "spellbook.effect.stoneThrow.line1": {
+  "en": "502eefb7e87c",
+  "tr": "6224aa69c0ed",
+  "by": "claude-in-session"
+ },
+ "spellbook.effect.stoneThrow.line2": {
+  "en": "9495e3e28a77",
+  "tr": "cd7eb6f871a0",
+  "by": "claude-in-session"
+ },
+ "spellbook.effect.stoneThrow.line3": {
+  "en": "901a61eb84f3",
+  "tr": "4955226a6215",
+  "by": "claude-in-session"
+ },
+ "spellbook.effect.stones": {
+  "en": "81867c038bc3",
+  "tr": "50f4f00ff612",
+  "by": "claude-in-session"
+ },
+ "spellmaker.stones": {
+  "en": "09c28ae8f83b",
+  "tr": "4db661c44fd7",
+  "by": "claude-in-session"
+ },
+ "spellmaker.stonesThrown": {
+  "en": "8c8420d2fa03",
+  "tr": "55a696df9149",
   "by": "claude-in-session"
  },
  "staff.pilot.bar.health": {

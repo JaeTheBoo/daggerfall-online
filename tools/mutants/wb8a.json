@@ -67,8 +67,8 @@
   {
     "name": "WB8a-a-sway-missile-flies-past-him",
     "file": "src/scenes/hostMagic.js",
-    "old": "isSoulTrapEffect(e)) || spellSways(sp) });",
-    "new": "isSoulTrapEffect(e)) });",
+    "old": "isSoulTrapEffect(e)) || spellSways(sp) };",
+    "new": "isSoulTrapEffect(e)) };",
     "tests": [
       "test/systems/wb8a_never_swayed.test.js"
     ]

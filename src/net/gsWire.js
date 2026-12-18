@@ -12,6 +12,7 @@ import { eventTagOk, EVENT_ROLE_PACK, EVENT_ROLE_NAMED } from './eventKillLaw.js
 import { GS_VIT_ITEMS } from './gsItemUses.js';
 import { isPlaceCode } from './gsPlaceUses.js';
 import { GS_PAGE_HARM, GS_PAGE_HARMS_MAX } from './gsPageHarms.js';
+import { STONE_COUNT_FIELD } from '../systems/spell/stoneEffect.js';
 
 /** The most frames one input batch carries; a batch goes up every 50 ms. */
 export const IN_FRAMES_MAX = 64;
@@ -723,6 +724,8 @@ export function spellKey(spell) {
   for (const e of Array.isArray(spell?.effects) ? spell.effects : []) {
     if (!e || !(e.type >= 0)) continue;
     for (const k of SPELL_EFFECT_KEYS) mix(e[k]);
+    // a Stone's Throw's stones, read only where the effect names them, so every other spell keeps the key it had
+    if (e[STONE_COUNT_FIELD] != null) mix(`${STONE_COUNT_FIELD}=${e[STONE_COUNT_FIELD]}`);
   }
   return hash >>> 0;
 }
@@ -883,6 +886,17 @@ export function readGsGift(/** @type {any} */ frame) {
   if (!Array.isArray(mates) || !mates.length || mates.length > GS_GIFT_MATES_MAX) return null;
   if (!mates.every((id) => whoIdOf({ id })) || new Set(mates).size !== mates.length) return null;
   return { n: frame.n, as: mates.slice() };
+}
+
+/**
+ * A `stone` frame as the server takes it: a stone of the Stone's Throw released as cast `n`, which its page flew where
+ * the server has no ground, reached held foe `i`. Each stone names one foe, in a frame of its own. Null for anything
+ * malformed.
+ * @returns {{ n: number, i: number }|null}
+ */
+export function readGsStone(/** @type {any} */ frame) {
+  if (!frame || !count(frame.n) || frame.n > GS_CAST_N_MAX || !count(frame.i) || frame.i > GS_LOOT_NUMBER_MAX) return null;
+  return { n: frame.n, i: frame.i };
 }
 
 /**

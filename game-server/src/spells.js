@@ -37,6 +37,8 @@ import { DWARVEN_DRAGON_ID } from '../../src/characters/dwarvenDragonId.js';
 import { SeatMagic, SPELL_WORD } from './seatMagic.js';
 import { BookWaits } from './bookWaits.js';
 import { withSpellLanding } from './balanceLog.js';
+import { stonesThrownBy, throwsStone, STONE_COUNT_MAX } from '../../src/systems/spell/stoneEffect.js';
+import { STONE_RISE_S, STONE_THROW_GAP_S } from '../../src/systems/spell/stoneThrow.js';
 
 /** The quickest one cast follows another: the cast's recovery at the fastest cast speed. */
 export const CAST_FLOOR_S = CAST_RECOVER_S / CAST_RATE_MAX;
@@ -83,6 +85,10 @@ const GIFTS_KEPT = 8;
 export const GIFT_WINDOW_MS = MISSILE_LIFESPAN_S * 1000 + 2000;
 /** How far apart two held foes one blast reached may stand: a blast's width, and room for where each was believed. */
 export const REACHED_WIDTH_M = 2 * EXPLOSION_RADIUS + 4;
+/** The Stone's Throws kept per seat for a `stone` frame to name. */
+const THROWS_KEPT = 4;
+/** How long a Stone's Throw waits for its `stone` frames: its last stone's rise and wait, its whole flight, and a frame's lag. */
+export const THROW_WINDOW_MS = (STONE_RISE_S + (STONE_COUNT_MAX - 1) * STONE_THROW_GAP_S + MISSILE_LIFESPAN_S) * 1000 + 2000;
 
 /** The key a seat's spell state is kept by: its account and its record's character, or the seat alone. */
 const casterKeyOf = (seat) => (seat.account == null ? seat : `${seat.account}\n${seat.ci ?? ''}`);
@@ -218,7 +224,7 @@ export class RoomSpells {
     if (s) this.seats.delete(key);
     else {
       this._forget(nowMs);
-      s = { bank: { n: CAST_BANK, at: nowMs }, cast: 0, landed: 0, refused: 0, past: 0, waited: 0, sent: [], gifts: [], mirror: { chance: 0, until: -Infinity }, mateMirror: { chance: 0, until: -Infinity }, tongue: { chance: 0, until: -Infinity }, mateTongue: { chance: 0, until: -Infinity }, unreflected: 0, struck: 0, unheld: 0, worn: 0, uses: new WeakMap(), heardMs: nowMs };
+      s = { bank: { n: CAST_BANK, at: nowMs }, cast: 0, landed: 0, refused: 0, past: 0, waited: 0, sent: [], gifts: [], throws: [], mirror: { chance: 0, until: -Infinity }, mateMirror: { chance: 0, until: -Infinity }, tongue: { chance: 0, until: -Infinity }, mateTongue: { chance: 0, until: -Infinity }, unreflected: 0, struck: 0, unheld: 0, worn: 0, uses: new WeakMap(), heardMs: nowMs };
     }
     s.heardMs = Math.max(s.heardMs, nowMs);
     this.seats.set(key, s);
@@ -338,9 +344,9 @@ export class RoomSpells {
     if (!ranged) return this._refuse(s, 'no range');
     // A cell and a building have no ground of the server's to fly a missile over. Its page flies it, and says whom
     // it reached: a mate by `gift`, a held foe by `on`.
-    if (!this.flight?.spell || !this._hasGround()) return { flew: false };
+    if (!this.flight?.spell || !this._hasGround()) return throwsStone(spell) ? this._thrown(s, cast.n, spell, level, place, token, m.pos, nowMs) : { flew: false };
     const shot = { n: cast.n, spell, level, place, token, from: eye, dir: cast.d };
-    return { flew: !!this.flight.spell({ seat, shot, land: (hit) => this.landAt(seat, shot, hit) }) };
+    return { flew: !!this.flight.spell({ seat, shot, land: (hit) => this.landAt(seat, shot, hit), bodies: this._live() }) };
   }
 
   /**
@@ -464,6 +470,34 @@ export class RoomSpells {
       given++;
     }
     return { given };
+  }
+
+  /**
+   * A Stone's Throw its page flies, in a room where the server has no ground to fly one over: kept, with what the cast
+   * paid, for the foes its page names a stone reached (`stone`).
+   */
+  _thrown(s, n, spell, level, place, token, from, nowMs) {
+    s.throws.push({ n, spell, level, place, token, from: from.slice(), at: nowMs, left: stonesThrownBy(spell) });
+    if (s.throws.length > THROWS_KEPT) s.throws.shift();
+    return { flew: false };
+  }
+
+  /**
+   * A seat's `stone` frame (gsWire.js readGsStone): a stone of its throw `n`, flown by its page where the server has no
+   * ground, reached held foe `i`. The foe is struck by the server's roll, once for each stone the throw has left, if
+   * it is held and alive within a missile's flight of the caster. Answers how many it struck.
+   */
+  stone(seat, frame, nowMs = this.room.nowMs) {
+    const s = this._seat(seat, nowMs);
+    const thrown = s.throws.findLast((t) => t.n === frame.n && nowMs - t.at <= THROW_WINDOW_MS);
+    if (!thrown || thrown.left <= 0) return { landed: 0 };
+    const f = this.room.rest?.get(frame.i);
+    const from = thrown.from;
+    if (!f?.led || f.dead || Math.hypot(f.ai.feet[0] - from[0], f.ai.feet[1] - from[1], f.ai.feet[2] - from[2]) > MISSILE_SPEED * MISSILE_LIFESPAN_S) return { landed: 0 };
+    thrown.left--;
+    this._strike(f, seat, thrown.spell, thrown.level, thrown.place, thrown.token);
+    s.landed++;
+    return { landed: 1 };
   }
 
   /**

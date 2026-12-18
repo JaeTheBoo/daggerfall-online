@@ -37,7 +37,7 @@ import { EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
 
 const rd = (p) => hostText(p);
-const ARM0 = { wd: 0, an: 0, as: 0, am: 0, sr: 0, cn: 0, cr: 0, ce: 4, ar: 0, fk: 0 };   // SPELLFX1: an unsaid element reads Magic   // PEER-FS1: and the footstep kind, 0 (outside) when unsaid
+const ARM0 = { wd: 0, an: 0, as: 0, am: 0, sr: 0, cn: 0, cr: 0, ce: 4, cs: 0, cz: 0, ar: 0, fk: 0 };   // SPELLFX1: an unsaid element reads Magic   // PEER-FS1: and the footstep kind, 0 (outside) when unsaid
 
 test('MAC7: the wire - POSE_STRIKES is DFU\'s WeaponStates order (fpsWeapon\'s own index) and POSE_CAST_RANGES the TargetTypes\' count, one home at both ends; the pose carries the arm\'s seven clamped, a pose from before them reads sheathed, unswung, unarrowed and uncast; a draw, a swing, an arrow, a stance or a cast is a change; the eased pose carries them whole', () => {
   for (const [name, i] of Object.entries(STATE_INDEX)) assert.equal(POSE_STRIKES[i], name, `${name} at ${i}: the WeaponStates order`);
@@ -46,7 +46,7 @@ test('MAC7: the wire - POSE_STRIKES is DFU\'s WeaponStates order (fpsWeapon\'s o
   assert.equal(relay.POSE_STRIKES, POSE_STRIKES, 'the same object at both ends'); assert.equal(relay.POSE_CAST_RANGES, POSE_CAST_RANGES);
   const base = { x: 1, y: 2, z: 3, yaw: 0.5, pitch: 0.1 };
   assert.deepEqual(validPose({ ...base, mv: 1 }), { ...base, mv: 1, ...ARM0 }, 'a pose from before the arm: sheathed, unswung, unarrowed, uncast');
-  assert.deepEqual(validPose({ ...base, mv: 2, wd: 1, an: 17, as: 3, am: 1, sr: 1, cn: 4, cr: 2 }), { ...base, mv: 2, wd: 1, an: 17, as: 3, am: 1, sr: 1, cn: 4, cr: 2, ce: 4, ar: 0, fk: 0 });
+  assert.deepEqual(validPose({ ...base, mv: 2, wd: 1, an: 17, as: 3, am: 1, sr: 1, cn: 4, cr: 2 }), { ...base, mv: 2, wd: 1, an: 17, as: 3, am: 1, sr: 1, cn: 4, cr: 2, ce: 4, cs: 0, cz: 0, ar: 0, fk: 0 });
   assert.equal(validPose({ ...base, wd: 'yes' }).wd, 1, 'a truthy wd is drawn'); assert.equal(validPose({ ...base, wd: 0 }).wd, 0);
   assert.equal(validPose({ ...base, wd: 2 }).wd, 2, 'MAC7 #2: 2 is the bow at full draw'); assert.equal(validPose({ ...base, wd: 3 }).wd, 1, 'anything else truthy: drawn');
   assert.equal(validPose({ ...base, an: 70000 }).an, 65535, 'the count clamped to the wire\'s width'); assert.equal(validPose({ ...base, an: -3 }).an, 0);
@@ -54,7 +54,7 @@ test('MAC7: the wire - POSE_STRIKES is DFU\'s WeaponStates order (fpsWeapon\'s o
   assert.equal(validPose({ ...base, as: 99 }).as, POSE_STRIKES.length - 1, 'the kind clamped to the list'); assert.equal(validPose({ ...base, as: NaN }).as, 0);
   assert.equal(validPose({ ...base, am: 'arrows' }).am, 1); assert.equal(validPose({ ...base, sr: {} }).sr, 1);
   assert.equal(validPose({ ...base, cn: 1e9 }).cn, 65535); assert.equal(validPose({ ...base, cr: 9 }).cr, POSE_CAST_RANGES - 1, 'the range clamped to the TargetTypes'); assert.equal(validPose({ ...base, cr: -1 }).cr, 0);
-  const full = { ...base, mv: 0, wd: 2, an: 2, as: 6, am: 1, sr: 0, cn: 1, cr: 1, ce: 0, ar: 3, fk: 0 };   // SPELLFX1: a fire cast
+  const full = { ...base, mv: 0, wd: 2, an: 2, as: 6, am: 1, sr: 0, cn: 1, cr: 1, ce: 0, cs: 0, cz: 0, ar: 3, fk: 0 };   // SPELLFX1: a fire cast
   assert.deepEqual(parseClient(JSON.stringify({ t: 'pose', p: full }), { hasHello: true }), { t: 'pose', p: full }, 'through the frame');
   const a = { ...base, mv: 1, ...ARM0 };
   assert.equal(poseChanged(a, { ...a }), false);
@@ -189,7 +189,7 @@ test('MAC7: the hosts by source - weaponRig counts every strike it starts before
   // (combat/twoHands/spellHand.js tellSpellHand) - the count and the gate's order did not move. AUDIT SPELL-HAND L5-9: the
   // line is required, whole (it was optional), with the hands' fit (L2-2). PIN MOVED (AUDIT MIXED-PAIR L4-3): the record
   // carries a pair's striking hand too, for the peers' `ah` (was: `{ n, strike }`)
-  assert.match(rig, /const swing = \{ n: 0, strike: 'StrikeDown', hand: null \};[^\n]*(?:\s*\/\*\*[\s\S]*?\*\/)?\s*const cast = \{ n: 0, rangeType: 2, element: 4 \};[^\n]*\s*const shot = \{ n: 0 \};[^\n]*\s*function fpAttack\(strike, dt = 0\) \{\s*swing\.n = \(swing\.n \+ 1\) & 0xffff; swing\.strike = strike; swing\.hand = pairUp\(\) \? playerWeapon\.strike\?\.hand \?\? null : null;\s*tellSpellHand\(\{ up: _spellHand, fits: spellHandFits\(\), busy: true \}\);[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*(?:eotbBody\.attack\([^\n]*\n\s*)?if \(!fpArm\.ready\(\)\) return;/, 'the strike counted before the arm\'s own gate: a classic-skin player swings too');
+  assert.match(rig, /const swing = \{ n: 0, strike: 'StrikeDown', hand: null \};[^\n]*(?:\s*\/\*\*[\s\S]*?\*\/)?\s*const cast = \{ n: 0, rangeType: 2, element: 4, stone: null \};[^\n]*\s*const shot = \{ n: 0 \};[^\n]*\s*function fpAttack\(strike, dt = 0\) \{\s*swing\.n = \(swing\.n \+ 1\) & 0xffff; swing\.strike = strike; swing\.hand = pairUp\(\) \? playerWeapon\.strike\?\.hand \?\? null : null;\s*tellSpellHand\(\{ up: _spellHand, fits: spellHandFits\(\), busy: true \}\);[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*(?:eotbBody\.attack\([^\n]*\n\s*)?if \(!fpArm\.ready\(\)\) return;/, 'the strike counted before the arm\'s own gate: a classic-skin player swings too');
   assert.match(rig, /castSpellAnim: \(rangeType, element, onRelease = null\) => \{\s*cast\.n = \(cast\.n \+ 1\) & 0xffff; cast\.rangeType = rangeType \| 0;[^\n]*\n\s*(?:eotbBody\.cast\(\);[^\n]*\n\s*)?(?:\/\/[^\n]*\n\s*)*const rate = castRate\(entity\);\s*const armCasts = fpArm\.castSpell\(rangeType, rate, castReleaseS\(rate\), castEndS\(rate\)\)[;\s&]/, 'the cast counted at the one door both lanes come through');   // PIN MOVED (MW-CAST1): the arm's answer decides whether its hands hold the release; PIN MOVED (CAST-SPEED): the rate read once at the count, under the comment that says so, and handed to the arm; PIN MOVED (RPT1026-MISC CAST-PACE): and the moment its release is paced to; PIN MOVED (MW-SHOT-PACE): and the hands' end
   assert.match(rig, /\n    swing,   \/\/ MAC7 #1/); assert.match(rig, /\n    cast,    \/\/ MAC7 #2/);
   // PIN MOVED (MW-PACE1): fpAttack takes the frame's dt, so the arm fits its blow to the machine's own schedule - the
@@ -198,7 +198,7 @@ test('MAC7: the hosts by source - weaponRig counts every strike it starts before
   const w = rd('src/scenes/world.js');
   // PIN MOVED (AUDIT MIXED-PAIR L4-3): DISC12's `lh` rides a spread with `ah` (net/wire.js poseHandsOf), the
   // pose's hands from one module (was: `lh: rig.playerWeapon.usingRightHand ? undefined : 1,`); the order did not move
-  assert.match(w, /import \{ POSE_STRIKES, isWorldRoom, isCellRoom, cellHaloFor, actFrameFits, sharedClassicMinutes, wallMsForClassicMinutes \} from '\.\.\/net\/wire\.js';/);   // WORLD6b: the cell's law rides the same import; WORLD6b-iii(b): and the seam's
+  assert.match(w, /import \{ POSE_STRIKES, stonePoseFields, stonesOfPose, isWorldRoom, isCellRoom, cellHaloFor, actFrameFits, sharedClassicMinutes, wallMsForClassicMinutes \} from '\.\.\/net\/wire\.js';/);   // WORLD6b: the cell's law rides the same import; WORLD6b-iii(b): and the seam's
   assert.match(w, /import \{ hasDaggerfallArrows \} from '\.\.\/combat\/fpArm\.js';/, 'the arrow read weaponRig\'s own per-frame read takes');
   // PIN MOVED (GATHER-FEEL II, PEER-ACTS): the gathering host's fields between the torch and the climb - the climb stays the block's last line (climb5.test.js C6)
   // PIN MOVED (DRAGON-SHOTS): the cast through systems/staffDragon.js dragonWireCast, the dragon's volleys counted in (was: `cn: rig.cast.n, cr: rig.cast.rangeType | 0, ce: rig.cast.element ?? 4,`)

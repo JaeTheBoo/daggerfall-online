@@ -146,7 +146,7 @@ test('STOREFRONT the kill\'s place: a pool\'s foe its feet, its height, its widt
   assert.match(m, /killFx: \(look, at, o\) => playKill\(look, at, o\),/, 'the engine\'s door to a kill effect');
   assert.match(m, /burst: \(recipe, at, o\) => !!killFx\.start\(recipe, at, \{ \.\.\.\(o \?\? \{\}\), eye: renderer\?\._camPos \?\? null \}\),/, 'and to a portal\'s and a horse\'s burst');
   assert.match(m, /playStorefrontSound\(audio, `storefront:kill-\$\{look\}`, at, 1, \{ maxDistance: 30 \}\);/, 'its own sound');
-  assert.match(m, /const mw = drawKills\(\) \+ Number\(mwFx\.draw\(\)\) > 0;/, 'drawn with the impact sparks');
+  assert.match(m, /const mw = [^\n;]*drawKills\(\) \+ Number\(mwFx\.draw\(\)\) > 0;/, 'drawn with the impact sparks');
 });
 
 test('STOREFRONT the stage: a kill tried on burns the body away from the feet up in its look\'s time, keeps it gone, and gathers it back before the loop turns; the burn\'s shader eats nothing whole and everything gone, its edge in the look\'s colour; a portal is drawn as tall as the frame has room for (mutants: the body never back; the burn from the head down)', () => {

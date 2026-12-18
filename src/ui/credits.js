@@ -34,6 +34,18 @@
 
 import { t, availableLocales, intlLocale, BASE_LOCALE, PSEUDO_LOCALE } from '../systems/textManager.js';
 
+/**
+ * The terms a Creative Commons Attribution sound is carried under, with what the game changed in it: that license
+ * asks for both beside the author's name.
+ * @returns {string}
+ */
+function attributionSoundTerms() {
+  return t(
+    'credits.attributionSound.terms',
+    'CC BY 4.0 (creativecommons.org/licenses/by/4.0). Cut to length and made into Daggerfall’s 8-bit sound.',
+  );
+}
+
 export const CREDITS = Object.freeze({
   builtOn: Object.freeze([
     Object.freeze({
@@ -185,6 +197,35 @@ export const CREDITS = Object.freeze({
         );
       },
       vendor: Object.freeze(['class-skins']),
+    }),
+    Object.freeze({
+      get title() {
+        return t('credits.stoneImpact.title', 'Rock impact sound, part 4');
+      },
+      author: 'Artninja',
+      get what() {
+        return t(
+          'credits.stoneImpact.what',
+          'Two sounds of the Stone’s Throw spell: a stone torn out of the ground, and a stone that breaks where it lands.',
+        );
+      },
+      get terms() {
+        return attributionSoundTerms();
+      },
+      link: 'https://freesound.org/people/Artninja/sounds/847898/',
+    }),
+    Object.freeze({
+      get title() {
+        return t('credits.stoneWhoosh.title', 'Long wispy whoosh');
+      },
+      author: 'newagesoup',
+      get what() {
+        return t('credits.stoneWhoosh.what', 'The sound of each stone that the Stone’s Throw spell throws.');
+      },
+      get terms() {
+        return attributionSoundTerms();
+      },
+      link: 'https://freesound.org/people/newagesoup/sounds/377830/',
     }),
   ]),
   mods: Object.freeze([

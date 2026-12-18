@@ -120,6 +120,11 @@ const PUBLIC_ALLOWLIST = new Map([
   ['public/art/gun-paperdoll-gilded.png', 'OURS - gun-paperdoll.png laid on a gold-leaf ramp by tools/gunIcons.mjs (the Hourlock\'s doll layer); no ARENA2 pixel in it'],
   // The one raster here that IS game data: the owner chose to ship this recolour as a file over one built at load.
   ['public/art/black-pearl.png', "EXCEPTION - the owner's Black Pearl picture, 14x11, its pixels as supplied: DFU's Pearl (TEXTURE.254 record 6) recoloured black, so it keeps ARENA2's outline. Shipped by the owner's decision; systems/professions/blackPearlArt.js draws it on archive 679"],
+  // Stone's Throw's stone: Poly Haven's Moon Rock 02, as Poly Haven ships it
+  ['public/art/stone-throw/SOURCES.md', "documentation - where the Stone's Throw stone came from, with its license and each file's hash"],
+  ['public/art/stone-throw/moon_rock_02_1k.gltf', "CC0 (Poly Haven, Moon Rock 02 - Rico Cilliers, Greg Zaal, Jenelle van Heerden), public domain - the stone's glTF, unchanged; see public/art/stone-throw/SOURCES.md"],
+  ['public/art/stone-throw/moon_rock_02.bin', "CC0 (Poly Haven, Moon Rock 02), public domain - the stone's geometry, unchanged; see public/art/stone-throw/SOURCES.md"],
+  ['public/art/stone-throw/textures/moon_rock_02_diff_1k.jpg', "CC0 (Poly Haven, Moon Rock 02), public domain - the stone's colour map at 1k, unchanged, a photograph of a real rock; no ARENA2 pixel in it; see public/art/stone-throw/SOURCES.md"],
   ['public/sfx/SOURCES.md', 'documentation - where every sound in this folder came from, with its license'],
   ['public/sfx/spell-heal.wav', "IMPACTFX HEAL-FILE: the owner's chosen heal sound (02_Heal_02.wav, 2026-10-05), softened; 22050Hz 16-bit mono - SOURCE/LICENSE TO BE CONFIRMED in public/sfx/SOURCES.md"],
   ['public/sfx/fire-shotgun.wav', 'CC0 (Freesound 473846, LilMati), public domain - baked to DAGGER.SND\'s 11025Hz 8-bit by tools/sndify.mjs; see public/sfx/SOURCES.md'],
@@ -246,6 +251,10 @@ const PUBLIC_ALLOWLIST = new Map([
   ['public/sfx/wild-frog-4.wav', 'CC0 (OpenGameArt, EZduzziteh: croak_04.mp3), public domain - baked to DAGGER.SND\'s 11025Hz 8-bit by tools/soundscapeSfxInstall.mjs; see public/sfx/SOURCES.md'],
   ['public/sfx/town-anvil-1.wav', 'CC0 (OpenGameArt, VishwaJai: blacksmithhammer.wav), public domain - baked to DAGGER.SND\'s 11025Hz 8-bit by tools/soundscapeSfxInstall.mjs; see public/sfx/SOURCES.md'],
   ['public/sfx/town-anvil-2.wav', 'CC0 (OpenGameArt, themightyglider: forger_0.ogg), public domain - baked to DAGGER.SND\'s 11025Hz 8-bit by tools/soundscapeSfxInstall.mjs; see public/sfx/SOURCES.md'],
+  ['public/sfx/stone-rise.wav', 'CC BY 4.0 (Freesound 847898, Artninja), credited on the About screen (src/ui/credits.js) - a recording, cut and baked to DAGGER.SND\'s 11025Hz 8-bit by tools/stoneSfxInstall.mjs; see public/sfx/SOURCES.md'],
+  ['public/sfx/stone-throw.wav', 'CC BY 4.0 (Freesound 377830, newagesoup), credited on the About screen (src/ui/credits.js) - a whoosh, baked to DAGGER.SND\'s 11025Hz 8-bit by tools/stoneSfxInstall.mjs; see public/sfx/SOURCES.md'],
+  ['public/sfx/stone-crack.wav', 'CC BY 4.0 (Freesound 847898, Artninja), credited on the About screen (src/ui/credits.js) - a recording, cut and baked to DAGGER.SND\'s 11025Hz 8-bit by tools/stoneSfxInstall.mjs; see public/sfx/SOURCES.md'],
+  ['public/sfx/stone-crumble.wav', 'CC0 (Freesound 381645, AlanCat), public domain - a recording, baked to DAGGER.SND\'s 11025Hz 8-bit by tools/stoneSfxInstall.mjs; see public/sfx/SOURCES.md'],
   ['public/skin/skin-intensity.png', 'OURS - intensity baked from our own generated turnaround'],
   ['public/skin/skin-uv.json', "OURS - UVs over our own rig's geometry, no pixels at all"],
   ['public/skin/skin-layout.json', 'OURS - atlas cell rectangles, no pixels at all'],

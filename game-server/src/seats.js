@@ -6,7 +6,7 @@ import { SIM_TICK_HZ } from '../../src/sim/index.js';
 import { isStaff } from '../../src/net/staffCommands.js';
 import { readGsAllyBlow, readGsFoeCast, readGsCharge } from '../../src/net/gsWire.js';
 import { readGsNamed } from '../../src/net/gsWire.js';
-import { readInputBatch, readGsHit, readGsRest, readGsStand, readGsLed, readGsSwing, readGsFate, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsStaff, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readGsHit, readGsRest, readGsStand, readGsLed, readGsSwing, readGsFate, readGsGone, readGsShot, readGsCast, readGsGift, readGsStone, readGsReflect, readGsClaim, readGsVit, readGsStaff, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { readStandGrant } from '../../src/net/standGrant.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
@@ -323,6 +323,12 @@ function readFrame(rooms, seat, text) {
     if (!gift) return seat.close(CLOSE_BAD_FRAME, 'bad gift');
     if (!seat.shadow) return undefined;
     return foesFor(rooms, seat, 'gift')?.spells.gift(seat, gift);
+  }
+  if (m.t === 'stone') {
+    const stone = readGsStone(m);
+    if (!stone) return seat.close(CLOSE_BAD_FRAME, 'bad stone');
+    if (!seat.shadow) return undefined;
+    return foesFor(rooms, seat, 'stone')?.spells.stone(seat, stone);
   }
   if (m.t === 'reflect') {
     const back = readGsReflect(m);

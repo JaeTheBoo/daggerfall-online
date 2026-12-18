@@ -32,6 +32,7 @@ import { skillValue, SKILLS } from './skills.js';
 import { castingLevel } from './mentorMode.js';
 import { isOnlinePage } from './online/onlineLane.js'; // SPELL-COST-PAST: online, a skill past 100 never prices a spell under nothing
 import { pathCastSchool } from './arcanePaths.js'; // SCHOOLS3: a signature spell is cast in its path's two schools (a leaf)
+import { stonesThrownBy } from './spell/stoneEffect.js'; // a Stone's Throw is priced once for each stone
 
 export const CAST_COST_FLOOR = 5;
 
@@ -82,6 +83,7 @@ export const EFFECT_COST_TABLE = Object.freeze({
   '4,1': row(SKILLS.Destruction, { magnitude: costs(20, 28) }), // DamageFatigue
   '4,2': row(SKILLS.Destruction, { magnitude: costs(20, 28) }), // DamageSpellPoints
   '5,255': row(SKILLS.Destruction, { chance: costs(80, 140) }), // Disintegrate
+  '47,255': row(SKILLS.Destruction, { magnitude: costs(20, 28) }), // Stone's Throw - the port's own; Damage Health's price, as it lands as one
   ...family(7, STATS, row(SKILLS.Destruction, { magnitude: costs(8, 100, 116) })), // Drain{Attribute}
   ...family(11, [...STATS, 8, 9], row(SKILLS.Destruction, { magnitude: costs(60, 100, 40) })), // Transfer{Attribute} + TransferHealth (11,8) / TransferFatigue (11,9)
 
@@ -250,6 +252,10 @@ export function calculateCastCost(spell, casterEntity, { portMods = true, online
     gold += c.gold;
     sp += c.sp;
   }
+  // Each stone a Stone's Throw throws carries the whole spell, so the spell is priced once for each stone
+  const stones = Math.max(1, stonesThrownBy(spell));
+  gold *= stones;
+  sp *= stones;
   const m = TARGET_COST_MULT[spell.rangeType] ?? 1.0;
   gold = Math.trunc(gold * m);
   sp = Math.trunc(sp * m);

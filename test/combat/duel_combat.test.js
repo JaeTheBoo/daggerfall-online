@@ -157,7 +157,7 @@ test('DUEL1 THE DUEL\'S SPELL: its bundles are tagged the duel\'s (never merged 
   assert.equal(mine.activeEffects.find((a) => a.kind === 'continuousDamage')?.bundleDuel, undefined, 'an ordinary spell is not the duel\'s');
   assert.match(rd('src/scenes/shared.js'), /hurt: \(n, a = null\) => hurtPlayer\(entity, n, a\?\.bundleDuel \? \{ spare: duelSpare \} : undefined\)/, 'the one ticker every host shares floors the duel\'s rounds');
   // the families
-  assert.deepEqual([...DUEL_SPELL_TYPES].sort((x, y) => x - y), [0, 1, 4, 5, 7, 19]);
+  assert.deepEqual([...DUEL_SPELL_TYPES].sort((x, y) => x - y), [0, 1, 4, 5, 7, 19, 47]);   // 47: Stone's Throw, a Damage Health
   const fire = { name: 'Fire Storm', element: 0, rangeType: 4, icon: 2, effects: [{ type: 4, subType: 0 }, { type: 10, subType: 8 }, { type: 6, subType: 0 }] };
   assert.deepEqual(duelSpellOf(fire).effects.map((e) => e.type), [4], 'the damage travels; the heal and the dispel stay home');
   assert.equal(duelSpellOf({ effects: [{ type: 10, subType: 8 }] }), null, 'a heal is no blow');
@@ -210,5 +210,5 @@ test('DUEL1 hosts by source: the swing reaches my opponent before any pool and i
   assert.match(h, /for \(const t of sweepFoes\(eye, EXPLOSION_RADIUS, duelMarksFor\(sp\)\)\) giveToDuel\(t, sp\);/, 'an area around me');
   assert.match(h, /if \(duel && caster\?\.entity === playerEntity\) for \(const t of sweepFoes\(pos, EXPLOSION_RADIUS, duelMarksFor\(spell\)\)\) giveToDuel\(t, spell\);/, 'a blast');
   assert.match(h, /if \(m\.duel\) \{\s*\n\s*const hitFoe = duelMarksFor\(m\.spell\)\.find\(\(p\) => missileHitsCapsule\(m\.pos, p\.ai\.feet, p\.ai\.height, PLAYER_BODY_RADIUS\)\);/, 'a missile');
-  assert.match(h, /duel: !!duelSpellOf\(sp\), boss: !!duelSpellOf\(sp\) \|\| [^\n]*\}\);/);   // AUDIT WBX F5: a duel spell meets the boss too (and a Soul Trap)
+  assert.match(h, /duel: !!duelSpellOf\(sp\), boss: !!duelSpellOf\(sp\) \|\| [^\n]* \};/);   // AUDIT WBX F5: a duel spell meets the boss too (and a Soul Trap)
 });
