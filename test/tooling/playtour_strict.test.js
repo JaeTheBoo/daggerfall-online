@@ -8,7 +8,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CELL, CELL_HOME } from '../../tools/lib/playStage.mjs';
 import { SPELL } from '../../tools/lib/playKinds.mjs';
-import { staged, skip, story, honest, heldFoe, untilFell, NAMES } from '../../tools/lib/playTour.mjs';
+import { staged, skip, story, honest, heldFoe, untilFell, refusedBlowsFor, NAMES } from '../../tools/lib/playTour.mjs';
+import { BLOW_REFUSALS } from '../../game-server/src/refusalTally.js';
 import { TRANSPORT_MODES } from '../../src/systems/transport.js';
 import { RR_TRAMPLE_REACH } from '../../src/systems/roleplayRealism/rrRidingHost.js';
 
@@ -120,7 +121,7 @@ test('play tour: under GS_DECLARED=refuse a held ally shaman’s Fire Storm fell
   assert.deepEqual(told(stage), []);
   assert.equal(refusedOf(stage, bot), 1, 'no honest cast was refused');
   // the two words above are the leave lines' only refusals, as counted
-  honest(t, stage, { allow: [/refused \(in /] });
+  honest(t, stage, { allow: refusedBlowsFor(BLOW_REFUSALS.foeSpell, 1) });
 });
 
 test('play tour: under GS_DECLARED=refuse a held orc shaman’s spell turned back off a warded player lands on the shaman from the server’s copy; with no ward the server sees, it is refused', { skip, timeout: 240_000 }, async (t) => {
@@ -145,7 +146,7 @@ test('play tour: under GS_DECLARED=refuse a held orc shaman’s spell turned bac
   assert.equal(b.theirs.entity.health, 5000, 'no ward the server sees, no spell turned back');
   assert.deepEqual(told(stage), []);
   assert.deepEqual([refusedOf(stage, warded), refusedOf(stage, bare)], [0, 1], 'only the bare fighter’s word was refused');
-  honest(t, stage, { allow: [/took a held foe's blow its page did not ask for/, /refused \(in /] });
+  honest(t, stage, { allow: [/took a held foe's blow its page did not ask for/, ...refusedBlowsFor(BLOW_REFUSALS.foeSpell, 1)] });
 });
 
 test('play tour: under GS_DECLARED=refuse a rider’s charge into a held orc is the server’s roll from the rider’s sheet, once a foe; a charge on foot is refused', { skip, timeout: 240_000 }, async (t) => {
@@ -183,5 +184,5 @@ test('play tour: under GS_DECLARED=refuse a rider’s charge into a held orc is 
   assert.ok(theirs.charged, 'and the foe is charged once');
   assert.equal(refusedOf(stage, bot), 2, 'the charge on foot and the second charge of one foe were refused');
   assert.deepEqual(told(stage), []);
-  honest(t, stage, { allow: [/took a held foe's blow its page did not ask for/, /refused \(in /] });
+  honest(t, stage, { allow: [/took a held foe's blow its page did not ask for/, ...refusedBlowsFor(BLOW_REFUSALS.charge, 2)] });
 });

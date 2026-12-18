@@ -502,7 +502,7 @@
   {
     "name": "GSREV-server-a-fate-refused-is-not-counted",
     "file": "game-server/src/foes.js",
-    "old": "    const taken = revenantFate(this.rest.get(fate.i), seat, fate, nowMs);\n    if (!taken) this._seat(seat, nowMs).refused++;\n",
+    "old": "    const taken = revenantFate(this.rest.get(fate.i), seat, fate, nowMs);\n    if (!taken) this._refuse(seat, this._seat(seat, nowMs), BLOW_REFUSALS.revenantFate, nowMs);\n",
     "new": "    const taken = revenantFate(this.rest.get(fate.i), seat, fate, nowMs);\n",
     "tests": [
       "test/server/gameserver_revenant.test.js"

@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CELL, CELL_HOME } from '../../tools/lib/playStage.mjs';
-import { staged, skip, story, honest, heldFoe, NAMES } from '../../tools/lib/playTour.mjs';
+import { staged, skip, story, honest, heldFoe, refusedBlowsFor, NAMES } from '../../tools/lib/playTour.mjs';
+import { BLOW_REFUSALS } from '../../game-server/src/refusalTally.js';
 import { seatBehind } from '../../game-server/src/seatEvents.js';
 import { GS_SWING_WAYS } from '../../src/net/gsWire.js';
 
@@ -91,7 +92,7 @@ test('play tour: a fighterâ€™s Whirlwind reaches a held orc past a plain swingâ€
   t.diagnostic(`the server: ${said.join(' | ')}`);
   assert.ok(said.some((l) => l.includes('a technique before its cooldown')), 'the press inside the cooldown is logged');
   assert.ok(said.some((l) => l.includes('a technique its record does not carry')), 'the technique the blade does not carry is logged');
-  honest(t, stage, { allow: [/^1 refused \(in /] });
+  honest(t, stage, { allow: refusedBlowsFor(BLOW_REFUSALS.outOfReach, 1) });
 });
 
 /** The health `n` shafts at `h` took off the server's foe, a shaft a second. */

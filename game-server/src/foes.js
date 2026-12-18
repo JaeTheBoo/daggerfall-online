@@ -70,6 +70,7 @@ import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
 import { rollAtSeat } from './seatRolls.js';
 import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
+import { BLOW_REFUSALS, countRefusal, refusalReasons } from './refusalTally.js';
 import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
 import { tellAssists } from './seatEvents.js';
 import { regionOfLevel } from './killRegion.js';
@@ -110,8 +111,14 @@ export { SWING_FLOOR_S };
 export const SWING_BANK = 2;
 /** A dead foe's record names the seat that killed it this long, as the client host's record does. */
 export const KILLED_BY_MS = 4000;
+/** How often a seat's blows of one kind that took nothing are written to the log: the first at once, then at most
+ *  once in this long, so a burst is dated without a line for every swing. */
+export const BLOW_TOLD_MS = 10_000;
 /** A sight line's start and end above the feet. */
 const CHEST_M = 1;
+/** The leave line's words for a seat's blows on a foe the server does not hold or holds fallen, or '' for none. */
+const struckNothingWords = (tally) =>
+  `${tally.unheld ? `, ${tally.unheld} blows on a foe the server does not hold` : ''}${tally.fallen ? `, ${tally.fallen} on a fallen foe` : ''}`;
 /** A foe's height where its brain names none: a player's capsule. */
 const FOE_HEIGHT_M = 1.8;
 
@@ -550,7 +557,10 @@ export class RoomFoes {
 
   _seat(seat, nowMs) {
     let s = this.seats.get(seat);
-    if (!s) this.seats.set(seat, (s = { landed: 0, refused: 0, asksRefused: 0, askToldAt: -Infinity, bank: { n: HIT_HZ_MAX, at: nowMs } }));
+    if (!s) {
+      s = { landed: 0, refused: 0, why: new Map(), unheld: 0, fallen: 0, toldAt: new Map(), asksRefused: 0, askToldAt: -Infinity, bank: { n: HIT_HZ_MAX, at: nowMs } };
+      this.seats.set(seat, s);
+    }
     return s;
   }
 
@@ -615,14 +625,14 @@ export class RoomFoes {
   _hit(seat, hit, nowMs, told) {
     const s = this._seat(seat, nowMs);
     const f = hit.xs ? this.rest.get(hit.i) : this.foes[hit.i];
-    if (!f || f.dead) return null;
+    if (!f || f.dead) return this._struckNothing(seat, s, hit.i, f, nowMs);
     // an ally is its asker's: no other seat's blow reaches it
-    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(s);
+    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(seat, s, BLOW_REFUSALS.othersAlly, nowMs);
     if (f.led && hit.kind !== 'melee') return ledDeclared(this, f, seat, s, hit, nowMs);
-    if (hit.kind !== 'melee') return this._refuse(s);
-    if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return this._refuse(s);
+    if (hit.kind !== 'melee') return this._refuse(seat, s, BLOW_REFUSALS.notMelee, nowMs);
+    if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return this._refuse(seat, s, BLOW_REFUSALS.blowRate, nowMs);
     // a seat the server holds paralysed swings at nothing
-    if (this.spells.magic?.paralysed(seat)) return this._refuse(s);
+    if (this.spells.magic?.paralysed(seat)) return this._refuse(seat, s, BLOW_REFUSALS.paralysed, nowMs);
     let dmg = hit.dmg;
     let weapon = null;
     let felledByRoll = false;
@@ -630,16 +640,16 @@ export class RoomFoes {
       // the swing's own terms, judged against the record: its way, its hand, its technique and that one's reach, read
       // from the piece the swing names where the pack holds it, as a blade drawn since the read carries its own line
       const swing = seatSwing(this, seat, f, hit, handWeapon(seat, hit.hand, weaponOf(seat.sheet)), nowMs);
-      if (!swing.far && !this.reaches(seat, f)) return this._refuse(s);
+      if (!swing.far && !this.reaches(seat, f)) return this._unreached(seat, s, f, nowMs);
       let bank = f.banks.get(seat);
       if (!bank) f.banks.set(seat, (bank = { n: SWING_BANK, at: nowMs }));
-      if (!take(bank, nowMs, 1 / swingFloorOf(seat.sheet), SWING_BANK)) return this._refuse(s);
+      if (!take(bank, nowMs, 1 / swingFloorOf(seat.sheet), SWING_BANK)) return this._refuse(seat, s, BLOW_REFUSALS.swingPace, nowMs);
       seat.sheet ??= stockSheet();
       weapon = weaponOf(seat.sheet);
       // the piece the swing named, where the record's pack holds it (seatHand.js)
       weapon = handWeapon(seat, hit.hand, weapon);
       // a class that forbids Hand-to-Hand throws no punch (equip.js fistsForbidden): its page swings none
-      if (!weapon && fistsForbidden(seat.sheet.career)) return this._refuse(s);
+      if (!weapon && fistsForbidden(seat.sheet.career)) return this._refuse(seat, s, BLOW_REFUSALS.forbiddenFists, nowMs);
       const enchantCtx = strikeCtx(this.spells, seat, f, told.strikeDamages);
       const onInflictPoison = (_attacker, _target, poison) => (told.pz = poison);
       told.noted = rollNotedAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));
@@ -664,9 +674,55 @@ export class RoomFoes {
     return felledByRoll ? this.blowOnFelledFoe(seat, f, dmg, nowMs, how) : landed;
   }
 
-  _refuse(s) {
-    s.refused++;
+  /**
+   * A seat's blow refused for `reason`: counted by its reason for the leave line, and logged with `detail`, the first
+   * at once and then once a BLOW_TOLD_MS. Answers null, a refused blow's answer.
+   * @param {any} seat @param {any} tally the seat's counts (_seat) @param {string} reason one of BLOW_REFUSALS
+   * @param {number} nowMs @param {string} [detail] what the log adds after the reason
+   */
+  _refuse(seat, tally, reason, nowMs, detail = '') {
+    const count = countRefusal(tally, reason);
+    this._tellBlows(seat, tally, reason, nowMs, `refused a blow for ${reason}${detail} (${count} so far)`);
     return null;
+  }
+
+  /**
+   * A swing refused because it reached no place of the foe's trail: before the seat's body is placed, or with how far
+   * its body stood from the foe's feet, which tells a foe the server holds far off from one a step away. Answers null.
+   * @param {any} seat @param {any} tally the seat's counts (_seat) @param {any} foe @param {number} nowMs
+   */
+  _unreached(seat, tally, foe, nowMs) {
+    const body = seat.shadow?.anchored ? seat.shadow.motor?.pos : null;
+    if (!body) return this._refuse(seat, tally, BLOW_REFUSALS.noBody, nowMs);
+    const feet = foe.ai.feet;
+    const apartM = Math.hypot(body[0] - feet[0], body[1] - feet[1], body[2] - feet[2]);
+    return this._refuse(seat, tally, BLOW_REFUSALS.outOfReach, nowMs, `, the foe ${apartM.toFixed(1)} m from its body`);
+  }
+
+  /**
+   * A blow on a number the server holds no standing foe by: none, or one that fell, which its page still shows
+   * standing. Neither is a refusal, but each is counted for the leave line and logged, a fallen foe with how long ago
+   * it fell. Answers null, as a refused blow.
+   * @param {any} seat @param {any} tally the seat's counts (_seat) @param {number} foeNumber the number the blow named
+   * @param {any} foe the fallen foe, or nothing @param {number} nowMs
+   */
+  _struckNothing(seat, tally, foeNumber, foe, nowMs) {
+    if (!foe) {
+      tally.unheld++;
+      this._tellBlows(seat, tally, 'unheld', nowMs, `struck foe ${foeNumber}, which the server does not hold (${tally.unheld} so far)`);
+      return null;
+    }
+    tally.fallen++;
+    const sinceS = Number.isFinite(foe.killedMs) ? `${((nowMs - foe.killedMs) / 1000).toFixed(1)} s ago` : 'before';
+    this._tellBlows(seat, tally, 'fallen', nowMs, `struck foe ${foeNumber}, which fell on the server ${sinceS} (${tally.fallen} so far)`);
+    return null;
+  }
+
+  /** Logs `words` of the seat's blows of `kind` where none of that kind was logged in the last BLOW_TOLD_MS. */
+  _tellBlows(seat, tally, kind, nowMs, words) {
+    if (nowMs - (tally.toldAt.get(kind) ?? -Infinity) < BLOW_TOLD_MS) return;
+    tally.toldAt.set(kind, nowMs);
+    this.log(`blows: ${seat.name ?? '?'} in ${this.key} ${words}`);
   }
 
   /**
@@ -807,28 +863,28 @@ export class RoomFoes {
   /** A seat's word of its own held foe's spell on held foes, or turned back off it (heldCasts.js). A word refused is counted on the seat. */
   foeCast(seat, cast, nowMs = this.nowMs) {
     const landed = heldCastAt(this, seat, cast, nowMs);
-    if (landed == null) this._seat(seat, nowMs).refused++;
+    if (landed == null) this._refuse(seat, this._seat(seat, nowMs), BLOW_REFUSALS.foeSpell, nowMs);
     return landed;
   }
 
   /** A seat's word that its mount charged a held foe (seatCharge.js). A charge refused is counted on the seat. */
   charge(seat, charge, nowMs = this.nowMs) {
     const landed = chargeAt(this, seat, charge, nowMs);
-    if (landed == null) this._seat(seat, nowMs).refused++;
+    if (landed == null) this._refuse(seat, this._seat(seat, nowMs), BLOW_REFUSALS.charge, nowMs);
     return landed;
   }
 
   /** A seat's word of what its held revenant did at no health (ledRevenant.js). A word refused is counted on the seat. */
   fate(seat, fate, nowMs = this.nowMs) {
     const taken = revenantFate(this.rest.get(fate.i), seat, fate, nowMs);
-    if (!taken) this._seat(seat, nowMs).refused++;
+    if (!taken) this._refuse(seat, this._seat(seat, nowMs), BLOW_REFUSALS.revenantFate, nowMs);
     return taken;
   }
 
   /** A seat's word that its held foe took a revenant's name as it stood (ledRevenant.js). A word refused is counted on the seat. */
   named(seat, named, nowMs = this.nowMs) {
     const taken = revenantNamed(this.rest.get(named.i), seat, named.revenant, this.loot.clock());
-    if (!taken) this._seat(seat, nowMs).refused++;
+    if (!taken) this._refuse(seat, this._seat(seat, nowMs), BLOW_REFUSALS.revenantName, nowMs);
     return taken;
   }
 
@@ -903,7 +959,7 @@ export class RoomFoes {
     const loot = this.loot.summary(seat);
     const vitals = this.vitals.summary(seat);
     const told = s?.declared ? `, ${Math.round(s.declared)} damage on led foes as its page said` : '';
-    const blows = s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}${told}` : '0 blows';
+    const blows = s ? `${s.landed} blows landed, ${s.refused} refused${refusalReasons(s.why)}${struckNothingWords(s)}${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}${told}` : '0 blows';
     return `${blows}${this.spawnGrants.summary(seat)}${this.allies.summary(seat)}${unaskedSummary(this.ledUnasked, seat, this.heldSwings)}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}${vitals ? `, ${vitals}` : ''}`;
   }
 

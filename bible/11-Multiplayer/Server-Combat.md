@@ -188,6 +188,13 @@ A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects wi
   `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows. A sheet that holds a pair refills one every
   `SWING_PAIR_FLOOR_S`, the pace of its flurry (`seatHands.js`).
 
+**A refused blow.** The seat's leave line counts its refused blows by reason (`BLOW_REFUSALS`,
+`game-server/src/refusalTally.js`), as it counts its companions' and its shots'. The log says the first of each
+reason, then at most one each `BLOW_TOLD_MS`, with the count so far. An out-of-reach one says how far the foe stood
+from the body the server believes. A blow on a number the server holds no standing foe by is no refusal. The leave
+line counts those apart, on a foe the server does not hold and on a fallen foe, and the log says how long ago a
+fallen one fell. Its page still shows such a foe standing, and no blow takes its health.
+
 A blow that passes is rolled with `calculateAttackDamage` (`src/combat/formulas.js`) from the seat's own sheet
 and its weapon, with the seat's paths (`rollAsSeat`, A seat's paths, below). The sheet is
 the character's record, or for a seat with none the raised or the stock sheet (The seat's sheet, below). The

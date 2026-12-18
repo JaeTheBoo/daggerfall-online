@@ -1078,7 +1078,7 @@
   {
     "name": "NAMED-server-a-refusal-uncounted",
     "file": "game-server/src/foes.js",
-    "old": "    const taken = revenantNamed(this.rest.get(named.i), seat, named.revenant, this.loot.clock());\n    if (!taken) this._seat(seat, nowMs).refused++;\n",
+    "old": "    const taken = revenantNamed(this.rest.get(named.i), seat, named.revenant, this.loot.clock());\n    if (!taken) this._refuse(seat, this._seat(seat, nowMs), BLOW_REFUSALS.revenantName, nowMs);\n",
     "new": "    const taken = revenantNamed(this.rest.get(named.i), seat, named.revenant, this.loot.clock());\n",
     "tests": [
       "test/server/gameserver_revenant.test.js"
