@@ -88,6 +88,12 @@ Every rule below is a departure from DFU, named for that reason.
   further; and a court step that never began is asked again on the royal's next click, unless the story went on past
   it. Its start is made unspent, and the royal's click that the backbone's `unset` dropped is taken back. An extra
   copy is dropped without a journal entry.
+- **Lysandus' Revenge says what the Totem waits on.** Its `_S.13_` starts the Totem only when the curse is lifted and
+  Queen Mynisera and the King of Worms are both satisfied. Once the curse lifts, its journal opens one objective for
+  each of the other two, done when its flag is set. Each names where its chain begins: Cyndassa at Castle Daggerfall
+  (The Werebeast) and Princess Morgiah at Castle Wayrest (Morgiah's Wedding)
+  (`src/systems/questlines/sheets/mainQuest.json`). DFU's journal says nothing there, and a court step asked again
+  is found only by clicking its royal.
 - **A No that leads nowhere asks again** on the next click (`src/systems/quest/noAsksAgain.js`).
 - **Guard the Guild online** (Mac): the watch window opens ten game minutes after the player arrives and stands a game
   hour (`src/systems/quest/onlineGuard.js` `ONLINE_GUARD_WINDOWS`).
