@@ -93,7 +93,7 @@ test('TESA-LANDS THE BORDER BETWEEN TWO ZONES: with the Blended climates row a p
 });
 
 /** A Hist Swamps pixel whose landmarks stand both sides of its middle: the build keeps some and drops some. */
-const HIST_PIXEL = Object.freeze([2197, 1241]);
+const HIST_PIXEL = Object.freeze([2288, 1615]);
 test('TESA-LANDS THE FLATS KEEP OFF THE LANDMARKS\' FEET - THE ONES STOOD: no flat stands within a kept bodied landmark\'s foot and FLAT_CLEAR, nor in a kept vineyard\'s tile; a landmark the gate\'s clearing or a rock drops leaves its ground\'s own flats (AUDIT: the worker had cleared them under every landmark); the feet\'s grid answers as every foot asked (mutants: the flats unfiltered; the clearance dropped; the kernel clearing again; the grid\'s neighbours unasked)', () => {
   for (const key of ['morrowindAshlands', 'summersetVineCoast', 'blackMarshHist']) {
     const at = key === 'blackMarshHist' ? HIST_PIXEL : pixelOf(key);

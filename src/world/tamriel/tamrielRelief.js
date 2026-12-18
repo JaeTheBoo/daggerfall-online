@@ -98,22 +98,26 @@ export function peaksLine(province) {
   return _lines.get(province) ?? 256;
 }
 
-/** THE SUMMIT OF A NAMED RANGE: the highest cell of `province` within NAMED_SEEK of the range's authored spine (`pts`,
- *  picture units), [px, py] - or null where the province holds none there. Made once a trace and a range. */
-export function namedSummit(province, name, pts) {
+/** THE SUMMIT OF A NAMED RANGE: the highest cell of `province` within `seek` (NAMED_SEEK unless a peak's own) of the
+ *  range's authored spine (`pts`, picture units), [px, py] - or null where the province holds none there. Only the
+ *  cells in the box `seek` round the spine are read. Made once a trace and a range. */
+export function namedSummit(province, name, pts, seek = NAMED_SEEK) {
   fresh();
   const key = `${province}|${name}`;
   if (_summits.has(key)) return _summits.get(key) ?? null;
   const t = tamrielTrace(), cells = reliefCells();
   if (!t || !cells) return null;
   const s = reliefScale(t), w = t.w * s, h = t.h * s;
+  const us = pts.map((p) => p[0]), vs = pts.map((p) => p[1]);
+  const x0 = Math.max(0, Math.floor((Math.min(...us) - seek) * s)), x1 = Math.min(w - 1, Math.ceil((Math.max(...us) + seek) * s));
+  const y0 = Math.max(0, Math.floor((Math.min(...vs) - seek) * s)), y1 = Math.min(h - 1, Math.ceil((Math.max(...vs) + seek) * s));
   let best = 0, at = /** @type {[number, number]|null} */ (null);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const v = cells[y * w + x];
     if (v <= best) continue;
     const px = (x + 0.5) / s, py = (y + 0.5) / s;
     // AUDIT RED-MOUNTAIN L6: squared - the volcano's centre is this summit, a ground source (one float in every engine, A8)
-    if (!pts.some(([qx, qy]) => (px - qx) * (px - qx) + (py - qy) * (py - qy) <= NAMED_SEEK * NAMED_SEEK) || cellProvince(t, y * w + x, px, py) !== province) continue;
+    if (!pts.some(([qx, qy]) => (px - qx) * (px - qx) + (py - qy) * (py - qy) <= seek * seek) || cellProvince(t, y * w + x, px, py) !== province) continue;
     best = v; at = [px, py];
   }
   _summits.set(key, at);

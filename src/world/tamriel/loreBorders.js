@@ -5,6 +5,7 @@
 // A province is the land a seed's flood reaches without crossing a line. An island takes the province nearest it by
 // sea if at most ISLE_SEA_SQUARES squares of sea lie between; land on the way is free, so a chain of isles joins its
 // province. Farther land belongs to no province, and the trace makes it sea (loreTrace.js).
+import { LORE_ISLES } from './loreIsles.js';
 
 /** The provinces' ids, as the trace numbers them (tamrielLand.js PROVINCE_OF_ID). */
 export const PROVINCE_IDS = Object.freeze({
@@ -127,8 +128,10 @@ export const BORDER_LINES = Object.freeze([
 
 /**
  * Where each province's flood starts, in map squares: a point well inside the province. An island whose province
- * the lore names, not its distance, has a seed of its own: Solstheim is Skyrim's in the Third Era, and the Tenmar
- * coast, cut off from the rest of Elsweyr by sea, is Elsweyr's.
+ * the lore names, not its distance, has a seed of its own: Solstheim is Skyrim's in the Third Era, the Tenmar
+ * coast, cut off from the rest of Elsweyr by sea, is Elsweyr's, and each isle loreIsles.js raises is its own province's.
+ * An isle's seed floods only where its isle is raised: the rings' bake reads the land without them.
+ * @type {ReadonlyArray<{ province: string, at: number[], isle?: boolean }>}
  */
 export const PROVINCE_SEEDS = Object.freeze([
   { province: 'HighRock', at: [95.31, 73.57] },
@@ -145,6 +148,7 @@ export const PROVINCE_SEEDS = Object.freeze([
   { province: 'Valenwood', at: [133.79, 164.27] },
   { province: 'Sumurset', at: [65.54, 186.98] },
   { province: 'Sumurset', at: [89.27, 174.56] },
+  ...LORE_ISLES.map((isle) => ({ province: isle.province, at: [...isle.at], isle: true })),
 ]);
 
 /**
@@ -285,6 +289,7 @@ export function loreProvinces(cells, width, height, cellsPerUnit) {
   const seeds = [];
   for (const seed of PROVINCE_SEEDS) {
     const index = Math.floor(seed.at[1] * cellsPerUnit) * width + Math.floor(seed.at[0] * cellsPerUnit);
+    if (seed.isle && !cells[index]) continue;
     if (!cells[index] || lines[index]) throw new Error(`lore borders: the seed of ${seed.province} at ${seed.at} is not open land`);
     labels[index] = PROVINCE_IDS[/** @type {keyof typeof PROVINCE_IDS} */ (seed.province)];
     seeds.push(index);

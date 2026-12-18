@@ -2,8 +2,8 @@
   {
     "name": "LORE-CAUSEWAY-unraised",
     "file": "src/world/tamriel/loreTrace.js",
-    "old": "export const loreCells = (lore) => raiseLoreCauseway(carveLoreNiben(decodeLoreCells(lore), lore), lore);",
-    "new": "export const loreCells = (lore) => carveLoreNiben(decodeLoreCells(lore), lore);",
+    "old": "  raiseLoreIsles(raiseLoreCauseway(carveLoreNiben(decodeLoreCells(lore), lore), lore), lore);",
+    "new": "  raiseLoreIsles(carveLoreNiben(decodeLoreCells(lore), lore), lore);",
     "tests": ["test/world/lorecauseway.test.js"]
   },
   {

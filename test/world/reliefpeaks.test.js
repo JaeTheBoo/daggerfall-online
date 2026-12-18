@@ -217,6 +217,7 @@ test('RELIEF-PEAKS the ranges on the land (a relief standing): none with no reli
     let clipped = 0;
     for (let i = 0; i < 2000; i++) {
       const gx = (2100 + i * 0.37) * 128, gy = (MAP_HEIGHT - 200) * 128 + (i % 7) * 911, h = units(3000), raw = h + rangeSwing(h) * (ridges(gx, gy) - rangeCentre(h));
+      if (waterDistance(gx / 128, MAP_HEIGHT + 1 - gy / 128) < RANGE_DIALS.water[1]) continue;   // a lake's valley (Lake Fjalding's here) is the waters' law, below
       const from = Math.max(h, ceiling - RANGE_DIALS.knee / U), q = (raw - from) / (ceiling - from), want = raw > from ? from + (ceiling - from) * (q / (1 + q)) : raw;
       assert.ok(Math.abs(h + tamrielRangeAt(gx, gy, h) - want) < 1e-9, `the clip at ${gx}`);
       if (raw > from) clipped++;

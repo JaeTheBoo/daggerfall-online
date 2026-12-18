@@ -34,9 +34,9 @@ function morrowind({ relief = true } = {}) {
 test('AUDIT TESA II G6/L25: Vvardenfell\'s lowland hearts stand about Red Mountain\'s own summit - the relief\'s where it stands, the authored spine\'s middle else: the Ashlands north and west of it, the Grazelands north-east, the Bitter Coast south-west; the Grazelands a grass plain under a warm sky (mutants: the hearts unread; the anchor the spine\'s on the relief; the offsets dropped)', () => {
   const ash = zone('morrowindAshlands'), graze = zone('morrowindGrazelands'), bitter = zone('morrowindBitterCoast');
   assert.deepEqual([ash.hearts.range, ash.hearts.at], ['Red Mountain', [[0, -11], [-11, -1]]]);
-  assert.deepEqual([graze.hearts.range, graze.hearts.at, graze.places.length, graze.seeds.length], ['Red Mountain', [[8.5, -8.5]], 0, 0]);
+  assert.deepEqual([graze.hearts.range, graze.hearts.at, graze.places.length, graze.seeds.length], ['Red Mountain', [[8.5, -8.5]], 1, 1]);   // its one city Firewatch, its hearts about the cone
   assert.deepEqual([bitter.hearts.range, bitter.hearts.at], ['Red Mountain', [[-8.5, 8.5], [-2.5, 11]]]);
-  assert.deepEqual(ash.places, ['Ald\'ruhn'], 'Ald\'ruhn the Ashlands\' city still');
+  assert.deepEqual(ash.places, ['Ald\'ruhn', 'Gnisis'], 'Ald\'ruhn and Gnisis the Ashlands\' cities');
   assert.deepEqual([graze.province, graze.climate, graze.air, !!graze.jungle, !!graze.peaks], ['Morrowind', CLIMATES.Woodlands, CLIMATES.Subtropical, false, false], 'the Grazelands: turf and few trees under a warm sky');
   const stoodOf = (key) => [...standSeeds().get('Morrowind')].filter(([b, , , city]) => b.key === key && !city).map(([, x, y]) => [x, y]);
   try {

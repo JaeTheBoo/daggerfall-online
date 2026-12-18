@@ -78,7 +78,7 @@ test('lore Niben: the trace without the Bay carries the carve, and the trace ove
   const alone = loreTraceAlone(LORE_LAND);
   for (const [u, v] of [...LORE_NIBEN.flat(), ...LORE_WATERFRONT_ARM]) assert.equal(alone.labels[cellOf(u, v)], 0, `${u},${v} is sea in the trace`);
   const source = readFileSync(new URL('../../src/world/tamriel/loreTrace.js', import.meta.url), 'utf8');
-  assert.match(source, /export const loreCells = \(lore\) => raiseLoreCauseway\(carveLoreNiben\(decodeLoreCells\(lore\), lore\), lore\);/);
+  assert.match(source, /export const loreCells = \(lore\) =>\s+raiseLoreIsles\(raiseLoreCauseway\(carveLoreNiben\(decodeLoreCells\(lore\), lore\), lore\), lore\);/);
   assert.match(source, /seamLoreToBay\(loreCells\(lore\), lore, bay\)/);
 });
 

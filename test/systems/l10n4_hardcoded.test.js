@@ -857,8 +857,8 @@ const HARDCODED = {
   'src/world/spawnedDungeons.js': 3,
   'src/world/sunbabySky.js': 3,
   'src/world/tamriel/tamrielLands.js': 33,   // TESA-LANDS: each zone's land in a line of the lore its sources give it - a data table's English, not shown a player
-  'src/world/tamriel/tamrielBiomes.js': 82,   // each zone's name and lore, and the cities that seed it: a data table's English, not yet shown a player
-  'src/world/tamriel/tamrielGeography.js': 27,   // the provinces', ranges', rivers', seas' and cities' proper names
+  'src/world/tamriel/tamrielBiomes.js': 92,   // each zone's name and lore, and the cities that seed it: a data table's English, not yet shown a player
+  'src/world/tamriel/tamrielGeography.js': 41,   // the provinces', ranges', rivers', seas' and cities' proper names
   // TESA (the Arena arc, written on its branch before L10N4's ratchet reached it; recorded at its merge with main): the
   // places past the Bay - a lair's name patterns (The Crypt of %m), a capital's districts and its plan's block codes (a
   // developer's, never a player's), the countryside's patterns, the roads' worker's progress line. Routing the names
@@ -884,7 +884,9 @@ const HARDCODED = {
   // data tables, as the districts' and Lake Rumare's above - none yet shown a player; routing them through t() is their
   // arcs' own to do when a label shows them.
   'src/world/road/cyrodiilRoads.js': 8,   // VOYAGER-CYRODIIL: the named roads (the Red Ring Road, the Gold Road...)
-  'src/world/tamriel/tamrielWaters.js': 21,   // CYRODIIL-WATERS: the rivers', lakes' and named waters' names, and the reference's credit (WATERS_SOURCE)
+  'src/world/tamriel/tamrielWaters.js': 41,   // CYRODIIL-WATERS: the rivers', lakes' and named waters' names, and the reference's credit (WATERS_SOURCE)
+  'src/world/tamriel/loreIsles.js': 3,   // the isles the lore names and the land had not: their proper names
+  'src/world/tamriel/tamrielLandmarks.js': 13,   // the isles, peaks, passes and regions the held map letters: proper names
   'src/world/urban/townLook.js': 15,   // URBANIZER U1: why each province's towns wear their building set - the table's own notes, read by no screen
 };
 

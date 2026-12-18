@@ -322,9 +322,10 @@ test('AUDIT RED-MOUNTAIN L5 with ARENA2: no carved water within the volcano\'s r
   try {
     G.dropGroundCache();
     G.groundMaps(maps);
-    const f = redMountainFrame(), cx = Math.floor(f.bx), cy = Math.floor(f.by), r = Math.ceil(RED_MOUNTAIN_REACH / TERRAIN_SIZE);
+    const f = redMountainFrame(), cx = Math.floor(f.bx), cy = Math.floor(f.by), reach = RED_MOUNTAIN_REACH / TERRAIN_SIZE, r = Math.ceil(reach);
     const wet = [];
-    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (tamrielWatersShaper(cx + dx, cy + dy, 128)) wet.push(`${cx + dx},${cy + dy}`);
+    // the cone is round (its height law lifts only r < RED_MOUNTAIN_REACH): the square's corners lie past it
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= reach * reach && tamrielWatersShaper(cx + dx, cy + dy, 128)) wet.push(`${cx + dx},${cy + dy}`);
     assert.deepEqual(wet.slice(0, 5), [], `${wet.length} carved pixels within the reach`);
   } finally { setTamrielTrace(null); setTamrielFit(null); G.dropGroundCache(); }
 });

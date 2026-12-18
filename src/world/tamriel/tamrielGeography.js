@@ -246,7 +246,8 @@ export const MOUNTAIN_RANGES = Object.freeze([
   }),
 ]);
 
-/** The great rivers, source to mouth. The Bjoulsae is the Bay's own and stands in WOODS.WLD. */
+/** The great rivers, source to mouth, drawn where the land is not traced: the carved courses (tamrielWaters.js) where one
+ *  runs. The Bjoulsae is the Bay's own and stands in WOODS.WLD. */
 export const RIVERS = Object.freeze([
   Object.freeze({
     name: 'Niben',
@@ -269,23 +270,37 @@ export const RIVERS = Object.freeze([
   Object.freeze({
     name: 'White River',
     pts: [
-      [156.3, 93.8],
-      [156.6, 89.5],
-      [158.2, 86.3],
-      [163, 85.4],
-      [169, 84.6],
-      [173.65, 82],
-      [176.72, 78.5],
-      [178.59, 73.96],
+      [155.8, 91.2],
+      [157.06, 91.06],
+      [157.69, 91.81],
+      [160.94, 91.69],
+      [162.31, 90.69],
+      [163.06, 89.44],
+      [163.94, 89.06],
+      [163.94, 88.19],
+      [163.56, 88.06],
+      [165.56, 85.94],
+      [165.19, 83.56],
+      [165.56, 81.44],
+      [169.19, 81.44],
+      [171.31, 82.06],
+      [176.44, 81.81],
+      [179.19, 78.94],
+      [178.69, 77.19],
     ],
   }),
   Object.freeze({
     name: 'Karth',
     pts: [
-      [142.77, 74.15],
-      [143.79, 70.16],
-      [145.88, 66.29],
-      [147.92, 63.72],
+      [143, 76.19],
+      [144.44, 76.06],
+      [145.69, 74.31],
+      [145.56, 72.69],
+      [146.56, 71.56],
+      [149.19, 70.31],
+      [150.31, 69.19],
+      [150.81, 68.19],
+      [150.44, 65.06],
     ],
   }),
   Object.freeze({
@@ -307,25 +322,29 @@ export const RIVERS = Object.freeze([
   Object.freeze({
     name: 'Xylo',
     pts: [
-      [139.5, 155],
-      [143.5, 160.5],
-      [142.2, 166.5],
-      [141.6, 172.5],
-      [142.8, 179],
-      [145.6, 183.4],
-      [148.6, 186.6],
-      [150, 190.5],
-      [150.3, 195.8],
+      [147.5, 174.5],
+      [149.44, 174.56],
+      [151.69, 175.44],
+      [154.56, 178.56],
+      [156.94, 179.19],
+      [161.06, 183.44],
+      [162.56, 183.69],
+      [167.69, 187.94],
+      [168.81, 188.19],
     ],
   }),
   Object.freeze({
     name: 'Thir',
     pts: [
-      [223.2, 130.2],
-      [228.25, 128.52],
-      [234.83, 123.16],
-      [243.41, 118.79],
-      [253.45, 116.64],
+      [225.2, 132.9],
+      [225.81, 133.81],
+      [226.56, 133.81],
+      [227.19, 134.44],
+      [228.19, 133.81],
+      [229.44, 135.19],
+      [231.06, 135.31],
+      [231.69, 134.56],
+      [234.06, 134.69],
     ],
   }),
 ]);
@@ -338,16 +357,20 @@ export const SEAS = Object.freeze([
   Object.freeze({ name: 'Abecean Sea', at: [103.57, 150.46] }),
   Object.freeze({ name: 'Topal Bay', at: [176.81, 183.81] }),
   Object.freeze({ name: 'Inner Sea', at: [239.81, 78.69] }),
+  Object.freeze({ name: 'Southern Sea', at: [195, 211] }),
+  Object.freeze({ name: 'Sea of Pearls', at: [44.5, 174] }),
+  Object.freeze({ name: 'Auridon Strait', at: [81.1, 187.4] }),
+  Object.freeze({ name: 'Zafirbel Bay', at: [236.5, 97] }),
 ]);
 
 /** The cities beyond the Bay: each province's capital and great towns, at most sixteen a province, in map squares on
  *  the lore land. Each stands about where Lady Nerevar's map of Tamriel's nations, fitted to these coasts, or ESO's
  *  zone maps set it. Near the Bay her map's west misses Daggerfall's land, so western Skyrim's and Hammerfell's stand
- *  where Oblivion's codex map does, carried with the land (Morthal, which it lacks, where Skyrim does). None stands on
- *  another province's land or in the Bay's rectangle, whose cities are MAPS.BSA's. A province's order is its cities'
- *  place ids, so a new city goes last. `capital` marks the seat the continent shows at any zoom; `port` a city the
- *  lore sets on the sea, which stands on its shore. */
-/** @type {ReadonlyArray<Readonly<{ name: string, province: string, at: number[], capital?: boolean, port?: boolean }>>} */
+ *  where Oblivion's codex map does, carried with the land (Morthal where Skyrim sets it). None stands on another
+ *  province's land or in the Bay's rectangle. A province's order is its cities' place ids, so a new city goes last.
+ *  `capital` marks the seat shown at any zoom; `port` a city on the sea, standing on its shore; `kind` a lore place
+ *  too small for a city, built as a town or a village is. */
+/** @type {ReadonlyArray<Readonly<{ name: string, province: string, at: number[], capital?: boolean, port?: boolean, kind?: string }>>} */
 export const CITIES = Object.freeze(
   [
     // High Rock, north of the Bay
@@ -365,6 +388,8 @@ export const CITIES = Object.freeze(
     { name: 'Gilane', province: 'Hammerfell', at: [97.28, 120.68], port: true },
     { name: 'Rihad', province: 'Hammerfell', at: [118.14, 129.83], port: true },
     { name: "Stros M'Kai", province: 'Hammerfell', at: [78.29, 142.91], port: true },
+    { name: 'Belkarth', province: 'Hammerfell', at: [140.4, 94.39], kind: 'town' },
+    { name: "Abah's Landing", province: 'Hammerfell', at: [105.41, 129.9], port: true },
     // Skyrim
     { name: 'Solitude', province: 'Skyrim', at: [149.69, 63.94], capital: true, port: true },
     { name: 'Windhelm', province: 'Skyrim', at: [180.94, 77.19], port: true },
@@ -376,6 +401,12 @@ export const CITIES = Object.freeze(
     { name: 'Dawnstar', province: 'Skyrim', at: [160.56, 68.69], port: true },
     { name: 'Morthal', province: 'Skyrim', at: [154.96, 69.93] },
     { name: 'Raven Rock', province: 'Skyrim', at: [197.21, 72.17], port: true },
+    { name: 'Riverwood', province: 'Skyrim', at: [160.3, 92.2], kind: 'village' },
+    { name: 'Rorikstead', province: 'Skyrim', at: [148.65, 79.71], kind: 'village' },
+    { name: 'Ivarstead', province: 'Skyrim', at: [172.9, 92.9], kind: 'village' },
+    { name: 'Dragon Bridge', province: 'Skyrim', at: [149.45, 69.35], kind: 'village' },
+    { name: 'Karthwasten', province: 'Skyrim', at: [144.4, 72.23], kind: 'village' },
+    { name: 'Kynesgrove', province: 'Skyrim', at: [180.5, 81.1], kind: 'village' },
     // Morrowind
     { name: 'Mournhold', province: 'Morrowind', at: [222.5, 130.7], capital: true },
     { name: 'Blacklight', province: 'Morrowind', at: [189.06, 78.06] },
@@ -387,6 +418,12 @@ export const CITIES = Object.freeze(
     { name: 'Balmora', province: 'Morrowind', at: [214.39, 97.01] },
     { name: 'Sadrith Mora', province: 'Morrowind', at: [234.57, 91.16], port: true },
     { name: 'Narsis', province: 'Morrowind', at: [214.9, 136.7] },
+    { name: 'Port Telvannis', province: 'Morrowind', at: [254.38, 76.66], port: true },
+    { name: 'Gnisis', province: 'Morrowind', at: [205.2, 85.8], kind: 'town' },
+    { name: 'Molag Mar', province: 'Morrowind', at: [228.27, 103.82], kind: 'town' },
+    { name: 'Kragenmoor', province: 'Morrowind', at: [201.78, 125.16], kind: 'town' },
+    { name: 'Dhalmora', province: 'Morrowind', at: [233.77, 121.82], kind: 'town' },
+    { name: 'Firewatch', province: 'Morrowind', at: [235.1, 82.1], port: true },
     // the Imperial Province
     { name: 'Imperial City', province: 'Imperial', at: [167.58, 130.66], capital: true },
     { name: 'Anvil', province: 'Imperial', at: [116.5, 151.4], port: true },
@@ -397,6 +434,13 @@ export const CITIES = Object.freeze(
     { name: 'Cheydinhal', province: 'Imperial', at: [184, 122] },
     { name: 'Bravil', province: 'Imperial', at: [174.5, 150.9] },
     { name: 'Leyawiin', province: 'Imperial', at: [179.24, 174.4], port: true },
+    { name: 'Sutch', province: 'Imperial', at: [125, 136.5], kind: 'town' },
+    { name: 'Sardavar Leed', province: 'Imperial', at: [157.27, 138.93], kind: 'town' },
+    { name: 'Weye', province: 'Imperial', at: [163.4, 131.16], kind: 'village' },
+    { name: "Water's Edge", province: 'Imperial', at: [175.96, 165.72], kind: 'village' },
+    { name: "Pell's Gate", province: 'Imperial', at: [165.29, 138.74], kind: 'village' },
+    { name: 'Aleswell', province: 'Imperial', at: [164.45, 121.61], kind: 'village' },
+    { name: 'Cropsford', province: 'Imperial', at: [179.06, 139.08], kind: 'village' },
     // Black Marsh
     { name: 'Helstrom', province: 'BlackMarsh', at: [215.27, 170.81], capital: true },
     { name: 'Stormhold', province: 'BlackMarsh', at: [212.5, 146.8] },
@@ -406,6 +450,11 @@ export const CITIES = Object.freeze(
     { name: 'Soulrest', province: 'BlackMarsh', at: [190.5, 196.7], port: true },
     { name: 'Archon', province: 'BlackMarsh', at: [230.18, 186.88], port: true },
     { name: 'Thorn', province: 'BlackMarsh', at: [233.37, 149.53] },
+    { name: 'Hissmir', province: 'BlackMarsh', at: [212.46, 159.31], kind: 'town' },
+    { name: 'Alten Corimont', province: 'BlackMarsh', at: [220.15, 155.43] },
+    { name: 'Stillrise Village', province: 'BlackMarsh', at: [210.9, 147.4], kind: 'village' },
+    { name: 'Bright-Throat Village', province: 'BlackMarsh', at: [216.5, 197], kind: 'village' },
+    { name: 'Seafalls', province: 'BlackMarsh', at: [235.67, 175.79], kind: 'town', port: true },
     // Elsweyr
     { name: 'Torval', province: 'Elsweyr', at: [153.6, 191.8], capital: true, port: true },
     { name: 'Senchal', province: 'Elsweyr', at: [171.01, 194.44], port: true },
@@ -414,6 +463,13 @@ export const CITIES = Object.freeze(
     { name: 'Rimmen', province: 'Elsweyr', at: [170.4, 159.7] },
     { name: 'Orcrest', province: 'Elsweyr', at: [159.1, 165.8] },
     { name: 'Corinthe', province: 'Elsweyr', at: [162.2, 180] },
+    { name: 'Alabaster', province: 'Elsweyr', at: [173.11, 182.77], kind: 'town', port: true },
+    { name: "Rawl'kha", province: 'Elsweyr', at: [143.5, 161.6] },
+    { name: 'South Guard', province: 'Elsweyr', at: [168.4, 200.1], kind: 'town', port: true },
+    { name: 'Meirvale', province: 'Elsweyr', at: [154.63, 171.31], kind: 'town' },
+    { name: 'Helkarn', province: 'Elsweyr', at: [160.7, 175.85], kind: 'town' },
+    { name: "Bruk'ra", province: 'Elsweyr', at: [166.69, 178.21], kind: 'town' },
+    { name: 'Mistral', province: 'Elsweyr', at: [157.6, 203.51], kind: 'town', port: true },
     // Valenwood
     { name: 'Falinesti', province: 'Valenwood', at: [127.7, 156.07], capital: true },
     { name: 'Elden Root', province: 'Valenwood', at: [140.5, 187.6] },
@@ -423,6 +479,12 @@ export const CITIES = Object.freeze(
     { name: 'Southpoint', province: 'Valenwood', at: [134, 195], port: true },
     { name: 'Arenthia', province: 'Valenwood', at: [145.1, 147.66] },
     { name: 'Greenheart', province: 'Valenwood', at: [120.7, 190.1] },
+    { name: 'Cormount', province: 'Valenwood', at: [140, 179.78], kind: 'town' },
+    { name: 'Karthdar', province: 'Valenwood', at: [141.98, 182.15], kind: 'town' },
+    { name: 'Marbruk', province: 'Valenwood', at: [122.75, 179.15], kind: 'town' },
+    { name: 'Vulkwasten', province: 'Valenwood', at: [128.71, 159.06], kind: 'town' },
+    { name: 'Velyn Harbor', province: 'Valenwood', at: [119.45, 159.8], kind: 'town', port: true },
+    { name: 'Longhaven', province: 'Valenwood', at: [111.62, 184.68], kind: 'town' },
     // Sumurset Isle
     { name: 'Alinor', province: 'Sumurset', at: [57.26, 195.06], capital: true, port: true },
     { name: 'Cloudrest', province: 'Sumurset', at: [67.41, 176.88] },
@@ -432,6 +494,12 @@ export const CITIES = Object.freeze(
     { name: 'Sunhold', province: 'Sumurset', at: [67.22, 202.82], port: true },
     { name: 'Firsthold', province: 'Sumurset', at: [83.97, 161.25], port: true },
     { name: 'Skywatch', province: 'Sumurset', at: [96.21, 174.69], port: true },
+    { name: 'Vulkhel Guard', province: 'Sumurset', at: [93.84, 190.04], port: true },
+    { name: 'Mathiisen', province: 'Sumurset', at: [92.48, 179.49], kind: 'town' },
+    { name: 'Phaer', province: 'Sumurset', at: [93.6, 182.36], kind: 'town' },
+    { name: 'Russafeld', province: 'Sumurset', at: [66.98, 187.35], kind: 'town' },
+    { name: 'Rellenthil', province: 'Sumurset', at: [60.69, 191.88], kind: 'town' },
+    { name: 'Sil-Var-Woad', province: 'Sumurset', at: [82.95, 194.3], kind: 'town' },
   ].map((c) => Object.freeze(c)),
 );
 

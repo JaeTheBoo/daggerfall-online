@@ -40,6 +40,9 @@ Bay's edge, as the same life the Bay has.
   leg keeps off the Bay's own map and the picture's lakes. A port up an inlet leaves it a pixel at a time, to where a
   straight leg reaches the sea. A port with none in reach runs to its nearest that a way joins; a lane with no way
   under its cap is sought over the whole sea and runs at its own length.
+- **Roadsteads past the Bay** (`src/systems/naval/seaLanes.js` `roadsteadOf`). A lane past the Bay leaves a port from
+  the roomiest lane pixel within four of it (`ROADSTEAD_ROOMY_PX`), a ring past the Bay's three. The lane water stands
+  a pixel off the shore the port law reads.
 - **Lanes across the Bay's edge** (`src/scenes/naval/worldLanes.js` `crossLanes`, `crossLaneWay`). A port past the Bay
   runs packets to its two nearest Bay ports by sea, each within 400 pixels of it. By sea means the Bay's water to a
   mouth on the map's edge whose sea reaches the port (`mouthsReaching`), then the picture's sea on. A port no mouth

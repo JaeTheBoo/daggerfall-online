@@ -381,9 +381,9 @@ test('RUMARE-WATER (ARENA2): on the player\'s own files the Imperial City stands
   const ports = createWorldPorts({ places, openSea: (x, y) => (water(x, y) && !pastBayLakeAt(x, y)) || rumareSeaPixel(x, y) }).list();
   const ic = /** @type {any} */ (ports.find((p) => p.name === 'Imperial City'));
   assert.deepEqual([ic?.px, ic?.py], [cx, cy + 10], 'the Waterfront');
-  // its packet down the Niben to Leyawiin at the river's mouth
+  // its packets down the Niben: to Leyawiin at the river's mouth, and on to Alabaster across the Topal Bay
   const lanes = laneNetwork(ports, lw.open, BEYOND_LANE_MAX_PX, true).filter((l) => [l.a.id, l.b.id].includes(ic.id) && beyondLaneWay(l, lw.openNative));
-  assert.deepEqual(lanes.map((l) => (l.a.id === ic.id ? l.b.name : l.a.name)).sort(), ['Leyawiin']);
+  assert.deepEqual(lanes.map((l) => (l.a.id === ic.id ? l.b.name : l.a.name)).sort(), ['Alabaster', 'Leyawiin']);
   const sea = (x, y) => ground.getHeightMapValue(x, y) <= WATER_BYTE || rumareSeaPixel(x, y);
   // from the Topal Bay, up the Lower Niben and across Lake Rumare
   const [tx, ty] = pictureToBay(180.5, 185).map(Math.floor);

@@ -21,6 +21,7 @@ import { createJungleHost } from '../../src/scenes/jungleHost.js';
 import { inputsPrint } from '../../src/world/tamrielRoads.js';
 import { setAirGround, pixelAir } from '../../src/systems/weather/airTemperature.js';
 import { TERRAIN_SIZE as PIXEL_M } from '../../src/world/terrain/terrainSampler.js';
+import { TOWN_SLOT } from '../../src/world/tamrielPlaces.js';
 import { installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -58,7 +59,7 @@ test('TESA-BIOME: every province is split into zones - each a land climate, its 
   assert.deepEqual(BIOMES.filter((b) => b.peaks === true).map((b) => b.province).sort(),
     ['Hammerfell', 'HighRock', 'Imperial', 'Morrowind', 'Skyrim', 'Sumurset'], 'six provinces have peaks');
   assert.deepEqual(BIOMES.filter((b) => Array.isArray(b.peaks)).map((b) => [b.key, [...b.peaks]]), [['morrowindRedMountain', ['Red Mountain']]]);
-  assert.equal(BIOMES_VERSION, 6);
+  assert.equal(BIOMES_VERSION, 7);
 });
 
 test('TESA-BIOME: on the authored rings every city stands in its own zone, and every zone holds land', () => {
@@ -144,7 +145,8 @@ test('TESA-BIOME: a city\'s own ground - within CITY_GROUND of its stood seed a 
     assert.equal(PROVINCE_OF_ID[9], 'Imperial');
     // Skingrad and Bravil snap onto the four pixels too - the law read is the Nibenay's: its hearts give way, its cities stand
     const stood = standSeeds().get('Imperial').map(([b, x, y, isCity]) => [b.key, x, y, isCity]);
-    assert.deepEqual(stood.filter(([k]) => k === 'cyrodiilNibenayValley'), [['cyrodiilNibenayValley', 167.58, 130.66, true]]);
+    // and Weye, the valley's other city, onto the pixel south of the Imperial City's
+    assert.deepEqual(stood.filter(([k]) => k === 'cyrodiilNibenayValley'), [['cyrodiilNibenayValley', 167.58, 130.66, true], ['cyrodiilNibenayValley', 167.5, 131.5, true]]);
     assert.ok(stood.filter(([k]) => k === 'cyrodiilNibenay').every(([, , , isCity]) => isCity), 'the Nibenay\'s hearts gave way');
   } finally { setTamrielTrace(null); }
 });
@@ -354,7 +356,7 @@ test('TESA-BIOME with ARENA2: on the lore land every zone holds land and every c
     for (const b of BIOMES) assert.ok((area.get(b.key) ?? 0) >= 9, `${b.key} holds land on the trace (${area.get(b.key) ?? 0})`);
     assert.ok(area.get('elsweyrTenmar') > 500, 'the Tenmar (it held none)');
     assert.ok(area.get('skyrimFrozenCoast') > 1000, 'the Frozen Coast');
-    const stood = arenaPixels().stood.filter((p) => p.kind === 'city-state');
+    const stood = arenaPixels().stood.filter((p) => p.id < TOWN_SLOT);
     for (const c of CITIES) {
       const s = stood.find((p) => p.name === c.name);
       assert.ok(s, `${c.name} stands`);

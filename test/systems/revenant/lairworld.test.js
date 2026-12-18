@@ -205,7 +205,7 @@ test('LAIR-WORLD on the player\'s data: THE PLACES HOST - `lairAt` is the build\
   assert.equal(P.lairCloneAt(1591, 892), null);
 });
 
-test('LAIR-WORLD on the player\'s data: THE DOOR - the ring about a pixel past the Bay names its lairs, each one the player can go down into, in Cyrodiil\'s region; of the 347 graveyards past the Bay within 200 pixels of the Imperial City 13 are laid on a doorless template - never offered, each mended to an enterable lair (mutants: the door\'s lairs past the Bay unread; their plan unlaid)', { skip: !HAS && 'no ARENA2_PATH' }, async () => {
+test('LAIR-WORLD on the player\'s data: THE DOOR - the ring about a pixel past the Bay names its lairs, each one the player can go down into, in Cyrodiil\'s region; of the 351 graveyards past the Bay within 200 pixels of the Imperial City 13 are laid on a doorless template - never offered, each mended to an enterable lair (mutants: the door\'s lairs past the Bay unread; their plan unlaid)', { skip: !HAS && 'no ARENA2_PATH' }, async () => {
   const { P, door } = await world();
   const ring = door({ x: 1572, y: 798 }).dungeons;
   for (const name of ['Tower Androsar', 'Ruins of Old Germanandros\'s Shack', 'Ruins of Calision\'s Hold']) assert.ok(ring.some((d) => d.name === name), name);
@@ -214,7 +214,7 @@ test('LAIR-WORLD on the player\'s data: THE DOOR - the ring about a pixel past t
   const graves = P.lairsNear(1591, 800, 200).filter((r) => r.type === LOCATION_TYPES.Graveyard);
   const shut = graves.filter((r) => !door().enterable(r.px, r.py));
   // the lore land's graveyards about the Imperial City, and the doorless among them
-  assert.deepEqual([graves.length, shut.length], [347, 13]);
+  assert.deepEqual([graves.length, shut.length], [351, 13]);
   for (const g of shut) {
     const to = door({ x: g.px, y: g.py }).nearest(g.px, g.py);
     assert.ok(to && door().enterable(to.px, to.py) && to.px >= 1000, `${g.name}: mended past the Bay`);

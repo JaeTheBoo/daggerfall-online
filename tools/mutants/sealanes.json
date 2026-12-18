@@ -2,8 +2,8 @@
   {
     "name": "ROAD-reach-short",
     "file": "src/systems/naval/seaLanes.js",
-    "old": "  for (let r = 1; r <= ROADSTEAD_PX; r++) {",
-    "new": "  for (let r = 1; r < ROADSTEAD_PX; r++) {",
+    "old": "  for (let r = 1; r <= reach; r++) {",
+    "new": "  for (let r = 1; r < reach; r++) {",
     "tests": [
       "test/systems/naval/sealanes.test.js"
     ]

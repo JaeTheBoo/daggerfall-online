@@ -276,7 +276,7 @@ test('TESA2 the host: offline on the land beyond the Bay it stands the places - 
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 
-test('TESA2 with ARENA2: on the lore land all 289 places past the Bay stand on a pixel of their own, every one under its own point but a capital\'s, on the capital, and a port\'s, on its shore; MAPS.BSA\'s templates are 407 cities, 1200 hamlets and 1834 villages; Windhelm stands a 6 x 7 city', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('TESA2 with ARENA2: on the lore land all 334 places past the Bay stand on a pixel of their own, every one under its own point but a capital\'s, on the capital, and a port\'s, on its shore; MAPS.BSA\'s templates are 407 cities, 1200 hamlets and 1834 villages; Windhelm stands a 6 x 7 city', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const { MapsFile } = await import('../src/formats/mapsFile.js');
   const fetchBytes = async (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
   await installLoreWorld();
@@ -299,7 +299,7 @@ test('TESA2 with ARENA2: on the lore land all 289 places past the Bay stand on a
     off++;
     assert.ok(Math.hypot(p.bx - fx, p.by - fy) <= 8, `${p.name}: ${p.bx - fx}, ${p.by - fy} off its point`);
   }
-  assert.equal(off, 8, 'eight places a few pixels off their point - every other under it');
+  assert.equal(off, 12, 'twelve places a few pixels off their point - every other under it');
   const maps = new MapsFile();
   maps.load(await fetchBytes('MAPS.BSA'), await fetchBytes('CLIMATE.PAK'), await fetchBytes('POLITIC.PAK'));
   const rows = [];
@@ -310,5 +310,5 @@ test('TESA2 with ARENA2: on the lore land all 289 places past the Bay stand on a
   const loc = synthesizeArenaLocation(arenaTemplateOf(t, wh), wh);
   assert.deepEqual([loc.name, loc.exterior.exteriorData.width, loc.exterior.exteriorData.height, isArenaPlaceId(loc.mapTableData.mapId)], ['Windhelm', 6, 7, true]);
   // last, so the laws above are read over every place that stands
-  assert.deepEqual([px.stood.length, px.unstood.map((p) => p.name), px.byPixel.size], [289, [], 289], 'the port\'s own places, every one on a pixel of its own');
+  assert.deepEqual([px.stood.length, px.unstood.map((p) => p.name), px.byPixel.size], [334, [], 334], 'the port\'s own places, every one on a pixel of its own');
 });

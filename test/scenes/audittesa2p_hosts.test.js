@@ -119,7 +119,7 @@ test('AUDIT TESA II P7 A WAY PAST THE BAY KEEPS OFF THE BAY\'S RECTANGLE: the Ba
   for (let i = 1; i < wide.pts.length; i++) assert.ok(holdsLine(wide.pts[i - 1], wide.pts[i], offBay), `leg ${i} off the Bay`);
 });
 
-test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the lore land, at the picture\'s scale: between the world\'s ports (the places past the Bay registered), 46 of the 49 lanes find a way, each in a second\'s tenth; every leg on the world\'s lane water at the Bay\'s scale, none in the Bay\'s rectangle nor on a lake (mutants: the corner cut; the leg unasked; the lakes the sea; the Bay\'s rectangle sailed; the mend unasked; the way untightened)', { skip: NO_ARENA2 }, async () => {
+test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the lore land, at the picture\'s scale: between the world\'s ports (the places past the Bay registered), 63 of the 64 lanes find a way, each in a second\'s tenth; every leg on the world\'s lane water at the Bay\'s scale, none in the Bay\'s rectangle nor on a lake (mutants: the corner cut; the leg unasked; the lakes the sea; the Bay\'s rectangle sailed; the mend unasked; the way untightened)', { skip: NO_ARENA2 }, async () => {
   const { groundWoods, tamrielClimateAt } = await import('../../src/world/tamriel/tamrielGround.js');
   const { isWaterPixel } = await import('../../src/ui/overworldModel.js');
   const { createWorldPorts } = await import('../../src/world/worldWide/worldPorts.js');
@@ -134,15 +134,15 @@ test('AUDIT TESA II P7 (ARENA2) THE WAYS PAST THE BAY on the lore land, at the p
   places.register('tesa', arenaPixels().stood.map((p) => ({ mapId: arenaPlaceId(p), name: p.name, px: p.bx, py: p.by, type: ARENA_TEMPLATE_KINDS[p.kind].type, port: !!p.port })));
   const ports = createWorldPorts({ places, openSea: (x, y) => water(x, y) && !pastBayLakeAt(x, y) });
   const lanes = laneNetwork(ports.list(), lw.open, BEYOND_LANE_MAX_PX, true);   // PIN MOVED (SEA-SQUARE): the host's roomiest roadsteads
-  assert.equal(ports.list().length, 43);   // every port the lore land stands has a roadstead
+  assert.equal(ports.list().length, 55);   // every port the lore land stands has a roadstead
   assert.ok(ports.list().every((p) => p.region === regionOfTheatre(p.theatre) && p.region >= 62), 'a port\'s region its province\'s (WW-R)');
-  assert.equal(lanes.length, 49);
+  assert.equal(lanes.length, 64);
   const t0 = performance.now();
   const ways = lanes.map((l) => beyondLaneWay(l, lw.openNative));
   const ms = performance.now() - t0;
-  assert.equal(ways.filter(Boolean).length, 46, 'Helbaron-Necrom, Gilane-Hegathe, Caemaire-Shimmerene: their sea runs the long way round, past a lane\'s cap; the host gives it its far length');
-  assert.equal(Math.round(ways.filter(Boolean).reduce((n, w) => n + w.len, 0) / 1000), 11589, 'the ways\' length in all, km: the picture\'s chain, mended round its capes and pulled taut');
-  assert.ok(ms < 49 * 100, `${ms.toFixed(0)} ms`);
+  assert.equal(ways.filter(Boolean).length, 63, 'Gilane-Hegathe: its sea runs the long way round, past a lane\'s cap; the host gives it its far length');
+  assert.equal(Math.round(ways.filter(Boolean).reduce((n, w) => n + w.len, 0) / 1000), 14008, 'the ways\' length in all, km: the picture\'s chain, mended round its capes and pulled taut');
+  assert.ok(ms < 64 * 100, `${ms.toFixed(0)} ms`);
   const tr = tamrielTrace(), lakes = pictureLakes(tr), bay = bayPictureRect();
   let off = 0, inRect = 0, onLake = 0;
   for (const way of ways.filter(Boolean)) {

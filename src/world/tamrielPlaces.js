@@ -27,6 +27,7 @@ import { hash32 } from './spawnedDungeons.js';
 import { countryName } from './tamrielCountry.js';
 import { provinceNameBank } from './tamrielPeople.js';
 import { LOCATION_TYPES } from '../formats/mapsFile.js';
+import { LAKES } from './tamriel/tamrielWaters.js'; // read when places are made, never at load (the modules import each other)
 
 /** A province's slots in the places' lane (TESA2's ordinal: province * PLACES_PER_PROVINCE + slot). */
 export const PLACES_PER_PROVINCE = 48;
@@ -47,6 +48,11 @@ export const SNAP_REACH = 24;
 export const SNAP_INSET = 0.1;
 /** How far inside the Bay's rectangle's edge, picture pixels, no made place stands - the Bay's own ground is the Bay's. */
 export const BAY_MARGIN = 1;
+/** How far past a carved lake's shore, map squares, no made place's square stands: a town is never built in a lake. */
+export const LAKE_CLEAR = 1;
+/** How far from its square's centre a made place can stand, map squares: a quarter in from each edge, so a quarter of
+ *  the diagonal, and a little over. A square clears a lake by this more at its centre, so every point in it clears. */
+export const MADE_REACH = 0.36;
 /** The made places' salt (their hash's own). */
 const SALT = 0x7a12;
 /** A made place's kind and the Daggerfall type its name is framed for. */
@@ -111,6 +117,18 @@ export function provinceCells(own, bay = bayPictureRect()) {
   return cells;
 }
 
+/** Whether a picture point lies within `clear` of a carved lake (world/tamriel/tamrielWaters.js LAKES): inside its
+ *  ellipse with each half-axis `clear` longer. */
+export function nearLake(x, y, clear = LAKE_CLEAR) {
+  return LAKES.some(({ at, r, axis }) => {
+    const dx = x - at[0],
+      dy = y - at[1];
+    const along = (dx * axis[0] + dy * axis[1]) / (r[0] + clear),
+      across = (dy * axis[0] - dx * axis[1]) / (r[1] + clear);
+    return along * along + across * across <= 1;
+  });
+}
+
 /** A made place's point: of PLACE_TRIES draws off the province's hash (a cell, then a point inside it a quarter in from its
  *  edges), the one farthest from every point in `taken` - the first on a tie; none with no cell.
  *  @param {Array<[number, number]>} cells @param {Array<{ px: number, py: number }>} taken */
@@ -163,7 +181,7 @@ export function makeTamrielPlaces(trace, bay = bayPictureRect()) {
         province: key,
         provinceIndex: p,
         id,
-        kind: 'city-state',
+        kind: c.kind ?? 'city-state',
         name: c.name,
         ...(c.port ? { port: true } : {}),
       };
@@ -174,7 +192,7 @@ export function makeTamrielPlaces(trace, bay = bayPictureRect()) {
       }
       mine.push({ ...place, px: at.x, py: at.y, snapped: at.d });
     });
-    const cells = provinceCells(own, bay);
+    const cells = provinceCells(own, bay).filter(([x, y]) => !nearLake(x + 0.5, y + 0.5, LAKE_CLEAR + MADE_REACH));
     provinces.push({ index: p, key, cells: cells.length });
     const bank = provinceNameBank(key);
     for (const [kind, type, first] of MADE) {

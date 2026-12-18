@@ -148,7 +148,7 @@ test('BAY-LEFT-MAPS C7 ONE KEY-MAKER: every host and module that writes or reads
 // ── ON THE PLAYER'S DATA ──────────────────────────────────────────────────────────────────────────────────────────
 
 
-test('BAY-LEFT-MAPS C7 on the player\'s data and the lore land: the registry\'s 915 listed places past the Bay stand on 915 books (304 under a region and a name alone, the Imperial City\'s 624 slices on 13), and every one of MAPS.BSA\'s towns keeps its book byte for byte', { skip: NO_ARENA2 }, async () => {
+test('BAY-LEFT-MAPS C7 on the player\'s data and the lore land: the registry\'s 960 listed places past the Bay stand on 960 books (349 under a region and a name alone, the Imperial City\'s 624 slices on 13), and every one of MAPS.BSA\'s towns keeps its book byte for byte', { skip: NO_ARENA2 }, async () => {
   const { MapsFile } = await import('../../src/formats/mapsFile.js');
   const { arenaTemplates, arenaTemplateOf } = await import('../../src/world/arenaLocations.js');
   const { arenaPixels } = await import('../../src/world/arenaPlaces.js');
@@ -178,5 +178,5 @@ test('BAY-LEFT-MAPS C7 on the player\'s data and the lore land: the registry\'s 
     old.add(`${region}:${p.name}`);
     books.add(townBookId(region, p.name, p.mapId));
   }
-  assert.deepEqual([tesa.length, old.size, books.size], [915, 304, 915]);   // Arena's 289 places and the capitals' slices, each a place and a book
+  assert.deepEqual([tesa.length, old.size, books.size], [960, 349, 960]);   // Arena's 334 places and the capitals' slices, each a place and a book
 });

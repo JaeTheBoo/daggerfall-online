@@ -49,7 +49,7 @@ test('TESA12 the cities: TAMRIEL1\'s own, a province\'s from slot 0 in TAMRIEL1\
   // Skyrim's land below a north coast at row 69: Solitude, Winterhold and Dawnstar lie off it
   const COAST = 69;
   const { places, lost } = makeTamrielPlaces(rectTrace([[3, 110, COAST, 210, 112]]));
-  const cities = places.filter((p) => p.kind === 'city-state');
+  const cities = places.filter((p) => p.id < TOWN_SLOT);
   const lore = CITIES.filter((c) => c.province === 'Skyrim');
   assert.deepEqual(cities.map((p) => [p.name, p.id, p.provinceIndex]), lore.map((c, i) => [c.name, i, 2]), 'every one of Skyrim\'s, in order, Skyrim the lane\'s third');
   for (const p of cities) {
@@ -83,7 +83,7 @@ test('TESA12 the made places: PLACE_COUNTS a province - towns from TOWN_SLOT, vi
   const trace = rectTrace([SKYRIM_LAND, HIGH_ROCK_LAND]);
   const model = makeTamrielPlaces(trace);
   for (const key of ['Skyrim', 'HighRock']) {
-    const made = model.places.filter((p) => p.province === key && p.kind !== 'city-state');
+    const made = model.places.filter((p) => p.province === key && p.id >= TOWN_SLOT);
     assert.deepEqual(made.map((p) => [p.kind, p.id]), [
       ...Array.from({ length: 8 }, (_, i) => ['town', 16 + i]), ...Array.from({ length: 16 }, (_, i) => ['village', 24 + i]),
     ], `${key}: eight towns, sixteen villages, in their slots`);
@@ -121,7 +121,7 @@ test('TESA12 the made places: PLACE_COUNTS a province - towns from TOWN_SLOT, vi
   let near = Infinity;
   for (let i = 0; i < sk.length; i++)
     for (let j = 0; j < i; j++)
-      if (sk[i].kind !== 'city-state' || sk[j].kind !== 'city-state') near = Math.min(near, Math.hypot(sk[i].px - sk[j].px, sk[i].py - sk[j].py));
+      if (sk[i].id >= TOWN_SLOT || sk[j].id >= TOWN_SLOT) near = Math.min(near, Math.hypot(sk[i].px - sk[j].px, sk[i].py - sk[j].py));
   assert.ok(near >= 3, `the nearest two ${near.toFixed(2)} apart`);
   // no land, no places; the same trace, the same places
   assert.deepEqual(makeTamrielPlaces(rectTrace([SKYRIM_LAND])).places.filter((p) => p.province === 'Morrowind'), []);
@@ -206,18 +206,18 @@ test('TESA12 no Arena: no reader, no card, no store read - the boot empties the 
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 
-test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 73 cities stands on its own point (none lost, none snapped), and every province has its eight towns and sixteen villages - 289 places, 43 of them ports, every one on a pixel', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 118 cities stands on its own point (none lost, none snapped), and every province has its eight made towns and sixteen made villages - 334 places, 55 of them ports, every one on a pixel', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   await installLoreWorld();
   const m = arenaPlaces();
-  assert.equal(CITIES.length, 73);
+  assert.equal(CITIES.length, 118);
   assert.deepEqual(m.lost, []);
-  assert.deepEqual(m.places.filter((p) => p.kind === 'city-state' && p.snapped > 0).map((p) => p.name), [], 'the lore land sets each city on its own province\'s land');
+  assert.deepEqual(m.places.filter((p) => p.id < TOWN_SLOT && p.snapped > 0).map((p) => p.name), [], 'the lore land sets each city on its own province\'s land');
   for (const key of PLACE_PROVINCES) {
     const mine = m.places.filter((p) => p.province === key);
-    assert.deepEqual([mine.filter((p) => p.kind === 'town').length, mine.filter((p) => p.kind === 'village').length], [8, 16], key);
+    assert.deepEqual([mine.filter((p) => p.id >= TOWN_SLOT && p.kind === 'town').length, mine.filter((p) => p.id >= TOWN_SLOT && p.kind === 'village').length], [8, 16], key);
   }
   const px = arenaPixels();
-  assert.deepEqual([m.places.length, px.stood.filter((p) => p.port).length], [289, 43], 'the places, and the ports: the lore\'s and those the sea bears on');
+  assert.deepEqual([m.places.length, px.stood.filter((p) => p.port).length], [334, 55], 'the places, and the ports: the lore\'s and those the sea bears on');
   assert.deepEqual(px.stood.filter((p) => !p.port && CITIES.some((c) => c.port && c.name === p.name)).map((p) => p.name), [], 'every lore port within SHORE_REACH of a shore');
-  assert.deepEqual([px.unstood.map((p) => p.name), px.stood.length], [[], 289], 'every place on a pixel');
+  assert.deepEqual([px.unstood.map((p) => p.name), px.stood.length], [[], 334], 'every place on a pixel');
 });

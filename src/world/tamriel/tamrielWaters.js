@@ -4,17 +4,17 @@
 // Cyrodill I would suggest to use this detailed map") - THE RIVERS AND LAKES PAST THE BAY, carved into the land, and THE
 // LAW EVERY OTHER SYSTEM ASKS OF THEM.
 //
-// The trace's water (TAMRIEL3) is the picture's: a sea, Lake Rumare's ring, the Niben - fifteen kilometres a pixel, and
-// nothing narrower. The land past the Bay had no river. Cyrodiil's are here: the Corbolo out of Lake Arrius past Cheydinhal
-// into Niben Bay with the Reed, the Silverfish out of Lake Canulus, the Panther past Leyawiin into the Lower Niben, the
-// Lower Niben from Niben Bay to Topal Bay, the White Rose across the West Weald into Lake Rumare, the Larsius into Niben
-// Bay, the Strid into Topal Bay and the Brena to the Abecean. Lake Poppad's basin is closed: it has no outflow.
+// The trace's water (TAMRIEL3) is the picture's: a sea, Lake Rumare's ring, the Niben - nothing narrower than fifteen
+// kilometres. Cyrodiil's rivers: the Corbolo out of Lake Arrius with the Reed, the Silverfish out of Lake Canulus, the
+// Panther into the Lower Niben, the Lower Niben to Topal Bay, the White Rose into Lake Rumare, the Larsius, the Strid
+// and the Brena. Skyrim's White River runs out of Lake Ilinalta with the Darkwater, the Treva and the Yorgrim, and the
+// Karth past Markarth; Morrowind has the Odai and the Thir, the south the Crescent, the Xylo and the Onkobra, Summerset
+// the Caomus. Lake Poppad, Fjalding, Masobi, Hlaalu and the Ascadian Isles' Amaya are closed basins.
 //
-// WHERE THEY RUN - OUR OWN DATA. Each river's source and mouth were read off the reference map (WATERS_SOURCE: another
-// game's published art; nothing is traced or rendered from it) and laid on the lore grid by the province's cities. Its
-// course between is the cheapest path over the lore land's heights, a climb costing most, simplified to map squares: it
-// runs down a valley, its deepest cut under 12 height bytes. Where the land drains otherwise the land wins: the West
-// Weald and Colovia drain east to Lake Rumare (the White Rose), so the Strid and the Brena are the valleys to the sea.
+// WHERE THEY RUN - OUR OWN DATA. Sources and mouths were read off the reference map (WATERS_SOURCE: another game's
+// published art; nothing traced or rendered from it), past Cyrodiil off Lady Nerevar's map and the lore, and laid on
+// the lore grid by the cities. A course is the cheapest path over the lore land's heights, a climb costing most: it
+// runs down a valley, its deepest cut under 12 height bytes. Where the land drains otherwise the land wins.
 //
 // THE LAW (compiled once a trace and a fit - the courses in picture units, laid on the live frame):
 //   - a river is a dense centre line (Catmull-Rom through its points, meandering a few widths either side on a wavelength
@@ -83,6 +83,69 @@ export const LAKES = Object.freeze([
     at: Object.freeze([193.65, 152.61]),
     r: Object.freeze([0.83, 0.33]),
     axis: Object.freeze([0.93, 0.38]),
+  }),
+  Object.freeze({
+    key: 'ilinalta',
+    name: 'Lake Ilinalta',
+    at: Object.freeze([155.8, 91.2]),
+    r: Object.freeze([1.3, 0.45]),
+    axis: Object.freeze([0.99, 0.14]),
+  }),
+  Object.freeze({
+    key: 'honrich',
+    name: 'Lake Honrich',
+    at: Object.freeze([184.4, 94.6]),
+    r: Object.freeze([1.1, 0.6]),
+    axis: Object.freeze([0.89, 0.45]),
+  }),
+  Object.freeze({
+    key: 'geir',
+    name: 'Lake Geir',
+    at: Object.freeze([174, 92.6]),
+    r: Object.freeze([0.55, 0.4]),
+    axis: Object.freeze([1, 0]),
+  }),
+  Object.freeze({
+    key: 'yorgrim',
+    name: 'Lake Yorgrim',
+    at: Object.freeze([169, 79.4]),
+    r: Object.freeze([0.6, 0.35]),
+    axis: Object.freeze([1, 0]),
+  }),
+  Object.freeze({
+    key: 'fjalding',
+    name: 'Lake Fjalding',
+    at: Object.freeze([195.6, 69]),
+    r: Object.freeze([0.8, 0.4]),
+    axis: Object.freeze([1, 0]),
+  }),
+  Object.freeze({
+    key: 'amayaAscadian',
+    name: 'Lake Amaya',
+    at: Object.freeze([219, 101.6]),
+    r: Object.freeze([0.8, 0.4]),
+    axis: Object.freeze([1, 0]),
+  }),
+  Object.freeze({
+    key: 'masobi',
+    name: 'Lake Masobi',
+    at: Object.freeze([223, 102.3]),
+    r: Object.freeze([0.55, 0.35]),
+    axis: Object.freeze([1, 0]),
+  }),
+  Object.freeze({
+    key: 'hlaalu',
+    name: 'Lake Hlaalu',
+    at: Object.freeze([212.6, 134.8]),
+    r: Object.freeze([0.9, 0.5]),
+    axis: Object.freeze([0.9, 0.44]),
+  }),
+  Object.freeze({
+    key: 'amayaDeshaan',
+    name: 'Lake Amaya',
+    at: Object.freeze([225.2, 132.9]),
+    r: Object.freeze([0.9, 0.5]),
+    axis: Object.freeze([1, 0]),
   }),
 ]);
 
@@ -294,6 +357,202 @@ export const CARVED_RIVERS = Object.freeze(
         [130.46, 96.4],
         [130.2, 97.29],
         [129.94, 97.43],
+      ],
+    },
+    // Past Cyrodiil: Skyrim's, Morrowind's, the south's and Summerset's rivers, each from its lake or spring down our
+    // relief's valley to its sea or its river.
+    {
+      key: 'whiteRiver',
+      name: 'White River',
+      from: 'ilinalta',
+      into: 'water',
+      width: [30, 160],
+      pts: [
+        [155.8, 91.2],
+        [157.06, 91.06],
+        [157.69, 91.81],
+        [160.94, 91.69],
+        [162.31, 90.69],
+        [163.06, 89.44],
+        [163.94, 89.06],
+        [163.94, 88.19],
+        [163.56, 88.06],
+        [165.56, 85.94],
+        [165.19, 83.56],
+        [165.56, 81.44],
+        [169.19, 81.44],
+        [171.31, 82.06],
+        [176.44, 81.81],
+        [179.19, 78.94],
+        [178.69, 77.19],
+      ],
+    },
+    {
+      key: 'darkwater',
+      name: 'Darkwater River',
+      from: 'geir',
+      into: 'whiteRiver',
+      width: [16, 60],
+      pts: [
+        [174, 92.6],
+        [174.44, 91.19],
+        [174.19, 88.69],
+        [175.19, 87.44],
+        [175.44, 85.31],
+        [177.06, 83.94],
+        [177.19, 82.94],
+        [176.44, 81.81],
+      ],
+    },
+    {
+      key: 'treva',
+      name: 'Treva River',
+      from: 'honrich',
+      into: 'darkwater',
+      width: [12, 40],
+      pts: [
+        [184.4, 94.6],
+        [183.81, 93.56],
+        [181.94, 93.56],
+        [178.44, 90.81],
+        [177.94, 89.94],
+        [178.06, 86.19],
+        [177, 85.5],
+      ],
+    },
+    {
+      key: 'yorgrim',
+      name: 'Yorgrim River',
+      from: 'yorgrim',
+      into: 'whiteRiver',
+      width: [12, 40],
+      pts: [
+        [169, 79.4],
+        [169.44, 80.56],
+        [170.63, 81.69],
+      ],
+    },
+    {
+      key: 'karth',
+      name: 'Karth River',
+      from: null,
+      into: 'water',
+      width: [24, 120],
+      pts: [
+        [143, 76.19],
+        [144.44, 76.06],
+        [145.69, 74.31],
+        [145.56, 72.69],
+        [146.56, 71.56],
+        [149.19, 70.31],
+        [150.31, 69.19],
+        [150.81, 68.19],
+        [150.44, 65.06],
+      ],
+    },
+    {
+      key: 'odai',
+      name: 'Odai River',
+      from: null,
+      into: 'water',
+      width: [10, 45],
+      pts: [
+        [214.31, 95.19],
+        [214.81, 97.56],
+        [213.81, 98.69],
+        [213.31, 100.19],
+        [211.81, 101.69],
+        [211.06, 101.69],
+      ],
+    },
+    {
+      key: 'thir',
+      name: 'Thir River',
+      from: 'amayaDeshaan',
+      into: 'water',
+      width: [24, 140],
+      pts: [
+        [225.2, 132.9],
+        [225.81, 133.81],
+        [226.56, 133.81],
+        [227.19, 134.44],
+        [228.19, 133.81],
+        [229.44, 135.19],
+        [231.06, 135.31],
+        [231.69, 134.56],
+        [234.06, 134.69],
+      ],
+    },
+    {
+      key: 'crescent',
+      name: 'Crescent River',
+      from: null,
+      into: 'strid',
+      width: [14, 60],
+      pts: [
+        [145, 158.5],
+        [143.94, 157.94],
+        [143.06, 156.19],
+        [143.69, 155.19],
+        [145.19, 154.94],
+        [144.06, 152.69],
+        [144.19, 150.81],
+        [142.94, 149.69],
+        [140.38, 149.56],
+      ],
+    },
+    {
+      key: 'caomus',
+      name: 'Caomus River',
+      from: null,
+      into: 'water',
+      width: [14, 70],
+      pts: [
+        [70.5, 181.5],
+        [71.44, 182.06],
+        [72.44, 183.81],
+        [72.44, 184.94],
+        [73.06, 185.56],
+        [74.94, 185.44],
+        [75.69, 184.81],
+      ],
+    },
+    {
+      key: 'onkobra',
+      name: 'Onkobra River',
+      from: null,
+      into: 'water',
+      width: [16, 90],
+      pts: [
+        [194.5, 180.5],
+        [195.56, 181.69],
+        [199.94, 181.19],
+        [201.69, 180.44],
+        [203.81, 180.81],
+        [205.44, 182.19],
+        [205.94, 184.06],
+        [208.06, 186.31],
+        [209.94, 186.56],
+        [215.31, 191.31],
+        [216.81, 191.44],
+      ],
+    },
+    {
+      key: 'xylo',
+      name: 'Xylo River',
+      from: null,
+      into: 'water',
+      width: [24, 150],
+      pts: [
+        [147.5, 174.5],
+        [149.44, 174.56],
+        [151.69, 175.44],
+        [154.56, 178.56],
+        [156.94, 179.19],
+        [161.06, 183.44],
+        [162.56, 183.69],
+        [167.69, 187.94],
+        [168.81, 188.19],
       ],
     },
   ].map((r) =>

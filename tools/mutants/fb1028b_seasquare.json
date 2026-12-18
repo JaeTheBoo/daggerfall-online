@@ -1,5 +1,15 @@
 [
   {
+    "name": "SEA-SQUARE-roomy-ring-short",
+    "file": "src/systems/naval/seaLanes.js",
+    "old": "  const reach = roomy ? ROADSTEAD_ROOMY_PX : ROADSTEAD_PX;",
+    "new": "  const reach = ROADSTEAD_PX;",
+    "tests": [
+      "test/world/worldWide/fb1028b_seasquare.test.js"
+    ],
+    "why": "past the Bay a port whose lane water lies four pixels off, behind a nook of sea, has no roadstead"
+  },
+  {
     "name": "SEA-SQUARE-byte-law",
     "file": "src/scenes/naval/worldLanes.js",
     "old": "      : beyond() &&\n        inWorldGrid(px, py) &&\n        !inEther(px, py) &&\n        (rumareSeaPixel(px, py) || squareCornersAll(sea, px, py));",

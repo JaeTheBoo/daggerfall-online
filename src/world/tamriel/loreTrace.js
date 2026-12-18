@@ -1,13 +1,15 @@
 // @ts-check
 // The lore trace: Tamriel as the game reads it, made on the player's machine from the lore land (loreLandData.js) and
 // the player's own Bay. The Niben is carved to sea (loreNiben.js), the Imperial City's causeway is raised
-// (loreCauseway.js), the Bay is seamed in (loreSeam.js), the provinces flood between the border lines (loreBorders.js),
+// (loreCauseway.js), the lore's missing isles are raised (loreIsles.js), the Bay is seamed in (loreSeam.js), the
+// provinces flood between the border lines (loreBorders.js),
 // and inside the Bay's rectangle each land cell takes its own region's province. Land no province reaches is sea. The
 // trace keeps a coarse cell a map square for the readers that walk that grid, and the fine cells for the land law and
 // the ground.
 import { decodeLoreCells } from './loreLand.js';
 import { carveLoreNiben, loreNibenSquares } from './loreNiben.js';
 import { raiseLoreCauseway } from './loreCauseway.js';
+import { raiseLoreIsles } from './loreIsles.js';
 import { seamLoreToBay, seamProvinces } from './loreSeam.js';
 import { loreProvinces } from './loreBorders.js';
 import { NO_PROVINCE } from './tamrielLand.js';
@@ -67,10 +69,11 @@ export function loreTraceAlone(lore) {
 }
 
 /**
- * The lore land's fine cells as both traces take them: the Niben carved to sea, then the causeway raised to land.
+ * The lore land's fine cells as both traces take them: the Niben carved to sea, then the causeway and the isles raised.
  * @param {LoreLand} lore the lore land @returns {Uint8Array} the fine cells' heights, 0 for sea
  */
-export const loreCells = (lore) => raiseLoreCauseway(carveLoreNiben(decodeLoreCells(lore), lore), lore);
+export const loreCells = (lore) =>
+  raiseLoreIsles(raiseLoreCauseway(carveLoreNiben(decodeLoreCells(lore), lore), lore), lore);
 
 /**
  * The trace of the fine cells and their provinces, with a coarse square a map square.

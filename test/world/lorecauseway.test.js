@@ -7,14 +7,15 @@ import { LORE_LAND } from '../../src/world/tamriel/loreLandData.js';
 import { decodeLoreCells } from '../../src/world/tamriel/loreLand.js';
 import { carveLoreNiben } from '../../src/world/tamriel/loreNiben.js';
 import { LORE_CAUSEWAY, LORE_CAUSEWAY_HALF, LORE_CAUSEWAY_BYTE, raiseLoreCauseway } from '../../src/world/tamriel/loreCauseway.js';
+import { raiseLoreIsles } from '../../src/world/tamriel/loreIsles.js';
 import { loreCells, loreTraceAlone } from '../../src/world/tamriel/loreTrace.js';
 import { installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 
 const { width: W, height: H, cellsPerUnit: C } = LORE_LAND;
 const cellOf = (u, v) => Math.floor(v * C) * W + Math.floor(u * C);
 const [CITY_END, SHORE_END] = LORE_CAUSEWAY;
-/** The lore land's cells before the causeway: decoded, the Niben carved. */
-const unraised = () => carveLoreNiben(decodeLoreCells(LORE_LAND), LORE_LAND);
+/** The lore land's cells but the causeway: decoded, the Niben carved, the isles raised (far from the causeway). */
+const unraised = () => raiseLoreIsles(carveLoreNiben(decodeLoreCells(LORE_LAND), LORE_LAND), LORE_LAND);
 
 /** The land cells (height above 0) 4-connected to the point `from`, in map squares. @param {Uint8Array} cells @param {readonly number[]} from */
 function landFrom(cells, from) {

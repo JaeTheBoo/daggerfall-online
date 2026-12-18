@@ -204,8 +204,8 @@
   {
     "name": "TAMRIEL1-the-hover-names-the-bay-too",
     "file": "src/ui/tamrielInk.js",
-    "old": "  if (inBay(mx, my)) return null;\n  const [px, py] = bayToPicture(mx, my);\n  const key = provinceKeyAt(px, py);\n  if (key) return { on: 'land'",
-    "new": "  const [px, py] = bayToPicture(mx, my);\n  const key = provinceKeyAt(px, py);\n  if (key) return { on: 'land'",
+    "old": "  if (inBay(mx, my)) return null;\n  const [px, py] = bayToPicture(mx, my);\n  const key = provinceKeyAt(px, py);\n  if (key) {",
+    "new": "  const [px, py] = bayToPicture(mx, my);\n  const key = provinceKeyAt(px, py);\n  if (key) {",
     "tests": [
       "test/ui/tamriel.test.js"
     ]
