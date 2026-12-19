@@ -2,7 +2,7 @@
 // needs to be addressed. No exceptions."; bible/03-World/World-Wide.md WW-GATES-EVERYWHERE): AN OBLIVION GATE IN EVERY
 // PROVINCE - the lanes of the nine provinces past the Bay stand (net/wire.js GATE_LANES_OPEN), Cyrodiil's among them; a gate
 // stands, is entered and falls past the Bay through the real modules (the theatres' scans over the registry with TESA's
-// places on the freeware, the omen, the relay's Room, the account service); a province's kill counts at its own
+// places on the lore land, the omen, the relay's Room, the account service); a province's kill counts at its own
 // province's seats (A2b, scenes/gate/gateSeat.js); the province scans made in the page's idle moments, never at once
 // (A2c, scenes/gate/gateLanes.js, systems/gate/theatreGateSite.js theatreGateScanner). tools/mutants/ww_gates_everywhere.json.
 import test from 'node:test';
@@ -74,9 +74,10 @@ test('WW-GATES-EVERYWHERE THE LANES THAT STAND: the Bay\'s and the nine province
   }
   // a theatre's gate opens in Cyrodiil's areas as in Skyrim's (systems/gate/theatreGateSite.js theatreGateAreas)
   const area = (px, py) => areaAt(px, py, () => -1);
-  assert.deepEqual([theatreAt(2400, 900), theatreAt(2000, -200)], [CYRODIIL, THEATRE_KEYS.indexOf('Skyrim')]);
-  const scan = { byArea: new Map([[area(2400, 900), new Int32Array(GATE_REGION_MIN_PIXELS)], [area(2000, -200), new Int32Array(GATE_REGION_MIN_PIXELS)]]) };
-  assert.deepEqual(theatreGateAreas(/** @type {any} */ (scan)), [area(2400, 900), area(2000, -200)].sort((a, b) => a - b), 'Cyrodiil\'s area and Skyrim\'s');
+  // Skingrad's pixel and Whiterun's on the lore land
+  assert.deepEqual([theatreAt(1308, 917), theatreAt(1613, 25)], [CYRODIIL, THEATRE_KEYS.indexOf('Skyrim')]);
+  const scan = { byArea: new Map([[area(1308, 917), new Int32Array(GATE_REGION_MIN_PIXELS)], [area(1613, 25), new Int32Array(GATE_REGION_MIN_PIXELS)]]) };
+  assert.deepEqual(theatreGateAreas(/** @type {any} */ (scan)), [area(1308, 917), area(1613, 25)].sort((a, b) => a - b), 'Cyrodiil\'s area and Skyrim\'s');
 });
 
 // ─── A2b: the seats ─────────────────────────────────────────────────────────────────────────────
@@ -321,12 +322,11 @@ test('WW-GATES-EVERYWHERE A2c THE SCANS A SLICE AT A TIME: a theatre\'s scan wal
   assert.deepEqual(sync.theatres(), [sky, mor, val, THEATRE_KEYS.indexOf('Elsweyr')].sort((a, b) => a - b), 'no idle moments: made at once, as before');
 });
 
-// ─── the freeware: a gate stands in every province ──────────────────────────────────────────────
+// ─── the lore land: a gate stands in every province ─────────────────────────────────────────────
 
 test('WW-GATES-EVERYWHERE (ARENA2) A GATE STANDS IN EVERY PROVINCE: over the registry the host stands (the Bay\'s rows, TESA\'s places, the countryside\'s and the lairs\' rolls) the host\'s scans find ground in all nine provinces, Cyrodiil\'s among them; each lane\'s gate stands in its own theatre at its own province\'s region, its omen said on its own card and its ring on the map, standing for the player beside it; the warm in idle moments finds the same', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const bytes = (f) => new Uint8Array(readFileSync(join(ARENA2, f)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+  const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { tamrielLandVersion } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
@@ -340,9 +340,7 @@ test('WW-GATES-EVERYWHERE (ARENA2) A GATE STANDS IN EVERY PROVINCE: over the reg
   const { arenaPixels } = await import('../../../src/world/arenaPlaces.js');
   const { bayPlaceRows, BAY_SOURCE } = await import('../../../src/world/worldWide/bayPlaces.js');
   const { pastBayPlaceRows, PAST_BAY_SOURCE } = await import('../../../src/world/pastBayRows.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (f) => bytes(f), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   try {
     const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
     const ground = groundWoods(woods);

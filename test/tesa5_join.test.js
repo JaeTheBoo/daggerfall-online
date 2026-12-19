@@ -210,10 +210,9 @@ test('TESA5 the host: the crossings found on the Bay\'s own network with the lan
 });
 
 const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(pathJoin(ARENA2, f)));
+const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(pathJoin(ARENA2, f)));
 test('TESA5 with ARENA2: on Basic Roads\' own network fourteen crossings - seven north, five south, two east, none west (the Eltheric) - 47 join pixels on the Bay - PIN MOVED (ROAD-GAPS): seven and 19 at JOIN_SPACING 60', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../src/ui/tamrielTrace.js');
+  const { installLoreWorld } = await import('./loreWorld.mjs');
   const { setTamrielTrace } = await import('../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../src/world/tamriel/tamrielFrame.js');
   const { arenaPixels } = await import('../src/world/arenaPlaces.js');
@@ -224,9 +223,7 @@ test('TESA5 with ARENA2: on Basic Roads\' own network fourteen crossings - seven
   const { MapsFile } = await import('../src/formats/mapsFile.js');
   const { isWaterPixel } = await import('../src/ui/overworldModel.js');
   const bytes = (n) => new Uint8Array(readFileSync(pathJoin(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   try {
     const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
     const g = groundWoods(woods);

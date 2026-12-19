@@ -6499,6 +6499,11 @@
   "tr": "7e573855d1f5",
   "by": "claude-in-session"
  },
+ "ketch.arrivedWest": {
+  "en": "07f73176efaa",
+  "tr": "a79521fe761f",
+  "by": "claude-in-session"
+ },
  "ketch.bar.endsIn": {
   "en": "71cc8d614899",
   "tr": "782e86a808d7",
@@ -7199,6 +7204,11 @@
   "tr": "43f326f697e0",
   "by": "claude-in-session"
  },
+ "ketch.sightedWest": {
+  "en": "30badbec06ee",
+  "tr": "16080c74576b",
+  "by": "claude-in-session"
+ },
  "ketch.sky.departing": {
   "en": "38abe881baee",
   "tr": "4296bd00ff1b",
@@ -7222,6 +7232,11 @@
  "ketch.sky.sighted": {
   "en": "03aa052822dd",
   "tr": "93437d3a17e9",
+  "by": "claude-in-session"
+ },
+ "ketch.sky.sightedWest": {
+  "en": "1b582452142f",
+  "tr": "d4caab07eee8",
   "by": "claude-in-session"
  },
  "ketch.sky.up": {
@@ -14637,6 +14652,21 @@
  "wild.safe.rule": {
   "en": "fa5c45927161",
   "tr": "90dc5b7c2eb7",
+  "by": "claude-in-session"
+ },
+ "world.landCarry.nearest": {
+  "en": "ef1c961db89d",
+  "tr": "112f3a87b0ee",
+  "by": "claude-in-session"
+ },
+ "world.landCarry.questsEnded": {
+  "en": "6c7ff0106e5a",
+  "tr": "829453d90d94",
+  "by": "claude-in-session"
+ },
+ "world.landCarry.town": {
+  "en": "420d42ee8602",
+  "tr": "81696e96262f",
   "by": "claude-in-session"
  }
 }

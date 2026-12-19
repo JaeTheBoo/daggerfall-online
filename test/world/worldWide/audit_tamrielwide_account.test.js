@@ -193,7 +193,7 @@ test('AUDIT TAMRIEL-WIDE B4/C7: /tp <place> searches the registry\'s places past
   assert.match(src('src/scenes/world.js'), /findPlace\(staffTpPlaces\(\{ locationIndex, stood: _arenaTemplates \? arenaPixels\(\)\?\.stood : null, registry: worldPlaces \}\), c\.place\)/, 'the host hands it the world\'s registry');
 });
 
-test('AUDIT TAMRIEL-WIDE B4/C7: the flat map opens on a province\'s land past the Bay - its box found over the continent\'s frame, the staff member\'s dot in it, the land at the box\'s edge none of its own and its margin kept - where the Bay\'s map held no pixel of it (mutants: the Bay\'s map scanned; the coarse step\'s reach ungrown)', () => {
+test('AUDIT TAMRIEL-WIDE B4/C7: the flat map opens on a province\'s land past the Bay - its box found over the continent\'s frame, the staff member\'s dot in it, the land at the box\'s edge none of its own and its margin kept - where the Bay\'s map held no pixel of it (mutants: the Bay\'s map scanned; the coarse box unwalked)', () => {
   setTamrielTrace(null);   // the authored shape, as a page with no trace stands it
   const politicAt = groundPoliticIndex((x, y) => (x >= 0 && y >= 0 && x < 1000 && y < 500 ? (y < 250 ? 128 + 17 : 64) : -1));
   let here = null;
@@ -222,7 +222,7 @@ test('AUDIT TAMRIEL-WIDE B4/C7: the flat map opens on a province\'s land past th
   assert.deepEqual(edge, [], 'no land of its own within the margin or past the box');
 });
 
-test('AUDIT TAMRIEL-WIDE II A3, A4: every province\'s box holds all its land and four pixels of margin, the frame aside; a new fit finds the box again (mutants: the coarse step\'s pixel ungrown; the box kept across fits)', () => {
+test('AUDIT TAMRIEL-WIDE II A3, A4: every province\'s box holds all its land and four pixels of margin, the frame aside; a new fit finds the box again (mutants: the box kept across fits)', () => {
   setTamrielTrace(null);
   const politicAt = groundPoliticIndex((x, y) => (x >= 0 && y >= 0 && x < 1000 && y < 500 ? (y < 250 ? 128 + 17 : 64) : -1));
   const boxesAt = () => {
@@ -260,4 +260,20 @@ test('AUDIT TAMRIEL-WIDE II A3, A4: every province\'s box holds all its land and
     host.frame();
     assert.notDeepEqual(shows.at(-1).box, before, 'the fit moved: the box found again');
   } finally { setTamrielFit(was); }
+});
+
+test('AUDIT TAMRIEL-WIDE II A3: a province\'s box takes in a spit narrower than the coarse step, a slanting spit and an islet past a gap of open sea, each off the coarse samples (mutants: a spit lost; the walk round once; the coarse box unwalked)', () => {
+  const f = tamrielFrameInBay(), r = Array.from({ length: 71 }, (_, i) => i).find(isProvinceRegion);
+  const bx = Math.floor(f.x0) + 400, by = Math.floor(f.y0) + 400;
+  const land = new Set();
+  for (let y = 0; y <= 40; y++) for (let x = 0; x <= 40; x++) land.add(`${bx + x},${by + y}`);   // a block on the samples
+  for (let y = 41; y <= 70; y++) land.add(`${bx + 21},${by + y}`);   // a spit south, a pixel wide, between two columns of samples
+  for (let y = 18; y <= 20; y++) for (let x = -6; x <= -4; x++) land.add(`${bx + x},${by + y}`);   // an islet three columns west of the block
+  for (let i = 0; i <= 100; i++) land.add(`${bx + 41 + i},${by + 5 + i}`);   // a spit slanting south-east past the islet, on no sample
+  const politicAt = (x, y) => (land.has(`${x},${y}`) ? 128 + r : 64);
+  const shows = [];
+  const host = createStaffFlatMapHost({ map: { pick() {}, answer: () => null }, politicAt, pixel: () => ({ x: bx, y: by }), flagOf: () => null, words: () => '', choose() {},
+    makeSheet: () => ({ show: (v) => shows.push(v), hide() {}, dispose() {} }) });
+  host.toggle(); host.frame();
+  assert.deepEqual(shows.at(-1).box, { x0: bx - 6 - 4, y0: by - 4, x1: bx + 141 + 4, y1: by + 105 + 4 }, 'the land\'s whole extent and its margin');
 });

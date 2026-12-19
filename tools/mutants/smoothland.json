@@ -443,8 +443,8 @@
   {
     "name": "R4-7-LAW-the-build-makes-every-tile",
     "file": "src/world/tamriel/tamrielLand.js",
-    "old": "  L = { W, H, w, h, label, S, uni, T, TW, FS, F, materialize, tilesMade, fieldOf:",
-    "new": "  materialize();\n  L = { W, H, w, h, label, S, uni, T, TW, FS, F, materialize, tilesMade, fieldOf:",
+    "old": "  L = { fine: false, scale: 1, mixedAt, W, H, w, h, label, S, uni, T, TW, FS, F, materialize, tilesMade, fieldOf:",
+    "new": "  materialize();\n  L = { fine: false, scale: 1, mixedAt, W, H, w, h, label, S, uni, T, TW, FS, F, materialize, tilesMade, fieldOf:",
     "tests": [
       "test/world/smoothland.test.js"
     ]

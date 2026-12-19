@@ -255,10 +255,6 @@ export const FIRST_VISIT_COMPUTATIONS = Object.freeze({
     ],
     skip: ['src/world/ships/standInsKept.js', ...KEPT],
   },
-  bayFit: {
-    roots: [['src/world/tamriel/tamrielLand.js', 'fitBayToPicture']],
-    skip: ['src/world/tamriel/bayFitKept.js', ...KEPT],
-  },
   snowpack: {
     // a lattice point's packs at a step: the lattice and the weather, air and clocks it reads; the kept form, the rule
     // a kept point is used by, and the stamp of the map the births read

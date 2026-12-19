@@ -2,7 +2,7 @@
   {
     "name": "TESA6-the-sea-anywhere",
     "file": "src/world/arenaPlaces.js",
-    "old": "free(bx, by) && RING8.some(([dx, dy]) => !inBay(bx + dx, by + dy) && pictureSea(trace, bx + dx, by + dy)); };",
+    "old": "free(bx, by) && RING8.some(([dx, dy]) => !inBay(bx + dx, by + dy) && harbourSea(trace, bx + dx, by + dy)); };",
     "new": "free(bx, by); };",
     "tests": [
       "test/tesa6_ports.test.js"

@@ -37,6 +37,7 @@ import { FEATURES } from '../../src/systems/features.js';
 import { tamrielMapOn } from '../../src/ui/map/mapSkin.js';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 import { SNOWLINE_BYTE } from '../../src/ui/overworldModel.js';
+import { authoredHeightByte } from '../../src/world/tamriel/tamrielGround.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
@@ -60,19 +61,20 @@ const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
 
 test('TAMRIEL1 frame: a Tamriel pixel is the Bay\'s pixel - 819.2 m, MapsFile\'s own 32768 units at 40 a metre - and the continent is the picture grid at one authored ratio', () => {
   assert.equal(KM_PER_PIXEL * 1000, PIXEL_UNITS / 40, 'the scale is the wire\'s own world units a pixel, over the metre');
-  assert.equal(PICTURE_W, 320); assert.equal(PICTURE_H, 200);
+  assert.equal(PICTURE_W, 320); assert.equal(PICTURE_H, 256);
   assert.equal(TAMRIEL_W, PICTURE_W * PIXELS_PER_PICTURE_UNIT);
   assert.equal(TAMRIEL_H, PICTURE_H * PIXELS_PER_PICTURE_UNIT);
-  assert.equal(TAMRIEL_W, 6000); assert.equal(TAMRIEL_H, 3750);
+  assert.ok(near(TAMRIEL_W, 4946.86, 0.01) && near(TAMRIEL_H, 3957.49, 0.01));
   assert.equal(BAY_W, MAP_WIDTH); assert.equal(BAY_H, MAP_HEIGHT);
   assert.equal(KM_PER_PIXEL, 0.8192);
-  assert.ok(near(pixelsToKm(TAMRIEL_W), 4915.2) && near(pixelsToKm(TAMRIEL_H), 3072), 'four thousand nine hundred km across');
+  assert.ok(near(pixelsToKm(TAMRIEL_W), 4052.47, 0.01) && near(pixelsToKm(TAMRIEL_H), 3241.97, 0.01), 'four thousand km across');
 });
 
 test('TAMRIEL1 frame: the Bay stands whole inside the frame by ONE offset, and every conversion is the inverse of its partner', () => {
   assert.ok(BAY_ORIGIN.x > 0 && BAY_ORIGIN.y > 0 && BAY_ORIGIN.x + BAY_W < TAMRIEL_W && BAY_ORIGIN.y + BAY_H < TAMRIEL_H, 'the Bay is inside, with the continent on every side');
   for (const [x, y] of [[0, 0], [999, 499], [12.5, 480.25], [-30, 700]]) {
-    assert.deepEqual(tamrielToBay(...bayToTamriel(x, y)), [x, y]);
+    const [bx, by] = tamrielToBay(...bayToTamriel(x, y));
+    assert.ok(near(bx, x) && near(by, y), 'Tamriel and back');
     const [px, py] = bayToPicture(x, y);
     const back = pictureToBay(px, py);
     assert.ok(near(back[0], x) && near(back[1], y), 'picture and back');
@@ -106,8 +108,9 @@ test('TAMRIEL1 geography: nine provinces, Daggerfall\'s own names (SUMURSET, the
     assert.equal(provinceAt(...p.label)?.key, p.key, `${p.key}'s name sits on its own ground`);
   }
   assert.throws(() => pt('nowhere'), /no vertex/);
-  assert.throws(() => coastRun('c01', 'j_hr_hf_sk'), /not on the coast/);
-  assert.equal(closedRing(ISLANDS.auridon).length, 5, 'closed: the first point repeated last');
+  assert.throws(() => coastRun('c001', 'j01'), /not on the coast/);
+  assert.equal(closedRing(ISLANDS.strosMKai).length, ISLANDS.strosMKai.length + 1, 'closed: the first point repeated last');
+  assert.deepEqual(closedRing(ISLANDS.strosMKai).at(-1), pt(ISLANDS.strosMKai[0]));
 });
 
 test('TAMRIEL1 geography: THE TOPOLOGY - every edge is coast (one ring) or a border (two rings, two provinces), the borders table IS the shared edges and the coast IS the loops, and nothing else', () => {
@@ -130,7 +133,7 @@ test('TAMRIEL1 geography: THE TOPOLOGY - every edge is coast (one ring) or a bor
   assert.equal(coast.size, expectCoast.size);
   for (const k of coast.keys()) assert.ok(expectCoast.has(k), `coast edge ${k} is on no loop`);
   // the mutant that breaks a ring: a vertex dropped from one province's ring and not its neighbour's
-  const broken = PROVINCES.map((p) => (p.key === 'Skyrim' ? { ...p, rings: [p.rings[0].filter((n) => n !== 'b_skcy2')] } : p));
+  const broken = PROVINCES.map((p) => (p.key === 'Skyrim' ? { ...p, rings: [p.rings[0].filter((n) => n !== BORDERS.Imperial_Skyrim.run[1])] } : p));
   assert.ok(classifyEdges(broken).bad.length > 0 || classifyEdges(broken).coast.size !== coast.size, 'a dropped vertex is caught');
   // an edge in THREE rings, and an edge two rings of ONE province share, are errors and never borders
   const three = [{ key: 'A', rings: [['p', 'q', 'r']] }, { key: 'B', rings: [['p', 'q', 's']] }, { key: 'C', rings: [['p', 'q', 't']] }];
@@ -168,7 +171,8 @@ test('TAMRIEL1 geography: every city stands in the province it is listed under a
   assert.equal(provinceAt(r.x1 + 0.5, r.y0 + 4)?.key, 'HighRock');
   assert.equal(provinceAt(r.x1 + 0.5, r.y1 - 4)?.key, 'Hammerfell');
   assert.equal(provinceAt(r.x0 - 0.5, (r.y0 + r.y1) / 2), null, 'the Bay opens west to the Eltheric');
-  assert.ok(inRing(pts(ISLANDS.vvardenfell), 252, 40) && !inRing(pts(ISLANDS.vvardenfell), 200, 100));
+  assert.ok(inRing(pts(ISLANDS.solstheim), 192, 67) && !inRing(pts(ISLANDS.solstheim), 169, 81));
+  assert.equal(provinceAt(192, 67)?.key, 'Skyrim', 'Solstheim is Skyrim\'s');
 });
 
 // ── THE INK ─────────────────────────────────────────────────────
@@ -255,7 +259,9 @@ test('TAMRIEL1 ink: the Bay\'s open coast ends are the chain ends on its edge, a
 });
 
 test('TAMRIEL1 ink: the built model has no coast point on the Bay\'s own ground, its cut ends lie on the Bay\'s edge, every city beyond the Bay, and the model is minted once a coast array', () => {
-  const bayCoast = [[{ x: 0, y: 430 }, { x: 40, y: 420 }], [{ x: 263, y: 0 }, { x: 260, y: 20 }]];
+  // the rings are the lore land before the seam: north they meet the Bay's own end (234, 0), south 103 px east of its
+  // (137, 500), past the reach - so the south end here is one the stitch can reach
+  const bayCoast = [[{ x: 190, y: 500 }, { x: 180, y: 470 }], [{ x: 234, y: 0 }, { x: 236, y: 20 }]];
   const ink = buildTamrielInk({ bayCoast });
   assert.ok(ink.coast.length >= 3 && ink.borders.length >= Object.keys(BORDERS).length - 1, 'the mainland and the islands, and the borders (one is cut by the Bay)');
   let total = 0;
@@ -263,14 +269,14 @@ test('TAMRIEL1 ink: the built model has no coast point on the Bay\'s own ground,
   for (const c of ink.borders) for (const p of c) assert.ok(!(p.x > 0 && p.x < BAY_W && p.y > 0 && p.y < BAY_H), 'no border point inside the Bay');
   for (const h of ink.carets) assert.ok(!inBay(h.x, h.y), 'no caret inside the Bay');
   for (const c of ink.cities) assert.ok(!inBay(c.x, c.y));
-  assert.ok(total < 4000, `the coast is ${total} points - a budget, not a bay`);
+  assert.ok(total < 5000, `the coast is ${total} points - a budget, not a bay`);
   assert.ok(ink.carets.length < 3000, `${ink.carets.length} carets`);
   const onEdge = (p) => near(p.x, 0, 1e-6) || near(p.x, BAY_W, 1e-6) || near(p.y, 0, 1e-6) || near(p.y, BAY_H, 1e-6);
   const cut = ink.coast.flatMap((c) => [c[0], c[c.length - 1]]).filter(onEdge);
   assert.equal(cut.length, 2, 'the mainland\'s coast is cut twice by the Bay: once going in, once coming out');
   assert.equal(ink.bayEnds, 2);
   assert.equal(ink.joined, 2, 'both joined to the Bay\'s own ends placed within reach');
-  assert.ok(cut.some((p) => near(p.x, 0) && near(p.y, 430)) && cut.some((p) => near(p.x, 263) && near(p.y, 0)), 'ON the Bay\'s ends');
+  assert.ok(cut.some((p) => near(p.x, 190) && near(p.y, 500)) && cut.some((p) => near(p.x, 234) && near(p.y, 0)), 'ON the Bay\'s ends');
   assert.deepEqual(ink.frame, tamrielFrameInBay());
   assert.equal(ink.provinces.length, 9); assert.equal(ink.seas.length, SEAS.length);
   assert.equal(ink.cities.length, CITIES.length, 'every authored city is beyond the Bay');
@@ -349,7 +355,7 @@ test('TAMRIEL1 ink: a hover beyond the Bay answers a city within CITY_HIT_PX, el
   assert.equal(tamrielPlaceAt(500, 250, view, ink), null, 'the Bay\'s reads are the window\'s');
   const solitude = ink.cities.find((c) => c.name === 'Solitude');
   assert.equal(tamrielPlaceAt(solitude.x + 2, solitude.y - 3, view, ink), TAMRIEL_TEXT.city('Skyrim', 'Solitude'));
-  assert.equal(tamrielPlaceAt(solitude.x + (CITY_HIT_PX + 1) / view.scale, solitude.y, view, ink), TAMRIEL_TEXT.land('Skyrim'), 'past reach, the province');
+  assert.equal(tamrielPlaceAt(solitude.x, solitude.y + (CITY_HIT_PX + 1) / view.scale, view, ink), TAMRIEL_TEXT.land('Skyrim'), 'past reach, the province');
   // the reach is PAPER pixels: zoomed out it is more map pixels, zoomed in fewer
   assert.equal(tamrielPlaceAt(solitude.x + 12, solitude.y, view, ink), TAMRIEL_TEXT.city('Skyrim', 'Solitude'), '12 map px at scale 0.5 is 6 paper px: hit');
   assert.equal(tamrielPlaceAt(solitude.x + 6, solitude.y, { ...view, scale: 2 }, ink), TAMRIEL_TEXT.land('Skyrim'), '6 map px at scale 2 is 12 paper px: missed');
@@ -376,11 +382,21 @@ test('TAMRIEL1 raster: the frame in WOODS\' own shape - sea bytes 0 and Ocean, l
       assert.ok(r.heightBytes[i] >= SHORE_BYTE);
     }
   }
-  assert.ok(land > r.province.length * 0.3 && sea > r.province.length * 0.3, 'a continent in an ocean');
-  // Red Mountain: the cell under its spine is at the snowline
-  const [mx, my] = [MOUNTAIN_RANGES.find((g) => g.name === 'Red Mountain').pts[0][0] * PIXELS_PER_PICTURE_UNIT / 25, MOUNTAIN_RANGES.find((g) => g.name === 'Red Mountain').pts[0][1] * PIXELS_PER_PICTURE_UNIT / 25];
-  const peak = r.heightBytes[Math.floor(my) * r.width + Math.floor(mx)];
-  assert.ok(peak >= SNOWLINE_BYTE, `the peak ${peak} is over the snowline ${SNOWLINE_BYTE}`);
+  assert.ok(land > r.province.length * 0.2 && sea > r.province.length * 0.5, 'a continent in an ocean');
+  // Red Mountain: the highest cell about its spine is over the snowline
+  const red = MOUNTAIN_RANGES.find((g) => g.name === 'Red Mountain').pts;
+  const toCell = (v) => Math.floor(v * PIXELS_PER_PICTURE_UNIT / 25);
+  let peak = 0;
+  for (let cy = toCell(Math.min(...red.map((q) => q[1])) - 1); cy <= toCell(Math.max(...red.map((q) => q[1])) + 1); cy++) {
+    for (let cx = toCell(Math.min(...red.map((q) => q[0])) - 1); cx <= toCell(Math.max(...red.map((q) => q[0])) + 1); cx++) peak = Math.max(peak, r.heightBytes[cy * r.width + cx]);
+  }
+  // on its spine the law stands over the snowline; a cell's centre is up to half its diagonal off the spine, and the
+  // lift falls off along the range's width, so the raster's peak is held to that much less (and the noise's 2)
+  const rg = MOUNTAIN_RANGES.find((g) => g.name === 'Red Mountain');
+  assert.ok(authoredHeightByte(...red[0]) >= SNOWLINE_BYTE, `on the spine ${authoredHeightByte(...red[0])}`);
+  const off = (25 / PIXELS_PER_PICTURE_UNIT) * Math.SQRT1_2;
+  const least = SHORE_BYTE + (SNOW_BYTE - SHORE_BYTE) * rg.gain * (1 - off / rg.w) - 2;
+  assert.ok(peak >= least, `the peak ${peak} is at least ${least}`);
   assert.ok(SNOW_BYTE > SNOWLINE_BYTE);
   // a cell of Skyrim's label is Skyrim, in the Mountain climate
   const p = provinceByKey('Skyrim');
@@ -543,7 +559,7 @@ test('TAMRIEL1 sweep: the window paints the continent AFTER the Bay\'s ink, hand
   const geo = read('src/world/tamriel/tamrielGeography.js');
   assert.ok(!/TMAP00I0\.IMG|readFileSync|import .*imgFile/.test(geo), 'authored, never traced from the picture');
   const frame = read('src/world/tamriel/tamrielFrame.js');
-  assert.match(frame, /export const BAY_ORIGIN = Object\.freeze\(\{ x: 862, y: 975 \}\);/, 'the one authored offset, named once');
+  assert.ok(frame.includes('export const BAY_ORIGIN = Object.freeze({ x: 65.125 * PIXELS_PER_PICTURE_UNIT, y: 79.375 * PIXELS_PER_PICTURE_UNIT });'), "the lore land's offset, named once");
   // AUDIT TIDY TOOL-1: a net/ import at any depth
   assert.ok(!/from '(?:\.\.\/)+net\//.test(frame + geo + read('src/world/tamriel/tamrielGround.js')), 'TAMRIEL2-WORKER: nothing of net/ under the frame, the geography or the ground - the terrain worker reads them');
   assert.ok(!/BAY_ORIGIN\s*=|862, 975/.test(ink + geo + read('src/world/tamriel/tamrielRaster.js')), 'and nowhere else');

@@ -51,6 +51,8 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 import { URBAN_ARCHIVE, URBAN_ART } from '../src/world/urban/urbanRecords.js';   // URBANIZER U2
 import { CAPITAL_CUT_RECORDS } from '../src/world/capitalShapes.js';   // CAPITAL-TREES: a tree's flats
 afterEach(() => setTamrielFit(null));
+/** A synthetic fit: the Imperial City (167.58, 130.66) on the pixel (2069, 658). */
+const IC_FIT = { ox: 872, oy: 1636.5, ppu: 17.5 };
 
 // ── THE ID, THE PIXEL, THE PIN ──────────────────────────────────
 
@@ -73,10 +75,10 @@ test('TESA10 the pixel: the capital\'s point on Daggerfall\'s map (TAMRIEL1\'s C
   const ic = CAPITALS[0];
   assert.equal(ic.name, 'Imperial City');
   assert.deepEqual(ic.at, CITIES.find((c) => c.name === 'Imperial City' && c.capital).at, 'TAMRIEL1\'s own point');
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
-  const [x, y] = pictureToBay(171.5, 99.5);
+  setTamrielFit(IC_FIT);
+  const [x, y] = pictureToBay(ic.at[0] + 0.5, ic.at[1] + 0.5);
   assert.deepEqual(capitalPixel(ic), { px: Math.floor(x), py: Math.floor(y) });
-  assert.deepEqual(capitalPixel(ic), { px: 2069, py: 658 }, 'the freeware\'s fit');
+  assert.deepEqual(capitalPixel(ic), { px: 2069, py: 658 }, 'the synthetic fit');
   assert.ok(!inBay(2069, 658));
   assert.equal(capitalOnPixel(2069, 658).cap, ic);
   assert.equal(capitalOnPixel(2069, 658).k, 0);
@@ -87,8 +89,8 @@ test('TESA10 the pixel: the capital\'s point on Daggerfall\'s map (TAMRIEL1\'s C
   assert.equal(capitalOnPixel(2082, 658), null);
   setTamrielFit({ ox: 400, oy: 500, ppu: 10 });
   assert.equal(capitalOnPixel(2069, 658), null, 'a new fit, the pixel moves');
-  assert.equal(capitalOnPixel(1315, 495).cap, ic);
-  assert.deepEqual(capitalPin({ name: 'Imperial City', province: 'Imperial' }), { px: 1315, py: 495 });
+  assert.equal(capitalOnPixel(1280, 811).cap, ic);
+  assert.deepEqual(capitalPin({ name: 'Imperial City', province: 'Imperial' }), { px: 1280, py: 811 });
   assert.equal(capitalPin({ name: 'Imperial City', province: 'Skyrim' }), null);
   assert.deepEqual(capitalPin({ name: 'Solitude', province: 'Skyrim' }), capitalPixel(CAPITALS[1]), 'Solitude\'s, by the pixel law');
   assert.equal(capitalPin({ name: 'Wayrest', province: 'HighRock' }), null);
@@ -309,7 +311,7 @@ test('TESA10 the host by source: the base and the blocks off the game\'s rows be
 });
 
 test('TESA10 the host\'s ask: the capital on its pixel stood once, its region its province\'s; Arena\'s place on it its slot, and stood again when the slot changes; none elsewhere, and none with the door shut', () => {
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  setTamrielFit(IC_FIT);
   const kinds = [...new Set(Array.from({ length: IMPERIAL_SPAN ** 2 }, (_, s) => imperialSlicePlan(s).flat()).flat())].filter(imperialClassic);   // PIN MOVED (IC-GRAND): the plan by its law
   const names = new Map(kinds.map((k) => [k, [`${k}AA00.RMB`]]));
   const base = { ...city(9, ['X']), exterior: { exteriorData: { blockNames: ['X'] }, buildings: [] } };
@@ -353,7 +355,7 @@ test('TESA10 the host\'s ask: the capital on its pixel stood once, its region it
   setTamrielFit({ ox: 400, oy: 500, ppu: 10 });
   assert.equal(h.capitalLocationAt(2069, 658), null, 'the fit moved it off this pixel: out');
   assert.equal(h.index.has('2069,658'), false);
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  setTamrielFit(IC_FIT);
   assert.equal(make(false, { on: false, place: null }).capitalLocationAt(2069, 658), null, 'the door shut');
 });
 
@@ -361,7 +363,7 @@ test('TESA10 the sweep: on the frame, when the fit moves, every built pixel past
   assert.match(W, /if \(_capitalBase && !building\) sweepCapitalPixels\(\);/);
   const sweep = lift('  function sweepCapitalPixels() {');
   const run = (cop, tf, tlv, otb, rolled = false) => new Function('capitalOnPixel', 'tamrielFit', 'tamrielLandVersion', 'onTheBay', 'rolled', 'createSwapBehind', `
-    const built = new Map([['2069,658', { px: 2069, py: 658 }], ['2300,600', { px: 2300, py: 600 }], ['5,5', { px: 5, py: 5 }], ['1315,495', { px: 1315, py: 495 }]]);
+    const built = new Map([['2069,658', { px: 2069, py: 658 }], ['2300,600', { px: 2300, py: 600 }], ['5,5', { px: 5, py: 5 }], ['1280,811', { px: 1280, py: 811 }]]);
     const locationIndex = new Map([['2069,658', { capital: { k: 0 } }]]), destroyed = [], queue = [], state = { current: { x: 2069, y: 658 } };
     const walkMode = false, playerSpawned = false, nearestFirstFrom = () => () => 0, destroyPixel = (x, y) => destroyed.push(x + ',' + y);
     const _swept = { arena: null, capital: null, capitalLand: -1 };   // PIN MOVED (HOST-SPLIT, at the merge of main): the sweep is scenes/tamrielSweepsHost.js's, its live names the host's
@@ -375,26 +377,26 @@ test('TESA10 the sweep: on the frame, when the fit moves, every built pixel past
       walkMode: () => walkMode, playerSpawned: () => playerSpawned, seasonHold: (k) => { host._seasonHoldKey = k; }, off: () => true });
     ${sweep}
     return { sweep: sweepCapitalPixels, destroyed, queue };`)(cop, tf, tlv, otb, rolled, createSwapBehind);
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  setTamrielFit(IC_FIT);
   const h = run(capitalOnPixel, () => tamrielFitNow(), () => tamrielLandVersion(), inBay);
   // AUDIT-TESA A7-1: with the countryside standing, the land's moving builds again every pixel past the Bay it rolls -
   // never on the first frame's ask, never the Bay's, never a capital's or an Arena place's (their own sweeps)
   {
-    setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+    setTamrielFit(IC_FIT);
     const r = run(capitalOnPixel, () => tamrielFitNow(), () => tamrielLandVersion(), inBay, true);
     r.sweep();
     assert.deepEqual(r.destroyed, [], 'the first ask: the fit they were built by');
     setTamrielFit({ ox: 400, oy: 500, ppu: 10 });
     r.sweep();
-    assert.deepEqual(r.destroyed.sort(), ['1315,495', '2069,658', '2300,600'], 'the land moved: the country pixel too, the capitals\' as ever, the Bay\'s never');
-    setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+    assert.deepEqual(r.destroyed.sort(), ['1280,811', '2069,658', '2300,600'], 'the land moved: the country pixel too, the capitals\' as ever, the Bay\'s never');
+    setTamrielFit(IC_FIT);
   }
   h.sweep();
   assert.deepEqual(h.destroyed, [], 'the fit the capital was built by: nothing');
   setTamrielFit({ ox: 400, oy: 500, ppu: 10 });
   h.sweep();
-  assert.deepEqual(h.destroyed.sort(), ['1315,495', '2069,658'], 'the capital gone from its old pixel and come to its new one; the Bay\'s pixel untouched');
-  assert.deepEqual(h.queue.map((k) => `${k.px},${k.py}`).sort(), ['1315,495', '2069,658']);
+  assert.deepEqual(h.destroyed.sort(), ['1280,811', '2069,658'], 'the capital gone from its old pixel and come to its new one; the Bay\'s pixel untouched');
+  assert.deepEqual(h.queue.map((k) => `${k.px},${k.py}`).sort(), ['1280,811', '2069,658']);
   h.sweep();
   assert.equal(h.destroyed.length, 2, 'once a fit');
   // the land moves (the trace lands): the Imperial City's point at sea, its pixel the nearest of its province's
@@ -409,15 +411,15 @@ test('TESA10 the sweep: on the frame, when the fit moves, every built pixel past
 
 // ── THE PIXEL LAW (TESA10b) ─────────────────────────────────────
 
-/** A picture of sea north of row 29 and land south of it: Skyrim west of column 160, the Imperial Province east. */
+/** A picture of sea north of row 69 and land south of it: Skyrim west of column 160, the Imperial Province east. */
 const shoreTrace = () => {
   const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
-  for (let y = 29; y < h; y++) for (let x = 0; x < w; x++) { land[y * w + x] = 1; province[y * w + x] = x < 160 ? 3 : 9; }
+  for (let y = 69; y < h; y++) for (let x = 0; x < w; x++) { land[y * w + x] = 1; province[y * w + x] = x < 160 ? 3 : 9; }
   return { w, h, land, province };
 };
 
 test('TESA10b the pixel law: the nearest pixel of its own province\'s land, ring by ring - its own point\'s where that is; a capital on the shore the nearest beside the sea; none in reach, none; kept a fit and a land', () => {
-  setTamrielFit({ ox: 400.3, oy: 500.2, ppu: 10 });
+  setTamrielFit({ ox: 400.3, oy: 800.2, ppu: 10 });
   setTamrielTrace(shoreTrace());
   try {
     const ic = CAPITALS[0], sol = CAPITALS[1];
@@ -428,36 +430,42 @@ test('TESA10b the pixel law: the nearest pixel of its own province\'s land, ring
     // Solitude's point is at sea: the nearest Skyrim pixel with the sea along a side - the shore's first row (PIN MOVED,
     // AUDIT TESA II C9: a shore capital of no plan's side; Solitude's own plan's water both north and west, below)
     const coast = { ...sol, sea: undefined };
-    assert.deepEqual(capitalPixel(coast), { px: 964, py: -210 });
-    assert.equal(provinceKeyBeyondBay(964, -210), 'Skyrim');
-    assert.equal(provinceKeyBeyondBay(964, -211), null);
+    assert.deepEqual(capitalPixel(coast), { px: 1101, py: -110 });
+    assert.equal(provinceKeyBeyondBay(1101, -110), 'Skyrim');
+    assert.equal(provinceKeyBeyondBay(1101, -111), null);
     assert.equal(capitalPixel(sol), null, 'AUDIT TESA II C9: a straight coast has no sea west of it - Solitude stands only where the Karth meets the sea');
     // a point on another province's land: the nearest of its own, its row kept
-    assert.deepEqual(capitalPixel({ at: [150, 50], province: 'Imperial', shore: false }), { px: 1200, py: 4 });
+    assert.deepEqual(capitalPixel({ at: [150, 80], province: 'Imperial', shore: false }), { px: 1200, py: 4 });
     assert.equal(provinceKeyBeyondBay(1199, 4), 'Skyrim');
     // inland, a shore capital walks to the coast; with no such land in reach, none
-    assert.deepEqual(capitalPixel({ at: [150, 31], province: 'Skyrim', shore: true }), { px: 1104, py: -210 });
-    assert.equal(capitalPixel({ at: [100, 100], province: 'Morrowind', shore: false }), null);
+    assert.deepEqual(capitalPixel({ at: [150, 71], province: 'Skyrim', shore: true }), { px: 1104, py: -110 });
+    assert.equal(capitalPixel({ at: [100, 130], province: 'Morrowind', shore: false }), null);
     // the Bay is no sea: a shore capital beside Daggerfall's own pixels walks on to the picture's coast
-    assert.deepEqual(capitalPixel({ at: [138, 45], province: 'Skyrim', shore: true }), { px: 984, py: -210 });
-    // AUDIT TESA II C9: a bay west of column 130 - Solitude on its corner, the sea along its north and its west. PIN MOVED
+    assert.deepEqual(capitalPixel({ at: [138, 75], province: 'Skyrim', shore: true }), { px: 984, py: -110 });
+    // and so though the trace's own water runs under it, a ship's from the open sea (the mutant: the Bay sea)
+    const wet = shoreTrace();
+    for (let y2 = 80; y2 < 200; y2++) for (let x2 = 40; x2 < 140; x2++) wet.land[y2 * 320 + x2] = 0;
+    setTamrielTrace(wet);
+    assert.deepEqual(capitalPixel({ at: [138, 75], province: 'Skyrim', shore: true }), { px: 984, py: -110 }, 'the Bay\'s water no capital\'s sea');
+    setTamrielTrace(shoreTrace());
+    // AUDIT TESA II C9: a bay west of column 142 - Solitude on its corner, the sea along its north and its west. PIN MOVED
     // (SMOOTH-LAND, test/world/smoothland.test.js): the land's smooth law rounds the picture's corner, so the corner's
     // first pixel on the land and the sea at its north and west is five map pixels (half a picture's here) east of it
     const t0 = shoreTrace();
-    for (let y2 = 29; y2 < 60; y2++) for (let x2 = 0; x2 < 130; x2++) t0.land[y2 * 320 + x2] = 0;
+    for (let y2 = 69; y2 < 100; y2++) for (let x2 = 0; x2 < 142; x2++) t0.land[y2 * 320 + x2] = 0;
     setTamrielTrace(t0);
-    assert.deepEqual(capitalPixel(sol), { px: 905, py: -210 });
-    assert.equal(provinceKeyBeyondBay(900, -210), null, 'the corner rounded');
-    assert.equal(capitalOnPixel(905, -210).cap, sol);
-    assert.equal(capitalOnPixel(905, -210).k, 1);
-    assert.deepEqual(capitalPin({ name: 'Solitude', province: 'Skyrim' }), { px: 905, py: -210 });
+    assert.deepEqual(capitalPixel(sol), { px: 1025, py: -110 });
+    assert.equal(provinceKeyBeyondBay(1020, -110), null, 'the corner rounded');
+    assert.equal(capitalOnPixel(1025, -110).cap, sol);
+    assert.equal(capitalOnPixel(1025, -110).k, 1);
+    assert.deepEqual(capitalPin({ name: 'Solitude', province: 'Skyrim' }), { px: 1025, py: -110 });
     // the land moves (a new trace): the pixels with it
     const t = shoreTrace();
-    for (let y2 = 29; y2 < 60; y2++) for (let x2 = 0; x2 < 130; x2++) t.land[y2 * 320 + x2] = 0;
-    for (let x2 = 0; x2 < 320; x2++) { t.land[29 * 320 + x2] = 0; }
+    for (let y2 = 69; y2 < 100; y2++) for (let x2 = 0; x2 < 142; x2++) t.land[y2 * 320 + x2] = 0;
+    for (let x2 = 0; x2 < 320; x2++) { t.land[69 * 320 + x2] = 0; }
     setTamrielTrace(t);
-    assert.equal(capitalOnPixel(905, -210), null, 'the shore moved a row south');
-    assert.equal(capitalOnPixel(905, -200).cap, sol);
+    assert.equal(capitalOnPixel(1025, -110), null, 'the shore moved a row south');
+    assert.equal(capitalOnPixel(1025, -100).cap, sol);
   } finally { setTamrielTrace(null); }
 });
 

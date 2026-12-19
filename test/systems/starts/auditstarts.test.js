@@ -6,7 +6,7 @@
 // into its own dungeon (W3), a load before the story began (W5), the bridge's start (P2), the Questlines page (P7), the
 // goto's glide (P9), the doorstep (P10), the quest layer's start seam (P11), the main quest's first look (Q2), and the
 // sea lanes' corner, helm, wide box, landfall and no-ladder laws (P5, V4, V5, V6). Where ARENA2_PATH names the game's
-// data, the freeware's own Tamriel: Daggerfall to every port past the Bay, every port's open water to Daggerfall, and
+// data, the lore land: Daggerfall to every port past the Bay, every port's open water to Daggerfall, and
 // the classic rows' widths in every language the page is drafted in.
 import '../../modsOff.js';
 import { test, afterEach } from 'node:test';
@@ -659,13 +659,12 @@ test('AUDIT STARTS V4 ashore at a port the coast stands on water: every neighbou
 // ── the game's own Tamriel ───────────────────────────────────────
 
 const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['MAPS.BSA', 'WOODS.WLD', 'TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'FONT0003.FNT'].every((f) => existsSync(join(ARENA2, f)));
+const HAVE = !!ARENA2 && ['MAPS.BSA', 'WOODS.WLD', 'FONT0003.FNT'].every((f) => existsSync(join(ARENA2, f)));
 const skipReal = HAVE ? false : 'ARENA2_PATH not set or missing - real-data validation skipped';
 
-/** The freeware's Tamriel's sea as the world host reads it: the trace at its fit, the ground past the Bay. */
+/** The lore land's sea as the world host reads it: the lore trace at its fit, the ground past the Bay. */
 async function realSea() {
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+  const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../../src/world/tamriel/tamrielFrame.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
@@ -675,9 +674,7 @@ async function realSea() {
   const { longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
   const { loadMaps } = await import('../../arena1Data.mjs');
   const fb = async (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(await fb('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: fb, palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   const maps = loadMaps();
   maps.getClimateIndex = groundClimateIndex(maps.getClimateIndex.bind(maps));
   const w = new WoodsFile(); w.load(await fb('WOODS.WLD'));
@@ -708,13 +705,13 @@ function openWaterNear(p, isWater) {
   return null;
 }
 
-test('AUDIT STARTS V4/V7 on the freeware\'s Tamriel: from the nearest open water to each of the 35 ports past the Bay a voyage reaches Daggerfall, and from Daggerfall\'s each of them - ashore once, within reach of the port (on it, but where the coast stands it on water), each planned in under a second and a half (mutants: the landfall\'s goals, its pad)', { skip: skipReal }, async () => {
+test('AUDIT STARTS V4/V7 on the lore land: from the nearest open water to each of the 55 ports past the Bay a voyage reaches Daggerfall, and from Daggerfall\'s each of them - ashore once, within reach of the port (on it, but where the coast stands it on water), each planned in under a second and a half (mutants: the landfall\'s goals, its pad)', { skip: skipReal }, async () => {
   const t = await realSea();
   const { arenaPixels, setArenaStanding } = await import('../../../src/world/arenaPlaces.js');
   setArenaStanding(true);
   try {
     const ports = arenaPixels().stood.filter((p) => p.port);
-    assert.equal(ports.length, 35);   // PIN MOVED (FIELD BUGS 2026-10-28b COAST-PORT): 28, and the seven places the sea bears on
+    assert.equal(ports.length, 55);   // every place the lore land stands a port
     const home = openWaterNear(t.dp, t.rg.isWater);
     assert.ok(home, 'Daggerfall\'s harbor');
     let most = 0;   // PIN MOVED (PLAN-SLICES): a plan's cells, an op count - the journey's plan is made a slice of PLAN_FRAME_CELLS a frame, and a clock on a shared runner is a flake

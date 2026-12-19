@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SERVERS_FIT, PICTURE, worldToPicture, pictureToWorld, bayRect, placeWords, landRings, borderRuns, mapNames } from '../../staff/app/worldFrame.js';
-import { bayToPicture, tamrielFit, inBay } from '../../src/world/tamriel/tamrielFrame.js';
+import { bayToPicture, tamrielFit, inBay, setTamrielFit, PIXELS_PER_PICTURE_UNIT } from '../../src/world/tamriel/tamrielFrame.js';
+import { provinceByKey } from '../../src/world/tamriel/tamrielGeography.js';
 import { worldPixelOk } from '../../src/net/wire.js';
 import { landOfWoods, sketchLand, GAME_DB, GAME_STORE, LAND_FILE, SEA_BYTE_MOST } from '../../staff/app/bayLand.js';
 import { BASE_HEIGHT_SCALE, SCALED_OCEAN_ELEVATION } from '../../src/world/terrain/terrainSampler.js';
@@ -11,8 +12,10 @@ import { readFileSync } from 'node:fs';
 
 const near = (a, b, eps = 1e-9) => Math.abs(a - b) <= eps;
 
-test('the page reads pixels under the fit the servers\' own files give: the frame\'s conversion, at a pixel\'s centre', () => {
+test('the page reads pixels under the fit the servers lay the lore land at: the frame\'s conversion, at a pixel\'s centre', () => {
   assert.deepEqual(tamrielFit(), { ox: SERVERS_FIT.px * SERVERS_FIT.ppu, oy: SERVERS_FIT.py * SERVERS_FIT.ppu, ppu: SERVERS_FIT.ppu });
+  setTamrielFit(null);
+  assert.ok(['ox', 'oy', 'ppu'].every((name) => near(tamrielFit()[name], { ox: SERVERS_FIT.px * SERVERS_FIT.ppu, oy: SERVERS_FIT.py * SERVERS_FIT.ppu, ppu: SERVERS_FIT.ppu }[name])), "the game's own fit");
   for (const [x, y] of [[0, 0], [207, 213], [999, 499], [-862, -400], [3000, 1200], [5000, -900]]) {
     const [px, py] = worldToPicture(x, y);
     const [fx, fy] = bayToPicture(x + 0.5, y + 0.5);
@@ -25,11 +28,11 @@ test('the page reads pixels under the fit the servers\' own files give: the fram
 
 test('the Bay stands inside the picture, and a pixel past it lands on the picture too', () => {
   const r = bayRect();
-  assert.ok(near(r.x0, 38) && near(r.y0, 57));
-  assert.ok(near(r.x1 - r.x0, 1000 / 15.5) && near(r.y1 - r.y0, 500 / 15.5));
+  assert.ok(near(r.x0, 65.125, 1e-6) && near(r.y0, 79.375, 1e-6));
+  assert.ok(near(r.x1 - r.x0, 1000 / PIXELS_PER_PICTURE_UNIT) && near(r.y1 - r.y0, 500 / PIXELS_PER_PICTURE_UNIT));
   assert.ok(r.x0 > 0 && r.y0 > 0 && r.x1 < PICTURE.w && r.y1 < PICTURE.h);
-  // a pixel of the wire's world past the Bay: off the Bay's own grid, on the picture
-  const [x, y] = pictureToWorld(190, 118);
+  // a pixel of the wire's world past the Bay, the Imperial City's: off the Bay's own grid, on the picture
+  const [x, y] = pictureToWorld(161, 139.3);
   assert.ok(worldPixelOk(x, y) && !inBay(x, y));
   const [px, py] = worldToPicture(x, y);
   assert.ok(px > r.x1 && px < PICTURE.w && py > 0 && py < PICTURE.h);
@@ -37,8 +40,8 @@ test('the Bay stands inside the picture, and a pixel past it lands on the pictur
 
 test('a place in words: the Bay, a province past it, a sea, or none', () => {
   assert.equal(placeWords(207, 213), 'Iliac Bay');
-  assert.equal(placeWords(...pictureToWorld(190, 118)), 'Imperial Province');
-  assert.equal(placeWords(...pictureToWorld(160, 40)), 'Skyrim');
+  assert.equal(placeWords(...pictureToWorld(161, 139.3)), provinceByKey('Imperial').name);
+  assert.equal(placeWords(...pictureToWorld(169.5, 81)), 'Skyrim');   // Whiterun
   assert.match(placeWords(...pictureToWorld(10, 190)), /Ocean|Sea|Bay/);
   assert.equal(placeWords(null, null), 'No place');
 });

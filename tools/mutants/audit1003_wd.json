@@ -2,8 +2,8 @@
   {
     "name": "AUDIT1003-WD1-the-layout-unwritten",
     "file": "server-account/src/halls.js",
-    "old": "        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${TOWN_LAYOUT_SQL}\n",
-    "new": "        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (CASE WHEN ? = ? THEN NULL ELSE ? END)\n",
+    "old": "        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${TOWN_LAYOUT_SQL}, ${LAND_LAW}\n",
+    "new": "        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (CASE WHEN ? = ? THEN NULL ELSE ? END), ${LAND_LAW}\n",
     "tests": [
       "test/systems/quest/audit1003_wd.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "AUDIT1003-WD1-the-towns-stamp-unread",
     "file": "server-account/src/halls.js",
-    "old": "        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${TOWN_LAYOUT_SQL}\n",
-    "new": "        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (CASE WHEN ? = ? THEN ? END)\n",
+    "old": "        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${TOWN_LAYOUT_SQL}, ${LAND_LAW}\n",
+    "new": "        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (CASE WHEN ? = ? THEN ? END), ${LAND_LAW}\n",
     "tests": [
       "test/systems/quest/audit1003_wd.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "AUDIT1003-WD1-the-bodys-layout",
     "file": "src/net/accountClient.js",
-    "old": "price, layout: layout || null }),\n",
-    "new": "price }),\n",
+    "old": "price, layout: layout || null, land: LAND_LAW }),\n",
+    "new": "price, land: LAND_LAW }),\n",
     "tests": [
       "test/systems/quest/audit1003_wd.test.js",
       "test/net/guild1d_client.test.js"

@@ -1,11 +1,11 @@
 // AUDIT TESA II, lane P (2026-10-25; bible/03-World/Arena-Provinces.md, bible/03-World/World-Wide.md) - THE PLACES PAST
 // THE BAY ON THE WORLD'S REGISTRY AND THEIR SHORES: a live list on the registry (P7), the rows the places past the Bay
 // stand (world/pastBayRows.js - P7, P13), a port's dry shore (P8), the picture's lakes (P12) and the names every client
-// draws alike (P10) - on hand-made traces, and on the freeware's own where the law reads it.
+// draws alike (P10) - on hand-made traces, and on the lore land where the law reads it.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { HAVE_ARENA2, installLoreWorld, loreWorld } from '../loreWorld.mjs';
 import { createWorldPlaces } from '../../src/world/worldWide/worldPlaces.js';
 import { pastBayPlaceRows, PAST_BAY_SOURCE } from '../../src/world/pastBayRows.js';
 import { standArenaPixels, arenaPixels, pictureLakes, pastBayLakeAt, SHORE_DRY_REACH } from '../../src/world/arenaPlaces.js';
@@ -21,24 +21,14 @@ import { countryName } from '../../src/world/tamrielCountry.js';
 import { lairName } from '../../src/world/tamrielDungeons.js';
 import { makeTamrielPlaces } from '../../src/world/tamrielPlaces.js';
 import * as tm from '../../src/systems/textManager.js';
-import { LOCATION_TYPES, DUNGEON_TYPES, MapsFile } from '../../src/formats/mapsFile.js';
+import { LOCATION_TYPES, DUNGEON_TYPES } from '../../src/formats/mapsFile.js';
 
-const ARENA2 = process.env.ARENA2_PATH ?? '';
-const HAVE = !!ARENA2 && existsSync(join(ARENA2, 'MAPS.BSA'));
-const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
+const HAVE = HAVE_ARENA2;
 afterEach(() => { setTamrielTrace(null); setTamrielFit(null); });
 
-/** The freeware's trace at the freeware's fit (TESA6's). */
-async function freewareTrace() {
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
-}
 /** MAPS.BSA's rows with an exterior, as the world host's hub rows hold them. */
-function gameRows() {
-  const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
+async function gameRows() {
+  const { maps } = await loreWorld();
   const rows = [];
   for (let r = 0; r < maps.regionCount; r++) {
     if (!maps.getRegion(r)) continue;
@@ -82,9 +72,9 @@ test('AUDIT TESA II P7 THE LIVE LIST: a provider\'s rows read again whenever its
   assert.deepEqual(places.sources(), []);
 });
 
-test('AUDIT TESA II P7/P13 (ARENA2) THE ROWS PAST THE BAY on the freeware\'s trace: every capital\'s every slice (the Imperial City\'s six hundred and twenty-five - PIN MOVED, IC-GRAND; TS5\'s forty-nine) and every other place a template clones, never a capital\'s pinned place twice; the 35 ports (PIN MOVED, COAST-PORT: 28 and the coast\'s seven); on the registry each a town of its province\'s area - its people named by its province\'s bank, not its region\'s number read as an area (mutants: the slices; the pinned kept; the port\'s word; the area)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  await freewareTrace();
-  const t = arenaTemplates(gameRows());
+test('AUDIT TESA II P7/P13 (ARENA2) THE ROWS PAST THE BAY on the lore land: every capital\'s every slice (the Imperial City\'s six hundred and twenty-five - PIN MOVED, IC-GRAND; TS5\'s forty-nine) and every other place a template clones, never a capital\'s pinned place twice; the 44 ports (the lore\'s on their shores, the places the open sea bears on and the capitals\' harbours); on the registry each a town of its province\'s area - its people named by its province\'s bank, not its region\'s number read as an area (mutants: the slices; the pinned kept; the port\'s word; the area)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+  await installLoreWorld();
+  const t = arenaTemplates(await gameRows());
   const px = arenaPixels();
   const rows = pastBayPlaceRows({ pixels: px, templateOf: (p) => arenaTemplateOf(t, p), capitals: true });
   const slices = CAPITALS.reduce((n, c) => { const D = capitalDims(c); return n + D.w * D.h; }, 0);   // PIN MOVED (AUDIT FB1029g P1): a span is w by h - its square read Alinor's and Torval's sea slices out
@@ -98,8 +88,9 @@ test('AUDIT TESA II P7/P13 (ARENA2) THE ROWS PAST THE BAY on the freeware\'s tra
   assert.deepEqual(icRows.map((r) => [r.px - at.px, r.py - at.py]).sort(), Array.from({ length: span * span }, (_, s) => [s % span - h, Math.floor(s / span) - h]).sort());
   assert.ok(icRows.every((r) => r.type === LOCATION_TYPES.TownCity && r.w === 8 && r.h === 8));
   for (const p of px.stood.filter((q) => q.pinned)) assert.ok(!rows.some((r) => r.mapId === arenaPlaceId(p)), `${p.name} stands as its capital alone`);
-  // PIN MOVED (NIBEN-SEA): 29 - the Imperial City's Waterfront a port, its canal through to the lake's arm
-  assert.equal(rows.filter((r) => r.port).length, 36, 'the lore\'s ports, a pinned one its capital\'s centre, the Imperial City\'s Waterfront and the places the sea bears on');   // PIN MOVED (FIELD BUGS 2026-10-28b COAST-PORT): 29, and its seven
+  // the lore's 39 ports past the capitals standing on their shores, 13 places the open sea bears on, and four capitals'
+  // harbour slices: Solitude's, Alinor's, Torval's and the Imperial City's Waterfront
+  assert.equal(rows.filter((r) => r.port).length, 56, 'the lore\'s ports, a pinned one its capital\'s centre, the Imperial City\'s Waterfront and the places the sea bears on');
   // PIN MOVED (RUMARE-WATER): the Waterfront's own slice, row 22 - its quay and its piers' ends, the lake the sea's - where
   // it was the south edge's
   assert.deepEqual(icRows.filter((r) => r.port).map((r) => [r.px - at.px, r.py - at.py]), [[0, 22 - h]], 'the Imperial City\'s port its Waterfront\'s slice');
@@ -149,8 +140,8 @@ test('AUDIT TESA II P12 THE PICTURE\'S LAKES: the water its border joins - eight
   assert.equal(pastBayLakeAt(bx, by), false, 'no picture, no lake');
 });
 
-test('AUDIT TESA II P12 (ARENA2): the freeware\'s picture holds two lakes (PIN MOVED, NIBEN-SEA: Lake Rumare\'s ring round the Imperial City and the Niben the sea\'s, down the river) - and the open sea none (mutant: the lakes unflooded)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  await freewareTrace();
+test('AUDIT TESA II P12 (ARENA2): the lore land\'s picture holds no lake - Lake Rumare\'s ring round the Imperial City and the Niben the sea\'s, down the river, and the open sea none (mutant: the lakes unflooded)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+  await installLoreWorld();
   const tr = tamrielTrace(), L = pictureLakes(tr), seen = new Uint8Array(L.length), sizes = [];
   for (let i = 0; i < L.length; i++) {
     if (!L[i] || seen[i]) continue;
@@ -166,18 +157,19 @@ test('AUDIT TESA II P12 (ARENA2): the freeware\'s picture holds two lakes (PIN M
     }
     sizes.push(n);
   }
-  assert.deepEqual(sizes.sort((a, b) => b - a), [20, 15], 'Hammerfell\'s two');   // PIN MOVED (NIBEN-SEA): [115, 49, 20, 15, 11] - the Niben and Lake Rumare's two pieces joined to the sea
+  sizes.sort((a, b) => b - a);
+  assert.deepEqual(sizes, [], 'no lake: its water all the sea\'s, the isles past the provinces sea');
   // Lake Rumare: the water on the picture within six picture pixels of the Imperial City's pin (the city's isle is four
   // across) - PIN MOVED (NIBEN-SEA): every such cell the open sea's, joined to the Topal Bay down the Niben
   const ic = CAPITALS.find((c) => c.name === 'Imperial City'), at = capitalPin({ name: ic.name, province: ic.province });
   const [cx, cy] = bayToPicture(at.px + 0.5, at.py + 0.5).map(Math.floor);
   let water = 0;
   for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const k = (cy + dy) * tr.w + cx + dx; if (!tr.land[k]) { water++; assert.equal(L[k], 0, `(${cx + dx}, ${cy + dy}) Lake Rumare's, the sea's`); } }
-  assert.ok(water > 30, `Lake Rumare round the city (${water})`);
+  assert.ok(water > 25, `Lake Rumare round the city (${water})`);
 });
 
 test('AUDIT TESA II P10 THE NAMES PAST THE BAY are the game\'s banks\' on every client: a translation pack\'s NameGen names its people, never the places TESA stands (mutant: the session\'s banks read)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  await freewareTrace();
+  await installLoreWorld();
   const sig = () => makeTamrielPlaces(tamrielTrace()).places.map((p) => `${p.province}:${p.id}:${p.name}`);
   const farm = () => countryName(LOCATION_TYPES.HomeFarms, BANK_TYPES.Nord, 12345), keep = () => lairName(LOCATION_TYPES.DungeonKeep, 0, BANK_TYPES.Nord, 777);
   const coven = () => lairName(LOCATION_TYPES.DungeonLabyrinth, DUNGEON_TYPES.Coven, BANK_TYPES.Nord, 31);   // a woman's first name (%w)
@@ -194,7 +186,7 @@ test('AUDIT TESA II P10 THE NAMES PAST THE BAY are the game\'s banks\' on every 
     // a person named first, as the game does (the session's banks are read at the first name made): the pack's
     assert.match(surname(BANK_TYPES.Nord), /^[A-Z]+sen$/, 'a Nord of the pack');
     const b = [sig(), farm(), keep(), coven()];
-    assert.equal(a[0].length, 283);
+    assert.equal(a[0].length, 334, 'the lore\'s 118 cities and the 24 places made in each of the nine provinces');
     assert.deepEqual(b, a, 'every place, a farm, a keep and a coven alike');
     assert.deepEqual([a[1], a[2]], ['The Mojens Farmstead', 'Castle Ingmer']);
   } finally { tm.setLocale(tm.BASE_LOCALE); resetNameBanks(); }

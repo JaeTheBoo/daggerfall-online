@@ -1,5 +1,15 @@
 [
   {
+    "name": "SEA-SQUARE-roomy-ring-short",
+    "file": "src/systems/naval/seaLanes.js",
+    "old": "  const reach = roomy ? ROADSTEAD_ROOMY_PX : ROADSTEAD_PX;",
+    "new": "  const reach = ROADSTEAD_PX;",
+    "tests": [
+      "test/world/worldWide/fb1028b_seasquare.test.js"
+    ],
+    "why": "past the Bay a port whose lane water lies four pixels off, behind a nook of sea, has no roadstead"
+  },
+  {
     "name": "SEA-SQUARE-byte-law",
     "file": "src/scenes/naval/worldLanes.js",
     "old": "      : beyond() &&\n        inWorldGrid(px, py) &&\n        !inEther(px, py) &&\n        (rumareSeaPixel(px, py) || squareCornersAll(sea, px, py));",
@@ -144,8 +154,8 @@
   {
     "name": "COAST-PORT-lake-sea",
     "file": "src/world/arenaPlaces.js",
-    "old": "return !(ix >= 0 && iy >= 0 && ix < trace.w && iy < trace.h && lakes[iy * trace.w + ix] === 1);",
-    "new": "return true;",
+    "old": "const openSea = (/** @type {number} */ bx, /** @type {number} */ by) => !inBay(bx, by) && harbourSea(trace, bx, by);",
+    "new": "const openSea = (/** @type {number} */ bx, /** @type {number} */ by) => !inBay(bx, by) && pictureSea(trace, bx, by);",
     "tests": [
       "test/world/worldWide/fb1028b_seasquare.test.js"
     ],

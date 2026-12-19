@@ -33,6 +33,8 @@ import { countryPlaceId } from '../../src/world/tamrielCountry.js';
 import { tamrielFit, inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { inEther, ETHER_BOX } from '../../src/world/ethericSea.js';
 import { standElite } from '../../game-server/src/eliteStand.js';
+import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
+import { wildInside } from '../../src/systems/wild/wildMask.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -226,12 +228,12 @@ function pastTheBaySpawns(limit) {
 }
 
 test('made dungeons: the server\'s spawn past the Bay is the page\'s clone, dressed off the continent the page traces, and the server builds it', { skip }, async () => {
-  assert.equal(worldSpawnAt(game().maps, 1344, -393), null, 'no continent installed, no spawn past the Bay');
+  assert.equal(worldSpawnAt(game().maps, 1401, -124), null, 'no continent installed, no spawn past the Bay, where the roll stands one on Skyrim');
   // the level source waits for the continent before it builds such a room
-  const asked = 'dungeon:m1200465300.s';
+  const asked = 'dungeon:m1204364665.s';
   assert.equal((await createLevelSource(ARENA2, undefined, { reach: 'all', loaded: game() })(asked))?.roomKey, asked, 'the level source builds it');
   assert.equal(await tamrielReady(game()), true, 'the continent stands from the game\'s files');
-  assert.deepEqual(tamrielFit(), { ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 }, 'the Bay fitted where the page fits it on the freeware\'s picture');
+  assert.deepEqual(tamrielFit(), { ox: 65.125 * 15.458937, oy: 79.375 * 15.458937, ppu: 15.458937 }, "the Bay where the lore land stands it, as on the page");
   assert.ok(tamrielTrace() && reliefStands(), 'the picture\'s trace installed, its relief on it');
   // the page's maps, composed as its world host composes them
   const page = composeMaps(judgePlaceFiles(ARENA2).maps);
@@ -260,26 +262,28 @@ test('made dungeons: the server\'s spawn past the Bay is the page\'s clone, dres
   assert.ok(spawns.length === 40 && regions.size >= 3 && elites > 0, `a sample across the provinces, Elite ones among them: ${[...regions]}, ${elites}`);
 });
 
-test('made dungeons: past the Bay the server stands no spawn where its page stands none: the sea, past the Veil, a Bay pixel - and on Cyrodiil\'s land as on any province\'s it stands them', { skip }, async () => {
+test('made dungeons: past the Bay the server stands no spawn where its page stands none: the sea, Cyrodiil\'s tiers (their halls stand there), past the Veil, a Bay pixel - and on every other province\'s land it stands them', { skip }, async () => {
   await tamrielReady(game());
   const asked = (px, py) => madeDungeonOf({ maps: game().maps }, worldLaneMapId(SPAWN_WORLD_LANE, px, py));
   // each pixel of a sweep the roll stands a spawn on is built unless its page refuses it
   const page = composeMaps(judgePlaceFiles(ARENA2).maps);
-  const seen = { sea: 0, cyrodiil: 0, built: 0 };
+  const seen = { sea: 0, tiers: 0, built: 0 };
+  const tiers = cyrodiilMask();
   for (let py = -800; py < 1500; py += 23) for (let px = -1200; px < 3500; px += 29) {
     if (inBay(px, py) || inEther(px, py) || !spawnsDungeon(WORLD_SALT, px, py)) continue;
-    const sea = page.getClimateIndex(px, py) === CLIMATES.Ocean;
-    assert.equal(!!asked(px, py), !sea, `${px},${py}: sea ${sea}`);
+    const sea = page.getClimateIndex(px, py) === CLIMATES.Ocean, sealed = !sea && wildInside(tiers, px, py);
+    assert.equal(!!asked(px, py), !sea && !sealed, `${px},${py}: sea ${sea}, tiers ${sealed}`);
     if (sea) seen.sea++;
-    else { seen.built++; if (page.getRegionIndexAt(px, py) === CYRODIIL_REGION) seen.cyrodiil++; }
+    else if (sealed) { seen.tiers++; assert.equal(page.getRegionIndexAt(px, py), CYRODIIL_REGION, `${px},${py}: a tier is Cyrodiil's`); }
+    else seen.built++;
   }
-  assert.ok(seen.sea > 0 && seen.cyrodiil > 0 && seen.built > seen.cyrodiil, JSON.stringify(seen));
+  assert.ok(seen.sea > 0 && seen.tiers > 0 && seen.built > seen.tiers, JSON.stringify(seen));
   // an isle's land past the Veil the roll stands a spawn on, and land past the Bay it stands none on
   const view = pastTheBayMaps(game().maps);
   const land = (x, y) => view.getClimateIndex(x, y) !== CLIMATES.Ocean;
   let isle = null, bare = null;
   for (let y = ETHER_BOX.y0; y < ETHER_BOX.y1 && !isle; y += 7) for (let x = ETHER_BOX.x0; x < ETHER_BOX.x1 && !isle; x += 7) if (spawnsDungeon(WORLD_SALT, x, y) && land(x, y)) isle = [x, y];
-  for (let x = 1300; x < 1400 && !bare; x++) if (!spawnsDungeon(WORLD_SALT, x, -393) && land(x, -393)) bare = [x, -393];
+  for (let x = 1385; x < 1485 && !bare; x++) if (!spawnsDungeon(WORLD_SALT, x, -124) && land(x, -124)) bare = [x, -124];
   assert.ok(isle && bare, 'the sweep finds both');
   assert.equal(worldSpawnAt(game().maps, isle[0], isle[1]), null, `past the Veil: ${isle}`);
   assert.equal(worldSpawnAt(game().maps, bare[0], bare[1]), null, `where the roll stands none: ${bare}`);

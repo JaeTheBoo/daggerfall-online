@@ -4,19 +4,17 @@
 // Cyrodill I would suggest to use this detailed map") - THE RIVERS AND LAKES PAST THE BAY, carved into the land, and THE
 // LAW EVERY OTHER SYSTEM ASKS OF THEM.
 //
-// The trace's water (TAMRIEL3) is the picture's: a sea, Lake Rumare's ring, the Niben - fifteen kilometres a pixel, and
-// nothing narrower. The land past the Bay had no river. Cyrodiil's are here: the Corbolo out of Lake Arrius past Cheydinhal
-// into Niben Bay with the Reed and Lake Poppad's outflow, the Silverfish out of Lake Canulus, the Panther past Leyawiin
-// into the Lower Niben, the Lower Niben from Niben Bay to Topal Bay, the White Rose across the West Weald into Lake
-// Rumare, the Larsius into Niben Bay, the Strid and the Brena west to the Abecean.
+// The trace's water (TAMRIEL3) is the picture's: a sea, Lake Rumare's ring, the Niben - nothing narrower than fifteen
+// kilometres. Cyrodiil's rivers: the Corbolo out of Lake Arrius with the Reed, the Silverfish out of Lake Canulus, the
+// Panther into the Lower Niben, the Lower Niben to Topal Bay, the White Rose into Lake Rumare, the Larsius, the Strid
+// and the Brena. Skyrim's White River runs out of Lake Ilinalta with the Darkwater, the Treva and the Yorgrim, and the
+// Karth past Markarth; Morrowind has the Odai and the Thir, the south the Crescent, the Xylo and the Onkobra, Summerset
+// the Caomus. Lake Poppad, Fjalding, Masobi, Hlaalu and the Ascadian Isles' Amaya are closed basins.
 //
-// WHERE THEY RUN - OUR OWN DATA. Each was read off the reference map (WATERS_SOURCE: another game's published art; the
-// image never enters the repository and nothing is traced or rendered from it) by eye, as a source, a mouth and the towns
-// it passes, laid on our frame by the province's cities, and its course then FOLLOWED DOWN OUR OWN RELIEF'S DRAINAGE (a
-// priority flood from the trace's water over the heightmap's ground, the D8 receivers, simplified to picture units) - so
-// every river runs down a valley of the heightmap the land stands on, where the reference's courses laid on our trace
-// climbed ridges 400-600 m high. Where our relief drains otherwise the relief wins and is recorded: the West Weald and
-// Colovia drain east to Lake Rumare (the White Rose), so the Strid and the Brena are the valleys that do run west.
+// WHERE THEY RUN - OUR OWN DATA. Sources and mouths were read off the reference map (WATERS_SOURCE: another game's
+// published art; nothing traced or rendered from it), past Cyrodiil off Lady Nerevar's map and the lore, and laid on
+// the lore grid by the cities. A course is the cheapest path over the lore land's heights, a climb costing most: it
+// runs down a valley, its deepest cut under 12 height bytes. Where the land drains otherwise the land wins.
 //
 // THE LAW (compiled once a trace and a fit - the courses in picture units, laid on the live frame):
 //   - a river is a dense centre line (Catmull-Rom through its points, meandering a few widths either side on a wavelength
@@ -68,28 +66,91 @@ export const LAKES = Object.freeze([
   Object.freeze({
     key: 'arrius',
     name: 'Lake Arrius',
-    at: Object.freeze([196.62, 86.2]),
-    r: Object.freeze([0.42, 0.26]),
-    axis: Object.freeze([0.94, -0.34]),
+    at: Object.freeze([183.01, 112.82]),
+    r: Object.freeze([0.34, 0.25]),
+    axis: Object.freeze([0.98, -0.21]),
   }),
   Object.freeze({
     key: 'poppad',
     name: 'Lake Poppad',
-    at: Object.freeze([194.62, 97.62]),
-    r: Object.freeze([0.34, 0.21]),
-    axis: Object.freeze([0.6, 0.8]),
+    at: Object.freeze([177.81, 116.32]),
+    r: Object.freeze([0.32, 0.17]),
+    axis: Object.freeze([0.58, 0.82]),
   }),
   Object.freeze({
     key: 'canulus',
     name: 'Lake Canulus',
-    at: Object.freeze([211.52, 116.78]),
-    r: Object.freeze([0.5, 0.3]),
-    axis: Object.freeze([0.98, 0.2]),
+    at: Object.freeze([193.65, 152.61]),
+    r: Object.freeze([0.83, 0.33]),
+    axis: Object.freeze([0.93, 0.38]),
+  }),
+  Object.freeze({
+    key: 'ilinalta',
+    name: 'Lake Ilinalta',
+    at: Object.freeze([155.8, 91.2]),
+    r: Object.freeze([1.3, 0.45]),
+    axis: Object.freeze([0.99, 0.14]),
+  }),
+  Object.freeze({
+    key: 'honrich',
+    name: 'Lake Honrich',
+    at: Object.freeze([184.4, 94.6]),
+    r: Object.freeze([1.1, 0.6]),
+    axis: Object.freeze([0.89, 0.45]),
+  }),
+  Object.freeze({
+    key: 'geir',
+    name: 'Lake Geir',
+    at: Object.freeze([174, 92.6]),
+    r: Object.freeze([0.55, 0.4]),
+    axis: Object.freeze([1, 0]),
+  }),
+  Object.freeze({
+    key: 'yorgrim',
+    name: 'Lake Yorgrim',
+    at: Object.freeze([169, 79.4]),
+    r: Object.freeze([0.6, 0.35]),
+    axis: Object.freeze([1, 0]),
+  }),
+  Object.freeze({
+    key: 'fjalding',
+    name: 'Lake Fjalding',
+    at: Object.freeze([195.6, 69]),
+    r: Object.freeze([0.8, 0.4]),
+    axis: Object.freeze([1, 0]),
+  }),
+  Object.freeze({
+    key: 'amayaAscadian',
+    name: 'Lake Amaya',
+    at: Object.freeze([219, 101.6]),
+    r: Object.freeze([0.8, 0.4]),
+    axis: Object.freeze([1, 0]),
+  }),
+  Object.freeze({
+    key: 'masobi',
+    name: 'Lake Masobi',
+    at: Object.freeze([223, 102.3]),
+    r: Object.freeze([0.55, 0.35]),
+    axis: Object.freeze([1, 0]),
+  }),
+  Object.freeze({
+    key: 'hlaalu',
+    name: 'Lake Hlaalu',
+    at: Object.freeze([212.6, 134.8]),
+    r: Object.freeze([0.9, 0.5]),
+    axis: Object.freeze([0.9, 0.44]),
+  }),
+  Object.freeze({
+    key: 'amayaDeshaan',
+    name: 'Lake Amaya',
+    at: Object.freeze([225.2, 132.9]),
+    r: Object.freeze([0.9, 0.5]),
+    axis: Object.freeze([1, 0]),
   }),
 ]);
 
 /** THE RIVERS, in the order they are laid (a tributary after its river): `from` a lake's key (its outflow) or null (a
- *  spring); `into` 'water' (the trace's - a sea, Lake Rumare, Niben Bay, Topal Bay) or a river's key; `width` metres at the
+ *  spring); `into` 'water' (the trace's - a sea, Lake Rumare, Niben Bay, Topal Bay - or the Iliac Bay's own) or a river's key; `width` metres at the
  *  source and the mouth; `pts` picture units, source to mouth. A river with no `name` is a stream the reference does not
  *  name (held map: unnamed). */
 export const CARVED_RIVERS = Object.freeze(
@@ -101,38 +162,23 @@ export const CARVED_RIVERS = Object.freeze(
       into: 'water',
       width: [24, 130],
       pts: [
-        [196.62, 86.2],
-        [196.69, 87.15],
-        [197.41, 87.94],
-        [197.25, 89.29],
-        [197.32, 90],
-        [196.37, 91.23],
-        [195.73, 92.65],
-        [195.65, 93.23],
-        [195.71, 93.87],
-        [196.16, 94.77],
-        [196.16, 95.23],
-        [196.67, 95.81],
-        [196.56, 96.39],
-        [196.77, 97.23],
-        [197.38, 98.45],
-        [196.32, 100.39],
-        [195.89, 102.19],
-        [195.56, 102.9],
-        [195.55, 103.42],
-        [194.67, 104.84],
-        [194.6, 105.61],
-        [194.18, 106.39],
-        [193.99, 107.42],
-        [193.34, 108.52],
-        [193.25, 109.94],
-        [192.99, 110.97],
-        [192.45, 111.94],
-        [192.46, 112.9],
-        [192.03, 114],
-        [191.2, 115.2],
-        [190.0, 115.55],
-        [188.94, 116],
+        [183.01, 112.82],
+        [183.07, 113.95],
+        [182.36, 114.62],
+        [181.98, 115.89],
+        [182.1, 118.49],
+        [182.56, 119.03],
+        [182.66, 123.92],
+        [179.68, 127.12],
+        [178.59, 126.85],
+        [176.73, 128.89],
+        [175.04, 128.84],
+        [174.48, 130.48],
+        [173.87, 131.18],
+        [173.42, 131.42],
+        [171.62, 131.02],
+        [169.94, 132.85],
+        [169.99, 132.72],
       ],
     },
     {
@@ -142,19 +188,16 @@ export const CARVED_RIVERS = Object.freeze(
       into: 'water',
       width: [24, 110],
       pts: [
-        [211.52, 116.78],
-        [210.35, 117.08],
-        [209.06, 116.8],
-        [207.58, 117.22],
-        [206.94, 117.54],
-        [204.42, 117.94],
-        [201.84, 119.12],
-        [199.58, 119.65],
-        [198.42, 119.91],
-        [196.9, 118.95],
-        [195.6, 119.6],
-        [194.4, 119.5],
-        [192.94, 119.29],
+        [193.65, 152.61],
+        [186.94, 150.22],
+        [185.94, 150.43],
+        [184.48, 149.87],
+        [182.06, 149.61],
+        [180.17, 148.76],
+        [179.79, 149.05],
+        [177.25, 147.54],
+        [176.57, 146.46],
+        [175.91, 146.44],
       ],
     },
     {
@@ -164,22 +207,19 @@ export const CARVED_RIVERS = Object.freeze(
       into: 'water',
       width: [320, 460],
       pts: [
-        [189.45, 132.97],
-        [189.66, 133.55],
-        [189.28, 135.53],
-        [189.58, 135.78],
-        [190.29, 135.99],
-        [190.78, 138.96],
-        [190.88, 140.19],
-        [190.76, 140.84],
-        [190.94, 141.74],
-        [191.81, 143.16],
-        [191.91, 144.39],
-        [192.23, 145.16],
-        [192.23, 146.19],
-        [191.58, 147.23],
-        [191.48, 149.48],
-        [191.58, 150],
+        [172.44, 144.4],
+        [174.35, 148.27],
+        [176.14, 151.08],
+        [176.98, 155.78],
+        [176.88, 160.51],
+        [176.94, 163.73],
+        [176.49, 166.65],
+        [176.14, 169.4],
+        [177.03, 171.52],
+        [177.6, 173.96],
+        [177.46, 177.6],
+        [178.5, 177.54],
+        [178.99, 177.54],
       ],
     },
     {
@@ -189,40 +229,11 @@ export const CARVED_RIVERS = Object.freeze(
       into: 'water',
       width: [20, 90],
       pts: [
-        [140.48, 119.61],
-        [142.1, 117.9],
-        [143.77, 116.27],
-        [144.87, 115.82],
-        [147.32, 115.68],
-        [149.13, 115.23],
-        [152.23, 115.23],
-        [153.13, 114.86],
-        [153.76, 114.81],
-        [154.48, 115.05],
-        [155.27, 115.66],
-        [155.84, 115.85],
-        [156.87, 116.76],
-        [157.71, 116.92],
-        [158.29, 117.3],
-        [159.65, 116.91],
-        [160.16, 117.08],
-        [160.83, 117.64],
-        [161.65, 117.5],
-        [162.52, 116.62],
-        [163, 115.89],
-        [164.53, 114.81],
-        [164.8, 114.06],
-        [165.46, 113.1],
-        [166.97, 111.97],
-        [167.5, 111.29],
-        [168.33, 110.57],
-        [169.07, 109.42],
-        [169.69, 108.84],
-        [170.04, 108.01],
-        [170.38, 107.61],
-        [170.1, 106.91],
-        [169.45, 106.39],
-        [169.52, 105.94],
+        [149.55, 127.38],
+        [152.07, 127.25],
+        [160.54, 125.81],
+        [161.96, 126.87],
+        [163, 126.99],
       ],
     },
     {
@@ -232,15 +243,12 @@ export const CARVED_RIVERS = Object.freeze(
       into: 'water',
       width: [18, 60],
       pts: [
-        [176.03, 124],
-        [176.04, 123.69],
-        [176.9, 122.48],
-        [177.41, 122],
-        [178.74, 122.04],
-        [179.13, 122.2],
-        [180.03, 122.26],
-        [181.43, 122.18],
-        [182.03, 122.52],
+        [164.53, 137.36],
+        [165.65, 136.36],
+        [166.25, 136.26],
+        [166.48, 134.62],
+        [166.91, 133.67],
+        [166.87, 133.52],
       ],
     },
     {
@@ -249,37 +257,24 @@ export const CARVED_RIVERS = Object.freeze(
       from: null,
       into: 'water',
       width: [28, 150],
+      // the reference's mouth lies under the lore land's Topal Bay, far larger than its own: the river ends where its
+      // course first meets the bay, on its north shore
       pts: [
-        [141.52, 122.52],
-        [141.54, 122.9],
-        [141.32, 123.68],
-        [141.38, 124.45],
-        [140.23, 125.65],
-        [139.45, 125.74],
-        [138.68, 125.54],
-        [138.27, 126.19],
-        [137.97, 126.4],
-        [137.32, 126.08],
-        [136.55, 125.93],
-        [135.44, 126.85],
-        [134.87, 126.91],
-        [133.71, 126.75],
-        [133.13, 126.37],
-        [131.58, 125.81],
-        [130.55, 124.93],
-        [129.97, 124.84],
-        [128.99, 123.87],
-        [128.77, 123.35],
-        [128.76, 122.8],
-        [128.29, 122.56],
-        [127.9, 122.53],
-        [127.19, 122.89],
-        [125.45, 123.25],
-        [124.48, 123.27],
-        [123.53, 123.05],
-        [123.19, 123.42],
-        [122.48, 123.63],
-        [121.97, 123.48],
+        [142.82, 144.99],
+        [142.33, 148.06],
+        [140.37, 149.55],
+        [139.39, 150.05],
+        [138.3, 150.75],
+        [137.26, 151.21],
+        [136.23, 151.57],
+        [135.2, 151.67],
+        [134.16, 151.89],
+        [133.13, 152.12],
+        [132.1, 152.1],
+        [131.08, 152.32],
+        [130.07, 152.31],
+        [129.06, 152.42],
+        [128.68, 152.41],
       ],
     },
     {
@@ -289,40 +284,15 @@ export const CARVED_RIVERS = Object.freeze(
       into: 'water',
       width: [24, 120],
       pts: [
-        [131, 102.52],
-        [130.35, 102.15],
-        [129.71, 102.38],
-        [128.74, 102.41],
-        [128.28, 102.71],
-        [126.87, 102.84],
-        [126.35, 102.72],
-        [126.03, 102.32],
-        [125.26, 102.33],
-        [124.74, 102.15],
-        [123.77, 102.9],
-        [122.74, 102.98],
-        [121.84, 103.45],
-        [121.4, 103.47],
-        [121.06, 103.72],
-        [119.7, 103.75],
-        [118.35, 103.8],
-        [117.78, 104.36],
-        [117.74, 104.72],
-        [116.91, 104.23],
-        [116.03, 104.63],
-        [115.54, 104.64],
-        [115.27, 105.17],
-        [114.81, 105.18],
-        [112.94, 106.46],
-        [111.06, 107.16],
-        [109.65, 108.03],
-        [109.52, 108.32],
-        [109.53, 108.9],
-        [109.1, 109.62],
-        [108.79, 109.87],
-        [108.75, 110.44],
-        [108.13, 110.67],
-        [107.97, 111.03],
+        [139.14, 125.49],
+        [132.28, 131.8],
+        [130.51, 132.72],
+        [126.63, 132.84],
+        [125.19, 134.22],
+        [124.78, 134.11],
+        [121.68, 136.87],
+        [121.15, 137.01],
+        [121.26, 136.22],
       ],
     },
     {
@@ -332,37 +302,18 @@ export const CARVED_RIVERS = Object.freeze(
       into: 'corbolo',
       width: [14, 55],
       pts: [
-        [209, 94.52],
-        [208.81, 94.37],
-        [208.42, 94.39],
-        [207.84, 94.71],
-        [206.83, 94.88],
-        [205.73, 95.64],
-        [204.68, 95.98],
-        [204.23, 95.99],
-        [203.06, 96.8],
-        [201.9, 97.09],
-        [200.37, 97.72],
-        [200, 98.13],
-        [199.55, 99.09],
-        [198.62, 100.13],
-        [196.43, 103.35],
-        [194.61, 105.16],
-      ],
-    },
-    {
-      key: 'poppadOutflow',
-      name: null,
-      from: 'poppad',
-      into: 'corbolo',
-      width: [10, 24],
-      pts: [
-        [194.62, 97.62],
-        [194.9, 98.06],
-        [194.72, 98.87],
-        [195.18, 100.77],
-        [194.68, 102.52],
-        [194.68, 104.77],
+        [197.19, 119.73],
+        [196.79, 120.47],
+        [196.91, 122.23],
+        [195.52, 123.91],
+        [195.7, 124.71],
+        [195.42, 124.99],
+        [194.83, 124.81],
+        [192.8, 126.55],
+        [190.69, 125.5],
+        [187.6, 124.54],
+        [186.7, 124.64],
+        [182.77, 123.71],
       ],
     },
     {
@@ -372,25 +323,236 @@ export const CARVED_RIVERS = Object.freeze(
       into: 'lowerNiben',
       width: [20, 110],
       pts: [
-        [206.03, 136],
-        [206.16, 135.95],
-        [206.23, 136.13],
-        [205.98, 136.47],
-        [205.92, 136.82],
-        [205.45, 136.75],
-        [204.42, 137.2],
-        [203.9, 137.03],
-        [203.06, 137.1],
-        [200.61, 138.29],
-        [200.1, 138.16],
-        [199.52, 138.23],
-        [198.74, 138.6],
-        [197.39, 138.74],
-        [196.16, 139.35],
-        [194.56, 139.58],
-        [193.4, 140.3],
-        [192.3, 140.75],
-        [191.2, 141.05],
+        [188.2, 168.08],
+        [184.33, 167.01],
+        [183.93, 167.57],
+        [182.86, 167.33],
+        [182.58, 167.76],
+        [180.94, 167.19],
+        [180.39, 167.73],
+        [178.62, 166.93],
+        [176.65, 166.97],
+      ],
+    },
+    // From where High Rock, Hammerfell and Skyrim meet to the end of the Bay's own water, past the Bay's east edge. Its
+    // course is the land's valley beside their border; the last leg runs in along the Bay's channel.
+    {
+      key: 'bjoulsae',
+      name: 'Bjoulsae River',
+      from: null,
+      into: 'water',
+      width: [20, 110],
+      pts: [
+        [134.62, 83.26],
+        [135, 84.04],
+        [134.44, 84.66],
+        [134.28, 86.45],
+        [133.75, 86.99],
+        [133.77, 88.31],
+        [133.02, 89.2],
+        [132.79, 90.1],
+        [132.73, 92.49],
+        [131.72, 93.89],
+        [131.74, 94.89],
+        [130.46, 96.4],
+        [130.2, 97.29],
+        [129.94, 97.43],
+      ],
+    },
+    // Past Cyrodiil: Skyrim's, Morrowind's, the south's and Summerset's rivers, each from its lake or spring down our
+    // relief's valley to its sea or its river.
+    {
+      key: 'whiteRiver',
+      name: 'White River',
+      from: 'ilinalta',
+      into: 'water',
+      width: [30, 160],
+      pts: [
+        [155.8, 91.2],
+        [157.06, 91.06],
+        [157.69, 91.81],
+        [160.94, 91.69],
+        [162.31, 90.69],
+        [163.06, 89.44],
+        [163.94, 89.06],
+        [163.94, 88.19],
+        [163.56, 88.06],
+        [165.56, 85.94],
+        [165.19, 83.56],
+        [165.56, 81.44],
+        [169.19, 81.44],
+        [171.31, 82.06],
+        [176.44, 81.81],
+        [179.19, 78.94],
+        [178.69, 77.19],
+      ],
+    },
+    {
+      key: 'darkwater',
+      name: 'Darkwater River',
+      from: 'geir',
+      into: 'whiteRiver',
+      width: [16, 60],
+      pts: [
+        [174, 92.6],
+        [174.44, 91.19],
+        [174.19, 88.69],
+        [175.19, 87.44],
+        [175.44, 85.31],
+        [177.06, 83.94],
+        [177.19, 82.94],
+        [176.44, 81.81],
+      ],
+    },
+    {
+      key: 'treva',
+      name: 'Treva River',
+      from: 'honrich',
+      into: 'darkwater',
+      width: [12, 40],
+      pts: [
+        [184.4, 94.6],
+        [183.81, 93.56],
+        [181.94, 93.56],
+        [178.44, 90.81],
+        [177.94, 89.94],
+        [178.06, 86.19],
+        [177, 85.5],
+      ],
+    },
+    {
+      key: 'yorgrim',
+      name: 'Yorgrim River',
+      from: 'yorgrim',
+      into: 'whiteRiver',
+      width: [12, 40],
+      pts: [
+        [169, 79.4],
+        [169.44, 80.56],
+        [170.63, 81.69],
+      ],
+    },
+    {
+      key: 'karth',
+      name: 'Karth River',
+      from: null,
+      into: 'water',
+      width: [24, 120],
+      pts: [
+        [143, 76.19],
+        [144.44, 76.06],
+        [145.69, 74.31],
+        [145.56, 72.69],
+        [146.56, 71.56],
+        [149.19, 70.31],
+        [150.31, 69.19],
+        [150.81, 68.19],
+        [150.44, 65.06],
+      ],
+    },
+    {
+      key: 'odai',
+      name: 'Odai River',
+      from: null,
+      into: 'water',
+      width: [10, 45],
+      pts: [
+        [214.31, 95.19],
+        [214.81, 97.56],
+        [213.81, 98.69],
+        [213.31, 100.19],
+        [211.81, 101.69],
+        [211.06, 101.69],
+      ],
+    },
+    {
+      key: 'thir',
+      name: 'Thir River',
+      from: 'amayaDeshaan',
+      into: 'water',
+      width: [24, 140],
+      pts: [
+        [225.2, 132.9],
+        [225.81, 133.81],
+        [226.56, 133.81],
+        [227.19, 134.44],
+        [228.19, 133.81],
+        [229.44, 135.19],
+        [231.06, 135.31],
+        [231.69, 134.56],
+        [234.06, 134.69],
+      ],
+    },
+    {
+      key: 'crescent',
+      name: 'Crescent River',
+      from: null,
+      into: 'strid',
+      width: [14, 60],
+      pts: [
+        [145, 158.5],
+        [143.94, 157.94],
+        [143.06, 156.19],
+        [143.69, 155.19],
+        [145.19, 154.94],
+        [144.06, 152.69],
+        [144.19, 150.81],
+        [142.94, 149.69],
+        [140.38, 149.56],
+      ],
+    },
+    {
+      key: 'caomus',
+      name: 'Caomus River',
+      from: null,
+      into: 'water',
+      width: [14, 70],
+      pts: [
+        [70.5, 181.5],
+        [71.44, 182.06],
+        [72.44, 183.81],
+        [72.44, 184.94],
+        [73.06, 185.56],
+        [74.94, 185.44],
+        [75.69, 184.81],
+      ],
+    },
+    {
+      key: 'onkobra',
+      name: 'Onkobra River',
+      from: null,
+      into: 'water',
+      width: [16, 90],
+      pts: [
+        [194.5, 180.5],
+        [195.56, 181.69],
+        [199.94, 181.19],
+        [201.69, 180.44],
+        [203.81, 180.81],
+        [205.44, 182.19],
+        [205.94, 184.06],
+        [208.06, 186.31],
+        [209.94, 186.56],
+        [215.31, 191.31],
+        [216.81, 191.44],
+      ],
+    },
+    {
+      key: 'xylo',
+      name: 'Xylo River',
+      from: null,
+      into: 'water',
+      width: [24, 150],
+      pts: [
+        [147.5, 174.5],
+        [149.44, 174.56],
+        [151.69, 175.44],
+        [154.56, 178.56],
+        [156.94, 179.19],
+        [161.06, 183.44],
+        [162.56, 183.69],
+        [167.69, 187.94],
+        [168.81, 188.19],
       ],
     },
   ].map((r) =>
@@ -401,13 +563,13 @@ export const CARVED_RIVERS = Object.freeze(
 /** THE TRACE'S OWN WATERS NAMED (picture units: a point inside each) - waterAt's names for the picture's water past the Bay
  *  in Cyrodiil, the nearest within NAME_REACH. */
 export const NAMED_WATERS = Object.freeze([
-  Object.freeze({ name: 'Lake Rumare', at: Object.freeze([170, 95.4]) }),
-  Object.freeze({ name: 'Lake Rumare', at: Object.freeze([168.6, 104.6]) }),
-  Object.freeze({ name: 'Upper Niben', at: Object.freeze([179.4, 110]) }),
-  Object.freeze({ name: 'Niben Bay', at: Object.freeze([187, 120.5]) }),
-  Object.freeze({ name: 'Lower Niben', at: Object.freeze([189.8, 129.5]) }),
-  Object.freeze({ name: 'Topal Bay', at: Object.freeze([192, 155]) }),
-  Object.freeze({ name: 'Abecean Sea', at: Object.freeze([106, 116]) }),
+  Object.freeze({ name: 'Lake Rumare', at: Object.freeze([166.48, 124.82]) }),
+  Object.freeze({ name: 'Lake Rumare', at: Object.freeze([164.28, 128.88]) }),
+  Object.freeze({ name: 'Upper Niben', at: Object.freeze([170.6, 136.99]) }),
+  Object.freeze({ name: 'Niben Bay', at: Object.freeze([172.87, 140.03]) }),
+  Object.freeze({ name: 'Lower Niben', at: Object.freeze([176.99, 158.83]) }),
+  Object.freeze({ name: 'Topal Bay', at: Object.freeze([179.17, 186.03]) }),
+  Object.freeze({ name: 'Abecean Sea', at: Object.freeze([116.02, 152.04]) }),
 ]);
 const NAME_REACH = 9;
 
@@ -520,6 +682,40 @@ export function tamrielWaters() {
   return _law;
 }
 
+/**
+ * A river into the trace's water reaches it. Where its last control point stands on the land, its line runs on along
+ * its last leg to the first wet pixel within `reach` Bay pixels, and half a pixel into it. Pure but for `ctl`, added to.
+ * @param {number[][]} ctl its control points (Bay pixels) @param {(x: number, y: number) => boolean} wet the trace's water
+ * at a pixel @param {number} reach
+ */
+export function runOnToWater(ctl, wet, reach) {
+  const [lx, ly] = ctl[ctl.length - 1],
+    [qx, qy] = ctl[ctl.length - 2],
+    dl = Math.sqrt((lx - qx) * (lx - qx) + (ly - qy) * (ly - qy)) || 1;
+  const ux = (lx - qx) / dl,
+    uy = (ly - qy) / dl;
+  for (let t = 0; t <= reach; t += 0.25) {
+    if (!wet(Math.floor(lx + ux * t), Math.floor(ly + uy * t))) continue;
+    if (t > 0) ctl.push([lx + ux * (t + 0.5), ly + uy * (t + 0.5)]);
+    break;
+  }
+  return ctl;
+}
+
+/**
+ * A tributary meets its river at the river's surface `j`: never under it, and over its last `run` eased down to it. Both
+ * factors never rise downstream, so neither does the product. Pure but for `level`, changed in place.
+ * @param {Float32Array} level its surface @param {Float64Array} len the arc length at each point, `total` the last
+ * @param {number} total @param {number} j @param {number} run
+ */
+export function easeToJoin(level, len, total, j, run) {
+  for (let i = 0; i < level.length; i++) {
+    if (level[i] < j) level[i] = j;
+    level[i] = j + (level[i] - j) * smooth01((total - len[i]) / run);
+  }
+  return level;
+}
+
 function compile(version) {
   const D = WATER_DIALS,
     ppu = tamrielFit().ppu,
@@ -572,20 +768,9 @@ function compile(version) {
     // a tributary ends on its river's line: its last point the river's nearest
     const main = R.into !== 'water' ? riverOf.get(R.into) : null;
     if (main) ctl[ctl.length - 1] = nearestOn(main, ...ctl[ctl.length - 1]).at;
-    // a river into the trace's water reaches it: where its last point stands on the land (the lakes' smooth shores,
-    // world/tamriel/tamrielLand.js SMOOTH-LAND, move a shore a few pixels), its line runs on along its last leg into the water
-    else {
-      const [lx, ly] = ctl[ctl.length - 1],
-        [qx, qy] = ctl[ctl.length - 2],
-        dl = Math.sqrt((lx - qx) * (lx - qx) + (ly - qy) * (ly - qy)) || 1;
-      const ux = (lx - qx) / dl,
-        uy = (ly - qy) / dl;
-      for (let t = 0; t <= D.mouthReach; t += 0.25) {
-        if (continent().getHeightMapValue(Math.floor(lx + ux * t), Math.floor(ly + uy * t)) !== 0) continue;
-        if (t > 0) ctl.push([lx + ux * (t + 0.5), ly + uy * (t + 0.5)]);
-        break;
-      }
-    }
+    // a river into the trace's water reaches it, its line run on into the water where its last point stands on the land
+    // (the lakes' smooth shores, world/tamriel/tamrielLand.js SMOOTH-LAND, move a shore a few pixels)
+    else runOnToWater(ctl, (x, y) => continent().getHeightMapValue(x, y) === 0, D.mouthReach);
     const base = spline(ctl, stepPx);
     // the arc length, then the meanders: a swing either side on a wavelength of a dozen widths, nothing at either end
     const n = base.length,
@@ -641,16 +826,8 @@ function compile(version) {
       last = i;
       if (i < n - 1 && i + every > n - 1) i = n - 1 - every; // the mouth is surveyed too
     }
-    // a tributary meets its river at its river's surface: never under it, and over its last joinRun eased down to it (both
-    // factors never rising downstream, so neither does the product)
-    if (main) {
-      const j = nearestOn(main, pts[2 * n - 2], pts[2 * n - 1]).level,
-        run = D.joinRun / PIXEL_M;
-      for (let i = 0; i < n; i++) {
-        if (level[i] < j) level[i] = j;
-        level[i] = j + (level[i] - j) * smooth01((total - len[i]) / run);
-      }
-    }
+    // a tributary meets its river at its river's surface where they join
+    if (main) easeToJoin(level, len, total, nearestOn(main, pts[2 * n - 2], pts[2 * n - 1]).level, D.joinRun / PIXEL_M);
     const r = { key: R.key, name: R.name, into: R.into, from: R.from, pts, width, level, n };
     rivers.push(r);
     riverOf.set(R.key, r);
@@ -932,7 +1109,8 @@ export function tamrielWatersShaper(px, py, span) {
  * @param {number} [tdDim] @param {?Uint8Array} [paths] RIVER-FORDS: the tiles the road painter wrote (GRASS-PATH1), kept
  */
 export function paintTamrielWaters(tileData, px, py, rect = null, tdDim = HEIGHTMAP_DIMENSION, paths = null) {
-  if (bayEdgeDistance(px, py) <= SEAM_PX + BLEND_PX) return 0;
+  // painted wherever the shaper carves (landforms.js continentPixel), so a river that comes down into the Bay is wet to it
+  if (bayEdgeDistance(px, py) <= SEAM_PX) return 0;
   const law = tamrielWaters();
   if (!law) return 0;
   const k = px * 65536 + py,
@@ -979,13 +1157,14 @@ const pixelIds = (law, x, y) => [
 /**
  * THE WATER A POINT STANDS IN (Bay pixel coordinates): `{ kind: 'river', key, name, level }` in a river's channel,
  * `{ kind: 'lake', key, name, level }` in one of LAKES, `{ kind: 'sea', key: null, name }` on the trace's own water past the
- * Bay (a sea, Lake Rumare, Niben Bay - NAMED_WATERS' name where one is near, else null), or null on dry land and on the
+ * Bay's blend (a sea, Lake Rumare, Niben Bay - NAMED_WATERS' name where one is near, else null), or null on dry land and on the
  * Bay (its own water is WOODS.WLD's and Basic Roads'). `level` the water's surface, metres in the terrain's own frame (the
  * sea at 34 m - terrainSampler.js SCALED_OCEAN_ELEVATION at 1.25 m a unit).
  * @param {number} x @param {number} y
  */
 export function waterAt(x, y) {
-  if (bayEdgeDistance(Math.floor(x), Math.floor(y)) <= SEAM_PX + BLEND_PX) return null;
+  const fromBay = bayEdgeDistance(Math.floor(x), Math.floor(y));
+  if (fromBay <= SEAM_PX) return null;
   const law = tamrielWaters();
   if (!law) return null;
   const [rids, lids] = pixelIds(law, x, y);
@@ -998,6 +1177,8 @@ export function waterAt(x, y) {
     const r = nearestRiver(law, rids, x, y);
     if (r && r.d < r.w / 2) return { kind: 'river', key: r.river.key, name: r.river.name, level: r.level * UNIT_M };
   }
+  // inside the blend the seam bends the trace's coasts, so its sea is named only past it
+  if (fromBay <= SEAM_PX + BLEND_PX) return null;
   if (continent().getHeightMapValue(Math.floor(x), Math.floor(y)) > 0) return null; // the trace's water is the ground's byte 0
   let name = null,
     bd = NAME_REACH * tamrielFit().ppu;

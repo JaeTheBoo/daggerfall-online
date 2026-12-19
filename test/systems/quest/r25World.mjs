@@ -1,6 +1,6 @@
-// AUDIT RELEASE R2-5: THE WORLD PAST THE BAY AS THE BUILD STANDS IT, in Node over the freeware (ARENA2_PATH) - the
+// THE WORLD PAST THE BAY AS THE BUILD STANDS IT, in Node over the player's files (ARENA2_PATH) - the
 // places host (scenes/tamrielPlacesHost.js createTamrielPlaces) on the game's own rows, templates and blocks, the
-// trace from the player's Daggerfall files on the freeware's fit, the world's registry (the Bay's rows and the places
+// lore land over the player's Bay (test/loreWorld.mjs), the world's registry (the Bay's rows and the places
 // past it), and the quest layer (scenes/questWorld.js createQuestWorld) over it with a real QuestMachine - what
 // test/systems/quest/auditrelease_r25.test.js drives a questor through. The world host's own boot (scenes/world.js) is
 // what this follows, step for step, without a renderer.
@@ -10,10 +10,7 @@ import { join } from 'node:path';
 /** Stand the world past the Bay. @param {string} ARENA2 */
 export async function standWorldPastBay(ARENA2) {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
-  const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
-  const { setTamrielFit } = await import('../../../src/world/tamriel/tamrielFrame.js');
+  const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
   const { BlocksFile } = await import('../../../src/formats/blocksFile.js');
@@ -33,9 +30,7 @@ export async function standWorldPastBay(ARENA2) {
   const { createTamrielPlaces } = await import('../../../src/scenes/tamrielPlacesHost.js');
   const { isWaterPixel } = await import('../../../src/ui/overworldModel.js');
 
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the freeware's fit
+  await installLoreWorld();   // the lore land over the player's Bay, as the game boots it
   const woodsFile = new WoodsFile(); woodsFile.load(bytes('WOODS.WLD'));
   const woods = groundWoods(woodsFile);
   const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK')); maps.autoDiscard = false;

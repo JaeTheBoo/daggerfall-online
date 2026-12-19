@@ -30,7 +30,7 @@ import { provinceKeyAt, coastDistanceAt, coastDepthAt, tamrielTrace } from './ta
 import { bayToPicture, inBay, BAY_W, BAY_H, tamrielFrameInBay, tamrielFit } from './tamrielFrame.js';
 import { CLIMATES, regionOfTheatre } from '../../formats/mapsTables.js';
 import { tamrielBiomeAt } from './tamrielBiomes.js';   // TESA-BIOME: each province's zones, each its own climate and air
-import { reliefStands, reliefAt, RELIEF_COAST_REACH, RELIEF_FLOOR } from './tamrielRelief.js';   // TAMRIEL-RELIEF: the owner's heightmap on the trace
+import { reliefStands, reliefAt, reliefCoastReach, RELIEF_FLOOR } from './tamrielRelief.js';   // TAMRIEL-RELIEF: the owner's heightmap on the trace
 import { theatreAt } from '../worldWide/worldGrid.js';   // WW-R: a province's land is its region's
 import { WATER_BYTE } from '../roadsProducer.js';   // AUDIT TESA II R1: the beach line the land stands over - one constant
 import { rumareBasin, rumareMouthPixel } from '../rumareWaters.js';   // RUMARE-WATER: the land let down about the Imperial City at the sea
@@ -69,14 +69,14 @@ export function groundHash(x, y, salt = 0x51ed) {
  *   - AUDIT TESA II G4: the ease is the WATERLINE's - the trace's sea field reads a pixel's centre (a land pixel by the sea
  *     reads 1, the waterline between them 0.5), so the ease it read was half at the water and whole half a unit in, and a
  *     shore under high ground stood a third of its height over the water (68 bytes by a lake in Craglorn's heights). Now
- *     SHORE_BYTE at the waterline, the relief's own RELIEF_COAST_REACH inland;
+ *     SHORE_BYTE at the waterline, the relief's own coast reach inland (tamrielRelief.js reliefCoastReach);
  *   - AUDIT TESA II G12: the land the relief stands never under RELIEF_FLOOR inland (eased up from the shore as the
  *     height is) - the heightmap's dark land, where the trace has land and the picture sea (the Inner Sea), stood at the
  *     shore's own bytes and the kernel's samples dipped under the ocean's floor in sea-level ponds. */
 export function authoredHeightByte(px, py, noise = 0) {
   if (!provinceKeyAt(px, py) || straitAt(px, py)) return 0;
   if (reliefStands()) {
-    const ease = Math.min(1, Math.max(0, /** @type {number} */ (coastDepthAt(px, py))) / RELIEF_COAST_REACH);   // SMOOTH-LAND: off the smooth waterline (the law's own distance)
+    const ease = Math.min(1, Math.max(0, /** @type {number} */ (coastDepthAt(px, py))) / reliefCoastReach());   // SMOOTH-LAND: off the smooth waterline (the law's own distance)
     const h = SHORE_BYTE + Math.max(0, reliefAt(px, py) - SHORE_BYTE) * ease + noise;
     return Math.max(Math.round(SHORE_BYTE + (RELIEF_FLOOR - SHORE_BYTE) * ease), Math.min(255, Math.round(h)));   // never under the shore, nor inland under the floor
   }
@@ -97,10 +97,14 @@ export const STRAIT_PX = 1.5;
 /** Is the picture point (px, py) a traced strait's - within STRAIT_PX Bay pixels of a corner of the trace's pixels that
  *  joins two of its sea pixels on the diagonal (the other two land)? */
 export function straitAt(px, py) {
-  if (!tamrielTrace()) return false;
-  const reach = STRAIT_PX / (tamrielFit()?.ppu ?? Infinity), cx = Math.round(px), cy = Math.round(py);
+  const trace = tamrielTrace();
+  if (!trace) return false;
+  // the corners are the law's own cells': a picture pixel's, or a lore trace's finer cell's
+  const cell = 1 / (trace.cellsPerUnit ?? 1);
+  const reach = STRAIT_PX / (tamrielFit()?.ppu ?? Infinity), cx = Math.round(px / cell) * cell, cy = Math.round(py / cell) * cell;
   if (Math.abs(px - cx) > reach || Math.abs(py - cy) > reach) return false;
-  const sea = (x, y) => !provinceKeyAt(x, y), nw = sea(cx - 0.5, cy - 0.5), ne = sea(cx + 0.5, cy - 0.5), sw = sea(cx - 0.5, cy + 0.5), se = sea(cx + 0.5, cy + 0.5);
+  const half = cell / 2;
+  const sea = (x, y) => !provinceKeyAt(x, y), nw = sea(cx - half, cy - half), ne = sea(cx + half, cy - half), sw = sea(cx - half, cy + half), se = sea(cx + half, cy + half);
   return (nw && se && !ne && !sw) || (ne && sw && !nw && !se);
 }
 

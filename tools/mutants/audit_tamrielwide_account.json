@@ -163,15 +163,15 @@
     "note": "A province's flat map draws nothing."
   },
   {
-    "name": "AUDIT-TW-C7-the-coarse-reach-ungrown",
+    "name": "AUDIT-TW-C7-the-coarse-box-unwalked",
     "file": "src/scenes/staffFlatMapHost.js",
-    "old": "      grow = coarse ? MARGIN + COARSE : MARGIN; // AUDIT TAMRIEL-WIDE II A3: past the Bay, a sample's step past its last land, then the margin",
-    "new": "      grow = MARGIN; // AUDIT TAMRIEL-WIDE II A3: past the Bay, a sample's step past its last land, then the margin",
+    "old": "    if (coarse && land.x0 <= land.x1) walkBoxOut(isOwn, land, frame);",
+    "new": "    if (!coarse && land.x0 <= land.x1) walkBoxOut(isOwn, land, frame);",
     "tests": [
       "test/world/worldWide/audit_tamrielwide_account.test.js",
       "test/scenes/staffFlatMap.test.js"
     ],
-    "note": "A province's box can cut its land at the edge."
+    "note": "A province's box can cut its land at the edge: a coarse sample's miss never walked."
   },
   {
     "name": "AUDIT-TW-II-A1-nine-digits-read",
@@ -184,14 +184,24 @@
     "note": "A vein key of ten digits refused: every abyss past the Bay answers bad-node."
   },
   {
-    "name": "AUDIT-TW-II-A3-the-step-ungrown",
+    "name": "AUDIT-TW-II-A3-a-spit-lost",
     "file": "src/scenes/staffFlatMapHost.js",
-    "old": "      grow = coarse ? MARGIN + COARSE : MARGIN; // AUDIT TAMRIEL-WIDE II A3: past the Bay, a sample's step past its last land, then the margin",
-    "new": "      grow = coarse ? MARGIN + COARSE - 1 : MARGIN; // AUDIT TAMRIEL-WIDE II A3: past the Bay, a sample's step past its last land, then the margin",
+    "old": "      for (let at = box[edge] + dir, empty = 0; empty < COARSE && at * dir <= frame[edge] * dir; at += dir) {",
+    "new": "      for (let at = box[edge] + dir, empty = 0; empty < 1 && at * dir <= frame[edge] * dir; at += dir) {",
     "tests": [
       "test/world/worldWide/audit_tamrielwide_account.test.js"
     ],
-    "note": "The flat map's box a pixel short of its margin at a coarse sample's edge (Sumurset Isle, Cyrodiil)."
+    "note": "The walk stops at its first line without land: a spit or islet past a gap (Valenwood's southern cape) left out."
+  },
+  {
+    "name": "AUDIT-TW-II-A3-the-walk-round-once",
+    "file": "src/scenes/staffFlatMapHost.js",
+    "old": "  for (let moved = true; moved;) {",
+    "new": "  for (let moved = true; moved; moved = false) {",
+    "tests": [
+      "test/world/worldWide/audit_tamrielwide_account.test.js"
+    ],
+    "note": "The walk goes round its four sides once: a spit slanting off past where one side stopped is cut."
   },
   {
     "name": "AUDIT-TW-II-A4-the-box-kept-across-fits",

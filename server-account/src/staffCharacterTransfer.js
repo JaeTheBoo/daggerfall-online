@@ -176,6 +176,7 @@ export const TRANSFER_STAYS = Object.freeze({
   saves: OFFLINE,
   fall_snaps: CHARACTER_KEYED,
   item_dupes: CHARACTER_KEYED,
+  land_refunds: 'the account of a home the service gave back, read by the home alone',
   npc_chapter_history: CHARACTER_KEYED,
   sea_log: CHARACTER_KEYED,
   realm_characters: OWN_STEP,

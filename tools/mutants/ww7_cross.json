@@ -582,18 +582,20 @@
   {
     "name": "WW7-10-lanes-a-lake-sails",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "    .filter((p) => p.road && seaward[p.road.y * BAY_W + p.road.x]);",
+    "old": "    .filter((p) => p.road && seaward[bayPixel(p.road)]);",
     "new": "    .filter((p) => p.road);",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
-    "note": "a lake's harbour sails out to sea"
+    "note": "a lake's harbour sails out to sea",
+    "equivalent": true,
+    "why": "bayCostTo floods the Bay's seaward water alone, so a port whose roadstead is off it costs Infinity and is dropped all the same: the lake by the edge still sails nowhere. The filter is kept because it states the law where the Bay's ports are listed, and it spares the flood a goal it can never settle."
   },
   {
     "name": "WW7-10-lanes-the-reach",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "      .filter((x) => x.d <= maxPx)",
-    "new": "      .filter((x) => x.d <= maxPx + 1)",
+    "old": "    const within = ours.filter((q) => Math.hypot(q.road.x - road.x, q.road.y - road.y) <= maxPx);",
+    "new": "    const within = ours.filter((q) => Math.hypot(q.road.x - road.x, q.road.y - road.y) <= maxPx + 1);",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -612,8 +614,8 @@
   {
     "name": "WW7-10-lanes-the-order",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "      .filter((x) => x.d <= maxPx)\n      .sort((x, y) => x.d - y.d || x.q.id - y.q.id)",
-    "new": "      .filter((x) => x.d <= maxPx)\n      .sort((x, y) => x.q.id - y.q.id)",
+    "old": "      .filter((x) => x.d < Infinity)\n      .sort((x, y) => x.d - y.d || x.q.id - y.q.id)",
+    "new": "      .filter((x) => x.d < Infinity)\n      .sort((x, y) => x.q.id - y.q.id)",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -632,8 +634,8 @@
   {
     "name": "WW7-10-way-no-mouth",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "    mouth = at.get(k) ?? null;",
-    "new": "    mouth = null;",
+    "old": "      mouth = at.get(k)?.m ?? null; // a whole way popped: none left is cheaper",
+    "new": "      mouth = null;",
     "tests": [
       "test/world/worldWide/ww7_cross.test.js"
     ],
@@ -781,5 +783,115 @@
       "test/world/worldWide/ww3_sea.test.js"
     ],
     "note": "the town economy counts the Bay's lanes alone"
+  },
+  {
+    "name": "WW7-10-SEA-by-the-straight-line",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "      .map((q) => ({ q, d: cost[bayPixel(q.road)] }))",
+    "new": "      .map((q) => ({ q, d: cost[bayPixel(q.road)] < Infinity ? Math.hypot(q.road.x - road.x, q.road.y - road.y) : Infinity }))",
+    "tests": [
+      "test/world/worldWide/ww7_cross.test.js"
+    ],
+    "note": "the Bay ports ranked by the straight line"
+  },
+  {
+    "name": "WW7-10-SEA-the-unreached-kept",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "      .filter((x) => x.d < Infinity)\n",
+    "new": "",
+    "tests": [
+      "test/world/worldWide/ww7_cross.test.js"
+    ],
+    "note": "a Bay port no reaching mouth joins kept"
+  },
+  {
+    "name": "WW7-10-SEA-the-bays-leg-unbounded",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "        if (bayLeg[k] + step > CROSS_BAY_PATH_PX || c + step >= cost[nk]) continue;",
+    "new": "        if (c + step >= cost[nk]) continue;",
+    "tests": [
+      "test/world/worldWide/ww7_cross.test.js"
+    ],
+    "note": "the Bay's leg past CROSS_BAY_PATH_PX"
+  },
+  {
+    "name": "WW7-10-SEA-the-flood-stopped-at-the-first",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    if (settled >= n && last === Infinity) last = c;",
+    "new": "    if (settled >= 1 && last === Infinity) last = c;",
+    "tests": [
+      "test/world/worldWide/ww7_cross.test.js"
+    ],
+    "note": "the flood stopped at the first Bay port"
+  },
+  {
+    "name": "WW7-10-SEA-the-reach-uncapped",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    cap = beyondPathPx({ a: {}, b: far }) / fit.ppu;",
+    "new": "    cap = Infinity;",
+    "tests": [
+      "test/world/worldWide/ww7_cross.test.js"
+    ],
+    "note": "a mouth past the cap reaches"
+  },
+  {
+    "name": "WW7-10-SEA-the-far-ports-own-cap-unread",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    cap = beyondPathPx({ a: {}, b: far }) / fit.ppu;",
+    "new": "    cap = BEYOND_LANE_PATH_PX / fit.ppu;",
+    "tests": [
+      "test/world/worldWide/ww7_cross.test.js"
+    ],
+    "note": "a canal harbour held to the common cap"
+  },
+  {
+    "name": "WW7-10-SEA-the-run-uncounted",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    if (d <= cap) out.set(m, m.run.length + d * fit.ppu);",
+    "new": "    if (d <= cap) out.set(m, d * fit.ppu);",
+    "tests": [
+      "test/world/worldWide/ww7_cross.test.js"
+    ],
+    "note": "the mouth's run left out of its cost"
+  },
+  {
+    "name": "WW7-10-SEA-the-cells-unscaled",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    if (d <= cap) out.set(m, m.run.length + d * fit.ppu);",
+    "new": "    if (d <= cap) out.set(m, m.run.length + d);",
+    "tests": [
+      "test/world/worldWide/ww7_cross.test.js"
+    ],
+    "note": "the cells counted as map pixels"
+  },
+  {
+    "name": "WW7-10-SEA-unmoored",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "  for (let y = Math.floor(fy) - MOOR_REACH; y <= Math.floor(fy) + MOOR_REACH; y++)",
+    "new": "  for (let y = Math.floor(fy); y <= Math.floor(fy); y++)",
+    "tests": [
+      "test/world/worldWide/ww7_cross.test.js"
+    ],
+    "note": "the far roadstead moored off its own cell alone"
+  },
+  {
+    "name": "WW7-10-SEA-any-mouth-the-goal",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "  for (const [m, cost] of mouthsReaching(lane.b, mouths)) {",
+    "new": "  for (const [m, cost] of mouths.map((m) => [m, 0])) {",
+    "tests": [
+      "test/world/worldWide/ww7_cross.test.js"
+    ],
+    "note": "a mouth whose sea never reaches the far port the goal"
+  },
+  {
+    "name": "WW7-10-SEA-the-first-mouth-the-goal",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    if (out) heap.push([g[k] + out.cost, x, y, 1]);",
+    "new": "    if (out) heap.push([g[k], x, y, 1]);",
+    "tests": [
+      "test/world/worldWide/ww7_cross.test.js"
+    ],
+    "note": "the first reaching mouth the goal, whatever lies past it"
   }
 ]

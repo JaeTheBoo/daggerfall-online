@@ -344,8 +344,8 @@
   {
     "name": "QS-A-the-step-of-another-copy",
     "file": "src/systems/quest/machine.js",
-    "old": "    if (this.sharedCandidateNamed(quest.questName) === quest) this.sharedQuestNames.delete(quest.questName);",
-    "new": "    this.sharedQuestNames.delete(quest.questName);",
+    "old": "speaks to\n    if (this.sharedCandidateNamed(quest.questName) === quest) this.sharedQuestNames.delete(quest.questName);",
+    "new": "speaks to\n    this.sharedQuestNames.delete(quest.questName);",
     "tests": [
       "test/systems/quest/questshelf.test.js"
     ]

@@ -1,286 +1,29 @@
 // @ts-check
-// ═══════════════════════════════════════════════════════════════════
-// TAMRIEL1 (2026-10-08, bible/03-World/Tamriel.md) - THE GEOGRAPHY: the whole of Tamriel, authored, on the picture
-// grid of world/tamriel/tamrielFrame.js (320 x 200, Daggerfall's own Tamriel picture's grid; 15.36 km a unit).
-//
-// THIS IS OURS, AND IT IS DAGGERFALL'S TAMRIEL. The outlines below are drawn by hand from the lore map of
-// Daggerfall's day - the continent CreateCharRaceSelect shows (nine provinces, SUMURSET spelled the game's way, the
-// Imperial Province for the heart of it) - and not traced off TMAP00I0, which is game data and never ships (the
-// Port-Doctrine's RENDER rule; ui/intro/introMap.js is the precedent: authored geography, no raster of the game's). Where
-// the lore maps of later games moved a coast, the 1996 shape is kept, because it is the one the Bay's own data joins.
-//
-// ONE VERTEX, MANY RINGS. Every province is a ring (or rings - an island is a ring of its own) of NAMED vertices, and
-// a border is the run of vertices two rings share, spelled in each. That is what makes the topology checkable: an edge
-// in ONE ring is coast, an edge in TWO is a border between the two provinces, an edge in three is a mistake, and
-// test/ui/tamriel.test.js holds the table to it (`classifyEdges`). The coast is drawn from the rings; the borders from
-// BORDERS, the same vertices, so the two cannot disagree.
-//
-// THE BAY IS A HOLE. The Iliac Bay's own ground (the rectangle bayPictureRect names, about x 46..99, y 52..79 here) is
-// WOODS.WLD's, and nothing authored is drawn inside it (ui/tamrielInk.js clips the chains to its edge and joins them
-// to the Bay's own coast). The vertices inside the rectangle below (c70..c77, the inlet's rough shape) exist so the
-// rings CLOSE and a point-in-province answer is right for the raster; they are never inked.
-//
-// Coordinates: x east, y south, picture units. Fractions are fine.
-// ═══════════════════════════════════════════════════════════════════
+// The whole of Tamriel on the lore land's grid (tamrielFrame.js: map squares, 12.66 km each): the provinces' rings,
+// the mountains, the rivers, the seas and the cities. The rings are baked from the lore land (loreRingsData.js, by
+// tools/loreTamriel/bakeLoreRings.mjs), built with the help of Transbot9's All Tamriel Heightmap; they stand in for
+// the trace before it loads and draw the intro's continent. A border is the run of NAMED vertices two rings share, so
+// an edge in one ring is coast, in two a border, in three a mistake (`classifyEdges`). The Bay's rectangle is
+// WOODS.WLD's: the rings run through it so they close, and the ink clips at its edge. x east, y south.
 
+import { LORE_RINGS } from './loreRingsData.js';
 import { segmentDistance } from '../segment.js'; // a point's distance to a segment - ONE home, a module that imports nothing (the terrain worker reads this one)
 
 /** @typedef {{ x: number, y: number }} Pt */
 
-/** The vertex table. `c` is the mainland's outer coast, in order; `j` the inland junctions where three provinces
- *  meet; `b` the vertices along a border between two; `v`, `s`, `a` the islands. */
-export const V = Object.freeze({
-  // ── the outer coast, clockwise on the screen (y down): from the Bay's north crossing, north up High Rock's west
-  //    coast, east along the Sea of Ghosts, down the Padomaic coast, west along the southern seas, north up
-  //    Hammerfell's west coast to the Bay's south crossing, then the inlet itself (inside the Bay's rectangle)
-  c01: [60, 52], // High Rock's coast enters the Bay's rectangle through its north edge
-  c02: [56, 47],
-  c03: [50, 42],
-  c04: [46, 36],
-  c05: [49, 31],
-  c06: [56, 28],
-  c07: [66, 26],
-  c08: [76, 28],
-  c09: [84, 25],
-  c10: [94, 27],
-  c11: [104, 24],
-  c12: [114, 26],
-  c13: [118, 24], // High Rock / Skyrim, at the sea
-  c14: [128, 21],
-  c15: [138, 23],
-  c16: [150, 19],
-  c17: [162, 22],
-  c18: [174, 18],
-  c19: [186, 22],
-  c20: [198, 20],
-  c21: [206, 24], // Skyrim / Morrowind, at the sea
-  c22: [222, 24],
-  c23: [226, 34],
-  c24: [232, 46],
-  c25: [240, 56], // the Inner Sea's west shore
-  c26: [254, 60],
-  c27: [268, 56], // its south shore
-  c28: [278, 44],
-  c29: [284, 30],
-  c30: [290, 22], // its east shore, up to the north-east cape
-  c31: [298, 30],
-  c32: [302, 46],
-  c33: [299, 62],
-  c34: [296, 78],
-  c35: [292, 92], // the Padomaic coast
-  c36: [288, 106], // Morrowind / Black Marsh, at the sea
-  c37: [284, 120],
-  c38: [278, 134],
-  c39: [268, 148],
-  c40: [258, 162],
-  c41: [246, 174],
-  c42: [234, 180], // the southern tip
-  c43: [222, 176],
-  c44: [214, 166],
-  c45: [212, 160],
-  c46: [206, 148], // Topal Bay's east shore
-  c47: [203, 140], // Cyrodiil / Black Marsh, at the bay's head
-  c48: [196, 142], // Cyrodiil / Elsweyr, at the bay's head
-  c49: [190, 152],
-  c50: [184, 164],
-  c51: [176, 172],
-  c52: [164, 178],
-  c53: [150, 178],
-  c54: [142, 172], // Elsweyr / Valenwood, at the sea
-  c55: [134, 176],
-  c56: [122, 180],
-  c57: [108, 178],
-  c58: [96, 172],
-  c59: [84, 162],
-  c60: [80, 148],
-  c61: [84, 134],
-  c62: [92, 120], // Valenwood / Hammerfell, at the Strid's mouth
-  c63: [80, 118],
-  c64: [66, 116],
-  c65: [54, 112],
-  c66: [46, 104], // Hammerfell's south coast, to the cape
-  c67: [42, 92],
-  c68: [43, 82],
-  c69: [46, 74], // Hammerfell's coast enters the Bay's rectangle through its west edge
-  c70: [54, 73],
-  c71: [66, 71],
-  c72: [78, 68],
-  c73: [90, 66], // the inlet's south shore (never inked)
-  c74: [94, 62], // the head of the Bay - High Rock / Hammerfell, at the water
-  c75: [86, 59],
-  c76: [74, 58],
-  c77: [62, 56], // the inlet's north shore (never inked)
-  // ── the junctions
-  j_hr_hf_sk: [116, 60],
-  j_hf_sk_cy: [128, 78],
-  j_sk_cy_mw: [204, 64],
-  j_cy_mw_bm: [236, 104],
-  j_cy_el_vw: [150, 128],
-  j_cy_vw_hf: [122, 112],
-  // ── the borders' own vertices
-  b_hrhf1: [100, 62],
-  b_hrhf2: [108, 61],
-  b_hrsk1: [118, 34],
-  b_hrsk2: [116, 46],
-  b_hfsk1: [122, 68],
-  b_skcy1: [142, 76],
-  b_skcy2: [160, 72],
-  b_skcy3: [178, 68],
-  b_skcy4: [192, 66],
-  b_skmw1: [208, 36],
-  b_skmw2: [206, 50],
-  b_cymw1: [212, 76],
-  b_cymw2: [222, 88],
-  b_mwbm1: [252, 104],
-  b_mwbm2: [270, 106],
-  b_cybm1: [226, 116],
-  b_cybm2: [214, 128],
-  b_cyel1: [186, 134],
-  b_cyel2: [172, 130],
-  b_cyel3: [160, 128],
-  b_elvw1: [146, 144],
-  b_elvw2: [144, 158],
-  b_cyvw1: [138, 122],
-  b_cyhf1: [130, 90],
-  b_cyhf2: [126, 102],
-  b_hfvw1: [108, 116],
-  // ── Vvardenfell, in Morrowind's Inner Sea
-  v1: [236, 36],
-  v2: [246, 28],
-  v3: [262, 30],
-  v4: [272, 40],
-  v5: [266, 50],
-  v6: [252, 54],
-  v7: [240, 48],
-  // ── Sumurset Isle, and Auridon beside it
-  s1: [36, 128],
-  s2: [48, 124],
-  s3: [60, 132],
-  s4: [62, 148],
-  s5: [56, 164],
-  s6: [44, 172],
-  s7: [34, 160],
-  s8: [30, 142],
-  a1: [64, 120],
-  a2: [72, 116],
-  a3: [74, 128],
-  a4: [66, 132],
-});
+/** The vertex table: the corners the rings run through. `c` the mainland's coast in order, an island's its own
+ *  name's, `j` where three pieces meet inland, `b` a border's bends. */
+export const V = LORE_RINGS.vertices;
 
 /** The mainland's outer coast, closed (the first vertex is not repeated). */
-export const COAST = Object.freeze([
-  'c01',
-  'c02',
-  'c03',
-  'c04',
-  'c05',
-  'c06',
-  'c07',
-  'c08',
-  'c09',
-  'c10',
-  'c11',
-  'c12',
-  'c13',
-  'c14',
-  'c15',
-  'c16',
-  'c17',
-  'c18',
-  'c19',
-  'c20',
-  'c21',
-  'c22',
-  'c23',
-  'c24',
-  'c25',
-  'c26',
-  'c27',
-  'c28',
-  'c29',
-  'c30',
-  'c31',
-  'c32',
-  'c33',
-  'c34',
-  'c35',
-  'c36',
-  'c37',
-  'c38',
-  'c39',
-  'c40',
-  'c41',
-  'c42',
-  'c43',
-  'c44',
-  'c45',
-  'c46',
-  'c47',
-  'c48',
-  'c49',
-  'c50',
-  'c51',
-  'c52',
-  'c53',
-  'c54',
-  'c55',
-  'c56',
-  'c57',
-  'c58',
-  'c59',
-  'c60',
-  'c61',
-  'c62',
-  'c63',
-  'c64',
-  'c65',
-  'c66',
-  'c67',
-  'c68',
-  'c69',
-  'c70',
-  'c71',
-  'c72',
-  'c73',
-  'c74',
-  'c75',
-  'c76',
-  'c77',
-]);
+export const COAST = LORE_RINGS.coast;
 
-/** The island coasts, each closed. */
-export const ISLANDS = Object.freeze({
-  vvardenfell: Object.freeze(['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7']),
-  sumurset: Object.freeze(['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8']),
-  auridon: Object.freeze(['a1', 'a2', 'a3', 'a4']),
-});
+/** The island coasts, each closed: the lore's by name, the rest numbered by size. */
+export const ISLANDS = LORE_RINGS.islands;
 
 /** The borders, each a run of vertices from one end to the other; `between` names the two provinces. A border's
- *  ends are a junction or a coast vertex. */
-export const BORDERS = Object.freeze({
-  hr_hf: Object.freeze({ between: ['HighRock', 'Hammerfell'], run: ['c74', 'b_hrhf1', 'b_hrhf2', 'j_hr_hf_sk'] }),
-  hr_sk: Object.freeze({ between: ['HighRock', 'Skyrim'], run: ['c13', 'b_hrsk1', 'b_hrsk2', 'j_hr_hf_sk'] }),
-  hf_sk: Object.freeze({ between: ['Hammerfell', 'Skyrim'], run: ['j_hr_hf_sk', 'b_hfsk1', 'j_hf_sk_cy'] }),
-  sk_cy: Object.freeze({
-    between: ['Skyrim', 'Imperial'],
-    run: ['j_hf_sk_cy', 'b_skcy1', 'b_skcy2', 'b_skcy3', 'b_skcy4', 'j_sk_cy_mw'],
-  }),
-  sk_mw: Object.freeze({ between: ['Skyrim', 'Morrowind'], run: ['c21', 'b_skmw1', 'b_skmw2', 'j_sk_cy_mw'] }),
-  cy_mw: Object.freeze({ between: ['Imperial', 'Morrowind'], run: ['j_sk_cy_mw', 'b_cymw1', 'b_cymw2', 'j_cy_mw_bm'] }),
-  mw_bm: Object.freeze({ between: ['Morrowind', 'BlackMarsh'], run: ['j_cy_mw_bm', 'b_mwbm1', 'b_mwbm2', 'c36'] }),
-  cy_bm: Object.freeze({ between: ['Imperial', 'BlackMarsh'], run: ['j_cy_mw_bm', 'b_cybm1', 'b_cybm2', 'c47'] }),
-  cy_el: Object.freeze({
-    between: ['Imperial', 'Elsweyr'],
-    run: ['c48', 'b_cyel1', 'b_cyel2', 'b_cyel3', 'j_cy_el_vw'],
-  }),
-  el_vw: Object.freeze({ between: ['Elsweyr', 'Valenwood'], run: ['j_cy_el_vw', 'b_elvw1', 'b_elvw2', 'c54'] }),
-  cy_vw: Object.freeze({ between: ['Imperial', 'Valenwood'], run: ['j_cy_el_vw', 'b_cyvw1', 'j_cy_vw_hf'] }),
-  cy_hf: Object.freeze({
-    between: ['Imperial', 'Hammerfell'],
-    run: ['j_hf_sk_cy', 'b_cyhf1', 'b_cyhf2', 'j_cy_vw_hf'],
-  }),
-  hf_vw: Object.freeze({ between: ['Hammerfell', 'Valenwood'], run: ['j_cy_vw_hf', 'b_hfvw1', 'c62'] }),
-});
+ *  ends are where three pieces meet, the sea among them on a coast. */
+export const BORDERS = LORE_RINGS.borders;
 
 /** The run of the outer coast from one vertex to another, inclusive, in the coast's own order (wrapping). */
 export function coastRun(from, to) {
@@ -294,15 +37,6 @@ export function coastRun(from, to) {
   }
   return out;
 }
-const rev = (names) => names.slice().reverse();
-/** Join runs that share their end vertices, dropping the repeat at each join and a closing repeat at the end. */
-function ring(...runs) {
-  const out = [];
-  for (const r of runs) for (const n of r) if (out[out.length - 1] !== n) out.push(n);
-  if (out.length > 1 && out[0] === out[out.length - 1]) out.pop();
-  return Object.freeze(out);
-}
-const B = (k) => BORDERS[k].run;
 
 /**
  * THE NINE PROVINCES. `key` is TAMRIEL2's race word where there is one and `Imperial` for the ninth
@@ -316,92 +50,87 @@ export const PROVINCES = Object.freeze([
     name: 'High Rock',
     race: 'Breton',
     climate: 231,
-    label: [82, 38],
-    rings: Object.freeze([ring(coastRun('c01', 'c13'), B('hr_sk'), rev(B('hr_hf')), coastRun('c74', 'c77'))]),
+    label: [105.08, 73.76],
+    rings: LORE_RINGS.rings.HighRock,
   }),
   Object.freeze({
     key: 'Hammerfell',
     name: 'Hammerfell',
     race: 'Redguard',
     climate: 224,
-    label: [84, 96],
-    rings: Object.freeze([ring(coastRun('c62', 'c74'), B('hr_hf').slice(1), B('hf_sk'), B('cy_hf'), B('hf_vw'))]),
+    label: [126.69, 118.17],
+    rings: LORE_RINGS.rings.Hammerfell,
   }),
   Object.freeze({
     key: 'Skyrim',
     name: 'Skyrim',
     race: 'Nord',
     climate: 226,
-    label: [166, 48],
-    rings: Object.freeze([ring(coastRun('c13', 'c21'), B('sk_mw'), rev(B('sk_cy')), rev(B('hf_sk')), rev(B('hr_sk')))]),
+    label: [164.68, 78.72],
+    rings: LORE_RINGS.rings.Skyrim,
   }),
   Object.freeze({
     key: 'Morrowind',
     name: 'Morrowind',
     race: 'DarkElf',
     climate: 230,
-    label: [262, 82],
-    rings: Object.freeze([
-      ring(coastRun('c21', 'c36'), rev(B('mw_bm')), rev(B('cy_mw')), rev(B('sk_mw'))),
-      ISLANDS.vvardenfell,
-    ]),
+    label: [219.56, 118.34],
+    rings: LORE_RINGS.rings.Morrowind,
   }),
   Object.freeze({
     key: 'Imperial',
     name: 'Imperial Province',
     race: null,
     climate: 231,
-    label: [172, 124],
-    rings: Object.freeze([
-      ring(B('sk_cy'), B('cy_mw'), B('cy_bm'), coastRun('c47', 'c48'), B('cy_el'), B('cy_vw'), rev(B('cy_hf'))),
-    ]),
+    label: [155.51, 125.18],
+    rings: LORE_RINGS.rings.Imperial,
   }),
   Object.freeze({
     key: 'BlackMarsh',
     name: 'Black Marsh',
     race: 'Argonian',
     climate: 228,
-    label: [250, 140],
-    rings: Object.freeze([ring(coastRun('c36', 'c47'), rev(B('cy_bm')), B('mw_bm'))]),
+    label: [215.56, 165.54],
+    rings: LORE_RINGS.rings.BlackMarsh,
   }),
   Object.freeze({
     key: 'Elsweyr',
     name: 'Elsweyr',
     race: 'Khajiit',
     climate: 225,
-    label: [170, 156],
-    rings: Object.freeze([ring(coastRun('c48', 'c54'), rev(B('el_vw')), rev(B('cy_el')))]),
+    label: [169.66, 166.71],
+    rings: LORE_RINGS.rings.Elsweyr,
   }),
   Object.freeze({
     key: 'Valenwood',
     name: 'Valenwood',
     race: 'WoodElf',
     climate: 227,
-    label: [112, 160],
-    rings: Object.freeze([ring(coastRun('c54', 'c62'), rev(B('hf_vw')), rev(B('cy_vw')), B('el_vw'))]),
+    label: [132.22, 164.94],
+    rings: LORE_RINGS.rings.Valenwood,
   }),
   Object.freeze({
     key: 'Sumurset',
     name: 'Sumurset Isle',
     race: 'HighElf',
     climate: 229,
-    label: [44, 146],
-    rings: Object.freeze([ISLANDS.sumurset, ISLANDS.auridon]),
+    label: [75.94, 179.48],
+    rings: LORE_RINGS.rings.Sumurset,
   }),
 ]);
 
-/** The mountains: a spine (picture units) and a half-width `w`; `gain` how high the raster lifts the ridge
+/** The mountains: a spine (map squares) and a half-width `w`; `gain` how high the raster lifts the ridge
  *  (1 = the snowline). The Wrothgarians and the Dragontails begin inside the Bay's rectangle, where WOODS.WLD
  *  already stands them; only their reach past its edge is drawn. */
 export const MOUNTAIN_RANGES = Object.freeze([
   Object.freeze({
     name: 'Wrothgarian Mountains',
     w: 4,
-    gain: 1.0,
+    gain: 1,
     pts: [
-      [96, 58],
-      [108, 54],
-      [116, 50],
+      [92.67, 75.23],
+      [105.74, 75.68],
+      [115.02, 79.04],
     ],
   }),
   Object.freeze({
@@ -409,9 +138,9 @@ export const MOUNTAIN_RANGES = Object.freeze([
     w: 4,
     gain: 0.95,
     pts: [
-      [90, 74],
-      [104, 80],
-      [116, 90],
+      [124, 100],
+      [134.94, 109.27],
+      [136.39, 116.11],
     ],
   }),
   Object.freeze({
@@ -419,9 +148,9 @@ export const MOUNTAIN_RANGES = Object.freeze([
     w: 3,
     gain: 0.9,
     pts: [
-      [114, 30],
-      [116, 44],
-      [118, 58],
+      [133.05, 62.99],
+      [131.66, 69.46],
+      [129.1, 76.61],
     ],
   }),
   Object.freeze({
@@ -429,29 +158,31 @@ export const MOUNTAIN_RANGES = Object.freeze([
     w: 3,
     gain: 0.7,
     pts: [
-      [124, 34],
-      [134, 46],
+      [137.65, 72.51],
+      [141.74, 79.96],
+      [143.6, 82],
     ],
   }),
   Object.freeze({
     name: 'Throat of the World',
     w: 4,
-    gain: 1.0,
+    gain: 1,
     pts: [
-      [150, 36],
-      [164, 42],
-      [176, 40],
+      [164.95, 89.95],
+      [168.54, 92.77],
     ],
   }),
   Object.freeze({
     name: 'Jerall Mountains',
     w: 3.5,
-    gain: 1.0,
+    gain: 1,
     pts: [
-      [134, 78],
-      [160, 74],
-      [184, 70],
-      [200, 66],
+      [150.8, 97.6],
+      [159.27, 102.94],
+      [168.68, 100.96],
+      [176.33, 106.5],
+      [184.62, 100.49],
+      [191.47, 97.12],
     ],
   }),
   Object.freeze({
@@ -459,9 +190,10 @@ export const MOUNTAIN_RANGES = Object.freeze([
     w: 3,
     gain: 0.9,
     pts: [
-      [208, 28],
-      [210, 44],
-      [206, 58],
+      [184.65, 69.31],
+      [189.32, 77.91],
+      [192.05, 88.64],
+      [192.57, 98.86],
     ],
   }),
   Object.freeze({
@@ -469,9 +201,10 @@ export const MOUNTAIN_RANGES = Object.freeze([
     w: 3,
     gain: 0.9,
     pts: [
-      [206, 68],
-      [216, 82],
-      [226, 96],
+      [194.4, 103.45],
+      [196.39, 117.6],
+      [196.25, 129.5],
+      [198.81, 141.33],
     ],
   }),
   Object.freeze({
@@ -479,17 +212,18 @@ export const MOUNTAIN_RANGES = Object.freeze([
     w: 3,
     gain: 0.6,
     pts: [
-      [132, 92],
-      [140, 104],
+      [142.21, 108.22],
+      [151.84, 113.46],
+      [148.64, 122.21],
     ],
   }),
   Object.freeze({
     name: 'Red Mountain',
     w: 4,
-    gain: 1.0,
+    gain: 1,
     pts: [
-      [250, 38],
-      [256, 42],
+      [217.74, 88.95],
+      [221.68, 91.75],
     ],
   }),
   Object.freeze({
@@ -497,8 +231,8 @@ export const MOUNTAIN_RANGES = Object.freeze([
     w: 3,
     gain: 0.8,
     pts: [
-      [46, 144],
-      [50, 150],
+      [69.32, 181.64],
+      [73.82, 195.08],
     ],
   }),
   Object.freeze({
@@ -506,168 +240,271 @@ export const MOUNTAIN_RANGES = Object.freeze([
     w: 2.5,
     gain: 0.4,
     pts: [
-      [156, 140],
-      [170, 146],
+      [162.21, 175.38],
+      [169.48, 172.18],
     ],
   }),
 ]);
 
-/** The great rivers, source to mouth. The Bjoulsae is the Bay's own and stands in WOODS.WLD. */
+/** The great rivers, source to mouth, drawn where the land is not traced: the carved courses (tamrielWaters.js) where one
+ *  runs. The Bjoulsae is the Bay's own and stands in WOODS.WLD. */
 export const RIVERS = Object.freeze([
   Object.freeze({
     name: 'Niben',
     pts: [
-      [178, 92],
-      [186, 104],
-      [194, 118],
-      [198, 132],
-      [200, 140],
+      [169.77, 133.75],
+      [170.94, 140.01],
+      [172.44, 144.4],
+      [174.35, 148.27],
+      [176.14, 151.08],
+      [176.98, 155.78],
+      [176.88, 160.51],
+      [176.94, 163.73],
+      [176.49, 166.65],
+      [176.14, 169.4],
+      [177.03, 171.52],
+      [177.6, 173.96],
+      [177.46, 176.6],
     ],
   }),
   Object.freeze({
     name: 'White River',
     pts: [
-      [156, 46],
-      [166, 40],
-      [178, 34],
-      [186, 24],
+      [155.8, 91.2],
+      [157.06, 91.06],
+      [157.69, 91.81],
+      [160.94, 91.69],
+      [162.31, 90.69],
+      [163.06, 89.44],
+      [163.94, 89.06],
+      [163.94, 88.19],
+      [163.56, 88.06],
+      [165.56, 85.94],
+      [165.19, 83.56],
+      [165.56, 81.44],
+      [169.19, 81.44],
+      [171.31, 82.06],
+      [176.44, 81.81],
+      [179.19, 78.94],
+      [178.69, 77.19],
     ],
   }),
   Object.freeze({
     name: 'Karth',
     pts: [
-      [128, 44],
-      [132, 32],
-      [136, 24],
+      [143, 76.19],
+      [144.44, 76.06],
+      [145.69, 74.31],
+      [145.56, 72.69],
+      [146.56, 71.56],
+      [149.19, 70.31],
+      [150.31, 69.19],
+      [150.81, 68.19],
+      [150.44, 65.06],
     ],
   }),
   Object.freeze({
     name: 'Strid',
     pts: [
-      [130, 120],
-      [112, 118],
-      [96, 120],
+      [152.5, 146.7],
+      [147.5, 145.8],
+      [142.82, 144.99],
+      [142.33, 148.06],
+      [140.37, 149.55],
+      [138.3, 150.75],
+      [136.23, 151.57],
+      [134.16, 151.89],
+      [132.1, 152.1],
+      [130.07, 152.31],
+      [128.68, 152.41],
     ],
   }),
   Object.freeze({
     name: 'Xylo',
     pts: [
-      [144, 150],
-      [140, 166],
-      [138, 176],
+      [147.5, 174.5],
+      [149.44, 174.56],
+      [151.69, 175.44],
+      [154.56, 178.56],
+      [156.94, 179.19],
+      [161.06, 183.44],
+      [162.56, 183.69],
+      [167.69, 187.94],
+      [168.81, 188.19],
     ],
   }),
   Object.freeze({
     name: 'Thir',
     pts: [
-      [236, 92],
-      [252, 84],
-      [268, 74],
-      [296, 78],
+      [225.2, 132.9],
+      [225.81, 133.81],
+      [226.56, 133.81],
+      [227.19, 134.44],
+      [228.19, 133.81],
+      [229.44, 135.19],
+      [231.06, 135.31],
+      [231.69, 134.56],
+      [234.06, 134.69],
     ],
   }),
 ]);
 
 /** The seas, where their names sit. */
 export const SEAS = Object.freeze([
-  Object.freeze({ name: 'Eltheric Ocean', at: [22, 88] }),
-  Object.freeze({ name: 'Sea of Ghosts', at: [170, 10] }),
-  Object.freeze({ name: 'Padomaic Ocean', at: [298, 126] }),
-  Object.freeze({ name: 'Abecean Sea', at: [72, 150] }),
-  Object.freeze({ name: 'Topal Bay', at: [200, 157] }),
-  Object.freeze({ name: 'Inner Sea', at: [259, 57] }),
+  Object.freeze({ name: 'Eltheric Ocean', at: [43.01, 106.25] }),
+  Object.freeze({ name: 'Sea of Ghosts', at: [163.92, 54.11] }),
+  Object.freeze({ name: 'Padomaic Ocean', at: [263.38, 151.19] }),
+  Object.freeze({ name: 'Abecean Sea', at: [103.57, 150.46] }),
+  Object.freeze({ name: 'Topal Bay', at: [176.81, 183.81] }),
+  Object.freeze({ name: 'Inner Sea', at: [239.81, 78.69] }),
+  Object.freeze({ name: 'Southern Sea', at: [195, 211] }),
+  Object.freeze({ name: 'Sea of Pearls', at: [44.5, 174] }),
+  Object.freeze({ name: 'Auridon Strait', at: [81.1, 187.4] }),
+  Object.freeze({ name: 'Zafirbel Bay', at: [236.5, 97] }),
 ]);
 
-/** The cities beyond the Bay - each province's capital and its great towns, as the lore of Daggerfall's day names
- *  them. A city INSIDE the Bay's rectangle (Daggerfall, Sentinel, Wayrest and the rest) is MAPS.BSA's and is not here.
- *  `capital` marks the seat the continent shows at any zoom; TESA12: `port` a city the lore sets on the sea - it stands
- *  on its shore where the picture's coast lies near it (world/arenaPlaces.js standArenaPixels). */
-/** @type {ReadonlyArray<Readonly<{ name: string, province: string, at: number[], capital?: boolean, port?: boolean }>>} */
+/** The cities beyond the Bay: each province's capital and great towns, at most sixteen a province, in map squares on
+ *  the lore land. Each stands about where Lady Nerevar's map of Tamriel's nations, fitted to these coasts, or ESO's
+ *  zone maps set it. Near the Bay her map's west misses Daggerfall's land, so western Skyrim's and Hammerfell's stand
+ *  where Oblivion's codex map does, carried with the land (Morthal where Skyrim sets it). None stands on another
+ *  province's land or in the Bay's rectangle. A province's order is its cities' place ids, so a new city goes last.
+ *  `capital` marks the seat shown at any zoom; `port` a city on the sea, standing on its shore; `kind` a lore place
+ *  too small for a city, built as a town or a village is. */
+/** @type {ReadonlyArray<Readonly<{ name: string, province: string, at: number[], capital?: boolean, port?: boolean, kind?: string }>>} */
 export const CITIES = Object.freeze(
   [
     // High Rock, north of the Bay
-    { name: 'Northpoint', province: 'HighRock', at: [62, 30], port: true },
-    { name: 'Farrun', province: 'HighRock', at: [84, 28] },
-    { name: 'Jehanna', province: 'HighRock', at: [104, 28], port: true },
-    { name: 'Shornhelm', province: 'HighRock', at: [96, 40] },
-    { name: 'Evermore', province: 'HighRock', at: [104, 58] },
+    { name: 'Northpoint', province: 'HighRock', at: [104.63, 64.72], port: true },
+    { name: 'Farrun', province: 'HighRock', at: [123.81, 67.44] },
+    { name: 'Jehanna', province: 'HighRock', at: [128.71, 66.2], port: true },
+    { name: 'Shornhelm', province: 'HighRock', at: [97.81, 73.23] },
+    { name: 'Evermore', province: 'HighRock', at: [119.61, 78.43] },
     // Hammerfell, south and east of the Bay
-    { name: 'Hegathe', province: 'Hammerfell', at: [50, 100], capital: true, port: true },
-    { name: 'Elinhir', province: 'Hammerfell', at: [124, 86] },
-    { name: 'Dragonstar', province: 'Hammerfell', at: [112, 70] },
-    { name: 'Skaven', province: 'Hammerfell', at: [92, 92] },
-    { name: 'Taneth', province: 'Hammerfell', at: [80, 113], port: true },
-    { name: 'Gilane', province: 'Hammerfell', at: [66, 110], port: true },
-    { name: 'Rihad', province: 'Hammerfell', at: [90, 116], port: true },
+    { name: 'Hegathe', province: 'Hammerfell', at: [85.15, 124.2], capital: true, port: true },
+    { name: 'Elinhir', province: 'Hammerfell', at: [149, 93.98] },
+    { name: 'Dragonstar', province: 'Hammerfell', at: [133.12, 88.07] },
+    { name: 'Skaven', province: 'Hammerfell', at: [119.62, 114.29] },
+    { name: 'Taneth', province: 'Hammerfell', at: [105.5, 125.01], port: true },
+    { name: 'Gilane', province: 'Hammerfell', at: [97.28, 120.68], port: true },
+    { name: 'Rihad', province: 'Hammerfell', at: [118.14, 129.83], port: true },
+    { name: "Stros M'Kai", province: 'Hammerfell', at: [78.29, 142.91], port: true },
+    { name: 'Belkarth', province: 'Hammerfell', at: [140.4, 94.39], kind: 'town' },
+    { name: "Abah's Landing", province: 'Hammerfell', at: [105.41, 129.9], port: true },
     // Skyrim
-    { name: 'Solitude', province: 'Skyrim', at: [136, 26], capital: true, port: true },
-    { name: 'Windhelm', province: 'Skyrim', at: [186, 26], port: true },
-    { name: 'Whiterun', province: 'Skyrim', at: [160, 44] },
-    { name: 'Riften', province: 'Skyrim', at: [190, 62] },
-    { name: 'Winterhold', province: 'Skyrim', at: [178, 22], port: true },
-    { name: 'Markarth', province: 'Skyrim', at: [124, 48] },
-    { name: 'Falkreath', province: 'Skyrim', at: [156, 66] },
-    { name: 'Dawnstar', province: 'Skyrim', at: [156, 22], port: true },
-    { name: 'Morthal', province: 'Skyrim', at: [142, 36] },
+    { name: 'Solitude', province: 'Skyrim', at: [149.69, 63.94], capital: true, port: true },
+    { name: 'Windhelm', province: 'Skyrim', at: [180.94, 77.19], port: true },
+    { name: 'Whiterun', province: 'Skyrim', at: [155.2, 87] },
+    { name: 'Riften', province: 'Skyrim', at: [187, 95.76] },
+    { name: 'Winterhold', province: 'Skyrim', at: [169.81, 68.44], port: true },
+    { name: 'Markarth', province: 'Skyrim', at: [143.37, 75.15] },
+    { name: 'Falkreath', province: 'Skyrim', at: [152.72, 93.9] },
+    { name: 'Dawnstar', province: 'Skyrim', at: [160.56, 68.69], port: true },
+    { name: 'Morthal', province: 'Skyrim', at: [154.96, 69.93] },
+    { name: 'Raven Rock', province: 'Skyrim', at: [197.21, 72.17], port: true },
+    { name: 'Riverwood', province: 'Skyrim', at: [160.3, 92.2], kind: 'village' },
+    { name: 'Rorikstead', province: 'Skyrim', at: [148.65, 79.71], kind: 'village' },
+    { name: 'Ivarstead', province: 'Skyrim', at: [172.9, 92.9], kind: 'village' },
+    { name: 'Dragon Bridge', province: 'Skyrim', at: [149.45, 69.35], kind: 'village' },
+    { name: 'Karthwasten', province: 'Skyrim', at: [144.4, 72.23], kind: 'village' },
+    { name: 'Kynesgrove', province: 'Skyrim', at: [180.5, 81.1], kind: 'village' },
     // Morrowind
-    { name: 'Mournhold', province: 'Morrowind', at: [250, 92], capital: true },
-    { name: 'Blacklight', province: 'Morrowind', at: [216, 30] },
-    { name: 'Necrom', province: 'Morrowind', at: [296, 60], port: true },
-    { name: 'Ebonheart', province: 'Morrowind', at: [248, 62], port: true },
-    { name: 'Tear', province: 'Morrowind', at: [280, 100] },
-    { name: "Ald'ruhn", province: 'Morrowind', at: [246, 40] },
-    { name: 'Vivec', province: 'Morrowind', at: [252, 49], port: true },
+    { name: 'Mournhold', province: 'Morrowind', at: [222.5, 130.7], capital: true },
+    { name: 'Blacklight', province: 'Morrowind', at: [189.06, 78.06] },
+    { name: 'Necrom', province: 'Morrowind', at: [257.2, 108.4], port: true },
+    { name: 'Ebonheart', province: 'Morrowind', at: [217.5, 107.4], port: true },
+    { name: 'Tear', province: 'Morrowind', at: [241.76, 144.67] },
+    { name: "Ald'ruhn", province: 'Morrowind', at: [214.45, 88.73] },
+    { name: 'Vivec', province: 'Morrowind', at: [220.45, 106.74], port: true },
+    { name: 'Balmora', province: 'Morrowind', at: [214.39, 97.01] },
+    { name: 'Sadrith Mora', province: 'Morrowind', at: [234.57, 91.16], port: true },
+    { name: 'Narsis', province: 'Morrowind', at: [214.9, 136.7] },
+    { name: 'Port Telvannis', province: 'Morrowind', at: [254.38, 76.66], port: true },
+    { name: 'Gnisis', province: 'Morrowind', at: [205.2, 85.8], kind: 'town' },
+    { name: 'Molag Mar', province: 'Morrowind', at: [228.27, 103.82], kind: 'town' },
+    { name: 'Kragenmoor', province: 'Morrowind', at: [201.78, 125.16], kind: 'town' },
+    { name: 'Dhalmora', province: 'Morrowind', at: [233.77, 121.82], kind: 'town' },
+    { name: 'Firewatch', province: 'Morrowind', at: [235.1, 82.1], port: true },
     // the Imperial Province
-    { name: 'Imperial City', province: 'Imperial', at: [171, 99], capital: true }, // IC-RING (the owner: "in the middle of the circle river type landmark"): the isle inside Lake Rumare's ring on the trace
-    { name: 'Anvil', province: 'Imperial', at: [138, 112], port: true },
-    { name: 'Kvatch', province: 'Imperial', at: [148, 108] },
-    { name: 'Skingrad', province: 'Imperial', at: [156, 102] },
-    { name: 'Chorrol', province: 'Imperial', at: [158, 88] },
-    { name: 'Bruma', province: 'Imperial', at: [170, 78] },
-    { name: 'Cheydinhal', province: 'Imperial', at: [200, 90] },
-    { name: 'Bravil', province: 'Imperial', at: [194, 118] },
-    { name: 'Leyawiin', province: 'Imperial', at: [200, 136], port: true },
+    { name: 'Imperial City', province: 'Imperial', at: [167.58, 130.66], capital: true },
+    { name: 'Anvil', province: 'Imperial', at: [116.5, 151.4], port: true },
+    { name: 'Kvatch', province: 'Imperial', at: [131.2, 144.1] },
+    { name: 'Skingrad', province: 'Imperial', at: [143.9, 141.6] },
+    { name: 'Chorrol', province: 'Imperial', at: [147.4, 122.6] },
+    { name: 'Bruma', province: 'Imperial', at: [168.1, 110.4] },
+    { name: 'Cheydinhal', province: 'Imperial', at: [184, 122] },
+    { name: 'Bravil', province: 'Imperial', at: [174.5, 150.9] },
+    { name: 'Leyawiin', province: 'Imperial', at: [179.24, 174.4], port: true },
+    { name: 'Sutch', province: 'Imperial', at: [125, 136.5], kind: 'town' },
+    { name: 'Sardavar Leed', province: 'Imperial', at: [157.27, 138.93], kind: 'town' },
+    { name: 'Weye', province: 'Imperial', at: [163.4, 131.16], kind: 'village' },
+    { name: "Water's Edge", province: 'Imperial', at: [175.96, 165.72], kind: 'village' },
+    { name: "Pell's Gate", province: 'Imperial', at: [165.29, 138.74], kind: 'village' },
+    { name: 'Aleswell', province: 'Imperial', at: [164.45, 121.61], kind: 'village' },
+    { name: 'Cropsford', province: 'Imperial', at: [179.06, 139.08], kind: 'village' },
     // Black Marsh
-    { name: 'Helstrom', province: 'BlackMarsh', at: [254, 128], capital: true },
-    { name: 'Stormhold', province: 'BlackMarsh', at: [232, 114] },
-    { name: 'Gideon', province: 'BlackMarsh', at: [214, 134] },
-    { name: 'Blackrose', province: 'BlackMarsh', at: [244, 150] },
-    { name: 'Lilmoth', province: 'BlackMarsh', at: [254, 158], port: true },
-    { name: 'Soulrest', province: 'BlackMarsh', at: [232, 170], port: true },
-    { name: 'Archon', province: 'BlackMarsh', at: [278, 124], port: true },
-    { name: 'Thorn', province: 'BlackMarsh', at: [280, 108] },
+    { name: 'Helstrom', province: 'BlackMarsh', at: [215.27, 170.81], capital: true },
+    { name: 'Stormhold', province: 'BlackMarsh', at: [212.5, 146.8] },
+    { name: 'Gideon', province: 'BlackMarsh', at: [188.7, 174.2] },
+    { name: 'Blackrose', province: 'BlackMarsh', at: [211.98, 193.68] },
+    { name: 'Lilmoth', province: 'BlackMarsh', at: [219.79, 200.69], port: true },
+    { name: 'Soulrest', province: 'BlackMarsh', at: [190.5, 196.7], port: true },
+    { name: 'Archon', province: 'BlackMarsh', at: [230.18, 186.88], port: true },
+    { name: 'Thorn', province: 'BlackMarsh', at: [233.37, 149.53] },
+    { name: 'Hissmir', province: 'BlackMarsh', at: [212.46, 159.31], kind: 'town' },
+    { name: 'Alten Corimont', province: 'BlackMarsh', at: [220.15, 155.43] },
+    { name: 'Stillrise Village', province: 'BlackMarsh', at: [210.9, 147.4], kind: 'village' },
+    { name: 'Bright-Throat Village', province: 'BlackMarsh', at: [216.5, 197], kind: 'village' },
+    { name: 'Seafalls', province: 'BlackMarsh', at: [235.67, 175.79], kind: 'town', port: true },
     // Elsweyr
-    { name: 'Torval', province: 'Elsweyr', at: [156, 168], capital: true, port: true },
-    { name: 'Senchal', province: 'Elsweyr', at: [178, 168], port: true },
-    { name: 'Riverhold', province: 'Elsweyr', at: [158, 134] },
-    { name: 'Dune', province: 'Elsweyr', at: [154, 150] },
-    { name: 'Rimmen', province: 'Elsweyr', at: [184, 134] },
-    { name: 'Orcrest', province: 'Elsweyr', at: [170, 140] },
-    { name: 'Corinthe', province: 'Elsweyr', at: [166, 152] },
+    { name: 'Torval', province: 'Elsweyr', at: [153.6, 191.8], capital: true, port: true },
+    { name: 'Senchal', province: 'Elsweyr', at: [171.01, 194.44], port: true },
+    { name: 'Riverhold', province: 'Elsweyr', at: [158.9, 157.3] },
+    { name: 'Dune', province: 'Elsweyr', at: [150.1, 155] },
+    { name: 'Rimmen', province: 'Elsweyr', at: [170.4, 159.7] },
+    { name: 'Orcrest', province: 'Elsweyr', at: [159.1, 165.8] },
+    { name: 'Corinthe', province: 'Elsweyr', at: [162.2, 180] },
+    { name: 'Alabaster', province: 'Elsweyr', at: [173.11, 182.77], kind: 'town', port: true },
+    { name: "Rawl'kha", province: 'Elsweyr', at: [143.5, 161.6] },
+    { name: 'South Guard', province: 'Elsweyr', at: [168.4, 200.1], kind: 'town', port: true },
+    { name: 'Meirvale', province: 'Elsweyr', at: [154.63, 171.31], kind: 'town' },
+    { name: 'Helkarn', province: 'Elsweyr', at: [160.7, 175.85], kind: 'town' },
+    { name: "Bruk'ra", province: 'Elsweyr', at: [166.69, 178.21], kind: 'town' },
+    { name: 'Mistral', province: 'Elsweyr', at: [157.6, 203.51], kind: 'town', port: true },
     // Valenwood
-    { name: 'Falinesti', province: 'Valenwood', at: [118, 150], capital: true },
-    { name: 'Elden Root', province: 'Valenwood', at: [132, 160] },
-    { name: 'Silvenar', province: 'Valenwood', at: [140, 136] },
-    { name: 'Haven', province: 'Valenwood', at: [124, 176], port: true },
-    { name: 'Woodhearth', province: 'Valenwood', at: [90, 160], port: true },
-    { name: 'Southpoint', province: 'Valenwood', at: [112, 176], port: true },
-    { name: 'Arenthia', province: 'Valenwood', at: [136, 132] },
+    { name: 'Falinesti', province: 'Valenwood', at: [127.7, 156.07], capital: true },
+    { name: 'Elden Root', province: 'Valenwood', at: [140.5, 187.6] },
+    { name: 'Silvenar', province: 'Valenwood', at: [130.1, 160.9] },
+    { name: 'Haven', province: 'Valenwood', at: [146.5, 196], port: true },
+    { name: 'Woodhearth', province: 'Valenwood', at: [106.5, 182.8], port: true },
+    { name: 'Southpoint', province: 'Valenwood', at: [134, 195], port: true },
+    { name: 'Arenthia', province: 'Valenwood', at: [145.1, 147.66] },
+    { name: 'Greenheart', province: 'Valenwood', at: [120.7, 190.1] },
+    { name: 'Cormount', province: 'Valenwood', at: [140, 179.78], kind: 'town' },
+    { name: 'Karthdar', province: 'Valenwood', at: [141.98, 182.15], kind: 'town' },
+    { name: 'Marbruk', province: 'Valenwood', at: [122.75, 179.15], kind: 'town' },
+    { name: 'Vulkwasten', province: 'Valenwood', at: [128.71, 159.06], kind: 'town' },
+    { name: 'Velyn Harbor', province: 'Valenwood', at: [119.45, 159.8], kind: 'town', port: true },
+    { name: 'Longhaven', province: 'Valenwood', at: [111.62, 184.68], kind: 'town' },
     // Sumurset Isle
-    { name: 'Alinor', province: 'Sumurset', at: [38, 154], capital: true, port: true },
-    { name: 'Cloudrest', province: 'Sumurset', at: [56, 138] },
-    { name: 'Dusk', province: 'Sumurset', at: [52, 162], port: true },
-    { name: 'Lillandril', province: 'Sumurset', at: [36, 134], port: true },
-    { name: 'Shimmerene', province: 'Sumurset', at: [46, 128], port: true },
-    { name: 'Sunhold', province: 'Sumurset', at: [50, 166], port: true },
-    { name: 'Firsthold', province: 'Sumurset', at: [68, 120], port: true },
-    { name: 'Skywatch', province: 'Sumurset', at: [70, 128], port: true },
+    { name: 'Alinor', province: 'Sumurset', at: [57.26, 195.06], capital: true, port: true },
+    { name: 'Cloudrest', province: 'Sumurset', at: [67.41, 176.88] },
+    { name: 'Dusk', province: 'Sumurset', at: [81.25, 203.26], port: true },
+    { name: 'Lillandril', province: 'Sumurset', at: [53.44, 185.43], port: true },
+    { name: 'Shimmerene', province: 'Sumurset', at: [77.2, 186.21], port: true },
+    { name: 'Sunhold', province: 'Sumurset', at: [67.22, 202.82], port: true },
+    { name: 'Firsthold', province: 'Sumurset', at: [83.97, 161.25], port: true },
+    { name: 'Skywatch', province: 'Sumurset', at: [96.21, 174.69], port: true },
+    { name: 'Vulkhel Guard', province: 'Sumurset', at: [93.84, 190.04], port: true },
+    { name: 'Mathiisen', province: 'Sumurset', at: [92.48, 179.49], kind: 'town' },
+    { name: 'Phaer', province: 'Sumurset', at: [93.6, 182.36], kind: 'town' },
+    { name: 'Russafeld', province: 'Sumurset', at: [66.98, 187.35], kind: 'town' },
+    { name: 'Rellenthil', province: 'Sumurset', at: [60.69, 191.88], kind: 'town' },
+    { name: 'Sil-Var-Woad', province: 'Sumurset', at: [82.95, 194.3], kind: 'town' },
   ].map((c) => Object.freeze(c)),
 );
 
-/** NIBEN-SEA (2026-10-26, bible/03-World/Tamriel.md NIBEN-SEA; the owner: "The port that connects to the imperial city
- *  should allow for AI/player ship voyages through this canal"): THE WATERFRONT CANAL - the Imperial City's harbour, on
- *  its south edge below the Waterfront, cut through to its lake's arm (ui/tamrielTrace.js NIBEN_COURSE), which the
- *  picture's pixels lay short of the city's edge. `city` the city it serves (CITIES' entry, the province's capital),
+/** THE WATERFRONT CANAL: the Imperial City's harbour on its south edge below the Waterfront, cut through to the lake,
+ *  so ships sail up the Niben to the city. `city` the city it serves (CITIES' entry, the province's capital),
  *  `span` its pixels a side (world/imperialCity.js IMPERIAL_SPAN - IC-GRAND's twenty-five, pinned equal; this module reads
  *  no city's plan), `half` the canal's pixels either side of the city's middle column, `reach` the most pixels it runs
  *  south of the city's edge to the water. */

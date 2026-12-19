@@ -1,0 +1,86 @@
+[
+  {
+    "name": "LAND-CARRY-the-bay-moved",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "  if (inBay(x, y)) return { x, y };\n  let dx = 0, dy = 0, sum = 0;",
+    "new": "  let dx = 0, dy = 0, sum = 0;",
+    "tests": ["test/world/landcarry.test.js"]
+  },
+  {
+    "name": "LAND-CARRY-the-bay-edge-unheld",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "  for (const [bx, by] of BAY_EDGE) sum += 1 / Math.max(1, Math.hypot(x - bx, y - by) ** 3);",
+    "new": "",
+    "tests": ["test/world/landcarry.test.js"]
+  },
+  {
+    "name": "LAND-CARRY-a-capital-forgotten",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "export const placeIdKept = (id) => Number.isSafeInteger(id) && (isArenaPlaceId(id) || isCapitalPlaceId(id));",
+    "new": "export const placeIdKept = (id) => Number.isSafeInteger(id) && isArenaPlaceId(id);",
+    "tests": ["test/world/landcarry.test.js"]
+  },
+  {
+    "name": "LAND-CARRY-today's-save-carried-again",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "  if (!snap || typeof snap !== 'object' || landOfStamp(snap.land) === LAND_LAW) return null;",
+    "new": "  if (!snap || typeof snap !== 'object') return null;",
+    "tests": ["test/world/landcarry.test.js"]
+  },
+  {
+    "name": "LAND-CARRY-the-place-named-ignored",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "  const own = placeIdKept(was.mapId) ? placeAt(/** @type {number} */ (was.mapId)) : null;",
+    "new": "  const own = null;",
+    "tests": ["test/world/landcarry.test.js"]
+  },
+  {
+    "name": "LAND-CARRY-the-spot-uncarried",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "  const town = own ?? townNear(carriedPixel(was.x, was.y));",
+    "new": "  const town = own ?? townNear({ x: was.x, y: was.y });",
+    "tests": ["test/world/landcarry.test.js"]
+  },
+  {
+    "name": "LAND-CARRY-the-mark-kept",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "  if (past(snap.anchorPosition?.pixel)) snap.anchorPosition = null;",
+    "new": "",
+    "tests": ["test/world/landcarry.test.js"]
+  },
+  {
+    "name": "LAND-CARRY-the-loose-horse-left",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "  if (d.HorseMode === HORSE_MODE.LooseStationary && past(nativePixel(d.HorseWorldX, d.HorseWorldZ)))",
+    "new": "  if (false)",
+    "tests": ["test/world/landcarry.test.js"]
+  },
+  {
+    "name": "LAND-CARRY-a-kept-town-dropped",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "      return !m || kept.has(s.sceneName) || !pastBay(Number(m[1]), Number(m[2]));",
+    "new": "      return !m || !pastBay(Number(m[1]), Number(m[2]));",
+    "tests": ["test/world/landcarry.test.js"]
+  },
+  {
+    "name": "LAND-CARRY-the-old-book-accuses",
+    "file": "src/net/realm/leapLaw.js",
+    "old": "  if (!b.s || landOfStamp(b.w) !== LAND_LAW) return { v: 'start', px: 0 };",
+    "new": "  if (!b.s) return { v: 'start', px: 0 };",
+    "tests": ["test/world/landcarry.test.js"]
+  },
+  {
+    "name": "LAND-CARRY-the-book-unstamped",
+    "file": "src/net/realm/leapLaw.js",
+    "old": "export const leapStood = (book, at) => ({ ...(book ?? {}), s: [at[0], at[1]], w: LAND_LAW });",
+    "new": "export const leapStood = (book, at) => ({ ...(book ?? {}), s: [at[0], at[1]] });",
+    "tests": ["test/world/landcarry.test.js"]
+  },
+  {
+    "name": "LAND-CARRY-the-save-unstamped",
+    "file": "src/systems/save/save.js",
+    "old": "groundFrame: GROUND_FRAME_LAW, land: LAND_LAW };",
+    "new": "groundFrame: GROUND_FRAME_LAW };",
+    "tests": ["test/world/landcarry.test.js"]
+  }
+]

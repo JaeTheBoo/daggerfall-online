@@ -60,6 +60,7 @@ import { utcDay, MARKS_MAX } from '../../src/net/marksLaw.js'; // AUDIT-SEATS S4
 import { fortsLapsedStatements } from './seatForts.js'; // AUDIT SEATS-2 S5: a struck Charter's building projects fall with it
 import { DB_ROOT, replicaDb, d1Overloaded, bookmarkOf } from './service.js'; // STORM-SHED: the binding a request's counted Proxy wraps; SEAT-REPLICA: the kept read's session
 import { exactRows, witnessRow, strikeWitness, LEAN_ROWS } from './leanWitness.js'; // LEAN-WITNESS
+import { witnessLandOk } from '../../src/net/landWitnessLaw.js';
 
 /** Whether the seats are open to this account: the switch, and at `dev` the developers alone. */
 export function seatsOpenFor(player, env) {
@@ -383,14 +384,16 @@ export const seatIgnored = async (db, nowS) => (await keptSeatFacts(db, nowS)).i
 /**
  * A SEAT WITNESSED - the client standing in a seat town reports the seat it derived (`{ key, name, region, tier, pixel }`,
  * checked by townSeatLaw.js seatReportOf). A registered account a week old is counted (its first answer on the seat
- * stands); anyone else's report is answered, and counts for nothing (`counted: false` and why). A struck seat is refused.
+ * stands); anyone else's report is answered, and counts for nothing (`counted: false` and why). A seat past the Bay
+ * counts only on today's land (`land`, why 'land'). A struck seat is refused.
  * @param {{db: any, nowS: number}} ctx
  */
-export async function witnessSeat({ db, nowS }, player, env, { seat } = {}) {
+export async function witnessSeat({ db, nowS }, player, env, { seat, land } = {}) {
   if (accountKind(player) !== 'linked') return { error: 'seats-need-account' };
   if (!seatsOpenFor(player, env)) return { error: 'seats-closed' };
   const s = seatReportOf(seat);
   if (!s) return { error: 'bad-seat' };
+  if (!witnessLandOk(s.region, land)) return { ok: true, counted: false, why: 'land' };
   if (await overRate({ db, nowS }, `seat-witness:${player.id}`, SEAT_WITNESS_REPORTS_HOUR, 3600))
     return { error: 'seats-rate' };
   if (await struck(db, s.key)) return { error: 'seat-struck' };

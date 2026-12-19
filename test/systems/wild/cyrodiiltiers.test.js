@@ -1,4 +1,4 @@
-// CYRODIIL'S TIERS WITHOUT PVP: the province's four tiers by depth (cyrodiilZone.js's mask), their foes the open sea's
+// CYRODIIL'S TIERS WITHOUT PVP: the province's four tiers round the Imperial City (cyrodiilZone.js's mask), their foes the open sea's
 // four times on health and half its blows, times their share, in packs four times as many (wildZone.js setTierHere, applyWildFoe),
 // their loot their share richer, their elite halls and the seal on the province's other dungeons, their Greater Giants,
 // the fee of a fast journey into a tier, and their fog and red line on the world map - online alone. No player may
@@ -6,20 +6,19 @@
 import '../../modsOff.js';
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { buildWildMask, fillEnclosed, wildInside, wildRingAt, ringOfCell, maskWorld, setWildMask } from '../../../src/systems/wild/wildMask.js';
 import { setTierHere, tierRing, tierGround, applyWildFoe, wildHere, WILD_RINGS, WILD_FOE_HEALTH_MULT, WILD_FOE_DAMAGE_MULT, CYRODIIL_FOE_DAMAGE_MULT, TIER_GROUND } from '../../../src/systems/wild/wildZone.js';
-import { cyrodiilMask, inCyrodiil } from '../../../src/systems/wild/cyrodiilZone.js';
+import { cyrodiilMask, inCyrodiil, tiersCentre } from '../../../src/systems/wild/cyrodiilZone.js';
 import { cyrodiilJourney, cyrodiilTierName, cyrodiilTravelFee, cyrodiilFoeHealthTimes, cyrodiilFoeBlowTimes, CYRODIIL_TRAVEL_FEES, CYRODIIL_TRAVEL_WAIT_MS, CYRODIIL_TIER_TEXT } from '../../../src/systems/wild/cyrodiilTiers.js';
 import { wildHallPicks, wildHallMayStand, WILD_DUNGEONS_PER_RING, WILD_HALL_POOL_MAX } from '../../../src/systems/wild/wildDungeons.js';
 import { wildGiantsAt, wildGiantRing, giantGroundBlocked, applyGreaterGiant, WILD_GIANT_COUNT, WILD_GIANT_HEALTH_MULT, WILD_GIANT_DAMAGE_MULT, GIANT_CLEAR_R, GREATER_GIANT_CALL_AT } from '../../../src/systems/wild/wildGiants.js';
 import { giantLeashStep } from '../../../src/scenes/giantLeash.js';
 import { createZoneHalls } from '../../../src/scenes/zoneHallsHost.js';
 import { createCyrodiilTiers } from '../../../src/scenes/cyrodiilTiersHost.js';
-import { setTamrielTrace, fitBayToPicture } from '../../../src/world/tamriel/tamrielLand.js';
+import { setTamrielTrace } from '../../../src/world/tamriel/tamrielLand.js';
 import { setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
-import { traceTamrielPicture, paletteReader } from '../../../src/ui/tamrielTrace.js';
+import { installLoreWorld, NO_ARENA2 } from '../../loreWorld.mjs';
 import { CAPITALS, capitalPixel } from '../../../src/world/tamrielCapitals.js';
 import { theatreAt } from '../../../src/world/worldWide/worldGrid.js';
 import { CLIMATES, CYRODIIL_REGION } from '../../../src/formats/mapsTables.js';
@@ -28,31 +27,11 @@ import { Collider } from '../../../src/player/collider.js';
 import { trs } from '../../../src/world/mat4.js';
 import { fogPixels, wildInk, paintWildZone, WILD_LINE } from '../../../src/ui/wild/wildMapInk.js';
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE_ARENA2 = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((name) => existsSync(join(ARENA2, name)));
-const realSkip = HAVE_ARENA2 ? false : 'ARENA2_PATH not set (sh tools/fetch-data.sh)';
+const realSkip = NO_ARENA2;
 const online = (on) => { if (on) globalThis.location = /** @type {any} */ ({ search: '?online' }); else delete globalThis.location; };
 const rd = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
 afterEach(() => { online(false); setTamrielTrace(null); setTamrielFit(null); setWildMask(null); setTierHere(0); });
 
-/** The player's own trace and fit, as the world host makes them. */
-async function installPlayersPicture() {
-  const { ImgFile } = await import('../../../src/formats/imgFile.js');
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
-  const { MapsFile } = await import('../../../src/formats/mapsFile.js');
-  const { isWaterPixel } = await import('../../../src/ui/overworldModel.js');
-  const file = (name) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), name)));
-  const picture = new ImgFile(); picture.load(file('TMAP00I0.IMG'), 'TMAP00I0.IMG');
-  const palette = new DFPalette(); palette.load(file('MAP.PAL'), 'MAP.PAL');
-  const provinces = new ImgFile(); provinces.load(file('TAMRIEL2.IMG'), 'TAMRIEL2.IMG');
-  const trace = traceTamrielPicture(provinces.getDFBitmap(), picture.getDFBitmap(), paletteReader(palette));
-  const woods = new WoodsFile(); woods.load(file('WOODS.WLD'));
-  const maps = new MapsFile(); maps.load(file('MAPS.BSA'), file('CLIMATE.PAK'), file('POLITIC.PAK'));
-  const fit = /** @type {any} */ (fitBayToPicture({ bayLand: (x, y) => !isWaterPixel(maps.getClimateIndex(x, y), woods.getHeightMapValue(x, y)), trace }));
-  setTamrielTrace(trace);
-  setTamrielFit({ ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu });
-}
 
 /** The Bay's WOODS alone - every read past it clamped to its edge, as WoodsFile is (TAMRIEL2's own stub, test/world/tamriel2.test.js). */
 const MAP_W = 1000, MAP_H = 500;
@@ -97,6 +76,30 @@ test('THE TIERS ARE THE DEPTH: what a ground encloses is its own, so a lake in i
   ring[7 * 9 + 7] = 0;
   fillEnclosed(ring, 9, 9);
   assert.equal(ring[4 * 9 + 4], 1, 'a corner is no way out');
+});
+
+test('THE TIERS LIE ROUND A CENTRE: with one, the Heart is the cells nearest it against their depth, the edge the Borderlands, each tier its share (7, 5, 3 and 1 sixteenths); the depth stays the edge\'s; without one, the depth alone', () => {
+  const ground = (x, y) => x >= 1 && x <= 38 && y >= 1 && y <= 38;
+  const plain = buildWildMask({ width: 40, height: 40, inZone: ground, nearPx: 1 });
+  const mask = buildWildMask({ width: 40, height: 40, inZone: ground, nearPx: 1, centre: { x: 10.5, y: 20.5 } });
+  assert.equal(plain.rings, null, 'no centre: no centred rings');
+  assert.deepEqual([...mask.depth], [...plain.depth], 'the depth is the edge\'s still (the giants\' leash reads it)');
+  assert.equal(ringOfCell(mask, 10, 20), 4, 'the centre in the Heart');
+  assert.equal(wildRingAt(10.5, 20.5, mask), 4, 'and its pixel');
+  assert.equal(ringOfCell(mask, 37, 20), 1, 'the far edge the Borderlands');
+  assert.equal(ringOfCell(mask, 10, 2), 1, 'and the edge straight north of the centre');
+  assert.equal(ringOfCell(plain, 20, 20), 4, 'by depth alone the ground\'s middle is the Heart');
+  assert.ok(ringOfCell(mask, 20, 20) < 4, 'round the centre it is not');
+  const counts = [0, 0, 0, 0, 0];
+  let heartX = 0;
+  for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
+    const r = ringOfCell(mask, x, y);
+    counts[r]++;
+    if (r === 4) heartX += x + 0.5;
+  }
+  const n = 38 * 38, cut = (k) => Math.ceil((n * k) / 16);
+  assert.deepEqual(counts.slice(1), [n - cut(9), cut(9) - cut(4), cut(4) - cut(1), cut(1)], 'each tier its share');
+  assert.ok(heartX / counts[4] < 15, 'the Heart lies round the centre, west of the middle');
 });
 
 test('THE TIER FLAG IS NOT THE ZONE\'S: setTierHere sets the ring and the ground the foe pools read, held to the four, and never the open zone\'s flag, so no PvP law reads it', () => {
@@ -328,14 +331,20 @@ test('THE TIERS ON THE WORLD MAP: a fog on the ground alone, feathered in from i
   assert.doesNotMatch(held + rd('src/ui/wild/wildZoneMap.js'), /paintWildRings/, 'the dotted tier lines are gone from the world map');
 });
 
-test('ON THE PLAYER\'S OWN PICTURE: the Imperial City, on Lake Rumare\'s isle, stands in The Heart, the lake the tiers\' own; online the mask waits for the trace', { skip: realSkip }, async () => {
+test('ON THE PLAYER\'S OWN PICTURE: the tiers lie round the Imperial City, on Lake Rumare\'s isle, in The Heart, each its share; the lake the tiers\' own; online the mask waits for the trace', { skip: realSkip }, async () => {
   online(true);
   assert.equal(cyrodiilMask(), null, 'online, untraced: no tiers');
-  await installPlayersPicture();
+  await installLoreWorld();
   const mask = cyrodiilMask();
   const city = /** @type {any} */ (capitalPixel(CAPITALS[0]));
   assert.equal(wildRingAt(city.px, city.py, mask), 4, 'the Imperial City in The Heart');
-  const lake = { x: 2062, y: 618 };
+  const centre = tiersCentre();
+  assert.ok(Math.hypot(centre.x - city.px, centre.y - city.py) < 2, 'the tiers\' centre the city\'s');
+  const counts = [0, 0, 0, 0, 0];
+  for (let cy = mask.box.y0; cy <= mask.box.y1; cy++) for (let cx = mask.box.x0; cx <= mask.box.x1; cx++) counts[ringOfCell(mask, cx, cy)]++;
+  const n = counts[1] + counts[2] + counts[3] + counts[4];
+  assert.ok(Math.abs(counts[4] / n - 1 / 16) < 0.001 && Math.abs(counts[1] / n - 7 / 16) < 0.001, `each tier its share (${counts.slice(1)})`);
+  const lake = { x: 1536, y: 751 };
   assert.equal(theatreAt(lake.x, lake.y), -1, 'Lake Rumare: water');
   assert.equal(wildInside(mask, lake.x, lake.y), true, 'but the tiers\'');
   assert.equal(cyrodiilJourney({ to: lake, mask, gold: 1e9 }).fee, cyrodiilTravelFee(wildRingAt(lake.x, lake.y, mask)), 'a journey to the lake pays its tier');

@@ -269,7 +269,7 @@ test('WW7-11 THE BAY\'S PASSAGES AS THEY WERE: a port with no far lane sails the
 test('WW7-11 A CAPITAL IS ONE TOWN: the Imperial City\'s 625 slices are places, but no square, area or town\'s list past the Bay names a street - its centre alone, the capital\'s own map id - and a street sends no traveller; a street\'s own record stands for a reader on it (mutants: the streets binned; the roads\' places\' streets; the street\'s roster; the centre a street)', () => {
   const k = CAPITALS.findIndex((c) => c.key === 'imperial-city'), n = capitalSpan(CAPITALS[k]), h = (n - 1) / 2;
   assert.equal(n * n, 625);
-  const cx = 600, cy = -300;
+  const cx = 700, cy = -150;
   const rows = [];
   for (let s = 0; s < n * n; s++) rows.push({ mapId: capitalPlaceId(k, s === 312 ? 0 : s < 312 ? s + 1 : s), name: `IC${s}`, px: cx + (s % n) - h, py: cy + Math.floor(s / n) - h, type: LOCATION_TYPES.TownCity, w: 8, h: 8, port: false });
   rows.push({ mapId: 31, name: 'Near', px: cx + 15, py: cy, type: LOCATION_TYPES.TownHamlet });
@@ -420,13 +420,11 @@ test('WW7-12 THE SITE OVER THE WORLD\'S LANES: a game standing the world\'s lane
   assert.match(hostText('src/scenes/world.js'), /return worldSerpentSite\(day, worldLanes, serpentLink\.toldAt\);/);
 });
 
-// ─── 5. ON THE FREEWARE'S WORLD ──────────────────────────────────
+// ─── 5. ON THE LORE LAND ─────────────────────────────────────────
 
 test('WW7-11 and WW7-12 with ARENA2: every lane past the Bay and every crossing lane fits a passage of every kind of traveller that sails (the fit, lanes per kind, logged against a cycle\'s alone); the serpent\'s site over the world\'s lanes, its waters past the Bay and across its edge on some of its days (logged)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
-  const { tamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
+  const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
   const { groundWoods, groundMaps, tamrielClimateAt, dropGroundCache } = await import('../../../src/world/tamriel/tamrielGround.js');
@@ -436,9 +434,7 @@ test('WW7-11 and WW7-12 with ARENA2: every lane past the Bay and every crossing 
   const { createWorldPorts } = await import('../../../src/world/worldWide/worldPorts.js');
   const { arenaPixels, pastBayLakeAt } = await import('../../../src/world/arenaPlaces.js');
   const { arenaPlaceId, ARENA_TEMPLATE_KINDS } = await import('../../../src/world/arenaLocations.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   try {
     const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
     const ground = groundWoods(woods);

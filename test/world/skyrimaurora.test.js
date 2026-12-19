@@ -1,11 +1,10 @@
 // SKYRIM-AURORA (bible/07-Rendering/Skyrim-Aurora.md): Skyrim's night sky wears an aurora - the law (where, when, under
 // what sky, how strong a night), the pass (one additive triangle at the far plane), its door in the sky controller (eased,
-// `?aurora=`), and where the controller draws it. Where ARENA2_PATH names the data, the place is held on the traced map
+// `?aurora=`), and where the controller draws it. Where ARENA2_PATH names the data, the place is held on the lore land
 // the game runs too. Mutants: tools/mutants/skyrimaurora.json.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
 import {
   SKYRIM_THEATRE, AURORA_DIALS, AURORA_NIGHTS, NO_AURORA, auroraLatitude, auroraDark, auroraClear, auroraNight,
   auroraNightBase, auroraNightStrength, auroraTarget, auroraSky, auroraRoll, skyrimRows, skyTheatreAt,
@@ -20,23 +19,22 @@ import { createAuroraHost, auroraDoor, withAuroraLight, AURORA_EASE_S, AURORA_DR
 import { Renderer } from '../../src/render/renderer.js';
 import { wrapAngle } from '../../src/world/mat4.js';
 import { THEATRE_KEYS, theatreAt } from '../../src/world/worldWide/worldGrid.js';
-import { pictureToBay, setTamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
+import { pictureToBay, bayToPicture, setTamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
 import { setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
 import { setFolkPlace } from '../../src/characters/provinceFolk.js';
+import { NO_ARENA2, installLoreWorld } from '../loreWorld.mjs';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 /** A picture-grid point's world pixel. */
 const pix = (x, y) => { const [bx, by] = pictureToBay(x, y); return [Math.floor(bx), Math.floor(by)]; };
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE_ARENA2 = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL'].every((f) => existsSync(join(ARENA2, f)));
 afterEach(() => { setTamrielTrace(null); setTamrielFit(null); });
 
 // Skyrim, the Bay's Daggerfall and the provinces beside Skyrim - each where its own theatre says; and the seas past the Bay
-const COAST = pix(168, 22), PINES = pix(180, 58);   // on the Frozen Coast and in the Pinewoods
-const MORROWIND = pix(240, 60), HIGH_ROCK = pix(80, 40), CYRODIIL = pix(180, 100);
+const COAST = pix(136, 60.1), PINES = pix(178, 90);   // on the mainland's northern tip on the Sea of Ghosts and in the Pinewoods
+const MORROWIND = pix(225, 95), HIGH_ROCK = pix(105, 74), CYRODIIL = pix(165, 125);
 const DAGGERFALL = [207, 213];
-const GHOSTS = pix(165, 14), FAR_SEA = pix(160, 2), WROTHGAR_SEA = pix(80, 18);
+const GHOSTS = pix(136, 53), FAR_SEA = pix(136, 43), WROTHGAR_SEA = pix(100, 50);
 const MIDNIGHT = 0, NIGHT_SKY = 405 * 360 * 1440 + 23 * 60;
 
 test('SKYRIM-AURORA THE DIALS: as the record gives them (mutants: any dial moved)', () => {
@@ -51,9 +49,9 @@ test('SKYRIM-AURORA THE DIALS: as the record gives them (mutants: any dial moved
 test('SKYRIM-AURORA THE PLACE: Skyrim alone, by its own rows on the land in use - 1 on its north coast, less to the south; none on the Bay, none in the provinces beside it (mutants: the theatre any province; the latitude unturned; the Bay let in; the pixel\'s centre dropped)', () => {
   assert.equal(THEATRE_KEYS[SKYRIM_THEATRE], 'Skyrim');
   assert.equal(theatreAt(...COAST), SKYRIM_THEATRE);
-  assert.deepEqual(skyrimRows(), [18.25, 77.75], 'the authored shape\'s first and last rows');
-  close(auroraLatitude(...COAST), 0.9369747899159664, 1e-12);
-  close(auroraLatitude(...PINES), 0.3319327731092437, 1e-12);
+  assert.deepEqual(skyrimRows(), [60.25, 102.75], 'the authored mainland\'s first and last rows');
+  assert.equal(auroraLatitude(...COAST), 1, 'the mainland\'s northern tip');
+  close(auroraLatitude(...PINES), 0.2996213203214348, 1e-12);
   for (const [name, p] of [['Morrowind', MORROWIND], ['High Rock', HIGH_ROCK], ['Cyrodiil', CYRODIIL], ['the Bay', DAGGERFALL]]) {
     assert.notEqual(theatreAt(...p), SKYRIM_THEATRE, name);
     assert.equal(auroraLatitude(...p), null, name);
@@ -66,39 +64,34 @@ test('SKYRIM-AURORA THE SEA: past the Bay a sea\'s sky is its nearest land\'s wi
   assert.equal(theatreAt(...GHOSTS), -1, 'the sea');
   assert.equal(skyTheatreAt(...GHOSTS), SKYRIM_THEATRE);
   assert.equal(auroraLatitude(...GHOSTS), 1);
-  assert.equal(skyTheatreAt(...FAR_SEA), -1, 'sixteen picture units off the coast');
+  assert.equal(skyTheatreAt(...FAR_SEA), -1, 'seventeen picture units off the tip');
   assert.equal(skyTheatreAt(...WROTHGAR_SEA), THEATRE_KEYS.indexOf('HighRock'));
   assert.equal(auroraLatitude(...WROTHGAR_SEA), null);
   assert.equal(skyTheatreAt(...DAGGERFALL), 0, 'the Bay\'s own answer, never a search');
 });
 
-test('SKYRIM-AURORA THE LAND IN USE: a trace\'s Skyrim gives its own rows, found again when the land moves (mutants: the rows fixed; the cache never dropped)', () => {
+test('SKYRIM-AURORA THE LAND IN USE: a trace\'s Skyrim gives its own mainland\'s rows, an isle off its coast left out, found again when the land moves (mutants: the rows fixed; the cache never dropped; the isles counted)', () => {
   const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
   for (let y = 40; y < 60; y++) for (let x = 100; x < 280; x++) { land[y * w + x] = 1; province[y * w + x] = x < 200 ? 3 : 4; }
+  for (let y = 20; y < 24; y++) for (let x = 150; x < 160; x++) { land[y * w + x] = 1; province[y * w + x] = 3; }   // an isle
   setTamrielTrace({ w, h, land, province });
   assert.deepEqual(skyrimRows(), [40.25, 59.75]);
-  assert.equal(auroraLatitude(...pix(150, 50)), 0.5);
+  close(auroraLatitude(...pix(150, 50)), 0.5, 0.002);   // the pixel's centre, within half a pixel's row of 50
   assert.equal(auroraLatitude(...pix(150, 35)), 1, 'the sea north of its coast');
   setTamrielTrace(null);
-  assert.deepEqual(skyrimRows(), [18.25, 77.75], 'the authored shape again');
+  assert.deepEqual(skyrimRows(), [60.25, 102.75], 'the authored shape again');
 });
 
-test('SKYRIM-AURORA with ARENA2: on the traced map the game runs, Solitude is the north coast and the Sea of Ghosts its sky (mutants: the authored rows kept)', { skip: !HAVE_ARENA2 && 'no ARENA2' }, async () => {
-  const { ImgFile } = await import('../../src/formats/imgFile.js');
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { traceTamrielPicture, paletteReader } = await import('../../src/ui/tamrielTrace.js');
+test('SKYRIM-AURORA on the lore land: Skyrim\'s rows are its mainland\'s, Solitude on its north coast, and the sea north of Solitude and past the Sea of Ghosts\' isles under its sky, the full of it (mutant: the isles counted)', { skip: NO_ARENA2 }, async () => {
+  await installLoreWorld();
+  assert.deepEqual(skyrimRows(), [60.25, 102.75]);
   const { capitalCentrePixel } = await import('../../src/world/tamrielCapitals.js');
-  const f = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
-  const pic = new ImgFile(); pic.load(f('TMAP00I0.IMG'), 'TMAP00I0.IMG');
-  const pal = new DFPalette(); pal.load(f('MAP.PAL'), 'MAP.PAL');
-  const pk = new ImgFile(); pk.load(f('TAMRIEL2.IMG'), 'TAMRIEL2.IMG');
-  setTamrielTrace(traceTamrielPicture(pk.getDFBitmap(), pic.getDFBitmap(), paletteReader(pal)));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the fit test/ui/tamriel4.test.js pins
-  assert.deepEqual(skyrimRows(), [29.25, 80.75]);
   const sol = capitalCentrePixel(1);
-  assert.ok(auroraLatitude(sol.px, sol.py) > 0.99, `Solitude ${auroraLatitude(sol.px, sol.py)}`);
-  const ghosts = pix(150, 26);
+  assert.ok(auroraLatitude(sol.px, sol.py) > 0.9, `Solitude ${auroraLatitude(sol.px, sol.py)}`);
+  const [sx, sy] = bayToPicture(sol.px + 0.5, sol.py + 0.5);
+  const ghosts = pix(sx, sy - 6);
   assert.deepEqual([theatreAt(...ghosts), skyTheatreAt(...ghosts), auroraLatitude(...ghosts)], [-1, SKYRIM_THEATRE, 1]);
+  assert.equal(auroraLatitude(...pix(134, 46)), 1, 'the sea north of the isles');
 });
 
 test('SKYRIM-AURORA THE DARK: by the sun\'s depth - none at 18:00, whole by 19:30 and to 04:30, gone by 06:00 (mutants: the ramp turned; the sun\'s arc unturned)', () => {

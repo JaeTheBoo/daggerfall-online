@@ -182,8 +182,8 @@
   {
     "name": "TESA14-land-on-the-bay",
     "file": "src/world/tamrielRoads.js",
-    "old": "if (!inBay(x, y) && heightAt(x, y) > WATER_BYTE) return true;",
-    "new": "if (heightAt(x, y) > WATER_BYTE) return true;",
+    "old": "const dry = (x, y) => !inBay(x, y) && heightAt(x, y) > WATER_BYTE;",
+    "new": "const dry = (x, y) => heightAt(x, y) > WATER_BYTE;",
     "tests": [
       "test/tesa14_roads.test.js"
     ]

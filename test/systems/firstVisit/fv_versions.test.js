@@ -15,7 +15,7 @@ import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computationPin, computationReach, FIRST_VISIT_COMPUTATIONS, firstVisitPins } from '../../../tools/computationPin.mjs';
 import { pinsSource, firstVisitPinsPlugin, PINS_PATH } from '../../../scripts/firstVisitPins.mjs';
-import { staleKey, keptAnswer, keepAnswer, firstVisitPin } from '../../../src/systems/firstVisit/firstVisitStore.js';
+import { staleKey, keepAnswer, firstVisitPin } from '../../../src/systems/firstVisit/firstVisitStore.js';
 import { prefetchGroundTiles, groundTilesKey, keptGroundTiles, _flushGroundTiles, _resetGroundTiles, GROUND_TILES_SCOPE } from '../../../src/world/terrain/groundTilesKept.js';
 import { prefetchPortSites, keptPortSitesOn, _flushPortSites, _resetPortSites, portSitesKey, PORT_SITES_SCOPE } from '../../../src/world/portSitesKept.js';
 import { seaField } from '../../../src/world/portSites.js';
@@ -23,7 +23,6 @@ import { keepLandPieces, LAND_PIECES_SCOPE } from '../../../src/systems/travel/l
 import { routeGround } from '../../../src/systems/travel/travelRoute.js';
 import { keptStandIn, standInScope } from '../../../src/world/ships/standInsKept.js';
 import { shipBuildScope, shipBuildKey } from '../../../src/systems/comeSailAway/shipBuildsKept.js';
-import { BAY_FIT_SCOPE } from '../../../src/world/tamriel/bayFitKept.js';
 import { storeOf, keysOf } from '../../derivedStoreFake.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -53,7 +52,7 @@ test('FIRST-VISIT REFRESH: the generator covers every cache that keeps answers -
     const near = [...text.matchAll(/from\s*'(\.[^']+)'/g)].map((m) => join(p, '..', m[1]).split(sep).join('/'));
     assert.ok(asks.has(p) || near.some((q) => asks.has(q)), `${p} keeps answers but asks no firstVisitPin - its key would not refresh on an update`);
   }
-  assert.ok(keeps.length >= 6, 'the caches were found');
+  assert.ok(keeps.length >= 5, 'the caches were found');
   assert.deepEqual([...asked.keys()].sort(), Object.keys(FIRST_VISIT_COMPUTATIONS).sort(), 'every pin asked for is generated, and every generated pin is asked for');
   const pins = firstVisitPins();
   for (const [name, pin] of Object.entries(pins)) assert.match(pin, /^[0-9a-f]{8}$/, name);
@@ -63,14 +62,14 @@ test('FIRST-VISIT REFRESH: the generator covers every cache that keeps answers -
 test('FIRST-VISIT REFRESH: the generated module is the pins, and a cache with no pin throws - never a key on undefined (mutants: a missing pin read as undefined; the module text not the pins)', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'fv-pins-'));
   try {
-    const pins = { groundTiles: '0123abcd', bayFit: 'deadbeef' };
+    const pins = { groundTiles: '0123abcd', landPieces: 'deadbeef' };
     writeFileSync(join(dir, 'pins.mjs'), pinsSource(pins));
     const mod = await import(`file:///${join(dir, 'pins.mjs').split(sep).join('/')}`);
     assert.deepEqual({ ...mod.FIRST_VISIT_PINS }, pins);
-    assert.equal(firstVisitPin('bayFit', mod.FIRST_VISIT_PINS), 'deadbeef');
+    assert.equal(firstVisitPin('landPieces', mod.FIRST_VISIT_PINS), 'deadbeef');
     assert.throws(() => firstVisitPin('portSites', mod.FIRST_VISIT_PINS), /no pin for portSites/);
-    assert.throws(() => firstVisitPin('bayFit', null), /no pin for bayFit/, 'no pins module at all');
-    assert.throws(() => firstVisitPin('bayFit', { bayFit: 'undefined' }), /no pin/);
+    assert.throws(() => firstVisitPin('landPieces', null), /no pin for landPieces/, 'no pins module at all');
+    assert.throws(() => firstVisitPin('landPieces', { landPieces: 'undefined' }), /no pin/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -153,10 +152,11 @@ test('FIRST-VISIT REFRESH: staleKey - a key of the scope that is not the one wri
 
 test('FIRST-VISIT REFRESH: a refused write sweeps nothing - the older answer stays (mutant: the sweep run whatever the write answered)', async () => {
   const store = storeOf();
-  store.m.set(`${BAY_FIT_SCOPE}old`, { k: 'old' });
+  const scope = 'fv-test:';
+  store.m.set(`${scope}old`, { k: 'old' });
   store.set = async () => null;   // the player's store, its write refused (a full quota)
-  assert.equal(await keepAnswer(store, `${BAY_FIT_SCOPE}new`, { k: 'new' }, BAY_FIT_SCOPE), false);
-  assert.deepEqual(keysOf(store, BAY_FIT_SCOPE), [`${BAY_FIT_SCOPE}old`]);
+  assert.equal(await keepAnswer(store, `${scope}new`, { k: 'new' }, scope), false);
+  assert.deepEqual(keysOf(store, scope), [`${scope}old`]);
 });
 
 test('FIRST-VISIT REFRESH: the walks\' ground tiles - a record under a new key sweeps the last, so the store holds one (mutant: no sweep)', async () => {
@@ -175,7 +175,7 @@ test('FIRST-VISIT REFRESH: the walks\' ground tiles - a record under a new key s
   _resetGroundTiles();
 });
 
-test('FIRST-VISIT REFRESH: port sites, land pieces and the Bay fit keep one record each; a picture and a ship keep one answer each, beside the others (mutants: no sweep; a scope too wide)', async () => {
+test('FIRST-VISIT REFRESH: port sites and land pieces keep one record each; a picture and a ship keep one answer each, beside the others (mutants: no sweep; a scope too wide)', async () => {
   const store = storeOf();
   // port sites: the record under an older pin goes when this one is written
   store.m.set(`${PORT_SITES_SCOPE}00000000`, new Map());
@@ -189,9 +189,6 @@ test('FIRST-VISIT REFRESH: port sites, land pieces and the Bay fit keep one reco
   // land pieces: another ground's pieces replace the last
   for (const h of [30, 40]) await keepLandPieces(routeGround(() => 0, () => h, 10, 16, 8), { roads: new Uint8Array(128) }, store);
   assert.equal(keysOf(store, LAND_PIECES_SCOPE).length, 1);
-  // the Bay fit: one, by the shared door
-  for (const k of ['a', 'b']) await keptAnswer({ key: `${BAY_FIT_SCOPE}v:${k}`, scope: BAY_FIT_SCOPE, build: () => ({ k }), store });
-  assert.deepEqual(keysOf(store, BAY_FIT_SCOPE), [`${BAY_FIT_SCOPE}v:b`]);
   // pictures: each its own scope - two pictures both kept, a picture painted anew replacing its own
   const pic = () => ({ width: 1, height: 1, data: new Uint8Array(4) });
   store.m.set(`${standInScope('test-1_1')}00000000:painted`, pic());   // under an older pin

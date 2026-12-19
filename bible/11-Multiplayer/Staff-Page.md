@@ -40,21 +40,19 @@ character's home has one every minute or few. So a homes' batch older than `PLAY
 one is on, and the tile shows 0. Homes that never sent show `-`.
 
 **The map** (`staff/app/mapView.js`) draws Tamriel as the player's game draws it, on the Metrics, Events and Gathering
-tabs alike. Past the Bay it reads the game's own trace (IndexedDB `dfo-tamriel-boot`, read only; `continent.js`) where
-the page can see it. On the staff site it cannot, so it traces `TMAP00I0.IMG` and `TAMRIEL2.IMG` on `MAP.PAL` itself,
-with the game's own tracer (`src/ui/tamrielTrace.js` `traceTamrielPicture`, `continent.js` `traceOfPictures`); the
-game's relief and fit are left off. It draws the coast, the province borders and the names with the held map's own
-functions (`src/ui/tamrielTracedLines.js`). Inside the Bay it reads `WOODS.WLD`, `CLIMATE.PAK` and `POLITIC.PAK`
-(`bayLand.js`): the game's water rule, each region's dashed border and name, and each land pixel's region, read once a
-page load for every map. Without them it draws the authored shape, and the map says it is a sketch. A tab may lay its
-own pictures over the land.
+tabs alike. Past the Bay it draws the lore land the game ships (`src/world/tamriel/loreLandData.js`), loaded as a chunk of
+its own, with no Bay seamed in (`continent.js`, `loreTrace.js` `loreTraceAlone`). So it needs none of the player's
+files for it. It draws the coast, the province borders and the names with the held map's own functions
+(`src/ui/tamrielTracedLines.js`). Inside the Bay it reads `WOODS.WLD`, `CLIMATE.PAK` and `POLITIC.PAK` (`bayLand.js`):
+the game's water rule, each region's dashed border and name, and each land pixel's region, read once a page load for
+every map. Until each part loads, it draws the authored shape, and the map says it is a sketch. A tab may lay its own
+pictures over the land.
 
 **The game's files on the staff site.** The game's own store in a browser is its site's alone, so the top bar offers
-Set ARENA2 folder, and the map Choose ARENA2 folder (`arena2Pick.js`). The seven files the page reads, the Bay's four
-and Tamriel's three, are kept in the staff site's own store (`dfo-staff`) and never leave the browser. The page then
-loads again, so every tab reads them. It reads the game's store first, then that one. The tracer loads its relief and
-its browser store only when the game traces, so the staff page reaches neither. Dots and rooms stand under the
-servers' own fit either way. The region a POLITIC.PAK value names is `src/formats/politicRegion.js`, held to
+Set ARENA2 folder, and the map Choose ARENA2 folder (`arena2Pick.js`). The Bay's four files the page reads are kept in
+the staff site's own store (`dfo-staff`) and never leave the browser. The page then loads again, so every tab reads
+them. It reads the game's store first, then that one. Dots and rooms stand under the servers' own fit, the lore land's
+(`worldFrame.js` `SERVERS_FIT`). The region a POLITIC.PAK value names is `src/formats/politicRegion.js`, held to
 `MapsFile.getRegionIndexAt` by a test, because the relay bundles `mapsFile.js`.
 
 **The Characters tab** (`staff/app/charactersTab.js`, its models in `actionsModel.js`) shows World chat at the top. Under

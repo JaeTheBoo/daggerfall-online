@@ -94,7 +94,8 @@ test('INTRO4: the last frame holds the whole of Tamriel inside the letterbox, no
       x0 = Math.min(x0, cx / cw); x1 = Math.max(x1, cx / cw); y0 = Math.min(y0, cy / cw); y1 = Math.max(y1, cy / cw);
     }
     assert.ok(x0 > -1 && x1 < 1 && y0 > -0.89 && y1 < 0.89, `all of the land in frame at ${aspect.toFixed(2)}: x ${x0.toFixed(2)}..${x1.toFixed(2)}, y ${y0.toFixed(2)}..${y1.toFixed(2)}`);
-    assert.ok(x1 - x0 > 1.1, 'and filling it, not a speck in the middle');
+    // the land's longer side on the screen binds the frame: a tall continent on a wide screen fills its height
+    assert.ok(Math.max(x1 - x0, y1 - y0) > 1.1, 'and filling it, not a speck in the middle');
     // north up: a point north of the land's middle stands higher on the screen than one south of it
     const n = pictureToFilm(170, 40), s = pictureToFilm(170, 160);
     const sy = ([wx, wz]) => (vp[1] * wx + vp[9] * wz + vp[13]) / (vp[3] * wx + vp[11] * wz + vp[15]);
@@ -193,7 +194,7 @@ test('INTRO4: the ground is the city’s own tile law, and the plan’s picture 
 });
 
 test('INTRO4: the continent - the geography’s provinces on their own ground, the Imperial City on land, the seas sea, INTRO2’s bay with Balfiera inside the Bay’s hole, borders, rivers, snow on the high ranges', () => {
-  const f = buildTamrielField({ w: 640, h: 400 }), px = f.w / 320;
+  const f = buildTamrielField({ w: 640, h: 512 }), px = f.w / 320;
   const at = (ux, uy) => { const x = Math.floor(ux * px), y = Math.floor(uy * px), i = y * f.w + x; return { h: f.rgba[i * 4 + 3], p: f.province[i], rgb: [f.rgba[i * 4], f.rgba[i * 4 + 1], f.rgba[i * 4 + 2]] }; };
   PROVINCES.forEach((p, k) => assert.equal(at(...p.label).p, k + 1, `${p.name}'s own ground under its name`));
   assert.ok(at(...IMPERIAL_CITY_AT).h > 0, 'the Imperial City stands on land');
@@ -202,7 +203,7 @@ test('INTRO4: the continent - the geography’s provinces on their own ground, t
   assert.ok(at(B.x0 + BALFIERA.x * (B.x1 - B.x0), B.y0 + BALFIERA.y * (B.y1 - B.y0)).h > 0, 'Balfiera, in the Bay');
   assert.equal(at(B.x0 + 0.3 * (B.x1 - B.x0), B.y0 + 0.49 * (B.y1 - B.y0)).h, 0, 'the Bay’s own water, west of Balfiera');
   assert.ok(f.border.some((v) => v === 255), 'the provinces’ borders are inked');
-  const throat = at(164, 42);
+  const throat = at(165, 93);
   assert.ok(throat.h > 120 && throat.rgb.every((c) => c > 180), `the Throat of the World stands high and white (${throat.h}, ${throat.rgb})`);
   assert.equal(RIVER_SEGMENTS.length, RIVERS.reduce((n, r) => n + r.pts.length - 1, 0));
   const again = buildTamrielField({ w: 320, h: 200 }), once = buildTamrielField({ w: 320, h: 200 });
@@ -220,7 +221,7 @@ test('INTRO4: the map’s words are the geography’s own - the nine provinces a
   const capital = INTRO_MAP_LABELS.filter((l) => l.kind === 'capital');
   assert.deepEqual(capital.map((l) => l.name), ['Imperial City']);
   assert.deepEqual(pictureToFilm(...capital[0].at), [0, 0], 'the film’s city is at the map’s point');
-  assert.ok(Math.abs(UNIT_M - 15360) < 1e-6, 'a picture unit is 18.75 of the Bay\u2019s 819.2 m pixels');
+  assert.ok(Math.abs(UNIT_M - 12663.9611904) < 1e-6, 'a map square is 15.458937 of the Bay\u2019s 819.2 m pixels');
   const screen = read('src/ui/intro/introScreen.js');
   assert.match(screen, /const map = make\(doc, 'div', 'intro-map'\); map\.setAttribute\('aria-hidden', 'true'\);/);
   assert.match(screen, /narrationLine\.textContent = INTRO_NARRATION\.find\(\(n\) => n\.key === line\.key\)\.text;/);

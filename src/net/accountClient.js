@@ -52,6 +52,8 @@ import { NAME_MAX } from './wire.js';   // NAME-AS: the wire's bound on a name, 
 import { LETTER_SUBJECT_MAX, LETTER_BODY_MAX, LETTER_LINES_MAX, LETTERS_SENT_MAX, LETTERS_PAIR_MAX } from './letterLaw.js';   // MAIL1: the letter's bounds, in the refusals' own sentences
 import { banRangeText, bannedText } from './safety/safetyLaw.js';   // SAFE4: a ban's bound in its refusal's sentence, from its home; AUDIT SAFE CLIENT-2: and the ban itself
 import { muteRangeText } from './moderation.js';   // AUDIT 68 S14-mute-range-text-duplicated: the mute's bound in the refusal's sentence, from its home (L10N4: its reader)
+import { LAND_LAW } from '../world/tamriel/landLaw.js';   // a claim says the land it was made on
+import { hubsOnLand } from './landWitnessLaw.js';   // and a witness's report past the Bay the land it saw
 import { HOME_CAP, RENT_ROOMS_MAX, RENT_HELD_MAX, RENT_DAYS_MAX } from './homeLaw.js';   // HOME1: the cap a refusal names; HOME-RENT: and the rooms'
 import { DECOR_YARD_CAP, DECOR_YARD_HIGH_WHY } from './decorLaw.js';   // HOME-YARD: the cap a yard's refusal names
 import { MARKS_MAX, MARKS_BANK, MARKS_MOVE_MAX, MARKS_FAUCETS } from './marksLaw.js';   // MARKS1: the bounds its refusals name; CRAFT-WRITS: a crafting writ's day
@@ -2362,7 +2364,7 @@ export function accountHomes({ fetch, storage }) {
   return {
     town: (mapId, character = null) => post('/v1/homes/town', { mapId, ...(character ? { character } : {}) }),   // HOME-RENT: the playing character's own tenancies
     mine: () => post('/v1/homes/mine', {}),
-    claim: ({ mapId, buildingKey, region, character, price, realm = null, layout = null, ground = null, townBlocks = null }) => post('/v1/homes/claim', { mapId, buildingKey, region, character, price, ...(realm ? { realm } : {}), layout: layout || null, ...(ground != null ? { ground, townBlocks } : {}) }),   // DECOR-ROOMY: the ground its price was set from   // REALM P2.2b: a realm character's record pays; WD3: the layout the town stands in, always said (null: Daggerfall's - AUDIT WD3 B2)
+    claim: ({ mapId, buildingKey, region, character, price, realm = null, layout = null, ground = null, townBlocks = null }) => post('/v1/homes/claim', { mapId, buildingKey, region, character, price, ...(realm ? { realm } : {}), layout: layout || null, land: LAND_LAW, ...(ground != null ? { ground, townBlocks } : {}) }),   // DECOR-ROOMY: the ground its price was set from   // REALM P2.2b: a realm character's record pays; WD3: the layout the town stands in, always said (null: Daggerfall's - AUDIT WD3 B2)
     layouts: () => post('/v1/homes/layouts', {}),   // WD3: every town holding a home, and the layout it keeps
     release: (mapId, buildingKey, realm = null) => post('/v1/homes/release', { mapId, buildingKey, ...(realm ? { realm } : {}) }),
     transfer: (body) => post('/v1/homes/transfer', body),
@@ -2385,7 +2387,7 @@ export function accountHomes({ fetch, storage }) {
     arenaSeen: (mapId, from) => post('/v1/homes/arena-seen', { mapId, from }),
     // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: the building a deed the realm gave names (a Knightly Order's house), held off the
     // character's record from anyone else's claim; and that hold given up as the deed sells at the bank
-    deed: ({ mapId, buildingKey, region, character, layout = null, realm = null, location = '' }) => post('/v1/homes/deed', { mapId, buildingKey, region, character, layout: layout || null, ...(realm ? { realm, location } : {}) }),
+    deed: ({ mapId, buildingKey, region, character, layout = null, realm = null, location = '' }) => post('/v1/homes/deed', { mapId, buildingKey, region, character, layout: layout || null, land: LAND_LAW, ...(realm ? { realm, location } : {}) }),
     releaseDeed: (mapId, buildingKey) => post('/v1/homes/release', { mapId, buildingKey, deed: true }),
     // PERMADEATH-HOUSES: a fallen member's home (`from`, their tombstoned realm character) taken up by the living realm
     // character of their line who carries it on (`character`) - server-account/src/homes.js inheritHome
@@ -2450,7 +2452,7 @@ export function accountGuilds({ fetch, storage }) {
     // GUILD1d (Seats-Arc 8): the hall bought and sold from the treasury, who may walk in, and the heraldry (`rid`: a change
     // after the first burns Drakes, and a change asked twice is one line)
     // AUDIT PRE-MERGE 1003 WD1: a hall is a home - the layout its town stands in, always said (null: Daggerfall's), as a claim
-    hallBuy: ({ character, mapId, buildingKey, region, price, layout = null }) => post('/v1/guilds/hall/buy', { character, mapId, buildingKey, region, price, layout: layout || null }),
+    hallBuy: ({ character, mapId, buildingKey, region, price, layout = null }) => post('/v1/guilds/hall/buy', { character, mapId, buildingKey, region, price, layout: layout || null, land: LAND_LAW }),
     hallSell: (character, at = null) => post('/v1/guilds/hall/sell', { character, ...(at ? { mapId: at.mapId, buildingKey: at.buildingKey } : {}) }),   // GUILD-HALL-SALE: at its door, the door's building
     hallEntry: (character, entry) => post('/v1/guilds/hall/entry', { character, entry }),
     // DOMAIN2 (bible/11-Multiplayer/Domains.md 6): the region's castle, bought and given up by the Guildmaster
@@ -2519,7 +2521,7 @@ export function accountRoll({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
     read: (character, lease, seed = null) => post('/v1/chapters/roll', { character, lease, ...(seed ? { seed } : {}) }),
     claim: (character, lease, rid, deltas, members) => post('/v1/chapters/claim', { character, lease, rid, deltas, members }),
     /** CHAP2a: the town this client stands in, its guild halls read off its own buildings (npcHallBook.js) */
-    witness: (hall) => post('/v1/chapters/witness', { hall }),
+    witness: (hall) => post('/v1/chapters/witness', { hall, land: LAND_LAW }),
     /** AUDIT CHAP2 E1: a developer's - a region's towns and the audit list, and a false town struck */
     halls: (region) => post('/v1/chapters/halls', { region }),
     strike: (key) => post('/v1/chapters/strike', { key }),
@@ -2545,7 +2547,7 @@ export function accountTowns({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   const post = waitedPost({ fetch, storage }, waitMs);
   return {
     econ: () => post('/v1/towns/econ', {}),
-    witness: (town, receipt) => post('/v1/towns/witness', { town, receipt }),   // AUDIT TOWN-ECON 2 SVC-1: a walk's tick
+    witness: (town, receipt) => post('/v1/towns/witness', { town, receipt, land: LAND_LAW }),   // AUDIT TOWN-ECON 2 SVC-1: a walk's tick
     strike: (map) => post('/v1/towns/strike', { map }),   // SVC-1: a developer's
     audit: (region, page = 0) => post('/v1/towns/audit', page ? { region, page } : { region }),   // BAY-LEFT-SEA: a page past the first
     /** SEA-TRADE: `sea` the indices of the receipts that vouch a dealing at a port's exchange (none sent, none) */
@@ -2565,7 +2567,7 @@ export function accountBoard({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   return {
     read: (map) => post('/v1/board/read', { map }),
     // the town's name and map pixel as this game knows them, so staff can find its board by name
-    place: ({ map, name, px, py }) => post('/v1/board/place', { map, name, px, py }),
+    place: ({ map, name, px, py }) => post('/v1/board/place', { map, name, px, py, land: LAND_LAW }),
     pin: ({ map, subject, body, days, button = null, character = null }, rid) => post('/v1/board/pin', { map, subject, body, days, button, character, rid }),
     takeDown: (id) => post('/v1/board/take-down', { id }),
     report: (id) => post('/v1/board/report', { id }),
@@ -2589,7 +2591,7 @@ export function accountSeats({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
     /** SEAT1b: the account this device is signed in as - the Watch's receipts it may claim are its alone. */
     me: () => storedSession(storage)?.id ?? null,
     list: () => post('/v1/seats/list', {}),
-    witness: (seat, domain = undefined) => post('/v1/seats/witness', { seat, ...(domain ? { domain } : {}) }),   // DOMAIN3: and its region's seat of power
+    witness: (seat, domain = undefined) => post('/v1/seats/witness', { seat, ...(domain ? { domain } : {}), land: LAND_LAW }),   // DOMAIN3: and its region's seat of power
     strike: (key) => post('/v1/seats/strike', { key }),
     voidSiege: (key) => post('/v1/seats/siege/void', { key }),   // VOID (Seats-Arc 18): a moderator's `/siege void <key>`
     // SEAT1b: influence - the standings at a seat (with the reader's own guild), a pledge set or taken down, the Watch's
@@ -2707,7 +2709,9 @@ export function accountFirmament({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS 
 /** PROF5: the market's door (server-account/src/market.js) - the Market tab's views and every act, each with the
  *  board's region and the hubs this client derived (the courier's road, witnessed - PROF0 26). */
 export function accountMarket({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
-  const post = waitedPost({ fetch, storage }, waitMs);
+  const sent = waitedPost({ fetch, storage }, waitMs);
+  // a request's hubs name the land they were worked out on: the service witnesses a province's on today's alone
+  const post = (path, body) => sent(path, body?.hubs && typeof body.hubs === 'object' ? { ...body, hubs: hubsOnLand(body.hubs) } : body);
   return {
     account: () => storedSession(storage)?.id ?? null,
     read: (req) => post('/v1/market/read', req),

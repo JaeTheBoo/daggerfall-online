@@ -10,7 +10,7 @@
 // net/ketch/ketchConstructs.js - the page reads them by key, never by those words) and the herald's Discord cards
 // (net/ketch/ketchHerald.js). The relay sets no locale; this file is what the page says. Not a DFU member. Ledger A (KETCH).
 import { t } from '../textManager.js';
-import { KT_TEXT, ketchVoyageAt, KT_STATION_CITIES } from '../../net/ketch/ketchLaw.js';
+import { KT_TEXT, ketchVoyageAt, KT_STATION_CITIES, ketchStationSide } from '../../net/ketch/ketchLaw.js';
 
 /** THE VOYAGE'S AND THE SHIP'S LINES. */
 export const KT_WORDS = Object.freeze({
@@ -94,17 +94,25 @@ export const KT_WORDS = Object.freeze({
 export const ketchCity = (theatre = 0) => KT_STATION_CITIES[theatre] ?? KT_STATION_CITIES[0];
 export const KT_STATION_WORDS = Object.freeze({
   sighted: (theatre = 0) =>
-    theatre
-      ? t('ketch.sightedAt', 'The Sky-Ketch has been sighted east of {city}.', { city: ketchCity(theatre) })
-      : KT_WORDS.sighted,
+    !theatre
+      ? KT_WORDS.sighted
+      : ketchStationSide(theatre) < 0
+        ? t('ketch.sightedWest', 'The Sky-Ketch has been sighted west of {city}.', { city: ketchCity(theatre) })
+        : t('ketch.sightedAt', 'The Sky-Ketch has been sighted east of {city}.', { city: ketchCity(theatre) }),
   arrived: (theatre = 0) =>
-    theatre
-      ? t(
-          'ketch.arrivedAt',
-          'The Sky-Ketch has arrived over {city}. Its anchor-lift is down in the fields east of the city.',
-          { city: ketchCity(theatre) },
-        )
-      : KT_WORDS.arrived,
+    !theatre
+      ? KT_WORDS.arrived
+      : ketchStationSide(theatre) < 0
+        ? t(
+            'ketch.arrivedWest',
+            'The Sky-Ketch has arrived over {city}. Its anchor-lift is down in the fields west of the city.',
+            { city: ketchCity(theatre) },
+          )
+        : t(
+            'ketch.arrivedAt',
+            'The Sky-Ketch has arrived over {city}. Its anchor-lift is down in the fields east of the city.',
+            { city: ketchCity(theatre) },
+          ),
   lowered: (theatre = 0) =>
     theatre
       ? t('ketch.loweredAt', 'The anchor-lift sets you down in the fields outside {city}.', {
@@ -226,10 +234,12 @@ export function ketchWhenLine(now, theatre = 0) {
       : t('ketch.left.docked', 'over Daggerfall, {w} left', { w });
   return t('ketch.left.departing', 'weighing anchor, {w}', { w });
 }
-/** Her phase as the map's card says it. */
-export function ketchSkyPhase(phase) {
+/** Her phase as the map's card says it, on station `theatre`'s side of its city (ketchStationSide). */
+export function ketchSkyPhase(phase, theatre = 0) {
   return phase === 'sighted'
-    ? t('ketch.sky.sighted', 'Sighted in the east')
+    ? ketchStationSide(theatre) < 0
+      ? t('ketch.sky.sightedWest', 'Sighted in the west')
+      : t('ketch.sky.sighted', 'Sighted in the east')
     : phase === 'docked'
       ? t('ketch.sky.docked', 'Keeping station over the fields')
       : t('ketch.sky.departing', 'Weighing anchor');

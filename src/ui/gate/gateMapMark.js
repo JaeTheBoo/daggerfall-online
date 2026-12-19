@@ -58,7 +58,7 @@ export function readGateMarkIn(fn, box) {
 }
 
 /** WW2 (bible/03-World/World-Wide.md): THE RINGS OF THE GATES PAST THE BAY - the host's `gates` (scenes/gate/gateLanes.js
- *  mapMarks: a ring a lane, the Bay's own is `gate`), each read as one ring is (readGateMark), over the box the sheet
+ *  mapMarks: a ring a lane, the Bay's own is `gate`), each read as one ring is (readGateMarkIn), over the box the sheet
  *  pans (`box` {x0, y0, w, h} - the continent's frame, TAMRIEL1's, the Bay's own rectangle while it is not shown), and
  *  at most GATE_MARKS_MAX of them.
  *  @param {(() => any) | undefined} fn @param {{x0:number, y0:number, w:number, h:number}} box */
@@ -72,11 +72,8 @@ export function readGateMarks(fn, box) {
   if (!Array.isArray(list)) return [];
   const out = [];
   for (const m of list.slice(0, GATE_MARKS_MAX)) {
-    const g = readGateMark(() => (m && typeof m === 'object' ? { ...m, cx: m.cx - box.x0, cy: m.cy - box.y0 } : null), {
-      width: box.w,
-      height: box.h,
-    });
-    if (g) out.push({ ...g, cx: g.cx + box.x0, cy: g.cy + box.y0 });
+    const g = readGateMarkIn(() => m, box);
+    if (g) out.push(g);
   }
   return out;
 }

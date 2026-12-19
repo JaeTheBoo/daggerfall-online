@@ -2,11 +2,11 @@
 // THE ELITE HALLS OF CYRODIIL'S TIERS, and their foes (a vault of the deep, systems/sea/seaVaults.js, holds the same).
 // A hall is a clone of a real dungeon (world/spawnedDungeons.js synthesizeDungeonLocation, on wire.js WDUN_SALT's lane)
 // on an EMPTY pixel - never a place's, nor beside one - so each tier has its full count: ten, eight, six and four, the
-// outer first, never a graveyard; the province's own dungeons are sealed. A tier is a band of the mask's depth, so its
+// outer first, never a graveyard; the province's own dungeons are sealed. A tier is a band of the mask's rings, so its
 // most-centred pixels are the candidates, spread by a farthest-point walk so a player from any side has one near. The
 // day is the relay's (wire.js `wdun` `st.day`), so every player sees the same halls. Pure: mask, pixel test, day in.
 import { WILD_RINGS } from './wildZone.js';
-import { maskWorld, ringOfDepth } from './wildMask.js';
+import { maskWorld, ringOfIndex } from './wildMask.js';
 import { WATER_SPECIES } from '../../characters/dungeonEnemies.js'; // RDBLayout's water species, one home
 import { isClassEnemyId } from '../../characters/enemy/enemyBasics.js'; // DFU's class test (DaggerfallEntity.IsClassEnemyId)
 
@@ -28,8 +28,8 @@ function rng(seed) {
   };
 }
 
-/** A cell's ring by its index, from the mask's depth (0 outside) - wildZone.js's own law (ringOfDepth). */
-const ringOf = (mask, i) => ringOfDepth(mask, mask.depth?.[i] ?? 0);
+/** A cell's ring by its index (0 outside) - the mask's own law (ringOfIndex). */
+const ringOf = ringOfIndex;
 /**
  * Each zone cell's distance, in cells, to the nearest cell of ANOTHER ring (or outside the zone) - a breadth-first walk
  * out from every cell that touches one. A hall stands where this is largest: the middle of its tier, off both borders.

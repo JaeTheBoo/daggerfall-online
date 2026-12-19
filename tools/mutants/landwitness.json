@@ -1,0 +1,258 @@
+[
+  {
+    "name": "LANDWITNESS-the-hall-unasked",
+    "file": "server-account/src/npcHalls.js",
+    "old": "  if (!witnessLandOk(h.region, land)) return { ok: true, counted: false, why: 'land' };\n",
+    "new": "",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A hall past the Bay seen on an older land would confirm what stood there."
+  },
+  {
+    "name": "LANDWITNESS-the-town-unasked",
+    "file": "server-account/src/townEcon.js",
+    "old": "  if (!witnessLandOk(t.region, land)) return { ok: true, counted: false, why: 'land' };\n",
+    "new": "",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A town past the Bay would be confirmed at the pixel it stood on before."
+  },
+  {
+    "name": "LANDWITNESS-the-seat-unasked",
+    "file": "server-account/src/townSeats.js",
+    "old": "  if (!witnessLandOk(s.region, land)) return { ok: true, counted: false, why: 'land' };\n",
+    "new": "",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A seat past the Bay, and its region's seat of power, would be confirmed on the older land."
+  },
+  {
+    "name": "LANDWITNESS-the-board-unasked",
+    "file": "server-account/src/boardPlaces.js",
+    "old": "  if (!placeLandOk(body.px, body.py, body.land)) return { ok: true, named: false };\n",
+    "new": "",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A board past the Bay would be named at the older land's pixel."
+  },
+  {
+    "name": "LANDWITNESS-the-hub-unasked",
+    "file": "server-account/src/market.js",
+    "old": " || !witnessLandOk(r, hubs.land)) continue;",
+    "new": ") continue;",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A province's hub worked out on the older land would be witnessed."
+  },
+  {
+    "name": "LANDWITNESS-the-bit-unread",
+    "file": "src/net/landWitnessLaw.js",
+    "old": "lane <= PIXEL_LANE_LAST && (id & PIXEL_BIT) !== 0;",
+    "new": "lane <= PIXEL_LANE_LAST;",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "An id in the country lanes without the bit is no pixel's."
+  },
+  {
+    "name": "LANDWITNESS-the-lairs-left",
+    "file": "src/net/landWitnessLaw.js",
+    "old": "lane <= PIXEL_LANE_LAST &&",
+    "new": "lane < PIXEL_LANE_LAST &&",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A lair's id is made from its cell's pixel too."
+  },
+  {
+    "name": "LANDWITNESS-the-capitals-taken",
+    "file": "src/net/landWitnessLaw.js",
+    "old": "lane <= PIXEL_LANE_LAST &&",
+    "new": "lane <= PIXEL_LANE_LAST + 1 &&",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A capital's slice keeps its id: its halls stand."
+  },
+  {
+    "name": "LANDWITNESS-any-land",
+    "file": "src/net/landWitnessLaw.js",
+    "old": "(region)) || land === LAND_LAW;",
+    "new": "(region)) || land == LAND_LAW;",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "The land is a number: its text names no land."
+  },
+  {
+    "name": "LANDWITNESS-every-region-free",
+    "file": "src/net/landWitnessLaw.js",
+    "old": "export const witnessLandOk = (region, land) => !isProvinceRegion(",
+    "new": "export const witnessLandOk = (region, land) => true || !isProvinceRegion(",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A province's report needs today's land."
+  },
+  {
+    "name": "LANDWITNESS-the-board-anywhere",
+    "file": "src/net/landWitnessLaw.js",
+    "old": "inBay(px, py) || land === LAND_LAW;",
+    "new": "inBay(px, py) || land !== LAND_LAW;",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A board past the Bay needs today's land."
+  },
+  {
+    "name": "LANDWITNESS-hubs-stamped-bare",
+    "file": "src/net/landWitnessLaw.js",
+    "old": "({ ...hubs, land: LAND_LAW });",
+    "new": "({ ...hubs });",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "The hubs carry the land beside them."
+  },
+  {
+    "name": "LANDWITNESS-the-client-hubs-bare",
+    "file": "src/net/accountClient.js",
+    "old": "hubs: hubsOnLand(body.hubs) }",
+    "new": "hubs: body.hubs }",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "Every market request's hubs name the land."
+  },
+  {
+    "name": "LANDWITNESS-the-client-hall-bare",
+    "file": "src/net/accountClient.js",
+    "old": "post('/v1/chapters/witness', { hall, land: LAND_LAW })",
+    "new": "post('/v1/chapters/witness', { hall })",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A hall report names the land."
+  },
+  {
+    "name": "LANDWITNESS-the-client-town-bare",
+    "file": "src/net/accountClient.js",
+    "old": "{ town, receipt, land: LAND_LAW }",
+    "new": "{ town, receipt }",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A town report names the land."
+  },
+  {
+    "name": "LANDWITNESS-the-client-board-bare",
+    "file": "src/net/accountClient.js",
+    "old": "{ map, name, px, py, land: LAND_LAW }",
+    "new": "{ map, name, px, py }",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A board's name names the land."
+  },
+  {
+    "name": "LANDWITNESS-the-client-seat-bare",
+    "file": "src/net/accountClient.js",
+    "old": "...(domain ? { domain } : {}), land: LAND_LAW }",
+    "new": "...(domain ? { domain } : {}) }",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A seat report names the land."
+  },
+  {
+    "name": "LANDWITNESS-switch-country-halls-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "DELETE FROM world_witness WHERE kind = 'npchall'",
+    "new": "DELETE FROM world_witness WHERE kind = 'npchall-kept'",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A countryside place's halls name other ground."
+  },
+  {
+    "name": "LANDWITNESS-switch-hall-strikes-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "DELETE FROM npc_hall_strikes WHERE",
+    "new": "DELETE FROM npc_hall_strikes WHERE 0 AND",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A struck countryside id names other ground."
+  },
+  {
+    "name": "LANDWITNESS-switch-chapters-uncounted",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "UPDATE npc_hall_regions SET ver = ver + 1 WHERE region >= 62;",
+    "new": "UPDATE npc_hall_regions SET ver = ver + 1 WHERE region >= 71;",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A province's chapters are counted again from the halls that stand."
+  },
+  {
+    "name": "LANDWITNESS-switch-seats-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "DELETE FROM world_witness WHERE kind = 'seat' AND region >= 62;",
+    "new": "DELETE FROM world_witness WHERE kind = 'seat' AND region >= 71;",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A seat's report names its pixel."
+  },
+  {
+    "name": "LANDWITNESS-switch-seat-facts-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "DELETE FROM seat_facts_kept;",
+    "new": "DELETE FROM seat_facts_kept WHERE 0;",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "The kept seat facts are counted again."
+  },
+  {
+    "name": "LANDWITNESS-switch-domains-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "DELETE FROM town_domain_witness WHERE region >= 62;",
+    "new": "DELETE FROM town_domain_witness WHERE region >= 71;",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A province's seat of power is said again."
+  },
+  {
+    "name": "LANDWITNESS-switch-town-reports-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "DELETE FROM world_witness WHERE kind = 'town' AND (region >= 62",
+    "new": "DELETE FROM world_witness WHERE kind = 'town' AND (region >= 71",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A town's report names its pixel."
+  },
+  {
+    "name": "LANDWITNESS-switch-towns-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "DELETE FROM town_econ_towns WHERE region >= 62 OR",
+    "new": "DELETE FROM town_econ_towns WHERE region >= 71 OR",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A confirmed town past the Bay holds its older pixel."
+  },
+  {
+    "name": "LANDWITNESS-switch-acts-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "DELETE FROM town_econ_acts WHERE",
+    "new": "DELETE FROM town_econ_acts WHERE 0 AND",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A countryside id's trade was other ground's."
+  },
+  {
+    "name": "LANDWITNESS-switch-days-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "DELETE FROM town_econ_days WHERE",
+    "new": "DELETE FROM town_econ_days WHERE 0 AND",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A countryside id's days were other ground's."
+  },
+  {
+    "name": "LANDWITNESS-switch-struck-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "DELETE FROM town_econ_struck WHERE",
+    "new": "DELETE FROM town_econ_struck WHERE 0 AND",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A struck lair id names other ground."
+  },
+  {
+    "name": "LANDWITNESS-switch-shares-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "DELETE FROM town_econ_kept;",
+    "new": "DELETE FROM town_econ_kept WHERE 0;",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "The kept shares are counted again."
+  },
+  {
+    "name": "LANDWITNESS-switch-hubs-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "DELETE FROM world_witness WHERE kind = 'hub' AND region >= 62;",
+    "new": "DELETE FROM world_witness WHERE kind = 'hub' AND region >= 71;",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A province's hub report names its pixel."
+  },
+  {
+    "name": "LANDWITNESS-switch-boards-past-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "NOT (px >= 0 AND px < 1000 AND py >= 0 AND py < 500)",
+    "new": "NOT (px >= 0 AND px < 2000 AND py >= 0 AND py < 1000)",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A board past the Bay holds its older pixel."
+  },
+  {
+    "name": "LANDWITNESS-switch-boards-country-kept",
+    "file": "server-account/migrations/0240_land_witness.sql",
+    "old": "OR ((((map_id) >> 20) & 4095)",
+    "new": "AND ((((map_id) >> 20) & 4095)",
+    "tests": ["test/server/landwitness.test.js"],
+    "note": "A countryside board's id names other ground."
+  }
+]

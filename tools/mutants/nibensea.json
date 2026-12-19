@@ -1,51 +1,5 @@
 [
   {
-    "name": "NIBEN-course-corners-only",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "      const [ax, ay] = run[Math.max(0, k - 1)], [bx, by] = run[k];\n      for (let x = ax, y = ay; ; x += Math.sign(bx - ax), y += Math.sign(by - ay)) {\n        out.set(",
-    "new": "      const [ax, ay] = run[k], [bx, by] = run[k];\n      for (let x = ax, y = ay; ; x += Math.sign(bx - ax), y += Math.sign(by - ay)) {\n        out.set(",
-    "tests": [
-      "test/world/nibensea.test.js"
-    ]
-  },
-  {
-    "name": "NIBEN-walk-a-corner-short",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "    for (let k = 0; k < run.length; k++) {\n      const [ax, ay] = run[Math.max(0, k - 1)], [bx, by] = run[k];\n      for (let x = ax, y = ay; ; x += Math.sign(bx - ax), y += Math.sign(by - ay)) {\n        out.set(",
-    "new": "    for (let k = 0; k < run.length - 1; k++) {\n      const [ax, ay] = run[Math.max(0, k - 1)], [bx, by] = run[k];\n      for (let x = ax, y = ay; ; x += Math.sign(bx - ax), y += Math.sign(by - ay)) {\n        out.set(",
-    "tests": [
-      "test/world/nibensea.test.js"
-    ]
-  },
-  {
-    "name": "NIBEN-guard-unread",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "  if (w !== 320 || h !== 200 || NIBEN_JOINS.some(([x, y]) => land[y * w + x])) return 0;",
-    "new": "  if (w !== 320 || h !== 200) return 0;",
-    "tests": [
-      "test/world/nibensea.test.js"
-    ]
-  },
-  {
-    "name": "NIBEN-province-kept",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "    if (land[i]) { land[i] = 0; province[i] = 0; opened++; }",
-    "new": "    if (land[i]) { land[i] = 0; opened++; }",
-    "tests": [
-      "test/world/nibensea.test.js"
-    ]
-  },
-  {
-    "name": "NIBEN-unopened",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "  if (niben) openNiben(land, province, w, h);   // NIBEN-SEA",
-    "new": "  if (niben && false) openNiben(land, province, w, h);   // NIBEN-SEA",
-    "tests": [
-      "test/world/nibensea.test.js",
-      "test/ui/tamriel4.test.js"
-    ]
-  },
-  {
     "name": "CANAL-span-unread",
     "file": "src/world/tamriel/tamrielLand.js",
     "old": "  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (idAt(cx + dx, cy + dy) !== id) return null;\n",
@@ -142,24 +96,6 @@
     "file": "src/scenes/naval/worldLanes.js",
     "old": "export const beyondPathPx = (lane) =>\n  Math.max(BEYOND_LANE_PATH_PX, 2 * Math.max(lane.a.reach ?? 0, lane.b.reach ?? 0), lane.path ?? 0); // a lone port's lane its own (`path`)",
     "new": "export const beyondPathPx = (lane) => Math.max(BEYOND_LANE_PATH_PX, lane.path ?? 0) + 0 * (lane.a.reach ?? 0); // AUDIT SEA PATHS O2: a lone port's lane its own (`path`)",
-    "tests": [
-      "test/world/nibensea.test.js"
-    ]
-  },
-  {
-    "name": "NIBEN-relief-bake-reads-the-river",
-    "file": "tools/bakeTamrielRelief.mjs",
-    "old": "  const trace = await preloadTamrielTrace({ fetchBytes, palette: pal, relief: false, niben: false }); // AUDIT TESA II G2: never its own output; NIBEN-SEA: the painting's own coasts (the player's trace masks the river)",
-    "new": "  const trace = await preloadTamrielTrace({ fetchBytes, palette: pal, relief: false }); // AUDIT TESA II G2: never its own output; NIBEN-SEA: the painting's own coasts (the player's trace masks the river)",
-    "tests": [
-      "test/world/tamrielrelief.test.js"
-    ]
-  },
-  {
-    "name": "BOOT-the-bake-kept",
-    "file": "src/ui/tamrielTrace.js",
-    "old": "  const store = niben ? bootStore(indexedDBRef) : null;",
-    "new": "  const store = bootStore(indexedDBRef);",
     "tests": [
       "test/world/nibensea.test.js"
     ]

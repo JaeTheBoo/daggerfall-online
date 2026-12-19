@@ -1500,8 +1500,8 @@
   {
     "name": "T-DOOR-WITNESS-PATH",
     "file": "src/net/accountClient.js",
-    "old": "witness: (hall) => post('/v1/chapters/witness', { hall }),",
-    "new": "witness: (hall) => post('/v1/chapters/witnes', { hall }),",
+    "old": "witness: (hall) => post('/v1/chapters/witness', { hall, land: LAND_LAW }),",
+    "new": "witness: (hall) => post('/v1/chapters/witnes', { hall, land: LAND_LAW }),",
     "tests": [
       "test/net/audit_chap1.test.js",
       "test/net/audit_chap2.test.js",
@@ -1512,7 +1512,7 @@
   {
     "name": "T-DOOR-WITNESS-BODY",
     "file": "src/net/accountClient.js",
-    "old": "witness: (hall) => post('/v1/chapters/witness', { hall }),",
+    "old": "witness: (hall) => post('/v1/chapters/witness', { hall, land: LAND_LAW }),",
     "new": "witness: (hall) => post('/v1/chapters/witness', hall),",
     "tests": [
       "test/net/audit_chap1.test.js",

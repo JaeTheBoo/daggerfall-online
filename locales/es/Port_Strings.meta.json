@@ -19359,6 +19359,11 @@
   "tr": "0a7fc1fa7e99",
   "by": "claude-in-session"
  },
+ "ketch.arrivedWest": {
+  "en": "07f73176efaa",
+  "tr": "f47c86cc21a4",
+  "by": "claude-in-session"
+ },
  "ketch.bar.endsIn": {
   "en": "71cc8d614899",
   "tr": "95f3c64b84fe",
@@ -20059,6 +20064,11 @@
   "tr": "44c8770fc36a",
   "by": "claude-in-session"
  },
+ "ketch.sightedWest": {
+  "en": "30badbec06ee",
+  "tr": "58efcad8dcc6",
+  "by": "claude-in-session"
+ },
  "ketch.sky.departing": {
   "en": "38abe881baee",
   "tr": "714d4b74686e",
@@ -20082,6 +20092,11 @@
  "ketch.sky.sighted": {
   "en": "03aa052822dd",
   "tr": "b51ee05d9c94",
+  "by": "claude-in-session"
+ },
+ "ketch.sky.sightedWest": {
+  "en": "1b582452142f",
+  "tr": "c7e432fb620f",
   "by": "claude-in-session"
  },
  "ketch.sky.up": {
@@ -48242,6 +48257,21 @@
  "wild.store.locked": {
   "en": "06bd34e2ce11",
   "tr": "25bf21d5fdf7",
+  "by": "claude-in-session"
+ },
+ "world.landCarry.nearest": {
+  "en": "ef1c961db89d",
+  "tr": "24da1f216b23",
+  "by": "claude-in-session"
+ },
+ "world.landCarry.questsEnded": {
+  "en": "6c7ff0106e5a",
+  "tr": "0aad8ab15ca9",
+  "by": "claude-in-session"
+ },
+ "world.landCarry.town": {
+  "en": "420d42ee8602",
+  "tr": "7486eef4acef",
   "by": "claude-in-session"
  },
  "yard.admiraltyShort": {

@@ -1,7 +1,6 @@
 {
  "pixel-id": {
   "src/net/townEconLaw.js": 2,
-  "src/scenes/naval/worldLanes.js": 1,
   "src/scenes/snowfallHost.js": 1,
   "src/scenes/world.js": 1,
   "src/systems/livingWorld/beyondWays.js": 1,
@@ -18,7 +17,6 @@
   "src/world/road/roadNetwork.js": 19,
   "src/world/roadsProducer.js": 1,
   "src/world/spawnedDungeons.js": 1,
-  "src/world/tamriel/bayFitKept.js": 1,
   "src/world/tamrielRoads.js": 3,
   "src/world/terrain/terrainGen.js": 1,
   "src/world/terrain/terrainHelper.js": 4,
@@ -78,7 +76,6 @@
   "src/world/road/roadNetwork.js": 2,
   "src/world/spawnedDungeons.js": 1,
   "src/world/streamingWorld.js": 1,
-  "src/world/tamriel/bayFitKept.js": 1,
   "src/world/tamriel/tamrielRaster.js": 1,
   "src/world/tamrielCountry.js": 2,
   "src/world/tamrielRoads.js": 1,

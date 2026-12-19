@@ -196,7 +196,7 @@ test('TOWN-ECON TE2 the door and the wiring: the three routes; the world host bu
   await door.witness({ map: 1 });
   await door.watch(['r']);
   await door.watch(['r', 's'], [1]);   // SEA-TRADE: the dealings' ticks
-  assert.deepEqual(sent.map(([p, b]) => [p, Object.keys(b).filter((k) => k !== 'secret')]), [['/v1/towns/econ', []], ['/v1/towns/witness', ['town']], ['/v1/towns/watch', ['receipts']], ['/v1/towns/watch', ['receipts', 'sea']]]);
+  assert.deepEqual(sent.map(([p, b]) => [p, Object.keys(b).filter((k) => k !== 'secret')]), [['/v1/towns/econ', []], ['/v1/towns/witness', ['town', 'land']], ['/v1/towns/watch', ['receipts']], ['/v1/towns/watch', ['receipts', 'sea']]]);
   assert.deepEqual(sent.at(-1)[1].sea, [1]);
   const w = rd('src/scenes/world.js');
   assert.match(w, /online\.onWatch = \(r\) => \{ seatBook\?\.keepWatch\(r\); motherlodeBook\?\.watch\(r\); townEcon\.keepWatch\(r\); \};/);
@@ -325,7 +325,7 @@ test('AUDIT TOWN-ECON 2 the client\'s fixes: a pixel the service says is full to
   signed.setItem(SESSION_KEY, JSON.stringify({ secret: 'sek', id: ME }));
   const door = accountTowns({ fetch: async (u, i) => { posted.push([new URL(u).pathname, JSON.parse(i.body)]); return new Response('{"ok":true}', { status: 200 }); }, storage: signed });
   await door.strike(42); await door.audit(17); await door.witness({ map: 1 }, 'k1.r.s'); await door.audit(64, 2);
-  assert.deepEqual(posted.map(([p, b]) => [p, Object.keys(b).filter((k) => k !== 'secret')]), [['/v1/towns/strike', ['map']], ['/v1/towns/audit', ['region']], ['/v1/towns/witness', ['town', 'receipt']], ['/v1/towns/audit', ['region', 'page']]]);   // BAY-LEFT-SEA: a page past the first
+  assert.deepEqual(posted.map(([p, b]) => [p, Object.keys(b).filter((k) => k !== 'secret')]), [['/v1/towns/strike', ['map']], ['/v1/towns/audit', ['region']], ['/v1/towns/witness', ['town', 'receipt', 'land']], ['/v1/towns/audit', ['region', 'page']]]);   // BAY-LEFT-SEA: a page past the first
   // the world host's wiring
   const w = rd('src/scenes/world.js');
   assert.match(w, /chapters: chapterSheet, clockHeard: \(\) => _sharedClockHeard,/);

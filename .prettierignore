@@ -57,6 +57,7 @@
 !/server-account/src/keptBoard.js
 !/server-account/src/ketch.js
 !/server-account/src/lamp.js
+!/server-account/src/landRefunds.js
 !/server-account/src/leanWitness.js
 !/server-account/src/ledger.js
 !/server-account/src/lostSpoils.js
@@ -537,6 +538,8 @@
 !/src/net/ketch/*.mjs
 !/src/net/kingdomLaw.js
 !/src/net/kingsGambit.js
+!/src/net/landRefundLaw.js
+!/src/net/landWitnessLaw.js
 !/src/net/legalLaw.js
 !/src/net/loneSleep.js
 !/src/net/lostLaw.js
@@ -2655,12 +2658,12 @@
 !/src/world/superDungeon/sdWorksModel.js
 !/src/world/tamriel/
 /src/world/tamriel/*
-!/src/world/tamriel/bayFitKept.js
 !/src/world/tamriel/ghostfence.js
 !/src/world/tamriel/ghostfenceModel.js
 !/src/world/tamriel/groundDress.js
 !/src/world/tamriel/groundDressClient.js
 !/src/world/tamriel/groundDressWorker.js
+!/src/world/tamriel/loreCauseway.js
 !/src/world/tamriel/redMountain.js
 !/src/world/tamriel/skyrimAurora.js
 !/src/world/tamriel/tamrielBootCache.js
@@ -2745,6 +2748,10 @@
 !/test/render/
 /test/render/*
 !/test/render/grassthread.test.js
+!/test/server/
+/test/server/*
+!/test/server/landrefunds.test.js
+!/test/server/landwitness.test.js
 !/test/systems/
 /test/systems/*
 !/test/systems/naval/
@@ -2805,7 +2812,6 @@
 !/tools/bakeMeadow.mjs
 !/tools/bakePistolet.mjs
 !/tools/bakeSteelPlate.mjs
-!/tools/bakeTamrielRelief.mjs
 !/tools/bakeThunderlock.mjs
 !/tools/bakeTownsfolk.mjs
 !/tools/bakeWagons.mjs
@@ -3263,7 +3269,6 @@
 !/tools/supportAsksProbe.mjs
 !/tools/survTierProbe.mjs
 !/tools/talkProbe.mjs
-!/tools/tamrielFitProbe.mjs
 !/tools/tamrielWide.mjs
 !/tools/tavernProbe.mjs
 !/tools/teleportProbe.mjs

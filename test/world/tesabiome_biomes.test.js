@@ -5,8 +5,7 @@
 // pinned again on the player's own trace - the land the game runs on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import {
   BIOMES, BIOME_BY_KEY, PEAKS_LIFT, BIOME_WANDER, SEED_SNAP, CITY_GROUND, BIOMES_VERSION, BIOME_CACHE_MAX, biomeAtPicture, wanderPoint,
   tamrielBiomeAt, biomeCacheSize, dropBiomeCache, biomeStamp, standSeeds,
@@ -22,6 +21,8 @@ import { createJungleHost } from '../../src/scenes/jungleHost.js';
 import { inputsPrint } from '../../src/world/tamrielRoads.js';
 import { setAirGround, pixelAir } from '../../src/systems/weather/airTemperature.js';
 import { TERRAIN_SIZE as PIXEL_M } from '../../src/world/terrain/terrainSampler.js';
+import { TOWN_SLOT } from '../../src/world/tamrielPlaces.js';
+import { installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const city = (name) => CITIES.find((c) => c.name === name).at;
@@ -58,7 +59,7 @@ test('TESA-BIOME: every province is split into zones - each a land climate, its 
   assert.deepEqual(BIOMES.filter((b) => b.peaks === true).map((b) => b.province).sort(),
     ['Hammerfell', 'HighRock', 'Imperial', 'Morrowind', 'Skyrim', 'Sumurset'], 'six provinces have peaks');
   assert.deepEqual(BIOMES.filter((b) => Array.isArray(b.peaks)).map((b) => [b.key, [...b.peaks]]), [['morrowindRedMountain', ['Red Mountain']]]);
-  assert.equal(BIOMES_VERSION, 5);   // PIN MOVED (TAMRIEL-RELIEF): the peaks on the heightmap where the trace stands; PIN MOVED (IC-RING): the valley moved with its city; PIN MOVED (AUDIT TESA II)
+  assert.equal(BIOMES_VERSION, 7);
 });
 
 test('TESA-BIOME: on the authored rings every city stands in its own zone, and every zone holds land', () => {
@@ -99,7 +100,7 @@ test('TESA-BIOME: the peaks by range - each range\'s spine its province\'s peaks
   assert.equal(biomeAtPicture('Imperial', ...spine('Jerall Mountains', 1))?.key, 'cyrodiilJerall');
   assert.equal(biomeAtPicture('Skyrim', ...spine('Throat of the World', 1))?.key, 'skyrimPeaks');
   assert.equal(biomeAtPicture('Sumurset', ...spine('Eton Nir', 0))?.key, 'summersetEtonNir');
-  assert.equal(biomeAtPicture('Morrowind', ...spine('Velothi Mountains', 1))?.key, 'morrowindVelothi');
+  assert.equal(biomeAtPicture('Morrowind', ...spine('Velothi Mountains', 2))?.key, 'morrowindVelothi');   // its second point is Blacklight's own ground
   assert.equal(biomeAtPicture('Hammerfell', ...spine('Dragontail Mountains', 1))?.key, 'hammerfellDragontail');
   // AUDIT TESA-BIOME Z6/L2: Red Mountain - ash and an air of its own, the Velothi wall's peaks not its
   for (const k of [0, 1]) assert.equal(biomeAtPicture('Morrowind', ...spine('Red Mountain', k))?.key, 'morrowindRedMountain', `Red Mountain ${k}`);
@@ -130,23 +131,23 @@ test('TESA-BIOME: a city\'s own ground - within CITY_GROUND of its stood seed a 
       for (const [dx, dy] of [[0, 0], [1.4, 0], [0, -1.4], [-1, 1]]) assert.equal(biomeAtPicture(prov, sx + dx, sy + dy), b, `${b.key} at ${dx},${dy}`);
     }
   }
-  // a heart stood on another zone's city gives way (Gilane's coast on the freeware trace): none stands within CITY_GROUND
+  // a heart stood on another zone's city gives way: none stands within CITY_GROUND
   for (const list of seeds.values()) {
     const cities = list.filter((s) => s[3]);
     for (const s of list) if (!s[3]) assert.ok(!cities.some((c) => c[0] !== s[0] && Math.hypot(c[1] - s[1], c[2] - s[2]) < CITY_GROUND), `${s[0].key}'s heart`);
   }
-  // a synthetic trace that makes it happen: the Imperial province four pixels about the Imperial City's corner (171, 99) -
-  // the Nibenay's five hearts within SEED_SNAP all stand 0.71 from the city, and give way to it (PIN MOVED, IC-RING: the
-  // city in the middle of Lake Rumare's ring, its corner (178, 96) before)
+  // a synthetic trace that makes it happen: the Imperial province four pixels about the Imperial City (167.58, 130.66) - the
+  // Nibenay's five hearts within SEED_SNAP all stand within a pixel of the city, and give way to it
   const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
-  for (let y = 98; y <= 99; y++) for (let x = 170; x <= 171; x++) { land[y * w + x] = 1; province[y * w + x] = 9; }
+  for (let y = 130; y <= 131; y++) for (let x = 167; x <= 168; x++) { land[y * w + x] = 1; province[y * w + x] = 9; }
   setTamrielTrace({ w, h, land, province, dist: null });
   try {
     assert.equal(PROVINCE_OF_ID[9], 'Imperial');
-    // PIN MOVED (IC-RING): Colovia's Chorrol and Skingrad, fifteen units west of the city's new corner, snap onto the four
-    // pixels too - the law read is the Nibenay's: its hearts give way, its city stands
+    // Skingrad and Bravil snap onto the four pixels too - the law read is the Nibenay's: its hearts give way, its cities stand
     const stood = standSeeds().get('Imperial').map(([b, x, y, isCity]) => [b.key, x, y, isCity]);
-    assert.deepEqual(stood.filter(([k]) => k.startsWith('cyrodiilNibenay')), [['cyrodiilNibenayValley', 171, 99, true]]);
+    // and Weye, the valley's other city, onto the pixel south of the Imperial City's
+    assert.deepEqual(stood.filter(([k]) => k === 'cyrodiilNibenayValley'), [['cyrodiilNibenayValley', 167.58, 130.66, true], ['cyrodiilNibenayValley', 167.5, 131.5, true]]);
+    assert.ok(stood.filter(([k]) => k === 'cyrodiilNibenay').every(([, , , isCity]) => isCity), 'the Nibenay\'s hearts gave way');
   } finally { setTamrielTrace(null); }
 });
 
@@ -182,21 +183,21 @@ test('TESA-BIOME: the border wanders - two octaves of value noise move the point
 
 test('TESA-BIOME: the seeds stand on the land in use - a seed off its province\'s land moved onto the nearest of it within SEED_SNAP, one with none left out', () => {
   assert.equal(SEED_SNAP, 18);
-  // a synthetic trace: the Imperial province alone, a block at x 170..189, y 90..99 - the Imperial City on it, Cheydinhal (200, 90)
-  // eleven units east of it, Anvil (138, 112) past the reach
+  // a synthetic trace: the Imperial province alone, a block at x 158..178, y 125..141 - the Imperial City on it, Cheydinhal
+  // (189, 114.9) fifteen units north-east of it, Anvil and Kvatch past the reach
   const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
   const imperialId = Number(Object.keys(PROVINCE_OF_ID).find((k) => PROVINCE_OF_ID[k] === 'Imperial'));
-  for (let y = 90; y < 100; y++) for (let x = 170; x < 190; x++) { land[y * w + x] = 1; province[y * w + x] = imperialId; }
+  for (let y = 125; y < 142; y++) for (let x = 158; x < 179; x++) { land[y * w + x] = 1; province[y * w + x] = imperialId; }
   setTamrielTrace({ w, h, land, province, dist: null });
   try {
-    assert.equal(provinceKeyAt(178.5, 96.5), 'Imperial');
+    assert.equal(provinceKeyAt(165.5, 135.5), 'Imperial');
     const list = standSeeds().get('Imperial');
     const of = (key) => list.filter(([b]) => b.key === key).map(([, x, y]) => [x, y]);
     assert.deepEqual(of('cyrodiilNibenayValley')[0], city('Imperial City'), 'on the land: where it stands');
-    assert.ok(of('cyrodiilNibenay').some(([x, y]) => x === 189.5 && y === 90.5), 'Cheydinhal moved onto the block\'s nearest pixel');
+    assert.ok(of('cyrodiilNibenay').some(([x, y]) => x === 178.5 && y === 125.5), 'Cheydinhal moved onto the block\'s nearest pixel');
     assert.ok(list.every(([, x, y]) => provinceKeyAt(x, y) === 'Imperial'), 'every stood seed on the province');
     assert.deepEqual(of('cyrodiilGoldCoast'), [], 'the Gold Coast past the reach: left out');
-    assert.equal(biomeAtPicture('Imperial', 172.5, 92.5)?.province, 'Imperial');
+    assert.equal(biomeAtPicture('Imperial', 162.5, 133.5)?.province, 'Imperial');
   } finally { setTamrielTrace(null); }
 });
 
@@ -297,12 +298,12 @@ test('TESA-BIOME: the jungle field reads past the Bay through `beyond` - Cyrodii
   const ch = pixelAt(city('Cheydinhal'));
   assert.equal(plain.at(...ch), -(plain.reach + 0.5), 'off the map the Bay\'s field reads outside');
   assert.equal(wide.inside(...ch), 1);
-  assert.ok(wide.at(...pixelAt([200, 100])) > wide.reach, 'deep in the Nibenay\'s ring');
+  assert.ok(wide.at(...pixelAt([178, 130])) > wide.reach, 'deep in the Nibenay\'s ring');
   assert.equal(wide.inside(...pixelAt(city('Imperial City'))), 0, 'the valley\'s grassland is not jungle');
   assert.equal(wide.inside(...pixelAt(city('Anvil'))), 0, 'the Gold Coast is not jungle');
   // a far pixel's distance is the float32 the map's typed array keeps (P9 J1), and a capped field answers the same after its
   // maps drop (J2/J3: the answers are pure, a dropped pixel read again)
-  const far = wide.at(...pixelAt([200, 100]));
+  const far = wide.at(...pixelAt([178, 130]));
   assert.equal(Math.fround(far), far);
   // and along the valley's eastern edge, where a distance is a diagonal's (no half-step a float64 and a float32 both hold)
   const [vx, vy] = pixelAt(city('Imperial City'));
@@ -345,24 +346,17 @@ function areas(stride) {
   return out;
 }
 
-// ── AUDIT TESA-BIOME Z1/Z2: THE LAND THE GAME RUNS ON - the player's own trace off the freeware data at its fit ─────────
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
-test('TESA-BIOME with ARENA2: on the player\'s own trace every zone holds land and every city\'s stood place is in its own zone - the Tenmar, the Frozen Coast and Gilane among them', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
+// ── THE LAND THE GAME RUNS ON: the lore land at its own fit ─────────────────────────────────────────────────────────────
+test('TESA-BIOME with ARENA2: on the lore land every zone holds land and every city\'s stood place is in its own zone - the Tenmar, the Frozen Coast and Gilane among them', { skip: NO_ARENA2 }, async () => {
   const { arenaPixels, setArenaStanding } = await import('../../src/world/arenaPlaces.js');
-  const fetchBytes = async (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(await fetchBytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes, palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the freeware's fit (test/ui/tamriel4.test.js)
+  await installLoreWorld();
   setArenaStanding(true);
   try {
     const area = areas(3);
     for (const b of BIOMES) assert.ok((area.get(b.key) ?? 0) >= 9, `${b.key} holds land on the trace (${area.get(b.key) ?? 0})`);
     assert.ok(area.get('elsweyrTenmar') > 500, 'the Tenmar (it held none)');
     assert.ok(area.get('skyrimFrozenCoast') > 1000, 'the Frozen Coast');
-    const stood = arenaPixels().stood.filter((p) => p.kind === 'city-state');
+    const stood = arenaPixels().stood.filter((p) => p.id < TOWN_SLOT);
     for (const c of CITIES) {
       const s = stood.find((p) => p.name === c.name);
       assert.ok(s, `${c.name} stands`);

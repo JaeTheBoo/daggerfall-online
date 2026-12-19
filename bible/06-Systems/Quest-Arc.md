@@ -63,6 +63,10 @@ Every rule below is a departure from DFU, named for that reason.
   script placed and a fault took away, keeping progress (`src/systems/quest/questRepair.js`).
 - **The main story's dungeons are no random quest's**: a remote dungeon draw never lands in one, and an old save's site
   that did is drawn again at load (`place.js` `_reseatStoryDungeon`).
+- **A quest on ground the land moved ends quietly.** When a save from an older land past the Bay loads, each unfinished
+  quest with a site on a countryside place or a lair ends as an error ends one (`machine.js`
+  `endQuestsOnMovedGround`): no standing lost, no journal entry, its items out of the pack. The player is told once
+  (`bible/03-World/Tamriel.md`, "Quests past the Bay").
 - **The main quest's backbone is kept**: if S0000999 failed to start, it is started again (`src/systems/quest/mainSpine.js`
   `spineOwed`). A classic import is owed nothing. A game holds one backbone, one curse and one opener: a start of one
   that stands starts nothing (`machine.js` `standingSingle`).

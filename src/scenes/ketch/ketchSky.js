@@ -21,7 +21,7 @@
 // was), its collider its own bucket (the Bay's own KT_SKY_BUCKET, every other station's `kt:sky:<lane>`).
 //
 // Not a DFU member: Daggerfall has no airship. Ledger A (KETCH).
-import { ketchVoyageAt, KT_SIGHT_MS } from '../../net/ketch/ketchLaw.js';
+import { ketchVoyageAt, KT_SIGHT_MS, ketchStationSide } from '../../net/ketch/ketchLaw.js';
 import { KT_ANCHOR_LIFT, deckToDungeon } from '../../net/ketch/ketchDeck.js';
 import {
   buildKetchShip,
@@ -78,10 +78,18 @@ const smooth = (k) => {
  * WHERE SHE IS at `now` (relay ms): her middle's offset from her station's (`dx` east, `dy` up, `dz` north - metres), her
  * turn (`yaw` - 0 her station's heading, bow south; PI/2 bow west), her lift let down (`lift`, 0 up to 1 on the fields),
  * whether she moves (`moving`), the voyage - or null: no Ketch in the sky. KETCH-EVERYWHERE: station `theatre`'s (the
- * Bay's by default). Pure.
+ * Bay's by default); on one kept west of its city (ketchStationSide) the east's, turned half round about the city. Pure.
  * @param {number} now @param {number} [theatre]
  */
 export function ketchSkyPose(now, theatre = 0) {
+  const p = eastPose(now, theatre);
+  if (!p || ketchStationSide(theatre) > 0) return p;
+  return { ...p, dx: -p.dx || 0, dz: -p.dz || 0, yaw: p.yaw + Math.PI };
+}
+
+/** Her pose on the east side of her city, as Daggerfall's: in from the east, station bow south, away west. Turned half
+ *  round, the west side's: in from the west, station bow north, away east (ketchSkyPose). */
+function eastPose(now, theatre) {
   const v = ketchVoyageAt(now, theatre),
     S = KT_SKY;
   if (v.phase === 'away') return null;
@@ -122,6 +130,12 @@ export function ketchSkyPose(now, theatre = 0) {
 export const KT_STATION_MID = Object.freeze({ x: KT_STATION.x, z: KT_STATION.z + KT_SKY.centre });
 /** Where her anchor-lift hangs from the city's centre at her station (scene metres east, north). */
 export const KT_LIFT_AT = Object.freeze({ x: KT_STATION.x + KT_ANCHOR_LIFT.x, z: KT_STATION.z + KT_ANCHOR_LIFT.z });
+const WEST_MID = Object.freeze({ x: -KT_STATION_MID.x, z: -KT_STATION_MID.z });
+const WEST_LIFT = Object.freeze({ x: -KT_LIFT_AT.x, z: -KT_LIFT_AT.z });
+/** Station `theatre`'s middle and anchor-lift from her city's centre: the east's (KT_STATION_MID, KT_LIFT_AT), or on a
+ *  station kept west (ketchStationSide) the east's turned half round about the city's centre. */
+export const ketchStationMid = (theatre = 0) => (ketchStationSide(theatre) > 0 ? KT_STATION_MID : WEST_MID);
+export const ketchLiftAt = (theatre = 0) => (ketchStationSide(theatre) > 0 ? KT_LIFT_AT : WEST_LIFT);
 
 /**
  * Her matrix (column-major, the renderer's) for a pose about `mid` (her middle's scene place at her station, its y her
@@ -217,7 +231,9 @@ export function createKetchSky({
   theatre = 0,
   art = null,
 }) {
-  const bucket = ketchSkyBucket(theatre);
+  const bucket = ketchSkyBucket(theatre),
+    LIFT_AT = ketchLiftAt(theatre),
+    STATION_MID = ketchStationMid(theatre);
   let ship = null,
     lamps = null,
     lift = null,
@@ -294,8 +310,8 @@ export function createKetchSky({
       }
       build();
       // the fields under her lift: the terrain's own height (the frame's shift taken off), found once it streams
-      const ax = c[0] + KT_LIFT_AT.x,
-        az = c[1] + KT_LIFT_AT.z,
+      const ax = c[0] + LIFT_AT.x,
+        az = c[1] + LIFT_AT.z,
         fy = frameY();
       if (groundLocal == null) {
         const g = groundAt(ax, az);
@@ -303,7 +319,7 @@ export function createKetchSky({
       }
       const ground = (groundLocal ?? 0) + fy,
         deck = ground - KT_GROUND.y;
-      const mid = [c[0] + KT_STATION_MID.x, deck, c[1] + KT_STATION_MID.z];
+      const mid = [c[0] + STATION_MID.x, deck, c[1] + STATION_MID.z];
       ketchSkyMatrix(M, mid, pose);
       const cageY = ground + (1 - pose.lift) * KT_SKY_CHAIN;
       place = {

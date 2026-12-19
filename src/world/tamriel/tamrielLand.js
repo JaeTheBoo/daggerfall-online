@@ -1,23 +1,11 @@
 // @ts-check
-// ═══════════════════════════════════════════════════════════════════
-// TAMRIEL3 (2026-10-08, bible/03-World/Tamriel.md) - THE LAND, FROM THE PLAYER'S OWN PICTURE.
-//
-// Mac: "Can we fix the map? It doesnt look like the map thats in daggerfall." It did not: TAMRIEL1's geography was
-// drawn from memory of the lore map. Daggerfall carries its own map of Tamriel - TMAP00I0.IMG, the race screen's
-// picture, and TAMRIEL2.IMG, its picker, whose palette index IS the province - and the port already traces the
-// picker at runtime for the chargen's province map (ui/provinceMap.js). So the continent is TRACED from the player's
-// own two files when the world boots (ui/tamrielTrace.js), and this module holds what the trace found: a land mask
-// and a province mask on the picture's 320 x 200 grid, a distance-to-sea field over the land, and the FIT - where the
-// Bay's own 1000 x 500 stands on that picture, found by laying the Bay's land (WOODS.WLD and CLIMATE.PAK's one water
-// law) over the picture's and searching the offset and the scale that agree best.
-//
-// Everything that read the authored geography reads THIS module now - the ink (ui/tamrielInk.js), the ground beyond
-// the Bay (world/tamriel/tamrielGround.js, on the main thread and in the terrain worker, which is handed the same arrays),
-// the raster - and falls back to the authored shape where no trace is set (node, the pins, a data-free probe,
-// `?tamrieltrace=off`). PURE: typed arrays in, answers out; the two IMG files are read by the ui module, never here.
-// ═══════════════════════════════════════════════════════════════════
+// The land past the Bay as the game reads it: the installed trace (loreTrace.js builds it from the lore land and the
+// player's Bay), a land mask and a province mask on its map-square grid with the fine cells' labels beside them, a
+// distance-to-sea field over the land, and the land law every reader asks. Where no trace is set (node, the pins, a
+// data-free probe, `?tamrieltrace=off`) the authored shape answers. PURE: typed arrays in, answers out.
 import { provinceAt, coastDistance, WATERFRONT_CANAL } from './tamrielGeography.js';
 import { BAY_W, BAY_H, PICTURE_W, PICTURE_H, bayToPicture, pictureToBay, inBay, tamrielFit } from './tamrielFrame.js';
+import { fineLandLaw } from './fineLandLaw.js';
 
 /** The picker's palette index is the race id (CreateCharRaceSelect.cs:30-31,64; systems/races.js RACE_TEMPLATES) and
  *  the race names the province; 9 is the Imperial Province, the picker's inert ninth (ui/provinceMap.js
@@ -27,7 +15,11 @@ export const PROVINCE_OF_ID = Object.freeze({
 });
 export const IMPERIAL_ID = 9;
 
-/** @typedef {{ w: number, h: number, land: Uint8Array, province: Uint8Array, dist?: Float32Array, relief?: Uint8Array|null }} TamrielTrace - `relief` the owner's heightmap's cells (TAMRIEL-RELIEF, world/tamriel/tamrielRelief.js) */
+/**
+ * @typedef {{ w: number, h: number, land: Uint8Array, province: Uint8Array, dist?: Float32Array, relief?: Uint8Array|null,
+ *   cellsPerUnit?: number, labels?: Uint8Array|null }} TamrielTrace - `land` and `province` a cell a map square; a lore
+ *   trace's `labels` (a province id a cell, 0 at sea) and `relief` are `cellsPerUnit` cells a map square each way
+ */
 
 /** @type {TamrielTrace|null} */
 let _trace = null;
@@ -66,6 +58,7 @@ export function seaDistanceField(land, w, h) {
 export function setTamrielTrace(trace) {
   if (!trace || !trace.land || !trace.province || trace.w * trace.h !== trace.land.length) { _trace = null; _version++; for (const fn of _heard) fn(null); return; }
   _trace = { w: trace.w, h: trace.h, land: trace.land, province: trace.province, dist: trace.dist ?? seaDistanceField(trace.land, trace.w, trace.h), relief: trace.relief ?? null };   // TAMRIEL-RELIEF: the heightmap's cells ride on the trace (world/tamriel/tamrielRelief.js)
+  if (trace.labels) Object.assign(_trace, { cellsPerUnit: trace.cellsPerUnit, labels: trace.labels });
   _version++;
   for (const fn of _heard) fn(_trace);
 }
@@ -128,25 +121,107 @@ export function waterfrontCanal() {
  *  edge is the sea's, world/arenaPlaces.js pictureSea's own reading), eight ways round as the Bay's open sea is flooded
  *  (world/portSites.js openSeaOf): the lakes the trace encloses, kept a trace. A mask over the picture's pixels, 1 a
  *  lake's. TAMRIEL-DEEP: its one home here, where the Deep Waters worker reads it (world/tamrielWatersBake.js).
+ *  A trace with fine labels is flooded through its cells, so a strait narrower than a square (Lake Rumare's ring
+ *  round the city's isle) still joins its water to the sea.
  *  @param {TamrielTrace} trace */
 export function pictureLakes(trace) {
   let lakes = _lakes.get(trace);
   if (lakes) return lakes;
-  const { w, h, land } = trace, open = new Uint8Array(w * h), stack = [];
-  const reach = (x, y) => { const i = y * w + x; if (!land[i] && !open[i]) { open[i] = 1; stack.push(i); } };
-  for (let x = 0; x < w; x++) { reach(x, 0); reach(x, h - 1); }
-  for (let y = 0; y < h; y++) { reach(0, y); reach(w - 1, y); }
-  while (stack.length) {
-    const i = /** @type {number} */ (stack.pop()), x = i % w, y = (i - x) / w;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if ((dx || dy) && nx >= 0 && ny >= 0 && nx < w && ny < h) reach(nx, ny); }
-  }
+  const { w, h, land } = trace;
+  let open;
+  if (trace.labels && trace.cellsPerUnit) {
+    const C = trace.cellsPerUnit, W = w * C, labels = trace.labels;
+    const cells = openFromBorder(W, h * C, (i) => !labels[i]);
+    open = new Uint8Array(w * h);
+    for (let i = 0; i < cells.length; i++) if (cells[i]) { const x = i % W, y = (i - x) / W; open[Math.floor(y / C) * w + Math.floor(x / C)] = 1; }
+  } else open = openFromBorder(w, h, (i) => !land[i]);
   lakes = new Uint8Array(w * h);
   for (let i = 0; i < lakes.length; i++) if (!land[i] && !open[i]) lakes[i] = 1;
   _lakes.set(trace, lakes);
   return lakes;
 }
+/**
+ * The cells of a w x h grid its border reaches through wet cells, eight ways round, or four with `fourWays`.
+ * @param {number} w @param {number} h @param {(i: number) => boolean} wet @param {boolean} [fourWays]
+ * @returns {Uint8Array}
+ */
+function openFromBorder(w, h, wet, fourWays = false) {
+  const open = new Uint8Array(w * h), stack = [];
+  const reach = (x, y) => { const i = y * w + x; if (!open[i] && wet(i)) { open[i] = 1; stack.push(i); } };
+  for (let x = 0; x < w; x++) { reach(x, 0); reach(x, h - 1); }
+  for (let y = 0; y < h; y++) { reach(0, y); reach(w - 1, y); }
+  while (stack.length) {
+    const i = /** @type {number} */ (stack.pop()), x = i % w, y = (i - x) / w;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if ((dx || dy) && !(fourWays && dx && dy) && nx >= 0 && ny >= 0 && nx < w && ny < h) reach(nx, ny); }
+  }
+  return open;
+}
 /** @type {WeakMap<object, Uint8Array>} */
 const _lakes = new WeakMap();
+
+/** The grid harbour water is kept on: a lore trace's fine cells, else its squares. @param {TamrielTrace} trace */
+const harbourGrid = (trace) => {
+  const C = trace.labels && trace.cellsPerUnit ? trace.cellsPerUnit : 1;
+  return { C, W: trace.w * C, H: trace.h * C };
+};
+
+/**
+ * HARBOUR WATER: the trace's water a ship reaches from the open sea, a mask over harbourGrid's cells. A hull needs a
+ * pixel's whole square at sea (lane water), and a fine cell is about two pixels, so a channel must be two cells wide.
+ * The flood from the border passes only cells of an all-water two-by-two block, four ways round, and the water beside
+ * what it reaches is the harbour's too. A pond in the land, or an inlet whose mouth is one cell wide, is none. A trace
+ * with no fine cells answers its open sea squares: water, and no lake. Kept a trace.
+ * @param {TamrielTrace} trace @returns {Uint8Array}
+ */
+export function pictureHarbours(trace) {
+  let mask = _harbours.get(trace);
+  if (mask) return mask;
+  const { C, W, H } = harbourGrid(trace);
+  if (C === 1) {
+    const lakes = pictureLakes(trace);
+    mask = new Uint8Array(W * H);
+    for (let i = 0; i < mask.length; i++) if (!trace.land[i] && !lakes[i]) mask[i] = 1;
+  } else {
+    const labels = /** @type {Uint8Array} */ (trace.labels);
+    const wet = (x, y) => x < 0 || y < 0 || x >= W || y >= H || !labels[y * W + x];   // off the grid is the sea's
+    const roomy = new Uint8Array(W * H);
+    for (let y = -1; y < H; y++)
+      for (let x = -1; x < W; x++) {
+        if (!wet(x, y) || !wet(x + 1, y) || !wet(x, y + 1) || !wet(x + 1, y + 1)) continue;
+        for (let cy = Math.max(0, y); cy <= Math.min(H - 1, y + 1); cy++)
+          for (let cx = Math.max(0, x); cx <= Math.min(W - 1, x + 1); cx++) roomy[cy * W + cx] = 1;
+      }
+    const reached = openFromBorder(W, H, (i) => roomy[i] === 1, true);
+    mask = new Uint8Array(W * H);
+    for (let i = 0; i < reached.length; i++) {
+      if (!reached[i]) continue;
+      const x = i % W, y = (i - x) / W;
+      for (let cy = Math.max(0, y - 1); cy <= Math.min(H - 1, y + 1); cy++)
+        for (let cx = Math.max(0, x - 1); cx <= Math.min(W - 1, x + 1); cx++) if (wet(cx, cy)) mask[cy * W + cx] = 1;
+    }
+  }
+  _harbours.set(trace, mask);
+  return mask;
+}
+/** @type {WeakMap<object, Uint8Array>} */
+const _harbours = new WeakMap();
+
+/**
+ * Is a picture point harbour water (pictureHarbours): its cell is, or its cell is land (the smooth law's shore runs
+ * across the cell) and a cell beside it is. Off the picture is the sea's.
+ * @param {TamrielTrace} trace @param {number} px @param {number} py
+ */
+export function harbourWaterAt(trace, px, py) {
+  const { C, W, H } = harbourGrid(trace);
+  const cx = Math.floor(px * C), cy = Math.floor(py * C);
+  if (cx < 0 || cy < 0 || cx >= W || cy >= H) return true;
+  const mask = pictureHarbours(trace), own = cy * W + cx;
+  if (mask[own]) return true;
+  if (C === 1 ? !trace.land[own] : !trace.labels?.[own]) return false;
+  for (let y = Math.max(0, cy - 1); y <= Math.min(H - 1, cy + 1); y++)
+    for (let x = Math.max(0, cx - 1); x <= Math.min(W - 1, cx + 1); x++) if (mask[y * W + x]) return true;
+  return false;
+}
 /** NIBEN-SEA: is a Bay pixel the Waterfront canal's. */
 export const canalAt = (bx, by) => { const c = waterfrontCanal(); return !!c && bx >= c.x0 && bx <= c.x1 && by >= c.y0 && by <= c.y1; };
 // ── SMOOTH-LAND (2026-10-26, bible/03-World/Tamriel.md SMOOTH-LAND; the owner, asked whether to smooth the coasts and the
@@ -258,6 +333,11 @@ function smoothRings(m, W, H, passes) {
 export function landLaw(trace) {
   let L = _laws.get(trace);
   if (L) return L;
+  if (/** @type {TamrielTrace} */ (trace).labels) {
+    L = fineLandLaw(/** @type {any} */ (trace));
+    _laws.set(trace, L);
+    return L;
+  }
   const { w, h, land, province } = trace, W = w + 2 * PAD, H = h + 2 * PAD, R = SMOOTH_LAND.reach, C = SMOOTH_LAND.clamp;
   const label = new Uint8Array(W * H);
   for (let y = 0; y < h; y++) {
@@ -379,7 +459,9 @@ export function landLaw(trace) {
   const materialize = () => { for (const x of [FS, ...F]) if (x) for (let ty = 0; ty < TH; ty++) for (let tx = 0; tx < TW; tx++) if (!x.done[ty * TW + tx]) x.tile(tx, ty); };
   /** How many tiles the law has made, over its fields (AUDIT RELEASE R4-7's count). */
   const tilesMade = () => [FS, ...F].reduce((n, x) => n + (x ? x.made : 0), 0);
-  L = { W, H, w, h, label, S, uni, T, TW, FS, F, materialize, tilesMade, fieldOf: (/** @type {number} */ id) => /** @type {Float32Array} */ (T[id]) };
+  // the squares the map's lines walk (tamrielLines.js): one a picture pixel, mixed where its four centres differ
+  const mixedAt = (/** @type {number} */ sx, /** @type {number} */ sy) => uni[(sy + PAD) * W + sx + PAD] === MIXED;
+  L = { fine: false, scale: 1, mixedAt, W, H, w, h, label, S, uni, T, TW, FS, F, materialize, tilesMade, fieldOf: (/** @type {number} */ id) => /** @type {Float32Array} */ (T[id]) };
   _laws.set(trace, L);
   return L;
 }
@@ -421,6 +503,7 @@ function cubic(f, W, ix, iy, fx, fy) {
  * @param {ReturnType<typeof landLaw>} L @param {number} px @param {number} py
  */
 export function landLabelAt(L, px, py) {
+  if (L.fine) return L.labelAt(px, py);
   if (!(px >= 0 && py >= 0 && px < L.w && py < L.h)) return 0;
   const x = px - 0.5 + PAD, y = py - 0.5 + PAD, ix = Math.floor(x), iy = Math.floor(y), W = L.W;
   const u = L.uni[iy * W + ix];
@@ -443,6 +526,7 @@ export function landLabelAt(L, px, py) {
 /** SMOOTH-LAND: is a picture point on the land's side of the smooth coast (whatever province)? The law's own first ask -
  *  the lines' coast crossings are found by it (world/tamriel/tamrielLines.js). @param {ReturnType<typeof landLaw>} L */
 export function landSideAt(L, px, py) {
+  if (L.fine) return L.landSideAt(px, py);
   if (!(px >= 0 && py >= 0 && px < L.w && py < L.h)) return false;
   const x = px - 0.5 + PAD, y = py - 0.5 + PAD, ix = Math.floor(x), iy = Math.floor(y);
   const u = L.uni[iy * L.W + ix];
@@ -452,6 +536,7 @@ export function landSideAt(L, px, py) {
 /** SMOOTH-LAND: does province `p`'s distance stand over province `q`'s at a picture point (the border between them, the
  *  law's own second ask - the lines' border crossings are found by it)? @param {ReturnType<typeof landLaw>} L */
 export function provinceLeadAt(L, px, py, p, q) {
+  if (L.fine) return L.leadAt(px, py, p, q);
   const x = px - 0.5 + PAD, y = py - 0.5 + PAD, ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
   const vp = at(L, L.F[p], ix, iy, fx, fy), vq = at(L, L.F[q], ix, iy, fx, fy);
   return vp > vq || (vp === vq && p < q);
@@ -462,6 +547,7 @@ export function provinceLeadAt(L, px, py, p, q) {
 export function coastDepthAt(px, py) {
   if (!_trace) return null;
   const L = landLaw(_trace);
+  if (L.fine) return L.coastDepthAt(px, py);
   if (!(px >= 0 && py >= 0 && px < L.w && py < L.h)) return -SMOOTH_LAND.clamp;
   const x = px - 0.5 + PAD, y = py - 0.5 + PAD, ix = Math.floor(x), iy = Math.floor(y);
   return at(L, L.FS, ix, iy, x - ix, y - iy);
@@ -484,118 +570,3 @@ export function coastDistanceAt(px, py) {
   return (d[y0 * w + x0] * (1 - fx) + d[y0 * w + x1] * fx) * (1 - fy) + (d[y1 * w + x0] * (1 - fx) + d[y1 * w + x1] * fx) * fy;
 }
 
-/** TAMRIEL4: the fit's scales, Bay pixels a picture pixel - every quarter from 15 to 21 (TAMRIEL3's twelve, 16 to 21,
- *  left the seam's own best, 15.5, outside them). */
-export const FIT_PPUS = Object.freeze(Array.from({ length: 25 }, (_, i) => 15 + i / 4));
-/** TAMRIEL4: how much the agreement INSIDE the Bay weighs beside the agreement along its EDGE. */
-export const FIT_AREA_WEIGHT = 0.25;
-
-/** FIT-BITS: the set bits of a 32-bit word. @param {number} x */
-const popcount = (x) => {
-  x -= (x >>> 1) & 0x55555555;
-  x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
-  return Math.imul((x + (x >>> 4)) & 0x0f0f0f0f, 0x01010101) >>> 24;
-};
-
-/**
- * THE FIT: where the Bay stands on the picture. The Bay's land (bayLand(x, y), Bay pixels, the one water law) is
- * laid on the picture's grid at each candidate scale (`ppus`, Bay pixels a picture pixel) as cells, four samples a cell
- * and the majority, and at each offset (picture pixels, `span` each way round `around`).
- *
- * TAMRIEL4 - THE SEAM FIRST. TAMRIEL3 scored the cells INSIDE the Bay alone, and the picture's own Bay is a cruder,
- * more diagonal inlet than WOODS.WLD's: its best inside (77% of the cells) left High Rock's and Hammerfell's painted
- * west coasts 100-200 Bay pixels past the data's, and the coast the player followed out of the Bay ran off the edge of
- * the data into nothing (516 edge pixels of 3,000 disagreeing). But inside the Bay the picture is never drawn - the
- * data is - so what the fit owes the map is the JOIN: the Bay's edge cells against the picture's pixels just beyond
- * them, the fraction agreeing, with the inside's fraction beside it at FIT_AREA_WEIGHT (a fraction, not a count: a
- * smaller scale lays more cells). On the freeware data the Bay stands at (38, 57) x15.5: 190 of its 192 edge cells
- * agree (231 edge pixels, 139 of them where the painting's Hammerfell reaches past the west edge), 75% inside. A
- * candidate keeps a pixel of picture round it, or it is skipped.
- *
- * Answers { ox, oy, ppu, score, cells, seam, edge } - ox, oy in PICTURE units (the frame takes them times ppu); `score`
- * of `cells` agreeing inside, `seam` of `edge` along it - or null. Deterministic; ~0.4 s at the defaults.
- * @param {{ bayLand: (x: number, y: number) => boolean, trace: TamrielTrace, around?: {ox: number, oy: number},
- *   span?: number, ppus?: readonly number[] }} o
- */
-export function fitBayToPicture({ bayLand, trace, around = { ox: 46, oy: 52 }, span = 24, ppus = FIT_PPUS }) {
-  let best = null, bestValue = -Infinity;
-  const { w, land } = trace;
-  // FIT-BITS (2026-10-20, bible/07-Rendering/Performance-Priority.md FIT-BITS): the inside's score counted 32 cells a
-  // word - the picture's rows as two bitsets (its pixels that ARE 1, and that ARE 0: a cell agrees only with its own
-  // value, whatever else a picture holds), a cell agreeing where the mask's bit meets the one and its clear bit the
-  // zero. The same counts as a cell at a time, so the same fit: the boot paid ~0.8 s of its first world frame for the
-  // cell-at-a-time walk (25 scales, 49 x 49 offsets, up to 2,178 cells each).
-  const words = (w + 31) >>> 5;
-  const ones = new Uint32Array(words * trace.h + 1), zeros = new Uint32Array(words * trace.h + 1);
-  for (let y = 0; y < trace.h; y++) {
-    for (let x = 0; x < w; x++) {
-      const v = land[y * w + x], bit = 1 << (x & 31), at = y * words + (x >>> 5);
-      if (v === 1) ones[at] |= bit;
-      else if (v === 0) zeros[at] |= bit;
-    }
-  }
-  // the Bay's land as the fit samples it, a mask a scale - and its print: AUDIT RELEASE R4-4, a fit kept for the trace
-  // (`trace.fitKeep`, ui/tamrielTrace.js preloadTamrielTrace's) on this very land is taken, not searched again
-  const masks = ppus.map((ppu) => {
-    const cols = Math.floor(BAY_W / ppu), rows = Math.floor(BAY_H / ppu);
-    const mask = new Uint8Array(cols * rows);
-    for (let j = 0; j < rows; j++) {
-      for (let i = 0; i < cols; i++) {
-        // four samples a cell, the majority: a 15 km cell is not one pixel's word
-        let n = 0;
-        for (const [dx, dy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) if (bayLand(Math.floor((i + dx) * ppu), Math.floor((j + dy) * ppu))) n++;
-        mask[j * cols + i] = n >= 2 ? 1 : 0;
-      }
-    }
-    return mask;
-  });
-  const keep = /** @type {any} */ (trace).fitKeep ?? null;
-  let print = '';
-  if (keep) {
-    let h = 0x811c9dc5;
-    for (const v of [around.ox, around.oy, span, ...ppus.map((q) => q * 4)]) { h ^= v & 0xff; h = Math.imul(h, 0x01000193) >>> 0; h ^= (v >> 8) & 0xff; h = Math.imul(h, 0x01000193) >>> 0; }
-    for (const m of masks) for (let i = 0; i < m.length; i++) { h ^= m[i]; h = Math.imul(h, 0x01000193) >>> 0; }
-    print = `${h.toString(36)}:${masks.reduce((n, m) => n + m.length, 0)}`;
-    const kept = keep.get(print);
-    if (kept) return { ...kept };
-  }
-  for (let q = 0; q < ppus.length; q++) {
-    const ppu = ppus[q], cols = Math.floor(BAY_W / ppu), rows = Math.floor(BAY_H / ppu), mask = masks[q];
-    const mw = (cols + 31) >>> 5, tail = cols & 31 ? 2 ** (cols & 31) - 1 : 0xffffffff;
-    const bits = new Uint32Array(mw * rows);
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) if (mask[j * cols + i] === 1) bits[j * mw + (i >>> 5)] |= 1 << (i & 31);
-    const edge = 2 * (cols + rows);
-    for (let oy = around.oy - span; oy <= around.oy + span; oy++) {
-      if (oy < 1 || oy + rows + 1 > trace.h) continue;
-      for (let ox = around.ox - span; ox <= around.ox + span; ox++) {
-        if (ox < 1 || ox + cols + 1 > w) continue;
-        let score = 0;
-        for (let j = 0; j < rows; j++) {
-          const row = (oy + j) * words, mrow = j * mw;
-          for (let k = 0; k < mw; k++) {
-            // the picture's 32 pixels from ox + 32k, as one word (a word past the window's last pixel is the tail's to clear)
-            const b = ox + (k << 5), at = row + (b >>> 5), s = b & 31;
-            const one = s ? (ones[at] >>> s) | (ones[at + 1] << (32 - s)) : ones[at];
-            const zero = s ? (zeros[at] >>> s) | (zeros[at + 1] << (32 - s)) : zeros[at];
-            const m = bits[mrow + k];
-            score += popcount((m & one) | (~m & zero & (k === mw - 1 ? tail : 0xffffffff)));
-          }
-        }
-        // the seam: each edge cell against the picture's pixel beyond it
-        let seam = 0;
-        for (let i = 0; i < cols; i++) {
-          if (mask[i] === land[(oy - 1) * w + ox + i]) seam++;
-          if (mask[(rows - 1) * cols + i] === land[(oy + rows) * w + ox + i]) seam++;
-        }
-        for (let j = 0; j < rows; j++) {
-          if (mask[j * cols] === land[(oy + j) * w + ox - 1]) seam++;
-          if (mask[j * cols + cols - 1] === land[(oy + j) * w + ox + cols]) seam++;
-        }
-        const value = seam / edge + (FIT_AREA_WEIGHT * score) / (cols * rows);
-        if (value > bestValue) { bestValue = value; best = { ox, oy, ppu, score, cells: cols * rows, seam, edge }; }
-      }
-    }
-  }
-  if (keep && best) keep.keep(print, { ...best });
-  return best;
-}

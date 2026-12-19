@@ -345,7 +345,7 @@ test('DOMAIN3 THE BOOK: a holding dressed in its Charter as the list says it; a 
   assert.deepEqual(sent, [[ANTICLERE.key, undefined]], 'no seat of power derived: the seat alone');
   assert.match(src('src/net/townSeatBook.js'), /seats = null,\n\s*isSeatPixel = seats \? seatPixelTest\(seats\) : \(\) => false,/);
   assert.match(src('src/scenes/world.js'), /      seats: townSeats,   \/\/ DOMAIN1 \(HOST-SPLIT\)/);
-  assert.match(src('src/net/accountClient.js'), /witness: \(seat, domain = undefined\) => post\('\/v1\/seats\/witness', \{ seat, \.\.\.\(domain \? \{ domain \} : \{\}\) \}\),/);
+  assert.match(src('src/net/accountClient.js'), /witness: \(seat, domain = undefined\) => post\('\/v1\/seats\/witness', \{ seat, \.\.\.\(domain \? \{ domain \} : \{\}\), land: LAND_LAW \}\),/);   // and the land it stands on
 });
 
 test('DOMAIN3 THE WORDS AND THE MAP: a seat of power\'s Charter named for its region; a holding\'s arrival and its map box name its Charter and the Charter\'s holder, its ring in that holder\'s colours; a board\'s bailiwick among the Charters alone - a holding\'s board pays its Charter\'s Tithe (mutants: the region\'s name; the holding\'s line; the box; the ring; the holdings skipped)', () => {
