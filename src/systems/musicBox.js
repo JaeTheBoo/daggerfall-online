@@ -197,7 +197,6 @@ export function sheetTunesIn(itemLists) {
 /**
  * Which tune a found sheet is: one picked evenly from the tunes the box `learnedTunes` (`{ key: day }`) does not hold
  * and no sheet in `heldSheetTunes` names. Null when none is left, so a kill never drops a sheet the character has.
- * The page and the character's home both pick with it.
  * @param {Record<string, unknown>} learnedTunes
  * @param {ReadonlySet<string>} heldSheetTunes
  * @param {() => number} rolls
