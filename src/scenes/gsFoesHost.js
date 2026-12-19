@@ -14,6 +14,7 @@ import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
 import { servedPlayerBlow } from '../systems/sigil/sigilSetPowers.js';
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';
+import { showDodgingWord } from '../ui/hitNumbers.js';
 import { setShotDoor, gsShotOf, carriedShaft } from './gsShots.js';
 import { gsLootLane } from '../net/gsLootLane.js';
 import { adoptGsMarks } from './gsFoeMarks.js';
@@ -92,6 +93,8 @@ export const servedRoll = (harm) => ({
     if (harm.pt != null) onInflictPoison?.(attacker, target, harm.pt);
     const damage = foeDamageScaled(attacker, harm.dmg);
     tellPlayerStruck(attacker, target, damage, harm.bp);
+    // the word the server's roll gave this player's Dodging, said as this page's own roll would say it
+    showDodgingWord(harm.dodging ?? null);
     // the server pays back what answers a blow it rolled, from the same powers
     servedPlayerBlow(attacker);
     return damage;

@@ -457,13 +457,24 @@ export function noteSeatStruck(room, seat, foe, { dmg, raw, counted, attack, spe
   if (resolution) {
     for (const [name, change] of resolution.steps ?? []) addStep(blow.steps, name, change);
     addStep(blow.steps, 'partyAndTelegraph', dmg - resolution.damage);
-    if (resolution.shieldBlocked) blow.outcomes = { shieldBlocked: 1 };
+    blow.outcomes = outcomesOf(resolution);
   }
   addStep(blow.steps, 'foeScale', raw - dmg);
   addStep(blow.steps, 'oneHitGuard', counted - raw);
   blow.landed = counted;
   if (countedBlow) countedBlows.set(countedBlow, blow);
   commitOnSeat(seat, foe, blow, own, nowMs);
+}
+
+/** What a foe's rolled blow at a seat came to past its roll, as the tallies count them: a shield's block, and the
+ *  seat's Dodging dodging a hit or letting the blow graze. Null for none. @param {any} resolution */
+function outcomesOf(resolution) {
+  const outcomes = {
+    ...(resolution.shieldBlocked ? { shieldBlocked: 1 } : {}),
+    ...(resolution.dodged ? { dodged: 1 } : {}),
+    ...(resolution.grazed ? { grazed: 1 } : {}),
+  };
+  return Object.keys(outcomes).length ? outcomes : null;
 }
 
 /** How a foe's page harm is named as a source, by its kind (GS_PAGE_HARM). */

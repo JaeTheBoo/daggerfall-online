@@ -344,13 +344,23 @@ export function buildStatsPage(entity, repaint, opts = {}) {
     pills.append(pl);
   });
   def.append(pills);
+  // Dodging as the chances it gives against a foe's blow (combat/dodgeRoll.js), not its skill value
   def.append(
     row(
-      SKILL_NAMES[SKILLS.Dodging],
-      `${s.dodging}%`,
-      s.core === 'overhaul'
-        ? t('stats.defence.dodgeTipOverhaul', 'Takes half its value off an attacker\u2019s chance to hit you.')
-        : t('stats.defence.dodgeTip', 'Takes a quarter of its value off an attacker\u2019s chance to hit you.'),
+      t('stats.defence.dodge', 'Dodge'),
+      `${one(s.dodge)}%`,
+      t(
+        'stats.defence.dodgeChanceTip',
+        'The chance to dodge a foe\u2019s blow that would hit you. Past 140 Dodging, each point adds less.',
+      ),
+    ),
+    row(
+      t('stats.defence.graze', 'Graze'),
+      `${one(s.graze)}%`,
+      t(
+        'stats.defence.grazeTip',
+        'The chance that a foe\u2019s blow that hits you only grazes you, for half its damage.',
+      ),
     ),
   );
   if (s.avoidHit)

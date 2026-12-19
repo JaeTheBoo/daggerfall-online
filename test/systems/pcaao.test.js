@@ -115,8 +115,11 @@ test('PCO1: the hit\'s helpers - armour, adrenaline, stat diffs, skills, adjustm
   assert.equal(pcaaoSkillsToHit(critter, dodger, fixed(0.1), modsOf({ criticalStrikesIncreaseDamage: false })), -25 + 30, 'without the module: the player rolls crit/3 (30) for +crit/3');
   const critMon = monster(0); critMon.skills = skillsAll(90);
   // PIN MOVED (BAL2, bible/05-Combat/Balance-Arc.md section 4): one roll for every striker - a monster rolls the player's crit/3 for +crit/3
-  assert.equal(pcaaoSkillsToHit(critMon, dodger, fixed(0.29), modsOf({ criticalStrikesIncreaseDamage: false })), -25 + 30, 'a monster rolls crit/3 (30) for +crit/3, as the player does');
-  assert.equal(pcaaoSkillsToHit(critMon, dodger, fixed(0.3), modsOf({ criticalStrikesIncreaseDamage: false })), -25, 'and misses it over');
+  // A foe's blow at a player takes no Dodging here: the player's Dodging is rolled after the clamp (combat/dodgeRoll.js)
+  assert.equal(pcaaoSkillsToHit(critMon, dodger, fixed(0.29), modsOf({ criticalStrikesIncreaseDamage: false })), 30, 'a monster rolls crit/3 (30) for +crit/3, as the player does');
+  assert.equal(pcaaoSkillsToHit(critMon, dodger, fixed(0.3), modsOf({ criticalStrikesIncreaseDamage: false })), 0, 'and misses it over');
+  const dodgingFoe = monster(0); dodgingFoe.skills = skillsAll(50);
+  assert.equal(pcaaoSkillsToHit(critMon, dodgingFoe, fixed(0.3), modsOf({ criticalStrikesIncreaseDamage: false })), -25, 'a foe struck by a foe still halves its own Dodging');
   assert.equal(pcaaoAdjustmentsToHit(mkPlayer({ biographyAvoidHitMod: 5 })), -55);
   assert.equal(pcaaoAdjustmentsToHit(mon), 0, 'a monster: +50 - 50');
   assert.equal(pcaaoAdjustmentsToHit(cls), -50);
