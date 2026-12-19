@@ -74,7 +74,7 @@
   {
     "name": "AUDIT-WATER-NEXT-F2-no-halo",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "  const halo = bed && stride === 1 && bedNearEdge(bed) ? bedHalo(ghost, px, py) : null;",
+    "old": "  const halo = bed && stride === 1 && bedNearEdge(bed) ? bedHalo(ghost, px, py, WATER_DRAW_MASK_TABLE, lf ? paintsWaterAt : null) : null;",
     "new": "  const halo = null;",
     "tests": [
       "test/world/terrain/audit_waternext.test.js"
@@ -83,8 +83,8 @@
   {
     "name": "AUDIT-WATER-NEXT-F2-neighbours-jitter-by-this-index",
     "file": "src/world/water/waterBed.js",
-    "old": "      v = tileDataAt(sampleHeight(Math.fround(ghost(x, z))), x - dx * side, z + dz * side, px + dx, py + dz);",
-    "new": "      v = tileDataAt(sampleHeight(Math.fround(ghost(x, z))), x, z, px + dx, py + dz);",
+    "old": "        : tileDataAt(sampleHeight(Math.fround(ghost(x, z))), neighbourX, neighbourZ, px + dx, py + dz);",
+    "new": "        : tileDataAt(sampleHeight(Math.fround(ghost(x, z))), x, z, px + dx, py + dz);",
     "tests": [
       "test/world/terrain/audit_waternext.test.js"
     ]

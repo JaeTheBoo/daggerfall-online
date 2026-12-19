@@ -426,8 +426,8 @@
   {
     "name": "LAVA-CLEAR-a-spawn-on-the-lava",
     "file": "src/world/spawnedDungeons.js",
-    "old": "d = !onGhostfence(px, py) && !redMountainLavaIn(px, py) && spawnGroundDry(",
-    "new": "d = !onGhostfence(px, py) && spawnGroundDry(",
+    "old": "d = !onGhostfence(px, py) && !redMountainLavaIn(px, py) && !carvedWaterNear(px, py) && spawnGroundDry(",
+    "new": "d = !onGhostfence(px, py) && !carvedWaterNear(px, py) && spawnGroundDry(",
     "tests": [
       "test/world/ghostfence.test.js"
     ]

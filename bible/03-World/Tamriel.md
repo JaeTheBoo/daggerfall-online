@@ -59,6 +59,9 @@ and `Arena-Provinces.md`.
   High Rock, Hammerfell and Skyrim meet, in the valley beside their border, into the Bay's own channel, so that water
   runs on past the Bay's edge. A river is carved, painted and answered from the seam on; the trace's sea is named only
   past the seam's blend.
+- **Places off the water.** The painted water of a lake or a river is answered by the law alone (`paintsWaterAt`), so
+  a pixel's water bed reads it across the seam and a lake's bed runs on unbroken. No spawned ruin stands in a lake, or
+  within half a pixel of one or of a river's channel (`carvedWaterNear`).
 - **The Niben** (`src/world/tamriel/loreNiben.js`). The heightmap draws the river thinner than a cell, so the trace
   carves it to sea along `LORE_NIBEN`: a channel four cells wide, about a voyage's coarse cell, from the lake below
   the city to the Niben Bay and from the bay down to the Topal Bay. The course runs through the centres of its map
@@ -164,3 +167,4 @@ DFU's map ends at the Bay's edges. The continent, its trace, heights, landforms 
   the land law, the ranges
 - `test/world/bjoulsae.test.js` - the Bjoulsae into the Bay's water, and the waters by the Bay
 - `test/world/lorelandmarks.test.js` - the lore's towns, the raised isles, the waters past Cyrodiil, the landmarks
+- `test/world/water/carvedlakes.test.js` - painted water across a seam, and no spawned ruin in or by it
