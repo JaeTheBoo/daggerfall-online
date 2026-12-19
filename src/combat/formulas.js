@@ -26,6 +26,7 @@ import { rand } from '../formats/dfRandom.js';
 import { enchantChanceToHitMod, doItemEnchantmentPayloads, PAYLOAD, isEnchantedItem, entityImprovedAdrenalineRush } from '../systems/enchantments.js';   // E1: the enchantment channels + the Strikes payload; AUDIT 39: ImprovesTalents' adrenaline flag lives in the fold's bag   // the monster multi-attack reflex gate (F2)
 import { entityArmorMod, entityWeightMult, weaponDamageMods, weaponBlowMods, weaponRollWithGear, takeWeaponWearShare } from '../systems/entityMods.js';   // RF1: one read per channel - DFU's enchantment channel and every enhancement fold, summed there
 import { liveStat } from '../systems/statMods.js';   // S14: fortify-aware stat reads
+import { fortifiedBlow } from '../systems/spell/potionEffects.js';   // a potion's Fortify Attack, after either core
 import { skillValue, SKILLS } from '../systems/skills.js';
 import { noteSkillChallenge } from '../systems/skillSoftcap.js';   // SOFTCAP1: the foe a blow was traded with, for the real-use law
 import { mentorArmorValue, mentorGearScale, mentorDamageTakenMult } from '../systems/mentorMode.js';   // SOFTCAP1: mentor mode's overlay   // S3: real skills (enemies stay flat, verbatim)
@@ -781,6 +782,11 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   let stepFrom = damage;
   damage = foeDamageScaled(attacker, damage);
   noteBlowStep(notes, 'scale', stepFrom, damage);
+  // A potion's Fortify Attack: a per cent more on every blow that landed, whichever core rolled it - weapons, fists and
+  // arrows, never a spell. Outside the blow powers' ceiling: a potion is not a power the gear stacks.
+  stepFrom = damage;
+  damage = fortifiedBlow(attacker, damage);
+  noteBlowStep(notes, 'fortify', stepFrom, damage);
   // SOFTCAP1: MENTOR MODE at the same tail - a mentored player's weapon lands
   // at its gear scale, and a mentored player takes blows as if carrying the
   // mentored health pool (mentorMode.js: rawMax / mentoredMax). Both are 1

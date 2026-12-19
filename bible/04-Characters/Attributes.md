@@ -91,10 +91,12 @@ mentor level (`castingLevel`). A Fortify with no per-level part costs what it co
 DFU.
 
 **Stacking.** Of the Fortify spells on one stat, only the strongest counts (`isSpellFortify`, `liveStatTotal`). A
-spell is one the character cast on itself, an item's Cast When Used, or a party mate's gift. A potion, a dish, a
-shared party feast, a loot power's proc and a worn item's constant effect are not spells here: each adds on top. A
-weaker spell counts again when the stronger one ends, and its status tip says so. The game server keeps the same
-rule: a feast is known by its record on each side (`isFeastRecord`), never by a mark its sender sets.
+spell is one the character cast on itself, an item's Cast When Used, or a party mate's gift. A potion drunk online
+joins them: one potion of each Fortify is in force, and it counts only if it is the strongest (`countsStrongestOnly`,
+`Potion-Effects.md`). An offline potion, a dish, a shared party feast, a loot power's proc and a worn item's constant
+effect are not spells here: each adds on top. A weaker one counts again when the stronger one ends, and its status tip
+says so. The game server keeps the same rule: a feast is known by its record on each side (`isFeastRecord`),
+never by a mark its sender sets.
 
 ## Daggerfall Unity
 
@@ -110,7 +112,8 @@ counts (Fortify Attribute, above).
 ## Code and tests
 
 - `src/systems/attributeSoftcap.js` - the curves
-- `src/systems/statMods.js` - `liveStatTotal`, `liveStat`, `lootLuck`, `enduranceHealthOf`, `isSpellFortify`
+- `src/systems/statMods.js` - `liveStatTotal`, `liveStat`, `lootLuck`, `enduranceHealthOf`, `isSpellFortify`,
+  `countsStrongestOnly`
 - `src/systems/spellcost.js` - `fortifyMagnitudeGold`, Fortify's price at the casting level
 - `src/systems/attributeVitals.js` - Willpower's magicka and the Endurance fall, each magic round
 - `src/ui/attributeText.js` - the total, what it counts as, and the regeneration row

@@ -56,8 +56,8 @@
   {
     "name": "FP-the-spells-summed",
     "file": "src/systems/statMods.js",
-    "old": "      if (isSpellFortify(a)) strongestSpellFortify = Math.max(strongestSpellFortify, a.magnitude);",
-    "new": "      if (isSpellFortify(a)) strongestSpellFortify += a.magnitude;",
+    "old": "      if (countsStrongestOnly(a)) strongestSpellFortify = Math.max(strongestSpellFortify, a.magnitude);",
+    "new": "      if (countsStrongestOnly(a)) strongestSpellFortify += a.magnitude;",
     "tests": [
       "test/systems/fortifyprice.test.js"
     ]

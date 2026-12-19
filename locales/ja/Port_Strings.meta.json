@@ -13649,6 +13649,11 @@
   "tr": "0919023444a9",
   "by": "claude-in-session"
  },
+ "potion.weaker": {
+  "en": "54fbec54fd1a",
+  "tr": "6e76ae1ef14c",
+  "by": "claude-in-session"
+ },
  "prof.craft.xpFirstBought": {
   "en": "75f0476f9180",
   "tr": "b8e683299772",
@@ -17592,6 +17597,36 @@
  "status.fortify.outranked": {
   "en": "f9b5c9823bf8",
   "tr": "68271e19b399",
+  "by": "claude-in-session"
+ },
+ "status.fortify.outrankedByPotion": {
+  "en": "a03c1868c6c7",
+  "tr": "ea71f69495d3",
+  "by": "claude-in-session"
+ },
+ "status.fortifyAttack": {
+  "en": "48f62f4440ae",
+  "tr": "4fdb0e69776d",
+  "by": "claude-in-session"
+ },
+ "status.fortifyMaxMagicka": {
+  "en": "ec53a3ab9a24",
+  "tr": "7dccd8628b82",
+  "by": "claude-in-session"
+ },
+ "status.fortifyPool.fatigue": {
+  "en": "6bf92fc264c2",
+  "tr": "7e8f9add35e3",
+  "by": "claude-in-session"
+ },
+ "status.fortifyPool.health": {
+  "en": "7f1449f03603",
+  "tr": "f3ba79de9045",
+  "by": "claude-in-session"
+ },
+ "status.fortifyPool.magicka": {
+  "en": "dcb925b7c6d1",
+  "tr": "1a2f9e45becd",
   "by": "claude-in-session"
  },
  "stolen.card": {

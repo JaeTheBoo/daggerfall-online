@@ -44,7 +44,7 @@ export const playerEntity = {
   armorValues: [100, 100, 100, 100, 100, 100, 100],
   skills: 30,       // the header's stand-in, and a HANDLED shape: permanentSkillValue (skills.js:"if (typeof s === 'number')") returns a numeric `skills` whole, so no reader ever indexes it
   stats: { strength: 50, agility: 50, luck: 50 },
-  fatigue: 3200,    // (Str 50 + End 0) x 64 over the stand-in stats above - maxFatigue's own arithmetic (statMods.js:"return (liveStat(entity, 'strength') + liveStat(entity, 'endurance'))"), no dropped term; applyCharacter re-derives it from the rolled stats (S15)
+  fatigue: 3200,    // (Str 50 + End 0) x 64 over the stand-in stats above - maxFatigue's own arithmetic (statMods.js:"const max = (liveStat(entity, 'strength') + liveStat(entity, 'endurance'))"), no dropped term; applyCharacter re-derives it from the rolled stats (S15)
   items: [],        // the inventory (S2); gold rides as a Currency stack
   // THE ONE CONSTRUCTION SEAM, sixth occurrence (U24). DFU's
   // PlayerEntity is constructed WITH its skill-use counters, and

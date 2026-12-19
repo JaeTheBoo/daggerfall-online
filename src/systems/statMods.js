@@ -36,9 +36,9 @@ const BUFF_KINDS = Object.freeze(['fortifyAttribute', 'poison']);
 
 /**
  * Whether a live entry is a Fortify Attribute from a spell someone cast: the character's own, an item's Cast When Used,
- * or a party mate's gift. Of these, only the strongest on a stat counts (liveStatTotal). A potion, a dish, a shared
- * feast, a loot power's proc and a worn item's constant effect are not spells here, and add as before.
- * A departure from DFU, whose parallel Fortify bundles add up: it clamps a stat at 100, and this game does not.
+ * or a party mate's gift. Of these, only the strongest on a stat counts (liveStatTotal), an online potion with them
+ * (countsStrongestOnly). A dish, a feast, a loot proc, a worn item's effect and an offline potion add as before. A
+ * departure from DFU, whose parallel Fortify bundles add up: it clamps a stat at 100, and this game does not.
  * @param {any} entry an entry of `entity.activeEffects`
  * @returns {boolean}
  */
@@ -48,6 +48,51 @@ export const isSpellFortify = (entry) =>
   (entry.bundleSelfCast === true || entry.bundleAlly === true) &&
   entry.bundleType !== 'HeldMagicItem' &&
   entry.bundleFeast !== true;
+
+/**
+ * Whether a live Fortify Attribute counts only if it is the strongest on its stat: a spell's (isSpellFortify), or a
+ * potion drunk online, where one potion of each Fortify is in force and a spell beside it does not add.
+ * @param {any} entry an entry of `entity.activeEffects`
+ * @returns {boolean}
+ */
+export const countsStrongestOnly = (entry) =>
+  isSpellFortify(entry) || (entry?.kind === 'fortifyAttribute' && entry.onePotion === true);
+
+/**
+ * The magnitude of the one live entry of `kind` (and of `pool`, when one is named), or 0. A potion's Fortify of a vital,
+ * of the maximum magicka or of the attack is one of each at a time (spell/potionEffects.js), so the first one found is it.
+ * @param {any} entity @param {string} kind @param {string|null} [pool]
+ * @returns {number}
+ */
+export function liveFortifyPct(entity, kind, pool = null) {
+  const list = entity?.activeEffects;
+  if (!list) return 0;
+  for (const a of list) {
+    if (a?.kind === kind && !a.ended && (pool == null || a.pool === pool)) return Math.max(0, Number(a.magnitude) || 0);
+  }
+  return 0;
+}
+
+/**
+ * The points a potion's Fortify of a vital adds onto `max`, that vital's maximum without it: its per cent of `max`.
+ * @param {any} entity @param {'health'|'fatigue'|'magicka'} pool @param {number} max
+ * @returns {number}
+ */
+export function fortifyPoolOn(entity, pool, max) {
+  const pct = liveFortifyPct(entity, 'fortifyPool', pool);
+  return pct > 0 && max > 0 ? Math.round((max * pct) / 100) : 0;
+}
+
+/**
+ * The points a potion's Fortify Maximum Magicka adds to the maximum magicka: its per cent of the Intelligence a formula
+ * reads.
+ * @param {any} entity
+ * @returns {number}
+ */
+export function fortifyMaxMagickaOn(entity) {
+  const pct = liveFortifyPct(entity, 'fortifyMaxMagicka');
+  return pct > 0 ? Math.round((liveStat(entity, 'intelligence') * pct) / 100) : 0;
+}
 
 /** True when `skipKind` (one kind, a list of kinds or null) leaves an entry of `kind` out. */
 const skips = (skipKind, kind) =>
@@ -97,7 +142,7 @@ export function liveStatTotal(entity, statName, skipKind = null) {
         continue;
       }
       if (a.stat !== statName) continue;
-      if (isSpellFortify(a)) strongestSpellFortify = Math.max(strongestSpellFortify, a.magnitude);
+      if (countsStrongestOnly(a)) strongestSpellFortify = Math.max(strongestSpellFortify, a.magnitude);
       else if (a.kind === 'fortifyAttribute') mod += a.magnitude;
       else if (a.kind === 'drainAttribute' || a.kind === 'transferAttribute') mod -= a.magnitude;
     }
@@ -209,9 +254,10 @@ export function killIfAnyLiveStatZero(entity, sinks, dt = 0) {
 // or drained strength moves the ceiling exactly as DFU's getter does.
 export const FATIGUE_MULTIPLIER = 64;
 
-/** DaggerfallEntity.MaxFatigue, verbatim (live stats). */
+/** DaggerfallEntity.MaxFatigue (live stats), and a potion's Fortify Fatigue on top: a per cent of it. */
 export function maxFatigue(entity) {
-  return (liveStat(entity, 'strength') + liveStat(entity, 'endurance')) * FATIGUE_MULTIPLIER;
+  const max = (liveStat(entity, 'strength') + liveStat(entity, 'endurance')) * FATIGUE_MULTIPLIER;
+  return max + fortifyPoolOn(entity, 'fatigue', max);
 }
 /** DaggerfallEntity.SetFatigue's clamp, the one every fatigue write takes: [0, MaxFatigue]. AUDIT C&C N5: the hosts'
  *  drains clamped at nought alone, so a pool a lapsed boon or a Fortify's end had left over its new ceiling (8,320 in

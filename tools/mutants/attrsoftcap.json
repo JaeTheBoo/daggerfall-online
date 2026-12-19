@@ -20,8 +20,8 @@
   {
     "name": "ATTR-SOFTCAP-the-getter-leaves-endurance-out",
     "file": "src/systems/chargen.js",
-    "old": "return own + enduranceHealthOf(this) + foldHpOn(this, own)",
-    "new": "return own + foldHpOn(this, own)",
+    "old": "const max = own + enduranceHealthOf(this) + foldHpOn(this, own)",
+    "new": "const max = own + foldHpOn(this, own)",
     "tests": [
       "test/systems/attributesoftcap.test.js"
     ]

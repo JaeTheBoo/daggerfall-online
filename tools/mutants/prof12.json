@@ -1195,7 +1195,7 @@
   {
     "name": "PROF12-drink-host-drops",
     "file": "src/scenes/hostMagic.js",
-    "old": "      const bundle = potent ? { ...plain, effects: plain.effects.map((e) => potentEffect(e, potent, castingLevel(playerEntity))) } : plain;",
+    "old": "      const bundle = potent ? { ...plain, effects: plain.effects.map((e) => potentEffect(e, potent, level)) } : plain;",
     "new": "      const bundle = plain;",
     "tests": [
       "test/systems/prof12_client.test.js"
@@ -1652,7 +1652,7 @@
   {
     "name": "PROF12-A3-drink-no-level",
     "file": "src/scenes/hostMagic.js",
-    "old": "potentEffect(e, potent, castingLevel(playerEntity))",
+    "old": "potentEffect(e, potent, level)",
     "new": "potentEffect(e, potent)",
     "tests": [
       "test/systems/prof12_client.test.js"

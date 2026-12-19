@@ -313,8 +313,9 @@ higher each 20 ranks, without the discovery bonus. Hours use the live rates unde
 
 ## Effects
 
-"Built" means the game already runs the effect; "new" means it is built in sessions 3 and 4. "Ingredients" counts the
-ingredients that carry it; two or more are needed for it to reach a potion.
+"Built" means the game already runs the effect; "page" means the page runs it and the game server does not yet;
+"new" means it is still to build. "Ingredients" counts the ingredients that carry it; two or more are needed for it
+to reach a potion.
 
 | Effect | Morrowind cost | Daggerfall Online cost | Key | Built | Lands | Ceiling | Ingredients |
 |---|---|---|---|---|---|---|---|
@@ -337,11 +338,11 @@ ingredients that carry it; two or more are needed for it to reach a potion.
 | Fortify Endurance | 1 | 3 | 9,5 | built | magnitude, duration | None; scales as points, lifting the 100 ceiling by as many | 8 |
 | Fortify Personality | 1 | 3 | 9,6 | built | magnitude, duration | None; scales as points, lifting the 100 ceiling by as many | 11 |
 | Fortify Luck | 1 | 3 | 9,7 | built | magnitude, duration | None; scales as points, lifting the 100 ceiling by as many | 5 |
-| Fortify Health | 1 | 4 | new | new | magnitude, duration | None; scales as % of max Health | 10 |
-| Fortify Fatigue | 0.5 | 1.75 | new | new | magnitude, duration | None; scales as % of max Fatigue | 6 |
-| Fortify Magicka | 1 | 4 | new | new | magnitude, duration | None; scales as % of max Magicka | 5 |
-| Fortify Maximum Magicka | 4 | 1.75 | new | new | magnitude, duration | None; scales as % of Intelligence, added to max Magicka | 5 |
-| Fortify Attack | 1 | 4 | new | new | magnitude, duration | None; scales as % of blow damage | 4 (damage, not the chance to hit) |
+| Fortify Health | 1 | 4 | Fortify-Health | page | magnitude, duration | None; scales as % of max Health | 10 |
+| Fortify Fatigue | 0.5 | 1.75 | Fortify-Fatigue | page | magnitude, duration | None; scales as % of max Fatigue | 6 |
+| Fortify Magicka | 1 | 4 | Fortify-SpellPoints | page | magnitude, duration | None; scales as % of max Magicka | 5 |
+| Fortify Maximum Magicka | 4 | 1.75 | Fortify-MaxSpellPoints | page | magnitude, duration | None; scales as % of Intelligence, added to max Magicka | 5 |
+| Fortify Attack | 1 | 4 | Fortify-Attack | page | magnitude, duration | None; scales as % of blow damage | 4 (damage, not the chance to hit) |
 | Cure Common Disease | 300 |  | 3,0 | built | at once, no magnitude |  | 18 |
 | Cure Poison | 100 |  | 3,1 | built | at once, no magnitude |  | 14 |
 | Cure Paralyzation | 100 |  | 3,2 | built | at once, no magnitude |  | 5 |

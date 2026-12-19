@@ -62,6 +62,8 @@ import { localizedText, t } from '../systems/textManager.js';   // L10N3d: DFU's
 import { potionBundle } from '../systems/potions.js';   // U44: DrinkPotion's bundle
 import { pvpPotionBundle } from '../combat/pvpPotions.js';   // PVP-POTIONS
 import { potentEffect } from '../net/alchemyLaw.js';   // PROF12: a Potent potion's magnitudes
+import { weakerPotionRefusal, weakerPotionText } from '../systems/spell/potionEffects.js';   // one potion of each Fortify in force
+import { isOnlinePage } from '../systems/online/onlineLane.js';   // online, a potion's Fortify of an attribute takes that rule too
 import { SPELL_CAST_SOUND } from '../systems/enemySpells.js';
 import { ridingDragon, dragonFire, dragonBolt, dragonVolley, dragonAimDistance, DRAGON_BOLT_SPEED, DRAGON_BOLT_DAMAGE } from '../systems/staffDragon.js';   // DRAGON-RIDE: the dragon's shoulder cannons
 import { tallySkill } from '../systems/skills.js';
@@ -1798,22 +1800,24 @@ export function createPlayerMagic({
      *  half of Spell Reflection's re-target, and a probe that can only
      *  reach one of them can only see half the bounce. */
     applySpellToFoe,
-    /** U44: EntityEffectManager.DrinkPotion (:903-947). The bundle is
-     *  potions.js's (BundleTypes.Potion, TargetTypes.CasterOnly, the
-     *  recipe's one shared settings struct); this is AssignBundle's
-     *  half - BypassSavingThrows | BypassChance (:942) and the cast
-     *  sound, which DrinkPotion plays for the PLAYER only (:945-946)
-     *  and keys on ElementTypes.Magic. Answers the potion's display
-     *  name, or null for a bottle whose recipe key names nothing -
-     *  DFU's `PotionRecipeKey == 0` guard (:906). */
+    /** EntityEffectManager.DrinkPotion (:903-947). The bundle is potions.js's (BundleTypes.Potion, TargetTypes.CasterOnly,
+     *  the recipe's one shared settings struct); this is AssignBundle's half - BypassSavingThrows | BypassChance (:942)
+     *  and the cast sound, which DrinkPotion plays for the PLAYER only (:945-946) and keys on ElementTypes.Magic. Answers
+     *  the potion's display name; null for a bottle whose recipe key names nothing (`PotionRecipeKey == 0`, :906); and
+     *  `{ refused }`, the line to say, for a bottle kept because every effect in it is weaker than its kind in force. */
     drinkPotion(recipeKey, potent = 0) {
       const plain = potionBundle(recipeKey);
       if (!plain) return null;
+      const level = castingLevel(playerEntity);
       // PROF12: a Potent potion (an alchemy station's brew) lays its share on every magnitude (alchemyLaw potentEffect) -
       // AUDIT PROF12 A3: on its duration (and chance) where its magnitude is DFU's default, at the drinker's level
-      const bundle = potent ? { ...plain, effects: plain.effects.map((e) => potentEffect(e, potent, castingLevel(playerEntity))) } : plain;
-      applySpellToPlayer(pvpPotionBundle(bundle), castingLevel(playerEntity), null,   // PVP-POTIONS: the first effect alone in a fight with a player
-        { bypassSavingThrows: true, bypassChance: true });
+      const bundle = potent ? { ...plain, effects: plain.effects.map((e) => potentEffect(e, potent, level)) } : plain;
+      const landing = pvpPotionBundle(bundle);   // PVP-POTIONS: the first effect alone in a fight with a player
+      const onePotion = isOnlinePage();
+      const refused = weakerPotionRefusal(landing, playerEntity, level, onePotion);
+      if (refused) return { refused };
+      const r = applySpellToPlayer(landing, level, null, { bypassSavingThrows: true, bypassChance: true, onePotion });
+      if (r?.refused) say(weakerPotionText());   // a weaker Fortify in a bottle that carried more
       audio.playOneShotId(SPELL_CAST_SOUND[bundle.element] ?? SPELL_CAST_SOUND[4], 1);   // AUDIT 58: the same ID door
       return bundle.name;
     },

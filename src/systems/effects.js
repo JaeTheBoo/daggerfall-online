@@ -40,6 +40,7 @@ import { raceById, raceByKey } from './races.js';   // L2-slice (magic-10): the 
 import { STAT_KEYS_ORDER, FATIGUE_MULTIPLIER, maxFatigue, increaseDrainMagnitude, liveStat } from './statMods.js';
 import { dice100 } from '../combat/formulas.js';
 import { tryAbsorption, absorbRefund } from './absorption.js';
+import { onePotionSpec, landOnePotion, settlePotionEnds } from './spell/potionEffects.js';   // the potion effects DFU has no class for, one of each in force
 import { identifyRefund } from './spell/identifyRefund.js';   // the refund priced as the cast was (a discount included)
 import { enemyGroupOf, NEARBY } from './nearbyObjects.js';   // X8: Pacify matches on DFU's EnemyGroups, the same table X4 ported
 // AUDIT 24 (wave 31): the concealment BREAK lives in its own leaf so that
@@ -1178,6 +1179,16 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       if (left > 0 && sinks.hurt) { out.damage += left; sinks.hurt(left, { whole: true }); }   // AUDIT PSCALE1 DOORS-1: a Disintegrate is a kill - no fighters' toughness divides it
       continue;
     }
+    // A potion's own effects (Fortify of a vital, of the maximum magicka, of the attack) and, drunk online, its Fortify
+    // of an attribute: one of each in force, a stronger or equal one replacing it (spell/potionEffects.js)
+    const oneSpec = onePotionSpec(e, ctx.onePotion === true && spell?.bundleType === 'potion');
+    if (oneSpec) {
+      const push = (entry) => pushActive(target, entry, sinks, rolls);
+      const landed = landOnePotion(oneSpec, target, { magnitude: magnitude(e), rounds: rollDuration(e, casterLevel), sinks, push });
+      if (landed === 'refused') out.refused = (out.refused ?? 0) + 1;
+      else if (landed) out.fortified = (out.fortified ?? 0) + 1;
+      continue;
+    }
     if (isFortifyAttribute(e)) {
       // Fortify{Attribute} (type 9, subType = stat index): a temporary
       // additive stat mod. IsLikeKind = same stat AND CompareSettings
@@ -2035,6 +2046,7 @@ export function tickActiveEffects(entity, sinks, rolls = Math.random) {
   const list = entity.activeEffects;
   if (!list || !list.length) return;
   const refires = [];
+  const gone = [];
   entity.activeEffects = list.filter((a) => {
     // a marker of what a game server holds on this entity: its rounds are the server's, and none runs here
     if (a.served) return !a.ended;
@@ -2059,11 +2071,15 @@ export function tickActiveEffects(entity, sinks, rolls = Math.random) {
       return true;
     }
     if (a.permanent) return !a.ended;
-    if (a.roundsRemaining <= 0) return false;   // End(): expired last pass
+    if (a.roundsRemaining <= 0) {   // End(): expired last pass
+      gone.push(a);
+      return false;
+    }
     runEffectRound(a, entity, sinks, rolls);
     a.roundsRemaining--;
     return true;
   });
+  settlePotionEnds(entity, gone);   // a Fortify of a vital takes back what it gave, once the list is without it
   // D9: the held bundles' instant re-fires, after the list has
   // settled. bypassSavingThrows and the item pin ride the ctx so the
   // pass takes the same gates the original apply took (a HeldMagicItem
