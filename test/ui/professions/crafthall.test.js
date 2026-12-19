@@ -24,10 +24,12 @@ import { material, VEIN_TABLES, DUNGEON_VEINS, WOOD_TABLES, regionWritTable } fr
 import { REGIONAL_MATERIALS } from '../../../src/net/regionalNodes.js';
 import { CLIMATES, REGION_NAMES } from '../../../src/formats/mapsTables.js';
 import { seatRealm } from '../../realmSeat.mjs';
-import { POTIONS, brewXp, DISENCHANT_XP } from '../../../src/net/alchemyLaw.js';
+import { DISENCHANT_XP } from '../../../src/net/alchemyLaw.js';
+import { MIX_XP } from '../../../src/net/mixLaw.js';
+import { MIX_EFFECTS } from '../../../src/net/mixTables.js';
 import { craftWritXp } from '../../../src/net/craftWritLaw.js';
 import {
-  STATION_TRACKS, CRAFT_TRACKS, trackBar, toNextWords, firstStanding, firstOwed, recipeFirstOwed, workFirstOwed, brewFirstOwed, owedOpenFirsts,
+  STATION_TRACKS, CRAFT_TRACKS, trackBar, toNextWords, firstStanding, firstOwed, recipeFirstOwed, workFirstOwed, owedOpenFirsts,
   owedName, OWED_KINDS_MAX, xpSources, gradeNote, firstsLine, firstBadge, GATHER_TOPS, benchTop, madeShown,
 } from '../../../src/ui/professions/craftHall.js';
 import { craftXpLine, dishFirstLine, masonWorksFirstLine } from '../../../src/ui/craftXpWords.js';
@@ -63,7 +65,7 @@ async function standBook() {
 
 // ─── THE SERVICE SAYS WHAT WAS MADE, AND THE LAW KEYS IT AS THE DECISIONS DO ───
 
-test('CRAFT-HALL the service\'s state says what the character has made - its crafts, the works whose first pays and its brews - and the law keys it as the first-make decisions do: an Ebony Longsword spends tier 6\'s Longsword first, so an Adamantium one after it is no first on the service and none in the law; a cut spends the cut\'s; the book notes each act it is answered at once (mutants: the state without `made`; a work that pays no first listed; the kin read as the recipe; the book\'s note gone)', async (t) => {
+test('CRAFT-HALL the service\'s state says what the character has made - its crafts, the works whose first pays, its brews and the effects its mixes found - and the law keys it as the first-make decisions do: an Ebony Longsword spends tier 6\'s Longsword first, so an Adamantium one after it is no first on the service and none in the law; a cut spends the cut\'s; the book notes each act it is answered at once (mutants: the state without `made`; a work that pays no first listed; the kin read as the recipe; the book\'s note gone)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const { raw, mac, give, track, book } = await standBook();
   track('smithing', xpForRank(70));
@@ -82,16 +84,16 @@ test('CRAFT-HALL the service\'s state says what the character has made - its cra
   assert.equal(smelt.ok, true, JSON.stringify(smelt));
   assert.equal(workFirstOwed(book.state.made, MASON_RECIPES[0]), false, 'the cut\'s first spent, noted');
   assert.equal(workFirstOwed(book.state.made, MASON_RECIPES[1]), true, 'the mix\'s still owed');
-  // a brew's row, as the station writes it (alchemy.js brewAtStation's own table) - read back by the next state
+  // a brew's row, as the station wrote it before the mix, and an effect a mix found - read back by the next state
   raw.prepare(`INSERT INTO prof_brews (player, rid, char_id, potion, keys, count, potent, unbruised, steps, xp, first, at, n, witnessed)
     VALUES (?, 'brew-1', ?, 'healing', '[]', 1, 0, 0, 0, 0, 1, ?, 'n1', 1)`).run(mac.id, mac.character, NOON);
+  raw.prepare('INSERT INTO prof_mix_found (player, char_id, effect, at) VALUES (?, ?, ?, ?)').run(mac.id, mac.character, 'restoreHealth', NOON);
   raw.prepare(`INSERT INTO prof_smelts (player, rid, char_id, recipe, count, xp, first, at, n, own, bought)
     VALUES (?, 'smelt-9', ?, 'ingot:iron', 1, 0, 0, ?, 'n9', 1, 0)`).run(mac.id, mac.character, NOON);
   assert.equal((await book.refresh({ force: true })).ok, true);
-  assert.deepEqual([[...book.state.made.crafts].sort(), [...book.state.made.works], [...book.state.made.brews]],
-    [['longsword:adamantium', 'longsword:ebony'], ['cut:stone'], ['healing']], 'every craft by its recipe, the cut (never the iron smelt - it pays no first), the brew by its potion');
-  assert.equal(brewFirstOwed(book.state.made, POTIONS.find((p) => p.id === 'healing')), false);
-  assert.equal(firstStanding(book.state.made, 'alchemy').spent, 1, 'the brew counts on Alchemy');
+  assert.deepEqual([[...book.state.made.crafts].sort(), [...book.state.made.works], [...book.state.made.brews], [...book.state.made.effects]],
+    [['longsword:adamantium', 'longsword:ebony'], ['cut:stone'], ['healing'], ['restoreHealth']], 'every craft by its recipe, the cut (never the iron smelt - it pays no first), the brew by its potion, the effect by its id');
+  assert.equal(firstStanding(book.state.made, 'alchemy').spent, 1, 'the effect counts on Alchemy, never the old brew');
   assert.equal(firstStanding(book.state.made, 'provisioning').spent, 0, 'and never on Provisioning');
   assert.equal(firstStanding(book.state.made, 'building').spent, 1, 'the cut on Building');
   assert.deepEqual(firstStanding(book.state.made, 'smithing'), { all: firstMakesOf('smithing').length, spent: 1, share: 500, closed: false });   // PIN MOVED (AUDIT HORIZONTAL A2): the standing says whether its craft is closed
@@ -102,18 +104,18 @@ test('CRAFT-HALL the law alone: a made set unknown says nothing (null), never "a
   assert.equal(firstStanding(null, 'smithing'), null);
   assert.equal(recipeFirstOwed(null, recipeById('dagger:iron')), null);
   assert.deepEqual(firstStanding(null, 'enchanting'), { all: 0, spent: 0, share: 0, closed: false });   // PIN MOVED (AUDIT HORIZONTAL A2)
-  const made = { crafts: new Set(['dagger:iron', 'stew:north']), works: new Set(['cut:stone', 'ingot:iron']), brews: new Set(['healing']) };
+  const made = { crafts: new Set(['dagger:iron', 'stew:north']), works: new Set(['cut:stone', 'ingot:iron']), brews: new Set(['healing']), effects: new Set(['restoreHealth', 'nonsense']) };
   assert.deepEqual([...firstMakesSpent(made, 'smithing')], ['dagger@1']);
   assert.deepEqual([...firstMakesSpent(made, 'building')], ['cut:stone']);
   assert.deepEqual([...firstMakesSpent(made, 'provisioning')], ['stew@1']);
-  assert.deepEqual([...firstMakesSpent(made, 'alchemy')], ['healing']);
+  assert.deepEqual([...firstMakesSpent(made, 'alchemy')], ['restoreHealth'], 'an effect, never a brew\'s potion or a word no effect is');
   assert.equal(firstOwed(made, 'dagger@1', 'building'), null, 'Smithing\'s key on Building\'s track is none of it');
-  for (const tr of CRAFT_TRACKS) for (const k of firstMakesOf(tr)) assert.ok(RECIPES.some((r) => firstCraftKey(r) === k) || MASON_RECIPES.some((w) => w.id === k) || POTIONS.some((p) => p.id === k), `${tr} ${k}`);
+  for (const tr of CRAFT_TRACKS) for (const k of firstMakesOf(tr)) assert.ok(RECIPES.some((r) => firstCraftKey(r) === k) || MASON_RECIPES.some((w) => w.id === k) || MIX_EFFECTS.some((e) => e.id === k), `${tr} ${k}`);
 });
 
 // ─── WHAT RAISES A TRACK, AND ITS BAR ────────────────────────────────
 
-test('CRAFT-HALL what raises a track is reckoned by the laws the service credits by, at the rank: a harvest\'s 15 a grade and half again clean, a craft\'s 20, a smelt\'s 10, a cut\'s and a dish\'s, a brew\'s, a disenchant\'s 5 an Essence a grade, each track\'s first-time share, the works that pay none, a writ twice its pay; the Firmament said where it adds; the grade\'s note (mutants: a figure typed; the clean act unread; a share another track\'s)', () => {
+test('CRAFT-HALL what raises a track is reckoned by the laws the service credits by, at the rank: a harvest\'s 15 a grade and half again clean, a craft\'s 20, a smelt\'s 10, a cut\'s and a dish\'s, a mix\'s, a disenchant\'s 5 an Essence a grade, each track\'s first-time share, the works that pay none, a writ twice its pay; the Firmament said where it adds; the grade\'s note (mutants: a figure typed; the clean act unread; a share another track\'s)', () => {
   const rank = 34, top = topTierOf(rank);
   const rows = (id, opts) => new Map(xpSources(id, rank, opts));
   assert.equal(rows('mining').get('Mining a vein or boulder'), `${harvestXp(top, rank, false)} XP at grade ${top}, ${harvestXp(top, rank, true)} for clean work`);
@@ -125,11 +127,10 @@ test('CRAFT-HALL what raises a track is reckoned by the laws the service credits
   assert.equal(rows('building').get('Sawing planks'), 'No XP');
   assert.equal(rows('outfitting').get('Curing, weaving and spinning'), 'No XP');
   assert.equal(rows('provisioning').get('Cooking a dish'), `${cookXp(rank)} XP, ${cookXp(rank, { clean: true })} with every pan on time`);
-  const best = POTIONS.filter((p) => rank >= p.rank).sort((a, b) => b.tier - a.tier)[0];
-  assert.equal(rows('alchemy').get('Brewing a potion'), `${brewXp(best, rank)} XP at grade ${best.tier}`);
-  assert.equal(rows('provisioning').has('Brewing a potion'), false, 'a brew is Alchemy\'s');
+  assert.equal(rows('alchemy').get('Mixing a potion that comes out'), `${MIX_XP.perEffect} XP an effect, and ${MIX_XP.perTier} a grade of its rarest ingredient`);
+  assert.equal(rows('provisioning').has('Mixing a potion that comes out'), false, 'a mix is Alchemy\'s');
   assert.equal(rows('provisioning').get('Your first of each dish'), `+${FIRST_MAKE_SHARE.provisioning.toLocaleString('en')} XP, once each`);
-  assert.equal(rows('alchemy').get('Your first of each potion'), `+${alchemyDiscoveryXp(rank)} XP at your rank, once each`, 'a discovery: half the step to the next rank');
+  assert.equal(rows('alchemy').get('Your first potion of each effect'), `+${alchemyDiscoveryXp(rank)} XP at your rank, once each`, 'a discovery: half the step to the next rank');
   assert.equal(rows('alchemy').get('Guild writ for potions'), 'Twice its pay');
   assert.equal(rows('enchanting').get('Disenchanting a crafted piece'), `${DISENCHANT_XP} XP per Essence per grade (${DISENCHANT_XP * top} at grade ${top})`);
   for (let pay = 0; pay < 400; pay += 7) assert.equal(writXp(pay), craftWritXp(pay), 'one writ law - the row says it once');
@@ -177,7 +178,7 @@ test('CRAFT-HALL the owed first-makes a rank opens: still owed and makeable, the
 
 // ─── THE WORDS AT A STATION ──────────────────────────────────────────
 
-test('CRAFT-HALL a station\'s line says the first owed or spent where it is known, the rule where it is not: a piece, a dish, the mason\'s two works and a brew (mutants: the spent line on an owed first; the owed line where unknown)', () => {
+test('CRAFT-HALL a station\'s line says the first owed or spent where it is known, the rule where it is not: a piece, a dish and the mason\'s two works (mutants: the spent line on an owed first; the owed line where unknown)', () => {
   const dagger = recipeById('dagger:iron');
   assert.equal(craftXpLine(dagger, 0, 'Smithing'), '20 Smithing experience, and 500 more the first time you make this piece at this grade.', 'unknown: the rule, as it always was');
   assert.equal(craftXpLine(dagger, 0, 'Smithing', {}, false, true), '20 Smithing experience, plus a 500 first-time bonus.');
@@ -196,7 +197,7 @@ function standIn(book, at = {}) {
   const craft = async (id, opts) => { crafts.push([id, opts]); return crafts.length > (at.refuseAfter ?? Infinity) ? { ok: false, text: 'Refused.' } : { ok: true, text: `Made ${id}.` }; };
   const station = (k) => () => (at[k] ? { kind: 'home', fee: 0 } : null);
   setProfessionsPages({
-    book, name: (k) => k, withdraw: craft, smelt: craft, craft, brew: craft, stock: craft, clothing: () => 'MensClothing', purse: () => 1e9,
+    book, name: (k) => k, withdraw: craft, smelt: craft, craft, mix: craft, stock: craft, clothing: () => 'MensClothing', purse: () => 1e9,
     forge: station('forge'), workbench: station('workbench'), loom: station('loom'), mason: station('mason'), fire: station('fire'),
     jeweller: station('jeweller'), alchemy: station('alchemy'), enchanter: station('enchanter'), disenchantable: () => [], disenchant: craft,
   });
@@ -460,7 +461,7 @@ test('CRAFT-HALL AUDIT HORIZONTAL A2: a craft that takes no more XP - held by th
   assert.equal(madeShown(null, []), null);
 });
 
-test('CRAFT-HALL AUDIT HORIZONTAL A3: `made` is one character\'s - a second character of the same account crafts a dagger, cuts stone and brews, through the real Worker, and the first\'s state lists none of it (mutants: the crafts\', the works\' and the brews\' character unread)', async (t) => {
+test('CRAFT-HALL AUDIT HORIZONTAL A3: `made` is one character\'s - a second character of the same account crafts a dagger, cuts stone, brewed and found an effect, through the real Worker, and the first\'s state lists none of it (mutants: the crafts\', the works\', the brews\' and the effects\' character unread)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const { s, raw, mac, book } = await standBook();
   const alt = await seatRealm(s.env, mac.secret, 'Macalt');
@@ -475,10 +476,11 @@ test('CRAFT-HALL AUDIT HORIZONTAL A3: `made` is one character\'s - a second char
   // a brew's row, as the station writes it (alchemy.js brewAtStation's own table)
   raw.prepare(`INSERT INTO prof_brews (player, rid, char_id, potion, keys, count, potent, unbruised, steps, xp, first, at, n, witnessed)
     VALUES (?, 'brew-alt', ?, 'healing', '[]', 1, 0, 0, 0, 0, 1, ?, 'n-alt', 1)`).run(mac.id, alt.id, NOON);
+  raw.prepare('INSERT INTO prof_mix_found (player, char_id, effect, at) VALUES (?, ?, ?, ?)').run(mac.id, alt.id, 'restoreHealth', NOON);
   assert.equal((await altBook.refresh({ force: true })).ok, true);
-  assert.deepEqual([[...altBook.state.made.crafts], [...altBook.state.made.works], [...altBook.state.made.brews]], [['dagger:iron'], ['cut:stone'], ['healing']], 'the maker\'s own');
+  assert.deepEqual([[...altBook.state.made.crafts], [...altBook.state.made.works], [...altBook.state.made.brews], [...altBook.state.made.effects]], [['dagger:iron'], ['cut:stone'], ['healing'], ['restoreHealth']], 'the maker\'s own');
   assert.equal((await book.refresh()).ok, true);
-  assert.deepEqual([[...book.state.made.crafts], [...book.state.made.works], [...book.state.made.brews]], [[], [], []], 'none of it the first character\'s');
+  assert.deepEqual([[...book.state.made.crafts], [...book.state.made.works], [...book.state.made.brews], [...book.state.made.effects]], [[], [], [], []], 'none of it the first character\'s');
   assert.equal(recipeFirstOwed(book.state.made, recipeById('dagger:iron')), true, 'its dagger\'s first still owed');
 });
 
@@ -508,6 +510,6 @@ test('CRAFT-HALL AUDIT HORIZONTAL (the lane\'s suspected read): a state read ans
 });
 
 test('CRAFT-HALL AUDIT HORIZONTAL A7: the chooser at an alchemy or enchanting station offers its act through t(), and the Professions key\'s row says where it lands (mutant: the option\'s words glued in the host)', () => {
-  assert.deepEqual(['alchemy', 'enchant', 'forge'].map(stationActLabel), ['2 - Brew (Crafting page)', '2 - Disenchant (Crafting page)', '']);
+  assert.deepEqual(['alchemy', 'enchant', 'forge'].map(stationActLabel), ['2 - Mix (Crafting page)', '2 - Disenchant (Crafting page)', '']);
   assert.doesNotMatch(hostText('src/scenes/worldModes.js'), /\(Crafting page\)`/, 'no English glued in the host');
 });

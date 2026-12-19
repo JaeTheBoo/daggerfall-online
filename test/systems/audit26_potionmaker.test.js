@@ -82,11 +82,11 @@ test('F176: an enchanted ingredient never reaches the grid, and the walk refuses
 });
 
 test('F201: an empty-handed player is refused, not handed an empty mixer', () => {
-  // PIN MOVED (POTION-DOOR): the scan is the hooks' (scenes/potionMakerHost.js stocked - the pack, the cart and the bag,
-  // and at an alchemy station the Stores' too); the arm reads it before the window is made
+  // the scan is the hooks' (scenes/potionMakerHost.js stocked - the pack, the cart and the bag); the arm reads it before
+  // the window is made
   const wm = src('scenes/worldModes.js');
   const arm = wm.slice(wm.indexOf("destination === 'guildServicePotionMaker'"));
-  assert.ok(src('scenes/potionMakerHost.js').includes('stocked: () => carried().some(isIngredient) || storeItems().length > 0,'), 'the pack AND wagon scan');
+  assert.ok(src('scenes/potionMakerHost.js').includes('stocked: () => carried().some(isIngredient),'), 'the pack AND wagon scan');
   assert.ok(arm.slice(0, 1400).includes('if (!hooks.stocked()) return { rows: rows(NO_POTION_INGREDIENTS), closesWindow: true };'),
     'NoPotionIngredients (34) with the popup closed, as MakePotionService closes first');
   assert.ok(arm.indexOf('hooks.stocked()') < arm.indexOf('new PotionMakerWindow('), 'refused before the window is made');

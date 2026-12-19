@@ -297,15 +297,6 @@
     ]
   },
   {
-    "name": "CRAFT-WRITS-brew-always-witnessed",
-    "file": "server-account/src/alchemy.js",
-    "old": "        f, ?12, ?13, CASE WHEN ${loose} THEN 0 ELSE 1 END",
-    "new": "        f, ?12, ?13, 1",
-    "tests": [
-      "test/net/craftwrits_service.test.js"
-    ]
-  },
-  {
     "name": "CRAFT-WRITS-host-no-putback",
     "file": "src/scenes/craftWritHost.js",
     "old": "          if (t.whole) {\n            if (!pack.includes(t.rec)) pack.splice(Math.min(t.at, pack.length), 0, t.rec);\n          } else t.rec.stackCount = recordCount(t.rec) + t.n;\n        }",
@@ -760,7 +751,7 @@
   {
     "name": "AUDIT-CRAFT-WRITS-C7-list-kept",
     "file": "src/net/profBook.js",
-    "old": "      if (w.brew === true || made?.kind === 'dish' || made?.product === 'kit') { writCache.clear(); writGen++; }\n",
+    "old": "      if (w.brew === true || w.mix === true || made?.kind === 'dish' || made?.product === 'kit') { writCache.clear(); writGen++; }\n",
     "new": "",
     "tests": [
       "test/net/craftwrits_client.test.js"

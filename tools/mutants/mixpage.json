@@ -1,0 +1,245 @@
+[
+  {
+    "name": "MIXPAGE-shown-seconds-as-rounds",
+    "file": "src/systems/mixShown.js",
+    "old": "const seconds = rounds * MIX_ROUND_S;",
+    "new": "const seconds = rounds;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-shown-magnitude-with-no-rounds",
+    "file": "src/systems/mixShown.js",
+    "old": "if (magnitude > 0 && rounds > 0)",
+    "new": "if (magnitude > 0 || rounds > 0)",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-shown-harm-unmarked",
+    "file": "src/systems/mixShown.js",
+    "old": "harmful: mixEffectById(row[0])?.harmful === true })),",
+    "new": "harmful: false })),",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-shown-named-always",
+    "file": "src/systems/mixShown.js",
+    "old": "named: typeof record.n === 'string',",
+    "new": "named: true,",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-shown-name-unmasked",
+    "file": "src/systems/mixShown.js",
+    "old": "if (typeof record.n === 'string') return maskText(record.n);",
+    "new": "if (typeof record.n === 'string') return record.n;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-shown-one-more-seen",
+    "file": "src/systems/mixShown.js",
+    "old": "(i < shown ? id : null)",
+    "new": "(i <= shown ? id : null)",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-shown-offline-seen",
+    "file": "src/systems/mixShown.js",
+    "old": "if (!ingredient || rank == null) return null;",
+    "new": "if (!ingredient) return null;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-card-harm-unclassed",
+    "file": "src/ui/alchemyCard.js",
+    "old": "line.harmful ? 'alch-fx harm' : 'alch-fx'",
+    "new": "'alch-fx'",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-card-named-unsaid",
+    "file": "src/ui/alchemyCard.js",
+    "old": "if (potion.named) block.append(",
+    "new": "if (false) block.append(",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-card-hidden-unmarked",
+    "file": "src/ui/alchemyCard.js",
+    "old": "id ? 'alch-box' : 'alch-box hid'",
+    "new": "'alch-box'",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-page-one-ingredient-seen",
+    "file": "src/ui/professions/mixPage.js",
+    "old": ".filter(([, n]) => n >= 2)",
+    "new": ".filter(([, n]) => n >= 1)",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-page-unseen-named",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "      seen.has(effect.id)\n        ? el(",
+    "new": "      true\n        ? el(",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-page-stats-unread",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "    intelligence: mixer.intelligence,",
+    "new": "    intelligence: 0,",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-page-discovery-again",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "potion.effects.filter((e) => !found.has(e.id)).length",
+    "new": "potion.effects.length",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-page-unheld-listed",
+    "file": "src/ui/professions/mixPage.js",
+    "old": ".filter((r) => (_mix.all || r.have > 0) &&",
+    "new": ".filter((r) => (true || r.have > 0) &&",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-page-effect-filter-unread",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "(!_mix.effect || r.seen.includes(_mix.effect))",
+    "new": "(true)",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-page-fifth-ingredient",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "else if (_mix.slots.length < MIX_INGREDIENTS_MOST)",
+    "new": "else if (_mix.slots.length <= MIX_INGREDIENTS_MOST)",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-page-short-pressable",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "go.disabled = _mix.mixing || most < 1 || !!short || caught !== null;",
+    "new": "go.disabled = _mix.mixing || !!short || caught !== null;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-page-name-unfiltered",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "go.disabled = _mix.mixing || most < 1 || !!short || caught !== null;",
+    "new": "go.disabled = _mix.mixing || most < 1 || !!short;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-page-tries-all",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "Math.max(1, Math.min(_mix.tries || most, most)), typed || null);",
+    "new": "Math.max(1, most), typed || null);",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-page-name-unsent",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "Math.max(1, Math.min(_mix.tries || most, most)), typed || null);",
+    "new": "Math.max(1, Math.min(_mix.tries || most, most)), null);",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-words-bottles-none",
+    "file": "src/systems/alchemyItems.js",
+    "old": "Number.isSafeInteger(data?.tries) ? mixItems(data) : null;",
+    "new": "Number.isSafeInteger(data?.tries) ? [] : null;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-words-twice-uncounted",
+    "file": "src/systems/alchemyItems.js",
+    "old": "const twice = Math.max(0, made - (tries - failed));",
+    "new": "const twice = Math.max(0, made - tries);",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-words-frugal-unsaid",
+    "file": "src/systems/alchemyItems.js",
+    "old": "const kept = Math.max(0, units - spent);",
+    "new": "const kept = 0;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-words-failed-unsaid",
+    "file": "src/systems/alchemyItems.js",
+    "old": "failed ? t('mix.said.failed'",
+    "new": "false ? t('mix.said.failed'",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-words-found-unsaid",
+    "file": "src/systems/alchemyItems.js",
+    "old": "found ? t('mix.said.found'",
+    "new": "false ? t('mix.said.found'",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-words-fee-unsaid",
+    "file": "src/systems/alchemyItems.js",
+    "old": "fee > 0 ? t('mix.said.fee'",
+    "new": "false ? t('mix.said.fee'",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  }
+]

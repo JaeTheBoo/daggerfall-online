@@ -141,16 +141,6 @@
     "why": "the Basket's food, a dish's input, left out of the cooking words"
   },
   {
-    "name": "CRAFT-HOWTO-brew-stores-only",
-    "file": "src/ui/professions/profPages.js",
-    "old": "from what you carry or store.",
-    "new": "from what your Stores hold.",
-    "tests": [
-      "test/ui/professions/fb1018d_crafthowto.test.js"
-    ],
-    "why": "the brew's words say the Stores alone again (BAG-CRAFT reads the pack)"
-  },
-  {
     "name": "CRAFT-HOWTO-saw-pays",
     "file": "src/net/professionLaw.js",
     "old": "      more: Object.freeze({ profession: 'logging', spec: 'timberwright', per: 3 }),\n      xp: null,",

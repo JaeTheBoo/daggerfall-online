@@ -25,7 +25,6 @@ import { xpPct, scaleXp } from '../../src/net/firmament/firmamentLaw.js';
 import { PROF_OPS_MAX, PROF_OPS_WINDOW_S, trackOf } from '../../src/net/professionLaw.js';
 import { LOOSE_ORIGIN } from '../../src/net/bagLaw.js';
 import { lawTemplate } from '../../src/systems/item/itemLaw.js';
-import { checkName, textCaught } from '../../src/net/nameFilter.js';
 import { alchemyDiscoveryXp } from '../../src/net/alchemyRanks.js';
 import {
   MIX_TRIES_MOST,
@@ -39,6 +38,7 @@ import {
   mixXp,
   mixRolls,
   mixNameOk,
+  mixNameRefusal,
 } from '../../src/net/mixLaw.js';
 
 const ALCHEMY = trackOf('alchemy');
@@ -50,16 +50,6 @@ function parsed(text, fallback) {
   } catch {
     return fallback;
   }
-}
-
-/**
- * The word a potion's name is refused for, or null where it passes: the whole name as a player's name is read, then
- * word by word as a rank's or a ship's. @param {string} name
- */
-export function mixNameRefusal(name) {
-  const whole = checkName(name);
-  if (!whole.ok) return whole.word || whole.reason;
-  return textCaught(name);
 }
 
 /**

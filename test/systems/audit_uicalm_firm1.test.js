@@ -514,7 +514,7 @@ test('AUDIT UICALM-FIRM1 L5 H4: THE TREE\'S HAND ON A HARVEST\'S YIELD - the qua
   assert.equal(scaleQty(1, -30, 0.99), 1, 'never under 1 where it was at least 1');
 });
 
-test('AUDIT UICALM-FIRM1 L5 H4: every craft route takes the tree\'s hand on its XP - a smelt by execution, the anvil, the brew and the disenchant by their lines', async () => {
+test('AUDIT UICALM-FIRM1 L5 H4: every craft route takes the tree\'s hand on its XP - a smelt by execution, the anvil, the mix and the disenchant by their lines', async () => {
   const s = await stand();
   const p = await s.seated('Mac', { renown: 50 });
   s.setXp(p, 'smithing', xpForRank(10));
@@ -534,9 +534,9 @@ test('AUDIT UICALM-FIRM1 L5 H4: every craft route takes the tree\'s hand on its 
   const after = await plainSmelt(p);
   assert.equal(after.body.xp, scaleXp(before.body.xp, xpPct(treeStats(best), 'smithing')));
   assert.ok(after.body.xp > before.body.xp);
-  const prof = read('server-account/src/professions.js'), alch = read('server-account/src/alchemy.js');
+  const prof = read('server-account/src/professions.js'), alch = read('server-account/src/alchemy.js'), mix = read('server-account/src/mixing.js');
   assert.match(prof, /\n {4}xpPct\(await firmStatsOf\(db, player, env, character\), craft\)\);   \/\/ FIRM1: the Firmament's hand on the craft's XP/);
-  assert.match(alch, /const xp = scaleXp\(brewXp\(potion, rank\), xpPct\(await firmStatsOf\(db, player, env, character\), trackOf\('alchemy'\)\)\);/);   // PIN MOVED (FIRST-BUDGET): the brew's law takes no first - brewFirstXp beside it, never scaled
+  assert.match(mix, /const firm = xpPct\(await firmStatsOf\(db, player, env, character\), ALCHEMY\);\n {2}const xp = scaleXp\(mixXp\(\{ effects: record\.e\.length, templates, rank \}\) \* cameOut, firm\);/);   // the mix's XP scaled, its discoveries never
   assert.match(alch, /const xp = scaleXp\(disenchantXp\(r, rank, base, p\.bought_with == null\), xpPct\(await firmStatsOf\(db, player, env, character\), 'enchanting'\)\);/);   // PIN MOVED (CLOTH-GEMS): the piece's own origin read
 });
 

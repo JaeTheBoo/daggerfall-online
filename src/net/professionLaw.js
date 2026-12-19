@@ -316,15 +316,15 @@ const OWN_CHOICES = Object.freeze({
     ),
   }),
   alchemy: Object.freeze({
+    // the Mix page's choices (mixLaw.js MIX_BREWER_PCT, MIX_QUALITY_PCT, MIX_FRUGAL_PCT); rank 100 offers three
     50: pair(
-      spec('brewer', 'Brewer', '3 potions a brew at Journeyman.'),
-      spec('distiller', 'Distiller', 'Potent chance +10%.'),
+      spec('brewer', 'Brewer', 'Each potion has a 15% chance to come out twice.'),
+      spec('distiller', 'Distiller', 'Potions are 15% stronger and last 15% longer.'),
     ),
-    // Alchemy's rank 100 offers three: Frugal waits for the Mix page, the act it acts on
     100: Object.freeze([
-      spec('master-alchemist', 'Master Alchemist', 'Potent is +40%, not +25%.'),
+      spec('master-alchemist', 'Master Alchemist', 'Potions are 25% stronger and last 25% longer.'),
       spec('transmuter', 'Transmuter', 'Two of a metal and a Mercury make one of the next metal up.'),
-      spec('frugal', 'Frugal', 'Each ingredient has a 20% chance not to be spent.', 'mix'),
+      spec('frugal', 'Frugal', 'Each ingredient has a 20% chance not to be spent.'),
     ]),
   }),
   enchanting: Object.freeze({

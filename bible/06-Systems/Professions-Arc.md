@@ -15,8 +15,8 @@ read on its own track's curve. There is no daily cap on gathering; each node is 
 
 **XP.** A harvest gives 15 XP a tier, half again for a clean act, a quarter for a node more than two tiers below the
 rank's top. Most crafts give 20 XP a tier on the same quarter rule. The first make of each pattern at each tier pays the
-track's own first-make share (`FIRST_MAKE_SHARE`, `src/net/recipeLaw.js`). Alchemy has no share: its first brew of
-each potion is a discovery, half the XP from the brewer's rank to the next.
+track's own first-make share (`FIRST_MAKE_SHARE`, `src/net/recipeLaw.js`). Alchemy has no share: its first potion of
+each effect is a discovery, half the XP from the mixer's rank to the next.
 
 **Disciplines.** The six crafts hold eight disciplines: Smithing (smithing, jewelcrafting), Building (carpentry,
 masonry), Outfitting, Provisioning (cooking), Alchemy and Enchanting. A recipe raises its craft's track. Every character
@@ -25,8 +25,8 @@ starts Alchemy at 0: no Provisioning XP counts toward it.
 **Specialisations.** At rank 50 and rank 100 a track takes one choice (a merged craft offers its disciplines' four, and
 Alchemy three at 100).
 A new choice is free and immediate for a day after it is made; after that a change costs 1,000 Marks, takes effect at
-once and locks the track's next paid change for seven days. Three choices (Couturier, Saddler, Frugal) are shown but not
-yet choosable.
+once and locks the track's next paid change for seven days. Two choices (Couturier, Saddler) are shown but not yet
+choosable.
 
 **Nodes.** Which nodes stand on a map pixel today is a hash of the pixel and the UTC day, so every client sees the same
 herb patches, veins, boulders, trees, fishing schools and bodies, unless a character's home rolled them (below). The
@@ -127,7 +127,7 @@ or a caravan's station for its visitor:
 | Workbench | Furniture Store | saw planks, staves, bows, arrows, furniture |
 | Loom | Clothing Store | cure, weave, spin, leather, garments, temper |
 | Mason's bench | General Store | cut, mortar, stone decor |
-| Alchemy | Alchemist, Mages Guild hall | brew, transmute |
+| Alchemy | Alchemist, Mages Guild hall | mix, transmute |
 | Enchanting | Mages Guild hall | disenchant, reforge |
 | Fire | any hearth or campfire | dishes |
 
@@ -136,7 +136,7 @@ before the work (`stationFee`, `src/scenes/stationFeeHost.js`). The home takes i
 pack's letters of credit. It answers a voucher signed for that one work (`src/net/stationLaw.js`). The work carries
 the voucher, and the account service spends it in the work's own batch (`server-account/src/stationVouchers.js`). So
 one fee makes one work, and an ask again by its id pays nothing more. The service checks the voucher on the craft,
-brew, disenchant, temper, reforge, smelt and Master's work. Under claims `on` the home refuses a fee asked from a
+mix, disenchant, temper, reforge, smelt and Master's work. Under claims `on` the home refuses a fee asked from a
 dungeon, or from a street at any station but the joinery's workbench (`server/src/homeStationSeat.js`).
 
 **A disenchant's fee comes first.** A realm character's disenchant takes its piece out of the record while the home
@@ -151,7 +151,7 @@ free station's work names its room, and the service makes it free only where its
 service answers `reload`, and nothing is made or paid. Offline, or against a service from before vouchers (its state
 has no `stations`), the page pays the fee itself on the work's answer.
 
-**What a work puts in the pack is the service's.** A brew, a withdrawal, a carried harvest, a temper and a reforge
+**What a work puts in the pack is the service's.** A mix, a withdrawal, a carried harvest, a temper and a reforge
 answer a word the service signs over what it made (`mw`, `server-account/src/madeWords.js`); a crafted piece's
 record is its word. The page sends the word to the home with the goods (`src/systems/madeWords.js`), and the home
 takes in only what it names, once (`11-Multiplayer/Server-Character.md`). A work asked again answers the same word.

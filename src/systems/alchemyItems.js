@@ -22,7 +22,18 @@
 // ═══════════════════════════════════════════════════════════════════
 import { createPotion } from './loot/loot.js';
 import { potionById, potentOk, potentLasts, potentAble } from '../net/alchemyLaw.js';
-import { mixRecordOfGood, mixKeyOf, mixNameOf, mixPictureOf } from '../net/mixLaw.js';
+import {
+  mixRecordOfGood,
+  mixKeyOf,
+  mixNameOf,
+  mixPictureOf,
+  mixGoodOf,
+  mixGoodOk,
+  mixRecordOk,
+} from '../net/mixLaw.js';
+import { mixPotionName } from './mixShown.js';
+import { t } from './textManager.js';
+import { professionName } from '../net/professionLaw.js';
 
 /** What the station says of a brew whose answer did not come (smithItems.js's kept words' shape). */
 export const BREW_KEPT_TEXT =
@@ -72,4 +83,77 @@ export function brewedText(data) {
   const n = Number.isSafeInteger(data?.count) ? data.count : 1;
   const potent = potentOk(data?.potent) && potentAble(p); // AUDIT PROF-541 B3
   return `You brewed ${n === 1 ? 'a' : n} ${potent ? 'Potent ' : ''}${n === 1 ? 'Potion' : 'Potions'} of ${p.name}${potent ? (potentLasts(p) ? ` (lasts ${data.potent}% longer)` : ` (+${data.potent}% magnitude)`) : ''}`;
+}
+
+/** What the station says of a mix whose answer did not come: it is kept, and its potions come with the answer. */
+export const mixKeptText = () =>
+  t(
+    'mix.said.kept',
+    'The mix is ground, but no word came back. It is kept, and its potions are bottled when word comes.',
+  );
+
+/** The bottles a mix's answer makes (`{ record, made, worth }`): `made` of its potion, or none. @param {any} data */
+export function mixItems(data) {
+  if (!mixRecordOk(data?.record)) return [];
+  const good = mixGoodOf(data.record, data.made, data.worth);
+  if (!mixGoodOk(good)) return [];
+  const out = [];
+  for (let i = 0; i < data.made; i++) {
+    const it = mixedPotionOf(good);
+    if (it) out.push(it);
+  }
+  return out;
+}
+
+/** The potions a brew's or a mix's answer makes, or null for an answer that is neither. @param {any} data */
+export function potionsMadeOf(data) {
+  if (typeof data?.potion === 'string') return brewItems(data);
+  return data?.record !== undefined && Number.isSafeInteger(data?.tries) ? mixItems(data) : null;
+}
+
+const counted = (/** @type {unknown} */ v) =>
+  Number.isSafeInteger(v) && /** @type {number} */ (v) > 0 ? /** @type {number} */ (v) : 0;
+
+/**
+ * What a mix says: the potions made and their name, the tries that did not come out, a Brewer's second potions and
+ * the ingredients Frugal kept. @param {any} data the service's answer
+ */
+export function mixedText(data) {
+  const made = counted(data?.made),
+    failed = counted(data?.failed),
+    tries = counted(data?.tries);
+  if (!made) return t('mix.said.none', 'No potion came out of the mix.');
+  const name = mixRecordOk(data?.record) ? mixPotionName(data.record) : '';
+  const twice = Math.max(0, made - (tries - failed));
+  const units = tries * (Array.isArray(data?.keys) ? data.keys.length : 0);
+  const spent = Array.isArray(data?.spent) ? data.spent.reduce((sum, n) => sum + counted(n), 0) : units;
+  const kept = Math.max(0, units - spent);
+  return [
+    t('mix.said.made', 'You mixed {n, plural, one {a potion} other {# potions}}: {name}.', { n: made, name }),
+    failed ? t('mix.said.failed', '{n, plural, one {One try} other {# tries}} did not come out.', { n: failed }) : '',
+    twice ? t('mix.said.twice', '{n, plural, one {One potion} other {# potions}} came out twice.', { n: twice }) : '',
+    kept
+      ? t('mix.said.frugal', 'Frugal kept {n, plural, one {an ingredient} other {# ingredients}}.', { n: kept })
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** What a brew's or a mix's potions say as they go in the pack. @param {any} data */
+export const potionsMadeText = (data) => (typeof data?.potion === 'string' ? `${brewedText(data)}.` : mixedText(data));
+
+/** What the station says of a mix answered: its potions, its XP, the effects it found and the fee paid. @param {any} data
+ *  @param {number} [fee] the Alchemist's gold this press paid */
+export function mixDoneText(data, fee = 0) {
+  const xp = counted(data?.xp),
+    found = counted(data?.found);
+  return [
+    mixedText(data),
+    t('mix.said.xp', '+{xp} {profession} experience.', { xp, profession: professionName('alchemy') }),
+    found ? t('mix.said.found', 'You found {n, plural, one {a new effect} other {# new effects}}.', { n: found }) : '',
+    fee > 0 ? t('mix.said.fee', 'You paid the alchemist {fee} gold.', { fee }) : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 }

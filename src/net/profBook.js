@@ -31,7 +31,7 @@
 // materialsBag.js) - asks every harvest and withdrawal as carried: the
 // units are the service's count, and the items are minted into the bag
 // or the pack ONCE, by the tab that lets the kept act go (AUDIT 29 C5's
-// law). What a station, a craft, a brew or a Court writ may spend is
+// law). What a station, a craft, a mix or a Court writ may spend is
 // the Stores' and what the character carries and still holds; the
 // shortfall is put in the Stores first (a deposit, the items taken out
 // and given back on a refusal), so the station's own route spends the
@@ -58,7 +58,6 @@
 import { HARVEST_LATE_S, HIGH_HIDES_PER_DAY, WITHDRAW_MAX, smeltRecipe, trackOf, craftLimitOf, specTrialShown, workEmbers } from './professionLaw.js';   // PROF7: the day's rare hides (CAP-OFF: no day's cap); BAG1: a work's inputs; CRAFT-LIMIT-SAID: the crafter's limit over a track; DAEDRIC-SMELT: a work's embers
 import { CARRIED_MAX, DEPOSIT_MAX, LOOSE_ORIGIN, carriedUsable, carriedTotal, clampCarried, extraStored } from './bagLaw.js';   // BAG1: what a character carries, counted; BUTCHER-STORES: a body's meat the Stores'
 import { recipeById, recipeInputs, recipeOpen, counterMade } from './recipeLaw.js';   // BAG1: a craft's inputs, moved in from the bag first; AUDIT CRAFT1: whether the rank opens it
-import { potionById, brewSpends } from './alchemyLaw.js';   // BAG1: a brew's
 import { chainPlan, chainNeeded, storesRoom } from './chainLaw.js';   // CRAFT1: the works a craft's inputs want first
 import { temperableRecipe, temperCost } from './temperLaw.js';   // CRAFT4: a temper's input, moved in from the bag first
 import { MASTER_CATALYSTS, masterDayOf } from './masterLaw.js';   // MASTER-ART: a Master's work's catalysts, moved in from the bag first; its day
@@ -178,7 +177,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
     workSift: /** @type {any} */ (null),
     caps: /** @type {any} */ (null),
     /** CRAFT-HALL: what the service says the character has made, or null from an older service */
-    made: /** @type {{ crafts: Set<string>, works: Set<string>, brews: Set<string> }|null} */ (null),
+    made: /** @type {{ crafts: Set<string>, works: Set<string>, brews: Set<string>, effects: Set<string> }|null} */ (null),
     /** MASTER-ART: whether today's Master's work is made (null unknown - an older service), and the last one's answer */
     master: /** @type {{ made: boolean|null, last: any }} */ ({ made: null, last: null }),
     /** PROF3: the account's Marks as the smith's stock last answered them, or null */
@@ -336,10 +335,10 @@ export function createProfBook({ door, storage = null, character = () => null, n
   function madeOf(m) {
     if (!m || typeof m !== 'object') return null;
     const ids = (/** @type {unknown} */ l) => new Set(Array.isArray(l) ? l.filter((x) => typeof x === 'string') : []);
-    return { crafts: ids(m.crafts), works: ids(m.works), brews: ids(m.brews) };
+    return { crafts: ids(m.crafts), works: ids(m.works), brews: ids(m.brews), effects: ids(m.effects) };   // effects: those a mix found
   }
   /** CRAFT-HALL: records a made act as soon as the service confirms it, so its first-time bonus shows as spent. */
-  const noteMade = (/** @type {'crafts'|'works'|'brews'} */ kind, /** @type {string} */ id) => { if (state.made && typeof id === 'string') { stateGen++; state.made[kind].add(id); } };
+  const noteMade = (/** @type {'crafts'|'works'|'brews'|'effects'} */ kind, /** @type {string} */ id) => { if (state.made && typeof id === 'string') { stateGen++; state.made[kind].add(id); } };
   /** PROF7: the account's hides today, as the state or a skinning answered them. */
   /** PROF8: the account's hauls today, as the service counted them. */
   function applyHauls(n) { if (Number.isSafeInteger(n) && n >= 0) { stateGen++; state.hauls = n; } }
@@ -504,7 +503,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       return (s.gold | 0) + (s[LOOSE_ORIGIN] | 0) + (carry ? Math.max(0, heldAll(material) - this.carriedUsable(material)) : 0);   // AUDIT TOWN-ECON 2 PRICE-2: a counter's pieces too
     },
     /** BAG-CRAFT (FIELD BUGS 2026-10-09d, Mac: "I just want players to also be able to craft from their inventory, not
-     *  just the store"): WHAT A STATION MAY WORK OF IT - a craft, a brew, a smelt, a temper: the Stores' and everything the
+     *  just the store"): WHAT A STATION MAY WORK OF IT - a craft, a mix, a smelt, a temper: the Stores' and everything the
      *  bag, the pack and the wagon hold of it, of any origin (bagLaw.js STATION_ORIGINS) - the shortfall put in first
      *  (`ensureInStores` with `work`). */
     workable(material) { return this.storesWorkable(material) + this.carriedWorkable(material); },
@@ -785,7 +784,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
      * key), what the Stores lack deposited from what is carried. A count that cannot cover it moves nothing
      * (`materials-short`); a refused deposit answers its refusal (unanswered: `deposit-kept`); a book that does not carry
      * answers `ok`. Orders: `spend` a writ's or a seat's (the count alone, never gold's); BAG-CRAFT `work` a station's
-     * (a craft, a brew, a smelt, a temper: all carried, `carriedWorkable`).
+     * (a craft, a mix, a smelt, a temper: all carried, `carriedWorkable`).
      * @param {{ key: string, n: number }[]|null|undefined} inputs
      * @param {{ work?: boolean }} [opts]
      */
@@ -890,30 +889,26 @@ export function createProfBook({ door, storage = null, character = () => null, n
       return _craftBusy;
     },
     get pendingCrafts() { return keptOf().crafts.length; },
-    // ─── A BREW AT THE ALCHEMY STATION (PROF12) ─────────────────────
     /**
-     * One of DFU's twenty brewed from the Stores (net/alchemyLaw.js): `potion` its recipe's name, `keys` the cauldron as the
-     * Stores hold it. KEPT as a craft is - its potions are the save's once the service answers, so a lost answer is asked
-     * again (the same id, the same potions) and `mint` makes them on the answer, once, by the tab that lets it go; `fee` the
-     * Alchemist's gold, paid with them; `seat` the held town the station stands in (the Apothecary's steps). One craft or
-     * brew at a time.
+     * A MIX at an alchemy station (net/mixLaw.js): `keys` its ingredients as the Stores hold them, `tries` the potions
+     * tried, `name` its maker's or null. Kept as a craft is: a lost answer is asked again with the same id, and `mint`
+     * makes its potions once, on the answer. `fee` the Alchemist's gold, paid with them. One craft or mix at a time.
+     * @param {string[]} keys @param {number} tries @param {string|null} name
      * @returns {Promise<{ ok: boolean, data?: any, error?: string, kept?: boolean, elsewhere?: boolean }>}
      */
-    async brew(potion, keys, { fee = 0, seat = null, pay = null } = {}, mint) {
-      if (_craftBusy) return { ok: false, error: 'prof-busy' };   // one craft or brew at a time
+    async mix(keys, tries, name = null, { fee = 0, pay = null } = {}, mint) {
+      if (_craftBusy) return { ok: false, error: 'prof-busy' };   // one craft or mix at a time
       const key = slot();
       const c = character();
       if (!c || !account()) return { ok: false, error: 'no-session' };
       _craftBusy = (async () => {
-        // BAG1: the cauldron's herbs the Stores lack, from the bag and the pack first
-        const ready = await book.ensureInStores(brewSpends(potionById(potion), keys), { work: true });   // BAG-CRAFT
-        // AUDIT2 BAG1 K5: never `kept` - no craft was kept; an unanswered put-in is said as such (`deposit-kept`)
+        // what the Stores lack of each ingredient, from the bag and the pack first, as a craft's (BAG-CRAFT)
+        const ready = await book.ensureInStores(keys.map((k) => ({ key: k, n: tries })), { work: true });
         if (!ready.ok) return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: ready.moved ?? 0 };
         const paid = pay ? await pay() : NO_FEE;
         if (!paid.ok) return { ok: false, error: 'station-fee', text: paid.text, moved: ready.moved ?? 0 };
-        const w = { rid: rid(), brew: true, recipe: potion, keys: Array.isArray(keys) ? [...keys] : [], character: c,
-          fee: Number.isSafeInteger(fee) && fee > 0 ? fee : 0, ...(Number.isSafeInteger(seat) && seat > -1 ? { seat } : {}),
-          ...(paid.st ? { st: paid.st } : {}) };
+        const w = { rid: rid(), mix: true, keys: [...keys], tries, ...(name ? { name } : {}), character: c,
+          fee: Number.isSafeInteger(fee) && fee > 0 ? fee : 0, ...(paid.st ? { st: paid.st } : {}) };
         const kept = keptOf(key);
         kept.crafts.push(w);
         writeKept(kept, key);
@@ -1348,7 +1343,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
    *  silence - the service's row answers the same id with the same pieces whenever it is asked again. */
   async function craftOne(w, key, mint) {
     const st = w.st && typeof w.st === 'object' ? w.st : null;   // the station's word, kept with the craft
-    const r = await ask(() => (w.brew === true   // PROF12: a brew kept as a craft is
+    const r = await ask(() => (w.mix === true ? door.mix(w.character, w.keys, w.tries, typeof w.name === 'string' ? w.name : null, w.rid, st)
+      : w.brew === true   // a brew kept from before the mix, asked again
       ? door.brew(w.character, w.recipe, w.keys, w.rid, Number.isSafeInteger(w.seat) ? w.seat : null, st)
       : Array.isArray(w.master) ? door.master(w.character, w.recipe, w.master, w.name, w.rid, Number.isInteger(w.dye) ? w.dye : null, st)   // MASTER-ART
       : door.craft(w.character, w.recipe, w.clean, w.name, w.rid, w.heartwood === true, Number.isInteger(w.dye) ? w.dye : null, Number.isSafeInteger(w.seat) ? w.seat : null, w.cracked === true, st)), key);   // PROF10: the cracked gem
@@ -1365,17 +1361,18 @@ export function createProfBook({ door, storage = null, character = () => null, n
       applyTrack(r.data?.track);
       // CRAFT-HALL: what it made; a judged cloth pattern only by the craft that laid its first on (WOVEN-PAYS, `firstPaid`)
       if (w.brew === true) noteMade('brews', w.recipe);
+      else if (w.mix === true) { if (r.data?.found > 0) for (const [id] of r.data?.record?.e ?? []) noteMade('effects', id); }   // a mix's discoveries
       else if (Array.isArray(w.master)) state.master = { made: state.master.made === true || Number(r.data?.day) === masterDayOf(now() / 1000), last: r.data };   // MASTER-ART: the work made, its card; AUDIT HORIZONTAL B5: today's by an answer of today's day alone
       else if (!counterMade(recipeById(w.recipe)) || r.data?.firstPaid === true) noteMade('crafts', w.recipe);
       // AUDIT CRAFT-WRITS C7: a brew, a dish or a kit moves what a crafting writ's card holds (its `brewed`, its `pieces`)
-      const made = w.brew === true ? null : recipeById(w.recipe);
-      if (w.brew === true || made?.kind === 'dish' || made?.product === 'kit') { writCache.clear(); writGen++; }
+      const made = w.brew === true || w.mix === true ? null : recipeById(w.recipe);
+      if (w.brew === true || w.mix === true || made?.kind === 'dish' || made?.product === 'kit') { writCache.clear(); writGen++; }
       if (had) madeAnswered(r.data);   // the service's word goes with what it made (madeWords.js)
       if (!had) return { ok: true, data: r.data, elsewhere: true };
       try { mint(r.data, w); } catch (e) { console.warn('[prof] a craft would not mint', e); }   // AUDIT 30 C4: the kept craft its fee
       // AUDIT QUESTLINES ACTS-4: nor a dish - Cooking's recipes are crafts too (recipeLaw.js dishRecipe, kind 'dish'), and a
       // stew cooked at any fire is no piece made at a station
-      if (w.brew !== true && recipeById(w.recipe)?.kind !== 'dish') noteAct('piece-crafted');   // QL11: a piece made at a station - minted once, by the tab that let it go (a brew's potions are no piece)
+      if (w.brew !== true && w.mix !== true && recipeById(w.recipe)?.kind !== 'dish') noteAct('piece-crafted');   // QL11: a piece made at a station - minted once, by the tab that let it go (a brew's potions are no piece)
       return { ok: true, data: r.data };
     }
     if (keptAnswer(r)) return { ok: false, error: r?.error ?? 'offline', kept: true };

@@ -9,6 +9,7 @@ import { alchemyDiscoveryXp } from './alchemyRanks.js';
 import { COUNTER_ONLY, keyTemplate, ingredientKeys, HIDES, ORES } from './professionLaw.js';
 import { BREWER, DISTILLER, MASTER_ALCHEMIST } from './alchemyLaw.js';
 import { POTION_RECIPES, POTION_DEFAULT_TEXTURE_RECORD, potionKeyFromCauldron } from '../systems/potionRecipes.js';
+import { checkName, textCaught } from './nameFilter.js';
 
 /** Morrowind's game settings: fPotionStrengthMult, fPotionT1MagMult and fPotionT1DurMult. */
 export const MIX_MW = Object.freeze({ strength: 0.5, magnitude: 1.5, duration: 0.5 });
@@ -209,6 +210,16 @@ export function mixKeysOf(template) {
   const own = GAME_KEYS.get(template);
   return own ? [own] : ingredientKeys(template);
 }
+/**
+ * The tier an effect is first made at: the lower of the two commonest tiers among the ingredients the Stores keep that
+ * carry it, since a mix needs two. Null for an effect no two of them share. @param {string} id
+ */
+export function mixEffectTier(id) {
+  const tiers = MIX_INGREDIENTS.filter((i) => i.effects.includes(id) && mixKeysOf(i.template).length > 0)
+    .map((i) => i.tier)
+    .sort((a, b) => a - b);
+  return tiers.length >= 2 ? tiers[1] : null;
+}
 /** The ingredient a Stores key holds, or null. @param {unknown} key */
 export function mixTemplateOfKey(key) {
   if (typeof key !== 'string') return null;
@@ -293,6 +304,16 @@ export const mixNameOk = (v) =>
   v.length <= MIX_NAME_MAX &&
   v.trim() === v &&
   !/[\u0000-\u001f\u007f]/.test(v);
+
+/**
+ * The word a potion's name is refused for, or null where it passes: the whole name as a player's name is read, then
+ * word by word as a rank's or a ship's. The page asks it before a mix, and the service again. @param {string} name
+ */
+export function mixNameRefusal(name) {
+  const named = checkName(name);
+  if (!named.ok) return named.word || named.reason;
+  return textCaught(name);
+}
 
 const whole = (/** @type {unknown} */ v, /** @type {number} */ least, /** @type {number} */ most) =>
   Number.isSafeInteger(v) && /** @type {number} */ (v) >= least && /** @type {number} */ (v) <= most;

@@ -665,7 +665,7 @@ import { registerContainerLootHandler } from '../systems/containerLoot.js';   //
 import { mintPieces, craftedText, CRAFT_KEPT_TEXT, BENCH_KEPT_TEXT, LOOM_KEPT_TEXT, MASON_KEPT_TEXT, isCraftedFurniture } from '../systems/smithItems.js';   // PROF3: a craft's pieces, minted into the pack; PROF4: furniture into the home's things; PROF11: the mason's word; SEAT2b part two: a siege work's
 import { COOK_KEPT_TEXT } from '../systems/smithItems.js';   // PROF9: the fire's word, a dish whose answer did not come
 import { JEWEL_KEPT_TEXT } from '../systems/smithItems.js';   // PROF10: the jeweller's bench's word, a piece whose answer did not come
-import { brewItems, brewedText } from '../systems/alchemyItems.js';   // PROF12: a brew's potions, DFU's own, into the pack
+import { potionsMadeOf, potionsMadeText } from '../systems/alchemyItems.js';   // PROF12: a brew's or a mix's potions, into the pack
 import { COOK_FIRE } from '../net/professionLaw.js';   // PROF9: the fire Cooking is done at - any lit one, no fee
 import { lodeMapMarks } from '../ui/lodeMapMark.js';   // MINE-PERKS: a Motherlode Sense's day's Motherlodes, on both maps and the Overworld
 import { seatEventBoard, eventNotice } from '../systems/eventNotices.js';   // EVENTS1: the event board's source, seated where it is made, and the one door an event's line goes through (never the chat)
@@ -2377,11 +2377,11 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  paid here - by the tab that mints it, on whichever answer lets it go (a kept craft settled a day later paid none). */
   const profMintCraft = (data, kept = null) => {
     if (kept?.fee > 0) { deductGold(playerEntity, Math.min(kept.fee, totalGoldAmount(playerEntity))); saveSoon.changed(); }
-    // PROF12: a brew's potions - DFU's own (systems/alchemyItems.js), into the pack; a kept brew's too, when its word comes
-    if (typeof data?.potion === 'string') {
-      const potions = brewItems(data);
+    // PROF12: a brew's or a mix's potions (systems/alchemyItems.js), into the pack; a kept one's too, when its word comes
+    const potions = potionsMadeOf(data);
+    if (potions) {
       for (const it of potions) addItem((playerEntity.items ??= []), it, 'back');
-      if (potions.length) { townTalk.say(`${brewedText(data)}.`); saveSoon.changed(); }
+      if (potions.length) { townTalk.say(potionsMadeText(data)); saveSoon.changed(); }
       return;
     }
     // PROF4: the home's things too - a crafted table waits there (DECOR2b's furnishings), never in the pack; arrows carry

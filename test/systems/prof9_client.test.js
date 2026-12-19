@@ -729,10 +729,10 @@ test('AUDIT PROF-541 R2-K10: a dish eaten while a longer one of it stands says s
   } finally { setFeastShare(null); setPref('survival', 'casual'); }
 });
 
-test('AUDIT PROF-541 R2-H1: a station\'s steps where my guild holds the town, by one law for every profession (fortLaw.js hallStepsFor - the craft\'s seat, the alchemy station\'s line, the fire\'s): the works\' steps in it and the seat named, none for another guild\'s town, an unheld one, no guild of mine or no works (mutants: any guild; the seat named with no step; one profession for all)', () => {
+test('AUDIT PROF-541 R2-H1: a station\'s steps where my guild holds the town, by one law for every profession (fortLaw.js hallStepsFor - the craft\'s seat and the fire\'s; an alchemist none): the works\' steps in it and the seat named, none for another guild\'s town, an unheld one, no guild of mine or no works (mutants: any guild; the seat named with no step; one profession for all)', () => {
   const seat = { key: 3021, holder: { guild: { id: 'g1' } }, forts: { apothecary: 2, forge: 1, workshop: 3, walls: 3 } };
   assert.deepEqual(['cooking', 'alchemy', 'jewelcrafting', 'smithing', 'carpentry', 'nonsense'].map((p) => hallStepsFor(seat, 'g1', p)),
-    [{ steps: 2, seat: 3021 }, { steps: 2, seat: 3021 }, { steps: 2, seat: 3021 }, { steps: 1, seat: 3021 }, { steps: 3, seat: 3021 }, { steps: 0, seat: null }]);
+    [{ steps: 2, seat: 3021 }, { steps: 0, seat: null }, { steps: 2, seat: 3021 }, { steps: 1, seat: 3021 }, { steps: 3, seat: 3021 }, { steps: 0, seat: null }]);
   const none = { steps: 0, seat: null };
   assert.deepEqual(hallStepsFor(seat, 'g2', 'cooking'), none, 'another guild\'s town');
   assert.deepEqual(hallStepsFor({ ...seat, holder: null }, 'g1', 'cooking'), none, 'unheld');
@@ -742,7 +742,8 @@ test('AUDIT PROF-541 R2-H1: a station\'s steps where my guild holds the town, by
   // the host's wiring (world.js's boot closure - no test stands its seat and guild books up, the repo's exception): every
   // station's guard is it, written once
   const w = hostText('src/scenes/world.js');
-  assert.match(w, /const myHall = \(profession\) => hallStepsFor\(seatHere\(host\._musicLoc\?\.mapTableData\?\.mapId\), host\.guildBook\?\.guild\?\.id \?\? null, profession\);\n\s+const alchemyHall = \(\) => myHall\('alchemy'\);/);
+  assert.match(w, /const myHall = \(profession\) => hallStepsFor\(seatHere\(host\._musicLoc\?\.mapTableData\?\.mapId\), host\.guildBook\?\.guild\?\.id \?\? null, profession\);/);
+  assert.doesNotMatch(w, /alchemyHall|alchemySteps/, 'a mix takes no hall step');
   assert.match(w, /const \{ seat \} = myHall\(recipeById\(recipe\)\?\.profession\);/);
   assert.match(w, /cookSteps: \(\) => myHall\('cooking'\)\.steps,/);
   assert.equal(w.match(/holder\?\.guild\?\.id === \(guildBook/g), null, 'no guard of its own left in world.js');

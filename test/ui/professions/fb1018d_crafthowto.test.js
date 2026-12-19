@@ -66,7 +66,7 @@ function panes() {
   return out;
 }
 
-test('CRAFT-HOWTO THE PAGE: every profession\'s pane says how it is done - each craft its CRAFT_HOW words where a gathering one\'s stand (Provisioning its cooking, Alchemy its brew, Enchanting its disenchanting), every gatherer as before; no profession of the eleven without one (mutants: Smithing\'s, Building\'s, Outfitting\'s and the cooking line dropped; the crafts\' branch, the brew, the disenchanting, the three gatherers\', Hunting\'s and Fishing\'s dropped)', () => {
+test('CRAFT-HOWTO THE PAGE: every profession\'s pane says how it is done - each craft its CRAFT_HOW words where a gathering one\'s stand (Provisioning its cooking, Alchemy its mix, Enchanting its disenchanting), every gatherer as before; no profession of the eleven without one (mutants: Smithing\'s, Building\'s, Outfitting\'s and the cooking line dropped; the crafts\' branch, the brew, the disenchanting, the three gatherers\', Hunting\'s and Fishing\'s dropped)', () => {
   const said = panes();
   assert.deepEqual(Object.keys(said), PROFESSIONS.map((p) => p.id), 'the eleven, every one drawn');
   // CRAFT-HALL: a pane's last note is its grade note where it has one (craftHall.js gradeNote), after the how-to
@@ -85,7 +85,7 @@ test('CRAFT-HOWTO THE PAGE: every profession\'s pane says how it is done - each 
     enchanting: [ENCHANTING_HOW(0)],
   });
   assert.match(said.hunting[0], /^With a Skinning Knife in your pack, you can skin a creature you killed\./, 'PIN MOVED (VOICE2): Hunting\'s own words');
-  // a craft's words are the table's, every one a paragraph of its own (the four crafts the brew and the item maker leave)
+  // a craft's words are the table's, every one a paragraph of its own (the four crafts the mix and the item maker leave)
   assert.deepEqual(Object.keys(CRAFT_HOW), ['smithing', 'building', 'outfitting', 'provisioning']);
   for (const p of PROFESSIONS.filter((x) => x.kind === 'crafting')) {
     assert.ok(said[p.id].length >= 1 && said[p.id].every((w) => w.length > 120), `${p.name}: a how-to, not a word`);
@@ -183,14 +183,14 @@ test('CRAFT-HOWTO THE WORDS ARE THE CODE\'S: each craft names the shops its stat
   assert.ok(raises('outfitting')['Your first piece at each grade (not of cloth bought with silver)']);
   assert.ok(RECIPES.some((r) => r.kind === 'dish') && RECIPES.filter((r) => r.kind === 'dish').every((r) => trackOf(r.profession) === 'provisioning'), 'a dish pays Provisioning');
   assert.ok(pays(raises('provisioning')['Cooking a dish']) && raises('provisioning')['Your first of each dish']);
-  assert.ok(pays(raises('alchemy')['Brewing a potion']) && raises('alchemy')['Your first of each potion'], 'a brew pays Alchemy');
+  assert.ok(pays(raises('alchemy')['Mixing a potion that comes out']) && raises('alchemy')['Your first potion of each effect'], 'a mix pays Alchemy');
   // a dish's goods: the meat a body gives, the net's fish, the herbs and the Basket's food
   const goods = new Set(COOKING_RECIPES.flatMap((r) => r.inputs.map((i) => i.key.split(':')[0] === 'food' ? i.key : 'herb')));
   assert.deepEqual([...goods].sort(), ['food:apple', 'food:egg', 'food:fish', 'food:meat', 'food:mushroom', 'food:orange', 'herb']);
   assert.match(CRAFT_HOW.provisioning(), /Dishes use the meat you skin, the fish you net, herbs and Basket finds, and go to your pack\.$/);
-  // BAG-CRAFT: the brew reads what is carried as every station does - the brew's words said the Stores alone
-  assert.match(src('src/ui/professions/profPages.js'), /function drawAlchemyStation[\s\S]*?const held = \(k\) => workOf\(book, k\);/);
-  assert.match(ALCHEMY_HOW, /from what you carry or store\./, 'PIN MOVED (PLAIN-TEXT): the brew\'s words reworded, the carried goods kept');
+  // BAG-CRAFT: the mix reads what is carried as every station does
+  assert.match(src('src/ui/professions/profPages.js'), /function drawAlchemyStation[\s\S]*?held: \(k\) => workOf\(book, k\),/);
+  assert.match(ALCHEMY_HOW, /^Mix potions on the Crafting page at an alchemy station/);
 });
 
 test('CRAFT-HOWTO THE TUTORIAL: a Crafting page among Professions & Survival, after Professions, popping with the first gather beside it - every station\'s shop named as the host answers it, the Stores page where the menu keeps it, found by the pane\'s search; the Professions page no longer says its key opens the Stores (mutants: the page moved off its group; a shop dropped from its list; the seam dropped; the Professions page\'s old words)', () => {

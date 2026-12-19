@@ -31,7 +31,9 @@ import {
   firstPayOf,
   CRAFT_XP_PER_TIER,
 } from '../../net/recipeLaw.js';
-import { POTIONS, brewXp, DISENCHANT_XP } from '../../net/alchemyLaw.js';
+import { DISENCHANT_XP } from '../../net/alchemyLaw.js';
+import { MIX_XP, mixEffectTier } from '../../net/mixLaw.js';
+import { mixEffectName } from '../../systems/mixShown.js';
 import { material, VEIN_TABLES, dungeonVeinTable, WOOD_TABLES, PINE_WOOD } from '../../net/nodeLaw.js';
 import { REGIONAL_MATERIALS } from '../../net/regionalNodes.js';
 import { MOTHERLODE_TIER } from '../../net/motherlodeLaw.js';
@@ -132,7 +134,6 @@ export function firstOwed(made, key, track) {
 }
 export const recipeFirstOwed = (made, r) => (!r ? null : firstOwed(made, firstCraftKey(r), r.profession));
 export const workFirstOwed = (made, w) => (!w?.xp ? null : firstOwed(made, w.id, w.xp));
-export const brewFirstOwed = (made, potion) => (!potion ? null : firstOwed(made, potion.id, 'alchemy'));
 
 const KIN_OF = new Map();
 for (const r of RECIPES) KIN_OF.set(firstCraftKey(r), [...(KIN_OF.get(firstCraftKey(r)) ?? []), r]);
@@ -165,8 +166,8 @@ export function owedOpenFirsts(made, track, rank, specs = null, nameOf = (k) => 
       if (workOpen(w, rank)) out.push({ key, name: nameOf(w.out), tier: /** @type {any} */ (w).tier ?? 1, kinds: [] });
       continue;
     }
-    const potion = POTIONS.find((x) => x.id === key);
-    if (potion && rank >= potion.rank) out.push({ key, name: potion.name, tier: potion.tier, kinds: [] });
+    const tier = mixEffectTier(key); // an effect a mix finds, where two kept ingredients carry it
+    if (tier != null) out.push({ key, name: mixEffectName(key), tier, kinds: [] });
   }
   return out.sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name));
 }
@@ -274,10 +275,15 @@ export function xpSources(track, rank, { pct = 0 } = {}) {
       rows.push([t('prof.hall.src.dishWrit', 'Guild writ for dishes'), twice()]);
       break;
     case 'alchemy': {
-      const potion = [...POTIONS].filter((p) => rank >= p.rank).sort((a, b) => b.tier - a.tier)[0] ?? null;
-      if (potion) rows.push([t('prof.hall.src.brew', 'Brewing a potion'), at(brewXp(potion, rank), potion.tier)]);
       rows.push([
-        t('prof.hall.src.firstPotion', 'Your first of each potion'),
+        t('prof.hall.src.mix', 'Mixing a potion that comes out'),
+        t('prof.hall.src.mixXp', '{effect, number} XP an effect, and {tier, number} a grade of its rarest ingredient', {
+          effect: MIX_XP.perEffect,
+          tier: MIX_XP.perTier,
+        }),
+      ]);
+      rows.push([
+        t('prof.hall.src.firstEffect', 'Your first potion of each effect'),
         t('prof.hall.src.discovery', '+{xp, number} XP at your rank, once each', { xp: share }),
       ]);
       rows.push([t('prof.hall.src.brewWrit', 'Guild writ for potions'), twice()]);

@@ -38,10 +38,9 @@
 //   brazier), no fee. PROF10: THE JEWELLER'S BENCH - Jewelcrafting's
 //   pieces by piece, metal and gem, with the facet, at a Pawn Shop or a
 //   Gem Store (its fee a piece) or a home's jeweller's bench. PROF12:
-//   THE ALCHEMY STATION - DFU's twenty brewed from the Stores (no act:
-//   DFU's windows stay 1:1), the Apothecaries' sixteen bought where a
-//   cauldron is short, a Transmuter's transmutations - at an Alchemist's
-//   (its fee a brew) or a home's alchemy station; THE ENCHANTING STATION
+//   THE ALCHEMY STATION - the Mix page (mixPage.js), the Apothecaries'
+//   goods bought where a mix is short, a Transmuter's transmutations -
+//   at an Alchemist's (its fee a mix) or a home's alchemy station; THE ENCHANTING STATION
 //   - the pack's crafted pieces disenchanted into Arcane Essence, at a
 //   Mages Guild hall (its fee a piece) or a home's enchanting station.
 //
@@ -68,10 +67,11 @@ import { xpPct } from '../../net/firmament/firmamentLaw.js';   // CRAFT-LIMIT-SA
 import { GEM_GRADES } from '../../systems/loot/gemGrades.js';   // CLOTH-GEMS: the grades the jeweller's bench lists, poorest first
 import { firmamentStats } from '../../systems/firmamentLive.js';   // CRAFT-LIMIT-SAID: the stars in force
 import {
-  POTIONS, brewKeys, brewSpends, brewCount, potentChance, potentPct, potentLasts, potentAble, brewXp, brewFirstXp, ingredientKeys, DISTILLER, POTENT,   // a brew's first, a discovery
   enchantDiscountPct, DISENCHANTER, disenchantXp, essenceOf,
   piecePoints, ESSENCE_POINTS,   // DISENCHANT-SAID: the station's list made here, and a piece under one Essence said
-} from '../../net/alchemyLaw.js';   // PROF12: Alchemy's brew, Enchanting's layer and Disenchanting
+} from '../../net/alchemyLaw.js';   // PROF12: Enchanting's layer and Disenchanting
+import { drawMixPage, resetMixPage } from './mixPage.js';   // the alchemy station's mix
+import { MIX_SHOWN_FROM } from '../../net/mixLaw.js';
 import {
   RECIPES, recipeOpen, qualityOdds, QUALITY_NAMES, HEAT_ACT, takesQuality, rollsQuality, recipeInputs, takesHeartwood, PLANE_ACT, STITCH_ACT,
   GARMENT_DYES, MASONRY_RECIPES, CHISEL_ACT, chiselStrikes, chiselMarkS, SCULPTOR,   // PROF11: the Sculptor's stone and the chisel
@@ -84,7 +84,7 @@ import {
 } from '../../net/recipeLaw.js';
 import { craftXpLine, dishFirstLine, masonWorksFirstLine, capLine, paidXp, limitRuleLine } from '../craftXpWords.js';   // CRAFT-FIRST-SHOWN: what a craft pays, and its first, said in its box; CRAFT-LIMIT-SAID: as the service credits it
 import {
-  STATION_TRACKS, CRAFT_TRACKS, trackBar, toNextWords, firstStanding, firstsLine, firstBadge, recipeFirstOwed, workFirstOwed, brewFirstOwed,
+  STATION_TRACKS, CRAFT_TRACKS, trackBar, toNextWords, firstStanding, firstsLine, firstBadge, recipeFirstOwed, workFirstOwed,
   owedOpenFirsts, owedName, xpSources, gradeNote, madeShown,
 } from './craftHall.js';   // CRAFT-HALL
 import { temperableRecipe, temperCost, temperXp, REFORGE_RANK, REFORGE_ESSENCE, reforgeEssence } from '../../net/temperLaw.js';   // CRAFT4: the temper and the Reforge with Essence
@@ -150,10 +150,9 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  * @property {() => number} [facetBand]   PROF10: the facet's attribute band (recipeLaw facetBand)
  * @property {() => number} [jewelSteps]   AUDIT PROF-541 R2-C6: the town Apothecary's quality steps a piece takes here (0 where my guild holds no hall)
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [alchemy]   PROF12: the alchemy station the player stands at
- * @property {(potion: string, keys: string[]) => Promise<{ ok: boolean, text: string }>} [brew]   PROF12: a brew, its potions
- *   into the pack and its fee paid
- * @property {() => number} [alchemySteps]   AUDIT PROF-541 B4: the Apothecary's steps of the town the station stands in,
- *   where the player's guild holds it (fortLaw stationSteps) - 0 elsewhere
+ * @property {(keys: string[], tries: number, name: string|null) => Promise<{ ok: boolean, text: string }>} [mix]   a mix at
+ *   the alchemy station, its potions into the pack and its fee paid
+ * @property {() => ({ intelligence: number, luck: number })} [mixer]   the mixer's Intelligence and Luck, the mix's preview
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [enchanter]   PROF12: the enchanting station the player stands at
  * @property {() => Array<{ provenance: string, name: string, points: number, essence: number, recipe?: string }>} [disenchantable]   PROF12: the
  *   pack's crafted pieces the enchanting station lists (disenchantableOf), each its points and its Essence (AUDIT PROF12 E2:
@@ -194,7 +193,6 @@ const LATER_WORDS = Object.freeze({
   // PROF7 (Professions-Arc.md 29): what DFU gives these nothing to stand as - for Mac (HUNTERS-MARK built the trophy)
   get 'two-colour'() { return t('prof.page.later.twoColour', 'Comes when cloth can take a second dye'); },   // AUDIT 32 R11: never "DFU" where a player reads it; BR5: nor the game's name - the original game, the classic
   get wagon() { return t('prof.page.later.wagon', 'Comes when wagons can be upgraded'); },
-  get mix() { return t('prof.page.later.mix', 'Comes with potion mixing'); },   // Frugal acts on the Mix page's ingredients
 });
 /** Whether the pages stand: a book, and the professions this account's. */
 export const profPagesShown = () => !!_provider && _provider.book?.state?.open === true;
@@ -227,9 +225,9 @@ const wordRow = (id, label) => {
  *  whose profession's act is this page's - each the act's word, as the press's chooser offers it beside the maker. A
  *  200,000-gold enchanting station opened the item maker alone, and Disenchanting stood at the foot of this page with no
  *  door from the station to it. */
-export const STORES_ACT_STATIONS = Object.freeze({ alchemy: 'Brew', enchant: 'Disenchant' });
+export const STORES_ACT_STATIONS = Object.freeze({ alchemy: 'Mix', enchant: 'Disenchant' });
 /** AUDIT HORIZONTAL A7: the press's chooser's option for that act, in the player's language ('' for any other station). */
-export const stationActLabel = (/** @type {string} */ kind) => (kind === 'alchemy' ? t('prof.page.stationAct.brew', '2 - Brew (Crafting page)')
+export const stationActLabel = (/** @type {string} */ kind) => (kind === 'alchemy' ? t('prof.page.stationAct.mix', '2 - Mix (Crafting page)')
   : kind === 'enchant' ? t('prof.page.stationAct.disenchant', '2 - Disenchant (Crafting page)') : '');
 /** STATION-DOOR: the station whose section the next draw of this page scrolls to - set by a station's press, read once. */
 let _storesFocus = /** @type {string|null} */ (null);
@@ -460,7 +458,7 @@ function purseShort(station, which) {
     case 'loom': return t('prof.page.purse.loom', 'The tailor asks {fee} gold a craft, a cure or a weave; you carry {have}.', a);
     case 'mason': return t('prof.page.purse.mason', 'The mason asks {fee} gold a cut, a mix or a carving; you carry {have}.', a);
     case 'jeweller': return t('prof.page.purse.jeweller', 'The jeweler asks {fee} gold a piece; you carry {have}.', a);
-    case 'alchemy': return t('prof.page.purse.alchemy', 'The alchemist asks {fee} gold a brew; you carry {have}.', a);
+    case 'alchemy': return t('prof.page.purse.alchemyMix', 'The alchemist asks {fee} gold a mix; you carry {have}.', a);
     case 'temperAnvil': return t('prof.page.purse.temperAnvil', 'The smith asks {fee} gold a temper; you carry {have}.', a);   // CRAFT4
     case 'temperLoom': return t('prof.page.purse.temperLoom', 'The tailor asks {fee} gold a temper; you carry {have}.', a);
     default: return t('prof.page.purse.enchanter', 'The enchanter asks {fee} gold a piece; you carry {have}.', a);
@@ -510,7 +508,7 @@ export function resetProfPages() {
   endPan(); _cook.word = null; _cook.picked = null; _cook.crafting = false;   // PROF9
   _anvil.chained = _bench.chained = _loom.chained = _mason.chained = _jewel.chained = false;   // AUDIT CRAFT1 F1
   endFacet(); _jewel.word = null; _jewel.piece = 'ring'; _jewel.base = 'silver'; _jewel.grade = 'plain'; _jewel.picked = null; _jewel.crafting = false; _jewel.heartwood = false; _jewel.cracked = false;   // PROF10
-  _alchemy.word = null; _alchemy.picked = null; _alchemy.crafting = false; _alchemy.counts = {};   // PROF12
+  _alchemy.word = null; _alchemy.picked = null; _alchemy.crafting = false; _alchemy.counts = {}; resetMixPage();   // PROF12
   _enchant.word = null; _enchant.armed = null;   // PROF12
   resetMasterBoxes();   // MASTER-ART
 }
@@ -555,8 +553,12 @@ const UNLOCKS = Object.freeze({
   // the Wand (its Ironwood or Ghostwood) at 70
   jewelcrafting: () => [[t('prof.page.unlocks.jewelcrafting1', 'Silver pieces; the Cloth Amulet'), 1], [t('prof.page.unlocks.jewelcrafting3', 'Gold pieces'), 3],
     [t('prof.page.unlocks.jewelcrafting5', 'Platinum pieces'), 5], [t('prof.page.unlocks.jewelcrafting6', 'The Wand, in Ironwood or Ghostwood'), 6]],
-  // PROF12: the alchemist's ladder (alchemyLaw POTIONS - a potion's tier its DFU price's), DFU's twenty by their ranks
-  alchemy: () => [1, 2, 3, 4, 5, 6, 7].map((tier) => [POTIONS.filter((p) => p.tier === tier).map((p) => p.name).join(', '), tier]),
+  // Alchemy's ladder: mixing from rank 0, and the rank each of an ingredient's effects shows from (mixLaw MIX_SHOWN_FROM),
+  // each row its own rank, third
+  alchemy: () => [[t('prof.page.unlocks.alchemy1', 'Mixing potions; the first effect of each ingredient'), 1, MIX_SHOWN_FROM[0]],
+    [t('prof.page.unlocks.alchemy2', 'The second effect of each ingredient'), 4, MIX_SHOWN_FROM[1]],
+    [t('prof.page.unlocks.alchemy3', 'The third effect of each ingredient'), 6, MIX_SHOWN_FROM[2]],
+    [t('prof.page.unlocks.alchemy4', 'The fourth effect of each ingredient'), 7, MIX_SHOWN_FROM[3]]],
 });
 /**
  * CRAFT3: WHAT A TRACK UNLOCKS, by tier - a craft of two disciplines their two lists in one, each line its discipline's
@@ -600,10 +602,9 @@ export const STORES_EMPTY_CARRY_LINE = 'Your Stores are empty. What you gather g
 export const STORES_EMPTY_LINE = 'Your Stores are empty. What you gather online goes here. Press the use key at an herb patch, a tree, an ore vein, a boulder or a creature you killed, or in water with a net. You can also use the matching tool from your hotbar or a quick slot. Tools used from your pack gather nothing.';   // TOUCH-HOLD: the knife's Use
 const storesEmptyLine = () => t('prof.page.stores.empty', STORES_EMPTY_LINE);
 const storesEmptyCarryLine = () => t('prof.page.stores.emptyCarry', STORES_EMPTY_CARRY_LINE);
-/** PROF12: how Alchemy is practised, as the Professions page says it. FB1018D CRAFT-HOWTO: with what the bag and the pack
- *  hold too - "with what your Stores hold" stood from before BAG-CRAFT, and the brew reads the station's own (workOf).
- *  POTION-DOOR (Professions-Arc 52): a Mages Guild hall a station, and its potion maker the brew's door there. */
-export const ALCHEMY_HOW = 'Brew on the Crafting page at an alchemy station: Alchemists, Mages Guild halls and your home have one. It brews the classic potion maker\'s 20 recipes from what you carry or store. Elsewhere, a potion maker earns no Alchemy experience.';
+/** How Alchemy is practised, as the Professions page says it: the Mix page at an alchemy station, from what the Stores,
+ *  the bag and the pack hold (workOf). */
+export const ALCHEMY_HOW = 'Mix potions on the Crafting page at an alchemy station: Alchemists, Mages Guild halls and your home have one. Two to four ingredients make each effect two of them share. Elsewhere, a potion maker earns no Alchemy experience.';
 const fishingHow = () => t('prof.page.how.fishing', FISHING_HOW);
 const alchemyHow = () => t('prof.page.how.alchemy', ALCHEMY_HOW);
 /**
@@ -636,26 +637,9 @@ export const CRAFT_HOW = Object.freeze({
   outfitting: () => t('prof.page.how.outfitting', 'Outfitting needs a loom: Clothing Stores and your home have one. It cures hides into leather, weaves Root Tendrils into Linen and spins furs into Wool. It makes leather armor, clothing, rugs and tapestries. Weavers sell Linen and Wool too.'),
   provisioning: () => t('prof.page.how.cooking', 'Cook at any lit fire: a campfire, a hearth or a brazier. Stand close to the flame. Dishes use the meat you skin, the fish you net, herbs and Basket finds, and go to your pack.'),
 });
-/**
- * POTION-DOOR (bible/06-Systems/Professions-Arc.md 52; SaberGGaming's report, 2026-10-25): THE POTION MAKER'S DOOR TO THE
- * BREW (scenes/potionMakerHost.js) - online, the pages standing: `station` whether the player stands at an alchemy station
- * (the provider's - an Alchemist's, a Mages Guild hall, a home's), `held` what the Stores alone hold of a material (the
- * station's read of them; what is carried the maker lists as DFU's own items), the brewer's rank and the station's fee,
- * and the brew itself - the Stores page's own (its fee, its potions minted on the answer, its words). Null offline or
- * with the pages shut: DFU's maker as it is.
- */
-export function potionMakerDoor() {
-  const p = _provider;
-  if (!profPagesShown() || !p) return null;
-  const book = p.book;
-  return Object.freeze({
-    station: typeof p.brew === 'function' && !!p.alchemy?.(),
-    held: (/** @type {string} */ k) => Number(typeof book?.storesWorkable === 'function' ? book.storesWorkable(k) : book?.held?.(k)) || 0,
-    rank: () => book?.track?.('alchemy')?.rank ?? 0,
-    fee: () => p.alchemy?.()?.fee ?? 0,
-    brew: (/** @type {string} */ id, /** @type {string[]} */ keys) => /** @type {NonNullable<typeof p.brew>} */ (p.brew)(id, keys),
-  });
-}
+/** The potion maker's door (scenes/potionMakerHost.js): whether the professions are this account's, so a classic mix
+ *  says it earns no Alchemy experience. False offline or with the pages shut: Daggerfall's maker as it is. */
+export const potionMakerDoor = () => profPagesShown();
 /** PROF12: how Enchanting is practised, and what its rank takes off the item maker's gold. */
 export const ENCHANTING_HOW = (pct) => t('prof.page.how.enchanting', 'Enchanting rises as you break crafted pieces into Arcane Essence at an enchanting station, on the Crafting page. Mages Guild halls and your home have one. {off, select, yes {The item maker costs you {pct}% less.} other {From Journeyman on, the item maker costs you less.}}',
   { off: pct > 0 ? 'yes' : 'no', pct });   // L10N4: one sentence, its rank's share a select
@@ -909,9 +893,9 @@ export function drawProfessionsPage(detail, rerender, kit) {
   if (_profWord) pane.append(el('p', 'prof-word', _profWord));
   if (unlocksOf(_sel)) {
     pane.append(divider(t('prof.page.unlocks', 'Unlocks')));
-    for (const [what, tier] of unlocksOf(_sel) ?? []) {
-      const r = el('div', `px-stat${tr.rank >= TIER_RANKS[tier - 1] ? '' : ' prof-locked'}`);
-      r.append(el('span', 'k', what), el('span', 'v', rankWord(TIER_RANKS[tier - 1])));
+    for (const [what, tier, at = TIER_RANKS[tier - 1]] of unlocksOf(_sel) ?? []) {   // a row's own rank, where it names one
+      const r = el('div', `px-stat${tr.rank >= at ? '' : ' prof-locked'}`);
+      r.append(el('span', 'k', what), el('span', 'v', rankWord(at)));
       pane.append(r);
     }
   }
@@ -3143,36 +3127,22 @@ function drawJewellerBench(detail, rerender, kit) {
 
 // ─── PROF12: THE ALCHEMY STATION (bible/06-Systems/Professions-Arc.md 9.3, 37) ─────
 
-/** What the station says a potion's cauldron wants, and its word for the Apothecaries'. */
-const ALCHEMY_AWAY = 'Alchemy is brewed at an alchemy station: an Alchemist\'s or a Mages Guild hall ({fee} gold a brew), or your own home\'s. Your potions go to your pack.';   // POTION-DOOR: the Mages Guild's hall a station
+/** What the station says away from one. */
+const ALCHEMY_AWAY = 'Potions are mixed at an alchemy station: an Alchemist\'s or a Mages Guild hall ({fee} gold a mix), or your own home\'s. Your potions go to your pack.';
 export const ALCHEMY_AWAY_LINE = formatMessage(ALCHEMY_AWAY, { fee: ALCHEMY_FEE });   // the English, as the tests compare it
-const alchemyAwayLine = () => t('prof.page.alchemy.away', ALCHEMY_AWAY, { fee: ALCHEMY_FEE });
+const alchemyAwayLine = () => t('prof.page.alchemy.awayMix', ALCHEMY_AWAY, { fee: ALCHEMY_FEE });
 /** Tests: the station's state. */
 export const _alchemyForTests = () => _alchemy;
-/** The potion line a brew's chance says: "Potent 30% (+25% magnitude)" - AUDIT PROF12 A3: a potion whose magnitude is DFU's
- *  default "(lasts 25% longer)" (alchemyLaw potentLasts), and the station's line, no potion picked, "(+25% magnitude or
- *  duration)". AUDIT PROF-541 B4: `steps` the town's Apothecary's (+10 a step - the service's own sum, potentChance);
- *  B3: a Cure that is never Potent (alchemyLaw potentAble) says so, and no chance. */
-export const POTENT_NONE_LINE = 'Never Potent (a cure acts at once)';
-export function potentLine(rank, specs, unbruised = 0, potion = null, steps = 0) {
-  if (potion && !potentAble(potion)) return t('prof.page.alchemy.neverPotent', POTENT_NONE_LINE);
-  const c = potentChance(rank, { distiller: specs?.[50] === DISTILLER, unbruised, steps });
-  const pct = potentPct(specs?.[100] ?? null);
-  return !potion ? t('prof.page.alchemy.potentAny', 'Potent {c}% (+{pct}% magnitude or duration)', { c, pct })
-    : potentLasts(potion) ? t('prof.page.alchemy.potentLasts', 'Potent {c}% (lasts {pct}% longer)', { c, pct }) : t('prof.page.alchemy.potent', 'Potent {c}% (+{pct}% magnitude)', { c, pct });
-}
 /**
- * PROF12: THE ALCHEMY STATION - DFU's twenty (alchemyLaw POTIONS, its own order), each its rank (its price's tier), the
- * chosen one's cauldron as the Stores hold it (an herb's group the one held more of - brewKeys), what a brew makes (1-3
- * potions; a Novice's 2 since CRAFT-PAYS) and its Potent chance, the XP; Brew (no act - 9.4: "DFU's windows stay 1:1"); an ingredient the Apothecaries
- * sell, bought where it is short (4.5); and a Transmuter's transmutations (two of a metal and a Mercury into the next).
- * Only at an alchemy station: an Alchemist's, its fee a brew, or the player's own home's.
+ * THE ALCHEMY STATION: the Mix page (mixPage.js), the Apothecaries' counter where a mix is short of its goods, and a
+ * Transmuter's transmutations (two of a metal and a Mercury into the next). Only at an alchemy station: an Alchemist's,
+ * its fee a mix, or the player's own home's.
  * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
  */
 function drawAlchemyStation(detail, rerender, kit) {
   const { el, divider } = kit;
   const p = _provider;
-  if (!p?.alchemy || !p.brew) return;
+  if (!p?.alchemy || !p.mix) return;
   const book = p.book;
   const station = p.alchemy();
   detail.append(stationHead(divider, t('prof.page.alchemy', 'The Alchemy Station'), 'alchemy'));   // STATION-DOOR
@@ -3181,78 +3151,21 @@ function drawAlchemyStation(detail, rerender, kit) {
     return;
   }
   const track = book.track('alchemy');
-  const rank = track?.rank ?? 0;
   const specs = track?.specs ?? {};
-  const n = brewCount(rank, specs[50]);
-  const steps = Math.max(0, Math.trunc(Number(p.alchemySteps?.()) || 0));   // AUDIT PROF-541 B4: the town's Apothecary; R2-C3: a whole step or none, as cookSteps
-  // CRAFT-HALL: the header shows the rank, so this line no longer repeats it
-  const brewLine = t('prof.page.alchemy.brewAt', '{n, plural, one {A potion} other {# potions}} a brew. {potent}{withSteps, select, yes { (the Apothecary\'s +{apothecary}% with it)} other {}}. +{unbruised}% for each herb picked unbruised.',
-    { n, potent: potentLine(rank, specs, 0, null, steps), withSteps: steps > 0 ? 'yes' : 'no', apothecary: POTENT.apothecary * steps, unbruised: POTENT.unbruised });
   stationTrack(detail, kit, book, 'alchemy');   // CRAFT-HALL
-  detail.append(el('p', 'px-note', `${station.kind === 'shop' ? t('prof.page.alchemy.shop', 'The alchemist\'s station - {fee} gold a brew.', { fee: station.fee }) : t('prof.page.alchemy.home', 'Your alchemy station.')} ${brewLine}${n > 1 ? ` ${t('prof.page.alchemy.counterOne', 'A potion made only from the Apothecaries\' goods brews just one.')}` : ''}`));   // AUDIT PROF-541 R2-S1
+  detail.append(el('p', 'px-note', station.kind === 'shop' ? t('prof.page.alchemy.shopMix', 'The alchemist\'s station - {fee} gold a mix.', { fee: station.fee }) : t('prof.page.alchemy.home', 'Your alchemy station.')));
   const short = purseShort(station, 'alchemy');
   if (short) detail.append(el('p', 'px-note prof-short', short));
-  const held = (k) => workOf(book, k);
-  for (const potion of POTIONS) {
-    const open = rank >= potion.rank;
-    const keys = brewKeys(potion, held);
-    const spends = brewSpends(potion, keys) ?? [];
-    const can = open && spends.every((i) => held(i.key) >= i.n);
-    const row = el('button', `prof-recipe${_alchemy.picked === potion.id ? ' on' : ''}${can ? '' : ' prof-locked'}`);
-    row.type = 'button';
-    row.append(el('b', null, potion.name), el('span', 'prof-split', open ? (can ? t('prof.page.alchemy.canBrew', 'can brew now') : t('prof.page.alchemy.wants', 'needs ingredients')) : rankWord(potion.rank)));
-    const owed = open ? brewFirstOwed(madeOf(book), potion) : null;   // CRAFT-HALL
-    if (owed !== null) row.append(el('span', `prof-first${owed ? '' : ' made'}`, firstBadge(owed)));
-    row.onclick = () => { _alchemy.picked = potion.id; rerender(); };
-    detail.append(row);
-  }
-  const potion = POTIONS.find((x) => x.id === _alchemy.picked);
-  if (potion) {
-    const box = el('div', 'prof-craft');
-    box.append(el('b', null, craftHead(potion.name, potion.rank)));
-    const keys = brewKeys(potion, held);
-    const spends = brewSpends(potion, keys) ?? [];
-    for (const inp of spends) {
-      const have = held(inp.key);
-      const line = el('div', `prof-input${have >= inp.n ? '' : ' prof-short'}`);
-      line.append(el('span', null, inputLine(p.name(inp.key), have, inp.n)));
-      // 4.5: the Apothecaries' counter - an ingredient no gathering yields, bought where the cauldron is short of it
-      const sale = APOTHECARY_STOCK.find((x) => x.key === inp.key);
-      if (sale && have < inp.n) counterBuy(line, { el, p, state: _alchemy, rerender, key: inp.key, need: inp.n - have, sale, who: 'apothecaries', counter: 'apothecaries' });
-      box.append(line);
-    }
-    const gathered = potentAble(potion) ? potion.ingredients.filter((t) => ingredientKeys(t).some((k) => k.startsWith('p'))).length : 0;   // AUDIT PROF-541 B3: a cure's herbs add nothing
-    const made = brewCount(rank, specs[50], potion);   // AUDIT PROF-541 R2-S1: the counter's goods alone brew one
-    // CRAFT-LIMIT-SAID: the brew's XP as the service pays it (its ?10 the Firmament's percent on brewXp, its ?11 the first's
-    // whole - a discovery at the brewer's rank, brewFirstXp), and the limit's line in its
-    // place where the track cannot take it
-    const pay = craftPayOf(book, 'alchemy'), profession = professionName('alchemy');   // CRAFT3: the craft's own name
-    const xp = paidXp(brewXp(potion, rank), { pct: pay.pct }), owed = brewFirstOwed(madeOf(book), potion);   // CRAFT-HALL
-    const more = owed === false ? 0 : brewFirstXp(potion, rank);
-    box.append(el('p', 'px-note', [
-      t('prof.page.alchemy.made', '{n, plural, one {A potion} other {# potions}} a brew.', { n: made }),
-      t('prof.page.alchemy.potentLine', '{potent}{gathered, select, yes { - and +{unbruised}% for each of its herbs you picked unbruised} other {}}.', { potent: potentLine(rank, specs, 0, potion, steps), gathered: gathered ? 'yes' : 'no', unbruised: POTENT.unbruised }),
-      // CRAFT-FIRST-SHOWN: a potion wholly of the Apothecaries' goods says why its first lays on nothing (AUDIT 32 S1's law, brewFirstPays - brewFirstXp 0)
-      capLine(profession, pay, xp + more)
-        || (owed === false ? t('prof.page.alchemy.xpMade', '{xp} {profession} experience. You have brewed this before, so no first-time bonus.', { xp, profession })
-          : more > 0 ? (owed === true ? t('prof.page.alchemy.xpOwed', '{xp} {profession} experience, plus a {more, number} first-time bonus.', { xp, profession, more })
-            : t('prof.page.alchemy.xpFirst', '{xp} {profession} experience, and {more, number} the first time.', { xp, profession, more }))
-            : t('prof.page.alchemy.xpShop', '{xp} {profession} experience. It is made only from the Apothecaries\' goods, so it earns no first-time bonus.', { xp, profession })),
-    ].join(' ')));
-    const ready = rank >= potion.rank && spends.length > 0 && spends.every((i) => held(i.key) >= i.n) && !_alchemy.crafting && !short;
-    const go = el('button', 'act primary', _alchemy.crafting ? t('prof.page.alchemy.brewing', 'Brewing...') : t('prof.page.alchemy.go', 'Brew'));
-    go.type = 'button';
-    go.disabled = !ready;
-    go.onclick = async () => {
-      if (go.disabled || _alchemy.crafting) return;
-      _alchemy.crafting = true; rerender();
-      const res = await p.brew(potion.id, keys);
-      _alchemy.crafting = false; _alchemy.word = res?.text ?? null; rerender();
-    };
-    box.append(go);
-    detail.append(box);
-  }
-  // A TRANSMUTER'S TRANSMUTATIONS (3.3; AUDIT PROF12 E3): two of a metal and a Mercury into the next up the ladder
+  drawMixPage(detail, rerender, kit, {
+    p, rank: track?.rank ?? 0, specs, held: (k) => workOf(book, k), short, pay: craftPayOf(book, 'alchemy'),
+    found: book.state?.made?.effects ?? null,
+    // 4.5: the Apothecaries' counter - an ingredient no gathering yields, bought where the mix is short of it
+    counter: (line, key, need) => {
+      const sale = APOTHECARY_STOCK.find((x) => x.key === key);
+      if (sale) counterBuy(line, { el, p, state: _alchemy, rerender, key, need, sale, who: 'apothecaries', counter: 'apothecaries' });
+    },
+  });
+  // A TRANSMUTER'S TRANSMUTATIONS (3.3): two of a metal and a Mercury into the next up the ladder
   if (p.smelt) {
     if (specs[100] === TRANSMUTER.id) workRows(detail, rerender, el, TRANSMUTE_RECIPES, _alchemy, t('prof.page.alchemy.transmute', 'Transmute'), t('prof.page.alchemy.transmuting', 'Transmuting...'), (id, k) => /** @type {any} */ (p.smelt)(id, k), short);
     else detail.append(el('p', 'px-note', t('prof.page.alchemy.transmuter', 'A Transmuter (an Alchemy choice at 100) turns two of a metal and a Mercury into one of the next metal up: Tin, Copper, Silver, Gold, Platinum.')));

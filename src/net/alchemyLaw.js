@@ -25,7 +25,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { POTION_RECIPES, potionRecipeKey, potionKeyFromCauldron } from '../systems/potionRecipes.js'; // DFU's twenty, one home (law 1)
 import { TIER_RANKS, topTierOf, JOURNEYMAN_RANK, PROF_RANK_MAX, ingredientKeys, keyTemplate } from './professionLaw.js';
-import { craftXp, jewelPoints, firstCraftPays, brewFirstPays, brewFirstXp } from './recipeLaw.js'; // AUDIT PROF12 E2: a disenchant's XP the piece's recipe's; FIRST-BUDGET: a brew's first, the discovery law's
+import { craftXp, jewelPoints, firstCraftPays, brewFirstPays } from './recipeLaw.js'; // AUDIT PROF12 E2: a disenchant's XP the piece's recipe's; FIRST-BUDGET: a brew's first, the discovery law's
 import TEMPLATES_JSON from '../characters/itemTemplates.json' with { type: 'json' }; // DFU's ItemTemplates.txt verbatim - each template's enchantment budget
 
 // ─── THE BREW (9.3) ──────────────────────────────────────────────────
@@ -100,9 +100,8 @@ export function brewKeys(potion, held = (/** @type {string} */ k) => 0) {
     return keys.reduce((best, k) => (held(k) > held(best) ? k : best), keys[0]);
   });
 }
-/** Whether a brew's first time pays (AUDIT 32 S1's law for a brew), and what it pays - the first-make law's, recipeLaw.js's
- *  since FIRST-BUDGET (Professions-Arc 52): a brew is among Provisioning's first-makes. */
-export { brewFirstPays, brewFirstXp };
+/** Whether a brew's first time pays (AUDIT 32 S1's law for a brew): the first-make law's, recipeLaw.js's. */
+export { brewFirstPays };
 
 /** The Brewer (3.3: "3 potions a brew at Journeyman"), the Distiller ("Potent chance +10%") - Alchemy's choices at 50; the
  *  Master Alchemist ("Potent is +40%, not +25%") and the Transmuter (professionLaw TRANSMUTER) its two at 100. */
@@ -213,8 +212,7 @@ export function potentAble(potion) {
 }
 /** A brew's XP (3.2: "a craft 20 x tier x units"): a brew is one unit, whatever it makes (a Brewer's third potion earns
  *  nothing more, as a Cook's second serving does not, PROF9), at its potion's tier, quartered more than two tiers below the
- *  rank's top. Its first time's XP is a discovery at the brewer's rank (brewFirstXp), laid on by
- *  the service's decision beside it, never this law's. */
+ *  rank's top. A mix's discovery is its first of each effect (mixing.js), never a brew's. */
 export const brewXp = (potion, rank) => craftXp(potion.tier, rank);
 
 // ─── DISENCHANTING (9.3) ─────────────────────────────────────────────

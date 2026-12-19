@@ -59,7 +59,7 @@ test('PROF9 service: a Hunter\'s Stew at the fire - its Raw Meat, Mushroom and R
   const ask = { character: mac.character, recipe: 'stew:north', clean: false, name: 'Silverthorn', rid: rid() };
   const r = await s.call('/v1/prof/craft', ask, mac.secret);
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.deepEqual([r.body.recipe, r.body.quality, r.body.count, r.body.maker, r.body.marked, r.body.first, r.body.xp, r.body.hand], ['stew:north', -1, 1, 'Silverthorn', false, true, 20 + 3171, null]);   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp, brewFirstXp, workFirstXp), no longer a flat 500 - the Stew's, Provisioning's 3,171
+  assert.deepEqual([r.body.recipe, r.body.quality, r.body.count, r.body.maker, r.body.marked, r.body.first, r.body.xp, r.body.hand], ['stew:north', -1, 1, 'Silverthorn', false, true, 20 + 3171, null]);   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp, workFirstXp), no longer a flat 500 - the Stew's, Provisioning's 3,171
   // PIN MOVED (CRAFT3): a dish is Cooking's, its track its craft's - the XP credited to Provisioning's row, none to a 'cooking' one
   assert.deepEqual([r.body.track.profession, r.body.track.xp, s.xpOf(mac, 'provisioning'), s.xpOf(mac, 'cooking')], ['provisioning', 3191, 3191, 0]);   // PIN MOVED (FIRST-BUDGET): 20 and Provisioning's 3,171
   assert.equal(r.body.pieces.length, 1);

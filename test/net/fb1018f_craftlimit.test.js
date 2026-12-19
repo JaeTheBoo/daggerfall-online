@@ -23,7 +23,9 @@ import * as law from '../../src/net/professionLaw.js';
 import { recipeById, craftXp, cookXp, masonXp, workFirstXp, firstCraftXp } from '../../src/net/recipeLaw.js';
 /** FIRST-BUDGET (Professions-Arc 52): a Smithing piece's first, Smithing's first-make share - the 500 it always was. */
 const FIRST_CRAFT_XP = 500;
-import { potionById, brewXp, brewFirstXp, disenchantXp } from '../../src/net/alchemyLaw.js';   // AUDIT FB1018f L5-6: the stations' own laws
+import { disenchantXp } from '../../src/net/alchemyLaw.js';   // AUDIT FB1018f L5-6: the stations' own laws
+import { mixXp, mixTemplateOfKey } from '../../src/net/mixLaw.js';
+import { alchemyDiscoveryXp } from '../../src/net/alchemyRanks.js';
 import { temperXp } from '../../src/net/temperLaw.js';
 import * as tm from '../../src/systems/textManager.js';   // AUDIT FB1018f L5-8: the rows in the player's language
 import * as words from '../../src/ui/craftXpWords.js';
@@ -47,6 +49,16 @@ const xpAt = (prof, rank) => law.trackXpForRank(prof, rank);
 /** The three crafts the scenes hold the others behind, as the limit's words list them. */
 const BPA = 'Building, Provisioning, and Alchemy', SOE = 'Smithing, Outfitting, and Enchanting';
 const noWait = () => Promise.resolve();
+/** The mix the alchemy station makes here: two keyed herbs that share Restore Health alone. */
+const MIX = ['p1:16', 'p1:13'];
+/** A potion of MIX's XP at `rank`, and the discovery its one new effect adds. */
+const mixOwn = (rank) => mixXp({ effects: 1, templates: MIX.map((k) => mixTemplateOfKey(k)), rank });
+const realRandom = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
+/** The service's dice steered: every four-byte draw all `b` while `fn` runs; ids and nonces stay the CSPRNG's. */
+async function steered(b, fn) {
+  globalThis.crypto.getRandomValues = (arr) => (arr.byteLength === 4 ? (new Uint8Array(arr.buffer, arr.byteOffset, 4).fill(b), arr) : realRandom(arr));
+  try { return await fn(); } finally { globalThis.crypto.getRandomValues = realRandom; }
+}
 const memStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
@@ -79,7 +91,7 @@ async function standBook(env = {}) {
  *  decided second. */
 function decideTogether(db, n, last = false) {
   const prepare = db.prepare, batch = db.batch;
-  db.prepare = (sql) => Object.assign(prepare.call(db, sql), { act: /INSERT OR IGNORE INTO prof_(crafts|smelts|tempers|brews|disenchants)\b/.test(sql) });
+  db.prepare = (sql) => Object.assign(prepare.call(db, sql), { act: /INSERT OR IGNORE INTO prof_(crafts|smelts|tempers|mixes|disenchants)\b/.test(sql) });
   let held = [];
   db.batch = (list) => (!list.some((st) => st.act) ? batch.call(db, list) : new Promise((resolve, reject) => {
     held.push(() => batch.call(db, list).then(resolve, reject));
@@ -98,7 +110,7 @@ function standPage(book, here = {}) {
   const home = () => ({ kind: 'home', fee: 0 });
   const stub = async () => ({ ok: true, text: '' });
   const at = Object.fromEntries(Object.entries(here).map(([k, v]) => [k, typeof v === 'function' ? v : home]));
-  pages.setProfessionsPages({ book, name: (k) => k, withdraw: stub, smelt: stub, craft: stub, brew: stub, stock: stub, temper: stub, disenchant: stub, clothing: () => 'MensClothing', heatBand: () => 1, stitchBand: () => 1, ...at });
+  pages.setProfessionsPages({ book, name: (k) => k, withdraw: stub, smelt: stub, craft: stub, mix: stub, stock: stub, temper: stub, disenchant: stub, clothing: () => 'MensClothing', heatBand: () => 1, stitchBand: () => 1, ...at });
   let root = null;
   const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); pages.drawStoresPage(root, draw, kit); };
   draw();
@@ -113,13 +125,21 @@ function standPage(book, here = {}) {
     b.onclick();
   };
   const notes = (title) => [...station(title).querySelectorAll('p')].map((p) => p.textContent);
+  /** the alchemy station's mortar: each key's row pressed, so the page shows the potion they make */
+  const mortar = (keys) => {
+    for (const key of keys) {
+      const r = [...station('The Alchemy Station').querySelectorAll('.prof-recipe')].find((x) => x.querySelector('b')?.textContent === key);
+      assert.ok(r, `the row ${key}`);
+      r.onclick();
+    }
+  };
   /** the picked pattern's box at a station: its head and its notes */
   const box = (title) => {
     const b = station(title).querySelector('.prof-craft');
     assert.ok(b, `${title}: a box`);
     return [b.children[0].textContent, [...b.querySelectorAll('p')].map((p) => p.textContent)];
   };
-  return { draw, station, press, notes, box, text: (title) => station(title).textContent, done: () => { pages.setProfessionsPages(null); root?.remove?.(); } };
+  return { draw, station, press, mortar, notes, box, text: (title) => station(title).textContent, done: () => { pages.setProfessionsPages(null); root?.remove?.(); } };
 }
 const resetPages = () => { pages.resetProfPages(); setPref('gentleActs', false); };
 
@@ -299,7 +319,7 @@ test('CRAFT-LIMIT-SAID every station says it, read off the real book - Building,
   B.track('outfitting', xpForRank(60));
   B.track('enchanting', xpForRank(60));
   for (const p of ['building', 'provisioning', 'alchemy']) B.track(p, heldOf(p));
-  for (const [m, n] of [['plank:pine', 9], ['stone:rough', 9], ['food:meat', 9], ['food:mushroom', 9], ['p1:13', 9]]) B.give(m, n);
+  for (const [m, n] of [['plank:pine', 9], ['stone:rough', 9], ['food:meat', 9], ['food:mushroom', 9], ['p1:13', 9], ['p1:16', 9]]) B.give(m, n);
   assert.equal((await B.book.refresh()).ok, true);
   const SO = SOE;
   page = standPage(B.book, { workbench: true, mason: true, fire: true, alchemy: true });
@@ -310,7 +330,7 @@ test('CRAFT-LIMIT-SAID every station says it, read off the real book - Building,
     page.press('The Fire', 'Hunter\'s Stew');
     const fire = page.box('The Fire')[1];
     assert.deepEqual(fire.slice(-2), ['One serving, into your pack. 3 pans.', LIMIT(0, 'Provisioning', SO)], 'no pans\' XP said where none is paid');
-    page.press('The Alchemy Station', 'Water Breathing');
+    page.mortar(MIX);
     assert.match(page.box('The Alchemy Station')[1].join('|'), new RegExp(`\\.( |\\|)${LIMIT(0, 'Alchemy', SO).replace(/[.()]/g, '\\$&')}`));
   } finally { page.done(); }
   // a little room: the alchemy station says what is left of it, and the Worker pays the fire what the line said - none
@@ -319,7 +339,7 @@ test('CRAFT-LIMIT-SAID every station says it, read off the real book - Building,
   assert.equal((await B.book.refresh({ force: true })).ok, true);
   page = standPage(B.book, { fire: true, alchemy: true });
   try {
-    page.press('The Alchemy Station', 'Water Breathing');
+    page.mortar(MIX);
     assert.match(page.box('The Alchemy Station')[1].join('|'), /At most 10 Alchemy experience: Smithing, Outfitting, and Enchanting are past Journeyman/);   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
     page.press('The Fire', 'Hunter\'s Stew');
     assert.equal(page.box('The Fire')[1].at(-1), LIMIT(10, 'Provisioning', SO));
@@ -335,14 +355,14 @@ test('CRAFT-LIMIT-SAID every station says it, read off the real book - Building,
 
 // ─── AUDIT FB1018f L5-1: THE LIMIT IS ONE DECISION ───────────────────
 
-test('AUDIT FB1018f L5-1 the limit is one decision: two acts at once on two tracks at 50, two other crafts past - the anvil\'s Silver Dagger beside the workbench\'s Staff, the mason\'s Cut Stone, the alchemy station\'s Healing, the enchanting station\'s Ring and the loom\'s temper, each decided before the other wrote, in either order - one crosses and the other is held at its ceiling, its answer what it was credited; never four past (fails on the cap read before the batch and bound in as a literal: both crossed, and every one of the three froze at 26,009 for good) - and the two past still raise after it (mutants: each decision\'s cap the stale one; the count\'s bound, its threshold, its crafts)', async (t) => {
+test('AUDIT FB1018f L5-1 the limit is one decision: two acts at once on two tracks at 50, two other crafts past - the anvil\'s Silver Dagger beside the workbench\'s Staff, the mason\'s Cut Stone, the alchemy station\'s mix, the enchanting station\'s Ring and the loom\'s temper, each decided before the other wrote, in either order - one crosses and the other is held at its ceiling, its answer what it was credited; never four past (fails on the cap read before the batch and bound in as a literal: both crossed, and every one of the three froze at 26,009 for good) - and the two past still raise after it (mutants: each decision\'s cap the stale one; the count\'s bound, its threshold, its crafts)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const CRAFTS = ['smithing', 'outfitting', 'building', 'provisioning', 'alchemy', 'enchanting'];
   const ring = 'f00dfeedc0ffee01';
   const races = [
     ['the workbench', 'building', 'provisioning', (b) => b.craft('staff:pine', { clean: false, name: 'Mac' }, (d) => mintPieces(d))],
     ['the mason\'s bench', 'building', 'provisioning', (b) => b.smelt('cut:stone', 1, { clean: true })],
-    ['the alchemy station', 'alchemy', 'building', (b) => b.brew('healing', ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'], {}, () => {})],
+    ['the alchemy station', 'alchemy', 'building', (b) => b.mix(MIX, 1, null, {}, () => {})],
     ['the enchanting station', 'enchanting', 'building', (b, mac) => b.disenchant(ring, mac.at())],
     ['the loom\'s temper', 'outfitting', 'building', (b) => b.temper('leather-cuirass:cured', 1, null)],
   ];
@@ -353,7 +373,7 @@ test('AUDIT FB1018f L5-1 the limit is one decision: two acts at once on two trac
     track(second, xpAt(second, 55));
     track('smithing', HELD - 5);
     track(other, heldOf(other) - 5);
-    for (const [m, n] of [['ingot:silver', 40], ['metal:tin', 233], ['plank:pine', 40], ['stone:rough', 9], ['p1:16', 9], ['reagent:troll-blood', 9], ['reagent:elixir-vitae', 9], ['metal:mercury', 9], ['leather:cured', 9]]) give(m, n);
+    for (const [m, n] of [['ingot:silver', 40], ['metal:tin', 233], ['plank:pine', 40], ['stone:rough', 9], ['p1:16', 9], ['p1:13', 9], ['leather:cured', 9]]) give(m, n);
     const r = recipeById('ring:gold:ruby');
     raw.prepare(`INSERT INTO products (provenance, owner, char_id, maker, recipe, template, material, quality, seed, record, made_at)
       VALUES (?, ?, ?, 'Mac', ?, ?, ?, 1, 7, 'x', 1)`).run(ring, mac.id, mac.character, r.id, r.templateIndex, r.material ?? 0);
@@ -364,7 +384,8 @@ test('AUDIT FB1018f L5-1 the limit is one decision: two acts at once on two trac
     assert.equal((await book.refresh()).ok, true);
     assert.equal((await b2.refresh()).ok, true);
     decideTogether(s.env.DB, 2, last);
-    const [a, b] = await Promise.all([book.craft('dagger:silver', { clean: false, name: 'Mac' }, (d) => mintPieces(d)), act(b2, mac)]);
+    // the mix's potion comes out (the lowest roll), so the act earns what the other's does
+    const [a, b] = await steered(0, () => Promise.all([book.craft('dagger:silver', { clean: false, name: 'Mac' }, (d) => mintPieces(d)), act(b2, mac)]));
     assert.equal(a.ok, true, `${where}: the anvil ${JSON.stringify(a)}`);
     assert.equal(b.ok, true, `${where}: ${JSON.stringify(b)}`);
     const pastNow = CRAFTS.filter((p) => xpOf(p) > heldOf(p));
@@ -520,19 +541,18 @@ test('AUDIT FB1018f L5-4 Master\'s word: a Master\'s craft says "(+0 Smithing XP
   assert.equal(words.craftXpText(recipeById('tanto:silver'), top.data, 'Smithing', book.limit('smithing')), '(+0 Smithing experience. Smithing is at Master)');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
 });
 
-test('AUDIT FB1018f L5-7 the rooms between an act\'s own XP and its first\'s 500: the fire\'s Hunter\'s Stew, the alchemy station\'s Healing and the mason\'s works say "At most N" where the track has more room than the act\'s own XP and less than its first\'s - and the Worker pays the fire N (mutants: the fire\'s most without its first or without its clean pan; the works\' most without their own XP, a plain chisel\'s, unscaled; the brew\'s most without its first)', async (t) => {
+test('AUDIT FB1018f L5-7 the rooms between an act\'s own XP and its first\'s 500: the fire\'s Hunter\'s Stew, the alchemy station\'s mix and the mason\'s works say "At most N" where the track has more room than the act\'s own XP and less than its first\'s - and the Worker pays the fire N (mutants: the fire\'s most without its first or without its clean pan; the works\' most without their own XP, a plain chisel\'s, unscaled; the mix\'s most without its discovery)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const B = await standBook();
   B.track('smithing', xpForRank(60));
   B.track('outfitting', xpForRank(60));
   B.track('enchanting', xpForRank(60));
-  for (const [m, n] of [['stone:rough', 9], ['food:meat', 9], ['food:mushroom', 9], ['p1:13', 9], ['p1:16', 9], ['reagent:troll-blood', 9], ['reagent:elixir-vitae', 9], ['metal:mercury', 9]]) B.give(m, n);
-  // the rooms between an act's own XP and its first's - the Stew's clean 120 and Provisioning's 3,171, Healing's 5 and
-  // Alchemy's discovery at the brewer's rank - and the works' one short of theirs (Building's 1,832)
+  for (const [m, n] of [['stone:rough', 9], ['food:meat', 9], ['food:mushroom', 9], ['p1:13', 9], ['p1:16', 9]]) B.give(m, n);
+  // the rooms between an act's own XP and its first's - the Stew's clean 120 and Provisioning's 3,171, a potion's own
+  // and Alchemy's discovery at the mixer's rank - and the works' one short of theirs (Building's 1,832)
   const SO = SOE, works = masonXp(1, 50, { clean: true }) + workFirstXp(law.MASON_RECIPES[0]) - 1;
-  const healing = potionById('healing');
   for (const [room, aroom] of [[300, 20], [3200, 100]]) {
-    const rank = law.trackRankOfXp('alchemy', heldOf('alchemy') - aroom), brewed = brewXp(healing, rank), found = brewFirstXp(healing, rank);
+    const rank = law.trackRankOfXp('alchemy', heldOf('alchemy') - aroom), own = mixOwn(rank), found = alchemyDiscoveryXp(rank);
     B.track('provisioning', HELD - room);
     B.track('alchemy', heldOf('alchemy') - aroom);
     B.track('building', HELD - works);
@@ -541,9 +561,9 @@ test('AUDIT FB1018f L5-7 the rooms between an act\'s own XP and its first\'s 500
     try {
       page.press('The Fire', 'Hunter\'s Stew');
       assert.equal(page.box('The Fire')[1].at(-1), LIMIT(room, 'Provisioning', SO), `the fire at room ${room}`);
-      page.press('The Alchemy Station', 'Healing');
-      if (aroom < brewed + found) assert.match(page.box('The Alchemy Station')[1].join('|'), new RegExp(`At most ${aroom} Alchemy experience`), 'Healing\'s first pays');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
-      else assert.match(page.box('The Alchemy Station')[1].join('|'), new RegExp(`${brewed} Alchemy experience, plus a ${found} first-time bonus`));   // PIN MOVED (VOICE2); PIN MOVED (FIRST-BUDGET); PIN MOVED (CRAFT-HALL): still to earn, as the Worker says
+      page.mortar(MIX);
+      if (aroom < own + found) assert.match(page.box('The Alchemy Station')[1].join('|'), new RegExp(`At most ${aroom} Alchemy experience`), 'the new effect\'s discovery pays');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
+      else assert.match(page.box('The Alchemy Station')[1].join('|'), new RegExp(`${own} Alchemy experience a potion that comes out, and ${found} for its new effects`));   // PIN MOVED (VOICE2); PIN MOVED (FIRST-BUDGET); PIN MOVED (CRAFT-HALL): still to earn, as the Worker says
       assert.ok(page.notes('The Mason\'s Bench').includes(LIMIT(works, 'Building', SO)), page.notes('The Mason\'s Bench').join('|'));
     } finally { page.done(); }
   }
@@ -559,7 +579,7 @@ const craftSky = () => {
 };
 const RING = { provenance: 'aaaaaaaaaaaaaaaa', name: 'Gold Ruby Ring', points: 2160, essence: 21, recipe: 'ring:gold:ruby' };
 
-test('AUDIT FB1018f L5-6 the Firmament\'s hand at the fire, the alchemy station and the enchanting station, as the Worker pays the fire and the brew - and on the held lines of the temper, the disenchant and the mason\'s works, a room between the unscaled figure and the scaled one saying "At most" (mutants: the fire\'s clean and plain pans, the brew, the disenchant\'s row and line, the temper\'s line and the works\' most each unscaled)', async (t) => {
+test('AUDIT FB1018f L5-6 the Firmament\'s hand at the fire, the alchemy station and the enchanting station, as the Worker pays the fire and the mix - and on the held lines of the temper, the disenchant and the mason\'s works, a room between the unscaled figure and the scaled one saying "At most" (mutants: the fire\'s clean and plain pans, the mix, the disenchant\'s row and line, the temper\'s line and the works\' most each unscaled)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   _resetFirmamentLiveForTests();
   const tree = craftSky(), st = treeStats(tree);
@@ -573,22 +593,22 @@ test('AUDIT FB1018f L5-6 the Firmament\'s hand at the fire, the alchemy station 
     A.track('provisioning', xpForRank(30));
     A.track('alchemy', xpAt('alchemy', 30));
     A.track('enchanting', xpForRank(30));
-    for (const [m, n] of [['food:meat', 9], ['food:mushroom', 9], ['p1:13', 9], ['p1:16', 9], ['reagent:troll-blood', 9], ['reagent:elixir-vitae', 9], ['metal:mercury', 9]]) A.give(m, n);
+    for (const [m, n] of [['food:meat', 9], ['food:mushroom', 9], ['p1:13', 9], ['p1:16', 9]]) A.give(m, n);
     assert.equal((await A.book.refresh()).ok, true);
     const ring = recipeById(RING.recipe);
     let page = standPage(A.book, { fire: true, alchemy: true, enchanter: true, disenchantable: () => [RING] });
-    const clean = scaleXp(cookXp(30, { clean: true }), pP), brew = scaleXp(brewXp(potionById('healing'), 30), pA), found = brewFirstXp(potionById('healing'), 30);
+    const clean = scaleXp(cookXp(30, { clean: true }), pP), mixed = scaleXp(mixOwn(30), pA), found = alchemyDiscoveryXp(30);
     try {
       page.press('The Fire', 'Hunter\'s Stew');
       assert.match(page.box('The Fire')[1].join('|'), new RegExp(`half as much again as its ${scaleXp(cookXp(30), pP)} Provisioning experience`));   // PIN MOVED (VOICE2)
-      page.press('The Alchemy Station', 'Healing');
-      assert.match(page.box('The Alchemy Station')[1].join('|'), new RegExp(`${brew} Alchemy experience, plus a ${found} first-time bonus`));   // PIN MOVED (CRAFT-HALL): still to earn   // PIN MOVED (VOICE2); PIN MOVED (FIRST-BUDGET): Provisioning's share
+      page.mortar(MIX);
+      assert.match(page.box('The Alchemy Station')[1].join('|'), new RegExp(`${mixed} Alchemy experience a potion that comes out, and ${found} for its new effects`));   // PIN MOVED (CRAFT-HALL): still to earn   // PIN MOVED (VOICE2); PIN MOVED (FIRST-BUDGET): Provisioning's share
       assert.match(page.text('The Enchanting Station'), new RegExp(`\\+${scaleXp(disenchantXp(ring, 30, 21), pE)} Enchanting experience`));   // PIN MOVED (VOICE2)
     } finally { page.done(); }
     const dish = await A.book.craft('stew:north', { clean: true, name: 'Mac' }, (d) => mintPieces(d));
     assert.deepEqual([dish.data?.xp, dish.data?.first], [clean + firstCraftXp(recipeById('stew:north')), true], 'the Worker\'s clean pan: the percent on it, its first whole');   // PIN MOVED (FIRST-BUDGET)
-    const b = await A.book.brew('healing', ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'], {}, () => {});
-    assert.deepEqual([b.ok, b.data?.xp], [true, brew + found], JSON.stringify(b));   // PIN MOVED (FIRST-BUDGET): Provisioning's share
+    const b = await steered(0, () => A.book.mix(MIX, 1, null, {}, () => {}));
+    assert.deepEqual([b.ok, b.data?.xp], [true, mixed + found], JSON.stringify(b));   // PIN MOVED (FIRST-BUDGET): Provisioning's share
     // the held lines: a room between the unscaled figure and the scaled one says "At most"
     const H = await standBook({ FIRMAMENT_OPEN: 'on' });
     H.track('building', xpForRank(60));

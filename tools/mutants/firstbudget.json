@@ -41,10 +41,10 @@
     "note": "Re-aimed at the merge with CLOTH-GEMS (Professions-Arc 52): every recipe's first can pay since the loom's own cloth pays, so the pool asks the law as own - asked as bought it drops the cloth patterns from Outfitting's count. Was FIRST-BUDGET-counter-goods-counted."
   },
   {
-    "name": "FIRST-BUDGET-apothecary-brew-counted",
+    "name": "FIRST-BUDGET-alchemy-firsts-not-potions",
     "file": "src/net/recipeLaw.js",
-    "old": "for (const p of POTION_RECIPES) if (brewFirstPays(p)) firstMake(trackOf('alchemy'), p.name);",
-    "new": "for (const p of POTION_RECIPES) if (p) firstMake(trackOf('alchemy'), p.name);",
+    "old": "for (const e of MIX_EFFECTS) if (e.potion) firstMake(trackOf('alchemy'), e.id);",
+    "new": "for (const e of MIX_EFFECTS) if (e) firstMake(trackOf('alchemy'), e.id);",
     "tests": [
       "test/net/firstbudget_law.test.js"
     ]
@@ -65,16 +65,6 @@
     "new": "  if (trackOf(track) !== 'alchemy') return FIRST_XP.get(`${track} ${key}`) ?? 0;",
     "tests": [
       "test/net/firstbudget_law.test.js"
-    ]
-  },
-  {
-    "name": "FIRST-BUDGET-brew-keyed-by-name",
-    "file": "src/net/recipeLaw.js",
-    "old": "export const brewFirstXp = (potion, rank) => (!potion ? 0 : firstMakeXp('alchemy', potion.id, rank));",
-    "new": "export const brewFirstXp = (potion, rank) => (!potion ? 0 : firstMakeXp('alchemy', potion.name, rank));",
-    "tests": [
-      "test/net/firstbudget_law.test.js",
-      "test/net/prof12_service.test.js"
     ]
   },
   {
@@ -99,13 +89,12 @@
     ]
   },
   {
-    "name": "FIRST-BUDGET-svc-brew-the-old-500",
-    "file": "server-account/src/alchemy.js",
-    "old": "brewFirstXp(potion, rank), nowS, nonce];",
-    "new": "brewFirstXp(potion, rank) && 500, nowS, nonce];",
+    "name": "FIRST-BUDGET-svc-mix-the-old-500",
+    "file": "server-account/src/mixing.js",
+    "old": "const discovery = counterOnly ? 0 : alchemyDiscoveryXp(rank);",
+    "new": "const discovery = counterOnly ? 0 : 500;",
     "tests": [
-      "test/net/firstbudget_law.test.js",
-      "test/net/prof12_service.test.js"
+      "test/net/firstbudget_law.test.js"
     ]
   },
   {
@@ -137,13 +126,13 @@
     ]
   },
   {
-    "name": "FIRST-BUDGET-pages-brew-first-the-old-500",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    const more = owed === false ? 0 : brewFirstXp(potion, rank);",
-    "new": "    const more = owed === false ? 0 : brewFirstXp(potion, rank) && 500;",
+    "name": "FIRST-BUDGET-pages-mix-first-the-old-500",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "const more = fresh * alchemyDiscoveryXp(rank);",
+    "new": "const more = fresh * 500;",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js",
-      "test/systems/prof12_client.test.js"
+      "test/ui/professions/mixpage.test.js"
     ]
   },
   {

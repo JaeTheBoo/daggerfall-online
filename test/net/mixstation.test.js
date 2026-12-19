@@ -21,11 +21,11 @@ import {
   mixGoodOf,
   mixFactor,
   mixKeyOf,
+  mixNameRefusal,
 } from '../../src/net/mixLaw.js';
 import { readMadeWord } from '../../src/net/realm/madeGrant.js';
 import { madeMintedBody } from '../../game-server/src/madeMints.js';
 import { mixedPotionOf } from '../../src/systems/alchemyItems.js';
-import { mixNameRefusal } from '../../server-account/src/mixing.js';
 import { madeGoodsOf } from '../../server-account/src/madeWords.js';
 
 const DAY = 86_400;

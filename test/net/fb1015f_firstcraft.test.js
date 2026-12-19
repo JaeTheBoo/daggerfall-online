@@ -131,7 +131,7 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
   const home = () => ({ kind: 'home', fee: 0 });
   const stub = async () => ({ ok: true, text: '' });
   setProfessionsPages({
-    book, name: (k) => k, withdraw: stub, smelt: stub, craft: stub, brew: stub, stock: stub, clothing: () => 'MensClothing',
+    book, name: (k) => k, withdraw: stub, smelt: stub, craft: stub, mix: stub, mixer: () => ({ intelligence: 100, luck: 100 }), stock: stub, clothing: () => 'MensClothing',
     forge: home, workbench: home, loom: home, mason: home, fire: home, jeweller: home, alchemy: home,
   });
   let root = null;
@@ -206,9 +206,13 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     // THE FIRE: a dish's first, beside the pans' XP
     press('The Fire', 'Hunter\'s Stew');
     assert.equal(box('The Fire')[1].at(-1), 'First time cooking this: 3,171 more Provisioning experience.');   // PIN MOVED (FIRST-BUDGET): Provisioning's share; PIN MOVED (CRAFT-HALL): still to earn
-    // THE ALCHEMY STATION: a potion wholly of the Apothecaries' goods says why it pays no first (AUDIT 32 S1's law, brewFirstPays)
-    press('The Alchemy Station', 'Water Breathing');
-    assert.match(box('The Alchemy Station')[1].join('|'), /60 Alchemy experience\. It is made only from the Apothecaries' goods, so it earns no first-time bonus\./);
+    // THE ALCHEMY STATION: a mix wholly of the Apothecaries' goods says why it earns a quarter and no discovery (mixCounterOnly)
+    press('The Alchemy Station', 'Show ingredients you do not hold');
+    press('The Alchemy Station', 'reagent:troll-blood');
+    press('The Alchemy Station', 'reagent:elixir-vitae');
+    const mixed = box('The Alchemy Station')[1].join('|');
+    assert.match(mixed, /Made only from the Apothecaries' goods, it earns a quarter of the experience\. \d+ Alchemy experience a potion that comes out\./);
+    assert.doesNotMatch(mixed, /new effects/, 'no discovery from the counter alone');
     // PIN MOVED (CRAFT-LIMIT-SAID): Building 99, an Expert's top tier 7 with room to take it - a Pine Staff, tier 1, is a
     // quarter (5) and its first still the 500; the mason's works their first. PIN MOVED (FIRST-BUDGET): Building 90 - the
     // first is Building's share now (1,832), a Master's room past it at 90

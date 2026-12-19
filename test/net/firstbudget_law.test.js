@@ -1,7 +1,7 @@
 // FIRST-BUDGET (2026-10-25, SaberGGaming's report: "Provisioning is slow"; the owner: "No band aids"), RETUNED (the owner,
 // asked: "Match Smithing's pace") - A FIRST-MAKE PAYS ITS TRACK'S SHARE, SET SO EVERY CRAFTING TRACK REACHES MASTER IN
 // SMITHING'S CRAFTS (net/recipeLaw.js FIRST_MAKE_SHARE, FIRST_MAKE_FLOOR, firstMakesOf, firstMakeXp, firstCraftXp,
-// workFirstXp, brewFirstXp; tools/craftPace.mjs craftPace, firstShares). Every first-make paid a flat 500, every track
+// workFirstXp; tools/craftPace.mjs craftPace, firstShares). Every first-make paid a flat 500, every track
 // alike, and the tracks' pools differ tenfold; now Smithing's first pays the 500 it did and each other track's the least
 // share that brings it to Master in Smithing's 170 crafts - derived by the walk, pinned in the law, held equal here - and
 // none under the 500. The share says how much a first pays, CLOTH-GEMS whether. Pinned here: the shares and the floor,
@@ -12,12 +12,13 @@ import assert from 'node:assert/strict';
 
 import { standService } from '../accountDb.mjs';
 import {
-  FIRST_MAKE_SHARE, FIRST_MAKE_FLOOR, firstMakesOf, firstMakeXp, firstCraftXp, workFirstXp, brewFirstXp, firstCraftKey, firstCraftKin, firstCraftPays,
+  FIRST_MAKE_SHARE, FIRST_MAKE_FLOOR, firstMakesOf, firstMakeXp, firstCraftXp, workFirstXp, firstCraftKey, firstCraftKin, firstCraftPays,
   RECIPES, recipeById, COOKING_RECIPES, craftXp, cookXp,
 } from '../../src/net/recipeLaw.js';
 import { MASON_RECIPES, WORK_RECIPES, PROFESSIONS, trackOf, xpForRank } from '../../src/net/professionLaw.js';
 import { alchemyDiscoveryXp } from '../../src/net/alchemyRanks.js';
-import { POTIONS, potionById, brewFirstPays } from '../../src/net/alchemyLaw.js';
+import { MIX_EFFECTS } from '../../src/net/mixTables.js';
+import { mixXp } from '../../src/net/mixLaw.js';
 import { craftXpLine, dishFirstLine, masonWorksFirstLine } from '../../src/ui/craftXpWords.js';
 import { craftPace, firstShares } from '../../tools/craftPace.mjs';
 
@@ -38,22 +39,23 @@ test('FIRST-BUDGET the law (the owner, asked: "Match Smithing\'s pace"): a first
   assert.deepEqual(Object.keys(FIRST_MAKE_SHARE).sort(), PROFESSIONS.map((p) => p.id).filter((id) => trackOf(id) === id && id !== 'alchemy' && firstMakesOf(id).length).sort(), 'a share for every track with a first-make but Alchemy, and none other');
   const prov = firstMakesOf('provisioning');
   assert.deepEqual(prov, ['stew@1', 'supper@1', 'tart@2', 'feast@6'], 'the dishes\' patterns alone');
-  const potions = firstMakesOf('alchemy');
-  assert.deepEqual(potions, POTIONS.filter(brewFirstPays).map((p) => p.id), 'DFU\'s twenty less the two of the Apothecaries\' goods alone');
+  const effects = firstMakesOf('alchemy');
+  assert.deepEqual(effects, MIX_EFFECTS.filter((e) => e.potion).map((e) => e.id), 'each effect a potion can carry');
+  assert.ok(effects.length > 60 && !effects.includes('vampirism'));
   // a discipline answers its craft's track
   assert.deepEqual([firstMakesOf('cooking'), firstMakesOf('jewelcrafting').length, firstMakesOf('masonry').length, firstMakesOf('carpentry').length], [prov, 235, 43, 43]);
   assert.deepEqual([firstMakeXp('cooking', 'stew@1'), firstMakeXp('jewelcrafting', firstMakesOf('smithing')[0]), firstMakeXp('masonry', 'cut:stone')], [3171, 500, 1832]);
-  // Alchemy's first of a potion: half the XP from the brewer's rank to the next
-  assert.deepEqual([0, 50, 70, 90, 100].map((r) => firstMakeXp('alchemy', 'healing', r)), [1, 37, 267, 1934, 0]);
-  assert.deepEqual([0, 50, 90].map((r) => firstMakeXp('alchemy', 'healing', r)), [0, 50, 90].map(alchemyDiscoveryXp), 'the discovery, read off Alchemy\'s curve');
-  assert.deepEqual([firstMakeXp('alchemy', 'stew@1', 50), firstMakeXp('provisioning', 'healing')], [0, 0], 'a potion is no dish, a dish no potion');
+  // Alchemy's first of an effect: half the XP from the mixer's rank to the next
+  assert.deepEqual([0, 50, 70, 90, 100].map((r) => firstMakeXp('alchemy', 'restoreHealth', r)), [1, 37, 267, 1934, 0]);
+  assert.deepEqual([0, 50, 90].map((r) => firstMakeXp('alchemy', 'restoreHealth', r)), [0, 50, 90].map(alchemyDiscoveryXp), 'the discovery, read off Alchemy\'s curve');
+  assert.deepEqual([firstMakeXp('alchemy', 'stew@1', 50), firstMakeXp('provisioning', 'restoreHealth'), firstMakeXp('alchemy', 'healing', 50), firstMakeXp('alchemy', 'vampirism', 50)], [0, 0, 0, 0], 'a potion is no dish, a dish no potion; a classic recipe and an effect no potion carries no first');
   for (const t of PROFESSIONS.filter((p) => trackOf(p.id) === p.id && !['smithing', 'outfitting', 'building', 'provisioning', 'alchemy'].includes(p.id))) {
     assert.deepEqual(firstMakesOf(t.id), [], `${t.id}: no first-make, no share`);
   }
   assert.deepEqual([firstMakeXp('provisioning', 'nothing@1'), firstMakeXp('smithing', 'stew@1'), firstMakeXp('enchanting', 'stew@1')], [0, 0, 0], 'a key none of the track\'s pays none');
 });
 
-test('FIRST-BUDGET the keys the service keys a first by: a recipe its pattern at its tier (its kin one first, one share), a mason\'s work its id, a brew its potion - each only where its first pays (AUDIT 32 S1: the Apothecaries\' goods alone none; CLOTH-GEMS: the Weavers\' cloth alone its share asked as own, none asked as bought); a smelt pays no first (mutants: the kin split; the counter\'s guard dropped; the pool asked as bought; a smelt\'s first; the brew keyed by its name)', () => {
+test('FIRST-BUDGET the keys the service keys a first by: a recipe its pattern at its tier (its kin one first, one share), a mason\'s work its id, an effect its id - each only where its first pays (AUDIT 32 S1: the Apothecaries\' goods alone none; CLOTH-GEMS: the Weavers\' cloth alone its share asked as own, none asked as bought); a smelt pays no first (mutants: the kin split; the counter\'s guard dropped; the pool asked as bought; a smelt\'s first; the brew keyed by its name)', () => {
   for (const r of RECIPES) {
     const want = firstCraftPays(r) ? firstMakeXp(r.profession, firstCraftKey(r)) : 0;
     assert.equal(firstCraftXp(r), want, r.id);
@@ -63,11 +65,9 @@ test('FIRST-BUDGET the keys the service keys a first by: a recipe its pattern at
   }
   assert.deepEqual(['garment-141:linen', 'rug-237:wool', 'fishingnet:linen'].map((id) => firstCraftXp(recipeById(id))), [0, 0, 0], 'the Weavers\' cloth alone, asked as bought');
   assert.deepEqual(['garment-141:linen', 'rug-237:wool', 'fishingnet:linen'].map((id) => firstCraftXp(recipeById(id), true)), [518, 518, 518], 'and asked as own - the loom\'s cloth: Outfitting\'s share');
-  assert.deepEqual([firstCraftXp(null), workFirstXp(null), brewFirstXp(null)], [0, 0, 0]);
+  assert.deepEqual([firstCraftXp(null), workFirstXp(null)], [0, 0]);
   assert.deepEqual(MASON_RECIPES.map((w) => [w.id, workFirstXp(w)]), [['cut:stone', 1832], ['mix:mortar', 1832]], 'the bench\'s two works, Building\'s share each, as the bench\'s line says');
   assert.deepEqual(WORK_RECIPES.filter((w) => !w.act).map((w) => workFirstXp(w)).filter((x) => x !== 0), [], 'a smelt, a burn, a saw, a cure, a weave, a transmutation: no first');
-  assert.deepEqual(POTIONS.map((p) => brewFirstXp(p) > 0), POTIONS.map((p) => brewFirstPays(p)), 'a brew\'s first where it pays');
-  assert.deepEqual([brewFirstXp(potionById('healing'), 50), brewFirstXp(potionById('purification'), 50), brewFirstXp(potionById('waterBreathing'), 50), brewFirstXp(potionById('levitation'), 50)], [37, 37, 0, 0]);
   assert.deepEqual(COOKING_RECIPES.map((r) => firstCraftXp(r)), Array(COOKING_RECIPES.length).fill(3171), 'every dish Provisioning\'s share, either herb\'s way');
   assert.deepEqual([firstCraftXp(recipeById('longsword:daedric')), firstCraftXp(recipeById('ring:gold:ruby')), firstCraftXp(recipeById('staff:pine')), firstCraftXp(recipeById('garment-149:linen'))], [500, 500, 1832, 518]);
 });
@@ -99,7 +99,7 @@ test('FIRST-BUDGET the pace it makes (tools/craftPace.mjs), and the shares it de
   assert.deepEqual(firstShares(700), { smithing: 500, building: 500, outfitting: 500, provisioning: 500 });
 });
 
-test('FIRST-BUDGET DONE WHEN, through the real Worker: Alchemy\'s first brew pays 20 and its discovery at rank 0, 1, and Provisioning\'s first dish 20 and its 3,171, a second of either its own XP alone; Smithing\'s first piece its 500 as ever; Building\'s first cut its 1,832; Outfitting\'s first Linen Boots its 518 (mutants: the service\'s binds the old 500; a brew\'s first unpaid)', async () => {
+test('FIRST-BUDGET DONE WHEN, through the real Worker: Alchemy\'s first mix pays its XP and its discovery at rank 0, 1, and Provisioning\'s first dish 20 and its 3,171, a second of either its own XP alone; Smithing\'s first piece its 500 as ever; Building\'s first cut its 1,832; Outfitting\'s first Linen Boots its 518 (mutants: the service\'s binds the old 500; a brew\'s first unpaid)', async () => {
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
   const raw = s.env.DB._raw;
   const mac = await s.seated('Mac');
@@ -109,21 +109,28 @@ test('FIRST-BUDGET DONE WHEN, through the real Worker: Alchemy\'s first brew pay
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp`).run(mac.id, mac.character, prof, xp);
   let n = 0;
   const rid = () => `firstbudget-${++n}`;
-  const HEALING = ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'];
-  const brew = async () => {
-    for (const k of HEALING) give(k, 1);
-    return s.call('/v1/prof/brew', { character: mac.character, potion: 'healing', keys: HEALING, rid: rid() }, mac.secret);
+  const realRandom = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
+  /** Red Berries and Root Bulb, sharing Restore Health; the service's dice at their lowest, so the try comes out. */
+  const mix = async () => {
+    for (const k of ['p1:16', 'p1:13']) give(k, 1);
+    globalThis.crypto.getRandomValues = (arr) => (arr.byteLength === 4 ? (new Uint8Array(arr.buffer, arr.byteOffset, 4).fill(0), arr) : realRandom(arr));
+    try {
+      return await s.call('/v1/prof/mix', { character: mac.character, keys: ['p1:16', 'p1:13'], tries: 1, rid: rid() }, mac.secret);
+    } finally {
+      globalThis.crypto.getRandomValues = realRandom;
+    }
   };
+  const ownXp = mixXp({ effects: 1, templates: [16, 13], rank: 0 });
   const craft = async (id) => {
     for (const i of recipeById(id).inputs) give(i.key, i.n);
     return s.call('/v1/prof/craft', { character: mac.character, recipe: id, clean: false, name: 'Mac', rid: rid() }, mac.secret);
   };
-  const b1 = await brew();
+  const b1 = await mix();
   assert.equal(b1.status, 200, JSON.stringify(b1.body));
-  assert.deepEqual([b1.body.first, b1.body.xp, b1.body.track?.profession], [true, 20 + alchemyDiscoveryXp(0), 'alchemy'], 'the first Healing: a discovery at Alchemy 0');
+  assert.deepEqual([b1.body.found, b1.body.xp, b1.body.track?.profession], [1, ownXp + alchemyDiscoveryXp(0), 'alchemy'], 'the first Restore Health: a discovery at Alchemy 0');
   setXp('alchemy', 0);
-  const b2 = await brew();
-  assert.deepEqual([b2.body.first, b2.body.xp], [false, 20], 'the second: its own XP alone');
+  const b2 = await mix();
+  assert.deepEqual([b2.body.found, b2.body.xp], [0, ownXp], 'the second: its own XP alone');
   const d1 = await craft('stew:north');
   assert.deepEqual([d1.status, d1.body.first, d1.body.xp], [200, true, cookXp(0) + 3171], JSON.stringify(d1.body));
   setXp('provisioning', 0);

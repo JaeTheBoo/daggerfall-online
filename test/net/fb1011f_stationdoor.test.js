@@ -111,11 +111,11 @@ test('STATION-DOOR: the maker\'s "not ready" is said when the chooser\'s maker c
   assert.equal(host.slot, null);
 });
 
-test('STATION-DOOR: the alchemy station offers Daggerfall\'s potion maker and the brew; the spellmaking station and the Stores page\'s own stations are as they were; a visitor is still told whose home it is (mutants: the table widened or narrowed)', () => {
+test('STATION-DOOR: the alchemy station offers Daggerfall\'s potion maker and the mix; the spellmaking station and the Stores page\'s own stations are as they were; a visitor is still told whose home it is (mutants: the table widened or narrowed)', () => {
   let { host, log } = rig();
   host.press({ station: 'alchemy' });
   assert.deepEqual(host.slot.lines, ['Alchemy station']);
-  assert.deepEqual(host.slot.options.map((o) => o.label), ['1 - Make Potions', '2 - Brew (Crafting page)', 'Esc - close']);
+  assert.deepEqual(host.slot.options.map((o) => o.label), ['1 - Make Potions', '2 - Mix (Crafting page)', 'Esc - close']);
   host.slot.input('Digit2');
   assert.deepEqual([log.focus, log.pauses.map((p) => p.at)], [['alchemy'], ['crafting']]);   // PIN MOVED (CRAFT-HALL)
 
@@ -133,7 +133,7 @@ test('STATION-DOOR: the alchemy station offers Daggerfall\'s potion maker and th
 });
 
 test('STATION-DOOR: the table is the stations with a Daggerfall maker AND an act on the Stores page - every one a station, none the page\'s own; each maker\'s label is Daggerfall\'s service label', () => {
-  assert.deepEqual(STORES_ACT_STATIONS, { alchemy: 'Brew', enchant: 'Disenchant' });
+  assert.deepEqual(STORES_ACT_STATIONS, { alchemy: 'Mix', enchant: 'Disenchant' });
   for (const k of Object.keys(STORES_ACT_STATIONS)) {
     assert.ok(DECOR_STATIONS.includes(k), k);
     assert.ok(!PROF_STATIONS.includes(k), k);
@@ -155,7 +155,7 @@ function stubPages() {
   };
   setProfessionsPages({
     book, name: (k) => k, withdraw: async () => ({ ok: true, text: '' }), purse: () => 1000,
-    alchemy: () => null, brew: async () => ({ ok: true, text: '' }), smelt: async () => ({ ok: true, text: '' }),
+    alchemy: () => null, mix: async () => ({ ok: true, text: '' }), smelt: async () => ({ ok: true, text: '' }),
     enchanter: () => ({ kind: 'home', fee: 0 }), disenchantable: () => [], disenchant: async () => ({ ok: true, text: '' }),
   });
 }
@@ -192,5 +192,5 @@ test('STATION-DOOR: the Stores page opened from the station scrolls to its secti
 test('STATION-DOOR: the Professions page says where the act is done - the Crafting page', () => {
   // PIN MOVED (CRAFT-HALL): the stations are worked on the Crafting page; (PLAIN-TEXT): said in fewer words
   assert.match(ENCHANTING_HOW(0), /^Enchanting rises as you break crafted pieces into Arcane Essence at an enchanting station, on the Crafting page\./);
-  assert.match(ALCHEMY_HOW, /^Brew on the Crafting page at an alchemy station: Alchemists, Mages Guild halls and your home have one\./);   // POTION-DOOR: a Mages Guild hall a station
+  assert.match(ALCHEMY_HOW, /^Mix potions on the Crafting page at an alchemy station: Alchemists, Mages Guild halls and your home have one\./);   // POTION-DOOR: a Mages Guild hall a station
 });

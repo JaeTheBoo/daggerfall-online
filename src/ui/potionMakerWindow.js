@@ -21,10 +21,9 @@
 // slot cap, the wagon fallback and the break. This file is the panel,
 // the two lists and the picker.
 //
-// POTION-DOOR (2026-10-25, bible/06-Systems/Professions-Arc.md 52): the window asks its host's door before it mixes
-// (hooks.brew, scenes/potionMakerHost.js) - online at an alchemy station a mix DFU's law accepts is the profession's brew,
-// asked of the service and said by its answer, and the grid holds the Stores' ingredients (hooks.storeItems) beside the
-// carried ones. Everything else here is DFU's maker as M2 built it; offline the host hands no door.
+// The window asks its host's door before it mixes (hooks.brew, scenes/potionMakerHost.js): online, a classic mix says it
+// earned no Alchemy experience; where acts go through a home, the mix is asked of the realm and said by its answer.
+// Everything else here is DFU's maker as M2 built it; offline the host hands no door.
 //
 // D7: DFU's ingredient buttons carry a tooltip AND a stack-count label
 // through ItemListScroller's own template, and both are here now. The
@@ -150,14 +149,13 @@ export function slotAt(origin, buttons, x, y, offsetX = 0) {
  *   addPotion(recipe, key)  the host mints and banks the potion
  *   takeOne(templateIndex, where) -> bool  the host's removal
  *   icons, entity, onClose
- *   POTION-DOOR (scenes/potionMakerHost.js, optional):
- *   storeItems()   -> the Stores' ingredients, each a DFU item carrying its
+ *   the door (scenes/potionMakerHost.js, optional):
+ *   storeItems()   -> more ingredients, each a DFU item carrying its
  *                    Stores key (`stores`), listed after the carried
  *   brew(result, cauldron) -> null (DFU's mix, nothing said) |
  *                    { classic: true, word } (DFU's mix, and why it earned
  *                    nothing) | { ok: false, text } (refused, nothing spent)
- *                    | { wait, answer } (the station's brew, asked: its
- *                    potions and its XP the service's, its words the answer's)
+ *                    | { wait, answer } (asked elsewhere, its words the answer's)
  */
 export class PotionMakerWindow {
   constructor(hooks) {

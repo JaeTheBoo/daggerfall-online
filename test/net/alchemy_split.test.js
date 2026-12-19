@@ -26,14 +26,14 @@ test('Alchemy is the eleventh track, a craft of its own between Provisioning and
   assert.equal(CRAFTS_ABOVE_JOURNEYMAN, 3);
 });
 
-test("Provisioning offers Cooking's choices alone; Alchemy offers its own, three at 100 with Frugal waiting for the Mix page", () => {
+test("Provisioning offers Cooking's choices alone; Alchemy offers its own, three at 100, each one chosen", () => {
   assert.deepEqual(SPECIALISATIONS.provisioning[50].map((s) => s.id), ['cook', 'field-cook']);
   assert.deepEqual(SPECIALISATIONS.provisioning[100].map((s) => s.id), ['chef', 'provisioner']);
   assert.deepEqual(SPECIALISATIONS.alchemy[50].map((s) => s.id), ['brewer', 'distiller']);
   assert.deepEqual(SPECIALISATIONS.alchemy[100].map((s) => s.id), ['master-alchemist', 'transmuter', 'frugal']);
   assert.equal(specOk('provisioning', 50, 'brewer'), false, "Provisioning no longer takes Alchemy's choice");
   assert.equal(specOk('alchemy', 100, 'transmuter'), true);
-  assert.equal(specOk('alchemy', 100, 'frugal'), false, 'Frugal is named on its card, never chosen until the Mix page');
+  assert.equal(specOk('alchemy', 100, 'frugal'), true, 'Frugal is chosen, since the Mix page spends ingredients');
 });
 
 test('each track reads its own curve: Alchemy its table, every other 10 x rank²', () => {

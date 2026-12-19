@@ -50,7 +50,7 @@ test('PROF11 service: the cut - two Rough Stone a Cut Stone, own; Masonry XP 20 
   const first = await s.call('/v1/prof/smelt', ask, mac.secret);
   assert.equal(first.status, 200, JSON.stringify(first.body));
   assert.deepEqual([first.body.recipe, first.body.count, first.body.own, first.body.bought, first.body.first, first.body.clean], ['cut:stone', 3, 3, 0, true, false]);
-  assert.equal(first.body.xp, 3 * 20 * 1 + 1832);   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp, brewFirstXp, workFirstXp), no longer a flat 500
+  assert.equal(first.body.xp, 3 * 20 * 1 + 1832);   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp, workFirstXp), no longer a flat 500
   assert.equal(first.body.xp, masonXp(3, 0) + FIRST_WORK);
   assert.deepEqual([first.body.track.profession, first.body.track.xp], ['building', 60 + 1832]);   // PIN MOVED (CRAFT3): a cut is Masonry's work, credited to the Building track
   assert.deepEqual([s.stores(mac, 'stone:cut'), s.stores(mac, 'stone:rough')], [[['own', 3]], [['own', 14]]]);

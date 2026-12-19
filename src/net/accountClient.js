@@ -625,6 +625,16 @@ const REFUSAL_WORDS = {
   'prof-embers': () => t('account.refusal.profEmbers', 'Each Daedric Ingot takes a Deadlands Ember, won closing Dagon\'s Breaches, slaying Sea Serpents and taking Elite Breach Redoubts. Your account has too few left to spend.'),
   embers: () => t('account.refusal.embers', 'Each Daedric Ingot takes a Deadlands Ember from your pack, and your pack holds too few.'),
   'bad-brew': () => t('account.refusal.badBrew', 'That cauldron makes no such potion.'),
+  'prof-brew-retired': () => t('account.refusal.profBrewRetired', 'The station no longer brews the 20 classic recipes. Mix your potions on the Crafting page.'),
+  // a mix's refusals (server-account/src/mixing.js): nothing is spent
+  'bad-mix': () => t('account.refusal.badMix', 'Those ingredients cannot be mixed that way.'),
+  'mix-name': () => t('account.refusal.mixName', 'The name filter blocks that potion name.'),
+  'mix-count': () => t('account.refusal.mixCount', 'A potion takes two to four ingredients.'),
+  'mix-same': () => t('account.refusal.mixSame', 'Each ingredient can go in only once.'),
+  'mix-unknown': () => t('account.refusal.mixUnknown', 'Only alchemy ingredients can be mixed.'),
+  'mix-none': () => t('account.refusal.mixNone', 'These ingredients share no effect.'),
+  'mix-mortar': () => t('account.refusal.mixMortar', 'Mixing needs a Mortar and Pestle.'),
+  'mix-weak': () => t('account.refusal.mixWeak', 'Every effect these ingredients share is too weak to count at your skill.'),
   'bad-piece': () => t('account.refusal.badPiece', 'That is no crafted piece.'),
   'prof-no-piece': () => t('account.refusal.profNoPiece', 'Only a piece a crafter made online can be disenchanted.'),
   'prof-not-yours': () => t('account.refusal.profNotYours', 'That piece is not yours to disenchant.'),
@@ -2663,6 +2673,7 @@ export function accountProf({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
     craft: (character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, cracked = false, st = null) => post('/v1/prof/craft', { character, recipe, clean, name, rid, heartwood, ...(dye == null ? {} : { dye }), ...(seat == null ? {} : { seat }), ...(cracked === true ? { cracked: true } : {}), mint: MINT_VERSION, ...stationWord(st) }),   // AUDIT FB1026d C3: `mint` the version this build mints at - its record is stamped with it   // SEAT2b part two: `seat` the held town the station stands in   // PROF3: the anvil - `clean` the act's report, `name` the maker's mark; PROF4: the workbench, `heartwood` for a plank; PROF7: the loom, a garment's `dye`; PROF10: the jeweller's bench, `cracked` a Lapidary's Siege-cracked Gem for the gem
     stock: (character, material, qty, rid) => post('/v1/prof/stock', { character, material, qty, rid }),   // PROF3: the smith's stock
     brew: (character, potion, keys, rid, seat = null, st = null) => post('/v1/prof/brew', { character, potion, keys, rid, ...(seat == null ? {} : { seat }), ...stationWord(st) }),   // PROF12: the alchemy station's brew - `keys` the cauldron as the Stores hold it, `seat` the held town it stands in
+    mix: (character, keys, tries, name, rid, st = null) => post('/v1/prof/mix', { character, keys, tries, rid, ...(name ? { name } : {}), ...stationWord(st) }),   // a mix at an alchemy station: `keys` its ingredients as the Stores hold them, `tries` the potions tried, `name` its maker's
     temper: (character, recipe, quality, provenance, rid, st = null) => post('/v1/prof/temper', { character, recipe, quality, rid, ...(provenance ? { provenance } : {}), ...stationWord(st) }),   // CRAFT4: a piece a quality step better
     master: (character, recipe, lines, name, rid, dye = null, st = null) => post('/v1/prof/master', { character, recipe, lines, name, rid, ...(dye == null ? {} : { dye }), ...stationWord(st) }),   // MASTER-ART: a Master's work, its three lines chosen
     reforge: (character, tier, rid, count = 0, st = null) => post('/v1/prof/reforge', { character, tier, count, rid, ...stationWord(st) }),   // CRAFT4: an Enchanter's Reforge for Arcane Essence - the seed its line is rolled with; REFORGE-REPLACE: the piece's reforges, its price doubled for each

@@ -144,10 +144,10 @@
     ]
   },
   {
-    "name": "BAGCRAFT-book-brew-not-work",
+    "name": "BAGCRAFT-book-mix-not-work",
     "file": "src/net/profBook.js",
-    "old": "const ready = await book.ensureInStores(brewSpends(potionById(potion), keys), { work: true });",
-    "new": "const ready = await book.ensureInStores(brewSpends(potionById(potion), keys));",
+    "old": "const ready = await book.ensureInStores(keys.map((k) => ({ key: k, n: tries })), { work: true });",
+    "new": "const ready = await book.ensureInStores(keys.map((k) => ({ key: k, n: tries })));",
     "tests": [
       "test/systems/fb1009d_bagcraft.test.js"
     ]

@@ -318,11 +318,12 @@ const JUDGED_SQL = RECIPES.filter(counterMade).map((r) => `'${r.id}'`).join(', '
 const madeStatement = (db, player, character) => db.prepare(`SELECT 'craft' AS kind, recipe AS key FROM prof_crafts WHERE player = ?1 AND char_id = ?2
     AND (recipe NOT IN (${JUDGED_SQL}) OR ${PAID_FIRST_SQL}) GROUP BY recipe
   UNION ALL SELECT 'work', recipe FROM prof_smelts WHERE player = ?1 AND char_id = ?2 AND recipe IN (${FIRST_WORKS_SQL}) GROUP BY recipe
-  UNION ALL SELECT 'brew', potion FROM prof_brews WHERE player = ?1 AND char_id = ?2 GROUP BY potion`).bind(player, character);
-/** CRAFT-HALL: madeStatement's rows as `{ crafts, works, brews }`. */
+  UNION ALL SELECT 'brew', potion FROM prof_brews WHERE player = ?1 AND char_id = ?2 GROUP BY potion
+  UNION ALL SELECT 'effect', effect FROM prof_mix_found WHERE player = ?1 AND char_id = ?2`).bind(player, character);
+/** CRAFT-HALL: madeStatement's rows as `{ crafts, works, brews, effects }`, `effects` those the character's mixes found. */
 const madeFrom = (/** @type {any[]} */ results) => {
-  const out = { crafts: /** @type {string[]} */ ([]), works: /** @type {string[]} */ ([]), brews: /** @type {string[]} */ ([]) };
-  for (const r of results) (r.kind === 'craft' ? out.crafts : r.kind === 'work' ? out.works : out.brews).push(String(r.key));
+  const out = { crafts: /** @type {string[]} */ ([]), works: /** @type {string[]} */ ([]), brews: /** @type {string[]} */ ([]), effects: /** @type {string[]} */ ([]) };
+  for (const r of results) (r.kind === 'craft' ? out.crafts : r.kind === 'work' ? out.works : r.kind === 'effect' ? out.effects : out.brews).push(String(r.key));
   return out;
 };
 

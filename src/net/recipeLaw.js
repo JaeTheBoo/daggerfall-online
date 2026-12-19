@@ -54,7 +54,7 @@ import {
   ingredientKeys, // FIRST-BUDGET: a mason's works and a brew among the first-makes, each its track's
 } from './professionLaw.js';
 import { GEM_GRADE_PRICE } from '../systems/loot/gemGrades.js'; // CLOTH-GEMS: a grade's ladder, one home (a leaf)
-import { POTION_RECIPES } from '../systems/potionRecipes.js'; // FIRST-BUDGET: DFU's twenty, a brew's first-makes (the leaf imports nothing)
+import { MIX_EFFECTS } from './mixTables.js'; // Alchemy's first-makes, the effects a mix finds (a leaf)
 import { GROUP_TEMPLATE_INDICES } from '../systems/item/itemTemplatesData.js'; // PROF10: DFU's Jewellery enum, one home
 import { CLOTHING_DYES } from '../characters/dyes.js'; // DFU's ten clothing dyes (DyeColors 0-9), one home
 import { textCaught } from './nameFilter.js'; // TEXT-F1: a mark's words, read as a name's (nameFilter.js imports nothing)
@@ -1543,16 +1543,16 @@ export const brewFirstPays = (potion) =>
 /**
  * A first-make pays its track's share, set so each crafting track reaches Master in the crafts Smithing takes
  * (tools/craftPace.mjs firstShares derives them; never under FIRST_MAKE_FLOOR). Alchemy has no share: its first of each
- * potion is a discovery on its own curve (firstPayOf). The service keys a first by a recipe's pattern at its tier
- * (firstCraftKey), a mason's work by its id and a brew by its potion, each where its first can pay (firstCraftPays,
- * brewFirstPays). A first a craft judges by its units pays only where they are own. Enchanting has no first-make.
+ * effect is a discovery on its own curve (firstPayOf). The service keys a first by a recipe's pattern at its tier
+ * (firstCraftKey), a mason's work by its id and an effect by its id, each where its first can pay (firstCraftPays).
+ * A first a craft judges by its units pays only where they are own. Enchanting has no first-make.
  */
 /** The least a first-make pays: the flat first every track paid before the shares, so no track pays less. */
 export const FIRST_MAKE_FLOOR = 500;
 /** What one first-make pays on each crafting track. Smithing's is the floor; Outfitting's and Building's are derived.
  *  Provisioning's is held: its four dishes alone would derive 16,735, Journeyman in two dishes. */
 export const FIRST_MAKE_SHARE = Object.freeze({ smithing: 500, outfitting: 518, building: 1832, provisioning: 3171 });
-/** Each track's first-makes, in the tables' order: RECIPES, then the mason's works, then DFU's twenty. */
+/** Each track's first-makes, in the tables' order: RECIPES, then the mason's works, then the effects a mix makes. */
 const FIRST_MAKES = new Map();
 const firstMake = (/** @type {string} */ track, /** @type {string} */ key) => {
   const keys = FIRST_MAKES.get(track) ?? [];
@@ -1562,7 +1562,7 @@ const firstMake = (/** @type {string} */ track, /** @type {string} */ key) => {
 for (const r of RECIPES)
   if (firstCraftPays(r, true)) firstMake(trackOf(r.profession), /** @type {string} */ (firstCraftKey(r))); // CLOTH-GEMS: every recipe's first can pay - one S1 judges where its units are own
 for (const w of /** @type {any[]} */ (WORK_RECIPES)) if (w.act && firstCraftPays(w)) firstMake(trackOf(w.xp), w.id);
-for (const p of POTION_RECIPES) if (brewFirstPays(p)) firstMake(trackOf('alchemy'), p.name);
+for (const e of MIX_EFFECTS) if (e.potion) firstMake(trackOf('alchemy'), e.id); // Alchemy's firsts: each effect a mix finds
 /** What each first-make pays, by its track and its key: its track's share. */
 const FIRST_XP = new Map();
 for (const [track, keys] of FIRST_MAKES)
@@ -1572,7 +1572,7 @@ for (const [track, keys] of FIRST_MAKES)
 export const firstMakesOf = (track) => Object.freeze([...(FIRST_MAKES.get(trackOf(track)) ?? [])]);
 /**
  * What one first-make pays on `track` (a discipline its craft's) at `rank`: its track's share. Alchemy has no share:
- * its first of each potion is a discovery, half the XP from the brewer's rank to the next. 0 for a track with none.
+ * its first of each effect is a discovery, half the XP from the mixer's rank to the next. 0 for a track with none.
  * @param {string} track @param {number} [rank] the maker's rank on the track (Alchemy's alone reads it)
  * @returns {number}
  */
@@ -1598,14 +1598,11 @@ export const firstCraftXp = (r, own = false) =>
 /** A mason's work's first time's XP (a cut, a mix - smeltAtForge keys it by the work): Building's first-make share -
  *  0 for every other work of the forge's table (a smelt, a burn, a saw, a cure, a weave, a transmutation pays no first). */
 export const workFirstXp = (w) => (!w?.xp ? 0 : firstMakeXp(w.xp, w.id));
-/** A brew's first time's XP (brewAtStation keys it by the potion): a discovery at the brewer's Alchemy rank - 0 for one
- *  wholly of the Apothecaries' goods (brewFirstPays). @param {{ id: string }|null|undefined} potion @param {number} rank */
-export const brewFirstXp = (potion, rank) => (!potion ? 0 : firstMakeXp('alchemy', potion.id, rank));
 /**
  * CRAFT-HALL: the first-make keys of `track` a character has spent, from what the service says it made. Keyed as the
- * service decides: a craft by pattern and grade (firstCraftKey), a mason's work by id, a brew by potion. A first made
- * from bought cloth counts as spent, as the service counts it. Null when `made` is unknown.
- * @param {{ crafts?: Iterable<string>, works?: Iterable<string>, brews?: Iterable<string> }|null|undefined} made @param {string} track
+ * service decides: a craft by pattern and grade (firstCraftKey), a mason's work by id, an effect a mix found by its id.
+ * A first made from bought cloth counts as spent, as the service counts it. Null when `made` is unknown.
+ * @param {{ crafts?: Iterable<string>, works?: Iterable<string>, effects?: Iterable<string> }|null|undefined} made @param {string} track
  * @returns {Set<string>|null}
  */
 export function firstMakesSpent(made, track) {
@@ -1616,7 +1613,7 @@ export function firstMakesSpent(made, track) {
     const k = firstCraftKey(recipeById(id));
     if (k && mine.has(k)) out.add(k);
   }
-  for (const k of [...(made.works ?? []), ...(made.brews ?? [])]) if (mine.has(k)) out.add(k);
+  for (const k of [...(made.works ?? []), ...(made.effects ?? [])]) if (mine.has(k)) out.add(k);
   return out;
 }
 /** The pieces a craft makes: one, a Quartermaster's kit two (3.3); PROF9: a Cook's dish two (3.3: "+1 serving a dish" -

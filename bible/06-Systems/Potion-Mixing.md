@@ -3,8 +3,8 @@
 Alchemy mixes potions by Morrowind's rules. Two to four ingredients make each effect two of them share, as strong and
 as long as the mixer and the apparatus allow. `src/net/mixLaw.js` is the law, and the page and the service read the
 same one. `src/net/mixTables.js` holds its effects, ingredients and apparatus. This page says what a mix makes, how
-strong it is, what it is worth, what it teaches, what a mixed potion carries, and how a station mixes and a player drinks
-one.
+strong it is, what it is worth, what it teaches, what a mixed potion carries, how the Mix page mixes one at a station,
+and how a player drinks one.
 
 ## How it works
 
@@ -85,6 +85,34 @@ The game server's judge (`game-server/src/seatMagic.js`) takes a mixed bottle fr
 passes the check and its key is the record's hash. It keeps the bundle for the seat, so the last bottle is still judged
 after the next sheet shows it gone. A forged record or a borrowed key lands nothing.
 
+**The Mix page.** At an alchemy station the Crafting page draws the Mix page (`src/ui/professions/mixPage.js`). It
+lists the ingredients the Stores keep that the mixer holds in the Stores, the bag or the pack, each with the effects
+the mixer's rank shows. A filter keeps the ones that show one effect, and a press adds the ones not held. With two to
+four chosen, the page says each effect two of them share, with its magnitude and duration. It says the chance to come
+out, the worth and the XP. An effect the mixer cannot see on two of them yet shows as "?". The tries start at the most
+the scarcest ingredient allows, up to 20.
+
+**The name and the press.** The maker may name the potion, up to 31 characters. The word filter reads it on the page
+before Mix (`mixNameRefusal`), and the service reads it again. Mix asks the service through the station's door
+(`profBook.mix`), as a craft is asked. What the Stores lack moves in from the bag and the pack first, and the fee is
+paid. The ask is kept until it is answered, and its potions are minted once, on the answer (`potionsMadeOf`,
+`src/systems/alchemyItems.js`). The page says the potions, the XP and the effects found.
+
+**The cards.** A mixed bottle's card (`src/ui/alchemyCard.js`) gives its name, then each effect with its magnitude and
+duration, a harmful one in red. A named bottle adds "Named by its maker", and its name is starred as any player's name
+is. A bottle with no name is "Potion of" its first effect, in the player's language (`src/systems/mixShown.js`). An
+ingredient's card shows its effects as boxes: the first from Alchemy 0, the second from 50, the third from 75, the
+fourth from 90, and "?" before. Offline it shows none.
+
+**Firsts and choices.** Each effect is one of Alchemy's first-time bonuses (`src/net/recipeLaw.js` `firstMakesOf`), and
+the service tells the page the effects a character found beside its crafts. The rank-50 and rank-100 choices describe
+the mix: the Brewer's second potion, the Distiller's and the Master Alchemist's strength, and Frugal.
+
+**The brew, retired.** The station no longer brews Daggerfall Unity's 20 recipes. The service answers a brew it decided
+before, so one whose answer was lost still mints its potions, and refuses a new one (`prof-brew-retired`). The potion
+maker is Daggerfall Unity's everywhere. Online, a mix there earns no Alchemy XP and says so
+(`src/scenes/potionMakerHost.js`). Potions already made, Potent ones too, keep working.
+
 ## Daggerfall Unity
 
 Daggerfall Unity brews fixed recipes: a recipe's ingredients make its one potion (`DaggerfallPotionMakerWindow`,
@@ -98,21 +126,23 @@ the 25% floor on success, the factor's cap of 140, and the game's costs.
 - `src/net/mixLaw.js` - what a mix makes, its strength, success, worth, XP and choices; a mixed potion's record, its
   check, name, picture and bundle
 - `src/net/mixTables.js` - the effects, the ingredients and the apparatus
-- `src/systems/alchemyItems.js` - `mixedPotionOf`, a made word's bottle
+- `src/systems/alchemyItems.js` - `mixedPotionOf`, a made word's bottle; `potionsMadeOf`, an answer's bottles, and its words
+- `src/systems/mixShown.js` - an effect's name, a mixed potion's name and lines, an ingredient's seen effects
+- `src/ui/professions/mixPage.js` - the Mix page; `src/ui/alchemyCard.js` - a bottle's and an ingredient's card
 - `src/systems/potions.js` - `bottleBundle` and `itemPotionBundle`, a bottle's bundle on the page
 - `server-account/src/mixing.js`, `migrations/0241_alchemy_mixes.sql` - the service's mix and the effects found
 - `game-server/src/seatMagic.js` - `mixedBundlesOf`, the judge's mixed bottles
 - `test/net/mixlaw.test.js` - the tables, the numbers at three mixers, the apparatus, the record's check and the drink
 - `test/net/mixstation.test.js` - the service's mix: the stats, the dice, the counter's goods, the refusals, the word
 - `test/server/gameserver_mixdrink.test.js` - the judge's mixed bottle, a forged one, and the page's readers
+- `test/ui/professions/mixpage.test.js` - the Mix page, its press, the minted bottles, the cards and the retired brew
 
 ## Open
 
 - No apparatus is an item yet, so a mix is a station's alone, with its Apprentice Mortar and Pestle.
 - The Stores keep 72 of the ingredients. Thirteen of Daggerfall Unity's creature parts and the 94 new ingredients
   have no key until their items and foes come.
-- The page has no Mix window yet, and the station still brews Daggerfall Unity's 20 recipes. The page mints no mix's
-  word yet, and a mixed bottle shows no name of its own on the hover card.
-- The effects' and ingredients' names are the law's English. The page says them in English until the Mix page's text
-  routes them.
-- The rank-50 and rank-100 choices still describe the station's brew.
+- The classic skin's info box names a mixed bottle but lists none of its effects.
+- A potion writ still asks for one of the 20 classic recipes, which the station no longer brews.
+- An Apothecaries' hall gives Alchemy no step. Its step gave a brew a Potent chance, and a mix has none.
+- The service still counts unbruised herbs, but no mix reads the count.

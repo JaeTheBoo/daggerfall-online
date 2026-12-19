@@ -817,7 +817,7 @@ record in the save. A home with no count yet tells the page none, and the page k
 Maker, the potion maker and the camp's cooking list ask the realm when acts go through a home. Each asks the craft's
 own refusal first, on what the page holds. They reach the asks through a leaf that the home's host sets
 (`src/systems/item/craftDoor.js`), so loading a window never loads the acts' graph. Offline each runs the craft's own
-function, as before. A mix that no recipe answers spends its units on the page, since a fall is free. A station's brew
+function, as before. A mix that no recipe answers spends its units on the page, since a fall is free. A station's mix
 is the account service's. The pack's batch salvage ends its choosing when its Salvage is pressed, before the realm
 answers. If the realm breaks none, the pack shows the realm's words.
 
@@ -1326,7 +1326,7 @@ the page, a host gives gold its proof with `gainTold(entity, c, { kind, key, pf 
 `proofTold(piece, kind, pf)` (`src/systems/proofTold.js`) as the piece goes into the lists, and the pack watch sends it.
 
 **Made goods** (`made`, `server/src/homeMade.js`). What the account service makes for the character is proved by
-the service's own signed words (`src/net/realm/madeGrant.js`). A crafted piece's product record is its word. A brew,
+the service's own signed words (`src/net/realm/madeGrant.js`). A crafted piece's product record is its word. A mix,
 a withdrawal from the Stores, a carried harvest, a temper and a reforge answer `mw`, a word the service signs over
 the work, its goods and the work's time. The page tells the goods, or the changed piece, under kind `made` with the
 words as `pf: { mg }` (`src/systems/madeWords.js`). The prover verifies each word with the service's key, holds it

@@ -357,9 +357,9 @@
   },
   {
     "name": "CRAFT-LIMIT-SAID-pages-alchemy-cap-dropped",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      capLine(profession, pay, xp + more)\n        || ",
-    "new": "      ",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "capLine(profession, pay, each + more) ||",
+    "new": "",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -500,14 +500,14 @@
     "why": "a temper's cap read before the batch: the loom's temper crosses beside the anvil"
   },
   {
-    "name": "L5-svc-brew-cap-stale",
-    "file": "server-account/src/alchemy.js",
-    "old": "  const { rank, specs } = await tracksOf(db, player.id, character, 'alchemy', nowS);\n  if (rank < potion.rank) return { error: 'prof-rank' };\n  const cap = craftCapSql('?1', '?2', 'alchemy');",
-    "new": "  const { ranks, rank, specs } = await tracksOf(db, player.id, character, 'alchemy', nowS);\n  if (rank < potion.rank) return { error: 'prof-rank' };\n  const cap = Object.entries(ranks).filter(([p, v]) => p !== 'provisioning' && ['smithing', 'building', 'outfitting', 'provisioning', 'enchanting'].includes(p) && v > 50).length >= 2 ? '26009' : '100000';",
+    "name": "L5-svc-mix-cap-stale",
+    "file": "server-account/src/mixing.js",
+    "old": "const cap = craftCapSql('?1', '?2', 'alchemy');",
+    "new": "const cap = String(Object.values((await tracksOf(db, player.id, character, 'alchemy', nowS)).ranks).filter((v) => v > 50).length >= 3 ? 777 : 1e9);",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
-    "why": "a brew's cap read before the batch: Healing crosses beside the anvil"
+    "why": "a mix's cap read before the batch: the mix crosses beside the anvil"
   },
   {
     "name": "L5-svc-dis-cap-stale",
@@ -742,9 +742,9 @@
   },
   {
     "name": "L5-pages-alchemy-xp-unscaled",
-    "file": "src/ui/professions/profPages.js",
-    "old": "const xp = paidXp(brewXp(potion, rank), { pct: pay.pct })",
-    "new": "const xp = brewXp(potion, rank)",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "const each = paidXp(mixXp({ effects: potion.effects.length, templates, rank }), { pct: pay.pct });",
+    "new": "const each = mixXp({ effects: potion.effects.length, templates, rank });",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -752,9 +752,9 @@
   },
   {
     "name": "L5-pages-alchemy-most-plain",
-    "file": "src/ui/professions/profPages.js",
-    "old": "capLine(profession, pay, xp + more)",
-    "new": "capLine(profession, pay, xp)",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "capLine(profession, pay, each + more)",
+    "new": "capLine(profession, pay, each)",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
