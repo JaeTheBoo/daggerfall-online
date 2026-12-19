@@ -15,6 +15,7 @@
 import { dice100 } from '../combat/formulas.js';
 import { liveStat } from './statMods.js'; // F9: MagicResist reads the LIVE willpower
 import { entityResistMod } from './entityMods.js'; // RF1: the port's resistance channel rides the saving throw
+import { weaknessOn, diseaseWard } from './spell/potionEffects.js'; // a potion's Weakness, and its Resist Common Disease
 import { magicResist } from '../combat/formulas.js'; // U10
 import { raceById, raceByKey } from './races.js'; // AUDIT 18: the racial saving-throw block
 import { getInt } from './settings/settings.js'; // ROAD-H H1c: Controls/Handedness, the screen weapon's FlipHorizontal (DaggerfallMissile.cs:546)
@@ -114,6 +115,11 @@ export function elementalResistanceChance(target, element) {
   return total;
 }
 
+/** The chance a harm is turned away whole before the saving throw, per cent: the element's Resist effects, and for a
+ *  disease a potion's Resist Common Disease beside them (spell/potionEffects.js diseaseWard), summed as DFU sums them. */
+export const wardChance = (target, element, effectFlags) =>
+  elementalResistanceChance(target, element) + ((effectFlags & EFFECT_FLAGS.Disease) !== 0 ? diseaseWard(target) : 0);
+
 /** LR2/RF1: the effect flags the resistance channel names (lootRarity RESIST_ELEMENTS). */
 const RESIST_NAMES = Object.freeze([
   [EFFECT_FLAGS.Fire, 'fire'],
@@ -192,13 +198,13 @@ export function savingChance(element, effectFlags, target, modifier = 0, pierce 
   // RF1: the port's resistance channel (a worn affix, or whatever
   // fold comes next), per element the spell carries, in the same slot
   // as the biography's mods.
-  saving += entityResistMod(
-    target,
-    RESIST_NAMES.filter(([flag]) => effectFlags & flag).map(([, name]) => name),
-  );
+  const resistNames = RESIST_NAMES.filter(([flag]) => effectFlags & flag).map(([, name]) => name);
+  saving += entityResistMod(target, resistNames);
   // A player is wholly immune only by its race or curse. A class's Immunity and worn resistance add to the save and
   // stay under its 95 cap, so a spell of that element still lands now and then. DFU makes either one immune at 100.
   if (saving >= 100 && (raceImmune || !target.isPlayer)) return { immune: true, chance: 100, scale: 1 };
+  // A potion's Weakness to Fire or to Poison takes its per cent off the save, after the immunity, which stands.
+  saving -= weaknessOn(target, resistNames);
   // MagicResist = floor(LIVE willpower / 10) - fortify-aware (audit F9).
   // U10: through the FormulaHelper home, not a fourth inline copy.
   saving += magicResist(liveStat(target, 'willpower'));
@@ -232,7 +238,7 @@ export function savingThrow(element, effectFlags, target, modifier = 0, rolls = 
   // chances additively (DoConstantEffects re-raises each live effect's
   // chance onto a cleared slate every frame, EEM:1679-1702), which the
   // sum below reproduces.
-  const resist = elementalResistanceChance(target, element);
+  const resist = wardChance(target, element, effectFlags); // and a potion's Resist Common Disease against a disease
   if (resist > 0 && Math.floor(rolls() * 100) < resist) return 0;
   // STATS-RESIST: the chance before the roll is its own function (savingChance), so the Stats page reads the same law
   const sc = savingChance(element, effectFlags, target, modifier, pierce); // BAL9: and a damage spell's pierce

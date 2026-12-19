@@ -111,6 +111,7 @@ export function liveStatTotal(entity, statName, skipKind = null) {
   let mod = 0;
   let survival = 0; // the needs' entry, capped below against everything else
   let curse = 0; // a racial override's PENALTY (the vampire's day), capped below so it never zeroes a stat
+  let sap = 0; // a potion's temporary Drain (spell/potionEffects.js), held below as the curse is
   let strongestSpellFortify = 0; // of the Fortify spells on this stat, the largest alone counts (isSpellFortify)
   const list = entity.activeEffects;
   if (list) {
@@ -142,6 +143,10 @@ export function liveStatTotal(entity, statName, skipKind = null) {
         continue;
       }
       if (a.stat !== statName) continue;
+      if (a.kind === 'tempDrainAttribute') {
+        if (!a.ended) sap += Math.max(0, Number(a.magnitude) || 0);
+        continue;
+      }
       if (countsStrongestOnly(a)) strongestSpellFortify = Math.max(strongestSpellFortify, a.magnitude);
       else if (a.kind === 'fortifyAttribute') mod += a.magnitude;
       else if (a.kind === 'drainAttribute' || a.kind === 'transferAttribute') mod -= a.magnitude;
@@ -155,6 +160,8 @@ export function liveStatTotal(entity, statName, skipKind = null) {
   // kill at dawn, so the curse's penalty stops at a live 1, as DFU's DrainEffect stops at 1.
   if (curse < 0) curse = -Math.min(-curse, Math.max(0, Math.max(base + mod, 0) - 1));
   mod += curse;
+  // A potion's temporary Drain stops at a live 1 too: it lowers a stat for its duration, and never kills.
+  mod -= Math.min(sap, Math.max(0, Math.max(base + mod, 0) - 1));
   // The minute law caps the needs' entry five above the stat (survival/needs.js applySurvivalMods), but the zero-stat
   // kill below reads every 0.2 real seconds, and a Drain between two minutes could make a live 0. So the entry's drain
   // is held here too, against the stat without it and never past the permanent stat's five.

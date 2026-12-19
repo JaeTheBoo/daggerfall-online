@@ -46894,6 +46894,11 @@
   "tr": "785ad2d4dd19",
   "by": "claude-in-session"
  },
+ "status.blind": {
+  "en": "ddf1999e743c",
+  "tr": "cc1f5c1d375d",
+  "by": "claude-in-session"
+ },
  "status.fortify.outranked": {
   "en": "f9b5c9823bf8",
   "tr": "567de2e51d8a",
@@ -46934,6 +46939,11 @@
   "tr": "bb382575667e",
   "by": "claude-in-session"
  },
+ "status.resistDisease": {
+  "en": "1dd887116e38",
+  "tr": "533aaa410f6f",
+  "by": "claude-in-session"
+ },
  "status.shield.capped": {
   "en": "93adf69a193b",
   "tr": "c00c70441f07",
@@ -46947,6 +46957,36 @@
  "status.shield.whole": {
   "en": "140723a86e6d",
   "tr": "43bae9499d94",
+  "by": "claude-in-session"
+ },
+ "status.tempDrainAttribute": {
+  "en": "0a9d876d3d08",
+  "tr": "fbc927d21b5c",
+  "by": "claude-in-session"
+ },
+ "status.tempDrainPool.fatigue": {
+  "en": "491c2e2efa92",
+  "tr": "bad9809a8761",
+  "by": "claude-in-session"
+ },
+ "status.tempDrainPool.health": {
+  "en": "df6a41df723a",
+  "tr": "adfd77225648",
+  "by": "claude-in-session"
+ },
+ "status.tempDrainPool.magicka": {
+  "en": "c15277b32c30",
+  "tr": "48fcca66a030",
+  "by": "claude-in-session"
+ },
+ "status.weakness.fire": {
+  "en": "1f0fd594fd1d",
+  "tr": "2187ca1aa312",
+  "by": "claude-in-session"
+ },
+ "status.weakness.poison": {
+  "en": "c1a124cf42dd",
+  "tr": "0359664ffb4d",
   "by": "claude-in-session"
  },
  "stolen.card": {

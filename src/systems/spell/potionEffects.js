@@ -1,11 +1,11 @@
 // @ts-check
-// Daggerfall Online's own potion effects, which Daggerfall Unity's engine has no class for: Morrowind's Fortify of a
-// vital, of the maximum magicka and of the attack. Each arrives under a string key, as Heal-SpellPoints does
-// (systems/potions.js), and one of each is in force at a time: a stronger or equal potion replaces it and runs its full
-// duration, and a weaker one is refused. Online, a potion's Fortify of an attribute takes the same rule. effects.js
-// hands each effect here; statMods.js, chargen.js and combat/formulas.js read what is in force. A leaf but for those
-// two imports, so the effect engine and the formulas can both import it.
-import { maxFatigue, liveFortifyPct, STAT_KEYS_ORDER } from '../statMods.js';
+// Daggerfall Online's own potion effects, which Daggerfall Unity's engine has no class for, after Morrowind's. Each
+// arrives under a string key, as Heal-SpellPoints does (systems/potions.js). A Fortify of a vital, of the maximum
+// magicka or of the attack is one of each in force: a stronger or equal potion replaces it, a weaker one is refused.
+// Online, a potion's Fortify of an attribute takes the same rule. The rest stack as Morrowind's do. effects.js hands
+// each effect here; statMods.js, chargen.js, spellcast.js and combat/formulas.js read what is in force. A leaf but for
+// its two imports, so the effect engine and the formulas can both import it.
+import { maxFatigue, liveFortifyPct, STAT_KEYS_ORDER, FATIGUE_MULTIPLIER } from '../statMods.js';
 import { t } from '../textManager.js';
 
 /** The string keys of the effects this module lands, named as Daggerfall Unity names its own keys. */
@@ -28,8 +28,49 @@ const LANDS = Object.freeze({
   [POTION_EFFECT_KEYS.fortifyAttack]: Object.freeze({ kind: 'fortifyAttack', pool: null }),
 });
 
-/** The entry kinds this module's effects land as. */
-export const POTION_EFFECT_KINDS = Object.freeze(['fortifyPool', 'fortifyMaxMagicka', 'fortifyAttack']);
+/** The entry kinds of the potion effects that only help: the player may end each as any buff (mysticism.js). */
+export const POTION_EFFECT_KINDS = Object.freeze(['fortifyPool', 'fortifyMaxMagicka', 'fortifyAttack', 'resistDisease']);
+
+/** An attribute as a key names it: strength, Strength. */
+const keyWord = (/** @type {string} */ stat) => stat.charAt(0).toUpperCase() + stat.slice(1);
+
+/**
+ * The keys of the potion effects that stack, each its own entry as Morrowind's are. A temporary Drain is Morrowind's
+ * Drain, which lasts its duration only; DFU's Drain (7, 0..7) lasts until it is healed.
+ */
+export const LASTING_EFFECT_KEYS = Object.freeze({
+  resistDisease: 'Resist-CommonDisease',
+  weaknessFire: 'Weakness-Fire',
+  weaknessPoison: 'Weakness-Poison',
+  blind: 'Blind',
+  drainHealth: 'TemporaryDrain-Health',
+  drainFatigue: 'TemporaryDrain-Fatigue',
+  drainMagicka: 'TemporaryDrain-SpellPoints',
+  ...Object.fromEntries(STAT_KEYS_ORDER.map((stat) => [`drain${keyWord(stat)}`, `TemporaryDrain-${keyWord(stat)}`])),
+});
+
+/** @typedef {{ kind: string, stat?: string, element?: 'fire'|'poison', pool?: 'health'|'fatigue'|'magicka' }} LastSpec */
+
+/** What each stacking key lands as. @type {Record<string, LastSpec>} */
+const LASTS = Object.freeze({
+  [LASTING_EFFECT_KEYS.resistDisease]: { kind: 'resistDisease' },
+  [LASTING_EFFECT_KEYS.weaknessFire]: { kind: 'elementWeakness', element: 'fire' },
+  [LASTING_EFFECT_KEYS.weaknessPoison]: { kind: 'elementWeakness', element: 'poison' },
+  [LASTING_EFFECT_KEYS.blind]: { kind: 'blind' },
+  [LASTING_EFFECT_KEYS.drainHealth]: { kind: 'tempDrainPool', pool: 'health' },
+  [LASTING_EFFECT_KEYS.drainFatigue]: { kind: 'tempDrainPool', pool: 'fatigue' },
+  [LASTING_EFFECT_KEYS.drainMagicka]: { kind: 'tempDrainPool', pool: 'magicka' },
+  ...Object.fromEntries(
+    STAT_KEYS_ORDER.map((stat) => [`TemporaryDrain-${keyWord(stat)}`, { kind: 'tempDrainAttribute', stat }]),
+  ),
+});
+
+/**
+ * What a stacking effect lands as, or null for an effect that is not one.
+ * @param {any} e an effect of a bundle
+ * @returns {LastSpec|null}
+ */
+export const lastingPotionSpec = (e) => (typeof e?.key === 'string' && Object.hasOwn(LASTS, e.key) ? LASTS[e.key] : null);
 
 /**
  * What a keyed effect lands as, or null for an effect this module does not own.
@@ -116,6 +157,53 @@ export function landOnePotion(spec, target, { magnitude, rounds, sinks = {}, pus
   return inc ? 'replaced' : 'landed';
 }
 
+/** The least a temporary Drain leaves of each vital: a potion never kills its drinker. */
+const DRAIN_FLOOR = Object.freeze({ health: 1, fatigue: 0, magicka: 0 });
+/** The host's sink that lowers each vital; health has none that is not a blow, so it is written. */
+const DRAIN_SINKS = Object.freeze({ health: null, fatigue: 'drainFatigue', magicka: 'drainMagicka' });
+
+/** Takes a temporary Drain's points off a vital, fatigue in its 64ths, down to its floor. Answers what it took. */
+function takePool(/** @type {any} */ target, /** @type {keyof typeof POOLS} */ pool, /** @type {number} */ n, /** @type {any} */ sinks) {
+  const p = POOLS[pool];
+  const cur = Number(target?.[p.field]);
+  if (!Number.isFinite(cur)) return 0;
+  const want = pool === 'fatigue' ? n * FATIGUE_MULTIPLIER : n;
+  const taken = Math.max(0, Math.min(want, cur - DRAIN_FLOOR[pool]));
+  if (!(taken > 0)) return 0;
+  const name = DRAIN_SINKS[pool];
+  const sink = name ? sinks?.[name] : null;
+  if (typeof sink === 'function') sink(taken);
+  else target[p.field] = cur - taken;
+  return taken;
+}
+
+/**
+ * Lands one stacking effect as its own entry with its full duration. A temporary Drain of a vital takes its points at
+ * once and keeps what it took (`taken`) for its end to give back. `push` is effects.js pushActive.
+ * @param {LastSpec} spec what the effect lands as (lastingPotionSpec) @param {any} target the drinker
+ * @param {{ magnitude: number, rounds: number, sinks?: any, push: (entry: any) => void }} how
+ * @returns {boolean} whether it landed: not when it lasts no round or has no magnitude
+ */
+export function landLasting(spec, target, { magnitude, rounds, sinks = {}, push }) {
+  if (!(rounds > 0) || !(magnitude > 0)) return false;
+  /** @type {any} */
+  const entry = { kind: spec.kind, magnitude, roundsRemaining: rounds };
+  if (spec.stat) entry.stat = spec.stat;
+  if (spec.element) entry.element = spec.element;
+  if (spec.pool) Object.assign(entry, { pool: spec.pool, taken: 0 });
+  push(entry);
+  if (spec.pool) entry.taken = takePool(target, spec.pool, magnitude, sinks);
+  return true;
+}
+
+/** Gives a temporary Drain's points back to a vital, never past its maximum; the dead regain nothing. */
+function giveBack(/** @type {any} */ entity, /** @type {keyof typeof POOLS} */ pool, /** @type {number} */ taken) {
+  const p = POOLS[pool];
+  const cur = Number(entity?.[p.field]);
+  if (!Number.isFinite(cur) || !(taken > 0) || (pool === 'health' && cur <= 0)) return;
+  entity[p.field] = Math.max(cur, Math.min(p.max(entity), cur + taken));
+}
+
 /** Takes a vital back by `given`, never below 1 (a body already at nothing stays there), never above its maximum. */
 function fallBack(/** @type {any} */ entity, /** @type {keyof typeof POOLS} */ pool, /** @type {number} */ given) {
   const p = POOLS[pool];
@@ -127,7 +215,8 @@ function fallBack(/** @type {any} */ entity, /** @type {keyof typeof POOLS} */ p
 
 /**
  * Settles what leaves with each entry in `gone`, once the entity's list no longer holds them: a Fortify of a vital
- * takes back what it gave, and Fortify Maximum Magicka takes the magicka past the maximum it leaves. The engine calls
+ * takes back what it gave, Fortify Maximum Magicka takes the magicka past the maximum it leaves, and a temporary Drain
+ * of a vital gives back what it took. The engine calls
  * it for the entries a round expired and for a bundle dispelled or ended; any other kind is passed over.
  * @param {any} entity @param {any[]} gone
  */
@@ -135,6 +224,7 @@ export function settlePotionEnds(entity, gone) {
   for (const a of gone ?? []) {
     if (a?.kind === 'fortifyPool' && Object.hasOwn(POOLS, a.pool)) fallBack(entity, a.pool, a.given);
     else if (a?.kind === 'fortifyMaxMagicka') fallBack(entity, 'magicka', 0);
+    else if (a?.kind === 'tempDrainPool' && Object.hasOwn(POOLS, a.pool)) giveBack(entity, a.pool, a.taken);
   }
 }
 
@@ -154,6 +244,42 @@ export function fortifiedBlow(attacker, damage) {
   const pct = fortifyAttackPct(attacker);
   return damage > 0 && pct > 0 ? Math.max(1, Math.round((damage * (100 + pct)) / 100)) : damage;
 }
+
+/** The sum of the live entries of `kind` that `match` lets through, or 0. */
+function liveSum(/** @type {any} */ entity, /** @type {string} */ kind, match = (/** @type {any} */ _a) => true) {
+  let sum = 0;
+  for (const a of entity?.activeEffects ?? [])
+    if (a?.kind === kind && !a.ended && match(a)) sum += Math.max(0, Number(a.magnitude) || 0);
+  return sum;
+}
+
+/** The most Blind takes off a chance to hit, as the design's ceiling holds it. */
+export const BLIND_TO_HIT_MAX = 50;
+
+/**
+ * What Blind takes off `entity`'s chance to hit, in points of the per cent: every live Blind summed, at most 50.
+ * calculateSuccessfulHit reads it beside the attacker's own to-hit modifier, so it holds for weapons, fists and arrows.
+ * @param {any} entity
+ * @returns {number}
+ */
+export const blindToHit = (entity) => Math.min(BLIND_TO_HIT_MAX, liveSum(entity, 'blind'));
+
+/**
+ * What a potion's Weakness takes off the saving throw against the elements named (spellcast.js RESIST_NAMES: 'fire',
+ * 'poison'), every live one summed. savingChance takes it after an immunity, so a race's immunity stands.
+ * @param {any} entity @param {string[]} names
+ * @returns {number}
+ */
+export const weaknessOn = (entity, names) =>
+  names.length ? liveSum(entity, 'elementWeakness', (a) => names.includes(a.element)) : 0;
+
+/**
+ * Resist Common Disease's chance to turn a disease away whole, every live one summed: a ward savingThrow rolls with
+ * Resist Poison's before the throw, as DFU sums its resistance chances. 100 or more and no disease is caught.
+ * @param {any} entity
+ * @returns {number}
+ */
+export const diseaseWard = (entity) => liveSum(entity, 'resistDisease');
 
 /** The most an effect can roll at `level` (spellcast.js rollMagnitude at the top of both ranges). */
 const topMagnitude = (/** @type {any} */ e, /** @type {number} */ level) =>

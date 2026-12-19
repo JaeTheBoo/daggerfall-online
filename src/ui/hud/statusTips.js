@@ -10,7 +10,8 @@
 
 import { DISEASE_NAMES, DISEASE_DATA } from '../../systems/diseases.js';
 import { BOON } from '../../systems/survival/needs.js';
-import { countsStrongestOnly } from '../../systems/statMods.js';
+import { countsStrongestOnly, FATIGUE_MULTIPLIER } from '../../systems/statMods.js';
+import { BLIND_TO_HIT_MAX } from '../../systems/spell/potionEffects.js';
 import { t } from '../../systems/textManager.js'; // L10N4: HEARTY-MEAL's line in the player's language
 import { LEVEL_WORDS } from '../../systems/survival/status.js';
 import { STIFF_PENALTY } from '../../systems/survival/rest.js';
@@ -56,6 +57,17 @@ const outrankedFortify = (entry, entity) =>
         other.magnitude > entry.magnitude,
     )) ||
   null;
+/** What a potion's Weakness lowers, by its element. */
+const WEAKNESS_TIPS = Object.freeze({
+  fire: (n) => t('status.weakness.fire', 'Lowers your resistance to fire by {n}%.', { n }),
+  poison: (n) => t('status.weakness.poison', 'Lowers your resistance to poison by {n}%.', { n }),
+});
+/** What a potion's temporary Drain of a vital holds back until it ends. */
+const DRAIN_TIPS = Object.freeze({
+  health: (n) => t('status.tempDrainPool.health', 'Holds back {n} health. It returns when this ends.', { n }),
+  fatigue: (n) => t('status.tempDrainPool.fatigue', 'Holds back {n} fatigue. It returns when this ends.', { n }),
+  magicka: (n) => t('status.tempDrainPool.magicka', 'Holds back {n} magicka. It returns when this ends.', { n }),
+});
 /** What a potion's Fortify of a vital raises, by its pool. */
 const POOL_TIPS = Object.freeze({
   health: (n) => t('status.fortifyPool.health', 'Raises your maximum health by {n}%.', { n }),
@@ -109,6 +121,24 @@ export const ENTRY_WORDS = Object.freeze({
     }),
   fortifyAttack: (a) =>
     t('status.fortifyAttack', 'Your blows deal {n}% more damage.', { n: Math.round(Number(a.magnitude) || 0) }),
+  resistDisease: (a) =>
+    t('status.resistDisease', 'Lowers your chance to catch a disease by {n}%.', {
+      n: Math.round(Number(a.magnitude) || 0),
+    }),
+  elementWeakness: (a) => WEAKNESS_TIPS[a.element]?.(Math.round(Number(a.magnitude) || 0)) ?? null,
+  blind: (a) =>
+    t('status.blind', 'Lowers your chance to hit by {n}%.', {
+      n: Math.min(BLIND_TO_HIT_MAX, Math.round(Number(a.magnitude) || 0)),
+    }),
+  tempDrainAttribute: (a) =>
+    t('status.tempDrainAttribute', 'Lowers {stat} by {n} until it ends.', {
+      stat: statWord(a.stat),
+      n: Math.round(Number(a.magnitude) || 0),
+    }),
+  tempDrainPool: (a) => {
+    const taken = Math.max(0, Number(a.taken) || 0);
+    return DRAIN_TIPS[a.pool]?.(Math.round(a.pool === 'fatigue' ? taken / FATIGUE_MULTIPLIER : taken)) ?? null;
+  },
   drainAttribute: (a) =>
     Number.isFinite(a.magnitude) ? `Lowers ${statWord(a.stat)} by ${a.magnitude}.` : `Lowers ${statWord(a.stat)}.`,
   transferAttribute: (a) => `Takes ${statWord(a.stat)} from you.`,

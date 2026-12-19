@@ -40,7 +40,7 @@ import { raceById, raceByKey } from './races.js';   // L2-slice (magic-10): the 
 import { STAT_KEYS_ORDER, FATIGUE_MULTIPLIER, maxFatigue, increaseDrainMagnitude, liveStat } from './statMods.js';
 import { dice100 } from '../combat/formulas.js';
 import { tryAbsorption, absorbRefund } from './absorption.js';
-import { onePotionSpec, landOnePotion, settlePotionEnds } from './spell/potionEffects.js';   // the potion effects DFU has no class for, one of each in force
+import { onePotionSpec, landOnePotion, lastingPotionSpec, landLasting, settlePotionEnds } from './spell/potionEffects.js';   // the potion effects DFU has no class for
 import { identifyRefund } from './spell/identifyRefund.js';   // the refund priced as the cast was (a discount included)
 import { enemyGroupOf, NEARBY } from './nearbyObjects.js';   // X8: Pacify matches on DFU's EnemyGroups, the same table X4 ported
 // AUDIT 24 (wave 31): the concealment BREAK lives in its own leaf so that
@@ -1189,6 +1189,14 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       else if (landed) out.fortified = (out.fortified ?? 0) + 1;
       continue;
     }
+    // A potion's effects that stack, each its own entry: Resist Common Disease, Weakness, Blind, a temporary Drain
+    const lastSpec = lastingPotionSpec(e);
+    if (lastSpec) {
+      const push = (entry) => pushActive(target, entry, sinks, rolls);
+      if (landLasting(lastSpec, target, { magnitude: magnitude(e), rounds: rollDuration(e, casterLevel), sinks, push }))
+        out.lasting = (out.lasting ?? 0) + 1;
+      continue;
+    }
     if (isFortifyAttribute(e)) {
       // Fortify{Attribute} (type 9, subType = stat index): a temporary
       // additive stat mod. IsLikeKind = same stat AND CompareSettings
@@ -2079,7 +2087,7 @@ export function tickActiveEffects(entity, sinks, rolls = Math.random) {
     a.roundsRemaining--;
     return true;
   });
-  settlePotionEnds(entity, gone);   // a Fortify of a vital takes back what it gave, once the list is without it
+  settlePotionEnds(entity, gone);   // a potion's hold on a vital settles, once the list is without it
   // D9: the held bundles' instant re-fires, after the list has
   // settled. bypassSavingThrows and the item pin ride the ctx so the
   // pass takes the same gates the original apply took (a HeldMagicItem

@@ -27,8 +27,8 @@ bends least, since trade and talk already hold it.
 ## The total and what it counts as
 
 `liveStatTotal` is the total: the permanent value, every bonus and every drain, never under 0. `liveStat` is what that
-total counts as, and every formula reads it. A curse's drain and a survival tier's drain act on the total, so a curse
-still stops at a total of 1. The character sheet, the stats card, the level-up screen and the profile card print the
+total counts as, and every formula reads it. A curse's drain, a potion's temporary Drain and a survival tier's drain
+act on the total, so a curse or a potion still stops at a total of 1 (`Potion-Effects.md`). The character sheet, the stats card, the level-up screen and the profile card print the
 total, and past 100 add what it counts as: "150 (counts as 120)". The enhanced sheet says once that each point past
 100 counts a little less. The profile card carries a total up to 999 (`CARD_STAT_MAX`, `src/net/wire.js`).
 

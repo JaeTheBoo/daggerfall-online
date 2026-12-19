@@ -351,7 +351,7 @@ to reach a potion.
 | Resist Poison | 2 |  | 8,2 | built | magnitude, duration | 75% | 12 |
 | Resist Shock | 2 |  | 8,3 | built | magnitude, duration | 75% | 6 |
 | Resist Magicka | 2 |  | 8,4 | built | magnitude, duration | 75% | 7 |
-| Resist Common Disease | 2 |  | new | new | magnitude, duration | 100% | 13 |
+| Resist Common Disease | 2 |  | Resist-CommonDisease | page | magnitude, duration | 100% | 13 |
 | Free Action | 0.2 |  | 26,255 | built | duration only |  | 7 (Morrowind's Resist Paralysis) |
 | Water Breathing | 3 |  | 30,255 | built | duration only |  | 11 |
 | Water Walking | 3 |  | 31,255 | built | duration only |  | 8 |
@@ -374,25 +374,25 @@ to reach a potion.
 | Detect Enchantment | 1 |  | 39,0 | built | duration only |  | 6 (DFU's Detect Magic) |
 | Detect Key | 1 |  | 39,2 | built | duration only |  | 7 (DFU's Detect Treasure) |
 | Recall | 350 |  | new | new | at once, no magnitude |  | 2 (DFU's Teleport anchor) |
-| Drain Strength (harmful) | 1 |  | new | new | magnitude, duration |  | 12 (temporary, unlike 7,0) |
-| Drain Intelligence (harmful) | 1 |  | new | new | magnitude, duration |  | 13 (temporary, unlike 7,1) |
-| Drain Willpower (harmful) | 1 |  | new | new | magnitude, duration |  | 16 (temporary, unlike 7,2) |
-| Drain Agility (harmful) | 1 |  | new | new | magnitude, duration |  | 15 (temporary, unlike 7,3) |
-| Drain Speed (harmful) | 1 |  | new | new | magnitude, duration |  | 18 (temporary, unlike 7,4) |
-| Drain Endurance (harmful) | 1 |  | new | new | magnitude, duration |  | 15 (temporary, unlike 7,5) |
-| Drain Personality (harmful) | 1 |  | new | new | magnitude, duration |  | 12 (temporary, unlike 7,6) |
-| Drain Luck (harmful) | 1 |  | new | new | magnitude, duration |  | 12 (temporary, unlike 7,7) |
-| Drain Health (harmful) | 4 |  | new | new | magnitude, duration |  | 18 (temporary) |
-| Drain Fatigue (harmful) | 2 |  | new | new | magnitude, duration |  | 17 (temporary) |
-| Drain Magicka (harmful) | 4 |  | new | new | magnitude, duration |  | 16 (temporary) |
+| Drain Strength (harmful) | 1 |  | TemporaryDrain-Strength | page | magnitude, duration |  | 12 (temporary, unlike 7,0) |
+| Drain Intelligence (harmful) | 1 |  | TemporaryDrain-Intelligence | page | magnitude, duration |  | 13 (temporary, unlike 7,1) |
+| Drain Willpower (harmful) | 1 |  | TemporaryDrain-Willpower | page | magnitude, duration |  | 16 (temporary, unlike 7,2) |
+| Drain Agility (harmful) | 1 |  | TemporaryDrain-Agility | page | magnitude, duration |  | 15 (temporary, unlike 7,3) |
+| Drain Speed (harmful) | 1 |  | TemporaryDrain-Speed | page | magnitude, duration |  | 18 (temporary, unlike 7,4) |
+| Drain Endurance (harmful) | 1 |  | TemporaryDrain-Endurance | page | magnitude, duration |  | 15 (temporary, unlike 7,5) |
+| Drain Personality (harmful) | 1 |  | TemporaryDrain-Personality | page | magnitude, duration |  | 12 (temporary, unlike 7,6) |
+| Drain Luck (harmful) | 1 |  | TemporaryDrain-Luck | page | magnitude, duration |  | 12 (temporary, unlike 7,7) |
+| Drain Health (harmful) | 4 |  | TemporaryDrain-Health | page | magnitude, duration |  | 18 (temporary) |
+| Drain Fatigue (harmful) | 2 |  | TemporaryDrain-Fatigue | page | magnitude, duration |  | 17 (temporary) |
+| Drain Magicka (harmful) | 4 |  | TemporaryDrain-SpellPoints | page | magnitude, duration |  | 16 (temporary) |
 | Damage Health (harmful) | 8 |  | 4,0 | built | at once |  | 8 |
 | Damage Intelligence (harmful) | 8 |  | 7,1 | built | at once |  | 1 (Wickwheat's own, never in a potion; DFU's Drain lasts until healed, as Morrowind's Damage does) |
 | Poison (harmful) | 9 |  | 1,0 | built | magnitude, duration |  | 14 (Continuous Damage Health) |
 | Paralyze (harmful) | 40 |  | 0,255 | built | duration only |  | 19 |
 | Burden (harmful) | 1 |  | new | new | magnitude, duration |  | 18 |
-| Blind (harmful) | 1 |  | new | new | magnitude, duration | -50 to hit | 4 |
-| Weakness to Fire (harmful) | 2 |  | new | new | magnitude, duration |  | 5 |
-| Weakness to Poison (harmful) | 2 |  | new | new | magnitude, duration |  | 4 |
+| Blind (harmful) | 1 |  | Blind | page | magnitude, duration | -50 to hit | 4 |
+| Weakness to Fire (harmful) | 2 |  | Weakness-Fire | page | magnitude, duration |  | 5 |
+| Weakness to Poison (harmful) | 2 |  | Weakness-Poison | page | magnitude, duration |  | 4 |
 | Frost Damage (harmful) | 5 |  | 4,0 | built | at once |  | 3 (Damage Health as frost) |
 | Vampirism | 5 |  | DFU vampire infection | built | at once, no magnitude |  | 1 (one ingredient only, never in a potion) |
 
@@ -408,14 +408,16 @@ combat and movement online.
   mod's core, the game server's blows and PvP all get it. **Blind*:** - magnitude to the chance to hit.
 - **Fire, Frost and Lightning Shield*:** the game's Shield pool of magnitude points against blows, and resistance to
   their element by magnitude percent. Both halves run today; the new work joins them.
-- **Weakness to Fire and to Poison*:** resistance to the element falls by magnitude percent.
-- **Resist Common Disease:** the chance to catch a disease falls by magnitude percent.
+- **Weakness to Fire and to Poison*:** the saving throw against the element falls by magnitude, as worn resistance
+  raises it; a race's immunity stands. This is how the game resists an element.
+- **Resist Common Disease:** a ward of magnitude percent turns a disease away whole, summed with Resist Poison's.
 - **Feather* and Burden*:** carried weight falls or rises by magnitude kilograms, which moves speed.
 - **Swift Swim*:** swimming speed + magnitude percent. **Night Eye:** the dark brightens; the page alone.
 - **Recall*:** carries you to your Teleport anchor. Without an anchor it does nothing and says so. Online it is refused
   in a fight, as Teleport is.
 - **Temporary Drain*:** Morrowind's Drain lowers an attribute, Health, Fatigue or Magicka for the duration only. DFU's
-  Drain lasts until healed, which is Morrowind's Damage, so Wickwheat's Damage Intelligence uses DFU's Drain.
+  Drain lasts until healed, which is Morrowind's Damage, so Wickwheat's Damage Intelligence uses DFU's Drain. An
+  attribute stops at a live 1 and health at 1: a drunk potion never kills, though Morrowind's Drain Health can.
 
 **Mapped to the game's own:** Resist Paralysis is Free Action. Cure Blight folds into Cure Disease (no Blight here).
 Detect Animal, Enchantment and Key are DFU's Detect Enemy, Magic and Treasure. Poison is Continuous Damage Health.
