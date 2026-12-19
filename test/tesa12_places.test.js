@@ -12,11 +12,12 @@ import { installLoreWorld } from './loreWorld.mjs';
 
 import {
   makeTamrielPlaces, provinceLand, snapToProvince, provinceCells, madePoint, madeName, PLACES_PER_PROVINCE, PLACE_PROVINCES,
-  PLACE_COUNTS, TOWN_SLOT, VILLAGE_SLOT, PLACE_TRIES, SNAP_REACH, SNAP_INSET, BAY_MARGIN,
+  PLACE_COUNTS, TOWN_SLOT, VILLAGE_SLOT, PLACE_TRIES, SNAP_REACH, SNAP_INSET, BAY_MARGIN, citiesBySlot, emptySlotPoints,
+  nearLake, LAKE_CLEAR, MADE_REACH,
 } from '../src/world/tamrielPlaces.js';
 import { arenaPlaces, arenaPixels, arenaPlacesVersion, setArenaStanding } from '../src/world/arenaPlaces.js';
 import { arenaPlaceId, arenaLocationIndex } from '../src/world/arenaLocations.js';
-import { CITIES } from '../src/world/tamriel/tamrielGeography.js';
+import { CITIES, EMPTY_CITY_SLOTS } from '../src/world/tamriel/tamrielGeography.js';
 import { setTamrielTrace, PROVINCE_OF_ID } from '../src/world/tamriel/tamrielLand.js';
 import { setTamrielFit, bayPictureRect, pictureToBay, inBay } from '../src/world/tamriel/tamrielFrame.js';
 import { countryName } from '../src/world/tamrielCountry.js';
@@ -51,7 +52,8 @@ test('TESA12 the cities: TAMRIEL1\'s own, a province\'s from slot 0 in TAMRIEL1\
   const { places, lost } = makeTamrielPlaces(rectTrace([[3, 110, COAST, 210, 112]]));
   const cities = places.filter((p) => p.id < TOWN_SLOT);
   const lore = CITIES.filter((c) => c.province === 'Skyrim');
-  assert.deepEqual(cities.map((p) => [p.name, p.id, p.provinceIndex]), lore.map((c, i) => [c.name, i, 2]), 'every one of Skyrim\'s, in order, Skyrim the lane\'s third');
+  const slotOf = (index) => (index < 9 ? index : index + 1);   // Skyrim's slot 9 stands empty (EMPTY_CITY_SLOTS)
+  assert.deepEqual(cities.map((p) => [p.name, p.id, p.provinceIndex]), lore.map((c, i) => [c.name, slotOf(i), 2]), 'every one of Skyrim\'s, in order, Skyrim the lane\'s third');
   for (const p of cities) {
     const c = lore.find((q) => q.name === p.name);
     if (c.at[1] >= COAST) { assert.deepEqual([p.px, p.py, p.snapped], [c.at[0], c.at[1], 0], `${p.name} on its point`); continue; }
@@ -59,7 +61,7 @@ test('TESA12 the cities: TAMRIEL1\'s own, a province\'s from slot 0 in TAMRIEL1\
     assert.ok(Math.abs(p.snapped - Math.hypot(p.px - c.at[0], p.py - c.at[1])) < 1e-9);
   }
   assert.deepEqual(cities.filter((p) => p.port).map((p) => p.name), lore.filter((c) => c.port).map((c) => c.name));
-  assert.deepEqual(cities.filter((p) => p.port).map((p) => p.name), ['Solitude', 'Windhelm', 'Winterhold', 'Dawnstar', 'Raven Rock'], 'the lore\'s ports of the Sea of Ghosts');
+  assert.deepEqual(cities.filter((p) => p.port).map((p) => p.name), ['Solitude', 'Windhelm', 'Winterhold', 'Dawnstar'], 'the lore\'s ports of the Sea of Ghosts');
   assert.deepEqual(lost.map((p) => p.province).filter((k) => k === 'Skyrim'), []);
   // the reach: Skyrim's land from row 93 - the north coast's cities lost, the inland stand
   const far = makeTamrielPlaces(rectTrace([[3, 110, 93, 210, 112]]));
@@ -127,6 +129,36 @@ test('TESA12 the made places: PLACE_COUNTS a province - towns from TOWN_SLOT, vi
   assert.deepEqual(makeTamrielPlaces(rectTrace([SKYRIM_LAND])).places.filter((p) => p.province === 'Morrowind'), []);
   assert.deepEqual(makeTamrielPlaces(trace), model);
   assert.deepEqual(makeTamrielPlaces(null), { provinces: [], places: [], lost: [] });
+});
+
+/** A province's made places drawn again in slot order, round its cities and the `extra` points taken, as
+ *  makeTamrielPlaces draws them: each answer the made place's [x, y]. */
+function redrawMadePlaces(places, own, provinceIndex, extra) {
+  const cells = provinceCells(own, bayPictureRect()).filter(([x, y]) => !nearLake(x + 0.5, y + 0.5, LAKE_CLEAR + MADE_REACH));
+  const taken = places.filter((place) => place.id < TOWN_SLOT).map(({ px, py }) => ({ px, py }));
+  return places.filter((place) => place.id >= TOWN_SLOT).map((place) => {
+    const at = madePoint(cells, [...taken, ...extra], provinceIndex, place.id);
+    taken.push({ px: at.x, py: at.y });
+    return [at.x, at.y];
+  });
+}
+
+test('the empty city slots: Skyrim\'s slot 9 stands empty - the cities after it keep their ids, no place stands in it, and its point stays taken, so the made places keep their ground (mutant: the slot filled, the point untaken)', () => {
+  assert.deepEqual(EMPTY_CITY_SLOTS, [{ province: 'Skyrim', slot: 9, at: [197.21, 72.17] }]);
+  assert.deepEqual(citiesBySlot('Skyrim').map(({ id }) => id), [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15]);
+  const highRock = CITIES.filter((city) => city.province === 'HighRock');
+  assert.deepEqual(citiesBySlot('HighRock').map(({ city, id }) => [city.name, id]), highRock.map((city, i) => [city.name, i]), 'no empty slot: the order alone');
+  setTamrielFit(FIT);
+  const trace = rectTrace([SKYRIM_LAND]);
+  const own = provinceLand(trace, 'Skyrim');
+  assert.deepEqual(emptySlotPoints('Skyrim', own), [{ px: 197.21, py: 72.17 }]);
+  assert.deepEqual(emptySlotPoints('HighRock', provinceLand(trace, 'HighRock')), []);
+  assert.deepEqual(emptySlotPoints('Skyrim', provinceLand(rectTrace([[3, 110, 30, 150, 80]]), 'Skyrim')), [], 'past SNAP_REACH: no point');
+  const skyrim = makeTamrielPlaces(trace).places.filter((place) => place.province === 'Skyrim');
+  assert.ok(!skyrim.some((place) => place.id === 9), 'no place in the empty slot');
+  const made = skyrim.filter((place) => place.id >= TOWN_SLOT).map((place) => [place.px, place.py]);
+  assert.deepEqual(redrawMadePlaces(skyrim, own, 2, emptySlotPoints('Skyrim', own)), made, 'drawn round the empty slot\'s point');
+  assert.notDeepEqual(redrawMadePlaces(skyrim, own, 2, []), made, 'without it, a made place stands elsewhere');
 });
 
 test('TESA12 the lane: the provinces in the picker\'s order with the Imperial Province ninth, every place\'s slot inside its province\'s 48 and its id and index its own - no province\'s cities past its towns\' first slot (mutant: the order, the slots)', () => {
@@ -206,10 +238,10 @@ test('TESA12 no Arena: no reader, no card, no store read - the boot empties the 
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 
-test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 118 cities stands on its own point (none lost, none snapped), and every province has its eight made towns and sixteen made villages - 334 places, 55 of them ports, every one on a pixel', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 117 cities stands on its own point (none lost, none snapped), and every province has its eight made towns and sixteen made villages - 333 places, 54 of them ports, every one on a pixel', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   await installLoreWorld();
   const m = arenaPlaces();
-  assert.equal(CITIES.length, 118);
+  assert.equal(CITIES.length, 117);
   assert.deepEqual(m.lost, []);
   assert.deepEqual(m.places.filter((p) => p.id < TOWN_SLOT && p.snapped > 0).map((p) => p.name), [], 'the lore land sets each city on its own province\'s land');
   for (const key of PLACE_PROVINCES) {
@@ -217,7 +249,7 @@ test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 118 cities s
     assert.deepEqual([mine.filter((p) => p.id >= TOWN_SLOT && p.kind === 'town').length, mine.filter((p) => p.id >= TOWN_SLOT && p.kind === 'village').length], [8, 16], key);
   }
   const px = arenaPixels();
-  assert.deepEqual([m.places.length, px.stood.filter((p) => p.port).length], [334, 55], 'the places, and the ports: the lore\'s and those the sea bears on');
+  assert.deepEqual([m.places.length, px.stood.filter((p) => p.port).length], [333, 54], 'the places, and the ports: the lore\'s and those the sea bears on');
   assert.deepEqual(px.stood.filter((p) => !p.port && CITIES.some((c) => c.port && c.name === p.name)).map((p) => p.name), [], 'every lore port within SHORE_REACH of a shore');
-  assert.deepEqual([px.unstood.map((p) => p.name), px.stood.length], [[], 334], 'every place on a pixel');
+  assert.deepEqual([px.unstood.map((p) => p.name), px.stood.length], [[], 333], 'every place on a pixel');
 });

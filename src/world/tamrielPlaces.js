@@ -20,7 +20,7 @@
 // its own): the cities 0 on in TAMRIEL1's order, the towns from TOWN_SLOT, the villages from VILLAGE_SLOT. Pure over the
 // trace and the fit (the Bay's rectangle on the picture is the fit's).
 // ═══════════════════════════════════════════════════════════════════
-import { CITIES } from './tamriel/tamrielGeography.js';
+import { CITIES, EMPTY_CITY_SLOTS } from './tamriel/tamrielGeography.js';
 import { PROVINCE_OF_ID } from './tamriel/tamrielLand.js';
 import { PICTURE_W, PICTURE_H, bayPictureRect } from './tamriel/tamrielFrame.js';
 import { hash32 } from './spawnedDungeons.js';
@@ -97,6 +97,31 @@ export function snapToProvince(x, y, own, reach = SNAP_REACH) {
     }
   }
   return best;
+}
+
+/** A province's cities with their place ids: each city's slot in TAMRIEL1's order, passing over the province's empty
+ *  slots (EMPTY_CITY_SLOTS).
+ *  @param {string} key @returns {Array<{ city: (typeof CITIES)[number], id: number }>} */
+export function citiesBySlot(key) {
+  const emptySlots = new Set(EMPTY_CITY_SLOTS.filter((empty) => empty.province === key).map((empty) => empty.slot));
+  let slot = 0;
+  return CITIES.filter((city) => city.province === key).map((city) => {
+    while (emptySlots.has(slot)) slot++;
+    return { city, id: slot++ };
+  });
+}
+
+/** The points a province's empty city slots keep taken, each snapped onto its land as a city is, none where it would be
+ *  lost. No place stands on one, and the made places keep their distance from it.
+ *  @param {string} key @param {(x: number, y: number) => boolean} own @returns {Array<{ px: number, py: number }>} */
+export function emptySlotPoints(key, own) {
+  const points = [];
+  for (const empty of EMPTY_CITY_SLOTS) {
+    if (empty.province !== key) continue;
+    const at = snapToProvince(empty.at[0], empty.at[1], own);
+    if (at) points.push({ px: at.x, py: at.y });
+  }
+  return points;
 }
 
 /** A province's picture pixels a made place may stand on: its land with the pixel's whole square outside the Bay's
@@ -176,18 +201,18 @@ export function makeTamrielPlaces(trace, bay = bayPictureRect()) {
   PLACE_PROVINCES.forEach((key, p) => {
     const own = provinceLand(trace, key);
     const mine = [];
-    CITIES.filter((c) => c.province === key).forEach((c, id) => {
+    citiesBySlot(key).forEach(({ city, id }) => {
       const place = {
         province: key,
         provinceIndex: p,
         id,
-        kind: c.kind ?? 'city-state',
-        name: c.name,
-        ...(c.port ? { port: true } : {}),
+        kind: city.kind ?? 'city-state',
+        name: city.name,
+        ...(city.port ? { port: true } : {}),
       };
-      const at = snapToProvince(c.at[0], c.at[1], own);
+      const at = snapToProvince(city.at[0], city.at[1], own);
       if (!at) {
-        lost.push({ ...place, px: c.at[0], py: c.at[1] });
+        lost.push({ ...place, px: city.at[0], py: city.at[1] });
         return;
       }
       mine.push({ ...place, px: at.x, py: at.y, snapped: at.d });
@@ -195,10 +220,11 @@ export function makeTamrielPlaces(trace, bay = bayPictureRect()) {
     const cells = provinceCells(own, bay).filter(([x, y]) => !nearLake(x + 0.5, y + 0.5, LAKE_CLEAR + MADE_REACH));
     provinces.push({ index: p, key, cells: cells.length });
     const bank = provinceNameBank(key);
+    const emptyPoints = emptySlotPoints(key, own);
     for (const [kind, type, first] of MADE) {
       for (let i = 0; i < PLACE_COUNTS[kind]; i++) {
         const slot = first + i,
-          at = madePoint(cells, mine, p, slot);
+          at = madePoint(cells, [...mine, ...emptyPoints], p, slot);
         if (!at) break;
         const name = bank == null ? '' : madeName(type, bank, p, slot, used);
         if (!name) continue;

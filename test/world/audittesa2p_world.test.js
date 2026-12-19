@@ -90,7 +90,7 @@ test('AUDIT TESA II P7/P13 (ARENA2) THE ROWS PAST THE BAY on the lore land: ever
   for (const p of px.stood.filter((q) => q.pinned)) assert.ok(!rows.some((r) => r.mapId === arenaPlaceId(p)), `${p.name} stands as its capital alone`);
   // the lore's 39 ports past the capitals standing on their shores, 13 places the open sea bears on, and four capitals'
   // harbour slices: Solitude's, Alinor's, Torval's and the Imperial City's Waterfront
-  assert.equal(rows.filter((r) => r.port).length, 56, 'the lore\'s ports, a pinned one its capital\'s centre, the Imperial City\'s Waterfront and the places the sea bears on');
+  assert.equal(rows.filter((r) => r.port).length, 55, 'the lore\'s ports, a pinned one its capital\'s centre, the Imperial City\'s Waterfront and the places the sea bears on');
   // PIN MOVED (RUMARE-WATER): the Waterfront's own slice, row 22 - its quay and its piers' ends, the lake the sea's - where
   // it was the south edge's
   assert.deepEqual(icRows.filter((r) => r.port).map((r) => [r.px - at.px, r.py - at.py]), [[0, 22 - h]], 'the Imperial City\'s port its Waterfront\'s slice');
@@ -186,7 +186,7 @@ test('AUDIT TESA II P10 THE NAMES PAST THE BAY are the game\'s banks\' on every 
     // a person named first, as the game does (the session's banks are read at the first name made): the pack's
     assert.match(surname(BANK_TYPES.Nord), /^[A-Z]+sen$/, 'a Nord of the pack');
     const b = [sig(), farm(), keep(), coven()];
-    assert.equal(a[0].length, 334, 'the lore\'s 118 cities and the 24 places made in each of the nine provinces');
+    assert.equal(a[0].length, 333, 'the lore\'s 117 cities and the 24 places made in each of the nine provinces');
     assert.deepEqual(b, a, 'every place, a farm, a keep and a coven alike');
     assert.deepEqual([a[1], a[2]], ['The Mojens Farmstead', 'Castle Ingmer']);
   } finally { tm.setLocale(tm.BASE_LOCALE); resetNameBanks(); }

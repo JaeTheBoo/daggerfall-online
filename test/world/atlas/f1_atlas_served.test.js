@@ -13,7 +13,7 @@ import { fillAtlas } from '../../../src/world/atlas/atlas.js';
 const ARENA2 = process.env.ARENA2_PATH;
 const skipReal = !ARENA2 || !existsSync(join(ARENA2 ?? '', 'TAMRIEL2.IMG')) ? 'ARENA2_PATH not set or missing - real-data validation skipped' : false;
 
-test('F1 with ARENA2, the served world: the Bay\'s 15,251 and the 960 listed past it (the capitals\' slices and Arena\'s places), each province\'s region holding its own (62..70) and none in no province - a capital\'s harbour on the picture\'s sea its province\'s; every name resolves; a rolled countryside and its lairs by Solitude bundled the same (mutants: the region of a place past the Bay, the wall\'s carrier unstood, a harbour slice\'s province)', { skip: skipReal }, async () => {
+test('F1 with ARENA2, the served world: the Bay\'s 15,251 and the 959 listed past it (the capitals\' slices and Arena\'s places), each province\'s region holding its own (62..70) and none in no province - a capital\'s harbour on the picture\'s sea its province\'s; every name resolves; a rolled countryside and its lairs by Solitude bundled the same (mutants: the region of a place past the Bay, the wall\'s carrier unstood, a harbour slice\'s province)', { skip: skipReal }, async () => {
   const log = console.log;
   console.log = () => {};
   let got;
@@ -21,10 +21,10 @@ test('F1 with ARENA2, the served world: the Bay\'s 15,251 and the 960 listed pas
   const { atlas, filled, places, tamriel } = got;
   assert.deepEqual(filled.unlocated, []);
   const c = atlas.counts();
-  assert.deepEqual([c.places, c.dungeons, c.regions], [16211, 4239, 54]);
+  assert.deepEqual([c.places, c.dungeons, c.regions], [16210, 4239, 54]);
   assert.deepEqual(atlas.problems(), [], 'every block the served world names resolves, past the Bay too');
   const past = [...atlas.parts('region')].filter((r) => r.region >= 62).map((r) => [r.region, r.places]);
-  assert.deepEqual(past, [[62, 29], [63, 34], [64, 40], [65, 40], [66, 39], [67, 38], [68, 39], [69, 37], [70, 664]]);
+  assert.deepEqual(past, [[62, 29], [63, 34], [64, 39], [65, 40], [66, 39], [67, 38], [68, 39], [69, 37], [70, 664]]);
   assert.deepEqual(atlas.inRegion(-1), [], 'no place stands in no province');
   const harbours = ['Alinor Harbour', 'Torval Docks'].map((n) => places.all().find((p) => p.name === n));
   assert.deepEqual(harbours.map((p) => p?.region), [66, 68]);

@@ -189,15 +189,15 @@ async function realWorld() {
   return { maps, ground, water, ports, lw, floats, tamrielClimateAt };
 }
 
-test('SEA-SQUARE (ARENA2): every roadstead past the Bay floats a hull at the scale it sails - where the byte\'s law stood 23 of the lore\'s 39 but the capitals\' on land, and 6 of the coast\'s 13 (mutants: the byte\'s own law)', { skip: realSkip }, async () => {
+test('SEA-SQUARE (ARENA2): every roadstead past the Bay floats a hull at the scale it sails - where the byte\'s law stood 22 of the lore\'s 38 but the capitals\' on land, and 6 of the coast\'s 13 (mutants: the byte\'s own law)', { skip: realSkip }, async () => {
   const w = await realWorld();
   const { capitalOnPixel } = await import('../../../src/world/tamrielCapitals.js');
   const ours = w.ports.filter((p) => !capitalOnPixel(p.px, p.py));
-  assert.equal(ours.length, 52, 'the ports past the Bay but the capitals\' (their water their plans\' own)');
+  assert.equal(ours.length, 51, 'the ports past the Bay but the capitals\' (their water their plans\' own)');
   const centre = (r) => w.floats((r.x + 0.5) * P, (499 - r.y + 0.5) * P);
   const byte = (x, y) => w.water(x, y) && w.tamrielClimateAt(x, y) === CLIMATES.Ocean;
   const before = ours.filter((p) => { const r = roadsteadOf(p, byte); return r && !centre(r); }).map((p) => p.name).sort();
-  assert.deepEqual(before, ['Alabaster', 'Androcles', 'Anvil', 'Archon', 'Bluethorn', 'Dusk', 'Ebonheart', 'Firsthold', 'Gaebinder', 'Hegathe', 'Kjeld', 'Lilmoth', 'Mistral', 'Necrom', 'Raven Rock', 'Rihad', 'Sadrith Mora', 'Senchal', 'Shimmerene', 'Sihan', 'Skywatch', 'South Guard', "Stros M'Kai", 'Sunhold', 'Ulris', 'Vivec', 'Vulkhel Guard', 'Winterhold', 'Woodhearth'], 'the byte\'s law puts these on land - twenty-three of the lore\'s ports, six of COAST-PORT\'s');
+  assert.deepEqual(before, ['Alabaster', 'Androcles', 'Anvil', 'Archon', 'Bluethorn', 'Dusk', 'Ebonheart', 'Firsthold', 'Gaebinder', 'Hegathe', 'Kjeld', 'Lilmoth', 'Mistral', 'Necrom', 'Rihad', 'Sadrith Mora', 'Senchal', 'Shimmerene', 'Sihan', 'Skywatch', 'South Guard', "Stros M'Kai", 'Sunhold', 'Ulris', 'Vivec', 'Vulkhel Guard', 'Winterhold', 'Woodhearth'], 'the byte\'s law puts these on land - twenty-two of the lore\'s ports, six of COAST-PORT\'s');
   const now = ours.map((p) => ({ p, r: roadsteadOf(p, w.lw.open, true) }));
   assert.deepEqual(now.filter(({ r }) => !r).map(({ p }) => p.name), [], 'every port still has its roadstead');
   assert.deepEqual(now.filter(({ r }) => !centre(r)).map(({ p }) => p.name), [], 'every roadstead on water a hull floats on');
@@ -282,5 +282,5 @@ test('COAST-PORT (ARENA2): the coast\'s places the lore never flagged are ports 
   const names = new Set(w.ports.map((p) => p.name));
   for (const n of ['Androcles', 'Bluethorn', 'Gaebinder', 'Grecher', 'Hawksley', 'Kjeld', 'Kjis', 'Mosslake', "S'this", 'Sihan', 'Ulrald', 'Ulris', 'Xergulus']) assert.ok(names.has(n), `${n}: a port of the sea`);
   for (const n of ['Baegten', 'Blacklight', 'Farrun']) assert.ok(!names.has(n), `${n}: none`);
-  assert.equal(w.ports.length, 56);
+  assert.equal(w.ports.length, 55);
 });
