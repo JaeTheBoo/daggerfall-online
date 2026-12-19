@@ -48,7 +48,8 @@ mastery and on the pause window's Growth tab.
   swing law's floor); Hand-to-Hand's formula already reads the climb.
 - **Weapon gear** (`src/systems/weaponMastery.js`). Gear on a weapon skill adds to a blow at a foe the fists' own rule over its points: points / 10
   to points / 5 more damage, rolled, ahead of the climb's percent (`weaponGearRoll`, GEAR-ROLL), so each weapon family
-  carries the same gear roll the fists' skill already does.
+  carries the same gear roll the fists' skill already does. The game server rolls a player's blows on the record it
+  restores, and that record counts as online, so a served blow carries the roll as the client's does.
 - **Weapons in PvP.** A blow between players carries the same gear roll (the
   duel sheet's `gr`, `src/combat/duelCombat.js`), and its climb is PVP-EVEN's (`weaponPvpClimbPct`): every family 1%
   harder a point on every blow (x1.4), save the Short Blade, whose climb

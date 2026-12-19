@@ -132,7 +132,7 @@ nothing. DFU's spells never crit and its rise comes after three seconds.
 
 ## Open
 
-- Set and sky guard powers are not read between players; Vigil, Divine Grace, Hist-Sap, Unyielding and kill effects
-  need the relay to keep a heal or count.
+- Set and sky guard powers are not read between players; Vigil, Divine Grace, Hist-Sap and kill effects need the
+  relay to keep a heal or count. A player's hit never wakes Titan's Mending.
 - Armour and resistances are still the client's word, not the relay's.
 - A villain's guards are this client's NPCs; the hunt is not shared.

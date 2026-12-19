@@ -190,6 +190,13 @@ A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects wi
   `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows. A sheet that holds a pair refills one every
   `SWING_PAIR_FLOOR_S`, the pace of its flurry (`seatHands.js`).
 
+**A refused blow.** The seat's leave line counts its refused blows by reason (`BLOW_REFUSALS`,
+`game-server/src/refusalTally.js`), as it counts its companions' and its shots'. The log says the first of each
+reason, then at most one each `BLOW_TOLD_MS`, with the count so far. An out-of-reach one says how far the foe stood
+from the body the server believes. A blow on a number the server holds no standing foe by is no refusal. The leave
+line counts those apart, on a foe the server does not hold and on a fallen foe, and the log says how long ago a
+fallen one fell. Its page still shows such a foe standing, and no blow takes its health.
+
 A blow that passes is rolled with `calculateAttackDamage` (`src/combat/formulas.js`) from the seat's own sheet
 and its weapon, with the seat's paths (`rollAsSeat`, A seat's paths, below). The sheet is
 the character's record, or for a seat with none the raised or the stock sheet (The seat's sheet, below). The
@@ -504,7 +511,8 @@ At the damage frame, `RoomFoes.blow` judges the blow against the seat the foe hu
 - **The roll.** `calculateAttackDamage` from the foe's entity on the seat's sheet (The seat's sheet), with the
   weapon `chooseEnemyWeapon` picks. A seat with no sheet yet is rolled on the stock one. The foe's own
   `damageScale` is held out of the roll (`rollAtSeat`, `game-server/src/seatRolls.js`), since the struck client
-  puts its copy's on once (How the client shows it).
+  puts its copy's on once (How the client shows it). The hit is the server's, so the roll reads the struck seat's own
+  hero miss cut (`seatThreatOf`) where the foe answers the hero (`answersSeatHero`).
 - **The weight.** `partyFoeHits` by the players fighting the foe. The fighters are the seats that landed a blow on
   the foe in the last `PARTY_FIGHT_WINDOW_MS`.
 
@@ -590,7 +598,7 @@ the client's clock against the server's.
 
 - **An evasion** stands only where the seed's roll for its registry is under the record's chance.
 - **A registry's guards** keep at most their share of the blow, never past the registry's top (`GUARD_TOPS`), with
-  `GUARD_CARRY` for the door's rounding. The loot's points are whole: Bulwark's, and Unyielding's cap. Hex and Bedrock
+  `GUARD_CARRY` for the door's rounding. The loot's points are whole: Bulwark's. Hex and Bedrock
   read the blows the count kept. The Last Stand and Hold the Line read the count before the blow, with
   `GUARD_LINE_SLACK`.
 - **A whole blow** turns by Dawnward once its charges came, or by the Raven on its roll. Iron Hide's ward rises on a
@@ -607,7 +615,7 @@ or claimed already. It is counted, the first is logged, and the leave line names
 **A spell's claims.** A foe's spell the server landed is no blow of the struck tail's, so the page marks its hurt
 (`withServedHurt`, from `landServed` and `roundServed`) and the door traces it as it traces a blow. The count marks
 the blow a spell's (`blow.spell`), and `allow` holds its claims to what the door asks of any hurt: the loot's Last
-Stand and Unyielding; the sets' Unbroken, Hold the Line, Iron Hide's ward and the Reprieve's points; a Shield; a
+Stand; the sets' Unbroken, Hold the Line, Iron Hide's ward and the Reprieve's points; a Shield; a
 death save and the mercy. An evasion, Hex, Bedrock, Bulwark, Dawnward, the Raven, Gearward and the paths' lighter
 blows answer a foe's blow alone, and a spell raises no Reprieve. The server sees only the most a Shield's cast
 could roll, so it cannot count the pool itself: the claim says what the pool kept.
@@ -633,7 +641,8 @@ a foe's spell lands on the client alone.
 - a death save's heal;
 - a rest (A rest, below).
 
-The credit holds at most the maximum. A credit paid and not spent in `PVP_VITALS.creditMs` lapses to the bank.
+The credit holds at most the maximum. A credit paid and not spent in `PVP_VITALS.creditMs` lapses to the bank. A
+report at no health is a death and never a rise, however far under 0 the killing blow took the count.
 
 **The bank** is all that a client which keeps nothing off its blows may ignore: a quarter of its maximum once, then a
 thousandth of it a second. That is 0.1 health a second at 100 health and 0.3 at 300, and the bank refills in about
@@ -824,6 +833,15 @@ the vampiric enchantment that strikes (`VampiricEffect`, WhenStrikes) heals its 
 The page rolled no blow on the server's foe, so its own enchantment never ran: the server credits the heal and
 sends it in a `gain` frame (`healSent`), which the page lands on its player.
 
+**Titan's Mending.** While the server counts a seat's health, Titanheart's power is the server's alone
+(`game-server/src/seatMending.js`; the rule is `src/systems/loot/titansMending.js`). Each report judges the blows its
+word covers for the first time, after what their claims gave back. A blow that left the seat standing and took the
+power's share of its health wakes the power once it has recovered. A foe's spell and a blow a death save turned wake
+nothing. The recovery runs on the server's clock. Each round falls due a magic round after the last, and the room's
+step credits its heal and sends it in a `gain` frame with `mr`, the round's number. The page lands it and says the
+first round. While a server counts its health (`src/net/gsHealthCounted.js`) the page never wakes or heals for the
+power, so a client cannot wake it, speed it up or repeat it. Offline, `lootPowers.js` runs it.
+
 **A held foe’s spell drunk.** The page lands a held foe’s spell on its own player and rolls the absorption. When its
 Spell Absorption drinks a spell of a held foe it leads, it sends `fcast` with `ab`, and with the held foes the
 spell’s area met, if any (`gsFoeCasts.js` `absorbed`). The server spends the cast as any other and credits the most
@@ -966,8 +984,10 @@ socket with 4002. `game-server/src/shots.js` `RoomShots.loose` then judges it:
   instant shot, which a bow looses when it is not set to draw and release (the default). Roleplay & Realism's draw
   rule leaves it whole, as on the client.
 - **BOW-FAST.** A bow's own shot carries its stacks and its bow's pull, as the client stamps them (`bowShotStamp`):
-  the stacks count on the server's own gap since the seat's last such shot, with no slack. A technique's shaft and
-  a gun's ball carry neither, and leave the stacks and their clock as they stood.
+  the stacks count on the server's own gap since the seat's last such shot, less `SHOT_CLOCK_SLACK_MS`, so a paced
+  shot that the network or the room's tick brings early stays whole. A shot let in early owes its lead: the next
+  window counts from when that shot was due, so the slack never adds up to a quicker pace (`bowFastHeard`). A
+  technique's shaft and a gun's ball carry neither, and leave the stacks and their clock as they stood.
 - **The hand.** A shot the client says left a pair's off hand (`oh`) is rolled at the off hand's terms,
   `offHandToHit` and `OFF_HAND_BLOW`, where the record holds a pair: a weapon in each hand and no shield, as the
   two-hands law reads them (`handsModeOf`).
@@ -1997,8 +2017,8 @@ does not hold (Which foes).
 
 **A power on a blow the server rolled.** The loot's follow-ups and Ruhn's Cleave ride a seat's swing or shaft
 the server rolled, as the page's strike listener hears its own blow (`game-server/src/seatPowers.js`
-`seatFollowUps`): Many Endings, Open Hand, Chain Lightning, Earthshaker, Dragonfire, Hammerfall, and the Cleave on a
-melee blow. They run the page's own code (`lootPowers.js` `lootFollowUps`, `sigilSetPowers.js` `setCleave`) on the
+`seatFollowUps`): Many Endings, Open Hand, Chain Lightning, Earthshaker, Dragonfire, Hammerfall, a short blade's
+follow-up hits, and the Cleave on a melee blow. They run the page's own code (`lootPowers.js` `lootFollowUps`, `sigilSetPowers.js` `setCleave`) on the
 seat's record, with the room as the door (`playerDoor.js`): its live foes but another seat's allies, its walls, and a
 hurt that lands as the seat's blow. A set wakes at the seat's own Renown (`asSetSeat`). A loot power's number goes to
 the seat as `fu`, with the power's name, and the page shows it as its own follow-up (`gsShadowHost.js`
@@ -2141,6 +2161,11 @@ it then.
 blows is not: the server rolls a foe's blow at a seat with the foe's scale held out (`seatRolls.js` `rollAtSeat`),
 and the struck page multiplies the roll by its own copy's scale (`gsFoesHost.js` `servedRoll`). So each player is
 struck by its own level and Renown, in a cell as in a dungeon.
+
+**Whose accuracy a blow takes.** Whether a blow lands is the server's roll, so the roll reads the struck seat's own
+hero miss cut (`Balance-Arc.md`), not the cut of the seat the room was built for. A foe answers the hero where
+each page's copy of it reads its own: a layout foe and a rest's encounter, unless its record names its level, and a
+led foe that its asker's dungeon or wilds terms scale (`answersSeatHero`, `seatChallenge.js`). An ally never does.
 
 **A foe promoted after its ask.** A raid crowns its leader, a bout tags its fighter and a quest may take a foe once
 it stands, after the ask has gone. Each report compares a held foe's kind and marks with its ask's. One that
@@ -2618,8 +2643,9 @@ them (`src/combat/arrowFlight.js` struckShaft). Only a Volley or a Piercing Shot
 the technique from the record's bow as a seat's is read (`game-server/src/shots.js` shotTechnique). The first shaft
 of a press opens it after its cooldown. A Volley's later shafts fly with it up to its shaft count and spend no
 round. A Piercing Shot's meet each body once. Such a shaft is weighed by its technique and is not stamped with the
-bow's draw, as the page looses it. A technique the bow does not carry, one before its cooldown, or a shaft past its
-press rolls as a plain shaft.
+bow's draw, as the page looses it. It leaves the bow's BOW-FAST stacks alone, and a plain shaft counts them as a
+seat's shot does. A technique the bow does not carry, one before its cooldown, or a shaft past its press rolls as a
+plain shaft.
 
 Each fight's room tells the body's share of its health with each blow (`hs`, bossBlowLaw.js bodyShareOf) while the
 body is hurt. The stand-in wears that share for that roll alone, so a power that reads a wound, such as Headsman's
@@ -2859,6 +2885,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A seat's back | None in DFU: our ring lets a waiting foe in when its target turns its back | Kept, from the yaw of the seat's last batch. |
 | A blow on a wind-up | None in DFU: our poise breaks a wind-up, and the first blow on an overreached foe staggers it | **Departure.** A seat's blow on the server's foe fills no poise and staggers nothing (Open). |
 | A foe's scale | None: our elite, champion, place and hero scales set a foe's `damageScale` | **Departure.** The server's foe wears its marks' scale, and its roll at a seat holds it out (`rollAtSeat`). The client puts its own copy's `damageScale` on the served number once, so the scaling is the client copy's. A foe's spell on another foe takes the server's scale. |
+| A foe's accuracy | None: our hero's accuracy cuts a foe's chance to miss a high-level player | **Departure.** The server rolls the blow at the struck seat's own cut (`rollAtSeat`, `answersSeatHero`). |
 | A foe's riders | `EnemyAttack.cs` `OnMonsterHit` per hit, `FormulaHelper.InflictPoison` | **Departure.** The server says which hits set off a rider and which poison its blade dosed. The client rolls each rider's own chances. |
 | A blow under a window | `GameManager.PauseGame`: an open window stops the world | **Departure.** The server's world does not pause, so a foe's blow lands while this player has a window open. |
 | Melee tokens | None in DFU: our brain keeps `TACT.MELEE_TOKENS` on a board for each player a host's foes hunt | Kept for each seat: a foe takes its token on the board of the seat it hunts (`withTacticsScope`). |
@@ -2871,7 +2898,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A player's shot | `DaggerfallMissile.cs`: the player's own game flies the shaft and rolls what it strikes | **Departure.** The server flies it on the client's missile law and rolls it with the client's shaft formula on the seat's sheet. The client's own shaft is drawn, and its blow is dropped. |
 | The shot's bow | The bow in the player's hand | **Departure.** BOW-HELD: a bow of the named template in the record's pack, or for a seat with no record a bow its token signs, at Iron at most. |
 | The shot's point and rate | The bow hand by the camera, one shot a release | **Departure.** Within `SHOT_FROM_SLACK_M` of the believed eye, with a clear line, and a bank of `SHOT_BANK` refilled every `SHOT_FLOOR_S`. |
-| The draw | The player's own draw timer | **Departure.** The claimed draw, held to the server's clock since the seat's last shot, plus `SHOT_CLOCK_SLACK_MS`. A technique's is 0, as the client's machine is cut for it, and it starts the clock again. BOW-FAST's stacks count on the server's own gap, with no slack, for a bow's own shot alone. |
+| The draw | The player's own draw timer | **Departure.** The claimed draw, held to the server's clock since the seat's last shot, plus `SHOT_CLOCK_SLACK_MS`. A technique's is 0, as the client's machine is cut for it, and it starts the clock again. BOW-FAST's stacks count on the server's own gap, less the same slack and any lead owed, for a bow's own shot alone. |
 | A technique's shot | None in DFU: our techniques, run by the player's game | **Departure.** The server judges the technique by the client's key and its cooldown on its own clock, flies a Volley's fall and a Piercing Shot's lane, and weighs each shaft. |
 | The shot's swing terms | None in DFU: the game reads the bow's live swing terms when its shaft lands | **Departure.** The resting bow's terms, since the server never sees the live state. |
 | Where a shot meets a foe | The foe's collider where it stands | **Departure.** A player's shot: the foe's place or any of its last `TRAIL_TICKS` places, since a client shoots the puppet it sees. The nearest contact along a step is struck first. |
@@ -3009,7 +3036,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   (`realRoundsOf`, `isRealRound`, `gained`) and the lodge they allow, a foe's loose, the rolls both ways and each
   character's shot clocks.
 - `game-server/src/seatRolls.js` - `asSeat` and `rollAsSeat`, a seat's swing, shaft and spell rolled with its
-  paths, in that seat's own memory of them; `rollAtSeat`, a foe's blow at a seat with its scale held out.
+  paths, in that seat's own memory of them; `rollAtSeat`, a foe's blow at a seat with its scale held out and the
+  seat's own hero miss cut put in.
+- `game-server/src/seatChallenge.js` - `seatThreatOf`, a seat's hero threat, and `answersSeatHero`, whether a served
+  foe is rolled at each seat's own miss cut.
 - `src/systems/martialPowers.js` - `asMartialSeat` and `martialSeatMemory`, a seat's memory of its martial path.
 - `src/combat/arrowFlight.js` - `playerArrowDamage` and `lodgeShaft`, the shaft formula and the lodge the client
   and the server share.
@@ -3270,9 +3300,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   server's clock; a draw of 0; the rounds; a seat's technique; a Volley's fall and its refusals; a Piercing Shot
   through its lane; a foe's loose, a hit, a miss and a body between; a stepped archer's shafts; the caps, their
   refusal and `forget`, the cost and the grid's order; a step's nearest body, a foe's shaft past a trail; BOW-FAST
-  against the client's stamp, a technique and a gun left out; a Volley over a storey; a character's clocks across a
-  rejoin, and the memory's bounds; a seat that left; a malformed bow; the off hand; a ranger's path, served and on
-  its client; a shot over a socket.
+  against the client's stamp and its slack, a technique and a gun left out; a Volley over a storey; a character's
+  clocks across a rejoin, and the memory's bounds; a seat that left; a malformed bow; the off hand; a ranger's path,
+  served and on its client; a shot over a socket.
 - `test/server/gameserver_rounds.test.js` - with no game files: the real and conjured counts, a Volley's rounds and
   its uses, a shaft stuck in a wall and taken back within reach, and the shafts that never stick.
 - `test/scenes/gsshots_client.test.js` - the frame the client sends, a technique's once, and the off hand's word;

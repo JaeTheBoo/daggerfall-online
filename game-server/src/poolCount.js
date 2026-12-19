@@ -4,6 +4,7 @@
 // computes the rise an honest page makes and credits it (seatVitals.js). A gift behind a chance, a clock or a state the
 // server does not run is counted at its most: credit pays a rise the page shows, and is never a rise of its own.
 import { wornPowers, wornSum, WELLSPRING_CAP } from '../../src/systems/loot/lootPowers.js';
+import { MENDING_KIND } from '../../src/systems/loot/titansMending.js';
 import { wornSets } from '../../src/systems/sigil/sigilSets.js';
 import { awakeMartialId } from '../../src/systems/martialPowers.js';
 import { MARTIAL_NUMBERS } from '../../src/systems/martialPaths.js';
@@ -40,7 +41,8 @@ const share = (pct, low) => Object.freeze({ pct, low });
  *   Soul Harvest and Tireless;
  * - `blow` each weapon blow that lands: Conduit and Azura magicka (points), the Discipline's refund, Meridia's `h`;
  * - `press` each foe a path's technique press strikes, up to `foes`: Windstrike's fatigue and Judgement's health;
- * - `cross` a blow that takes health under a line: Absolution's and Stand Firm's heal.
+ * - `cross` a blow that takes health under a line: Absolution's and Stand Firm's heal;
+ * - `mend` Titan's Mending's record, or null: the server runs it on its own count (seatMending.js).
  * @param {any} sheet @param {number|null} [renown] what the sets' tiers wake by (sigilSets.js wornSets)
  */
 export function poolBookOf(sheet, renown = null) {
@@ -97,6 +99,7 @@ export function poolBookOf(sheet, renown = null) {
       arcane === 'hierophant' && { below: A.absolution.below, heal: scaled(A.absolution.heal) },
       martial === 'juggernaut' && { below: M.standFirm.below, heal: scaled(M.standFirm.heal) },
     ].filter(Boolean),
+    mend: first(MENDING_KIND),
     // the least the fatigue a minute costs is multiplied by (scenes/shared.js fatigueLossMultiplierFor): the career's
     // Athleticism at its improved share, a Tart the server does not see at its most, and the Long Road the record wears
     loss: (hasSpecialAbility(sheet?.career, SPECIAL_ABILITY.Athleticism) ? 0.8 : 1) / DISH_STAMINA_DIVISOR * (1 - Math.min(WARDROBE_FATIGUE_MOST, sum('longroad', 'fatigue')) / 100),

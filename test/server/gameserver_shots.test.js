@@ -563,11 +563,11 @@ test('shots: a Volley\'s disc must be in the eye\'s sight at its own height, so 
   assert.ok(foes.shots.loose(edge, volleyAt(1, [10, 0, 0]), 1000), 'one below, seen past the floor\'s edge');
 });
 
-test('shots: BOW-FAST stacks on the server\'s own gap between a bow\'s shots, and lands as the client\'s stamp does, at a steady rhythm of each bow', { skip }, async (t) => {
+test('shots: BOW-FAST stacks on the server\'s own gap between a bow\'s shots, and lands as the client\'s stamp does, at a steady rhythm of each bow quicker than its window less the slack', { skip }, async (t) => {
   pinnedRoll(t, 7);
   const foes = await roomFoes();
   let base = 1000;
-  for (const [template, gapMs] of [[SHORT_BOW, 500], [SHORT_BOW, 600], [LONG_BOW, 550], [LONG_BOW, 600]]) {
+  for (const [template, gapMs] of [[SHORT_BOW, 450], [SHORT_BOW, 480], [LONG_BOW, 550], [LONG_BOW, 600]]) {
     base += 100_000;
     const [f] = standing(foes, [[0, 0, -6]]);
     const bow = createWeapon(template, 0, () => 0.5);
@@ -586,6 +586,30 @@ test('shots: BOW-FAST stacks on the server\'s own gap between a bow\'s shots, an
     assert.deepEqual(served, client, `bow ${template} every ${gapMs} ms: the client's stacks and damage`);
     assert.deepEqual(client.map(([fast]) => fast), [0, 1, 2, 3, 4, 4], 'the chain stacks to its most');
   }
+});
+
+test('shots: BOW-FAST allows the seat\'s slack - a paced shot the network brings early or late stays whole, a quick rhythm is forgiven one shot, and how early a whole shot came is owed', { skip }, async (t) => {
+  pinnedRoll(t, 7);
+  const foes = await roomFoes();
+  let base = 1000;
+  /** The stacks the server gives a seat's Short Bow shots heard after each of `gaps` ms. */
+  const stacksAfter = (gaps, name) => {
+    base += 100_000;
+    standing(foes, [[0, 0, -6]]);
+    const seat = recordSeat([0, 0, 0], [createWeapon(SHORT_BOW, 0, () => 0.5)], name);
+    let nowMs = base;
+    return gaps.map((gapMs, k) => {
+      nowMs += gapMs;
+      const flight = foes.shots.loose(seat, shotAt(k + 1, seat, [0, 0.9, -6], [SHORT_BOW, 0]), nowMs);
+      fly(foes, [seat]);
+      return flight.data.fast;
+    });
+  };
+  const windowMs = bowKindOf(createWeapon(SHORT_BOW, 0, () => 0.5)).within * 1000;
+  assert.ok(SHOT_CLOCK_SLACK_MS >= 200, 'the slack covers the network\'s and the tick\'s');
+  assert.deepEqual(stacksAfter([0, windowMs - 200, windowMs + 150, windowMs - 100, windowMs], 'seatPaced'), [0, 0, 0, 0, 0], 'paced, each shot up to the slack early or late');
+  assert.deepEqual(stacksAfter([0, 500, 500, 500, 500, 500], 'seatQuick'), [0, 0, 1, 2, 3, 4], 'every half second: the first quick shot forgiven, then the chain');
+  assert.deepEqual(stacksAfter([0, windowMs - 250, 450, windowMs - 100], 'seatOwed'), [0, 0, 1, 2], 'a quarter second owed through a quick shot');
 });
 
 test('shots: a technique\'s and a gun\'s shot carry no stacks or pull and leave the bow\'s chain and its clock as they stood', { skip }, async (t) => {

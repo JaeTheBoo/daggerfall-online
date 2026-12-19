@@ -111,7 +111,7 @@ test("past 100: a foe its marks stand stronger teaches the seat as its page copy
 
 // ---- the build itself: a served dungeon's foes are scaled as the page's build scales them (foes.js _build) ----
 /** What a foe's build left of its scaling. */
-const scaledOf = (e) => ({ maxHealth: e.maxHealth, health: e.health, skills: e.skills, damageScale: e.damageScale ?? 1, healthMult: e.healthMult ?? 1, challengeLevel: e.challengeLevel, progression: e.progression ?? null });
+const scaledOf = (e) => ({ maxHealth: e.maxHealth, health: e.health, skills: e.skills, damageScale: e.damageScale ?? 1, healthMult: e.healthMult ?? 1, heroMissCut: e.heroMissCut ?? 0, challengeLevel: e.challengeLevel, progression: e.progression ?? null });
 /** `plain`, an unscaled build, with `scaling` laid on a copy of it as the build lays it. */
 const scaledBy = (plain, scaling) => scaledOf(applyProgressionScaling({ maxHealth: plain.maxHealth, health: plain.health, skills: plain.skills, level: plain.level, isClass: plain.isClass, damageScale: plain.damageScale, healthMult: plain.healthMult }, scaling));
 
@@ -148,8 +148,14 @@ test('build: a served dungeonâ€™s layout foe has the health and skill its pageâ€
   assert.deepEqual(rest, scaledBy(plain, place));
   assert.ok(rest.maxHealth < built.maxHealth, 'less than a layout foe built for this seat');
   // an ally answers no hero, a record that names its level is as it was written
-  assert.deepEqual((await build({ ...of.src, allied: true })).progression.hero, { damage: 1, health: 1 });
-  assert.equal((await build({ ...of.src, level: 9 })).progression ?? null, null);
+  const ally = await build({ ...of.src, allied: true });
+  assert.deepEqual(ally.progression.hero, { damage: 1, health: 1, missCut: 0 });
+  const named = await build({ ...of.src, level: 9 });
+  assert.equal(named.progression ?? null, null);
+  // a layout foe and a rest's encounter are rolled at each struck seat's own miss cut; an ally, a named level and a plain led foe at none
+  assert.equal(built.heroMissCut, hero.missCut, 'the layout foe carries the miss cut of the seat it was built for');
+  const answers = [await build(of.src), await build({ ...of.src, encounter: true }), ally, named, plain].map((entity) => entity.answersHero === true);
+  assert.deepEqual(answers, [true, true, false, false, false]);
 });
 
 test('build: a room is scaled for the seat it first stands for, and a seat that joins after changes nothing', { skip, timeout: 120_000 }, async () => {

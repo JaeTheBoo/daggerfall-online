@@ -354,8 +354,8 @@
   {
     "name": "DISC19-D-hit-chance-unclamped",
     "file": "src/combat/pcaao.js",
-    "old": "  return dice100(Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, chance)), rolls());",
-    "new": "  return dice100(chance, rolls());",
+    "old": "  const clampedChance = Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, chance));",
+    "new": "  const clampedChance = chance;",
     "tests": [
       "test/systems/pcaao.test.js"
     ]
@@ -363,8 +363,8 @@
   {
     "name": "DISC19-D-hit-chance-no-floor",
     "file": "src/combat/pcaao.js",
-    "old": "  return dice100(Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, chance)), rolls());",
-    "new": "  return dice100(Math.min(PCAAO_HIT_CHANCE_MAX, chance), rolls());",
+    "old": "  const clampedChance = Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, chance));",
+    "new": "  const clampedChance = Math.min(PCAAO_HIT_CHANCE_MAX, chance);",
     "tests": [
       "test/systems/pcaao.test.js"
     ]
@@ -372,8 +372,8 @@
   {
     "name": "DISC19-D-hit-chance-no-ceiling",
     "file": "src/combat/pcaao.js",
-    "old": "  return dice100(Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, chance)), rolls());",
-    "new": "  return dice100(Math.max(PCAAO_HIT_CHANCE_MIN, chance), rolls());",
+    "old": "  const clampedChance = Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, chance));",
+    "new": "  const clampedChance = Math.max(PCAAO_HIT_CHANCE_MIN, chance);",
     "tests": [
       "test/systems/pcaao.test.js"
     ]

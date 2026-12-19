@@ -128,7 +128,7 @@ test('balance log: a foe\'s blow at a seat, the guards allowed after it, the dea
   const seat = standInSeat();
   noteFoeStruck(room, foe, seat, { dmg: 5, how: { kind: 'melee', weapon: null }, source: { charge: true }, struck: 5, taken: 5, spared: false, reached: 5, killed: false }, 1000);
   // the server rolls a foe's blow with its scale held out, and its count scales it (seatRolls.js rollAtSeat)
-  rollAtSeat(foe.entity, () => calculateAttackDamage(foe.entity, seat.sheet, {}));
+  rollAtSeat(foe.entity, seat, () => calculateAttackDamage(foe.entity, seat.sheet, {}));
   const counted = {};
   noteSeatStruck(room, seat, foe, { dmg: 9, raw: 11.25, counted: 11.25, attack: 'melee', spell: false, countedBlow: counted }, 2000);
   noteSeatStruck(room, seat, foe, { dmg: 0, raw: 0, counted: 0, attack: 'arrow', spell: false, countedBlow: null }, 2100);
@@ -277,10 +277,10 @@ test('balance log: a room\'s line names what it stood, for whom, and its hero th
   const orc = standInFoe(0);
   const dead = { ...standInFoe(1), dead: true };
   const elite = { t: 7, i: 2, entity: { level: 6, maxHealth: 200, damageScale: 3.75, eliteFoe: true } };
-  noteRoomStood(room, standInSeat(), [orc, dead, elite], { hero: { damage: 1.31, health: 1.17, level: 4, renown: 0 }, standing: 0.5 });
+  noteRoomStood(room, standInSeat(), [orc, dead, elite], { hero: { damage: 1.31, health: 1.17, missCut: 6, level: 4, renown: 0 }, standing: 0.5 });
   const [line] = balance();
   assert.deepEqual([line.kind, line.level, line.for.name, line.standing], ['room', 14, 'Tester', 0.5]);
-  assert.deepEqual(line.hero, { damage: 1.31, health: 1.17, level: 4, renown: 0 });
+  assert.deepEqual(line.hero, { damage: 1.31, health: 1.17, missCut: 6, level: 4, renown: 0 });
   assert.deepEqual(line.foes, [
     { kind: 'Orc', level: 6, marks: [], count: 2, dead: 1, health: 40, damageScale: 1.25 },
     { kind: 'Orc', level: 6, marks: ['elite'], count: 1, dead: 0, health: 200, damageScale: 3.75 },

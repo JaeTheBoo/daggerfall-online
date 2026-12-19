@@ -12,7 +12,8 @@ import {
 import { SKILLS } from '../../src/systems/skills.js';
 import { EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { SWING_MODS } from '../../src/combat/playerWeapon.js';
-import { STATS_CARD_CSS, FLIP_EDGE_MS, flipEdgeMs } from '../../src/ui/statsCard.js';   // FIREFOX-FLIP
+import { STATS_CARD_CSS, FLIP_EDGE_MS, flipEdgeMs, buildStatsPage } from '../../src/ui/statsCard.js';   // FIREFOX-FLIP
+import { bowFastDamage, BOW_KINDS } from '../../src/combat/bowBloom.js';
 
 const stats = (o = {}) => ({ strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50, ...o });
 const skillsAll = (v, o = {}) => ({ ...Object.fromEntries(Array.from({ length: 35 }, (_, i) => [i, v])), ...o });
@@ -179,4 +180,51 @@ test('backstab: the card shows the flat damage the sheet\'s Backstabbing adds to
   assert.deepEqual(none.backstab, { skill: 0, bonus: 0 });
   const geared = mkPlayer({ skills: skillsAll(40, { [SKILLS.Backstabbing]: 60 }), _mods: { skills: { [SKILLS.Backstabbing]: 30 } } });
   assert.deepEqual(computeCombatStats(geared, { core: 'classic', weapon: longsword() }).backstab, { skill: 90, bonus: 72 }, 'trained 60 and 30 from gear, at 0.8 a point');
+});
+
+test('a bow\'s shot on the card lands its pull, as its shaft does, and the card names the pace it lands whole at', () => {
+  uninstallPcaao();
+  const p = mkPlayer({ skills: skillsAll(40, { [SKILLS.Archery]: 60 }) });
+  const bowOf = (templateIndex) => ({ group: 'Weapons', templateIndex, material: 1, flags: 0, maxCondition: 1e9, currentCondition: 1e9, name: 'Bow' });
+  for (const templateIndex of [129, 130]) {
+    const bow = bowOf(templateIndex);
+    const s = computeCombatStats(p, { core: 'classic', weapon: bow });
+    const { pull, within } = BOW_KINDS[templateIndex];
+    assert.deepEqual([s.pace, s.head.byFoe[0].dmg.parts.pull], [within, pull]);
+    const foe = referenceFoe(p.level, REFERENCE_FOES[0]);
+    const rolls = mulberry(4321 + templateIndex);
+    let total = 0;
+    for (let i = 0; i < N; i++) total += bowFastDamage({ pull }, calculateAttackDamage(p, { ...foe }, { weapon: bow, damageMod: SWING_MODS.StrikeDown.damage, toHitMod: SWING_MODS.StrikeDown.toHit, rolls }));
+    assert.ok(Math.abs(total / N - s.head.byFoe[0].perSwing) < 0.35, `bow ${templateIndex}: ${total / N} landed vs ${s.head.byFoe[0].perSwing} on the card`);
+  }
+  const sword = computeCombatStats(p, { core: 'classic', weapon: longsword() });
+  assert.deepEqual([sword.pace, sword.head.byFoe[0].dmg.parts.pull], [null, 1]);
+});
+
+test('the Stats page\'s shot names a bow\'s full-damage pace and its breakdown the Long Bow\'s draw; a sword\'s names neither', () => {
+  uninstallPcaao();
+  const node = (tag) => ({
+    tag, className: '', textContent: '', title: '', children: [], dataset: {},
+    style: { setProperty() {} },
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    setAttribute() {}, append(...c) { this.children.push(...c); }, appendChild(c) { this.children.push(c); return c; }, addEventListener() {},
+  });
+  const texts = (n) => [n.textContent, ...n.children.flatMap(texts)];
+  const rowsOf = (page) => page.children.flatMap(function rows(n) { return String(n.className).includes('sf-row') ? [n.children.map((c) => c.textContent)] : n.children.flatMap(rows); });
+  const was = globalThis.document;
+  globalThis.document = { createElement: node, createElementNS: () => node('svg'), body: node('body'), head: node('head') };
+  try {
+    const p = mkPlayer({ skills: skillsAll(40, { [SKILLS.Archery]: 60 }) });
+    const longBow = { group: 'Weapons', templateIndex: 130, material: 1, flags: 0, maxCondition: 1e9, currentCondition: 1e9, name: 'Long Bow' };
+    const bowRows = rowsOf(buildStatsPage(p, () => {}, { core: 'classic', weapon: longBow }));
+    assert.ok(bowRows.some(([k, v]) => k === 'Full damage' && v === 'a shot every 1.25 s'), JSON.stringify(bowRows));
+    assert.ok(bowRows.some(([k, v]) => k === 'Draw' && v === '\u00d71.5'));
+    const shortRows = rowsOf(buildStatsPage(p, () => {}, { core: 'classic', weapon: { ...longBow, templateIndex: 129, name: 'Short Bow' } }));
+    assert.ok(shortRows.some(([k, v]) => k === 'Full damage' && v === 'a shot every 0.75 s'));
+    assert.ok(!shortRows.some(([k]) => k === 'Draw'), 'a Short Bow draws as it rolls');
+    const swordPage = buildStatsPage(p, () => {}, { core: 'classic', weapon: longsword() });
+    assert.ok(!texts(swordPage).some((text) => text === 'Full damage' || text === 'Draw'));
+  } finally {
+    globalThis.document = was;
+  }
 });

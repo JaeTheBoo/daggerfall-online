@@ -1224,6 +1224,11 @@
   "tr": "7312158ec663",
   "by": "claude-in-session"
  },
+ "combat.quickCut": {
+  "en": "b2ab4dc331bc",
+  "tr": "e981076d4d4f",
+  "by": "claude-in-session"
+ },
  "credits.mudex.terms": {
   "en": "e2ad3a44cdad",
   "tr": "9b26efb640d4",
@@ -3367,6 +3372,11 @@
  "levelup.refuse.unspent": {
   "en": "285f783b64c7",
   "tr": "ae656eac7f16",
+  "by": "claude-in-session"
+ },
+ "loot.say.titansMending": {
+  "en": "27fdec28b803",
+  "tr": "202c602a509e",
   "by": "claude-in-session"
  },
  "lootBanner.honour.aura": {
@@ -6119,6 +6129,16 @@
   "tr": "bf336cc9aedc",
   "by": "claude-in-session"
  },
+ "stats.breakdown.draw": {
+  "en": "bfa50c7a3838",
+  "tr": "0e3cfc50f867",
+  "by": "claude-in-session"
+ },
+ "stats.breakdown.drawTip": {
+  "en": "fcb4d89c68a7",
+  "tr": "baebdd0001ec",
+  "by": "claude-in-session"
+ },
  "stats.breakdown.fists": {
   "en": "e59654af018d",
   "tr": "87f5d537c6e9",
@@ -6372,6 +6392,21 @@
  "stats.rules.overhaul": {
   "en": "35d5415bc069",
   "tr": "8cf123b584e2",
+  "by": "claude-in-session"
+ },
+ "stats.shot.pace": {
+  "en": "bcb79660f8a5",
+  "tr": "fb2f5237abdc",
+  "by": "claude-in-session"
+ },
+ "stats.shot.paceTip": {
+  "en": "aa65010133cd",
+  "tr": "5111c3bd0bc0",
+  "by": "claude-in-session"
+ },
+ "stats.shot.paceValue": {
+  "en": "5e9588077c06",
+  "tr": "2bd5875255aa",
   "by": "claude-in-session"
  },
  "stats.skill": {

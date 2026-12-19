@@ -126,6 +126,7 @@ import {
   noteBlowStep,
 } from './formulas.js';
 import { meanerMonstersOn } from './pcaaoMeanerMonsters.js';
+import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
 import {
   RR_VENDOR,
   rrAdjustWeaponHitChanceMod,
@@ -466,7 +467,9 @@ export function pcaaoSuccessfulHit(attacker, target, chanceToHitMod, struckBodyP
     pcaaoStatDiffsToHit(attacker, target) +
     pcaaoSkillsToHit(attacker, target, rolls, modules, notes) +
     pcaaoAdjustmentsToHit(target);
-  return dice100(Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, chance)), rolls());
+  const clampedChance = Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, chance));
+  // not the mod's: a foe built against a high-level player misses it less often
+  return dice100(hitChanceWithHeroAccuracy(attacker, target, clampedChance, PCAAO_HIT_CHANCE_MAX), rolls());
 }
 
 /** CalculateStruckBodyPart: the mod's twenty-slot table - feet likelier

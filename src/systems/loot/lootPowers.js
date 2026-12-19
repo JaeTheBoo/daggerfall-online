@@ -67,6 +67,7 @@ import {
 import { registerRollerLevel } from './lootLevelGate.js'; // LOOT-GATE
 import { lootGateLevel } from '../mentorMode.js'; // LOOT-GATE, MENTOR2: the real level - a mentor is no young character
 import { playerDoor, paidBack, oweFoe } from '../playerDoor.js'; // BAL5: a blow paid back never kills; OPEN-HAND: a follow-up owed to a relay's body
+import { shortBladeFollowUps, shortBladeFollowUpWord } from '../../combat/shortBladeFollowUps.js';
 import { showFollowUp } from '../../ui/hitNumbers.js'; // FIELD BUGS 2026-10-15e ROSE-SEEN: a follow-up's own number
 import { careerTolerance, EFFECT_FLAGS } from '../spellcast.js';
 import {
@@ -83,6 +84,7 @@ import {
   registerPlayerDamageMod,
   registerPlayerDeathSave,
   registerPlayerHurtListener,
+  registerPlayerDoorOpen,
   playerEntity,
 } from '../../characters/playerEntity.js';
 import { registerPlayerKillListener } from '../playerKills.js';
@@ -104,6 +106,9 @@ import { friendlyProtected } from '../../combat/playerWeapon.js';
 import { KNIGHT_CITY_WATCH } from '../../characters/mobile/mobileTypes.js';
 import { healthShare } from '../../combat/healthShare.js'; // FIELD BUGS 2026-10-18f RELAY-SHARE: a body's share of its health, the one law
 import { regenShare } from '../courtRules.js'; // AUDIT WORLD-EVENTS L1-3: Hist-Sap is a natural regeneration - a made level holds it
+import { MENDING_KIND, mendingWakes, mendingRoundHeal } from './titansMending.js';
+import { healthCountedByServer } from '../../net/gsHealthCounted.js';
+import { t } from '../textManager.js';
 
 /** All the thorns a wearer's pieces sum to, at most, a blow. BAL5 (bible/05-Combat/Balance-Arc.md section 11): 10, the
  *  top of a Legendary line's band and a Legendary sear's own most - it was 25, a whole endgame swing paid back on every
@@ -200,6 +205,10 @@ const freshState = () => ({
   vigilReady: 0,
   graceReady: 0,
   hasteReady: 0,
+  mendingReady: 0, // Titan's Mending's recovery
+  mendingRounds: 0, // its rounds still to heal
+  mendingEach: 0, // the health each of them gives
+  foeHitLanded: false, // the hurt the door opened on is a foe's hit (lootLanded), for Titan's Mending
   graceHeal: 0,
   spireHeld: new Map(), // EG-ZH: a death save spent in an Elite Breach, `key -> the breach`, held to its next Redoubt
   recovering: new Set(), // the recoveries whose "ready again" is still to be said
@@ -436,10 +445,12 @@ export function lootStrike(attacker, target, damage, weapon, info = null) {
 }
 
 /** The powers whose share of a landed blow lands again, on the struck foe or on its neighbours: Many Endings, Open
- *  Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall. They keep no memory of their own, so a game server
- *  rolls them on a blow it rolled, from the seat's record, with its room as the door; the page rolls them on its own. */
+ *  Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall, and a short blade's own follow-up hits. They keep no
+ *  memory of their own, so a game server rolls them on a blow it rolled, from the seat's record, with its room as the
+ *  door; the page rolls them on its own. */
 export function lootFollowUps(attacker, target, damage, weapon, info = null) {
   if (!mine(attacker) || !(damage > 0) || !target || target.isPlayer || target.warded) return;
+  for (const amount of shortBladeFollowUps(attacker, weapon, damage)) again(target, amount, shortBladeFollowUpWord());
   const held = weapon ?? info?.wraps ?? null;
   for (const { power: p } of blowPowers(attacker, held)) {
     switch (p.kind) {
@@ -566,6 +577,7 @@ function quake(target, amount, metres, word) {
  *  kill is mine to take, never the thorns'). */
 export function lootLanded(entity, attacker, took, served = false) {
   if (!here(entity) || !(took > 0) || !attacker || attacker.isPlayer) return;
+  _s.foeHitLanded = true;
   // LOOT5: the powers a landed blow arms - Dawnward's charge, Bedrock's stack, the Hex on the foe that struck
   const now = _now();
   for (const { power: p } of wornPowers(entity)) {
@@ -593,8 +605,8 @@ export function lootThorns(entity, attacker) {
 // ── LOOT5: the damage I take ────────────────────────────────────────
 /** MY damage door's modifier (before a Shield spell's pool): a FOE'S BLOW turned aside whole - Dawnward's five charges,
  *  the Raven's evasion - then lessened by its Hex, by Bedrock's stacks, by Bulwark's points (never under 1); ANY hurt
- *  lessened by the Last Stand under its line, then no more than Unyielding's share of my health. A fall or a poison is
- *  no blow (`pendingPlayerBlow` - the sets' own law of one). */
+ *  lessened by the Last Stand under its line. A fall or a poison is no blow (`pendingPlayerBlow` - the sets' own law of
+ *  one). */
 export function lootDamageMod(entity, dmg) {
   if (!here(entity) || !(dmg > 0)) return dmg;
   const powers = wornPowers(entity);
@@ -624,8 +636,6 @@ export function lootDamageMod(entity, dmg) {
   if (blow && wall) d = Math.max(1, d - wall.less);
   const last = kind('laststand');
   if (last && share(entity) < last.below / 100) d *= 1 - guardRoom(last.less, 'loot') / 100;
-  const titan = kind('unyielding');
-  if (titan && entity.maxHealth > 0) d = Math.min(d, Math.max(1, Math.ceil((entity.maxHealth * titan.most) / 100)));
   return Math.max(dmg > 0 && d > 0 ? 1 : 0, Math.round(d));
 }
 // ── EG-ZH: THE SPIRE'S RECOVERY ────────────────────────────────────
@@ -667,15 +677,18 @@ export function lootDeathSave(entity) {
   say('Divine Grace! The Nine will not let you fall.');
   return true;
 }
-/** A HURT LANDED on me (told after it): Divine Grace's heal, after the door left me at 1; the Ghost-King's Vigil when a
- *  hurt takes me under its line. */
+/** A HURT LANDED on me (told after it): Divine Grace's heal, after the door left me at 1; Titan's Mending when an
+ *  enemy hit takes its share; the Ghost-King's Vigil when a hurt takes me under its line. */
 export function lootHurt(entity, { before, after, saved = false }) {
+  const foeHit = foeHitTold();
+  _s.foeHitLanded = false;
   if (!here(entity)) return;
   const max = entity.maxHealth;
   if (_s.graceHeal > 0) {
     healMine(entity, (max * _s.graceHeal) / 100);
     _s.graceHeal = 0;
   }
+  if (foeHit) mendingHurt(entity, before - after, after, saved);
   const v = powerKind(entity, 'vigil');
   // AUDIT SD II (L5 F7): nor a killing blow a death save turned aside (`saved` - AUDIT 625 P1's law for Shed Skin): The
   // Hour Turns (and Unbroken, and Divine Grace) left 1 and healed, and the Vigil healed again on top and spent its
@@ -690,6 +703,60 @@ export function lootHurt(entity, { before, after, saved = false }) {
   lootSpireHold('vigil');
   healMine(entity, (max * v.heal) / 100);
   say("The Ghost-King's Vigil. You are not alone on the field.");
+}
+
+// ── Titan's Mending (titansMending.js) ──────────────────────────────
+/** The damage door opened on a new hurt: no foe's hit is noted for it yet. */
+function lootDoorOpen() {
+  _s.foeHitLanded = false;
+}
+/**
+ * Whether the hurt being told is a foe's hit. The sets' hurt listener takes the blow's mark and tells lootLanded, and
+ * the two modules import each other, so either listener may run first: the mark while it stands, else the note.
+ */
+function foeHitTold() {
+  const blow = pendingPlayerBlow();
+  return blow ? !blow.attacker?.isPlayer : _s.foeHitLanded;
+}
+/**
+ * An enemy hit that took `took` of my health and left me `after`: Titan's Mending wakes when it took the power's share,
+ * off its recovery. A killing blow a death save turned aside wakes nothing, as it wakes no Vigil. A player's hit is no
+ * enemy hit (lootLanded). While a game server counts my health it runs the power on its own count
+ * (game-server/src/seatMending.js), so the page does not.
+ */
+function mendingHurt(entity, took, after, saved) {
+  const power = powerKind(entity, MENDING_KIND);
+  if (!power || saved || !(after > 0) || healthCountedByServer()) return;
+  const now = _now();
+  if (now < _s.mendingReady || !mendingWakes(power, took, entity.maxHealth)) return;
+  mendingWoke(power, now);
+  _s.mendingRounds = power.rounds;
+  _s.mendingEach = mendingRoundHeal(power, entity.maxHealth);
+}
+/** Titan's Mending woke at `now`, on the page's own hit or on the server's first round: its recovery runs, the HUD
+ *  shows it, and the power says so. */
+function mendingWoke(power, now) {
+  _s.mendingReady = now + power.recover;
+  _s.recovering.add(MENDING_KIND);
+  say(t('loot.say.titansMending', "Titan's Mending. Your wounds begin to close."));
+}
+/** One magic round of a Titan's Mending the page woke: its heal while I stand and no game server counts my health. */
+function mendingRound(entity) {
+  _s.mendingRounds--;
+  if (!(entity.health > 0) || healthCountedByServer()) {
+    _s.mendingRounds = 0;
+    return;
+  }
+  healMine(entity, _s.mendingEach);
+}
+/**
+ * A round of Titan's Mending a game server sent with its heal (scenes/gsMagicHost.js gain), which the frame lands
+ * itself. The first round says the power woke and starts its recovery on the HUD, as the page's own hit would.
+ * @param {any} entity the player @param {number} round the round of the power the heal is, from 1
+ */
+export function lootMendingHeard(entity, round) {
+  const power = here(entity) ? powerKind(entity, MENDING_KIND) : null;
+  if (power && round === 1) mendingWoke(power, _now());
 }
 
 // ── LOOT5: a kill of mine ───────────────────────────────────────────
@@ -837,11 +904,13 @@ const READY = Object.freeze({
   vigil: { at: () => _s.vigilReady, line: "The Ghost-King's Vigil is ready again.", kind: 'vigil' },
   grace: { at: () => _s.graceReady, line: 'Divine Grace is ready again.', kind: 'grace' },
   haste: { at: () => _s.hasteReady, line: null, kind: 'haste' }, // ten seconds: no word worth saying
+  [MENDING_KIND]: { at: () => _s.mendingReady, line: null, kind: MENDING_KIND }, // half a minute, mid-fight: no word either
 });
-/** THE MAGIC ROUND: Hist-Sap's regeneration, (BAL9c) the Wellspring of Artaeum's magicka, and "ready again" for a
- *  recovery that ran out with its power still worn. */
+/** THE MAGIC ROUND: Hist-Sap's regeneration, Titan's Mending's heal, (BAL9c) the Wellspring of Artaeum's magicka, and
+ *  "ready again" for a recovery that ran out with its power still worn. */
 export function lootRound(entity) {
   if (!here(entity)) return;
+  if (_s.mendingRounds > 0) mendingRound(entity);
   const hist = powerKind(entity, 'regen');
   if (hist && entity.maxHealth > 0 && entity.health > 0 && entity.health < entity.maxHealth) {
     {
@@ -926,6 +995,7 @@ registerSpellPierceMod(LOOT_POWERS, lootSpellPierce); // BAL9c
 registerPlayerDamageMod(LOOT_POWERS, lootDamageMod); // LOOT5
 registerPlayerDeathSave(LOOT_POWERS, lootDeathSave);
 registerPlayerHurtListener(LOOT_POWERS, lootHurt);
+registerPlayerDoorOpen(LOOT_POWERS, lootDoorOpen);
 registerPlayerKillListener(LOOT_POWERS, lootKill);
 registerAbsorptionChance(LOOT_POWERS, lootAbsorbChance);
 registerMagicRoundHook(LOOT_POWERS, lootRound);
@@ -985,6 +1055,14 @@ export function lootHudChips(entity, now = _now()) {
     });
   if (has('haste') && left(_s.hasteReady))
     out.push({ key: 'haste', set: 'legendary', name: 'Haste', text: time(left(_s.hasteReady)), state: 'recovering' });
+  if (has(MENDING_KIND) && left(_s.mendingReady))
+    out.push({
+      key: MENDING_KIND,
+      set: 'legendary',
+      name: 'Mending',
+      text: time(left(_s.mendingReady)),
+      state: 'recovering',
+    });
   return out;
 }
 

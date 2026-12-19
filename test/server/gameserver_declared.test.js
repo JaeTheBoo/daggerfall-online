@@ -34,7 +34,7 @@ test('declared: the page names why it tells a number that is no shaft or spell o
 function roomOf() {
   const lines = [];
   const landed = [];
-  return { lines, landed, key: 'world:12,27', log: (l) => lines.push(l), _refuse: (s) => ((s.refused = (s.refused ?? 0) + 1), null), _land: (f, _seat, d) => (landed.push(d), d) };
+  return { lines, landed, key: 'world:12,27', log: (l) => lines.push(l), _refuse: (_seat, s) => ((s.refused = (s.refused ?? 0) + 1), null), _land: (f, _seat, d) => (landed.push(d), d) };
 }
 const tally = () => ({ bank: { n: 100, at: 0 }, landed: 0 });
 

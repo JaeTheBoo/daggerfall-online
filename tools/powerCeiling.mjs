@@ -235,7 +235,7 @@ export const SET_TIER_OTHER = Object.freeze([
 ]);
 export const POWER_OTHER = Object.freeze([
   'chain',
-  'unyielding',
+  'mending',
   'dawnward',
   'fortune',
   'tribute',
@@ -315,7 +315,6 @@ export const FIELD_ROLES = Object.freeze({
   max: 'stacks',
   charges: 'cadence',
   every: 'cadence',
-  most: 'hitCap',
   metres: 'reach',
   mult: 'find',
   gold: 'gold',
@@ -347,9 +346,11 @@ export const FIELD_ROLES = Object.freeze({
   'azura-prophecy.magic': 'flat',
   'meridia-preservation.fire': 'flat',
   'meridia-preservation.health': 'maxHealth',
+  'mending.hit': 'hitTrigger',
 });
-/** Roles where the smaller number is the stronger one (a shorter recovery, a trigger on fewer hits, a lower cap). */
-export const LOWER_IS_STRONGER = Object.freeze(['recover', 'above', 'cadence', 'hitCap']);
+/** Roles where the smaller number is the stronger one (a shorter recovery, a trigger on fewer hits, a trigger on a
+ *  lighter hit). */
+export const LOWER_IS_STRONGER = Object.freeze(['recover', 'above', 'cadence', 'hitTrigger']);
 /** Every number of every power and every set tier at Ascendant: `{ where, field, value, role }`. */
 export function powerNumbers() {
   const out = [];

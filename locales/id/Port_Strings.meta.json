@@ -10729,6 +10729,11 @@
   "tr": "7b32cfca8c8c",
   "by": "claude-in-session"
  },
+ "combat.quickCut": {
+  "en": "b2ab4dc331bc",
+  "tr": "5640fdcc46de",
+  "by": "claude-in-session"
+ },
  "court.held.accused": {
   "en": "9e0570bf14b3",
   "tr": "238b53a4bf39",
@@ -21192,6 +21197,11 @@
  "loot.room.skew": {
   "en": "a30750ea539b",
   "tr": "d4d76ce7d5d6",
+  "by": "claude-in-session"
+ },
+ "loot.say.titansMending": {
+  "en": "27fdec28b803",
+  "tr": "d36be996aae0",
   "by": "claude-in-session"
  },
  "lootBanner.honour.aura": {
@@ -46564,6 +46574,16 @@
   "tr": "eb6726d2e110",
   "by": "claude-in-session"
  },
+ "stats.breakdown.draw": {
+  "en": "bfa50c7a3838",
+  "tr": "8c1a3bf7877a",
+  "by": "claude-in-session"
+ },
+ "stats.breakdown.drawTip": {
+  "en": "fcb4d89c68a7",
+  "tr": "2880350de6b2",
+  "by": "claude-in-session"
+ },
  "stats.breakdown.fists": {
   "en": "e59654af018d",
   "tr": "cad5dda0b292",
@@ -46827,6 +46847,21 @@
  "stats.rules.overhaul": {
   "en": "35d5415bc069",
   "tr": "9a27ec7124b8",
+  "by": "claude-in-session"
+ },
+ "stats.shot.pace": {
+  "en": "bcb79660f8a5",
+  "tr": "e696a9927581",
+  "by": "claude-in-session"
+ },
+ "stats.shot.paceTip": {
+  "en": "aa65010133cd",
+  "tr": "3982567a7a42",
+  "by": "claude-in-session"
+ },
+ "stats.shot.paceValue": {
+  "en": "5e9588077c06",
+  "tr": "db018c926b89",
   "by": "claude-in-session"
  },
  "stats.skill": {

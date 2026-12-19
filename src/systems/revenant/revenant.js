@@ -117,11 +117,11 @@ export const REVENANT_MIN_LEVEL = 3;
  *  offline "Unchanged offline"): online, a character's revenants wait for this Renown (revenantHeld) - an evening's play
  *  past the elites' 5 (eliteFoes.js ELITE_FOE_MIN_RENOWN), so a returning elite always finds elites standing. */
 export const REVENANT_MIN_RENOWN = 10;
-/** How many living revenants hunt a character. UNQUIET (section 46; the owner: "rarer"): three - and while three hunt the
- *  player none other rises (no foe is marked - systems/revenant/unquietMark.js - and a marked one is no candidate); it was
- *  five, a sixth replacing the weakest, oldest. A deserter or a betrayer past it still buries the weakest, oldest; a
- *  kinsman's killer handed to an heir joins them past it (AUDIT UNQUIET). The Dread hunts no one - it waits at home - and
- *  is not counted (`huntingRevenants`). */
+/** How many revenants may hunt a character before another may rise: while this many hunt, no foe is marked
+ *  (systems/revenant/unquietMark.js) and a marked one is no candidate. The cap stops a rising and nothing more. A sworn
+ *  one that deserts or betrays, and a kinsman's killer handed to an heir, hunt past it, and no other revenant is
+ *  forgotten to make room: that one may be the very foe the player means to beat or spare. The Dread hunts no one - it
+ *  waits at home - and is not counted (`huntingRevenants`). */
 export const REVENANT_MAX = 3;
 /** The highest rank a revenant climbs to. */
 export const REVENANT_MAX_RANK = 5;
@@ -427,7 +427,7 @@ function ensureMirror(player) {
     const r = _state.list[i], s = saved.get(r.id);
     // RVN11b (22.2): and one that deserted since - its pack was split between its record and the player's, who reloaded
     // to before it: it comes back as the save had it. AUDIT FEUD: a betrayal splits it the same (RVN11c); and one
-    // forgotten since (the cap, the fallen's prune) comes back so too - its pack is no one's to lose. AUDIT FEUD 2: by
+    // forgotten since (the fallen's prune) comes back so too - its pack is no one's to lose. AUDIT FEUD 2: by
     // any road (its history keeps twelve deeds - a leaving scrolls off), and at the save's OWN revision: a newer save's
     // copy still wins, and the restore leaks into no other save
     if (s?.sworn && s.companion?.items?.length && !r.sworn) { _state.list[i] = { ...s }; continue; }
@@ -477,17 +477,6 @@ function prune() {
   if (tombs.length > REVENANT_TOMBS_MAX) {
     const drop = new Set(tombs.slice(0, tombs.length - REVENANT_TOMBS_MAX));
     _state.list = _state.list.filter((r) => !drop.has(r));
-  }
-}
-/** Past the cap: the weakest, oldest living one is forgotten - a tombstone, so no older save raises it again - never
- *  `keep` (one just turned from the sworn - RVN11b), one standing in the world, one holding a piece of mine, or the
- *  Dread (UNQUIET: it hunts no one, and is not counted - `huntingRevenants`). A birth never needs it: none is born past
- *  the cap (revenantDeed). */
-function trimLiving(keep) {
-  const living = huntingRevenants();
-  if (living.length > REVENANT_MAX) {
-    const drop = living.filter((x) => x !== keep && !x.out && !x.took?.length).sort((x, y) => x.rank - y.rank || x.born - y.born)[0];   // RVN8: never one holding a piece of mine   // AUDIT (2026-10-02): never one standing in the world   // UNQUIET: never the Dread (AUDIT UNQUIET: not among those that hunt - `living` holds none)
-    if (drop) bury(drop);
   }
 }
 const deed = (r, d, at, extra = null) => { r.history.push({ deed: d, at, ...(extra ?? {}) }); if (r.history.length > HISTORY_MAX) r.history.splice(0, r.history.length - HISTORY_MAX); };   // RVN10: a felling names its companion
@@ -1484,8 +1473,8 @@ let _swornLeft = null;
 export function setSwornLeftListener(fn) { _swornLeft = typeof fn === 'function' ? fn : null; }
 /** RVN11b: what a deserter kept and gave back, for its card (this session's; a reload's card says less). */
 const _desertWords = new Map();
-/** RVN11b (22.2): DESERTED - a sworn one under DESERT.AT leaves: no longer sworn, a living revenant again (its rank kept,
- *  the `deserted` deed, "the Oathbreaker" whatever its rank), due as a return is (UNQUIET: two to four days, one to two by vengeance); its pack split (OPEN 18) - the
+/** RVN11b (22.2): DESERTED - a sworn one under DESERT.AT leaves: no longer sworn, a living revenant again, past the cap
+ *  if need be (REVENANT_MAX) (its rank kept, the `deserted` deed, "the Oathbreaker" whatever its rank), due as a return is (UNQUIET: two to four days, one to two by vengeance); its pack split (OPEN 18) - the
  *  more valuable half kept on its record (RVN8's `took`, room for TOOK_MAX: carried at its stands and given back as a
  *  theft is), the rest into my pack and its gold into my purse. Its body leaves through its portal (the companion layer:
  *  no longer the party's); its notice is its card. Answers the record, or null. */
@@ -1499,7 +1488,6 @@ export function revenantDeserts(player, r, { now = nowMinutes(), rolls = Math.ra
   r.dueAt = dueFrom(now, rolls, r);   // UNQUIET: by its ambition
   r.notice = 'deserted';
   deed(r, 'deserted', now);
-  trimLiving(r);   // a living one again: the cap holds
   _desertWords.set(r.id, { kept: kept.map((it) => takenName(it)), back: back.length });
   touch(r);
   persist();
@@ -1524,8 +1512,8 @@ function splitPack(player, r) {
 /** RVN11c (bible/12-Enhanced-AI/Feud-Arc.md 22.3): BETRAYED - a sworn one under BETRAY.AT, Unhinged, Craven or Brutal,
  *  turns on me: out of the party, its rank up (never past 5; its signature drawn at 2), "the Betrayer" whatever its rank,
  *  the `betrayed` deed; its pack as a deserter's (what it may hold it carries on its record - recovered when it falls -
- *  the rest, and its gold, to me); the cap held; its member forgotten. The host stands it, hostile, where its body stood
- *  (applyRevenant's `turned`). Answers the record, or null. */
+ *  the rest, and its gold, to me); it hunts past the cap if need be (REVENANT_MAX); its member forgotten. The host
+ *  stands it, hostile, where its body stood (applyRevenant's `turned`). Answers the record, or null. */
 export function revenantBetrays(player, r, { now = nowMinutes(), rolls = Math.random } = {}) {
   if (revenantHeld()) return null;   // RENOWN-GATE: held - none turns on me where it stands (a hostile one stood); it stays sworn until the gate opens
   if (!r?.sworn || r.defeated) return null;
@@ -1540,7 +1528,6 @@ export function revenantBetrays(player, r, { now = nowMinutes(), rolls = Math.ra
   r.dueAt = dueFrom(now, rolls, r);   // should it get away (UNQUIET: by its ambition)
   r.notice = null;
   deed(r, 'betrayed', now);
-  trimLiving(r);
   touch(r);
   persist();
   try { _swornLeft?.(r.id); } catch { /* the party's bookkeeping is no record's failure */ }

@@ -1215,7 +1215,7 @@
   {
     "name": "VAMP-heal-never-sent",
     "file": "game-server/src/seatVitals.js",
-    "old": "    seat.send?.({ t: 'gain', h });\n",
+    "old": "    seat.send?.({ t: 'gain', h, ...said });\n",
     "new": "",
     "tests": [
       "test/server/gameserver_pools.test.js"

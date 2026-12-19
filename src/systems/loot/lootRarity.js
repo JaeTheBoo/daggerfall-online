@@ -1219,8 +1219,9 @@ export const LEGENDARY_POWERS = Object.freeze({
     brief: '10% chance to strike twice', text: 'Each hit has a 10% chance to strike again for the same damage' }),
   'the-warden': Object.freeze({ name: 'Last Stand', kind: 'laststand', below: 25, less: 25,
     brief: '-25% damage taken when low', text: 'Below 25% health, you take 25% less damage' }),
-  titanheart: Object.freeze({ name: 'Unyielding', kind: 'unyielding', most: 25,
-    brief: 'No hit takes over 25% health', text: 'No single hit can take more than 25% of your health' }),
+  // a heal after the blow rather than a cap on it, which would keep the most off the hardest foes (titansMending.js)
+  titanheart: Object.freeze({ name: "Titan's Mending", kind: 'mending', hit: 30, heal: 30, rounds: 2, recover: 30,
+    brief: 'Heal 30% after a 30% hit (30s)', text: 'An enemy hit that takes 30% of your health or more heals 30% of your health over 10 s. Recovers in 30 s' }),
   'aegis-of-dawn': Object.freeze({ name: 'Dawnward', kind: 'dawnward', charges: 5,
     brief: 'Every 6th hit on you is blocked', text: 'Each enemy hit on you adds a charge. At 5 charges, the next hit is blocked completely' }),
   'lysandus-visor': Object.freeze({ name: "The Ghost-King's Vigil", kind: 'vigil', below: 33, heal: 20, recover: 60,
