@@ -197,8 +197,9 @@ The Settlements tab). The board also opens the Work tab and the Market.
 **Writs.** Court writs ask a region's materials from the Stores and pay Marks (units x value x 1.2), XP and Renown,
 three an account a day. A region's writs ask what its land holds, as the game server's judge reads it off the map
 (`server-account/src/judgedLand.js`). Crafting writs ask potions, dishes or Repair Kits the character made, from the guild that
-would want them, three an account a day. A potion's writ raises Alchemy, a dish's Provisioning and a kit's Smithing. Guild writs and commissions move Marks a guild or player already holds,
-standing seven days.
+would want them, three an account a day. A potion writ asks for one effect, and any potion with it that the character
+mixed counts (Potion-Mixing.md). A potion's writ raises Alchemy, a dish's Provisioning and a kit's Smithing. Guild
+writs and commissions move Marks a guild or player already holds, standing seven days.
 
 **The Market.** A listing is a Stores material or a crafted piece, in Marks (or a realm character's gold, walled off
 from anything that earns Marks), for 72 hours on every board. A buyer in the listing's region takes it at once;

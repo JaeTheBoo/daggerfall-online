@@ -241,5 +241,32 @@
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]
+  },
+  {
+    "name": "MIXPAGE-effect-name-english",
+    "file": "src/systems/mixEffectNames.js",
+    "old": "  restoreHealth: () => t('mix.effect.restoreHealth', 'Restore Health'),",
+    "new": "  restoreHealth: () => t('mix.effect.restoreHealth', 'Restore Life'),",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-effect-name-key",
+    "file": "src/systems/mixEffectNames.js",
+    "old": "t('mix.effect.fortifyStrength', 'Fortify Strength')",
+    "new": "t('mix.effect.restoreHealth', 'Fortify Strength')",
+    "tests": [
+      "test/systems/l10n1b.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-effect-name-own",
+    "file": "src/systems/mixEffectNames.js",
+    "old": "  return Object.hasOwn(NAMES, id) ? NAMES[id]() : english;",
+    "new": "  return NAMES[id] ? NAMES[id]() : english;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
   }
 ]

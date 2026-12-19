@@ -14,7 +14,7 @@ import { accountProf, accountRefusalText, SESSION_KEY } from '../../../src/net/a
 import { createProfBook } from '../../../src/net/profBook.js';
 import { utcDay } from '../../../src/net/marksLaw.js';
 import { ALCHEMY_RANK_XP, alchemyDiscoveryXp } from '../../../src/net/alchemyRanks.js';
-import { MIX_INGREDIENTS } from '../../../src/net/mixTables.js';
+import { MIX_EFFECTS, MIX_INGREDIENTS } from '../../../src/net/mixTables.js';
 import {
   MIX_INGREDIENTS_MOST,
   mixEffectById,
@@ -41,6 +41,7 @@ import { potionsMadeOf, potionsMadeText, mixDoneText, mixedText, mixItems } from
 import { shownItemName } from '../../../src/systems/item/itemInfo.js';
 import { setPref } from '../../../src/systems/uiPrefs.js';
 import { maskText } from '../../../src/net/nameFilter.js';
+import { MIX_EFFECT_WORDS, mixEffectWord } from '../../../src/systems/mixEffectNames.js';
 
 const DAY = 86_400;
 const NOON = utcDay(T0) * DAY + 12 * 3600;
@@ -458,4 +459,17 @@ test('THE BREW, RETIRED: a new brew is refused and nothing moves; one the servic
   } finally {
     Date.now = realNow;
   }
+});
+
+test("THE EFFECTS' NAMES: every effect of the table has its own line in the text tables, in the table's order, its English the table's name; an effect with no line says the English it is given (mutants: a line's English; its key; the table's own lines)", () => {
+  assert.deepEqual(
+    MIX_EFFECT_WORDS,
+    MIX_EFFECTS.map((e) => e.id),
+  );
+  assert.deepEqual(
+    MIX_EFFECTS.map((e) => mixEffectWord(e.id, '')),
+    MIX_EFFECTS.map((e) => e.name),
+  );
+  assert.deepEqual([mixEffectWord('telekinesis', 'Telekinesis'), mixEffectWord('toString', 'x')], ['Telekinesis', 'x']);
+  assert.equal(mixEffectName('fortifyStrength'), 'Fortify Strength');
 });

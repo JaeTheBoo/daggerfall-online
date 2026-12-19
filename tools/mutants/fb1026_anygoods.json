@@ -2,12 +2,12 @@
   {
     "name": "ANY-GOODS-witness-asked-again",
     "file": "server-account/src/craftWrits.js",
-    "old": "AND potion = ${potion}), 0)",
-    "new": "AND potion = ${potion} AND witnessed = 1), 0)",
+    "old": "k.value NOT IN (${COUNTER_SQL}))), 0)",
+    "new": "k.value NOT IN (${COUNTER_SQL})) AND m.witnessed = 1), 0)",
     "tests": [
       "test/net/fb1026_anygoods.test.js"
     ],
-    "note": "a brew of the pack's goods fills nothing again - the report's \"0 brewed by you\""
+    "note": "a mix of the pack's goods fills nothing again - the report's \"0 mixed by you\""
   },
   {
     "name": "ANY-GOODS-goods-wall-refused-again",
@@ -32,11 +32,11 @@
   {
     "name": "ANY-GOODS-station-unsaid",
     "file": "src/net/craftWritLaw.js",
-    "old": "      return t(\n        'prof.craftWrit.shortBrew',\n        'Brew {n, number} more yourself at an alchemy station - found or bought bottles do not count',\n        { n: w.qty - h.made },\n      );",
-    "new": "      return t('prof.craftWrit.shortBrew', 'Brew {n, number} more yourself - found or bought bottles do not count', {\n        n: w.qty - h.made,\n      });",
+    "old": "      return t(\n        'prof.craftWrit.shortMix',\n        'Mix {n, number} more yourself at an alchemy station - found or bought bottles do not count',\n        { n: w.qty - h.made },\n      );",
+    "new": "      return t('prof.craftWrit.shortMix', 'Mix {n, number} more yourself - found or bought bottles do not count', {\n        n: w.qty - h.made,\n      });",
     "tests": [
       "test/net/fb1026_anygoods.test.js"
     ],
-    "note": "the brew asked with no word of where - a potion maker away from a station is the client's mix"
+    "note": "the mix asked with no word of where"
   }
 ]

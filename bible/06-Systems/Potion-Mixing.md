@@ -108,6 +108,13 @@ fourth from 90, and "?" before. Offline it shows none.
 the service tells the page the effects a character found beside its crafts. The rank-50 and rank-100 choices describe
 the mix: the Brewer's second potion, the Distiller's and the Master Alchemist's strength, and Frugal.
 
+**Potion writs.** A crafting writ asks for potions with one helpful effect that two gathered ingredients share
+(`src/net/craftWritLaw.js` `WRIT_EFFECTS`, 40 effects). Its cost is those two ingredients at their lowest values, and
+its tier the higher of theirs. The Temple of Stendarr asks for the remedies, the Fighters Guild for Strength and
+Fatigue, and the Mages Guild for the rest. Each potion with the effect that the character mixed counts, whatever else
+it carries. A mix of the Apothecaries' goods alone counts for nothing (`server-account/src/craftWrits.js`
+`mixedLeftSql`). The bottles leave the pack, those with the fewest effects first.
+
 **The brew, retired.** The station no longer brews Daggerfall Unity's 20 recipes. The service answers a brew it decided
 before, so one whose answer was lost still mints its potions, and refuses a new one (`prof-brew-retired`). The potion
 maker is Daggerfall Unity's everywhere. Online, a mix there earns no Alchemy XP and says so
@@ -128,6 +135,8 @@ the 25% floor on success, the factor's cap of 140, and the game's costs.
 - `src/net/mixTables.js` - the effects, the ingredients and the apparatus
 - `src/systems/alchemyItems.js` - `mixedPotionOf`, a made word's bottle; `potionsMadeOf`, an answer's bottles, and its words
 - `src/systems/mixShown.js` - an effect's name, a mixed potion's name and lines, an ingredient's seen effects
+- `src/systems/mixEffectNames.js` - each effect's name in the text tables
+- `src/net/craftWritLaw.js`, `server-account/src/craftWrits.js` - the potion writs' effects, bottles and count
 - `src/ui/professions/mixPage.js` - the Mix page; `src/ui/alchemyCard.js` - a bottle's and an ingredient's card
 - `src/systems/potions.js` - `bottleBundle` and `itemPotionBundle`, a bottle's bundle on the page
 - `server-account/src/mixing.js`, `migrations/0241_alchemy_mixes.sql` - the service's mix and the effects found
@@ -136,6 +145,7 @@ the 25% floor on success, the factor's cap of 140, and the game's costs.
 - `test/net/mixstation.test.js` - the service's mix: the stats, the dice, the counter's goods, the refusals, the word
 - `test/server/gameserver_mixdrink.test.js` - the judge's mixed bottle, a forged one, and the page's readers
 - `test/ui/professions/mixpage.test.js` - the Mix page, its press, the minted bottles, the cards and the retired brew
+- `test/net/craftwrits_law.test.js`, `test/net/craftwrits_service.test.js` - the potion writs
 
 ## Open
 
@@ -143,6 +153,5 @@ the 25% floor on success, the factor's cap of 140, and the game's costs.
 - The Stores keep 72 of the ingredients. Thirteen of Daggerfall Unity's creature parts and the 94 new ingredients
   have no key until their items and foes come.
 - The classic skin's info box names a mixed bottle but lists none of its effects.
-- A potion writ still asks for one of the 20 classic recipes, which the station no longer brews.
 - An Apothecaries' hall gives Alchemy no step. Its step gave a brew a Potent chance, and a mix has none.
 - The service still counts unbruised herbs, but no mix reads the count.

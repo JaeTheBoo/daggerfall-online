@@ -33,14 +33,14 @@ export function createCraftWritHost({ player, session, checkpoint, saved, book }
   return {
     /**
      * WHAT THE CHARACTER HOLDS TOWARD A WRIT: `pack` its goods in the pack that may go, `made` what the service counts as
-     * its own (a potion writ's witnessed brews not yet given, a piece writ's own pieces in the pack), `ready` whether
+     * its own (a potion writ's mixed potions not yet given, a piece writ's own pieces in the pack), `ready` whether
      * both cover the count.
      * @param {any} w
      */
     held(w) {
       if (w?.kind === 'potion') {
         const pack = craftGoodsHeld(player()?.items ?? [], w);
-        const made = Math.max(0, Number(w.brewed) || 0);
+        const made = Math.max(0, Number(w.mixed) || 0);
         return { pack, made, ready: pack >= w.qty && made >= w.qty };
       }
       const made = piecesOf(w).length;

@@ -4,6 +4,7 @@
 // account service reads; the page says it through the text tables. A maker's name is starred as any player's name is.
 // Alchemy is online alone: offline no rank is read, and an ingredient's card shows no effect.
 import { t } from './textManager.js';
+import { mixEffectWord } from './mixEffectNames.js';
 import { maskText } from '../net/nameFilter.js';
 import { MIX_ROUND_S, mixEffectById, mixIngredientOf, mixRecordOk, mixShownEffects } from '../net/mixLaw.js';
 
@@ -24,7 +25,7 @@ export function mixRank() {
 /** An effect's name in the player's language, or '' for no effect. @param {unknown} id */
 export function mixEffectName(id) {
   const effect = mixEffectById(id);
-  return effect ? t(`mix.effect.${effect.id}`, effect.name) : '';
+  return effect ? mixEffectWord(effect.id, effect.name) : '';
 }
 
 /** A mixed potion's name as shown: its maker's, starred, else "Potion of" its first effect. @param {import('../net/mixLaw.js').MixRecord} record */

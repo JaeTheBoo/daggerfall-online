@@ -1,11 +1,8 @@
-// FIELD BUGS 2026-10-26 ANY-GOODS (#bug-reports, "Crafting writs not accepting": "I brewed the 7 heal true potions
-// myself and its showing like I haven't made any"; the owner: "Crafting writs should work with even store bought
-// ingredients. I hate this"; bible/01-Overview/bugs/Field-Bugs-2026-10-26.md) - a crafting writ is filled by what the
-// character MADE, whatever it was made of: a brew that spent loose units (looted, or bought with gold at a shop - a
-// station's put-in from the pack, AUDIT BAG-CRAFT A1) counts as any other (craftWrits.js brewedLeftSql no longer asks
-// migration 0145's `witnessed`), and a dish or kit made of them fills one (pieceOkSql: a piece walled by its goods,
-// `products.loose` 1). A piece BOUGHT back with gold on the market (`bought_with` 'gold', `loose` 0) still fills none.
-// Driven through the real Worker over node:sqlite with every migration applied (test/accountDb.mjs).
+// ANY-GOODS - a crafting writ is filled by what the character MADE, whatever it was made of: a mix that spent loose
+// units (looted, or bought with gold at a shop - a station's put-in from the pack) counts as any other (craftWrits.js
+// mixedLeftSql never asks `witnessed`), and a dish or kit made of them fills one (pieceOkSql: a piece walled by its
+// goods, `products.loose` 1). A piece BOUGHT back with gold on the market (`bought_with` 'gold', `loose` 0) still fills
+// none. Driven through the real Worker over node:sqlite with every migration applied (test/accountDb.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -13,7 +10,8 @@ import { standService, T0 } from '../accountDb.mjs';
 import { recipeById } from '../../src/net/recipeLaw.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { layRecord } from '../realmSeat.mjs';
-import { craftWritOf, writPotionKey, craftShortText } from '../../src/net/craftWritLaw.js';
+import { craftWritOf, craftShortText } from '../../src/net/craftWritLaw.js';
+import { mixKeyOf, mixPotion, mixToolsOf } from '../../src/net/mixLaw.js';
 import { GROUP_TEMPLATE_INDICES } from '../../src/systems/item/itemTemplatesData.js';
 
 const DAY = 86_400;
@@ -23,9 +21,21 @@ Date.now = () => _now * 1000;
 test.after(() => { Date.now = realNow; });
 let _rid = 0;
 const rid = () => `ag-${String(++_rid).padStart(8, '0')}`;
-const HEALING = ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'];
+const realRandom = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
+/** The service's dice steered: every four-byte draw all `b` while `fn` runs - 0 the lowest roll, every try made. */
+async function steered(b, fn) {
+  globalThis.crypto.getRandomValues = (arr) => (arr.byteLength === 4 ? (new Uint8Array(arr.buffer, arr.byteOffset, 4).fill(b), arr) : realRandom(arr));
+  try {
+    return await fn();
+  } finally {
+    globalThis.crypto.getRandomValues = realRandom;
+  }
+}
+/** Red Berries and Root Bulb: the world's herbs, sharing Restore Health alone. */
+const HEALING = ['p1:16', 'p1:13'];
+const HEAL = mixPotion({ templates: [16, 13], tools: mixToolsOf([], true), rank: 0, intelligence: 50, luck: 50 }).record;
 const BOTTLE = GROUP_TEMPLATE_INDICES.UselessItems1[1];
-const bottles = (product, n) => ({ group: 'UselessItems1', templateIndex: BOTTLE, potionRecipeKey: writPotionKey(product), stackCount: n, value: 50 });
+const bottles = (n) => ({ group: 'UselessItems1', templateIndex: BOTTLE, mix: HEAL, potionRecipeKey: mixKeyOf(HEAL), stackCount: n, value: 50 });
 const dish = (pv) => ({ group: 'UselessItems2', templateIndex: 685, provenance: pv, recipe: 'stew:north', name: 'Hunter\'s Stew' });
 
 async function stand() {
@@ -48,10 +58,10 @@ async function stand() {
       .run(w.product, w.tier, w.faction, w.qty, w.pay, w.xp, w.renown, w.track, who.id, slot, day);
     return { ...w, id: raw.prepare('SELECT id FROM craft_writs WHERE player = ? AND slot = ? AND day = ?').get(who.id, slot, day).id };
   };
-  /** a brew whose every ingredient is the pack's - loose units, as a station's put-in leaves a looted or gold-bought herb */
-  const brewLoose = async (who, potion, keys) => {
-    for (const k of keys) give(who, k, 'loose', 1);
-    const r = await s.call('/v1/prof/brew', { character: who.character, potion, keys, rid: rid() }, who.secret);
+  /** a mix whose every ingredient is the pack's - loose units, as a station's put-in leaves a looted or gold-bought herb */
+  const mixLoose = async (who, tries, keys) => {
+    for (const k of keys) give(who, k, 'loose', tries);
+    const r = await steered(0, () => s.call('/v1/prof/mix', { character: who.character, keys, tries, rid: rid() }, who.secret));
     assert.equal(r.status, 200, JSON.stringify(r.body));
     return r.body;
   };
@@ -63,20 +73,20 @@ async function stand() {
     return r.body.pieces.map((p) => p.provenance);
   };
   const deliver = (who, id, extra = {}) => s.call('/v1/writs/craft', { character: who.character, id, rid: rid(), realm: who.at(), ...extra }, who.secret);
-  return { ...s, raw, give, balance, record, pack, board, aim, brewLoose, cookLoose, deliver };
+  return { ...s, raw, give, balance, record, pack, board, aim, mixLoose, cookLoose, deliver };
 }
 
-test('ANY-GOODS service: a potion writ filled wholly by brews of the pack\'s goods (every ingredient loose - looted, or bought with gold at a shop): the card counts them, the bottles leave the record and the pay is struck (mutants: the witness asked again)', async () => {
+test('ANY-GOODS service: a potion writ filled wholly by mixes of the pack\'s goods (every ingredient loose - looted, or bought with gold at a shop): the card counts them, the bottles leave the record and the pay is struck (mutants: the witness asked again)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   await s.board(mac);
-  const w = s.aim(mac, 0, 'potion:healing');
+  const w = s.aim(mac, 0, 'mix:restoreHealth');
   assert.equal(w.qty, 4);
-  await s.brewLoose(mac, 'healing', HEALING);
-  await s.brewLoose(mac, 'healing', HEALING);
-  assert.deepEqual(s.raw.prepare('SELECT witnessed FROM prof_brews WHERE char_id = ?').all(mac.character).map((r) => r.witnessed), [0, 0], 'neither brew a witness, as the record keeps it');
-  assert.equal((await s.board(mac)).writs[0].brewed, 4, 'the card counts both');
-  s.pack(mac, [bottles('potion:healing', 4)]);
+  await s.mixLoose(mac, 2, HEALING);
+  await s.mixLoose(mac, 2, HEALING);
+  assert.deepEqual(s.raw.prepare('SELECT witnessed FROM prof_mixes WHERE char_id = ?').all(mac.character).map((r) => r.witnessed), [0, 0], 'neither mix a witness, as the record keeps it');
+  assert.equal((await s.board(mac)).writs[0].mixed, 4, 'the card counts both');
+  s.pack(mac, [bottles(4)]);
   const ok = await s.deliver(mac, w.id);
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
   assert.deepEqual([ok.body.pay, ok.body.writ.state, s.balance(mac), s.record(mac).items], [w.pay, 'mine', w.pay, []]);
@@ -103,8 +113,8 @@ test('ANY-GOODS service: a dish writ filled by stews cooked of the pack\'s goods
   assert.deepEqual([ok.body.pay, s.balance(mac), s.record(mac).items], [w.pay, w.pay, []]);
 });
 
-test('ANY-GOODS words: a potion writ short of brews asks a brew at an alchemy station - a potion maker anywhere else is the client\'s mix, which the service never sees (mutants: the station unsaid)', () => {
-  const w = { product: 'potion:healTrue', kind: 'potion', qty: 3 };
-  assert.equal(craftShortText(w, { pack: 7, made: 0 }), 'Brew 3 more yourself at an alchemy station - found or bought bottles do not count');
+test('ANY-GOODS words: a potion writ short of mixes asks a mix at an alchemy station, where the service sees it (mutants: the station unsaid)', () => {
+  const w = { product: 'mix:restoreHealth', kind: 'potion', qty: 3 };
+  assert.equal(craftShortText(w, { pack: 7, made: 0 }), 'Mix 3 more yourself at an alchemy station - found or bought bottles do not count');
   assert.equal(craftShortText(w, { pack: 2, made: 3 }), 'Carry 1 more of these bottles in your pack');
 });

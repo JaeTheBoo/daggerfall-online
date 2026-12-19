@@ -1364,7 +1364,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       else if (w.mix === true) { if (r.data?.found > 0) for (const [id] of r.data?.record?.e ?? []) noteMade('effects', id); }   // a mix's discoveries
       else if (Array.isArray(w.master)) state.master = { made: state.master.made === true || Number(r.data?.day) === masterDayOf(now() / 1000), last: r.data };   // MASTER-ART: the work made, its card; AUDIT HORIZONTAL B5: today's by an answer of today's day alone
       else if (!counterMade(recipeById(w.recipe)) || r.data?.firstPaid === true) noteMade('crafts', w.recipe);
-      // AUDIT CRAFT-WRITS C7: a brew, a dish or a kit moves what a crafting writ's card holds (its `brewed`, its `pieces`)
+      // AUDIT CRAFT-WRITS C7: a mix, a dish or a kit moves what a crafting writ's card holds (its `mixed`, its `pieces`)
       const made = w.brew === true || w.mix === true ? null : recipeById(w.recipe);
       if (w.brew === true || w.mix === true || made?.kind === 'dish' || made?.product === 'kit') { writCache.clear(); writGen++; }
       if (had) madeAnswered(r.data);   // the service's word goes with what it made (madeWords.js)
