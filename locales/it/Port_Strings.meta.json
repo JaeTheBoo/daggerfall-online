@@ -17454,6 +17454,11 @@
   "tr": "47c86e403450",
   "by": "claude-in-session"
  },
+ "gs.loot.refused.heavy": {
+  "en": "73599491f0e8",
+  "tr": "2f6965cdf9bb",
+  "by": "claude-in-session"
+ },
  "gs.loot.refused.wait": {
   "en": "00d6465844cc",
   "tr": "c72045483078",
@@ -39422,6 +39427,11 @@
  "quest.where.offMapPastBay": {
   "en": "88b2d3cb3116",
   "tr": "90b3981d0783",
+  "by": "claude-in-session"
+ },
+ "quickLoot.lootAll": {
+  "en": "a8d92d4a081d",
+  "tr": "946b95b32a92",
   "by": "claude-in-session"
  },
  "raid.ask.defend": {

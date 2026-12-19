@@ -1660,10 +1660,12 @@ once the restart is done (`Server-Update-Notice.md`). A caller with no key, or w
 nobody.
 
 **Sheet music.** A foe the character struck down may drop a sheet (`src/systems/musicBox.js`). The home rolls it on
-each kill the game server tells it, at the game's own chance on its own dice, and picks the tune off the music box
-the save holds (`server/src/homeSheets.js`). The sheet is minted under an id of the home's, laid in the save's pack
-and told as a numbered change that adds it, with the word `sheet` for the page to say. Where a home holds the rules
-the page rolls none of its own (`sheetServed.js`).
+each kill the game server tells it, at the game's own chance on its own dice (`server/src/homeSheets.js`). The tune
+is one the save's music box does not play and no list the save holds has a sheet of (`possessedItemLists`), picked
+evenly. Once every tune is played or held, no kill drops a sheet. The sheet is minted under an id of the home's,
+laid in the save's pack and told as a numbered change that adds it, with the word `sheet` for the page to say. Where
+a home holds the rules the page rolls none of its own (`sheetServed.js`). Its own roll follows the same rule over the
+pack, the wagon and the Materials Bag.
 
 **Portal Stones.** A shop's keeper sells them for Welkynd Shards as a craft, `portalBuy` (`n`, how many) from a
 building's seat (`src/systems/portalActs.js`): the judge runs the stone's own sale on the home's copy, so the shards
