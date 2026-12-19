@@ -13,6 +13,7 @@ import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { calculateSuccessfulHit } from '../../src/combat/formulas.js';
 import { pcaaoSuccessfulHit, pcaaoModules } from '../../src/combat/pcaao.js';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
+import { SKILLS } from '../../src/systems/skills.js';
 
 const ORC = 7;
 /** The highest level the level track pays for, and the percent of the misses it cuts there. */
@@ -41,13 +42,14 @@ const overhaulModules = pcaaoModules(
 
 const stats = () => ({ strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 });
 const skillsAt = (/** @type {number} */ value) => Object.fromEntries(Array.from({ length: 35 }, (_, index) => [index, value]));
-/** A player of `level` with average stats, skills at 40 and no armour. */
+/** A player of `level` with average stats, skills at 40 and no armour. It has no Dodging, which rolls after the cut
+ *  (combat/dodgeRoll.js), so a landing point is the cut's alone. */
 const player = (level = TOP_LEVEL) => ({
   isPlayer: true,
   level,
   raceId: 1,
   stats: stats(),
-  skills: skillsAt(40),
+  skills: { ...skillsAt(40), [SKILLS.Dodging]: 0 },
   career: { weaponArmorShieldsBitfield: 0, abilityFlagsAndSpellPointsBitfield: 0 },
   health: 50,
   maxHealth: 60,
@@ -129,7 +131,7 @@ test('hero accuracy: another client\'s foe strikes me at my own miss cut, as it 
   }
 });
 
-test('hero accuracy: a foe\'s blow at a player misses that share less often, under the cap, and keeps Dodging\'s order', () => {
+test('hero accuracy: a foe\'s blow at a player misses that share less often, under the cap, and a likelier blow stays likelier', () => {
   const cut = (/** @type {number} */ hitChance) => hitChanceWithHeroAccuracy(orc(TOP_MISS_CUT), player(), hitChance, MOST_HIT_CHANCE);
   assert.equal(cut(50), 65, 'half its blows missed; now 35 in 100 do');
   assert.equal(cut(80), 86);
@@ -137,7 +139,7 @@ test('hero accuracy: a foe\'s blow at a player misses that share less often, und
   assert.equal(cut(96), MOST_HIT_CHANCE, 'never past the cap');
   assert.equal(cut(MOST_HIT_CHANCE), MOST_HIT_CHANCE, 'a blow at the cap still misses 3 in 100');
   const chances = [LEAST_HIT_CHANCE, 20, 40, 60, 80].map(cut);
-  assert.ok(chances.every((chance, index) => index === 0 || chance > chances[index - 1]), 'more Dodging still means fewer hits');
+  assert.ok(chances.every((chance, index) => index === 0 || chance > chances[index - 1]), 'the cut keeps the order of the chances');
   assert.equal(hitChanceWithHeroAccuracy({ isPlayer: false, heroMissCut: 250 }, player(), 50, MOST_HIT_CHANCE), MOST_HIT_CHANCE, 'a cut past the whole miss stops at the cap');
 });
 

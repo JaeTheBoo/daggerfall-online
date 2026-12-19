@@ -28,7 +28,9 @@
 // be a node per swing for the session, so the removal is the law and
 // is pinned.
 // ═══════════════════════════════════════════════════════════════════
-import { setPlayerAttackHook } from '../combat/formulas.js';
+import { setPlayerAttackHook, registerAttackResolutionListener } from '../combat/formulas.js';
+import { dodgingWord, isFoeBlowAtPlayer } from '../combat/dodgeRoll.js';
+import { t } from '../systems/textManager.js';
 
 const RISE_MS = 950;
 let layer = null;
@@ -177,6 +179,22 @@ export function showFollowUp(damage, word, target = null) {
   return showNumber({ kind: 'hit', text: String(n), tag: word ? String(word) : null });
 }
 
+/** The words a player's Dodging earns on a foe's blow (combat/dodgeRoll.js dodgingWord), as the HUD says them. */
+const DODGING_WORDS = Object.freeze({
+  dodge: () => t('combat.dodge', 'Dodge'),
+  graze: () => t('combat.graze', 'Graze'),
+});
+
+/** The word my Dodging earned on a foe's blow at me (`dodge`, `graze`), alone under the reticle; nothing for null or
+ *  without the enhanced HUD. A blow the game server rolled says it from its frame (scenes/gsFoesHost.js servedRoll). */
+export function showDodgingWord(word) {
+  const say = word ? DODGING_WORDS[word] : null;
+  return say ? showWord(say(), word) : null;
+}
+
+/** The name the numbers hear every blow's resolution under, for a foe's blow at me that my page rolled. */
+const DODGING_HEARD = 'hitNumbers:dodging';
+
 let registered = false;
 /** Register with the formula seam - the enhanced HUD calls this once. */
 export function mountHitNumbers() {
@@ -186,6 +204,10 @@ export function mountHitNumbers() {
     const node = showNumber(numberFor(r));
     _lastHit = node && r?.hit && !r.ineffective ? { target: r.target ?? null, node, at: Date.now() } : null; // TELL9: the door's word joins it
   });
+  registerAttackResolutionListener(DODGING_HEARD, (resolution) => {
+    if (isFoeBlowAtPlayer(resolution.attacker, resolution.target) && !resolution.target.peer)
+      showDodgingWord(dodgingWord(resolution, resolution.damage));
+  });
 }
 /** For tests and the classic skin's guarantee: nothing registered. */
 export function unmountHitNumbers() {
@@ -193,6 +215,7 @@ export function unmountHitNumbers() {
   registered = false;
   _lastHit = null;
   setPlayerAttackHook(null);
+  registerAttackResolutionListener(DODGING_HEARD, null);
   if (layer) {
     layer.remove();
     layer = null;

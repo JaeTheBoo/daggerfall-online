@@ -30,7 +30,7 @@ import { stockSheet } from './character.js';
 import { CLAIM_MATERIAL_MOST } from './sheet.js';
 import { take } from './bucket.js';
 import { unveil } from './seatConceal.js';
-import { rollNotedAsSeat, rollAtSeat, rollWords } from './seatRolls.js';
+import { rollNotedAsSeat, rollAtSeatHeard, rollWords, dodgingWords } from './seatRolls.js';
 import { seatFollowUps, seatThorns } from './seatPowers.js';
 import { strikeCtx, strikeWords } from './itemSpells.js';
 import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge, decline } from './seatEvents.js';
@@ -611,7 +611,7 @@ export class RoomShots {
     const harm = { t: 'harm', i: foe.i, dmg: 0, k: 'arrow', ra: 1 };
     if (foe.enc) harm.xs = 1;
     seat.sheet ??= stockSheet();
-    const rolled = rollAtSeat(foe.entity, seat, () =>
+    const { dmg: rolled, resolution } = rollAtSeatHeard(foe.entity, seat, () =>
       calculateAttackDamage(foe.entity, seat.sheet, {
         weapon,
         blowInfo: aimedBlowInfo({ aimed }),
@@ -621,6 +621,7 @@ export class RoomShots {
       }),
     );
     harm.dmg = partyFoeHits(Math.max(0, rolled), foeFighters(foe, room.nowMs), seat);
+    Object.assign(harm, dodgingWords(resolution, harm.dmg));
     this._seat(seat, room.nowMs).kept++;
     room.vitals?.harm(seat, foe, harm.dmg, room.nowMs, harm);
     seatThorns(room, seat, foe, harm, room.nowMs);

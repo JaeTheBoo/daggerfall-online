@@ -47,8 +47,8 @@
   {
     "name": "GSMARKS-the-swing-scaled-twice",
     "file": "game-server/src/foes.js",
-    "old": "const rolled = rollAtSeat(f.entity, seat, () =>",
-    "new": "const rolled = ((_e, _s, roll) => roll())(f.entity, seat, () =>",
+    "old": "const { dmg: rolled, resolution } = rollAtSeatHeard(f.entity, seat, () =>",
+    "new": "const { dmg: rolled, resolution } = ((_e, _s, roll) => ({ dmg: roll(), resolution: null }))(f.entity, seat, () =>",
     "tests": [
       "test/server/gameserver_marks.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "GSMARKS-the-shaft-scaled-twice",
     "file": "game-server/src/shots.js",
-    "old": "const rolled = rollAtSeat(foe.entity, seat, () =>",
-    "new": "const rolled = ((_e, _s, roll) => roll())(foe.entity, seat, () =>",
+    "old": "const { dmg: rolled, resolution } = rollAtSeatHeard(foe.entity, seat, () =>",
+    "new": "const { dmg: rolled, resolution } = ((_e, _s, roll) => ({ dmg: roll(), resolution: null }))(foe.entity, seat, () =>",
     "tests": [
       "test/server/gameserver_marks.test.js"
     ]

@@ -1,0 +1,210 @@
+[
+  {
+    "name": "DODGE-the-curve-never-slows",
+    "file": "src/combat/dodgeRoll.js",
+    "old": "  if (points <= curve.knee) return curve.perPoint * points;\n  const past",
+    "new": "  if (points >= 0) return curve.perPoint * points;\n  const past",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-the-slope-breaks-at-the-knee",
+    "file": "src/combat/dodgeRoll.js",
+    "old": "(curve.room * past) / (past + curve.room / curve.perPoint);",
+    "new": "(curve.room * past) / (past + curve.room);",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-the-bands-miss-the-dice",
+    "file": "src/combat/dodgeRoll.js",
+    "old": "  const reach = Math.ceil(hitChance);",
+    "new": "  const reach = hitChance;",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-nothing-grazes",
+    "file": "src/combat/dodgeRoll.js",
+    "old": "  return rolled < lands * (1 - grazeChance(dodging) / WHOLE_CHANCE) ? BLOW_BANDS.hit : BLOW_BANDS.graze;",
+    "new": "  return BLOW_BANDS.hit;",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-every-landing-grazes",
+    "file": "src/combat/dodgeRoll.js",
+    "old": "  if (notes && band === BLOW_BANDS.graze && !notes.hit) notes.grazed = true;",
+    "new": "  if (notes && band === BLOW_BANDS.graze) notes.grazed = true;",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-a-graze-keeps-all",
+    "file": "src/combat/dodgeRoll.js",
+    "old": "Math.max(1, Math.round(damage * GRAZE_KEEPS))",
+    "new": "damage",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-a-graze-can-take-all",
+    "file": "src/combat/dodgeRoll.js",
+    "old": "Math.max(1, Math.round(damage * GRAZE_KEEPS))",
+    "new": "Math.round(damage * GRAZE_KEEPS)",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-the-stock-sum-keeps-dodging",
+    "file": "src/combat/formulas.js",
+    "old": "  let mod = isFoeBlowAtPlayer(a, t) ? 0 : -Math.floor(skillValue(t, SKILLS.Dodging) / 4);",
+    "new": "  let mod = -Math.floor(skillValue(t, SKILLS.Dodging) / 4);",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-the-stock-core-forgets",
+    "file": "src/combat/formulas.js",
+    "old": "  if (isFoeBlowAtPlayer(attacker, target)) return landsPastDodging(chance, skillValue(target, SKILLS.Dodging), roll, notes);\n",
+    "new": "",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-the-overhaul-sum-keeps-dodging",
+    "file": "src/combat/pcaao.js",
+    "old": "  let mod = isFoeBlowAtPlayer(attacker, target) ? 0 : -int(skill(target, SKILLS.Dodging) / 2);",
+    "new": "  let mod = -int(skill(target, SKILLS.Dodging) / 2);",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-the-overhaul-forgets",
+    "file": "src/combat/pcaao.js",
+    "old": "  if (isFoeBlowAtPlayer(attacker, target))\n    return landsPastDodging(heroChance, skill(target, SKILLS.Dodging), roll, notes);\n",
+    "new": "",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-every-blow-dodges",
+    "file": "src/combat/dodgeRoll.js",
+    "old": "export const isFoeBlowAtPlayer = (attacker, target) => !!attacker && !attacker.isPlayer && !!target?.isPlayer;",
+    "new": "export const isFoeBlowAtPlayer = (attacker, target) => !!attacker && !!target;",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-the-stock-core-never-grazes",
+    "file": "src/combat/formulas.js",
+    "old": "  damage = grazeNoted(damage, notes);\n  // FormulaHelper.cs:699-701",
+    "new": "  // FormulaHelper.cs:699-701",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-the-overhaul-wears-the-whole-blow",
+    "file": "src/combat/pcaao.js",
+    "old": "  damage = grazeNoted(damage, notes);\n  // WEAR-VANILLA, the module off:",
+    "new": "  // WEAR-VANILLA, the module off:",
+    "tests": [
+      "test/combat/dodgeRoll.test.js",
+      "test/systems/wear_vanilla.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-a-mod-core-never-grazed",
+    "file": "src/combat/formulas.js",
+    "old": "    damage = grazeNoted(damage, notes);\n  } else {",
+    "new": "  } else {",
+    "tests": [
+      "test/server/gameserver_balancelog.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-grazed-twice",
+    "file": "src/combat/formulas.js",
+    "old": "  if (!notes?.grazed || notes.grazeTaken) return damage;",
+    "new": "  if (!notes?.grazed) return damage;",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-the-stats-show-the-skill",
+    "file": "src/combat/combatStats.js",
+    "old": "    dodge: dodgeChance(skillValue(entity, SKILLS.Dodging)),",
+    "new": "    dodge: skillValue(entity, SKILLS.Dodging),",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-any-word-on-the-wire",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.dw != null && !DODGING_BY_CODE.has(frame.dw)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-a-peer-word-on-my-screen",
+    "file": "src/ui/hitNumbers.js",
+    "old": "    if (isFoeBlowAtPlayer(resolution.attacker, resolution.target) && !resolution.target.peer)",
+    "new": "    if (isFoeBlowAtPlayer(resolution.attacker, resolution.target))",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-the-word-unsaid",
+    "file": "src/ui/hitNumbers.js",
+    "old": "  return say ? showWord(say(), word) : null;",
+    "new": "  return null;",
+    "tests": [
+      "test/combat/dodgeRoll.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-the-seat-unheard",
+    "file": "game-server/src/seatRolls.js",
+    "old": "    if (heard.attacker === entity && heard.target === seat.sheet) resolution = heard;",
+    "new": "    if (heard.attacker === entity) resolution = heard;",
+    "tests": [
+      "test/server/gameserver_dodging.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-a-dodge-uncounted",
+    "file": "game-server/src/balanceLog.js",
+    "old": "    ...(resolution.dodged ? { dodged: 1 } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_balancelog.test.js"
+    ]
+  },
+  {
+    "name": "DODGE-a-graze-uncounted",
+    "file": "game-server/src/balanceLog.js",
+    "old": "    ...(resolution.grazed ? { grazed: 1 } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_balancelog.test.js"
+    ]
+  }
+]

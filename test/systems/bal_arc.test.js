@@ -137,7 +137,8 @@ test('BAL1 through the blow: a fresh blade strikes a third harder only with the 
 
 test('BAL2 one rule for every striker: a foe\'s weapon skill counts x1.5 to hit, its crit doubles a blow as the player\'s does; the armour term is the mod\'s', () => {
   const sword = createWeapon(120, 1);
-  const player = mkPlayer();
+  // no Dodging, so only the striker's terms move the count: a player's Dodging is rolled after the clamp (combat/dodgeRoll.js)
+  const player = mkPlayer({ skills: skillsAll(40, { [SKILLS.LongBlade]: 60, [SKILLS.Dodging]: 0 }) });
   const M = modsOf();
   // a hundred evenly spaced rolls: how many land is the chance (no crit: Critical Strike 0)
   const landed = (skill) => {
@@ -149,7 +150,7 @@ test('BAL2 one rule for every striker: a foe\'s weapon skill counts x1.5 to hit,
     }
     return n;
   };
-  assert.equal(landed(20), 62, 'Long Blade 20: ceil(20 x 1.5) = 30 to hit, on the bare player\'s flat 100');
+  assert.equal(landed(20), 82, 'Long Blade 20: ceil(20 x 1.5) = 30 to hit, on the bare player\'s flat 100');
   assert.equal(landed(30) - landed(20), 15, 'ten more skill is fifteen more to hit, as the player\'s (it was ten)');
   assert.equal(landed(60), 97, 'the clamp still holds both ways (DISC19-D)');
   // the crit: Critical Strike 100 at Luck 50 lands one blow in four (100 / 4), x2.0 and +25 to hit
@@ -162,14 +163,14 @@ test('BAL2 one rule for every striker: a foe\'s weapon skill counts x1.5 to hit,
   assert.deepEqual(blow(100, 0.15), [20, true], 'a foe\'s crit multiplies by 1 + 20 x 0.05 = 2, the player\'s own (it was 1.5)');
   assert.deepEqual(blow(100, 0.24), [2 * blow(0, 0.24)[0], true], 'crit / (4 - 0) = 25%: 0.24 crits, and doubles');
   assert.equal(blow(100, 0.25)[1], false, 'and 0.25 does not (a foe\'s was crit / 5)');
-  // and a landed crit's aim: on a player who dodges at 100, Long Blade 0 lands at the 3% floor - a crit's +25 lands every
-  // one of the quarter of rolls that crit (it was +10: twelve)
-  const dodger = mkPlayer({ skills: skillsAll(40, { [SKILLS.Dodging]: 100 }) });
+  // and a landed crit's aim: on a player whose biography takes 50 off a foe's aim, Long Blade 0 lands at the 3% floor - a
+  // crit's +25 lands every one of the quarter of rolls that crit (it was +10: twelve). No Dodging, which rolls after it
+  const hardToHit = mkPlayer({ skills: skillsAll(40, { [SKILLS.Dodging]: 0 }), biographyAvoidHitMod: 50 });
   const landedOn = (crit) => {
     let n = 0;
     for (let i = 0; i < 100; i++) {
       const notes = { hit: false };
-      pcaaoAttackDamage(knight(0, crit), dodger, { weapon: sword, rolls: fixed(i / 100 + 0.001), dfRand: () => 0, modules: M, notes });
+      pcaaoAttackDamage(knight(0, crit), hardToHit, { weapon: sword, rolls: fixed(i / 100 + 0.001), dfRand: () => 0, modules: M, notes });
       if (notes.hit) n++;
     }
     return n;
