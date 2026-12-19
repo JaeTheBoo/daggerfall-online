@@ -5799,6 +5799,8 @@ ${paceControlsCss('tview')}
 .wplaque-mine { color: var(--brass); font-size: 11px; font-style: italic; opacity: 0.85; }
 .wplaque-row.mine .wplaque-mine { margin-left: 6px; }
 .wplaque-row.mine:not(:has(.wplaque-count)) .wplaque-mine { margin-left: auto; }
+/* the Loot All row over a list's pieces: brass, so it reads as an act and not a piece */
+.wplaque-row.wplaque-all > span:first-child { color: var(--brass); font-weight: 600; }
 /* QUICK-LOOT B3: THE HIGHLIGHT. Negative margins with matching padding
    so the band reaches the plaque's inner edges without the row's own
    box moving - a highlight that reflowed the list would shift every

@@ -54,7 +54,8 @@ line at its top is not honed. The Imbue and the Reforge draw lines with no lean;
 **Seen.** A card compares every line, by kind and param, against the piece it would replace (`new` for a line the worn
 piece lacks). A **junk** mark sells every junk piece in one press at a shop's Sell and is never quick-looted.
 **Salvage every Magic** in one press. Quick loot takes all gear, Magic and up, or Rare and up; gold, supplies and quest
-items always.
+items always. A list of two pieces or more leads with a **Loot All** row, lit first (`src/systems/quickLoot.js`
+`withLootAllRow`). A press on it takes what the Take everything key takes, as far as the pack can carry.
 
 **Scrying** (`src/systems/loot/lootScry.js` `SCRY_PRICE`: 3 Welkynd Shards and 500 gold). Name a family, or an unfound
 codex record, and the guild reveals the nearest undiscovered dungeon of that family's kinds in the region. Nothing to

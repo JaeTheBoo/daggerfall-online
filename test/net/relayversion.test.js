@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world412: 'dd969a67bc3fbd713843f816cfef1e41c936860d743d0445cb01d49d54825fec',   // world410's relay whose character homes lay no sheet music the character already has
   world410: 'c96c27d28e818b0d093d836f4107de8cd9bd4878e82d22f16347b2182aa47346',   // world408's relay on the lore land past the Bay: its ground, cities, isles, lakes and rivers (GROUND_LAW 9), and its Sky-Ketch east of every city
   world408: '3938833073b38ffbb59a00ceebd418737733a6c1044b524e07a2b0e038e4f2fe',   // world407's relay whose bundle's foes, built against a player past level 10, miss that player less often
   world407: '2039b37f346d6e0a32ff0588c031b54a8f6e5d071fdbccbca61eea45e5781d69',   // world405's relay whose bundle's Titanheart carries Titan's Mending
