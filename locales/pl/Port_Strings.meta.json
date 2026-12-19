@@ -6389,6 +6389,11 @@
   "tr": "8af518b3a6b2",
   "by": "claude-in-session"
  },
+ "gs.loot.refused.heavy": {
+  "en": "73599491f0e8",
+  "tr": "8ab6b5ce2ce5",
+  "by": "claude-in-session"
+ },
  "helm.heavy": {
   "en": "1909b8911a74",
   "tr": "70cf87bcf462",
@@ -16092,6 +16097,11 @@
  "quest.rival.helsethWaits": {
   "en": "caeb4cee9e0e",
   "tr": "9da3db2a3ef3",
+  "by": "claude-in-session"
+ },
+ "quickLoot.lootAll": {
+  "en": "a8d92d4a081d",
+  "tr": "6c33639df569",
   "by": "claude-in-session"
  },
  "realm.act.asking": {

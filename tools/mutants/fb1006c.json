@@ -11,8 +11,8 @@
   {
     "name": "CAT-MEOW-the-seed-taken-after-the-namers",
     "file": "src/ui/worldPlaque.js",
-    "old": "  const classicSeed = getSeed();\n  try {\n    const hit = pick ? pick() : pickActivatableHit(eye, dir, targets?.() ?? [], collider);\n    const frame = markBodyStack(resolveHover(hit, { name, contents }));",
-    "new": "  let classicSeed = getSeed();\n  try {\n    const hit = pick ? pick() : pickActivatableHit(eye, dir, targets?.() ?? [], collider);\n    const frame = markBodyStack(resolveHover(hit, { name, contents }));\n    classicSeed = getSeed();",
+    "old": "  const classicSeed = getSeed();\n  try {\n    const hit = pick ? pick() : pickActivatableHit(eye, dir, targets?.() ?? [], collider);\n    // a list of pieces to take leads with Loot All: the row folded, drawn and taken is the same one\n    const frame = withLootAllRow(markBodyStack(resolveHover(hit, { name, contents })));",
+    "new": "  let classicSeed = getSeed();\n  try {\n    const hit = pick ? pick() : pickActivatableHit(eye, dir, targets?.() ?? [], collider);\n    // a list of pieces to take leads with Loot All: the row folded, drawn and taken is the same one\n    const frame = withLootAllRow(markBodyStack(resolveHover(hit, { name, contents })));\n    classicSeed = getSeed();",
     "tests": [
       "test/systems/fb1006c_catmeow.test.js"
     ],

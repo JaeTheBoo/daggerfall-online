@@ -44,7 +44,7 @@ test('DISC22-C: on the classic skin the hover resolves a loot frame, lights a ro
   assert.equal(classicPlaqueOn(), true, 'quick loot is on by default, so the classic face is too');
   const f = hover();
   assert.equal(f?.kind, 'items');
-  assert.deepEqual(f.rows.map((r) => r.name), ['Ruby', 'Steel Longsword', 'Leather Cuirass']);
+  assert.deepEqual(f.rows.map((r) => r.name), ['Loot All', 'Ruby', 'Steel Longsword', 'Leather Cuirass'], 'a list of two or more leads with Loot All');
   assert.equal(classicLootFrame(null).frame, f, 'the frame drawHud draws');
   assert.equal(quickLootRow(f), 0, 'the first row is lit - the old gate left nothing lit, so the take opened the window');
   assert.equal(classicLootFrame(null).lit, 0, 'and the lit row rides with it');
@@ -82,7 +82,7 @@ test('DISC22-C: under GrimoireUI the panel is Mac\'s parchment, cut at its two g
   assert.equal(sheet.length, 3, 'three pieces: the top with its rule, the body, the bottom with its rule');
   const v = (q) => [Math.round(q.src.v0 * 180), Math.round(q.src.v1 * 180)];
   assert.deepEqual(sheet.map(v), [[0, 40], [40, 140], [140, 180]]);
-  assert.deepEqual(sheet.map((q) => q.dst.h), [40, 3 * 8 + 6, 40], 'the body is as tall as the three rows, not the 100 px it is drawn at');
+  assert.deepEqual(sheet.map((q) => q.dst.h), [40, 4 * 8 + 6, 40], 'the body is as tall as Loot All and the three rows, not the 100 px it is drawn at');
   assert.ok(r.quads.some((q) => q.tex === null && q.color === PARCHMENT_LIT), 'the lit row is banded');
   // the body grows with the pile
   const big = lootPanelLayout({ rows: Array(6).fill({ name: 'x' }), rest: 3 }, 7, { parchment: true });

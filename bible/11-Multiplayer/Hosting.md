@@ -663,7 +663,7 @@ The counters, a number a key a minute:
 - `events.slow`, `events.error`, `events.dropped`.
 
 The events are of kind `vitals`, `move`, `cheat`, `death`, `slow` and `error`. A loot claim refused for `rate`,
-`stale`, `skew` or `unread` is counted and tells no event, since an honest page meets those. An `error` is a fault a
+`stale`, `skew`, `unread` or `heavy` is counted and tells no event, since an honest page meets those. An `error` is a fault a
 thread caught at its top, by the fault's kind, with its message cut to 200 characters.
 
 On live's box a seat costs a worker about 0.1 ms a tick. One worker holds about 250 seats with room to spare
