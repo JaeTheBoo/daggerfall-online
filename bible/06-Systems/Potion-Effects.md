@@ -69,8 +69,8 @@ never for a poison. A quest that makes the player ill is not a catch, and no war
 `savingChance`). The Stats page, the saving throw and the PvP guard read the same rule. The save still stops at 5,
 and a race's immunity stands. Weakness to Poison does not reach a disease.
 
-**Blind** takes its points off the drinker's chance to hit (`blindToHit`, in `calculateSuccessfulHit`), at most 50
-in all, for weapons, fists and arrows.
+**Blind** takes its points off the drinker's chance to hit (`blindToHit`), at most 50 in all, for weapons, fists and
+arrows. Both cores read it: `calculateSuccessfulHit` and the overhaul's `pcaaoSuccessfulHit` (`src/combat/pcaao.js`).
 
 **A temporary Drain** is Morrowind's Drain, which lasts its duration only. On an attribute it lowers the total
 (`liveStatTotal`) and never takes it below a live 1, as a curse's drain stops there. On a vital it takes its points
@@ -123,6 +123,19 @@ load, so Feather and Burden change nothing there. A swim under Swift Swim goes t
 and the walls (`unmodelled`, `src/scenes/gsShadowHost.js`). Recall's arrival is judged as a Teleport's
 (`game-server/src/placeCause.js`). Night Eye is the page's alone.
 
+**In a fight with another player.** A duel, a siege or the Wild Zone's flag holds a drink to its first effect and its
+kind's clock (`PvP-Rework.md`). The drink tells the relay its own word for a Fortify Health, a Fortify Magicka or an
+elemental shield (`ownPotionCode`, `src/combat/pvpDeclare.js`), and each waits on the other potions' clock. A declared
+Fortify Health opens a lift (`src/net/siege/refereeHealthShare.js`). For 70 seconds the referee lets the maximum and
+the current health rise together, by at most 30% of the maximum it saw first. When the lift ends, the referee takes
+back what it carried, never below 1. In the Wild Zone a Fortify Magicka credits 30% of the magicka bar and an elemental
+shield pays for a Shield (`src/net/wild/pvpVitals.js`).
+
+**A blow between players** is rolled on the striker's sheet (`duelAttackerOf`, `src/combat/duelCombat.js`). The sheet
+carries Fortify Attack and Blind, so the referee's roll reads them as the page's does. A fight's minute cuts a potion's
+buffs as it cuts a spell's (`capPvpBuffs`). The flag ends a potion's buffs as it goes up and settles each end
+(`PVP_DISPEL_KINDS`, `src/systems/wild/pvpRules.js`). A potion drunk under the flag stays, and a harm always stays.
+
 ## Daggerfall Unity
 
 Daggerfall Unity has none of these effects. They are the game's own, after Morrowind. One potion of each Fortify in
@@ -158,6 +171,11 @@ it has none and lifts the dark to one level. Swift Swim stops at double.
   also asks Night Eye each frame and hands Recall to the host
 - `game-server/src/seatBuffs.js`, `game-server/src/seatMagic.js` `drank`, `game-server/src/seatVitals.js`
   `bottleShield` - the game server's told entries, its judged bottle, the count's credit and its Shield pool
+- `src/combat/pvpDeclare.js` `ownPotionCode`, `src/combat/pvpPotions.js` - a fight's drink and its word to the relay
+- `src/net/wild/pvpVitals.js`, `src/net/siege/refereeHealthShare.js` - the relay's credit and Fortify Health's lift
+- `src/combat/duelCombat.js` `duelAttackerOf`, `src/combat/pcaao.js` - a blow between players, and the overhaul's
+  Blind
+- `src/systems/wild/pvpRules.js` `PVP_DISPEL_KINDS` - the flag ends a potion's buffs
 - `test/systems/spell/potion_effects.test.js` - each Fortify, one of each, the ends, the bottle, the real drink door
 - `test/systems/spell/potion_lasting.test.js` - the ones that stack: the Drains and their ends, Weakness, the ward,
   Blind
@@ -165,12 +183,18 @@ it has none and lifts the dark to one level. Swift Swim stops at double.
   Recall
 - `test/server/gameserver_potioneffects.test.js` - the game server: the told entries, a judged bottle and its sheet,
   the count's credit, the Shield pool, a foe's landing and the free swim
+- `test/net/pvp_potioneffects.test.js` - a fight with another player: the words, the lift, the ledgers, the blows and
+  the flag
 
 ## Open
 
 - No recipe brews the keyed effects. Alchemy's mixing will.
-- A fight with another player does not judge them yet, and its drink check waits for it.
-- The game server reads a bottle by its recipe. A mixed potion's own record waits for Alchemy's mixing.
+- The game server reads a bottle by its recipe, and the relay takes a fight's drink at its word, as it takes a
+  Restore Health's. A mixed potion's own record, and a check of it, wait for Alchemy's mixing.
+- In a fight, a temporary Drain Health's points come back only as far as a heal may.
+- The arena's cap on a blow between players (`arenaBlowCap`) can clip a Fortify Attack blow at the very top.
+- Fortify Health's lift stays in its cell. The next Wild Zone cell counts the drinker's health as it counts any
+  carried health.
 - A big boss's blows read the record alone (`game-server/src/bossBlows.js`), so a potion's Fortify Attack and Blind
   do not count there, as a potion's Fortify Attribute does not.
 - The game server keeps a potion's entry that the player ended on the page until its rounds run out.

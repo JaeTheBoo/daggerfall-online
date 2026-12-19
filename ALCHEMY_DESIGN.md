@@ -313,9 +313,8 @@ higher each 20 ranks, without the discovery bonus. Hours use the live rates unde
 
 ## Effects
 
-"Built" means the game already runs the effect; "server" means the page and the game server run it, but a fight
-with another player does not yet;
-"new" means it is still to build. "Ingredients" counts the ingredients that carry it; two or more are needed for it
+"Built" means the game already runs the effect; "server" means the page runs it, and the game server and a fight
+with another player judge it; "new" means it is still to build. "Ingredients" counts the ingredients that carry it; two or more are needed for it
 to reach a potion.
 
 | Effect | Morrowind cost | Daggerfall Online cost | Key | Built | Lands | Ceiling | Ingredients |
@@ -1229,8 +1228,9 @@ Professions' rule "Online only; DFU's makers untouched" stands for Alchemy as fo
 
 ## Risks
 
-- **The game server carries most of the new effects.** Fortify Health, Attack, the shields, Blind, Swift Swim, Feather,
-  Burden and Recall all change what it judges. PvP needs them too, or a drink there is refused.
+- **The servers carry most of the new effects.** Fortify Health, Attack, the shields, Blind, Swift Swim, Feather,
+  Burden and Recall all change what the game server judges. Fortify Health, Magicka and Attack, the shields and Blind
+  change what a fight with another player judges.
 - **Potions are 77% Healing today.** Early alchemy is for learning, as in Morrowind; the strength of Journeyman potions
   is what pays.
 - **Ranks come fast early.** The rank-50 choice comes after about 22 potions, so the limit that holds a third craft
@@ -1255,8 +1255,8 @@ Professions' rule "Online only; DFU's makers untouched" stands for Alchemy as fo
 | Design | 2 | This file, then your review folded in. |
 | The craft split | 3 | The Alchemy track from 0 on its own rank curve, Provisioning unchanged, the limit to 3, the free change of choice, the Transmuter moved, the third card. |
 | Effects on the page | 3 | The new effects in the game's effect engine, on the page. |
-| Effects on the servers | 2 | The game server judges them; PvP and the drink check. |
-| Mixing | 3 | The Mix page, the rules, potion names, the service's decision and its tables. |
+| Effects on the servers | 2 | The game server judges them, and so does a fight with another player. |
+| Mixing | 3 | The Mix page, the rules, potion names, a mixed potion's own record and its check, the service's decision and its tables. |
 | Items and icons | 2 | The 110 templates, their found pictures and credits, the apparatus. |
 | Herbs on the land | 3 | The province tables, the draw by weight, the patch pictures, the Gathering tab. |
 | Foes and the rest | 2 | Each foe's parts and its herb, random plants and parts closed on the game server; veins, shops, dungeons. |

@@ -1,0 +1,219 @@
+[
+  {
+    "name": "PP-magicka-fortify-uncredited",
+    "file": "src/net/wild/pvpVitals.js",
+    "old": "v.mp + parts(PVP_POTION_FORTIFY.most)",
+    "new": "v.mp",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-shield-potion-unpaid",
+    "file": "src/net/wild/pvpVitals.js",
+    "old": "v.shieldTo = Math.max(v.shieldTo, now + PVP_VITALS.buffMs)",
+    "new": "v.shieldTo = v.shieldTo",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-new-codes-own-clock",
+    "file": "src/net/wild/pvpVitals.js",
+    "old": "Object.freeze({ 1: 1, 2: 2, 3: 3, 4: 3, 5: 3, 6: 3 })",
+    "new": "Object.freeze({ 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 })",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-fortify-health-credits-fatigue",
+    "file": "src/net/wild/pvpVitals.js",
+    "old": "else if (u === DECLARE.otherPotion) v.fp =",
+    "new": "else v.fp =",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-lift-never-opens",
+    "file": "src/net/siege/refereeHealthShare.js",
+    "old": "  if (report.report > share.report) liftDeclared(fighter, report.use, now);\n",
+    "new": "",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-lift-on-a-stale-report",
+    "file": "src/net/siege/refereeHealthShare.js",
+    "old": "if (report.report > share.report) liftDeclared(",
+    "new": "liftDeclared(",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-lift-without-its-most",
+    "file": "src/net/siege/refereeHealthShare.js",
+    "old": "const up = Math.max(0, Math.min(to - fighter.max, room));",
+    "new": "const up = Math.max(0, to - fighter.max);",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-lift-carries-no-health",
+    "file": "src/net/siege/refereeHealthShare.js",
+    "old": "    if (fighter.hp > 0) fighter.hp += up;\n",
+    "new": "",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-lift-never-ends",
+    "file": "src/net/siege/refereeHealthShare.js",
+    "old": "  liftSettled(fighter, now);\n",
+    "new": "",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-lift-end-keeps-the-whole",
+    "file": "src/net/siege/refereeHealthShare.js",
+    "old": "  fighter.max = Math.max(1, fighter.max - lift.carried);\n",
+    "new": "",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-lift-fall-unspent",
+    "file": "src/net/siege/refereeHealthShare.js",
+    "old": "  } else if (lift && to < fighter.max) lift.carried = Math.max(0, lift.carried - (fighter.max - to));\n",
+    "new": "  }\n",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-lift-renewal-rebases",
+    "file": "src/net/siege/refereeHealthShare.js",
+    "old": "base: share.lift?.base ?? fighter.max",
+    "new": "base: fighter.max",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-lift-renewal-keeps-the-old-minute",
+    "file": "src/net/siege/refereeHealthShare.js",
+    "old": "    until: now + PVP_POTION_FORTIFY.ms,\n",
+    "new": "    until: share.lift?.until ?? now + PVP_POTION_FORTIFY.ms,\n",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-lift-outlives-a-reset",
+    "file": "src/net/siege/refereeHealthShare.js",
+    "old": "  share.heard = false;\n  delete share.lift;\n",
+    "new": "  share.heard = false;\n",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-declared-by-kind-only",
+    "file": "src/combat/pvpDeclare.js",
+    "old": "const own = ownPotionCode(effect);",
+    "new": "const own = null;",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-shields-undeclared",
+    "file": "src/combat/pvpDeclare.js",
+    "old": "return elementalShieldElement(effect) !== null ? DECLARE.shieldPotion : null;",
+    "new": "return null;",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-magicka-code-missing",
+    "file": "src/combat/pvpDeclare.js",
+    "old": "  [POTION_EFFECT_KEYS.fortifyMagicka]: DECLARE.fortifyMagicka,\n",
+    "new": "",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-drink-declares-its-kind",
+    "file": "src/combat/pvpPotions.js",
+    "old": "declarePotion(kinds[0], potionBundle(item?.potionRecipeKey ?? 0)?.effects?.[0]);",
+    "new": "declarePotion(kinds[0]);",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-sheet-without-fortify-attack",
+    "file": "src/combat/duelCombat.js",
+    "old": "fa: Math.max(0, Math.round(fortifyAttackPct(entity))),",
+    "new": "fa: 0,",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-sheet-without-blind",
+    "file": "src/combat/duelCombat.js",
+    "old": "bl: blindToHit(entity),",
+    "new": "bl: 0,",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-stub-entries-unlaid",
+    "file": "src/combat/duelCombat.js",
+    "old": "activeEffects: potionEntriesOf(a),",
+    "new": "activeEffects: [],",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-overhaul-blind-unread",
+    "file": "src/combat/pcaao.js",
+    "old": "    enchantChanceToHitMod(attacker) -\n    blindToHit(attacker) + // a potion's Blind, beside the striker's own modifier as in the stock core\n",
+    "new": "    enchantChanceToHitMod(attacker) +\n",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js",
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-flag-spares-potions",
+    "file": "src/systems/wild/pvpRules.js",
+    "old": "  ...POTION_EFFECT_KINDS,\n  'fortifyAttribute',",
+    "new": "  'fortifyAttribute',",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PP-flag-end-unsettled",
+    "file": "src/systems/wild/pvpRules.js",
+    "old": "    settlePotionEnds(entity, ended);\n",
+    "new": "",
+    "tests": [
+      "test/net/pvp_potioneffects.test.js"
+    ]
+  }
+]

@@ -107,7 +107,7 @@ export function pvpPotionDrunk(item, now = Date.now()) {
   const kinds = potionKindsOf(item);
   if (!kinds.length) return;
   for (const k of kinds) last.set(k, now);
-  if (fight) declarePotion(kinds[0]);
+  if (fight) declarePotion(kinds[0], potionBundle(item?.potionRecipeKey ?? 0)?.effects?.[0]);
   else {
     try {
       toldHere?.(kinds);

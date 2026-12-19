@@ -8,6 +8,7 @@ import { maxFatigue, liveStatTotal, FATIGUE_MULTIPLIER } from '../../../src/syst
 import { ENDABLE_KINDS, liveBundles, canEndBundle, dispelBundle } from '../../../src/systems/mysticism.js';
 import { savingChance, savingThrow, wardChance, ELEMENTS, EFFECT_FLAGS } from '../../../src/systems/spellcast.js';
 import { calculateSuccessfulHit } from '../../../src/combat/formulas.js';
+import { pcaaoSuccessfulHit, pcaaoModules } from '../../../src/combat/pcaao.js';
 import { inflictDisease } from '../../../src/systems/diseases.js';
 import { resistanceRows } from '../../../src/ui/statsCard.js';
 import { ENTRY_WORDS } from '../../../src/ui/hud/statusTips.js';
@@ -186,7 +187,7 @@ test('Resist Common Disease turns a disease away whole by its chance, in the fir
   assert.ok(inflictDisease(open, [0], { rolls: () => 0.99 }), 'without it the same roll catches one');
 });
 
-test('Blind takes its points off the striker\'s chance to hit, summed, at most 50 (mutants: Blind unread; no ceiling)', () => {
+test('Blind takes its points off the striker\'s chance to hit, summed, at most 50, under the overhaul\'s roll too (mutants: Blind unread; no ceiling; the overhaul blind to it)', () => {
   const e = body();
   drink(e, potion(keyed(L.blind, 30)));
   drink(e, potion(keyed(L.blind, 40)));
@@ -205,6 +206,13 @@ test('Blind takes its points off the striker\'s chance to hit, summed, at most 5
   assert.ok(seen - h30 >= 25, `Blind 30 costs hits (${seen} sighted, ${h30} blind)`);
   assert.ok(h50 < h30);
   assert.equal(h70, h50, 'past 50 it takes no more');
+  // the physical-combat overhaul's core, on by default, rolls its own chance and reads Blind the same way
+  const overhaul = (blind) => {
+    let n = 0;
+    for (let i = 0; i < 100; i++) if (pcaaoSuccessfulHit(striker(blind), foe, 40, 0, () => i / 100, pcaaoModules())) n++;
+    return n;
+  };
+  assert.ok(overhaul(0) - overhaul(30) >= 25, `the overhaul's roll (${overhaul(0)} sighted, ${overhaul(30)} blind)`);
 });
 
 test('the tips say what each stacking entry does (mutant: the fatigue tip in 64ths)', () => {

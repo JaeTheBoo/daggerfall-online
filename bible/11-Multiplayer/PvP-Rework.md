@@ -32,7 +32,8 @@ archer: a player's arrow at a player is scaled up and a harmful spell down, more
 
 - a self-cast buff runs `PVP_BUFF_ROUNDS` rounds, a minute (`src/combat/pvpBuffs.js` `capPvpBuffs`);
 - each potion kind (health, magicka, other) waits `PVP_POTION_MS` after the last, and lands its first effect alone
-  (`src/combat/pvpPotions.js`);
+  (`src/combat/pvpPotions.js`); a blow reads the striker's Fortify Attack and Blind (`duelAttackerOf`,
+  `Potion-Effects.md`);
 - each worn plate or chain piece raises spell cost and slows casting (`src/combat/pvpArmourCasting.js`
   `PVP_ARMOUR_CAST`), chain half of plate, leather nothing;
 - a harmful spell at a player is held to 0.15 x the caster's live Destruction, then crits as a blow does under the
@@ -61,8 +62,8 @@ a zone settlement's streets, guards come in waves, mirroring the villain's best 
 (`wildStreetsBar`); a villain may be struck there by anyone.
 
 **Flagged limits** (`src/systems/wild/pvpRules.js`, `src/scenes/pvpRulesHost.js`). With the flag up: no Levitate, PvE
-buffs and worn-item buffs stripped (recast when it drops), no self-cast but Shield, no rest, no horse, and foot pace
-and jump held to `PVP_LIMITS`.
+buffs and a potion's buffs stripped, worn-item buffs stripped until it drops, no self-cast but Shield, no rest, no
+horse, and foot pace and jump held to `PVP_LIMITS`.
 
 **The PvP spell bar** (`src/systems/wild/pvpKit.js` `PVP_KIT`, `src/ui/pvpSpellMenu.js`, `src/systems/wild/pvpSet.js`).
 A second set of the hotbar's slots, in force while flagged in the zone or while its menu is open. Only toolkit spells
@@ -94,6 +95,12 @@ zone, held only by the combat lock or a monster alerted to me.
 a credit the relay grants: slow regen, a declared potion on the relay's clock, or a heal it saw paid for. Magicka and
 fatigue are the relay's ledgers; each cast and swing pays the bar's cheapest price or lands nothing. Arrows come no
 sooner than 0.25 s, swings no sooner than 0.45 s per target, and fast follow-up shafts are cut (`bowFastCut`).
+
+**A potion's own word** (`DECLARE`). A drink in a fight declares its kind, or its own code for a Fortify Health, a
+Fortify Magicka or an elemental shield, which wait on the other potions' clock. The flagged ledgers credit 30% of the
+magicka bar for a Fortify Magicka, and a paid Shield for an elemental shield. In every pool a Fortify Health opens a
+lift (`PVP_POTION_FORTIFY`): for 70 seconds the maximum and the count rise together, by at most 30% of the maximum.
+At the end the referee takes back what it carried, never below 1.
 
 ## Rules
 
@@ -128,7 +135,8 @@ nothing. DFU's spells never crit and its rise comes after three seconds.
 - `src/scenes/pvpFlagHost.js`, `src/scenes/pvpRulesHost.js`, `src/scenes/pvpGuardsHost.js` - wiring
 - `src/ui/pvpHud.js`, `src/ui/pvpSkull.js`, `src/ui/nameCone.js`, `src/ui/pvpVillainBar.js` - what the player sees
 - `server-account/src/villainy.js`, `server-account/src/wild.js` - the kept meter and the reward
-- `test/net/pvpvitals.test.js`, `test/ui/pvphud.test.js`, `test/net/pvpkey.test.js`
+- `test/net/pvpvitals.test.js`, `test/net/pvp_potioneffects.test.js`, `test/ui/pvphud.test.js`,
+  `test/net/pvpkey.test.js`
 
 ## Open
 

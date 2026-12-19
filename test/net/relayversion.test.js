@@ -35,7 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world409: '6dc4963775e4ab56cda7f41bdf9c07c6f8ce0e98c632f2072e6384cd60c720b8',   // world408's relay whose bundle carries the potion effects DFU has no class for
+  world409: 'e9d748d3105f5573de2971c498a96543458ed420482c95c556d866b6c49ea29d',   // world408's relay whose bundle carries the potion effects DFU has no class for, and whose referee credits a drink of them
   world408: 'd3459ae3171beae3c4b62604ba6a04c5d9c6ea920a6b6c465eb13d0121e00319',   // world407's relay whose bundle carries Alchemy's own rank curve
   world407: '2039b37f346d6e0a32ff0588c031b54a8f6e5d071fdbccbca61eea45e5781d69',   // world405's relay whose bundle's Titanheart carries Titan's Mending
   world405: '72742477230284deeb5cb619a7828478898a937db653fdfd83c75759533c5023',   // world404's relay whose bundle prices a Fortify Attribute at the casting level and counts only the strongest Fortify spell on a stat
