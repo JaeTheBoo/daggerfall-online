@@ -1,0 +1,30 @@
+[
+  {
+    "name": "WCW-the-whole-uncarried",
+    "file": "src/net/wild/wildRef.js",
+    "old": "  if (carry.heard && Number.isFinite(carry.max)) {\n    x.f.max = Math.max(1, Math.min(PVP_HEALTH_MAX, Math.trunc(carry.max)));\n    x.f.hp = x.f.max;\n  }\n",
+    "new": "",
+    "tests": ["test/net/wildcarry_whole.test.js"]
+  },
+  {
+    "name": "WCW-the-anchor-unread",
+    "file": "src/net/wild/wildRef.js",
+    "old": "  if (carry.heard && Number.isFinite(carry.max)) {",
+    "new": "  if (Number.isFinite(carry.max)) {",
+    "tests": ["test/net/wildcarry_whole.test.js"]
+  },
+  {
+    "name": "WCW-no-most",
+    "file": "src/net/wild/wildRef.js",
+    "old": "    x.f.max = Math.max(1, Math.min(PVP_HEALTH_MAX, Math.trunc(carry.max)));",
+    "new": "    x.f.max = Math.max(1, Math.trunc(carry.max));",
+    "tests": ["test/net/wildcarry_whole.test.js"]
+  },
+  {
+    "name": "WCW-a-whole-carry-left-at-the-default",
+    "file": "src/net/wild/wildRef.js",
+    "old": "    x.f.max = Math.max(1, Math.min(PVP_HEALTH_MAX, Math.trunc(carry.max)));\n    x.f.hp = x.f.max;\n",
+    "new": "    x.f.max = Math.max(1, Math.min(PVP_HEALTH_MAX, Math.trunc(carry.max)));\n",
+    "tests": ["test/net/wildcarry_whole.test.js"]
+  }
+]
