@@ -23,7 +23,7 @@ the folder named. The core RPG systems ported from Daggerfall Unity are describe
 | Time and calendar | `gameDate.js`, `holidays.js`, `worldTick.js`, `timeScale.js`, `skyCalendar.js` | `Systems-Arc.md`, `Lived-Time.md` |
 | Travel and transport | `src/systems/travel/`, `transport.js`, `riding.js`, `src/systems/horse/`, `src/systems/wagon/`, `src/systems/upkeep/`, `portalStone.js`, `portalBook.js` | `Travel-View.md`, `Travel-Options.md`, `Carriages.md`, `Wagons.md`, `Wagon-Upkeep.md`, `Portal-Stone.md` |
 | Survival, rest | `src/systems/survival/`, `src/systems/rest/` | `Climates-Calories.md`, `Rest-Arc.md` |
-| Professions, bag | `src/systems/professions/`, `materialsBag.js`, `smithItems.js`, `cookItems.js` | `Professions-Arc.md`, `Materials-Bag.md` |
+| Professions, bag | `src/systems/professions/`, `materialsBag.js`, `smithItems.js`, `cookItems.js`, `mixLaw.js` | `Professions-Arc.md`, `Materials-Bag.md`, `Potion-Mixing.md` |
 | Living world | `src/systems/livingWorld/`, `src/systems/town/`, `src/systems/region/`, `encounters.js`, `roadEncounters.js` | `Living-World.md`, `Town-Economy-Arc.md` |
 | Families and legacy | `src/systems/legacy/` | `Legacy-Arc.md` |
 | Revenants | `src/systems/revenant/`, `foeTitle.js`, `harmMark.js` | `Revenants.md` |

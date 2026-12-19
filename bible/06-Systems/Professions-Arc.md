@@ -261,6 +261,7 @@ This is a departure.
 - `src/net/professionLaw.js` - tracks, ranks, tiers, specialisations, materials, works, Court writs
 - `src/net/recipeLaw.js` - every recipe, quality, craft XP, first makes, station acts
 - `src/net/alchemyRanks.js` - Alchemy's rank table and what a discovery pays
+- `src/net/mixLaw.js`, `src/net/mixTables.js` - potion mixing (`Potion-Mixing.md`)
 - `src/net/nodeLaw.js`, `src/net/regionalNodes.js`, `src/net/provinceNodes.js` - nodes, yields, and the witnesses' law for halls and towns
   other systems share, the regions' rare materials, province richness
 - `src/net/chainLaw.js`, `src/net/temperLaw.js`, `src/net/masterLaw.js` - the chain, temper and reforge, a Master's work

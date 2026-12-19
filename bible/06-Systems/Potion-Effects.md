@@ -1,7 +1,7 @@
 # Potion Effects
 
 Some of Daggerfall Online's potion effects have no class in Daggerfall Unity's effect engine. They come from
-Morrowind, and Alchemy brews them (`Professions-Arc.md`). A Fortify of a vital, of the maximum magicka or of the attack
+Morrowind, and Alchemy mixes them (`Potion-Mixing.md`). A Fortify of a vital, of the maximum magicka or of the attack
 is one of each in force. Resist Common Disease, Weakness, Blind, a temporary Drain, Feather, Burden, Swift Swim and
 Night Eye stack, as Morrowind's do. A Fire, Frost or Lightning Shield joins the game's own Shield and resistance, and
 Recall goes to the Teleport anchor. This page says how each lands, how long it holds and what it leaves when it ends.
@@ -188,9 +188,9 @@ it has none and lifts the dark to one level. Swift Swim stops at double.
 
 ## Open
 
-- No recipe brews the keyed effects. Alchemy's mixing will.
+- No recipe brews the keyed effects, and the service does not mix yet (`Potion-Mixing.md`).
 - The game server reads a bottle by its recipe, and the relay takes a fight's drink at its word, as it takes a
-  Restore Health's. A mixed potion's own record, and a check of it, wait for Alchemy's mixing.
+  Restore Health's. Neither reads a mixed potion's own record or its check (`Potion-Mixing.md`) yet.
 - In a fight, a temporary Drain Health's points come back only as far as a heal may.
 - The arena's cap on a blow between players (`arenaBlowCap`) can clip a Fortify Attack blow at the very top.
 - Fortify Health's lift stays in its cell. The next Wild Zone cell counts the drinker's health as it counts any
