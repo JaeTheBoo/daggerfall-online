@@ -95,6 +95,11 @@ a credit the relay grants: slow regen, a declared potion on the relay's clock, o
 fatigue are the relay's ledgers; each cast and swing pays the bar's cheapest price or lands nothing. Arrows come no
 sooner than 0.25 s, swings no sooner than 0.45 s per target, and fast follow-up shafts are cut (`bowFastCut`).
 
+**A cell crossed** (`src/net/wild/wildRef.js` `wildCarry`, `takeCarry`). The hub keeps each fighter's count as its last
+cell left it. The next cell takes the count if that word is newer than `WILD_REF.mendMs`: its health and its whole,
+its no-heal window and its ledgers, or a fall until its rise. A count no report has anchored yet keeps the level's
+default whole.
+
 ## Rules
 
 - Every PvP rule here is the owner's; numbers tuned in staff fights. A blow is three hits from full (the owner).
@@ -128,7 +133,8 @@ nothing. DFU's spells never crit and its rise comes after three seconds.
 - `src/scenes/pvpFlagHost.js`, `src/scenes/pvpRulesHost.js`, `src/scenes/pvpGuardsHost.js` - wiring
 - `src/ui/pvpHud.js`, `src/ui/pvpSkull.js`, `src/ui/nameCone.js`, `src/ui/pvpVillainBar.js` - what the player sees
 - `server-account/src/villainy.js`, `server-account/src/wild.js` - the kept meter and the reward
-- `test/net/pvpvitals.test.js`, `test/ui/pvphud.test.js`, `test/net/pvpkey.test.js`
+- `test/net/pvpvitals.test.js`, `test/net/wildcarry_whole.test.js`, `test/ui/pvphud.test.js`,
+  `test/net/pvpkey.test.js`
 
 ## Open
 

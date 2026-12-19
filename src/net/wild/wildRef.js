@@ -36,7 +36,7 @@
 // (DECIDED, the duel's: a room that restarts mid-fight forgets it; a fall already signed is the service's to settle).
 // ═════════════════════════════════════════════════════════════════════
 import { SIEGE_HIT, SIEGE_UNITS_PER_M, newFighter, refereeBlow, refereeCast, refereeStep } from '../siege/siegeRef.js';
-import { resetHealthShare, pvpEvadeChance } from '../siege/refereeHealthShare.js'; // PVP-EVADE
+import { resetHealthShare, pvpEvadeChance, PVP_HEALTH_MAX } from '../siege/refereeHealthShare.js'; // PVP-EVADE
 import {
   castPaid,
   shaftPaid,
@@ -223,6 +223,12 @@ function takeCarry(x, carry, now) {
     x.f.down = true;
     x.f.hp = 0;
     return;
+  }
+  // An anchored count is the player's own health, so its whole comes with it. The room's own whole is a
+  // level's default, and a count above it would be cut to it.
+  if (carry.heard && Number.isFinite(carry.max)) {
+    x.f.max = Math.max(1, Math.min(PVP_HEALTH_MAX, Math.trunc(carry.max)));
+    x.f.hp = x.f.max;
   }
   if (Number.isFinite(carry.hp) && carry.hp < x.f.max) {
     x.f.hp = Math.max(1, Math.min(x.f.max, Math.trunc(carry.hp)));
