@@ -2,8 +2,9 @@
 
 Some of Daggerfall Online's potion effects have no class in Daggerfall Unity's effect engine. They come from
 Morrowind, and Alchemy brews them (`Professions-Arc.md`). A Fortify of a vital, of the maximum magicka or of the attack
-is one of each in force. Resist Common Disease, Weakness, Blind and a temporary Drain stack, as Morrowind's do. This
-page says how each lands, how long it holds and what it leaves when it ends.
+is one of each in force. Resist Common Disease, Weakness, Blind, a temporary Drain, Feather, Burden, Swift Swim and
+Night Eye stack, as Morrowind's do. A Fire, Frost or Lightning Shield joins the game's own Shield and resistance, and
+Recall goes to the Teleport anchor. This page says how each lands, how long it holds and what it leaves when it ends.
 
 ## How it works
 
@@ -22,6 +23,11 @@ page says how each lands, how long it holds and what it leaves when it ends.
 | `Blind` | `blind` | Lowers the chance to hit |
 | `TemporaryDrain-Strength` .. `-Luck` | `tempDrainAttribute` | Lowers the attribute while it lasts |
 | `TemporaryDrain-Health`, `-Fatigue`, `-SpellPoints` | `tempDrainPool` | Holds back points of the vital while it lasts |
+| `ElementalShield-Fire`, `-Frost`, `-Shock` | `shield` and `elementalResistance` | A Shield pool and a ward of the element |
+| `Feather`, `Burden` | `feather`, `burden` | Takes kilograms off the load, or adds them |
+| `SwiftSwim` | `swiftSwim` | Raises swimming speed by a per cent |
+| `NightEye` | `nightEye` | Lifts the dark |
+| `Recall` | none | Carries the drinker to the Teleport anchor |
 
 **A Fortify of a vital.** The per cent is of the maximum with every other bonus in it. Health and magicka read it in
 `defineLiveMaxHealth` and `defineLiveMaxMagicka` (`src/systems/chargen.js`), fatigue in `maxFatigue`
@@ -72,8 +78,36 @@ at once, through the host's fatigue or magicka sink, and keeps what it took (`ta
 point. Health never falls below 1, and fatigue and magicka never below 0. At its end the points come back, never past
 the maximum. The dead regain nothing.
 
-**Ending one.** The player may end a Fortify or a Resist Common Disease as any buff (`ENDABLE_KINDS`,
-`src/systems/mysticism.js`), but never a bottle with a harm in it. Expiry, Dispel Magic and an ended buff settle the
+**An elemental shield** lands two of the game's own entries at once, each of the potion's magnitude and at most 50
+(`ELEMENTAL_SHIELD_MAX`). One is a Shield pool of that many points, with the drinker's own share and cap
+(`Shield-Spell.md`). The other is an Elemental Resistance of the element at that per cent: Fire, Frost, or Shock for
+Lightning. Each joins one in force as a recast does (`landShieldPool`, `landWard`, `src/systems/effects.js`). The
+pool tops up to its first size and renews its rounds. The ward renews its rounds and keeps its own chance.
+
+**Feather and Burden** take their kilograms off the load or add them, every live one summed (`carriedShiftKg`).
+`carriedWeight` (`src/systems/inventory.js`) adds the sum. Feather takes the load to nothing at most, and a purse
+below nothing still reads below it. So every reader of the load follows: the carry limit, the character sheet, the
+bank, a swimmer's sinking and the speed a heavy pack costs.
+
+**Swift Swim** multiplies swimming speed by 1 and its per cent, every live one summed, at most double (`swimBoost`).
+The motor reads it through `motorStats` (`src/scenes/shared.js`) in both of its swim speeds (`swimSpeed`,
+`src/player/motor.js`).
+
+**Night Eye** lasts its duration and has no magnitude. The player's magic asks the renderer each frame whether one is
+live (`setNightEye`, `src/render/renderer.js`). While it is, the renderer draws its ambient light lifted, the flat one
+and a dungeon's trilight (`src/render/nightEye.js`). A colour is scaled until its brightest channel reaches the
+default ambient of 0.45, at most six times. Its hue stays, and a light already that bright, or black, does not change.
+Each lifted light remembers the scene's own, so a pass that saves the light and puts it back never lifts it twice.
+The page alone draws it.
+
+**Recall** acts at once and leaves no entry. `applySpell` marks it (`recall`) on a CasterOnly arrival, and the
+player's magic (`src/scenes/hostMagic.js`) hands it to the host's Teleport seam with `{ recall: true }`. The host takes
+the Teleport box's teleport arm at once (`recallToAnchor`). So the drinker goes to the Teleport anchor and the anchor
+is used up, or reads that one must be set. Recall is refused where a Teleport spell would be: on a battlefield, on the
+arena's sand and with PvP on. The player reads that refusal's own line, and the rest of the bottle still lands.
+
+**Ending one.** The player may end a Fortify, a Resist Common Disease, a Feather, a Swift Swim, a Night Eye or an
+elemental shield as any buff (`ENDABLE_KINDS`, `src/systems/mysticism.js`), but never a bottle with a harm in it. Expiry, Dispel Magic and an ended buff settle the
 entry the same way (`settlePotionEnds`). The status tips say what each entry
 does (`src/ui/hud/statusTips.js`). A Fortify spell outranked by an online potion says it counts when the potion ends.
 
@@ -86,6 +120,11 @@ is healed. It stays as it is, and a temporary Drain is a separate effect.
 Morrowind's Drain Health can kill. Here a drunk potion never takes health below 1. Morrowind's resistances cut damage
 by a per cent. Here Weakness lowers the saving throw, which is how this game resists an element, and Resist Common
 Disease is a ward, as Resist Poison is.
+
+Morrowind's elemental shield raises the armour rating and resists its element by a per cent. Here it is the game's own
+Shield pool and a ward of the element. Morrowind's Recall goes to a Mark that stays. Here it goes to Daggerfall
+Unity's Teleport anchor and uses it up, as DFU's Teleport does. Morrowind's Night Eye brightens by its magnitude. Here
+it has none and lifts the dark to one level. Swift Swim stops at double.
 `DaggerfallInventoryWindow.UseItem` drinks a potion (`EntityEffectManager.DrinkPotion`) and then removes the bottle
 (`RemoveOne`), and `useItem` keeps that order.
 
@@ -98,13 +137,21 @@ Disease is a ward, as Resist Poison is.
 - `src/systems/spellcast.js` - `wardChance` and `savingChance`, which read the ward and the Weakness;
   `src/ui/statsCard.js` shows both
 - `src/systems/chargen.js` - the maximum health and magicka with a Fortify on them
-- `src/systems/effects.js` - `applySpell` hands each effect over, and `tickActiveEffects` settles what expired
-- `src/scenes/hostMagic.js` `drinkPotion`, `src/systems/useItem.js` - the drink door and the kept bottle
+- `src/systems/effects.js` - `applySpell` hands each effect over, lands an elemental shield's two halves and marks
+  Recall, and `tickActiveEffects` settles what expired
+- `src/systems/inventory.js` `carriedWeight`, `src/scenes/shared.js` `motorStats`, `src/player/motor.js`
+  `swimSpeed` - the load and the swim
+- `src/render/nightEye.js`, `src/render/renderer.js` `setNightEye` - Night Eye's light
+- `src/scenes/hostMagic.js` `drinkPotion`, `src/systems/useItem.js` - the drink door and the kept bottle; hostMagic
+  also asks Night Eye each frame and hands Recall to the host
 - `test/systems/spell/potion_effects.test.js` - each Fortify, one of each, the ends, the bottle, the real drink door
 - `test/systems/spell/potion_lasting.test.js` - the ones that stack: the Drains and their ends, Weakness, the ward,
   Blind
+- `test/systems/spell/potion_body.test.js` - the elemental shields, Feather and Burden, Swift Swim, Night Eye and
+  Recall
 
 ## Open
 
 - No recipe brews the keyed effects. Alchemy's mixing will.
 - The game server does not judge them: a fight with another player, its drink check and its dispel kinds wait for it.
+  So do a potion's Shield pool, which the server has not seen raised, the load, the swim and Recall's arrival.

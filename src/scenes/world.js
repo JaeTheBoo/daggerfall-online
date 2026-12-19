@@ -11232,7 +11232,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         townTalk.say('You cannot concentrate on that right now.');
       }
     },
-    onTeleport: () => teleportPrompt(),
+    onTeleport: (o) => (o?.recall ? recallToAnchor() : teleportPrompt()),   // a potion's Recall goes straight to the anchor
   });
   // E2: THE ENCHANTCTX MOUNT - the one place this host answers the
   // enchantment system's seams (setDefaultEnchantCtx folds under every
@@ -27208,7 +27208,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // host mounts raises the same 4000 box (Teleport.cs:81-98) rather
     // than its standalone refusal. The cast engine in THIS host
     // already routes to it; dungeon mode runs the context's own.
-    onTeleport: () => teleportPrompt(),
+    onTeleport: (o) => (o?.recall ? recallToAnchor() : teleportPrompt()),   // a potion's Recall goes straight to the anchor
     standLooseFoe: (mobileType, opts) => _standLooseFoe(mobileType, opts),   // AUDIT 68 S23-coven-punishment-interior-only: CreateFoeSpawner stands wherever the player is - the summoning punishments ride the enchantments' mode-routed stand
     canvas, renderer, player, cam, keys, latch, blocks,
     // V5: PlayerGPS, for CanRest. Only this host knows what kind of

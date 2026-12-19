@@ -11,7 +11,7 @@
 import { DISEASE_NAMES, DISEASE_DATA } from '../../systems/diseases.js';
 import { BOON } from '../../systems/survival/needs.js';
 import { countsStrongestOnly, FATIGUE_MULTIPLIER } from '../../systems/statMods.js';
-import { BLIND_TO_HIT_MAX } from '../../systems/spell/potionEffects.js';
+import { BLIND_TO_HIT_MAX, SWIFT_SWIM_MAX } from '../../systems/spell/potionEffects.js';
 import { t } from '../../systems/textManager.js'; // L10N4: HEARTY-MEAL's line in the player's language
 import { LEVEL_WORDS } from '../../systems/survival/status.js';
 import { STIFF_PENALTY } from '../../systems/survival/rest.js';
@@ -139,6 +139,13 @@ export const ENTRY_WORDS = Object.freeze({
     const taken = Math.max(0, Number(a.taken) || 0);
     return DRAIN_TIPS[a.pool]?.(Math.round(a.pool === 'fatigue' ? taken / FATIGUE_MULTIPLIER : taken)) ?? null;
   },
+  feather: (a) => t('status.feather', 'Your load weighs {n} kg less.', { n: Math.round(Number(a.magnitude) || 0) }),
+  burden: (a) => t('status.burden', 'Your load weighs {n} kg more.', { n: Math.round(Number(a.magnitude) || 0) }),
+  swiftSwim: (a) =>
+    t('status.swiftSwim', 'You swim {n}% faster.', {
+      n: Math.min(SWIFT_SWIM_MAX, Math.round(Number(a.magnitude) || 0)),
+    }),
+  nightEye: () => t('status.nightEye', 'You see better in the dark.'),
   drainAttribute: (a) =>
     Number.isFinite(a.magnitude) ? `Lowers ${statWord(a.stat)} by ${a.magnitude}.` : `Lowers ${statWord(a.stat)}.`,
   transferAttribute: (a) => `Takes ${statWord(a.stat)} from you.`,

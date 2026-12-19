@@ -187,7 +187,7 @@ export function createPlayerMagic({
   renderer, audio, getTexture, uploadRecord, uploadRecordFrame = null, collider,
   playerEntity, playerSinks, say, surfacePlayer,
   foes, foeSinks, absorbCtx,
-  onTeleport = null,   // TP-slice: the Teleport effect's prompt seam (the host owns the box)
+  onTeleport = null,   // TP-slice: the Teleport effect's prompt seam (the host owns the box); `{ recall: true }`, a potion's Recall
   onIdentify = null,   // X7: the Identify effect's window seam ({chance, refund}) - same shape as onTeleport
   onDispel = null,     // X9: the creature-dispel sweep seam ({group, chance}) - the host owns the scan and the pool
   onDispelMagic = null,// X10: the bundle-picker seam ({chance}) - the host owns the window
@@ -326,6 +326,15 @@ export function createPlayerMagic({
     readiedSpell = null; readiedFree = false; readiedCost = 0;
     say(why);
     return true;
+  }
+  /** Why a potion's Recall is refused where the player stands, or null: the words a Teleport spell would get. */
+  function recallRefusal() {
+    const asTeleport = { rangeType: 0, effects: [{ type: 43, subType: 255 }] };
+    try {
+      return spellRefusal?.(asTeleport) ?? sandSpellRefusal(asTeleport) ?? pvpSpellRefusal(asTeleport);
+    } catch {
+      return null;
+    }
   }
   /** AUDIT-SEATS G5: this SPELL refused where the player stands (spellRefusal), said, and the ready dropped with it -
    *  true when it is. A host's seam that throws refuses nothing. */
@@ -980,6 +989,12 @@ export function createPlayerMagic({
     // :63-68); the marker only rises on CasterOnly arrivals and this
     // is the PLAYER seam - :88-90's player gate, structurally.
     if (r.teleport) onTeleport?.();
+    // A potion's Recall takes the box's Teleport arm at once, refused where a Teleport spell would be
+    if (r.recall) {
+      const why = recallRefusal();
+      if (why) say(why);
+      else onTeleport?.({ recall: true });
+    }
     // X7: the Identify effect opens a window rather than landing. The
     // REFUND happens here, at the one place that charged the cast:
     // Identify.cs:50-56 gives back its own spell point cost (floored
@@ -1597,6 +1612,7 @@ export function createPlayerMagic({
       // person"; a DEPARTURE, Port-Ledger A): in first person the light stays and the candle in front of the face goes
       sprite: mwViewThirdPerson(),
     });
+    renderer?.setNightEye?.(hasActiveEffect(playerEntity, 'nightEye'));   // a potion's Night Eye lifts the scene's ambient light
     for (const m of missiles) {
       if (m.dead) continue;
       ensureMissileBatch(m);

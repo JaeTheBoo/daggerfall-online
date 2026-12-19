@@ -361,19 +361,19 @@ to reach a potion.
 | Shadow | 1 |  | 24,0 | built | duration only |  | 5 (DFU's Shadow Form) |
 | Slowfall | 3 |  | 25,255 | built | duration only |  | 4 (DFU's Slow Falling) |
 | Light | 0.2 |  | 15,255 | built | duration only |  | 10 |
-| Night Eye | 0.2 |  | new | new | duration only |  | 8 |
-| Feather | 1 |  | new | new | magnitude, duration | weight to 0 | 7 |
-| Swift Swim | 2 |  | new | new | magnitude, duration | +100% swim speed | 6 |
-| Fire Shield | 3 |  | new | new | magnitude, duration | 50 | 11 |
-| Frost Shield | 3 |  | new | new | magnitude, duration | 50 | 6 |
-| Lightning Shield | 3 |  | new | new | magnitude, duration | 50 | 5 |
+| Night Eye | 0.2 |  | NightEye | page | duration only |  | 8 |
+| Feather | 1 |  | Feather | page | magnitude, duration | weight to 0 | 7 |
+| Swift Swim | 2 |  | SwiftSwim | page | magnitude, duration | +100% swim speed | 6 |
+| Fire Shield | 3 |  | ElementalShield-Fire | page | magnitude, duration | 50 | 11 |
+| Frost Shield | 3 |  | ElementalShield-Frost | page | magnitude, duration | 50 | 6 |
+| Lightning Shield | 3 |  | ElementalShield-Shock | page | magnitude, duration | 50 | 5 |
 | Reflect | 10 |  | 21,255 | built | magnitude, duration | 50% | 6 |
 | Spell Absorption | 10 |  | 20,255 | built | magnitude, duration | 50% | 8 |
 | Dispel | 5 |  | 6,0 | built | at once, no magnitude |  | 8 |
 | Detect Animal | 0.75 |  | 39,1 | built | duration only |  | 7 (DFU's Detect Enemy) |
 | Detect Enchantment | 1 |  | 39,0 | built | duration only |  | 6 (DFU's Detect Magic) |
 | Detect Key | 1 |  | 39,2 | built | duration only |  | 7 (DFU's Detect Treasure) |
-| Recall | 350 |  | new | new | at once, no magnitude |  | 2 (DFU's Teleport anchor) |
+| Recall | 350 |  | Recall | page | at once, no magnitude |  | 2 (DFU's Teleport anchor) |
 | Drain Strength (harmful) | 1 |  | TemporaryDrain-Strength | page | magnitude, duration |  | 12 (temporary, unlike 7,0) |
 | Drain Intelligence (harmful) | 1 |  | TemporaryDrain-Intelligence | page | magnitude, duration |  | 13 (temporary, unlike 7,1) |
 | Drain Willpower (harmful) | 1 |  | TemporaryDrain-Willpower | page | magnitude, duration |  | 16 (temporary, unlike 7,2) |
@@ -389,7 +389,7 @@ to reach a potion.
 | Damage Intelligence (harmful) | 8 |  | 7,1 | built | at once |  | 1 (Wickwheat's own, never in a potion; DFU's Drain lasts until healed, as Morrowind's Damage does) |
 | Poison (harmful) | 9 |  | 1,0 | built | magnitude, duration |  | 14 (Continuous Damage Health) |
 | Paralyze (harmful) | 40 |  | 0,255 | built | duration only |  | 19 |
-| Burden (harmful) | 1 |  | new | new | magnitude, duration |  | 18 |
+| Burden (harmful) | 1 |  | Burden | page | magnitude, duration |  | 18 |
 | Blind (harmful) | 1 |  | Blind | page | magnitude, duration | -50 to hit | 4 |
 | Weakness to Fire (harmful) | 2 |  | Weakness-Fire | page | magnitude, duration |  | 5 |
 | Weakness to Poison (harmful) | 2 |  | Weakness-Poison | page | magnitude, duration |  | 4 |
@@ -407,14 +407,16 @@ combat and movement online.
   never spells. One rider in `calculateAttackDamage` (`src/combat/formulas.js`) after either core, so a
   mod's core, the game server's blows and PvP all get it. **Blind*:** - magnitude to the chance to hit.
 - **Fire, Frost and Lightning Shield*:** the game's Shield pool of magnitude points against blows, and resistance to
-  their element by magnitude percent. Both halves run today; the new work joins them.
+  their element by magnitude percent, each at most 50. Each half joins a Shield or a resistance in force as a recast does.
 - **Weakness to Fire and to Poison*:** the saving throw against the element falls by magnitude, as worn resistance
   raises it; a race's immunity stands. This is how the game resists an element.
 - **Resist Common Disease:** a ward of magnitude percent turns a disease away whole, summed with Resist Poison's.
-- **Feather* and Burden*:** carried weight falls or rises by magnitude kilograms, which moves speed.
-- **Swift Swim*:** swimming speed + magnitude percent. **Night Eye:** the dark brightens; the page alone.
-- **Recall*:** carries you to your Teleport anchor. Without an anchor it does nothing and says so. Online it is refused
-  in a fight, as Teleport is.
+- **Feather* and Burden*:** carried weight falls or rises by magnitude kilograms, never below 0. Every reader of the load
+  follows: the carry limit, the bank, a swimmer's sinking and speed.
+- **Swift Swim*:** swimming speed + magnitude percent, at most double. **Night Eye:** the ambient light lifts toward the
+  default ambient, at most six times, its hue kept; the page alone.
+- **Recall*:** carries you to your Teleport anchor and uses it up, as Teleport does. Without an anchor it does nothing
+  and says so. It is refused where a Teleport spell is: on a battlefield, on the arena's sand and with PvP on.
 - **Temporary Drain*:** Morrowind's Drain lowers an attribute, Health, Fatigue or Magicka for the duration only. DFU's
   Drain lasts until healed, which is Morrowind's Damage, so Wickwheat's Damage Intelligence uses DFU's Drain. An
   attribute stops at a live 1 and health at 1: a drunk potion never kills, though Morrowind's Drain Health can.

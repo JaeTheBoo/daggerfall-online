@@ -3,8 +3,8 @@
 // arrives under a string key, as Heal-SpellPoints does (systems/potions.js). A Fortify of a vital, of the maximum
 // magicka or of the attack is one of each in force: a stronger or equal potion replaces it, a weaker one is refused.
 // Online, a potion's Fortify of an attribute takes the same rule. The rest stack as Morrowind's do. effects.js hands
-// each effect here; statMods.js, chargen.js, spellcast.js and combat/formulas.js read what is in force. A leaf but for
-// its two imports, so the effect engine and the formulas can both import it.
+// each effect here; statMods.js, chargen.js, spellcast.js, combat/formulas.js, inventory.js and the motor's stats
+// (scenes/shared.js) read what is in force. A leaf but for its two imports, so all of them can import it.
 import { maxFatigue, liveFortifyPct, STAT_KEYS_ORDER, FATIGUE_MULTIPLIER } from '../statMods.js';
 import { t } from '../textManager.js';
 
@@ -29,7 +29,15 @@ const LANDS = Object.freeze({
 });
 
 /** The entry kinds of the potion effects that only help: the player may end each as any buff (mysticism.js). */
-export const POTION_EFFECT_KINDS = Object.freeze(['fortifyPool', 'fortifyMaxMagicka', 'fortifyAttack', 'resistDisease']);
+export const POTION_EFFECT_KINDS = Object.freeze([
+  'fortifyPool',
+  'fortifyMaxMagicka',
+  'fortifyAttack',
+  'resistDisease',
+  'feather',
+  'swiftSwim',
+  'nightEye',
+]);
 
 /** An attribute as a key names it: strength, Strength. */
 const keyWord = (/** @type {string} */ stat) => stat.charAt(0).toUpperCase() + stat.slice(1);
@@ -47,9 +55,17 @@ export const LASTING_EFFECT_KEYS = Object.freeze({
   drainFatigue: 'TemporaryDrain-Fatigue',
   drainMagicka: 'TemporaryDrain-SpellPoints',
   ...Object.fromEntries(STAT_KEYS_ORDER.map((stat) => [`drain${keyWord(stat)}`, `TemporaryDrain-${keyWord(stat)}`])),
+  feather: 'Feather',
+  burden: 'Burden',
+  swiftSwim: 'SwiftSwim',
+  nightEye: 'NightEye',
 });
 
-/** @typedef {{ kind: string, stat?: string, element?: 'fire'|'poison', pool?: 'health'|'fatigue'|'magicka' }} LastSpec */
+/**
+ * @typedef {{ kind: string, stat?: string, element?: 'fire'|'poison', pool?: 'health'|'fatigue'|'magicka',
+ *   bare?: boolean }} LastSpec
+ * `bare`: an effect of duration only, which lands with no magnitude.
+ */
 
 /** What each stacking key lands as. @type {Record<string, LastSpec>} */
 const LASTS = Object.freeze({
@@ -63,6 +79,10 @@ const LASTS = Object.freeze({
   ...Object.fromEntries(
     STAT_KEYS_ORDER.map((stat) => [`TemporaryDrain-${keyWord(stat)}`, { kind: 'tempDrainAttribute', stat }]),
   ),
+  [LASTING_EFFECT_KEYS.feather]: { kind: 'feather' },
+  [LASTING_EFFECT_KEYS.burden]: { kind: 'burden' },
+  [LASTING_EFFECT_KEYS.swiftSwim]: { kind: 'swiftSwim' },
+  [LASTING_EFFECT_KEYS.nightEye]: { kind: 'nightEye', bare: true },
 });
 
 /**
@@ -78,6 +98,40 @@ export const lastingPotionSpec = (e) => (typeof e?.key === 'string' && Object.ha
  * @returns {OneSpec|null}
  */
 export const potionEffectOf = (e) => (typeof e?.key === 'string' && Object.hasOwn(LANDS, e.key) ? LANDS[e.key] : null);
+
+/** The keys of a potion's Fire, Frost and Lightning Shield. */
+export const ELEMENTAL_SHIELD_KEYS = Object.freeze({
+  fire: 'ElementalShield-Fire',
+  frost: 'ElementalShield-Frost',
+  shock: 'ElementalShield-Shock',
+});
+
+/** The element of the ward each brings, as the resist family numbers them (effects.js ELEMENTS). */
+const SHIELD_ELEMENTS = Object.freeze({
+  [ELEMENTAL_SHIELD_KEYS.fire]: 0,
+  [ELEMENTAL_SHIELD_KEYS.frost]: 1,
+  [ELEMENTAL_SHIELD_KEYS.shock]: 3,
+});
+
+/** The most either half of an elemental shield gives: points of the Shield pool, and per cent of the ward. */
+export const ELEMENTAL_SHIELD_MAX = 50;
+
+/**
+ * The element of the ward an elemental shield brings, or null for an effect that is not one.
+ * @param {any} e an effect of a bundle
+ * @returns {number|null}
+ */
+export const elementalShieldElement = (e) =>
+  typeof e?.key === 'string' && Object.hasOwn(SHIELD_ELEMENTS, e.key) ? SHIELD_ELEMENTS[e.key] : null;
+
+/** Recall's key: an effect at once, which carries the drinker to the Teleport anchor. */
+export const RECALL_KEY = 'Recall';
+
+/**
+ * Whether an effect is Recall.
+ * @param {any} e an effect of a bundle
+ */
+export const isRecallEffect = (e) => e?.key === RECALL_KEY;
 
 /** A Fortify of an attribute (9, 0..7): its stat, or null. */
 const fortifyStatOf = (/** @type {any} */ e) => {
@@ -182,10 +236,10 @@ function takePool(/** @type {any} */ target, /** @type {keyof typeof POOLS} */ p
  * once and keeps what it took (`taken`) for its end to give back. `push` is effects.js pushActive.
  * @param {LastSpec} spec what the effect lands as (lastingPotionSpec) @param {any} target the drinker
  * @param {{ magnitude: number, rounds: number, sinks?: any, push: (entry: any) => void }} how
- * @returns {boolean} whether it landed: not when it lasts no round or has no magnitude
+ * @returns {boolean} whether it landed: not when it lasts no round, nor with no magnitude unless it is of duration only
  */
 export function landLasting(spec, target, { magnitude, rounds, sinks = {}, push }) {
-  if (!(rounds > 0) || !(magnitude > 0)) return false;
+  if (!(rounds > 0) || (!spec.bare && !(magnitude > 0))) return false;
   /** @type {any} */
   const entry = { kind: spec.kind, magnitude, roundsRemaining: rounds };
   if (spec.stat) entry.stat = spec.stat;
@@ -280,6 +334,26 @@ export const weaknessOn = (entity, names) =>
  * @returns {number}
  */
 export const diseaseWard = (entity) => liveSum(entity, 'resistDisease');
+
+/**
+ * Kilograms added to what `entity` carries: every live Burden, less every live Feather. inventory.js carriedWeight
+ * adds it and never answers less than nothing, so every reader of the load (the carry limit, the swimmer's sinking,
+ * the speed it costs) follows.
+ * @param {any} entity
+ * @returns {number}
+ */
+export const carriedShiftKg = (entity) => liveSum(entity, 'burden') - liveSum(entity, 'feather');
+
+/** The most Swift Swim adds to swimming speed, in per cent. */
+export const SWIFT_SWIM_MAX = 100;
+
+/**
+ * What swimming speed is multiplied by: 1, plus every live Swift Swim summed in per cent, at most double. The motor
+ * reads it through scenes/shared.js motorStats.
+ * @param {any} entity
+ * @returns {number}
+ */
+export const swimBoost = (entity) => 1 + Math.min(SWIFT_SWIM_MAX, liveSum(entity, 'swiftSwim')) / 100;
 
 /** The most an effect can roll at `level` (spellcast.js rollMagnitude at the top of both ranges). */
 const topMagnitude = (/** @type {any} */ e, /** @type {number} */ level) =>

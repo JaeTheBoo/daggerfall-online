@@ -3528,8 +3528,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // for the first Recall cast in a standalone dungeon. Every other
     // line in this file speaks through hudText, including the one four
     // below it.
-    onTeleport: () => {
-      if (opts.onTeleport) { opts.onTeleport(); return; }
+    onTeleport: (o) => {
+      if (opts.onTeleport) { opts.onTeleport(o); return; }
       hudText.add('(Recall pends in the standalone dungeon - the anchor machinery lives in the streaming ?world host)');
     },
     // X9: the creature dispel. This host is where undead and daedra

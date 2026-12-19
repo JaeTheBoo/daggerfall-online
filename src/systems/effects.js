@@ -40,7 +40,7 @@ import { raceById, raceByKey } from './races.js';   // L2-slice (magic-10): the 
 import { STAT_KEYS_ORDER, FATIGUE_MULTIPLIER, maxFatigue, increaseDrainMagnitude, liveStat } from './statMods.js';
 import { dice100 } from '../combat/formulas.js';
 import { tryAbsorption, absorbRefund } from './absorption.js';
-import { onePotionSpec, landOnePotion, lastingPotionSpec, landLasting, settlePotionEnds } from './spell/potionEffects.js';   // the potion effects DFU has no class for
+import { onePotionSpec, landOnePotion, lastingPotionSpec, landLasting, settlePotionEnds, elementalShieldElement, ELEMENTAL_SHIELD_MAX, isRecallEffect } from './spell/potionEffects.js';   // the potion effects DFU has no class for
 import { identifyRefund } from './spell/identifyRefund.js';   // the refund priced as the cast was (a discount included)
 import { enemyGroupOf, NEARBY } from './nearbyObjects.js';   // X8: Pacify matches on DFU's EnemyGroups, the same table X4 ported
 // AUDIT 24 (wave 31): the concealment BREAK lives in its own leaf so that
@@ -983,6 +983,40 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
   const shieldRuleOfCast = () =>
     validShieldRule(spell?.shieldRule) ??
     (allyCast ? shieldRuleOf(0) : shieldRuleFor(caster?.entity ?? target, casterLevel));
+  // A Shield pool's landing (Shield.cs:53-63): a like-kind recast renews the rounds and TOPS UP the pool, capped at the
+  // incumbent's first pool and keeping the stronger rule; else a pool of its own. A potion's elemental shield lands here too.
+  const landShieldPool = (pool, rounds) => {
+    // REVIEW FIX: a BUSTED pool is no longer an incumbent - that
+    // is exactly what DamageShield's ResignAsIncumbent does on
+    // bust (Shield.cs:85). Without the `!a.ended` test a recast
+    // merged into the corpse, refilled a pool nothing reads
+    // (damageShieldPool skips ended entries) and pushed its rounds
+    // back above zero so the ticker never swept it - Shield
+    // stopped absorbing for good after its first bust.
+    const inc = findInc((a) => a.kind === 'shield' && !a.ended);
+    const rule = shieldRuleOfCast();
+    if (inc) {
+      // AUDIT SCHOOLS L1 M1: a power's merge takes the larger pool (above) - DFU's cap at the first cast's pool is the law
+      // of a spell recast; a rider's pool is what its landing earned, and the first bolt of a chain no longer caps the rest
+      if (powerMerge(inc) && pool > inc.startingShield) inc.startingShield = pool;
+      renewRounds(inc, rounds - 1);
+      inc.shieldRemaining = Math.min(inc.startingShield, inc.shieldRemaining + pool);
+      // the merged pool keeps the stronger rule, as the game server holds its one pool to the strongest it saw
+      const kept = strongerShieldRule(validShieldRule({ share: inc.shieldShare, cap: inc.shieldCap }) ?? rule, rule);
+      inc.shieldShare = kept.share;
+      inc.shieldCap = kept.cap;
+    } else {
+      pushActive(target, { kind: 'shield', startingShield: pool, shieldRemaining: pool, roundsRemaining: rounds, shieldShare: rule.share, shieldCap: rule.cap }, sinks, rolls);
+    }
+  };
+  // A ward's landing: AddState stacks ROUNDS onto the incumbent of its element and nothing else
+  // (ElementalResistance.cs:153-157; renewed here - STACK-CAP) - the like-kind instance is discarded, so the incumbent
+  // KEEPS its own chance. A potion's elemental shield lands its ward here too.
+  const landWard = (element, chance, rounds) => {
+    const inc = findInc((a) => a.kind === 'elementalResistance' && a.element === element);
+    if (inc) renewRounds(inc, rounds - 1);
+    else pushActive(target, { kind: 'elementalResistance', element, chance, roundsRemaining: rounds }, sinks, rolls);
+  };
   // S24: absorption is tested PER EFFECT, before any of them lands
   // (EntityEffectManager :507-518), and an absorbed effect is skipped
   // entirely - `continue`, not a reduced magnitude.
@@ -1195,6 +1229,25 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       const push = (entry) => pushActive(target, entry, sinks, rolls);
       if (landLasting(lastSpec, target, { magnitude: magnitude(e), rounds: rollDuration(e, casterLevel), sinks, push }))
         out.lasting = (out.lasting ?? 0) + 1;
+      continue;
+    }
+    // A potion's Fire, Frost or Lightning Shield: a Shield pool and its element's ward at once, each at most 50, each
+    // joining one in force as a Shield or an Elemental Resistance cast again does
+    const shieldElement = elementalShieldElement(e);
+    if (shieldElement !== null) {
+      const rounds = rollDuration(e, casterLevel);
+      const n = Math.min(ELEMENTAL_SHIELD_MAX, magnitude(e));
+      if (rounds > 0 && n > 0) {
+        landShieldPool(n, rounds);
+        landWard(shieldElement, n, rounds);
+        out.buffs = (out.buffs ?? 0) + 1;
+      }
+      continue;
+    }
+    // A potion's Recall: the host carries the drinker to the Teleport anchor (scenes/hostMagic.js), as Teleport's arm
+    // above raises its box, and only on a CasterOnly arrival
+    if (isRecallEffect(e)) {
+      if (!spell.rangeType) out.recall = true;
       continue;
     }
     if (isFortifyAttribute(e)) {
@@ -1458,28 +1511,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       const k = pool > 0 ? potencyOf(e, true) : 1;   // SCHOOLS2: Alteration past 100, on myself
       if (k !== 1) pool = Math.max(1, Math.round(pool * k));
       if (rounds > 0 && pool > 0) {
-        // REVIEW FIX: a BUSTED pool is no longer an incumbent - that
-        // is exactly what DamageShield's ResignAsIncumbent does on
-        // bust (Shield.cs:85). Without the `!a.ended` test a recast
-        // merged into the corpse, refilled a pool nothing reads
-        // (damageShieldPool skips ended entries) and pushed its rounds
-        // back above zero so the ticker never swept it - Shield
-        // stopped absorbing for good after its first bust.
-        const inc = findInc((a) => a.kind === 'shield' && !a.ended);
-        const rule = shieldRuleOfCast();
-        if (inc) {
-          // AUDIT SCHOOLS L1 M1: a power's merge takes the larger pool (above) - DFU's cap at the first cast's pool is the law
-          // of a spell recast; a rider's pool is what its landing earned, and the first bolt of a chain no longer caps the rest
-          if (powerMerge(inc) && pool > inc.startingShield) inc.startingShield = pool;
-          renewRounds(inc, rounds - 1);
-          inc.shieldRemaining = Math.min(inc.startingShield, inc.shieldRemaining + pool);
-          // the merged pool keeps the stronger rule, as the game server holds its one pool to the strongest it saw
-          const kept = strongerShieldRule(validShieldRule({ share: inc.shieldShare, cap: inc.shieldCap }) ?? rule, rule);
-          inc.shieldShare = kept.share;
-          inc.shieldCap = kept.cap;
-        } else {
-          pushActive(target, { kind: 'shield', startingShield: pool, shieldRemaining: pool, roundsRemaining: rounds, shieldShare: rule.share, shieldCap: rule.cap }, sinks, rolls);
-        }
+        landShieldPool(pool, rounds);
         out.buffs = (out.buffs ?? 0) + 1;
       }
       continue;
@@ -1565,14 +1597,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       }
       const rounds = rollDuration(e, casterLevel);
       if (rounds > 0) {
-        const chance = chanceValue(e, casterLevel);
-        const inc = findInc((a) => a.kind === 'elementalResistance' && a.element === e.subType);
-        // AddState stacks ROUNDS onto the incumbent and nothing else
-        // (ElementalResistance.cs:153-157; renewed here - STACK-CAP) -
-        // the like-kind instance is discarded, so the incumbent KEEPS
-        // its own chance.
-        if (inc) renewRounds(inc, rounds - 1);
-        else pushActive(target, { kind: 'elementalResistance', element: e.subType, chance, roundsRemaining: rounds }, sinks, rolls);
+        landWard(e.subType, chanceValue(e, casterLevel), rounds);
         out.buffs = (out.buffs ?? 0) + 1;
       }
       continue;

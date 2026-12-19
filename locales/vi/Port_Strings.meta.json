@@ -6464,6 +6464,16 @@
   "tr": "4375ea0bc5a6",
   "by": "claude-in-session"
  },
+ "status.burden": {
+  "en": "2647ae980f72",
+  "tr": "b8fa7653614b",
+  "by": "claude-in-session"
+ },
+ "status.feather": {
+  "en": "b8f064cb3a1d",
+  "tr": "4af117ed7216",
+  "by": "claude-in-session"
+ },
  "status.fortify.outranked": {
   "en": "f9b5c9823bf8",
   "tr": "0eb5da0cbf37",
@@ -6499,9 +6509,19 @@
   "tr": "af0ea7e4d2b5",
   "by": "claude-in-session"
  },
+ "status.nightEye": {
+  "en": "49e08ef1b606",
+  "tr": "5f19c1927439",
+  "by": "claude-in-session"
+ },
  "status.resistDisease": {
   "en": "1dd887116e38",
   "tr": "e95ba74f873f",
+  "by": "claude-in-session"
+ },
+ "status.swiftSwim": {
+  "en": "1acf6c5db5c6",
+  "tr": "30a7a0f49687",
   "by": "claude-in-session"
  },
  "status.tempDrainAttribute": {

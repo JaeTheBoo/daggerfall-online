@@ -46899,6 +46899,16 @@
   "tr": "91c41351445d",
   "by": "claude-in-session"
  },
+ "status.burden": {
+  "en": "2647ae980f72",
+  "tr": "683c336322ed",
+  "by": "claude-in-session"
+ },
+ "status.feather": {
+  "en": "b8f064cb3a1d",
+  "tr": "0767f5d2e54a",
+  "by": "claude-in-session"
+ },
  "status.fortify.outranked": {
   "en": "f9b5c9823bf8",
   "tr": "58cd292e3c61",
@@ -46939,6 +46949,11 @@
   "tr": "727b628d048e",
   "by": "claude-in-session"
  },
+ "status.nightEye": {
+  "en": "49e08ef1b606",
+  "tr": "7b4de4a62d64",
+  "by": "claude-in-session"
+ },
  "status.resistDisease": {
   "en": "1dd887116e38",
   "tr": "65f2fdb49dd0",
@@ -46957,6 +46972,11 @@
  "status.shield.whole": {
   "en": "140723a86e6d",
   "tr": "e69036477c01",
+  "by": "claude-in-session"
+ },
+ "status.swiftSwim": {
+  "en": "1acf6c5db5c6",
+  "tr": "355659364e7f",
   "by": "claude-in-session"
  },
  "status.tempDrainAttribute": {

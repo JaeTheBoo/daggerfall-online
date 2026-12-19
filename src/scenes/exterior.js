@@ -2883,7 +2883,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     say: (l) => townTalk.say(l),
   };
   const magic = createPlayerMagic({
-    onTeleport: () => teleportPrompt(),   // TP2: the 4000 box, the arms this host can take
+    onTeleport: (o) => (o?.recall ? recallToAnchor() : teleportPrompt()),   // TP2: the 4000 box, the arms this host can take; a potion's Recall, straight to the anchor
     // X11b: the Create Item picker, through the same worldModes opener
     // the streaming host uses - which mounts into whichever slot the
     // current mode actually draws.
@@ -4542,7 +4542,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     // 4000 box, exactly as world.js hands its own prompt down. Without
     // it the mounted dungeon context kept its standalone refusal and a
     // cast underground did nothing at all.
-    onTeleport: () => teleportPrompt(),
+    onTeleport: (o) => (o?.recall ? recallToAnchor() : teleportPrompt()),   // a potion's Recall goes straight to the anchor
     standLooseFoe: (mobileType, opts) => _standLooseFoe(mobileType, opts),   // AUDIT 68 S23-coven-punishment-interior-only: CreateFoeSpawner stands wherever the player is - the summoning punishments ride the enchantments' mode-routed stand
     // U39: this host never passed a scene context, so every consumer
     // of questSceneCtx().mapId read the `?? 0` fallback - which the

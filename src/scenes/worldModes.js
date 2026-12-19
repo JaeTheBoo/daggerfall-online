@@ -9651,7 +9651,7 @@ export function createWorldModes(host) {
           // the STREAMING host raises the same 4000 box as one cast in
           // the street. The standalone ?dungeon probe passes none and
           // the context keeps its own refusal.
-          onTeleport: host.onTeleport ? () => host.onTeleport() : null,
+          onTeleport: host.onTeleport ? (o) => host.onTeleport(o) : null,
           // AUDIT 64 F13: SetupIndividualStaticNPC's call site for the
           // DUNGEON (RDBLayout.cs:1233-1236), the same seam the
           // interior mount already hands down - per flat, at layout,

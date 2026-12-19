@@ -59,7 +59,7 @@ const tickAll = (e, n) => {
 };
 
 test('the stacking keys land as their kinds; Resist Common Disease alone is a buff the player may end, and a bottle with a harm in it is never ended (mutants: a key unmapped; a harm made endable)', () => {
-  assert.equal(Object.keys(L).length, 15, 'Resist Common Disease, two Weaknesses, Blind, three vitals and eight attributes');
+  assert.equal(Object.keys(L).length, 19, 'Resist Common Disease, two Weaknesses, Blind, three vitals, eight attributes, and four of potion_body.test.js');
   assert.deepEqual(lastingPotionSpec({ key: L.resistDisease }), { kind: 'resistDisease' });
   assert.deepEqual(lastingPotionSpec({ key: L.weaknessFire }), { kind: 'elementWeakness', element: 'fire' });
   assert.deepEqual(lastingPotionSpec({ key: L.weaknessPoison }), { kind: 'elementWeakness', element: 'poison' });

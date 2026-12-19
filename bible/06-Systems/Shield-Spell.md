@@ -41,6 +41,8 @@ mentored level while mentoring.
 - A power with no caster, such as a Revenant's Ward or a spell's rider, uses its wearer's rule.
 - When two Shields merge, the pool keeps the stronger share and the stronger cap.
 - An entry with no rule, from a save that kept none, uses its wearer's rule.
+- A potion's Fire, Frost or Lightning Shield lands its pool here as a recast does, with the drinker's rule
+  (`Potion-Effects.md`).
 
 **The Shieldweaver Vestige** makes each pool point soak more damage. The share of the hit stays the same, so the
 pool lasts longer.
