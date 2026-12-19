@@ -111,6 +111,18 @@ elemental shield as any buff (`ENDABLE_KINDS`, `src/systems/mysticism.js`), but 
 entry the same way (`settlePotionEnds`). The status tips say what each entry
 does (`src/ui/hud/statusTips.js`). A Fortify spell outranked by an online potion says it counts when the potion ends.
 
+**On the game server.** A save's own entries of these kinds count for nothing there (`toldOff`,
+`game-server/src/seatBuffs.js`). A bottle the server judged lands its keyed effects on the seat's target, at their
+most and under the one-potion rule. The sheet every roll reads wears them (`wearBuffs`). So the server's blows read
+Fortify Attack and Blind, its maxima read a Fortify of a vital, and a foe's spell meets Weakness. The count is
+credited what a Fortify of a vital raises and what a temporary Drain gives back. An elemental shield raises the
+count's Shield pool by the drinker's rule (`bottleShield`). `Server-Combat.md` says how a bottle is judged.
+
+**What the server leaves to the page.** It rolls no disease, so Resist Common Disease is the page's. It reads no
+load, so Feather and Burden change nothing there. A swim under Swift Swim goes to it as free movement, held to a speed
+and the walls (`unmodelled`, `src/scenes/gsShadowHost.js`). Recall's arrival is judged as a Teleport's
+(`game-server/src/placeCause.js`). Night Eye is the page's alone.
+
 ## Daggerfall Unity
 
 Daggerfall Unity has none of these effects. They are the game's own, after Morrowind. One potion of each Fortify in
@@ -144,14 +156,21 @@ it has none and lifts the dark to one level. Swift Swim stops at double.
 - `src/render/nightEye.js`, `src/render/renderer.js` `setNightEye` - Night Eye's light
 - `src/scenes/hostMagic.js` `drinkPotion`, `src/systems/useItem.js` - the drink door and the kept bottle; hostMagic
   also asks Night Eye each frame and hands Recall to the host
+- `game-server/src/seatBuffs.js`, `game-server/src/seatMagic.js` `drank`, `game-server/src/seatVitals.js`
+  `bottleShield` - the game server's told entries, its judged bottle, the count's credit and its Shield pool
 - `test/systems/spell/potion_effects.test.js` - each Fortify, one of each, the ends, the bottle, the real drink door
 - `test/systems/spell/potion_lasting.test.js` - the ones that stack: the Drains and their ends, Weakness, the ward,
   Blind
 - `test/systems/spell/potion_body.test.js` - the elemental shields, Feather and Burden, Swift Swim, Night Eye and
   Recall
+- `test/server/gameserver_potioneffects.test.js` - the game server: the told entries, a judged bottle and its sheet,
+  the count's credit, the Shield pool, a foe's landing and the free swim
 
 ## Open
 
 - No recipe brews the keyed effects. Alchemy's mixing will.
-- The game server does not judge them: a fight with another player, its drink check and its dispel kinds wait for it.
-  So do a potion's Shield pool, which the server has not seen raised, the load, the swim and Recall's arrival.
+- A fight with another player does not judge them yet, and its drink check waits for it.
+- The game server reads a bottle by its recipe. A mixed potion's own record waits for Alchemy's mixing.
+- A big boss's blows read the record alone (`game-server/src/bossBlows.js`), so a potion's Fortify Attack and Blind
+  do not count there, as a potion's Fortify Attribute does not.
+- The game server keeps a potion's entry that the player ended on the page until its rounds run out.

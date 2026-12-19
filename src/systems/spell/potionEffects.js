@@ -4,7 +4,8 @@
 // magicka or of the attack is one of each in force: a stronger or equal potion replaces it, a weaker one is refused.
 // Online, a potion's Fortify of an attribute takes the same rule. The rest stack as Morrowind's do. effects.js hands
 // each effect here; statMods.js, chargen.js, spellcast.js, combat/formulas.js, inventory.js and the motor's stats
-// (scenes/shared.js) read what is in force. A leaf but for its two imports, so all of them can import it.
+// (scenes/shared.js) read what is in force, and the game server lands the same entries from a drink it judged
+// (game-server/src/seatBuffs.js). A leaf but for its two imports, so all of them can import it.
 import { maxFatigue, liveFortifyPct, STAT_KEYS_ORDER, FATIGUE_MULTIPLIER } from '../statMods.js';
 import { t } from '../textManager.js';
 
@@ -132,6 +133,16 @@ export const RECALL_KEY = 'Recall';
  * @param {any} e an effect of a bundle
  */
 export const isRecallEffect = (e) => e?.key === RECALL_KEY;
+
+/** Every kind of entry a keyed potion effect lands as, those that help and those that harm. */
+export const POTION_ENTRY_KINDS = Object.freeze([...new Set([...Object.values(LANDS), ...Object.values(LASTS)].map((spec) => spec.kind))]);
+
+/**
+ * Whether an effect lands as one of those entries: a Fortify of a vital, of the maximum magicka or of the attack, or
+ * one that stacks. An elemental shield lands the game's own entries, and Recall none.
+ * @param {any} e an effect of a bundle
+ */
+export const landsPotionEntry = (e) => !!potionEffectOf(e) || !!lastingPotionSpec(e);
 
 /** A Fortify of an attribute (9, 0..7): its stat, or null. */
 const fortifyStatOf = (/** @type {any} */ e) => {

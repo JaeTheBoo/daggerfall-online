@@ -13,6 +13,7 @@ import { isFeastRecord } from '../../src/systems/cookItems.js';
 import { potionBundle } from '../../src/systems/potions.js';
 import { signatureSelfWard } from '../../src/systems/arcanePowers.js';
 import { isPotion } from '../../src/systems/item/itemKinds.js';
+import { elementalShieldElement } from '../../src/systems/spell/potionEffects.js';
 import { GS_LINGER, GS_SPELL_WORD } from '../../src/net/gsWire.js';
 import { HOLD_MARGIN_MS } from './windups.js';
 import { isBuffEffect, isBuffEntry, wearBuffs } from './seatBuffs.js';
@@ -25,6 +26,23 @@ export const LINGER_CODE = GS_LINGER;
 export const SPELL_WORD = GS_SPELL_WORD;
 /** The most rounds one step catches up after a stall. */
 const ROUNDS_AT_ONCE = 12;
+/** The dice a bottle lands with: each magnitude at its most, so the count never holds less than an honest page drank. */
+const MOST = () => 1 - 1e-9;
+/** The letter of the count's pool each vital a temporary Drain holds back is credited to. */
+const POOL_LETTER = Object.freeze({ health: 'h', magicka: 'm', fatigue: 'f' });
+
+/**
+ * Lays the count's numbers on a target as its own fields. The sheet's maxima are accessors whose setters write the
+ * record's stored maximum, so an assignment that reached them through the target's prototype raised that store by
+ * every online term at each landing.
+ */
+function lend(/** @type {any} */ t, /** @type {Record<string, number>} */ fields) {
+  for (const [k, v] of Object.entries(fields)) Object.defineProperty(t, k, { value: v, writable: true, configurable: true, enumerable: true });
+}
+/** Takes the lent maxima off, so between landings the target reads the sheet's own, with its live Fortify. */
+function unlendMaxima(/** @type {any} */ t) {
+  for (const k of ['maxHealth', 'maxMagicka']) if (Object.hasOwn(t, k)) delete t[k];
+}
 /** The round trip a seat with no measured one is given for a hold's grace, and the longest grace: all a forged lag buys. */
 export const HOLD_GRACE_TRIP_MS = 200;
 export const HOLD_GRACE_MAX_MS = 400;
@@ -227,7 +245,10 @@ export class SeatMagic {
       if (M.past++ === 0) this.log(`spells: ${seat.name ?? '?'} in ${this.room} drank a potion its record does not hold`);
       return false;
     }
-    this.selfCast(seat, bundle, castingLevel(M.sheet ?? {}), nowMs, false, true);
+    const level = castingLevel(M.sheet ?? {});
+    this.selfCast(seat, bundle, level, nowMs, false, true);
+    // an elemental shield's pool is the count's, as a Shield spell's is (seatVitals.js bottleShield)
+    this.vitals?.bottleShield?.(seat, bundle, level, nowMs);
     return true;
   }
 
@@ -255,6 +276,36 @@ export class SeatMagic {
     return { hurt: add('dmg'), drainMagicka: add('m'), drainFatigue: add('f'), heal() {}, restoreMagicka() {}, restoreFatigue() {}, say() {} };
   }
 
+  /**
+   * A bottle's sinks: what it takes is its page's to report, and what a Fortify of a vital raises is credited to the
+   * count, as its page raises it.
+   */
+  _bottleSinks(seat, nowMs) {
+    return {
+      ...this._sinks({ dmg: 0, m: 0, f: 0 }),
+      heal: (/** @type {number} */ n) => this.vitals?.heal?.(seat, n, nowMs, 'potion'),
+      restoreMagicka: (/** @type {number} */ n) => this.vitals?.gain?.(seat, { m: n }, nowMs),
+      restoreFatigue: (/** @type {number} */ n) => this.vitals?.gain?.(seat, { f: n }, nowMs),
+    };
+  }
+
+  /** The count's health, magicka and fatigue, as far as it heard them: what a bottle's temporary Drain takes from. */
+  _currents(seat) {
+    const L = seat.vitals;
+    if (!L) return {};
+    return { health: L.hp, ...(L.m?.heard ? { magicka: L.m.v } : {}), ...(L.f?.heard ? { fatigue: L.f.v } : {}) };
+  }
+
+  /** What the temporary Drains in `gone` took, credited to the count: its page gives it back as each ends. */
+  _givenBack(seat, gone, nowMs) {
+    const back = { h: 0, m: 0, f: 0 };
+    for (const a of gone ?? []) {
+      const k = a?.kind === 'tempDrainPool' ? POOL_LETTER[a.pool] : null;
+      if (k && a.taken > 0) back[k] += a.taken;
+    }
+    if (back.h > 0 || back.m > 0 || back.f > 0) this.vitals?.gain?.(seat, back, nowMs);
+  }
+
   /** What lingers on the seat that its page is told of (lingerList). */
   lingering(M) {
     return lingerList(M.target);
@@ -271,7 +322,7 @@ export class SeatMagic {
     this._worn(M);
     const t = M.target;
     const L = seat.vitals;
-    if (L) Object.assign(t, { health: L.hp, maxHealth: L.max }, L.m?.heard ? { magicka: L.m.v, maxMagicka: L.m.max } : {});
+    if (L) lend(t, { health: L.hp, maxHealth: L.max, ...(L.m?.heard ? { magicka: L.m.v, maxMagicka: L.m.max } : {}) });
     t._mentor = seat.events?.tally?._mentor ?? null;
     const had = t.magicka ?? 0;
     const took = { dmg: 0, m: 0, f: 0 };
@@ -282,6 +333,7 @@ export class SeatMagic {
     } catch (e) {
       if (this.threw++ === 0) this.log(`spells: ${this.room} could not land ${spell?.name || spell?.index} on ${seat.name ?? '?'}: ${/** @type {any} */ (e)?.message ?? e}`);
     }
+    unlendMaxima(t);
     // a hold begins here: one that lands on a seat already held begins nothing
     if (free && this.paralysed(seat)) M.heldAt = nowMs;
     // What a Spell Absorption gave back. The chain wrote it on the target's magicka: the room reads it once
@@ -314,21 +366,30 @@ export class SeatMagic {
     const spell = ally ? allyCastSpell(given) : given;
     const all = (spell?.effects ?? []).filter(Boolean);
     const mine = all.filter((e) => wardOf(e) || isCureParalyzation(e));
-    // a Fortify the seat cast or drank lands on its target too, and its sheet wears it (seatBuffs.js)
+    // a Fortify the seat cast or drank lands on its target too, and so do a bottle's keyed effects; its sheet wears
+    // them (seatBuffs.js)
     mine.push(...all.filter(isBuffEffect));
     // and its concealments, which hide the seat from the room's foes (seatConceal.js)
     mine.push(...all.filter(hides));
+    // and a bottle's elemental shield, whose ward stands on the target beside the wards (potionEffects.js)
+    if (bottle) mine.push(...all.filter((e) => elementalShieldElement(e) !== null));
     const dispels = all.some((e) => isDispelMagic(e));
     const rider = ally || bottle || !seat.sheet ? null : signatureSelfWard(seat.sheet, given);
     if (!mine.length && !dispels && !rider) return;
     const M = this.of(seat, nowMs);
-    if (dispels) M.target.activeEffects = [];
+    if (dispels) {
+      this._givenBack(seat, M.target.activeEffects, nowMs);
+      M.target.activeEffects = [];
+    }
     try {
       const by = ally || bottle ? null : { entity: M.target, sinks: {} };
-      const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : ally ? { allyCast: true } : {};
+      // a bottle lands as its page lands one online: one potion of each Fortify in force (potionEffects.js)
+      const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true } : ally ? { allyCast: true } : {};
       // a party feast's gift adds as a dish does, as on the page (hostMagic.js applySpellToPlayer)
       if (ally && isFeastRecord(spell)) Object.assign(ctx, { feast: true });
-      if (mine.length) applySpell({ ...spell, effects: mine }, level, M.target, this._sinks({ dmg: 0, m: 0, f: 0 }), this.rolls, by, ctx);
+      if (bottle) lend(M.target, this._currents(seat));
+      const sinks = bottle ? this._bottleSinks(seat, nowMs) : this._sinks({ dmg: 0, m: 0, f: 0 });
+      if (mine.length) applySpell({ ...spell, effects: mine }, level, M.target, sinks, bottle ? MOST : this.rolls, by, ctx);
       if (rider) applySpell(rider, castingLevel(M.sheet), M.target, this._sinks({ dmg: 0, m: 0, f: 0 }), this.rolls, null, { bypassSavingThrows: true, bypassChance: true, powerCast: true });
     } catch (e) {
       if (this.threw++ === 0) this.log(`spells: ${this.room} could not keep ${seat.name ?? '?'}'s ${spell?.name || spell?.index}: ${/** @type {any} */ (e)?.message ?? e}`);
@@ -488,7 +549,9 @@ export class SeatMagic {
       }
       const took = { dmg: 0, m: 0, f: 0 };
       const sinks = this._sinks(took);
+      const before = [...t.activeEffects];
       for (let k = 0; k < rounds && t.activeEffects.length; k++) tickActiveEffects(t, sinks, this.rolls);
+      this._givenBack(M.seat, before.filter((a) => !t.activeEffects.includes(a)), nowMs);
       wearBuffs(M.sheet, t);
       this._tell(M, took, nowMs);
       if (t.activeEffects.length) live = true;

@@ -119,7 +119,7 @@
   {
     "name": "GSFS-a-dispel-ends-nothing",
     "file": "game-server/src/seatMagic.js",
-    "old": "    if (dispels) M.target.activeEffects = [];\n",
+    "old": "      M.target.activeEffects = [];\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -767,8 +767,8 @@
   {
     "name": "GSFS-a-gift-merged-with-its-own",
     "file": "game-server/src/seatMagic.js",
-    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : ally ? { allyCast: true } : {};",
-    "new": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : {};",
+    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true } : ally ? { allyCast: true } : {};",
+    "new": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true } : {};",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]
@@ -857,7 +857,7 @@
   {
     "name": "GSFS-a-bottle-rolls-its-chance",
     "file": "game-server/src/seatMagic.js",
-    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : ally ? { allyCast: true } : {};",
+    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true, onePotion: true } : ally ? { allyCast: true } : {};",
     "new": "const ctx = ally ? { allyCast: true } : {};",
     "tests": [
       "test/server/gameserver_foespells.test.js"

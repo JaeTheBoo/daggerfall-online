@@ -42,7 +42,7 @@ mentored level while mentoring.
 - When two Shields merge, the pool keeps the stronger share and the stronger cap.
 - An entry with no rule, from a save that kept none, uses its wearer's rule.
 - A potion's Fire, Frost or Lightning Shield lands its pool here as a recast does, with the drinker's rule
-  (`Potion-Effects.md`).
+  (`Potion-Effects.md`). The game server raises its pool the same way (`bottleShield`).
 
 **The Shieldweaver Vestige** makes each pool point soak more damage. The share of the hit stays the same, so the
 pool lasts longer.

@@ -313,7 +313,8 @@ higher each 20 ranks, without the discovery bonus. Hours use the live rates unde
 
 ## Effects
 
-"Built" means the game already runs the effect; "page" means the page runs it and the game server does not yet;
+"Built" means the game already runs the effect; "server" means the page and the game server run it, but a fight
+with another player does not yet;
 "new" means it is still to build. "Ingredients" counts the ingredients that carry it; two or more are needed for it
 to reach a potion.
 
@@ -338,11 +339,11 @@ to reach a potion.
 | Fortify Endurance | 1 | 3 | 9,5 | built | magnitude, duration | None; scales as points, lifting the 100 ceiling by as many | 8 |
 | Fortify Personality | 1 | 3 | 9,6 | built | magnitude, duration | None; scales as points, lifting the 100 ceiling by as many | 11 |
 | Fortify Luck | 1 | 3 | 9,7 | built | magnitude, duration | None; scales as points, lifting the 100 ceiling by as many | 5 |
-| Fortify Health | 1 | 4 | Fortify-Health | page | magnitude, duration | None; scales as % of max Health | 10 |
-| Fortify Fatigue | 0.5 | 1.75 | Fortify-Fatigue | page | magnitude, duration | None; scales as % of max Fatigue | 6 |
-| Fortify Magicka | 1 | 4 | Fortify-SpellPoints | page | magnitude, duration | None; scales as % of max Magicka | 5 |
-| Fortify Maximum Magicka | 4 | 1.75 | Fortify-MaxSpellPoints | page | magnitude, duration | None; scales as % of Intelligence, added to max Magicka | 5 |
-| Fortify Attack | 1 | 4 | Fortify-Attack | page | magnitude, duration | None; scales as % of blow damage | 4 (damage, not the chance to hit) |
+| Fortify Health | 1 | 4 | Fortify-Health | server | magnitude, duration | None; scales as % of max Health | 10 |
+| Fortify Fatigue | 0.5 | 1.75 | Fortify-Fatigue | server | magnitude, duration | None; scales as % of max Fatigue | 6 |
+| Fortify Magicka | 1 | 4 | Fortify-SpellPoints | server | magnitude, duration | None; scales as % of max Magicka | 5 |
+| Fortify Maximum Magicka | 4 | 1.75 | Fortify-MaxSpellPoints | server | magnitude, duration | None; scales as % of Intelligence, added to max Magicka | 5 |
+| Fortify Attack | 1 | 4 | Fortify-Attack | server | magnitude, duration | None; scales as % of blow damage | 4 (damage, not the chance to hit) |
 | Cure Common Disease | 300 |  | 3,0 | built | at once, no magnitude |  | 18 |
 | Cure Poison | 100 |  | 3,1 | built | at once, no magnitude |  | 14 |
 | Cure Paralyzation | 100 |  | 3,2 | built | at once, no magnitude |  | 5 |
@@ -351,7 +352,7 @@ to reach a potion.
 | Resist Poison | 2 |  | 8,2 | built | magnitude, duration | 75% | 12 |
 | Resist Shock | 2 |  | 8,3 | built | magnitude, duration | 75% | 6 |
 | Resist Magicka | 2 |  | 8,4 | built | magnitude, duration | 75% | 7 |
-| Resist Common Disease | 2 |  | Resist-CommonDisease | page | magnitude, duration | 100% | 13 |
+| Resist Common Disease | 2 |  | Resist-CommonDisease | server | magnitude, duration | 100% | 13 |
 | Free Action | 0.2 |  | 26,255 | built | duration only |  | 7 (Morrowind's Resist Paralysis) |
 | Water Breathing | 3 |  | 30,255 | built | duration only |  | 11 |
 | Water Walking | 3 |  | 31,255 | built | duration only |  | 8 |
@@ -361,38 +362,38 @@ to reach a potion.
 | Shadow | 1 |  | 24,0 | built | duration only |  | 5 (DFU's Shadow Form) |
 | Slowfall | 3 |  | 25,255 | built | duration only |  | 4 (DFU's Slow Falling) |
 | Light | 0.2 |  | 15,255 | built | duration only |  | 10 |
-| Night Eye | 0.2 |  | NightEye | page | duration only |  | 8 |
-| Feather | 1 |  | Feather | page | magnitude, duration | weight to 0 | 7 |
-| Swift Swim | 2 |  | SwiftSwim | page | magnitude, duration | +100% swim speed | 6 |
-| Fire Shield | 3 |  | ElementalShield-Fire | page | magnitude, duration | 50 | 11 |
-| Frost Shield | 3 |  | ElementalShield-Frost | page | magnitude, duration | 50 | 6 |
-| Lightning Shield | 3 |  | ElementalShield-Shock | page | magnitude, duration | 50 | 5 |
+| Night Eye | 0.2 |  | NightEye | server | duration only |  | 8 |
+| Feather | 1 |  | Feather | server | magnitude, duration | weight to 0 | 7 |
+| Swift Swim | 2 |  | SwiftSwim | server | magnitude, duration | +100% swim speed | 6 |
+| Fire Shield | 3 |  | ElementalShield-Fire | server | magnitude, duration | 50 | 11 |
+| Frost Shield | 3 |  | ElementalShield-Frost | server | magnitude, duration | 50 | 6 |
+| Lightning Shield | 3 |  | ElementalShield-Shock | server | magnitude, duration | 50 | 5 |
 | Reflect | 10 |  | 21,255 | built | magnitude, duration | 50% | 6 |
 | Spell Absorption | 10 |  | 20,255 | built | magnitude, duration | 50% | 8 |
 | Dispel | 5 |  | 6,0 | built | at once, no magnitude |  | 8 |
 | Detect Animal | 0.75 |  | 39,1 | built | duration only |  | 7 (DFU's Detect Enemy) |
 | Detect Enchantment | 1 |  | 39,0 | built | duration only |  | 6 (DFU's Detect Magic) |
 | Detect Key | 1 |  | 39,2 | built | duration only |  | 7 (DFU's Detect Treasure) |
-| Recall | 350 |  | Recall | page | at once, no magnitude |  | 2 (DFU's Teleport anchor) |
-| Drain Strength (harmful) | 1 |  | TemporaryDrain-Strength | page | magnitude, duration |  | 12 (temporary, unlike 7,0) |
-| Drain Intelligence (harmful) | 1 |  | TemporaryDrain-Intelligence | page | magnitude, duration |  | 13 (temporary, unlike 7,1) |
-| Drain Willpower (harmful) | 1 |  | TemporaryDrain-Willpower | page | magnitude, duration |  | 16 (temporary, unlike 7,2) |
-| Drain Agility (harmful) | 1 |  | TemporaryDrain-Agility | page | magnitude, duration |  | 15 (temporary, unlike 7,3) |
-| Drain Speed (harmful) | 1 |  | TemporaryDrain-Speed | page | magnitude, duration |  | 18 (temporary, unlike 7,4) |
-| Drain Endurance (harmful) | 1 |  | TemporaryDrain-Endurance | page | magnitude, duration |  | 15 (temporary, unlike 7,5) |
-| Drain Personality (harmful) | 1 |  | TemporaryDrain-Personality | page | magnitude, duration |  | 12 (temporary, unlike 7,6) |
-| Drain Luck (harmful) | 1 |  | TemporaryDrain-Luck | page | magnitude, duration |  | 12 (temporary, unlike 7,7) |
-| Drain Health (harmful) | 4 |  | TemporaryDrain-Health | page | magnitude, duration |  | 18 (temporary) |
-| Drain Fatigue (harmful) | 2 |  | TemporaryDrain-Fatigue | page | magnitude, duration |  | 17 (temporary) |
-| Drain Magicka (harmful) | 4 |  | TemporaryDrain-SpellPoints | page | magnitude, duration |  | 16 (temporary) |
+| Recall | 350 |  | Recall | server | at once, no magnitude |  | 2 (DFU's Teleport anchor) |
+| Drain Strength (harmful) | 1 |  | TemporaryDrain-Strength | server | magnitude, duration |  | 12 (temporary, unlike 7,0) |
+| Drain Intelligence (harmful) | 1 |  | TemporaryDrain-Intelligence | server | magnitude, duration |  | 13 (temporary, unlike 7,1) |
+| Drain Willpower (harmful) | 1 |  | TemporaryDrain-Willpower | server | magnitude, duration |  | 16 (temporary, unlike 7,2) |
+| Drain Agility (harmful) | 1 |  | TemporaryDrain-Agility | server | magnitude, duration |  | 15 (temporary, unlike 7,3) |
+| Drain Speed (harmful) | 1 |  | TemporaryDrain-Speed | server | magnitude, duration |  | 18 (temporary, unlike 7,4) |
+| Drain Endurance (harmful) | 1 |  | TemporaryDrain-Endurance | server | magnitude, duration |  | 15 (temporary, unlike 7,5) |
+| Drain Personality (harmful) | 1 |  | TemporaryDrain-Personality | server | magnitude, duration |  | 12 (temporary, unlike 7,6) |
+| Drain Luck (harmful) | 1 |  | TemporaryDrain-Luck | server | magnitude, duration |  | 12 (temporary, unlike 7,7) |
+| Drain Health (harmful) | 4 |  | TemporaryDrain-Health | server | magnitude, duration |  | 18 (temporary) |
+| Drain Fatigue (harmful) | 2 |  | TemporaryDrain-Fatigue | server | magnitude, duration |  | 17 (temporary) |
+| Drain Magicka (harmful) | 4 |  | TemporaryDrain-SpellPoints | server | magnitude, duration |  | 16 (temporary) |
 | Damage Health (harmful) | 8 |  | 4,0 | built | at once |  | 8 |
 | Damage Intelligence (harmful) | 8 |  | 7,1 | built | at once |  | 1 (Wickwheat's own, never in a potion; DFU's Drain lasts until healed, as Morrowind's Damage does) |
 | Poison (harmful) | 9 |  | 1,0 | built | magnitude, duration |  | 14 (Continuous Damage Health) |
 | Paralyze (harmful) | 40 |  | 0,255 | built | duration only |  | 19 |
-| Burden (harmful) | 1 |  | Burden | page | magnitude, duration |  | 18 |
-| Blind (harmful) | 1 |  | Blind | page | magnitude, duration | -50 to hit | 4 |
-| Weakness to Fire (harmful) | 2 |  | Weakness-Fire | page | magnitude, duration |  | 5 |
-| Weakness to Poison (harmful) | 2 |  | Weakness-Poison | page | magnitude, duration |  | 4 |
+| Burden (harmful) | 1 |  | Burden | server | magnitude, duration |  | 18 |
+| Blind (harmful) | 1 |  | Blind | server | magnitude, duration | -50 to hit | 4 |
+| Weakness to Fire (harmful) | 2 |  | Weakness-Fire | server | magnitude, duration |  | 5 |
+| Weakness to Poison (harmful) | 2 |  | Weakness-Poison | server | magnitude, duration |  | 4 |
 | Frost Damage (harmful) | 5 |  | 4,0 | built | at once |  | 3 (Damage Health as frost) |
 | Vampirism | 5 |  | DFU vampire infection | built | at once, no magnitude |  | 1 (one ingredient only, never in a potion) |
 
