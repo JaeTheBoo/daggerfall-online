@@ -21,7 +21,7 @@ to its listeners with the blow (`registerAttackResolutionListener`). The game se
 
 **The steps.** In the roll: `backstab` (a player's blow at a foe's back), `critical`, `material` (a weapon under the foe's metal), `condition` (a worn weapon),
 `armour` (armour, a shield's block and the body's own resistance together), `offHand`, `scale`, `mentor`,
-`stagger` (a staggered target takes more) and `enchantment`. After the roll: `technique` (a seat's swing or shot),
+`stagger` (a staggered target takes more), `enchantment` and `graze` (a foe's blow a player's Dodging grazed). After the roll: `technique` (a seat's swing or shot),
 `shape` (a companion's), `partyAndTelegraph` (a foe's blow weighed by its fighters and its telegraph), `foeScale`
 (the foe's place, hero threat, elite and champion scales), `oneHitGuard`, `boss` (a boss's resistance, curb and
 ward), `staffBoss` and `revenant`. A spell's: `save` (the target's saving throw on its damage effects) and
@@ -49,7 +49,7 @@ landed, with no steps, since the page does not say them. A hurt no foe dealt is 
 
 **A tally.** Each source's sum holds `blows`, `hits`, `misses`, `crits`, `rolled`, `steps`, `landed`, `most` (the
 biggest blow as counted, before the guards) and `kills`, and `outcomes` where some were turned aside (`resisted`,
-`reflected`, `absorbed`, `shieldBlocked`). `backstabs` counts the blows that took a backstab, where there was one.
+`reflected`, `absorbed`, `shieldBlocked`, and a seat's `dodged` and `grazed`). `backstabs` counts the blows that took a backstab, where there was one.
 
 **A room** names its place terms, the level its foes stood at, the player they stood for with that player's hero
 threat and standing, and its roster by kind, level and marks: how many, how many lie dead from before, and their
