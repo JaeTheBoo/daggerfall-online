@@ -6,13 +6,16 @@
 // of the pieces it granted. The server's own list of each container is kept here too: the room's loot shows that
 // list and rolls none of its own. A new welcome opens a new lane, so what this page asked the last one is asked again.
 import { t, localizedText } from '../systems/textManager.js';
+import { LOOT_CARRY_WHY } from '../systems/loot/lootCarry.js';
 
 /** The most granted pieces' ids the lane holds; the oldest goes first. */
 export const GS_LOOT_UIDS_KEPT = 256;
 /** What a player reads when the server refused a take, by the server's reason: where the player stands, a list
- *  that changed under the take, a piece of its own that is spent, a body the room holds no more. Any other
- *  reason reads as the room's own refusal does. */
+ *  that changed under the take, a piece of its own that is spent, a body the room holds no more, a pack too heavy.
+ *  Any other reason reads as the room's own refusal does. */
 const GS_REFUSED_WORDS = Object.freeze({
+  [LOOT_CARRY_WHY]: () =>
+    t('gs.loot.refused.heavy', 'You cannot carry that much. If you just put things down, try again in a moment.'),
   far: () => localizedText('youAreTooFarAway', 'You are too far away...'),
   wall: () => t('gs.loot.refused.wall', 'You cannot reach that from here.'),
   placed: () => t('gs.loot.refused.wait', 'Wait a moment, then take it again.'),
@@ -73,10 +76,26 @@ export function heldGsUid(/** @type {GsLootLane} */ at, /** @type {string} */ id
   while (at.uids.size > GS_LOOT_UIDS_KEPT) at.uids.delete(/** @type {string} */ (at.uids.keys().next().value));
 }
 
-/** Why the server refused a claim, held until its verdict lands. */
+/** The page's save asked at once (systems/online/onlineCheckpoint.js createSaveSoon), or null before the host hands it. */
+let saveSoon = /** @type {(() => unknown) | null} */ (null);
+
+/**
+ * Hands the lane the page's save-soon `soon`. A take the server refused for its weight saves the page at once, so the
+ * record the server reads next holds the pack as the player carries it now. Answers `soon`.
+ * @template T @param {T} soon
+ * @returns {T}
+ */
+export function gsLootSaves(soon) {
+  const changed = /** @type {any} */ (soon)?.changed;
+  saveSoon = typeof changed === 'function' ? changed : null;
+  return soon;
+}
+
+/** Why the server refused a claim, held until its verdict lands. A refusal for its weight saves the page at once. */
 export function heldGsWhy(/** @type {GsLootLane} */ at, /** @type {string} */ id, /** @type {string} */ why) {
   at.whys.set(id, why);
   while (at.whys.size > GS_LOOT_UIDS_KEPT) at.whys.delete(/** @type {string} */ (at.whys.keys().next().value));
+  if (why === LOOT_CARRY_WHY) saveSoon?.();
 }
 
 /** Whether container `canon`'s bonus at generation `g` may be asked now: not yet at `g`, or fewer than

@@ -8,7 +8,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRoomLoot } from '../../src/scenes/roomLootHost.js';
 import { createGsLootHost } from '../../src/scenes/gsLootHost.js';
-import { serveGsLoot, stopGsLoot, heldGsBase, heldGsWhy, gsLootLane, GS_REFUSED_TEXT, GS_LOOT_UIDS_KEPT } from '../../src/net/gsLootLane.js';
+import { serveGsLoot, stopGsLoot, heldGsBase, heldGsWhy, gsLootLane, gsLootSaves, GS_REFUSED_TEXT, GS_LOOT_UIDS_KEPT } from '../../src/net/gsLootLane.js';
+import { LOOT_CARRY_WHY } from '../../src/systems/loot/lootCarry.js';
 import { readGsLoot, GS_FOE_OWNER, GS_LOOT_BASES_A_FRAME, GS_LOOT_WORDS_MAX } from '../../src/net/gsWire.js';
 import { LOOT_LIST_MAX } from '../../src/systems/loot/loot.js';
 import { baseSignature, roomState, roomWord, roomContainerName, seededRolls, ROOM_TAKEN_TEXT } from '../../src/systems/roomLoot.js';
@@ -137,8 +138,8 @@ test('gs loot refusal: a take the server refused for where the player stands is 
     assert.equal(read(null), ROOM_TAKEN_TEXT, 'no reason said: the room\'s own refusal');
     // a list that changed under the take, a piece of the player's own that is spent, a record not yet read: each
     // has its own line, where it read as another player's take
-    for (const why of ['stale', 'skew', 'bonus', 'unread', 'unborn']) assert.equal(read(why), GS_REFUSED_TEXT.get(why), why);
-    assert.equal(new Set(['stale', 'skew', 'bonus', 'unread', 'unborn'].map((why) => GS_REFUSED_TEXT.get(why))).has(undefined), false);
+    for (const why of ['stale', 'skew', 'bonus', 'unread', 'unborn', LOOT_CARRY_WHY]) assert.equal(read(why), GS_REFUSED_TEXT.get(why), why);
+    assert.equal(new Set(['stale', 'skew', 'bonus', 'unread', 'unborn', LOOT_CARRY_WHY].map((why) => GS_REFUSED_TEXT.get(why))).has(undefined), false);
     assert.equal(GS_REFUSED_TEXT.get('unread'), GS_REFUSED_TEXT.get('placed'), 'both ask the player to wait and take it again');
     assert.equal(read('put'), ROOM_TAKEN_TEXT, 'a reason with no line of its own');
     assert.equal(read('constructor'), ROOM_TAKEN_TEXT, 'a word that is no reason of the server\'s');
@@ -158,6 +159,26 @@ test('gs loot refusal: a take the server refused for where the player stands is 
     assert.equal(gsLootLane(ROOM).refusedText(id), null, 'the oldest goes first');
   } finally {
     host.stop();
+    stopGsLoot();
+  }
+});
+
+test('gs loot refusal: a take refused for its weight saves the page at once, so the server weighs the pack as it is', () => {
+  let saves = 0;
+  const soon = { changed: () => (saves += 1) };
+  assert.equal(gsLootSaves(soon), soon, 'the host keeps its save-soon');
+  try {
+    const lane = serveGsLoot(ROOM, () => true);
+    heldGsWhy(lane, 'b0b0-0002:stb:1', 'wall');
+    assert.equal(saves, 0, 'a refusal for where the player stands saves nothing');
+    heldGsWhy(lane, 'b0b0-0002:stb:2', LOOT_CARRY_WHY);
+    assert.equal(saves, 1);
+    assert.equal(lane.refusedText('b0b0-0002:stb:2'), GS_REFUSED_TEXT.get(LOOT_CARRY_WHY));
+    gsLootSaves(null);
+    heldGsWhy(lane, 'b0b0-0002:stb:3', LOOT_CARRY_WHY);
+    assert.equal(saves, 1, 'with no save-soon handed, nothing is asked');
+  } finally {
+    gsLootSaves(null);
     stopGsLoot();
   }
 });

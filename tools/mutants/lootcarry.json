@@ -1,0 +1,122 @@
+[
+  {
+    "name": "LOOT-ALL-row-never-leads",
+    "file": "src/systems/quickLoot.js",
+    "old": "  if (!takes || (frame.rows?.length ?? 0) < LOOT_ALL_FROM) return frame;",
+    "new": "  return frame;",
+    "tests": [
+      "test/systems/quicklootall.test.js"
+    ],
+    "note": "A body with many pieces shows no Loot All row."
+  },
+  {
+    "name": "LOOT-ALL-one-piece-leads",
+    "file": "src/systems/quickLoot.js",
+    "old": "  if (!takes || (frame.rows?.length ?? 0) < LOOT_ALL_FROM) return frame;",
+    "new": "  if (!takes) return frame;",
+    "tests": [
+      "test/systems/quicklootall.test.js"
+    ],
+    "note": "A single piece is led by a Loot All row that takes the same one piece."
+  },
+  {
+    "name": "LOOT-ALL-press-takes-one",
+    "file": "src/systems/quickLoot.js",
+    "old": "  const how = _pending ?? (lootAllLit(key) ? 'all' : null);",
+    "new": "  const how = _pending;",
+    "tests": [
+      "test/systems/quicklootall.test.js"
+    ],
+    "note": "A press on the lit Loot All row takes no piece: the row is no piece of the list."
+  },
+  {
+    "name": "LOOT-ALL-offset-dropped",
+    "file": "src/systems/quickLoot.js",
+    "old": "  return hoverItemAt(items, _sel.row - _rowsBeforePieces, Infinity);",
+    "new": "  return hoverItemAt(items, _sel.row, Infinity);",
+    "tests": [
+      "test/systems/quicklootall.test.js"
+    ],
+    "note": "A press on a lit piece under the Loot All row takes the piece below it."
+  },
+  {
+    "name": "CARRY-wagon-not-room",
+    "file": "src/systems/loot/lootCarry.js",
+    "old": "  const capacityKg = entityMaxEncumbrance(sheet) + wagonRoomKg(sheet);",
+    "new": "  const capacityKg = entityMaxEncumbrance(sheet);",
+    "tests": [
+      "test/server/gameserver_lootcarry.test.js"
+    ],
+    "note": "A character with a wagon is refused what its wagon has room for."
+  },
+  {
+    "name": "CARRY-grant-weighs-nothing",
+    "file": "game-server/src/lootCarry.js",
+    "old": "    if (isWeighed(seat)) this._grantedOf(seat).grantedKg += pieceKg(piece, count);",
+    "new": "    if (isWeighed(seat)) this._grantedOf(seat);",
+    "tests": [
+      "test/server/gameserver_lootcarry.test.js"
+    ],
+    "note": "A client takes past its limit claim by claim: each claim is weighed on the pack its last save held."
+  },
+  {
+    "name": "CARRY-new-sheet-keeps-grants",
+    "file": "game-server/src/lootCarry.js",
+    "old": "    if (!since || since.sheet !== seat.sheet) this.granted.set(seat, (since = { sheet: seat.sheet, grantedKg: 0 }));",
+    "new": "    if (!since) this.granted.set(seat, (since = { sheet: seat.sheet, grantedKg: 0 }));",
+    "tests": [
+      "test/server/gameserver_lootcarry.test.js"
+    ],
+    "note": "A save that holds the grants is weighed with them a second time, and an honest pack is refused."
+  },
+  {
+    "name": "CARRY-reread-never-asked",
+    "file": "game-server/src/loot.js",
+    "old": "    if (this.carry.rereads.size) this.carry.due(this.clock());",
+    "new": "    if (this.carry.rereads.size && !this.carry) this.carry.due(this.clock());",
+    "tests": [
+      "test/server/gameserver_lootcarry.test.js"
+    ],
+    "note": "A pack the player lightened stays refused until the next five-minute checkpoint."
+  },
+  {
+    "name": "CARRY-take-not-weighed",
+    "file": "game-server/src/loot.js",
+    "old": "    const carried = have > 0 ? this._carried(box, seat, piece, Math.min(keyed.n, have), keyed.id, id) : keyed.n;",
+    "new": "    const carried = keyed.n;",
+    "tests": [
+      "test/server/gameserver_lootcarry.test.js"
+    ],
+    "note": "A client takes a body's whole list past its carry limit."
+  },
+  {
+    "name": "CARRY-bonus-not-weighed",
+    "file": "game-server/src/loot.js",
+    "old": "    const granted = this._carried(box, seat, piece, Math.min(keyed.n, have), keyed.id, id);",
+    "new": "    const granted = Math.min(keyed.n, have);",
+    "tests": [
+      "test/server/gameserver_lootcarry.test.js"
+    ],
+    "note": "A client takes its own bonus past its carry limit."
+  },
+  {
+    "name": "CARRY-grant-not-counted",
+    "file": "game-server/src/loot.js",
+    "old": "    this.carry.took(seat, piece, granted);",
+    "new": "    void this.carry;",
+    "tests": [
+      "test/server/gameserver_lootcarry.test.js"
+    ],
+    "note": "The room forgets what it granted, and each claim is weighed on the old pack."
+  },
+  {
+    "name": "CARRY-refusal-saves-nothing",
+    "file": "src/net/gsLootLane.js",
+    "old": "  if (why === LOOT_CARRY_WHY) saveSoon?.();",
+    "new": "",
+    "tests": [
+      "test/scenes/gslootlist.test.js"
+    ],
+    "note": "A take refused for its weight is refused again after the player puts things down."
+  }
+]

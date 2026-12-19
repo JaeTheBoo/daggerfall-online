@@ -49,7 +49,7 @@ import { getSeed, setSeed } from '../formats/dfRandom.js';   // CAT-MEOW: the re
 import { frameMark } from '../systems/frameClock.js';   // AUDIT-WH P3: the frame in flight, so the gate's two terms are computed once in it
 import { createRate, RATE_HZ } from '../systems/frameRates.js';   // the host's race, taken at the hover's own rate
 import { resolveHover, frameSignature, plaqueWindow } from '../systems/worldHover.js';   // LOOT-SCROLL: the drawn window
-import { foldQuickLoot, quickLootRow, quickLootStats, resetQuickLoot, quickLootOn, plaqueVerbsWanted } from '../systems/quickLoot.js';
+import { foldQuickLoot, quickLootRow, quickLootStats, resetQuickLoot, quickLootOn, plaqueVerbsWanted, withLootAllRow } from '../systems/quickLoot.js';
 import { decorPressFrame } from '../systems/decor/decorLook.js';   // RPT1026-WORLD DECOR-VERBS: the decorator's frame where no plaque is drawn
 import { setClassicLootFrame } from '../systems/classicLootFrame.js';   // DISC22-C: the classic panel's frame, a leaf hud.js can read   // QUICK-LOOT B3: the highlight is the FEATURE's - this draws it and frees it, it does not own it; QUICK-LOOT-STATS: and the lit row's own numbers
 import { bodyStackMark, resetBodyStack } from '../player/lootStack.js';   // LOOT-STACK: the plaque counts the pile the pick noted
@@ -294,6 +294,7 @@ function paint(n, f, sel = -1, stats = []) {
     // it changes, and it would answer the wrong row the day two rows
     // are the same object.
     if (i === sel) row.classList.add('sel');
+    if (r.all) row.classList.add('wplaque-all');   // the Loot All row (quickLoot.js withLootAllRow)
     if (r.rarity) row.dataset.rarity = r.rarity;   // LR1
     const nm = document.createElement('span');
     nm.textContent = r.name;
@@ -599,7 +600,8 @@ export function worldHoverFrame({
   const classicSeed = getSeed();
   try {
     const hit = pick ? pick() : pickActivatableHit(eye, dir, targets?.() ?? [], collider);
-    const frame = markBodyStack(resolveHover(hit, { name, contents }));
+    // a list of pieces to take leads with Loot All: the row folded, drawn and taken is the same one
+    const frame = withLootAllRow(markBodyStack(resolveHover(hit, { name, contents })));
     // QUICK-LOOT B3: the highlight is folded HERE, inside the
     // containment, because `nextSelection` reads the frame a host
     // closure just produced - and the whole reason this try/catch
