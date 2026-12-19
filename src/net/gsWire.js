@@ -1041,8 +1041,14 @@ function bonusRowOf(/** @type {any} */ row) {
   return pieces && pieces.length === row[2].length ? { k: row[0], g: row[1], pieces, h: row[3] ?? null } : null;
 }
 
+/** The word a `harm` frame carries for the player's Dodging (`dw`, read as GsHarm's `dodging`), by the word's name
+ *  (combat/dodgeRoll.js dodgingWord): 1 a blow it dodged, 2 one that only grazed. */
+export const GS_HARM_DODGING = Object.freeze({ dodge: 1, graze: 2 });
+/** Each `dw` code's word. */
+const DODGING_BY_CODE = new Map(Object.entries(GS_HARM_DODGING).map(([word, code]) => [code, word]));
+
 /**
- * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1, bk?: number, bh?: number, sl?: number, w?: number, ev?: number, sv?: { o: number, m: number, f: number, fx: number[][] } }} GsHarm
+ * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1, bk?: number, bh?: number, sl?: number, w?: number, ev?: number, sv?: { o: number, m: number, f: number, fx: number[][] }, dodging?: string }} GsHarm
  * A foe's blow at this player, rolled on the server: the foe `i` (`xs`: a rest's encounter), the damage `dmg` (0 a
  * miss), `far` (it did not reach), `mh` (each monster hit that set off its rider), `pt` (its blade's poison, or null)
  * and `bp` (the body part, or -1). A shaft has `arrow` (`k` 'arrow' on the wire), and `ra` when it is the player's. A
@@ -1069,7 +1075,9 @@ export function readGsHarm(/** @type {any} */ frame) {
   const word = { ...(frame.w != null ? { w: frame.w } : {}), ...(frame.ev != null ? { ev: frame.ev } : {}) };
   const said = harmSaid(frame);
   if (!said) return null;
-  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter, ...shaft, ...spell, ...word, ...said };
+  if (frame.dw != null && !DODGING_BY_CODE.has(frame.dw)) return null;
+  const dodging = frame.dw != null ? { dodging: DODGING_BY_CODE.get(frame.dw) } : {};
+  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter, ...shaft, ...spell, ...word, ...said, ...dodging };
 }
 
 /** A list of what lingers as a frame carries it: `[code, rounds]`, each code once. */

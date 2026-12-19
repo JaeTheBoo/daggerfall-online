@@ -73,7 +73,7 @@ The formulas, machine and first-person sprite follow `FormulaHelper.cs`, `Weapon
 Departures: the swing law (DFU's `GetMeleeWeaponAnimTime`, `3 * (115 - Speed) / 980` a frame, runs four times as fast
 at Speed 100 as at 50); the backstab (DFU's `CalculateBackstabChance` and `CalculateBackstabDamage` make the skill a
 chance of triple damage and add it to the chance to hit); the Morrowind arms; the techniques and martial paths; a
-bow's quick shot and its pace mark; online combat; the sight of a body the relay runs (DFU's `IsPositionInCameraView`
+bow's quick shot and its pace mark; a player's Dodging, its own roll after the clamp (`Balance-Arc.md`); online combat; the sight of a body the relay runs (DFU's `IsPositionInCameraView`
 tests a body's centre, which stands far over the eye on a tall boss and off the screen beside a short one).
 
 ## Pages

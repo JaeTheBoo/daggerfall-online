@@ -1,0 +1,90 @@
+// @ts-check
+
+/** A whole chance, in percent. */
+const WHOLE_CHANCE = 100;
+
+/**
+ * How a share of Dodging grows: `perPoint` percent a point of live Dodging up to `knee`, then ever more slowly toward
+ * the knee's share plus `room`, which it never reaches. The first point past the knee still adds `perPoint`.
+ * @typedef {{ perPoint: number, knee: number, room: number }} DodgingCurve
+ */
+
+/** The share of a foe's hits at a player that Dodging turns aside: 25% at 100, 35% at 140 (trained Dodging's
+ *  most), then slower toward 50%. */
+export const DODGE_CURVE = Object.freeze({ perPoint: 0.25, knee: 140, room: 15 });
+/** The share of the hits that still land that only graze: 15% at 100, 21% at 140, then slower toward 30%. */
+export const GRAZE_CURVE = Object.freeze({ perPoint: 0.15, knee: 140, room: 9 });
+/** What a grazing blow keeps of its damage. */
+export const GRAZE_KEEPS = 0.5;
+
+/** Where a foe's roll at a player falls: a clean hit, a graze, a dodge, or a plain miss. */
+export const BLOW_BANDS = Object.freeze({ hit: 'hit', graze: 'graze', dodge: 'dodge', miss: 'miss' });
+
+/**
+ * The share, in percent, that `dodging` points of live Dodging give on `curve`.
+ * @param {number} dodging @param {DodgingCurve} curve @returns {number}
+ */
+export function dodgingShare(dodging, curve) {
+  const points = Math.max(0, Number(dodging) || 0);
+  if (points <= curve.knee) return curve.perPoint * points;
+  const past = points - curve.knee;
+  return curve.perPoint * curve.knee + (curve.room * past) / (past + curve.room / curve.perPoint);
+}
+
+/** The chance, in percent, that a player with `dodging` live Dodging dodges a foe's blow that would hit.
+ *  @param {number} dodging @returns {number} */
+export const dodgeChance = (dodging) => dodgingShare(dodging, DODGE_CURVE);
+
+/** The chance, in percent, that a foe's blow that lands on a player with `dodging` live Dodging only grazes.
+ *  @param {number} dodging @returns {number} */
+export const grazeChance = (dodging) => dodgingShare(dodging, GRAZE_CURVE);
+
+/** Whether a blow is a foe's at a player: the one blow a player's Dodging rolls against.
+ *  @param {any} attacker @param {any} target @returns {boolean} */
+export const isFoeBlowAtPlayer = (attacker, target) => !!attacker && !attacker.isPlayer && !!target?.isPlayer;
+
+/**
+ * Where a foe's roll `roll01` at a player falls. The blow's one roll is split into bands, so Dodging takes no roll
+ * of its own: a roll that misses at `hitChance` misses, the top of the rest is dodged, and the top of what lands
+ * grazes. Each band is the share its curve says, and a player with no Dodging lands exactly as Dice100 would.
+ * @param {number} hitChance the blow's chance to hit, in percent @param {number} dodging the player's live Dodging
+ * @param {number} roll01 the blow's roll, 0 up to 1 @returns {string} one of BLOW_BANDS
+ */
+export function blowBand(hitChance, dodging, roll01) {
+  // Dice100 lands a roll under the next whole chance: floor(roll x 100) < chance
+  const reach = Math.ceil(hitChance);
+  const rolled = roll01 * WHOLE_CHANCE;
+  if (!(rolled < reach)) return BLOW_BANDS.miss;
+  const lands = reach * (1 - dodgeChance(dodging) / WHOLE_CHANCE);
+  if (!(rolled < lands)) return BLOW_BANDS.dodge;
+  return rolled < lands * (1 - grazeChance(dodging) / WHOLE_CHANCE) ? BLOW_BANDS.hit : BLOW_BANDS.graze;
+}
+
+/**
+ * Whether a foe's blow at a player lands on its roll, past the player's Dodging (blowBand). A dodge is noted on
+ * `notes` (`dodged`), and so is a graze on the blow's first landing (`grazed`): the formula's tail grazes the whole
+ * blow, however many of a monster's attacks land.
+ * @param {number} hitChance @param {number} dodging @param {number} roll01 @param {any} [notes] @returns {boolean}
+ */
+export function landsPastDodging(hitChance, dodging, roll01, notes = null) {
+  const band = blowBand(hitChance, dodging, roll01);
+  if (notes && band === BLOW_BANDS.dodge) notes.dodged = true;
+  if (notes && band === BLOW_BANDS.graze && !notes.hit) notes.grazed = true;
+  return band === BLOW_BANDS.hit || band === BLOW_BANDS.graze;
+}
+
+/** A blow's damage after its graze: a grazing blow that hurt keeps GRAZE_KEEPS of it, never less than 1.
+ *  @param {number} damage @param {any} notes the blow's resolution notes @returns {number} */
+export const grazedDamage = (damage, notes) =>
+  notes?.grazed && damage > 0 ? Math.max(1, Math.round(damage * GRAZE_KEEPS)) : damage;
+
+/**
+ * The word a foe's blow at a player earns from the player's Dodging, for the HUD to say: `dodge` for a blow Dodging
+ * turned aside that landed nothing, `graze` for one that grazed and hurt, else null.
+ * @param {any} notes the blow's resolution notes @param {number} damage what the blow landed @returns {string|null}
+ */
+export function dodgingWord(notes, damage) {
+  if (notes?.dodged && !(damage > 0)) return BLOW_BANDS.dodge;
+  if (notes?.grazed && damage > 0) return BLOW_BANDS.graze;
+  return null;
+}

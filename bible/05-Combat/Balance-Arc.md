@@ -31,11 +31,17 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   mentor's Renown is not read; a puppet takes the blows only.
 - **The hero's accuracy** (`HERO_THREAT.level.missCut`; `hitChanceWithHeroAccuracy`, `src/combat/heroAccuracy.js`).
   Each of those levels also cuts 1.5% of a foe's chance to miss the player, summed, so 30% at level 30. Renown cuts
-  none. The cut comes after the 3..97 clamp, and the hit chance stays at most 97. It cuts a share, so more Dodging
-  still means fewer hits: a foe that missed 50 blows in 100 misses 35, and one at the 3 floor misses 68. Dodging past
-  100 and evasion gear grow with the hero, and a blow that misses carries no damage. Both combat cores cut it. A foe's
-  blow at a foe or an ally, and a player's blow, keep their chance. The game server rolls a served foe's blow at the
-  struck seat's own cut (`Server-Combat.md`).
+  none. The cut comes after the 3..97 clamp, and the hit chance stays at most 97. It cuts a share: a foe that missed
+  50 blows in 100 misses 35, and one at the 3 floor misses 68. The player's Dodging rolls after it and takes no cut.
+  Both combat cores cut it. A foe's blow at a foe or an ally, and a player's blow, keep their chance. The game server
+  rolls a served foe's blow at the struck seat's own cut (`Server-Combat.md`).
+- **Dodging rolls after the clamp** (`src/combat/dodgeRoll.js`). A foe's blow at a player takes no Dodging off its
+  sum. After the clamp and the hero's accuracy, its one roll is split into bands: a share of its hits is dodged, and
+  a share of what lands grazes for half its damage, at least 1, before the gear wears. Each point of live Dodging
+  dodges 0.25% and grazes 0.15% up to 140, trained Dodging's most: 25% and 15% at 100, 35% and 21% at 140. Past 140
+  each point adds less, toward 50% and 30%: 200 dodges 42.5% and grazes 25.5%. With no Dodging a blow lands as
+  before. Both combat cores and the game server roll it. The enhanced HUD says Dodge or Graze, and the Stats card
+  shows both chances. A player's blow and a blow between foes keep DFU's Dodging term.
 - **A strong foe teaches a high skill** (`foeMarkStrength`, `src/systems/foeStrength.js`). Past 100, a combat skill counts
   a use only against a foe near it: 5 times the foe's challenge level, plus 30 (`challengeTier`,
   `src/systems/skillSoftcap.js`). That level is multiplied by the foe's strength, the square root of its health
@@ -70,11 +76,14 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   the overhaul's two-handed strength term; a shaft flies at `ARROW_FLIGHT_SPEED`, 1.35 times a spell's
   (`src/systems/spellcast.js`) (the owner).
 - No backstab is read off an arena rival or a gate body: their stand-ins carry no facing.
+- A player's Dodging is its own roll after the clamp, with no ceiling: past 140 each point adds less, never nothing.
+  The hero's accuracy never cuts it (the owner).
 
 ## Daggerfall Unity
 
 Departures from DFU and the vendored overhaul: the shared to-hit and crit rule, the condition bands' gate, the place
-and hero scaling, the hero's accuracy, a foe's strength in what it teaches, offline elites, the curse changes, the gauntlet claws, the vampire's hood, the bows' damage and the
+and hero scaling, the hero's accuracy, Dodging's roll after the clamp (DFU's `CalculateSkillsToHit` takes a quarter of
+the target's Dodging off the sum), a foe's strength in what it teaches, offline elites, the curse changes, the gauntlet claws, the vampire's hood, the bows' damage and the
 shaft's speed. DFU's foes never scale past their row.
 
 ## Code and tests
@@ -83,6 +92,7 @@ shaft's speed. DFU's foes never scale past their row.
 - `src/systems/skillSoftcap.js` - place threat and Master Skills layers
 - `src/systems/heroThreat.js`, `src/systems/eliteFoes.js` - hero threat, elites
 - `src/combat/heroAccuracy.js` - the share of a foe's misses at the player that the hero's threat cuts
+- `src/combat/dodgeRoll.js` - Dodging's curves, the bands of a foe's roll at a player, the graze and its words
 - `src/systems/foeStrength.js` - a foe's strength, which the level it teaches at is multiplied by
 - `src/systems/loot/lootPowers.js`, `src/systems/playerDoor.js` - loot caps, paid-back blows
 - `src/systems/lycanthropy.js`, `src/systems/vampirism.js`, `src/combat/clawMetal.js` - the curses
@@ -90,4 +100,6 @@ shaft's speed. DFU's foes never scale past their row.
 - `test/systems/bal5_blowback.test.js`, `bal6_curses.test.js`, `bal7_loot.test.js`, `bal9_destruction.test.js`,
   `bal11_hero.test.js` - the later laws
 - `test/combat/heroAccuracy.test.js` - the hero's accuracy: its table, its writer, the cut and both cores
+- `test/combat/dodgeRoll.test.js`, `test/server/gameserver_dodging.test.js` - Dodging's curves, bands, graze and
+  words, in both cores, on the HUD and on the server's frame
 - `test/systems/foestrength.test.js` - a foe's strength: its marks, the player's layer left out, a puppet's

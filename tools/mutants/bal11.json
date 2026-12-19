@@ -363,7 +363,7 @@
   {
     "name": "HERO-ACCURACY-every-blow-is-cut",
     "file": "src/combat/heroAccuracy.js",
-    "old": "  if (!attacker || attacker.isPlayer || !target?.isPlayer) return hitChance;",
+    "old": "  if (!isFoeBlowAtPlayer(attacker, target)) return hitChance;",
     "new": "  if (!attacker || !target) return hitChance;",
     "tests": [
       "test/combat/heroAccuracy.test.js"
@@ -408,8 +408,8 @@
   {
     "name": "HERO-ACCURACY-the-overhaul-forgets",
     "file": "src/combat/pcaao.js",
-    "old": "  return dice100(hitChanceWithHeroAccuracy(attacker, target, clampedChance, PCAAO_HIT_CHANCE_MAX), rolls());",
-    "new": "  return dice100(clampedChance, rolls());",
+    "old": "  const heroChance = hitChanceWithHeroAccuracy(attacker, target, clampedChance, PCAAO_HIT_CHANCE_MAX);",
+    "new": "  const heroChance = clampedChance;",
     "tests": [
       "test/combat/heroAccuracy.test.js"
     ]
@@ -417,8 +417,8 @@
   {
     "name": "HERO-ACCURACY-the-overhaul-cuts-before-the-clamp",
     "file": "src/combat/pcaao.js",
-    "old": "  return dice100(hitChanceWithHeroAccuracy(attacker, target, clampedChance, PCAAO_HIT_CHANCE_MAX), rolls());",
-    "new": "  return dice100(Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, hitChanceWithHeroAccuracy(attacker, target, chance, PCAAO_HIT_CHANCE_MAX))), rolls());",
+    "old": "  const heroChance = hitChanceWithHeroAccuracy(attacker, target, clampedChance, PCAAO_HIT_CHANCE_MAX);",
+    "new": "  const heroChance = Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, hitChanceWithHeroAccuracy(attacker, target, chance, PCAAO_HIT_CHANCE_MAX)));",
     "tests": [
       "test/combat/heroAccuracy.test.js"
     ]
