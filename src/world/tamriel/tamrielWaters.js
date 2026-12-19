@@ -1100,6 +1100,19 @@ export function tamrielWatersShaper(px, py, span) {
 }
 
 // ── THE PAINT (world/terrain/terrainGen.js) ─────────────────────
+/** The compiled law and the river runs and lakes listed for Bay pixel (px, py), or null where none reaches it, where no
+ *  trace is laid, or on the Bay and its seam. The paint, the halo's question and the places' all start here. */
+function watersReaching(px, py) {
+  // painted wherever the shaper carves (landforms.js continentPixel), so a river that comes down into the Bay is wet to it
+  if (bayEdgeDistance(px, py) <= SEAM_PX) return null;
+  const law = tamrielWaters();
+  if (!law) return null;
+  const key = px * 65536 + py,
+    riverIds = law.index.get(key) ?? null,
+    lakeIds = law.lakeIndex.get(key) ?? null;
+  return riverIds || lakeIds ? { law, riverIds, lakeIds } : null;
+}
+
 /**
  * THE WATER'S CORNERS: the corners of a pixel past the Bay (its 129 x 129 tile data, x east, y north - generateTileData's
  * frame) that stand in a river's channel or a lake are water to the marching squares, so the shore and the water's sheet
@@ -1109,27 +1122,62 @@ export function tamrielWatersShaper(px, py, span) {
  * @param {number} [tdDim] @param {?Uint8Array} [paths] RIVER-FORDS: the tiles the road painter wrote (GRASS-PATH1), kept
  */
 export function paintTamrielWaters(tileData, px, py, rect = null, tdDim = HEIGHTMAP_DIMENSION, paths = null) {
-  // painted wherever the shaper carves (landforms.js continentPixel), so a river that comes down into the Bay is wet to it
-  if (bayEdgeDistance(px, py) <= SEAM_PX) return 0;
-  const law = tamrielWaters();
-  if (!law) return 0;
-  const k = px * 65536 + py,
-    rids = law.index.get(k) ?? null,
-    lids = law.lakeIndex.get(k) ?? null;
-  if (!rids && !lids) return 0;
+  const reaching = watersReaching(px, py);
+  if (!reaching) return 0;
+  const { law, riverIds, lakeIds } = reaching;
   const span = tdDim - 1;
   let n = 0;
   for (let y = 0; y < tdDim; y++) {
     for (let x = 0; x < tdDim; x++) {
       if (rect && x > rect.xMin && x < rect.xMax && y > rect.yMin && y < rect.yMax) continue;
       if (paths && onPath(paths, x, y, span)) continue; // RIVER-FORDS: a road's or a track's own tiles keep their ground - the ford
-      if (!wetAt(law, rids, lids, px + x / span, py + 1 - y / span)) continue;
+      if (!wetAt(law, riverIds, lakeIds, px + x / span, py + 1 - y / span)) continue;
       tileData[y * tdDim + x] = WATER;
       n++;
     }
   }
   return n;
 }
+
+/**
+ * IS ONE CORNER OF A PIXEL'S TILE DATA PAINTED WATER (x east, y north on a `tdDim` side, generateTileData's frame), by the
+ * law alone. A neighbour's water bed asks it across the seam: the paint is not in the kernel it reads there, so a lake's
+ * heights alone read as a bank at every seam. A place's rect and a road's ford are the painting pixel's own and not
+ * answered here.
+ * @param {number} px @param {number} py @param {number} x @param {number} y @param {number} [tdDim]
+ * @returns {boolean}
+ */
+export function paintsWaterAt(px, py, x, y, tdDim = HEIGHTMAP_DIMENSION) {
+  const reaching = watersReaching(px, py);
+  if (!reaching) return false;
+  const span = tdDim - 1;
+  return wetAt(reaching.law, reaching.riverIds, reaching.lakeIds, px + x / span, py + 1 - y / span);
+}
+
+// ── THE PLACES (world/spawnedDungeons.js) ───────────────────────
+/** Metres a place's middle keeps from the carved water's edge: a ruin's exterior (two blocks at most) and the clear
+ *  ground about it fit in half a pixel. */
+export const PLACE_WATER_CLEAR_M = PIXEL_M / 2;
+
+/**
+ * IS THE MIDDLE OF BAY PIXEL (px, py) IN OR BY THE CARVED WATER: a lake, or a river's channel within its valley, within
+ * `clearMetres` of it. The paint keeps a place's own rect dry, so a place stood there would be a square island.
+ * @param {number} px @param {number} py @param {number} [clearMetres]
+ * @returns {boolean}
+ */
+export function carvedWaterNear(px, py, clearMetres = PLACE_WATER_CLEAR_M) {
+  const reaching = watersReaching(px, py);
+  if (!reaching) return false;
+  const { law, riverIds, lakeIds } = reaching;
+  const middleX = px + 0.5,
+    middleY = py + 0.5;
+  if (lakeIds)
+    for (const lakeId of lakeIds)
+      if (lakeDistance(law.lakes[lakeId], middleX, middleY) * PIXEL_M < clearMetres) return true;
+  const river = riverIds ? nearestRiver(law, riverIds, middleX, middleY) : null;
+  return river !== null && river.d - river.w / 2 < clearMetres;
+}
+
 /** RIVER-FORDS (AUDIT RELEASE R1-3): is a sample a corner of a tile the road painter wrote (`paths`, GRASS-PATH1's record,
  *  `span` tiles a side) - a crossing's road kept a ford, never painted over by the channel. */
 function onPath(paths, x, y, span) {

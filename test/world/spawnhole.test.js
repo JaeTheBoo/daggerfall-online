@@ -87,8 +87,9 @@ test('SPAWN-HOLE with ARENA2: a box of Skyrim over the player\'s own maps and wo
       for (let y = y0; y < y0 + 20; y++) for (let x = x0; x < x0 + 40; x++) { try { if (law.groundLocationAt(x, y, null)) stood += 1; } catch { threw += 1; } }
       return { threw, stood };
     };
-    // the box about Whiterun, every pixel Skyrim's land: some 29% of it stands a spawn, the Bay's own density
-    assert.deepEqual(ask(1583, -5), { threw: 0, stood: 238 }, 'Skyrim: no pixel throws, so every one builds - and its spawns shape their ground');
+    // the box about Whiterun, Skyrim's land and Lake Yorgrim: 238 rolled pixels are dry by the kernel, and 68 of them
+    // stand in or by the carved lake or a river, so no ruin stands there
+    assert.deepEqual(ask(1583, -5), { threw: 0, stood: 170 }, 'Skyrim: no pixel throws, so every one builds - and its spawns shape their ground');
     const bay = ask(600, 130);
     assert.equal(bay.threw, 0, 'the Bay: none throws');
     assert.equal(bay.stood, 14, 'and its box stands the 14 spawns the audit counted');

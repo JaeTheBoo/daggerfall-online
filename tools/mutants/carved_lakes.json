@@ -1,0 +1,93 @@
+[
+  {
+    "name": "CARVED-LAKES-halo-ignores-paint",
+    "file": "src/world/water/waterBed.js",
+    "old": "      v = paintsWater?.(px + dx, py + dz, neighbourX, neighbourZ)",
+    "new": "      v = false",
+    "tests": [
+      "test/world/water/carvedlakes.test.js"
+    ]
+  },
+  {
+    "name": "CARVED-LAKES-halo-asks-this-pixel",
+    "file": "src/world/water/waterBed.js",
+    "old": "      v = paintsWater?.(px + dx, py + dz, neighbourX, neighbourZ)",
+    "new": "      v = paintsWater?.(px, py, neighbourX, neighbourZ)",
+    "tests": [
+      "test/world/water/carvedlakes.test.js"
+    ]
+  },
+  {
+    "name": "CARVED-LAKES-halo-north-for-south",
+    "file": "src/world/water/waterBed.js",
+    "old": "        neighbourZ = z + dz * side;",
+    "new": "        neighbourZ = z - dz * side;",
+    "tests": [
+      "test/world/water/carvedlakes.test.js",
+      "test/world/terrain/audit_waternext.test.js"
+    ]
+  },
+  {
+    "name": "CARVED-LAKES-the-grid-passes-no-paint",
+    "file": "src/world/terrain/terrainGen.js",
+    "old": "bedHalo(ghost, px, py, WATER_DRAW_MASK_TABLE, lf ? paintsWaterAt : null)",
+    "new": "bedHalo(ghost, px, py, WATER_DRAW_MASK_TABLE, null)",
+    "tests": [
+      "test/world/terrain/audit_waternext.test.js"
+    ]
+  },
+  {
+    "name": "CARVED-LAKES-paint-test-another-frame",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "  return wetAt(reaching.law, reaching.riverIds, reaching.lakeIds, px + x / span, py + 1 - y / span);",
+    "new": "  return wetAt(reaching.law, reaching.riverIds, reaching.lakeIds, px + x / span, py + y / span);",
+    "tests": [
+      "test/world/water/carvedlakes.test.js"
+    ]
+  },
+  {
+    "name": "CARVED-LAKES-no-lake-clearance",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "      if (lakeDistance(law.lakes[lakeId], middleX, middleY) * PIXEL_M < clearMetres) return true;",
+    "new": "      if (lakeDistance(law.lakes[lakeId], middleX, middleY) * PIXEL_M < -clearMetres) return true;",
+    "tests": [
+      "test/world/water/carvedlakes.test.js"
+    ]
+  },
+  {
+    "name": "CARVED-LAKES-rivers-pass",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "  return river !== null && river.d - river.w / 2 < clearMetres;",
+    "new": "  return false;",
+    "tests": [
+      "test/world/water/carvedlakes.test.js"
+    ]
+  },
+  {
+    "name": "CARVED-LAKES-places-on-the-bay",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "  if (bayEdgeDistance(px, py) <= SEAM_PX) return null;\n  const law = tamrielWaters();\n  if (!law) return null;\n  const key = px * 65536 + py,",
+    "new": "  const law = tamrielWaters();\n  if (!law) return null;\n  const key = px * 65536 + py,",
+    "tests": [
+      "test/world/water/carvedlakes.test.js"
+    ]
+  },
+  {
+    "name": "CARVED-LAKES-spawns-in-lakes",
+    "file": "src/world/spawnedDungeons.js",
+    "old": " && !carvedWaterNear(px, py) && ",
+    "new": " && ",
+    "tests": [
+      "test/world/water/carvedlakes.test.js"
+    ]
+  },
+  {
+    "name": "CARVED-LAKES-clearance-under-an-exterior",
+    "file": "src/world/tamriel/tamrielWaters.js",
+    "old": "export const PLACE_WATER_CLEAR_M = PIXEL_M / 2;",
+    "new": "export const PLACE_WATER_CLEAR_M = PIXEL_M / 4;",
+    "tests": [
+      "test/world/water/carvedlakes.test.js"
+    ]
+  }
+]

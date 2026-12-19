@@ -97,7 +97,8 @@ a target hands it to every campmate in reach.
 (`SPAWN_CHANCE`) or an Elite one (`ELITE_CHANCE`, more foes, tougher, better loot), thinned by `SPAWN_KEEP`, never on a
 road, the same on every machine by hash. A cleared one rests `CLEARED_TTL_DAYS`, any other `GENERAL_TTL_DAYS`, then may
 stand again. The ground it levels is the roll's, so every player stands on the same ground. Past the Bay they stand on
-the world's pixels too.
+the world's pixels too, never in a carved lake or within half a pixel of one or of a river's channel
+(`carvedWaterNear`).
 
 **Elite foes** (`eliteFoes.js`). One foe in twenty in the open world (`ELITE_FOE_OVERWORLD_CHANCE`), three or four in an
 Elite Dungeon, and at most one, one time in five, in any other dungeon: five times the health (`ELITE_FOE_HEALTH_MULT`), three times the blows,
