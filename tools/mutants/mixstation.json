@@ -2,8 +2,8 @@
   {
     "name": "MIX-stats-unread",
     "file": "server-account/src/mixing.js",
-    "old": "const { intelligence, luck } = await mixerStatsOf(ctx, player.id, character);",
-    "new": "const { intelligence, luck } = { intelligence: 0, luck: 0 };",
+    "old": "const { intelligence, luck, apparatus } = await mixerOf(ctx, player.id, character);",
+    "new": "const { apparatus } = await mixerOf(ctx, player.id, character); const intelligence = 0, luck = 0;",
     "tests": [
       "test/net/mixstation.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "MIX-luck-unread",
     "file": "server-account/src/mixing.js",
-    "old": "luck: counted(stats?.luck) };",
-    "new": "luck: 0 };",
+    "old": "luck: counted(stats?.luck), apparatus:",
+    "new": "luck: 0, apparatus:",
     "tests": [
       "test/net/mixstation.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "MIX-no-station-mortar",
     "file": "server-account/src/mixing.js",
-    "old": "const tools = mixToolsOf([], true);",
-    "new": "const tools = mixToolsOf([], false);",
+    "old": "const tools = mixToolsOf(apparatus, away !== true);",
+    "new": "const tools = mixToolsOf(apparatus, false);",
     "tests": [
       "test/net/mixstation.test.js"
     ]

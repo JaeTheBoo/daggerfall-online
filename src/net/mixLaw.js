@@ -188,6 +188,20 @@ export function mixToolsOf(held, station = false) {
   return tools;
 }
 
+/**
+ * The apparatus a pack holds: the template of each of its `items` that is one, in pack order. The service reads it off
+ * the realm record and the page off the live pack, so both count the same pieces. @param {unknown} items
+ * @returns {number[]}
+ */
+export const mixApparatusOf = (items) =>
+  (Array.isArray(items) ? items : [])
+    .map((it) => (it && typeof it === 'object' ? /** @type {any} */ (it).templateIndex : null))
+    .filter((template) => mixToolOf(template) != null);
+
+/** Whether two sets of apparatus mix alike: the same quality of each kind. @param {MixTools} a @param {MixTools} b */
+export const mixToolsSame = (a, b) =>
+  /** @type {const} */ (['mortar', 'alembic', 'retort', 'calcinator']).every((kind) => (a[kind] ?? 0) === (b[kind] ?? 0));
+
 /** Whether every ingredient is one only a counter sells, the Apothecaries' reagents. @param {readonly number[]} templates */
 export const mixCounterOnly = (templates) => templates.length > 0 && templates.every((t) => COUNTER_TEMPLATES.has(t));
 /** The Brewer's chance a potion comes out twice, per cent: none for the counter's goods alone. */

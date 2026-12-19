@@ -26154,6 +26154,11 @@
   "tr": "96631601269e",
   "by": "claude-in-session"
  },
+ "mix.apparatus.card": {
+  "en": "b930a03526c3",
+  "tr": "b757fc65f39f",
+  "by": "claude-in-session"
+ },
  "mix.effect.blind": {
   "en": "dff70db312cc",
   "tr": "78b531005990",
@@ -35734,6 +35739,11 @@
   "tr": "3564aa6412d4",
   "by": "claude-in-session"
  },
+ "prof.mix.noMortar": {
+  "en": "3c64cbd9a35a",
+  "tr": "74889d84cc37",
+  "by": "claude-in-session"
+ },
  "prof.page.act.strike": {
   "en": "f9ae58aa354c",
   "tr": "c25bc5bdeaa3",
@@ -35744,14 +35754,19 @@
   "tr": "01e661c37b76",
   "by": "claude-in-session"
  },
- "prof.page.alchemy.awayMix": {
-  "en": "4dfe6451a23d",
-  "tr": "9e2c41861508",
+ "prof.page.alchemy.awayMortar": {
+  "en": "f40cc6663af6",
+  "tr": "5f809cb09fd5",
   "by": "claude-in-session"
  },
  "prof.page.alchemy.home": {
   "en": "2517587f2874",
   "tr": "545832a46443",
+  "by": "claude-in-session"
+ },
+ "prof.page.alchemy.own": {
+  "en": "5a87b05b832f",
+  "tr": "5f509d3a13f1",
   "by": "claude-in-session"
  },
  "prof.page.alchemy.shopMix": {
@@ -36874,6 +36889,11 @@
   "tr": "c1e38b44203b",
   "by": "claude-in-session"
  },
+ "prof.page.mix.choose": {
+  "en": "dc0433484493",
+  "tr": "6fd6397080f6",
+  "by": "claude-in-session"
+ },
  "prof.page.mix.counter": {
   "en": "7a3db7f8679d",
   "tr": "c77d190a88f7",
@@ -36894,14 +36914,14 @@
   "tr": "d085d8fc5fe4",
   "by": "claude-in-session"
  },
- "prof.page.mix.how": {
-  "en": "a43188a4f334",
-  "tr": "bf79cf5e8007",
-  "by": "claude-in-session"
- },
  "prof.page.mix.keep": {
   "en": "1b0ae25bffef",
   "tr": "e0542b4dfa28",
+  "by": "claude-in-session"
+ },
+ "prof.page.mix.lent": {
+  "en": "a83dbc4ea6ec",
+  "tr": "d3e7af126041",
   "by": "claude-in-session"
  },
  "prof.page.mix.mixing": {
@@ -36952,6 +36972,11 @@
  "prof.page.mix.short": {
   "en": "c66ff85a6396",
   "tr": "2d2959c43144",
+  "by": "claude-in-session"
+ },
+ "prof.page.mix.tools": {
+  "en": "10dd18b6ea59",
+  "tr": "54f371b4479f",
   "by": "claude-in-session"
  },
  "prof.page.mix.tries": {

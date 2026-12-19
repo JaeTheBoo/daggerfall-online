@@ -14,6 +14,8 @@ import { billboardSize } from '../world/rmbFlats.js';
 import { bodiesHere, createBodyStamps, huntKind } from './huntHost.js';
 import { mixKeptText, mixDoneText } from '../systems/alchemyItems.js';
 import { setMixRank } from '../systems/mixShown.js';
+import { createRecordLacks, mixNoMortarText, packTools } from '../systems/professions/mixApparatus.js';
+import { mixApparatusOf } from '../net/mixLaw.js';
 import { chainStopText, refinedText } from '../net/chainLaw.js';
 import { characterIdOf } from '../systems/characterId.js';
 import { chiselBand, DISH_LEVEL, facetBand, heatBand, panBand, planeBand, QUALITY_NAMES, recipeById, stitchBand } from '../net/recipeLaw.js';
@@ -165,6 +167,8 @@ export function createProfessionsHost(host) {
       const myHall = (profession) => hallStepsFor(seatHere(host._musicLoc?.mapTableData?.mapId), host.guildBook?.guild?.id ?? null, profession);
       // an ingredient's card shows its effects by the Alchemy rank, while the professions are this account's (mixShown.js)
       setMixRank(() => (profBook.state?.open === true ? (profBook.track('alchemy')?.rank ?? 0) : null));
+      // whether the realm's record lacks the pack's apparatus, which the mix service reads off it
+      const recordLacks = createRecordLacks(realmSession);
       // a station's fee through the home where one holds the character (scenes/stationFeeHost.js); else the page pays it
       const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: (f) => stationRoomOf(host.modes, f) });
       setProfessionsPages({
@@ -244,18 +248,22 @@ export function createProfessionsHost(host) {
         // AUDIT PROF-541 R2-C6: and the town Apothecary's quality steps a piece takes there - the seat the craft sends, as cookSteps
         jewelSteps: () => myHall('jewelcrafting').steps,
         // THE ALCHEMY STATION the player stands at (an Alchemist's, its fee a mix; a home's), and a mix through the book: its
-        // potions into the pack, kept until minted, the fee paid as they are. The transmutations ride the smelt below
+        // potions into the pack, kept until minted, the fee paid as they are. Away from one, the pack's own Mortar and
+        // Pestle mixes, at no fee. The transmutations ride the smelt below
         alchemy: () => host.modes?.alchemyHere?.() ?? null,
+        apparatus: () => mixApparatusOf(playerEntity.items),
         // The base stats the service reads from the realm save, so the page's preview is the potion the service makes
         mixer: () => ({ intelligence: playerEntity.stats?.intelligence ?? 0, luck: playerEntity.stats?.luck ?? 0 }),
         mix: async (keys, tries, name) => {
           const f = host.modes?.alchemyHere?.() ?? null;
-          if (!f) return { ok: false, text: 'You are not at an alchemy station.' };
-          if (f.fee > 0 && totalGoldAmount(playerEntity) < f.fee) return { ok: false, text: `The alchemist asks ${f.fee} gold for the use of the station.` };
-          const press = fees.press('alchemy', f.fee > 0 ? f.fee : 0);
-          const r = await profBook.mix(keys, tries, name, { fee: f.fee > 0 && !press.home ? f.fee : 0, pay: press.pay }, profMintCraft);
+          if (!f && !(packTools(playerEntity.items).mortar > 0)) return { ok: false, text: mixNoMortarText() };
+          const fee = f && f.fee > 0 ? f.fee : 0;
+          if (fee > 0 && totalGoldAmount(playerEntity) < fee) return { ok: false, text: `The alchemist asks ${fee} gold for the use of the station.` };
+          const press = f ? fees.press('alchemy', fee) : null;
+          const land = () => recordLacks(playerEntity.items);
+          const r = await profBook.mix(keys, tries, name, { fee: press && !press.home ? fee : 0, pay: press?.pay ?? null, away: !f, land }, profMintCraft);
           if (!r?.ok) return { ok: false, text: r?.kept ? mixKeptText() : r?.error === 'prof-busy' ? 'Your hands are busy with another craft.' : `${workRefusalText(r)}${movedFirstText(r)}` };
-          return { ok: true, text: mixDoneText(r.data, f.fee > 0 && !r.elsewhere ? f.fee : 0) };
+          return { ok: true, text: mixDoneText(r.data, fee > 0 && !r.elsewhere ? fee : 0) };
         },
         // PROF12: THE ENCHANTING STATION the player stands at (a Mages Guild hall, its fee a piece; a home's), the pack's crafted
         // pieces it lists (DISENCHANT-SAID: made by the page's module - profPages.js disenchantableOf - a piece under one

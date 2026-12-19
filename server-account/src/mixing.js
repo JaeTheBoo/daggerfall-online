@@ -2,8 +2,8 @@
 // A mix at an alchemy station, as the service decides it. The law is src/net/mixLaw.js, which the page reads too: two to
 // four ingredients out of the Stores make each effect two of them share, at the mixer's strength. Each try is rolled
 // here, with a Brewer's second potion and Frugal's kept ingredients, and one statement decides the mix against the
-// Stores as they stand. The station lends its Apprentice Mortar and Pestle, since no apparatus is an item yet. The
-// mixer's Intelligence and Luck are its realm record's, or none where it has no record.
+// Stores as they stand. The mixer's Intelligence, Luck and apparatus are its realm record's: the best of each kind its
+// pack holds. A station lends an Apprentice Mortar and Pestle; a mix away from one has only the pack's.
 import { mintId, overRate } from './accounts.js';
 import { claimBatch } from './stationVouchers.js';
 import {
@@ -31,6 +31,7 @@ import {
   mixTemplateOfKey,
   mixPotion,
   mixToolsOf,
+  mixApparatusOf,
   mixCounterOnly,
   mixDoublePct,
   mixKeepPct,
@@ -53,22 +54,24 @@ function parsed(text, fallback) {
 }
 
 /**
- * The mixer's Intelligence and Luck, as its realm record keeps them in R2: the seat's own, since the door takes no other
- * character. None where the character has no record or the service no storage.
+ * The mixer as its realm record keeps it in R2: its Intelligence and Luck, and the apparatus its pack holds. The seat's
+ * own, since the door takes no other character. None where the character has no record or the service no storage.
  * @param {{ db: any, bucket?: any }} ctx @param {string} playerId @param {string} character
+ * @returns {Promise<{ intelligence: number, luck: number, apparatus: number[] }>}
  */
-export async function mixerStatsOf({ db, bucket }, playerId, character) {
-  const none = { intelligence: 0, luck: 0 };
+export async function mixerOf({ db, bucket }, playerId, character) {
+  const none = { intelligence: 0, luck: 0, apparatus: [] };
   if (!bucket) return none;
   const row = await db
     .prepare('SELECT obj FROM realm_characters WHERE player = ?1 AND id = ?2 AND obj IS NOT NULL')
     .bind(playerId, character)
     .first();
   if (!row?.obj) return none;
-  const stats = parsed(await realmSaveTextOf(await bucket.get(row.obj)), null)?.stats;
+  const save = parsed(await realmSaveTextOf(await bucket.get(row.obj)), null);
+  const stats = save?.stats;
   const counted = (/** @type {unknown} */ v) =>
     Number.isSafeInteger(v) && /** @type {number} */ (v) > 0 ? /** @type {number} */ (v) : 0;
-  return { intelligence: counted(stats?.intelligence), luck: counted(stats?.luck) };
+  return { intelligence: counted(stats?.intelligence), luck: counted(stats?.luck), apparatus: mixApparatusOf(save?.items) };
 }
 
 /** A mix's answer, read back from its row. @param {any} db @param {any} player @param {any} row @param {number} nowS */
@@ -93,14 +96,14 @@ async function mixAnswer(db, player, row, nowS, extra = {}) {
 }
 
 /**
- * A MIX: `{ character, keys, tries, name?, seat?, rid }`, `keys` the ingredients' Stores keys, `tries` the potions to
- * try, `name` the maker's. The decision holds every key's `tries` units at the station's origins, and credits each
+ * A MIX: `{ character, keys, tries, name?, away?, seat?, rid }`, `keys` the ingredients' Stores keys, `tries` the
+ * potions to try, `name` the maker's, `away` true for a mix at no station. The decision holds every key's `tries` units at the station's origins, and credits each
  * potion's XP and each effect found under the crafter's limit. Refused: `bad-mix`, `mix-name` (`why` the word), the
  * law's `mix-count`, `mix-same`, `mix-unknown`, `mix-none`, `mix-mortar` and `mix-weak`, `prof-rate`, `stores-short`.
  * @param {{ db: any, nowS: number, rand: any, bucket?: any }} ctx @param {any} player @param {any} env @param {any} body
  * @param {import('./stationVouchers.js').Claim | null} [claim]
  */
-export async function mixAtStation(ctx, player, env, { character, keys, tries, name, rid } = {}, claim = null) {
+export async function mixAtStation(ctx, player, env, { character, keys, tries, name, away, rid } = {}, claim = null) {
   const { db, nowS, rand } = ctx;
   const refused = asks(player, { character, rid });
   if (refused) return refused;
@@ -113,6 +116,7 @@ export async function mixAtStation(ctx, player, env, { character, keys, tries, n
   if (closed) return closed;
   if (!Array.isArray(keys) || !keys.every((k) => typeof k === 'string')) return { error: 'bad-mix' };
   if (!Number.isSafeInteger(tries) || tries < 1 || tries > MIX_TRIES_MOST) return { error: 'bad-mix' };
+  if (away != null && typeof away !== 'boolean') return { error: 'bad-mix' };
   if (name != null) {
     if (!mixNameOk(name)) return { error: 'bad-mix' };
     const word = mixNameRefusal(name);
@@ -121,8 +125,8 @@ export async function mixAtStation(ctx, player, env, { character, keys, tries, n
   const templates = keys.map((k) => mixTemplateOfKey(k) ?? -1);
   if (await overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S)) return { error: 'prof-rate' };
   const { rank, specs } = await tracksOf(db, player.id, character, 'alchemy', nowS);
-  const { intelligence, luck } = await mixerStatsOf(ctx, player.id, character);
-  const tools = mixToolsOf([], true);
+  const { intelligence, luck, apparatus } = await mixerOf(ctx, player.id, character);
+  const tools = mixToolsOf(apparatus, away !== true);
   const potion = mixPotion({ templates, tools, rank, intelligence, luck, spec50: specs[50], spec100: specs[100] });
   if ('error' in potion) return { error: `mix-${potion.error}` };
   const record = name != null ? { ...potion.record, n: name } : potion.record;

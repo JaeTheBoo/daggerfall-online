@@ -25,7 +25,12 @@ import {
   mixValue,
   mixXp,
 } from '../../../src/net/mixLaw.js';
-import { setProfessionsPages, drawCraftingPage, resetProfPages } from '../../../src/ui/professions/profPages.js';
+import {
+  setProfessionsPages,
+  drawCraftingPage,
+  resetProfPages,
+  ALCHEMY_AWAY_LINE,
+} from '../../../src/ui/professions/profPages.js';
 import { MIX_KEYS, _mixForTests, mixEffectsSeen, mixErrorLine } from '../../../src/ui/professions/mixPage.js';
 import {
   setMixRank,
@@ -70,12 +75,16 @@ async function steered(b, fn) {
   }
 }
 
-/** A mixer on the real Worker: its record's Intelligence and Luck, its Alchemy rank, its Stores, and a book reading it. */
-async function standMixer({ rank = 50, intelligence = 60, luck = 50 } = {}) {
+/** The pack's pieces of `templates`, as a record and the live pack hold them. @param {number[]} templates */
+const packOf = (templates) =>
+  templates.map((templateIndex) => ({ templateIndex, group: 'UselessItems2', name: `piece ${templateIndex}` }));
+
+/** A mixer on the real Worker: its record's Intelligence, Luck and pack, its Alchemy rank, its Stores, and a book reading it. */
+async function standMixer({ rank = 50, intelligence = 60, luck = 50, pack = [] } = {}) {
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
   const raw = s.env.DB._raw;
   const mac = await s.seated('Mac', {
-    save: freshSave({ name: 'Mac', stats: { ...freshSave().stats, intelligence, luck } }),
+    save: freshSave({ name: 'Mac', stats: { ...freshSave().stats, intelligence, luck }, items: packOf(pack) }),
   });
   raw
     .prepare(
@@ -385,6 +394,103 @@ test('THE CARDS: an ingredient\'s four effect boxes, one shown at Alchemy 0, two
     assert.equal(mixEffectLine(['curePoison', 0, 0]), 'Cure Poison');
   } finally {
     setMixRank(null);
+  }
+});
+
+test("THE APPARATUS: at a station the pack's Journeyman Mortar and Pestle and Master Alembic are named and make the preview, and the service's potion is the preview; away from one the pack's own Mortar mixes at no fee, with no counter and no lend; with no Mortar the page says where potions are mixed (mutants: the page's tools; the lend away; the away flag sent; the away line)", async () => {
+  const realNow = Date.now;
+  Date.now = () => NOON * 1000;
+  try {
+    const { book, give, mixer } = await standMixer({ pack: [701, 706] });
+    give('p1:16', 5);
+    give('p1:13', 5);
+    await book.refresh();
+    const page = standPage(book, mixer, { apparatus: () => [701, 706] });
+    assert.ok(page.station().textContent.includes('Apparatus: Journeyman Mortar and Pestle, Master Alembic.'));
+    page.row('p1:16').onclick();
+    page.row('p1:13').onclick();
+    const tools = mixToolsOf([701, 706], true);
+    const law = mixPotion({ templates: [16, 13], tools, rank: 50, ...mixer });
+    assert.notDeepEqual(law.record, mixPotion({ templates: [16, 13], tools: STATION, rank: 50, ...mixer }).record);
+    const strength = law.record.e[0][1];
+    assert.ok(page.notes().includes(`Restore Health ${strength}`), page.notes().join('|'));
+    await steered(0, () => page.button('Mix').onclick());
+    assert.deepEqual(page.minted[0].mix, law.record, "the service mixed with the record's pack, as the page showed");
+    page.done();
+    give('p1:16', 5);
+    give('p1:13', 5);
+    await book.refresh();
+
+    const asked = [];
+    const away = standPage(book, mixer, {
+      alchemy: () => null,
+      apparatus: () => [701],
+      stock: async () => ({ ok: true, text: '' }),
+      mix: async (keys, tries, name) => {
+        asked.push(keys);
+        const r = await book.mix(keys, tries, name, { away: true }, () => {});
+        return { ok: r.ok, text: r.ok ? mixDoneText(r.data) : accountRefusalText(r.error) };
+      },
+    });
+    const text = away.station().textContent;
+    assert.ok(text.includes('Your own Mortar and Pestle. No fee.'), text);
+    assert.ok(text.includes('Apparatus: Journeyman Mortar and Pestle.'), 'no lend away from a station');
+    assert.ok(!text.includes(ALCHEMY_AWAY_LINE));
+    away.button('Show ingredients you do not hold').onclick();
+    away.row('reagent:troll-blood').onclick();
+    away.row('p1:13').onclick();
+    assert.ok(![...away.mortar().querySelectorAll('button')].some((b) => b.textContent.startsWith('Buy')), 'no counter');
+    _mixForTests().slots = ['p1:16', 'p1:13'];
+    away.draw();
+    const own = mixPotion({ templates: [16, 13], tools: mixToolsOf([701]), rank: 50, ...mixer });
+    assert.ok(away.notes().includes(`Restore Health ${own.record.e[0][1]}`), away.notes().join('|'));
+    await steered(0, () => away.button('Mix').onclick());
+    assert.equal(asked.length, 1);
+    assert.match(away.station().querySelector('.prof-word')?.textContent ?? '', /^You mixed 5 potions/);
+    away.done();
+
+    const bare = standPage(book, mixer, { alchemy: () => null, apparatus: () => [704, 708] });
+    assert.ok(bare.station().textContent.includes(ALCHEMY_AWAY_LINE), 'an Alembic and a Retort mix nothing alone');
+    assert.equal(bare.station().querySelector('.prof-craft'), null);
+    bare.done();
+  } finally {
+    Date.now = realNow;
+    resetProfPages();
+  }
+});
+
+test("THE BOOK'S MIX: `away` rides the ask, so a record with no Mortar and Pestle is refused away from a station and lent one at it; `land` lands a checkpoint first, and only when asked (mutants: the away flag unsent; land unread; land always)", async () => {
+  const realNow = Date.now;
+  Date.now = () => NOON * 1000;
+  try {
+    const { s, mac, give } = await standMixer();
+    give('p1:16', 5);
+    give('p1:13', 5);
+    let flushed = 0;
+    const carry = {
+      held: () => 0,
+      heldAll: () => 0,
+      room: () => 0,
+      mint: () => ({ bag: 0, pack: 0, left: 0 }),
+      take: () => ({ taken: 0, back() {} }),
+      flush: () => (flushed++, true),
+    };
+    const book = createProfBook({
+      door: accountProf({ fetch: s.fetch, storage: sessionStorageOf(SESSION_KEY, mac) }),
+      storage: memStorage(),
+      character: () => mac.character,
+      now: () => NOON * 1000,
+      sleep: noWait,
+      carry,
+    });
+    await book.refresh();
+    const away = await book.mix(['p1:16', 'p1:13'], 1, null, { away: true, land: () => true }, () => {});
+    assert.deepEqual([away.ok, away.error, flushed], [false, 'mix-mortar', 1], 'saved first, then refused away');
+    const at = await steered(0, () => book.mix(['p1:16', 'p1:13'], 1, null, { land: () => false }, () => {}));
+    assert.equal(at.ok, true, JSON.stringify(at));
+    assert.equal(flushed, 1, 'no checkpoint where the record holds the pack');
+  } finally {
+    Date.now = realNow;
   }
 });
 

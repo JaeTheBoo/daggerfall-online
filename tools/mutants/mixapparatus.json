@@ -1,0 +1,191 @@
+[
+  {
+    "name": "MIX-APPARATUS-service-pack-unread",
+    "file": "server-account/src/mixing.js",
+    "old": "apparatus: mixApparatusOf(save?.items) };",
+    "new": "apparatus: mixApparatusOf([]) };",
+    "tests": ["test/net/mixstation.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-service-lends-away",
+    "file": "server-account/src/mixing.js",
+    "old": "const tools = mixToolsOf(apparatus, away !== true);",
+    "new": "const tools = mixToolsOf(apparatus, true);",
+    "tests": ["test/net/mixstation.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-service-away-shape-unread",
+    "file": "server-account/src/mixing.js",
+    "old": "if (away != null && typeof away !== 'boolean') return { error: 'bad-mix' };",
+    "new": "if (away === 0) return { error: 'bad-mix' };",
+    "tests": ["test/net/mixstation.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-law-every-piece",
+    "file": "src/net/mixLaw.js",
+    "old": "    .filter((template) => mixToolOf(template) != null);",
+    "new": "    .filter((template) => template != null);",
+    "tests": ["test/systems/mixapparatus.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-law-field-unread",
+    "file": "src/net/mixLaw.js",
+    "old": "(it && typeof it === 'object' ? /** @type {any} */ (it).templateIndex : null)",
+    "new": "(it && typeof it === 'object' ? /** @type {any} */ (it).template : null)",
+    "tests": ["test/systems/mixapparatus.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-law-same-kind-unread",
+    "file": "src/net/mixLaw.js",
+    "old": "/** @type {const} */ (['mortar', 'alembic', 'retort', 'calcinator']).every(",
+    "new": "/** @type {const} */ (['mortar', 'alembic', 'retort']).every(",
+    "tests": ["test/systems/mixapparatus.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-best-is-worst",
+    "file": "src/systems/professions/mixApparatus.js",
+    "old": ".reduce((a, b) => (!a || b.quality > a.quality ? b : a),",
+    "new": ".reduce((a, b) => (!a || b.quality < a.quality ? b : a),",
+    "tests": ["test/systems/mixapparatus.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-kinds-out-of-order",
+    "file": "src/systems/professions/mixApparatus.js",
+    "old": "const KINDS = Object.freeze(['mortar', 'alembic', 'retort', 'calcinator']);",
+    "new": "const KINDS = Object.freeze(['alembic', 'mortar', 'retort', 'calcinator']);",
+    "tests": ["test/systems/mixapparatus.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-line-lends-over-own",
+    "file": "src/systems/professions/mixApparatus.js",
+    "old": "  if (station && !best.some((tool) => tool.kind === 'mortar'))",
+    "new": "  if (station)",
+    "tests": ["test/systems/mixapparatus.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-line-lends-away",
+    "file": "src/systems/professions/mixApparatus.js",
+    "old": "  if (station && !best.some((tool) => tool.kind === 'mortar'))",
+    "new": "  if (!best.some((tool) => tool.kind === 'mortar'))",
+    "tests": ["test/systems/mixapparatus.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-record-no-session-saves",
+    "file": "src/systems/professions/mixApparatus.js",
+    "old": "    if (!session) return false;",
+    "new": "    if (!session) return true;",
+    "tests": ["test/systems/mixapparatus.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-record-landing-unread",
+    "file": "src/systems/professions/mixApparatus.js",
+    "old": "    if (now !== text) {",
+    "new": "    if (text === undefined) {",
+    "tests": ["test/systems/mixapparatus.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-record-parsed-every-ask",
+    "file": "src/systems/professions/mixApparatus.js",
+    "old": "    if (now !== text) {",
+    "new": "    if (now !== text || true) {",
+    "tests": ["test/systems/mixapparatus.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-record-compare-unread",
+    "file": "src/systems/professions/mixApparatus.js",
+    "old": "    return !tools || !mixToolsSame(tools, packTools(items));",
+    "new": "    return !tools;",
+    "tests": ["test/systems/mixapparatus.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-card-quality",
+    "file": "src/systems/mixShown.js",
+    "old": "        quality: tool.quality,",
+    "new": "        quality: tool.price,",
+    "tests": ["test/systems/mixapparatus.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-card-undrawn",
+    "file": "src/ui/alchemyCard.js",
+    "old": "  const tool = apparatusCardLine(item?.templateIndex);",
+    "new": "  const tool = null;",
+    "tests": ["test/systems/mixapparatus.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-page-tools-unread",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "  const tools = mixToolsOf(apparatus, station);",
+    "new": "  const tools = mixToolsOf([], true);",
+    "tests": ["test/ui/professions/mixpage.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-page-line-undrawn",
+    "file": "src/ui/professions/mixPage.js",
+    "old": "  detail.append(el('p', 'px-note', mixToolsLine(apparatus, station)));",
+    "new": "",
+    "tests": ["test/ui/professions/mixpage.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-page-away-line-with-a-mortar",
+    "file": "src/ui/professions/profPages.js",
+    "old": "  if (!station && !(mixToolsOf(apparatus).mortar > 0)) {",
+    "new": "  if (!station) {",
+    "tests": ["test/ui/professions/mixpage.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-page-mix-without-a-mortar",
+    "file": "src/ui/professions/profPages.js",
+    "old": "  if (!station && !(mixToolsOf(apparatus).mortar > 0)) {",
+    "new": "  if (!station && !(mixToolsOf(apparatus).alembic > 0)) {",
+    "tests": ["test/ui/professions/mixpage.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-page-counter-away",
+    "file": "src/ui/professions/profPages.js",
+    "old": "      const sale = station ? APOTHECARY_STOCK.find((x) => x.key === key) : null;",
+    "new": "      const sale = APOTHECARY_STOCK.find((x) => x.key === key);",
+    "tests": ["test/ui/professions/mixpage.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-book-away-unsent",
+    "file": "src/net/profBook.js",
+    "old": "...(name ? { name } : {}), ...(away ? { away: true } : {}), character: c,",
+    "new": "...(name ? { name } : {}), character: c,",
+    "tests": ["test/ui/professions/mixpage.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-book-away-unasked",
+    "file": "src/net/profBook.js",
+    "old": "w.rid, st, w.away === true)",
+    "new": "w.rid, st, false)",
+    "tests": ["test/ui/professions/mixpage.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-door-away-unposted",
+    "file": "src/net/accountClient.js",
+    "old": "...(name ? { name } : {}), ...(away ? { away: true } : {}), ...stationWord(st) }),",
+    "new": "...(name ? { name } : {}), ...stationWord(st) }),",
+    "tests": ["test/ui/professions/mixpage.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-book-land-unread",
+    "file": "src/net/profBook.js",
+    "old": "if (land() && typeof carry?.flush === 'function')",
+    "new": "if (false && typeof carry?.flush === 'function')",
+    "tests": ["test/ui/professions/mixpage.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-book-land-always",
+    "file": "src/net/profBook.js",
+    "old": "if (land() && typeof carry?.flush === 'function')",
+    "new": "if (typeof carry?.flush === 'function')",
+    "tests": ["test/ui/professions/mixpage.test.js"]
+  },
+  {
+    "name": "MIX-APPARATUS-host-mixes-at-a-station-alone",
+    "file": "src/scenes/professionsHost.js",
+    "old": "pay: press?.pay ?? null, away: !f, land }, profMintCraft);",
+    "new": "pay: press?.pay ?? null, away: false, land }, profMintCraft);",
+    "tests": ["test/systems/prof12_client.test.js"]
+  }
+]

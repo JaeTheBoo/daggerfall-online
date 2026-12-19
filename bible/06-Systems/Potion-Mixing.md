@@ -18,13 +18,15 @@ ceiling: 75 for the Resists but Common Disease, 50 for the elemental Shields, Re
 
 **The ingredients.** The table has 179 ingredients on their own item templates: Daggerfall Unity's 78, eight of the
 game's goods (its hides, its ores and Forestry's Resin), 59 from Morrowind, the seven signatures and 27 natives of
-Tamriel, the new ones on templates 720 to 813. Morrowind's Resin is Forestry's (template 653), so no second Resin exists. Each carries three or four effects, in the order a rising Alchemy shows them, and a tier from 1 to 5. An
+Tamriel, the new ones on templates 720 to 813. Morrowind's Resin is Forestry's (template 653), so no second Resin
+exists. Each carries three or four effects, in the order a rising Alchemy shows them, and a tier from 1 to 5. An
 ingredient shows its first effect from Alchemy 0, its second from 50, its third from 75 and its fourth from 90.
 
-**The apparatus.** Templates 700 to 715 are the Mortar and Pestle, the Alembic, the Retort and the Calcinator, each
-at Apprentice (quality 0.5), Journeyman (1), Master (1.2) and Grandmaster (1.5). The best of each kind the mixer holds
-counts. A station lends an Apprentice Mortar and Pestle. A mix needs a Mortar and Pestle. Each is named for its tier,
-such as the Apprentice Mortar and Pestle. None is named only "Mortar": that is the mason's.
+**The apparatus.** Templates 700 to 715 are the Mortar and Pestle, the Alembic, the Retort and the Calcinator, each at
+Apprentice (quality 0.5), Journeyman (1), Master (1.2) and Grandmaster (1.5). The best of each kind in the mixer's pack
+counts. A mix needs a Mortar and Pestle, and a station lends an Apprentice one to a mixer without one. Away from a
+station, a Mortar and Pestle in the pack mixes anywhere, at no fee. Each is named for its tier, such as the Apprentice
+Mortar and Pestle. None is named only "Mortar": that is the mason's.
 
 **The items.** `src/systems/professions/alchemyTemplates.js` registers the apparatus and the 93 new ingredients as item
 templates, so the save, the item law and the account service know them. A new ingredient's price and weight are the
@@ -75,11 +77,13 @@ Unity's bottle for its first effect, else the default bottle. `mixBundle` gives 
 `potionBundle`'s shape. Each effect lands at its own magnitude and rounds whatever the drinker's level, at a chance of
 100%, so a Cure or Paralyze always lands.
 
-**A mix at a station.** The account service mixes at an alchemy station (`/v1/prof/mix`,
-`server-account/src/mixing.js`), through the station's door as a brew does. A mix names each ingredient by its Stores
-key, and 1 to 20 tries. Every key must hold the tries' units at the station's origins. The station lends its
-Apprentice Mortar and Pestle. The mixer's Intelligence and Luck are its realm record's, and a character with no record
-mixes with none. The word filter reads a maker's name, and a name it catches is refused with the word.
+**A mix at the service.** The account service decides a mix (`/v1/prof/mix`, `server-account/src/mixing.js`), through
+the station's door as a brew does. A mix names each ingredient by its Stores key, and 1 to 20 tries. Every key must hold
+the tries' units at the station's origins. The mixer's Intelligence, Luck and apparatus are its realm record's: the best
+of each kind its pack holds (`mixApparatusOf`). A character with no record mixes with none. The station lends its
+Apprentice Mortar and Pestle. A mix sent `away` has only the pack's, and without a Mortar and Pestle it is refused
+(`mix-mortar`). The service cannot see where the mixer stands, so a station mix is the client's word, as every station's
+work is. The word filter reads a maker's name, and a name it catches is refused with the word.
 
 **The dice and the decision.** Each try is rolled for success, then each potion made for the Brewer's second, then
 each ingredient of each try for Frugal. A failed try spends its ingredients too, but for the ones Frugal keeps. One
@@ -99,24 +103,30 @@ The game server's judge (`game-server/src/seatMagic.js`) takes a mixed bottle fr
 passes the check and its key is the record's hash. It keeps the bundle for the seat, so the last bottle is still judged
 after the next sheet shows it gone. A forged record or a borrowed key lands nothing.
 
-**The Mix page.** At an alchemy station the Crafting page draws the Mix page (`src/ui/professions/mixPage.js`). It
-lists the ingredients the Stores keep that the mixer holds in the Stores, the bag or the pack, each with the effects
-the mixer's rank shows. A filter keeps the ones that show one effect, and a press adds the ones not held. With two to
-four chosen, the page says each effect two of them share, with its magnitude and duration. It says the chance to come
-out, the worth and the XP. An effect the mixer cannot see on two of them yet shows as "?". The tries start at the most
-the scarcest ingredient allows, up to 20.
+**The Mix page.** At an alchemy station, or anywhere with a Mortar and Pestle in the pack, the Crafting page draws the
+Mix page (`src/ui/professions/mixPage.js`). It lists the ingredients the Stores keep that the mixer holds in the Stores,
+the bag or the pack, each with the effects the mixer's rank shows. A filter keeps the ones that show one effect, and a
+press adds the ones not held. With two to four chosen, the page says each effect two of them share, with its magnitude
+and duration. It says the chance to come out, the worth and the XP. An effect the mixer cannot see on two of them yet
+shows as "?". The tries start at the most the scarcest ingredient allows, up to 20.
+
+**The apparatus on the page.** Above the mortar the page names the apparatus the mix uses, with the station's Mortar and
+Pestle first where the pack has none (`src/systems/professions/mixApparatus.js`). Away from a station the page has no
+fee, no Apothecaries' counter and no transmutations.
 
 **The name and the press.** The maker may name the potion, up to 31 characters. The word filter reads it on the page
 before Mix (`mixNameRefusal`), and the service reads it again. Mix asks the service through the station's door
 (`profBook.mix`), as a craft is asked. What the Stores lack moves in from the bag and the pack first, and the fee is
-paid. The ask is kept until it is answered, and its potions are minted once, on the answer (`potionsMadeOf`,
-`src/systems/alchemyItems.js`). The page says the potions, the XP and the effects found.
+paid. Where the pack's apparatus differ from the last save the realm took, a checkpoint lands first
+(`createRecordLacks`), so the service mixes with what the page shows. The ask is kept until it is answered, and its
+potions are minted once, on the answer (`potionsMadeOf`, `src/systems/alchemyItems.js`). The page says the potions, the
+XP and the effects found.
 
 **The cards.** A mixed bottle's card (`src/ui/alchemyCard.js`) gives its name, then each effect with its magnitude and
 duration, a harmful one in red. A named bottle adds "Named by its maker", and its name is starred as any player's name
 is. A bottle with no name is "Potion of" its first effect, in the player's language (`src/systems/mixShown.js`). An
-ingredient's card shows its effects as boxes: the first from Alchemy 0, the second from 50, the third from 75, the
-fourth from 90, and "?" before. Offline it shows none.
+apparatus' card gives its quality. An ingredient's card shows its effects as boxes: the first from Alchemy 0, the second
+from 50, the third from 75, the fourth from 90, and "?" before. Offline it shows none.
 
 **Firsts and choices.** Each effect is one of Alchemy's first-time bonuses (`src/net/recipeLaw.js` `firstMakesOf`), and
 the service tells the page the effects a character found beside its crafts. The rank-50 and rank-100 choices describe
@@ -154,21 +164,26 @@ the 25% floor on success, the factor's cap of 140, and the game's costs.
 - `src/systems/mixShown.js` - an effect's name, a mixed potion's name and lines, an ingredient's seen effects
 - `src/systems/mixEffectNames.js` - each effect's name in the text tables
 - `src/net/craftWritLaw.js`, `server-account/src/craftWrits.js` - the potion writs' effects, bottles and count
-- `src/ui/professions/mixPage.js` - the Mix page; `src/ui/alchemyCard.js` - a bottle's and an ingredient's card
+- `src/ui/professions/mixPage.js` - the Mix page; `src/ui/alchemyCard.js` - a bottle's, an apparatus' and an
+  ingredient's card
+- `src/systems/professions/mixApparatus.js` - the apparatus a mix uses, as the page names them, and the record check
 - `src/systems/potions.js` - `bottleBundle` and `itemPotionBundle`, a bottle's bundle on the page
 - `server-account/src/mixing.js`, `migrations/0241_alchemy_mixes.sql` - the service's mix and the effects found
 - `game-server/src/seatMagic.js` - `mixedBundlesOf`, the judge's mixed bottles
 - `test/net/mixlaw.test.js` - the tables, the numbers at three mixers, the apparatus, the record's check and the drink
-- `test/net/mixstation.test.js` - the service's mix: the stats, the dice, the counter's goods, the refusals, the word
+- `test/net/mixstation.test.js` - the service's mix: the stats, the apparatus, the dice, the counter's goods, the
+  refusals, the word
 - `test/server/gameserver_mixdrink.test.js` - the judge's mixed bottle, a forged one, and the page's readers
-- `test/ui/professions/mixpage.test.js` - the Mix page, its press, the minted bottles, the cards and the retired brew
+- `test/ui/professions/mixpage.test.js` - the Mix page, its press, the apparatus, the minted bottles, the cards and
+  the retired brew
 - `test/net/craftwrits_law.test.js`, `test/net/craftwrits_service.test.js` - the potion writs
 - `test/systems/alchemyitems.test.js` - the item rows, the pictures, their licenses and their credits
+- `test/systems/mixapparatus.test.js` - the pack's apparatus, their line, the record check and the card
 
 ## Open
 
-- The apparatus are items, but nothing gives one and the service reads none. A mix is a station's alone, with its
-  Apprentice Mortar and Pestle.
+- Nothing gives an apparatus yet: no shelf sells one and no dungeon holds one. Until one does, every mix is a
+  station's, with its Apprentice Mortar and Pestle.
 - The Stores keep 73 of the ingredients. Thirteen of Daggerfall Unity's creature parts and the 93 new ingredients
   have no key until their herbs and foes come.
 - The classic skin's info box names a mixed bottle but lists none of its effects.

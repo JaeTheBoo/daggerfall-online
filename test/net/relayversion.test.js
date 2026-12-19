@@ -35,7 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world409: '8ea2d3b07d702d8b61b74f649b55251017286df36c4e9af8bef80c3335fd51f7',   // world408's relay whose bundle carries the potion effects DFU has no class for, whose referee credits a drink of them, whose homes take a mixed potion's made word, whose first makes of Alchemy are the potion effects, and which knows Alchemy's apparatus and new ingredients as items
+  world409: '2a6c1b4d45e5077a6e77a398d9c5bb01a2d6fb559506ea1a39f4befd7f74827f',   // world408's relay whose bundle carries the potion effects DFU has no class for, whose referee credits a drink of them, whose homes take a mixed potion's made word, whose first makes of Alchemy are the potion effects, and which knows Alchemy's apparatus and new ingredients as items, and which of them a pack holds
   world408: 'd3459ae3171beae3c4b62604ba6a04c5d9c6ea920a6b6c465eb13d0121e00319',   // world407's relay whose bundle carries Alchemy's own rank curve
   world407: '2039b37f346d6e0a32ff0588c031b54a8f6e5d071fdbccbca61eea45e5781d69',   // world405's relay whose bundle's Titanheart carries Titan's Mending
   world405: '72742477230284deeb5cb619a7828478898a937db653fdfd83c75759533c5023',   // world404's relay whose bundle prices a Fortify Attribute at the casting level and counts only the strongest Fortify spell on a stat

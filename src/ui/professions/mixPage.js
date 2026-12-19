@@ -28,6 +28,7 @@ import { alchemyDiscoveryXp } from '../../net/alchemyRanks.js';
 import { lawTemplate } from '../../systems/item/itemLaw.js';
 import { professionName } from '../../net/professionLaw.js';
 import { ingredientEffectsSeen, mixEffectLine, mixEffectName } from '../../systems/mixShown.js';
+import { mixToolsLine } from '../../systems/professions/mixApparatus.js';
 import { capLine, paidXp } from '../craftXpWords.js';
 import { t } from '../../systems/textManager.js';
 
@@ -81,26 +82,27 @@ export function mixEffectsSeen(templates, rank) {
 const worthOf = (templates) => templates.reduce((sum, tp) => sum + (Number(lawTemplate(tp)?.basePrice) || 0), 0);
 
 /**
- * The Mix page, under the station's head. `ctx` the station's reads: the provider (`name`, `mix`, `mixer`), the Alchemy
- * rank and choices, what may be worked of a key, the purse's word, the XP the service pays, the effects found (null
- * unknown), and the Apothecaries' counter for a key it sells. @param {HTMLElement} detail @param {() => void} rerender
- * @param {{ el: Function }} kit @param {{ p: any, rank: number, specs: Record<string, string|null|undefined>,
+ * The Mix page, under the station's head. `ctx` its reads: the provider (`name`, `mix`, `mixer`), the Alchemy rank and
+ * choices, what may be worked of a key, the purse's word, the XP paid, the effects found (null unknown), the pack's
+ * apparatus, whether a station lends its Mortar, and the Apothecaries' counter. @param {HTMLElement} detail
+ * @param {() => void} rerender @param {{ el: Function }} kit @param {{ p: any, rank: number, specs: Record<string, string|null|undefined>,
  *   held: (key: string) => number, short: string|null, pay: { pct?: number, limit?: any }, found: Set<string>|null,
- *   counter: (line: HTMLElement, key: string, need: number) => void }} ctx
+ *   apparatus?: readonly number[], station?: boolean, counter: (line: HTMLElement, key: string, need: number) => void }} ctx
  */
 export function drawMixPage(detail, rerender, kit, ctx) {
   const { el } = kit;
-  const { p, rank, held, counter } = ctx;
+  const { p, rank, held, counter, apparatus = [], station = true } = ctx;
   detail.append(
     el(
       'p',
       'px-note',
       t(
-        'prof.page.mix.how',
-        'Choose two to four ingredients. Each effect two of them share goes into the potion. The station lends an Apprentice Mortar and Pestle.',
+        'prof.page.mix.choose',
+        'Choose two to four ingredients. Each effect two of them share goes into the potion. The best apparatus of each kind in your pack is used.',
       ),
     ),
   );
+  detail.append(el('p', 'px-note', mixToolsLine(apparatus, station)));
   _mix.slots = _mix.slots.filter((k) => MIX_KEYS.some((x) => x.key === k));
   const templates = _mix.slots.map((k) => /** @type {number} */ (mixTemplateOfKey(k)));
   const box = el('div', 'prof-craft');
@@ -138,9 +140,9 @@ function drawPotion(
   /** @type {MixPageCtx} */ ctx,
   /** @type {number[]} */ templates,
 ) {
-  const { p, rank, specs, held, short, pay, found } = ctx;
+  const { p, rank, specs, held, short, pay, found, apparatus = [], station = true } = ctx;
   const mixer = p.mixer?.() ?? {};
-  const tools = mixToolsOf([], true);
+  const tools = mixToolsOf(apparatus, station);
   const potion = mixPotion({
     templates,
     tools,

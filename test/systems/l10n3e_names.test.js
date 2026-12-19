@@ -46,6 +46,7 @@ const NAMED = {
   'src/systems/loot/loot.js': 1,
   'src/systems/notebook.js': 2,   // L10N5: a header's place drawn again in the language of the load
   'src/systems/npcSession.js': 2,
+  'src/systems/professions/mixApparatus.js': 1,   // an apparatus' name on the Mix page
   'src/systems/quest/foe.js': 1,
   'src/systems/quest/person.js': 5,
   'src/systems/quest/place.js': 4,

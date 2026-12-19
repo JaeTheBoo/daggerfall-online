@@ -95,9 +95,15 @@ async function stand() {
   const mixes = (who) => Number(raw.prepare('SELECT COUNT(*) AS n FROM prof_mixes WHERE player = ?').get(who.id).n);
   const mix = (who, keys, tries, extra = {}) =>
     s.call('/v1/prof/mix', { character: who.character, keys, tries, rid: rid(), ...extra }, who.secret);
-  /** A mixer seated with its record's Intelligence and Luck. */
-  const mixer = (handle, intelligence = 60, luck = 50) =>
-    s.seated(handle, { save: freshSave({ name: handle, stats: { ...freshSave().stats, intelligence, luck } }) });
+  /** A mixer seated with its record's Intelligence and Luck, and the templates of what its pack holds. */
+  const mixer = (handle, intelligence = 60, luck = 50, pack = []) =>
+    s.seated(handle, {
+      save: freshSave({
+        name: handle,
+        stats: { ...freshSave().stats, intelligence, luck },
+        items: pack.map((templateIndex) => ({ templateIndex, group: 'UselessItems2', name: `piece ${templateIndex}` })),
+      }),
+    });
   return { ...s, raw, held, give, xpOf, setRank, found, mixes, mix, mixer };
 }
 
@@ -175,6 +181,34 @@ test("THE MIXER'S STATS ARE ITS RECORD'S: a record's Intelligence and Luck of 10
   s.give(lucky, 'p1:13', 'own', 1);
   const c = await steered(0, () => s.mix(lucky, BERRIES_BULB, 1));
   assert.deepEqual(c.body.record, at(10, 100), 'Luck counts too');
+});
+
+test("THE PACK'S APPARATUS ARE THE RECORD'S: the best of each kind its pack holds, past the station's Mortar; away from a station only the pack's, and no Mortar and Pestle refused with nothing spent (mutants: the pack unread; the lend away; the away flag's shape)", async () => {
+  const s = await stand();
+  // an Apprentice and a Journeyman Mortar and Pestle, a Master Alembic and an Apprentice Retort, and a Mortar's look-alike
+  const kit = await s.mixer('Kit', 60, 50, [700, 701, 706, 708, 675]);
+  const bare = await s.mixer('Bare', 60, 50);
+  for (const who of [kit, bare]) {
+    s.setRank(who, 50);
+    s.give(who, 'p1:16', 'own', 5);
+    s.give(who, 'p1:13', 'own', 5);
+  }
+  const tools = mixToolsOf([701, 706, 708], true);
+  assert.deepEqual(tools, { mortar: 1, alembic: 1.2, retort: 0.5, calcinator: 0 });
+  const law = (t) => mixPotion({ templates: BERRIES_BULB_T, tools: t, rank: 50, intelligence: 60, luck: 50 }).record;
+  const at = await steered(0, () => s.mix(kit, BERRIES_BULB, 1));
+  assert.equal(at.status, 200, JSON.stringify(at.body));
+  assert.deepEqual(at.body.record, law(tools), "the pack's Journeyman Mortar, Master Alembic and Apprentice Retort");
+  assert.notDeepEqual(at.body.record, law(STATION));
+  assert.equal(at.body.worth, mixValue(61, 1, 4 + 4), "the pack's Mortar sets the worth");
+  const away = await steered(0, () => s.mix(kit, BERRIES_BULB, 1, { away: true }));
+  assert.deepEqual(away.body.record, law(tools), 'away from a station, the same pack');
+  const refused = await s.mix(bare, BERRIES_BULB, 1, { away: true });
+  assert.equal(refused.body.error, 'mix-mortar', 'away, no Mortar and Pestle is lent');
+  assert.deepEqual([s.held(bare, 'p1:16'), s.mixes(bare)], [[['own', 5]], 0], 'nothing spent');
+  const lent = await steered(0, () => s.mix(bare, BERRIES_BULB, 1));
+  assert.deepEqual(lent.body.record, law(STATION), "at a station, its Apprentice Mortar and Pestle");
+  assert.equal((await s.mix(bare, BERRIES_BULB, 1, { away: 'yes' })).body.error, 'bad-mix');
 });
 
 test('THE DICE: at the highest roll every try fails - its ingredients spent, no XP, no discovery, no word; a Brewer makes two of each at the lowest; Frugal keeps every ingredient at the lowest; a full track takes no XP (mutants: a failure unspent; a failure paid; the Brewer unread; Frugal unread; the cap unread)', async () => {

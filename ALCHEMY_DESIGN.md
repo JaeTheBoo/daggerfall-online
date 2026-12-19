@@ -1092,7 +1092,8 @@ Online the game server rolls a caster's potion with its loot, from the foe's own
   character's first potion of each effect.
 - **A potion's record** carries its name, effects, magnitudes and durations, so the game server can check a drink
   as it does today and judge the new effects in vitals, combat and movement.
-- **Open for session 5:** how the service learns which apparatus the pack holds.
+- **The apparatus** the service reads off the realm record's pack, as it reads Intelligence and Luck. A pack whose
+  apparatus changed since the last save that landed is saved before the mix.
 - **Offline stays DFU's,** as Professions' rule already says ("Online only; DFU's makers untouched"): DFU's potion
   maker and its twenty recipes, DFU's loot with its potions and random herbs, DFU's shops. Offline play makes no
   Alchemy potion and earns no Alchemy XP. Every closing in this design is made on the game server's rolls only.

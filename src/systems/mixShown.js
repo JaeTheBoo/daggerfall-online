@@ -6,7 +6,7 @@
 import { t } from './textManager.js';
 import { mixEffectWord } from './mixEffectNames.js';
 import { maskText } from '../net/nameFilter.js';
-import { MIX_ROUND_S, mixEffectById, mixIngredientOf, mixRecordOk, mixShownEffects } from '../net/mixLaw.js';
+import { MIX_ROUND_S, mixEffectById, mixIngredientOf, mixRecordOk, mixShownEffects, mixToolOf } from '../net/mixLaw.js';
 
 /** @type {() => unknown} the reader's Alchemy rank, or null where Alchemy is not practised (offline) */
 let rankOf = () => null;
@@ -64,6 +64,16 @@ export function mixedPotionLines(item) {
 
 /** What a named bottle's card adds under its effects. */
 export const mixNamedLine = () => t('mix.named', 'Named by its maker');
+
+/** An apparatus' card line: its quality, and that a mix uses the pack's best of each kind. Null for no apparatus. */
+export function apparatusCardLine(/** @type {unknown} */ template) {
+  const tool = mixToolOf(template);
+  return tool
+    ? t('mix.apparatus.card', 'Quality {quality, number}. A mix uses the best of each kind in your pack.', {
+        quality: tool.quality,
+      })
+    : null;
+}
 
 /**
  * The effects an ingredient shows at `rank`, in the order a rising rank shows them: an effect's id, or null for one not

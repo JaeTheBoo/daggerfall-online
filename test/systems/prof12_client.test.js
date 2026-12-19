@@ -313,7 +313,7 @@ test('PROF12 book: a mix is kept as a craft - a lost answer asked again with the
   const ds = asked.filter((a) => a[0] === 'disenchant');
   assert.equal(ds[0][2], ds[1][2], 'the same id');
   assert.equal(book.held('essence:arcane'), 6);
-  assert.match(src('src/net/accountClient.js'), /mix: \(character, keys, tries, name, rid, st = null\) =>\s+post\('\/v1\/prof\/mix', \{ character, keys, tries, rid, \.\.\.\(name \? \{ name \} : \{\}\), \.\.\.stationWord\(st\) \}\),/);
+  assert.match(src('src/net/accountClient.js'), /mix: \(character, keys, tries, name, rid, st = null, away = false\) =>\s+post\('\/v1\/prof\/mix', \{ character, keys, tries, rid, \.\.\.\(name \? \{ name \} : \{\}\), \.\.\.\(away \? \{ away: true \} : \{\}\), \.\.\.stationWord\(st\) \}\),/);
   assert.match(accountRefusalText('prof-transmuter'), /Only a Transmuter/);
   assert.match(accountRefusalText('prof-no-essence'), /Arcane Essence/);
   assert.match(accountRefusalText('prof-brew-retired'), /Mix your potions on the Crafting page/);
@@ -331,7 +331,7 @@ test('PROF12 wiring: the alchemy station an Alchemist\'s (open for trade) or a h
   assert.match(src('src/ui/item/itemMakerWindow.js'), /enchantDecision\(this\.selected, this\.powers, this\.sideEffects, \{\n\s*gold: this\.gold\(\),\n\s*discountPct: this\.goldDiscountPct\(\),\n\s*souls: this\._souls,\n\s*\}\)/);   // PIN MOVED (RPT1026-PROGRESS SOUL-HELD, test/ui/rpt1026_progress_ui.test.js): and the souls the pack holds now
   const w = hostText('src/scenes/world.js');
   assert.match(w, /alchemy: \(\) => host\.modes\?\.alchemyHere\?\.\(\) \?\? null,/);
-  assert.match(w, /const r = await profBook\.mix\(keys, tries, name, \{ fee: f\.fee > 0 && !press\.home \? f\.fee : 0, pay: press\.pay \}, profMintCraft\);/);
+  assert.match(w, /const r = await profBook\.mix\(keys, tries, name, \{ fee: press && !press\.home \? fee : 0, pay: press\?\.pay \?\? null, away: !f, land \}, profMintCraft\);/);   // away from a station, the pack's own Mortar, at no fee
   assert.match(w, /mixer: \(\) => \(\{ intelligence: playerEntity\.stats\?\.intelligence \?\? 0, luck: playerEntity\.stats\?\.luck \?\? 0 \}\),/, 'the base stats the service reads');
   assert.doesNotMatch(w, /alchemyHall|alchemySteps|profBook\.brew\(/, 'no brew, and no hall step for a mix');
   assert.match(w, /const potions = potionsMadeOf\(data\);\n\s*if \(potions\) \{/);

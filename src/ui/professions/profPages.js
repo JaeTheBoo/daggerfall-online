@@ -71,7 +71,7 @@ import {
   piecePoints, ESSENCE_POINTS,   // DISENCHANT-SAID: the station's list made here, and a piece under one Essence said
 } from '../../net/alchemyLaw.js';   // PROF12: Enchanting's layer and Disenchanting
 import { drawMixPage, resetMixPage } from './mixPage.js';   // the alchemy station's mix
-import { MIX_SHOWN_FROM } from '../../net/mixLaw.js';
+import { MIX_SHOWN_FROM, mixToolsOf } from '../../net/mixLaw.js';
 import {
   RECIPES, recipeOpen, qualityOdds, QUALITY_NAMES, HEAT_ACT, takesQuality, rollsQuality, recipeInputs, takesHeartwood, PLANE_ACT, STITCH_ACT,
   GARMENT_DYES, MASONRY_RECIPES, CHISEL_ACT, chiselStrikes, chiselMarkS, SCULPTOR,   // PROF11: the Sculptor's stone and the chisel
@@ -150,8 +150,8 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  * @property {() => number} [facetBand]   PROF10: the facet's attribute band (recipeLaw facetBand)
  * @property {() => number} [jewelSteps]   AUDIT PROF-541 R2-C6: the town Apothecary's quality steps a piece takes here (0 where my guild holds no hall)
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [alchemy]   PROF12: the alchemy station the player stands at
- * @property {(keys: string[], tries: number, name: string|null) => Promise<{ ok: boolean, text: string }>} [mix]   a mix at
- *   the alchemy station, its potions into the pack and its fee paid
+ * @property {(keys: string[], tries: number, name: string|null) => Promise<{ ok: boolean, text: string }>} [mix]   a mix, its potions into the pack
+ * @property {() => number[]} [apparatus]   the templates of the apparatus the pack holds
  * @property {() => ({ intelligence: number, luck: number })} [mixer]   the mixer's Intelligence and Luck, the mix's preview
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [enchanter]   PROF12: the enchanting station the player stands at
  * @property {() => Array<{ provenance: string, name: string, points: number, essence: number, recipe?: string }>} [disenchantable]   PROF12: the
@@ -3128,15 +3128,15 @@ function drawJewellerBench(detail, rerender, kit) {
 // ─── PROF12: THE ALCHEMY STATION (bible/06-Systems/Professions-Arc.md 9.3, 37) ─────
 
 /** What the station says away from one. */
-const ALCHEMY_AWAY = 'Potions are mixed at an alchemy station: an Alchemist\'s or a Mages Guild hall ({fee} gold a mix), or your own home\'s. Your potions go to your pack.';
+const ALCHEMY_AWAY = 'Potions are mixed at an alchemy station: an Alchemist\'s or a Mages Guild hall ({fee} gold a mix), or your own home\'s. A Mortar and Pestle in your pack mixes anywhere.';
 export const ALCHEMY_AWAY_LINE = formatMessage(ALCHEMY_AWAY, { fee: ALCHEMY_FEE });   // the English, as the tests compare it
-const alchemyAwayLine = () => t('prof.page.alchemy.awayMix', ALCHEMY_AWAY, { fee: ALCHEMY_FEE });
+const alchemyAwayLine = () => t('prof.page.alchemy.awayMortar', ALCHEMY_AWAY, { fee: ALCHEMY_FEE });
 /** Tests: the station's state. */
 export const _alchemyForTests = () => _alchemy;
 /**
  * THE ALCHEMY STATION: the Mix page (mixPage.js), the Apothecaries' counter where a mix is short of its goods, and a
- * Transmuter's transmutations (two of a metal and a Mercury into the next). Only at an alchemy station: an Alchemist's,
- * its fee a mix, or the player's own home's.
+ * Transmuter's transmutations (two of a metal and a Mercury into the next). At an alchemy station (an Alchemist's, its
+ * fee a mix, or the player's own home's), or anywhere with a Mortar and Pestle in the pack: its Mix page alone.
  * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
  */
 function drawAlchemyStation(detail, rerender, kit) {
@@ -3145,28 +3145,29 @@ function drawAlchemyStation(detail, rerender, kit) {
   if (!p?.alchemy || !p.mix) return;
   const book = p.book;
   const station = p.alchemy();
+  const apparatus = p.apparatus?.() ?? [];
   detail.append(stationHead(divider, t('prof.page.alchemy', 'The Alchemy Station'), 'alchemy'));   // STATION-DOOR
-  if (!station) {
+  if (!station && !(mixToolsOf(apparatus).mortar > 0)) {
     detail.append(el('p', 'px-note', alchemyAwayLine()));
     return;
   }
   const track = book.track('alchemy');
   const specs = track?.specs ?? {};
   stationTrack(detail, kit, book, 'alchemy');   // CRAFT-HALL
-  detail.append(el('p', 'px-note', station.kind === 'shop' ? t('prof.page.alchemy.shopMix', 'The alchemist\'s station - {fee} gold a mix.', { fee: station.fee }) : t('prof.page.alchemy.home', 'Your alchemy station.')));
-  const short = purseShort(station, 'alchemy');
+  detail.append(el('p', 'px-note', !station ? t('prof.page.alchemy.own', 'Your own Mortar and Pestle. No fee.') : station.kind === 'shop' ? t('prof.page.alchemy.shopMix', 'The alchemist\'s station - {fee} gold a mix.', { fee: station.fee }) : t('prof.page.alchemy.home', 'Your alchemy station.')));
+  const short = station ? purseShort(station, 'alchemy') : null;
   if (short) detail.append(el('p', 'px-note prof-short', short));
   drawMixPage(detail, rerender, kit, {
     p, rank: track?.rank ?? 0, specs, held: (k) => workOf(book, k), short, pay: craftPayOf(book, 'alchemy'),
-    found: book.state?.made?.effects ?? null,
-    // 4.5: the Apothecaries' counter - an ingredient no gathering yields, bought where the mix is short of it
+    found: book.state?.made?.effects ?? null, apparatus, station: !!station,
+    // 4.5: the Apothecaries' counter - an ingredient no gathering yields, bought where the mix is short of it, at a station
     counter: (line, key, need) => {
-      const sale = APOTHECARY_STOCK.find((x) => x.key === key);
+      const sale = station ? APOTHECARY_STOCK.find((x) => x.key === key) : null;
       if (sale) counterBuy(line, { el, p, state: _alchemy, rerender, key, need, sale, who: 'apothecaries', counter: 'apothecaries' });
     },
   });
-  // A TRANSMUTER'S TRANSMUTATIONS (3.3): two of a metal and a Mercury into the next up the ladder
-  if (p.smelt) {
+  // A TRANSMUTER'S TRANSMUTATIONS (3.3): two of a metal and a Mercury into the next up the ladder, at a station
+  if (p.smelt && station) {
     if (specs[100] === TRANSMUTER.id) workRows(detail, rerender, el, TRANSMUTE_RECIPES, _alchemy, t('prof.page.alchemy.transmute', 'Transmute'), t('prof.page.alchemy.transmuting', 'Transmuting...'), (id, k) => /** @type {any} */ (p.smelt)(id, k), short);
     else detail.append(el('p', 'px-note', t('prof.page.alchemy.transmuter', 'A Transmuter (an Alchemy choice at 100) turns two of a metal and a Mercury into one of the next metal up: Tin, Copper, Silver, Gold, Platinum.')));
   }
