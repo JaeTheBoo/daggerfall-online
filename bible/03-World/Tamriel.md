@@ -30,7 +30,7 @@ and `Arena-Provinces.md`.
   Hammerfell. The game server makes the
   same trace from the same files. `?tamrieltrace=off` keeps the authored shape (`tamrielGeography.js`), offline only.
 - **The authored tables** (`src/world/tamriel/tamrielGeography.js`). The cities, ranges, rivers, lakes and seas sit on
-  the lore grid, placed from the lore maps: 118 cities, at most 16 a province, the Imperial City at map square (167.58,
+  the lore grid, placed from the lore maps: 117 cities, at most 16 a province, the Imperial City at map square (167.58,
   130.66). A lore place too small for a city (`kind`) is built as a town or a village is. The provinces' rings are the
   lore land's coast cut by the border lines, baked into `loreRingsData.js` by `tools/loreTamriel/bakeLoreRings.mjs`; a
   test holds the module to a fresh bake. Cyrodiil meets Valenwood along the Strid and Hammerfell along the Brena;
@@ -131,6 +131,7 @@ and `Arena-Provinces.md`.
   Oblivion's codex map (3E 433) where the Third Era differs: Solstheim is Skyrim's (the owner). Near the Bay that map's
   west misses Daggerfall's land, so western Skyrim's and Hammerfell's cities keep the codex's places. The map is
   credited to Lady Nerevar in `LICENSE` and the page's credits, and is not in the repository.
+- Raven Rock does not stand: it was founded in 3E 427, after Daggerfall's 3E 405 (the owner). Solstheim stays Skyrim's.
 - The lore's towns, isles, peaks, lakes and rivers past the Bay stand where Lady Nerevar's map, ESO's zone maps or
   the lore set them, on our coasts and relief (the owner).
 - The heightmap's isles past the nine provinces are sea, so the map, the ground and the lanes agree (the owner).

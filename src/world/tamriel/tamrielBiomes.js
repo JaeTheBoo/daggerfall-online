@@ -88,7 +88,7 @@ export const RED_MOUNTAIN = 'Red Mountain';
 export const BIOMES = Object.freeze(/** @type {any[]} */ ([
   // ── SKYRIM: the cold and rugged land of the Nords - the north white the year round, the south pine (TES V's holds) ──
   { key: 'skyrimFrozenCoast', province: 'Skyrim', name: 'the Frozen Coast', climate: C.Mountain,
-    seeds: ['Dawnstar', 'Winterhold', 'Raven Rock', [164.64, 72.19], [174.86, 75.04]],
+    seeds: ['Dawnstar', 'Winterhold', [197.21, 72.17], [164.64, 72.19], [174.86, 75.04]],
     lore: 'the Pale\'s and Winterhold\'s shore on the Sea of Ghosts - snowfields, tundra and drift ice' },
   { key: 'skyrimTundra', province: 'Skyrim', name: 'the Tundra Plains', climate: C.MountainWoods,
     seeds: ['Whiterun', 'Windhelm', 'Morthal', 'Riverwood', 'Kynesgrove', [172.99, 80.1]],

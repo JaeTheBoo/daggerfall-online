@@ -367,9 +367,9 @@ export const SEAS = Object.freeze([
  *  the lore land. Each stands about where Lady Nerevar's map of Tamriel's nations, fitted to these coasts, or ESO's
  *  zone maps set it. Near the Bay her map's west misses Daggerfall's land, so western Skyrim's and Hammerfell's stand
  *  where Oblivion's codex map does, carried with the land (Morthal where Skyrim sets it). None stands on another
- *  province's land or in the Bay's rectangle. A province's order is its cities' place ids, so a new city goes last.
- *  `capital` marks the seat shown at any zoom; `port` a city on the sea, standing on its shore; `kind` a lore place
- *  too small for a city, built as a town or a village is. */
+ *  province's land or in the Bay's rectangle. A province's order is its cities' place ids, so a new city goes last
+ *  and a city taken off leaves its slot empty (EMPTY_CITY_SLOTS). `capital` marks the seat shown at any zoom; `port` a
+ *  city on the sea, standing on its shore; `kind` a lore place too small for a city, built as a town or a village is. */
 /** @type {ReadonlyArray<Readonly<{ name: string, province: string, at: number[], capital?: boolean, port?: boolean, kind?: string }>>} */
 export const CITIES = Object.freeze(
   [
@@ -400,7 +400,6 @@ export const CITIES = Object.freeze(
     { name: 'Falkreath', province: 'Skyrim', at: [152.72, 93.9] },
     { name: 'Dawnstar', province: 'Skyrim', at: [160.56, 68.69], port: true },
     { name: 'Morthal', province: 'Skyrim', at: [154.96, 69.93] },
-    { name: 'Raven Rock', province: 'Skyrim', at: [197.21, 72.17], port: true },
     { name: 'Riverwood', province: 'Skyrim', at: [160.3, 92.2], kind: 'village' },
     { name: 'Rorikstead', province: 'Skyrim', at: [148.65, 79.71], kind: 'village' },
     { name: 'Ivarstead', province: 'Skyrim', at: [172.9, 92.9], kind: 'village' },
@@ -502,6 +501,14 @@ export const CITIES = Object.freeze(
     { name: 'Sil-Var-Woad', province: 'Sumurset', at: [82.95, 194.3], kind: 'town' },
   ].map((c) => Object.freeze(c)),
 );
+
+/** The city slots that stand empty, each with the point its city stood on. The cities after an empty slot keep their
+ *  place ids, which homes, saves and discoveries name. Its point stays taken, so the towns and villages made around
+ *  it keep their ground. */
+/** @type {ReadonlyArray<Readonly<{ province: string, slot: number, at: readonly number[] }>>} */
+export const EMPTY_CITY_SLOTS = Object.freeze([
+  Object.freeze({ province: 'Skyrim', slot: 9, at: Object.freeze([197.21, 72.17]) }),
+]);
 
 /** THE WATERFRONT CANAL: the Imperial City's harbour on its south edge below the Waterfront, cut through to the lake,
  *  so ships sail up the Niben to the city. `city` the city it serves (CITIES' entry, the province's capital),

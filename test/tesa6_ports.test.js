@@ -95,7 +95,7 @@ test('TESA6 the host: an Arena port past the Bay answers where the Bay\'s ports 
 
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-test('TESA6 with ARENA2: on the lore land all the lore\'s 42 ports stand on their shore, each beside the ground\'s sea', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('TESA6 with ARENA2: on the lore land all the lore\'s 41 ports stand on their shore, each beside the ground\'s sea', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const { WoodsFile } = await import('../src/formats/woodsFile.js');
   const { groundWoods } = await import('../src/world/tamriel/tamrielGround.js');
   const { isWaterPixel } = await import('../src/ui/overworldModel.js');   // AUDIT TESA II P11: the ground's own water - WATER_BYTE (5) is SHORE_BYTE too, the coast's land
@@ -107,7 +107,7 @@ test('TESA6 with ARENA2: on the lore land all the lore\'s 42 ports stand on thei
   const g = groundWoods(woods);
   const { CITIES } = await import('../src/world/tamriel/tamrielGeography.js');
   const ports = arenaPixels().stood.filter((p) => p.port && CITIES.some((c) => c.port && c.name === p.name));   // PIN MOVED (FIELD BUGS 2026-10-28b COAST-PORT): the lore's - the coast's own are fb1028b_seasquare's
-  assert.deepEqual([ports.length, CITIES.filter((c) => c.port && !ports.some((p) => p.name === c.name)).map((c) => c.name)], [42, []], 'the lore\'s ports, each within SHORE_REACH of its shore');
+  assert.deepEqual([ports.length, CITIES.filter((c) => c.port && !ports.some((p) => p.name === c.name)).map((c) => c.name)], [41, []], 'the lore\'s ports, each within SHORE_REACH of its shore');
   for (const p of ports) {
     // PIN MOVED (AUDIT TESA II P11): the sea beside it is the ground's WATER (isWaterPixel - the Ocean climate, or a byte at
     // the ocean's floor), never `<= WATER_BYTE`, which the coast's own land at SHORE_BYTE answers too: moved 8 pixels

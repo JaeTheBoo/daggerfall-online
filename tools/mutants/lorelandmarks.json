@@ -30,7 +30,7 @@
   {
     "name": "LORE-CITIES-kind-dropped",
     "file": "src/world/tamrielPlaces.js",
-    "old": "        kind: c.kind ?? 'city-state',",
+    "old": "        kind: city.kind ?? 'city-state',",
     "new": "        kind: 'city-state',",
     "tests": ["test/world/lorelandmarks.test.js"]
   },
