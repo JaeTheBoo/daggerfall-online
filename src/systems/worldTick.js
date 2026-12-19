@@ -114,6 +114,7 @@ installSurvivalLoot({ enabled: corpseFoodOn });   // SURV2: an animal's corpse c
 installThunderlockIcons();   // THUNDERLOCK: the templates, the find and the legendary register at its import; the icons here
 installPistoletIcons();   // PISTOLET: the second gun, the same wire - its row and its find register at its import
 installBlackPearlArt();   // the Black Pearl's own picture, the same wire - its row registers with the professions' templates
+installAlchemyArt();   // Alchemy's found pictures, the same wire - their rows register with the professions' templates
 import { normalizeReputations, NORMALIZE_INTERVAL_MINUTES, RECOVERY_INTERVAL_MINUTES } from './court.js';   // AUDIT 23 (C4); REP4: the week's recovery
 // S43: the entity update's 7-day and 38-day arms (PlayerEntity.cs:460-472).
 import { regionPowerUpdate } from './region/regionPower.js';
@@ -122,6 +123,7 @@ import { installSurvivalIcons } from './survival/items.js';   // SURV2: the temp
 import { installThunderlockIcons } from './thunderlock.js';   // THUNDERLOCK: same wire - the import IS the registration (AUDIT-THUNDERLOCK F1)
 import { installPistoletIcons } from './pistolet.js';   // PISTOLET: the same wire
 import { installBlackPearlArt } from './professions/blackPearlArt.js';   // the Black Pearl's picture
+import { installAlchemyArt } from './professions/alchemyArt.js';   // Alchemy's found pictures
 import './ayleidStones.js';   // LOOT21: the Ayleid stones - their rows, their late finds and their uses register at its import
 import './gems.js';   // GEM2: the graded gems - their rows and the world's gem find register at its import
 import { installSurvivalLoot } from './survival/loot.js';

@@ -10,7 +10,7 @@ built yet. When a part is built, its rules move to a bible page that says how it
   about 2,300 potions, about 66 hours of play gathering your own ingredients.
 - **Mixing is Morrowind's.** Two to four different ingredients in a Mortar and Pestle, anywhere. Every effect that two or
   more of them share goes into the potion. Skill, Intelligence, Luck and the apparatus set its strength.
-- **179 ingredients.** Daggerfall's 78, 7 items the game already has that gain effects, 60 from Morrowind, 7
+- **179 ingredients.** Daggerfall's 78, 8 items the game already has that gain effects, 59 from Morrowind, 7
   province signatures from later Elder Scrolls lore, and 27 natives of other provinces from UESP's lore.
 - **74 effects reach a potion**, 28 of them new to the game. Telekinesis is left out, as you decided.
 - **Ingredients live where lore puts them.** Morrowind is the heartland. Every province has some found nowhere else.
@@ -519,6 +519,7 @@ Morrowind gave a DFU or Daggerfall Online item effects, those are kept. A new it
 | Boar Hide | Daggerfall Online item | 682 | 2 | Blind / Frost Damage / Resist Frost / Recall | skinning (Boar) | Skyrim, High Rock | Solstheim's Bristleback | the game's own |
 | Slaughterfish Scales | Daggerfall Online item | 661 | 2 | Drain Personality / Water Walking / Restore Endurance / Swift Swim | skinning, fishing (Slaughterfish) | everywhere | Morrowind's Scales | the game's own |
 | Harpy Feathers | Daggerfall Online item | 662 | 3 | Drain Willpower / Levitate / Feather / Fortify Speed | skinning (Harpy) | High Rock, Hammerfell | Morrowind's Racer Plumes | the game's own |
+| Resin | Daggerfall Online item | 653 | 1 | Restore Health / Restore Speed / Burden / Resist Common Disease | tree (Forestry), herb | everywhere; patches in Valenwood, Cyrodiil | Morrowind's Resin is Forestry's, which the game already has; the great trees | the game's own |
 | Bonemeal | Morrowind | 720 | 1 | Restore Agility / Drain Fatigue / Drain Personality | foe, dungeon (Skeletal Warrior, Skeletal Soldier, Necromancer Acolyte, Necromancer Glaivier, Necromancer Assassin) | everywhere | skeletons and tomb urns; Telekinesis left out | art/bonemeal.png |
 | Crab Meat | Morrowind | 721 | 1 | Restore Fatigue / Resist Shock / Lightning Shield / Restore Luck | foe (Mudcrab) | everywhere | Mudcrabs | art/crab-meat.png |
 | Daedra Skin | Morrowind | 722 | 4 | Fortify Strength / Cure Common Disease / Paralyze / Swift Swim | foe (Daedroth) | everywhere | Daedroth hide | art/daedra-skin.png |
@@ -557,7 +558,6 @@ Morrowind gave a DFU or Daggerfall Online item effects, those are kept. A new it
 | Moon Sugar | Morrowind | 755 | 4 | Fortify Speed / Dispel / Drain Endurance / Drain Luck | herb | Elsweyr, Valenwood | the Tenmar Forest; Reaper's March plantations | art/moon-sugar.png |
 | Muck | Morrowind | 756 | 1 | Drain Intelligence / Detect Key / Drain Personality / Cure Common Disease | herb | Morrowind, Black Marsh | muckspunge near water | art/muck.png |
 | Red Lichen | Morrowind | 757 | 3 | Drain Speed / Light / Cure Common Disease / Drain Magicka | herb | Morrowind | Ashlands rocks | art/red-lichen.png |
-| Resin | Morrowind | 758 | 2 | Restore Health / Restore Speed / Burden / Resist Common Disease | herb | Valenwood, Cyrodiil | none reliable; the great trees | art/resin.png |
 | Roobrush | Morrowind | 759 | 1 | Drain Willpower / Fortify Agility / Drain Health / Cure Poison | herb | Morrowind | hilly regions | art/roobrush.png |
 | Saltrice | Morrowind | 760 | 1 | Restore Fatigue / Fortify Magicka / Drain Strength / Restore Health | herb | Morrowind, Elsweyr | Deshaan, Stonefalls; Elsweyr's paddies | art/saltrice.png |
 | Scathecraw | Morrowind | 761 | 1 | Drain Strength / Cure Poison / Drain Health / Restore Willpower | herb | Morrowind, Skyrim | dry hills; Solstheim's redgrass | art/scathecraw.png |
@@ -820,8 +820,9 @@ body holds its tooth and a hunter skins its pelt.
 ## Herbs grow where lore puts them
 
 A Herbalism patch is one herb, drawn on the ground with its own picture, and named for it on the menu and the
-Overworld ("Bittergreen Petals"). Daggerfall's 25 plants keep their item pictures (TEXTURE.254), as patches do today. The
-other 78 use their found pictures: one picture serves the bag and the ground, as Daggerfall's own ingredients do.
+Overworld ("Bittergreen Petals"). Daggerfall's 25 plants keep their item pictures (TEXTURE.254), as patches do today, and
+Resin keeps Forestry's. The other 77 use their found pictures: one picture serves the bag and the ground, as Daggerfall's
+own ingredients do.
 
 **Where.** Each herb lists its provinces and the climates it grows on, from UESP's lore. It grows in every zone of
 those provinces on those climates (`src/world/tamriel/tamrielBiomes.js` `BIOMES`: 44 zones past the Bay). The Bay's
@@ -1102,7 +1103,7 @@ Online the game server rolls a caster's potion with its loot, from the foe's own
 Nothing is drawn or made by AI. Pictures are found online under free licences; edits are simple only.
 
 - **Daggerfall's ingredients and the game's items** keep the icons they have.
-- **New ingredients:** 94 of 94 have a picture from Wikimedia Commons: the real plant, or the nearest
+- **New ingredients:** 93 of 93 have a picture from Wikimedia Commons: the real plant, or the nearest
   real look-alike, on a plain background or in an old botanical plate. Each is made to match Daggerfall's item
   pictures: cropped, the background cleared to see-through by a flood fill, scaled to at most 24 pixels with hard
   edges, and its colours set to Daggerfall's palette (ART_PAL). Some are also recoloured.
@@ -1151,7 +1152,6 @@ Nothing is drawn or made by AI. Pictures are found online under free licences; e
 | Moon Sugar | [Candied sugar V1.jpg](https://commons.wikimedia.org/wiki/File:Candied_sugar_V1.jpg) | Poyraz 72 | CC BY-SA 4.0 | background removed, scaled to 24 px, colours set to Daggerfall's palette |
 | Muck | [Fulvic acid.jpg](https://commons.wikimedia.org/wiki/File:Fulvic_acid.jpg) | Alexignat | CC BY-SA 4.0 | background removed, scaled to 24 px, colours set to Daggerfall's palette |
 | Red Lichen | [Lichen Cladonia coccifera.jpg](https://commons.wikimedia.org/wiki/File:Lichen_Cladonia_coccifera.jpg) | Dmytro Leontyev | CC BY 4.0 | background removed, scaled to 24 px, colours set to Daggerfall's palette |
-| Resin | [IncenseWikiVers.jpg](https://commons.wikimedia.org/wiki/File:IncenseWikiVers.jpg) | Sjschen at English Wikipedia | CC BY-SA 3.0 | background removed, scaled to 24 px, colours set to Daggerfall's palette |
 | Roobrush | [Erica carnea Atlas Alpenflora.jpg](https://commons.wikimedia.org/wiki/File:Erica_carnea_Atlas_Alpenflora.jpg) | Anton Hartinger | Public domain | cropped, background removed, scaled to 24 px, colours set to Daggerfall's palette |
 | Saltrice | [Oryza sativa MHNT.BOT.2015.2.52.jpg](https://commons.wikimedia.org/wiki/File:Oryza_sativa_MHNT.BOT.2015.2.52.jpg) | Roger Culos | CC BY-SA 3.0 | background removed, scaled to 24 px, colours set to Daggerfall's palette |
 | Scathecraw | [Rumex patientia MHNT.BOT.2015.34.63.jpg](https://commons.wikimedia.org/wiki/File:Rumex_patientia_MHNT.BOT.2015.34.63.jpg) | Roger Culos | CC BY-SA 3.0 | background removed, scaled to 24 px, colours set to Daggerfall's palette |
@@ -1257,7 +1257,7 @@ Professions' rule "Online only; DFU's makers untouched" stands for Alchemy as fo
 | Effects on the page | 3 | The new effects in the game's effect engine, on the page. |
 | Effects on the servers | 2 | The game server judges them, and so does a fight with another player. |
 | Mixing | 3 | The Mix page, the rules, potion names, a mixed potion's own record and its check, the service's decision and its tables. |
-| Items and icons | 2 | The 110 templates, their found pictures and credits, the apparatus. |
+| Items and icons | 2 | The 109 templates, their found pictures and credits, the apparatus. |
 | Herbs on the land | 3 | The province tables, the draw by weight, the patch pictures, the Gathering tab. |
 | Foes and the rest | 2 | Each foe's parts and its herb, random plants and parts closed on the game server; veins, shops, dungeons. |
 | Potion supply | 2 | The drops closed on the game server; graded shelves for alchemists, general stores and temples, rolled by the game server. |

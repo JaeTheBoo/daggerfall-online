@@ -11164,6 +11164,46 @@
   "tr": "c862a736f54b",
   "by": "claude-in-session"
  },
+ "credits.picture.edit.background": {
+  "en": "ed8325834b6e",
+  "tr": "2febbdbfc262",
+  "by": "claude-in-session"
+ },
+ "credits.picture.edit.cropped": {
+  "en": "119b1d27ec6e",
+  "tr": "f2402a099b22",
+  "by": "claude-in-session"
+ },
+ "credits.picture.edit.palette": {
+  "en": "e4bf1083e503",
+  "tr": "f2147820fa07",
+  "by": "claude-in-session"
+ },
+ "credits.picture.edit.recoloured": {
+  "en": "a3ad0f4a7c10",
+  "tr": "0e4e825fbead",
+  "by": "claude-in-session"
+ },
+ "credits.picture.edit.scaled": {
+  "en": "2f0c2a963062",
+  "tr": "38e7b969a9fa",
+  "by": "claude-in-session"
+ },
+ "credits.picture.publicDomain": {
+  "en": "5ef3f089f119",
+  "tr": "d82871720415",
+  "by": "claude-in-session"
+ },
+ "credits.picture.terms": {
+  "en": "f8c51df100da",
+  "tr": "2de5e1f3c376",
+  "by": "claude-in-session"
+ },
+ "credits.picture.what": {
+  "en": "6301f7f2af3a",
+  "tr": "2c518e6ef992",
+  "by": "claude-in-session"
+ },
  "credits.pixelifyGlyphs.terms": {
   "en": "36906102db21",
   "tr": "6a494870a1e4",
@@ -23142,6 +23182,11 @@
  "menu.credits.mods": {
   "en": "cc459f63a7ae",
   "tr": "61feef6bbc57",
+  "by": "claude-in-session"
+ },
+ "menu.credits.pictures": {
+  "en": "935edbe91f7d",
+  "tr": "690e1ec15383",
   "by": "claude-in-session"
  },
  "menu.credits.title": {

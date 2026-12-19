@@ -16,14 +16,28 @@ once with none (a Cure), with a magnitude for a time (a Fortify), or for a time 
 ceiling: 75 for the Resists but Common Disease, 50 for the elemental Shields, Reflect, Spell Absorption and Blind,
 100 for Resist Common Disease and Swift Swim.
 
-**The ingredients.** The table has 179 ingredients on their own item templates: Daggerfall Unity's 78, seven of the
-game's hides and ores, 60 from Morrowind, the seven signatures and 27 natives of Tamriel, the new ones on templates
-720 to 813. Each carries three or four effects, in the order a rising Alchemy shows them, and a tier from 1 to 5. An
+**The ingredients.** The table has 179 ingredients on their own item templates: Daggerfall Unity's 78, eight of the
+game's goods (its hides, its ores and Forestry's Resin), 59 from Morrowind, the seven signatures and 27 natives of
+Tamriel, the new ones on templates 720 to 813. Morrowind's Resin is Forestry's (template 653), so no second Resin exists. Each carries three or four effects, in the order a rising Alchemy shows them, and a tier from 1 to 5. An
 ingredient shows its first effect from Alchemy 0, its second from 50, its third from 75 and its fourth from 90.
 
 **The apparatus.** Templates 700 to 715 are the Mortar and Pestle, the Alembic, the Retort and the Calcinator, each
 at Apprentice (quality 0.5), Journeyman (1), Master (1.2) and Grandmaster (1.5). The best of each kind the mixer holds
-counts. A station lends an Apprentice Mortar and Pestle. A mix needs a Mortar and Pestle.
+counts. A station lends an Apprentice Mortar and Pestle. A mix needs a Mortar and Pestle. Each is named for its tier,
+such as the Apprentice Mortar and Pestle. None is named only "Mortar": that is the mason's.
+
+**The items.** `src/systems/professions/alchemyTemplates.js` registers the apparatus and the 93 new ingredients as item
+templates, so the save, the item law and the account service know them. A new ingredient's price and weight are the
+median of Daggerfall Unity's own ingredients at its tier: 4, 16, 40, 200 and 400 gold, and 0.25 kg (0.5 kg at tier 5).
+It carries the ingredient flag, so it stacks and sits on the Ingredients page. An apparatus is one to a slot, at the
+design's price and weight. No shelf or loot pile gives any of them yet.
+
+**The pictures.** The Alembic, Retort and Calcinator are Daggerfall's flask on a burner (TEXTURE.208 record 2), its
+flask with a bent neck (TEXTURE.253 record 41) and its covered pot (TEXTURE.205 record 41). Each new ingredient and the
+Mortar and Pestle has a found picture from Wikimedia Commons in `public/art/alchemy/`. Each was cleared, scaled to at
+most 24 pixels and set to Daggerfall's palette. It stands on an archive of its template's number, which exists only as
+its picture (`alchemyArt.js`). `alchemyPictures.json` names each picture's source, author, license and edits, and the
+About screen's Pictures group credits each author.
 
 **What a mix makes.** A mix makes each effect two or more of its ingredients carry, in the table's order whatever
 order the slots hold them. One set of ingredients always makes the same potion, with the same name and the same
@@ -133,6 +147,9 @@ the 25% floor on success, the factor's cap of 140, and the game's costs.
 - `src/net/mixLaw.js` - what a mix makes, its strength, success, worth, XP and choices; a mixed potion's record, its
   check, name, picture and bundle
 - `src/net/mixTables.js` - the effects, the ingredients and the apparatus
+- `src/systems/professions/alchemyTemplates.js` - the apparatus' and the new ingredients' item rows
+- `src/systems/professions/alchemyArt.js`, `alchemyPictures.json` - the found pictures and their credits;
+  `src/ui/credits.js` `pictureCredits`, their rows on the About screen
 - `src/systems/alchemyItems.js` - `mixedPotionOf`, a made word's bottle; `potionsMadeOf`, an answer's bottles, and its words
 - `src/systems/mixShown.js` - an effect's name, a mixed potion's name and lines, an ingredient's seen effects
 - `src/systems/mixEffectNames.js` - each effect's name in the text tables
@@ -146,12 +163,14 @@ the 25% floor on success, the factor's cap of 140, and the game's costs.
 - `test/server/gameserver_mixdrink.test.js` - the judge's mixed bottle, a forged one, and the page's readers
 - `test/ui/professions/mixpage.test.js` - the Mix page, its press, the minted bottles, the cards and the retired brew
 - `test/net/craftwrits_law.test.js`, `test/net/craftwrits_service.test.js` - the potion writs
+- `test/systems/alchemyitems.test.js` - the item rows, the pictures, their licenses and their credits
 
 ## Open
 
-- No apparatus is an item yet, so a mix is a station's alone, with its Apprentice Mortar and Pestle.
-- The Stores keep 72 of the ingredients. Thirteen of Daggerfall Unity's creature parts and the 94 new ingredients
-  have no key until their items and foes come.
+- The apparatus are items, but nothing gives one and the service reads none. A mix is a station's alone, with its
+  Apprentice Mortar and Pestle.
+- The Stores keep 73 of the ingredients. Thirteen of Daggerfall Unity's creature parts and the 93 new ingredients
+  have no key until their herbs and foes come.
 - The classic skin's info box names a mixed bottle but lists none of its effects.
 - An Apothecaries' hall gives Alchemy no step. Its step gave a brew a Potent chance, and a mix has none.
 - The service still counts unbruised herbs, but no mix reads the count.

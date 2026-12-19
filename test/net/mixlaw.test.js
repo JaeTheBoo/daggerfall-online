@@ -35,7 +35,7 @@ import {
 } from '../../src/net/mixLaw.js';
 import { MIX_EFFECTS, MIX_INGREDIENTS, MIX_APPARATUS } from '../../src/net/mixTables.js';
 import { BREWER, DISTILLER, MASTER_ALCHEMIST } from '../../src/net/alchemyLaw.js';
-import { HIDES, ORES, REAGENTS } from '../../src/net/professionLaw.js';
+import { HIDES, ORES, REAGENTS, RESIN } from '../../src/net/professionLaw.js';
 import { alchemyDiscoveryXp } from '../../src/net/alchemyRanks.js';
 import { SPELL_NAME_MAX } from '../../src/net/realm/actKinds.js';
 import { POTION_DEFAULT_TEXTURE_RECORD } from '../../src/systems/potionRecipes.js';
@@ -78,7 +78,7 @@ test("the tables: 76 effects, 74 a potion carries; 179 ingredients on their own 
   assert.equal(new Set(MIX_INGREDIENTS.map((g) => g.template)).size, 179);
   const kinds = {};
   for (const g of MIX_INGREDIENTS) kinds[g.kind] = (kinds[g.kind] ?? 0) + 1;
-  assert.deepEqual(kinds, { dfu: 78, game: 7, morrowind: 60, signature: 7, tamriel: 27 });
+  assert.deepEqual(kinds, { dfu: 78, game: 8, morrowind: 59, signature: 7, tamriel: 27 });
   const carried = new Map();
   for (const g of MIX_INGREDIENTS) {
     assert.ok(g.effects.length === 3 || g.effects.length === 4, g.name);
@@ -101,7 +101,7 @@ test("the tables: 76 effects, 74 a potion carries; 179 ingredients on their own 
     assert.equal(dfu.get(g.template)?.name, g.name, `DFU's template ${g.template}`);
     assert.equal(dfu.get(g.template)?.isIngredient, true);
   }
-  const game = [...HIDES, ...ORES];
+  const game = [...HIDES, ...ORES, RESIN];
   for (const g of MIX_INGREDIENTS.filter((x) => x.kind === 'game'))
     assert.equal(game.find((m) => m.templateIndex === g.template)?.name, g.name);
   assert.ok(

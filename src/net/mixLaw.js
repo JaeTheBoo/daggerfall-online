@@ -6,7 +6,7 @@
 // 25. Pure: no clock, no DOM, no network.
 import { MIX_EFFECTS, MIX_INGREDIENTS, MIX_APPARATUS, INSTANT, ONCE, BOTH, DURATION } from './mixTables.js';
 import { alchemyDiscoveryXp } from './alchemyRanks.js';
-import { COUNTER_ONLY, keyTemplate, ingredientKeys, HIDES, ORES } from './professionLaw.js';
+import { COUNTER_ONLY, keyTemplate, ingredientKeys, HIDES, ORES, RESIN } from './professionLaw.js';
 import { BREWER, DISTILLER, MASTER_ALCHEMIST } from './alchemyLaw.js';
 import { POTION_RECIPES, POTION_DEFAULT_TEXTURE_RECORD, potionKeyFromCauldron } from '../systems/potionRecipes.js';
 import { checkName, textCaught } from './nameFilter.js';
@@ -197,8 +197,8 @@ export const mixDoublePct = (/** @type {unknown} */ spec50, counterOnly = false)
 export const mixKeepPct = (/** @type {unknown} */ spec100, counterOnly = false) =>
   !counterOnly && spec100 === FRUGAL ? MIX_FRUGAL_PCT : 0;
 
-/** The Stores' rows of the game's own goods: a hide's and an ore's, by template and by key. */
-const GAME_KEYS = new Map([...HIDES, ...ORES].map((m) => [m.templateIndex, m.key]));
+/** The Stores' rows of the game's own goods: a hide's, an ore's and Forestry's Resin, by template and by key. */
+const GAME_KEYS = new Map([...HIDES, ...ORES, RESIN].map((m) => [m.templateIndex, m.key]));
 const GAME_TEMPLATES = new Map([...GAME_KEYS].map(([template, key]) => [key, template]));
 
 /**

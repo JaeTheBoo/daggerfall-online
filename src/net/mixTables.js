@@ -197,6 +197,7 @@ export const MIX_INGREDIENTS = Object.freeze([
   ing(682, 'Boar Hide', 'game', 2, 'blind', 'frostDamage', 'resistFrost', 'recall'),
   ing(661, 'Slaughterfish Scales', 'game', 2, 'drainPersonality', 'waterWalking', 'restoreEndurance', 'swiftSwim'),
   ing(662, 'Harpy Feathers', 'game', 3, 'drainWillpower', 'levitate', 'feather', 'fortifySpeed'),
+  ing(653, 'Resin', 'game', 1, 'restoreHealth', 'restoreSpeed', 'burden', 'resistCommonDisease'),
   ing(720, 'Bonemeal', 'morrowind', 1, 'restoreAgility', 'drainFatigue', 'drainPersonality'),
   ing(721, 'Crab Meat', 'morrowind', 1, 'restoreFatigue', 'resistShock', 'lightningShield', 'restoreLuck'),
   ing(722, 'Daedra Skin', 'morrowind', 4, 'fortifyStrength', 'cureCommonDisease', 'paralyze', 'swiftSwim'),
@@ -244,7 +245,6 @@ export const MIX_INGREDIENTS = Object.freeze([
   ing(755, 'Moon Sugar', 'morrowind', 4, 'fortifySpeed', 'dispel', 'drainEndurance', 'drainLuck'),
   ing(756, 'Muck', 'morrowind', 1, 'drainIntelligence', 'detectKey', 'drainPersonality', 'cureCommonDisease'),
   ing(757, 'Red Lichen', 'morrowind', 3, 'drainSpeed', 'light', 'cureCommonDisease', 'drainMagicka'),
-  ing(758, 'Resin', 'morrowind', 2, 'restoreHealth', 'restoreSpeed', 'burden', 'resistCommonDisease'),
   ing(759, 'Roobrush', 'morrowind', 1, 'drainWillpower', 'fortifyAgility', 'drainHealth', 'curePoison'),
   ing(760, 'Saltrice', 'morrowind', 1, 'restoreFatigue', 'fortifyMagicka', 'drainStrength', 'restoreHealth'),
   ing(761, 'Scathecraw', 'morrowind', 1, 'drainStrength', 'curePoison', 'drainHealth', 'restoreWillpower'),
@@ -329,27 +329,32 @@ export const MIX_INGREDIENTS = Object.freeze([
   ing(813, 'Lavender', 'tamriel', 1, 'restorePersonality', 'fortifyWillpower', 'restoreHealth', 'drainLuck'),
 ]);
 
-/** @typedef {{ template: number, kind: string, tier: string, quality: number }} MixTool */
+/**
+ * @typedef {{ template: number, kind: string, tier: string, quality: number, name: string, price: number,
+ *   weight: number }} MixTool
+ * `price` in gold and `weight` in kilograms, the design's.
+ */
 /** @returns {MixTool} */
-const tool = (template, kind, tier, quality) => Object.freeze({ template, kind, tier, quality });
+const tool = (template, kind, tier, quality, name, price, weight) =>
+  Object.freeze({ template, kind, tier, quality, name, price, weight });
 
-/** The apparatus, Morrowind's four kinds at its four tiers. */
+/** The apparatus, Morrowind's four kinds at its four tiers. The name always says Mortar and Pestle: a Mortar is the mason's. */
 /** @type {readonly MixTool[]} */
 export const MIX_APPARATUS = Object.freeze([
-  tool(700, 'mortar', 'apprentice', 0.5),
-  tool(701, 'mortar', 'journeyman', 1),
-  tool(702, 'mortar', 'master', 1.2),
-  tool(703, 'mortar', 'grandmaster', 1.5),
-  tool(704, 'alembic', 'apprentice', 0.5),
-  tool(705, 'alembic', 'journeyman', 1),
-  tool(706, 'alembic', 'master', 1.2),
-  tool(707, 'alembic', 'grandmaster', 1.5),
-  tool(708, 'retort', 'apprentice', 0.5),
-  tool(709, 'retort', 'journeyman', 1),
-  tool(710, 'retort', 'master', 1.2),
-  tool(711, 'retort', 'grandmaster', 1.5),
-  tool(712, 'calcinator', 'apprentice', 0.5),
-  tool(713, 'calcinator', 'journeyman', 1),
-  tool(714, 'calcinator', 'master', 1.2),
-  tool(715, 'calcinator', 'grandmaster', 1.5),
+  tool(700, 'mortar', 'apprentice', 0.5, 'Apprentice Mortar and Pestle', 100, 5),
+  tool(701, 'mortar', 'journeyman', 1, 'Journeyman Mortar and Pestle', 400, 4),
+  tool(702, 'mortar', 'master', 1.2, 'Master Mortar and Pestle', 2400, 3),
+  tool(703, 'mortar', 'grandmaster', 1.5, 'Grandmaster Mortar and Pestle', 4000, 2),
+  tool(704, 'alembic', 'apprentice', 0.5, 'Apprentice Alembic', 50, 10),
+  tool(705, 'alembic', 'journeyman', 1, 'Journeyman Alembic', 200, 7),
+  tool(706, 'alembic', 'master', 1.2, 'Master Alembic', 1200, 5),
+  tool(707, 'alembic', 'grandmaster', 1.5, 'Grandmaster Alembic', 4000, 3),
+  tool(708, 'retort', 'apprentice', 0.5, 'Apprentice Retort', 20, 8),
+  tool(709, 'retort', 'journeyman', 1, 'Journeyman Retort', 80, 6),
+  tool(710, 'retort', 'master', 1.2, 'Master Retort', 480, 4),
+  tool(711, 'retort', 'grandmaster', 1.5, 'Grandmaster Retort', 1600, 3),
+  tool(712, 'calcinator', 'apprentice', 0.5, 'Apprentice Calcinator', 10, 25),
+  tool(713, 'calcinator', 'journeyman', 1, 'Journeyman Calcinator', 40, 18),
+  tool(714, 'calcinator', 'master', 1.2, 'Master Calcinator', 240, 13),
+  tool(715, 'calcinator', 'grandmaster', 1.5, 'Grandmaster Calcinator', 4000, 8),
 ]);

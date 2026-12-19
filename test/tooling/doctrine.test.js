@@ -1039,6 +1039,11 @@ const BUNDLE_ART = new Map([
   ['public/art/dfu-cursor/',
     { manifest: 'vendor/dfu-cursor/dfu-cursor.files.json',
       why: "THIRD-PARTY - Daggerfall Unity (Daggerfall Workshop, MIT); the defaultCursor ProjectSettings names, Assets/Resources/Cursor2.png, byte for byte at the commit the listing pins (see vendor/dfu-cursor/README.md)" }],
+  // Alchemy's found pictures: no Daggerfall record, each a free photograph or plate from Wikimedia Commons, so the
+  // listing that credits them is the authority for what may stand here.
+  ['public/art/alchemy/',
+    { manifest: 'src/systems/professions/alchemyPictures.json',
+      why: "THIRD-PARTY - Alchemy's found pictures (the new ingredients and the Mortar and Pestle): photographs and plates from Wikimedia Commons, each public domain, CC0, CC BY or CC BY-SA, cleared, scaled to 24 pixels and set to Daggerfall's palette; the listing names each source, author, license and edit, and the About screen credits each author (src/ui/credits.js pictureCredits)" }],
   // SKIN2 (2026-09-25, Mac: "Implement these as new skin options"): Mac's ExistingClasses archive, twenty redrawn
   // enemy-class sheets worn as on-foot skins. A LOOSE-FILE pack (no .dfmod), so GrimoireUI's way: the listing
   // generated from the archive is the authority - and these names were changed on the way in (three port archive

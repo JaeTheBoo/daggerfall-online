@@ -109,12 +109,13 @@ test('CRAFT-WRITS law: THE PAY TABLE - every product\'s writ, its count fitted u
 test('CRAFT-WRITS law: THE DAY\'S THREE - an ACCOUNT\'s (AUDIT CRAFT-WRITS E1: its own dice, never a character\'s): a potion of Alchemy\'s and a dish of Provisioning\'s, and a kit of Smithing\'s where it has smithed (else a second potion, another than the first), within its ranks and no more than two tiers below its best; the same account, day and ranks always the same three; none for a seed that is no account id (mutants: the reach; the two tiers; the second potion\'s difference; the dice\'s salt; the dice\'s seed)', () => {
   const C = 'AbCdEfGhIjKlMnOpQrStUv-_';
   assert.deepEqual(craftWritChoices('potion', 0), [
-    'mix:restoreHealth', 'mix:restoreFatigue', 'mix:restoreStrength', 'mix:restoreEndurance', 'mix:fortifyStrength', 'mix:cureCommonDisease', 'mix:resistFrost',
+    'mix:restoreHealth', 'mix:restoreFatigue', 'mix:restoreStrength', 'mix:restoreSpeed', 'mix:restoreEndurance', 'mix:fortifyStrength', 'mix:cureCommonDisease',
+    'mix:resistFrost',
     'mix:resistPoison', 'mix:resistShock', 'mix:resistCommonDisease', 'mix:chameleon', 'mix:light', 'mix:fireShield',
   ]);
   assert.deepEqual(craftWritChoices('dish', 0), ['dish:stew', 'dish:supper']);
   assert.deepEqual(craftWritChoices('dish', 100), ['dish:feast'], 'a Master is asked a Master\'s work');
-  assert.deepEqual(craftWritChoices('potion', 100).map((k) => craftProductOf(k)?.tier).sort(), [3, 3, 3, 3, 3, 3, 3, 4, 4, 5, 5, 5, 5, 5, 5]);
+  assert.deepEqual(craftWritChoices('potion', 100).map((k) => craftProductOf(k)?.tier).sort(), [3, 3, 3, 3, 3, 3, 3, 4, 4, 5, 5, 5, 5, 5]);
   assert.deepEqual(craftWritChoices('kit', 10), ['kit:iron', 'kit:steel']);
   for (let day = 20_000; day < 20_060; day++) {
     const ws = craftWritsFor(day, C, { provisioning: 30, alchemy: 30 });
@@ -133,7 +134,7 @@ test('CRAFT-WRITS law: THE DAY\'S THREE - an ACCOUNT\'s (AUDIT CRAFT-WRITS E1: i
   const differ = Array.from({ length: 40 }, (_, i) => 20_000 + i).filter((d) => craftWritsFor(d, C, { provisioning: 30, alchemy: 30 })[0].product !== craftWritsFor(d, D, { provisioning: 30, alchemy: 30 })[0].product);
   assert.ok(differ.length >= 10, `each account its own dice (${differ.length} of 40 days differ)`);
   // one day's three, as the dice fall - the salt and the slots' rolls their own
-  assert.deepEqual(craftWritsFor(20_383, C, { provisioning: 30, alchemy: 30 }).map((w) => w.product), ['mix:restoreIntelligence', 'dish:supper', 'mix:fortifyIntelligence']);
+  assert.deepEqual(craftWritsFor(20_383, C, { provisioning: 30, alchemy: 30 }).map((w) => w.product), ['mix:restoreIntelligence', 'dish:supper', 'mix:fortifyStrength']);
   assert.deepEqual(craftWritsFor(20_383, C, { provisioning: 100, alchemy: 100, smithing: 70, smithed: true }).map((w) => w.product), ['mix:restoreIntelligence', 'dish:feast', 'kit:dwarven']);
   // each kind reads its own track: a potion Alchemy's rank, a dish Provisioning's
   const split = craftWritsFor(20_383, C, { provisioning: 100, alchemy: 0 });

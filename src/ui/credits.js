@@ -33,6 +33,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { t, availableLocales, intlLocale, BASE_LOCALE, PSEUDO_LOCALE } from '../systems/textManager.js';
+import ALCHEMY_PICTURES from '../systems/professions/alchemyPictures.json' with { type: 'json' };
 
 export const CREDITS = Object.freeze({
   builtOn: Object.freeze([
@@ -1135,4 +1136,44 @@ export function translationCredits(infos = availableLocales()) {
         ...(pack && /^https?:\/\//.test(pack.source) ? { link: pack.source } : {}),
       });
     });
+}
+
+/** Each change a found picture was given, in the player's language. @type {Readonly<Record<string, () => string>>} */
+const PICTURE_EDITS = Object.freeze({
+  cropped: () => t('credits.picture.edit.cropped', 'cropped'),
+  background: () => t('credits.picture.edit.background', 'background cleared'),
+  scaled: () => t('credits.picture.edit.scaled', 'scaled to 24 pixels'),
+  palette: () => t('credits.picture.edit.palette', 'set to Daggerfall\u2019s colours'),
+  recoloured: () => t('credits.picture.edit.recoloured', 'recoloured'),
+});
+
+/**
+ * Alchemy's found pictures, one row a picture: the item it draws, its author, its source on Wikimedia Commons, what
+ * was changed, and its license with its deed. A CC BY or CC BY-SA picture owes its author this credit in the game.
+ * Read as the About pane draws it, so every sentence is the player's language's.
+ * @param {typeof ALCHEMY_PICTURES} [doc] the pictures' file (systems/professions/alchemyPictures.json)
+ */
+export function pictureCredits(doc = ALCHEMY_PICTURES) {
+  /** @type {Record<string, string>} */
+  const deeds = doc.Licenses;
+  return doc.Pictures.map((p) => {
+    const deed = deeds[p.license];
+    return Object.freeze({
+      title: p.name,
+      author: p.author,
+      what: t(
+        'credits.picture.what',
+        'The {item} picture, made from {file} on Wikimedia Commons. Changes: {changes}.',
+        {
+          item: p.name,
+          file: p.title,
+          changes: listOf(p.edits.map((e) => PICTURE_EDITS[e]?.() ?? e)),
+        },
+      ),
+      terms: deed
+        ? t('credits.picture.terms', 'License: {license} ({deed}).', { license: p.license, deed })
+        : t('credits.picture.publicDomain', 'Public domain.'),
+      link: p.page,
+    });
+  });
 }

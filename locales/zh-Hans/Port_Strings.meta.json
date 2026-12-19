@@ -1294,6 +1294,46 @@
   "tr": "7c78d13f17f5",
   "by": "claude-in-session"
  },
+ "credits.picture.edit.background": {
+  "en": "ed8325834b6e",
+  "tr": "77631c92a272",
+  "by": "claude-in-session"
+ },
+ "credits.picture.edit.cropped": {
+  "en": "119b1d27ec6e",
+  "tr": "f06f360f9706",
+  "by": "claude-in-session"
+ },
+ "credits.picture.edit.palette": {
+  "en": "e4bf1083e503",
+  "tr": "a4b2d8684adc",
+  "by": "claude-in-session"
+ },
+ "credits.picture.edit.recoloured": {
+  "en": "a3ad0f4a7c10",
+  "tr": "9c9e4e392619",
+  "by": "claude-in-session"
+ },
+ "credits.picture.edit.scaled": {
+  "en": "2f0c2a963062",
+  "tr": "4dbd767f8a30",
+  "by": "claude-in-session"
+ },
+ "credits.picture.publicDomain": {
+  "en": "5ef3f089f119",
+  "tr": "4c18a642905f",
+  "by": "claude-in-session"
+ },
+ "credits.picture.terms": {
+  "en": "f8c51df100da",
+  "tr": "70c34a5e03d2",
+  "by": "claude-in-session"
+ },
+ "credits.picture.what": {
+  "en": "6301f7f2af3a",
+  "tr": "7a97c65a46d8",
+  "by": "claude-in-session"
+ },
  "decor.act.none": {
   "en": "fa94b6e4ea86",
   "tr": "c57d306b2afe",
@@ -3622,6 +3662,11 @@
  "menu.chat.tradeNote": {
   "en": "3fbf54c68266",
   "tr": "3e4bc848d26f",
+  "by": "claude-in-session"
+ },
+ "menu.credits.pictures": {
+  "en": "935edbe91f7d",
+  "tr": "be8da62ea113",
   "by": "claude-in-session"
  },
  "menu.home.back": {
