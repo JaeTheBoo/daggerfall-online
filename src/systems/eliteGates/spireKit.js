@@ -6,7 +6,7 @@
 // relay's count believes a mend only out of its line (net/bossBody.js). A departure from DFU: Ledger A (ELITE-GATES).
 import { madeRuleHere, madeLevelHere, madeLevelRule, madeLevelSays } from '../madeLevel.js'; // EG-H2 (Elite-Gates.md section 24): the made level's law says where potions are timed
 import { registerPotionClockHere } from '../../combat/pvpPotions.js';
-import { potionBundle } from '../potions.js'; // AUDIT POTION-MIGHT C7: a bottle's effects
+import { itemPotionBundle } from '../potions.js'; // AUDIT POTION-MIGHT C7: a bottle's effects
 import { BUFF_KINDS } from '../effects.js';
 
 /** Where the made level under the player times potions (the Spire's row). */
@@ -23,7 +23,7 @@ registerPotionClockHere(spirePotionsTimed, (kinds) => _told?.(kinds));
 export function flightBottleRefusal(/** @type {any} */ item) {
   const level = madeLevelHere(),
     says = level ? madeLevelSays(level, 'techFlight') : '';
-  const effects = says ? (potionBundle(item?.potionRecipeKey ?? 0)?.effects ?? []) : [];
+  const effects = says ? (itemPotionBundle(item)?.effects ?? []) : [];
   const banned = (/** @type {any} */ e) => {
     const k = BUFF_KINDS[`${e?.type},${e?.subType}`];
     return (k === 'levitate' || k === 'slowfall') && madeLevelRule(level, k) === 'banned';

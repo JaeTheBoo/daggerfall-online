@@ -41,7 +41,7 @@ import { LOOSE_ORIGIN } from '../../src/net/bagLaw.js';   // FB1020h ESSENCE-LOO
 const HERB_RE = /^p[12]:\d+$/;
 
 /** The character's tracks, their ranks, and the choices one stands under now. */
-async function tracksOf(db, player, character, profession, nowS) {
+export async function tracksOf(db, player, character, profession, nowS) {
   const { results: tracks = [] } = await db.prepare('SELECT * FROM prof_tracks WHERE player = ?1 AND char_id = ?2').bind(player, character).all();
   const ranks = Object.fromEntries(tracks.map((t) => [t.profession, trackRankOfXp(t.profession, Number(t.xp))]));
   const craft = trackOf(profession);

@@ -1176,8 +1176,8 @@
   {
     "name": "PROF12-item-field",
     "file": "src/systems/item/itemFields.js",
-    "old": "  potent: int({ min: 25, max: 40 }),\n  // AUDIT LW-II-2 S1: a piece an NPC counter sold online (systems/tradeModes.js markCounterBought) - true, or absent: no",
-    "new": "  // AUDIT LW-II-2 S1: a piece an NPC counter sold online (systems/tradeModes.js markCounterBought) - true, or absent: no",
+    "old": "  potent: int({ min: 25, max: 40 }),\n  // A mixed potion's own record",
+    "new": "  // A mixed potion's own record",
     "tests": [
       "test/systems/rf5_itemfields.test.js",
       "test/systems/prof12_client.test.js"
@@ -1186,8 +1186,8 @@
   {
     "name": "PROF12-drink-share-dropped",
     "file": "src/systems/useItem.js",
-    "old": "drinkPotion(item.potionRecipeKey ?? 0, Number.isInteger(item.potent) ? item.potent : 0)",
-    "new": "drinkPotion(item.potionRecipeKey ?? 0, 0)",
+    "old": "drinkPotion(item.potionRecipeKey ?? 0, Number.isInteger(item.potent) ? item.potent : 0, item.mix ?? null)",
+    "new": "drinkPotion(item.potionRecipeKey ?? 0, 0, item.mix ?? null)",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1204,8 +1204,8 @@
   {
     "name": "PROF12-drink-world-drops",
     "file": "src/scenes/world.js",
-    "old": "    drinkPotion: (key, potent) => magic.drinkPotion(key, potent),",
-    "new": "    drinkPotion: (key, potent) => magic.drinkPotion(key),",
+    "old": "    drinkPotion: (key, potent, mix) => magic.drinkPotion(key, potent, mix),",
+    "new": "    drinkPotion: (key, potent, mix) => magic.drinkPotion(key, 0, mix),",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]

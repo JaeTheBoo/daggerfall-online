@@ -65,8 +65,8 @@
   {
     "name": "POTION-CLOCK-the-referee-told-in-the-spire",
     "file": "src/combat/pvpPotions.js",
-    "old": "  if (fight) declarePotion(kinds[0], potionBundle(item?.potionRecipeKey ?? 0)?.effects?.[0]);",
-    "new": "  if (true) declarePotion(kinds[0], potionBundle(item?.potionRecipeKey ?? 0)?.effects?.[0]);",
+    "old": "  if (fight) declarePotion(kinds[0], itemPotionBundle(item)?.effects?.[0]);",
+    "new": "  if (true) declarePotion(kinds[0], itemPotionBundle(item)?.effects?.[0]);",
     "tests": [
       "test/systems/eliteGates/potionclock.test.js"
     ]

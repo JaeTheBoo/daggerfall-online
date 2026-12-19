@@ -155,7 +155,7 @@
   {
     "name": "PP-drink-declares-its-kind",
     "file": "src/combat/pvpPotions.js",
-    "old": "declarePotion(kinds[0], potionBundle(item?.potionRecipeKey ?? 0)?.effects?.[0]);",
+    "old": "declarePotion(kinds[0], itemPotionBundle(item)?.effects?.[0]);",
     "new": "declarePotion(kinds[0]);",
     "tests": [
       "test/net/pvp_potioneffects.test.js"

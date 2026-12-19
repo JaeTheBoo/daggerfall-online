@@ -361,7 +361,7 @@ export function useItem(item, collection, {
     // spell/potionEffects.js) is kept. RemoveOne takes THIS record off the stack: every potion is the same Glass_Bottle
     // template and only its recipe differs, so the first that merely shares the template could be someone else's.
     // DrinkPotion's own guard is `PotionRecipeKey == 0` (:906): a bottle naming no recipe is drunk and does nothing.
-    const drank = drinkPotion ? drinkPotion(item.potionRecipeKey ?? 0, Number.isInteger(item.potent) ? item.potent : 0) : null;   // PROF12: a Potent potion's share
+    const drank = drinkPotion ? drinkPotion(item.potionRecipeKey ?? 0, Number.isInteger(item.potent) ? item.potent : 0, item.mix ?? null) : null;   // PROF12: a Potent potion's share; a mixed potion's record
     if (drank?.refused) out = { kind: 'refused', refused: true, text: drank.refused };
     else {
       if (collection) removeOneRecord(collection, item);

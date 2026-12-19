@@ -22,6 +22,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { createPotion } from './loot/loot.js';
 import { potionById, potentOk, potentLasts, potentAble } from '../net/alchemyLaw.js';
+import { mixRecordOfGood, mixKeyOf, mixNameOf, mixPictureOf } from '../net/mixLaw.js';
 
 /** What the station says of a brew whose answer did not come (smithItems.js's kept words' shape). */
 export const BREW_KEPT_TEXT =
@@ -43,6 +44,24 @@ export function brewItems(data) {
     out.push(it);
   }
   return out;
+}
+
+/**
+ * A mix's potion as its made word's good names it (net/mixLaw.js mixGoodOf): DFU's Glass Bottle carrying the potion's
+ * own record (`mix`), a key hashed from it so it stacks only with its own kind, its maker's name or its first effect's,
+ * DFU's bottle picture for that effect, and the worth the service gave it. Null for a good no mix makes.
+ * @param {unknown} good
+ */
+export function mixedPotionOf(good) {
+  const record = mixRecordOfGood(good);
+  if (!record) return null;
+  return {
+    ...createPotion(mixKeyOf(record)),
+    mix: record,
+    name: mixNameOf(record),
+    value: /** @type {number} */ (/** @type {unknown[]} */ (good)[4]),
+    worldTextureRecord: mixPictureOf(record),
+  };
 }
 
 /** What a brew says: "You brewed 2 Potent Potions of Healing (+25% magnitude)" - AUDIT PROF12 A3: a potion whose

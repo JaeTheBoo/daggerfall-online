@@ -188,9 +188,9 @@ it has none and lifts the dark to one level. Swift Swim stops at double.
 
 ## Open
 
-- No recipe brews the keyed effects, and the service does not mix yet (`Potion-Mixing.md`).
-- The game server reads a bottle by its recipe, and the relay takes a fight's drink at its word, as it takes a
-  Restore Health's. Neither reads a mixed potion's own record or its check (`Potion-Mixing.md`) yet.
+- No recipe brews the keyed effects. Only a mix at a station makes them (`Potion-Mixing.md`).
+- The relay takes a fight's drink at its word, as it takes a Restore Health's. The game server reads a mixed bottle by
+  its record and its check (`Potion-Mixing.md`).
 - In a fight, a temporary Drain Health's points come back only as far as a heal may.
 - The arena's cap on a blow between players (`arenaBlowCap`) can clip a Fortify Attack blow at the very top.
 - Fortify Health's lift stays in its cell. The next Wild Zone cell counts the drinker's health as it counts any

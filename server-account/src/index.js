@@ -345,6 +345,7 @@ import { craftWritBoard, deliverCraftWrit } from './craftWrits.js';   // CRAFT-W
 import { profState, profPixels, profTables, harvestNode, chooseSpec, withdrawStores, depositStores, smeltAtForge, craftAtAnvil, temperPiece, buyStock, listWrits, deliverWrit } from './professions.js';   // BAG1: a deposit   // PROF1: the professions; PROF2: the forge; PROF3: the anvil and the smith's stock
 import { masterWork } from './masterWork.js';   // MASTER-ART: a Master's work (bible/06-Systems/Professions-Arc.md section 57)
 import { brewAtStation, disenchantPiece, reforgeWithEssence } from './alchemy.js';   // PROF12: Alchemy's brew, Enchanting's disenchant
+import { mixAtStation } from './mixing.js';   // a mix of Morrowind's rules at an alchemy station
 import { stationWork } from './stationVouchers.js';
 import { madeWordOf } from './madeWords.js';   // a made word on what an answer puts in the pack
 import {
@@ -2372,6 +2373,7 @@ const service = {
           '/v1/prof/smelt': () => stationWork(ctx, who.player, env, 'smelt', body, (c) => smeltAtForge(ctx, who.player, env, body, c)),   // PROF2
           '/v1/prof/craft': () => stationWork(ctx, who.player, env, 'craft', body, (c) => craftAtAnvil(ctx, who.player, env, body, c)),   // PROF3: the anvil; PROF4: the workbench
           '/v1/prof/brew': () => stationWork(ctx, who.player, env, 'brew', body, (c) => brewAtStation(ctx, who.player, env, body, c)),   // PROF12: the alchemy station's brew
+          '/v1/prof/mix': () => stationWork(ctx, who.player, env, 'mix', body, (c) => mixAtStation({ ...ctx, bucket: env.SAVES }, who.player, env, body, c)),   // a mix of Morrowind's rules, its mixer's stats in R2
           '/v1/prof/disenchant': () => stationWork(ctx, who.player, env, 'disenchant', body, (c) => disenchantPiece({ ...ctx, bucket: env.SAVES }, who.player, env, body, c)),   // PROF12: an enchanting station's disenchant; AUDIT PROF-541 B2: a realm character's record, in R2
           '/v1/prof/stock': () => buyStock(ctx, who.player, env, body),   // PROF3: the smith's stock; PROF4: the furnisher's
           '/v1/prof/temper': () => stationWork(ctx, who.player, env, 'temper', body, (c) => temperPiece(ctx, who.player, env, body, c)),   // CRAFT4: a piece a quality step better

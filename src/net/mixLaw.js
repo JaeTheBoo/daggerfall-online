@@ -6,9 +6,9 @@
 // 25. Pure: no clock, no DOM, no network.
 import { MIX_EFFECTS, MIX_INGREDIENTS, MIX_APPARATUS, INSTANT, ONCE, BOTH, DURATION } from './mixTables.js';
 import { alchemyDiscoveryXp } from './alchemyRanks.js';
-import { COUNTER_ONLY, keyTemplate } from './professionLaw.js';
+import { COUNTER_ONLY, keyTemplate, ingredientKeys, HIDES, ORES } from './professionLaw.js';
 import { BREWER, DISTILLER, MASTER_ALCHEMIST } from './alchemyLaw.js';
-import { POTION_RECIPES, POTION_DEFAULT_TEXTURE_RECORD } from '../systems/potionRecipes.js';
+import { POTION_RECIPES, POTION_DEFAULT_TEXTURE_RECORD, potionKeyFromCauldron } from '../systems/potionRecipes.js';
 
 /** Morrowind's game settings: fPotionStrengthMult, fPotionT1MagMult and fPotionT1DurMult. */
 export const MIX_MW = Object.freeze({ strength: 0.5, magnitude: 1.5, duration: 0.5 });
@@ -39,6 +39,11 @@ export const MIX_XP = Object.freeze({ perEffect: 10, perTier: 5, quarterPast: 40
 export const MIX_SHOWN_FROM = Object.freeze([0, 50, 75, 90]);
 /** The Mortar and Pestle a station lends: an Apprentice's. */
 export const MIX_STATION_MORTAR = 0.5;
+/** The most potions one mix tries, each spending one of every ingredient; with every one a Brewer's second, twice it. */
+export const MIX_TRIES_MOST = 20;
+export const MIX_MADE_MOST = 2 * MIX_TRIES_MOST;
+/** The most gold a mixed potion is worth: past any mix's factor x Mortar, and any four counter goods' worth. */
+export const MIX_WORTH_MOST = 10_000;
 
 const EFFECT = new Map(MIX_EFFECTS.map((e) => [e.id, e]));
 const ORDER = new Map(MIX_EFFECTS.map((e, i) => [e.id, i]));
@@ -191,6 +196,45 @@ export const mixDoublePct = (/** @type {unknown} */ spec50, counterOnly = false)
 export const mixKeepPct = (/** @type {unknown} */ spec100, counterOnly = false) =>
   !counterOnly && spec100 === FRUGAL ? MIX_FRUGAL_PCT : 0;
 
+/** The Stores' rows of the game's own goods: a hide's and an ore's, by template and by key. */
+const GAME_KEYS = new Map([...HIDES, ...ORES].map((m) => [m.templateIndex, m.key]));
+const GAME_TEMPLATES = new Map([...GAME_KEYS].map(([template, key]) => [key, template]));
+
+/**
+ * The Stores' keys an ingredient is held under: DFU's (an herb under each group it grows in), a hide's or an ore's.
+ * Empty for an ingredient the Stores do not hold yet. @param {number} template
+ */
+export function mixKeysOf(template) {
+  if (!mixIngredientOf(template)) return [];
+  const own = GAME_KEYS.get(template);
+  return own ? [own] : ingredientKeys(template);
+}
+/** The ingredient a Stores key holds, or null. @param {unknown} key */
+export function mixTemplateOfKey(key) {
+  if (typeof key !== 'string') return null;
+  const template = keyTemplate(key) ?? GAME_TEMPLATES.get(key) ?? null;
+  return template != null && mixIngredientOf(template) ? template : null;
+}
+
+/**
+ * A mix's dice, `roll` answering [0, 1): each try comes out at `successPct`, each potion made is a Brewer's two at
+ * `doublePct`, and each try keeps each ingredient at Frugal's `keepPct`. A try spends what it does not keep, made
+ * or not. Answers the potions made, the tries failed and the units of each ingredient spent.
+ * @param {{ tries: number, ingredients: number, successPct: number, doublePct?: number, keepPct?: number }} mix
+ * @param {() => number} roll
+ */
+export function mixRolls({ tries, ingredients, successPct, doublePct = 0, keepPct = 0 }, roll) {
+  const spent = new Array(ingredients).fill(0);
+  let made = 0;
+  let failed = 0;
+  for (let t = 0; t < tries; t++) {
+    if (roll() * 100 < successPct) made += doublePct > 0 && roll() * 100 < doublePct ? 2 : 1;
+    else failed += 1;
+    for (let i = 0; i < ingredients; i++) if (!(keepPct > 0 && roll() * 100 < keepPct)) spent[i] += 1;
+  }
+  return { made, failed, spent };
+}
+
 /**
  * A potion's worth in gold: Morrowind's factor x the Mortar's quality, never past twice what its ingredients were
  * worth. A potion of the counter's goods alone is worth what they cost.
@@ -337,3 +381,50 @@ export function mixBundle(record) {
     effects: record.e.map(entry),
   };
 }
+
+/** DFU's twenty recipes' keys, which a mixed potion's key never is. */
+const DFU_KEYS = new Set(/** @type {any[]} */ (POTION_RECIPES).map((r) => potionKeyFromCauldron(r.ingredients)));
+
+/**
+ * A mixed potion's key, its item's potionRecipeKey: a 31-bit hash of its effects and its name, so two potions stack
+ * only where both match. Never 0, and never a key of DFU's recipes. @param {MixRecord} record
+ */
+export function mixKeyOf(record) {
+  let hash = 0x811c9dc5;
+  for (const byte of new TextEncoder().encode(JSON.stringify([record.e, record.n ?? null])))
+    hash = Math.imul(hash ^ byte, 0x01000193);
+  let key = hash & 0x7fffffff;
+  while (key === 0 || DFU_KEYS.has(key)) key = (key + 1) & 0x7fffffff;
+  return key;
+}
+
+/**
+ * A mix's potions as a made word names them: `['mix', rows, name, count, worth]`, each row its effect's place in the
+ * table, magnitude and rounds, so eight effects and a name fit the word. @param {MixRecord} record
+ * @param {number} count @param {number} worth
+ */
+export const mixGoodOf = (record, count, worth) => [
+  'mix',
+  record.e.map(([id, magnitude, rounds]) => [ORDER.get(id), magnitude, rounds]),
+  record.n ?? null,
+  count,
+  worth,
+];
+
+/** The record a mix's good names, or null where it is none a mix could make. @param {unknown} g */
+export function mixRecordOfGood(g) {
+  if (!Array.isArray(g) || g.length !== 5 || g[0] !== 'mix' || !Array.isArray(g[1])) return null;
+  const e = g[1].map((row) =>
+    Array.isArray(row) && row.length === 3 && Number.isSafeInteger(row[0])
+      ? [MIX_EFFECTS[row[0]]?.id, row[1], row[2]]
+      : null,
+  );
+  const record = g[2] === null ? { e } : { e, n: g[2] };
+  return mixRecordOk(record) ? record : null;
+}
+
+/** Whether `g` is a good a mix makes: a record a mix could make, 1 to MIX_MADE_MOST potions and a worth. @param {unknown} g */
+export const mixGoodOk = (g) =>
+  mixRecordOfGood(g) !== null &&
+  whole(/** @type {unknown[]} */ (g)[3], 1, MIX_MADE_MOST) &&
+  whole(/** @type {unknown[]} */ (g)[4], 0, MIX_WORTH_MOST);

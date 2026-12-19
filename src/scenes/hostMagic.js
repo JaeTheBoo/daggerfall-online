@@ -59,7 +59,7 @@ import { shieldRuleFor } from '../systems/spell/shieldRule.js';   // a Shield gi
 import { spellToFoeOwner } from '../systems/enchantments.js';   // RPT1026-FIGHTS (TRAP-TO-OWNER): the session's door to a foe another player runs
 import { refusesInstantDeath } from '../systems/eliteFoes.js';   // a hard foe takes no instant death
 import { localizedText, t } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
-import { potionBundle } from '../systems/potions.js';   // U44: DrinkPotion's bundle
+import { bottleBundle } from '../systems/potions.js';   // U44: DrinkPotion's bundle; a mixed potion's own
 import { pvpPotionBundle } from '../combat/pvpPotions.js';   // PVP-POTIONS
 import { potentEffect } from '../net/alchemyLaw.js';   // PROF12: a Potent potion's magnitudes
 import { weakerPotionRefusal, weakerPotionText } from '../systems/spell/potionEffects.js';   // one potion of each Fortify in force
@@ -1821,8 +1821,8 @@ export function createPlayerMagic({
      *  and the cast sound, which DrinkPotion plays for the PLAYER only (:945-946) and keys on ElementTypes.Magic. Answers
      *  the potion's display name; null for a bottle whose recipe key names nothing (`PotionRecipeKey == 0`, :906); and
      *  `{ refused }`, the line to say, for a bottle kept because every effect in it is weaker than its kind in force. */
-    drinkPotion(recipeKey, potent = 0) {
-      const plain = potionBundle(recipeKey);
+    drinkPotion(recipeKey, potent = 0, mix = null) {
+      const plain = bottleBundle(recipeKey, mix);
       if (!plain) return null;
       const level = castingLevel(playerEntity);
       // PROF12: a Potent potion (an alchemy station's brew) lays its share on every magnitude (alchemyLaw potentEffect) -

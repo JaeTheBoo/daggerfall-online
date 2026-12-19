@@ -326,12 +326,12 @@ test('PROF12 items: a brew\'s potions are DFU\'s own (createPotion - its key, pr
   const e = bundle.effects[0];
   assert.deepEqual([e.magnitudeBaseLow, e.magnitudeLevelBase], [5, 9]);
   const src0 = src('src/scenes/hostMagic.js');
-  assert.match(src0, /drinkPotion\(recipeKey, potent = 0\) \{\n\s*const plain = potionBundle\(recipeKey\);\n\s*if \(!plain\) return null;\n\s*const level = castingLevel\(playerEntity\);\n(?:\s*\/\/[^\n]*\n)+\s*const bundle = potent \? \{ \.\.\.plain, effects: plain\.effects\.map\(\(e\) => potentEffect\(e, potent, level\)\) \} : plain;/);
+  assert.match(src0, /drinkPotion\(recipeKey, potent = 0, mix = null\) \{\n\s*const plain = bottleBundle\(recipeKey, mix\);\n\s*if \(!plain\) return null;\n\s*const level = castingLevel\(playerEntity\);\n(?:\s*\/\/[^\n]*\n)+\s*const bundle = potent \? \{ \.\.\.plain, effects: plain\.effects\.map\(\(e\) => potentEffect\(e, potent, level\)\) \} : plain;/);
   const drunk = [];
   const bag = [{ ...potent[0], stackCount: 1 }];
   useItem(bag[0], bag, { drinkPotion: (key, share) => { drunk.push([key, share]); return 'Healing'; } });
   assert.deepEqual(drunk, [[healing.key, 25]]);
-  for (const f of ['src/scenes/world.js', 'src/scenes/exterior.js', 'src/scenes/dungeonContext.js']) assert.match(src(f), /drinkPotion: \(key, potent\) => magic\.drinkPotion\(key, potent\),/, f);
+  for (const f of ['src/scenes/world.js', 'src/scenes/exterior.js', 'src/scenes/dungeonContext.js']) assert.match(src(f), /drinkPotion: \(key, potent, mix\) => magic\.drinkPotion\(key, potent, mix\),/, f);
   assert.equal(POTION_RECIPES.length, 20);
   assert.ok(isDeclaredItemField('potent'), 'the share a declared item field');
   assert.deepEqual([ITEM_FIELDS.potent.kind, ITEM_FIELDS.potent.min, ITEM_FIELDS.potent.max], ['int', 25, 40]);

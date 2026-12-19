@@ -216,7 +216,7 @@ test('PVP-VITALS THE WIRE AND THE CLIENT: a report carries magicka, fatigue and 
   assert.equal(sent[1].u, undefined, 'a declaration goes once');
   // the seams
   assert.match(rd('src/combat/siegeCombat.js'), /\.\.\.\(pvpCastNo\(\) > 0 \? \{ c: pvpCastNo\(\) \} : \{\}\)/);
-  assert.match(rd('src/combat/pvpPotions.js'), /for \(const k of kinds\) last\.set\(k, now\);\n  if \(fight\) declarePotion\(kinds\[0\], potionBundle\(item\?\.potionRecipeKey \?\? 0\)\?\.effects\?\.\[0\]\);/);   // PIN MOVED (POTION-CLOCK): the clock also runs in an Elite Breach, where no referee is told; PIN MOVED (AUDIT POTION-MIGHT C1): every kind a bottle is starts its clock, a fight's its first effect's alone
+  assert.match(rd('src/combat/pvpPotions.js'), /for \(const k of kinds\) last\.set\(k, now\);\n  if \(fight\) declarePotion\(kinds\[0\], itemPotionBundle\(item\)\?\.effects\?\.\[0\]\);/);   // the clock also runs in an Elite Breach, where no referee is told; every kind a bottle is starts its clock, a fight's its first effect's alone, a mixed bottle's from its own record
   assert.match(rd('src/scenes/hostMagic.js'), /if \(sp\.pvpKit\) declareKitSelf\(sp\.pvpKit\);/);
   const relay = rd('server/src/index.js');
   assert.match(relay, /!\(await this\._wildCastPaid\(a, target\[1\], m\.data, now\)\)/, 'a flagged caster\'s gift is paid for');

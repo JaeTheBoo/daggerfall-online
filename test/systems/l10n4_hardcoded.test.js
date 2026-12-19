@@ -151,6 +151,8 @@ const HARDCODED = {
   'src/net/marketBook.js': 1,
   'src/net/marketLaw.js': 12,
   'src/net/marksBook.js': 18,
+  'src/net/mixLaw.js': 1,   // a mixed potion's own name, "Potion of" its first effect - the law's English, which the account service reads too
+  'src/net/mixTables.js': 161,   // the alchemy effects' and ingredients' names - the law's English (the account service and the game read it alike), owed its localization with the Mix page's text
   'src/net/motherlodeBook.js': 5,
   'src/net/nameFilter.js': 4,
   'src/net/noticeBook.js': 18,

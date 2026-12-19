@@ -1,0 +1,300 @@
+[
+  {
+    "name": "MIX-stats-unread",
+    "file": "server-account/src/mixing.js",
+    "old": "const { intelligence, luck } = await mixerStatsOf(ctx, player.id, character);",
+    "new": "const { intelligence, luck } = { intelligence: 0, luck: 0 };",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-luck-unread",
+    "file": "server-account/src/mixing.js",
+    "old": "luck: counted(stats?.luck) };",
+    "new": "luck: 0 };",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-tries-bound",
+    "file": "server-account/src/mixing.js",
+    "old": "tries > MIX_TRIES_MOST)",
+    "new": "tries > MIX_TRIES_MOST + 1)",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-name-unread",
+    "file": "server-account/src/mixing.js",
+    "old": "const word = mixNameRefusal(name);",
+    "new": "const word = null;",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-no-station-mortar",
+    "file": "server-account/src/mixing.js",
+    "old": "const tools = mixToolsOf([], true);",
+    "new": "const tools = mixToolsOf([], false);",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-failure-unspent",
+    "file": "server-account/src/mixing.js",
+    "old": "binds: [key, rolled.spent[i], rid, nonce],",
+    "new": "binds: [key, Math.max(0, rolled.spent[i] - rolled.failed), rid, nonce],",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-failure-paid",
+    "file": "server-account/src/mixing.js",
+    "old": "* cameOut, firm);",
+    "new": "* tries, firm);",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-counter-discovers",
+    "file": "server-account/src/mixing.js",
+    "old": "const discovery = counterOnly ? 0 : alchemyDiscoveryXp(rank);",
+    "new": "const discovery = alchemyDiscoveryXp(rank);",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-failure-discovers",
+    "file": "server-account/src/mixing.js",
+    "old": "CASE WHEN ?7 > 0 AND ?12 > 0 THEN",
+    "new": "CASE WHEN ?12 > 0 THEN",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-found-again",
+    "file": "server-account/src/mixing.js",
+    "old": "WHERE NOT EXISTS\n    (SELECT 1 FROM prof_mix_found f",
+    "new": "WHERE NOT EXISTS\n    (SELECT 1 FROM prof_mix_found f WHERE 0 AND",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-found-unkept",
+    "file": "server-account/src/mixing.js",
+    "old": "AND n = ?6 AND found > 0)",
+    "new": "AND n = ?6 AND found > 99)",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-loose-witnessed",
+    "file": "server-account/src/mixing.js",
+    "old": "CASE WHEN ${loose} THEN 0 ELSE 1 END",
+    "new": "1",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-hold-unasked",
+    "file": "server-account/src/mixing.js",
+    "old": ")} >= ?${17 + 2 * i}`;",
+    "new": ")} >= 0 AND ?${17 + 2 * i} > 0`;",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-counter-brewer",
+    "file": "server-account/src/mixing.js",
+    "old": "doublePct: mixDoublePct(specs[50], counterOnly),",
+    "new": "doublePct: mixDoublePct(specs[50], false),",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-counter-frugal",
+    "file": "server-account/src/mixing.js",
+    "old": "keepPct: mixKeepPct(specs[100], counterOnly),",
+    "new": "keepPct: mixKeepPct(specs[100], false),",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-counter-worth",
+    "file": "server-account/src/mixing.js",
+    "old": "ingredientsWorth, counterOnly);",
+    "new": "ingredientsWorth, false);",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-xp-uncapped",
+    "file": "server-account/src/mixing.js",
+    "old": "MAX(0, MIN(?11 + f * ?12, ${cap} -",
+    "new": "MAX(0, MIN(?11 + f * ?12, 1e12 -",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-word-of-nothing",
+    "file": "server-account/src/madeWords.js",
+    "old": "if (w === 'mix') return r.made > 0 ? [mixGoodOf(r.record, r.made, r.worth)] : null;",
+    "new": "if (w === 'mix') return [mixGoodOf(r.record, r.made, r.worth)];",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-grant-refuses",
+    "file": "src/net/realm/madeGrant.js",
+    "old": "if (w === 'mix') return mixGoodOk(g);",
+    "new": "if (w === 'mix') return false;",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-grant-unlisted",
+    "file": "src/net/realm/madeGrant.js",
+    "old": "['brew', 'mix', 'stores',",
+    "new": "['brew', 'stores',",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-mint-one",
+    "file": "game-server/src/madeMints.js",
+    "old": "return it ? { it: { ...it, stackCount: g[3] } } : null;",
+    "new": "return it ? { it: { ...it, stackCount: 1 } } : null;",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-judge-record-unchecked",
+    "file": "game-server/src/seatMagic.js",
+    "old": "isPotion(it) && mixRecordOk(it.mix) && mixKeyOf",
+    "new": "isPotion(it) && it.mix && mixKeyOf",
+    "tests": [
+      "test/server/gameserver_mixdrink.test.js"
+    ]
+  },
+  {
+    "name": "MIX-judge-key-unchecked",
+    "file": "game-server/src/seatMagic.js",
+    "old": "&& mixKeyOf(it.mix) === it.potionRecipeKey)",
+    "new": ")",
+    "tests": [
+      "test/server/gameserver_mixdrink.test.js"
+    ]
+  },
+  {
+    "name": "MIX-judge-forgets",
+    "file": "game-server/src/seatMagic.js",
+    "old": "for (const [k, bundle] of mixedBundlesOf(sheet)) M.mixed.set(k, bundle);",
+    "new": "M.mixed = mixedBundlesOf(sheet);",
+    "tests": [
+      "test/server/gameserver_mixdrink.test.js"
+    ]
+  },
+  {
+    "name": "MIX-judge-unread",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const bundle = potionBundle(key) ?? M.mixed.get(key);",
+    "new": "const bundle = potionBundle(key);",
+    "tests": [
+      "test/server/gameserver_mixdrink.test.js"
+    ]
+  },
+  {
+    "name": "MIX-transfer-left",
+    "file": "server-account/src/staffCharacterTransfer.js",
+    "old": "  ['prof_mixes', 'player', 'char_id'],\n",
+    "new": "",
+    "tests": [
+      "test/server/staffcharactertransfer.test.js"
+    ]
+  },
+  {
+    "name": "MIX-page-record-unread",
+    "file": "src/systems/potions.js",
+    "old": "(mix ? mixBundle(mix) : potionBundle(recipeKey));",
+    "new": "potionBundle(recipeKey);",
+    "tests": [
+      "test/server/gameserver_mixdrink.test.js"
+    ]
+  },
+  {
+    "name": "MIX-page-item-unread",
+    "file": "src/systems/potions.js",
+    "old": "bottleBundle(item?.potionRecipeKey ?? 0, item?.mix ?? null);",
+    "new": "bottleBundle(item?.potionRecipeKey ?? 0, null);",
+    "tests": [
+      "test/server/gameserver_mixdrink.test.js"
+    ]
+  },
+  {
+    "name": "MIX-item-key",
+    "file": "src/systems/alchemyItems.js",
+    "old": "...createPotion(mixKeyOf(record)),",
+    "new": "...createPotion(0),",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-item-name",
+    "file": "src/systems/alchemyItems.js",
+    "old": "    name: mixNameOf(record),\n",
+    "new": "",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
+  },
+  {
+    "name": "MIX-item-worth",
+    "file": "src/systems/alchemyItems.js",
+    "old": "(good)[4]),",
+    "new": "(good)[3]),",
+    "tests": [
+      "test/net/mixstation.test.js",
+      "test/server/gameserver_mixdrink.test.js"
+    ]
+  },
+  {
+    "name": "MIX-item-picture",
+    "file": "src/systems/alchemyItems.js",
+    "old": "    worldTextureRecord: mixPictureOf(record),\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_mixdrink.test.js"
+    ]
+  },
+  {
+    "name": "MIX-item-field",
+    "file": "src/systems/item/itemFields.js",
+    "old": "  mix: rec(mixRecordOk),\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_mixdrink.test.js"
+    ]
+  }
+]

@@ -11,6 +11,7 @@ import { equipTableOf } from '../../src/systems/equip.js';
 import { allyCastSpell } from '../../src/systems/allyCast.js';
 import { isFeastRecord } from '../../src/systems/cookItems.js';
 import { potionBundle } from '../../src/systems/potions.js';
+import { mixBundle, mixKeyOf, mixRecordOk } from '../../src/net/mixLaw.js';
 import { signatureSelfWard } from '../../src/systems/arcanePowers.js';
 import { isPotion } from '../../src/systems/item/itemKinds.js';
 import { elementalShieldElement } from '../../src/systems/spell/potionEffects.js';
@@ -160,6 +161,19 @@ export function bottlesOf(sheet) {
 }
 
 /**
+ * The mixed potions a sheet carries, by key: each bottle's own record as a bundle (net/mixLaw.js). A record no mix
+ * could make, or one whose key is not its own, is no bottle. @param {any} sheet
+ * @returns {Map<number, any>}
+ */
+export function mixedBundlesOf(sheet) {
+  const out = new Map();
+  for (const it of sheet?.items ?? []) {
+    if (isPotion(it) && mixRecordOk(it.mix) && mixKeyOf(it.mix) === it.potionRecipeKey) out.set(it.potionRecipeKey, mixBundle(it.mix));
+  }
+  return out;
+}
+
+/**
  * What lingers on `entity` that a page is told of: `[code, rounds]`, the longest of each kind. A paralysis a ward
  * keeps off holds nothing, so it is not said until the ward ends.
  */
@@ -194,12 +208,14 @@ export class SeatMagic {
   of(seat, nowMs) {
     const key = keyOf(seat);
     let M = this.seats.get(key);
-    if (!M) this.seats.set(key, (M = { seat, sheet: undefined, target: null, said: '', bottles: new Map(), gone: new Map(), owed: new Map(), spare: 0, past: 0, heldAt: -Infinity }));
+    if (!M) this.seats.set(key, (M = { seat, sheet: undefined, target: null, said: '', bottles: new Map(), gone: new Map(), owed: new Map(), mixed: new Map(), spare: 0, past: 0, heldAt: -Infinity }));
     M.seat = seat;
     const sheet = seat.sheet ?? null;
     if (M.sheet !== sheet || !M.target) {
       const kept = (M.target?.activeEffects ?? []).filter((/** @type {any} */ a) => !a.saved);
       if (sheet) this._pack(M, bottlesOf(sheet));
+      // a mixed bottle drunk may be gone from the next sheet before the seat says so: its record is kept
+      for (const [k, bundle] of mixedBundlesOf(sheet)) M.mixed.set(k, bundle);
       M.sheet = sheet;
       M.target = Object.create(sheet ?? {});
       M.target.activeEffects = [...kept, ...(sheet ? savedWards(sheet, this.openedOf(sheet, nowMs), nowMs, this.std(), this.roundMs) : [])];
@@ -229,14 +245,15 @@ export class SeatMagic {
   }
 
   /**
-   * A bottle the seat says it drank, by its recipe. One that left its pack counts. So does one its pack still holds,
-   * on trust until a newer sheet shows it gone, and one the room granted. Its wards and its cure then land on the
-   * seat's target as its page lands a bottle: no save, no chance roll. Any other is refused, and logged once a seat.
+   * A bottle the seat says it drank, by its key: DFU's recipe's, or a mixed bottle a sheet of its showed. One that
+   * left its pack counts. So does one its pack still holds, on trust until a newer sheet shows it gone, and one the
+   * room granted. Its wards and its cure then land on the seat's target as its page lands a bottle: no save, no
+   * chance roll. Any other is refused, and logged once a seat.
    */
   drank(seat, key, nowMs) {
-    const bundle = potionBundle(key);
-    if (!bundle) return false;
     const M = this.of(seat, nowMs);
+    const bundle = potionBundle(key) ?? M.mixed.get(key);
+    if (!bundle) return false;
     const n = (/** @type {Map<number, number>} */ map) => map.get(key) ?? 0;
     if (n(M.gone) > 0) M.gone.set(key, n(M.gone) - 1);
     else if (n(M.owed) < n(M.bottles)) M.owed.set(key, n(M.owed) + 1);
