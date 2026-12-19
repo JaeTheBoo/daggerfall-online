@@ -10709,9 +10709,19 @@
   "tr": "26191e9b72d1",
   "by": "claude-in-session"
  },
+ "combat.dodge": {
+  "en": "5f1a7e1f69f3",
+  "tr": "e41ad523e56f",
+  "by": "claude-in-session"
+ },
  "combat.fistsForbidden": {
   "en": "5476baad6ecf",
   "tr": "b520a0c0138d",
+  "by": "claude-in-session"
+ },
+ "combat.graze": {
+  "en": "534bab088a4b",
+  "tr": "dcfdd0d679a2",
   "by": "claude-in-session"
  },
  "combat.leadLeftHand": {
@@ -46754,14 +46764,24 @@
   "tr": "9452e4ae6afb",
   "by": "claude-in-session"
  },
- "stats.defence.dodgeTip": {
-  "en": "57a42a78ed38",
-  "tr": "968701c0be87",
+ "stats.defence.dodge": {
+  "en": "5f1a7e1f69f3",
+  "tr": "77e9585431bf",
   "by": "claude-in-session"
  },
- "stats.defence.dodgeTipOverhaul": {
-  "en": "b0ab3ea49ab4",
-  "tr": "4d210136a19b",
+ "stats.defence.dodgeChanceTip": {
+  "en": "0f3e4d578c76",
+  "tr": "0fd40329dd75",
+  "by": "claude-in-session"
+ },
+ "stats.defence.graze": {
+  "en": "534bab088a4b",
+  "tr": "dcfdd0d679a2",
+  "by": "claude-in-session"
+ },
+ "stats.defence.grazeTip": {
+  "en": "12bf613ba26f",
+  "tr": "6153c19e7a9b",
   "by": "claude-in-session"
  },
  "stats.defence.partTip": {

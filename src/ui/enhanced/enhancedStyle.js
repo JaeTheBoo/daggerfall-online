@@ -5015,6 +5015,11 @@ ${paceControlsCss('tview')}
 .hitnum-word { font-size: calc(16px * var(--hud-scale, 1)); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #f1c04f; }
 .hitnum-perfect { top: 50%; font-size: calc(24px * var(--hud-scale, 1)); font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase;
   color: #fff6d8; text-shadow: 2px 2px 0 rgba(60,40,0,0.95), 0 0 12px rgba(255,236,170,0.6); }
+/* a foe's blow my Dodging turned aside ("Dodge") or let only graze me ("Graze"), where no blow of mine rises */
+.hitnum-dodge, .hitnum-graze { top: 50%; font-size: calc(18px * var(--hud-scale, 1)); font-weight: 700; letter-spacing: 0.2em;
+  text-transform: uppercase; }
+.hitnum-dodge { color: #cfe8ff; text-shadow: 2px 2px 0 rgba(0,20,40,0.95), 0 0 10px rgba(170,215,255,0.5); }
+.hitnum-graze { color: #d8ccaa; text-shadow: 2px 2px 0 rgba(40,30,0,0.9); }
 @keyframes hitnum-rise {
   0%   { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), 10px) scale(0.9); }
   12%  { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), 0) scale(1); }

@@ -151,6 +151,33 @@ test('balance log: a foe\'s blow at a seat, the guards allowed after it, the dea
   assert.deepEqual([taken.foe, taken.blows, taken.landed, taken.steps.lootPowers], ['Orc', 1, 7.25, -4]);
 });
 
+test('balance log: a seat\'s Dodging is counted on the blows it turned, a dodge and a graze, and the graze is a step', (t) => {
+  const { room, balance } = standInRoom();
+  const foe = standInFoe();
+  const seat = standInSeat();
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  /** A foe's blow at the seat whose roll of `rolled` the seat's Dodging turned (`dodged` or `grazed`), as noted. */
+  const turnedBlow = (/** @type {string} */ outcome, /** @type {number} */ rolled, /** @type {number} */ nowMs) => {
+    registerFormulaOverride('calculateAttackDamage', (_attacker, _target, opts) => {
+      opts.notes.rolled = rolled;
+      opts.notes.hit = rolled > 0;
+      opts.notes[outcome] = true;
+      return rolled;
+    });
+    const dmg = rollAtSeat(foe.entity, seat, () => calculateAttackDamage(foe.entity, seat.sheet, {}));
+    noteSeatStruck(room, seat, foe, { dmg, raw: dmg, counted: dmg, attack: 'melee', spell: false, countedBlow: null }, nowMs);
+    return dmg;
+  };
+  assert.equal(turnedBlow('dodged', 0, 1000), 0);
+  assert.equal(turnedBlow('grazed', 10, 1100), 5, 'the formula\'s tail grazes the core\'s roll');
+  noteVisitEnded(room, seat, 5000);
+  const [visit] = balance();
+  const taken = visit.taken.find((/** @type {any} */ tally) => tally.how === 'melee');
+  assert.deepEqual([taken.blows, taken.hits, taken.misses, taken.landed], [2, 1, 1, 5]);
+  assert.deepEqual(taken.outcomes, { dodged: 1, grazed: 1 });
+  assert.equal(taken.steps.graze, -5);
+});
+
 test('balance log: a spell landing is one blow, its roll the magnitudes before the target\'s save', () => {
   const { room, balance } = standInRoom();
   const foe = standInFoe();

@@ -66,6 +66,7 @@ import { getItemHands, ITEM_HANDS } from '../characters/equipTable.js';
 import { clawMetalDamage } from './clawMetal.js'; // BAL6-GAUNTLETS: the beast's claws take its gauntlets' metal
 import { backstabBonus } from './backstabLaw.js';
 import { weaponGearRoll } from '../systems/weaponMastery.js';
+import { dodgeChance, grazeChance } from './dodgeRoll.js';
 
 const int = Math.trunc;
 const clamp = (x) => Math.max(3, Math.min(97, x)); // CalculateSuccessfulHit / pcaaoSuccessfulHit: 3..97
@@ -399,6 +400,9 @@ export function computeCombatStats(entity, opts = {}) {
     // what every blow at a foe's back adds to its roll, before a critical strike multiplies it
     backstab: { skill: backstabSkill, bonus: backstabBonus(backstabSkill) },
     dodging: skillValue(entity, SKILLS.Dodging),
+    // what that Dodging gives against a foe's blow, in percent: the chance to dodge a hit, and to graze one that lands
+    dodge: dodgeChance(skillValue(entity, SKILLS.Dodging)),
+    graze: grazeChance(skillValue(entity, SKILLS.Dodging)),
     avoidHit: entity.biographyAvoidHitMod ?? 0,
     attributes,
     derived: {
