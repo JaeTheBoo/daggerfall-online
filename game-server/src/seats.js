@@ -169,8 +169,11 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     const vt = served && hello.vt === 1 ? { vt: 1 } : {};
     seat.send({ t: 'welcome', room: roomKey, id: seat.rid ?? null, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, rt: 1, ...(level?.field ? { led: 1 } : {}), ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
     if (served) room.foes.loot?.welcome(seat);
+    // the seat's record read again: when a set it wears names a piece its copy lacks (seatWear.js), and a moment after a
+    // take refused for its weight (lootCarry.js)
+    seat.rereadRecord = seatOf ? () => rereadSeat(seat, seat.nonce, { seatOf, clock }) : null;
     // what the seat wears is the server's from here: its page tells each set, the room is told what it wears (seatWear.js)
-    wearWelcomed(seat, { clock, reread: seatOf ? () => rereadSeat(seat, seat.nonce, { seatOf, clock }) : null, room });
+    wearWelcomed(seat, { clock, reread: seat.rereadRecord, room });
     // the wards the server judged in the room the character left stand in this one (seatMagic.js)
     if (served) room.foes.spells?.magic?.arrive(seat, room.foes.wallMs(), clock());
     if (served) room.foes.spells?.magic?.welcomed(seat);

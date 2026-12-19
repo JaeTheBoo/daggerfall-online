@@ -1541,6 +1541,15 @@ the two stands on every line. A random pile stands on the floor under its marker
 (`_pileFeet`), and a fixed pile at its marker. Reach and sight are measured to there, never to the marker. A
 held foe's body is measured to where its page laid the corpse (A held foe's body).
 
+**The carry limit.** A seat on its record's sheet takes only what its character can carry
+(`src/systems/loot/lootCarry.js` `carryRoom`). The server weighs the sheet's pack and purse, plus what the room
+granted the seat since the sheet was read (`game-server/src/lootCarry.js` `LootCarry`). The limit is the
+strength's (`entityMaxEncumbrance`) plus the wagon's free room, since a claim does not say which of the two a piece
+went to. A stack is cut to what fits, and a piece that weighs nothing always fits. A claim that fits none is
+refused `heavy`. Its page says so and saves at once (`gsLootSaves`), and the server reads the record again
+`LOOT_CARRY_REREAD_MS` later, so a pack lightened since the last save is weighed as it is. A seat on the stock
+sheet is not weighed.
+
 **A refusal says why.** The server tells the seat why it refused each claim: the `n` of a `loot` frame,
 `[claim, why]`, sent ahead of the verdict or with it. The page says the reason where it is about where the
 player stands (`GS_REFUSED_TEXT`: `far`, `wall`, `placed`, `dead`), and the room's own refusal for any other.
