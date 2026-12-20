@@ -394,6 +394,11 @@
   "tr": "c24b0cfaa01c",
   "by": "claude-in-session"
  },
+ "account.flow.scrollBought": {
+  "en": "2bc0ba5de3d5",
+  "tr": "8b8b278ff477",
+  "by": "claude-in-session"
+ },
  "account.flow.signedOut": {
   "en": "05d2a79ce815",
   "tr": "5f37519255ec",
@@ -2597,6 +2602,31 @@
  "account.refusal.profRid": {
   "en": "b82fdc5da102",
   "tr": "4bcb8120fe92",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profScrollBusy": {
+  "en": "abbe6bcee704",
+  "tr": "eea751995334",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profScrollCraft": {
+  "en": "9a639a8eba8d",
+  "tr": "230729038aa1",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profScrollRank": {
+  "en": "fcac8d3b9530",
+  "tr": "a7bb07f21097",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profScrollUsed": {
+  "en": "0e5ac7379fd2",
+  "tr": "0cccfa159c04",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profScrollVoucher": {
+  "en": "35a21166d56e",
+  "tr": "648548ab0e6d",
   "by": "claude-in-session"
  },
  "account.refusal.profSculptor": {
@@ -15244,6 +15274,201 @@
   "tr": "6de44f623f5a",
   "by": "claude-in-session"
  },
+ "scrolls.card.mastery.then": {
+  "en": "de18ba04842a",
+  "tr": "6c32d1f8fc62",
+  "by": "claude-in-session"
+ },
+ "scrolls.card.mastery.what": {
+  "en": "bc20955578cc",
+  "tr": "45910dafcd42",
+  "by": "claude-in-session"
+ },
+ "scrolls.card.profession.then": {
+  "en": "28a2619683ec",
+  "tr": "b8cea068c416",
+  "by": "claude-in-session"
+ },
+ "scrolls.card.profession.what": {
+  "en": "499ffb115583",
+  "tr": "43b8eb44c538",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.ask": {
+  "en": "277e64d29c4b",
+  "tr": "855f7bab4778",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.askFinal": {
+  "en": "ad25261d32e5",
+  "tr": "0eb2f45b8080",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.choose": {
+  "en": "729dd46bb0ae",
+  "tr": "a437cf848501",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.chosen": {
+  "en": "f0361300defc",
+  "tr": "969dfbfe70ac",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.done": {
+  "en": "572cbdcd9f43",
+  "tr": "4e79060a622d",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.doneLevel": {
+  "en": "bbabf3ccf3df",
+  "tr": "aa658106643e",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.donePath": {
+  "en": "4b7b616093e3",
+  "tr": "3eaa6aa2bc2c",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.floor": {
+  "en": "1f1c9afc5ad1",
+  "tr": "90c2de56f45d",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.keepLevel": {
+  "en": "52b7896cd2c5",
+  "tr": "062125adcb5a",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.less": {
+  "en": "4685057bd80f",
+  "tr": "30b82d4cb30c",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.loseLevels": {
+  "en": "2893ae5c2dd6",
+  "tr": "be08586c5034",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.more": {
+  "en": "0b2a6d7dbee1",
+  "tr": "7cfae503c9a4",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.moved": {
+  "en": "2444391bc107",
+  "tr": "f7a09dfb1b57",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.none": {
+  "en": "07ab8f9fcdd7",
+  "tr": "67b50ffe8899",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.notMastered": {
+  "en": "828b4b9c16ee",
+  "tr": "7c4f37643f85",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.path": {
+  "en": "99af58aad50a",
+  "tr": "af7f32a6d2d2",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.points": {
+  "en": "afce8c48f777",
+  "tr": "f73978b63d88",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.press": {
+  "en": "dcf6ca61571d",
+  "tr": "640d6a9c6a92",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.read": {
+  "en": "65be6c4c1c47",
+  "tr": "fd6004ba4884",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.title": {
+  "en": "6d8b2e5b3d65",
+  "tr": "4e5cbec2a0f0",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.what": {
+  "en": "29776d375886",
+  "tr": "87b2b0432aae",
+  "by": "claude-in-session"
+ },
+ "scrolls.press.armed": {
+  "en": "386c2700d75a",
+  "tr": "373789d7df4f",
+  "by": "claude-in-session"
+ },
+ "scrolls.press.finish": {
+  "en": "0d558e2d3dcc",
+  "tr": "93b9ed70e4ba",
+  "by": "claude-in-session"
+ },
+ "scrolls.press.firmament": {
+  "en": "00d5cf6e62df",
+  "tr": "41131271ff21",
+  "by": "claude-in-session"
+ },
+ "scrolls.press.note": {
+  "en": "f511a7c6c3fc",
+  "tr": "242222b5575c",
+  "by": "claude-in-session"
+ },
+ "scrolls.press.read": {
+  "en": "07c4dc11ec00",
+  "tr": "82836d903664",
+  "by": "claude-in-session"
+ },
+ "scrolls.press.reading": {
+  "en": "5a080c063eea",
+  "tr": "06268782b9de",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.back": {
+  "en": "a048a79b4754",
+  "tr": "cf0cd2866632",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.backKept": {
+  "en": "0d86af15381c",
+  "tr": "a16a3235252b",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.done": {
+  "en": "81d217c55fbb",
+  "tr": "6fd4cd5859a1",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.firmament": {
+  "en": "04ea9f64c7f6",
+  "tr": "410c0e2ad70a",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.kept": {
+  "en": "96841b20928d",
+  "tr": "7610e73d855f",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.none": {
+  "en": "b064ad0851f2",
+  "tr": "e9895109d7b2",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.unconfirmed": {
+  "en": "d56fb8b6fc8a",
+  "tr": "752667723776",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.unserved": {
+  "en": "c08ebb69a51e",
+  "tr": "ae3731fb07e6",
+  "by": "claude-in-session"
+ },
  "sd.copy.party": {
   "en": "2222e5dd4375",
   "tr": "bcd7e60f4c01",
@@ -15492,6 +15717,46 @@
  "settings.pack.replace": {
   "en": "64ca199c859e",
   "tr": "0d6285575c5a",
+  "by": "claude-in-session"
+ },
+ "shop.cat.scrolls": {
+  "en": "c79dc6889c1f",
+  "tr": "b656845559d7",
+  "by": "claude-in-session"
+ },
+ "shop.kind.scroll": {
+  "en": "090a3c807816",
+  "tr": "7a350f873a50",
+  "by": "claude-in-session"
+ },
+ "shop.look.mastery": {
+  "en": "7174188b3ac3",
+  "tr": "78d3bda9b258",
+  "by": "claude-in-session"
+ },
+ "shop.look.profession": {
+  "en": "c3344171989f",
+  "tr": "7c5bd65ffa96",
+  "by": "claude-in-session"
+ },
+ "shop.name.masteryScroll": {
+  "en": "736f195c57e4",
+  "tr": "2a2ce13cbfa5",
+  "by": "claude-in-session"
+ },
+ "shop.name.professionScroll": {
+  "en": "6efe30f682ee",
+  "tr": "a75fd94653e5",
+  "by": "claude-in-session"
+ },
+ "shop.note": {
+  "en": "c9f7fd3449c0",
+  "tr": "7ca9a91c2940",
+  "by": "claude-in-session"
+ },
+ "shop.tag.mailbox": {
+  "en": "5d9834a1c18c",
+  "tr": "c5f9538c5628",
   "by": "claude-in-session"
  },
  "spellbook.effect.chance": {

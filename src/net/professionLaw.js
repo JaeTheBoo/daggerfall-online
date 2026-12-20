@@ -1661,7 +1661,7 @@ export function craftXpCap(profession, ranks) {
  *  gathering track is never held (3.2: "Gathering is unlimited" - no decision of the service caps one).
  *  AUDIT FB1018f L5-2: and `rank` THE RANK IT IS HELD AT - the cap's (Journeyman's 50 under the limit, Master's where none
  *  holds it), or the track's own where it stands past its cap: a third craft that crossed with another before AUDIT
- *  FB1018f L5-1 made the limit one decision (nothing lowers a track) is held at its 60, never "at rank 50". */
+ *  FB1018f L5-1 made the limit one decision (only a Profession Scroll lowers a track) is held at its 60, never "at rank 50". */
 export function craftLimit(profession, ranks, xp) {
   const own = trackOf(profession),
     cap = BY_ID.get(own)?.kind === 'crafting' ? craftXpCap(profession, ranks) : PROF_XP_MAX;

@@ -8,9 +8,9 @@
 //
 // THE SWAP. One class skill the character has NOT mastered leaves its group, and one miscellaneous skill takes its place
 // in that same group - primary for primary, major for major, minor for minor - so the 3/2/1 masteries (masterSkills.js)
-// and every slot already spent stand as they were. A mastered skill is never given up (a mastery is permanent, and a
-// held path is two of them). The skills' values do not move. The career is the character's own copy from here (the save
-// keeps the career whole - save.js), its name and every other term unchanged.
+// and every slot already spent stand as they were. A mastered skill is never given up (only a Mastery Scroll undoes
+// a mastery, and a held path is two of them). The skills' values do not move. The career is the character's own copy
+// from here (the save keeps the career whole - save.js), its name and every other term unchanged.
 //
 // THE LEVEL DOES NOT MOVE, AND A SKILL'S TRAINING LEAVES WITH IT (SWAP-CYCLE, 2026-10-20). The level is the classic
 // sum's (advancement.js calculatePlayerLevel over the stored starting and current sums, skills.js levelUpSkillSum - the

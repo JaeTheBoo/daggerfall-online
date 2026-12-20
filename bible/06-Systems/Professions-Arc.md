@@ -11,7 +11,8 @@ Marks, the server's own currency (shown to the player as silver). Offline play h
 Expert 75, Master 100). Seven material tiers open at ranks 0, 10, 25, 40, 55, 70 and 90. A harvest gives 15 XP a tier,
 half again for a clean act, a quarter for a node more than two tiers below the rank's top. Most crafts give 20 XP a tier
 on the same quarter rule; the first make of each pattern at each tier pays the track's own first-make share
-(`FIRST_MAKE_SHARE`). A character may take at most two crafts above Journeyman. There is no daily cap on gathering;
+(`FIRST_MAKE_SHARE`). A character may take at most two crafts above Journeyman. A Profession Scroll takes one back to
+rank 50 (`Respec-Scrolls.md`). There is no daily cap on gathering;
 each node is worked once a character a UTC day.
 
 **Disciplines.** The five crafts hold eight disciplines: Smithing (smithing, jewelcrafting), Building (carpentry,

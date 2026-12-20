@@ -110,15 +110,15 @@ export function texelGrain(seed, x, y) {
 export const lookSeed = (archive, record) => (Math.imul(archive | 0, 1000003) + (record | 0)) | 0;
 
 /**
- * THE DAGGERFALL LOOK: a painted picture grained and snapped to the palette - a new picture of the same shape (`data`, a
- * picture's RGBA, or `colors`, the port rows' - world/portArt.js), its alpha untouched; a clear texel (alpha 0) is left
- * as it is. With no palette set, the picture itself, unchanged.
+ * THE DAGGERFALL LOOK: a painted picture grained and snapped to the palette - a new picture of the same shape (`data`
+ * RGBA, or `colors`, world/portArt.js's rows), its alpha untouched and a clear texel left as it is; with no palette, `pic`.
  * @template P - a picture's shape, as its host holds it (the art lists' pairs are untyped: their caller's own type)
  * @param {P} pic
  * @param {number} seed - lookSeed(archive, record)
+ * @param {{ grain?: number }} [options] - grain: each texel's jitter, 0 for a picture with grain of its own
  * @returns {P}
  */
-export function dfLook(pic, seed) {
+export function dfLook(pic, seed, { grain = DF_GRAIN } = {}) {
   /** @type {{ width: number, height: number, data?: Uint8Array, colors?: Uint8Array }} */
   const p = /** @type {any} */ (pic);
   if (!_rgb || !_lut || !_lab || !p) return pic;
@@ -139,7 +139,7 @@ export function dfLook(pic, seed) {
     }
     const x = t % w,
       y = (t / w) | 0;
-    const j = DF_GRAIN * 0.5 * (texelGrain(seed, x, y) + texelGrain(~seed, x >> 1, y >> 1));
+    const j = grain * 0.5 * (texelGrain(seed, x, y) + texelGrain(~seed, x >> 1, y >> 1));
     const r = Math.max(0, Math.min(255, src[i] + j)),
       g = Math.max(0, Math.min(255, src[i + 1] + j)),
       b = Math.max(0, Math.min(255, src[i + 2] + j));

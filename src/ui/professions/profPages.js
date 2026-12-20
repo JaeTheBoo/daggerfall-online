@@ -89,7 +89,8 @@ import {
 } from './craftHall.js';   // CRAFT-HALL
 import { temperableRecipe, temperCost, temperXp, REFORGE_RANK, REFORGE_ESSENCE, reforgeEssence } from '../../net/temperLaw.js';   // CRAFT4: the temper and the Reforge with Essence
 import { reforgeCount } from '../../systems/loot/lootRarity.js';   // REFORGE-REPLACE: the reforges a piece has taken - its next price
-import { drawMasterBox, resetMasterBoxes } from './masterBox.js';   // MASTER-ART: a Master's work, in the craft box at Master
+import { drawMasterBox, resetMasterBoxes } from './masterBox.js';
+import { drawScrollPress } from './profScrollPress.js';   // MASTER-ART: a Master's work, in the craft box at Master
 import { createStitchAct } from '../../systems/stitchAct.js';
 import { createChiselAct } from '../../systems/chiselAct.js';   // PROF11
 import { createPanAct } from '../../systems/panAct.js';   // PROF9
@@ -113,7 +114,7 @@ import { t, localizedText, formatMessage, formatNumber, intlLocale } from '../..
 import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pad's synthetic pointer is refused a capture, never thrown
 
 /**
- * @typedef {object} ProfPagesProvider
+ * @typedef {object} ProfPagesBase
  * @property {any} book                                   net/profBook.js - the character's professions
  * @property {(key: string) => string} name               a material's name (systems/professions/profItems.js materialLabel)
  * @property {(key: string, wake: () => void) => ({ src: string, w: number, h: number }|null)} [picture]   MENU-ORDER: a material's picture (ui/menu/menuPicture.js), null while made
@@ -182,6 +183,7 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  *   as the pack carries - anywhere, on either skin
  */
 let _provider = /** @type {ProfPagesProvider|null} */ (null);
+/** @typedef {ProfPagesBase & import('./profScrollPress.js').ScrollPresses} ProfPagesProvider */
 /** BAG-CRAFT (FIELD BUGS 2026-10-09d, Mac: "I just want players to also be able to craft from their inventory, not just
  *  the store"): WHAT A STATION MAY WORK OF A MATERIAL - every station's read, one home: the book's `workable` (the Stores,
  *  and the bag, the pack and the wagon counted or not - net/profBook.js); a book that has none answers its `held`. */
@@ -919,6 +921,7 @@ export function drawProfessionsPage(detail, rerender, kit) {
   // CRAFT-LIMIT-SAID (FIELD BUGS 2026-10-18f): what the count does - which two, that the others stop at 50, and for good; the
   // count's own line, never a pane's how-to note (FB1018D CRAFT-HOWTO reads those)
   pane.append(el('p', 'prof-limit prof-rule', limitRuleLine(craftsPastJourneyman(book.state.tracks))));
+  drawScrollPress(pane, el, _sel, tr, rerender, p);   // a Profession Scroll frees a place under the limit
   // GENTLE ACTS (PROF0 5.1): the accessibility choice, beside the acts it changes
   const gentle = el('label', 'prof-gentle');
   const box = el('input');

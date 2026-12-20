@@ -250,6 +250,6 @@ test('MASTER-DOOR: the stats page keeps the off-rail Master Skills page instead 
   assert.ok(body.indexOf('const offRail') < body.indexOf("b.onclick = () => { statsSec = 'master'"), 'the guard runs on the render the button asks for');
   // the page is still the one the door opens, and the rail still never lists it
   assert.match(body, /master: statsMaster/);
-  assert.match(body, /b\.onclick = \(\) => \{ statsSec = 'master'; _masterNote = null; render\(\); \};/);
+  assert.match(body, /b\.onclick = \(\) => \{ statsSec = 'master'; _masterNote = null; resetMasteryScroll\(\); render\(\); \};/);
   assert.doesNotMatch(menu.slice(menu.indexOf('const STATS_SECTIONS'), menu.indexOf(']);', menu.indexOf('const STATS_SECTIONS'))), /'master'/);
 });

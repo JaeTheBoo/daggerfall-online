@@ -90,6 +90,7 @@ export const TRANSFER_MOVES = Object.freeze(
     ['prof_disenchants', 'player', 'char_id'],
     ['prof_masters', 'player', 'char_id'],
     ['prof_reforges', 'player', 'char_id'],
+    ['prof_scroll_reads', 'player', 'char_id'],
     ['prof_silver_cloth', 'player', 'char_id'],
     ['prof_smelts', 'player', 'char_id'],
     ['prof_stock', 'player', 'char_id'],

@@ -58,6 +58,7 @@ import { setFeastShare, shareFeastWith } from '../systems/cookItems.js';
 import { showHaul } from '../ui/pickupFeed.js';
 import { skyMinutes } from '../systems/worldTick.js';
 import { createStationFees, stationRoomOf, workRefusalText } from './stationFeeHost.js';
+import { createProfScrolls } from './profScrollHost.js';
 import { treeKind } from './treeHost.js';
 import { madeTempered, madeReforged, madeGiven } from '../systems/madeWords.js';
 import { trophyDoor } from '../systems/hunt/trophies.js';
@@ -169,6 +170,7 @@ export function createProfessionsHost(host) {
       setProfessionsPages({
         book: profBook, name: (k) => materialLabel(k), withdraw: (k, n) => profBook.withdraw(k, n, profMint),
         picture: (k, wake) => materialPicture(k, { onReady: wake }),   // MENU-ORDER: a material card's picture
+        ...createProfScrolls({ book: profBook, say: (text) => townTalk.say(text) }),   // a Profession Scroll's read (scenes/profScrollHost.js)
         settle: () => profBook.settle(profMint, profMintCraft),   // AUDIT 29 C4: a kept withdrawal asked again when the Stores page opens; PROF3: and a kept craft
         // BAG1 (bible/06-Systems/Materials-Bag.md): THE STORES PAGE'S OTHER HALF - what is carried put in (the bag's first,
         // then the pack's), in a town; the bag's load, and the room the bag and the pack have left

@@ -30,7 +30,7 @@
   {
     "name": "ADMIN-SF-a-pack-held",
     "file": "server-account/src/shop.js",
-    "old": "  shopOwns(player, w.id) || (!shopRepeatable(w) && holdsAll(player, env));",
+    "old": "  shopOwns(player, w.id) || (!shopRepeatable(w) && !shopConsumable(w) && holdsAll(player, env));",
     "new": "  shopOwns(player, w.id) || holdsAll(player, env);",
     "tests": [
       "test/server/admin_all_storefront.test.js"
@@ -39,7 +39,7 @@
   {
     "name": "ADMIN-SF-a-ware-sold-to-an-admin",
     "file": "server-account/src/shop.js",
-    "old": "  shopOwns(player, w.id) || (!shopRepeatable(w) && holdsAll(player, env));",
+    "old": "  shopOwns(player, w.id) || (!shopRepeatable(w) && !shopConsumable(w) && holdsAll(player, env));",
     "new": "  shopOwns(player, w.id);",
     "tests": [
       "test/server/admin_all_storefront.test.js"

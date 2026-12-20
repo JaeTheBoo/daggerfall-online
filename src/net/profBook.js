@@ -194,6 +194,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
     closed: new Map(),
     /** Whether the service checks a station's voucher (net/stationLaw.js); an older one does not, and the page pays */
     stations: false,
+    /** Whether the service reads a Profession Scroll's voucher (net/scrollVoucher.js); an older one does not */
+    scrolls: false,
   };
   /** @type {((v: string, rs: string) => void) | null} who asks a fee back on the service's signed refusal of its work */
   let stationRefund = null;
@@ -329,6 +331,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
     applyHauls(data?.hauls);
     state.made = madeOf(data?.made);   // CRAFT-HALL
     state.stations = data?.stations === 1;
+    state.scrolls = data?.scrolls === 1;
     // MASTER-ART: the day's work as the service says it; the last one's card kept for its own character alone
     state.master = { made: typeof data?.master?.made === 'boolean' ? data.master.made : null, last: was === state.character ? state.master.last : null };
   }
@@ -1235,6 +1238,20 @@ export function createProfBook({ door, storage = null, character = () => null, n
         return r;
       })();
       return m.promise;
+    },
+
+    /**
+     * A Profession Scroll read: craft `profession` taken back to rank 50 on the home's voucher `v`
+     * (server-account/src/profScroll.js). The answer's track is laid on the state; a refusal carries `rs`, the signed
+     * word the home gives the scroll back on. @param {string} profession @param {string} v
+     */
+    async readScroll(profession, v) {
+      const c = character();
+      if (!c) return { ok: false, error: 'prof-character' };
+      const r = await ask(() => door.scroll(c, trackOf(profession), v));
+      if (r?.ok) applyTrack(r.data?.track);
+      else shutBy(r);
+      return r;
     },
   };
 

@@ -579,6 +579,11 @@ const REFUSAL_WORDS = {
   'prof-late': () => t('account.refusal.profLate', 'That gathering arrived too late to count.'),
   'prof-night': () => t('account.refusal.profNight', 'You need daylight to gather.'),   // ANY-HOUR: the service says it no more - kept for one not yet redeployed
   'prof-rank': () => t('account.refusal.profRank', 'Your craft is not yet skilled enough for that.'),
+  'prof-scroll-voucher': () => t('account.refusal.profScrollVoucher', 'The realm could not confirm your Profession Scroll. Try again.'),
+  'prof-scroll-used': () => t('account.refusal.profScrollUsed', 'That Profession Scroll was already read.'),
+  'prof-scroll-rank': () => t('account.refusal.profScrollRank', 'A Profession Scroll takes back only a craft above rank 50.'),
+  'prof-scroll-craft': () => t('account.refusal.profScrollCraft', 'A Profession Scroll takes back a craft, not a gathering skill.'),
+  'prof-scroll-busy': () => t('account.refusal.profScrollBusy', 'Your professions changed while the scroll was read. Try again in a moment.'),
   // CAP-OFF (2026-10-07): the day's cap's four - this one, `prof-account-cap`, `prof-hunt-cap` and `prof-fish-cap` - the
   // service says no more; kept, without the numbers it no longer holds, for one not yet redeployed
   'prof-cap': () => t('account.refusal.profCap', 'You have gathered all a day allows.'),
@@ -1463,8 +1468,10 @@ export const equipEffect = (io, slot, key) => call(io, '/v1/account/effect', { s
 export const equipIcon = (io, icon) => call(io, '/v1/account/icon', { icon: icon ?? null });
 /** AURUM (bible/06-Systems/Aurum.md): a ware bought for Aurum (AURUM-ONLY: any but a pack) at the `price` the window
  *  showed - the wardrobe after it and the Aurum's card. The service refuses `aurum-short`, `aurum-sale` (not sold now),
- *  `aurum-price` (its price moved: a deal turned, a giver's share), `aurum-held` and `aurum-closed`. */
-export const buyAurumWare = (io, ware, price) => call(io, '/v1/aurum/buy', { ware, ...(Number.isSafeInteger(price) ? { price } : {}) });
+ *  `aurum-price` (its price moved: a deal turned, a giver's share), `aurum-held` and `aurum-closed`. A scroll's buy
+ *  carries `buy`, the page's id for it, so the same buy asked again is never charged twice (net/scrollLaw.js). */
+export const buyAurumWare = (io, ware, price, buy) =>
+  call(io, '/v1/aurum/buy', { ware, ...(Number.isSafeInteger(price) ? { price } : {}), ...(typeof buy === 'string' ? { buy } : {}) });
 /** PASS-PANELS (bible/06-Systems/Battle-Pass.md): a season's premium track (the Gilded Folio) opened for Aurum, and an
  *  item on its tracks bought for Aurum - each the wardrobe after it, the Aurum's card and the pass's. The service refuses
  *  `pass-short`, `pass-held`, `pass-track` (the premium track shut), `pass-panel` (a panel not yet open), `pass-closed`. */
@@ -2656,6 +2663,8 @@ export function accountProf({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
     tables: (character) => post('/v1/prof/tables', { character }),   // the regional tables' versions (net/regionalBook.js)
     harvest: (req) => post('/v1/prof/harvest', req),
     spec: (character, profession, rank, spec, from, rid, trial = false) => post('/v1/prof/spec', { character, profession, rank, spec, from, rid, ...(trial ? { trial: true } : {}) }),   // AUDIT 29 A15: `from`, the choice the client saw standing; PERK-TRIAL: `trial`, asked as the choice's free day
+    // a Profession Scroll's read: the craft back to rank 50 on its home's voucher `v` (server-account/src/profScroll.js)
+    scroll: (character, profession, v) => post('/v1/prof/scroll', { character, profession, v }),
     // BAG1: `carry` - the units counted as carried, into the bag or the pack - with what the client holds of it (`held`)
     // AUDIT BAG1 B2: and `seen`, the count as the client last heard it - the service cuts to `held` only against its own
     withdraw: (character, material, qty, rid, carry = null) => post('/v1/stores/withdraw', { character, material, qty, rid, ...(carry ? { carry: true, held: carry.held, ...(carry.seen == null ? {} : { seen: carry.seen }) } : {}) }),

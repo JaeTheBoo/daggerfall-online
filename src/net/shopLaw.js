@@ -8,6 +8,7 @@
 import { TITLES, AURAS, GLYPHS, ICONS } from './identityToken.js';
 import { ARMORY_PIECES, ARMORY_NAME, ARMORY_SETS, armoryLinePieces } from './armoryLaw.js'; // ARMORY: the Aura Armory's shop pieces and its set - armoryLaw.js imports nothing
 import { EFFECTS, effectOf } from './effectLaw.js'; // STOREFRONT: the kill effects, portal skins and mount looks - a leaf
+import { SCROLLS, scrollOfWare } from './scrollLaw.js';
 
 /** The currency a pack is charged in, as Stripe spells it. */
 export const SHOP_CURRENCY = 'usd';
@@ -16,7 +17,8 @@ export const SHOP_MIN_CENTS = 50;
 /** How long Stripe's page stays up (ms): its own floor is thirty minutes, and a minute more covers the clocks' skew. */
 export const SHOP_CHECKOUT_MS = 31 * 60_000;
 /** The shop's sections, in the window's order: the titles and glyphs one section, the name visuals; the profile
- *  icons; the Battle Pass a section of its own tracks, bought with Aurum. The Aurum packs have none: they are not sold. */
+ *  icons; the Battle Pass a section of its own tracks, bought with Aurum; the scrolls, bought again and again. The Aurum
+ *  packs have none: they are not sold. */
 export const SHOP_CATEGORIES = Object.freeze([
   'pass',
   'kills',
@@ -27,6 +29,7 @@ export const SHOP_CATEGORIES = Object.freeze([
   'auras',
   'armory',
   'bundles',
+  'scrolls',
 ]);
 /** The section each kind of ware is sold in. */
 export const SHOP_KIND_CATEGORY = Object.freeze({
@@ -40,6 +43,7 @@ export const SHOP_KIND_CATEGORY = Object.freeze({
   mount: 'mounts',
   bundle: 'bundles',
   aurum: 'aurum',
+  scroll: 'scrolls',
 });
 /** STOREFRONT: a ware's tier - the sheet's three columns. The pre-alpha wares have none (they carry their Pre-alpha mark). */
 export const SHOP_TIERS = Object.freeze(['standard', 'premium', 'exclusive']);
@@ -140,6 +144,9 @@ export const SHOP_WARES = Object.freeze([
   ware('aurum', '1100', 999, { tier: 'standard', aurum: 1100 }),
   ware('aurum', '2400', 1999, { tier: 'premium', aurum: 2400 }),
   ware('aurum', '3900', 2999, { tier: 'exclusive', aurum: 3900 }),
+  // The scrolls (net/scrollLaw.js): each buy posts one scroll to the buyer's mailbox, so a ware is never held
+  ware('scroll', 'profession', 1000),
+  ware('scroll', 'mastery', 1500),
 ]);
 /** STOREFRONT: the English names of the wares no other table names - the titles', glyphs' and aura's are the client's
  *  own (playerBadge.js TITLE_TEXT, AURA_TEXT, enhancedAccount.js GLYPH_LABEL - a pin holds them equal). */
@@ -157,6 +164,8 @@ const OWN_NAME = Object.freeze({
   'aurum:1100': '1,100 Aurum',
   'aurum:2400': '2,400 Aurum',
   'aurum:3900': '3,900 Aurum', // AURUM: Stripe's line and the receipt
+  [SCROLLS.profession.ware]: SCROLLS.profession.name,
+  [SCROLLS.mastery.ware]: SCROLLS.mastery.name,
 });
 /** A ware's name and kind in English, for the service's pages, Stripe's line and the receipt (a money order's, older
  *  than AURUM-ONLY, names its ware still). */
@@ -184,6 +193,7 @@ export const SHOP_KIND_NAME = Object.freeze({
   mount: 'mount look',
   bundle: 'bundle',
   aurum: 'Aurum',
+  scroll: 'scroll',
 });
 /** A ware by its id (`kind:key`), or null. */
 export const shopWareById = (/** @type {unknown} */ id) => SHOP_WARES.find((w) => w.id === id) ?? null;
@@ -194,6 +204,7 @@ export const shopVocabularyOk = () =>
     if (w.gives.length && !w.gives.every((g) => shopWareById(g))) return false;
     if (w.kind === 'bundle') return w.gives.length > 0;
     if (w.kind === 'aurum') return Number.isSafeInteger(w.aurum) && w.aurum > 0 && w.cash; // AURUM: a pack gives Aurum, for money
+    if (w.kind === 'scroll') return !!scrollOfWare(w.id);
     if (w.kind === 'icon') return ICONS.includes(w.key);
     if (w.kind === 'kill' || w.kind === 'portal' || w.kind === 'mount') return !!effectOf(w.kind, w.key);
     return {
@@ -211,6 +222,12 @@ export const SHOP_HELD_ID_RE = /^[a-z]{3,8}:[a-z0-9]{2,24}$/;
 /** AURUM: a ware bought again and again and never held - an Aurum pack. Its paid orders are the Aurum it gives
  *  (net/aurumLaw.js), so a payment taken back takes them back with it. Pure. */
 export const shopRepeatable = (/** @type {unknown} */ w) => !!w && /** @type {any} */ (w).kind === 'aurum';
+/**
+ * Whether a ware is a scroll: bought for Aurum again and again and never held, each buy one scroll in the buyer's
+ * mailbox. Nobody holds one by rank either, so an admin buys them as anyone does.
+ * @param {unknown} w - a ware
+ */
+export const shopConsumable = (w) => !!w && /** @type {any} */ (w).kind === 'scroll';
 
 /** The ware ids a row's `shop_wares` bits hold, in the wares' order. A bit no ware has is not held. Pure. */
 export function shopHeldOf(/** @type {unknown} */ bits) {
@@ -296,7 +313,7 @@ function worthLeft(/** @type {any} */ w, /** @type {ReadonlyArray<string>} */ he
  *  Aurum pack is never held (AURUM-ONLY: its Aurum `price` is none, which is not "nothing left to buy"). Pure. */
 export const shopOwns = (/** @type {unknown} */ row, /** @type {string} */ id) => {
   const w = shopWareById(id);
-  return !!w && !shopRepeatable(w) && worthLeft(w, shopHeldIds(row)) === 0;
+  return !!w && !shopRepeatable(w) && !shopConsumable(w) && worthLeft(w, shopHeldIds(row)) === 0;
 };
 /** STOREFRONT: A WARE'S PRICE FOR A ROW, in Aurum - a giver's price times the share of its worth not yet held (never
  *  under SHOP_MIN_PRICE), any other ware's own; null when it is owned, and for a pack (its price is its `cents`). The
@@ -304,6 +321,7 @@ export const shopOwns = (/** @type {unknown} */ row, /** @type {string} */ id) =
 export function shopPriceFor(/** @type {unknown} */ row, /** @type {string} */ id) {
   const w = shopWareById(id);
   if (!w || shopRepeatable(w)) return null;
+  if (shopConsumable(w)) return w.price;
   const left = worthLeft(w, shopHeldIds(row));
   if (left === 0) return null;
   if (!w.gives.length) return w.price;

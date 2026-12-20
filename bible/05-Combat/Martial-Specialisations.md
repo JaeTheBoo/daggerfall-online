@@ -59,7 +59,8 @@ mastery and on the pause window's Growth tab.
 
 - The same treatment the mages got, for the weapon skills: the six weapon skills, a signature on the technique key when
   free, one arcane and one martial path together, and the balance pass (the owner).
-- A path is held until given up for 200,000 gold (`SPEC_RESET_GOLD`); a mastery is never undone.
+- A path is held until given up for 200,000 gold (`SPEC_RESET_GOLD`), or until a Mastery Scroll undoes a mastery under
+  it.
 - Every percent a path lays on a blow is at most `MARTIAL_BLOW_MOST` (40) together. A heal never passes the maximum.
 - Never at a player: no blow modifier, strike or rider applies to a player target or the Warden's ward. Attributes and
   swing pace are the player's own and ride open PvP sheets; a duel or arena bout puts them to sleep.

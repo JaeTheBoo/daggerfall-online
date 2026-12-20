@@ -11,6 +11,7 @@ import {
   shopWorth,
   shopClosure,
   shopRepeatable,
+  shopConsumable,
 } from '../../net/shopLaw.js';
 import { TERMS_URL } from '../../net/legalLaw.js';
 import {
@@ -44,6 +45,12 @@ import { AURUM_DEEDS } from '../../net/aurumLaw.js'; // the week's deeds
 import { aurumArtNode } from '../aurumArt.js';
 import { sharedClockOn, worldMinutes } from '../../systems/worldTick.js'; // AUDIT-STOREFRONT III B8: the shared clock's now
 import { wallMsForClassicMinutes } from '../../net/wire.js';
+import { requestFittedIcon } from '../textureCanvas.js';
+import { screenDpr } from '../iconFit.js';
+import { SCROLL_ARCHIVE, SCROLL_ART } from '../../world/scrollArt.js';
+
+/** A scroll's picture on its panel's stage, in CSS pixels: the pack's picture, scaled up whole. */
+const SCROLL_STAGE_BOX = 128;
 
 /** Each section's tab, in the player's language. */
 export const SHOP_CATEGORY_TEXT = Object.freeze({
@@ -57,6 +64,7 @@ export const SHOP_CATEGORY_TEXT = Object.freeze({
   bundles: () => t('shop.cat.bundles', 'Bundles'),
   daily: () => t('shop.cat.deals', 'Daily Deals'), // AURUM; AURUM-ONLY: the day's deals
   icons: () => t('shop.cat.icons', 'Profile Icons'),
+  scrolls: () => t('shop.cat.scrolls', 'Scrolls'),
 });
 /** STOREFRONT: each tier's mark. */
 export const SHOP_TIER_TEXT = Object.freeze({
@@ -75,6 +83,7 @@ const KIND_TEXT = Object.freeze({
   mount: () => t('shop.kind.mount', 'Mount look'),
   bundle: () => t('shop.kind.bundle', 'Bundle'),
   icon: () => t('shop.kind.icon', 'Profile icon'),
+  scroll: () => t('shop.kind.scroll', 'Scroll'),
 });
 /** ARMORY: the line a set ware gives whole, or null for any other ware. */
 const setOf = (/** @type {{ kind: string, key: string }} */ w) =>
@@ -160,12 +169,24 @@ export const SHOP_LOOK = Object.freeze({
     t('shop.look.sanguinerose', 'A black-red rose in full bloom, dew on its petals, thorns along its stem.'),
   'icon:whitegold': () =>
     t('shop.look.whitegold', 'The White-Gold Tower over the Imperial City and Lake Rumare at dusk.'),
+  'scroll:profession': () =>
+    t(
+      'shop.look.profession',
+      'Read it to take one craft above rank 50 back to rank 50. You can then take a different craft past 50.',
+    ),
+  'scroll:mastery': () =>
+    t(
+      'shop.look.mastery',
+      'Read it to undo one mastered skill. The skill goes back to 100, and the levels it earned past 100 are taken back.',
+    ),
 });
 /** STOREFRONT: the names of the wares no other face names - the bundles'. */
 const OWN_NAME = Object.freeze({
   'bundle:daedricchampion': () => t('shop.name.daedricchampion', 'Daedric Champion'),
   'bundle:portalmaster': () => t('shop.name.portalmaster', 'Portal Master'),
   'bundle:lordofoblivion': () => t('shop.name.lordofoblivion', 'Lord of Oblivion'),
+  'scroll:profession': () => t('shop.name.professionScroll', 'Profession Scroll'),
+  'scroll:mastery': () => t('shop.name.masteryScroll', 'Mastery Scroll'),
 });
 /** A ware's name, as every face says it (the title's and the aura's English, the glyph's label, an effect's). */
 export const shopWareName = (/** @type {{ id?: string, kind: string, key: string }} */ w) => {
@@ -283,8 +304,8 @@ export function shopWorn(/** @type {any} */ flow, /** @type {{ kind: string, key
   if (w.kind === 'title' || w.kind === 'aura' || w.kind === 'icon') return wd[w.kind] === w.key; // AURUM: an icon in the portrait well
   return false;
 }
-/** Whether a ware is worn at all - a bundle and Aurum are held, never worn. Pure. */
-const wearable = (/** @type {{ kind: string }} */ w) => !['bundle', 'aurum'].includes(w.kind);
+/** Whether a ware is worn at all - a bundle and Aurum are held, never worn, and a scroll is read. Pure. */
+const wearable = (/** @type {{ kind: string }} */ w) => !['bundle', 'aurum', 'scroll'].includes(w.kind);
 /** AURUM: how long until the day's deals turn, in words. Pure. */
 export function aurumTurnsText(/** @type {number} */ untilMs, /** @type {number} */ nowMs) {
   const min = Math.max(1, Math.ceil((untilMs - nowMs) / 60_000)),
@@ -359,6 +380,16 @@ export function shopSections(/** @type {any} */ flow) {
   if (flow?.aurum?.open && flow.aurum.daily?.wares?.length) out.splice(out[0] === 'pass' ? 1 : 0, 0, 'daily');
   return out;
 }
+/**
+ * The shop's standing note: the service's cosmetic line (SHOP_COSMETIC, word for word), or while a scroll is listed,
+ * the line that says the scrolls change a character.
+ * @param {boolean} listsScrolls - whether the window lists the Scrolls section
+ * @returns {string}
+ */
+export const shopNoteText = (listsScrolls) =>
+  listsScrolls
+    ? t('shop.note', 'Scrolls change one character. Every other item is cosmetic and gives no power in the game.')
+    : t('shop.cosmetic', 'Every item is cosmetic. It gives no power in the game.');
 /** A whole number as the player's language writes it. */
 const num = (/** @type {number} */ n) => {
   try {
@@ -415,16 +446,17 @@ export function shopMark(/** @type {Document} */ doc, { onOpen, open = false }) 
 /** THE WINDOW. `flow()` the visit's account flow; `keep` the tab and the carousel's panel, so a face rebuilt reopens there.
  *  Answers { root, stop, draw, close }: `draw` updates it in place, `stop` lets the previews and the clock go.
  * @param {Document} doc
- * @param {{ flow: () => any, onClose: () => void, keep?: { cat?: string, slide?: number, folio?: string|null, page?: number }, focus?: boolean, now?: () => number,
+ * @param {{ flow: () => any, onClose: () => void, onPostSent?: (() => void)|null, keep?: { cat?: string, slide?: number, folio?: string|null, page?: number }, focus?: boolean, now?: () => number,
  *   preview?: (canvas: HTMLCanvasElement, aura: string|null, kit?: string|null, body?: (() => any)|null) => Promise<{ stop: () => void }|null>,
  *   effectPreview?: (canvas: HTMLCanvasElement, slot: string, key: string, cue: (slot: string, key: string|null) => void, body?: (() => any)|null) => Promise<{ stop: () => void }|null>,
- *   wearer?: (() => any)|null, reduced?: boolean }} o `wearer` the player's own body for the stages (the profile's, ui/profileBody.js) - asked once
+ *   wearer?: (() => any)|null, reduced?: boolean }} o `wearer` the player's own body for the stages (the profile's, ui/profileBody.js) - asked once; `onPostSent` called once a scroll is bought, so the mailbox reads its letter
  */
 export function shopWindow(
   doc,
   {
     flow,
     onClose,
+    onPostSent = null,
     keep = {},
     focus = true,
     preview = loadAuraPreview,
@@ -467,12 +499,8 @@ export function shopWindow(
   balance.append(balanceN, balanceSay);
   const close = button('sh-close', t('shop.close', 'Close'), () => onClose());
   head.append(title, phase, balance, close);
-  // THE COSMETIC NOTE, first, before any ware: the service's SHOP_COSMETIC, word for word (a pin holds them equal)
-  const cosmeticNote = el(
-    'aside',
-    'sh-cosmetic',
-    t('shop.cosmetic', 'Every item is cosmetic. It gives no power in the game.'),
-  );
+  // THE NOTE, first, before any ware: its words follow the tabs (buildTabs), so a scroll is named only once listed
+  const cosmeticNote = el('aside', 'sh-cosmetic', shopNoteText(false));
   cosmeticNote.setAttribute('role', 'note');
   // STOREFRONT: THE CAROUSEL - a region of slides (the WAI-ARIA carousel pattern), its controls before its panel
   const carousel = el('section', 'sh-carousel');
@@ -701,6 +729,28 @@ export function shopWindow(
       tag.append(nameEl());
       if (art) stage.append(art);
       stage.append(tag);
+    } else if (w.kind === 'scroll') {
+      // the scroll as the pack draws it, scaled up whole; drawn when its picture lands
+      const art = el('div', 'sh-scrollart');
+      const drawArt = () => {
+        if (art.firstChild) return;
+        const picture = requestFittedIcon(SCROLL_ARCHIVE, SCROLL_ART[/** @type {keyof typeof SCROLL_ART} */ (w.key)], {
+          box: SCROLL_STAGE_BOX,
+          dpr: screenDpr(),
+          onReady: drawArt,
+        });
+        if (!picture?.src) return;
+        const img = el('img', 'sh-bigscroll');
+        img.setAttribute('src', picture.src);
+        img.setAttribute('alt', '');
+        img.setAttribute('width', String(picture.w));
+        img.setAttribute('height', String(picture.h));
+        art.append(img);
+      };
+      drawArt();
+      const tag = el('div', 'sh-nametag sh-nameline');
+      tag.append(nameEl());
+      stage.append(art, tag);
     } else if (w.kind === 'mount') {
       const m = mountPreview(doc);
       m.set(w.key);
@@ -740,7 +790,15 @@ export function shopWindow(
         ),
       );
     if (w.preAlpha) tags.append(el('li', 'sh-tag sh-tag-pre', t('shop.tag.preAlpha', 'Pre-alpha only')));
-    tags.append(el('li', 'sh-tag', t('shop.tag.account', 'Every character on your account')));
+    tags.append(
+      el(
+        'li',
+        'sh-tag',
+        shopConsumable(w)
+          ? t('shop.tag.mailbox', 'Sent to your mailbox, for one character')
+          : t('shop.tag.account', 'Every character on your account'),
+      ),
+    );
     return tags; // a featured window's tag is drawPanel's, as the card moves
   };
   /** A ware's panel: its stage, its words, its contents (a bundle's), its price and its press. AURUM-ONLY: any ware but a
@@ -914,7 +972,9 @@ export function shopWindow(
   const buildTabs = () => {
     tabs.textContent = '';
     tabOf.clear();
-    for (const c of shopSections(f())) {
+    const sections = shopSections(f());
+    cosmeticNote.textContent = shopNoteText(sections.includes('scrolls'));
+    for (const c of sections) {
       const n = c === 'pass' ? passItemsIn(passShownSeason(f(), now()).id).length : waresOf(c, f()).length; // PASS-PANELS: its tracks' items
       const tb = /** @type {HTMLButtonElement} */ (el('button', 'sh-tab')); // AUDIT-STOREFRONT II (lane E 1): a tab, never the kit's press too
       tb.type = 'button';
@@ -1128,6 +1188,9 @@ export function shopWindow(
           buying = w.id;
           draw();
           Promise.resolve(fl.buyWare?.(w.id, n))
+            .then((bought) => {
+              if (bought === true && shopConsumable(w)) onPostSent?.();
+            })
             .catch(() => {})
             .finally(() => {
               buying = null;
@@ -1516,6 +1579,8 @@ export const SHOP_CSS = `
 .px-shopwin .sh-smallglyph { width: 15px; height: 15px; }
 .px-shopwin .sh-bigicon { width: 148px; height: 148px; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.7)); }
 .px-shopwin .sh-smallicon { width: 24px; height: 24px; }
+.px-shopwin .sh-scrollart { display: flex; align-items: center; justify-content: center; min-height: 128px; }
+.px-shopwin .sh-bigscroll { image-rendering: pixelated; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.7)); }
 .px-shopwin .sh-auracanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .px-shopwin .sh-stage-aura, .px-shopwin .sh-stage-armory, .px-shopwin .sh-stage-kill, .px-shopwin .sh-stage-portal { min-height: 300px; }
 .px-shopwin .sh-stage-mount canvas.mountpreview { width: min(100%, 330px); height: auto; image-rendering: pixelated; }

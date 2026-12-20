@@ -198,7 +198,20 @@ function returnMasterPractice(entity) {
   for (const [k, n] of Object.entries(held)) if (Number(k) < entity.skillUses.length) entity.skillUses[Number(k)] = n;
 }
 
-/** Master it - PERMANENT. Returns { ok, text }. */
+/**
+ * A mastery undone (systems/scrolls/masteryScroll.js): the practice its climb past 100 kept goes, the use counter's
+ * fraction and any count set aside while Master Skills was off, so the skill stands as one never mastered.
+ * @param {any} entity @param {number} id
+ */
+export function forgetMasteryPractice(entity, id) {
+  if (Array.isArray(entity?.skillUseFrac) && id < entity.skillUseFrac.length) entity.skillUseFrac[id] = 0;
+  const held = normalPracticeHeld(entity?.masterPracticeHeld);
+  if (!held || !Object.hasOwn(held, String(id))) return;
+  delete held[String(id)];
+  entity.masterPracticeHeld = normalPracticeHeld(held);
+}
+
+/** Master it - PERMANENT, short of a Mastery Scroll. Returns { ok, text }. */
 export function masterSkill(entity, id, names = null) {
   const why = masteryRefusal(entity, id);
   if (why) return { ok: false, text: why };

@@ -10,6 +10,7 @@ import { OWN_HELD_GROUPS } from './ownedFields.js';
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 import { worldPixelOk } from '../wire.js';
 import { STATION_SIG_RE, WORK_ID_RE, stationOk } from '../stationLaw.js';
+import { SCROLL_READ_ID_RE, SCROLL_SIG_RE } from '../scrollVoucher.js';
 import { PIECE_UID_RE } from './pieceBookShape.js';
 import { lawCrimeOk, lawSeatOk, lawTrialOf, lawMapsOk } from './lawBook.js';
 
@@ -121,6 +122,10 @@ const homeWorked = (ok, frame = BANK_FRAME_MAX) => Object.freeze({ ...money([], 
 const uidOk = (v) => typeof v === 'string' && PIECE_UID_RE.test(v);
 /** A gem's id as the sockets name it (loot/gemGrades.js ALL_GEM_IDS), which the rule looks up. @param {unknown} v */
 const gemWord = (v) => typeof v === 'string' && /^[a-z]{1,12}(-[a-z]{1,12})?$/.test(v);
+/** A Mastery Scroll read's levels and points at most (systems/scrolls/masteryScroll.js MASTERY_LEVELS_MOST and
+ *  MASTERY_GIVE_BACK_MOST, pinned by test). */
+const MASTERY_LEVELS_MOST = 44;
+const MASTERY_GIVE_BACK_MOST = 220;
 /** The most lines a piece carries and the most sockets it has, past any the ladder rolls. */
 const CRAFT_LINES_MOST = 15;
 const CRAFT_SOCKETS_MOST = 7;
@@ -522,6 +527,26 @@ export const ACT_KINDS = Object.freeze({
   // Portal Stones bought of a shop's keeper for Welkynd Shards: `n` how many (systems/portalActs.js)
   portalBuy: craft((a) => whole(a?.n, 1, 999)),
   cardPackOpen: craft((a) => a?.w === 'i' || a?.w === 'w' || a?.w === 'b'),
+  // a Profession Scroll taken for read `w`, whose voucher the home signs, and given back on the service's refusal `sig`
+  profScroll: craft((a) => SCROLL_READ_ID_RE.test(a?.w)),
+  profScrollBack: craft((a) => SCROLL_READ_ID_RE.test(a?.w) && SCROLL_SIG_RE.test(a.sig)),
+  // a Mastery Scroll read on mastered skill `id`: `n` the levels the page's plan takes back and `s` the attribute points
+  // given back for them, which the rule checks against its own plan (systems/scrolls/masteryScroll.js)
+  masteryScroll: craft(
+    (a) => skillSlot(a?.id) && whole(a.n, 0, MASTERY_LEVELS_MOST) && spread(a.s, MASTERY_GIVE_BACK_MOST),
+    [
+      'masteredSkills',
+      'skills',
+      'skillUses',
+      'skillProgress',
+      'arcanePath',
+      'martialPath',
+      'level',
+      'stats',
+      'maxHealth',
+      'currentLevelUpSkillSum',
+    ],
+  ),
   // the court where the server holds the legal standing (systems/courtActs.js): the arrest, and the plea `p` (0 guilty,
   // 1 debate, 2 lie); the rest is the home's word
   arrest: money(['legalRep'], (a) => lawSaid(a), ACT_FRAME_MAX),
@@ -555,6 +580,9 @@ export const CRAFT_KINDS = Object.freeze([
   'cardPackBuy',
   'cardPackOpen',
   'portalBuy',
+  'profScroll',
+  'profScrollBack',
+  'masteryScroll',
 ]);
 /** Whether act `k` is a craft. @param {string} k */
 export const craftKind = (k) => CRAFT_KINDS.includes(k);

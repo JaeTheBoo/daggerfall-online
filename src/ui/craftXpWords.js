@@ -103,9 +103,9 @@ export function capLine(profession, pay, most) {
 /**
  * CRAFT-LIMIT-SAID: WHAT THE PROFESSIONS TAB'S COUNT OF CRAFTS ABOVE JOURNEYMAN DOES (PROF0 3.2, DECIDED; kept by Mac at
  * CAP-OFF, Professions-Arc 40): a character raises only two crafts past it, and once two stand there every other craft
- * stops at rank 50, one XP short of 51 (professionLaw craftXpCap). FACT: nothing in the game lowers a track's XP (every
- * write to prof_tracks raises it or holds it; only deleting the character removes it), so the two are the character's
- * for good - the line says so, before the second is raised. `past` the crafts above Journeyman now, the tab's order.
+ * stops at rank 50, one XP short of 51 (professionLaw craftXpCap). Only a Profession Scroll lowers a track, and while
+ * the shop does not sell one the two are the character's for good - the line says so, before the second is raised.
+ * `past` the crafts above Journeyman now, the tab's order.
  * @param {string[]} past track ids
  */
 export const limitRuleLine = (past) =>

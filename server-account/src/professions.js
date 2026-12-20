@@ -268,7 +268,7 @@ export const workableSql = (p, c, m) => `COALESCE((SELECT SUM(qty) FROM prof_sto
  *  Master's. Every act's decision and its track's write read it in the act's own batch (a D1 batch is one transaction):
  *  the cap was craftXpCap of a SELECT several awaits before the batch, bound in as a literal, so two acts at once on two
  *  tracks at 50 with one other craft past each read one past, each bound Master's 100,000 and both crossed - three past,
- *  and every craft of the three then held at 26,009 for good (nothing lowers a track). `p` and `c` the player's and the
+ *  and every craft of the three then held at 26,009 for good (only a Profession Scroll lowers a track). `p` and `c` the player's and the
  *  character's SQL. Pinned to craftXpCap over every craft and every standing of the others (fb1018f_craftlimit.test.js). */
 export function craftCapSql(p, c, profession) {
   const own = trackOf(profession), past = xpForRank(JOURNEYMAN_RANK + 1);
@@ -380,6 +380,8 @@ export async function profState({ db, nowS }, player, env, { character } = {}) {
     // a station's work checks its fee's voucher (stationVouchers.js): a page pays through its home. With no vault key
     // no voucher could be read, so the page pays itself
     stations: env?.VAULT_KEY ? 1 : 0,
+    // a Profession Scroll is read through the home on the same key (profScroll.js)
+    scrolls: env?.VAULT_KEY ? 1 : 0,
   };
 }
 
