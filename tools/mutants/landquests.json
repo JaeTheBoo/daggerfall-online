@@ -74,8 +74,8 @@
   {
     "name": "LANDQUESTS-today-asked",
     "file": "src/scenes/landCarryHost.js",
-    "old": "const ended = older ? (quests?.endQuestsOnMovedGround?.(siteOnMovedGround) ?? []) : [];",
-    "new": "const ended = quests?.endQuestsOnMovedGround?.(siteOnMovedGround) ?? [];",
+    "old": "  if (!carry) return null;\n  const town = carriedTown(carry, {",
+    "new": "  const town = carriedTown(carry, {",
     "tests": [
       "test/world/landcarry.test.js"
     ]

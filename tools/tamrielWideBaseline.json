@@ -32,7 +32,7 @@
   "src/systems/map/mapDirectory.js": 1,
   "src/systems/superDungeon/sdSite.js": 1,
   "src/systems/travel/travelPorts.js": 1,
-  "src/world/arenaLocations.js": 1,
+  "src/world/arenaLane.js": 1,
   "src/world/etherPlaces.js": 2,
   "src/world/oceanHoles.js": 2,
   "src/world/placeIds.js": 1,

@@ -801,7 +801,7 @@ test('AUDIT OH-F B2 loadRebuilds: a load the abyss stands in - the live dungeon 
   assert.equal(w.abyss.active, true);
   assert.equal(w.abyss.loadRebuilds(null), true, 'the live dungeon is the drowned one');
   const dc = src('src/scenes/dungeonContext.js');
-  assert.match(dc, /if \(opts\.worldLoad && snap\.locationKey != null && \(snap\.locationKey !== _locationKey \|\| opts\.loadRebuilds\?\.\(snap\)\)\) \{/);
+  assert.match(dc, /if \(opts\.worldLoad && snap\.locationKey != null && \(snap\.locationKey !== _locationKey \|\| opts\.loadRebuilds\?\.\(snap\) \|\| madeOnOlderLand\(snap\)\)\) \{/);
   assert.match(src('src/scenes/worldModes.js'), /loadRebuilds: \(snap\) => host\.loadRebuilds\?\.\(snap\) \?\? false,/);
   assert.match(src('src/scenes/world.js'), /loadRebuilds: \(snap\) => ohAbyss\?\.loadRebuilds\(snap\?\.modData\?\.\[OCEAN_HOLES_VENDOR\] \?\? null\) \?\? false,/);
 });
