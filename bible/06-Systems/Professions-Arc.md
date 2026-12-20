@@ -153,7 +153,8 @@ takes in only what it names, once (`11-Multiplayer/Server-Character.md`). A work
 **Crafting.** The station lists patterns (Longsword, Cuirass, Ring...) and the player picks the material from what is
 held. If an input is missing, the station plans the refining chain from what is held and runs those works first
 (`chainPlan`), never down a tier. A craft rolls a quality (Crude, Standard, Fine, Superior, Masterwork) by the margin of
-rank over recipe; a clean act, a matching rank-50 choice, and Warforged, Heartwood or Hardened Leather each add a step.
+rank over recipe (`qualityMargin`); an Orc's smithing adds 5 to that margin. A clean act, a matching rank-50 choice,
+and Warforged, Heartwood or Hardened Leather each add a step.
 Superior is Magic and Masterwork is Rare in Loot Rarity. A crafted piece carries a provenance id the service signed.
 
 **The anvil's weapons.** The anvil makes every DFU melee weapon but the Staff (a carpenter's), and Roleplay &

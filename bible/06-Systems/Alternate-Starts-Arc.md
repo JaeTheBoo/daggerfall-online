@@ -26,7 +26,7 @@ being set aside or restarted.
 
 | Start | Quest | Homeland of |
 |---|---|---|
-| The Iliac Bay | `_STARTIB` | Bretons, Redguards |
+| The Iliac Bay | `_STARTIB` | Bretons, Redguards, Orcs |
 | Skyrim | `_STARTSK` | Nords |
 | Morrowind | `_STARTMW` | Dark Elves |
 | The Imperial Province | `_STARTIC` | no race |

@@ -17,6 +17,7 @@ import { isTouchDevice } from '../ui/touch/touchDevice.js';   // TI3
 import { isEnhanced } from '../systems/uiSkin.js';   // FONT3: the asset picker's face follows the skin
 import { PIXEL_FONT_CSS } from '../ui/pixelifyFive.js';   // FONT3
 import { optionPath } from '../ui/settings/settingsMap.js';   // ORG2
+import { isOrcArtFile, buildOrcArtFile } from '../characters/paperdoll/orcPaperdollArt.js';
 
 const DB_NAME = 'project-dagger';
 const STORE = 'arena2';
@@ -1396,6 +1397,8 @@ export async function getBytes(name) {
   const key = normalizeName(name);
   const hit = mem.get(key);
   if (hit) return hit;
+  // the Orc's art is no file of Daggerfall's: it is made from the player's own Redguard files, as often as it is let go
+  if (isOrcArtFile(key)) return keepReadBytes(key, (await buildOrcArtFile(key, getBytes)).buffer);
   try {
     const stored = await idbRead(key);
     if (stored) return keepReadBytes(key, stored);

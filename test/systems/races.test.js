@@ -6,13 +6,13 @@ import { RACES, RACE_TEMPLATES, RACE_KEYS, FACES_PER_RACE, raceArt, raceByKey, r
 import { paperdollItemImage } from '../../src/ui/paperDoll.js';
 import { armorArchive } from '../../src/systems/armorMaterials.js';
 
-test('races: all eight RaceTemplates pinned against the DFU literals', () => {
+test('races: Daggerfall\'s eight RaceTemplates pinned against the DFU literals, the Orc after them', () => {
   // RaceTemplate.cs:172-345. The art tables are GENERATED from the
   // scheme (n = zero-based art index) because the Races enum is
   // 1-BASED - the off-by-one that makes hand-typed tables drift - so
   // this pins the generated output against DFU's actual filenames.
-  assert.deepEqual([...RACE_KEYS], ['Breton', 'Redguard', 'Nord', 'DarkElf', 'HighElf', 'WoodElf', 'Khajiit', 'Argonian']);
-  assert.deepEqual(RACE_TEMPLATES.map((r) => r.id), [1, 2, 3, 4, 5, 6, 7, 8], 'EntityEnums.Races is 1-based');
+  assert.deepEqual([...RACE_KEYS], ['Breton', 'Redguard', 'Nord', 'DarkElf', 'HighElf', 'WoodElf', 'Khajiit', 'Argonian', 'Orc']);
+  assert.deepEqual(RACE_TEMPLATES.map((r) => r.id), [1, 2, 3, 4, 5, 6, 7, 8, 12], 'EntityEnums.Races is 1-based; the Orc skips 9-11');
   const expect = {
     Breton: ['SCBG00I0.IMG', 'BODY00I0.IMG', 'BODY00I1.IMG', 'BODY10I0.IMG', 'BODY10I1.IMG', 'FACE00I0.CIF', 'FACE10I0.CIF', 'Human'],
     Redguard: ['SCBG01I0.IMG', 'BODY01I0.IMG', 'BODY01I1.IMG', 'BODY11I0.IMG', 'BODY11I1.IMG', 'FACE01I0.CIF', 'FACE11I0.CIF', 'Human'],
@@ -22,6 +22,8 @@ test('races: all eight RaceTemplates pinned against the DFU literals', () => {
     WoodElf: ['SCBG05I0.IMG', 'BODY05I0.IMG', 'BODY05I1.IMG', 'BODY15I0.IMG', 'BODY15I1.IMG', 'FACE05I0.CIF', 'FACE15I0.CIF', 'Elf'],
     Khajiit: ['SCBG06I0.IMG', 'BODY06I0.IMG', 'BODY06I1.IMG', 'BODY16I0.IMG', 'BODY16I1.IMG', 'FACE06I0.CIF', 'FACE16I0.CIF', 'Khajiit'],
     Argonian: ['SCBG07I0.IMG', 'BODY07I0.IMG', 'BODY07I1.IMG', 'BODY17I0.IMG', 'BODY17I1.IMG', 'FACE07I0.CIF', 'FACE17I0.CIF', 'Argonian'],
+    // the Orc's art names are built at load (orcPaperdollArt.js); its backdrop is the Nord's mountains
+    Orc: ['SCBG02I0.IMG', 'BODY08I0.IMG', 'BODY08I1.IMG', 'BODY18I0.IMG', 'BODY18I1.IMG', 'FACE08I0.CIF', 'FACE18I0.CIF', 'Human'],
   };
   for (const r of RACE_TEMPLATES) {
     const [bg, mU, mC, fU, fC, hM, hF, morph] = expect[r.key];

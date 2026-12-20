@@ -30,7 +30,8 @@ window on both skins. A covered keyed menu takes no pointer (`windowCovered`).
 **The classic skin.** Native windows draw DFU's IMG and CIF art on DFU's rects (`src/ui/native/nativePanel.js`, with
 native inventory, talk and trade), text through the classic FNT fonts (`src/ui/text.js`), and the classic HUD
 (`src/ui/hud/hud.js`, the large HUD `src/ui/hud/hudLarge.js`, active spell icons `src/ui/hud/hudActiveSpells.js`).
-Character creation (`src/ui/chargen.js`) follows DFU's wizard order.
+Character creation (`src/ui/chargen.js`) follows DFU's wizard order. Its race screen is Daggerfall's list picker
+of the nine races (`src/ui/chargenArt.js` `drawRaceList`), not DFU's province map.
 
 **Enhanced Plus.** The front door, the pause window and its tabs (`src/ui/enhanced/enhancedMenu.js`), the
 character wizard (`src/ui/enhanced/enhancedChargen.js`), the character sheet, the pack, the talk panel, books, the

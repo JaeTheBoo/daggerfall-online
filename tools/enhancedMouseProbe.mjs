@@ -25,7 +25,7 @@ const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
 const errs = [];
 p.on('pageerror', (e) => errs.push(e.message));
 await p.goto('http://127.0.0.1:5199/chargen.html', { waitUntil: 'networkidle' });
-await p.waitForSelector('.prov', { timeout: 20000 });
+await p.waitForSelector('.racecell', { timeout: 20000 });
 const st = async () => JSON.parse(await p.evaluate(() => window.__chargen()));
 const realClick = async (sel, nth = 0, fx = 0.5, fy = 0.5) => {
   const box = await p.locator(sel).nth(nth).boundingBox();
@@ -35,8 +35,8 @@ const realClick = async (sel, nth = 0, fx = 0.5, fy = 0.5) => {
   await p.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
   await p.waitForTimeout(160);
 };
-await realClick('.prov:not(.inert)', 1, 0.5, 0.6);
-console.log('map click     ->', (await st()).race, (await st()).confirming);
+await realClick('.racecell', 1);
+console.log('race click    ->', (await st()).race, (await st()).confirming);
 await realClick('.act.primary');
 console.log('accept race   ->', (await st()).state);
 await realClick('.bigbtn', 1);

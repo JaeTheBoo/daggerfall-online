@@ -51,7 +51,7 @@ export const HAND_START_QUEST = '_STARTHD';
  */
 export const STARTS = Object.freeze(
   /** @type {Array<[string, string, ?string, ?string, string[], string[][]]>} */ ([
-    ['IliacBay', BAY_START_QUEST, null, null, ['Breton', 'Redguard'], []],
+    ['IliacBay', BAY_START_QUEST, null, null, ['Breton', 'Redguard', 'Orc'], []],
     [
       'Skyrim',
       '_STARTSK',
