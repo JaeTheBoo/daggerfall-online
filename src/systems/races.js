@@ -127,11 +127,14 @@ const RACE_EFFECT_FLAGS = Object.freeze({
   Orc: { resistanceFlags: 4 | 64 }, // EffectFlags.Poison | EffectFlags.Disease
 });
 
-/** The Orc wears the Redguard's body and heads made green (orcPaperdollArt.js
+/** The Orc wears the Redguard's body, heads and vampire heads made green (orcPaperdollArt.js
  *  builds them under the scheme's names) before the Orsinium backdrop. */
 const ART_OVERRIDES = Object.freeze({
-  Orc: { background: 'SCBG02I0.IMG' },
+  Orc: { background: 'SCBG02I0.IMG', vampireHeads: 'VAMP08I0.CIF' },
 });
+
+/** Daggerfall's vampire heads: one file, a head for each race and gender. */
+const VAMPIRE_HEADS = 'VAMP00I0.CIF';
 
 /** The Daggerfall race whose voice and per-race classic records (pain cries, the vampire's head) a race Daggerfall
  *  lacks borrows. */
@@ -154,6 +157,7 @@ const build = (key, artIndex) =>
     bodyFemale: Object.freeze([`BODY1${artIndex}I0.IMG`, `BODY1${artIndex}I1.IMG`]),
     headsMale: `FACE${two(artIndex)}I0.CIF`,
     headsFemale: `FACE1${artIndex}I0.CIF`,
+    vampireHeads: ART_OVERRIDES[key]?.vampireHeads ?? VAMPIRE_HEADS,
     resistanceFlags: 0,
     immunityFlags: 0,
     lowToleranceFlags: 0,

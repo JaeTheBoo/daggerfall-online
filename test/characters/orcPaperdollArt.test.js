@@ -19,18 +19,18 @@ const GREEN = 170;
 const FAKE_COLOURS = { lumaOf: (index) => index, greenOf: () => GREEN, redNear: () => 240 };
 /** The orc art file names, as the race table gives them. */
 const orc = /** @type {NonNullable<ReturnType<typeof raceByKey>>} */ (raceByKey('Orc'));
-const ORC_FILES = [orc.headsMale, orc.headsFemale, ...orc.bodyMale, ...orc.bodyFemale];
+const ORC_FILES = [orc.headsMale, orc.headsFemale, orc.vampireHeads, ...orc.bodyMale, ...orc.bodyFemale];
 /** The palette's green block, the only colours a skin pixel may become. */
 const isGreen = (index) => index >= 160 && index <= 173;
 
-test('the Orc\'s art answers to its own six names, in any case, and to nothing of Daggerfall\'s', () => {
-  assert.equal(ORC_FILES.length, 6);
+test('the Orc\'s art answers to its own seven names, in any case, and to nothing of Daggerfall\'s', () => {
+  assert.equal(ORC_FILES.length, 7);
   for (const name of ORC_FILES) {
     assert.ok(isOrcArtFile(name), name);
     assert.ok(isOrcArtFile(name.toLowerCase()), `${name} in lower case`);
   }
   const redguard = /** @type {NonNullable<ReturnType<typeof raceByKey>>} */ (raceByKey('Redguard'));
-  assert.ok(!isOrcArtFile(redguard.headsMale) && !isOrcArtFile(redguard.bodyMale[0]));
+  assert.ok(!isOrcArtFile(redguard.headsMale) && !isOrcArtFile(redguard.bodyMale[0]) && !isOrcArtFile(redguard.vampireHeads));
   assert.ok(!isOrcArtFile('SCBG02I0.IMG'));
 });
 
@@ -60,6 +60,23 @@ test('a head turns its face green and takes two tusks on its lip', () => {
   assert.deepEqual([short[8 * width + 4], short[9 * width + 4], short[9 * width + 3]], [64, 66, GREEN], 'a woman\'s tusk is shorter and does not flare');
 });
 
+test('a vampire head keeps its blood red, and its greys are fangs, not eye whites', () => {
+  const width = 12, height = 12, skin = 40, blood = 245, fang = 113, shadow = 253;
+  const data = new Uint8Array(width * height);
+  for (let y = 2; y < 11; y++) for (let x = 2; x < 10; x++) data[y * width + x] = skin;
+  data[5 * width + 5] = blood;
+  data[6 * width + 3] = fang;
+  data[6 * width + 5] = shadow;
+  const head = { size: /** @type {[number, number]} */ ([width, height]), tusks: /** @type {[number, number]} */ ([4, 7]), lipRow: 9 };
+  const living = orcHeadPixels({ width, height, data }, head, 3, FAKE_COLOURS);
+  assert.equal(living[5 * width + 5], GREEN, 'on a living face that red is a shadow, and turns');
+  assert.equal(living[6 * width + 5], 253, 'beside a grey taken for an eye white, a shadow is an iris');
+  const vampire = orcHeadPixels({ width, height, data }, { ...head, vampire: true }, 3, FAKE_COLOURS);
+  assert.equal(vampire[5 * width + 5], blood, 'a vampire\'s blood stays red');
+  assert.equal(vampire[6 * width + 5], GREEN, 'a vampire has no eye whites, so a grey is a fang and its shadow is face');
+  assert.equal(vampire[6 * width + 3], fang);
+});
+
 test('no Daggerfall file has an Orc art name, so the built art never hides one', { skip: !HAS_ARENA2 }, () => {
   const names = new Set(readdirSync(/** @type {string} */ (ARENA2)).map((name) => name.toUpperCase()));
   for (const name of ORC_FILES) assert.ok(!names.has(name), `${name} is in ARENA2`);
@@ -77,6 +94,32 @@ test('a built head file keeps its records\' shapes and turns every head green', 
       const greens = data.filter(isGreen).length;
       assert.ok(greens > 100, `${name} head ${record} has ${greens} green pixels`);
     }
+  }
+});
+
+test('a built vampire file changes only the Redguard\'s two heads, green with their blood kept', { skip: !HAS_ARENA2 }, async () => {
+  const readFile = async (name) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), name)));
+  const redguard = /** @type {NonNullable<ReturnType<typeof raceByKey>>} */ (raceByKey('Redguard'));
+  const sourceBytes = await readFile(redguard.vampireHeads);
+  const builtBytes = await buildOrcArtFile(orc.vampireHeads, readFile);
+  assert.equal(builtBytes.length, sourceBytes.length);
+  const [source, built] = [new CifRciFile(), new CifRciFile()];
+  source.load(sourceBytes, redguard.vampireHeads);
+  built.load(builtBytes, orc.vampireHeads);
+  const redguardRecords = [redguard.id - 1, 8 + redguard.id - 1];
+  const isBlood = (index) => index >= 240 && index <= 251;
+  const isTusk = (index) => index >= 64 && index <= 67;
+  for (let record = 0; record < source.recordCount; record++) {
+    const before = source.getDFBitmap(record, 0).data;
+    const after = built.getDFBitmap(record, 0).data;
+    if (!redguardRecords.includes(record)) {
+      assert.deepEqual(after, before, `record ${record} is another race's, untouched`);
+      continue;
+    }
+    assert.ok(after.filter(isGreen).length > 100, `record ${record} is green`);
+    before.forEach((index, at) => {
+      if (isBlood(index)) assert.ok(after[at] === index || isTusk(after[at]), `record ${record} pixel ${at} kept its red`);
+    });
   }
 });
 

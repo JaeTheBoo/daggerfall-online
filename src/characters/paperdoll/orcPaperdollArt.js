@@ -24,6 +24,8 @@ const SKIN = new Set([...indexRange(32, 47), ...TAN, ...indexRange(176, 191), ..
 /** Pinks are lips and blush, but also purple headbands, so they turn green only where face surrounds them. */
 const PINK = new Set(indexRange(48, 63));
 const LIPS = new Set([...PINK, ...SHADOW]);
+/** A vampire's red eyes and blood are drawn in the reds a living face's shadows use, so on a vampire they stay red. */
+const BLOOD = new Set(indexRange(240, 251));
 const EYE_WHITE = new Set(indexRange(112, 127));
 /** An iris beside an eye white: it keeps its colour, so the eye still reads. */
 const DARK = new Set([...SHADOW, ...indexRange(216, 223)]);
@@ -42,11 +44,12 @@ const BLUSH_NEIGHBOURS = 5;
 const START_SEARCH_RADIUS = 4;
 
 /**
- * Each Redguard head file's orc heads, record by record, and how tall its tusks stand. A head names its record's `size`
- * (a head of another size is left as it is), its two `tusks` columns and the `lipRow` they stand up from. Where its hair
- * shares the skin's colours, `faceRows` spans the face in place of a fill; `fillStarts` add starts for skin a headband
- * cuts off. From `beardFromRow` down, tan and shadow stay a beard. The fill never takes `keepBox` (a red headband drawn
- * in the shadow reds). `headbandBoxes` hold a green headband and its beads, turned red.
+ * Each Redguard head file's orc heads by record, and its tusks' height. A head names its record's `size` (a head of
+ * another size is left as it is), its two `tusks` columns and the `lipRow` they stand on. Where hair shares the skin's
+ * colours, `faceRows` span the face in place of a fill; `fillStarts` add starts for skin a headband cuts off. From
+ * `beardFromRow` down, tan and shadow stay a beard. The fill never takes `keepBox` (a red headband in the shadow reds).
+ * `headbandBoxes` hold a green headband and its beads, turned red. A `vampire` keeps its blood and its own tuskHeight.
+ * @type {Readonly<Record<string, OrcHeadFile>>}
  */
 const ORC_HEADS = Object.freeze({
   'FACE01I0.CIF': {
@@ -153,12 +156,47 @@ const ORC_HEADS = Object.freeze({
       { size: [27, 26], tusks: [10, 15], lipRow: 22 },
     ],
   },
+  'VAMP00I0.CIF': {
+    tuskHeight: 3,
+    heads: {
+      1: {
+        size: [24, 36],
+        tusks: [7, 14],
+        lipRow: 26,
+        tuskHeight: 2,
+        vampire: true,
+        faceRows: [
+          [11, 15, 0, 2],
+          [11, 16, 20, 22],
+          [12, 15, 3, 19],
+          [16, 24, 3, 17],
+          [25, 25, 4, 16],
+          [26, 26, 5, 15],
+          [27, 27, 6, 14],
+          [28, 28, 7, 13],
+          [29, 29, 8, 12],
+        ],
+      },
+      9: {
+        size: [27, 30],
+        tusks: [11, 16],
+        lipRow: 24,
+        vampire: true,
+        fillStarts: [
+          [0, 5],
+          [25, 5],
+        ],
+      },
+    },
+  },
 });
 
 /**
  * @typedef {[number, number, number, number]} RowBox  first row, last row, first column, last column
  * @typedef {{ size: [number, number], tusks: [number, number], lipRow: number, faceRows?: RowBox[],
- *   fillStarts?: Array<[number, number]>, beardFromRow?: number, keepBox?: RowBox, headbandBoxes?: RowBox[] }} OrcHead
+ *   fillStarts?: Array<[number, number]>, beardFromRow?: number, keepBox?: RowBox, headbandBoxes?: RowBox[],
+ *   vampire?: boolean, tuskHeight?: number }} OrcHead
+ * @typedef {{ tuskHeight: number, heads: Readonly<Record<number, OrcHead>> }} OrcHeadFile
  */
 
 /** Each orc art file the race table names, by the Redguard file it is made from. */
@@ -169,6 +207,7 @@ const ORC_ART_SOURCES = (() => {
   return new Map([
     [orc.headsMale, redguard.headsMale],
     [orc.headsFemale, redguard.headsFemale],
+    [orc.vampireHeads, redguard.vampireHeads],
     ...orc.bodyMale.map((name, layer) => /** @type {[string, string]} */ ([name, redguard.bodyMale[layer]])),
     ...orc.bodyFemale.map((name, layer) => /** @type {[string, string]} */ ([name, redguard.bodyFemale[layer]])),
   ]);
@@ -210,7 +249,7 @@ function faceMask(bitmap, head) {
   const at = (/** @type {number} */ x, /** @type {number} */ y) => (inside(x, y) ? data[y * width + x] : 0);
   const isSkin = (/** @type {number} */ x, /** @type {number} */ y) => {
     const index = at(x, y);
-    if (!SKIN.has(index)) return false;
+    if (!SKIN.has(index) || (head.vampire && BLOOD.has(index))) return false;
     const inBeard = head.beardFromRow !== undefined && y >= head.beardFromRow && (TAN.has(index) || SHADOW.has(index));
     return !inBeard;
   };
@@ -233,7 +272,8 @@ function faceMask(bitmap, head) {
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) pending.push([x + dx, y + dy]);
     }
   }
-  for (let y = 0; y < height; y++)
+  // a vampire's eyes are red, with no whites: its greys are fangs
+  for (let y = 0; y < height && !head.vampire; y++)
     for (let x = 0; x < width; x++)
       if (EYE_WHITE.has(at(x, y)))
         for (const step of [1, 2]) if (DARK.has(at(x + step, y))) face[y * width + x + step] = 0;
@@ -243,7 +283,8 @@ function faceMask(bitmap, head) {
       for (let x = firstColumn; x <= lastColumn; x++) if (inside(x, y)) face[y * width + x] = 0;
   }
   for (let y = head.lipRow - 2; y <= head.lipRow; y++)
-    for (let x = head.tusks[0] - 1; x <= head.tusks[1] + 1; x++) if (LIPS.has(at(x, y))) face[y * width + x] = 1;
+    for (let x = head.tusks[0] - 1; x <= head.tusks[1] + 1; x++)
+      if (LIPS.has(at(x, y)) && !(head.vampire && BLOOD.has(at(x, y)))) face[y * width + x] = 1;
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
       if (!PINK.has(at(x, y)) || face[y * width + x]) continue;
@@ -344,13 +385,13 @@ export async function buildOrcArtFile(name, readFile) {
   if (fileName.endsWith('.CIF')) {
     const heads = new CifRciFile();
     heads.load(sourceBytes, source);
-    const table = ORC_HEADS[/** @type {keyof typeof ORC_HEADS} */ (source)];
+    const table = ORC_HEADS[source];
     for (let record = 0; record < heads.recordCount; record++) {
-      const head = /** @type {OrcHead | undefined} */ (table?.heads[record]);
+      const head = table?.heads[record];
       const bitmap = heads.getDFBitmap(record, 0);
       const position = heads.getPixelDataPosition(record);
       if (!head || position < 0 || bitmap.width !== head.size[0] || bitmap.height !== head.size[1]) continue;
-      out.set(orcHeadPixels(bitmap, head, table.tuskHeight, colours), position);
+      out.set(orcHeadPixels(bitmap, head, head.tuskHeight ?? table.tuskHeight, colours), position);
     }
   } else {
     const body = new ImgFile();

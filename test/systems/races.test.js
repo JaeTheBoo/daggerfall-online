@@ -29,6 +29,8 @@ test('races: Daggerfall\'s eight RaceTemplates pinned against the DFU literals, 
     const [bg, mU, mC, fU, fC, hM, hF, morph] = expect[r.key];
     assert.deepEqual([r.background, ...r.bodyMale, ...r.bodyFemale, r.headsMale, r.headsFemale, r.morphology],
       [bg, mU, mC, fU, fC, hM, hF, morph], r.key);
+    // Daggerfall's one vampire file for its eight; the Orc's own copy, built at load
+    assert.equal(r.vampireHeads, r.key === 'Orc' ? 'VAMP08I0.CIF' : 'VAMP00I0.CIF', `${r.key}'s vampire heads`);
   }
   // display names split the camel case (DFU's localized strings)
   assert.equal(raceByKey('DarkElf').name, 'Dark Elf');
