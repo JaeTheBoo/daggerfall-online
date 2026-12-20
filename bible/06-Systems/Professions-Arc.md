@@ -220,9 +220,14 @@ the Bay has a market hub: its capital, else its largest city (`src/systems/regio
 
 **Seeing nodes.** Nodes near the player show on the compass in their profession's colour. In the world they glint, show
 an outline, or both, by the Resource highlights setting. On the Overworld each profession's nearest 8 nodes (veins and
-boulders, trees, herb patches) show as marks of their own, named as their menu names them ("Silver Vein", "Oak Tree"). Every other node
+boulders, trees, herb patches) show as marks of their own, named as their menu names them ("Silver Vein", "Oak Tree",
+"Bittergreen Petals"). Every other node
 shows in its profession's count over its pixel, and Fishing's schools show only there
 (`src/scenes/gatherHost.js` `overworldGroups`).
+
+**A patch's picture** is its herb's world picture, as its item names it (`src/scenes/herbHost.js`). Daggerfall's plants
+and Resin draw their item flats. A new herb draws its found picture, the one its item shows in the bag
+(`src/systems/professions/alchemyArt.js`), cropped to the plant so the patch stands on the ground.
 
 ## Rules
 

@@ -135,5 +135,25 @@
       "test/systems/foraging/prof1_law.test.js"
     ],
     "why": "Winter strips every herb that does not stand all year, flowers and fruit alike."
+  },
+  {
+    "name": "HERB-LANDS-a-new-herb-drawn-as-a-plant",
+    "file": "src/scenes/herbHost.js",
+    "old": "      const archive = template?.worldTextureArchive;\n",
+    "new": "      const archive = 254;\n",
+    "tests": [
+      "test/scenes/herbpictures.test.js"
+    ],
+    "why": "A new herb's patch draws its found picture, on the archive its template names, never Daggerfall's plant flats."
+  },
+  {
+    "name": "HERB-LANDS-a-plant-drawn-as-the-first",
+    "file": "src/scenes/herbHost.js",
+    "old": "      const record = template?.worldTextureRecord;\n",
+    "new": "      const record = 0;\n",
+    "tests": [
+      "test/scenes/herbpictures.test.js"
+    ],
+    "why": "A Daggerfall plant's patch draws its own record of the item flats, never the archive's first picture."
   }
 ]

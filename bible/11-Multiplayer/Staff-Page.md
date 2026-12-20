@@ -290,6 +290,10 @@ its spawn chance as a percent, and an ore at its tier's full chance or more is m
 rarity and a weight from above 0 to 100. It may stand at two rarities, never twice at one. A select adds what the
 region does not hold yet on no climate: an ore or wood at 0%, a herb at weight 1.
 
+**Show only**, a box above the sections, filters them by name: each shows only the resources whose names hold its
+words, case aside. A region that holds one opens, one that holds none is hidden, and a line says how many hold a match
+(`gatherTablesModel.js` `regionsShown`).
+
 **Common tables**, a card under the edit (`gatherCommonEdit.js`), edits each climate's common ores, trees and
 herbs. Each entry has its tier, a weight, its share of its kind on that climate, and Take out. The weight multiplies
 the entry's part of its tier's weight, from above 0 to 100: Gold at 0.5 draws half as often as another tier 4 ore. A

@@ -303,6 +303,34 @@ export const climatesWords = (climates) => (climates.length ? climates.map(clima
 /** A count of regions in words: `1 region`, `71 regions`. @param {number} count */
 export const regionsWords = (count) => `${count} region${count === 1 ? '' : 's'}`;
 
+/**
+ * Whether a resource's name holds the filter's words, case aside. Blank words hold every name.
+ * @param {string} name
+ * @param {string} words
+ */
+export const nameShown = (name, words) => name.toLowerCase().includes(words.trim().toLowerCase());
+
+/**
+ * The regions of `draft` that hold a resource whose name holds `words`, in map order.
+ * @param {ReturnType<typeof draftOf>} draft
+ * @param {string} words
+ * @param {(resource: any) => string} nameOf
+ * @returns {number[]}
+ */
+export const regionsShown = (draft, words, nameOf) =>
+  draft.regions.filter((home) => home.resources.some((resource) => nameShown(nameOf(resource), words))).map((home) => home.region);
+
+/**
+ * What the filter shows, in words: nothing while it is blank.
+ * @param {number} count the regions that hold a match
+ * @param {string} words
+ */
+export function shownWords(count, words) {
+  if (!words.trim()) return '';
+  if (!count) return 'No region holds a match.';
+  return `${regionsWords(count)} ${count === 1 ? 'holds' : 'hold'} a match.`;
+}
+
 /** Each region of `draft` that holds `key`, in map order, with the resource it holds. @param {ReturnType<typeof draftOf>} draft @param {string} key */
 const holdingsOf = (draft, key) =>
   draft.regions.flatMap((home) => home.resources.filter((resource) => resourceKey(resource) === key).map((resource) => ({ region: home.region, resource })));

@@ -15,6 +15,7 @@ import {
   acrossChoices, rarityWords, RARITY_CHOICES, draftAmount,
   acrossTakeOut, acrossDoneWords, tablesChanges, logRows, forceWords, savedWords, gatherRefusalWords,
   commonChoices, materialNameOf, weightText, weightOfText, entryKey, newCommonEntry, draftWeight, draftCommon, commonWords, sharesByKey,
+  nameShown, regionsShown, shownWords,
 } from '../../staff/app/gatherTablesModel.js';
 import { COMMON_WEIGHT_MOST, PINE_SHARE } from '../../src/net/commonDraws.js';
 import { gatherTablesMockData } from '../../staff/app/gatherTablesMock.js';
@@ -298,6 +299,18 @@ test('one resource across every region: how many regions hold it, at which chanc
   assert.deepEqual(offered.filter((choice) => choice.kind === 'herb' && choice.herb === 13).map((choice) => choice.key), ['plant 13 at 1', 'plant 13 at 2']);
   assert.equal(new Set(offered.map((choice) => choice.key)).size, offered.length, 'each once');
   assert.deepEqual(offered.filter((choice) => choice.kind !== 'herb'), choices.filter((choice) => choice.kind !== 'herb'), 'the ores and woods as the choices list them');
+});
+
+test('the filter by name: a resource shows where its name holds the words, case aside; the regions that hold one in map order, and how many in words', () => {
+  const draft = ebonyInThree();
+  /** A resource by name, as the tab names it. @param {any} resource */
+  const nameOf = (resource) => (resource.kind === 'herb' ? 'White Rose' : resource.material === 'ore:ebony' ? 'Ebony Ore' : 'Teak Log');
+  assert.deepEqual([nameShown('White Rose', 'rose'), nameShown('White Rose', ' ROSE '), nameShown('Ebony Ore', 'rose'), nameShown('Ebony Ore', '')], [true, true, false, true]);
+  assert.deepEqual(regionsShown(draft, 'ebony', nameOf), draft.regions.map((/** @type {any} */ home) => home.region).filter((/** @type {number} */ region) => [SENTINEL, WAYREST, MORROWIND].includes(region)), 'in map order');
+  assert.deepEqual(regionsShown(draft, 'Rose', nameOf), [MORROWIND]);
+  assert.deepEqual(regionsShown(draft, 'mithril', nameOf), []);
+  assert.equal(regionsShown(draft, '  ', nameOf).length, 3, 'blank words hold every name: each region that holds anything');
+  assert.deepEqual([shownWords(3, 'ebony'), shownWords(1, 'rose'), shownWords(0, 'mithril'), shownWords(71, ' ')], ['3 regions hold a match.', '1 region holds a match.', 'No region holds a match.', '']);
 });
 
 test('each region that holds a resource, as the edit stands: its name, and its climates and chance for its hint', () => {

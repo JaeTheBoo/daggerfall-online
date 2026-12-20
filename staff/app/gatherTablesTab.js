@@ -14,7 +14,7 @@ import {
   RESOURCE_KINDS, CLIMATE_CHOICES, RARITY_CHOICES, regionWords, chanceWords, resourceKey, resourceChoices, acrossChoices, choiceWords, draftOf,
   newResource, draftChance, tablesOfDraft, regionCountWords, isMainSource, regionsWords, resourceAcross, acrossWords, acrossHolders,
   acrossChance, acrossWeight, acrossScale, acrossClimates, acrossAdd, acrossTakeOut, acrossDoneWords, tablesChanges, logRows,
-  forceWords, savedWords, gatherRefusalWords, materialNameOf,
+  forceWords, savedWords, gatherRefusalWords, materialNameOf, nameShown, regionsShown, shownWords,
 } from './gatherTablesModel.js';
 import { COMMON_WEIGHT_MOST } from '../../src/net/commonDraws.js';
 
@@ -40,6 +40,8 @@ export function createGatherTablesTab({ staff, setStatus }) {
   /** The Every region panel as drawn, and what says again how the regions hold each resource after an edit. */
   let acrossShown = null;
   let showAcross = () => {};
+  /** The words the region sections are filtered by: a section shows only the resources whose names hold them. */
+  let filterWords = '';
   /** The world map's card, made when the tab first opens. */
   let gatherMap = null;
   /** The edit's common tables, one section a climate, and the panel that changes one entry in every climate. */
@@ -62,6 +64,8 @@ export function createGatherTablesTab({ staff, setStatus }) {
   const saveButton = h('button', { class: 'btn', type: 'button', disabled: true, hint: 'Saves the edit as a new version. It comes in force at the time shown.' }, 'Save as a new version');
   const saveFromLine = h('p', { class: 'dim' });
   const logBody = h('div', { class: 'body' });
+  const filterBox = h('input', { type: 'search', placeholder: 'A name or part of one', 'aria-label': 'Show only' });
+  const filterLine = h('span', { class: 'dim', role: 'status' });
 
   const card = (title, besideTitle, body) => h('section', { class: 'card' }, h('header', null, h('h2', { text: title }), ...besideTitle), body);
   const when = (seconds) => whenWords(seconds);
@@ -69,6 +73,8 @@ export function createGatherTablesTab({ staff, setStatus }) {
     material: (key) => materialNameOf(read.choices, key),
     herb: (herb) => read.choices.herbs.find((choice) => choice.herb === herb)?.name ?? `Plant ${herb}`,
   };
+  /** A region's resource by name: a herb's plant, an ore's or wood's material. */
+  const resourceName = (resource) => (resource.kind === 'herb' ? names.herb(resource.herb) : names.material(resource.material));
   /** The tables the edit is measured against: the newest saved, else the code's own. */
   const baseline = () => read.latest?.tables ?? read.defaults;
 
@@ -136,7 +142,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
   function resourceRow(home, resource) {
     const herb = resource.kind === 'herb';
     const choice = choices().find((option) => option.key === resourceKey(resource));
-    const name = herb ? names.herb(resource.herb) : names.material(resource.material);
+    const name = resourceName(resource);
     const about = herb ? raritySelect(home, resource) : h('span', { class: 'dim', text: choice?.tier ? `tier ${choice.tier}` : '' });
     return h('div', { class: 'gatherrow' },
       h('div', { class: 'gatherhead' }, h('b', { text: name }), about, herb ? herbWeightField(resource) : chanceField(resource),
@@ -164,23 +170,39 @@ export function createGatherTablesTab({ staff, setStatus }) {
     return h('div', { class: 'actform' }, select, h('button', { class: 'btn', type: 'button', hint: 'Adds it on no climate: an ore or wood at no chance, a herb at weight 1.', onclick: add }, 'Add'));
   }
 
-  /** A region's section: its name and what it holds, then its resources by kind, and what may be added. */
+  /** A region's section: its name and what it holds, then its resources by kind, and what may be added. While the
+   *  filter holds words, it shows only the resources they name, opens if it holds one and is hidden if not. */
   function regionSection(home) {
+    const filtering = !!filterWords.trim();
+    const shown = (resource) => nameShown(resourceName(resource), filterWords);
+    const matched = home.resources.some(shown);
     const groups = RESOURCE_KINDS.map(({ kind, name }) => {
-      const rows = home.resources.filter((resource) => resource.kind === kind).map((resource) => resourceRow(home, resource));
+      const rows = home.resources.filter((resource) => resource.kind === kind && shown(resource)).map((resource) => resourceRow(home, resource));
       return rows.length ? [h('h4', { text: name }), ...rows] : [];
     }).flat();
-    const section = h('details', { class: 'gatherregion', open: openRegions.has(home.region) },
+    const open = openRegions.has(home.region) || (filtering && matched);
+    const section = h('details', { class: 'gatherregion', open, hidden: filtering && !matched },
       h('summary', null, h('b', { text: regionWords(home.region) }), ' ', h('span', { class: 'dim', text: regionCountWords(home.resources) })),
       ...groups,
       regionAdder(home));
     section.addEventListener('toggle', () => {
+      if (filtering) return; // a section the filter opened stays closed once the filter is cleared
       if (section.open) openRegions.add(home.region);
       else openRegions.delete(home.region);
     });
     regionSections.set(home.region, section);
     return section;
   }
+
+  /** Draws every region's section again for the filter's words, and says how many regions hold a match. */
+  function drawRegions() {
+    for (const home of draft.regions) regionSections.get(home.region)?.replaceWith(regionSection(home));
+    filterLine.textContent = shownWords(regionsShown(draft, filterWords, resourceName).length, filterWords);
+  }
+  filterBox.addEventListener('input', () => {
+    filterWords = filterBox.value;
+    if (draft) drawRegions();
+  });
 
   /** Draws one region's section again, in its place, after a resource is added or taken out. */
   function drawRegion(home) {
@@ -296,8 +318,10 @@ export function createGatherTablesTab({ staff, setStatus }) {
       h('p', { class: 'dim', text: 'An ore or tree node rolls its region\'s own first, highest tier first, each at its chance on the climates ticked.' }),
       h('p', { class: 'dim', text: 'A herb patch draws the region\'s herbs with its climate\'s, by rarity and weight, on the climates ticked.' }),
       (acrossShown = acrossPanel()),
+      h('div', { class: 'actform' }, h('label', { hint: 'Shows only the resources whose names hold these words, in the regions that hold one.' }, 'Show only ', filterBox), ' ', filterLine),
       ...draft.regions.map(regionSection),
     );
+    filterLine.textContent = shownWords(regionsShown(draft, filterWords, resourceName).length, filterWords);
     commonEdit.draw();
     checkEdit();
   }

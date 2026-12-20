@@ -1371,5 +1371,35 @@
       "test/server/staffgathertables.test.js"
     ],
     "why": "A save refuses a herb row by chance, so no save loses a row unsaid."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-filter-by-case",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "name.toLowerCase().includes(words.trim().toLowerCase())",
+    "new": "name.includes(words.trim())",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The filter finds a name whatever case either is typed in."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-filter-by-every-resource",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "home.resources.some((resource) => nameShown(nameOf(resource), words))",
+    "new": "home.resources.every((resource) => nameShown(nameOf(resource), words))",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region shows when any one of its resources matches, not only when all do."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-blank-filter-said",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "  if (!words.trim()) return '';\n",
+    "new": "",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A blank filter says nothing: every region shows."
   }
 ]

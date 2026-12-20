@@ -859,7 +859,9 @@ everywhere herbs. The tables' versions work as today (`server-account/src/gather
 - A new herb has its own Stores row (`herb:745`). Resin from a patch is Forestry's (`wood:resin`).
 - A staff save refuses a herb row by chance; a read drops one.
 
-The patch pictures and names come in the second session.
+The second session made each patch draw its herb's own picture, the found ones cropped to the plant so a patch stands
+on the ground, and gave the Gathering tab a filter by name. The menu, the prompt and the Overworld name a patch for
+its herb.
 
 **A limit:** the game server reads a pixel's region and climate, not its zone. Two zones of one province on one
 climate share a table: the Grazelands and the Ascadian Isles are both Morrowind woodland.
@@ -1259,7 +1261,7 @@ Professions' rule "Online only; DFU's makers untouched" stands for Alchemy as fo
 - **Placement needs province herb tables**, a change to how patches draw, and the Bay must keep working as it does.
 - **Parts come about 4 times as often,** mostly Common ones. A Common part's price will fall; watch the
   Stores and the market.
-- **103 herbs in 44 zones** make the Gathering tab's tables long. The tab needs a filter by herb.
+- **103 herbs in 44 zones** make the Gathering tab's tables long. Its Show only box filters them by name.
 
 ## The sessions
 

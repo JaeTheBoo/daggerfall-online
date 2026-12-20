@@ -12,8 +12,8 @@
 //   patches (net/nodeLaw.js - the clock's, the same for every client),
 //   each where DFU's own nature would stand on that tile (world/
 //   terrainNature.js natureStandsAt: never in a town, on water or a
-//   cliff), as a small cluster of the herb's own world picture (TEXTURE
-//   .254, the plant's item flat - no new art). A patch is gone for the
+//   cliff), as a small cluster of the herb's own world picture (its
+//   item's flat or found picture). A patch is gone for the
 //   day once both its harvests are (herbs and food, PROF0 5.3).
 //   THE PLAN. What E does at a patch - the herbs first while untaken, the
 //   Basket by the act choice key - or what it needs. TOOL-USE: the
@@ -47,9 +47,6 @@ import { getPref } from '../systems/uiPrefs.js';
 import { WORLD_MAP_TILE_DIM } from '../world/terrain/terrainTiles.js';
 import { noteAct } from '../systems/questlines/qlActs.js'; // QL11: the features' acts, heard by the running quests
 
-/** The item flats' archive - every DFU plant's world picture is in it (its template's worldTextureRecord). A new herb
- *  draws its own template's picture. */
-export const HERB_FLAT_ARCHIVE = 254;
 /** A patch is this many of its herb's flats, spread this far (m) about its point, at this times the item's own size. */
 export const PATCH_FLATS = 5;
 export const PATCH_SPREAD = 0.7;
@@ -244,11 +241,15 @@ export function herbKind({ book }) {
         beach: entry.beach ?? null, // AUDIT LANDFORMS II H2: the beach line DFU's own blend draws in a town's pixel
       });
     },
+    /** A patch's picture is its herb's world picture, as its template names it: a Daggerfall plant's TEXTURE.254
+     *  record, Resin's Forestry one, a new herb's found picture, cropped to the plant so it stands on the ground. */
     flatsOf(p) {
       const template = templateByIndex(p.herb);
+      const archive = template?.worldTextureArchive;
       const record = template?.worldTextureRecord;
-      const archive = template?.worldTextureArchive || HERB_FLAT_ARCHIVE;
-      return Number.isInteger(record) ? [{ archive, record, scale: PATCH_SCALE, centers: patchFlats(p) }] : [];
+      return Number.isInteger(archive) && Number.isInteger(record)
+        ? [{ archive, record, scale: PATCH_SCALE, centers: patchFlats(p) }]
+        : [];
     },
     gone,
     mark: (p) => (gone(p) ? null : PATCH_MARK), // NODE-MARKS: on the compass and lit while either harvest stands
