@@ -70,9 +70,9 @@ the pool is that smaller count. The judge works out the plan again from the save
 (`n`) or points (`s`) differ, so a page left open over a raise gives back nothing wrong. The act takes 44 levels and
 220 points at most.
 
-**Not on sale yet.** Both scrolls can be read, but the two wares stay off `SHOP_ON_SALE`. Some texts still say a
-mastery is permanent: the Master Skills page's words and the mastery choice's box. They change when the wares go on
-sale.
+**On sale.** Both wares are on `SHOP_ON_SALE` in `server-account/wrangler.toml`, which every realm's config is made
+from. The Master Skills texts say that only a Mastery Scroll can undo a mastery: the page's lead and its description
+(`MASTER_SKILLS_ABOUT`), and the mastery choice's box (`masteryChoiceRows`).
 
 ## Rules
 

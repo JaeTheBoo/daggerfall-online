@@ -67,7 +67,7 @@ export const MASTER_SKILLS_OFFER_ROWS = Object.freeze([
 
 /** The skill screen's description (enhanced pane; the classic box shows it as rows). */
 export const MASTER_SKILLS_ABOUT = Object.freeze([
-  'Every skill can reach 100. You can master 3 primary, 2 major and 1 minor skill once each reaches 100, and only mastered skills climb past 100, up to 200. A mastery can never be undone. Miscellaneous skills stop at 100.',
+  'Every skill can reach 100. You can master 3 primary, 2 major and 1 minor skill once each reaches 100, and only mastered skills climb past 100, up to 200. Only a Mastery Scroll can undo a mastery. Miscellaneous skills stop at 100.',
   'Each point past 100 is much slower to earn and gives 25% of the boost of a point below 100, with milestone bonuses at 125, 150, 175 and 200.',
   'Past 100 a skill only improves against enemies that are tough for it. Weak enemies and repetition do not help. Below 100, skills rise as before, and mastering a primary skill no longer holds your other skills at 95.',
   'Dangerous dungeons send stronger enemies as your skills pass 100. Easy dungeons, towns and the wilds stay as they are.',
@@ -235,7 +235,7 @@ export function nextMasteryChoice(entity) {
   return masteryCandidates(entity).find((id) => !asked.includes(id)) ?? null;
 }
 
-/** The choice box's rows: what it does, that it is permanent, and the group's count before and after. */
+/** The choice box's rows: what it does, that only a Mastery Scroll undoes it, and the group's count before and after. */
 export function masteryChoiceRows(entity, id, names = {}) {
   const g = careerGroupOf(entity, id);
   const { max, left } = masterySlots(entity, g);
@@ -247,7 +247,7 @@ export function masteryChoiceRows(entity, id, names = {}) {
     `${name} has reached 100. If you master it,`,
     'it can climb past 100, up to 200.',
     '',
-    'This decision cannot be undone.',
+    'Only a Mastery Scroll can undo this.',
     `${MASTERY_GROUP_NAMES[g]} skills: you can master ${max}.`,
     after > 0
       ? `After this: ${after} ${g} ${after === 1 ? 'mastery' : 'masteries'} left.`

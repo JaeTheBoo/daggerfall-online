@@ -1,11 +1,13 @@
 // A scroll bought for Aurum, on the real Worker over node:sqlite: the price taken and the scroll's letter posted in one
 // batch, the same buy asked again never charged twice, every refusal writing nothing, an admin buying as anyone does,
-// and the staff's demand counting each buy under its ware. Then the page's side: a buy id kept until the service answers.
+// and the staff's demand counting each buy under its ware. Then the page's side: a buy id kept until the service answers,
+// and the service's own sale list selling both scrolls.
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { standService } from '../accountDb.mjs';
-import { SHOP_WARES } from '../../src/net/shopLaw.js';
+import { SHOP_WARES, shopOnSaleOf } from '../../src/net/shopLaw.js';
 import { scrollRecord, SCROLL_BUY_ID_RE } from '../../src/net/scrollLaw.js';
 import { POST_SENDER } from '../../src/net/postLaw.js';
 import { shopDemand } from '../../server-account/src/staffShop.js';
@@ -93,9 +95,15 @@ test('SCROLL BUY refusals write nothing: short of the price, a moved price, no b
   const off = await stand({ ...ON, SHOP_ON_SALE: 'title:genesis' });
   const late = await off.registered('Late');
   off.give(late, 5000);
-  assert.equal((await off.buy(late, 'scroll:profession', { buy: FIRST })).body.error, 'aurum-sale', 'off sale until its use is built');
+  assert.equal((await off.buy(late, 'scroll:profession', { buy: FIRST })).body.error, 'aurum-sale', 'a scroll off the sale list cannot be bought');
   const offCard = (await off.ask(late, '/v1/account')).body.shop.wares.map((row) => row.id);
   assert.ok(offCard.includes('title:genesis') && !offCard.some((id) => id.startsWith('scroll:')), 'off sale, a scroll is not on the card at all');
+});
+
+test('SCROLL BUY the sale list every realm is made from sells both scrolls (mutant: a scroll taken off the sale)', () => {
+  const toml = readFileSync(new URL('../../server-account/wrangler.toml', import.meta.url), 'utf8');
+  const onSale = shopOnSaleOf(/^SHOP_ON_SALE = "([^"]*)"$/m.exec(toml)?.[1]);
+  assert.deepEqual(['scroll:profession', 'scroll:mastery'].filter((id) => !onSale.includes(id)), [], 'every scroll is on sale');
 });
 
 test('SCROLL BUY the staff demand: each buy counted under its ware, with the Aurum it took', async (t) => {

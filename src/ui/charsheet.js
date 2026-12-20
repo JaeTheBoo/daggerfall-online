@@ -1134,7 +1134,7 @@ export class CharSheet {
   _masterSkillsPrompt() {
     const e = this.entity;
     // SOFTCAP4: a career page with Master Skills in force - the group's MASTERY: a skill that can be mastered now is
-    // asked about in DFU's Yes/No box (permanent, with the group's count before and after; a second M offers the
+    // asked about in DFU's Yes/No box (a Mastery Scroll undoes it, with the group's count before and after; a second M offers the
     // group's next one), and with none the OK box says the group's count and the rule
     const grp = ['primary', 'major', 'minor'][this.page - 1] ?? null;
     if (grp && masterSkillsActive(e)) {
@@ -1146,7 +1146,7 @@ export class CharSheet {
         const sl = masterySlots(e, grp);
         this.child = new YesNoBoxWindow({ okOnly: true, rows: [
           `${MASTERY_GROUP_NAMES[grp]} skills: ${sl.used} of ${sl.max} mastered.`, '',
-          'A skill can be mastered once it reaches 100.', 'A mastered skill can climb past 100,', 'up to 200. This cannot be undone.'] });
+          'A skill can be mastered once it reaches 100.', 'A mastered skill can climb past 100,', 'up to 200. Only a Mastery Scroll', 'can undo it.'] });
         return;
       }
       const id = pool[(this._masteryPick = ((this._masteryPick ?? -1) + 1)) % pool.length];

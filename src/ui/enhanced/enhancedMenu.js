@@ -5440,7 +5440,7 @@ function statsMaster(detail, m) {
   detail.append(back, pxDivider(t('pause.master.title', 'Master Skills')));
   const lead = !ms.on
     ? (ms.switchable ? t('pause.master.offClassic', 'Off \u2013 your skills stop at 100, as in the original game.') : t('pause.master.off', 'Off.'))
-    : t('pause.master.on', 'Choose the skills that may climb past 100, up to 200. A choice is permanent.');
+    : t('pause.master.on', 'Choose the skills that may climb past 100, up to 200. Only a Mastery Scroll can undo a choice.');
   _masterPane = el('div', 'px-master-lead', lead);
   detail.append(_masterPane);
   if (_masterNote) detail.append(el('div', 'px-master-note', _masterNote));
