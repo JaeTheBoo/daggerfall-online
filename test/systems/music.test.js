@@ -470,7 +470,7 @@ test('AUDIT 19 1:1: every host feeds the ONE music director', () => {
 
   for (const host of ['src/scenes/exterior.js', 'src/scenes/world.js']) {
     const text = hostText(host);
-    assert.match(text, /createMusicDirector\(\)/, `${host} has no music director`);
+    assert.match(text, /createMusicDirector\((\{ place: [\w.]+ \})?\)/, `${host} has no music director`);
     assert.match(text, /musicDirector\.update\(/, `${host} never feeds it`);
     assert.match(text, /modes\?\.musicContext\?\.\(\)/,
       `${host} must merge the mode host's half of the context`);
@@ -491,7 +491,7 @@ test('AUDIT 19 1:1: every host feeds the ONE music director', () => {
   // that through, so the list is the whole set.
   for (const host of ['src/scenes/exterior.js', 'src/scenes/world.js', 'src/scenes/dungeon.js']) {
     const text = hostText(host);
-    assert.match(text, /createMusicDirector\(\)/, `${host} has no music director`);
+    assert.match(text, /createMusicDirector\((\{ place: [\w.]+ \})?\)/, `${host} has no music director`);
     assert.match(text, /musicDirector\.update\(/, `${host} never feeds it`);
   }
   const dh = readFileSync('src/scenes/dungeon.js', 'utf8');

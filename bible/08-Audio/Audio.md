@@ -48,6 +48,13 @@ WebAudio code.
   the highest level wins, then the next level down, so Hammerfell/Mountain/Dungeon/Daedra/Combat beats Combat alone,
   and Combat alone beats Hammerfell/Mountain/Dungeon/Daedra. A region tag names a region or a whole province. A
   special tag (the court, the title, the intro, a made score) plays only in its moment.
+- **The place's facts** (`src/systems/song/musicPlace.js`, wired by `src/scenes/musicPlaceHost.js`). The world host
+  reads them each frame. A Bay region is tagged with its own name and its province's; past the Bay the province's
+  region names the province. The climate is the map's at the player's pixel. A dungeon's enemies are the family most
+  of its encounter table belongs to, a mod's table where one is on, and a tie goes to the rarer family. DFU's enemy
+  groups set the families; the atronachs, which those groups leave out, count as Daedra. Combat lasts while a foe is
+  alerted to the player or a duel, bout or hostile ship holds them, and six seconds after. The location is the
+  town's name inside its bounds, a dungeon's inside it, and a building's beside its town's.
 - **Two layers** (`src/systems/song/musicPlaylists.js`). The player's own tag sets come first and the game's second,
   so a player's Hammerfell song plays all over Hammerfell, its taverns and dungeons too. The game's sets are DFU's
   playlists, each tagged where AssignPlaylist plays it: with nothing of the player's, every place plays DFU's list.
@@ -103,11 +110,12 @@ it); the limiter; MIDI out; and the enhanced sounds above. DFU plays nothing on 
 - `src/systems/music.js`, `src/systems/song/songPlayer.js`, `src/systems/song/songManager.js`, `src/systems/gmSynth.js`
 - `src/systems/song/musicTags.js`, `src/systems/song/musicPlaylists.js`, `src/systems/song/taggedSongManager.js` - the
   music tags, the two layers and the songs in turn
+- `src/systems/song/musicPlace.js`, `src/scenes/musicPlaceHost.js` - the place's facts
 - `src/systems/enhancedSounds.js`, `src/systems/wind/windAudio.js`, `src/systems/soundscape/`,
   `src/systems/horse/horseVoice.js`
 - `src/systems/monsterVolume.js`, `src/systems/animalVolume.js` - the extra sliders
 - `test/systems/audio.test.js`, `test/systems/audio3d.test.js`, `test/systems/music.test.js`,
   `test/systems/gatemix_limiter.test.js`, `test/systems/volume_sliders.test.js`, `test/systems/midiout1.test.js`,
-  `test/systems/musictags.test.js`, `test/systems/taggedsongmanager.test.js`,
+  `test/systems/musictags.test.js`, `test/systems/taggedsongmanager.test.js`, `test/systems/musicplace.test.js`,
   `test/systems/soundscape/soundbeds.test.js`, `test/systems/horse/horsevoice.test.js`,
   `test/scenes/soundscapehost.test.js`

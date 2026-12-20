@@ -823,6 +823,7 @@ import { AmbientEffects, EXTERIOR_AMBIENT_WAITS, presetForExterior } from '../sy
 import { createWetness } from '../systems/weather/wetness.js';   // the wet ground
 import { createWeatherFront, blendTerms, soundWeather, fallTerms, phaseTerms } from '../systems/weather/weatherFront.js';   // WX2: the front reaches the ground; RAIN-SPRINKLE: the look of what falls; AUDIT PRECIP FALL-3: the deck's light and the fall's fog
 import { fetchBytes, loadMagicRegistries, seasonOverride, createSkyController, createPlayerTicker, createRestDeps, plainLines, wireInfectionVideos, createMusicDirector, motorStats, climbingDeps, parkourDeps, createDetectFeed, foeNearbyRecord, nearbyLootRecords, claimFrame, frameAlive, frameHeld, applyFallLanding, ensureAudio, applyMotorEffectFlags, adjustFallStart, offsetArrows, populatesWanderingNpcs, endRunToTitleMenu, exitToTitleMenu, subscribeFoePools, sensesContext, routeMouseDrag , raisePlayerSkills, liveEnchantFoes, liveEnchantFoeSinks, enchantFoeHost, liveCastEngine, realmSaveSink, setRealmSaveSink, setBeforeTitleExit } from './shared.js';   // TP1: PlayerEntity.RaiseSkills   // EC1: the live enchant pool + its sinks router; AUDIT 58: the membership question the Wabbajack door asks too
+import { createMusicPlaceHost } from './musicPlaceHost.js';   // the music tags' place facts
 import { getNearbyObjects } from '../systems/nearbyObjects.js';   // X9: the dispel sweep filters the same scan
 import { dispelNearby, liveBundles, attemptSoulTrap, SOUL_TRAP_TEXT } from '../systems/mysticism.js';   // X9: the destroy law (destroyed, not killed); WBX7: the kill's soul trap roll, for the court's boss
 import { climbRigInput } from '../player/climb/climbPose.js';   // CLIMB6: the body's limbs on the climb
@@ -6281,7 +6282,19 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // which in this host IS `_musicLoc`: the per-pixel DFLocation object
   // the rect test already reads, compared by identity as DFU's is.
   const _holidayText = new HolidayTextTimer();
-  const musicDirector = createMusicDirector();
+  const musicPlace = createMusicPlaceHost({   // the music tags' facts: region, climate, the dungeon's foes, the fight, the place's name
+    mode: () => modes?.mode ?? 'exterior',
+    pixel: playerTravelPixel,
+    regionAt: (x, y) => maps.getRegionIndexAt(x, y),
+    climateAt: (x, y) => maps.getClimateIndex(x, y),
+    location: () => _musicLoc,
+    inLocationRect: () => _musicInLocationRect(),
+    dungeonLocation: () => modes?.dungeonLocation ?? null,
+    building: () => modes?.interiorBuilding ?? null,
+    foes: () => ((modes?.mode ?? 'exterior') === 'exterior' ? exteriorFoePool() : (modes?.insideFoes?.() ?? [])),
+    otherFight: () => duelEnemyNear() || navalHostileNear(),
+  });
+  const musicDirector = createMusicDirector({ place: musicPlace.facts });
   ensureAudio(fetchBytes);
   // C9: the exterior FP weapon (host rule - every motor host carries
   // it). AUDIT 17e F38 / RETIRING A FLAG DELETES THE SENTENCE: the

@@ -59,5 +59,75 @@
       "test/systems/taggedsongmanager.test.js"
     ],
     "note": "A song that played to its end starts again instead of handing over to the next."
+  },
+  {
+    "name": "MP-province-dropped",
+    "file": "src/systems/song/musicPlace.js",
+    "old": "Object.freeze(region < BAY_REGION_COUNT ? [name, BAY_PROVINCE_BY_RACE[REGION_RACES[region]] ?? name] : [name]),",
+    "new": "Object.freeze([name]),",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "A song tagged Hammerfell never plays in Sentinel or the Alik'r: a Bay region names itself alone."
+  },
+  {
+    "name": "MP-tie-to-vermin",
+    "file": "src/systems/song/musicPlace.js",
+    "old": "const FAMILY_TIE_ORDER = Object.freeze(['daedra', 'undead', 'orcs', 'monsters', 'humans', 'beasts']);",
+    "new": "const FAMILY_TIE_ORDER = Object.freeze(['beasts', 'humans', 'monsters', 'orcs', 'undead', 'daedra']);",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "A Harpy Nest and a Giant Stronghold play the beasts' songs: the rats and bats win every tie."
+  },
+  {
+    "name": "MP-atronachs-unnamed",
+    "file": "src/systems/song/musicPlace.js",
+    "old": "if (group === ENEMY_GROUPS.Daedra || row.affinity === 'Golem') return 'daedra';",
+    "new": "if (group === ENEMY_GROUPS.Daedra) return 'daedra';",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "The atronachs count as monsters, so a Laboratory's Daedra count short."
+  },
+  {
+    "name": "MP-no-hold",
+    "file": "src/systems/song/musicPlace.js",
+    "old": "      return nowMs - lastFightMs < holdMs ? 'combat' : 'exploration';",
+    "new": "      return fighting ? 'combat' : 'exploration';",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "The combat song drops the moment a foe steps out of sight, and starts again when it steps back."
+  },
+  {
+    "name": "MP-unaware-foes-fight",
+    "file": "src/scenes/musicPlaceHost.js",
+    "old": "reads.foes().some(foeAlerted)",
+    "new": "reads.foes().some(Boolean)",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "Any foe nearby is a fight: a dungeon plays its combat songs before anything has noticed the player."
+  },
+  {
+    "name": "MP-town-in-the-wilds",
+    "file": "src/scenes/musicPlaceHost.js",
+    "old": "(mode !== 'exterior' || reads.inLocationRect() ? reads.location() : null)",
+    "new": "reads.location()",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "A town's song plays across its whole map pixel, out in the wilds past its walls."
+  },
+  {
+    "name": "MP-director-ignores-place",
+    "file": "src/scenes/shared.js",
+    "old": "const merged = { ...place?.(), ...base, ...(overlay ?? {}) };",
+    "new": "const merged = { ...base, ...(overlay ?? {}) };",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "The world host's facts never reach the tags: a song for a region, climate, foe family, fight or named place never plays."
   }
 ]

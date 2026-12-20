@@ -314,7 +314,8 @@ test('M-FM: Audio/AlternateMusic reaches the playlists, through ONE read', () =>
     'the read belongs inside createMusicDirector');
   for (const host of ['world.js', 'exterior.js', 'dungeon.js']) {
     const h = readFileSync(new URL(`../../src/scenes/${host}`, import.meta.url), 'utf8');
-    assert.match(h, /createMusicDirector\(\)/, `${host} still calls it bare - and now gets the setting`);
+    // bare, or with the place's facts alone: never the setting
+    assert.match(h, /createMusicDirector\((\{ place: [\w.]+ \})?\)/, `${host} still calls it bare - and now gets the setting`);
     assert.doesNotMatch(h, /getBool\('Audio', 'AlternateMusic'\)/,
       `${host} must NOT read the setting itself - that is the shape this fixes`);
   }

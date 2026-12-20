@@ -2410,7 +2410,7 @@ export function exitToTitleMenu() {
   if (typeof location !== 'undefined') location.href = location.pathname;
 }
 
-export function createMusicDirector({ fm = null, play = null, stop = null, playing = null } = {}) {
+export function createMusicDirector({ fm = null, play = null, stop = null, playing = null, place = null } = {}) {
   const isPlaying = playing ?? (() => music.playing);
   let _lastEnvironment = null;
   // M-FM: Audio/AlternateMusic, and it is read HERE rather than at the
@@ -2440,9 +2440,9 @@ export function createMusicDirector({ fm = null, play = null, stop = null, playi
   return {
     manager,
     /** One frame. `base` is the host's half; `overlay` is the mode host's
-     *  (worldModes.musicContext()), or null outdoors. */
+     *  (worldModes.musicContext()), or null outdoors; `place` answers the tags' facts. */
     update(base, overlay = null) {
-      const merged = { ...base, ...(overlay ?? {}) };
+      const merged = { ...place?.(), ...base, ...(overlay ?? {}) };
       // AUDIT 21 (music lane, F4): DFU's temple arm writes NOTHING when
       // GetTempleIndex returns -1, so the environment holds - walk into an
       // unresolvable temple from a city street and the city track keeps
