@@ -1,5 +1,5 @@
 // The Profession and Mastery Scrolls as law, items and pictures: their wares in the shop, their rows in the item law,
-// bound and pack-only, the lines their card shows, and their pictures repainted from the player's parchment.
+// bound and pack-only, the lines their card shows, and their pictures: Ravenmore's scroll, snapped to the palette.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -33,16 +33,17 @@ import { itemFindings, lawTemplate } from '../../../src/systems/item/itemLaw.js'
 import { templateByIndex, setItemFields } from '../../../src/systems/item/itemTemplates.js';
 import { isBound, isPackOnly } from '../../../src/systems/item/itemBound.js';
 import { SCROLL_ROWS, isScroll, scrollCardLines } from '../../../src/systems/scrolls/scrolls.js';
+import { readFileSync } from 'node:fs';
 import {
   SCROLL_ARCHIVE,
   SCROLL_ART,
-  SCROLL_PAPER_INDICES,
-  SCROLL_BAND_INDICES,
-  paintScroll,
+  scrollPictureUrl,
   registerScrollArt,
   _resetScrollArt,
 } from '../../../src/world/scrollArt.js';
 import { setDfLookPalette, dfLookPaletteRgb } from '../../../src/world/dfLook.js';
+import { ICON_BOX, CORD_HUES, painted, scrollPictures, toHsl } from '../../../tools/ravenmoreScrolls.mjs';
+import { readPng } from '../../../tools/pngIO.mjs';
 import { PSEUDO_ARCHIVES } from '../../../src/world/eliteGates/pseudoArchives.js';
 
 const BUY_ID = '0123456789abcdef';
@@ -115,58 +116,102 @@ test('SCROLLS the item: a law row for each, read headless, bound, pack-only and 
   assert.ok(SCROLL_LAW_ROWS.every((row) => row.bound && row.packOnly && row.baseWeight === 0 && row.basePrice === 0));
 });
 
-/** A palette of 255 colours: a coarse cube, with the parchment's own paper browns and band reds where TEXTURE.209 has them. */
+/** A palette of 255 colours: a coarse cube. */
 function fakePalette() {
   const colours = Array.from({ length: 256 }, (_, index) => {
     const cell = Math.max(0, index - 1) % 216;
     return [Math.floor(cell / 36) * 51, (Math.floor(cell / 6) % 6) * 51, (cell % 6) * 51];
   });
-  SCROLL_PAPER_INDICES.forEach((index, step) => (colours[index] = [120 + step * 3, 88 + step * 2, 56 + step]));
-  colours[70] = [160, 118, 74];
-  colours[247] = [70, 22, 0];
-  colours[248] = [86, 28, 0];
-  colours[249] = [102, 33, 1];
   return { getRed: (i) => colours[i][0], getGreen: (i) => colours[i][1], getBlue: (i) => colours[i][2] };
 }
-/** A picture of four texels: paper, band, a colour of neither, and a clear one. */
-const parchment = (palette) => {
-  const texel = (index) => [palette.getRed(index), palette.getGreen(index), palette.getBlue(index), 255];
-  return { width: 4, height: 1, data: new Uint8Array([...texel(70), ...texel(249), ...texel(30), 9, 9, 9, 0]) };
-};
+/** A picture of three texels: two painted colours and a clear one. */
+const painting = () => ({ width: 3, height: 1, data: new Uint8Array([120, 200, 90, 255, 210, 60, 40, 255, 9, 9, 9, 0]) });
 
-test('SCROLLS the art: the paper painted green or red, the band gold, every other texel and the clear one left as they were, each colour the palette\'s own; registered once, two stand-ins built from the player\'s record', async () => {
+test('SCROLLS the art: registered once, two stand-ins, each its own vendored picture fetched, decoded and snapped to the player\'s palette with its clear texel untouched; with no palette, the picture as painted (mutants: the palette never asked; grain added; one picture for both)', async () => {
   const palette = fakePalette();
   setDfLookPalette(palette);
   try {
-    const source = parchment(palette);
     const paletteRgb = /** @type {Uint8Array} */ (dfLookPaletteRgb());
     const inPalette = (rgb) => Array.from({ length: 256 }, (_, i) => i).some((i) => paletteRgb[i * 3] === rgb[0] && paletteRgb[i * 3 + 1] === rgb[1] && paletteRgb[i * 3 + 2] === rgb[2]);
-    const green = paintScroll(source, 'profession', paletteRgb).data;
-    const red = paintScroll(source, 'mastery', paletteRgb).data;
-    assert.ok(green[1] > green[0] && green[1] > green[2], `profession paper green: ${[...green.slice(0, 3)]}`);
-    assert.ok(red[0] > red[1] && red[0] > red[2], `mastery paper red: ${[...red.slice(0, 3)]}`);
-    for (const out of [green, red]) {
-      assert.ok(out[4] > out[5] && out[5] > out[6], `band gold: ${[...out.slice(4, 7)]}`);
-      assert.deepEqual([...out.slice(8, 12)], [...source.data.slice(8, 12)], 'a texel of neither family stands');
-      assert.deepEqual([...out.slice(12, 16)], [9, 9, 9, 0], 'a clear texel untouched');
-      for (let i = 0; i < 12; i += 4) assert.ok(inPalette([...out.slice(i, i + 3)]), 'snapped to the palette');
-    }
-    assert.deepEqual([...source.data.slice(0, 4)], [160, 118, 74, 255], 'the source untouched');
-
     _resetScrollArt();
+    assert.equal(registerScrollArt(() => 99), 0, 'no decoder, nothing registered');
     const entries = [];
-    assert.equal(registerScrollArt((list) => (entries.push(...list), list.length)), 2);
-    assert.equal(registerScrollArt(() => 99), 0, 'once');
-    assert.deepEqual(entries.map((entry) => [entry.archive, entry.record, entry.standIn]), [[SCROLL_ARCHIVE, 0, true], [SCROLL_ARCHIVE, 1, true]]);
     const asked = [];
-    const built = await entries[1].build({ classicRgba: async (archive, record) => (asked.push([archive, record]), source) });
-    assert.deepEqual(asked, [[209, 5]], "the player's parchment");
-    assert.deepEqual([...built.data], [...red]);
-    assert.equal(await entries[0].build({ classicRgba: async () => null }), null, 'no record, no picture');
+    const fetchBytes = async (url) => (asked.push(url), new Uint8Array([1]));
+    let decoded = painting();
+    const decode = async () => decoded;
+    assert.equal(registerScrollArt((list) => (entries.push(...list), list.length), decode, fetchBytes), 2);
+    assert.equal(registerScrollArt(() => 99, decode, fetchBytes), 0, 'once');
+    assert.deepEqual(entries.map((entry) => [entry.archive, entry.record, entry.standIn]), [[SCROLL_ARCHIVE, 0, true], [SCROLL_ARCHIVE, 1, true]]);
+    const built = await entries[1].build();
+    assert.ok(asked[0].endsWith('vendor/ravenmore-icons/scroll-mastery.png'), `the Mastery Scroll's own picture: ${asked[0]}`);
+    assert.equal(scrollPictureUrl('profession').endsWith('vendor/ravenmore-icons/scroll-profession.png'), true);
+    for (let i = 0; i < 8; i += 4) assert.ok(inPalette([...built.data.slice(i, i + 3)]), `snapped to the palette: ${[...built.data.slice(i, i + 3)]}`);
+    assert.deepEqual([...built.data.slice(0, 3)], [102, 204, 102], 'the nearest colour, no grain added');
+    assert.deepEqual([...built.data.slice(8, 12)], [9, 9, 9, 0], 'a clear texel untouched');
+    decoded = { width: 16, height: 1, data: new Uint8Array(Array.from({ length: 16 }, () => [128, 128, 128, 255]).flat()) };
+    const flat = (await entries[0].build()).data;
+    assert.ok([...flat].every((value, i) => value === flat[i % 4]), 'a flat colour stays flat: no grain added');
+    decoded = painting();
+    setDfLookPalette(null);
+    assert.deepEqual([...(await entries[0].build()).data], [...painting().data], 'no palette: as painted');
   } finally {
     setDfLookPalette(null);
     _resetScrollArt();
   }
+});
+
+/** The vendored picture of one scroll, as RGBA. @param {'profession' | 'mastery'} kind */
+const vendored = (kind) => readPng(readFileSync(new URL(`../../../vendor/ravenmore-icons/scroll-${kind}.png`, import.meta.url)));
+
+test('SCROLLS the vendored pictures: both the size of Daggerfall\'s scroll icon or less, hard-edged, the same scroll, its cord green on the Profession Scroll and red on the Mastery Scroll', () => {
+  const [profession, mastery] = [vendored('profession'), vendored('mastery')];
+  for (const picture of [profession, mastery]) {
+    assert.ok(picture.width <= ICON_BOX.width && picture.height <= ICON_BOX.height, `${picture.width} x ${picture.height}`);
+    for (let i = 3; i < picture.data.length; i += 4) assert.ok(picture.data[i] === 0 || picture.data[i] === 255, 'no soft edge');
+  }
+  assert.deepEqual([profession.width, profession.height], [mastery.width, mastery.height]);
+  const cordHues = (picture, other) => {
+    const hues = [];
+    for (let i = 0; i < picture.data.length; i += 4) {
+      const differs = [0, 1, 2].some((channel) => picture.data[i + channel] !== other.data[i + channel]);
+      if (picture.data[i + 3] && differs) hues.push(toHsl([...picture.data.slice(i, i + 3)])[0]);
+    }
+    return hues;
+  };
+  const green = cordHues(profession, mastery);
+  const red = cordHues(mastery, profession);
+  assert.ok(green.length > 20 && green.length === red.length, `the cord's texels: ${green.length}`);
+  assert.ok(green.every((hue) => hue > 60 && hue < 160), 'the Profession Scroll\'s cord is green');
+  assert.ok(red.every((hue) => hue < 30 || hue > 330), 'the Mastery Scroll\'s cord is red');
+});
+
+test('SCROLLS the tool: Ravenmore\'s scroll turned, shrunk into the icon box with hard edges, its orange-red cord painted green or red and its tan paper and brown spiral kept (mutants: the cord rule takes the spiral; the box ignored)', () => {
+  const size = 64;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 16; y < 48; y++) {
+    for (let x = 8; x < 56; x++) {
+      const colour = x < 20 ? [90, 50, 25] : x >= 30 && x < 34 ? [200, 70, 30] : [210, 170, 120];
+      data.set([...colour, 255], (y * size + x) * 4);
+    }
+  }
+  const { profession, mastery } = scrollPictures({ width: size, height: size, data });
+  assert.ok(profession.width <= ICON_BOX.width && profession.height <= ICON_BOX.height);
+  const huesOf = (picture) => {
+    const hues = new Set();
+    for (let i = 0; i < picture.data.length; i += 4) {
+      assert.ok(picture.data[i + 3] === 0 || picture.data[i + 3] === 255, 'hard edges');
+      if (picture.data[i + 3]) hues.add(Math.round(toHsl([...picture.data.slice(i, i + 3)])[0] / 10) * 10);
+    }
+    return hues;
+  };
+  assert.ok([...huesOf(profession)].some((hue) => hue >= 90 && hue <= 110), 'a green cord');
+  assert.ok(![...huesOf(mastery)].some((hue) => hue >= 60 && hue <= 160), 'no green on the red one');
+  const texels = { width: 3, height: 1, data: new Uint8Array([200, 70, 30, 255, 210, 170, 120, 255, 120, 66, 34, 255]) };
+  const [cord, paper, spiral] = [0, 4, 8].map((at) => toHsl([...painted(texels, CORD_HUES.profession).data.slice(at, at + 3)]));
+  assert.ok(Math.abs(cord[0] - CORD_HUES.profession) < 2, `the cord takes the paint: ${cord}`);
+  assert.ok(Math.abs(paper[0] - toHsl([210, 170, 120])[0]) < 2, `the paper keeps its hue: ${paper}`);
+  assert.ok(Math.abs(spiral[0] - toHsl([120, 66, 34])[0]) < 2, `the spiral keeps its hue: ${spiral}`);
 });
 
 test('SCROLLS the archive: registered in the pseudo-archives at its own number and owner', () => {

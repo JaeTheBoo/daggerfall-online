@@ -617,5 +617,55 @@
       "test/systems/scrolls/scrollread.test.js"
     ],
     "note": "A craft specialized in at 50 shows the press."
+  },
+  {
+    "name": "SCROLLS-art-palette-never-asked",
+    "file": "src/world/scrollArt.js",
+    "old": "        return dfLook(picture, lookSeed(SCROLL_ARCHIVE, SCROLL_ART[kind]), { grain: 0 });",
+    "new": "        return picture;",
+    "tests": [
+      "test/systems/scrolls/scrolls.test.js"
+    ],
+    "note": "Each picture is snapped to the player's palette."
+  },
+  {
+    "name": "SCROLLS-art-one-picture-for-both",
+    "file": "src/world/scrollArt.js",
+    "old": "  new URL(`../../vendor/ravenmore-icons/scroll-${kind}.png`, import.meta.url).href;",
+    "new": "  new URL(`../../vendor/ravenmore-icons/scroll-profession.png`, import.meta.url).href;",
+    "tests": [
+      "test/systems/scrolls/scrolls.test.js"
+    ],
+    "note": "Each scroll fetches its own picture."
+  },
+  {
+    "name": "SCROLLS-art-grain-added",
+    "file": "src/world/scrollArt.js",
+    "old": "{ grain: 0 });",
+    "new": "{ grain: 40 });",
+    "tests": [
+      "test/systems/scrolls/scrolls.test.js"
+    ],
+    "note": "The painting carries its own grain; none is added."
+  },
+  {
+    "name": "SCROLLS-tool-cord-takes-the-spiral",
+    "file": "tools/ravenmoreScrolls.mjs",
+    "old": "  (hue < 19 || hue > 340) && saturation > 0.5 && lightness > 0.24 && lightness < 0.7;",
+    "new": "  (hue < 25 || hue > 340) && saturation > 0.5 && lightness > 0.24 && lightness < 0.7;",
+    "tests": [
+      "test/systems/scrolls/scrolls.test.js"
+    ],
+    "note": "The spiral's brown is not the cord's orange-red."
+  },
+  {
+    "name": "SCROLLS-tool-box-height-ignored",
+    "file": "tools/ravenmoreScrolls.mjs",
+    "old": "  const scale = Math.min(box.width / source.width, box.height / source.height, 1);",
+    "new": "  const scale = Math.min(box.width / source.width, 1);",
+    "tests": [
+      "test/systems/scrolls/scrolls.test.js"
+    ],
+    "note": "The icon fits the box both ways."
   }
 ]

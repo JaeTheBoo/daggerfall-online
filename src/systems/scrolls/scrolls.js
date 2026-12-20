@@ -1,11 +1,11 @@
 // @ts-check
 // The Profession Scroll and the Mastery Scroll as items: their rows registered with their names and pictures, and the
 // lines their card shows. net/scrollLaw.js holds what the account service shares with the page; world/scrollArt.js
-// paints them. Importing this file registers both, so every door that draws an item's picture draws them.
+// loads their pictures. Importing this file registers both, so every door that draws an item's picture draws them.
 import { registerCustomTemplates, setItemFields } from '../item/itemTemplates.js';
 import { addItem } from '../inventory.js';
 import { t } from '../textManager.js';
-import { addVendorTextures } from '../textureReplacement.js';
+import { addVendorTextures, decodePng } from '../textureReplacement.js';
 import { SCROLL_ARCHIVE, SCROLL_ART, registerScrollArt } from '../../world/scrollArt.js';
 import { SCROLLS, SCROLL_KINDS, scrollLawRowOf, scrollOfItem, scrollRecord } from '../../net/scrollLaw.js';
 
@@ -21,7 +21,7 @@ export const SCROLL_ROWS = Object.freeze(
   ),
 );
 registerCustomTemplates(SCROLL_ROWS);
-registerScrollArt(addVendorTextures);
+registerScrollArt(addVendorTextures, decodePng);
 
 /**
  * Whether an item is a Profession Scroll or a Mastery Scroll.

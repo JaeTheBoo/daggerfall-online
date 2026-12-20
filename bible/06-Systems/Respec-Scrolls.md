@@ -24,10 +24,11 @@ the service answers, so a lost answer is never a second charge. After a buy the 
 nothing, sells for nothing and stacks with its own kind. The item law reads both rows headless, on the relay
 too (`src/systems/item/lawLeafRows.js`). A claim from the mailbox puts the scroll in the pack of the character played.
 
-**The pictures** (`src/world/scrollArt.js`). Both are Daggerfall's rolled parchment, TEXTURE.209 record 5, read from
-the player's own ARENA2 when first asked. Its paper is repainted moss green or oxblood red and its band gold, each at
-its own lightness, then snapped to the player's ART_PAL.COL with no added grain. They stand under pseudo-archive
-38371, records 0 and 1.
+**The pictures** (`src/world/scrollArt.js`). Both are a rolled scroll from Ravenmore's Fantasy Icon Pack, its cord
+green on the Profession Scroll and red on the Mastery Scroll (`vendor/ravenmore-icons`). `tools/ravenmoreScrolls.mjs`
+makes them from the pack's icon: turned to lie flat, shrunk to Daggerfall's scroll icon size with hard edges, and the
+cord painted. The game fetches each when first asked and snaps it to the player's ART_PAL.COL with no added grain.
+They stand under pseudo-archive 38371, records 0 and 1. The About screen credits the pack.
 
 **A Profession Scroll read** (`src/scenes/profScrollHost.js`, `src/ui/professions/profScrollPress.js`). On the
 Professions page, a craft that holds a place past rank 50 shows a press while the pack holds a scroll, a home holds the
@@ -85,7 +86,7 @@ sale.
 
 - `src/net/scrollLaw.js`: the scrolls, their law rows, the buy id and the record the service posts.
 - `src/systems/scrolls/scrolls.js`: the rows registered with names and pictures, and the card's lines.
-- `src/world/scrollArt.js`: the two pictures.
+- `src/world/scrollArt.js`: the two pictures; `tools/ravenmoreScrolls.mjs` makes them from the pack's icon.
 - `server-account/src/aurum.js` `buyScroll` and its letter (`scrollLetter`); `server-account/src/staffShop.js` counts
   each buy under its ware.
 - `test/systems/scrolls/scrolls.test.js`: the law, the shop wares, the item and the art.
