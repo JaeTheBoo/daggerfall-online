@@ -1,0 +1,63 @@
+[
+  {
+    "name": "MT-ladder-counts-levels",
+    "file": "src/systems/song/musicTags.js",
+    "old": "    if (tags[level]?.length) rank += 2 ** index;",
+    "new": "    if (tags[level]?.length) rank += 1;",
+    "tests": [
+      "test/systems/musictags.test.js"
+    ],
+    "note": "Four low tags outrank one high tag: a Hammerfell/Mountain/Dungeon/Daedra song beats a Combat song in a fight."
+  },
+  {
+    "name": "MT-special-ignored",
+    "file": "src/systems/song/musicTags.js",
+    "old": "  if ((tags.special ?? null) !== (place.special ?? null)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/systems/musictags.test.js"
+    ],
+    "note": "A court song plays in the street, and a street song in the court."
+  },
+  {
+    "name": "MT-player-layer-ignored",
+    "file": "src/systems/song/musicPlaylists.js",
+    "old": "  if (playerWinners.length) return",
+    "new": "  if (false) return",
+    "tests": [
+      "test/systems/musictags.test.js"
+    ],
+    "note": "The player's tagged songs never play: the game's own playlists answer every place."
+  },
+  {
+    "name": "MT-any-silence-advances",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "      if (songFinished) this.playNextSong();",
+    "new": "      if (songEnded) this.playNextSong();",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "Before the first click the playlist turns every frame, so DFU's first pick is never heard."
+  },
+  {
+    "name": "MT-always-loop",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "    return new Set(this.currentPlaylist ?? NO_SONGS).size <= 1;",
+    "new": "    return true;",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js",
+      "test/systems/audit21_music.test.js"
+    ],
+    "note": "Every song loops, so a tag's other songs never play."
+  },
+  {
+    "name": "MT-director-never-finishes",
+    "file": "src/scenes/shared.js",
+    "old": "songFinished: soundingLastFrame && !sounding",
+    "new": "songFinished: false",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "A song that played to its end starts again instead of handing over to the next."
+  }
+]

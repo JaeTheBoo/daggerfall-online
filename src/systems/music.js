@@ -51,6 +51,7 @@ export class MusicService {
     this._current = null;
     this._switch = null; // DISC20-B: { from, to, timer } while a song fades out before the next
     this._made = new Map(); // WB7: songs made in code (systems/gate/gateScore.js), by their own names beside MIDI.BSA's
+    this._loop = true; // whether the song last asked for loops or plays once (playSong)
     this._later = (fn, ms) => setTimeout(fn, ms); // DISC20-B: the fade's clock, a seam for the tests
     this._cancelLater = (id) => clearTimeout(id);
     // 2026-08-27: the MusicVolume setting is LIVE in fact, not just in
@@ -84,7 +85,7 @@ export class MusicService {
     this.player = null;
     if (again) this._playBuiltIn(again);
     // AUDIT: a song asked for before the first gesture waited for an AudioContext; a device needs none
-    else if (output && this._pending && this.playSong(this._pending)) this._pending = null;
+    else if (output && this._pending && this.playSong(this._pending, { loop: this._loop })) this._pending = null;
   }
 
   /** MIDI-OUT1: is the music on a device? */
@@ -184,7 +185,7 @@ export class MusicService {
       // run yet, so retry on the next frame rather than racing it.
       const tryStart = () => {
         if (!this._pending) return;
-        if (this.playSong(this._pending)) this._pending = null;
+        if (this.playSong(this._pending, { loop: this._loop })) this._pending = null;
       };
       tryStart();
       if (this._pending && typeof requestAnimationFrame !== 'undefined') {
@@ -209,8 +210,11 @@ export class MusicService {
   }
 
   /** Play one song BY ARCHIVE NAME. Returns false when there is no
-   *  archive, no context yet, or no such song - never throws. */
-  playSong(name) {
+   *  archive, no context yet, or no such song - never throws. `loop` false
+   *  plays it once, so the director can hand over to the next song of a
+   *  tag's playlist; every other caller keeps the loop. */
+  playSong(name, { loop = true } = {}) {
+    this._loop = loop !== false;
     const player = this._ensurePlayer(this._made.has(name));
     if (!player) {
       // No context yet: remember it for the gesture hook rather than
@@ -228,6 +232,7 @@ export class MusicService {
       if (name === this._switch.from) {
         this._cancelSwitch();
         this._current = name;
+        this._applyLoop();
         this._fadeSounding(1, MUSIC_FADE_IN_S);
         return true;
       }
@@ -235,7 +240,10 @@ export class MusicService {
       this._current = name;
       return true;
     }
-    if (this._current === name && this.playing) return true;
+    if (this._current === name && this.playing) {
+      this._applyLoop();
+      return true;
+    }
     if (this.playing && this._current !== null) {
       this._beginSwitch(name);
       return true;
@@ -300,6 +308,12 @@ export class MusicService {
     }, seconds * 1000);
   }
 
+  /** The song sounding takes the latest request's loop: a song kept across a change of playlist may now end, or loop. */
+  _applyLoop() {
+    if (this.player) this.player.loop = this._loop;
+    this._audio?.setLoop?.(this._loop);
+  }
+
   _cancelSwitch() {
     if (!this._switch) return;
     this._cancelLater(this._switch.timer);
@@ -336,6 +350,7 @@ export class MusicService {
       }
     }
     this._current = name;
+    player.loop = this._loop;
     const fresh = !(player.playing && player.song === song);
     // AUDIT MIDI-OUT1: down BEFORE the play as well - the MIDI player queues its first window inside play(), at the
     // fade it holds then, so a fade still up struck the first notes at full before the rise began
@@ -390,6 +405,7 @@ export class MusicService {
       this._playBuiltIn(name);
       return;
     }
+    player.loop = this._loop;
     if (player.play(buffer)) {
       player.fadeTo?.(0, 0);
       player.fadeTo?.(1, MUSIC_FADE_IN_S);

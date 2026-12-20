@@ -42,6 +42,18 @@ WebAudio code.
   a synthesised voice bank (`src/systems/gmSynth.js`), with two-operator FM voices, the synthesis the game's songs were
   arranged for. `src/systems/song/songManager.js` carries DFU's playlists verbatim, FM lists included; the sandstorm
   plays DFU's default arm and the ashfall plays overcast's songs.
+- **Music tags** (`src/systems/song/musicTags.js`): a song plays where its tags say. A tag set names values at some of
+  eight levels, lowest first: weather, time of day, region, climate, place type, the dungeon's main enemies, combat or
+  exploration, and a named location. A level left open matches any place. Among the sets that match, the one naming
+  the highest level wins, then the next level down, so Hammerfell/Mountain/Dungeon/Daedra/Combat beats Combat alone,
+  and Combat alone beats Hammerfell/Mountain/Dungeon/Daedra. A region tag names a region or a whole province. A
+  special tag (the court, the title, the intro, a made score) plays only in its moment.
+- **Two layers** (`src/systems/song/musicPlaylists.js`). The player's own tag sets come first and the game's second,
+  so a player's Hammerfell song plays all over Hammerfell, its taverns and dungeons too. The game's sets are DFU's
+  playlists, each tagged where AssignPlaylist plays it: with nothing of the player's, every place plays DFU's list.
+  Sets of the same rank play together, and a game song the player withholds leaves its places.
+- **Songs in turn** (`src/systems/song/taggedSongManager.js`). A new playlist, day or location starts on DFU's pick.
+  When a song ends, the next song of its playlist plays, and the list goes round. A playlist of one song loops.
 - A music replacement pack plays at its own level on the Music slider.
 - Songs we make in code (the Warden's score, the Hour's, the arena's, the sea's) are registered by name, play on the
   same player and bank, and can be replaced by a pack. At a helm the sea's six songs play
@@ -78,9 +90,10 @@ Our own sounds on the enhanced skin, laid over DFU's ambience, never instead of 
 ## Daggerfall Unity
 
 DFU plays SoundClips through Unity `AudioSource`s and renders music with a vendored synth and SoundFont. Departures,
-each in the ledger: the WebAudio engine; synthesised music; music fades on a switch; the voice cap (DFU's 32 real voices
-from Unity's `AudioManager`, but a shot with no voice never starts where Unity virtualises it); the limiter; MIDI out;
-and the enhanced sounds above. DFU plays nothing on building and dungeon transitions, so there is nothing to port there.
+each in the ledger: the WebAudio engine; synthesised music; music fades on a switch; the music tags, which put the
+player's songs before DFU's playlists; songs in turn, where DFU's `UpdateSong` starts the same song again; the voice
+cap (DFU's 32 real voices from Unity's `AudioManager`, but a shot with no voice never starts where Unity virtualises
+it); the limiter; MIDI out; and the enhanced sounds above. DFU plays nothing on building and dungeon transitions, so there is nothing to port there.
 
 ## Code and tests
 
@@ -88,10 +101,13 @@ and the enhanced sounds above. DFU plays nothing on building and dungeon transit
 - `src/systems/audio.js` - `AudioEngine`, `REAL_VOICES`, `LIMITER`, `audioFrame`, `releaseNodes`
 - `src/systems/soundClips.js`, `src/systems/ambientEffects.js` - DFU's clips and presets
 - `src/systems/music.js`, `src/systems/song/songPlayer.js`, `src/systems/song/songManager.js`, `src/systems/gmSynth.js`
+- `src/systems/song/musicTags.js`, `src/systems/song/musicPlaylists.js`, `src/systems/song/taggedSongManager.js` - the
+  music tags, the two layers and the songs in turn
 - `src/systems/enhancedSounds.js`, `src/systems/wind/windAudio.js`, `src/systems/soundscape/`,
   `src/systems/horse/horseVoice.js`
 - `src/systems/monsterVolume.js`, `src/systems/animalVolume.js` - the extra sliders
 - `test/systems/audio.test.js`, `test/systems/audio3d.test.js`, `test/systems/music.test.js`,
   `test/systems/gatemix_limiter.test.js`, `test/systems/volume_sliders.test.js`, `test/systems/midiout1.test.js`,
+  `test/systems/musictags.test.js`, `test/systems/taggedsongmanager.test.js`,
   `test/systems/soundscape/soundbeds.test.js`, `test/systems/horse/horsevoice.test.js`,
   `test/scenes/soundscapehost.test.js`

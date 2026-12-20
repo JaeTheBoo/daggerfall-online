@@ -97,21 +97,21 @@ test('AUDIT 21 music F1: the DEFAULT play sink reaches the music service', async
   // so it cannot see that mutation at all - this one drives the DEFAULT by
   // patching the module singleton the director binds to.
   const { music } = await import('../../src/systems/music.js');
-  const realPlayFrom = music.playFrom, realStop = music.stop;
+  const realPlaySong = music.playSong, realStop = music.stop;
   const calls = [];
   try {
-    music.playFrom = (names, opts) => { calls.push({ names, opts }); };
+    music.playSong = (name, options) => { calls.push({ name, options }); };
     music.stop = () => {};
     Object.defineProperty(music, 'playing', { get: () => false, configurable: true });
 
     const d = createMusicDirector();          // NO sinks - the shipped shape
     d.update(OUTDOOR, null);
     assert.equal(calls.length, 1, 'the default sink must actually call the music service');
-    assert.equal(calls[0].names.length, 1, 'playFrom takes the ONE chosen song');
-    assert.ok(SUNNY_SONGS.includes(calls[0].names[0]), `${calls[0].names[0]} came from the playlist`);
-    assert.equal(calls[0].names[0], d.manager.currentSong);
+    assert.ok(SUNNY_SONGS.includes(calls[0].name), `${calls[0].name} came from the playlist`);
+    assert.equal(calls[0].name, d.manager.currentSong);
+    assert.deepEqual(calls[0].options, { loop: false }, 'a playlist of several songs plays each once, then the next');
   } finally {
-    music.playFrom = realPlayFrom;
+    music.playSong = realPlaySong;
     music.stop = realStop;
     delete music.playing;
   }

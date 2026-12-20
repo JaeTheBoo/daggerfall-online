@@ -1379,6 +1379,12 @@ export class AudioSongPlayer {
     this._master.gain.linearRampToValueAtTime(trackGain(), now + 0.05);
   }
 
+  /** Loop the track sounding, or let it end where it is: a tag's playlist hands over when its song ends. */
+  setLoop(loop) {
+    this.loop = loop;
+    if (this._source) this._source.loop = loop;
+  }
+
   /** Start a decoded AudioBuffer. Returns false rather than throwing on
    *  anything missing, the same contract SongPlayer.play answers to. */
   play(buffer) {
