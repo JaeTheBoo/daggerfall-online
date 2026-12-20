@@ -561,7 +561,7 @@ export class RoomShots {
     // a shaft that lands ends the seat's normal concealments, as its page's own shaft ends them
     if (dmg > 0) unveil(room, seat, room.nowMs);
     room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW, { weapon });
-    const verdictDamage = felledByRoll ? room.blowOnFelledFoe(seat, foe, dmg, room.nowMs, ARROW_BLOW) : Math.max(0, health - foe.entity.health);
+    const verdictDamage = felledByRoll ? room.blowOnFelledFoe(seat, foe, dmg, room.nowMs, ARROW_BLOW, { weapon }) : Math.max(0, health - foe.entity.health);
     this._verdict(seat, foe, verdictDamage, n, noted, strikeDamages);
     lodgeShaft(shaft, foe, room.rolls);
     return !techniquePierces(flight.data, foe);

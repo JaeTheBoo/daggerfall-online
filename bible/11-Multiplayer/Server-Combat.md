@@ -1374,7 +1374,8 @@ server logs that once (`_bow`). The client's own strike sends its spell up as a 
 the blow itself lands, and the blow then meets a body. The blow still connected. The server runs the weapon's on-hit
 powers for it as on a living foe (`seatVitals.js` `weaponLanded`), and its verdict carries the damage the blow rolled
 (`foes.js` `blowOnFelledFoe`), for a swing and for a shaft alike. So the page plays the hit and gives its strike
-gifts, and never plays such a blow as a miss.
+gifts, and never plays such a blow as a miss. The balance log counts the blow in its striker's visit, with nothing
+landed (`05-Combat/Balance-Log.md`).
 
 **A strike's number.** Each strike spell that takes health adds what it took to its blow's verdict, in `ss`, in the
 order the spells landed (`itemSpells.js` `strikeCtx`, `strikeWords`), for a swing and for a shaft alike. The page

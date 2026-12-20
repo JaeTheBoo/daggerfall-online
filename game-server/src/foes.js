@@ -92,7 +92,7 @@ import { standElite } from './eliteStand.js';
 import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
 import { undercroftPopulation, undercroftFoes } from '../../src/world/arena/arenaUndercroft.js';
 import { drownFoes } from './abyssFoes.js';
-import { noteFoeStruck, noteRoomStood } from './balanceLog.js';
+import { noteFelledBlow, noteFoeStruck, noteRoomStood } from './balanceLog.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -730,11 +730,13 @@ export class RoomFoes {
   /**
    * A seat's blow or shot whose own roll felled its foe: the weapon's strike spell or a power's follow-up took the last
    * health first. The blow still connected, as DFU plays a hit whatever its Strikes payload did
-   * (FormulaHelper.CalculateAttackDamage), so its on-hit powers run and its page is told the damage it rolled.
-   * Answers that damage, 0 for a miss. @param {any} seat @param {any} foe the felled foe
-   * @param {number} rolledDamage @param {number} nowMs @param {{ kind: string, weapon?: any }} how as `_land` had it
+   * (FormulaHelper.CalculateAttackDamage), so its on-hit powers run, its page is told the damage it rolled and the
+   * balance log counts it (noteFelledBlow). Answers that damage, 0 for a miss. @param {any} seat
+   * @param {any} foe the felled foe @param {number} rolledDamage @param {number} nowMs
+   * @param {{ kind: string, weapon?: any }} how as `_land` had it @param {any} [source] as `_land` had it
    */
-  blowOnFelledFoe(seat, foe, rolledDamage, nowMs, how) {
+  blowOnFelledFoe(seat, foe, rolledDamage, nowMs, how, source = null) {
+    noteFelledBlow(foe, seat, { dmg: Math.max(0, rolledDamage), how, source, ally: heldAlly(foe) }, nowMs);
     if (!(rolledDamage > 0)) return 0;
     this.vitals.weaponLanded(seat, nowMs, foe, rolledDamage, how);
     return rolledDamage;
