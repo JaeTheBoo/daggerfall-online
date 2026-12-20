@@ -149,8 +149,9 @@ export function rollStock(m) {
       if (m.s.k === 'guild') return guildShelf(m, quality, sheet);
       if (m.s.k === 'yard') return townYard(m);
       const shelf = m.s.k === 'shelf';
+      const region = Number.isSafeInteger(place?.regionIndex) ? place.regionIndex : null;
       const made = shelf
-        ? stockShopShelf({ buildingType: type, quality }, sheet, { rolls: dice, shelfIndex: m.s.i })
+        ? stockShopShelf({ buildingType: type, quality }, sheet, { rolls: dice, shelfIndex: m.s.i, region })
         : stockHouseContainer({ buildingType: type, record: cupboardRecord(m.seat, m.s.i) }, sheet, { rolls: dice, contRand: () => Math.floor(rolls() * 0x7fff) });
       const containerType = shelf ? LOOT_CONTAINER_TYPES.ShopShelves : LOOT_CONTAINER_TYPES.HouseContainers;
       return raiseContainerLootSpawned({ containerType, items: made, buildingType: type, quality, luck: STOCK_LUCK, rolls });

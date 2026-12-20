@@ -29,7 +29,7 @@ const entryOf = (/** @type {string} */ material) => {
 
 test('REGIONAL: every material\'s homes by name, as the rates doc lists them - a main source at the full chance, a lesser one at half', () => {
   assert.deepEqual(REGIONAL_MATERIALS.map((entry) => entry.material), [
-    'ore:ebony', 'ore:orichalcum', 'ore:adamantium', 'log:ironwood', 'log:ghostwood', 'ore:mithril', 'metal:platinum', 'log:mahogany', 'ore:dwarven', 'ore:moonstone',
+    'ore:ebony', 'ore:orichalcum', 'ore:adamantium', 'log:ironwood', 'log:ghostwood', 'ore:mithril', 'metal:platinum', 'ore:stalhrim', 'log:mahogany', 'ore:dwarven', 'ore:moonstone',
   ], 'rolled highest tier first');
   const named = (material) => ({ full: namesOf(entryOf(material).full), half: namesOf(entryOf(material).half) });
   assert.deepEqual(named('ore:ebony'), { full: ['Morrowind'], half: ['Wrothgarian Mountains', 'Skyrim', 'High Rock'] });

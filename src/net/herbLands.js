@@ -15,7 +15,7 @@ export const FRUIT = 'fruit';
 /** A herb grown in every land, on its climates. */
 export const EVERYWHERE = 'everywhere';
 /** A native of both of the Bay's sides, High Rock's regions and Hammerfell's. */
-export const BAY = 'bay';
+export const BAY_LAND = 'bay';
 // The provinces past the Bay by their theatre (formats/mapsTables.js regionOfTheatre)
 const [HR, HF, SK, MO, SU, VW, EL, BM, CY] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 /** Past the Bay a province's own herb counts this many times an everywhere herb of its rarity. */
@@ -23,7 +23,7 @@ export const NATIVE_WEIGHT = 3;
 
 /**
  * A herb's land: its template, its rarity (1 Common to 5 Fabled), its year, its climates, and its homes (theatres,
- * EVERYWHERE or BAY). `dfu` marks Daggerfall's own plants, which the Bay draws by its own tables.
+ * EVERYWHERE or BAY_LAND). `dfu` marks Daggerfall's own plants, which the Bay draws by its own tables.
  * @typedef {{ herb: number, rarity: number, season: string, climates: readonly number[], homes: readonly (number | string)[], dfu: boolean }} HerbLand
  */
 /** @param {boolean} dfu */
@@ -124,7 +124,7 @@ export const HERB_LANDS = Object.freeze([
   herb(793, 2, BLOOM, [SUBT, DES2], [EL]), // Blue Poppy
   herb(794, 3, BLOOM, [DES2, SUBT], [EL]), // Arkay's Lash
   herb(795, 2, BLOOM, [SUBT, RAIN], [EL]), // Sugar Daisy
-  herb(796, 1, ALL_YEAR, [SUBT, RAIN], [EL, BAY]), // Turmeric
+  herb(796, 1, ALL_YEAR, [SUBT, RAIN], [EL, BAY_LAND]), // Turmeric
   herb(797, 4, ALL_YEAR, [RAIN, MTN], [VW, SK]), // Gleamblossom
   herb(798, 3, ALL_YEAR, [RAIN, SWAMP], [VW]), // Fluster Fume
   herb(799, 4, ALL_YEAR, [SWAMP, RAIN], [VW]), // Flytrap

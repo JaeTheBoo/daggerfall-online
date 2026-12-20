@@ -11,7 +11,7 @@ import { KINGDOMS } from './kingdomLaw.js';
 import { minedMaterial } from './professionLaw.js';
 import { COMMON_DEFAULTS, HERB_TABLES, PLANTS, commonTablesOf, isRawOf } from './commonNodes.js';
 import { COMMON_WEIGHT_MOST, HERB_RARITY_MOST } from './commonDraws.js';
-import { BAY, HERB_LANDS, NATIVE_WEIGHT, growsEverywhere } from './herbLands.js';
+import { BAY_LAND, HERB_LANDS, NATIVE_WEIGHT, growsEverywhere } from './herbLands.js';
 
 /** The share of its tier's chance a home holds in the code's own tables: a main source all of it, a lesser source half. */
 export const FULL_SHARE = 1;
@@ -62,6 +62,7 @@ export const REGIONAL_MATERIALS = Object.freeze([
     half: [...BAY_REGIONS, HIGH_ROCK, HAMMERFELL, SKYRIM, CYRODIIL, VALENWOOD],
   }),
   regional('metal:platinum', 'vein', [CLIMATES.Mountain], { full: [], half: EVERY_REGION }),
+  regional('ore:stalhrim', 'vein', [CLIMATES.Mountain], { full: [SKYRIM], half: [] }),
   regional('log:mahogany', 'tree', [CLIMATES.Rainforest], { full: [MOURNOTH, SATAKALAAM, KOZANSET, BLACK_MARSH, ELSWEYR], half: [] }),
   regional('ore:dwarven', 'vein', [...DESERTS, CLIMATES.Mountain, CLIMATES.MountainWoods], {
     full: [...KINGDOMS.sentinel.regions, HAMMERFELL, SKYRIM, MORROWIND],
@@ -124,7 +125,7 @@ function herbsOfTheCode(region) {
   const bay = theatre === 0;
   const home = bay ? (REGION_RACES[region] === 1 ? 2 : 1) : theatre; // a Bay region's side is its people's province
   const natives = HERB_LANDS.filter((land) => !growsEverywhere(land) && !(bay && land.dfu))
-    .filter((land) => land.homes.includes(home) || (bay && land.homes.includes(BAY)))
+    .filter((land) => land.homes.includes(home) || (bay && land.homes.includes(BAY_LAND)))
     .map((land) => herbResource(land.herb, land.rarity, bay ? 1 : NATIVE_WEIGHT, [...land.climates]));
   return bay ? [...BAY_PLANTS, ...natives] : natives;
 }

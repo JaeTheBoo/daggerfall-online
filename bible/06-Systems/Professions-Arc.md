@@ -58,8 +58,8 @@ rolls its region's first, highest tier first, each on its own roll. By default a
 10 for tier 4, 1 in 20 for tier 5 and 1 in 40 for tier 6, and a lesser one at half that. A node that misses takes the
 common table.
 
-The homes follow lore: Ebony in Morrowind, Orichalcum at Wayrest, Mithril in the Dragontail Mountains, Moonstone in
-Sumurset Isle and Elsweyr. A region that holds an ore at its tier's full chance or more is its main source, where a
+The homes follow lore: Ebony in Morrowind, Orichalcum at Wayrest, Mithril in the Dragontail Mountains, Raw Stalhrim on
+Skyrim's mountains, Moonstone in Sumurset Isle and Elsweyr. A region that holds an ore at its tier's full chance or more is its main source, where a
 Motherlode of it rises. A Surveyor's own veins roll them twice as often. A province rich in a node kind stands more of
 it; Cyrodiil stands its climate's counts (`src/net/provinceNodes.js`).
 

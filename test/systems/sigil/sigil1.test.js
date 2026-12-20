@@ -358,7 +358,7 @@ test('SIGIL1 the hosts: the session is online from the boot\'s first line and my
   assert.match(D, /if \(wire && sf\.dead && !f\.dead && sf\.items == null && !\(roomLootOn\(\) && roomCanonOfFoe\(f\) != null\)\) \{ rollCorpseKit\(f\.entity, \{ luck: lootLuck\(playerEntity\) \}\); addCorpseFood\(f\.entity, \{ luck: lootLuck\(playerEntity\) \}\); stampWonWeapons\(f\.entity\.items, 1\); dropFoeCard\(f\.entity\); capFoeLoot\(f\.entity\); \}/, 'a body the room\'s memory hands an arrival');
   // On the roll's own dice: a room's base its seeded ones
   assert.match(D, /function rollPileItems\(\{[^\n]*\) \{\s*return rollPileLoot\(_lootPlace, \{ rolls, level, gender, luck, quarters, find, roller \}\);/, 'every pile, at the build and the hour\'s respawn');
-  assert.match(strip(read('src/scenes/roomBaseRoll.js')), /export function rollPileLoot\([^\n]*\) \{[\s\S]{0,1200}?rollLootRarity\([^;]*;\s*stampWonWeapons\(items, 1, \{ rolls \}\);\s*return items;/, 'through the one pile roll');
+  assert.match(strip(read('src/scenes/roomBaseRoll.js')), /export function rollPileLoot\([^\n]*\) \{[\s\S]{0,1200}?rollLootRarity\([^;]*;\s*stampWonWeapons\(items, 1, \{ rolls \}\);\s*(?:if \(isOnlinePage\(\)\) carryDungeonFinds\([^;]*;\s*)?return items;/, 'through the one pile roll');
   assert.match(D, /if \(r\.d !== 1\) f\._fightN = r\.n \?\? 1;/, 'a joiner reads the count off live records alone');
   assert.match(strip(read('src/scenes/exteriorFoes.js')), /if \(r\.d !== 1\) f\._fightN = r\.n \?\? 1;/, 'and an outdoor reader');
   assert.match(strip(read('src/scenes/cityGuards.js')), /stampWonWeapons\(g\.entity\.items, 1, \{ rolls: rand \}\);\s*raiseEnemyDeath\(g\.entity,/, 'the watch\'s kill');

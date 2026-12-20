@@ -49,7 +49,7 @@ import { MIX_EFFECTS, MIX_INGREDIENTS } from './mixTables.js';
 import { mixKeysOf, mixRecordOk } from './mixLaw.js';
 import { DISHES, recipeById, RECIPES } from './recipeLaw.js';
 import { material } from './nodeLaw.js';
-import { TIER_RANKS, topTierOf, professionName, COUNTER_ONLY, EMBER_MADE } from './professionLaw.js'; // DAEDRIC-SMELT: the ember's metal
+import { TIER_RANKS, topTierOf, professionName, COUNTER_ONLY, EMBER_MADE, FOUND_KEYS } from './professionLaw.js'; // DAEDRIC-SMELT: the ember's metal
 import { renownRate } from './renown.js';
 import { gateHash } from './gate/gateLaw.js';
 import { GUILD_FACTION_IDS, DIVINES } from '../systems/guild/guildFactions.js';
@@ -107,7 +107,7 @@ export const CRAFT_GUILDS = Object.freeze({
 
 /**
  * The effects a potion writ may ask: each helpful potion effect two gathered ingredients share - an ingredient held under
- * a key no counter sells. `{ id, name, tier, cost }`: the two cheapest such ingredients' Marks values, and the higher of
+ * a key no counter sells and no find gives. `{ id, name, tier, cost }`: the two cheapest such ingredients' Marks values, and the higher of
  * their tiers.
  */
 export const WRIT_EFFECTS = Object.freeze(
@@ -128,10 +128,10 @@ export const WRIT_EFFECTS = Object.freeze(
     })
     .filter((x) => x !== null),
 );
-/** An ingredient's cheapest Marks value among the Stores keys no counter sells, or null where it has none. */
+/** An ingredient's cheapest Marks value among the Stores keys a craft gathers, or null where it has none. */
 function gatheredValueOf(/** @type {number} */ template) {
   const vals = mixKeysOf(template)
-    .filter((k) => !COUNTER_ONLY.includes(k))
+    .filter((k) => !COUNTER_ONLY.includes(k) && !FOUND_KEYS.includes(k))
     .map((k) => material(k)?.value)
     .filter((v) => Number.isFinite(v));
   return vals.length ? Math.min(.../** @type {number[]} */ (vals)) : null;

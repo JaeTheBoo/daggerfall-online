@@ -1544,6 +1544,10 @@ frame. The home adds the seat the relay told, the character and its level, and a
 A piece that arrives in a pack is the character's once the stock gives it up (`server/src/homeStock.js`). Under
 `GS_MEMORY=on` the stock is kept on disk (Over a restart); with it off, a restart stocks every place anew.
 
+**A shelf's region.** A shop's shelf is rolled with its building's region (`place.regionIndex`). An Alchemist's then
+stocks each ingredient by its homes and sells Alchemy's own goods (`src/systems/alchemistStock.js`; Potion Mixing,
+"An Alchemist's stock").
+
 **Each character's copy.** A shop's shelf and a stranger's cupboard are rolled once a day on the place's own dice,
 at the asking character's level and gender (`copiedSource`). Each character is handed its own copy of that roll, as
 each page once stocked its own. A piece bought or taken leaves that character's copy alone; nobody else's shelf

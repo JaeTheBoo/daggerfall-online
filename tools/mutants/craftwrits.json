@@ -38,8 +38,8 @@
   {
     "name": "CRAFT-WRITS-counter-goods-let-in",
     "file": "src/net/craftWritLaw.js",
-    "old": "    .filter((k) => !COUNTER_ONLY.includes(k))\n    .map((k) => material(k)?.value)",
-    "new": "    .map((k) => material(k)?.value)",
+    "old": "    .filter((k) => !COUNTER_ONLY.includes(k) && !FOUND_KEYS.includes(k))\n    .map((k) => material(k)?.value)",
+    "new": "    .filter((k) => !FOUND_KEYS.includes(k))\n    .map((k) => material(k)?.value)",
     "tests": [
       "test/net/craftwrits_law.test.js"
     ]

@@ -60,7 +60,7 @@ test('WW-C1 the provinces\' ground: each province\'s climate is the map\'s, its 
     for (let r = 0; r < BAY_REGION_COUNT; r++) assert.equal(richness(r, kind), 1, 'a Bay region is as it was');
   }
   assert.deepEqual([richness(regionOfTheatre(6), 'tree'), richness(regionOfTheatre(6), 'vein')], [4, 1], 'Valenwood: four times the trees, its veins sprinkled');
-  assert.deepEqual(drawnOf('vein', C.Mountain, regionOfTheatre(3)), ['ore:ebony', 'ore:orichalcum', 'ore:mithril', 'metal:platinum', 'ore:dwarven', 'ore:moonstone'], 'Skyrim\'s rare ores, as its regions\' homes name them');
+  assert.deepEqual(drawnOf('vein', C.Mountain, regionOfTheatre(3)), ['ore:ebony', 'ore:orichalcum', 'ore:mithril', 'metal:platinum', 'ore:stalhrim', 'ore:dwarven', 'ore:moonstone'], 'Skyrim\'s rare ores, as its regions\' homes name them');
   assert.deepEqual(drawnOf('vein', C.Woodlands, CYRODIIL_REGION), ['ore:mithril', 'ore:moonstone'], 'Cyrodiil\'s woods: Mithril and Moonstone, each at half');
   assert.deepEqual(mainSourceOres(CYRODIIL_REGION), [], 'never a main source');
   assert.deepEqual(drawnOf('tree', C.Rainforest, regionOfTheatre(6)), ['log:ironwood'], 'Valenwood\'s rare wood');

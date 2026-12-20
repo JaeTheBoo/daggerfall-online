@@ -648,10 +648,11 @@ Wolfsbane Petals. Each pair lives in different places.
 - **Foes** carry their own parts: see "Every foe carries its own part" below.
 - **Skinning** is unchanged: Hunting's hides, and the tooth, venom, stinger or scale its rows give (`src/net/professionLaw.js`
   `HIDES`), on top of what the body holds.
-- **Veins.** Raw Stalhrim is a rare Skyrim vein (`REGIONAL_MATERIALS`).
-- **Alchemists.** Their stock ignores place today (`src/systems/shopStock.js`). New: an ingredient is stocked at its
-  homes and rarely, dearer, elsewhere. Online the game server rolls stock and already knows the region.
-- **Dungeons.** Bonemeal and Gravedust in tombs, Scrap Metal in Dwemer ruins, the Grandmaster apparatus where named.
+- **Veins.** Raw Stalhrim is a rare Skyrim vein (`REGIONAL_MATERIALS`), on Skyrim's mountains at 1 in 20.
+- **Alchemists.** Online the game server rolls an Alchemist's stock in its region. An ingredient is stocked at its
+  homes by Daggerfall's law, and elsewhere a quarter as often at twice the price (`src/systems/alchemistStock.js`).
+- **Dungeons.** Bonemeal and Gravedust in tombs, Scrap Metal in Dwemer ruins, the Grandmaster apparatus where named
+  (`src/systems/loot/dungeonFinds.js`).
 - **The Apothecaries' counter** is unchanged: its 17 reagents, everywhere.
 
 ## Every foe carries its own part
@@ -828,6 +829,19 @@ body holds its tooth and a hunter skins its pelt.
 - A body in open country lies on its own map pixel. An abyss past the Bay lies on its pit's ground, as its page says.
 - A page rolls a room as the server does: the same ground, by the tables in force when the container was minted. A
   room the server does not judge gives the same herbs.
+
+**Built** in the second foes session, with these choices the design left open:
+
+- Raw Stalhrim stands on Skyrim's mountains alone, as its main source, at tier 5's 1 in 20.
+- "Rarely, dearer" is a quarter of the stock chance at twice the price. The Bay's regions read their side's province.
+- An Alchemist sells Sload Soap, Powdered Mother of Pearl and Jarrin Root, and its counter holds the four Apprentice
+  apparatus. Journeyman and Master wait for the graded shelves, which say which Alchemists are better.
+- Daggerfall has no Dwemer ruin: a Mine in Scrap Metal's homes stands for one, and a Ruined Castle in High Rock for
+  Rivenspire's Ayleid ruins, which hold Crimson Moonflower.
+- A pile's ingredient comes at its tier's chance, as a body's part. A Grandmaster apparatus is 5 piles in 1,000.
+- Every ingredient now has a Stores key, so a found one can be mixed: the 27 found ones are `ingredient:` rows in
+  the Essences, at their mixing tier, in the market's catalogue. A writ still prices a potion by gathered goods
+  alone, so its pay is the same.
 
 ## Herbs grow where lore puts them
 

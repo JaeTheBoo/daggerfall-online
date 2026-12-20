@@ -32,6 +32,7 @@ import { HERB_LANDS } from './herbLands.js';
 import { attributeBand } from '../systems/foraging/foragingCore.js'; // Foraging's bands, one home (FORAGE0 14.4)
 import { renownRate } from './renown.js'; // MERGE 2: a writ's Renown at every source's rate (RENOWN-ACCOUNT)
 import { ALCHEMY_RANK_XP, alchemyRankOfXp } from './alchemyRanks.js';
+import { MIX_INGREDIENTS } from './mixTables.js';
 import {
   GEM_IDS,
   GEM_ROW_GRADES,
@@ -600,6 +601,10 @@ export const ORES = Object.freeze([
   made('ore:ebony', 'metals', 6, 614, 'Ebony Ore', ICON_LODESTONE, 'Ebony'),
   made('ore:orichalcum', 'metals', 6, 615, 'Orichalcum Ore', ICON_LODESTONE, 'Orcish'),
 ]);
+/** Raw Stalhrim (732), Skyrim's rarest vein at tier 5: Alchemy's ingredient, mined as an ore is. Its template is
+ *  Alchemy's own (systems/professions/alchemyTemplates.js), so it is registered there and drawn by its found picture. */
+const STALHRIM_TEMPLATE = 732;
+export const STALHRIM = made('ore:stalhrim', 'metals', 5, STALHRIM_TEMPLATE, MIX_INGREDIENTS.find((ingredient) => ingredient.template === STALHRIM_TEMPLATE)?.name ?? '', null, null);
 /** The ingots (620-630), each its DFU material's tier and dye. Daedric (7) and Warforged Steel (6: counts as Ebony
  *  with a step, a Siege Honour's) are registered with the rest; nothing in PROF2 made them - the Daedric is smelted since
  *  DAEDRIC-SMELT (SMELT_RECIPES), the Warforged a siege's Spoils (townSeatLaw.js SIEGE_SPOILS). */
@@ -1113,6 +1118,36 @@ export const REAGENTS = Object.freeze([
   reagent('reagent:ivory', 'MiscellaneousIngredients2', 76, 13, 3),
   reagent('reagent:pearl', 'MiscellaneousIngredients2', 77, 150, 30),
 ]);
+/** The name and mixing tier of an Alchemy ingredient's template. @param {number} templateIndex */
+const mixRowOf = (templateIndex) => MIX_INGREDIENTS.find((ingredient) => ingredient.template === templateIndex);
+/**
+ * An ingredient a body, a pile or a shelf gives that no other row holds: in the Essences, the alchemist's goods, at its
+ * mixing tier. Daggerfall Unity's own in its group, Alchemy's on its template. @param {number} templateIndex
+ * @param {string} [group] @returns {MinedRow}
+ */
+const found = (templateIndex, group) => {
+  const row = mixRowOf(templateIndex);
+  const tier = row?.tier ?? 1;
+  const key = `ingredient:${templateIndex}`;
+  return group ? dfu(key, 'essences', tier, group, templateIndex) : made(key, 'essences', tier, templateIndex, row?.name ?? '', null, null);
+};
+/** The found ingredients the Stores hold so a mix may name them: Daggerfall Unity's creature parts no hide, reagent or
+ *  part row holds, and Alchemy's own that foes, piles and Alchemists give. */
+export const FOUND_INGREDIENTS = Object.freeze([
+  found(34, 'CreatureIngredients3'),
+  found(36, 'CreatureIngredients3'),
+  found(38, 'CreatureIngredients1'),
+  found(40, 'CreatureIngredients1'),
+  found(44, 'CreatureIngredients1'),
+  found(45, 'CreatureIngredients1'),
+  found(48, 'CreatureIngredients2'),
+  found(50, 'CreatureIngredients1'),
+  found(51, 'CreatureIngredients1'),
+  found(52, 'CreatureIngredients2'),
+  found(55, 'MiscellaneousIngredients1'),
+  found(57, 'MiscellaneousIngredients1'),
+  ...[720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 733, 734, 809].map((templateIndex) => found(templateIndex)),
+]);
 /**
  * ARCANE ESSENCE (4.8: "680 | Arcane Essence | Stores | DFU Ectoplasm, tinted"): Disenchanting's yield (9.3), the Stores'
  * Essences. DECIDED: tier 3 and its Marks value 4 - an Essence is a hundred points of a crafted piece's budget, worth more
@@ -1179,6 +1214,10 @@ export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key, ...REAGENTS.map(
  *  (Professions-Arc 52) moved these three here from alchemyLaw.js, which re-exports them: the Stores' keys are this law's,
  *  and recipeLaw.js reads them to count a brew's first-makes - it cannot import alchemyLaw.js, which imports it. */
 const DFU_ROWS = new Map([...METALS, ...GEMS, ...PARTS, ...REAGENTS].map((m) => [m.templateIndex, m]));
+/** Every ingredient row a mix names by its template beyond the DFU rows: the found ones and the Daedra's Heart. */
+const FOUND_ROWS = new Map([...FOUND_INGREDIENTS, DAEDRA_HEART].map((m) => [m.templateIndex, m]));
+/** Their keys: goods that come by chance, not by a craft, so a writ prices nothing by them. */
+export const FOUND_KEYS = Object.freeze([...FOUND_ROWS.values()].map((m) => m.key));
 /** THE STORES' KEYS A DFU INGREDIENT IS HELD UNDER: an herb its northern and its southern (`p1:16`, `p2:16`) where its
  *  plant grows in both of DFU's groups, every other ingredient its one row's. Empty for a template the Stores never hold. */
 export function ingredientKeys(templateIndex) {
@@ -1187,7 +1226,7 @@ export function ingredientKeys(templateIndex) {
     .filter((g) => PLANT_GROUP_TEMPLATES[g].includes(templateIndex))
     .map((g) => `${g}:${templateIndex}`);
   if (herbs.length) return herbs;
-  const row = DFU_ROWS.get(templateIndex);
+  const row = DFU_ROWS.get(templateIndex) ?? FOUND_ROWS.get(templateIndex);
   return row ? [row.key] : [];
 }
 /** POTION-DOOR (Professions-Arc 52): every Stores key that holds a DFU ingredient - each group's herbs, then the rows -
@@ -1204,6 +1243,7 @@ export function keyTemplate(key) {
   const m = /^(p1|p2):(0|[1-9]\d{0,2})$/.exec(key);
   if (m) return PLANT_GROUP_TEMPLATES[m[1]].includes(Number(m[2])) ? Number(m[2]) : null;
   for (const row of DFU_ROWS.values()) if (row.key === key) return row.templateIndex;
+  for (const row of FOUND_ROWS.values()) if (row.key === key) return row.templateIndex;
   return null;
 }
 /** Every counter's goods. The service cannot see a counter (as it cannot see the forge): it sells any of them wherever
@@ -1224,6 +1264,7 @@ const MINED = new Map(
   [
     ...METALS,
     ...ORES,
+    STALHRIM,
     ...INGOTS,
     ...STONES,
     ...GEMS,
@@ -1236,6 +1277,7 @@ const MINED = new Map(
     RAM_KIT,
     ...REAGENTS,
     ARCANE_ESSENCE,
+    ...FOUND_INGREDIENTS,
   ].map((m) => [m.key, m]),
 );
 /** CLOTH-GEMS: the loose door's materials, read as every material is (minedMaterial, materialOf) and listed apart from

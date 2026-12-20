@@ -596,8 +596,8 @@
   {
     "name": "PROF12-essence-unregistered",
     "file": "src/net/professionLaw.js",
-    "old": "    ARCANE_ESSENCE,\n  ].map((m) => [m.key, m]),",
-    "new": "  ].map((m) => [m.key, m]),",
+    "old": "    ARCANE_ESSENCE,\n    ...FOUND_INGREDIENTS,\n  ].map((m) => [m.key, m]),",
+    "new": "    ...FOUND_INGREDIENTS,\n  ].map((m) => [m.key, m]),",
     "tests": [
       "test/systems/prof12_law.test.js",
       "test/net/prof12_service.test.js",

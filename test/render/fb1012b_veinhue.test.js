@@ -8,13 +8,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ORE_WASH, ORE_DYE, mineWash, mineRecord, mineKind, LODESTONE_RECORD } from '../../src/scenes/mineHost.js';
-import { METALS, ORES } from '../../src/net/professionLaw.js';
+import { METALS, ORES, STALHRIM } from '../../src/net/professionLaw.js';
 import { Renderer, WORLD_FRAME } from '../../src/render/renderer.js';
 import { EL_LANE, EL_BB_FS } from '../../src/render/enhancedLighting.js';
 import { classicShadowLane } from '../../src/render/classicShadowLane.js';
 import { perspective, lookAt, mirrorProjectionX } from '../../src/world/mat4.js';
 
-const MINED = [...METALS.filter((m) => m.key !== 'metal:brass'), ...ORES].map((m) => m.key);
+const MINED = [...METALS.filter((m) => m.key !== 'metal:brass'), ...ORES, STALHRIM].map((m) => m.key);
 const node = (what, material) => ({ what, material, slot: 0, local: [0, 0, 0] });
 /** The classic lane's lit flat (render/renderer.js `lit *= uBatchTint`) over a lump of this grey, clamped as it shows. */
 const GREY = 0.35;

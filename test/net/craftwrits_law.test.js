@@ -13,7 +13,7 @@ import {
 } from '../../src/net/craftWritLaw.js';
 import { MIX_EFFECTS, MIX_INGREDIENTS } from '../../src/net/mixTables.js';
 import { mixKeysOf, mixPotion, mixToolsOf, mixDoublePct } from '../../src/net/mixLaw.js';
-import { COUNTER_ONLY } from '../../src/net/professionLaw.js';
+import { COUNTER_ONLY, FOUND_KEYS } from '../../src/net/professionLaw.js';
 import { MARKS_FAUCETS, MARKS_KINDS } from '../../src/net/marksLaw.js';
 import { renownRate } from '../../src/net/renown.js';
 import { writXp } from '../../src/net/professionLaw.js';
@@ -51,7 +51,7 @@ test('CRAFT-WRITS law: the potions a writ asks - by effect, each helpful potion 
   assert.ok(WRIT_EFFECTS.every((e) => helpful.includes(e.id)), 'helpful potion effects alone');
   assert.deepEqual(helpful.filter((id) => !WRIT_EFFECTS.some((e) => e.id === id)), [], 'the land\'s herbs make every helpful effect');
   for (const e of WRIT_EFFECTS) {
-    const gathered = MIX_INGREDIENTS.filter((i) => i.effects.includes(e.id) && mixKeysOf(i.template).some((k) => !COUNTER_ONLY.includes(k)));
+    const gathered = MIX_INGREDIENTS.filter((i) => i.effects.includes(e.id) && mixKeysOf(i.template).some((k) => !COUNTER_ONLY.includes(k) && !FOUND_KEYS.includes(k)));
     assert.ok(gathered.length >= 2, `${e.id}: two gathered ingredients`);
   }
   assert.deepEqual(['restoreHealth', 'resistPoison', 'levitate', 'frostShield'].map((id) => { const p = /** @type {any} */ (craftProductOf(`mix:${id}`)); return [p.kind, p.tier, p.rank, p.cost, p.bought]; }),

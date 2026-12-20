@@ -2,7 +2,7 @@
 // Alchemy's items as templates: the apparatus (700-715) and the new ingredients (720-813), in DFU's ItemTemplates.txt
 // columns. The rows are the mixing tables' (net/mixTables.js MIX_APPARATUS, MIX_INGREDIENTS); this file only writes
 // them. Registered at import: professions/profTemplates.js imports it, so the save, the item law and the account
-// service know every row. Rarity 10 keeps them off shelves and out of loot piles until their sources are added.
+// service know every row. Rarity 10 is Daggerfall's stock law's gate: an Alchemist of that quality stocks one.
 import { registerCustomTemplates } from '../item/itemTemplates.js';
 import { MIX_APPARATUS, MIX_INGREDIENTS } from '../../net/mixTables.js';
 

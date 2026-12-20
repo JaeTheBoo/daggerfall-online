@@ -54,6 +54,31 @@ where the body lies, by rarity and weight, in or out of season. A dungeon's grou
 dungeon pile's plants are that ground's herbs too. The game server and the page read the same ground, by the tables
 in force when the container was minted (`game-server/src/lootGround.js`, `src/scenes/roomBaseRoll.js`).
 
+**Raw Stalhrim.** It is Skyrim's rarest vein, a tier 5 ore on Alchemy's own template (`src/net/professionLaw.js`
+`STALHRIM`). Only Skyrim's mountains hold it, at a main source's chance of 1 in 20 (`src/net/regionalNodes.js`). The
+Stores keep it as `ore:stalhrim`, and its vein wears a pale blue wash.
+
+**An ingredient's homes.** Each ingredient has homes (`src/net/ingredientHomes.js`). A herb's are its land's. Every
+other ingredient's are its lore homes, and one with none is at home everywhere. A Bay region is at home for the Bay's
+own and for its side's province.
+
+**An Alchemist's stock.** Online the game server rolls an Alchemist's shelf in its building's region
+(`src/systems/alchemistStock.js`). At its homes an ingredient is stocked by Daggerfall Unity's law. Away from them it
+is stocked at a quarter of its chance, at twice its price. Its dice roll either way, so the rest of the shelf is the
+same. After those draws the shelf rolls Sload Soap, Powdered Mother of Pearl and Jarrin Root by the same law. The
+counter holds the four Apprentice apparatus, from no roll. Offline the shelf is Daggerfall Unity's.
+
+**A dungeon's finds.** Online, after its list, each pile rolls its dungeon's own finds on the room's ground
+(`src/systems/loot/dungeonFinds.js`). A Crypt or a Cemetery holds Bonemeal and Gravedust. Daggerfall has no Dwemer ruin,
+so a Mine in Scrap Metal's homes stands for one. A Ruined Castle in High Rock holds Crimson Moonflower. Each comes at
+its tier's chance, as a body's part does. A pile in Morrowind, Summerset, Cyrodiil or Black Marsh holds that province's
+Grandmaster apparatus 5 times in 1,000.
+
+**The found ingredients in the Stores.** Every mixing ingredient has a Stores key, so a mix may name it. The 27 found
+ones no other row held are `ingredient:` and their template, in the Essences at their mixing tier
+(`FOUND_INGREDIENTS`). The Daedra's Heart mixes by its own row, which stays the loose door's. They come by chance,
+not by a craft, so a writ never prices a potion by them (`FOUND_KEYS`, `src/net/craftWritLaw.js`).
+
 **What a mix makes.** A mix makes each effect two or more of its ingredients carry, in the table's order whatever
 order the slots hold them. One set of ingredients always makes the same potion, with the same name and the same
 stack. A mix refuses, and spends nothing, when it has fewer than two or more than four ingredients, one twice, an item
@@ -146,8 +171,9 @@ the service tells the page the effects a character found beside its crafts. The 
 the mix: the Brewer's second potion, the Distiller's and the Master Alchemist's strength, and Frugal.
 
 **Potion writs.** A crafting writ asks for potions with one helpful effect that two gathered ingredients share
-(`src/net/craftWritLaw.js` `WRIT_EFFECTS`, 40 effects). Its cost is those two ingredients at their lowest values, and
-its tier the higher of theirs. The Temple of Stendarr asks for the remedies, the Fighters Guild for Strength and
+(`src/net/craftWritLaw.js` `WRIT_EFFECTS`, 55 effects). A gathered ingredient is one a craft gathers, neither the
+Apothecaries' goods nor a found one. The writ's cost is those two ingredients at their lowest values, and its tier the
+higher of theirs. The Temple of Stendarr asks for the remedies, the Fighters Guild for Strength and
 Fatigue, and the Mages Guild for the rest. Each potion with the effect that the character mixed counts, whatever else
 it carries. A mix of the Apothecaries' goods alone counts for nothing (`server-account/src/craftWrits.js`
 `mixedLeftSql`). The bottles leave the pack, those with the fewest effects first.
@@ -169,6 +195,10 @@ Daggerfall Unity's foes and piles draw any plant or creature part of a fixed poo
 Online, a foe carries its own parts and its ground's herb instead, and a pile's plants are its ground's herbs. This is
 a departure too.
 
+Daggerfall Unity stocks an Alchemist by rarity alone, the same in every region (`DaggerfallLoot.StockShopShelf`). Its
+piles hold nothing by their dungeon's kind or province. Online an ingredient is stocked by its homes, an Alchemist sells
+Alchemy's own goods, and a pile holds its dungeon's finds. These are departures as well.
+
 ## Code and tests
 
 - `src/net/mixLaw.js` - what a mix makes, its strength, success, worth, XP and choices; a mixed potion's record, its
@@ -179,6 +209,12 @@ a departure too.
 - `game-server/src/lootGround.js` - the ground a room's container lies on, and the tables the server reads;
   `src/scenes/dungeonIdentity.js` `dungeonWhere` and `src/net/regionalBook.js` `pageTablesAt` - a page's same two;
   `src/net/gsGatherTablesLaw.js`, `server-account/src/gatherTables.js` `gsGatherTables` - the ask and its door
+- `src/net/ingredientHomes.js` - each ingredient's homes, and the lands a region stands in
+- `src/systems/alchemistStock.js` - an Alchemist's stock by place, its own goods and the far price;
+  `src/systems/shopStock.js` `stockShopShelf` `region`, and `game-server/src/stockRolls.js`, which hands it
+- `src/systems/loot/dungeonFinds.js` - a pile's finds by its dungeon's kind and ground; `src/scenes/roomBaseRoll.js`
+  `rollPileLoot`, which rolls them
+- `src/net/professionLaw.js` `STALHRIM`, `FOUND_INGREDIENTS` - Raw Stalhrim's row and the found ingredients' rows
 - `src/systems/professions/alchemyTemplates.js` - the apparatus' and the new ingredients' item rows
 - `src/systems/professions/alchemyArt.js`, `alchemyPictures.json` - the found pictures and their credits;
   `src/ui/credits.js` `pictureCredits`, their rows on the About screen
@@ -204,13 +240,15 @@ a departure too.
 - `test/systems/foeparts.test.js` - each foe's parts and chances, the herb's chance, Gravetar's ground, the dice
 - `test/scenes/foeparts_room.test.js` - a body's and a pile's finds online through the room's roll, and offline
 - `test/server/gsgathertables.test.js` - the ask, the door, the server's reader and a container's ground
+- `test/net/ingredienthomes.test.js` - the homes and a region's lands
+- `test/systems/alchemiststock.test.js`, `test/server/stock_alchemistplace.test.js` - the place's chance and price,
+  the dice, the own goods, and the game server's region
+- `test/systems/dungeonfinds.test.js` - the finds by kind, home and chance, and through the room's roll
+- `test/net/stalhrimvein.test.js`, `test/net/foundingredients.test.js` - Raw Stalhrim's vein and the found rows
 
 ## Open
 
-- Nothing gives an apparatus yet: no shelf sells one and no dungeon holds one. Until one does, every mix is a
-  station's, with its Apprentice Mortar and Pestle.
-- The Stores keep 73 of the ingredients. Thirteen of Daggerfall Unity's creature parts and the 93 new ingredients
-  have no key until their herbs and foes come.
+- No shelf sells a Journeyman or a Master apparatus yet: they wait for the graded shelves.
 - The classic skin's info box names a mixed bottle but lists none of its effects.
 - An Apothecaries' hall gives Alchemy no step. Its step gave a brew a Potent chance, and a mix has none.
 - The service still counts unbruised herbs, but no mix reads the count.

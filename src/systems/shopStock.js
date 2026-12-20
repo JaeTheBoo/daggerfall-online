@@ -71,6 +71,7 @@ import { findFactionByTypeAndRegion } from './talk/talk.js'; // S41: PersistentF
 import { MERCHANTS_FACTION_ID } from './guild/guilds.js'; // S41: FactionIDs.The_Merchants, one home
 import { turnOnConditionFlag, turnOffConditionFlag, REGION_FLAGS, REGION_COUNT } from './region/regionConditions.js'; // S42: the store S41's flag was waiting on
 import { isOnlinePage } from './online/onlineLane.js'; // REALM P0.4: online, a shop pays at most half what it asks
+import { alchemistRegion, placeStockChance, alchemistOwnStock, priceAwayFromHome } from './alchemistStock.js';
 import { BAG_TEMPLATE, isBagItem } from '../net/bagLaw.js'; // BAG1: the Materials Bag, at every General Store online
 import { BOAT_PARTS_TEMPLATE, BOAT_DEED_TEMPLATE } from './comeSailAway/comeSailAwayItems.js'; // SHIPYARDS: a ship's parts and deed, which no shop buys - a port's shipyard does
 
@@ -455,16 +456,16 @@ export function restockEndless(shelfItems, bought, buildingType = null) {
 /** StockShopShelf, verbatim. Returns the item list; every item
  *  carries value = its DaggerfallUnityItem base value.
  *
- *  AUDIT 58: `torchesFromItems` ports DaggerfallUnity.Settings.
- *  PlayerTorchFromItems for the oil-bottle stack clause below. Like
- *  startingGear.assignStartingGear and playerTorch.tickPlayerTorch,
- *  the DEFAULT is a point-of-use store read - a parameter with a
- *  `false` default would have been a switch every caller can forget -
- *  and an explicit argument still overrides it (the tests do). */
+ *  AUDIT 58: `torchesFromItems` ports DaggerfallUnity.Settings.PlayerTorchFromItems for the oil-bottle stack clause
+ *  below. Like startingGear.assignStartingGear and playerTorch.tickPlayerTorch, the DEFAULT is a point-of-use store
+ *  read - a parameter with a `false` default would have been a switch every caller can forget - and an explicit
+ *  argument still overrides it (the tests do).
+ *
+ *  `region` is the game server's: online an Alchemist's shelf is stocked by place there (alchemistStock.js). */
 export function stockShopShelf(
   { buildingType, quality },
   playerEntity = {},
-  { rolls = Math.random, torchesFromItems = getBool('Enhancements', 'PlayerTorchFromItems'), shelfIndex = 0 } = {},
+  { rolls = Math.random, torchesFromItems = getBool('Enhancements', 'PlayerTorchFromItems'), shelfIndex = 0, region = null } = {},
 ) {
   // on a realm page a building's shelf is the server's (stockLists.js): the page rolls only on dice a caller hands it
   const stocked = rolls === Math.random ? stockFor({ k: 'shelf', i: shelfIndex }) : null;
@@ -484,6 +485,7 @@ export function stockShopShelf(
     addItem(items, it); // AUDIT-RR2 G10: `items.AddItem(item)` (DaggerfallLoot.cs:250) MERGES a stackable into its stack (ItemCollection.cs:224-228) - one bandage row for RRI's OnLootSpawned to size, arrows and ingredients as one pile
   };
   const pairs = SHOP_ITEM_GROUPS[buildingType] ?? [0];
+  const placeRegion = alchemistRegion(buildingType, region);
   if (buildingType === BUILDING_TYPES.Alchemist) {
     // AUDIT 26 F129: RandomlyAddPotionRecipe(25, items)
     // (DaggerfallLoot.cs:163-166). The function shipped verbatim with
@@ -577,7 +579,7 @@ export function stockShopShelf(
     for (let j = 0; j < metas.length; ++j) {
       const t = metas[j];
       if (t.rarity > quality) continue;
-      const stockChance = Math.trunc((chanceMod * 5 * (21 - t.rarity)) / 100);
+      const stockChance = placeStockChance(Math.trunc((chanceMod * 5 * (21 - t.rarity)) / 100), GROUP_TEMPLATE_INDICES[group][j], placeRegion);
       if (!dice100(stockChance, rolls())) continue;
       if (group === 'Weapons') {
         // A2: `CreateWeapon(j + Weapons.Dagger, RandomMaterial(level))`
@@ -649,7 +651,7 @@ export function stockShopShelf(
       for (const templateIndex of customs) {
         const t = templateByIndex(templateIndex);
         if (!t || t.rarity > quality) continue;
-        const stockChance = Math.trunc((customChanceMod * 5 * (21 - t.rarity)) / 100);
+        const stockChance = placeStockChance(Math.trunc((customChanceMod * 5 * (21 - t.rarity)) / 100), templateIndex, placeRegion);
         if (!dice100(stockChance, rolls())) continue;
         if (group === 'Weapons') add({ group, templateIndex, material: randomMaterial(level, rolls), flags: 0 });
         else if (group === 'Armor') add({ group, templateIndex, material: randomArmorMaterial(level, rolls) });
@@ -690,6 +692,11 @@ export function stockShopShelf(
   // Potions of Healing (healingSupply.js) - at the shelf's end and from no roll, so DFU's own draws above are the same.
   // AUDIT ECON P1: on the shop's FIRST shelf alone, the one its counter sells from (worldModes.js openMerchantSell) -
   // every shelf model is its own container, stocked whole, so a shop of five shelves stocked five days' worth
+  // Alchemy's own goods after every other draw, and every piece away from its homes dearer
+  if (placeRegion !== null) {
+    for (const piece of alchemistOwnStock(placeRegion, quality, shelfIndex, rolls)) add(piece);
+    priceAwayFromHome(items, placeRegion);
+  }
   if (shelfIndex === 0) for (let n = healingShelfCount(buildingType, quality); n > 0; n--) add(mintHealingPotion());
   return items;
 }

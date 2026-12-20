@@ -4,6 +4,7 @@
 // nothing here reads the scene, the player or the clock.
 import { asTheRoom, isOnlinePage } from '../systems/online/onlineLane.js';
 import { groundHerb, lootGroundAt, lootGroundNow, withLootGround } from '../systems/loot/foeParts.js';
+import { carryDungeonFinds } from '../systems/loot/dungeonFinds.js';
 import { withRollerLevel } from '../systems/loot/lootLevelGate.js';
 import {
   baseSignature,
@@ -80,7 +81,7 @@ export function eliteLootOptions(/** @type {any} */ record, /** @type {LootPlace
  * @param {LootPlace} place
  * @param {{ rolls: () => number, level: number, gender: string, luck: number, quarters?: number, find?: number, roller?: any }} terms
  * `roller` is who the pile's listeners roll for, a room's base its room's roller: none, the player's own. Online a
- * pile's plants are herbs of the ground its room's roll names (rollContainerBase), and none outside one.
+ * pile's plants are its room's ground's herbs, none outside a room, and its dungeon's finds follow (dungeonFinds.js).
  */
 export function rollPileLoot(place, { rolls, level, gender, luck, quarters = undefined, find = undefined, roller = undefined }) {
   const type = place.location.mapTableData.dungeonType;
@@ -97,6 +98,7 @@ export function rollPileLoot(place, { rolls, level, gender, luck, quarters = und
   const source = { ...pileSource(dungeonRarityTier(type)), qualityMult: quality, family: dungeonFamily(type) };
   rollLootRarity(items, source, { luck, rolls, find, level });
   stampWonWeapons(items, 1, { rolls });
+  if (isOnlinePage()) carryDungeonFinds(items, type, lootGroundNow()?.region ?? null, rolls);
   return items;
 }
 

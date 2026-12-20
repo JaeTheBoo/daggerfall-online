@@ -79,8 +79,8 @@
   {
     "name": "ALCHEMY-ITEMS-resin-key-dropped",
     "file": "src/net/mixLaw.js",
-    "old": "const GAME_KEYS = new Map([...HIDES, ...ORES, RESIN].map((m) => [m.templateIndex, m.key]));",
-    "new": "const GAME_KEYS = new Map([...HIDES, ...ORES].map((m) => [m.templateIndex, m.key]));",
+    "old": "const GAME_KEYS = new Map([...HIDES, ...ORES, STALHRIM, RESIN].map((m) => [m.templateIndex, m.key]));",
+    "new": "const GAME_KEYS = new Map([...HIDES, ...ORES, STALHRIM].map((m) => [m.templateIndex, m.key]));",
     "tests": ["test/systems/alchemyitems.test.js"]
   },
   {
