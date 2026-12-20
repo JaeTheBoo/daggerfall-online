@@ -667,5 +667,15 @@
       "test/systems/scrolls/scrolls.test.js"
     ],
     "note": "The icon fits the box both ways."
+  },
+  {
+    "name": "SCROLLS-sale-mastery-taken-off",
+    "file": "server-account/wrangler.toml",
+    "old": "icon:whitegold,scroll:profession,scroll:mastery\"",
+    "new": "icon:whitegold,scroll:profession\"",
+    "tests": [
+      "test/server/scroll_buy.test.js"
+    ],
+    "note": "Both scrolls are on the sale every realm is made from."
   }
 ]

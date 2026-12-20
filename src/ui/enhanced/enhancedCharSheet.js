@@ -217,7 +217,7 @@ export function sheetModel(entity) {
       about: MASTER_SKILLS_ABOUT,
       toggle: () => setMasterSkills(e, !masterSkillsActive(e)),
       // SOFTCAP4: the 3/2/1 masteries (MASTER-THREE) - each group's count, the skills that can be mastered right now (with their
-      // box's rows: what it does, that it is permanent, the count before and after), and the one door that masters
+      // box's rows: what it does, that a Mastery Scroll undoes it, the count before and after), and the one door that masters
       slots: Object.keys(MASTERY_GROUP_NAMES).map((g) => ({
         group: g,
         label: MASTERY_GROUP_NAMES[g],
