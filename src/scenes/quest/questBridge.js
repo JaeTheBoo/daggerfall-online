@@ -211,8 +211,8 @@ export const choiceDoor = (showQuestBox) => (q, message, choices, respond) => sh
  *  tick. The Bay's start quest stands in its place (systems/starts/starts.js BAY_START_QUEST): its commission, opened
  *  when the player chooses, starts _BRISIEN in the city of Daggerfall. Port-Ledger section A. */
 export const GAME_START_QUESTS = Object.freeze(['S0000977', BAY_START_QUEST]);
-/** START2: a new character's first quests - the curse's, and the start's they chose (scenes/startsHost.js: a
- *  province's, the Bay's, or the commission in hand for a character born at no start). The Bay's by default. */
+/** A new character's first quests - the curse's, and their start's (scenes/startsHost.js: the Hold's, or the commission
+ *  in hand for a character born outside it). The Hold's by default. */
 export const gameStartQuests = (start = BAY_START_QUEST) => Object.freeze(['S0000977', isStartQuestName(start) ? start : BAY_START_QUEST]);
 
 /** TUT1: the DFU tutorial a save from before TUT1 may still be running, and the quest its close starts. */
@@ -1034,8 +1034,8 @@ export function createQuestBridge(ctx, { label = 'host' } = {}) {
      *  is the Bay's start quest, whose commission starts _BRISIEN when
      *  the player has opened it and reached Daggerfall. The optional
      *  LaunchQuest arm between them has no port-side setter and is
-     *  recorded rather than invented. START2: `start` - the start's quest
-     *  the new character takes (gameStartQuests). */
+     *  recorded rather than invented. `start` - the start's quest the new
+     *  character takes (gameStartQuests). */
     initAtGameStart(start = BAY_START_QUEST) {
       for (const name of gameStartQuests(start)) machine.startQuestByName(name);
       questLists.initAtGameStartQuests((q) => machine.startQuestImmediate(q));

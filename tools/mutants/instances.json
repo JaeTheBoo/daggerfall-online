@@ -127,8 +127,8 @@
   {
     "name": "INSTANCES-HOLD-PUBLIC",
     "file": "src/systems/instancePlaces.js",
-    "old": "  const noPublic = isHold || startPublicShut({ startLair, questHere, relaid }); // START-INSTANCE (AUDIT S1: a public room laid whole stands it)",
-    "new": "  const noPublic = startPublicShut({ startLair, questHere, relaid }); // START-INSTANCE (AUDIT S1: a public room laid whole stands it)",
+    "old": "  const noPublic = isHold;",
+    "new": "  const noPublic = false;",
     "tests": [
       "test/systems/quest/instances3_door.test.js"
     ],

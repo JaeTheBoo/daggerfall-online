@@ -26,8 +26,13 @@ function tasksSet(quest) {
   return [...quest.tasks.values()].filter((task) => task.getTriggerValue()).length;
 }
 
-/** Takes `quest` off the machine as if it had never run: no tombstone, no journal entry, no home told. */
-function dropCopy(machine, quest) {
+/**
+ * Takes `quest` off the machine as if it had never run: no tombstone, no journal entry, no home told. Its resources go
+ * with it, so a quest item it gave leaves the pack.
+ * @param {any} machine the quest machine
+ * @param {any} quest a quest on it
+ */
+export function dropQuestQuietly(machine, quest) {
   for (const resource of quest.resources.values()) resource.dispose();
   for (const task of quest.tasks.values()) task.disposeActions();
   machine.siteLinks = machine.siteLinks.filter((link) => link.questUID !== quest.uid);
@@ -57,7 +62,7 @@ function keepOneOfEachSingle(machine, mended) {
     for (const copy of extra) {
       if (name === SPINE) keepWhatCopySpent(kept, copy);
       if (name === SPINE_CURSE) droppedCurses.push(copy);
-      dropCopy(machine, copy);
+      dropQuestQuietly(machine, copy);
       mended.singles++;
     }
     if (kept) machine.questsToInvoke = machine.questsToInvoke.filter((quest) => upper(quest.questName) !== name);
@@ -74,7 +79,7 @@ function dropStartsBornWith(machine, droppedCurses, mended) {
       (curse) => Math.abs((curse.questStartTime ?? 0) - (quest.questStartTime ?? 0)) <= BORN_TOGETHER_SECONDS,
     );
     if (!bornWithDroppedCurse) continue;
-    dropCopy(machine, quest);
+    dropQuestQuietly(machine, quest);
     mended.starts++;
   }
 }
@@ -90,7 +95,7 @@ function keepOneOfEachStep(machine, mended) {
     const kept = copies.reduce((best, quest) => (tasksSet(quest) > tasksSet(best) ? quest : best));
     for (const copy of copies) {
       if (copy === kept) continue;
-      dropCopy(machine, copy);
+      dropQuestQuietly(machine, copy);
       mended.steps++;
     }
   }

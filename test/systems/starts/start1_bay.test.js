@@ -3,8 +3,8 @@
 // COMMISSION, on the machine whole. A new character starts the Bay's start quest in _BRISIEN's place; nothing of the main
 // quest runs until the commission the tide carried into Privateer's Hold is found and opened; opened, it sends the
 // player to the city of Daggerfall, and there _BRISIEN begins as DFU wrote it - its start-up's waking popup taken out
-// (quest/questPatches.js). The contract every start keeps (systems/starts/starts.js) is held for each name in
-// START_QUESTS, so a province's start is held to it the day it joins. The world here is a synthetic Bay (Privateer's
+// (quest/questPatches.js). The contract every start keeps (systems/starts/starts.js) is held for each start the game
+// still starts: the Hold's and the commission in hand. The world here is a synthetic Bay (Privateer's
 // Hold's one block with its item and spawn markers at their real places, and the city of Daggerfall); the game's own
 // data, where ARENA2_PATH names it, resolves the same places and Lady Brisienna's tavern in the last test.
 import '../../modsOff.js';
@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BAY_START_QUEST, START_QUESTS, MAIN_QUEST_OPENER, isStartQuestName } from '../../../src/systems/starts/starts.js';
+import { BAY_START_QUEST, HAND_START_QUEST, LIVE_START_QUESTS, RETIRED_START_QUESTS, START_QUESTS, MAIN_QUEST_OPENER, isStartQuestName, isRetiredStartName } from '../../../src/systems/starts/starts.js';
 import { GAME_START_QUESTS, createQuestBridge } from '../../../src/scenes/quest/questBridge.js';
 import { PROTECTED_QUESTS, QuestMachine } from '../../../src/systems/quest/machine.js';
 import { isMainQuestName } from '../../../src/systems/quest/questLists.js';
@@ -29,89 +29,35 @@ import { tutorialById } from '../../../src/systems/tutorials.js';
 import { PRIVATEERS_HOLD_MAP_ID } from '../../../src/world/dungeon/dungeonTextures.js';
 import { ROW_CHARS } from '../../../tools/qlCheck.mjs';
 import { ROOT, QUEST_FILES, packMachine, questSource, loadTables } from '../../qlSources.mjs';
-import { town, dungeon, rmbBlock, worldOf, SPAWN, ITEM } from '../../fb1004dTowns.mjs';
-import { BUILDING_TYPES } from '../../../src/world/buildingNames.js';
-import { FACTION_TYPES } from '../../../src/formats/factionFile.js';
+import { DAY, HOLD_ITEM_MARKER, bay, logOf, textOf } from '../../bayStart.mjs';
 
-const DAY = 86400;
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
 const BRISIEN_DFU = rd('vendor/dfu-quests/Quests/_BRISIEN.txt');
-
-// ── a synthetic Bay ──────────────────────────────────────────────
-// The region of Daggerfall in the port's own shapes (test/fb1004dTowns.mjs): Privateer's Hold - one block, S0000999.RDB,
-// with its item marker (199.18) and spawn marker (199.11) where the game's block holds them; the city of Daggerfall
-// (DaggerfallCity1's location id, 0xc36a); Woodcroft Hall, a town with a tavern, where Lady Brisienna can take a room;
-// and a farm, anywhere else in the region.
-const HOLD_ITEM_MARKER = [1428, -1824, 1699];
-const holdFlat = (record, x, y, z) => ({ type: 3, position: record, xPos: x, yPos: y, zPos: z, resources: { flatResource: { textureArchive: 199, textureRecord: record } } });
-const HOLD_BLOCK = { position: 0, rdbBlock: { objectRootList: [{ rdbObjects: [holdFlat(ITEM, ...HOLD_ITEM_MARKER), holdFlat(SPAWN, 645, -41, 1585)] }] } };
-function bayLocations() {
-  const hold = dungeon({ name: "Privateer's Hold", locationIndex: 0, mapId: PRIVATEERS_HOLD_MAP_ID, dungeonType: 0, block: 'S0000999.RDB' });
-  hold.exterior.exteriorData.locationId = 0xc381;
-  const city = town({ name: 'Daggerfall', locationIndex: 1, mapId: 1291010263, grid: ['CITY.RMB'] });
-  city.exterior.exteriorData.locationId = 0xc36a;
-  const inn = town({ name: 'Woodcroft Hall', locationIndex: 2, mapId: 5002, grid: ['INN.RMB'] });
-  inn.exterior.buildings.push({ buildingType: BUILDING_TYPES.Tavern, factionId: 0, nameSeed: 100, quality: 10 });   // the directory the remote pre-check reads
-  const farm = town({ name: 'Ashwick Farm', locationIndex: 3, mapId: 5003, grid: ['FARM.RMB'] });
-  return [hold, city, inn, farm];
-}
-const BAY_BLOCKS = new Map([
-  ['S0000999.RDB', HOLD_BLOCK],
-  ['CITY.RMB', rmbBlock('CITY.RMB', [{ type: BUILDING_TYPES.Palace }])],
-  ['INN.RMB', rmbBlock('INN.RMB', [{ type: BUILDING_TYPES.Tavern }])],
-  ['FARM.RMB', rmbBlock('FARM.RMB', [{ type: BUILDING_TYPES.House1 }])],
-]);
-
-/** The machine as a host builds it, over the synthetic Bay: `at` moves the player (`hold` inside the Hold, `city` out in
- *  Daggerfall's streets, `wilds` at the farm), `pack` is what the player carries, `said` every popup. */
-function bay({ now = { s: 1e6 } } = {}) {
-  loadTables();
-  const locations = bayLocations();
-  const [HOLD, CITY, , FARM] = locations;
-  const where = { loc: HOLD, inside: { dungeon: true } };
-  const said = [], pack = new Set(), discovered = [], removed = [];
-  const base = worldOf({ locations, blocks: BAY_BLOCKS });
-  const world = {
-    ...base,
-    // the main quest's people are FACTION.TXT's individuals - Lady Brisienna (352), Prince Lhotun (382) and the other
-    // royals S0000999 waits on: `Person ladyBrisienna ... named`, `when npc ... is available`
-    getFactionData: (id) => ({ ...base.getFactionData(id), type: FACTION_TYPES.Individual }),
-    currentLocation: () => where.loc, playerInside: () => where.inside, isPlayerInLocationRect: () => !where.inside,
-    currentLocationIndex: () => locations.indexOf(where.loc),
-    discoverLocation: (_r, l) => discovered.push(l), mountCurrentSiteQuestResources: () => {},
-  };
-  const deps = {
-    nowSeconds: () => now.s, skySeconds: () => 100 * DAY + 12 * 3600, world,
-    showPopup: (q, tokens) => said.push({ quest: q.questName, text: (tokens ?? []).map((t) => t.text).join(' ').replace(/\s+/g, ' ').trim() }),
-    isPlayerInTown: () => !where.inside, giveItemToPlayer: () => {}, removeItemFromPlayer: (it) => removed.push(it),
-    carriesQuestItem: (r) => pack.has(r.symbol.name),
-  };
-  const m = packMachine(deps);
-  const at = (place) => { where.loc = place === 'hold' ? HOLD : place === 'city' ? CITY : FARM; where.inside = place === 'hold' ? { dungeon: true } : null; };
-  const tick = (n = 1, step = 60) => { for (let i = 0; i < n; i++) { now.s += step; m.tick(); } };
-  const live = () => [...m.quests.values()].filter((q) => !q.questTombstoned).map((q) => q.questName);
-  const quest = (name) => [...m.quests.values()].find((q) => q.questName === name && !q.questTombstoned) ?? null;
-  return { m, at, tick, live, quest, said, pack, discovered, removed, now, world, deps };
-}
-const logOf = (q) => [...q.activeLogMessages.values()].map((l) => [l.stepID, l.messageID]);
-const textOf = (q, id) => q.getMessage(id).getTextTokens(-1, () => 0).map((t) => t.text).join(' ').replace(/\s+/g, ' ').trim();
 
 // ── the registry, the bridge's list, and the main quest's family ─
 
 test('START1 the start\'s place: a new character starts the curse and the Bay\'s start quest - never _BRISIEN, which a start\'s commission starts; the start is the main quest\'s own (its family, protected, never shared) (mutants: _BRISIEN back in the list, the start out of the protected list, out of the main quest\'s name test)', () => {
   assert.equal(BAY_START_QUEST, '_STARTIB');
-  // START2: the provinces' starts and the commission in hand beside it (test/systems/starts/start2_provinces.test.js)
-  assert.deepEqual([...START_QUESTS], ['_STARTIB', '_STARTSK', '_STARTMW', '_STARTIC', '_STARTBM', '_STARTEL', '_STARTVW', '_STARTSU', '_STARTHD']);
+  assert.equal(HAND_START_QUEST, '_STARTHD');
+  assert.deepEqual([...RETIRED_START_QUESTS], ['_STARTSK', '_STARTMW', '_STARTIC', '_STARTBM', '_STARTEL', '_STARTVW', '_STARTSU']);
+  assert.deepEqual([...START_QUESTS], [...LIVE_START_QUESTS, ...RETIRED_START_QUESTS]);
   assert.equal(MAIN_QUEST_OPENER, '_BRISIEN');
   assert.deepEqual([...GAME_START_QUESTS], ['S0000977', BAY_START_QUEST]);
   assert.ok(!GAME_START_QUESTS.includes(MAIN_QUEST_OPENER), 'the main quest waits for the commission');
   for (const name of START_QUESTS) {
-    assert.ok(QUEST_FILES.get(name)?.dir === 'starts', `${name}: the port's own script, in systems/starts/quests`);
     assert.ok(isStartQuestName(name) && isStartQuestName(name.toLowerCase()), 'by name, case-insensitive');
     assert.ok(isMainQuestName(name), `${name}: the chronicle files it with the main quest`);
     assert.ok(PROTECTED_QUESTS.includes(name), `${name}: the main quest's spine - never error-terminated, set aside or restarted`);
-    assert.ok(UNLISTED_FAMILY.MainQuest.includes(name), `${name}: its sheet is the main quest family's`);
-    assert.equal(sheetFor(name)?.family, 'MainQuest');
+    assert.equal(isRetiredStartName(name), RETIRED_START_QUESTS.includes(name), `${name}: retired only if no longer offered`);
+  }
+  for (const name of LIVE_START_QUESTS) {
+    assert.ok(QUEST_FILES.get(name)?.dir === 'starts', `${name}: the port's own script, in systems/starts/quests`);
+    assert.equal(sheetFor(name)?.family, 'MainQuest', `${name}: its sheet is the main quest family's`);
+    assert.ok(UNLISTED_FAMILY.MainQuest.includes(name), `${name}: a quest a character is given, in the main quest's family`);
+  }
+  for (const name of RETIRED_START_QUESTS) {
+    assert.equal(QUEST_FILES.get(name), undefined, `${name}: no script ships`);
+    assert.ok(!UNLISTED_FAMILY.MainQuest.includes(name), `${name}: no longer given, so in no family`);
   }
   assert.ok(!isStartQuestName('_BRISIEN') && !isStartQuestName('S0000977') && !isStartQuestName(null));
   // the commission is the character's own: a start is never offered to a party
@@ -142,7 +88,7 @@ test('START1 the bridge: initAtGameStart starts S0000977 and the Bay\'s start, i
 
 // ── the contract every start keeps ───────────────────────────────
 
-for (const name of START_QUESTS) {
+for (const name of LIVE_START_QUESTS) {
   test(`START1 the contract, ${name}: it holds the commission, a letter whose use sets _opened_ from the start-up on; it runs no clock; it orders the player to the city of Daggerfall; and only there, opened, does it start _BRISIEN and end (mutants: the watch on the letter dropped, the city's half of the gate dropped, a clock added)`, () => {
     const m = packMachine();
     const lines = questSource(name);
@@ -352,7 +298,7 @@ test('START1 the patch: _BRISIEN as the pack reads it is DFU\'s script with its 
 
 // ── the welcome tour ─────────────────────────────────────────────
 
-test('START1 the welcome tour says the main story waits on the commission (bible/10-UI/Voice.md rule 7: the capital unnamed) - START2: whichever start the character chose, so it names none', () => {
+test('START1 the welcome tour says the main story waits on the commission (bible/10-UI/Voice.md rule 7: the capital unnamed) - found in the Hold or handed over, so it names neither', () => {
   const body = tutorialById('welcome').body.join(' ');
   assert.match(body, /Your story begins with the Emperor's sealed orders, your commission\. When you hold them, open them from your pack: they name the city where the main story begins\./);   // PIN MOVED (AUDIT STARTS U9): true of the commission in hand, and of where the story begins
   assert.doesNotMatch(body, /cave|shipwreck|Privateer/i, 'no one start\'s words');
