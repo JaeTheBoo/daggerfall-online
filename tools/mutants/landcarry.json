@@ -23,22 +23,22 @@
   {
     "name": "LAND-CARRY-today's-save-carried-again",
     "file": "src/world/tamriel/landCarry.js",
-    "old": "  if (!snap || typeof snap !== 'object' || landOfStamp(snap.land) === LAND_LAW) return null;",
-    "new": "  if (!snap || typeof snap !== 'object') return null;",
+    "old": "export const madeOnOlderLand = (snap) => !!snap && typeof snap === 'object' && landOfStamp(snap.land) !== LAND_LAW;",
+    "new": "export const madeOnOlderLand = (snap) => !!snap && typeof snap === 'object';",
     "tests": ["test/world/landcarry.test.js"]
   },
   {
     "name": "LAND-CARRY-the-place-named-ignored",
     "file": "src/world/tamriel/landCarry.js",
-    "old": "  const own = placeIdKept(was.mapId) ? placeAt(/** @type {number} */ (was.mapId)) : null;",
+    "old": "  const own = placeIdKept(stood.mapId) ? placeAt(/** @type {number} */ (stood.mapId)) : null;",
     "new": "  const own = null;",
     "tests": ["test/world/landcarry.test.js"]
   },
   {
     "name": "LAND-CARRY-the-spot-uncarried",
     "file": "src/world/tamriel/landCarry.js",
-    "old": "  const town = own ?? townNear(carriedPixel(was.x, was.y));",
-    "new": "  const town = own ?? townNear({ x: was.x, y: was.y });",
+    "old": "  const town = own ?? townNear(carriedPixel(stood.x, stood.y));",
+    "new": "  const town = own ?? townNear({ x: stood.x, y: stood.y });",
     "tests": ["test/world/landcarry.test.js"]
   },
   {

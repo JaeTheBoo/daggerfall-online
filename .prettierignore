@@ -2087,7 +2087,6 @@
 !/src/ui/enhanced/enhancedScope.js
 !/src/ui/enhanced/enhancedSeason.js
 !/src/ui/enhanced/enhancedShop.js
-!/src/ui/enhanced/enhancedStartChoice.js
 !/src/ui/enhanced/enhancedTalk.js
 !/src/ui/enhanced/enhancedTavern.js
 !/src/ui/enhanced/enhancedTextLayer.js
@@ -2334,7 +2333,6 @@
 /src/ui/starfall/*
 !/src/ui/starfall/*.js
 !/src/ui/starfall/*.mjs
-!/src/ui/startChoice.js
 !/src/ui/startWindow.js
 !/src/ui/statsCard.js
 !/src/ui/storeBulk.js
@@ -2417,6 +2415,7 @@
 /src/world/arena/*
 !/src/world/arena/*.js
 !/src/world/arena/*.mjs
+!/src/world/arenaLane.js
 !/src/world/arenaLocations.js
 !/src/world/arenaRoads.js
 !/src/world/bandSprites.js

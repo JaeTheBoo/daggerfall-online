@@ -24,10 +24,9 @@ import { hash32 } from './spawnedDungeons.js';
 import { PLACES_PER_PROVINCE } from './tamrielPlaces.js'; // TESA12: a province's slots
 import { ROAD_TYPES, TRACK_TYPES } from './road/roadNetwork.js';
 import { unwalledLocation } from './townShape.js'; // TS7: a Bay city cloned as it was read, its ring and gates and all
+import { ARENA_PLACE_SALT, ARENA_PLACE_BASE, isArenaPlaceId } from './arenaLane.js';
 
-/** The places' lane in the id's high 12 bits, and the first low number a place takes. */
-export const ARENA_PLACE_SALT = 0xa7;
-export const ARENA_PLACE_BASE = 500000;
+export { ARENA_PLACE_SALT, ARENA_PLACE_BASE, isArenaPlaceId };
 /** The places' location indices count down from here. */
 export const ARENA_INDEX_BASE = 1000000;
 /** How long, at most, a boot's load waits for the places past the Bay to stand (the trace landing) - a save made in a
@@ -63,9 +62,6 @@ const ordinal = (place) => place.provinceIndex * PLACES_PER_PROVINCE + place.id;
 export const arenaPlaceId = (place) => ((ARENA_PLACE_SALT << 20) | (ARENA_PLACE_BASE + ordinal(place))) >>> 0;
 /** A place's location index: its own negative. */
 export const arenaLocationIndex = (place) => -(ARENA_INDEX_BASE + ordinal(place));
-/** Is a map id a place's of this lane? */
-export const isArenaPlaceId = (id) =>
-  ((Number(id) >>> 20) & 0xfff) === ARENA_PLACE_SALT && ((Number(id) >>> 0) & 0xfffff) >= ARENA_PLACE_BASE;
 
 const idOf = (l) => (l?.mapTableData?.mapId ?? 0) >>> 0;
 /**

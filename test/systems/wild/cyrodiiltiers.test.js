@@ -207,7 +207,7 @@ function tiersHost(deps) {
     playerTravelPixel: () => null, campToWire: (p) => p, socialLink: () => null, duelEnemyNear: () => false,
     onlineSession: () => true, spawned: () => true, dayNow: () => 0, hubSkew: () => 0, insideSpawn: () => false, indexMoved() {},
     water: () => false, sceneOf: () => null, peersNear: () => [], myId: () => null, gold: () => 0, payGold() {},
-    startLair: () => false, questMachine: () => null, modes: null, travelOptions: null,
+    questMachine: () => null, modes: null, travelOptions: null,
     ...deps,
   });
 }
@@ -225,12 +225,12 @@ test('THE FLAG NAMES ITS GROUND: on a tier the host sets Cyrodiil\'s ground, at 
   assert.deepEqual([tierRing(), tierGround()], [0, null], 'on the Bay: no ground');
 });
 
-test('THE SEAL: online, Cyrodiil\'s own dungeons are sealed while its halls stand - but a hall, a capital\'s castle, an Abyss Dungeon, a running quest\'s dungeon and a province start\'s are open; outside Cyrodiil, and offline, nothing is sealed', () => {
+test('THE SEAL: online, Cyrodiil\'s own dungeons are sealed while its halls stand - but a hall, a capital\'s castle, an Abyss Dungeon and a running quest\'s dungeon are open; outside Cyrodiil, and offline, nothing is sealed', () => {
   const mask = cyrodiilMask();
   const inside = pixelInTier(mask, 2);
-  let at = inside, session = true, questSite = null, startLair = false;
+  let at = inside, session = true, questSite = null;
   const machine = { quests: new Map([[1, { uid: 1, resources: new Map([[0, { isPlace: true, get siteDetails() { return questSite; } }]]) }]]) };
-  const tiers = tiersHost({ playerTravelPixel: () => at, onlineSession: () => session, startLair: () => startLair, questMachine: () => machine });
+  const tiers = tiersHost({ playerTravelPixel: () => at, onlineSession: () => session, questMachine: () => machine });
   const lair = (mapId, extra = {}) => ({ dfLocation: { name: 'A Lair', hasDungeon: true, mapTableData: { mapId }, ...extra } });
   assert.equal(tiers.sealed(lair(77)), true, 'a lair of Cyrodiil: sealed');
   assert.equal(tiers.sealed(lair(77, { capital: true })), false, 'a capital\'s castle: open');
@@ -240,9 +240,6 @@ test('THE SEAL: online, Cyrodiil\'s own dungeons are sealed while its halls stan
   questSite = { siteType: 2, mapId: 77 };   // a dungeon's site (quest/place.js SITE_TYPES.Dungeon)
   assert.equal(tiers.sealed(lair(77)), false, 'a running quest\'s dungeon: open');
   questSite = null;
-  startLair = true;
-  assert.equal(tiers.sealed(lair(77)), false, 'a province start\'s dungeon, its commission in it: open');
-  startLair = false;
   at = { x: 300, y: 200 };
   assert.equal(tiers.sealed(lair(77)), false, 'on the Bay: open');
   at = inside;

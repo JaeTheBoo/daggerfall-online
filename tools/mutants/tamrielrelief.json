@@ -89,8 +89,7 @@
     "old": "  return (nw && se && !ne && !sw) || (ne && sw && !nw && !se);",
     "new": "  return false;",
     "tests": [
-      "test/world/tamrielrelief.test.js",
-      "test/systems/starts/start2_provinces.test.js"
+      "test/world/tamrielrelief.test.js"
     ]
   },
   {

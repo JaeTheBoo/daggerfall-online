@@ -124,14 +124,5 @@
     "tests": [
       "test/systems/naval/auditseapaths.test.js"
     ]
-  },
-  {
-    "name": "START2-the-reach-short-of-alinors-laboratory",
-    "file": "src/systems/starts/startSite.js",
-    "old": "export const START_SITE_REACH = 55;",
-    "new": "export const START_SITE_REACH = 48;",
-    "tests": [
-      "test/systems/starts/start2_provinces.test.js"
-    ]
   }
 ]

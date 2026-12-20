@@ -21,6 +21,7 @@ import {
   FIGHT_GAP_MS,
   sourceOf,
   noteFoeStruck,
+  noteFelledBlow,
   noteSeatStruck,
   noteGuarded,
   noteSeatDied,
@@ -119,6 +120,27 @@ test('balance log: a backstab is a step of its own, and a tally counts the blows
   const power = kill.taken.find((tally) => tally.how === 'power');
   assert.deepEqual([melee.blows, melee.backstabs, melee.rolled, melee.steps.backstab], [2, 1, 28, 80], 'the roll before the backstab, the backstab after it');
   assert.equal(Object.hasOwn(power, 'backstabs'), false, 'a tally with no backstab says no count');
+});
+
+test('balance log: a blow whose foe fell to what rode its roll counts in its striker\'s visit, and in no kill', (t) => {
+  pinnedRoll(t, 14, 10);
+  const { room, balance } = standInRoom();
+  const foe = standInFoe();
+  const seat = standInSeat();
+  calculateAttackDamage(seat.sheet, foe.entity, {});
+  noteFoeStruck(room, foe, seat, { dmg: 40, how: { kind: 'spell' }, source: { power: 'Quick Cut' }, struck: 40, taken: 40, spared: false, reached: 40, killed: true }, 1000);
+  noteFelledBlow(foe, seat, { dmg: 12, how: { kind: 'melee', weapon: null } }, 1000);
+  const helper = { ...standInSeat(), ci: 'r1111111111111111111', name: 'Helper' };
+  noteFelledBlow(foe, helper, { dmg: 12, how: { kind: 'melee', weapon: null }, ally: true }, 1000);
+  noteVisitEnded(room, seat, 2000);
+  noteVisitEnded(room, helper, 2000);
+  const [kill, visit, ...rest] = balance();
+  assert.deepEqual(kill.taken.map((tally) => tally.how), ['power'], 'the foe took none of the blow');
+  const melee = visit.dealt.find((tally) => tally.how === 'melee');
+  const expected = { how: 'melee', with: 'Hand-to-Hand', blows: 1, hits: 1, misses: 0, crits: 0, rolled: 14, landed: 0, most: 0, kills: 0 };
+  assert.deepEqual(melee, { ...expected, steps: { armour: -4, technique: 2, felledFirst: -12 }, outcomes: { felledFirst: 1 } }, 'the roll and its steps, cut to nothing by the fall');
+  assert.equal(visit.damageDealt, 40, 'what the visit dealt is still the health it took');
+  assert.deepEqual(rest, [], 'a seat\'s ally is no foe the balance weighs');
 });
 
 test('balance log: a foe\'s blow at a seat, the guards allowed after it, the death and the visit', (t) => {

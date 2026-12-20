@@ -5,7 +5,7 @@
 import { arenaPixels, arenaPlaceOnPixel, arenaPlaces, arenaPlacesVersion } from '../world/arenaPlaces.js';
 import { arenaRoadTowns, arenaTemplateOf, synthesizeArenaLocation, arenaPlaceId } from '../world/arenaLocations.js';
 import { bayLand, countryMayStandAt, countryName, countryNameSeed, countryRates, countryStandsAt, createCountryGround, synthesizeCountryLocation, countryOrdinal, countryPlaceId, countryPixelOfId, countryLocationIndex, COUNTRY_SOURCE } from '../world/tamrielCountry.js';
-import { capitalOnPixel, capitalPixel, synthesizeCapitalLocation, CAPITALS, capitalPlaceId, capitalSliceOrdinal, capitalSpanPixels, capitalsVersion, imperialOutskirts, capitalCentrePixel, capitalSlicePort } from '../world/tamrielCapitals.js';
+import { capitalOnPixel, synthesizeCapitalLocation, CAPITALS, capitalPlaceId, capitalSliceOrdinal, capitalSpanPixels, capitalsVersion, imperialOutskirts, capitalCentrePixel, capitalSlicePort } from '../world/tamrielCapitals.js';
 import { createTamrielRoadsHost } from './tamrielRoadsHost.js';
 import { getNameBankOfRegion } from '../characters/nameHelper.js';
 import { getWorldClimateSettings, REGION_NAMES, LOCATION_TYPES } from '../formats/mapsFile.js';
@@ -21,7 +21,6 @@ import { provinceNameBank } from '../world/tamrielPeople.js';
 import { rollSpec } from '../world/tamrielRoads.js';
 import { outlineTownLocation, townOutlineBlockJson } from '../world/townOutline.js';   // TOWN-SHAPES TS3: a town past the Bay laid as its own outline of blocks
 import { standTownWall, setTownWallPaths, townWallPathsReader } from '../world/townWalls.js';   // TOWN-SHAPES TS4: a city past the Bay walled on its outline; ROAD-FOLLOW: its gates where its roads come in
-import { startLairSites } from '../systems/starts/startSite.js';
 import { pastBayPlaceRows, PAST_BAY_SOURCE } from '../world/pastBayRows.js';   // AUDIT TESA II P7: the places past the Bay on the world's registry
 import { pastBayPlacesIn } from '../world/pastBayPlaces.js';   // WW7-7: a pixel the roads past the Bay rolled a place on is dry
 import { nearestSafePlace } from '../systems/deathRespawn.js';   // AUDIT TESA II P2/P3: the nearest town of the world
@@ -169,8 +168,8 @@ export function createTamrielPlaces(host) {
   /** The lair a pixel past the Bay stands as the day's roll `held` lays it (`{ day, roll }`, a null roll the map id's own
    *  layout), NOT stood: the game server lays a day's room by the roll its page laid it from. Null where none stands. */
   const lairLocationOn = (px, py, held) => { const at = lairRollAt(px, py, held ?? null); return at ? lairCloneOf(at, px, py) : null; };
-  /** TESA8: a rolled lair laid out to its plan and cloned under its own id, name and index - NOT stood (START2: the start
-   *  host weighs a candidate's dungeon before any stands); null for a lair with no plan. */
+  /** TESA8: a rolled lair laid out to its plan and cloned under its own id, name and index - NOT stood; null for a lair
+   *  with no plan. */
   function lairCloneOf(at, px, py) {
     const blocks = lairBlocksOf(at);
     if (!blocks) return null;
@@ -178,21 +177,8 @@ export function createTamrielPlaces(host) {
     return synthesizeLairLocation(pick.template, { c, px, py, type: pick.type, name, blocks, dayRoll }, { regionIndex, regionName: REGION_NAMES[regionIndex], politic: 128 + regionIndex, climate: getWorldClimateSettings(maps.getClimateIndex(px, py)) });
   }
   /** A pixel a lair may stand on as the build stands it: no capital, Arena place or countryside place first (world.js
-   *  _locationToBuild) - START2's start lairs and AUDIT RELEASE R2-5's quest lairs. */
+   *  _locationToBuild) - the quest lairs past the Bay. */
   const lairFree = (x, y) => !capitalOnPixel(x, y) && !(_arenaTemplates && arenaPlaceOnPixel(x, y)) && !countryRollAt(x, y);
-  /** START2 (systems/starts/startSite.js): A PROVINCE'S START DUNGEON - the first of its candidates (the kinds its story
-   *  wants, nearest its capital first; then any lair in reach) whose dungeon `usable` takes, stood in the index as its
-   *  pixel's build stands it; or null - the land past the Bay with no lairs, its capital on no pixel, none in reach. */
-  function startLairAt(start, usable = () => true) {
-    const cap = _lairTemplates ? CAPITALS.find((k) => k.key === start?.capital) : null;
-    const centre = cap ? capitalPixel(cap) : null;
-    const rollAt = (x, y) => { const at = lairRollAt(x, y); return at && lairBlocksOf(at) ? { type: at.pick.type, dungeonType: at.dungeonType } : null; };
-    for (const site of startLairSites(start, { centre, rollAt, free: lairFree, provinceAt: provinceKeyBeyondBay })) {
-      const at = lairRollAt(site.px, site.py), loc = at ? lairCloneOf(at, site.px, site.py) : null;
-      if (loc && usable(loc)) return lairLocationAt(site.px, site.py);
-    }
-    return null;
-  }
   /** TESA14 (scenes/tamrielRoadsHost.js): THE ROADS PAST THE BAY - the Bay's own road law at its own scale over every place
    *  past it, a region at a time on the roads' own workers, each region's layer to the kernels as it lands. Its inputs:
    *  Arena's places that stand as towns (a capital's own place is its gates while the capitals stand), the roll's numbers
@@ -516,7 +502,7 @@ export function createTamrielPlaces(host) {
    *  own order: a capital, an Arena place, the countryside, a lair), the lairs near one, and the registry kept up.
    *  BAY-LEFT-MAPS: and the row a pixel would stand (a place known there before it stands). */
   const provinceQuestPlaces = Object.freeze({
-    worldPlaces, lairsNear, countryNear, refresh: registerTamrielPlaces, startLairAt, sliceAt: capitalSliceAt,   // R2-5f: a capital slice read before it stands   // START2's start lair rides with them (the quest layer's startSiteOfId)
+    worldPlaces, lairsNear, countryNear, refresh: registerTamrielPlaces, sliceAt: capitalSliceAt,   // R2-5f: a capital slice read before it stands
     lairAt, lairCloneAt, placeOnPixel, version: placesVersion,   // LAIR-WORLD: a lair, a place and their stamp on a pixel past the Bay - the revenants' lairs and the boards' hunts
     tableKeyAt,   // BAY-LEFT-B: a place's MapTable key, for its province's table (the talk's regional "Where is")
     regionAt: (px, py) => maps.getRegionIndexAt(px, py),
@@ -547,5 +533,5 @@ export function createTamrielPlaces(host) {
    *  serves edits. */
   const worldAtlas = worldPlaces ? createAtlasHost({ places: worldPlaces, blocks, standing: (p) => locationIndex.get(`${p.px},${p.py}`) ?? null, stand: (p) => locationIndex.get(`${p.px},${p.py}`) ?? standAt(p.px, p.py), slow: (p) => !inBay(p.px, p.py) && !!capitalOnPixel(p.px, p.py), peek: peekAt, listings: homeListings, additions: modAdditions, stamp: () => host._locIndexGen }) : null;
   if (worldAtlas && (worldDataDoorOpen() || homeListings().length)) worldAtlas.check();   // FOUNDATION F3: and where property rows stand
-  return { _tamrielRoads, arenaLocationAt, arenaWarm, capitalLocationAt, countryLocationAt, lairIdsNear, lairLocationAt, lairLocationOn, nearestTownOf, provinceQuestPlaces, registerTamrielPlaces, startLairAt, tamrielPlaceName, worldAtlas };
+  return { _tamrielRoads, arenaLocationAt, arenaWarm, capitalLocationAt, countryLocationAt, lairIdsNear, lairLocationAt, lairLocationOn, nearestTownOf, provinceQuestPlaces, registerTamrielPlaces, tamrielPlaceName, worldAtlas };
 }

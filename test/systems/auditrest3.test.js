@@ -9,6 +9,8 @@ import { readFileSync } from 'node:fs';
 import * as acorn from 'acorn';
 import { setSharedClock } from '../../src/systems/worldTick.js';
 import { _resetForTests } from '../../src/systems/uiPrefs.js';
+import { madeOnOlderLand } from '../../src/world/tamriel/landCarry.js';
+import { LAND_LAW } from '../../src/world/tamriel/landLaw.js';
 
 const rd = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 afterEach(() => { setSharedClock(null); _resetForTests(); });
@@ -45,15 +47,19 @@ test('AUDIT REST III A1: the same dungeon\'s own load (F9, the pause\'s Load und
       modStartLoad() {}, onStartLoad() {}, modSaveLoad() {}, horseCartLoad() {}, modLoaded: () => order.push('modLoaded'),
       outerCampsLoad: (x) => order.push(['outerCampsLoad', x]),
     },
-    loadSlot: () => state.snap, quickLoadSlot: () => state.snap, snap: { locationKey: 'dungeon:7' },
+    loadSlot: () => state.snap, quickLoadSlot: () => state.snap, snap: { locationKey: 'dungeon:7', land: LAND_LAW },
     playerEntity: { name: 'Mara' }, hudText: { add: (l) => order.push(l) }, _locationKey: 'dungeon:7',
-    restorePlayer: () => extras, spellsByIndex: null, Promise,
+    restorePlayer: () => extras, spellsByIndex: null, Promise, madeOnOlderLand,
   };
   const quickLoad = mount(`return ({ ${methodOf('src/scenes/dungeonContext.js', 'quickLoad')} }).quickLoad;`, state);
   quickLoad.call({ restoreSaved: () => order.push('restored'), discardBeneathDeath() {} }, null);   // PIN MOVED (AUDIT DUPE-LOAD): the load drains what waits under the death screen first
   assert.deepEqual(order, ['restored', ['outerCampsLoad', extras], 'modLoaded'], 'the character first, then the save\'s camps outside, then OnLoad');
   // a save from another dungeon: handed up whole - the world host's load stands them (world.js standOuterCamps)
-  order.length = 0; state.snap = { locationKey: 'dungeon:9' };
+  order.length = 0; state.snap = { locationKey: 'dungeon:9', land: LAND_LAW };
+  quickLoad.call({ restoreSaved: () => order.push('restored'), discardBeneathDeath() {} }, 'slot');
+  assert.deepEqual(order, []);
+  // the same dungeon's save from an older land: handed up too, since only the world host's load carries it
+  state.snap = { locationKey: 'dungeon:7' };
   quickLoad.call({ restoreSaved: () => order.push('restored'), discardBeneathDeath() {} }, 'slot');
   assert.deepEqual(order, []);
   // the seam, through the mode machine to the world host's one home
