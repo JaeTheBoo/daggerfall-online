@@ -68,7 +68,7 @@ import { t } from '../systems/textManager.js';   // L10N4: the Stores' words in 
 import { noteAct } from '../systems/questlines/qlActs.js';   // QL11: the features' acts, heard by the running quests
 import { turnedDayOf } from './dayTurn.js';   // DAY-TURN: a page's day turns at its own moment past midnight
 import { madeAnswered } from '../systems/madeWords.js';   // a professions answer's made word, kept for the pack watch
-import { createRegionalBook } from './regionalBook.js';
+import { createRegionalBook, setPageRegionalBook } from './regionalBook.js';
 
 /** Where this device keeps the acts whose answers did not come: { [account|character]: { harvests, withdrawals } }. */
 export const PROF_KEPT_KEY = 'prof1.kept';
@@ -1508,5 +1508,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
     return { ok: false, text: accountRefusalText(r?.error) };
   }
 
+  // a page keeps one book, and its regional tables are the page's: its room loot draws herbs by them too
+  setPageRegionalBook(book.regional);
   return book;
 }

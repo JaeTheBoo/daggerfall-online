@@ -84,6 +84,9 @@ pixel at its next roll. A node of the day's, a region's Court writs and the day'
 force at the day's start. With no version saved, the code's own tables stand. The page asks for the versions at
 `/v1/prof/tables` and stands its pixels again when they change (`src/net/regionalBook.js`).
 
+**The game server's read.** The game server reads the versions too, for a body's herb and a pile's
+(`game-server/src/lootGround.js`). A page's room loot reads its own book's (`pageTablesAt`), so the two draw alike.
+
 **The acts.** Every harvest is played, and a clean act yields and pays more within a fixed bound:
 
 | Profession | Tool | Act |

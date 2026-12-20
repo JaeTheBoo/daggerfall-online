@@ -1523,6 +1523,18 @@ none (`markOf`).
 The server loads no player, so Unleveled Loot's arms stay off there, except one: a body's gold is divided by the
 terms' level and multiplied by the mod's Luck roll, as a page divides it (`bible/06-Systems/Unleveled-Loot.md`).
 
+**The ground of a roll.** A body carries its own parts and its ground's herb, and a pile's plants are its ground's
+herbs (`bible/06-Systems/Potion-Mixing.md`). The server hands each roll the ground its container lies on
+(`game-server/src/lootGround.js`). A dungeon's is the ground above it, as its page names it (`dungeonWhere`); an
+abyss past the Bay lies on its pit's ground, so a dungeon's level holds the maps. A body in a cell of open country lies
+on its own map pixel. A page's own roll hands the same ground (`roomLootHost.js`), so its list is the server's.
+
+**The tables a roll draws by.** Each room thread reads the gathering tables in force from the account service, with an
+ask signed by the grant key (`/v1/gs/gather-tables`, `src/net/gsGatherTablesLaw.js`). It keeps them as a page keeps
+them (`src/net/regionalBook.js`). Before a read lands, and with no grant key, the code's own tables stand. A roll
+draws by the tables in force when its container's terms were minted (`tm`). A page reads them from its own book
+(`pageTablesAt`), so a page and the server draw alike.
+
 **The list a client shows.** The list is the server's, and no client's roll of it is asked. A seat hears of a
 container with its base: the `s` of a `loot` frame, `[canon, g, pieces, h]`, ahead of the container's word or
 in its frame (`_introduce`, `_send`). A word for a container the seat has not been told at its terms waits with

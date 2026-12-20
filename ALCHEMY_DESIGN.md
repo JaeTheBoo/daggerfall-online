@@ -817,6 +817,18 @@ The most found: Rat Meat 315, Small Tooth 305, Bonemeal 220, Orc's Blood 180, Gr
 People carry no part of their own: their find is the herb of the place. A beast's hide stays Hunting's, so a wolf's
 body holds its tooth and a hunter skins its pelt.
 
+**Built** in the first foes session, with these choices the design left open:
+
+- A body's parts and herb come after its loot cap, and the cap grows by what they add, so the cap never takes one
+  and a player's bonus keeps its room.
+- A carried herb is drawn in or out of season: it was picked before.
+- The Dragonling's second body (Dragonling_Alternate) carries the Dragonling's scales.
+- Each room thread reads the tables in force from the service with an ask the grant key signs
+  (`/v1/gs/gather-tables`). With no read yet, or no key, the code's own tables stand.
+- A body in open country lies on its own map pixel. An abyss past the Bay lies on its pit's ground, as its page says.
+- A page rolls a room as the server does: the same ground, by the tables in force when the container was minted. A
+  room the server does not judge gives the same herbs.
+
 ## Herbs grow where lore puts them
 
 A Herbalism patch is one herb, drawn on the ground with its own picture, and named for it on the menu and the

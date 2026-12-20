@@ -1,0 +1,356 @@
+[
+  {
+    "name": "FOE-PARTS-a-boss-not-doubled",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "return FOE_BOSSES.has(mobileType) ? Math.min(BOSS_PART_MOST, chance * 2) : chance;",
+    "new": "return chance;",
+    "tests": [
+      "test/systems/foeparts.test.js"
+    ],
+    "why": "A boss carries its parts twice as often."
+  },
+  {
+    "name": "FOE-PARTS-the-boss-cap-gone",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "Math.min(BOSS_PART_MOST, chance * 2)",
+    "new": "chance * 2",
+    "tests": [
+      "test/systems/foeparts.test.js"
+    ],
+    "why": "A boss part is at most 50 in 100."
+  },
+  {
+    "name": "FOE-PARTS-a-part-off-its-tier",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "PART_CHANCE_BY_TIER[(mixIngredientOf(template)?.tier ?? 0) - 1]",
+    "new": "PART_CHANCE_BY_TIER[mixIngredientOf(template)?.tier ?? 0]",
+    "tests": [
+      "test/systems/foeparts.test.js"
+    ],
+    "why": "A part's chance is its own tier's."
+  },
+  {
+    "name": "FOE-PARTS-a-part-dropped",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "    [M.Rat, parts(P.ratMeat)],\n",
+    "new": "",
+    "tests": [
+      "test/systems/foeparts.test.js",
+      "test/scenes/foeparts_room.test.js"
+    ],
+    "why": "A rat carries its meat."
+  },
+  {
+    "name": "FOE-PARTS-gravetar-anywhere",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "const PART_LANDS = /** @type {Map<number, number>} */ (new Map([[P.gravetar, SKYRIM]]));",
+    "new": "const PART_LANDS = /** @type {Map<number, number>} */ (new Map());",
+    "tests": [
+      "test/systems/foeparts.test.js"
+    ],
+    "why": "Gravetar is found in Skyrim alone."
+  },
+  {
+    "name": "FOE-PARTS-another-province",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "const SKYRIM = PROVINCE_REGION_NAMES.indexOf('Skyrim') + 1;",
+    "new": "const SKYRIM = PROVINCE_REGION_NAMES.indexOf('Skyrim');",
+    "tests": [
+      "test/systems/foeparts.test.js"
+    ],
+    "why": "Skyrim's theatre, not Hammerfell's."
+  },
+  {
+    "name": "FOE-PARTS-a-die-skipped-on-a-miss",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "const found = rolls() * 100 < partChance(template, mobileType);",
+    "new": "const found = partFoundIn(template, region) && rolls() * 100 < partChance(template, mobileType);",
+    "tests": [
+      "test/systems/foeparts.test.js"
+    ],
+    "why": "Every part rolls its die, found or not."
+  },
+  {
+    "name": "FOE-PARTS-the-herb-without-its-die",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "const carried = rolls() * 100 < chance;",
+    "new": "const carried = true;",
+    "tests": [
+      "test/systems/foeparts.test.js",
+      "test/scenes/foeparts_room.test.js"
+    ],
+    "why": "A herb is carried at its kind's chance."
+  },
+  {
+    "name": "FOE-PARTS-the-draw-skipped",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "const u = rolls();\n  const drawn = ground?.herbs ? drawHerb(ground.herbs, u) : null;",
+    "new": "const drawn = ground?.herbs ? drawHerb(ground.herbs, rolls()) : null;",
+    "tests": [
+      "test/systems/foeparts.test.js"
+    ],
+    "why": "The herb's draw rolls on ground that grows none."
+  },
+  {
+    "name": "FOE-PARTS-the-region-unread",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "const region = ground?.region ?? null;",
+    "new": "const region = null;",
+    "tests": [
+      "test/systems/foeparts.test.js"
+    ],
+    "why": "A part bound to a province reads the ground's region."
+  },
+  {
+    "name": "FOE-PARTS-people-left-out",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "return FOLK.has(mobileType) || isClassEnemyId(mobileType) ? HERB_CHANCE.people : 0;",
+    "new": "return FOLK.has(mobileType) ? HERB_CHANCE.people : 0;",
+    "tests": [
+      "test/systems/foeparts.test.js"
+    ],
+    "why": "Other people carry a herb 2 in 100."
+  },
+  {
+    "name": "FOE-PARTS-one-group-for-every-region",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "const plant = plantGroupFor(template, region ?? 0);",
+    "new": "const plant = plantGroupFor(template, 0);",
+    "tests": [
+      "test/systems/foeparts.test.js"
+    ],
+    "why": "A Daggerfall plant is its region's group's."
+  },
+  {
+    "name": "FOE-PARTS-the-cap-left",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "  if (Number.isInteger(entity.lootCap)) entity.lootCap = /** @type {number} */ (entity.lootCap) + items.length;\n",
+    "new": "",
+    "tests": [
+      "test/systems/foeparts.test.js"
+    ],
+    "why": "The cap grows by the finds."
+  },
+  {
+    "name": "FOE-PARTS-the-finds-unminted",
+    "file": "src/systems/loot/foeParts.js",
+    "old": ".map((find) => mintCondition(setItemFields(find)))",
+    "new": ".map((find) => find)",
+    "tests": [
+      "test/systems/foeparts.test.js"
+    ],
+    "why": "A find is minted with its name and value."
+  },
+  {
+    "name": "FOE-PARTS-the-creature-tiers-left-open",
+    "file": "src/systems/loot/loot.js",
+    "old": "      if (ownParts) return null;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/foeparts_room.test.js"
+    ],
+    "why": "A body that carries its own parts mints no random creature part."
+  },
+  {
+    "name": "FOE-PARTS-the-plants-left-open",
+    "file": "src/systems/loot/loot.js",
+    "old": "(plantDraw ? plantDraw() : ownParts ? null : createRandomOfGroup(groupName, rolls))",
+    "new": "(plantDraw ? plantDraw() : createRandomOfGroup(groupName, rolls))",
+    "tests": [
+      "test/scenes/foeparts_room.test.js"
+    ],
+    "why": "A body that carries its own parts mints no random plant."
+  },
+  {
+    "name": "FOE-PARTS-the-draw-unread",
+    "file": "src/systems/loot/loot.js",
+    "old": "(plantDraw ? plantDraw() : ownParts ? null : createRandomOfGroup(groupName, rolls))",
+    "new": "(ownParts ? null : createRandomOfGroup(groupName, rolls))",
+    "tests": [
+      "test/scenes/foeparts_room.test.js"
+    ],
+    "why": "A pile's plant is its ground's draw."
+  },
+  {
+    "name": "FOE-PARTS-the-closing-offline",
+    "file": "src/scenes/hostCombat.js",
+    "old": "const ownParts = isOnlinePage();",
+    "new": "const ownParts = true;",
+    "tests": [
+      "test/scenes/foeparts_room.test.js"
+    ],
+    "why": "Offline a body keeps Daggerfall Unity's loot."
+  },
+  {
+    "name": "FOE-PARTS-the-finds-before-the-cap",
+    "file": "src/scenes/hostCombat.js",
+    "old": "  capFoeLoot(entity);\n  if (ownParts) carryFoeFinds(entity, mobileType, lootGroundNow(), rolls);",
+    "new": "  if (ownParts) carryFoeFinds(entity, mobileType, lootGroundNow(), rolls);\n  capFoeLoot(entity);",
+    "tests": [
+      "test/scenes/foeparts_room.test.js"
+    ],
+    "why": "The cap never takes a find."
+  },
+  {
+    "name": "FOE-PARTS-a-body-ground-unread",
+    "file": "src/scenes/hostCombat.js",
+    "old": "carryFoeFinds(entity, mobileType, lootGroundNow(), rolls)",
+    "new": "carryFoeFinds(entity, mobileType, null, rolls)",
+    "tests": [
+      "test/scenes/foeparts_room.test.js"
+    ],
+    "why": "A body's herb is its ground's."
+  },
+  {
+    "name": "FOE-PARTS-a-pile-plants-left-open",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "const plantDraw = isOnlinePage() ? () => groundHerb(lootGroundNow(), rolls) : null;",
+    "new": "const plantDraw = null;",
+    "tests": [
+      "test/scenes/foeparts_room.test.js",
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "Online a pile's plants are its ground's herbs."
+  },
+  {
+    "name": "FOE-PARTS-a-pile-ground-unread",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "groundHerb(lootGroundNow(), rolls)",
+    "new": "groundHerb(null, rolls)",
+    "tests": [
+      "test/scenes/foeparts_room.test.js"
+    ],
+    "why": "A pile's herb is its ground's."
+  },
+  {
+    "name": "FOE-PARTS-the-ground-unhanded",
+    "file": "game-server/src/loot.js",
+    "old": "ground: containerGround(this.foes.level, box.holder.pos ?? null), tablesAt: lootTablesAt };",
+    "new": "tablesAt: lootTablesAt };",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "The server hands each roll its container's ground."
+  },
+  {
+    "name": "FOE-PARTS-a-body-pixel-unread",
+    "file": "game-server/src/lootGround.js",
+    "old": "const [x, y] = mapPixelOfWire(pos[0] * STEP_UNITS_PER_M, pos[2] * STEP_UNITS_PER_M);",
+    "new": "const [x, y] = [300, 200];",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "A body in a cell lies on its own pixel."
+  },
+  {
+    "name": "FOE-PARTS-the-tables-ignored",
+    "file": "src/systems/loot/foeParts.js",
+    "old": "herbTableAt(/** @type {number} */ (where.climate), region, region !== null, tables)",
+    "new": "herbTableAt(/** @type {number} */ (where.climate), region, region !== null, REGIONAL_DEFAULTS)",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "The herbs are drawn by the tables in force."
+  },
+  {
+    "name": "FOE-PARTS-the-server-tables-unhanded",
+    "file": "game-server/src/loot.js",
+    "old": "box.holder.pos ?? null), tablesAt: lootTablesAt };",
+    "new": "box.holder.pos ?? null) };",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "The server's roll reads the tables its thread holds."
+  },
+  {
+    "name": "FOE-PARTS-the-tables-at-now",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "place.tablesAt?.(terms.tm ?? 0)",
+    "new": "place.tablesAt?.(Date.now())",
+    "tests": [
+      "test/scenes/foeparts_room.test.js",
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "A roll draws by the tables in force when its terms were minted."
+  },
+  {
+    "name": "FOE-PARTS-the-ground-outside-the-roll",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "  withLootGround(ground, () => {",
+    "new": "  withLootGround(null, () => {",
+    "tests": [
+      "test/scenes/foeparts_room.test.js"
+    ],
+    "why": "A room's roll names its ground for its pile and its body."
+  },
+  {
+    "name": "FOE-PARTS-the-page-ground-unhanded",
+    "file": "src/scenes/dungeonIdentity.js",
+    "old": "({ ground: dungeonWhere(loc), tablesAt: pageTablesAt })",
+    "new": "({ ground: null, tablesAt: pageTablesAt })",
+    "tests": [
+      "test/server/gameserver_loot.test.js"
+    ],
+    "why": "A page's own roll hands the ground the server hands."
+  },
+  {
+    "name": "FOE-PARTS-the-abyss-pit-unread",
+    "file": "game-server/src/levels.js",
+    "old": "groundMaps: files.maps ?? null, ...(location.abyss",
+    "new": "...(location.abyss",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "An abyss's level holds the maps its pit's ground is read off."
+  },
+  {
+    "name": "FOE-PARTS-the-cell-region-unread",
+    "file": "game-server/src/lootGround.js",
+    "old": "region: regionOk(view.getRegionIndexAt(x, y))",
+    "new": "region: null",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "A body's ground has its region."
+  },
+  {
+    "name": "FOE-PARTS-the-continent-ungated",
+    "file": "game-server/src/lootGround.js",
+    "old": "  if (!continent && !inBay(x, y)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "A pixel past the Bay is read once the continent stands."
+  },
+  {
+    "name": "FOE-PARTS-the-ask-unsigned",
+    "file": "game-server/src/lootGround.js",
+    "old": "[GS_GATHER_TABLES_SIG_HEADER]: sealed.sig",
+    "new": "'x-unsigned': sealed.sig",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "The server's read is signed."
+  },
+  {
+    "name": "FOE-PARTS-the-reader-unread",
+    "file": "game-server/src/lootGround.js",
+    "old": "export const lootTablesAt = (startMs) => (tablesRead ? tablesRead.tablesAt(startMs) : REGIONAL_DEFAULTS);",
+    "new": "export const lootTablesAt = (startMs) => REGIONAL_DEFAULTS;",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "The thread's reader is read."
+  },
+  {
+    "name": "FOE-PARTS-the-door-unproven",
+    "file": "server-account/src/gatherTables.js",
+    "old": "  if ('error' in opened) return opened;\n  return regionalVersionsAnswer(ctx);",
+    "new": "  return regionalVersionsAnswer(ctx);",
+    "tests": [
+      "test/server/gsgathertables.test.js"
+    ],
+    "why": "The door answers the game server's signature alone."
+  }
+]

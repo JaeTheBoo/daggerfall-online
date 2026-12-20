@@ -98,6 +98,7 @@ async function client() {
   const { pickDungeonElites, promoteEliteFoe } = await import('../../src/systems/eliteFoes.js');
   const { lootPlace, lootPileMarkers, rollPileLoot, eliteLootOptions, rollContainerBase } = await import('../../src/scenes/roomBaseRoll.js');
   const { roomContainerName } = await import('../../src/systems/roomLoot.js');
+  const { pageLootGround } = await import('../../src/scenes/dungeonIdentity.js');
   const { adoptGsMarks } = await import('../../src/scenes/gsFoeMarks.js');
   const said = JSON.parse(readFileSync(0, 'utf8'));
   // The dungeon host's build at its own level: its layout's records, their champions and elites, and its piles.
@@ -107,7 +108,7 @@ async function client() {
   const piles = lootPileMarkers(built.dungeon.blocks).map(({ pos, marker, isFixed, stopKey }) => ({ pos, record: marker.record, items: [], isFixed, batch: null, ...(stopKey ? { stopKey } : {}) }));
   // The place the room's base rolls in, as createRoomLoot hands it over the host's own wrappers.
   const own = lootPlace({ location, superTier: false, wild: false, ring: 0, deepCleared: new Set() });
-  const roll = { location, wild: false, ring: 0, deepCleared: new Set(), rollPile: (terms) => rollPileLoot(own, terms), lootOptions: (record) => eliteLootOptions(record, own) };
+  const roll = { location, wild: false, ring: 0, deepCleared: new Set(), rollPile: (terms) => rollPileLoot(own, terms), lootOptions: (record) => eliteLootOptions(record, own), ...pageLootGround(location) };
   /** A body's base as this client rolls it: its record (`src`) stood as the stream's species, under the server's judging. */
   const bodyOf = async (src, t, name, terms) => {
     const entity = makeEnemyEntity(t, ENEMY_BASICS[t], await loadEnemyCareer(t, fetchBytes), CLIENT_LEVEL, Math.random);

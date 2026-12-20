@@ -356,6 +356,8 @@ import { contractBoard, postContract, withdrawContract, contractPayStatements, c
 import { motherlodesRead, strikeMotherlode, isMotherlodeNode } from './motherlodes.js';   // PROF2b: the Motherlodes
 import { dungeonDays, gsDungeonDay, DUNGEON_DAY_ROUTES } from './dungeonDays.js';   // a rerolling dungeon's day roll
 import { GS_DAY_ROLL_PATH, GS_DAY_ROLL_SIG_HEADER, GS_DAY_ROLL_MAX_BYTES } from '../../src/net/gsDayRollLaw.js';
+import { gsGatherTables } from './gatherTables.js';   // the game server's read of the gathering tables
+import { GS_GATHER_TABLES_PATH, GS_GATHER_TABLES_SIG_HEADER, GS_GATHER_TABLES_MAX_BYTES } from '../../src/net/gsGatherTablesLaw.js';
 import { marketRead, marketStamp, marketList, marketBuy, marketCancel, marketOrder, marketFill, marketUnorder, marketCollect, marketReport, marketRemove, marketAuction, marketBid, marketGoldCollect, marketVendor, marketVendors, marketMyVendors, marketRoad } from './market.js';   // PROF5: the market; PROF5b: its auctions; GOLD-MARKET: gold held collected; RPT1026-MARKET: the road alone
 import {
   listRealm, createRealm, customsRealm, joinRealm, checkpointRealm, getRealmBlob, leaveRealm, deleteRealm, undoRealm,
@@ -1131,6 +1133,14 @@ const service = {
         const bytes = await readCapped(request, GS_DAY_ROLL_MAX_BYTES);
         if (!bytes) return no('too-large', 413, origin);
         const r = await gsDungeonDay(ctx, env, new Uint8Array(bytes), request.headers.get(GS_DAY_ROLL_SIG_HEADER));
+        return 'error' in r ? no(r.error, GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
+      }
+      // The game server's read of the gathering tables, for a body's herb and a pile's (gatherTables.js): by its signature.
+      if (path === GS_GATHER_TABLES_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const bytes = await readCapped(request, GS_GATHER_TABLES_MAX_BYTES);
+        if (!bytes) return no('too-large', 413, origin);
+        const r = await gsGatherTables(ctx, env, new Uint8Array(bytes), request.headers.get(GS_GATHER_TABLES_SIG_HEADER));
         return 'error' in r ? no(r.error, GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
       }
 

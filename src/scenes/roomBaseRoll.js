@@ -2,7 +2,8 @@
 // client in the room rolls it, and so does the game server that judges the room's takes (game-server/src/loot.js),
 // so each of them calls this one roll and none keeps a copy of it. A caller hands in the place and the container;
 // nothing here reads the scene, the player or the clock.
-import { asTheRoom } from '../systems/online/onlineLane.js';
+import { asTheRoom, isOnlinePage } from '../systems/online/onlineLane.js';
+import { groundHerb, lootGroundAt, lootGroundNow, withLootGround } from '../systems/loot/foeParts.js';
 import { withRollerLevel } from '../systems/loot/lootLevelGate.js';
 import {
   baseSignature,
@@ -42,10 +43,10 @@ import { richerGold, richnessOf } from '../world/dungeon/dungeonRichness.js';
 
 /**
  * @typedef {{ location: any, lootKey: string, superTier: boolean, elite: boolean, richness: number, wild: boolean,
- *   ring: number, deepCleared: Set<string>|null, rollPile?: (terms: any) => any[], lootOptions?: (record: any) => any }} LootPlace
- * Where a dungeon's containers roll: its location, its piles' table, whether it is a Super or an Elite dungeon, how much
- * its day's roll has its piles hold, and the open zone's ring when it lies in one. `deepCleared` holds the piles a
- * passing company emptied. A dungeon's host may hand in its own pile roll and loot factors, which wrap the two below.
+ *   ring: number, deepCleared: Set<string>|null, rollPile?: (terms: any) => any[], lootOptions?: (record: any) => any,
+ *   ground?: import('../systems/loot/foeParts.js').LootWhere | null, tablesAt?: (ms: number) => any }} LootPlace
+ * Where a dungeon's containers roll: its location, piles' table, Super or Elite rank, richness, the open zone's ring,
+ * the piles a company emptied, its ground, and the gathering tables in force at a time. A host may wrap two rolls.
  */
 
 /** @returns {LootPlace} */
@@ -78,17 +79,19 @@ export function eliteLootOptions(/** @type {any} */ record, /** @type {LootPlace
  * for a room's base.
  * @param {LootPlace} place
  * @param {{ rolls: () => number, level: number, gender: string, luck: number, quarters?: number, find?: number, roller?: any }} terms
- * `roller` is who the pile's listeners roll for, a room's base its room's roller: none, the player's own.
+ * `roller` is who the pile's listeners roll for, a room's base its room's roller: none, the player's own. Online a
+ * pile's plants are herbs of the ground its room's roll names (rollContainerBase), and none outside one.
  */
 export function rollPileLoot(place, { rolls, level, gender, luck, quarters = undefined, find = undefined, roller = undefined }) {
   const type = place.location.mapTableData.dungeonType;
+  const plantDraw = isOnlinePage() ? () => groundHerb(lootGroundNow(), rolls) : null;
   const scale = place.superTier
     ? { itemChanceScale: SUPER_LOOT_DROP_MULT }
     : place.elite
       ? { itemChanceScale: ELITE_LOOT_DROP_MULT }
       : {};
   const itemChanceScale = (scale.itemChanceScale ?? 1) * place.richness;
-  const items = richerGold(generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale }), place.richness);
+  const items = richerGold(generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale, plantDraw }), place.richness);
   addPileLootExtras(items, place.lootKey, rolls, { locationIndex: type, luck, level, where: 'dungeon', quarters, roller });
   const quality = place.superTier ? SUPER_LOOT_QUALITY_MULT : place.elite ? ELITE_LOOT_QUALITY_MULT : 1;
   const source = { ...pileSource(dungeonRarityTier(type)), qualityMult: quality, family: dungeonFamily(type) };
@@ -172,7 +175,7 @@ function bodyBase(place, foe, terms, rolls, gender, rejects) {
  * container's name (roomLoot.js roomContainerName), `terms` the room's. Rolled as the room, with every mod at its
  * shipped default, and at the room's level for the level gate, so no reader's own switches or level colour it.
  * Answers `{ name, terms, items, full, rejects, lootCap, champion, h }`: `full` each piece's count as rolled, `h`
- * the list's signature.
+ * the list's signature. Its herbs are its ground's by the tables in force when its terms were minted (`tm`).
  * @param {LootPlace} place @param {any} holder @param {string} name @param {any} terms
  */
 export function rollContainerBase(place, holder, name, terms) {
@@ -182,12 +185,15 @@ export function rollContainerBase(place, holder, name, terms) {
   const rejects = [];
   /** @type {{ items: any[], lootCap: number|null, champion: string|null }} */
   let rolled = { items: [], lootCap: null, champion: null };
-  asTheRoom(() =>
-    withRollerLevel(terms.lv, () => {
-      if (!holder.pile) rolled = bodyBase(place, holder.foe, terms, rolls, gender, rejects);
-      else rolled = { items: pileBase(place, holder.pile, terms, rolls, gender), lootCap: null, champion: null };
-    }),
-  );
+  const ground = lootGroundAt(place.ground ?? null, place.tablesAt?.(terms.tm ?? 0));
+  withLootGround(ground, () => {
+    asTheRoom(() =>
+      withRollerLevel(terms.lv, () => {
+        if (!holder.pile) rolled = bodyBase(place, holder.foe, terms, rolls, gender, rejects);
+        else rolled = { items: pileBase(place, holder.pile, terms, rolls, gender), lootCap: null, champion: null };
+      }),
+    );
+  });
   const items = rolled.items;
   if (items.length > ROOM_BASE_MAX) items.length = ROOM_BASE_MAX;
   const full = items.map((piece) => (Number.isInteger(piece?.stackCount) ? piece.stackCount : null));

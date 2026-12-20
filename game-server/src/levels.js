@@ -193,7 +193,7 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch),
     const level = blockAt(x, z)?.layout.waterLevel;
     return level == null || level === DRY ? null : -level * GLOBAL_SCALE;
   };
-  return { roomKey, collider, actions, dungeon, waterSurfaceYAt, location: built, boxes, bytes: files.bytes, arena2: files.arena2 ?? null, ...(location.abyss ? { abyss: location.abyss } : {}) };
+  return { roomKey, collider, actions, dungeon, waterSurfaceYAt, location: built, boxes, bytes: files.bytes, arena2: files.arena2 ?? null, groundMaps: files.maps ?? null, ...(location.abyss ? { abyss: location.abyss } : {}) };
 }
 
 /**

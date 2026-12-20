@@ -462,6 +462,8 @@ export const ROUTES = new Set([
   '/v1/gs/chapters',
   // the game server's read of a rerolled dungeon's roll for a day (dungeonDays.js gsDungeonDay)
   '/v1/gs/dungeon-day',
+  // the game server's read of the gathering tables, for a body's herb and a pile's (gatherTables.js gsGatherTables)
+  '/v1/gs/gather-tables',
   ...VAULT_PATHS,
   VAULT_FALL_PATH,
   VAULT_LOST_PATH,

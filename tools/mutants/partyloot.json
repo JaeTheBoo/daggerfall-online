@@ -29,8 +29,8 @@
   {
     "name": "PARTY-LOOT-base-rolled-under-the-players-mods",
     "file": "src/scenes/roomBaseRoll.js",
-    "old": "  asTheRoom(() =>\n    withRollerLevel(terms.lv, () => {",
-    "new": "  ((fn) => fn())(() =>\n    withRollerLevel(terms.lv, () => {",
+    "old": "    asTheRoom(() =>\n      withRollerLevel(terms.lv, () => {",
+    "new": "    ((fn) => fn())(() =>\n      withRollerLevel(terms.lv, () => {",
     "tests": [
       "test/systems/partyloot.test.js"
     ]
@@ -120,8 +120,8 @@
   {
     "name": "PARTY-LOOT-spawn-table-on-math-random",
     "file": "src/scenes/hostCombat.js",
-    "old": "{ level: effectiveLevel(player), gender: player.gender }, rolls, { itemChanceScale, mobileType });",
-    "new": "{ level: effectiveLevel(player), gender: player.gender }, undefined, { itemChanceScale, mobileType });",
+    "old": "{ level: effectiveLevel(player), gender: player.gender }, rolls, { itemChanceScale, mobileType, ownParts });",
+    "new": "{ level: effectiveLevel(player), gender: player.gender }, undefined, { itemChanceScale, mobileType, ownParts });",
     "tests": [
       "test/systems/partyloot.test.js"
     ]

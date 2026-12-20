@@ -41,6 +41,7 @@ import { LOOT_LIST_MAX } from '../../src/systems/loot/loot.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { pieceWealth } from '../../server-account/src/judge.js';
 import { asOnlinePage, lootReady } from './lootRolls.js';
+import { containerGround, lootTablesAt } from './lootGround.js';
 import { inAbyss } from './abyssLoot.js';
 import { stockSheet } from './character.js';
 import { isRealRound } from './shots.js';
@@ -344,8 +345,10 @@ export class RoomLoot {
       const src = tier ? { ...marked, tierRing: tier.ring, greaterGiant: Number.isInteger(tier.giant) } : marked;
       holder = { foe: { entity: foe.entity, mobileType: foe.t, src, eliteFoe: !!mark?.elite } };
     }
+    // its herbs are the ground's it lies on, by the tables in force (lootGround.js)
+    const place = { ...this.place, ground: containerGround(this.foes.level, box.holder.pos ?? null), tablesAt: lootTablesAt };
     // an Ocean Hole's abyss's lists take its upgrade, as its page's do
-    box.base = asOnlinePage(() => inAbyss(!!this.foes.level?.abyss, () => rollContainerBase(/** @type {any} */ (this.place), holder, name, box.terms)));
+    box.base = asOnlinePage(() => inAbyss(!!this.foes.level?.abyss, () => rollContainerBase(/** @type {any} */ (place), holder, name, box.terms)));
     this.rolled++;
     // a bare body's list is rolled as any other's, and every place of it is gone
     if (box.bare) box.base.items.forEach((_, p) => box.state.taken.add(p));

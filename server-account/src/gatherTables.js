@@ -2,10 +2,13 @@
 // The regional tables staff save (migration 0237, gather_tables): each version numbered, with when it comes in force
 // (src/net/regionalVersions.js). A process keeps the versions it read for GATHER_TABLES_KEEP_S, well inside the time a
 // read stays complete, so the service and every page draw a roll by the same version. The page asks for them at
-// /v1/prof/tables (professions.js profTables).
+// /v1/prof/tables (professions.js profTables), and the game server at GS_GATHER_TABLES_PATH (gsGatherTables).
 import { regionalFromOf, regionalVersionsOf, tablesInForce, REGIONAL_KNOWN_MS } from '../../src/net/regionalVersions.js';
 import { regionalTablesToSave } from '../../src/net/regionalNodes.js';
 import { utcDay } from '../../src/net/marksLaw.js';
+import { openGsGatherTables } from '../../src/net/gsGatherTablesLaw.js';
+import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
+import { grantKeyOf } from './gsGrants.js';
 
 /** How long a process keeps the versions it read, in seconds: well inside REGIONAL_KNOWN_MS. */
 export const GATHER_TABLES_KEEP_S = 60;
@@ -83,6 +86,22 @@ export async function regionalTablesAt(ctx, startMs) {
 export async function regionalVersionsAnswer(ctx) {
   const { at, versions } = await versionsOf(ctx);
   return { versions, until: at * 1000 + REGIONAL_KNOWN_MS };
+}
+
+/**
+ * The game server's read of the versions (src/net/gsGatherTablesLaw.js), proven by its signature with its grant key,
+ * never a session: the answer a page reads, or `{ error }` (gsGrants.js GS_GRANT_STATUS).
+ * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto }} ctx @param {any} env @param {Uint8Array} bytes
+ * @param {unknown} sig
+ */
+export async function gsGatherTables(ctx, env, bytes, sig) {
+  const opened = await openGsGatherTables(bytes, sig, await grantKeyOf(env, ctx.subtle), {
+    subtle: ctx.subtle,
+    nowMs: ctx.nowS * 1000,
+    audience: gsGrantAudienceOf(env),
+  });
+  if ('error' in opened) return opened;
+  return regionalVersionsAnswer(ctx);
 }
 
 /**

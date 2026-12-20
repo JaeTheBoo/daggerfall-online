@@ -32,7 +32,8 @@ Mortar and Pestle. None is named only "Mortar": that is the mason's.
 templates, so the save, the item law and the account service know them. A new ingredient's price and weight are the
 median of Daggerfall Unity's own ingredients at its tier: 4, 16, 40, 200 and 400 gold, and 0.25 kg (0.5 kg at tier 5).
 It carries the ingredient flag, so it stacks and sits on the Ingredients page. An apparatus is one to a slot, at the
-design's price and weight. No shelf or loot pile gives any of them yet.
+design's price and weight. No shelf or loot pile gives an apparatus yet. Online, foes give their own parts (A foe's
+own part, below).
 
 **The pictures.** The Alembic, Retort and Calcinator are Daggerfall's flask on a burner (TEXTURE.208 record 2), its
 flask with a bent neck (TEXTURE.253 record 41) and its covered pot (TEXTURE.205 record 41). Each new ingredient and the
@@ -40,6 +41,18 @@ Mortar and Pestle has a found picture from Wikimedia Commons in `public/art/alch
 most 24 pixels and set to Daggerfall's palette. It stands on an archive of its template's number, which exists only as
 its picture (`alchemyArt.js`). `alchemyPictures.json` names each picture's source, author, license and edits, and the
 About screen's Pictures group credits each author.
+
+**A foe's own part.** Online, each foe's body carries its own parts (`src/systems/loot/foeParts.js` `FOE_PARTS`): a
+rat its meat, a ghost its ectoplasm, a Daedroth its skin and heart. Each part rolls on its own after the body's loot, at
+its tier's chance: 40, 25, 15, 10 or 5 in 100. A boss doubles it, to at most 50. Gravetar is found on Skyrim's ground
+alone. The body's random plants and creature parts mint nothing, but their dice still roll. A plain foe's loot cap grows
+by what its parts add, so the cap never takes one. Offline, foes keep Daggerfall Unity's loot.
+
+**A foe's herb.** A spirit of the wild carries a herb 25 times in 100, the folk of the wild 10, and other people, Orcs
+and Goblins 2. No beast, dead, Daedra or construct carries one. The herb is drawn from the herb table of the ground
+where the body lies, by rarity and weight, in or out of season. A dungeon's ground is the ground above it. Online, a
+dungeon pile's plants are that ground's herbs too. The game server and the page read the same ground, by the tables
+in force when the container was minted (`game-server/src/lootGround.js`, `src/scenes/roomBaseRoll.js`).
 
 **What a mix makes.** A mix makes each effect two or more of its ingredients carry, in the table's order whatever
 order the slots hold them. One set of ingredients always makes the same potion, with the same name and the same
@@ -152,11 +165,20 @@ Morrowind's rules instead, and a mixed potion is as strong as its maker made it.
 changes to Morrowind's own rules: the x20 of an effect that lands at once, the doubled durations in 5-second rounds,
 the 25% floor on success, the factor's cap of 140, and the game's costs.
 
+Daggerfall Unity's foes and piles draw any plant or creature part of a fixed pool (`LootTables.GenerateRandomLoot`).
+Online, a foe carries its own parts and its ground's herb instead, and a pile's plants are its ground's herbs. This is
+a departure too.
+
 ## Code and tests
 
 - `src/net/mixLaw.js` - what a mix makes, its strength, success, worth, XP and choices; a mixed potion's record, its
   check, name, picture and bundle
 - `src/net/mixTables.js` - the effects, the ingredients and the apparatus
+- `src/systems/loot/foeParts.js` - each foe's own parts, its herb's chance, the rolls and the bare finds;
+  `src/systems/loot/loot.js` `generateRandomLoot` `ownParts` and `plantDraw`, the random plants and parts closed
+- `game-server/src/lootGround.js` - the ground a room's container lies on, and the tables the server reads;
+  `src/scenes/dungeonIdentity.js` `dungeonWhere` and `src/net/regionalBook.js` `pageTablesAt` - a page's same two;
+  `src/net/gsGatherTablesLaw.js`, `server-account/src/gatherTables.js` `gsGatherTables` - the ask and its door
 - `src/systems/professions/alchemyTemplates.js` - the apparatus' and the new ingredients' item rows
 - `src/systems/professions/alchemyArt.js`, `alchemyPictures.json` - the found pictures and their credits;
   `src/ui/credits.js` `pictureCredits`, their rows on the About screen
@@ -179,6 +201,9 @@ the 25% floor on success, the factor's cap of 140, and the game's costs.
 - `test/net/craftwrits_law.test.js`, `test/net/craftwrits_service.test.js` - the potion writs
 - `test/systems/alchemyitems.test.js` - the item rows, the pictures, their licenses and their credits
 - `test/systems/mixapparatus.test.js` - the pack's apparatus, their line, the record check and the card
+- `test/systems/foeparts.test.js` - each foe's parts and chances, the herb's chance, Gravetar's ground, the dice
+- `test/scenes/foeparts_room.test.js` - a body's and a pile's finds online through the room's roll, and offline
+- `test/server/gsgathertables.test.js` - the ask, the door, the server's reader and a container's ground
 
 ## Open
 

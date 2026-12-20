@@ -618,7 +618,12 @@ export function createRandomClothing(gender, rolls = Math.random) {
  *  does not name, is untouched. */
 /** LootTables.GenerateRandomLoot, verbatim flow. `who` = { level,
  *  gender } (race feeds clothing variants later - S2). */
-export function generateRandomLoot(matrix, who, rolls = Math.random, { itemChanceScale = 1, mobileType = null } = {}) {
+export function generateRandomLoot(
+  matrix,
+  who,
+  rolls = Math.random,
+  { itemChanceScale = 1, mobileType = null, ownParts = false, plantDraw = null } = {},
+) {
   const items = [];
   const level = Math.max(1, who.level | 0);
   const gold = (matrix.MinGold + Math.floor(rolls() * (matrix.MaxGold + 1 - matrix.MinGold))) * level;
@@ -641,20 +646,25 @@ export function generateRandomLoot(matrix, who, rolls = Math.random, { itemChanc
   halving(matrix.WP, () => createRandomWeapon(level, rolls));
   halving(matrix.AM, () => createRandomArmor(level, rolls));
   const ingredient = (chance, groupName) => halving(chance, () => createRandomOfGroup(groupName, rolls));
+  // `ownParts`: a body carries its own parts (foeParts.js), so a random plant or creature part mints nothing, and its
+  // die still rolls. `plantDraw`: a pile's plant is its ground's herb, bare, or none.
   // MOD: the three CREATURE tiers read a themed subset when this
   // mobileType has one (lootThemes.js); an empty subset for a tier
   // means the roll happens and mints nothing, rather than falling
   // back to the mismatched vanilla pool.
   const creatureIngredient = (chance, groupName, tier) =>
     halving(chance, () => {
+      if (ownParts) return null;
       const pool = themedIngredientPool(mobileType, tier, ITEM_GROUPS[groupName]);
       return pool.length ? { group: groupName, templateIndex: pick(pool, rolls) } : null;
     });
   creatureIngredient(matrix.C1 * level, 'CreatureIngredients1', 'C1');
   creatureIngredient(matrix.C2 * level, 'CreatureIngredients2', 'C2');
   creatureIngredient(matrix.C3, 'CreatureIngredients3', 'C3');
-  ingredient(matrix.P1 * level, 'PlantIngredients1');
-  ingredient(matrix.P2 * level, 'PlantIngredients2');
+  const plant = (chance, groupName) =>
+    halving(chance, () => (plantDraw ? plantDraw() : ownParts ? null : createRandomOfGroup(groupName, rolls)));
+  plant(matrix.P1 * level, 'PlantIngredients1');
+  plant(matrix.P2 * level, 'PlantIngredients2');
   ingredient(matrix.M1, 'MiscellaneousIngredients1');
   ingredient(matrix.M2, 'MiscellaneousIngredients2');
   // MI (S4c): real when MAGIC.DEF templates are registered (context
