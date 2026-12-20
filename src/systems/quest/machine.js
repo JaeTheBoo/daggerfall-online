@@ -1544,7 +1544,6 @@ export class QuestMachine {
   }
 
   restoreSaveData(data) {
-    this.restores = (this.restores ?? 0) + 1; // AUDIT STARTS Q5: a load landed - what a start still on its way reads (scenes/startsHost.js begin)
     this.siteLinks = (data.siteLinks ?? []).map((l) => structuredClone(l));
     this.startsOwed = owedStarts(data.startsOwed);
     this._startsTried.clear();

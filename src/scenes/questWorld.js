@@ -6,8 +6,7 @@ import { changeLegalRep, legalRepOf } from '../systems/court.js';
 import { currentWeather } from '../systems/weather/weatherSim.js';
 import { discoverLocation } from '../systems/discovery.js';
 import { dungeonLocationFor } from '../world/smallerDungeons.js';
-import { dungeonItemMarkerCount, townSitesIndex } from '../systems/quest/place.js';   // START2: a start dungeon holds a quest item's marker
-import { startOfSiteId } from '../systems/starts/starts.js';   // START2: a start's own site
+import { townSitesIndex } from '../systems/quest/place.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { entityOccupancy, heldSpots, holdSpotWhile, mintQuestFoeWave, partnerStandsQuestFoes, placeFoeEnv, questFoeGender } from './quest/questFoeHost.js';
 import { fieldOfView } from '../ui/viewSettings.js';
@@ -43,8 +42,6 @@ export function createQuestWorld(host) {
   /** PlayerGPS.CurrentLocation as the quest layer reads it - AUDIT RELEASE R2-5b: a capital's slice under its quest name
    *  (scenes/quest/questProvinceSites.js questView), so a site drawn in it, local or remote, names that slice alone. */
   const _questLoc = () => questView(hostQuestLoc?.());
-  /** START2: a province's start lair (scenes/tamrielPlacesHost.js startLairAt) - AUDIT RELEASE R2-5: handed on with the places past the Bay. */
-  const startLairAt = provinceQuestPlaces?.startLairAt;
   /** AUDIT RELEASE R2-5 (scenes/quest/questProvinceSites.js): A PROVINCE'S REGION - the places past the Bay a quest given
    *  there draws its remote sites from, the questor's pixel the lairs' reach, every quest's sites the name lookup's last
    *  word. Absent (the fixed bench, a host past no land), MAPS.BSA's alone, as before. */
@@ -66,7 +63,7 @@ export function createQuestWorld(host) {
    *  time, WARM_PER_TICK a tick, so asking for work there stands none for the first time. */
   createProvinceWarm({ provinces, regionNow: () => _questRegionIndex(), origin: () => playerTravelOrigin?.() ?? null, schedule: provinces ? idleSchedule() : null }).start();
   /** A dungeon as the quest layer's maps hand it on (AUDIT 28 W4, below: the smaller-dungeon law) - its two location
-   *  doors' and START2's start seam's one sizing. The page flag off `params`, not `onlineOn` - that const is declared
+   *  doors' one sizing. The page flag off `params`, not `onlineOn` - that const is declared
    *  far below, and a quest parsed at chargen asks for its dungeon before it is ("Parsing quest FAILED! Cannot access
    *  'onlineOn' before initialization"). INSTANCES: online a quest's markers are chosen on the dungeon whole - its
    *  instance's layout (bible/11-Multiplayer/Instances.md); AUDIT WORLD34 B2: online, the room's one layout. */
@@ -94,15 +91,6 @@ export function createQuestWorld(host) {
     }),
     getBlock: (name) => blocks.getBlockByName(name),
     questBlock: (name) => fabricQuestBlock(name, blocks),   // QUEST-FABRIC: a site search's read of the Imperial City's own cells - their buildings, never their whole fabric
-    // START2 (systems/starts/starts.js): A START'S OWN SITE - a province's start dungeon, which no MAPS.BSA table holds
-    // (quest/place.js _setupFixedLocation asks it for a start's site id): the first of its candidates whose dungeon, as
-    // the quest layer's maps size it (the smaller-dungeon law, as getLocation above), has a quest item's marker for the
-    // commission (scenes/tamrielPlacesHost.js startLairAt) - sized the same way; or null, the land past the Bay unstood
-    startSiteOfId: (id) => {
-      const start = startOfSiteId(id);
-      const loc = start ? startLairAt?.(start, (l) => dungeonItemMarkerCount((name) => blocks.getBlockByName(name), questSized(l)) > 0) : null;
-      return loc ? questSized(loc) : null;
-    },
     // NPC1: the =symbol_ macro's flat caption. The quest machine has
     // declared this seam since Q2 and nothing production-side answered
     // it - every =person_ expanded to nothing. FLATS.CFG answers it now.
@@ -464,9 +452,6 @@ export function createQuestWorld(host) {
       return true;
     },
     isRespawning: () => host._respawning,
-    /** AUDIT STARTS W5: the start host's move into its dungeon (scenes/startsHost.js) - the quest's own transport, latched
-     *  as TeleportPc's is (`_respawning`: worldMoveBusy - no load, save, journey or Recall while its dungeon builds). */
-    respawnLatched: async (loc) => { host._respawning = true; try { await _respawnAtSite(loc); } finally { host._respawning = false; } },
     /** The marker landing on the tick after the respawn completes
      *  (TeleportPc.cs:120-135) - scene space per the mounted mode. */
     setPlayerScenePosition: (p) => { if (p) host.modes?.setPlayerScenePosition?.(p); },
