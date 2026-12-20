@@ -2415,6 +2415,7 @@
 /src/world/arena/*
 !/src/world/arena/*.js
 !/src/world/arena/*.mjs
+!/src/world/arenaLane.js
 !/src/world/arenaLocations.js
 !/src/world/arenaRoads.js
 !/src/world/bandSprites.js

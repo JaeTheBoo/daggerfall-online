@@ -1,0 +1,100 @@
+[
+  {
+    "name": "PORTALBOOKLAND-the-town-not-followed",
+    "file": "src/systems/portalBook.js",
+    "old": "  if (town) return spotFollowingTown(spot, town);",
+    "new": "  if (town) return spot;",
+    "tests": ["test/systems/portalbook.test.js"]
+  },
+  {
+    "name": "PORTALBOOKLAND-the-door-moved-the-wrong-way",
+    "file": "src/systems/portalBook.js",
+    "old": "  const landing = [spot.a[0] + dx * NATIVE_PIXEL, spot.a[1], spot.a[2] - dy * NATIVE_PIXEL];",
+    "new": "  const landing = [spot.a[0] + dx * NATIVE_PIXEL, spot.a[1], spot.a[2] + dy * NATIVE_PIXEL];",
+    "tests": ["test/systems/portalbook.test.js"]
+  },
+  {
+    "name": "PORTALBOOKLAND-the-old-name-kept",
+    "file": "src/systems/portalBook.js",
+    "old": "  const name = String(town.name ?? '').slice(0, PORTAL_SPOT_TOWN_MAX) || spot.t;",
+    "new": "  const name = spot.t;",
+    "tests": ["test/systems/portalbook.test.js"]
+  },
+  {
+    "name": "PORTALBOOKLAND-the-countryside-judged-unstood",
+    "file": "src/systems/portalBook.js",
+    "old": "  return pixelMadeId(spot.m) && countrysideKnown ? null : spot;",
+    "new": "  return pixelMadeId(spot.m) ? null : spot;",
+    "tests": ["test/systems/portalbook.test.js"]
+  },
+  {
+    "name": "PORTALBOOKLAND-a-town-not-known-forgotten",
+    "file": "src/systems/portalBook.js",
+    "old": "  return pixelMadeId(spot.m) && countrysideKnown ? null : spot;",
+    "new": "  return countrysideKnown ? null : spot;",
+    "tests": ["test/systems/portalbook.test.js"]
+  },
+  {
+    "name": "PORTALBOOKLAND-the-bay-judged",
+    "file": "src/systems/portalBook.js",
+    "old": "const townCanMove = (mapId) => placeIdKept(mapId) || pixelMadeId(mapId);",
+    "new": "const townCanMove = (mapId) => Number.isSafeInteger(mapId);",
+    "tests": ["test/systems/portalbook.test.js"]
+  },
+  {
+    "name": "PORTALBOOKLAND-never-changed",
+    "file": "src/systems/portalBook.js",
+    "old": "  today.changed = JSON.stringify(today.book) !== JSON.stringify(kept);",
+    "new": "  today.changed = false;",
+    "tests": ["test/systems/portalbook.test.js"]
+  },
+  {
+    "name": "PORTALBOOKLAND-the-window-unbrought",
+    "file": "src/scenes/portalBookHost.js",
+    "old": "    if (land.changed) {\n      host.playerEntity.portalBook = land.book;",
+    "new": "    if (!land) {\n      host.playerEntity.portalBook = land.book;",
+    "tests": ["test/systems/portalbook.test.js"]
+  },
+  {
+    "name": "PORTALBOOKLAND-the-countryside-never-stood",
+    "file": "src/scenes/portalBookHost.js",
+    "old": "      countrysideKnown: !!places?.sources().includes(COUNTRY_SOURCE),",
+    "new": "      countrysideKnown: false,",
+    "tests": ["test/systems/portalbook.test.js"]
+  },
+  {
+    "name": "PORTALBOOKLAND-nothing-told",
+    "file": "src/scenes/portalBookHost.js",
+    "old": "    return { spots: land.book, told: [...movedLines, ...forgottenLines] };",
+    "new": "    return { spots: land.book, told: [] };",
+    "tests": ["test/systems/portalbook.test.js"]
+  },
+  {
+    "name": "DOOR-GROUND-the-floor-unasked",
+    "file": "src/scenes/portalStoneHost.js",
+    "old": "  for (const top of [at[1] + 1, floor + 1]) {",
+    "new": "  for (const top of [at[1] + 1]) {",
+    "tests": ["test/systems/portalbook.test.js"]
+  },
+  {
+    "name": "DOOR-GROUND-the-kept-height-unasked",
+    "file": "src/scenes/portalStoneHost.js",
+    "old": "  for (const top of [at[1] + 1, floor + 1]) {",
+    "new": "  for (const top of [floor + 1]) {",
+    "tests": ["test/systems/portalbook.test.js"]
+  },
+  {
+    "name": "LAND-CARRY-read-before-carried",
+    "file": "src/scenes/world.js",
+    "old": "      const landCarry = carryPastLand(snap);   // a save from an older land lets its records past the Bay go before the character reads them\n      const extras = restorePlayer(playerEntity, snap, spellsByIndex);",
+    "new": "      const extras = restorePlayer(playerEntity, snap, spellsByIndex);\n      const landCarry = carryPastLand(extras);",
+    "tests": ["test/world/landcarry.test.js"]
+  },
+  {
+    "name": "LAND-CARRY-the-dungeon-keeps-an-older-save",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "|| opts.loadRebuilds?.(snap) || madeOnOlderLand(snap))) {",
+    "new": "|| opts.loadRebuilds?.(snap))) {",
+    "tests": ["test/world/landcarry.test.js", "test/systems/auditrest3.test.js"]
+  }
+]
