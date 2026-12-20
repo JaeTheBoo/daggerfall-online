@@ -129,24 +129,6 @@
     ]
   },
   {
-    "name": "UICALM-labels-stay-crossed",
-    "file": "src/ui/enhanced/enhancedChargen.js",
-    "old": "        if (dx <= 0 || dy <= 0) continue;",
-    "new": "        continue;",
-    "tests": [
-      "test/ui/enhanced/uicalm.test.js"
-    ]
-  },
-  {
-    "name": "UICALM-inert-holds-its-place",
-    "file": "src/ui/enhanced/enhancedChargen.js",
-    "old": "items[i].inert ? [1, 0] : [0, 1];",
-    "new": "items[i].inert ? [0, 1] : [1, 0];",
-    "tests": [
-      "test/ui/enhanced/uicalm.test.js"
-    ]
-  },
-  {
     "name": "UICALM-links-back-on-the-book",
     "file": "src/ui/enhanced/enhancedMenu.js",
     "old": "    if (twoQuestionDoor()) {\n      for (const label of HOME_LINKS) {",

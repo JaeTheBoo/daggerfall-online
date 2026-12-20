@@ -57,7 +57,7 @@ const ROUTED = {
   'src/systems/answerPipeline.js': 24,
   'src/systems/artifactEffects.js': 1,
   'src/systems/banking.js': 5,
-  'src/systems/biography.js': 16,
+  'src/systems/biography.js': 17,   // the Orc's mountains, DFU's own word
   'src/systems/bookshelf.js': 1,
   'src/systems/buildingLocks.js': 3,
   'src/systems/controlsConfig.js': 1,
@@ -116,7 +116,7 @@ const ROUTED = {
   'src/ui/bankPurchaseWindow.js': 1,
   'src/ui/bankWindow.js': 1,
   'src/ui/chargen.js': 19,
-  'src/ui/chargenArt.js': 5,
+  'src/ui/chargenArt.js': 4,
   'src/ui/charsheet.js': 6,
   'src/ui/controlsWindow.js': 2,
   'src/ui/enhanced/enhancedChargen.js': 5,

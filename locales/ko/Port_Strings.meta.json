@@ -9544,6 +9544,51 @@
   "tr": "7bb8fba31082",
   "by": "claude-in-session"
  },
+ "chargen.race.ask": {
+  "en": "c71f447d1e0a",
+  "tr": "23e52150f851",
+  "by": "claude-in-session"
+ },
+ "chargen.race.back": {
+  "en": "5eb630f82e1e",
+  "tr": "42428b570459",
+  "by": "claude-in-session"
+ },
+ "chargen.race.hover": {
+  "en": "17786faaab62",
+  "tr": "b18daefd1006",
+  "by": "claude-in-session"
+ },
+ "chargen.race.lead": {
+  "en": "dd9b7e5b41a4",
+  "tr": "0c2acfc48dd5",
+  "by": "claude-in-session"
+ },
+ "chargen.race.orc.ask": {
+  "en": "208ed0edf93c",
+  "tr": "9bea2456b4bc",
+  "by": "claude-in-session"
+ },
+ "chargen.race.orc.gifts": {
+  "en": "b1b01b98515e",
+  "tr": "6646d3133999",
+  "by": "claude-in-session"
+ },
+ "chargen.race.orc.home": {
+  "en": "59cac38aabdd",
+  "tr": "f05c4f3e523c",
+  "by": "claude-in-session"
+ },
+ "chargen.race.orc.people": {
+  "en": "81d90032721b",
+  "tr": "e9909986edf6",
+  "by": "claude-in-session"
+ },
+ "chargen.race.pick": {
+  "en": "3687981d56af",
+  "tr": "d00f58e95020",
+  "by": "claude-in-session"
+ },
  "charsheet.levelCap": {
   "en": "7db365b14a94",
   "tr": "1fc57647efc6",
@@ -39442,6 +39487,16 @@
  "quickLoot.lootAll": {
   "en": "a8d92d4a081d",
   "tr": "d66f4590c39d",
+  "by": "claude-in-session"
+ },
+ "race.orc.home": {
+  "en": "a2b72c61cf9e",
+  "tr": "9027bfb5d109",
+  "by": "claude-in-session"
+ },
+ "race.orc.name": {
+  "en": "25431a972284",
+  "tr": "ae0101fc5c92",
   "by": "claude-in-session"
  },
  "raid.ask.defend": {

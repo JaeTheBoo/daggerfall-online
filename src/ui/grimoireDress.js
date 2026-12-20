@@ -1877,16 +1877,6 @@ ${G} .wizard .classlist .classway { color: ${T.yellow} !important; border-bottom
    stood on the page) */
 ${G} .wizard .cprof-bar { border-color: rgba(43,26,12,0.55); background: rgba(43,26,12,0.12); }
 ${G} .wizard .cprof-fill { background: ${T.redDeep}; }
-/* the map of Tamriel: its lands parchment-pale on the desk, the chosen one in the red; the names parchment tags */
-${G} .wizard .prov { fill: rgba(227,201,149,0.2); stroke: rgba(239,220,174,0.5); stroke-width: 0.7; }
-${G} .wizard .prov.hot:not(.inert), ${G} .wizard .prov:not(.inert):hover { fill: rgba(227,201,149,0.38); stroke: ${T.cream}; }
-${G} .wizard .prov.on { fill: rgba(142,26,16,0.5); stroke: ${T.goldLeaf}; stroke-width: 1; }
-${G} .wizard .prov.inert { fill: rgba(0,0,0,0.28); stroke: rgba(239,220,174,0.2); }
-${G} .wizard .maplabel { background: ${PAGE} !important; color: ${T.ink} !important; font-size: 16px !important; line-height: 18px !important;
-  border: 1px solid ${T.outline} !important; text-shadow: none !important; text-decoration: none !important; box-shadow: 0 2px 0 rgba(0,0,0,0.5) !important; }
-${G} .wizard .maplabel.hot, ${G} .wizard .maplabel:hover, ${G} .wizard .maplabel:focus-visible { color: ${T.red} !important; outline: none !important; }
-${G} .wizard .maplabel.on { background: ${T.red} !important; color: ${T.cream} !important; }
-${G} .wizard .maplabel.inert { background: none !important; border: 0 !important; box-shadow: none !important; color: rgba(239,220,174,0.55) !important; font-style: normal; }
 /* UI-CALM II: THE SETTINGS LIST ON THE DESK - every option one line of the wood, a Features row no longer a plate of
    its own among bare rows; the tags under a name in the tan, no boxes; the card beside the list clear of the top */
 ${G} .panes.opt .opt-body .ft-tile { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important;

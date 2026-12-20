@@ -39,8 +39,8 @@ export function coastRun(from, to) {
 }
 
 /**
- * THE NINE PROVINCES. `key` is TAMRIEL2's race word where there is one and `Imperial` for the ninth
- * (ui/provinceMap.js INERT_REGION); `name` is the picture's own label, SUMURSET and all (its PROVINCE_NAMES);
+ * THE NINE PROVINCES. `key` is TAMRIEL2's race word where there is one and `Imperial` for the ninth;
+ * `name` is the picture's own label, SUMURSET and all;
  * `climate` is the CLIMATE.PAK value the raster lays on the province's ground (formats/mapsTables.js CLIMATES);
  * `label` where the name sits; `rings` the land.
  */

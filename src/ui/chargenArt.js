@@ -7,7 +7,7 @@
 // THE NATIVE-WINDOW RULE: every rect, colour and font below cites the
 // DFU line it comes from. Sources:
 //   name    CreateCharNameSelect.cs:26,73-85   CHAR00I0.IMG
-//   race    CreateCharRaceSelect.cs:30-31,64   TMAP00I0 + TAMRIEL2
+//   race    the list picker (PICK00I0) of every race, the game's own screen
 //   gender  CreateCharGenderSelect.cs:31       TEXT.RSC 2200 (a
 //           DaggerfallMessageBox - ui/messageBox.js draws it)
 //   face    CreateCharFaceSelect.cs:31,61 + FacePicker.cs:55-68
@@ -44,23 +44,25 @@ import { thumbSpan, drawScrollThumb } from './verticalScrollBar.js';   // ROAD-D
 import { drawText, measureText, makeFont } from './text.js';   // U15: the RANDOM button label; U18: the black scroll text; AUDIT 18: SmallFont
 import { FntFile } from '../formats/fntFile.js';   // AUDIT 18: FONT0002, DaggerfallUI.SmallFont
 import { layoutMessageBox, drawMessageBox, messageBoxHit, MB_BUTTONS } from './messageBox.js';   // U11
-import { FACES_PER_RACE, raceById, raceArt } from '../systems/races.js';
+import { FACES_PER_RACE, RACE_TEMPLATES, raceArt } from '../systems/races.js';
+import { raceDescriptionRows } from '../systems/raceDescription.js';
 import { SKILL_NAMES } from '../systems/skills.js';
 import { reviseClassDescription } from '../systems/stockClasses.js';   // CLASS-USE: the description names the revised skills
 import { daggerY, tickDaggerTrails, REP_GREEN, REP_RED, REP_EXIT, REP_BAR_TOP, REP_BAR_BOTTOM, REP_GROUPS, HELP_TOPICS } from '../systems/customClass.js';   // U20a; CG1 the trail machine
 import { labelRows, labelFor, LABEL_ORIGIN, LABEL_HIT_HEIGHT } from '../systems/specialAdvantages.js';   // U20b
 import { STAT_KEYS_ORDER } from '../systems/chargen.js';
 import { packImgTexture } from './packArt.js';   // OVH2: the worn UI pack's picture
-import { localizedText } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
+import { localizedText, t } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
 import { raceDisplayName } from '../systems/talk/talkSession.js';   // L10N3d: RaceTemplate.Name, read in the player's language
 
 // DaggerfallUI.cs:52-62 - the colours these windows actually use.
 /** CreateCharNameSelect.cs:79-81 - the RANDOM button's own colours. */
 export const RANDOM_BUTTON_BG = [0.5, 0.5, 0.5, 0.75];
 export const RANDOM_LABEL = 'Random';
-/** L10N3d: the button's label (CreateCharNameSelect.cs:79) and the race map's prompt (CreateCharRaceSelect.cs:64), read where they draw. */
+/** L10N3d: the button's label (CreateCharNameSelect.cs:79), read where it draws. */
 export const randomLabel = () => localizedText('random', RANDOM_LABEL);
-export const homeProvincePrompt = () => localizedText('pleaseSelectYourHomeProvince', 'Please select your home province...');
+/** The race list's prompt, above Daggerfall's list picker. */
+export const racePickPrompt = () => t('chargen.race.pick', 'Choose your race.');
 
 /** DaggerfallBaseWindow.cs:40 - parentPanel.BackgroundColor = black. */
 export const MENU_BACKDROP = [0, 0, 0, 1];
@@ -324,9 +326,9 @@ export const reflexRowRect = (i, origin = REFLEX_PICKER) =>
 export const CLASS_LIST_ROWS = 9;   // ListBox.cs:36 rowsDisplayed
 const LIST_ROWS = CLASS_LIST_ROWS, LIST_ROW_SPACING = 1;
 
-const IMG_NAMES = ['CHAR00I0.IMG', 'CHAR01I0.IMG', 'CHAR02I0.IMG', 'CHAR03I0.IMG', 'CHAR04I0.IMG', 'PICK00I0.IMG', 'TMAP00I0.IMG', 'CHAR02I1.IMG', 'CHAR03I1.IMG', 'BIOG00I0.IMG', 'CHAR05I0.IMG', 'CHAR05I1.IMG', 'BUTN01I0.IMG', 'BUTN02I0.IMG', 'CUST00I0.IMG', 'CUST08I0.IMG', 'CUST03I0.IMG', 'CUST01I0.IMG', 'CUST02I0.IMG'];
+const IMG_NAMES = ['CHAR00I0.IMG', 'CHAR01I0.IMG', 'CHAR02I0.IMG', 'CHAR03I0.IMG', 'CHAR04I0.IMG', 'PICK00I0.IMG', 'CHAR02I1.IMG', 'CHAR03I1.IMG', 'BIOG00I0.IMG', 'CHAR05I0.IMG', 'CHAR05I1.IMG', 'BUTN01I0.IMG', 'BUTN02I0.IMG', 'CUST00I0.IMG', 'CUST08I0.IMG', 'CUST03I0.IMG', 'CUST01I0.IMG', 'CUST02I0.IMG'];
 
-let _art = null;          // { imgs: Map<name, {tex,w,h}>, picker: DFBitmap }
+let _art = null;          // { imgs: Map<name, {tex,w,h}>, textRsc, questions, smallFont }
 let _faces = null;        // { key, tex[] } - the loaded race/gender face set
 let _facePending = null;  // ASYNC NEVER DROPS: the coalesced follow-up
 let _deps = null;
@@ -343,14 +345,14 @@ export const CEL_FILES = Object.freeze([
 const CEL_TRANSPARENT = Object.freeze([0, 0, 10]);
 let _celActive = -1;   // the weight index playing, or -1 (DFU's animPlaying)
 
-/** Load one IMG as a texture (the nativePanel loader shape) plus,
- *  for TAMRIEL2, the RAW indexed bitmap the click law reads. */
+/** Load one IMG as a texture (the nativePanel loader shape) plus its
+ *  RAW indexed bitmap. */
 async function loadOne(deps, name) {
   const img = new ImgFile();
   img.load(await deps.fetchBytes(name), name, deps.palette);
   const bmp = img.getDFBitmap();
-  // OVH2: the worn UI pack's picture, at the classic size - the raw `bmp` stays the classic file's, so TAMRIEL2's
-  // click mask and CHGN00I0's palette cycle (neither of which the pack carries) read the indices they always did.
+  // OVH2: the worn UI pack's picture, at the classic size - the raw `bmp` stays the classic file's, so CHGN00I0's
+  // palette cycle (which the pack does not carry) reads the indices it always did.
   const packed = await packImgTexture(deps.renderer, name);
   return { tex: packed ?? deps.renderer.uploadTexture('img', `chargen:${name}`, bitmapToColor32(bmp, deps.palette)), w: bmp.width, h: bmp.height, bmp };
 }
@@ -360,11 +362,6 @@ export async function preloadChargenArt(deps) {
   try {
     const imgs = new Map();
     for (const n of IMG_NAMES) imgs.set(n, await loadOne(deps, n));
-    // TAMRIEL2.IMG is never DRAWN - CreateCharRaceSelect reads its
-    // palette INDEX at the click point and that index is the race id
-    // (RaceTemplate.GetRaceDictionary keys on ID), so only the raw
-    // indexed bitmap is needed.
-    const picker = (await loadOne(deps, 'TAMRIEL2.IMG')).bmp;
     // U11: the race confirm box quotes TEXT.RSC by the template's
     // DescriptionID, so the strings ride with the art.
     let textRsc = null;
@@ -433,7 +430,7 @@ export async function preloadChargenArt(deps) {
     let smallFont = null;
     try { smallFont = makeFont(deps.renderer, new FntFile().load(await deps.fetchBytes('FONT0002.FNT')), 'FONT0002'); }
     catch (e) { console.warn('[chargen] FONT0002.FNT unavailable; the advantages window falls back to the default font', e); }
-    _art = { imgs, picker, textRsc, questions, smallFont };
+    _art = { imgs, textRsc, questions, smallFont };
     _deps = deps;
   } catch (e) { console.warn('[chargen] CHAR0*/PICK00/TMAP00 art unavailable; the interim text panels stand in', e); }
 }
@@ -443,22 +440,18 @@ export const chargenArtLoaded = () => !!_art;
  *  when the FNT could not be fetched, in which case the draw falls back
  *  to the caller's font. */
 export const chargenSmallFont = () => _art?.smallFont ?? null;
-export const chargenPickerBitmap = () => _art?.picker ?? null;
 
-/** TAMRIEL2's index at a native point -> the race there, or null
- *  (CreateCharRaceSelect.cs:93-102 verbatim). */
-export const raceAtProvince = (vx, vy) => raceAtPickerPoint(_art?.picker ?? null, vx, vy);
-
-/** The law itself, over any DFBitmap ({ width, height, data }) - the
- *  shape ImgFile.getDFBitmap mints. Split out so it is testable
- *  without a GL renderer; the probe covers the real bitmap. */
-export function raceAtPickerPoint(bmp, vx, vy) {
-  if (!bmp) return null;
-  const x = Math.floor(vx), y = Math.floor(vy);
-  if (x < 0 || y < 0 || x >= bmp.width) return null;
-  const off = y * bmp.width + x;
-  if (off < 0 || off >= bmp.data.length) return null;
-  return raceById(bmp.data[off]);
+/**
+ * The race under a native point on the race list, or null: rows are `rowHeight` tall, as the list was drawn.
+ * @param {number} vx @param {number} vy @param {number} rowHeight
+ * @returns {import('../systems/races.js').RACE_TEMPLATES[number] | null}
+ */
+export function raceAtListPoint(vx, vy, rowHeight) {
+  const [panelX, panelY] = PICK_PANEL;
+  const [listX, listY, listWidth, listHeight] = RECTS.pickList;
+  const x = vx - panelX, y = vy - panelY;
+  if (x < listX || x >= listX + listWidth || y < listY || y >= listY + listHeight) return null;
+  return RACE_TEMPLATES[Math.floor((y - listY) / rowHeight)] ?? null;
 }
 
 /** FacePicker.SetFaceTextures: the race/gender FACE CIF's ten head
@@ -511,12 +504,10 @@ export const faceSetLoaded = () => !!_faces;
 /** RaceTemplate.DescriptionID through TEXT.RSC, split to rows
  *  (CreateCharRaceSelect.cs:104-106). */
 export function raceDescriptionLines(race) {
-  const t = _art?.textRsc;
-  if (!t || !race) return [];
   // AUDIT 17g F2: the ROWS, with the record's own per-row alignment -
   // mapping them to bare strings threw away the JustifyCenter flag the
   // box needs.
-  return t.linesById(race.descriptionId);
+  return raceDescriptionRows(race, _art?.textRsc ?? null);
 }
 
 const img = (n) => _art.imgs.get(n);
@@ -697,18 +688,19 @@ export function bonusPointsRows() {
   return _art?.textRsc?.linesById(SUMMARY_BONUS_TEXT_ID) ?? [''];
 }
 
+/** The race screen under any box: the prompt, and every race in Daggerfall's list picker, the chosen one lit. */
+function drawRaceList(renderer, m, font, flow) {
+  shadowText(renderer, font, racePickPrompt(), m, 0, 16, { align: 'center', w: 320 });
+  const names = RACE_TEMPLATES.map((race) => raceDisplayName(race.key));
+  const [, , rowHeight] = drawListPicker(renderer, m, font, names, 0, flow.raceIndex);
+  flow._raceRowH = rowHeight;   // the hit path has no font (the _genderBox pattern)
+}
+
 function drawRace(renderer, m, font, flow) {
-  drawImg(renderer, img('TMAP00I0.IMG'), m, 0, 0);
-  // promptLabel (0,16) CENTERED, default colour + default shadow
-  shadowText(renderer, font, homeProvincePrompt(), m, 0, 16, { align: 'center', w: 320 });
-  // The keyboard flow's current race, named UNDER the prompt - the
-  // classic map names nothing (you click a province), but the up/down
-  // seam has to be legible without a click (phone + probe drive it by
-  // key). Under the prompt, not over the banner at the map's foot.
-  shadowText(renderer, font, raceDisplayName(flow.race.key), m, 0, 26, { align: 'center', w: 320, color: SELECTED_TEXT });
-  // U11: a province click opens the race's DESCRIPTION in a Yes/No
+  drawRaceList(renderer, m, font, flow);
+  // U11: a race click opens the race's DESCRIPTION in a Yes/No
   // box (CreateCharRaceSelect.cs:100-112) - Yes accepts the race and
-  // leaves the screen, No returns to the map.
+  // leaves the screen, No returns to the list.
   if (flow.raceConfirm) {
     const lines = flow.raceConfirm;
     const box = layoutMessageBox(font, lines, [MB_BUTTONS.Yes, MB_BUTTONS.No]);
@@ -728,7 +720,7 @@ export const GENDER_PROMPT = 'Select thy character\'s gender.';   // TEXT.RSC 22
 export const genderBox = (font) => layoutMessageBox(font, [GENDER_PROMPT], [MB_BUTTONS.Male, MB_BUTTONS.Female]);
 
 function drawGender(renderer, m, font, flow) {
-  drawImg(renderer, img('TMAP00I0.IMG'), m, 0, 0);
+  drawRaceList(renderer, m, font, flow);
   const box = genderBox(font);
   flow._genderBox = box;   // the hit path has no font; the draw hands it the geometry
   if (!drawMessageBox(renderer, m, font, box)) return true;
@@ -868,7 +860,7 @@ function drawClass(renderer, m, font, flow) {
  *  race map (the wizard constructs it with createCharRaceSelectWindow,
  *  DaggerfallStartNewGameWizard.cs:144) - dimmed, the U14 popup law. */
 function drawClassMethod(renderer, m, font, flow) {
-  drawImg(renderer, img('TMAP00I0.IMG'), m, 0, 0);
+  drawRaceList(renderer, m, font, flow);
   drawRect(renderer, m, 0, 0, 320, 200, SCREEN_DIM);
   const [px, py, pw, ph] = METHOD_PANEL;
   drawImg(renderer, img('BUTN01I0.IMG'), m, px, py);
@@ -1010,7 +1002,7 @@ function drawCustomClass(renderer, m, font, flow) {
  *  GENERATE arm's reputation box shows over THIS screen (the wizard
  *  pushes it over createCharChooseBioWindow, :444). */
 function drawBioMethod(renderer, m, font, flow) {
-  drawImg(renderer, img('TMAP00I0.IMG'), m, 0, 0);
+  drawRaceList(renderer, m, font, flow);
   drawRect(renderer, m, 0, 0, 320, 200, SCREEN_DIM);
   const [px, py, pw, ph] = BIO_METHOD_PANEL;
   drawImg(renderer, img('BUTN02I0.IMG'), m, px, py);
@@ -1299,12 +1291,16 @@ export function chargenHit(flow, vx, vy) {
     if (flow._raceBox) {
       const hit = messageBoxHit(flow._raceBox, vx, vy);
       if (hit === MB_BUTTONS.Yes) return { confirmRace: true };   // CloseWindow - the race stands (AUDIT 64 F32: its own hit, not the shared 'confirm')
-      if (hit === MB_BUTTONS.No) return { cancelRace: true };   // CancelWindow - back to the map
-      return null;   // the box is modal: the map underneath is dead
+      if (hit === MB_BUTTONS.No) return { cancelRace: true };   // CancelWindow - back to the list
+      return null;   // the box is modal: the list underneath is dead
     }
-    const r = raceAtProvince(vx, vy);
-    if (!r) return null;
-    return { setRace: r.key, describe: raceDescriptionLines(r) };
+    const [panelX, panelY] = PICK_PANEL;
+    const onArrow = (/** @type {number[]} */ [arrowX, arrowY]) => inRect([panelX + arrowX, panelY + arrowY, 9, 9]);
+    if (onArrow(RECTS.pickPrev)) return 'up';
+    if (onArrow(RECTS.pickNext)) return 'down';
+    const race = raceAtListPoint(vx, vy, flow._raceRowH || rowH({}));
+    if (!race) return null;
+    return { setRace: race.key, describe: raceDescriptionLines(race) };
   }
   if (s === 'gender') {
     // U11: the real BUTTONS.RCI rects, not the invented halves of a

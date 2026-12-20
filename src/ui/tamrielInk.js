@@ -299,7 +299,7 @@ export function chaikinCapped(chain, passes = SMOOTH_PASSES, maxCut = Infinity) 
 }
 
 /** TAMRIEL3: the picture's coast and borders as chains in Bay coordinates, and each province's name at its clearest
- *  point (provinceMap labelPoint). SMOOTH-LAND (2026-10-26, bible/03-World/Tamriel.md SMOOTH-LAND; the owner: "Whatever is
+ *  point (mapLines labelPoint). SMOOTH-LAND (2026-10-26, bible/03-World/Tamriel.md SMOOTH-LAND; the owner: "Whatever is
  *  most detailed"): the coast and the borders are the land's own smooth law's lines (world/tamriel/tamrielLines.js
  *  lawLines - where its label changes between two map pixels' centres, at the map's own pixel), thinned by INK_THIN map
  *  pixels with their ends kept. TAMRIEL4's picture contour (contourSegments, chaikinCapped) and its staircase borders are no longer drawn.

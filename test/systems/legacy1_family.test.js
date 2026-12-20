@@ -192,7 +192,7 @@ test('LEGACY1: who may carry the line - the living of the blood, not the one pla
 });
 
 test('LEGACY2: the span and Arkay\'s toll - an Enduring death costs years, and the span spent makes the next the last', () => {
-  assert.deepEqual(SPANS, { Breton: 90, Nord: 90, Redguard: 80, Khajiit: 85, Argonian: 85, WoodElf: 150, DarkElf: 180, HighElf: 200 });
+  assert.deepEqual(SPANS, { Breton: 90, Nord: 90, Redguard: 80, Orc: 80, Khajiit: 85, Argonian: 85, WoodElf: 150, DarkElf: 180, HighElf: 200 });
   assert.equal(YEAR_MINUTES, 360 * 1440);
   const p = { race: 'Breton', startAge: startAgeOf('Breton'), toll: 0 };
   assert.equal(p.startAge, 23);

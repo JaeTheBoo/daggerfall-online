@@ -905,8 +905,8 @@
   {
     "name": "PROF10-svc-no-master-jeweller",
     "file": "server-account/src/professions.js",
-    "old": "qualityOdds(rank - r.rank, { masterwright: masterworkSpec(specs[100], r) })",
-    "new": "qualityOdds(rank - r.rank, { masterwright: specs[100] === 'masterwright' })",
+    "old": "qualityOdds(qualityMargin(r, rank, race), { masterwright: masterworkSpec(specs[100], r) })",
+    "new": "qualityOdds(qualityMargin(r, rank, race), { masterwright: specs[100] === 'masterwright' })",
     "tests": [
       "test/net/prof10_service.test.js"
     ],

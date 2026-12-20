@@ -1691,40 +1691,17 @@ ${badgeCss()}
 .reflexbtn:hover { color: var(--bone); border-color: var(--dim); }
 .reflexbtn.on { color: var(--brass); border-color: var(--brass); }
 
-/* ── THE PROVINCE MAP ───────────────────────────────────────
-   Traced from the player's own TAMRIEL2.IMG (ui/provinceMap.js), so
-   these are Bethesda's coastlines and ours is only the ink. Unselected
-   provinces are drawn as outline alone: a map where every region is
-   filled is a map where none of them is chosen. */
-.mappane { padding: 20px; display: grid; place-items: center; min-height: 0; }
-.map { width: 100%; height: 100%; min-height: 0; display: block; }
-.prov {
-  fill: #1b2027; stroke: #39424e; stroke-width: 0.6;
-  stroke-linejoin: round; transition: fill 0.12s ease, stroke 0.12s ease;
-  cursor: pointer;
-}
-/* CSS owns the highlight. It used to be a class the view re-rendered
-   itself to apply, and that repaint destroyed the node the pointer was
-   over - see ui/enhanced/enhancedChargen.js's pointerenter handler. */
-.prov:not(.inert):hover { fill: #2b3440; stroke: var(--dim); }
-/* The Imperial Province: drawn, unlit, unpressable. */
-.prov.inert { fill: #141922; stroke: #252c35; cursor: default; }
-.provlabel.inert { fill: #4a4740; }
-.prov.on { fill: rgba(192, 138, 62, 0.22); stroke: var(--brass); stroke-width: 0.9; }
-.provlabel {
-  fill: var(--dim); font-family: var(--data); font-size: 6px;
-  letter-spacing: 0.06em; pointer-events: none; user-select: none;
-}
-.provlabel.on { fill: var(--brass); }
+/* The face stage's note when its heads could not be drawn. */
 .mapnote { color: var(--dim); font-size: 13px; margin: 0 0 16px; }
 
-/* The map's own fallback, and a real control in its own right: eight
-   homelands read perfectly well as eight buttons. */
-.racegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+/* THE RACES: one button each, its name over its homeland. */
+.racegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-content: start; }
 .racecell {
   padding: 16px; min-height: 56px; border: 1px solid var(--iron);
   color: var(--dim); letter-spacing: 0.04em;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left;
 }
+.racecell .racehome { font-size: 12px; opacity: 0.75; letter-spacing: 0.02em; }
 .racecell:hover { color: var(--bone); border-color: var(--dim); }
 .racecell.on { color: var(--brass); border-color: var(--brass); }
 
@@ -1784,7 +1761,6 @@ ${badgeCss()}
      page that cannot scroll. Those two are one column that scrolls as one. */
   .stagebody.stacked { display: block; overflow-y: auto; }
   .stagebody.stacked > .list, .stagebody.stacked > .detail { overflow: visible; }
-  .mappane { padding: 12px; }
   /* The MENU's phone rule turns every .detail into a sheet, and this
      one is not the menu's - so the inline arm undoes it explicitly.
      A shared class name across two screens is worth the reset: the
@@ -1815,7 +1791,6 @@ ${badgeCss()}
   .bigchoice, .bigchoice.tall { grid-template-columns: 1fr; }
   .wizard .stepstrip { display: block; order: 3; background: var(--ink); padding: 12px 20px max(12px, env(safe-area-inset-bottom)); }
   .wizard .brand { padding-bottom: 12px; }
-  .provlabel { font-size: 7px; }
 }
 
 /* ── THE HELD MAP (MAP1, 2026-09-18) ───────────────────────

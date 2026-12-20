@@ -100,6 +100,7 @@ test('T4: %hnr by gender and %ra by BIRTH race - the DFU display names, elves in
     Breton: 'Breton', Redguard: 'Redguard', Nord: 'Nord', DarkElf: 'Dark Elf',
     HighElf: 'High Elf', WoodElf: 'Wood Elf', Khajiit: 'Khajiit', Argonian: 'Argonian',
   });
+  assert.equal(raceDisplayName('Orc'), 'Orc', 'a race Daggerfall lacks is named in the game\'s own words');
   assert.equal(raceDisplayName('DarkElf'), 'Dark Elf');
   assert.equal(
     expandAnswerRecord("Beggin' yer pardon %hnr, I'm a %ra too.", { honorific: honorificOf('female'), race: raceDisplayName('WoodElf') }),

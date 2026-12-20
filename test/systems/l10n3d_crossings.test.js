@@ -209,7 +209,7 @@ test('L10N3d crossings: the magic-item, transport, enchanting, level-up, trade a
     ['combat/formulas.js', /say\?\.\(successfulBackstabText\(\)\);/], ['combat/pcaao.js', /damage = backstabDamage\(damage, strikerBackstabSkill, say, notes\);/],
     ['combat/pcaao.js', /say\?\.\(materialIneffectiveText\(\)\);/],
     ['ui/enhanced/enhancedInventory.js', /potion: localizedText\('potionOf', 'Potion of %po'\)\.replaceAll\('%po', potionMacroName\(item\)\)/],
-    ['ui/chargenArt.js', /shadowText\(renderer, font, raceDisplayName\(flow\.race\.key\)/], ['ui/provinceMap.js', /people: raceDisplayName\(race\.key\),/],
+    ['ui/chargenArt.js', /RACE_TEMPLATES\.map\(\(race\) => raceDisplayName\(race\.key\)\)/], ['ui/enhanced/enhancedChargen.js', /el\('span', 'racename', raceDisplayName\(race\.key\)\)/],
     ['ui/enhanced/enhancedChargen.js', /`Play as \$\{raceDisplayName\(flow\.race\.key\)\}`/], ['ui/chargen.js', /line\(`\$\{raceDisplayName\(this\.race\.key\)\} \$\{this\.gender\}`/],
     ['ui/charsheet.js', /label\(processGrammar\(liveRaceName\(e\) \|\| 'Breton'\), 41, 14\);/], ['ui/enhanced/enhancedCharSheet.js', /race: processGrammar\(liveRaceName\(e\) \|\| 'Breton'\),/],
   ]) assert.match(rd(p), re, p);

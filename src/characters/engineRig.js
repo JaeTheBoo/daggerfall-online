@@ -14,6 +14,7 @@
 import { buildNeutralBody, WRIST_JUNCTION_Y, ARM_X, NECK_PIVOT_Y } from './neutralBody.js';
 import { createAnimContext, animateTarget, IDLE, WALK, RUN, POSE_L } from './animate.js';
 import { packCharacterFaces } from '../render/characterMesh.js';
+import { paletteLuma } from '../formats/dfPalette.js';
 
 const CLASSIC_HEIGHT = 1.8;
 const GAITS = [null, WALK, RUN, IDLE]; // gait 3: standing sway (rig at rest in the world)
@@ -22,10 +23,7 @@ const GAITS = [null, WALK, RUN, IDLE]; // gait 3: standing sway (rig at rest in 
  *  interior copy migrates here). */
 export function deriveClassicRamps(palette, bodyBmp) {
   const W = bodyBmp.width;
-  const lumOf = (i) => {
-    const c = palette.get(i);
-    return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
-  };
+  const lumOf = (i) => paletteLuma(palette, i);
   const rampOf = (r0, r1, keep) => {
     const m = new Map();
     for (let y = r0; y <= r1; y++)

@@ -20,29 +20,20 @@
 // reason it usually is - fifteen screens designed at once are fifteen
 // screens nobody looked at. This carries the CHROME (the stage rail,
 // the action bar, the button language) and the FIRST stage, the race
-// map, which is the one Mac named. Every other stage says plainly
-// that it has not been redesigned yet rather than showing a
-// half-built version of itself.
+// list. Every other stage says plainly that it has not been redesigned
+// yet rather than showing a half-built version of itself.
 //
-// ── THE MAP ──────────────────────────────────────────────────────
+// ── THE RACES ────────────────────────────────────────────────────
 //
-// Vector, traced at runtime from the player's own TAMRIEL2.IMG - see
-// ui/provinceMap.js for why that file and why no smoothing. The
-// classic screen draws a 320x200 picture and reads a pixel to find
-// out what you clicked; this draws eight shapes that know their own
-// race, so a province can light up under a cursor, carry its name at
-// a readable size, and answer a thumb at any scale.
-//
-// A path resolves to the race whose mask it was traced FROM, so there
-// is no second geography to keep in step. At an anti-aliased edge the
-// two differ in one direction only and harmlessly: the classic pixel
-// read returns 0 and nothing happens, where a path click lands on the
-// province you can see.
+// A list of names, one press a race, each with its homeland under it.
+// The Orc's Orsinium is no province of Tamriel's map, so a map could
+// not offer every race; the list offers all of them the same way.
 // ═══════════════════════════════════════════════════════════════════
 
 import { RACE_TEMPLATES } from '../../systems/races.js';
 import { CLASS_DESCRIPTION_TEXT_ID, SUMMARY_BONUS_TEXT_ID, PLAYER_REFLEXES, repBoxRowsFrom } from '../chargenArt.js';   // ONE DFU MEMBER, ONE EXPORT
-import { generateBackstory } from '../../systems/biography.js';
+import { generateBackstory, homeProvinceName } from '../../systems/biography.js';
+import { raceDescriptionRows } from '../../systems/raceDescription.js';
 import { FACES_PER_RACE } from '../../systems/races.js';
 import { bitmapCanvas } from '../bitmapCanvas.js';
 import { STAT_KEYS_ORDER } from '../../systems/chargen.js';
@@ -54,13 +45,12 @@ import { HELP_TOPICS, REP_GROUPS, REP_MAX, DIFFICULTY_MIN, DIFFICULTY_MAX, advan
 import { ATTRIBUTE_BLURB, attributeLabel as attrName } from '../levelUp/levelUpView.js';   // UXB1-G: the port's own line per attribute, each true of the code (LV1's audit)
 import { labelFor } from '../../systems/specialAdvantages.js';           // AUDIT 39: DFU's own words for an advantage key
 import { NAME_MAX_CHARACTERS as NAME_MAX } from '../chargen.js';
-import { traceProvinces, MAP_W, MAP_H, PROVINCE_NAMES } from '../provinceMap.js';
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhancedStyle.js';
 import { repaintKeepingScroll } from '../domRepaint.js';
 // PX13: the wizard stands on the same living sky as every other
 // enhanced face - drawn by the one module, clocked by this mount.
 import { drawPixelGround } from '../pixelGround.js';
-import { localizedStrings } from '../../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
+import { localizedStrings, t } from '../../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
 import { raceDisplayName } from '../../systems/talk/talkSession.js';   // L10N3d: RaceTemplate.Name, read in the player's language
 
 /** DFU's WizardStages, in the order the flow walks them, with the
@@ -69,7 +59,7 @@ import { raceDisplayName } from '../../systems/talk/talkSession.js';   // L10N3d
  *  the wizard but not of the JOURNEY - they are how you answer the
  *  stage before them - so the rail folds them into their parent. */
 export const STAGE_RAIL = Object.freeze([
-  { id: 'race', label: 'Homeland', states: ['race'] },
+  { id: 'race', label: 'Race', states: ['race'] },
   { id: 'gender', label: 'Sex', states: ['gender'] },
   { id: 'class', label: 'Class', states: ['classMethod', 'classQuestions', 'class', 'customClass'] },
   { id: 'biography', label: 'History', states: ['bioMethod', 'biography'] },
@@ -101,167 +91,46 @@ let host = null;
 let flow = null;
 let faces = null;       // { key, canvases[] } for the current identity
 let loadFaces = null;   // (raceKey, gender) => Promise<DFBitmap[]>
-let provinces = [];
 let hover = null;      // the race key under the cursor, for the readout
 let onExit = () => {};
 let keyHandler = null;
 let lockHandler = null;
 
-// ── THE MAP ──────────────────────────────────────────────────────
+// ── THE RACES ────────────────────────────────────────────────────
 
-function mapPane() {
-  const wrap = el('div', 'mappane');
-  hoverTitle = null;
-  hoverBody = null;
-
-  if (!provinces.length) {
-    // NEVER TRAPS, the law every art-backed screen here follows: no
-    // TAMRIEL2 means no map, and the eight homelands become a plain
-    // list rather than a blank rectangle. A missing file costs the
-    // picture, never the character.
-    const list = el('div', 'racegrid');
-    for (const race of RACE_TEMPLATES) {
-      const b = el('button', `racecell${race.key === flow.race.key ? ' on' : ''}`, raceDisplayName(race.key));
-      b.onclick = () => pick(race.key);
-      list.append(b);
-    }
-    wrap.append(el('p', 'mapnote', 'The province map needs TAMRIEL2.IMG. Choose a homeland by name instead.'));
-    wrap.append(list);
-    return wrap;
+/** The races, one button each: its name, and its homeland under it. */
+function raceList() {
+  const list = el('div', 'racegrid');
+  for (const race of RACE_TEMPLATES) {
+    const row = el('button', `racecell${race.key === flow.race.key ? ' on' : ''}`);
+    row.type = 'button';
+    row.dataset.race = race.key;
+    row.append(el('span', 'racename', raceDisplayName(race.key)), el('span', 'racehome', homeProvinceName(race.key) ?? ''));
+    row.onclick = () => pick(race.key);
+    // HOVER NEVER REPAINTS: a repaint destroys the node under the pointer, and a press needs one node for its down and up
+    row.addEventListener('pointerenter', () => { hover = race.key; refreshHover(); });
+    row.addEventListener('pointerleave', () => { if (hover === race.key) { hover = null; refreshHover(); } });
+    list.append(row);
   }
-
-  const frame = svg('svg', {
-    viewBox: `0 0 ${MAP_W} ${MAP_H}`,
-    class: 'map',
-    preserveAspectRatio: 'xMidYMid meet',
-  });
-  const sel = flow.race.key;
-  for (const p of provinces) {
-    // The listeners go on the PATH, not on a wrapping group: a group's
-    // box is its bounding rectangle and Tamriel's provinces are not
-    // rectangles, so a hover on the sea inside High Rock's bounds
-    // would have lit High Rock.
-    const path = svg('path', {
-      d: p.d, 'fill-rule': 'evenodd', 'data-prov': p.key,
-      class: `prov${p.inert ? ' inert' : ''}${p.key === sel ? ' on' : ''}`,
-    });
-    // The Imperial Province is drawn and NOT offered: no homeland, no
-    // hover, no press. It is there because Tamriel is there.
-    if (!p.inert) {
-      // HOVER MUST NOT REPAINT, and this is not a nicety - it is the
-      // bug Mac found in play. Setting `hover` and calling paint()
-      // rebuilds the whole screen, which DESTROYS the node the pointer
-      // is over; the browser then fires pointerenter on the fresh one
-      // and the screen repaints again, forever. The map took no clicks
-      // at all, because a mousedown and a mouseup have to land on the
-      // SAME node for a click to exist and this one never survived
-      // between them. Every prototype walk had dispatched a synthetic
-      // click straight at the element, so not one of them touched the
-      // path a real mouse takes.
-      //
-      // The highlight is CSS `:hover` now, and the readout beside the
-      // map is updated by writing to two text nodes rather than by
-      // rebuilding the screen that contains them.
-      path.addEventListener('pointerenter', () => { hover = p.key; refreshHover(); });
-      path.addEventListener('pointerleave', () => { if (hover === p.key) { hover = null; refreshHover(); } });
-      path.addEventListener('click', () => pick(p.key));
-    }
-    frame.append(path);
-  }
-  // UI-CALM (2026-10-14, a player: "letters overlapping ... the highlighting of words is bad"): THE NAMES ARE THE PAGE'S
-  // OWN WORDS, NOT THE MAP'S. Said in map units inside the SVG, a name was as tall as the dress's type made it - Daggerfall Online
-  // Grimoire's face stands only at its whole sizes (16, 32, 48), so a 6-unit label became a 16-unit one, three times the
-  // map's own scale, and High Rock ran into Hammerfell and Valenwood into Elsweyr. Each name is now a small plate laid
-  // over the map at its province's label point, in the screen's own pixels (crisp in either dress), and a name that
-  // would touch another is moved off it (untangleLabels) - the Imperial Province's, the one no one can choose, first.
-  const box = el('div', 'mapbox');
-  box.append(frame);
-  const names = el('div', 'maplabels');
-  const plates = [];
-  for (const p of provinces) {
-    const tag = el(p.inert ? 'span' : 'button', `maplabel${p.inert ? ' inert' : ''}${p.key === sel ? ' on' : ''}`, p.name);
-    tag.dataset.prov = p.key;
-    if (tag.style) { tag.style.left = `${(p.label[0] / MAP_W) * 100}%`; tag.style.top = `${(p.label[1] / MAP_H) * 100}%`; }
-    if (!p.inert) {
-      tag.type = 'button';
-      tag.onclick = () => pick(p.key);
-      tag.addEventListener?.('pointerenter', () => { hover = p.key; refreshHover(); });
-      tag.addEventListener?.('pointerleave', () => { if (hover === p.key) { hover = null; refreshHover(); } });
-    }
-    names.append(tag);
-    plates.push({ tag, inert: !!p.inert, x: p.label[0] / MAP_W, y: p.label[1] / MAP_H });
-  }
-  box.append(names);
-  const lay = () => {
-    const W = box.clientWidth, H = box.clientHeight;
-    if (!W || !H) return;
-    const at = untangleLabels(plates.map((q) => ({ x: q.x * W, y: q.y * H, w: q.tag.offsetWidth, h: q.tag.offsetHeight, inert: q.inert })), { width: W, height: H });
-    plates.forEach((q, i) => { q.tag.style.left = `${at[i].x}px`; q.tag.style.top = `${at[i].y}px`; });
-  };
-  globalThis.requestAnimationFrame?.(lay);
-  // AUDIT UICALM-FIRM1 L3 M6: each plate watched too - a dress's face that arrives late widens the names after the first
-  // lay, and laid once they touched and left the map (its left and top move no plate's size, so no loop)
-  if (typeof globalThis.ResizeObserver === 'function') {
-    const ro = new globalThis.ResizeObserver(() => lay());
-    ro.observe(box);
-    for (const q of plates) ro.observe(q.tag);
-  }
-  wrap.append(box);
-  return wrap;
-}
-
-/**
- * UI-CALM: names that would touch are moved apart, up and down - never across, so a name stays over its own land. Each
- * item is a plate's centre and size in pixels (`inert` a name no one can choose, which gives way first and alone); the
- * answer is each plate's centre, kept inside `bounds`. Pure, for the pins.
- * @param {{ x: number, y: number, w: number, h: number, inert?: boolean }[]} items
- * @param {{ width: number, height: number }} bounds
- */
-export function untangleLabels(items, { width, height }, gap = 4) {
-  const at = items.map((q) => ({ x: q.x, y: q.y }));
-  const clampY = (i) => { const h = items[i].h / 2; at[i].y = Math.max(h, Math.min(height - h, at[i].y)); };
-  const clampX = (i) => { const w = items[i].w / 2; at[i].x = Math.max(w, Math.min(width - w, at[i].x)); };
-  items.forEach((_, i) => { clampX(i); clampY(i); });
-  for (let round = 0; round < 60; round++) {
-    let moved = false;
-    for (let i = 0; i < items.length; i++) {
-      for (let j = i + 1; j < items.length; j++) {
-        const dx = (items[i].w + items[j].w) / 2 + gap - Math.abs(at[i].x - at[j].x);
-        const dy = (items[i].h + items[j].h) / 2 + gap - Math.abs(at[i].y - at[j].y);
-        if (dx <= 0 || dy <= 0) continue;
-        moved = true;
-        const down = at[j].y > at[i].y || (at[j].y === at[i].y && j > i) ? 1 : -1;   // j moves the way it already leans
-        const [si, sj] = items[i].inert === items[j].inert ? [0.5, 0.5] : items[i].inert ? [1, 0] : [0, 1];
-        at[i].y -= down * dy * si;
-        at[j].y += down * dy * sj;
-        clampY(i); clampY(j);
-      }
-    }
-    if (!moved) break;
-  }
-  return at;
+  return list;
 }
 
 let hoverTitle = null;
 let hoverBody = null;
 
-/** The readout under the pointer, written into the two nodes that
- *  carry it. See the pointerenter handler for why this is not a
- *  repaint. */
+/** The readout beside the list, written into the two nodes that carry it: the race under the pointer, or the question. */
 function refreshHover() {
-  // UI-CALM: the land and its name light together, whichever the pointer is on (a class, never a repaint - see above)
-  for (const n of host?.querySelectorAll?.('[data-prov]') ?? []) n.classList.toggle('hot', !!hover && n.dataset.prov === hover);
   if (!hoverTitle || !hoverBody) return;
-  const who = hover ? RACE_TEMPLATES.find((r) => r.key === hover) : null;
-  hoverTitle.textContent = who ? (PROVINCE_NAMES[who.key] ?? who.name) : 'Where are you from?';
+  const who = hover ? RACE_TEMPLATES.find((race) => race.key === hover) : null;
+  hoverTitle.textContent = who ? raceDisplayName(who.key) : t('chargen.race.ask', 'Who are you?');
   hoverBody.textContent = who
-    ? `Home of the ${who.name}. Click to read what it means to be born here.`
-    : 'Your homeland sets your face, your name and how much of Tamriel greets you kindly.';
+    ? t('chargen.race.hover', 'From {home}. Choose to read what it means to be one.', { home: homeProvinceName(who.key) ?? '' })
+    : t('chargen.race.lead', 'Your race sets your face, your name and the gifts you are born with.');
 }
 
-/** A province press. The flow owns what happens next: setRace records
- *  it, plays the race's clip and OPENS the description - DFU does not
- *  accept a homeland on the click (CreateCharRaceSelect's Yes/No), and
+/** A race press. The flow owns what happens next: setRace records it,
+ *  plays the race's clip and OPENS the description - DFU does not
+ *  accept a race on the click (CreateCharRaceSelect's Yes/No), and
  *  neither do we. Only the shape of the box is ours. */
 function pick(raceKey) {
   const race = RACE_TEMPLATES.find((r) => r.key === raceKey);
@@ -270,16 +139,15 @@ function pick(raceKey) {
 }
 
 function raceStage() {
-  const pane = el('div', 'stagebody stacked-short');   // the pre-merge audit (0927b): on a SHORT phone the map and its prompt scroll as one - in landscape the map had 0-30px
-  pane.classList.add('mapstage');   // UI-CALM: the map's stage takes the wider column (uiCalmStyle.js)
-  pane.append(mapPane());
+  const pane = el('div', 'stagebody stacked-short');   // on a SHORT phone the list and its prompt scroll as one
+  pane.append(raceList());
 
   // THE DETAIL IS ONLY A SHEET WHEN IT HAS TO BE. On a desk it is the
   // third column and always present. On a phone it is one column, so
-  // the prompt sits INLINE under the map and only the description -
+  // the prompt sits INLINE under the list and only the description -
   // which is long, modal in DFU, and raised by the press that chose a
-  // province - comes up over it. A prompt that lived off-screen behind
-  // a sheet would leave a phone showing a map and nothing else.
+  // race - comes up over it. A prompt that lived off-screen behind
+  // a sheet would leave a phone showing a list and nothing else.
   // PX17a ROOT CAUSE of the smooshed confirm: 'sheet' here meant the
   // PHONE-SHEET STATE, but the char sheet window owns `.sheet` as a
   // THREE-COLUMN LAYOUT class in the same stylesheet - so the race
@@ -288,13 +156,13 @@ function raceStage() {
   // this exact generic-name toll twice before (.detail, .packcol);
   // the state class is now the wizard's own word.
   const detail = el('div', `detail${flow.raceConfirm ? ' wizsheet open' : ''}`);
-  const close = el('button', 'sheet-close', 'Back to the map');
+  const close = el('button', 'sheet-close', t('chargen.race.back', 'Back to the races'));
   close.onclick = () => { flow.applyHit({ cancelRace: true }); paint(); };
   detail.append(close);
 
   if (flow.raceConfirm) {
     const d = el('div', 'dcard');
-    d.append(el('h3', null, `${PROVINCE_NAMES[flow.race.key] ?? flow.race.name} \u00b7 ${raceDisplayName(flow.race.key)}`));
+    d.append(el('h3', null, `${raceDisplayName(flow.race.key)} \u00b7 ${homeProvinceName(flow.race.key) ?? ''}`));
     // PX17a (Mac: the right-hand text smooshed): TEXT.RSC hands lines
     // HARD-WRAPPED for the classic 320px screen; rendering each as
     // its own paragraph fights every other viewport - ragged on a
@@ -1473,7 +1341,7 @@ function summaryStage() {
   const idcol = el('div', 'reviewid');
   idcol.append(box);
   idcol.append(el('div', 'reviewsub',
-    `${PROVINCE_NAMES[flow.race.key] ?? ''} \u00b7 ${raceDisplayName(flow.race.key)} \u00b7 ${flow.classRowName(flow.classIndex)}`));
+    `${homeProvinceName(flow.race.key) ?? ''} \u00b7 ${raceDisplayName(flow.race.key)} \u00b7 ${flow.classRowName(flow.classIndex)}`));
   who.append(idcol);
   list.append(who);
 
@@ -1730,8 +1598,8 @@ function paintInto() {
  * hold its own and hand the flow the same three functions.
  */
 export function attachChargenText(f, textRsc) {
+  f.describeRace = (race) => raceDescriptionRows(race, textRsc);   // the Orc's needs no TEXT.RSC
   if (!textRsc) return f;
-  f.describeRace = (race) => (race ? textRsc.linesById(race.descriptionId) : []);
   f.describeClass = (i) => reviseClassDescription(i, textRsc.linesById(CLASS_DESCRIPTION_TEXT_ID + i));
   f.describeText = (id) => textRsc.linesById(id);
   // THE BIOGRAPHY'S TWO TEXT SOURCES, and they are not decoration. The
@@ -1850,13 +1718,11 @@ export function muteConstellation(f) {
 }
 
 /**
- * Mount the wizard. `picker` is TAMRIEL2's DFBitmap when the caller
- * has it - absent, the map degrades to the named list and the wizard
- * runs on regardless.
+ * Mount the wizard. `loadFaces` draws a race's ten heads; absent, the
+ * face stage says so and the wizard runs on regardless.
  */
 export function mountEnhancedChargen(hostEl, {
-  flow: f, picker = null, picture = null, palette = null,
-  loadFaces: faceLoader = null, onExit: exit = () => {},
+  flow: f, loadFaces: faceLoader = null, onExit: exit = () => {},
 } = {}) {
   injectEnhancedStyle();
   injectEnhancedFonts();
@@ -1866,12 +1732,6 @@ export function mountEnhancedChargen(hostEl, {
   loadFaces = faceLoader;
   faces = null;
   hover = null;
-  try {
-    provinces = picker ? traceProvinces(picker, { picture, palette }) : [];
-  } catch (e) {
-    console.warn('[chargen] TAMRIEL2 would not trace; the map falls back to a list', e);
-    provinces = [];
-  }
   keyHandler = onKey;
   globalThis.addEventListener('keydown', keyHandler, { capture: true });
   lockHandler = releaseLock;
@@ -1880,7 +1740,7 @@ export function mountEnhancedChargen(hostEl, {
   paint();
   globalThis.__chargen = () => JSON.stringify({
     state: flow.state, race: flow.race.key, gender: flow.gender,
-    stage: stageOf(flow.state), provinces: provinces.length,
+    stage: stageOf(flow.state),
     confirming: !!flow.raceConfirm,
   });
   return {
