@@ -17,7 +17,6 @@ import { isTouchDevice } from '../ui/touch/touchDevice.js';   // TI3
 import { isEnhanced } from '../systems/uiSkin.js';   // FONT3: the asset picker's face follows the skin
 import { PIXEL_FONT_CSS } from '../ui/pixelifyFive.js';   // FONT3
 import { optionPath } from '../ui/settings/settingsMap.js';   // ORG2
-import { isOrcArtFile, buildOrcArtFile } from '../characters/paperdoll/orcPaperdollArt.js';
 
 const DB_NAME = 'project-dagger';
 const STORE = 'arena2';
@@ -1392,13 +1391,28 @@ export function forgetBytes(name) { const key = normalizeName(name); if (readAga
 /** A file's bytes if this session holds them in memory now, else null: asked, never read. */
 export const heldBytes = (name) => mem.get(normalizeName(name)) ?? null;
 
+/** The names the Orc's built art takes: a paperdoll face, body or vampire head. Only these load its builder, so the
+ *  builder and the race table it reads stay off the boot path. */
+const MAY_BE_ORC_ART = /^(?:FACE|BODY|VAMP)\d/;
+/** The Orc's art builder, loaded the first time a paperdoll file is asked for. A failed load answers null and is tried
+ *  again at the next ask, so another race's file is still read. */
+let orcArtBuilder = null;
+const loadOrcArtBuilder = () =>
+  (orcArtBuilder ??= import('../characters/paperdoll/orcPaperdollArt.js').catch(() => {
+    orcArtBuilder = null;
+    return null;
+  }));
+
 /** The single data seam every reader goes through (via fetchBytes). */
 export async function getBytes(name) {
   const key = normalizeName(name);
   const hit = mem.get(key);
   if (hit) return hit;
   // the Orc's art is no file of Daggerfall's: it is made from the player's own Redguard files, as often as it is let go
-  if (isOrcArtFile(key)) return keepReadBytes(key, (await buildOrcArtFile(key, getBytes)).buffer);
+  if (MAY_BE_ORC_ART.test(key)) {
+    const builder = await loadOrcArtBuilder();
+    if (builder?.isOrcArtFile(key)) return keepReadBytes(key, (await builder.buildOrcArtFile(key, getBytes)).buffer);
+  }
   try {
     const stored = await idbRead(key);
     if (stored) return keepReadBytes(key, stored);

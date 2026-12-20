@@ -9544,6 +9544,51 @@
   "tr": "7bb8fba31082",
   "by": "claude-in-session"
  },
+ "chargen.race.ask": {
+  "en": "c71f447d1e0a",
+  "tr": "82f16269c01a",
+  "by": "claude-in-session"
+ },
+ "chargen.race.back": {
+  "en": "5eb630f82e1e",
+  "tr": "2488731456c1",
+  "by": "claude-in-session"
+ },
+ "chargen.race.hover": {
+  "en": "17786faaab62",
+  "tr": "a693d3893be3",
+  "by": "claude-in-session"
+ },
+ "chargen.race.lead": {
+  "en": "dd9b7e5b41a4",
+  "tr": "614f5e6e644f",
+  "by": "claude-in-session"
+ },
+ "chargen.race.orc.ask": {
+  "en": "208ed0edf93c",
+  "tr": "a7cf70e2105d",
+  "by": "claude-in-session"
+ },
+ "chargen.race.orc.gifts": {
+  "en": "b1b01b98515e",
+  "tr": "a7d58e9db41c",
+  "by": "claude-in-session"
+ },
+ "chargen.race.orc.home": {
+  "en": "59cac38aabdd",
+  "tr": "5d05d599391e",
+  "by": "claude-in-session"
+ },
+ "chargen.race.orc.people": {
+  "en": "81d90032721b",
+  "tr": "7e8997757943",
+  "by": "claude-in-session"
+ },
+ "chargen.race.pick": {
+  "en": "3687981d56af",
+  "tr": "9c46565ffb2e",
+  "by": "claude-in-session"
+ },
  "charsheet.levelCap": {
   "en": "7db365b14a94",
   "tr": "2dd6f22acf5a",
@@ -39442,6 +39487,16 @@
  "quickLoot.lootAll": {
   "en": "a8d92d4a081d",
   "tr": "0f0f246d7831",
+  "by": "claude-in-session"
+ },
+ "race.orc.home": {
+  "en": "a2b72c61cf9e",
+  "tr": "a2b72c61cf9e",
+  "by": "claude-in-session"
+ },
+ "race.orc.name": {
+  "en": "25431a972284",
+  "tr": "8c4dc3abbf5f",
   "by": "claude-in-session"
  },
  "raid.ask.defend": {
