@@ -17,11 +17,10 @@ import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDung
 import { roomKeyFor } from '../../src/net/online.js';
 import { instanceOf } from '../../src/net/instanceRoom.js';
 import { PACK_BLOCKS } from './packBlocks.js';
+import { layoutRoomKeyParts } from '../../src/world/interior/layoutRoomKey.js';
 
 const INTERIOR_KEY = /^interior:m(\d{1,10})\.(\d{1,12})(?:\.|$)/;
 const DUNGEON_KEY = /^dungeon:m(\d{1,10})/;
-/** The layout tag above a building key's 24 bits (interiors.js TAG_UNIT): a town pack laid the town out. */
-const TAG_UNIT = 0x1000000;
 /** The places read and kept, the ones asked longest ago let go first. */
 export const STOCK_PLACES_MAX = 2048;
 /** A model to lay a dungeon out by: only the placements' order and models are read, never their shape. */
@@ -51,12 +50,11 @@ function bayLocation(maps, mapId) {
 /** A Bay building's shop shelves and cupboards, as its interior build sorts its props, or null. @param {string} seat */
 function buildingHolds(seat) {
   const m = INTERIOR_KEY.exec(seat);
-  if (!m || !files) return null;
-  const raw = Number(m[2]);
-  if (Math.floor(raw / TAG_UNIT) !== 0) return null;
+  const building = m ? layoutRoomKeyParts(Number(m[2])) : null;
+  if (!building || !files || building.tag !== 0) return null;
   const location = bayLocation(files.maps, Number(m[1]));
   const grid = location?.exterior?.exteriorData;
-  const x = (raw >> 16) & 0xff, y = (raw >> 8) & 0xff, record = raw & 0xff;
+  const { x, y, record } = building;
   if (!grid || x >= grid.width || y >= grid.height) return null;
   const name = files.blocks.checkName(files.maps.getRmbBlockName(location, x, y));
   // a block a town pack replaces stands the pack's props, not the classic file's

@@ -251,7 +251,7 @@
   {
     "name": "AWD3-ROOM-UNLAYERED",
     "file": "src/world/interior/interiorShared.js",
-    "old": "  return buildingKey + tag * 0x1000000;",
+    "old": "  return buildingKey + tag * LAYOUT_TAG_UNIT;",
     "new": "  return buildingKey;",
     "tests": [
       "test/net/wd3_online.test.js"
