@@ -34,8 +34,9 @@ import { createRandomBook } from './books.js'; // A2: ItemBuilder.CreateRandomBo
 import { expandTalkMacros, MACRO_SYMBOLS } from './talk/talkMacros.js'; // AUDIT 64 F29: MacroHelper.ExpandMacros' walk, one home
 import { getMacroValue } from './quest/questMacros.js'; // AUDIT 64 F29: MacroHelper.GetValue's ladder
 import { setSeed, rand } from '../formats/dfRandom.js'; // AUDIT 64 F29: DFRandom.Seed / rand() the four name macros ride
-import { GENDERS, getNameBank, fullName } from '../characters/nameHelper.js';
-import { localizedTable } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
+import { GENDERS } from '../characters/nameHelper.js';
+import { raceFullName } from '../characters/personNames.js';
+import { localizedTable, t } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 
 /** ItemGroups (ItemEnums.cs:27-59) - the numbers a BIOG line carries. */
 export const ITEM_GROUP_BY_ID = Object.freeze({
@@ -291,6 +292,14 @@ const HOME_PROVINCE = localizedTable({
   Redguard: ['hammerfell', 'Hammerfell'],
   WoodElf: ['valenwood', 'Valenwood'],
 });
+/** The homes of the races Daggerfall lacks, in the game's own words. */
+const OWN_HOME_PROVINCE = Object.freeze({ Orc: () => t('race.orc.home', 'Orsinium') });
+/**
+ * A race's home province as the backstory names it (%hpn), in the player's language, or null.
+ * @param {string} raceKey @returns {string | null}
+ */
+export const homeProvinceName = (raceKey) =>
+  HOME_PROVINCE[raceKey] ?? OWN_HOME_PROVINCE[/** @type {keyof typeof OWN_HOME_PROVINCE} */ (raceKey)]?.() ?? null;
 const GEOGRAPHICAL_FEATURE = localizedTable({
   // GeographicalFeature (:117-141)
   Argonian: ['swamps', 'swamps'],
@@ -301,20 +310,20 @@ const GEOGRAPHICAL_FEATURE = localizedTable({
   Nord: ['mountains', 'mountains'],
   Redguard: ['desertLand', 'desertland'],
   WoodElf: ['forests', 'forests'],
+  Orc: ['mountains', 'mountains'],
 });
 /** ImperialName (:618-624) - the literal table, NOT SaveVars'
  *  emperorSonNames, despite %imp reading those elsewhere. */
 const IMPERIAL_NAMES = Object.freeze(['Pelagius', 'Cephorus', 'Uriel', 'Cassynder', 'Voragiel', 'Trabbatus']);
 
 export function biogMacroSource(raceKey, seed) {
-  const bank = () => getNameBank(raceKey); // MacroHelper.GetNameBank (:344-366)
   return {
-    homeProvinceName: () => HOME_PROVINCE[raceKey] ?? null,
+    homeProvinceName: () => homeProvinceName(raceKey),
     geographicalFeature: () => GEOGRAPHICAL_FEATURE[raceKey] ?? null,
     // Name %bn (:143-148)
     name() {
       setSeed(seed);
-      return fullName(bank(), GENDERS.Male);
+      return raceFullName(raceKey, GENDERS.Male);
     },
     // ImperialName %imp (:618-624)
     imperialName() {
@@ -324,11 +333,11 @@ export function biogMacroSource(raceKey, seed) {
     // FemaleName %fn (:626-632) / MaleName %mn (:633-638)
     femaleName() {
       setSeed(seed + 123);
-      return fullName(bank(), GENDERS.Female);
+      return raceFullName(raceKey, GENDERS.Female);
     },
     maleName() {
       setSeed(seed + 9543);
-      return fullName(bank(), GENDERS.Male);
+      return raceFullName(raceKey, GENDERS.Male);
     },
   };
 }

@@ -794,12 +794,12 @@
   {
     "name": "L5-locale-ru-rule-arms",
     "file": "locales/ru/Port_Strings.csv",
-    "old": "{full, select, yes {. Ваши",
-    "new": "{full, select, no {. Ваши",
+    "old": "few { Вы специализируетесь на ремёслах {crafts}.}",
+    "new": "few {}",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
-    "why": "Russian's rule says the before-the-choice arm at two past, and names the crafts at one"
+    "why": "Russian's rule names the crafts specialized in when there are two"
   },
   {
     "name": "CRAFT-LIMIT-SAID-law-unplaced-free",

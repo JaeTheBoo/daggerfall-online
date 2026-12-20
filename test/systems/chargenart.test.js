@@ -3,7 +3,7 @@
 import '../modsOff.js';   // MO1: this suite pins Daggerfall Unity's own numbers - the game without its mods
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RECTS, raceAtPickerPoint, chargenHit, ALT_SHADOW_1, SELECTED_TEXT, INPUT_TEXT } from '../../src/ui/chargenArt.js';
+import { RECTS, PICK_PANEL, raceAtListPoint, chargenHit, ALT_SHADOW_1, SELECTED_TEXT, INPUT_TEXT } from '../../src/ui/chargenArt.js';
 import { SKILL_NAMES, SKILL_KEYS, SKILLS } from '../../src/systems/skills.js';
 import { ChargenFlow } from '../../src/ui/chargen.js';
 import { damageModifier, maxEncumbrance, magicResist, toHitModifier, hitPointsModifier, healingRateModifier, spellPointsFor } from '../../src/combat/formulas.js';
@@ -41,23 +41,19 @@ test('U10: the window colours are DaggerfallUI\'s, not invented', () => {
   assert.deepEqual(INPUT_TEXT, [227 / 255, 223 / 255, 0, 1]);
 });
 
-test('U10: the province picker reads TAMRIEL2 index -> race id', () => {
-  // CreateCharRaceSelect.cs:93-102 - offset = y*width + x into the
-  // RAW indexed bitmap, and the index IS the race id because
-  // RaceTemplate.GetRaceDictionary keys on ID (RaceTemplate.cs:76-101).
-  const bmp = { width: 4, height: 3, data: Uint8Array.from([
-    0, 1, 2, 3,
-    4, 5, 6, 7,
-    8, 0, 0, 0,
-  ]) };
-  assert.equal(raceAtPickerPoint(bmp, 1, 0).key, 'Breton');     // id 1
-  assert.equal(raceAtPickerPoint(bmp, 3, 0).key, 'Nord');       // id 3
-  assert.equal(raceAtPickerPoint(bmp, 2, 1).key, 'WoodElf');    // id 6
-  assert.equal(raceAtPickerPoint(bmp, 0, 2).key, 'Argonian');   // id 8
-  assert.equal(raceAtPickerPoint(bmp, 0, 0), null, 'index 0 is not a province');
-  assert.equal(raceAtPickerPoint(bmp, 4, 0), null, 'past the row wraps in a flat buffer - must be rejected');
-  assert.equal(raceAtPickerPoint(bmp, 0, 9), null, 'past the last row');
-  assert.equal(raceAtPickerPoint(null, 1, 0), null);
+test('the race list answers the race on the row under the point', () => {
+  const rowHeight = 8;
+  const listLeft = PICK_PANEL[0] + RECTS.pickList[0];
+  const listTop = PICK_PANEL[1] + RECTS.pickList[1];
+  const rowMiddle = (row) => listTop + row * rowHeight + rowHeight / 2;
+  assert.equal(raceAtListPoint(listLeft + 4, rowMiddle(0), rowHeight).key, 'Breton');
+  assert.equal(raceAtListPoint(listLeft + 4, rowMiddle(7), rowHeight).key, 'Argonian');
+  assert.equal(raceAtListPoint(listLeft + 4, rowMiddle(8), rowHeight).key, 'Orc', 'the ninth row is the Orc');
+  assert.equal(raceAtListPoint(listLeft - 1, rowMiddle(0), rowHeight), null, 'left of the list');
+  assert.equal(raceAtListPoint(listLeft + 4, listTop - 1, rowHeight), null, 'above the list');
+  const listBottom = listTop + RECTS.pickList[3];
+  assert.equal(raceAtListPoint(listLeft + 4, listBottom - 1, rowHeight).key, 'Orc', 'nine rows of 8 fill the list');
+  assert.equal(raceAtListPoint(listLeft + 4, listBottom, rowHeight), null, 'below the list');
 });
 
 test('U10: GetSkillName\'s display strings, not the enum keys', () => {

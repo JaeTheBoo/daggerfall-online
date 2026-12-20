@@ -18,6 +18,7 @@ models for them, and the cosmetic systems worn on a body. Combat itself is in `0
 - `Werewolf-Body.md` - Bloodmoon's werewolf and the Shadow Fang skin
 - `Head-Portraits.md` - faces drawn as the Morrowind head
 - `Own-Heads.md` - the port's own Breton heads, for players
+- `Orc-Race.md` - the Orc, a ninth playable race: its art built at load, its four gifts
 - `Steel-Plate.md` - the port's own armour: steel plate, ebony plate, brigandine
 - `Cloak.md` - the port's own cloak, its fits, and the cape switch
 - `Townsfolk-Outfits.md` - each walker sprite's own outfit

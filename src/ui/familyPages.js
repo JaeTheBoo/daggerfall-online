@@ -169,7 +169,7 @@ export function ensureFamilyStyle(doc = typeof document === 'undefined' ? null :
 
 // ---- the words (pure) -------------------------------------------------------------------------------------------
 
-const RACE_WORDS = Object.freeze({ Breton: 'Breton', Redguard: 'Redguard', Nord: 'Nord', DarkElf: 'Dark Elf', HighElf: 'High Elf', WoodElf: 'Wood Elf', Khajiit: 'Khajiit', Argonian: 'Argonian' });
+const RACE_WORDS = Object.freeze({ Breton: 'Breton', Redguard: 'Redguard', Nord: 'Nord', DarkElf: 'Dark Elf', HighElf: 'High Elf', WoodElf: 'Wood Elf', Khajiit: 'Khajiit', Argonian: 'Argonian', Orc: 'Orc' });
 export const raceWord = (race) => RACE_WORDS[race] ?? String(race ?? '');
 export const modelWord = (m) => (m === MODELS.bloodline ? 'Bloodline' : 'Enduring');
 /** LEGACY-NAME: a house's title - "The House of Hlaalu", a seat's house "The House of Sentinel" (never "of of"), and

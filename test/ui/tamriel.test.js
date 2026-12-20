@@ -29,7 +29,6 @@ import {
 } from '../../src/ui/tamrielInk.js';
 import { rasterizeTamriel, composeBay, PROVINCE_NONE, SHORE_BYTE, SNOW_BYTE } from '../../src/world/tamriel/tamrielRaster.js';
 import { clampView, scaleMinOf, CONTINENT_BAND, BAND_MARKS, CARET_STEP, buildInkModel, paintInkStatic, PEN, penOf, spacedName } from '../../src/ui/ink/inkMap.js';
-import { PROVINCE_NAMES, INERT_REGION } from '../../src/ui/provinceMap.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 import { MAP_WIDTH, MAP_HEIGHT } from '../../src/formats/woodsFile.js';
 import { PIXEL_UNITS } from '../../src/net/wire.js';
@@ -94,8 +93,10 @@ test('TAMRIEL1 frame: the Bay stands whole inside the frame by ONE offset, and e
 test('TAMRIEL1 geography: nine provinces, Daggerfall\'s own names (SUMURSET, the Imperial Province), each ring closed over named vertices that exist', () => {
   assert.equal(PROVINCES.length, 9);
   const names = new Set(PROVINCES.map((p) => p.name));
-  for (const n of Object.values(PROVINCE_NAMES)) assert.ok(names.has(n), `the picker's province ${n} is on the continent`);
-  assert.equal(provinceByKey('Imperial').name, INERT_REGION.name, 'the ninth region is the picker\'s own inert one');
+  for (const n of ['High Rock', 'Hammerfell', 'Skyrim', 'Morrowind', 'Sumurset Isle', 'Valenwood', 'Elsweyr', 'Black Marsh']) {
+    assert.ok(names.has(n), `the province ${n} is on the continent`);
+  }
+  assert.equal(provinceByKey('Imperial').name, 'Imperial Province', 'the ninth region is the Imperial Province');
   assert.equal(provinceByKey('Imperial').race, null);
   for (const p of PROVINCES) {
     assert.ok(p.rings.length >= 1);

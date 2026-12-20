@@ -292,14 +292,26 @@ export function proficiencyModifiers(attacker, weapon) {
   return mods;
 }
 
+/** The weapon skills Orc Might strengthens, and the level share it adds: the Redguard's bonus on the two kinds Orcs are
+ *  famed for, so an Orc gains less than a Redguard with any other weapon. */
+const ORC_MIGHT_SKILLS = Object.freeze([SKILLS.Axe, SKILLS.BluntWeapon]);
+const ORC_MIGHT_LEVEL_DIVISOR = 3;
+
+/**
+ * DFU's racial bonus with the Orc's arm last: an Orc's axe or blunt weapon gains a third of its level to hit and to damage.
+ * @param {{ raceId?: number, level: number }} attacker @param {{ templateIndex: number } | null} weapon
+ * @returns {{ damageMod: number, toHitMod: number }}
+ */
 export function racialModifiers(attacker, weapon) {
   const mods = { damageMod: 0, toHitMod: 0 };
   if (!weapon) return mods;
   const set = (n) => { mods.damageMod = n; mods.toHitMod = n; };
+  const weaponSkill = weaponSkillUsed(weapon.templateIndex);
   if (attacker.raceId === RACES.DarkElf) set(Math.trunc(attacker.level / 4));
-  else if (weaponSkillUsed(weapon.templateIndex) === SKILLS.Archery) {
+  else if (weaponSkill === SKILLS.Archery) {
     if (attacker.raceId === RACES.WoodElf) set(Math.trunc(attacker.level / 3));
   } else if (attacker.raceId === RACES.Redguard) set(Math.trunc(attacker.level / 3));
+  else if (attacker.raceId === RACES.Orc && ORC_MIGHT_SKILLS.includes(weaponSkill)) set(Math.trunc(attacker.level / ORC_MIGHT_LEVEL_DIVISOR));
   return mods;
 }
 

@@ -54,6 +54,7 @@ import {
   REALM_BIRTH_LEVEL,
   REALM_BIRTH_WEALTH_MAX,
 } from '../../src/net/realm/realmGoldLaw.js';
+import { raceByKey } from '../../src/systems/races.js';
 import { birthMakeupRefusal, birthSkillsRefusal } from '../../src/net/realm/birthMakeup.js'; // a newborn's makeup is creation's, before the server keeps it
 import { birthClassRefusal } from '../../src/net/realm/birthClass.js'; // and so are its class, stats and maximum health
 import { birthBookRefusal } from '../../src/net/realm/birthBook.js'; // and its spellbook, the one creation hands its class
@@ -711,6 +712,16 @@ export function firstSaveRefusal(text, row, { customsOpen = false, heir = null }
   return cardWorthOf(save) <= customsCardAllowance(level) ? null : { error: 'customs-cards' };
 }
 
+/**
+ * The race a first save brings, kept on the row: a race never changes after creation, and the anvil reads it there
+ * (professions.js crafterRace). A key the race table lacks is kept as none.
+ * @param {any} db @param {string} id @param {string} playerId @param {any} save
+ */
+export function birthRaceStep(db, id, playerId, save) {
+  const race = raceByKey(save?.race)?.key ?? null;
+  return db.prepare('UPDATE realm_characters SET race = ? WHERE id = ? AND player = ?').bind(race, id, playerId);
+}
+
 /** The judge's columns on a character's row, as verdict.js reads them: the verdict's own (migrations 0096, 0120 and
  *  0178) and the charges a late grant pays back (0215). */
 export const JUDGE_COLUMNS =
@@ -1044,6 +1055,8 @@ export async function planCheckpoint(
         .prepare('INSERT INTO claim_flags (player, char_id, seq, at, detail) VALUES (?, ?, ?, ?, ?)')
         .bind(playerId, id, at.seq, nowS, JSON.stringify(flags)),
     );
+  // last, so the answers settleCheckpoint reads by position stand where they were
+  if (at.seq === 1) steps.push(birthRaceStep(db, id, playerId, save));
   return { steps, key, row, v, at };
 }
 

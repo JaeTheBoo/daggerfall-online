@@ -329,6 +329,17 @@ export function pcaaoRacialModifiers(attacker, weapon, player) {
           mods.toHitMod = int(S('strength') / 25) + int(S('agility') / 33) + int(S('luck') / 33);
         }
         break;
+      case RACES.Orc:
+        // Orcs swing on strength and endurance, never on agility: the Nord's axe and blunt rows with Endurance in
+        // Agility's place.
+        if (ws === SKILLS.Axe) {
+          mods.damageMod = int(S('strength') / 16) + int(S('endurance') / 33);
+          mods.toHitMod = int(S('strength') / 33) + int(S('endurance') / 33) + int(S('luck') / 33);
+        } else if (ws === SKILLS.BluntWeapon) {
+          mods.damageMod = int(S('strength') / 25) + int(S('endurance') / 25);
+          mods.toHitMod = int(S('strength') / 25) + int(S('endurance') / 33) + int(S('luck') / 33);
+        }
+        break;
       case RACES.Redguard:
         if (ws === SKILLS.LongBlade) {
           mods.damageMod = int(S('agility') / 33) + int(S('strength') / 50);

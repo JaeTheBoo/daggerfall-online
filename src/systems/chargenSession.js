@@ -655,43 +655,22 @@ function enhancedChargenOverlay(flow, { onDone, onCancel, hudScale = 2 } = {}) {
   };
 }
 
-/** The art the DOM view needs and the GL path never did: both map
- *  files with a palette, the ten head records as canvases, and
- *  TEXT.RSC for the five injectable text sources. Every one is
- *  optional - the wizard runs without any of them and says what it
- *  lost. */
+/** The art the DOM view needs and the GL path never did: the ten
+ *  head records as canvases, and TEXT.RSC for the five injectable
+ *  text sources. Both are optional - the wizard runs without either
+ *  and says what it lost. */
 async function chargenViewDeps() {
-  const out = { picker: null, picture: null, palette: null, loadFaces: null, textRsc: null };
-  const [{ ImgFile }, { DFPalette }, { TextRsc }, { loadFaceCanvases }] =
-    await Promise.all([
-      import('../formats/imgFile.js'), import('../formats/dfPalette.js'),
-      import('../formats/textRsc.js'), import('../ui/facePortrait.js'),
-    ]);
+  const out = { loadFaces: null, textRsc: null };
+  const [{ TextRsc }, { loadFaceCanvases }] = await Promise.all([import('../formats/textRsc.js'), import('../ui/facePortrait.js')]);
   const { getBytes } = await import('../scenes/dataSource.js');
-  const img = async (name) => {
-    const f = new ImgFile();
-    f.load(await getBytes(name), name, new DFPalette());
-    return f.getDFBitmap(0, 0);
-  };
   try { out.textRsc = new TextRsc().load(await getBytes('TEXT.RSC')); }
   catch (e) { console.warn('[chargen] TEXT.RSC unavailable; descriptions stay empty', e); }
-  try {
-    const pal = new DFPalette();
-    pal.load(await getBytes('ART_PAL.COL'), 'ART_PAL.COL');
-    const rgb = (i) => { const c = pal.get(i); return [c.r, c.g, c.b]; };
-    out.palette = rgb;
-    out.picker = await img('TAMRIEL2.IMG');
-    try { out.picture = await img('TMAP00I0.IMG'); }
-    catch (e) { console.warn('[chargen] TMAP00I0 unavailable; the Imperial Province is absent', e); }
-    // TILE1: ONE HOME. This was the only place that knew which CIF a
-    // race's heads live in, which palette reads it and which record is
-    // which - and the save tiles are the second caller, so it moved to
-    // `ui/facePortrait.js` rather than being copied. Two copies of that
-    // drift the day one of them learns about a mod's replacement art.
-    out.loadFaces = (raceKey, gender) => loadFaceCanvases(raceKey, gender, { scale: 2 });
-  } catch (e) {
-    console.warn('[chargen] the map art is unavailable; the homelands fall to a list', e);
-  }
+  // TILE1: ONE HOME. This was the only place that knew which CIF a
+  // race's heads live in, which palette reads it and which record is
+  // which - and the save tiles are the second caller, so it moved to
+  // `ui/facePortrait.js` rather than being copied. Two copies of that
+  // drift the day one of them learns about a mod's replacement art.
+  out.loadFaces = (raceKey, gender) => loadFaceCanvases(raceKey, gender, { scale: 2 });
   return out;
 }
 

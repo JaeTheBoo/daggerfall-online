@@ -1398,6 +1398,18 @@ export const QUALITY_ROWS = Object.freeze([
   Object.freeze({ upTo: 44, odds: Object.freeze([0, 20, 50, 28, 2]) }),
   Object.freeze({ upTo: Infinity, odds: Object.freeze([0, 0, 40, 52, 8]) }),
 ]);
+/** The margin an Orc adds at the anvil: Orcs are Tamriel's prized armorers, so their smithing reaches a better row sooner. */
+export const ORC_SMITH_MARGIN = 5;
+/**
+ * The margin a craft's quality rolls on: the crafter's rank over the recipe's, and the Orc's own at the anvil.
+ * @param {{ rank: number, profession: string }} recipe @param {number} rank the crafter's rank in the recipe's track
+ * @param {string | null | undefined} raceKey the crafter's race (races.js key)
+ * @returns {number}
+ */
+export function qualityMargin(recipe, rank, raceKey) {
+  const orcSmith = raceKey === 'Orc' && recipe.profession === 'smithing';
+  return rank - recipe.rank + (orcSmith ? ORC_SMITH_MARGIN : 0);
+}
 /** Masterwright's points of Masterwork (3.3), taken off the row's lowest quality. */
 export const MASTERWRIGHT_POINTS = 5;
 /** The odds a margin rolls on, Masterwright's points laid in. */

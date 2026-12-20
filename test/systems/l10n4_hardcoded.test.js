@@ -676,7 +676,7 @@ const HARDCODED = {
   'src/ui/enhanced/enhancedAccount.js': 7,   // PROFILE-SLOTS: -2, the wardrobe's rows moved to ui/characterSlots.js, its class lists built from parts
   'src/ui/enhanced/enhancedBook.js': 1,
   'src/ui/enhanced/enhancedCharSheet.js': 1,
-  'src/ui/enhanced/enhancedChargen.js': 108,
+  'src/ui/enhanced/enhancedChargen.js': 104,
   'src/ui/enhanced/enhancedChronicle.js': 31,   // QUEST-AUDIT III SHELF-WORDS: -2, "Time remains" through t(); STOREFRONT: 2 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/enhanced/enhancedChunk.js': 2,
   'src/ui/enhanced/enhancedControls.js': 20,
@@ -770,7 +770,6 @@ const HARDCODED = {
   'src/ui/profileBadge.js': 4,
   'src/ui/profileIcons.js': 4,   // WITCH1: the four profile icons' names (ICON_TEXT) - the badge's words, as playerBadge.js's titles and auras
   'src/ui/profileWindow.js': 14,
-  'src/ui/provinceMap.js': 5,
   'src/ui/quest/questHerald.js': 6,
   'src/ui/quest/questJournal.js': 2,
   'src/ui/quest/questLens.js': 6,

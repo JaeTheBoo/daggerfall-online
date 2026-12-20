@@ -8,8 +8,8 @@ import { BAY_W, BAY_H, PICTURE_W, PICTURE_H, bayToPicture, pictureToBay, inBay, 
 import { fineLandLaw } from './fineLandLaw.js';
 
 /** The picker's palette index is the race id (CreateCharRaceSelect.cs:30-31,64; systems/races.js RACE_TEMPLATES) and
- *  the race names the province; 9 is the Imperial Province, the picker's inert ninth (ui/provinceMap.js
- *  INERT_REGION), which the trace finds as the inland remainder. */
+ *  the race names the province; 9 is the Imperial Province, the picker's inert ninth, which the trace finds as the
+ *  inland remainder. */
 export const PROVINCE_OF_ID = Object.freeze({
   1: 'HighRock', 2: 'Hammerfell', 3: 'Skyrim', 4: 'Morrowind', 5: 'Sumurset', 6: 'Valenwood', 7: 'Elsweyr', 8: 'BlackMarsh', 9: 'Imperial',
 });
