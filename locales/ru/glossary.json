@@ -470,5 +470,7 @@
  "NPCs (Replacements tab)": "Люди",
  "Skin card (the profile card where the body look is chosen)": "карточка облика",
  "Layered Gearing (mod name, kept as is)": "Layered Gearing",
- "imprint (one use of a Legendary's power)": "отпечаток"
+ "imprint (one use of a Legendary's power)": "отпечаток",
+ "specialise in a craft (lets it pass rank 50, at most two crafts; not a specialisation perk)": "специализироваться на ремесле",
+ "Profession Scroll": "Свиток профессии"
 }

@@ -3819,9 +3819,9 @@
   "tr": "77a9143cc8f2",
   "by": "claude-in-session"
  },
- "account.refusal.profScrollRank": {
-  "en": "fcac8d3b9530",
-  "tr": "061a3aee85f8",
+ "account.refusal.profScrollPlace": {
+  "en": "81e2863fb18f",
+  "tr": "a3cf4af56b35",
   "by": "claude-in-session"
  },
  "account.refusal.profScrollUsed": {
@@ -3857,6 +3857,16 @@
  "account.refusal.profSpecTaken": {
   "en": "666606a3e036",
   "tr": "9db20dec54a7",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profSpecialize": {
+  "en": "3cb2911dd17a",
+  "tr": "ff14e4a759e2",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profSpecializeFull": {
+  "en": "2ee8771e3dbc",
+  "tr": "0197835571df",
   "by": "claude-in-session"
  },
  "account.refusal.profTemper": {
@@ -34779,6 +34789,11 @@
   "tr": "c8119db3a329",
   "by": "claude-in-session"
  },
+ "prof.craft.xpChoose": {
+  "en": "5285f4f18ef5",
+  "tr": "b9337bf7af74",
+  "by": "claude-in-session"
+ },
  "prof.craft.xpFirst": {
   "en": "9b6c09f2e4d2",
   "tr": "b6233a10f249",
@@ -34789,9 +34804,9 @@
   "tr": "f5a50a73bdaf",
   "by": "claude-in-session"
  },
- "prof.craft.xpLimit": {
-  "en": "2bc6e9cc22a3",
-  "tr": "c9ab92a5fd44",
+ "prof.craft.xpPlaces": {
+  "en": "e08fba301245",
+  "tr": "ae3d8f8ea76c",
   "by": "claude-in-session"
  },
  "prof.craft.xpTop": {
@@ -35579,6 +35594,11 @@
   "tr": "95734e94e9ec",
   "by": "claude-in-session"
  },
+ "prof.page.craft.xpChoose": {
+  "en": "a5c23c4078bf",
+  "tr": "fcd3d9bc2665",
+  "by": "claude-in-session"
+ },
  "prof.page.craft.xpFirst": {
   "en": "d3e4f24000f6",
   "tr": "71a322116c5a",
@@ -35589,11 +35609,6 @@
   "tr": "bf7ab2e7c45d",
   "by": "claude-in-session"
  },
- "prof.page.craft.xpLimit": {
-  "en": "e7f736d90d49",
-  "tr": "09b9632dc2cd",
-  "by": "claude-in-session"
- },
  "prof.page.craft.xpMade": {
   "en": "b000f7c7febb",
   "tr": "e2f1646fd400",
@@ -35602,6 +35617,11 @@
  "prof.page.craft.xpOwed": {
   "en": "cef656674692",
   "tr": "87ac9f141392",
+  "by": "claude-in-session"
+ },
+ "prof.page.craft.xpPlaces": {
+  "en": "77909b08abe3",
+  "tr": "48e660e7f5ce",
   "by": "claude-in-session"
  },
  "prof.page.craft.xpTop": {
@@ -36214,14 +36234,14 @@
   "tr": "2de49b1c6837",
   "by": "claude-in-session"
  },
- "prof.page.limit": {
-  "en": "b9efd5663578",
-  "tr": "69c4d1e47bf0",
+ "prof.page.limit.places": {
+  "en": "9b5f88b12bdf",
+  "tr": "9f33c4e37354",
   "by": "claude-in-session"
  },
- "prof.page.limit.rule": {
-  "en": "1bb9025d0d8f",
-  "tr": "76267a38db57",
+ "prof.page.limit.specialize": {
+  "en": "79ce961cef46",
+  "tr": "dea30c01b98a",
   "by": "claude-in-session"
  },
  "prof.page.loom": {
@@ -37114,6 +37134,11 @@
   "tr": "68e1984a6285",
   "by": "claude-in-session"
  },
+ "prof.page.xpChoose": {
+  "en": "30fd5540697e",
+  "tr": "5a3b7de0c715",
+  "by": "claude-in-session"
+ },
  "prof.page.xpHeld": {
   "en": "97f273d26381",
   "tr": "47b729c3ec54",
@@ -37262,6 +37287,26 @@
  "prof.reticle.useKey": {
   "en": "d576872c213b",
   "tr": "ed2d57ee1945",
+  "by": "claude-in-session"
+ },
+ "prof.specialize.armed": {
+  "en": "08d9596e7126",
+  "tr": "8b33d9663f9e",
+  "by": "claude-in-session"
+ },
+ "prof.specialize.asking": {
+  "en": "b49adaa4f228",
+  "tr": "ddb9786a3fa1",
+  "by": "claude-in-session"
+ },
+ "prof.specialize.note": {
+  "en": "74df9c6f9e3f",
+  "tr": "2669dec64c9c",
+  "by": "claude-in-session"
+ },
+ "prof.specialize.press": {
+  "en": "cc7d0bd67196",
+  "tr": "fbad4aa1dbcf",
   "by": "claude-in-session"
  },
  "prof.work.aGuild": {
@@ -42919,11 +42964,6 @@
   "tr": "f8bfa572df5d",
   "by": "claude-in-session"
  },
- "scrolls.press.note": {
-  "en": "f511a7c6c3fc",
-  "tr": "c04e54cc7b73",
-  "by": "claude-in-session"
- },
  "scrolls.press.read": {
   "en": "07c4dc11ec00",
   "tr": "41de6e7cdf90",
@@ -42932,6 +42972,11 @@
  "scrolls.press.reading": {
   "en": "5a080c063eea",
   "tr": "de49f2002105",
+  "by": "claude-in-session"
+ },
+ "scrolls.press.undo": {
+  "en": "ad7dd0ab4eb2",
+  "tr": "ab5658078abf",
   "by": "claude-in-session"
  },
  "scrolls.read.back": {

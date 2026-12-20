@@ -11,9 +11,8 @@ Marks, the server's own currency (shown to the player as silver). Offline play h
 Expert 75, Master 100). Seven material tiers open at ranks 0, 10, 25, 40, 55, 70 and 90. A harvest gives 15 XP a tier,
 half again for a clean act, a quarter for a node more than two tiers below the rank's top. Most crafts give 20 XP a tier
 on the same quarter rule; the first make of each pattern at each tier pays the track's own first-make share
-(`FIRST_MAKE_SHARE`). A character may take at most two crafts above Journeyman. A Profession Scroll takes one back to
-rank 50 (`Respec-Scrolls.md`). There is no daily cap on gathering;
-each node is worked once a character a UTC day.
+(`FIRST_MAKE_SHARE`). A craft stops at rank 50 until its player specializes in it, two crafts at most (below). There
+is no daily cap on gathering; each node is worked once a character a UTC day.
 
 **Disciplines.** The five crafts hold eight disciplines: Smithing (smithing, jewelcrafting), Building (carpentry,
 masonry), Outfitting, Provisioning (alchemy, cooking) and Enchanting. A recipe raises its craft's track.
@@ -22,6 +21,15 @@ masonry), Outfitting, Provisioning (alchemy, cooking) and Enchanting. A recipe r
 A new choice is free and immediate for a day after it is made; after that a change costs 1,000 Marks, takes effect at
 once and locks the track's next paid change for seven days. Two choices (Couturier, Saddler) are shown but not yet
 choosable.
+
+**Specializing past rank 50.** A craft stops one XP short of rank 51 until its player specializes in it. A craft holds
+one of two places past rank 50 when its player specialized in it (`prof_places`) or it stands past rank 50. At rank
+50, while a place is free, the Professions page shows a **Specialize** press that asks twice
+(`src/ui/professions/craftSpecializePress.js`). The service writes the place and counts the places taken in one
+statement (`server-account/src/craftSpecialize.js`, `POST /v1/prof/specialize`). Every act's credit reads the same rule
+in its own batch (`craftCapSql`, `professionLaw.js` `craftXpCap`). A craft also stops at rank 50 while two other crafts
+stand past it. A Profession Scroll gives a place up (`Respec-Scrolls.md`). The choice at rank 50 is apart from this,
+and gathering tracks are never held.
 
 **Nodes.** Which nodes stand on a map pixel today is a hash of the pixel and the UTC day, so every client sees the same
 herb patches, veins, boulders, trees, fishing schools and bodies, unless a character's home rolled them (below). The
@@ -231,6 +239,8 @@ shows in its profession's count over its pixel, and Fishing's schools show only 
   account a day (`DEEP_UNCONFIRMED_PER_DAY`) and Hunting's rare hides (`HIGH_HIDES_PER_DAY`).
 - **A perk is tried before it is kept** (the owner): the day's free trial and the seven-day lock (`RESPEC`,
   `SPEC_TRIAL_S`).
+- **Two crafts past rank 50, each one chosen** (the owner): a craft passes rank 50 only once its player specializes in
+  it, and two crafts at most (`CRAFTS_ABOVE_JOURNEYMAN`).
 - **Resource highlights are the player's choice** (the owner): Glint, Outline or Both (`src/systems/features.js`
   `resource-highlights`).
 - The switch is `PROFESSIONS_OPEN` in `server-account/wrangler.toml` (`off`, `dev`, `on`); it is `on`.
@@ -276,6 +286,9 @@ This is a departure.
 - `src/net/regionalVersions.js`, `src/net/regionalBook.js`, `server-account/src/gatherTables.js` - the regional tables'
   versions: when each is in force, the page's copy, the service's store
 - `server-account/src/professions.js`, `server-account/src/market.js`, `server-account/src/marks.js` - the service
+- `server-account/src/craftSpecialize.js`, `src/ui/professions/craftSpecializePress.js` - specializing in a craft
+- `test/net/fb1018f_craftlimit.test.js`, `test/server/prof_specialize_service.test.js`,
+  `test/ui/professions/craftspecializepress.test.js` - the limit's law and words, the service, the press
 - `src/net/stationLaw.js`, `server/src/stationActs.js`, `server-account/src/stationVouchers.js`,
   `src/scenes/stationFeeHost.js` - a station's fee, its voucher and its refund
 - `server-account/src/madeWords.js`, `src/net/realm/madeGrant.js`, `server/src/homeMade.js`,

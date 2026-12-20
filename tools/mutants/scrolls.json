@@ -133,8 +133,8 @@
   {
     "name": "SCROLLS-the-reset-not-made",
     "file": "server-account/src/profScroll.js",
-    "old": "`UPDATE prof_tracks SET xp = ?4, spec100 = NULL,",
-    "new": "`UPDATE prof_tracks SET xp = xp + 0 * ?4, spec100 = NULL,",
+    "old": "SET xp = CASE WHEN xp >= ?8 THEN ?4 ELSE xp END,",
+    "new": "SET xp = CASE WHEN xp >= ?8 THEN xp + 0 * ?4 ELSE xp END,",
     "tests": [
       "test/server/prof_scroll_service.test.js"
     ],
@@ -143,8 +143,8 @@
   {
     "name": "SCROLLS-the-rank-100-choice-kept",
     "file": "server-account/src/profScroll.js",
-    "old": "SET xp = ?4, spec100 = NULL, spec100_at = NULL,",
-    "new": "SET xp = ?4, spec100 = spec100, spec100_at = NULL,",
+    "old": "ELSE xp END, spec100 = NULL, spec100_at = NULL,",
+    "new": "ELSE xp END, spec100 = spec100, spec100_at = NULL,",
     "tests": [
       "test/server/prof_scroll_service.test.js"
     ],
@@ -163,17 +163,17 @@
   {
     "name": "SCROLLS-the-rank-unchecked",
     "file": "server-account/src/profScroll.js",
-    "old": "    if (Number(track?.xp ?? 0) < pastJourneyman) return refuse('prof-scroll-rank');\n",
+    "old": "    if (!holdsCraftPlace(rankOfXp(Number(track?.xp ?? 0)), placed)) return refuse('prof-scroll-rank');\n",
     "new": "",
     "tests": [
       "test/server/prof_scroll_service.test.js"
     ],
-    "note": "A craft at 50 or below is refused with the signed refusal."
+    "note": "A craft at 50 not specialized in, or below, is refused with the signed refusal."
   },
   {
     "name": "SCROLLS-a-gathering-track-read",
     "file": "server-account/src/profScroll.js",
-    "old": "    if (!isCraft(profession)) return refuse('prof-scroll-craft');",
+    "old": "    if (!isCraftTrack(profession)) return refuse('prof-scroll-craft');",
     "new": "    if (false) return refuse('prof-scroll-craft');",
     "tests": [
       "test/server/prof_scroll_service.test.js"
@@ -183,8 +183,8 @@
   {
     "name": "SCROLLS-the-reset-unguarded",
     "file": "server-account/src/profScroll.js",
-    "old": "WHERE player = ?1 AND char_id = ?2 AND profession = ?3 AND xp >= ?8`,",
-    "new": "WHERE player = ?1 AND char_id = ?2 AND profession = ?3 AND ?8 > 0`,",
+    "old": "WHERE player = ?1 AND char_id = ?2 AND profession = ?3 AND (xp >= ?8\n",
+    "new": "WHERE player = ?1 AND char_id = ?2 AND profession = ?3 AND (?8 > 0\n",
     "tests": [
       "test/server/prof_scroll_service.test.js"
     ],
@@ -384,12 +384,12 @@
   {
     "name": "SCROLLS-a-press-on-a-craft-at-50",
     "file": "src/ui/professions/profScrollPress.js",
-    "old": "held > 0 && track.rank > JOURNEYMAN_RANK",
+    "old": "held > 0 && holdsCraftPlace(track.rank, track.pastJourneyman === true)",
     "new": "held > 0",
     "tests": [
       "test/systems/scrolls/scrollread.test.js"
     ],
-    "note": "A craft at 50 shows no press."
+    "note": "A craft at 50 not specialized in shows no press."
   },
   {
     "name": "MASTERY-the-scroll-kept",
@@ -579,13 +579,43 @@
     "note": "The read waits until every point is chosen."
   },
   {
-    "name": "MASTERY-a-plus-past-the-floor",
+    "name": "MASTERY-a-minus-past-the-floor",
     "file": "src/ui/scrolls/masteryScrollPanel.js",
-    "old": "  plus.disabled = reading || given[index] >= pointsAbove(entity.stats, plan.floors, index) || givenTotal() >= plan.pool;",
-    "new": "  plus.disabled = reading || givenTotal() >= plan.pool;",
+    "old": "  lower.disabled = reading || given[index] >= pointsAbove(entity.stats, plan.floors, index) || givenTotal() >= plan.pool;",
+    "new": "  lower.disabled = reading || givenTotal() >= plan.pool;",
     "tests": [
       "test/ui/masteryscrollpanel.test.js"
     ],
-    "note": "A plus stops at the attribute's floor."
+    "note": "A minus stops at the attribute's floor."
+  },
+  {
+    "name": "SCROLLS-the-place-kept",
+    "file": "server-account/src/profScroll.js",
+    "old": "        db.prepare('DELETE FROM prof_places WHERE player = ?1 AND char_id = ?2 AND profession = ?3').bind(player.id, character, profession),\n",
+    "new": "",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "A read gives up the craft's place."
+  },
+  {
+    "name": "SCROLLS-the-place-read-before-the-batch",
+    "file": "server-account/src/profScroll.js",
+    "old": "\n              OR EXISTS (SELECT 1 FROM prof_places q WHERE q.player = ?1 AND q.char_id = ?2 AND q.profession = ?3))`,",
+    "new": "\n              OR 1)`,",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "A place given up meanwhile is not given up twice."
+  },
+  {
+    "name": "SCROLLS-a-press-on-a-place-unread",
+    "file": "src/ui/professions/profScrollPress.js",
+    "old": "holdsCraftPlace(track.rank, track.pastJourneyman === true)",
+    "new": "holdsCraftPlace(track.rank, false)",
+    "tests": [
+      "test/systems/scrolls/scrollread.test.js"
+    ],
+    "note": "A craft specialized in at 50 shows the press."
   }
 ]

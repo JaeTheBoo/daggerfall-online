@@ -125,6 +125,8 @@ test('PROF9 service: the cook\'s choices - a Cook\'s dish two servings, each its
   const mac = await s.seated('Mac');
   // PIN MOVED (CRAFT3): the Cook, the Provisioner and the Chef stand under Provisioning's track, Cooking's craft
   s.setXp(mac, xpForRank(50), 'provisioning', { spec50: 'cook' });
+  // specialized in, so the dish's XP carries Provisioning past rank 50
+  s.raw.prepare('INSERT INTO prof_places (player, char_id, profession, at) VALUES (?, ?, ?, 1)').run(mac.id, mac.character, 'provisioning');
   s.stock(mac, STEW, 2);
   const two = await s.cook(mac, 'stew:north');
   assert.equal(two.status, 200, JSON.stringify(two.body));

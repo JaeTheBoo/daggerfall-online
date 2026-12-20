@@ -83,7 +83,7 @@
   {
     "name": "CRAFT-HALL-bar-limit-unread",
     "file": "src/ui/professions/craftHall.js",
-    "old": "const barFull = (track, limit) => track.rank >= PROF_RANK_MAX || !!(limit?.by?.length && track.rank >= limit.rank);",
+    "old": "const barFull = (track, limit) => track.rank >= PROF_RANK_MAX || !!(limit?.held && track.rank >= limit.rank);",
     "new": "const barFull = (track, limit) => track.rank >= PROF_RANK_MAX;",
     "tests": [
       "test/ui/professions/crafthall.test.js"

@@ -1,6 +1,6 @@
 // @ts-check
-// A Profession Scroll read (POST /v1/prof/scroll): one craft above Journeyman taken back to rank 50, so that another
-// craft may pass it under the crafter's limit (professionLaw.js CRAFTS_ABOVE_JOURNEYMAN). The scroll is the home's word:
+// A Profession Scroll read (POST /v1/prof/scroll): one craft's place past Journeyman given up, the craft back at rank 50,
+// so its player can specialize in another (professionLaw.js CRAFTS_ABOVE_JOURNEYMAN). The scroll is the home's word:
 // its voucher (net/scrollVoucher.js) says one was taken from the pack for this read, and the read's row spends it in
 // the reset's own batch. A read the service refuses is written unmade and answered with the signed refusal (`rs`), on
 // which the home gives the scroll back once. A read asked again after it was made answers as made. The reset clears the
@@ -8,16 +8,21 @@
 import { asks, freeBit, shut, trackRow, trackView } from './professions.js';
 import { firmamentKeptWithin } from './firmament.js';
 import { mustChange } from './realm.js';
-import { JOURNEYMAN_RANK, PROFESSIONS, rankOfXp, trackOf, xpForRank } from '../../src/net/professionLaw.js';
+import {
+  JOURNEYMAN_RANK,
+  PROFESSIONS,
+  holdsCraftPlace,
+  isCraftTrack,
+  rankOfXp,
+  trackOf,
+  xpForRank,
+} from '../../src/net/professionLaw.js';
 import { scrollRefusalSig, scrollVoucherTrue } from '../../src/net/scrollVoucher.js';
 
 /** How many times a read is decided again when a batch it raced with changed what it read. */
 const READ_TRIES = 3;
 /** The rank whose choice the reset clears: rank 50's stays, as the craft still holds rank 50. */
 const CLEARED_SPEC_RANK = 100;
-
-/** Whether `profession` names one of the five crafts, the only tracks the crafter's limit holds. @param {string} profession */
-const isCraft = (profession) => PROFESSIONS.some((p) => p.id === profession && p.kind === 'crafting');
 
 /** A read's row, or null. @param {any} db @param {string} characterId @param {string} w */
 const readRow = (db, characterId, w) =>
@@ -80,9 +85,10 @@ export async function readProfScroll(ctx, player, env, body = {}) {
   for (let tries = 0; tries < READ_TRIES; tries++) {
     const before = await readRow(db, character, voucher.w);
     if (before) return settled(before, 'prof-scroll-used');
-    if (!isCraft(profession)) return refuse('prof-scroll-craft');
+    if (!isCraftTrack(profession)) return refuse('prof-scroll-craft');
     const track = await trackRow(db, player.id, character, profession);
-    if (Number(track?.xp ?? 0) < pastJourneyman) return refuse('prof-scroll-rank');
+    const placed = Number(track?.past_journeyman ?? 0) === 1;
+    if (!holdsCraftPlace(rankOfXp(Number(track?.xp ?? 0)), placed)) return refuse('prof-scroll-rank');
     const ranks = await ranksAfterReset(db, player.id, character, profession);
     const firmament = await firmamentKeptWithin(ctx, player.id, character, ranks, nowS);
     try {
@@ -93,13 +99,15 @@ export async function readProfScroll(ctx, player, env, body = {}) {
           .bind(character, voucher.w, player.id, profession, nowS),
         db
           .prepare(
-            `UPDATE prof_tracks SET xp = ?4, spec100 = NULL, spec100_at = NULL,
+            `UPDATE prof_tracks SET xp = CASE WHEN xp >= ?8 THEN ?4 ELSE xp END, spec100 = NULL, spec100_at = NULL,
               respec_to = CASE WHEN respec_rank = ?5 THEN NULL ELSE respec_to END,
               free_respec = free_respec & ~?6, updated_at = ?7
-            WHERE player = ?1 AND char_id = ?2 AND profession = ?3 AND xp >= ?8`,
+            WHERE player = ?1 AND char_id = ?2 AND profession = ?3 AND (xp >= ?8
+              OR EXISTS (SELECT 1 FROM prof_places q WHERE q.player = ?1 AND q.char_id = ?2 AND q.profession = ?3))`,
           )
           .bind(player.id, character, profession, xpForRank(JOURNEYMAN_RANK), CLEARED_SPEC_RANK, freeBit(CLEARED_SPEC_RANK), nowS, pastJourneyman),
         mustChange(db),
+        db.prepare('DELETE FROM prof_places WHERE player = ?1 AND char_id = ?2 AND profession = ?3').bind(player.id, character, profession),
         ...firmament.steps,
       ]);
       return answer(firmament.cleared ? { firmament: 'cleared' } : {});

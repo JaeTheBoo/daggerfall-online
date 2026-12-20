@@ -94,12 +94,13 @@ test('scroll read, the press: shown for a craft above 50 while a scroll is held,
       return { ok: true, text: 'done' };
     },
   };
-  const draw = (/** @type {string} */ profession, /** @type {number} */ rank) => {
+  const draw = (/** @type {string} */ profession, /** @type {number} */ rank, pastJourneyman = false) => {
     const pane = fakeEl('div');
-    drawScrollPress(pane, /** @type {any} */ (fakeEl), profession, { rank }, () => {}, scrolls);
+    drawScrollPress(pane, /** @type {any} */ (fakeEl), profession, { rank, pastJourneyman }, () => {}, scrolls);
     return pane.children;
   };
-  assert.deepEqual(draw('smithing', 50), [], 'a craft at 50 has nothing to take back');
+  assert.deepEqual(draw('smithing', 50), [], 'a craft at 50 not specialized in has nothing to take back');
+  assert.ok(draw('smithing', 50, true).some((/** @type {any} */ n) => n.tag === 'button'), 'one specialized in at 50 gives its place up');
   assert.deepEqual(draw('mining', 90), [], 'a gathering track is never read');
   const shown = draw('smithing', 60);
   const press = shown.find((/** @type {any} */ n) => n.tag === 'button');

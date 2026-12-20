@@ -1,8 +1,8 @@
 // @ts-check
-// The Profession Scroll's press on the Professions page, under the crafter's limit it frees. It shows for a craft above
-// rank 50 while the pack holds a scroll, and for the craft a kept read waits on. The first press arms it and says what
+// The Profession Scroll's press on the Professions page, under the crafter's limit it frees. It shows for a craft its
+// player specializes in while the pack holds a scroll, and for the craft a kept read waits on. The first press arms it and says what
 // a read does; the second reads. A kept read is finished with one press, as it was chosen already.
-import { JOURNEYMAN_RANK, PROFESSIONS, professionName } from '../../net/professionLaw.js';
+import { holdsCraftPlace, isCraftTrack, professionName } from '../../net/professionLaw.js';
 import { t } from '../../systems/textManager.js';
 
 /**
@@ -17,9 +17,6 @@ let reading = false;
 /** The last read's words, and the craft whose page said them. */
 let said = /** @type {{ profession: string, text: string } | null} */ (null);
 
-/** Whether `profession` is one of the five crafts, the tracks the crafter's limit holds. @param {string} profession */
-const isCraft = (profession) => PROFESSIONS.some((p) => p.id === profession && p.kind === 'crafting');
-
 /** The press's words before it is pressed, armed, or while it reads. @param {string} profession @param {number} held @param {boolean} kept */
 function pressWords(profession, held, kept) {
   if (reading) return t('scrolls.press.reading', 'Reading the scroll...');
@@ -30,7 +27,7 @@ function pressWords(profession, held, kept) {
 
 /** The lines that say what a read does, before it is chosen. @param {string} profession */
 const readNotes = (profession) => [
-  t('scrolls.press.note', 'A Profession Scroll takes {profession} back to rank 50, so another craft can pass rank 50. Its choice at rank 100 is cleared.', {
+  t('scrolls.press.undo', 'A Profession Scroll takes {profession} back to rank 50 and ends your specialization in it, so you can specialize in another craft. Its choice at rank 100 is cleared.', {
     profession: professionName(profession),
   }),
   t('scrolls.press.firmament', 'If your stars then need more Craft points than you have, all your stars and your birthsign are removed at no cost.'),
@@ -39,14 +36,15 @@ const readNotes = (profession) => [
 /**
  * The press for craft `profession`, whose track is `track`, appended to `pane`, with the last read's words below it.
  * @param {HTMLElement} pane @param {(tag: string, className?: string | null, text?: string) => HTMLElement} el
- * @param {string} profession @param {{ rank: number }} track @param {() => void} rerender @param {ScrollPresses | null} scrolls
+ * @param {string} profession @param {{ rank: number, pastJourneyman?: boolean }} track @param {() => void} rerender
+ * @param {ScrollPresses | null} scrolls
  */
 export function drawScrollPress(pane, el, profession, track, rerender, scrolls) {
-  if (!scrolls?.readScroll || !isCraft(profession)) return;
+  if (!scrolls?.readScroll || !isCraftTrack(profession)) return;
   const keptFor = scrolls.scrollKept?.() ?? null;
   const held = scrolls.scrollsHeld?.() ?? 0;
   const kept = keptFor === profession;
-  const shown = keptFor ? kept : held > 0 && track.rank > JOURNEYMAN_RANK;
+  const shown = keptFor ? kept : held > 0 && holdsCraftPlace(track.rank, track.pastJourneyman === true);
   if (armedFor !== profession) armedFor = null;
   if (shown) {
     if (!kept) for (const note of readNotes(profession)) pane.append(el('p', 'px-note', note));

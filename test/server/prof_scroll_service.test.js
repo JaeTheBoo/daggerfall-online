@@ -18,14 +18,16 @@ const W2 = '00000000000000b2';
 const W3 = '00000000000000c3';
 const RESET_XP = xpForRank(JOURNEYMAN_RANK);
 
-/** Mac with his tracks at `ranks` (`{ smithing: 100 }`), and `more` columns laid on Smithing's row. */
-async function stood({ ranks = { smithing: 100, building: 60 }, more = {}, env = {} } = {}) {
+/** Mac with his tracks at `ranks` (`{ smithing: 100 }`), the crafts in `places` specialized in, and `more` columns laid on Smithing's row. */
+async function stood({ ranks = { smithing: 100, building: 60 }, places = [], more = {}, env = {} } = {}) {
   _resetVaultKey();
   const S = await standService({ VAULT_KEY: KEY, PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', ...env });
   const raw = S.env.DB._raw;
   const mac = await S.seated('Mac', { save: freshSave({ name: 'Mac', level: 9 }) });
   for (const [profession, rank] of Object.entries(ranks))
     raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1)').run(mac.id, mac.character, profession, xpForRank(rank));
+  for (const profession of places)
+    raw.prepare('INSERT INTO prof_places (player, char_id, profession, at) VALUES (?, ?, ?, 1)').run(mac.id, mac.character, profession);
   for (const [column, value] of Object.entries(more))
     raw.prepare(`UPDATE prof_tracks SET ${column} = ? WHERE player = ? AND char_id = ? AND profession = 'smithing'`).run(value, mac.id, mac.character);
   const voucher = async (w, ci = mac.character) => scrollVoucherText(w, /** @type {string} */ (await scrollVoucherSig(KEY, ci, w)));
@@ -37,7 +39,8 @@ async function stood({ ranks = { smithing: 100, building: 60 }, more = {}, env =
   };
   const ranksNow = () =>
     Object.fromEntries(raw.prepare('SELECT profession, xp FROM prof_tracks WHERE player = ? AND char_id = ?').all(mac.id, mac.character).map((r) => [r.profession, rankOfXp(Number(r.xp))]));
-  return { S, raw, mac, voucher, read, track, row, ranksNow };
+  const placesNow = () => raw.prepare('SELECT profession FROM prof_places WHERE player = ? AND char_id = ? ORDER BY profession').all(mac.id, mac.character).map((r) => r.profession);
+  return { S, raw, mac, voucher, read, track, row, ranksNow, placesNow };
 }
 
 test('prof scroll service: the state says the service reads scroll vouchers, and not with no vault key', async () => {
@@ -146,4 +149,35 @@ test('prof scroll service: a craft that fell to 50 before the batch is not reset
   assert.equal(r.body.error, 'prof-scroll-rank', JSON.stringify(r.body));
   assert.equal(Number(t.track().xp), xpForRank(40));
   assert.deepEqual(t.row(W1), { profession: 'smithing', made: 0 });
+});
+
+test('prof scroll service: a read gives up a craft\'s place - one specialized in at rank 50 keeps its XP and loses the place, one past 50 is reset and loses it too; with the place gone a second scroll is refused (mutants: the place kept)', async () => {
+  const t = await stood({ ranks: { smithing: 50, building: 60, outfitting: 70 }, places: ['smithing', 'outfitting'] });
+  const at50 = await t.read('smithing', await t.voucher(W1));
+  assert.equal(at50.status, 200, JSON.stringify(at50.body));
+  assert.deepEqual([Number(t.track().xp), at50.body.track.pastJourneyman], [RESET_XP, undefined]);
+  assert.deepEqual(t.placesNow(), ['outfitting']);
+  const past = await t.read('outfitting', await t.voucher(W2));
+  assert.equal(past.status, 200, JSON.stringify(past.body));
+  assert.equal(Number(t.track('outfitting').xp), RESET_XP);
+  assert.deepEqual(t.placesNow(), []);
+  const again = await t.read('smithing', await t.voucher(W3));
+  assert.equal(again.body.error, 'prof-scroll-rank');
+});
+
+test('prof scroll service: a place given up between the read\'s decision and its batch is not given up twice, and the read is not made (mutants: the place read before the batch)', async () => {
+  const t = await stood({ ranks: { smithing: 50, building: 60 }, places: ['smithing'] });
+  const v = await t.voucher(W1);
+  const real = t.S.env.DB.batch.bind(t.S.env.DB);
+  let once = true;
+  t.S.env.DB.batch = async (/** @type {any[]} */ steps) => {
+    if (once) {
+      once = false;
+      t.raw.prepare("DELETE FROM prof_places WHERE player = ? AND profession = 'smithing'").run(t.mac.id);
+    }
+    return real(steps);
+  };
+  const r = await t.read('smithing', v);
+  assert.equal(r.body.error, 'prof-scroll-rank', JSON.stringify(r.body));
+  assert.deepEqual(t.row(W1), { profession: 'smithing', made: 0 }, 'the scroll comes back on its refusal');
 });

@@ -78,7 +78,7 @@ export const benchTop = (/** @type {string[]} */ professions, /** @type {number}
   Math.max(1, ...RECIPES.filter((r) => professions.includes(r.profession) && recipeOpen(r, rank)).map((r) => r.tier));
 
 /** Whether the bar is full: at Master, or held at its rank by the crafter's limit (the service pays nothing past it). */
-const barFull = (track, limit) => track.rank >= PROF_RANK_MAX || !!(limit?.by?.length && track.rank >= limit.rank);
+const barFull = (track, limit) => track.rank >= PROF_RANK_MAX || !!(limit?.held && track.rank >= limit.rank);
 
 /** A track's bar, `{ now, max }`, from its rank's floor to the next rank. */
 export function trackBar(track, limit = null) {

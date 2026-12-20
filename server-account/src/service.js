@@ -1010,6 +1010,7 @@ export const ROUTES = new Set([
   '/v1/prof/harvest',
   '/v1/prof/spec',
   '/v1/prof/scroll',
+  '/v1/prof/specialize',
   '/v1/prof/smelt',
   '/v1/prof/craft',
   '/v1/prof/stock',

@@ -1,8 +1,9 @@
 // @ts-check
 // The Mastery Scroll on the Master Skills page (ui/enhanced/enhancedMenu.js statsMaster). A mastered skill shows a press
 // while the pack holds a scroll and a home holds the character. The press opens the read under the skill's row: what it
-// undoes and, where levels go back, the attribute points to give back, chosen with a minus and a plus on each. The read
-// asks first, then goes to the realm as a craft act the judge runs (systems/scrolls/masteryScroll.js).
+// undoes and, where levels go back, the attribute points to give back: one attribute a row, its value lowered with a
+// minus and raised back with a plus. The read asks first, then goes to the realm as a craft act the judge runs
+// (systems/scrolls/masteryScroll.js).
 import { askCraft, craftServed } from '../../systems/item/craftAsk.js';
 import { actAskingText, actWaiting } from '../../systems/realmActs.js';
 import { careerGroupOf, forgetMasteryPractice } from '../../systems/masterSkills.js';
@@ -103,33 +104,38 @@ function readLines(entity, plan) {
 /** The points chosen so far. */
 const givenTotal = () => given.reduce((total, n) => total + n, 0);
 
+/** A small press that moves one point, with its spoken name. @param {MasteryScrollKit['el']} el @param {string} sign @param {string} label */
+function stepPress(el, sign, label) {
+  const press = el('button', 'act mscroll-step', sign);
+  press.type = 'button';
+  press.setAttribute?.('aria-label', label);
+  return press;
+}
+
 /**
- * One attribute's row: its name, its value now and after, and a minus and a plus that move one point.
+ * One attribute's row: its name, a minus that gives one point of it back, its value as the read would leave it, and a
+ * plus that takes that point off the give-back again.
  * @param {MasteryScrollKit} kit @param {any} plan @param {number} index
  */
 function attributeRow(kit, plan, index) {
   const { el, entity, render } = kit;
   const key = STAT_KEYS_ORDER[index];
-  const value = entity.stats?.[key] ?? 0;
-  const row = el('div', 'mscroll-attr');
-  row.append(el('span', 'k', attributeLabel(key)), el('span', 'v', `${value} → ${value - given[index]}`));
-  const minus = el('button', 'act mscroll-step', '−');
-  minus.type = 'button';
-  minus.disabled = reading || given[index] === 0;
-  minus.setAttribute?.('aria-label', t('scrolls.mastery.less', 'One point less from {attribute}', { attribute: attributeLabel(key) }));
-  minus.onclick = () => {
+  const attribute = attributeLabel(key);
+  const lower = stepPress(el, '−', t('scrolls.mastery.more', 'One point more from {attribute}', { attribute }));
+  lower.disabled = reading || given[index] >= pointsAbove(entity.stats, plan.floors, index) || givenTotal() >= plan.pool;
+  lower.onclick = () => {
+    if (!lower.disabled) given[index] += 1;
+    render();
+  };
+  const raise = stepPress(el, '+', t('scrolls.mastery.less', 'One point less from {attribute}', { attribute }));
+  raise.disabled = reading || given[index] === 0;
+  raise.onclick = () => {
     if (given[index] > 0) given[index] -= 1;
     render();
   };
-  const plus = el('button', 'act mscroll-step', '+');
-  plus.type = 'button';
-  plus.disabled = reading || given[index] >= pointsAbove(entity.stats, plan.floors, index) || givenTotal() >= plan.pool;
-  plus.setAttribute?.('aria-label', t('scrolls.mastery.more', 'One point more from {attribute}', { attribute: attributeLabel(key) }));
-  plus.onclick = () => {
-    if (!plus.disabled) given[index] += 1;
-    render();
-  };
-  row.append(minus, el('span', 'mscroll-given', String(given[index])), plus);
+  const value = el('span', 'mscroll-value', String((entity.stats?.[key] ?? 0) - given[index]));
+  const row = el('div', 'mscroll-attr');
+  row.append(el('span', 'k', attribute), lower, value, raise);
   return row;
 }
 
@@ -213,12 +219,13 @@ export const MASTERY_SCROLL_CSS = `
 .mscroll-read { margin: 4px 0 10px; padding: 10px 12px; border: 1px solid rgba(201,164,90,0.55); background: rgba(60,20,16,0.35); }
 .mscroll-head { font-size: 15px; color: #f3cf86; margin-bottom: 6px; }
 .mscroll-line { font-size: 14px; line-height: 1.45; color: #e9e4d9; margin: 0 0 6px; }
-.mscroll-attrs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 14px; margin: 8px 0; }
-.mscroll-attr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto auto; align-items: center; gap: 6px; font-size: 14px; }
+.mscroll-attrs { display: flex; flex-direction: column; gap: 3px; margin: 8px 0; max-width: 240px; }
+.mscroll-attr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px; font-size: 14px; }
 .mscroll-attr .k { color: #e9e4d9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mscroll-attr .v { color: #ddd5bd; font-variant-numeric: tabular-nums; }
-.mscroll-step { min-width: 32px; min-height: 32px; padding: 0 8px; }
-.mscroll-given { min-width: 22px; text-align: center; color: #f3cf86; font-variant-numeric: tabular-nums; }
+.mscroll-attr .act.mscroll-step { width: 22px; height: 22px; min-width: 0; min-height: 0; padding: 0; font-size: 14px;
+  line-height: 1; letter-spacing: 0; text-indent: 0; border-width: 1px; }
+.mscroll-value { width: 34px; padding: 1px 0; text-align: center; font-size: 13px; color: #f3cf86;
+  font-variant-numeric: tabular-nums; border: 1px solid rgba(201,164,90,0.45); background: rgba(0,0,0,0.35); }
 .mscroll-count { font-size: 13px; color: #a9a08b; margin: 0 0 6px; }
 `;
 

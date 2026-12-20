@@ -488,7 +488,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       return t;
     },
     /** CRAFT-LIMIT-SAID (FIELD BUGS 2026-10-18f): the crafter's limit over a craft's track as the service last said the
-     *  character's tracks (professionLaw craftLimitOf - `{ cap, room, by, rank }`, the law the service's decisions bind;
+     *  character's tracks (professionLaw craftLimitOf - `{ cap, room, by, rank, held, choose }`, the law the service's decisions bind;
      *  AUDIT FB1018f L5-2: `rank` the rank it is held at) - a discipline its craft's. */
     limit(profession) { return craftLimitOf(state.tracks.values(), profession); },
     /** One material's count in the Stores, own and bought (GOLD-MARKET: and `gold`, bought with gold, where held). */
@@ -1251,6 +1251,23 @@ export function createProfBook({ door, storage = null, character = () => null, n
       const r = await ask(() => door.scroll(c, trackOf(profession), v));
       if (r?.ok) applyTrack(r.data?.track);
       else shutBy(r);
+      return r;
+    },
+
+    /**
+     * Its player specializes in craft `profession`, so it can rise past rank 50
+     * (server-account/src/craftSpecialize.js). The answer's track is laid on the state; a refusal that says both places
+     * are taken reads the state again. @param {string} profession
+     */
+    async specialize(profession) {
+      const c = character();
+      if (!c) return { ok: false, error: 'prof-character' };
+      const r = await ask(() => door.specialize(c, trackOf(profession)));
+      if (r?.ok) applyTrack(r.data?.track);
+      else {
+        shutBy(r);
+        if (r?.error === 'prof-specialize-full') await book.refresh({ force: true });
+      }
       return r;
     },
   };

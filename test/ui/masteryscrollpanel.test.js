@@ -1,6 +1,6 @@
 // The Mastery Scroll on the Master Skills page (src/ui/scrolls/masteryScrollPanel.js): a press on a mastered skill
 // while the pack holds a scroll and a home holds the character; the read under the row with the points to give back,
-// a minus and a plus on each attribute within its floor and the pool; and the read asked first, then sent as the
+// one attribute a row, its value lowered by a minus within its floor and the pool; and the read asked first, then sent as the
 // craft act. The home is a fake that runs the real rule on its own copy and answers the act's fields and pieces.
 import '../modsOff.js';
 import { test } from 'node:test';
@@ -125,7 +125,7 @@ test('mastery scroll page: a press only on a mastered skill, with a scroll in th
   setActHome(null);
 });
 
-test('mastery scroll page: the read gives back the pool point by point within each floor, asks first, and lands the home\'s answer (mutants: read with points unchosen; a plus past the floor)', async () => {
+test('mastery scroll page: the read gives back the pool point by point within each floor, asks first, and lands the home\'s answer (mutants: read with points unchosen; a minus past the floor)', async () => {
   const { page, realm, said, asks, draw } = stand();
   const plan = /** @type {any} */ (masteryReadPlan(page, LB));
   assert.ok(plan.lost > 0 && plan.pool > 0, 'the climb earned levels (guard)');
@@ -134,13 +134,17 @@ test('mastery scroll page: the read gives back the pool point by point within ea
   assert.ok(read, 'open under the row');
   assert.equal(findAll(read, (n) => n.className === 'mscroll-attr').length, 8);
   assert.equal(button(read, 'Read the scroll').disabled, true, 'not until every point is chosen');
-  const plusOf = (/** @type {any} */ box, /** @type {number} */ index) => findAll(box, (n) => n.className === 'mscroll-attr')[index].children[4];
+  const rowOf = (/** @type {any} */ box, /** @type {number} */ index) => findAll(box, (n) => n.className === 'mscroll-attr')[index];
+  const [name, lower, value, raise] = rowOf(read, 0).children;
+  assert.deepEqual([name.className, lower.textContent, value.className, raise.textContent], ['k', '\u2212', 'mscroll-value', '+']);
+  assert.equal(value.textContent, String(page.stats.strength), 'the box shows the attribute as it stands');
   const flat = STAT_KEYS_ORDER.findIndex((_, index) => pointsAbove(page.stats, plan.floors, index) === 0);
   assert.ok(flat > 0, 'an attribute at its class\'s base (guard)');
-  assert.equal(plusOf(read, flat).disabled, true, 'nothing above the class\'s base to give');
-  for (let n = 0; n < plan.pool; n++) plusOf(draw().read, 0).onclick();
+  assert.equal(rowOf(read, flat).children[1].disabled, true, 'nothing above the class\'s base to give');
+  for (let n = 0; n < plan.pool; n++) rowOf(draw().read, 0).children[1].onclick();
   ({ read } = draw());
-  assert.equal(plusOf(read, 0).disabled, true, 'the pool spent');
+  assert.equal(rowOf(read, 0).children[1].disabled, true, 'the pool spent');
+  assert.equal(rowOf(read, 0).children[2].textContent, String(page.stats.strength - plan.pool), 'the box shows it lowered');
   const go = button(read, 'Read the scroll');
   assert.equal(go.disabled, false);
   const strength = page.stats.strength;
@@ -157,13 +161,13 @@ test('mastery scroll page: the read gives back the pool point by point within ea
   setActHome(null);
 });
 
-test('mastery scroll page: a refusal is said and the read stays open; a minus never goes below none', async () => {
+test('mastery scroll page: a refusal is said and the read stays open; a plus never raises past the value held', async () => {
   const { page, realm, said, draw } = stand();
   const plan = /** @type {any} */ (masteryReadPlan(page, LB));
   draw().press.onclick();
-  const minus = findAll(draw().read, (n) => n.className === 'mscroll-attr')[0].children[2];
-  assert.equal(minus.disabled, true);
-  for (let n = 0; n < plan.pool; n++) findAll(draw().read, (n2) => n2.className === 'mscroll-attr')[0].children[4].onclick();
+  const raise = findAll(draw().read, (n) => n.className === 'mscroll-attr')[0].children[3];
+  assert.equal(raise.disabled, true);
+  for (let n = 0; n < plan.pool; n++) findAll(draw().read, (n2) => n2.className === 'mscroll-attr')[0].children[1].onclick();
   /** @type {any} */ (realm).own.level += 1;   // the home's copy moved on while the page stood
   button(draw().read, 'Read the scroll').onclick();
   await ticks();

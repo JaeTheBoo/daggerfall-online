@@ -11,8 +11,8 @@
   {
     "name": "PROF-DELETE-the-tracks-left",
     "file": "server-account/src/realm.js",
-    "old": "    db.prepare('DELETE FROM prof_tracks WHERE player = ? AND char_id = ?').bind(playerId, id), // PROF-DELETE\n    db.prepare('DELETE FROM firmament WHERE player = ? AND char_id = ?').bind(playerId, id), // AUDIT UICALM-FIRM1 L2 L2: its sky with it (firmament_sets stay - the ids' memory, so a replay is answered, never made again)",
-    "new": "    db.prepare('DELETE FROM firmament WHERE player = ? AND char_id = ?').bind(playerId, id), // AUDIT UICALM-FIRM1 L2 L2: its sky with it (firmament_sets stay - the ids' memory, so a replay is answered, never made again)",
+    "old": "    db.prepare('DELETE FROM prof_tracks WHERE player = ? AND char_id = ?').bind(playerId, id), // PROF-DELETE\n",
+    "new": "",
     "tests": [
       "test/server/profdelete.test.js"
     ]
@@ -161,5 +161,14 @@
       "test/server/profdelete.test.js"
     ],
     "note": "ACCOUNT-HOMES (PIN MOVED): re-aimed by content - the door names the homes it bought, a home being the account's."
+  },
+  {
+    "name": "PROF-DELETE-the-places-left",
+    "file": "server-account/src/realm.js",
+    "old": "    db.prepare('DELETE FROM prof_places WHERE player = ? AND char_id = ?').bind(playerId, id), // its crafts' places past rank 50\n",
+    "new": "",
+    "tests": [
+      "test/server/profdelete.test.js"
+    ]
   }
 ]

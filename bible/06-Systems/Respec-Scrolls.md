@@ -1,8 +1,8 @@
 # Respec Scrolls
 
-Two scrolls, bought with Aurum, let a character undo a choice. The **Profession Scroll** (green) takes one craft above
-rank 50 back to rank 50, so the character can take a different craft past 50. The **Mastery Scroll** (red) undoes one
-mastered skill: the skill goes back to 100, and the levels it earned past 100 are taken back. Each is an item a
+Two scrolls, bought with Aurum, let a character undo a choice. The **Profession Scroll** (green) takes back one craft
+the character specializes in: back to rank 50, its place freed for another craft. The **Mastery Scroll** (red) undoes
+one mastered skill: the skill goes back to 100, and the levels it earned past 100 are taken back. Each is an item a
 character reads from the pack. DFU has neither: it has no crafts past 50, no masteries and no account currency.
 
 ## How it works
@@ -30,18 +30,19 @@ its own lightness, then snapped to the player's ART_PAL.COL with no added grain.
 38371, records 0 and 1.
 
 **A Profession Scroll read** (`src/scenes/profScrollHost.js`, `src/ui/professions/profScrollPress.js`). On the
-Professions page, a craft above rank 50 shows a press while the pack holds a scroll, a home holds the character, and
-the account service reads scroll vouchers (its state says `scrolls`). The first press says what a read does; the
-second reads. The home takes one scroll (`profScroll`, a craft act the judge runs) and answers a voucher for that read
-alone (`src/net/scrollVoucher.js`). The page then asks `POST /v1/prof/scroll` with the voucher.
+Professions page, a craft that holds a place past rank 50 shows a press while the pack holds a scroll, a home holds the
+character, and the account service reads scroll vouchers (its state says `scrolls`). The first press says what a read
+does; the second reads. The home takes one scroll (`profScroll`, a craft act the judge runs) and answers a voucher for
+that read alone (`src/net/scrollVoucher.js`). The page then asks `POST /v1/prof/scroll` with the voucher.
 
-**The reset** (`server-account/src/profScroll.js`). One batch writes the read's row (`prof_scroll_reads`), sets the
-track to rank 50's XP, and clears its rank-100 choice, that choice's trial and free change, and a change waiting at
-100. Rank 50's choice stays. If the lower Craft points no longer pay for the character's Firmament, the same batch
-clears it at no cost (`firmamentKeptWithin`). A read asked again answers as made.
+**The reset** (`server-account/src/profScroll.js`). One batch writes the read's row (`prof_scroll_reads`), sets a track
+past rank 50 to rank 50's XP, removes the craft's place (`prof_places`), and clears its rank-100 choice, that choice's
+trial and free change, and a change waiting at 100. Rank 50's choice stays. If the lower Craft points no longer pay for
+the character's Firmament, the same batch clears it at no cost (`firmamentKeptWithin`). A read asked again answers as
+made.
 
-**A refused read.** A craft at 50 or below, or a gathering track, is refused. The read's row is written unmade, so its
-voucher pays for nothing later, and the answer carries the service's signed refusal (`rs`). On it the home gives the
+**A refused read.** A craft that holds no place, or a gathering track, is refused. The read's row is written unmade, so
+its voucher pays for nothing later, and the answer carries the service's signed refusal (`rs`). On it the home gives the
 scroll back once (`profScrollBack`). The home keeps the 16 newest reads it took a scroll for (`held.ps`).
 
 **A read is never lost.** The page keeps each read on the device until it ends, with its own act id and read id. A
@@ -49,12 +50,12 @@ lost or late answer, or a reload, asks again under the same ids. The home answer
 even after its list of money acts let the id go, so a read never takes a second scroll. A read the service cannot
 answer is asked on each press, up to eight times.
 
-**A Mastery Scroll read** (`src/ui/scrolls/masteryScrollPanel.js`). On the Master Skills page, a mastered skill shows
-a **Read scroll** press while the pack holds a scroll and a home holds the character. The press opens the read under
-the skill's row. It says what the read undoes, the specialization it clears, and the level and maximum health the
-character keeps or loses. Where levels go back, the player chooses the attribute points to give back, with a minus and
-a plus on each attribute. The read asks once more, then goes to the realm as `masteryScroll`, a craft act the judge
-runs. Only the enhanced menu shows the press.
+**A Mastery Scroll read** (`src/ui/scrolls/masteryScrollPanel.js`). On the Master Skills page, a mastered skill shows a
+**Read scroll** press while the pack holds a scroll and a home holds the character. The press opens the read under the
+skill's row. It says what the read undoes, the specialization it clears, and the level and maximum health the character
+keeps or loses. Where levels go back, the player chooses the attribute points to give back: one attribute a row, its
+value shown, a minus to lower it and a plus to raise it back. The read asks once more, then goes to the realm as
+`masteryScroll`, a craft act the judge runs. Only the enhanced menu shows the press.
 
 **The undo** (`src/systems/scrolls/masteryScroll.js`). The skill leaves the masteries and goes back to 100. Its
 practice past 100 is cleared, and so is a specialization whose pair holds it. The stored level-up sum loses what the
@@ -68,9 +69,9 @@ the pool is that smaller count. The judge works out the plan again from the save
 (`n`) or points (`s`) differ, so a page left open over a raise gives back nothing wrong. The act takes 44 levels and
 220 points at most.
 
-**Not on sale yet.** Both scrolls can be read, but the two wares stay off `SHOP_ON_SALE`. Some texts still say a craft
-never loses rank and a mastery is permanent: the crafter's limit line, the Master Skills page's words, and the
-mastery choice's box. They change when the wares go on sale.
+**Not on sale yet.** Both scrolls can be read, but the two wares stay off `SHOP_ON_SALE`. Some texts still say a
+mastery is permanent: the Master Skills page's words and the mastery choice's box. They change when the wares go on
+sale.
 
 ## Rules
 
