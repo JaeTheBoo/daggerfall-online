@@ -94,9 +94,21 @@ test('ARMORY: an Aura Armory piece bought is said in the player\'s own language 
 
 // ── THE COSMETIC NOTE AND THE NAMES ──────────────────────────────────
 
-test('SHOP: the window\'s cosmetic note is the service\'s, word for word, and it stands first, above every ware - and no line says where the money goes, in the window, the service or the text table (mutants: a word changed on one side; the note after the panels)', () => {
+test('SHOP: the window\'s cosmetic note is the service\'s, word for word, until a scroll is listed, and it stands first, above every ware - and no line says where the money goes, in the window, the service or the text table (mutants: a word changed on one side; the note after the panels; the scrolls named before one is listed)', () => {
   const src = rd('src/ui/enhanced/enhancedShop.js');
   assert.ok(src.includes(`t('shop.cosmetic', '${SHOP_COSMETIC}')`), 'the cosmetic line, the service\'s own words');
+  const SCROLL_NOTE = 'Scrolls change one character. Every other item is cosmetic and gives no power in the game.';
+  assert.ok(src.includes(`t('shop.note', '${SCROLL_NOTE}')`), 'the line that names the scrolls');
+  const noteOf = (shop) => {
+    const win = shopWindow(fakeDoc(), { flow: () => flowIn(shop), onClose() {}, focus: false, preview: async () => null });
+    const text = all(win.root, 'sh-cosmetic')[0].textContent;
+    win.stop();
+    return text;
+  };
+  assert.equal(noteOf(card()), SCROLL_NOTE, 'a scroll listed: the note names the scrolls');
+  const noScroll = card();
+  noScroll.wares = noScroll.wares.filter((row) => !row.id.startsWith('scroll:'));
+  assert.equal(noteOf(noScroll), SHOP_COSMETIC, 'no scroll listed (off sale): the service\'s cosmetic line alone');
   for (const f of ['src/ui/enhanced/enhancedShop.js', 'server-account/src/shop.js', 'locales/en/Port_Strings.csv']) assert.doesNotMatch(rd(f), /proceeds/i, `${f}: no proceeds line`);
   const w = shopWindow(fakeDoc(), { flow: () => flowIn(), onClose() {}, focus: false, preview: async () => null });
   const body = w.root.children.find((c) => c.className === 'px-body');
@@ -165,7 +177,7 @@ test('SHOP: the window - a tab a section with its count, a panel a ware with its
   // Collector retired with them
   // PIN MOVED (AURUM-ONLY): the profile icons a section, sold for good; no Aurum section - Aurum is not sold, though the
   // card names its packs
-  assert.deepEqual(all(w.root, 'sh-tab').map((t) => t.textContent), [`Folios${passItemsIn('s1').length}`, 'Kill Effects3', 'Portal Skins3', 'Mounts3', 'Name Visuals5', 'Profile Icons8', 'Auras1', 'Aura Armory6', 'Bundles3']);
+  assert.deepEqual(all(w.root, 'sh-tab').map((t) => t.textContent), [`Folios${passItemsIn('s1').length}`, 'Kill Effects3', 'Portal Skins3', 'Mounts3', 'Name Visuals5', 'Profile Icons8', 'Auras1', 'Aura Armory6', 'Bundles3', 'Scrolls2']);
   assert.equal(all(w.root, 'sh-tab')[0].attrs['aria-selected'], 'true');
   assert.deepEqual(all(w.root, 'sh-price').map((p) => all(p, 'sh-pricen')[0]?.textContent), ['1,000'], 'the Folios sell for Aurum alone: the Gilded Folio\'s unlock (PIN MOVED, AUDIT-STOREFRONT III C9: its words for a screen reader beside it)');
   all(w.root, 'sh-tab')[4].click();
@@ -224,14 +236,14 @@ test('SHOP: the tab strip by keys - an arrow steps to the next category and wrap
   const strip = all(w.root, 'sh-tabs')[0], tabs = () => all(w.root, 'sh-tab');
   const key = (k) => { let stopped = false; for (const f of strip.listeners.keydown ?? []) f({ key: k, preventDefault() {}, stopPropagation() { stopped = true; } }); return stopped; };
   const open = () => tabs().findIndex((t) => t.attrs['aria-selected'] === 'true');
-  const first = [0, -1, -1, -1, -1, -1, -1, -1, -1];   // nine sections: the Folios and eight of wares - no Aurum's
+  const first = [0, -1, -1, -1, -1, -1, -1, -1, -1, -1];   // ten sections: the Folios and nine of wares - no Aurum's
   assert.deepEqual(tabs().map((t) => t.tabIndex), first);
   assert.equal(key('ArrowRight'), true, 'the strip keeps its keys');
   assert.equal(open(), 1);
   assert.equal(doc.activeElement, tabs()[1], 'the focus on the tab opened');
-  key('End'); assert.equal(open(), 8);
+  key('End'); assert.equal(open(), 9);
   key('ArrowRight'); assert.equal(open(), 0, 'round from the last to the first');
-  key('ArrowLeft'); assert.equal(open(), 8);
+  key('ArrowLeft'); assert.equal(open(), 9);
   key('Home'); assert.equal(open(), 0);
   assert.equal(key('Enter'), false, 'any other key is the page\'s');
   assert.deepEqual(tabs().map((t) => t.tabIndex), first);
@@ -255,7 +267,7 @@ test('SHOP: the pause face wires the gem at the end of the row of marks and its 
   const m = rd('src/ui/enhanced/enhancedMenu.js');
   assert.ok(m.includes("const gem = shopGem(home, [mark, envelope, laurel]);"), 'after the laurel');
   assert.ok(m.includes("shopAnchor = anchorSeason(gem, chain, home.querySelector?.('.px-profile'), home);"), 'placed off the chain it is handed, at the row\'s end');
-  assert.ok(m.includes("shopView = shopWindow(document, { flow: shopFlowOf, keep: shopKeep, onClose: closeShop, focus: shopFocusIn, wearer: shopBody, now: shopNow });"), 'AUDIT-STOREFRONT (PIN MOVED): its stages wear the profile\'s body - PIN MOVED (AUDIT-STOREFRONT III B8): its clock the shared one');
+  assert.ok(m.includes("shopView = shopWindow(document, { flow: shopFlowOf, keep: shopKeep, onClose: closeShop, onPostSent: () => { void hooks.post?.()?.refresh?.(); }, focus: shopFocusIn, wearer: shopBody, now: shopNow });"), 'AUDIT-STOREFRONT (PIN MOVED): its stages wear the profile\'s body - PIN MOVED (AUDIT-STOREFRONT III B8): its clock the shared one; a scroll bought, the mailbox read');
   assert.ok(m.includes("for (const n of [stage, home.querySelector?.('.px-profile'), mark, envelope, laurel, gem]) n?.setAttribute?.('inert', '');"));
   assert.ok(m.includes(': shopOpen && shopView ? () => { if (!shopView.back()) closeShop(); }'), 'Escape - PIN MOVED (AUDIT-STOREFRONT III C8): an open folio back to its covers first');
   assert.equal(m.split('stopShop();').length - 1, 2, 'a rebuild and the unmount');

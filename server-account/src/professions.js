@@ -54,7 +54,7 @@ import {
   STORES_MAX, WITHDRAW_MAX, PROF_OPS_MAX, PROF_OPS_WINDOW_S, HARVEST_LATE_S, HARVEST_EARLY_S,
   PROF_RID_RE, PROF_XP_MAX, profSwitchOf, basketStep, herbKey, professionOfFamily, courtWritCount, COURT_WRITS_PER_DAY,
   glintsMax, smeltRecipe, SMELT_MAX, smeltXp, DEEP_UNCONFIRMED_PER_DAY,   // CAP-OFF: no day's cap to import
-  xpForRank, JOURNEYMAN_RANK, CRAFTS_ABOVE_JOURNEYMAN,   // AUDIT FB1018f L5-1: the crafter's limit read in the decision (craftCapSql)
+  xpForRank, JOURNEYMAN_RANK, CRAFTS_ABOVE_JOURNEYMAN, isCraftTrack,   // AUDIT FB1018f L5-1: the crafter's limit read in the decision (craftCapSql)
   stockOf, STOCK_MAX, withdrawable, cutsMax, workPer, workSpecRank, hideOfFoe, HIGH_HIDES_PER_DAY, HIGH_HIDE_TIER,
   HAUL_YIELD, FISH_KEY, haulTier,   // PROF8
   herbXpTier,   // HERB-XP
@@ -155,13 +155,16 @@ export function trackView(row, profession, nowS) {
   const free = SPEC_RANKS.filter((r) => (Number(row?.free_respec ?? 0) & freeBit(r)) !== 0);
   const trial = Object.fromEntries(SPEC_RANKS.map((r) => [r, specTrialUntil(row, r, nowS)]).filter(([, at]) => at !== null));
   const lock = respecLockUntil(row, nowS);
-  return { profession: trackOf(profession), xp, rank: rankOfXp(xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };
+  const placed = Number(row?.past_journeyman ?? 0) === 1 ? { pastJourneyman: true } : {};
+  return { profession: trackOf(profession), xp, rank: rankOfXp(xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}), ...placed };
 }
+/** A track row's columns, and `past_journeyman` 1 where its player specialized in the craft (prof_places). */
+export const TRACK_COLUMNS = 't.*, EXISTS (SELECT 1 FROM prof_places q WHERE q.player = t.player AND q.char_id = t.char_id AND q.profession = t.profession) AS past_journeyman';
 /** CRAFT3: a rank's bit in a track's `free_respec` (0088) - 1 the choice at 50, 2 at 100. */
 export const freeBit = (rank) => (rank === 50 ? 1 : rank === 100 ? 2 : 0);
 /** GATHER-SPEED: a track's row as a statement, for a batch (trackRow asks it alone). */
 const trackStatement = (db, player, character, profession) =>
-  db.prepare('SELECT * FROM prof_tracks WHERE player = ?1 AND char_id = ?2 AND profession = ?3').bind(player, character, trackOf(profession));
+  db.prepare(`SELECT ${TRACK_COLUMNS} FROM prof_tracks t WHERE t.player = ?1 AND t.char_id = ?2 AND t.profession = ?3`).bind(player, character, trackOf(profession));
 export const trackRow = (db, player, character, profession) => trackStatement(db, player, character, profession).first();
 /** A Stores row's origin as a count's name - own, bought (with Drakes), GOLD-MARKET's gold (bought with gold) or AUDIT
  *  BAG-CRAFT's loose (a station's put-in the count did not hold - bagLaw.js LOOSE_ORIGIN). */
@@ -262,18 +265,21 @@ export const craftedBySql = (p) => `(SELECT provenance FROM prof_crafts WHERE pl
 /** THE UNITS A STATION MAY SPEND - a craft, a smelt, a brew, a temper, a Master's work: every origin (bagLaw.js
  *  STATION_ORIGINS); spent by `workStatements`, loose first. */
 export const workableSql = (p, c, m) => `COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ${p} AND char_id = ${c} AND material = ${m} AND origin IN (${originsSql(STATION_ORIGINS)})), 0)`;
-/** AUDIT FB1018f L5-1 (the crafter's limit was not one decision): THE CRAFTER'S LIMIT IN SQL - professionLaw craftXpCap's
- *  ceiling over `profession`'s track (a discipline its craft's), read off the character's tracks as they stand when the
- *  statement runs: one XP short of rank 51 where CRAFTS_ABOVE_JOURNEYMAN of its other crafts hold rank 51's XP, else
- *  Master's. Every act's decision and its track's write read it in the act's own batch (a D1 batch is one transaction):
- *  the cap was craftXpCap of a SELECT several awaits before the batch, bound in as a literal, so two acts at once on two
- *  tracks at 50 with one other craft past each read one past, each bound Master's 100,000 and both crossed - three past,
- *  and every craft of the three then held at 26,009 for good (nothing lowers a track). `p` and `c` the player's and the
- *  character's SQL. Pinned to craftXpCap over every craft and every standing of the others (fb1018f_craftlimit.test.js). */
+/**
+ * The crafter's limit in SQL: professionLaw craftXpCap's ceiling over `profession`'s track, read off the character's
+ * tracks and places as they stand when the statement runs. Every act's decision and its track's write read it in the
+ * act's own batch, so two acts at once can never carry two crafts past rank 50 together. `p` and `c` the player's and
+ * the character's SQL. Pinned to craftXpCap over every standing (fb1018f_craftlimit.test.js).
+ * @param {string} p @param {string} c @param {string} profession
+ */
 export function craftCapSql(p, c, profession) {
   const own = trackOf(profession), past = xpForRank(JOURNEYMAN_RANK + 1);
+  if (!isCraftTrack(own)) return String(PROF_XP_MAX);
   const others = PROFESSIONS.filter((x) => x.kind === 'crafting' && x.id !== own).map((x) => `'${x.id}'`).join(', ');
-  return `(CASE WHEN (SELECT COUNT(*) FROM prof_tracks WHERE player = ${p} AND char_id = ${c} AND profession IN (${others}) AND xp >= ${past}) >= ${CRAFTS_ABOVE_JOURNEYMAN} THEN ${past - 1} ELSE ${PROF_XP_MAX} END)`;
+  const placed = `(EXISTS (SELECT 1 FROM prof_tracks WHERE player = ${p} AND char_id = ${c} AND profession = '${own}' AND xp >= ${past})
+    OR EXISTS (SELECT 1 FROM prof_places WHERE player = ${p} AND char_id = ${c} AND profession = '${own}'))`;
+  const othersPast = `(SELECT COUNT(*) FROM prof_tracks WHERE player = ${p} AND char_id = ${c} AND profession IN (${others}) AND xp >= ${past})`;
+  return `(CASE WHEN NOT ${placed} OR ${othersPast} >= ${CRAFTS_ABOVE_JOURNEYMAN} THEN ${past - 1} ELSE ${PROF_XP_MAX} END)`;
 }
 /** A character's harvests today, by profession. */
 async function todayOf(db, player, character, day) {
@@ -336,7 +342,7 @@ export async function profState({ db, nowS }, player, env, { character } = {}) {
   // the day's harvests, the Court's writs and the hides and hauls - where they were eight trips in a row (WOVEN-PAYS adds
   // the cloth's silver counts, CRAFT-HALL `made`; MASTER-ART today's Master's work)
   const [rows, stores, taken, carriedRows, today, writs, hunt, hauls, silverRows, made, master] = await readAll(db, [
-    db.prepare('SELECT * FROM prof_tracks WHERE player = ?1 AND char_id = ?2').bind(player.id, character),
+    db.prepare(`SELECT ${TRACK_COLUMNS} FROM prof_tracks t WHERE t.player = ?1 AND t.char_id = ?2`).bind(player.id, character),
     db.prepare('SELECT material, origin, qty FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND qty > 0 ORDER BY material').bind(player.id, character),
     db.prepare('SELECT node, kind FROM node_harvests WHERE player = ?1 AND char_id = ?2 AND day = ?3').bind(player.id, character, day),
     // BAG1: what the service counts the character as carrying, in the Stores' shape
@@ -380,6 +386,8 @@ export async function profState({ db, nowS }, player, env, { character } = {}) {
     // a station's work checks its fee's voucher (stationVouchers.js): a page pays through its home. With no vault key
     // no voucher could be read, so the page pays itself
     stations: env?.VAULT_KEY ? 1 : 0,
+    // a Profession Scroll is read through the home on the same key (profScroll.js)
+    scrolls: env?.VAULT_KEY ? 1 : 0,
   };
 }
 

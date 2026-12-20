@@ -17,6 +17,8 @@ import { mintBinder } from '../../../src/systems/iliac/iliacItems.js';
 import { weirKeys } from '../../../src/systems/eliteGates/weirKey.js';
 import { newDragonMount } from '../../../src/systems/dragon/dragonMount.js';
 import { soulCakes, hearthOffering, isHearthOffering, isSoulCake } from '../../../src/systems/festival/soulCake.js';
+import { scrollRecord } from '../../../src/net/scrollLaw.js';
+import '../../../src/systems/scrolls/scrolls.js';
 import { brokerStock, brokerSale, brokerDay, dismantleStones, DISMANTLE_INSTEAD } from '../../../src/systems/sigil/sigilBroker.js';
 import { wareItem, discardFaces, bindFestival, DISCARD_FINAL, _resetFestivalClientForTests } from '../../../src/systems/festival/festivalClient.js';
 import { festivalRefusalText } from '../../../src/systems/festival/festivalWords.js';
@@ -94,6 +96,7 @@ test('BOUND-DESTROY the law: gear bound by its own mark and the two festival fac
   const rowMinted = {
     570: sigilStone(), 571: welkyndShards(3), 572: portalStones(2), 575: weirKeys(2), 577: mintPortalBook(), 580: mintWallet(), 582: mintBinder(),
     1820: newDragonMount({ id: 'dg0123456789abcdef' }), 2000: soulCakes(1), 2001: hearthOffering(1),
+    2100: setItemFields(scrollRecord('profession')), 2101: setItemFields(scrollRecord('mastery')),
   };
   assert.deepEqual(Object.keys(rowMinted).map(Number), [...BOUND_TEMPLATES], 'every bound row has its piece here');
   assert.deepEqual(BOUND_TEMPLATES.map((i) => [i, discardRefusal(rowMinted[i])]), BOUND_TEMPLATES.map((i) => [i, [SOUL_CAKE_TEMPLATE, HEARTH_OFFERING_TEMPLATE].includes(i) ? null : 'kept']));

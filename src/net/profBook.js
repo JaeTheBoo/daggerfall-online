@@ -194,6 +194,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
     closed: new Map(),
     /** Whether the service checks a station's voucher (net/stationLaw.js); an older one does not, and the page pays */
     stations: false,
+    /** Whether the service reads a Profession Scroll's voucher (net/scrollVoucher.js); an older one does not */
+    scrolls: false,
   };
   /** @type {((v: string, rs: string) => void) | null} who asks a fee back on the service's signed refusal of its work */
   let stationRefund = null;
@@ -329,6 +331,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
     applyHauls(data?.hauls);
     state.made = madeOf(data?.made);   // CRAFT-HALL
     state.stations = data?.stations === 1;
+    state.scrolls = data?.scrolls === 1;
     // MASTER-ART: the day's work as the service says it; the last one's card kept for its own character alone
     state.master = { made: typeof data?.master?.made === 'boolean' ? data.master.made : null, last: was === state.character ? state.master.last : null };
   }
@@ -485,7 +488,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       return t;
     },
     /** CRAFT-LIMIT-SAID (FIELD BUGS 2026-10-18f): the crafter's limit over a craft's track as the service last said the
-     *  character's tracks (professionLaw craftLimitOf - `{ cap, room, by, rank }`, the law the service's decisions bind;
+     *  character's tracks (professionLaw craftLimitOf - `{ cap, room, by, rank, held, choose }`, the law the service's decisions bind;
      *  AUDIT FB1018f L5-2: `rank` the rank it is held at) - a discipline its craft's. */
     limit(profession) { return craftLimitOf(state.tracks.values(), profession); },
     /** One material's count in the Stores, own and bought (GOLD-MARKET: and `gold`, bought with gold, where held). */
@@ -1235,6 +1238,37 @@ export function createProfBook({ door, storage = null, character = () => null, n
         return r;
       })();
       return m.promise;
+    },
+
+    /**
+     * A Profession Scroll read: craft `profession` taken back to rank 50 on the home's voucher `v`
+     * (server-account/src/profScroll.js). The answer's track is laid on the state; a refusal carries `rs`, the signed
+     * word the home gives the scroll back on. @param {string} profession @param {string} v
+     */
+    async readScroll(profession, v) {
+      const c = character();
+      if (!c) return { ok: false, error: 'prof-character' };
+      const r = await ask(() => door.scroll(c, trackOf(profession), v));
+      if (r?.ok) applyTrack(r.data?.track);
+      else shutBy(r);
+      return r;
+    },
+
+    /**
+     * Its player specializes in craft `profession`, so it can rise past rank 50
+     * (server-account/src/craftSpecialize.js). The answer's track is laid on the state; a refusal that says both places
+     * are taken reads the state again. @param {string} profession
+     */
+    async specialize(profession) {
+      const c = character();
+      if (!c) return { ok: false, error: 'prof-character' };
+      const r = await ask(() => door.specialize(c, trackOf(profession)));
+      if (r?.ok) applyTrack(r.data?.track);
+      else {
+        shutBy(r);
+        if (r?.error === 'prof-specialize-full') await book.refresh({ force: true });
+      }
+      return r;
     },
   };
 

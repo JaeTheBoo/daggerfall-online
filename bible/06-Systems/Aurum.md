@@ -1,7 +1,8 @@
 # Aurum
 
-Aurum is the account's currency, shared by every character, and buys cosmetics only: every ware in the shop
-(`06-Systems/Storefront.md`), the Battle Pass's tracks and items (`06-Systems/Battle-Pass.md`), and five daily deals.
+Aurum is the account's currency, shared by every character. It buys every ware in the shop
+(`06-Systems/Storefront.md`): the cosmetics and the two respec scrolls (`06-Systems/Respec-Scrolls.md`). It also buys
+the Battle Pass's tracks and items (`06-Systems/Battle-Pass.md`) and five daily deals.
 It is earned in play (deeds, weekly feats, a coffer in every dungeon that fills each week), paid to Patreon supporters
 and given as gifts. It is never sold for money. The player meets it in the shop's head (a coin and a number), its
 **Daily Deals** section, and the coffers in dungeons. DFU has no accounts, shop or out-of-game currency.
@@ -22,6 +23,7 @@ kind and ref, so none is written twice:
 | `gift` | the gift's key | the gift's Aurum, once |
 | `staff` | `<staff member>:<click>` | an Admin's gift from the staff page (`server-account/src/staffAurum.js`), once a press |
 | `buy` | the ware | its price, negative |
+| `scroll` | `<ware>:<buy id>` | a scroll's price, negative, one line a buy |
 | `track` | `<season>:premium` | the premium track's price, negative |
 | `panel` | `<season>:<item>` | the item's price, negative |
 
@@ -77,7 +79,8 @@ day.
 
 ## Rules
 
-- Aurum buys cosmetics only: never traded, never gold, never power (the owner).
+- Aurum buys cosmetics and the two respec scrolls, and is never traded and never gold; no cash shop is tied to it
+  (the owner).
 - Nothing is sold for money, Aurum included; prices stand at $1 = 100 Aurum; daily deals are a quarter off (the owner).
 - A coffer fills again each UTC week: one per dungeon, once a week per account (Mac).
 - A coffer pays 5 to 10 Aurum, and no daily cap holds the claims (Mac).

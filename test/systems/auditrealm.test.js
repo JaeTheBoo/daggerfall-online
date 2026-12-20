@@ -39,6 +39,7 @@ import { MUSIC_SHEET_ROW } from '../../src/systems/musicSheetRow.js';   // MUSIC
 import { SOUL_CAKE_ROW, HEARTH_OFFERING_ROW } from '../../src/systems/festival/soulCake.js';   // WITCH1: the twenty-first - the Soul Cake and the Hearth Offering, bound
 import { STARGLASS_ROW } from '../../src/systems/starfall/starglass.js';   // STAR7: the twenty-second - Starglass, not bound
 import { LOCKPICK_ROW } from '../../src/systems/lockpick/lockpickItem.js';   // LOCKPICK: the Lockpick, not bound
+import { SCROLL_ROWS } from '../../src/systems/scrolls/scrolls.js';   // the Profession and Mastery Scrolls, bound
 import { createTradePack, tradeRefusal } from '../../src/systems/tradePack.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { realmIo, realmCreate, realmFetch, realmPut, realmTradeCall, realmJoin, realmDelete, createRealmSession, realmGoldAct, realmTradeEscrow } from '../../src/systems/realmSaves.js';
@@ -185,6 +186,7 @@ test('AUDIT REALM F1: BOUND_TEMPLATES is every row the game registers with `boun
     DRAGON_MOUNT_ROW,   // DRAGON5: the Dwarven Dragon - bound (and pack-only): a tame is its character's alone
     ...HAND_WRAPS_TEMPLATES,   // HAND-WRAPS: the Hand Wraps - not bound: a weapon changes hands
     ...PORTAL_BOOK_TEMPLATES,   // PORTAL-BOOK (PIN MOVED): the Portal Book - bound (and pack-only), as the wallet
+    ...SCROLL_ROWS,   // the scrolls - bound (and pack-only): bought for Aurum, read by the character who claimed them
   ];
   assert.deepEqual(rows.filter((t) => t.bound === true).map((t) => t.index).sort((a, b) => a - b), [...BOUND_TEMPLATES]);
   assert.ok(BOUND_TEMPLATES.includes(SIGIL_STONE_TEMPLATE));
@@ -207,7 +209,7 @@ test('AUDIT REALM F1: BOUND_TEMPLATES is every row the game registers with `boun
     }
   };
   walk('src');
-  assert.deepEqual(registrars.sort(), ['src/systems/ayleidStones.js', 'src/systems/comeSailAway/comeSailAwayItems.js', 'src/systems/deepWater/deepWatersFishItems.js', 'src/systems/dragon/dragonMount.js', 'src/systems/eliteGates/weirKey.js', 'src/systems/festival/soulCake.js', 'src/systems/foraging/foragingInstall.js', 'src/systems/gate/gateSpoils.js', 'src/systems/gems.js', 'src/systems/handWraps.js', 'src/systems/iliac/iliacItems.js', 'src/systems/legacy/heirloom.js', 'src/systems/livingWorld/keepsake.js', 'src/systems/lockpick/lockpickItem.js', 'src/systems/musicSheetRow.js', 'src/systems/naval/navalStores.js', 'src/systems/naval/tradeGoods.js', 'src/systems/naval/treasureCharts.js', 'src/systems/pistolet.js', 'src/systems/professions/profTemplates.js', 'src/systems/rest/restItems.js', 'src/systems/roleplayRealismItems/rriInstall.js', 'src/systems/starfall/starglass.js', 'src/systems/survival/items.js', 'src/systems/thunderlock.js', 'src/systems/upkeep/upkeepItemRows.js', 'src/systems/walletItem.js']);   // SEA-REPAIR: the ninth, the carpenter's stores; REST6: the tenth, the rest supplies; LW6c: the eleventh, the keepsake; LEGACY4: the twelfth, an ancestor's remains; LOOT21: the fourteenth, the Ayleid stones
+  assert.deepEqual(registrars.sort(), ['src/systems/ayleidStones.js', 'src/systems/comeSailAway/comeSailAwayItems.js', 'src/systems/deepWater/deepWatersFishItems.js', 'src/systems/dragon/dragonMount.js', 'src/systems/eliteGates/weirKey.js', 'src/systems/festival/soulCake.js', 'src/systems/foraging/foragingInstall.js', 'src/systems/gate/gateSpoils.js', 'src/systems/gems.js', 'src/systems/handWraps.js', 'src/systems/iliac/iliacItems.js', 'src/systems/legacy/heirloom.js', 'src/systems/livingWorld/keepsake.js', 'src/systems/lockpick/lockpickItem.js', 'src/systems/musicSheetRow.js', 'src/systems/naval/navalStores.js', 'src/systems/naval/tradeGoods.js', 'src/systems/naval/treasureCharts.js', 'src/systems/pistolet.js', 'src/systems/professions/profTemplates.js', 'src/systems/rest/restItems.js', 'src/systems/roleplayRealismItems/rriInstall.js', 'src/systems/scrolls/scrolls.js', 'src/systems/starfall/starglass.js', 'src/systems/survival/items.js', 'src/systems/thunderlock.js', 'src/systems/upkeep/upkeepItemRows.js', 'src/systems/walletItem.js']);   // SEA-REPAIR: the ninth, the carpenter's stores; REST6: the tenth, the rest supplies; LW6c: the eleventh, the keepsake; LEGACY4: the twelfth, an ancestor's remains; LOOT21: the fourteenth, the Ayleid stones
   // and the honest client never offers one: the window's pack refuses it before a half is ever written
   const holder = { items: [{ ...sigilStone(), stackCount: 2 }], goldPieces: 0 };
   assert.equal(createTradePack(holder).offerable(holder.items[0]), tradeRefusal(holder.items[0]));

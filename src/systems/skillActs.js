@@ -118,6 +118,14 @@ export function trainPrice(entity, a) {
 const sessionTally = (k, roll) => (10 + Math.floor(roll() * 11)) * (SKILL_ADVANCEMENT_MULTIPLIER[k] ?? 1);
 
 /**
+ * An act's lists go whole: a save that never passed 100 holds no progress yet, so every skill starts at none.
+ * @param {any} entity
+ */
+export function progressWhole(entity) {
+  if (!Array.isArray(entity.skillProgress)) entity.skillProgress = new Array(entity.skillUses?.length ?? 35).fill(0);
+}
+
+/**
  * The raise: DFU's pass on the character's clock, with no six-hour wait online. The level-up stays its own act, so the
  * pass never spends a level here, and only the classic leveling is played online. The uses a raise still owes (`a.o`,
  * the home's) pass first, and the pass then weighs only the uses gained since.
@@ -126,8 +134,7 @@ const sessionTally = (k, roll) => (10 + Math.floor(roll() * 11)) * (SKILL_ADVANC
 export function raiseRule(entity, a = {}) {
   const minutes = minutesOf(entity);
   if (!entity.chargenDone || usesVirtueLeveling(entity)) return refused();
-  // an act's lists go whole, and a save that never passed 100 holds no progress yet: the pass's own start for it
-  if (!Array.isArray(entity.skillProgress)) entity.skillProgress = new Array(entity.skillUses?.length ?? 35).fill(0);
+  progressWhole(entity);
   if (Array.isArray(a?.o)) owedPass(entity, a.o, minutes);
   raiseSkills(entity, minutes, () => 0, () => {});
   return { ok: true, text: '' };

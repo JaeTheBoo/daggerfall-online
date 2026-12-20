@@ -103,7 +103,8 @@ test('PROF11 law: the bench\'s XP - 20 a tier a unit of work at the RANK\'s own 
   // the crafter's limit stands over Masonry as over every craft
   assert.equal(craftXpCap('masonry', { smithing: 60, provisioning: 70 }), xpForRank(51) - 1);   // PIN MOVED (CRAFT3): Carpentry is Building's with Masonry now - the two other crafts past 50 are tracks (Smithing, Provisioning)
   assert.equal(craftXpCap('masonry', { building: 70, smithing: 60 }), xpForRank(PROF_RANK_MAX), 'Masonry raises Building - its own track is none of the two');   // PIN MOVED (CRAFT3): the ranks are the tracks'
-  assert.equal(craftXpCap('masonry', { smithing: 60, mining: 90 }), xpForRank(PROF_RANK_MAX));
+  assert.equal(craftXpCap('masonry', { smithing: 60, mining: 90 }, ['building']), xpForRank(PROF_RANK_MAX), 'Building specialized in, Masonry rises');
+  assert.equal(craftXpCap('masonry', { smithing: 60, mining: 90 }), xpForRank(51) - 1, 'not specialized in, it stops at 50');
 });
 
 // ─── THE SPECIALISATIONS (3.3) ───────────────────────────────────────

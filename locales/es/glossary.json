@@ -473,5 +473,7 @@
  "NPCs": "PNJ",
  "Skin card (the profile's card)": "tarjeta Skin",
  "Rejected: (a refusal)": "Rechazado:",
- "imprint (one use of a Legendary's power)": "impronta"
+ "imprint (one use of a Legendary's power)": "impronta",
+ "specialise in a craft (lets it pass rank 50, at most two crafts; not a specialisation perk)": "especializarse en (un oficio)",
+ "Profession Scroll": "Pergamino de oficio"
 }

@@ -448,5 +448,7 @@
  "Filter (a list's box)": "Филтър",
  "Skin card (profile window)": "картата Облик",
  "Layered Gearing (mod name, never changes)": "Layered Gearing",
- "imprint (one use of a Legendary's power)": "отпечатък"
+ "imprint (one use of a Legendary's power)": "отпечатък",
+ "specialise in a craft (lets it pass rank 50, at most two crafts; not a specialisation perk)": "да се специализирате в (занаят)",
+ "Profession Scroll": "Свитък на професията"
 }
