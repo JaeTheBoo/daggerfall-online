@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world417: '754fd0ab41aecaad985e103473e2ff61624b4a433c3bcec156c4c2e4098449ea',   // world416's relay whose bundle staggers a foe a fatigue drain empties, with a second wind for elites; no law of the relay's changes
   world416: 'd88674570427b1cc7de0afc2c153af2c29cb1152fcdccfbd2d767423ce553042',   // world415's relay whose item law knows the Profession and Mastery Scrolls, and whose homes take a Profession Scroll for its read and give it back on the service's refusal, and take a Mastery Scroll for the judge's read, and whose profession law holds a craft at rank 50 until its player specializes in it
   world415: '46316e5ad6d05109ea790c1ff41142c504bd28ad45edf3239cbdc313ac7f6e70',   // world414's relay whose bundle knows the Orc, a ninth playable race; no law of the relay's changes
   world414: '60af69b471e74b888c9886834dcb3c7ae23c31840badc96c972c5e6bbccd3d7f',   // world413's relay whose Wild Zone cell takes a carried count's whole with its health

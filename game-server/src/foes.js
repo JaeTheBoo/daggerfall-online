@@ -988,6 +988,8 @@ export class RoomFoes {
     // What the server holds on a led foe, which its page shows, since only its page moves it and swings it.
     const fx = f.led && !f.dead ? lingerList(e) : [];
     if (fx.length) r.fx = fx;
+    // each drain that left a led foe with no fatigue: its page staggers its brain at each new count
+    if (f.led && !f.dead && f.emptyDrains) r.xd = f.emptyDrains;
     if (f.gender === 'female') r.x = 1;
     // An asked foe names its asker and the ask's number, so each page finds its own foe, or its puppet of it.
     if (f.asked && (full || !f.askSent)) {
@@ -1015,7 +1017,7 @@ export class RoomFoes {
     if (traited) Object.assign(r, traitWire(e));
     // a held revenant that is down, and its last stands so far: its page plays what comes next
     Object.assign(r, revenantWire(f));
-    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
+    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.xd ?? ''},${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
     // Its wind-up, its stagger and its overreach, as a room host streams its own: each client draws them on its puppet.
     const sent = key + windupWire(f, r);
     if (!full && f.sent === sent && f.maxSent) return null;

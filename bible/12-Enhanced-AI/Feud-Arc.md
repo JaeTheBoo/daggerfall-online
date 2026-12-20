@@ -28,6 +28,11 @@ stand's burst) wait for Enhanced AI; the rest run without it.
   signature from rank 3. They run longer. Paralysis still stops them.
 - **Missing costs.** A blow that finds no one leaves its foe overreached (`PUNISH_S`, 0.8 to 1.4 s by shape), taking
   x1.3, and the first blow landed staggers it. Leaving the shape in its last 0.25 s is a perfect dodge: a window x1.5.
+- **Empty fatigue.** A fatigue drain that leaves a living foe with none staggers it as a broken wind-up does
+  (`src/ai/tactics.js` `exhaustionStagger`, from `src/characters/enemy/foeFatigue.js`). Each landing and each round
+  of a fatigue spell on an empty foe can do it, within the same 3 s guard. An elite, a champion, a revenant or a
+  world boss then catches a second wind: no such stagger for `SECOND_WIND` (15 s) after the stagger ends. A staff
+  event's boss is never staggered. In DFU an enemy's empty fatigue does nothing.
 - **Patterns.** Wind-up lengths vary; a lunge tracks for its first half; higher-tier blades feint (a feint never
   glints); brutes chain two blows.
 - **Shapes.** Lunge, sweep and slam (`12-Enhanced-AI/Tactics-Arc.md`), plus the ring (safe at its feet), the charge, the leap and the archer's
@@ -36,8 +41,10 @@ stand's burst) wait for Enhanced AI; the rest run without it.
   their family's whole set and wind up more often; cooldowns shorten by tier.
 - **Online.** A wind-up rides the foe stream; peers see it, a foe can wind up at the peer it hunts, and each client
   judges its own feet. Poise filled by peers counts. The game server judges the seat where its own screen showed the
-  landing, and its foes take no poise (`Server-Combat.md`).
-- **On screen.** The enhanced target bar shows poise and the stagger; hit words say what a blow did.
+  landing, and its foes take no poise, though a fatigue spell that empties one staggers it (`Server-Combat.md`). A
+  held foe is staggered on the page that steps it, when the server says a drain emptied it.
+- **On screen.** The enhanced target bar shows poise and the stagger; hit words say what a blow did. Under a
+  staggered foe's health the "Staggered" track starts full and empties as the stagger ends (`poiseTrack`).
 
 ### RVN (`src/systems/revenant/revenantFeud.js`)
 
