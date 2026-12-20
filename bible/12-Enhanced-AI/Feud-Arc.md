@@ -41,7 +41,8 @@ stand's burst) wait for Enhanced AI; the rest run without it.
   their family's whole set and wind up more often; cooldowns shorten by tier.
 - **Online.** A wind-up rides the foe stream; peers see it, a foe can wind up at the peer it hunts, and each client
   judges its own feet. Poise filled by peers counts. The game server judges the seat where its own screen showed the
-  landing, and its foes take no poise, though a fatigue spell that empties one staggers it (`Server-Combat.md`).
+  landing, and its foes take no poise, though a fatigue spell that empties one staggers it (`Server-Combat.md`). A
+  held foe is staggered on the page that steps it, when the server says a drain emptied it.
 - **On screen.** The enhanced target bar shows poise and the stagger; hit words say what a blow did. Under a
   staggered foe's health the "Staggered" track starts full and empties as the stagger ends (`poiseTrack`).
 

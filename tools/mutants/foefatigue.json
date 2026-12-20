@@ -1,0 +1,38 @@
+[
+  {
+    "name": "FOEFATIGUE-held-count-off-the-record-key",
+    "file": "game-server/src/foes.js",
+    "old": "${r.c ?? ''},${r.xd ?? ''},${r.fx ?? ''}",
+    "new": "${r.c ?? ''},${r.fx ?? ''}",
+    "tests": [
+      "test/server/gameserver_ledpage.test.js"
+    ]
+  },
+  {
+    "name": "FOEFATIGUE-held-drain-uncounted",
+    "file": "game-server/src/spells.js",
+    "old": "      drainFatigue: (n) => (f.led ? ledFatigueDrain(f, n) : drainFoeFatigue(f, n)), // a led foe's brain is its page's\n",
+    "new": "      drainFatigue: (n) => drainFoeFatigue(f, n),\n",
+    "tests": [
+      "test/server/gameserver_ledpage.test.js"
+    ]
+  },
+  {
+    "name": "FOEFATIGUE-held-count-unread-on-the-page",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "        if (!f.puppet && !f.dead) staggerAtEmptyDrains(f, r.xd, r.i);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "FOEFATIGUE-held-count-every-repeat",
+    "file": "src/characters/enemy/foeFatigue.js",
+    "old": "  if (/** @type {number} */ (count) <= seen) return false;\n",
+    "new": "",
+    "tests": [
+      "test/characters/enemy/foefatigue.test.js"
+    ]
+  }
+]

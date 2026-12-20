@@ -14,6 +14,7 @@ import { noteLedHeight, toldUnderRefuse } from './ledTold.js';
 import { tell } from './measure.js';
 import { clockCause, clockFinding, countUnasked } from './ledClockWhy.js';
 import { BLOW_REFUSALS } from './refusalTally.js';
+import { drainLeavesEmpty } from '../../src/characters/enemy/foeFatigue.js';
 
 /** How far from its asker's body a led foe may be stood, in metres: a camp at the edge of sight. */
 export { LED_STAND_M, ledStandOff };
@@ -154,6 +155,16 @@ export function ledDeclared(room, f, seat, s, hit, nowMs) {
   // the page's own blow ended the seat's normal concealments on its page: they end here too, and no one else's ends them
   if (hit.dmg > 0 && (own || hit.wy === 'other')) unveil(room, seat, nowMs);
   return room._land(f, seat, Math.max(0, hit.dmg), nowMs, { kind: hit.kind, weapon: null }, { told: hit.wy ?? 'own' });
+}
+
+/**
+ * A fatigue drain on a led foe. The server holds its fatigue but its page holds its brain, so each drain that leaves it
+ * with none is counted (`emptyDrains`, its record's `xd`), and the page staggers it at each new count
+ * (foeFatigue.js staggerAtEmptyDrains).
+ * @param {any} f a led foe @param {number} amount raw fatigue points
+ */
+export function ledFatigueDrain(f, amount) {
+  if (drainLeavesEmpty(f, amount)) f.emptyDrains = (f.emptyDrains ?? 0) + 1;
 }
 
 /** Whether a led foe's blow reaches a body at `feet`: the bodies the server believes, a foe's reach apart. */

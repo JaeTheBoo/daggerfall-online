@@ -12,7 +12,7 @@ import { EnemyAI } from '../../../src/characters/enemy/enemyMotor.js';
 import { EnemyAttack } from '../../../src/characters/enemy/enemyAttack.js';
 import { MOBILE_TYPES as M } from '../../../src/characters/mobile/mobileTypes.js';
 import { ENEMY_BASICS } from '../../../src/characters/enemy/enemyBasics.js';
-import { drainFoeFatigue, restoreFoeFatigue } from '../../../src/characters/enemy/foeFatigue.js';
+import { drainFoeFatigue, drainLeavesEmpty, staggerAtEmptyDrains, restoreFoeFatigue } from '../../../src/characters/enemy/foeFatigue.js';
 import { setTacticsClock, resetTactics, noteLocalPlayer, windupStruck, staggeredNow, poiseTrack } from '../../../src/ai/tactics.js';
 import { liveBlows, resetBlows, BLOW_COOLDOWN_MIN } from '../../../src/ai/foeBlows.js';
 import { blowWire } from '../../../src/ai/puppetBlows.js';
@@ -197,7 +197,6 @@ test('every foe pool and the game server drain and restore a foe\'s fatigue thro
     ['src/scenes/exterior.js', 'g'],
     ['src/scenes/world.js', 'g'],
     ['src/scenes/worldModes.js', 'foe'],
-    ['game-server/src/spells.js', 'f'],
   ];
   for (const [path, foeName] of sites) {
     const source = readSource(path);
@@ -205,4 +204,43 @@ test('every foe pool and the game server drain and restore a foe\'s fatigue thro
     assert.ok(source.includes(`restoreFatigue: (n) => restoreFoeFatigue(${foeName}, n),`), `${path} restores through it`);
     assert.equal(/\.entity\.fatigue = Math\.max\(0,/.test(source), false, `${path} keeps no drain of its own`);
   }
+  // the game server: a foe it steps drains through the door, a led foe's drain is counted for its page
+  const server = readSource('game-server/src/spells.js');
+  assert.ok(server.includes('drainFatigue: (n) => (f.led ? ledFatigueDrain(f, n) : drainFoeFatigue(f, n)),'), 'the server drains through the door');
+  assert.ok(server.includes('restoreFatigue: (n) => restoreFoeFatigue(f, n),'), 'and restores through it');
+  assert.ok(readSource('game-server/src/ledFoes.js').includes('if (drainLeavesEmpty(f, amount)) f.emptyDrains = (f.emptyDrains ?? 0) + 1;'), 'a led foe\'s empty drains are counted');
+  assert.ok(readSource('game-server/src/foes.js').includes('if (f.led && !f.dead && f.emptyDrains) r.xd = f.emptyDrains;'), 'and ride its record');
+  assert.ok(readSource('src/scenes/gsLedHost.js').includes('if (!f.puppet && !f.dead) staggerAtEmptyDrains(f, r.xd, r.i);'), 'which staggers the page\'s own held foe');
+});
+
+test('a drain says whether it left a living foe with none, each time: the game server counts these for a held foe', () => {
+  const held = { entity: { health: 30, fatigue: 500 }, dead: false };
+  assert.equal(drainLeavesEmpty(held, 400), false);
+  assert.equal(held.entity.fatigue, 100);
+  assert.equal(drainLeavesEmpty(held, EMPTYING_DRAIN), true);
+  assert.equal(held.entity.fatigue, 0, 'never below none');
+  assert.equal(drainLeavesEmpty(held, 10), true, 'each drain on an empty foe counts again');
+  assert.equal(drainLeavesEmpty(held, 0), false, 'no drain, no count');
+  held.entity.health = 0;
+  assert.equal(drainLeavesEmpty(held, 10), false, 'never a body\'s');
+  assert.equal(drainLeavesEmpty(null, 10), false);
+});
+
+test('a held foe staggers on its page at each new count of empty drains the server sends: once a count, inside the stagger\'s guards', () => {
+  const foe = thinkingFoe();
+  assert.equal(staggerAtEmptyDrains(foe, undefined, 7), false, 'a record with no count');
+  assert.equal(staggerAtEmptyDrains(foe, 1, 7), true);
+  assert.equal(foe.ai._tac.state, 'staggered');
+  assert.equal(blowWire(foe.ai).ws, 1, 'the page\'s own stream tells the other players');
+  assert.equal(foe.entity.fatigue, 6400, 'its fatigue is the server\'s: the page drains nothing');
+  runFoes([foe], ORC_STAGGER_SECONDS + TELL.STAGGER_IMMUNE + 0.1);
+  assert.equal(staggerAtEmptyDrains(foe, 1, 7), false, 'the stream repeats a count already seen');
+  assert.equal(staggerAtEmptyDrains(foe, 2, 7), true, 'a new count past the guard');
+  assert.equal(staggerAtEmptyDrains(foe, 3, 7), false, 'one inside the guard is refused');
+  runFoes([foe], ORC_STAGGER_SECONDS + TELL.STAGGER_IMMUNE + 0.1);
+  assert.equal(staggerAtEmptyDrains(foe, 3, 7), false, 'and spent: it is not tried again');
+  assert.equal(staggerAtEmptyDrains(foe, 1, 9), true, 'a new copy of the foe on the server counts afresh');
+  const dead = thinkingFoe();
+  dead.dead = true;
+  assert.equal(staggerAtEmptyDrains(dead, 1, 7), false);
 });

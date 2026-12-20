@@ -31,6 +31,7 @@ import { unveil } from './seatConceal.js';
 import { stockSheet } from './character.js';
 import { bookKey, carriedSpell } from './spellBook.js';
 import { asSeat } from './seatRolls.js';
+import { ledFatigueDrain } from './ledFoes.js';
 import { usedItem, liveTrap } from './itemSpells.js';
 import { VIT_ALLY_M } from './seatVitals.js';
 import { tallyCast, noteChallenge, tellSoul } from './seatEvents.js';
@@ -709,7 +710,7 @@ export class RoomSpells {
       restoreMagicka: (n) => {
         if (n > 0) e.magicka = Math.min(e.maxMagicka ?? Infinity, (e.magicka ?? 0) + n);
       },
-      drainFatigue: (n) => drainFoeFatigue(f, n),
+      drainFatigue: (n) => (f.led ? ledFatigueDrain(f, n) : drainFoeFatigue(f, n)), // a led foe's brain is its page's
       restoreFatigue: (n) => restoreFoeFatigue(f, n),
     };
   }
