@@ -4,9 +4,9 @@
 // first; its foot inside its crater; the rivers' clock; the summits' air eased in past the grid; the doors.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { glslFunctions } from '../glsl.mjs';
+import { installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 import {
   FIRE, LAVA_FS, PLUME_FS, PLUME_VS, FIRE_PROGRAMS, fireUniforms, fireCrown, setFireCommon, RedMountainFire, coneIn, fireCone,
 } from '../../src/render/redMountainFire.js';
@@ -213,7 +213,7 @@ test('AUDIT RED-MOUNTAIN F7: the plume closed into the sky by the ring\'s rim as
 
 test('AUDIT RED-MOUNTAIN N1: the curtain\'s solid follows its ground - on a gullied pixel every point of every run\'s line has the solid 4 m under its ground and its top 22 m over it (one flat quad a run on its two feet left 20 runs open 1.8 m and more under it, worst 32.9 m, and ridges buried its top: walked through at 22 runs) (mutants: the pieces\' cuts; their ground\'s extremes; the margins)', async () => {
   const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  setTamrielFit(null);   // the lore land's own fit, as the game runs
   const { ghostfenceFrame, ghostfencePanel, ghostfenceRunCuts, sampleToPixel } = await import('../../src/world/tamriel/ghostfence.js');
   const { standGhostfence, CURTAIN_SOLID_TOP } = await import('../../src/scenes/ghostfenceBuild.js');
   const { CURTAIN } = await import('../../src/world/tamriel/ghostfenceModel.js');
@@ -264,7 +264,7 @@ test('AUDIT RED-MOUNTAIN N2: the Ghostfence\'s glow drawn after the water and th
 
 test('AUDIT RED-MOUNTAIN G1/G2: no spawned ruin on the Ghostfence\'s line (createSpawnGround, every spawn reader\'s ground: 42 stood on it) and the Overworld\'s route planner across it only at Ghostgate (routeGround\'s openBlocked: an open step into its line refused but at the gate; it walked straight across) (mutants: the spawns\' refusal; the planner\'s; the gate\'s open set)', async () => {
   const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  setTamrielFit(null);   // the lore land's own fit, as the game runs
   const { ghostfenceFrame, ghostfenceShuts, insideGhostfence } = await import('../../src/world/tamriel/ghostfence.js');
   const { createSpawnGround } = await import('../../src/world/spawnedDungeons.js');
   const { routeGround, planRoute } = await import('../../src/systems/travel/travelRoute.js');
@@ -272,7 +272,7 @@ test('AUDIT RED-MOUNTAIN G1/G2: no spawned ruin on the Ghostfence\'s line (creat
   const unread = new Proxy({}, { get: () => { throw new Error('the ground read'); } });
   const ground = createSpawnGround(unread);
   for (const k of [...f.band].slice(0, 20)) { const [x, y] = k.split(',').map(Number); assert.equal(ground(x, y), false, `no ruin on the line at ${k}, its ground unread`); }
-  assert.match(read('src/world/spawnedDungeons.js'), /dry\.set\(key, d = !onGhostfence\(px, py\) && !redMountainLavaIn\(px, py\) && spawnGroundDry\(woods, px, py\)\);/);   // PIN MOVED (LAVA-CLEAR): nor on the lava's pixels
+  assert.match(read('src/world/spawnedDungeons.js'), /dry\.set\(key, d = !onGhostfence\(px, py\) && !redMountainLavaIn\(px, py\) && !carvedWaterNear\(px, py\) && spawnGroundDry\(woods, px, py\)\);/);   // PIN MOVED (LAVA-CLEAR): nor on the lava's pixels
   const { openBlocked } = routeGround(() => 0, () => 100, 20);
   const shut = [...f.band].find((k) => !f.open.has(k)).split(',').map(Number), gate = f.gatePixel.split(',').map(Number);
   assert.equal(openBlocked(shut[0] + 1, shut[1], shut[0], shut[1]), true, 'onto the line');
@@ -293,7 +293,7 @@ test('AUDIT RED-MOUNTAIN G1/G2: no spawned ruin on the Ghostfence\'s line (creat
 
 test('AUDIT RED-MOUNTAIN L1: the snow never lies on Red Mountain\'s ash - each lattice point\'s lines lifted to bare ground by the share of the volcano\'s zone about it (the fire cancelled the cone\'s own height alone: on the coldest day the crater, the rim and the flank lay white, 100 %, 98 %, 99.9 %); L6: the summit that centres it read in squared distances (Math.hypot in a ground source) (mutants: the share; the lift; the host unwired)', async () => {
   const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  setTamrielFit(null);   // the lore land's own fit, as the game runs
   const { ashShareAt, bareLine } = await import('../../src/world/peaks/snowcap.js');
   const { tamrielBiomeAt } = await import('../../src/world/tamriel/tamrielBiomes.js');
   const { redMountainFrame } = await import('../../src/world/tamriel/redMountain.js');
@@ -312,30 +312,20 @@ test('AUDIT RED-MOUNTAIN L1: the snow never lies on Red Mountain\'s ash - each l
   assert.ok(!/Math\.hypot|\*\*/.test(body.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')), 'namedSummit squared');
 });
 
-const A = process.env.ARENA2_PATH;
-const HAVE = !!A && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((n) => existsSync(join(A, n)));
-
-test('AUDIT RED-MOUNTAIN L5 with ARENA2: no carved water within the volcano\'s reach on the freeware\'s trace - a lake or a river the waters\' law carved there would cut the cone away (none does today; the pin holds it so)', { skip: HAVE ? false : 'no ARENA2 (sh tools/fetch-data.sh)' }, async () => {
-  const bytes = (n) => new Uint8Array(readFileSync(join(A, n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const { MapsFile } = await import('../../src/formats/mapsFile.js');
+test('AUDIT RED-MOUNTAIN L5 with ARENA2: no carved water within the volcano\'s reach on the lore land - a lake or a river the waters\' law carved there would cut the cone away (none does today; the pin holds it so)', { skip: NO_ARENA2 }, async () => {
   const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
   const { redMountainFrame, RED_MOUNTAIN_REACH } = await import('../../src/world/tamriel/redMountain.js');
   const { tamrielWatersShaper } = await import('../../src/world/tamriel/tamrielWaters.js');
   const G = await import('../../src/world/tamriel/tamrielGround.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  const trace = await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal });
-  const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
-  setTamrielTrace(trace);
+  const { maps } = await installLoreWorld();
   try {
     G.dropGroundCache();
     G.groundMaps(maps);
-    const f = redMountainFrame(), cx = Math.floor(f.bx), cy = Math.floor(f.by), r = Math.ceil(RED_MOUNTAIN_REACH / TERRAIN_SIZE);
+    const f = redMountainFrame(), cx = Math.floor(f.bx), cy = Math.floor(f.by), reach = RED_MOUNTAIN_REACH / TERRAIN_SIZE, r = Math.ceil(reach);
     const wet = [];
-    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (tamrielWatersShaper(cx + dx, cy + dy, 128)) wet.push(`${cx + dx},${cy + dy}`);
+    // the cone is round (its height law lifts only r < RED_MOUNTAIN_REACH): the square's corners lie past it
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= reach * reach && tamrielWatersShaper(cx + dx, cy + dy, 128)) wet.push(`${cx + dx},${cy + dy}`);
     assert.deepEqual(wet.slice(0, 5), [], `${wet.length} carved pixels within the reach`);
   } finally { setTamrielTrace(null); setTamrielFit(null); G.dropGroundCache(); }
 });
@@ -375,7 +365,7 @@ test('AUDIT RED-MOUNTAIN R1: the plume\'s look and the glow\'s run on their own 
 
 test('AUDIT RED-MOUNTAIN R5: the gullies down the flank - none at the rim\'s lip, cut and ridged within their depth (0.8 of it under the smooth cone, 1.2 over) and varied round the mountain past it, none past their reach - on the law itself, away from the foyada (they were unpinned) (mutants: the lip\'s ease; the depth; the reach)', async () => {
   const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  setTamrielFit(null);   // the lore land's own fit, as the game runs
   const { redMountainFrame, redMountainGround, redMountainLand, redMountainSmooth } = await import('../../src/world/tamriel/redMountain.js');
   const { STREAMING_TERRAIN_SCALE: UNIT } = await import('../../src/world/terrain/terrainSampler.js');
   const f = redMountainFrame(), ground = redMountainGround(() => 0, {}), M = TERRAIN_SIZE / 128;

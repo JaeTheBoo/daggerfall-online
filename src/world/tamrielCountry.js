@@ -51,9 +51,9 @@ export const COUNTRY_LANE = 0x300;
 export const COUNTRY_LANES = 64;
 /** The location indices count down from here, past Arena's (-1,000,000 and down 432). */
 export const COUNTRY_INDEX_BASE = 2000000;
-/** The ordinal's grid: a Bay pixel (x, y) is (x + x0, y + y0) on it, 2^13 wide and 2^12 high - the continent's frame at the
- *  shipped fit (-862..5138 by -975..2775) inside it with room. A pixel off it stands none. */
-export const COUNTRY_GRID = Object.freeze({ x0: 1024, y0: 1024, wBits: 13, h: 4096 });
+/** The ordinal's grid: a Bay pixel (x, y) is (x + x0, y + y0) on it, 2^13 wide and 2^12 high - the lore land's frame
+ *  (-1007..3940 by -1228..2731) inside it with room. A pixel off it stands none. */
+export const COUNTRY_GRID = Object.freeze({ x0: 1024, y0: 1280, wBits: 13, h: 4096 });
 
 /** A pixel's ordinal on the grid, or -1 off it. */
 export function countryOrdinal(px, py) {

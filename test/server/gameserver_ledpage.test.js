@@ -110,7 +110,7 @@ function floorOf(level) {
 }
 const settle = () => new Promise((r) => setTimeout(r, 30));
 
-test('led, both ends: a foe the page stands in a building is held by the server, which rolls the blow on it and the blow it lands, and calls its death', { skip }, async (t) => {
+test('led, both ends: a foe the page stands in a building is held by the server, which rolls the blow on it and the blow it lands, counts each drain that empties it for its page to stagger it, and calls its death', { skip }, async (t) => {
   const was = { play3d: audio.play3d, playOneShot: audio.playOneShot };
   audio.play3d = () => {};
   audio.playOneShot = () => {};
@@ -186,6 +186,16 @@ test('led, both ends: a foe the page stands in a building is held by the server,
   assert.ok(verdict && verdict.xs === 1 && verdict.d < 9999 && !verdict.no, JSON.stringify(verdict));
   assert.equal(rat.entity.health, Math.max(0, before - verdict.d));
   assert.equal(rat.entity.health, theirs.entity.health, 'one health, the server\'s');
+  // a seat's spell drains the server's foe to nothing: the server counts the drain on its record, and the page
+  // staggers the brain it steps
+  for (let frame = 0; frame < 30 && !rat.ai._tac; frame++) pool.update(0.05, me, [me[0], me[1] + 1.6, me[2]], senses);
+  assert.ok(rat.ai._tac, 'its brain thinks on the page');
+  room.foes.spells._sinks(theirs, seat, null, null).drainFatigue(1e6);
+  assert.deepEqual([theirs.entity.fatigue, theirs.emptyDrains, theirs.ai._tac], [0, 1, undefined], 'the server holds its fatigue and steps no brain of it');
+  room.step((now += 150));
+  const told = heard.filter((f) => f.t === 'foes').flatMap((f) => f.data.x).filter((r) => r.i === rat._gs).at(-1);
+  assert.equal(told?.xd, 1, 'its record counts the drain');
+  assert.equal(rat.ai._tac.state, 'staggered', 'and the page staggers it');
   // the server calls its death: it is dead on the page, and the page's word takes its record down
   theirs.entity.health = 0.001;
   for (let k = 0; k < 40 && !theirs.dead; k++) {

@@ -820,7 +820,7 @@ test('AUDIT UICALM-FIRM1 L4 H1, M4, M5, L1-L4 (text pins - the window wants a ca
   assert.deepEqual([...w.matchAll(/font-size: (\d+)px/g)].map((m) => Number(m[1])).filter((n) => n < 12), []);
 });
 
-test('AUDIT UICALM-FIRM1 L3 H1, M1-M8, L1-L4, N1 (text pins - the door and the walk want a screen; each was proven by a probe): the stage ends at the measured foot, the book stands where it is tall enough, a double click is one door, a class\'s way by its key, the walk\'s bar and sheet keep the screen, a waiting way on reads, the map\'s plates re-laid as they grow, the Grimoire\'s phone rail on its page, the keyboard back on its door', () => {
+test('AUDIT UICALM-FIRM1 L3 H1, M1-M8, L1-L4, N1 (text pins - the door and the walk want a screen; each was proven by a probe): the stage ends at the measured foot, the book stands where it is tall enough, a double click is one door, a class\'s way by its key, the walk\'s bar and sheet keep the screen, a waiting way on reads, the Grimoire\'s phone rail on its page, the keyboard back on its door', () => {
   const menu = read('src/ui/enhanced/enhancedMenu.js');
   const calm = read('src/ui/uiCalmStyle.js');
   const grim = read('src/ui/grimoireDress.js');
@@ -842,8 +842,6 @@ test('AUDIT UICALM-FIRM1 L3 H1, M1-M8, L1-L4, N1 (text pins - the door and the w
   // M5: a waiting way on in an ink of its own, both dresses
   assert.match(calm, /\$\{P\} \.wizard \.act\.primary\[disabled\] \{ opacity: 1; color: #bdb4a0; \}/);
   assert.match(grim, /\$\{G\} \.wizard :is\(\.actionbar, \.choose \.acts, \.skillpane \.acts\) \.act\.primary:disabled \{ opacity: 0\.85 !important; \}/);
-  // M6: every plate watched, so a late face re-lays them
-  assert.match(gen, /ro\.observe\(box\);\n\s+for \(const q of plates\) ro\.observe\(q\.tag\);/);
   // M7: a phone's sheet bounds its confirm card - its words scroll, its presses stand
   assert.match(calm, /\.wizard \.stagebody > \.detail\.wizsheet:has\(> \.dcard\.confirm\) \{ display: flex; flex-direction: column; overflow: hidden; \}/);
   assert.match(calm, /\.wizard \.stagebody > \.detail\.wizsheet > \.dcard\.confirm \{ flex: 1 1 auto; min-height: 0; max-height: none; \}/);
@@ -857,7 +855,6 @@ test('AUDIT UICALM-FIRM1 L3 H1, M1-M8, L1-L4, N1 (text pins - the door and the w
   assert.match(gen, /`\$\{Math\.trunc\(career\.hitPointsPerLevel \/ 2\)\}-\$\{career\.hitPointsPerLevel\} a level, more with Endurance`/);
   // L3: the floor's 11px words
   assert.match(calm, /\.opt-tools \.act, \.wizard \.poolk \{ font-size: 12px; \}/);
-  assert.match(calm, /\.wizard \.maplabel \{ font-size: 12px; padding: 2px 5px; \}/);
   // L4: a phone's rail head takes a row of its own
   assert.match(calm, /\.shell:not\(\.wizard\) \.rail \.railgroup \{ flex: 0 0 100%; margin: 8px 12px 0; \}/);
   // N1: Settings and Overhauls keep the level they were opened from

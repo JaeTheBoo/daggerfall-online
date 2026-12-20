@@ -304,6 +304,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/ketch/` | The Sky-Ketch's own systems (`11-Multiplayer/Sky-Ketch.md`, `Sky-Ketch-Look.md`): the Ketchmaster's hold's spoils, and every line of hers in the player's language. |
 | `src/systems/legacy/` | Project Legacy: age, family, heirs, the realm line (`06-Systems/Legacy-Arc.md`). |
 | `src/systems/livingWorld/` | The living world: its people, towns, caravans, outlaws and trips (`06-Systems/Living-World-II.md`). |
+| `src/systems/scrolls/` | Respec Scrolls (`06-Systems/Respec-Scrolls.md`): the Profession and Mastery Scrolls' rows, registered with their names and pictures, their card's lines, and the read's rules. |
 | `src/systems/lockpick/` | Lockpicking (`06-Systems/Lockpicking.md`): the Lockpick (its row, its home, its picture), the tumblers' law and machine, and their ear. |
 | `src/systems/loot/` | Loot: its tables, powers, rarity, curses, the codex - the law. |
 | `src/systems/map/` | The map's tabs, directory and waypoints. |
@@ -330,7 +331,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/soundscape/` | The world heard (`08-Audio/Audio.md` SOUNDSCAPE, SEA-SCORE): the deck's air at sea, the shore's, the wild's and the town's on land, the sea's songs at a helm, the beds made off the main thread and the port's clips loaded - the law. |
 | `src/systems/spell/` | Spells: effects, the spell maker, power and the impact's sound. |
 | `src/systems/starfall/` | The Starfall (`11-Multiplayer/Starfall.md`) - the law: the covens and the night's coven, the night's stars over the gate's scan, the Witches' Night; the coven's waves, masters and circles, the star's law on a player's screen, every word it says and its sounds; Starfall Glass and a held star's spoils. |
-| `src/systems/starts/` | Where a character's story begins (`06-Systems/Alternate-Starts-Arc.md`): the starts' registry, each province's start dungeon ranked, the start quests' Places, and the start quests themselves (`quests/`). |
+| `src/systems/starts/` | Where a character's story begins (`06-Systems/Alternate-Starts-Arc.md`): the starts' registry, the retired province starts an old save may hold, and the start quests themselves (`quests/`). |
 | `src/systems/studioArt/` | The studio (`07-Rendering/Studio-Art.md`): the game's artists' own pictures (`public/art/studio/`) on the texture door, and the slots they paint. |
 | `src/systems/superDungeon/` | The Abyss Dungeon's law (`11-Multiplayer/Super-Dungeons-Look.md`): the site, the omen, the score, the spoils, the rift's sound and the slots kept on the device. |
 | `src/systems/survival/` | Survival: needs, camping, food, rest, exposure. |
@@ -387,6 +388,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/ui/quest/` | Quests - its windows. |
 | `src/ui/questlines/` | The Quests tab's questline parts: objectives, rewards waiting, a questline's and a ladder's page (`06-Systems/Questlines-Arc.md` section 6). |
 | `src/ui/revenant/` | The Revenant on screen: its card, its page and its fate. |
+| `src/ui/scrolls/` | Respec Scrolls on screen (`06-Systems/Respec-Scrolls.md`): the Mastery Scroll's press and read on the Master Skills page. |
 | `src/ui/settings/` | The settings window's law, its map of rows and its copy. |
 | `src/ui/spell/` | Spells on screen: the icons, the icon picker and the spell maker's window. |
 | `src/ui/starfall/` | The Starfall on screen: a fallen star's tracker, the master's bar and the star's colours. |

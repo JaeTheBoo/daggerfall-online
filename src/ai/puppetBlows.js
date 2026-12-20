@@ -32,7 +32,8 @@ import {
   IRON_COLOR,
   BLOW_VERDICT_LIFE,
 } from './foeBlows.js';
-import { TELL, blowK, behind } from './tells.js';
+import { TELL, blowK, behind, staggerSeconds } from './tells.js';
+import { enemyEntityWeight } from '../combat/formulas.js';
 import { tacticsNow } from './tacticsClock.js';
 import { LOCAL_TARGET, PUPPET_HELD_UNTIL, releaseTactics } from './tactics.js';
 
@@ -195,6 +196,7 @@ export function applyBlowRecord(
   } // at or past its landing with the field gone: it lands on its own clock (puppetBlowTurn)
   // the stagger and the overreach - the puppet's pose and my rolls' fold (x1.25, x1.3)
   if (r.ws === 1) {
+    if (s.state !== 'windup' && s.state !== 'staggered') timeStagger(s, entity, now);
     if (s.state !== 'windup') s.state = 'staggered';
     if (entity) {
       entity.staggerUntil = PUPPET_HELD_UNTIL;
@@ -214,6 +216,13 @@ export function applyBlowRecord(
     }
   }
   return s;
+}
+
+/** A stagger its owner told begins: the record says only that it stands, so the target bar counts down the length its
+ *  owner's brain gives a body of this weight (ai/tells.js staggerSeconds). The owner's word still ends it. */
+function timeStagger(s, entity, now) {
+  s.staggerFrom = now;
+  s.until = now + staggerSeconds(enemyEntityWeight(entity));
 }
 
 /** A puppet's blow lands now - AT ME judged on my `feet` (the last frame's when its owner's word lands it between

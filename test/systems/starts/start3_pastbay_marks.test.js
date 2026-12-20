@@ -1,7 +1,7 @@
 // START3 (2026-10-25, bible/06-Systems/Alternate-Starts-Arc.md section 12; the owner: "Fix the known gap"): A QUEST'S
 // PLACE PAST THE BAY ON THE PLAYER'S MAP. The held map's quest marks, the street compass and the journal's find found a
-// quest's place through MAPS.BSA's tables alone, and MAPS.BSA holds no place off the Bay's table - a province's start
-// dungeon, an Arena town's guild job, any site TESA stands. A site past the Bay now keeps its own map pixel
+// quest's place through MAPS.BSA's tables alone, and MAPS.BSA holds no place off the Bay's table - a fixed dungeon past
+// the Bay, an Arena town's guild job, any site TESA stands. A site past the Bay now keeps its own map pixel
 // (systems/quest/place.js siteWorldPixel), and every face reads it there: the one "is it on my map" law
 // (ui/travel/travelMapWindow.js canFindPlace), the lens's `find` (ui/quest/questLens.js entryTarget), the marks' bound
 // (ui/quest/questMarks.js readQuestMarks, the continent's frame), the held map's press and goto (ui/heldMap.js), and the
@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { siteWorldPixel, SITE_TYPES } from '../../../src/systems/quest/place.js';
-import { STARTS, startOfSiteId } from '../../../src/systems/starts/starts.js';
+import { BAY_START_QUEST } from '../../../src/systems/starts/starts.js';
 import { mapPixelToLongitudeLatitude, LOCATION_TYPES } from '../../../src/formats/mapsFile.js';
 import { canFindPlace } from '../../../src/ui/travel/travelMapWindow.js';
 import { entryTarget } from '../../../src/ui/quest/questLens.js';
@@ -24,22 +24,17 @@ import { HeldMapWindow } from '../../../src/ui/heldMap.js';
 import { BUILDING_TYPES } from '../../../src/world/buildingNames.js';
 import { FACTION_TYPES } from '../../../src/formats/factionFile.js';
 import { ROOT, packMachine, loadTables } from '../../qlSources.mjs';
-import { town, dungeon, rmbBlock, worldOf, SPAWN, ITEM } from '../../fb1004dTowns.mjs';
+import { town, dungeon, rmbBlock, worldOf } from '../../fb1004dTowns.mjs';
+import { LAIR_PX, LAIR_MAP_ID, LAIR_BLOCK, addPastBayPlaceRow, startPastBayQuest } from '../../pastBayQuest.mjs';
 
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
 const skin = (v) => { _resetForTests(); globalThis.location = { search: `?skin=${v}` }; };
 afterEach(() => { _resetForTests(); delete globalThis.location; });
 
-/** A lair past the Bay: Skyrim's, north-east of the Bay's table, its row's longitude and latitude where TESA8's clone
- *  writes them (world/tamrielDungeons.js synthesizeLairLocation). */
-const LAIR_PX = { x: 1203, y: -88 };
-const LAIR_MAP_ID = ((0x340 << 20) | 0x80000 | 12345) >>> 0;
-const FLAT = (record, x, y, z) => ({ type: 3, position: record, xPos: x, yPos: y, zPos: z, resources: { flatResource: { textureArchive: 199, textureRecord: record } } });
-const LAIR_BLOCK = { position: 0, rdbBlock: { objectRootList: [{ rdbObjects: [FLAT(ITEM, 800, -40, 1200), FLAT(SPAWN, 200, -40, 300)] }] } };
-
 function pastBay({ dayRoll = null } = {}) {
   loadTables();
-  const lair = dungeon({ name: 'The Haunt of Baringon', locationIndex: 99, mapId: LAIR_MAP_ID, dungeonType: 8, block: 'N0000099.RDB', regionIndex: 64, regionName: 'Skyrim' });
+  addPastBayPlaceRow();
+  const lair = dungeon({ name: 'The Haunt of Baringon', locationIndex: 4, mapId: LAIR_MAP_ID, dungeonType: 8, block: 'N0000099.RDB', regionIndex: 64, regionName: 'Skyrim' });
   if (dayRoll) lair.country = { dungeon: true, dayRoll };   // online, the day's roll the lair was laid from
   const ll = mapPixelToLongitudeLatitude(LAIR_PX.x, LAIR_PX.y);
   lair.mapTableData = { ...lair.mapTableData, longitude: ll.x, latitude: ll.y };
@@ -49,7 +44,7 @@ function pastBay({ dayRoll = null } = {}) {
   city.mapTableData = { ...city.mapTableData, longitude: ell.x, latitude: ell.y };
   const hold = dungeon({ name: "Privateer's Hold", locationIndex: 3, mapId: 187853213, dungeonType: 0, block: 'S0000999.RDB' });
   hold.exterior.exteriorData.locationId = 0xc381;
-  const locations = [city, town({ name: 'Woodcroft Hall', locationIndex: 1, mapId: 5002, grid: ['INN.RMB'] }), town({ name: 'Ashwick Farm', locationIndex: 2, mapId: 5003, grid: ['FARM.RMB'] }), hold];
+  const locations = [city, town({ name: 'Woodcroft Hall', locationIndex: 1, mapId: 5002, grid: ['INN.RMB'] }), town({ name: 'Ashwick Farm', locationIndex: 2, mapId: 5003, grid: ['FARM.RMB'] }), hold, lair];
   locations[1].exterior.buildings.push({ buildingType: BUILDING_TYPES.Tavern, factionId: 0, nameSeed: 100, quality: 10 });
   const blocks = new Map([['N0000099.RDB', LAIR_BLOCK], ['S0000999.RDB', LAIR_BLOCK], ['CITY.RMB', rmbBlock('CITY.RMB', [{ type: BUILDING_TYPES.Palace }])],
     ['INN.RMB', rmbBlock('INN.RMB', [{ type: BUILDING_TYPES.Tavern }])], ['FARM.RMB', rmbBlock('FARM.RMB', [{ type: BUILDING_TYPES.House1 }])]]);
@@ -61,7 +56,6 @@ function pastBay({ dayRoll = null } = {}) {
     currentLocation: () => where.loc, playerInside: () => where.inside, isPlayerInLocationRect: () => !where.inside,
     currentLocationIndex: () => locations.indexOf(where.loc),
     discoverLocation: () => {}, mountCurrentSiteQuestResources: () => {},
-    startSiteOfId: (id) => (startOfSiteId(id) ? lair : null),
   };
   const now = { s: 1e6 };
   const m = packMachine({ nowSeconds: () => now.s, skySeconds: () => 100 * 86400 + 12 * 3600, world, showPopup: () => {}, isPlayerInTown: () => !where.inside, giveItemToPlayer: () => {}, removeItemFromPlayer: () => {}, carriesQuestItem: () => true });
@@ -80,9 +74,9 @@ test('START3 a site past the Bay keeps its own map pixel - the one its row\'s lo
   assert.equal(siteWorldPixel(null), null);
 });
 
-test('START3 a province\'s start, played: its dungeon\'s site carries the pixel the lair stands on, through the save; the order\'s city, a Bay site, carries none (mutants: the fixed site\'s pixel unset)', () => {
+test('START3 a fixed dungeon past the Bay, played: its site carries the pixel the lair stands on, through the save; the order\'s city, a Bay site, carries none (mutants: the fixed site\'s pixel unset)', () => {
   const p = pastBay();
-  const q = p.m.startQuestByName(STARTS[1].quest);
+  const q = startPastBayQuest(p.m);
   assert.ok(q);
   p.tick(2);
   const lair = q.getPlace({ name: 'lair' });
@@ -100,7 +94,7 @@ test('START3 a province\'s start, played: its dungeon\'s site carries the pixel 
 test('a dungeon site past the Bay keeps the day roll its dungeon was laid from, through the save, so its markers keep their blocks after the day turns', () => {
   const dayRoll = Object.freeze({ day: 20_800, roll: Object.freeze({ kind: 1, dungeonType: 8, size: 'medium', richness: 'normal', layoutSeed: 4_321, nameSeed: 99 }) });
   const p = pastBay({ dayRoll });
-  const q = p.m.startQuestByName(STARTS[1].quest);
+  const q = startPastBayQuest(p.m);
   assert.ok(q);
   p.tick(2);
   const lair = q.getPlace({ name: 'lair' });
@@ -133,10 +127,10 @@ test('START3 the one "on my map" law: a site past the Bay is on the player\'s ma
   assert.equal(canFindPlace(null, null, 'Daggerfall', 'Daggerfall', pixelOf), false, 'and a caller with no site, as before');
 });
 
-test('START3 the lens: a start\'s first entry names its dungeon, on the map past the Bay, and its `find` carries the pixel; the Bay\'s start\'s names Privateer\'s Hold with DFU\'s `find`, nothing added (mutants: the site unpassed; the pixel left off `find`)', () => {
+test('START3 the lens: a quest\'s first entry names its dungeon, on the map past the Bay, and its `find` carries the pixel; the Bay\'s start\'s names Privateer\'s Hold with DFU\'s `find`, nothing added (mutants: the site unpassed; the pixel left off `find`)', () => {
   skin('enhanced');
   const p = pastBay();
-  const q = p.m.startQuestByName(STARTS[1].quest);
+  const q = startPastBayQuest(p.m);
   p.tick(2);
   const asks = [];
   const where = { canFindPlace: (r, n, site) => { asks.push(site ?? null); return canFindPlace(null, null, r, n, () => null, site); }, currentLocationName: () => '' };
@@ -145,7 +139,7 @@ test('START3 the lens: a start\'s first entry names its dungeon, on the map past
   assert.equal(t.locationName, 'The Haunt of Baringon');
   assert.deepEqual(t.find, { regionIndex: 64, regionName: 'Skyrim', locationName: 'The Haunt of Baringon', worldPixel: LAIR_PX });
   assert.deepEqual(asks[0]?.worldPixel, LAIR_PX, 'the host asked with the site');
-  const ib = p.m.startQuestByName(STARTS[0].quest);
+  const ib = p.m.startQuestByName(BAY_START_QUEST);
   p.tick(2);
   const bay = entryTarget(ib.getMessage(1010), { canFindPlace: () => true, currentLocationName: () => '' });
   assert.deepEqual(bay.find, { regionIndex: 17, regionName: 'Daggerfall', locationName: "Privateer's Hold" }, 'a Bay site\'s find is DFU\'s');

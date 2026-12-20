@@ -713,8 +713,8 @@
   {
     "name": "AF2-L1-fit-served",
     "file": "src/scenes/world.js",
-    "old": "keptBayFit({ bayLand: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedHeight(x, y, woods.getHeightMapValue(x, y))), trace })",
-    "new": "keptBayFit({ bayLand: (x, y) => !isWaterPixel(maps.getClimateIndex(x, y), woods.getHeightMapValue(x, y)), trace })",
+    "old": "landAt: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedWoods(x, y))",
+    "new": "landAt: (x, y) => !isWaterPixel(maps.getClimateIndex(x, y), woods.getHeightMapValue(x, y))",
     "tests": [
       "test/world/land/f4_landlayer.test.js"
     ]

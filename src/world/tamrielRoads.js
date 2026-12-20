@@ -53,7 +53,7 @@ export const TAMRIEL_ROADS_VERSION = 8;   // ROAD-LOOK: the carved lakes water n
  * high fails that pin until this moves with it and the fingerprint is recorded again. The zones' climate is
  * BIOMES_VERSION's, in the print.
  */
-export const GROUND_ROLL_VERSION = 6;   // 1 the laws as AUDIT TESA II found them; 2 its lane G's beach-line floor (BIOMES_VERSION 5); 3 CYRODIIL-SHORES: Cyrodiil's lakes' smooth shores; 4 SMOOTH-LAND: every coast and border the land's smooth law (world/tamriel/tamrielLand.js landLabelAt); 5 RUMARE-WATER: the land let down about the Imperial City at the sea (world/rumareWaters.js rumareBasin); 6 GHOSTFENCE: no countryside within the Ghostfence, no lair and no road on its line but at Ghostgate (world/tamriel/ghostfence.js)
+export const GROUND_ROLL_VERSION = 7;
 /** ROAD-LOOK: how near a carved lake's water (Bay pixels) a pixel's middle is the lake's to the routes - past a curve's widest
  *  swing off a pixel's middle (world/road/roadCurves.js: a bend's apex 0.125 of a pixel in) and a road's half width. */
 export const LAKE_MARGIN = 0.25;
@@ -85,10 +85,17 @@ export const inCore = (region, x, y) => x >= region.core.x0 && x < region.core.x
 
 /** How finely a core is looked over for land, Bay pixels. */
 export const LAND_LOOK = 8;
-/** Does a region's core hold land past the Bay - a pixel every LAND_LOOK over the beach line. */
+/**
+ * Does a region's core hold land past the Bay over the beach line: a pixel every LAND_LOOK within, then every pixel of
+ * its rim. Land running in from a neighbour's core is seen however narrow, so the edge it crosses is never left unknown.
+ * @param {ReturnType<typeof regionOf>} region @param {(x: number, y: number) => number} heightAt
+ */
 export function regionHasLand(region, heightAt) {
   const { x0, y0, x1, y1 } = region.core;
-  for (let y = y0; y < y1; y += LAND_LOOK) for (let x = x0; x < x1; x += LAND_LOOK) if (!inBay(x, y) && heightAt(x, y) > WATER_BYTE) return true;
+  const dry = (x, y) => !inBay(x, y) && heightAt(x, y) > WATER_BYTE;
+  for (let y = y0; y < y1; y += LAND_LOOK) for (let x = x0; x < x1; x += LAND_LOOK) if (dry(x, y)) return true;
+  for (let x = x0; x < x1; x++) if (dry(x, y0) || dry(x, y1 - 1)) return true;
+  for (let y = y0; y < y1; y++) if (dry(x0, y) || dry(x1 - 1, y)) return true;
   return false;
 }
 /**
@@ -302,6 +309,7 @@ export function inputsPrint({ woodsBytes, fit, trace, spec, nodes, obstacles, ga
   for (let i = 0; i < heights.length; i++) mix(heights[i]);
   if (trace) for (let i = 0; i < trace.land.length; i++) if (trace.land[i]) mix(i * 977 + trace.province[i]);
   if (trace?.relief) for (let i = 0; i < trace.relief.length; i++) mix(trace.relief[i] + 256);   // TAMRIEL-RELIEF: the heights the roads are costed on
+  if (trace?.labels) for (let i = 0; i < trace.labels.length; i++) mix(trace.labels[i] + 512);   // a lore trace's fine provinces, which its land law reads
   const text = JSON.stringify([spec, nodes, obstacles, gates, held, ROAD_DIALS, BIOMES_VERSION, VOYAGER_DIALS, trunks]);   // AUDIT TESA-BIOME Z3: a region cached under an older zones' law is built again; VOYAGER1: and under other dials of the land's law; VOYAGER-CYRODIIL: and other named roads
   for (let i = 0; i < text.length; i++) mix(text.charCodeAt(i));
   return `${woodsBytes.length}:${fit ? `${fit.ox},${fit.oy},${fit.ppu}` : 'none'}:${h.toString(36)}`;

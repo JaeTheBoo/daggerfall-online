@@ -187,6 +187,7 @@ import { FAMILY_PAGE_SECTIONS, drawTreePage, drawHousePage, drawHallPage, drawGu
 import { FLEET_PAGE_SECTIONS, fleetPageShown, drawFleetPage, resetFleetPage } from '../fleetPage.js';   // HOLDINGS: the ships
 import { CAPTAIN_PAGE_SECTIONS, captainPageShown, drawCaptainPage } from '../captainPage.js';   // CAPT-LOG: the captain's standing and log
 import { drawGrowthTab, resetGrowthTab, releaseGrowthTab, growthBack, growthAsks, growthPageAt, setGrowthSection, growthDue } from '../growth/growthTab.js';   // GROWTH1: the Growth tab - the level, the specialisations, the skies
+import { drawMasteryScrollPress, drawMasteryScrollRead, resetMasteryScroll } from '../scrolls/masteryScrollPanel.js';   // a Mastery Scroll read on a mastered skill
 import { stageLive } from '../growth/growthStage.js';   // GROWTH3: a face up in the tab - the window's Escape asks it first
 import { COLLECTION_PAGE_SECTIONS, COLLECTION_PARTS, collectionsPageShown, drawCollectionsPage, resetCollectionsPage, disarmCollectionsPage, setCollectionsPart, rereadCollectionsAccount } from '../collectionsPage.js';   // COLLECTIONS: the codex and the cards - AUDIT COLLECTIONS-II: its parts by name, and its read asked again when the account card closes
 import { swornBodyOf } from '../../systems/revenant/revenantCompanions.js';   // COMPANION-ROSTER: a sworn one's live health
@@ -4704,7 +4705,7 @@ function renderHome() {
     else if (shopOpen) {
       // SHOP: the shop's window, on the hourglass's own stage; its flow is the visit's, read on its first open
       const shstage = el('div', 'px-stage px-timersstage px-shopstage');
-      shopView = shopWindow(document, { flow: shopFlowOf, keep: shopKeep, onClose: closeShop, focus: shopFocusIn, wearer: shopBody, now: shopNow });
+      shopView = shopWindow(document, { flow: shopFlowOf, keep: shopKeep, onClose: closeShop, onPostSent: () => { void hooks.post?.()?.refresh?.(); }, focus: shopFocusIn, wearer: shopBody, now: shopNow });
       shopFocusIn = false;
       shstage.append(shopView.root);
       home.append(shstage);
@@ -5016,7 +5017,7 @@ function pauseWindow() {
 function pauseGrowth(body) {
   drawGrowthTab(body, {
     el, divider: pxDivider, skillMeter, askCard, entity: playerEntity, render, hooks, captain: holdingsProvider()?.captain ?? null, owner: windowOwner,
-    openMaster: () => { releaseGrowthTab(); pauseTab = 'stats'; statsSec = 'master'; _masterNote = null; render(); },
+    openMaster: () => { releaseGrowthTab(); pauseTab = 'stats'; statsSec = 'master'; _masterNote = null; resetMasteryScroll(); render(); },
   });
 }
 
@@ -5290,7 +5291,7 @@ function pauseStats(body) {
   const masterDoor = m.master ? (() => {
     const n = m.master.candidates?.length ?? 0;
     const b = el('button', n ? 'act primary' : 'act', n ? t('pause.door.masterCount', 'Master Skills ({n})', { n }) : t('pause.master.title', 'Master Skills'));
-    b.onclick = () => { statsSec = 'master'; _masterNote = null; render(); };
+    b.onclick = () => { statsSec = 'master'; _masterNote = null; resetMasteryScroll(); render(); };
     return b;
   })() : null;
   // GROWTH1 (bible/10-UI/Growth.md section 3; the owner, asked: "Move them"): THE GROWTH DOOR where Ascend and the
@@ -5430,6 +5431,7 @@ let _masterPane = null;
 function statsMaster(detail, m) {
   const ms = m.master;
   if (!ms) return;
+  const scroll = { el, askCard, render, entity: playerEntity, say: (text) => { _masterNote = text; } };
   // SOFTCAP6 (Mac, in game: the page must SHOW the skills you want to advance - polished, no walls of text, and none
   // of the sheet's doors on it). One short line of what it is; then the three career groups, each with its slots as
   // pips and every one of its skills as a row: mastered (gold, its climb on the gold bar), ready (a Master button that
@@ -5439,7 +5441,7 @@ function statsMaster(detail, m) {
   detail.append(back, pxDivider(t('pause.master.title', 'Master Skills')));
   const lead = !ms.on
     ? (ms.switchable ? t('pause.master.offClassic', 'Off \u2013 your skills stop at 100, as in the original game.') : t('pause.master.off', 'Off.'))
-    : t('pause.master.on', 'Choose the skills that may climb past 100, up to 200. A choice is permanent.');
+    : t('pause.master.on', 'Choose the skills that may climb past 100, up to 200. Only a Mastery Scroll can undo a choice.');
   _masterPane = el('div', 'px-master-lead', lead);
   detail.append(_masterPane);
   if (_masterNote) detail.append(el('div', 'px-master-note', _masterNote));
@@ -5466,8 +5468,10 @@ function statsMaster(detail, m) {
       const top = el('div', 'px-mtop');
       top.append(el('span', 'k', `${sk.mastered ? '\u25c6 ' : ''}${sk.name}`), el('span', 'v', String(sk.value)));
       const side = el('div', 'px-mside');
-      if (sk.mastered) side.append(el('span', 'px-mtag gold', sk.value >= 200 ? t('pause.master.masteredFull', 'Mastered \u00b7 200') : t('pause.master.mastered', 'Mastered')));
-      else if (sk.candidate) {
+      if (sk.mastered) {
+        side.append(el('span', 'px-mtag gold', sk.value >= 200 ? t('pause.master.masteredFull', 'Mastered \u00b7 200') : t('pause.master.mastered', 'Mastered')));
+        drawMasteryScrollPress(side, sk.id, scroll);
+      } else if (sk.candidate) {
         const b = el('button', 'act primary px-mbtn', _masterAsking === sk.id ? actAskingText() : t('pause.master.master', 'Master'));
         b.disabled = actWaiting();
         b.onclick = () => {
@@ -5485,6 +5489,7 @@ function statsMaster(detail, m) {
       body.append(top, skillMeter(sk.value, sk.mastered));
       row.append(body, side);
       card.append(row);
+      drawMasteryScrollRead(card, sk.id, scroll);
     }
     detail.append(card);
   }

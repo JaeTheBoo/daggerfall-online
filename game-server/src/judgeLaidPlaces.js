@@ -10,12 +10,11 @@ import { setWorldDataDoor } from '../../src/formats/worldData/worldDataDoor.js';
 import { installWorldDataReplacement, bindWorldDataBlocks, quietLocationOverrides, setLayoutPinOracle, _resetWorldDataReplacement } from '../../src/formats/worldData/worldDataReplacement.js';
 import { setNewLocationIndexResolver } from '../../src/systems/worldDataVariants.js';
 import { LAYOUT_ROOM_MODS } from '../../src/world/interior/interiorShared.js';
+import { layoutRoomKeyParts } from '../../src/world/interior/layoutRoomKey.js';
 import { madeBuilding, madeTownRoom, layoutPacksOfTag } from './madeBuildings.js';
 import { openTownPacks } from './interiors.js';
 
 const INTERIOR_KEY = /^interior:m\d{1,10}\.(\d{1,12})(?:\.|$)/;
-/** The layout tag above a building key's 24 bits (interiors.js TAG_UNIT). */
-const TAG_UNIT = 0x1000000;
 /** The most rooms whose type a thread keeps; the oldest is read again. */
 export const LAID_KEPT_MAX = 4096;
 
@@ -54,14 +53,16 @@ export function laidPlaces(files) {
   /** `read` run under the packs `vendors` alone. @template T @param {string[]} vendors @param {() => T} read */
   const underPacks = (vendors, read) => underTownPacks(files, vendors, read);
 
-  /** A pack-laid Bay building's type, its block read under the packs. @param {number} raw @param {any} bay */
-  function bayLaid(raw, bay) {
-    const tag = Math.floor(raw / TAG_UNIT);
+  /**
+   * A pack-laid Bay building's type, its block read under the packs.
+   * @param {{ tag: number, x: number, y: number, record: number }} building the room's building (layoutRoomKey.js)
+   * @param {any} bay
+   */
+  function bayLaid({ tag, x, y, record }, bay) {
     if (tag >= 1 << LAYOUT_ROOM_MODS.length) return null;
     return underPacks(layoutPacksOfTag(tag), () => {
       const location = files.maps.getLocation(bay.region, bay.index);
       const grid = location?.exterior?.exteriorData;
-      const key = raw % TAG_UNIT, x = (key >> 16) & 0xff, y = (key >> 8) & 0xff, record = key & 0xff;
       if (!grid || x >= grid.width || y >= grid.height) return null;
       const head = files.blocks.getBlockByName(files.blocks.checkName(files.maps.getRmbBlockName(location, x, y)))?.rmbBlock?.fldHeader;
       const b = record < (head?.numBlockDataRecords ?? 0) ? head.buildingDataList?.[record] : null;
@@ -72,17 +73,17 @@ export function laidPlaces(files) {
   /**
    * A made town's building's type, read under the door as a Bay building's is: madeBuilding pins the packs its key
    * names, but reads the town's blocks off whatever door stands, which a Bay building's read takes down after it.
-   * @param {number} raw the room's building key, its layout tag included @param {string} room
+   * @param {number} tag the room's layout tag @param {string} room
    */
-  const madeLaid = (raw, room) => underPacks(layoutPacksOfTag(Math.floor(raw / TAG_UNIT)), () => madeBuilding(files, room)?.type ?? null);
+  const madeLaid = (tag, room) => underPacks(layoutPacksOfTag(tag), () => madeBuilding(files, room)?.type ?? null);
 
   /** @param {string} room @param {any} bay */
   function buildingOf(room, bay) {
     const m = INTERIOR_KEY.exec(room);
-    if (!m || !files.blocks || (!bay && !madeTownRoom(room))) return null;
+    const building = m ? layoutRoomKeyParts(Number(m[1])) : null;
+    if (!building || !files.blocks || (!bay && !madeTownRoom(room))) return null;
     if (kept.has(room)) return kept.get(room) ?? null;
-    const raw = Number(m[1]);
-    const type = bay ? bayLaid(raw, bay) : madeLaid(raw, room);
+    const type = bay ? bayLaid(building, bay) : madeLaid(building.tag, room);
     const out = type == null ? null : { type, quality: null, factionId: null };
     // a made town not stood yet (the continent still loading) is not kept, so it is read again
     if (bay || type != null) kept.set(room, out);

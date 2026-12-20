@@ -26,8 +26,8 @@ fit between the mark and the foot.
 (`leadingAttributes`). The card shows the class's profile from its CLASS*.CFG numbers: attribute bars, primary and
 major skills, and hit points a level. **Begin your life** is the action bar's far end, Start over beside Back
 (`stageSecondary`). Reading a class is quiet (`classCalm`): the drums sound when the class is chosen, not when it is
-read. Province names on the map are plates in screen pixels, moved apart up and down where they would touch
-(`untangleLabels`).
+read. The race stage is a list of the nine races, each with its homeland under its name (`raceList`); a press opens
+the race's card.
 
 **Menus.** The Stable card (`src/ui/holdingsPages.js`) puts care first, stats under a small head and the look last,
 behind a **Change look** press that opens swatches (`LOOK_SWATCHES`) and steppers. The pause window's tabs stand on

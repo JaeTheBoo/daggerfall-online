@@ -1,0 +1,22 @@
+[
+  {
+    "name": "OUTER-ISLES-kept-as-land",
+    "file": "src/world/tamriel/loreTrace.js",
+    "old": "  for (let index = 0; index < labels.length; index++) if (!labels[index]) relief[index] = 0;\n",
+    "new": "",
+    "tests": [
+      "test/world/loretrace.test.js",
+      "test/world/loretracecache.test.js"
+    ]
+  },
+  {
+    "name": "OUTER-ISLES-the-last-province-uncounted",
+    "file": "src/world/tamriel/loreTrace.js",
+    "old": "for (let id = 2; id < NO_PROVINCE; id++)",
+    "new": "for (let id = 2; id < NO_PROVINCE - 1; id++)",
+    "tests": [
+      "test/world/loretrace.test.js",
+      "test/world/loretracecache.test.js"
+    ]
+  }
+]

@@ -63,6 +63,10 @@ Every rule below is a departure from DFU, named for that reason.
   script placed and a fault took away, keeping progress (`src/systems/quest/questRepair.js`).
 - **The main story's dungeons are no random quest's**: a remote dungeon draw never lands in one, and an old save's site
   that did is drawn again at load (`place.js` `_reseatStoryDungeon`).
+- **A quest on ground the land moved ends quietly.** When a save from an older land past the Bay loads, each unfinished
+  quest with a site on a countryside place or a lair ends as an error ends one (`machine.js`
+  `endQuestsOnMovedGround`): no standing lost, no journal entry, its items out of the pack. The player is told once
+  (`bible/03-World/Tamriel.md`, "Quests past the Bay").
 - **The main quest's backbone is kept**: if S0000999 failed to start, it is started again (`src/systems/quest/mainSpine.js`
   `spineOwed`). A classic import is owed nothing. A game holds one backbone, one curse and one opener: a start of one
   that stands starts nothing (`machine.js` `standingSingle`).
@@ -88,6 +92,12 @@ Every rule below is a departure from DFU, named for that reason.
   further; and a court step that never began is asked again on the royal's next click, unless the story went on past
   it. Its start is made unspent, and the royal's click that the backbone's `unset` dropped is taken back. An extra
   copy is dropped without a journal entry.
+- **Lysandus' Revenge says what the Totem waits on.** Its `_S.13_` starts the Totem only when the curse is lifted and
+  Queen Mynisera and the King of Worms are both satisfied. Once the curse lifts, its journal opens one objective for
+  each of the other two, done when its flag is set. Each names where its chain begins: Cyndassa at Castle Daggerfall
+  (The Werebeast) and Princess Morgiah at Castle Wayrest (Morgiah's Wedding)
+  (`src/systems/questlines/sheets/mainQuest.json`). DFU's journal says nothing there, and a court step asked again
+  is found only by clicking its royal.
 - **A No that leads nowhere asks again** on the next click (`src/systems/quest/noAsksAgain.js`).
 - **Guard the Guild online** (Mac): the watch window opens ten game minutes after the player arrives and stands a game
   hour (`src/systems/quest/onlineGuard.js` `ONLINE_GUARD_WINDOWS`).

@@ -21,6 +21,7 @@ import {
   FIGHT_GAP_MS,
   sourceOf,
   noteFoeStruck,
+  noteFelledBlow,
   noteSeatStruck,
   noteGuarded,
   noteSeatDied,
@@ -121,6 +122,27 @@ test('balance log: a backstab is a step of its own, and a tally counts the blows
   assert.equal(Object.hasOwn(power, 'backstabs'), false, 'a tally with no backstab says no count');
 });
 
+test('balance log: a blow whose foe fell to what rode its roll counts in its striker\'s visit, and in no kill', (t) => {
+  pinnedRoll(t, 14, 10);
+  const { room, balance } = standInRoom();
+  const foe = standInFoe();
+  const seat = standInSeat();
+  calculateAttackDamage(seat.sheet, foe.entity, {});
+  noteFoeStruck(room, foe, seat, { dmg: 40, how: { kind: 'spell' }, source: { power: 'Quick Cut' }, struck: 40, taken: 40, spared: false, reached: 40, killed: true }, 1000);
+  noteFelledBlow(foe, seat, { dmg: 12, how: { kind: 'melee', weapon: null } }, 1000);
+  const helper = { ...standInSeat(), ci: 'r1111111111111111111', name: 'Helper' };
+  noteFelledBlow(foe, helper, { dmg: 12, how: { kind: 'melee', weapon: null }, ally: true }, 1000);
+  noteVisitEnded(room, seat, 2000);
+  noteVisitEnded(room, helper, 2000);
+  const [kill, visit, ...rest] = balance();
+  assert.deepEqual(kill.taken.map((tally) => tally.how), ['power'], 'the foe took none of the blow');
+  const melee = visit.dealt.find((tally) => tally.how === 'melee');
+  const expected = { how: 'melee', with: 'Hand-to-Hand', blows: 1, hits: 1, misses: 0, crits: 0, rolled: 14, landed: 0, most: 0, kills: 0 };
+  assert.deepEqual(melee, { ...expected, steps: { armour: -4, technique: 2, felledFirst: -12 }, outcomes: { felledFirst: 1 } }, 'the roll and its steps, cut to nothing by the fall');
+  assert.equal(visit.damageDealt, 40, 'what the visit dealt is still the health it took');
+  assert.deepEqual(rest, [], 'a seat\'s ally is no foe the balance weighs');
+});
+
 test('balance log: a foe\'s blow at a seat, the guards allowed after it, the death and the visit', (t) => {
   pinnedRoll(t, 11, 8);
   const { room, balance } = standInRoom();
@@ -128,7 +150,7 @@ test('balance log: a foe\'s blow at a seat, the guards allowed after it, the dea
   const seat = standInSeat();
   noteFoeStruck(room, foe, seat, { dmg: 5, how: { kind: 'melee', weapon: null }, source: { charge: true }, struck: 5, taken: 5, spared: false, reached: 5, killed: false }, 1000);
   // the server rolls a foe's blow with its scale held out, and its count scales it (seatRolls.js rollAtSeat)
-  rollAtSeat(foe.entity, () => calculateAttackDamage(foe.entity, seat.sheet, {}));
+  rollAtSeat(foe.entity, seat, () => calculateAttackDamage(foe.entity, seat.sheet, {}));
   const counted = {};
   noteSeatStruck(room, seat, foe, { dmg: 9, raw: 11.25, counted: 11.25, attack: 'melee', spell: false, countedBlow: counted }, 2000);
   noteSeatStruck(room, seat, foe, { dmg: 0, raw: 0, counted: 0, attack: 'arrow', spell: false, countedBlow: null }, 2100);
@@ -149,6 +171,33 @@ test('balance log: a foe\'s blow at a seat, the guards allowed after it, the dea
   assert.deepEqual(visit.dealt.map((tally) => tally.how), ['charge']);
   const taken = visit.taken.find((tally) => tally.how === 'melee');
   assert.deepEqual([taken.foe, taken.blows, taken.landed, taken.steps.lootPowers], ['Orc', 1, 7.25, -4]);
+});
+
+test('balance log: a seat\'s Dodging is counted on the blows it turned, a dodge and a graze, and the graze is a step', (t) => {
+  const { room, balance } = standInRoom();
+  const foe = standInFoe();
+  const seat = standInSeat();
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  /** A foe's blow at the seat whose roll of `rolled` the seat's Dodging turned (`dodged` or `grazed`), as noted. */
+  const turnedBlow = (/** @type {string} */ outcome, /** @type {number} */ rolled, /** @type {number} */ nowMs) => {
+    registerFormulaOverride('calculateAttackDamage', (_attacker, _target, opts) => {
+      opts.notes.rolled = rolled;
+      opts.notes.hit = rolled > 0;
+      opts.notes[outcome] = true;
+      return rolled;
+    });
+    const dmg = rollAtSeat(foe.entity, seat, () => calculateAttackDamage(foe.entity, seat.sheet, {}));
+    noteSeatStruck(room, seat, foe, { dmg, raw: dmg, counted: dmg, attack: 'melee', spell: false, countedBlow: null }, nowMs);
+    return dmg;
+  };
+  assert.equal(turnedBlow('dodged', 0, 1000), 0);
+  assert.equal(turnedBlow('grazed', 10, 1100), 5, 'the formula\'s tail grazes the core\'s roll');
+  noteVisitEnded(room, seat, 5000);
+  const [visit] = balance();
+  const taken = visit.taken.find((/** @type {any} */ tally) => tally.how === 'melee');
+  assert.deepEqual([taken.blows, taken.hits, taken.misses, taken.landed], [2, 1, 1, 5]);
+  assert.deepEqual(taken.outcomes, { dodged: 1, grazed: 1 });
+  assert.equal(taken.steps.graze, -5);
 });
 
 test('balance log: a spell landing is one blow, its roll the magnitudes before the target\'s save', () => {
@@ -277,10 +326,10 @@ test('balance log: a room\'s line names what it stood, for whom, and its hero th
   const orc = standInFoe(0);
   const dead = { ...standInFoe(1), dead: true };
   const elite = { t: 7, i: 2, entity: { level: 6, maxHealth: 200, damageScale: 3.75, eliteFoe: true } };
-  noteRoomStood(room, standInSeat(), [orc, dead, elite], { hero: { damage: 1.31, health: 1.17, level: 4, renown: 0 }, standing: 0.5 });
+  noteRoomStood(room, standInSeat(), [orc, dead, elite], { hero: { damage: 1.31, health: 1.17, missCut: 6, level: 4, renown: 0 }, standing: 0.5 });
   const [line] = balance();
   assert.deepEqual([line.kind, line.level, line.for.name, line.standing], ['room', 14, 'Tester', 0.5]);
-  assert.deepEqual(line.hero, { damage: 1.31, health: 1.17, level: 4, renown: 0 });
+  assert.deepEqual(line.hero, { damage: 1.31, health: 1.17, missCut: 6, level: 4, renown: 0 });
   assert.deepEqual(line.foes, [
     { kind: 'Orc', level: 6, marks: [], count: 2, dead: 1, health: 40, damageScale: 1.25 },
     { kind: 'Orc', level: 6, marks: ['elite'], count: 1, dead: 0, health: 200, damageScale: 3.75 },

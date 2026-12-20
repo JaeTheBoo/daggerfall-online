@@ -6,6 +6,9 @@
 import { asMartialSeat, martialSeatMemory, martialStrike } from '../../src/systems/martialPowers.js';
 import { asArcaneSeat, arcaneSeatMemory } from '../../src/systems/arcanePowers.js';
 import { registerAttackResolutionListener } from '../../src/combat/formulas.js';
+import { dodgingWord } from '../../src/combat/dodgeRoll.js';
+import { GS_HARM_DODGING } from '../../src/net/gsWire.js';
+import { seatThreatOf } from './seatChallenge.js';
 
 /** Each sheet's memory of its paths, for as long as the sheet is the seat's. */
 const memories = new WeakMap();
@@ -72,18 +75,61 @@ export function rollWords(noted, landed) {
   return { ...(noted.critical ? { cr: 1 } : {}), ...(noted.backstab ? { bs: 1 } : {}) };
 }
 
+/** Sets `key` on `entity` back to `value`, or takes it off where it was never set. */
+function putBack(entity, key, value) {
+  if (value === undefined) delete entity[key];
+  else entity[key] = value;
+}
+
 /**
- * `roll()`, a foe's blow at a seat, with the foe's own scale held out. The struck client scales the blow by its copy
+ * `roll()`, a foe's blow at `seat`, with the foe's own scale held out. The struck client scales the blow by its copy
  * of the foe (gsFoesHost.js servedRoll), which wears the foe's marks and holds its own player's scales of it, so the
- * scale is applied there, once. Answers the roll.
+ * scale is applied there, once. Whether the blow lands is the server's, so the roll reads the struck seat's own hero
+ * miss cut where the foe answers it (seatChallenge.js answersSeatHero), not the cut of the seat it was built for.
+ * Answers the roll.
+ * @param {any} entity @param {any} seat @param {() => number} roll
  */
-export function rollAtSeat(entity, roll) {
-  const scale = entity.damageScale;
-  if (scale === undefined || scale === 1) return roll();
+export function rollAtSeat(entity, seat, roll) {
+  const [scale, missCut] = [entity.damageScale, entity.heroMissCut];
+  const seatMissCut = entity.answersHero ? seatThreatOf(seat).missCut : 0;
+  if ((scale === undefined || scale === 1) && (missCut ?? 0) === seatMissCut) return roll();
   entity.damageScale = 1;
+  entity.heroMissCut = seatMissCut;
   try {
     return roll();
   } finally {
-    entity.damageScale = scale;
+    putBack(entity, 'damageScale', scale);
+    putBack(entity, 'heroMissCut', missCut);
   }
+}
+
+/** The name a foe's blow at a seat is heard under while it rolls (rollAtSeatHeard). */
+const FOE_ROLL_HEARD = 'gs:foeRollAtSeat';
+
+/**
+ * `roll()` as rollAtSeat rolls it, and what the formula said of that blow at the seat's sheet: its resolution, with
+ * whether the seat's Dodging dodged it or let it graze (combat/dodgeRoll.js). Answers `{ dmg, resolution }`, the
+ * resolution null where the formula said nothing of a blow at that sheet.
+ * @param {any} entity @param {any} seat @param {() => number} roll
+ */
+export function rollAtSeatHeard(entity, seat, roll) {
+  let resolution = null;
+  registerAttackResolutionListener(FOE_ROLL_HEARD, (/** @type {any} */ heard) => {
+    if (heard.attacker === entity && heard.target === seat.sheet) resolution = heard;
+  });
+  try {
+    return { dmg: rollAtSeat(entity, seat, roll), resolution };
+  } finally {
+    registerAttackResolutionListener(FOE_ROLL_HEARD, null);
+  }
+}
+
+/**
+ * A `harm` frame's word for the seat's Dodging (net/gsWire.js GS_HARM_DODGING) on a foe's blow that landed `landed`:
+ * `dw` 1 a dodge, 2 a graze, none for any other blow. The struck page says it as its own roll would.
+ * @param {any} resolution the blow's resolution (rollAtSeatHeard) @param {number} landed
+ */
+export function dodgingWords(resolution, landed) {
+  const word = dodgingWord(resolution, landed);
+  return word ? { dw: GS_HARM_DODGING[/** @type {'dodge'|'graze'} */ (word)] } : {};
 }

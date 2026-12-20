@@ -20,6 +20,7 @@ import { isResidence, isTavern, BUILDING_TYPES } from '../../src/world/buildingN
 import { isShop } from '../../src/systems/shopStock.js';
 import { searchableKind } from '../../src/systems/searchables.js';
 import { PACK_BLOCKS } from '../../game-server/src/packBlocks.js';
+import { makeBuildingKey } from '../../src/systems/talk/talkTopics.js';
 import { gunzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 
@@ -46,7 +47,7 @@ function* bayBuildings(/** @type {any} */ files) {
           const rmb = files.blocks.getBlockByName(name)?.rmbBlock;
           const list = rmb?.fldHeader?.buildingDataList ?? [];
           for (let record = 0; record < list.length; record++)
-            if (rmb.subRecords[record] && hasInteriorModels(rmb.subRecords[record])) yield { key: `interior:m${id}.${(x << 16) | (y << 8) | record}`, type: list[record].buildingType, name, record };
+            if (rmb.subRecords[record] && hasInteriorModels(rmb.subRecords[record])) yield { key: `interior:m${id}.${makeBuildingKey(x, y, record)}`, type: list[record].buildingType, name, record };
         }
     }
   }

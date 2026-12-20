@@ -1,41 +1,25 @@
-// AUDIT STARTS (2026-10-25, bible/01-Overview/audits/Audit-Starts.md; the owner: "Audit this and ensure its perfect"):
-// THE PINS OF THE STARTS' AUDIT - START1 to START3 read against the code that runs them, in five lanes (the quests, the
-// world host, the voyages, the page and the map, the pins themselves), and every fix here held to the shape its
-// producer mints: the held map's past-Bay picks (U1, U2, U4), the lens past the Bay (U5), the start page's press and
-// both its faces (U3, U10, P3, P8), the chargen door's race and order (P4), the Imperial start online (W2), a birth's reload
-// into its own dungeon (W3), a load before the story began (W5), the bridge's start (P2), the Questlines page (P7), the
-// goto's glide (P9), the doorstep (P10), the quest layer's start seam (P11), the main quest's first look (Q2), and the
-// sea lanes' corner, helm, wide box, landfall and no-ladder laws (P5, V4, V5, V6). Where ARENA2_PATH names the game's
-// data, the freeware's own Tamriel: Daggerfall to every port past the Bay, every port's open water to Daggerfall, and
-// the classic rows' widths in every language the page is drafted in.
+// AUDIT STARTS: THE PINS OF THE START'S AUDIT, read against the code that runs it: the held map's past-Bay picks (U1,
+// U2), the goto's glide (P9), the lens past the Bay (U5), a load before the story began and a province start the game
+// no longer offers (W5), the bridge's start (P2), the Questlines page (P7), the main quest's first look (Q2), the drafted
+// words (U6, U7), and the sea lanes' corner, helm, wide box, landfall and no-ladder laws (P5, V4, V5, V6). Where
+// ARENA2_PATH names the game's data, the lore land: Daggerfall to every port past the Bay, every port's open water to
+// Daggerfall, and the writ's row width in every language.
 import '../../modsOff.js';
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { STARTS, START_QUESTS, HAND_START_QUEST, startByKey, startOfSiteId } from '../../../src/systems/starts/starts.js';
-import { startLairSites, START_SITE_MIN } from '../../../src/systems/starts/startSite.js';
-import { lairCellOf, lairSite } from '../../../src/world/tamrielDungeons.js';
-import { LOCATION_TYPES, DUNGEON_TYPES, mapPixelToLongitudeLatitude } from '../../../src/formats/mapsFile.js';
-import { createStartsHost } from '../../../src/scenes/startsHost.js';
+import { BAY_START_QUEST, HAND_START_QUEST } from '../../../src/systems/starts/starts.js';
+import { LOCATION_TYPES, REGION_NAMES, mapPixelToLongitudeLatitude } from '../../../src/formats/mapsFile.js';
+import { createStartsHost, WRIT_PORT } from '../../../src/scenes/startsHost.js';
+import { Symbol as QuestSymbol } from '../../../src/systems/quest/symbol.js';
 import { createQuestBridge } from '../../../src/scenes/quest/questBridge.js';
-import { createQuestWorld } from '../../../src/scenes/questWorld.js';
-import { StartChoiceScreen, START_ROW_TOP, START_ROW_H, START_X0, startRowAt, START_CHOICE_TEXT } from '../../../src/ui/startChoice.js';
-import { drawStartChoiceFace, releaseStartChoiceFace, startChoiceFaceOwner, _setStartFaceClockForTests } from '../../../src/ui/enhanced/enhancedStartChoice.js';
-import { _frameForTests, DRAW_FRAMES_UNDRAWN } from '../../../src/ui/drawWatchdog.js';
-import { createChargenWindow } from '../../../src/systems/chargenSession.js';
-import { ChargenFlow } from '../../../src/ui/chargen.js';
-import { LevelingChoiceScreen } from '../../../src/ui/levelingChoice.js';
-import { SKILLS } from '../../../src/systems/skills.js';
-import { ORL_VENDOR } from '../../../src/systems/oblivionLeveling.js';
-import { setModSetting } from '../../../src/systems/modSettings.js';
 import { entryTarget, targetWords, WHERE_TEXT } from '../../../src/ui/quest/questLens.js';
 import { canFindPlace } from '../../../src/ui/travel/travelMapWindow.js';
 import { HeldMapWindow } from '../../../src/ui/heldMap.js';
 import { tamrielInkFor } from '../../../src/ui/tamrielInk.js';
 import { setCapitalsStanding } from '../../../src/world/tamrielCapitals.js';
-import { PROVINCE_OF_ID } from '../../../src/world/tamriel/tamrielLand.js';
 import { createQuestlines } from '../../../src/systems/questlines/qlLayer.js';
 import { QUESTLINES_PREF, readObjectives } from '../../../src/systems/questlines/qlLaw.js';
 import { sheetFor } from '../../../src/systems/questlines/qlSheets.js';
@@ -45,22 +29,18 @@ import { planRoute, planSeaLanes, VOYAGE_LANDFALL_PX, LANE_MARGIN } from '../../
 import { FACTION_TYPES } from '../../../src/formats/factionFile.js';
 import { BUILDING_TYPES } from '../../../src/world/buildingNames.js';
 import { ROOT, packMachine, loadTables, questSource } from '../../qlSources.mjs';
-import { town, dungeon, rmbBlock, worldOf, SPAWN, ITEM } from '../../fb1004dTowns.mjs';
+import { town, dungeon, rmbBlock, worldOf } from '../../fb1004dTowns.mjs';
+import { LAIR_PX, LAIR_MAP_ID, LAIR_BLOCK, addPastBayPlaceRow, startPastBayQuest } from '../../pastBayQuest.mjs';
 
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
 const skin = (v) => { _resetForTests(); globalThis.location = { search: `?skin=${v}` }; };
 afterEach(() => { _resetForTests(); delete globalThis.location; delete globalThis.document; });
 
-/** Skyrim's start dungeon past the Bay (test/systems/starts/start3_pastbay_marks.test.js's), its row where TESA8 writes it. */
-const LAIR_PX = { x: 1203, y: -88 };
-const LAIR_MAP_ID = ((0x340 << 20) | 0x80000 | 12345) >>> 0;
-const FLAT = (record, x, y, z) => ({ type: 3, position: record, xPos: x, yPos: y, zPos: z, resources: { flatResource: { textureArchive: 199, textureRecord: record } } });
-const LAIR_BLOCK = { position: 0, rdbBlock: { objectRootList: [{ rdbObjects: [FLAT(ITEM, 800, -40, 1200), FLAT(SPAWN, 200, -40, 300)] }] } };
-
-/** A province's start played on DFU's machine: its lair past the Bay, the city of Daggerfall, the wilds between. */
+/** A quest played on DFU's machine: its lair past the Bay, Privateer's Hold, the city of Daggerfall, the wilds between. */
 function played() {
   loadTables();
-  const lair = dungeon({ name: 'The Haunt of Baringon', locationIndex: 99, mapId: LAIR_MAP_ID, dungeonType: 8, block: 'N0000099.RDB', regionIndex: 64, regionName: 'Skyrim' });
+  addPastBayPlaceRow();
+  const lair = dungeon({ name: 'The Haunt of Baringon', locationIndex: 4, mapId: LAIR_MAP_ID, dungeonType: 8, block: 'N0000099.RDB', regionIndex: 64, regionName: 'Skyrim' });
   const ll = mapPixelToLongitudeLatitude(LAIR_PX.x, LAIR_PX.y);
   lair.mapTableData = { ...lair.mapTableData, longitude: ll.x, latitude: ll.y };
   const city = town({ name: 'Daggerfall', locationIndex: 0, mapId: 1291010263, grid: ['CITY.RMB'] });
@@ -70,7 +50,7 @@ function played() {
   const farm = town({ name: 'Ashwick Farm', locationIndex: 2, mapId: 5003, grid: ['FARM.RMB'] });
   const hold = dungeon({ name: "Privateer's Hold", locationIndex: 3, mapId: 187853213, dungeonType: 0, block: 'S0000999.RDB' });
   hold.exterior.exteriorData.locationId = 0xc381;
-  const locations = [city, inn, farm, hold];
+  const locations = [city, inn, farm, hold, lair];
   const blocks = new Map([['N0000099.RDB', LAIR_BLOCK], ['S0000999.RDB', LAIR_BLOCK], ['CITY.RMB', rmbBlock('CITY.RMB', [{ type: BUILDING_TYPES.Palace }])],
     ['INN.RMB', rmbBlock('INN.RMB', [{ type: BUILDING_TYPES.Tavern }])], ['FARM.RMB', rmbBlock('FARM.RMB', [{ type: BUILDING_TYPES.House1 }])]]);
   const base = worldOf({ locations, blocks });
@@ -81,21 +61,17 @@ function played() {
     currentLocation: () => where.loc, playerInside: () => where.inside, isPlayerInLocationRect: () => !where.inside,
     currentLocationIndex: () => locations.indexOf(where.loc),
     discoverLocation: () => {}, mountCurrentSiteQuestResources: () => {},
-    startSiteOfId: (id) => (startOfSiteId(id) ? lair : null),
   };
   const now = { s: 1e6 };
-  const m = packMachine({ nowSeconds: () => now.s, skySeconds: () => 100 * 86400 + 12 * 3600, world, showPopup: () => {}, isPlayerInTown: () => !where.inside, giveItemToPlayer: () => {}, removeItemFromPlayer: () => {}, carriesQuestItem: () => true });
+  const removed = [];
+  const m = packMachine({ nowSeconds: () => now.s, skySeconds: () => 100 * 86400 + 12 * 3600, world, showPopup: () => {}, isPlayerInTown: () => !where.inside, giveItemToPlayer: () => {}, removeItemFromPlayer: (item) => removed.push(item), carriesQuestItem: () => true });
   const at = (p) => { where.loc = p === 'lair' ? lair : p === 'city' ? city : farm; where.inside = p === 'lair' ? { dungeon: true } : null; };
   const tick = (n = 1) => { for (let i = 0; i < n; i++) { now.s += 60; m.tick(); } };
   const quest = (name) => [...m.quests.values()].find((q) => q.questName === name && !q.questTombstoned) ?? null;
-  return { m, at, tick, quest, lair };
+  return { m, at, tick, quest, lair, removed };
 }
-/** The start host over `machine` (test/systems/starts/start2_provinces.test.js host()'s shape). */
-const startsHost = (o = {}) => createStartsHost({
-  params: new URLSearchParams(o.params ?? 'classic=1'), pastBay: true,
-  quests: () => ({ startSiteOfId: () => null, respawnLatched: async () => {} }),
-  teleport: async () => {}, landReady: Promise.resolve(), talk: { say: () => {} }, machine: () => o.machine ?? null,
-});
+/** The start host over `machine`, booted at the Hold unless `params` says otherwise. */
+const startsHost = (o = {}) => createStartsHost({ params: new URLSearchParams(o.params ?? 'classic=1'), machine: () => o.machine ?? null });
 
 // ── the held map past the Bay ────────────────────────────────────
 
@@ -201,9 +177,9 @@ test('AUDIT STARTS P9 the journal\'s find of a place past the Bay glides the map
   win.dispose?.();
 });
 
-test('AUDIT STARTS U5 the lens past the Bay: standing in a start\'s dungeon is "(you are here)" whatever map the player keeps - the classic\'s, or the continent put away - and a site past the Bay off their map promises no directions the Bay\'s map never gives; a Bay site keeps AUDIT GUIDE W2\'s law (mutants: the past-Bay here, the note\'s words)', () => {
+test('AUDIT STARTS U5 the lens past the Bay: standing in a quest\'s dungeon past the Bay is "(you are here)" whatever map the player keeps - the classic\'s, or the continent put away - and a site past the Bay off their map promises no directions the Bay\'s map never gives; a Bay site keeps AUDIT GUIDE W2\'s law (mutants: the past-Bay here, the note\'s words)', () => {
   const p = played();
-  const q = p.m.startQuestByName(STARTS[1].quest);
+  const q = startPastBayQuest(p.m);
   p.tick(2);
   const message = q.getMessage(1010);
   const lens = (onMap, current) => targetWords(entryTarget(message, { canFindPlace: () => onMap, currentLocationName: () => current }));
@@ -216,7 +192,7 @@ test('AUDIT STARTS U5 the lens past the Bay: standing in a start\'s dungeon is "
   assert.equal(away.note, WHERE_TEXT.offMapPastBay);
   assert.doesNotMatch(away.note, /yet|ask/i, 'no promise');
   // the Bay's start's Privateer's Hold: a place the map lacks is never here (W2)
-  const ib = p.m.startQuestByName('_STARTIB');
+  const ib = p.m.startQuestByName(BAY_START_QUEST);
   p.tick(2);
   const bay = targetWords(entryTarget(ib.getMessage(1010), { canFindPlace: () => false, currentLocationName: () => "Privateer's Hold" }));
   assert.deepEqual([bay.where.includes(WHERE_TEXT.here), bay.note], [false, WHERE_TEXT.offMap]);
@@ -227,204 +203,6 @@ test('AUDIT STARTS U5 the lens past the Bay: standing in a start\'s dungeon is "
   assert.match(off.where, /\(you are here\)$/);
 });
 
-// ── the start page ───────────────────────────────────────────────
-
-const STUB_FONT = { fnt: { glyphs: new Map(), ascent: 6, lineHeight: 8, fixedHeight: 8, fixedWidth: 6, glyphWidth: () => 5, glyphSpacing: 1 }, tex: 'T' };
-/** The classic face drawn at 320x200: each glyph's native y. */
-function classicDraw(screen) {
-  const ys = [];
-  screen.draw({ drawScreenQuad: (tex, dst) => { if (tex === 'T') ys.push(dst.y); } }, { width: 320, height: 200 }, STUB_FONT);
-  return [...new Set(ys)].sort((a, b) => a - b);
-}
-/** A document for the Plus face (its rows' aria, disabled and classes readable). */
-function faceDocument() {
-  const byId = new Map();
-  const node = (tag) => {
-    const n = {
-      tag, children: [], style: {}, dataset: {}, attrs: {}, className: '', textContent: '', id: '', disabled: false,
-      classList: { _s: new Set(), toggle(c, on) { if (on) this._s.add(c); else this._s.delete(c); }, add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, contains(c) { return this._s.has(c); } },
-      append(...k) { n.children.push(...k); for (const c of k) if (c.id) byId.set(c.id, c); }, remove() { n.removed = true; },
-      setAttribute(k, v) { n.attrs[k] = v; }, getAttribute(k) { return n.attrs[k]; }, addEventListener() {},
-    };
-    return n;
-  };
-  return { createElement: (t) => node(t), getElementById: (id) => byId.get(id) ?? null, head: node('head'), body: node('body') };
-}
-
-test('AUDIT STARTS U3/U10 the classic face: drawn where its hit test reads it - each row on its band, the chosen start\'s story under them - and a press answers only for the start whose story it drew: a phone\'s tap (its hover and its press in one gesture) selects, a second answers; up wraps past the shut (P8), and neither key nor hover rests on a shut start (mutants: the press\'s story, the draw\'s rows, up as down, the hover\'s shut)', () => {
-  const got = [];
-  const s = new StartChoiceScreen((k) => got.push(k), { race: 'Nord', open: (st) => st.key !== 'Sumurset' });
-  const ys = classicDraw(s);
-  for (let i = 0; i < STARTS.length; i++) assert.ok(ys.includes(START_ROW_TOP + i * START_ROW_H), `row ${i + 1} on its band`);
-  assert.equal(startRowAt(START_X0 + 4, START_ROW_TOP + 1 * START_ROW_H + 3), 1, 'the hit test the same table');
-  assert.equal(s.options[s.cursor].id, 'Skyrim', 'the Nord\'s homeland first');
-  // the tap: hover and press with no frame between - selected, its story drawn next, the next press answers
-  const row = (i) => START_ROW_TOP + i * START_ROW_H + 2;
-  s.hover(START_X0 + 4, row(3));
-  assert.equal(s.click(START_X0 + 4, row(3)), false, 'no story of it drawn yet');
-  assert.deepEqual([s.options[s.cursor].id, got], ['Imperial', []]);
-  classicDraw(s);
-  assert.equal(s.click(START_X0 + 4, row(3)), true);
-  assert.deepEqual(got, ['Imperial']);
-  // the keys: up from the top wraps to the last open start, past a shut one; a hover on a shut row moves nothing
-  const k = new StartChoiceScreen(() => {}, { race: 'Breton', open: (st) => st.key !== 'Sumurset' });
-  assert.equal(k.cursor, 0);
-  k.input('ArrowUp');
-  assert.equal(k.options[k.cursor].id, 'Valenwood', 'up: the last open start, Sumurset shut');
-  k.input('ArrowDown');
-  assert.equal(k.cursor, 0, 'down wraps back');
-  k.hover(START_X0 + 4, row(7));
-  assert.equal(k.cursor, 0, 'a hover on the shut row rests nowhere');
-  k.hoverIndex(7);
-  assert.equal(k.cursor, 0);
-});
-
-test('AUDIT STARTS U3/P3/U10 the Plus face (the default skin\'s): one row a start, its story beside it, a shut row disabled with the page\'s word; a row answers its own start - once its story is up, a phone\'s tap selecting first - the face goes with the answer, a new page takes the face, and the watchdog takes it down when the draws stop (mutants: the row\'s own start, the face kept for a new page, the press\'s story)', () => {
-  skin('enhanced');
-  const doc = faceDocument();
-  globalThis.document = doc;
-  const fired = [];
-  _setStartFaceClockForTests((fn) => { fired.push(fn); return fired.length; }, () => {});
-  try {
-    const got = [];
-    const s = new StartChoiceScreen((key) => got.push(key), { race: 'Khajiit', open: (st) => st.key !== 'Imperial' });
-    s.draw(null, { width: 320, height: 200 }, null);
-    const root = startChoiceFaceOwner() === s ? nodesOf(doc.body).find((n) => n.id === 'enhanced-start-choice') : null;
-    assert.ok(root, 'the face up');
-    const rows = nodesOf(root).filter((n) => n.className === 'stc-opt');
-    assert.equal(rows.length, STARTS.length);
-    assert.deepEqual(rows.map((r) => r.dataset.id), STARTS.map((st) => st.key));
-    assert.equal(rows[s.cursor].attrs['aria-checked'], 'true', 'the cursor\'s row checked');
-    assert.equal(s.options[s.cursor].id, 'Elsweyr', 'the Khajiit\'s homeland first');
-    const story = nodesOf(root).find((n) => n.className.includes('stc-detail-body'));
-    assert.equal(story.textContent, s.options[s.cursor].body, 'its story beside the list');
-    const shut = rows[3];
-    assert.equal(shut.disabled, true);
-    assert.ok(nodesOf(shut).some((n) => n.textContent === START_CHOICE_TEXT.shut), 'shut, with the page\'s word');
-    // a tap on Skyrim's row: its pointer enters and presses in one gesture - selected, nothing answered
-    rows[1].onpointerenter({ pointerType: 'touch' });
-    rows[1].onclick();
-    assert.deepEqual([s.options[s.cursor].id, got], ['Skyrim', []]);
-    s.draw(null, { width: 320, height: 200 }, null);
-    assert.equal(story.textContent, s.options[1].body, 'its story up');
-    // the shut row answers nothing
-    rows[3].onclick();
-    rows[3].onclick();
-    assert.deepEqual(got, []);
-    // the second press: Skyrim's own start, and the face goes with the answer
-    rows[1].onclick();
-    assert.deepEqual(got, ['Skyrim']);
-    assert.equal(startChoiceFaceOwner(), null);
-    assert.equal(root.removed, true);
-    // a new page takes the face from one still up; the watchdog takes it down when its draws stop
-    const a = new StartChoiceScreen(() => {}), b = new StartChoiceScreen(() => {});
-    a.draw(null, { width: 320, height: 200 }, null);
-    const aRoot = nodesOf(doc.body).filter((n) => n.id === 'enhanced-start-choice').at(-1);
-    drawStartChoiceFace(b, doc);
-    assert.equal(startChoiceFaceOwner(), b, 'the new page\'s face');
-    assert.equal(aRoot.removed, true, 'the old one gone');
-    _frameForTests(DRAW_FRAMES_UNDRAWN);   // frames went by undrawn
-    fired.at(-1)();
-    assert.equal(startChoiceFaceOwner(), null, 'the draws stopped: the face down');
-    releaseStartChoiceFace(b);
-  } finally { _setStartFaceClockForTests(setTimeout, clearTimeout); }
-});
-
-/** A character made through the wizard to its summary (start2's madeTo), of RACE_TEMPLATES' `race`-th race. */
-const career = {
-  name: 'W', hitPointsPerLevel: 12, advancementMultiplier: 1.0, strength: 60, intelligence: 40, willpower: 45, agility: 55, endurance: 60, personality: 40, speed: 50, luck: 50,
-  primarySkills: [SKILLS.LongBlade, SKILLS.Axe, SKILLS.CriticalStrike], majorSkills: [SKILLS.BluntWeapon, SKILLS.Dodging, SKILLS.Jumping],
-  minorSkills: [SKILLS.ShortBlade, SKILLS.Archery, SKILLS.Running, SKILLS.Swimming, SKILLS.Climbing, SKILLS.Medical],
-};
-function madeTo(startChoice, race = 0) {
-  let result = null;
-  const w = createChargenWindow(new ChargenFlow([{ name: 'Warrior', career }], () => 0), { onDone: (r) => { result = r; }, startChoice });
-  const key = (code, n = 1) => { for (let i = 0; i < n; i++) w.input(code); };
-  key('ArrowDown', race);
-  key('Enter'); key('KeyM'); key('Enter'); key('Enter');
-  for (const c of 'KeyM KeyA KeyC'.split(' ')) w.input(c);
-  key('Enter'); key('Enter');
-  key('Equal', 6); key('Enter');
-  key('Equal', 6); key('ArrowDown', 3);
-  key('Equal', 6); key('ArrowDown', 3);
-  key('Equal', 6); key('Enter');
-  key('Enter'); key('Enter');
-  return { w, result: () => result };
-}
-
-test('AUDIT STARTS P4 the chargen door hands the page the race the wizard made - a Nord\'s homeland, Skyrim, first and the answer of a page torn down - and asks it after the leveling question (mutants: the race unread, the page asked first)', () => {
-  const nord = madeTo({ open: () => true }, 2);
-  assert.ok(nord.w.levelingPrompt instanceof StartChoiceScreen, 'the page, the only question with the mod off');
-  assert.equal(nord.w.levelingPrompt.options[nord.w.levelingPrompt.cursor].id, 'Skyrim', 'the Nord\'s homeland');
-  nord.w.dispose();
-  assert.equal(nord.result().startKey, 'Skyrim', 'torn down: the homeland\'s');
-  setModSetting(ORL_VENDOR, 'Enabled', true);
-  try {
-    const both = madeTo({ open: () => true }, 2);
-    assert.ok(both.w.levelingPrompt instanceof LevelingChoiceScreen, 'the leveling question first');
-    both.w.input('Enter');
-    for (let i = 0; i < 3 && !(both.w.levelingPrompt instanceof StartChoiceScreen); i++) both.w.input('Enter');
-    assert.ok(both.w.levelingPrompt instanceof StartChoiceScreen, 'the page after it, last');
-    both.w.input('Enter');
-    assert.equal(both.result().startKey, 'Skyrim');
-    assert.ok(both.result().levelingSystem);
-  } finally { setModSetting(ORL_VENDOR, 'Enabled', false); }
-});
-
-// ── the start host ───────────────────────────────────────────────
-
-test('AUDIT STARTS W2 online the Imperial Province is a province as every other: a character born online is offered its start, as offline, and the page shows its row open (mutants: the Imperial start shut online)', () => {
-  const imperial = startByKey('Imperial');
-  assert.equal(imperial.province, PROVINCE_OF_ID[9], 'Cyrodiil\'s start');
-  const online = startsHost({ params: 'online=1&realmnew=1' }).page;
-  for (const s of STARTS) assert.equal(online.open(s), true, `${s.key}: open online`);
-  assert.equal(startsHost().page.open(imperial), true, 'and offline');
-  const page = new StartChoiceScreen(() => {}, { race: 'Breton', open: online.open });
-  const row = page.options.find((o) => o.id === 'Imperial');
-  assert.deepEqual([row.locked, row.lockNote], [false, null]);
-});
-
-test('AUDIT STARTS W3 a load at a running province start\'s own dungeon, its commission still in it, resumes inside - through the quest\'s own entry - where ONLINE-UNDERGROUND-LOAD1 woke every other online load at the door; once the commission is found, or the start ended, or at another pixel, the law stands (mutants: the pixel, the commission found, the province\'s alone, both doors in world.js)', () => {
-  const p = played();
-  const h = startsHost({ machine: p.m });
-  assert.equal(h.resumesAt(LAIR_PX), false, 'no start running');
-  const q = p.m.startQuestByName(STARTS[1].quest);
-  p.tick(2);
-  assert.equal(h.resumesAt(LAIR_PX), true, 'its dungeon, the commission in it');
-  assert.equal(h.resumesAt({ x: LAIR_PX.x + 1, y: LAIR_PX.y }), false, 'another pixel');
-  assert.equal(h.resumesAt(null), false);
-  q.getItem({ name: 'commission' }).setPlayerClicked();
-  p.tick(1);
-  assert.equal(h.resumesAt(LAIR_PX), false, 'the commission found: the dungeon is no start of theirs now');
-  // the hand's is no province's dungeon, nor is any other quest's place at the pixel
-  const b = played();
-  b.m.startQuestByName(HAND_START_QUEST);
-  b.tick(2);
-  assert.equal(startsHost({ machine: b.m }).resumesAt(LAIR_PX), false);
-  const other = { questName: 'M0B00Y06', getPlace: () => ({ siteDetails: { worldPixel: LAIR_PX } }), getTask: () => null };
-  assert.equal(startsHost({ machine: { quests: new Map([[1, other]]) } }).resumesAt(LAIR_PX), false, 'a quest taken, not a start');
-  // the world host asks it at both doors: the online wake, and the entry by the quest's own instance
-  const W = rd('src/scenes/world.js');
-  assert.match(W, /else if \(onlineOn && !\(pixel\.x === getInt\('Startup', 'StartCellX'\) && pixel\.y === getInt\('Startup', 'StartCellY'\)\) && !starts\.resumesAt\(pixel\)\) \{/);
-  assert.match(W, /modes\?\.startInDungeon\?\.\(\{ locationKey: extras\.locationKey, fromLoad: true, recorded: starts\.resumesAt\(pixel\) \? undefined : extras\.dungeon \?\? \{\} \}\)/);
-});
-
-test('START-INSTANCE (FIELD BUGS 2026-10-30g) the door asks whether a dungeon is a running province start\'s own, its commission still in it - by its map id, as resumesAt asks by its pixel (mutants: the commission found still counted; any map id)', () => {
-  const p = played();
-  const h = startsHost({ machine: p.m });
-  assert.equal(h.lairOpen(LAIR_MAP_ID), false, 'no start running');
-  const q = p.m.startQuestByName(STARTS[1].quest);
-  p.tick(2);
-  assert.equal(h.lairOpen(LAIR_MAP_ID), true, 'its dungeon, the commission in it');
-  assert.equal(h.lairOpen(LAIR_MAP_ID - 2 ** 32), true, 'the map id read unsigned (AUDIT S4: its signed spelling)');
-  assert.equal(h.lairOpen(LAIR_MAP_ID + 1), false, 'another dungeon');
-  assert.equal(h.lairOpen(undefined), false);
-  q.getItem({ name: 'commission' }).setPlayerClicked();
-  p.tick(1);
-  assert.equal(h.lairOpen(LAIR_MAP_ID), false, 'the commission found');
-  assert.match(rd('src/scenes/world.js'), /\n {4}startLair: \(mapId\) => starts\.lairOpen\(mapId\),/, 'the world host hands it to the door');
-});
-
 test('AUDIT STARTS W5 a save from before the story began - no start, no curse, no main quest - loads with the commission handed over and the curse beside it; a story begun, a start running, or a save from before the story was kept is left alone; both load doors ask (mutants: the healing, the begun story\'s check)', () => {
   const machine = (o = {}) => ({ storyLegacy: false, storyStarted: new Set(), quests: new Map(), begun: [], startQuestByName(n) { this.begun.push(n); }, ...o });
   let m = machine();
@@ -432,7 +210,7 @@ test('AUDIT STARTS W5 a save from before the story began - no start, no curse, n
   assert.deepEqual(m.begun, ['S0000977', HAND_START_QUEST], 'the commission in hand, the curse beside it');
   // the record of steps begun counts court steps alone; the curse, the backbone and the backbone's record say the story
   // began too: a save whose start and opener have expired holds only those
-  for (const o of [{ storyStarted: new Set(['S0000004']) }, { storyLegacy: true }, { quests: new Map([[1, { questName: '_STARTSK' }]]) }, { quests: new Map([[1, { questName: '_BRISIEN' }]]) },
+  for (const o of [{ storyStarted: new Set(['S0000004']) }, { storyLegacy: true }, { quests: new Map([[1, { questName: '_STARTIB' }]]) }, { quests: new Map([[1, { questName: '_BRISIEN' }]]) },
     { quests: new Map([[1, { questName: 'S0000977' }]]) }, { quests: new Map([[1, { questName: 'S0000999' }]]) }, { spine: { opened: false, ran: true } }, { spine: { opened: true, ran: false } }]) {
     m = machine(o);
     assert.equal(startsHost({ machine: m }).restored(), true);
@@ -443,13 +221,52 @@ test('AUDIT STARTS W5 a save from before the story began - no start, no curse, n
   assert.equal([...W.matchAll(/_questStarted = starts\.restored\(\);/g)].length, 2, 'the two load doors');
 });
 
-test('AUDIT STARTS Q5 the machine counts its restores - what a start on its way reads to know a load landed under it, and drops itself (mutants: the count)', () => {
-  const p = played();
-  p.m.startQuestByName(STARTS[1].quest);
-  p.tick(2);
-  const before = p.m.restores ?? 0;
-  p.m.restoreSaveData(structuredClone(p.m.getSaveData()));
-  assert.equal(p.m.restores, before + 1);
+/** A province start as a save may hold it: the commission in the pack, the seal watched. */
+const RETIRED_START = [
+  'Quest: _STARTSK',
+  "DisplayName: The Emperor's Commission",
+  'QRC:',
+  '',
+  'Message:  1030',
+  '<ce>            By the Hand of Uriel Septim VII',
+  '',
+  'QBN:',
+  'Item _commission_ letter used 1030',
+  '',
+  'Place _daggerfall_ permanent DaggerfallCity1',
+  '',
+  '--\tQuest start-up:',
+  '\tget item _commission_',
+  '\t_commission_ used do _opened_',
+  '',
+  '_opened_ task:',
+  '\treveal _daggerfall_',
+];
+const SEAL_BROKEN = new QuestSymbol('_opened_');
+
+test('AUDIT STARTS W5 a save holding a province start the game no longer offers loads with it gone, quietly, its letter out of the pack, and the commission in hand in its place - its seal broken if the old one was, so the writ to Daggerfall holds (mutants: the retirement, the seal)', () => {
+  const daggerfall = { name: WRIT_PORT.name, region: REGION_NAMES.indexOf(WRIT_PORT.region) };
+  for (const sealWasBroken of [false, true]) {
+    const p = played();
+    const old = p.m.parseQuestForLists([...RETIRED_START], 0, {});
+    p.m.startQuestImmediate(old);
+    p.tick(2);
+    if (sealWasBroken) old.getTask(SEAL_BROKEN).setTriggerValue(true);
+    const ended = [];
+    p.m.deps.onQuestEnded = (quest) => ended.push(quest.questName);
+    const host = startsHost({ machine: p.m });
+    assert.equal(host.restored(), true);
+    assert.ok(![...p.m.quests.values()].some((q) => q.questName === '_STARTSK'), 'the province start gone, no tombstone left');
+    assert.deepEqual(ended, [], 'no end told: the questlines and the character\'s home hear of none');
+    assert.equal(p.removed.length, 1, 'its letter out of the pack');
+    const hand = p.quest(HAND_START_QUEST);
+    assert.ok(hand, 'the commission in hand in its place');
+    p.tick(2);
+    assert.equal(hand.getTask(SEAL_BROKEN).getTriggerValue(), sealWasBroken, 'the seal as the old letter\'s');
+    assert.equal(host.writ(daggerfall), sealWasBroken, 'the writ to Daggerfall as before');
+    assert.equal(host.restored(), true);
+    assert.equal([...p.m.quests.values()].filter((q) => q.questName === HAND_START_QUEST).length, 1, 'a second load hands nothing more');
+  }
 });
 
 test('AUDIT STARTS U6/U7 the drafted words: French says a ship\'s own name bare, as its passage family does ("The Gilded Cog", "Le navire" carry their own article); Bulgarian keeps Daggerfall, the Iliac Bay and Sentinel in Latin, as its catalog and the quests do', () => {
@@ -458,14 +275,6 @@ test('AUDIT STARTS U6/U7 the drafted words: French says a ship\'s own name bare,
   for (const k of ['passage.booked', 'passage.bookedWrit']) assert.doesNotMatch(fr.get(k), /\b(Le|La|Les) \{ship\}/, k);
   const bg = csv('bg');
   for (const [k, v] of bg) if (k.startsWith('start.')) assert.doesNotMatch(v, /Даггерфол|Илиак|Сентинел/, k);
-  assert.match(bg.get('start.IliacBay.title'), /^Iliac Bay$/);
-});
-
-test('AUDIT STARTS W8 the boot\'s ?start= is a dev door of its boot alone: an online page, a birth\'s and a load\'s address drop it, and so does every front door\'s choice (mutants: a door keeping it)', () => {
-  assert.match(rd('src/systems/online/onlineLane.js'), /export const BOOT_DOOR_KEYS = Object\.freeze\(\[\n\s*'load',\n\s*'online',\n\s*'loadkey',\n\s*'test',\n\s*'classic',\n\s*'classicload',\n\s*'realm',\n\s*'realmnew',\n\s*'legacyborn',\n\s*'region',\n\s*'loc',\n\s*'seat',\n\s*'start',\n\s*\]\);/);
-  const P = rd('src/systems/legacy/places.js');
-  assert.equal([...P.matchAll(/for \(const k of \[[^\]]*'start'\]\) p\.delete\(k\);/g)].length, 2, 'a birth\'s address and a load\'s');
-  assert.equal([...rd('src/main.js').matchAll(/params\.delete\('start'\);/g)].length, 2, 'and both front doors\' choices (MAC-N3: BOOT_DOOR_KEYS is what main.js decides)');
 });
 
 test('AUDIT STARTS P2 the bridge starts the start it is handed: the commission in hand\'s with the curse, and a name no start has is the Bay\'s (mutants: the start unpassed)', () => {
@@ -480,7 +289,7 @@ test('AUDIT STARTS P2 the bridge starts the start it is handed: the commission i
   assert.deepEqual(started, ['S0000977', HAND_START_QUEST]);
 });
 
-test('AUDIT STARTS P7 no start\'s quest pops the Tutorials\' Questlines page - every one of START_QUESTS is a quest a new character is started on, never one taken (mutants: the Bay\'s alone skipped)', () => {
+test('AUDIT STARTS P7 no start\'s quest pops the Tutorials\' Questlines page - the Hold\'s and the commission in hand are quests a new character is started on, never ones taken (mutants: the Bay\'s alone skipped)', () => {
   setPref(QUESTLINES_PREF, true);
   forgetTutorialsSeen();
   _resetTutorialTriggerForTests();
@@ -488,7 +297,7 @@ test('AUDIT STARTS P7 no start\'s quest pops the Tutorials\' Questlines page - e
   setTutorialHandler((id) => { popped.push(id); markTutorialSeen(id); return true; });
   try {
     const layer = createQuestlines({ machine: { quests: new Map() } });
-    for (const questName of START_QUESTS) {
+    for (const questName of [BAY_START_QUEST, HAND_START_QUEST]) {
       assert.ok(sheetFor(questName), `${questName} has a sheet`);
       layer.stamp({ questName });
     }
@@ -500,7 +309,7 @@ test('AUDIT STARTS P7 no start\'s quest pops the Tutorials\' Questlines page - e
 
 test('AUDIT STARTS Q2 the main quest\'s opener, begun in Daggerfall\'s streets by a start\'s commission, reads nothing done at its first look - no objective the start had already met, no news for the herald (mutants: the cave\'s escape back)', () => {
   const p = played();
-  const q = p.m.startQuestByName(STARTS[1].quest);
+  const q = p.m.startQuestByName(BAY_START_QUEST);
   p.tick(2);
   const item = q.getItem({ name: 'commission' });
   item.setPlayerClicked();
@@ -515,43 +324,6 @@ test('AUDIT STARTS Q2 the main quest\'s opener, begun in Daggerfall\'s streets b
   assert.ok(br, 'the opener begun in Daggerfall');
   const states = readObjectives(br, sheetFor('_BRISIEN')).map((o) => o.state);
   assert.ok(!states.includes('done'), `nothing done at its first look (${states.join(', ')})`);
-});
-
-test('AUDIT STARTS P10 a lair on the capital\'s doorstep - two pixels off its centre - is never a start\'s; one three off is (mutants: the doorstep)', () => {
-  const site = lairSite(lairCellOf(4000, 300));
-  const centre = { px: site.px + 2, py: site.py };
-  const world = {
-    centre,
-    rollAt: () => ({ type: LOCATION_TYPES.DungeonLabyrinth, dungeonType: DUNGEON_TYPES.Crypt }),
-    free: () => true, provinceAt: () => 'Skyrim',
-  };
-  const out = startLairSites({ province: 'Skyrim', lair: [['DungeonLabyrinth', 'Crypt']] }, world);
-  assert.equal(START_SITE_MIN, 3);
-  assert.ok(out.length > 0);
-  assert.ok(!out.some((s) => s.px === site.px && s.py === site.py), 'the doorstep\'s lair left out');
-  assert.ok(Math.hypot(out[0].px - centre.px, out[0].py - centre.py) >= 3, 'the nearest taken past it');
-});
-
-test('AUDIT STARTS P11/W5 the quest layer\'s start seam: a start\'s site id names its lair as the quest layer sizes it, the first with a quest item\'s marker; another id none; and the move into it is latched - no load, save or Recall while it builds (mutants: a non-start id answered, the latch)', async () => {
-  const lair = { name: 'The Haunt', mapTableData: { longitude: 0, latitude: 0 }, hasDungeon: false };
-  const asked = [];
-  let latchedDuring = null;
-  const host = {
-    params: new URLSearchParams(), maps: { getLocation: () => null }, blocks: { getBlockByName: () => null },
-    provinceQuestPlaces: { startLairAt: (start, usable) => { asked.push([start.key, typeof usable]); return lair; } },   // PIN MOVED (AUDIT RELEASE R2-5, hostseam): the start lair rides the places past the Bay
-    _respawnAtSite: async () => { latchedDuring = host._respawning; },
-  };
-  const { questWorld: qw } = createQuestWorld(host);
-  assert.equal(qw.startSiteOfId(0x5a7000 + 1), lair, 'Skyrim\'s');
-  assert.deepEqual(asked, [['Skyrim', 'function']], 'asked with the quest layer\'s own weighing');
-  assert.equal(qw.startSiteOfId(12345), null, 'no start\'s id');
-  assert.equal(asked.length, 1, 'and the host never asked for it');
-  await qw.respawnLatched(lair);
-  assert.equal(latchedDuring, true, 'latched while the dungeon builds');
-  assert.equal(host._respawning, false, 'and let go');
-  const refusing = { ...host, _respawnAtSite: async () => { throw new Error('refused'); } };
-  await assert.rejects(createQuestWorld(refusing).questWorld.respawnLatched(lair));
-  assert.equal(refusing._respawning, false, 'let go when the move fails too');
 });
 
 // ── the sea lanes ────────────────────────────────────────────────
@@ -659,13 +431,12 @@ test('AUDIT STARTS V4 ashore at a port the coast stands on water: every neighbou
 // ── the game's own Tamriel ───────────────────────────────────────
 
 const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['MAPS.BSA', 'WOODS.WLD', 'TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'FONT0003.FNT'].every((f) => existsSync(join(ARENA2, f)));
+const HAVE = !!ARENA2 && ['MAPS.BSA', 'WOODS.WLD', 'FONT0003.FNT'].every((f) => existsSync(join(ARENA2, f)));
 const skipReal = HAVE ? false : 'ARENA2_PATH not set or missing - real-data validation skipped';
 
-/** The freeware's Tamriel's sea as the world host reads it: the trace at its fit, the ground past the Bay. */
+/** The lore land's sea as the world host reads it: the lore trace at its fit, the ground past the Bay. */
 async function realSea() {
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+  const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../../src/world/tamriel/tamrielFrame.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
@@ -675,9 +446,7 @@ async function realSea() {
   const { longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
   const { loadMaps } = await import('../../arena1Data.mjs');
   const fb = async (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(await fb('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: fb, palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   const maps = loadMaps();
   maps.getClimateIndex = groundClimateIndex(maps.getClimateIndex.bind(maps));
   const w = new WoodsFile(); w.load(await fb('WOODS.WLD'));
@@ -708,13 +477,13 @@ function openWaterNear(p, isWater) {
   return null;
 }
 
-test('AUDIT STARTS V4/V7 on the freeware\'s Tamriel: from the nearest open water to each of the 35 ports past the Bay a voyage reaches Daggerfall, and from Daggerfall\'s each of them - ashore once, within reach of the port (on it, but where the coast stands it on water), each planned in under a second and a half (mutants: the landfall\'s goals, its pad)', { skip: skipReal }, async () => {
+test('AUDIT STARTS V4/V7 on the lore land: from the nearest open water to each of the 54 ports past the Bay a voyage reaches Daggerfall, and from Daggerfall\'s each of them - ashore once, within reach of the port (on it, but where the coast stands it on water), each planned in under a second and a half (mutants: the landfall\'s goals, its pad)', { skip: skipReal }, async () => {
   const t = await realSea();
   const { arenaPixels, setArenaStanding } = await import('../../../src/world/arenaPlaces.js');
   setArenaStanding(true);
   try {
     const ports = arenaPixels().stood.filter((p) => p.port);
-    assert.equal(ports.length, 35);   // PIN MOVED (FIELD BUGS 2026-10-28b COAST-PORT): 28, and the seven places the sea bears on
+    assert.equal(ports.length, 54);   // every place the lore land stands a port
     const home = openWaterNear(t.dp, t.rg.isWater);
     assert.ok(home, 'Daggerfall\'s harbor');
     let most = 0;   // PIN MOVED (PLAN-SLICES): a plan's cells, an op count - the journey's plan is made a slice of PLAN_FRAME_CELLS a frame, and a clock on a shared runner is a flake

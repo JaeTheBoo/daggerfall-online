@@ -466,7 +466,13 @@ export function restockEndless(shelfItems, bought, buildingType = null) {
 export function stockShopShelf(
   { buildingType, quality },
   playerEntity = {},
-  { rolls = Math.random, torchesFromItems = getBool('Enhancements', 'PlayerTorchFromItems'), shelfIndex = 0, region = null, seller = null } = {},
+  {
+    rolls = Math.random,
+    torchesFromItems = getBool('Enhancements', 'PlayerTorchFromItems'),
+    shelfIndex = 0,
+    region = null,
+    seller = null,
+  } = {},
 ) {
   // on a realm page a building's shelf is the server's (stockLists.js): the page rolls only on dice a caller hands it
   const stocked = rolls === Math.random ? stockFor({ k: 'shelf', i: shelfIndex }) : null;
@@ -580,7 +586,11 @@ export function stockShopShelf(
     for (let j = 0; j < metas.length; ++j) {
       const t = metas[j];
       if (t.rarity > quality) continue;
-      const stockChance = placeStockChance(Math.trunc((chanceMod * 5 * (21 - t.rarity)) / 100), GROUP_TEMPLATE_INDICES[group][j], placeRegion);
+      const stockChance = placeStockChance(
+        Math.trunc((chanceMod * 5 * (21 - t.rarity)) / 100),
+        GROUP_TEMPLATE_INDICES[group][j],
+        placeRegion,
+      );
       if (!dice100(stockChance, rolls())) continue;
       if (group === 'Weapons') {
         // A2: `CreateWeapon(j + Weapons.Dagger, RandomMaterial(level))`
@@ -652,7 +662,11 @@ export function stockShopShelf(
       for (const templateIndex of customs) {
         const t = templateByIndex(templateIndex);
         if (!t || t.rarity > quality) continue;
-        const stockChance = placeStockChance(Math.trunc((customChanceMod * 5 * (21 - t.rarity)) / 100), templateIndex, placeRegion);
+        const stockChance = placeStockChance(
+          Math.trunc((customChanceMod * 5 * (21 - t.rarity)) / 100),
+          templateIndex,
+          placeRegion,
+        );
         if (!dice100(stockChance, rolls())) continue;
         if (group === 'Weapons') add({ group, templateIndex, material: randomMaterial(level, rolls), flags: 0 });
         else if (group === 'Armor') add({ group, templateIndex, material: randomArmorMaterial(level, rolls) });
@@ -699,7 +713,8 @@ export function stockShopShelf(
     priceAwayFromHome(items, placeRegion);
   }
   if (shelfIndex === 0 && seller) for (const potion of shopPotions(buildingType, seller, rolls)) add(potion);
-  else if (shelfIndex === 0) for (let n = healingShelfCount(buildingType, quality); n > 0; n--) add(mintHealingPotion());
+  else if (shelfIndex === 0)
+    for (let n = healingShelfCount(buildingType, quality); n > 0; n--) add(mintHealingPotion());
   return items;
 }
 

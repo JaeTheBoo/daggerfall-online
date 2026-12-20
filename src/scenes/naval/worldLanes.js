@@ -220,6 +220,171 @@ export function moorCell(px, py, sea, native, holds) {
   return null;
 }
 
+/** How far (map pixels, either way) a roadstead's way out of an inlet runs to a pixel a straight leg moors. */
+export const MOOR_PATH_PX = 12;
+
+/** Walks a roadstead no straight leg moors (moorCell) out of its bent inlet, a wet pixel and a held step at a time
+ *  (holdsLine never asks a leg's ends), to the nearest pixel within MOOR_PATH_PX that moorCell moors. Null: none.
+ * @param {{ x: number, y: number }} road the roadstead's map pixel
+ * @param {(x: number, y: number) => boolean} sea the picture's open sea (pictureSeaMask's)
+ * @param {(p: number[]) => { x: number, z: number }} native a picture point's native point
+ * @param {(a: { x: number, z: number }, b: { x: number, z: number }) => boolean} holds a straight leg on the lane water
+ * @param {(p: { x: number, z: number }) => boolean} wet a native point on the lane water
+ */
+export function moorPath(road, sea, native, holds, wet) {
+  const centre = (/** @type {number} */ x, /** @type {number} */ y) => bayToPicture(x + 0.5, y + 0.5);
+  const key = (/** @type {number} */ x, /** @type {number} */ y) => `${x},${y}`;
+  /** @type {Map<string, number[]|null>} */
+  const came = new Map([[key(road.x, road.y), null]]);
+  const queue = [[road.x, road.y]];
+  for (let head = 0; head < queue.length; head++) {
+    const [x, y] = queue[head];
+    const here = centre(x, y);
+    const cell = head > 0 ? moorCell(here[0], here[1], sea, native, holds) : null;
+    if (cell) {
+      const path = [];
+      for (
+        let p = /** @type {number[]|null} */ ([x, y]);
+        p && (p[0] !== road.x || p[1] !== road.y);
+        p = came.get(key(p[0], p[1])) ?? null
+      )
+        path.push(centre(p[0], p[1]));
+      return { cell, path: path.reverse(), own: cell[0] === Math.floor(here[0]) && cell[1] === Math.floor(here[1]) };
+    }
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx,
+          ny = y + dy;
+        if (
+          (!dx && !dy) ||
+          Math.max(Math.abs(nx - road.x), Math.abs(ny - road.y)) > MOOR_PATH_PX ||
+          came.has(key(nx, ny))
+        )
+          continue;
+        const there = native(centre(nx, ny));
+        if (!wet(there) || !holds(native(here), there)) continue;
+        came.set(key(nx, ny), [x, y]);
+        queue.push([nx, ny]);
+      }
+  }
+  return null;
+}
+
+/** A binary heap of entries whose first number is the priority, the least popped first. */
+function minHeap() {
+  /** @type {number[][]} */
+  const items = [];
+  return {
+    get size() {
+      return items.length;
+    },
+    /** @param {number[]} entry */
+    push(entry) {
+      items.push(entry);
+      for (let i = items.length - 1; i > 0;) {
+        const parent = (i - 1) >> 1;
+        if (items[parent][0] <= items[i][0]) break;
+        [items[parent], items[i]] = [items[i], items[parent]];
+        i = parent;
+      }
+    },
+    pop() {
+      const top = items[0],
+        last = /** @type {number[]} */ (items.pop());
+      if (items.length) {
+        items[0] = last;
+        for (let i = 0; ;) {
+          const l = 2 * i + 1,
+            r = l + 1;
+          let least = i;
+          if (l < items.length && items[l][0] < items[least][0]) least = l;
+          if (r < items.length && items[r][0] < items[least][0]) least = r;
+          if (least === i) break;
+          [items[least], items[i]] = [items[i], items[least]];
+          i = least;
+        }
+      }
+      return top;
+    },
+  };
+}
+
+/** How far (map pixels) round a refused leg's box its way a pixel at a time may run. */
+export const MEND_PAD_PX = 24;
+/** How many points on from a refused leg's start a mend may reach (a cape's own points stand on its land). */
+export const MEND_REACH = 4;
+
+/** Sails between two native points a map pixel at a time, where a straight leg crosses a cape the picture's cells hide:
+ *  the shortest way within their box and MEND_PAD_PX round it, each pixel one a hull may sail (`wetPixel`) and no
+ *  corner cut past a dry one, then straightened (seaLanes.js straighten). Native points after `a` (its pixel's centre
+ *  first) to `b`; null: none.
+ * @param {{ x: number, z: number }} a @param {{ x: number, z: number }} b
+ * @param {(x: number, y: number) => boolean} wetPixel a map pixel a hull may sail
+ * @param {((x: number, z: number) => boolean)|null} kernel the kernel's sea, asked of each straightened leg
+ */
+export function pixelLeg(a, b, wetPixel, kernel = null) {
+  const pixelOf = (/** @type {{ x: number, z: number }} */ p) => [
+    Math.floor(p.x / NATIVE_PIXEL),
+    499 - Math.floor(p.z / NATIVE_PIXEL),
+  ];
+  const [ax, ay] = pixelOf(a),
+    [bx, by] = pixelOf(b);
+  const x0 = Math.min(ax, bx) - MEND_PAD_PX,
+    y0 = Math.min(ay, by) - MEND_PAD_PX,
+    W = Math.abs(ax - bx) + 2 * MEND_PAD_PX + 1,
+    H = Math.abs(ay - by) + 2 * MEND_PAD_PX + 1;
+  const at = (/** @type {number} */ x, /** @type {number} */ y) => (y - y0) * W + x - x0;
+  const asked = new Uint8Array(W * H); // 0 unasked, 1 wet, 2 dry
+  const wet = (/** @type {number} */ x, /** @type {number} */ y) => {
+    if (x < x0 || y < y0 || x >= x0 + W || y >= y0 + H) return false;
+    const k = at(x, y);
+    if (!asked[k]) asked[k] = wetPixel(x, y) ? 1 : 2;
+    return asked[k] === 1;
+  };
+  if (!wet(ax, ay) || !wet(bx, by)) return null;
+  const g = new Float64Array(W * H).fill(Infinity),
+    came = new Int32Array(W * H).fill(-1),
+    shut = new Uint8Array(W * H);
+  const hEst = (/** @type {number} */ x, /** @type {number} */ y) => {
+    const dx = Math.abs(x - bx),
+      dy = Math.abs(y - by);
+    return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy);
+  };
+  const heap = minHeap();
+  g[at(ax, ay)] = 0;
+  heap.push([hEst(ax, ay), ax, ay]);
+  let reached = false;
+  while (heap.size && !reached) {
+    const [, x, y] = heap.pop(),
+      k = at(x, y);
+    if (shut[k]) continue;
+    shut[k] = 1;
+    reached = x === bx && y === by;
+    for (let dy = -1; dy <= 1 && !reached; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx,
+          ny = y + dy;
+        if ((!dx && !dy) || !wet(nx, ny) || (dx && dy && (!wet(x + dx, y) || !wet(x, y + dy)))) continue;
+        const ng = g[k] + (dx && dy ? Math.SQRT2 : 1),
+          nk = at(nx, ny);
+        if (ng >= g[nk]) continue;
+        g[nk] = ng;
+        came[nk] = k;
+        heap.push([ng + hEst(nx, ny), nx, ny]);
+      }
+  }
+  if (!reached) return null;
+  const pixels = [];
+  for (let k = at(bx, by); k >= 0; k = came[k]) pixels.push({ x: (k % W) + x0, y: Math.floor(k / W) + y0 });
+  pixels.reverse();
+  const waterNative = (/** @type {number} */ x, /** @type {number} */ z) =>
+    wet(Math.floor(x / NATIVE_PIXEL), 499 - Math.floor(z / NATIVE_PIXEL));
+  const pts = straighten(pixels, waterNative, kernel);
+  const same = (/** @type {{ x: number, z: number }} */ p, /** @type {{ x: number, z: number }} */ q) =>
+    p.x === q.x && p.z === q.z;
+  return [...(same(pts[0], a) ? pts.slice(1) : pts), ...(same(pts[pts.length - 1], b) ? [] : [b])];
+}
+
 /**
  * AUDIT TESA II P7: A LANE'S WAY PAST THE BAY at the picture's scale - `{ pts, len }` (native points, roadstead to
  * roadstead, and its length in metres) or null: no trace, a roadstead with no cell of the picture's open sea to moor off
@@ -265,9 +430,11 @@ export function nearWay(pts, here, pad) {
   return false;
 }
 
-/** The diagonal steps past a picture cell's corner the Bay's scale holds, kept a lane water and a picture: cell * 8 + its
- *  step's bearing. @type {WeakMap<Function, { trace: any, fit: any, held: Map<number, boolean> }>} */
-const _corners = new WeakMap();
+/** The steps between picture cells the Bay's scale holds, kept a lane water, a kernel and a picture: cell * 9 + its
+ *  step's bearing; 0 unasked, 1 held, 2 refused. `held`: on the lane water. `kept`: on the kernel's sea as well. Each
+ *  is asked of a found chain's steps (and `held` of a corner cut) alone: a step's map pixels are dear to ask.
+ *  @type {WeakMap<Function, { trace: any, fit: any, kernel: any, held: Int8Array, kept: Int8Array }>} */
+const _steps = new WeakMap();
 
 /** beyondLaneWay's search under the cap `maxPx` (map pixels): its way and its chain's cost (map pixels); `chainOnly` the
  *  search alone. */
@@ -286,18 +453,32 @@ function beyondSearch(lane, openNative, kernel, maxPx, chainOnly = false) {
   };
   const holdsNative = (/** @type {{ x: number, z: number }} */ a, /** @type {{ x: number, z: number }} */ b) =>
     holdsLine(a, b, openNative) && kernelLine(a, b, kernel, true, true) === true; // every pixel crossed; O3: the kernel's sea
-  const from = moorCell(ax, ay, sea, native, holdsNative),
-    to = moorCell(bx, by, sea, native, holdsNative);
-  if (!from || !to) return null;
+  const wetNative = (/** @type {{ x: number, z: number }} */ p) =>
+    !!openNative(p.x, p.z) && (!kernel || !!kernel(p.x, p.z));
+  // each end's mooring: a straight leg, else the way out of its inlet (moorPath)
+  const mooring = (
+    /** @type {number} */ px,
+    /** @type {number} */ py,
+    /** @type {{ x: number, y: number }} */ road,
+  ) => {
+    const cell = moorCell(px, py, sea, native, holdsNative);
+    if (cell) return { cell, path: [], own: cell[0] === Math.floor(px) && cell[1] === Math.floor(py) };
+    return moorPath(road, sea, native, holdsNative, wetNative);
+  };
+  const moorA = mooring(ax, ay, lane.a.road),
+    moorB = moorA && mooring(bx, by, lane.b.road);
+  if (!moorA || !moorB) return null;
+  const from = moorA.cell,
+    to = moorB.cell;
   const ppu = fit.ppu,
     maxG = maxPx / ppu; // the A*'s costs in picture pixels (NIBEN-SEA: a canal harbour's lane its own)
   const key = (/** @type {number} */ x, /** @type {number} */ y) => y * w + x;
-  const g = new Float64Array(w * h).fill(Infinity),
-    came = new Int32Array(w * h).fill(-1),
+  const g = new Float64Array(w * h),
+    came = new Int32Array(w * h),
     shut = new Uint8Array(w * h);
   const hEst = (/** @type {number} */ x, /** @type {number} */ y) => Math.hypot(x - to[0], y - to[1]);
-  const heap = [[hEst(from[0], from[1]), from[0], from[1]]];
-  g[key(from[0], from[1])] = 0;
+  /** @type {number[][]} */
+  let heap = [];
   const push = (n) => {
     heap.push(n);
     let i = heap.length - 1;
@@ -327,52 +508,90 @@ function beyondSearch(lane, openNative, kernel, maxPx, chainOnly = false) {
     }
     return top;
   };
-  let corners = _corners.get(openNative);
-  if (corners?.trace !== trace || corners.fit !== fit)
-    _corners.set(openNative, (corners = { trace, fit, held: new Map() }));
-  const held = corners.held;
-  const cornerHolds = (
+  let steps = _steps.get(openNative);
+  if (steps?.trace !== trace || steps.fit !== fit || steps.kernel !== kernel)
+    _steps.set(
+      openNative,
+      (steps = { trace, fit, kernel, held: new Int8Array(w * h * 9), kept: new Int8Array(w * h * 9) }),
+    );
+  const { held, kept } = steps;
+  const stepOf = (/** @type {number} */ k, /** @type {number} */ dx, /** @type {number} */ dy) =>
+    k * 9 + (dy + 1) * 3 + (dx + 1);
+  const centre = (/** @type {number} */ x, /** @type {number} */ y) => native([x + 0.5, y + 0.5]);
+  // a step the Bay's scale holds: every map pixel it crosses lane water (a channel a cell wide on the slant is
+  // sailed: Vivec's to Ebonheart)
+  const stepHolds = (
     /** @type {number} */ k,
     /** @type {number} */ x,
     /** @type {number} */ y,
     /** @type {number} */ dx,
     /** @type {number} */ dy,
   ) => {
-    const c = k * 8 + (dy + 1) * 2 + (dx + 1) / 2; // the four diagonals: 0..3
-    let v = held.get(c);
-    if (v === undefined) {
-      v = holdsLine(native([x + 0.5, y + 0.5]), native([x + dx + 0.5, y + dy + 0.5]), openNative);
-      held.set(c, v);
-    }
-    return v;
+    const c = stepOf(k, dx, dy);
+    if (!held[c]) held[c] = holdsLine(centre(x, y), centre(x + dx, y + dy), openNative) ? 1 : 2;
+    return held[c] === 1;
   };
-  let found = false;
-  while (heap.length) {
-    const [, x, y] = pop(),
-      k = key(x, y);
-    if (shut[k]) continue;
-    shut[k] = 1;
-    if (x === to[0] && y === to[1]) {
-      found = true;
-      break;
+  // `strict`: no step the Bay's scale refuses (chainRefused). Else no corner cut past land but where that scale holds
+  // the step: the picture's own way, for a ragged coast whose capes its cells hide.
+  const stepOk = (
+    /** @type {boolean} */ strict,
+    /** @type {number} */ k,
+    /** @type {number} */ x,
+    /** @type {number} */ y,
+    /** @type {number} */ dx,
+    /** @type {number} */ dy,
+  ) =>
+    strict
+      ? kept[stepOf(k, dx, dy)] !== 2
+      : !(dx && dy && (!sea(x + dx, y) || !sea(x, y + dy))) || stepHolds(k, x, y, dx, dy);
+  const search = (/** @type {boolean} */ strict) => {
+    g.fill(Infinity);
+    came.fill(-1);
+    shut.fill(0);
+    heap = [[hEst(from[0], from[1]), from[0], from[1]]];
+    g[key(from[0], from[1])] = 0;
+    while (heap.length) {
+      const [, x, y] = pop(),
+        k = key(x, y);
+      if (shut[k]) continue;
+      shut[k] = 1;
+      if (x === to[0] && y === to[1]) return true;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const nx = x + dx,
+            ny = y + dy;
+          if (!sea(nx, ny) || !stepOk(strict, k, x, y, dx, dy)) continue;
+          const ng = g[k] + (dx && dy ? Math.SQRT2 : 1),
+            nk = key(nx, ny);
+          if (ng >= g[nk] || ng > maxG) continue;
+          g[nk] = ng;
+          came[nk] = k;
+          push([ng + hEst(nx, ny), nx, ny]);
+        }
     }
-    for (let dy = -1; dy <= 1; dy++)
-      for (let dx = -1; dx <= 1; dx++) {
-        if (!dx && !dy) continue;
-        const nx = x + dx,
-          ny = y + dy;
-        // no corner cut past land - but where the Bay's scale holds the step (a channel a cell wide that
-        // runs on the slant: Vivec's to Ebonheart read walled)
-        if (!sea(nx, ny) || (dx && dy && (!sea(x + dx, y) || !sea(x, y + dy)) && !cornerHolds(k, x, y, dx, dy)))
-          continue;
-        const ng = g[k] + (dx && dy ? Math.SQRT2 : 1),
-          nk = key(nx, ny);
-        if (ng >= g[nk] || ng > maxG) continue;
-        g[nk] = ng;
-        came[nk] = k;
-        push([ng + hEst(nx, ny), nx, ny]);
-      }
-  }
+    return false;
+  };
+  // a found chain's steps asked of the Bay's scale (the lane water, the kernel's sea): the steps it refuses are shut
+  // and the search runs again
+  const chainRefused = () => {
+    let refused = false;
+    for (let k = key(to[0], to[1]), p = came[k]; p >= 0; k = p, p = came[k]) {
+      const x = k % w,
+        y = Math.floor(k / w),
+        px = p % w,
+        py = Math.floor(p / w),
+        c = stepOf(p, x - px, y - py);
+      if (!kept[c])
+        kept[c] =
+          stepHolds(p, px, py, x - px, y - py) && kernelLine(centre(px, py), centre(x, y), kernel) === true ? 1 : 2;
+      if (kept[c] === 2) refused = true;
+    }
+    return refused;
+  };
+  let found = search(true);
+  while (found && chainRefused()) found = search(true);
+  found ||= search(false);
   if (!found) return null;
   const chainPx = g[key(to[0], to[1])] * ppu;
   if (chainOnly) return { pts: [], len: 0, chainPx };
@@ -380,22 +599,23 @@ function beyondSearch(lane, openNative, kernel, maxPx, chainOnly = false) {
   const cells = [];
   for (let k = key(to[0], to[1]); k >= 0; k = came[k]) cells.push([(k % w) + 0.5, Math.floor(k / w) + 0.5]);
   cells.reverse();
-  // the roadstead stands for its own cell's centre; a cell it moors off (moorCell) keeps its centre in the chain
-  const ownA = from[0] === Math.floor(ax) && from[1] === Math.floor(ay),
-    ownB = to[0] === Math.floor(bx) && to[1] === Math.floor(by);
+  // the roadstead (or its way out's last pixel) stands for its own cell's centre; a cell it moors off keeps its centre
+  const ownA = moorA.own,
+    ownB = moorB.own;
   const mid =
     cells.length > 1
       ? [...(ownA ? [] : [cells[0]]), ...cells.slice(1, -1), ...(ownB ? [] : [cells[cells.length - 1]])]
       : ownA && ownB
         ? []
         : cells;
-  const chain = [[ax, ay], ...mid, [bx, by]];
+  const chain = [[ax, ay], ...moorA.path, ...mid, ...[...moorB.path].reverse(), [bx, by]];
   const holdsPic = (/** @type {number[]} */ p, /** @type {number[]} */ q) => {
     const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) * 4));
     for (let i = 1; i < n; i++)
       if (!sea(Math.floor(p[0] + ((q[0] - p[0]) * i) / n), Math.floor(p[1] + ((q[1] - p[1]) * i) / n))) return false;
     return true;
   };
+  const sailable = sailablePixel(trace, (p) => !!openNative(p.x, p.z));
   const pts = [native(chain[0])];
   for (let i = 0; i < chain.length - 1;) {
     let j = chain.length - 1;
@@ -406,10 +626,92 @@ function beyondSearch(lane, openNative, kernel, maxPx, chainOnly = false) {
     else for (let k = i + 1; k <= j; k++) pts.push(native(chain[k])); // the leg the Bay's scale refuses: the chain it stood for
     i = j;
   }
+  const way = tighten(mendLegs(pts, sailable, kernel), sailable, kernel);
   let len = 0;
-  for (let i = 1; i < pts.length; i++)
-    len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z) * M_PER_NATIVE;
-  return { pts, len, chainPx };
+  for (let i = 1; i < way.length; i++)
+    len += Math.hypot(way[i].x - way[i - 1].x, way[i].z - way[i - 1].z) * M_PER_NATIVE;
+  return { pts: way, len, chainPx };
+}
+
+/** A sailable pixel's readers of a native point and a leg: `wet` the point's pixel sailable and the point the kernel's
+ *  sea; `holds` every pixel the leg crosses sailable (seaLanes.js holdsLine) and the kernel's sea along it.
+ *  @param {(x: number, y: number) => boolean} sailable @param {((x: number, z: number) => boolean)|null} kernel */
+export function sailing(sailable, kernel) {
+  const water = (/** @type {number} */ x, /** @type {number} */ z) =>
+    sailable(Math.floor(x / NATIVE_PIXEL), 499 - Math.floor(z / NATIVE_PIXEL));
+  const wet = (/** @type {number} */ x, /** @type {number} */ z) => water(x, z) && (!kernel || !!kernel(x, z));
+  return {
+    wet: (/** @type {{ x: number, z: number }} */ p) => wet(p.x, p.z),
+    holds: (/** @type {{ x: number, z: number }} */ a, /** @type {{ x: number, z: number }} */ b) =>
+      holdsLine(a, b, water) && kernelLine(a, b, kernel, true, true) === true,
+    /** a map pixel a way a pixel at a time may enter: sailable, its centre the kernel's sea */
+    keel: (/** @type {number} */ x, /** @type {number} */ y) =>
+      sailable(x, y) && wet((x + 0.5) * NATIVE_PIXEL, (499 - y + 0.5) * NATIVE_PIXEL),
+  };
+}
+
+/** A way pulled taut: from each point on to the farthest after it that a sailable leg reaches, both its ends sailable.
+ *  A leg that holds nowhere stays.
+ *  @param {{ x: number, z: number }[]} pts @param {(x: number, y: number) => boolean} sailable
+ *  @param {((x: number, z: number) => boolean)|null} kernel */
+export function tighten(pts, sailable, kernel) {
+  const { wet, holds } = sailing(sailable, kernel);
+  const out = [pts[0]];
+  for (let i = 0; i < pts.length - 1;) {
+    let j = pts.length - 1;
+    while (j > i + 1 && !(wet(pts[i]) && wet(pts[j]) && holds(pts[i], pts[j]))) j--;
+    out.push(pts[j]);
+    i = j;
+  }
+  return out;
+}
+
+/** A map pixel a lane past the Bay may sail: off the Bay's own map and the picture's lakes, its centre on the lane
+ *  water (`wet`). Each pixel's answer kept: a way's legs ask many twice.
+ *  @param {any} trace @param {(p: { x: number, z: number }) => boolean} wet
+ *  @returns {(x: number, y: number) => boolean} */
+export function sailablePixel(trace, wet) {
+  const lakes = pictureLakes(trace);
+  /** @type {Map<number, boolean>} */
+  const kept = new Map();
+  const ask = (/** @type {number} */ x, /** @type {number} */ y) => {
+    if (inBay(x, y)) return false;
+    const [qx, qy] = bayToPicture(x + 0.5, y + 0.5);
+    const cx = Math.floor(qx),
+      cy = Math.floor(qy);
+    if (cx >= 0 && cy >= 0 && cx < trace.w && cy < trace.h && lakes[cy * trace.w + cx]) return false;
+    return wet({ x: (x + 0.5) * NATIVE_PIXEL, z: (499 - y + 0.5) * NATIVE_PIXEL });
+  };
+  return (x, y) => {
+    const key = (x + 32768) * 65536 + y + 32768;
+    let answer = kept.get(key);
+    if (answer === undefined) kept.set(key, (answer = ask(x, y)));
+    return answer;
+  };
+}
+
+/** A way's legs that are not sailable (an end, or a pixel crossed, off the water, the Bay's or a lake's) sailed a pixel
+ *  at a time (pixelLeg), each on to the first of the MEND_REACH points after it a way reaches. A leg none mends stays.
+ *  @param {{ x: number, z: number }[]} pts @param {(x: number, y: number) => boolean} sailable
+ *  @param {((x: number, z: number) => boolean)|null} kernel */
+export function mendLegs(pts, sailable, kernel) {
+  const { wet, holds, keel } = sailing(sailable, kernel);
+  const legOk = (/** @type {{ x: number, z: number }} */ p, /** @type {{ x: number, z: number }} */ q) =>
+    wet(p) && wet(q) && holds(p, q);
+  const out = [pts[0]];
+  for (let i = 0; i < pts.length - 1;) {
+    let mended = null,
+      next = i + 1;
+    if (!legOk(pts[i], pts[i + 1]))
+      for (let t = i + 1; t <= Math.min(pts.length - 1, i + MEND_REACH) && !mended; t++) {
+        mended = pixelLeg(pts[i], pts[t], keel, kernel);
+        if (mended) next = t;
+      }
+    if (mended) out.push(...mended);
+    else out.push(pts[i + 1]);
+    i = next;
+  }
+  return out;
 }
 
 // ── WW7-10 (bible/03-World/World-Wide.md WW7-10): THE LANES ACROSS THE BAY'S EDGE ─────────────────────────────────────
@@ -509,27 +811,128 @@ export function baySeaward(bayOpen, mouths) {
 }
 
 /**
- * WW7-10: THE CROSSING LANES - each port past the Bay (`far`) with a roadstead on the world's lane water (`open`) to its
- * LANE_NEIGHBOURS nearest of the Bay's ports (`bay`) whose roadstead (on the Bay's lane water, `bayOpen`) is SEAWARD
- * (`seaward`, baySeaward's), within `maxPx` between roadsteads, the nearer first (then the lower id); each pair once, the
- * Bay's port `a` (its masked id is the lower). `[{ key, a, b, cross: true }]` - the same list on every client that stands
- * the land past the Bay.
- * @param {any[]} far @param {any[]} bay @param {(x: number, y: number) => boolean} open @param {(x: number, y: number) => boolean} bayOpen
- * @param {Uint8Array} seaward
+ * THE MOUTHS A FAR PORT'S SEA REACHES - each mouth whose pixel out stands in a picture cell the picture's sea
+ * joins to the far roadstead (moored off any sea cell within MOOR_REACH of it, eight neighbours) within that port's cap
+ * past the Bay (beyondPathPx). `Map<mouth, cost>`: map pixels from the mouth's edge pixel on, its run and the cells.
+ * Empty without a picture.
+ * @param {{ road: { x: number, y: number }, reach?: number }} far @param {ReturnType<typeof bayMouths>} mouths
  */
-export function crossLanes(far, bay, open, bayOpen, seaward, maxPx = BEYOND_LANE_MAX_PX) {
+export function mouthsReaching(far, mouths) {
+  const trace = tamrielTrace(),
+    fit = tamrielFit();
+  /** @type {Map<(typeof mouths)[number], number>} */
+  const out = new Map();
+  if (!trace || !fit || !mouths.length) return out;
+  const { w, h } = trace,
+    sea = pictureSeaMask(trace),
+    cap = beyondPathPx({ a: {}, b: far }) / fit.ppu;
+  const cells = new Float64Array(w * h).fill(Infinity),
+    heap = minHeap();
+  const [fx, fy] = bayToPicture(far.road.x + 0.5, far.road.y + 0.5);
+  for (let y = Math.floor(fy) - MOOR_REACH; y <= Math.floor(fy) + MOOR_REACH; y++)
+    for (let x = Math.floor(fx) - MOOR_REACH; x <= Math.floor(fx) + MOOR_REACH; x++) {
+      const d = Math.hypot(x + 0.5 - fx, y + 0.5 - fy);
+      if (!sea(x, y) || d >= cells[y * w + x]) continue;
+      cells[y * w + x] = d;
+      heap.push([d, x, y]);
+    }
+  while (heap.size) {
+    const [d, x, y] = heap.pop();
+    if (d > cells[y * w + x]) continue;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const nd = d + (dx && dy ? Math.SQRT2 : 1),
+          nk = (y + dy) * w + x + dx;
+        if ((!dx && !dy) || !sea(x + dx, y + dy) || nd > cap || nd >= cells[nk]) continue;
+        cells[nk] = nd;
+        heap.push([nd, x + dx, y + dy]);
+      }
+  }
+  for (const m of mouths) {
+    const [cx, cy] = bayToPicture(m.out[0] + 0.5, m.out[1] + 0.5).map(Math.floor);
+    const d = cx >= 0 && cy >= 0 && cx < w && cy < h ? cells[cy * w + cx] : Infinity;
+    if (d <= cap) out.set(m, m.run.length + d * fit.ppu);
+  }
+  return out;
+}
+
+/**
+ * Each pixel of the Bay's seaward water's least cost on to a far port (map pixels): the Bay's water to a mouth its
+ * sea reaches (`reach`, mouthsReaching's), no longer than CROSS_BAY_PATH_PX, eight neighbours and no corner cut past land
+ * (baySeaward's step), then that mouth's cost. Infinity where none. It stops once the `n` nearest of `goals` (pixel keys,
+ * each with its count of ports) and any as near are settled: every pixel left then costs more than they, or Infinity.
+ * @param {Map<{ at: number[] }, number>} reach @param {Uint8Array} seaward @param {Map<number, number>} goals
+ * @param {number} n
+ */
+function bayCostTo(reach, seaward, goals, n) {
+  const W = BAY_W,
+    cost = new Float64Array(W * BAY_H).fill(Infinity),
+    bayLeg = new Float64Array(W * BAY_H),
+    heap = minHeap();
+  const wet = (/** @type {number} */ x, /** @type {number} */ y) => inBay(x, y) && seaward[y * W + x] === 1;
+  for (const [m, c] of reach) {
+    const k = m.at[1] * W + m.at[0];
+    if (c >= cost[k]) continue;
+    cost[k] = c;
+    heap.push([c, k]);
+  }
+  let settled = 0,
+    last = Infinity; // the cost the n-th goal settled at
+  while (heap.size) {
+    const [c, k] = heap.pop();
+    if (c > cost[k]) continue;
+    if (c > last) break;
+    settled += goals.get(k) ?? 0;
+    if (settled >= n && last === Infinity) last = c;
+    const x = k % W,
+      y = (k - x) / W;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        if ((!dx && !dy) || !wet(x + dx, y + dy) || (dx && dy && (!wet(x + dx, y) || !wet(x, y + dy)))) continue;
+        const step = dx && dy ? Math.SQRT2 : 1,
+          nk = k + dy * W + dx;
+        if (bayLeg[k] + step > CROSS_BAY_PATH_PX || c + step >= cost[nk]) continue;
+        cost[nk] = c + step;
+        bayLeg[nk] = bayLeg[k] + step;
+        heap.push([c + step, nk]);
+      }
+  }
+  return cost;
+}
+
+/**
+ * WW7-10: THE CROSSING LANES - each port past the Bay (`far`) with a roadstead on the world's lane water (`open`) to its
+ * LANE_NEIGHBOURS nearest by sea of the Bay's ports (`bay`) whose roadstead (on the Bay's lane water, `bayOpen`) is
+ * SEAWARD (`sea.seaward`, baySeaward's) and within `maxPx` of its own: the Bay's water to a mouth that reaches it and the
+ * picture's sea on (bayCostTo), the nearer first (then the lower id). A port no mouth reaches runs none. Each pair once,
+ * the Bay's port `a`. `[{ key, a, b, cross: true }]` - the same list on every client that stands the land past the Bay.
+ * @param {any[]} far @param {any[]} bay @param {(x: number, y: number) => boolean} open @param {(x: number, y: number) => boolean} bayOpen
+ * @param {{ mouths: ReturnType<typeof bayMouths>, seaward: Uint8Array }} sea
+ */
+export function crossLanes(far, bay, open, bayOpen, sea, maxPx = BEYOND_LANE_MAX_PX) {
+  const seaward = sea.seaward;
+  // BAY-OWN: a roadstead's key on the Bay's own map, as its seaward water and the sea's costs hold it
+  const bayPixel = (/** @type {{ x: number, y: number }} */ r) => r.y * BAY_W + r.x;
   const ours = [...bay]
     .sort((p, q) => p.id - q.id)
     .map((p) => ({ ...p, road: roadsteadOf(p, bayOpen) }))
-    .filter((p) => p.road && seaward[p.road.y * BAY_W + p.road.x]);
+    .filter((p) => p.road && seaward[bayPixel(p.road)]);
   const pairs = new Map();
   for (const f of [...far].sort((p, q) => p.id - q.id)) {
     const road = roadsteadOf(f, open, true); // SEA-SQUARE: the roomiest, as the lanes past the Bay's
     if (!road) continue;
     const p = { ...f, road };
-    const near = ours
-      .map((q) => ({ q, d: Math.hypot(q.road.x - road.x, q.road.y - road.y) }))
-      .filter((x) => x.d <= maxPx)
+    const within = ours.filter((q) => Math.hypot(q.road.x - road.x, q.road.y - road.y) <= maxPx);
+    if (!within.length) continue;
+    const goals = new Map();
+    for (const q of within) {
+      const k = bayPixel(q.road);
+      goals.set(k, (goals.get(k) ?? 0) + 1);
+    }
+    const cost = bayCostTo(mouthsReaching(p, sea.mouths), seaward, goals, LANE_NEIGHBOURS);
+    const near = within
+      .map((q) => ({ q, d: cost[bayPixel(q.road)] }))
+      .filter((x) => x.d < Infinity)
       .sort((x, y) => x.d - y.d || x.q.id - y.q.id)
       .slice(0, LANE_NEIGHBOURS);
     for (const { q } of near) {
@@ -543,61 +946,44 @@ export function crossLanes(far, bay, open, bayOpen, seaward, maxPx = BEYOND_LANE
 /**
  * WW7-10: A CROSSING LANE'S WAY - `{ pts, len }` (native points from the Bay port's roadstead to the far one's, and its
  * length in metres) or null. The first leg is an A* over the Bay's lane water (`bayOpen`, eight neighbours, no corner cut
- * past land - SEA-LANES' own step) from the Bay's roadstead to the first mouth it reaches, leaning to the far roadstead
- * (the mouth that leaves the least sea past it), no longer than CROSS_BAY_PATH_PX; that leg and the mouth's run are
- * straightened over the world's lane water (`openNative`). The second is beyondLaneWay's from the mouth's pixel out to the
- * far roadstead. Every client walks the same: the Bay's water, the mouths and the picture alike.
- * @param {{ a: { road: { x: number, y: number } }, b: { road: { x: number, y: number } } }} lane
+ * past land - SEA-LANES' own step) from the Bay's roadstead to the mouth of those that reach the far port
+ * (mouthsReaching) whose whole way is least, leaning to the far roadstead; that leg no longer than CROSS_BAY_PATH_PX, it
+ * and the mouth's run straightened over the world's lane water (`openNative`). The second is beyondLaneWay's from the
+ * mouth's pixel out to the far roadstead. Every client walks the same: the Bay's water, the mouths and the picture alike.
+ * @param {{ a: { road: { x: number, y: number } }, b: { road: { x: number, y: number }, reach?: number } }} lane
  * @param {{ bayOpen: (x: number, y: number) => boolean, openNative: (x: number, z: number) => boolean, mouths: ReturnType<typeof bayMouths>, kernel?: ((x: number, z: number) => boolean)|null }} o
  */
 export function crossLaneWay(lane, { bayOpen, openNative, mouths, kernel = null }) {
   const from = lane.a.road,
     to = lane.b.road;
   if (!mouths.length || !inBay(from.x, from.y) || !bayOpen(from.x, from.y)) return null;
-  const W = BAY_W,
-    at = new Map(mouths.map((m) => [m.at[1] * W + m.at[0], m]));
+  const W = BAY_W;
+  /** @type {Map<number, { m: (typeof mouths)[number], cost: number }>} */
+  const at = new Map(); // a reaching mouth's edge pixel, the least of its mouths' costs on
+  for (const [m, cost] of mouthsReaching(lane.b, mouths)) {
+    const k = m.at[1] * W + m.at[0],
+      kept = at.get(k);
+    if (!kept || cost < kept.cost) at.set(k, { m, cost });
+  }
   const g = new Float64Array(W * BAY_H).fill(Infinity),
     came = new Int32Array(W * BAY_H).fill(-1),
     shut = new Uint8Array(W * BAY_H);
   const hEst = (/** @type {number} */ x, /** @type {number} */ y) => Math.hypot(x - to.x, y - to.y);
-  /** @type {number[][]} */ const heap = [[hEst(from.x, from.y), from.x, from.y]];
-  const push = (/** @type {number[]} */ n) => {
-    heap.push(n);
-    let i = heap.length - 1;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      if (heap[p][0] <= heap[i][0]) break;
-      [heap[p], heap[i]] = [heap[i], heap[p]];
-      i = p;
-    }
-  };
-  const pop = () => {
-    const top = heap[0],
-      last = /** @type {number[]} */ (heap.pop());
-    if (heap.length) {
-      heap[0] = last;
-      for (let i = 0; ;) {
-        const l = 2 * i + 1,
-          r = l + 1;
-        let m = i;
-        if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
-        if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
-        if (m === i) break;
-        [heap[m], heap[i]] = [heap[i], heap[m]];
-        i = m;
-      }
-    }
-    return top;
-  };
+  const heap = minHeap();
+  heap.push([hEst(from.x, from.y), from.x, from.y]);
   g[from.y * W + from.x] = 0;
   let mouth = null;
-  while (heap.length) {
-    const [, x, y] = pop(),
+  while (heap.size) {
+    const [, x, y, whole] = heap.pop(),
       k = y * W + x;
+    if (whole) {
+      mouth = at.get(k)?.m ?? null; // a whole way popped: none left is cheaper
+      break;
+    }
     if (shut[k]) continue;
     shut[k] = 1;
-    mouth = at.get(k) ?? null;
-    if (mouth) break;
+    const out = at.get(k);
+    if (out) heap.push([g[k] + out.cost, x, y, 1]);
     for (let dy = -1; dy <= 1; dy++)
       for (let dx = -1; dx <= 1; dx++) {
         if (!dx && !dy) continue;
@@ -609,7 +995,7 @@ export function crossLaneWay(lane, { bayOpen, openNative, mouths, kernel = null 
         if (ng >= g[nk] || ng > CROSS_BAY_PATH_PX) continue;
         g[nk] = ng;
         came[nk] = k;
-        push([ng + hEst(nx, ny), nx, ny]);
+        heap.push([ng + hEst(nx, ny), nx, ny]);
       }
   }
   if (!mouth) return null;
@@ -733,7 +1119,7 @@ export function createWorldLanes({
     return out;
   };
   /** a lane past the Bay with no way under its cap is sought over the picture's whole sea; found, it
-   *  runs at its own length (`path`, `long`: Senchal to Torval, Necrom's two, the Imperial City's to Skyrim round the land). */
+   *  runs at its own length (`path`, `long`: Anvil's to the Imperial City round the south, Alinor's to Sunhold). */
   const longLanes = (/** @type {any[]} */ list) => {
     if (!tamrielTrace()) return list;
     return list.map((lane) => {
@@ -775,8 +1161,8 @@ export function createWorldLanes({
     if (v !== crossOf || trace !== crossTrace) {
       crossOf = v;
       crossTrace = trace;
-      const seaward = /** @type {NonNullable<typeof sea>} */ (seaOf()).seaward;
-      crossList = crossLanes(ports.list(), /** @type {any[]} */ (bayPorts()), worldOpen, bayOpen, seaward);
+      const baySea = /** @type {NonNullable<typeof sea>} */ (seaOf());
+      crossList = crossLanes(ports.list(), /** @type {any[]} */ (bayPorts()), worldOpen, bayOpen, baySea);
       crossWays.clear();
     }
     return crossList;

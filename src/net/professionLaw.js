@@ -604,7 +604,15 @@ export const ORES = Object.freeze([
 /** Raw Stalhrim (732), Skyrim's rarest vein at tier 5: Alchemy's ingredient, mined as an ore is. Its template is
  *  Alchemy's own (systems/professions/alchemyTemplates.js), so it is registered there and drawn by its found picture. */
 const STALHRIM_TEMPLATE = 732;
-export const STALHRIM = made('ore:stalhrim', 'metals', 5, STALHRIM_TEMPLATE, MIX_INGREDIENTS.find((ingredient) => ingredient.template === STALHRIM_TEMPLATE)?.name ?? '', null, null);
+export const STALHRIM = made(
+  'ore:stalhrim',
+  'metals',
+  5,
+  STALHRIM_TEMPLATE,
+  MIX_INGREDIENTS.find((ingredient) => ingredient.template === STALHRIM_TEMPLATE)?.name ?? '',
+  null,
+  null,
+);
 /** The ingots (620-630), each its DFU material's tier and dye. Daedric (7) and Warforged Steel (6: counts as Ebony
  *  with a step, a Siege Honour's) are registered with the rest; nothing in PROF2 made them - the Daedric is smelted since
  *  DAEDRIC-SMELT (SMELT_RECIPES), the Warforged a siege's Spoils (townSeatLaw.js SIEGE_SPOILS). */
@@ -1129,7 +1137,9 @@ const found = (templateIndex, group) => {
   const row = mixRowOf(templateIndex);
   const tier = row?.tier ?? 1;
   const key = `ingredient:${templateIndex}`;
-  return group ? dfu(key, 'essences', tier, group, templateIndex) : made(key, 'essences', tier, templateIndex, row?.name ?? '', null, null);
+  return group
+    ? dfu(key, 'essences', tier, group, templateIndex)
+    : made(key, 'essences', tier, templateIndex, row?.name ?? '', null, null);
 };
 /** The found ingredients the Stores hold so a mix may name them: Daggerfall Unity's creature parts no hide, reagent or
  *  part row holds, and Alchemy's own that foes, piles and Alchemists give. */
@@ -1146,7 +1156,9 @@ export const FOUND_INGREDIENTS = Object.freeze([
   found(52, 'CreatureIngredients2'),
   found(55, 'MiscellaneousIngredients1'),
   found(57, 'MiscellaneousIngredients1'),
-  ...[720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 733, 734, 809].map((templateIndex) => found(templateIndex)),
+  ...[720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 733, 734, 809].map((templateIndex) =>
+    found(templateIndex),
+  ),
 ]);
 /**
  * ARCANE ESSENCE (4.8: "680 | Arcane Essence | Stores | DFU Ectoplasm, tinted"): Disenchanting's yield (9.3), the Stores'
@@ -1735,58 +1747,118 @@ export function smeltOrigin(r, count, bought) {
   b = Math.min(count, b);
   return { own: count - b, bought: b };
 }
+/** The XP the crafter's limit holds a craft at: one short of rank 51 on its track's own curve. @param {string} profession */
+export const journeymanHoldXp = (profession) => trackXpForRank(profession, JOURNEYMAN_RANK + 1) - 1;
+
+/** Whether `profession` is one of the six crafts, the tracks the crafter's limit holds. @param {string} profession */
+export const isCraftTrack = (profession) => BY_ID.get(trackOf(profession))?.kind === 'crafting';
+
 /**
- * THE CRAFTER'S LIMIT: a character raises at most three of the six crafts past Journeyman. A craft that is not one of
- * them while three others are stops at rank 50 - the XP one short of rank 51 on its own curve. A discipline asked is
- * its craft's.
- * @param {string} profession the craft (or discipline) asked about
- * @param {Record<string, number>} ranks every crafting track's rank, each read on its own curve (trackRankOfXp)
- * @returns {number} the most XP the craft's track may hold
+ * Whether a craft holds one of the places past Journeyman: its player specialized in it, or it stands past rank 50.
+ * @param {number} rank @param {boolean} chosen
  */
-export function craftXpCap(profession, ranks) {
+export const holdsCraftPlace = (rank, chosen) => chosen === true || rank > JOURNEYMAN_RANK;
+
+/**
+ * The crafts that hold a place past Journeyman, in the Professions tab's order.
+ * @param {Record<string, number>} ranks each track's rank @param {readonly string[]} chosen the crafts specialized in
+ * @returns {string[]}
+ */
+export const craftPlaceHolders = (ranks, chosen) =>
+  PROFESSIONS.filter((p) => p.kind === 'crafting' && holdsCraftPlace(ranks?.[p.id] ?? 0, chosen.includes(p.id))).map(
+    (p) => p.id,
+  );
+
+/** The other crafts that stand past rank 50. @param {string} own @param {Record<string, number>} ranks */
+const otherCraftsPast = (own, ranks) =>
+  PROFESSIONS.filter((p) => p.kind === 'crafting' && p.id !== own && (ranks?.[p.id] ?? 0) > JOURNEYMAN_RANK).map(
+    (p) => p.id,
+  );
+
+/**
+ * The crafter's limit: at most three crafts rise past Journeyman, each one its player specialized in. A craft that
+ * holds no place stops one XP short of rank 51, and so does any craft while three others stand past rank 50. A
+ * gathering track is never held. A discipline asked is its craft's.
+ * @param {string} profession @param {Record<string, number>} ranks each track's rank, read on its own curve
+ * @param {readonly string[]} [chosen] the crafts specialized in
+ */
+export function craftXpCap(profession, ranks, chosen = []) {
   const own = trackOf(profession);
-  const past = Object.entries(ranks ?? {}).filter(
-    ([p, r]) => p !== own && BY_ID.get(p)?.kind === 'crafting' && r > JOURNEYMAN_RANK,
-  ).length;
-  return past >= CRAFTS_ABOVE_JOURNEYMAN ? trackXpForRank(own, JOURNEYMAN_RANK + 1) - 1 : PROF_XP_MAX;
+  if (!isCraftTrack(own)) return PROF_XP_MAX;
+  const placed = holdsCraftPlace(ranks?.[own] ?? 0, chosen.includes(own));
+  return !placed || otherCraftsPast(own, ranks).length >= CRAFTS_ABOVE_JOURNEYMAN ? journeymanHoldXp(own) : PROF_XP_MAX;
 }
-/** CRAFT-LIMIT-SAID (FIELD BUGS 2026-10-18f; the Discord, "Smithing stuck at 50": "it is literally 1xp off of levelling
- *  up but everything I craft gives me 0xp"): THE LIMIT AS IT STANDS OVER ONE CRAFT'S TRACK, for the words that say it -
- *  `cap` the most it may hold (craftXpCap's, which the service's decisions bind), `room` what the track at `xp` can still
- *  take under it (none at the cap, as none at Master), and `by` the crafts past Journeyman that hold it there, in the
- *  Professions tab's order - empty where the limit does not hold it. `ranks` every track's rank, as craftXpCap's. A
- *  gathering track is never held (3.2: "Gathering is unlimited" - no decision of the service caps one).
- *  AUDIT FB1018f L5-2: and `rank` THE RANK IT IS HELD AT - the cap's (Journeyman's 50 under the limit, Master's where none
- *  holds it), or the track's own where it stands past its cap: a third craft that crossed with another before AUDIT
- *  FB1018f L5-1 made the limit one decision (nothing lowers a track) is held at its 60, never "at rank 50". */
-export function craftLimit(profession, ranks, xp) {
-  const own = trackOf(profession),
-    cap = BY_ID.get(own)?.kind === 'crafting' ? craftXpCap(profession, ranks) : PROF_XP_MAX;
-  const by =
-    cap < PROF_XP_MAX
-      ? PROFESSIONS.filter((p) => p.kind === 'crafting' && p.id !== own && (ranks?.[p.id] ?? 0) > JOURNEYMAN_RANK).map(
-          (p) => p.id,
-        )
-      : [];
+
+/**
+ * The limit over one craft's track, for the words that say it. `cap` the most it may hold (craftXpCap's), `room` what
+ * the track at `xp` can still take, and `rank` the rank it is held at: the cap's, or its own past the cap. `held` says
+ * the limit holds it; `choose` that specializing in it would free it; `by` the other crafts holding it there.
+ * @param {string} profession @param {Record<string, number>} ranks @param {number} xp
+ * @param {readonly string[]} [chosen] the crafts specialized in
+ */
+export function craftLimit(profession, ranks, xp, chosen = []) {
+  const own = trackOf(profession);
+  const cap = craftXpCap(profession, ranks, chosen);
+  const held = cap < PROF_XP_MAX;
+  const placed = holdsCraftPlace(ranks?.[own] ?? 0, chosen.includes(own));
+  const others = craftPlaceHolders(ranks, chosen).filter((p) => p !== own);
+  const choose = held && !placed && others.length < CRAFTS_ABOVE_JOURNEYMAN;
+  const by = !held || choose ? [] : placed ? otherCraftsPast(own, ranks) : others;
+  const now = Number(xp) || 0;
+  return { cap, room: Math.max(0, cap - now), by, rank: trackRankOfXp(own, Math.max(cap, now)), held, choose };
+}
+
+/**
+ * A character's track views as the service answers them (`{ profession, xp, pastJourneyman? }`), read for the limit:
+ * each track's rank, the service's own, and the crafts specialized in.
+ * @param {Iterable<any> | null | undefined} tracks
+ */
+function limitStanding(tracks) {
+  const list = [...(tracks ?? [])].filter((v) => v && typeof v.profession === 'string');
   return {
-    cap,
-    room: Math.max(0, cap - (Number(xp) || 0)),
-    by,
-    rank: trackRankOfXp(own, Math.max(cap, Number(xp) || 0)),
+    list,
+    ranks: Object.fromEntries(list.map((v) => [v.profession, trackRankOfXp(v.profession, Number(v.xp))])),
+    chosen: list.filter((v) => v.pastJourneyman === true).map((v) => v.profession),
   };
 }
-/** CRAFT-LIMIT-SAID: craftLimit read off a character's track views as the service answers them (its state's `tracks`,
- *  an act's `track` - `{ profession, xp }`), each rank the service's own (trackRankOfXp of its XP) - the client's way to
- *  the very limit the service's decision binds. A discipline asked is its craft's. */
+
+/**
+ * craftLimit read off a character's track views: the client's way to the very limit the service's decision binds. A
+ * discipline asked is its craft's.
+ * @param {Iterable<any> | null | undefined} tracks @param {string} profession
+ */
 export function craftLimitOf(tracks, profession) {
-  const list = [...(tracks ?? [])].filter((v) => v && typeof v.profession === 'string');
+  const { list, ranks, chosen } = limitStanding(tracks);
   const own = list.find((v) => v.profession === trackOf(profession));
-  return craftLimit(
-    profession,
-    Object.fromEntries(list.map((v) => [v.profession, trackRankOfXp(v.profession, Number(v.xp))])),
-    own?.xp ?? 0,
-  );
+  return craftLimit(profession, ranks, own?.xp ?? 0, chosen);
 }
+
+/**
+ * Why its player cannot specialize in craft `profession` now, or null. The answers are the account service's: not a
+ * craft, a track below rank 50, every place taken, or `prof-specialized` for one that holds its place already.
+ * @param {string} profession @param {Record<string, number>} ranks @param {readonly string[]} [chosen]
+ */
+export function specializeRefusal(profession, ranks, chosen = []) {
+  const own = trackOf(profession);
+  if (!isCraftTrack(own)) return 'prof-specialize';
+  const rank = ranks?.[own] ?? 0;
+  if (rank < JOURNEYMAN_RANK) return 'prof-rank';
+  if (holdsCraftPlace(rank, chosen.includes(own))) return 'prof-specialized';
+  return craftPlaceHolders(ranks, chosen).length >= CRAFTS_ABOVE_JOURNEYMAN ? 'prof-specialize-full' : null;
+}
+
+/** The crafts that hold a place past Journeyman, read off a character's track views. @param {Iterable<any> | null | undefined} tracks */
+export function craftPlaceHoldersOf(tracks) {
+  const { ranks, chosen } = limitStanding(tracks);
+  return craftPlaceHolders(ranks, chosen);
+}
+
+/** specializeRefusal read off a character's track views. @param {Iterable<any> | null | undefined} tracks @param {string} profession */
+export function specializeRefusalOf(tracks, profession) {
+  const { ranks, chosen } = limitStanding(tracks);
+  return specializeRefusal(profession, ranks, chosen);
+}
+
 /** CRAFT-LIMIT-SAID: WHAT AN ACT CREDITS - the XP it earns, never past the `room` its track has left, never below none:
  *  the account service's decision, `MAX(0, MIN(earned, cap - held))`, in the craft's, the smelt's, the temper's, the brew's
  *  and the disenchant's own INSERT (server-account/src/professions.js, alchemy.js), which a station says before the act

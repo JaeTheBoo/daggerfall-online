@@ -227,6 +227,17 @@ export function buildStatsPage(entity, repaint, opts = {}) {
     tbl.append(tr);
   });
   sw.append(tbl);
+  if (s.isBow && s.pace)
+    sw.append(
+      row(
+        t('stats.shot.pace', 'Full damage'),
+        t('stats.shot.paceValue', 'a shot every {seconds} s', { seconds: s.pace }),
+        t(
+          'stats.shot.paceTip',
+          'A shot sooner than this after your last loses 20%, and 20% more for each quick shot in a row, up to 80%. The ring at the crosshair fills until your next shot does full damage.',
+        ),
+      ),
+    );
   page.append(sw);
 
   // how the damage and the hit are built
@@ -263,6 +274,14 @@ export function buildStatsPage(entity, repaint, opts = {}) {
         t('stats.breakdown.race', 'Race'),
         signed(p.racial),
         t('stats.breakdown.raceTip', 'Your race\u2019s bonus with this kind of attack.'),
+      ),
+    );
+  if (p.pull && p.pull !== 1)
+    build.append(
+      row(
+        t('stats.breakdown.draw', 'Draw'),
+        `\u00d7${p.pull}`,
+        t('stats.breakdown.drawTip', 'This bow\u2019s heavy draw multiplies the damage of each shot.'),
       ),
     );
   const terms = head.terms;
@@ -325,13 +344,23 @@ export function buildStatsPage(entity, repaint, opts = {}) {
     pills.append(pl);
   });
   def.append(pills);
+  // Dodging as the chances it gives against a foe's blow (combat/dodgeRoll.js), not its skill value
   def.append(
     row(
-      SKILL_NAMES[SKILLS.Dodging],
-      `${s.dodging}%`,
-      s.core === 'overhaul'
-        ? t('stats.defence.dodgeTipOverhaul', 'Takes half its value off an attacker\u2019s chance to hit you.')
-        : t('stats.defence.dodgeTip', 'Takes a quarter of its value off an attacker\u2019s chance to hit you.'),
+      t('stats.defence.dodge', 'Dodge'),
+      `${one(s.dodge)}%`,
+      t(
+        'stats.defence.dodgeChanceTip',
+        'The chance to dodge a foe\u2019s blow that would hit you. Past 140 Dodging, each point adds less.',
+      ),
+    ),
+    row(
+      t('stats.defence.graze', 'Graze'),
+      `${one(s.graze)}%`,
+      t(
+        'stats.defence.grazeTip',
+        'The chance that a foe\u2019s blow that hits you only grazes you, for half its damage.',
+      ),
     ),
   );
   if (s.avoidHit)

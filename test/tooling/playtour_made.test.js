@@ -1,5 +1,5 @@
 // The play tour, the dungeons the port makes, which have no row in MAPS.BSA: an Elite castle the world's roll stands on
-// Bay pixel (193, 60), the ruins it stands on Skyrim's pixel (1428, -234), a lair in Skyrim, Solitude's castle and the
+// Bay pixel (193, 60), the ruins it stands on Skyrim's pixel (1427, -209), a lair in Skyrim, Solitude's castle and the
 // arena's undercroft, each built by the game server as its page builds it
 // (game-server/src/madeDungeons.js), on a real server in this process (tools/lib/playStage.mjs). A fighter and a mage
 // (tools/lib/playKinds.mjs) each fight the foes to their kind and take every piece of the bodies they leave: the
@@ -21,12 +21,12 @@ const ROOMS = Object.freeze([
   // Elite Castle Ashham, a spawn on Bay pixel (193, 60), at the small size the online world draws it: three foes at
   // each of its layout's thirty records
   { name: 'a spawned dungeon of the Bay', room: 'dungeon:m1108769.s', foes: 3 * 30 },
-  // the Ruins of Rlochke Orchard, a spawn on world pixel (1428, -234) in Skyrim, at the small size the online world
-  // draws it: its thirty-five records, each a class foe
-  { name: 'a spawned dungeon past the Bay', room: 'dungeon:m1200465300.s', foes: 35 },
-  // the Ruins of Ulran Manor, a lair past the Bay in Skyrim, laid to its own plan at the small size the online world
-  // draws it: its thirty-two records
-  { name: 'a lair past the Bay', room: 'dungeon:m873021754.s', foes: 32 },
+  // the Ruins of Old Evelara's Farm, a spawn on world pixel (1427, -209) in Skyrim, at the small size the online world
+  // draws it: its thirty-three records, each a class foe
+  { name: 'a spawned dungeon past the Bay', room: 'dungeon:m1201399187.s', foes: 33 },
+  // the Dungeon of Kjer, a lair past the Bay in Skyrim, laid to its own plan at the small size the online world
+  // draws it: its forty-two records
+  { name: 'a lair past the Bay', room: 'dungeon:m873066770.s', foes: 42 },
   // Solitude's castle, a Bay palace's halls laid whole: its guards keep the peace, its border blocks' foes do not
   { name: 'a capital’s castle', room: `dungeon:m${capitalPlaceId(1, 0)}`, foes: 29 },
   // the arena's undercroft under Daggerfall city, laid whole: the hall's four chained beasts, and past its reach the

@@ -6,8 +6,7 @@
 // print a region in the cache, a failed keep said (R10); and with ARENA2 every capital's road (R2).
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { arena2Bytes, installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 
 import { buildRoadNetwork, roadNetworkSteps, drainSteps, DIR, MAP_H } from '../../src/world/road/roadNetwork.js';
 import {
@@ -267,7 +266,7 @@ function lawsFingerprint() {
 /** The fingerprint each GROUND_ROLL_VERSION was recorded under. A law above moving what a pixel stands or how high it is
  *  fails the pin: move GROUND_ROLL_VERSION (world/tamrielRoads.js) - every client's cached roads are then laid again -
  *  and record the new fingerprint here under it. */
-const LAWS_FINGERPRINT = Object.freeze({ 1: '5e12d5', 2: '14pewtj', 3: '14pewtj', 4: 'ad9cue', 5: 'ad9cue', 6: '1s1uba5' });   // 1: the laws as AUDIT TESA II found them (bf98d29f8d); 2: its lane G's beach-line floor; 3: CYRODIIL-SHORES - the fixture has no Cyrodiil lake, so its print stands, but the freeware's Cyrodiil does: every cached region laid again; 4: SMOOTH-LAND - every coast and border past the Bay the land's smooth law's; 5: RUMARE-WATER - the land let down about the Imperial City at the sea (world/rumareWaters.js rumareBasin, its mouth's pixels the sea's): the fixture has no canal, so its print stands, but the freeware's city does; 6: GHOSTFENCE - its line and gate in the print (AUDIT RED-MOUNTAIN G3: the print was blind to them; 1-5 were recorded before the fence's sets were mixed in)
+const LAWS_FINGERPRINT = Object.freeze({ 1: '5e12d5', 2: '14pewtj', 3: '14pewtj', 4: 'ad9cue', 5: 'ad9cue', 6: '1s1uba5', 7: 'kft6u4' });
 
 test('AUDIT TESA II R6 the laws past the Bay a region\'s build runs and no input carries - the ground\'s height, the seam, the plateau, the rolls - answer as they did when GROUND_ROLL_VERSION was recorded: a law moved and the version not, this fails (mutant: the shore\'s floor, the relief\'s ease, the roll\'s water law, the plateau)', () => {
   const now = lawsFingerprint();
@@ -448,14 +447,9 @@ test('AUDIT TESA II R10 the cache keeps one print a region: a fresh region\'s ke
 
 // ── R2: EVERY CAPITAL'S ROAD, WITH ARENA2 ───────────────────────
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-test('AUDIT TESA II R2 with ARENA2: every capital has a road - of its gates on land past the Bay that the host hands the build, at least one a road reaches, stepped into the city - built as its region builds it, with the places, Arena\'s towns and the capitals about it (mutant: the gates unhanded)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
+test('AUDIT TESA II R2 with ARENA2: every capital has a road - of its gates on land past the Bay that the host hands the build, at least one a road reaches, stepped into the city - built as its region builds it, with the places, Arena\'s towns and the capitals about it (mutant: the gates unhanded)', { skip: NO_ARENA2 }, async () => {
   const { tamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
   const { tamrielFrameInBay } = await import('../../src/world/tamriel/tamrielFrame.js');
-  const { MapsFile } = await import('../../src/formats/mapsFile.js');
   const { WATER_BYTE } = await import('../../src/world/roadsProducer.js');
   const { isWaterPixel } = await import('../../src/ui/overworldModel.js');
   const { isMainStoryDungeon } = await import('../../src/world/dungeon/dungeonTextures.js');
@@ -464,13 +458,10 @@ test('AUDIT TESA II R2 with ARENA2: every capital has a road - of its gates on l
   const { CAPITALS, capitalSpanPixels, capitalOnPixel } = await import('../../src/world/tamrielCapitals.js');
   const { arenaPixels } = await import('../../src/world/arenaPlaces.js');
   const { arenaRoadTowns, arenaTemplates, arenaTemplateOf } = await import('../../src/world/arenaLocations.js');
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));   // the relief on it, as the game's
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  const bytes = arena2Bytes;
+  const { maps } = await installLoreWorld();   // the relief on it, as the game's
   const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
   const g = groundWoods(woods), heightAt = (x, y) => g.getHeightMapValue(x, y);
-  const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
   const rows = [];
   for (let r = 0; r < maps.regionCount; r++) { if (!maps.getRegion(r)) continue; for (let l = 0; l < maps.baseLocationCount(r); l++) { const loc = maps.getLocation(r, l); if (loc) rows.push(loc); } }
   const climate = (x, y) => maps.getClimateIndex(x, y);

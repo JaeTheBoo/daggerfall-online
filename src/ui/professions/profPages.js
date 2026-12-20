@@ -50,7 +50,7 @@
 import { clampCarried, carriedTotal, DEPOSIT_MAX, BAG_WORDS } from '../../net/bagLaw.js';   // BAG1: what a character carries
 import {
   PROFESSIONS, SPECIALISATIONS, SPEC_RANKS, RESPEC, trackXpForRank, rankName, PROF_RANK_MAX, TIER_RANKS, CRAFTS_ABOVE_JOURNEYMAN, specTrialShown,   // PERK-TRIAL
-  JOURNEYMAN_RANK, MATERIAL_FAMILIES, HIGH_HIDES_PER_DAY, WITHDRAW_MAX, professionName, SMELT_RECIPES, SMELT_MAX, FORGE_FEE,
+  MATERIAL_FAMILIES, HIGH_HIDES_PER_DAY, WITHDRAW_MAX, professionName, SMELT_RECIPES, SMELT_MAX, FORGE_FEE,
   withdrawable, stockOf, STOCK_MAX, BURN_RECIPES, SAW_RECIPES, WORKBENCH_FEE, WOODS, workPer, workSpecRank, CURE_RECIPES,
   WEAVE_RECIPES, SPIN_RECIPES, LINEN, LOOM_FEE, WEAVERS_STOCK, STANDARD_SILK,   // CLOTH-GEMS: the loom's Linen and Wool
   gemGradeOfKey,   // CLOTH-GEMS: a gem's grade at the jeweller's bench
@@ -62,6 +62,7 @@ import {
   trackOf, disciplinesOf, disciplineName, specDiscipline,   // CRAFT3: five crafts of eight disciplines
   SURVEYOR, specOf,   // MINE-PERKS: Mining 100's Surveyor, whose own word witnesses the ground; its name, the card's
   craftLimitOf,   // CRAFT-LIMIT-SAID: the crafter's limit over a track, as the service's decisions bind it
+  craftPlaceHoldersOf,
 } from '../../net/professionLaw.js';
 import { xpPct } from '../../net/firmament/firmamentLaw.js';   // CRAFT-LIMIT-SAID: the Firmament's hand on a craft's XP, as the service applies it
 import { GEM_GRADES } from '../../systems/loot/gemGrades.js';   // CLOTH-GEMS: the grades the jeweller's bench lists, poorest first
@@ -73,7 +74,7 @@ import {
 import { drawMixPage, resetMixPage } from './mixPage.js';   // the alchemy station's mix
 import { MIX_SHOWN_FROM, mixToolsOf } from '../../net/mixLaw.js';
 import {
-  RECIPES, recipeOpen, qualityOdds, QUALITY_NAMES, HEAT_ACT, takesQuality, rollsQuality, recipeInputs, takesHeartwood, PLANE_ACT, STITCH_ACT,
+  RECIPES, recipeOpen, qualityOdds, qualityMargin, QUALITY_NAMES, HEAT_ACT, takesQuality, rollsQuality, recipeInputs, takesHeartwood, PLANE_ACT, STITCH_ACT,
   GARMENT_DYES, MASONRY_RECIPES, CHISEL_ACT, chiselStrikes, chiselMarkS, SCULPTOR,   // PROF11: the Sculptor's stone and the chisel
   COOKING_RECIPES, dishOf, dishEffectText, dishHand, craftCount, cookXp, panCount, panWindow, HAND_PROVISIONER,   // PROF9: the fire's dishes and the pan
   JEWELCRAFTING_RECIPES, JEWEL_PIECES, jewelBases, jewelHand, jewelPointsPct, jewelPoints, takesCracked, masterworkSpec, facetCount,
@@ -89,7 +90,9 @@ import {
 } from './craftHall.js';   // CRAFT-HALL
 import { temperableRecipe, temperCost, temperXp, REFORGE_RANK, REFORGE_ESSENCE, reforgeEssence } from '../../net/temperLaw.js';   // CRAFT4: the temper and the Reforge with Essence
 import { reforgeCount } from '../../systems/loot/lootRarity.js';   // REFORGE-REPLACE: the reforges a piece has taken - its next price
-import { drawMasterBox, resetMasterBoxes } from './masterBox.js';   // MASTER-ART: a Master's work, in the craft box at Master
+import { drawMasterBox, resetMasterBoxes } from './masterBox.js';
+import { drawScrollPress } from './profScrollPress.js';   // MASTER-ART: a Master's work, in the craft box at Master
+import { drawSpecializePress, resetSpecializePress } from './craftSpecializePress.js';
 import { createStitchAct } from '../../systems/stitchAct.js';
 import { createChiselAct } from '../../systems/chiselAct.js';   // PROF11
 import { createPanAct } from '../../systems/panAct.js';   // PROF9
@@ -113,7 +116,7 @@ import { t, localizedText, formatMessage, formatNumber, intlLocale } from '../..
 import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pad's synthetic pointer is refused a capture, never thrown
 
 /**
- * @typedef {object} ProfPagesProvider
+ * @typedef {object} ProfPagesBase
  * @property {any} book                                   net/profBook.js - the character's professions
  * @property {(key: string) => string} name               a material's name (systems/professions/profItems.js materialLabel)
  * @property {(key: string, wake: () => void) => ({ src: string, w: number, h: number }|null)} [picture]   MENU-ORDER: a material's picture (ui/menu/menuPicture.js), null while made
@@ -169,8 +172,8 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  * @property {(offer: { item: any, name: string, tier: string }, index: number) => Promise<{ ok: boolean, text: string }>} [essenceReforge]
  *   CRAFT4: a line replaced for Arcane Essence (REFORGE-REPLACE: by another kind)
  * @property {(plan: { material: string, qty: number, order: string }[]) => Promise<{ ok: boolean, text: string, kept?: boolean }[]>} [deposit]   BAG1:
- *   carried units of a material - out of the bag and the pack - into the Stores; FB1020c ONE-SAVE: a plan of put-ins as
- *   one batch (profBook.js depositMany - one save for them all), one answer a put-in, in order
+ *   a material's carried units into the Stores; FB1020c ONE-SAVE: a plan of put-ins in one save, one answer each, in order
+ * @property {() => string | null} [race]   the crafter's race (races.js key): an Orc's anvil rolls on a wider margin
  * @property {() => boolean} [inTown]   BAG1: whether the Stores are reached here - in a town, indoors or out
  * @property {(key: string) => number} [room]   BAG1: how many more units of a material the bag and the pack can take
  * @property {(key: string) => number} [carriedHeld]   BAG1: how many units of a material the bag and the pack hold
@@ -181,6 +184,7 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  *   as the pack carries - anywhere, on either skin
  */
 let _provider = /** @type {ProfPagesProvider|null} */ (null);
+/** @typedef {ProfPagesBase & import('./profScrollPress.js').ScrollPresses} ProfPagesProvider */
 /** BAG-CRAFT (FIELD BUGS 2026-10-09d, Mac: "I just want players to also be able to craft from their inventory, not just
  *  the store"): WHAT A STATION MAY WORK OF A MATERIAL - every station's read, one home: the book's `workable` (the Stores,
  *  and the bag, the pack and the wagon counted or not - net/profBook.js); a book that has none answers its `held`. */
@@ -511,6 +515,7 @@ export function resetProfPages() {
   _alchemy.word = null; _alchemy.picked = null; _alchemy.crafting = false; _alchemy.counts = {}; resetMixPage();   // PROF12
   _enchant.word = null; _enchant.armed = null;   // PROF12
   resetMasterBoxes();   // MASTER-ART
+  resetSpecializePress();
 }
 
 /** What the Professions page says a harvest earns for each profession PROF1 gathers, by tier - and a craft's
@@ -661,7 +666,9 @@ const PARTLY = Object.freeze({});
  *  cap its own XP and rank, "36,000 / 36,000 XP - ... at rank 60", never "36,000 / 26,009 XP - ... at rank 50". */
 export function xpLine(track, limit = null) {
   if (track.rank >= PROF_RANK_MAX) return t('prof.page.xpMaster', '{xp, number} XP - Master', { xp: track.xp });
-  if (limit?.by?.length && track.rank >= limit.rank) return t('prof.page.xpHeld', '{xp, number} / {cap, number} XP - the crafter\'s limit holds it at rank {rank}', { xp: track.xp, cap: Math.max(limit.cap, track.xp), rank: limit.rank });
+  if (limit?.choose && track.rank >= limit.rank)
+    return t('prof.page.xpChoose', '{xp, number} / {cap, number} XP - specialize in it to pass rank {rank}', { xp: track.xp, cap: Math.max(limit.cap, track.xp), rank: limit.rank });
+  if (limit?.held && track.rank >= limit.rank) return t('prof.page.xpHeld', '{xp, number} / {cap, number} XP - the crafter\'s limit holds it at rank {rank}', { xp: track.xp, cap: Math.max(limit.cap, track.xp), rank: limit.rank });
   return t('prof.page.xp', '{xp, number} / {next, number} XP', { xp: track.xp, next: trackXpForRank(track.profession, track.rank + 1) });
 }
 /**
@@ -751,10 +758,8 @@ function craftTimes(box, el, state, rerender, { ready, most, once }) {
   box.append(row);
 }
 
-/** CRAFT-LIMIT-SAID: the crafts that stand above Journeyman, in the tab's order. */
-export const craftsPastJourneyman = (tracks) => PROFESSIONS.filter((p) => p.kind === 'crafting' && (tracks.get(p.id)?.rank ?? 0) > JOURNEYMAN_RANK).map((p) => p.id);
-/** How many crafts stand above Journeyman (PROF0 3.2's limit). */
-export const craftsAboveJourneyman = (tracks) => craftsPastJourneyman(tracks).length;
+/** The crafts its player specializes in, which hold the places past Journeyman, in the tab's order. @param {Map<string, any>} tracks */
+export const craftsSpecializedIn = (tracks) => craftPlaceHoldersOf(tracks?.values?.() ?? []);
 /** CRAFT-LIMIT-SAID (FIELD BUGS 2026-10-18f): WHAT A STATION'S ACTS ARE PAID UNDER, read as the service pays them - the
  *  crafter's limit over the craft's track, off the book's tracks (professionLaw craftLimitOf; the service's decisions bind
  *  craftXpCap of the same ranks), and the Firmament's percent on its XP (FIRM1: the stars in force; the service scales by
@@ -814,6 +819,7 @@ export function drawProfessionsPage(detail, rerender, kit) {
   if (meter) pane.append(meter(bar.now, bar.max, ''));
   const next = toNextWords(tr, held);
   pane.append(el('p', 'prof-xp', next ? `${xpLine(tr, held)} · ${next}` : xpLine(tr, held)));   // CRAFT-LIMIT-SAID: a held craft its ceiling
+  drawSpecializePress(pane, el, _sel, book, rerender);
   const practised = PRACTISED.includes(_sel);
   if (!practised) pane.append(el('p', 'px-note', PARTLY[_sel] ?? t('prof.page.notPractised', 'This profession is not practiced yet.')));
   if (_sel === 'hunting') {
@@ -899,10 +905,11 @@ export function drawProfessionsPage(detail, rerender, kit) {
       pane.append(r);
     }
   }
-  pane.append(el('p', 'prof-limit', t('prof.page.limit', 'Crafts above Journeyman: {n} of {max}', { n: craftsAboveJourneyman(book.state.tracks), max: CRAFTS_ABOVE_JOURNEYMAN })));
+  pane.append(el('p', 'prof-limit', t('prof.page.limit.places', 'Crafts you specialize in: {n, number} of {max, number}', { n: craftsSpecializedIn(book.state.tracks).length, max: CRAFTS_ABOVE_JOURNEYMAN })));
   // CRAFT-LIMIT-SAID (FIELD BUGS 2026-10-18f): what the count does - which two, that the others stop at 50, and for good; the
   // count's own line, never a pane's how-to note (FB1018D CRAFT-HOWTO reads those)
-  pane.append(el('p', 'prof-limit prof-rule', limitRuleLine(craftsPastJourneyman(book.state.tracks))));
+  pane.append(el('p', 'prof-limit prof-rule', limitRuleLine(craftsSpecializedIn(book.state.tracks))));
+  drawScrollPress(pane, el, _sel, tr, rerender, p);   // a Profession Scroll frees a place under the limit
   // GENTLE ACTS (PROF0 5.1): the accessibility choice, beside the acts it changes
   const gentle = el('label', 'prof-gentle');
   const box = el('input');
@@ -983,7 +990,7 @@ export function drawCraftingPage(detail, rerender, kit) {
   const strip = el('div', 'prof-trackstrip');
   for (const id of CRAFT_TRACKS) strip.append(trackHeader(kit, book, id, { onOpen: kit.go ? () => { selectProfession(id); kit.go?.('professions'); } : null }));
   detail.append(strip);
-  detail.append(el('p', 'prof-limit prof-rule', limitRuleLine(craftsPastJourneyman(book.state.tracks))));
+  detail.append(el('p', 'prof-limit prof-rule', limitRuleLine(craftsSpecializedIn(book.state.tracks))));
   const key = kit.keyName?.('Professions') ?? null;
   if (!stationHere()) detail.append(el('p', 'px-note', key ? t('prof.page.crafting.away', 'Stand at a station to craft. Press {key} there to open this page on it.', { key })
     : t('prof.page.crafting.awayKeyless', 'Stand at a station to craft. Your Professions key opens this page on it.')));
@@ -1861,7 +1868,7 @@ function drawAnvil(detail, rerender, kit) {
     const chain = chainNote(box, el, p, book, spends);   // CRAFT1: the works it runs first
     _anvil.chained = chain?.ok === true;   // AUDIT CRAFT1 F1: a craft pressed now runs its chain - the work rows held under it
     if (rollsQuality(r) && recipeOpen(r, rank)) {   // CRAFT5: a Repair Kit's quality too
-      const odds = qualityOdds(rank - r.rank, { masterwright: specs[100] === 'masterwright' });
+      const odds = qualityOdds(qualityMargin(r, rank, p.race?.()), { masterwright: specs[100] === 'masterwright' });
       box.append(el('p', 'px-note', t('prof.page.anvil.odds', 'Quality chances: {odds}. They get better the further your rank ({rank}) is above the recipe\'s ({need}). Land every strike while the glow is in the band to raise the result one quality.', { odds: oddsText(odds), rank, need: r.rank })));
     }
     if (recipeOpen(r, rank)) box.append(el('p', 'px-note', craftXpLine(r, rank, professionName('smithing'), craftPayOf(book, 'smithing'), 0, first(r))));   // CRAFT-FIRST-SHOWN; CRAFT-LIMIT-SAID: as the service credits it; CRAFT-HALL: owed or made

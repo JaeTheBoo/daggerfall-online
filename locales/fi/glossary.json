@@ -99,5 +99,7 @@
  "Skin card (heading stays Skin)": "Skin-kortti",
  "Layered Gearing (mod name - never changes)": "Layered Gearing",
  "Werewolf / Wereboar form": "Ihmissusimuoto / Ihmiskarjumuoto",
- "Town guard": "Kaupunginvartija"
+ "Town guard": "Kaupunginvartija",
+ "specialise in a craft (lets it pass rank 50, at most two crafts; not a specialisation perk)": "erikoistua käsityöhön",
+ "Profession Scroll": "Ammattikäärö"
 }

@@ -24,6 +24,7 @@ import { actPlaceOf } from './actPlace.js';
 import { orderHomeRegion } from './travel/journeyAct.js';
 import { rentalDecision, findRentedRoom } from './tavern.js';
 import { LAYOUT_MODS, LAYOUT_MOD_VERSIONS, layoutStampOf, layoutStampOfMapId, stampLayout } from './layoutPins.js';
+import { layoutRoomKeyParts } from '../world/interior/layoutRoomKey.js';
 import { skillValue, SKILLS } from './skills.js';
 import { liveStat } from './statMods.js';
 import { weatherFlags } from '../world/weather.js';
@@ -41,8 +42,6 @@ export const SUMMON_ANSWERS = Object.freeze(['failed', 'greeting', 'quest']);
  *  location type (formats/mapsFile.js LOCATION_TYPES.Coven). */
 export const SERVICE_BUILDINGS = Object.freeze({ guildHall: 11, temple: 14, tavern: 15 });
 export const COVEN_LOCATION = 13;
-/** A building's room key carries its town's layout above this (world/interior/interiorShared.js layoutRoomKey). */
-const LAYOUT_TAG = 0x1000000;
 /** A knight's rank from which every tavern room is free (guildServices.js freeTavernRooms). */
 const KNIGHT_FREE_RANK = 4;
 const DAY_MINUTES = 24 * 60;
@@ -225,16 +224,12 @@ function donateRule(entity, a) {
 /** The tavern's room key and map id a seat names (`interior:m<map>.<key>`), or null. @param {any} place */
 function tavernSeat(place) {
   const m = /^interior:m(\d+)\.(\d+)/.exec(String(place?.room ?? ''));
-  if (!m) return null;
-  // no building's key is 0: the first building of a town's first block is keyed the tag's own size (talkTopics.js
-  // BUILDING_KEY_0), so under a tag it reads as nothing left over
-  const roomKey = Number(m[2]);
-  const buildingKey = roomKey % LAYOUT_TAG || LAYOUT_TAG;
+  const building = m ? layoutRoomKeyParts(Number(m[2])) : null;
+  if (!building) return null;
   // the tag's bits name the town mods the page stood the building in, one bit each in LAYOUT_MODS' order
-  const tag = (roomKey - buildingKey) / LAYOUT_TAG;
-  const vendors = LAYOUT_MODS.filter((_, bit) => tag & (1 << bit));
+  const vendors = LAYOUT_MODS.filter((_, bit) => building.tag & (1 << bit));
   const layout = layoutStampOf(vendors, (vendor) => LAYOUT_MOD_VERSIONS[vendor]);
-  return { mapId: Number(m[1]), buildingKey, layout };
+  return { mapId: Number(m[1]), buildingKey: building.buildingKey, layout };
 }
 /** The character's own clock as the save last held it. @param {any} entity */
 const ownOf = (entity) => (Number.isFinite(entity.lastGameMinutes) ? Math.floor(entity.lastGameMinutes) : 0);

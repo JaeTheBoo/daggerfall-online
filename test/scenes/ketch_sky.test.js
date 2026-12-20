@@ -5,8 +5,8 @@
 // down it must step out first; nobody rides while the client says no), her draws. tools/mutants/ketch_sky.json.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ketchSkyPose, ketchSkyMatrix, createKetchSky, KT_SKY, KT_STATION_MID, KT_LIFT_AT, KT_BOARD_HOLD_MS, KT_SKY_BUCKET, KT_SKY_TEXT, KT_LIFT_NEAR_M } from '../../src/scenes/ketch/ketchSky.js';
-import { ketchVoyageOf, KT_SIGHT_MS } from '../../src/net/ketch/ketchLaw.js';
+import { ketchSkyPose, ketchSkyMatrix, createKetchSky, KT_SKY, KT_STATION_MID, KT_LIFT_AT, KT_BOARD_HOLD_MS, KT_SKY_BUCKET, KT_SKY_TEXT, KT_LIFT_NEAR_M, ketchStationMid, ketchLiftAt, ketchSkyBucket } from '../../src/scenes/ketch/ketchSky.js';
+import { ketchVoyageOf, KT_SIGHT_MS, ketchVoyageNumber, setKetchWestStations } from '../../src/net/ketch/ketchLaw.js';
 import { deckToDungeon, KT_ANCHOR_LIFT } from '../../src/net/ketch/ketchDeck.js';
 import { KT_GROUND, KT_SKY_CHAIN, buildKetchShip } from '../../src/world/ketch/ketchModel.js';
 
@@ -49,6 +49,36 @@ test('KETCH HER MATRIX: at her station her anchor-lift hangs where the map says 
   ketchSkyMatrix(M, mid, { dx: 0, dy: 0, dz: 0, yaw: 0 });
   const bow0 = apply(M, deckToDungeon(0, 0, 0)), stern0 = apply(M, deckToDungeon(0, 0, 200));
   assert.ok(bow0[2] < stern0[2], 'at her heading the bow south (deck +z north)');
+});
+
+test("KETCH A STATION KEPT WEST: a ship kept west of her city (Torval's, stood in: the lore land keeps none west) is the east's turned half round about her city - sighted far to the west, bow east; at her station bow north, her lift west of the city; gone east - and her whole ship the east's mirrored through the city's middle; every other station's as Daggerfall's (mutants: the west side forgotten in the pose; her lift left east; her middle left east)", (t) => {
+  setKetchWestStations([7]);
+  t.after(() => setKetchWestStations());
+  const w = ketchVoyageOf(ketchVoyageNumber(2, 7));
+  const s0 = ketchSkyPose(w.sightAt, 7);
+  assert.ok(near(s0.dx, -KT_SKY.approach) && near(s0.yaw, (3 * Math.PI) / 2), 'far west, bow east');
+  const d0 = ketchSkyPose(w.at, 7);
+  assert.deepEqual([d0.dx, d0.dz, d0.yaw, d0.moving], [0, 0, Math.PI, false], 'still, bow north');
+  const g2 = ketchSkyPose(w.departAt + KT_SKY.lower + KT_SKY.turnWest + 60_000, 7);
+  assert.ok(g2.dx > 0 && g2.dy > 0 && near(g2.yaw, (3 * Math.PI) / 2), 'east and climbing');
+  assert.deepEqual(ketchLiftAt(7), { x: -KT_LIFT_AT.x, z: -KT_LIFT_AT.z });
+  assert.deepEqual(ketchStationMid(7), { x: -KT_STATION_MID.x, z: -KT_STATION_MID.z });
+  for (const th of [0, 2, 3, 4, 5, 6, 8]) assert.ok(ketchLiftAt(th) === KT_LIFT_AT && ketchStationMid(th) === KT_STATION_MID, `station ${th} east`);
+  // her ship the east's mirrored through the city's middle (at 0, 0): every point of her deck at its negative
+  const E = new Float32Array(16), W = new Float32Array(16);
+  ketchSkyMatrix(E, [KT_STATION_MID.x, 40, KT_STATION_MID.z], ketchSkyPose(ketchVoyageOf(2).at));
+  ketchSkyMatrix(W, [ketchStationMid(7).x, 40, ketchStationMid(7).z], d0);
+  for (const q of [[KT_ANCHOR_LIFT.x, 0, KT_ANCHOR_LIFT.z], [0, 0, 0], [8, 3, 200], [-6, 0, 90]]) {
+    const e = apply(E, deckToDungeon(...q)), x = apply(W, deckToDungeon(...q));
+    assert.ok(near(x[0], -e[0], 1e-2) && near(x[1], e[1], 1e-2) && near(x[2], -e[2], 1e-2), `deck point ${q} mirrored`);
+  }
+  // the set: her lift on the fields west of the city
+  let clock = w.at + KT_SKY.lower + 1000;
+  const col = { buckets: new Map(), addMesh(b, p, i, m) { this.buckets.set(b, m); }, removeBucket(b) { this.buckets.delete(b); } };
+  const S = createKetchSky({ renderer: { createMesh: (m) => ({ m }), drawMesh() {}, destroyMesh() {} }, collider: () => col, city: () => [1000, 2000], groundAt: () => 50, now: () => clock, theatre: 7 });
+  assert.deepEqual(S.frame().lift, [1000 - KT_LIFT_AT.x, 50, 2000 - KT_LIFT_AT.z], 'the cage west of the city');
+  const q = apply(col.buckets.get(ketchSkyBucket(7)), deckToDungeon(KT_ANCHOR_LIFT.x, 0, KT_ANCHOR_LIFT.z));
+  assert.ok(near(q[0], 1000 - KT_LIFT_AT.x, 1e-2) && near(q[2], 2000 - KT_LIFT_AT.z, 1e-2), 'her deck\'s lift over the cage');
 });
 
 /** The set over a fake city at (1000, 2000), its fields at 50, a fake collider and renderer. */

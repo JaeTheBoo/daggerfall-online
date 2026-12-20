@@ -14,7 +14,8 @@ game's own MAPS.BSA rows in the boot pass that picks region hubs. A **crown** is
 (`CROWN_SEAT_REGIONS`). A **palace** seat is every other location with a Palace building. Past the Bay
 (`tamrielSeatsOf`), each province's capital is a crown and each Arena city-state is a palace, Cyrodiil's Imperial City
 included. The servers hold no game data, so they believe a seat only once three clients agree on it
-(`SEAT_WITNESSES_AUDIT`; `server-account/src/townSeats.js`). `tools/seatCount.mjs` prints every Bay seat from ARENA2.
+(`SEAT_WITNESSES_AUDIT`; `server-account/src/townSeats.js`), and one past the Bay only on today's land
+(`src/net/landWitnessLaw.js`). `tools/seatCount.mjs` prints every Bay seat from ARENA2.
 
 **The kingdoms** (`src/net/kingdomLaw.js` `kingdomOf`, `isMarch`, `isFreeLand`). The Bay's regions belong to
 Daggerfall, Wayrest or Sentinel; Betony, Anticlere and Lainlyn are Marches claimed by two crowns; Balfiera, Orsinium and

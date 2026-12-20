@@ -25,6 +25,7 @@ import {
   shopCreditOf,
   SHOP_CHECKOUT_MS,
   shopRepeatable,
+  shopConsumable,
 } from '../../src/net/shopLaw.js';
 import { aurumSwitchOf } from '../../src/net/aurumLaw.js'; // AURUM: its packs are sold while it is open to every account
 import { dailyWaresAt, aurumPriceAt } from './aurum.js'; // AURUM-ONLY: a ware's Aurum price on the card, today's deals
@@ -123,7 +124,7 @@ export const mintOrderId = (/** @type {(b: Uint8Array) => Uint8Array} */ rand) =
 /** ADMIN-ALL: does this account hold a ware - bought, or as an admin every ware but a pack of Aurum, a currency and never
  *  held (titles.js holdsAll). The card, the checkout and the confirm page ask it, so an admin is sold nothing it holds. */
 export const shopHolds = (/** @type {any} */ player, /** @type {any} */ env, /** @type {any} */ w) =>
-  shopOwns(player, w.id) || (!shopRepeatable(w) && holdsAll(player, env));
+  shopOwns(player, w.id) || (!shopRepeatable(w) && !shopConsumable(w) && holdsAll(player, env));
 
 /** A ware's line as a person reads it: "Genesis (title)" - an Aurum pack's its name alone ("500 Aurum"). */
 export const wareLine = (/** @type {any} */ w) =>
@@ -149,6 +150,7 @@ export async function shopCardOf(/** @type {any} */ player, /** @type {any} */ e
     if (!w.alone) continue; // STOREFRONT: a ware sold only in a bundle has no row of its own
     const isHeld = registered(player) && shopHolds(player, env, w),
       onSale = shopSoldNow(env, w, nowS) || deals.includes(w.id); // ARMORY: a set's pieces, or the set's through its pieces; STOREFRONT: a bundle's wares; ADMIN-ALL
+    if (shopConsumable(w) && !onSale) continue; // a scroll is never held, so one off sale has nothing to show
     if (!isHeld && !onSale && (!shopDropped(w, schedule, nowS * 1000) || aurumShut(env, w))) continue; // AUDIT-STOREFRONT S2: nothing upcoming is told; AURUM: no pack while Aurum is shut
     const feat = onSale ? live.find((e) => e.id === w.id) : null; // AUDIT-STOREFRONT S9: a window's end only beside a sale
     const win = feat ? { until: feat.toMs, limited: feat.limited } : {};

@@ -48,6 +48,7 @@ import { createArenaBouts } from './arena/arenaBouts.js';   // ARENA2: the bout 
 import { createArenaSound } from '../systems/arena/arenaSound.js';   // ARENA2: the crowd, heard - built from DAGGER.SND's own voices
 import { arenaScoreSongs, ARENA_SCORE_SILENCE } from '../systems/arena/arenaScore.js';   // ARENA2: the march and the fanfare
 import { drawArenaHud } from '../ui/arena/arenaHud.js';   // ARENA2: the versus bar, the crowd's meter, the clock
+import { drainFoeFatigue, restoreFoeFatigue } from '../characters/enemy/foeFatigue.js';   // an empty foe staggers
 import { setPlayerBout, inBout } from '../characters/enemy/enemyTargets.js';   // ARENA2: the bout team's player arm; AUDIT ARENA-LADDER A2: a fighter on the sand is its bout's
 import { ARENA_GROUND_M } from '../systems/arena/arenaGround.js';   // CURSE-OFF-SAND: the curse's dead keep off the arena's grounds
 import { exhibitionFor, nextLadderBout, arenaLadderRestore, practiceBout } from '../systems/arena/arenaLadder.js';   // ARENA2: the hour's exhibition, the ladder's next bout
@@ -291,9 +292,8 @@ import { createGrassGroundHost } from './grassGroundHost.js';   // the ground th
 import { createGroundSets } from './groundSets.js';   // OW-HITCH: a ground set made and uploaded a breath at a time (HOST-SPLIT)   // PRECIP4: the snow the ground keeps, about the player
 import { realForestsOn, roadVergesOn, climateBlendOn, jungleOn, jungleHazeOn } from './shared.js';   // FOREST1: the Real forests switch, and the places the woods hide; VERGE1: the clear roadsides' switch; ECOTONE1: the blended climates'
 import { landformsOn, tamrielLandOn, tamrielTraceOn, etherSeaOn, etherCrossOutOn, arenaPlacesOn } from './shared.js';   // LANDFORM1-3: the Landforms switch; TAMRIEL2: the land beyond the Bay's; TAMRIEL3: the trace's door; ETHER-SEA: the Eltheric Ocean's
-import { preloadTamrielTrace } from '../ui/tamrielTrace.js';   // TAMRIEL3: Daggerfall's own map of Tamriel, off the player's two files
+import { preloadLoreTrace, bayOfReads } from '../world/tamriel/loreTrace.js';   // the continent: the lore land seamed to the player's own Bay
 import { tamrielLandVersion } from '../world/tamriel/tamrielLand.js';   // WW2: which picture a theatre's gate scan read
-import { keptBayFit } from '../world/tamriel/bayFitKept.js';   // TAMRIEL3: where the Bay stands on it; FIRST-VISIT: kept across launches
 import { arenaPlaces, arenaPixels, setArenaStanding, pastBayLakeAt } from '../world/arenaPlaces.js';   // TESA1: the places on it (TESA12: the port's own); TESA2: the pixels they stand on
 import { arenaRoadsLayer, setArenaRoads } from '../world/arenaRoads.js';   // TESA4: the roads past the Bay's layer
 import { arenaTemplates, ARENA_LOAD_WAIT_MS } from '../world/arenaLocations.js';   // TESA2: the places stood, each a Daggerfall town or dungeon cloned
@@ -336,7 +336,7 @@ import { createWitchesHost } from './witchesHost.js';   // WITCH1: the Witches' 
 import { createPortHost, PORT_TEXT, stairRefusal, stairFeetY } from './portHost.js';   // SHIPYARDS: every port town's shipyard and lighthouse, their people, their press and the lamp - and the stair's refusals
 import { createShipyardHost } from './shipyardHost.js';   // SHIPYARDS: the shipmaster's window's host half
 import { createPassageHost } from './naval/passageHost.js';   // PASSAGE: a berth's friendly ship, booked and sailed
-import { createStartsHost } from './startsHost.js';   // START2: where a new character's story begins
+import { createStartsHost } from './startsHost.js';   // where a new character's story begins
 import { voyageSails } from '../systems/naval/passage.js';   // FIELD BUGS 2026-10-21d PASSAGE-IN: from her port's roadstead she runs in
 import { createWardenShows } from './wagon/wagonWardenShow.js';   // WARDEN1: the town watch's throw, played
 import { createWagonWarden, wardenTownIn, wardenTownOfPixel } from './wagon/wagonWardenHost.js';   // WARDEN1: the town watch - my wagon's stamp, the cell's words, the offline clock; AUDIT WARDEN1 D3: the town under a point, one pure home
@@ -672,6 +672,8 @@ import { seatEventBoard, eventNotice } from '../systems/eventNotices.js';   // E
 import { EVENT_SOON_MS } from '../systems/eventBoard.js';   // AUDIT EVENTS1 A4: the board's horizon, the raids' look ahead
 import { localWhenText, gateEventId as gateLineId } from '../systems/eventTimers.js';   // AUDIT MINE-PERKS: a Motherlode's hour as the timers say a moment - this machine's clock, its weekday where it is not today
 import { takeFeastGift } from '../systems/cookItems.js';   // PROF9: a feast shared with the party at the table
+import { landCarried, landCarriedText } from './landCarryHost.js';   // a save from an older land past the Bay wakes in a town of today's
+import { carryPastLand } from '../world/tamriel/landCarry.js';   // and is carried before the character reads it
 import { packSavedFires, CAMP_TEXT } from '../systems/survival/camp.js';   // PROF9: C&C's Skillet widens the pan's window; AUDIT REST II H5: a dungeon save's fires carried out
 import { allyCastFrame } from '../systems/allyCast.js';   // PROF9: a feast reaches a party mate as ALLY-CAST's gift
 import { questActionsExtensionTemplates } from '../systems/quest/questActionsExtension.js';   // FORAGE1: QAE's four actions, which Foraging's quests say
@@ -987,6 +989,7 @@ import { composePartyFx } from '../net/partyBuffs.js';   // PARTY-BUFFS: my effe
 import { stampItemIds, tradeHeldNotice } from '../systems/item/itemIds.js';   // INT4: a valuable piece's id, minted at a realm checkpoint; INT3: the hold, said
 import { wireRealmHolds } from './realmHoldHost.js';   // INT3 + AUTO-HOLD: the hold and the locked pieces, said to the player
 import { checkpointAllowed, checkpointedTradePack, createSaveSoon } from '../systems/online/onlineCheckpoint.js';   // REALM P0.5: the character saved as it plays online; PROF-SAVE: and at once after a professions act
+import { gsLootSaves } from '../net/gsLootLane.js';   // a take the game server refused for its weight saves the page at once
 import { createOnlineCheckpointClock } from '../systems/online/onlineCheckpointClock.js';   // the periodic checkpoint, the one at seat loss, and the word while the realm holds nothing new
 import { createTradeManager, TRADE_RANGE_M, inTradeRange, tradeDistance } from '../net/tradeSession.js';   // TRADE1: the player-to-player trade's state machine (pure)
 import { createTradePack, packTradeRefusal } from '../systems/tradePack.js';   // TRADE1: the trade's door into the real pack; PROF5: what may not be sold; MARKET-ANY: the pack's side of a piece from the pack
@@ -2012,7 +2015,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // keeps things in that the account holds no more, swept once a boot (scenes/homesBootHost.js) - built here, beside
   // them, above the boot's first landing
   // The boot's world stands: the player spawned, the boot's load done, no load under way - asked by the homes' sweep, the
-  // start past the Bay (scenes/bootStartHost.js) and START2's move; called only once the world runs (`_loading` is far below)
+  // start past the Bay (scenes/bootStartHost.js); called only once the world runs (`_loading` is far below)
   const _worldReady = () => playerSpawned && _bootLoaded && !_loading;
   const homesBoot = createHomesBoot({
     homesApi, onlineHomes, realm: realmSession, giveOwn: arenaGiveOwn, player: () => playerEntity,
@@ -2345,7 +2348,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   /** PROF-SAVE (systems/online/onlineCheckpoint.js createSaveSoon): every professions act below that changes the save - the
    *  pack, the home's things, the purse or the Bank's accounts, on the service's answer - asks ONE checkpoint on the next
    *  task, as a trade saves at once; the checkpoint (onlineCheckpoint) is handed in once it is built (REALM P0.5). */
-  const saveSoon = bossSaves(createSaveSoon());
+  const saveSoon = gsLootSaves(bossSaves(createSaveSoon()));
   // DAEDRIC-SMELT (bible/06-Systems/Professions-Arc.md section 53): AND THE BOOK'S HANDS ON THE PACK'S DEADLANDS EMBERS - the
   // pack's half of the Daedric smelt (systems/sigil/sigilBroker.js emberHands, the Broker's own law), each take saved
   carryHands.embers = emberHands(playerEntity, saveSoon.changed);
@@ -6490,12 +6493,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   preloadRestArt({ renderer, fetchBytes, palette });   // D3: REST00I0/01I0/02I0 for the rest window's two pages
   preloadTravelMapArt({ renderer, fetchBytes, palette })   // W1: TRAV0I00/01/03/04 + the FMAP palette warm at boot
     .catch((e) => console.warn('[travelmap] classic travel map art unavailable:', e?.message ?? e));
-  // TAMRIEL3 (Mac: "It doesnt look like the map thats in daggerfall"): THE CONTINENT OFF THE PLAYER'S OWN PICTURE.
-  // TMAP00I0 and TAMRIEL2 traced to a land and a province mask (ui/tamrielTrace.js), the Bay's place and scale on the
-  // picture FIT by laying its own land over the picture's (world/tamriel/tamrielLand.js fitBayToPicture), and both installed in
-  // the land module and the frame for every reader - the held map's ink, the ground beyond the Bay on this thread and
-  // on the worker (terrainGen.setTamriel), the stream's frame. Until it lands the authored shape stands; a missing
-  // file leaves it standing and says so. `?tamrieltrace=off` the door.
+  // THE CONTINENT: the lore land seamed to the player's own Bay (world/tamriel/loreTrace.js), installed for every reader
+  // here and on the workers (terrainGen.setTamriel), and the stream's frame. Until it lands the authored shape stands.
+  // `?tamrieltrace=off` the door.
   // TESA1 (bible/03-World/Arena-Provinces.md): THE PLACES PAST THE BAY - TESA12: the port's own (world/tamrielPlaces.js),
   // made on the trace as soon as it lands (~60 ms, once a trace) so the map's first open does not pay for it. Before the
   // trace, and without one, the authored cities stand. `?arenaplaces=off` the door. The store a copy of Arena was once
@@ -6508,15 +6508,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   let arenaTraceAsked = false;
   if (tamrielTraceOn()) {
     arenaTraceAsked = true;
-    preloadTamrielTrace({ fetchBytes, palette }).then(async (trace) => {
-      if (!trace) { console.warn('[tamriel] the picture traced to nothing; the authored continent stands'); return; }
-      const fit = await keptBayFit({ bayLand: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedHeight(x, y, woods.getHeightMapValue(x, y))), trace });   // AUDIT FOUNDATION II L1: the Bay as it came
-      const fitPx = fit ? { ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu } : null;
-      terrainGen.setTamriel({ trace, fit: fitPx });
+    const filedWoods = (x, y) => filedHeight(x, y, woods.getHeightMapValue(x, y));   // the Bay as its files came, as the game server reads it
+    preloadLoreTrace(bayOfReads({ landAt: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedWoods(x, y)), heightAt: filedWoods, regionAt: (x, y) => maps.getRegionIndexAt(x, y) })).then(({ trace, fit }) => {
+      terrainGen.setTamriel({ trace, fit });
       StreamingWorldState.frame = tamrielLand ? tamrielFrameInBay() : null;
-      console.log(`[tamriel] the picture traced: ${trace.land.reduce((n, v) => n + v, 0)} land pixels; the Bay fitted at picture (${fit?.ox}, ${fit?.oy}) x${fit?.ppu}, ${fit ? Math.round((100 * fit.score) / fit.cells) : 0}% of its cells and ${fit ? Math.round((100 * fit.seam) / fit.edge) : 0}% of its edge agreeing`);   // TAMRIEL4: the seam the fit is made for
       arenaWarm();   // TESA1: the places onto the trace that just landed
-    }).catch((e) => console.warn('[tamriel] TMAP00I0/TAMRIEL2 unavailable; the authored continent stands:', e?.message ?? e))
+    }).catch((e) => console.warn('[tamriel] the lore land did not load; the authored continent stands:', e?.message ?? e))
       .finally(() => arenaTraceLanded());   // TESA2: landed, or never will
   }
   if (!arenaTraceAsked) arenaTraceLanded();   // TESA2: the door shut - no trace to wait for
@@ -6611,17 +6608,14 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // reason); this is where it used to be, and the comment above still
   // describes what it is for.
   let _questStartPending = false, _questStarted = false;
-  // START2 (scenes/startsHost.js): WHERE THE STORY BEGINS - the page's answer (`startKey`, ui/startChoice.js), a
-  // province's start dungeon past the Bay the character is moved into first, and its quest
-  const starts = createStartsHost({ params, pastBay: !!_lairTemplates, quests: () => questWorld,
-    teleport: _teleportToPixel, landReady: arenaTraced, talk: townTalk, machine: () => questBridge?.machine, ready: _worldReady });
-  const questInitAtGameStart = (startKey = null) => {
+  // WHERE THE STORY BEGINS (scenes/startsHost.js): Privateer's Hold's quest, or the commission in hand
+  const starts = createStartsHost({ params, machine: () => questBridge?.machine });
+  const questInitAtGameStart = () => {
     if (_questStarted) return;
-    if (!questBridge) { _questStartPending = startKey ?? true; return; }   // START2: the page's answer kept while the bridge is still to come
+    if (!questBridge) { _questStartPending = true; return; }
     _questStarted = true;
-    // TUT1: Daggerfall Online's welcome tour, where DFU's _TUTOR__ spoke its first page (questBridge.js gameStartQuests) - START2: both
-    // once the character stands where their story begins
-    starts.begin((start) => { questBridge.initAtGameStart(start); startTutorialTour(); }, startKey);
+    // TUT1: Daggerfall Online's welcome tour, where DFU's _TUTOR__ spoke its first page (questBridge.js gameStartQuests)
+    starts.begin((start) => { questBridge.initAtGameStart(start); startTutorialTour(); });
     // BA1: StartGameBehaviour.OnStartGame's two listeners in Better Ambience (the fog, the rain source), and
     // Immersive Footsteps' ModCompatibilityWarning_OnStartGame - the box a DFU player sees with both strides on.
     betterAmbience.onStartGame();
@@ -9219,7 +9213,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const passage = createPassageHost({ naval: () => naval, csa: () => (csaRuntime && csaOn() ? csaRuntime : null), ports: navalPortList, here: navalPortHere, pixel: playerTravelPixel,
     ether: (p) => !!etherSea && inEther(p.x, p.y), place: (p) => tvPlaceSummary(p.px, p.py), canGo: travelViewCanGo, route: travelViewRouteTo, travel: () => travelOptions,
     journeyTo: () => tvTrip.plan?.summary?.pixel ?? (tvTrip.plan ? 'spot' : null), standsOn: csaStandsOn, busy: worldMoveBusy, player, remount: setTransportModeHere, talk: townTalk,
-    writ: starts.writ });   // START2: an opened commission's writ of passage to Daggerfall (scenes/startsHost.js)
+    writ: starts.writ });   // an opened commission's writ of passage to Daggerfall (scenes/startsHost.js)
   setHoldingsProvider({
     ...stableProviderFor({ runtime: hccRuntime, on: hccOn, hasHorse: () => hasTransport(TRANSPORT_HORSE), hasCart: () => hasTransport(TRANSPORT_SMALL_CART), wagonKind: () => activeWagonKind(playerEntity.items ?? []), items: () => playerEntity.items ?? [], onPainted: () => { _hccDirty = true; },
       upkeep, pass: upkeepPass }),   // WAGONS1: the Stable names the wagon driven - WAGONS2: and paints it; STEED1/WAGONS4: and keeps them (a kit's hour a skip, as a camp meal's)
@@ -11085,8 +11079,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     heal: (n) => { if (!(n > 0)) return; if (g._encounter) exteriorFoes.healFoe(g, n); else g.entity.health = Math.min(g.entity.maxHealth ?? Infinity, g.entity.health + n); },   // AUDIT PSCALE1 DOORS-5: an encounter foe's heal through its pool, weighed as its damage is
     drainMagicka: (n) => { if (n > 0) g.entity.magicka = Math.max(0, (g.entity.magicka ?? 0) - n); },
     restoreMagicka: (n) => { if (n > 0) g.entity.magicka = Math.min(g.entity.maxMagicka ?? Infinity, (g.entity.magicka ?? 0) + n); },
-    drainFatigue: (n) => { if (n > 0) g.entity.fatigue = Math.max(0, (g.entity.fatigue ?? 0) - n); },
-    restoreFatigue: (n) => { if (n > 0) g.entity.fatigue = Math.min(maxFatigue(g.entity), (g.entity.fatigue ?? 0) + n); },
+    drainFatigue: (n) => drainFoeFatigue(g, n),
+    restoreFatigue: (n) => restoreFoeFatigue(g, n),
   });
   // X11: hoisted out of the createPlayerMagic literal it used to be
   // written inline in. The enchantment door below needs the SAME set:
@@ -14220,6 +14214,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     HCC_VENDOR, _spawnLedger, cam, campToRecord, camps, cityGuards, droppedLoot, droppedTorches, exteriorFoes,
     groundFrameHeight, groundFrameNative, hccRuntime, player, playerTicker, playerTravelPixel, state,
     townTalk, walkMode, weaponRig,
+    get _questLoc() { return _questLoc; },   // the place a save names (world/tamriel/landCarry.js placeOfSave)
     get magic() { return magic; },   // the seam's law: a name the host's scope writes (a shadow's spelling) is read live
     get _traveling() { return _traveling; },
     get modes() { return modes; },
@@ -14563,6 +14558,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       await modes?.transitionSettled?.();
       closeWindowsForLoad();   // AUDIT DUPE-LOAD: and once more after the last await - a window opened while the load waited (a door's build, the spell table) goes too
       if (csaRuntime) csaCall(() => csaRuntime.OnStartLoad());   // CSA-D: ComeSailAway.OnStartLoad - the riders dropped, the helm left; CSA-J (the audit): AHEAD of the save's player (SaveLoadManager.cs:1378, the restore at :1497) - its StopSailing hands a lent ship back, and after restorePlayer it took the loaded character's own
+      const landCarry = carryPastLand(snap);   // a save from an older land lets its records past the Bay go before the character reads them
       const extras = restorePlayer(playerEntity, snap, spellsByIndex);
       if (!extras) { townTalk.say('Save version mismatch.'); return; }
       autoBuildArms(playerEntity);   // MWA1: the loaded character's arms (a boot into ?load has no chargenDone until here)
@@ -14603,7 +14599,13 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       if (restoreSessionState(extras, { questBridge, talk: { mill: rumorMill, tree: topicTree, session: npcSession }, entity: playerEntity, spawnLedger: _spawnLedger })) _questStarted = starts.restored();   // AUDIT STARTS W5: a story never begun is handed its commission
       await applyLayoutPins(extras);   // WD3: the save's towns in the layouts its things were made in, before its place is built
       let csaElsewhere = false;   // CSA-J (the audit): the load did not land where its save stood
-      if (extras.locationKey === 'world' && extras.world?.pixel) {
+      const carried = landCarried(landCarry, { worldPlaces, nearestTownOf, quests: questBridge?.machine ?? null, say: (line) => townTalk.say(line) });   // the land past the Bay changed under the save, and its quests there with it
+      if (carried) {
+        await _teleportToPixel(carried.x, carried.y, null, { modEvent: 'load', reposition: REPOSITION.RandomStartMarker });
+        townTalk.say(landCarriedText(carried.name));
+        csaElsewhere = true;   // the helm let go, and the team called to the player
+        (playerEntity.items ??= []).push(...packSavedFires(extras.world?.camps));   // the camps it left stood on other ground
+      } else if (extras.locationKey === 'world' && extras.world?.pixel) {
         const w = extras.world;
         _wodInside = !!extras.interior;   // WOD6: an inside save lands inside
         await _teleportToPixel(w.pixel.x, w.pixel.y, null, { modEvent: 'load' });   // SIB2: SaveLoadManager.OnLoad
@@ -14720,7 +14722,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         const pixel = extras.dungeon?.pixel ?? dungeonPixelFor(extras.locationKey, locationIndex.values(), (mt) => longitudeLatitudeToMapPixel(mt.longitude, mt.latitude));
         csaElsewhere = !pixel;   // CSA-J (the audit): a dungeon this world cannot find is no landing at the save's place
         if (!pixel) townTalk.say('(the dungeon you saved in could not be found. Your character is restored; travel there yourself)');
-        else if (onlineOn && !(pixel.x === getInt('Startup', 'StartCellX') && pixel.y === getInt('Startup', 'StartCellY')) && !starts.resumesAt(pixel)) {   // AUDIT STARTS W3: nor a start's own dungeon, its commission still in it
+        else if (onlineOn && !(pixel.x === getInt('Startup', 'StartCellX') && pixel.y === getInt('Startup', 'StartCellY'))) {
           // ONLINE-UNDERGROUND-LOAD1 (Lost, 2026-09-19): an online page never puts a character back INSIDE a dungeon -
           // it wakes them at the nearest temple, town or graveyard to it (the death respawn's own search, over the
           // region the dungeon stands in), on that place's start marker. The tutorial dungeon is the exception
@@ -14740,7 +14742,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
           _wodInside = true;   // WOD6: a dungeon save lands inside - no marker hears this load
           dungeonDays?.holdSaved(extras.dungeon);   // a lair or spawn past the Bay re-entered on the layout it was saved on
           await _teleportToPixel(pixel.x, pixel.y, null, { modEvent: 'load' });   // SIB2: SaveLoadManager.OnLoad
-          const entered = await (modes?.startInDungeon?.({ locationKey: extras.locationKey, fromLoad: true, recorded: starts.resumesAt(pixel) ? undefined : extras.dungeon ?? {} }) ?? false);   // AUDIT STARTS W3: a start's dungeon through the quest's own entry (its instance)   // StartDungeonInterior: the enter marker first, the saved position over it; CASTLE1: the SAVED dungeon's door, not the first one loaded
+          const entered = await (modes?.startInDungeon?.({ locationKey: extras.locationKey, fromLoad: true, recorded: extras.dungeon ?? {} }) ?? false);   // StartDungeonInterior: the enter marker first, the saved position over it; CASTLE1: the SAVED dungeon's door, not the first one loaded
           if (entered) { playerSpawned = true; await modes?.restoreDungeonSave?.(extras); }   // AUDIT OH-F B1: RestoreEnemyData whole before the mod loop below
           else { _wodInside = false; townTalk.say('(the dungeon could not be entered. Your character is restored at its door)'); }   // WOD6: it landed outside after all
           if (!entered) csaElsewhere = true;   // CSA-J (the audit): outside at its door, not where the save stood
@@ -15138,6 +15140,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     townTalk, playerEntity, mode: _mode, house: () => modes?.portalBookHere?.() ?? null, pixel: () => playerTravelPixel(),
     townName: (px) => portalGates.destOf(px.x, px.y)?.name ?? null, campToWire: (p) => campToWire(p),
     openToSpot: (spot) => openToSpot(spot), saved: () => saveSoon.changed(),
+    places: worldPlaces,   // each kept spot follows its town past the Bay
   });
 
   // ── TO1: TRAVEL OPTIONS ────────────────────────────────────────────
@@ -17142,7 +17145,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     NAVAL_DECK_BODY_R, _musicInLocationRect, _questLoc, _questRegionIndex, _questStore, _regionFaction,
     _respawnAtSite, arenaCityPixel, arenaCityStage, blocks, built, cam, collider, exteriorFoePool, exteriorFoes,
     homeLayoutsOnline, maps, navalDeckBody, onlineHomes, params, pipeline, placeByName, player, playerTravelOrigin,
-    playerTravelPixel, provinceQuestPlaces, questSiteMovedHere, talkBuildingCompassDirection, townTalk, walkMode, weatherOverride,   // AUDIT RELEASE R2-5: the places past the Bay (a province's region; START2's start lair among them)
+    playerTravelPixel, provinceQuestPlaces, questSiteMovedHere, talkBuildingCompassDirection, townTalk, walkMode, weatherOverride,   // AUDIT RELEASE R2-5: the places past the Bay (a province's region)
     get _homeLayoutsApplied() { return _homeLayoutsApplied; },
     get _liveSharer() { return _liveSharer; },
     get _locationRevealedByMapItem() { return _locationRevealedByMapItem; },
@@ -18073,7 +18076,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // The clock the tally stamps its three-day letter from - the same
   // classic minute every other dated law in this host reads.
   setCrimeGuildClock(() => Math.floor(playerTicker.ownMinutes));
-  if (_questStartPending) questInitAtGameStart(_questStartPending);
+  if (_questStartPending) questInitAtGameStart();
   // ONLINE1 (2026-09-12, Mac: "the basic bones of multiplayer"): THE
   // OTHERS. `?online` (the front door's Online button, main.js) joins the
   // relay with this player's look and pose and draws the peers of the
@@ -20513,7 +20516,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     onlineSession: () => _onlineWorldSession(), spawned: () => playerSpawned, dayNow: wdunDayNow, hubSkew: () => _wdunSkew,
     insideSpawn: _insideSpawn, indexMoved: () => { _locIndexGen += 1; }, water: (x, y) => tvWater(x, y), sceneOf: (x, z, lift) => tvSceneOf(x, z, lift),
     peersNear: () => peersNear(), myId: () => online?.id ?? null, gold: () => legacyGold(playerEntity), payGold: (fee) => deductGoldPieces(playerEntity, fee),
-    questMachine: () => questBridge?.machine ?? null, startLair: (mapId) => starts.lairOpen(mapId),
+    questMachine: () => questBridge?.machine ?? null,
     get modes() { return modes; }, get travelOptions() { return travelOptions; },
   });
   // ── THE VAULTS OF THE DEEP (systems/sea/seaVaults.js picks them; the hub keeps them - net/wild/wildLaw.js) ──
@@ -26792,7 +26795,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const instanceDoor = createInstanceDoor({ online: () => onlineOn, instanceOk: () => !!(online?.instanceOk || chatLinks?.get('world')?.instanceOk), layoutOk: () => !!(online?.layoutInstanceOk || chatLinks?.get('world')?.layoutInstanceOk), hallOk: () => !!(online?.hallInstanceOk || chatLinks?.get('world')?.hallInstanceOk), account: () => social?.acct ?? null, leader: () => social?.party?.leader ?? null, character: () => realmSession?.id ?? null,
     castle: (site) => (online?.guildInstanceOk || chatLinks?.get('world')?.guildInstanceOk ? seatHalls.castleAt(site.mapId) : null),   // DOMAIN2: my guild's castle there, where the relay admits a guild (AUDIT DOMAINS R3: the world link's word too, as the instances' own)
     members: () => social?.others() ?? [], questMachine: () => questBridge?.machine ?? null, openOverlay: (w, onClosed) => townTalk.pushOverlay(w, onClosed), say: (l) => townTalk.say(l), wild: () => seaVentures.openSeaAt(playerTravelPixel()),   // the open sea keeps no instance; a Cyrodiil hall keeps one where `hallOk`
-    startLair: (mapId) => starts.lairOpen(mapId),   // START-INSTANCE: a province start's dungeon, its commission still in it
     remains: () => legacyHost?.remainsWhere() ?? [] });   // HEIR-WHOLE: where the line's remains lie - a dungeon they lie in whole is the death quest's place
   // WITCH1 (bible/06-Systems/Witches-Festival.md): THE WITCHES' FESTIVAL IN THE STREETS (scenes/witchesHost.js) - the town
   // underfoot's Hearth Offerings stood at their doors, taken from and filled; the Wyrd Sisters' window; the finds' doors.

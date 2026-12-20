@@ -21,7 +21,7 @@ to its listeners with the blow (`registerAttackResolutionListener`). The game se
 
 **The steps.** In the roll: `backstab` (a player's blow at a foe's back), `critical`, `material` (a weapon under the foe's metal), `condition` (a worn weapon),
 `armour` (armour, a shield's block and the body's own resistance together), `offHand`, `scale`, `mentor`,
-`stagger` (a staggered target takes more) and `enchantment`. After the roll: `technique` (a seat's swing or shot),
+`stagger` (a staggered target takes more), `enchantment` and `graze` (a foe's blow a player's Dodging grazed). After the roll: `technique` (a seat's swing or shot),
 `shape` (a companion's), `partyAndTelegraph` (a foe's blow weighed by its fighters and its telegraph), `foeScale`
 (the foe's place, hero threat, elite and champion scales), `oneHitGuard`, `boss` (a boss's resistance, curb and
 ward), `staffBoss` and `revenant`. A spell's: `save` (the target's saving throw on its damage effects) and
@@ -49,7 +49,13 @@ landed, with no steps, since the page does not say them. A hurt no foe dealt is 
 
 **A tally.** Each source's sum holds `blows`, `hits`, `misses`, `crits`, `rolled`, `steps`, `landed`, `most` (the
 biggest blow as counted, before the guards) and `kills`, and `outcomes` where some were turned aside (`resisted`,
-`reflected`, `absorbed`, `shieldBlocked`). `backstabs` counts the blows that took a backstab, where there was one.
+`reflected`, `absorbed`, `shieldBlocked`, and a seat's `dodged` and `grazed`). `backstabs` counts the blows that took a backstab, where there was one.
+
+**A blow on a felled foe.** A weapon's strike spell, and a follow-up such as Quick Cut, ride a seat's roll. So they
+can take the foe's last health before the blow itself lands (`foes.js` `blowOnFelledFoe`). The blow still counts in
+the seat's visit, with what it rolled and its steps, and a `felledFirst` step that cuts it to 0. Its tally counts
+such blows in the outcome `felledFirst`. The foe took none of it, so the kill's line leaves it out, and its
+`killedBy` names what took the last health.
 
 **A room** names its place terms, the level its foes stood at, the player they stood for with that player's hero
 threat and standing, and its roster by kind, level and marks: how many, how many lie dead from before, and their
@@ -102,7 +108,8 @@ with a script.
 ## Code and tests
 
 - `game-server/src/balanceLog.js` - the tallies, the lines and the hooks; `notePageHarms` - the page's own harm
-- `game-server/src/foes.js` `_land` - every blow on a foe, `_stand` - the room; `seatVitals.js` `harm`, `_claims`,
+- `game-server/src/foes.js` `_land` - every blow on a foe, `blowOnFelledFoe` - a blow whose foe fell inside its
+  roll, `_stand` - the room; `seatVitals.js` `harm`, `_claims`,
   `_die` - every blow on a seat, the guards allowed, the death; its `report`, `heal`, `spent` - the upkeep;
   `spells.js` - a spell's landing as one blow; `seatEvents.js` `tellKill`, `tallyUse` - what a kill pays and the
   skill uses; `loot.js` `_grant` - the loot; `seats.js` - the visit
@@ -110,4 +117,5 @@ with a script.
   before and after its save (`setMagnitudeListener`)
 - `src/net/gsPageHarms.js` - a page harm's entry; `src/scenes/gsVitalsHost.js` - the damage door's listeners that
   name each one; `src/systems/harmMark.js` `withFoeHarmLanding` - whose spell or round is landing
-- `test/server/gameserver_balancelog.test.js`, `test/server/gameserver_pageharms.test.js`
+- `test/server/gameserver_balancelog.test.js`, `test/server/gameserver_pageharms.test.js`,
+  `test/server/gameserver_strikes.test.js` - a blow on a felled foe

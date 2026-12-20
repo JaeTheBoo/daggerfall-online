@@ -1,0 +1,103 @@
+[
+  {
+    "name": "SPECIALIZE-the-count-unread",
+    "file": "server-account/src/craftSpecialize.js",
+    "old": "q.profession = t.profession))) < ?7`,",
+    "new": "q.profession = t.profession))) < 99`,",
+    "tests": [
+      "test/server/prof_specialize_service.test.js",
+      "test/net/fb1018f_craftlimit.test.js"
+    ],
+    "note": "Two crafts at most hold a place, counted in the write."
+  },
+  {
+    "name": "SPECIALIZE-the-rank-unchecked",
+    "file": "server-account/src/craftSpecialize.js",
+    "old": "AND xp >= ?5 AND xp < ?6)",
+    "new": "AND xp < ?6)",
+    "tests": [
+      "test/server/prof_specialize_service.test.js"
+    ],
+    "note": "A craft below rank 50 is refused."
+  },
+  {
+    "name": "SPECIALIZE-a-gathering-track-taken",
+    "file": "server-account/src/craftSpecialize.js",
+    "old": "SELECT ?1, ?2, ?3, ?4 WHERE ?3 IN (${CRAFTS_SQL})",
+    "new": "SELECT ?1, ?2, ?3, ?4 WHERE 1",
+    "tests": [
+      "test/server/prof_specialize_service.test.js"
+    ],
+    "note": "A gathering track holds no place."
+  },
+  {
+    "name": "SPECIALIZE-the-place-unwritten",
+    "file": "server-account/src/craftSpecialize.js",
+    "old": "past, CRAFTS_ABOVE_JOURNEYMAN)",
+    "new": "past, 0)",
+    "tests": [
+      "test/server/prof_specialize_service.test.js"
+    ],
+    "note": "A craft at rank 50 is specialized in."
+  },
+  {
+    "name": "SPECIALIZE-the-view-unmarked",
+    "file": "server-account/src/professions.js",
+    "old": "  const placed = Number(row?.past_journeyman ?? 0) === 1 ? { pastJourneyman: true } : {};",
+    "new": "  const placed = {};",
+    "tests": [
+      "test/server/prof_specialize_service.test.js"
+    ],
+    "note": "A track view says its place."
+  },
+  {
+    "name": "SPECIALIZE-one-press-asks",
+    "file": "src/ui/professions/craftSpecializePress.js",
+    "old": "      if (armedFor !== profession) {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/ui/professions/craftspecializepress.test.js"
+    ],
+    "note": "The first press arms it and asks nothing."
+  },
+  {
+    "name": "SPECIALIZE-the-press-always",
+    "file": "src/ui/professions/craftSpecializePress.js",
+    "old": "  const shown = typeof book?.specialize === 'function' && specializeRefusalOf(book.state?.tracks?.values?.() ?? [], profession) === null;",
+    "new": "  const shown = typeof book?.specialize === 'function';",
+    "tests": [
+      "test/ui/professions/craftspecializepress.test.js"
+    ],
+    "note": "The press shows only where its player can specialize now."
+  },
+  {
+    "name": "SPECIALIZE-the-refusal-unsaid",
+    "file": "src/ui/professions/craftSpecializePress.js",
+    "old": "        said = answer?.ok ? null : { profession, text: accountRefusalText(answer?.error) };",
+    "new": "        said = null;",
+    "tests": [
+      "test/ui/professions/craftspecializepress.test.js"
+    ],
+    "note": "A refusal is said under the press."
+  },
+  {
+    "name": "SPECIALIZE-others-on-one-curve",
+    "file": "server-account/src/craftSpecialize.js",
+    "old": "          AND (t.xp >= ${PAST_SQL} OR EXISTS",
+    "new": "          AND (t.xp >= ?6 OR EXISTS",
+    "tests": [
+      "test/server/prof_specialize_service.test.js"
+    ],
+    "note": "Alchemy past rank 50 on its own curve holds a place."
+  },
+  {
+    "name": "SPECIALIZE-own-rank-on-the-shared-curve",
+    "file": "server-account/src/craftSpecialize.js",
+    "old": ".bind(player.id, character, profession, nowS, trackXpForRank(profession, JOURNEYMAN_RANK), past,",
+    "new": ".bind(player.id, character, profession, nowS, trackXpForRank('smithing', JOURNEYMAN_RANK), past,",
+    "tests": [
+      "test/server/prof_specialize_service.test.js"
+    ],
+    "note": "Alchemy is specialized in at its own rank 50."
+  }
+]

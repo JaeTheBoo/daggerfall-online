@@ -48,6 +48,8 @@ import { breakNormalPowerConcealment } from '../systems/concealment.js';   // wa
 import { localizedText } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language (an import-free leaf)
 import { blowTaken } from '../systems/blowTaken.js';   // TELL1: what the target takes - a leaf, for the brain that registers into it imports the motor that imports this file
 import { ENEMY_GROUPS, enemyEntityGroup, _resetEnemyGroups } from './enemyGroups.js';   // AUDIT DEX C3: the group switch and its mod door, a leaf
+import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
+import { grazedDamage, isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
 
 // ---- Dice100.cs verbatim ----
 export const dice100 = (chance, roll01 = Math.random()) => Math.floor(roll01 * 100) < chance;   // Random.Range(0,100) < chance
@@ -291,14 +293,26 @@ export function proficiencyModifiers(attacker, weapon) {
   return mods;
 }
 
+/** The weapon skills Orc Might strengthens, and the level share it adds: the Redguard's bonus on the two kinds Orcs are
+ *  famed for, so an Orc gains less than a Redguard with any other weapon. */
+const ORC_MIGHT_SKILLS = Object.freeze([SKILLS.Axe, SKILLS.BluntWeapon]);
+const ORC_MIGHT_LEVEL_DIVISOR = 3;
+
+/**
+ * DFU's racial bonus with the Orc's arm last: an Orc's axe or blunt weapon gains a third of its level to hit and to damage.
+ * @param {{ raceId?: number, level: number }} attacker @param {{ templateIndex: number } | null} weapon
+ * @returns {{ damageMod: number, toHitMod: number }}
+ */
 export function racialModifiers(attacker, weapon) {
   const mods = { damageMod: 0, toHitMod: 0 };
   if (!weapon) return mods;
   const set = (n) => { mods.damageMod = n; mods.toHitMod = n; };
+  const weaponSkill = weaponSkillUsed(weapon.templateIndex);
   if (attacker.raceId === RACES.DarkElf) set(Math.trunc(attacker.level / 4));
-  else if (weaponSkillUsed(weapon.templateIndex) === SKILLS.Archery) {
+  else if (weaponSkill === SKILLS.Archery) {
     if (attacker.raceId === RACES.WoodElf) set(Math.trunc(attacker.level / 3));
   } else if (attacker.raceId === RACES.Redguard) set(Math.trunc(attacker.level / 3));
+  else if (attacker.raceId === RACES.Orc && ORC_MIGHT_SKILLS.includes(weaponSkill)) set(Math.trunc(attacker.level / ORC_MIGHT_LEVEL_DIVISOR));
   return mods;
 }
 
@@ -308,7 +322,8 @@ export const statsToHit = (a, t) =>
 
 // ---- CalculateSkillsToHit (classic's /4 dodging; crit roll adds crit/10) ----
 export function skillsToHit(a, t, roll01 = Math.random(), notes = null) {
-  let mod = -Math.floor(skillValue(t, SKILLS.Dodging) / 4);            // classic's /4 bug preserved
+  // classic's /4 bug preserved; a foe's blow at a player rolls past the player's Dodging after the clamp instead
+  let mod = isFoeBlowAtPlayer(a, t) ? 0 : -Math.floor(skillValue(t, SKILLS.Dodging) / 4);
   const crit = skillValue(a, SKILLS.CriticalStrike);
   // HN1: the CRITICAL STRIKE roll is Daggerfall's own "critical hit" -
   // it lands on the chance to hit, not the damage (classic parity) -
@@ -384,6 +399,10 @@ export function adrenalineRushToHit(attacker, target) {
 }
 
 // ---- CalculateSuccessfulHit (clamp 3..97) ----
+/** DFU's clamp on a blow's hit chance (FormulaHelper.CalculateSuccessfulHit): it lands 3 in 100 at worst and misses 3
+ *  in 100 at best. */
+const HIT_CHANCE_MIN = 3;
+const HIT_CHANCE_MAX = 97;
 export function calculateSuccessfulHit(attacker, target, chanceToHitMod, struckBodyPart, rolls = Math.random, notes = null) {
   let chance = chanceToHitMod;
   // CalculateArmorToHit (FormulaHelper.cs:1149-1161): the per-part
@@ -412,8 +431,12 @@ export function calculateSuccessfulHit(attacker, target, chanceToHitMod, struckB
   chance += statsToHit(attacker, target);
   chance += skillsToHit(attacker, target, rolls(), notes);
   chance += adjustmentsToHit(target);   // the +40 monster mod and flat -50 (F1)
-  chance = Math.max(3, Math.min(97, chance));
-  return dice100(chance, rolls());
+  chance = Math.max(HIT_CHANCE_MIN, Math.min(HIT_CHANCE_MAX, chance));
+  chance = hitChanceWithHeroAccuracy(attacker, target, chance, HIT_CHANCE_MAX);   // not DFU's: a foe built against a high-level player misses it less often
+  const roll = rolls();
+  // not DFU's: a foe's blow at a player that would land can be dodged or graze, by the player's Dodging
+  if (isFoeBlowAtPlayer(attacker, target)) return landsPastDodging(chance, skillValue(target, SKILLS.Dodging), roll, notes);
+  return dice100(chance, roll);
 }
 
 // ---- CalculateHandToHandAttackDamage ----
@@ -616,6 +639,20 @@ export function noteBlowStep(notes, name, before, after) {
   if (notes && after !== before) (notes.steps ??= []).push([name, after - before]);
 }
 
+/**
+ * A blow's damage after the player's Dodging grazed it (dodgeRoll.js grazedDamage), noted as the `graze` step. Each
+ * core grazes ahead of the wear it rolls, as the wear reads the damage dealt; the tail grazes a mod's core that did
+ * not. `notes.grazeTaken` says it is done, so no blow is grazed twice.
+ * @param {number} damage @param {any} notes the blow's notes @returns {number}
+ */
+export function grazeNoted(damage, notes) {
+  if (!notes?.grazed || notes.grazeTaken) return damage;
+  notes.grazeTaken = true;
+  const grazed = grazedDamage(damage, notes);
+  noteBlowStep(notes, 'graze', damage, grazed);
+  return grazed;
+}
+
 export function calculateAttackDamage(attacker, target, { weapon = null, wraps: wrapsIn = null, damageMod = 0, toHitMod = 0, backstabSkill = 0, weaponAnimTime = 0, rolls = Math.random, dfRand = rand, onMonsterHit = null, onInflictPoison = null, say = null, enchantCtx = null, playerReflexes = null, unaware = false, blowInfo = null, blowShare = null, blowWeight = 1, onStruckPart = null } = {}) {
   if (!attacker || !target) return 0;
   // HAND-WRAPS (bible/05-Combat/Hand-Wraps.md): the Hand Wraps' blow is the fists' - either core, the report and the
@@ -672,6 +709,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   if (overridden !== undefined) {
     damage = notes.shared ? overridden : shared(overridden);
     noteBlowStep(notes, 'offHand', overridden, damage);
+    damage = grazeNoted(damage, notes);
   } else {
   if (weapon && (target.minMetalToHit ?? -1) > weapon.material) {
     // L-slice (AUDIT 23 combat-16): FormulaHelper.cs:576-583 - a
@@ -772,6 +810,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   const unshared = damage;
   damage = shared(unshared);
   noteBlowStep(notes, 'offHand', unshared, damage);
+  damage = grazeNoted(damage, notes);
   // FormulaHelper.cs:699-701: the equipment damages at the TAIL with
   // the clamped value, whatever the hit rolled.
   damageEquipment(attacker, target, damage, weapon, struck, { rolls, say });
@@ -1062,6 +1101,16 @@ export function enemyWeightClassicUnits(isClass, gender, mobileWeight, items = n
   const itemWeightsClassic = Math.trunc(totalWeight(items ?? []) * 4);
   const baseWeight = !isClass ? (mobileWeight ?? 0) : (gender === 'female' ? 240 : 350);
   return itemWeightsClassic + baseWeight;
+}
+
+/**
+ * A foe's weight in classic units, read from its entity alone: its class and gender, its kind's own weight
+ * (`basics`) and its kit (enemyWeightClassicUnits).
+ * @param {any} entity a foe's entity
+ * @returns {number}
+ */
+export function enemyEntityWeight(entity) {
+  return enemyWeightClassicUnits(entity?.isClass, entity?.gender, entity?.basics?.weight, entity?.items);
 }
 
 /** PT1: CalculateShopliftingChance, verbatim

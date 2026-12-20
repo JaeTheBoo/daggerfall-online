@@ -3,12 +3,11 @@
 // wears its zone's own landforms below the heightmap's grain (world/tamriel/tamrielLandforms.js) over a smooth large map
 // (tamrielGround.js tamrielLargeMap), and Cyrodiil's rivers and lakes are carved into it, with the law every other
 // system asks of them (world/tamriel/tamrielWaters.js). The Bay is not moved by a byte. Where ARENA2_PATH names the data,
-// the waters are held on the freeware's own trace: every river runs down to its water, no capital and no place past the
+// the waters are held on the lore land: every river runs down to its water, no capital and no place past the
 // Bay is reached, the queries answer what the carve and the paint do, and the ground meets itself at every pixel's edge.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { arena2Bytes, installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 import {
   continentLift, byteBeyond, continentPixel, CONTINENT_LIFT, CONTINENT_CEILING, LANDFORM_CEILING, reliefLift, nodeGround, LANDFORM_KNEE, LANDFORM_FLOOR,
 } from '../../src/world/landforms.js';
@@ -23,6 +22,7 @@ import { DIR } from '../../src/world/road/roadNetwork.js';
 import { veilhaven, inEtherLaw } from '../../src/world/ethericSea.js';
 import { BIOME_BY_KEY } from '../../src/world/tamriel/tamrielBiomes.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
+import { isWaterPixel } from '../../src/ui/overworldModel.js';
 import { MAX_TERRAIN_HEIGHT, SCALED_OCEAN_ELEVATION, BASE_HEIGHT_SCALE, HEIGHTMAP_DIMENSION, NOISE_MAP_SCALE } from '../../src/world/terrain/terrainSampler.js';
 import { MAP_HEIGHT, MAP_WIDTH } from '../../src/formats/woodsFile.js';
 
@@ -186,28 +186,16 @@ test('BREATHTAKER3: the large map past the Bay is deterministic and kept, and wi
 // (tamrielGround.js lakeShores, lakeShoreAt) is folded into the land's one smooth law - every coast past the Bay, a
 // lake's as the sea's, every province's border - and pinned there.
 
-// ── WITH ARENA2: THE WATERS ON THE FREEWARE'S TRACE ──────────────
+// ── WITH ARENA2: THE WATERS ON THE LORE LAND ─────────────────────
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-const skip = HAVE ? false : 'ARENA2_PATH not set';
+const skip = NO_ARENA2;
 let _world = null;
 async function world() {
   if (_world) return _world;
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const { MapsFile } = await import('../../src/formats/mapsFile.js');
   const { WoodsFile } = await import('../../src/formats/woodsFile.js');
-  const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
-  const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
   const { groundWoods, groundMaps, dropGroundCache } = await import('../../src/world/tamriel/tamrielGround.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  const trace = await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal });
-  const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
-  const bay = new WoodsFile(); bay.load(bytes('WOODS.WLD'));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the freeware's fit (audittesa2c_capitals.test.js's)
-  setTamrielTrace(trace);
+  const { trace, maps } = await installLoreWorld();
+  const bay = new WoodsFile(); bay.load(arena2Bytes('WOODS.WLD'));
   dropGroundCache();
   groundMaps(maps);
   const W = await import('../../src/world/tamriel/tamrielWaters.js');
@@ -222,7 +210,8 @@ test('CYRODIIL-WATERS with ARENA2: every river runs down to its water - its surf
   assert.deepEqual(law.rivers.map((r) => r.key), W.CARVED_RIVERS.map((r) => r.key));
   assert.deepEqual(law.lakes.map((l) => l.key), W.LAKES.map((l) => l.key));
   const lakeOf = new Map(law.lakes.map((l) => [l.key, l])), riverOf = new Map(law.rivers.map((r) => [r.key, r]));
-  for (const l of law.lakes) assert.ok(l.level >= LANDFORM_FLOOR + 1 && l.level < 2000, `${l.key} level ${l.level}`);
+  // a lake under the peaks: Lake Arrius lies in the Valus' foothills, some 2,200 m up on the lore heights
+  for (const l of law.lakes) assert.ok(l.level >= LANDFORM_FLOOR + 1 && l.level < 2500, `${l.key} level ${l.level}`);
   for (const r of law.rivers) {
     for (let i = 1; i < r.n; i++) assert.ok(r.level[i] <= r.level[i - 1] + 1e-3, `${r.key} rises at ${i}: ${r.level[i - 1]} -> ${r.level[i]}`);
     for (let i = 0; i < r.n; i++) assert.ok(r.level[i] >= LANDFORM_FLOOR - 1e-3, `${r.key} under the floor at ${i}`);
@@ -230,9 +219,14 @@ test('CYRODIIL-WATERS with ARENA2: every river runs down to its water - its surf
     if (r.from) assert.ok(r.level[0] <= lakeOf.get(r.from).level + 1e-3, `${r.key} from ${r.from}'s level`);
     const mx = r.pts[2 * r.n - 2], my = r.pts[2 * r.n - 1];
     if (r.into === 'water') {
+      // the trace's water, or the Bay's own where a river comes down into it: the ground's water either way
       let wet = false;
-      for (let dy = -1; dy <= 1 && !wet; dy++) for (let dx = -1; dx <= 1 && !wet; dx++) wet = woods.getHeightMapValue(Math.floor(mx) + dx, Math.floor(my) + dy) === 0;
-      assert.ok(wet, `${r.key} ends on the trace's water`);
+      for (let dy = -1; dy <= 1 && !wet; dy++)
+        for (let dx = -1; dx <= 1 && !wet; dx++) {
+          const x = Math.floor(mx) + dx, y = Math.floor(my) + dy;
+          wet = isWaterPixel(tamrielClimateAt(x, y), woods.getHeightMapValue(x, y));
+        }
+      assert.ok(wet, `${r.key} ends on the ground's water`);
     } else {
       const main = riverOf.get(r.into);
       let best = Infinity, lv = 0;
@@ -242,6 +236,30 @@ test('CYRODIIL-WATERS with ARENA2: every river runs down to its water - its surf
       for (let i = 0; i < r.n; i++) assert.ok(r.level[i] >= lv - 0.5, `${r.key} never under ${r.into}'s surface where it joins`);
     }
   }
+});
+
+// Every river of today's lore land ends on its water and every tributary already meets its river's surface, so the two
+// laws below never change a course there: they are held on made-up courses.
+test("CYRODIIL-WATERS a river's last point on the land runs on along its last leg into the first water within reach, half a pixel in; one already wet, or with no water in reach, stays as it was (mutant: the river short of its water)", async () => {
+  const { runOnToWater } = await import('../../src/world/tamriel/tamrielWaters.js');
+  const wetFrom = (x0) => (x) => x >= x0;
+  assert.deepEqual(runOnToWater([[0, 0.5], [10, 0.5]], wetFrom(13), 8), [[0, 0.5], [10, 0.5], [13.5, 0.5]], 'on into the water');
+  assert.deepEqual(runOnToWater([[0, 0.5], [10, 0.5]], wetFrom(10), 8), [[0, 0.5], [10, 0.5]], 'already wet');
+  assert.deepEqual(runOnToWater([[0, 0.5], [10, 0.5]], wetFrom(30), 8), [[0, 0.5], [10, 0.5]], 'no water in reach');
+  const down = runOnToWater([[4.5, 0], [4.5, 10]], (x, y) => y >= 15, 8).at(-1);
+  assert.deepEqual(down, [4.5, 15.5], 'along its own leg, whichever way it runs');
+});
+
+test("CYRODIIL-WATERS a tributary meets its river's surface: over its last run eased down to it, the mouth on it, upstream of the run untouched, never under it and never rising (mutants: the tributary over its river where they meet)", async () => {
+  const { easeToJoin } = await import('../../src/world/tamriel/tamrielWaters.js');
+  const n = 11, len = Float64Array.from({ length: n }, (_, i) => i), level = Float32Array.from({ length: n }, (_, i) => 100 - 4 * i);
+  easeToJoin(level, len, 10, 50, 4);
+  assert.equal(level[10], 50, 'the mouth on its river');
+  assert.deepEqual([...level.slice(0, 7)], [100, 96, 92, 88, 84, 80, 76], 'upstream of the run untouched');
+  for (let i = 7; i < 10; i++) assert.ok(level[i] > 50 && level[i] < 100 - 4 * i, `eased at ${i}: ${level[i]}`);
+  for (let i = 1; i < n; i++) assert.ok(level[i] <= level[i - 1], `never rising at ${i}`);
+  const low = easeToJoin(Float32Array.from([60, 40, 30]), Float64Array.from([0, 5, 10]), 10, 50, 4);
+  assert.deepEqual([...low], [60, 50, 50], 'never under its river');
 });
 
 test('CYRODIIL-WATERS with ARENA2: no water reaches a capital - no slice of one, nor a pixel round it (the Imperial City\'s 25 x 25 - PIN MOVED, IC-GRAND; TS5\'s 7 x 7 - on its isle in Lake Rumare - its lake world/imperialCity.js IMPERIAL.lake past its isle, the trace\'s own water round that) - nor a place past the Bay\'s pixel (mutants: a river laid through a town)', { skip }, async () => {
@@ -323,9 +341,16 @@ test('CYRODIIL-WATERS with ARENA2: the queries - waterAt a river\'s channel, a l
     const [x, y, i] = mid(r), p = W.riverPixel(Math.floor(x), Math.floor(y));
     assert.ok(p && p.width >= r.width[i] - 1e-6 && p.level <= r.level[i] * 1.25 + 1e-6, `${r.key}'s pixel`);
     if (p.key === r.key) {
-      const dx = r.pts[2 * i + 2] - r.pts[2 * i - 2], dy = r.pts[2 * i + 3] - r.pts[2 * i - 1], ang = Math.atan2(-dy, dx) * 180 / Math.PI;   // degrees anticlockwise from east, north up
-      const want = [DIR.E, DIR.NE, DIR.N, DIR.NW, DIR.W, DIR.SW, DIR.S, DIR.SE][((Math.round(ang / 45) % 8) + 8) % 8];
-      if (Math.abs(((ang % 45) + 45) % 45 - 22.5) > 2) assert.equal(p.dir, want, `${r.key}'s compass at its middle (${ang.toFixed(1)} degrees)`);
+      // a river can bend inside one pixel (the Larsius turns from 83 to 64 degrees in its middle one): the pixel's compass
+      // is the way the line runs at one of its own points there
+      const compassAt = (j) => {
+        const a = Math.max(0, j - 1), b = Math.min(r.n - 1, j + 1);
+        const ang = Math.atan2(-(r.pts[2 * b + 1] - r.pts[2 * a + 1]), r.pts[2 * b] - r.pts[2 * a]) * 180 / Math.PI;   // degrees anticlockwise from east, north up
+        return [DIR.E, DIR.NE, DIR.N, DIR.NW, DIR.W, DIR.SW, DIR.S, DIR.SE][((Math.round(ang / 45) % 8) + 8) % 8];
+      };
+      const ways = new Set();
+      for (let j = 0; j < r.n; j++) if (Math.floor(r.pts[2 * j]) === Math.floor(x) && Math.floor(r.pts[2 * j + 1]) === Math.floor(y)) ways.add(compassAt(j));
+      assert.ok(ways.has(p.dir), `${r.key}'s compass at its middle: ${p.dir}, the line running ${[...ways]} there`);
     }
     for (let q = 0; q < r.n; q += 7) assert.ok(W.riverPixel(Math.floor(r.pts[2 * q]), Math.floor(r.pts[2 * q + 1])), `${r.key}: its line's pixels`);
   }
@@ -346,11 +371,11 @@ test('CYRODIIL-WATERS with ARENA2: the queries - waterAt a river\'s channel, a l
     assert.ok(W.watersIn(l.at[0] - 0.2, l.at[1] - 0.2, l.at[0] + 0.2, l.at[1] + 0.2).lakes.includes(l.key));
   }
   const { pictureToBay } = await import('../../src/world/tamriel/tamrielFrame.js');
-  const [rx, ry] = pictureToBay(170, 95.4);
+  const [rx, ry] = pictureToBay(164.5, 128);
   assert.deepEqual([W.waterAt(rx, ry)?.kind, W.waterAt(rx, ry)?.name], ['sea', 'Lake Rumare']);
   assert.equal(W.waterAt(500, 250), null, 'the Bay is its own');
-  const [dx, dy] = pictureToBay(160, 90);
-  assert.equal(W.waterAt(dx, dy), null, 'the Heartlands dry');
+  const [dx, dy] = pictureToBay(172, 133);
+  assert.equal(W.waterAt(dx, dy), null, 'the Nibenay Valley dry');
   assert.equal(W.riverAt(dx, dy), null);
   assert.deepEqual(W.watersIn(dx - 1, dy - 1, dx + 1, dy + 1), { rivers: [], lakes: [] });
 });

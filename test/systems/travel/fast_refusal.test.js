@@ -5,8 +5,8 @@
 // every one within two are pieces no way on land crosses between (systems/travel/landPieces.js), made once a land.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { installLoreWorld, NO_ARENA2 } from '../../loreWorld.mjs';
 
 import { apartPastBay, BAY_PAD, PIECE_REACH } from '../../../src/systems/travel/landPieces.js';
 import { planRoute, routeGround } from '../../../src/systems/travel/travelRoute.js';
@@ -67,17 +67,13 @@ test('FAST-REFUSAL a plan past the Bay with no way by land is refused before a c
   assert.match(src, /if \(past && !sea && apart && apartPastBay\(from, to, width, height\)\) return null;/);
 });
 
-// ── WITH ARENA2: the freeware's own Tamriel ─────────────────────
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
-test('FAST-REFUSAL on the freeware\'s Tamriel: the Summerset Isles apart from Cyrodiil, Skyrim from Black Marsh not; Alinor to the Imperial City refused at once', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the freeware's fit (test/ui/tamriel4.test.js)
-  const ALINOR = { x: 8, y: 1533 }, IC = { x: 2069, y: 658 }, WHITERUN = { x: 1891, y: -202 }, GIDEON = { x: 2809, y: 1275 }, DAGGERFALL = { x: 207, y: 213 };
+// ── WITH ARENA2: the lore land ─────────────────────
+test('FAST-REFUSAL on the lore land: the Summerset Isles apart from Cyrodiil, Skyrim from Black Marsh not; Alinor to the Imperial City refused at once', { skip: NO_ARENA2 }, async () => {
+  await installLoreWorld();
+  const { arenaPixels } = await import('../../../src/world/arenaPlaces.js');
+  // the places where world/arenaPlaces.js stands them on the lore land
+  const at = (name) => { const p = arenaPixels().stood.find((q) => q.name === name); assert.ok(p, name); return { x: p.bx, y: p.by }; };
+  const ALINOR = at('Alinor'), IC = at('Imperial City'), WHITERUN = at('Whiterun'), GIDEON = at('Gideon'), DAGGERFALL = { x: 207, y: 213 };
   assert.equal(apartPastBay(ALINOR, IC, MAP_W, MAP_H), true, 'Summerset to Cyrodiil');
   assert.equal(apartPastBay(ALINOR, DAGGERFALL, MAP_W, MAP_H), true, 'Summerset to the Bay');
   assert.equal(apartPastBay(WHITERUN, GIDEON, MAP_W, MAP_H), false, 'Skyrim to Black Marsh: the mainland');

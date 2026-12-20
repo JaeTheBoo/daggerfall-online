@@ -31,7 +31,8 @@ spent on the life ring only. A tree is judged whole (`treeFault`): one start, ev
 At most 223 of the 518 stars can ever be held.
 
 **Changing it.** A refund is free below Renown 10; after that it costs 10 silver a star (Marks, burnt). Changing sign
-takes every star back. A full respec, sign included, costs 10,000 gold (`FIRM_RESPEC_GOLD`). A build code
+takes every star back. A full respec, sign included, costs 10,000 gold (`FIRM_RESPEC_GOLD`). A Profession Scroll that
+leaves the Craft points short of the tree clears it, sign included, at no cost (`Respec-Scrolls.md`). A build code
 (`FIRM-<sky>-<stars>`) can be copied and pasted to load a build as pending changes; a code made for an older sky is
 refused.
 

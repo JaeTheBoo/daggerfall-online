@@ -19,7 +19,8 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
 - **The bed** (`src/world/water/waterBed.js`). A grid vertex is wet when every tile meeting it calls that corner water.
   Its distance to the bank (a 3-4 chamfer) sets its depth, a smoothstep to `BED_DEPTH` (4) over `BED_RAMP` (19.2). The
   ground is carved only past one cell from the bank (`SHELF_CHAMFER`), so the sheet's edge always lies on uncarved
-  ground. The bed is drawn only; `heightAt` and the feet read the uncarved samples.
+  ground. The bed is drawn only; `heightAt` and the feet read the uncarved samples. At a pixel's seam it reads the
+  neighbour's tiles (`bedHalo`) from its kernel, and past the Bay its painted lakes and rivers too.
 - **The bed's face** (`src/render/waterBedGlsl.js`). Under the enhanced water a ground water texel takes the climate's
   dirt darkened to silt. A shore record's painted water outside the sheet goes under the silt too, and the fringe beyond
   is wet mud (`src/world/puddleMask.js` `shoreWaterColours`, `SHORE_DRY_RATIO`).
@@ -81,6 +82,7 @@ dry town puddles.
 - `src/world/puddleDry.js`, `src/world/puddleMask.js` - dry puddles, shore water colours
 - `test/render/waternext.test.js`, `test/world/terrain/waterbed.test.js`, `test/world/water/waterripples.test.js` - the
   surface, bed and ripples
+- `test/world/water/carvedlakes.test.js` - the bed across a seam inside a painted lake
 - `test/render/farsea1.test.js`, `test/world/shoresilt.test.js`, `test/world/water/bankflush.test.js`,
   `test/render/coastlook.test.js`, `test/world/puddledry.test.js`
 

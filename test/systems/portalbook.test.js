@@ -1,7 +1,7 @@
 // PORTAL-BOOK (2026-10-31; bible/06-Systems/Portal-Stone.md PORTAL-BOOK):
 // the book's row and gift (systems/gate/gateSpoils.js), its law (systems/portalBook.js), the save, the wire's landing
 // (systems/portalStone.js, scenes/portalGates.js), the house read indoors and the window (scenes/portalBookHost.js), and
-// the stone opened on a kept door (scenes/portalStoneHost.js openToSpot).
+// the stone opened on a kept door (scenes/portalStoneHost.js openToSpot), and each spot following its town past the Bay.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,7 +10,12 @@ import { readFileSync } from 'node:fs';
 import { PORTAL_BOOK_TEMPLATE, PORTAL_BOOK_GIFT, isPortalBook, mintPortalBook, givePortalBookGift, portalStones } from '../../src/systems/gate/gateSpoils.js';
 import {
   PORTAL_BOOK_MAX, PORTAL_BOOK_TEXT, readPortalSpot, readPortalBook, portalSpotOf, portalSpotLabel, keepPortalSpot, forgetPortalSpot, nativeOnPixel,
+  portalBookOnLand,
 } from '../../src/systems/portalBook.js';
+import { doorGroundY } from '../../src/scenes/portalStoneHost.js';
+import { arenaPlaceId } from '../../src/world/arenaLocations.js';
+import { capitalPlaceId } from '../../src/world/tamrielCapitals.js';
+import { countryPlaceId, countryOrdinal, COUNTRY_SOURCE } from '../../src/world/tamrielCountry.js';
 import { portalWire, validPortalRecord } from '../../src/systems/portalStone.js';
 import { createPortalGates } from '../../src/scenes/portalGates.js';
 import { bookHouseOf, createPortalBookHost, portalStonesIn } from '../../src/scenes/portalBookHost.js';
@@ -138,14 +143,14 @@ test('PORTAL-BOOK the house read indoors: the landing outside the front door nea
 });
 
 /** The window's host, faked: what it said, the window it stood, the portal it asked for. */
-function rig({ mode = 'exterior', house = null, book = [], items = [portalStones(3)] } = {}) {
+function rig({ mode = 'exterior', house = null, book = [], items = [portalStones(3)], places = null } = {}) {
   const said = [], opened = [], windows = [];
   const playerEntity = { portalBook: book, items };
   let saves = 0;
   const host = createPortalBookHost({
     townTalk: { say: (l) => said.push(l), showOverlay: (w) => windows.push(w) }, playerEntity, mode: () => mode, house: () => house,
     pixel: () => ({ x: 207, y: 213 }), townName: () => 'Daggerfall', campToWire: (p) => onPixel(207, 213, p[0] + 100, p[2] + 100, p[1]),
-    openToSpot: (s) => { opened.push(s); return true; }, saved: () => { saves += 1; },
+    openToSpot: (s) => { opened.push(s); return true; }, saved: () => { saves += 1; }, places,
   });
   return { host, said, opened, windows, playerEntity, saves: () => saves };
 }
@@ -199,8 +204,85 @@ test('PORTAL-BOOK the wiring: the pack\'s portal door opens the book for a book 
   assert.ok(world.includes('const portalBook = createPortalBookHost({'));
   assert.ok(host.includes('standPortal({ pixel: { x: spot.d[0], y: spot.d[1] }, name: spot.t, mapId: spot.m, at: spot.a, yaw: spot.w }, stone, () => playerEntity.items ?? []);'), 'the stone\'s own pick: its holds, place and spend');
   assert.ok(host.includes('else if (g.dest.at) landAtDoor(g.dest);'), 'the step lands at the door once the town stands');
+  assert.ok(host.includes('const groundY = doorGroundY(collider, at);'), 'on the ground found there, wherever the town stands now');
+  assert.ok(world.includes('places: worldPlaces,   // each kept spot follows its town past the Bay'), 'the book reads the world\'s places');
   assert.ok(modes.includes('portalBookHere: () => bookHouseOf(interiorHome,'));
   assert.ok(save.includes('givePortalBookGift(entity);'));
   assert.ok(save.includes('snap.portalBook = readPortalBook(entity.portalBook);'));
   assert.ok(save.includes('entity.portalBook = readPortalBook(snap.portalBook);'));
+});
+
+/** The Imperial City's pixel on Daggerfall's traced map and on the lore land (landCarry.js PICTURE_CITIES). */
+const OLD_PIXEL = [2062, 651], NEW_PIXEL = [1482, 926];
+const LORE_CITY = arenaPlaceId({ provinceIndex: 8, id: 0 }), CAPITAL = capitalPlaceId(2, 0), COUNTRY = countryPlaceId(countryOrdinal(2400, 600));
+/** A spot kept past the Bay at town `m` on pixel [x, y], its door 1234 and 4321 units into the pixel at height 7. */
+const pastSpot = (m, [x, y], over = {}) => spot({ m, t: 'Old Name', d: [x, y], a: onPixel(x, y, 1234, 4321, 7), ...over });
+
+test('PORTAL-BOOK on today\'s land: a spot follows its town - moved by the whole pixels the town moved, its door where it stood in the town, renamed as the town is named now; a countryside spot whose place is gone forgotten once the countryside stands; the Bay and a town not known yet untouched', () => {
+  const places = new Map([[LORE_CITY, { px: NEW_PIXEL[0], py: NEW_PIXEL[1], name: 'Riverwood' }], [CAPITAL, { px: 1290, py: 400, name: 'Solitude' }], [COUNTRY, { px: 2400, py: 600, name: 'Old Name' }]]);
+  const placeOf = (mapId) => places.get(mapId) ?? null;
+  const kept = [pastSpot(LORE_CITY, OLD_PIXEL, { b: 1 }), pastSpot(CAPITAL, [1290, 400], { b: 2 }), pastSpot(COUNTRY, [2400, 600], { b: 3 })];
+  const before = JSON.stringify(kept);
+  const today = portalBookOnLand(kept, { placeOf, countrysideKnown: true });
+  const [moved, renamed, standing] = today.book;
+  assert.deepEqual(moved.d, NEW_PIXEL);
+  assert.deepEqual(moved.a, onPixel(NEW_PIXEL[0], NEW_PIXEL[1], 1234, 4321, 7), 'the same door in the same town, its height to be found on landing');
+  assert.ok(nativeOnPixel(moved.a, moved.d));
+  assert.deepEqual([moved.t, moved.k, moved.n, moved.m, moved.b, moved.w], ['Riverwood', 'friend', 'ExamplePlayer', LORE_CITY, 1, 1.5]);
+  assert.deepEqual([renamed.d, renamed.t], [[1290, 400], 'Solitude'], 'a town that stayed: renamed, not moved');
+  assert.deepEqual(standing, kept[2], 'a countryside place that stands');
+  assert.deepEqual([today.moved, today.forgotten, today.changed], [[moved], [], true]);
+  assert.equal(JSON.stringify(kept), before, 'the book is never changed in place');
+  assert.equal(portalBookOnLand(today.book, { placeOf, countrysideKnown: true }).changed, false, 'brought once');
+
+  const gone = pastSpot(countryPlaceId(countryOrdinal(2500, 700)), [2500, 700], { b: 4 });
+  assert.deepEqual(portalBookOnLand([gone], { placeOf, countrysideKnown: true }).forgotten, [gone], 'its place no longer stands');
+  assert.deepEqual(portalBookOnLand([gone], { placeOf, countrysideKnown: false }).book, [gone], 'the countryside not stood yet: not judged');
+  const unknown = pastSpot(arenaPlaceId({ provinceIndex: 3, id: 5 }), OLD_PIXEL, { b: 5 });
+  assert.deepEqual(portalBookOnLand([unknown], { placeOf, countrysideKnown: true }).book, [unknown], 'a town that keeps its id and is not known yet stays as kept');
+  const bay = spot({ b: 6 });
+  assert.deepEqual(portalBookOnLand([bay], { placeOf: () => assert.fail('the Bay never moves'), countrysideKnown: true }), { book: [bay], moved: [], forgotten: [], changed: false });
+  const off = portalBookOnLand([pastSpot(LORE_CITY, OLD_PIXEL)], { placeOf: () => ({ px: 9000, py: 0, name: 'Nowhere' }), countrysideKnown: true });
+  assert.deepEqual([off.book, off.forgotten.length], [[], 1], 'a move outside the spot\'s law forgets it');
+});
+
+test('PORTAL-BOOK the window on today\'s land: the book opened brings its spots onto the land, says which moved and which were forgotten, and is saved; the next opening says nothing; no registry judges nothing', () => {
+  const book = [pastSpot(LORE_CITY, OLD_PIXEL, { k: 'home', n: '', b: 1 }), pastSpot(COUNTRY, [2400, 600], { b: 2 })];
+  const places = { byMapId: (id) => (id === LORE_CITY ? { px: NEW_PIXEL[0], py: NEW_PIXEL[1], name: 'Riverwood' } : null), sources: () => ['tesa', COUNTRY_SOURCE] };
+  const r = rig({ book, places });
+  r.host.open();
+  const w = r.windows.pop();
+  assert.ok(w.lines.includes('Spot moved: Your home in Riverwood.'), w.lines.join(' | '));
+  assert.ok(w.lines.includes("Forgot: ExamplePlayer's home in Old Name."));
+  assert.deepEqual(codes(w), ['Digit1', 'KeyF', 'Escape']);
+  assert.deepEqual(r.playerEntity.portalBook.map((s) => s.d), [NEW_PIXEL]);
+  assert.equal(r.saves(), 1);
+  r.host.open();
+  const again = r.windows.pop();
+  assert.ok(!again.lines.some((line) => line.startsWith('Spot moved') || line.startsWith('Forgot')));
+  assert.equal(r.saves(), 1, 'nothing more to save');
+  again.input('Digit1');
+  assert.deepEqual(r.opened[0].d, NEW_PIXEL, 'the portal opens on the town where it stands');
+  const bare = rig({ book });
+  bare.host.open();
+  assert.deepEqual([bare.playerEntity.portalBook, bare.saves()], [book, 0]);
+});
+
+/** A collider over flat ground at height `floorY`: its floor met on the way down only, as Collider.surfaceHit meets it. */
+const flatGround = (floorY) => ({
+  heightAt: () => floorY,
+  surfaceHit: (origin, dir, maxDist) => {
+    const drop = origin[1] - floorY;
+    return drop >= 0 && drop <= maxDist ? { dist: drop } : null;
+  },
+});
+
+test('PORTAL-BOOK the landing at a kept door: the ground under the height it was kept at, else over the land\'s own floor - a town that stands higher or lower than when the spot was kept - else none', () => {
+  assert.equal(doorGroundY(flatGround(7), [5, 7, 5]), 7, 'on the ground it was kept on');
+  assert.equal(doorGroundY(flatGround(30), [5, 7, 5]), 30, 'higher now: the first look starts under the ground');
+  assert.equal(doorGroundY(flatGround(-20), [5, 7, 5]), -20, 'lower now: past the first look\'s reach');
+  assert.equal(doorGroundY({ heightAt: () => NaN, surfaceHit: () => null }, [5, 7, 5]), null, 'no ground there yet');
+  assert.equal(doorGroundY({ surfaceHit: () => null }, [5, 7, 5]), null, 'a collider with no floor');
+  const step = { heightAt: () => 6, surfaceHit: (origin) => (origin[1] === 8 ? { dist: 0.5 } : null) };
+  assert.equal(doorGroundY(step, [5, 7, 5]), 7.5, 'a doorstep under the kept height comes first');
 });

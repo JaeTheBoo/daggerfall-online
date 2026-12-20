@@ -1,0 +1,110 @@
+[
+  {
+    "name": "LANDQUESTS-the-site-unasked",
+    "file": "src/systems/quest/machine.js",
+    "old": "r?.isPlace && r.siteDetails && moved(r.siteDetails)",
+    "new": "r?.isPlace && r.siteDetails",
+    "tests": [
+      "test/systems/quest/landended.test.js"
+    ]
+  },
+  {
+    "name": "LANDQUESTS-the-finished-ended",
+    "file": "src/systems/quest/machine.js",
+    "old": "if (quest.questComplete || quest.questTombstoned || quest.ticksToEnd > 0 || isProtectedQuest(quest)) continue;",
+    "new": "if (quest.questTombstoned || quest.ticksToEnd > 0 || isProtectedQuest(quest)) continue;",
+    "tests": [
+      "test/systems/quest/landended.test.js"
+    ]
+  },
+  {
+    "name": "LANDQUESTS-the-ending-ended",
+    "file": "src/systems/quest/machine.js",
+    "old": "if (quest.questComplete || quest.questTombstoned || quest.ticksToEnd > 0 || isProtectedQuest(quest)) continue;",
+    "new": "if (quest.questComplete || quest.questTombstoned || isProtectedQuest(quest)) continue;",
+    "tests": [
+      "test/systems/quest/landended.test.js"
+    ]
+  },
+  {
+    "name": "LANDQUESTS-the-worlds-own-ended",
+    "file": "src/systems/quest/machine.js",
+    "old": "if (quest.questComplete || quest.questTombstoned || quest.ticksToEnd > 0 || isProtectedQuest(quest)) continue;",
+    "new": "if (quest.questComplete || quest.questTombstoned || quest.ticksToEnd > 0) continue;",
+    "tests": [
+      "test/systems/quest/landended.test.js"
+    ]
+  },
+  {
+    "name": "LANDQUESTS-a-set-aside-quest-left",
+    "file": "src/systems/quest/machine.js",
+    "old": "if (quest.questComplete || quest.questTombstoned || quest.ticksToEnd > 0 || isProtectedQuest(quest)) continue;",
+    "new": "if (quest.questComplete || quest.questTombstoned || quest.ticksToEnd > 0 || isProtectedQuest(quest) || isShelved(quest)) continue;",
+    "tests": [
+      "test/systems/quest/landended.test.js"
+    ]
+  },
+  {
+    "name": "LANDQUESTS-the-party-step-kept",
+    "file": "src/systems/quest/machine.js",
+    "old": "      if (this.sharedCandidateNamed(quest.questName) === quest) this.sharedQuestNames.delete(quest.questName);\n",
+    "new": "",
+    "tests": [
+      "test/systems/quest/landended.test.js"
+    ]
+  },
+  {
+    "name": "LANDQUESTS-the-talk-untold",
+    "file": "src/systems/quest/machine.js",
+    "old": "    if (ended.length) this.deps.forceTopicListsUpdate?.();\n",
+    "new": "",
+    "tests": [
+      "test/systems/quest/landended.test.js"
+    ]
+  },
+  {
+    "name": "LANDQUESTS-the-talk-always-told",
+    "file": "src/systems/quest/machine.js",
+    "old": "if (ended.length) this.deps.forceTopicListsUpdate?.();",
+    "new": "if (ended.length >= 0) this.deps.forceTopicListsUpdate?.();",
+    "tests": [
+      "test/systems/quest/landended.test.js"
+    ]
+  },
+  {
+    "name": "LANDQUESTS-today-asked",
+    "file": "src/scenes/landCarryHost.js",
+    "old": "  if (!carry) return null;\n  const town = carriedTown(carry, {",
+    "new": "  const town = carriedTown(carry, {",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDQUESTS-said-for-none",
+    "file": "src/scenes/landCarryHost.js",
+    "old": "if (ended.length > 0) say?.(landQuestsEndedText());",
+    "new": "if (ended.length >= 0) say?.(landQuestsEndedText());",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDQUESTS-any-ground-moved",
+    "file": "src/world/tamriel/landCarry.js",
+    "old": "export const siteOnMovedGround = (site) => pixelMadeId(site?.mapId);",
+    "new": "export const siteOnMovedGround = (site) => Number.isSafeInteger(site?.mapId);",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  },
+  {
+    "name": "LANDQUESTS-the-host-unhanded",
+    "file": "src/scenes/world.js",
+    "old": "quests: questBridge?.machine ?? null, ",
+    "new": "",
+    "tests": [
+      "test/world/landcarry.test.js"
+    ]
+  }
+]

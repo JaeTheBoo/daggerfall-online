@@ -21,7 +21,9 @@ row; a station past the Bay is its seat's place among TESA's places (`ketchStati
 
 **In the sky** (`src/scenes/ketch/ketchSky.js`). On the clock alone, so every screen sees one ship: it flies in from the
 east, hangs still off its city 260 m over the fields, and lowers its anchor-lift. Standing in the lift
-`KT_BOARD_HOLD_MS` rides it up. Its ring is on the held map and ink map (`src/ui/ketch/ketchMapMark.js`), its rows in the
+`KT_BOARD_HOLD_MS` rides it up. The sea lies east of Torval, so its ship keeps station west of the city
+instead (`ketchStationSide`): turned half round, it flies in from the west and leaves to the east. The words, the map
+card and the Discord cards say west for it. Its ring is on the held map and ink map (`src/ui/ketch/ketchMapMark.js`), its rows in the
 Timers window (`src/systems/eventTimers.js`) for my province beside the Bay's.
 
 **One party, one ship.** A ship is an instance room (`kt:<voyage>.<captain's digest>`), run by the pure director

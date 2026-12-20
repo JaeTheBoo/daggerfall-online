@@ -13,7 +13,7 @@ import { volleyShafts, volleyShaftAt } from '../../src/combat/technique/volleyFa
 import { techniqueLineOf } from '../../src/systems/loot/lootRarity.js';
 import { SIGNATURE_TECHNIQUES, signatureFor } from '../../src/systems/martialPaths.js';
 import { holdsPair } from './seatHands.js';
-import { bowFastDamage, bowFastStacks, bowKindOf } from '../../src/combat/bowBloom.js';
+import { bowFastDamage, bowFastHeard, bowKindOf } from '../../src/combat/bowBloom.js';
 import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { enemyArrowOrigin, enemyTransformPoint, arrowAimDirection } from '../../src/characters/enemy/enemyTargets.js';
@@ -30,7 +30,7 @@ import { stockSheet } from './character.js';
 import { CLAIM_MATERIAL_MOST } from './sheet.js';
 import { take } from './bucket.js';
 import { unveil } from './seatConceal.js';
-import { rollNotedAsSeat, rollAtSeat, rollWords } from './seatRolls.js';
+import { rollNotedAsSeat, rollAtSeatHeard, rollWords, dodgingWords } from './seatRolls.js';
 import { seatFollowUps, seatThorns } from './seatPowers.js';
 import { strikeCtx, strikeWords } from './itemSpells.js';
 import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge, decline } from './seatEvents.js';
@@ -44,7 +44,7 @@ export const SHOT_FLOOR_S = BOW_NUM_FRAMES.StrikeDown * CLASSIC_UPDATE_INTERVAL;
 export const SHOT_BANK = 2;
 /** How far a shot may leave from the eye the server believes: the bow hand's or a barrel's offset, and a body's drift. */
 export const SHOT_FROM_SLACK_M = 1.5;
-/** How much a seat's clock may run ahead of the server's between two shots, for its draw. BOW-FAST reads the server's. */
+/** How much a seat's clock may run ahead of the server's between two shots: for its draw, and for BOW-FAST's pace. */
 export const SHOT_CLOCK_SLACK_MS = 250;
 /** How long a character's shot clocks outlive its last shot: the longest cooldown a shot's technique has. */
 export const SHOT_MEMORY_MS =
@@ -206,7 +206,7 @@ export class RoomShots {
     if (s) this.seats.delete(key);
     else {
       this._forget(nowMs);
-      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, drawnMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, conjured: null, conjuredSpent: 0, stuck: [], past: 0, roundsOf: seat.sheet, bow: null, named: '', ready: new Map(), malformed: 0, strikes: false, unheld: 0, pieces: null, heardMs: nowMs };
+      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, earlyMs: 0, drawnMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, conjured: null, conjuredSpent: 0, stuck: [], past: 0, roundsOf: seat.sheet, bow: null, named: '', ready: new Map(), malformed: 0, strikes: false, unheld: 0, pieces: null, heardMs: nowMs };
     }
     // A sheet the character joined again with counts its rounds afresh: its record saved what the last one spent, and
     // holds the pieces granted before it. The check is here, not at a shot, so a foe's or a take's gift before the
@@ -298,14 +298,14 @@ export class RoomShots {
     // held to the server's clock since the weapon last loosed, with the seat's slack. Every loose starts that clock again.
     const drawMs = technique ? 0 : Math.min(shot.drawMs, DRAW_MS_MOST, nowMs - s.drawnMs + SHOT_CLOCK_SLACK_MS);
     s.drawnMs = nowMs;
-    // A bow's own shot alone takes BOW-FAST's stacks and its pull, on the server's own gap, as the client stamps them;
-    // a gun's and a technique's carry neither and leave the chain as it stood.
+    // A bow's own shot alone takes BOW-FAST's stacks and its pull, on the server's own clock, as the client stamps them;
+    // a gun's and a technique's carry neither and leave the chain as it stood. The clock allows the seat's slack, so a
+    // paced shot that the network or the room's tick brings early stays whole.
     let fast = 0;
     let pull = 1;
     if (!technique && !gun) {
       const kind = bowKindOf(bow);
-      s.stacks = bowFastStacks(s.stacks, (nowMs - s.lastMs) / 1000, kind);
-      s.lastMs = nowMs;
+      Object.assign(s, bowFastHeard(s, nowMs, kind, SHOT_CLOCK_SLACK_MS));
       fast = s.stacks;
       pull = kind.pull;
     }
@@ -561,7 +561,7 @@ export class RoomShots {
     // a shaft that lands ends the seat's normal concealments, as its page's own shaft ends them
     if (dmg > 0) unveil(room, seat, room.nowMs);
     room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW, { weapon });
-    const verdictDamage = felledByRoll ? room.blowOnFelledFoe(seat, foe, dmg, room.nowMs, ARROW_BLOW) : Math.max(0, health - foe.entity.health);
+    const verdictDamage = felledByRoll ? room.blowOnFelledFoe(seat, foe, dmg, room.nowMs, ARROW_BLOW, { weapon }) : Math.max(0, health - foe.entity.health);
     this._verdict(seat, foe, verdictDamage, n, noted, strikeDamages);
     lodgeShaft(shaft, foe, room.rolls);
     return !techniquePierces(flight.data, foe);
@@ -611,7 +611,7 @@ export class RoomShots {
     const harm = { t: 'harm', i: foe.i, dmg: 0, k: 'arrow', ra: 1 };
     if (foe.enc) harm.xs = 1;
     seat.sheet ??= stockSheet();
-    const rolled = rollAtSeat(foe.entity, () =>
+    const { dmg: rolled, resolution } = rollAtSeatHeard(foe.entity, seat, () =>
       calculateAttackDamage(foe.entity, seat.sheet, {
         weapon,
         blowInfo: aimedBlowInfo({ aimed }),
@@ -621,6 +621,7 @@ export class RoomShots {
       }),
     );
     harm.dmg = partyFoeHits(Math.max(0, rolled), foeFighters(foe, room.nowMs), seat);
+    Object.assign(harm, dodgingWords(resolution, harm.dmg));
     this._seat(seat, room.nowMs).kept++;
     room.vitals?.harm(seat, foe, harm.dmg, room.nowMs, harm);
     seatThorns(room, seat, foe, harm, room.nowMs);

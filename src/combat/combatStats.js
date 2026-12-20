@@ -55,6 +55,7 @@ import {
   critLuckDivisor,
 } from './pcaao.js';
 import { SWING_MODS } from './playerWeapon.js';
+import { bowFastDamage, bowKindOf } from './bowBloom.js';
 import { enchantChanceToHitMod } from '../systems/enchantments.js';
 import { weaponDamageMods, weaponBlowMods } from '../systems/entityMods.js';
 import { isHandWraps, fistWrapsOf } from '../characters/handWrapsIds.js'; // HAND-WRAPS
@@ -65,6 +66,7 @@ import { getItemHands, ITEM_HANDS } from '../characters/equipTable.js';
 import { clawMetalDamage } from './clawMetal.js'; // BAL6-GAUNTLETS: the beast's claws take its gauntlets' metal
 import { backstabBonus } from './backstabLaw.js';
 import { weaponGearRoll } from '../systems/weaponMastery.js';
+import { dodgeChance, grazeChance } from './dodgeRoll.js';
 
 const int = Math.trunc;
 const clamp = (x) => Math.max(3, Math.min(97, x)); // CalculateSuccessfulHit / pcaaoSuccessfulHit: 3..97
@@ -304,8 +306,11 @@ function damageModel(ctx, swing, foe) {
       ); // BAL1: the edge rides the mod's wear
     return d;
   };
-  const plain = rolls.map((r) => finish(one(r), false));
-  const crits = rolls.map((r) => finish(one(r), true));
+  // a bow's own shot lands its pull last, as its shaft does (bowBloom.js bowFastDamage): the card shows a paced shot
+  const pull = ctx.isBow ? bowKindOf(weapon).pull : 1;
+  const landed = (d) => bowFastDamage({ pull }, d);
+  const plain = rolls.map((r) => landed(finish(one(r), false)));
+  const crits = rolls.map((r) => landed(finish(one(r), true)));
   const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
   return {
     min: Math.min(...plain),
@@ -321,6 +326,7 @@ function damageModel(ctx, swing, foe) {
       prof: prof.damageMod,
       racial: racial.damageMod,
       twoHanded,
+      pull,
     },
   };
 }
@@ -381,6 +387,8 @@ export function computeCombatStats(entity, opts = {}) {
     weapon,
     weaponName: weapon ? (weapon.name ?? 'Weapon') : null,
     isBow: ctx.isBow,
+    // the seconds a bow's own shot waits after the last to land whole (bowBloom.js BOW-FAST), null for any other weapon
+    pace: ctx.isBow ? bowKindOf(ctx.weapon).within : null,
     twoHanded: ctx.twoHanded,
     skillId: ctx.skillId,
     skill: ctx.skill,
@@ -392,6 +400,9 @@ export function computeCombatStats(entity, opts = {}) {
     // what every blow at a foe's back adds to its roll, before a critical strike multiplies it
     backstab: { skill: backstabSkill, bonus: backstabBonus(backstabSkill) },
     dodging: skillValue(entity, SKILLS.Dodging),
+    // what that Dodging gives against a foe's blow, in percent: the chance to dodge a hit, and to graze one that lands
+    dodge: dodgeChance(skillValue(entity, SKILLS.Dodging)),
+    graze: grazeChance(skillValue(entity, SKILLS.Dodging)),
     avoidHit: entity.biographyAvoidHitMod ?? 0,
     attributes,
     derived: {

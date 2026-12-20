@@ -1,0 +1,65 @@
+[
+  {
+    "name": "LORE-NIBEN-no-carve",
+    "file": "src/world/tamriel/loreNiben.js",
+    "old": "    for (let x = x0; x <= x1; x++) if (toCourse(x + 0.5, y + 0.5, cellsPerUnit) <= LORE_NIBEN_HALF) cells[y * width + x] = 0;",
+    "new": "    for (let x = x0; x <= x1; x++) if (toCourse(x + 0.5, y + 0.5, cellsPerUnit) < 0) cells[y * width + x] = 0;",
+    "tests": ["test/world/loreniben.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-a-thread",
+    "file": "src/world/tamriel/loreNiben.js",
+    "old": "export const LORE_NIBEN_HALF = 2;",
+    "new": "export const LORE_NIBEN_HALF = 0.4;",
+    "tests": ["test/world/loreniben.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-upper-reach-uncarved",
+    "file": "src/world/tamriel/loreNiben.js",
+    "old": "    [\n      [169.5, 131.5],\n      [169.5, 134.5],\n      [170.5, 135.5],\n      [170.5, 138.5],\n    ],\n",
+    "new": "",
+    "tests": ["test/world/loreniben.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-off-the-centres",
+    "file": "src/world/tamriel/loreNiben.js",
+    "old": "      [177.5, 160.5],\n      [177.5, 167.5],",
+    "new": "      [177.8, 160.5],\n      [177.8, 167.5],",
+    "tests": ["test/world/loreniben.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-squares-left-land",
+    "file": "src/world/tamriel/loreTrace.js",
+    "old": "  for (const [x, y] of loreNibenSquares()) {\n    land[y * w + x] = 0;\n    province[y * w + x] = 0;\n  }\n",
+    "new": "",
+    "tests": ["test/world/loreniben.test.js", "test/world/loretrace.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-squares-keep-a-province",
+    "file": "src/world/tamriel/loreTrace.js",
+    "old": "    land[y * w + x] = 0;\n    province[y * w + x] = 0;\n  }\n",
+    "new": "    land[y * w + x] = 0;\n  }\n",
+    "tests": ["test/world/loreniben.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-cells-uncarved",
+    "file": "src/world/tamriel/loreTrace.js",
+    "old": "  raiseLoreIsles(raiseLoreCauseway(carveLoreNiben(decodeLoreCells(lore), lore), lore), lore);",
+    "new": "  raiseLoreIsles(raiseLoreCauseway(decodeLoreCells(lore), lore), lore);",
+    "tests": ["test/world/loreniben.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-no-waterfront-arm",
+    "file": "src/world/tamriel/loreNiben.js",
+    "old": "const RUNS = [...LORE_NIBEN, LORE_WATERFRONT_ARM];",
+    "new": "const RUNS = [...LORE_NIBEN];",
+    "tests": ["test/world/loreniben.test.js", "test/world/rumarewater.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-narrower-than-a-voyage-cell",
+    "file": "src/world/tamriel/loreNiben.js",
+    "old": "export const LORE_NIBEN_HALF = 2;",
+    "new": "export const LORE_NIBEN_HALF = 1;",
+    "tests": ["test/world/loreniben.test.js", "test/world/rumarewater.test.js"]
+  }
+]

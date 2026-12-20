@@ -154,6 +154,13 @@ derive from the vault's key, apart from every other use of it (`src/net/stationL
 the same voucher. A refund needs the account service's signed refusal of a work the home took a fee for. It gives
 back the coin and paper as they were taken, once.
 
+**A Profession Scroll's read is a craft act.** `profScroll` takes one scroll as the judge's rule says, and the home
+signs the read's voucher (`server/src/scrollActs.js`). It refuses a read with no vault key, and a read it took a scroll
+for already. It keeps the 16 newest reads in the held clock (`held.ps`), so a read asked again by its id is answered
+from what it kept. `profScrollBack` gives the scroll back once, on the account service's signed refusal of that read.
+`masteryScroll` is a craft act with no voucher: the judge's rule undoes the mastery, takes the scroll and any levels
+back, and the home lands the answer as any craft.
+
 **What a fee costs.** A fee or a refund writes the save's parts, the record and the owned copy once each, and drops
 the old parts. It asks no judge and signs or checks one HMAC. It has no vault commit of its own: the commit due within
 two seconds carries it with everything else waiting. Nothing runs on the room tick.

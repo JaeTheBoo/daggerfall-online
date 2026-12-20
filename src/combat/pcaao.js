@@ -125,8 +125,11 @@ import {
   damageEquipment, // WEAR-VANILLA: DFU's DamageEquipment, the core's wear while the wear module is off
   silverDoubles, // RVN2: a Silver-scarred revenant's double gone, in this core as in the stock's
   noteBlowStep,
+  grazeNoted,
 } from './formulas.js';
 import { meanerMonstersOn } from './pcaaoMeanerMonsters.js';
+import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
+import { isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
 import {
   RR_VENDOR,
   rrAdjustWeaponHitChanceMod,
@@ -327,6 +330,17 @@ export function pcaaoRacialModifiers(attacker, weapon, player) {
           mods.toHitMod = int(S('strength') / 25) + int(S('agility') / 33) + int(S('luck') / 33);
         }
         break;
+      case RACES.Orc:
+        // Orcs swing on strength and endurance, never on agility: the Nord's axe and blunt rows with Endurance in
+        // Agility's place.
+        if (ws === SKILLS.Axe) {
+          mods.damageMod = int(S('strength') / 16) + int(S('endurance') / 33);
+          mods.toHitMod = int(S('strength') / 33) + int(S('endurance') / 33) + int(S('luck') / 33);
+        } else if (ws === SKILLS.BluntWeapon) {
+          mods.damageMod = int(S('strength') / 25) + int(S('endurance') / 25);
+          mods.toHitMod = int(S('strength') / 25) + int(S('endurance') / 33) + int(S('luck') / 33);
+        }
+        break;
       case RACES.Redguard:
         if (ws === SKILLS.LongBlade) {
           mods.damageMod = int(S('agility') / 33) + int(S('strength') / 50);
@@ -416,9 +430,10 @@ export function pcaaoStatDiffsToHit(attacker, target) {
  *  the critical-strike module the classic crit roll - the player's at
  *  crit/3 for +crit/3, a monster's at crit for +crit/10.
  *  BAL2 (bible/05-Combat/Balance-Arc.md section 4): A DEPARTURE - one roll for every striker, the player's: crit/3 for
- *  +crit/3 (a monster's every-blow roll for a tenth was a nudge the player's own third outclassed). */
+ *  +crit/3 (a monster's every-blow roll for a tenth was a nudge the player's own third outclassed).
+ *  A foe's blow at a player takes no Dodging here: it rolls past the player's Dodging after the clamp (dodgeRoll.js). */
 export function pcaaoSkillsToHit(attacker, target, rolls, modules, notes = null) {
-  let mod = -int(skill(target, SKILLS.Dodging) / 2);
+  let mod = isFoeBlowAtPlayer(attacker, target) ? 0 : -int(skill(target, SKILLS.Dodging) / 2);
   if (!modules.criticalStrikesIncreaseDamage) {
     const crit = skill(attacker, SKILLS.CriticalStrike);
     if (dice100(int(crit / 3), rolls())) {
@@ -468,7 +483,14 @@ export function pcaaoSuccessfulHit(attacker, target, chanceToHitMod, struckBodyP
     pcaaoStatDiffsToHit(attacker, target) +
     pcaaoSkillsToHit(attacker, target, rolls, modules, notes) +
     pcaaoAdjustmentsToHit(target);
-  return dice100(Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, chance)), rolls());
+  const clampedChance = Math.max(PCAAO_HIT_CHANCE_MIN, Math.min(PCAAO_HIT_CHANCE_MAX, chance));
+  // not the mod's: a foe built against a high-level player misses it less often
+  const heroChance = hitChanceWithHeroAccuracy(attacker, target, clampedChance, PCAAO_HIT_CHANCE_MAX);
+  const roll = rolls();
+  // not the mod's: a foe's blow at a player that would land can be dodged or graze, by the player's Dodging
+  if (isFoeBlowAtPlayer(attacker, target))
+    return landsPastDodging(heroChance, skill(target, SKILLS.Dodging), roll, notes);
+  return dice100(heroChance, roll);
 }
 
 /** CalculateStruckBodyPart: the mod's twenty-slot table - feet likelier
@@ -1885,6 +1907,7 @@ export function pcaaoAttackDamage(
   const unshared = damage;
   damage = shared(damage);
   noteBlowStep(notes, 'offHand', unshared, damage);
+  damage = grazeNoted(damage, notes);
   // WEAR-VANILLA, the module off: FormulaHelper's DamageEquipment (formulas.js damageEquipment, Roleplay Realism's slot
   // inside it), with the weapon the blow was struck with - a monster's stand-in is the overhaul's device, so a claw
   // wears no armour, as in DFU - and (AUDIT ECON W1) by the damage that WENT THROUGH, after the reduction above. DFU's

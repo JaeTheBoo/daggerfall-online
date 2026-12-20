@@ -581,8 +581,8 @@
   {
     "name": "TESA10b-sea-the-bay",
     "file": "src/world/tamrielCapitals.js",
-    "old": "      ground = inBay(bx, by) ? IN_THE_BAY : provinceKeyBeyondBay(bx, by);",
-    "new": "      ground = provinceKeyBeyondBay(bx, by);",
+    "old": "      ground = inBay(bx, by) ? IN_THE_BAY : (provinceKeyBeyondBay(bx, by) ?? (shipWaterAt(bx, by) ? null : STILL_WATER));",
+    "new": "      ground = provinceKeyBeyondBay(bx, by) ?? (shipWaterAt(bx, by) ? null : STILL_WATER);",
     "tests": [
       "test/tesa10_capitals.test.js"
     ]

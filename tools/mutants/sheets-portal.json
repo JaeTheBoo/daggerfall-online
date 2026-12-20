@@ -20,6 +20,36 @@
   "why": "no kill ever drops sheet music where a home holds the rules"
  },
  {
+  "name": "SHEETS-held-sheet-dropped",
+  "file": "src/systems/musicBox.js",
+  "old": " && !heldSheetTunes.has(tune.key)",
+  "new": "",
+  "tests": [
+   "test/systems/musicbox.test.js"
+  ],
+  "why": "a kill drops a second sheet of a tune the character already carries"
+ },
+ {
+  "name": "SHEETS-learned-tune-dropped",
+  "file": "src/systems/musicBox.js",
+  "old": "!Object.hasOwn(learned, tune.key) && ",
+  "new": "",
+  "tests": [
+   "test/systems/musicbox.test.js"
+  ],
+  "why": "a kill drops a sheet of a tune the character's music box already plays"
+ },
+ {
+  "name": "SHEETS-home-held-unread",
+  "file": "server/src/homeSheets.js",
+  "old": "const heldSheetTunes = sheetTunesIn(possessedItemLists(save));",
+  "new": "const heldSheetTunes = new Set();",
+  "tests": [
+   "test/server/charhome_sheets.test.js"
+  ],
+  "why": "the home lays a sheet of a tune the save already holds a sheet of"
+ },
+ {
   "name": "PORTALBUY-no-realm-act",
   "file": "src/systems/realmActRules.js",
   "old": "  ...PORTAL_RULES,\n",

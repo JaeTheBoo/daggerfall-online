@@ -38,10 +38,6 @@ const cpu = () => {
   return (u.user + u.system) / 1000;
 };
 
-const { DFPalette } = await imp('formats/dfPalette.js');
-const { preloadTamrielTrace } = await imp('ui/tamrielTrace.js');
-const { setTamrielTrace } = await imp('world/tamriel/tamrielLand.js');
-const { setTamrielFit } = await imp('world/tamriel/tamrielFrame.js');
 const { MapsFile } = await imp('formats/mapsFile.js');
 const { BlocksFile } = await imp('formats/blocksFile.js');
 const { Arch3dFile } = await imp('formats/arch3dFile.js');
@@ -74,12 +70,10 @@ const STEPPED =
   typeof lt.livingTownPlaces === 'function' &&
   typeof tw.componentsSteps === 'function';
 
-const pal = new DFPalette();
-pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 }); // the freeware's fit
 const maps = new MapsFile();
 maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
+const { tamrielReady } = await import('../game-server/src/serverTamriel.js');
+if (!(await tamrielReady({ maps, bytes }))) throw new Error('the land past the Bay did not stand');
 maps.autoDiscard = false;
 const rows = [];
 for (let r = 0; r < maps.regionCount; r++) {

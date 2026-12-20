@@ -1,6 +1,6 @@
 // The game's own files for the staff site's map. The site stands on its own address, so the copy the game keeps in a
-// browser is not readable here. An Admin chooses their ARENA2 folder once, and the files the map reads are kept in
-// this site's own store in the browser: the Bay's four (bayLand.js) and the three Tamriel is traced from
+// browser is not readable here. An Admin chooses their ARENA2 folder once, and the Bay's four files the map reads
+// (bayLand.js) are kept in this site's own store in the browser. The land past the Bay ships with the game
 // (continent.js). The files never leave the browser.
 import { h } from './dom.js';
 
@@ -9,9 +9,7 @@ export const STAFF_DB = 'dfo-staff';
 export const STAFF_FILE_STORE = 'arena2';
 /** The Bay's own: its towns, land, climates and regions. */
 export const BAY_FILES = Object.freeze(['MAPS.BSA', 'WOODS.WLD', 'CLIMATE.PAK', 'POLITIC.PAK']);
-/** Tamriel's painting, its provinces' picker and the painting's palette, as the game traces the continent from them. */
-export const CONTINENT_FILES = Object.freeze(['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL']);
-export const MAP_FILES = Object.freeze([...BAY_FILES, ...CONTINENT_FILES]);
+export const MAP_FILES = BAY_FILES;
 
 /**
  * The map's files among those a folder pick gave, by name whatever its case: `found` each name's file, and `missing`

@@ -3,12 +3,13 @@
 // (tamrielCapitals.js capitalSlicePort: the registry's row and the slice's PortTownAndUnknown, one law), so each stands its
 // shipyard, crew hall, lighthouse and Docks and its bank sells a ship; and a capital's landmarks measured by their
 // footprint, which their blocks' automap already closes (isCapitalLandmark) - by its box a ring wall closed the whole city.
-// On the freeware: every slice of the seven capitals, and the four harbours' shipyard and lighthouse each at the water
-// (bible/03-World/Arena-Provinces.md BAY-LEFT-SEA).
+// On the player's data, over the lore land: every slice of the seven capitals, and the four harbours' shipyard and
+// lighthouse each at the water.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { installLoreWorld } from '../../loreWorld.mjs';
 import { CAPITALS, CAPITAL_MODELS, capitalSlicePort, capitalHarbourSlice, capitalCentre, isCapitalLandmark, synthesizeCapitalLocation } from '../../../src/world/tamrielCapitals.js';
 import { IMPERIAL_PARTS } from '../../../src/world/imperialCity.js';
 import { setTamrielTrace } from '../../../src/world/tamriel/tamrielLand.js';
@@ -17,8 +18,7 @@ import { LOCATION_TYPES } from '../../../src/formats/mapsFile.js';
 import { portTownByData } from '../../../src/systems/portPlaces.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'BLOCKS.BSA', 'ARCH3D.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-const FIT = { ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 };   // the freeware's fit
+const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'BLOCKS.BSA', 'ARCH3D.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 const rd = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const K = Object.fromEntries(CAPITALS.map((c, k) => [c.key, k]));
 
@@ -51,11 +51,9 @@ test('BAY-LEFT-SEA A CAPITAL\'S LANDMARKS ARE MEASURED BY THEIR FOOTPRINT: every
 });
 
 const realSkip = HAVE ? false : 'ARENA2_PATH not set (sh tools/fetch-data.sh)';
-test('BAY-LEFT-SEA (ARENA2): on the freeware the registry\'s four capital harbours and no other slice of the seven capitals are ports to their own byte; each bears the open sea and stands its shipyard and its lighthouse at the water, measured as the host measures a town, and its crew hall and its Docks (six berths at its own reach) - where by a landmark\'s box Solitude stood its lighthouse alone and Alinor and Torval neither (SOLITUDE-RELIEF: Solitude none, its cliffs\' box the pixel)', { skip: realSkip }, async () => {
+test('BAY-LEFT-SEA (ARENA2): on the lore land the registry\'s four capital harbours and no other slice of the seven capitals are ports to their own byte; each bears the open sea and stands its shipyard and its lighthouse at the water, measured as the host measures a town, and its crew hall and its Docks (six berths at its own reach) - where by a landmark\'s box Solitude stood its lighthouse alone and Alinor and Torval neither (SOLITUDE-RELIEF: Solitude none, its cliffs\' box the pixel)', { skip: realSkip }, async () => {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
   const bytes = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
   const { MapsFile, longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
   const { BlocksFile } = await import('../../../src/formats/blocksFile.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
@@ -78,9 +76,7 @@ test('BAY-LEFT-SEA (ARENA2): on the freeware the registry\'s four capital harbou
   const { ARENA_BLOCK } = await import('../../../src/world/arena/arenaCity.js');
   const { pastBayPlaceRows } = await import('../../../src/world/pastBayRows.js');
   const { arenaTemplates, arenaTemplateOf } = await import('../../../src/world/arenaLocations.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit(FIT);
+  await installLoreWorld();
   try {
     const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK')); maps.autoDiscard = false;
     const rows = [];
@@ -106,7 +102,7 @@ test('BAY-LEFT-SEA (ARENA2): on the freeware the registry\'s four capital harbou
       if (byte) ported.push([r.name, r.px, r.py]);
     }
     assert.equal(registry.length, 625 + 6 + 2);   // the Imperial City's 625, each other capital's centre and Alinor's and Torval's sea slices - PIN MOVED (AUDIT FB1029g P1): the build stands a sea slice (its quay), and the rows read a span's square, so they left it out
-    assert.deepEqual(ported, [['Waterfront District', 2069, 668], ['Solitude', 1569, -430], ['Alinor', 8, 1533], ['Torval', 1922, 1705]]);
+    assert.deepEqual(ported, [['Waterfront District', 1591, 810], ['Solitude', 1300, -246], ['Alinor', -171, 1748], ['Torval', 1372, 1765]]);
     // each harbour measured as townPlacesFor measures a town: its layout, every model's box - a capital's landmark by its
     // footprint (`foot`) or, as before, by its box - its yards, then the port's two on what they left, off the sea
     const sizes = new Map();
@@ -135,13 +131,11 @@ test('BAY-LEFT-SEA (ARENA2): on the freeware the registry\'s four capital harbou
     }, 'by a landmark\'s box: a ring wall\'s box closes the city');   // PIN MOVED (IC-PROPS): the yards by their law (merchantYardSites.js yardLaw - never a way, the Stable by an exit) leave Alinor's lighthouse its room even so
     assert.deepEqual(Object.fromEntries(Object.entries(at).map(([n, loc]) => [n, portsOf(loc, true)])), {
       // its own sea within a few cells of each one's back (its water: the lake, the Sea of Pearls, Topal Bay); Solitude's own
-      // blocks hold no sea a navgrid reaches (its outer ring is its rim's), so it stands by the bearing - PIN MOVED
-      // (SOLITUDE-RELIEF): on its quay at the water under the north cliff, the west end of the docks' shelf (anchor metres
-      // about 54, -150 and 81, -152), its plateau's edges the cliffs' rock and the sea, closed (it stood on the plateau's
-      // north-west corner, 46 m over the Sea of Ghosts)
+      // blocks hold no sea a navgrid reaches (its outer ring is its rim's), so it stands by the bearing: on the lore land
+      // the Sea of Ghosts lies north-west of its pixel, its plateau's edges the cliffs' rock and the sea, closed
       // PIN MOVED (IC-PROPS): the Waterfront's yards placed by their law, the port's two along the same quay on what they left
       'Waterfront District': [['shipyard', 200, 316, 5], ['lighthouse', 246, 316, 5]],
-      Solitude: [['shipyard', 161, 413, null], ['lighthouse', 178, 414, null]],
+      Solitude: [['shipyard', 135, 369, null], ['lighthouse', 161, 414, null]],
       Alinor: [['shipyard', 62, 93, 2], ['lighthouse', 105, 93, 2]],
       Torval: [['shipyard', 67, 93, 2], ['lighthouse', 110, 93, 2]],
     });

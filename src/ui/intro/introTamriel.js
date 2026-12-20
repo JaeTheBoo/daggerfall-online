@@ -1,12 +1,11 @@
 // @ts-check
-// INTRO4 (2026-10-26, the owner: "zoom out into the entire map of tamriel"; bible/10-UI/UI-Arc.md INTRO4) - THE
-// CONTINENT THE FILM PULLS BACK TO. Data-free, as INTRO2's bay was: the front door runs before the ARENA2 picker, so
-// this is the authored Tamriel of world/tamriel/tamrielGeography.js (Daggerfall's own continent, drawn by hand - its
-// rings, ranges and rivers) and, inside the Bay's rectangle the geography leaves a hole for, INTRO2's authored Iliac
-// Bay (ui/intro/introMap.js seaDistance, Balfiera and all) - never TMAP00I0 or WOODS.WLD.
+// THE CONTINENT THE FILM PULLS BACK TO. Data-free, as the intro's bay is: the front door runs before the ARENA2 picker, so
+// this is the authored Tamriel of world/tamriel/tamrielGeography.js (the lore land's rings, its ranges and rivers) and,
+// inside the Bay's rectangle the geography leaves a hole for, the intro's authored Iliac Bay (ui/intro/introMap.js
+// seaDistance, Balfiera and all) - never the player's files.
 //
-// One field on the picture grid (320 x 200 units, 15.36 km a unit), FIELD_PX texels a unit: the albedo and the height
-// (RGBA - a at 0 is the sea), and a mask of the provinces' borders the last frames ink in as a map's. Pure and
+// One field on the lore grid (320 x 256 map squares, 12.66 km a square), FIELD_PX texels a square: the albedo and the
+// height (RGBA - a at 0 is the sea), and a mask of the provinces' borders the last frames ink in as a map's. Pure and
 // deterministic: the same continent every boot, so a probe can pin it. The renderer (introLandscape.js) uploads it.
 import {
   CITIES,

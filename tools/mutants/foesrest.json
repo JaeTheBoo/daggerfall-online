@@ -316,8 +316,8 @@
   {
     "name": "FOES-REST-a-found-row-another-family",
     "file": "src/net/professionLaw.js",
-    "old": "return group ? dfu(key, 'essences', tier, group, templateIndex) : made(key, 'essences',",
-    "new": "return group ? dfu(key, 'hides', tier, group, templateIndex) : made(key, 'essences',",
+    "old": "    ? dfu(key, 'essences', tier, group, templateIndex)\n",
+    "new": "    ? dfu(key, 'hides', tier, group, templateIndex)\n",
     "tests": [
       "test/net/foundingredients.test.js"
     ],

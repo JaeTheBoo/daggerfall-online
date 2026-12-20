@@ -80,12 +80,13 @@ carries its Enhanced Plus kit role, so themes and the Grimoire dress it. The acc
 
 - Nothing costs more than $30 (the owner): `SHOP_PRICE_CAP`, and `SHOP_AURUM_CAP` at `SHOP_AURUM_PER_DOLLAR` (100).
 - Nothing is sold for money, Aurum included (the owner).
-- Every item is cosmetic and gives no power in the game; renown is power, so nothing sells it.
+- Every item but the two respec scrolls is cosmetic and gives no power in the game; renown is power, so nothing
+  sells it (the owner).
 - Portal skins apply to both companion and Portal Stone portals; kill effects are worn from the profile (the owner).
 - A setting hides the shop, off by default (the owner): `port:shopHidden` in `src/systems/uiPrefs.js`. On, the pause
   screen draws no gem. Aurum, items and the Folios are untouched.
 - Admins hold every shop item, always (the owner): `server-account/src/titles.js` `holdsAll`. Nothing held is sold to
-  an Admin.
+  an Admin. A respec scroll is never held, so an Admin buys one as anyone does.
 - Every ware is timed by the owner through `SHOP_FEATURED`; open all: a window never holds a sale back (the owner).
 - Online, the token carries `fx`, the effects kit: kill, portal and mount, `0` for none (`src/net/effectLaw.js`), so
   nobody can show an effect they do not own. The pose carries the kill count, place and body height (`xk`, `xp`, `xh`).

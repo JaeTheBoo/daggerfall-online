@@ -2,17 +2,18 @@
 // SEA-SQUARE - ships went in circles at the coasts past the Bay, and voyages port to port stuck there: DFU's kernel builds
 // a map pixel's square between the bytes of columns x - 1 and x and rows y - 1 and y, so a byte is its square's south-east
 // corner, and the lanes and the voyages read it as the square's middle; COAST-PORT - coastal cities with no port: only a
-// city the lore flags stood one. Synthetic pins first; then the freeware's own world where ARENA2_PATH names it.
+// city the lore flags stood one. Synthetic pins first; then the lore land over the player's data where ARENA2_PATH names it.
 import '../../modsOff.js';
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { installLoreWorld } from '../../loreWorld.mjs';
 import { kernelTerms, squareCornersAll } from '../../../src/world/terrain/terrainSampler.js';
 import { WoodsFile } from '../../../src/formats/woodsFile.js';
 import { CLIMATES } from '../../../src/formats/mapsFile.js';
 import { worldLaneWater, crossLanes, BEYOND_LANE_MAX_PX } from '../../../src/scenes/naval/worldLanes.js';
-import { roadsteadOf, laneNetwork } from '../../../src/systems/naval/seaLanes.js';
+import { roadsteadOf, laneNetwork, ROADSTEAD_PX, ROADSTEAD_ROOMY_PX } from '../../../src/systems/naval/seaLanes.js';
 import { seaLegWindow, seaLegBuiltAt, seaLegMark, SEA_LEG_UNBUILT } from '../../../src/systems/travel/seaMark.js';
 import { createTravelOptions, readTravelOptionsSettings } from '../../../src/systems/travel/travelOptions.js';
 import { mapPixelWorldOrigin, MP_WORLD_UNITS } from '../../../src/systems/travel/travelPaths.js';
@@ -67,6 +68,10 @@ test('SEA-SQUARE a roadstead past the Bay: of a ring\'s open pixels the one with
   const port = { id: 1, name: 'A', px: 100, py: 100 };
   assert.deepEqual(roadsteadOf(port, open), { x: 99, y: 100 }, 'the Bay\'s: the first nearest in the ring\'s order');
   assert.deepEqual(roadsteadOf(port, open, true), { x: 100, y: 101 }, 'past the Bay: the roomiest');
+  // past the Bay a ring farther: the square law's water a pixel off the shore the port law reads
+  assert.equal(ROADSTEAD_ROOMY_PX, ROADSTEAD_PX + 1);
+  const off = (x, y) => y >= 100 + ROADSTEAD_ROOMY_PX;
+  assert.deepEqual([roadsteadOf(port, off), roadsteadOf(port, off, true)], [null, { x: 100, y: 104 }], 'four rows off: the Bay\'s none, past it the roomy ring');
   const two = [port, { id: 2, name: 'B', px: 300, py: 100 }];
   assert.deepEqual(laneNetwork(two, open, BEYOND_LANE_MAX_PX, true)[0].a.road, { x: 100, y: 101 });
   assert.deepEqual(laneNetwork(two, open, BEYOND_LANE_MAX_PX)[0].a.road, { x: 99, y: 100 });
@@ -74,7 +79,9 @@ test('SEA-SQUARE a roadstead past the Bay: of a ring\'s open pixels the one with
   const far = { id: 2 ** 20 + 5, name: 'Far', px: 100, py: -200 };
   const farOpen = (x, y) => y < 0 && (y >= -199 || (x === 100 && y === -201));
   assert.deepEqual(roadsteadOf(far, farOpen), { x: 100, y: -201 });
-  const lanes = crossLanes([far], [{ id: 7, name: 'Bay', px: 100, py: 2 }], farOpen, (x, y) => y >= 0 && y <= 1, new Uint8Array(1000 * 500).fill(1));
+  setTamrielFit({ ox: 0, oy: 500, ppu: 10 }); setTamrielTrace({ w: 120, h: 100, land: new Uint8Array(120 * 100), province: new Uint8Array(120 * 100) });   // the sea past the Bay
+  const sea = { mouths: [{ at: [100, 0], out: [100, -1], run: [{ x: 100, y: -1 }] }], seaward: new Uint8Array(1000 * 500).fill(1) };
+  const lanes = crossLanes([far], [{ id: 7, name: 'Bay', px: 100, py: 2 }], farOpen, (x, y) => y >= 0 && y <= 1, sea);
   assert.deepEqual(lanes[0]?.b.road, { x: 100, y: -199 }, 'a crossing lane\'s far roadstead the roomiest');
 });
 
@@ -139,20 +146,18 @@ test('COAST-PORT a place the open sea bears on is a port, whatever the lore says
   assert.deepEqual([by('Lore').by, by('Lore').port], [-300, true], 'the lore\'s port on its shore, as TESA6 stands it');
 });
 
-// ── THE FREEWARE'S OWN WORLD ───────────────────────────────────────
+// ── THE LORE LAND OVER THE PLAYER'S DATA ───────────────────────────
 
 const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'BLOCKS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
+const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'BLOCKS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 const realSkip = HAVE ? false : 'ARENA2_PATH not set (sh tools/fetch-data.sh)';
 const P = 819.2;
 
-/** The world past the Bay as the game stands it: the trace at the freeware's fit, the composed ground, the places and their
+/** The world past the Bay as the game stands it: the lore land's trace and fit, the composed ground, the places and their
  *  ports, the lanes' water - and the water a hull floats on, the kernel's own tiles a pixel (a tile is record 0). */
 async function realWorld() {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
   const bytes = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
   const { groundMaps, groundWoods, tamrielClimateAt } = await import('../../../src/world/tamriel/tamrielGround.js');
   const { isWaterPixel } = await import('../../../src/ui/overworldModel.js');
@@ -162,9 +167,7 @@ async function realWorld() {
   const { createWorldPorts } = await import('../../../src/world/worldWide/worldPorts.js');
   const { pastBayPlaceRows } = await import('../../../src/world/pastBayRows.js');
   const { generatePixelTerrain } = await import('../../../src/world/terrain/terrainGen.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
   groundMaps(maps);
   const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
@@ -186,21 +189,21 @@ async function realWorld() {
   return { maps, ground, water, ports, lw, floats, tamrielClimateAt };
 }
 
-test('SEA-SQUARE (ARENA2): every roadstead past the Bay floats a hull at the scale it sails - where the byte\'s law stood 7 of the lore\'s 26 but the capitals\' on land (Gilane\'s 250 m from the water), and 3 of the coast\'s 7 (mutants: the byte\'s own law)', { skip: realSkip }, async () => {
+test('SEA-SQUARE (ARENA2): every roadstead past the Bay floats a hull at the scale it sails - where the byte\'s law stood 22 of the lore\'s 38 but the capitals\' on land, and 6 of the coast\'s 13 (mutants: the byte\'s own law)', { skip: realSkip }, async () => {
   const w = await realWorld();
   const { capitalOnPixel } = await import('../../../src/world/tamrielCapitals.js');
   const ours = w.ports.filter((p) => !capitalOnPixel(p.px, p.py));
-  assert.equal(ours.length, 32, 'the ports past the Bay but the capitals\' (their water their plans\' own)');
+  assert.equal(ours.length, 51, 'the ports past the Bay but the capitals\' (their water their plans\' own)');
   const centre = (r) => w.floats((r.x + 0.5) * P, (499 - r.y + 0.5) * P);
   const byte = (x, y) => w.water(x, y) && w.tamrielClimateAt(x, y) === CLIMATES.Ocean;
   const before = ours.filter((p) => { const r = roadsteadOf(p, byte); return r && !centre(r); }).map((p) => p.name).sort();
-  assert.deepEqual(before, ['Elden Root', 'Gilane', 'Haven', 'Lilmoth', 'Necrom', 'Rihad', 'Soulrest', 'Southpoint', 'Tear', 'Thorn'], 'the report: the byte\'s law put these on land - seven of the lore\'s ports, three of COAST-PORT\'s');
+  assert.deepEqual(before, ['Alabaster', 'Androcles', 'Anvil', 'Archon', 'Bluethorn', 'Dusk', 'Ebonheart', 'Firsthold', 'Gaebinder', 'Hegathe', 'Kjeld', 'Lilmoth', 'Mistral', 'Necrom', 'Rihad', 'Sadrith Mora', 'Senchal', 'Shimmerene', 'Sihan', 'Skywatch', 'South Guard', "Stros M'Kai", 'Sunhold', 'Ulris', 'Vivec', 'Vulkhel Guard', 'Winterhold', 'Woodhearth'], 'the byte\'s law puts these on land - twenty-two of the lore\'s ports, six of COAST-PORT\'s');
   const now = ours.map((p) => ({ p, r: roadsteadOf(p, w.lw.open, true) }));
-  assert.ok(now.every(({ r }) => r), 'every port still has its roadstead');
+  assert.deepEqual(now.filter(({ r }) => !r).map(({ p }) => p.name), [], 'every port still has its roadstead');
   assert.deepEqual(now.filter(({ r }) => !centre(r)).map(({ p }) => p.name), [], 'every roadstead on water a hull floats on');
 });
 
-test('SEA-SQUARE (ARENA2): a voyage port to port past the Bay sails no leg over land - its legs aimed as Travel Options aims them over the ground the kernel builds, where the square\'s middle had them run kilometres ashore (Hegathe to Gilane, Rihad to Taneth, Haven to Southpoint; the landfall\'s own run ashore aside) (mutants: the window the square\'s)', { skip: realSkip }, async () => {
+test('SEA-SQUARE (ARENA2): a voyage port to port past the Bay sails no leg over land - its legs aimed as Travel Options aims them over the ground the kernel builds, where the square\'s middle has them run kilometres ashore (Hegathe to Gilane, Rihad to Taneth, Southpoint to Senchal; the landfall\'s own run ashore aside) (mutants: the window the square\'s)', { skip: realSkip }, async () => {
   const w = await realWorld();
   const { planRoute, routeLegs, routeGround } = await import('../../../src/systems/travel/travelRoute.js');
   const { WATER_BYTE } = await import('../../../src/world/roadsProducer.js');
@@ -224,7 +227,7 @@ test('SEA-SQUARE (ARENA2): a voyage port to port past the Bay sails no leg over 
     return { worst, legs };
   };
   const by = (n) => /** @type {any} */ (w.ports.find((p) => p.name === n));
-  for (const [a, b] of [['Hegathe', 'Gilane'], ['Rihad', 'Taneth'], ['Haven', 'Southpoint']]) {
+  for (const [a, b] of [['Hegathe', 'Gilane'], ['Rihad', 'Taneth'], ['Southpoint', 'Senchal']]) {
     const from = roadsteadOf(by(a), w.lw.open, true), to = { x: by(b).px, y: by(b).py };
     const was = sail(from, to, mapPixelWorldOrigin), now = sail(from, to, seaLegWindow);
     assert.ok(was.worst > 200, `${a} to ${b} at the squares' middles: ${was.worst} m ashore`);
@@ -236,9 +239,11 @@ test('SEA-SQUARE (ARENA2): the report - a packet bound for Gilane makes her port
   const w = await realWorld();
   const { sea } = await import('../../navalSea.mjs');
   const { packetsAt, pursue } = await import('../../../src/systems/naval/seaLanes.js');
-  const { beyondLaneWay } = await import('../../../src/scenes/naval/worldLanes.js');
+  const { beyondLaneWay, beyondReaches, beyondFarPath } = await import('../../../src/scenes/naval/worldLanes.js');
   const { LINER_PORT_M } = await import('../../../src/scenes/naval/navalHost.js');
-  const lane = laneNetwork(w.ports, w.lw.open, BEYOND_LANE_MAX_PX, true).find((l) => [l.a.name, l.b.name].sort().join() === 'Gilane,Hegathe');
+  const net = laneNetwork(w.ports, w.lw.open, BEYOND_LANE_MAX_PX, true).find((l) => [l.a.name, l.b.name].sort().join() === 'Gilane,Hegathe');
+  // a lane with no way under its cap runs at its own length over the picture's whole sea, as the world's lanes run it
+  const lane = net && (beyondReaches(net, w.lw.openNative) ? net : { ...net, path: beyondFarPath(net, w.lw.openNative) });
   const way = beyondLaneWay(/** @type {any} */ (lane), w.lw.openNative);
   assert.ok(lane && way, 'the lane and its way');
   const toGilane = lane.b.name === 'Gilane';
@@ -268,14 +273,14 @@ test('SEA-SQUARE (ARENA2): the report - a packet bound for Gilane makes her port
   assert.ok(Math.abs(turn) < Math.PI, `no circle on the way in: ${Math.round((turn * 180) / Math.PI)} degrees`);
 });
 
-test('COAST-PORT (ARENA2): the coast\'s cities the lore never flagged are ports - Farrun, Shornhelm, Blacklight, Tear, Thorn, Elden Root and Silinorin, a village of Sumurset - and Ald\'ruhn, three pixels off the sea, is none; Anvil and Leyawiin stay inland on this picture (mutants: the ring unread; the lore\'s word alone)', { skip: realSkip }, async () => {
+test('COAST-PORT (ARENA2): the coast\'s places the lore never flagged are ports - thirteen towns and villages, Hawksley, Grecher and Xergulus among them - and Baegten, three pixels off the sea, is none; Blacklight and Farrun stay inland on this land (mutants: the ring unread; the lore\'s word alone)', { skip: realSkip }, async () => {
   const w = await realWorld();
   const { CITIES } = await import('../../../src/world/tamriel/tamrielGeography.js');
   const { arenaPixels } = await import('../../../src/world/arenaPlaces.js');
   const lore = new Set(CITIES.filter((c) => c.port).map((c) => c.name));
-  assert.deepEqual(arenaPixels().stood.filter((p) => p.port && !lore.has(p.name)).map((p) => p.name).sort(), ['Blacklight', 'Elden Root', 'Farrun', 'Shornhelm', 'Silinorin', 'Tear', 'Thorn']);
+  assert.deepEqual(arenaPixels().stood.filter((p) => p.port && !lore.has(p.name)).map((p) => p.name).sort(), ['Androcles', 'Bluethorn', 'Gaebinder', 'Grecher', 'Hawksley', 'Kjeld', 'Kjis', 'Mosslake', "S'this", 'Sihan', 'Ulrald', 'Ulris', 'Xergulus']);
   const names = new Set(w.ports.map((p) => p.name));
-  for (const n of ['Farrun', 'Shornhelm', 'Blacklight', 'Tear', 'Thorn', 'Elden Root', 'Silinorin']) assert.ok(names.has(n), `${n}: a port of the sea`);
-  for (const n of ['Ald\'ruhn', 'Anvil', 'Leyawiin']) assert.ok(!names.has(n), `${n}: none`);
-  assert.equal(w.ports.length, 36);
+  for (const n of ['Androcles', 'Bluethorn', 'Gaebinder', 'Grecher', 'Hawksley', 'Kjeld', 'Kjis', 'Mosslake', "S'this", 'Sihan', 'Ulrald', 'Ulris', 'Xergulus']) assert.ok(names.has(n), `${n}: a port of the sea`);
+  for (const n of ['Baegten', 'Blacklight', 'Farrun']) assert.ok(!names.has(n), `${n}: none`);
+  assert.equal(w.ports.length, 55);
 });

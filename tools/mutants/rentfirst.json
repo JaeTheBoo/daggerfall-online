@@ -11,12 +11,13 @@
   },
   {
     "name": "RENTFIRST-seat-key-read-as-none",
-    "file": "src/systems/serviceActs.js",
-    "old": "const buildingKey = roomKey % LAYOUT_TAG || LAYOUT_TAG;",
-    "new": "const buildingKey = roomKey % LAYOUT_TAG;",
+    "file": "src/world/interior/layoutRoomKey.js",
+    "old": "const buildingKey = roomNumber % LAYOUT_TAG_UNIT || LAYOUT_TAG_UNIT;",
+    "new": "const buildingKey = roomNumber % LAYOUT_TAG_UNIT;",
     "tests": [
       "test/server/rent_firstbuilding.test.js",
-      "test/systems/serviceacts.test.js"
+      "test/systems/serviceacts.test.js",
+      "test/world/layoutRoomKey.test.js"
     ],
     "why": "the judge reads the first building's seat as no building, and refuses its room"
   }

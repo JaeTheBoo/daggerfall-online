@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { validStaffDestination, validStaffTeleportIn, validStaffTeleportOut, notePlace } from '../../src/net/staffTeleport.js';
 import { parseClient, egSite, validEgIn, WORLD_PIXEL_BOUND, validOwIn, validOwOut, SOCIAL_ROOM, RELAY_VERSION, worldRoom, relaySupportsWorldWide } from '../../src/net/wire.js';
 import { validEgArchWord, egArchSite } from '../../src/scenes/eliteGates/egArch.js';
-import { CITIES } from '../../src/world/tamriel/tamrielGeography.js';
+import { CITIES, provinceAt } from '../../src/world/tamriel/tamrielGeography.js';
 import { pictureToBay, setTamrielFit, inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
 import { owFoldGraves, newOwLedger } from '../../src/net/overworldLaw.js';
@@ -23,18 +23,21 @@ import { codeOnly } from '../codeOnly.mjs';
 
 setTamrielTrace(null); setTamrielFit(null);   // the authored shape and fit: no player's picture in the suite
 
-/** A capital's map pixel past the Bay (the authored fit): Solitude north of the Bay's top edge, the Imperial City east of
- *  its right edge, Alinor west of its left edge and south of its bottom - each axis past the Bay's 0..999 x 0..499 once. */
-const at = (name) => { const c = CITIES.find((x) => x.name === name); const [x, y] = pictureToBay(c.at[0], c.at[1]).map(Math.floor); return { x, y }; };
-const SOLITUDE = at('Solitude'), IMPERIAL = at('Imperial City'), ALINOR = at('Alinor');
+/** Map pixels past the Bay (the authored fit): Solitude north of the Bay's top edge, the Imperial City east of its right
+ *  edge, Summerset's west coast west of its left edge and south of its bottom - each axis past the Bay's 0..999 x 0..499
+ *  once. No city stands west of the Bay, so the west probe is a point of Summerset's land. */
+const pixelOf = ([u, v]) => { const [x, y] = pictureToBay(u, v).map(Math.floor); return { x, y }; };
+const at = (name) => pixelOf(CITIES.find((x) => x.name === name).at);
+const SOLITUDE = at('Solitude'), IMPERIAL = at('Imperial City'), WEST_COAST = pixelOf([52, 186]);
 
-test('R2 the probes stand past the Bay: Solitude north of it, the Imperial City east, Alinor west and south', () => {
-  for (const p of [SOLITUDE, IMPERIAL, ALINOR]) assert.equal(inBay(p.x, p.y), false);
-  assert.ok(SOLITUDE.y < 0 && IMPERIAL.x >= 1000 && ALINOR.x < 0 && ALINOR.y >= 500);
+test('R2 the probes stand past the Bay: Solitude north of it, the Imperial City east, Summerset\'s west coast west and south', () => {
+  for (const p of [SOLITUDE, IMPERIAL, WEST_COAST]) assert.equal(inBay(p.x, p.y), false);
+  assert.ok(SOLITUDE.y < 0 && IMPERIAL.x >= 1000 && WEST_COAST.x < 0 && WEST_COAST.y >= 500);
+  assert.equal(provinceAt(52, 186)?.key, 'Sumurset', 'the west probe on land');
 });
 
 test('R2-1 staff /tp reaches a player past the Bay: a destination there is lossless on the client and through the relay\'s projection both ways, and a where note there is placed (mutants: the Bay\'s 0..999 x 0..499 again; the bound past the wire\'s)', () => {
-  for (const pixel of [SOLITUDE, IMPERIAL, ALINOR]) {
+  for (const pixel of [SOLITUDE, IMPERIAL, WEST_COAST]) {
     const ext = { kind: 'exterior', pixel, pos: [pixel.x * 32768 + 12.5, 40.25, (499 - pixel.y) * 32768 + 7.75], yaw: 0.5, pitch: -0.1 };
     assert.deepEqual(validStaffDestination(ext), ext, `${pixel.x},${pixel.y}`);
     const dungeon = { ...ext, kind: 'dungeon', mapId: 500123 };
@@ -53,7 +56,7 @@ test('R2-1 staff /tp reaches a player past the Bay: a destination there is lossl
 });
 
 test('R2-2 an Elite Breach\'s arch past the Bay: its site is a site, so the open leaves the client (validEgIn), the relay keeps it (parseClient) and every member stands it (validEgArchWord) - the key is no longer staked for a word that is never sent (mutants: the Bay\'s bounds on the site, either axis)', () => {
-  for (const p of [SOLITUDE, IMPERIAL, ALINOR]) {
+  for (const p of [SOLITUDE, IMPERIAL, WEST_COAST]) {
     const site = egArchSite([p.x * 819.2 + 409.6, 12, 380.25], 1.5, p.x, p.y, [p.x * 819.2, 0, 0]);
     assert.deepEqual(site, { px: p.x, py: p.y, x: 409.6, y: 12, z: 380.25, yaw: 1.5 });
     assert.deepEqual(egSite(site), site, `${p.x},${p.y}`);
@@ -70,7 +73,7 @@ test('R2-2 an Elite Breach\'s arch past the Bay: its site is a site, so the open
 
 test('R2-3 a headstone past the Bay is owed to its cell and locked for the party: its place `g<px>,<py>` reads back to the world\'s pixel, the word leaves the client (validOwIn), the cell folds it into its ledger (owFoldGraves) and says it back (validOwOut) - GRAVE-PARTY\'s own field bug, past the Bay (mutants: the Bay\'s three digits in the place; the Bay\'s bounds on the row)', () => {
   const M = 1_000_000;
-  for (const p of [SOLITUDE, IMPERIAL, ALINOR]) {
+  for (const p of [SOLITUDE, IMPERIAL, WEST_COAST]) {
     const m = GRAVE_LOC_RE.exec(`g${p.x},${p.y}`);
     assert.ok(m, `g${p.x},${p.y}`);
     assert.deepEqual([Number(m[1]), Number(m[2])], [p.x, p.y]);
@@ -116,11 +119,11 @@ test('R2 THE OLDER RELAY: a word naming a pixel past the Bay goes only to a rela
     // the cell past the Bay: a headstone's row
     const c = fakeSocketClass();
     const cs = new OnlineSession({ url: 'wss://relay.test', name: 'Bran', id: 'peer-bran', secret: 'secret-bran', WebSocketImpl: c.FakeWS, presence: false });
-    const room = worldRoom(ALINOR.x, ALINOR.y);
+    const room = worldRoom(WEST_COAST.x, WEST_COAST.y);
     cs.join(room); const cws = c.sockets[0]; cws.open();
     cws.receive({ t: 'welcome', id: 'peer-bran', peers: [], n: 1, v });
     assert.equal(cs.owGraveOk, true, `${v}: a relay that keeps the graves`);
-    assert.deepEqual(cs.sendOverworld('gr', [[ALINOR.x, ALINOR.y, 3]]), world ? [[ALINOR.x, ALINOR.y, 3]] : [], `${v}: a headstone past the Bay`);
+    assert.deepEqual(cs.sendOverworld('gr', [[WEST_COAST.x, WEST_COAST.y, 3]]), world ? [[WEST_COAST.x, WEST_COAST.y, 3]] : [], `${v}: a headstone past the Bay`);
     assert.equal(c.sockets[0].sent.map((x) => JSON.parse(x)).filter((m) => m.t === 'ow').length, world ? 1 : 0);
     cs.leave();
   }

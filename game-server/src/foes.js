@@ -63,11 +63,11 @@ import { spellFlight } from './spellFlight.js';
 import { wearDungeonMarks, wearStreetMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { wearAllyTeam, allyLevelOf } from '../../src/systems/dungeon/foeMarks.js';
 import { wildsScalingOf } from './wilds.js';
-import { buildScaling, roomChallenge, seatScaleOf } from './seatChallenge.js';
+import { answersSeatHero, buildScaling, roomChallenge, seatScaleOf } from './seatChallenge.js';
 import { parkLed, bodyStays } from './ledCarry.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
-import { rollAtSeat } from './seatRolls.js';
+import { dodgingWords, rollAtSeatHeard } from './seatRolls.js';
 import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
 import { BLOW_REFUSALS, countRefusal, refusalReasons } from './refusalTally.js';
@@ -92,7 +92,7 @@ import { standElite } from './eliteStand.js';
 import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
 import { undercroftPopulation, undercroftFoes } from '../../src/world/arena/arenaUndercroft.js';
 import { drownFoes } from './abyssFoes.js';
-import { noteFoeStruck, noteRoomStood } from './balanceLog.js';
+import { noteFelledBlow, noteFoeStruck, noteRoomStood } from './balanceLog.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -312,6 +312,7 @@ export class RoomFoes {
     }
     // A foe of the street stood on its page's ask wears the marks that page named, by the street's own rule.
     if (e.street) wearStreetMarks(entity, { ...e.street, scaling: this._ledScaling(entity, basics, e.street) });
+    if (answersSeatHero(e, asTold)) entity.answersHero = true;
     if (e.ally) wearAllyTeam(entity);
     // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its
     // blow and its guard. Its body's list is rolled apart (loot.js), and a piece past its kit reached it alive.
@@ -532,7 +533,7 @@ export class RoomFoes {
       seat.sheet ??= stockSheet();
       const weapon = chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.t]);
       armHeldReflect(this, f, seat, nowMs);
-      const rolled = rollAtSeat(f.entity, () =>
+      const { dmg: rolled, resolution } = rollAtSeatHeard(f.entity, seat, () =>
         this.blowRoll(f, seat.sheet, weapon, {
           onMonsterHit: (_attacker, _target, hit) => hits.push(hit),
           onInflictPoison: (_attacker, _target, poison) => (harm.pt = poison),
@@ -541,6 +542,7 @@ export class RoomFoes {
       );
       noteChallenge(seat, f, nowMs, this);
       harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), foeFighters(f, nowMs), seat));
+      Object.assign(harm, dodgingWords(resolution, harm.dmg));
       if (hits.length) harm.mh = hits;
       this.vitals.harm(seat, f, harm.dmg, nowMs, harm);
       seatThorns(this, seat, f, harm, nowMs);
@@ -728,11 +730,13 @@ export class RoomFoes {
   /**
    * A seat's blow or shot whose own roll felled its foe: the weapon's strike spell or a power's follow-up took the last
    * health first. The blow still connected, as DFU plays a hit whatever its Strikes payload did
-   * (FormulaHelper.CalculateAttackDamage), so its on-hit powers run and its page is told the damage it rolled.
-   * Answers that damage, 0 for a miss. @param {any} seat @param {any} foe the felled foe
-   * @param {number} rolledDamage @param {number} nowMs @param {{ kind: string, weapon?: any }} how as `_land` had it
+   * (FormulaHelper.CalculateAttackDamage), so its on-hit powers run, its page is told the damage it rolled and the
+   * balance log counts it (noteFelledBlow). Answers that damage, 0 for a miss. @param {any} seat
+   * @param {any} foe the felled foe @param {number} rolledDamage @param {number} nowMs
+   * @param {{ kind: string, weapon?: any }} how as `_land` had it @param {any} [source] as `_land` had it
    */
-  blowOnFelledFoe(seat, foe, rolledDamage, nowMs, how) {
+  blowOnFelledFoe(seat, foe, rolledDamage, nowMs, how, source = null) {
+    noteFelledBlow(foe, seat, { dmg: Math.max(0, rolledDamage), how, source, ally: heldAlly(foe) }, nowMs);
     if (!(rolledDamage > 0)) return 0;
     this.vitals.weaponLanded(seat, nowMs, foe, rolledDamage, how);
     return rolledDamage;
@@ -984,6 +988,8 @@ export class RoomFoes {
     // What the server holds on a led foe, which its page shows, since only its page moves it and swings it.
     const fx = f.led && !f.dead ? lingerList(e) : [];
     if (fx.length) r.fx = fx;
+    // each drain that left a led foe with no fatigue: its page staggers its brain at each new count
+    if (f.led && !f.dead && f.emptyDrains) r.xd = f.emptyDrains;
     if (f.gender === 'female') r.x = 1;
     // An asked foe names its asker and the ask's number, so each page finds its own foe, or its puppet of it.
     if (f.asked && (full || !f.askSent)) {
@@ -1011,7 +1017,7 @@ export class RoomFoes {
     if (traited) Object.assign(r, traitWire(e));
     // a held revenant that is down, and its last stands so far: its page plays what comes next
     Object.assign(r, revenantWire(f));
-    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
+    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''},${r.xd ?? ''},${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
     // Its wind-up, its stagger and its overreach, as a room host streams its own: each client draws them on its puppet.
     const sent = key + windupWire(f, r);
     if (!full && f.sent === sent && f.maxSent) return null;

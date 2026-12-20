@@ -96,17 +96,14 @@ test('SEA-TAUT in slices (PLAN-SLICES; AUDIT FB1029g F2): the pull counts each p
 
 test('SEA-TAUT with ARENA2: forty voyages past the Bay between open waters sail within a hundredth of the straight line nine times in ten (measured before, the planner at main\'s 043338ef6: median 1.173, p90 1.364, max 1.403) (mutants: the pull; the floods\' diagonal)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+  const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../../src/world/tamriel/tamrielFrame.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
   const { groundWoods, groundMaps, tamrielClimateAt, dropGroundCache } = await import('../../../src/world/tamriel/tamrielGround.js');
   const { isWaterPixel } = await import('../../../src/ui/overworldModel.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   try {
     const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
     const ground = groundWoods(woods);
@@ -117,8 +114,9 @@ test('SEA-TAUT with ARENA2: forty voyages past the Bay between open waters sail 
     let seed = 7;
     const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 2 ** 32);
     const ratios = [];
+    // the open ocean west of Sumurset, a few isles in it - not Sumurset's own coasts, whose land stands across the lines
     while (ratios.length < 40) {
-      const a = { x: Math.floor(-150 + rnd() * 500), y: Math.floor(550 + rnd() * 1200) }, b = { x: Math.floor(-150 + rnd() * 500), y: Math.floor(550 + rnd() * 1200) };
+      const a = { x: Math.floor(-650 + rnd() * 500), y: Math.floor(500 + rnd() * 1200) }, b = { x: Math.floor(-650 + rnd() * 500), y: Math.floor(500 + rnd() * 1200) };
       const d = Math.hypot(b.x - a.x, b.y - a.y);
       if (!open(a.x, a.y) || !open(b.x, b.y) || d < 80 || d > 450) continue;
       const plan = planSeaLanes(a, b, { seaWater: water, isWater: water, sea: { start: 'sea', goal: 'sea' } });

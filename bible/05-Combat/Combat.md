@@ -44,6 +44,13 @@ every fight.
   hits land at once with no roll of their own, each with its own number tagged Quick Cut, and the balance log counts
   them as a `power`. The page's strike, a game server's seat blow and a relay body's blow all land them through
   `lootFollowUps` (`src/systems/loot/lootPowers.js`). Never offline, at a player or at a warded foe.
+- **Bows** (`src/combat/bowBloom.js`): a quick shot blooms its aim and loses damage. A bow's own shot within its
+  bow's window of the last loses 20%, and 20% more for each quick shot in a row, up to 80% (BOW-FAST). The Short
+  Bow's window is 0.75 s, the Long Bow's 1.25 s, and the Long Bow's draw multiplies each shot by 1.5 (BOW-KINDS).
+  Techniques and guns carry no stacks and leave them as they stood. A bow can loose again inside its window, so the
+  game shows the pace: a ring at the crosshair fills until the next shot lands whole, with a red pip for each stack
+  it would carry (`src/ui/bowPaceMark.js`). The Stats page names the window as Full damage and the Long Bow's Draw.
+  Online the game server counts the stacks on its own clock, with the seat's slack (`11-Multiplayer/Server-Combat.md`).
 - **Foes** use the same formulas and machine through the enemy port (`Characters-Arc.md`), with their equipment and
   per-part armour from `src/combat/enemyEquipment.js`.
 - **Voices** (`src/combat/combatVoices.js`) and blood (`Blood-Arc.md`) answer hits.
@@ -54,6 +61,7 @@ every fight.
 - The player's swing is the port's own law, not DFU's hyperbola: do whatever is most detailed, departures allowed
   where better (Mac). Short blades swing faster (the owner).
 - A short blade's blow lands again in smaller follow-up hits, more of them the smaller the blade (the owner).
+- A bow's quick shot loses damage, and the game shows the pace at the crosshair and on the Stats page (the owner).
 - A blow is never quicker than 0.45 s or slower than 2 s, and a frame is never zero.
 - The Morrowind arm's blows scale with attack speed (Mac).
 - A backstab always lands its whole bonus, with no multiplier of its own. Only the Critical Strike skill and other
@@ -64,9 +72,9 @@ every fight.
 The formulas, machine and first-person sprite follow `FormulaHelper.cs`, `WeaponManager.cs` and `FPSWeapon.cs`.
 Departures: the swing law (DFU's `GetMeleeWeaponAnimTime`, `3 * (115 - Speed) / 980` a frame, runs four times as fast
 at Speed 100 as at 50); the backstab (DFU's `CalculateBackstabChance` and `CalculateBackstabDamage` make the skill a
-chance of triple damage and add it to the chance to hit); the Morrowind arms; the techniques and martial paths; online
-combat; the sight of a body the relay runs (DFU's `IsPositionInCameraView` tests a body's centre, which stands far
-over the eye on a tall boss and off the screen beside a short one).
+chance of triple damage and add it to the chance to hit); the Morrowind arms; the techniques and martial paths; a
+bow's quick shot and its pace mark; a player's Dodging, its own roll after the clamp (`Balance-Arc.md`); online combat; the sight of a body the relay runs (DFU's `IsPositionInCameraView`
+tests a body's centre, which stands far over the eye on a tall boss and off the screen beside a short one).
 
 ## Pages
 
@@ -86,6 +94,9 @@ over the eye on a tall boss and off the screen beside a short one).
   `test/characters/backstab.test.js`
 - `src/combat/shortBladeFollowUps.js` - a short blade's follow-up hits; `test/combat/short_blade_follow_ups.test.js`,
   `test/server/gameserver_seatpowers.test.js`
+- `src/combat/bowBloom.js`, `src/ui/bowPaceMark.js` - a quick shot's bloom and stacks, and the pace mark;
+  `test/combat/bow_pace.test.js`, `test/ui/bow_pace_mark.test.js`, `test/combat/combatStats.test.js`,
+  `tools/mutants/bow_pace.json`
 - `src/characters/weaponStates.js` - the swing machine and the swing law
 - `src/combat/swingLaw.js` - the weapon the swing reads
 - `src/combat/playerWeapon.js`, `src/combat/fpsWeapon.js`, `src/combat/weapon/weaponRig.js` - the player's weapon

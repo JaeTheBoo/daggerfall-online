@@ -56,6 +56,7 @@ import { stockServed, stockEnter, stockMount, stockFor, stockPending, stockType 
 import { isShop } from '../../systems/shopStock.js';
 import { BUILDING_TYPES } from '../buildingNames.js';
 import { createInteriorRoomLoot } from './interiorRoomLoot.js'; // OUTDOOR-LOOT: the cupboards' room law
+import { LAYOUT_TAG_UNIT } from './layoutRoomKey.js';
 
 /** The room's own key for a building - the SAME spelling roomKeyFor mints for the relay room (the map id unsigned,
  *  AUDIT WORLD34 A2), so the memory's `locationKey` and the room agree by construction. */
@@ -78,7 +79,7 @@ export function layoutRoomKey(buildingKey, layout = null) {
     LAYOUT_ROOM_MODS.forEach((m, i) => {
       if (layout.split('+').some((p) => p.split('@')[0] === m)) tag |= 1 << i;
     });
-  return buildingKey + tag * 0x1000000;
+  return buildingKey + tag * LAYOUT_TAG_UNIT;
 }
 
 /** AUDIT WORLD6a A1: THE WIRING BAG, MINTED HERE. The interior mode built its bag with the key spelled `key` and

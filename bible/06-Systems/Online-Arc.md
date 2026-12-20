@@ -111,6 +111,22 @@ its owner says who may enter (`HOME_ENTRIES`: private, party, public, guild). Th
 (`bible/11-Multiplayer/Yard-Cells.md`) and hire vendors. A guild may own one home as its hall (`src/net/hallLaw.js`).
 A home bought offline stays offline.
 
+**A home on moved ground.** A countryside place past the Bay takes its id from its pixel, so a countryside home
+claimed on an older land names other ground now. Each home row carries the land it was claimed on (`land`,
+`src/world/tamriel/landLaw.js` `LAND_LAW`). A countryside claim, deed or hall that does not name today's land is asked
+to update (`src/net/landRefundLaw.js` `claimLandOk`). A Bay, capital or Arena home keeps its place and its building.
+
+**The refund.** The minute clock gives back an older land's countryside homes, a few at a time, each in one batch
+(`server-account/src/landRefunds.js`). The home and its pieces go. What was paid for the house, its pieces and any
+rent held goes to the buying character's bank, or as a letter of credit in its pack where it has no account, or by
+mail where that character is gone. A hall pays its guild's treasury.
+
+**The goods.** Every live character of the account gives up its own things and chest goods in the home's scene
+(`takeHomeScenes`). They and the shared chests' goods go to the account's mailbox, a piece each, with a letter; a
+hall's go to its guildmaster. The trader's listings close and come back at the market. A piece placed during the
+refund fails it, and the next minute tries again. A record that will not move holds the home back a day
+(`land_refunds`, `held`).
+
 **The yard's height.** A yard piece stands at most `DECOR_YARD_HIGH` (8 m) up, at both ends (`src/net/decorLaw.js`
 `decorYardHighOk`). Above `YARD_FREE_HIGH` (4 m) the client takes a piece only on or against its house: its place or
 its footprint over what the house covers seen from above (inside its walls, and every level roof past them, a porch's
@@ -168,6 +184,7 @@ DFU has no multiplayer. Where online play changes a single-player law: death res
 - `src/systems/deathRespawn.js`, `src/systems/deathPenalty.js`, `src/net/realm/deathToll.js` - the online death
 - `src/net/homeLaw.js`, `src/net/decorLaw.js`, `src/net/hallLaw.js` - homes, decor, guild halls
 - `src/scenes/homeYards.js`, `src/systems/decor/decorPlacer.js` - a yard's lot and height, a picture hung on a wall
+- `src/net/landRefundLaw.js`, `server-account/src/landRefunds.js` - a countryside home on moved ground, given back
 - `server/src/index.js` - the Worker and the `Room` Durable Object
 - `test/server/online_relay.test.js` - the wire's law and the Room over fake sockets
 - `test/net/online.test.js` - the session over a fake socket, room keys, easing
@@ -176,6 +193,7 @@ DFU has no multiplayer. Where online play changes a single-player law: death res
 - `test/scenes/donline1_respawn.test.js` - the online respawn
 - `test/net/yardheight.test.js`, `test/scenes/yardwalls.test.js`, `test/scenes/fb1031_yard.test.js` - the yard's
   height, a house's walls and roofs, a hung picture
+- `test/server/landrefunds.test.js` - a home on moved ground: the law, the refund, a hall, a hold, the claims' land
 
 ## Open
 

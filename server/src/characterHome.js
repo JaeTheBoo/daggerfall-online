@@ -27,6 +27,7 @@ import {
 import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, homeKind } from '../../src/net/realm/actKinds.js';
 import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationActs.js';
 import { stationSeatAnswer } from './homeStationSeat.js';
+import { scrollActRefusal, scrollAnswered, scrollKeptVoucher, scrollReadKept } from './scrollActs.js';
 import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
@@ -2800,7 +2801,10 @@ export class Character {
       if (lessonUnowed(ownModesNow(this.env), m.k)) return no('lesson');
       // a money act asked again by its id is answered from what the home kept, and never runs twice
       const kept = goldKind(m.k) ? this._keptAct(h, m.k, m.a?.i) : null;
-      if (kept) return void tell({ t: 'did', n, ...said, i: m.a.i, ...kept, ...(await stationKeptVoucher(this.env, h.id, h.heldClock, m.k, m.a.i)) });
+      if (kept) return void tell({ t: 'did', n, ...said, i: m.a.i, ...kept, ...(await stationKeptVoucher(this.env, h.id, h.heldClock, m.k, m.a.i)), ...(await scrollKeptVoucher(this.env, h.id, h.heldClock, m.k, m.a.i)) });
+      // a Profession Scroll's read needs a voucher the home can sign, and its return the service's refusal (scrollActs.js)
+      const scrollWhy = await scrollActRefusal(this.env, h.id, m.k, m.a, h.heldClock);
+      if (scrollWhy) return no(scrollWhy);
       if (this.acting != null || !this.acts.take()) return no('busy');
       // an act with a place needs a seat there (homeSeats.js actSeatOf)
       const seat = actSeatOf(m.k, h.owned?.rooms ?? [], m.a?.o);
@@ -2892,6 +2896,9 @@ export class Character {
         // and the piece book lets go of any older word for what the craft took out or changed
         if (crafted.pc) this._pieceBookSet(h, craftBooked(this._pieceBook(h), crafted.pc, this.arrived));
         if (crafted.pc) next.held = h.heldClock;
+        // a read's scroll kept against a refusal, and its voucher; a scroll given back marked so (scrollActs.js)
+        const scrollTold = await scrollAnswered(this.env, h.id, m.k, m.a, h.heldClock);
+        if (scrollTold) next.held = h.heldClock = scrollTold.held;
         // a journey's minutes pass on the held clock, as the trip's days pass on the traveller's own; it is kept as the
         // last journey, which a failed arrival asks back
         if (m.k === 'journey' && Number.isSafeInteger(r.hm)) next.held = h.heldClock = heldJourneyKept(heldJourneyed(next.held, /** @type {number} */ (r.hm)), m.a.i, gold, /** @type {number} */ (r.hm), String(job.at), Date.now());
@@ -2913,7 +2920,7 @@ export class Character {
         h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
         h.dirty = true;
         h.stuck = null;
-        const told = { set, ...(own ? { own } : {}), ...('v' in r && r.v ? { v: r.v } : {}) };
+        const told = { set, ...(own ? { own } : {}), ...('v' in r && r.v ? { v: r.v } : {}), ...(scrollTold?.v ? { v: scrollTold.v } : {}) };
         if (crafted.pc) Object.assign(told, { pc: crafted.pc });
         if ('cr' in r && r.cr) Object.assign(told, { cr: r.cr });
         // the last act kept for a page, said again when it asks whether the home kept it (_last); kept with the record
@@ -3013,7 +3020,7 @@ export class Character {
    * @param {any} h @param {string} k @param {unknown} i
    */
   _keptAct(h, k, i) {
-    const e = (heldOf(h.heldClock)?.ma ?? []).find((x) => x.i === i);
+    const e = (heldOf(h.heldClock)?.ma ?? []).find((x) => x.i === i) ?? scrollReadKept(h.heldClock, k, i);
     if (!e) return null;
     const fields = this._fieldsOf(h);
     const set = Object.fromEntries(ACT_KINDS[k].keys.filter((key) => fields[key] !== undefined).map((key) => [key, fields[key]]));

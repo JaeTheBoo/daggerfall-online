@@ -1500,8 +1500,8 @@
   {
     "name": "MADE-judge-read-on-its-own-door",
     "file": "game-server/src/judgeLaidPlaces.js",
-    "old": "const madeLaid = (raw, room) => underPacks(layoutPacksOfTag(Math.floor(raw / TAG_UNIT)), () => madeBuilding(files, room)?.type ?? null);",
-    "new": "const madeLaid = (raw, room) => madeBuilding(files, room)?.type ?? null;",
+    "old": "const madeLaid = (tag, room) => underPacks(layoutPacksOfTag(tag), () => madeBuilding(files, room)?.type ?? null);",
+    "new": "const madeLaid = (tag, room) => madeBuilding(files, room)?.type ?? null;",
     "tests": [
       "test/server/stock_madetownshelves.test.js"
     ]
@@ -2208,8 +2208,8 @@
   {
     "name": "MADE-tag-bound",
     "file": "game-server/src/madeBuildings.js",
-    "old": "if (!m || tag >= 1 << LAYOUT_ROOM_MODS.length) return null;",
-    "new": "if (!m) return null;",
+    "old": "if (!building || building.tag >= 1 << LAYOUT_ROOM_MODS.length) return null;",
+    "new": "if (!building) return null;",
     "tests": [
       "test/server/gameserver_madecapitals.test.js"
     ]

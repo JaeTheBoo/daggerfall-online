@@ -117,18 +117,16 @@ for (const [label, opts] of [['phone', { ...devices['Pixel 5'] }]]) {
   const ctx = await browser.newContext(opts);
   const page = await ctx.newPage();
   await page.goto(`${BASE}/chargen.html`, { waitUntil: 'networkidle' });
-  await page.waitForSelector('.prov', { timeout: 20000 });
+  await page.waitForSelector('.racecell', { timeout: 20000 });
   const at = async (name) => {
     const bad = await page.evaluate(MEASURE, FLOOR);
     check(`${label}: chargen / ${name}`, bad.length === 0, JSON.stringify(bad));
   };
   const primary = () => page.locator('.act.primary');
-  await at('homeland');
-  await page.evaluate(() =>
-    [...document.querySelectorAll('.prov:not(.inert)')][1].dispatchEvent(new MouseEvent('click', { bubbles: true })),
-  );
+  await at('race');
+  await page.locator('.racecell').nth(1).click();
   await page.waitForTimeout(150);
-  await at('homeland sheet');
+  await at('race sheet');
   await primary().click();
   await at('sex');
   await page.locator('.bigbtn', { hasText: 'Woman' }).click();

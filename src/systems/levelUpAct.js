@@ -24,9 +24,11 @@ import { t } from './textManager.js';
 
 /** @typedef {{ ok: boolean, text: string }} ActAnswer */
 
-/** The dice of the next level's health roll: one stream for each character and level. The judge reads the id the
- *  server holds (game-server/src/actVerdict.js), which the page's own record carries. @param {any} entity */
-export const levelRolls = (entity) => seededRolls(`lvl:${entity?.characterId}:${(entity?.level ?? 1) + 1}`);
+/** The dice of level `level`'s health roll: one stream for each character and level. The judge reads the id the
+ *  server holds (game-server/src/actVerdict.js), which the page's own record carries. @param {any} entity @param {number} level */
+export const levelRollsAt = (entity, level) => seededRolls(`lvl:${entity?.characterId}:${level}`);
+/** The dice of the next level's health roll. @param {any} entity */
+export const levelRolls = (entity) => levelRollsAt(entity, (entity?.level ?? 1) + 1);
 
 /** The stored maximum health the next level's roll adds, read before its points as the level-up reads it. @param {any} entity */
 export const levelHealthGain = (entity) =>

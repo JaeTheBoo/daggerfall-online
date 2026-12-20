@@ -101,10 +101,11 @@ test('PROF11 law: the bench\'s XP - 20 a tier a unit of work at the RANK\'s own 
   assert.equal(firstCraftPays(MASON_RECIPES[0]), true, 'quarried stone is the world\'s, never a counter\'s');
   assert.equal(firstCraftPays(MASON_RECIPES[1]), true);
   // the crafter's limit stands over Masonry as over every craft
-  assert.equal(craftXpCap('masonry', { smithing: 60, provisioning: 70, enchanting: 60 }), xpForRank(51) - 1, 'three other crafts past 50, each a track');
-  assert.equal(craftXpCap('masonry', { smithing: 60, provisioning: 70 }), xpForRank(PROF_RANK_MAX), 'two hold nothing');
-  assert.equal(craftXpCap('masonry', { building: 70, smithing: 60 }), xpForRank(PROF_RANK_MAX), 'Masonry raises Building - its own track is none of the two');   // PIN MOVED (CRAFT3): the ranks are the tracks'
-  assert.equal(craftXpCap('masonry', { smithing: 60, mining: 90 }), xpForRank(PROF_RANK_MAX));
+  assert.equal(craftXpCap('masonry', { smithing: 60, provisioning: 70, enchanting: 60 }, ['building']), xpForRank(51) - 1, 'three other crafts past 50, each a track');
+  assert.equal(craftXpCap('masonry', { smithing: 60, provisioning: 70 }, ['building']), xpForRank(PROF_RANK_MAX), 'two hold nothing');
+  assert.equal(craftXpCap('masonry', { building: 70, smithing: 60 }), xpForRank(PROF_RANK_MAX), 'Masonry raises Building - its own track is none of the others');   // PIN MOVED (CRAFT3): the ranks are the tracks'
+  assert.equal(craftXpCap('masonry', { smithing: 60, mining: 90 }, ['building']), xpForRank(PROF_RANK_MAX), 'Building specialized in, Masonry rises');
+  assert.equal(craftXpCap('masonry', { smithing: 60, mining: 90 }), xpForRank(51) - 1, 'not specialized in, it stops at 50');
 });
 
 // ─── THE SPECIALISATIONS (3.3) ───────────────────────────────────────

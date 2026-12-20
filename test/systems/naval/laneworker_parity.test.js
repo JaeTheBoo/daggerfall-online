@@ -52,7 +52,9 @@ function placesOf(world, reference) {
     const port = lane.a.name === name ? lane.a : lane.b;
     return { x: Math.round(port.road.x), y: Math.round(port.road.y) };
   };
-  const longLane = reference.beyond().find((lane) => lane.long && lane.b.name === 'Imperial City');
+  const longLane = reference
+    .beyond()
+    .find((lane) => lane.long && (lane.a.name === 'Imperial City' || lane.b.name === 'Imperial City'));
   assert.ok(longLane, 'a long lane from the Imperial City');
   const longWay = reference.way(longLane);
   const middle = longWay.pts[longWay.pts.length >> 1];
@@ -185,12 +187,17 @@ test(
       [2000, 800],
       [1800, 900],
       [2500, 700],
-      [3000, 1200],
+      [2300, 1000],
     ].map(([x, y]) => [(x + 0.5) * NATIVE_PIXEL, (499 - y + 0.5) * NATIVE_PIXEL]);
     for (const [x, z] of inland) assert.equal(kernel(x, z), false, 'land past the Bay on the picture');
     const picture = tamrielTrace();
     try {
-      setTamrielTrace({ ...picture, land: new Uint8Array(picture.land.length), dist: undefined });
+      setTamrielTrace({
+        ...picture,
+        land: new Uint8Array(picture.land.length),
+        labels: new Uint8Array(picture.labels.length),
+        dist: undefined,
+      });
       dropGroundCache();
       const fresh = createKernelSea(() => world.woods);
       for (const [x, z] of inland) {

@@ -2,8 +2,8 @@
   {
     "name": "CRAFT-LIMIT-SAID-law-order",
     "file": "src/net/professionLaw.js",
-    "old": "      ? PROFESSIONS.filter((p) => p.kind === 'crafting' && p.id !== own && (ranks?.[p.id] ?? 0) > JOURNEYMAN_RANK).map(\n          (p) => p.id,\n        )",
-    "new": "      ? [...PROFESSIONS]\n          .reverse()\n          .filter((p) => p.kind === 'crafting' && p.id !== own && (ranks?.[p.id] ?? 0) > JOURNEYMAN_RANK)\n          .map((p) => p.id)",
+    "old": "  PROFESSIONS.filter((p) => p.kind === 'crafting' && holdsCraftPlace(ranks?.[p.id] ?? 0, chosen.includes(p.id))).map(",
+    "new": "  [...PROFESSIONS].reverse().filter((p) => p.kind === 'crafting' && holdsCraftPlace(ranks?.[p.id] ?? 0, chosen.includes(p.id))).map(",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -12,8 +12,8 @@
   {
     "name": "CRAFT-LIMIT-SAID-law-by-unheld",
     "file": "src/net/professionLaw.js",
-    "old": "  const by =\n    cap < PROF_XP_MAX\n      ? PROFESSIONS.filter((p) => p.kind === 'crafting' && p.id !== own && (ranks?.[p.id] ?? 0) > JOURNEYMAN_RANK).map(\n          (p) => p.id,\n        )\n      : [];",
-    "new": "  const by = true\n    ? PROFESSIONS.filter((p) => p.kind === 'crafting' && p.id !== own && (ranks?.[p.id] ?? 0) > JOURNEYMAN_RANK).map(\n        (p) => p.id,\n      )\n    : [];",
+    "old": "  const by = !held || choose ? [] : placed ? otherCraftsPast(own, ranks) : others;",
+    "new": "  const by = placed ? otherCraftsPast(own, ranks) : others;",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -22,8 +22,8 @@
   {
     "name": "CRAFT-LIMIT-SAID-law-own-counted",
     "file": "src/net/professionLaw.js",
-    "old": "      ? PROFESSIONS.filter((p) => p.kind === 'crafting' && p.id !== own && (ranks?.[p.id] ?? 0) > JOURNEYMAN_RANK).map(\n          (p) => p.id,\n        )",
-    "new": "      ? PROFESSIONS.filter((p) => p.kind === 'crafting' && (ranks?.[p.id] ?? 0) > JOURNEYMAN_RANK).map((p) => p.id)",
+    "old": "  PROFESSIONS.filter((p) => p.kind === 'crafting' && p.id !== own && (ranks?.[p.id] ?? 0) > JOURNEYMAN_RANK).map(",
+    "new": "  PROFESSIONS.filter((p) => p.kind === 'crafting' && (ranks?.[p.id] ?? 0) > JOURNEYMAN_RANK).map(",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -32,8 +32,8 @@
   {
     "name": "CRAFT-LIMIT-SAID-law-room-floor",
     "file": "src/net/professionLaw.js",
-    "old": "    room: Math.max(0, cap - (Number(xp) || 0)),\n    by,\n    rank: trackRankOfXp(own, Math.max(cap, Number(xp) || 0)),",
-    "new": "    room: cap - (Number(xp) || 0),\n    by,\n    rank: trackRankOfXp(own, Math.max(cap, Number(xp) || 0)),",
+    "old": "  return { cap, room: Math.max(0, cap - now), by, rank: trackRankOfXp(own, Math.max(cap, now)), held, choose };",
+    "new": "  return { cap, room: cap - now, by, rank: trackRankOfXp(own, Math.max(cap, now)), held, choose };",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -42,8 +42,8 @@
   {
     "name": "CRAFT-LIMIT-SAID-law-gathering-held",
     "file": "src/net/professionLaw.js",
-    "old": "    cap = BY_ID.get(own)?.kind === 'crafting' ? craftXpCap(profession, ranks) : PROF_XP_MAX;",
-    "new": "    cap = craftXpCap(profession, ranks);",
+    "old": "  if (!isCraftTrack(own)) return PROF_XP_MAX;\n",
+    "new": "",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -52,8 +52,8 @@
   {
     "name": "CRAFT-LIMIT-SAID-law-views-rank",
     "file": "src/net/professionLaw.js",
-    "old": "  return craftLimit(\n    profession,\n    Object.fromEntries(list.map((v) => [v.profession, trackRankOfXp(v.profession, Number(v.xp))])),\n    own?.xp ?? 0,\n  );",
-    "new": "  return craftLimit(profession, Object.fromEntries(list.map((v) => [v.profession, v.rank])), own?.xp ?? 0);",
+    "old": "    ranks: Object.fromEntries(list.map((v) => [v.profession, trackRankOfXp(v.profession, Number(v.xp))])),",
+    "new": "    ranks: Object.fromEntries(list.map((v) => [v.profession, v.rank])),",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -112,7 +112,7 @@
   {
     "name": "CRAFT-LIMIT-SAID-words-cap-limit-as-top",
     "file": "src/ui/craftXpWords.js",
-    "old": "  if (limit.by?.length) {",
+    "old": "  if (limit.held) {",
     "new": "  if (false) {",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
@@ -225,24 +225,24 @@
     "note": "AUDIT FB1018f L5-4: re-aimed by content - the limit's word and Master's are one arm now."
   },
   {
-    "name": "CRAFT-LIMIT-SAID-words-rule-never-full",
+    "name": "CRAFT-LIMIT-SAID-words-rule-crafts-unnamed",
     "file": "src/ui/craftXpWords.js",
-    "old": "    {\n      max: CRAFTS_ABOVE_JOURNEYMAN,\n      full: past.length >= CRAFTS_ABOVE_JOURNEYMAN ? 'yes' : 'no',\n      crafts: craftsList(past),\n      rank: JOURNEYMAN_RANK,\n    },",
-    "new": "    { max: CRAFTS_ABOVE_JOURNEYMAN, full: 'no', crafts: craftsList(past), rank: JOURNEYMAN_RANK },",
+    "old": "    { max: CRAFTS_ABOVE_JOURNEYMAN, count: places.length, crafts: craftsList(places), rank: JOURNEYMAN_RANK },",
+    "new": "    { max: CRAFTS_ABOVE_JOURNEYMAN, count: 0, crafts: craftsList(places), rank: JOURNEYMAN_RANK },",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
-    "why": "the tab never names the two"
+    "why": "the tab never names the crafts specialized in"
   },
   {
-    "name": "CRAFT-LIMIT-SAID-words-rule-always-full",
+    "name": "CRAFT-LIMIT-SAID-words-rule-named-when-none",
     "file": "src/ui/craftXpWords.js",
-    "old": "    {\n      max: CRAFTS_ABOVE_JOURNEYMAN,\n      full: past.length >= CRAFTS_ABOVE_JOURNEYMAN ? 'yes' : 'no',\n      crafts: craftsList(past),\n      rank: JOURNEYMAN_RANK,\n    },",
-    "new": "    { max: CRAFTS_ABOVE_JOURNEYMAN, full: 'yes', crafts: craftsList(past), rank: JOURNEYMAN_RANK },",
+    "old": "    { max: CRAFTS_ABOVE_JOURNEYMAN, count: places.length, crafts: craftsList(places), rank: JOURNEYMAN_RANK },",
+    "new": "    { max: CRAFTS_ABOVE_JOURNEYMAN, count: 1, crafts: craftsList(places), rank: JOURNEYMAN_RANK },",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
-    "why": "the tab names two before there are two"
+    "why": "the tab names crafts specialized in before there are any"
   },
   {
     "name": "CRAFT-LIMIT-SAID-pages-pay-no-limit",
@@ -409,13 +409,12 @@
   {
     "name": "CRAFT-LIMIT-SAID-pages-tab-xp-unheld",
     "file": "src/ui/professions/profPages.js",
-    "old": "  if (limit?.by?.length && track.rank >= limit.rank) return t('prof.page.xpHeld'",
+    "old": "  if (limit?.held && track.rank >= limit.rank) return t('prof.page.xpHeld'",
     "new": "  if (false) return t('prof.page.xpHeld'",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
-    "why": "the tab reads \"26,009 / 26,010 XP\": one XP from a rank it can never reach",
-    "note": "AUDIT FB1018f L5-3: re-aimed by content - the ceiling's line at the rank it is held at."
+    "why": "the tab reads \"26,009 / 26,010 XP\": one XP from a rank it can never reach"
   },
   {
     "name": "CRAFT-LIMIT-SAID-pages-tab-xp-limit-unread",
@@ -430,7 +429,7 @@
   {
     "name": "CRAFT-LIMIT-SAID-pages-tab-rule-dropped",
     "file": "src/ui/professions/profPages.js",
-    "old": "  pane.append(el('p', 'prof-limit prof-rule', limitRuleLine(craftsPastJourneyman(book.state.tracks))));\n",
+    "old": "  pane.append(el('p', 'prof-limit prof-rule', limitRuleLine(craftsSpecializedIn(book.state.tracks))));\n",
     "new": "",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
@@ -438,15 +437,15 @@
     "why": "the tab never says what the count does"
   },
   {
-    "name": "CRAFT-LIMIT-SAID-pages-past-at-50",
-    "file": "src/ui/professions/profPages.js",
-    "old": "(tracks.get(p.id)?.rank ?? 0) > JOURNEYMAN_RANK).map((p) => p.id);",
-    "new": "(tracks.get(p.id)?.rank ?? 0) >= JOURNEYMAN_RANK).map((p) => p.id);",
+    "name": "CRAFT-LIMIT-SAID-law-place-at-50",
+    "file": "src/net/professionLaw.js",
+    "old": "export const holdsCraftPlace = (rank, chosen) => chosen === true || rank > JOURNEYMAN_RANK;",
+    "new": "export const holdsCraftPlace = (rank, chosen) => chosen === true || rank >= JOURNEYMAN_RANK;",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js",
       "test/systems/prof1_client.test.js"
     ],
-    "why": "a craft at 50 counted past Journeyman"
+    "why": "a craft at 50 not specialized in counted as holding a place"
   },
   {
     "name": "CRAFT-LIMIT-SAID-host-word-unlimited",
@@ -523,8 +522,8 @@
   {
     "name": "L5-svc-capsql-bound",
     "file": "server-account/src/professions.js",
-    "old": ") >= ${CRAFTS_ABOVE_JOURNEYMAN} THEN ${past - 1}",
-    "new": ") > ${CRAFTS_ABOVE_JOURNEYMAN} THEN ${past - 1}",
+    "old": "${othersPast} >= ${CRAFTS_ABOVE_JOURNEYMAN} THEN",
+    "new": "${othersPast} > ${CRAFTS_ABOVE_JOURNEYMAN} THEN",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -573,8 +572,8 @@
   {
     "name": "L5-law-held-rank-cap",
     "file": "src/net/professionLaw.js",
-    "old": "    room: Math.max(0, cap - (Number(xp) || 0)),\n    by,\n    rank: trackRankOfXp(own, Math.max(cap, Number(xp) || 0)),",
-    "new": "    room: Math.max(0, cap - (Number(xp) || 0)),\n    by,\n    rank: trackRankOfXp(own, cap),",
+    "old": "rank: trackRankOfXp(own, Math.max(cap, now)), held, choose };",
+    "new": "rank: trackRankOfXp(own, cap), held, choose };",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -593,8 +592,8 @@
   {
     "name": "L5-words-word-rank-50",
     "file": "src/ui/craftXpWords.js",
-    "old": "          { xp, profession, crafts: craftsList(limit.by), rank: limit.rank },",
-    "new": "          { xp, profession, crafts: craftsList(limit.by), rank: JOURNEYMAN_RANK },",
+    "old": "          crafts: craftsList(limit.by),\n          rank: limit.rank,\n        },\n      );\n    return t('prof.craft.xpTop'",
+    "new": "          crafts: craftsList(limit.by),\n          rank: JOURNEYMAN_RANK,\n        },\n      );\n    return t('prof.craft.xpTop'",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -603,8 +602,8 @@
   {
     "name": "L5-words-word-master-as-limit",
     "file": "src/ui/craftXpWords.js",
-    "old": "    return limit.by?.length",
-    "new": "    return limit",
+    "old": "    if (limit.held)\n      return t(\n        'prof.craft.xpPlaces'",
+    "new": "    if (true)\n      return t(\n        'prof.craft.xpPlaces'",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -623,8 +622,8 @@
   {
     "name": "L5-pages-tab-held-below",
     "file": "src/ui/professions/profPages.js",
-    "old": "limit?.by?.length && track.rank >= limit.rank) return t('prof.page.xpHeld'",
-    "new": "limit?.by?.length) return t('prof.page.xpHeld'",
+    "old": "  if (limit?.held && track.rank >= limit.rank) return t('prof.page.xpHeld'",
+    "new": "  if (limit?.held) return t('prof.page.xpHeld'",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -633,8 +632,8 @@
   {
     "name": "L5-pages-tab-held-at-cap-only",
     "file": "src/ui/professions/profPages.js",
-    "old": "limit?.by?.length && track.rank >= limit.rank) return t('prof.page.xpHeld'",
-    "new": "limit?.by?.length && limit.room === 0) return t('prof.page.xpHeld'",
+    "old": "  if (limit?.held && track.rank >= limit.rank) return t('prof.page.xpHeld'",
+    "new": "  if (limit?.held && limit.room === 0) return t('prof.page.xpHeld'",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -643,8 +642,8 @@
   {
     "name": "L5-pages-tab-cap-past",
     "file": "src/ui/professions/profPages.js",
-    "old": "cap: Math.max(limit.cap, track.xp), rank: limit.rank });",
-    "new": "cap: limit.cap, rank: limit.rank });",
+    "old": "XP - the crafter\\'s limit holds it at rank {rank}', { xp: track.xp, cap: Math.max(limit.cap, track.xp), rank: limit.rank });",
+    "new": "XP - the crafter\\'s limit holds it at rank {rank}', { xp: track.xp, cap: limit.cap, rank: limit.rank });",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -653,8 +652,8 @@
   {
     "name": "L5-pages-tab-rank-50",
     "file": "src/ui/professions/profPages.js",
-    "old": "cap: Math.max(limit.cap, track.xp), rank: limit.rank });",
-    "new": "cap: Math.max(limit.cap, track.xp), rank: JOURNEYMAN_RANK });",
+    "old": "XP - the crafter\\'s limit holds it at rank {rank}', { xp: track.xp, cap: Math.max(limit.cap, track.xp), rank: limit.rank });",
+    "new": "XP - the crafter\\'s limit holds it at rank {rank}', { xp: track.xp, cap: Math.max(limit.cap, track.xp), rank: 50 });",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
@@ -795,11 +794,81 @@
   {
     "name": "L5-locale-ru-rule-arms",
     "file": "locales/ru/Port_Strings.csv",
-    "old": "{full, select, yes {. Ваши",
-    "new": "{full, select, no {. Ваши",
+    "old": "few { Вы специализируетесь на ремёслах {crafts}.}",
+    "new": "few {}",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
     ],
-    "why": "Russian's rule says the before-the-choice arm at two past, and names the crafts at one"
+    "why": "Russian's rule names the crafts specialized in when there are two"
+  },
+  {
+    "name": "CRAFT-LIMIT-SAID-law-unplaced-free",
+    "file": "src/net/professionLaw.js",
+    "old": "  return !placed || otherCraftsPast(own, ranks).length >= CRAFTS_ABOVE_JOURNEYMAN ? journeymanHoldXp(own) : PROF_XP_MAX;",
+    "new": "  return otherCraftsPast(own, ranks).length >= CRAFTS_ABOVE_JOURNEYMAN ? journeymanHoldXp(own) : PROF_XP_MAX;",
+    "tests": [
+      "test/net/fb1018f_craftlimit.test.js"
+    ],
+    "why": "a craft not specialized in rises past rank 50"
+  },
+  {
+    "name": "CRAFT-LIMIT-SAID-law-choose-never",
+    "file": "src/net/professionLaw.js",
+    "old": "  const choose = held && !placed && others.length < CRAFTS_ABOVE_JOURNEYMAN;",
+    "new": "  const choose = false;",
+    "tests": [
+      "test/net/fb1018f_craftlimit.test.js"
+    ],
+    "why": "a craft with a place left for it never said to wait on its choice"
+  },
+  {
+    "name": "CRAFT-LIMIT-SAID-law-views-place-unread",
+    "file": "src/net/professionLaw.js",
+    "old": "    chosen: list.filter((v) => v.pastJourneyman === true).map((v) => v.profession),",
+    "new": "    chosen: [],",
+    "tests": [
+      "test/net/fb1018f_craftlimit.test.js"
+    ],
+    "why": "a track view specialized in read as one that is not"
+  },
+  {
+    "name": "CRAFT-LIMIT-SAID-words-choose-unsaid",
+    "file": "src/ui/craftXpWords.js",
+    "old": "  if (limit.choose) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/net/fb1018f_craftlimit.test.js"
+    ],
+    "why": "a station never says that specializing would raise the craft"
+  },
+  {
+    "name": "CRAFT-LIMIT-SAID-pages-tab-choose-unsaid",
+    "file": "src/ui/professions/profPages.js",
+    "old": "  if (limit?.choose && track.rank >= limit.rank)",
+    "new": "  if (false)",
+    "tests": [
+      "test/net/fb1018f_craftlimit.test.js"
+    ],
+    "why": "the tab never says that specializing would raise the craft"
+  },
+  {
+    "name": "L5-svc-capsql-place-unread",
+    "file": "server-account/src/professions.js",
+    "old": "    OR EXISTS (SELECT 1 FROM prof_places WHERE player = ${p} AND char_id = ${c} AND profession = '${own}'))`;",
+    "new": "    OR 0)`;",
+    "tests": [
+      "test/net/fb1018f_craftlimit.test.js"
+    ],
+    "why": "the decisions never read a place specialized in"
+  },
+  {
+    "name": "L5-svc-capsql-unplaced-free",
+    "file": "server-account/src/professions.js",
+    "old": "(CASE WHEN NOT ${placed} OR ${othersPast}",
+    "new": "(CASE WHEN ${othersPast}",
+    "tests": [
+      "test/net/fb1018f_craftlimit.test.js"
+    ],
+    "why": "the decisions let a craft not specialized in rise past rank 50"
   }
 ]

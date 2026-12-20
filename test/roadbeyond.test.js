@@ -61,12 +61,13 @@ class FlatWoods {
   }
 }
 
-test('ROAD-BEYOND the kernel: a land pixel past the Bay paints no byte of the Bay\'s network - the Bay pixel its row wrap named paints its road, the pixel past the Bay none, its road, track, river and stream alike; west of the Bay rows 0-499 are the Eltheric\'s sea, which no road paves (mutant: the grid test)', () => {
+test('ROAD-BEYOND the kernel: a land pixel past the Bay paints no byte of the Bay\'s network - the Bay pixel its row wrap named paints its road, the pixel past the Bay none, its road, track, river and stream alike; west of the Bay rows 0-389 are the Eltheric\'s sea, which no road paves (mutant: the grid test)', () => {
   const g = groundWoods(new FlatWoods(20));
-  // land east of the Bay - Skyrim's and Morrowind's - well inland of the authored coast; west of it, the sea
+  // land east of the Bay - Skyrim's and Morrowind's - well inland of the authored coast; west of it, the sea (from
+  // row 394 High Rock's land lies off the Bay's south-west corner)
   const east = [...Array(400).keys()].map((k) => [1100 + k, 120]).find(([x, y]) => tamrielHeightByte(x, y) > 20);
   assert.ok(east, 'land past the Bay\'s east edge');
-  for (let y = 0; y < MAP_H; y += 7) for (let x = -2; x > -60; x -= 3) assert.ok(tamrielHeightByte(x, y) <= 12, `(${x}, ${y}) is the sea's`);
+  for (let y = 0; y < 390; y += 7) for (let x = -2; x > -60; x -= 3) assert.ok(tamrielHeightByte(x, y) <= 12, `(${x}, ${y}) is the sea's`);
   const full = () => new Uint8Array(MAP_W * MAP_H);
   const net = { roads: full(), tracks: full(), rivers: full(), streams: full(), water: true, smooth: false };
   const wrap = east[1] * MAP_W + east[0];   // the Bay index the old read took

@@ -28,7 +28,8 @@ so a player away a month reads what one who stayed reads.
 gates, and a captain's dealings at its port's exchange. Each is capped per account, per town, per day (`TOWN_ECON_CAPS`:
 30, 10, 1, 10) and weighted (`TOWN_ECON_WEIGHTS`: 1, 4, 20, 2). The last 14 days are summed with a decay of 0.8 a day
 into an activity A, and the share is 30 x A / (A + 150), so no crowd pushes a town to the top. The service learns which
-town stands at a pixel from clients' reports, confirmed when three accounts a week old agree.
+town stands at a pixel from clients' reports, confirmed when three accounts a week old agree. A report from a
+province's region counts only on today's land (`src/net/landWitnessLaw.js`).
 
 **The price.** What a counter asks (buy, repair) is x (1 - 0.25 (P - 50) / 50): 0.75 in a Booming town to 1.25 in a
 Destitute one. What it pays (sell, sell magic) is x (1 - 0.25 |P - 50| / 50), so it only falls, and never above what it

@@ -1,7 +1,7 @@
 // The world map: Tamriel as the player's game draws it, the events as dots and the rooms as hotspots laid over it,
-// with zoom and pan. The land past the Bay is the game's own trace and the Bay is the game's own data, both read from
-// this browser (continent.js, bayLand.js), or made from the ARENA2 folder an Admin chose for this site where the game's
-// own copy is not readable; until then the authored shape stands, a sketch. The land is redrawn only when the view
+// with zoom and pan. The land past the Bay is the lore land the game ships (continent.js). The Bay is the game's own
+// data, read from this browser or from the ARENA2 folder an Admin chose for this site (bayLand.js). Until each loads,
+// the authored shape stands, a sketch. The land is redrawn only when the view
 // moves; the dots keep their size on the screen at every zoom, and dots that would sit on one another are gathered into
 // one with a count. A tab may lay its own markers and pictures over it and ask where a click on bare map falls (onPlace).
 import d3 from './d3.js';
@@ -129,10 +129,10 @@ export function createMap({ onPick, onPlace = null }) {
         : baySketch
           ? 'The coast inside the Bay is a sketch. Choose your ARENA2 folder to draw the real one.'
           : continentSketch
-            ? 'The land past the Bay is a sketch. Choose your ARENA2 folder to draw it.'
+            ? 'The land past the Bay is a sketch until its map loads.'
             : '';
     noteWords.textContent = hint || sketch;
-    picker.hidden = !baySketch && !continentSketch;
+    picker.hidden = !baySketch;
   };
   const hintFor = (words) => {
     hint = words;

@@ -24,6 +24,8 @@ import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { isServedEffect } from '../../src/systems/servedSpell.js';
 import { promoteRaidLeader, promoteStaffBoss } from '../../src/systems/eliteFoes.js';
 import { giveBossTraits, bossTraitMask } from '../../src/systems/bossTraits.js';
+import { setPref } from '../../src/systems/uiPrefs.js';
+import { setTacticsClock } from '../../src/ai/tactics.js';
 
 function craftCfg({ hpPerLevel = 4, speed = 90, str = 40, agi = 85, luck = 55, atkFlags = 0x08 } = {}) {
   const b = new Uint8Array(74);
@@ -688,6 +690,37 @@ test('gs led: what the server holds on my held foe is laid on it: paralysed by t
   // a malformed list holds nothing, and a puppet of another's foe is its owner's to hold
   record({ fx: 'x' });
   assert.equal(entityIsParalyzed(rat.entity), false);
+});
+
+test('gs led: each drain the server counts as leaving my held foe with no fatigue (`xd`) staggers the brain it steps here, once a count', async (t) => {
+  setPref('enhancedAI', true);
+  let clockSeconds = 0;
+  setTacticsClock(() => clockSeconds);
+  t.after(() => setTacticsClock(null));
+  const pe = playerEntity();
+  const pool = createExteriorFoes(poolRig({ playerEntity: pe }));
+  const S = served(pool, t, pe);
+  S.host.welcome(true, ROOM);
+  S.step(0);
+  const rat = await pool.spawnFoe(0, [110, 0, 210], { feetGiven: true, yaw: Math.PI / 2 });
+  S.host.stood({ t: 'stood', n: S.last('stand').n, i: 1 });
+  const record = (more = {}) => S.host.foes({ x: [{ i: 1, ld: 1, an: ledNumberOf(rat), ao: ME, h: 30, k: 30, d: 0, ...more }] });
+  record();
+  rat.ai.isHostile = true;
+  for (let frame = 0; frame < 30 && !rat.ai._tac; frame++) pool.update(0.05, [111, 0, 210], [111, 1.6, 210], senses(pe));
+  assert.ok(rat.ai._tac, 'its brain thinks on this page');
+  assert.notEqual(rat.ai._tac.state, 'staggered');
+  const fatigue = rat.entity.fatigue;
+  record({ xd: 1 });
+  assert.equal(rat.ai._tac.state, 'staggered');
+  const until = rat.ai.staggerUntil;
+  assert.ok(until > clockSeconds, 'the motor holds it for its weight\'s length');
+  assert.equal(rat.entity.fatigue, fatigue, 'its fatigue is the server\'s: the page drains nothing');
+  clockSeconds += 10;
+  record({ xd: 1 });
+  assert.equal(rat.ai.staggerUntil, until, 'the stream repeats a count: no stagger');
+  record({ xd: 2 });
+  assert.equal(rat.ai.staggerUntil > clockSeconds, true, 'a new count past the guard staggers it again');
 });
 
 test('gs led: a missile of mine that reaches held foes in a building is told to the server, one frame a release naming each foe once', async (t) => {

@@ -97,24 +97,59 @@ export function auroraClear(cover, decks = false) {
   return decks ? 1 - smoothstep(d.decksFrom, d.decksGone, c) : 1 - smoothstep(d.coverFrom, d.coverGone, c);
 }
 
-// Skyrim's north and south picture rows on the land in use - the trace's once it lands, else the authored shape - found
-// once a land version by scanning for its first and last row. Asked only in Skyrim, so the Bay never pays for it.
+// Skyrim's north and south picture rows on the land in use - the trace's once it lands, else the authored shape - are
+// its mainland's, its largest piece over half-unit samples, so the isles of the Sea of Ghosts leave the north coast its
+// own. Found once a land version. Asked only in Skyrim, so the Bay never pays for it.
 let _rows = /** @type {{ version: number, north: number, south: number }|null} */ (null);
-/** Skyrim's [north, south] picture rows on the land in use. */
+/** Skyrim's mainland [north, south] picture rows on the land in use. */
 export function skyrimRows() {
   const version = tamrielLandVersion();
   if (_rows?.version !== version) {
-    const has = (y) => {
-      for (let x = 0.25; x < PICTURE_W; x += 0.5) if (provinceKeyAt(x, y) === 'Skyrim') return true;
-      return false;
-    };
-    let north = 0.25,
-      south = PICTURE_H - 0.25;
-    while (north < PICTURE_H && !has(north)) north += 0.5;
-    while (south > north && !has(south)) south -= 0.5;
+    const w = PICTURE_W * 2,
+      h = PICTURE_H * 2,
+      mask = new Uint8Array(w * h);
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < w; i++) if (provinceKeyAt(i / 2 + 0.25, j / 2 + 0.25) === 'Skyrim') mask[j * w + i] = 1;
+    const main = largestPiece(mask, w, h);
+    const north = main ? main.top / 2 + 0.25 : 0.25,
+      south = main ? main.bottom / 2 + 0.25 : PICTURE_H - 0.25;
     _rows = { version, north, south: Math.max(south, north + 1) };
   }
   return [_rows.north, _rows.south];
+}
+
+/**
+ * The largest four-connected piece of a mask: its first and last rows, or null for an empty mask.
+ * @param {Uint8Array} mask @param {number} w @param {number} h @returns {{ top: number, bottom: number }|null}
+ */
+function largestPiece(mask, w, h) {
+  const seen = new Uint8Array(w * h),
+    stack = [];
+  let best = null;
+  for (let s = 0; s < mask.length; s++) {
+    if (!mask[s] || seen[s]) continue;
+    let size = 0,
+      top = h,
+      bottom = -1;
+    seen[s] = 1;
+    stack.push(s);
+    while (stack.length) {
+      const i = /** @type {number} */ (stack.pop()),
+        x = i % w,
+        y = (i - x) / w;
+      size++;
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+      for (const k of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1]) {
+        if (k >= 0 && mask[k] && !seen[k]) {
+          seen[k] = 1;
+          stack.push(k);
+        }
+      }
+    }
+    if (!best || size > best.size) best = { size, top, bottom };
+  }
+  return best && { top: best.top, bottom: best.bottom };
 }
 
 // At sea past the Bay a pixel's sky is the nearest land's within seaReach, found in rings outward; kept for the last

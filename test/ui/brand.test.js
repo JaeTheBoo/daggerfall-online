@@ -262,13 +262,18 @@ test('BR4: what the rebrand deliberately did NOT touch, and why', () => {
     'and the saves stay where they are');
 });
 
+/** Room for a search's hits, each printed as its whole line. */
+const GREP_BUFFER = 64 * 1024 * 1024;
+
 test('no surface still says DFO - whole, short, split across a wordmark, or in a file name', () => {
   // Case-sensitive, so the lower-case keys named in the keys test (storage keys, the staff hook's field, the hash
-  // domains) are no hit. The applied migrations are a ledger and keep the words they ran with.
+  // domains) are no hit. The applied migrations are a ledger and keep the words they ran with. The lore land's baked
+  // cells are base64, which spells the letters by chance, and a hit prints its whole line: hundreds of kilobytes, as
+  // the relay's one-line version history does, so the search has room for both.
   let hits = '';
   try {
-    hits = execFileSync('git', ['grep', '-n', '-I', '-P', '(?<![A-Za-z])DFO(?![A-Za-z])', '--', ':!test/ui/brand.test.js', ':!tools/mutants', ':!server-account/migrations'],
-      { cwd: root, encoding: 'utf8' }).trim();
+    hits = execFileSync('git', ['grep', '-n', '-I', '-P', '(?<![A-Za-z])DFO(?![A-Za-z])', '--', ':!test/ui/brand.test.js', ':!tools/mutants', ':!server-account/migrations', ':!src/world/tamriel/loreLandData.js'],
+      { cwd: root, encoding: 'utf8', maxBuffer: GREP_BUFFER }).trim();
   } catch (e) {
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
   }
@@ -293,7 +298,7 @@ test('no surface still says DFO - whole, short, split across a wordmark, or in a
   let split = '';
   try {
     split = execFileSync('git', ['grep', '-n', '-E', "class=\"wordmark\">DFO<small>|el\\('div', 'sub', 'DFO'\\)", '--', ':!test/ui/brand.test.js', ':!tools/mutants'],
-      { cwd: root, encoding: 'utf8' }).trim();
+      { cwd: root, encoding: 'utf8', maxBuffer: GREP_BUFFER }).trim();
   } catch (e) {
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
   }

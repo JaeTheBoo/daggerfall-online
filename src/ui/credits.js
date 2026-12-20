@@ -138,6 +138,26 @@ export const CREDITS = Object.freeze({
     }),
     Object.freeze({
       get title() {
+        return t('credits.ravenmore.title', 'Fantasy Icon Pack');
+      },
+      author: 'Ravenmore',
+      get what() {
+        return t(
+          'credits.ravenmore.what',
+          'The pictures of the Profession Scroll and the Mastery Scroll: the pack’s rolled scroll, its cord painted green or red.',
+        );
+      },
+      get terms() {
+        return t(
+          'credits.ravenmore.terms',
+          'Free to use in commercial projects, under the pack’s own terms. Two edited icons are included, not the pack.',
+        );
+      },
+      vendor: Object.freeze(['ravenmore-icons']),
+      link: 'https://ravenmore.itch.io/fantasy-icon-pack',
+    }),
+    Object.freeze({
+      get title() {
         return t('credits.vorbis.title', 'Vorbis setup headers for FSB5');
       },
       // CSA-A: two codebook headers FMOD strips from a Unity audio clip, needed to turn Come Sail Away's sounds back into Ogg files

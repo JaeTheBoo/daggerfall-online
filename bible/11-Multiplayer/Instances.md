@@ -63,7 +63,7 @@ is refused by its place. The party pose carries `ins`, the instance room a membe
 
 **The old rule** (`instanceOffer`, `entryFor`). It holds at buildings, at the shared castles and the undercroft, and at
 a relay older than `LAYOUT_INSTANCE_RELAY_MIN`. Offline, or at a relay older than `INSTANCE_RELAY_MIN`, there is nothing
-to choose. Otherwise the rows are, in order: Public (never at the Hold or a province start's own dungeon), my guild's
+to choose. Otherwise the rows are, in order: Public (never at the Hold), my guild's
 castle, each partner's instance at this place whose owner is in my party (`partnerInstances`), then the room I last
 stood in here, then Your instance. Where a quest of mine names the place and the world builds its public room smaller
 (`dungeonSite` `relaid`), Public moves to the last row. A place with nothing but its public room has no popup.

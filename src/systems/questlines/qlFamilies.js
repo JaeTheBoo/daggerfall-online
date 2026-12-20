@@ -4,7 +4,7 @@
 // reads the starts' names, another leaf, and nothing else): the sheets' and the patches' registries read it, and the pins (test/systems/questlines/ql1_sheets.test.js) hold every
 // quest a player can be given to exactly one family's sheet.
 
-import { START_QUESTS } from '../starts/starts.js'; // START1: the starts' quests, filed with the main quest
+import { LIVE_START_QUESTS } from '../starts/starts.js'; // the starts a character is given, filed with the main quest
 
 /** The families, in the order the waves write them. */
 export const QL_FAMILY_NAMES = Object.freeze([
@@ -64,5 +64,5 @@ export const UNLISTED_FAMILY = Object.freeze({
     'Z0C00Y00',
   ]),
   Vampires: Object.freeze(['$CUREVAM', '$CUREWER']),
-  MainQuest: Object.freeze([...START_QUESTS]),
+  MainQuest: LIVE_START_QUESTS,
 });

@@ -99,14 +99,15 @@ test('RF1: DFU\'s enchantment channel is INSIDE the accessor, verbatim - Strengt
     assert.equal(entityArmorMod(e, 3), -9, 'the two channels sum on the chest');
     assert.equal(entityArmorMod(e, 0), -5, 'and the enchantment alone elsewhere');
     assert.equal(entityArmorDisplayMod(e, 3), 9);
-    // the hit formula reads the one accessor: 40 + (100 - 9) + 1 - 10 - 50 = 72 on the chest, 76 on the head
+    // the hit formula reads the one accessor: 40 + (100 - 9) + 1 - 50 = 82 on the chest, 86 on the head. The target has
+    // no Dodging, which a foe's blow at a player rolls past after the clamp (combat/dodgeRoll.js)
     const A = { skills: 40, stats: { strength: 50, agility: 60, luck: 50 } };
     const seq = (...v) => { let i = 0; return () => v[Math.min(i++, v.length - 1)]; };
-    const target = { ...e, skills: 40, stats: { strength: 50, agility: 50, luck: 50 }, armorValues: new Array(7).fill(100) };
-    assert.equal(calculateSuccessfulHit(A, target, 40, 3, seq(0.99, 0.71)), true);
-    assert.equal(calculateSuccessfulHit(A, target, 40, 3, seq(0.99, 0.72)), false);
-    assert.equal(calculateSuccessfulHit(A, target, 40, 0, seq(0.99, 0.75)), true);
-    assert.equal(calculateSuccessfulHit(A, target, 40, 0, seq(0.99, 0.76)), false);
+    const target = { ...e, skills: 40, skillOverrides: { [SKILLS.Dodging]: 0 }, stats: { strength: 50, agility: 50, luck: 50 }, armorValues: new Array(7).fill(100) };
+    assert.equal(calculateSuccessfulHit(A, target, 40, 3, seq(0.99, 0.81)), true);
+    assert.equal(calculateSuccessfulHit(A, target, 40, 3, seq(0.99, 0.82)), false);
+    assert.equal(calculateSuccessfulHit(A, target, 40, 0, seq(0.99, 0.85)), true);
+    assert.equal(calculateSuccessfulHit(A, target, 40, 0, seq(0.99, 0.86)), false);
   } finally { registerEntityFold('rf1-c', null); }
 });
 

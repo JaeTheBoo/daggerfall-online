@@ -154,7 +154,7 @@ const SETTINGS_CSS = `
 .opt-tools { padding: 12px 20px 10px; gap: 8px 12px; }
 .opt-filters .chip, .opt-tools .act { letter-spacing: 0.03em; }
 /* AUDIT UICALM-FIRM1 L3 L3: the floor's words the first pass left at 11px - the Settings screen's All off and Reset, the
-   walk's pool heads ("points to spend"), a phone's map names */
+   walk's pool heads ("points to spend") */
 .opt-tools .act, .wizard .poolk { font-size: 12px; }
 .sec-jump { padding: 6px 20px 14px; gap: 6px; }
 .sec-jumpbtn { letter-spacing: 0.03em; text-transform: none; }
@@ -219,7 +219,6 @@ ${P} .wizard .cprof-fill { background: #c08a3e; }
 @media (min-width: 861px) {
   .wizard .stagebody { grid-template-columns: minmax(0, 760px) minmax(330px, 400px); justify-content: center;
     gap: 28px; padding: 26px 32px 18px; box-sizing: border-box; }
-  .wizard .stagebody.mapstage { grid-template-columns: minmax(0, 1fr) minmax(330px, 400px); }
   .wizard .stagebody.solo { grid-template-columns: minmax(0, 1fr); padding: 0; }
   .wizard .stagebody > .detail { background: none !important; border: 0 !important; box-shadow: none !important; display: flex; flex-direction: column;
     min-height: 0; overflow: visible; }
@@ -232,16 +231,10 @@ ${P} .wizard .cprof-fill { background: #c08a3e; }
   .wizard .stagebody.solo > .skillpane { max-width: 1040px; margin: 26px auto 18px; box-sizing: border-box; align-self: start; max-height: none; overflow: visible; }
   .wizard .stagebody > .detail > .dcard:not(.confirm) { max-height: none; overflow: visible; }
 }
-/* a small desk (the rail takes a quarter of it): the column and its card as close as they always stood, and the map
-   over its prompt, so the map keeps the width */
+/* a small desk (the rail takes a quarter of it): the column and its card as close as they always stood */
 @media (min-width: 861px) and (max-width: 1179px) {
   .wizard .stagebody { grid-template-columns: minmax(0, 1fr) minmax(270px, 320px); gap: 14px; padding: 14px 14px 10px; }
   .wizard .stagebody.solo { padding: 0; }
-}
-@media (min-width: 861px) and (max-width: 1179px) and (min-height: 600px) {
-  .wizard .stagebody.mapstage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .wizard .stagebody.mapstage > .detail { max-height: 42vh; }
-  .wizard .stagebody.mapstage > .detail .dcard:not(.confirm) { max-width: 560px; margin: 0 auto; }
 }
 /* the card is as tall as what it says, and never taller than the stage: a long description scrolls INSIDE it while
    its presses stand under it ("Play as ..." was below the card's foot) */
@@ -257,27 +250,6 @@ ${P} .wizard .cprof-fill { background: #c08a3e; }
   .wizard .stagebody > .detail.wizsheet > .dcard.confirm { flex: 1 1 auto; min-height: 0; max-height: none; }
 }
 .wizard .dcard .acts { display: flex; flex-wrap: wrap; gap: 8px; }
-
-/* THE MAP: its own aspect, as large as the stage lets it be, the names laid over it as small plates (enhancedChargen.js
-   mapPane - pixel-sized, so crisp in either dress, and moved off one another by untangleLabels) */
-.wizard .mappane { container-type: size; padding: 0; min-height: 0; height: 100%; }
-.wizard .mapbox { position: relative; width: min(100cqw, 160cqh); aspect-ratio: 320 / 200; margin: auto; }
-.wizard .mapbox .map { position: absolute; inset: 0; width: 100%; height: 100%; }
-.wizard .maplabels { position: absolute; inset: 0; pointer-events: none; }
-.wizard .maplabel { position: absolute; translate: -50% -50%; pointer-events: auto; white-space: nowrap; margin: 0;
-  padding: 3px 9px; min-height: 0; line-height: 1.15; font-size: 13px; letter-spacing: 0.03em; text-transform: none;
-  border-radius: 0; cursor: pointer; transition: none; }
-.wizard .maplabel.inert { pointer-events: none; cursor: default; padding: 0 4px; font-size: 12px; font-style: italic; }
-.wizard .provlabel { display: none; }
-${P} .wizard .prov { fill: #1b222b; stroke: #4a5563; stroke-width: 0.7; }
-${P} .wizard .prov.hot:not(.inert), ${P} .wizard .prov:not(.inert):hover { fill: #29323e; stroke: #b9b2a1; }
-${P} .wizard .prov.on { fill: rgba(192,138,62,0.34); stroke: #e0b062; stroke-width: 1; }
-${P} .wizard .prov.inert { fill: #12161c; stroke: #2a313b; }
-${P} .wizard .maplabel { background: rgba(10,12,16,0.86); color: #ddd5bd; border: 1px solid rgba(125,116,96,0.5); text-shadow: none;
-  box-shadow: 0 2px 0 rgba(0,0,0,0.45); }
-${P} .wizard .maplabel.hot, ${P} .wizard .maplabel:hover, ${P} .wizard .maplabel:focus-visible { color: #fff6dc; border-color: #e0b062; outline: none; }
-${P} .wizard .maplabel.on { background: #e0b062; color: #16110a; border-color: #f3cf86; }
-${P} .wizard .maplabel.inert { background: none; border: 0; box-shadow: none; color: #77715f; }
 
 /* A STAGE THAT IS ONLY ITS QUESTION: the question, and its answers as cards one can see are pressable - a word with a
    rule under it read as a link, and the chosen one was told from the other by an underline */
@@ -298,7 +270,6 @@ ${P} .wizard .bigchoice .bigbtn.on { border-color: #e0b062; box-shadow: inset 0 
 .wizard .choose .acts { display: flex; justify-content: center; gap: 10px; }
 .wizard .namebox { text-align: center; }
 @media (max-width: 860px) {
-  .wizard .maplabel { font-size: 12px; padding: 2px 5px; }
   .wizard .bigchoice, .wizard .bigchoice.tall { grid-template-columns: minmax(0, 1fr); }
   .wizard .bigchoice .bigbtn { min-height: 84px; }
 }

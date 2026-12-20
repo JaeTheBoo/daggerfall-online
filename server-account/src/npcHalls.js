@@ -59,6 +59,7 @@ import { exactRows, mayBeIgnored, witnessRow, unmatchedSql, strikeWitness, LEAN_
 import {
   HALL_WITNESS_KIND, HALL_WITNESS_HOUR, HALL_REPORT_V, hallReportOf, hallReportText, parseHallReport, hallWitnessKey,
 } from '../../src/net/npcChapterLaw.js';
+import { witnessLandOk } from '../../src/net/landWitnessLaw.js';
 
 /** How long an isolate keeps a region's chapters before asking again - the board's reads are many, the halls' change
  *  rare (STORM-SHED's lesson: a read that writes nothing need not ask the database every time). */
@@ -141,17 +142,19 @@ export function hallFacts(rows, nowS) {
 }
 
 /**
- * A HALL WITNESSED: `{ hall: { key, region, factions } }` - the town the caller's client stands in, read off its own
- * buildings. Answers `{ ok, counted }` (`why` when not counted: 'young', an account under a week registered; 'ignored',
- * an account whose answers stand alone against confirmed towns) or `{ error }`: 'halls-need-account' (a guest),
- * 'chapters-closed', 'bad-hall', 'halls-rate', 'hall-struck' (a town a developer struck).
+ * A HALL WITNESSED: `{ hall: { key, region, factions }, land }` - the town the caller's client stands in, read off its
+ * own buildings, and the land it stands on. Answers `{ ok, counted }` (`why` when not counted: 'land', a town past the
+ * Bay seen on an older land; 'young', an account under a week registered; 'ignored', an account whose answers stand
+ * alone against confirmed towns) or `{ error }`: 'halls-need-account' (a guest), 'chapters-closed', 'bad-hall',
+ * 'halls-rate', 'hall-struck' (a town a developer struck).
  * @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env @param {any} body
  */
-export async function witnessHall({ db, nowS }, player, env, { hall } = {}) {
+export async function witnessHall({ db, nowS }, player, env, { hall, land } = {}) {
   if (accountKind(player) !== 'linked') return { error: 'halls-need-account' };
   if (!chaptersOpenFor(player, env)) return { error: 'chapters-closed' };
   const h = hallReportOf(hall);
   if (!h) return { error: 'bad-hall' };
+  if (!witnessLandOk(h.region, land)) return { ok: true, counted: false, why: 'land' };
   if (await overRate({ db, nowS }, `hall-witness:${player.id}`, HALL_WITNESS_HOUR, 3600)) return { error: 'halls-rate' };
   if (await db.prepare('SELECT 1 FROM npc_hall_strikes WHERE map_id = ?').bind(h.key).first()) return { error: 'hall-struck' };
   if (!witnessOf(player, nowS)) return { ok: true, counted: false, why: 'young' };

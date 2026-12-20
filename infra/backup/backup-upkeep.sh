@@ -3,6 +3,7 @@
 #   daily        forgets old snapshots, reads a tenth of the stored data back, and restores the newest snapshot's
 #                databases: each must be whole, and each character's current save must be in that same snapshot
 #   weekly       prunes the data that only forgotten snapshots held, and restores the whole newest snapshot
+#                Each kind first removes the locks that dead restic runs left in the store.
 #   stamp KIND   run as root after a run works: tells the box's watch when that kind last worked
 # A backup nobody has restored is only a hope.
 set -euo pipefail
@@ -72,8 +73,17 @@ check_saves() { # snapshot, account database, saves index
   [ "$missing_count" -eq 0 ] || fail "snapshot $snapshot lacks $missing_count saves its own database names"
 }
 
+# A restic that is killed leaves its lock in the store, and forget, check and prune each wait for every lock to go.
+# unlock removes only a lock nobody has renewed for 30 minutes. A running restic renews its own every 5, so a backup
+# in progress keeps its lock.
+remove_dead_locks() {
+  echo "== remove dead locks"
+  restic unlock
+}
+
 daily_upkeep() {
   require_repository
+  remove_dead_locks
   echo "== forget"
   restic forget --retry-lock 30m --group-by host --tag timer "${TIMER_KEEP[@]}"
   restic forget --retry-lock 30m --group-by host --tag predeploy "${PREDEPLOY_KEEP[@]}"
@@ -103,6 +113,7 @@ daily_upkeep() {
 
 weekly_upkeep() {
   require_repository
+  remove_dead_locks
   echo "== prune"
   restic prune --retry-lock 30m
 

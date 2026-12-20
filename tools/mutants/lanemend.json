@@ -1,0 +1,119 @@
+[
+  {
+    "name": "LANE-MEND-the-box-unbounded",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "  const x0 = Math.min(ax, bx) - MEND_PAD_PX,\n    y0 = Math.min(ay, by) - MEND_PAD_PX,\n    W = Math.abs(ax - bx) + 2 * MEND_PAD_PX + 1,\n    H = Math.abs(ay - by) + 2 * MEND_PAD_PX + 1;",
+    "new": "  const x0 = Math.min(ax, bx) - 4 * MEND_PAD_PX,\n    y0 = Math.min(ay, by) - 4 * MEND_PAD_PX,\n    W = Math.abs(ax - bx) + 8 * MEND_PAD_PX + 1,\n    H = Math.abs(ay - by) + 8 * MEND_PAD_PX + 1;",
+    "tests": [
+      "test/systems/naval/lanemend.test.js"
+    ]
+  },
+  {
+    "name": "LANE-MEND-the-corner-cut",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "        if ((!dx && !dy) || !wet(nx, ny) || (dx && dy && (!wet(x + dx, y) || !wet(x, y + dy)))) continue;",
+    "new": "        if ((!dx && !dy) || !wet(nx, ny)) continue;",
+    "tests": [
+      "test/systems/naval/lanemend.test.js"
+    ]
+  },
+  {
+    "name": "LANE-MEND-the-ends-unasked",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "  if (!wet(ax, ay) || !wet(bx, by)) return null;",
+    "new": "",
+    "tests": [
+      "test/systems/naval/lanemend.test.js"
+    ]
+  },
+  {
+    "name": "LANE-MEND-the-way-unstraightened",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "  const pts = straighten(pixels, waterNative, kernel);",
+    "new": "  const pts = pixels.map((p) => ({ x: (p.x + 0.5) * NATIVE_PIXEL, z: (499 - p.y + 0.5) * NATIVE_PIXEL }));",
+    "tests": [
+      "test/systems/naval/lanemend.test.js"
+    ]
+  },
+  {
+    "name": "LANE-MEND-a-legs-ends-unasked",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    wet(p) && wet(q) && holds(p, q);",
+    "new": "    holds(p, q);",
+    "tests": [
+      "test/systems/naval/lanemend.test.js"
+    ]
+  },
+  {
+    "name": "LANE-MEND-the-reach-one-point",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "      for (let t = i + 1; t <= Math.min(pts.length - 1, i + MEND_REACH) && !mended; t++) {",
+    "new": "      for (let t = i + 1; t <= Math.min(pts.length - 1, i + 1) && !mended; t++) {",
+    "tests": [
+      "test/systems/naval/lanemend.test.js"
+    ]
+  },
+  {
+    "name": "LANE-MEND-the-unmended-leg-dropped",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    else out.push(pts[i + 1]);",
+    "new": "",
+    "tests": [
+      "test/systems/naval/lanemend.test.js"
+    ]
+  },
+  {
+    "name": "LANE-MEND-the-lakes-sailed",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    if (cx >= 0 && cy >= 0 && cx < trace.w && cy < trace.h && lakes[cy * trace.w + cx]) return false;",
+    "new": "",
+    "tests": [
+      "test/systems/naval/lanemend.test.js"
+    ]
+  },
+  {
+    "name": "LANE-MEND-the-bays-water-sailed",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    if (inBay(x, y)) return false;\n    const [qx, qy] = bayToPicture(x + 0.5, y + 0.5);",
+    "new": "    const [qx, qy] = bayToPicture(x + 0.5, y + 0.5);",
+    "tests": [
+      "test/systems/naval/lanemend.test.js"
+    ]
+  },
+  {
+    "name": "LANE-MEND-unasked",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "  const way = tighten(mendLegs(pts, sailable, kernel), sailable, kernel);",
+    "new": "  const way = tighten(pts, sailable, kernel);",
+    "tests": [
+      "test/scenes/audittesa2p_hosts.test.js"
+    ]
+  },
+  {
+    "name": "LANE-MEND-the-way-untightened",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "  const way = tighten(mendLegs(pts, sailable, kernel), sailable, kernel);",
+    "new": "  const way = mendLegs(pts, sailable, kernel);",
+    "tests": [
+      "test/scenes/audittesa2p_hosts.test.js"
+    ]
+  },
+  {
+    "name": "TIGHTEN-a-far-end-unasked",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    while (j > i + 1 && !(wet(pts[i]) && wet(pts[j]) && holds(pts[i], pts[j]))) j--;",
+    "new": "    while (j > i + 1 && !holds(pts[i], pts[j])) j--;",
+    "tests": [
+      "test/systems/naval/lanemend.test.js"
+    ]
+  },
+  {
+    "name": "TIGHTEN-the-pull-unpulled",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    let j = pts.length - 1;\n    while (j > i + 1 && !(wet(pts[i])",
+    "new": "    let j = i + 1;\n    while (j > i + 1 && !(wet(pts[i])",
+    "tests": [
+      "test/systems/naval/lanemend.test.js"
+    ]
+  }
+]

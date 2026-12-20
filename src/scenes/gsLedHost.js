@@ -8,6 +8,7 @@ import { GS_LED_MAX, GS_HIT_DMG_MAX, GS_STAND_BOSS_HP_MAX, GS_REV_RANK_MAX, read
 import { createGsTold, toldCause } from './gsToldHost.js';
 import { keepServedSwing, sendServedSwing, landServedBlow } from './gsBlowHost.js';
 import { servedRoll } from './gsFoesHost.js';
+import { staggerAtEmptyDrains } from '../characters/enemy/foeFatigue.js';
 import { tallySkill } from '../systems/skills.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { MOBILE_TEAMS } from '../characters/enemy/enemyTargets.js';
@@ -436,6 +437,8 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
         if (slew && r.v === me && isPuppet(f)) countServedKill(f, entity);
         // what the server holds on my own held foe (`fx`): its brain here is held as the list says, and freed by it
         if (!f.puppet && !f.dead && f.entity) setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);
+        // each drain the server says left my own held foe with no fatigue (`xd`) can stagger its brain here
+        if (!f.puppet && !f.dead) staggerAtEmptyDrains(f, r.xd, r.i);
         if (r.d === 1) f._gsDead = true;
         // a foe that fell on this page alone, where the server's copy stands: its body is no roll of the server's
         if (f.dead && r.d !== 1) bodies.lives(f);

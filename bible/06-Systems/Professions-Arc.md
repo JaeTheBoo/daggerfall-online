@@ -8,10 +8,12 @@ Marks, the server's own currency (shown to the player as silver). Offline play h
 ## How it works
 
 **Tracks and ranks.** Each track runs rank 0 to 100 (Novice 0, Apprentice 25, Journeyman 50, Expert 75, Master 100).
-Every track but Alchemy climbs 10 x rank squared XP. Alchemy climbs its own table, shaped like Old School RuneScape's
-levels: the first ranks come in a few potions, and Master holds 100,000 XP (`src/net/alchemyRanks.js`). Seven material
-tiers open at ranks 0, 10, 25, 40, 55, 70 and 90. A character may take at most three crafts above Journeyman, each rank
-read on its own track's curve. There is no daily cap on gathering; each node is worked once a character a UTC day.
+Every track but Alchemy climbs 10 x rank squared XP. Alchemy climbs a table like Old School RuneScape's levels, to
+100,000 XP at Master (`src/net/alchemyRanks.js`). Seven material tiers open at ranks 0, 10, 25, 40, 55, 70 and 90. A
+harvest gives 15 XP a tier, half again for a clean act, a quarter for a node more than two tiers below the rank's top.
+Most crafts give 20 XP a tier on the same quarter rule; the first make of each pattern at each tier pays the track's own
+first-make share (`FIRST_MAKE_SHARE`). A craft stops at rank 50 until its player specializes in it, three crafts at
+most (below). There is no daily cap on gathering; each node is worked once a character a UTC day.
 
 **XP.** A harvest gives 15 XP a tier, half again for a clean act, a quarter for a node more than two tiers below the
 rank's top. Most crafts give 20 XP a tier on the same quarter rule. The first make of each pattern at each tier pays the
@@ -27,6 +29,15 @@ Alchemy three at 100).
 A new choice is free and immediate for a day after it is made; after that a change costs 1,000 Marks, takes effect at
 once and locks the track's next paid change for seven days. Two choices (Couturier, Saddler) are shown but not yet
 choosable.
+
+**Specializing past rank 50.** A craft stops one XP short of rank 51 until its player specializes in it. A craft holds
+one of three places past rank 50 when its player specialized in it (`prof_places`) or it stands past rank 50. At rank
+50, while a place is free, the Professions page shows a **Specialize** press that asks twice
+(`src/ui/professions/craftSpecializePress.js`). The service writes the place and counts the places taken in one
+statement (`server-account/src/craftSpecialize.js`, `POST /v1/prof/specialize`). Every act's credit reads the same rule
+in its own batch (`craftCapSql`, `professionLaw.js` `craftXpCap`). A craft also stops at rank 50 while three other
+crafts stand past it. A Profession Scroll gives a place up (`Respec-Scrolls.md`). The choice at rank 50 is apart from this,
+and gathering tracks are never held.
 
 **Nodes.** Which nodes stand on a map pixel today is a hash of the pixel and the UTC day, so every client sees the same
 herb patches, veins, boulders, trees, fishing schools and bodies, unless a character's home rolled them (below). The
@@ -173,7 +184,8 @@ takes in only what it names, once (`11-Multiplayer/Server-Character.md`). A work
 **Crafting.** The station lists patterns (Longsword, Cuirass, Ring...) and the player picks the material from what is
 held. If an input is missing, the station plans the refining chain from what is held and runs those works first
 (`chainPlan`), never down a tier. A craft rolls a quality (Crude, Standard, Fine, Superior, Masterwork) by the margin of
-rank over recipe; a clean act, a matching rank-50 choice, and Warforged, Heartwood or Hardened Leather each add a step.
+rank over recipe (`qualityMargin`); an Orc's smithing adds 5 to that margin. A clean act, a matching rank-50 choice,
+and Warforged, Heartwood or Hardened Leather each add a step.
 Superior is Magic and Masterwork is Rare in Loot Rarity. A crafted piece carries a provenance id the service signed.
 
 **The anvil's weapons.** The anvil makes every DFU melee weapon but the Staff (a carpenter's), and Roleplay &
@@ -219,7 +231,8 @@ writs and commissions move Marks a guild or player already holds, standing seven
 from anything that earns Marks), for 72 hours on every board. A buyer in the listing's region takes it at once;
 elsewhere the courier's fee is paid by the road between region hubs. Buy orders stand seven days. A sale pays 5% tax.
 Masterworks may go to a 24-hour auction (5% least raise; a bid in the last two minutes adds two). Every province past
-the Bay has a market hub: its capital, else its largest city (`src/systems/region/marketHubs.js`).
+the Bay has a market hub: its capital, else its largest city (`src/systems/region/marketHubs.js`). The service
+witnesses a province's hub only from a page on today's land (`src/net/landWitnessLaw.js`).
 
 **Seeing nodes.** Nodes near the player show on the compass in their profession's colour. In the world they glint, show
 an outline, or both, by the Resource highlights setting. On the Overworld each profession's nearest 8 nodes (veins and
@@ -255,6 +268,8 @@ and Resin draw their item flats. A new herb draws its found picture, the one its
   account a day (`DEEP_UNCONFIRMED_PER_DAY`) and Hunting's rare hides (`HIGH_HIDES_PER_DAY`).
 - **A perk is tried before it is kept** (the owner): the day's free trial and the seven-day lock (`RESPEC`,
   `SPEC_TRIAL_S`).
+- **Three crafts past rank 50, each one chosen** (the owner): a craft passes rank 50 only once its player specializes
+  in it, and three crafts at most of six (`CRAFTS_ABOVE_JOURNEYMAN`).
 - **Resource highlights are the player's choice** (the owner): Glint, Outline or Both (`src/systems/features.js`
   `resource-highlights`).
 - The switch is `PROFESSIONS_OPEN` in `server-account/wrangler.toml` (`off`, `dev`, `on`); it is `on`.
@@ -304,6 +319,9 @@ This is a departure.
 - `src/net/regionalVersions.js`, `src/net/regionalBook.js`, `server-account/src/gatherTables.js` - the regional tables'
   versions: when each is in force, the page's copy, the service's store
 - `server-account/src/professions.js`, `server-account/src/market.js`, `server-account/src/marks.js` - the service
+- `server-account/src/craftSpecialize.js`, `src/ui/professions/craftSpecializePress.js` - specializing in a craft
+- `test/net/fb1018f_craftlimit.test.js`, `test/server/prof_specialize_service.test.js`,
+  `test/ui/professions/craftspecializepress.test.js` - the limit's law and words, the service, the press
 - `src/net/stationLaw.js`, `server/src/stationActs.js`, `server-account/src/stationVouchers.js`,
   `src/scenes/stationFeeHost.js` - a station's fee, its voucher and its refund
 - `server-account/src/madeWords.js`, `src/net/realm/madeGrant.js`, `server/src/homeMade.js`,

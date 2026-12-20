@@ -453,7 +453,7 @@
   },
   {
     "name": "AUDIT-CRAFT-WRITS-S6-index-dropped",
-    "file": "server-account/migrations/0240_alchemy_writs.sql",
+    "file": "server-account/migrations/0245_alchemy_writs.sql",
     "old": "CREATE INDEX IF NOT EXISTS idx_craft_writs_open ON craft_writs (expires_at) WHERE filled_at IS NULL;\n",
     "new": "",
     "tests": [

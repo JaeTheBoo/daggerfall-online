@@ -359,12 +359,12 @@ async function freeware() {
 const NO_ARENA2 = HAS ? false : 'ARENA2_PATH not set - the freeware is fetched by tools/fetch-data.sh';
 
 // PIN MOVED (AUDIT-STOREFRONT III D1): beside its pile by the pile's size, its piles the game's own (tools/aurumCacheLayout.mjs)
-test('AURUM-CACHES on the player\'s data: a Bay dungeon (The Convocation of Elona) and a lair of Cyrodiil (The Androgulus Reformatory) each stand their coffer - beside a random treasure pile, on its floor, clear of the walls, the same spot twice (mutants: the foot left at knee height)', { skip: NO_ARENA2 }, async () => {
+test('AURUM-CACHES on the player\'s data: a Bay dungeon (The Convocation of Elona) and a lair of Cyrodiil (Tower Xercles) each stand their coffer - beside a random treasure pile, on its floor, clear of the walls, the same spot twice (mutants: the foot left at knee height)', { skip: NO_ARENA2 }, async () => {
   const { w, built } = await freeware();
   const { cofferMeets } = await import('../../tools/aurumCacheLayout.mjs');
   const bay = w.maps.getLocationByName('Daggerfall', 'The Convocation of Elona');
-  const lair = w.places.provinceQuestPlaces.lairCloneAt(2163, 479);
-  assert.equal(lair?.name, 'The Androgulus Reformatory');
+  const lair = w.places.provinceQuestPlaces.lairCloneAt(1517, 883);
+  assert.equal(lair?.name, 'Tower Xercles');
   const places = new Set();
   for (const [name, L, inBay] of [['the Bay', bay, true], ['Cyrodiil', lair, false]]) {
     const place = aurumCachePlaceOf(L);

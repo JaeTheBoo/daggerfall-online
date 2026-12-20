@@ -62,9 +62,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   made, so a cold cache compiles with the page alive; the loading screen says "Preparing the graphics". The terrain's
   clip is built the turn the driver says done (`terrainClipSoon`), and the boot takes one breath there, so its work
   before and after is two tasks.
-- **First visit.** Answers whose inputs never change between launches (the Bay's fit on the Tamriel picture, port sites,
-  ground tiles, the coastal towns' and the isles' rects, ship builds, ship stand-ins, land pieces, the colosseum's
-  sealed mesh) are kept in the player's IndexedDB under a key naming the computation's pin and its inputs
+- **First visit.** Answers whose inputs never change between launches (port sites, ground tiles, the coastal towns'
+  and the isles' rects, ship builds, ship stand-ins, land pieces, the colosseum's sealed mesh) are kept in the player's IndexedDB under a key naming the computation's pin and its inputs
   (`src/systems/firstVisit/firstVisitStore.js`), so a stale answer is never read. The snow's packs about the player are
   kept the same way, and a returning boot steps them on from their kept step (`src/systems/weather/snowpackKept.js`).
 - **An online load starts at its save.** The world stands first on the save's pixel, so the boot builds the place the
@@ -77,9 +76,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   for a folder and never wipes a set. A realm character's boot parses them beside its join, because that boot plays
   online or returns to the door whatever the join answers. Other boots parse them at their data step.
 - **Boot reads.** The network is asked beside the boot's work; a MAPS region's records are read where MAPS.BSA holds them
-  (`src/formats/mapsFile.js`); the rect walks read each block once; the Bay's fit counts 32 cells a word
-  (`src/world/tamriel/tamrielLand.js`); a town file's edits are laid on its own base (`src/formats/worldData/`); the isles' rects
-  read a template's outline basis and draw no outline of it (`src/world/etherWatersBake.js` `etherPlaceRects`); a port
+  (`src/formats/mapsFile.js`); the rect walks read each block once; a town file's edits are laid on its own base
+  (`src/formats/worldData/`); the isles' rects read a template's outline basis and draw no outline of it (`src/world/etherWatersBake.js` `etherPlaceRects`); a port
   block's name is found by its index in a table. A block's index and its alternate name are read from one table of the
   archive's names (`src/formats/blocksFile.js`), where DFU walks every record for each name. A province is found by
   testing only the rings whose box holds the point (`src/world/tamriel/tamrielGeography.js` `provinceAt`), and a

@@ -46,8 +46,6 @@ import { oblivionLevelingEnabled, initVirtueLeveling, LEVELING_CLASSIC, newChara
 import { isOnlinePage } from './online/onlineLane.js';   // LEVEL-ONLINE-2: Oblivion's leveling is offline-only for a new character
 import { legacyOn } from './legacy/settings.js';   // LEGACY2: Project Legacy's question - the family's model
 import { legacyModelScreen } from '../ui/legacy/legacyModelChoice.js';
-import { StartChoiceScreen } from '../ui/startChoice.js';   // START2: where the story begins, the last question
-import { STARTS, BAY_START } from './starts/starts.js';
 import { isLegacyChoice } from './legacy/family.js';   // LEGACY-CHOICE: the answer kept on the character
 
 /** SPELLS.STD as an index -> spell map. AUDIT 17f: the exterior
@@ -378,9 +376,7 @@ export async function createChargenFlow(fetchBytes, { rolls = Math.random } = {}
  *      that reads nativeMetrics off the real canvas itself). Since
  *      U31 that path is the `?dungeon` dev scene alone, which is why
  *      it stayed open so long - but small is not the same as absent. */
-/** START2: `startChoice` - `{ open(start), why(start) }`, a host that stands the land past the Bay asks where the story begins
- *  (ui/startChoice.js): the world host alone; every other host's new character wakes where its boot put them. */
-export function createChargenWindow(flow, { onDone, onCancel, hudScale = 2, startChoice = null } = {}) {
+export function createChargenWindow(flow, { onDone, onCancel, hudScale = 2 } = {}) {
   // ORL1: ...AND THE LEVELING CHOICE RIDES THIS DOOR (Mac: "On new
   // game, I want the player to receive a notification on which leveling
   // system they would like to use").
@@ -400,7 +396,7 @@ export function createChargenWindow(flow, { onDone, onCancel, hudScale = 2, star
   // here: this file's own pin, test/ui/enhanced/enhancedChargen.test.js's "the FOUR
   // HOSTS are each named at the seam", holds that the SKIN fork has no
   // host outside it, and that guard must keep meaning what it says.)
-  return withLevelingChoice(flow, { onDone, onCancel, hudScale, startChoice });
+  return withLevelingChoice(flow, { onDone, onCancel, hudScale });
 }
 
 /** The wizard this skin wears - the fork createChargenWindow used to
@@ -437,7 +433,7 @@ function chargenWizard(flow, { onDone, onCancel, hudScale = 2 } = {}) {
  * The same is true of every path that never builds a window at all -
  * applyHeadlessChargen (the `?class=` skip) sets it there.
  */
-function withLevelingChoice(flow, { onDone, onCancel, hudScale = 2, startChoice = null } = {}) {
+function withLevelingChoice(flow, { onDone, onCancel, hudScale = 2 } = {}) {
   // LEVEL-ONLINE: online the question is ALWAYS put, mod or no mod - Oblivion's option shown and shut (LEVEL-ONLINE-2),
   // Daggerfall's the answer - so the player reads which system they are getting before the world, rather than finding
   // out at their first level. Offline with the mod off, nothing changed: no question, Daggerfall's law.
@@ -448,12 +444,6 @@ function withLevelingChoice(flow, { onDone, onCancel, hudScale = 2, startChoice 
   const asks = [];
   if (oblivionLevelingEnabled() || online) asks.push((answer) => new LevelingChoiceScreen((id) => answer({ levelingSystem: id }), { online }));
   if (legacyOn()) asks.push((answer) => legacyModelScreen((model) => answer({ legacyModel: model })));
-  // START2 (bible/06-Systems/Alternate-Starts-Arc.md section 7): ...AND, LAST, WHERE THE STORY BEGINS - put by a host that
-  // can stand a start past the Bay (`startChoice`), once one is open there (one start open is no choice); the new
-  // character's race read off the wizard's answer, its homeland chosen first. The answer rides the result as `startKey`.
-  if (startChoice && STARTS.some((s) => s !== BAY_START && startChoice.open(s))) {
-    asks.push((answer, made) => new StartChoiceScreen((key) => answer({ startKey: key }), { race: made?.race ?? null, open: startChoice.open }));
-  }
   const unasked = { levelingSystem: LEVELING_CLASSIC };
   if (!asks.length) {
     return chargenWizard(flow, {
@@ -468,7 +458,7 @@ function withLevelingChoice(flow, { onDone, onCancel, hudScale = 2, startChoice 
   const next = () => {
     if (stage >= asks.length) { prompt = null; fired = true; onDone?.({ ...result, ...answers }); return; }
     const i = stage++;
-    prompt = asks[i]((a) => { answers = { ...answers, ...a }; next(); }, result);
+    prompt = asks[i]((a) => { answers = { ...answers, ...a }; next(); });
   };
   const inner = chargenWizard(flow, {
     hudScale,
@@ -665,43 +655,22 @@ function enhancedChargenOverlay(flow, { onDone, onCancel, hudScale = 2 } = {}) {
   };
 }
 
-/** The art the DOM view needs and the GL path never did: both map
- *  files with a palette, the ten head records as canvases, and
- *  TEXT.RSC for the five injectable text sources. Every one is
- *  optional - the wizard runs without any of them and says what it
- *  lost. */
+/** The art the DOM view needs and the GL path never did: the ten
+ *  head records as canvases, and TEXT.RSC for the five injectable
+ *  text sources. Both are optional - the wizard runs without either
+ *  and says what it lost. */
 async function chargenViewDeps() {
-  const out = { picker: null, picture: null, palette: null, loadFaces: null, textRsc: null };
-  const [{ ImgFile }, { DFPalette }, { TextRsc }, { loadFaceCanvases }] =
-    await Promise.all([
-      import('../formats/imgFile.js'), import('../formats/dfPalette.js'),
-      import('../formats/textRsc.js'), import('../ui/facePortrait.js'),
-    ]);
+  const out = { loadFaces: null, textRsc: null };
+  const [{ TextRsc }, { loadFaceCanvases }] = await Promise.all([import('../formats/textRsc.js'), import('../ui/facePortrait.js')]);
   const { getBytes } = await import('../scenes/dataSource.js');
-  const img = async (name) => {
-    const f = new ImgFile();
-    f.load(await getBytes(name), name, new DFPalette());
-    return f.getDFBitmap(0, 0);
-  };
   try { out.textRsc = new TextRsc().load(await getBytes('TEXT.RSC')); }
   catch (e) { console.warn('[chargen] TEXT.RSC unavailable; descriptions stay empty', e); }
-  try {
-    const pal = new DFPalette();
-    pal.load(await getBytes('ART_PAL.COL'), 'ART_PAL.COL');
-    const rgb = (i) => { const c = pal.get(i); return [c.r, c.g, c.b]; };
-    out.palette = rgb;
-    out.picker = await img('TAMRIEL2.IMG');
-    try { out.picture = await img('TMAP00I0.IMG'); }
-    catch (e) { console.warn('[chargen] TMAP00I0 unavailable; the Imperial Province is absent', e); }
-    // TILE1: ONE HOME. This was the only place that knew which CIF a
-    // race's heads live in, which palette reads it and which record is
-    // which - and the save tiles are the second caller, so it moved to
-    // `ui/facePortrait.js` rather than being copied. Two copies of that
-    // drift the day one of them learns about a mod's replacement art.
-    out.loadFaces = (raceKey, gender) => loadFaceCanvases(raceKey, gender, { scale: 2 });
-  } catch (e) {
-    console.warn('[chargen] the map art is unavailable; the homelands fall to a list', e);
-  }
+  // TILE1: ONE HOME. This was the only place that knew which CIF a
+  // race's heads live in, which palette reads it and which record is
+  // which - and the save tiles are the second caller, so it moved to
+  // `ui/facePortrait.js` rather than being copied. Two copies of that
+  // drift the day one of them learns about a mod's replacement art.
+  out.loadFaces = (raceKey, gender) => loadFaceCanvases(raceKey, gender, { scale: 2 });
   return out;
 }
 

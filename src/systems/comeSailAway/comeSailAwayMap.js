@@ -14,20 +14,23 @@
 //
 // Everything here is the arithmetic of the draw; the runtime (systems/comeSailAway/comeSailAway.js) owns the state it reads.
 //
-// BAY-LEFT-MAPS (2026-10-27, the owner after AUDIT LEFT IN THE BAY: "Every single thing here needs to be addressed. No
-// exceptions." - its C12, the low one, built with the rest; bible/03-World/Come-Sail-Away.md BAY-LEFT-MAPS): THE READING PAST
-// THE BAY. The mod's picture is the Bay's, so a boat past it had no cross - the reading's red lines ran off the rect. Past
-// the Bay's map the reading is drawn on Daggerfall's own painting of Tamriel (TMAP00I0.IMG - the picture the continent's
-// trace is read off, ui/tamrielTrace.js - rebuilt from the player's own file as record 3 is), its own 320 x 200 at the
-// map's height, centred on the mod's rect (the `tamriel` sheet), the cross where the frame's fit puts the pixel on it. The
-// markers are the sheet's they were placed on (a marker's `sheet`, kept in the save; none, the Bay's, for every marker
-// before and every one another mod adds). On the Bay every draw is the mod's own, unchanged. A departure: Come Sail Away
-// knows the Bay alone (Port-Ledger A, BAY-LEFT-MAPS).
+// THE READING PAST THE BAY. The mod's picture is the Bay's alone, so past the Bay's map the reading is drawn on a sheet of
+// the lore land (the `lore` sheet): a texel a map square, in the travel map's own colours, at the map's height, centred on
+// the mod's rect, the cross where the frame's fit puts the pixel on it. The markers are the sheet's they were placed on (a
+// marker's `sheet`, kept in the save; none, the Bay's, for every marker another mod adds). On the Bay every draw is the
+// mod's own, unchanged. A departure: Come Sail Away knows the Bay alone.
 
 import { roundToInt } from '../mathf.js'; // Mathf.RoundToInt's one home
 import { MAP_WIDTH, MAP_HEIGHT } from '../../formats/woodsFile.js'; // the world map's 1000x500: one texel a map pixel
 import { REGION_PANEL_OFFSET } from '../../ui/travel/travelMapWindow.js'; // DaggerfallTravelMapWindow.regionPanelOffset's one home
-import { inBay, bayToPicture, tamrielFrameInBay, PICTURE_W, PICTURE_H } from '../../world/tamriel/tamrielFrame.js'; // BAY-LEFT-MAPS: the painting's grid and the frame's fit
+import {
+  inBay,
+  bayToPicture,
+  pictureToBay,
+  tamrielFrameInBay,
+  PICTURE_W,
+  PICTURE_H,
+} from '../../world/tamriel/tamrielFrame.js'; // the lore land's grid and the frame's fit
 
 const f = Math.fround;
 
@@ -101,32 +104,56 @@ export function travelMapPicture(bitmap, colorOf, width = MAP_WIDTH, height = MA
   return { width, height, data };
 }
 
-/** BAY-LEFT-MAPS (C12): the painting of Tamriel the reading is drawn on past the Bay - Daggerfall's own TMAP00I0.IMG, read
- *  on its palette (MAP.PAL, ImgFile's paletteName), as the trace reads it. */
-export const TAMRIEL_MAP_IMG = 'TMAP00I0.IMG';
-/** The sheet a reading past the Bay is drawn on (a marker's `sheet`); the Bay's is none. */
-export const MAP_SHEET_TAMRIEL = 'tamriel';
-/** The painting's screen pixels a picture pixel at scale 1: its 200 rows over the map's 500 (so 800 x 500). */
-export const TAMRIEL_SHEET_PX = 2.5;
+/** The sheet a reading past the Bay is drawn on (a marker's `sheet`); the Bay's is none. A marker kept on the sheet the
+ *  game drew before the lore land (`tamriel`) is shown on neither. */
+export const MAP_SHEET_TAMRIEL = 'lore';
+/** The sheet's screen pixels a map square at scale 1: its rows over the map's 500. */
+export const TAMRIEL_SHEET_PX = MAP_HEIGHT / PICTURE_H;
 /**
- * The painting rebuilt: TMAP00I0.IMG whole, a texel a picture pixel, `colorOf(index)` its palette's { r, g, b }. RGBA,
- * rows top down as GUI draws (travelMapPicture's shape).
+ * The sheet past the Bay: the lore land, a texel a map square, rows top down as GUI draws (travelMapPicture's shape).
+ * Inside the Bay's rectangle a texel is the travel map's own colour at its Bay pixel. Past it, land takes the colour most
+ * of the Bay's land squares show there, and sea the colour most of its sea squares show.
+ * @param {{ w: number, h: number, land: Uint8Array }} trace the coarse lore trace, installed with its fit
+ * @param {{ width: number, height: number, data: Uint8ClampedArray }} bayPicture record 3 rebuilt (travelMapPicture)
  */
-export function tamrielMapPicture(bitmap, colorOf) {
-  const { width, height } = bitmap;
-  const data = new Uint8ClampedArray(width * height * 4);
-  for (let i = 0; i < width * height; i++) {
-    const c = colorOf(bitmap.data[i]);
-    data[i * 4] = c.r;
-    data[i * 4 + 1] = c.g;
-    data[i * 4 + 2] = c.b;
-    data[i * 4 + 3] = 255;
-  }
-  return { width, height, data };
+export function tamrielSheetPicture(trace, bayPicture) {
+  const { w, h, land } = trace;
+  /** The travel map's texel under a square's centre, or -1 off the Bay's map. */
+  const bayTexel = (x, y) => {
+    const [bx, by] = pictureToBay(x + 0.5, y + 0.5);
+    const px = Math.floor(bx),
+      py = Math.floor(by);
+    return px >= 0 && py >= 0 && px < bayPicture.width && py < bayPicture.height
+      ? (py * bayPicture.width + px) * 4
+      : -1;
+  };
+  const rgbAt = (texel) =>
+    (bayPicture.data[texel] << 16) | (bayPicture.data[texel + 1] << 8) | bayPicture.data[texel + 2];
+  const tallies = [new Map(), new Map()];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const texel = bayTexel(x, y);
+      if (texel < 0) continue;
+      const tally = tallies[land[y * w + x] ? 1 : 0];
+      tally.set(rgbAt(texel), (tally.get(rgbAt(texel)) ?? 0) + 1);
+    }
+  const commonest = (tally) => [...tally].reduce((best, entry) => (entry[1] > best[1] ? entry : best), [0, 0])[0];
+  const colours = tallies.map(commonest);
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const texel = bayTexel(x, y);
+      const rgb = texel >= 0 ? rgbAt(texel) : colours[land[y * w + x] ? 1 : 0];
+      const at = (y * w + x) * 4;
+      data[at] = rgb >> 16;
+      data[at + 1] = (rgb >> 8) & 0xff;
+      data[at + 2] = rgb & 0xff;
+      data[at + 3] = 255;
+    }
+  return { width: w, height: h, data };
 }
 /** The sheet a reading at a map pixel [x, y] is drawn on: none (the mod's own picture) while the pixel is on the Bay's
- *  map; the painting's past it, where the continent's frame holds the pixel; none past both (the Eltheric Ocean's box
- *  lies north of the painting). */
+ *  map; the lore land's past it, where the continent's frame holds the pixel; none past both. */
 export function mapSheetAt(pixel) {
   const x = pixel?.[0],
     y = pixel?.[1];

@@ -18,7 +18,8 @@ Roll's reputation needs (`rollRankCapOf`). The client reports reputation deltas 
 (`server-account/src/rollServed.js`; Server-Character.md, The Roll held).
 
 **Hall writs** (`server-account/src/npcHalls.js`, `src/net/npcHallBook.js`). A town's guild halls are witnessed by
-players' reports (`/v1/chapters/witness`, `HALL_WITNESS_KIND`). Each chapter posts writs on its town's Notice Board in its
+players' reports (`/v1/chapters/witness`, `HALL_WITNESS_KIND`); one past the Bay counts only on today's land
+(`src/net/landWitnessLaw.js`). Each chapter posts writs on its town's Notice Board in its
 guild's character, paying Marks and `HALL_WRIT_REP` reputation. The Thieves Guild and Dark Brotherhood are hidden halls
 (`HIDDEN_HALL_FACTIONS`). Gate and raid receipts also pay `RECEIPT_REP`.
 

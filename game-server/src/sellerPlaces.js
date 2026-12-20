@@ -8,6 +8,7 @@ import { mergeNamedBuildings } from '../../src/systems/talk/talkTopics.js';
 import { imperialBlockOf } from '../../src/world/imperialBlocks.js';
 import { fabricCellBuildings } from '../../src/world/imperialFabricBuildings.js';
 import { LAYOUT_ROOM_MODS } from '../../src/world/interior/interiorShared.js';
+import { layoutRoomKeyParts } from '../../src/world/interior/layoutRoomKey.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { sellerGrade, SELLER_QUALITY_MOST } from '../../src/net/potionShelfLaw.js';
 import { townProsperity, townKeyOf, townDayOf, isEconTown, TOWN_BASE } from '../../src/net/townEconLaw.js';
@@ -16,8 +17,6 @@ import { underTownPacks } from './judgeLaidPlaces.js';
 import { madeTownRead, madeTownRoom, layoutPacksOfTag } from './madeBuildings.js';
 
 const INTERIOR_KEY = /^interior:m(\d{1,10})\.(\d{1,12})(?:\.|$)/;
-/** The layout tag above a building key's 24 bits (interiors.js TAG_UNIT). */
-const TAG_UNIT = 0x1000000;
 /** The sellers read and kept, the ones asked longest ago let go first. */
 export const SELLERS_MAX = 2048;
 /** A seller the files do not name: a building of the middle quality in a town of 8 blocks, so an Apprentice. */
@@ -62,11 +61,9 @@ function readSeller(seat) {
   const m = INTERIOR_KEY.exec(seat);
   const f = files;
   if (!m || !f) return null;
-  const raw = Number(m[2]);
-  const tag = Math.floor(raw / TAG_UNIT);
-  if (tag >= 1 << LAYOUT_ROOM_MODS.length) return null;
-  const key = raw % TAG_UNIT;
-  const x = (key >> 16) & 0xff, y = (key >> 8) & 0xff, record = key & 0xff;
+  const building = layoutRoomKeyParts(Number(m[2]));
+  if (!building || building.tag >= 1 << LAYOUT_ROOM_MODS.length) return null;
+  const { tag, x, y, record } = building;
   const read = (/** @type {any} */ town, /** @type {(x: number, y: number) => string} */ blockName) => {
     const grid = town?.exterior?.exteriorData;
     const quality = drawnQuality(town, blockName, x, y, record);

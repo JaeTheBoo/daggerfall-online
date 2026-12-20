@@ -76,12 +76,27 @@ export const KT_STATION_CROWNS = Object.freeze({
 /** KETCH-EVERYWHERE: THE LANES A KETCH KEEPS STATION ON, ascending - KT_STATION_CROWNS' own. */
 export const KT_THEATRES = Object.freeze([0, 2, 3, 4, 5, 6, 7, 8]);
 /** KETCH-EVERYWHERE: THE CITY EACH STATION KEEPS OVER, by lane - its crown's seat (net/kingdomLaw.js kingdomSeatName: a
- *  province's capital, the Bay's crowns' their own city), her fields KT_STATION off its middle (world/ketch/ketchModel.js);
+ *  province's capital, the Bay's crowns' their own city), her fields KT_STATION off its middle on her side of it
+ *  (world/ketch/ketchModel.js, ketchStationSide);
  *  null on a lane with no station. Each one's lift on its own province's dry land, clear of every place, on the freeware
  *  (test/net/ketch/ketch_everywhere.test.js). */
 export const KT_STATION_CITIES = Object.freeze(
   Array.from({ length: 9 }, (_, t) => (KT_STATION_CROWNS[t] ? kingdomSeatName(KT_STATION_CROWNS[t]) : null)),
 );
+/** The lanes whose ship keeps station west of her city, turned half round: one whose east is sea or another province's.
+ *  On the lore land every station's east is its own ground, so each is kept east, as Daggerfall's. */
+export const KT_WEST_STATIONS = Object.freeze([]);
+let westStations = KT_WEST_STATIONS;
+/**
+ * Stands another list of west stations in for KT_WEST_STATIONS: a test's, so the west side is tried on a land that has
+ * none. No list, the law's again.
+ * @param {ReadonlyArray<number> | null} [list] the theatres kept west
+ */
+export function setKetchWestStations(list = null) {
+  westStations = list ?? KT_WEST_STATIONS;
+}
+/** The side of her city a station's ship keeps: 1 east, -1 west. */
+export const ketchStationSide = (theatre = 0) => (westStations.includes(theatre) ? -1 : 1);
 /** KETCH-EVERYWHERE: a theatre's voyage numbers start this far past the last's - the gates' lane span (net/gate/gateLaw.js
  *  GATE_LANE_SPAN, pinned equal), a hundred million voyages of ten hours a theatre. */
 export const KT_THEATRE_SPAN = 100_000_000;

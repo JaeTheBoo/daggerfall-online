@@ -1,0 +1,128 @@
+[
+  {
+    "name": "HARBOUR-the-mouths-width-unasked",
+    "file": "src/world/tamriel/tamrielLand.js",
+    "old": "    const reached = openFromBorder(W, H, (i) => roomy[i] === 1, true);",
+    "new": "    const reached = openFromBorder(W, H, (i) => !labels[i], true);",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-the-flood-eight-ways",
+    "file": "src/world/tamriel/tamrielLand.js",
+    "old": "    const reached = openFromBorder(W, H, (i) => roomy[i] === 1, true);",
+    "new": "    const reached = openFromBorder(W, H, (i) => roomy[i] === 1);",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-the-touching-water-left-out",
+    "file": "src/world/tamriel/tamrielLand.js",
+    "old": "        for (let cx = Math.max(0, x - 1); cx <= Math.min(W - 1, x + 1); cx++) if (wet(cx, cy)) mask[cy * W + cx] = 1;",
+    "new": "        for (let cx = Math.max(0, x - 1); cx <= Math.min(W - 1, x + 1); cx++) if (wet(cx, cy) && cx === x && cy === y) mask[cy * W + cx] = 1;",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-the-shores-cell-refused",
+    "file": "src/world/tamriel/tamrielLand.js",
+    "old": "    for (let x = Math.max(0, cx - 1); x <= Math.min(W - 1, cx + 1); x++) if (mask[y * W + x]) return true;\n  return false;",
+    "new": "    for (let x = Math.max(0, cx - 1); x <= Math.min(W - 1, cx + 1); x++) if (mask[y * W + x] && x === cx && y === cy) return true;\n  return false;",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-any-land-cell-taken",
+    "file": "src/world/tamriel/tamrielLand.js",
+    "old": "    for (let x = Math.max(0, cx - 1); x <= Math.min(W - 1, cx + 1); x++) if (mask[y * W + x]) return true;\n  return false;",
+    "new": "    for (let x = Math.max(0, cx - 1); x <= Math.min(W - 1, cx + 1); x++) if (mask[y * W + x]) return true;\n  return true;",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-a-water-cell-beside-it-taken",
+    "file": "src/world/tamriel/tamrielLand.js",
+    "old": "  if (C === 1 ? !trace.land[own] : !trace.labels?.[own]) return false;\n",
+    "new": "",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-a-port-by-any-picture-sea",
+    "file": "src/world/arenaPlaces.js",
+    "old": "  return landLabelAt(landLaw(trace), px, py) === 0 && harbourWaterAt(trace, px, py);",
+    "new": "  return landLabelAt(landLaw(trace), px, py) === 0;",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "HARBOUR-a-capitals-sea-any-water",
+    "file": "src/world/tamrielCapitals.js",
+    "old": "  return harbourWaterAt(trace, px, py);",
+    "new": "  return true;",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "MOOR-PATH-a-step-unheld",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "        if (!wet(there) || !holds(native(here), there)) continue;",
+    "new": "        if (!wet(there)) continue;",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "MOOR-PATH-a-dry-pixel-entered",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "        if (!wet(there) || !holds(native(here), there)) continue;",
+    "new": "        if (!holds(native(here), there)) continue;",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "MOOR-PATH-the-reach-unbounded",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "          Math.max(Math.abs(nx - road.x), Math.abs(ny - road.y)) > MOOR_PATH_PX ||",
+    "new": "",
+    "tests": [
+      "test/world/harbourwater.test.js"
+    ]
+  },
+  {
+    "name": "MOOR-PATH-unasked",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "    return moorPath(road, sea, native, holdsNative, wetNative);",
+    "new": "    return null;",
+    "tests": [
+      "test/systems/naval/auditseapaths.test.js"
+    ]
+  },
+  {
+    "name": "HELD-FIRST-the-chain-unasked",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "  while (found && chainRefused()) found = search(true);",
+    "new": "",
+    "tests": [
+      "test/systems/naval/auditseapaths.test.js"
+    ]
+  },
+  {
+    "name": "HELD-FIRST-the-pictures-way-gone",
+    "file": "src/scenes/naval/worldLanes.js",
+    "old": "  found ||= search(false);",
+    "new": "",
+    "tests": [
+      "test/systems/naval/auditseapaths.test.js"
+    ]
+  }
+]

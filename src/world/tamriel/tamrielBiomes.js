@@ -24,8 +24,8 @@
 // WHERE A ZONE IS: its province's land (tamrielLand.js provinceKeyBeyondBay - the player's own trace once it lands, the
 // authored rings before it or with `?tamrieltrace=off`), the zone whose SEEDS stand nearest the point moved first by two
 // octaves of value noise (BIOME_WANDER), so a border bends through the land and never runs as a straight bisector - and
-// (AUDIT TESA II J4) near a province's border the neighbour's seeds and peaks beside its own where the moved point stands
-// on the neighbour's land, so a zone's edge bends through the trace's province border too (biomeAtPicture). A seed
+// (AUDIT TESA II J4) near a province's border the neighbour's seeds and peaks beside its own where the point looks across
+// to the neighbour's land, so a zone's edge bends through the province border too (biomeAtPicture, acrossOf). A seed
 // is a city (tamrielGeography.js CITIES, by name) or a region's heart (a picture point), and it is STOOD on the land in use
 // (standSeeds): a seed off its province's land there is moved onto the nearest of it within SEED_SNAP, as the places
 // themselves are (tamrielPlaces.js snapToProvince) - so a zone holds its cities on the trace and on the rings alike
@@ -68,7 +68,7 @@ export const PEAKS_SEEK = 12;
 export const BIOME_CACHE_MAX = 262144;
 /** THE ZONES' LAW'S VERSION - moved whenever the table or its law changes what a pixel reads, so a store of answers made
  *  with them (the roads' regions in IndexedDB, world/tamrielRoads.js inputsPrint) is made again (AUDIT TESA-BIOME Z3). */
-export const BIOMES_VERSION = 5;   // TAMRIEL-RELIEF: the peaks on the heightmap where the trace stands; IC-RING: the valley's city and the jungle's ring moved; AUDIT TESA II (G1-G12, Z8, J4): the coast's ease and the inland floor, the peaks near their ranges and of the land past the Bay, Vvardenfell's zones about Red Mountain and the Grazelands, a zone's province read at the wandered point, the landforms' hills past the Bay
+export const BIOMES_VERSION = 7;
 
 const C = CLIMATES;
 /** @typedef {readonly [number, number]} Point */
@@ -88,148 +88,147 @@ export const RED_MOUNTAIN = 'Red Mountain';
 export const BIOMES = Object.freeze(/** @type {any[]} */ ([
   // ── SKYRIM: the cold and rugged land of the Nords - the north white the year round, the south pine (TES V's holds) ──
   { key: 'skyrimFrozenCoast', province: 'Skyrim', name: 'the Frozen Coast', climate: C.Mountain,
-    seeds: ['Dawnstar', 'Winterhold', [168, 20], [196, 22]],
+    seeds: ['Dawnstar', 'Winterhold', [197.21, 72.17], [164.64, 72.19], [174.86, 75.04]],
     lore: 'the Pale\'s and Winterhold\'s shore on the Sea of Ghosts - snowfields, tundra and drift ice' },
   { key: 'skyrimTundra', province: 'Skyrim', name: 'the Tundra Plains', climate: C.MountainWoods,
-    seeds: ['Whiterun', 'Windhelm', 'Morthal', [172, 46]],
+    seeds: ['Whiterun', 'Windhelm', 'Morthal', 'Riverwood', 'Kynesgrove', [172.99, 80.1]],
     lore: 'Whiterun\'s plains, Hjaalmarch\'s marsh about Morthal and Eastmarch\'s hot springs about Windhelm - tundra grass, stone and lichen' },
   { key: 'skyrimPinewood', province: 'Skyrim', name: 'the Pinewoods', climate: C.MountainWoods,
-    seeds: ['Falkreath', 'Riften', 'Solitude', [180, 58]],
+    seeds: ['Falkreath', 'Riften', 'Solitude', 'Ivarstead', 'Dragon Bridge', [180.76, 90.1]],
     lore: 'Haafingar\'s Karth forest under Solitude\'s cliffs, Falkreath\'s pine and the Rift\'s aspens' },
   { key: 'skyrimReach', province: 'Skyrim', name: 'the Reach', climate: C.Mountain,
-    seeds: ['Markarth', [127, 36]],
+    seeds: ['Markarth', 'Rorikstead', 'Karthwasten', [137.64, 73.21]],
     lore: 'Markarth\'s crags on the High Rock border - karst, gorges, the Reachmen and their hagravens' },
   { key: 'skyrimPeaks', province: 'Skyrim', name: 'the High Peaks', climate: C.Mountain, peaks: true, seeds: [],
     lore: 'the Throat of the World, the Druadach, the Jerall\'s north face and the Velothi\'s west - snow the year round' },
   // ── HIGH ROCK past the Bay: Wrothgar's Orc highlands, Bangkorai's march, Rivenspire's moors, Northpoint's green shore ──
   { key: 'highRockWrothgar', province: 'HighRock', name: 'the Wrothgarian Mountains', climate: C.Mountain, peaks: true,
-    seeds: [[108, 44], [112, 36]],
+    seeds: [[111.11, 74.09], [123.45, 73]],
     lore: 'Wrothgar, where Gortwog raises Orsinium again in Daggerfall\'s day - snowfields, granite, Orc holds, the dragonlings of its crags' },
   { key: 'highRockBangkorai', province: 'HighRock', name: 'Bangkorai', climate: C.MountainWoods,
-    seeds: ['Evermore', [98, 60]],
+    seeds: ['Evermore', [113.27, 77.4]],
     lore: 'Evermore\'s march on the passes to Hammerfell - pine and scrub over red canyons' },
   { key: 'highRockRivenspire', province: 'HighRock', name: 'the Rivenspire Moors', climate: C.HauntedWoodlands,
     seeds: ['Shornhelm', 'Farrun', 'Jehanna'],
     lore: 'Shornhelm\'s bleak uplands over the Sea of Ghosts - peat moor and wind-bent trees, a country of old houses and their dead' },
   { key: 'highRockNorthpoint', province: 'HighRock', name: 'the Northpoint Coast', climate: C.Woodlands,
-    seeds: ['Northpoint', [50, 40], [56, 46]],
+    seeds: ['Northpoint', [91.67, 69.42], [95.98, 67.82]],
     lore: 'Northpoint\'s shore on the open western ocean - oak and beech over green turf, the Bay\'s own kind of country' },
   // ── HAMMERFELL past the Bay: the Alik'r, Craglorn's red badlands, the Abecean coast ─────────────────────────────────
   { key: 'hammerfellAlikr', province: 'Hammerfell', name: 'the Alik\'r Desert', climate: C.Desert,
-    seeds: ['Skaven', [76, 96], [96, 100], [62, 102]],
+    seeds: ['Skaven', [103.97, 115.72], [123.41, 122.19], [91.98, 116.57]],
     lore: 'the Alik\'r - dunes and sandstorms over the Yokudan tombs' },
   { key: 'hammerfellCraglorn', province: 'Hammerfell', name: 'Craglorn', climate: C.Desert2,
-    seeds: ['Dragonstar', 'Elinhir', [116, 78]],
+    seeds: ['Dragonstar', 'Elinhir', 'Belkarth', [140.14, 98.82]],
     lore: 'Dragonstar\'s and Elinhir\'s red mesas and canyons toward Skyrim and Cyrodiil - Dwemer ruins and Nedic tombs' },
   { key: 'hammerfellCoast', province: 'Hammerfell', name: 'the Abecean Coast', climate: C.Subtropical,
-    seeds: ['Taneth', 'Gilane', 'Rihad', 'Hegathe'],
+    seeds: ['Taneth', 'Gilane', 'Rihad', 'Hegathe', 'Stros M\'Kai', 'Abah\'s Landing'],
     lore: 'Taneth, Rihad, Gilane and Hegathe on the Abecean Sea - palms and white beaches' },
   { key: 'hammerfellDragontail', province: 'Hammerfell', name: 'the Dragontail Mountains', climate: C.Mountain, peaks: true, seeds: [],
     lore: 'the Dragontail\'s spine over the desert, snow on its crowns' },
   // ── SUMMERSET: a warm climate, colourful forests, meadows and craggy mountains ───────────────────────────────────────
   { key: 'summersetVineCoast', province: 'Sumurset', name: 'the Vine Coast', climate: C.Subtropical,
-    seeds: ['Alinor', 'Dusk', 'Sunhold', 'Lillandril', 'Shimmerene', 'Cloudrest'],
+    seeds: ['Alinor', 'Dusk', 'Sunhold', 'Lillandril', 'Shimmerene', 'Cloudrest', 'Russafeld', 'Rellenthil', 'Sil-Var-Woad'],
     lore: 'Alinor\'s coasts: vineyards, golden meadows, the gold and crimson groves' },
   { key: 'summersetAuridon', province: 'Sumurset', name: 'Auridon', climate: C.Woodlands,
-    seeds: ['Firsthold', 'Skywatch'],
+    seeds: ['Firsthold', 'Skywatch', 'Vulkhel Guard', 'Mathiisen', 'Phaer'],
     lore: 'the sister isle, more forest than vine' },
   { key: 'summersetEtonNir', province: 'Sumurset', name: 'Eton Nir', climate: C.Mountain, peaks: true, seeds: [],
     lore: 'Eton Nir, the isle\'s highest peak - snow on its summit alone' },
   // ── VALENWOOD: a sea of endless green, the Green Pact's untouched forest ────────────────────────────────────────────
   { key: 'valenwoodGrahtwood', province: 'Valenwood', name: 'Grahtwood', climate: C.Rainforest, jungle: true, canopy: true,
-    seeds: ['Falinesti', 'Elden Root', [128, 150]],
+    seeds: ['Falinesti', 'Elden Root', 'Cormount', 'Karthdar', [133.79, 164.27]],
     lore: 'Falinesti\'s and Elden Root\'s country - the graht-oaks that hold cities, lianas, little light on the floor' },
   { key: 'valenwoodMalabal', province: 'Valenwood', name: 'Malabal Tor', climate: C.Rainforest, jungle: true, canopy: true,
-    seeds: ['Silvenar', [108, 132], [120, 128]],
+    seeds: ['Silvenar', 'Vulkwasten', [135.5, 154.5], [139.5, 152.5]],
     lore: 'the deep northern canopy about Silvenar: the densest forest, its rivers, its Wood Orcs' },
   { key: 'valenwoodGreenshade', province: 'Valenwood', name: 'Greenshade', climate: C.Swamp, jungle: true, canopy: true,
-    seeds: ['Woodhearth', 'Southpoint', 'Haven', [84, 146]],
+    seeds: ['Woodhearth', 'Southpoint', 'Haven', 'Greenheart', 'Marbruk', 'Velyn Harbor', 'Longhaven', [117.57, 168.02]],
     lore: 'the western and southern coasts - Woodhearth, Haven and Southpoint among the mangrove swamps' },
   { key: 'valenwoodReapersMarch', province: 'Valenwood', name: 'Reaper\'s March', climate: C.Subtropical,
-    seeds: ['Arenthia', [142, 140]],
+    seeds: ['Arenthia', [150.21, 149.46], [138.5, 162]],
     lore: 'Arenthia\'s march on the border with Elsweyr, the forest giving way to plains' },
   // ── ELSWEYR: Anequina's badlands and dry plains in the north, Pellitine's jungles and coasts in the south ───────────
   { key: 'elsweyrAnequina', province: 'Elsweyr', name: 'the Anequina Badlands', climate: C.Desert2,
-    seeds: ['Riverhold', 'Dune', [150, 140]],
+    seeds: ['Riverhold', 'Dune', [156.5, 151]],
     lore: 'Riverhold\'s and Dune\'s canyons - red clay, mesas and cracked hardpan' },
   { key: 'elsweyrPlains', province: 'Elsweyr', name: 'the Anequina Plains', climate: C.Subtropical,
-    seeds: ['Rimmen', 'Orcrest', [180, 142]],
+    seeds: ['Rimmen', 'Orcrest', 'Meirvale', 'Rawl\'kha', [171.34, 158.29]],
     lore: 'Rimmen\'s and Orcrest\'s steppes - the north\'s dry savanna' },
   { key: 'elsweyrPellitine', province: 'Elsweyr', name: 'the Pellitine Coast', climate: C.Subtropical,
-    seeds: ['Torval', 'Senchal', [170, 172]],
+    seeds: ['Torval', 'Senchal', 'Alabaster', 'South Guard', [150, 183], [171, 187]],
     lore: 'Torval\'s and Senchal\'s shore on Topal Bay - white beaches, saltrice and sugar' },
   { key: 'elsweyrTenmar', province: 'Elsweyr', name: 'the Tenmar Forest', climate: C.Rainforest,
-    seeds: ['Corinthe', [166, 162], [172, 158]],
-    lore: 'the Tenmar between Torval and Senchal - jungle, moon-sugar cane growing wild, senche-tigers' },
+    seeds: ['Corinthe', 'Helkarn', 'Bruk\'ra', 'Mistral', [159, 190], [164, 191]],
+    lore: 'the Tenmar from Corinthe south to the shore between Torval and Senchal - jungle, moon-sugar cane growing wild, senche-tigers' },
   // ── BLACK MARSH: vast swamplands, the Hist in their heart ────────────────────────────────────────────────────────────
   { key: 'blackMarshHist', province: 'BlackMarsh', name: 'the Hist Swamps', climate: C.Swamp,
-    seeds: ['Helstrom', 'Blackrose', [246, 136]],
+    seeds: ['Helstrom', 'Blackrose', 'Bright-Throat Village', [214.8, 184.53]],
     lore: 'the interior: black peat, standing water, the Hist in their groves' },
   { key: 'blackMarshFens', province: 'BlackMarsh', name: 'the Shadowfen', climate: C.Swamp,
-    seeds: ['Stormhold', 'Thorn', [264, 112]],
+    seeds: ['Stormhold', 'Thorn', 'Hissmir', 'Alten Corimont', 'Stillrise Village', [226.75, 152.36]],
     lore: 'Stormhold\'s and Thorn\'s north - raised bog and reed beds toward Morrowind' },
   { key: 'blackMarshMurkmire', province: 'BlackMarsh', name: 'Murkmire', climate: C.Rainforest,
-    seeds: ['Lilmoth', 'Soulrest', 'Archon', [264, 148]],
+    seeds: ['Lilmoth', 'Soulrest', 'Archon', 'Seafalls', [227.41, 196.6]],
     lore: 'the southern and eastern coasts - Lilmoth, Soulrest and Archon in swamp-jungle and mangrove' },
   { key: 'blackMarshGloomire', province: 'BlackMarsh', name: 'Blackwood', climate: C.Swamp, jungle: true,
-    seeds: ['Gideon', [222, 140]],
+    seeds: ['Gideon', [199.42, 169.89]],
     lore: 'Gideon\'s flooded hillscape - Blackwood across the border from Leyawiin, the jungle under its canopy' },
   // ── MORROWIND: Vvardenfell's ash and its volcano, the mainland's ash coast, warm lowlands and fungal peninsula, the
   //    Velothi wall - grey volcanic ground under a warm sky ──────────────────────────────────────────────────────────
-  // AUDIT TESA II G6: Vvardenfell's lowland hearts stand about Red Mountain's own summit (`hearts`) - the relief set the
-  // volcano fifteen units south-west of its authored spine, and the hearts drawn about the spine left it ringed by the
-  // Bitter Coast's swamp and Stonefalls, the Ashlands ten units off where the Grazelands lie (TES III: the Ashlands north
-  // and west of the mountain, the Grazelands north-east, the Bitter Coast south-west)
+  // Vvardenfell's lowland hearts stand about Red Mountain's own summit (`hearts`), as TES III sets them: the Ashlands
+  // north and west of the mountain, the Grazelands north-east, the Bitter Coast south-west
   // ASHFALL1 (Weather-Arc.md E): `ash`, a zone's share of hours under the ashfall - the Ashlands TES III's 30%, Red Mountain
   // half (3E 405 is before the Blight's worst), Stonefalls the least (ESO's loading screen names its ashfall)
   { key: 'morrowindAshlands', province: 'Morrowind', name: 'the Ashlands', climate: C.Mountain, air: C.Desert2, ash: 0.3,
-    seeds: ['Ald\'ruhn'], hearts: { range: RED_MOUNTAIN, at: [[0, -9], [-9, -1]] },
+    seeds: ['Ald\'ruhn', 'Gnisis'], hearts: { range: RED_MOUNTAIN, at: [[0, -11], [-11, -1]] },
     lore: 'Ald\'ruhn\'s grey country about Red Mountain - ash, pumice and basalt under the ash storms' },
   { key: 'morrowindGrazelands', province: 'Morrowind', name: 'the Grazelands', climate: C.Woodlands, air: C.Subtropical,
-    seeds: [], hearts: { range: RED_MOUNTAIN, at: [[7, -7]] },
+    seeds: ['Firewatch'], hearts: { range: RED_MOUNTAIN, at: [[8.5, -8.5]] },
     lore: 'Vvardenfell\'s north-east between Red Mountain and Zafirbel Bay - grass plains and few trees, the Zainab\'s guar herds' },
   { key: 'morrowindRedMountain', province: 'Morrowind', name: 'Red Mountain', climate: C.Mountain, air: C.Desert2, ash: 0.5,
     peaks: [RED_MOUNTAIN], seeds: [],
     lore: 'the volcano at Vvardenfell\'s heart - ash and blighted rock, never snow' },
   { key: 'morrowindAscadian', province: 'Morrowind', name: 'the Ascadian Isles', climate: C.Woodlands, air: C.Subtropical,
-    seeds: ['Vivec', [258, 46]],
+    seeds: ['Vivec', 'Molag Mar', [217.32, 102.11]],
     lore: 'Vivec\'s farmlands, lakes and woods on the Inner Sea' },
   { key: 'morrowindBitterCoast', province: 'Morrowind', name: 'the Bitter Coast', climate: C.Swamp, air: C.Subtropical,
-    seeds: [], hearts: { range: RED_MOUNTAIN, at: [[-7, 7], [-2, 9]] },
+    seeds: ['Balmora'], hearts: { range: RED_MOUNTAIN, at: [[-8.5, 8.5], [-2.5, 11]] },
     lore: 'Vvardenfell\'s south-west shore - swamp, mangrove and smugglers\' coves' },
   { key: 'morrowindStonefalls', province: 'Morrowind', name: 'Stonefalls', climate: C.Mountain, air: C.Desert2, ash: 0.15,
-    seeds: ['Ebonheart', [236, 70]],
+    seeds: ['Ebonheart', 'Kragenmoor', [236, 111], [205, 122.5]],
     lore: 'Ebonheart\'s and Kragenmoor\'s mainland coast across from Vvardenfell - lava fields and ash' },
   { key: 'morrowindDeshaan', province: 'Morrowind', name: 'Deshaan', climate: C.MountainWoods, air: C.Subtropical,
-    seeds: ['Mournhold', 'Tear', [268, 80]],
+    seeds: ['Mournhold', 'Tear', 'Narsis', 'Dhalmora', [236.55, 132.27]],
     lore: 'Mournhold\'s and Tear\'s lowlands - fungal valleys and plantations, warm and wet' },
   { key: 'morrowindTelvanni', province: 'Morrowind', name: 'the Telvanni Peninsula', climate: C.MountainWoods, air: C.Subtropical,
-    seeds: ['Necrom', [288, 40]],
+    seeds: ['Necrom', 'Sadrith Mora', 'Port Telvannis', [247.3, 95.93]],
     lore: 'the peninsula to Necrom on the Padomaic coast - giant mushrooms, the wizards\' towers' },
   { key: 'morrowindVelothiFoot', province: 'Morrowind', name: 'the Velothi Foothills', climate: C.Mountain, air: C.Subtropical,
-    seeds: ['Blacklight', [212, 48]],
+    seeds: ['Blacklight', [194.5, 87.5]],
     lore: 'Blacklight\'s country under the range: grey and red rock, scree, scrub' },
   { key: 'morrowindVelothi', province: 'Morrowind', name: 'the Velothi Mountains', climate: C.Mountain, peaks: true, seeds: [],
     lore: 'the wall against Skyrim and Cyrodiil - Morrowind\'s snow is here alone' },
   // ── CYRODIIL: PGE1's "most is endless jungle" - "its center, the grassland of the Nibenay Valley, is enclosed by an
   //    equatorial rain forest"; "deciduous forest and mangroves" toward the west coast ─────────────────────────────────
   { key: 'cyrodiilNibenayValley', province: 'Imperial', name: 'the Nibenay Valley', climate: C.Woodlands,
-    seeds: ['Imperial City'],
+    seeds: ['Imperial City', 'Weye'],
     lore: 'the grassland at the centre, round Lake Rumare and the Imperial City' },
   { key: 'cyrodiilNibenay', province: 'Imperial', name: 'the Nibenay Jungle', climate: C.Rainforest, jungle: true,
-    seeds: ['Cheydinhal', 'Bravil', [161, 101], [173, 89], [185, 101], [183, 110], [165, 109]],   // IC-RING: the jungle's ring moved with the city (-7, +3), [183, 110] for the lake's [181, 111]
+    seeds: ['Cheydinhal', 'Bravil', 'Sardavar Leed', 'Pell\'s Gate', 'Aleswell', 'Cropsford',
+      [156.83, 123.97], [165.65, 118.44], [175.44, 122.1], [177.71, 133.98], [163.17, 136.31]],
     lore: 'the equatorial rain forest enclosing the valley - the Great Forest, Cheydinhal\'s and Bravil\'s country' },
   { key: 'cyrodiilBlackwood', province: 'Imperial', name: 'Blackwood', climate: C.Swamp, jungle: true,
-    seeds: ['Leyawiin', [192, 130], [204, 126]],
+    seeds: ['Leyawiin', 'Water\'s Edge', [183.11, 161.27], [187.31, 172.55]],
     lore: 'Leyawiin\'s country on Topal Bay - flooded forest and mangrove under the canopy' },
   { key: 'cyrodiilColovia', province: 'Imperial', name: 'the Colovian Jungle', climate: C.Rainforest, jungle: true,
-    seeds: ['Chorrol', 'Skingrad', [136, 96], [150, 96]],
+    seeds: ['Chorrol', 'Skingrad', [143.31, 117.76], [159.28, 121.23]],
     lore: 'Chorrol\'s and Skingrad\'s uplands, the jungle climbing the Colovian Highlands' },
   { key: 'cyrodiilGoldCoast', province: 'Imperial', name: 'the Gold Coast', climate: C.Woodlands,
-    seeds: ['Anvil', 'Kvatch', [136, 110]],
+    seeds: ['Anvil', 'Kvatch', 'Sutch', [128.87, 140.17]],
     lore: 'Anvil and Kvatch: the deciduous forest and mangroves, becoming sparser towards the ocean' },
   { key: 'cyrodiilJerall', province: 'Imperial', name: 'the Jerall Highlands', climate: C.MountainWoods, peaks: true,
-    seeds: ['Bruma', [196, 78], [150, 80]],
+    seeds: ['Bruma', [184.9, 103.96], [159.5, 105]],
     lore: 'Bruma\'s cloud forest under the Jerall and the Valus - the province\'s snow' },
 ].map((b) => {
   const places = b.seeds.filter((s) => typeof s === 'string');
@@ -356,24 +355,45 @@ function peaksAt(province, z, px, py) {
   for (const b of z.named) if (rangeLiftBy(px, py, (n) => b.peaks.includes(n)) >= PEAKS_LIFT) return b;
   return z.peaks && rangeLiftBy(px, py) >= PEAKS_LIFT ? z.peaks : null;   // a named range past the line is its own zone's, above
 }
+/** How far past a border a point looks for its neighbour's land: a share of the wander's whole reach, `least` of it
+ *  at the least and the rest a noise on a lattice of `cell` picture units, so the depth changes every few units along
+ *  a border and the zones' edge bends where the border runs straight. */
+export const BORDER_LOOK = Object.freeze({ least: 0.35, cell: 2.5 });
+const WANDER_REACH = BIOME_WANDER.reduce((sum, octave) => sum + octave.amp, 0);
+/**
+ * The other province a point looks across to, or null. It looks along its wander, the wander turned a quarter each
+ * way and the wander reversed, as deep as BORDER_LOOK says there: a wander that runs along a border never crosses it.
+ * @param {string} province the point's own
+ * @param {number} px @param {number} py the point
+ * @param {number} dx @param {number} dy its wander
+ */
+function acrossOf(province, px, py, dx, dy) {
+  const share = BORDER_LOOK.least + (1 - BORDER_LOOK.least) * valueNoise(px, py, BORDER_LOOK.cell, 0xacc0);
+  const scale = (share * WANDER_REACH) / (Math.hypot(dx, dy) || 1);
+  for (const [ax, ay] of [[dx, dy], [-dy, dx], [dy, -dx], [-dx, -dy]]) {
+    const key = provinceKeyAt(px + ax * scale, py + ay * scale);
+    if (key && key !== province) return key;
+  }
+  return null;
+}
 /** THE BIOME AT A PICTURE POINT of a province (its key - the one the point stands on), on the land in use:
  *   - a city's own ground first (CITY_GROUND);
  *   - a peaks zone where its province's ranges lift it past PEAKS_LIFT (those naming their ranges first; with the relief,
- *     its highest land near its ranges - AUDIT TESA II G5: peaksAt) - AUDIT TESA II J4: and where the wandered point falls
- *     on another province's land, that province's peaks there too (a ridge two provinces share wears its snow across);
+ *     its highest land near its ranges - AUDIT TESA II G5: peaksAt) - AUDIT TESA II J4: and where the point looks across
+ *     to another province's land (acrossOf), that province's peaks there too (a ridge two provinces share wears its snow);
  *   - else the zone whose stood seed stands nearest the wandered point (wanderPoint) - AUDIT TESA II J4: among its own
- *     province's seeds AND, where the wandered point falls on another province's land, that province's: so near a border
- *     the nearer country's zone takes the point across it, and a zone's edge bends through the trace's province border,
- *     whose staircase of 12.7 km picture pixels had run the jungle's edge straight for up to 88 km. The province (its
- *     name, its region, its people) stays the point's own; a point crosses only within the wander's reach of the border,
- *     and only to a country whose heart is nearer than its own's (Thorn and Torval stand in their own zones on the trace).
+ *     province's seeds AND, where the point looks across to another province's land, that province's: so near a border
+ *     the nearer country's zone takes the point across it, and a zone's edge bends through a province border rather than
+ *     run along it. The province (its name, its region, its people) stays the point's own; a point crosses only within
+ *     the wander's reach of the border, and only to a country whose heart is nearer than its own's (Thorn and Torval
+ *     stand in their own zones on the trace).
  * null for a province the table has no zones of. Pure over the land. */
 export function biomeAtPicture(province, px, py) {
   const z = ZONES.get(province);
   if (!z) return null;
   const stood = standSeeds(), seeds = stood.get(province) ?? [];
   const [wx, wy] = wanderPoint(px, py);
-  const across = provinceKeyAt(wx, wy);
+  const across = acrossOf(province, px, py, wx - px, wy - py);
   const other = across && across !== province ? stood.get(across) ?? [] : [];
   for (const [b, sx, sy, city] of seeds) if (city && (sx - px) * (sx - px) + (sy - py) * (sy - py) < CITY_GROUND * CITY_GROUND) return b;
   const peaks = peaksAt(province, z, px, py) ?? (other.length ? peaksAt(/** @type {string} */ (across), ZONES.get(across), px, py) : null);   // AUDIT TESA II J4: the neighbour's range too, across the border

@@ -491,8 +491,8 @@
   {
     "name": "AUDIT-SEA-PATHS-O2-the-corner-unasked-at-the-bays-scale",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "        if (!sea(nx, ny) || (dx && dy && (!sea(x + dx, y) || !sea(x, y + dy)) && !cornerHolds(k, x, y, dx, dy)))\n          continue;",
-    "new": "        if (!sea(nx, ny) || (dx && dy && (!sea(x + dx, y) || !sea(x, y + dy)))) continue;",
+    "old": "      : !(dx && dy && (!sea(x + dx, y) || !sea(x, y + dy))) || stepHolds(k, x, y, dx, dy);",
+    "new": "      : !(dx && dy && (!sea(x + dx, y) || !sea(x, y + dy)));",
     "tests": [
       "test/systems/naval/auditseapaths.test.js",
       "test/scenes/audittesa2p_hosts.test.js"
@@ -618,8 +618,8 @@
   {
     "name": "AUDIT-SEA-PATHS-C1-the-corner-kept-without-its-bearing",
     "file": "src/scenes/naval/worldLanes.js",
-    "old": "    const c = k * 8 + (dy + 1) * 2 + (dx + 1) / 2; // the four diagonals: 0..3",
-    "new": "    const c = k * 8; // the four diagonals: 0..3",
+    "old": "    k * 9 + (dy + 1) * 3 + (dx + 1);",
+    "new": "    k * 9;",
     "tests": [
       "test/systems/naval/auditseapaths.test.js"
     ]

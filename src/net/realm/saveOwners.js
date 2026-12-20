@@ -380,6 +380,7 @@ export const CLIENT_FIELDS = Object.freeze([
   'smallerDungeonsState',
   'terrainScale',
   'groundFrame',
+  'land',
   'weather',
   'name',
   'gender',

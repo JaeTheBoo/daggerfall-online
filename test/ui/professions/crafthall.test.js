@@ -148,7 +148,7 @@ test('CRAFT-HALL the bar: the rank\'s floor to the next, full at Master and wher
   assert.equal(toNextWords({ xp: 11_900, rank: 34 }), `${xpForRank(35) - 11_900} XP to rank 35`);
   assert.deepEqual(trackBar({ xp: 100_000, rank: 100 }), { now: 1, max: 1 });
   assert.equal(toNextWords({ xp: 100_000, rank: 100 }), '');
-  const held = { cap: xpForRank(51) - 1, by: ['building', 'provisioning'], rank: 50 };
+  const held = { cap: xpForRank(51) - 1, by: ['building', 'provisioning'], rank: 50, held: true, choose: false };
   assert.deepEqual(trackBar({ xp: xpForRank(51) - 1, rank: 50 }, held), { now: 1, max: 1 });
   assert.equal(toNextWords({ xp: xpForRank(51) - 1, rank: 50 }, held), '');
   assert.deepEqual(trackBar({ xp: xpForRank(10), rank: 10 }, held), { now: 0, max: xpForRank(11) - xpForRank(10) }, 'a third craft at 10 climbs to 11 as ever');
@@ -264,7 +264,7 @@ test('CRAFT-HALL the Crafting page: the six crafts\' headers - each its rank, it
     root = el('div');
     drawCraftingPage(root, () => {}, pageKit);
     assert.match(root.textContent, /Press P there to open this page on it\./);
-    assert.match(root.textContent, /Only 3 crafts can rise past Journeyman/);
+    assert.match(root.textContent, /A craft stops at rank 50 until you specialize in it, and you can specialize in only 3 crafts/);
     assert.ok(root.querySelector('.prof-stations'), 'the stations tiled');
     [...root.querySelector('.prof-doors').querySelectorAll('button')].find((b) => b.textContent === 'Your Stores').onclick();
     assert.deepEqual(went, ['professions', 'stores']);

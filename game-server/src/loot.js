@@ -50,6 +50,8 @@ import { CHEST_M, bodySees, marksAcross } from './sight.js';
 import { LED_NUMBERS } from '../../src/systems/ledDoor.js';
 import { count, tell as tellStaff, tellError, tookLoot } from './measure.js';
 import { noteLooted } from './balanceLog.js';
+import { LootCarry } from './lootCarry.js';
+import { LOOT_CARRY_WHY } from '../../src/systems/loot/lootCarry.js';
 
 /** How far past the activation distance a claim may stand: the shadow trails the client by an input batch or two. */
 export const LOOT_REACH_SLACK_M = 1.5;
@@ -78,9 +80,9 @@ export const LOOT_INTRO_ROLLS = 64;
 export const LOOT_LEDGER_KEPT = ROOM_ANSWERS_KEPT * 4;
 export const LOOT_LEDGER_SEATS = 32;
 /** Why a claim was refused, as the leave line counts them. */
-export const LOOT_REFUSALS = Object.freeze(['unborn', 'rate', 'stale', 'skew', 'dead', 'placed', 'far', 'wall', 'put', 'bonus', 'unread']);
+export const LOOT_REFUSALS = Object.freeze(['unborn', 'rate', 'stale', 'skew', 'dead', 'placed', 'far', 'wall', 'put', 'bonus', 'unread', LOOT_CARRY_WHY]);
 /** The refusals an honest page meets in the ordinary way: the staff's measure counts them and tells no event of one. */
-const LOOT_ROUTINE = Object.freeze(['rate', 'stale', 'skew', 'unread']);
+const LOOT_ROUTINE = Object.freeze(['rate', 'stale', 'skew', 'unread', LOOT_CARRY_WHY]);
 /** The refusals that turn on where the claimer stands: the log says where the server holds it and the container. */
 const LOOT_PLACE_REFUSALS = Object.freeze(['placed', 'far', 'wall']);
 /** A word, a flush or a sweep's roll that throws is logged at most once this often, with the count since the last line. */
@@ -176,6 +178,8 @@ export class RoomLoot {
     this.rolled = 0;
     this.refused = Object.fromEntries(LOOT_REFUSALS.map((why) => [why, 0]));
     this.seatRefused = new WeakMap();
+    /** What each seat was granted since its record was read, and the reads a take refused for its weight asks. */
+    this.carry = new LootCarry();
     /** Throws in a word, a flush or a sweep's roll: when the log last heard, and how many since. */
     this.faultAt = -Infinity;
     this.faults = 0;
@@ -542,7 +546,10 @@ export class RoomLoot {
     }
     const full = stored ? (box.stock.get(keyed.sp) ?? pieceCount(piece)) : Number.isInteger(base.full[keyed.p]) ? base.full[keyed.p] : 1;
     const have = stored ? pieceCount(piece) : box.state.taken.has(keyed.p) ? 0 : (box.state.counts.get(keyed.p) ?? full);
-    const granted = judgeRoomClaim(box.state, base.items.length, base.full, keyed, (item) => !neverPeerHanded(item));
+    // a place another took is the room's refusal; one still here is held to what the seat can carry
+    const carried = have > 0 ? this._carried(box, seat, piece, Math.min(keyed.n, have), keyed.id, id) : keyed.n;
+    if (carried === 0) return 0;
+    const granted = judgeRoomClaim(box.state, base.items.length, base.full, { ...keyed, n: carried }, (item) => !neverPeerHanded(item));
     const place = stored ? keyed.sp : keyed.p;
     if (granted > 0) this._grant(box, seat, { place, bonus: false, piece, granted, before: full - have, id });
     return granted;
@@ -561,7 +568,8 @@ export class RoomLoot {
     }
     const full = pieceCount(piece);
     const have = own.left.get(keyed.bp) ?? full;
-    const granted = Math.min(keyed.n, have);
+    const granted = this._carried(box, seat, piece, Math.min(keyed.n, have), keyed.id, id);
+    if (granted === 0) return 0;
     if (granted >= have) {
       own.spent.add(keyed.bp);
       own.left.delete(keyed.bp);
@@ -569,6 +577,22 @@ export class RoomLoot {
     answerRoomClaim(box.state, keyed.id, granted);
     this._grant(box, seat, { place: keyed.bp, bonus: true, piece, granted, before: full - have, id });
     return granted;
+  }
+
+  /**
+   * How many of `wanted` units of `piece` the seat can carry (lootCarry.js). None refuses the claim for its weight: the
+   * claim is answered nought, its page is told why, and the seat's record is read again a moment later.
+   * @param {any} box @param {any} seat @param {any} piece @param {number} wanted
+   * @param {string} answerId the claim's id in the room's answers @param {string} claimId the seat's own id for it
+   * @returns {number}
+   */
+  _carried(box, seat, piece, wanted, answerId, claimId) {
+    const room = this.carry.room(seat, piece, wanted);
+    if (room > 0) return room;
+    answerRoomClaim(box.state, answerId, 0);
+    this._refuse(LOOT_CARRY_WHY, seat, box.canon, claimId);
+    this.carry.refused(seat, this.clock());
+    return 0;
   }
 
   /**
@@ -585,6 +609,7 @@ export class RoomLoot {
     const stack = isGoldPieces(piece) || Number.isInteger(piece.stackCount);
     const uid = grantUid({ room, canon: box.canon, g: box.terms.g, bonus, p: place, ci, ...(stack ? { before } : {}) });
     tell(this.uids, seat, [id, uid]);
+    this.carry.took(seat, piece, granted);
     if (isRealRound(piece)) this.foes.shots?.gained(seat, granted);
     if (castsOnUse(piece)) this.foes.shots?.tookPiece(seat, globalThis.structuredClone({ ...piece, uid }));
     if (isPotion(piece)) this.foes.vitals?.granted(seat, granted);
@@ -688,6 +713,7 @@ export class RoomLoot {
 
   /** @param {Map<string, any>} players */
   _flush(players) {
+    if (this.carry.rereads.size) this.carry.due(this.clock());
     if (this.waiting.size) this._serveWaiting();
     const idle = !this.pending.size && !this.owed.size && !this.told.size && !this.bonusRows.size && !this.uids.size && !this.whys.size;
     if (idle && !this.intro.size) return 0;

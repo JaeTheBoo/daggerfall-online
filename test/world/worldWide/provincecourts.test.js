@@ -501,6 +501,6 @@ test('PROVINCE-COURTS on the freeware: the palaces past the Bay are their provin
     for (const id of PROVINCE_FACTION_IDS) was.dict.delete(id);
     assert.ok(poolOf(loc, was, questWorld).groups.every((g) => g !== SOCIAL_GROUPS.Nobility), `${loc.name}: before, no noble's work`);
   }
-  assert.equal(palaces, 8, 'Skyrim\'s eight palaces (Windhelm, Whiterun, Riften, Winterhold, Markarth, Falkreath, Dawnstar, Morthal)');
+  assert.equal(palaces, 8, 'Skyrim\'s eight palaces (Windhelm, Whiterun, Riften, Winterhold, Markarth, Falkreath, Dawnstar and Morthal)');
   assert.ok(nobles >= 16, `${nobles} nobles`);
 });

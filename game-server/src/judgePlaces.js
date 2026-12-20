@@ -38,12 +38,11 @@ import { earnedGround } from './earnedRolls.js';
 import { madePlacePixel } from './madeBuildings.js';
 import { laidPlaces } from './judgeLaidPlaces.js';
 import { BAY_PIXEL_IDS } from '../../src/world/placeIds.js';
+import { layoutRoomKeyParts } from '../../src/world/interior/layoutRoomKey.js';
 
 const PLACE_KEY = /^(town|interior|dungeon):(?:m(\d{1,10})|(\d{1,2})\.[a-z0-9-]{1,64})/;
 const CELL_KEY = /^world:(-?\d{1,3}),(-?\d{1,3})$/;
 const INTERIOR_KEY = /^interior:m\d{1,10}\.(\d{1,12})(?:\.|$)/;
-/** The layout tag above a building key's 24 bits (interiors.js TAG_UNIT): a town pack laid the town out. */
-const TAG_UNIT = 0x1000000;
 const REGIONS = 71;
 /** The Order of the Raven's hall block, which DFU lays out as a guild hall. */
 const RAVEN_HALL = 'KRAVE01.HS2';
@@ -157,13 +156,13 @@ export function createJudgePlaces({ maps, blocks = null, factions = null, bytes 
    */
   function buildingOf(room, bay) {
     const m = INTERIOR_KEY.exec(room);
-    if (!m || !blocks) return null;
-    const raw = Number(m[1]);
+    const building = m ? layoutRoomKeyParts(Number(m[1])) : null;
+    if (!building || !blocks) return null;
     // a town pack's layout is not the classic block's, nor is a made town's: they are read as their page stands them
-    if (!bay || Math.floor(raw / TAG_UNIT) !== 0) return laid?.buildingOf(room, bay) ?? null;
+    if (!bay || building.tag !== 0) return laid?.buildingOf(room, bay) ?? null;
     const location = maps.getLocation(bay.region, bay.index);
     const grid = location?.exterior?.exteriorData;
-    const x = (raw >> 16) & 0xff, y = (raw >> 8) & 0xff, record = raw & 0xff;
+    const { x, y, record } = building;
     if (!grid || x >= grid.width || y >= grid.height) return null;
     const block = blocks.getBlockByName(blocks.checkName(maps.getRmbBlockName(location, x, y)));
     const head = block?.rmbBlock?.fldHeader;

@@ -1324,6 +1324,12 @@ Professions' rule "Online only; DFU's makers untouched" stands for Alchemy as fo
 | Potion supply | 2 | The drops closed on the game server; graded shelves for alchemists, general stores and temples, rolled by the game server. |
 | Balance and launch | 2 | Numbers from beta, then live after a beta week. |
 
+**Merged with main** in the first balance and launch session, which brought the Profession and Mastery Scrolls. A
+craft now passes rank 50 only once its player specializes in it, and the six crafts share three places. Alchemy's
+ranks 50 and 51 are read on its own curve wherever a place is read. That is the limit, the Specialize press, the
+service's count and a Profession Scroll's reset. The relay is world419 and the account service acct296. Alchemy's
+migrations are 0244 to 0246.
+
 ## Still open
 
 - Any ingredient whose effects, homes or picture feel wrong for its lore.

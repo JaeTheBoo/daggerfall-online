@@ -278,7 +278,7 @@ grade instead. This is a departure too.
   ingredient's card
 - `src/systems/professions/mixApparatus.js` - the apparatus a mix uses, as the page names them, and the record check
 - `src/systems/potions.js` - `bottleBundle` and `itemPotionBundle`, a bottle's bundle on the page
-- `server-account/src/mixing.js`, `migrations/0241_alchemy_mixes.sql` - the service's mix and the effects found
+- `server-account/src/mixing.js`, `migrations/0246_alchemy_mixes.sql` - the service's mix and the effects found
 - `game-server/src/seatMagic.js` - `mixedBundlesOf`, the judge's mixed bottles
 - `test/net/mixlaw.test.js` - the tables, the numbers at three mixers, the apparatus, the record's check and the drink
 - `test/net/mixstation.test.js` - the service's mix: the stats, the apparatus, the dice, the counter's goods, the
