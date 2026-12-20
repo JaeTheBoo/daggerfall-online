@@ -1,12 +1,12 @@
 // @ts-check
 // Carrying a save onto today's land past the Bay. The Bay's own map never changes, but the land past it did:
 // Daggerfall's traced map became the lore land, so a pixel past the Bay names other ground now. A save made on an
-// older land is moved once, when it loads. A player who stood past the Bay wakes in a town: the place the save names,
-// where it still stands, else the town nearest the spot the save stood on, carried onto the lore land. The records
-// that hold a pixel past the Bay let it go. Pure.
+// older land is moved once, when it loads, before the character reads it. The records that hold a pixel past the Bay
+// let it go. A player who stood past the Bay wakes in a town: the place the save names, where it still stands, else
+// the town nearest the spot the save stood on, carried onto the lore land. Pure.
 import { BAY_W, BAY_H, inBay } from './tamrielFrame.js';
 import { inEther } from '../ethericSea.js';
-import { isArenaPlaceId } from '../arenaLocations.js';
+import { isArenaPlaceId } from '../arenaLane.js';
 import { isCapitalPlaceId } from '../capitalLane.js';
 import { DRAGON_WHERE } from '../../systems/dragon/dragonKeep.js';
 import { HCC_VENDOR, WAGON_MODE, HORSE_MODE } from '../../systems/horse/horseCartLaw.js';
@@ -104,8 +104,9 @@ export function saveStanding(snap) {
 }
 
 /** The records of a save that hold a pixel past the Bay, let go: the Recall mark and the ship's boarding spot cleared,
- *  a waiting dragon away until called, a wagon or horse left past the Bay at the stable, a boat there laid up, the
- *  portal book's houses past the Bay dropped, and the towns past the Bay that the scene cache kept forgotten.
+ *  a waiting dragon away until called, a wagon or horse left past the Bay at the stable, a boat there laid up, and the
+ *  towns past the Bay that the scene cache kept forgotten. The Portal Book's spots are not let go: each follows its
+ *  town when the book opens (portalBook.js portalBookOnLand).
  *  @param {any} snap */
 function letGoPastBay(snap) {
   const past = (/** @type {any} */ p) => pixelOk(p) && pastBay(p.x, p.y);
@@ -113,8 +114,6 @@ function letGoPastBay(snap) {
   if (past(snap.boardShipPosition?.mapPixel)) snap.boardShipPosition = null;
   const keep = snap.dragonKeep;
   if (keep?.where === DRAGON_WHERE.Waiting && past(nativePixel(keep.nx, keep.nz))) snap.dragonKeep = { ...keep, where: DRAGON_WHERE.Away };
-  if (Array.isArray(snap.portalBook))
-    snap.portalBook = snap.portalBook.filter((s) => !(Array.isArray(s?.d) && past({ x: s.d[0], y: s.d[1] })));
   const scenes = snap.sceneCache?.scenes;
   if (Array.isArray(scenes)) {
     const kept = new Set(snap.sceneCache.permanentScenes ?? []);
@@ -195,21 +194,38 @@ function wagonStabled(d, past) {
   return out;
 }
 
+/** Whether a save was made on an older land past the Bay than today's. A save with no stamp was made on Daggerfall's
+ *  traced map. @param {any} snap */
+export const madeOnOlderLand = (snap) => !!snap && typeof snap === 'object' && landOfStamp(snap.land) !== LAND_LAW;
+
 /**
- * A save made on an older land, carried onto today's: stamped with LAND_LAW, its records past the Bay let go. Answers
- * the town its player wakes in where it stood past the Bay (`placeAt` a place by id, `townNear` the town nearest a
- * pixel, each `{ x, y, name }` or null), or null where the player stays put: today's land, the Bay, no town found.
+ * A save made on an older land, carried onto today's: stamped with LAND_LAW and its records past the Bay let go. It runs
+ * on the save itself, before the character reads it, so the character never holds a record the land moved. Answers the
+ * carry, `{ stood }`: where the save stood past the Bay, or null where it stood in the Bay or nowhere. Answers null for a
+ * save of today's land, which is left as it is.
  * @param {any} snap
+ * @returns {{ stood: { x: number, y: number, mapId: unknown } | null } | null}
+ */
+export function carryPastLand(snap) {
+  if (!madeOnOlderLand(snap)) return null;
+  snap.land = LAND_LAW;
+  letGoPastBay(snap);
+  const stood = saveStanding(snap);
+  return { stood: stood && pastBay(stood.x, stood.y) ? stood : null };
+}
+
+/**
+ * The town a carried save's player wakes in: the place the save names, where it keeps its id and still stands, else the
+ * town nearest the spot the save stood on, carried onto the lore land. Answers null where the player stays put: no
+ * carry, a save that stood in the Bay, or no town found.
+ * @param {{ stood: { x: number, y: number, mapId: unknown } | null } | null} carry carryPastLand's answer
  * @param {{ placeAt: (id: number) => ({ x: number, y: number, name?: string } | null), townNear: (p: { x: number, y: number }) => ({ x: number, y: number, name?: string } | null) }} find
  * @returns {{ x: number, y: number, name: string } | null}
  */
-export function carryPastLand(snap, { placeAt, townNear }) {
-  if (!snap || typeof snap !== 'object' || landOfStamp(snap.land) === LAND_LAW) return null;
-  snap.land = LAND_LAW;
-  letGoPastBay(snap);
-  const was = saveStanding(snap);
-  if (!was || !pastBay(was.x, was.y)) return null;
-  const own = placeIdKept(was.mapId) ? placeAt(/** @type {number} */ (was.mapId)) : null;
-  const town = own ?? townNear(carriedPixel(was.x, was.y));
+export function carriedTown(carry, { placeAt, townNear }) {
+  const stood = carry?.stood;
+  if (!stood) return null;
+  const own = placeIdKept(stood.mapId) ? placeAt(/** @type {number} */ (stood.mapId)) : null;
+  const town = own ?? townNear(carriedPixel(stood.x, stood.y));
   return town && Number.isInteger(town.x) && Number.isInteger(town.y) ? { x: town.x, y: town.y, name: town.name ?? '' } : null;
 }

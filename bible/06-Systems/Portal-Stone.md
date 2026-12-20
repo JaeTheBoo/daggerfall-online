@@ -65,6 +65,14 @@ hall, or another player's home they were let into - **K** keeps its front door's
 (`src/scenes/portalBookHost.js`). `PORTAL_BOOK_MAX` (10) spots, one a house, saved. **1** to **0** open a spot outdoors
 through the stone's own door, holds and pick, spending one stone; **F** forgets one. Whoever steps in lands at the door.
 
+**A spot follows its town** (`portalBookOnLand`). A town past the Bay builds the same buildings wherever the land stands
+it. So when the book opens, a spot at an Arena or lore place or a capital moves by the whole pixels its town moved, and
+takes the town's name today. A countryside place's id is made from its pixel, so a countryside spot whose place no
+longer stands is forgotten, once the countryside stands. Spots in the Bay, and at a town not known yet, stay as kept.
+The book lists each spot moved ("Spot moved") and forgotten ("Forgot"), and is saved. The landing finds its ground
+under the height the spot was kept at, else over the land's own floor there (`doorGroundY`), since a town can stand
+higher or lower than when the spot was kept.
+
 **The gift.** A character made before the stone is given ten (`PORTAL_GIFT_STONES`) once, at a load, marked by the
 save's `portalGift`; a character made since is born past it.
 
@@ -91,7 +99,7 @@ save's `portalGift`; a character made since is born past it.
 - `test/systems/portal1_stone.test.js` - the row, counter, bulk sale, use, holds, step, wire, pool and hosts
 - `test/systems/portal1_gift.test.js` - the gift
 - `test/systems/portalbay_stone.test.js` - capitals and land past the Bay, refusals, safe landing
-- `test/systems/portalbook.test.js` - the book
+- `test/systems/portalbook.test.js` - the book, a spot following its town, the landing's ground
 - `test/scenes/rpt1026_events_gateway.test.js` - event gates
 
 ## Open
