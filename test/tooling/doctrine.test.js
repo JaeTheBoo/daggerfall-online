@@ -896,6 +896,9 @@ const PUBLIC_ALLOWLIST = new Map([
   // Skyrim's plant billboards under src/assets/skyrim/flora/ - original artist PNGs for the four Lands zones
   // (pinewood, reach, frozenCoast, tundra), stood as archive 38362 (world/tamriel/skyrimFloraArt.js).
   ...SKYRIM_FLORA_PATHS.map((p) => [p, "SUPPLIED - Skyrim plant billboard, original artist PNG under src/assets/skyrim/flora/; no ARENA2 pixel in it"]),
+  // The Profession and Mastery Scrolls' pictures, made by tools/ravenmoreScrolls.mjs from the pack's own icon
+  ...['profession', 'mastery'].map((kind) => [`vendor/ravenmore-icons/scroll-${kind}.png`,
+    "THIRD-PARTY - Ravenmore's Fantasy Icon Pack (its own terms: commercial use, no redistribution as an asset pack); the pack's scroll icon turned, shrunk and its cord painted, in full colour - no ARENA2 pixel or colour in it (see vendor/ravenmore-icons/README.md)"]),
 ]);
 
 test('doctrine: nothing ships out of public/ or src/assets/ that is not provably ours', () => {
