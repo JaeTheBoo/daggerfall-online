@@ -32,8 +32,8 @@ Mortar and Pestle. None is named only "Mortar": that is the mason's.
 templates, so the save, the item law and the account service know them. A new ingredient's price and weight are the
 median of Daggerfall Unity's own ingredients at its tier: 4, 16, 40, 200 and 400 gold, and 0.25 kg (0.5 kg at tier 5).
 It carries the ingredient flag, so it stacks and sits on the Ingredients page. An apparatus is one to a slot, at the
-design's price and weight. No shelf or loot pile gives an apparatus yet. Online, foes give their own parts (A foe's
-own part, below).
+design's price and weight. Online an Alchemist's counter sells the Apprentice set, and a dungeon pile may hold a
+Grandmaster piece (A dungeon's finds, below). Online, foes give their own parts (A foe's own part, below).
 
 **The pictures.** The Alembic, Retort and Calcinator are Daggerfall's flask on a burner (TEXTURE.208 record 2), its
 flask with a bent neck (TEXTURE.253 record 41) and its covered pot (TEXTURE.205 record 41). Each new ingredient and the
@@ -78,6 +78,25 @@ Grandmaster apparatus 5 times in 1,000.
 ones no other row held are `ingredient:` and their template, in the Essences at their mixing tier
 (`FOUND_INGREDIENTS`). The Daedra's Heart mixes by its own row, which stays the loose door's. They come by chance,
 not by a craft, so a writ never prices a potion by them (`FOUND_KEYS`, `src/net/craftWritLaw.js`).
+
+**A potion's grade.** A potion no player made is brewed at a grade (`src/net/potionGrades.js`). Each grade mixes as a
+mixer of its rank, Intelligence and Luck at its apparatus, by the law below. A Novice brews at rank 10 with the
+Apprentice Mortar and Pestle alone. An Apprentice brews at rank 30, a Journeyman at 50 and an Expert at 75, each with a
+full set of the Apprentice, Journeyman or Master apparatus. Their Restore Health is 13, 57, 141 and 211, and their
+potions are worth 10, 20, 61 and 104 gold. A player Master brews Restore Health at 409.
+
+**A caster's potions.** Online only a spellcaster's body holds a potion (`src/systems/loot/casterPotions.js`). The
+wizards, Nightblades, necromancers, Healers, wise folk and liches each draw by their own weights. A plain caster holds
+one 30 times in 100, an elite 45, and a champion or a boss two potions 60 times in 100. The foe's level sets the
+grade: Novice below 10, Apprentice below 20, Journeyman below 30, then Expert. An elite steps up one grade and a
+champion two, never past Expert. The Ancient Lich always rolls as a champion. The potions come with the body's own
+finds (`carryFoeFinds`), so the game server rolls them.
+
+**The other potion drops, closed.** Online no other loot door gives a potion. That closes Daggerfall Unity's random
+potion on a foe and a pile (`src/systems/loot/loot.js` `foundPotion`), the Healing and Restore Power extras
+(`src/systems/healingSupply.js`), a party's bonus supplies and a wreck's potion. Each still draws its dice, so the
+draws after it are the same. A searched container draws its slot again as another good. A quest's potion, the
+Lockpicking kit's and Daggerfall Unity's recipes stay.
 
 **What a mix makes.** A mix makes each effect two or more of its ingredients carry, in the table's order whatever
 order the slots hold them. One set of ingredients always makes the same potion, with the same name and the same
@@ -199,6 +218,9 @@ Daggerfall Unity stocks an Alchemist by rarity alone, the same in every region (
 piles hold nothing by their dungeon's kind or province. Online an ingredient is stocked by its homes, an Alchemist sells
 Alchemy's own goods, and a pile holds its dungeon's finds. These are departures as well.
 
+Daggerfall Unity's looting foes and piles hold a random potion (`DaggerfallLoot.RandomlyAddPotion`). Online only a
+caster carries one, brewed at its grade. This is a departure.
+
 ## Code and tests
 
 - `src/net/mixLaw.js` - what a mix makes, its strength, success, worth, XP and choices; a mixed potion's record, its
@@ -215,6 +237,10 @@ Alchemy's own goods, and a pile holds its dungeon's finds. These are departures 
 - `src/systems/loot/dungeonFinds.js` - a pile's finds by its dungeon's kind and ground; `src/scenes/roomBaseRoll.js`
   `rollPileLoot`, which rolls them
 - `src/net/professionLaw.js` `STALHRIM`, `FOUND_INGREDIENTS` - Raw Stalhrim's row and the found ingredients' rows
+- `src/net/potionGrades.js` - the four grades and a graded potion's record and worth
+- `src/systems/loot/casterPotions.js` - the casters, their families' weights, chances and grades;
+  `src/systems/loot/foeParts.js` `carryFoeFinds`, which carries them
+- `src/systems/loot/loot.js` `foundPotion`, `src/systems/healingSupply.js` `lootHealingPotion` - the closed drops
 - `src/systems/professions/alchemyTemplates.js` - the apparatus' and the new ingredients' item rows
 - `src/systems/professions/alchemyArt.js`, `alchemyPictures.json` - the found pictures and their credits;
   `src/ui/credits.js` `pictureCredits`, their rows on the About screen
@@ -245,6 +271,9 @@ Alchemy's own goods, and a pile holds its dungeon's finds. These are departures 
   the dice, the own goods, and the game server's region
 - `test/systems/dungeonfinds.test.js` - the finds by kind, home and chance, and through the room's roll
 - `test/net/stalhrimvein.test.js`, `test/net/foundingredients.test.js` - Raw Stalhrim's vein and the found rows
+- `test/net/potiongrades.test.js` - the grades' numbers and the Master above them
+- `test/systems/casterpotions.test.js` - the casters, chances, grades, weights and a room's bodies
+- `test/systems/potiondoors.test.js` - each closed drop, its dice, and offline
 
 ## Open
 

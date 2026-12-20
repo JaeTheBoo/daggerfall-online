@@ -1529,6 +1529,9 @@ herbs (`bible/06-Systems/Potion-Mixing.md`). The server hands each roll the grou
 abyss past the Bay lies on its pit's ground, so a dungeon's level holds the maps. A body in a cell of open country lies
 on its own map pixel. A page's own roll hands the same ground (`roomLootHost.js`), so its list is the server's.
 
+**A caster's potions.** A caster's body rolls its potions with its own finds, by the foe's level and marks, so the
+server's list holds them (`src/systems/loot/casterPotions.js`). No other loot door gives a potion online.
+
 **The tables a roll draws by.** Each room thread reads the gathering tables in force from the account service, with an
 ask signed by the grant key (`/v1/gs/gather-tables`, `src/net/gsGatherTablesLaw.js`). It keeps them as a page keeps
 them (`src/net/regionalBook.js`). Before a read lands, and with no grant key, the code's own tables stand. A roll

@@ -1198,7 +1198,7 @@ import { createDeepWatersFish, createFishPictures, FISH_KEY_PREFIX } from './dee
 import { createEnemySpawner, ENEMY_ATTEMPTS_PER_PIXEL_PER_TICK, trySpawnTreasureGuards } from './deepWater/deepWatersEncounters.js';   // DW-E4: the deep's foes; DW-E5: and the wrecks' guards
 import { createUnderwaterLoot } from './deepWater/deepWatersLoot.js';   // DW-E5: the sunken loot
 import { TREASURE_PILE_ARCHIVE, RUBBLE_RECORDS, centroidLocal } from '../world/underwater/underwaterLoot.js';   // DW-E5: the pile's picture, the rubble, the anchor
-import { createRandomReligiousItem, createRandomJewellery, createRandomGem, createRandomPotion, createRandomClothing, createRandomWeapon, createRandomArmor } from '../systems/loot/loot.js';   // DW-E5: FillRandomItem's seven ItemBuilder calls
+import { createRandomReligiousItem, createRandomJewellery, createRandomGem, foundPotion, createRandomClothing, createRandomWeapon, createRandomArmor } from '../systems/loot/loot.js';   // DW-E5: FillRandomItem's seven ItemBuilder calls
 import { setItemFields, mintCondition } from '../systems/item/itemTemplates.js';   // DW-E5: the item constructor's name, value and condition
 import { registerItemUseHandler } from '../systems/item/itemTemplates.js';   // CSA-H: the boat items' UseItem on the item-use door
 import { mintBoatItem, mintShelfBoatUids, assignVariantsToShopItems, cargoLootTarget, BOAT_PARTS_TEMPLATE as CSA_PARTS_TEMPLATE, BOAT_DEED_TEMPLATE as CSA_DEED_TEMPLATE } from '../systems/comeSailAway/comeSailAwayItems.js';   // CSA-H: the two items, their shelf
@@ -4781,7 +4781,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   /** FillRandomItem's ItemBuilder call for a kind, minted as the constructor mints (the template's name, value, condition). */
   function dwLootItem(kind) {
     const level = Math.max(1, playerEntity.level | 0), gender = playerEntity.gender ?? 'male', roll = Math.random;
-    const item = kind === 'religious' ? createRandomReligiousItem(roll) : kind === 'potion' ? createRandomPotion(roll)
+    const item = kind === 'religious' ? createRandomReligiousItem(roll) : kind === 'potion' ? foundPotion(roll)
       : kind === 'jewellery' ? createRandomJewellery(roll) : kind === 'gem' ? createRandomGem(roll)
         : kind === 'clothing' ? createRandomClothing(gender, roll) : kind === 'weapon' ? createRandomWeapon(level, roll) : createRandomArmor(level, roll);
     return item ? mintCondition(setItemFields(item)) : null;

@@ -42,6 +42,7 @@
 import { createPotion, registerTabledLootHandler, registerEnemyLootExtra, CLASSIC_RECIPE_KEYS } from './loot/loot.js';
 import { BUILDING_TYPES } from '../world/buildingNames.js';
 import { renownLootQuarters, lootEased } from './renownLoot.js'; // RENOWN-LOOT: the chances by the roller's Renown
+import { isOnlinePage } from './online/onlineLane.js';
 
 /** PotionRecipe "healing" (potions.js: Heal Health, 5 + 9 a level; price 50) - classicRecipeKeys[2], ONE DFU MEMBER,
  *  ONE EXPORT (AUDIT ECON: the key was a second literal of loot.js's). */
@@ -81,6 +82,9 @@ export function healingSupplyChances(quarters = renownLootQuarters()) {
 export const mintHealingPotion = () => createPotion(HEALING_RECIPE_KEY);
 /** MAGICKA-COMMON: a Potion of Restore Power, the same mint. */
 export const mintMagickaPotion = () => createPotion(MAGICKA_RECIPE_KEY);
+/** The two a loot door finds: none online, where only a caster's body holds a potion (loot/casterPotions.js). */
+export const lootHealingPotion = () => (isOnlinePage() ? null : mintHealingPotion());
+export const lootMagickaPotion = () => (isOnlinePage() ? null : mintMagickaPotion());
 
 /** How many Potions of Healing a shop stocks for the day, on its first shelf: an alchemist 2 + a fifth of its quality
  *  (2-6), a general store 1 + a tenth (1-3), any other shop none. */
@@ -91,17 +95,19 @@ export function healingShelfCount(buildingType, quality) {
   return 0;
 }
 
-/** One roll of `pct` percent, and a Potion of Healing into `items` on a hit. Answers whether one was added. */
+/** One roll of `pct` percent, and a Potion of Healing into `items` on a hit, none online. Answers whether one was added. */
 export function maybeAddHealingPotion(items, pct, rolls = Math.random) {
   if (!Array.isArray(items) || !(rolls() * 100 < pct)) return false;
-  items.push(mintHealingPotion());
-  return true;
+  const potion = lootHealingPotion();
+  if (potion) items.push(potion);
+  return !!potion;
 }
-/** MAGICKA-COMMON: one roll of `pct` percent, and a Potion of Restore Power into `items` on a hit. */
+/** MAGICKA-COMMON: one roll of `pct` percent, and a Potion of Restore Power into `items` on a hit, none online. */
 export function maybeAddMagickaPotion(items, pct, rolls = Math.random) {
   if (!Array.isArray(items) || !(rolls() * 100 < pct)) return false;
-  items.push(mintMagickaPotion());
-  return true;
+  const potion = lootMagickaPotion();
+  if (potion) items.push(potion);
+  return !!potion;
 }
 
 /** Every host's install (scenes/shared.js, after the smithing install, so a field kit's roll still comes first): the

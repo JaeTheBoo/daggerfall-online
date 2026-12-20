@@ -30,9 +30,10 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - **A plain foe's loot.** A foe with no title (not an elite, champion, revenant, named foe or boss) drops at most
   `PLAIN_FOE_LOOT_CAP` items, gold included, and an Elite Dungeon's ordinary foe at most `ELITE_DUNGEON_FOE_LOOT_CAP`
   (`src/systems/foeLootCap.js`). `spawnEnemyLoot` in `src/scenes/hostCombat.js` keeps a share of a plain foe's pieces.
-- **Renown.** Online, the plain-foe buff (pieces kept, the ladder's chances, healing and Restore Power potions, rest
-  supplies) scales with the roller's own Renown in the sigils' five stages: half, three quarters, all, five quarters,
-  half again (`src/systems/renownLoot.js` `RENOWN_LOOT_QUARTERS`). Offline it is the whole buff.
+- **Renown.** Online, the plain-foe buff (pieces kept, the ladder's chances, rest supplies) scales with the roller's own Renown in the sigils' five stages: half, three quarters, all, five quarters,
+  half again (`src/systems/renownLoot.js` `RENOWN_LOOT_QUARTERS`). Offline it is the whole buff, with the healing and
+  Restore Power potions.
+- **Potions.** Online only a caster's body holds a potion, at its grade (`bible/06-Systems/Potion-Mixing.md`).
 - **The level gate.** A young character finds Rare and Legendary gear less often, and more as they grow
   (`src/systems/loot/lootLevelGate.js`).
 - **A Legendary counts once.** A second worn copy of the same Legendary record adds nothing (`countedPieces`).

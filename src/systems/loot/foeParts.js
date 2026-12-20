@@ -16,6 +16,7 @@ import { herbTableAt } from '../../net/nodeLaw.js';
 import { REGIONAL_DEFAULTS } from '../../net/regionalNodes.js';
 import { templateGroups } from '../item/itemLaw.js';
 import { setItemFields, mintCondition } from '../item/itemTemplates.js';
+import { mintCasterPotions } from './casterPotions.js';
 
 /**
  * Where a room's containers lie: a climate and a region. @typedef {{ climate: number | null, region: number | null }} LootWhere
@@ -261,13 +262,15 @@ export function rollFoeFinds(mobileType, ground, rolls) {
 }
 
 /**
- * A body's own finds, after its loot key's rolls and its cap (hostCombat.js spawnEnemyLoot). The cap grows by what
- * they add, so it never takes a find, and a player's bonus has the room it had. Answers the items added.
- * @param {{ items: any[], lootCap?: number }} entity @param {number} mobileType @param {LootGround | null} ground
- * @param {() => number} rolls
+ * A body's own finds, after its loot key's rolls and its cap (hostCombat.js spawnEnemyLoot): its parts, its herb and a
+ * caster's potions (casterPotions.js). The cap grows by what they add, so it never takes a find, and a player's bonus
+ * has the room it had. Answers the items added.
+ * @param {{ items: any[], lootCap?: number, level?: number, eliteFoe?: unknown, champion?: unknown }} entity
+ * @param {number} mobileType @param {LootGround | null} ground @param {() => number} rolls
  */
 export function carryFoeFinds(entity, mobileType, ground, rolls) {
   const items = rollFoeFinds(mobileType, ground, rolls).map((find) => mintCondition(setItemFields(find)));
+  items.push(...mintCasterPotions(mobileType, entity, rolls));
   entity.items.push(...items);
   if (Number.isInteger(entity.lootCap)) entity.lootCap = /** @type {number} */ (entity.lootCap) + items.length;
   return items;

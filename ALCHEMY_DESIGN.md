@@ -1125,6 +1125,14 @@ lich falls in 20 to 29; the Ancient Lich's kills count apart, as a boss's.
 
 Online the game server rolls a caster's potion with its loot, from the foe's own level and marks.
 
+**Built** in the first potion supply session, with these choices the design left open:
+
+- The table's numbers come from each grade brewing with a full set of its tier's apparatus: a Novice the Apprentice
+  Mortar and Pestle alone, then the Apprentice, Journeyman and Master sets (`src/net/potionGrades.js`).
+- A champion's two potions each draw their own effect. An effect too weak at a grade would leave the draw; none is.
+- A searched container whose slot drew a potion draws it again as another good, as it does for arrows.
+- A caster's potions come with the body's own finds, after its loot cap, which grows by them.
+
 ## Online only, for now
 
 - **Online,** the account service decides a mix as it decides a brew: the goods spent, each roll, the count, the XP and
