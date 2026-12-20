@@ -119,6 +119,24 @@ export function madeTown(files, id, tag = 0) {
 }
 
 /**
+ * What `read` answers of the town past the Bay room `roomKey` stands in, given the town and its blocks' names as its
+ * page stands them, or null where no such town stands. Read under the packs the key's layout tag names; its blocks are
+ * read off the door that stands (judgeLaidPlaces.js underTownPacks).
+ * @template T @param {any} files @param {string} roomKey @param {(town: any, blockName: (x: number, y: number) => string) => T} read
+ * @returns {T | null}
+ */
+export function madeTownRead(files, roomKey, read) {
+  const m = INTERIOR_KEY.exec(String(roomKey));
+  const tag = m ? Math.floor(Number(m[2]) / TAG_UNIT) : NaN;
+  if (!m || !(tag < 1 << LAYOUT_ROOM_MODS.length)) return null;
+  return underPacks(layoutPacksOfTag(tag), () => {
+    const at = townPlaces(files, tag);
+    const town = at ? townOf(at, Number(m[1]) >>> 0) : null;
+    return town ? read(town, (x, y) => String(at.maps.getRmbBlockName(town, x, y) ?? '')) : null;
+  });
+}
+
+/**
  * The town packs a building key's layout tag names (interiorShared.js layoutRoomKey mints the tag).
  * @param {number} tag the key's bits above its 24 building bits
  * @returns {string[]} the packs' vendor names, in LAYOUT_ROOM_MODS order

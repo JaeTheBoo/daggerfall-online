@@ -33,7 +33,8 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - **Renown.** Online, the plain-foe buff (pieces kept, the ladder's chances, rest supplies) scales with the roller's own Renown in the sigils' five stages: half, three quarters, all, five quarters,
   half again (`src/systems/renownLoot.js` `RENOWN_LOOT_QUARTERS`). Offline it is the whole buff, with the healing and
   Restore Power potions.
-- **Potions.** Online only a caster's body holds a potion, at its grade (`bible/06-Systems/Potion-Mixing.md`).
+- **Potions.** Online only a caster's body holds a potion, at its grade. Sellers brew theirs at their own grade
+  (`bible/06-Systems/Potion-Mixing.md`).
 - **The level gate.** A young character finds Rare and Legendary gear less often, and more as they grow
   (`src/systems/loot/lootLevelGate.js`).
 - **A Legendary counts once.** A second worn copy of the same Legendary record adds nothing (`countedPieces`).

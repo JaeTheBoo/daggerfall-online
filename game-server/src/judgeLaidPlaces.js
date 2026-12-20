@@ -20,6 +20,28 @@ const TAG_UNIT = 0x1000000;
 export const LAID_KEPT_MAX = 4096;
 
 /**
+ * `read` run on `files` with the world-data door serving exactly the town packs `vendors`, and the door taken down
+ * after. @template T @param {{ maps: any, blocks: any, bytes?: (name: string) => Uint8Array }} files @param {string[]} vendors @param {() => T} read
+ */
+export function underTownPacks(files, vendors, read) {
+  openTownPacks(files);
+  _resetWorldDataReplacement({ assets: false });
+  installWorldDataReplacement();
+  bindWorldDataBlocks(files.blocks);
+  quietLocationOverrides(true);
+  const pin = { in: new Set(vendors), out: new Set(LAYOUT_ROOM_MODS.filter((v) => !vendors.includes(v))) };
+  setLayoutPinOracle(() => pin);
+  try {
+    return read();
+  } finally {
+    setLayoutPinOracle(null);
+    _resetWorldDataReplacement({ assets: false });
+    setNewLocationIndexResolver(null);
+    setWorldDataDoor(null);
+  }
+}
+
+/**
  * The reader over a thread's `files` (its maps, blocks and bytes): `buildingOf(room, bay)` the type of a pack-laid
  * Bay building (`bay` its town's MAPS.BSA row) or a made town's, `{ type, quality: null, factionId: null }`, or null
  * where none stands. A building's guild and quality are its town's draw, unread here as a classic block's are.
@@ -29,24 +51,8 @@ export function laidPlaces(files) {
   /** @type {Map<string, { type: number, quality: null, factionId: null } | null>} */
   const kept = new Map();
 
-  /** `read` run with the door serving exactly the packs `vendors`, and the door taken down after. @template T @param {string[]} vendors @param {() => T} read */
-  function underPacks(vendors, read) {
-    openTownPacks(files);
-    _resetWorldDataReplacement({ assets: false });
-    installWorldDataReplacement();
-    bindWorldDataBlocks(files.blocks);
-    quietLocationOverrides(true);
-    const pin = { in: new Set(vendors), out: new Set(LAYOUT_ROOM_MODS.filter((v) => !vendors.includes(v))) };
-    setLayoutPinOracle(() => pin);
-    try {
-      return read();
-    } finally {
-      setLayoutPinOracle(null);
-      _resetWorldDataReplacement({ assets: false });
-      setNewLocationIndexResolver(null);
-      setWorldDataDoor(null);
-    }
-  }
+  /** `read` run under the packs `vendors` alone. @template T @param {string[]} vendors @param {() => T} read */
+  const underPacks = (vendors, read) => underTownPacks(files, vendors, read);
 
   /** A pack-laid Bay building's type, its block read under the packs. @param {number} raw @param {any} bay */
   function bayLaid(raw, bay) {

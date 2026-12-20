@@ -1580,6 +1580,12 @@ shelf where the files stand no shop is an empty list. Above ground the game sear
 block a town pack replaces (`packBlocks.js`), a place past the Bay and a graveyard's stones are not read: there the
 page's index stands within its kind's most. A guild's shelf asks no membership yet.
 
+**A potion seller.** A counter shelf of an Alchemist or a general store, and a hall's Buy Potions, read their seller
+(`game-server/src/sellerPlaces.js`): the quality its town's draw gives the building, and the town's blocks. A Bay
+town whose key names no town pack is read off the files as they stand. Any other is read under the packs its key
+names, and a town past the Bay off its place host. Each seat's read is kept. Its potions are brewed at its grade
+(`bible/06-Systems/Potion-Mixing.md`).
+
 | Kind | What it is | Whose | Named by |
 |---|---|---|---|
 | `shelf` | a shop's shelf, paid for | each character's copy | the day |

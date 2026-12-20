@@ -1,0 +1,372 @@
+[
+  {
+    "name": "POTION-SHELVES-the-town-cap-gone",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "Math.min(SELLER_TOWN_MOST, Math.floor(held(blocks, Infinity) / SELLER_BLOCKS_A_POINT))",
+    "new": "Math.floor(held(blocks, Infinity) / SELLER_BLOCKS_A_POINT)",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "A town earns at most 16 points."
+  },
+  {
+    "name": "POTION-SHELVES-the-quarter",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "export const SELLER_BLOCKS_A_POINT = 4;",
+    "new": "export const SELLER_BLOCKS_A_POINT = 3;",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "A town's blocks earn a point each 4."
+  },
+  {
+    "name": "POTION-SHELVES-the-quality-unheld",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "held(quality, SELLER_QUALITY_MOST) + Math.min",
+    "new": "quality + Math.min",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "A quality is held to the files' 1 to 20."
+  },
+  {
+    "name": "POTION-SHELVES-the-journeyman-threshold",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "Object.freeze([0, 12, 20, 28])",
+    "new": "Object.freeze([0, 12, 21, 28])",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "A Journeyman scores 20."
+  },
+  {
+    "name": "POTION-SHELVES-the-expert-threshold",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "Object.freeze([0, 12, 20, 28])",
+    "new": "Object.freeze([0, 12, 20, 30])",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "An Expert scores 28."
+  },
+  {
+    "name": "POTION-SHELVES-the-health-step",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "['restoreHealth', 2 + Math.floor(p / 20)]",
+    "new": "['restoreHealth', 2 + Math.floor(p / 25)]",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "Restore Health is 2 + Prosperity/20 bottles."
+  },
+  {
+    "name": "POTION-SHELVES-the-restore-step",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "const restore = 1 + Math.floor(p / 34);",
+    "new": "const restore = 1 + Math.floor(p / 30);",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "Restore Magicka and Fatigue are 1 + Prosperity/34."
+  },
+  {
+    "name": "POTION-SHELVES-the-prosperity-unheld",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "const p = held(prosperity, PROSPERITY_MOST);",
+    "new": "const p = Number(prosperity) || 0;",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "Prosperity is held to 0 to 100."
+  },
+  {
+    "name": "POTION-SHELVES-the-own-count",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "2 + Math.floor(held(prosperity, PROSPERITY_MOST) / 34)",
+    "new": "2 + Math.floor(held(prosperity, PROSPERITY_MOST) / 30)",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "An Alchemist stocks 2 + Prosperity/34 of its province's own."
+  },
+  {
+    "name": "POTION-SHELVES-the-store-tenth",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "1 + Math.floor(held(quality, SELLER_QUALITY_MOST) / 10)",
+    "new": "1 + Math.floor(held(quality, SELLER_QUALITY_MOST) / 8)",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "A general store's Restore Health is 1 + quality/10."
+  },
+  {
+    "name": "POTION-SHELVES-a-share-of-one",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "(sharing.get(e.id) ?? 0) >= 2",
+    "new": "(sharing.get(e.id) ?? 0) >= 1",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "A province's own is an effect two of its ingredients share."
+  },
+  {
+    "name": "POTION-SHELVES-harm-let-in",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "e.potion && !e.harmful && !POTION_STAPLES",
+    "new": "e.potion && !POTION_STAPLES",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "A seller sells no harmful potion."
+  },
+  {
+    "name": "POTION-SHELVES-staples-let-in",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "!e.harmful && !POTION_STAPLES.includes(e.id) && ",
+    "new": "!e.harmful && ",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "The staples are stocked as staples, never as the province's own."
+  },
+  {
+    "name": "POTION-SHELVES-the-lands-unkept",
+    "file": "src/net/potionShelfLaw.js",
+    "old": "  if (kept) return kept;\n",
+    "new": "",
+    "tests": [
+      "test/net/potionshelflaw.test.js"
+    ],
+    "why": "A province's own is worked out once."
+  },
+  {
+    "name": "POTION-SHELVES-the-grade-unread",
+    "file": "src/systems/potionShelves.js",
+    "old": "bottles(effectId, seller.grade, count))",
+    "new": "bottles(effectId, 0, count))",
+    "tests": [
+      "test/systems/potionshelves.test.js"
+    ],
+    "why": "The staples are brewed at the seller's grade."
+  },
+  {
+    "name": "POTION-SHELVES-one-bottle-a-stack",
+    "file": "src/systems/potionShelves.js",
+    "old": "return item ? [{ ...item, stackCount: count }] : [];",
+    "new": "return item ? [{ ...item }] : [];",
+    "tests": [
+      "test/systems/potionshelves.test.js"
+    ],
+    "why": "A staple stands in its count of bottles."
+  },
+  {
+    "name": "POTION-SHELVES-the-draw-fixed",
+    "file": "src/systems/potionShelves.js",
+    "old": "pool.splice(Math.floor(rolls() * pool.length), 1)",
+    "new": "pool.splice(0, 1)",
+    "tests": [
+      "test/systems/potionshelves.test.js"
+    ],
+    "why": "The province's own are the day's draw."
+  },
+  {
+    "name": "POTION-SHELVES-a-weak-effect-drawn",
+    "file": "src/systems/potionShelves.js",
+    "old": "provinceOwnEffects(seller.region).filter((effectId) => gradedPotion(effectId, seller.grade))",
+    "new": "[...provinceOwnEffects(seller.region)]",
+    "tests": [
+      "test/systems/potionshelves.test.js"
+    ],
+    "why": "An effect too weak at the grade is never drawn."
+  },
+  {
+    "name": "POTION-SHELVES-the-store-quality-unread",
+    "file": "src/systems/potionShelves.js",
+    "old": "storeHealthBottles(seller.quality)",
+    "new": "storeHealthBottles(10)",
+    "tests": [
+      "test/systems/potionshelves.test.js"
+    ],
+    "why": "A general store's bottles are its building's quality's."
+  },
+  {
+    "name": "POTION-SHELVES-no-own-at-an-alchemist",
+    "file": "src/systems/potionShelves.js",
+    "old": "return [...staplePotions(seller), ...provincePotions(seller, rolls)];",
+    "new": "return staplePotions(seller);",
+    "tests": [
+      "test/systems/potionshelves.test.js"
+    ],
+    "why": "An Alchemist sells its province's own."
+  },
+  {
+    "name": "POTION-SHELVES-the-journeyman-set-at-apprentice",
+    "file": "src/systems/alchemistStock.js",
+    "old": "Object.freeze({ tier: 'journeyman', grade: 2 })",
+    "new": "Object.freeze({ tier: 'journeyman', grade: 1 })",
+    "tests": [
+      "test/systems/potionshelves.test.js"
+    ],
+    "why": "The Journeyman set is on a Journeyman counter."
+  },
+  {
+    "name": "POTION-SHELVES-the-master-set-at-journeyman",
+    "file": "src/systems/alchemistStock.js",
+    "old": "Object.freeze({ tier: 'master', grade: 3 })",
+    "new": "Object.freeze({ tier: 'master', grade: 2 })",
+    "tests": [
+      "test/systems/potionshelves.test.js"
+    ],
+    "why": "The Master set is on an Expert counter."
+  },
+  {
+    "name": "POTION-SHELVES-the-counter-grade-unhanded",
+    "file": "src/systems/shopStock.js",
+    "old": "alchemistOwnStock(placeRegion, quality, shelfIndex, rolls, seller?.grade ?? 0)",
+    "new": "alchemistOwnStock(placeRegion, quality, shelfIndex, rolls)",
+    "tests": [
+      "test/systems/potionshelves.test.js"
+    ],
+    "why": "The counter's apparatus is its seller's grade's."
+  },
+  {
+    "name": "POTION-SHELVES-the-seller-unread",
+    "file": "src/systems/shopStock.js",
+    "old": "  if (shelfIndex === 0 && seller) for (const potion",
+    "new": "  if (shelfIndex === 0 && !seller) for (const potion",
+    "tests": [
+      "test/systems/potionshelves.test.js"
+    ],
+    "why": "Online the counter holds its grade's potions, none of the Healing shelf's."
+  },
+  {
+    "name": "POTION-SHELVES-potions-on-every-shelf",
+    "file": "src/systems/shopStock.js",
+    "old": "  if (shelfIndex === 0 && seller) for (const potion",
+    "new": "  if (seller) for (const potion",
+    "tests": [
+      "test/systems/potionshelves.test.js"
+    ],
+    "why": "The counter alone holds the potions."
+  },
+  {
+    "name": "POTION-SHELVES-rri-potions-online",
+    "file": "src/systems/roleplayRealismItems/rriKits.js",
+    "old": "buildingType === BUILDING_TYPES.Alchemist && !isOnlinePage()) {",
+    "new": "buildingType === BUILDING_TYPES.Alchemist) {",
+    "tests": [
+      "test/systems/potionshelves.test.js"
+    ],
+    "why": "Online Roleplay & Realism's random potions stock no Alchemist."
+  },
+  {
+    "name": "POTION-SHELVES-the-quality-unread",
+    "file": "game-server/src/sellerPlaces.js",
+    "old": "return { quality: /** @type {number} */ (quality), blocks:",
+    "new": "return { quality: 10, blocks:",
+    "tests": [
+      "test/server/stock_potionsellers.test.js"
+    ],
+    "why": "A seller's quality is its building's."
+  },
+  {
+    "name": "POTION-SHELVES-the-blocks-unread",
+    "file": "game-server/src/sellerPlaces.js",
+    "old": "blocks: grid.width * grid.height,",
+    "new": "blocks: grid.width,",
+    "tests": [
+      "test/server/stock_potionsellers.test.js"
+    ],
+    "why": "A seller's town is its blocks."
+  },
+  {
+    "name": "POTION-SHELVES-the-unread-a-novice",
+    "file": "game-server/src/sellerPlaces.js",
+    "old": "Object.freeze({ quality: 10, blocks: 8, townType: null })",
+    "new": "Object.freeze({ quality: 10, blocks: 0, townType: null })",
+    "tests": [
+      "test/server/stock_potionsellers.test.js"
+    ],
+    "why": "A seller the files do not name is an Apprentice."
+  },
+  {
+    "name": "POTION-SHELVES-a-made-town-unread",
+    "file": "game-server/src/sellerPlaces.js",
+    "old": "() => (made ? madeTownRead(f, seat, read) : bay())",
+    "new": "() => bay()",
+    "tests": [
+      "test/server/stock_potionsellers_made.test.js"
+    ],
+    "why": "A town past the Bay is read off its place host."
+  },
+  {
+    "name": "POTION-SHELVES-the-packs-unread",
+    "file": "game-server/src/sellerPlaces.js",
+    "old": "  if (tag === 0 && !made) return bay();",
+    "new": "  if (!made) return bay();",
+    "tests": [
+      "test/server/stock_potionsellers_made.test.js"
+    ],
+    "why": "A Bay seller whose key names the town packs is read under them."
+  },
+  {
+    "name": "POTION-SHELVES-the-door-taken-down",
+    "file": "game-server/src/sellerPlaces.js",
+    "old": "  if (tag === 0 && !made) return bay();\n",
+    "new": "",
+    "tests": [
+      "test/server/counter_holiday.test.js"
+    ],
+    "why": "A Bay seller of no pack is read as the files stand, the door left as it was."
+  },
+  {
+    "name": "POTION-SHELVES-the-day-unread",
+    "file": "game-server/src/sellerPlaces.js",
+    "old": "day: townDayOf(now) });",
+    "new": "day: 0 });",
+    "tests": [
+      "test/server/stock_potionsellers.test.js"
+    ],
+    "why": "A town's Prosperity moves with the real day."
+  },
+  {
+    "name": "POTION-SHELVES-every-place-an-economy",
+    "file": "game-server/src/sellerPlaces.js",
+    "old": "if (!pixel || !isEconTown(type)) return TOWN_BASE;",
+    "new": "if (!pixel) return TOWN_BASE;",
+    "tests": [
+      "test/server/stock_potionsellers.test.js"
+    ],
+    "why": "A place with no economy is the middle."
+  },
+  {
+    "name": "POTION-SHELVES-every-shelf-a-seller",
+    "file": "game-server/src/sellerPlaces.js",
+    "old": "(s?.k === 'shelf' && s.i === 0 && (type ===",
+    "new": "(s?.k === 'shelf' && (type ===",
+    "tests": [
+      "test/server/stock_potionsellers.test.js"
+    ],
+    "why": "A counter shelf alone reads the seller."
+  },
+  {
+    "name": "POTION-SHELVES-the-hall-potions-gone",
+    "file": "game-server/src/stockRolls.js",
+    "old": "if (m.s.i === 1) return staplePotions(seller);",
+    "new": "if (m.s.i === 1) return [];",
+    "tests": [
+      "test/server/stock_potionsellers.test.js"
+    ],
+    "why": "A hall's Buy Potions sells the staples."
+  },
+  {
+    "name": "POTION-SHELVES-the-shelf-seller-unhanded",
+    "file": "game-server/src/stockRolls.js",
+    "old": "{ rolls: dice, shelfIndex: m.s.i, region, seller })",
+    "new": "{ rolls: dice, shelfIndex: m.s.i, region })",
+    "tests": [
+      "test/server/stock_potionsellers.test.js"
+    ],
+    "why": "A shop's counter is stocked at its seller's grade."
+  }
+]

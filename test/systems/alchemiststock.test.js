@@ -124,5 +124,5 @@ test("online the Alchemist's own ingredients stand on the shelf at their homes m
 test("the game server stocks a shelf in its place's region (mutants: the region unhanded)", () => {
   const src = readFileSync(new URL('../../game-server/src/stockRolls.js', import.meta.url), 'utf8');
   assert.match(src, /const region = Number\.isSafeInteger\(place\?\.regionIndex\) \? place\.regionIndex : null;/);
-  assert.match(src, /stockShopShelf\(\{ buildingType: type, quality \}, sheet, \{ rolls: dice, shelfIndex: m\.s\.i, region \}\)/);
+  assert.match(src, /stockShopShelf\(\{ buildingType: type, quality \}, sheet, \{ rolls: dice, shelfIndex: m\.s\.i, region, seller \}\)/);
 });

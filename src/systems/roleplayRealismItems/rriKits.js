@@ -24,6 +24,7 @@ import { addSurvivalProvisions } from '../startingGear.js';
 import { BUILDING_TYPES } from '../../world/buildingNames.js';
 import { LOOT_CONTAINER_TYPES } from '../sceneCache.js';
 import { rriModule } from './rriItems.js';
+import { isOnlinePage } from '../online/onlineLane.js';
 import { liveStat } from '../statMods.js';
 import { equipTableOf, equipItem } from '../equip.js';
 import { getItemHands, ITEM_HANDS } from '../../characters/equipTable.js'; // SWING-LAW: a two-hander's handling
@@ -349,7 +350,8 @@ export function onShopShelfStocked(
     if (bandage) bandage.stackCount = shelfBandageStack(quality, rolls);
   }
   if (storeQualityOn()) storeQualityItemCondition(items, quality, rolls);
-  if (alchemistPotionsOn() && buildingType === BUILDING_TYPES.Alchemist) {
+  // online an Alchemist's potions are its grade's (potionShelves.js), none of these
+  if (alchemistPotionsOn() && buildingType === BUILDING_TYPES.Alchemist && !isOnlinePage()) {
     let numPotions = alchemistPotionCount(quality, rolls);
     while (numPotions > 0) {
       const item = randomPotion(rolls);

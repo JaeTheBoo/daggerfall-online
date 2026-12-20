@@ -72,6 +72,7 @@ import { MERCHANTS_FACTION_ID } from './guild/guilds.js'; // S41: FactionIDs.The
 import { turnOnConditionFlag, turnOffConditionFlag, REGION_FLAGS, REGION_COUNT } from './region/regionConditions.js'; // S42: the store S41's flag was waiting on
 import { isOnlinePage } from './online/onlineLane.js'; // REALM P0.4: online, a shop pays at most half what it asks
 import { alchemistRegion, placeStockChance, alchemistOwnStock, priceAwayFromHome } from './alchemistStock.js';
+import { shopPotions } from './potionShelves.js';
 import { BAG_TEMPLATE, isBagItem } from '../net/bagLaw.js'; // BAG1: the Materials Bag, at every General Store online
 import { BOAT_PARTS_TEMPLATE, BOAT_DEED_TEMPLATE } from './comeSailAway/comeSailAwayItems.js'; // SHIPYARDS: a ship's parts and deed, which no shop buys - a port's shipyard does
 
@@ -461,11 +462,11 @@ export function restockEndless(shelfItems, bought, buildingType = null) {
  *  read - a parameter with a `false` default would have been a switch every caller can forget - and an explicit
  *  argument still overrides it (the tests do).
  *
- *  `region` is the game server's: online an Alchemist's shelf is stocked by place there (alchemistStock.js). */
+ *  `region` and `seller` are the game server's: online the shelf is stocked by place, its potions by grade. */
 export function stockShopShelf(
   { buildingType, quality },
   playerEntity = {},
-  { rolls = Math.random, torchesFromItems = getBool('Enhancements', 'PlayerTorchFromItems'), shelfIndex = 0, region = null } = {},
+  { rolls = Math.random, torchesFromItems = getBool('Enhancements', 'PlayerTorchFromItems'), shelfIndex = 0, region = null, seller = null } = {},
 ) {
   // on a realm page a building's shelf is the server's (stockLists.js): the page rolls only on dice a caller hands it
   const stocked = rolls === Math.random ? stockFor({ k: 'shelf', i: shelfIndex }) : null;
@@ -694,10 +695,11 @@ export function stockShopShelf(
   // every shelf model is its own container, stocked whole, so a shop of five shelves stocked five days' worth
   // Alchemy's own goods after every other draw, and every piece away from its homes dearer
   if (placeRegion !== null) {
-    for (const piece of alchemistOwnStock(placeRegion, quality, shelfIndex, rolls)) add(piece);
+    for (const piece of alchemistOwnStock(placeRegion, quality, shelfIndex, rolls, seller?.grade ?? 0)) add(piece);
     priceAwayFromHome(items, placeRegion);
   }
-  if (shelfIndex === 0) for (let n = healingShelfCount(buildingType, quality); n > 0; n--) add(mintHealingPotion());
+  if (shelfIndex === 0 && seller) for (const potion of shopPotions(buildingType, seller, rolls)) add(potion);
+  else if (shelfIndex === 0) for (let n = healingShelfCount(buildingType, quality); n > 0; n--) add(mintHealingPotion());
   return items;
 }
 

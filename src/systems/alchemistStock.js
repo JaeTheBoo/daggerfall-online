@@ -22,6 +22,17 @@ export const ALCHEMIST_OWN_CHANCE = 0x1e;
 export const ALCHEMY_GROUP = 'UselessItems2';
 /** The apparatus every Alchemist's counter holds: the Apprentice set. */
 export const APPRENTICE_APPARATUS = Object.freeze(MIX_APPARATUS.filter((tool) => tool.tier === 'apprentice').map((tool) => tool.template));
+/** The better sets, each on the counter of an Alchemist of at least its grade (net/potionGrades.js POTION_GRADES). */
+export const GRADED_APPARATUS = Object.freeze([
+  Object.freeze({ tier: 'journeyman', grade: 2 }),
+  Object.freeze({ tier: 'master', grade: 3 }),
+]);
+
+/** The apparatus on the counter of an Alchemist of `grade`: the Apprentice set, and each better set its grade reaches. @param {number} grade */
+export const counterApparatus = (grade) => [
+  ...APPRENTICE_APPARATUS,
+  ...GRADED_APPARATUS.filter((set) => grade >= set.grade).flatMap((set) => MIX_APPARATUS.filter((tool) => tool.tier === set.tier).map((tool) => tool.template)),
+];
 
 /**
  * The region an Alchemist's shelf is stocked by place in, or null where it is not: another shop, offline, or no region.
@@ -39,12 +50,12 @@ export const placeStockChance = (chance, templateIndex, region) =>
 
 /**
  * Alchemy's own goods for one shelf in `region`: each of the Alchemist's own ingredients on its stock roll, by the
- * shelf's quality, and on the counter the Apprentice apparatus from no roll. One roll an ingredient whose rarity the
- * quality reaches. Bare pieces, `{ group, templateIndex }`, for the shelf to mint.
- * @param {number} region @param {number} quality @param {number} shelfIndex @param {() => number} rolls
+ * shelf's quality, and on the counter the apparatus its grade sells, from no roll. One roll an ingredient whose rarity
+ * the quality reaches. Bare pieces, `{ group, templateIndex }`, for the shelf to mint.
+ * @param {number} region @param {number} quality @param {number} shelfIndex @param {() => number} rolls @param {number} [grade]
  * @returns {Array<{ group: string, templateIndex: number }>}
  */
-export function alchemistOwnStock(region, quality, shelfIndex, rolls) {
+export function alchemistOwnStock(region, quality, shelfIndex, rolls, grade = 0) {
   const piece = (/** @type {number} */ templateIndex) => ({ group: ALCHEMY_GROUP, templateIndex });
   const out = [];
   for (const templateIndex of ALCHEMIST_OWN) {
@@ -53,7 +64,7 @@ export function alchemistOwnStock(region, quality, shelfIndex, rolls) {
     const chance = placeStockChance(Math.trunc((ALCHEMIST_OWN_CHANCE * 5 * (21 - rarity)) / 100), templateIndex, region);
     if (dice100(chance, rolls())) out.push(piece(templateIndex));
   }
-  if (shelfIndex === 0) out.push(...APPRENTICE_APPARATUS.map(piece));
+  if (shelfIndex === 0) out.push(...counterApparatus(grade).map(piece));
   return out;
 }
 

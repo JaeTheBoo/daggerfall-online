@@ -1,9 +1,11 @@
 // One list of a place's stock, rolled on a judge's thread (actWorker.js) with the game's own code: a shop's shelf or a
 // house's container, as an online page stocks it, on dice seeded by the list's name. The building's type is the
 // files' own where the judge can read it (judgePlaces.js), else the one the page named. Luck is the room's 50, as a
-// dungeon's shared roll reads it.
-import { stockShopShelf, stockHouseContainer, isEndlessStock, endlessArrowsAt, calculateCost, calculateTradePrice, ONLINE_HAGGLE_MAX, stockSoulGems, stockGuildPotions, stockGuildMagicItems, isShop } from '../../src/systems/shopStock.js';
+// dungeon's shared roll reads it. A potion seller's potions are brewed at its grade (sellerPlaces.js).
+import { stockShopShelf, stockHouseContainer, isEndlessStock, endlessArrowsAt, calculateCost, calculateTradePrice, ONLINE_HAGGLE_MAX, stockSoulGems, stockGuildMagicItems, isShop } from '../../src/systems/shopStock.js';
 import { stockPlaceOf } from './stockPlaces.js';
+import { potionSellerAt, sellsPotions } from './sellerPlaces.js';
+import { staplePotions } from '../../src/systems/potionShelves.js';
 import { yardStock, yardBuysItem, YARD_QUALITY } from '../../src/systems/merchantYards.js';
 import { horseCareRules } from '../../src/systems/upkeep/upkeepSwitch.js';
 import { getMagicItemTemplates } from '../../src/systems/loot/loot.js';
@@ -70,12 +72,12 @@ function withDice(rolls, fn) {
 /** Whether a shelf's piece never sells out: the bag, the kits, rations and picks, and a General Store's arrows. */
 const neverOut = (type, s) => (it) => isEndlessStock(it) || (s.k === 'shelf' && s.i === 0 && endlessArrowsAt(type) && it?.group === 'Weapons' && it.templateIndex === ARROW_TEMPLATE);
 
-/** A guild's shelf, on the day's own dice as the page's is: soul gems, potions, magic items, magic items with gems. */
-function guildShelf(m, quality, sheet) {
+/** A guild's shelf, on the day's own dice as the page's is: soul gems, the seller's staples, magic items, magic items with gems. */
+function guildShelf(m, quality, sheet, seller) {
   const day = { quality, gameMinutes: m.day * 1440 };
   const soulPointsOf = (/** @type {number} */ t) => ENEMY_BASICS[t]?.soulPts ?? 0;
   if (m.s.i === 0) return stockSoulGems(day, { soulPointsOf });
-  if (m.s.i === 1) return stockGuildPotions(day);
+  if (m.s.i === 1) return staplePotions(seller);
   return stockGuildMagicItems({ ...day, sellsSoulGems: m.s.i === 3 }, { magicItemTemplates: getMagicItemTemplates(), playerLevel: sheet.level, gender: sheet.gender, soulPointsOf });
 }
 /**
@@ -129,6 +131,7 @@ export function rollStock(m) {
   const place = actPlaceOf({ at: m.seat });
   const type = (place ? place.building?.type : null) ?? m.s.bt;
   const quality = shopQuality(m.seat, m.day);
+  const seller = sellsPotions(m.s, type) ? potionSellerAt(m.seat, place) : null;
   const sheet = { level: Number.isSafeInteger(m.lv) && m.lv >= 1 ? m.lv : 1, gender: m.g === 'female' ? 'female' : 'male' };
   // a list the place does not hold is an empty one, kept as any list is: it is never rolled again that day. The
   // files' type rides beside why, for the log to set against the page's
@@ -146,12 +149,12 @@ export function rollStock(m) {
   }
   const items = asOnlinePage(() =>
     withDice(rolls, () => {
-      if (m.s.k === 'guild') return guildShelf(m, quality, sheet);
+      if (m.s.k === 'guild') return guildShelf(m, quality, sheet, seller);
       if (m.s.k === 'yard') return townYard(m);
       const shelf = m.s.k === 'shelf';
       const region = Number.isSafeInteger(place?.regionIndex) ? place.regionIndex : null;
       const made = shelf
-        ? stockShopShelf({ buildingType: type, quality }, sheet, { rolls: dice, shelfIndex: m.s.i, region })
+        ? stockShopShelf({ buildingType: type, quality }, sheet, { rolls: dice, shelfIndex: m.s.i, region, seller })
         : stockHouseContainer({ buildingType: type, record: cupboardRecord(m.seat, m.s.i) }, sheet, { rolls: dice, contRand: () => Math.floor(rolls() * 0x7fff) });
       const containerType = shelf ? LOOT_CONTAINER_TYPES.ShopShelves : LOOT_CONTAINER_TYPES.HouseContainers;
       return raiseContainerLootSpawned({ containerType, items: made, buildingType: type, quality, luck: STOCK_LUCK, rolls });

@@ -1014,8 +1014,8 @@ climate share a table: the Grazelands and the Ascadian Isles are both Morrowind 
 
 ## Potions are bought, brewed or taken from casters
 
-Only a spellcaster's body holds a potion. Alchemists, general stores and the temples of Arkay, Zenithar, Mara and
-Akatosh sell potions, each as good as the seller's quality and its town.
+Only a spellcaster's body holds a potion. Alchemists, general stores and every hall's Buy Potions sell potions, each
+as good as the seller's quality and its town.
 
 **What closes.** Every other way a potion is found today. Each door still draws its dice and mints nothing, so the loot
 after it rolls as before. Both lanes read these files, so each door closes on the game server's rolls only, which
@@ -1056,7 +1056,7 @@ No seller reaches a player Master, so brewing still pays. The Bay's sellers, fro
 |---|---|---|---|---|---|
 | Alchemists | 1,065 | 211 | 305 | 395 | 154 |
 | General stores | 7,303 | 3,245 | 2,490 | 1,238 | 330 |
-| Temples of the four | 1,403 | 706 | 463 | 194 | 40 |
+| Temples that sell potions | 1,919 | 968 | 637 | 259 | 55 |
 
 Every village, town and city has a general store, so Restore Health is sold everywhere. Alchemists, the only sellers
 of the rest, are thinner:
@@ -1077,11 +1077,11 @@ of the rest, are thinner:
   potions (`src/systems/roleplayRealismItems/rriKits.js` onShopShelfStocked).
 - **General store:** Restore Health, 1 + quality/10 bottles (1 to 3), as its Healing shelf holds today. It replaces
   its daily Healing shelf (`src/systems/healingSupply.js` healingShelfCount).
-- **Temple of Arkay, Zenithar, Mara or Akatosh:** the staples at the alchemist's counts, to its members, as Buy
-  Potions sells today. It replaces Buy Potions' random DFU potions (`src/systems/shopStock.js` stockGuildPotions).
+- **A hall's Buy Potions** (the temples of Arkay, Zenithar, Mara, Akatosh, Dibella and Stendarr, and the Dark
+  Brotherhood): the staples at the alchemist's counts, to its members, as Buy Potions sells today. It replaces Buy Potions' random DFU potions (`src/systems/shopStock.js` stockGuildPotions).
 - **The staples** are Restore Health, Restore Magicka, Restore Fatigue, Cure Poison, Cure Common Disease.
 - **The province's own** are drawn every day from the helpful effects two of the province's ingredients share. Each
-  province has 33 to 44 of them, so a traveller finds new ones.
+  province has 33 to 43 of them, so a traveller finds new ones.
 - **Prosperity** is the town economy's, 0 to 100 (`src/net/townEconLaw.js`): a busy town stocks more. The grade never
   moves with it, so a seller is always as good as you remember.
 - **Price:** the potion's value through the counter, as any item. Online a potion stays an essential at half price.
@@ -1132,6 +1132,18 @@ Online the game server rolls a caster's potion with its loot, from the foe's own
 - A champion's two potions each draw their own effect. An effect too weak at a grade would leave the draw; none is.
 - A searched container whose slot drew a potion draws it again as another good, as it does for arrows.
 - A caster's potions come with the body's own finds, after its loot cap, which grows by them.
+
+**Built** in the second potion supply session, with these choices the design left open:
+
+- Every hall that sells Buy Potions sells the staples, Dibella's, Stendarr's and the Dark Brotherhood's too: the files
+  give all of them a potion seller. The temples of Akatosh are faction 92 in the files.
+- The game server reads a seller's quality as the page stands its town: off the files where its key names no town
+  pack, else under the packs, and past the Bay off the place host. A seat it cannot read sells as an Apprentice.
+- Prosperity is the town's size and market cycle on the real day (`townProsperity`), and 50 where a place has no
+  economy. The server does not read a seat's Standing, a raid, the players' share, sea lanes or the region's term.
+- A general store's bottles read its building's quality. The province's own leave out the staples and any effect too
+  weak at the seller's grade.
+- A Journeyman seller sells the Journeyman apparatus, and an Expert the Master's too.
 
 ## Online only, for now
 

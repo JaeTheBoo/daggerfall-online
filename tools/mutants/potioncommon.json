@@ -57,7 +57,7 @@
   {
     "name": "POTION-COMMON-shelf-loop-dropped",
     "file": "src/systems/shopStock.js",
-    "old": "  if (shelfIndex === 0) for (let n = healingShelfCount(buildingType, quality); n > 0; n--) add(mintHealingPotion());\n  return items;",
+    "old": "  else if (shelfIndex === 0) for (let n = healingShelfCount(buildingType, quality); n > 0; n--) add(mintHealingPotion());\n  return items;",
     "new": "  return items;",
     "tests": [
       "test/systems/potion_common.test.js",
@@ -76,8 +76,8 @@
   {
     "name": "AUDIT-ECON-P1-every-shelf-stocks-them",
     "file": "src/systems/shopStock.js",
-    "old": "  if (shelfIndex === 0) for (let n = healingShelfCount(buildingType, quality); n > 0; n--) add(mintHealingPotion());",
-    "new": "  for (let n = healingShelfCount(buildingType, quality); n > 0; n--) add(mintHealingPotion());",
+    "old": "  else if (shelfIndex === 0) for (let n = healingShelfCount(buildingType, quality); n > 0; n--) add(mintHealingPotion());",
+    "new": "  else for (let n = healingShelfCount(buildingType, quality); n > 0; n--) add(mintHealingPotion());",
     "tests": [
       "test/systems/potion_common.test.js"
     ]

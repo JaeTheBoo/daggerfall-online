@@ -66,7 +66,8 @@ own and for its side's province.
 (`src/systems/alchemistStock.js`). At its homes an ingredient is stocked by Daggerfall Unity's law. Away from them it
 is stocked at a quarter of its chance, at twice its price. Its dice roll either way, so the rest of the shelf is the
 same. After those draws the shelf rolls Sload Soap, Powdered Mother of Pearl and Jarrin Root by the same law. The
-counter holds the four Apprentice apparatus, from no roll. Offline the shelf is Daggerfall Unity's.
+counter holds the four Apprentice apparatus, from no roll. A Journeyman seller's adds the Journeyman set, and an
+Expert's the Master set too (`counterApparatus`). Offline the shelf is Daggerfall Unity's.
 
 **A dungeon's finds.** Online, after its list, each pile rolls its dungeon's own finds on the room's ground
 (`src/systems/loot/dungeonFinds.js`). A Crypt or a Cemetery holds Bonemeal and Gravedust. Daggerfall has no Dwemer ruin,
@@ -84,6 +85,21 @@ mixer of its rank, Intelligence and Luck at its apparatus, by the law below. A N
 Apprentice Mortar and Pestle alone. An Apprentice brews at rank 30, a Journeyman at 50 and an Expert at 75, each with a
 full set of the Apprentice, Journeyman or Master apparatus. Their Restore Health is 13, 57, 141 and 211, and their
 potions are worth 10, 20, 61 and 104 gold. A player Master brews Restore Health at 409.
+
+**A seller's grade.** Online a potion seller brews at a grade too (`src/net/potionShelfLaw.js`). Its score is its
+building's quality, 1 to 20, plus a point for every 4 of its town's blocks, at most 16. A Novice scores up to 11, an
+Apprentice 12 to 19, a Journeyman 20 to 27 and an Expert 28 or more. The game server reads the quality the town's draw
+gives the building, and the town's blocks, as the page stands the town (`game-server/src/sellerPlaces.js`). A seat
+the files do not name sells as an Apprentice. Of the Bay's 1,065 Alchemists, 211 are Novices, 305 Apprentices, 395
+Journeymen and 154 Experts. The grade never moves with the town's Prosperity.
+
+**The potion shelves.** The staples are Restore Health, Restore Magicka, Restore Fatigue, Cure Poison and Cure Common
+Disease (`src/systems/potionShelves.js`). An Alchemist's counter holds Restore Health 2 + Prosperity/20 bottles,
+Restore Magicka and Restore Fatigue 1 + Prosperity/34 each, and one of each cure. It also holds 2 + Prosperity/34 of
+its province's own, one bottle each, drawn on the day's dice. Those are the helpful effects, staples aside, that two
+of the province's ingredients share: 33 to 43 a province. A general store's counter holds Restore Health, 1 +
+quality/10 bottles. Every hall's Buy Potions sells the staples at the Alchemist's counts. Prosperity is the town's
+size and its market's cycle on the real day, and 50 where a place has no economy. Offline the shelves stay as they were.
 
 **A caster's potions.** Online only a spellcaster's body holds a potion (`src/systems/loot/casterPotions.js`). The
 wizards, Nightblades, necromancers, Healers, wise folk and liches each draw by their own weights. A plain caster holds
@@ -221,6 +237,10 @@ Alchemy's own goods, and a pile holds its dungeon's finds. These are departures 
 Daggerfall Unity's looting foes and piles hold a random potion (`DaggerfallLoot.RandomlyAddPotion`). Online only a
 caster carries one, brewed at its grade. This is a departure.
 
+Daggerfall Unity's temples sell random potions (`DaggerfallGuildServicePopupWindow` `GetMerchantPotions`), and
+Roleplay & Realism: Items adds random ones to an Alchemist's shelf. Online every seller's potions are brewed at its
+grade instead. This is a departure too.
+
 ## Code and tests
 
 - `src/net/mixLaw.js` - what a mix makes, its strength, success, worth, XP and choices; a mixed potion's record, its
@@ -238,6 +258,12 @@ caster carries one, brewed at its grade. This is a departure.
   `rollPileLoot`, which rolls them
 - `src/net/professionLaw.js` `STALHRIM`, `FOUND_INGREDIENTS` - Raw Stalhrim's row and the found ingredients' rows
 - `src/net/potionGrades.js` - the four grades and a graded potion's record and worth
+- `src/net/potionShelfLaw.js` - a seller's score and grade, the staples' counts, a general store's bottles and a
+  province's own
+- `src/systems/potionShelves.js` - a seller's potions at its grade; `src/systems/shopStock.js` `stockShopShelf`
+  `seller`, and `src/systems/alchemistStock.js` `counterApparatus`
+- `game-server/src/sellerPlaces.js` - a seller's building and town as its page stands them, and its town's
+  Prosperity; `game-server/src/stockRolls.js`, which hands the seller to a counter and to Buy Potions
 - `src/systems/loot/casterPotions.js` - the casters, their families' weights, chances and grades;
   `src/systems/loot/foeParts.js` `carryFoeFinds`, which carries them
 - `src/systems/loot/loot.js` `foundPotion`, `src/systems/healingSupply.js` `lootHealingPotion` - the closed drops
@@ -274,10 +300,15 @@ caster carries one, brewed at its grade. This is a departure.
 - `test/net/potiongrades.test.js` - the grades' numbers and the Master above them
 - `test/systems/casterpotions.test.js` - the casters, chances, grades, weights and a room's bodies
 - `test/systems/potiondoors.test.js` - each closed drop, its dice, and offline
+- `test/net/potionshelflaw.test.js` - the score, the grades, the counts and each province's own
+- `test/systems/potionshelves.test.js` - the potions at a grade, the day's draw, the counter's apparatus, offline
+- `test/server/stock_potionsellers.test.js`, `test/server/stock_potionsellers_made.test.js` - every Bay Alchemist's
+  grade, the rolled shelves, the fallback, Prosperity, and a capital past the Bay
 
 ## Open
 
-- No shelf sells a Journeyman or a Master apparatus yet: they wait for the graded shelves.
+- A seller's Prosperity reads its town's size and market alone, not its seat, a raid, its players, its sea lanes or
+  its region.
 - The classic skin's info box names a mixed bottle but lists none of its effects.
 - An Apothecaries' hall gives Alchemy no step. Its step gave a brew a Potent chance, and a mix has none.
 - The service still counts unbruised herbs, but no mix reads the count.

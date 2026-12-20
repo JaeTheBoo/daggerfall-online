@@ -124,8 +124,8 @@
   {
     "name": "FOES-REST-the-apparatus-on-every-shelf",
     "file": "src/systems/alchemistStock.js",
-    "old": "  if (shelfIndex === 0) out.push(...APPRENTICE_APPARATUS.map(piece));",
-    "new": "  out.push(...APPRENTICE_APPARATUS.map(piece));",
+    "old": "  if (shelfIndex === 0) out.push(...counterApparatus(grade).map(piece));",
+    "new": "  out.push(...counterApparatus(grade).map(piece));",
     "tests": [
       "test/systems/alchemiststock.test.js"
     ],
