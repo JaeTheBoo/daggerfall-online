@@ -45,24 +45,22 @@ test('CRAFT-WRITS law: the numbers - three a day an account (the faucet\'s own c
   assert.equal(craftWritRenown(156), renownRate(312));
 });
 
-test('CRAFT-WRITS law: the potions a writ asks - by effect, each helpful potion effect two gathered ingredients share (a key no counter sells), at the cheaper pair\'s cost and the higher of its tiers; never a harmful one, one gathered goods cannot make, or a retired brew\'s recipe; every kit of a metal something yields - never the Daedric, AUDIT CRAFT-WRITS E4 (mutants: the harmful let in; the counter\'s goods counted as gathered; one ingredient enough; the unyielded let in)', () => {
+test('CRAFT-WRITS law: the potions a writ asks - by effect, each helpful potion effect two gathered ingredients share (a key no counter sells), at the cheaper pair\'s cost and the higher of its tiers; never a harmful one, one no potion carries, or a retired brew\'s recipe; every kit of a metal something yields - never the Daedric, AUDIT CRAFT-WRITS E4 (mutants: the harmful let in; the counter\'s goods counted as gathered; one ingredient enough; the unyielded let in)', () => {
   const helpful = MIX_EFFECTS.filter((e) => e.potion && !e.harmful).map((e) => e.id);
-  assert.equal(WRIT_EFFECTS.length, 40);
+  assert.equal(WRIT_EFFECTS.length, 55);
   assert.ok(WRIT_EFFECTS.every((e) => helpful.includes(e.id)), 'helpful potion effects alone');
-  assert.deepEqual(helpful.filter((id) => !WRIT_EFFECTS.some((e) => e.id === id)), [
-    'restoreAgility', 'restoreLuck', 'fortifyAgility', 'fortifyHealth', 'fortifyMagicka', 'fortifyMaximumMagicka', 'fortifyAttack',
-    'cureParalyzation', 'waterBreathing', 'invisibility', 'swiftSwim', 'spellAbsorption', 'dispel', 'detectAnimal', 'detectEnchantment',
-  ]);
+  assert.deepEqual(helpful.filter((id) => !WRIT_EFFECTS.some((e) => e.id === id)), [], 'the land\'s herbs make every helpful effect');
   for (const e of WRIT_EFFECTS) {
     const gathered = MIX_INGREDIENTS.filter((i) => i.effects.includes(e.id) && mixKeysOf(i.template).some((k) => !COUNTER_ONLY.includes(k)));
     assert.ok(gathered.length >= 2, `${e.id}: two gathered ingredients`);
   }
   assert.deepEqual(['restoreHealth', 'resistPoison', 'levitate', 'frostShield'].map((id) => { const p = /** @type {any} */ (craftProductOf(`mix:${id}`)); return [p.kind, p.tier, p.rank, p.cost, p.bought]; }),
-    [['potion', 1, 0, 2, 0], ['potion', 1, 0, 4, 0], ['potion', 3, 25, 10, 0], ['potion', 5, 55, 28, 0]]);
+    [['potion', 1, 0, 2, 0], ['potion', 1, 0, 2, 0], ['potion', 2, 10, 3, 0], ['potion', 2, 10, 3, 0]]);
+  assert.deepEqual(['reflect', 'fortifyMaximumMagicka'].map((id) => { const p = /** @type {any} */ (craftProductOf(`mix:${id}`)); return [p.tier, p.cost]; }), [[5, 10], [5, 45]], 'a herb and Platinum; two herbs, one Fabled');
   assert.equal(writEffectOf('mix:curePoison'), 'curePoison');
   assert.equal(writEffectOf('dish:stew'), null);
   assert.deepEqual(WRIT_KITS.map((r) => r.id), ['kit:iron', 'kit:steel', 'kit:silver', 'kit:moonstone', 'kit:dwarven', 'kit:mithril', 'kit:adamantium', 'kit:ebony', 'kit:orichalcum']);
-  for (const bad of [null, 'mix:', 'mix:nothing', 'mix:damageHealth', 'mix:waterBreathing', 'potion:healing', 'potion:restoreHealth', 'dish:bread', 'kit:wood', 'kit:daedric', 'longsword:steel', 42]) assert.equal(craftProductOf(bad), null, String(bad));
+  for (const bad of [null, 'mix:', 'mix:nothing', 'mix:damageHealth', 'mix:vampirism', 'potion:healing', 'potion:restoreHealth', 'dish:bread', 'kit:wood', 'kit:daedric', 'longsword:steel', 42]) assert.equal(craftProductOf(bad), null, String(bad));
 });
 
 test('CRAFT-WRITS law: who asks - the Mages Guild most potions, the Temple of Stendarr the five remedies, the Fighters Guild strength and wind, the stew, the supper and the kits, the Temple of Mara the tart and the feast; named as a hall writ names them (mutants: a guild moved)', () => {
@@ -75,12 +73,13 @@ test('CRAFT-WRITS law: who asks - the Mages Guild most potions, the Temple of St
   assert.deepEqual([CRAFT_GUILDS.potionDefault, CRAFT_GUILDS.kit, CRAFT_GUILDS.dish.feast, CRAFT_GUILDS.potion.restoreHealth], [GUILD_FACTION_IDS.MagesGuild, GUILD_FACTION_IDS.FightersGuild, DIVINES.Mara, DIVINES.Stendarr]);
 });
 
-test('CRAFT-WRITS law: THE PAY TABLE - every product\'s writ, its count fitted under 200 (potions 4/3/2 by tier, dishes 3 and the feast 1, kits 3/2/1), its pay its goods\' cost over a Novice\'s yield - the gathered half again, the counter\'s at cost (AUDIT CRAFT-WRITS E2) - never under 20 a tier, the floor most writs pay: Resist Poison four for 24, Restore Magicka two for 100, a feast for 120, three stews for 20 (mutants: the share; the counter at cost; the yield; the floor; the cap; the counts; the count\'s bound)', () => {
+test('CRAFT-WRITS law: THE PAY TABLE - every product\'s writ, its count fitted under 200 (potions 4/3/2 by tier, dishes 3 and the feast 1, kits 3/2/1), its pay its goods\' cost over a Novice\'s yield - the gathered half again, the counter\'s at cost (AUDIT CRAFT-WRITS E2) - never under 20 a tier, the floor most writs pay: Restore Health four for 20, Restore Magicka four for 40, Fortify Maximum Magicka two for 135, a feast for 120, three stews for 20 (mutants: the share; the counter at cost; the yield; the floor; the cap; the counts; the count\'s bound)', () => {
   const table = (keys) => keys.map((k) => { const w = /** @type {any} */ (craftWritOf(k)); return [k, w.tier, w.qty, w.pay]; });
   assert.deepEqual(table(['mix:restoreHealth', 'mix:resistPoison', 'mix:curePoison', 'mix:levitate', 'mix:fortifyLuck', 'mix:restoreMagicka', 'mix:frostShield']), [
-    ['mix:restoreHealth', 1, 4, 20], ['mix:resistPoison', 1, 4, 24], ['mix:curePoison', 2, 4, 40], ['mix:levitate', 3, 3, 60],
-    ['mix:fortifyLuck', 4, 3, 80], ['mix:restoreMagicka', 5, 2, 100], ['mix:frostShield', 5, 2, 100],
+    ['mix:restoreHealth', 1, 4, 20], ['mix:resistPoison', 1, 4, 20], ['mix:curePoison', 1, 4, 20], ['mix:levitate', 2, 4, 40],
+    ['mix:fortifyLuck', 1, 4, 20], ['mix:restoreMagicka', 2, 4, 40], ['mix:frostShield', 2, 4, 40],
   ]);
+  assert.deepEqual(table(['mix:shadow', 'mix:reflect', 'mix:fortifyMaximumMagicka']), [['mix:shadow', 3, 3, 60], ['mix:reflect', 5, 2, 100], ['mix:fortifyMaximumMagicka', 5, 2, 135]]);
   assert.deepEqual(table(['dish:stew', 'dish:supper', 'dish:tart', 'dish:feast']), [['dish:stew', 1, 3, 20], ['dish:supper', 1, 3, 20], ['dish:tart', 2, 3, 40], ['dish:feast', 6, 1, 120]]);
   assert.deepEqual(table(WRIT_KITS.map((r) => r.id)), [
     ['kit:iron', 1, 3, 20], ['kit:steel', 2, 3, 40], ['kit:silver', 3, 3, 60], ['kit:moonstone', 4, 2, 80], ['kit:dwarven', 4, 2, 80],
@@ -91,12 +90,12 @@ test('CRAFT-WRITS law: THE PAY TABLE - every product\'s writ, its count fitted u
   const made = { kind: /** @type {const} */ ('potion'), tier: 2, cost: 52, bought: 48 };
   assert.equal(craftWorth(made, 4), 216);
   assert.equal(craftWorth({ ...made, bought: 0 }, 4), 312, 'every input half again: the E2 audit\'s silver in, more silver out');
-  assert.equal(craftWorth(/** @type {any} */ (craftProductOf('mix:resistPoison')), 4), 24, 'Resist Poison\'s pair (cost 4) four times, half again');
+  assert.equal(craftWorth(/** @type {any} */ (craftProductOf('mix:fortifyMaximumMagicka')), 2), 135, 'Fortify Maximum Magicka\'s pair (cost 45) twice, half again');
   assert.deepEqual([craftProductOf('dish:stew')?.bought, craftProductOf('kit:iron')?.bought], [0, 0], 'a dish\'s food and a kit\'s metal and leather are gathered');
   assert.equal(craftWorth(/** @type {any} */ (craftProductOf('dish:stew')), 3), 20, 'three stews (cost 4) floor at a tier\'s 20');
-  // the count fitted under the cap before the pay is cut: Frost Shield asked eight is fitted to four (168); a count past
-  // the table's CHECK is bounded (E6)
-  assert.deepEqual([craftWritOf('mix:frostShield', 8)?.qty, craftWritOf('mix:frostShield', 8)?.pay], [4, 168]);
+  // the count fitted under the cap before the pay is cut: Fortify Maximum Magicka asked eight is fitted to two (135); a
+  // count past the table's CHECK is bounded (E6)
+  assert.deepEqual([craftWritOf('mix:fortifyMaximumMagicka', 8)?.qty, craftWritOf('mix:fortifyMaximumMagicka', 8)?.pay], [2, 135]);
   assert.deepEqual([CRAFT_WRIT_QTY_MAX, craftWritOf('dish:stew', 500)?.qty, craftWritOf('mix:restoreHealth', 21)?.qty], [20, 20, 20]);
   for (const k of [...WRIT_EFFECTS.map((e) => `mix:${e.id}`), 'dish:feast', 'kit:orichalcum']) {
     const w = /** @type {any} */ (craftWritOf(k, 20));
@@ -109,13 +108,15 @@ test('CRAFT-WRITS law: THE PAY TABLE - every product\'s writ, its count fitted u
 test('CRAFT-WRITS law: THE DAY\'S THREE - an ACCOUNT\'s (AUDIT CRAFT-WRITS E1: its own dice, never a character\'s): a potion of Alchemy\'s and a dish of Provisioning\'s, and a kit of Smithing\'s where it has smithed (else a second potion, another than the first), within its ranks and no more than two tiers below its best; the same account, day and ranks always the same three; none for a seed that is no account id (mutants: the reach; the two tiers; the second potion\'s difference; the dice\'s salt; the dice\'s seed)', () => {
   const C = 'AbCdEfGhIjKlMnOpQrStUv-_';
   assert.deepEqual(craftWritChoices('potion', 0), [
-    'mix:restoreHealth', 'mix:restoreFatigue', 'mix:restoreStrength', 'mix:restoreSpeed', 'mix:restoreEndurance', 'mix:fortifyStrength', 'mix:cureCommonDisease',
-    'mix:resistFrost',
-    'mix:resistPoison', 'mix:resistShock', 'mix:resistCommonDisease', 'mix:chameleon', 'mix:light', 'mix:fireShield',
+    'mix:restoreHealth', 'mix:restoreFatigue', 'mix:restoreStrength', 'mix:restoreAgility', 'mix:restoreSpeed', 'mix:restoreEndurance',
+    'mix:restorePersonality', 'mix:restoreLuck', 'mix:fortifyStrength', 'mix:fortifyWillpower', 'mix:fortifyAgility', 'mix:fortifyPersonality',
+    'mix:fortifyLuck', 'mix:fortifyFatigue', 'mix:fortifyMagicka', 'mix:cureCommonDisease', 'mix:curePoison', 'mix:cureParalyzation',
+    'mix:resistFire', 'mix:resistFrost', 'mix:resistPoison', 'mix:resistShock', 'mix:resistCommonDisease', 'mix:waterWalking',
+    'mix:chameleon', 'mix:light', 'mix:fireShield', 'mix:lightningShield', 'mix:detectAnimal', 'mix:detectEnchantment', 'mix:detectKey',
   ]);
   assert.deepEqual(craftWritChoices('dish', 0), ['dish:stew', 'dish:supper']);
   assert.deepEqual(craftWritChoices('dish', 100), ['dish:feast'], 'a Master is asked a Master\'s work');
-  assert.deepEqual(craftWritChoices('potion', 100).map((k) => craftProductOf(k)?.tier).sort(), [3, 3, 3, 3, 3, 3, 3, 4, 4, 5, 5, 5, 5, 5]);
+  assert.deepEqual(craftWritChoices('potion', 100).map((k) => craftProductOf(k)?.tier).sort(), [3, 3, 3, 3, 3, 5, 5]);
   assert.deepEqual(craftWritChoices('kit', 10), ['kit:iron', 'kit:steel']);
   for (let day = 20_000; day < 20_060; day++) {
     const ws = craftWritsFor(day, C, { provisioning: 30, alchemy: 30 });
@@ -134,8 +135,8 @@ test('CRAFT-WRITS law: THE DAY\'S THREE - an ACCOUNT\'s (AUDIT CRAFT-WRITS E1: i
   const differ = Array.from({ length: 40 }, (_, i) => 20_000 + i).filter((d) => craftWritsFor(d, C, { provisioning: 30, alchemy: 30 })[0].product !== craftWritsFor(d, D, { provisioning: 30, alchemy: 30 })[0].product);
   assert.ok(differ.length >= 10, `each account its own dice (${differ.length} of 40 days differ)`);
   // one day's three, as the dice fall - the salt and the slots' rolls their own
-  assert.deepEqual(craftWritsFor(20_383, C, { provisioning: 30, alchemy: 30 }).map((w) => w.product), ['mix:restoreIntelligence', 'dish:supper', 'mix:fortifyStrength']);
-  assert.deepEqual(craftWritsFor(20_383, C, { provisioning: 100, alchemy: 100, smithing: 70, smithed: true }).map((w) => w.product), ['mix:restoreIntelligence', 'dish:feast', 'kit:dwarven']);
+  assert.deepEqual(craftWritsFor(20_383, C, { provisioning: 30, alchemy: 30 }).map((w) => w.product), ['mix:restoreWillpower', 'dish:supper', 'mix:fortifyWillpower']);
+  assert.deepEqual(craftWritsFor(20_383, C, { provisioning: 100, alchemy: 100, smithing: 70, smithed: true }).map((w) => w.product), ['mix:fortifyMaximumMagicka', 'dish:feast', 'kit:dwarven']);
   // each kind reads its own track: a potion Alchemy's rank, a dish Provisioning's
   const split = craftWritsFor(20_383, C, { provisioning: 100, alchemy: 0 });
   assert.deepEqual([craftProductOf(split[0].product)?.rank, split[1].product], [0, 'dish:feast'], 'a Master cook, a Novice mixer');

@@ -21,7 +21,7 @@
 // Pure: no clock, no DOM, no network. Both ends read it.
 // ═══════════════════════════════════════════════════════════════════
 
-import { STORES_MAX, MATERIAL_FAMILIES, MINED_KEYS, FOOD_KEYS, PLANT_GROUP_TEMPLATES } from './professionLaw.js'; // MARKET-ANY: and the Stores' forms
+import { STORES_MAX, MATERIAL_FAMILIES, MINED_KEYS, FOOD_KEYS, HERB_STORE_KEYS } from './professionLaw.js'; // MARKET-ANY: and the Stores' forms
 import { PROVENANCE_RE, recipeById, takesQuality, MASTERWORK, RECIPES } from './recipeLaw.js'; // BOARD-SIFT: a search's recipes
 import { MARKS_MAX } from './marksLaw.js';
 import { witnessedFact, factConfirmed, material, pixelOk } from './nodeLaw.js'; // WW7-5: a board's pixel the world's grid's
@@ -332,8 +332,7 @@ export const pieceListable = (recipeId) => CRAFTED_FAMILIES.some(([f]) => f === 
 /** EVERY MATERIAL THE MARKET KNOWS (a buy order's choices): the registry's, the four foods and every herb the law
  *  gives a tier - each `material()`'s standing, in the families' order - less what nothing yields yet. */
 export function marketCatalogue() {
-  const herbs = Object.entries(PLANT_GROUP_TEMPLATES).flatMap(([g, ts]) => ts.map((t) => `${g}:${t}`));
-  const all = [...MINED_KEYS, ...FOOD_KEYS, ...herbs]
+  const all = [...MINED_KEYS, ...FOOD_KEYS, ...HERB_STORE_KEYS]
     .filter((k) => !UNYIELDED.includes(k))
     .map((k) => material(k))
     .filter(Boolean);
@@ -423,10 +422,7 @@ let _storesForms = /** @type {Set<string>|null} */ (null);
  *  Climates & Calories' or Foraging's as the client is set, and a Drake's worth of them is none. */
 export function storesForm(rec) {
   if (!_storesForms) {
-    const keys = [
-      ...MINED_KEYS,
-      ...Object.entries(PLANT_GROUP_TEMPLATES).flatMap(([g, ts]) => ts.map((t) => `${g}:${t}`)),
-    ];
+    const keys = [...MINED_KEYS, ...HERB_STORE_KEYS];
     _storesForms = new Set(
       keys
         .map((k) => material(k))

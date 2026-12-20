@@ -1,7 +1,7 @@
 // The Gathering tab: the tables that say where rare ores, woods and herbs grow and how often, and what each climate
 // stands where a node draws none of them. It shows the version in force; a world map that lists a clicked region's
-// resources (gatherMap.js); an edit, one section a region, each resource with its chance and its climates, and a panel
-// that changes one resource in every region at once; the edit's common tables, one section a climate, with a panel that
+// resources (gatherMap.js); an edit, one section a region, each ore and wood with its chance, each herb with its rarity
+// and weight, and each with its climates, and a panel that changes one resource in every region at once; the edit's common tables, one section a climate, with a panel that
 // changes one entry in every climate (gatherCommonEdit.js); what the edit changes; and the change log. An edit starts
 // from the newest saved tables, the code's own or any version in the change log. A save is a new version with its note;
 // the service checks it, puts it in force at the first half hour five minutes away, and writes it in the audit log.
@@ -11,11 +11,12 @@ import { doorGate, GATE_WORDS, whenWords } from './actionsModel.js';
 import { createGatherMap } from './gatherMap.js';
 import { createCommonEdit } from './gatherCommonEdit.js';
 import {
-  RESOURCE_KINDS, CLIMATE_CHOICES, regionWords, chanceWords, resourceKey, resourceChoices, choiceWords, draftOf,
+  RESOURCE_KINDS, CLIMATE_CHOICES, RARITY_CHOICES, regionWords, chanceWords, resourceKey, resourceChoices, acrossChoices, choiceWords, draftOf,
   newResource, draftChance, tablesOfDraft, regionCountWords, isMainSource, regionsWords, resourceAcross, acrossWords, acrossHolders,
-  acrossChance, acrossScale, acrossClimates, acrossAdd, acrossTakeOut, acrossDoneWords, tablesChanges, logRows,
+  acrossChance, acrossWeight, acrossScale, acrossClimates, acrossAdd, acrossTakeOut, acrossDoneWords, tablesChanges, logRows,
   forceWords, savedWords, gatherRefusalWords, materialNameOf,
 } from './gatherTablesModel.js';
+import { COMMON_WEIGHT_MOST } from '../../src/net/commonDraws.js';
 
 const quiet = (words) => h('p', { class: 'quiet', text: words });
 
@@ -93,6 +94,27 @@ export function createGatherTablesTab({ staff, setStatus }) {
     return h('label', null, 'Spawn chance ', field, '% ', said, ' ', mainSource);
   }
 
+  /** A herb's weight in its region: its field, the text kept in the edit as it is typed. */
+  function herbWeightField(resource) {
+    const field = h('input', { type: 'text', inputmode: 'decimal', value: resource.weight, 'aria-label': 'Weight', class: 'short' });
+    field.addEventListener('input', () => {
+      resource.weight = field.value;
+      checkEdit();
+    });
+    return h('label', { hint: `Scales its rarity's weight, from above 0 up to ${COMMON_WEIGHT_MOST}.` }, 'Weight x', field);
+  }
+
+  /** A herb's rarity in its region: a change draws the region again, as the rarity is part of what names it. */
+  function raritySelect(home, resource) {
+    const select = h('select', { 'aria-label': 'Rarity' }, ...RARITY_CHOICES.map((rarity) =>
+      h('option', { value: String(rarity.tier), selected: rarity.tier === resource.tier, text: rarity.name })));
+    select.addEventListener('change', () => {
+      resource.tier = Number(select.value);
+      drawRegion(home);
+    });
+    return select;
+  }
+
   /** The climates in `list`, one box each: ticking one changes the list. */
   function climateBoxes(list) {
     return h('div', { class: 'chips' }, h('span', { class: 'dim', text: 'Climates: ' }), ...CLIMATE_CHOICES.map((choice) => {
@@ -109,13 +131,15 @@ export function createGatherTablesTab({ staff, setStatus }) {
   /** Every resource a region may hold, with its name and tier. */
   const choices = () => resourceChoices(read.choices);
 
-  /** One resource of a region: its name and tier, its chance and its remove button, then its climates. */
+  /** One resource of a region: its name, an ore's or wood's tier and chance or a herb's rarity and weight, and its
+   *  remove button, then its climates. */
   function resourceRow(home, resource) {
+    const herb = resource.kind === 'herb';
     const choice = choices().find((option) => option.key === resourceKey(resource));
-    const name = resource.kind === 'herb' ? names.herb(resource.herb) : names.material(resource.material);
-    const about = choice?.tier ? `tier ${choice.tier}` : '';
+    const name = herb ? names.herb(resource.herb) : names.material(resource.material);
+    const about = herb ? raritySelect(home, resource) : h('span', { class: 'dim', text: choice?.tier ? `tier ${choice.tier}` : '' });
     return h('div', { class: 'gatherrow' },
-      h('div', { class: 'gatherhead' }, h('b', { text: name }), h('span', { class: 'dim', text: about }), chanceField(resource),
+      h('div', { class: 'gatherhead' }, h('b', { text: name }), about, herb ? herbWeightField(resource) : chanceField(resource),
         h('button', { class: 'btn', type: 'button', hint: 'Takes this out of the region.', onclick: () => {
           home.resources.splice(home.resources.indexOf(resource), 1);
           drawRegion(home);
@@ -137,7 +161,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
       home.resources.push(newResource(choice));
       drawRegion(home);
     };
-    return h('div', { class: 'actform' }, select, h('button', { class: 'btn', type: 'button', hint: 'Adds it at no chance and on no climate: set both.', onclick: add }, 'Add'));
+    return h('div', { class: 'actform' }, select, h('button', { class: 'btn', type: 'button', hint: 'Adds it on no climate: an ore or wood at no chance, a herb at weight 1.', onclick: add }, 'Add'));
   }
 
   /** A region's section: its name and what it holds, then its resources by kind, and what may be added. */
@@ -167,10 +191,13 @@ export function createGatherTablesTab({ staff, setStatus }) {
   /** A resource in the Every region panel's select: its name and how many regions hold it. */
   const heldWords = (choice) => `${choiceWords(choice)}: ${regionsWords(resourceAcross(draft, choice.key).regions)}`;
 
+  /** Every resource the Every region panel offers: each herb at every rarity a region holds it at too. */
+  const acrossOptions = () => acrossChoices(read.choices, draft);
+
   /** A select of every resource by kind, on `acrossKey`: picking one draws the panel again for it. */
   function acrossSelect() {
     const select = h('select', { 'aria-label': 'Resource' }, ...RESOURCE_KINDS.map(({ kind, name }) =>
-      h('optgroup', { label: name }, ...choices().filter((choice) => choice.kind === kind).map((choice) =>
+      h('optgroup', { label: name }, ...acrossOptions().filter((choice) => choice.kind === kind).map((choice) =>
         h('option', { value: choice.key, selected: choice.key === acrossKey, text: heldWords(choice) })))));
     select.addEventListener('change', () => {
       acrossKey = select.value;
@@ -192,17 +219,21 @@ export function createGatherTablesTab({ staff, setStatus }) {
 
   /**
    * The Every region panel: one resource, how the regions hold it and each region that does as the edit stands, and
-   * what changes it in each of them. Its chance and climates start as the regions' own where they all agree.
+   * what changes it in each of them: an ore's or wood's chance, a herb's weight. Those and its climates start as the
+   * regions' own where they all agree.
    */
   function acrossPanel() {
-    if (!choices().some((choice) => choice.key === acrossKey)) {
-      acrossKey = (choices().find((choice) => resourceAcross(draft, choice.key).regions > 0) ?? choices()[0])?.key ?? '';
+    const options = acrossOptions();
+    if (!options.some((choice) => choice.key === acrossKey)) {
+      acrossKey = (options.find((choice) => resourceAcross(draft, choice.key).regions > 0) ?? options[0])?.key ?? '';
     }
-    const choice = choices().find((option) => option.key === acrossKey);
+    const choice = options.find((option) => option.key === acrossKey);
     if (!choice) return h('div', { class: 'gatheracross' }, quiet('The service offers no resource to edit.'));
+    const herb = choice.kind === 'herb';
     const across = resourceAcross(draft, acrossKey);
-    const chanceBox = h('input', { type: 'text', inputmode: 'decimal', value: across.chances.length === 1 ? across.chances[0].chance : '', 'aria-label': 'Spawn chance in every region', class: 'short' });
-    const factorBox = h('input', { type: 'text', inputmode: 'decimal', value: '', 'aria-label': 'Scale every chance by', class: 'short' });
+    const amountName = herb ? 'Weight' : 'Spawn chance';
+    const chanceBox = h('input', { type: 'text', inputmode: 'decimal', value: across.amounts.length === 1 ? across.amounts[0].amount : '', 'aria-label': `${amountName} in every region`, class: 'short' });
+    const factorBox = h('input', { type: 'text', inputmode: 'decimal', value: '', 'aria-label': `Scale every ${amountName.toLowerCase()} by`, class: 'short' });
     const climates = [...across.climates];
     const select = acrossSelect();
     const summary = h('span', { class: 'dim' });
@@ -211,29 +242,34 @@ export function createGatherTablesTab({ staff, setStatus }) {
       summary.textContent = acrossWords(resourceAcross(draft, acrossKey));
       fill(holders, ...acrossHolders(draft, acrossKey).map((holder) => h('span', { class: 'tag', tabindex: '0', hint: holder.hint, text: holder.name })));
       for (const option of select.querySelectorAll('option')) {
-        const listed = choices().find((each) => each.key === option.value);
+        const listed = options.find((each) => each.key === option.value);
         if (listed) option.textContent = heldWords(listed);
       }
     };
     showAcross();
     const button = (words, hint, onclick) => h('button', { class: 'btn', type: 'button', hint, onclick }, words);
     const none = 'No region holds it.';
+    const amountText = () => chanceBox.value.trim();
+    const amountLabel = herb ? h('label', null, 'Weight x', chanceBox) : h('label', null, 'Spawn chance ', chanceBox, '%');
+    const setAmount = () =>
+      herb
+        ? takeAcross(acrossWeight(draft, acrossKey, chanceBox.value), `Weight set to x${amountText()} in`, none)
+        : takeAcross(acrossChance(draft, acrossKey, chanceBox.value), `Set to ${amountText()}% in`, none);
     return h('div', { class: 'gatheracross' },
       h('h4', { text: 'Every region' }),
       h('div', { class: 'actform' }, select, summary),
       holders,
       h('div', { class: 'actform' },
-        h('label', null, 'Spawn chance ', chanceBox, '%'),
-        button('Set where held', 'Sets this chance in every region that holds it.', () =>
-          takeAcross(acrossChance(draft, acrossKey, chanceBox.value), `Set to ${chanceBox.value.trim()}% in`, none)),
+        amountLabel,
+        button('Set where held', `Sets this ${amountName.toLowerCase()} in every region that holds it.`, setAmount),
         h('label', null, 'Scale by x', factorBox),
-        button('Scale', 'Multiplies its chance in every region that holds it, so each keeps its share of the others.', () =>
+        button('Scale', `Multiplies its ${amountName.toLowerCase()} in every region that holds it, so each keeps its share of the others.`, () =>
           takeAcross(acrossScale(draft, acrossKey, factorBox.value), `Scaled by x${factorBox.value.trim()} in`, none))),
       climateBoxes(climates),
       h('div', { class: 'actform' },
         button('Set climates where held', 'Sets the climates ticked above in every region that holds it.', () =>
           takeAcross(acrossClimates(draft, acrossKey, climates), 'Climates set in', none)),
-        button('Add where missing', 'Adds it at the spawn chance and climates above to every region without it.', () =>
+        button('Add where missing', `Adds it at the ${amountName.toLowerCase()} and climates above to every region without it.`, () =>
           takeAcross(acrossAdd(draft, choice, chanceBox.value, climates), 'Added to', 'Every region holds it already.')),
         button('Take out everywhere', 'Takes it out of every region. Nothing is saved until you save the edit.', () =>
           takeAcross(acrossTakeOut(draft, acrossKey), 'Taken out of', none))));
@@ -257,7 +293,8 @@ export function createGatherTablesTab({ staff, setStatus }) {
       editBody,
       h('p', { class: 'dim', text: startWords }),
       h('div', { class: 'actform' }, h('label', { hint: "A Surveyor's own veins find every rare ore this many times as often." }, "Surveyor's raise x", surveyorField)),
-      h('p', { class: 'dim', text: 'A node rolls its region\'s resources first, highest tier first, each at its chance on the climates ticked.' }),
+      h('p', { class: 'dim', text: 'An ore or tree node rolls its region\'s own first, highest tier first, each at its chance on the climates ticked.' }),
+      h('p', { class: 'dim', text: 'A herb patch draws the region\'s herbs with its climate\'s, by rarity and weight, on the climates ticked.' }),
       (acrossShown = acrossPanel()),
       ...draft.regions.map(regionSection),
     );
@@ -356,7 +393,7 @@ export function createGatherTablesTab({ staff, setStatus }) {
     const codeButton = h('button', { class: 'btn', type: 'button', hint: "Puts the code's own tables in the edit.", onclick: () => startFrom(read.defaults, "This edit starts from the code's own tables.") }, 'Reset from Code');
     fill(
       el,
-      h('div', { class: 'notice' }, `Staff: ${door.data.handle}. Each region lists its rare ores, woods and herbs, each with a spawn chance and climates. Each climate lists its common ones, each with a weight. A save comes in force at a half hour.`),
+      h('div', { class: 'notice' }, `Staff: ${door.data.handle}. A region lists its rare ores and woods by chance, and its own herbs by rarity and weight. A climate lists its common ones by weight. A save comes in force at a half hour.`),
       card('In force', [], h('div', { class: 'body' }, forceLine)),
       card('World map', [], h('div', { class: 'body' }, gatherMap.el)),
       card('Edit', [codeButton], editBody),

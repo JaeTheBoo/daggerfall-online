@@ -56,8 +56,8 @@ export function foodTemplate(key, cc) {
 export function mintMaterialItem(key, cc = survivalOn()) {
   const m = material(key);
   if (!m) return null;
-  if (m.family === 'herbs' || m.group) {
-    // an herb, and PROF2's DFU metals and gems: DFU's own item in its own group
+  if (m.group) {
+    // a DFU plant, and PROF2's DFU metals and gems: DFU's own item in its own group; a new herb is the custom rows'
     return mintCondition(
       setItemFields({
         group: m.group,
@@ -93,7 +93,7 @@ export function mintMaterialItem(key, cc = survivalOn()) {
 export function materialLabel(key, cc = survivalOn()) {
   const m = material(key);
   if (!m) return String(key ?? '');
-  if (m.family === 'herbs') return itemNameParts({ group: m.group, templateIndex: m.templateIndex }).name;
+  if (m.family === 'herbs' && m.group) return itemNameParts({ group: m.group, templateIndex: m.templateIndex }).name;
   if (m.family === 'food') {
     const t = foodTemplate(key, cc);
     return templateByIndex(t)?.name ?? String(key);
@@ -176,6 +176,20 @@ const PLURAL_SAME = Object.freeze([
   'Ivory',
   'Arcane Essence',
 ]);
+/** The new herbs counted as mass ('4 Moon Sugar'), by template, as a name may be another language's: the lichens,
+ *  mosses, fungi, saps, grains and grasses. */
+const HERB_MASS = new Set([
+  739, 740, 741, 742, 747, 748, 750, 751, 752, 753, 754, 755, 756, 757, 759, 760, 761, 765, 766, 771, 774, 775, 780,
+  781, 782, 783, 784, 785, 786, 788, 789, 790, 792, 794, 796, 798, 800, 801, 802, 807, 810, 811, 812, 813,
+]);
+/** An herb's English plural: one that ends in an s already stays ('3 Fire Petals'), a berry or poppy takes -ies
+ *  ('Comberries'), a leaf leaves ('Hackle-Lo Leaves'); the rest take an s. @param {string} name */
+const herbPlural = (name) => {
+  if (name.endsWith('s')) return name;
+  if (/[^aeiou]y$/.test(name)) return `${name.slice(0, -1)}ies`;
+  if (name.endsWith('Leaf')) return `${name.slice(0, -1)}ves`;
+  return `${name}s`;
+};
 const PLURAL_OF = Object.freeze({
   Cactus: 'Cacti',
   'Pine Branch': 'Pine Branches',
@@ -189,7 +203,9 @@ export function materialCountLabel(key, n, cc = survivalOn()) {
   const m = /^(.*?)( \((?:northern|southern)\))?$/.exec(full);
   const base = m?.[1] ?? full;
   const tail = m?.[2] ?? '';
-  const plural = PLURAL_OF[base] ?? (PLURAL_SAME.includes(base) ? base : `${base}s`);
+  const herb = material(key);
+  const same = PLURAL_SAME.includes(base) || HERB_MASS.has(herb?.templateIndex ?? -1);
+  const plural = PLURAL_OF[base] ?? (same ? base : herb?.family === 'herbs' ? herbPlural(base) : `${base}s`);
   return `${plural}${tail}`;
 }
 

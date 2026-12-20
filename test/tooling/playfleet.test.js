@@ -205,8 +205,8 @@ test('the gatherer stands a roll\'s nodes as the page does, in the Bay and past 
       assert.equal(node.tier, 1, 'a fresh character works the first tier alone');
       if (node.harvest !== 'herbs') assert.equal(typeof node.material, 'string');
       else {
-        assert.match(String(node.material), /^p[12]:\d+$/, 'an herb is named by its plant group');
-        assert.equal(node.material, herbKey(Number(String(node.material).split(':')[1]), ground.region), 'its region\'s group');
+        assert.match(String(node.material), /^(p[12]|herb):\d+$/, 'an herb is named by its plant group or its own template');
+        assert.equal(node.material, herbKey(Number(String(node.material).split(':')[1]), ground.region), 'its region\'s key');
       }
     }
     const firstFour = nextNodes(nodes, new Set(), 4);

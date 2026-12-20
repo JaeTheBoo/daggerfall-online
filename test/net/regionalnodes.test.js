@@ -7,14 +7,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  REGIONAL_MATERIALS, REGIONAL_TIER_CHANCE, FULL_SHARE, HALF_SHARE, SURVEYOR_REGIONAL_MULT, HOME_HERB_CHANCE, HERB_HOMES,
-  REGIONAL_DEFAULTS, homeShare, regionalDraws, mainSourceOres, homeHerbs, homeHerbDraws, regionalTablesOf,
+  REGIONAL_MATERIALS, REGIONAL_TIER_CHANCE, FULL_SHARE, HALF_SHARE, SURVEYOR_REGIONAL_MULT,
+  REGIONAL_DEFAULTS, homeShare, regionalDraws, mainSourceOres, regionHerbs, regionalTablesOf,
 } from '../../src/net/regionalNodes.js';
-import { herbPatches, veins } from '../../src/net/nodeLaw.js';
+import { herbPatches, herbTableAt, veins } from '../../src/net/nodeLaw.js';
+import { HERB_TABLES } from '../../src/net/commonNodes.js';
+import { HERB_LANDS, NATIVE_WEIGHT, growsEverywhere } from '../../src/net/herbLands.js';
 import { oreAt, herbAt, regionHolding } from '../regionalTables.mjs';
 import { KINGDOMS } from '../../src/net/kingdomLaw.js';
 import { minedMaterial } from '../../src/net/professionLaw.js';
-import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT, regionOfTheatre } from '../../src/formats/mapsTables.js';
+import { CLIMATES, REGION_NAMES, REGION_RACES, BAY_REGION_COUNT, regionOfTheatre } from '../../src/formats/mapsTables.js';
 
 const EVERY_REGION = REGION_NAMES.length;
 const SENTINEL_REGIONS = KINGDOMS.sentinel.regions.length;
@@ -77,29 +79,53 @@ test('REGIONAL: a region\'s main sources are the ores it holds at the full chanc
   assert.deepEqual(mainSourceOres(null), []);
 });
 
-test('REGIONAL: the tier 3 herbs grow only in their homes, on their own climates; a home patch grows one at 1 in 6', () => {
-  assert.equal(HOME_HERB_CHANCE, 1 / 6);
-  const homes = Object.fromEntries(HERB_HOMES.map((home) => [home.herb, namesOf(home.homes)]));
-  assert.deepEqual(homes[25], [...namesOf(KINGDOMS.daggerfall.regions), ...namesOf(KINGDOMS.wayrest.regions), 'Sumurset Isle', 'Elsweyr'], 'Golden Poppy');
-  assert.deepEqual([KINGDOMS.daggerfall.regions.length, KINGDOMS.wayrest.regions.length], [8, 11]);
-  assert.deepEqual(homes[26], [...namesOf(KINGDOMS.sentinel.regions), 'Hammerfell'], 'White Poppy');
-  assert.deepEqual(homes[22], ['Lainlyn', 'Totambu', 'Satakalaam', 'Kozanset', 'Mournoth', 'Morrowind', 'Valenwood'], 'White Rose');
-  assert.deepEqual(homes[24], ['Tigonus', 'Black Marsh'], 'Black Poppy');
-  assert.deepEqual(homes[27], ['Ykalon', 'Phrygias', 'High Rock'], 'Ginkgo Leaves');
-  assert.deepEqual(homeHerbs(CLIMATES.Woodlands, 17), [25], 'Daggerfall\'s woods: Golden Poppy');
-  assert.deepEqual(homeHerbs(CLIMATES.Swamp, 17), [], 'not on a climate it grows on');
-  assert.deepEqual(homeHerbs(CLIMATES.Woodlands, null), []);
+test('REGIONAL: a province\'s own herbs grow on its climates at NATIVE_WEIGHT; the Bay\'s regions grow the Bay\'s plants at their tiers and their side\'s natives as equals', () => {
+  const MORROWIND = regionOfTheatre(4), HIGH_ROCK = regionOfTheatre(1), ANTICLERE = 21, SENTINEL = REGION_NAMES.indexOf('Sentinel');
+  assert.deepEqual([REGION_RACES[ANTICLERE], REGION_RACES[SENTINEL]], [0, 1], 'a Breton region, a Redguard one');
+  assert.equal(NATIVE_WEIGHT, 3);
+  const woods = regionHerbs(CLIMATES.Woodlands, MORROWIND);
+  assert.ok(woods.length > 10 && woods.every((entry) => entry.weight === NATIVE_WEIGHT), 'Morrowind\'s own, three times');
+  assert.deepEqual(woods.find((entry) => entry.herb === 749), { herb: 749, tier: 3, weight: 3 }, 'its Rare Hackle-Lo Leaf');
+  assert.ok(!woods.some((entry) => entry.herb === 752), 'never an everywhere herb: Kresh Fiber is the climate\'s');
+  assert.ok(!regionHerbs(CLIMATES.Swamp, MORROWIND).some((entry) => entry.herb === 749), 'not on a climate it grows on');
+  assert.ok(regionHerbs(CLIMATES.Woodlands, HIGH_ROCK).some((entry) => entry.herb === 19 && entry.tier === 2 && entry.weight === 3), 'a DFU plant a province is home to: High Rock\'s Red Rose');
+  const bay = (region, climate) => regionHerbs(climate, region).map((entry) => [entry.herb, entry.tier, entry.weight]);
+  const plants = (region, climate) => new Set(bay(region, climate).filter(([herb]) => herb <= 32).map(([herb, tier]) => `${herb}:${tier}`));
+  const today = (climate) => new Set(HERB_TABLES[climate].flatMap((herbs, index) => herbs.map((herb) => `${herb}:${index + 1}`)));
+  for (const climate of Object.keys(HERB_TABLES).map(Number)) {
+    assert.deepEqual(plants(ANTICLERE, climate), today(climate), `the Bay's plants at today's tiers on climate ${climate}`);
+    assert.deepEqual(plants(SENTINEL, climate), today(climate), 'either side');
+  }
+  assert.deepEqual(bay(ANTICLERE, CLIMATES.Woodlands).filter(([herb]) => herb > 32), [[784, 4, 1], [808, 2, 1]], 'High Rock\'s side: Nirnroot and Shamrock as equals');
+  assert.deepEqual(bay(SENTINEL, CLIMATES.Mountain).filter(([herb]) => herb > 32), [[804, 5, 1], [807, 1, 1]], 'Hammerfell\'s side: Jarrin Root and Angelica');
+  assert.deepEqual(bay(SENTINEL, CLIMATES.Rainforest).filter(([herb]) => herb > 32), [[796, 1, 1]], 'Turmeric on both sides\' rainforest');
+  assert.deepEqual(bay(ANTICLERE, CLIMATES.Rainforest).filter(([herb]) => herb > 32), [[796, 1, 1]]);
+  assert.deepEqual(regionHerbs(CLIMATES.Woodlands, null), []);
+  assert.ok(HERB_LANDS.every((land) => land.rarity >= 1 && land.rarity <= 5 && land.climates.length > 0 && land.homes.length > 0), 'every herb grows somewhere, at a rarity');
+  assert.equal(HERB_LANDS.length, 103);
 });
 
-test('REGIONAL: the code\'s own tables region by region - each material at its tier\'s chance times its share, on its climates, then each home herb at 1 in 6', () => {
+test('REGIONAL: a patch\'s herbs are its climate\'s everywhere herbs and its region\'s; a region\'s row stands in for its climate\'s; unread ground the everywhere herbs alone, Uncommon at most', () => {
+  const ANTICLERE = 21, MORROWIND = regionOfTheatre(4);
+  const at = (region, climate, read) => herbTableAt(climate, region, read);
+  const roots = at(ANTICLERE, CLIMATES.MountainWoods, true).filter((entry) => entry.herb === 12);
+  assert.deepEqual(roots, [{ herb: 12, tier: 2, weight: 1 }], 'the Bay\'s Root Tendrils at its tier there, once');
+  assert.deepEqual(at(MORROWIND, CLIMATES.MountainWoods, true).filter((entry) => entry.herb === 12), [{ herb: 12, tier: 1, weight: 1 }], 'Common past the Bay');
+  const unread = at(MORROWIND, CLIMATES.Woodlands, false);
+  assert.ok(unread.length > 0 && unread.every((entry) => entry.tier <= 2 && growsEverywhere(/** @type {any} */ (HERB_LANDS.find((land) => land.herb === entry.herb)))));
+  assert.ok(!unread.some((entry) => entry.herb === 783), 'no Rare Nightshade there');
+  assert.equal(at(MORROWIND, CLIMATES.Ocean, true), null, 'the sea grows none');
+});
+
+test('REGIONAL: the code\'s own tables region by region - each material at its tier\'s chance times its share, on its climates, then its herbs', () => {
   assert.equal(REGIONAL_DEFAULTS.surveyor, SURVEYOR_REGIONAL_MULT);
   assert.deepEqual(REGIONAL_DEFAULTS.regions.map((home) => home.region), REGION_NAMES.map((_, region) => region), 'every region holds Platinum at least, in map order');
   for (const home of REGIONAL_DEFAULTS.regions) {
     const materials = REGIONAL_MATERIALS.filter((entry) => homeShare(entry, home.region) > 0).map((entry) => ({
       kind: entry.kind, material: entry.material, tier: entry.tier, chance: REGIONAL_TIER_CHANCE[/** @type {4 | 5 | 6} */ (entry.tier)] * homeShare(entry, home.region), climates: entry.climates,
     }));
-    const herbs = HERB_HOMES.filter((herbHome) => herbHome.homes.includes(home.region)).map((herbHome) => ({ kind: 'herb', herb: herbHome.herb, chance: HOME_HERB_CHANCE, climates: herbHome.climates }));
-    assert.deepEqual(home.resources, [...materials, ...herbs], REGION_NAMES[home.region]);
+    assert.deepEqual(home.resources.slice(0, materials.length), materials, REGION_NAMES[home.region]);
+    assert.ok(home.resources.slice(materials.length).every((resource) => resource.kind === 'herb'), `${REGION_NAMES[home.region]}: then its herbs`);
   }
   assert.deepEqual(regionalTablesOf(JSON.parse(JSON.stringify(REGIONAL_DEFAULTS))), REGIONAL_DEFAULTS, 'as staff would save them');
 });
@@ -117,26 +143,31 @@ test('REGIONAL: a region is an ore\'s main source where it holds it at its tier\
   assert.deepEqual(draws.map((draw) => [draw.material, draw.chance, draw.index]), [['ore:orichalcum', 0.3, 2], ['ore:moonstone', 0.2, 0]], 'no Ebony at no chance; each its place in the list');
 });
 
-test('REGIONAL: a home herb rolls at its own chance there, each on its own roll; none on unread ground', () => {
+test('REGIONAL: a saved herb draws at its rarity and weight; a herb row with a chance, from before, is left out and the rest of its version stands; a herb out of bounds refuses the version', () => {
   const WAYREST = 23;
   const woods = [CLIMATES.Woodlands];
-  const tables = /** @type {NonNullable<ReturnType<typeof regionalTablesOf>>} */ (regionalTablesOf(regionHolding(WAYREST, [herbAt(25, 0.5, woods), herbAt(26, 0.5, woods), herbAt(22, 1, [])])));
-  assert.deepEqual(homeHerbDraws(CLIMATES.Woodlands, WAYREST, tables), [{ herb: 25, chance: 0.5, index: 0 }, { herb: 26, chance: 0.5, index: 1 }]);
-  assert.deepEqual(homeHerbDraws(CLIMATES.Woodlands, 17).map((draw) => [draw.herb, draw.chance]), [[25, HOME_HERB_CHANCE]], 'Daggerfall\'s woods by the code\'s own');
+  const tables = /** @type {NonNullable<ReturnType<typeof regionalTablesOf>>} */ (regionalTablesOf(regionHolding(WAYREST, [herbAt(25, 3, 50, woods), herbAt(26, 2, 1, [])])));
+  assert.deepEqual(regionHerbs(CLIMATES.Woodlands, WAYREST, tables), [{ herb: 25, tier: 3, weight: 50 }]);
   const pixel = { y: 200, region: WAYREST, climate: CLIMATES.Woodlands, confirmed: true, seasonalEye: true, tables };
-  const grown = { 25: 0, 26: 0, base: 0 };
-  let patches = 0;
+  let poppies = 0, patches = 0;
   for (let x = 0; x < 80; x++) {
     for (const patch of herbPatches({ ...pixel, x, day: 20_000 })) {
       patches++;
-      grown[patch.tier === 3 ? /** @type {25 | 26} */ (patch.herb) : 'base']++;
+      if (patch.herb === 25) poppies++;
     }
   }
-  const share = (/** @type {number} */ count) => count / patches;
-  assert.ok(share(grown[25]) > 0.4 && share(grown[25]) < 0.6, `the first at a half: ${grown[25]} of ${patches}`);
-  assert.ok(share(grown[26]) > 0.15 && share(grown[26]) < 0.35, `the second at a half of what the first left, on its own roll: ${grown[26]} of ${patches}`);
-  assert.ok(share(grown.base) > 0.15 && share(grown.base) < 0.35, `the rest the base tiers: ${grown.base} of ${patches}`);
-  assert.ok(herbPatches({ ...pixel, x: 5, day: 20_000, confirmed: false }).every((patch) => patch.tier < 3), 'unread ground: none');
+  const everywhere = herbTableAt(CLIMATES.Woodlands, null, true) ?? [];
+  const expected = 400 / (400 + everywhere.reduce((sum, entry) => sum + [40, 20, 8, 3, 1][entry.tier - 1] * entry.weight, 0));
+  assert.ok(Math.abs(poppies / patches - expected) < 0.08, `the poppy at 8 x 50 of the draw (${expected.toFixed(2)}): ${poppies} of ${patches}`);
+  assert.ok(herbPatches({ ...pixel, x: 5, day: 20_000, confirmed: false }).every((patch) => patch.herb !== 25), 'unread ground: none');
+  const stale = regionalTablesOf(regionHolding(WAYREST, [oreAt('ore:ebony', 0.5, woods), { kind: 'herb', herb: 25, chance: 1 / 6, climates: woods }]));
+  assert.deepEqual(stale?.regions[0].resources.map((resource) => resource.kind), ['vein'], 'the old row left out, the ore kept');
+  for (const bad of [herbAt(25, 0, 1, woods), herbAt(25, 6, 1, woods), herbAt(25, 1, 0, woods), herbAt(25, 1, 101, woods), herbAt(7, 1, 1, woods), herbAt(25, 1.5, 1, woods)]) {
+    assert.equal(regionalTablesOf(regionHolding(WAYREST, [bad])), null, JSON.stringify(bad));
+  }
+  assert.equal(regionalTablesOf(regionHolding(WAYREST, [herbAt(25, 1, 1, woods), herbAt(25, 1, 2, [])])), null, 'a herb twice at one rarity');
+  assert.ok(regionalTablesOf(regionHolding(WAYREST, [herbAt(28, 1, 1, [CLIMATES.Rainforest]), herbAt(28, 2, 1, [CLIMATES.Swamp])])), 'a herb at two rarities, the Bay\'s Bamboo');
+  assert.ok(regionalTablesOf(regionHolding(WAYREST, [herbAt(745, 1, 1, woods)])), 'a new herb');
 });
 
 test('REGIONAL: each regional material a vein rolls on its own roll: the second of two at a half is half of what the first left', () => {

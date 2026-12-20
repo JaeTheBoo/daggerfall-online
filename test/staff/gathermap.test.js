@@ -1,18 +1,23 @@
 // @ts-check
 // The Gathering tab's world map: which tables it lists (the version in force, read or asked for, or the edit), a
-// region's rare ores, woods and herbs as its tables list them, the region a map point stands in on the Bay and past
-// it, and a region lit on the map; a region's climates and the common draws on them, from saved tables or the edit
-// (staff/app/gatherMapModel.js, regionMap.js, bayLand.js bayRegions and bayRegionClimates).
+// region's rare ores and woods and its own herbs as its tables list them, the region a map point stands in on the Bay
+// and past it, and a region lit on the map; a region's climates, the common draws on them and the herbs a patch draws
+// there as the game does, from saved tables or the edit (staff/app/gatherMapModel.js, regionMap.js, bayLand.js
+// bayRegions and bayRegionClimates).
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows, regionClimatesOf, commonTableRows, commonDrawsByClimate } from '../../staff/app/gatherMapModel.js';
-import { draftOf, draftCommon, resourceChoices, percentText, shareWords, materialNameOf } from '../../staff/app/gatherTablesModel.js';
+import {
+  inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows, regionClimatesOf, commonTableRows, commonDrawsByClimate, regionHerbDraws,
+} from '../../staff/app/gatherMapModel.js';
+import { draftOf, draftCommon, resourceChoices, shareWords, materialNameOf } from '../../staff/app/gatherTablesModel.js';
+import { herbTableAt } from '../../src/net/nodeLaw.js';
+import { commonShares } from '../../src/net/commonDraws.js';
 import { worldRegionAt, bayRegionGrid, provinceRegionGrid, regionLightGrid, regionLightPicture, regionLabel } from '../../staff/app/regionMap.js';
 import { bayRegions, bayRegionClimates, NO_REGION } from '../../staff/app/bayLand.js';
 import { pictureToWorld, bayRect, landRings } from '../../staff/app/worldFrame.js';
 import { gatherChoices, provinceClimates } from '../../server-account/src/staffGatherTables.js';
-import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE } from '../../src/net/regionalNodes.js';
+import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE, regionalTablesOf } from '../../src/net/regionalNodes.js';
 import { CLIMATES, BAY_REGION_COUNT, regionOfTheatre, CYRODIIL_REGION } from '../../src/formats/mapsTables.js';
 import { PakFile, PAK_WIDTH, PAK_HEIGHT } from '../../src/formats/pakFile.js';
 import { setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
@@ -41,7 +46,7 @@ const TABLES = Object.freeze({
       region: MORROWIND,
       resources: [
         oreAt('ore:mithril', 0.0125, [MOUNTAIN]),
-        herbAt(22, 1 / 6, [WOODLANDS]),
+        herbAt(22, 2, 1 / 3, [WOODLANDS]),
         oreAt('ore:ebony', REGIONAL_TIER_CHANCE[6], [MOUNTAIN, WOODLANDS]),
         woodAt('log:teak', 0, []),
       ],
@@ -64,24 +69,24 @@ test("the tables the map lists in force: the code's own, the newest when it is t
   assert.equal(inForceWords(2), 'In force: version 2');
 });
 
-test("a region's resources from saved tables or from the edit as it stands, each edit chance as its field reads", () => {
+test("a region's resources from saved tables or from the edit as it stands, each edit chance and herb's weight as its field reads", () => {
   assert.equal(savedResourcesIn(TABLES, MORROWIND).length, 4);
   assert.deepEqual(savedResourcesIn(TABLES, 0), [], 'a region that holds nothing');
   const draft = draftOf(TABLES);
   const morrowind = draft.regions.find((home) => home.region === MORROWIND);
   morrowind.resources[0].chance = '3';
-  morrowind.resources[1].chance = 'x';
+  morrowind.resources[1].weight = 'x';
   const read = draftResourcesIn(draft, MORROWIND);
-  assert.deepEqual(read.map((resource) => resource.chance), [0.03, null, REGIONAL_TIER_CHANCE[6], 0]);
-  assert.equal(read[1].chance, null, 'no percent yet');
+  assert.deepEqual(read.map((resource) => (resource.kind === 'herb' ? resource.weight : resource.chance)), [0.03, null, REGIONAL_TIER_CHANCE[6], 0]);
+  assert.equal(read[1].weight, null, 'no weight yet');
   assert.equal(draftResourcesIn(draft, MORROWIND)[3].chance, 0, 'a new edit holds 0');
   read[2].climates.push(CLIMATES.Swamp);
   assert.ok(!morrowind.resources[2].climates.includes(CLIMATES.Swamp), 'the edit keeps its own climate lists');
-  assert.equal(percentText(draftResourcesIn(draftOf(TABLES), MORROWIND)[1].chance ?? 0), percentText(1 / 6), 'a sixth kept exact');
+  assert.equal(draftResourcesIn(draftOf(TABLES), MORROWIND)[1].weight, 1 / 3, 'a third kept exact');
   assert.deepEqual(draftResourcesIn(draft, 0), []);
 });
 
-test("a region's tables: one a kind, highest tier first as a node draws them, each with its chance, climates and main source", () => {
+test("a region's tables: one a kind, highest tier first as a node draws them, each with its chance or a herb's rarity and weight, climates and main source", () => {
   const kinds = regionTableRows(savedResourcesIn(TABLES, MORROWIND), { choices: CHOICES, mainChances: REGIONAL_TIER_CHANCE });
   assert.deepEqual(kinds.map((kind) => [kind.kind, kind.name, kind.rows.length]), [['vein', 'Ore', 2], ['tree', 'Tree', 1], ['herb', 'Herb', 1]]);
   assert.deepEqual(kinds[0].rows, [
@@ -89,7 +94,9 @@ test("a region's tables: one a kind, highest tier first as a node draws them, ea
     { kind: 'vein', name: 'Mithril Ore', tier: 5, chance: '1.25% (1 in 80)', climates: 'Mountain', mainSource: false },
   ]);
   assert.deepEqual(kinds[1].rows[0], { kind: 'tree', name: CHOICES.find((choice) => choice.key === 'log:teak')?.name, tier: CHOICES.find((choice) => choice.key === 'log:teak')?.tier, chance: 'never', climates: 'no climate', mainSource: false });
-  assert.deepEqual(kinds[2].rows[0], { kind: 'herb', name: 'White Rose', tier: null, chance: '16.667% (1 in 6)', climates: 'Woodlands', mainSource: false });
+  assert.deepEqual(kinds[2].rows[0], { kind: 'herb', name: 'White Rose', tier: 2, rarity: 'Uncommon', weight: 'x0.333', climates: 'Woodlands', mainSource: false });
+  const herbs = regionTableRows([herbAt(22, 2, 1, []), herbAt(786, 5, null, []), herbAt(9999, 1, 1, [])], { choices: CHOICES, mainChances: REGIONAL_TIER_CHANCE })[2].rows;
+  assert.deepEqual(herbs.map((row) => [row.name, row.rarity, row.weight]), [['Hist Sap', 'Fabled', 'Not a number yet'], ['White Rose', 'Uncommon', 'x1'], ['Plant 9999', 'Common', 'x1']], 'rarest first');
   const wayrest = regionTableRows(savedResourcesIn(TABLES, WAYREST), { choices: CHOICES, mainChances: REGIONAL_TIER_CHANCE });
   assert.deepEqual(wayrest.map((kind) => kind.rows.length), [1, 0, 0], 'a kind it lacks is an empty table');
   assert.equal(wayrest[0].rows[0].mainSource, true, "Mithril at its tier's full chance");
@@ -261,15 +268,11 @@ test("a region's common draws of a kind: each once, its share on each of the reg
     { name: 'Tin', tier: 1, shares: 'Woodlands 20.5%' },
   ]);
   const herbs = commonTableRows(common.herb, [CLIMATES.Swamp]);
-  assert.equal(herbs.length, 4, "a herb is one row by its plant, the Swamp's four");
-  const rootBulb = commonTableRows(common.herb, [MOUNTAIN, CLIMATES.Swamp]).filter((row) => row.name === 'Root Bulb');
+  assert.equal(herbs.length, 6, "a herb is one row by its plant and rarity, the Swamp's six");
   assert.deepEqual(
-    rootBulb,
-    [
-      { name: 'Root Bulb', tier: 2, shares: 'Mountain 38.5%' },
-      { name: 'Root Bulb', tier: 1, shares: 'Swamp 20.5%' },
-    ],
-    "a herb's tier is its climate's: a row a tier",
+    commonTableRows(common.herb, [MOUNTAIN, CLIMATES.Swamp]).filter((row) => row.name === 'Root Bulb'),
+    [{ name: 'Root Bulb', tier: 1, shares: 'Mountain 33.3%, Swamp 19.2%' }],
+    'a Common, one draw over each climate: three Commons on the Mountain, five and a Rare in the Swamp',
   );
   assert.deepEqual(commonTableRows(common.tree, [CLIMATES.Desert]), [], 'no tree in the Desert');
   assert.deepEqual(commonTableRows(common.tree, [MOUNTAIN, CLIMATES.Rainforest]), [
@@ -279,6 +282,22 @@ test("a region's common draws of a kind: each once, its share on each of the reg
   assert.deepEqual(commonTableRows(undefined, [MOUNTAIN]), [], 'tables that list none');
   assert.deepEqual(commonDrawsByClimate('vein', undefined, drawName), {}, 'no tables yet');
   assert.equal(shareWords(1 / 3), '33.3%');
+});
+
+test("the herbs a patch in a region draws: its climate's with the region's own, each of those standing in for the climate's row of the same herb, as the game draws them", () => {
+  const HAUNTED = CLIMATES.HauntedWoodlands;
+  const resources = [herbAt(783, 4, 2, [WOODLANDS]), herbAt(22, 2, 1, [WOODLANDS, CLIMATES.Desert]), herbAt(749, 3, null, [WOODLANDS]), oreAt('ore:ebony', 0.1, [WOODLANDS])];
+  const byClimate = regionHerbDraws(asSaved(REGIONAL_DEFAULTS.common), resources, drawName);
+  const tables = regionalTablesOf({ surveyor: 2, common: asSaved(REGIONAL_DEFAULTS.common), regions: [{ region: MORROWIND, resources: resources.filter((resource) => resource.weight !== null) }] });
+  for (const climate of [WOODLANDS, CLIMATES.Desert, HAUNTED, MOUNTAIN]) {
+    const law = commonShares('herb', /** @type {any} */ (herbTableAt(climate, MORROWIND, true, /** @type {any} */ (tables))));
+    assert.deepEqual(byClimate[climate].map(({ herb, tier, share }) => [herb, tier, share]), law.map(({ herb, tier, share }) => [herb, tier, share]), `climate ${climate}: the game's own shares`);
+  }
+  const rows = commonTableRows(byClimate, [WOODLANDS, HAUNTED]);
+  assert.deepEqual(rows.filter((row) => row.name === 'Nightshade').map((row) => [row.tier, row.shares]), [[4, 'Woodlands 2%'], [3, 'Haunted Woodlands 4.8%']], 'Very rare where the region stands it in, Rare where it does not');
+  assert.equal(rows.find((row) => row.name === 'White Rose')?.shares, 'Woodlands 6.5%', 'Uncommon at 20 of 306');
+  assert.ok(!rows.some((row) => row.name === 'Hackle-Lo Leaf'), 'a weight that is no number yet is left out');
+  assert.deepEqual(regionHerbDraws(undefined, resources, drawName), {}, 'no tables yet');
 });
 
 test("the common draws as the edit stands: a weight changed moves every share of its climate, an entry with no weight yet left out", () => {

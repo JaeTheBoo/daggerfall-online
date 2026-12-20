@@ -33,8 +33,8 @@ herb patches, veins, boulders, trees, fishing schools and bodies, unless a chara
 service rolls every yield. It holds no map. At each harvest of a node on a map pixel it asks the game server's judge
 for the pixel's climate, region and jungle zone, and refuses a client that claims other ground
 (`server-account/src/pixelGround.js`). Ground the judge read stands its whole law. Without the judge's answer the
-claim is taken at its least worth: herbs and trees at tier 2, veins at tier 3, and no rare material, gem, Heartwood,
-pearl, province richness, March or Tide.
+claim is taken at its least worth: herbs of the climate's list up to Uncommon, trees at tier 2, veins at tier 3, and no
+rare material, gem, Heartwood, pearl, province richness, March or Tide.
 
 **A character's own nodes.** A realm character's home rolls the 3x3 map pixels around it (`src/net/realm/spawnLaw.js`,
 `server/src/homeSpawns.js`). A pixel keeps its roll for half an hour, and after that until the character leaves it.
@@ -60,12 +60,23 @@ common table.
 
 The homes follow lore: Ebony in Morrowind, Orichalcum at Wayrest, Mithril in the Dragontail Mountains, Moonstone in
 Sumurset Isle and Elsweyr. A region that holds an ore at its tier's full chance or more is its main source, where a
-Motherlode of it rises. A Surveyor's own veins roll them twice as often. Each tier 3 herb grows only in its homes, by
-default in 1 patch in 6, each herb on its own roll. A province rich in a node kind stands more of it; Cyrodiil stands
-its climate's counts (`src/net/provinceNodes.js`).
+Motherlode of it rises. A Surveyor's own veins roll them twice as often. A province rich in a node kind stands more of
+it; Cyrodiil stands its climate's counts (`src/net/provinceNodes.js`).
+
+**Herbs.** A herb patch draws one herb from its climate's list and its region's own (`src/net/herbLands.js`). Each
+weighs its rarity's weight times its own: Common 40, Uncommon 20, Rare 8, Very rare 3 and Fabled 1 (`commonDraws.js`
+`drawHerb`). A region's row of a herb stands in for the climate's row of it. A Bay region holds the Bay's plants and
+the herbs of its side, High Rock's or Hammerfell's, at weight 1. A province holds its own herbs at weight 3. Unread
+ground draws only the climate's list, up to Uncommon.
+
+**A herb's season and worth.** Winter bares the flowers, petals and berries. Spring's blooms and autumn's fruit yield
+half again. A bare first draw draws again among what is in season, but a Seasonal Eye keeps it. A herb is worth 40
+over its rarity's weight: 1, 2, 5, 13 or 40. Daggerfall's plants keep their group's key (`p1:19`), a new herb has its
+own (`herb:745`), and Resin is the woods' (`wood:resin`).
 
 **The regional tables' versions.** Staff save other regional tables on the staff page's Gathering tab: the Surveyor's
-raise, in each region each material's and herb's chance and climates, and each climate's common table
+raise, in each region each material's chance and climates and each herb's rarity, weight and climates, and each
+climate's common table
 (`server-account/src/gatherTables.js`, table `gather_tables`). Each save is a numbered version and a row of the change
 log. It comes in force at the first half hour that starts 5 minutes or more after the save
 (`src/net/regionalVersions.js`). A roll draws by the version in force when its half hour began, so a change reaches a
@@ -196,7 +207,7 @@ The Settlements tab). The board also opens the Work tab and the Market.
 
 **Writs.** Court writs ask a region's materials from the Stores and pay Marks (units x value x 1.2), XP and Renown,
 three an account a day. A region's writs ask what its land holds, as the game server's judge reads it off the map
-(`server-account/src/judgedLand.js`). Crafting writs ask potions, dishes or Repair Kits the character made, from the guild that
+(`server-account/src/judgedLand.js`). A writ asks a herb up to Rare. Crafting writs ask potions, dishes or Repair Kits the character made, from the guild that
 would want them, three an account a day. A potion writ asks for one effect, and any potion with it that the character
 mixed counts (Potion-Mixing.md). A potion's writ raises Alchemy, a dish's Provisioning and a kit's Smithing. Guild
 writs and commissions move Marks a guild or player already holds, standing seven days.
@@ -263,6 +274,8 @@ This is a departure.
 - `src/net/recipeLaw.js` - every recipe, quality, craft XP, first makes, station acts
 - `src/net/alchemyRanks.js` - Alchemy's rank table and what a discovery pays
 - `src/net/mixLaw.js`, `src/net/mixTables.js` - potion mixing (`Potion-Mixing.md`)
+- `src/net/herbLands.js`, `src/net/commonNodes.js`, `src/net/commonDraws.js` - where each herb grows, the climates'
+  lists and the draws
 - `src/net/nodeLaw.js`, `src/net/regionalNodes.js`, `src/net/provinceNodes.js` - nodes, yields, and the witnesses' law for halls and towns
   other systems share, the regions' rare materials, province richness
 - `src/net/chainLaw.js`, `src/net/temperLaw.js`, `src/net/masterLaw.js` - the chain, temper and reforge, a Master's work

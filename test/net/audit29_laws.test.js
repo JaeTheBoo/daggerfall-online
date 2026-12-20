@@ -11,6 +11,8 @@ import {
 } from '../../src/net/nodeLaw.js';
 import { smeltXp, specOk, specOf, SPECIALISATIONS } from '../../src/net/professionLaw.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
+import { COMMON_DEFAULTS } from '../../src/net/commonNodes.js';
+import { regionalTablesOf } from '../../src/net/regionalNodes.js';
 
 const C = CLIMATES;
 const DAY = 20500;
@@ -38,12 +40,16 @@ test('AUDIT 29 A6: a pixel stands its climate\'s count of veins, read or not - a
   }
 });
 
-test('AUDIT 29 A8: an unread pixel\'s patch tier is drawn by the weights held to tier 2 (40 : 25), as a vein\'s is - not tier 3\'s draws clamped onto tier 2 - even in a rare herb\'s home (Daggerfall\'s Golden Poppy)', () => {
+test('AUDIT 29 A8: an unread pixel\'s patch draws by the rarities\' weights held to Uncommon (40 : 20) - not a Rare\'s draws clamped onto Uncommon - whatever the tables grow there', () => {
+  const woods = [{ herb: 9, tier: 1, weight: 1 }, { herb: 19, tier: 2, weight: 1 }, { herb: 25, tier: 3, weight: 1 }];
+  const common = { ...JSON.parse(JSON.stringify(COMMON_DEFAULTS)), herb: { ...JSON.parse(JSON.stringify(COMMON_DEFAULTS.herb)), [C.Woodlands]: woods } };
+  const tables = regionalTablesOf({ surveyor: 2, regions: [], common }) ?? undefined;
+  assert.ok(tables);
   let t1 = 0, all = 0;
   // days of the three seasons that bare nothing a tier-2 draw needs (winter bares the uncommons - PROF0 4.3)
   for (let x = 100; x < 300; x++) for (let slot = 0; slot < nodeCount(C.Woodlands, 'herb'); slot++) {
     for (const day of [20400, 20415, 20423]) {
-      const p = herbPatch({ x, y: 150, day, slot, climate: C.Woodlands, region: DAGGERFALL, confirmed: false });
+      const p = herbPatch({ x, y: 150, day, slot, climate: C.Woodlands, region: DAGGERFALL, confirmed: false, tables });
       if (!p) continue;
       all++;
       if (p.tier === 1) t1++;
@@ -51,7 +57,7 @@ test('AUDIT 29 A8: an unread pixel\'s patch tier is drawn by the weights held to
     }
   }
   const share = t1 / all;
-  assert.ok(share > 0.56 && share < 0.68, `tier 1 is ${share.toFixed(3)} of ${all} (40 / 65 = 0.615)`);
+  assert.ok(share > 0.61 && share < 0.72, `tier 1 is ${share.toFixed(3)} of ${all} (40 / 60 = 0.667)`);
 });
 
 test('AUDIT 29 A9: a dispute is two accounts giving another answer AFTER the confirmation - a dissent before it is no dispute', () => {

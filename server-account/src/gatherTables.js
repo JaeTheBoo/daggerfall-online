@@ -4,7 +4,7 @@
 // read stays complete, so the service and every page draw a roll by the same version. The page asks for them at
 // /v1/prof/tables (professions.js profTables).
 import { regionalFromOf, regionalVersionsOf, tablesInForce, REGIONAL_KNOWN_MS } from '../../src/net/regionalVersions.js';
-import { regionalTablesOf } from '../../src/net/regionalNodes.js';
+import { regionalTablesToSave } from '../../src/net/regionalNodes.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 
 /** How long a process keeps the versions it read, in seconds: well inside REGIONAL_KNOWN_MS. */
@@ -94,7 +94,7 @@ export async function regionalVersionsAnswer(ctx) {
  * @returns {Promise<{ v: number, from: number } | null>}
  */
 export async function regionalTablesSave(ctx, raw, by, note = '') {
-  const tables = regionalTablesOf(raw);
+  const tables = regionalTablesToSave(raw);
   if (!tables) return null;
   const from = regionalFromOf(ctx.nowS * 1000);
   const row = await storeOf(ctx)

@@ -28,6 +28,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { REGION_RACES } from '../formats/mapsTables.js';
+import { HERB_LANDS } from './herbLands.js';
 import { attributeBand } from '../systems/foraging/foragingCore.js'; // Foraging's bands, one home (FORAGE0 14.4)
 import { renownRate } from './renown.js'; // MERGE 2: a writ's Renown at every source's rate (RENOWN-ACCOUNT)
 import { ALCHEMY_RANK_XP, alchemyRankOfXp } from './alchemyRanks.js';
@@ -507,8 +508,29 @@ export function plantGroupFor(templateIndex, region) {
   const other = g === 'p1' ? 'p2' : 'p1';
   return PLANT_GROUP_TEMPLATES[other].includes(templateIndex) ? other : null;
 }
-/** An herb's material key: its group and its template, `p1:19` (Red Rose) - or null for a template no group holds. */
+/** Forestry's Resin, which a patch grows too: the Stores keep it as the woods' find (RESIN). */
+const RESIN_TEMPLATE = 653;
+/** The herbs that are not Daggerfall's plants nor Resin: each its own Stores row, `herb:745` (Corkbulb Root). */
+const NEW_HERBS = new Set(
+  HERB_LANDS.filter((land) => !land.dfu && land.herb !== RESIN_TEMPLATE).map((land) => land.herb),
+);
+/** Every new herb's Stores key, by template. */
+export const HERB_KEYS = Object.freeze([...NEW_HERBS].map((template) => `herb:${template}`));
+/** Every herb's Stores key: Daggerfall's plants in each group they grow in, then the new herbs'. */
+export const HERB_STORE_KEYS = Object.freeze([
+  ...Object.entries(PLANT_GROUP_TEMPLATES).flatMap(([g, list]) => list.map((t) => `${g}:${t}`)),
+  ...HERB_KEYS,
+]);
+/** The new herb a key holds, or null. @param {string} key */
+const newHerbOfKey = (key) => {
+  const m = /^herb:([1-9]\d{0,3})$/.exec(key);
+  return m && NEW_HERBS.has(Number(m[1])) ? Number(m[1]) : null;
+};
+/** An herb's material key: a plant's group and template, `p1:19` (Red Rose); a new herb's own, `herb:745`; Resin's
+ *  the woods' - or null for a template no patch grows. */
 export const herbKey = (templateIndex, region) => {
+  if (templateIndex === RESIN_TEMPLATE) return RESIN.key;
+  if (NEW_HERBS.has(templateIndex)) return `herb:${templateIndex}`;
   const g = plantGroupFor(templateIndex, region);
   return g ? `${g}:${templateIndex}` : null;
 };
@@ -532,9 +554,10 @@ export const foodKey = (code, fruit) =>
       : code === 4
         ? 'food:egg'
         : null;
-/** Marks value by tier (PROF0 4.8) - an herb's by its own rarity: common 1, uncommon 2, rare 5. */
+/** Marks value by tier (PROF0 4.8) - an herb's by its own rarity: 40 over its rarity's weight in a patch's draw
+ *  (commonDraws.js HERB_RARITY_WEIGHTS), so a patch's worth is the same at each rarity. */
 export const TIER_VALUES = Object.freeze([1, 2, 4, 6, 9, 14, 40]);
-export const HERB_VALUES = Object.freeze([1, 2, 5]);
+export const HERB_VALUES = Object.freeze([1, 2, 5, 13, 40]);
 
 // ─── THE MATERIALS PROF2 STORES (PROF0 4.1, 4.5, 4.6, 4.8, 23) ────────
 
@@ -724,7 +747,7 @@ export const woodOf = (key) =>
 export const CHARCOAL = made('wood:charcoal', 'wood', 1, 652, 'Charcoal', ICON_LODESTONE, null);
 /** Resin (4.2): one tree in four, tier 1 - a bow's string-wax. Heartwood (4.2, PROF0 25): 2% a Clean Cut, one material
  *  (4.8 gives it one template), tier 4 - one stands in for a plank in any recipe that asks one, and is a quality step. */
-export const RESIN = made('wood:resin', 'wood', 1, 653, 'Resin', ICON_ALOE, null);
+export const RESIN = made('wood:resin', 'wood', 1, RESIN_TEMPLATE, 'Resin', ICON_ALOE, null);
 export const HEARTWOOD = made('wood:heartwood', 'wood', 4, 654, 'Heartwood', ICON_TWIGS, null);
 /** Every new template PROF4 registers, by template. */
 export const WOOD_TEMPLATES = Object.freeze([...LOGS, ...PLANKS, CHARCOAL, RESIN, HEARTWOOD]);
@@ -1159,6 +1182,7 @@ const DFU_ROWS = new Map([...METALS, ...GEMS, ...PARTS, ...REAGENTS].map((m) => 
 /** THE STORES' KEYS A DFU INGREDIENT IS HELD UNDER: an herb its northern and its southern (`p1:16`, `p2:16`) where its
  *  plant grows in both of DFU's groups, every other ingredient its one row's. Empty for a template the Stores never hold. */
 export function ingredientKeys(templateIndex) {
+  if (NEW_HERBS.has(templateIndex)) return [`herb:${templateIndex}`];
   const herbs = ['p1', 'p2']
     .filter((g) => PLANT_GROUP_TEMPLATES[g].includes(templateIndex))
     .map((g) => `${g}:${templateIndex}`);
@@ -1172,9 +1196,11 @@ export const INGREDIENT_KEYS = Object.freeze([
   ...['p1', 'p2'].flatMap((g) => PLANT_GROUP_TEMPLATES[/** @type {'p1'|'p2'} */ (g)].map((t) => `${g}:${t}`)),
   ...[...DFU_ROWS.values()].map((m) => m.key),
 ]);
-/** The DFU template a Stores key holds (an herb's, a metal's, a gem's, a part's, a reagent's), or null. */
+/** The template a Stores key holds (an herb's, a metal's, a gem's, a part's, a reagent's), or null. */
 export function keyTemplate(key) {
   if (typeof key !== 'string') return null;
+  const herb = newHerbOfKey(key);
+  if (herb !== null) return herb;
   const m = /^(p1|p2):(0|[1-9]\d{0,2})$/.exec(key);
   if (m) return PLANT_GROUP_TEMPLATES[m[1]].includes(Number(m[2])) ? Number(m[2]) : null;
   for (const row of DFU_ROWS.values()) if (row.key === key) return row.templateIndex;
@@ -1239,6 +1265,11 @@ export function materialOf(key, herbTier) {
     const tier = herbTier(templateIndex);
     if (!tier) return null;
     return { key, family: 'herbs', tier, value: HERB_VALUES[tier - 1], group: PLANT_GROUPS[m[1]], templateIndex };
+  }
+  const herb = newHerbOfKey(key);
+  if (herb !== null) {
+    const tier = herbTier(herb);
+    return tier ? { key, family: 'herbs', tier, value: HERB_VALUES[tier - 1], templateIndex: herb } : null;
   }
   if (FOOD_KEYS.includes(key)) return { key, family: 'food', tier: 1, value: TIER_VALUES[0] };
   const r = MINED.get(key) ?? LOOSE.get(key); // CLOTH-GEMS: a graded gem's row too

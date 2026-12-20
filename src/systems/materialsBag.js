@@ -26,7 +26,7 @@
 // writes; nothing here asks the network.
 // ═══════════════════════════════════════════════════════════════════
 import { BAG_KG_LIMIT, BAG_WORDS, CARRIED_MAX, hasBag, isBagItem, depositOrderOk } from '../net/bagLaw.js';
-import { PLANT_GROUP_TEMPLATES, FOOD_KEYS, MINED_KEYS, LOOSE_ONLY_KEYS, withdrawable } from '../net/professionLaw.js'; // CLOTH-GEMS: and the loose door's graded gems
+import { HERB_STORE_KEYS, FOOD_KEYS, MINED_KEYS, LOOSE_ONLY_KEYS, withdrawable } from '../net/professionLaw.js'; // CLOTH-GEMS: and the loose door's graded gems
 import { material } from '../net/nodeLaw.js';
 import { mintMaterialItem, withdrawIntoPack } from './professions/profItems.js';
 import {
@@ -56,12 +56,11 @@ export function bagItemsOf(entity) {
   return entity.bagItems;
 }
 
-/** Every key a material is kept under: the herbs of both groups, the Basket's foods, and every mined, cut, sawn,
+/** Every key a material is kept under: the herbs (both groups' plants and the new herbs), the Basket's foods, and every mined, cut, sawn,
  *  skinned or brewed row the law registers - CLOTH-GEMS (Professions-Arc 50): and the graded gems (professionLaw
  *  GRADED_GEMS), so a Flawless Ruby looted into the pack IS one at a jeweller's bench, put in by the loose door. */
 export function materialKeys() {
-  const herbs = Object.entries(PLANT_GROUP_TEMPLATES).flatMap(([g, list]) => list.map((t) => `${g}:${t}`));
-  return [...herbs, ...FOOD_KEYS, ...MINED_KEYS, ...LOOSE_ONLY_KEYS].filter((k) => !!material(k));
+  return [...HERB_STORE_KEYS, ...FOOD_KEYS, ...MINED_KEYS, ...LOOSE_ONLY_KEYS].filter((k) => !!material(k));
 }
 
 /** @type {Map<string, string>|null} `group|templateIndex` -> the material key. */

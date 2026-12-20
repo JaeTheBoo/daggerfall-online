@@ -16,7 +16,7 @@ import { RENOWN_TRACKS_MAX } from '../../src/net/renown.js';   // RENOWN-CHAR: a
 import { seatRealm } from '../realmSeat.mjs';   // INT16: a second realm character, seated, for a delivery the account's seat asks
 
 const DAY = 86_400;
-const WOODS = 231, SWAMP = 228, ANTICLERE = 21, DAGGERFALL = 17;
+const WOODS = 231, ANTICLERE = 21, DAGGERFALL = 17;
 const hourAt = (s) => Math.floor((((Math.floor(sharedClassicMinutes(s * 1000)) % 1440) + 1440) % 1440) / 60);
 /** The first second from `from` whose shared hour is `want` (a whole minute of it, not its edge). */
 function secondAt(from, want) {
@@ -33,9 +33,9 @@ clock(NOON);
 let _rid = 0;
 const rid = () => `prof-${String(++_rid).padStart(6, '0')}`;
 
-/** A pixel's patches today (unconfirmed unless said), and the first of a tier. T0's day is winter on the shared clock
- *  (month 1): the Woodlands' uncommon herbs are all bare, so a tier-2 patch is sought in the Swamp (its Bamboo grows). */
-const patchesAt = (x, y, confirmed = false, climate = WOODS) => herbPatches({ x, y, day: utcDay(_now), climate, confirmed });
+/** A pixel's patches today in Anticlere (unconfirmed unless said), and the first of a tier. T0's day is winter on the
+ *  shared clock (month 1): unread ground grows Commons alone, and read woods their Uncommon Shamrock. */
+const patchesAt = (x, y, confirmed = false, climate = WOODS) => herbPatches({ x, y, day: utcDay(_now), climate, region: ANTICLERE, confirmed });
 function patchOfTier(tier, confirmed = false, climate = WOODS, from = 300) {
   for (let x = from; x < 700; x++) {
     const p = patchesAt(x, 200, confirmed, climate).find((q) => q.tier === tier);
@@ -47,10 +47,11 @@ const harvestBody = (who, p, extra = {}) => ({
   character: who.character, node: nodeKey({ kind: 'herb', x: p.x, y: p.y, day: utcDay(_now), slot: p.slot }), kind: 'herbs',
   climate: p.climate ?? WOODS, region: ANTICLERE, act: { clean: false, bruised: false }, at: _now - 2, rid: rid(), ...extra,
 });
-async function stand(extra = {}) {
+/** @param {object} [extra] @param {boolean} [readsPixels] whether the judge reads each pixel as Anticlere's woods */
+async function stand(extra = {}, readsPixels = false) {
   /** Whether the judge reads the land yet: Anticlere woodland once it does, every other region none. */
   const land = { read: false };
-  const judge = fakeJudge(() => null, { land: (region) => (land.read ? (region === ANTICLERE ? [WOODS] : []) : null) });
+  const judge = fakeJudge(() => (readsPixels ? { climate: WOODS, region: ANTICLERE, jungle: false } : null), { land: (region) => (land.read ? (region === ANTICLERE ? [WOODS] : []) : null) });
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', DEVELOPER_HANDLES: 'Mac', ...judgeBound(judge), ...extra });
   const raw = s.env.DB._raw;
   const age = (who, days) => raw.prepare('UPDATE players SET registered_at = ? WHERE id = ?').run(_now - days * DAY, who.id);
@@ -158,17 +159,17 @@ test('PROF1 service: the day and the node are the law\'s - yesterday\'s node lap
 });
 
 test('PROF1 service: the rank - an uncommon herb wants Herbalism 10; unbruised it is the clean act (+50% XP); bruised it is plain and one less; a common herb has no moment', async () => {
-  const s = await stand();
+  const s = await stand({}, true);
   const mac = await s.seated('Mac');
-  const p = patchOfTier(2, false, SWAMP);
+  const p = patchOfTier(2, true);
   assert.deepEqual((await s.call('/v1/prof/harvest', harvestBody(mac, p), mac.secret)).body, { error: 'prof-rank' });
   s.setXp(mac, xpForRank(10));
   const clean = await s.call('/v1/prof/harvest', harvestBody(mac, p, { act: { clean: true, bruised: false } }), mac.secret);
   assert.equal(clean.body.xp, 45, '15 x 2, +50% unbruised');
-  const q = patchOfTier(2, false, SWAMP, p.x + 1);
+  const q = patchOfTier(2, true, WOODS, p.x + 1);
   const bruised = await s.call('/v1/prof/harvest', harvestBody(mac, q, { act: { clean: true, bruised: true } }), mac.secret);
   assert.equal(bruised.body.xp, 30, 'a bruise is never clean, whatever the report says');
-  const c = patchOfTier(1);
+  const c = patchOfTier(1, true);
   const common = await s.call('/v1/prof/harvest', harvestBody(mac, c, { act: { clean: true, bruised: true } }), mac.secret);
   // PIN MOVED (2026-10-01 part four, HERB-XP - Mac: "XP follows your rank"): picked at the rank's tier, 2 at rank 10
   assert.equal(common.body.xp, 30, 'a common herb comes up by hand: no moment, no bruise - 15 x 2, never the clean act\'s +50%');

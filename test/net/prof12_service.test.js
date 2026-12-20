@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 
 import { standService, T0 } from '../accountDb.mjs';
-import { xpForRank } from '../../src/net/professionLaw.js';
+import { xpForRank, herbKey } from '../../src/net/professionLaw.js';
+import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { recipeById } from '../../src/net/recipeLaw.js';
 import { herbPatches, nodeKey } from '../../src/net/nodeLaw.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -23,8 +24,9 @@ test.after(() => { Date.now = realNow; });
 let _rid = 0;
 const rid = () => `brew-${String(++_rid).padStart(6, '0')}`;
 
-async function stand() {
-  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on' });
+/** @param {object} [extra] the service's settings past the switches */
+async function stand(extra = {}) {
+  const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on', ...extra });
   const raw = s.env.DB._raw;
   const stores = (who, m) => raw.prepare('SELECT origin, qty FROM prof_stores WHERE player = ? AND char_id = ? AND material = ? AND qty > 0 ORDER BY origin').all(who.id, who.character, m).map((r) => [r.origin, Number(r.qty)]);
   const give = (who, m, origin, qty) => raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, ?, ?)
@@ -67,11 +69,12 @@ async function stand() {
 
 // ─── THE UNBRUISED HERB (4.3, 5.2) ───────────────────────────────────
 
-/** The first Swamp patch of tier 2 (its Bamboo - T0's day is winter) along a row from `from`. */
-function bambooPatch(from = 300) {
+/** The first Shamrock patch of Anticlere's read woods (it stands in winter, T0's season) along a row from `from`. */
+const SHAMROCK = 808;
+function shamrockPatch(from = 300) {
   for (let x = from; x < 700; x++) {
-    const p = herbPatches({ x, y: 200, day: utcDay(_now), climate: 228, confirmed: false }).find((q) => q.tier === 2);
-    if (p) return { x, y: 200, climate: 228, ...p };
+    const p = herbPatches({ x, y: 200, day: utcDay(_now), climate: 231, region: 21, confirmed: true }).find((q) => q.herb === SHAMROCK);
+    if (p) return { x, y: 200, climate: 231, ...p };
   }
   throw new Error('no patch');
 }
@@ -81,17 +84,19 @@ const pick = (s, who, p, act) => s.call('/v1/prof/harvest', {
 }, who.secret);
 
 test('PROF12 service: an herb picked unbruised is counted beside the Stores, a bruised one is not (mutant: the bruised herb counted)', async () => {
-  const s = await stand();
+  const s = await stand(judgeBound(fakeJudge({ climate: 231, region: 21, jungle: false })));
   const mac = await s.seated('Mac');
   s.setXp(mac, 'herbalism', xpForRank(10));
-  const p = bambooPatch();
+  const p = shamrockPatch();
+  const key = /** @type {string} */ (herbKey(p.herb, 21));
+  assert.equal(key, 'herb:808', 'a new herb\'s own row');
   const clean = await pick(s, mac, p, { clean: true, bruised: false });
   assert.equal(clean.status, 200, JSON.stringify(clean.body));
-  const got = clean.body.qty ?? s.stores(mac, 'p2:28')[0][1];
-  assert.equal(s.unbruised(mac, 'p2:28'), got, 'the herb\'s units, counted unbruised');
-  const bruised = await pick(s, mac, bambooPatch(p.x + 1), { clean: false, bruised: true });
+  const got = clean.body.qty ?? s.stores(mac, key)[0][1];
+  assert.equal(s.unbruised(mac, key), got, 'the herb\'s units, counted unbruised');
+  const bruised = await pick(s, mac, shamrockPatch(p.x + 1), { clean: false, bruised: true });
   assert.equal(bruised.status, 200, JSON.stringify(bruised.body));
-  assert.equal(s.unbruised(mac, 'p2:28'), got, 'a bruised herb is not');
+  assert.equal(s.unbruised(mac, key), got, 'a bruised herb is not');
 });
 
 // ─── THE APOTHECARIES' COUNTER (4.5) AND THE TRANSMUTER (3.3) ────────

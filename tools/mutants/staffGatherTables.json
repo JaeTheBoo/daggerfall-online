@@ -162,7 +162,7 @@
   {
     "name": "STAFF-GATHER-TABLES-the-choices-unasked",
     "file": "server-account/src/staffGatherTables.js",
-    "old": "      if (takes({ kind, material })) materials.push(choice(material, kind));\n",
+    "old": "      if (takes({ kind, material, chance: 0 })) materials.push(choice(material, kind));\n",
     "new": "      materials.push(choice(material, kind));\n",
     "tests": [
       "test/server/staffgathertables.test.js"
@@ -292,8 +292,8 @@
   {
     "name": "STAFF-GATHER-TABLES-an-edit-shares-the-start-s-lists",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "started, climates: [...resource.climates] };",
-    "new": "started, climates: resource.climates };",
+    "old": "chance: started === null ? '0' : percentText(started), started, climates: [...resource.climates] };",
+    "new": "chance: started === null ? '0' : percentText(started), started, climates: resource.climates };",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
@@ -302,8 +302,8 @@
   {
     "name": "STAFF-GATHER-TABLES-a-save-shares-the-edit-s-lists",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "chance: draftChance(resource), climates: [...resource.climates] };",
-    "new": "chance: draftChance(resource), climates: resource.climates };",
+    "old": "chance: draftChance(resource), climates: [...resource.climates] });",
+    "new": "chance: draftChance(resource), climates: resource.climates });",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
@@ -382,12 +382,12 @@
   {
     "name": "STAFF-GATHER-TABLES-across-chances-uncounted",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "(chances.get(resource.chance) ?? 0) + 1",
+    "old": "(amounts.get(text) ?? 0) + 1",
     "new": "1",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
-    "why": "Each chance says how many regions hold it at that chance."
+    "why": "Each chance or weight says how many regions hold it at that one."
   },
   {
     "name": "STAFF-GATHER-TABLES-across-every-resource-changed",
@@ -432,8 +432,8 @@
   {
     "name": "STAFF-GATHER-TABLES-a-negative-scale",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "factor < 0)",
-    "new": "factor < -Infinity)",
+    "old": "factor < 0 || (herb",
+    "new": "factor < -Infinity || (herb",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
@@ -442,17 +442,17 @@
   {
     "name": "STAFF-GATHER-TABLES-a-scale-on-a-typo",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "if (chances.includes(null)) return",
+    "old": "if (amounts.includes(null)) return",
     "new": "if (false) return",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
-    "why": "A region with a chance that is no percent stops the scale."
+    "why": "A region with a chance that is no percent, or a weight that is no number, stops the scale."
   },
   {
     "name": "STAFF-GATHER-TABLES-a-scale-past-100",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "* factor > 1).length;",
+    "old": "* factor > most).length;",
     "new": "* factor > Infinity).length;",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
@@ -462,12 +462,12 @@
   {
     "name": "STAFF-GATHER-TABLES-a-scale-saved-as-its-text",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "chance: percentText(scaled), started: scaled,",
-    "new": "chance: percentText(scaled), started: null,",
+    "old": "return { ...resource, ...field, started: scaled,",
+    "new": "return { ...resource, ...field, started: null,",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
-    "why": "A scaled chance is saved as its exact number, not its rounded text."
+    "why": "A scaled chance or weight is saved as its exact number, not its rounded text."
   },
   {
     "name": "STAFF-GATHER-TABLES-across-climates-share-a-list",
@@ -492,8 +492,8 @@
   {
     "name": "STAFF-GATHER-TABLES-added-sharing-a-list",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "chance: chanceText.trim(), climates: [...climates] }] };",
-    "new": "chance: chanceText.trim(), climates }] };",
+    "old": "{ ...newResource(choice), ...field, climates: [...climates] }] };",
+    "new": "{ ...newResource(choice), ...field, climates }] };",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
@@ -502,12 +502,12 @@
   {
     "name": "STAFF-GATHER-TABLES-added-unchecked",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "if (chanceOfPercent(chanceText) === null) return { fault: PERCENT_FAULT };\n  let count = 0;",
-    "new": "let count = 0;",
+    "old": "  if (herb ? weightOfText(amountText) === null : chanceOfPercent(amountText) === null) return { fault: herb ? WEIGHT_FAULT : PERCENT_FAULT };\n",
+    "new": "",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
-    "why": "Add where missing refuses a chance that is no percent."
+    "why": "Add where missing refuses a chance that is no percent, and a weight that is no number."
   },
   {
     "name": "STAFF-GATHER-TABLES-taken-out-uncounted",
@@ -572,8 +572,8 @@
   {
     "name": "STAFF-GATHER-TABLES-a-holder-s-name-unsaid",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "return { region, name: regionWords(region), hint:",
-    "new": "return { region, name: String(region), hint:",
+    "old": "    return { region, name: regionWords(region), hint: `Climates: ${climates}. Chance:",
+    "new": "    return { region, name: String(region), hint: `Climates: ${climates}. Chance:",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
@@ -602,8 +602,8 @@
   {
     "name": "STAFF-GATHER-MAP-an-edit-chance-as-its-text",
     "file": "staff/app/gatherMapModel.js",
-    "old": "chance: draftChance(resource),",
-    "new": "chance: Number(resource.chance),",
+    "old": "{ chance: draftChance(resource) }",
+    "new": "{ chance: Number(resource.chance) }",
     "tests": [
       "test/staff/gathermap.test.js"
     ],
@@ -612,8 +612,8 @@
   {
     "name": "STAFF-GATHER-MAP-an-edit-s-climates-shared",
     "file": "staff/app/gatherMapModel.js",
-    "old": "climates: [...resource.climates],",
-    "new": "climates: resource.climates,",
+    "old": "    return { ...resource, ...amount, climates: [...resource.climates] };",
+    "new": "    return { ...resource, ...amount, climates: resource.climates };",
     "tests": [
       "test/staff/gathermap.test.js"
     ],
@@ -632,8 +632,8 @@
   {
     "name": "STAFF-GATHER-MAP-a-main-source-unmarked",
     "file": "staff/app/gatherMapModel.js",
-    "old": "mainSource: isMainSource({ kind: resource.kind, tier: tier ?? undefined }, resource.chance, mainChances),",
-    "new": "mainSource: false,",
+    "old": "      mainSource: isMainSource({ kind: resource.kind, tier: tier ?? undefined }, chance, mainChances),",
+    "new": "      mainSource: false,",
     "tests": [
       "test/staff/gathermap.test.js"
     ],
@@ -642,8 +642,8 @@
   {
     "name": "STAFF-GATHER-MAP-no-percent-said-as-never",
     "file": "staff/app/gatherMapModel.js",
-    "old": "resource.chance === null ? 'Not a percent yet' : chanceWords(resource.chance)",
-    "new": "chanceWords(resource.chance ?? 0)",
+    "old": "chance: chance === null ? 'Not a percent yet' : chanceWords(chance),",
+    "new": "chance: chanceWords(chance ?? 0),",
     "tests": [
       "test/staff/gathermap.test.js"
     ],
@@ -961,14 +961,14 @@
     "why": "A weight is at most COMMON_WEIGHT_MOST."
   },
   {
-    "name": "COMMON-TABLES-a-herb-at-the-rare-tier",
+    "name": "COMMON-TABLES-a-herb-past-fabled",
     "file": "src/net/commonNodes.js",
-    "old": "saved.tier <= BASE_HERB_TIERS;",
-    "new": "saved.tier <= 3;",
+    "old": "saved.tier <= HERB_RARITY_MOST;",
+    "new": "saved.tier <= HERB_RARITY_MOST + 1;",
     "tests": [
       "test/net/commondraws.test.js"
     ],
-    "why": "A common herb grows at a base tier: the third is the home herbs'."
+    "why": "A common herb grows at a rarity: Common to Fabled."
   },
   {
     "name": "COMMON-TABLES-a-rare-ore",
@@ -1054,12 +1054,12 @@
   {
     "name": "STAFF-GATHER-TABLES-herb-tier-unsaid",
     "file": "staff/app/gatherTablesModel.js",
-    "old": "        if (kind === 'herb' && old.tier !== entry.tier) changed.push(`tier ${old.tier} to ${entry.tier}`);\n",
+    "old": "        if (kind === 'herb' && old.tier !== entry.tier) changed.push(`rarity ${rarityWords(old.tier)} to ${rarityWords(entry.tier)}`);\n",
     "new": "",
     "tests": [
       "test/staff/staffgathertables_page.test.js"
     ],
-    "why": "A herb moved to another tier is a change."
+    "why": "A herb moved to another rarity is a change."
   },
   {
     "name": "STAFF-GATHER-TABLES-common-draft-unweighed",
@@ -1143,24 +1143,24 @@
     "why": "A climate whose weight is no number is fixed before a scale."
   },
   {
-    "name": "COMMON-ACROSS-tier-past-the-base",
+    "name": "COMMON-ACROSS-rarity-past-fabled",
     "file": "staff/app/gatherCommonAcrossModel.js",
-    "old": "  if (!Number.isInteger(tier) || tier < 1 || tier > BASE_HERB_TIERS) return",
-    "new": "  if (!Number.isInteger(tier) || tier < 1) return",
+    "old": "  if (!Number.isInteger(tier) || tier < 1 || tier > HERB_RARITY_MOST) return { fault: RARITY_FAULT };",
+    "new": "  if (!Number.isInteger(tier) || tier < 1) return { fault: RARITY_FAULT };",
     "tests": [
       "test/staff/gathercommonacross.test.js"
     ],
-    "why": "A common herb grows at a base tier."
+    "why": "A common herb grows at a rarity: Common to Fabled."
   },
   {
     "name": "COMMON-ACROSS-add-herb-tier-unchecked",
     "file": "staff/app/gatherCommonAcrossModel.js",
-    "old": "if (choice.kind === 'herb' && (!Number.isInteger(tier) || tier < 1 || tier > BASE_HERB_TIERS)) return",
+    "old": "if (choice.kind === 'herb' && (!Number.isInteger(tier) || tier < 1 || tier > HERB_RARITY_MOST)) return",
     "new": "if (false) return",
     "tests": [
       "test/staff/gathercommonacross.test.js"
     ],
-    "why": "A herb added everywhere grows at a base tier."
+    "why": "A herb added everywhere grows at a rarity: Common to Fabled."
   },
   {
     "name": "COMMON-ACROSS-add-where-held",
@@ -1251,5 +1251,125 @@
       "test/staff/gathercommonacross.test.js"
     ],
     "why": "Take out everywhere says where it kept the entry."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-an-edit-shares-a-herb-s-start-list",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "weight: started === null ? '1' : weightText(started), started, climates: [...resource.climates] };",
+    "new": "weight: started === null ? '1' : weightText(started), started, climates: resource.climates };",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "An edit's herb never changes the tables it started from."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-herb-twice-unsaid",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "    if (new Set(resources.map(resourceKey)).size !== resources.length) faults.push(",
+    "new": "    if (false) faults.push(",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region that lists a herb twice at one rarity is a fault before the service refuses it."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-herb-s-rarities-one",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "const herbKeyOf = (herb, tier) => `plant ${herb} at ${tier}`;",
+    "new": "const herbKeyOf = (herb, tier) => `plant ${herb}`;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A region's herb is named by its plant and rarity, as the service names it."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-across-rarities-unoffered",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "  const herbs = [...offered.filter((choice) => choice.kind === 'herb'), ...others.values()]",
+    "new": "  const herbs = [...offered.filter((choice) => choice.kind === 'herb')]",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "The Every region panel offers each herb at every rarity a region holds it at."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-herb-weight-unchecked",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "    if (resources.some((resource) => resource.weight === null)) faults.push(",
+    "new": "    if (false) faults.push(",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A herb's weight out of bounds is a fault."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-herb-scaled-to-nothing",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "(herb && factor === 0)",
+    "new": "(herb && false)",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A herb is never scaled to weigh nothing."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-herb-past-the-most",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "  const most = herb ? COMMON_WEIGHT_MOST : 1;",
+    "new": "  const most = herb ? Infinity : 1;",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A scale that puts a herb's weight past the most is refused."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-herb-weight-set-unchecked",
+    "file": "staff/app/gatherTablesModel.js",
+    "old": "  if (weightOfText(weightField) === null) return { fault: WEIGHT_FAULT };\n  return changedAcross(draft, key, (resource) => ({ ...resource, weight:",
+    "new": "  return changedAcross(draft, key, (resource) => ({ ...resource, weight:",
+    "tests": [
+      "test/staff/staffgathertables_page.test.js"
+    ],
+    "why": "A herb's weight set in every region must be a number above 0, up to the most."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-a-region-s-herbs-left-out",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "commonShares('herb', herbDrawsOn(everywhere, here))",
+    "new": "commonShares('herb', herbDrawsOn(everywhere, []))",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "A patch in a region draws the region's own herbs with its climate's."
+  },
+  {
+    "name": "STAFF-GATHER-MAP-an-edit-weight-as-its-text",
+    "file": "staff/app/gatherMapModel.js",
+    "old": "{ weight: draftWeight(resource) }",
+    "new": "{ weight: Number(resource.weight) }",
+    "tests": [
+      "test/staff/gathermap.test.js"
+    ],
+    "why": "An edit's herb weight is its field's number, exact where untouched, none where it is no number."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-choices-all-common",
+    "file": "server-account/src/staffGatherTables.js",
+    "old": "(herbLandOf(herb)).rarity }));",
+    "new": "(herbLandOf(herb)).rarity * 0 + 1 }));",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A herb is offered at the rarity its land gives it."
+  },
+  {
+    "name": "STAFF-GATHER-TABLES-a-save-takes-a-herb-by-chance",
+    "file": "src/net/regionalNodes.js",
+    "old": "export const regionalTablesToSave = (raw) => tablesOf(raw, false);",
+    "new": "export const regionalTablesToSave = (raw) => tablesOf(raw, true);",
+    "tests": [
+      "test/server/staffgathertables.test.js"
+    ],
+    "why": "A save refuses a herb row by chance, so no save loses a row unsaid."
   }
 ]

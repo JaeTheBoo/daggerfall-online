@@ -846,8 +846,20 @@ a lone Uncommon more common than each of twelve Commons beside it.
 **Seasons** stay as they are: flowers, petals and berries are bare in winter; roots, lichens, fungi, mosses and saps
 stand all year.
 
-**Staff** tune it on the Gathering tab: each region's herbs with their weights and climates, each climate's
+**Staff** tune it on the Gathering tab: each region's herbs with their rarities, weights and climates, each climate's
 everywhere herbs. The tables' versions work as today (`server-account/src/gatherTables.js`).
+
+**Built** in the first herbs session, with these choices the design left open:
+
+- A region's row of a herb stands in for its climate's row of it, so no herb is drawn twice.
+- A patch whose first draw is bare in the season draws again among what is in season. A Seasonal Eye keeps it.
+- A herb is worth 40 over its rarity's weight: 1, 2, 5, 13 and 40. A region's Court writs ask herbs up to Rare.
+- White Rose, White Poppy and Golden Poppy leave the Bay's tables for their homes past it. Red and Yellow Berries
+  are Common; White Rose and White Poppy are Uncommon.
+- A new herb has its own Stores row (`herb:745`). Resin from a patch is Forestry's (`wood:resin`).
+- A staff save refuses a herb row by chance; a read drops one.
+
+The patch pictures and names come in the second session.
 
 **A limit:** the game server reads a pixel's region and climate, not its zone. Two zones of one province on one
 climate share a table: the Grazelands and the Ascadian Isles are both Morrowind woodland.

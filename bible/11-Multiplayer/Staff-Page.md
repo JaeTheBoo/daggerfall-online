@@ -257,64 +257,74 @@ sign-in, on the build's file, with the sprites read straight from `ARENA2_PATH`.
 ## The Gathering tab
 
 `staff/app/gatherTablesTab.js`, its view models in `gatherTablesModel.js`. The regional tables say where the rare
-ores, woods and home herbs grow, and how often (`Professions-Arc.md`). The tab shows the version in force
+ores and woods and each region's own herbs grow, and how often (`Professions-Arc.md`). The tab shows the version in force
 and the one that waits, an edit, what the edit changes, and the change log. Its grant, `gather-tables`, is an Admin's
 until a position names it.
 
 **The world map**, under In force, is the page's map with a region's tables beside it (`gatherMap.js`). A click on a
 region, or a pick from the list, lights the region and its name and lists its ores, trees and herbs in three tables:
-each resource's tier, spawn chance as a percent and as one in N, climates, and Main source, highest tier first. On the
-Bay a click reads the Bay's own regions from POLITIC.PAK, so it needs the ARENA2 folder; past the Bay each province is
-one region, read as the world's grid reads it (`regionMap.js`). The tables are the version in force: the newest saved,
-the code's own, or an older version from the version door. A switch shows the edit, which follows each change. Under
-each kind's table come its common draws.
+each resource's tier, spawn chance as a percent and as one in N, climates, and Main source, highest tier first. A herb
+has its rarity and weight in place of a tier and chance. On the Bay a click reads the Bay's own regions from
+POLITIC.PAK, so it needs the ARENA2 folder; past the Bay each province is one region, read as the world's grid reads
+it (`regionMap.js`).
 
-**Common draws** are what a node takes where it draws none of its region's own resources: its climate's common ores,
-trees and herbs (`src/net/commonNodes.js`, drawn by `commonDraws.js`), as the version in force holds them. The world
+**Which tables.** The map shows the version in force: the newest saved, the code's own, or an older version from the
+version door. A switch shows the edit, which follows each change. Under each kind's table come its common draws. Under
+the herbs come those a patch draws there, the climate's with the region's own.
+
+**Common draws** are what an ore or tree node takes where it draws none of its region's own: its climate's common
+ores and trees, and the herbs a patch draws with the region's own (`src/net/commonNodes.js`, drawn by `commonDraws.js`), as the version in force holds them. The world
 map lists them for the region's climates, each with its tier and its share on each climate. Gold is one, on the Mountain, the Rainforest and the
 deserts. A Bay region's climates are read from CLIMATE.PAK over its land, so they need the ARENA2 folder. A province's
 are its own zones' (`tamrielBiomes.js`); near a border a neighbour's zone reaches a little way in, on a climate the
 list leaves out. A share holds on ground the game server read; elsewhere a vein stops at Silver and a tree at tier 2.
 A herb's share counts every herb as in season.
 
-**An edit** starts from the newest saved version the code takes, else from the code's own tables. Reset from Code,
-or Edit from this on a version in the log, starts it again. It holds the Surveyor's raise and a section for each
-region, which opens to list what the region holds: its ores, trees and herbs. Each has its spawn chance as a percent,
-a box for each climate it grows on, and Take out. An ore at its tier's full chance or more is marked Main source. A
-select adds what the region does not hold yet, at 0% on no climate. A region past the Bay says so. Save opens when
+**An edit** starts from the newest saved version the code takes, else from the code's own tables. Reset from Code, or
+Edit from this on a version in the log, starts it again. It holds the Surveyor's raise and a section for each region,
+which opens to list what the region holds: its ores, trees and herbs. A region past the Bay says so. Save opens when
 the edit is whole, changes something and has a note.
+
+**A region's section** lists each resource with a box for each climate it grows on, and Take out. An ore or tree has
+its spawn chance as a percent, and an ore at its tier's full chance or more is marked Main source. A herb has its
+rarity and a weight from above 0 to 100. It may stand at two rarities, never twice at one. A select adds what the
+region does not hold yet on no climate: an ore or wood at 0%, a herb at weight 1.
 
 **Common tables**, a card under the edit (`gatherCommonEdit.js`), edits each climate's common ores, trees and
 herbs. Each entry has its tier, a weight, its share of its kind on that climate, and Take out. The weight multiplies
 the entry's part of its tier's weight, from above 0 to 100: Gold at 0.5 draws half as often as another tier 4 ore. A
-herb grows at tier 1 or 2. A select adds a raw ore or log of tier 1 to 4, or any plant. A table keeps one entry at
+herb has a rarity in place of a tier, and weighs its rarity's weight times its own. A select adds a raw ore or log of
+tier 1 to 4, or any herb. A table keeps one entry at
 least, and a kind keeps the climates the code's own tables hold. Where a forest holds no tier 1 wood, Pine stands in
 40% of its trees first, and the section says so. A version saved with no common tables draws by the code's own.
 
 **Every climate**, a panel at the top of the card (`gatherCommonAcrossModel.js`), edits one entry in every climate's
 table of its kind at once, as Every region does for a region's resources. Its select names each ore, tree and herb
-and how many climates hold it; a line gives its weights there and a herb's tiers. Each climate that holds it is a
+and how many climates hold it; a line gives its weights there and a herb's rarities. Each climate that holds it is a
 bubble whose hint names its weight and share there. Set where held puts one weight in each, and Scale multiplies each
-weight, refusing a result past 100. Set tier where held moves a herb. Add where missing gives every other climate with
+weight, refusing a result past 100. Set rarity where held moves a herb. Add where missing gives every other climate with
 a table of its kind the entry, at the panel's weight. Take out everywhere keeps it where it is a table's only entry,
 and says where.
 
 **Every region**, a panel above the sections, edits one resource in all regions at once. Its select names each
 resource and how many regions hold it; a line gives its chances there and the climates they share. Under it, each
 region that holds it is a bubble, drawn from the edit as it stands, whose hint names its climates and chance there.
-Set where held puts one chance in each region that holds it. Scale multiplies each of those chances, so a main source
-stays above a lesser one; it refuses a result past 100%. Set climates where held puts the ticked climates in each. Add
-where missing gives every other region the resource at the panel's chance and climates. Take out everywhere removes
-it. Each changes only the edit: the status says how many regions moved, and nothing is kept until Save.
+For a herb these are weights. Set where held puts one chance in each region that holds it. Scale multiplies each, so a
+main source stays above a lesser one; it refuses a result past 100%. Set climates where held puts the ticked climates
+in each. Add where missing gives every other region the resource at the panel's chance and climates. Take out
+everywhere removes it. Each changes only the edit: the status says how many regions moved, and nothing is kept until
+Save.
 
 **The doors** (`server-account/src/staffGatherTables.js`). The read, `/v1/staff/gather-tables`, answers the change log
 with who saved each version, the version the game draws by now, the code's own tables and what the tables may name:
-each material and plant the bounds take (`regionalNodes.js` `regionalTablesOf`), found by asking them, and each tier's
-chance at a main source. It lists what a common table may hold, found the same way, and each province's climates. A save needs a
-note of at most 200 characters and tables inside the bounds, and is refused where the newest version holds them
-already. Its body may be up to 512 KiB, where other staff doors keep 4 KiB. It is the next version, in
-force at the first half hour 5 minutes or more after it, and writes a `gather-tables-save` row in the audit log.
-`/v1/staff/gather-tables/version` answers one version's tables as the code reads them.
+each material and herb the bounds take, a herb with its rarity (`regionalNodes.js` `regionalTablesToSave`), found by
+asking them, and each tier's chance at a main source. It lists what a common table may hold, found the same way, and
+each province's climates. `/v1/staff/gather-tables/version` answers one version's tables as the code reads them.
+
+**A save** needs a note of at most 200 characters and tables inside the bounds, and is refused where the newest
+version holds them already. A herb row with a chance in place of a rarity and weight is refused at a save and dropped
+at a read. Its body may be up to 512 KiB, where other staff doors keep 4 KiB. It is the next version, in force at the
+first half hour 5 minutes or more after it, and writes a `gather-tables-save` row in the audit log.
 
 ## The staff site's sign-in
 

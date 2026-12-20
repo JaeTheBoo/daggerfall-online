@@ -47,7 +47,8 @@ import { getPref } from '../systems/uiPrefs.js';
 import { WORLD_MAP_TILE_DIM } from '../world/terrain/terrainTiles.js';
 import { noteAct } from '../systems/questlines/qlActs.js'; // QL11: the features' acts, heard by the running quests
 
-/** The item flats' archive - every plant's world picture is in it (its template's worldTextureRecord). */
+/** The item flats' archive - every DFU plant's world picture is in it (its template's worldTextureRecord). A new herb
+ *  draws its own template's picture. */
 export const HERB_FLAT_ARCHIVE = 254;
 /** A patch is this many of its herb's flats, spread this far (m) about its point, at this times the item's own size. */
 export const PATCH_FLATS = 5;
@@ -244,10 +245,10 @@ export function herbKind({ book }) {
       });
     },
     flatsOf(p) {
-      const record = templateByIndex(p.herb)?.worldTextureRecord;
-      return Number.isInteger(record)
-        ? [{ archive: HERB_FLAT_ARCHIVE, record, scale: PATCH_SCALE, centers: patchFlats(p) }]
-        : [];
+      const template = templateByIndex(p.herb);
+      const record = template?.worldTextureRecord;
+      const archive = template?.worldTextureArchive || HERB_FLAT_ARCHIVE;
+      return Number.isInteger(record) ? [{ archive, record, scale: PATCH_SCALE, centers: patchFlats(p) }] : [];
     },
     gone,
     mark: (p) => (gone(p) ? null : PATCH_MARK), // NODE-MARKS: on the compass and lit while either harvest stands

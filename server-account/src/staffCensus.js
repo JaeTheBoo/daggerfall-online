@@ -40,7 +40,7 @@ import { possessedItemLists, goldOf } from './judge.js';
 import { realmSaveTextOf, REALM_ID_RE } from './realm.js';
 import { lawTemplate, itemWorth, ITEM_UID_RE } from '../../src/systems/item/itemLaw.js';
 import { TEMPLATES } from '../../src/systems/item/itemKinds.js'; // the potion's bottle
-import { MINED_KEYS, minedMaterial, PLANT_GROUP_TEMPLATES } from '../../src/net/professionLaw.js';
+import { HERB_KEYS, MINED_KEYS, minedMaterial, PLANT_GROUP_TEMPLATES } from '../../src/net/professionLaw.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { kept as keptAnswer } from './staffEconomy.js'; // Home's watch kept as the economy's own is
 
@@ -228,11 +228,12 @@ export function findKinds(/** @type {unknown} */ q) {
 export function storeKeysOf(/** @type {number} */ t) {
   const keys = MINED_KEYS.filter((k) => minedMaterial(k)?.templateIndex === t);
   for (const g of /** @type {const} */ (['p1', 'p2'])) if (PLANT_GROUP_TEMPLATES[g].includes(t)) keys.push(`${g}:${t}`);
+  if (HERB_KEYS.includes(`herb:${t}`)) keys.push(`herb:${t}`);
   return keys;
 }
 /** The template a Stores key is the pieces of, or null (a food, a siege work). */
 export function storeTemplateOf(/** @type {string} */ key) {
-  const herb = /^(p1|p2):(\d{1,4})$/.exec(key);
+  const herb = /^(p1|p2|herb):(\d{1,4})$/.exec(key);
   if (herb) return Number(herb[2]);
   const t = minedMaterial(key)?.templateIndex;
   return Number.isSafeInteger(t) ? /** @type {number} */ (t) : null;

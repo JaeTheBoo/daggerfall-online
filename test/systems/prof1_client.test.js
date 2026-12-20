@@ -18,6 +18,7 @@ import { herbKey, HERB_ACT, BASKET_ACT } from '../../src/net/professionLaw.js';
 import { createHerbAct } from '../../src/systems/herbAct.js';
 import { mintMaterialItem, materialLabel, materialCountLabel, withdrawIntoPack, foodTemplate } from '../../src/systems/professions/profItems.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
+import '../../src/systems/professions/alchemyTemplates.js'; // the new herbs' names
 import { mixCauldron, POTION_RECIPES, isIngredient } from '../../src/systems/potions.js';
 import { patchPlan, standPatches, patchFlats, PATCH_FLATS } from '../../src/scenes/herbHost.js';
 import { createToastQueue, PROF_TOASTS_MAX, PROF_TOAST_S } from '../../src/ui/professions/profHud.js';
@@ -215,6 +216,8 @@ test('PROF1 items: an herb withdrawn is DFU\'s own plant in its group - named as
   assert.equal(materialLabel('p1:8'), 'Twigs (northern)');
   assert.equal(materialLabel('p2:8'), 'Twigs (southern)');
   assert.deepEqual([materialCountLabel('p1:19', 3), materialCountLabel('p1:19', 1), materialCountLabel('p2:32', 2), materialCountLabel('p1:8', 5)], ['Red Roses', 'Red Rose', 'Cacti', 'Twigs (northern)']);
+  const plurals = ['p1:23', 'herb:744', 'herb:749', 'herb:746', 'herb:755', 'herb:745'].map((key) => materialCountLabel(key, 3));
+  assert.deepEqual(plurals, ['Red Poppies', 'Comberries', 'Hackle-Lo Leaves', 'Fire Petals', 'Moon Sugar', 'Corkbulb Roots'], 'an herb\'s plural: -ies, leaves, an s kept, a mass, an s');
   assert.deepEqual([foodTemplate('food:apple', true), foodTemplate('food:apple', false), foodTemplate('food:orange', true), foodTemplate('food:egg', true), foodTemplate('food:mushroom', false)], [532, FT.Apple, 533, FT.Egg, FT.Mushroom]);
   const e = { items: [] };
   assert.equal(withdrawIntoPack(e, 'p1:19', 4), 4);

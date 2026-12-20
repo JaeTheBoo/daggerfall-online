@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { REGIONAL_DEFAULTS, SURVEYOR_MULT_MOST, regionalTablesOf, regionalDraws, mainSourceOres, homeHerbs } from '../../src/net/regionalNodes.js';
+import { REGIONAL_DEFAULTS, SURVEYOR_MULT_MOST, regionalTablesOf, regionalDraws, mainSourceOres, regionHerbs } from '../../src/net/regionalNodes.js';
 import { REGIONAL_LEAD_MS, REGIONAL_KNOWN_MS, regionalFromOf, rollStartMs, tablesInForce, regionalVersionsOf } from '../../src/net/regionalVersions.js';
 import { veins, trees, herbPatches, regionWritTable } from '../../src/net/nodeLaw.js';
 import { motherlodeOre, motherlodeSiteOf } from '../../src/net/motherlodeLaw.js';
@@ -28,26 +28,26 @@ const PLACES = /** @type {const} */ ([
 
 /** The code's own tables, saved, with `change` laid over them. @param {object} change */
 const savedWith = (change) => ({ ...asSaved(REGIONAL_DEFAULTS), ...change });
-/** Saved tables where every vein of `region`'s mountains is Ebony, every tree of its rainforest Ironwood, and every
- *  herb patch of its woods a Golden Poppy, and nothing else is regional. @param {number} region */
+/** Saved tables where every vein of `region`'s mountains is Ebony, every tree of its rainforest Ironwood, and most
+ *  herb patches of its woods a White Rose, and nothing else is regional. @param {number} region */
 const certainIn = (region) =>
   regionalTablesOf(
     regionHolding(region, [
       oreAt('ore:ebony', 1, [CLIMATES.Mountain]),
       woodAt('log:ironwood', 1, [CLIMATES.Rainforest]),
-      herbAt(GOLDEN_POPPY, 1, [CLIMATES.Woodlands]),
+      herbAt(WHITE_ROSE, 3, 100, [CLIMATES.Woodlands]),
     ]),
   );
 
 test('saved tables: the code\'s own come back whole through JSON, and each bound refuses what passes it (mutants: the saved tables\' bounds)', () => {
   assert.deepEqual(regionalTablesOf(asSaved(REGIONAL_DEFAULTS)), REGIONAL_DEFAULTS, 'the code\'s own, a material\'s tier read off the material');
   const ebony = oreAt('ore:ebony', 0.025, [CLIMATES.Mountain]);
-  const poppy = herbAt(GOLDEN_POPPY, 1 / 6, [CLIMATES.Woodlands]);
+  const poppy = herbAt(GOLDEN_POPPY, 3, 1, [CLIMATES.Woodlands]);
   /** Saved tables where Wayrest alone holds `resources`. @param {object[]} resources */
   const wayrestHolding = (resources) => regionHolding(23, resources);
   assert.ok(regionalTablesOf(regionHolding(regionOfTheatre(4), [ebony])), 'a region past the Bay');
   assert.ok(regionalTablesOf(wayrestHolding([{ ...ebony, material: 'metal:gold' }])), 'Gold: a tier 4 metal');
-  assert.ok(regionalTablesOf(wayrestHolding([{ ...ebony, chance: 0 }, woodAt('log:ironwood', 1, []), { ...poppy, chance: 1 }])), 'every chance at its bounds');
+  assert.ok(regionalTablesOf(wayrestHolding([{ ...ebony, chance: 0 }, woodAt('log:ironwood', 1, []), { ...poppy, weight: 100 }])), 'every chance and weight at its bounds');
   assert.ok(regionalTablesOf({ ...wayrestHolding([ebony, poppy]), surveyor: SURVEYOR_MULT_MOST }), 'the most raise');
   const sorted = regionalTablesOf({ surveyor: 2, regions: [{ region: 40, resources: [ebony] }, { region: 23, resources: [] }, { region: 5, resources: [poppy] }] });
   assert.deepEqual(sorted?.regions.map((home) => home.region), [5, 40], 'in map order, a region holding nothing left out');
@@ -65,7 +65,9 @@ test('saved tables: the code\'s own come back whole through JSON, and each bound
     ['a region twice', { surveyor: 2, regions: [{ region: 5, resources: [ebony] }, { region: 5, resources: [poppy] }] }],
     ['no list of resources', { surveyor: 2, regions: [{ region: 5, resources: ebony }] }],
     ['a chance past 1', wayrestHolding([{ ...ebony, chance: 1.5 }])],
-    ['a chance under 0', wayrestHolding([{ ...poppy, chance: -0.05 }])],
+    ['a chance under 0', wayrestHolding([{ ...ebony, chance: -0.05 }])],
+    ['a weight of nothing', wayrestHolding([{ ...poppy, weight: 0 }])],
+    ['a rarity past Fabled', wayrestHolding([{ ...poppy, tier: 6 }])],
     ['a chance that is no number', wayrestHolding([{ ...ebony, chance: '0.025' }])],
     ['no chance', wayrestHolding([{ ...ebony, chance: undefined }])],
     ['a material that is none', wayrestHolding([{ ...ebony, material: 'ore:unobtainium' }])],
@@ -143,12 +145,14 @@ for (const [where, region] of PLACES) {
     assert.ok(veins({ ...mountain, tables: regionalTablesOf(regionHolding(region, [oreAt('ore:ebony', 0, [CLIMATES.Mountain])])) }).every((vein) => !vein.regional), 'held at no chance: none');
     const woods = trees({ ...read, climate: CLIMATES.Rainforest, tables: certain }).map((tree) => tree.material);
     assert.ok(woods.length > 0 && woods.every((wood) => wood === 'log:ironwood'), 'every tree Ironwood');
-    const patches = herbPatches({ ...read, climate: CLIMATES.Woodlands, seasonalEye: true, tables: certain });
-    assert.ok(patches.length > 0 && patches.every((patch) => patch.herb === GOLDEN_POPPY && patch.tier === 3), 'every patch its home herb');
-    assert.deepEqual(homeHerbs(CLIMATES.Woodlands, region, certain), [GOLDEN_POPPY]);
+    const roseOf = (/** @type {any} */ tables) =>
+      [300, 301, 302, 303].flatMap((x) => herbPatches({ ...read, x, climate: CLIMATES.Woodlands, seasonalEye: true, tables })).filter((patch) => patch.herb === WHITE_ROSE);
+    assert.ok(roseOf(certain).length > 16 && roseOf(certain).every((patch) => patch.tier === 3), 'most patches the tables\' herb, at its rarity');
+    assert.equal(roseOf(undefined).length, 0, 'by the code\'s own, none');
+    assert.deepEqual(regionHerbs(CLIMATES.Woodlands, region, certain), [{ herb: WHITE_ROSE, tier: 3, weight: 100 }]);
     const ground = [CLIMATES.Mountain, CLIMATES.Rainforest, CLIMATES.Woodlands].map((climate) => ({ climate, confirmed: true }));
     const writs = (/** @type {any} */ tables) => regionWritTable(region, ground, 1, tables).map((row) => row.material);
-    const roses = regionalTablesOf(regionHolding(region, [herbAt(WHITE_ROSE, 1 / 6, [CLIMATES.Woodlands])]));
+    const roses = regionalTablesOf(regionHolding(region, [herbAt(WHITE_ROSE, 2, 1, [CLIMATES.Woodlands])]));
     for (const [key, tables] of /** @type {const} */ ([['ore:ebony', certain], ['log:ironwood', certain], [herbKey(WHITE_ROSE, region), roses]])) {
       assert.ok(writs(tables).includes(key) && !writs(undefined).includes(key), `the Court asks what the tables grow: ${key}`);
     }
