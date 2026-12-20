@@ -8,6 +8,8 @@ import { encodeFrame, readInputBatch } from '../../src/net/gsWire.js';
 import { loadGameFiles } from '../../game-server/src/levels.js';
 import { interiorLevel, interiorKeyParts } from '../../game-server/src/interiors.js';
 import { MovementShadow, sameTurn } from '../../game-server/src/shadow.js';
+import { layoutRoomKey } from '../../src/world/interior/interiorShared.js';
+import { BUILDING_KEY_0 } from '../../src/systems/talk/talkTopics.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -19,12 +21,33 @@ const SHOP = 'interior:m56939654.65792';
 const FARM = 'interior:m56939654.50332164';
 /** Two houses an honest walk was once flagged in: both town packs. */
 const PACK_HOUSES = ['interior:m56939654.50463244', 'interior:m56939654.50659852'];
+/** The Dirty Fawn Pub by Wayrest: a town of one block, its first building the inn. Beautiful Villages stands the inn a
+ *  quarter turn from Daggerfall's own layout, so a room read under the wrong packs puts every wall elsewhere. */
+const PUB = 94567734;
+const pubRoom = (/** @type {string|null} */ layout) => `interior:m${PUB}.${layoutRoomKey(BUILDING_KEY_0, layout)}`;
 
 test('interiors: a building room names its town, the packs its town was laid out in, and its block and record', () => {
   assert.deepEqual(interiorKeyParts(FARM), { mapId: 56939654, vendors: ['beautiful-villages', 'beautiful-cities'], x: 0, y: 2, record: 4 });
   assert.deepEqual(interiorKeyParts(SHOP), { mapId: 56939654, vendors: [], x: 1, y: 1, record: 0 });
   assert.equal(interiorKeyParts(`${SHOP}.i0123456789abcdef.0123abcd`).record, 0, 'an instance is its public room\'s building');
   assert.equal(interiorKeyParts('dungeon:m131233'), null);
+});
+
+test('interiors: the first building of a town names the packs its page laid the town with, as every other does (mutants: the tag by division alone)', () => {
+  const first = { mapId: PUB, x: 0, y: 0, record: 0 };
+  assert.deepEqual(interiorKeyParts(pubRoom(null)), { ...first, vendors: [] });
+  assert.deepEqual(interiorKeyParts(pubRoom('beautiful-villages@1.0.0')), { ...first, vendors: ['beautiful-villages'] });
+  assert.deepEqual(interiorKeyParts(pubRoom('beautiful-cities@0.5.0')), { ...first, vendors: ['beautiful-cities'] });
+  assert.deepEqual(interiorKeyParts(pubRoom('beautiful-villages+beautiful-cities')), { ...first, vendors: ['beautiful-villages', 'beautiful-cities'] });
+});
+
+test('interiors: an inn that is its town\'s first building stands as its page\'s layout turns it, so its walls and doors are the page\'s', { skip }, async () => {
+  const villages = await interiorLevel(files, `${pubRoom('beautiful-villages@1.0.0')}.i0123456789abcdef.0123abcd`, ROOT);
+  const classic = await interiorLevel(files, pubRoom(null), ROOT);
+  assert.equal(villages.interior.block, 'TVRNAS05.RMB');
+  assert.equal(classic.interior.block, 'TVRNAS05.RMB');
+  assert.ok(sameTurn(villages.interior.turn, [0, 1, -1, 0]), `the packs' inn turned a quarter: ${villages.interior.turn}`);
+  assert.ok(sameTurn(classic.interior.turn, [1, 0, 0, 1]), `Daggerfall's own inn unturned: ${classic.interior.turn}`);
 });
 
 test('interiors: a room is judged only while the client stands its building as the server does', () => {

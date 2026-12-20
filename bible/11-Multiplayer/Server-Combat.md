@@ -876,8 +876,10 @@ the key’s grid cell. A room source stands the continent in its thread before i
 (`tamrielCapitals.js` `capitalBase`, `cityBlockNames`). A block of the Imperial City’s own fabric is typed as the
 page’s census types it (`imperialFabricBuildings.js` `fabricCellBuildings`). A capital’s port block that the game’s
 files do not hold, a wall or a garden, is no building. A key’s tag above its 24 bits names the town packs its page
-laid (`LAYOUT_ROOM_MODS`). The town is read under those packs alone (`setLayoutPinOracle`), so a pack’s tavern
-pours where the classic block beneath it has none. A tag of no pack is typed nowhere.
+laid (`LAYOUT_ROOM_MODS`). The first building of a town’s first block is keyed `1 << 24`, the tag’s own unit, so a
+key that is a round multiple of it is that building under one tag less (`layoutRoomKey.js` `layoutRoomKeyParts`).
+The town is read under those packs alone (`setLayoutPinOracle`), so a pack’s tavern pours where the classic block
+beneath it has none. A tag of no pack is typed nowhere.
 
 **Under all.** A rise of magicka or fatigue past the credit is cut, gathered to `VIT_CUT_MIN`, in a `vit` frame with
 `cm` or `cf` (`_poolsHeld`). The page lowers its pool by it to show the server’s count. A report
