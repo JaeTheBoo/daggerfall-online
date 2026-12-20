@@ -1,0 +1,52 @@
+[
+  {
+    "name": "FELLED-BLOW-unnoted",
+    "file": "game-server/src/foes.js",
+    "old": "    noteFelledBlow(foe, seat, { dmg: Math.max(0, rolledDamage), how, source, ally: heldAlly(foe) }, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_strikes.test.js"
+    ],
+    "note": "a blow whose strike spell or follow-up felled its foe inside the roll is missing from the balance log again"
+  },
+  {
+    "name": "FELLED-BLOW-shaft-unnamed",
+    "file": "game-server/src/shots.js",
+    "old": "room.blowOnFelledFoe(seat, foe, dmg, room.nowMs, ARROW_BLOW, { weapon })",
+    "new": "room.blowOnFelledFoe(seat, foe, dmg, room.nowMs, ARROW_BLOW)",
+    "tests": [
+      "test/server/gameserver_strikes.test.js"
+    ],
+    "note": "a felled shaft is counted as a bare Bow, not by the bow that loosed it"
+  },
+  {
+    "name": "FELLED-BLOW-landed",
+    "file": "game-server/src/balanceLog.js",
+    "old": "  addStep(blow.steps, FELLED_FIRST, -dmg);\n",
+    "new": "  blow.landed = dmg;\n",
+    "tests": [
+      "test/server/gameserver_balancelog.test.js"
+    ],
+    "note": "a blow on a foe already felled counts health the foe never had"
+  },
+  {
+    "name": "FELLED-BLOW-uncounted",
+    "file": "game-server/src/balanceLog.js",
+    "old": "  blow.outcomes = { ...blow.outcomes, [FELLED_FIRST]: 1 };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_balancelog.test.js"
+    ],
+    "note": "a tally no longer says how many of its blows a fall forestalled"
+  },
+  {
+    "name": "FELLED-BLOW-ally-counted",
+    "file": "game-server/src/balanceLog.js",
+    "old": "  if (ally || !seat) return;\n  const blow = rolledBlowOn(",
+    "new": "  if (!seat) return;\n  const blow = rolledBlowOn(",
+    "tests": [
+      "test/server/gameserver_balancelog.test.js"
+    ],
+    "note": "a blow on a seat's own ally is weighed as a foe's"
+  }
+]
