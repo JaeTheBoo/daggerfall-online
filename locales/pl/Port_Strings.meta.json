@@ -394,6 +394,11 @@
   "tr": "2dcfb321724f",
   "by": "claude-in-session"
  },
+ "account.flow.scrollBought": {
+  "en": "2bc0ba5de3d5",
+  "tr": "1c86717fd3c9",
+  "by": "claude-in-session"
+ },
  "account.flow.signedOut": {
   "en": "05d2a79ce815",
   "tr": "ccb95b88c7d8",
@@ -2599,6 +2604,31 @@
   "tr": "6e33bc5c6c0d",
   "by": "claude-in-session"
  },
+ "account.refusal.profScrollBusy": {
+  "en": "abbe6bcee704",
+  "tr": "e4d4dd6b84c8",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profScrollCraft": {
+  "en": "9a639a8eba8d",
+  "tr": "fe547ae84d18",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profScrollPlace": {
+  "en": "81e2863fb18f",
+  "tr": "0d1aba494d9e",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profScrollUsed": {
+  "en": "0e5ac7379fd2",
+  "tr": "53e1ac2ce0dd",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profScrollVoucher": {
+  "en": "35a21166d56e",
+  "tr": "ca5608a8edc9",
+  "by": "claude-in-session"
+ },
  "account.refusal.profSculptor": {
   "en": "944246a06a8f",
   "tr": "2c75055c0b72",
@@ -2622,6 +2652,16 @@
  "account.refusal.profSpecTaken": {
   "en": "666606a3e036",
   "tr": "cb2da4da84c6",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profSpecialize": {
+  "en": "3cb2911dd17a",
+  "tr": "6656d7ecad77",
+  "by": "claude-in-session"
+ },
+ "account.refusal.profSpecializeFull": {
+  "en": "2ee8771e3dbc",
+  "tr": "39aead7c170c",
   "by": "claude-in-session"
  },
  "account.refusal.profTemper": {
@@ -4477,6 +4517,21 @@
  "credits.raum.what": {
   "en": "11d70004510b",
   "tr": "800937086ec7",
+  "by": "claude-in-session"
+ },
+ "credits.ravenmore.terms": {
+  "en": "742a78923d7b",
+  "tr": "1f3c4ea5ec58",
+  "by": "claude-in-session"
+ },
+ "credits.ravenmore.title": {
+  "en": "9b562f1b64ce",
+  "tr": "9b562f1b64ce",
+  "by": "claude-in-session"
+ },
+ "credits.ravenmore.what": {
+  "en": "04887178dd6b",
+  "tr": "6fdd664c4b43",
   "by": "claude-in-session"
  },
  "credits.rr.terms": {
@@ -14324,9 +14379,19 @@
   "tr": "1ad9e069f838",
   "by": "claude-in-session"
  },
+ "prof.craft.xpChoose": {
+  "en": "5285f4f18ef5",
+  "tr": "19be1f6b5523",
+  "by": "claude-in-session"
+ },
  "prof.craft.xpFirstBought": {
   "en": "75f0476f9180",
   "tr": "cfdf9672330b",
+  "by": "claude-in-session"
+ },
+ "prof.craft.xpPlaces": {
+  "en": "e08fba301245",
+  "tr": "8927c8ce2f61",
   "by": "claude-in-session"
  },
  "prof.maker.away": {
@@ -14664,9 +14729,19 @@
   "tr": "0b20c78d3366",
   "by": "claude-in-session"
  },
+ "prof.page.craft.xpChoose": {
+  "en": "a5c23c4078bf",
+  "tr": "a54ff1647834",
+  "by": "claude-in-session"
+ },
  "prof.page.craft.xpFirstOwn": {
   "en": "6db8f28ac0da",
   "tr": "81e5156675d0",
+  "by": "claude-in-session"
+ },
+ "prof.page.craft.xpPlaces": {
+  "en": "77909b08abe3",
+  "tr": "9c93aabe0b2e",
   "by": "claude-in-session"
  },
  "prof.page.crafting": {
@@ -15174,9 +15249,14 @@
   "tr": "204ffbce435b",
   "by": "claude-in-session"
  },
- "prof.page.limit": {
-  "en": "b9efd5663578",
-  "tr": "edf2af8fe9d5",
+ "prof.page.limit.places": {
+  "en": "9b5f88b12bdf",
+  "tr": "94b96e929b5b",
+  "by": "claude-in-session"
+ },
+ "prof.page.limit.specialize": {
+  "en": "79ce961cef46",
+  "tr": "f0da4a7c0124",
   "by": "claude-in-session"
  },
  "prof.page.loom": {
@@ -15502,6 +15582,31 @@
  "prof.page.work.emberHeld": {
   "en": "8ff6a3c3ff02",
   "tr": "607b7400f9e3",
+  "by": "claude-in-session"
+ },
+ "prof.page.xpChoose": {
+  "en": "30fd5540697e",
+  "tr": "e167abbc62b8",
+  "by": "claude-in-session"
+ },
+ "prof.specialize.armed": {
+  "en": "08d9596e7126",
+  "tr": "8a6351dd10ba",
+  "by": "claude-in-session"
+ },
+ "prof.specialize.asking": {
+  "en": "b49adaa4f228",
+  "tr": "51c597d713f7",
+  "by": "claude-in-session"
+ },
+ "prof.specialize.note": {
+  "en": "74df9c6f9e3f",
+  "tr": "b9c81c1db7ef",
+  "by": "claude-in-session"
+ },
+ "prof.specialize.press": {
+  "en": "cc7d0bd67196",
+  "tr": "6d9521c64164",
   "by": "claude-in-session"
  },
  "pvp.evade": {
@@ -16319,6 +16424,201 @@
   "tr": "ca33a260d676",
   "by": "claude-in-session"
  },
+ "scrolls.card.mastery.then": {
+  "en": "de18ba04842a",
+  "tr": "648dca97f2f7",
+  "by": "claude-in-session"
+ },
+ "scrolls.card.mastery.what": {
+  "en": "bc20955578cc",
+  "tr": "54103f46b2ae",
+  "by": "claude-in-session"
+ },
+ "scrolls.card.profession.then": {
+  "en": "28a2619683ec",
+  "tr": "d4c0cb14dfc4",
+  "by": "claude-in-session"
+ },
+ "scrolls.card.profession.what": {
+  "en": "499ffb115583",
+  "tr": "7b35e7a9c465",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.ask": {
+  "en": "277e64d29c4b",
+  "tr": "efb64a01d493",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.askFinal": {
+  "en": "ad25261d32e5",
+  "tr": "57eb04d4f191",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.choose": {
+  "en": "729dd46bb0ae",
+  "tr": "8e4f7acac91f",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.chosen": {
+  "en": "f0361300defc",
+  "tr": "86174fb5e9ce",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.done": {
+  "en": "572cbdcd9f43",
+  "tr": "31b260ed4814",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.doneLevel": {
+  "en": "bbabf3ccf3df",
+  "tr": "ef9e2aeea6aa",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.donePath": {
+  "en": "4b7b616093e3",
+  "tr": "8451bad246d8",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.floor": {
+  "en": "1f1c9afc5ad1",
+  "tr": "ff92d3deeae7",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.keepLevel": {
+  "en": "52b7896cd2c5",
+  "tr": "ba1a5858298d",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.less": {
+  "en": "4685057bd80f",
+  "tr": "f29ec2a3f506",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.loseLevels": {
+  "en": "2893ae5c2dd6",
+  "tr": "9615341fbc43",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.more": {
+  "en": "0b2a6d7dbee1",
+  "tr": "04bbae705492",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.moved": {
+  "en": "2444391bc107",
+  "tr": "e89e0de0b9e9",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.none": {
+  "en": "07ab8f9fcdd7",
+  "tr": "ca5b7853100d",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.notMastered": {
+  "en": "828b4b9c16ee",
+  "tr": "1b3409ad90d5",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.path": {
+  "en": "99af58aad50a",
+  "tr": "7398ac594746",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.points": {
+  "en": "afce8c48f777",
+  "tr": "d9629923e166",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.press": {
+  "en": "dcf6ca61571d",
+  "tr": "24e0c4f39043",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.read": {
+  "en": "65be6c4c1c47",
+  "tr": "24e0c4f39043",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.title": {
+  "en": "6d8b2e5b3d65",
+  "tr": "9c613cd973ef",
+  "by": "claude-in-session"
+ },
+ "scrolls.mastery.what": {
+  "en": "29776d375886",
+  "tr": "3ea658cd7aac",
+  "by": "claude-in-session"
+ },
+ "scrolls.press.armed": {
+  "en": "386c2700d75a",
+  "tr": "c56304708b93",
+  "by": "claude-in-session"
+ },
+ "scrolls.press.finish": {
+  "en": "0d558e2d3dcc",
+  "tr": "e5909adcfeee",
+  "by": "claude-in-session"
+ },
+ "scrolls.press.firmament": {
+  "en": "00d5cf6e62df",
+  "tr": "ac155d198ed2",
+  "by": "claude-in-session"
+ },
+ "scrolls.press.read": {
+  "en": "07c4dc11ec00",
+  "tr": "393e3254b581",
+  "by": "claude-in-session"
+ },
+ "scrolls.press.reading": {
+  "en": "5a080c063eea",
+  "tr": "361dcf4accd2",
+  "by": "claude-in-session"
+ },
+ "scrolls.press.undo": {
+  "en": "ad7dd0ab4eb2",
+  "tr": "aa1d139920a9",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.back": {
+  "en": "a048a79b4754",
+  "tr": "afef3481b84c",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.backKept": {
+  "en": "0d86af15381c",
+  "tr": "331f7a10ebd8",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.done": {
+  "en": "81d217c55fbb",
+  "tr": "8faf745face8",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.firmament": {
+  "en": "04ea9f64c7f6",
+  "tr": "e1d6bebf0f4d",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.kept": {
+  "en": "96841b20928d",
+  "tr": "3f94acd90967",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.none": {
+  "en": "b064ad0851f2",
+  "tr": "1fc1ce535d84",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.unconfirmed": {
+  "en": "d56fb8b6fc8a",
+  "tr": "8098ce8371b3",
+  "by": "claude-in-session"
+ },
+ "scrolls.read.unserved": {
+  "en": "c08ebb69a51e",
+  "tr": "0077f5237f46",
+  "by": "claude-in-session"
+ },
  "sd.copy.party": {
   "en": "2222e5dd4375",
   "tr": "8010dcedb6ed",
@@ -16567,6 +16867,46 @@
  "settings.pack.replace": {
   "en": "64ca199c859e",
   "tr": "d535dd4117eb",
+  "by": "claude-in-session"
+ },
+ "shop.cat.scrolls": {
+  "en": "c79dc6889c1f",
+  "tr": "d75e6ecce124",
+  "by": "claude-in-session"
+ },
+ "shop.kind.scroll": {
+  "en": "090a3c807816",
+  "tr": "ef718afde2b7",
+  "by": "claude-in-session"
+ },
+ "shop.look.mastery": {
+  "en": "7174188b3ac3",
+  "tr": "34e8a636e1fc",
+  "by": "claude-in-session"
+ },
+ "shop.look.profession": {
+  "en": "c3344171989f",
+  "tr": "2f6bf3a585cf",
+  "by": "claude-in-session"
+ },
+ "shop.name.masteryScroll": {
+  "en": "736f195c57e4",
+  "tr": "60ffa5ae8609",
+  "by": "claude-in-session"
+ },
+ "shop.name.professionScroll": {
+  "en": "6efe30f682ee",
+  "tr": "fe61bfb7a52e",
+  "by": "claude-in-session"
+ },
+ "shop.note": {
+  "en": "c9f7fd3449c0",
+  "tr": "d6f70b5b8887",
+  "by": "claude-in-session"
+ },
+ "shop.tag.mailbox": {
+  "en": "5d9834a1c18c",
+  "tr": "1b7879654c32",
   "by": "claude-in-session"
  },
  "spellbook.effect.chance": {

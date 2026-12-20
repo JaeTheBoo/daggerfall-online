@@ -45,7 +45,9 @@ const noWait = () => Promise.resolve();
 const memStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
-const LIMIT = (room, prof, crafts) => `${room === 0 ? `No ${prof} experience` : `At most ${room} ${prof} experience`}: ${crafts} are past Journeyman, so the crafter's limit holds ${prof} at rank 50.`;   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
+const LIMIT = (room, prof, crafts) => `${room === 0 ? `No ${prof} experience` : `At most ${room} ${prof} experience`}: you specialize in ${crafts}, so ${prof} stays at rank 50.`;
+/** The line of a craft at rank 50 that holds no place yet, with a place left for it. */
+const CHOOSE = (room, prof) => `${room === 0 ? `No ${prof} experience` : `At most ${room} ${prof} experience`}: specialize in ${prof} to raise it past rank 50.`;
 const FIRST = (xp, prof) => `${xp} ${prof} experience, and 500 more the first time you make this piece at this grade.`;   // PIN MOVED (VOICE2): experience in a sentence, a crafting tier a grade (Voice.md rule 3)
 // PIN MOVED (CRAFT-HALL): a station read off the real Worker knows what was made, and says the first still to earn
 const OWED = (xp, prof) => `${xp} ${prof} experience, plus a 500 first-time bonus.`;
@@ -60,11 +62,13 @@ async function standBook(env = {}) {
   const track = (prof, xp) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, ?)
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp`).run(mac.id, mac.character, prof, xp, NOON);
   const xpOf = (prof) => Number(raw.prepare('SELECT xp FROM prof_tracks WHERE player = ? AND char_id = ? AND profession = ?').get(mac.id, mac.character, prof)?.xp ?? 0);
+  /** A craft its player specializes in, written as the service keeps it. */
+  const place = (prof) => raw.prepare('INSERT OR IGNORE INTO prof_places (player, char_id, profession, at) VALUES (?, ?, ?, ?)').run(mac.id, mac.character, prof, NOON);
   const door = accountProf({ fetch: s.fetch, storage: sessionStorageOf(SESSION_KEY, mac) });
   // AUDIT FB1018f L5-1: a second book of the same character - a second tab, its acts its own (one craft at a time a book)
   const mk = () => createProfBook({ door, storage: memStorage(), character: () => mac.character, now: () => NOON * 1000, sleep: noWait });
   const book = mk();
-  return { s, raw, mac, give, track, xpOf, book, mk };
+  return { s, raw, mac, give, track, place, xpOf, book, mk };
 }
 
 /** AUDIT FB1018f L5-1: ACTS DECIDED AT ONCE - every act's batch (its decision, `INSERT OR IGNORE INTO prof_crafts` and its
@@ -140,7 +144,7 @@ function tabOf(book, sel) {
 
 // ─── THE REPORT ──────────────────────────────────────────────────────
 
-test('CRAFT-LIMIT-SAID THE REPORT, end to end: Smithing 50 one XP short of 51 behind Building and Provisioning past Journeyman - the anvil\'s Silver Dagger box as the screenshot read it, but its XP line the limit\'s ("No Smithing XP") where it promised 60 and 500; the Worker credits none, the first\'s 500 too; the craft\'s word says the limit, never "with the first-time bonus"; the tab says the ceiling and the two; the limit is the cause - one of the two at 50 and the same box says 60 and the Worker pays it (mutants: the box\'s pay unread; the word\'s limit dropped; the tab\'s ceiling and rule)', async (t) => {
+test('CRAFT-LIMIT-SAID THE REPORT, end to end: Smithing 50 one XP short of 51 behind Building and Provisioning past Journeyman - the anvil\'s Silver Dagger box as the screenshot read it, but its XP line the limit\'s ("No Smithing XP") where it promised 60 and 500; the Worker credits none, the first\'s 500 too; the craft\'s word says the limit, never "with the first-time bonus"; the tab says the ceiling and the two; the limit is the cause - one of the two at 50, the craft waits on its player\'s choice, and once specialized in the same box says 60 and the Worker pays it (mutants: the box\'s pay unread; the word\'s limit dropped; the tab\'s ceiling and rule; the choice unsaid)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const { track, give, xpOf, book } = await standBook();
   track('smithing', HELD);
@@ -163,18 +167,28 @@ test('CRAFT-LIMIT-SAID THE REPORT, end to end: Smithing 50 one XP short of 51 be
     assert.deepEqual([r.data.xp, r.data.first, r.data.track.xp, r.data.track.rank, xpOf('smithing')], [0, true, HELD, 50, HELD]);
     // the craft's word, as world.js says it (one call, the book's limit handed in)
     const word = words.craftXpText(recipeById('dagger:silver'), r.data, 'Smithing', book.limit?.('smithing') ?? null);
-    assert.equal(word, '(+0 Smithing experience. Building and Provisioning are past Journeyman, so the crafter\'s limit holds Smithing at rank 50)');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
+    assert.equal(word, '(+0 Smithing experience. You specialize in Building and Provisioning, so Smithing stays at rank 50)');
     assert.doesNotMatch(word, /first-time bonus/, 'a bonus the limit ate is never said as paid');
   } finally { page.done(); }
   // the Professions tab: the ceiling, not "26,009 / 26,010 XP"; the two named, and that it is for good
   assert.deepEqual(tabOf(book, 'smithing'), {
     xp: '26,009 / 26,009 XP - the crafter\'s limit holds it at rank 50',
-    limit: 'Crafts above Journeyman: 2 of 2',
-    rule: 'Only 2 crafts can rise past Journeyman. Yours are Building and Provisioning, so your other crafts stop at rank 50. A craft never loses rank.',
+    limit: 'Crafts you specialize in: 2 of 2',
+    rule: 'A craft stops at rank 50 until you specialize in it, and you can specialize in only 2 crafts. You specialize in Building and Provisioning.',
   });
-  // THE CAUSE: one of the two at 50 (not past it), and the same craft's box says 60 - and a new pattern pays its 60 and 500
+  // THE CAUSE: one of the two at 50 (not past it) frees a place, and the craft waits on its player's choice
   track('provisioning', xpForRank(50));
   assert.equal((await book.refresh({ force: true })).ok, true);
+  const waits = standPage(book, { forge: true });
+  try {
+    waits.press('The Anvil', 'Tanto');
+    waits.press('The Anvil', 'Silver', true);
+    assert.equal(waits.box('The Anvil')[1].at(-1), CHOOSE(0, 'Smithing'));
+  } finally { waits.done(); }
+  assert.equal(tabOf(book, 'smithing').xp, '26,009 / 26,009 XP - specialize in it to pass rank 50');
+  // specialized, the same craft's box says 60 - and a new pattern pays its 60 and 500
+  const chosen = await book.specialize('smithing');
+  assert.equal(chosen.ok, true, JSON.stringify(chosen));
   const again = standPage(book, { forge: true });
   try {
     again.press('The Anvil', 'Tanto');
@@ -213,7 +227,7 @@ test('CRAFT-LIMIT-SAID one law: at every room the limit leaves - none, one, shor
   }
   assert.deepEqual(seen, rooms.map((room) => {
     const paid = Math.min(earned, room);
-    const word = room - paid === 0 ? `(+${paid} Smithing experience. Building and Provisioning are past Journeyman, so the crafter's limit holds Smithing at rank 50)` : `(+${paid} Smithing experience, with the first-time bonus)`;   // PIN MOVED (VOICE2): the first's word; the limit's keeps its own
+    const word = room - paid === 0 ? `(+${paid} Smithing experience. You specialize in Building and Provisioning, so Smithing stays at rank 50)` : `(+${paid} Smithing experience, with the first-time bonus)`;
     return [room, room >= earned ? FIRST(60, 'Smithing') : LIMIT(room, 'Smithing', 'Building and Provisioning'), paid, true, HELD - room + paid, word];
   }));
   // the law the line and the Worker share
@@ -310,7 +324,7 @@ test('CRAFT-LIMIT-SAID every station says it, read off the real book - Building 
   page = standPage(B.book, { fire: true, alchemy: true });
   try {
     page.press('The Alchemy Station', 'Water Breathing');
-    assert.match(page.box('The Alchemy Station')[1].join('|'), /At most 10 Provisioning experience: Smithing and Outfitting are past Journeyman/);   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
+    assert.match(page.box('The Alchemy Station')[1].join('|'), /At most 10 Provisioning experience: you specialize in Smithing and Outfitting/);
     page.press('The Fire', 'Hunter\'s Stew');
     assert.equal(page.box('The Fire')[1].at(-1), LIMIT(10, 'Provisioning', SO));
     assert.match(page.box('The Fire')[1].at(-2), /half as much again as its 80 Provisioning experience\.$/, 'PIN MOVED (VOICE2): room left: the pans\' XP said, the limit after it');
@@ -325,7 +339,7 @@ test('CRAFT-LIMIT-SAID every station says it, read off the real book - Building 
 
 // ─── AUDIT FB1018f L5-1: THE LIMIT IS ONE DECISION ───────────────────
 
-test('AUDIT FB1018f L5-1 the limit is one decision: two acts at once on two tracks at 50, one other craft past - the anvil\'s Silver Dagger beside the workbench\'s Staff, the mason\'s Cut Stone, the alchemy station\'s Healing, the enchanting station\'s Ring and the loom\'s temper, each decided before the other wrote, in either order - one crosses and the other is held at 26,009, its answer what it was credited; never three past (fails on the cap read before the batch and bound in as a literal: both crossed, and every one of the three froze at 26,009 for good) - and the two past still raise after it (mutants: each decision\'s cap the stale one; the count\'s bound, its threshold, its crafts)', async (t) => {
+test('AUDIT FB1018f L5-1 the limit is one decision: two acts at once on two tracks at 50, one other craft past and one of the two specialized in - the anvil\'s Silver Dagger beside the workbench\'s Staff, the mason\'s Cut Stone, the alchemy station\'s Healing, the enchanting station\'s Ring and the loom\'s temper, each decided before the other wrote, in either order - the one specialized in crosses and the other is held at 26,009, its answer what it was credited; never three past - and the two past still raise after it (mutants: each decision\'s cap; the place unread)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const CRAFTS = ['smithing', 'outfitting', 'building', 'provisioning', 'enchanting'];
   const ring = 'f00dfeedc0ffee01';
@@ -337,10 +351,12 @@ test('AUDIT FB1018f L5-1 the limit is one decision: two acts at once on two trac
     ['the loom\'s temper', 'outfitting', 'building', (b) => b.temper('leather-cuirass:cured', 1, null)],
   ];
   for (const [where, other, past, act] of races) for (const last of [false, true]) {
-    const { s, raw, mac, give, track, xpOf, book, mk } = await standBook();
+    const { s, raw, mac, give, track, place, xpOf, book, mk } = await standBook();
     track(past, xpForRank(55));
     track('smithing', HELD - 5);
     track(other, HELD - 5);
+    const [chosen, held] = last ? [other, 'smithing'] : ['smithing', other];
+    place(chosen);
     for (const [m, n] of [['ingot:silver', 40], ['metal:tin', 233], ['plank:pine', 40], ['stone:rough', 9], ['p1:16', 9], ['reagent:troll-blood', 9], ['reagent:elixir-vitae', 9], ['metal:mercury', 9], ['leather:cured', 9]]) give(m, n);
     const r = recipeById('ring:gold:ruby');
     raw.prepare(`INSERT INTO products (provenance, owner, char_id, maker, recipe, template, material, quality, seed, record, made_at)
@@ -356,22 +372,24 @@ test('AUDIT FB1018f L5-1 the limit is one decision: two acts at once on two trac
     assert.equal(a.ok, true, `${where}: the anvil ${JSON.stringify(a)}`);
     assert.equal(b.ok, true, `${where}: ${JSON.stringify(b)}`);
     const pastNow = CRAFTS.filter((p) => xpOf(p) > HELD);
-    assert.equal(pastNow.length, 2, `${where}: two crafts past Journeyman, never three (${pastNow.join(', ')})`);
-    const [held, heldAnswer] = xpOf('smithing') > HELD ? [other, b] : ['smithing', a];
-    assert.deepEqual([xpOf(held), Number(heldAnswer.data?.xp)], [HELD, 5], `${where}: the one decided second held at the limit, answered what it was credited`);
+    assert.deepEqual(pastNow.sort(), [past, chosen].sort(), `${where}: the crafts past Journeyman the two that hold places, never three (${pastNow.join(', ')})`);
+    const heldAnswer = held === 'smithing' ? a : b;
+    assert.deepEqual([xpOf(held), Number(heldAnswer.data?.xp)], [HELD, 5], `${where}: the one not specialized in held at the limit, answered what it was credited`);
   }
   // after it: the two past raise on, and the one held stays held
-  const { s, give, track, xpOf, book, mk } = await standBook();
+  const { s, give, track, place, xpOf, book, mk } = await standBook();
   track('provisioning', xpForRank(55));
   track('smithing', HELD - 5);
   track('building', HELD - 5);
+  place('smithing');
   for (const [m, n] of [['ingot:silver', 40], ['metal:tin', 233], ['plank:pine', 40]]) give(m, n);
   const b2 = mk();
   assert.equal((await book.refresh()).ok, true);
   assert.equal((await b2.refresh()).ok, true);
   decideTogether(s.env.DB, 2);
   await Promise.all([book.craft('dagger:silver', { clean: false, name: 'Mac' }, (d) => mintPieces(d)), b2.craft('staff:pine', { clean: false, name: 'Mac' }, (d) => mintPieces(d))]);
-  const [up, held] = xpOf('smithing') > HELD ? ['smithing', 'building'] : ['building', 'smithing'];
+  const [up, held] = ['smithing', 'building'];
+  assert.ok(xpOf(up) > HELD, 'the one specialized in crossed');
   assert.equal(xpOf(held), HELD);
   const before = xpOf(up);
   assert.equal((await book.refresh({ force: true })).ok, true);
@@ -383,46 +401,111 @@ test('AUDIT FB1018f L5-1 the limit is one decision: two acts at once on two trac
   assert.deepEqual([Number(none.data.xp), xpOf(held)], [0, HELD], `${held}, the third, stays held`);
 });
 
-test('AUDIT FB1018f L5-1 one law: the decisions\' SQL ceiling (professions.js craftCapSql) is craftXpCap\'s, over every craft and discipline and every standing of the other four crafts at rank 50\'s last XP or 51\'s first - its own track and the gathering tracks past it never counted (mutants: the count\'s bound, its threshold, its crafts, the ceiling\'s figure)', () => {
+/** Holds every place write until `n` have reached theirs, so each counted the places before any wrote; then runs them. */
+function placeTogether(db, n) {
+  const prepare = db.prepare;
+  let held = [];
+  db.prepare = (sql) => {
+    const statement = prepare.call(db, sql);
+    if (!/INSERT OR IGNORE INTO prof_places\b/.test(sql)) return statement;
+    const bind = statement.bind;
+    statement.bind = (...args) => {
+      const bound = bind.apply(statement, args);
+      const run = bound.run;
+      bound.run = () => new Promise((resolve, reject) => {
+        held.push(() => run.call(bound).then(resolve, reject));
+        if (held.length < n) return;
+        const go = held;
+        held = [];
+        db.prepare = prepare;
+        for (const write of go) write();
+      });
+      return bound;
+    };
+    return statement;
+  };
+}
+
+test('Specialize is one decision: two crafts at rank 50 specialized in at once from two tabs, one other craft past, each counting the places before the other wrote - one takes the last place and the other is refused as full, so never three hold places; the one refused stays held at 26,009 (mutants: the count read before the write)', async (t) => {
+  t.mock.method(Date, 'now', () => NOON * 1000);
+  const { s, give, track, xpOf, book, mk } = await standBook();
+  track('building', xpForRank(55));
+  track('smithing', HELD - 5);
+  track('outfitting', HELD - 5);
+  const b2 = mk();
+  assert.equal((await book.refresh()).ok, true);
+  assert.equal((await b2.refresh()).ok, true);
+  placeTogether(s.env.DB, 2);
+  const answers = await Promise.all([book.specialize('smithing'), b2.specialize('outfitting')]);
+  assert.deepEqual(answers.map((r) => r.ok === true).sort(), [false, true], JSON.stringify(answers));
+  const refused = answers.find((r) => !r.ok);
+  assert.equal(refused.error, 'prof-specialize-full');
+  const [won, lost] = answers[0].ok ? ['smithing', 'outfitting'] : ['outfitting', 'smithing'];
+  assert.equal((await book.refresh({ force: true })).ok, true);
+  assert.deepEqual(law.craftPlaceHoldersOf(book.state.tracks.values()).sort(), ['building', won].sort(), 'two hold places, never three');
+  give('leather:cured', 40);
+  give('ingot:silver', 40);
+  give('metal:tin', 233);
+  const act = (prof) => (prof === 'smithing'
+    ? book.craft('dagger:silver', { clean: false, name: 'Mac' }, (d) => mintPieces(d))
+    : book.temper('leather-cuirass:cured', 1, null));
+  const paid = await act(lost);
+  assert.equal(paid.ok, true, JSON.stringify(paid));
+  assert.deepEqual([Number(paid.data.xp), xpOf(lost)], [5, HELD], `${lost}, refused, stays held`);
+});
+
+test('AUDIT FB1018f L5-1 one law: the decisions\' SQL ceiling (professions.js craftCapSql) is craftXpCap\'s, over every craft and discipline, its own track at rank 50 specialized in or not or at 90, and every standing of the other four crafts - rank 50\'s last XP, specialized in at it, or 51\'s first - the gathering tracks past it never counted (mutants: the count\'s bound, its threshold, its crafts, the ceiling\'s figure, the place unread)', () => {
   const db = d1();
   db._raw.exec('PRAGMA foreign_keys = OFF');   // a character's tracks alone - no account row is read
   const crafts = law.PROFESSIONS.filter((p) => p.kind === 'crafting').map((p) => p.id);
   const set = db._raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES ('p', 'c', ?, ?, 0)
     ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp`);
+  const placeRow = db._raw.prepare('INSERT OR IGNORE INTO prof_places (player, char_id, profession, at) VALUES (\'p\', \'c\', ?, 0)');
+  const clearPlaces = db._raw.prepare('DELETE FROM prof_places WHERE player = \'p\' AND char_id = \'c\'');
+  /** An other craft's standings: its XP, and whether its player specializes in it. */
+  const STANDINGS = [[HELD, false], [HELD, true], [HELD + 1, false]];
   let n = 0;
   for (const p of [...crafts, ...law.DISCIPLINES.map((d) => d.id)]) {
     const own = law.trackOf(p), others = crafts.filter((x) => x !== own);
     const sql = db._raw.prepare(`SELECT ${craftCapSql('?1', '?2', p)} AS cap`);
-    for (let mask = 0; mask < 1 << others.length; mask++) {
-      const xp = Object.fromEntries(others.map((x, i) => [x, mask & (1 << i) ? HELD + 1 : HELD]));
-      for (const [x, v] of Object.entries({ ...xp, [own]: xpForRank(90), mining: xpForRank(90), fishing: xpForRank(90) })) set.run(x, v);
-      const ranks = Object.fromEntries(Object.entries(xp).map(([x, v]) => [x, law.rankOfXp(v)]));
-      assert.equal(Number(sql.get('p', 'c').cap), law.craftXpCap(p, { ...ranks, [own]: 90, mining: 90, fishing: 90 }), `${p}: ${JSON.stringify(ranks)}`);
-      n++;
+    for (const [ownXp, ownChosen] of [[HELD, false], [HELD, true], [xpForRank(90), false]]) {
+      for (let code = 0; code < STANDINGS.length ** others.length; code++) {
+        clearPlaces.run();
+        const standing = others.map((x, i) => [x, ...STANDINGS[Math.floor(code / STANDINGS.length ** i) % STANDINGS.length]]);
+        const all = [...standing, [own, ownXp, ownChosen], ['mining', xpForRank(90), false], ['fishing', xpForRank(90), false]];
+        for (const [x, xp, chosen] of all) {
+          set.run(x, xp);
+          if (chosen) placeRow.run(x);
+        }
+        const ranks = Object.fromEntries(all.map(([x, xp]) => [x, law.rankOfXp(xp)]));
+        const chosen = all.filter(([, , c]) => c).map(([x]) => x);
+        assert.equal(Number(sql.get('p', 'c').cap), law.craftXpCap(p, ranks, chosen), `${p}: ${JSON.stringify(ranks)} specialized in ${chosen}`);
+        n++;
+      }
     }
   }
-  assert.equal(n, 13 * 16, 'every craft and discipline, every standing of the others');
+  assert.equal(n, 13 * 3 * 81, 'every craft and discipline, its own three standings, every standing of the others');
 });
 
 // ─── THE TAB, MASTER, THE LAW ────────────────────────────────────────
 
-test('CRAFT-LIMIT-SAID the tab before the choice and the top: none past - the rule says what a second past 50 does, for good; a gathering track is never held, however many crafts stand past; a Master\'s station line says none (the service credits none at PROF_XP_MAX) and one short of it "At most" (mutants: the rule\'s two arms; the gathering guard; Master\'s arm)', async (t) => {
+test('CRAFT-LIMIT-SAID the tab before the choice and the top: none specialized in - the rule says a craft stops at 50 until its player specializes in it, two at most; a gathering track is never held, however many crafts stand past; a Master\'s station line says none (the service credits none at PROF_XP_MAX) and one short of it "At most" (mutants: the rule\'s two arms; the gathering guard; Master\'s arm)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const { track, book } = await standBook();
   track('smithing', xpForRank(40));
   assert.equal((await book.refresh()).ok, true);
   assert.deepEqual(tabOf(book, 'smithing'), {
     xp: '16,000 / 16,810 XP · 810 XP to rank 41',   // PIN MOVED (CRAFT-HALL): the bar's line says what is left to the next rank
-    limit: 'Crafts above Journeyman: 0 of 2',
-    rule: 'Only 2 crafts can rise past Journeyman. Once 2 of yours pass rank 50, the others stop there. A craft never loses rank.',
+    limit: 'Crafts you specialize in: 0 of 2',
+    rule: 'A craft stops at rank 50 until you specialize in it, and you can specialize in only 2 crafts.',
   });
   track('building', xpForRank(70));
   track('enchanting', xpForRank(51));
   track('mining', xpForRank(51) - 1);
   assert.equal((await book.refresh({ force: true })).ok, true);
   assert.equal(tabOf(book, 'mining').xp, '26,009 / 26,010 XP · 1 XP to rank 51', 'Gathering is unlimited (3.2): never the ceiling\'s line');   // PIN MOVED (CRAFT-HALL): what is left said
-  assert.deepEqual(book.limit?.('mining'), { cap: PROF_XP_MAX, room: PROF_XP_MAX - HELD, by: [], rank: 100 });
-  assert.deepEqual(book.limit?.('jewelcrafting'), { cap: HELD, room: HELD - xpForRank(40), by: ['building', 'enchanting'], rank: 50 }, 'a discipline its craft\'s');
+  assert.deepEqual(book.limit?.('mining'), { cap: PROF_XP_MAX, room: PROF_XP_MAX - HELD, by: [], rank: 100, held: false, choose: false });
+  assert.deepEqual(book.limit?.('jewelcrafting'), { cap: HELD, room: HELD - xpForRank(40), by: ['building', 'enchanting'], rank: 50, held: true, choose: false }, 'a discipline its craft\'s');
   // a Master: the service's MIN(earned, PROF_XP_MAX - held) is none
   const dagger = recipeById('dagger:iron');
   assert.equal(words.craftXpLine(dagger, 100, 'Smithing', { limit: law.craftLimit?.('smithing', { smithing: 100 }, PROF_XP_MAX) }), 'No Smithing experience: Smithing is at Master.');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
@@ -430,28 +513,33 @@ test('CRAFT-LIMIT-SAID the tab before the choice and the top: none past - the ru
   assert.equal(words.craftXpLine(dagger, 99, 'Smithing', { limit: law.craftLimit?.('smithing', { smithing: 99 }, PROF_XP_MAX - 505) }), FIRST(5, 'Smithing'), 'room for it all: the line as ever');
 });
 
-test('CRAFT-LIMIT-SAID the law: craftLimit is craftXpCap\'s ceiling with its room and the crafts that hold it, in the tab\'s order - two others past 50 hold a craft, one does not, its own rank never, a discipline its craft\'s, a gathering track never; craftLimitOf reads it off the service\'s track views by their XP; the host hands the craft\'s word the book\'s limit in its one call (mutants: the order; the room\'s floor; the views\' ranks off their XP)', () => {
-  const L = (p, ranks, xp) => law.craftLimit?.(p, ranks, xp);
-  assert.deepEqual(L('smithing', { provisioning: 55, building: 60 }, HELD), { cap: HELD, room: 0, by: ['building', 'provisioning'], rank: 50 }, 'the tab\'s order, not the ranks\'');
-  assert.deepEqual(L('smithing', { provisioning: 55, building: 60 }, HELD + 40), { cap: HELD, room: 0, by: ['building', 'provisioning'], rank: 51 }, 'never a room below none - and held at its own 51 (AUDIT FB1018f L5-2)');
-  assert.deepEqual(L('smithing', { provisioning: 55, building: 50 }, HELD), { cap: PROF_XP_MAX, room: PROF_XP_MAX - HELD, by: [], rank: 100 }, '50 is not past');
-  assert.deepEqual(L('smithing', { smithing: 90, building: 60 }, xpForRank(90)), { cap: PROF_XP_MAX, room: PROF_XP_MAX - xpForRank(90), by: [], rank: 100 }, 'its own rank never counted');
-  assert.deepEqual(L('cooking', { smithing: 60, building: 51, outfitting: 70 }, 100), { cap: HELD, room: HELD - 100, by: ['smithing', 'building', 'outfitting'], rank: 50 }, 'a discipline its craft\'s; three past, all named');
+test('CRAFT-LIMIT-SAID the law: craftLimit is craftXpCap\'s ceiling with its room and the crafts that hold it, in the tab\'s order - a craft its player has not specialized in is held at 50, waiting on the choice while a place is left and held by the two that hold them once none is; one specialized in rises, its own rank never counted, a discipline its craft\'s, a gathering track never; craftLimitOf reads it off the service\'s track views by their XP and their places; the host hands the craft\'s word the book\'s limit in its one call (mutants: the order; the room\'s floor; the views\' ranks off their XP; the choice\'s arm)', () => {
+  const L = (p, ranks, xp, chosen) => law.craftLimit?.(p, ranks, xp, chosen);
+  const HELD_BY = { held: true, choose: false }, CHOOSE_IT = { held: true, choose: true }, FREE = { held: false, choose: false };
+  assert.deepEqual(L('smithing', { provisioning: 55, building: 60 }, HELD), { cap: HELD, room: 0, by: ['building', 'provisioning'], rank: 50, ...HELD_BY }, 'the tab\'s order, not the ranks\'');
+  assert.deepEqual(L('smithing', { provisioning: 55, building: 60 }, HELD + 40), { cap: HELD, room: 0, by: ['building', 'provisioning'], rank: 51, ...HELD_BY }, 'never a room below none - and held at its own 51');
+  assert.deepEqual(L('smithing', { provisioning: 50, building: 60 }, HELD, ['provisioning']), { cap: HELD, room: 0, by: ['building', 'provisioning'], rank: 50, ...HELD_BY }, 'a craft specialized in at 50 holds its place');
+  assert.deepEqual(L('smithing', { provisioning: 55, building: 50 }, HELD), { cap: HELD, room: 0, by: [], rank: 50, ...CHOOSE_IT }, '50 holds no place: one is left, and the craft waits on its player\'s choice');
+  assert.deepEqual(L('smithing', { provisioning: 55, building: 50 }, HELD, ['smithing']), { cap: PROF_XP_MAX, room: PROF_XP_MAX - HELD, by: [], rank: 100, ...FREE }, 'specialized in, it rises');
+  assert.deepEqual(L('smithing', { smithing: 90, building: 60 }, xpForRank(90)), { cap: PROF_XP_MAX, room: PROF_XP_MAX - xpForRank(90), by: [], rank: 100, ...FREE }, 'its own rank never counted against it');
+  assert.deepEqual(L('cooking', { smithing: 60, building: 51, outfitting: 70 }, 100), { cap: HELD, room: HELD - 100, by: ['smithing', 'building', 'outfitting'], rank: 50, ...HELD_BY }, 'a discipline its craft\'s; three past, all named');
   // AUDIT FB1018f L5-2: three past (two crafts that crossed at once before L5-1 - players stand there, and nothing lowers a
   // track): the others hold it, never itself, AT ITS OWN RANK - its words were "holds Smithing at rank 50" at rank 60
   const three = L('smithing', { smithing: 60, building: 60, provisioning: 60 }, xpForRank(60));
-  assert.deepEqual(three, { cap: HELD, room: 0, by: ['building', 'provisioning'], rank: 60 }, 'three past: held where it stands');
-  const AT60 = 'Building and Provisioning are past Journeyman, so the crafter\'s limit holds Smithing at rank 60';
-  assert.equal(words.capLine('Smithing', { limit: three }, 60), `No Smithing experience: ${AT60}.`, 'the station\'s line');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
-  assert.equal(words.craftXpText(recipeById('dagger:silver'), { xp: 0, first: true }, 'Smithing', three), `(+0 Smithing experience. ${AT60})`, 'the craft\'s word');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
+  assert.deepEqual(three, { cap: HELD, room: 0, by: ['building', 'provisioning'], rank: 60, ...HELD_BY }, 'three past: held where it stands');
+  const AT60 = 'you specialize in Building and Provisioning, so Smithing stays at rank 60';
+  assert.equal(words.capLine('Smithing', { limit: three }, 60), `No Smithing experience: ${AT60}.`, 'the station\'s line');
+  assert.equal(words.craftXpText(recipeById('dagger:silver'), { xp: 0, first: true }, 'Smithing', three), `(+0 Smithing experience. Y${AT60.slice(1)})`, 'the craft\'s word');
   assert.equal(pages.xpLine({ xp: xpForRank(60), rank: 60 }, three), '36,000 / 36,000 XP - the crafter\'s limit holds it at rank 60', 'the tab: its own XP its ceiling, never "36,000 / 26,009 XP - ... at rank 50"');
-  assert.deepEqual(L('herbalism', { smithing: 60, building: 60 }, 5), { cap: PROF_XP_MAX, room: PROF_XP_MAX - 5, by: [], rank: 100 }, 'a gathering track never held');
+  assert.deepEqual(L('herbalism', { smithing: 60, building: 60 }, 5), { cap: PROF_XP_MAX, room: PROF_XP_MAX - 5, by: [], rank: 100, ...FREE }, 'a gathering track never held');
   for (const [p, ranks] of [['smithing', { provisioning: 55, building: 60 }], ['enchanting', { smithing: 51, building: 50 }], ['masonry', { smithing: 60, provisioning: 70 }]]) {
     assert.equal(L(p, ranks, 0)?.cap, law.craftXpCap(p, ranks), `${p}: craftXpCap's ceiling, the one the service binds`);
   }
   const views = [{ profession: 'building', xp: xpForRank(60), rank: 0 }, { profession: 'provisioning', xp: xpForRank(51), rank: 0 }, { profession: 'smithing', xp: HELD - 7, rank: 0 }, null];
-  assert.deepEqual(law.craftLimitOf?.(views, 'jewelcrafting'), { cap: HELD, room: 7, by: ['building', 'provisioning'], rank: 50 }, 'ranks the service\'s own, off the XP');
-  assert.deepEqual(law.craftLimitOf?.([], 'smithing'), { cap: PROF_XP_MAX, room: PROF_XP_MAX, by: [], rank: 100 }, 'no tracks read: no limit');
+  assert.deepEqual(law.craftLimitOf?.(views, 'jewelcrafting'), { cap: HELD, room: 7, by: ['building', 'provisioning'], rank: 50, ...HELD_BY }, 'ranks the service\'s own, off the XP');
+  const chosen = [{ profession: 'building', xp: xpForRank(60) }, { profession: 'smithing', xp: HELD - 7, pastJourneyman: true }];
+  assert.deepEqual(law.craftLimitOf?.(chosen, 'smithing'), { cap: PROF_XP_MAX, room: PROF_XP_MAX - HELD + 7, by: [], rank: 100, ...FREE }, 'a view specialized in: its place read');
+  assert.deepEqual(law.craftLimitOf?.([], 'smithing'), { cap: HELD, room: HELD, by: [], rank: 50, ...CHOOSE_IT }, 'no tracks read: a craft not specialized in');
   // THE HOSTS DO NOT GROW: world.js's craft word hands the book's limit in, in its one call
   assert.match(hostText('src/scenes/world.js'), /\$\{made\} \$\{craftXpText\(rec, r\.data, st\.xp, profBook\.limit\(rec\?\.profession\)\)\}\$\{paid \?/);
 });
@@ -608,7 +696,7 @@ test('AUDIT FB1018f L5-6 the Firmament\'s hand at the fire, the alchemy station 
   } finally { _resetFirmamentLiveForTests(); }
 });
 
-test('AUDIT FB1018f L5-8 the limit\'s rows in the player\'s language: German\'s and Russian\'s crafts joined with their own "und" and "и", the rule\'s two arms (Russian\'s named crafts at two past, its before-the-choice arm at one), the tab\'s ceiling and Master\'s word - each the table\'s row as formatMessage reads it (mutants: the crafts joined in English; Russian\'s arms swapped)', () => {
+test('AUDIT FB1018f L5-8 the limit\'s rows in the player\'s language: German\'s and Russian\'s crafts joined with their own "und" and "и", the rule with the crafts specialized in and with none, the tab\'s ceiling and Master\'s word - each the table\'s row as formatMessage reads it (mutants: the crafts joined in English)', () => {
   const two = law.craftLimit('smithing', { building: 60, provisioning: 55 }, HELD);
   try {
     for (const [lang, joined] of [['de', 'Building und Provisioning'], ['ru', 'Building и Provisioning']]) {
@@ -617,15 +705,14 @@ test('AUDIT FB1018f L5-8 the limit\'s rows in the player\'s language: German\'s 
       tm.patchLocaleTable(lang, 'Port_Strings', rows);
       tm.setLocale(lang);
       const say = (key, args) => tm.formatMessage(row.get(key), args);
-      assert.equal(words.capLine('Smithing', { limit: two }, 60), say('prof.page.craft.xpLimit', { room: 0, profession: 'Smithing', crafts: joined, rank: 50 }), `${lang}: the station's line`);
-      assert.equal(words.craftXpText(recipeById('dagger:silver'), { xp: 0, first: true }, 'Smithing', two), say('prof.craft.xpLimit', { xp: 0, profession: 'Smithing', crafts: joined, rank: 50 }), `${lang}: the craft's word`);
-      assert.equal(words.limitRuleLine(['building', 'provisioning']), say('prof.page.limit.rule', { max: 2, full: 'yes', crafts: joined, rank: 50 }), `${lang}: the rule, two past`);
-      assert.equal(words.limitRuleLine(['building']), say('prof.page.limit.rule', { max: 2, full: 'no', crafts: 'Building', rank: 50 }), `${lang}: the rule, one past`);
-      assert.ok(words.limitRuleLine(['building', 'provisioning']).includes(joined) && !words.limitRuleLine(['building']).includes('Building'), `${lang}: the crafts named at two past alone`);
+      assert.equal(words.capLine('Smithing', { limit: two }, 60), say('prof.page.craft.xpPlaces', { room: 0, profession: 'Smithing', crafts: joined, rank: 50 }), `${lang}: the station's line`);
+      assert.equal(words.craftXpText(recipeById('dagger:silver'), { xp: 0, first: true }, 'Smithing', two), say('prof.craft.xpPlaces', { xp: 0, profession: 'Smithing', crafts: joined, rank: 50 }), `${lang}: the craft's word`);
+      assert.equal(words.limitRuleLine(['building', 'provisioning']), say('prof.page.limit.specialize', { max: 2, count: 2, crafts: joined, rank: 50 }), `${lang}: the rule, two specialized in`);
+      assert.equal(words.limitRuleLine([]), say('prof.page.limit.specialize', { max: 2, count: 0, crafts: '', rank: 50 }), `${lang}: the rule, none`);
+      assert.ok(words.limitRuleLine(['building', 'provisioning']).includes(joined) && !words.limitRuleLine([]).includes('Building'), `${lang}: the crafts named once there are some`);
       assert.equal(words.craftXpText(recipeById('dagger:iron'), { xp: 0, first: true }, 'Smithing', law.craftLimit('smithing', { smithing: 100 }, PROF_XP_MAX)), say('prof.craft.xpTop', { xp: 0, profession: 'Smithing' }), `${lang}: Master's word`);
       assert.equal(pages.xpLine({ xp: HELD, rank: 50 }, two), say('prof.page.xpHeld', { xp: HELD, cap: HELD, rank: 50 }), `${lang}: the tab's ceiling`);
     }
-    assert.match(words.limitRuleLine(['building', 'provisioning']), /^Выше Подмастерья могут подняться только 2 ремесла\. Ваши — Building и Provisioning, поэтому остальные ваши ремёсла/);   // PLAIN-SWEEP: the row redrafted from the plain English
-    assert.match(words.limitRuleLine(['building']), /только 2 ремесла\. Как только 2 из ваших пройдут ранг 50/);
+    assert.match(words.limitRuleLine(['building', 'provisioning']), /50.*2.*Building и Provisioning/s, 'Russian\'s rule: the rank, the two places, then the crafts specialized in');
   } finally { tm.setLocale('en'); }
 });

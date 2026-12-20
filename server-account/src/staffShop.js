@@ -6,6 +6,7 @@
 // `shop_orders` as they stand, with each day's featured windows (SHOP_FEATURED) beside them; AURUM: and each day's wares
 // and what was bought of them for Aurum (`aurum_ledger`'s buys). Writes nothing.
 import { SHOP_WARES, SHOP_WARE_NAME, shopFeaturedOf } from '../../src/net/shopLaw.js';
+import { SCROLL_BUY_ID_LENGTH, SCROLL_LEDGER_KIND } from '../../src/net/scrollLaw.js';
 import { dailyWaresAt } from './aurum.js';
 import { AURUM_DAILY_FROM } from '../../src/net/aurumLaw.js';
 
@@ -31,7 +32,8 @@ export async function shopDemand(db, env, nowS, days = DEMAND_DAYS_DEFAULT) {
     db.prepare(`SELECT (paid_at / 86400) * 86400 AS day, ware, status, COUNT(*) AS c, SUM(cents) AS cents FROM shop_orders
       WHERE paid_at >= ?1 AND status IN ('paid', 'refunded', 'disputed') GROUP BY day, ware, status`).bind(from),
     db.prepare('SELECT id, ware, cents, refund, paid_at FROM shop_orders WHERE refund_owed = 1 ORDER BY paid_at LIMIT 100'),   // AUDIT-STOREFRONT S3
-    db.prepare("SELECT day * 86400 AS day, ref AS ware, COUNT(*) AS c, -SUM(amount) AS aurum FROM aurum_ledger WHERE kind = 'buy' AND day >= ?1 GROUP BY day, ref").bind(from / DAY_S),   // AURUM
+    db.prepare(`SELECT day * 86400 AS day, CASE kind WHEN '${SCROLL_LEDGER_KIND}' THEN substr(ref, 1, length(ref) - ${SCROLL_BUY_ID_LENGTH + 1}) ELSE ref END AS ware,
+      COUNT(*) AS c, -SUM(amount) AS aurum FROM aurum_ledger WHERE kind IN ('buy', '${SCROLL_LEDGER_KIND}') AND day >= ?1 GROUP BY day, ware`).bind(from / DAY_S),   // AURUM: a scroll's ref is its ware and its buy's id
   ]);
   const schedule = shopFeaturedOf(env?.SHOP_FEATURED);
   /** @type {any[]} */ const rows = [];

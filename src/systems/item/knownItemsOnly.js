@@ -23,6 +23,7 @@ import '../naval/treasureCharts.js';
 import '../pistolet.js';
 import '../professions/profTemplates.js';
 import '../rest/restItems.js';
+import '../scrolls/scrolls.js';
 import '../starfall/starglass.js';
 import '../survival/items.js';
 import '../thunderlock.js';

@@ -451,5 +451,7 @@
  "NPCs": "NPC (not PNG: the pane also names PNG files)",
  "Skin card (the profile's card)": "scheda Skin",
  "Rejected: (a refusal)": "Rifiutato:",
- "imprint (one use of a Legendary's power)": "impronta"
+ "imprint (one use of a Legendary's power)": "impronta",
+ "specialise in a craft (lets it pass rank 50, at most two crafts; not a specialisation perk)": "specializzarsi in (un mestiere)",
+ "Profession Scroll": "Pergamena della professione"
 }

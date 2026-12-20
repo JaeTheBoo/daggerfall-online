@@ -160,13 +160,14 @@ test('CRAFT3 law: ten tracks - the five that gather, the five that craft; eight 
   for (const p of PROFESSIONS) for (const r of SPEC_RANKS) assert.equal(SPECIALISATIONS[p.id][r].length, disciplinesOf(p.id).length > 1 ? 4 : 2, `${p.id} ${r}`);
 });
 
-test('CRAFT3 law: the crafter\'s limit two of five - a third craft past Journeyman stops at 50, a gathering track no craft, a discipline asked its craft\'s (a Ring held by Smithing\'s own rank never)', () => {
+test('CRAFT3 law: the crafter\'s limit two of five - a third craft past Journeyman stops at 50, and so does one not specialized in; a gathering track no craft, a discipline asked its craft\'s (a Ring held by Smithing\'s own rank never)', () => {
   const held = xpForRank(51) - 1;
   assert.equal(craftXpCap('provisioning', { smithing: 60, building: 51 }), held);
   assert.equal(craftXpCap('cooking', { smithing: 60, building: 51 }), held, 'a discipline its craft\'s');
   assert.equal(craftXpCap('jewelcrafting', { smithing: 60, building: 51 }), PROF_XP_MAX, 'its own craft never counted against it');
-  assert.equal(craftXpCap('provisioning', { smithing: 60, building: 50, mining: 90 }), PROF_XP_MAX, 'a gathering track no craft; 50 not past');
-  assert.equal(craftXpCap('enchanting', { jewelcrafting: 90, masonry: 90 }), PROF_XP_MAX, 'ranks are the tracks\' own - a discipline\'s key none');
+  assert.equal(craftXpCap('provisioning', { smithing: 60, building: 50, mining: 90 }, ['provisioning']), PROF_XP_MAX, 'a gathering track no craft; 50 not past');
+  assert.equal(craftXpCap('provisioning', { smithing: 60, building: 50 }), held, 'a craft not specialized in stops at 50');
+  assert.equal(craftXpCap('enchanting', { enchanting: 60, jewelcrafting: 90, masonry: 90 }), PROF_XP_MAX, 'ranks are the tracks\' own - a discipline\'s key none');
 });
 
 test('CRAFT3 law: each choice acts on its own discipline\'s work - a Master Jeweler\'s Masterwork points on a jewel alone, a Masterwright\'s on the smith\'s; every recipe and work keeps its discipline', () => {
@@ -209,7 +210,7 @@ test('CRAFT3 service: the merge\'s free change - no Marks, in effect at once, an
 
 test('CRAFT3 service source: every track read and credit is the craft\'s - the craft, the smelt, the brew, the seats\' choices; a free change its own row (source pins)', () => {
   const svc = src('server-account/src/professions.js');
-  assert.match(svc, /db\.prepare\('SELECT \* FROM prof_tracks WHERE player = \?1 AND char_id = \?2 AND profession = \?3'\)\.bind\(player, character, trackOf\(profession\)\);/);   // PIN MOVED (GATHER-SPEED): the track's read a statement, for a harvest's batch
+  assert.match(svc, /db\.prepare\(`SELECT \$\{TRACK_COLUMNS\} FROM prof_tracks t WHERE t\.player = \?1 AND t\.char_id = \?2 AND t\.profession = \?3`\)\.bind\(player, character, trackOf\(profession\)\);/);
   assert.match(svc, /const craft = trackOf\(prof\);/);
   assert.match(svc, /\.bind\(player\.id, character, rid, nowS, nonce, trackOf\(r\.xp\)\)\] : \[\]\),/);   // PIN MOVED (AUDIT FB1018f L5-1): the cap read in the statement (craftCapSql), no longer bound
   assert.match(svc, /const profession = trackOf\(asked\);/);
@@ -248,7 +249,7 @@ test('CRAFT3 page: the Professions tab lists the ten; Building\'s four cards a r
     assert.deepEqual(cards.slice(0, 4).map((c) => c.querySelector('.prof-cost')?.textContent ?? null), ['Change: free, once', 'Change: free, once', null, 'Change: free, once']);
     assert.match(root.textContent, /Masonry: Cut Stone, from Rough Stone/);
     assert.match(root.textContent, /Carpentry: Pine: staves, bows, arrows, the Basket, a plain single bed/);
-    assert.match(root.textContent, /Crafts above Journeyman: 1 of 2/);
+    assert.match(root.textContent, /Crafts you specialize in: 1 of 2/);
     assert.deepEqual(unlocksOf('building').map(([w, t]) => [w.split(':')[0], t]), [
       ['Carpentry', 1], ['Masonry', 1], ['Carpentry', 2], ['Masonry', 2], ['Carpentry', 3], ['Carpentry', 4], ['Carpentry', 5], ['Carpentry', 6],
     ], 'by tier, a tier\'s first discipline first');

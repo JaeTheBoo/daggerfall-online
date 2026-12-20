@@ -47,8 +47,8 @@
   {
     "name": "CRAFT3-law-cap-own-unmapped",
     "file": "src/net/professionLaw.js",
-    "old": "  const own = trackOf(profession);",
-    "new": "  const own = profession;",
+    "old": "  const own = trackOf(profession);\n  if (!isCraftTrack(own)) return PROF_XP_MAX;",
+    "new": "  const own = profession;\n  if (!isCraftTrack(own)) return PROF_XP_MAX;",
     "tests": [
       "test/net/craft3_five.test.js"
     ]
@@ -75,8 +75,8 @@
   {
     "name": "CRAFT3-service-view-unmapped",
     "file": "server-account/src/professions.js",
-    "old": "  return { profession: trackOf(profession), xp, rank: rankOfXp(xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
-    "new": "  return { profession, xp, rank: rankOfXp(xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
+    "old": "  return { profession: trackOf(profession), xp, rank: rankOfXp(xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}), ...placed };",
+    "new": "  return { profession, xp, rank: rankOfXp(xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}), ...placed };",
     "tests": [
       "test/net/craft3_five.test.js"
     ]
@@ -84,8 +84,8 @@
   {
     "name": "CRAFT3-service-free-unsaid",
     "file": "server-account/src/professions.js",
-    "old": "  return { profession: trackOf(profession), xp, rank: rankOfXp(xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
-    "new": "  return { profession: trackOf(profession), xp, rank: rankOfXp(xp), specs, respec: null, ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}) };",
+    "old": "  return { profession: trackOf(profession), xp, rank: rankOfXp(xp), specs, respec: null, ...(free.length ? { free } : {}), ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}), ...placed };",
+    "new": "  return { profession: trackOf(profession), xp, rank: rankOfXp(xp), specs, respec: null, ...(Object.keys(trial).length ? { trial } : {}), ...(lock ? { lock } : {}), ...placed };",
     "tests": [
       "test/net/craft3_five.test.js"
     ]

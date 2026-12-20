@@ -5,7 +5,9 @@
 // ledger's lines - what the finds, the challenges, the week's witnessed deeds (migration 0201's triggers) and the caches
 // gave, and what the pass and the shop's wares cost. So a refund takes a pack's Aurum back by its order's status. The law
 // both ends read is src/net/aurumLaw.js. AURUM-ONLY (2026-10-30): every ware is bought here (buyWare), money buys packs.
-import { shopCreditOf, shopClosure, shopOwns, shopWareById, shopOnSaleOf, shopFeaturedOf, shopDropped, shopSellable, shopPriceFor, shopRepeatable } from '../../src/net/shopLaw.js';
+import { shopCreditOf, shopClosure, shopOwns, shopWareById, shopOnSaleOf, shopFeaturedOf, shopDropped, shopSellable, shopPriceFor, shopRepeatable, shopConsumable } from '../../src/net/shopLaw.js';
+import { SCROLLS, SCROLL_BUY_ID_RE, SCROLL_LEDGER_KIND, scrollLedgerRef, scrollOfWare, scrollPostBatch, scrollRecord } from '../../src/net/scrollLaw.js';
+import { POST_SENDER } from '../../src/net/postLaw.js';
 import { AURUM_DEEDS, aurumSwitchOf, aurumDailyOf, aurumDayEndMs, aurumWeekOf, aurumWeekEndMs, aurumDealOf } from '../../src/net/aurumLaw.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { isDeveloper, holdsAll } from './titles.js';   // ADMIN-ALL: an admin holds every daily ware, so is sold none
@@ -105,6 +107,7 @@ export async function buyWare({ db, nowS }, player, body, env) {
   if (!w || !w.alone || shopRepeatable(w)) return { error: 'aurum-ware' };
   const deals = dailyWaresAt(env, nowS);
   if (!deals.includes(w.id) && !soldForAurum(env, w, nowS)) return { error: 'aurum-sale' };
+  if (shopConsumable(w)) return buyScroll({ db, nowS }, player, w, body, deals);
   if (holdsAll(player, env)) return { error: 'aurum-held' };   // ADMIN-ALL
   for (let i = 0; i < 3; i++) {
     const row = await aurumRow(db, player.id);
@@ -133,6 +136,63 @@ export async function buyWare({ db, nowS }, player, body, env) {
       continue;   // the row moved, or the balance fell under the price meanwhile: read again
     }
     return { ok: true, ware: w.id, spent: paid ? 0 : at.price, row: await db.prepare('SELECT * FROM players WHERE id = ?1').bind(player.id).first() };
+  }
+  return { error: 'aurum-busy' };
+}
+
+/** The row a buy answers with: the player as they stand after it. */
+/**
+ * The letter that brings a bought scroll.
+ * @param {'profession' | 'mastery'} kind
+ * @param {number} price - the Aurum it cost
+ * @returns {{ subject: string, body: string }}
+ */
+export function scrollLetter(kind, price) {
+  const name = SCROLLS[kind].name;
+  return {
+    subject: `Your ${name}`,
+    body: `Here is the ${name} you bought for ${price.toLocaleString('en-US')} Aurum. Claim it while you play the character who will read it. It cannot be traded.`,
+  };
+}
+
+const playerRowOf = (/** @type {any} */ db, /** @type {string} */ id) => db.prepare('SELECT * FROM players WHERE id = ?1').bind(id).first();
+
+/**
+ * A scroll bought for Aurum, after buyWare's checks: the price taken and the scroll's letter posted in one batch, the
+ * line written only while the balance covers it. `body.buy` is the page's id for this buy: a buy asked again under it
+ * (an answer lost) is answered with nothing spent, and two at once write one line between them. Answers buyWare's shape.
+ * @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} ware - a scroll's ware
+ * @param {any} body - `{ ware, price?, buy }` @param {ReadonlyArray<string>} deals - the day's deals
+ */
+export async function buyScroll({ db, nowS }, player, ware, body, deals) {
+  const scroll = scrollOfWare(ware.id);
+  if (!scroll || typeof body?.buy !== 'string' || !SCROLL_BUY_ID_RE.test(body.buy)) return { error: 'aurum-ware' };
+  const ref = scrollLedgerRef(ware.id, body.buy);
+  const boughtAlready = () => db.prepare('SELECT 1 AS x FROM aurum_ledger WHERE account = ?1 AND kind = ?2 AND ref = ?3').bind(player.id, SCROLL_LEDGER_KIND, ref).first();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (await boughtAlready()) return { ok: true, ware: ware.id, spent: 0, row: await playerRowOf(db, player.id) };
+    const row = await aurumRow(db, player.id);
+    if (!row) return { error: 'aurum-guest' };
+    const at = aurumPriceAt(row, ware, deals);
+    if (!at) return { error: 'aurum-ware' };
+    if (Number.isSafeInteger(body?.price) && body.price !== at.price) return { error: 'aurum-price', price: at.price };
+    const balance = balanceOfRow(row);
+    if (balance < at.price) return { error: 'aurum-short', balance };
+    const letter = scrollLetter(scroll.kind, at.price);
+    try {
+      await db.batch([
+        db.prepare(`INSERT INTO aurum_ledger (account, kind, ref, amount, day, at) SELECT ?1, ?2, ?3, ?4, ?5, ?6
+          WHERE ${AURUM_BALANCE_SQL} >= ?7`).bind(player.id, SCROLL_LEDGER_KIND, ref, -at.price, utcDay(nowS), nowS, at.price),
+        mustChange(db),
+        db.prepare(`INSERT INTO server_post (id, to_id, batch, sender, subject, body, item, sent_at)
+          VALUES (lower(hex(randomblob(12))), ?1, ?2, ?3, ?4, ?5, ?6, ?7)`)
+          .bind(player.id, scrollPostBatch(scroll.kind, body.buy), POST_SENDER, letter.subject, letter.body, JSON.stringify(scrollRecord(scroll.kind)), nowS),
+        mustChange(db),
+      ]);
+    } catch {
+      continue;   // the same buy written meanwhile, or the balance fell under the price: read again
+    }
+    return { ok: true, ware: ware.id, spent: at.price, row: await playerRowOf(db, player.id) };
   }
   return { error: 'aurum-busy' };
 }

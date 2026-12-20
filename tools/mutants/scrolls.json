@@ -1,0 +1,671 @@
+[
+  {
+    "name": "SCROLLS-a-retry-charged-again",
+    "file": "server-account/src/aurum.js",
+    "old": "    if (await boughtAlready()) return { ok: true, ware: ware.id, spent: 0, row: await playerRowOf(db, player.id) };",
+    "new": "    if (false) return { ok: true, ware: ware.id, spent: 0, row: await playerRowOf(db, player.id) };",
+    "tests": [
+      "test/server/scroll_buy.test.js"
+    ],
+    "note": "A buy asked again under its id is answered with nothing spent."
+  },
+  {
+    "name": "SCROLLS-the-letter-empty",
+    "file": "server-account/src/aurum.js",
+    "old": "JSON.stringify(scrollRecord(scroll.kind)), nowS),",
+    "new": "null, nowS),",
+    "tests": [
+      "test/server/scroll_buy.test.js"
+    ],
+    "note": "The letter holds the scroll."
+  },
+  {
+    "name": "SCROLLS-an-admin-shown-owning-one",
+    "file": "server-account/src/shop.js",
+    "old": "  shopOwns(player, w.id) || (!shopRepeatable(w) && !shopConsumable(w) && holdsAll(player, env));",
+    "new": "  shopOwns(player, w.id) || (!shopRepeatable(w) && holdsAll(player, env));",
+    "tests": [
+      "test/server/scroll_buy.test.js"
+    ],
+    "note": "An admin holds every cosmetic, never a scroll."
+  },
+  {
+    "name": "SCROLLS-a-new-id-every-press",
+    "file": "src/ui/accountFlow.js",
+    "old": "    if (pendingScrollBuy?.ware !== ware) {",
+    "new": "    if (true) {",
+    "tests": [
+      "test/server/scroll_buy.test.js"
+    ],
+    "note": "A buy with no answer is asked again under the same id."
+  },
+  {
+    "name": "SCROLLS-a-scroll-held",
+    "file": "src/net/shopLaw.js",
+    "old": "  return !!w && !shopRepeatable(w) && !shopConsumable(w) && worthLeft(w, shopHeldIds(row)) === 0;",
+    "new": "  return !!w && !shopRepeatable(w) && worthLeft(w, shopHeldIds(row)) === 0;",
+    "tests": [
+      "test/systems/scrolls/scrolls.test.js"
+    ],
+    "note": "A scroll is never owned, whatever the row names."
+  },
+  {
+    "name": "SCROLLS-a-scroll-priced-as-held",
+    "file": "src/net/shopLaw.js",
+    "old": "  if (shopConsumable(w)) return w.price;",
+    "new": "",
+    "tests": [
+      "test/systems/scrolls/scrolls.test.js"
+    ],
+    "note": "A scroll always costs its own price."
+  },
+  {
+    "name": "SCROLLS-named-before-one-is-listed",
+    "file": "src/ui/enhanced/enhancedShop.js",
+    "old": "    cosmeticNote.textContent = shopNoteText(sections.includes('scrolls'));",
+    "new": "    cosmeticNote.textContent = shopNoteText(true);",
+    "tests": [
+      "test/ui/shop_window.test.js"
+    ],
+    "note": "The shop names the scrolls only once one is listed."
+  },
+  {
+    "name": "SCROLLS-listed-off-sale",
+    "file": "server-account/src/shop.js",
+    "old": "    if (shopConsumable(w) && !onSale) continue; // a scroll is never held, so one off sale has nothing to show",
+    "new": "    if (false) continue; // a scroll is never held, so one off sale has nothing to show",
+    "tests": [
+      "test/server/scroll_buy.test.js"
+    ],
+    "note": "A scroll off sale is not on the card."
+  },
+  {
+    "name": "SCROLLS-voucher-unbound-to-its-character",
+    "file": "src/net/scrollVoucher.js",
+    "old": "signed(vault, `profession:${characterId}:${w}`)",
+    "new": "signed(vault, `profession::${w}`)",
+    "tests": [
+      "test/systems/scrolls/scrollread.test.js"
+    ],
+    "note": "A voucher is signed for one character."
+  },
+  {
+    "name": "SCROLLS-voucher-unchecked",
+    "file": "src/net/scrollVoucher.js",
+    "old": "return want && sameSig(want, parts[2]) ? { w: parts[1] } : null;",
+    "new": "return { w: parts[1] };",
+    "tests": [
+      "test/server/prof_scroll_service.test.js",
+      "test/systems/scrolls/scrollread.test.js"
+    ],
+    "note": "A voucher not the home's makes nothing."
+  },
+  {
+    "name": "SCROLLS-the-whole-stack-taken",
+    "file": "src/systems/scrolls/scrolls.js",
+    "old": "  if ((held.stackCount ?? 1) > 1) held.stackCount -= 1;\n  else items.splice(items.indexOf(held), 1);",
+    "new": "  items.splice(items.indexOf(held), 1);",
+    "tests": [
+      "test/systems/scrolls/scrollread.test.js"
+    ],
+    "note": "A read takes one scroll off its stack."
+  },
+  {
+    "name": "SCROLLS-a-read-id-of-any-shape",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  profScroll: craft((a) => SCROLL_READ_ID_RE.test(a?.w)),",
+    "new": "  profScroll: craft(() => true),",
+    "tests": [
+      "test/server/charhome_scrolls.test.js"
+    ],
+    "note": "A read's id is 16 hex."
+  },
+  {
+    "name": "SCROLLS-kept-reads-unbounded",
+    "file": "src/net/realm/heldClock.js",
+    "old": "o.ps.filter(scrollKept).slice(-SCROLL_KEPT_MAX)",
+    "new": "o.ps.filter(scrollKept)",
+    "tests": [
+      "test/systems/scrolls/scrollread.test.js"
+    ],
+    "note": "The held clock keeps the newest reads alone."
+  },
+  {
+    "name": "SCROLLS-the-reset-not-made",
+    "file": "server-account/src/profScroll.js",
+    "old": "SET xp = CASE WHEN xp >= ?8 THEN ?4 ELSE xp END,",
+    "new": "SET xp = CASE WHEN xp >= ?8 THEN xp + 0 * ?4 ELSE xp END,",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "A read takes the craft back to rank 50."
+  },
+  {
+    "name": "SCROLLS-the-rank-100-choice-kept",
+    "file": "server-account/src/profScroll.js",
+    "old": "ELSE xp END, spec100 = NULL, spec100_at = NULL,",
+    "new": "ELSE xp END, spec100 = spec100, spec100_at = NULL,",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "The rank-100 choice goes with the ranks."
+  },
+  {
+    "name": "SCROLLS-a-voucher-used-twice",
+    "file": "server-account/src/profScroll.js",
+    "old": "    if (before) return settled(before, 'prof-scroll-used');",
+    "new": "    if (false) return settled(before, 'prof-scroll-used');",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "A read asked again answers as made."
+  },
+  {
+    "name": "SCROLLS-the-rank-unchecked",
+    "file": "server-account/src/profScroll.js",
+    "old": "    if (!holdsCraftPlace(rankOfXp(Number(track?.xp ?? 0)), placed)) return refuse('prof-scroll-rank');\n",
+    "new": "",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "A craft at 50 not specialized in, or below, is refused with the signed refusal."
+  },
+  {
+    "name": "SCROLLS-a-gathering-track-read",
+    "file": "server-account/src/profScroll.js",
+    "old": "    if (!isCraftTrack(profession)) return refuse('prof-scroll-craft');",
+    "new": "    if (false) return refuse('prof-scroll-craft');",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "A gathering track is never read."
+  },
+  {
+    "name": "SCROLLS-the-reset-unguarded",
+    "file": "server-account/src/profScroll.js",
+    "old": "WHERE player = ?1 AND char_id = ?2 AND profession = ?3 AND (xp >= ?8\n",
+    "new": "WHERE player = ?1 AND char_id = ?2 AND profession = ?3 AND (?8 > 0\n",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "A craft that fell to 50 before the batch is not reset."
+  },
+  {
+    "name": "SCROLLS-the-tree-never-cleared",
+    "file": "server-account/src/firmament.js",
+    "old": "  const fits = treeFault(unpackTree(tree), starsFor(track?.level ?? 1), craftPointsFor(Object.values(ranks))) === null;",
+    "new": "  const fits = treeFault(unpackTree(tree), starsFor(track?.level ?? 1), craftPointsFor(Object.values(ranks))) !== 'never';",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "A tree the Craft points no longer pay for is cleared."
+  },
+  {
+    "name": "SCROLLS-the-tree-always-cleared",
+    "file": "server-account/src/firmament.js",
+    "old": "  const fits = treeFault(unpackTree(tree), starsFor(track?.level ?? 1), craftPointsFor(Object.values(ranks))) === null;",
+    "new": "  const fits = false && treeFault(unpackTree(tree), starsFor(track?.level ?? 1), craftPointsFor(Object.values(ranks))) === null;",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "A tree the Craft points still pay for is kept."
+  },
+  {
+    "name": "SCROLLS-the-route-unrouted",
+    "file": "server-account/src/index.js",
+    "old": "          '/v1/prof/scroll': () => readProfScroll(ctx, who.player, env, body),   // a Profession Scroll's read (profScroll.js)\n",
+    "new": "",
+    "tests": [
+      "test/scenes/profscrollhost.test.js",
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "The read has its route."
+  },
+  {
+    "name": "SCROLLS-a-read-taken-twice",
+    "file": "server/src/scrollActs.js",
+    "old": "    return kept.some((e) => e.w === a?.w) ? 'paid' : null;",
+    "new": "    return null;",
+    "tests": [
+      "test/server/charhome_scrolls.test.js"
+    ],
+    "note": "The same read under another id takes nothing."
+  },
+  {
+    "name": "SCROLLS-a-read-with-no-key",
+    "file": "server/src/scrollActs.js",
+    "old": "    if (!env?.VAULT_KEY) return 'judge';\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_scrolls.test.js"
+    ],
+    "note": "A home with no vault key takes no scroll."
+  },
+  {
+    "name": "SCROLLS-given-back-with-no-refusal",
+    "file": "server/src/scrollActs.js",
+    "old": "  return (await scrollRefusalTrue(env?.VAULT_KEY, characterId, taken.w, a?.sig)) ? null : 'refund';",
+    "new": "  return null;",
+    "tests": [
+      "test/server/charhome_scrolls.test.js"
+    ],
+    "note": "A scroll comes back on the service's refusal alone."
+  },
+  {
+    "name": "SCROLLS-given-back-twice",
+    "file": "server/src/scrollActs.js",
+    "old": "  if (!taken || taken.r === 1) return 'refund';",
+    "new": "  if (!taken) return 'refund';",
+    "tests": [
+      "test/server/charhome_scrolls.test.js"
+    ],
+    "note": "A scroll comes back once."
+  },
+  {
+    "name": "SCROLLS-a-kept-read-forgotten-with-the-money-acts",
+    "file": "server/src/characterHome.js",
+    "old": "    const e = (heldOf(h.heldClock)?.ma ?? []).find((x) => x.i === i) ?? scrollReadKept(h.heldClock, k, i);",
+    "new": "    const e = (heldOf(h.heldClock)?.ma ?? []).find((x) => x.i === i);",
+    "tests": [
+      "test/server/charhome_scrolls.test.js"
+    ],
+    "note": "A read asked again is answered from what the home kept."
+  },
+  {
+    "name": "SCROLLS-read-offline",
+    "file": "src/scenes/profScrollHost.js",
+    "old": "  const served = () => actThroughHome() && book?.state?.scrolls === true;",
+    "new": "  const served = () => true;",
+    "tests": [
+      "test/scenes/profscrollhost.test.js"
+    ],
+    "note": "Offline, or against an old service, nothing is asked."
+  },
+  {
+    "name": "SCROLLS-the-voucher-not-carried",
+    "file": "src/scenes/profScrollHost.js",
+    "old": "    const r = await book.readScroll(read.profession, read.v);",
+    "new": "    const r = await book.readScroll(read.profession, '');",
+    "tests": [
+      "test/scenes/profscrollhost.test.js"
+    ],
+    "note": "The read carries the home's voucher."
+  },
+  {
+    "name": "SCROLLS-the-scroll-not-given-back",
+    "file": "src/scenes/profScrollHost.js",
+    "old": "    if (typeof rs === 'string' && SCROLL_SIG_RE.test(rs)) return giveBack({ ...read, rs }, refusal);",
+    "new": "    if (false) return giveBack({ ...read, rs }, refusal);",
+    "tests": [
+      "test/scenes/profscrollhost.test.js"
+    ],
+    "note": "A refused read's scroll comes back."
+  },
+  {
+    "name": "SCROLLS-a-kept-read-dropped",
+    "file": "src/scenes/profScrollHost.js",
+    "old": "    if (tries >= KEPT_TRIES_MOST) {",
+    "new": "    if (tries >= 1) {",
+    "tests": [
+      "test/scenes/profscrollhost.test.js"
+    ],
+    "note": "A read the service did not answer is kept."
+  },
+  {
+    "name": "SCROLLS-kept-for-ever",
+    "file": "src/scenes/profScrollHost.js",
+    "old": "    if (tries >= KEPT_TRIES_MOST) {",
+    "new": "    if (tries >= KEPT_TRIES_MOST * 100) {",
+    "tests": [
+      "test/scenes/profscrollhost.test.js"
+    ],
+    "note": "A read is let go after its tries."
+  },
+  {
+    "name": "SCROLLS-a-final-refusal-kept",
+    "file": "src/scenes/profScrollHost.js",
+    "old": "    if (FINAL_REFUSALS.includes(r?.error)) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/scenes/profscrollhost.test.js"
+    ],
+    "note": "A read refused for good is let go at once."
+  },
+  {
+    "name": "SCROLLS-a-second-scroll-taken",
+    "file": "src/scenes/profScrollHost.js",
+    "old": "    if (kept?.v) return finish(kept);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/profscrollhost.test.js"
+    ],
+    "note": "A kept read with its voucher asks the service, not the home."
+  },
+  {
+    "name": "SCROLLS-a-kept-read-with-no-voucher-dropped",
+    "file": "src/scenes/profScrollHost.js",
+    "old": "    const read = { ...(kept ?? { i: mintScrollReadId(), w: mintScrollReadId(), n: 0 }), profession };",
+    "new": "    const read = { i: mintScrollReadId(), w: mintScrollReadId(), n: 0, profession };",
+    "tests": [
+      "test/scenes/profscrollhost.test.js"
+    ],
+    "note": "A read with no voucher is asked again under its own ids."
+  },
+  {
+    "name": "SCROLLS-a-late-answer-unheard",
+    "file": "src/scenes/profScrollHost.js",
+    "old": "{ w: read.w }, { id: read.i, onLate: lateTaken });",
+    "new": "{ w: read.w }, { id: read.i });",
+    "tests": [
+      "test/scenes/profscrollhost.test.js"
+    ],
+    "note": "A late answer finishes the read."
+  },
+  {
+    "name": "SCROLLS-a-read-never-taken-kept",
+    "file": "src/scenes/profScrollHost.js",
+    "old": "    if (!actWaiting() && heldNow() < 1) forget();\n",
+    "new": "",
+    "tests": [
+      "test/scenes/profscrollhost.test.js"
+    ],
+    "note": "A read the home never took, with no scroll left, is let go."
+  },
+  {
+    "name": "SCROLLS-the-press-read-at-once",
+    "file": "src/ui/professions/profScrollPress.js",
+    "old": "      if (!kept && armedFor !== profession) {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/systems/scrolls/scrollread.test.js"
+    ],
+    "note": "The first press arms it."
+  },
+  {
+    "name": "SCROLLS-a-press-on-a-craft-at-50",
+    "file": "src/ui/professions/profScrollPress.js",
+    "old": "held > 0 && holdsCraftPlace(track.rank, track.pastJourneyman === true)",
+    "new": "held > 0",
+    "tests": [
+      "test/systems/scrolls/scrollread.test.js"
+    ],
+    "note": "A craft at 50 not specialized in shows no press."
+  },
+  {
+    "name": "MASTERY-the-scroll-kept",
+    "file": "src/systems/scrolls/masteryScroll.js",
+    "old": "  takeScroll(entity.items, 'mastery');\n",
+    "new": "",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js",
+      "test/server/charhome_masteryscroll.test.js"
+    ],
+    "note": "A read takes one Mastery Scroll from the pack."
+  },
+  {
+    "name": "MASTERY-the-climb-kept-in-the-sum",
+    "file": "src/systems/scrolls/masteryScroll.js",
+    "old": "  view.currentLevelUpSkillSum = heldSum(entity) - drop;",
+    "new": "  view.currentLevelUpSkillSum = heldSum(entity);",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js"
+    ],
+    "note": "The stored sum loses what the skill's climb past 100 adds."
+  },
+  {
+    "name": "MASTERY-the-levels-never-taken-back",
+    "file": "src/systems/scrolls/masteryScroll.js",
+    "old": "  if (plan.lost > 0) takeLevelsBack(entity, plan, a.s);",
+    "new": "  if (false) takeLevelsBack(entity, plan, a.s);",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js",
+      "test/server/charhome_masteryscroll.test.js"
+    ],
+    "note": "The levels the climb earned are taken back."
+  },
+  {
+    "name": "MASTERY-the-skill-left-above-100",
+    "file": "src/systems/scrolls/masteryScroll.js",
+    "old": "  if (entity.skills[id] > SKILL_SOFT_CAP) entity.skills[id] = SKILL_SOFT_CAP;\n",
+    "new": "",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js",
+      "test/server/charhome_masteryscroll.test.js"
+    ],
+    "note": "The skill goes back to 100."
+  },
+  {
+    "name": "MASTERY-the-slot-kept",
+    "file": "src/systems/scrolls/masteryScroll.js",
+    "old": "  entity.masteredSkills = masteredSkills(entity).filter((skill) => skill !== id);",
+    "new": "  entity.masteredSkills = masteredSkills(entity);",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js",
+      "test/server/charhome_masteryscroll.test.js"
+    ],
+    "note": "The skill leaves the masteries and frees its slot."
+  },
+  {
+    "name": "MASTERY-the-climb-practice-kept",
+    "file": "src/systems/scrolls/masteryScroll.js",
+    "old": "  for (const key of CLIMB_SLOTS) if (Array.isArray(entity[key]) && id < entity[key].length) entity[key][id] = 0;\n",
+    "new": "",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js"
+    ],
+    "note": "The skill's uses and progress past 100 go."
+  },
+  {
+    "name": "MASTERY-no-progress-list",
+    "file": "src/systems/scrolls/masteryScroll.js",
+    "old": "  progressWhole(entity);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_masteryscroll.test.js"
+    ],
+    "note": "A save with no progress list sends one, so the home takes the answer."
+  },
+  {
+    "name": "MASTERY-the-path-kept",
+    "file": "src/systems/scrolls/masteryScroll.js",
+    "old": "  for (const path of plan.paths) entity[path.family === 'arcane' ? 'arcanePath' : 'martialPath'] = null;\n",
+    "new": "",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js"
+    ],
+    "note": "A path built on the skill is cleared."
+  },
+  {
+    "name": "MASTERY-a-plan-that-moved",
+    "file": "src/systems/scrolls/masteryScroll.js",
+    "old": "  if (a.n !== plan.lost) return",
+    "new": "  if (false) return",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js",
+      "test/ui/masteryscrollpanel.test.js"
+    ],
+    "note": "A read whose levels differ from the rule's own plan is refused."
+  },
+  {
+    "name": "MASTERY-points-unchecked",
+    "file": "src/systems/scrolls/masteryScroll.js",
+    "old": "  const giveWhy = giveBackRefusal(entity, plan, a.s);",
+    "new": "  const giveWhy = null;",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js"
+    ],
+    "note": "The points given back must add up to the pool."
+  },
+  {
+    "name": "MASTERY-below-the-class",
+    "file": "src/systems/scrolls/masteryScroll.js",
+    "old": "    if (give[index] > pointsAbove(entity.stats, plan.floors, index))",
+    "new": "    if (false)",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js"
+    ],
+    "note": "No attribute goes below the class's base."
+  },
+  {
+    "name": "MASTERY-the-roll-of-another-level",
+    "file": "src/systems/scrolls/masteryScroll.js",
+    "old": "hitPointsPerLevelUp(entity.career, entity.stats?.endurance ?? 0, levelRollsAt(entity, level))",
+    "new": "hitPointsPerLevelUp(entity.career, entity.stats?.endurance ?? 0, levelRollsAt(entity, level + 1))",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js"
+    ],
+    "note": "Each level's own seeded roll is taken back, so earning it again gives the same."
+  },
+  {
+    "name": "MASTERY-read-with-no-scroll",
+    "file": "src/systems/scrolls/masteryScroll.js",
+    "old": "  if (scrollsHeld(entity?.items, 'mastery') <= 0)",
+    "new": "  if (false)",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js",
+      "test/server/charhome_masteryscroll.test.js",
+      "test/ui/masteryscrollpanel.test.js"
+    ],
+    "note": "No read without a Mastery Scroll in the pack."
+  },
+  {
+    "name": "MASTERY-the-rule-unregistered",
+    "file": "src/systems/scrolls/scrollActs.js",
+    "old": ", masteryScroll: readMasteryScroll });",
+    "new": " });",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js"
+    ],
+    "note": "The judge's rule for the act is the law's."
+  },
+  {
+    "name": "MASTERY-the-act-unbounded",
+    "file": "src/net/realm/actKinds.js",
+    "old": "whole(a.n, 0, MASTERY_LEVELS_MOST)",
+    "new": "whole(a.n, 0, MASTERY_LEVELS_MOST + 1)",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js"
+    ],
+    "note": "The act's shape bounds the levels it takes back."
+  },
+  {
+    "name": "MASTERY-practice-held-kept",
+    "file": "src/systems/masterSkills.js",
+    "old": "  delete held[String(id)];\n",
+    "new": "",
+    "tests": [
+      "test/systems/scrolls/masteryscroll.test.js"
+    ],
+    "note": "The practice set aside while Master Skills was off goes with the mastery."
+  },
+  {
+    "name": "MASTERY-a-press-offline",
+    "file": "src/ui/scrolls/masteryScrollPanel.js",
+    "old": "export const masteryScrollReadable = (entity, id) => craftServed() && masteryScrollRefusal(entity, id) == null;",
+    "new": "export const masteryScrollReadable = (entity, id) => masteryScrollRefusal(entity, id) == null;",
+    "tests": [
+      "test/ui/masteryscrollpanel.test.js"
+    ],
+    "note": "The press shows only while a home holds the character."
+  },
+  {
+    "name": "MASTERY-read-with-points-unchosen",
+    "file": "src/ui/scrolls/masteryScrollPanel.js",
+    "old": "  read.disabled = reading || actWaiting() || giveBackRefusal(entity, plan, given) != null;",
+    "new": "  read.disabled = reading || actWaiting();",
+    "tests": [
+      "test/ui/masteryscrollpanel.test.js"
+    ],
+    "note": "The read waits until every point is chosen."
+  },
+  {
+    "name": "MASTERY-a-minus-past-the-floor",
+    "file": "src/ui/scrolls/masteryScrollPanel.js",
+    "old": "  lower.disabled = reading || given[index] >= pointsAbove(entity.stats, plan.floors, index) || givenTotal() >= plan.pool;",
+    "new": "  lower.disabled = reading || givenTotal() >= plan.pool;",
+    "tests": [
+      "test/ui/masteryscrollpanel.test.js"
+    ],
+    "note": "A minus stops at the attribute's floor."
+  },
+  {
+    "name": "SCROLLS-the-place-kept",
+    "file": "server-account/src/profScroll.js",
+    "old": "        db.prepare('DELETE FROM prof_places WHERE player = ?1 AND char_id = ?2 AND profession = ?3').bind(player.id, character, profession),\n",
+    "new": "",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "A read gives up the craft's place."
+  },
+  {
+    "name": "SCROLLS-the-place-read-before-the-batch",
+    "file": "server-account/src/profScroll.js",
+    "old": "\n              OR EXISTS (SELECT 1 FROM prof_places q WHERE q.player = ?1 AND q.char_id = ?2 AND q.profession = ?3))`,",
+    "new": "\n              OR 1)`,",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "A place given up meanwhile is not given up twice."
+  },
+  {
+    "name": "SCROLLS-a-press-on-a-place-unread",
+    "file": "src/ui/professions/profScrollPress.js",
+    "old": "holdsCraftPlace(track.rank, track.pastJourneyman === true)",
+    "new": "holdsCraftPlace(track.rank, false)",
+    "tests": [
+      "test/systems/scrolls/scrollread.test.js"
+    ],
+    "note": "A craft specialized in at 50 shows the press."
+  },
+  {
+    "name": "SCROLLS-art-palette-never-asked",
+    "file": "src/world/scrollArt.js",
+    "old": "        return dfLook(picture, lookSeed(SCROLL_ARCHIVE, SCROLL_ART[kind]), { grain: 0 });",
+    "new": "        return picture;",
+    "tests": [
+      "test/systems/scrolls/scrolls.test.js"
+    ],
+    "note": "Each picture is snapped to the player's palette."
+  },
+  {
+    "name": "SCROLLS-art-one-picture-for-both",
+    "file": "src/world/scrollArt.js",
+    "old": "  new URL(`../../vendor/ravenmore-icons/scroll-${kind}.png`, import.meta.url).href;",
+    "new": "  new URL(`../../vendor/ravenmore-icons/scroll-profession.png`, import.meta.url).href;",
+    "tests": [
+      "test/systems/scrolls/scrolls.test.js"
+    ],
+    "note": "Each scroll fetches its own picture."
+  },
+  {
+    "name": "SCROLLS-art-grain-added",
+    "file": "src/world/scrollArt.js",
+    "old": "{ grain: 0 });",
+    "new": "{ grain: 40 });",
+    "tests": [
+      "test/systems/scrolls/scrolls.test.js"
+    ],
+    "note": "The painting carries its own grain; none is added."
+  },
+  {
+    "name": "SCROLLS-tool-cord-takes-the-spiral",
+    "file": "tools/ravenmoreScrolls.mjs",
+    "old": "  (hue < 19 || hue > 340) && saturation > 0.5 && lightness > 0.24 && lightness < 0.7;",
+    "new": "  (hue < 25 || hue > 340) && saturation > 0.5 && lightness > 0.24 && lightness < 0.7;",
+    "tests": [
+      "test/systems/scrolls/scrolls.test.js"
+    ],
+    "note": "The spiral's brown is not the cord's orange-red."
+  },
+  {
+    "name": "SCROLLS-tool-box-height-ignored",
+    "file": "tools/ravenmoreScrolls.mjs",
+    "old": "  const scale = Math.min(box.width / source.width, box.height / source.height, 1);",
+    "new": "  const scale = Math.min(box.width / source.width, 1);",
+    "tests": [
+      "test/systems/scrolls/scrolls.test.js"
+    ],
+    "note": "The icon fits the box both ways."
+  }
+]

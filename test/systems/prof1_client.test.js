@@ -14,14 +14,14 @@ import { standService, T0, sessionStorageOf } from '../accountDb.mjs';
 import { accountProf, SESSION_KEY, accountRefusalText } from '../../src/net/accountClient.js';
 import { createProfBook, PROF_QUEUE_MS, PROF_KEPT_KEY } from '../../src/net/profBook.js';
 import { herbPatches, nodeKey, utcDayOfMs } from '../../src/net/nodeLaw.js';
-import { herbKey, HERB_ACT, BASKET_ACT } from '../../src/net/professionLaw.js';
+import { herbKey, HERB_ACT, BASKET_ACT, xpForRank } from '../../src/net/professionLaw.js';
 import { createHerbAct } from '../../src/systems/herbAct.js';
 import { mintMaterialItem, materialLabel, materialCountLabel, withdrawIntoPack, foodTemplate } from '../../src/systems/professions/profItems.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 import { mixCauldron, POTION_RECIPES, isIngredient } from '../../src/systems/potions.js';
 import { patchPlan, standPatches, patchFlats, PATCH_FLATS } from '../../src/scenes/herbHost.js';
 import { createToastQueue, PROF_TOASTS_MAX, PROF_TOAST_S } from '../../src/ui/professions/profHud.js';
-import { storesRows, xpLine, craftsAboveJourneyman } from '../../src/ui/professions/profPages.js';
+import { storesRows, xpLine, craftsSpecializedIn } from '../../src/ui/professions/profPages.js';
 import { mountNoticeBoard } from '../../src/ui/noticeWindow.js';
 import { foragingCustomItemsForGroup } from '../../src/systems/foraging/foragingInstall.js';
 import { FORAGING_GROUP, TOOL_TEMPLATES, FORAGING_TEMPLATES, FT } from '../../src/systems/foraging/foragingLaw.js';
@@ -309,7 +309,8 @@ test('PROF1 faces: the toasts - four at most, three seconds each (PROF0 8); the 
   assert.deepEqual(storesRows(stores, { sort: 'count' }, nameOf).map((r) => r.total), [12, 3, 1]);
   assert.equal(xpLine({ xp: 11900, rank: 34 }), '11,900 / 12,250 XP');
   assert.equal(xpLine({ xp: 100000, rank: 100 }), '100,000 XP - Master');
-  assert.equal(craftsAboveJourneyman(new Map([['smithing', { rank: 51 }], ['alchemy', { rank: 50 }], ['herbalism', { rank: 90 }]])), 1, 'only a craft above 50 counts; gathering is unlimited');
+  const views = new Map([['smithing', { profession: 'smithing', xp: xpForRank(51) }], ['building', { profession: 'building', xp: xpForRank(50) }], ['outfitting', { profession: 'outfitting', xp: xpForRank(50), pastJourneyman: true }], ['herbalism', { profession: 'herbalism', xp: xpForRank(90) }]]);
+  assert.deepEqual(craftsSpecializedIn(views), ['smithing', 'outfitting'], 'a craft past 50 or specialized in at it holds a place; gathering is unlimited');
 });
 
 test('PROF1 faces: THE WORK TAB - the region\'s Court writs under the Court\'s seal, Take only with the Stores to fill it, the day\'s count; a Take fills it (MODAL CONTRACT: one board, two tabs)', async () => {

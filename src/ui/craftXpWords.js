@@ -14,7 +14,7 @@
 // for about 3 days now. it is literally 1xp off of levelling up but everything I craft gives me 0xp"): WHAT A STATION
 // SAYS IS WHAT THE SERVICE CREDITS. The service pays an act its own law's XP with the Firmament's percent on it (FIRM1's
 // scaleXp - never on the first's XP), the first's XP laid on whole, all under the room its track has left (professionLaw
-// creditedXp): THE CRAFTER'S LIMIT (PROF0 3.2 - a craft that is not one of the character's two past Journeyman stops one
+// creditedXp): THE CRAFTER'S LIMIT (PROF0 3.2 - a craft that holds neither of the two places past Journeyman stops one
 // XP short of rank 51, professionLaw craftXpCap) or Master's top. A station's line read the act's own law alone (craftXp),
 // so at the limit the anvil promised "60 Smithing XP, and 500 more" and the craft paid none, and nothing in the game said
 // why. `pay` is what a station reads off the book (ui/professions/profPages.js craftPayOf): the limit over its track
@@ -53,7 +53,7 @@ import {
 } from '../net/professionLaw.js'; // FIRST-BUDGET: the bench's two works, each its first's share
 import { scaleXp } from '../net/firmament/firmamentLaw.js';
 
-/** @typedef {{ limit?: { cap: number, room: number, by: string[], rank: number }|null, pct?: number }} CraftPay */
+/** @typedef {{ limit?: { cap: number, room: number, by: string[], rank: number, held?: boolean, choose?: boolean }|null, pct?: number }} CraftPay */
 
 /** CRAFT-LIMIT-SAID: the crafts that hold a track at the limit, as the player's language lists them ("Building and
  *  Provisioning" - Intl.ListFormat's conjunction, ui/credits.js's way). @param {string[]} by track ids */
@@ -76,20 +76,26 @@ function craftsList(by) {
 export const paidXp = (xp, pay = {}) => creditedXp(scaleXp(xp, pay.pct ?? 0), pay.limit?.room ?? Infinity);
 
 /**
- * CRAFT-LIMIT-SAID: THE LINE A STATION SAYS IN PLACE OF AN ACT'S XP where its track cannot take `most` (the most the act
- * earns, its first's included, the Firmament's percent on it): the crafter's limit's - "No Smithing XP: Building and
- * Provisioning stand above Journeyman, and the crafter's limit holds Smithing at rank 50." (or "At most 9 Smithing XP"
- * where a little room is left) - or, where no limit holds it, Master's; '' where the track takes all of it. AUDIT FB1018f L5-2:
- * the rank the limit holds it at (professionLaw craftLimit's `rank`) - a track past its cap its own, never "at rank 50".
+ * The line a station says in place of an act's XP where its track cannot take `most` (the most the act earns, its
+ * first's included, the Firmament's percent on it): that specializing in the craft would raise it, that the two crafts
+ * specialized in hold it at its rank (professionLaw craftLimit's `rank`), or that it is at Master. Each says "No Smithing
+ * experience", or "At most 9" where a little room is left; '' where the track takes all of it.
  * @param {string} profession the track's name @param {CraftPay|null|undefined} pay @param {number} most
  */
 export function capLine(profession, pay, most) {
   const limit = pay?.limit;
   if (!limit || limit.room >= most) return '';
-  if (limit.by?.length) {
+  if (limit.choose) {
     return t(
-      'prof.page.craft.xpLimit',
-      "{room, plural, =0 {No {profession} experience} other {At most # {profession} experience}}: {crafts} are past Journeyman, so the crafter's limit holds {profession} at rank {rank}.",
+      'prof.page.craft.xpChoose',
+      '{room, plural, =0 {No {profession} experience} other {At most # {profession} experience}}: specialize in {profession} to raise it past rank {rank}.',
+      { room: limit.room, profession, rank: limit.rank },
+    );
+  }
+  if (limit.held) {
+    return t(
+      'prof.page.craft.xpPlaces',
+      '{room, plural, =0 {No {profession} experience} other {At most # {profession} experience}}: you specialize in {crafts}, so {profession} stays at rank {rank}.',
       { room: limit.room, profession, crafts: craftsList(limit.by), rank: limit.rank },
     );
   }
@@ -101,23 +107,15 @@ export function capLine(profession, pay, most) {
 }
 
 /**
- * CRAFT-LIMIT-SAID: WHAT THE PROFESSIONS TAB'S COUNT OF CRAFTS ABOVE JOURNEYMAN DOES (PROF0 3.2, DECIDED; kept by Mac at
- * CAP-OFF, Professions-Arc 40): a character raises only two crafts past it, and once two stand there every other craft
- * stops at rank 50, one XP short of 51 (professionLaw craftXpCap). FACT: nothing in the game lowers a track's XP (every
- * write to prof_tracks raises it or holds it; only deleting the character removes it), so the two are the character's
- * for good - the line says so, before the second is raised. `past` the crafts above Journeyman now, the tab's order.
- * @param {string[]} past track ids
+ * What the Professions tab's count of crafts specialized in does: a craft stops at rank 50 until its player specializes
+ * in it, and only two crafts can be (professionLaw craftXpCap). `places` the crafts specialized in now, the tab's order.
+ * @param {string[]} places track ids
  */
-export const limitRuleLine = (past) =>
+export const limitRuleLine = (places) =>
   t(
-    'prof.page.limit.rule',
-    'Only {max} crafts can rise past Journeyman{full, select, yes {. Yours are {crafts}, so your other crafts stop at rank {rank}} other {. Once {max} of yours pass rank {rank}, the others stop there}}. A craft never loses rank.',
-    {
-      max: CRAFTS_ABOVE_JOURNEYMAN,
-      full: past.length >= CRAFTS_ABOVE_JOURNEYMAN ? 'yes' : 'no',
-      crafts: craftsList(past),
-      rank: JOURNEYMAN_RANK,
-    },
+    'prof.page.limit.specialize',
+    'A craft stops at rank {rank} until you specialize in it, and you can specialize in only {max, number} crafts.{count, plural, =0 {} other { You specialize in {crafts}.}}',
+    { max: CRAFTS_ABOVE_JOURNEYMAN, count: places.length, crafts: craftsList(places), rank: JOURNEYMAN_RANK },
   );
 
 /**
@@ -247,19 +245,34 @@ export const masonWorksFirstLine = (rank, profession, pay = {}, owed = null) =>
  * and a first the top ate (200 paid at 99,800) was said as paid. L5-2: the rank the limit holds it at, the track's own
  * past its cap.
  * @param {any} r the recipe asked @param {{ xp?: number, first?: boolean, firstPaid?: boolean }|null|undefined} data the answer @param {string} profession
- * @param {{ room: number, by: string[], rank: number }|null} [limit]
+ * @param {{ room: number, by: string[], rank: number, held?: boolean, choose?: boolean }|null} [limit]
  */
 export function craftXpText(r, data, profession, limit = null) {
   if (data?.master === true) return t('prof.craft.master', "(a Master's work)"); // MASTER-ART: no experience past Master to say
   const xp = Number(data?.xp) || 0;
   if (limit?.room === 0) {
-    return limit.by?.length
-      ? t(
-          'prof.craft.xpLimit',
-          "(+{xp} {profession} experience. {crafts} are past Journeyman, so the crafter's limit holds {profession} at rank {rank})",
-          { xp, profession, crafts: craftsList(limit.by), rank: limit.rank },
-        )
-      : t('prof.craft.xpTop', '(+{xp} {profession} experience. {profession} is at Master)', { xp, profession });
+    if (limit.choose)
+      return t(
+        'prof.craft.xpChoose',
+        '(+{xp} {profession} experience. Specialize in {profession} to raise it past rank {rank})',
+        {
+          xp,
+          profession,
+          rank: limit.rank,
+        },
+      );
+    if (limit.held)
+      return t(
+        'prof.craft.xpPlaces',
+        '(+{xp} {profession} experience. You specialize in {crafts}, so {profession} stays at rank {rank})',
+        {
+          xp,
+          profession,
+          crafts: craftsList(limit.by),
+          rank: limit.rank,
+        },
+      );
+    return t('prof.craft.xpTop', '(+{xp} {profession} experience. {profession} is at Master)', { xp, profession });
   }
   if (!r || data?.first !== true) return t('prof.craft.xp', '(+{xp} {profession} experience)', { xp, profession });
   return (typeof data.firstPaid === 'boolean' ? data.firstPaid : firstCraftPays(r))

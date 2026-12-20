@@ -70,6 +70,26 @@ async function pursesOf(ctx, playerId, charId) {
   return { renown, stars: starsFor(renown), craft: craftPointsFor(Object.values(ranks)), ranks };
 }
 
+/**
+ * The steps a craft's reset adds to its own batch so the character's tree stays within its purses (profScroll.js). With
+ * no tree, none. A tree the lower Craft points still pay for is held to the one read here. Any other is cleared, its
+ * stars given back with no silver spent, as a respec clears one. `ranks` are the tracks' ranks after the reset.
+ * @param {{ db: any }} ctx @param {string} playerId @param {string} charId @param {Record<string, number>} ranks
+ * @param {number} nowS @returns {Promise<{ steps: any[], cleared: boolean }>}
+ */
+export async function firmamentKeptWithin(ctx, playerId, charId, ranks, nowS) {
+  const { db } = ctx;
+  const row = await firmStatement(db, playerId, charId).first();
+  const tree = typeof row?.tree === 'string' ? row.tree : '';
+  if (!tree) return { steps: [], cleared: false };
+  const track = await renownTrackOf(ctx, playerId, charId);
+  const fits = treeFault(unpackTree(tree), starsFor(track?.level ?? 1), craftPointsFor(Object.values(ranks))) === null;
+  const step = fits
+    ? db.prepare('UPDATE firmament SET updated_at = updated_at WHERE player = ?1 AND char_id = ?2 AND tree = ?3').bind(playerId, charId, tree)
+    : db.prepare("UPDATE firmament SET tree = '', updated_at = ?4 WHERE player = ?1 AND char_id = ?2 AND tree = ?3").bind(playerId, charId, tree, nowS);
+  return { steps: [step, mustChange(db)], cleared: !fits };
+}
+
 /** What the window reads: the tree, the purses and what is left in them, and the refund's price. */
 function view(tree, purses, extra = {}) {
   return {

@@ -2125,7 +2125,12 @@ ${badgeCss()}
 .px-mside { flex: 0 0 132px; display: flex; justify-content: flex-end; }
 .px-mtag { color: #9c937d; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
 .px-mtag.gold { color: #f0d77a; }
-.px-mbtn { min-height: 34px; min-width: 104px; }
+/* A row's Master and Read scroll presses are small, beside a bar no taller than a line; a mastered row stands its tag
+   over its press, so the two fit the side column. A touch screen keeps a press a finger can hit. */
+.px-mrow2.is-mastered .px-mside { flex-direction: column; align-items: flex-end; gap: 4px; }
+.px-mside .act.px-mbtn { min-height: 0; min-width: 0; padding: 3px 10px; font-size: 11px; line-height: 1.3;
+  letter-spacing: 0.1em; white-space: nowrap; }
+@media (pointer: coarse) { .px-mside .act.px-mbtn { min-height: 32px; } }
 /* AUDIT SCHOOLS (L4 5): the Specialisation card - its two schools beside the name; on a phone each path's description
    takes the card's width and its button or tag stands under it (a 132px side column left the words a 120px strip) */
 .px-spec .px-spec-schools { color: #9c937d; font-size: 12px; letter-spacing: 0.08em; white-space: normal; text-align: right; }

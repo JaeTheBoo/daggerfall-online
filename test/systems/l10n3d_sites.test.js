@@ -144,6 +144,7 @@ const ROUTED = {
   'src/ui/quest/questRail.js': 1,   // GUIDE3 (main): the journal's date header read off the language's dateFormatString
   'src/ui/saveTile.js': 1,
   'src/ui/saveWindow.js': 18,
+  'src/ui/scrolls/masteryScrollPanel.js': 1,
   'src/ui/settings/settingsCopy.js': 6,
   'src/ui/settings/settingsLaw.js': 15,
   'src/ui/spell/spellIconPickerWindow.js': 1,

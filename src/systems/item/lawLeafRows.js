@@ -12,6 +12,7 @@ import { WEIR_KEY_LAW_ROW } from '../eliteGates/weirKeyRow.js';
 import { SOUL_CAKE_LAW_ROW, HEARTH_OFFERING_LAW_ROW } from '../festival/festivalRows.js';
 import { STARGLASS_LAW_ROW } from '../starfall/starglassRow.js';
 import { LOCKPICK_LAW_ROW } from '../lockpick/lockpickRow.js';
+import { SCROLL_LAW_ROWS } from '../../net/scrollLaw.js';
 
 /** The rows, by their template's index. */
 export const LAW_ONLY = new Map(
@@ -25,6 +26,7 @@ export const LAW_ONLY = new Map(
     HEARTH_OFFERING_LAW_ROW,
     STARGLASS_LAW_ROW,
     LOCKPICK_LAW_ROW,
+    ...SCROLL_LAW_ROWS,
   ]).map((t) => [t.index, t]),
 );
 

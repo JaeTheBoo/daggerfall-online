@@ -86,10 +86,13 @@ import { armoryKitOk, armoryKitPieces } from '../net/armoryLaw.js'; // ARMORY: t
 import { armoryPieceName } from './armoryText.js'; // ARMORY: a piece's name in the card's note
 import { effectKitOk, effectWorn } from '../net/effectLaw.js'; // STOREFRONT: the effects kit a wardrobe states
 import { effectName, effectsHeldOf } from './effectText.js'; // STOREFRONT: an effect's name in the card's note
-import { shopCardOf, shopWareById, SHOP_WARE_NAME } from '../net/shopLaw.js'; // SHOP: the shop's card on the account read
+import { shopCardOf, shopWareById, SHOP_WARE_NAME, shopConsumable } from '../net/shopLaw.js'; // SHOP: the shop's card on the account read
 import { passCardOf, passSeasonById } from '../net/battlePassLaw.js'; // STOREFRONT: and the season's card beside it
 import { passGrantName, PASS_SEASON_TEXT } from './passText.js'; // PASS-PANELS: an item's and a season's name in the card's note
 import { aurumCardOf } from '../net/aurumLaw.js'; // AURUM: and the Aurum's
+
+/** A scroll buy's id in bytes: 16 hex, as net/scrollLaw.js SCROLL_BUY_ID_RE reads it. */
+const SCROLL_BUY_BYTES = 8;
 
 /** SHOP: a ware's name as the arrival's note says it - a piece's and an effect's in the player's language (STOREFRONT),
  *  the rest the shop's own. */
@@ -289,7 +292,7 @@ export const NAME_AS_NOTE = Object.freeze({
  * @param {() => void} [deps.onChange]  called after every state change, so the renderer repaints without polling
  * @param {() => number} [deps.now]  the epoch clock, ms - NAME-AS's stamp
  * @param {(ms: number) => Promise<unknown>} [deps.wait]  a pause between two asks of a Discord sign-in's answer
- * @param {(b: Uint8Array) => Uint8Array} [deps.random]  random bytes, for the word a Discord sign-in is collected with
+ * @param {(b: Uint8Array) => Uint8Array} [deps.random]  random bytes, for the word a Discord sign-in is collected with and a scroll buy's id
  */
 export function AccountFlow({
   io,
@@ -362,6 +365,18 @@ export function AccountFlow({
    *  a local: `forgetSession` can run from any arm and a stale copy is
    *  how a signed-out card goes on sending a dead credential. */
   const secret = () => storedSession(storage)?.secret ?? null;
+  /** A scroll buy the service has not yet answered: asked again (an answer lost), it is the same buy, never a second. */
+  let pendingScrollBuy = /** @type {{ ware: string, id: string } | null} */ (null);
+  /** The id a scroll buy of `ware` goes under: the pending one's, or a new one. @param {string} ware */
+  const scrollBuyIdFor = (ware) => {
+    if (pendingScrollBuy?.ware !== ware) {
+      const id = Array.from(random(new Uint8Array(SCROLL_BUY_BYTES)), (byte) =>
+        byte.toString(16).padStart(2, '0'),
+      ).join('');
+      pendingScrollBuy = { ware, id };
+    }
+    return pendingScrollBuy.id;
+  };
   const door = () => ({ ...io, secret: secret() });
 
   /** Move, clearing what belonged to the stage being left. The values
@@ -1173,13 +1188,16 @@ export function AccountFlow({
   self.buyWare = async (/** @type {string} */ ware, /** @type {number|undefined} */ price) => {
     if (self.busy || self.stage !== 'in') return false;
     const asked = secret();
+    const isScroll = shopConsumable(shopWareById(ware));
+    const buyId = isScroll ? scrollBuyIdFor(ware) : undefined;
     self.busy = true;
     self.error = '';
     self.note = '';
     changed();
     try {
-      const r = await ask(() => buyAurumWare(door(), ware, price));
+      const r = await ask(() => buyAurumWare(door(), ware, price, buyId));
       if (!r) return false;
+      if (isScroll && (r.ok || String(r.error).startsWith('aurum-'))) pendingScrollBuy = null;
       if (!r.ok) {
         refuse(accountRefusalText(r.error));
         if (
@@ -1201,9 +1219,17 @@ export function AccountFlow({
       };
       self.aurum = aurumCardOf(r.data.aurum) ?? self.aurum;
       self.busy = false;
-      self.note = t('account.flow.aurumBought', '{name} is yours. Wear it here or from your profile.', {
-        name: arrivedName(ware),
-      });
+      self.note = isScroll
+        ? t(
+            'account.flow.scrollBought',
+            'The {name} is in your mailbox. Claim it while you play the character who will read it.',
+            {
+              name: arrivedName(ware),
+            },
+          )
+        : t('account.flow.aurumBought', '{name} is yours. Wear it here or from your profile.', {
+            name: arrivedName(ware),
+          });
       adoptIdentity(storage, {
         glyphs: r.data.glyphs,
         glyphsOff: r.data.glyphsOff,
