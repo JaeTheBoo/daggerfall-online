@@ -33,8 +33,8 @@
   {
     "name": "START1-start-name-case-sensitive",
     "file": "src/systems/starts/starts.js",
-    "old": "  return START_QUESTS.some((s) => s.toUpperCase() === n);",
-    "new": "  return START_QUESTS.some((s) => s === String(questName ?? ''));",
+    "old": "export const isStartQuestName = (questName) => START_QUESTS.includes(upperName(questName));",
+    "new": "export const isStartQuestName = (questName) => START_QUESTS.includes(String(questName ?? ''));",
     "tests": [
       "test/systems/starts/start1_bay.test.js"
     ]
@@ -52,7 +52,7 @@
   {
     "name": "START1-family-dropped",
     "file": "src/systems/questlines/qlFamilies.js",
-    "old": "  MainQuest: Object.freeze([...START_QUESTS]),\n});",
+    "old": "  MainQuest: LIVE_START_QUESTS,\n});",
     "new": "});",
     "tests": [
       "test/systems/starts/start1_bay.test.js",

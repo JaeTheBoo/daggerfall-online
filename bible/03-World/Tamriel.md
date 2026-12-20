@@ -96,13 +96,16 @@ and `Arena-Provinces.md`.
   slice, and a slice ends sooner when its idle period is spent.
 - **Saves from an older land** (`src/world/tamriel/landCarry.js`, `landLaw.js`, wired by
   `src/scenes/landCarryHost.js`). A save carries the land past the Bay it was made on (`land`, `LAND_LAW`); one
-  with none was made on Daggerfall's traced map. Such a save is carried once, as it loads. A player who stood past
-  the Bay wakes in a town, told so: the Arena or lore place or capital the save names, where it still stands, else
-  the town nearest the spot the save stood on, carried onto the lore land by how the cities near it moved
-  (`PICTURE_CITIES`). The landing is the "landed elsewhere" one: the helm is let go and the horse and wagon called.
+  with none was made on Daggerfall's traced map. Such a save is carried once, as it loads, before the character reads
+  it (`carryPastLand`), so the character never holds a record the land moved. A dungeon's own load hands such a save
+  to the world's load. Once the save's quests are restored, a player who stood past the Bay wakes in a town, told so
+  (`carriedTown`): the Arena or lore place or capital the save names, where it still stands, else the town nearest
+  the spot the save stood on, carried onto the lore land by how the cities near it moved (`PICTURE_CITIES`). The
+  landing is the "landed elsewhere" one: the helm is let go and the horse and wagon called.
 - **What a carried save lets go.** Past the Bay the Recall mark and the boarding spot are cleared, a waiting dragon
-  goes away until called, a parked wagon or loose horse goes to the stable, and the portal book's houses and the
-  scene cache's towns are dropped. A world save names the place it stands in (`world.place`), where that place keeps
+  goes away until called, a parked wagon or loose horse goes to the stable, and the scene cache's towns are dropped.
+  The Portal Book keeps its spots: each follows its town when the book opens (`bible/06-Systems/Portal-Stone.md`,
+  "A spot follows its town"). A world save names the place it stands in (`world.place`), where that place keeps
   its id, so a later land carries it there. The countryside's, the lairs' and the spawned dungeons' ids are made from
   their pixel, so they carry nothing. A countryside home is given back instead (`bible/06-Systems/Online-Arc.md`,
   "A home on moved ground").

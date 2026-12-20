@@ -6,7 +6,8 @@
 import { ChoiceWindow } from '../ui/talkWindow.js';
 import { doorWorldNormal, closestDoorTo, EXIT_DOOR_OFFSET } from '../player/enterExit.js';
 import { isPortalStone } from '../systems/gate/gateSpoils.js';
-import { PORTAL_BOOK_TEXT as TEXT, PORTAL_BOOK_MAX, keepPortalSpot, forgetPortalSpot, portalSpotLabel, portalSpotOf, readPortalBook } from '../systems/portalBook.js';
+import { PORTAL_BOOK_TEXT as TEXT, PORTAL_BOOK_MAX, keepPortalSpot, forgetPortalSpot, portalBookOnLand, portalSpotLabel, portalSpotOf, readPortalBook } from '../systems/portalBook.js';
+import { COUNTRY_SOURCE } from '../world/tamrielCountry.js';
 
 /** A spot's key on the book's list: 1..9, then 0 for the tenth. */
 const keyOf = (/** @type {number} */ i) => `Digit${(i + 1) % 10}`;
@@ -33,7 +34,7 @@ export function bookHouseOf(home, deed, building, mapId, siblings, feet, closed)
 /**
  * host = { townTalk, playerEntity, mode() 'exterior' | 'interior' | 'dungeon', house() bookHouseOf's answer or null,
  *          pixel() the map pixel the player stands on, townName(pixel) its location's name, campToWire(scene) -> native,
- *          openToSpot(spot) the stone's door, saved() the save owed }
+ *          openToSpot(spot) the stone's door, saved() the save owed, places the world's place registry or null }
  * @param {any} host
  */
 export function createPortalBookHost(host) {
@@ -45,6 +46,22 @@ export function createPortalBookHost(host) {
     if (!h) return null;
     const pixel = host.pixel();
     return portalSpotOf({ home: h.home, deed: h.deed, mapId: h.mapId, buildingKey: h.buildingKey, town: host.townName(pixel) ?? '', pixel, at: host.campToWire(h.landing), yaw: h.yaw });
+  }
+  /** The book brought onto today's land (portalBookOnLand), written back and saved where the land changed a spot.
+   *  Answers its spots and the lines that tell the player which spots moved and which were forgotten. */
+  function bookOnLand() {
+    const places = host.places ?? null;
+    const land = portalBookOnLand(host.playerEntity.portalBook, {
+      placeOf: (mapId) => places?.byMapId(mapId) ?? null,
+      countrysideKnown: !!places?.sources().includes(COUNTRY_SOURCE),
+    });
+    if (land.changed) {
+      host.playerEntity.portalBook = land.book;
+      host.saved?.();
+    }
+    const movedLines = land.moved.map((spot) => TEXT.moved(portalSpotLabel(spot)));
+    const forgottenLines = land.forgotten.map((spot) => TEXT.forgot(portalSpotLabel(spot)));
+    return { spots: land.book, told: [...movedLines, ...forgottenLines] };
   }
   function keep(spot) {
     const r = keepPortalSpot(host.playerEntity.portalBook, spot);
@@ -73,8 +90,8 @@ export function createPortalBookHost(host) {
   }
   /** THE BOOK OPENED - the pack's Use or a hotbar press. Answers true: the window always stands. */
   function open() {
-    const spots = book(), here = spotHere();
-    const lines = [TEXT.title(), TEXT.stones(portalStonesIn(host.playerEntity.items)), ...(spots.length ? [] : [TEXT.empty()]),
+    const { spots, told } = bookOnLand(), here = spotHere();
+    const lines = [TEXT.title(), TEXT.stones(portalStonesIn(host.playerEntity.items)), ...told, ...(spots.length ? [] : [TEXT.empty()]),
       ...(host.mode() === 'interior' && !here ? [TEXT.noHouse()] : [])];
     host.townTalk.showOverlay(new ChoiceWindow({
       lines,

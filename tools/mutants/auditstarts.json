@@ -85,136 +85,9 @@
     ]
   },
   {
-    "name": "AUDIT-STARTS-U3-a-press-answers-unseen",
-    "file": "src/ui/startChoice.js",
-    "old": "    if (i === this._shown) return this.pickIndex(i);",
-    "new": "    return this.pickIndex(i);",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-U3-canvas-press-picks",
-    "file": "src/ui/startChoice.js",
-    "old": "    return i >= 0 ? this.pressIndex(i) : false;",
-    "new": "    return i >= 0 ? this.pickIndex(i) : false;",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-U3-classic-story-unmarked",
-    "file": "src/ui/startChoice.js",
-    "old": "    this._shown = this.cursor;\n  }",
-    "new": "  }",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js",
-      "test/systems/starts/start2_provinces.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-U3-plus-story-unmarked",
-    "file": "src/ui/startChoice.js",
-    "old": "      this._shown = this.cursor;\n      return;",
-    "new": "      return;",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-P8-up-is-down",
-    "file": "src/ui/startChoice.js",
-    "old": "      step = move === 'up' ? n - 1 : 1;",
-    "new": "      step = 1;",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-P8-hover-rests-on-a-shut-start",
-    "file": "src/ui/startChoice.js",
-    "old": "    if (this.options[i] && !this.options[i].locked) this.cursor = i;",
-    "new": "    if (this.options[i]) this.cursor = i;",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-U3-plus-row-picks",
-    "file": "src/ui/enhanced/enhancedStartChoice.js",
-    "old": "    node.onclick = () => owner.pressIndex(i); // AUDIT STARTS U3: a tap selects, and answers once its story is up",
-    "new": "    node.onclick = () => owner.pickIndex(i); // AUDIT STARTS U3: a tap selects, and answers once its story is up",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-P3-plus-row-presses-the-cursor",
-    "file": "src/ui/enhanced/enhancedStartChoice.js",
-    "old": "    node.onclick = () => owner.pressIndex(i); // AUDIT STARTS U3: a tap selects, and answers once its story is up",
-    "new": "    node.onclick = () => owner.pressIndex(owner.cursor); // AUDIT STARTS U3: a tap selects, and answers once its story is up",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-P3-plus-face-kept-for-a-new-page",
-    "file": "src/ui/enhanced/enhancedStartChoice.js",
-    "old": "  if (face && face.owner !== owner) releaseStartChoiceFace(face.owner);\n  if (!face) face = buildFace(doc, owner);",
-    "new": "  if (!face) face = buildFace(doc, owner);",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-P4-chargen-race-unread",
-    "file": "src/systems/chargenSession.js",
-    "old": "race: made?.race ?? null",
-    "new": "race: null",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-P4-start-page-asked-first",
-    "file": "src/systems/chargenSession.js",
-    "old": "    asks.push((answer, made) => new StartChoiceScreen(",
-    "new": "    asks.unshift((answer, made) => new StartChoiceScreen(",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W3-any-pixel",
-    "file": "src/scenes/startsHost.js",
-    "old": "    return !!px && commissionIn((sd) => sd.worldPixel?.x === px.x && sd.worldPixel?.y === px.y);",
-    "new": "    return !!px && commissionIn((sd) => !!sd.worldPixel);",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W3-commission-found-still-inside",
-    "file": "src/scenes/startsHost.js",
-    "old": "      if (sd && lairIs(sd) && !q.getTask?.(FOUND)?.getTriggerValue?.()) return true;",
-    "new": "      if (sd && lairIs(sd)) return true;",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W3-any-quest",
-    "file": "src/scenes/startsHost.js",
-    "old": "      if (!q || q.questComplete || q.questTombstoned || !PROVINCE_QUESTS.has(String(q.questName).toUpperCase()))\n        continue;",
-    "new": "      if (!q || q.questComplete || q.questTombstoned) continue;",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
     "name": "AUDIT-STARTS-W5-never-healed",
     "file": "src/scenes/startsHost.js",
-    "old": "    if (!begun) for (const name of gameStartQuests(HAND_START_QUEST)) questMachine.startQuestByName(name);\n    return true;",
+    "old": "    if (!storyBegun) for (const name of gameStartQuests(HAND_START_QUEST)) questMachine.startQuestByName(name);\n    return true;",
     "new": "    return true;",
     "tests": [
       "test/systems/starts/auditstarts.test.js"
@@ -235,97 +108,25 @@
     "old": "const OPENED = new QuestSymbol('_opened_');",
     "new": "const OPENED = { name: '_opened_' };",
     "tests": [
-      "test/systems/starts/start2_provinces.test.js"
+      "test/systems/starts/start2_hand_writ.test.js"
     ]
   },
   {
     "name": "AUDIT-STARTS-V2-an-ended-start-a-writ",
     "file": "src/scenes/startsHost.js",
-    "old": "      if (!q || q.questComplete || q.questTombstoned || !carriesWrit(q.questName)) continue;",
-    "new": "      if (!q || !carriesWrit(q.questName)) continue;",
+    "old": "      if (!quest || quest.questComplete || quest.questTombstoned || !carriesWrit(quest.questName)) continue;",
+    "new": "      if (!quest || !carriesWrit(quest.questName)) continue;",
     "tests": [
-      "test/systems/starts/start2_provinces.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-Q5-begun-over-a-load",
-    "file": "src/scenes/startsHost.js",
-    "old": "      if (!live()) return;\n      const loc = landed ? (quests()?.startSiteOfId?.(startSiteId(start)) ?? null) : null;",
-    "new": "      const loc = landed ? (quests()?.startSiteOfId?.(startSiteId(start)) ?? null) : null;",
-    "tests": [
-      "test/systems/starts/start2_provinces.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-Q6-an-unlanded-trace-asked",
-    "file": "src/scenes/startsHost.js",
-    "old": "      const loc = landed ? (quests()?.startSiteOfId?.(startSiteId(start)) ?? null) : null;",
-    "new": "      const loc = quests()?.startSiteOfId?.(startSiteId(start)) ?? null;",
-    "tests": [
-      "test/systems/starts/start2_provinces.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-Q6-a-refused-start-left",
-    "file": "src/scenes/startsHost.js",
-    "old": "        if (!running(moved ? start.quest : HAND_START_QUEST)) machine?.()?.startQuestByName?.(HAND_START_QUEST);\n        return;",
-    "new": "        return;",
-    "tests": [
-      "test/systems/starts/start2_provinces.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W4-the-start-after-a-failed-move",
-    "file": "src/scenes/startsHost.js",
-    "old": "        then(moved ? start.quest : HAND_START_QUEST);",
-    "new": "        then(start.quest);",
-    "tests": [
-      "test/systems/starts/start2_provinces.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W6-the-door-at-the-pixel",
-    "file": "src/scenes/startsHost.js",
-    "old": "    await teleport(p.x, p.y, null, { reposition: REPOSITION.RandomStartMarker });",
-    "new": "    await teleport(p.x, p.y);",
-    "tests": [
-      "test/systems/starts/start2_provinces.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W5-the-move-unlatched",
-    "file": "src/scenes/startsHost.js",
-    "old": "      await quests().respawnLatched(loc);",
-    "new": "      await quests().respawnAtSite?.(loc);",
-    "tests": [
-      "test/systems/starts/start2_provinces.test.js"
+      "test/systems/starts/start2_hand_writ.test.js"
     ]
   },
   {
     "name": "AUDIT-STARTS-V3-the-bay-letter-a-writ",
     "file": "src/systems/starts/starts.js",
-    "old": "export const carriesWrit = (questName) =>\n  isStartQuestName(questName) && String(questName).toUpperCase() !== BAY_START_QUEST.toUpperCase();",
+    "old": "export const carriesWrit = (questName) => upperName(questName) === HAND_START_QUEST;",
     "new": "export const carriesWrit = (questName) => isStartQuestName(questName);",
     "tests": [
-      "test/systems/starts/start2_provinces.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W3-the-wake-unasked",
-    "file": "src/scenes/world.js",
-    "old": " && !starts.resumesAt(pixel)) {   // AUDIT STARTS W3",
-    "new": ") {   // AUDIT STARTS W3",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W3-the-entry-recorded",
-    "file": "src/scenes/world.js",
-    "old": "recorded: starts.resumesAt(pixel) ? undefined : extras.dungeon ?? {}",
-    "new": "recorded: extras.dungeon ?? {}",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
+      "test/systems/starts/start2_hand_writ.test.js"
     ]
   },
   {
@@ -333,24 +134,6 @@
     "file": "src/scenes/world.js",
     "old": "onQuestRestored: () => { _questStarted = starts.restored(); }",
     "new": "onQuestRestored: () => { _questStarted = true; }",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W8-online-keeps-start",
-    "file": "src/systems/online/onlineLane.js",
-    "old": "  'start',\n]); // BAY-LEFT-B: a birth's seat by its map id   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): a waiting house's birth, decided by the Online page   // REALM P1.3: the realm character's id, and a character born online",
-    "new": "]); // BAY-LEFT-B: a birth's seat by its map id   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): a waiting house's birth, decided by the Online page   // REALM P1.3: the realm character's id, and a character born online",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W8-a-birth-keeps-start",
-    "file": "src/systems/legacy/places.js",
-    "old": "'legacyborn', 'seat', 'start']) p.delete(k);",
-    "new": "'legacyborn', 'seat']) p.delete(k);",
     "tests": [
       "test/systems/starts/auditstarts.test.js"
     ]
@@ -369,51 +152,6 @@
     "file": "src/systems/questlines/qlLayer.js",
     "old": "        !isStartQuestName(quest?.questName) &&",
     "new": "        quest?.questName !== '_STARTIB' &&",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-P10-doorstep-1",
-    "file": "src/systems/starts/startSite.js",
-    "old": "export const START_SITE_MIN = 3;",
-    "new": "export const START_SITE_MIN = 1;",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-P11-a-non-start-id-answered",
-    "file": "src/scenes/questWorld.js",
-    "old": "      const start = startOfSiteId(id);",
-    "new": "      const start = startOfSiteId(id) ?? startOfSiteId(0x5a7001);",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W5-unlatched",
-    "file": "src/scenes/questWorld.js",
-    "old": "respawnLatched: async (loc) => { host._respawning = true;",
-    "new": "respawnLatched: async (loc) => { host._respawning = false;",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W5-latch-kept",
-    "file": "src/scenes/questWorld.js",
-    "old": "finally { host._respawning = false; } },",
-    "new": "finally { } },",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-Q5-restores-uncounted",
-    "file": "src/systems/quest/machine.js",
-    "old": "    this.restores = (this.restores ?? 0) + 1; // AUDIT STARTS Q5: a load landed - what a start still on its way reads (scenes/startsHost.js begin)",
-    "new": "    // AUDIT STARTS Q5: a load landed - what a start still on its way reads (scenes/startsHost.js begin)",
     "tests": [
       "test/systems/starts/auditstarts.test.js"
     ]
@@ -452,7 +190,7 @@
     "old": "        ? t('passage.rowWrit', '{port} - {wind}, by writ', { port: d.port.name, wind: windText(d.bearing) })",
     "new": "        ? t('passage.rowWrit', \"{port} - {wind}, the Crown's writ\", { port: d.port.name, wind: windText(d.bearing) })",
     "tests": [
-      "test/systems/starts/start2_provinces.test.js"
+      "test/systems/starts/start2_hand_writ.test.js"
     ]
   },
   {
@@ -512,12 +250,47 @@
     ]
   },
   {
-    "name": "AUDIT-STARTS-W8-the-menu-door-keeps-start",
-    "file": "src/main.js",
-    "old": "    params.delete('start');\n",
+    "name": "AUDIT-STARTS-W5-retired-start-kept",
+    "file": "src/systems/starts/retiredStarts.js",
+    "old": "  if (!running.length) return { retired: 0, handed: false };",
+    "new": "  return { retired: 0, handed: false };",
+    "tests": [
+      "test/systems/starts/auditstarts.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-STARTS-W5-retired-start-tombstoned",
+    "file": "src/systems/starts/retiredStarts.js",
+    "old": "  for (const quest of running) dropQuestQuietly(machine, quest);",
+    "new": "  for (const quest of running) machine.removeQuest(quest);",
+    "tests": [
+      "test/systems/starts/auditstarts.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-STARTS-W5-retired-seal-lost",
+    "file": "src/systems/starts/retiredStarts.js",
+    "old": "  if (handed && sealWasBroken) handed.getTask(SEAL_BROKEN)?.setTriggerValue(true);\n",
     "new": "",
     "tests": [
-      "test/systems/starts/auditstarts.test.js",
+      "test/systems/starts/auditstarts.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-STARTS-W5-retired-never-asked",
+    "file": "src/scenes/startsHost.js",
+    "old": "    retireProvinceStarts(questMachine);\n",
+    "new": "",
+    "tests": [
+      "test/systems/starts/auditstarts.test.js"
+    ]
+  },
+  {
+    "name": "AUDIT-STARTS-W8-online-keeps-start",
+    "file": "src/systems/online/onlineLane.js",
+    "old": "  'start',\n]); // BAY-LEFT-B: a birth's seat by its map id   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): a waiting house's birth, decided by the Online page   // REALM P1.3: the realm character's id, and a character born online",
+    "new": "]); // BAY-LEFT-B: a birth's seat by its map id   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): a waiting house's birth, decided by the Online page   // REALM P1.3: the realm character's id, and a character born online",
+    "tests": [
       "test/systems/macn_bugs.test.js"
     ]
   }

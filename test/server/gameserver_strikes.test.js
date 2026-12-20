@@ -16,6 +16,7 @@ import { stockSheet } from '../../game-server/src/character.js';
 import { KILLED_BY_MS } from '../../game-server/src/foes.js';
 import { CAST_FLOOR_S } from '../../game-server/src/spells.js';
 import { liveTrap, usedItem } from '../../game-server/src/itemSpells.js';
+import { BALANCE_LINE, noteVisitEnded } from '../../game-server/src/balanceLog.js';
 import * as RL from '../../src/systems/roomLoot.js';
 import { skip, room, caster, castOf, clientRig, unit, fx, EYE } from './spellRoom.mjs';
 import { seatAt, kill, claimOf, REALM } from './gsLootSeats.mjs';
@@ -91,6 +92,12 @@ const logsOf = (foes) => {
   foes.log = (line) => logs.push(line);
   return logs;
 };
+/** The tally of blows of kind `how` in the visit the balance log writes as `seat` leaves, from the lines `logs` kept. */
+function dealtOnLeaving(foes, seat, logs, how) {
+  noteVisitEnded(foes, seat, 2000);
+  const lines = logs.filter((line) => line.startsWith(BALANCE_LINE)).map((line) => JSON.parse(line.slice(BALANCE_LINE.length)));
+  return lines.find((line) => line.kind === 'visit')?.dealt.find((tally) => tally.how === how);
+}
 
 test('gs wire: an item\'s cast names its piece by id or by place, with its spell, in place of a book place', () => {
   const base = { t: 'cast', n: 2, h: 7, d: [0, 0, 1] };
@@ -185,7 +192,7 @@ test('strikes: a shaft from the record\'s own bow casts its spell; a bow the rec
   assert.match(foes.spells.summary(seat), /1 strike spells$/);
 });
 
-test('strikes: a hit whose own strike spell fells the foe is told as the hit it rolled, and its on-hit powers run', { skip }, async (t) => {
+test('strikes: a hit whose own strike spell fells the foe is told as the hit it rolled, its on-hit powers run, and the balance log counts it', { skip }, async (t) => {
   const { foes, used: [foe] } = await room([[1.5, 0, 0]]);
   foes.rolls = () => 0.99;
   const blade = strikesWith(createWeapon(DAGGER, 0, () => 0.5), SHOCK);
@@ -194,6 +201,7 @@ test('strikes: a hit whose own strike spell fells the foe is told as the hit it 
   foe.entity.health = 1;
   const landings = landingsOf(foes);
   const onHitPowers = onHitPowersOf(foes);
+  const logs = logsOf(foes);
   rollsAs(t, 4);
   assert.equal(foes.hit(seat, { i: foe.i, kind: 'melee', q: 7 }, 1000), 4, 'the damage the blow rolled');
   assert.deepEqual(landings.map(([kind, wasDead]) => [kind, wasDead]), [['spell', false], ['melee', true]], 'the shock took the last health, and the blow met the body');
@@ -204,9 +212,11 @@ test('strikes: a hit whose own strike spell fells the foe is told as the hit it 
   assert.equal(verdict.no, undefined, 'and no refusal');
   assert.deepEqual(verdict.ss, [toHundredths(1 - foe.entity.health)], 'with what the shock took');
   assert.deepEqual(onHitPowers, [[seat, foe, 4, 'melee']], 'the weapon\'s on-hit powers ran once, for the blow it rolled');
+  const melee = dealtOnLeaving(foes, seat, logs, 'melee');
+  assert.deepEqual([melee?.with, melee?.blows, melee?.hits, melee?.rolled, melee?.steps.felledFirst, melee?.landed, melee?.outcomes], ['Dagger', 1, 1, 4, -4, 0, { felledFirst: 1 }], 'the seat\'s visit counts the blow the shock forestalled');
 });
 
-test('strikes: a shaft whose bow\'s strike spell fells the foe is told as the hit it rolled, and its on-hit powers run', { skip }, async (t) => {
+test('strikes: a shaft whose bow\'s strike spell fells the foe is told as the hit it rolled, its on-hit powers run, and the balance log counts it', { skip }, async (t) => {
   const { foes, used: [foe] } = await room([[0, 0, -6]]);
   foes.rolls = () => 0.99;
   const bow = strikesWith(createWeapon(LONG_BOW, 0, () => 0.5), SHOCK);
@@ -218,6 +228,7 @@ test('strikes: a shaft whose bow\'s strike spell fells the foe is told as the hi
   foe.entity.health = 1;
   const landings = landingsOf(foes);
   const onHitPowers = onHitPowersOf(foes);
+  const logs = logsOf(foes);
   rollsAs(t, 4);
   assert.ok(foes.shots.loose(seat, readGsShot({ t: 'shot', n: 5, o: eye, d: toFoe.map((v) => v / length), dr: 1000, w: [LONG_BOW, 0] }), 1000));
   for (let step = 0; step < 60 && foes.shots.flights.size; step++) foes.shots.step(0.05, [{ seat, feet: seat.shadow.motor.pos, height: 1.8 }]);
@@ -228,6 +239,8 @@ test('strikes: a shaft whose bow\'s strike spell fells the foe is told as the hi
   assert.equal(verdict.d, shaftDamage, 'its page plays the hit, never a miss');
   assert.deepEqual(verdict.ss, [toHundredths(1 - foe.entity.health)], 'with what the shock took');
   assert.deepEqual(onHitPowers, [[seat, foe, shaftDamage, 'arrow']], 'the bow\'s on-hit powers ran once, for the shaft it rolled');
+  const arrow = dealtOnLeaving(foes, seat, logs, 'arrow');
+  assert.deepEqual([arrow?.with, arrow?.blows, arrow?.steps.felledFirst, arrow?.landed, arrow?.outcomes], ['Long Bow', 1, -shaftDamage, 0, { felledFirst: 1 }], 'the seat\'s visit counts the shaft by its bow');
 });
 
 test('item casts: the record\'s piece casts its Cast When Used spell free, its uses metered and logged, never refused', { skip }, async () => {

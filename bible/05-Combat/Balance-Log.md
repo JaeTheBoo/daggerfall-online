@@ -51,6 +51,12 @@ landed, with no steps, since the page does not say them. A hurt no foe dealt is 
 biggest blow as counted, before the guards) and `kills`, and `outcomes` where some were turned aside (`resisted`,
 `reflected`, `absorbed`, `shieldBlocked`, and a seat's `dodged` and `grazed`). `backstabs` counts the blows that took a backstab, where there was one.
 
+**A blow on a felled foe.** A weapon's strike spell, and a follow-up such as Quick Cut, ride a seat's roll. So they
+can take the foe's last health before the blow itself lands (`foes.js` `blowOnFelledFoe`). The blow still counts in
+the seat's visit, with what it rolled and its steps, and a `felledFirst` step that cuts it to 0. Its tally counts
+such blows in the outcome `felledFirst`. The foe took none of it, so the kill's line leaves it out, and its
+`killedBy` names what took the last health.
+
 **A room** names its place terms, the level its foes stood at, the player they stood for with that player's hero
 threat and standing, and its roster by kind, level and marks: how many, how many lie dead from before, and their
 health and blows' scale on the average. It shows what players walk into, not only what they kill.
@@ -102,7 +108,8 @@ with a script.
 ## Code and tests
 
 - `game-server/src/balanceLog.js` - the tallies, the lines and the hooks; `notePageHarms` - the page's own harm
-- `game-server/src/foes.js` `_land` - every blow on a foe, `_stand` - the room; `seatVitals.js` `harm`, `_claims`,
+- `game-server/src/foes.js` `_land` - every blow on a foe, `blowOnFelledFoe` - a blow whose foe fell inside its
+  roll, `_stand` - the room; `seatVitals.js` `harm`, `_claims`,
   `_die` - every blow on a seat, the guards allowed, the death; its `report`, `heal`, `spent` - the upkeep;
   `spells.js` - a spell's landing as one blow; `seatEvents.js` `tellKill`, `tallyUse` - what a kill pays and the
   skill uses; `loot.js` `_grant` - the loot; `seats.js` - the visit
@@ -110,4 +117,5 @@ with a script.
   before and after its save (`setMagnitudeListener`)
 - `src/net/gsPageHarms.js` - a page harm's entry; `src/scenes/gsVitalsHost.js` - the damage door's listeners that
   name each one; `src/systems/harmMark.js` `withFoeHarmLanding` - whose spell or round is landing
-- `test/server/gameserver_balancelog.test.js`, `test/server/gameserver_pageharms.test.js`
+- `test/server/gameserver_balancelog.test.js`, `test/server/gameserver_pageharms.test.js`,
+  `test/server/gameserver_strikes.test.js` - a blow on a felled foe

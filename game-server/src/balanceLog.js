@@ -50,6 +50,8 @@ const SLOT_NAMES = new Map(Object.entries(EQUIP_SLOTS).map(([name, index]) => [i
 const SKILL_BY_ID = new Map(Object.entries(SKILLS).map(([name, id]) => [id, name]));
 /** The kinds of blow the attack formula rolls, whose resolution names their steps. */
 const ROLLED_KINDS = new Set(['melee', 'arrow', 'companion']);
+/** The step and outcome of a seat's blow whose foe fell to what rode its roll, before the blow itself landed. */
+const FELLED_FIRST = 'felledFirst';
 
 /** A number as a line carries it: two places. @param {number} value */
 const rounded = (value) => Math.round(value * 100) / 100;
@@ -344,9 +346,7 @@ function commitOnFoe(/** @type {any} */ room, /** @type {any} */ foe, /** @type 
   let visit = null;
   if (seat) {
     fight.fighters.add(seat.name ?? '?');
-    visit = visitOf(seat);
-    fought(visit, nowMs);
-    addBlow(tallyIn(visit.dealt, blow.source), blow);
+    visit = dealtBy(seat, blow, nowMs);
   }
   if (!killed) return;
   for (const tally of blow.tallies) tally.kills++;
@@ -372,6 +372,14 @@ function commitOnFoe(/** @type {any} */ room, /** @type {any} */ foe, /** @type 
         dealt: talliesOut(fight.dealt),
       }),
   );
+}
+
+/** A seat's blow, summed into what its visit dealt. Answers the visit. */
+function dealtBy(/** @type {any} */ seat, /** @type {any} */ blow, /** @type {number} */ nowMs) {
+  const visit = visitOf(seat);
+  fought(visit, nowMs);
+  addBlow(tallyIn(visit.dealt, blow.source), blow);
+  return visit;
 }
 
 /** A blow on a seat, summed into its visit and the striking foe's fight, and kept for its death's line. */
@@ -413,20 +421,45 @@ export function noteFoeStruck(room, foe, seat, { dmg, how, source, struck, taken
     landing.paid ??= paid;
     return;
   }
+  const blow = rolledBlowOn(foe, how, source, dmg, nowMs);
+  for (const [name, change] of Object.entries(steps)) addStep(blow.steps, name, change);
+  blow.landed = landed;
+  commitOnFoe(room, foe, seat, blow, killed, nowMs, paid);
+}
+
+/**
+ * A blow on `foe`, named by what struck it (sourceOf), at `dmg` as its striker weighed it. A rolled kind takes the
+ * roll that just struck the foe, with its steps, and the technique or shape between that roll and `dmg`.
+ * @param {any} foe @param {any} how @param {any} source @param {number} dmg @param {number} nowMs
+ */
+function rolledBlowOn(foe, how, source, dmg, nowMs) {
   const blow = newBlow(sourceOf(how, source), nowMs);
   const resolution = ROLLED_KINDS.has(blow.source.how) ? resolutionOn(foe.entity) : null;
   blow.rolled = resolution?.rolled ?? dmg;
   blow.hit = resolution ? resolution.damage > 0 : dmg > 0;
   blow.crit = !!resolution?.critical;
   blow.backstab = !!resolution?.backstab;
-  if (resolution) {
-    for (const [name, change] of resolution.steps ?? []) addStep(blow.steps, name, change);
-    addStep(blow.steps, blow.source.how === 'companion' ? 'shape' : 'technique', dmg - resolution.damage);
-    if (resolution.shieldBlocked) blow.outcomes = { shieldBlocked: 1 };
-  }
-  for (const [name, change] of Object.entries(steps)) addStep(blow.steps, name, change);
-  blow.landed = landed;
-  commitOnFoe(room, foe, seat, blow, killed, nowMs, paid);
+  if (!resolution) return blow;
+  for (const [name, change] of resolution.steps ?? []) addStep(blow.steps, name, change);
+  addStep(blow.steps, blow.source.how === 'companion' ? 'shape' : 'technique', dmg - resolution.damage);
+  if (resolution.shieldBlocked) blow.outcomes = { shieldBlocked: 1 };
+  return blow;
+}
+
+/**
+ * A seat's blow or shot whose own roll felled `foe` first (foes.js blowOnFelledFoe): a strike spell or a follow-up
+ * that rode the roll took the last health and wrote the kill. The blow counts in its striker's visit as it rolled,
+ * with nothing landed: its `felledFirst` step cuts it to 0, and its outcome of that name counts it. The foe took none
+ * of it, so no fight holds it. A seat's ally is left out, as noteFoeStruck leaves it. `dmg` is the blow as its striker
+ * weighed it, `how` and `source` as the landing had them. @param {any} foe @param {any} seat @param {number} nowMs
+ * @param {{ dmg: number, how: any, source?: any, ally?: boolean }} felled
+ */
+export function noteFelledBlow(foe, seat, { dmg, how, source = null, ally = false }, nowMs) {
+  if (ally || !seat) return;
+  const blow = rolledBlowOn(foe, how, source, dmg, nowMs);
+  addStep(blow.steps, FELLED_FIRST, -dmg);
+  blow.outcomes = { ...blow.outcomes, [FELLED_FIRST]: 1 };
+  dealtBy(seat, blow, nowMs);
 }
 
 /**

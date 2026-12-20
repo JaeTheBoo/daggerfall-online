@@ -265,7 +265,7 @@
     "old": "const { c } = at, regionIndex = maps.getRegionIndexAt(px, py), bank",
     "new": "const { c } = at, regionIndex = 0, bank",
     "tests": [
-      "test/systems/starts/start2_provinces.test.js"
+      "test/server/gameserver_lairs.test.js"
     ],
     "note": "Every lair past the Bay stands in region 0, the Alik'r's, as START2's old pin let it. Dies with ARENA2_PATH set (the pin is the freeware's)."
   }

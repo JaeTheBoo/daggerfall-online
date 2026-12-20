@@ -155,8 +155,8 @@
   {
     "name": "BAY-LEFT-B-B1-load-drops-seat",
     "file": "src/systems/legacy/places.js",
-    "old": "'legacyborn', 'region', 'loc', 'seat', 'start']) p.delete(k);   // BAY-LEFT-B: and a birth's seat",
-    "new": "'legacyborn', 'region', 'loc', 'start']) p.delete(k);   // BAY-LEFT-B: and a birth's seat",
+    "old": "'legacyborn', 'region', 'loc', 'seat']) p.delete(k);   // BAY-LEFT-B: and a birth's seat",
+    "new": "'legacyborn', 'region', 'loc']) p.delete(k);   // BAY-LEFT-B: and a birth's seat",
     "tests": [
       "test/systems/legacy/bayleftb_seat.test.js"
     ]

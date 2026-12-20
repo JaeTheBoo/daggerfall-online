@@ -34,8 +34,9 @@ files, and four gifts with no drawback.
 - **Words.** The race card describes the Orc in the game's own words (`raceDescriptionRows` in
   `src/systems/raceDescription.js`); the other races keep TEXT.RSC's. An Orc's name is a given name, then gro- (a man)
   or gra- (a woman) and a parent's name (`raceFullName` in `src/characters/personNames.js`).
-- **The world.** An Orc starts in the Iliac Bay. Random relatives are drawn from Daggerfall's eight only, so a family
-  already drawn stays the same; an Orc joins a family by birth or marriage. Orsinium's people keep their faction race.
+- **The world.** An Orc starts in Privateer's Hold, as every new character does. Random relatives are drawn from
+  Daggerfall's eight only, so a family already drawn stays the same; an Orc joins a family by birth or marriage.
+  Orsinium's people keep their faction race.
 
 ## Rules
 
