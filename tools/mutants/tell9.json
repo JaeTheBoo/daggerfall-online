@@ -11,8 +11,17 @@
   {
     "name": "TELL9-track-staggered",
     "file": "src/ai/tactics.js",
-    "old": "  if (s.state === 'staggered') return { state: 'staggered', fill: 1, word: 'Staggered' };",
-    "new": "  if (s.state === 'staggered') return { state: 'empty', fill: 0, word: '' };",
+    "old": "  if (staggerLive) return { state: 'staggered', fill: staggerLeft(s, now), word: 'Staggered' };",
+    "new": "  if (staggerLive) return { state: 'empty', fill: 0, word: '' };",
+    "tests": [
+      "test/ui/enhanced/tell9_screen.test.js"
+    ]
+  },
+  {
+    "name": "TELL9-track-stagger-unstepped",
+    "file": "src/ai/tactics.js",
+    "old": "  const staggerLive = s.state === 'staggered' && (now < (s.until ?? 0) || !unseen(s, now));",
+    "new": "  const staggerLive = s.state === 'staggered' && !unseen(s, now);",
     "tests": [
       "test/ui/enhanced/tell9_screen.test.js"
     ]

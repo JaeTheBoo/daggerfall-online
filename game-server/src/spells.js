@@ -16,7 +16,8 @@ import { pickTouchTarget, sweepFoes, sphereOverlapsCapsule, EXPLOSION_RADIUS, TO
 import { allyCastable } from '../../src/systems/allyCast.js';
 import { castingLevel } from '../../src/systems/mentorMode.js';
 import { runMagicRoundsFor, CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
-import { killIfAnyLiveStatZero, maxFatigue } from '../../src/systems/statMods.js';
+import { killIfAnyLiveStatZero } from '../../src/systems/statMods.js';
+import { drainFoeFatigue, restoreFoeFatigue } from '../../src/characters/enemy/foeFatigue.js';
 import { blowTaken } from '../../src/systems/blowTaken.js';
 import { assignEnemySpells } from '../../src/systems/enemySpells.js';
 import { silenceBlocksCast } from '../../src/systems/mysticism.js';
@@ -708,12 +709,8 @@ export class RoomSpells {
       restoreMagicka: (n) => {
         if (n > 0) e.magicka = Math.min(e.maxMagicka ?? Infinity, (e.magicka ?? 0) + n);
       },
-      drainFatigue: (n) => {
-        if (n > 0) e.fatigue = Math.max(0, (e.fatigue ?? 0) - n);
-      },
-      restoreFatigue: (n) => {
-        if (n > 0) e.fatigue = Math.min(maxFatigue(e), (e.fatigue ?? 0) + n);
-      },
+      drainFatigue: (n) => drainFoeFatigue(f, n),
+      restoreFatigue: (n) => restoreFoeFatigue(f, n),
     };
   }
 

@@ -35,7 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world415: '46316e5ad6d05109ea790c1ff41142c504bd28ad45edf3239cbdc313ac7f6e70',   // world414's relay whose bundle knows the Orc, a ninth playable race; no law of the relay's changes
+  world417: 'efc943b81517385031ae8b53dede323610d99cdc68f92529b5fb0a240263b825',   // world415's relay whose bundle staggers a foe a fatigue drain empties, with a second wind for elites; no law of the relay's changes
+  world415:'46316e5ad6d05109ea790c1ff41142c504bd28ad45edf3239cbdc313ac7f6e70',   // world414's relay whose bundle knows the Orc, a ninth playable race; no law of the relay's changes
   world414: '60af69b471e74b888c9886834dcb3c7ae23c31840badc96c972c5e6bbccd3d7f',   // world413's relay whose Wild Zone cell takes a carried count's whole with its health
   world413: '95178a4796144fa730a472f8de3aa158eeb14261f2d32c6783cbce628c5189de',   // world412's relay whose bundle rolls a player's Dodging after the clamp, a share of a foe's hits dodged or grazed
   world412: 'dd969a67bc3fbd713843f816cfef1e41c936860d743d0445cb01d49d54825fec',   // world410's relay whose character homes lay no sheet music the character already has

@@ -1096,6 +1096,16 @@ export function enemyWeightClassicUnits(isClass, gender, mobileWeight, items = n
   return itemWeightsClassic + baseWeight;
 }
 
+/**
+ * A foe's weight in classic units, read from its entity alone: its class and gender, its kind's own weight
+ * (`basics`) and its kit (enemyWeightClassicUnits).
+ * @param {any} entity a foe's entity
+ * @returns {number}
+ */
+export function enemyEntityWeight(entity) {
+  return enemyWeightClassicUnits(entity?.isClass, entity?.gender, entity?.basics?.weight, entity?.items);
+}
+
 /** PT1: CalculateShopliftingChance, verbatim
  *  (FormulaHelper.cs). The chance of BEING DETECTED, so a better
  *  thief lowers it and a fine shop with a heavy armful raises it:

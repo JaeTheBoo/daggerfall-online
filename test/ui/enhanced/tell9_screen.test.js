@@ -22,6 +22,7 @@ import { MOBILE_TYPES as M } from '../../../src/characters/mobile/mobileTypes.js
 import { ENEMY_BASICS } from '../../../src/characters/enemy/enemyBasics.js';
 import { setTacticsClock, resetTactics, noteLocalPlayer, poiseTrack, LOCAL_TARGET } from '../../../src/ai/tactics.js';
 import { liveBlows, resetBlows, makeBlow, BLOW_COLOR } from '../../../src/ai/foeBlows.js';
+import { applyBlowRecord } from '../../../src/ai/puppetBlows.js';
 import { markFoeStruck, markFoeThreat, tickFoeTarget, foeTarget, clearFoeTarget, THREAT_YIELD_S, FOE_TARGET_SECONDS } from '../../../src/ui/hud/hudFoeTarget.js';
 import { HIT_TAGS, TAG_JOIN_MS, tagHit, showWord, mountHitNumbers, unmountHitNumbers } from '../../../src/ui/hitNumbers.js';
 import { reportPlayerAttack } from '../../../src/combat/formulas.js';
@@ -77,6 +78,32 @@ test('TELL9: the poise track - none without the switch or a brain; empty outside
   assert.deepEqual(poiseTrack({ _tac: { state: 'windup', blow: null } }), { state: 'empty', fill: 0, word: '' }, 'a cut feint: its blow is gone');
   setPref('enhancedAI', false);
   assert.equal(poiseTrack({ _tac: { state: 'windup', blow: blow({ guard: 'iron' }) } }), null, 'the switch off: the classic motor\'s fight, no track');
+});
+
+test('the "Staggered" track counts the stagger down: full as it begins, half at half its length, gone at its end - on the foe staggered here, whose brain the motor leaves unasked, and on a puppet its owner says is staggered', () => {
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  const staggered = { _tac: { state: 'staggered', staggerFrom: 10, until: 11.2, seen: 10 } };
+  T = 10;
+  assert.deepEqual(poiseTrack(staggered), { state: 'staggered', fill: 1, word: 'Staggered' });
+  T = 10.6;
+  assert.ok(near(poiseTrack(staggered).fill, 0.5), `half its length, its brain unasked since it began: ${poiseTrack(staggered).fill}`);
+  T = 11.5;
+  assert.deepEqual(poiseTrack(staggered), { state: 'empty', fill: 0, word: '' }, 'past its end and still unasked, the track is gone');
+  // a puppet: its record says only that it stands, so the track counts the length a body of its weight is given
+  const orc = { mobileType: M.Orc, basics: ENEMY_BASICS[M.Orc], isClass: false };
+  const puppet = { feet: [0, 0, 0] };
+  T = 20;
+  applyBlowRecord(puppet, { ws: 1 }, { entity: orc, now: T });
+  assert.deepEqual(poiseTrack(puppet), { state: 'staggered', fill: 1, word: 'Staggered' });
+  T = 20.6;
+  applyBlowRecord(puppet, { ws: 1 }, { entity: orc, now: T });
+  assert.ok(near(poiseTrack(puppet).fill, 0.5), `a medium body's 1.2 s, half gone: ${poiseTrack(puppet).fill}`);
+  T = 21.5;
+  applyBlowRecord(puppet, { ws: 1 }, { entity: orc, now: T });
+  assert.equal(poiseTrack(puppet).state, 'staggered', 'its owner\'s word still holds it');
+  assert.equal(poiseTrack(puppet).fill, 0);
+  applyBlowRecord(puppet, {}, { entity: orc, now: T });
+  assert.equal(poiseTrack(puppet).state, 'empty', 'and its owner\'s word ends it');
 });
 
 // ── the bar's foe on a threat ───────────────────────────────────────

@@ -2894,6 +2894,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A seat's lag | None in DFU: one player, no server | **Departure.** The median of a seat's last round trips to a socket ping, which the browser answers by itself. A seat with none measured is not held. A lag is no time unless it is a finite count of ms, 0 or more. |
 | A seat's back | None in DFU: our ring lets a waiting foe in when its target turns its back | Kept, from the yaw of the seat's last batch. |
 | A blow on a wind-up | None in DFU: our poise breaks a wind-up, and the first blow on an overreached foe staggers it | **Departure.** A seat's blow on the server's foe fills no poise and staggers nothing (Open). |
+| A foe's empty fatigue | `DaggerfallEntity.SetFatigue` raises `OnExhausted`, which only `PlayerEntity` answers | **Departure.** Kept: a seat's fatigue spell that leaves the server's foe with none staggers it (`src/characters/enemy/foeFatigue.js`), with the client's guards and second wind. |
 | A foe's scale | None: our elite, champion, place and hero scales set a foe's `damageScale` | **Departure.** The server's foe wears its marks' scale, and its roll at a seat holds it out (`rollAtSeat`). The client puts its own copy's `damageScale` on the served number once, so the scaling is the client copy's. A foe's spell on another foe takes the server's scale. |
 | A foe's accuracy | None: our hero's accuracy cuts a foe's chance to miss a high-level player | **Departure.** The server rolls the blow at the struck seat's own cut (`rollAtSeat`, `answersSeatHero`). |
 | A foe's riders | `EnemyAttack.cs` `OnMonsterHit` per hit, `FormulaHelper.InflictPoison` | **Departure.** The server says which hits set off a rider and which poison its blade dosed. The client rolls each rider's own chances. |
@@ -3542,8 +3543,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **Two judges.** The struck client judges its own feet as well. Its dodge cue can show where the server struck,
   and a landing's push or knockdown comes only where both judged a hit.
 - **Poise.** A seat's blow on the server's foe fills no poise, so it never breaks a wind-up, and the first blow on
-  an overreached foe does not stagger it. So no record carries a stagger (`ws` 1). An overreached foe still takes
-  more from each blow.
+  an overreached foe does not stagger it. An overreached foe still takes more from each blow. A seat's fatigue spell
+  that empties a foe does stagger it, and only then does a record carry a stagger (`ws` 1).
 - **The sheet a foe strikes.** The roll reads the record, or the sheet of a seat with none: buffs, drains and
   wounds since the last save, and mentor mode, are not in it. The armour that wears is the server's copy, and the
   client's own armour does not wear.
