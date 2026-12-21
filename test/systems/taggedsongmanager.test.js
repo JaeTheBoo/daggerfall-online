@@ -160,3 +160,24 @@ test('a replacement track can be told to loop or end while it sounds', async () 
   assert.equal(player.loop, false);
   assert.equal(player._source.loop, false);
 });
+
+test('an edit of the player\'s music is heard at once, and a list rebuilt with the same songs keeps its song playing', () => {
+  let generation = 0;
+  let playlist = ['A.HMI', 'B.HMI'];
+  const { manager, asked } = recordingManager({ generation: () => generation, playlistFor: () => ({ playlist, layer: 'player' }) });
+  manager.update(DUNGEON);
+  manager.update(DUNGEON, { songEnded: true, songFinished: true });
+  const secondSong = asked.at(-1)?.name;
+  assert.notEqual(secondSong, asked[0].name, 'the list moved on to its next song');
+  const asks = asked.length;
+  manager.update(DUNGEON);
+  assert.equal(asked.length, asks, 'nothing changed: nothing asked');
+  generation += 1;
+  playlist = [...playlist];
+  manager.update(DUNGEON);
+  assert.equal(asked.length, asks, 'the same songs rebuilt: the second song plays on, not DFU\'s first pick again');
+  generation += 1;
+  playlist = ['C.HMI'];
+  manager.update(DUNGEON);
+  assert.equal(asked.at(-1)?.name, 'C.HMI', 'the edit is heard without the place moving');
+});

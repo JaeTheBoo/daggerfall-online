@@ -6,7 +6,7 @@
 // playlist goes round from there. A playlist of one song loops, as every song did before.
 
 import { MUSIC_ENV, SongManager, contextEquals } from './songManager.js';
-import { playlistForPlace } from './musicPlaylists.js';
+import { playerMusicGeneration, playlistForPlace } from './musicPlaylists.js';
 import { weatherTag } from './musicTags.js';
 
 /** A fact only the tags read: one value, a list (a region and its province, a town and its building) or nothing.
@@ -55,17 +55,34 @@ export function musicPlaceOf(context) {
 const tagFactsKey = (context) =>
   JSON.stringify([context.region, context.climate, context.enemies, context.mode, context.location]);
 
+/**
+ * Do two playlists hold the same songs in the same order? A list rebuilt by a change elsewhere is the same playlist.
+ * @param {readonly string[] | null} first
+ * @param {readonly string[] | null} second
+ * @returns {boolean}
+ */
+const samePlaylist = (first, second) =>
+  first === second ||
+  (!!first && !!second && first.length === second.length && first.every((song, index) => song === second[index]));
+
 /** DFU's SongManager, playing the playlists the music tags choose, each song in turn. */
 export class TaggedSongManager extends SongManager {
-  /**
-   * @param {object} [sinks]
+  /** @param {object} [sinks]
    * @param {(name: string, options: { loop: boolean }) => void} [sinks.play]  start this song, looped or once
    * @param {() => void} [sinks.stop]  silence
    * @param {boolean} [sinks.fm]  take the FM songs
    * @param {() => number} [sinks.random]  the unseeded pick's roll
    * @param {(place: MusicPlace, options: { fm: boolean }) => PlaceMusic | null} [sinks.playlistFor]
+   * @param {() => number} [sinks.generation]  moves when the player's music changes
    */
-  constructor({ play, stop, fm = false, random = Math.random, playlistFor = playlistForPlace } = {}) {
+  constructor({
+    play,
+    stop,
+    fm = false,
+    random = Math.random,
+    playlistFor = playlistForPlace,
+    generation = playerMusicGeneration,
+  } = {}) {
     super({ play: () => {}, stop: stop ?? (() => {}), fm }); // the play sink is wrapped below, to carry the loop wish
     this.random = random;
     const playSink = play ?? (() => {});
@@ -76,6 +93,9 @@ export class TaggedSongManager extends SongManager {
       playSink(name, { loop: this.loopSent });
     };
     this.playlistFor = playlistFor;
+    this.generation = generation;
+    /** The player's music as the current playlist was chosen under it. */
+    this.musicGeneration = generation();
     /** @type {readonly string[] | null} */
     this.currentPlaylist = null;
   }
@@ -112,14 +132,19 @@ export class TaggedSongManager extends SongManager {
     if (songEnded) this._playing = null;
 
     const last = this._last;
-    const moved = !contextEquals(current, last) || tagFactsKey(current) !== tagFactsKey(last ?? {});
+    const generation = this.generation();
+    const moved =
+      generation !== this.musicGeneration ||
+      !contextEquals(current, last) ||
+      tagFactsKey(current) !== tagFactsKey(last ?? {});
+    this.musicGeneration = generation;
     if (moved || (songEnded && this.playSong)) {
       this._last = current;
       const lastPlaylist = this.currentPlaylist;
       this.currentPlaylist = this.playlistFor(musicPlaceOf(current), { fm: this.fm })?.playlist ?? NO_SONGS;
       const newDay = current.gameDays !== last?.gameDays;
       const newLocation = current.locationIndex !== last?.locationIndex;
-      if (this.currentPlaylist !== lastPlaylist || newDay || newLocation || last === null) {
+      if (!samePlaylist(this.currentPlaylist, lastPlaylist) || newDay || newLocation || last === null) {
         this.pickAfresh();
         return this.currentSong;
       }

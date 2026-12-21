@@ -113,7 +113,8 @@ import { installEnemyExpansion } from '../systems/enemyExpansion/dexInstall.js';
 import { installDwarvenDragon } from '../characters/dwarvenDragon.js';   // DWARVEN-DRAGON: the staff's clockwork dragon, its row and pictures
 import { getBool, getInt, getFloat } from '../systems/settings/settings.js';   // M-FM: Audio/AlternateMusic, read once for all three hosts; MAC-O4: Controls/WeaponSwingMode, the drag route's own missing term; NIGHT-FOG: Enhancements/NightAmbientLightScale, the night air's
 import { musicEnvironment, holdEnvironment } from '../systems/song/songManager.js';
-import { TaggedSongManager } from '../systems/song/taggedSongManager.js';   // the playlists the music tags choose, played in turn
+import { TaggedSongManager } from '../systems/song/taggedSongManager.js';
+import { registerPlayerMusic } from '../systems/song/playerMusicStore.js';   // the playlists the music tags choose, played in turn
 import { festivalEnvironment } from './seatFestival.js';   // FESTIVAL-STAGE: a Festival town's streets hear the tavern
 import { audio } from '../systems/audio.js';
 import { messageBox } from '../systems/notify.js';   // ENH-NOTICE3: the one door every DaggerfallUI.MessageBox goes through - the infection's popup names the KIND, never the host's window
@@ -1537,6 +1538,7 @@ export function ensureAudio(fetch = fetchBytes) {
   // MW-IMPORT: same seam, same never-traps rule - no data means the
   // opt-in layer stays inert, which is its resting state anyway.
   const morrowind = registerMorrowindData().catch(() => 0);
+  registerPlayerMusic();   // the player's own songs and tags; a director picks again when they land, so none waits for them
   return Promise.all([sound, songs, replacements, textures, studio, morrowind]);
 }
 

@@ -129,5 +129,75 @@
       "test/systems/musicplace.test.js"
     ],
     "note": "The world host's facts never reach the tags: a song for a region, climate, foe family, fight or named place never plays."
+  },
+  {
+    "name": "PM-edit-unheard",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "      generation !== this.musicGeneration ||\n",
+    "new": "",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "A song the player tags for the place they stand in waits until they move before it plays."
+  },
+  {
+    "name": "PM-rebuilt-list-restarts",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "!samePlaylist(this.currentPlaylist, lastPlaylist)",
+    "new": "this.currentPlaylist !== lastPlaylist",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "Every edit on the Music page restarts the song playing, even an edit to another place's songs."
+  },
+  {
+    "name": "PM-moment-ignored",
+    "file": "src/systems/music.js",
+    "old": "    const name = playerSongInstead(asked);",
+    "new": "    const name = asked;",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "A song the player tags for the sea, the arena or the title never plays: the moment's own score plays."
+  },
+  {
+    "name": "PM-pack-first",
+    "file": "src/systems/music.js",
+    "old": "(await playerSongBytes(name)) ?? (await replacementBytes(name))",
+    "new": "(await replacementBytes(name)) ?? (await playerSongBytes(name))",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "A music pack's track plays over the file the player chose for that one song."
+  },
+  {
+    "name": "PM-replacement-own-name",
+    "file": "src/systems/song/playerMusicStore.js",
+    "old": "files.set(song.replaces ?? song.name, SONG_ROW_PREFIX + song.name);",
+    "new": "files.set(song.name, SONG_ROW_PREFIX + song.name);",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "A file chosen in place of a game song is kept but never plays: the game's song plays on."
+  },
+  {
+    "name": "PM-moment-one-song",
+    "file": "src/systems/song/playerSongs.js",
+    "old": "songs[own.index % songs.length]",
+    "new": "songs[0]",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "Of the player's songs for a moment only the first ever plays."
+  },
+  {
+    "name": "PM-old-replacement-kept",
+    "file": "src/systems/song/playerMusicStore.js",
+    "old": "  if (replaces) await removeReplacement(replaces, { quietly: true });\n",
+    "new": "",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "Replacing a song twice keeps both files, and which one plays is the store's order."
   }
 ]

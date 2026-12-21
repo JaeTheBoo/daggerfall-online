@@ -20,6 +20,7 @@ import { MidiBsaFile } from '../formats/hmiFile.js';
 import { selectSong } from './song/songManager.js';
 import { SongPlayer, AudioSongPlayer, setMusicMuted, isMusicMuted } from './song/songPlayer.js'; // M-EXT: the replacement's player shares the volume law
 import { hasReplacement, replacementBytes } from './musicReplacement.js'; // M-EXT: SoundReplacement.TryImportSong
+import { hasPlayerSong, playerSongBytes, playerSongInstead } from './song/playerSongs.js'; // the player's own songs, ahead of a pack's
 import { onSettingChange } from './settings/settings.js'; // 2026-08-27: MusicVolume applies live
 import { MidiOutSongPlayer, midiOutName, findMidiOutput, onMidiOutChange } from './midiOut.js'; // MIDI-OUT1: a device as the voice
 
@@ -212,10 +213,12 @@ export class MusicService {
   /** Play one song BY ARCHIVE NAME. Returns false when there is no
    *  archive, no context yet, or no such song - never throws. `loop` false
    *  plays it once, so the director can hand over to the next song of a
-   *  tag's playlist; every other caller keeps the loop. */
-  playSong(name, { loop = true } = {}) {
+   *  tag's playlist; every other caller keeps the loop. A moment's song
+   *  gives way to the player's song for that moment. */
+  playSong(asked, { loop = true } = {}) {
+    const name = playerSongInstead(asked);
     this._loop = loop !== false;
-    const player = this._ensurePlayer(this._made.has(name));
+    const player = this._ensurePlayer(this._made.has(name) || hasPlayerSong(name));
     if (!player) {
       // No context yet: remember it for the gesture hook rather than
       // dropping it. AUDIT 19: this used to be gated on `enabled`, which
@@ -258,7 +261,7 @@ export class MusicService {
    *  the AssetInjection gate - but loading and decoding are not, so
    *  the commit happens here and the sound arrives a beat later. */
   _start(name) {
-    if (hasReplacement(name)) {
+    if (hasPlayerSong(name) || hasReplacement(name)) {
       this._current = name;
       this._startReplacement(name);
       return true;
@@ -390,7 +393,7 @@ export class MusicService {
     player.playing = true; // commit BEFORE the await - see above
     let buffer = null;
     try {
-      const bytes = await replacementBytes(name);
+      const bytes = (await playerSongBytes(name)) ?? (await replacementBytes(name));
       // A mode change can overtake a decode. Whatever this was for is
       // no longer what the game wants, so drop it rather than talking
       // over the song that replaced it.

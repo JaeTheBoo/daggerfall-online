@@ -82,6 +82,8 @@ const gameSetsInPlay = new Map();
 /** Playlists merged from several winning sets, by their ids, so a place keeps answering the same array. */
 /** @type {Map<string, readonly string[]>} */
 const mergedPlaylists = new Map();
+/** How many times the player's music has changed: a director asks again when it moves. */
+let playerMusicChanges = 0;
 
 /**
  * Put the player's own music in play: each song with the tag sets it plays in, and the game's songs the player took
@@ -108,7 +110,14 @@ export function setPlayerMusic({ songs = [], withheld = [] } = {}) {
   withheldSongs = new Set(withheld.filter((name) => typeof name === 'string'));
   gameSetsInPlay.clear();
   mergedPlaylists.clear();
+  playerMusicChanges += 1;
 }
+
+/**
+ * A number that moves each time the player's music changes.
+ * @returns {number}
+ */
+export const playerMusicGeneration = () => playerMusicChanges;
 
 /**
  * The player's tag sets in play.
