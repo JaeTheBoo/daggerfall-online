@@ -42,6 +42,7 @@ import { QUEST_GEAR_KIND } from '../../src/net/realm/questBook.js';
 import { questGearBody } from './questGear.js';
 import { SPOIL_ROLL_KIND } from '../../src/net/realm/spoilBook.js';
 import { spoilRolledBody } from './spoilRolls.js';
+import { vaultDungeonsReady } from './delveVaultRoll.js';
 import { earnedGroundReady } from './earnedRolls.js';
 import { MADE_ROLL_KIND } from '../../src/net/realm/madeGrant.js';
 import { madeMintedBody } from './madeMints.js';
@@ -159,6 +160,8 @@ export async function judgeSetup({ arena2 = null } = {}) {
   const places = judgePlacesSetup({ arena2 });
   // the continent past the Bay, so a board there names the beasts the page's names (earnedRolls.js)
   if (places) await earnedGroundReady();
+  // and a delve vault's dungeon laid there as its room is, for the vault's pile (delveVaultRoll.js)
+  if (places) vaultDungeonsReady(places.files);
   // a place's stock is rolled with the page's loot hooks and the books' prices (stockRolls.js)
   if (arena2) await stockReady({ arena2 });
   return { spellsByIndex, places };
@@ -186,10 +189,12 @@ function bootSet(entity, spellsByIndex) {
 
 /**
  * The answer to one request's body, `{ id, k, a, save }` as JSON bytes: its `status` and `body`, with the act's kind
- * and id for the log line, `refused` when the rule said no and `note` when it threw. Never the save.
- * @param {Uint8Array} bytes @param {{ spellsByIndex?: Map<number, any>|null }} [ctx]
+ * and id for the log line, `refused` when the rule said no and `note` when it threw. Never the save. `dayRoll` is the
+ * day's roll the main thread read for a delve vault's room (vaultDayRoll.js), never the body's own.
+ * @param {Uint8Array} bytes
+ * @param {{ spellsByIndex?: Map<number, any>|null, dayRoll?: ?{ day: number, roll: object } }} [ctx]
  */
-export function judgeBody(bytes, { spellsByIndex = null } = {}) {
+export function judgeBody(bytes, { spellsByIndex = null, dayRoll = null } = {}) {
   let m = null;
   try {
     m = JSON.parse(decoder.decode(bytes));
@@ -210,7 +215,7 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   // a quest's items minted on a home's seed, which reads no save: the home says the level it holds
   if (record(m) && m.k === QUEST_ROLL_KIND && m.save === undefined) return questRolledBody(m);
   // a receipt's spoils rolled at the level the home holds, which reads no save either
-  if (record(m) && m.k === SPOIL_ROLL_KIND && m.save === undefined) return spoilRolledBody(m);
+  if (record(m) && m.k === SPOIL_ROLL_KIND && m.save === undefined) return spoilRolledBody(m, dayRoll);
   // what the account service made, minted for a home that verified its word: no save either
   if (record(m) && m.k === MADE_ROLL_KIND && m.save === undefined) return madeMintedBody(m);
   if (!record(m) || !record(m.save)) return { status: 400, body: SHAPE, k: '?', id: '-' };
