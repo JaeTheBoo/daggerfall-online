@@ -11,6 +11,7 @@ import { DECLARE, DECLARES_PER_REPORT } from '../net/wild/pvpVitals.js';
 import { forcePlayerDeath, surfacePlayer, openDoorTrace, closeDoorTrace, registerPlayerHurtListener, registerPlayerDoorOpen, servedHurtLanding } from '../characters/playerEntity.js';
 import { pendingPlayerBlow } from '../systems/sigil/sigilSetPowers.js';
 import { foeHarmLanding } from '../systems/harmMark.js';
+import { foeThornsLanding } from '../systems/foeThorns.js';
 import { pageHarmOf, addPageHarm, GS_PAGE_HARMS_MAX } from '../net/gsPageHarms.js';
 import { maxFatigue } from '../systems/statMods.js';
 import { setDoorRolls } from '../systems/doorRoll.js';
@@ -111,8 +112,8 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
   });
 
   /**
-   * Whose harm the hurt landing now is: a foe's spell or round the page lands, else the foe's blow the door took, else
-   * none (a fall, a trap). A spell the server sent names its foe's id, which its rounds then name as well.
+   * Whose harm the hurt landing now is: a foe's spell or round the page lands, a foe's thorns, else the foe's blow the
+   * door took, else none (a fall, a trap). A spell the server sent names its foe's id, which its rounds then name as well.
    * @returns {import('../net/gsPageHarms.js').PageHarmCause | null}
    */
   function harmCause() {
@@ -121,6 +122,8 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
       if (landing.kind === 'spell' && harmFrameFoe) foeIds.set(landing.foe, harmFrameFoe);
       return { kind: landing.kind, foe: landing.foe, spell: landing.spell, element: landing.element, id: foeIds.get(landing.foe) ?? null };
     }
+    const thorned = foeThornsLanding();
+    if (thorned) return { kind: 'thorns', foe: thorned, id: foeIds.get(thorned) ?? null };
     const attacker = blowAtDoor?.attacker;
     if (attacker && !attacker.isPlayer && !attacker.peer) return { kind: 'blow', foe: attacker, id: foeIds.get(attacker) ?? null };
     return null;

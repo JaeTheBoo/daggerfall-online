@@ -152,7 +152,7 @@ test('LOOT7-CHECK CHAMP-SAID: the first blow either way says a champion on the l
     ['Stalwart Orc stands as a champion.', 'It has 50% more health, on top of a champion\'s double.'],
     ['Swift Orc stands as a champion.', 'It has 30 more Speed, so it closes in and attacks sooner.'],
     ['Vampiric Orc stands as a champion.', 'It heals for half the damage it deals you.'],
-    ['Thorned Orc stands as a champion.', 'Your hits on it hurt you for a seventh of their damage.'],
+    ['Thorned Orc stands as a champion.', 'Your hits on it hurt you for up to a seventh of their damage.'],
   ]);
   assert.equal(CH.championLines(orc()), null, 'a plain foe: none');
   assert.equal(CH.championLines(null), null);
