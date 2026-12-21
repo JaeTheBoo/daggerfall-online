@@ -199,8 +199,8 @@ Attack. An ingredient answers only by the effects the mixer can read at its rank
 **The potion.** Under the cauldron a box takes the potion's name. Empty, it shows the name the potion will have:
 "Potion of" its first effect, or Unknown Potion. Under it is the bottle's picture, then each effect two ingredients
 share, with its magnitude and duration, each in a box as an ingredient's card shows them. A helpful effect is green and
-a harmful one red. An effect the mixer cannot read yet is a "?" box, under those it can read. The notes say the chance to come out, the worth and the XP. The tries start at the most the scarcest ingredient
-allows, up to 20.
+a harmful one red. An effect the mixer cannot read yet is a "?" box, under those it can read. The notes say the chance
+to come out, the worth and the XP. The tries start at one. The most is what the scarcest ingredient allows, up to 20.
 
 **The apparatus.** Four boxes above the cauldron show the apparatus of each kind the mix uses. By default each is the
 best of its kind in the pack. A box opens its choices: each grade the pack holds, "None" for an Alembic, Retort or

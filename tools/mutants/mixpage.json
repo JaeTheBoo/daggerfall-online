@@ -461,7 +461,7 @@
   {
     "name": "POTION-MAKER-tries-all",
     "file": "src/ui/professions/potionMixer.js",
-    "old": "return Math.max(1, Math.min(most, this.tries || most));",
+    "old": "return Math.max(1, Math.min(most, this.tries || 1));",
     "new": "return most;",
     "tests": [
       "test/ui/professions/mixpage.test.js"
@@ -644,6 +644,15 @@
     "file": "src/ui/enhanced/enhancedPortStyle.js",
     "old": ".port-text.boxes p { padding: 1px 8px; border: 1px solid rgba(163,152,128,0.4);",
     "new": ".port-text.boxes p { padding: 1px 8px;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-tries-start-at-most",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "this.tries || 1)",
+    "new": "this.tries || most)",
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]

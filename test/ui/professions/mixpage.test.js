@@ -227,7 +227,7 @@ function seenTwice(templates, rank) {
   return new Set([...seen].filter(([, n]) => n >= 2).map(([id]) => id));
 }
 
-test("THE POTION MAKER, end to end: the held ingredients, each with its card; Red Berries and Root Bulb in the cauldron make the law's Restore Health, named, pictured, its chance, worth and XP with the discovery; the tries the Stores allow; a name the filter blocks stops Mix; Mix asks the book once, three bottles minted under the maker's name, its word just above Mix; the cauldron stays (mutants: the effect line; the notes; the tries; the filter; the name unsent; the word under Mix)", async () => {
+test("THE POTION MAKER, end to end: the held ingredients, each with its card; Red Berries and Root Bulb in the cauldron make the law's Restore Health, named, pictured, its chance, worth and XP with the discovery; one try until more are set, never past what the Stores allow; a name the filter blocks stops Mix; Mix asks the book once, three bottles minted under the maker's name, its word just above Mix; the cauldron stays (mutants: the effect line; the notes; the tries; the tries starting at the most; the filter; the name unsent; the word under Mix)", async () => {
   const realNow = Date.now;
   Date.now = () => NOON * 1000;
   try {
@@ -271,7 +271,9 @@ test("THE POTION MAKER, end to end: the held ingredients, each with its card; Re
       `Each try comes out at ${Math.floor(law.successPct)}%. Each potion is worth ${worth} gold.`,
       `${each} Alchemy experience a potion that comes out, and ${alchemyDiscoveryXp(50)} for its new effects.`,
     ]);
-    assert.equal(m.spinner().value, 5, 'as many as the Stores allow');
+    assert.equal(m.spinner().value, 1, 'one try until more are set');
+    m.spinner().set(99);
+    assert.equal(m.spinner().value, 5, 'never more than the Stores allow');
     const caught = mixNameRefusal('Tonic for an ass');
     assert.ok(caught);
     m.input('mix-name').act('Tonic for an ass');

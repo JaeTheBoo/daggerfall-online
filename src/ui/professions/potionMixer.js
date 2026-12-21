@@ -241,10 +241,10 @@ export class PotionMixerWindow {
   most() {
     return Math.min(MIX_TRIES_MOST, ...this.slots.map((k) => this.held(k)));
   }
-  /** The potions a mix tries: the count set, at most what the ingredients allow. */
+  /** The potions a mix tries: one until a count is set, never past what the ingredients allow. */
   triesNow() {
     const most = this.most();
-    return Math.max(1, Math.min(most, this.tries || most));
+    return Math.max(1, Math.min(most, this.tries || 1));
   }
   /** @param {number} n */
   setTries(n) {
