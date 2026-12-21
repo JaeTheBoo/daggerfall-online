@@ -326,8 +326,8 @@
   {
     "name": "daylairs-level-ignores-roll",
     "file": "game-server/src/levels.js",
-    "old": "(roll ? dungeonLevel(files, roomKey, getModel, { reach, dayRoll: { day, roll } }) : null)",
-    "new": "(roll ? dungeonLevel(files, roomKey, getModel, { reach }) : null)",
+    "old": "levelOn(roomLaidRoll(roomKey, roll && { day: toRead.day, roll }))",
+    "new": "levelOn(null)",
     "tests": [
       "test/server/gameserver_lairs.test.js"
     ]
@@ -831,18 +831,19 @@
   },
   {
     "name": "ownroll-server-asks",
-    "file": "game-server/src/levels.js",
-    "old": "  const own = day === OWN_ROLL_DAY ? ownSpawnEntryOf(id) : null;",
-    "new": "  const own = null;",
+    "file": "game-server/src/dungeonRoomRoll.js",
+    "old": "if (id === null || day === null || day === OWN_ROLL_DAY || !isRerollingId(id)) return null;",
+    "new": "if (id === null || day === null || !isRerollingId(id)) return null;",
     "tests": [
-      "test/server/gameserver_spawndays.test.js"
+      "test/server/gameserver_spawndays.test.js",
+      "test/server/delve_vault_dayroll.test.js"
     ]
   },
   {
     "name": "ownroll-server-every-day",
-    "file": "game-server/src/levels.js",
-    "old": "  const own = day === OWN_ROLL_DAY ? ownSpawnEntryOf(id) : null;",
-    "new": "  const own = ownSpawnEntryOf(id);",
+    "file": "game-server/src/dungeonRoomRoll.js",
+    "old": "return readRoll?.day === day && readRoll.roll && typeof readRoll.roll === 'object' ? readRoll : undefined;",
+    "new": "return ownSpawnEntryOf(dungeonRoomIdOf(roomKey) ?? 0) ?? undefined;",
     "tests": [
       "test/server/gameserver_spawndays.test.js"
     ]
@@ -863,6 +864,15 @@
     "new": "entered.wasIn",
     "tests": [
       "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dayroom-any-id-asks",
+    "file": "game-server/src/dungeonRoomRoll.js",
+    "old": "day === OWN_ROLL_DAY || !isRerollingId(id)) return null;",
+    "new": "day === OWN_ROLL_DAY) return null;",
+    "tests": [
+      "test/server/delve_vault_dayroll.test.js"
     ]
   }
 ]

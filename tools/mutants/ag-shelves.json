@@ -191,8 +191,8 @@
   {
     "name": "SHELVES-delve-roll-page-level",
     "file": "game-server/src/spoilRolls.js",
-    "old": "roll: (seed, lv, t) => delveVaultList(seed, lv, {",
-    "new": "roll: (seed, lv, t) => delveVaultList(seed, 30, {",
+    "old": "return location && delveVaultList(seed, level, {",
+    "new": "return location && delveVaultList(seed, 30, {",
     "tests": [
       "test/server/delve_vault_played.test.js"
     ]
@@ -223,6 +223,69 @@
     "new": "if (!receipt) return void show(own());",
     "tests": [
       "test/server/delve_vault_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-delve-vault-unlaid",
+    "file": "game-server/src/delveVaultRoll.js",
+    "old": "const location = dungeonFiles && mapId !== null ? roomDungeonLocation(dungeonFiles, mapId, laid) : null;",
+    "new": "const location = null;",
+    "tests": [
+      "test/server/delve_vault_dayroll.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-delve-vault-day-dropped",
+    "file": "game-server/src/delveVaultRoll.js",
+    "old": "roomDungeonLocation(dungeonFiles, mapId, laid)",
+    "new": "roomDungeonLocation(dungeonFiles, mapId, null)",
+    "tests": [
+      "test/server/delve_vault_dayroll.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-delve-vault-rolls-bare",
+    "file": "game-server/src/delveVaultRoll.js",
+    "old": "if (laid === undefined) return null;",
+    "new": "if (laid === undefined) return UNLAID_DUNGEON;",
+    "tests": [
+      "test/server/delve_vault_dayroll.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-vault-day-roll-unread-runs",
+    "file": "game-server/src/vaultDayRoll.js",
+    "old": "return roll ? run(bytes, { day: wanted.day, roll }) : NO_DAY_ROLL;",
+    "new": "return roll ? run(bytes, { day: wanted.day, roll }) : run(bytes);",
+    "tests": [
+      "test/server/delve_vault_dayroll.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-vault-day-roll-any-body",
+    "file": "game-server/src/vaultDayRoll.js",
+    "old": "if (bytes.byteLength > VAULT_ASK_BYTES_MAX) return null;",
+    "new": "if (bytes.byteLength < 0) return null;",
+    "tests": [
+      "test/server/delve_vault_dayroll.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-vault-day-roll-not-handed",
+    "file": "game-server/src/actPool.js",
+    "old": "slot.worker.postMessage({ n: job.n, bytes, ...(dayRoll ? { dayRoll } : {}) }, [bytes.buffer]);",
+    "new": "slot.worker.postMessage({ n: job.n, bytes }, [bytes.buffer]);",
+    "tests": [
+      "test/server/delve_vault_dayroll.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-vault-day-roll-not-heard",
+    "file": "game-server/src/actWorker.js",
+    "old": "const a = judgeBody(bytes, dayRoll ? { ...ctx, dayRoll } : ctx);",
+    "new": "const a = judgeBody(bytes, ctx);",
+    "tests": [
+      "test/server/delve_vault_dayroll.test.js"
     ]
   }
 ]

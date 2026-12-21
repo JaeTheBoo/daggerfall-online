@@ -2,11 +2,12 @@
   {
     "name": "DG-made-dungeon-unread",
     "file": "game-server/src/levels.js",
-    "old": "  const location = bayLocationOf(files.maps, Number(match[1])) ?? madeDungeonOf(files, Number(match[1]), dayRoll);",
-    "new": "  const location = bayLocationOf(files.maps, Number(match[1])) ?? null;",
+    "old": "bayLocationOf(files.maps, mapId) ?? madeDungeonOf(files, mapId, dayRoll);",
+    "new": "bayLocationOf(files.maps, mapId) ?? null;",
     "tests": [
       "test/server/gameserver_madedungeons.test.js",
-      "test/tooling/playtour_made.test.js"
+      "test/tooling/playtour_made.test.js",
+      "test/server/delve_vault_dayroll.test.js"
     ]
   },
   {
