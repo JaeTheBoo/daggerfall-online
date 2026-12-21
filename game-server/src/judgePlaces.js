@@ -224,7 +224,8 @@ export function judgeSeaTide(regionAt, { zero, open }, now = Date.now) {
 }
 
 /**
- * A thread's setup: the files read and composed once, the reader set on the rules' doors, and what it cost. With no
+ * A thread's setup: the files read and composed once, the reader set on the rules' doors, what it cost and the files,
+ * whose blocks and reader a delve vault's dungeon shares (delveVaultRoll.js). With no
  * files the doors stay unset: every seat is unplaced and every journey refused. A folder with the spell records alone
  * (a test's) has no map. @param {{ arena2?: string | null, env?: any }} [o]
  */
@@ -259,5 +260,5 @@ export function judgePlacesSetup({ arena2 = null, env = process.env } = {}) {
   const realm = { zero: seasonZeroOf(env?.SEASON_ZERO_WEEK), open: String(env?.SEATS_OPEN ?? '').trim() === 'on' };
   // the page reads the Tide's land off the composed maps' region as it stands, the Eltheric Ocean's too
   setSeaTide(judgeSeaTide((x, y) => files.maps.getRegionIndexAt(x, y), realm));
-  return { ms: Math.round(performance.now() - t0), heapMb: Math.round((process.memoryUsage().heapUsed - heap0) / 1e6) };
+  return { ms: Math.round(performance.now() - t0), heapMb: Math.round((process.memoryUsage().heapUsed - heap0) / 1e6), files };
 }

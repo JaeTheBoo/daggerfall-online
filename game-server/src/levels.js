@@ -18,9 +18,9 @@ import { worldAabb } from '../../src/player/activate.js';
 import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
 import { roomKeyFor } from '../../src/net/online.js';
 import { isCellRoom } from '../../src/net/wire.js';
-import { instanceOf, dungeonRoomDayOf } from '../../src/net/instanceRoom.js';
+import { instanceOf } from '../../src/net/instanceRoom.js';
 import { rolledDayOf } from '../../src/world/dungeon/dungeonDayRoll.js';
-import { ownSpawnEntryOf, OWN_ROLL_DAY } from '../../src/world/dungeon/spawnOfDay.js';
+import { dayRollToRead, roomLaidRoll } from './dungeonRoomRoll.js';
 import { gsReaches } from '../../src/net/gsReach.js';
 import { trs, multiply } from '../../src/world/mat4.js';
 import { Collider } from '../../src/player/collider.js';
@@ -111,6 +111,15 @@ export function bayLocationOf(maps, mapId) {
   return null;
 }
 
+/**
+ * The dungeon map id `mapId` names, as its room is laid: a MAPS.BSA dungeon's row, else the one the port made on the
+ * id (madeDungeons.js), laid from `dayRoll` where its room names a roll. Null for an id that names no dungeon.
+ * @param {{ maps: any, blocks?: any, bytes?: (name: string) => Uint8Array }} files
+ * @param {number} mapId
+ * @param {?{ day: number, roll: object }} [dayRoll] the roll its room is laid from (dungeonRoomRoll.js roomLaidRoll)
+ */
+export const roomDungeonLocation = (files, mapId, dayRoll = null) => bayLocationOf(files.maps, mapId) ?? madeDungeonOf(files, mapId, dayRoll);
+
 /** A placement's lock when it is a chest or a crate the page locks (dungeonContext.js searchables), else 0. */
 export const boxLockOf = (p, bi, mapId) => (p.action ? 0 : searchLockValue(searchableKind(p.modelIdNum), `d${mapId}`, `${bi}:${p.position}`));
 
@@ -129,7 +138,7 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch),
   const match = DUNGEON_KEY.exec(roomKey);
   if (!match) return null;
   const instance = instanceOf(roomKey);
-  const location = bayLocationOf(files.maps, Number(match[1])) ?? madeDungeonOf(files, Number(match[1]), dayRoll);
+  const location = roomDungeonLocation(files, Number(match[1]), dayRoll);
   if (!location?.hasDungeon) return null;
   const keyOf = (sized) => roomKeyFor({ mode: 'dungeon', mapId: location.abyss?.id ?? location.mapTableData.mapId, size: dungeonRoomSize(sized), day: rolledDayOf(sized) });
   const want = instance?.base ?? roomKey;
@@ -221,13 +230,11 @@ export function drownAbyss(built, dungeon, top) {
  * @param {{ reach: string, dayRolls: ?{ rollOf: (id: number, day: number) => Promise<object | null> } }} options
  */
 function pastTheBayLevel(files, roomKey, getModel, { reach, dayRolls }) {
-  const day = dungeonRoomDayOf(roomKey);
-  if (day === null) return dungeonLevel(files, roomKey, getModel, { reach });
-  const id = Number(DUNGEON_KEY.exec(roomKey)?.[1]);
-  const own = day === OWN_ROLL_DAY ? ownSpawnEntryOf(id) : null;
-  if (own) return dungeonLevel(files, roomKey, getModel, { reach, dayRoll: own });
+  const levelOn = (/** @type {?{ day: number, roll: object } | undefined} */ laid) => (laid === undefined ? null : dungeonLevel(files, roomKey, getModel, { reach, dayRoll: laid }));
+  const toRead = dayRollToRead(roomKey);
+  if (!toRead) return levelOn(roomLaidRoll(roomKey));
   if (!dayRolls) return null;
-  return dayRolls.rollOf(id, day).then((roll) => (roll ? dungeonLevel(files, roomKey, getModel, { reach, dayRoll: { day, roll } }) : null));
+  return dayRolls.rollOf(toRead.id, toRead.day).then((roll) => levelOn(roomLaidRoll(roomKey, roll && { day: toRead.day, roll })));
 }
 
 /**

@@ -2055,8 +2055,10 @@ The same receipt asked again answers what is left of that one roll. A receipt sp
 
 **A delve's vault.** The relay mints a share's receipt (`src/net/delve/delveReceipt.js`, `dv1`) as it lets an
 earner open its share, once a win. It names the room, the plan, the site, the account, a seed and whether the site
-is an elite's. The judge rolls the vault over the pile of the dungeon the files name for that room
-(`game-server/src/delveVaultRoll.js`). The page pays the share's gold as it is told and lays the pieces in the vault
+is an elite's. The judge rolls the vault over the pile of the dungeon that room is laid from, as the room's own piles
+are (`game-server/src/delveVaultRoll.js`): a Bay dungeon from MAPS.BSA, one past the Bay on the roll its room names.
+For a rerolled dungeon's day room, the judge's main thread first reads that day's roll (`game-server/src/vaultDayRoll.js`)
+and hands it to the thread. Without it the judge answers `day`, and the page asks again. The page pays the share's gold as it is told and lays the pieces in the vault
 (`src/scenes/delve/delveVaultServed.js`). Under a home, a share with no receipt shows nothing.
 
 **Pieces and gold.** A piece whose print an open slot holds is proved when it arrives, whatever kind the page names,

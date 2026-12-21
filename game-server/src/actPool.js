@@ -15,7 +15,7 @@ const FAILED = Object.freeze({ ok: false, why: 'error' });
 const WORKER = new URL('./actWorker.js', import.meta.url);
 
 /**
- * Starts `count` threads that read the game's files at `arena2`. `run(bytes)` answers a request's body as
+ * Starts `count` threads that read the game's files at `arena2`. `run(bytes, dayRoll)` answers a request's body as
  * actVerdict.js judgeBody does, or busy, and `full` says the queue holds `queueMax` acts. `ready` settles once every
  * thread has loaded. A thread that exits outside an act says so in a line; inside one, the act's own line says it.
  */
@@ -48,9 +48,9 @@ export function createActPool({ count, arena2 = null, queueMax = ACT_QUEUE_MAX, 
     clearTimeout(job.timer);
     slot.job = job;
     slot.timer = setTimeout(() => stuck(slot, job), runMs);
-    const { bytes } = job;
+    const { bytes, dayRoll } = job;
     job.bytes = null;
-    slot.worker.postMessage({ n: job.n, bytes }, [bytes.buffer]);
+    slot.worker.postMessage({ n: job.n, bytes, ...(dayRoll ? { dayRoll } : {}) }, [bytes.buffer]);
   };
   const pump = () => {
     for (const slot of slots) if (slot.ready && !slot.job && queue.length) start(slot, queue.shift());
@@ -110,12 +110,16 @@ export function createActPool({ count, arena2 = null, queueMax = ACT_QUEUE_MAX, 
     get full() {
       return full();
     },
-    /** The answer to one act's body. A Buffer or a view over a wider buffer is copied, so only its bytes cross. @param {Uint8Array} bytes */
-    run(bytes) {
+    /**
+     * The answer to one act's body. A Buffer or a view over a wider buffer is copied, so only its bytes cross.
+     * @param {Uint8Array} bytes
+     * @param {?{ day: number, roll: object }} [dayRoll] the day's roll read for a delve vault's room (vaultDayRoll.js)
+     */
+    run(bytes, dayRoll = null) {
       if (full()) return Promise.resolve(BUSY);
       const own = !Buffer.isBuffer(bytes) && bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? bytes : new Uint8Array(bytes);
       return new Promise((resolve) => {
-        const job = { n: ++seq, bytes: own, resolve, done: false, timer: null };
+        const job = { n: ++seq, bytes: own, dayRoll, resolve, done: false, timer: null };
         job.timer = setTimeout(() => {
           const at = queue.indexOf(job);
           if (at >= 0) queue.splice(at, 1);

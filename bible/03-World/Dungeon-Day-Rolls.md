@@ -94,7 +94,8 @@ dungeon stands.
   (`src/net/gsDayRollLaw.js`). The door reads a day a page's ask drew and never draws one. Each thread keeps up to
   `READS_KEPT_MAX` (4096) rolls and lays the dungeon from the roll as the page does (`lairLocationOn`,
   `spawnCloneOn`). After a failed read, the room runs no layout foes until it empties and is built again. With no
-  grant key, the server builds no day's room and says so once.
+  grant key, the server builds no day's room and says so once. The judge reads the same roll for a Delve vault won in
+  a day's room, so the vault holds the pile of that day's dungeon (`game-server/src/vaultDayRoll.js`).
 - **Deploy order.** Deploy the relay (`world404`) and the game server before the pages. An older relay takes a day's
   room for no world room. An older game server lays no foes in a spawn's own room.
 - **Limits.** A staff teleport to a player in a day's room lays the dungeon from the staff member's own book, which can
@@ -128,6 +129,7 @@ spawned dungeons past the Bay are the port's own, and online they are drawn agai
 - `server-account/src/dungeonDays.js`, `server-account/migrations/0238_dungeon_days.sql` - the service's day
 - `src/net/dungeonDayBook.js`, `src/scenes/dungeonDayHost.js` - the page, and what keeps a roll there
 - `src/net/gsDayRollLaw.js`, `src/net/gsSignedAsk.js`, `game-server/src/dayRollReads.js` - the game server's read
+- `game-server/src/dungeonRoomRoll.js` - the roll a dungeon room is laid from, read off its key
 - `tools/dungeonDayCensus.mjs` - every kind, dungeon type and size, and the spawned dungeons, laid from rolls and
   walked, with an exit code
 - `test/world/dungeonDayRoll.test.js`, `test/server/dungeondays.test.js`, `test/net/dungeondaybook.test.js`,
@@ -136,6 +138,7 @@ spawned dungeons past the Bay are the port's own, and online they are drawn agai
 - `test/net/dayrooms.test.js`, `test/server/gsdayroll.test.js`, `test/server/gameserver_lairs.test.js` - the day's
   room, the game server's read and the lair it builds from the roll
 - `test/scenes/recallday.test.js` - a Recall into another day's layout
+- `test/server/delve_vault_dayroll.test.js` - a Delve vault past the Bay holds its day's dungeon's pile
 - `test/world/spawnofday.test.js`, `test/server/gameserver_spawndays.test.js` - a spawn laid from its roll on the page
   and on the game server
 - `test/world/dungeonrichness.test.js`, `test/world/tier1_dungeontiers.test.js` - the piles and the sign
