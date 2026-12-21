@@ -17,6 +17,7 @@ import { sellerGrade, stapleBottles, storeHealthBottles, provinceOwnEffects, POT
 import { gradedPotion } from '../../src/net/potionGrades.js';
 import { townProsperity, townKeyOf, townDayOf, TOWN_BASE } from '../../src/net/townEconLaw.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
+import { LAYOUT_TAG_UNIT } from '../../src/world/interior/layoutRoomKey.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -26,7 +27,7 @@ const BAY_ALCHEMISTS = [211, 305, 395, 154];
 const DAY = 40;
 const SHEET = { lv: 5, g: 'male' };
 
-/** Each Bay building of the types `types` wants, by type, its room's key: the classic files' own, in map order. @param {any} files @param {number[]} types */
+/** Each Bay building of the types `types` wants, by type, its room's key as the game spells it (no key is 0, so a town's first building is the tag's unit), in map order. @param {any} files @param {number[]} types */
 function bayRooms(files, types) {
   /** @type {Map<number, string[]>} */
   const rooms = new Map(types.map((t) => [t, []]));
@@ -42,7 +43,7 @@ function bayRooms(files, types) {
         for (let y = 0; y < grid.height; y++) {
           const head = files.blocks.getBlockByName(files.blocks.checkName(maps.getRmbBlockName(location, x, y)))?.rmbBlock?.fldHeader;
           for (let record = 0; record < (head?.numBlockDataRecords ?? 0); record++)
-            rooms.get(head.buildingDataList[record].buildingType)?.push(`interior:m${id}.${(x << 16) | (y << 8) | record}`);
+            rooms.get(head.buildingDataList[record].buildingType)?.push(`interior:m${id}.${(x << 16) | (y << 8) | record || LAYOUT_TAG_UNIT}`);
         }
     }
   }
