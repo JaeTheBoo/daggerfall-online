@@ -65,8 +65,8 @@
   {
     "name": "MIXPAGE-card-harm-unclassed",
     "file": "src/ui/alchemyCard.js",
-    "old": "line.harmful ? 'alch-fx harm' : 'alch-fx'",
-    "new": "'alch-fx'",
+    "old": "effectBox(line.hidden ? null : line.text, line.harmful)",
+    "new": "effectBox(line.hidden ? null : line.text)",
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "MIXPAGE-card-box-harm-green",
     "file": "src/ui/alchemyCard.js",
-    "old": "mixEffectById(id)?.harmful === true ? 'alch-box harm' : 'alch-box good'",
-    "new": "'alch-box good'",
+    "old": "effectBox(mixEffectName(id), mixEffectById(id)?.harmful === true)",
+    "new": "effectBox(mixEffectName(id), false)",
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]
@@ -299,8 +299,8 @@
   {
     "name": "MIXREAD-lines-blind-to-the-rank",
     "file": "src/systems/mixShown.js",
-    "old": "      mixRowRead(row, rank)\n        ?",
-    "new": "      true\n        ?",
+    "old": "    mixRowRead(row, rank)\n      ?",
+    "new": "    true\n      ?",
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]
@@ -326,8 +326,8 @@
   {
     "name": "MIXREAD-card-unread-unclassed",
     "file": "src/ui/alchemyCard.js",
-    "old": "line.hidden ? 'alch-fx hid' : ",
-    "new": "",
+    "old": "effectBox(line.hidden ? null : line.text,",
+    "new": "effectBox(line.text,",
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]
@@ -335,8 +335,8 @@
   {
     "name": "MIXREAD-unread-undimmed",
     "file": "src/ui/enhanced/enhancedPlusStyle.js",
-    "old": ".card .alch .alch-fx.hid { color: #9c937d; }",
-    "new": ".card .alch .alch-fx.hid { }",
+    "old": ".card .alch-box.hid { color: #9c937d;",
+    "new": ".card .alch-box.hid {",
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]
@@ -344,8 +344,8 @@
   {
     "name": "POTION-MAKER-unread-named",
     "file": "src/ui/professions/potionMixer.js",
-    "old": "      mixRowRead(row, rank)\n        ? { text: mixEffectLine(row),",
-    "new": "      true\n        ? { text: mixEffectLine(row),",
+    "old": "line.hidden ? 'hid' : line.harmful ? 'harm' : 'good'",
+    "new": "line.harmful ? 'harm' : 'good'",
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]
@@ -580,6 +580,70 @@
     "file": "src/ui/enhanced/enhancedPort.js",
     "old": "typeof r === 'string' ? null : (r?.cls ?? null)",
     "new": "null",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-unread-not-last",
+    "file": "src/systems/mixShown.js",
+    "old": "lines: [...lines.filter((l) => !l.hidden), ...lines.filter((l) => l.hidden)]",
+    "new": "lines",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-card-box-uncoloured",
+    "file": "src/ui/alchemyCard.js",
+    "old": "harmful ? 'alch-box harm' : 'alch-box good'",
+    "new": "'alch-box good'",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-card-potion-unboxed",
+    "file": "src/ui/alchemyCard.js",
+    "old": "const block = el('div', 'alch alch-boxes');\n    for (const line of potion.lines)",
+    "new": "const block = el('div', 'alch');\n    for (const line of potion.lines)",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-effects-unboxed",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "cls: boxed ? 'boxes' : null",
+    "new": "cls: null",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-word-under-mix",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "    ...(w.word ? [{ type: 'text', rows: [{ text: w.word, cls: 'word' }] }] : []),\n    {\n      type: 'actions',",
+    "new": "    {\n      type: 'actions',",
+    "why": "Kept as a move: the word gone from above Mix is the word that is not just above the button.",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "PORT-text-class-dropped",
+    "file": "src/ui/enhanced/enhancedPort.js",
+    "old": "${b.scroll ? ' scroll' : ''}${b.cls ? ` ${b.cls}` : ''}",
+    "new": "${b.scroll ? ' scroll' : ''}",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "PORT-boxes-unbordered",
+    "file": "src/ui/enhanced/enhancedPortStyle.js",
+    "old": ".port-text.boxes p { padding: 1px 8px; border: 1px solid rgba(163,152,128,0.4);",
+    "new": ".port-text.boxes p { padding: 1px 8px;",
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]

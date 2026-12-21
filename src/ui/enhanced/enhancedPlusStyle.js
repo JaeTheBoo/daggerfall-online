@@ -2714,13 +2714,12 @@ export const ARMOUR_CSS = `
 .card .cmp .cmp-d.up { color: #74d9a0; }
 .card .cmp .cmp-d.down { color: #d98074; }
 .card .cmp .cmp-d.same { color: #a89f88; }
-/* an item's alchemy (ui/alchemyCard.js): a bottle's effects, a harmful one in the kit's red and an unread one dim; an
-   ingredient's boxes, one under another, a helpful one in the kit's green */
+/* an item's alchemy (ui/alchemyCard.js): a bottle's and an ingredient's effects in boxes one under another, a helpful
+   one in the kit's green, a harmful one in its red and an unread one dim */
 .card .alch { margin: 6px 0 0; }
 .card .alch p { margin: 0 0 2px; }
 .card .alch .harm { color: #d98074; }
 .card .alch .good { color: #74d9a0; }
-.card .alch .alch-fx.hid { color: #9c937d; }
 .card .alch .alch-named { color: #a89f88; font-style: italic; }
 .card .alch-boxes { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .card .alch-box { padding: 1px 6px; border: 1px solid rgba(163,152,128,0.4); background: rgba(5,6,8,0.35); }

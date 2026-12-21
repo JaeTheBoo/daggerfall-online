@@ -69,19 +69,20 @@ export function mixEffectLine([id, magnitude, rounds]) {
 }
 
 /**
- * A mixed bottle's card: each effect's line, a harmful one marked, and "?" for one the reader's rank cannot read yet;
- * and whether its maker named it. Null for any other item. @param {any} item @param {number|null} [rank]
+ * A mixed bottle's card: each effect's line, a harmful one marked, then a "?" for each one the reader's rank cannot
+ * read yet; and whether its maker named it. Null for any other item. @param {any} item @param {number|null} [rank]
  * @returns {{ lines: Array<{ text: string, harmful: boolean, hidden: boolean }>, named: boolean } | null}
  */
 export function mixedPotionLines(item, rank = mixRank()) {
   const record = item?.mix;
   if (!mixRecordOk(record)) return null;
+  const lines = record.e.map((row) =>
+    mixRowRead(row, rank)
+      ? { text: mixEffectLine(row), harmful: mixEffectById(row[0])?.harmful === true, hidden: false }
+      : { text: '?', harmful: false, hidden: true },
+  );
   return {
-    lines: record.e.map((row) =>
-      mixRowRead(row, rank)
-        ? { text: mixEffectLine(row), harmful: mixEffectById(row[0])?.harmful === true, hidden: false }
-        : { text: '?', harmful: false, hidden: true },
-    ),
+    lines: [...lines.filter((l) => !l.hidden), ...lines.filter((l) => l.hidden)],
     named: typeof record.n === 'string',
   };
 }

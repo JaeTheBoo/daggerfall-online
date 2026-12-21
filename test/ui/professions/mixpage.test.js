@@ -196,6 +196,8 @@ function standMaker(p) {
     tile,
     input,
     effects: () => texts()[0].rows.map((r) => [r.text, r.cls]),
+    effectsBox: () => texts()[0].cls ?? null,
+    order: () => blocks().map((b) => (b.type === 'text' && b.rows[0]?.cls === 'word' ? 'word' : b.type)),
     notes: () => texts()[1].rows.map((r) => r.text),
     word: () => texts()[2]?.rows[0] ?? null,
     picture: () => blocks().find((b) => b.type === 'picture'),
@@ -225,7 +227,7 @@ function seenTwice(templates, rank) {
   return new Set([...seen].filter(([, n]) => n >= 2).map(([id]) => id));
 }
 
-test("THE POTION MAKER, end to end: the held ingredients, each with its card; Red Berries and Root Bulb in the cauldron make the law's Restore Health, named, pictured, its chance, worth and XP with the discovery; the tries the Stores allow; a name the filter blocks stops Mix; Mix asks the book once, three bottles minted under the maker's name; the cauldron stays (mutants: the effect line; the notes; the tries; the filter; the name unsent)", async () => {
+test("THE POTION MAKER, end to end: the held ingredients, each with its card; Red Berries and Root Bulb in the cauldron make the law's Restore Health, named, pictured, its chance, worth and XP with the discovery; the tries the Stores allow; a name the filter blocks stops Mix; Mix asks the book once, three bottles minted under the maker's name, its word just above Mix; the cauldron stays (mutants: the effect line; the notes; the tries; the filter; the name unsent; the word under Mix)", async () => {
   const realNow = Date.now;
   Date.now = () => NOON * 1000;
   try {
@@ -288,6 +290,8 @@ test("THE POTION MAKER, end to end: the held ingredients, each with its card; Re
       text: `You mixed 3 potions: Second Wind. +${3 * each + alchemyDiscoveryXp(50)} Alchemy experience. You found a new effect.`,
       cls: 'word',
     });
+    const order = m.order();
+    assert.equal(order.indexOf('word'), order.indexOf('actions') - 1, 'the word just above the Mix button');
     assert.deepEqual([...book.state.made.effects], ['restoreHealth'], 'the book notes the effect found');
     assert.deepEqual(m.labels('pot'), ['p1:16', 'p1:13'], 'the cauldron stays for the next');
     assert.equal(m.notes()[1], `${each} Alchemy experience a potion that comes out.`, 'no discovery the second time');
@@ -299,7 +303,7 @@ test("THE POTION MAKER, end to end: the held ingredients, each with its card; Re
   }
 });
 
-test('THE CAULDRON: an effect the mixer cannot read yet is "?" and the potion an Unknown Potion, read rank by rank; one ingredient twice, or two sharing nothing, are said and never sent; four at most; Take out; a spent one stops Mix; the fee the purse cannot meet; Enter mixes (mutants: the "?" read; the same-ingredient check; the four; the short purse)', async () => {
+test('THE CAULDRON: each effect in a box, one the mixer cannot read yet a "?" under those it can, and the potion an Unknown Potion, read rank by rank; one ingredient twice, or two sharing nothing, are said and never sent; four at most; Take out; a spent one stops Mix; the fee the purse cannot meet; Enter mixes (mutants: the "?" read; the same-ingredient check; the four; the short purse)', async () => {
   const held = new Map([
     ['p1:8', 1],
     ['p1:13', 5],
@@ -334,13 +338,15 @@ test('THE CAULDRON: an effect the mixer cannot read yet is "?" and the potion an
       read,
       `rank ${rank}`,
     );
+    const rows = potion.record.e.map((row, i) =>
+      shown[i] ? [mixEffectLine(row), mixEffectById(row[0])?.harmful ? 'harm' : 'good'] : ['?', 'hid'],
+    );
     assert.deepEqual(
       m.effects(),
-      potion.record.e.map((row, i) =>
-        shown[i] ? [mixEffectLine(row), mixEffectById(row[0])?.harmful ? 'harm' : 'good'] : ['?', 'hid'],
-      ),
-      `rank ${rank}: a "?" for each one unread, never named`,
+      [...rows.filter(([, cls]) => cls !== 'hid'), ...rows.filter(([, cls]) => cls === 'hid')],
+      `rank ${rank}: the effects read, then a "?" for each one unread, never named`,
     );
+    assert.equal(m.effectsBox(), 'boxes', 'each in its box');
     assert.equal(
       m.input('mix-name').placeholder,
       shown.every(Boolean) ? `Potion of ${mixEffectName(potion.record.e[0][0])}` : 'Unknown Potion',
@@ -358,6 +364,7 @@ test('THE CAULDRON: an effect the mixer cannot read yet is "?" and the potion an
   m.tile('ingr', 'gem:ruby').act();
   m.tile('ingr', 'gem:sapphire').act();
   assert.deepEqual(m.effects(), [['These ingredients share no effect. Nothing is spent.', 'harm']]);
+  assert.equal(m.effectsBox(), null, 'a word, not a box');
   assert.deepEqual([m.mixButton().disabled, m.spinner().disabled], [true, true]);
   await m.w.mix();
   assert.equal(asked.length, 0, 'nothing sent');
@@ -570,7 +577,7 @@ test("THE SERVICE'S APPARATUS: at a station the record's Journeyman Mortar and P
   }
 });
 
-test("THE PORT'S BOX AND CARDS: a typed box's every change goes to its act, its placeholder, length and value set; a tile with a card takes no browser tip, one without keeps it; a text row keeps its colour; the Potion Maker's rows are coloured (mutants: the act unwired; the tip kept over the card; the class dropped)", () => {
+test("THE PORT'S BOX AND CARDS: a typed box's every change goes to its act, its placeholder, length and value set; a tile with a card takes no browser tip, one without keeps it; a text row keeps its colour and a block its class; the Potion Maker's rows are coloured and its boxes bordered (mutants: the act unwired; the tip kept over the card; the class dropped; the block's class dropped; the boxes unbordered)", () => {
   const typed = [];
   const box = _portNodeForTests({
     type: 'input',
@@ -602,7 +609,11 @@ test("THE PORT'S BOX AND CARDS: a typed box's every change goes to its act, its 
   tiles.hovers[0](carded);
   assert.deepEqual(shown, [carded]);
   assert.equal(plain.title, 'Retort - None');
-  const rows = _portNodeForTests({ type: 'text', rows: [{ text: '?', cls: 'hid' }, 'plain'] });
+  const rows = _portNodeForTests({ type: 'text', cls: 'boxes', rows: [{ text: '?', cls: 'hid' }, 'plain'] });
+  assert.equal(rows.node.className, 'port-text boxes');
+  assert.equal(_portNodeForTests({ type: 'text', rows: ['plain'] }).node.className, 'port-text');
+  assert.match(PORT_CSS, /\.port-text\.boxes \{[^}]*flex-direction: column;/);
+  assert.match(PORT_CSS, /\.port-text\.boxes p \{[^}]*border: 1px solid/);
   assert.deepEqual(
     rows.node.querySelectorAll('p').map((n) => [n.className ?? '', n.textContent]),
     [
@@ -615,7 +626,7 @@ test("THE PORT'S BOX AND CARDS: a typed box's every change goes to its act, its 
   assert.doesNotThrow(() => POTION_MIXER_PORT.hoverOut());
 });
 
-test("THE CARDS: an ingredient's four effect boxes one under another, one shown at Alchemy 0, two at 50, three at 75, four at 90, the rest \"?\", a helpful one green and a harmful one red; none offline or on another item; a mixed bottle's lines, a harmful one marked, \"Named by its maker\" under a named one; a caught name starred; the line's four forms (mutants: the rank's thresholds; the harmful mark; the boxes' colours; the boxes side by side; the named line; the name unmasked)", () => {
+test("THE CARDS: an ingredient's four effect boxes one under another, one shown at Alchemy 0, two at 50, three at 75, four at 90, the rest \"?\", a helpful one green and a harmful one red; none offline or on another item; a mixed bottle's effects in the same boxes, a harmful one marked, \"Named by its maker\" under a named one; a caught name starred; the line's four forms (mutants: the rank's thresholds; the harmful mark; the boxes' colours; the boxes side by side; the named line; the name unmasked)", () => {
   try {
     setMixRank(null);
     assert.equal(mixRank(), null);
@@ -669,7 +680,8 @@ test("THE CARDS: an ingredient's four effect boxes one under another, one shown 
     });
     assert.ok(potion.record.e.length >= 2);
     const card = alchemyCard({ mix: potion.record });
-    const lines = [...card.querySelectorAll('.alch-fx')];
+    assert.equal(card.className, 'alch alch-boxes', "one under another, as an ingredient's");
+    const lines = [...card.querySelectorAll('.alch-box')];
     assert.deepEqual(
       lines.map((p) => p.textContent),
       potion.record.e.map((row) => mixEffectLine(row)),
@@ -821,7 +833,7 @@ test("THE EFFECTS' NAMES: every effect of the table has its own line in the text
   assert.equal(mixEffectName('fortifyStrength'), 'Fortify Strength');
 });
 
-test("UNKNOWN POTIONS: a potion's effect reads from the rank where two of its own ingredients show it, and a seller's or a caster's from the lowest where any two do; the Potion Maker's \"?\" is the bottle's at every rank; an unread effect is \"?\" on the card, never marked harmful, and the potion an Unknown Potion in the pack too, unless its maker named it; no rank reads nothing (mutants: the ranks dropped; a rank at the floor; the lowest one, not the second; the check blind to the floor or the ranks; the made word dropping them or reading past them; the name, the lines and the card blind to the rank; a hidden harm marked; no rank reading all; the unread line undimmed)", (t) => {
+test("UNKNOWN POTIONS: a potion's effect reads from the rank where two of its own ingredients show it, and a seller's or a caster's from the lowest where any two do; the Potion Maker's \"?\" is the bottle's at every rank; an unread effect is \"?\" on the card, never marked harmful, and the potion an Unknown Potion in the pack too, unless its maker named it; no rank reads nothing (mutants: the ranks dropped; a rank at the floor; the lowest one, not the second; the check blind to the floor or the ranks; the made word dropping them or reading past them; the name, the lines and the card blind to the rank; a hidden harm marked; no rank reading all; the unread line undimmed; the unread not last)", (t) => {
   t.after(() => setMixRank(null));
   assert.equal(mixReadFloor('restoreHealth'), 0, 'Restore Health reads from the start');
   assert.equal(mixReadFloor('fortifyWillpower'), 50);
@@ -877,21 +889,34 @@ test("UNKNOWN POTIONS: a potion's effect reads from the rank where two of its ow
   const unread = record.e.map((row) => mixReadFrom(row) > below);
   assert.ok(unread.some(Boolean) && unread.some((u) => !u));
   const lines = mixedPotionLines(item).lines;
+  const last = (flags) => [...flags.filter((u) => !u), ...flags.filter(Boolean)];
   assert.deepEqual(
     lines.map((l) => l.hidden),
-    unread,
+    last(unread),
+    'the effects read, then the unread',
+  );
+  const early = { e: record.e.map((row, i) => (i === 0 ? [row[0], row[1], row[2], 90] : row.slice(0, 3))) };
+  assert.ok(mixRecordOk(early));
+  const firstUnread = early.e.map((row) => mixReadFrom(row) > 89);
+  assert.ok(firstUnread[0] && firstUnread.some((u) => !u), 'the record unread first');
+  assert.deepEqual(
+    mixedPotionLines({ mix: early }, 89).lines.map((l) => l.hidden),
+    last(firstUnread),
+    'the unread last, wherever the record has it',
   );
   assert.ok(
     lines.every((l) => !l.hidden || (l.text === '?' && l.harmful === false)),
     'an unread harm is not marked',
   );
+  const boxes = record.e.map((row, i) =>
+    unread[i]
+      ? ['alch-box hid', '?']
+      : [mixEffectById(row[0])?.harmful ? 'alch-box harm' : 'alch-box good', mixEffectLine(row)],
+  );
   assert.deepEqual(
-    [...alchemyCard(item).querySelectorAll('.alch-fx')].map((p) => [p.className, p.textContent]),
-    record.e.map((row, i) =>
-      unread[i]
-        ? ['alch-fx hid', '?']
-        : [mixEffectById(row[0])?.harmful ? 'alch-fx harm' : 'alch-fx', mixEffectLine(row)],
-    ),
+    [...alchemyCard(item).querySelectorAll('.alch-box')].map((p) => [p.className, p.textContent]),
+    [...boxes.filter(([c]) => c !== 'alch-box hid'), ...boxes.filter(([c]) => c === 'alch-box hid')],
+    'each effect in its box, the unread ones under the rest',
   );
   const named = { ...record, n: 'Second Wind' };
   assert.equal(mixPotionName(named), 'Second Wind', "a maker's name stands, read or not");
@@ -902,7 +927,7 @@ test("UNKNOWN POTIONS: a potion's effect reads from the rank where two of its ow
   setMixRank(null);
   assert.equal(mixPotionName(record), 'Unknown Potion', 'no rank reads nothing');
   assert.ok(mixedPotionLines(item).lines.every((l) => l.hidden));
-  assert.match(ARMOUR_CSS, /\.card \.alch \.alch-fx\.hid \{ color: #9c937d; \}/);
+  assert.match(ARMOUR_CSS, /\.card \.alch-box\.hid \{ color: #9c937d;/);
 
   // a seller's or a caster's bottle, of no ingredients: from its effect's floor
   const willpower = gradedPotion('fortifyWillpower', 2);
@@ -921,7 +946,7 @@ test("UNKNOWN POTIONS: a potion's effect reads from the rank where two of its ow
   const sapped = mixedPotionOf(mixGoodOf(sap.record, 1, sap.value));
   setMixRank(() => 49);
   assert.deepEqual(mixedPotionLines(sapped).lines, [{ text: '?', harmful: false, hidden: true }]);
-  assert.equal(alchemyCard(sapped).querySelector('.alch-fx').className, 'alch-fx hid');
+  assert.equal(alchemyCard(sapped).querySelector('.alch-box').className, 'alch-box hid');
   setMixRank(() => 50);
   assert.equal(mixedPotionLines(sapped).lines[0].harmful, true, 'read, it is marked');
   setMixRank(() => 0);

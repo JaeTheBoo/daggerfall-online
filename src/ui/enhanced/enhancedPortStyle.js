@@ -114,6 +114,10 @@ button.port-row:hover .port-rowmark, .port-row.on .port-rowmark { visibility: vi
 .port-text p.hid { color: #9c937d; }
 .port-text p.note { font-size: 13px; line-height: 1.4; color: #a89f88; }
 .port-text p.word { font-size: 15px; color: #e2b064; }
+/* the Potion Maker's effects, each in a box as an ingredient's are on its card */
+.port-text.boxes { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.port-text.boxes p { padding: 1px 8px; border: 1px solid rgba(163,152,128,0.4); background: rgba(5,6,8,0.35); }
+.port-text.boxes p.hid { min-width: 1.2em; text-align: center; }
 /* the Potion Maker's apparatus: a box of each kind in one row, its pick beneath */
 .port-tiles-wrap.apparatus .port-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
 .port-tiles-wrap.apparatus .port-tile { width: auto; height: auto; min-height: 76px; flex-direction: column; gap: 2px; padding: 4px 2px; }

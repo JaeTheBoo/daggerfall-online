@@ -12,7 +12,6 @@ import {
   MIX_TRIES_MOST,
   mixCounterOnly,
   mixDoublePct,
-  mixEffectById,
   mixGoodOf,
   mixKeepPct,
   mixKeysOf,
@@ -35,13 +34,7 @@ import { mintMaterialItem } from '../../systems/professions/profItems.js';
 import { apparatusOfKind, mixNoMortarText } from '../../systems/professions/mixApparatus.js';
 import { mixedPotionOf } from '../../systems/alchemyItems.js';
 import { ALCHEMY_GROUP } from '../../systems/alchemistStock.js';
-import {
-  ingredientEffectsSeen,
-  mixEffectLine,
-  mixEffectName,
-  mixPotionName,
-  mixRowRead,
-} from '../../systems/mixShown.js';
+import { ingredientEffectsSeen, mixEffectName, mixPotionName, mixedPotionLines } from '../../systems/mixShown.js';
 import { getLocalizedItemName, t } from '../../systems/textManager.js';
 import { capLine, paidXp } from '../craftXpWords.js';
 import { itemIconUrl } from '../enhanced/enhancedArt.js';
@@ -367,7 +360,9 @@ function apparatusBlocks(w) {
     };
   });
   /** @type {any[]} */
-  const out = [{ type: 'tiles', title: t('mix.maker.apparatus', 'Apparatus'), key: 'tools', cls: 'apparatus', items: boxes }];
+  const out = [
+    { type: 'tiles', title: t('mix.maker.apparatus', 'Apparatus'), key: 'tools', cls: 'apparatus', items: boxes },
+  ];
   if (!w.choosing) return out;
   const kind = w.choosing;
   const current = w.toolOf(kind);
@@ -399,6 +394,7 @@ function potionBlocks(w) {
   let picture = null;
   /** @type {any[]} */
   let effects = [{ text: t('mix.maker.choose', 'Put two to four ingredients in the cauldron.'), cls: 'note' }];
+  let boxed = false;
   const potion = seen?.potion ?? null;
   if (potion && 'error' in potion) effects = [{ text: mixErrorLine(potion.error), cls: 'harm' }];
   else if (seen && potion && !('error' in potion)) {
@@ -409,11 +405,11 @@ function potionBlocks(w) {
     placeholder = mixPotionName(potion.record, rank);
     const item = mixedPotionOf(mixGoodOf(potion.record, 1, worth));
     picture = item ? itemIconUrl(item) : null;
-    effects = potion.record.e.map((row) =>
-      mixRowRead(row, rank)
-        ? { text: mixEffectLine(row), cls: mixEffectById(row[0])?.harmful === true ? 'harm' : 'good' }
-        : { text: '?', cls: 'hid' },
-    );
+    boxed = true;
+    effects = (mixedPotionLines({ mix: potion.record }, rank)?.lines ?? []).map((line) => ({
+      text: line.text,
+      cls: line.hidden ? 'hid' : line.harmful ? 'harm' : 'good',
+    }));
     const specs = w.track()?.specs ?? {};
     const pay = w.pay();
     const profession = professionName('alchemy');
@@ -459,7 +455,7 @@ function potionBlocks(w) {
       },
     },
     { type: 'picture', src: picture, alt: '', cls: 'mix-potion' },
-    { type: 'text', rows: effects },
+    { type: 'text', rows: effects, cls: boxed ? 'boxes' : null },
     { type: 'text', rows: notes.filter(Boolean).map((text) => ({ text, cls: 'note' })) },
     {
       type: 'spinner',
@@ -472,6 +468,7 @@ function potionBlocks(w) {
       min: 1,
       max: MIX_TRIES_MOST,
     },
+    ...(w.word ? [{ type: 'text', rows: [{ text: w.word, cls: 'word' }] }] : []),
     {
       type: 'actions',
       layout: 'row',
@@ -485,7 +482,6 @@ function potionBlocks(w) {
         },
       ],
     },
-    ...(w.word ? [{ type: 'text', rows: [{ text: w.word, cls: 'word' }] }] : []),
   ];
 }
 
@@ -552,7 +548,11 @@ export const POTION_MIXER_PORT = Object.freeze({
                 key: 'pot',
                 empty: t('mix.maker.empty', 'The cauldron is empty.'),
                 items: w.slots.map((key) =>
-                  keyTile(w, key, { sub: t('mix.maker.takeOut', 'Take out'), badge: w.held(key), act: () => w.remove(key) }),
+                  keyTile(w, key, {
+                    sub: t('mix.maker.takeOut', 'Take out'),
+                    badge: w.held(key),
+                    act: () => w.remove(key),
+                  }),
                 ),
               },
               ...potionBlocks(w),

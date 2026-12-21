@@ -1,8 +1,8 @@
 // @ts-check
-// An item's alchemy on its card: a mixed bottle's effects, each with its magnitude and duration and a harmful one in
-// red, "?" for one the reader cannot read yet, and "Named by its maker" under a named one; an apparatus' quality; an ingredient's effects one under another,
-// each shown from the Alchemy rank that reveals it and "?" until then, a helpful one green and a harmful one red. The
-// words are systems/mixShown.js's; this file only draws them.
+// An item's alchemy on its card. A mixed bottle's effects and an ingredient's are boxes one under another, a helpful one
+// green, a harmful one red and "?" for one the reader cannot read yet: a bottle's with magnitude and duration, the
+// unread ones last, and "Named by its maker" under a named one; an ingredient's each from the Alchemy rank that reveals
+// it. An apparatus shows its quality. The words are systems/mixShown.js's; this file only draws them.
 import {
   mixedPotionLines,
   mixNamedLine,
@@ -21,21 +21,20 @@ const el = (tag, cls = null, text = null) => {
 };
 
 /**
- * An ingredient's effect as its card shows it: "?" until revealed, then green if it helps and red if it harms.
- * @param {string|null} id
+ * An effect as a card shows it: "?" until read, then green if it helps and red if it harms.
+ * @param {string|null} text its words, null while unread @param {boolean} [harmful]
  */
-function effectBox(id) {
-  if (!id) return el('span', 'alch-box hid', '?');
-  return el('span', mixEffectById(id)?.harmful === true ? 'alch-box harm' : 'alch-box good', mixEffectName(id));
+function effectBox(text, harmful = false) {
+  if (text == null) return el('span', 'alch-box hid', '?');
+  return el('span', harmful ? 'alch-box harm' : 'alch-box good', text);
 }
 
 /** The block for `item`'s card, or null for an item with no alchemy to say. @param {any} item */
 export function alchemyCard(item) {
   const potion = mixedPotionLines(item);
   if (potion) {
-    const block = el('div', 'alch');
-    for (const line of potion.lines)
-      block.append(el('p', line.hidden ? 'alch-fx hid' : line.harmful ? 'alch-fx harm' : 'alch-fx', line.text));
+    const block = el('div', 'alch alch-boxes');
+    for (const line of potion.lines) block.append(effectBox(line.hidden ? null : line.text, line.harmful));
     if (potion.named) block.append(el('p', 'alch-named', mixNamedLine()));
     return block;
   }
@@ -48,6 +47,6 @@ export function alchemyCard(item) {
   const seen = ingredientEffectsSeen(item?.templateIndex);
   if (!seen) return null;
   const block = el('div', 'alch alch-boxes');
-  for (const id of seen) block.append(effectBox(id));
+  for (const id of seen) block.append(id ? effectBox(mixEffectName(id), mixEffectById(id)?.harmful === true) : effectBox(null));
   return block;
 }

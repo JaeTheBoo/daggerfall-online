@@ -150,7 +150,7 @@ function blockNode(doc, b, acts, canvases, hovers = []) {
     case 'heading': return el(doc, 'h3', 'port-heading', b.text);
     case 'text': {
       // AUDIT GUILD-WORDS II F-1: `scroll` - rows that may run long scroll in their own well, so the actions below stay in view
-      const n = el(doc, 'div', `port-text${b.center ? ' center' : ''}${b.scroll ? ' scroll' : ''}`);
+      const n = el(doc, 'div', `port-text${b.center ? ' center' : ''}${b.scroll ? ' scroll' : ''}${b.cls ? ` ${b.cls}` : ''}`);
       for (const r of b.rows) n.append(el(doc, 'p', typeof r === 'string' ? null : (r?.cls ?? null), typeof r === 'string' ? r : (r?.text ?? '')));
       return n;
     }

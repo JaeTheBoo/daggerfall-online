@@ -198,8 +198,8 @@ Attack. An ingredient answers only by the effects the mixer can read at its rank
 
 **The potion.** Under the cauldron a box takes the potion's name. Empty, it shows the name the potion will have:
 "Potion of" its first effect, or Unknown Potion. Under it is the bottle's picture, then each effect two ingredients
-share, with its magnitude and duration. A helpful effect is green, a harmful one red, and one the mixer cannot read yet
-is "?". The notes say the chance to come out, the worth and the XP. The tries start at the most the scarcest ingredient
+share, with its magnitude and duration, each in a box as an ingredient's card shows them. A helpful effect is green and
+a harmful one red. An effect the mixer cannot read yet is a "?" box, under those it can read. The notes say the chance to come out, the worth and the XP. The tries start at the most the scarcest ingredient
 allows, up to 20.
 
 **The apparatus.** Four boxes above the cauldron show the apparatus of each kind the mix uses. By default each is the
@@ -213,10 +213,12 @@ and no lent Mortar and Pestle.
 as a craft is asked. What the Stores lack moves in from the bag and the pack first, and the fee is paid. Where the
 record lacks an apparatus chosen, a checkpoint lands first (`createRecordLacks`), so the service mixes with what the
 window shows. The ask is kept until it is answered, and its potions are minted once, on the answer (`potionsMadeOf`,
-`src/systems/alchemyItems.js`). The window says the potions, the XP and the effects found, and the cauldron stays.
+`src/systems/alchemyItems.js`). Just above Mix the window says the potions, the XP and the effects found, and the
+cauldron stays.
 
-**The cards.** A mixed bottle's card (`src/ui/alchemyCard.js`) gives its name, then each effect with its magnitude and
-duration, a harmful one in red, and "?" for one its reader cannot read yet. A named bottle adds "Named by its maker",
+**The cards.** A mixed bottle's card (`src/ui/alchemyCard.js`) gives its name, then each effect in a box with its
+magnitude and duration, a helpful one green and a harmful one red. A "?" box for each effect its reader cannot read
+yet comes under them (`mixedPotionLines`). A named bottle adds "Named by its maker",
 and its name is starred as any player's name is. A bottle with no name is "Potion of" its first effect, or an Unknown
 Potion, in the player's language (`src/systems/mixShown.js`). An
 apparatus' card gives its quality. An ingredient's card lists its effects one under another: the first from Alchemy 0,
