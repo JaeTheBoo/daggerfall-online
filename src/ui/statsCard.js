@@ -182,13 +182,13 @@ export function buildStatsPage(entity, repaint, opts = {}) {
     ),
     tile(
       t('stats.backstab', 'Backstab'),
-      `+${s.backstab.bonus}`,
-      s.backstab.bonus
+      `+${Math.round(d.backstab)}`,
+      s.backstab.skill > 0
         ? t('stats.backstab.sub', 'damage from behind')
         : t('stats.backstab.needsSkill', 'needs skill 1+'),
       t(
         'stats.backstab.tip',
-        'When the foe faces away, every hit adds damage from your Backstabbing skill. Each point past 100 adds half as much, and each past 200 a quarter. A critical strike multiplies it too.',
+        'When the foe faces away, each hit adds damage from Backstabbing, with less from points past 100 and 200. If 1.5 times the hit is more, it adds that instead, in full at skill 100. Critical strikes multiply it.',
       ),
       5,
     ),
