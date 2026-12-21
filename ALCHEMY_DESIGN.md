@@ -18,8 +18,8 @@ built yet. When a part is built, its rules move to a bible page that says how it
   they fall.
 - **A herb patch is one herb,** drawn with its own picture, and grows only in its homes: 103 herbs across Tamriel, Common to
   Fabled.
-- **The station's 20-recipe brew retires** for the Mix page. DFU's potion maker window stays as it is, and every potion
-  already made keeps working.
+- **The station's 20-recipe brew retires** for the Potion Maker. Online every potion maker opens it; offline DFU's
+  potion maker window stays as it is, and every potion already made keeps working.
 - **Potions are bought, brewed or taken from casters.** Only spellcasters carry them, as strong as the foe is hard.
   Alchemists, general stores and four temples sell them, better in better shops and bigger towns.
 - **Online only, for now.** The account service decides each mix, as it decides a brew today. Offline stays DFU's.
@@ -78,7 +78,7 @@ built yet. When a part is built, its rules move to a bible page that says how it
 - **Too weak to count.** An effect whose magnitude or duration rounds to 0 drops out of the potion, as in Morrowind.
 - **Harmful effects** land on the drinker. The Alembic weakens them. A potion with only harmful effects is still a
   potion; weapon poisons are not part of this.
-- **The name.** The maker may name the potion as it is made, in a box on the Mix page, up to 31 characters: the
+- **The name.** The maker may name the potion as it is made, in a box in the Potion Maker, up to 31 characters: the
   spell maker's limit (`src/net/realm/actKinds.js` SPELL_NAME_MAX). Left blank, it is "Potion of" its first effect,
   or "Unknown Potion" to a reader who cannot read every effect.
   Every potion of the mix takes the name, a Brewer's second too. A name is set once and never changed. Morrowind
@@ -1308,8 +1308,8 @@ Professions' rule "Online only; DFU's makers untouched" stands for Alchemy as fo
 - **A character who never brews heals less late.** The best shop's or caster's Restore Health is 211; only a player Master's reaches 409; DFU's Healing, which drops
   today, heals 275 at level 30. Potions already held keep working.
 - **Rank 0 for everyone** resets 354 characters at Provisioning 50 or more to Novice alchemists.
-- **A lot to read.** 179 ingredients of up to 4 effects each: the Mix page needs filters by effect and by
-  what you hold.
+- **A lot to read.** 179 ingredients of up to 4 effects each: the Potion Maker lists what you hold and searches
+  by effect.
 - **Placement needs province herb tables**, a change to how patches draw, and the Bay must keep working as it does.
 - **Parts come about 4 times as often,** mostly Common ones. A Common part's price will fall; watch the
   Stores and the market.
@@ -1323,7 +1323,7 @@ Professions' rule "Online only; DFU's makers untouched" stands for Alchemy as fo
 | The craft split | 3 | The Alchemy track from 0 on its own rank curve, Provisioning unchanged, the limit to 3, the free change of choice, the Transmuter moved, the third card. |
 | Effects on the page | 3 | The new effects in the game's effect engine, on the page. |
 | Effects on the servers | 2 | The game server judges them, and so does a fight with another player. |
-| Mixing | 3 | The Mix page, the rules, potion names, a mixed potion's own record and its check, the service's decision and its tables. |
+| Mixing | 3 | The Potion Maker, the rules, potion names, a mixed potion's own record and its check, the service's decision and its tables. |
 | Items and icons | 2 | The 109 templates, their found pictures and credits, the apparatus. |
 | Herbs on the land | 3 | The province tables, the draw by weight, the patch pictures, the Gathering tab. |
 | Foes and the rest | 2 | Each foe's parts and its herb, random plants and parts closed on the game server; veins, shops, dungeons. |

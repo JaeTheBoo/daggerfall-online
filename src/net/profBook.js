@@ -895,12 +895,12 @@ export function createProfBook({ door, storage = null, character = () => null, n
     /**
      * A MIX (net/mixLaw.js): `keys` its ingredients' Stores keys, `tries` the potions tried, `name` its maker's or null.
      * Kept as a craft is: a lost answer is asked again with the same id, and `mint` makes its potions once, on the answer.
-     * `fee` the Alchemist's gold, paid with them; `away` a mix at no station; `land` whether the realm's record lacks the
-     * pack's apparatus, so a checkpoint lands first. One craft or mix at a time. @param {string[]} keys @param {number} tries
-     * @param {string|null} name @param {{ fee?: number, pay?: any, away?: boolean, land?: () => boolean }} [o]
+     * `fee` the Alchemist's gold, paid with them; `away` a mix at no station; `land` whether the record lacks the pack's
+     * apparatus, so a checkpoint lands first; `use` the apparatus chosen, else the best. @param {string[]} keys @param {number} tries
+     * @param {string|null} name @param {{ fee?: number, pay?: any, away?: boolean, land?: () => boolean, use?: number[] | null }} [o]
      * @param {(data: any) => void} [mint] @returns {Promise<{ ok: boolean, data?: any, error?: string, kept?: boolean, elsewhere?: boolean }>}
      */
-    async mix(keys, tries, name = null, { fee = 0, pay = null, away = false, land = () => false } = {}, mint) {
+    async mix(keys, tries, name = null, { fee = 0, pay = null, away = false, land = () => false, use = null } = {}, mint) {
       if (_craftBusy) return { ok: false, error: 'prof-busy' };   // one craft or mix at a time
       const key = slot();
       const c = character();
@@ -913,7 +913,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
         if (land() && typeof carry?.flush === 'function') { try { await carry.flush(); } catch { /* the older record's */ } }
         const paid = pay ? await pay() : NO_FEE;
         if (!paid.ok) return { ok: false, error: 'station-fee', text: paid.text, moved: ready.moved ?? 0 };
-        const w = { rid: rid(), mix: true, keys: [...keys], tries, ...(name ? { name } : {}), ...(away ? { away: true } : {}), character: c,
+        const w = { rid: rid(), mix: true, keys: [...keys], tries, ...(name ? { name } : {}), ...(away ? { away: true } : {}), ...(use ? { use: [...use] } : {}), character: c,
           fee: Number.isSafeInteger(fee) && fee > 0 ? fee : 0, ...(paid.st ? { st: paid.st } : {}) };
         const kept = keptOf(key);
         kept.crafts.push(w);
@@ -1380,7 +1380,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
    *  silence - the service's row answers the same id with the same pieces whenever it is asked again. */
   async function craftOne(w, key, mint) {
     const st = w.st && typeof w.st === 'object' ? w.st : null;   // the station's word, kept with the craft
-    const r = await ask(() => (w.mix === true ? door.mix(w.character, w.keys, w.tries, typeof w.name === 'string' ? w.name : null, w.rid, st, w.away === true)
+    const r = await ask(() => (w.mix === true ? door.mix(w.character, w.keys, w.tries, typeof w.name === 'string' ? w.name : null, w.rid, st, w.away === true, Array.isArray(w.use) ? w.use : null)
       : w.brew === true   // a brew kept from before the mix, asked again
       ? door.brew(w.character, w.recipe, w.keys, w.rid, Number.isSafeInteger(w.seat) ? w.seat : null, st)
       : Array.isArray(w.master) ? door.master(w.character, w.recipe, w.master, w.name, w.rid, Number.isInteger(w.dye) ? w.dye : null, st)   // MASTER-ART

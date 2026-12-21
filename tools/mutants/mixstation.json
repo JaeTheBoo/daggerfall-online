@@ -38,8 +38,8 @@
   {
     "name": "MIX-no-station-mortar",
     "file": "server-account/src/mixing.js",
-    "old": "const tools = mixToolsOf(apparatus, away !== true);",
-    "new": "const tools = mixToolsOf(apparatus, false);",
+    "old": "use == null ? mixToolsOf(apparatus, away !== true) :",
+    "new": "use == null ? mixToolsOf(apparatus, false) :",
     "tests": [
       "test/net/mixstation.test.js"
     ]

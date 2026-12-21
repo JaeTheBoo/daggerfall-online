@@ -21,9 +21,8 @@
 // slot cap, the wagon fallback and the break. This file is the panel,
 // the two lists and the picker.
 //
-// The window asks its host's door before it mixes (hooks.brew, scenes/potionMakerHost.js): online, a classic mix says it
-// earned no Alchemy experience; where acts go through a home, the mix is asked of the realm and said by its answer.
-// Everything else here is DFU's maker as M2 built it; offline the host hands no door.
+// Where acts go through a home, a mix is asked of the realm and said by its answer (scenes/potionMakerHost.js
+// mixAsk). Everything else here is DFU's maker as M2 built it. Online, where the professions are this account's, the Potion Maker opens instead (potionMixer.js).
 //
 // D7: DFU's ingredient buttons carry a tooltip AND a stack-count label
 // through ItemListScroller's own template, and both are here now. The
@@ -149,13 +148,9 @@ export function slotAt(origin, buttons, x, y, offsetX = 0) {
  *   addPotion(recipe, key)  the host mints and banks the potion
  *   takeOne(templateIndex, where) -> bool  the host's removal
  *   icons, entity, onClose
- *   the door (scenes/potionMakerHost.js, optional):
- *   storeItems()   -> more ingredients, each a DFU item carrying its
- *                    Stores key (`stores`), listed after the carried
- *   brew(result, cauldron) -> null (DFU's mix, nothing said) |
- *                    { classic: true, word } (DFU's mix, and why it earned
- *                    nothing) | { ok: false, text } (refused, nothing spent)
- *                    | { wait, answer } (asked elsewhere, its words the answer's)
+ *   the realm's ask (scenes/potionMakerHost.js, optional):
+ *   mixAsk(cauldron) -> null (DFU's mix, here) | { wait, answer } (asked
+ *                    of the realm, its words the answer's)
  */
 export class PotionMakerWindow {
   constructor(hooks) {
@@ -219,8 +214,8 @@ export class PotionMakerWindow {
    *  reading five, which is what the stack label draws; a QUEST
    *  elderberry keeps a slot of its own. */
   ingredients() {
-    // POTION-DOOR: a unit in the pot is its source's - the carried stacks', or one Stores row's (`stores`, its key)
-    const at = (it) => `${it.stores ?? ''}|${it.templateIndex}`;
+    // a unit in the pot is taken off the grid's stack of its reagent
+    const at = (it) => it.templateIndex;
     const potted = new Map();
     for (const c of this.cauldron) potted.set(at(c), (potted.get(at(c)) ?? 0) + 1);
     // THROUGH THE PORT'S ONE AddItem, which is what DFU's line is:
@@ -242,8 +237,7 @@ export class PotionMakerWindow {
       addItem(merged, { ...it });
     }
     const out = [];
-    for (const it of [...merged, ...(this.hooks.storeItems?.() ?? [])]) {
-      // POTION-DOOR: the Stores' after what is carried
+    for (const it of merged) {
       const held = it.stackCount ?? 1;
       const take = Math.min(potted.get(at(it)) ?? 0, held);
       if (take > 0) potted.set(at(it), (potted.get(at(it)) ?? 0) - take);
@@ -282,20 +276,14 @@ export class PotionMakerWindow {
   /** MixCauldron (:311-345), through the law. AUDIT 26 F173: the
    *  button plays its click and mixes only `if (cauldron.Count > 0)`
    *  (:393-398) - an empty pot used to hash to no recipe and pop the
-   *  POTION_FAILED box DFU never shows. POTION-DOOR: the host's door asked
-   *  first (hooks.brew) - its brew, its refusal, or DFU's mix and its word;
-   *  one brew at a time (a press while one is asked is that one). */
+   *  POTION_FAILED box DFU never shows. A mix asked of the realm
+   *  (hooks.mixAsk) is one at a time: a press while one is asked is that one. */
   _mix() {
     audio.playOneShot(SOUND.ButtonClick, 1);
     if (this.cauldron.length === 0 || this._brewing) return;
     const result = mixCauldron(this.cauldron.map((it) => it.templateIndex));
-    const door = this.hooks.brew?.(result, this.cauldron) ?? null;
-    if (door && !door.classic) {
-      this._throughDoor(door);
-      return;
-    }
     // a mix that makes a potion is the realm's where acts go through a home: its answer lays the potion and the spend
-    const asked = result.kind === 'mixed' ? (this.hooks.mixAsk?.(this.cauldron, door?.word) ?? null) : null;
+    const asked = result.kind === 'mixed' ? (this.hooks.mixAsk?.(this.cauldron) ?? null) : null;
     if (asked) return void this._throughDoor(asked);
     if (result.kind === 'failed') {
       this.box = this._failedBox();
@@ -304,8 +292,7 @@ export class PotionMakerWindow {
       // F177: MixCauldron never touches the name label (:311-360) -
       // only AddRecipeToCauldron writes it (:307); the old mix-time
       // write inverted DFU's label.
-      // POTION-DOOR: online, the classic mix says it earned nothing, and why
-      this.box = this._mixedBox(door?.word);
+      this.box = this._mixedBox();
       audio.playOneShot(SOUND.MakePotion, 1);
     }
     // The ingredients are spent EITHER WAY, and the walk can break
@@ -320,15 +307,10 @@ export class PotionMakerWindow {
     if (spend.kind === 'spent') this.cauldron = [];
   }
 
-  /** POTION-DOOR: the host's answer to a mix - refused at once (nothing spent), or the station's brew asked: its word while
-   *  it is asked, then the service's - the cauldron emptied only when it brewed (its units are the Stores' and the pack's,
-   *  spent by the service and the book, never by this window's walk). A window closed while it is asked says nothing: the
-   *  host mints the potions on the answer either way. */
+  /** A mix asked of the realm: its word while it is asked, then the answer's - the cauldron emptied only when it mixed (the
+   *  realm spends the ingredients, never this window's walk). A window closed while it is asked says nothing: the host
+   *  lays the potion on the answer either way. */
   _throughDoor(door) {
-    if (!door.answer) {
-      this.box = door.failed ? this._failedBox() : { rows: [{ text: door.text ?? '', center: true }] };
-      return;
-    }
     this._brewing = true;
     this.box = { rows: [{ text: door.wait ?? '', center: true }] };
     Promise.resolve(door.answer)
@@ -351,7 +333,7 @@ export class PotionMakerWindow {
   _failedBox() {
     return { rows: [{ text: localizedText('potionFailed', POTION_FAILED), center: true }] };
   }
-  /** "potionMixed" (:325), and POTION-DOOR's word beside it where one is said (the brew's answer, a classic mix's why). */
+  /** "potionMixed" (:325), and the realm's word beside it where its answer says one. */
   _mixedBox(word = '') {
     return {
       rows: [

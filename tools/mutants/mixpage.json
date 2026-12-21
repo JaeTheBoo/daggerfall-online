@@ -126,105 +126,6 @@
     ]
   },
   {
-    "name": "MIXPAGE-page-one-ingredient-seen",
-    "file": "src/ui/professions/mixPage.js",
-    "old": ".filter(([, n]) => n >= 2)",
-    "new": ".filter(([, n]) => n >= 1)",
-    "tests": [
-      "test/ui/professions/mixpage.test.js"
-    ]
-  },
-  {
-    "name": "MIXPAGE-page-unseen-named",
-    "file": "src/ui/professions/mixPage.js",
-    "old": "      seen.has(effect.id)\n        ? el(",
-    "new": "      true\n        ? el(",
-    "tests": [
-      "test/ui/professions/mixpage.test.js"
-    ]
-  },
-  {
-    "name": "MIXPAGE-page-stats-unread",
-    "file": "src/ui/professions/mixPage.js",
-    "old": "    intelligence: mixer.intelligence,",
-    "new": "    intelligence: 0,",
-    "tests": [
-      "test/ui/professions/mixpage.test.js"
-    ]
-  },
-  {
-    "name": "MIXPAGE-page-discovery-again",
-    "file": "src/ui/professions/mixPage.js",
-    "old": "potion.effects.filter((e) => !found.has(e.id)).length",
-    "new": "potion.effects.length",
-    "tests": [
-      "test/ui/professions/mixpage.test.js"
-    ]
-  },
-  {
-    "name": "MIXPAGE-page-unheld-listed",
-    "file": "src/ui/professions/mixPage.js",
-    "old": ".filter((r) => (_mix.all || r.have > 0) &&",
-    "new": ".filter((r) => (true || r.have > 0) &&",
-    "tests": [
-      "test/ui/professions/mixpage.test.js"
-    ]
-  },
-  {
-    "name": "MIXPAGE-page-effect-filter-unread",
-    "file": "src/ui/professions/mixPage.js",
-    "old": "(!_mix.effect || r.seen.includes(_mix.effect))",
-    "new": "(true)",
-    "tests": [
-      "test/ui/professions/mixpage.test.js"
-    ]
-  },
-  {
-    "name": "MIXPAGE-page-fifth-ingredient",
-    "file": "src/ui/professions/mixPage.js",
-    "old": "else if (_mix.slots.length < MIX_INGREDIENTS_MOST)",
-    "new": "else if (_mix.slots.length <= MIX_INGREDIENTS_MOST)",
-    "tests": [
-      "test/ui/professions/mixpage.test.js"
-    ]
-  },
-  {
-    "name": "MIXPAGE-page-short-pressable",
-    "file": "src/ui/professions/mixPage.js",
-    "old": "go.disabled = _mix.mixing || most < 1 || !!short || caught !== null;",
-    "new": "go.disabled = _mix.mixing || !!short || caught !== null;",
-    "tests": [
-      "test/ui/professions/mixpage.test.js"
-    ]
-  },
-  {
-    "name": "MIXPAGE-page-name-unfiltered",
-    "file": "src/ui/professions/mixPage.js",
-    "old": "go.disabled = _mix.mixing || most < 1 || !!short || caught !== null;",
-    "new": "go.disabled = _mix.mixing || most < 1 || !!short;",
-    "tests": [
-      "test/ui/professions/mixpage.test.js"
-    ]
-  },
-  {
-    "name": "MIXPAGE-page-tries-all",
-    "file": "src/ui/professions/mixPage.js",
-    "old": "Math.max(1, Math.min(_mix.tries || most, most)), typed || null);",
-    "new": "Math.max(1, most), typed || null);",
-    "tests": [
-      "test/ui/professions/mixpage.test.js"
-    ]
-  },
-  {
-    "name": "MIXPAGE-page-name-unsent",
-    "file": "src/ui/professions/mixPage.js",
-    "old": "Math.max(1, Math.min(_mix.tries || most, most)), typed || null);",
-    "new": "Math.max(1, Math.min(_mix.tries || most, most)), null);",
-    "tests": [
-      "test/ui/professions/mixpage.test.js"
-    ]
-  },
-  {
     "name": "MIXPAGE-words-bottles-none",
     "file": "src/systems/alchemyItems.js",
     "old": "Number.isSafeInteger(data?.tries) ? mixItems(data) : null;",
@@ -436,6 +337,249 @@
     "file": "src/ui/enhanced/enhancedPlusStyle.js",
     "old": ".card .alch .alch-fx.hid { color: #9c937d; }",
     "new": ".card .alch .alch-fx.hid { }",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-unread-named",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "      mixRowRead(row, rank)\n        ? { text: mixEffectLine(row),",
+    "new": "      true\n        ? { text: mixEffectLine(row),",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-name-read-at-master",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "placeholder = mixPotionName(potion.record, rank);",
+    "new": "placeholder = mixPotionName(potion.record, 100);",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-chance-unread",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "pct: Math.floor(potion.successPct),",
+    "new": "pct: 100,",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-discovery-again",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "potion.effects.filter((e) => !found.has(e.id)).length;",
+    "new": "potion.effects.length;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-unheld-listed",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": ".filter((x) => x.have > 0 && ingredientMatches(",
+    "new": ".filter((x) => x.have >= 0 && ingredientMatches(",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-search-unread",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "ingredientMatches(x.template, this.search, rank)",
+    "new": "ingredientMatches(x.template, '', rank)",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-search-reads-unread-effects",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "(ingredientEffectsSeen(template, rank) ?? [])",
+    "new": "(ingredientEffectsSeen(template, 100) ?? [])",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-search-mid-word",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "new RegExp(`(?:^|\\\\s)${",
+    "new": "new RegExp(`${",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-search-any-order",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "escaped.join('\\\\S*\\\\s+')",
+    "new": "escaped.join('|')",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-fifth-ingredient",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "this.slots.length >= MIX_INGREDIENTS_MOST) return;",
+    "new": "this.slots.length > MIX_INGREDIENTS_MOST) return;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-same-ingredient-twice",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "if (this.slots.some((k) => mixTemplateOfKey(k) === template)) {",
+    "new": "if (false) {",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-short-pressable",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "      !this.short() &&\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-name-unfiltered",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "this.typedName().caught == null",
+    "new": "true",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-tries-all",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "return Math.max(1, Math.min(most, this.tries || most));",
+    "new": "return most;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-name-unsent",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "this.triesNow(), typed || null, this.use());",
+    "new": "this.triesNow(), null, this.use());",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-use-unsent",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "typed || null, this.use());",
+    "new": "typed || null);",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-default-the-worst",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "return held[0]?.template ?? 0;",
+    "new": "return held.at(-1)?.template ?? 0;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-none-ignored",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "    if (chosen === 0) return 0;\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-lend-away",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "        : null\n      : t('mix.maker.none', 'None');",
+    "new": "        : t('mix.maker.none', 'None')\n      : t('mix.maker.none', 'None');",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-ingredient-card-dropped",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "hover: item ? (",
+    "new": "hover: false ? (",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-escape-kept",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "if (code === 'Escape') this.close();",
+    "new": "if (code === 'Esc') this.close();",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-enter-unread",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "else if (code === 'Enter' || code === 'NumpadEnter')",
+    "new": "else if (code === 'NumpadEnter')",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-word-plain",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "rows: [{ text: w.word, cls: 'word' }]",
+    "new": "rows: [w.word]",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "POTION-MAKER-spent-unsaid",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "if (seen && w.most() < 1) notes.push(",
+    "new": "if (false) notes.push(",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "PORT-input-unwired",
+    "file": "src/ui/enhanced/enhancedPort.js",
+    "old": "  f.dataset.i = String(acts.push(b.act) - 1);\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "PORT-tip-over-the-card",
+    "file": "src/ui/enhanced/enhancedPort.js",
+    "old": "  else n.title = t.sub ?",
+    "new": "  n.title = t.sub ?",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "PORT-text-colour-dropped",
+    "file": "src/ui/enhanced/enhancedPort.js",
+    "old": "typeof r === 'string' ? null : (r?.cls ?? null)",
+    "new": "null",
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]

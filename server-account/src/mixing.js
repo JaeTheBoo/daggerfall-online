@@ -31,6 +31,7 @@ import {
   mixTemplateOfKey,
   mixPotion,
   mixToolsOf,
+  mixToolsChosen,
   mixApparatusOf,
   mixCounterOnly,
   mixDoublePct,
@@ -96,14 +97,14 @@ async function mixAnswer(db, player, row, nowS, extra = {}) {
 }
 
 /**
- * A MIX: `{ character, keys, tries, name?, away?, seat?, rid }`, `keys` the ingredients' Stores keys, `tries` the
- * potions to try, `name` the maker's, `away` true for a mix at no station. The decision holds every key's `tries` units at the station's origins, and credits each
- * potion's XP and each effect found under the crafter's limit. Refused: `bad-mix`, `mix-name` (`why` the word), the
- * law's `mix-count`, `mix-same`, `mix-unknown`, `mix-none`, `mix-mortar` and `mix-weak`, `prof-rate`, `stores-short`.
+ * A MIX: `{ character, keys, tries, name?, away?, use?, seat?, rid }` - the ingredients' Stores keys, the potions to try,
+ * the maker's name, true at no station, the apparatus chosen (else the best). It holds `tries` units of each key at the
+ * station's origins and credits each potion's XP and each effect found under the crafter's limit. Refused: `bad-mix`,
+ * `mix-name` (`why` the word), the law's `mix-count`, `mix-same`, `mix-unknown`, `mix-none`, `mix-mortar`, `mix-weak`
+ * and `mix-tools` (a choice the pack cannot make), then `prof-rate` and `stores-short`.
  * @param {{ db: any, nowS: number, rand: any, bucket?: any }} ctx @param {any} player @param {any} env @param {any} body
- * @param {import('./stationVouchers.js').Claim | null} [claim]
- */
-export async function mixAtStation(ctx, player, env, { character, keys, tries, name, away, rid } = {}, claim = null) {
+ * @param {import('./stationVouchers.js').Claim | null} [claim] */
+export async function mixAtStation(ctx, player, env, { character, keys, tries, name, away, use, rid } = {}, claim = null) {
   const { db, nowS, rand } = ctx;
   const refused = asks(player, { character, rid });
   if (refused) return refused;
@@ -117,6 +118,7 @@ export async function mixAtStation(ctx, player, env, { character, keys, tries, n
   if (!Array.isArray(keys) || !keys.every((k) => typeof k === 'string')) return { error: 'bad-mix' };
   if (!Number.isSafeInteger(tries) || tries < 1 || tries > MIX_TRIES_MOST) return { error: 'bad-mix' };
   if (away != null && typeof away !== 'boolean') return { error: 'bad-mix' };
+  if (use != null && !Array.isArray(use)) return { error: 'bad-mix' };
   if (name != null) {
     if (!mixNameOk(name)) return { error: 'bad-mix' };
     const word = mixNameRefusal(name);
@@ -126,7 +128,8 @@ export async function mixAtStation(ctx, player, env, { character, keys, tries, n
   if (await overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S)) return { error: 'prof-rate' };
   const { rank, specs } = await tracksOf(db, player.id, character, 'alchemy', nowS);
   const { intelligence, luck, apparatus } = await mixerOf(ctx, player.id, character);
-  const tools = mixToolsOf(apparatus, away !== true);
+  const tools = use == null ? mixToolsOf(apparatus, away !== true) : mixToolsChosen(apparatus, use, away !== true);
+  if (!tools) return { error: 'mix-tools' };
   const potion = mixPotion({ templates, tools, rank, intelligence, luck, spec50: specs[50], spec100: specs[100] });
   if ('error' in potion) return { error: `mix-${potion.error}` };
   const record = name != null ? { ...potion.record, n: name } : potion.record;

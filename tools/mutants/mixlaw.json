@@ -209,8 +209,8 @@
   {
     "name": "ML-first-tool-not-best",
     "file": "src/net/mixLaw.js",
-    "old": "Math.max(tools[tool.kind], tool.quality)",
-    "new": "tools[tool.kind] || tool.quality",
+    "old": "(tool.kind)] = Math.max(tools[tool.kind], tool.quality)",
+    "new": "(tool.kind)] = tools[tool.kind] || tool.quality",
     "tests": [
       "test/net/mixlaw.test.js"
     ]

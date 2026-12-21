@@ -407,9 +407,9 @@ test('AUDIT BR5: the drawn words no producer exports - the profession pages, the
   }
   assert.deepEqual(named, [], 'a player reads the original game\'s name where it is not owed');
   assert.equal(owed.size, OWED.length, 'and every owed line is still where it was read - the walk still sees the files');
-  // A-2, A-4 and A-5 as they read now: the potion maker is the classic one, the map joins the BAY's own coast (not
+  // A-2, A-4 and A-5 as they read now: the potion maker is the Potion Maker, the map joins the BAY's own coast (not
   // "the classic coast", which said nothing), and the cries are the ORIGINAL game's (not "the game", which is this one)
-  assert.ok(read('src/ui/professions/profPages.js').includes("Elsewhere, a potion maker earns no Alchemy experience.';"), 'A-2');   // PIN MOVED (POTION-DOOR): the maker brews at a station now - the one anywhere else says it earns nothing, the original game unnamed; PIN MOVED (PLAIN-TEXT)
+  assert.ok(read('src/ui/professions/profPages.js').includes("'Mix potions in the Potion Maker at an alchemy station:"), 'A-2');   // every potion maker online is the Potion Maker, the original game unnamed
   const { FEATURES } = await import('../../src/systems/features.js');
   const note = (id) => FEATURES.find((f) => f.id === id)?.note ?? '';
   assert.match(note('tamriel-map'), /joined to the Bay’s own coast\./, 'A-4');

@@ -4,188 +4,323 @@
     "file": "server-account/src/mixing.js",
     "old": "apparatus: mixApparatusOf(save?.items) };",
     "new": "apparatus: mixApparatusOf([]) };",
-    "tests": ["test/net/mixstation.test.js"]
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-service-lends-away",
     "file": "server-account/src/mixing.js",
-    "old": "const tools = mixToolsOf(apparatus, away !== true);",
-    "new": "const tools = mixToolsOf(apparatus, true);",
-    "tests": ["test/net/mixstation.test.js"]
+    "old": "use == null ? mixToolsOf(apparatus, away !== true) :",
+    "new": "use == null ? mixToolsOf(apparatus, true) :",
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-service-away-shape-unread",
     "file": "server-account/src/mixing.js",
     "old": "if (away != null && typeof away !== 'boolean') return { error: 'bad-mix' };",
     "new": "if (away === 0) return { error: 'bad-mix' };",
-    "tests": ["test/net/mixstation.test.js"]
+    "tests": [
+      "test/net/mixstation.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-law-every-piece",
     "file": "src/net/mixLaw.js",
     "old": "    .filter((template) => mixToolOf(template) != null);",
     "new": "    .filter((template) => template != null);",
-    "tests": ["test/systems/mixapparatus.test.js"]
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-law-field-unread",
     "file": "src/net/mixLaw.js",
     "old": "(it && typeof it === 'object' ? /** @type {any} */ (it).templateIndex : null)",
     "new": "(it && typeof it === 'object' ? /** @type {any} */ (it).template : null)",
-    "tests": ["test/systems/mixapparatus.test.js"]
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-law-same-kind-unread",
     "file": "src/net/mixLaw.js",
-    "old": "/** @type {const} */ (['mortar', 'alembic', 'retort', 'calcinator']).every(",
-    "new": "/** @type {const} */ (['mortar', 'alembic', 'retort']).every(",
-    "tests": ["test/systems/mixapparatus.test.js"]
-  },
-  {
-    "name": "MIX-APPARATUS-best-is-worst",
-    "file": "src/systems/professions/mixApparatus.js",
-    "old": ".reduce((a, b) => (!a || b.quality > a.quality ? b : a),",
-    "new": ".reduce((a, b) => (!a || b.quality < a.quality ? b : a),",
-    "tests": ["test/systems/mixapparatus.test.js"]
-  },
-  {
-    "name": "MIX-APPARATUS-kinds-out-of-order",
-    "file": "src/systems/professions/mixApparatus.js",
-    "old": "const KINDS = Object.freeze(['mortar', 'alembic', 'retort', 'calcinator']);",
-    "new": "const KINDS = Object.freeze(['alembic', 'mortar', 'retort', 'calcinator']);",
-    "tests": ["test/systems/mixapparatus.test.js"]
-  },
-  {
-    "name": "MIX-APPARATUS-line-lends-over-own",
-    "file": "src/systems/professions/mixApparatus.js",
-    "old": "  if (station && !best.some((tool) => tool.kind === 'mortar'))",
-    "new": "  if (station)",
-    "tests": ["test/systems/mixapparatus.test.js"]
-  },
-  {
-    "name": "MIX-APPARATUS-line-lends-away",
-    "file": "src/systems/professions/mixApparatus.js",
-    "old": "  if (station && !best.some((tool) => tool.kind === 'mortar'))",
-    "new": "  if (!best.some((tool) => tool.kind === 'mortar'))",
-    "tests": ["test/systems/mixapparatus.test.js"]
+    "old": "export const mixToolsSame = (a, b) => MIX_TOOL_KINDS.every(",
+    "new": "export const mixToolsSame = (a, b) => MIX_TOOL_KINDS.slice(0, 3).every(",
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-record-no-session-saves",
     "file": "src/systems/professions/mixApparatus.js",
     "old": "    if (!session) return false;",
     "new": "    if (!session) return true;",
-    "tests": ["test/systems/mixapparatus.test.js"]
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-record-landing-unread",
     "file": "src/systems/professions/mixApparatus.js",
     "old": "    if (now !== text) {",
     "new": "    if (text === undefined) {",
-    "tests": ["test/systems/mixapparatus.test.js"]
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-record-parsed-every-ask",
     "file": "src/systems/professions/mixApparatus.js",
     "old": "    if (now !== text) {",
     "new": "    if (now !== text || true) {",
-    "tests": ["test/systems/mixapparatus.test.js"]
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-record-compare-unread",
     "file": "src/systems/professions/mixApparatus.js",
-    "old": "    return !tools || !mixToolsSame(tools, packTools(items));",
-    "new": "    return !tools;",
-    "tests": ["test/systems/mixapparatus.test.js"]
+    "old": "!mixToolsSame(mixToolsOf(held), packTools(items))",
+    "new": "false",
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-card-quality",
     "file": "src/systems/mixShown.js",
     "old": "        quality: tool.quality,",
     "new": "        quality: tool.price,",
-    "tests": ["test/systems/mixapparatus.test.js"]
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-card-undrawn",
     "file": "src/ui/alchemyCard.js",
     "old": "  const tool = apparatusCardLine(item?.templateIndex);",
     "new": "  const tool = null;",
-    "tests": ["test/systems/mixapparatus.test.js"]
-  },
-  {
-    "name": "MIX-APPARATUS-page-tools-unread",
-    "file": "src/ui/professions/mixPage.js",
-    "old": "  const tools = mixToolsOf(apparatus, station);",
-    "new": "  const tools = mixToolsOf([], true);",
-    "tests": ["test/ui/professions/mixpage.test.js"]
-  },
-  {
-    "name": "MIX-APPARATUS-page-line-undrawn",
-    "file": "src/ui/professions/mixPage.js",
-    "old": "  detail.append(el('p', 'px-note', mixToolsLine(apparatus, station)));",
-    "new": "",
-    "tests": ["test/ui/professions/mixpage.test.js"]
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-page-away-line-with-a-mortar",
     "file": "src/ui/professions/profPages.js",
     "old": "  if (!station && !(mixToolsOf(apparatus).mortar > 0)) {",
     "new": "  if (!station) {",
-    "tests": ["test/ui/professions/mixpage.test.js"]
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-page-mix-without-a-mortar",
     "file": "src/ui/professions/profPages.js",
     "old": "  if (!station && !(mixToolsOf(apparatus).mortar > 0)) {",
     "new": "  if (!station && !(mixToolsOf(apparatus).alembic > 0)) {",
-    "tests": ["test/ui/professions/mixpage.test.js"]
-  },
-  {
-    "name": "MIX-APPARATUS-page-counter-away",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      const sale = station ? APOTHECARY_STOCK.find((x) => x.key === key) : null;",
-    "new": "      const sale = APOTHECARY_STOCK.find((x) => x.key === key);",
-    "tests": ["test/ui/professions/mixpage.test.js"]
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-book-away-unsent",
     "file": "src/net/profBook.js",
-    "old": "...(name ? { name } : {}), ...(away ? { away: true } : {}), character: c,",
-    "new": "...(name ? { name } : {}), character: c,",
-    "tests": ["test/ui/professions/mixpage.test.js"]
+    "old": "...(away ? { away: true } : {}), ...(use ? { use: [...use] } : {}), character: c,",
+    "new": "...(use ? { use: [...use] } : {}), character: c,",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-book-away-unasked",
     "file": "src/net/profBook.js",
-    "old": "w.rid, st, w.away === true)",
-    "new": "w.rid, st, false)",
-    "tests": ["test/ui/professions/mixpage.test.js"]
+    "old": "w.rid, st, w.away === true,",
+    "new": "w.rid, st, false,",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-door-away-unposted",
     "file": "src/net/accountClient.js",
-    "old": "...(name ? { name } : {}), ...(away ? { away: true } : {}), ...stationWord(st) }),",
-    "new": "...(name ? { name } : {}), ...stationWord(st) }),",
-    "tests": ["test/ui/professions/mixpage.test.js"]
+    "old": "...(away ? { away: true } : {}), ...(use ? { use } : {}), ...stationWord(st) }),",
+    "new": "...(use ? { use } : {}), ...stationWord(st) }),",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-book-land-unread",
     "file": "src/net/profBook.js",
     "old": "if (land() && typeof carry?.flush === 'function')",
     "new": "if (false && typeof carry?.flush === 'function')",
-    "tests": ["test/ui/professions/mixpage.test.js"]
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-book-land-always",
     "file": "src/net/profBook.js",
     "old": "if (land() && typeof carry?.flush === 'function')",
     "new": "if (typeof carry?.flush === 'function')",
-    "tests": ["test/ui/professions/mixpage.test.js"]
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
   },
   {
     "name": "MIX-APPARATUS-host-mixes-at-a-station-alone",
     "file": "src/scenes/professionsHost.js",
-    "old": "pay: press?.pay ?? null, away: !f, land }, profMintCraft);",
-    "new": "pay: press?.pay ?? null, away: false, land }, profMintCraft);",
-    "tests": ["test/systems/prof12_client.test.js"]
+    "old": "pay: press?.pay ?? null, away: !f, land, use }, profMintCraft);",
+    "new": "pay: press?.pay ?? null, away: false, land, use }, profMintCraft);",
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-record-use-unread",
+    "file": "src/systems/professions/mixApparatus.js",
+    "old": "return use ? !use.every((template) => held.includes(template)) :",
+    "new": "return false ? true :",
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-choices-any-kind",
+    "file": "src/systems/professions/mixApparatus.js",
+    "old": "if (tool?.kind === kind && !out.includes(tool)) out.push(tool);",
+    "new": "if (tool && !out.includes(tool)) out.push(tool);",
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-choice-twice",
+    "file": "src/systems/professions/mixApparatus.js",
+    "old": "if (tool?.kind === kind && !out.includes(tool)) out.push(tool);",
+    "new": "if (tool?.kind === kind) out.push(tool);",
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-choices-unsorted",
+    "file": "src/systems/professions/mixApparatus.js",
+    "old": "return out.sort((a, b) => b.quality - a.quality);",
+    "new": "return out;",
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-chosen-unheld",
+    "file": "src/net/mixLaw.js",
+    "old": " || !held.includes(template)) return null;",
+    "new": ") return null;",
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-chosen-kind-twice",
+    "file": "src/net/mixLaw.js",
+    "old": "if (!tool || kinds.has(tool.kind) ||",
+    "new": "if (!tool ||",
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-chosen-no-lend",
+    "file": "src/net/mixLaw.js",
+    "old": "const tools = mixToolsOf([], station);",
+    "new": "const tools = mixToolsOf([], false);",
+    "tests": [
+      "test/systems/mixapparatus.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-book-use-unsent",
+    "file": "src/net/profBook.js",
+    "old": "...(use ? { use: [...use] } : {}), character: c,",
+    "new": "character: c,",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-book-use-unasked",
+    "file": "src/net/profBook.js",
+    "old": "w.away === true, Array.isArray(w.use) ? w.use : null)",
+    "new": "w.away === true, null)",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-door-use-unposted",
+    "file": "src/net/accountClient.js",
+    "old": "...(use ? { use } : {}), ...stationWord(st) }),",
+    "new": "...stationWord(st) }),",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-host-use-unpassed",
+    "file": "src/scenes/professionsHost.js",
+    "old": "away: !f, land, use }, profMintCraft);",
+    "new": "away: !f, land }, profMintCraft);",
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-host-chosen-unread",
+    "file": "src/scenes/professionsHost.js",
+    "old": "const tools = use ? mixToolsChosen(mixApparatusOf(playerEntity.items), use, !!f) : packTools(playerEntity.items, !!f);",
+    "new": "const tools = packTools(playerEntity.items, !!f);",
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-host-record-use-unread",
+    "file": "src/scenes/professionsHost.js",
+    "old": "const land = () => recordLacks(playerEntity.items, use);",
+    "new": "const land = () => recordLacks(playerEntity.items);",
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-service-use-unread",
+    "file": "server-account/src/mixing.js",
+    "old": "const tools = use == null ? mixToolsOf(apparatus, away !== true) : mixToolsChosen(apparatus, use, away !== true);",
+    "new": "const tools = mixToolsOf(apparatus, away !== true);",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-service-chosen-no-lend",
+    "file": "server-account/src/mixing.js",
+    "old": "mixToolsChosen(apparatus, use, away !== true);",
+    "new": "mixToolsChosen(apparatus, use, false);",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIX-APPARATUS-service-odd-use-taken",
+    "file": "server-account/src/mixing.js",
+    "old": "  if (use != null && !Array.isArray(use)) return { error: 'bad-mix' };\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
   }
 ]

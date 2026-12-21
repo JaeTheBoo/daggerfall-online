@@ -1,6 +1,6 @@
 // @ts-check
 // The grades a potion is brewed at when no player made it: a caster's on its body now, and a seller's on its shelf. Each
-// grade brews as a mixer of its rank, Intelligence and Luck at its apparatus, by the Mix page's own law (mixLaw.js),
+// grade brews as a mixer of its rank, Intelligence and Luck at its apparatus, by the Potion Maker's own law (mixLaw.js),
 // so no grade reaches what a player Master brews. Pure: no clock, no DOM, no network.
 import { mixEffectAt, mixFactor, mixStrength } from './mixLaw.js';
 

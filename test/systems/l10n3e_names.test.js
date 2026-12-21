@@ -46,7 +46,6 @@ const NAMED = {
   'src/systems/loot/loot.js': 1,
   'src/systems/notebook.js': 2,   // L10N5: a header's place drawn again in the language of the load
   'src/systems/npcSession.js': 2,
-  'src/systems/professions/mixApparatus.js': 1,   // an apparatus' name on the Mix page
   'src/systems/quest/foe.js': 1,
   'src/systems/quest/person.js': 5,
   'src/systems/quest/place.js': 4,
@@ -62,6 +61,7 @@ const NAMED = {
   'src/ui/collections/gatheredPart.js': 1,   // HUNTERS-MARK: a fish's name on the Collections page's Fish part
   'src/ui/gambitTableWords.js': 1,   // KG3: a unit's name at The King's Gambit's table, through DFU's own list (Kings-Gambit.md 14.6)
   'src/ui/native/nativeInventory.js': 1,
+  'src/ui/professions/potionMixer.js': 1,   // an apparatus' name among the Potion Maker's choices
   'src/ui/quest/questJournal.js': 2,
   'src/ui/travel/travelMapWindow.js': 5,
   'src/world/buildingNames.js': 1,

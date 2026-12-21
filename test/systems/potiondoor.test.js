@@ -1,9 +1,9 @@
-// THE POTION MAKER ONLINE: Daggerfall's own maker everywhere, its mix the client's - DFU's potion minted, the pack
-// spent, no service asked - and it earns no Alchemy experience. Online it says so and where potions are mixed: the
-// Crafting page at an alchemy station (ui/professions/mixPage.js). Offline it is the maker as it is, nothing said. The
-// Mages Guild hall is an alchemy station, as an Alchemist's is. Built from the producers: DFU's own window
-// (ui/potionMakerWindow.js) on the hooks the host builds (scenes/potionMakerHost.js), the professions pages' door
-// (ui/professions/profPages.js potionMakerDoor) and DFU's own items (profItems.js mintMaterialItem).
+// THE POTION MAKER'S DOOR: online, where the professions are this account's, every potion maker is Morrowind's mix
+// (ui/professions/potionMixer.js), opened by scenes/potionMixerHost.js in the mode's slot. Offline, Daggerfall's own
+// maker opens as it is: DFU's potion minted, the pack spent, no service asked, nothing said. The Mages Guild hall is an
+// alchemy station, as an Alchemist's is. Built from the producers: DFU's own window (ui/potionMakerWindow.js) on the
+// hooks the host builds (scenes/potionMakerHost.js), the professions pages' door (ui/professions/profPages.js
+// potionMakerDoor) and DFU's own items (profItems.js mintMaterialItem).
 import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +17,9 @@ import { mintMaterialItem } from '../../src/systems/professions/profItems.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { GUILD_GROUPS } from '../../src/formats/factionFile.js';
 import { PotionMakerWindow, POTION_MIXED } from '../../src/ui/potionMakerWindow.js';
-import { potionMakerHooks, POTION_DOOR_WORDS } from '../../src/scenes/potionMakerHost.js';
+import { potionMakerHooks } from '../../src/scenes/potionMakerHost.js';
+import { createPotionMixerHost, openPotionMixer } from '../../src/scenes/potionMixerHost.js';
+import { PotionMixerWindow, POTION_MIXER_PORT } from '../../src/ui/professions/potionMixer.js';
 import { setProfessionsPages, resetProfPages, potionMakerDoor } from '../../src/ui/professions/profPages.js';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -45,37 +47,72 @@ function pagesOpen({ station }) {
   return asked;
 }
 
-test('THE POTION MAKER ONLINE, at an alchemy station or away from one: the pack\'s Healing mixed is DFU\'s - its potion minted, the four spent, nothing asked - and it says it earns no Alchemy experience and to mix on the Crafting page; offline nothing is said; an empty-handed player is refused (mutants: the word dropped; the door read offline)', () => {
+test('THE POTION MAKER\'S DOOR online, at an alchemy station or away from one: the Potion Maker, Morrowind\'s mix, mounted in the mode\'s slot and taken out by its own Exit; the Crafting page\'s button opens the same; offline none, and Daggerfall\'s own maker mixes DFU\'s Healing, nothing said', () => {
   try {
+    const player = { items: carried(HEALING), wagonItems: [], goldPieces: 500 };
+    const mounted = [];
+    const closed = [];
+    const host = createPotionMixerHost({ mount: (win) => (mounted.push(win), win), close: (win) => closed.push(win), entity: () => player });
     for (const station of [true, false]) {
       const asked = pagesOpen({ station });
       assert.ok(potionMakerDoor(), 'the pages are shown');
-      const player = { items: carried(HEALING), wagonItems: [], goldPieces: 500 };
-      const w = new PotionMakerWindow(potionMakerHooks({ player, icons: ICONS }));
-      assert.deepEqual(w.ingredients().map((it) => it.stores ?? 'carried'), ['carried', 'carried', 'carried', 'carried'], 'the pack alone, never the Stores');
-      w._fillFrom(recipe('healing'));
-      w._mix();
-      assert.deepEqual(rows(w), [POTION_MIXED, POTION_DOOR_WORDS.away()], station ? 'at a station' : 'away');
-      assert.deepEqual([player.items.length, player.items[0].potionRecipeKey, asked.length], [1, potionById('healing').key, 0], 'DFU\'s own potion, the four spent, nothing asked');
+      assert.equal(host.online(), true, station ? 'at a station' : 'away');
+      const win = host.open();
+      assert.ok(win instanceof PotionMixerWindow, 'the mix, not the classic maker');
+      assert.equal(win.__port, POTION_MIXER_PORT.kind, 'in the enhanced port');
+      assert.equal(win.entity, player, 'the player read when it opens');
+      assert.equal(mounted.at(-1), win, 'mounted in the slot');
+      win.close();
+      assert.deepEqual([closed.at(-1), win.done], [win, true], 'its Exit takes it out');
+      assert.equal(asked.length, 0, 'nothing asked by opening');
     }
-    assert.equal(
-      POTION_DOOR_WORDS.away(),
-      "A potion made here earns no Alchemy experience. Mix potions on the Crafting page at an alchemy station: an Alchemist's, a Mages Guild hall or your own home.",
-    );
+    assert.ok(openPotionMixer() instanceof PotionMixerWindow, 'the Crafting page\'s button opens the same window');
+    setProfessionsPages({ book: { state: { open: false }, track: () => null, held: () => 0 }, mix: async () => ({ ok: true, text: '' }) });
+    assert.deepEqual([potionMakerDoor(), host.online(), host.open()], [false, false, null], 'the pages closed: no mix, though a provider stands');
     setProfessionsPages(null);
     assert.equal(potionMakerDoor(), false);
-    const player = { items: carried(HEALING), wagonItems: [], goldPieces: 500 };
+    assert.deepEqual([host.online(), host.open(), openPotionMixer()], [false, null, null], 'offline: no mix');
     const off = new PotionMakerWindow(potionMakerHooks({ player, icons: ICONS }));
     off._fillFrom(recipe('healing'));
     off._mix();
     assert.deepEqual(rows(off), [POTION_MIXED], 'nothing said offline');
-    assert.equal(player.items.length, 1);
+    assert.deepEqual([player.items.length, player.items[0].potionRecipeKey], [1, potionById('healing').key], 'DFU\'s own potion, the four spent');
     assert.equal(potionMakerHooks({ player: { items: [] }, icons: ICONS }).stocked(), false, 'MakePotionService\'s refusal: nothing carried');
     assert.equal(potionMakerHooks({ player: { items: carried(['p1:16']) }, icons: ICONS }).stocked(), true);
   } finally {
     setProfessionsPages(null);
     resetProfPages();
   }
+});
+
+test('THE REALM\'S ASK, where acts go through a home: the classic mix is asked once, its word said while it is asked; the pot neither filled nor emptied meanwhile; an answer that mixed empties it, one that refused keeps it and says why (mutants: asked twice; the pot touched; the pot kept)', async () => {
+  const player = { items: carried(HEALING), wagonItems: [], goldPieces: 500 };
+  let asks = 0;
+  let answer = null;
+  const ask = () => {
+    asks++;
+    return { wait: 'Asking the realm...', answer: new Promise((r) => { answer = r; }) };
+  };
+  const w = new PotionMakerWindow({ ...potionMakerHooks({ player, icons: ICONS }), mixAsk: ask });
+  w._fillFrom(recipe('healing'));
+  assert.equal(w.cauldron.length, 4);
+  w._mix();
+  assert.deepEqual([asks, rows(w)], [1, ['Asking the realm...']]);
+  w._mix();
+  assert.equal(asks, 1, 'one ask at a time');
+  w._removeFromCauldron(0);
+  w._addToCauldron(mintMaterialItem('p1:16'));
+  w._fillFrom(recipe('healing'));
+  assert.equal(w.cauldron.length, 4, 'the pot untouched while it is asked');
+  answer({ ok: true, text: '' });
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual([w.cauldron.length, rows(w)], [0, [POTION_MIXED]], 'mixed: the pot emptied');
+  assert.equal(player.items.length, 4, 'the realm spends, never the window\'s walk');
+  w._fillFrom(recipe('healing'));
+  w._mix();
+  answer({ ok: false, text: 'The realm refused.' });
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual([asks, w.cauldron.length, rows(w)], [2, 4, ['The realm refused.']], 'refused: the pot kept');
 });
 
 // ─── THE MAGES GUILD, AN ALCHEMY STATION ─────────────────────────────
@@ -97,7 +134,7 @@ function method(name) {
   return f;
 }
 
-test('POTION-DOOR the Mages Guild hall is an alchemy station (worldModes alchemyHere): its Make Potions\' maker is the classic one there, the Mix page beside it at the Alchemist\'s fee; another guild\'s hall (a temple\'s) is none; the enchanting station there as it was; the host builds the maker on the module\'s hooks and the empty-handed refusal reads them (mutants: the hall unasked; the fee the enchanter\'s; any guild\'s hall a station)', () => {
+test('POTION-DOOR the Mages Guild hall is an alchemy station (worldModes alchemyHere): its Make Potions online is the Potion Maker at the Alchemist\'s fee, the classic maker offline; another guild\'s hall (a temple\'s) is none; the enchanting station there as it was; the host opens the Potion Maker before the classic maker, which it builds on the module\'s hooks, its empty-handed refusal read off them (mutants: the hall unasked; the fee the enchanter\'s; any guild\'s hall a station)', () => {
   const ask = (q, group, type = BUILDING_TYPES.GuildHall) => Function('mode', 'interiorBuilding', 'BUILDING_TYPES', 'GUILD_GROUPS', 'ALCHEMY_FEE', 'ENCHANT_FEE', 'guildGroupOfFaction', 'townTalk',
     'stationOwnerHere', 'hallMemberHere', 'interiorDecor', 'caravanGuestStation', `return (${method(q)})();`)(
     'interior', { buildingType: type, factionId: 40, insideOpenShop: true }, BUILDING_TYPES, GUILD_GROUPS, ALCHEMY_FEE, ENCHANT_FEE, () => group, { factionDict: {} },
@@ -110,4 +147,7 @@ test('POTION-DOOR the Mages Guild hall is an alchemy station (worldModes alchemy
   // the host: the window on the module's hooks, its refusal read off them (HOST-SPLIT: none of the hooks in the host)
   assert.match(M, /const hooks = potionMakerHooks\(\{ player: playerEntity, surface: surfacePlayer, icons: \{ getTexture, uploadRecord, textures: renderer\.textures \}, onClose: \(\) => closeSpellWindow\(potionWin\) \}\);\n\s+if \(!hooks\.stocked\(\)\) return \{ rows: rows\(NO_POTION_INGREDIENTS\), closesWindow: true \};\n\s+potionWin = enhancedWindow\(new PotionMakerWindow\(hooks\), 'potionMaker'\);/);
   assert.doesNotMatch(M, /addPotion: \(recipe, key\) =>|recipeKeys: \(\) =>/, 'the hooks are the module\'s');
+  const mixer = M.indexOf("if (destination === 'guildServicePotionMaker' && mixerHost.online()) return mixerHost.open();");
+  assert.ok(mixer > 0 && mixer < M.indexOf("if (destination === 'guildServicePotionMaker' && potionArtLoaded()"), 'online, the Potion Maker opens first');
+  assert.match(M, /const mixerHost = createPotionMixerHost\(\{ mount: mountServiceWindow, close: closeSpellWindow, entity: \(\) => playerEntity \}\);/);
 });

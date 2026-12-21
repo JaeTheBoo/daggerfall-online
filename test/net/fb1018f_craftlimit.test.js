@@ -37,6 +37,7 @@ import { FIRM_NODES } from '../../src/net/firmament/firmamentTree.js';
 import { packTree, pathTo, treeStats, xpPct, scaleXp } from '../../src/net/firmament/firmamentLaw.js';
 import { setFirmamentTree, setFirmamentOnline, _resetFirmamentLiveForTests } from '../../src/systems/firmamentLive.js';
 import { hostText } from '../hostText.mjs';
+import { PotionMixerWindow, POTION_MIXER_PORT } from '../../src/ui/professions/potionMixer.js';
 import { layRecord } from '../realmSeat.mjs';   // AUDIT FB1018f L5-1: a seated character's record, the disenchant's piece in it
 
 const { xpForRank, PROF_XP_MAX } = law;
@@ -129,13 +130,14 @@ function standPage(book, here = {}) {
     b.onclick();
   };
   const notes = (title) => [...station(title).querySelectorAll('p')].map((p) => p.textContent);
-  /** the alchemy station's mortar: each key's row pressed, so the page shows the potion they make */
+  /** the Potion Maker over the same provider and pay as the host's: `keys` in its cauldron, its notes joined */
   const mortar = (keys) => {
-    for (const key of keys) {
-      const r = [...station('The Alchemy Station').querySelectorAll('.prof-recipe')].find((x) => x.querySelector('b')?.textContent === key);
-      assert.ok(r, `the row ${key}`);
-      r.onclick();
-    }
+    const w = new PotionMixerWindow({ p: pages.professionsProvider(), pay: () => pages.craftPayOf(book, 'alchemy') });
+    for (const key of keys) w.add(key);
+    const texts = [];
+    const walk = (b) => { if (b.type === 'text') texts.push(b.rows.map((r) => r.text)); if (b.type === 'cols') b.cols.flat().forEach(walk); };
+    POTION_MIXER_PORT.view(w).blocks.forEach(walk);
+    return texts[1].join('|');
   };
   /** the picked pattern's box at a station: its head and its notes */
   const box = (title) => {
@@ -344,8 +346,7 @@ test('CRAFT-LIMIT-SAID every station says it, read off the real book - Building,
     page.press('The Fire', 'Hunter\'s Stew');
     const fire = page.box('The Fire')[1];
     assert.deepEqual(fire.slice(-2), ['One serving, into your pack. 3 pans.', LIMIT(0, 'Provisioning', SO)], 'no pans\' XP said where none is paid');
-    page.mortar(MIX);
-    assert.match(page.box('The Alchemy Station')[1].join('|'), new RegExp(`\\.( |\\|)${LIMIT(0, 'Alchemy', SO).replace(/[.()]/g, '\\$&')}`));
+    assert.match(page.mortar(MIX), new RegExp(`\\.( |\\|)${LIMIT(0, 'Alchemy', SO).replace(/[.()]/g, '\\$&')}`));
   } finally { page.done(); }
   // a little room: the alchemy station says what is left of it, and the Worker pays the fire what the line said - none
   B.track('provisioning', HELD - 10);
@@ -353,8 +354,7 @@ test('CRAFT-LIMIT-SAID every station says it, read off the real book - Building,
   assert.equal((await B.book.refresh({ force: true })).ok, true);
   page = standPage(B.book, { fire: true, alchemy: true });
   try {
-    page.mortar(MIX);
-    assert.match(page.box('The Alchemy Station')[1].join('|'), /At most 10 Alchemy experience: you specialize in Smithing, Outfitting, and Enchanting/);
+    assert.match(page.mortar(MIX), /At most 10 Alchemy experience: you specialize in Smithing, Outfitting, and Enchanting/);
     page.press('The Fire', 'Hunter\'s Stew');
     assert.equal(page.box('The Fire')[1].at(-1), LIMIT(10, 'Provisioning', SO));
     assert.match(page.box('The Fire')[1].at(-2), /half as much again as its 80 Provisioning experience\.$/, 'PIN MOVED (VOICE2): room left: the pans\' XP said, the limit after it');
@@ -653,9 +653,9 @@ test('AUDIT FB1018f L5-7 the rooms between an act\'s own XP and its first\'s 500
     try {
       page.press('The Fire', 'Hunter\'s Stew');
       assert.equal(page.box('The Fire')[1].at(-1), LIMIT(room, 'Provisioning', SO), `the fire at room ${room}`);
-      page.mortar(MIX);
-      if (aroom < own + found) assert.match(page.box('The Alchemy Station')[1].join('|'), new RegExp(`At most ${aroom} Alchemy experience`), 'the new effect\'s discovery pays');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
-      else assert.match(page.box('The Alchemy Station')[1].join('|'), new RegExp(`${own} Alchemy experience a potion that comes out, and ${found} for its new effects`));   // PIN MOVED (VOICE2); PIN MOVED (FIRST-BUDGET); PIN MOVED (CRAFT-HALL): still to earn, as the Worker says
+      const mixedNotes = page.mortar(MIX);
+      if (aroom < own + found) assert.match(mixedNotes, new RegExp(`At most ${aroom} Alchemy experience`), 'the new effect\'s discovery pays');   // PIN MOVED (VOICE2): experience, not XP; no dash aside (the craft-limit lines in the voice)
+      else assert.match(mixedNotes, new RegExp(`${own} Alchemy experience a potion that comes out, and ${found} for its new effects`));   // PIN MOVED (VOICE2); PIN MOVED (FIRST-BUDGET); PIN MOVED (CRAFT-HALL): still to earn, as the Worker says
       assert.ok(page.notes('The Mason\'s Bench').includes(LIMIT(works, 'Building', SO)), page.notes('The Mason\'s Bench').join('|'));
     } finally { page.done(); }
   }
@@ -693,8 +693,7 @@ test('AUDIT FB1018f L5-6 the Firmament\'s hand at the fire, the alchemy station 
     try {
       page.press('The Fire', 'Hunter\'s Stew');
       assert.match(page.box('The Fire')[1].join('|'), new RegExp(`half as much again as its ${scaleXp(cookXp(30), pP)} Provisioning experience`));   // PIN MOVED (VOICE2)
-      page.mortar(MIX);
-      assert.match(page.box('The Alchemy Station')[1].join('|'), new RegExp(`${mixed} Alchemy experience a potion that comes out, and ${found} for its new effects`));   // PIN MOVED (CRAFT-HALL): still to earn   // PIN MOVED (VOICE2); PIN MOVED (FIRST-BUDGET): Provisioning's share
+      assert.match(page.mortar(MIX), new RegExp(`${mixed} Alchemy experience a potion that comes out, and ${found} for its new effects`));   // PIN MOVED (CRAFT-HALL): still to earn   // PIN MOVED (VOICE2); PIN MOVED (FIRST-BUDGET): Provisioning's share
       assert.match(page.text('The Enchanting Station'), new RegExp(`\\+${scaleXp(disenchantXp(ring, 30, 21), pE)} Enchanting experience`));   // PIN MOVED (VOICE2)
     } finally { page.done(); }
     const dish = await A.book.craft('stew:north', { clean: true, name: 'Mac' }, (d) => mintPieces(d));

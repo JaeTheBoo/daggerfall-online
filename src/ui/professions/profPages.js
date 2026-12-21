@@ -38,8 +38,8 @@
 //   brazier), no fee. PROF10: THE JEWELLER'S BENCH - Jewelcrafting's
 //   pieces by piece, metal and gem, with the facet, at a Pawn Shop or a
 //   Gem Store (its fee a piece) or a home's jeweller's bench. PROF12:
-//   THE ALCHEMY STATION - the Mix page (mixPage.js), the Apothecaries'
-//   goods bought where a mix is short, a Transmuter's transmutations -
+//   THE ALCHEMY STATION - its door to the Potion Maker, where potions
+//   are mixed (potionMixer.js), and a Transmuter's transmutations -
 //   at an Alchemist's (its fee a mix) or a home's alchemy station; THE ENCHANTING STATION
 //   - the pack's crafted pieces disenchanted into Arcane Essence, at a
 //   Mages Guild hall (its fee a piece) or a home's enchanting station.
@@ -71,7 +71,6 @@ import {
   enchantDiscountPct, DISENCHANTER, disenchantXp, essenceOf,
   piecePoints, ESSENCE_POINTS,   // DISENCHANT-SAID: the station's list made here, and a piece under one Essence said
 } from '../../net/alchemyLaw.js';   // PROF12: Enchanting's layer and Disenchanting
-import { drawMixPage, resetMixPage } from './mixPage.js';   // the alchemy station's mix
 import { MIX_SHOWN_FROM, mixToolsOf } from '../../net/mixLaw.js';
 import {
   RECIPES, recipeOpen, qualityOdds, qualityMargin, QUALITY_NAMES, HEAT_ACT, takesQuality, rollsQuality, recipeInputs, takesHeartwood, PLANE_ACT, STITCH_ACT,
@@ -153,7 +152,8 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  * @property {() => number} [facetBand]   PROF10: the facet's attribute band (recipeLaw facetBand)
  * @property {() => number} [jewelSteps]   AUDIT PROF-541 R2-C6: the town Apothecary's quality steps a piece takes here (0 where my guild holds no hall)
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [alchemy]   PROF12: the alchemy station the player stands at
- * @property {(keys: string[], tries: number, name: string|null) => Promise<{ ok: boolean, text: string }>} [mix]   a mix, its potions into the pack
+ * @property {(keys: string[], tries: number, name: string|null, use?: number[]|null) => Promise<{ ok: boolean, text: string }>} [mix]   a mix, its potions into the pack, `use` the apparatus chosen
+ * @property {() => any} [openMixer]   opens the Potion Maker where the world stands (null: it did not open)
  * @property {() => number[]} [apparatus]   the templates of the apparatus the pack holds
  * @property {() => ({ intelligence: number, luck: number })} [mixer]   the mixer's Intelligence and Luck, the mix's preview
  * @property {() => ({ kind: 'shop'|'home', fee: number }|null)} [enchanter]   PROF12: the enchanting station the player stands at
@@ -180,8 +180,7 @@ import { capturePointer } from '../pointerCapture.js';   // RPT1026-CLIENT: a pa
  * @property {() => string[]} [heldKeys]   UNCOUNTED: every material the bag, the pack and the wagon hold an item of
  * @property {() => ({ has: boolean, kg: number, max: number, count?: number })} [bag]   BAG1: the Materials Bag - held, its load and
  *   its limit (AUDIT2: and how many pieces its list holds)
- * @property {() => ({ moved: number, left: number })} [emptyBag]   AUDIT2 BAG1 H1/U2: every piece in the bag into the pack, as much
- *   as the pack carries - anywhere, on either skin
+ * @property {() => ({ moved: number, left: number })} [emptyBag]   every piece in the bag into the pack, as much as it carries
  */
 let _provider = /** @type {ProfPagesProvider|null} */ (null);
 /** @typedef {ProfPagesBase & import('./profScrollPress.js').ScrollPresses} ProfPagesProvider */
@@ -191,6 +190,8 @@ let _provider = /** @type {ProfPagesProvider|null} */ (null);
 const workOf = (/** @type {any} */ book, /** @type {string} */ k) => (typeof book?.workable === 'function' ? book.workable(k) : book.held(k));
 /** The host's book, or null to take the pages down (offline, a closed switch, the host gone). */
 export function setProfessionsPages(p) { _provider = p ?? null; }
+/** The host's book, for the Potion Maker (ui/professions/potionMixer.js): null while the pages are down. */
+export const professionsProvider = () => _provider;
 /** What a locked specialisation's card says it waits for (professionLaw.js `later`). */
 const LATER_WORDS = Object.freeze({
   get SEAT2() { return t('prof.page.later.seat2', 'Comes with the sieges'); }, get SEAT2b() { return t('prof.page.later.seat2b', 'Comes with the fortifications'); },   // PROF11: the Builder's and the Fortifier's
@@ -226,13 +227,11 @@ const wordRow = (id, label) => {
   return Object.freeze(row);
 };
 /** STATION-DOOR (bible/01-Overview/bugs/Field-Bugs-2026-10-11f.md): the home stations whose press opens Daggerfall's maker AND
- *  whose profession's act is this page's - each the act's word, as the press's chooser offers it beside the maker. A
- *  200,000-gold enchanting station opened the item maker alone, and Disenchanting stood at the foot of this page with no
- *  door from the station to it. */
-export const STORES_ACT_STATIONS = Object.freeze({ alchemy: 'Mix', enchant: 'Disenchant' });
+ *  whose profession's act is this page's - each the act's word, as the press's chooser offers it beside the maker. An
+ *  alchemy station's maker is its act: online the Potion Maker mixes (ui/professions/potionMixer.js). */
+export const STORES_ACT_STATIONS = Object.freeze({ enchant: 'Disenchant' });
 /** AUDIT HORIZONTAL A7: the press's chooser's option for that act, in the player's language ('' for any other station). */
-export const stationActLabel = (/** @type {string} */ kind) => (kind === 'alchemy' ? t('prof.page.stationAct.mix', '2 - Mix (Crafting page)')
-  : kind === 'enchant' ? t('prof.page.stationAct.disenchant', '2 - Disenchant (Crafting page)') : '');
+export const stationActLabel = (/** @type {string} */ kind) => (kind === 'enchant' ? t('prof.page.stationAct.disenchant', '2 - Disenchant (Crafting page)') : '');
 /** STATION-DOOR: the station whose section the next draw of this page scrolls to - set by a station's press, read once. */
 let _storesFocus = /** @type {string|null} */ (null);
 export function focusStoresStation(kind) { _storesFocus = typeof kind === 'string' ? kind : null; }
@@ -512,7 +511,7 @@ export function resetProfPages() {
   endPan(); _cook.word = null; _cook.picked = null; _cook.crafting = false;   // PROF9
   _anvil.chained = _bench.chained = _loom.chained = _mason.chained = _jewel.chained = false;   // AUDIT CRAFT1 F1
   endFacet(); _jewel.word = null; _jewel.piece = 'ring'; _jewel.base = 'silver'; _jewel.grade = 'plain'; _jewel.picked = null; _jewel.crafting = false; _jewel.heartwood = false; _jewel.cracked = false;   // PROF10
-  _alchemy.word = null; _alchemy.picked = null; _alchemy.crafting = false; _alchemy.counts = {}; resetMixPage();   // PROF12
+  _alchemy.word = null; _alchemy.picked = null; _alchemy.crafting = false; _alchemy.counts = {};   // PROF12
   _enchant.word = null; _enchant.armed = null;   // PROF12
   resetMasterBoxes();   // MASTER-ART
   resetSpecializePress();
@@ -607,9 +606,9 @@ export const STORES_EMPTY_CARRY_LINE = 'Your Stores are empty. What you gather g
 export const STORES_EMPTY_LINE = 'Your Stores are empty. What you gather online goes here. Press the use key at an herb patch, a tree, an ore vein, a boulder or a creature you killed, or in water with a net. You can also use the matching tool from your hotbar or a quick slot. Tools used from your pack gather nothing.';   // TOUCH-HOLD: the knife's Use
 const storesEmptyLine = () => t('prof.page.stores.empty', STORES_EMPTY_LINE);
 const storesEmptyCarryLine = () => t('prof.page.stores.emptyCarry', STORES_EMPTY_CARRY_LINE);
-/** How Alchemy is practised, as the Professions page says it: the Mix page at an alchemy station, from what the Stores,
- *  the bag and the pack hold (workOf). */
-export const ALCHEMY_HOW = 'Mix potions on the Crafting page at an alchemy station: Alchemists, Mages Guild halls and your home have one. Two to four ingredients make each effect two of them share. Elsewhere, a potion maker earns no Alchemy experience.';
+/** How Alchemy is practised, as the Professions page says it: the Potion Maker at an alchemy station, or the pack's own
+ *  Mortar and Pestle, from what the Stores, the bag and the pack hold (workOf). */
+export const ALCHEMY_HOW = 'Mix potions in the Potion Maker at an alchemy station: Alchemists, Mages Guild halls and your home have one. With a Mortar and Pestle in your pack, open it from the Crafting page. Shared effects go into the potion.';
 const fishingHow = () => t('prof.page.how.fishing', FISHING_HOW);
 const alchemyHow = () => t('prof.page.how.alchemy', ALCHEMY_HOW);
 /**
@@ -3141,10 +3140,12 @@ const alchemyAwayLine = () => t('prof.page.alchemy.awayMortar', ALCHEMY_AWAY, { 
 /** Tests: the station's state. */
 export const _alchemyForTests = () => _alchemy;
 /**
- * THE ALCHEMY STATION: the Mix page (mixPage.js), the Apothecaries' counter where a mix is short of its goods, and a
+ * THE ALCHEMY STATION: its track, the door to the Potion Maker (potionMixer.js), where potions are mixed, and a
  * Transmuter's transmutations (two of a metal and a Mercury into the next). At an alchemy station (an Alchemist's, its
- * fee a mix, or the player's own home's), or anywhere with a Mortar and Pestle in the pack: its Mix page alone.
- * @param {HTMLElement} detail @param {() => void} rerender @param {{ el: Function, divider: (w: string) => HTMLElement }} kit
+ * fee a mix, or the player's own home's), or anywhere with a Mortar and Pestle in the pack: the door alone. `door` the
+ * menu's handoff: the page goes down for the window, and comes back where none opened.
+ * @param {HTMLElement} detail @param {() => void} rerender
+ * @param {{ el: Function, divider: (w: string) => HTMLElement, door?: (fn: () => any) => any }} kit
  */
 function drawAlchemyStation(detail, rerender, kit) {
   const { el, divider } = kit;
@@ -3164,15 +3165,13 @@ function drawAlchemyStation(detail, rerender, kit) {
   detail.append(el('p', 'px-note', !station ? t('prof.page.alchemy.own', 'Your own Mortar and Pestle. No fee.') : station.kind === 'shop' ? t('prof.page.alchemy.shopMix', 'The alchemist\'s station - {fee} gold a mix.', { fee: station.fee }) : t('prof.page.alchemy.home', 'Your alchemy station.')));
   const short = station ? purseShort(station, 'alchemy') : null;
   if (short) detail.append(el('p', 'px-note prof-short', short));
-  drawMixPage(detail, rerender, kit, {
-    p, rank: track?.rank ?? 0, specs, held: (k) => workOf(book, k), short, pay: craftPayOf(book, 'alchemy'),
-    found: book.state?.made?.effects ?? null, apparatus, station: !!station,
-    // 4.5: the Apothecaries' counter - an ingredient no gathering yields, bought where the mix is short of it, at a station
-    counter: (line, key, need) => {
-      const sale = station ? APOTHECARY_STOCK.find((x) => x.key === key) : null;
-      if (sale) counterBuy(line, { el, p, state: _alchemy, rerender, key, need, sale, who: 'apothecaries', counter: 'apothecaries' });
-    },
-  });
+  const { door } = kit;
+  if (typeof p.openMixer === 'function' && door) {
+    const open = el('button', 'act primary', t('prof.page.alchemy.open', 'Open the Potion Maker'));
+    open.type = 'button';
+    open.onclick = () => door(() => p.openMixer?.());
+    detail.append(open);
+  }
   // A TRANSMUTER'S TRANSMUTATIONS (3.3): two of a metal and a Mercury into the next up the ladder, at a station
   if (p.smelt && station) {
     if (specs[100] === TRANSMUTER.id) workRows(detail, rerender, el, TRANSMUTE_RECIPES, _alchemy, t('prof.page.alchemy.transmute', 'Transmute'), t('prof.page.alchemy.transmuting', 'Transmuting...'), (id, k) => /** @type {any} */ (p.smelt)(id, k), short);

@@ -247,8 +247,9 @@ and Resin draw their item flats. A new herb draws its found picture, the one its
 
 ## Rules
 
-- **Online only; DFU's makers untouched** (Mac). The potion maker, spellmaker and item maker stay Daggerfall's; offline
-  play earns nothing toward a profession. Where acts go through a home, the item maker's enchant and the potion
+- **Online only; DFU's makers kept** (Mac). The spellmaker and item maker stay Daggerfall's. Online every potion maker
+  is the Potion Maker (`06-Systems/Potion-Mixing.md`), and offline it is Daggerfall's. Offline play earns nothing toward
+  a profession. Where acts go through a home, the item maker's enchant and the potion
   maker's classic mix are realm acts, run by the judge as the windows run them (`11-Multiplayer/Server-Character.md`,
   Crafts).
 - **Daggerfall's items first** (Mac). A material or product is DFU's own template wherever DFU has one; new templates

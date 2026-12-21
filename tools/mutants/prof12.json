@@ -1160,15 +1160,6 @@
     ]
   },
   {
-    "name": "PROF12-pages-counter-unoffered",
-    "file": "src/ui/professions/mixPage.js",
-    "old": "    if (have < 1) counter(line, key, 1);",
-    "new": "    if (have < 0) counter(line, key, 1);",
-    "tests": [
-      "test/ui/professions/mixpage.test.js"
-    ]
-  },
-  {
     "name": "PROF12-pages-transmute-anyone",
     "file": "src/ui/professions/profPages.js",
     "old": "    if (specs[100] === TRANSMUTER.id) workRows(",
@@ -1745,6 +1736,15 @@
     "new": "${await (async () => { for (const inp of inputs) if ((await storeOf(db, player.id, character, inp.key)).bought > 0) return \"'bought'\"; return \"'own'\"; })()}, count FROM prof_crafts",
     "tests": [
       "test/net/seat2b_peace_service.test.js"
+    ]
+  },
+  {
+    "name": "PROF12-pages-mixer-unoffered",
+    "file": "src/ui/professions/profPages.js",
+    "old": "if (typeof p.openMixer === 'function' && door) {",
+    "new": "if (false) {",
+    "tests": [
+      "test/systems/prof12_client.test.js"
     ]
   }
 ]

@@ -1,5 +1,5 @@
 // The grades a potion no player made is brewed at: Novice, Apprentice, Journeyman and Expert, each a mixer of its rank,
-// Intelligence and Luck at its apparatus, by the Mix page's law. None reaches what a player Master brews.
+// Intelligence and Luck at its apparatus, by the Potion Maker's law. None reaches what a player Master brews.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { POTION_GRADES, TOP_GRADE, gradedPotion } from '../../src/net/potionGrades.js';

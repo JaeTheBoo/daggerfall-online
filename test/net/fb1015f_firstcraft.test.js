@@ -19,7 +19,8 @@ import { createProfBook } from '../../src/net/profBook.js';
 import { RECIPES, COOKING_RECIPES, recipeById, firstCraftPays, SCULPTOR } from '../../src/net/recipeLaw.js';
 import { MASON_RECIPES, WEAVERS_STOCK, xpForRank } from '../../src/net/professionLaw.js';
 import { craftXpLine, craftXpText } from '../../src/ui/craftXpWords.js';
-import { setProfessionsPages, drawStoresPage, resetProfPages } from '../../src/ui/professions/profPages.js';
+import { setProfessionsPages, drawStoresPage, resetProfPages, professionsProvider } from '../../src/ui/professions/profPages.js';
+import { PotionMixerWindow, POTION_MIXER_PORT } from '../../src/ui/professions/potionMixer.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
@@ -206,12 +207,15 @@ test('CRAFT-FIRST-SHOWN the stations say it, read off the real book: the loom\'s
     // THE FIRE: a dish's first, beside the pans' XP
     press('The Fire', 'Hunter\'s Stew');
     assert.equal(box('The Fire')[1].at(-1), 'First time cooking this: 3,171 more Provisioning experience.');   // PIN MOVED (FIRST-BUDGET): Provisioning's share; PIN MOVED (CRAFT-HALL): still to earn
-    // THE ALCHEMY STATION: a mix wholly of the Apothecaries' goods says why it earns a quarter and no discovery (mixCounterOnly)
-    press('The Alchemy Station', 'Show ingredients you do not hold');
-    press('The Alchemy Station', 'reagent:troll-blood');
-    press('The Alchemy Station', 'reagent:elixir-vitae');
-    const mixed = box('The Alchemy Station')[1].join('|');
-    assert.match(mixed, /Made only from the Apothecaries' goods, it earns a quarter of the experience\. \d+ Alchemy experience a potion that comes out\./);
+    // THE POTION MAKER: a mix wholly of the Apothecaries' goods says why it earns a quarter and no discovery (mixCounterOnly)
+    const maker = new PotionMixerWindow({ p: professionsProvider() });
+    maker.add('reagent:troll-blood');
+    maker.add('reagent:elixir-vitae');
+    const texts = [];
+    const walk = (b) => { if (b.type === 'text') texts.push(b.rows.map((r) => r.text)); if (b.type === 'cols') b.cols.flat().forEach(walk); };
+    POTION_MIXER_PORT.view(maker).blocks.forEach(walk);
+    const mixed = texts[1].join('|');
+    assert.match(mixed, /Made only from the Apothecaries' goods, it earns a quarter of the experience\.\|\d+ Alchemy experience a potion that comes out\./);
     assert.doesNotMatch(mixed, /new effects/, 'no discovery from the counter alone');
     // PIN MOVED (CRAFT-LIMIT-SAID): Building 99, an Expert's top tier 7 with room to take it - a Pine Staff, tier 1, is a
     // quarter (5) and its first still the 500; the mason's works their first. PIN MOVED (FIRST-BUDGET): Building 90 - the

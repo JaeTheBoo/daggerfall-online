@@ -15,7 +15,8 @@ import { bodiesHere, createBodyStamps, huntKind } from './huntHost.js';
 import { mixKeptText, mixDoneText } from '../systems/alchemyItems.js';
 import { setMixRank } from '../systems/mixShown.js';
 import { createRecordLacks, mixNoMortarText, packTools } from '../systems/professions/mixApparatus.js';
-import { mixApparatusOf } from '../net/mixLaw.js';
+import { mixApparatusOf, mixToolsChosen } from '../net/mixLaw.js';
+import { openPotionMixer } from './potionMixerHost.js';
 import { chainStopText, refinedText } from '../net/chainLaw.js';
 import { characterIdOf } from '../systems/characterId.js';
 import { chiselBand, DISH_LEVEL, facetBand, heatBand, panBand, planeBand, QUALITY_NAMES, recipeById, stitchBand } from '../net/recipeLaw.js';
@@ -255,16 +256,20 @@ export function createProfessionsHost(host) {
         // Pestle mixes, at no fee. The transmutations ride the smelt below
         alchemy: () => host.modes?.alchemyHere?.() ?? null,
         apparatus: () => mixApparatusOf(playerEntity.items),
+        openMixer: () => openPotionMixer(),   // the Potion Maker, where potions are mixed (scenes/potionMixerHost.js)
         // The base stats the service reads from the realm save, so the page's preview is the potion the service makes
         mixer: () => ({ intelligence: playerEntity.stats?.intelligence ?? 0, luck: playerEntity.stats?.luck ?? 0 }),
-        mix: async (keys, tries, name) => {
+        // `use` the apparatus the Potion Maker chose (null: the best of each kind), each still in the pack
+        mix: async (keys, tries, name, use = null) => {
           const f = host.modes?.alchemyHere?.() ?? null;
-          if (!f && !(packTools(playerEntity.items).mortar > 0)) return { ok: false, text: mixNoMortarText() };
+          const tools = use ? mixToolsChosen(mixApparatusOf(playerEntity.items), use, !!f) : packTools(playerEntity.items, !!f);
+          if (!tools) return { ok: false, text: accountRefusalText('mix-tools') };
+          if (!(tools.mortar > 0)) return { ok: false, text: mixNoMortarText() };
           const fee = f && f.fee > 0 ? f.fee : 0;
           if (fee > 0 && totalGoldAmount(playerEntity) < fee) return { ok: false, text: `The alchemist asks ${fee} gold for the use of the station.` };
           const press = f ? fees.press('alchemy', fee) : null;
-          const land = () => recordLacks(playerEntity.items);
-          const r = await profBook.mix(keys, tries, name, { fee: press && !press.home ? fee : 0, pay: press?.pay ?? null, away: !f, land }, profMintCraft);
+          const land = () => recordLacks(playerEntity.items, use);
+          const r = await profBook.mix(keys, tries, name, { fee: press && !press.home ? fee : 0, pay: press?.pay ?? null, away: !f, land, use }, profMintCraft);
           if (!r?.ok) return { ok: false, text: r?.kept ? mixKeptText() : r?.error === 'prof-busy' ? 'Your hands are busy with another craft.' : `${workRefusalText(r)}${movedFirstText(r)}` };
           return { ok: true, text: mixDoneText(r.data, fee > 0 && !r.elsewhere ? fee : 0) };
         },

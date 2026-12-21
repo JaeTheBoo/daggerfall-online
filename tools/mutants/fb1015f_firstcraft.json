@@ -190,9 +190,9 @@
   },
   {
     "name": "FB1015C-alchemy-counter-discovery-said",
-    "file": "src/ui/professions/mixPage.js",
-    "old": "(more > 0\n            ? t(\n                'prof.page.mix.xpNew',",
-    "new": "(true\n            ? t(\n                'prof.page.mix.xpNew',",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "(more > 0\n          ? t(\n              'prof.page.mix.xpNew',",
+    "new": "(true\n          ? t(\n              'prof.page.mix.xpNew',",
     "tests": [
       "test/net/fb1015f_firstcraft.test.js"
     ]

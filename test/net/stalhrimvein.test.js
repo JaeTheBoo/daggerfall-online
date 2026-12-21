@@ -39,7 +39,7 @@ test("only Skyrim's mountains hold it, at a main source's tier 5 chance (mutants
   assert.ok(mainSourceOres(SKYRIM, REGIONAL_DEFAULTS).includes('ore:stalhrim'));
 });
 
-test("withdrawn it is the ingredient, the Mix page reads it from the Stores, and its vein wears ice on the lump (mutants: unminted; the mix key dropped; no wash)", () => {
+test("withdrawn it is the ingredient, the Potion Maker reads it from the Stores, and its vein wears ice on the lump (mutants: unminted; the mix key dropped; no wash)", () => {
   const item = /** @type {any} */ (mintMaterialItem('ore:stalhrim'));
   assert.equal(item?.templateIndex, RAW_STALHRIM);
   assert.equal(materialLabel('ore:stalhrim'), 'Raw Stalhrim');

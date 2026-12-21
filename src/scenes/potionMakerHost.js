@@ -2,36 +2,22 @@
 // The potion maker's hooks (ui/potionMakerWindow.js), one home. Daggerfall Unity's own maker: the grid is the pack and
 // the cart, the Materials Bag after the cart; the recipes are the recipe items carried; a mix is minted by
 // ItemBuilder.CreatePotion's one minter (loot.js); the spend never takes an enchanted twin; MakePotionService's
-// empty-handed refusal reads the same lists. Online the maker is the classic one everywhere and earns no Alchemy
-// experience, and says so: Alchemy is mixed on the Crafting page at an alchemy station (ui/professions/mixPage.js).
-// Offline it says nothing. Where acts go through a home, a mix is asked of the realm (systems/item/craftAsk.js).
+// empty-handed refusal reads the same lists. It opens where the Potion Maker does not: offline, or where the
+// professions are not this account's (scenes/potionMixerHost.js). Where acts go through a home, a mix is asked of the
+// realm (systems/item/craftAsk.js).
 import { removeOne, addItem } from '../systems/inventory.js';
 import { isIngredient } from '../systems/potions.js';
 import { isPotionRecipe } from '../systems/useItem.js';
 import { createPotion } from '../systems/loot/loot.js';
 import { totalGoldAmount } from '../systems/court.js';
-import { professionName } from '../net/professionLaw.js';
-import { potionMakerDoor } from '../ui/professions/profPages.js';
-import { t } from '../systems/textManager.js';
 import { craftDoorPresses } from '../systems/item/craftDoor.js';
-
-/** The words a classic mix says online: why it earned nothing (L10N4: read when said). */
-export const POTION_DOOR_WORDS = Object.freeze({
-  away: () =>
-    t(
-      'prof.maker.mixAway',
-      "A potion made here earns no {profession} experience. Mix potions on the Crafting page at an alchemy station: an Alchemist's, a Mages Guild hall or your own home.",
-      { profession: professionName('alchemy') },
-    ),
-});
 
 /**
  * THE MAKER'S HOOKS (ui/potionMakerWindow.js): `player` the entity whose pack, cart and bag it reads and spends (the
- * host's playerEntity), `surface` the host's redraw of it, `icons` and `onClose` the window's own; `door` whether the
- * professions are this account's, read when it is asked (ui/professions/profPages.js potionMakerDoor - a test hands its own).
- * @param {{ player: any, surface?: () => void, icons: any, onClose?: () => void, door?: () => any }} deps
+ * host's playerEntity), `surface` the host's redraw of it, `icons` and `onClose` the window's own.
+ * @param {{ player: any, surface?: () => void, icons: any, onClose?: () => void }} deps
  */
-export function potionMakerHooks({ player, surface = () => {}, icons, onClose, door = potionMakerDoor }) {
+export function potionMakerHooks({ player, surface = () => {}, icons, onClose }) {
   const carried = () => [...(player.items ?? []), ...(player.wagonItems ?? []), ...(player.bagItems ?? [])];
   return {
     packItems: () => (player.items ??= []),
@@ -68,15 +54,12 @@ export function potionMakerHooks({ player, surface = () => {}, icons, onClose, d
       // BAG1: the second list's second half - the Materials Bag, after the cart
       return where !== 'pack' && removeOne(player.bagItems ?? [], templateIndex, { group, allowEnchantedItem: false });
     },
-    /** The mix asked first (ui/potionMakerWindow.js _mix): online, Daggerfall's mix and why it earned nothing; offline
-     *  null, Daggerfall's mix with nothing said. */
-    brew: () => (door() ? { classic: true, word: POTION_DOOR_WORDS.away() } : null),
     /**
      * The classic mix asked of the realm where acts go through a home (systems/item/craftAsk.js): the window's door
-     * shape, `{ wait, answer }`, its answer `{ ok, text }` with `word` (why it earned nothing) on the yes. Null where the
-     * mix is the page's own. @param {any[]} cauldron @param {string} [word]
+     * shape, `{ wait, answer }`, its answer `{ ok, text }`. Null where the mix is the page's own.
+     * @param {any[]} cauldron
      */
-    mixAsk: (cauldron, word = '') => {
+    mixAsk: (cauldron) => {
       const realm = craftDoorPresses({ payer: () => player, mix: null });
       if (!realm.mix) return null;
       const asked = realm.mix(cauldron);
@@ -84,7 +67,7 @@ export function potionMakerHooks({ player, surface = () => {}, icons, onClose, d
         wait: asked.wait,
         answer: asked.answer.then((/** @type {any} */ r) => {
           if (r.ok) surface();
-          return r.ok ? { ok: true, text: word } : { ok: false, text: r.text };
+          return r.ok ? { ok: true, text: '' } : { ok: false, text: r.text };
         }),
       };
     },

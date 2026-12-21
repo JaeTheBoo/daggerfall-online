@@ -318,7 +318,7 @@ const OWN_CHOICES = Object.freeze({
     ),
   }),
   alchemy: Object.freeze({
-    // the Mix page's choices (mixLaw.js MIX_BREWER_PCT, MIX_QUALITY_PCT, MIX_FRUGAL_PCT); rank 100 offers three
+    // the Potion Maker's choices (mixLaw.js MIX_BREWER_PCT, MIX_QUALITY_PCT, MIX_FRUGAL_PCT); rank 100 offers three
     50: pair(
       spec('brewer', 'Brewer', 'Each potion has a 15% chance to come out twice.'),
       spec('distiller', 'Distiller', 'Potions are 15% stronger and last 15% longer.'),
@@ -1241,12 +1241,6 @@ export function ingredientKeys(templateIndex) {
   const row = DFU_ROWS.get(templateIndex) ?? FOUND_ROWS.get(templateIndex);
   return row ? [row.key] : [];
 }
-/** POTION-DOOR (Professions-Arc 52): every Stores key that holds a DFU ingredient - each group's herbs, then the rows -
- *  the keys the potion maker lists at an alchemy station (scenes/potionMakerHost.js). */
-export const INGREDIENT_KEYS = Object.freeze([
-  ...['p1', 'p2'].flatMap((g) => PLANT_GROUP_TEMPLATES[/** @type {'p1'|'p2'} */ (g)].map((t) => `${g}:${t}`)),
-  ...[...DFU_ROWS.values()].map((m) => m.key),
-]);
 /** The template a Stores key holds (an herb's, a metal's, a gem's, a part's, a reagent's), or null. */
 export function keyTemplate(key) {
   if (typeof key !== 'string') return null;

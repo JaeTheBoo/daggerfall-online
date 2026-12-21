@@ -28,6 +28,7 @@ import {
   MINING_GROUND_LINE, PROF_PAGE_SECTIONS,
 } from '../../../src/ui/professions/profPages.js';
 import { tutorialById, tutorialsIn, tutorialText } from '../../../src/systems/tutorials.js';
+import { PotionMixerWindow } from '../../../src/ui/professions/potionMixer.js';
 import { tutorialsMatching } from '../../../src/ui/tutorialsPane.js';
 import { actionLabel } from '../../../src/systems/inputActions.js';
 import { hostText } from '../../hostText.mjs';   // PIN MOVED (HOST-SPLIT PROFESSIONS): the world host whole
@@ -189,8 +190,9 @@ test('CRAFT-HOWTO THE WORDS ARE THE CODE\'S: each craft names the shops its stat
   assert.deepEqual([...goods].sort(), ['food:apple', 'food:egg', 'food:fish', 'food:meat', 'food:mushroom', 'food:orange', 'herb']);
   assert.match(CRAFT_HOW.provisioning(), /Dishes use the meat you skin, the fish you net, herbs and Basket finds, and go to your pack\.$/);
   // BAG-CRAFT: the mix reads what is carried as every station does
-  assert.match(src('src/ui/professions/profPages.js'), /function drawAlchemyStation[\s\S]*?held: \(k\) => workOf\(book, k\),/);
-  assert.match(ALCHEMY_HOW, /^Mix potions on the Crafting page at an alchemy station/);
+  const mixer = new PotionMixerWindow({ p: { book: { held: () => 1, workable: (k) => (k === 'p1:16' ? 3 : 0) } } });
+  assert.deepEqual([mixer.held('p1:16'), mixer.held('p1:8')], [3, 0], 'the Stores, the bag and the pack, not the Stores alone');
+  assert.match(ALCHEMY_HOW, /^Mix potions in the Potion Maker at an alchemy station/);
 });
 
 test('CRAFT-HOWTO THE TUTORIAL: a Crafting page among Professions & Survival, after Professions, popping with the first gather beside it - every station\'s shop named as the host answers it, the Stores page where the menu keeps it, found by the pane\'s search; the Professions page no longer says its key opens the Stores (mutants: the page moved off its group; a shop dropped from its list; the seam dropped; the Professions page\'s old words)', () => {

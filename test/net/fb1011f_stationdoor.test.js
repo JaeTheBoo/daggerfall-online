@@ -111,13 +111,10 @@ test('STATION-DOOR: the maker\'s "not ready" is said when the chooser\'s maker c
   assert.equal(host.slot, null);
 });
 
-test('STATION-DOOR: the alchemy station offers Daggerfall\'s potion maker and the mix; the spellmaking station and the Stores page\'s own stations are as they were; a visitor is still told whose home it is (mutants: the table widened or narrowed)', () => {
+test('STATION-DOOR: the alchemy station opens its potion maker at once - online the Potion Maker, which mixes; the spellmaking station and the Stores page\'s own stations are as they were; a visitor is still told whose home it is (mutants: the table widened or narrowed)', () => {
   let { host, log } = rig();
   host.press({ station: 'alchemy' });
-  assert.deepEqual(host.slot.lines, ['Alchemy station']);
-  assert.deepEqual(host.slot.options.map((o) => o.label), ['1 - Make Potions', '2 - Mix (Crafting page)', 'Esc - close']);
-  host.slot.input('Digit2');
-  assert.deepEqual([log.focus, log.pauses.map((p) => p.at)], [['alchemy'], ['crafting']]);   // PIN MOVED (CRAFT-HALL)
+  assert.deepEqual([log.flows, host.slot, log.pauses], [['guildServicePotionMaker'], { maker: 'guildServicePotionMaker' }, []], 'no chooser: the maker is the act');
 
   ({ host, log } = rig());
   host.press({ station: 'spells' });
@@ -133,7 +130,7 @@ test('STATION-DOOR: the alchemy station offers Daggerfall\'s potion maker and th
 });
 
 test('STATION-DOOR: the table is the stations with a Daggerfall maker AND an act on the Stores page - every one a station, none the page\'s own; each maker\'s label is Daggerfall\'s service label', () => {
-  assert.deepEqual(STORES_ACT_STATIONS, { alchemy: 'Mix', enchant: 'Disenchant' });
+  assert.deepEqual(STORES_ACT_STATIONS, { enchant: 'Disenchant' });
   for (const k of Object.keys(STORES_ACT_STATIONS)) {
     assert.ok(DECOR_STATIONS.includes(k), k);
     assert.ok(!PROF_STATIONS.includes(k), k);
@@ -192,5 +189,5 @@ test('STATION-DOOR: the Stores page opened from the station scrolls to its secti
 test('STATION-DOOR: the Professions page says where the act is done - the Crafting page', () => {
   // PIN MOVED (CRAFT-HALL): the stations are worked on the Crafting page; (PLAIN-TEXT): said in fewer words
   assert.match(ENCHANTING_HOW(0), /^Enchanting rises as you break crafted pieces into Arcane Essence at an enchanting station, on the Crafting page\./);
-  assert.match(ALCHEMY_HOW, /^Mix potions on the Crafting page at an alchemy station: Alchemists, Mages Guild halls and your home have one\./);   // POTION-DOOR: a Mages Guild hall a station
+  assert.match(ALCHEMY_HOW, /^Mix potions in the Potion Maker at an alchemy station: Alchemists, Mages Guild halls and your home have one\. With a Mortar and Pestle in your pack, open it from the Crafting page\./);   // POTION-DOOR: a Mages Guild hall a station
 });

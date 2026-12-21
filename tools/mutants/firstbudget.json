@@ -127,7 +127,7 @@
   },
   {
     "name": "FIRST-BUDGET-pages-mix-first-the-old-500",
-    "file": "src/ui/professions/mixPage.js",
+    "file": "src/ui/professions/potionMixer.js",
     "old": "const more = fresh * alchemyDiscoveryXp(rank);",
     "new": "const more = fresh * 500;",
     "tests": [

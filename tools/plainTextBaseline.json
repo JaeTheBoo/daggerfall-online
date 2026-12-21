@@ -2323,7 +2323,7 @@
   "src/ui/poi/poiReviewPanel.js": 13,
   "src/ui/poi/poiUvPanel.js": 13,
   "src/ui/pointerCapture.js": 4,
-  "src/ui/potionMakerWindow.js": 61,
+  "src/ui/potionMakerWindow.js": 56,
   "src/ui/prisonScreen.js": 64,
   "src/ui/professions/profHud.js": 23,
   "src/ui/professions/profPages.js": 131,

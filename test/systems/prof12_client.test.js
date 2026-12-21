@@ -1,5 +1,5 @@
 // PROF12 (2026-10-02) - ALCHEMY AND THE ENCHANTING LAYER AS THE CLIENT MAKES THEM: The Alchemy Station's away word and a
-// Transmuter's transmutations (its Mix page is test/ui/professions/mixpage.test.js); The Enchanting Station (a Mages Guild
+// Transmuter's transmutations (its Potion Maker is test/ui/professions/mixpage.test.js); The Enchanting Station (a Mages Guild
 // hall, 50 gold a piece; a home's) - the pack's crafted pieces and their Essence, disenchanted pressed twice; the potions
 // an old brew still makes, as DFU's own (a Potent one named so, stacked apart, drunk at its share); the item maker's gold
 // with Enchanting's share off; the Market tab's Apothecaries' counter; a mix kept as a craft; and the done-when, driven
@@ -49,9 +49,9 @@ const memStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k
 const NOON = utcDay(T0) * 86_400 + 12 * 3600;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
-function pageOf(draw0 = drawStoresPage) {
+function pageOf(draw0 = drawStoresPage, more = {}) {
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); draw0(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); draw0(root, draw, { ...kit, ...more }); };
   draw();
   return {
     draw, text: () => root.textContent,
@@ -138,14 +138,28 @@ function stubPages({ alchemy = null, enchanter = null, alchemyTrack = { rank: 0,
   return { calls, held };
 }
 
-test('PROF12 pages: The Alchemy Station - away, the word; at a home\'s, no fee and the Mix page; a Transmuter\'s transmutations at an Alchemist\'s, Tin to Copper asked by the smelt; one without the choice told of it (mutants: the away word; the transmute rows)', async () => {
+test('PROF12 pages: The Alchemy Station - away, the word; at a home\'s, no fee and the Potion Maker\'s button, which opens it through the menu\'s door; a Transmuter\'s transmutations at an Alchemist\'s, Tin to Copper asked by the smelt; one without the choice told of it (mutants: the away word; the transmute rows; the button gone)', async () => {
   stubPages();
   let page = pageOf();
   assert.ok(page.text().includes(ALCHEMY_AWAY_LINE));
   page.done();
-  stubPages({ alchemy: { kind: 'home', fee: 0 }, alchemyTrack: { rank: 50, specs: { 50: 'brewer', 100: null } } });
+  stubPages({ over: { apparatus: () => [704, 708] } });
   page = pageOf();
-  assert.match(page.text(), /Your alchemy station\.[^]*In the mortar/);
+  assert.ok(page.text().includes(ALCHEMY_AWAY_LINE), 'an Alembic and a Retort mix nothing alone');
+  page.done();
+  stubPages({ over: { apparatus: () => [701] } });
+  page = pageOf();
+  assert.ok(page.text().includes('Your own Mortar and Pestle. No fee.') && !page.text().includes(ALCHEMY_AWAY_LINE), "away, the pack's own Mortar");
+  page.done();
+  const opened = [];
+  stubPages({ alchemy: { kind: 'home', fee: 0 }, alchemyTrack: { rank: 50, specs: { 50: 'brewer', 100: null } }, over: { openMixer: () => opened.push('mixer') } });
+  page = pageOf(drawStoresPage, { door: (fn) => fn() });
+  assert.match(page.text(), /Your alchemy station\./);
+  page.button('Open the Potion Maker').onclick();
+  assert.deepEqual(opened, ['mixer'], 'the window opened through the door');
+  page.done();
+  page = pageOf();
+  assert.equal(page.button('Open the Potion Maker'), null, 'no door, no button');
   assert.match(page.text(), /A Transmuter \(an Alchemy choice at 100\) turns two of a metal and a Mercury/);
   assert.equal(page.button('Transmute'), null);
   page.done();
@@ -225,7 +239,7 @@ test('PROF12 pages: Alchemy and Enchanting practised on the Professions page - t
       'The third effect of each ingredientrank 75', 'The fourth effect of each ingredientrank 90',
     ]);
     assert.doesNotMatch(page.text(), /Cook at any lit fire/, 'cooking is Provisioning\'s word');
-    assert.match(page.text(), /Mix potions on the Crafting page at an alchemy station/);   // VOICE1 (PIN MOVED): the same law in plain words; PIN MOVED (PLAIN-TEXT)
+    assert.match(page.text(), /Mix potions in the Potion Maker at an alchemy station/);   // VOICE1 (PIN MOVED): the same law in plain words; PIN MOVED (PLAIN-TEXT)
     assert.doesNotMatch(page.text(), /not practiced yet/);   // PIN MOVED (AUDIT TAMRIEL-WIDE D6): the line names no place
     page.buttonStarting('Enchanting').onclick();
     page.draw();
@@ -313,10 +327,10 @@ test('PROF12 book: a mix is kept as a craft - a lost answer asked again with the
   const ds = asked.filter((a) => a[0] === 'disenchant');
   assert.equal(ds[0][2], ds[1][2], 'the same id');
   assert.equal(book.held('essence:arcane'), 6);
-  assert.match(src('src/net/accountClient.js'), /mix: \(character, keys, tries, name, rid, st = null, away = false\) =>\s+post\('\/v1\/prof\/mix', \{ character, keys, tries, rid, \.\.\.\(name \? \{ name \} : \{\}\), \.\.\.\(away \? \{ away: true \} : \{\}\), \.\.\.stationWord\(st\) \}\),/);
+  assert.match(src('src/net/accountClient.js'), /mix: \(character, keys, tries, name, rid, st = null, away = false, use = null\) =>\s+post\('\/v1\/prof\/mix', \{ character, keys, tries, rid, \.\.\.\(name \? \{ name \} : \{\}\), \.\.\.\(away \? \{ away: true \} : \{\}\), \.\.\.\(use \? \{ use \} : \{\}\), \.\.\.stationWord\(st\) \}\),/);
   assert.match(accountRefusalText('prof-transmuter'), /Only a Transmuter/);
   assert.match(accountRefusalText('prof-no-essence'), /Arcane Essence/);
-  assert.match(accountRefusalText('prof-brew-retired'), /Mix your potions on the Crafting page/);
+  assert.match(accountRefusalText('prof-brew-retired'), /Mix your potions in the Potion Maker\./);
 });
 
 // ─── THE WIRING ──────────────────────────────────────────────────────
@@ -331,7 +345,10 @@ test('PROF12 wiring: the alchemy station an Alchemist\'s (open for trade) or a h
   assert.match(src('src/ui/item/itemMakerWindow.js'), /enchantDecision\(this\.selected, this\.powers, this\.sideEffects, \{\n\s*gold: this\.gold\(\),\n\s*discountPct: this\.goldDiscountPct\(\),\n\s*souls: this\._souls,\n\s*\}\)/);   // PIN MOVED (RPT1026-PROGRESS SOUL-HELD, test/ui/rpt1026_progress_ui.test.js): and the souls the pack holds now
   const w = hostText('src/scenes/world.js');
   assert.match(w, /alchemy: \(\) => host\.modes\?\.alchemyHere\?\.\(\) \?\? null,/);
-  assert.match(w, /const r = await profBook\.mix\(keys, tries, name, \{ fee: press && !press\.home \? fee : 0, pay: press\?\.pay \?\? null, away: !f, land \}, profMintCraft\);/);   // away from a station, the pack's own Mortar, at no fee
+  assert.match(w, /const r = await profBook\.mix\(keys, tries, name, \{ fee: press && !press\.home \? fee : 0, pay: press\?\.pay \?\? null, away: !f, land, use \}, profMintCraft\);/);
+  assert.match(w, /openMixer: \(\) => openPotionMixer\(\),/, 'the Crafting page\'s button opens the Potion Maker');
+  assert.match(w, /const tools = use \? mixToolsChosen\(mixApparatusOf\(playerEntity\.items\), use, !!f\) : packTools\(playerEntity\.items, !!f\);/, 'the apparatus chosen, read as the service reads it');
+  assert.match(w, /const land = \(\) => recordLacks\(playerEntity\.items, use\);/, 'a save first where the record lacks one chosen');   // away from a station, the pack's own Mortar, at no fee
   assert.match(w, /mixer: \(\) => \(\{ intelligence: playerEntity\.stats\?\.intelligence \?\? 0, luck: playerEntity\.stats\?\.luck \?\? 0 \}\),/, 'the base stats the service reads');
   assert.doesNotMatch(w, /alchemyHall|alchemySteps|profBook\.brew\(/, 'no brew, and no hall step for a mix');
   assert.match(w, /const potions = potionsMadeOf\(data\);\n\s*if \(potions\) \{/);

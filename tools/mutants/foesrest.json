@@ -290,7 +290,7 @@
     "tests": [
       "test/net/stalhrimvein.test.js"
     ],
-    "why": "The Mix page reads Raw Stalhrim from the Stores."
+    "why": "The Potion Maker reads Raw Stalhrim from the Stores."
   },
   {
     "name": "FOES-REST-the-stalhrim-unwashed",

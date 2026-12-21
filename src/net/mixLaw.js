@@ -234,9 +234,30 @@ export const mixApparatusOf = (items) =>
     .map((it) => (it && typeof it === 'object' ? /** @type {any} */ (it).templateIndex : null))
     .filter((template) => mixToolOf(template) != null);
 
+/**
+ * The apparatus a mixer chose, `use` one template of each kind at most and each among `held`: its quality for each kind,
+ * none for a kind not chosen, and a station's Apprentice Mortar and Pestle where no Mortar and Pestle is. Null for a
+ * choice the pack cannot make. @param {readonly unknown[]} held @param {unknown} use @param {boolean} [station]
+ * @returns {Required<MixTools> | null}
+ */
+export function mixToolsChosen(held, use, station = false) {
+  if (!Array.isArray(use)) return null;
+  const tools = mixToolsOf([], station);
+  const kinds = new Set();
+  for (const template of use) {
+    const tool = mixToolOf(template);
+    if (!tool || kinds.has(tool.kind) || !held.includes(template)) return null;
+    kinds.add(tool.kind);
+    tools[tool.kind] = Math.max(tools[tool.kind], tool.quality);
+  }
+  return tools;
+}
+
+/** The four kinds of apparatus, in the order a mixer sees them. */
+export const MIX_TOOL_KINDS = Object.freeze(/** @type {const} */ (['mortar', 'alembic', 'retort', 'calcinator']));
+
 /** Whether two sets of apparatus mix alike: the same quality of each kind. @param {MixTools} a @param {MixTools} b */
-export const mixToolsSame = (a, b) =>
-  /** @type {const} */ (['mortar', 'alembic', 'retort', 'calcinator']).every((kind) => (a[kind] ?? 0) === (b[kind] ?? 0));
+export const mixToolsSame = (a, b) => MIX_TOOL_KINDS.every((kind) => (a[kind] ?? 0) === (b[kind] ?? 0));
 
 /** Whether every ingredient is one only a counter sells, the Apothecaries' reagents. @param {readonly number[]} templates */
 export const mixCounterOnly = (templates) => templates.length > 0 && templates.every((t) => COUNTER_TEMPLATES.has(t));

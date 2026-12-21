@@ -33,7 +33,7 @@ test("Provisioning offers Cooking's choices alone; Alchemy offers its own, three
   assert.deepEqual(SPECIALISATIONS.alchemy[100].map((s) => s.id), ['master-alchemist', 'transmuter', 'frugal']);
   assert.equal(specOk('provisioning', 50, 'brewer'), false, "Provisioning no longer takes Alchemy's choice");
   assert.equal(specOk('alchemy', 100, 'transmuter'), true);
-  assert.equal(specOk('alchemy', 100, 'frugal'), true, 'Frugal is chosen, since the Mix page spends ingredients');
+  assert.equal(specOk('alchemy', 100, 'frugal'), true, 'Frugal is chosen, since the Potion Maker spends ingredients');
 });
 
 test('each track reads its own curve: Alchemy its table, every other 10 x rank²', () => {

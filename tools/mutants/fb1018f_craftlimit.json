@@ -357,7 +357,7 @@
   },
   {
     "name": "CRAFT-LIMIT-SAID-pages-alchemy-cap-dropped",
-    "file": "src/ui/professions/mixPage.js",
+    "file": "src/ui/professions/potionMixer.js",
     "old": "capLine(profession, pay, each + more) ||",
     "new": "",
     "tests": [
@@ -741,7 +741,7 @@
   },
   {
     "name": "L5-pages-alchemy-xp-unscaled",
-    "file": "src/ui/professions/mixPage.js",
+    "file": "src/ui/professions/potionMixer.js",
     "old": "const each = paidXp(mixXp({ effects: potion.effects.length, templates, rank }), { pct: pay.pct });",
     "new": "const each = mixXp({ effects: potion.effects.length, templates, rank });",
     "tests": [
@@ -751,7 +751,7 @@
   },
   {
     "name": "L5-pages-alchemy-most-plain",
-    "file": "src/ui/professions/mixPage.js",
+    "file": "src/ui/professions/potionMixer.js",
     "old": "capLine(profession, pay, each + more)",
     "new": "capLine(profession, pay, each)",
     "tests": [

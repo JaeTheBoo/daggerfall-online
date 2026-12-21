@@ -89,11 +89,11 @@ export function mixedPotionLines(item, rank = mixRank()) {
 /** What a named bottle's card adds under its effects. */
 export const mixNamedLine = () => t('mix.named', 'Named by its maker');
 
-/** An apparatus' card line: its quality, and that a mix uses the pack's best of each kind. Null for no apparatus. */
+/** An apparatus' card line: its quality, and which of each kind the Potion Maker uses. Null for no apparatus. */
 export function apparatusCardLine(/** @type {unknown} */ template) {
   const tool = mixToolOf(template);
   return tool
-    ? t('mix.apparatus.card', 'Quality {quality, number}. A mix uses the best of each kind in your pack.', {
+    ? t('mix.apparatus.card', 'Quality {quality, number}. The Potion Maker uses the best of each kind you carry unless you choose another.', {
         quality: tool.quality,
       })
     : null;
