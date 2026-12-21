@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { commonShares, entryShares, woodShares, drawEntry, pickByWeight, needsPine, PINE_WOOD, PINE_SHARE, COMMON_WEIGHT_MOST } from '../../src/net/commonDraws.js';
+import { commonShares, entryShares, woodShares, herbShares, drawEntry, drawHerb, pickByWeight, needsPine, PINE_WOOD, PINE_SHARE, COMMON_WEIGHT_MOST, HERB_RARITY_WEIGHTS } from '../../src/net/commonDraws.js';
+import { herbLandOf, growsEverywhere } from '../../src/net/herbLands.js';
 import { COMMON_DEFAULTS, COMMON_KINDS, VEIN_TABLES, WOOD_TABLES, HERB_TABLES, SURFACE_WEIGHT_SCALE, commonTablesOf } from '../../src/net/commonNodes.js';
 import { vein, tree, herbPatch, regionWritTable, UNCONFIRMED_VEIN_TIER } from '../../src/net/nodeLaw.js';
 import { REGIONAL_DEFAULTS, regionalTablesOf } from '../../src/net/regionalNodes.js';
@@ -80,7 +81,7 @@ function editedTables() {
   return /** @type {any} */ (regionalTablesOf(saved));
 }
 
-test("the code's own common tables are the climates' base tables: Gold at its surface scale, the herbs of tiers 1 and 2", () => {
+test("the code's own common tables are the climates' base tables: Gold at its surface scale, each climate's everywhere herbs at their rarity", () => {
   assert.deepEqual(Object.keys(COMMON_DEFAULTS.vein), Object.keys(VEIN_TABLES));
   assert.deepEqual(Object.keys(COMMON_DEFAULTS.tree), Object.keys(WOOD_TABLES));
   assert.deepEqual(Object.keys(COMMON_DEFAULTS.herb), Object.keys(HERB_TABLES));
@@ -89,8 +90,11 @@ test("the code's own common tables are the climates' base tables: Gold at its su
     { material: 'metal:silver', tier: 3, weight: 1 },
     { material: 'metal:gold', tier: 4, weight: SURFACE_WEIGHT_SCALE['metal:gold'] },
   ]);
-  assert.deepEqual(COMMON_DEFAULTS.herb[MOUNTAIN], [{ herb: 14, tier: 1, weight: 1 }, { herb: 8, tier: 1, weight: 1 }, { herb: 13, tier: 2, weight: 1 }]);
-  assert.ok(!COMMON_DEFAULTS.herb[MOUNTAIN].some((entry) => entry.herb === HERB_TABLES[MOUNTAIN][2][0]), 'the rare tier grows only in its homes');
+  assert.deepEqual(COMMON_DEFAULTS.herb[MOUNTAIN], [{ herb: 8, tier: 1, weight: 1 }, { herb: 13, tier: 1, weight: 1 }, { herb: 752, tier: 1, weight: 1 }, { herb: 1611, tier: 1, weight: 1 }], 'Twigs, Root Bulb, Kresh Fiber, the Egg');
+  assert.ok(COMMON_DEFAULTS.herb[WOODLANDS].some((entry) => entry.herb === 783 && entry.tier === 3), 'the woods\' Rare Nightshade');
+  for (const list of Object.values(COMMON_DEFAULTS.herb)) {
+    assert.ok(list.every((entry) => growsEverywhere(/** @type {any} */ (herbLandOf(entry.herb))) && entry.tier === herbLandOf(entry.herb)?.rarity), 'every one an everywhere herb at its rarity');
+  }
   assert.equal(REGIONAL_DEFAULTS.common, COMMON_DEFAULTS);
   assert.deepEqual(regionalTablesOf({ surveyor: 2, regions: [] })?.common, COMMON_DEFAULTS, "a version saved with none draws by the code's own");
 });
@@ -126,7 +130,7 @@ test("on ground the game server could not read the saved tables are held to thei
   assert.ok(UNCONFIRMED_VEIN_TIER < 4);
 });
 
-test('the shares worked by hand: Gold at half its tier on the Mountain, Pine before the Woodlands own, herbs by tier', () => {
+test('the shares worked by hand: Gold at half its tier on the Mountain, Pine before the Woodlands own, herbs by rarity', () => {
   const mountain = Object.fromEntries(entryShares(COMMON_DEFAULTS.vein[MOUNTAIN]).map((share) => [share.material, share.share]));
   // Iron 40, Silver 15, Gold half of 10
   assert.ok(Math.abs(mountain['metal:gold'] - 5 / 60) < 1e-9);
@@ -137,9 +141,12 @@ test('the shares worked by hand: Gold at half its tier on the Mountain, Pine bef
   // Oak 25 and Cherry 15 share what Pine leaves
   assert.ok(Math.abs((woods.find((share) => share.material === 'log:oak')?.share ?? 0) - (1 - PINE_SHARE) * (25 / 40)) < 1e-9);
   assert.deepEqual(woodShares(COMMON_DEFAULTS.tree[MOUNTAIN]), [{ material: PINE_WOOD, tier: 1, share: 1 }], 'a forest with its own tier 1 stands no extra Pine');
-  const herbs = entryShares(COMMON_DEFAULTS.herb[MOUNTAIN]);
-  assert.ok(Math.abs((herbs.find((share) => share.herb === 13)?.share ?? 0) - 25 / 65) < 1e-9, 'the one tier 2 herb takes its tier whole');
-  assert.ok(Math.abs((herbs.find((share) => share.herb === 14)?.share ?? 0) - 40 / 65 / 2) < 1e-9, 'two tier 1 herbs split theirs');
+  const herbs = commonShares('herb', COMMON_DEFAULTS.herb[MOUNTAIN]);
+  assert.ok(herbs.every((share) => Math.abs(share.share - 1 / 4) < 1e-9), 'four Commons alike');
+  assert.deepEqual(HERB_RARITY_WEIGHTS, [40, 20, 8, 3, 1]);
+  // a Common 40, a Rare 8, an Uncommon three times 60: 108 in all
+  const hand = herbShares([{ herb: 1, tier: 1, weight: 1 }, { herb: 2, tier: 3, weight: 1 }, { herb: 3, tier: 2, weight: 3 }, { herb: 4, tier: 6, weight: 1 }]);
+  assert.deepEqual(hand.map((share) => [share.herb, Math.round(share.share * 108 * 1e6) / 1e6]), [[2, 8], [3, 60], [1, 40]], 'rarest first; none past Fabled');
   assert.deepEqual(entryShares([]), []);
   assert.ok(needsPine([]) && !needsPine(COMMON_DEFAULTS.tree[MOUNTAIN]));
 });
@@ -156,6 +163,18 @@ test('a draw: its tier by the weights up to its bound, then its entry by weight;
   assert.equal(pickByWeight(entries, 0.19)?.material, 'a', 'a fifth of the weight');
   assert.equal(pickByWeight(entries, 0.2)?.material, 'b');
   assert.equal(pickByWeight(entries, 0.99)?.material, 'c');
+});
+
+test('a herb\'s draw: one herb by its rarity\'s weight times its own; none past Fabled or of no weight', () => {
+  const herbs = [{ herb: 1, tier: 1, weight: 1 }, { herb: 2, tier: 5, weight: 10 }, { herb: 3, tier: 2, weight: 1 }];
+  // 40, then 10, then 20: 70 in all
+  assert.equal(drawHerb(herbs, 0)?.herb, 1);
+  assert.equal(drawHerb(herbs, 39.9 / 70)?.herb, 1);
+  assert.equal(drawHerb(herbs, 40.1 / 70)?.herb, 2);
+  assert.equal(drawHerb(herbs, 50.1 / 70)?.herb, 3);
+  assert.equal(drawHerb(herbs, 0.9999)?.herb, 3);
+  assert.equal(drawHerb([{ herb: 9, tier: 6, weight: 1 }, { herb: 8, tier: 1, weight: 0 }], 0.5), null);
+  assert.equal(drawHerb([], 0.5), null);
 });
 
 test("saved common tables: every climate the code's own hold and no other, an entry at least, none twice, each in bounds", () => {
@@ -180,7 +199,8 @@ test("saved common tables: every climate the code's own hold and no other, an en
     'a weight of 0': withList('vein', MOUNTAIN, [{ material: 'metal:iron', weight: 0 }]),
     'a weight past the most': withList('vein', MOUNTAIN, [{ material: 'metal:iron', weight: COMMON_WEIGHT_MOST + 1 }]),
     'a weight as text': withList('vein', MOUNTAIN, [{ material: 'metal:iron', weight: '1' }]),
-    'a herb at the rare tier': withList('herb', MOUNTAIN, [{ herb: 13, tier: 3, weight: 1 }]),
+    'a herb past Fabled': withList('herb', MOUNTAIN, [{ herb: 13, tier: 6, weight: 1 }]),
+    'a herb at tier 0': withList('herb', MOUNTAIN, [{ herb: 13, tier: 0, weight: 1 }]),
     'a herb at no tier': withList('herb', MOUNTAIN, [{ herb: 13, weight: 1 }]),
     'no plant': withList('herb', MOUNTAIN, [{ herb: 7, tier: 1, weight: 1 }]),
   };
@@ -189,4 +209,5 @@ test("saved common tables: every climate the code's own hold and no other, an en
   const taken = commonTablesOf(withList('vein', MOUNTAIN, [{ material: 'metal:gold', weight: COMMON_WEIGHT_MOST }, { material: 'ore:dwarven', weight: 0.01 }]));
   assert.deepEqual(taken?.vein[MOUNTAIN], [{ material: 'metal:gold', tier: 4, weight: COMMON_WEIGHT_MOST }, { material: 'ore:dwarven', tier: 4, weight: 0.01 }], 'tier 4 ores, at the bounds');
   assert.ok(Object.isFrozen(taken?.vein[MOUNTAIN]) && Object.isFrozen(taken?.vein), 'frozen');
+  assert.deepEqual(commonTablesOf(withList('herb', MOUNTAIN, [{ herb: 786, tier: 5, weight: 1 }]))?.herb[MOUNTAIN], [{ herb: 786, tier: 5, weight: 1 }], 'a new herb, Fabled');
 });

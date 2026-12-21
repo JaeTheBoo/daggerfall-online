@@ -620,7 +620,8 @@ test('X11b: the potion maker really consumes its ingredients now', () => {
   // POTION-DOOR moved the hook to scenes/potionMakerHost.js, so this
   // brews through the real hooks and window rather than reading text.
   const berries = mintMaterialItem('p1:16');
-  const southernBerries = mintMaterialItem('p2:16');   // template 16 too, the other plant group
+  // template 16 in DFU's other plant group: no mint or load makes one now, but the walk spends by group as GetItem does
+  const southernBerries = { ...mintMaterialItem('p1:16'), group: 'PlantIngredients2' };
   const enchantedBerries = { ...mintMaterialItem('p1:16'), enchantments: [{ type: 1, param: 0 }] };
   const trollBlood = mintMaterialItem('reagent:troll-blood');
   const elixirVitae = mintMaterialItem('reagent:elixir-vitae');

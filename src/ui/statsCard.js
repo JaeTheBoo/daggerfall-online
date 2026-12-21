@@ -16,7 +16,7 @@ import { SKILL_NAMES, SKILLS } from '../systems/skills.js';
 import { itemLongName } from '../systems/item/itemInfo.js';
 import { PIXEL_STACK } from './pixelifyFive.js'; // the Enhanced Plus face: Pixelify Sans, its 5 from Silkscreen
 import { temperatureStatRows, boonStatRows } from './temperatureCard.js'; // TEMP-UI: the felt temperature's parts; AUDIT SURV-BOONS C13: and the boons
-import { savingChance, elementalResistanceChance, ELEMENTS, EFFECT_FLAGS } from '../systems/spellcast.js'; // STATS-RESIST: the saving throw's own law
+import { savingChance, wardChance, ELEMENTS, EFFECT_FLAGS } from '../systems/spellcast.js'; // STATS-RESIST: the saving throw's own law
 import { countsAsText } from './attributeText.js';
 import { t, localizedText } from '../systems/textManager.js'; // L10N4: the card's words in the player's language; the attributes are DFU's own
 
@@ -494,7 +494,7 @@ export function resistanceRows(entity) {
     } catch {
       /* a half-built character: the base */
     }
-    const ward = Math.max(0, Math.min(100, Math.round(elementalResistanceChance(entity, element) || 0)));
+    const ward = Math.max(0, Math.min(100, Math.round(wardChance(entity, element, flag) || 0)));
     const total = sc.immune ? 100 : Math.round(100 - (100 - ward) * (1 - sc.chance / 100));
     const immune = sc.immune || ward >= 100;
     return { label, save: sc.chance, ward, total, immune, weak: !immune && sc.scale > 1 };

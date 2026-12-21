@@ -1,0 +1,155 @@
+[
+  {
+    "name": "PS-told-potion-entries-read",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "    if (WORN_KINDS.has(a.kind)) {\n      if (POTION_EFFECT_KINDS.includes(a.kind)) raised++;\n      continue;\n    }\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-told-count-every-kind",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "if (POTION_EFFECT_KINDS.includes(a.kind)) raised++;",
+    "new": "raised++;",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-bottle-keyed-effects-dropped",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "(isFortifyAttribute(e) || landsPotionEntry(e))",
+    "new": "isFortifyAttribute(e)",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-sheet-wears-fortify-attribute-only",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "const WORN_KINDS = new Set(['fortifyAttribute', ...POTION_ENTRY_KINDS]);",
+    "new": "const WORN_KINDS = new Set(['fortifyAttribute']);",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-bottle-without-the-one-potion-rule",
+    "file": "game-server/src/seatMagic.js",
+    "old": "bypassChance: true, onePotion: true }",
+    "new": "bypassChance: true }",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-bottle-at-the-rooms-dice",
+    "file": "game-server/src/seatMagic.js",
+    "old": "bottle ? MOST : this.rolls",
+    "new": "this.rolls",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-fortify-raise-uncredited",
+    "file": "game-server/src/seatMagic.js",
+    "old": "heal: (/** @type {number} */ n) => this.vitals?.heal?.(seat, n, nowMs, 'potion'),",
+    "new": "heal() {},",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-drain-end-uncredited",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      this._givenBack(M.seat, before.filter((a) => !t.activeEffects.includes(a)), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-dispel-drain-uncredited",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      this._givenBack(seat, M.target.activeEffects, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-drain-credits-nothing",
+    "file": "game-server/src/seatMagic.js",
+    "old": "if (k && a.taken > 0) back[k] += a.taken;",
+    "new": "if (k && a.taken > 0) back[k] += 0;",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-maxima-written-through-the-setter",
+    "file": "game-server/src/seatMagic.js",
+    "old": "for (const [k, v] of Object.entries(fields)) Object.defineProperty(t, k, { value: v, writable: true, configurable: true, enumerable: true });",
+    "new": "Object.assign(t, fields);",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-maxima-kept-lent",
+    "file": "game-server/src/seatMagic.js",
+    "old": "  for (const k of ['maxHealth', 'maxMagicka']) if (Object.hasOwn(t, k)) delete t[k];\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-elemental-shield-ward-dropped",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (bottle) mine.push(...all.filter((e) => elementalShieldElement(e) !== null));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-elemental-shield-pool-unraised",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    this.vitals?.bottleShield?.(seat, bundle, level, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-elemental-shield-uncapped",
+    "file": "game-server/src/seatVitals.js",
+    "old": "Math.round(Math.min(ELEMENTAL_SHIELD_MAX, rollMagnitude(e, level, TOP)))",
+    "new": "Math.round(rollMagnitude(e, level, TOP))",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-maximum-read-before-the-drink",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    for (const key of magic ? (vit.p ?? []) : []) magic.drank(seat, key, nowMs);\n    L.max = this._max(L, seat);\n",
+    "new": "    L.max = this._max(L, seat);\n    for (const key of magic ? (vit.p ?? []) : []) magic.drank(seat, key, nowMs);\n",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  },
+  {
+    "name": "PS-swift-swim-replayed",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "(motor.swimSpeedScale > 1 || (stats.swimBoost ?? 1) > 1)",
+    "new": "motor.swimSpeedScale > 1",
+    "tests": [
+      "test/server/gameserver_potioneffects.test.js"
+    ]
+  }
+]

@@ -47,12 +47,11 @@ test('CLOTH-GEMS service: furs spin to Wool and Root Tendrils weave to Linen at 
   assert.deepEqual([stores('hide:wolf'), stores('cloth:wool')], [[], [['own', 2]]]);
   give('hide:rat', 'bought', 2);
   assert.deepEqual([(await work('spin:rat', 1)).body.bought, stores('cloth:wool')], [1, [['bought', 1], ['own', 2]]], 'a bought pelt spins a bought bolt');
-  give('p1:12', 'own', 4);
-  give('p2:12', 'own', 2);
+  give('p1:12', 'own', 6);
   const north = await work('weave:linen-north', 2);
-  const south = await work('weave:linen-south', 1);
-  assert.deepEqual([north.status, north.body.own, south.status, south.body.own], [200, 2, 200, 1]);
-  assert.deepEqual([stores('p1:12'), stores('p2:12'), stores('cloth:linen')], [[], [], [['own', 3]]]);
+  const retired = await work('weave:linen-south', 1);
+  assert.deepEqual([north.status, north.body.own, retired.status, retired.body.own], [200, 2, 200, 1], 'the retired southern weave is the one weave');
+  assert.deepEqual([stores('p1:12'), stores('cloth:linen')], [[], [['own', 3]]]);
   assert.deepEqual((await work('weave:linen-north', 1)).body, { error: 'stores-short' }, 'no Root Tendrils left');
   assert.equal(xpOf('outfitting'), 0, 'a spin and a weave pay no XP, as a cure pays none');
 });

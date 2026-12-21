@@ -357,8 +357,7 @@ export function safeScrollIndex(scroll, len) {
 // :340) and its text is re-set on every refresh from the item under
 // it (:462-465). That text is not the item's short name: it is
 // ResolveItemLongName - so a list shows "Daedric Broadsword", a
-// northern plant its (northern) variant, a potion its %po and a quest
-// letter its signoff - with ONE exception, spelled out on the line
+// potion its %po and a quest letter its signoff - with ONE exception, spelled out on the line
 // itself: a BOOK that is not an artifact reads GetBookTitle instead.
 //
 // The port drew the icon and the stack label and stopped there, which

@@ -1,15 +1,15 @@
-// CRAFT-WRITS (2026-10-22) - THE CLIENT'S HALF: the host's goods out of the pack inside the realm act (scenes/
-// craftWritHost.js - the plain bottles before the Potent, a dish's own pieces, all back on a refusal), the book's
+// CRAFT-WRITS - THE CLIENT'S HALF: the host's goods out of the pack inside the realm act (scenes/craftWritHost.js -
+// the bottles of the writ's effect alone before those of more, a dish's own pieces, all back on a refusal), the book's
 // delivery (net/profBook.js craftDeliver) and the Work tab's crafting-writ cards (ui/noticeWindow.js) - what each asks,
 // pays and holds, Deliver waiting with its reason, a press said and the list read again - and the wiring.
-// bible/06-Systems/Professions-Arc.md section 49.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { byClass } from '../chargenDom.mjs';
 import { createCraftWritHost } from '../../src/scenes/craftWritHost.js';
 import { mountNoticeBoard } from '../../src/ui/noticeWindow.js';
-import { writPotionKey, craftWritOf } from '../../src/net/craftWritLaw.js';
+import { craftWritOf } from '../../src/net/craftWritLaw.js';
+import { mixKeyOf, mixPotion, mixToolsOf } from '../../src/net/mixLaw.js';
 import { GUILD_FACTION_IDS } from '../../src/systems/guild/guildFactions.js';
 import { GROUP_TEMPLATE_INDICES } from '../../src/systems/item/itemTemplatesData.js';
 import { standService, T0, sessionStorageOf } from '../accountDb.mjs';
@@ -20,31 +20,45 @@ import { layRecord } from '../realmSeat.mjs';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const tick = () => new Promise((r) => setImmediate(r));
-const KEY = writPotionKey('potion:healing');
-const bottle = (n, extra = {}) => ({ group: 'UselessItems1', templateIndex: GROUP_TEMPLATE_INDICES.UselessItems1[1], potionRecipeKey: KEY, stackCount: n, value: 50, ...extra });
-const HEALING = { id: 'k:20383:r0123456789abcdef0123:0', product: 'potion:healing', kind: 'potion', tier: 1, faction: 33, qty: 4, pay: 42, xp: 84, renown: 63, track: 'provisioning', expiresAt: 20384 * 86400, state: 'open', brewed: 4 };
+const STATION = mixToolsOf([], true);
+const novice = (templates) => mixPotion({ templates, tools: STATION, rank: 0, intelligence: 50, luck: 50 }).record;
+/** Restore Health alone, of Red Berries and Root Bulb; and with Restore Fatigue, of a herb and Elixir Vitae. */
+const HEAL = novice([16, 13]);
+const BOTH = novice([30, 62]);
+const bottle = (n, mix = HEAL) => ({ group: 'UselessItems1', templateIndex: GROUP_TEMPLATE_INDICES.UselessItems1[1], mix, potionRecipeKey: mixKeyOf(mix), stackCount: n, value: 50 });
+const realRandom = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
+/** The service's dice steered: every four-byte draw all `b` while `fn` runs - 0 the lowest roll, every try made. */
+async function steered(b, fn) {
+  globalThis.crypto.getRandomValues = (arr) => (arr.byteLength === 4 ? (new Uint8Array(arr.buffer, arr.byteOffset, 4).fill(b), arr) : realRandom(arr));
+  try {
+    return await fn();
+  } finally {
+    globalThis.crypto.getRandomValues = realRandom;
+  }
+}
+const HEALING = { id: 'k:20383:r0123456789abcdef0123:0', product: 'mix:restoreHealth', kind: 'potion', tier: 1, faction: 33, qty: 4, pay: 42, xp: 84, renown: 63, track: 'alchemy', expiresAt: 20384 * 86400, state: 'open', mixed: 4 };
 /** a realm session the realm act asks through (systems/realmSaves.js realmGoldAct's own shape) */
 const session = () => ({ transact: async (fn) => fn({ id: 'r0123456789abcdef0123', lease: 'l'.repeat(32), seq: 3 }), abandon() {} });
 
-test('CRAFT-WRITS client: the host holds a potion writ ready only when the pack\'s bottles and the brews both cover it; a press takes the plain bottles before the Potent out as the service is first asked, and puts every one back on a refusal (mutants: the pick\'s order; the put back; the brews read)', async () => {
-  const player = { items: [bottle(3, { potent: 25 }), { name: 'Torch' }, bottle(2)] };
+test('CRAFT-WRITS client: the host holds a potion writ ready only when the pack\'s bottles and the mixes both cover it; a press takes the bottles of its effect alone before those of two out as the service is first asked, and puts every one back on a refusal (mutants: the pick\'s order; the put back; the mixes read)', async () => {
+  const player = { items: [bottle(3, BOTH), { name: 'Torch' }, bottle(2)] };
   const asked = [];
-  let answer = { ok: false, error: 'craft-unbrewed' };
+  let answer = { ok: false, error: 'craft-unmixed' };
   const book = { craftDeliver: async (id, pieces, at) => { asked.push([id, pieces, at.seq, player.items.map((it) => it.stackCount ?? 1)]); return answer; } };
   let checkpoints = 0, saves = 0;
   const host = createCraftWritHost({ player: () => player, session: () => session(), checkpoint: () => { checkpoints++; }, saved: () => { saves++; }, book: () => book });
   assert.deepEqual(host.held(HEALING), { pack: 5, made: 4, ready: true });
-  assert.deepEqual(host.held({ ...HEALING, brewed: 3 }), { pack: 5, made: 3, ready: false }, 'the brews short');
-  assert.deepEqual(host.held({ ...HEALING, qty: 6, brewed: 9 }).ready, false, 'the pack short');
+  assert.deepEqual(host.held({ ...HEALING, mixed: 3 }), { pack: 5, made: 3, ready: false }, 'the mixes short');
+  assert.deepEqual(host.held({ ...HEALING, qty: 6, mixed: 9 }).ready, false, 'the pack short');
   const no = await host.deliver(HEALING);
-  assert.deepEqual([no.ok, no.error], [false, 'craft-unbrewed']);
-  assert.deepEqual(asked, [[HEALING.id, null, 3, [1, 1]]], 'asked with the plain two and two of the Potent three out');
+  assert.deepEqual([no.ok, no.error], [false, 'craft-unmixed']);
+  assert.deepEqual(asked, [[HEALING.id, null, 3, [1, 1]]], 'asked with the two of one effect and two of the three of two out');
   assert.deepEqual(player.items.map((it) => it.stackCount ?? 1), [3, 1, 2], 'every bottle back on the refusal');
   assert.equal(saves, 0);
   answer = { ok: true, data: { pay: 42, xp: 84, renown: { credited: 63 } } };
   const ok = await host.deliver(HEALING);
   assert.equal(ok.ok, true);
-  assert.deepEqual(player.items.map((it) => [it.name ?? 'bottle', it.stackCount ?? 1, it.potent ?? 0]), [['bottle', 1, 25], ['Torch', 1, 0]], 'the plain two gone whole, the Potent stack two less');
+  assert.deepEqual(player.items.map((it) => [it.name ?? 'bottle', it.stackCount ?? 1, it.mix?.e.length ?? 0]), [['bottle', 1, 2], ['Torch', 1, 0]], 'the two of one effect gone whole, the stack of two effects two less');
   assert.deepEqual([saves, checkpoints >= 4], [1, true], 'checkpointed before and after each act');
   assert.deepEqual(await createCraftWritHost({ player: () => player, session: () => null, checkpoint() {}, saved() {}, book: () => book }).deliver(HEALING), { ok: false, error: 'realm-needed' }, 'offline: no realm act');
 });
@@ -66,14 +80,14 @@ test('CRAFT-WRITS client: a dish writ\'s pieces are the service\'s own list in p
 });
 
 test('AUDIT CRAFT-WRITS C1/C4/C9: the host puts the goods back WHERE THEY STOOD on a refusal, on an `ok` that moved no record (a request answered again - `repeat`, no `realm`), and when the ask throws before the service hears it; an act that landed has the book read again at once; a locked serving is never offered (mutants: the put back\'s place; the repeat\'s put back; the throw\'s put back; the landed read; the lock read)', async () => {
-  const player = { items: [bottle(2), { name: 'Torch' }, bottle(3, { potent: 25 })] };
+  const player = { items: [bottle(2), { name: 'Torch' }, bottle(3, BOTH)] };
   const shape = () => player.items.map((it) => [it.name ?? 'bottle', it.stackCount ?? 1]);
   const before = shape();
-  let answer = { ok: false, error: 'craft-unbrewed' };
+  let answer = { ok: false, error: 'craft-unmixed' };
   const book = { craftDeliver: async () => answer };
   const host = createCraftWritHost({ player: () => player, session: () => session(), checkpoint() {}, saved() {}, book: () => book });
   await host.deliver(HEALING);
-  assert.deepEqual(shape(), before, 'the plain two back at the head of the pack, not its foot');
+  assert.deepEqual(shape(), before, 'the two of one effect back at the head of the pack, not its foot');
   answer = { ok: true, data: { pay: 42, repeat: true } };
   assert.equal((await host.deliver(HEALING)).ok, true);
   assert.deepEqual(shape(), before, 'answered again, the record never moved: every bottle stays');
@@ -101,7 +115,7 @@ test('AUDIT CRAFT-WRITS C1/C4/C9: the host puts the goods back WHERE THEY STOOD 
   assert.deepEqual(await h3.deliver(w), { ok: false, error: 'craft-pieces' });
 });
 
-test('AUDIT CRAFT-WRITS T4: the book\'s delivery (net/profBook.js craftDeliver) against the real Worker - a brew drops the Work list the card counts from (C7); a lost answer\'s press asks under the SAME id and is answered its row; filled, the card and the day\'s count move in the list kept, the track with them; a record moved under the ask has the book read again (C4); a list read while a fill was asked is read again (C1); a character changed before the answer is said elsewhere (mutants: the drop; the kept id; the card\'s move; the reread; the generation; the slot guard)', async (t) => {
+test('AUDIT CRAFT-WRITS T4: the book\'s delivery (net/profBook.js craftDeliver) against the real Worker - a mix drops the Work list the card counts from (C7); a lost answer\'s press asks under the SAME id and is answered its row; filled, the card and the day\'s count move in the list kept, the track with them; a record moved under the ask has the book read again (C4); a list read while a fill was asked is read again (C1); a character changed before the answer is said elsewhere (mutants: the drop; the kept id; the card\'s move; the reread; the generation; the slot guard)', async (t) => {
   let nowS = utcDay(T0) * 86_400 + 12 * 3600;
   const realNow = Date.now;
   Date.now = () => nowS * 1000;   // the Worker's clock the book's: one day, so only the act makes the book stale
@@ -129,18 +143,19 @@ test('AUDIT CRAFT-WRITS T4: the book\'s delivery (net/profBook.js craftDeliver) 
   };
   assert.equal((await book.writs(17)).data.crafts.writs.length, 3);
   const day = utcDay(nowS);
-  const id = aim(0, 'potion:healing');
+  const id = aim(0, 'mix:restoreHealth');
   await book.writs(17, { force: true });
-  const HEAL = ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'];
-  for (let i = 0; i < 2; i++) {
-    for (const k of HEAL) raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, 'own', 1)
-      ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = prof_stores.qty + 1`).run(mac.id, mac.character, k);
-    const b = await book.brew('healing', HEAL, {}, () => {});
+  const MIX = ['p1:16', 'p1:13'];
+  const mix = async (tries) => {
+    for (const k of MIX) raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, 'own', ?)
+      ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = prof_stores.qty + excluded.qty`).run(mac.id, mac.character, k, tries);
+    const b = await steered(0, () => book.mix(MIX, tries, null, {}, () => {}));
     assert.equal(b.ok, true, JSON.stringify(b));
-  }
+  };
+  await mix(4);
   const r0 = reads;
-  assert.equal((await book.writs(17)).data.crafts.writs[0].brewed, 4, 'the brews\' four, read fresh');
-  assert.equal(reads, r0 + 1, 'C7: the brew let the minute\'s list go');
+  assert.equal((await book.writs(17)).data.crafts.writs[0].mixed, 4, 'the mix\'s four, read fresh');
+  assert.equal(reads, r0 + 1, 'C7: the mix let the minute\'s list go');
   const rec = JSON.parse(new TextDecoder().decode(s.env.SAVES._map.get(raw.prepare('SELECT obj FROM realm_characters WHERE id = ?').get(mac.character).obj)));
   layRecord(s.env, mac.character, { ...rec, items: [bottle(8)] });
   // the answer lost: the service filled it; pressed again (the record where it now stands), the same id - its row
@@ -150,17 +165,16 @@ test('AUDIT CRAFT-WRITS T4: the book\'s delivery (net/profBook.js craftDeliver) 
   assert.deepEqual([again.ok, again.data?.repeat, rids[0] === rids[1]], [true, true, true], JSON.stringify(again));
   const kept = (await book.writs(17)).data.crafts;
   assert.deepEqual([kept.writs[0].state, kept.today.filled, reads], ['mine', 1, r0 + 1], 'the list kept moved with it, nothing read');
-  assert.equal(book.track('provisioning')?.xp, Number(raw.prepare("SELECT xp FROM prof_tracks WHERE char_id = ? AND profession = 'provisioning'").get(mac.character).xp));
+  assert.equal(book.track('alchemy')?.xp, Number(raw.prepare("SELECT xp FROM prof_tracks WHERE char_id = ? AND profession = 'alchemy'").get(mac.character).xp));
   // C4: a record moved under the ask - the book stale past the backoff
-  const id1 = aim(2, 'potion:healing');
+  const id1 = aim(2, 'mix:restoreHealth');
   nowS += 120;
   assert.equal(book.stale(), false, 'nothing yet');
   const stale = await book.craftDeliver(id1, null, { ...mac.at(), seq: mac.at().seq - 1 });
   assert.equal(stale.error, 'seq');
   assert.equal(book.stale(), true, 'read again');
   // C1: a list read while a fill was answered is read again, never kept with the writ open
-  for (let i = 0; i < 2; i++) await book.brew('healing', HEAL.map((k) => (raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, 'own', 1)
-      ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = prof_stores.qty + 1`).run(mac.id, mac.character, k), k)), {}, () => {});
+  await mix(4);
   let open;
   hold = new Promise((r) => { open = r; });
   const reading = book.writs(17, { force: true });
@@ -171,7 +185,7 @@ test('AUDIT CRAFT-WRITS T4: the book\'s delivery (net/profBook.js craftDeliver) 
   const read = await reading;
   assert.deepEqual([read.data.crafts.writs[2].state, reads > r1], ['mine', true], 'the read began before the fill: asked again');
   // a character changed before the answer: said elsewhere, nothing kept under the new slot
-  const id2 = aim(1, 'potion:healing');
+  const id2 = aim(1, 'mix:restoreHealth');
   after = () => { who = 'r1123456789abcdef0123'; };
   const el = await book.craftDeliver(id2, null, mac.at());
   assert.equal(el.elsewhere, true);
@@ -198,8 +212,8 @@ test('CRAFT-WRITS client: the Work tab - the character\'s crafting writs under t
   const cards = byClass(host, 'notice-craft');
   assert.equal(cards.length, 2);
   assert.deepEqual(['writ-kind', 'writ-need', 'writ-made', 'writ-pay'].map((c) => byClass(cards[0], c)[0].textContent), [
-    'Crafting writ', 'The Temple of Stendarr asks you for 4 Potions of Healing', 'Of your own brewing - the bottles leave your pack.', 'Pays 42 silver, 84 Provisioning experience, 63 Renown and standing with the Temple of Stendarr']);
-  assert.match(byClass(cards[0], 'writ-take')[0].textContent, /4 brewed by you, 5 in your pack/);
+    'Crafting writ', 'The Temple of Stendarr asks you for 4 Potions of Restore Health', 'Of your own mixing - the bottles leave your pack.', 'Pays 42 silver, 84 Alchemy experience, 63 Renown and standing with the Temple of Stendarr']);
+  assert.match(byClass(cards[0], 'writ-take')[0].textContent, /4 mixed by you, 5 in your pack/);
   const stew = cards[1].querySelector('button');
   assert.deepEqual([stew.disabled, stew.title, byClass(cards[1], 'writ-walled')[0].textContent], [true, 'Make 2 more yourself - pieces you bought or sold do not count', 'Make 2 more yourself - pieces you bought or sold do not count.']);
   const go = cards[0].querySelector('button');
@@ -209,7 +223,7 @@ test('CRAFT-WRITS client: the Work tab - the character\'s crafting writs under t
   for (let i = 0; i < 5; i++) await tick();
   assert.deepEqual([delivered, taken], [[HEALING.id], [42]]);
   assert.ok(reads > before, 'the list read again');
-  assert.match(host.textContent, /The Temple of Stendarr thanks you: 42 silver, 84 Provisioning experience and 63 Renown\./);
+  assert.match(host.textContent, /The Temple of Stendarr thanks you: 42 silver, 84 Alchemy experience and 63 Renown\./);
 });
 
 test('AUDIT CRAFT-WRITS C1/C6/C8: the Work tab - the day\'s three filled said on the card and in Deliver\'s name, not its title alone; a fill marks its card at once, before the list read again comes back; the realm\'s silence and a character changed are said in their own words; a throw never holds the board (mutants: the full reason\'s place; the local mark; the silence\'s words; elsewhere\'s words; the throw caught)', async () => {

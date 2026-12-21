@@ -38,7 +38,7 @@ export function setStockFiles(f) {
 }
 
 /** The location of a MAPS.BSA map id, or null. @param {any} maps @param {number} mapId */
-function bayLocation(maps, mapId) {
+export function bayLocation(maps, mapId) {
   // BAY-OWN: a building's and a dungeon's room are keyed by MAPS.BSA's map id, so its row is the Bay's own data
   for (let region = 0; region < maps.regionCount; region++) {
     const index = maps.getRegion(region)?.mapIdLookup?.get(mapId | 0);

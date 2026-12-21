@@ -596,8 +596,8 @@
   {
     "name": "PROF12-essence-unregistered",
     "file": "src/net/professionLaw.js",
-    "old": "    ARCANE_ESSENCE,\n  ].map((m) => [m.key, m]),",
-    "new": "  ].map((m) => [m.key, m]),",
+    "old": "    ARCANE_ESSENCE,\n    ...FOUND_INGREDIENTS,\n  ].map((m) => [m.key, m]),",
+    "new": "    ...FOUND_INGREDIENTS,\n  ].map((m) => [m.key, m]),",
     "tests": [
       "test/systems/prof12_law.test.js",
       "test/net/prof12_service.test.js",
@@ -745,138 +745,6 @@
     ]
   },
   {
-    "name": "PROF12-svc-brew-no-law",
-    "file": "server-account/src/alchemy.js",
-    "old": "  if (!inputs) return { error: 'bad-brew' };",
-    "new": "  if (!inputs) return { error: 'bad-recipe' };",
-    "tests": [
-      "test/net/prof12_service.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-svc-brew-rank",
-    "file": "server-account/src/alchemy.js",
-    "old": "  if (rank < potion.rank) return { error: 'prof-rank' };",
-    "new": "  if (rank < 0) return { error: 'prof-rank' };",
-    "tests": [
-      "test/net/prof12_service.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-svc-brew-seat-unread",
-    "file": "server-account/src/alchemy.js",
-    "old": "const steps = await seatStepsFor(db, player.id, character, seat, 'alchemy', nowS);",
-    "new": "const steps = 0;",
-    "tests": [
-      "test/net/prof12_apothecary.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-svc-brew-seat-cooking",
-    "file": "server-account/src/alchemy.js",
-    "old": "const steps = await seatStepsFor(db, player.id, character, seat, 'alchemy', nowS);",
-    "new": "const steps = await seatStepsFor(db, player.id, character, seat, 'smithing', nowS);",
-    "tests": [
-      "test/net/prof12_apothecary.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-svc-unbruised-bought",
-    "file": "server-account/src/alchemy.js",
-    "old": "const ownSpent = Math.max(0, Math.min(inp.n, inp.n - st.bought - (st.gold ?? 0) - (st.loose ?? 0)));",
-    "new": "const ownSpent = inp.n;",
-    "tests": [
-      "test/net/prof12_service.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-svc-unbruised-none",
-    "file": "server-account/src/alchemy.js",
-    "old": "    if (u > 0) { unbruised += u; reckoned.push({ key: inp.key, n: u }); }\n",
-    "new": "",
-    "tests": [
-      "test/net/prof12_service.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-svc-unbruised-unspent",
-    "file": "server-account/src/alchemy.js",
-    "old": "    ...reckoned.map((u) => db.prepare(`UPDATE prof_unbruised SET qty = MAX(0, qty - ?4)",
-    "new": "    ...reckoned.filter(() => false).map((u) => db.prepare(`UPDATE prof_unbruised SET qty = MAX(0, qty - ?4)",
-    "tests": [
-      "test/net/prof12_service.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-svc-potent-always",
-    "file": "server-account/src/alchemy.js",
-    "old": "const potent = dice(rand) * 100 < chance && potentAble(potion) ? potentPct(specs[100]) : 0;",
-    "new": "const potent = dice(rand) * 100 <= chance && potentAble(potion) ? potentPct(specs[100]) : 0;",
-    "tests": [
-      "test/net/prof12_service.test.js",
-      "test/net/prof12_apothecary.test.js"
-    ],
-    "note": "AUDIT PROF-541 (RE-AIMED by content): potentAble beside the roll."
-  },
-  {
-    "name": "PROF12-svc-potent-share",
-    "file": "server-account/src/alchemy.js",
-    "old": "const potent = dice(rand) * 100 < chance && potentAble(potion) ? potentPct(specs[100]) : 0;",
-    "new": "const potent = dice(rand) * 100 < chance && potentAble(potion) ? potentPct(null) : 0;",
-    "tests": [
-      "test/net/prof12_service.test.js",
-      "test/systems/prof12_client.test.js"
-    ],
-    "note": "AUDIT PROF-541 (RE-AIMED by content): potentAble beside the roll."
-  },
-  {
-    "name": "PROF12-svc-brew-count",
-    "file": "server-account/src/alchemy.js",
-    "old": "const count = brewCount(rank, specs[50], potion);",
-    "new": "const count = brewCount(rank, null, potion);",
-    "tests": [
-      "test/net/prof12_service.test.js"
-    ],
-    "note": "AUDIT PROF-541 R2-S1 (RE-AIMED): the potion beside the spec."
-  },
-  {
-    "name": "PROF12-svc-brew-first-always",
-    "file": "server-account/src/alchemy.js",
-    "old": "brewFirstXp(potion), nowS, nonce];",
-    "new": "brewFirstXp(potion) || 5022, nowS, nonce];",
-    "tests": [
-      "test/net/prof12_service.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-svc-brew-first-again",
-    "file": "server-account/src/alchemy.js",
-    "old": "FROM (SELECT CASE WHEN ?11 > 0 AND NOT EXISTS (SELECT 1 FROM prof_brews WHERE player = ?1 AND char_id = ?2 AND potion = ?4) THEN 1 ELSE 0 END AS f)",
-    "new": "FROM (SELECT 1 AS f)",
-    "tests": [
-      "test/net/prof12_service.test.js"
-    ],
-    "note": "AUDIT PROF-541 (RE-AIMED by content): B6's first only where it pays."
-  },
-  {
-    "name": "PROF12-svc-brew-gold-unread",
-    "file": "server-account/src/alchemy.js",
-    "old": "    held.push(`${workableSql('?1', '?2', `?${14 + 2 * i}`)} >= ?${15 + 2 * i}`);",
-    "new": "    held.push(`COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?${14 + 2 * i} AND origin != 'gold'), 0) >= ?${15 + 2 * i}`);",
-    "tests": [
-      "test/net/prof12_service.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-svc-brew-no-spend",
-    "file": "server-account/src/alchemy.js",
-    "old": "    // the cauldron out of the Stores, a station's way: loose, gold's, bought, then own\n    ...inputs.flatMap((inp) => workStatements(db, {\n      player: player.id, character, materialSql: '?3', qtySql: '?4', guard: decided, binds: [inp.key, inp.n, rid, nonce],\n    })),\n",
-    "new": "",
-    "tests": [
-      "test/net/prof12_service.test.js"
-    ]
-  },
-  {
     "name": "PROF12-svc-brew-repeat-twice",
     "file": "server-account/src/alchemy.js",
     "old": "  if (prior) return brewAnswer(db, player, prior, nowS, { repeat: true });",
@@ -884,17 +752,6 @@
     "tests": [
       "test/net/prof12_service.test.js"
     ]
-  },
-  {
-    "name": "PROF12-svc-brew-xp-uncapped",
-    "file": "server-account/src/alchemy.js",
-    "old": "SELECT ?1, ?2, '${trackOf('alchemy')}', MIN(${cap}, xp), ?4 FROM prof_brews WHERE player = ?1 AND rid = ?3 AND n = ?5",
-    "new": "SELECT ?1, ?2, '${trackOf('alchemy')}', 0, ?4 FROM prof_brews WHERE player = ?1 AND rid = ?3 AND n = ?5",
-    "tests": [
-      "test/net/prof12_service.test.js",
-      "test/systems/prof12_client.test.js"
-    ],
-    "note": "AUDIT FB1018f L5-1: re-aimed by content - the cap read in the statement (craftCapSql), no longer bound."
   },
   {
     "name": "PROF12-svc-dis-listed",
@@ -1057,8 +914,8 @@
   {
     "name": "PROF12-apothecary-no-jeweller",
     "file": "src/net/fortLaw.js",
-    "old": "  apothecary: Object.freeze(['alchemy', 'cooking', 'jewelcrafting']),",
-    "new": "  apothecary: Object.freeze(['alchemy', 'cooking']),",
+    "old": "  apothecary: Object.freeze(['cooking', 'jewelcrafting']),",
+    "new": "  apothecary: Object.freeze(['cooking']),",
     "tests": [
       "test/net/prof12_apothecary.test.js"
     ]
@@ -1066,17 +923,17 @@
   {
     "name": "PROF12-apothecary-no-cook",
     "file": "src/net/fortLaw.js",
-    "old": "  apothecary: Object.freeze(['alchemy', 'cooking', 'jewelcrafting']),",
-    "new": "  apothecary: Object.freeze(['alchemy', 'jewelcrafting']),",
+    "old": "  apothecary: Object.freeze(['cooking', 'jewelcrafting']),",
+    "new": "  apothecary: Object.freeze(['jewelcrafting']),",
     "tests": [
       "test/net/prof12_apothecary.test.js"
     ]
   },
   {
-    "name": "PROF12-apothecary-no-alchemy",
+    "name": "PROF12-apothecary-alchemy-again",
     "file": "src/net/fortLaw.js",
-    "old": "  apothecary: Object.freeze(['alchemy', 'cooking', 'jewelcrafting']),",
-    "new": "  apothecary: Object.freeze(['cooking', 'jewelcrafting']),",
+    "old": "  apothecary: Object.freeze(['cooking', 'jewelcrafting']),",
+    "new": "  apothecary: Object.freeze(['alchemy', 'cooking', 'jewelcrafting']),",
     "tests": [
       "test/net/prof12_apothecary.test.js"
     ]
@@ -1176,8 +1033,8 @@
   {
     "name": "PROF12-item-field",
     "file": "src/systems/item/itemFields.js",
-    "old": "  potent: int({ min: 25, max: 40 }),\n  // AUDIT LW-II-2 S1: a piece an NPC counter sold online (systems/tradeModes.js markCounterBought) - true, or absent: no",
-    "new": "  // AUDIT LW-II-2 S1: a piece an NPC counter sold online (systems/tradeModes.js markCounterBought) - true, or absent: no",
+    "old": "  potent: int({ min: 25, max: 40 }),\n  // A mixed potion's own record",
+    "new": "  // A mixed potion's own record",
     "tests": [
       "test/systems/rf5_itemfields.test.js",
       "test/systems/prof12_client.test.js"
@@ -1186,8 +1043,8 @@
   {
     "name": "PROF12-drink-share-dropped",
     "file": "src/systems/useItem.js",
-    "old": "drinkPotion(item.potionRecipeKey ?? 0, Number.isInteger(item.potent) ? item.potent : 0)",
-    "new": "drinkPotion(item.potionRecipeKey ?? 0, 0)",
+    "old": "drinkPotion(item.potionRecipeKey ?? 0, Number.isInteger(item.potent) ? item.potent : 0, item.mix ?? null)",
+    "new": "drinkPotion(item.potionRecipeKey ?? 0, 0, item.mix ?? null)",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1195,7 +1052,7 @@
   {
     "name": "PROF12-drink-host-drops",
     "file": "src/scenes/hostMagic.js",
-    "old": "      const bundle = potent ? { ...plain, effects: plain.effects.map((e) => potentEffect(e, potent, castingLevel(playerEntity))) } : plain;",
+    "old": "      const bundle = potent ? { ...plain, effects: plain.effects.map((e) => potentEffect(e, potent, level)) } : plain;",
     "new": "      const bundle = plain;",
     "tests": [
       "test/systems/prof12_client.test.js"
@@ -1204,8 +1061,8 @@
   {
     "name": "PROF12-drink-world-drops",
     "file": "src/scenes/world.js",
-    "old": "    drinkPotion: (key, potent) => magic.drinkPotion(key, potent),",
-    "new": "    drinkPotion: (key, potent) => magic.drinkPotion(key),",
+    "old": "    drinkPotion: (key, potent, mix) => magic.drinkPotion(key, potent, mix),",
+    "new": "    drinkPotion: (key, potent, mix) => magic.drinkPotion(key, 0, mix),",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1286,8 +1143,8 @@
   {
     "name": "PROF12-pages-unpractised",
     "file": "src/ui/professions/profPages.js",
-    "old": "'provisioning', 'enchanting']);",
-    "new": "]);",
+    "old": "'provisioning', 'alchemy', 'enchanting']);",
+    "new": "'provisioning', 'enchanting']);",
     "tests": [
       "test/systems/prof12_client.test.js"
     ],
@@ -1303,28 +1160,10 @@
     ]
   },
   {
-    "name": "PROF12-pages-counter-unoffered",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      if (sale && have < inp.n) counterBuy(line, { el, p, state: _alchemy, rerender, key: inp.key, need: inp.n - have, sale, who: 'apothecaries', counter: 'apothecaries' });",
-    "new": "      if (sale && have < 0) counterBuy(line, { el, p, state: _alchemy, rerender, key: inp.key, need: inp.n - have, sale, who: 'apothecaries', counter: 'apothecaries' });",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ]
-  },
-  {
     "name": "PROF12-pages-transmute-anyone",
     "file": "src/ui/professions/profPages.js",
     "old": "    if (specs[100] === TRANSMUTER.id) workRows(",
     "new": "    if (specs[100] !== 'nobody') workRows(",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-pages-brew-wrong-keys",
-    "file": "src/ui/professions/profPages.js",
-    "old": "      const res = await p.brew(potion.id, keys);",
-    "new": "      const res = await p.brew(potion.id, potion.ingredients.map(String));",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1339,20 +1178,10 @@
     ]
   },
   {
-    "name": "PROF12-world-brew-no-seat",
-    "file": "src/scenes/professionsHost.js",
-    "old": "const { seat } = alchemyHall();",
-    "new": "const seat = null;",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ],
-    "note": "AUDIT PROF-541 (RE-AIMED by content): the seat off the shared alchemyHall."
-  },
-  {
-    "name": "PROF12-world-brew-unminted",
+    "name": "PROF12-world-mix-unminted",
     "file": "src/scenes/world.js",
-    "old": "      const potions = brewItems(data);",
-    "new": "      const potions = [];",
+    "old": "    const potions = potionsMadeOf(data);",
+    "new": "    const potions = potionsMadeOf(null);",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1558,15 +1387,6 @@
     ]
   },
   {
-    "name": "PROF12-A1-brew-reckons-after",
-    "file": "server-account/src/alchemy.js",
-    "old": "    // the unbruised herbs it reckoned, spent with it - AUDIT PROF12 A1: before the cauldron leaves, so the spends' clamp\n    // (professions.js unbruisedClamp: never more than the own units still held) reads the count already lowered\n    ...reckoned.map((u) => db.prepare(`UPDATE prof_unbruised SET qty = MAX(0, qty - ?4)\n      WHERE player = ?1 AND char_id = ?2 AND material = ?3 AND EXISTS (SELECT 1 FROM prof_brews WHERE player = ?1 AND rid = ?5 AND n = ?6)`)\n      .bind(player.id, character, u.key, u.n, rid, nonce)),\n    // the cauldron out of the Stores, a station's way: loose, gold's, bought, then own\n    ...inputs.flatMap((inp) => workStatements(db, {\n      player: player.id, character, materialSql: '?3', qtySql: '?4', guard: decided, binds: [inp.key, inp.n, rid, nonce],\n    })),\n",
-    "new": "    ...inputs.flatMap((inp) => workStatements(db, {\n      player: player.id, character, materialSql: '?3', qtySql: '?4', guard: decided, binds: [inp.key, inp.n, rid, nonce],\n    })),\n    ...reckoned.map((u) => db.prepare(`UPDATE prof_unbruised SET qty = MAX(0, qty - ?4)\n      WHERE player = ?1 AND char_id = ?2 AND material = ?3 AND EXISTS (SELECT 1 FROM prof_brews WHERE player = ?1 AND rid = ?5 AND n = ?6)`)\n      .bind(player.id, character, u.key, u.n, rid, nonce)),\n",
-    "tests": [
-      "test/net/prof12_service.test.js"
-    ]
-  },
-  {
     "name": "PROF12-A2-key-no-potent",
     "file": "src/systems/quickslots.js",
     "old": "    (item.potent ? `|p${item.potent}` : '') + // AUDIT PROF12 A2: a Potent potion's share (set at the mint - the cache holds), so a slot and its count keep Potent and plain apart; AUDIT PROF-541 Q1: only when set, so a save's plain keys still resolve",
@@ -1652,7 +1472,7 @@
   {
     "name": "PROF12-A3-drink-no-level",
     "file": "src/scenes/hostMagic.js",
-    "old": "potentEffect(e, potent, castingLevel(playerEntity))",
+    "old": "potentEffect(e, potent, level)",
     "new": "potentEffect(e, potent)",
     "tests": [
       "test/systems/prof12_client.test.js"
@@ -1663,24 +1483,6 @@
     "file": "src/systems/alchemyItems.js",
     "old": "  return `You brewed ${n === 1 ? 'a' : n} ${potent ? 'Potent ' : ''}${n === 1 ? 'Potion' : 'Potions'} of ${p.name}${potent ? (potentLasts(p) ? ` (lasts ${data.potent}% longer)` : ` (+${data.potent}% magnitude)`) : ''}`;",
     "new": "  return `You brewed ${n === 1 ? 'a' : n} ${potent ? 'Potent ' : ''}${n === 1 ? 'Potion' : 'Potions'} of ${p.name}${potent ? (false ? ` (lasts ${data.potent}% longer)` : ` (+${data.potent}% magnitude)`) : ''}`;",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-A3-page-words",
-    "file": "src/ui/professions/profPages.js",
-    "old": "    : potentLasts(potion) ? t('prof.page.alchemy.potentLasts', 'Potent {c}% (lasts {pct}% longer)', { c, pct }) : t('prof.page.alchemy.potent', 'Potent {c}% (+{pct}% magnitude)', { c, pct });",
-    "new": "    : false ? t('prof.page.alchemy.potentLasts', 'Potent {c}% (lasts {pct}% longer)', { c, pct }) : t('prof.page.alchemy.potent', 'Potent {c}% (+{pct}% magnitude)', { c, pct });",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF12-A3-page-station-words",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  return !potion ? t('prof.page.alchemy.potentAny', 'Potent {c}% (+{pct}% magnitude or duration)', { c, pct })",
-    "new": "  return !potion ? t('prof.page.alchemy.potentAny', 'Potent {c}% (+{pct}% magnitude)', { c, pct })",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1725,15 +1527,6 @@
     ]
   },
   {
-    "name": "PROF-541-B3-roll",
-    "file": "server-account/src/alchemy.js",
-    "old": "dice(rand) * 100 < chance && potentAble(potion) ? potentPct(specs[100]) : 0",
-    "new": "dice(rand) * 100 < chance ? potentPct(specs[100]) : 0",
-    "tests": [
-      "test/net/prof12_service.test.js"
-    ]
-  },
-  {
     "name": "PROF-541-B3-mint",
     "file": "src/systems/alchemyItems.js",
     "old": "  const potent = potentOk(data?.potent) && potentAble(p) ? data.potent : 0; // AUDIT PROF-541 B3: never a Potent Cure - its name and worth +25% for nothing",
@@ -1749,42 +1542,6 @@
     "new": "  const potent = potentOk(data?.potent); // AUDIT PROF-541 B3",
     "tests": [
       "test/systems/prof12_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF-541-B3-line",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  if (potion && !potentAble(potion)) return t('prof.page.alchemy.neverPotent', POTENT_NONE_LINE);",
-    "new": "  if (potion && !potion) return t('prof.page.alchemy.neverPotent', POTENT_NONE_LINE);",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF-541-B4-steps",
-    "file": "src/ui/professions/profPages.js",
-    "old": "potentChance(rank, { distiller: specs?.[50] === DISTILLER, unbruised, steps })",
-    "new": "potentChance(rank, { distiller: specs?.[50] === DISTILLER, unbruised })",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF-541-B4-provider",
-    "file": "src/scenes/professionsHost.js",
-    "old": "alchemySteps: () => alchemyHall().steps,",
-    "new": "alchemySteps: () => 0,",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ]
-  },
-  {
-    "name": "PROF-541-B6-first",
-    "file": "server-account/src/alchemy.js",
-    "old": "CASE WHEN ?11 > 0 AND NOT EXISTS (SELECT 1 FROM prof_brews",
-    "new": "CASE WHEN NOT EXISTS (SELECT 1 FROM prof_brews",
-    "tests": [
-      "test/net/prof12_service.test.js"
     ]
   },
   {
@@ -1951,15 +1708,6 @@
     ]
   },
   {
-    "name": "PROF-541-R2-C3-unclamped",
-    "file": "src/ui/professions/profPages.js",
-    "old": "const steps = Math.max(0, Math.trunc(Number(p.alchemySteps?.()) || 0));",
-    "new": "const steps = p.alchemySteps?.() ?? 0;",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ]
-  },
-  {
     "name": "PROF541-R2-S1-law-one",
     "file": "src/net/alchemyLaw.js",
     "old": "  if (potion && !brewFirstPays(potion)) return 1;\n  if (rank >= PROF_RANK_MAX) return 3;",
@@ -1970,36 +1718,6 @@
       "test/systems/prof12_client.test.js"
     ],
     "note": "AUDIT PROF-541 R2-S1: the counter's goods alone brew one."
-  },
-  {
-    "name": "PROF541-R2-S1-svc-potion",
-    "file": "server-account/src/alchemy.js",
-    "old": "const count = brewCount(rank, specs[50], potion);",
-    "new": "const count = brewCount(rank, specs[50]);",
-    "tests": [
-      "test/net/prof12_service.test.js"
-    ],
-    "note": "AUDIT PROF-541 R2-S1: the brew's potion asked."
-  },
-  {
-    "name": "PROF541-R2-S1-page-potion",
-    "file": "src/ui/professions/profPages.js",
-    "old": "const made = brewCount(rank, specs[50], potion);",
-    "new": "const made = n;",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ],
-    "note": "AUDIT PROF-541 R2-S1: the station's line the potion's count."
-  },
-  {
-    "name": "PROF541-R2-S1-page-note",
-    "file": "src/ui/professions/profPages.js",
-    "old": "  detail.append(el('p', 'px-note', `${station.kind === 'shop' ? t('prof.page.alchemy.shop', 'The alchemist\\'s station - {fee} gold a brew.', { fee: station.fee }) : t('prof.page.alchemy.home', 'Your alchemy station.')} ${brewLine}${n > 1 ? ` ${t('prof.page.alchemy.counterOne', 'A potion made only from the Apothecaries\\' goods brews just one.')}` : ''}`));   // AUDIT PROF-541 R2-S1",
-    "new": "  detail.append(el('p', 'px-note', `${station.kind === 'shop' ? t('prof.page.alchemy.shop', 'The alchemist\\'s station - {fee} gold a brew.', { fee: station.fee }) : t('prof.page.alchemy.home', 'Your alchemy station.')} ${brewLine}${n > 9 ? ` ${t('prof.page.alchemy.counterOne', 'A potion made only from the Apothecaries\\' goods brews just one.')}` : ''}`));   // AUDIT PROF-541 R2-S1",
-    "tests": [
-      "test/systems/prof12_client.test.js"
-    ],
-    "note": "AUDIT PROF-541 R2-S1: the station says it."
   },
   {
     "name": "PROF541-R2-S6-no-arrows",
@@ -2018,6 +1736,15 @@
     "new": "${await (async () => { for (const inp of inputs) if ((await storeOf(db, player.id, character, inp.key)).bought > 0) return \"'bought'\"; return \"'own'\"; })()}, count FROM prof_crafts",
     "tests": [
       "test/net/seat2b_peace_service.test.js"
+    ]
+  },
+  {
+    "name": "PROF12-pages-mixer-unoffered",
+    "file": "src/ui/professions/profPages.js",
+    "old": "if (typeof p.openMixer === 'function' && door) {",
+    "new": "if (false) {",
+    "tests": [
+      "test/systems/prof12_client.test.js"
     ]
   }
 ]

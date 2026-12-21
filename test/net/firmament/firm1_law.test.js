@@ -95,9 +95,9 @@ test('FIRM1 law: every stat a star carries is a channel - and a LIFE star carrie
   assert.equal(statDef('skill.Nonsense'), null);
 });
 
-test('FIRM1 law: the purses - 2 Stars a Renown level past the first (98 at 50, never past it), 1 Craft point per 8 ranks (125 at ten Masters)', () => {
+test('FIRM1 law: the purses - 2 Stars a Renown level past the first (98 at 50, never past it), 1 Craft point per 8 ranks (137 at eleven Masters)', () => {
   assert.deepEqual([starsFor(1), starsFor(2), starsFor(10), starsFor(50), starsFor(99), starsFor(-3), starsFor(null)], [0, 2, 18, 98, 98, 0, 0]);
-  assert.deepEqual([craftPointsFor([]), craftPointsFor([7]), craftPointsFor([8]), craftPointsFor([50, 30]), craftPointsFor(new Array(10).fill(100)), craftPointsFor([400])], [0, 0, 1, 10, 125, 12]);
+  assert.deepEqual([craftPointsFor([]), craftPointsFor([7]), craftPointsFor([8]), craftPointsFor([50, 30]), craftPointsFor(new Array(11).fill(100)), craftPointsFor([400])], [0, 0, 1, 10, 137, 12]);
 });
 
 test('FIRM1 law: what fits - a combat star is Stars\' alone, a life star Craft first and then Stars; what is left in each', () => {

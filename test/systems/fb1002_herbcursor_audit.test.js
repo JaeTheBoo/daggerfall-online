@@ -7,7 +7,6 @@
 import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 import { holdCursor, cursorHeld, cursorActive, setCursorActive, requestLook, bindCursorToggle } from '../../src/player/pointerLock.js';
 import { createActivateGate, activateFrame } from '../../src/systems/activateGate.js';
@@ -27,7 +26,6 @@ import { hostText } from '../hostText.mjs';   // PIN MOVED (HOST-SPLIT PROFESSIO
 
 installForaging({ fetchBytes: async () => new Uint8Array(0) });
 const WORLD = hostText('src/scenes/world.js');
-const RETICLE = readFileSync(new URL('../../src/ui/professions/profReticle.js', import.meta.url), 'utf8');
 
 const WOODS = CLIMATES.Woodlands, GLENUMBRA = 59;
 const WILD = Object.freeze({ inside: false, insideDungeon: false, insideCastle: false, locationType: LOCATION_TYPES.None, inLocationRect: false,
@@ -70,6 +68,7 @@ async function stage() {
   const view = { yaw: 0, pitch: 0 };
   const rad = Math.PI / 180;
   S.lit = null;
+  S.book = book;
   S.host = createGatherHost({
     book, kinds: [herbKind({ book }), mineKind({ book })],
     hud: {
@@ -106,7 +105,9 @@ async function stage() {
     if (!named) { S.lit = null; return; }
     if (S.lit?.key !== h.key) S.lit = { key: h.key, id: named.actions[named.actionsStart ?? 0].id };
   };
-  S.basket = (patch) => { S.face(patch); S.lit = { key: `prof:${patch.key}`, id: 'food' }; return S.host.press(); };
+  /** E at a vein, its row lit: the Pick-Axe's act, which takes the look. */
+  S.mine = (vein) => { S.face(vein); S.fold(); return S.host.press(); };
+  S.vein = () => S.nodes('mine').find((n) => n.what === 'vein');
   S.done = () => { S.host.dispose(); _setForagingRandomForTests(null); setForagingHost(null); delete globalThis.location; resetPrefs(); };
   return S;
 }
@@ -195,14 +196,14 @@ test('AUDIT HERB-CURSOR A2: FreeMouse pressed while an act holds the cursor is r
 test('AUDIT HERB-CURSOR A3/B1: an act\'s hold is let go at the next frame\'s start even when the HUD throws every frame - world.js swallows the throw, and a hold left standing refused every relock for the session (mutant: the frame\'s start unsynced)', async () => {
   const s = await stage();
   try {
-    assert.equal(s.basket(s.nodes('herb')[0]), true);
+    assert.equal(s.mine(s.vein()), true);
     s.throwFrame = true;
     let frames = 0;
-    for (; frames < 400 && s.host.acting(); frames++) { s.input = s.act?.state?.spot >= 0 ? { ...NONE, attack: true } : NONE; try { s.host.tick(0.05); } catch { /* world.js's catch */ } }
+    for (; frames < 400 && s.host.acting(); frames++) { s.input = { ...NONE, attack: true }; try { s.host.tick(0.05); } catch { /* world.js's catch */ } }
     s.input = NONE;
-    assert.equal(s.host.acting(), false, `the search ended (${frames} frames)`);
+    assert.equal(s.host.acting(), false, `the vein mined (${frames} frames)`);
     try { s.host.tick(0.016); } catch { /* and again */ }
-    assert.deepEqual(s.pointer, ['cursor', 'cursor let go'], 'let go, the HUD still throwing');
+    assert.deepEqual(s.pointer, ['look', 'look let go'], 'let go, the HUD still throwing');
   } finally { s.throwFrame = false; s.done(); }
 });
 
@@ -241,30 +242,31 @@ function streetLadder() {
   };
 }
 
-test('AUDIT HERB-CURSOR B2: the release of the click that found the Basket\'s last glint presses nothing - it pressed the patch\'s lit "Pick" row and played a second act nobody asked for, a harvest and a Sickle\'s wear (pre-existing; the dungeon\'s ladder already asked the act\'s click first) (mutants: the node click before the act\'s; the node click ungated)', async () => {
+test('AUDIT HERB-CURSOR B2: the release of an act\'s click presses nothing - the release of a vein\'s last strike would press the node\'s lit row and play a second act nobody asked for, a harvest and a tool\'s wear (the dungeon\'s ladder asks the act\'s click first too) (mutants: the node click before the act\'s; the node click ungated)', async () => {
   const s = await stage();
   try {
     const ladder = streetLadder();
     const gate = createActivateGate();
     const press = () => typeof s.lit?.key === 'string' && s.lit.id != null && s.host.press({ click: true });
-    const patch = s.nodes('herb')[0];
-    assert.equal(s.basket(patch), true);
+    s.book.counting = () => false;   // the vein ready again once its act ends: a release that pressed it would start another
+    assert.equal(s.mine(s.vein()), true);
     s.host.tick(0.016);
     let t = 100, clicks = 0;
     const frame = (down, dt) => { const r = ladder(gate, s.host, down, t += dt, press); s.host.tick(dt); s.input = NONE; s.fold(); return r; };
-    for (let i = 0; i < 400 && s.host.acting(); i++) {
-      if (s.act?.state?.spot >= 0) {
-        s.input = { ...NONE, attack: true };
-        const d = frame(true, 0.016);   // the press: the act's strike
-        assert.deepEqual(d, { clicked: false, ran: false });
-        for (let h = 0; h < 25; h++) frame(true, 0.016);   // held 0.4 s - past the free cursor's 0.3 s click delay
-        const u = frame(false, 0.016);   // the release
-        assert.deepEqual(u, { clicked: false, ran: false }, `click ${++clicks}'s release: nothing pressed, nothing run`);
-      } else frame(false, 0.05);
+    for (let i = 0; i < 40 && s.host.acting(); i++) {
+      s.input = { ...NONE, attack: true };
+      const d = frame(true, 0.016);   // the press: the act's strike
+      assert.deepEqual(d, { clicked: false, ran: false });
+      for (let h = 0; h < 25; h++) frame(true, 0.016);   // held 0.4 s - past the 0.3 s click delay
+      const u = frame(false, 0.016);   // the release
+      assert.deepEqual(u, { clicked: false, ran: false }, `click ${++clicks}'s release: nothing pressed, nothing run`);
+      for (let w = 0; w < 4; w++) frame(false, 0.05);   // the swing's end
     }
     assert.equal(s.host.acting(), false);
-    assert.deepEqual(s.asked.map((h) => h.kind), ['food'], 'the Basket\'s harvest alone');
+    assert.deepEqual(s.asked.map((h) => h.kind), ['ore'], 'the vein\'s harvest alone');
     // a click with no act is the node's, as ever
+    const patch = s.nodes('herb')[0];
+    s.face(patch);
     s.lit = { key: `prof:${patch.key}`, id: 'herbs' };
     frame(true, 0.016);
     assert.equal(frame(false, 0.016).clicked, true, 'the next click presses the lit row');
@@ -278,27 +280,18 @@ test('AUDIT HERB-CURSOR C1: the net\'s throw is aimed by the look (the school it
   assert.equal(actPointer({ kind: 'fish' }), 'look');
 });
 
-test('AUDIT HERB-CURSOR C2: an act played gently asks nothing of the mouse - its Basket has nothing to click, its vein and its body no aim - but the net\'s gentle throw is aimed still (mutants: gentle unread; the net\'s gentle throw unaimed)', async () => {
-  for (const kind of ['basket', 'mine', 'trace']) assert.equal(actPointer({ kind, gentle: true }), null, kind);
+test('AUDIT HERB-CURSOR C2: an act played gently asks nothing of the mouse - its vein and its body no aim - but the net\'s gentle throw is aimed still (mutants: gentle unread; the net\'s gentle throw unaimed)', async () => {
+  for (const kind of ['mine', 'trace']) assert.equal(actPointer({ kind, gentle: true }), null, kind);
   assert.equal(actPointer({ kind: 'fish', gentle: true }), 'look');
-  assert.equal(createHerbAct({ kind: 'basket', gentle: true }).state.gentle, true, 'the herb act says it is gentle');
-  assert.equal(createHerbAct({ kind: 'basket' }).state.gentle, false);
+  assert.equal(createHerbAct({ kind: 'steady', gentle: true }).state.gentle, true, 'the herb act says it is gentle');
+  assert.equal(createHerbAct({ kind: 'steady' }).state.gentle, false);
   const s = await stage();
   try {
     setPref('gentleActs', true);
-    assert.equal(s.basket(s.nodes('herb')[0]), true);
+    assert.equal(s.mine(s.vein()), true);
     s.host.tick(0.016);
-    assert.deepEqual([s.act?.state?.kind, s.act?.state?.gentle], ['basket', true]);
-    assert.deepEqual(s.pointer, [], 'the gentle Basket: the mouse as it was');
+    assert.deepEqual([s.act?.state?.kind, s.act?.state?.gentle], ['mine', true]);
+    assert.deepEqual(s.pointer, [], 'the gentle vein: the mouse as it was');
   } finally { s.done(); }
 });
 
-test('AUDIT HERB-CURSOR C3: the Basket says to click the glint - "tap the glint" over a cursor held free told a mouse player nothing; a gentle Basket says it is searching (mutants: the old words; the gentle hint)', async () => {
-  const s = await stage();
-  try {
-    assert.equal(s.basket(s.nodes('herb')[0]), true);
-    s.host.tick(0.016);
-    assert.equal(s.label, 'click the glint');
-  } finally { s.done(); }
-  assert.match(RETICLE, /hint: \(st, label\) =>\n\s*st\.gentle\n\s*\? t\('prof\.reticle\.basket\.searching', 'searching\.\.\.'\)\n\s*: label \|\| t\('prof\.reticle\.basket\.glint', 'click the glint'\),/);   // PIN MOVED (L10N4): the words through t()
-});

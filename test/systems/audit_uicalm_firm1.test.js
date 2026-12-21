@@ -514,7 +514,7 @@ test('AUDIT UICALM-FIRM1 L5 H4: THE TREE\'S HAND ON A HARVEST\'S YIELD - the qua
   assert.equal(scaleQty(1, -30, 0.99), 1, 'never under 1 where it was at least 1');
 });
 
-test('AUDIT UICALM-FIRM1 L5 H4: every craft route takes the tree\'s hand on its XP - a smelt by execution, the anvil, the brew and the disenchant by their lines', async () => {
+test('AUDIT UICALM-FIRM1 L5 H4: every craft route takes the tree\'s hand on its XP - a smelt by execution, the anvil, the mix and the disenchant by their lines', async () => {
   const s = await stand();
   const p = await s.seated('Mac', { renown: 50 });
   s.setXp(p, 'smithing', xpForRank(10));
@@ -534,9 +534,9 @@ test('AUDIT UICALM-FIRM1 L5 H4: every craft route takes the tree\'s hand on its 
   const after = await plainSmelt(p);
   assert.equal(after.body.xp, scaleXp(before.body.xp, xpPct(treeStats(best), 'smithing')));
   assert.ok(after.body.xp > before.body.xp);
-  const prof = read('server-account/src/professions.js'), alch = read('server-account/src/alchemy.js');
+  const prof = read('server-account/src/professions.js'), alch = read('server-account/src/alchemy.js'), mix = read('server-account/src/mixing.js');
   assert.match(prof, /\n {4}xpPct\(await firmStatsOf\(db, player, env, character\), craft\)\);   \/\/ FIRM1: the Firmament's hand on the craft's XP/);
-  assert.match(alch, /const xp = scaleXp\(brewXp\(potion, rank\), xpPct\(await firmStatsOf\(db, player, env, character\), trackOf\('alchemy'\)\)\);/);   // PIN MOVED (FIRST-BUDGET): the brew's law takes no first - brewFirstXp beside it, never scaled
+  assert.match(mix, /const firm = xpPct\(await firmStatsOf\(db, player, env, character\), ALCHEMY\);\n {2}const xp = scaleXp\(mixXp\(\{ effects: record\.e\.length, templates, rank \}\) \* cameOut, firm\);/);   // the mix's XP scaled, its discoveries never
   assert.match(alch, /const xp = scaleXp\(disenchantXp\(r, rank, base, p\.bought_with == null\), xpPct\(await firmStatsOf\(db, player, env, character\), 'enchanting'\)\);/);   // PIN MOVED (CLOTH-GEMS): the piece's own origin read
 });
 
@@ -695,16 +695,15 @@ test('AUDIT UICALM-FIRM1 L5 H2/H3: the hosts - every strike and spell at a playe
   assert.match(w, /firmBook\?\.read\(\)\.catch\(\(\) => \{\}\);   \/\/ FIRM1: a Renown level is a Star/);
 });
 
-test('AUDIT UICALM-FIRM1 L5 H5: the herb act\'s Basket glints longer by the steadier hand', () => {
-  const plain = createHerbAct({ kind: 'basket', rng: () => 0.5 });
+test('AUDIT UICALM-FIRM1 L5 H5: the herb act\'s steady hand holds a wider window by the steadier hand', () => {
+  const plain = createHerbAct({ kind: 'steady' });
   setFirmamentOnline(true);
   setFirmamentTree(walk('rt.start', named('Gentle Hands')));
   const mult = firmActMult('herbalism');
   assert.ok(mult > 1);
-  const steady = createHerbAct({ kind: 'basket', rng: () => 0.5 });
-  const g = (a) => a.state?.glint ?? a.glint;
-  assert.ok(Number.isFinite(g(plain)), 'the act says its glint');
-  assert.ok(Math.abs(g(steady) - g(plain) * mult) < 1e-9);
+  const steady = createHerbAct({ kind: 'steady' });
+  assert.ok(Number.isFinite(plain.state.window) && plain.state.window > 0, 'the act says its window');
+  assert.ok(Math.abs(steady.state.window - plain.state.window * mult) < 1e-9);
 });
 
 // ─── LANE 4 and LANE 5: the saddle panel, the calm HUD ──────────────

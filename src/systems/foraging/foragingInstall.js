@@ -190,7 +190,7 @@ function wear(item, collection, entity) {
 // ---- the professions' acts borrow the tools (PROF1, FORAGE0 14) -------------
 
 /** PROF1 (FORAGE0 14.3): the checks a profession's act runs first, with Foraging's own line for `templateIndex` (the
- *  Sickle's for an herb, the Basket's for its food) - never asking Foraging's switch (law 6: the acts are the
+ *  Sickle's, for an herb) - never asking Foraging's switch (law 6: the acts are the
  *  server's). Null where every check passes.
  *  ANY-HOUR (2026-10-01, Mac: "Remove the time limit for professions. Should be available at any time"): NEVER
  *  FORAGING'S DAYLIGHT - a profession's act keeps no hours, by night as by day (the service asks none either,
@@ -234,7 +234,7 @@ export const PROFESSION_TOOL_HOW = Object.freeze({
   [FT.Sickle]: (k) =>
     `Herbalism is done at an herb patch in the wilderness: walk up to one until its acts show, then press ${k} (or use the Sickle).`,
   [FT.Basket]: (k) =>
-    `The Basket searches an herb patch in the wilderness for food: walk up to one until its list shows, then use the Basket (or choose Search with the Basket on the list and press ${k}).`, // PROF-MENU: the node's list, not the act choice key
+    `Herbalism is done at an herb patch in the wilderness: walk up to one until its acts show, then press ${k} (or use the Basket).`,
   [FT.FishingNet]: (k) =>
     `Fishing is done in water: stand or swim in it, or be at sea, until its acts show, then press ${k} (or use the Fishing-Net).`, // ANY-HOUR: at any hour
   // TOUCH-HOLD (2026-10-01 part four - Mac: "Interact button + knife Use"): the knife's Use at a body is E there, and it

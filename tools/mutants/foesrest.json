@@ -1,0 +1,366 @@
+[
+  {
+    "name": "FOES-REST-the-side-turned",
+    "file": "src/net/ingredientHomes.js",
+    "old": "=== 1 ? HF : HR, BAY_LAND];",
+    "new": "=== 1 ? HR : HF, BAY_LAND];",
+    "tests": [
+      "test/net/ingredienthomes.test.js",
+      "test/systems/dungeonfinds.test.js"
+    ],
+    "why": "A Bay region's side is its people's province."
+  },
+  {
+    "name": "FOES-REST-the-bay-dropped",
+    "file": "src/net/ingredientHomes.js",
+    "old": "=== 1 ? HF : HR, BAY_LAND];",
+    "new": "=== 1 ? HF : HR];",
+    "tests": [
+      "test/net/ingredienthomes.test.js"
+    ],
+    "why": "A Bay region is at home for the Bay's own."
+  },
+  {
+    "name": "FOES-REST-everywhere-at-home",
+    "file": "src/net/ingredientHomes.js",
+    "old": "  if (homes.includes(EVERYWHERE)) return true;\n  return landsOfRegion(region)",
+    "new": "  return true;\n  return landsOfRegion(region)",
+    "tests": [
+      "test/net/ingredienthomes.test.js"
+    ],
+    "why": "A homed ingredient is at home in its lands alone."
+  },
+  {
+    "name": "FOES-REST-the-herb-read-off-the-rows",
+    "file": "src/net/ingredientHomes.js",
+    "old": "herbLandOf(template)?.homes ?? PART_HOMES.get(template)",
+    "new": "PART_HOMES.get(template)",
+    "tests": [
+      "test/net/ingredienthomes.test.js"
+    ],
+    "why": "A herb's homes are its land's."
+  },
+  {
+    "name": "FOES-REST-no-default",
+    "file": "src/net/ingredientHomes.js",
+    "old": "PART_HOMES.get(template) ?? AT_HOME_EVERYWHERE;",
+    "new": "PART_HOMES.get(template) ?? [];",
+    "tests": [
+      "test/net/ingredienthomes.test.js"
+    ],
+    "why": "An ingredient with no row is at home everywhere."
+  },
+  {
+    "name": "FOES-REST-a-row-of-no-ingredient",
+    "file": "src/net/ingredientHomes.js",
+    "old": "    [732, [SK]],\n",
+    "new": "    [732, [SK]],\n    [999, [SK]],\n",
+    "tests": [
+      "test/net/ingredienthomes.test.js"
+    ],
+    "why": "Every row names a mixing ingredient."
+  },
+  {
+    "name": "FOES-REST-the-share-unapplied",
+    "file": "src/systems/alchemistStock.js",
+    "old": ": Math.trunc(chance * FAR_STOCK_SHARE);",
+    "new": ": chance;",
+    "tests": [
+      "test/systems/alchemiststock.test.js"
+    ],
+    "why": "Away from its homes an ingredient is stocked at a share of its chance."
+  },
+  {
+    "name": "FOES-REST-the-homes-unread",
+    "file": "src/systems/alchemistStock.js",
+    "old": "region === null || atHome(templateIndex, region) ? chance",
+    "new": "region === null ? chance",
+    "tests": [
+      "test/systems/alchemiststock.test.js"
+    ],
+    "why": "At its homes an ingredient keeps its own chance."
+  },
+  {
+    "name": "FOES-REST-every-shop-by-place",
+    "file": "src/systems/alchemistStock.js",
+    "old": "buildingType === BUILDING_TYPES.Alchemist && Number.isInteger(region)",
+    "new": "Number.isInteger(region)",
+    "tests": [
+      "test/systems/alchemiststock.test.js"
+    ],
+    "why": "Only an Alchemist's shelf is stocked by place."
+  },
+  {
+    "name": "FOES-REST-by-place-offline",
+    "file": "src/systems/alchemistStock.js",
+    "old": "Number.isInteger(region) && isOnlinePage() ?",
+    "new": "Number.isInteger(region) ?",
+    "tests": [
+      "test/systems/alchemiststock.test.js"
+    ],
+    "why": "Offline the shelf is Daggerfall Unity's."
+  },
+  {
+    "name": "FOES-REST-the-price-unraised",
+    "file": "src/systems/alchemistStock.js",
+    "old": "it.value = /** @type {number} */ (it.value) * FAR_PRICE_MULT;",
+    "new": "it.value = /** @type {number} */ (it.value);",
+    "tests": [
+      "test/systems/alchemiststock.test.js",
+      "test/server/stock_alchemistplace.test.js"
+    ],
+    "why": "A piece away from its homes costs more."
+  },
+  {
+    "name": "FOES-REST-raised-at-home",
+    "file": "src/systems/alchemistStock.js",
+    "old": "&& !atHome(it.templateIndex, region)) it.value",
+    "new": ") it.value",
+    "tests": [
+      "test/systems/alchemiststock.test.js"
+    ],
+    "why": "A piece at home costs its own value."
+  },
+  {
+    "name": "FOES-REST-the-apparatus-on-every-shelf",
+    "file": "src/systems/alchemistStock.js",
+    "old": "  if (shelfIndex === 0) out.push(...counterApparatus(grade).map(piece));",
+    "new": "  out.push(...counterApparatus(grade).map(piece));",
+    "tests": [
+      "test/systems/alchemiststock.test.js"
+    ],
+    "why": "The counter alone holds the apparatus."
+  },
+  {
+    "name": "FOES-REST-the-own-never-stocked",
+    "file": "src/systems/alchemistStock.js",
+    "old": "    if (dice100(chance, rolls())) out.push(piece(templateIndex));",
+    "new": "    rolls();",
+    "tests": [
+      "test/systems/alchemiststock.test.js"
+    ],
+    "why": "The Alchemist's own ingredients stand on its shelves."
+  },
+  {
+    "name": "FOES-REST-the-own-away-at-home-chance",
+    "file": "src/systems/alchemistStock.js",
+    "old": "const chance = placeStockChance(Math.trunc((ALCHEMIST_OWN_CHANCE * 5 * (21 - rarity)) / 100), templateIndex, region);",
+    "new": "const chance = Math.trunc((ALCHEMIST_OWN_CHANCE * 5 * (21 - rarity)) / 100);",
+    "tests": [
+      "test/systems/alchemiststock.test.js"
+    ],
+    "why": "The Alchemist's own are stocked by their homes too."
+  },
+  {
+    "name": "FOES-REST-another-group",
+    "file": "src/systems/alchemistStock.js",
+    "old": "export const ALCHEMY_GROUP = 'UselessItems2';",
+    "new": "export const ALCHEMY_GROUP = 'UselessItems1';",
+    "tests": [
+      "test/systems/alchemiststock.test.js"
+    ],
+    "why": "Alchemy's goods stand in their templates' group."
+  },
+  {
+    "name": "FOES-REST-the-place-unread",
+    "file": "src/systems/shopStock.js",
+    "old": "const placeRegion = alchemistRegion(buildingType, region);",
+    "new": "const placeRegion = null;",
+    "tests": [
+      "test/systems/alchemiststock.test.js",
+      "test/server/stock_alchemistplace.test.js"
+    ],
+    "why": "An Alchemist's shelf is stocked by its region."
+  },
+  {
+    "name": "FOES-REST-a-kind-renumbered",
+    "file": "src/systems/loot/dungeonFinds.js",
+    "old": "Mine: 5, RuinedCastle: 11",
+    "new": "Mine: 6, RuinedCastle: 11",
+    "tests": [
+      "test/systems/dungeonfinds.test.js"
+    ],
+    "why": "The finds' kinds are Daggerfall's own."
+  },
+  {
+    "name": "FOES-REST-the-cemetery-dropped",
+    "file": "src/systems/loot/dungeonFinds.js",
+    "old": "const TOMBS = Object.freeze([FIND_DUNGEONS.Crypt, FIND_DUNGEONS.Cemetery]);",
+    "new": "const TOMBS = Object.freeze([FIND_DUNGEONS.Crypt]);",
+    "tests": [
+      "test/systems/dungeonfinds.test.js"
+    ],
+    "why": "A Cemetery is a tomb."
+  },
+  {
+    "name": "FOES-REST-the-find-homes-unread",
+    "file": "src/systems/loot/dungeonFinds.js",
+    "old": "if (!dungeons.includes(dungeonType) || !atHome(template, region)) continue;",
+    "new": "if (!dungeons.includes(dungeonType)) continue;",
+    "tests": [
+      "test/systems/dungeonfinds.test.js"
+    ],
+    "why": "A find stands in its homes alone."
+  },
+  {
+    "name": "FOES-REST-the-find-chance-unread",
+    "file": "src/systems/loot/dungeonFinds.js",
+    "old": "if (rolls() * 100 < pileIngredientChance(template)) find(template);",
+    "new": "if (rolls() * 100 < 50) find(template);",
+    "tests": [
+      "test/systems/dungeonfinds.test.js"
+    ],
+    "why": "A pile's ingredient stands at its rarity's chance."
+  },
+  {
+    "name": "FOES-REST-the-province-turned",
+    "file": "src/systems/loot/dungeonFinds.js",
+    "old": "new Map([[4, 703], [5, 707], [9, 711], [8, 715]])",
+    "new": "new Map([[4, 707], [5, 703], [9, 711], [8, 715]])",
+    "tests": [
+      "test/systems/dungeonfinds.test.js"
+    ],
+    "why": "Each province's dungeons hold its own apparatus."
+  },
+  {
+    "name": "FOES-REST-the-grandmaster-chance-unread",
+    "file": "src/systems/loot/dungeonFinds.js",
+    "old": "rolls() * 1000 < GRANDMASTER_CHANCE",
+    "new": "rolls() * 100 < GRANDMASTER_CHANCE",
+    "tests": [
+      "test/systems/dungeonfinds.test.js"
+    ],
+    "why": "A Grandmaster apparatus is 5 piles in 1,000."
+  },
+  {
+    "name": "FOES-REST-the-finds-offline",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "  if (isOnlinePage()) carryDungeonFinds(items, type, lootGroundNow()?.region ?? null, rolls);",
+    "new": "  carryDungeonFinds(items, type, lootGroundNow()?.region ?? null, rolls);",
+    "tests": [
+      "test/systems/dungeonfinds.test.js"
+    ],
+    "why": "Offline a pile is Daggerfall Unity's."
+  },
+  {
+    "name": "FOES-REST-the-pile-ground-unread",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "carryDungeonFinds(items, type, lootGroundNow()?.region ?? null, rolls)",
+    "new": "carryDungeonFinds(items, type, null, rolls)",
+    "tests": [
+      "test/systems/dungeonfinds.test.js"
+    ],
+    "why": "A pile's finds read its room's ground."
+  },
+  {
+    "name": "FOES-REST-the-stalhrim-row-unregistered",
+    "file": "src/net/professionLaw.js",
+    "old": "...ORES,\n    STALHRIM,",
+    "new": "...ORES,",
+    "tests": [
+      "test/net/stalhrimvein.test.js"
+    ],
+    "why": "Raw Stalhrim is a Stores row."
+  },
+  {
+    "name": "FOES-REST-the-stalhrim-homes-widened",
+    "file": "src/net/regionalNodes.js",
+    "old": "regional('ore:stalhrim', 'vein', [CLIMATES.Mountain], { full: [SKYRIM], half: [] }),",
+    "new": "regional('ore:stalhrim', 'vein', [CLIMATES.Mountain], { full: [SKYRIM, MORROWIND], half: [] }),",
+    "tests": [
+      "test/net/stalhrimvein.test.js"
+    ],
+    "why": "Only Skyrim's mountains hold Raw Stalhrim."
+  },
+  {
+    "name": "FOES-REST-the-stalhrim-climate-widened",
+    "file": "src/net/regionalNodes.js",
+    "old": "regional('ore:stalhrim', 'vein', [CLIMATES.Mountain],",
+    "new": "regional('ore:stalhrim', 'vein', [CLIMATES.Mountain, CLIMATES.MountainWoods],",
+    "tests": [
+      "test/net/stalhrimvein.test.js"
+    ],
+    "why": "Raw Stalhrim stands on the mountains, not the tundra."
+  },
+  {
+    "name": "FOES-REST-the-stalhrim-mix-key-dropped",
+    "file": "src/net/mixLaw.js",
+    "old": "...ORES, STALHRIM, RESIN]",
+    "new": "...ORES, RESIN]",
+    "tests": [
+      "test/net/stalhrimvein.test.js"
+    ],
+    "why": "The Potion Maker reads Raw Stalhrim from the Stores."
+  },
+  {
+    "name": "FOES-REST-the-stalhrim-unwashed",
+    "file": "src/scenes/mineHost.js",
+    "old": "  'ore:stalhrim': Object.freeze([1.9, 2.4, 2.8]),\n",
+    "new": "",
+    "tests": [
+      "test/net/stalhrimvein.test.js",
+      "test/scenes/fb1011_veinwash.test.js"
+    ],
+    "why": "Raw Stalhrim's vein wears ice."
+  },
+  {
+    "name": "FOES-REST-a-found-row-dropped",
+    "file": "src/net/professionLaw.js",
+    "old": "  found(57, 'MiscellaneousIngredients1'),\n",
+    "new": "",
+    "tests": [
+      "test/net/foundingredients.test.js"
+    ],
+    "why": "Every mixing ingredient has a Stores key."
+  },
+  {
+    "name": "FOES-REST-a-found-row-another-family",
+    "file": "src/net/professionLaw.js",
+    "old": "    ? dfu(key, 'essences', tier, group, templateIndex)\n",
+    "new": "    ? dfu(key, 'hides', tier, group, templateIndex)\n",
+    "tests": [
+      "test/net/foundingredients.test.js"
+    ],
+    "why": "A found ingredient sits in the Essences."
+  },
+  {
+    "name": "FOES-REST-a-found-row-off-its-tier",
+    "file": "src/net/professionLaw.js",
+    "old": "  const tier = row?.tier ?? 1;\n  const key = `ingredient:${templateIndex}`;",
+    "new": "  const tier = 1;\n  const key = `ingredient:${templateIndex}`;",
+    "tests": [
+      "test/net/foundingredients.test.js"
+    ],
+    "why": "A found ingredient sits at its mixing tier."
+  },
+  {
+    "name": "FOES-REST-the-found-rows-unread",
+    "file": "src/net/professionLaw.js",
+    "old": "const row = DFU_ROWS.get(templateIndex) ?? FOUND_ROWS.get(templateIndex);",
+    "new": "const row = DFU_ROWS.get(templateIndex);",
+    "tests": [
+      "test/net/foundingredients.test.js"
+    ],
+    "why": "A found ingredient's key names it."
+  },
+  {
+    "name": "FOES-REST-the-heart-unkeyed",
+    "file": "src/net/professionLaw.js",
+    "old": "const FOUND_ROWS = new Map([...FOUND_INGREDIENTS, DAEDRA_HEART].map",
+    "new": "const FOUND_ROWS = new Map([...FOUND_INGREDIENTS].map",
+    "tests": [
+      "test/net/foundingredients.test.js"
+    ],
+    "why": "The Daedra's Heart mixes from the Stores."
+  },
+  {
+    "name": "FOES-REST-a-writ-priced-by-a-find",
+    "file": "src/net/craftWritLaw.js",
+    "old": ".filter((k) => !COUNTER_ONLY.includes(k) && !FOUND_KEYS.includes(k))",
+    "new": ".filter((k) => !COUNTER_ONLY.includes(k))",
+    "tests": [
+      "test/net/craftwrits_law.test.js"
+    ],
+    "why": "A writ prices a potion by gathered goods alone."
+  }
+]

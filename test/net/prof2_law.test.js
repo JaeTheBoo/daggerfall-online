@@ -246,8 +246,9 @@ test('PROF2 law: smelting (PROF0 4.1) - two of a raw metal an ingot, Steel and B
   assert.deepEqual(smeltOrigin(smeltRecipe('ingot:iron'), 5, [0]), { own: 5, bought: 0 });
   assert.deepEqual(smeltOrigin(smeltRecipe('ingot:iron'), 2, [99]), { own: 0, bought: 2 });
   assert.deepEqual(smeltOrigin(smeltRecipe('metal:brass'), 5, [1, 4]), { own: 1, bought: 4 }, 'the most any input\'s bought units reach');
-  // PIN MOVED (CRAFT3): the limit counts the five crafting TRACKS - Alchemy and Cooking are one track now (Provisioning), so the two others past Journeyman are Provisioning and Building
-  assert.equal(craftXpCap('smithing', { provisioning: 60, building: 51 }), xpForRank(51) - 1, 'a third craft past Journeyman stops at 50');
+  // the limit counts the six crafting tracks: three others past Journeyman hold the rest at 50, two do not
+  assert.equal(craftXpCap('smithing', { provisioning: 60, building: 51, alchemy: 55 }, ['smithing']), xpForRank(51) - 1, 'a fourth craft past Journeyman stops at 50');
+  assert.equal(craftXpCap('smithing', { provisioning: 60, building: 51 }, ['smithing']), xpForRank(100), 'a third still rises');
   assert.equal(craftXpCap('smithing', { provisioning: 60, building: 50, mining: 90 }, ['smithing']), xpForRank(100), 'a gathering track is no craft; 50 is not past');
   assert.equal(craftXpCap('smithing', { provisioning: 60 }), xpForRank(51) - 1, 'a craft not specialized in stops at 50');
   assert.equal(craftXpCap('smithing', { smithing: 70, provisioning: 60 }), xpForRank(100), 'its own rank is never counted against it');   // PIN MOVED (CRAFT3): track ids

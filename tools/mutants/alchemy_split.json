@@ -1,0 +1,117 @@
+[
+  {
+    "name": "ALCH-SPLIT-curve-shared",
+    "file": "src/net/professionLaw.js",
+    "old": "  trackOf(profession) === 'alchemy' ? ALCHEMY_RANK_XP[n] : xpForRank(n);",
+    "new": "  xpForRank(n);",
+    "tests": [
+      "test/net/alchemy_split.test.js",
+      "test/net/fb1018f_craftlimit.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-SPLIT-rank-shared",
+    "file": "src/net/professionLaw.js",
+    "old": "  trackOf(profession) === 'alchemy' ? alchemyRankOfXp(xp) : rankOfXp(xp);",
+    "new": "  rankOfXp(xp);",
+    "tests": [
+      "test/net/alchemy_split.test.js",
+      "test/net/fb1018f_craftlimit.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-SPLIT-limit-two",
+    "file": "src/net/professionLaw.js",
+    "old": "export const CRAFTS_ABOVE_JOURNEYMAN = 3;",
+    "new": "export const CRAFTS_ABOVE_JOURNEYMAN = 2;",
+    "tests": [
+      "test/net/craft3_five.test.js",
+      "test/net/fb1018f_craftlimit.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-SPLIT-discipline-provisioning",
+    "file": "src/net/professionLaw.js",
+    "old": "  Object.freeze({ id: 'alchemy', name: 'Alchemy', craft: 'alchemy' }),",
+    "new": "  Object.freeze({ id: 'alchemy', name: 'Alchemy', craft: 'provisioning' }),",
+    "tests": [
+      "test/net/alchemy_split.test.js",
+      "test/net/craft3_five.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-SPLIT-writ-potion-provisioning",
+    "file": "src/net/craftWritLaw.js",
+    "old": "export const CRAFT_KINDS = Object.freeze({ potion: 'alchemy', dish: 'provisioning', kit: 'smithing' });",
+    "new": "export const CRAFT_KINDS = Object.freeze({ potion: 'provisioning', dish: 'provisioning', kit: 'smithing' });",
+    "tests": [
+      "test/net/craftwrits_law.test.js",
+      "test/net/craftwrits_service.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-SPLIT-writ-potion-cook-rank",
+    "file": "src/net/craftWritLaw.js",
+    "old": "  const potions = craftWritChoices('potion', alchemy);",
+    "new": "  const potions = craftWritChoices('potion', provisioning);",
+    "tests": [
+      "test/net/craftwrits_law.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-SPLIT-writ-svc-alchemy-unread",
+    "file": "server-account/src/craftWrits.js",
+    "old": "    alchemy: trackRankOfXp('alchemy', xp.alchemy ?? 0),",
+    "new": "    alchemy: 0,",
+    "tests": [
+      "test/net/craftwrits_service.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-SPLIT-writ-svc-flat-curve",
+    "file": "server-account/src/craftWrits.js",
+    "old": "    alchemy: trackRankOfXp('alchemy', xp.alchemy ?? 0),",
+    "new": "    alchemy: trackRankOfXp('provisioning', xp.alchemy ?? 0),",
+    "tests": [
+      "test/net/craftwrits_service.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-SPLIT-discovery-at-novice",
+    "file": "src/net/recipeLaw.js",
+    "old": "  if (trackOf(track) === 'alchemy') return alchemyDiscoveryXp(rank);",
+    "new": "  if (trackOf(track) === 'alchemy') return alchemyDiscoveryXp(0);",
+    "tests": [
+      "test/net/firstbudget_law.test.js",
+      "test/net/prof12_service.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-SPLIT-discovery-rounded-down",
+    "file": "src/net/alchemyRanks.js",
+    "old": "  return Math.ceil((ALCHEMY_RANK_XP[rank + 1] - ALCHEMY_RANK_XP[rank]) / 2);",
+    "new": "  return Math.floor((ALCHEMY_RANK_XP[rank + 1] - ALCHEMY_RANK_XP[rank]) / 2);",
+    "tests": [
+      "test/net/alchemy_ranks.test.js",
+      "test/net/firstbudget_law.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-SPLIT-page-three-cards-two-wide",
+    "file": "src/ui/professions/profPages.js",
+    "old": "SPECIALISATIONS[_sel][r].length === 3 ? 'prof-specs three' : 'prof-specs'",
+    "new": "'prof-specs'",
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-SPLIT-sky-brewer-cooks",
+    "file": "src/net/firmament/firmamentTree.js",
+    "old": "N('Master Brewer', { 'xp.alchemy': 8 })",
+    "new": "N('Master Brewer', { 'xp.provisioning': 8 })",
+    "tests": [
+      "test/net/fb1018f_craftlimit.test.js"
+    ]
+  }
+]

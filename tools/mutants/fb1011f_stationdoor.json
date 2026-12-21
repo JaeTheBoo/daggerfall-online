@@ -74,8 +74,8 @@
   {
     "name": "STATION-DOOR-table-narrowed",
     "file": "src/ui/professions/profPages.js",
-    "old": "export const STORES_ACT_STATIONS = Object.freeze({ alchemy: 'Brew', enchant: 'Disenchant' });",
-    "new": "export const STORES_ACT_STATIONS = Object.freeze({ enchant: 'Disenchant' });",
+    "old": "export const STORES_ACT_STATIONS = Object.freeze({ enchant: 'Disenchant' });",
+    "new": "export const STORES_ACT_STATIONS = Object.freeze({});",
     "tests": [
       "test/net/fb1011f_stationdoor.test.js"
     ]
@@ -83,8 +83,8 @@
   {
     "name": "STATION-DOOR-table-widened",
     "file": "src/ui/professions/profPages.js",
-    "old": "export const STORES_ACT_STATIONS = Object.freeze({ alchemy: 'Brew', enchant: 'Disenchant' });",
-    "new": "export const STORES_ACT_STATIONS = Object.freeze({ alchemy: 'Brew', enchant: 'Disenchant', spells: 'Spell' });",
+    "old": "export const STORES_ACT_STATIONS = Object.freeze({ enchant: 'Disenchant' });",
+    "new": "export const STORES_ACT_STATIONS = Object.freeze({ alchemy: 'Mix', enchant: 'Disenchant' });",
     "tests": [
       "test/net/fb1011f_stationdoor.test.js"
     ]

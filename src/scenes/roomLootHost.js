@@ -20,6 +20,7 @@ import { playerEntity } from '../characters/playerEntity.js';
 import { rollRoomBonus } from './hostCombat.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { rollContainerBase } from './roomBaseRoll.js';
+import { pageLootGround } from './dungeonIdentity.js';
 import { gsLootLane } from '../net/gsLootLane.js';
 import { GS_FOE_OWNER } from '../net/gsWire.js';
 import { grantUid } from '../systems/loot/grantUid.js';
@@ -31,8 +32,9 @@ export function createRoomLoot(host) {
     _deepCleared, _deepFoeCleared, _sharedFoe, _wildDungeon, _wildRing, eliteLootOpts, fightN, foes, lootKeyOf,
     lootableBody, opts, respawnDue, rollPileItems, roomLootKey, searchHeard, searchables, settleLootFlat, dfLocation
   } = host;
-  /** Where the room's bases roll: the host's own pile roll and loot factors, which wrap roomBaseRoll.js's. */
-  const lootPlace = { location: dfLocation, wild: _wildDungeon, ring: _wildRing, deepCleared: _deepCleared, rollPile: rollPileItems, lootOptions: eliteLootOpts };
+  /** Where the room's bases roll: the host's own pile roll and loot factors, which wrap roomBaseRoll.js's, and the
+   *  ground and the tables its herbs draw by, as the game server names them. */
+  const lootPlace = { location: dfLocation, wild: _wildDungeon, ring: _wildRing, deepCleared: _deepCleared, rollPile: rollPileItems, lootOptions: eliteLootOpts, ...pageLootGround(dfLocation) };
   // ── PARTY-LOOT (2026-10-14, the field: "each of us DO NOT see the same loot"; Mac: "Shared base + personal bonus") ──
   // A ROOM'S CONTAINER IS ONE BASE LIST FOR EVERYONE IN IT (systems/roomLoot.js says the law whole). WORLD4 made a
   // container the room's at its first open, with the opener's OWN roll - and the plaque and Quick Loot showed and took

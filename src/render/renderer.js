@@ -1614,6 +1614,7 @@ import { snowCoverGlsl, TWIN_LAYERS, SNOW_LINES_UNIT, SNOW_TILE_M } from './snow
 import { snowCapGlsl } from './snowCapGlsl.js';   // PEAKS1: a steep face over the cap's line is bare rock
 import { SNOW_VS, snowTerrainFs, SNOW_UNITS, SNOW_LAYER, snowSurfaceRise } from './snowfallGlsl.js';   // SNOWFALL1: the mod's snow surface, lit as the ground is
 import { GLOW_SPRITE_VS, GLOW_SPRITE_FS, GLOW_FIELD_VS, GLOW_FIELD_FS, GLOW_FIELDS_MAX, GLOW_REACH_MAX, glowFieldReach, GLOW_MESH_FS, GLOW_CLOCK_PERIOD, GLOW_CHARGE_PULL, GLOW_DRAWS_MAX, GLOW_DEPTH_FLOOR, glowUnit, glowMeshVs, glowRingDraws, GLOW_WORLD_VS, GLOW_WORLD_FIELDS_MAX, glowWorldFs, glowFieldKey } from './weaponGlowGlsl.js';   // WEAPON-GLOW1: a weapon's element, drawn
+import { nightEyeAmbient, nightEyeTrilight, sceneLightOf } from './nightEye.js';   // a potion's Night Eye
 const GLOW_WORLD_FS = glowWorldFs(GLOW_SPRITE_FS, FOG_GLSL);   // AUDIT BACK-HOLSTER A7: the world picture's outline, fogged
 const SNOW_UNIT_LIST = Object.entries(SNOW_UNITS);   // AUDIT ENVIRONS P1: the five pictures' units, listed once
 
@@ -1812,6 +1813,7 @@ export class Renderer {
     this._classicSet = this._buildWorldSet(CLASSIC_SET);
     this._installWorldSet(this._classicSet);
     this._ambientTri = null;
+    this._nightEyeOn = false;   // a potion's Night Eye: the ambient light drawn lifted (setNightEye)
 
     this.textures = new Map(); // "archive_record" -> WebGLTexture
     this.lptAtlases = new Set();   // LPT1: the low-poly trees' atlases (createAtlasTexture) - their owner frees them; retro's mip switch reaches them
@@ -6834,6 +6836,20 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     if (sunColor) this._sunColor = sunColor;
     this._clockLit = true;
     this.setAmbientTrilight(trilight);   // BA1: every other caller's light is Flat, so a dungeon's trilight cannot outlive the dungeon; LA-COST1: and it moves the stamp, for the ambient and the sun above too
+    if (this._nightEyeOn) this.setNightEye(true);   // a new light is lifted at once
+  }
+
+  /**
+   * A potion's Night Eye (render/nightEye.js): while `on`, the ambient light, the flat one and a dungeon's trilight, is
+   * drawn lifted; off puts the scene's own back. The player's magic asks it every frame.
+   * @param {boolean} on
+   */
+  setNightEye(on) {
+    if (!on && !this._nightEyeOn) return;
+    this._nightEyeOn = !!on;
+    this._ambient = on ? nightEyeAmbient(this._ambient) : sceneLightOf(this._ambient);
+    this._ambientTri = on ? nightEyeTrilight(this._ambientTri) : sceneLightOf(this._ambientTri);
+    this._frameStamp++;   // the frame's light blocks are uploaded again: the billboard's, the decal's and the character's
   }
 
   /** BA1: RenderSettings.ambientMode = Trilight with its three colours (FoggyDungeonsMod.cs:106-112), on

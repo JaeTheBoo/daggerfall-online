@@ -1,0 +1,1514 @@
+{
+  "Title": "Alchemy's found pictures",
+  "Source": "Wikimedia Commons",
+  "Note": "Each picture is a photograph or plate from Wikimedia Commons, made to match Daggerfall's item pictures: the background cleared, scaled to at most 24 pixels and set to Daggerfall's palette; some also cropped or recoloured. Each keeps its own licence. The game credits each author on the About screen, and test/tooling/doctrine.test.js reads Files as what may stand under public/art/alchemy/.",
+  "Licenses": {
+    "CC0": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
+    "CC BY 2.5": "https://creativecommons.org/licenses/by/2.5/",
+    "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/",
+    "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+    "CC BY-SA 2.0": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "CC BY-SA 2.5": "https://creativecommons.org/licenses/by-sa/2.5/",
+    "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "Files": [
+    "bonemeal.png",
+    "crab-meat.png",
+    "daedra-skin.png",
+    "dreugh-wax.png",
+    "fire-salts.png",
+    "frost-salts.png",
+    "void-salts.png",
+    "gravedust.png",
+    "rat-meat.png",
+    "scamp-skin.png",
+    "scrap-metal.png",
+    "vampire-dust.png",
+    "raw-stalhrim.png",
+    "sload-soap.png",
+    "gravetar.png",
+    "ash-yam.png",
+    "ampoule-pod.png",
+    "bittergreen-petals.png",
+    "black-anther.png",
+    "black-lichen.png",
+    "bloat.png",
+    "bunglers-bane.png",
+    "chokeweed.png",
+    "coda-flower.png",
+    "comberry.png",
+    "corkbulb-root.png",
+    "fire-petal.png",
+    "gold-kanet.png",
+    "green-lichen.png",
+    "hackle-lo-leaf.png",
+    "heather.png",
+    "hypha-facia.png",
+    "kresh-fiber.png",
+    "luminous-russula.png",
+    "marshmerrow.png",
+    "moon-sugar.png",
+    "muck.png",
+    "red-lichen.png",
+    "roobrush.png",
+    "saltrice.png",
+    "scathecraw.png",
+    "spore-pod.png",
+    "stoneflower-petals.png",
+    "trama-root.png",
+    "violet-coprinus.png",
+    "wickwheat.png",
+    "willow-anther.png",
+    "golden-sedge-flowers.png",
+    "horn-lily-bulb.png",
+    "lloramor-spines.png",
+    "meadow-rye.png",
+    "nirthfly-stalks.png",
+    "noble-sedge-flowers.png",
+    "scrib-cabbage.png",
+    "sweetpulp.png",
+    "timsa-come-by-flowers.png",
+    "belladonna-berries.png",
+    "holly-berries.png",
+    "wolfsbane-petals.png",
+    "powdered-mother-of-pearl.png",
+    "salloweed.png",
+    "arrowroot.png",
+    "nightshade.png",
+    "nirnroot.png",
+    "bergamot.png",
+    "hist-sap.png",
+    "somnalius-frond.png",
+    "dragonthorn.png",
+    "seriweed.png",
+    "xthari.png",
+    "hist-bulb.png",
+    "springmint.png",
+    "blue-poppy.png",
+    "arkays-lash.png",
+    "sugar-daisy.png",
+    "turmeric.png",
+    "gleamblossom.png",
+    "fluster-fume.png",
+    "flytrap.png",
+    "nereids-smile.png",
+    "clam-gall.png",
+    "rose-of-archon.png",
+    "sunbird-shrub.png",
+    "jarrin-root.png",
+    "satakals-blossom.png",
+    "arabesque-nut.png",
+    "angelica.png",
+    "shamrock.png",
+    "crimson-moonflower.png",
+    "echatere-moss.png",
+    "dragons-tongue.png",
+    "foxglove-nectar.png",
+    "lavender.png",
+    "mortar-and-pestle.png"
+  ],
+  "Pictures": [
+    {
+      "file": "bonemeal.png",
+      "template": 720,
+      "name": "Bonemeal",
+      "title": "Горсть костной муки 2014-05-07 13-57.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D1%80%D1%81%D1%82%D1%8C_%D0%BA%D0%BE%D1%81%D1%82%D0%BD%D0%BE%D0%B9_%D0%BC%D1%83%D0%BA%D0%B8_2014-05-07_13-57.jpg",
+      "author": "User:Аншарм",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette",
+        "recoloured"
+      ]
+    },
+    {
+      "file": "crab-meat.png",
+      "template": 721,
+      "name": "Crab Meat",
+      "title": "Paralithodes camtschaticus cheliped.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Paralithodes_camtschaticus_cheliped.jpg",
+      "author": "Rina Chen",
+      "license": "CC0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "daedra-skin.png",
+      "template": 722,
+      "name": "Daedra Skin",
+      "title": "Fragment of a quiver (?) MET EG148.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Fragment_of_a_quiver_(%3F)_MET_EG148.jpg",
+      "author": "The Metropolitan Museum of Art",
+      "license": "CC0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "dreugh-wax.png",
+      "template": 723,
+      "name": "Dreugh Wax",
+      "title": "Pure Natural Beeswax Blocks.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Pure_Natural_Beeswax_Blocks.jpg",
+      "author": "Jack Soley",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "fire-salts.png",
+      "template": 724,
+      "name": "Fire Salts",
+      "title": "Realgar-151586.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Realgar-151586.jpg",
+      "author": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "frost-salts.png",
+      "template": 725,
+      "name": "Frost Salts",
+      "title": "Blue halite (Prairie Evaporite Formation, Middle Devonian; Potash Saskatchewan-Lanigan Mine, Saskatchewan, Canada) 2.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Blue_halite_(Prairie_Evaporite_Formation,_Middle_Devonian;_Potash_Saskatchewan-Lanigan_Mine,_Saskatchewan,_Canada)_2.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "void-salts.png",
+      "template": 726,
+      "name": "Void Salts",
+      "title": "Quartz-184660.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Quartz-184660.jpg",
+      "author": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "gravedust.png",
+      "template": 727,
+      "name": "Gravedust",
+      "title": "Bone meal and meat meal.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Bone_meal_and_meat_meal.jpg",
+      "author": "Phu Thinh Co",
+      "license": "CC BY-SA 2.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette",
+        "recoloured"
+      ]
+    },
+    {
+      "file": "rat-meat.png",
+      "template": 728,
+      "name": "Rat Meat",
+      "title": "13-09-01-kochtreffen-wien-Bi-frie-057.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:13-09-01-kochtreffen-wien-Bi-frie-057.jpg",
+      "author": "Bi-frie (talk)",
+      "license": "CC BY 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "scamp-skin.png",
+      "template": 729,
+      "name": "Scamp Skin",
+      "title": "Tarentola mauritanica shedding skin.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Tarentola_mauritanica_shedding_skin.jpg",
+      "author": "Daniela",
+      "license": "CC BY-SA 2.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "scrap-metal.png",
+      "template": 730,
+      "name": "Scrap Metal",
+      "title": "Gears-th.JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Gears-th.JPG",
+      "author": "VladimirZhV",
+      "license": "Public domain",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "vampire-dust.png",
+      "template": 731,
+      "name": "Vampire Dust",
+      "title": "San diego bay salt pile.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:San_diego_bay_salt_pile.jpg",
+      "author": "Ruff tuff cream puff",
+      "license": "CC0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette",
+        "recoloured"
+      ]
+    },
+    {
+      "file": "raw-stalhrim.png",
+      "template": 732,
+      "name": "Raw Stalhrim",
+      "title": "Lazurite, calcite.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Lazurite,_calcite.jpg",
+      "author": "Parent Géry",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "sload-soap.png",
+      "template": 733,
+      "name": "Sload Soap",
+      "title": "Savon Carrefour extra riche à l'huile d'avocat - 3.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Savon_Carrefour_extra_riche_%C3%A0_l%27huile_d%27avocat_-_3.jpg",
+      "author": "Lionel Allorge",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "gravetar.png",
+      "template": 734,
+      "name": "Gravetar",
+      "title": "2005-01-28-anthrazit koks.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:2005-01-28-anthrazit_koks.jpg",
+      "author": "Winfried Mueller",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "ash-yam.png",
+      "template": 735,
+      "name": "Ash Yam",
+      "title": "Wild tuber Buton Island.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Wild_tuber_Buton_Island.jpg",
+      "author": "David E Mead",
+      "license": "CC0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "ampoule-pod.png",
+      "template": 736,
+      "name": "Ampoule Pod",
+      "title": "Capsicum annuum (Guajillo) - dried.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Capsicum_annuum_(Guajillo)_-_dried.jpg",
+      "author": "ZooFari",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "bittergreen-petals.png",
+      "template": 737,
+      "name": "Bittergreen Petals",
+      "title": "Rose red on white background.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Rose_red_on_white_background.jpg",
+      "author": "Paolo Neo",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "black-anther.png",
+      "template": 738,
+      "name": "Black Anther",
+      "title": "WitteHeinrichFlora1868-037-Fritillaria meleagris.png",
+      "page": "https://commons.wikimedia.org/wiki/File:WitteHeinrichFlora1868-037-Fritillaria_meleagris.png",
+      "author": "Abraham Jacobus Wendel",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "black-lichen.png",
+      "template": 739,
+      "name": "Black Lichen",
+      "title": "Lichinella nigritella 19786.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Lichinella_nigritella_19786.jpg",
+      "author": "Jason Hollinger",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "bloat.png",
+      "template": 740,
+      "name": "Bloat",
+      "title": "Calvatia craniiformis.JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Calvatia_craniiformis.JPG",
+      "author": "Sindhu Ramchandran, the mushroom was identified by Mr Marco Della Maggiora, Italy",
+      "license": "CC BY 2.5",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "bunglers-bane.png",
+      "template": 741,
+      "name": "Bungler's Bane",
+      "title": "Atlas des champignons comestibles et vénéneux (Planche 50) BHL3270844.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Atlas_des_champignons_comestibles_et_v%C3%A9n%C3%A9neux_(Planche_50)_BHL3270844.jpg",
+      "author": "Dufour, L.",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "chokeweed.png",
+      "template": 742,
+      "name": "Chokeweed",
+      "title": "Illustration by Jean Bernard, digitally enhanced by rawpixel-com 292.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Illustration_by_Jean_Bernard,_digitally_enhanced_by_rawpixel-com_292.jpg",
+      "author": "Rawpixel",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "coda-flower.png",
+      "template": 743,
+      "name": "Coda Flower",
+      "title": "Daslook. Allium ursinum, zwellende bloemknop. 18-04-2022 (actm.) 04.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Daslook._Allium_ursinum,_zwellende_bloemknop._18-04-2022_(actm.)_04.jpg",
+      "author": "Agnes Monkelbaan",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "comberry.png",
+      "template": 744,
+      "name": "Comberry",
+      "title": "Vaccinium vitis-idaea 2 RF.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Vaccinium_vitis-idaea_2_RF.jpg",
+      "author": "Robert Flogaus-Faust",
+      "license": "CC BY 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "corkbulb-root.png",
+      "template": 745,
+      "name": "Corkbulb Root",
+      "title": "CDC celery.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:CDC_celery.jpg",
+      "author": "U.S. Centers for Disease Control and Prevention",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "fire-petal.png",
+      "template": 746,
+      "name": "Fire Petal",
+      "title": "Naturalis Biodiversity Center - RMNH.ART.776 - Celosia argentea - Yūshi Ishizaki - Cock Blomhoff Collection - pencil drawing - water colour.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_RMNH.ART.776_-_Celosia_argentea_-_Y%C5%ABshi_Ishizaki_-_Cock_Blomhoff_Collection_-_pencil_drawing_-_water_colour.jpg",
+      "author": "Ishizaki Yūshi",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "gold-kanet.png",
+      "template": 747,
+      "name": "Gold Kanet",
+      "title": "Yellow wildflower in Jordan Dandelion flower close-up Bright yellow flower in nature.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Yellow_wildflower_in_Jordan_Dandelion_flower_close-up_Bright_yellow_flower_in_nature.jpg",
+      "author": "Liyan Alsaideh14",
+      "license": "CC BY 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "green-lichen.png",
+      "template": 748,
+      "name": "Green Lichen",
+      "title": "Flora Antarctica Plate CXCV.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Flora_Antarctica_Plate_CXCV.jpg",
+      "author": "Walter Hood Fitch",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette",
+        "recoloured"
+      ]
+    },
+    {
+      "file": "hackle-lo-leaf.png",
+      "template": 749,
+      "name": "Hackle-Lo Leaf",
+      "title": "Aloe sp Blanco1.95.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Aloe_sp_Blanco1.95.jpg",
+      "author": "Francisco Manuel Blanco (O.S.A.)",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "heather.png",
+      "template": 750,
+      "name": "Heather",
+      "title": "204 Calluna vulgaris Salisb.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:204_Calluna_vulgaris_Salisb.jpg",
+      "author": "Amédée Masclef",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "hypha-facia.png",
+      "template": 751,
+      "name": "Hypha Facia",
+      "title": "Brown-bracket-fungus-from-kottayam-kerala.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Brown-bracket-fungus-from-kottayam-kerala.jpg",
+      "author": "Deepugn",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "kresh-fiber.png",
+      "template": 752,
+      "name": "Kresh Fiber",
+      "title": "Agave sisalana MHNT.BOT.2020.2.32.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Agave_sisalana_MHNT.BOT.2020.2.32.jpg",
+      "author": "Roger Culos",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "luminous-russula.png",
+      "template": 753,
+      "name": "Luminous Russula",
+      "title": "Bresadola - Russula carnicolor.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Bresadola_-_Russula_carnicolor.png",
+      "author": "Giacomo Bresadola",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "marshmerrow.png",
+      "template": 754,
+      "name": "Marshmerrow",
+      "title": "Typha latifolia — Flora Batava — Volume v10 clean.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Typha_latifolia_%E2%80%94_Flora_Batava_%E2%80%94_Volume_v10_clean.jpg",
+      "author": "Jan Kops",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "moon-sugar.png",
+      "template": 755,
+      "name": "Moon Sugar",
+      "title": "Candied sugar V1.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Candied_sugar_V1.jpg",
+      "author": "Poyraz 72",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "muck.png",
+      "template": 756,
+      "name": "Muck",
+      "title": "Fulvic acid.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Fulvic_acid.jpg",
+      "author": "Alexignat",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "red-lichen.png",
+      "template": 757,
+      "name": "Red Lichen",
+      "title": "Lichen Cladonia coccifera.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Lichen_Cladonia_coccifera.jpg",
+      "author": "Dmytro Leontyev",
+      "license": "CC BY 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "roobrush.png",
+      "template": 759,
+      "name": "Roobrush",
+      "title": "Erica carnea Atlas Alpenflora.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Erica_carnea_Atlas_Alpenflora.jpg",
+      "author": "Anton Hartinger",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "saltrice.png",
+      "template": 760,
+      "name": "Saltrice",
+      "title": "Oryza sativa MHNT.BOT.2015.2.52.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Oryza_sativa_MHNT.BOT.2015.2.52.jpg",
+      "author": "Roger Culos",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "scathecraw.png",
+      "template": 761,
+      "name": "Scathecraw",
+      "title": "Rumex patientia MHNT.BOT.2015.34.63.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Rumex_patientia_MHNT.BOT.2015.34.63.jpg",
+      "author": "Roger Culos",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "spore-pod.png",
+      "template": 762,
+      "name": "Spore Pod",
+      "title": "Parelstuifzwam (Lycoperdon perlatum). Locatie, Hortus (Haren, Groningen) 03.JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Parelstuifzwam_(Lycoperdon_perlatum)._Locatie,_Hortus_(Haren,_Groningen)_03.JPG",
+      "author": "Dominicus Johannes Bergsma",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "stoneflower-petals.png",
+      "template": 763,
+      "name": "Stoneflower Petals",
+      "title": "Saxifraga oppositifolia Atlas Alpenflora.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Saxifraga_oppositifolia_Atlas_Alpenflora.jpg",
+      "author": "Anton Hartinger",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "trama-root.png",
+      "template": 764,
+      "name": "Trama Root",
+      "title": "Ginger 2.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Ginger_2.jpg",
+      "author": "Tiia Monto",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "violet-coprinus.png",
+      "template": 765,
+      "name": "Violet Coprinus",
+      "title": "Annie L. Prat (16085672293).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Annie_L._Prat_(16085672293).jpg",
+      "author": "Nova Scotia Archives",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "wickwheat.png",
+      "template": 766,
+      "name": "Wickwheat",
+      "title": "Triticum turgidum subsp. turanicum MHNT.BOT.2015.2.35.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Triticum_turgidum_subsp._turanicum_MHNT.BOT.2015.2.35.jpg",
+      "author": "Roger Culos",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "willow-anther.png",
+      "template": 767,
+      "name": "Willow Anther",
+      "title": "Willow catkin 2 aka.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Willow_catkin_2_aka.jpg",
+      "author": "André Karwath aka Aka",
+      "license": "CC BY-SA 2.5",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "golden-sedge-flowers.png",
+      "template": 768,
+      "name": "Golden Sedge Flowers",
+      "title": "Carex flava - Niitvälja.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Carex_flava_-_Niitv%C3%A4lja.jpg",
+      "author": "Ivar Leidus",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "horn-lily-bulb.png",
+      "template": 769,
+      "name": "Horn Lily Bulb",
+      "title": "2020-11-24 14 54 11 A Red Oxford Tulip bulb in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:2020-11-24_14_54_11_A_Red_Oxford_Tulip_bulb_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg",
+      "author": "Famartin",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "lloramor-spines.png",
+      "template": 770,
+      "name": "Lloramor Spines",
+      "title": "Echinocactus platyacanthus 2025 May 3.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Echinocactus_platyacanthus_2025_May_3.jpg",
+      "author": "Nesnad",
+      "license": "CC BY 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "meadow-rye.png",
+      "template": 771,
+      "name": "Meadow Rye",
+      "title": "Secale cereale MHNT.BOT.2015.2.40.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Secale_cereale_MHNT.BOT.2015.2.40.jpg",
+      "author": "Roger Culos",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "nirthfly-stalks.png",
+      "template": 772,
+      "name": "Nirthfly Stalks",
+      "title": "Asphodelus albus MHNT.BOT.2009.17.10.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Asphodelus_albus_MHNT.BOT.2009.17.10.jpg",
+      "author": "Roger Culos",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "noble-sedge-flowers.png",
+      "template": 773,
+      "name": "Noble Sedge Flowers",
+      "title": "Scirpus triqueter L. - Deutschlands Flora vol. 9 - t. 3.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Scirpus_triqueter_L._-_Deutschlands_Flora_vol._9_-_t._3.png",
+      "author": "J. Sturm",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "scrib-cabbage.png",
+      "template": 774,
+      "name": "Scrib Cabbage",
+      "title": "Couve-coração-de-boi.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Couve-cora%C3%A7%C3%A3o-de-boi.jpg",
+      "author": "Unknown authorUnknown author",
+      "license": "CC BY 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "sweetpulp.png",
+      "template": 775,
+      "name": "Sweetpulp",
+      "title": "Mango on a white background.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Mango_on_a_white_background.png",
+      "author": "Ninjatacoshell",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "timsa-come-by-flowers.png",
+      "template": 776,
+      "name": "Timsa-Come-By Flowers",
+      "title": "Deptford Pink Close Up.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Deptford_Pink_Close_Up.jpg",
+      "author": "Todd Owlett",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "belladonna-berries.png",
+      "template": 777,
+      "name": "Belladonna Berries",
+      "title": "Atropa belladonna — Flora Batava — Volume v11.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Atropa_belladonna_%E2%80%94_Flora_Batava_%E2%80%94_Volume_v11.jpg",
+      "author": "Jan Kops",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "holly-berries.png",
+      "template": 778,
+      "name": "Holly Berries",
+      "title": "Ilex aquifolium Sturm07023.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Ilex_aquifolium_Sturm07023.jpg",
+      "author": "Johann Georg Sturm (Painter: Jacob Sturm)",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "wolfsbane-petals.png",
+      "template": 779,
+      "name": "Wolfsbane Petals",
+      "title": "Aconitum napellus Palmstruch.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Aconitum_napellus_Palmstruch.jpg",
+      "author": "Johan Wilhelm Palmstruch (1770–1811)",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "powdered-mother-of-pearl.png",
+      "template": 780,
+      "name": "Powdered Mother of Pearl",
+      "title": "Nacreous aragonite (\"mother-of-pearl\") 7.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Nacreous_aragonite_(%22mother-of-pearl%22)_7.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "salloweed.png",
+      "template": 781,
+      "name": "Salloweed",
+      "title": "Laminaria hyperborea - Köhler–s Medizinal-Pflanzen-214.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Laminaria_hyperborea_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-214.jpg",
+      "author": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "arrowroot.png",
+      "template": 782,
+      "name": "Arrowroot",
+      "title": "Maranta sp Blanco1.5.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Maranta_sp_Blanco1.5.jpg",
+      "author": "Francisco Manuel Blanco (O.S.A.)",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "nightshade.png",
+      "template": 783,
+      "name": "Nightshade",
+      "title": "Illustration Solanum dulcamara0 clean.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Illustration_Solanum_dulcamara0_clean.png",
+      "author": "unnamed",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "nirnroot.png",
+      "template": 784,
+      "name": "Nirnroot",
+      "title": "Umbilicus rupestris kz04.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Umbilicus_rupestris_kz04.jpg",
+      "author": "Krzysztof Ziarnek, Kenraiz",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "bergamot.png",
+      "template": 785,
+      "name": "Bergamot",
+      "title": "WitteHeinrichFlora1868-057-Monarda didyma.png",
+      "page": "https://commons.wikimedia.org/wiki/File:WitteHeinrichFlora1868-057-Monarda_didyma.png",
+      "author": "Abraham Jacobus Wendel",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "hist-sap.png",
+      "template": 786,
+      "name": "Hist Sap",
+      "title": "Copal 7.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Copal_7.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "somnalius-frond.png",
+      "template": 787,
+      "name": "Somnalius Frond",
+      "title": "Davalia frond parts.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Davalia_frond_parts.png",
+      "author": "Kingfiser",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "dragonthorn.png",
+      "template": 788,
+      "name": "Dragonthorn",
+      "title": "TheRomanceOfNature 0077.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:TheRomanceOfNature_0077.jpg",
+      "author": "Louisa Anne Meredith",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "seriweed.png",
+      "template": 789,
+      "name": "Seriweed",
+      "title": "Billeder af nordens flora (Plate 111) BHL10459423.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Billeder_af_nordens_flora_(Plate_111)_BHL10459423.jpg",
+      "author": "Mentz, August; Ostenfeld, C. H.",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "xthari.png",
+      "template": 790,
+      "name": "Xthari",
+      "title": "RO BV Calendula 1.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:RO_BV_Calendula_1.jpg",
+      "author": "Nicu Farcaș",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "hist-bulb.png",
+      "template": 791,
+      "name": "Hist Bulb",
+      "title": "Mycena interrupta 44151.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Mycena_interrupta_44151.jpg",
+      "author": "Michael (inski)",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "springmint.png",
+      "template": 792,
+      "name": "Springmint",
+      "title": "Mentha × piperita - Köhler–s Medizinal-Pflanzen-095.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Mentha_%C3%97_piperita_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-095.jpg",
+      "author": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "blue-poppy.png",
+      "template": 793,
+      "name": "Blue Poppy",
+      "title": "Blue Poppy Meconopsis sp Pair 1000px.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Blue_Poppy_Meconopsis_sp_Pair_1000px.jpg",
+      "author": "Photo by and (c)2008 Derek Ramsey (Ram-Man). Co-attribution must be given to the Chanticleer Garden.",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "arkays-lash.png",
+      "template": 794,
+      "name": "Arkay's Lash",
+      "title": "20200812 EchinopsisOxygona DSC03461 PtrQs.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:20200812_EchinopsisOxygona_DSC03461_PtrQs.jpg",
+      "author": "PtrQs",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "sugar-daisy.png",
+      "template": 795,
+      "name": "Sugar Daisy",
+      "title": "Daisy Gänseblümchen Bellis perennis 01.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Daisy_G%C3%A4nsebl%C3%BCmchen_Bellis_perennis_01.jpg",
+      "author": "Norbert Nagel, Mörfelden-Walldorf, Germany",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "turmeric.png",
+      "template": 796,
+      "name": "Turmeric",
+      "title": "Curcuma longa roots.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Curcuma_longa_roots.jpg",
+      "author": "Simon A. Eugster",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "gleamblossom.png",
+      "template": 797,
+      "name": "Gleamblossom",
+      "title": "Campanula with waterdrops.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Campanula_with_waterdrops.jpg",
+      "author": "Amada44",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "fluster-fume.png",
+      "template": 798,
+      "name": "Fluster Fume",
+      "title": "CDC horseradish.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:CDC_horseradish.jpg",
+      "author": "U.S. Centers for Disease Control and Prevention",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "flytrap.png",
+      "template": 799,
+      "name": "Flytrap",
+      "title": "Dionaea muscipula detail, T. Green, The universal herbal. Wellcome L0025495 (cropped).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Dionaea_muscipula_detail,_T._Green,_The_universal_herbal._Wellcome_L0025495_(cropped).jpg",
+      "author": "Wellcome Collection",
+      "license": "CC BY 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "nereids-smile.png",
+      "template": 800,
+      "name": "Nereid's Smile",
+      "title": "Ipomoea tricolor J1.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Ipomoea_tricolor_J1.jpg",
+      "author": "Jamain",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "clam-gall.png",
+      "template": 801,
+      "name": "Clam Gall",
+      "title": "Amusium japonicum (Japanese moon scallop) 3.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Amusium_japonicum_(Japanese_moon_scallop)_3.jpg",
+      "author": "James St. John",
+      "license": "CC BY 2.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "rose-of-archon.png",
+      "template": 802,
+      "name": "Rose-of-Archon",
+      "title": "Rosa white background.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Rosa_white_background.jpg",
+      "author": "Filo gèn'",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "sunbird-shrub.png",
+      "template": 803,
+      "name": "Sunbird Shrub",
+      "title": "Kniphofia uvaria00.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Kniphofia_uvaria00.jpg",
+      "author": "James Andrews",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "jarrin-root.png",
+      "template": 804,
+      "name": "Jarrin Root",
+      "title": "Cicuta maculata 15-p.bot-cicu.macul-33.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Cicuta_maculata_15-p.bot-cicu.macul-33.jpg",
+      "author": "Ayotte, Gilles, 1948-",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "satakals-blossom.png",
+      "template": 805,
+      "name": "Satakal's Blossom",
+      "title": "Datura inoxia in July.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Datura_inoxia_in_July.jpg",
+      "author": "Ввласенко",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "arabesque-nut.png",
+      "template": 806,
+      "name": "Arabesque Nut",
+      "title": "Almond in an open shell.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Almond_in_an_open_shell.jpg",
+      "author": "GeXeS",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "angelica.png",
+      "template": 807,
+      "name": "Angelica",
+      "title": "Angelica archangelica Sturm12026.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Angelica_archangelica_Sturm12026.jpg",
+      "author": "Johann Georg Sturm (Painter: Jacob Sturm)",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "shamrock.png",
+      "template": 808,
+      "name": "Shamrock",
+      "title": "Gluecksklee (white background).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Gluecksklee_(white_background).jpg",
+      "author": "Kolossos (photo); Spedona (remove the background)",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "crimson-moonflower.png",
+      "template": 809,
+      "name": "Crimson Moonflower",
+      "title": "Ipomoea nationis (Quamoclit nationis) Bot. Mag. 90. 5432. 1864..jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Ipomoea_nationis_(Quamoclit_nationis)_Bot._Mag._90._5432._1864..jpg",
+      "author": "Hooker",
+      "license": "Public domain",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "echatere-moss.png",
+      "template": 810,
+      "name": "Echatere Moss",
+      "title": "Hylocomium splendensP2994 v1.JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Hylocomium_splendensP2994_v1.JPG",
+      "author": "Doug Murphy",
+      "license": "CC BY-SA 3.0",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette",
+        "recoloured"
+      ]
+    },
+    {
+      "file": "dragons-tongue.png",
+      "template": 811,
+      "name": "Dragon's Tongue",
+      "title": "Lilium bulbiferum 1787.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Lilium_bulbiferum_1787.jpg",
+      "author": "James Sowerby / William Curtis",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "foxglove-nectar.png",
+      "template": 812,
+      "name": "Foxglove Nectar",
+      "title": "245 Digitalis purpurea L.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:245_Digitalis_purpurea_L.jpg",
+      "author": "Amédée Masclef",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "lavender.png",
+      "template": 813,
+      "name": "Lavender",
+      "title": "Lavandula angustifolia - Köhler–s Medizinal-Pflanzen-087.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Lavandula_angustifolia_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-087.jpg",
+      "author": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+      "license": "Public domain",
+      "edits": [
+        "cropped",
+        "background",
+        "scaled",
+        "palette"
+      ]
+    },
+    {
+      "file": "mortar-and-pestle.png",
+      "template": 700,
+      "name": "Mortar and Pestle",
+      "title": "Mortar and pestle used for grinding pigments.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Mortar_and_pestle_used_for_grinding_pigments.jpg",
+      "author": "Grytti",
+      "license": "CC BY-SA 4.0",
+      "edits": [
+        "background",
+        "scaled",
+        "palette"
+      ]
+    }
+  ]
+}

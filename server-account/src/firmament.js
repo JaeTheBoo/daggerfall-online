@@ -65,6 +65,8 @@ async function pursesOf(ctx, playerId, charId) {
   const known = new Set(PROFESSIONS.map((p) => p.id));
   /** @type {Record<string, number>} */
   const ranks = {};
+  // every track on the shared 10 x rank² scale, Alchemy too: its own curve gives early ranks for a few potions, and the
+  // purse pays for the effort, never for the curve
   for (const r of profs?.results ?? []) if (known.has(r.profession)) ranks[r.profession] = rankOfXp(Number(r.xp ?? 0));
   const renown = track?.level ?? 1;
   return { renown, stars: starsFor(renown), craft: craftPointsFor(Object.values(ranks)), ranks };

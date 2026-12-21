@@ -5758,6 +5758,12 @@ ${paceControlsCss('tview')}
   font-size: 0.85em; line-height: 1.3; vertical-align: 1px; font-variant-numeric: tabular-nums;
   color: #f2c46b; background: rgba(14, 16, 19, 0.6); border: 1px solid rgba(242, 196, 107, 0.8); border-radius: 2px; }
 .wplaque-sub { font-size: 12px; line-height: 1.4; text-align: center; color: #9c937d; }
+/* an ingredient's effects on its node's plaque, as its card draws them: a box each, one under another */
+.wplaque-fx { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 3px 0 1px; }
+.wplaque-fxbox { font-size: 12px; line-height: 1.4; padding: 0 6px; border: 1px solid rgba(163,152,128,0.4); background: rgba(5,6,8,0.35); }
+.wplaque-fxbox.good { color: #74d9a0; }
+.wplaque-fxbox.harm { color: #d98074; }
+.wplaque-fxbox.hid { color: #9c937d; min-width: 1.2em; text-align: center; }
 /* UXB1-N (2026-09-25, the UX backlog): somebody else's container - its
    title in the ember a warning wears, its "Private property" line under
    it in a quieter ember - so it never reads as the shop's own stock. */

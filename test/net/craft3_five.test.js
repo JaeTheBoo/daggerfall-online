@@ -17,6 +17,7 @@ import {
   PROFESSIONS, DISCIPLINES, SPECIALISATIONS, SPEC_RANKS, trackOf, disciplinesOf, disciplineName, specDiscipline, specOk, specOf,
   professionName, isProfession, isGathering, craftXpCap, xpForRank, PROF_XP_MAX, smeltRecipe,
 } from '../../src/net/professionLaw.js';
+import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 import { RECIPES, masterworkSpec, recipeById, firstCraftXp, craftXp, cookXp } from '../../src/net/recipeLaw.js';
 import { mintPieces } from '../../src/systems/smithItems.js';
 
@@ -28,7 +29,7 @@ const FUTURE = 4_000_000_000;
 
 // ─── THE DONE-WHEN ───────────────────────────────────────────────────
 
-test('CRAFT3 DONE WHEN: a Silver Ring and an Iron Dagger raise one Smithing track through the real Worker - each answered as Smithing\'s, each its first\'s 500; the state ten tracks, no Jewelcrafting', async () => {
+test('CRAFT3 DONE WHEN: a Silver Ring and an Iron Dagger raise one Smithing track through the real Worker - each answered as Smithing\'s, each its first\'s 500; the state eleven tracks, no Jewelcrafting', async () => {
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
   const raw = s.env.DB._raw;
   const mac = await s.seated('Mac');
@@ -36,7 +37,7 @@ test('CRAFT3 DONE WHEN: a Silver Ring and an Iron Dagger raise one Smithing trac
   const door = accountProf({ fetch: s.fetch, storage: sessionStorageOf(SESSION_KEY, mac) });
   const book = createProfBook({ door, storage: memStorage(), character: () => mac.character, sleep: noWait });
   assert.equal((await book.refresh()).ok, true);
-  assert.deepEqual([...book.state.tracks.keys()], PROFESSIONS.map((p) => p.id), 'the ten');
+  assert.deepEqual([...book.state.tracks.keys()], PROFESSIONS.map((p) => p.id), 'the eleven');
   const made = [];
   for (const id of ['ring:silver', 'dagger:iron']) {
     const r = await book.craft(id, { clean: false, name: 'Mac' }, (data) => mintPieces(data));
@@ -133,14 +134,15 @@ test('CRAFT3 merge (0088): the crafter\'s limit holds after it - a merged track 
 
 // ─── THE LAW ─────────────────────────────────────────────────────────
 
-test('CRAFT3 law: ten tracks - the five that gather, the five that craft; eight disciplines, each its craft\'s; a merged craft\'s choices its two disciplines\' four a rank, each named its own; a discipline asked is its craft', () => {
+test('CRAFT3 law: eleven tracks - the five that gather, the six that craft; eight disciplines, each its craft\'s; a merged craft\'s choices its two disciplines\' four a rank, each named its own; a discipline asked is its craft', () => {
   assert.deepEqual(PROFESSIONS.map((p) => [p.id, p.name, p.kind]), [
     ['mining', 'Mining', 'gathering'], ['logging', 'Logging', 'gathering'], ['herbalism', 'Herbalism', 'gathering'], ['hunting', 'Hunting', 'gathering'], ['fishing', 'Fishing', 'gathering'],
-    ['smithing', 'Smithing', 'crafting'], ['building', 'Building', 'crafting'], ['outfitting', 'Outfitting', 'crafting'], ['provisioning', 'Provisioning', 'crafting'], ['enchanting', 'Enchanting', 'crafting'],
+    ['smithing', 'Smithing', 'crafting'], ['building', 'Building', 'crafting'], ['outfitting', 'Outfitting', 'crafting'], ['provisioning', 'Provisioning', 'crafting'], ['alchemy', 'Alchemy', 'crafting'],
+    ['enchanting', 'Enchanting', 'crafting'],
   ]);
   assert.deepEqual(DISCIPLINES.map((d) => [d.id, d.craft]), [
     ['smithing', 'smithing'], ['jewelcrafting', 'smithing'], ['carpentry', 'building'], ['masonry', 'building'],
-    ['outfitting', 'outfitting'], ['alchemy', 'provisioning'], ['cooking', 'provisioning'], ['enchanting', 'enchanting'],
+    ['outfitting', 'outfitting'], ['alchemy', 'alchemy'], ['cooking', 'provisioning'], ['enchanting', 'enchanting'],
   ]);
   assert.deepEqual(['jewelcrafting', 'masonry', 'cooking', 'mining', 'building', 'nothing'].map(trackOf), ['smithing', 'building', 'provisioning', 'mining', 'building', 'nothing']);
   assert.deepEqual([disciplinesOf('building'), disciplinesOf('outfitting'), disciplinesOf('mining')], [['carpentry', 'masonry'], ['outfitting'], []]);
@@ -150,22 +152,29 @@ test('CRAFT3 law: ten tracks - the five that gather, the five that craft; eight 
   assert.deepEqual(Object.keys(SPECIALISATIONS), PROFESSIONS.map((p) => p.id));
   assert.deepEqual([ids('smithing', 50), ids('smithing', 100)], [['weaponsmith', 'armoursmith', 'gemcutter', 'goldsmith'], ['masterwright', 'quartermaster', 'master-jeweller', 'lapidary']]);
   assert.deepEqual([ids('building', 50), ids('building', 100)], [['bowyer', 'joiner', 'quarryman', 'builder'], ['siegewright', 'master-joiner', 'fortifier', 'sculptor']]);
-  assert.deepEqual([ids('provisioning', 50), ids('provisioning', 100)], [['brewer', 'distiller', 'cook', 'field-cook'], ['master-alchemist', 'transmuter', 'chef', 'provisioner']]);
+  assert.deepEqual([ids('provisioning', 50), ids('provisioning', 100)], [['cook', 'field-cook'], ['chef', 'provisioner']]);
+  assert.deepEqual([ids('alchemy', 50), ids('alchemy', 100)], [['brewer', 'distiller'], ['master-alchemist', 'transmuter', 'frugal']]);
   assert.deepEqual([ids('outfitting', 50), ids('enchanting', 100), ids('mining', 50)], [['tailor', 'leatherworker'], ['soulbinder', 'runecaster'], ['prospector', 'deep-delver']]);
   assert.deepEqual(['gemcutter', 'sculptor', 'chef', 'tailor', 'prospector', 'nobody'].map(specDiscipline), ['jewelcrafting', 'masonry', 'cooking', 'outfitting', 'mining', null]);
   assert.deepEqual([specOk('jewelcrafting', 50, 'weaponsmith'), specOk('smithing', 100, 'lapidary'), specOk('building', 50, 'sculptor'), specOf('masonry', 100, 'sculptor')?.name], [true, true, false, 'Sculptor']);
   // a choice whose slice is to come is named, never chosen (AUDIT 29 A17) - the Couturier, the Saddler; PIN MOVED
   // (HUNTERS-MARK): the Trophy Hunter is chosen since its trophy was built (Professions-Arc 58)
   assert.deepEqual([specOk('hunting', 100, 'trophy-hunter'), specOk('outfitting', 100, 'couturier'), specOk('outfitting', 100, 'saddler'), specOk('hunting', 100, 'butcher')], [true, false, false, true]);
-  for (const p of PROFESSIONS) for (const r of SPEC_RANKS) assert.equal(SPECIALISATIONS[p.id][r].length, disciplinesOf(p.id).length > 1 ? 4 : 2, `${p.id} ${r}`);
+  // a merged craft its two disciplines' four a rank, Alchemy a third at 100 (Frugal)
+  const cards = (p, r) => (disciplinesOf(p).length > 1 ? 4 : p === 'alchemy' && r === 100 ? 3 : 2);
+  for (const p of PROFESSIONS) for (const r of SPEC_RANKS) assert.equal(SPECIALISATIONS[p.id][r].length, cards(p.id, r), `${p.id} ${r}`);
 });
 
-test('CRAFT3 law: the crafter\'s limit two of five - a third craft past Journeyman stops at 50, and so does one not specialized in; a gathering track no craft, a discipline asked its craft\'s (a Ring held by Smithing\'s own rank never)', () => {
+test('CRAFT3 law: the crafter\'s limit three of six - a fourth craft past Journeyman stops at 50, and so does one not specialized in; a gathering track no craft, a discipline asked its craft\'s (a Ring held by Smithing\'s own rank never)', () => {
   const held = xpForRank(51) - 1;
-  assert.equal(craftXpCap('provisioning', { smithing: 60, building: 51 }), held);
-  assert.equal(craftXpCap('cooking', { smithing: 60, building: 51 }), held, 'a discipline its craft\'s');
-  assert.equal(craftXpCap('jewelcrafting', { smithing: 60, building: 51 }), PROF_XP_MAX, 'its own craft never counted against it');
-  assert.equal(craftXpCap('provisioning', { smithing: 60, building: 50, mining: 90 }, ['provisioning']), PROF_XP_MAX, 'a gathering track no craft; 50 not past');
+  const three = { smithing: 60, building: 51, alchemy: 70 };
+  assert.equal(craftXpCap('provisioning', three, ['provisioning']), held);
+  assert.equal(craftXpCap('cooking', three, ['provisioning']), held, 'a discipline its craft\'s');
+  assert.equal(craftXpCap('provisioning', { smithing: 60, building: 51 }, ['provisioning']), PROF_XP_MAX, 'two others past: room for a third');
+  assert.equal(craftXpCap('alchemy', { smithing: 60, building: 51, provisioning: 70 }, ['alchemy']), ALCHEMY_RANK_XP[51] - 1, 'Alchemy held on its own curve');
+  assert.equal(craftXpCap('alchemy', { smithing: 60 }), ALCHEMY_RANK_XP[51] - 1, 'Alchemy not specialized in, held on its own curve');
+  assert.equal(craftXpCap('jewelcrafting', three), PROF_XP_MAX, 'its own craft never counted against it');
+  assert.equal(craftXpCap('provisioning', { smithing: 60, building: 51, alchemy: 50, mining: 90 }, ['provisioning']), PROF_XP_MAX, 'a gathering track no craft; 50 not past');
   assert.equal(craftXpCap('provisioning', { smithing: 60, building: 50 }), held, 'a craft not specialized in stops at 50');
   assert.equal(craftXpCap('enchanting', { enchanting: 60, jewelcrafting: 90, masonry: 90 }), PROF_XP_MAX, 'ranks are the tracks\' own - a discipline\'s key none');
 });
@@ -179,12 +188,13 @@ test('CRAFT3 law: each choice acts on its own discipline\'s work - a Master Jewe
 
 // ─── THE SERVICE ─────────────────────────────────────────────────────
 
-test('CRAFT3 service: the merge\'s free change - no Marks, in effect at once, answered `free`, once (the next a paid one); a discipline named is its craft (an older client\'s); the crafter\'s limit holds a dish at 50 behind Smithing and Building', async () => {
+test('CRAFT3 service: the merge\'s free change - no Marks, in effect at once, answered `free`, once (the next a paid one); a discipline named is its craft (an older client\'s); the crafter\'s limit holds a dish at 50 behind Smithing, Building and Alchemy', async () => {
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
   const raw = s.env.DB._raw;
   const mac = await s.seated('Mac');
   raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, updated_at, free_respec) VALUES (?, ?, \'smithing\', ?, \'gemcutter\', 1, 1)').run(mac.id, mac.character, PROF_XP_MAX);
   raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, \'building\', ?, 1)').run(mac.id, mac.character, xpForRank(60));
+  raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, \'alchemy\', ?, 1)').run(mac.id, mac.character, ALCHEMY_RANK_XP[60]);
   raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, \'provisioning\', ?, 1)').run(mac.id, mac.character, xpForRank(51) - 101);   // rank 50, 100 short of the cap
   for (const [m, n] of [['food:meat', 2], ['food:mushroom', 1], ['p1:13', 1]]) raw.prepare('INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, \'own\', ?)').run(mac.id, mac.character, m, n);
   const door = accountProf({ fetch: s.fetch, storage: sessionStorageOf(SESSION_KEY, mac) });
@@ -208,13 +218,15 @@ test('CRAFT3 service: the merge\'s free change - no Marks, in effect at once, an
   assert.ok(cookXp(50) + firstCraftXp(recipeById('stew:north')) > dish.data.xp, 'the cap is what held it');   // PIN MOVED (FIRST-BUDGET)
 });
 
-test('CRAFT3 service source: every track read and credit is the craft\'s - the craft, the smelt, the brew, the seats\' choices; a free change its own row (source pins)', () => {
+test('CRAFT3 service source: every track read and credit is the craft\'s - the craft, the smelt, the mix, the seats\' choices; a free change its own row (source pins)', () => {
   const svc = src('server-account/src/professions.js');
   assert.match(svc, /db\.prepare\(`SELECT \$\{TRACK_COLUMNS\} FROM prof_tracks t WHERE t\.player = \?1 AND t\.char_id = \?2 AND t\.profession = \?3`\)\.bind\(player, character, trackOf\(profession\)\);/);
   assert.match(svc, /const craft = trackOf\(prof\);/);
   assert.match(svc, /\.bind\(player\.id, character, rid, nowS, nonce, trackOf\(r\.xp\)\)\] : \[\]\),/);   // PIN MOVED (AUDIT FB1018f L5-1): the cap read in the statement (craftCapSql), no longer bound
   assert.match(svc, /const profession = trackOf\(asked\);/);
-  assert.match(src('server-account/src/alchemy.js'), /SELECT \?1, \?2, '\$\{trackOf\('alchemy'\)\}', MIN\(\$\{cap\}, xp\), \?4 FROM prof_brews/);   // PIN MOVED (AUDIT FB1018f L5-1): the cap read in the statement
+  const mix = src('server-account/src/mixing.js');
+  assert.match(mix, /const ALCHEMY = trackOf\('alchemy'\);/);
+  assert.match(mix, /SELECT \?1, \?2, '\$\{ALCHEMY\}', MIN\(\$\{cap\}, xp\), \?4 FROM prof_mixes/);   // the cap read in the statement
   const forts = src('server-account/src/seatForts.js');
   assert.match(forts, /t\.profession = '\$\{trackOf\('masonry'\)\}'/);
   assert.match(forts, /t\.profession = '\$\{trackOf\('carpentry'\)\}'/);
@@ -222,7 +234,7 @@ test('CRAFT3 service source: every track read and credit is the craft\'s - the c
 
 // ─── THE PAGE ────────────────────────────────────────────────────────
 
-test('CRAFT3 page: the Professions tab lists the ten; Building\'s four cards a rank, each its discipline\'s name, a free change said "free, once"; its unlocks both disciplines\', each named; the limit "of 2"', async () => {
+test('CRAFT3 page: the Professions tab lists the eleven; Building\'s four cards a rank, each its discipline\'s name, a free change said "free, once"; its unlocks both disciplines\', each named; the limit "of 3"', async () => {
   const { setProfessionsPages, drawProfessionsPage, resetProfPages, unlocksOf } = await import('../../src/ui/professions/profPages.js');
   resetProfPages();
   const tracks = new Map(PROFESSIONS.map((p) => [p.id, { profession: p.id, xp: 0, rank: 0, specs: { 50: null, 100: null }, respec: null }]));
@@ -249,7 +261,7 @@ test('CRAFT3 page: the Professions tab lists the ten; Building\'s four cards a r
     assert.deepEqual(cards.slice(0, 4).map((c) => c.querySelector('.prof-cost')?.textContent ?? null), ['Change: free, once', 'Change: free, once', null, 'Change: free, once']);
     assert.match(root.textContent, /Masonry: Cut Stone, from Rough Stone/);
     assert.match(root.textContent, /Carpentry: Pine: staves, bows, arrows, the Basket, a plain single bed/);
-    assert.match(root.textContent, /Crafts you specialize in: 1 of 2/);
+    assert.match(root.textContent, /Crafts you specialize in: 1 of 3/);
     assert.deepEqual(unlocksOf('building').map(([w, t]) => [w.split(':')[0], t]), [
       ['Carpentry', 1], ['Masonry', 1], ['Carpentry', 2], ['Masonry', 2], ['Carpentry', 3], ['Carpentry', 4], ['Carpentry', 5], ['Carpentry', 6],
     ], 'by tier, a tier\'s first discipline first');

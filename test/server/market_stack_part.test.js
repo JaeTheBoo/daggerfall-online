@@ -34,8 +34,10 @@ async function market() {
     who.at = R.at;
     return who;
   };
-  // a stack of 100 creature ingredients (Wraith Essence), as a loot roll gives them
-  const piece = generateRandomLoot(LOOT_MATRICES.C, { level: 10, gender: 'male' }, seededRng(3)).find((it) => it.group === 'CreatureIngredients1');
+  // a stack of 100 creature ingredients, as a loot roll gives them: a Daedra's Heart, the one creature part the Stores
+  // leave to the pack (the rest are Stores goods, which list from the Stores)
+  const piece = generateRandomLoot(LOOT_MATRICES.C, { level: 10, gender: 'male' }, seededRng(18)).find((it) => it.group === 'CreatureIngredients1');
+  assert.equal(piece?.templateIndex, 53, 'the roll gives a Daedra\'s Heart');
   assert.ok(piece, 'a loot roll gives an ingredient');
   const eve = await seated('Eve', { items: [JSON.parse(JSON.stringify({ ...piece, stackCount: 100 }))] });
   const tom = await seated('Tom', { goldPieces: 5000 });

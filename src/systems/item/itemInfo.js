@@ -41,6 +41,8 @@ import { srand, rand, randomRangeInclusive } from '../../formats/dfRandom.js';  
 import { fullName } from '../../characters/nameHelper.js';   // %an: NameHelper.FullName(race, gender)
 import { soulTrapNameSuffix } from '../mysticism.js';   // F077: ResolveItemLongName's soul arm
 import { potionRecipeByKey } from '../potions.js';   // IM1: %po's producer (GetPotionRecipe)
+import { mixPotionName } from '../mixShown.js';   // a mixed potion's name, as shown
+import { mixRecordOk } from '../../net/mixLaw.js';
 import { bookTitle } from '../books.js';   // IM1: GetBookTitle's legacy-data arm
 import { dfRandPick } from '../../formats/textRsc.js';   // ROAD-A7: GetRandomTokens' dfRand draw
 import { hasArtifactEffect, hasArtifactSubtype, ARTIFACTS } from '../artifactEffects.js';
@@ -543,6 +545,7 @@ export function paintingMacros(info, readVariant) {
  *  at all and the caller falls back to the item's own name. */
 export function potionMacroName(item) {
   if (!isPotion(item) && !isPotionRecipe(item)) return null;
+  if (isPotion(item) && mixRecordOk(item?.mix)) return mixPotionName(item.mix);   // a mixed potion is its own name
   const name = potionRecipeByKey(item?.potionRecipeKey)?.displayName ?? localizedText('unknownPowers', 'Unknown Powers');
   return isPotionRecipe(item) ? name : localizedText('potionOf', 'Potion of %po').replaceAll('%po', () => name);
 }
@@ -603,6 +606,7 @@ const shownSoulName = (soul) => getLocalizedEnemyName(soul, enemyDisplayName(sou
 export function shownItemName(item) {
   const raw = item?.name;
   if (raw == null) return raw;
+  if (mixRecordOk(item.mix)) return mixPotionName(item.mix);   // a mixed potion's, in the player's language
   const name = maskedItemName(String(raw));
   const t = templateByIndex(item.templateIndex);
   if (t && name === t.name) return getLocalizedItemName(t.index, name);
@@ -649,14 +653,14 @@ export function resolveItemName(item) {
  *  result outright rather than decorating it.
  *
  *  The order is DFU's and it matters: an unidentified item or an
- *  artifact returns before any prefix; the two plant groups return
- *  their (northern)/(southern) variant before the material arms can
- *  run at all; a potion answers %po whatever its name was; a quest
- *  parchment answers its signoff; and only the soul trap's suffix is
- *  an APPEND. `longWeaponNameFormatString`, `longArmorNameFormatString`
- *  and `ingredientFormatString` are all "{0} {1}" in the reference
- *  tree (Internal_Strings.csv:1383-1385), and northern/southern read
- *  "(northern)"/"(southern)" (:844-845).
+ *  artifact returns before any prefix; a potion answers %po whatever
+ *  its name was; a quest parchment answers its signoff; and only the
+ *  soul trap's suffix is an APPEND. DFU's plant arm, which adds
+ *  "(northern)" or "(southern)", is left out: here the two variants of
+ *  a plant are one ingredient with one name (itemTemplatesData.js
+ *  SHARED_PLANTS). `longWeaponNameFormatString` and
+ *  `longArmorNameFormatString` are "{0} {1}" in the reference tree
+ *  (Internal_Strings.csv:1383-1384).
  *
  *  `getQuest` is QuestMachine.GetQuest for the parchment arm; a caller
  *  with no quest machine passes none and the plain name stands, which
@@ -694,8 +698,7 @@ function withholdsMaterialPrefix(item) {
  *  materialName for the sub-line - and lost four of them: an arrow, a
  *  helm under HelmAndShieldMaterialDisplay, an artifact and a Legendary
  *  all showed a material DFU withholds, and a potion read "Glass
- *  Bottle", a plant lost its (northern), a soul trap its soul, a quest
- *  letter its signoff. `material` is '' when nothing should say the
+ *  Bottle", a soul trap lost its soul, a quest letter its signoff. `material` is '' when nothing should say the
  *  metal. MAT-SHOW: a Rare or better piece of armour or a weapon still
  *  fills it for the sub-line, while the long name keeps the prefix off
  *  an unidentified drop and off a record's own name. */
@@ -729,17 +732,13 @@ const saysWithheldMaterial = (item) => !item?.artifact && (itemIsIdentified(item
 /** MAT-FILTER: whether the pack says this piece's metal anywhere - in front of its name, inside a maker's mark or a
  *  house's name, or on the sub-line - so a filter by metal never finds a piece by a metal its card withholds. */
 export const itemSaysMaterial = (item) => !!gearMaterialText(item) && (!withholdsMaterialPrefix(item) || saysWithheldMaterial(item));
-function namePartsOf(item, { getQuest = null, differentiatePlantIngredients = true } = {}) {
+function namePartsOf(item, { getQuest = null } = {}) {
   const base = resolveItemName(item);
   if (withholdsMaterialPrefix(item)) {
     // The name stays bare. The metal still goes on the sub-line for Rare and better armour and weapons —
     // an artifact keeps DFU's withhold, and so does an unidentified piece below Rare.
     const material = saysWithheldMaterial(item) ? gearMaterialText(item) : '';
     return { name: base, material };
-  }
-  if (differentiatePlantIngredients) {
-    if (item?.group === 'PlantIngredients1' && item.templateIndex < 18) return { name: formatText(localizedText('ingredientFormatString', '{0} {1}'), base, localizedText('northern', '(northern)')), material: '' };
-    if (item?.group === 'PlantIngredients2' && item.templateIndex < 18) return { name: formatText(localizedText('ingredientFormatString', '{0} {1}'), base, localizedText('southern', '(southern)')), material: '' };
   }
   let material = gearMaterialText(item);
   // PROF3: a Masterwork's name is its maker's mark (bible/06-Systems/Professions-Arc.md 9.2) - "Silverthorn's Mithril

@@ -63,7 +63,7 @@ export const LODESTONE_RECORD = 66;
  *  grey. Every wash is now its hue at full spread, and Lodestone wears one of its own (a rust red), so a boulder's loose
  *  stone - Lodestone's lump as it is - is no Lodestone's. The port's own colours (the nodes are no DFU member): each the hue its metal is read by
  *  - Copper's orange, Silver's cold white, Platinum's pale gold, Moonstone's moonlight, Dwarven Ore's brass, Mithril's
- *  sea-green, Adamantium's violet, Ebony's black, Orichalcum's orc-green. */
+ *  sea-green, Adamantium's violet, Ebony's black, Orichalcum's orc-green, Raw Stalhrim's ice. */
 export const ORE_WASH = Object.freeze({
   'metal:copper': Object.freeze([1.9, 1.0, 0.45]),
   'metal:lodestone': Object.freeze([1.25, 0.6, 0.5]),
@@ -75,6 +75,7 @@ export const ORE_WASH = Object.freeze({
   'ore:adamantium': Object.freeze([1.35, 0.6, 1.85]),
   'ore:ebony': Object.freeze([0.32, 0.28, 0.42]),
   'ore:orichalcum': Object.freeze([0.7, 1.7, 0.5]),
+  'ore:stalhrim': Object.freeze([1.9, 2.4, 2.8]),
 });
 /** VEIN-WASH: a node's flats' wash ([r, g, b]), or null for DFU's own colours - a vein's or a Motherlode's by its ore; a
  *  boulder's loose stone none. */

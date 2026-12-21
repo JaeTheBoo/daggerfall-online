@@ -99,6 +99,7 @@ import { conditionPercentage, itemLongName, shownItemName } from '../systems/ite
 import { effectiveUnitWeightInKg } from '../systems/inventory.js';
 import { templateByIndex } from '../systems/item/itemTemplates.js';
 import { enchantChanceToHitMod, isEnchantedItem, entityImprovedAdrenalineRush } from '../systems/enchantments.js';
+import { blindToHit } from '../systems/spell/potionEffects.js';
 import { stampedTier } from '../systems/rarityTier.js'; // RARE-BREAK1: a piece off the rarity ladder, which the fading rule leaves alone (the leaf - RF1: no formula reads the ladder)
 import {
   entityEnchantArmorMod,
@@ -477,7 +478,8 @@ export function pcaaoSuccessfulHit(attacker, target, chanceToHitMod, struckBodyP
     pcaaoArmorToHit(target, struckBodyPart) +
     pcaaoAdrenalineRushToHit(attacker, target) +
     pcaaoBonusToHit(attacker, target) +
-    enchantChanceToHitMod(attacker) +
+    enchantChanceToHitMod(attacker) -
+    blindToHit(attacker) + // a potion's Blind, beside the striker's own modifier as in the stock core
     pcaaoStatDiffsToHit(attacker, target) +
     pcaaoSkillsToHit(attacker, target, rolls, modules, notes) +
     pcaaoAdjustmentsToHit(target);

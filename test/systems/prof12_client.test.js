@@ -1,15 +1,14 @@
-// PROF12 (2026-10-02) - ALCHEMY AND THE ENCHANTING LAYER AS THE CLIENT MAKES THEM: The Alchemy Station on the Stores page (an
-// Alchemist's, 50 gold a brew; a home's alchemy station) - DFU's twenty by their ranks, a cauldron as the Stores hold it,
-// the Apothecaries' goods bought where it is short, what a brew makes and its Potent chance, a Transmuter's transmutations;
-// The Enchanting Station (a Mages Guild hall, 50 gold a piece; a home's) - the pack's crafted pieces and their Essence,
-// disenchanted pressed twice; the potions as DFU's own (a Potent one named so, stacked apart, drunk at its share); the
-// item maker's gold with Enchanting's share off; the Market tab's Apothecaries' counter; and the done-when, driven through
-// the real Worker: A HEALING BREWED AT AN ALCHEMIST'S FROM THE STORES' RED BERRIES, MERCURY AND THE APOTHECARIES' TROLL'S
-// BLOOD AND ELIXIR VITAE, INTO THE PACK AS DFU'S OWN POTION; A MASTER ALCHEMIST'S POTENT ONE AT +40%; A CRAFTED RING
-// DISENCHANTED INTO ARCANE ESSENCE. Then the hosts' wiring. bible/06-Systems/Professions-Arc.md 3.3, 4.5, 9.3, 37.
+// PROF12 (2026-10-02) - ALCHEMY AND THE ENCHANTING LAYER AS THE CLIENT MAKES THEM: The Alchemy Station's away word and a
+// Transmuter's transmutations (its Potion Maker is test/ui/professions/mixpage.test.js); The Enchanting Station (a Mages Guild
+// hall, 50 gold a piece; a home's) - the pack's crafted pieces and their Essence, disenchanted pressed twice; the potions
+// an old brew still makes, as DFU's own (a Potent one named so, stacked apart, drunk at its share); the item maker's gold
+// with Enchanting's share off; the Market tab's Apothecaries' counter; a mix kept as a craft; and the done-when, driven
+// through the real Worker: A CRAFTED RING DISENCHANTED INTO ARCANE ESSENCE. Then the hosts' wiring.
+// bible/06-Systems/Professions-Arc.md 3.3, 4.5, 9.3, 37.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 import { readFileSync } from 'node:fs';
 
 import { standService, T0, sessionStorageOf } from '../accountDb.mjs';
@@ -18,11 +17,11 @@ import { accountProf, SESSION_KEY, accountRefusalText } from '../../src/net/acco
 import { createProfBook } from '../../src/net/profBook.js';
 import { realmGoldAct } from '../../src/systems/realmSaves.js';   // AUDIT PROF-541 R2-C1
 import { xpForRank, ALCHEMY_FEE, ENCHANT_FEE, stockOf, trackOf, professionName } from '../../src/net/professionLaw.js';   // CRAFT3: trackOf, professionName
-import { potionById, POTENT, enchantGold, potentChance } from '../../src/net/alchemyLaw.js';
+import { potionById, POTENT, enchantGold } from '../../src/net/alchemyLaw.js';
 import { FORT_EFFECT_WORDS, STATION_PROFESSIONS } from '../../src/net/fortLaw.js';
 import { cookXp } from '../../src/net/recipeLaw.js';
 import { potionRecipeKey, potionBundle, POTION_RECIPES } from '../../src/systems/potions.js';
-import { brewItems, brewedText, BREW_KEPT_TEXT } from '../../src/systems/alchemyItems.js';
+import { brewItems, brewedText, potionsMadeOf } from '../../src/systems/alchemyItems.js';
 import { POTION_TEMPLATE_INDEX } from '../../src/systems/loot/loot.js';
 import { itemLongName } from '../../src/systems/item/itemInfo.js';
 import { addItem, splitStack } from '../../src/systems/inventory.js';
@@ -38,7 +37,7 @@ import {
   setProfessionsPages, drawStoresPage, drawProfessionsPage, resetProfPages, enchantGoldPct, _alchemyForTests, ALCHEMY_AWAY_LINE, ENCHANT_AWAY_LINE,
   ESSENCE_STAYS_LINE,   // AUDIT PROF12 E1
   disenchantableOf,   // DISENCHANT-SAID: the station's list, made by the page's module
-  POTENT_NONE_LINE, ENCHANT_FULL_LINE,   // AUDIT PROF-541 B3, B8
+  ENCHANT_FULL_LINE,   // AUDIT PROF-541 B8
 } from '../../src/ui/professions/profPages.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -48,16 +47,11 @@ const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const noWait = () => Promise.resolve();
 const memStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
 const NOON = utcDay(T0) * 86_400 + 12 * 3600;
-const realRandom = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
-async function steered(b, fn) {
-  globalThis.crypto.getRandomValues = (arr) => (arr.byteLength === 4 ? (new Uint8Array(arr.buffer, arr.byteOffset, 4).fill(b), arr) : realRandom(arr));
-  try { return await fn(); } finally { globalThis.crypto.getRandomValues = realRandom; }
-}
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const kit = { el, divider: (w) => el('h3', null, w), meter: () => el('div') };
-function pageOf(draw0 = drawStoresPage) {
+function pageOf(draw0 = drawStoresPage, more = {}) {
   let root = null;
-  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); draw0(root, draw, kit); };
+  const draw = () => { root?.remove?.(); root = el('div'); document.body.append(root); draw0(root, draw, { ...kit, ...more }); };
   draw();
   return {
     draw, text: () => root.textContent,
@@ -71,7 +65,7 @@ const settle = async (state) => { for (let i = 0; i < 400 && (state.crafting || 
 
 // ─── THE DONE-WHEN ───────────────────────────────────────────────────
 
-test('PROF12 DONE WHEN: a Healing brewed at an Alchemist\'s from the Stores\' Red Berries and Mercury and the Apothecaries\' Troll\'s Blood and Elixir Vitae (bought at the station), into the pack as DFU\'s own potion - its key, its price, its bottle; a Master Alchemist\'s Potent one at +40%, named so; a crafted ring disenchanted at a Mages Guild hall, pressed twice, into Arcane Essence - through the real Worker', async (t) => {
+test('PROF12 DONE WHEN: a crafted Gold Ruby Ring disenchanted at a Mages Guild hall - pressed twice, its 2,160 points 21 Arcane Essence into the Stores, 315 Enchanting experience, the piece gone from the pack and its record (mutants: the Essence; the XP; the piece kept)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   resetProfPages();
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on' });
@@ -79,24 +73,14 @@ test('PROF12 DONE WHEN: a Healing brewed at an Alchemist\'s from the Stores\' Re
   const mac = await s.seated('Mac');
   const give = (m, qty) => raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, 'own', ?)
     ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = excluded.qty`).run(mac.id, mac.character, m, qty);
-  const track = (prof, xp, spec50 = null, spec100 = null) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp, spec50 = excluded.spec50, spec100 = excluded.spec100`).run(mac.id, mac.character, prof, xp, spec50, spec100, NOON);
-  raw.prepare('INSERT INTO marks (account, balance) VALUES (?, ?)').run(mac.id, 100);
-  give('p1:16', 1); give('metal:mercury', 1);
+  const track = (prof, xp) => raw.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, spec100, updated_at) VALUES (?, ?, ?, ?, NULL, NULL, ?)
+    ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp`).run(mac.id, mac.character, prof, xp, NOON);
   const door = accountProf({ fetch: s.fetch, storage: sessionStorageOf(SESSION_KEY, mac) });
   const book = createProfBook({ door, storage: memStorage(), character: () => mac.character, now: () => NOON * 1000, sleep: noWait });
   assert.equal((await book.refresh()).ok, true);
   const player = { items: [], gold: 500 };
-  const paid = [];
-  const mint = (data, kept) => { for (const it of brewItems(data)) addItem(player.items, it, 'back'); paid.push(kept?.fee); };
   setProfessionsPages({
-    book, name: (k) => materialLabel(k), withdraw: async () => ({ ok: true, text: '' }), purse: () => player.gold, marks: () => book.state.marks ?? 100, marksOpen: () => true,
-    alchemy: () => ({ kind: 'shop', fee: ALCHEMY_FEE }),
-    brew: async (potion, keys) => {
-      const r = await book.brew(potion, keys, { fee: ALCHEMY_FEE }, mint);
-      return r.ok ? { ok: true, text: `${brewedText(r.data)} (+${r.data.xp} ${professionName('alchemy')} XP).` } : { ok: false, text: r.kept ? BREW_KEPT_TEXT : accountRefusalText(r.error) };   // PIN MOVED (CRAFT3): world.js's word - the brew raises Provisioning, Alchemy's craft
-    },
-    stock: async (key, qty, counter) => { const r = await book.stock(key, qty); return r.ok ? { ok: true, text: `Bought from the ${counter}.` } : { ok: false, text: accountRefusalText(r.error) }; },
+    book, name: (k) => materialLabel(k), withdraw: async () => ({ ok: true, text: '' }), purse: () => player.gold,
     enchanter: () => ({ kind: 'shop', fee: ENCHANT_FEE }),
     disenchantable: () => player.items.filter((it) => it.provenance).map((it) => ({ provenance: it.provenance, name: itemLongName(it), points: 2160, essence: 21, recipe: it.recipe })),
     // PIN MOVED (INT16, Integrity-Arc section 7): a disenchant is a progression claim, asked of the account's SEATED realm
@@ -110,43 +94,6 @@ test('PROF12 DONE WHEN: a Healing brewed at an Alchemist\'s from the Stores\' Re
   });
   const page = pageOf();
   try {
-    assert.match(page.text(), /The Alchemy Station/);
-    assert.match(page.text(), /ProvisioningNovice 0[^]*?The alchemist's station - 25 gold a brew\. 2 potions a brew\. Potent 0% \(\+25% magnitude or duration\)\. \+5% for each herb picked unbruised\./);   // PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence;   // PIN MOVED (CRAFT-PAYS): 25 gold and a Novice's two. PIN MOVED (CRAFT3): the station reads Provisioning, Alchemy's craft's track
-    assert.equal(page.recipe('Healing').textContent, 'Healingneeds ingredientsFirst-time bonus');   // PIN MOVED (CRAFT-HALL): its first-time bonus still to earn
-    assert.equal(page.recipe('Invisibility').textContent, 'Invisibilityrank 70');
-    page.recipe('Healing').onclick();
-    assert.match(page.text(), /Healing - rank 0Red Berries \(northern\) 1 \/ 1 \(1 stored\)Troll's Blood 0 \/ 1 \(0 stored\)Buy 1 from the Apothecaries - 4 silver/);
-    assert.equal(page.button('Brew').disabled, true, 'short of its Troll\'s Blood');
-    page.button('Buy 1 from the Apothecaries - 4 silver').onclick();
-    await settle(_alchemyForTests());
-    page.draw();
-    page.button('Buy 1 from the Apothecaries - 6 silver').onclick();
-    await settle(_alchemyForTests());
-    page.draw();
-    assert.deepEqual([book.held('reagent:troll-blood'), book.held('reagent:elixir-vitae')], [1, 1], 'the counter\'s goods in the Stores');
-    assert.match(page.text(), /2 potions a brew\. Potent 0% \(\+25% magnitude\) - and \+5% for each of its herbs you picked unbruised\. 20 Provisioning experience, plus a 3,171 first-time bonus\./);   // PIN MOVED (CRAFT-HALL): the real Worker says it is still to earn;   // PIN MOVED (CRAFT3): the XP is Provisioning's; PIN MOVED (FIRST-BUDGET): Provisioning's share
-    page.button('Brew').onclick();
-    await settle(_alchemyForTests());
-    assert.equal(player.items.length, 1);
-    const [bottle] = player.items;
-    assert.equal(bottle.stackCount, 2, 'PIN MOVED (CRAFT-PAYS): a Novice\'s brew two bottles, one stack');
-    assert.deepEqual([bottle.group, bottle.templateIndex, bottle.potionRecipeKey, bottle.value, bottle.potent, itemLongName(bottle)],
-      ['UselessItems1', POTION_TEMPLATE_INDEX, potionById('healing').key, 50, undefined, 'Potion of Healing'], 'DFU\'s own Healing');
-    assert.deepEqual(paid, [ALCHEMY_FEE], 'the fee kept with the brew and paid as its potion was bottled');
-    assert.equal(book.track('alchemy').xp, 3191);   // PIN MOVED (FIRST-BUDGET): 20 and Provisioning's 3,171
-    page.draw();
-    assert.match(page.text(), /You brewed 2 Potions of Healing \(\+3191 Provisioning XP\)\./);   // PIN MOVED (CRAFT-PAYS)   // PIN MOVED (CRAFT3): the world's word names the track it raised
-    // A MASTER ALCHEMIST'S: three potions, Potent at +40%
-    track('provisioning', xpForRank(100), null, 'master-alchemist');   // PIN MOVED (CRAFT3): the Master Alchemist stands under Provisioning, Alchemy's craft's track
-    for (const k of ['p1:16', 'metal:mercury', 'reagent:troll-blood', 'reagent:elixir-vitae']) give(k, 1);
-    assert.equal((await book.refresh({ force: true })).ok, true);
-    page.draw();
-    page.recipe('Healing').onclick();
-    assert.match(page.text(), /ProvisioningMaster 100[^]*?3 potions a brew\. Potent 20% \(\+40% magnitude or duration\)/);   // PIN MOVED (CRAFT3): Provisioning's rank;// PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
-    await steered(0x00, async () => { page.button('Brew').onclick(); await settle(_alchemyForTests()); });
-    const potent = player.items.find((it) => it.potent === 40);
-    assert.deepEqual([potent?.stackCount ?? 1, potent?.value, itemLongName(potent)], [3, 70, 'Potent Potion of Healing'], 'three, stacked apart from the plain one; worth its share more');
-    assert.equal(player.items.length, 2, 'the plain and the Potent: two stacks');
     // A RING DISENCHANTED: pressed twice, the Essence the Stores', the piece gone
     track('smithing', xpForRank(25));   // PIN MOVED (CRAFT3): a Ring's rank read on Smithing, Jewelcrafting's craft's track
     give('metal:gold', 1); give('gem:ruby', 1);
@@ -172,8 +119,8 @@ const _shutForTests = () => { _stubBook.state.open = false; };
 function stubPages({ alchemy = null, enchanter = null, alchemyTrack = { rank: 0, specs: { 50: null, 100: null } }, enchantingTrack = { rank: 0, specs: { 50: null, 100: null } }, held: heldIn = {}, over = {} } = {}) {
   resetProfPages();
   const held = new Map(Object.entries(heldIn));
-  // PIN MOVED (CRAFT3): the stub book as profBook's - its tracks keyed by track ('provisioning' Alchemy's), a discipline asked its craft's
-  const tracks = new Map([['provisioning', { profession: 'provisioning', xp: xpForRank(alchemyTrack.rank), ...alchemyTrack }], ['enchanting', { profession: 'enchanting', xp: xpForRank(enchantingTrack.rank), ...enchantingTrack }]]);
+  // the stub book as profBook's - its tracks keyed by track, a discipline asked its craft's
+  const tracks = new Map([['alchemy', { profession: 'alchemy', xp: ALCHEMY_RANK_XP[alchemyTrack.rank], ...alchemyTrack }], ['enchanting', { profession: 'enchanting', xp: xpForRank(enchantingTrack.rank), ...enchantingTrack }]]);
   const book = {
     state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0, high: 0 } }, stale: () => false, refresh: async () => ({ ok: true }),
     held: (k) => held.get(k) ?? 0, track: (p) => tracks.get(trackOf(p)) ?? { profession: trackOf(p), xp: 0, rank: 0, specs: { 50: null, 100: null } }, pendingWithdrawals: 0, pendingCrafts: 0, choose: async () => ({ ok: true }),
@@ -182,7 +129,7 @@ function stubPages({ alchemy = null, enchanter = null, alchemyTrack = { rank: 0,
   _stubBook = book;
   setProfessionsPages({
     book, name: (k) => k, withdraw: async () => ({ ok: true, text: '' }), purse: () => 1000,
-    alchemy: () => alchemy, brew: async (p, k) => { calls.push(['brew', p, k]); return { ok: true, text: 'brewed' }; },
+    alchemy: () => alchemy, mix: async (k, n, name) => { calls.push(['mix', k, n, name]); return { ok: true, text: 'mixed' }; },
     smelt: async (id, n) => { calls.push(['smelt', id, n]); return { ok: true, text: 'turned' }; },
     enchanter: () => enchanter, disenchantable: () => [{ provenance: 'aaaaaaaaaaaaaaaa', name: 'Iron Longsword', points: 600, essence: 6, recipe: 'longsword:iron' }],
     disenchant: async (pv) => { calls.push(['disenchant', pv]); return { ok: true, text: 'apart' }; },
@@ -191,36 +138,34 @@ function stubPages({ alchemy = null, enchanter = null, alchemyTrack = { rank: 0,
   return { calls, held };
 }
 
-test('PROF12 pages: The Alchemy Station - away, the word; at a home\'s, no fee; DFU\'s twenty by their price\'s ranks; a cauldron filled from the herb group held more of; Brew asks the potion and its keys; the brews a rank makes (the Apothecaries\' goods alone one - AUDIT PROF-541 R2-S1); a Transmuter\'s transmutations (two of a metal and a Mercury - AUDIT PROF12 E3), none for another', async () => {
+test('PROF12 pages: The Alchemy Station - away, the word; at a home\'s, no fee and the Potion Maker\'s button, which opens it through the menu\'s door; a Transmuter\'s transmutations at an Alchemist\'s, Tin to Copper asked by the smelt; one without the choice told of it (mutants: the away word; the transmute rows; the button gone)', async () => {
   stubPages();
   let page = pageOf();
   assert.ok(page.text().includes(ALCHEMY_AWAY_LINE));
   page.done();
-  const { calls } = stubPages({ alchemy: { kind: 'home', fee: 0 }, alchemyTrack: { rank: 50, specs: { 50: 'brewer', 100: null } },
-    held: { 'p2:16': 2, 'p1:16': 1, 'reagent:troll-blood': 1, 'reagent:elixir-vitae': 1, 'metal:mercury': 1 } });
+  stubPages({ over: { apparatus: () => [704, 708] } });
   page = pageOf();
-  assert.match(page.text(), /ProvisioningJourneyman 50[^]*?Your alchemy station\. 3 potions a brew\. Potent 0%/);   // PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence;   // PIN MOVED (CRAFT3): the station reads Provisioning, Alchemy's craft's track
-  for (const [name, rank] of [['Stamina', 0], ['Resist Fire', 10], ['Cure Disease', 25], ['Levitation', 40], ['Shadow Form', 55], ['Invisibility', 70], ['Purification', 90]]) {
-    assert.equal(page.recipe(name).textContent, `${name}${rank <= 50 ? 'needs ingredients' : `rank ${rank}`}`, 'open at Journeyman to rank 40, shut above it');
-  }
-  assert.equal(page.recipe('Healing').textContent, 'Healingcan brew now');
-  page.recipe('Healing').onclick();
-  assert.match(page.text(), /p2:16 1 \/ 1 \(2 stored\)/, 'the southern Red Berries - the more held');
-  page.button('Brew').onclick();
-  await settle(_alchemyForTests());
-  assert.deepEqual(calls, [['brew', 'healing', ['p2:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury']]]);
-  // AUDIT PROF-541 R2-S1: a Brewer's three - but the Apothecaries' goods alone brew one, and the station says so
-  assert.match(page.text(), /3 potions a brew\. Potent 0%/, 'the Healing\'s three');
-  assert.match(page.text(), /picked unbruised\. A potion made only from the Apothecaries' goods brews just one\./);
-  page.recipe('Levitation').onclick();
-  assert.match(page.text(), /A potion a brew\. Potent 0%/, 'Levitation\'s cauldron is the counter\'s alone: one');
-  page.recipe('Healing').onclick();
+  assert.ok(page.text().includes(ALCHEMY_AWAY_LINE), 'an Alembic and a Retort mix nothing alone');
+  page.done();
+  stubPages({ over: { apparatus: () => [701] } });
+  page = pageOf();
+  assert.ok(page.text().includes('Your own Mortar and Pestle. No fee.') && !page.text().includes(ALCHEMY_AWAY_LINE), "away, the pack's own Mortar");
+  page.done();
+  const opened = [];
+  stubPages({ alchemy: { kind: 'home', fee: 0 }, alchemyTrack: { rank: 50, specs: { 50: 'brewer', 100: null } }, over: { openMixer: () => opened.push('mixer') } });
+  page = pageOf(drawStoresPage, { door: (fn) => fn() });
+  assert.match(page.text(), /Your alchemy station\./);
+  page.button('Open the Potion Maker').onclick();
+  assert.deepEqual(opened, ['mixer'], 'the window opened through the door');
+  page.done();
+  page = pageOf();
+  assert.equal(page.button('Open the Potion Maker'), null, 'no door, no button');
   assert.match(page.text(), /A Transmuter \(an Alchemy choice at 100\) turns two of a metal and a Mercury/);
   assert.equal(page.button('Transmute'), null);
   page.done();
   const { calls: calls2 } = stubPages({ alchemy: { kind: 'shop', fee: ALCHEMY_FEE }, alchemyTrack: { rank: 100, specs: { 50: 'distiller', 100: 'transmuter' } }, held: { 'metal:tin': 3, 'metal:mercury': 1 } });
   page = pageOf();
-  assert.match(page.text(), /ProvisioningMaster 100[^]*?3 potions a brew\. Potent 30% \(\+25% magnitude or duration\)/, 'Master\'s 20 and a Distiller\'s 10');   // PIN MOVED (CRAFT3): Provisioning's rank
+  assert.match(page.text(), /The alchemist's station - \d+ gold a mix\./);
   assert.match(page.text(), /metal:copper2 metal:tin \(3\) \+ 1 metal:mercury \(1\)/, 'Tin to Copper, its inputs as the Stores hold them');
   assert.match(page.text(), /metal:silver2 metal:copper \(0\) \+ 1 metal:mercury \(1\)/);
   const go = page.button('Transmute');
@@ -270,33 +215,31 @@ test('PROF12 pages: The Enchanting Station - away, the word; at a Mages Guild ha
   assert.equal(enchantGold(501, 10), 451, 'rounded up');
 });
 
-test('PROF12 pages: Alchemy and Enchanting practised on the Professions page - their cards chosen at their ranks, Alchemy\'s unlocks by DFU\'s twenty, how each is practised said', () => {
+test('PROF12 pages: Alchemy and Enchanting practised on the Professions page - their cards chosen at their ranks, Alchemy\'s unlocks by the effects its rank shows, how each is practised said', () => {
   stubPages({ alchemyTrack: { rank: 100, specs: { 50: null, 100: null } } });
   const src0 = src('src/ui/professions/profPages.js');
-  // PIN MOVED (CRAFT3): PRACTISED is the ten tracks - Alchemy practised as Provisioning's, beside Enchanting
-  assert.match(src0, /const PRACTISED = Object\.freeze\(\['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'enchanting'\]\);/);
+  // PRACTISED is the eleven tracks - Alchemy practised as a craft of its own, beside Enchanting
+  assert.match(src0, /const PRACTISED = Object\.freeze\(\['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting'\]\);/);
   const page = pageOf(drawProfessionsPage);
   try {
-    page.buttonStarting('Provisioning').onclick();   // PIN MOVED (CRAFT3): Alchemy's brewing is the Provisioning track's pane
+    page.buttonStarting('Alchemy').onclick();   // Alchemy's own pane
     page.draw();
-    assert.match(page.text(), /Brewer3 potions a brew at Journeyman\./);
-    // PIN MOVED (CRAFT3): a merged craft's four cards a rank, each named for its discipline (prof-of)
-    const cards = [...document.body.querySelectorAll('.prof-specs')].map((c) => [...c.querySelectorAll('.prof-spec')].map((b) => [b.querySelector('b').textContent, b.querySelector('.prof-of')?.textContent ?? null]));
+    assert.match(page.text(), /BrewerEach potion has a 15% chance to come out twice\./);
+    // one discipline: its own cards, two at 50 and three at 100 in one row, none named for a discipline
+    const cards = [...document.body.querySelectorAll('.prof-specs')].map((c) => [c.className, [...c.querySelectorAll('.prof-spec')].map((b) => [b.querySelector('b').textContent, b.querySelector('.prof-of')?.textContent ?? null, b.disabled])]);
     assert.deepEqual(cards, [
-      [['Brewer', 'Alchemy'], ['Distiller', 'Alchemy'], ['Cook', 'Cooking'], ['Field Cook', 'Cooking']],
-      [['Master Alchemist', 'Alchemy'], ['Transmuter', 'Alchemy'], ['Chef', 'Cooking'], ['Provisioner', 'Cooking']],
+      ['prof-specs', [['Brewer', null, false], ['Distiller', null, false]]],
+      ['prof-specs three', [['Master Alchemist', null, false], ['Transmuter', null, false], ['Frugal', null, false]]],
     ]);
-    assert.match(page.text(), /Alchemy: Orc Strength, Stamina, Healing, Water Walkingrank 0/);   // PIN MOVED (CRAFT3): each unlock its discipline's name
-    assert.match(page.text(), /Alchemy: Purificationrank 90/);   // PIN MOVED (CRAFT3): as above
-    // PIN MOVED (CRAFT3): the Unlocks both disciplines' lines, by the rank each opens at (unlocksOf) - Alchemy's first on a tie
-    // PIN MOVED (CRAFT-HALL): the unlocks' rows, not the What raises rows beside them (prof-raise)
+    assert.match(page.text(), /FrugalEach ingredient has a 20% chance not to be spent\./);
+    assert.doesNotMatch(page.text(), /Comes with potion mixing/);
+    // the Unlocks' rows, not the What raises rows beside them (prof-raise), by the rank each opens at (unlocksOf)
     assert.deepEqual([...document.body.querySelector('.prof-pane').querySelectorAll('.px-stat')].filter((r) => !r.className.includes('prof-raise')).map((r) => r.textContent), [
-      'Alchemy: Orc Strength, Stamina, Healing, Water Walkingrank 0', 'Cooking: Hunter\'s Stew, Fisherman\'s Supperrank 0',
-      'Alchemy: Resist Fire, Resist Frost, Resist Shock, Restore Powerrank 10', 'Cooking: Orchard Tartrank 10',
-      'Alchemy: Slow Falling, Water Breathing, Cure Disease, Heal Truerank 25', 'Alchemy: Resist Poison, Free Action, Levitationrank 40',
-      'Alchemy: Chameleon Form, Shadow Form, Cure Poisonrank 55', 'Alchemy: Invisibilityrank 70', 'Cooking: Feast of the Hearthrank 70', 'Alchemy: Purificationrank 90',
+      'Mixing potions; the first effect of each ingredientrank 0', 'The second effect of each ingredientrank 50',
+      'The third effect of each ingredientrank 75', 'The fourth effect of each ingredientrank 90',
     ]);
-    assert.match(page.text(), /Brew on the Crafting page at an alchemy station/);   // VOICE1 (PIN MOVED): the same law in plain words; PIN MOVED (PLAIN-TEXT)
+    assert.doesNotMatch(page.text(), /Cook at any lit fire/, 'cooking is Provisioning\'s word');
+    assert.match(page.text(), /Mix potions in the Potion Maker at an alchemy station/);   // VOICE1 (PIN MOVED): the same law in plain words; PIN MOVED (PLAIN-TEXT)
     assert.doesNotMatch(page.text(), /not practiced yet/);   // PIN MOVED (AUDIT TAMRIEL-WIDE D6): the line names no place
     page.buttonStarting('Enchanting').onclick();
     page.draw();
@@ -327,12 +270,12 @@ test('PROF12 items: a brew\'s potions are DFU\'s own (createPotion - its key, pr
   const e = bundle.effects[0];
   assert.deepEqual([e.magnitudeBaseLow, e.magnitudeLevelBase], [5, 9]);
   const src0 = src('src/scenes/hostMagic.js');
-  assert.match(src0, /drinkPotion\(recipeKey, potent = 0\) \{\n\s*const plain = potionBundle\(recipeKey\);\n\s*if \(!plain\) return null;\n[^\n]*(?:\s*\/\/[^\n]*\n)+\s*const bundle = potent \? \{ \.\.\.plain, effects: plain\.effects\.map\(\(e\) => potentEffect\(e, potent, castingLevel\(playerEntity\)\)\) \} : plain;/);
+  assert.match(src0, /drinkPotion\(recipeKey, potent = 0, mix = null\) \{\n\s*const plain = bottleBundle\(recipeKey, mix\);\n\s*if \(!plain\) return null;\n\s*const level = castingLevel\(playerEntity\);\n(?:\s*\/\/[^\n]*\n)+\s*const bundle = potent \? \{ \.\.\.plain, effects: plain\.effects\.map\(\(e\) => potentEffect\(e, potent, level\)\) \} : plain;/);
   const drunk = [];
   const bag = [{ ...potent[0], stackCount: 1 }];
   useItem(bag[0], bag, { drinkPotion: (key, share) => { drunk.push([key, share]); return 'Healing'; } });
   assert.deepEqual(drunk, [[healing.key, 25]]);
-  for (const f of ['src/scenes/world.js', 'src/scenes/exterior.js', 'src/scenes/dungeonContext.js']) assert.match(src(f), /drinkPotion: \(key, potent\) => magic\.drinkPotion\(key, potent\),/, f);
+  for (const f of ['src/scenes/world.js', 'src/scenes/exterior.js', 'src/scenes/dungeonContext.js']) assert.match(src(f), /drinkPotion: \(key, potent, mix\) => magic\.drinkPotion\(key, potent, mix\),/, f);
   assert.equal(POTION_RECIPES.length, 20);
   assert.ok(isDeclaredItemField('potent'), 'the share a declared item field');
   assert.deepEqual([ITEM_FIELDS.potent.kind, ITEM_FIELDS.potent.min, ITEM_FIELDS.potent.max], ['int', 25, 40]);
@@ -357,41 +300,42 @@ test('PROF12 goods: the Apothecaries\' sixteen withdraw as DFU\'s own ingredient
 
 // ─── THE BOOK ────────────────────────────────────────────────────────
 
-test('PROF12 book: a brew is kept as a craft - a lost answer asked again with the same id is the same brew, its potions bottled once on the answer; one at a time beside a craft; a disenchant\'s id the piece\'s until an answer comes', async () => {
+test('PROF12 book: a mix is kept as a craft - a lost answer asked again with the same id is the same mix, its potions bottled once on the answer; a disenchant\'s id the piece\'s until an answer comes', async () => {
   const asked = [];
   let lose = 1;
+  const record = { e: [['restoreHealth', 41, 0]] };
   const door = {
     account: () => 'acct-1',
-    brew: async (c, potion, keys, rid, seat) => {
-      asked.push([potion, keys, rid, seat]);
+    mix: async (c, keys, tries, name, rid) => {
+      asked.push([keys, tries, name, rid]);
       if (lose-- > 0) return { ok: false, error: 'offline' };
-      return { ok: true, data: { potion, keys, count: 2, potent: 25, unbruised: 0, steps: 0, xp: 20, first: false, track: null, stores: [] } };
+      return { ok: true, data: { keys, tries, record, made: 2, failed: 0, spent: [2, 2], worth: 9, xp: 20, found: 0, track: null, stores: [] } };
     },
-    disenchant: async (c, pv, rid) => { asked.push(['disenchant', pv, rid]); return asked.filter((a) => a[0] === 'disenchant').length === 1 ? { ok: false, error: 'offline' } : { ok: true, data: { essence: 6, xp: 5, store: { material: 'essence:arcane', own: 6, bought: 0 }, track: null } }; },
+    disenchant: async (c, pv, rid) => { asked.push(['disenchant', pv, rid]); return asked.filter((a) => a[0] === 'disenchant').length === 1 ? { ok: false, error: 'offline' } : { ok: true, data: { essence: 6, xp: 5, store: { material: 'essence:arcane', own: 6, bought: 0, gold: 0 }, track: null } }; },
   };
   const storage = memStorage();
   const book = createProfBook({ door, storage, character: () => 'c1', now: () => 0, sleep: noWait });
   const minted = [];
-  const r = await book.brew('healing', ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'], { fee: 50, seat: 3021 }, (data, kept) => minted.push(...brewItems(data).map((it) => [it.potent, kept.fee])));
+  const r = await book.mix([], 2, 'Second Wind', { fee: 50 }, (data, kept) => minted.push(...potionsMadeOf(data).map((it) => [it.mix, kept.fee])));
   assert.equal(r.ok, true, JSON.stringify(r));
-  assert.equal(asked[0][2], asked[1][2], 'the same id');
-  assert.deepEqual(asked[1].slice(0, 2).concat(asked[1][3]), ['healing', ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'], 3021]);
-  assert.deepEqual(minted, [[25, 50], [25, 50]], 'two Potent potions, the fee with them - once');
+  assert.equal(asked[0][3], asked[1][3], 'the same id');
+  assert.deepEqual(asked[1].slice(0, 3), [[], 2, 'Second Wind']);
+  assert.deepEqual(minted, [[record, 50], [record, 50]], 'two potions, the fee with them - once');
   assert.equal(book.pendingCrafts, 0);
   const d1 = await book.disenchant('aaaaaaaaaaaaaaaa');
   assert.equal(d1.ok, true, 'the book\'s own retry');
   const ds = asked.filter((a) => a[0] === 'disenchant');
   assert.equal(ds[0][2], ds[1][2], 'the same id');
   assert.equal(book.held('essence:arcane'), 6);
-  assert.match(src('src/net/accountClient.js'), /brew: \(character, potion, keys, rid, seat = null, st = null\) => post\('\/v1\/prof\/brew', \{ character, potion, keys, rid, \.\.\.\(seat == null \? \{\} : \{ seat \}\), \.\.\.stationWord\(st\) \}\),/);
+  assert.match(src('src/net/accountClient.js'), /mix: \(character, keys, tries, name, rid, st = null, away = false, use = null\) =>\s+post\('\/v1\/prof\/mix', \{ character, keys, tries, rid, \.\.\.\(name \? \{ name \} : \{\}\), \.\.\.\(away \? \{ away: true \} : \{\}\), \.\.\.\(use \? \{ use \} : \{\}\), \.\.\.stationWord\(st\) \}\),/);
   assert.match(accountRefusalText('prof-transmuter'), /Only a Transmuter/);
   assert.match(accountRefusalText('prof-no-essence'), /Arcane Essence/);
-  assert.match(accountRefusalText('bad-brew'), /no such potion/);
+  assert.match(accountRefusalText('prof-brew-retired'), /Mix your potions in the Potion Maker\./);
 });
 
 // ─── THE WIRING ──────────────────────────────────────────────────────
 
-test('PROF12 wiring: the alchemy station an Alchemist\'s (open for trade) or a home\'s; the enchanting station a Mages Guild hall or a home\'s; the world brews there through the book (its fee, the Apothecary\'s town), transmutes at it by the smelt, mints a brew\'s potions, disenchants the pack\'s pieces; the item maker reads Enchanting\'s share; the service\'s routes stand', () => {
+test('PROF12 wiring: the alchemy station an Alchemist\'s (open for trade) or a home\'s; the enchanting station a Mages Guild hall or a home\'s; the world mixes there through the book (its fee), transmutes at it by the smelt, mints a brew\'s potions, disenchants the pack\'s pieces; the item maker reads Enchanting\'s share; the service\'s routes stand', () => {
   const m = src('src/scenes/worldModes.js');
   assert.match(m, /if \(interiorBuilding\.buildingType === BUILDING_TYPES\.Alchemist\) return interiorBuilding\.insideOpenShop === false \? null : \{ kind: 'shop', fee: ALCHEMY_FEE \};/);
   assert.match(m, /if \(stationOwnerHere\(\) && interiorDecor\.list\(\)\.some\(\(p\) => p\?\.station === 'alchemy'\)\) return \{ kind: 'home', fee: 0 \};/);   // PIN MOVED (FB1018D HOME-BENCH, test/scenes/fb1018d_homebench.test.js): a home's stations serve its owner's account
@@ -401,10 +345,13 @@ test('PROF12 wiring: the alchemy station an Alchemist\'s (open for trade) or a h
   assert.match(src('src/ui/item/itemMakerWindow.js'), /enchantDecision\(this\.selected, this\.powers, this\.sideEffects, \{\n\s*gold: this\.gold\(\),\n\s*discountPct: this\.goldDiscountPct\(\),\n\s*souls: this\._souls,\n\s*\}\)/);   // PIN MOVED (RPT1026-PROGRESS SOUL-HELD, test/ui/rpt1026_progress_ui.test.js): and the souls the pack holds now
   const w = hostText('src/scenes/world.js');
   assert.match(w, /alchemy: \(\) => host\.modes\?\.alchemyHere\?\.\(\) \?\? null,/);
-  assert.match(w, /const myHall = \(profession\) => hallStepsFor\(seatHere\(host\._musicLoc\?\.mapTableData\?\.mapId\), host\.guildBook\?\.guild\?\.id \?\? null, profession\);\n\s*const alchemyHall = \(\) => myHall\('alchemy'\);/);   // PIN MOVED (AUDIT PROF-541 R2-H1): the guard fortLaw.js hallStepsFor's (prof9_client.test.js drives it)
-  assert.match(w, /const \{ seat \} = alchemyHall\(\);\n\s*const press = fees\.press\('alchemy', f\.fee > 0 \? f\.fee : 0\);\n\s*const r = await profBook\.brew\(potion, keys, \{ fee: f\.fee > 0 && !press\.home \? f\.fee : 0, seat, pay: press\.pay \}, profMintCraft\);/);
-  assert.match(w, /alchemySteps: \(\) => alchemyHall\(\)\.steps,/, 'AUDIT PROF-541 B4: the station\'s line says the steps the service adds');
-  assert.match(w, /if \(typeof data\?\.potion === 'string'\) \{\n\s*const potions = brewItems\(data\);/);
+  assert.match(w, /const r = await profBook\.mix\(keys, tries, name, \{ fee: press && !press\.home \? fee : 0, pay: press\?\.pay \?\? null, away: !f, land, use \}, profMintCraft\);/);
+  assert.match(w, /openMixer: \(\) => openPotionMixer\(\),/, 'the Crafting page\'s button opens the Potion Maker');
+  assert.match(w, /const tools = use \? mixToolsChosen\(mixApparatusOf\(playerEntity\.items\), use, !!f\) : packTools\(playerEntity\.items, !!f\);/, 'the apparatus chosen, read as the service reads it');
+  assert.match(w, /const land = \(\) => recordLacks\(playerEntity\.items, use\);/, 'a save first where the record lacks one chosen');   // away from a station, the pack's own Mortar, at no fee
+  assert.match(w, /mixer: \(\) => \(\{ intelligence: playerEntity\.stats\?\.intelligence \?\? 0, luck: playerEntity\.stats\?\.luck \?\? 0 \}\),/, 'the base stats the service reads');
+  assert.doesNotMatch(w, /alchemyHall|alchemySteps|profBook\.brew\(/, 'no brew, and no hall step for a mix');
+  assert.match(w, /const potions = potionsMadeOf\(data\);\n\s*if \(potions\) \{/);
   assert.match(w, /const f = \(alch \? host\.modes\?\.alchemyHere\?\.\(\) : mason \?/);
   assert.match(w, /r = await profBook\.disenchant\(provenance, null, \{ pay: press\.pay \}\);\n\s*if \(r\?\.ok && here\(\) && !r\.elsewhere\) takeOut\(\);/);
   assert.match(w, /if \(at >= 0\) out = \{ piece: playerEntity\.items\.splice\(at, 1\)\[0\], at \};/);
@@ -490,53 +437,25 @@ test('AUDIT PROF12 A2 client: a quick slot keeps a Potent potion and a plain one
   clearQuickslots();
 });
 
-test('AUDIT PROF12 A3 client (Mac: "Potent lasts longer"): a Potent potion whose magnitude is DFU\'s default says it lasts longer - the brew\'s word and the station\'s line; one with a magnitude its share of magnitude; the station\'s line before a potion is picked both', () => {
+test('AUDIT PROF12 A3 client (Mac: "Potent lasts longer"): a Potent potion whose magnitude is DFU\'s default says it lasts longer - the brew\'s word, which an old brew asked again still says; one with a magnitude its share of magnitude; the station\'s line before a potion is picked both', () => {
   assert.equal(brewedText({ potion: 'resistFire', count: 1, potent: 25 }), 'You brewed a Potent Potion of Resist Fire (lasts 25% longer)');
   assert.equal(brewedText({ potion: 'invisibility', count: 3, potent: 40 }), 'You brewed 3 Potent Potions of Invisibility (lasts 40% longer)');
   assert.equal(brewedText({ potion: 'healing', count: 1, potent: 25 }), 'You brewed a Potent Potion of Healing (+25% magnitude)');
   assert.equal(brewedText({ potion: 'resistFire', count: 1, potent: 0 }), 'You brewed a Potion of Resist Fire');
-  stubPages({ alchemy: { kind: 'home', fee: 0 }, alchemyTrack: { rank: 100, specs: { 50: null, 100: 'master-alchemist' } } });
-  const page = pageOf();
-  try {
-    assert.match(page.text(), /ProvisioningMaster 100[^]*?3 potions a brew\. Potent 20% \(\+40% magnitude or duration\)/);   // PIN MOVED (CRAFT3): Provisioning's rank;// PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
-    page.recipe('Resist Fire').onclick();
-    assert.match(page.text(), /3 potions a brew\. Potent 20% \(lasts 40% longer\)/);
-    page.recipe('Healing').onclick();
-    assert.match(page.text(), /3 potions a brew\. Potent 20% \(\+40% magnitude\)/);
-  } finally { page.done(); setProfessionsPages(null); }
 });
 
 
 // ─── AUDIT PROF12 (2026-10-03) ───────────────────────────────────────
 
-test('AUDIT PROF12 P1: the Apothecary\'s words say each profession\'s step as the law gives it - a piece of jewellery a quality step a tier, a dish half again the XP (twice at tier 2: recipeLaw cookXp), a brew +10% Potent chance a tier (alchemyLaw potentChance) - never a quality step for a dish or a brew', () => {
-  assert.equal(FORT_EFFECT_WORDS.apothecary(1), 'members\' jewelry here a quality step better, their dishes half again the XP, their brews +10% Potent chance');
-  assert.equal(FORT_EFFECT_WORDS.apothecary(2), 'members\' jewelry here 2 quality steps better, their dishes twice the XP, their brews +20% Potent chance');
+test('AUDIT PROF12 P1: the Apothecary\'s words say each profession\'s step as the law gives it - a piece of jewellery a quality step a tier, a dish half again the XP (twice at tier 2: recipeLaw cookXp); an alchemist none, the brew retired (mutants: a word unread; Alchemy listed)', () => {
+  assert.equal(FORT_EFFECT_WORDS.apothecary(1), 'members\' jewelry here a quality step better, their dishes half again the XP');
+  assert.equal(FORT_EFFECT_WORDS.apothecary(2), 'members\' jewelry here 2 quality steps better, their dishes twice the XP');
   assert.deepEqual([1, 2].map((t) => cookXp(50, { steps: t }) / cookXp(50)), [1.5, 2], 'the XP the words say');
-  assert.deepEqual([1, 2].map((t) => potentChance(75, { steps: t }) - potentChance(75)), [POTENT.apothecary, 2 * POTENT.apothecary], 'the Potent chance the words say');
-  assert.deepEqual(STATION_PROFESSIONS.apothecary, ['alchemy', 'cooking', 'jewelcrafting']);
+  assert.deepEqual(STATION_PROFESSIONS.apothecary, ['cooking', 'jewelcrafting']);
 });
 
-// ─── AUDIT PROF-541 (2026-10-03): B2, B3, B4, B8 ─────────────────────
+// ─── AUDIT PROF-541 (2026-10-03): B2, B8 ─────────────────────
 
-test('AUDIT PROF-541 B3/B4 client: the station\'s Potent chance carries the town\'s Apothecary (+10 a step, as the service adds it); a Cure of DFU\'s default magnitude says it is never Potent (no chance, no herb\'s +5) and its potions are never minted Potent - nor named, nor worth more', () => {
-  stubPages({ alchemy: { kind: 'home', fee: 0 }, alchemyTrack: { rank: 75, specs: { 50: null, 100: null } }, over: { alchemySteps: () => 2 } });
-  const page = pageOf();
-  try {
-    assert.match(page.text(), /ProvisioningExpert 75[^]*?2 potions a brew\. Potent 30% \(\+25% magnitude or duration\) \(the Apothecary's \+20% with it\)/);   // PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence;   // PIN MOVED (CRAFT3): Provisioning's rank
-    page.recipe('Healing').onclick();
-    assert.match(page.text(), /2 potions a brew\. Potent 30% \(\+25% magnitude\) - and \+5% for each of its herbs/);
-    page.recipe('Cure Disease').onclick();
-    assert.match(page.text(), new RegExp(`2 potions a brew\\. ${POTENT_NONE_LINE.replace(/[()]/g, '\\$&')}\\. \\d+ Provisioning experience`));   // PIN MOVED (CRAFT3): the XP is Provisioning's
-    page.recipe('Purification').onclick();
-    assert.match(page.text(), /Potent 30% \(\+25% magnitude\)/, 'Purification\'s magnitude stays Potent');
-  } finally { page.done(); setProfessionsPages(null); }
-  const [cure] = brewItems({ potion: 'cureDisease', count: 1, potent: 25 });
-  const [plain] = brewItems({ potion: 'cureDisease', count: 1, potent: 0 });
-  assert.deepEqual([cure.potent, cure.value, itemLongName(cure)], [undefined, plain.value, itemLongName(plain)]);
-  assert.equal(brewedText({ potion: 'curePoison', count: 2, potent: 40 }), 'You brewed 2 Potions of Cure Poison');
-  assert.equal(brewItems({ potion: 'purification', count: 1, potent: 25 })[0].potent, 25);
-});
 
 test('AUDIT PROF-541 B8 client: the Disenchant button is shut, the reason said, when the piece\'s Essence would pass the Stores\' room - every origin counted, as the service counts it', () => {
   stubPages({ enchanter: { kind: 'home', fee: 0 }, held: { 'essence:arcane': 4996 } });
@@ -627,28 +546,19 @@ test('AUDIT PROF-541 R2-C1/N1: a realm disenchant that LANDED (its first answer 
   assert.match(w, /and it leaves your pack\$\{owed > 0 \? `; you paid the enchanter \$\{owed\} gold` : ''\}\./);
 });
 
-test('AUDIT PROF-541 R2-C2: one latch holds every craft and brew (profBook _craftBusy), so the busy word names no station - not the anvil at the fire, nor the fire at the loom', async () => {
+test('AUDIT PROF-541 R2-C2: one latch holds every craft and mix (profBook _craftBusy), so the busy word names no station - not the anvil at the fire, nor the fire at the loom', async () => {
   assert.equal(accountRefusalText('prof-busy'), 'Your hands are busy with another craft.');
   const w = hostText('src/scenes/world.js');
   assert.doesNotMatch(w, /'The anvil is still ringing|'Your last (?:work|dish|piece) is still on the/);
   assert.match(w, /if \(!r\?\.ok\) return \{ ok: false, text: r\?\.kept \? `\$\{st\.kept\}\$\{chain \? ` \$\{chain\}` : ''\}` : `\$\{workRefusalText\(r\)\}\$\{movedFirstText\(r\)\}\$\{chain \? ` \$\{chain\}` : ''\}` \};/);   // PIN MOVED (AUDIT2 BAG1 K8): and what went into the Stores first; (CRAFT1) and what the chain refined first - kept or refused (AUDIT CRAFT1 F3)
-  // the latch is one: a brew under way refuses a dish
+  // the latch is one: a mix under way refuses a dish
   let release;
-  const door = { account: () => 'acc', brew: () => new Promise((r) => { release = r; }), craft: async () => ({ ok: true, data: {} }) };
+  const door = { account: () => 'acc', mix: () => new Promise((r) => { release = r; }), craft: async () => ({ ok: true, data: {} }) };
   const book = createProfBook({ door, storage: memStorage(), character: () => 'char-1', now: () => NOON * 1000, sleep: noWait });
-  const brewing = book.brew('healing', [], {}, () => {});
+  const mixing = book.mix([], 1, null, {}, () => {});
+  for (let i = 0; i < 10 && !release; i++) await new Promise((r) => setImmediate(r));
   assert.deepEqual(await book.craft('dish:bread', {}, () => {}), { ok: false, error: 'prof-busy' });
-  release({ ok: false, error: 'bad-recipe' });
-  await brewing;
+  release({ ok: false, error: 'bad-mix' });
+  await mixing;
 });
 
-test('AUDIT PROF-541 R2-C3: the station\'s Apothecary steps a whole number or none, as the fire\'s (cookSteps) - a fraction never a share of a step, a word never a step', () => {
-  for (const [steps, says] of [[2.7, '+20%'], [-3, null], ['x', null], [1, '+10%']]) {
-    stubPages({ alchemy: { kind: 'home', fee: 0 }, alchemyTrack: { rank: 75, specs: { 50: null, 100: null } }, over: { alchemySteps: () => steps } });
-    const page = pageOf();
-    try {
-      if (says) assert.ok(page.text().includes(`(the Apothecary's ${says} with it)`), String(steps));
-      else assert.equal(page.text().includes('the Apothecary'), false, String(steps));
-    } finally { page.done(); setProfessionsPages(null); }
-  }
-});

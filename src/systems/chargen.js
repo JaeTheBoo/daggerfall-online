@@ -2,7 +2,14 @@ import { SKILLS, SKILL_COUNT, SKILLS_RECENTLY_RAISED_WORDS, levelUpSkillSum } fr
 import { spellPointsFor } from '../combat/formulas.js'; // U10
 import { mintCharacterId } from './characterId.js'; // CHARID1
 import { CLASSIC_GAME_START_TIME } from './gameDate.js'; // AUDIT 23: the skill-check anchor
-import { liveStat, STAT_KEYS_ORDER, FATIGUE_MULTIPLIER, enduranceHealthOf } from './statMods.js'; // wave 28: MaxMagicka reads LiveIntelligence
+import {
+  liveStat,
+  STAT_KEYS_ORDER,
+  FATIGUE_MULTIPLIER,
+  enduranceHealthOf,
+  fortifyPoolOn,
+  fortifyMaxMagickaOn,
+} from './statMods.js'; // wave 28: MaxMagicka reads LiveIntelligence; a potion's Fortify on both maximums
 import { renownHpOf, renownMpOf, foldMpOf, spireHpOf, foldHpOn } from './renownLayer.js'; // RENOWN1: Renown's online health and magicka, on top of both live maximums; EG15: and the folds' magicka; EG-ZR: and the Spire's Stoneskin
 
 // Character creation (Systems S3). Verbatim ports from DFU
@@ -352,7 +359,8 @@ export function defineLiveMaxHealth(entity) {
       const own = limiter >= 1 && limiter < stored ? limiter : stored; // "Limiter must be 1 or greater"
       // a set's per cent is of Daggerfall's own maximum, never of the online terms above it; Endurance bonuses ride
       // above the limiter too (statMods.js enduranceHealthOf)
-      return own + enduranceHealthOf(this) + foldHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms
+      const max = own + enduranceHealthOf(this) + foldHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms
+      return max + fortifyPoolOn(this, 'health', max); // a potion's Fortify Health: a per cent of all the rest
     },
     set(v) {
       stored = v;
@@ -412,8 +420,11 @@ export function defineLiveMaxMagicka(entity) {
       // RENOWN1: and Renown's online magicka, a term of the sum the magic round never rewrites
       // (systems/renownLayer.js) - inside the floor, so a magery that makes the character unable still leaves 0.
       // EG15: and the folds' magicka beside it (entityMods.js's channel - the Battlemage's Bearing), on the same terms
-      const effective = raw + (this.maxMagickaModifier ?? 0) + renownMpOf(this) + foldMpOf(this);
-      return effective < 0 ? 0 : effective;
+      // and a potion's Fortify Maximum Magicka (a per cent of Intelligence) inside the floor, its Fortify Magicka (a per
+      // cent of all the rest) above it
+      const effective =
+        raw + (this.maxMagickaModifier ?? 0) + renownMpOf(this) + foldMpOf(this) + fortifyMaxMagickaOn(this);
+      return effective < 0 ? 0 : effective + fortifyPoolOn(this, 'magicka', effective);
     },
     set(v) {
       stored = v;

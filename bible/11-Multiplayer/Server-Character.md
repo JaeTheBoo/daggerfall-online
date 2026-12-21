@@ -817,7 +817,7 @@ record in the save. A home with no count yet tells the page none, and the page k
 Maker, the potion maker and the camp's cooking list ask the realm when acts go through a home. Each asks the craft's
 own refusal first, on what the page holds. They reach the asks through a leaf that the home's host sets
 (`src/systems/item/craftDoor.js`), so loading a window never loads the acts' graph. Offline each runs the craft's own
-function, as before. A mix that no recipe answers spends its units on the page, since a fall is free. A station's brew
+function, as before. A mix that no recipe answers spends its units on the page, since a fall is free. A station's mix
 is the account service's. The pack's batch salvage ends its choosing when its Salvage is pressed, before the realm
 answers. If the realm breaks none, the pack shows the realm's words.
 
@@ -1326,7 +1326,7 @@ the page, a host gives gold its proof with `gainTold(entity, c, { kind, key, pf 
 `proofTold(piece, kind, pf)` (`src/systems/proofTold.js`) as the piece goes into the lists, and the pack watch sends it.
 
 **Made goods** (`made`, `server/src/homeMade.js`). What the account service makes for the character is proved by
-the service's own signed words (`src/net/realm/madeGrant.js`). A crafted piece's product record is its word. A brew,
+the service's own signed words (`src/net/realm/madeGrant.js`). A crafted piece's product record is its word. A mix,
 a withdrawal from the Stores, a carried harvest, a temper and a reforge answer `mw`, a word the service signs over
 the work, its goods and the work's time. The page tells the goods, or the changed piece, under kind `made` with the
 words as `pf: { mg }` (`src/systems/madeWords.js`). The prover verifies each word with the service's key, holds it
@@ -1544,6 +1544,10 @@ frame. The home adds the seat the relay told, the character and its level, and a
 A piece that arrives in a pack is the character's once the stock gives it up (`server/src/homeStock.js`). Under
 `GS_MEMORY=on` the stock is kept on disk (Over a restart); with it off, a restart stocks every place anew.
 
+**A shelf's region.** A shop's shelf is rolled with its building's region (`place.regionIndex`). An Alchemist's then
+stocks each ingredient by its homes and sells Alchemy's own goods (`src/systems/alchemistStock.js`; Potion Mixing,
+"An Alchemist's stock").
+
 **Each character's copy.** A shop's shelf and a stranger's cupboard are rolled once a day on the place's own dice,
 at the asking character's level and gender (`copiedSource`). Each character is handed its own copy of that roll, as
 each page once stocked its own. A piece bought or taken leaves that character's copy alone; nobody else's shelf
@@ -1575,6 +1579,12 @@ searchable things in its build's order. A list past them, of another kind, under
 shelf where the files stand no shop is an empty list. Above ground the game searches only a graveyard's stones. A
 block a town pack replaces (`packBlocks.js`), a place past the Bay and a graveyard's stones are not read: there the
 page's index stands within its kind's most. A guild's shelf asks no membership yet.
+
+**A potion seller.** A counter shelf of an Alchemist or a general store, and a hall's Buy Potions, read their seller
+(`game-server/src/sellerPlaces.js`): the quality its town's draw gives the building, and the town's blocks. A Bay
+town whose key names no town pack is read off the files as they stand. Any other is read under the packs its key
+names, and a town past the Bay off its place host. Each seat's read is kept. Its potions are brewed at its grade
+(`bible/06-Systems/Potion-Mixing.md`).
 
 | Kind | What it is | Whose | Named by |
 |---|---|---|---|

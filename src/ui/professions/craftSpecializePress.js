@@ -1,7 +1,7 @@
 // @ts-check
 // The Specialize press on the Professions page. A craft rises past rank 50 only once its player specializes in it, and
-// only two crafts can. The press shows on a craft at rank 50 while a place is free. The first press arms it and says
-// what it does; the second asks the account service. With both places taken it is gone.
+// only three crafts can. The press shows on a craft at rank 50 while a place is free. The first press arms it and says
+// what it does; the second asks the account service. With every place taken it is gone.
 import { CRAFTS_ABOVE_JOURNEYMAN, JOURNEYMAN_RANK, professionName, specializeRefusalOf } from '../../net/professionLaw.js';
 import { accountRefusalText } from '../../net/accountClient.js';
 import { t } from '../../systems/textManager.js';

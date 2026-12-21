@@ -242,8 +242,8 @@
   {
     "name": "AUDIT30-L7-the-catalogue-offers-the-unyielded",
     "file": "src/net/marketLaw.js",
-    "old": "  const all = [...MINED_KEYS, ...FOOD_KEYS, ...herbs]\n    .filter((k) => !UNYIELDED.includes(k))\n    .map((k) => material(k))\n    .filter(Boolean);",
-    "new": "  const all = [...MINED_KEYS, ...FOOD_KEYS, ...herbs].map((k) => material(k)).filter(Boolean);",
+    "old": "  const all = [...MINED_KEYS, ...FOOD_KEYS, ...HERB_STORE_KEYS]\n    .filter((k) => !UNYIELDED.includes(k))\n    .map((k) => material(k))\n    .filter(Boolean);",
+    "new": "  const all = [...MINED_KEYS, ...FOOD_KEYS, ...HERB_STORE_KEYS].map((k) => material(k)).filter(Boolean);",
     "tests": [
       "test/net/audit30_laws.test.js"
     ],

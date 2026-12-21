@@ -7,9 +7,9 @@
 //
 // TWO DOORS, ONE BOOK (9.3). DFU's own potion maker and item maker stay
 // 1:1 and earn nothing online: the service never sees them. What it sees
-// is the BREWING ACT - the cauldron's ingredients out of the Stores, DFU's
-// own recipe law run on them (POTION_RECIPES and its hash, imported) - and
-// DISENCHANTING a piece it minted (its provenance) into Arcane Essence.
+// is a MIX at an alchemy station (mixing.js) - the brew it decided before
+// still answers its own rows - and DISENCHANTING a piece it minted (its
+// provenance) into Arcane Essence.
 //
 // The professions' own laws stand (professions.js): a registered
 // account's character, the switch, one statement deciding each act
@@ -20,14 +20,13 @@
 import { mintId, overRate } from './accounts.js';
 import { claimBatch } from './stationVouchers.js';
 import {
-  asks, shut, trackView, trackRow, storeOf, seatStepsFor, workableSql, workStatements, workHeld,   // FB1020h ESSENCE-LOOSE: the Reforge a station's spend
+  asks, shut, trackView, trackRow, storeOf, workableSql, workStatements, workHeld,   // FB1020h ESSENCE-LOOSE: the Reforge a station's spend
   craftCapSql,   // AUDIT FB1018f L5-1: the crafter's limit read in the decision itself
 } from './professions.js';
 import { dice } from './unitRoll.js';   // SILVER-FINDS: the service's dice moved below professions.js and marks.js
-import { rankOfXp, specsAt, STORES_MAX, PROF_OPS_MAX, PROF_OPS_WINDOW_S, ARCANE_ESSENCE, trackOf } from '../../src/net/professionLaw.js';
+import { trackRankOfXp, specsAt, STORES_MAX, PROF_OPS_MAX, PROF_OPS_WINDOW_S, ARCANE_ESSENCE, trackOf } from '../../src/net/professionLaw.js';
 import { recipeById, PROVENANCE_RE } from '../../src/net/recipeLaw.js';
 import {
-  potionById, brewSpends, brewCount, potentChance, potentPct, potentAble, brewXp, brewFirstXp, DISTILLER,
   piecePoints, essenceOf, disenchantXp, DISENCHANTER,
 } from '../../src/net/alchemyLaw.js';
 import { prepareRealmRecord, realmActFirst, recordMovedOf, mustChange, dropObjects, dropIfUnnamed, craftHoldOf } from './realm.js';   // CRAFT-HOLD: a held character's craft   // AUDIT PROF-541 B2: a realm character's piece out of its record
@@ -38,13 +37,11 @@ import { xpPct, scaleXp } from '../../src/net/firmament/firmamentLaw.js';
 import { reforgeEssence, REFORGE_RANK } from '../../src/net/temperLaw.js';   // CRAFT4: the Reforge with Essence
 import { LOOSE_ORIGIN } from '../../src/net/bagLaw.js';   // FB1020h ESSENCE-LOOSE: a loose-walled piece's Essence, a station's
 
-const HERB_RE = /^p[12]:\d+$/;
-
 /** The character's tracks, their ranks, and the choices one stands under now. */
-async function tracksOf(db, player, character, profession, nowS) {
+export async function tracksOf(db, player, character, profession, nowS) {
   const { results: tracks = [] } = await db.prepare('SELECT * FROM prof_tracks WHERE player = ?1 AND char_id = ?2').bind(player, character).all();
-  const ranks = Object.fromEntries(tracks.map((t) => [t.profession, rankOfXp(Number(t.xp))]));
-  const craft = trackOf(profession);   // CRAFT3: Alchemy's track Provisioning's
+  const ranks = Object.fromEntries(tracks.map((t) => [t.profession, trackRankOfXp(t.profession, Number(t.xp))]));
+  const craft = trackOf(profession);
   return { ranks, rank: ranks[craft] ?? 0, specs: specsAt(tracks.find((t) => t.profession === craft), nowS) };
 }
 
@@ -63,106 +60,16 @@ async function brewAnswer(db, player, row, nowS, extra = {}) {
 }
 
 /**
- * A BREW: `{ character, potion, keys, seat?, rid }` - one of DFU's twenty (alchemyLaw POTIONS, by its recipe's name),
- * `keys` the cauldron as the Stores hold it (an herb's group the brewer's), which DFU's own law must answer with that very
- * potion (brewSpends: the templates' sorted hash its key - `bad-brew` else); the potion's rank (its price's tier -
- * `prof-rank`). The service cannot see the alchemy station (as it cannot see the forge): the inputs are the Stores' and
- * their units the bound. `seat` the town the station stands in - its holder's members brew there under its Apothecary's
- * steps (professions.js seatStepsFor; alchemyLaw potentChance: +10 a step).
- * POTENT is rolled here, once a brew: the rank's chance (10 at Expert, 20 at Master), +5 an unbruised herb the brew spends
- * (prof_unbruised, its units reckoned against the OWN units spent - bought ones are spent first), a Distiller's +10, the
- * hall's; its share +25, a Master Alchemist's +40. The potions a brew makes: brewCount (2 - CRAFT-PAYS's, it was 1; 2 at Journeyman, a Brewer's 3;
- * 3 at Master - AUDIT PROF-541 R2-S1: one whatever the rank for a potion wholly of the Apothecaries' goods). XP 20 x the potion's tier, and the character's first of it Provisioning's first-make share (FIRST-BUDGET,
- * recipeLaw brewFirstXp - none for one made wholly of the Apothecaries' goods, brewFirstPays), under the crafter's limit. Decided by the brew's own INSERT: every input held (a station's: every origin).
- * Then the unbruised count down by what it reckoned, the inputs out (own last - the count clamped to the own units
- * left, AUDIT PROF12 A1), the XP in. The potions are the
- * client's to mint on the answer (DFU's own potion, potions.js's key; a Potent one carries its share).
+ * A BREW, retired: the station mixes potions now (mixing.js). A brew asked again is answered from its row, so one whose
+ * answer was lost still mints its potions on the page; a new one is refused, `prof-brew-retired`, and nothing moves.
  */
-export async function brewAtStation(ctx, player, env, { character, potion: id, keys, rid, seat = null } = {}, claim = null) {
-  const { db, nowS, rand } = ctx;
+export async function brewAtStation(ctx, player, env, { character, rid } = {}) {
+  const { db, nowS } = ctx;
   const refused = asks(player, { character, rid });
   if (refused) return refused;
   const prior = await db.prepare('SELECT * FROM prof_brews WHERE player = ?1 AND rid = ?2').bind(player.id, rid).first();
   if (prior) return brewAnswer(db, player, prior, nowS, { repeat: true });
-  const closed = shut(player, env);
-  if (closed) return closed;
-  const potion = potionById(id);
-  if (!potion) return { error: 'bad-recipe' };
-  const inputs = brewSpends(potion, keys);
-  if (!inputs) return { error: 'bad-brew' };   // DFU's law answers no such potion for that cauldron
-  if (await overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S)) return { error: 'prof-rate' };
-  const { rank, specs } = await tracksOf(db, player.id, character, 'alchemy', nowS);
-  if (rank < potion.rank) return { error: 'prof-rank' };
-  const cap = craftCapSql('?1', '?2', 'alchemy');   // AUDIT FB1018f L5-1: the crafter's limit read in the decision itself
-  const steps = await seatStepsFor(db, player.id, character, seat, 'alchemy', nowS);
-  // THE UNBRUISED HERBS (4.3): each herb's own units this brew spends (a station spends loose, gold's and bought ones
-  // first, never picked by this character), at most what was picked unbruised
-  let unbruised = 0;
-  const reckoned = [];
-  for (const inp of inputs) {
-    if (!HERB_RE.test(inp.key)) continue;
-    const st = await storeOf(db, player.id, character, inp.key);
-    const ownSpent = Math.max(0, Math.min(inp.n, inp.n - st.bought - (st.gold ?? 0) - (st.loose ?? 0)));
-    const row = await db.prepare('SELECT qty FROM prof_unbruised WHERE player = ?1 AND char_id = ?2 AND material = ?3').bind(player.id, character, inp.key).first();
-    const u = Math.min(ownSpent, Number(row?.qty ?? 0));
-    if (u > 0) { unbruised += u; reckoned.push({ key: inp.key, n: u }); }
-  }
-  const chance = potentChance(rank, { distiller: specs[50] === DISTILLER, unbruised, steps });
-  // AUDIT PROF-541 B3: a Cure of DFU's default magnitude is never Potent (alchemyLaw potentAble: an instant, its chance
-  // bypassed as it is drunk) - the die still cast first, so the dice after it fall as they did
-  const potent = dice(rand) * 100 < chance && potentAble(potion) ? potentPct(specs[100]) : 0;
-  const count = brewCount(rank, specs[50], potion);   // AUDIT PROF-541 R2-S1: the counter's goods alone one potion
-  const xp = scaleXp(brewXp(potion, rank), xpPct(await firmStatsOf(db, player, env, character), trackOf('alchemy')));   // FIRM1: the Firmament's hand on the brew's XP
-  const nonce = mintId(rand);
-  // ?1 player ?2 character ?3 rid ?4 potion ?5 keys ?6 count ?7 potent ?8 unbruised ?9 steps ?10 xp ?11 the first time's
-  // ?12 now ?13 nonce; the inputs ?14 on, two a one
-  const binds = [player.id, character, rid, potion.id, JSON.stringify(keys), count, potent, unbruised, steps, xp, brewFirstXp(potion), nowS, nonce];   // FIRST-BUDGET: Provisioning's first-make share (recipeLaw brewFirstXp - none for the counter's goods alone)
-  const held = [];
-  inputs.forEach((inp, i) => {
-    binds.push(inp.key, inp.n);
-    held.push(`${workableSql('?1', '?2', `?${14 + 2 * i}`)} >= ?${15 + 2 * i}`);   // a station's: every origin
-  });
-  const decided = 'EXISTS (SELECT 1 FROM prof_brews WHERE player = ?1 AND rid = ?5 AND n = ?6)';
-  // CRAFT-WRITS (migration 0145): WITNESSED WHOLE where the cauldron spent no loose units - a station spends them first
-  // (workStatements). Kept as the brew's record; ANY-GOODS (FIELD BUGS 2026-10-26) - no crafting writ asks it any more:
-  // every brew of the character's fills one
-  const loose = `EXISTS (SELECT 1 FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND origin = '${LOOSE_ORIGIN}' AND qty > 0 AND material IN (${inputs.map((_, i) => `?${14 + 2 * i}`).join(', ')}))`;
-  const sv = claimBatch(db, claim, { rid, n: nonce, table: 'prof_brews', at: nowS });   // a held character's fee (stationVouchers.js)
-  await db.batch([
-    ...sv.first,
-    // THE DECISION: every input held - and the XP what the track can take under the crafter's limit, the first brew's -
-    // Provisioning's first-make share (FIRST-BUDGET, ?11)
-    // laid on when the character has brewed none of the potion
-    db.prepare(`INSERT OR IGNORE INTO prof_brews (player, rid, char_id, potion, keys, count, potent, unbruised, steps, xp, first, at, n, witnessed)
-      SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8, ?9,
-        MAX(0, MIN(?10 + f * ?11, ${cap} - COALESCE((SELECT xp FROM prof_tracks WHERE player = ?1 AND char_id = ?2 AND profession = '${trackOf('alchemy')}'), 0))),
-        f, ?12, ?13, CASE WHEN ${loose} THEN 0 ELSE 1 END
-      FROM (SELECT CASE WHEN ?11 > 0 AND NOT EXISTS (SELECT 1 FROM prof_brews WHERE player = ?1 AND char_id = ?2 AND potion = ?4) THEN 1 ELSE 0 END AS f)
-      WHERE ${held.join(' AND ')}${sv.held}`).bind(...binds),   // AUDIT PROF-541 B6: `first` only where the first time pays (brewFirstPays), as smeltAtForge's
-    // the unbruised herbs it reckoned, spent with it - AUDIT PROF12 A1: before the cauldron leaves, so the spends' clamp
-    // (professions.js unbruisedClamp: never more than the own units still held) reads the count already lowered
-    ...reckoned.map((u) => db.prepare(`UPDATE prof_unbruised SET qty = MAX(0, qty - ?4)
-      WHERE player = ?1 AND char_id = ?2 AND material = ?3 AND EXISTS (SELECT 1 FROM prof_brews WHERE player = ?1 AND rid = ?5 AND n = ?6)`)
-      .bind(player.id, character, u.key, u.n, rid, nonce)),
-    // the cauldron out of the Stores, a station's way: loose, gold's, bought, then own
-    ...inputs.flatMap((inp) => workStatements(db, {
-      player: player.id, character, materialSql: '?3', qtySql: '?4', guard: decided, binds: [inp.key, inp.n, rid, nonce],
-    })),
-    // the XP the decision credited, under the crafter's limit
-    db.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at)
-      SELECT ?1, ?2, '${trackOf('alchemy')}', MIN(${cap}, xp), ?4 FROM prof_brews WHERE player = ?1 AND rid = ?3 AND n = ?5
-      ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = MAX(prof_tracks.xp, MIN(${cap}, prof_tracks.xp + excluded.xp)), updated_at = excluded.updated_at`)
-      .bind(player.id, character, rid, nowS, nonce),
-    ...sv.last,
-  ]);
-  const made = await db.prepare('SELECT * FROM prof_brews WHERE player = ?1 AND rid = ?2').bind(player.id, rid).first();
-  if (made?.n === nonce) return brewAnswer(db, player, made, nowS);
-  if (made) return brewAnswer(db, player, made, nowS, { repeat: true });
-  for (const inp of inputs) {
-    const st = await storeOf(db, player.id, character, inp.key);
-    if (workHeld(st) < inp.n) return { error: 'stores-short', material: inp.key };
-  }
-  return { error: 'stores-short' };
+  return { error: 'prof-brew-retired' };
 }
 
 // ─── DISENCHANTING (9.3) ─────────────────────────────────────────────

@@ -406,16 +406,7 @@ export function questResourceName(item, { archive = -1, record = -1, getQuest = 
   // (ItemHelper.cs:334-350) finds the letter's quest through QuestMachine.Instance and says "Letter: <signoff>"; the
   // port's arm (itemInfo.js questLetterName) runs only with the resolver handed in, so a quest letter standing in the
   // world read "Parchment" - a branch no one met until ROBES-NAME named the stands at all.
-  // AUDIT-WH M4: `ResolveItemLongName(item, FALSE)` (.cs:509). The
-  // second argument is `differentiatePlantIngredients`, which DFU
-  // defaults TRUE - it is what puts "(northern)"/"(southern)" on the
-  // first eighteen of each plant group (ItemHelper.cs:305-312) - and
-  // the mod passes false here and nowhere else. The port called the
-  // resolver with no options and took the default, so a quest plant
-  // stand read "Yellow Rose (northern)" where the mod reads "Yellow
-  // Rose". The port's own resolver already carries the switch; this
-  // is the one caller that turns it off.
-  return itemLongName(item, { differentiatePlantIngredients: false, getQuest }) || null;
+  return itemLongName(item, { getQuest }) || null;
 }
 
 // ── DOORS ───────────────────────────────────────────────────────

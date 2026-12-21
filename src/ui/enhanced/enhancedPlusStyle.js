@@ -1757,6 +1757,7 @@ export const PROF_CSS = `/* ── PROF1: THE PROFESSIONS ── */
 .prof-rankline, .prof-xp, .prof-today, .prof-limit { font-size: 12px; color: #b9ab93; }
 .prof-xp, .prof-today, .prof-limit { margin: 4px 0; }
 .prof-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.prof-specs.three { grid-template-columns: 1fr 1fr 1fr; }
 .prof-spec { display: flex; flex-direction: column; gap: 4px; padding: 8px; text-align: left; font: inherit; font-size: 12px; color: #d9cfbd;
   background: rgba(10,8,6,0.6); border: 1px solid rgba(192,138,62,0.3); cursor: pointer; }
 .prof-spec b { color: #f3cf86; letter-spacing: 0.06em; }
@@ -1912,7 +1913,7 @@ button.prof-track:hover, button.prof-track:focus-visible { border-color: var(--b
 .prof-gem { display: inline-block; min-width: 1.6em; text-align: center; color: #cfe3ff; font-weight: bold; }
 @media (pointer: coarse) { .prof-recipe { min-height: 40px; } }
 .prof-matline { flex: 1 1 220px; }
-@media (max-width: 720px) { .prof-cols { grid-template-columns: 1fr; } .prof-specs { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .prof-cols { grid-template-columns: 1fr; } .prof-specs, .prof-specs.three { grid-template-columns: 1fr; } }
 @media (pointer: coarse) { .prof-row, .prof-mat, .prof-spec, .prof-family { min-height: 40px; } }
 /* in the world */
 .prof-prompt { position: fixed; left: 50%; bottom: calc(96px * var(--hud-scale, 1)); transform: translateX(-50%); z-index: 12; pointer-events: none;
@@ -1939,7 +1940,6 @@ button.prof-track:hover, button.prof-track:focus-visible { border-color: var(--b
 .prof-glint { position: absolute; width: 16%; aspect-ratio: 1; margin: -8% 0 0 -8%; border-radius: 50%;
   background: radial-gradient(circle, #fff6d8 0 20%, rgba(243,207,134,0.8) 35%, transparent 70%); animation: prof-glint 0.5s ease-in-out infinite alternate; }
 @keyframes prof-glint { from { transform: scale(0.8); } to { transform: scale(1.1); } }
-.prof-finds { letter-spacing: 0.2em; }
 .prof-face { position: relative; height: calc(64px * var(--hud-scale, 1)); margin-bottom: 4px;
   background: radial-gradient(circle at 40% 35%, rgba(112,104,94,0.92), rgba(58,54,50,0.94) 65%), #3a3632; box-shadow: 0 0 0 2px #050608; }
 .prof-point { position: absolute; width: 4%; aspect-ratio: 1; margin: -2% 0 0 -2%; border-radius: 50%; background: rgba(239,224,184,0.45); }
@@ -2713,6 +2713,16 @@ export const ARMOUR_CSS = `
 .card .cmp .cmp-d.up { color: #74d9a0; }
 .card .cmp .cmp-d.down { color: #d98074; }
 .card .cmp .cmp-d.same { color: #a89f88; }
+/* an item's alchemy (ui/alchemyCard.js): a bottle's and an ingredient's effects in boxes one under another, a helpful
+   one in the kit's green, a harmful one in its red and an unread one dim */
+.card .alch { margin: 6px 0 0; }
+.card .alch p { margin: 0 0 2px; }
+.card .alch .harm { color: #d98074; }
+.card .alch .good { color: #74d9a0; }
+.card .alch .alch-named { color: #a89f88; font-style: italic; }
+.card .alch-boxes { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.card .alch-box { padding: 1px 6px; border: 1px solid rgba(163,152,128,0.4); background: rgba(5,6,8,0.35); }
+.card .alch-box.hid { color: #9c937d; min-width: 1.2em; text-align: center; }
 /* LOOT18: the lines a wear would change - a line a row, its chip at its end; a lost line struck through */
 .card .cmp-lines .cmp-linelist { list-style: none; margin: 0; padding: 0; }
 .card .cmp-lines .cmp-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 1px 0; }

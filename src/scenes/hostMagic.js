@@ -59,9 +59,11 @@ import { shieldRuleFor } from '../systems/spell/shieldRule.js';   // a Shield gi
 import { spellToFoeOwner } from '../systems/enchantments.js';   // RPT1026-FIGHTS (TRAP-TO-OWNER): the session's door to a foe another player runs
 import { refusesInstantDeath } from '../systems/eliteFoes.js';   // a hard foe takes no instant death
 import { localizedText, t } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
-import { potionBundle } from '../systems/potions.js';   // U44: DrinkPotion's bundle
+import { bottleBundle } from '../systems/potions.js';   // U44: DrinkPotion's bundle; a mixed potion's own
 import { pvpPotionBundle } from '../combat/pvpPotions.js';   // PVP-POTIONS
 import { potentEffect } from '../net/alchemyLaw.js';   // PROF12: a Potent potion's magnitudes
+import { weakerPotionRefusal, weakerPotionText } from '../systems/spell/potionEffects.js';   // one potion of each Fortify in force
+import { isOnlinePage } from '../systems/online/onlineLane.js';   // online, a potion's Fortify of an attribute takes that rule too
 import { SPELL_CAST_SOUND } from '../systems/enemySpells.js';
 import { ridingDragon, dragonFire, dragonBolt, dragonVolley, dragonAimDistance, DRAGON_BOLT_SPEED, DRAGON_BOLT_DAMAGE } from '../systems/staffDragon.js';   // DRAGON-RIDE: the dragon's shoulder cannons
 import { tallySkill } from '../systems/skills.js';
@@ -185,7 +187,7 @@ export function createPlayerMagic({
   renderer, audio, getTexture, uploadRecord, uploadRecordFrame = null, collider,
   playerEntity, playerSinks, say, surfacePlayer,
   foes, foeSinks, absorbCtx,
-  onTeleport = null,   // TP-slice: the Teleport effect's prompt seam (the host owns the box)
+  onTeleport = null,   // TP-slice: the Teleport effect's prompt seam (the host owns the box); `{ recall: true }`, a potion's Recall
   onIdentify = null,   // X7: the Identify effect's window seam ({chance, refund}) - same shape as onTeleport
   onDispel = null,     // X9: the creature-dispel sweep seam ({group, chance}) - the host owns the scan and the pool
   onDispelMagic = null,// X10: the bundle-picker seam ({chance}) - the host owns the window
@@ -324,6 +326,15 @@ export function createPlayerMagic({
     readiedSpell = null; readiedFree = false; readiedCost = 0;
     say(why);
     return true;
+  }
+  /** Why a potion's Recall is refused where the player stands, or null: the words a Teleport spell would get. */
+  function recallRefusal() {
+    const asTeleport = { rangeType: 0, effects: [{ type: 43, subType: 255 }] };
+    try {
+      return spellRefusal?.(asTeleport) ?? sandSpellRefusal(asTeleport) ?? pvpSpellRefusal(asTeleport);
+    } catch {
+      return null;
+    }
   }
   /** AUDIT-SEATS G5: this SPELL refused where the player stands (spellRefusal), said, and the ready dropped with it -
    *  true when it is. A host's seam that throws refuses nothing. */
@@ -978,6 +989,12 @@ export function createPlayerMagic({
     // :63-68); the marker only rises on CasterOnly arrivals and this
     // is the PLAYER seam - :88-90's player gate, structurally.
     if (r.teleport) onTeleport?.();
+    // A potion's Recall takes the box's Teleport arm at once, refused where a Teleport spell would be
+    if (r.recall) {
+      const why = recallRefusal();
+      if (why) say(why);
+      else onTeleport?.({ recall: true });
+    }
     // X7: the Identify effect opens a window rather than landing. The
     // REFUND happens here, at the one place that charged the cast:
     // Identify.cs:50-56 gives back its own spell point cost (floored
@@ -1595,6 +1612,7 @@ export function createPlayerMagic({
       // person"; a DEPARTURE, Port-Ledger A): in first person the light stays and the candle in front of the face goes
       sprite: mwViewThirdPerson(),
     });
+    renderer?.setNightEye?.(hasActiveEffect(playerEntity, 'nightEye'));   // a potion's Night Eye lifts the scene's ambient light
     for (const m of missiles) {
       if (m.dead) continue;
       ensureMissileBatch(m);
@@ -1798,22 +1816,24 @@ export function createPlayerMagic({
      *  half of Spell Reflection's re-target, and a probe that can only
      *  reach one of them can only see half the bounce. */
     applySpellToFoe,
-    /** U44: EntityEffectManager.DrinkPotion (:903-947). The bundle is
-     *  potions.js's (BundleTypes.Potion, TargetTypes.CasterOnly, the
-     *  recipe's one shared settings struct); this is AssignBundle's
-     *  half - BypassSavingThrows | BypassChance (:942) and the cast
-     *  sound, which DrinkPotion plays for the PLAYER only (:945-946)
-     *  and keys on ElementTypes.Magic. Answers the potion's display
-     *  name, or null for a bottle whose recipe key names nothing -
-     *  DFU's `PotionRecipeKey == 0` guard (:906). */
-    drinkPotion(recipeKey, potent = 0) {
-      const plain = potionBundle(recipeKey);
+    /** EntityEffectManager.DrinkPotion (:903-947). The bundle is potions.js's (BundleTypes.Potion, TargetTypes.CasterOnly,
+     *  the recipe's one shared settings struct); this is AssignBundle's half - BypassSavingThrows | BypassChance (:942)
+     *  and the cast sound, which DrinkPotion plays for the PLAYER only (:945-946) and keys on ElementTypes.Magic. Answers
+     *  the potion's display name; null for a bottle whose recipe key names nothing (`PotionRecipeKey == 0`, :906); and
+     *  `{ refused }`, the line to say, for a bottle kept because every effect in it is weaker than its kind in force. */
+    drinkPotion(recipeKey, potent = 0, mix = null) {
+      const plain = bottleBundle(recipeKey, mix);
       if (!plain) return null;
+      const level = castingLevel(playerEntity);
       // PROF12: a Potent potion (an alchemy station's brew) lays its share on every magnitude (alchemyLaw potentEffect) -
       // AUDIT PROF12 A3: on its duration (and chance) where its magnitude is DFU's default, at the drinker's level
-      const bundle = potent ? { ...plain, effects: plain.effects.map((e) => potentEffect(e, potent, castingLevel(playerEntity))) } : plain;
-      applySpellToPlayer(pvpPotionBundle(bundle), castingLevel(playerEntity), null,   // PVP-POTIONS: the first effect alone in a fight with a player
-        { bypassSavingThrows: true, bypassChance: true });
+      const bundle = potent ? { ...plain, effects: plain.effects.map((e) => potentEffect(e, potent, level)) } : plain;
+      const landing = pvpPotionBundle(bundle);   // PVP-POTIONS: the first effect alone in a fight with a player
+      const onePotion = isOnlinePage();
+      const refused = weakerPotionRefusal(landing, playerEntity, level, onePotion);
+      if (refused) return { refused };
+      const r = applySpellToPlayer(landing, level, null, { bypassSavingThrows: true, bypassChance: true, onePotion });
+      if (r?.refused) say(weakerPotionText());   // a weaker Fortify in a bottle that carried more
       audio.playOneShotId(SPELL_CAST_SOUND[bundle.element] ?? SPELL_CAST_SOUND[4], 1);   // AUDIT 58: the same ID door
       return bundle.name;
     },

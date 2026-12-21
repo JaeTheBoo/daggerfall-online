@@ -4,7 +4,7 @@
 // draws them. bible/06-Systems/Professions-Arc.md section 56.
 import {
   PROFESSIONS,
-  xpForRank,
+  trackXpForRank,
   PROF_RANK_MAX,
   trackOf,
   topTierOf,
@@ -28,10 +28,12 @@ import {
   firstMakesOf,
   firstMakesSpent,
   firstCraftKey,
-  FIRST_MAKE_SHARE,
+  firstPayOf,
   CRAFT_XP_PER_TIER,
 } from '../../net/recipeLaw.js';
-import { POTIONS, brewXp, DISENCHANT_XP } from '../../net/alchemyLaw.js';
+import { DISENCHANT_XP } from '../../net/alchemyLaw.js';
+import { MIX_XP, mixEffectTier } from '../../net/mixLaw.js';
+import { mixEffectName } from '../../systems/mixShown.js';
 import { material, VEIN_TABLES, dungeonVeinTable, WOOD_TABLES, PINE_WOOD } from '../../net/nodeLaw.js';
 import { REGIONAL_MATERIALS } from '../../net/regionalNodes.js';
 import { MOTHERLODE_TIER } from '../../net/motherlodeLaw.js';
@@ -52,7 +54,7 @@ export const STATION_TRACKS = Object.freeze({
   alchemy: trackOf('alchemy'),
   enchant: trackOf('enchanting'),
 });
-/** The five crafts, in the Professions page's order. */
+/** The six crafts, in the Professions page's order. */
 export const CRAFT_TRACKS = Object.freeze(PROFESSIONS.filter((p) => p.kind === 'crafting').map((p) => p.id));
 
 const tableTop = (/** @type {string[]} */ keys) => Math.max(0, ...keys.map((k) => material(k)?.tier ?? 0));
@@ -80,18 +82,18 @@ export const benchTop = (/** @type {string[]} */ professions, /** @type {number}
 /** Whether the bar is full: at Master, or held at its rank by the crafter's limit (the service pays nothing past it). */
 const barFull = (track, limit) => track.rank >= PROF_RANK_MAX || !!(limit?.held && track.rank >= limit.rank);
 
-/** A track's bar, `{ now, max }`, from its rank's floor to the next rank. */
+/** A track's bar, `{ now, max }`, from its rank's floor to the next rank, on the track's own curve. */
 export function trackBar(track, limit = null) {
   if (barFull(track, limit)) return { now: 1, max: 1 };
-  const floor = xpForRank(track.rank),
-    next = xpForRank(track.rank + 1);
+  const floor = trackXpForRank(track.profession, track.rank),
+    next = trackXpForRank(track.profession, track.rank + 1);
   return { now: Math.max(0, track.xp - floor), max: Math.max(1, next - floor) };
 }
 /** "350 XP to rank 35", or '' when the bar is full. */
 export function toNextWords(track, limit = null) {
   if (barFull(track, limit)) return '';
   return t('prof.hall.toNext', '{xp, number} XP to rank {rank}', {
-    xp: Math.max(0, xpForRank(track.rank + 1) - track.xp),
+    xp: Math.max(0, trackXpForRank(track.profession, track.rank + 1) - track.xp),
     rank: track.rank + 1,
   });
 }
@@ -109,9 +111,10 @@ export function madeShown(made, tracks) {
 }
 const closedTo = (made, track) => !!made?.closed?.includes(trackOf(track));
 
-/** A track's first-time bonuses: `{ all, spent, share, closed }`. Null when the service has not said what was made; `all`
- *  0 for Enchanting, which has none. */
-export function firstStanding(made, track) {
+/** A track's first-time bonuses: `{ all, spent, share, closed }`, `share` what one pays at `rank` (Alchemy's moves with
+ *  it). Null when the service has not said what was made; `all` 0 for Enchanting, which has none.
+ *  @param {any} made @param {string} track @param {number} [rank] */
+export function firstStanding(made, track, rank = 0) {
   const keys = firstMakesOf(track);
   if (!keys.length) return { all: 0, spent: 0, share: 0, closed: false };
   const spent = firstMakesSpent(made, track);
@@ -119,7 +122,7 @@ export function firstStanding(made, track) {
   return {
     all: keys.length,
     spent: spent.size,
-    share: /** @type {Record<string, number>} */ (FIRST_MAKE_SHARE)[trackOf(track)] ?? 0,
+    share: firstPayOf(track, rank),
     closed: closedTo(made, track),
   };
 }
@@ -131,7 +134,6 @@ export function firstOwed(made, key, track) {
 }
 export const recipeFirstOwed = (made, r) => (!r ? null : firstOwed(made, firstCraftKey(r), r.profession));
 export const workFirstOwed = (made, w) => (!w?.xp ? null : firstOwed(made, w.id, w.xp));
-export const brewFirstOwed = (made, potion) => (!potion ? null : firstOwed(made, potion.id, 'alchemy'));
 
 const KIN_OF = new Map();
 for (const r of RECIPES) KIN_OF.set(firstCraftKey(r), [...(KIN_OF.get(firstCraftKey(r)) ?? []), r]);
@@ -164,8 +166,8 @@ export function owedOpenFirsts(made, track, rank, specs = null, nameOf = (k) => 
       if (workOpen(w, rank)) out.push({ key, name: nameOf(w.out), tier: /** @type {any} */ (w).tier ?? 1, kinds: [] });
       continue;
     }
-    const potion = POTIONS.find((x) => x.id === key);
-    if (potion && rank >= potion.rank) out.push({ key, name: potion.name, tier: potion.tier, kinds: [] });
+    const tier = mixEffectTier(key); // an effect a mix finds, where two kept ingredients carry it
+    if (tier != null) out.push({ key, name: mixEffectName(key), tier, kinds: [] });
   }
   return out.sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name));
 }
@@ -194,7 +196,7 @@ export function xpSources(track, rank, { pct = 0 } = {}) {
     const g = benchTop(professions, rank);
     return at(craftXp(g, rank), g);
   };
-  const share = /** @type {Record<string, number>} */ (FIRST_MAKE_SHARE)[id] ?? 0;
+  const share = firstPayOf(id, rank);
   const first = () => t('prof.hall.src.firstShare', '+{xp, number} XP, once each', { xp: share });
   // Court writs (writXp) and guild crafting writs (craftWritXp) both pay twice their pay; the test holds them equal
   const twice = () => t('prof.hall.src.writ', 'Twice its pay');
@@ -261,8 +263,7 @@ export function xpSources(track, rank, { pct = 0 } = {}) {
       ]);
       rows.push([t('prof.hall.src.cure', 'Curing, weaving and spinning'), none()]);
       break;
-    case 'provisioning': {
-      const potion = [...POTIONS].filter((p) => rank >= p.rank).sort((a, b) => b.tier - a.tier)[0] ?? null;
+    case 'provisioning':
       rows.push([
         t('prof.hall.src.dish', 'Cooking a dish'),
         t('prof.hall.src.dishXp', '{xp, number} XP, {more, number} with every pan on time', {
@@ -270,9 +271,22 @@ export function xpSources(track, rank, { pct = 0 } = {}) {
           more: cookXp(rank, { clean: true }),
         }),
       ]);
-      if (potion) rows.push([t('prof.hall.src.brew', 'Brewing a potion'), at(brewXp(potion, rank), potion.tier)]);
-      rows.push([t('prof.hall.src.firstDish', 'Your first of each dish and potion'), first()]);
-      rows.push([t('prof.hall.src.potionWrit', 'Guild writ for potions or dishes'), twice()]);
+      rows.push([t('prof.hall.src.firstDishOnly', 'Your first of each dish'), first()]);
+      rows.push([t('prof.hall.src.dishWrit', 'Guild writ for dishes'), twice()]);
+      break;
+    case 'alchemy': {
+      rows.push([
+        t('prof.hall.src.mix', 'Mixing a potion that comes out'),
+        t('prof.hall.src.mixXp', '{effect, number} XP an effect, and {tier, number} a grade of its rarest ingredient', {
+          effect: MIX_XP.perEffect,
+          tier: MIX_XP.perTier,
+        }),
+      ]);
+      rows.push([
+        t('prof.hall.src.firstEffect', 'Your first potion of each effect'),
+        t('prof.hall.src.discovery', '+{xp, number} XP at your rank, once each', { xp: share }),
+      ]);
+      rows.push([t('prof.hall.src.brewWrit', 'Guild writ for potions'), twice()]);
       break;
     }
     case 'enchanting':

@@ -8,6 +8,18 @@ import { regionalVersionsOf, tablesInForce } from './regionalVersions.js';
 /** How long the book waits after an ask that failed before it asks again, in milliseconds. */
 export const REGIONAL_RETRY_MS = 30_000;
 
+/** The page's book, the one its professions keep (profBook.js), or none. @type {{ tablesAt: (startMs: number) => any } | null} */
+let pageBook = null;
+
+/** Names the page's book. @param {{ tablesAt: (startMs: number) => any } | null} book */
+export function setPageRegionalBook(book) {
+  pageBook = book;
+}
+
+/** The tables a roll of this page that began at `startMs` draws by: its book's, else the code's own.
+ *  @param {number} startMs */
+export const pageTablesAt = (startMs) => (pageBook ? pageBook.tablesAt(startMs) : tablesInForce([], startMs));
+
 /** The versions' numbers and starts, to tell whether an answer changed them.
  *  @param {readonly import('./regionalVersions.js').RegionalVersion[]} versions */
 const printOf = (versions) => versions.map((version) => `${version.v}@${version.from}`).join(',');

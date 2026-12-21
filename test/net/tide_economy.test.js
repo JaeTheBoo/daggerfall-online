@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { standService, T0 } from '../accountDb.mjs';
 import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { tideOf, tideYield, tideCourier, HARVEST_KINDS, TIDE_EFFECTS } from '../../src/net/tideLaw.js';
-import { trees, nodeKey, treeYield, herbYield, foodYield, veinYield, boulderYield, haulYield, MARCH_MULT } from '../../src/net/nodeLaw.js';
+import { trees, nodeKey, treeYield, herbYield, veinYield, boulderYield, haulYield, MARCH_MULT } from '../../src/net/nodeLaw.js';
 import { xpForRank } from '../../src/net/professionLaw.js';
 import { courierSeconds, roadPixels } from '../../src/net/marketLaw.js';
 import { seatWeekOf } from '../../src/net/townSeatLaw.js';
@@ -38,22 +38,22 @@ async function steered(b, fn) {
 }
 
 test('SEASON1 THE ECONOMY\'S TIDES, THE LAW: a Harvest a quarter more on the land\'s gathering (never the net), a Blight a quarter less on herbs and wood alone, a Storm Season half again on the net alone; a Bandit Summer\'s courier twice as long; each yield takes its Tide after the March\'s (mutants: each Tide; each kind; the factor; the order)', () => {
-  assert.deepEqual([...HARVEST_KINDS], ['herb', 'food', 'tree', 'vein', 'boulder']);
-  const kinds = ['herb', 'food', 'tree', 'vein', 'boulder', 'haul'];
-  assert.deepEqual(kinds.map((k) => tideYield('harvest', k)), [1.25, 1.25, 1.25, 1.25, 1.25, 1]);
-  assert.deepEqual(kinds.map((k) => tideYield('blight', k)), [0.75, 1, 0.75, 1, 1, 1]);
-  assert.deepEqual(kinds.map((k) => tideYield('storms', k)), [1, 1, 1, 1, 1, 1.5]);
-  assert.deepEqual(kinds.map((k) => tideYield('calm', k)), [1, 1, 1, 1, 1, 1]);
+  assert.deepEqual([...HARVEST_KINDS], ['herb', 'tree', 'vein', 'boulder']);
+  const kinds = ['herb', 'tree', 'vein', 'boulder', 'haul'];
+  assert.deepEqual(kinds.map((k) => tideYield('harvest', k)), [1.25, 1.25, 1.25, 1.25, 1]);
+  assert.deepEqual(kinds.map((k) => tideYield('blight', k)), [0.75, 0.75, 1, 1, 1]);
+  assert.deepEqual(kinds.map((k) => tideYield('storms', k)), [1, 1, 1, 1, 1.5]);
+  assert.deepEqual(kinds.map((k) => tideYield('calm', k)), [1, 1, 1, 1, 1]);
   assert.deepEqual(['bandits', 'calm', 'storms'].map(tideCourier), [TIDE_EFFECTS.banditsCourier, 1, 1]);
   const top = 0.999;
   assert.deepEqual([treeYield({ roll: 4, tideMult: 1.25 }, top), treeYield({ roll: 4, tideMult: 0.75 }, top), treeYield({ roll: 4, march: true, tideMult: 1.25 }, top)], [5, 3, Math.floor(4 * MARCH_MULT * 1.25)]);
-  assert.deepEqual([herbYield({ roll: 4, tideMult: 0.75 }, top), foodYield({ roll: 4, tideMult: 1.25 }, top), veinYield({ roll: 4, tideMult: 1.25 }, top), boulderYield({ roll: 4, tideMult: 1.25 }, top).qty], [3, 5, 5, 5]);
+  assert.deepEqual([herbYield({ roll: 4, tideMult: 0.75 }, top), veinYield({ roll: 4, tideMult: 1.25 }, top), boulderYield({ roll: 4, tideMult: 1.25 }, top).qty], [3, 5, 5]);
   assert.equal(haulYield({ roll: 2, tideMult: 1.5 }, top), 3, 'the net, before a school\'s fish');
   assert.equal(haulYield({ roll: 2, school: true, tideMult: 1.5 }, 0), 3 + 1, 'a school\'s fish added after the Tide (before it, 4.5 - and the low dice\'s fifth)');
   // the wiring: every kind of ground's yield asks its own Tide, on confirmed ground alone
   const prof = readFileSync(new URL('../../server-account/src/professions.js', import.meta.url), 'utf8');
   assert.match(prof, /const tide = !deep && !isBody && confirmed \? tideNow\(env, nowS, region\) : 'calm';/);
-  for (const k of ['haul', 'tree', 'herb', 'food', 'boulder', 'vein']) assert.match(prof, new RegExp(`tideMult: tideYield\\(tide, '${k}'\\)`), k);
+  for (const k of ['haul', 'tree', 'herb', 'boulder', 'vein']) assert.match(prof, new RegExp(`tideMult: tideYield\\(tide, '${k}'\\)`), k);
   const mkt = readFileSync(new URL('../../server-account/src/market.js', import.meta.url), 'utf8');
   assert.equal((mkt.match(/courierSlow\(env, nowS, region\)/g) ?? []).length, 3, 'the read\'s quote, the buy and the bid');
 });

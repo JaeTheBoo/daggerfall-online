@@ -505,7 +505,7 @@ test("the potion maker and the camp's cooking played through a home: each asks t
   setActHome(sessionOf(X, me), me);
   setCraftDoor({ served: craftServed, presses: craftPresses });
   const icons = { getTexture: async () => ({ recordCount: 0 }), uploadRecord: () => {}, textures: new Map() };
-  const w = new PotionMakerWindow(potionMakerHooks({ player: me, icons, door: () => null }));
+  const w = new PotionMakerWindow(potionMakerHooks({ player: me, icons }));
   w.cauldron = me.items.filter((it) => it?.group !== 'Currency' && it.templateIndex !== TEMPLATE.RawFish).map((it) => ({ ...it, stackCount: 1 }));
   w._mix();
   assert.equal(potionsOf(me), 0, 'nothing mixed before the realm answers');

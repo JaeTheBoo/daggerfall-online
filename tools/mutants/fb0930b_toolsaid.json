@@ -209,15 +209,6 @@
     ]
   },
   {
-    "name": "TOOL-USE-the-use-plans-as-e",
-    "file": "src/scenes/gatherHost.js",
-    "old": "    return learned(t, kindOf(t.node)?.plan(t.node, ctxFor(t, tool)) ?? null);",
-    "new": "    return learned(t, kindOf(t.node)?.plan(t.node, ctxFor(t)) ?? null);",
-    "tests": [
-      "test/systems/fb0930b_toolsaid.test.js"
-    ]
-  },
-  {
     "name": "TOOL-USE-the-start-forgets-the-use",
     "file": "src/scenes/gatherHost.js",
     "old": "    const a = k?.start(t.node, plan, ctxFor(t, tool, byPress));",
@@ -238,8 +229,8 @@
   {
     "name": "TOOL-USE-the-basket-is-no-tool-of-the-patch",
     "file": "src/scenes/herbHost.js",
-    "old": "    tools: Object.freeze([FT.Sickle, FT.Basket]), // TOOL-USE",
-    "new": "    tools: Object.freeze([FT.Sickle]), // TOOL-USE",
+    "old": "    tools: Object.freeze([FT.Sickle, FT.Basket]),",
+    "new": "    tools: Object.freeze([FT.Sickle]),",
     "tests": [
       "test/systems/fb0930b_toolsaid.test.js"
     ]
@@ -272,82 +263,10 @@
     ]
   },
   {
-    "name": "TOOL-USE-the-basket-follows-the-choice",
-    "file": "src/scenes/herbHost.js",
-    "old": "      const only = tool === FT.Sickle ? 'herbs' : tool === FT.Basket ? 'food' : null;",
-    "new": "      const only = tool === FT.Sickle ? 'herbs' : null;",
-    "tests": [
-      "test/systems/fb0930b_toolsaid.test.js"
-    ]
-  },
-  {
-    "name": "TOOL-USE-the-sickle-follows-the-choice",
-    "file": "src/scenes/herbHost.js",
-    "old": "      const only = tool === FT.Sickle ? 'herbs' : tool === FT.Basket ? 'food' : null;",
-    "new": "      const only = tool === FT.Basket ? 'food' : null;",
-    "tests": [
-      "test/systems/fb0930b_toolsaid.test.js"
-    ]
-  },
-  {
-    "name": "TOOL-USE-the-choice-decides",
-    "file": "src/scenes/herbHost.js",
-    "old": "      return planOf(p, { entity, info, rank }, only ? only === 'food' : false, !!only);",
-    "new": "      return planOf(p, { entity, info, rank }, false, !!only);",
-    "tests": [
-      "test/systems/fb0930b_toolsaid.test.js"
-    ]
-  },
-  {
-    "name": "TOOL-USE-the-other-harvest-taken-over",
-    "file": "src/scenes/herbHost.js",
-    "old": "      return planOf(p, { entity, info, rank }, only ? only === 'food' : false, !!only);",
-    "new": "      return planOf(p, { entity, info, rank }, only ? only === 'food' : false, false);",
-    "tests": [
-      "test/systems/fb0930b_toolsaid.test.js"
-    ]
-  },
-  {
-    "name": "TOOL-USE-the-sickle-falls-to-the-food",
-    "file": "src/scenes/herbHost.js",
-    "old": "  if (!only && kind === 'herbs' && !herbsLeft && foodLeft) kind = 'food';",
-    "new": "  if (kind === 'herbs' && !herbsLeft && foodLeft) kind = 'food';",
-    "tests": [
-      "test/systems/fb0930b_toolsaid.test.js"
-    ]
-  },
-  {
-    "name": "TOOL-USE-the-basket-falls-to-the-herbs",
-    "file": "src/scenes/herbHost.js",
-    "old": "  if (!only && kind === 'food' && !foodLeft && herbsLeft) kind = 'herbs';",
-    "new": "  if (kind === 'food' && !foodLeft && herbsLeft) kind = 'herbs';",
-    "tests": [
-      "test/systems/fb0930b_toolsaid.test.js"
-    ]
-  },
-  {
-    "name": "TOOL-USE-a-taken-harvest-worked-again",
-    "file": "src/scenes/herbHost.js",
-    "old": "  if (!(kind === 'food' ? foodLeft : herbsLeft))\n    return {\n      kind,\n      verb: kind === 'food' ? 'Search with the Basket' : `Pick ${name}`,\n      rest: counting(kind) ? 'being counted' : 'gathered today',\n      ready: false,\n      both,\n    };",
-    "new": "",
-    "tests": [
-      "test/systems/fb0930b_toolsaid.test.js"
-    ]
-  },
-  {
-    "name": "TOOL-USE-a-counted-harvest-said-gathered",
-    "file": "src/scenes/herbHost.js",
-    "old": "      rest: counting(kind) ? 'being counted' : 'gathered today',",
-    "new": "      rest: 'gathered today',",
-    "tests": [
-      "test/systems/fb0930b_toolsaid.test.js"
-    ]
-  },
-  {
     "name": "TOOL-USE-the-sickle-holds-nothing",
     "file": "src/scenes/herbHost.js",
-    "old": "        heldByUse: !!used && kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held",
-    "new": "        heldByUse: false, // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held",
+    "old": "        heldByUse: !!used && kind === 'steady',",
+    "new": "        heldByUse: false,",
     "tests": [
       "test/systems/fb0930b_toolsaid.test.js"
     ]
@@ -355,8 +274,8 @@
   {
     "name": "TOOL-USE-e-held-by-the-use",
     "file": "src/scenes/herbHost.js",
-    "old": "        heldByUse: !!used && kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held",
-    "new": "        heldByUse: kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held",
+    "old": "        heldByUse: !!used && kind === 'steady',",
+    "new": "        heldByUse: kind === 'steady',",
     "tests": [
       "test/systems/fb0930b_toolsaid.test.js"
     ]
@@ -411,6 +330,24 @@
     "file": "src/ui/professions/profPages.js",
     "old": "The carcass\\'s list also lets you search it.')));",
     "new": "The act choice key searches the carcass instead.')));",
+    "tests": [
+      "test/systems/fb0930b_toolsaid.test.js"
+    ]
+  },
+  {
+    "name": "TOOL-USE-the-basket-unworn",
+    "file": "src/scenes/herbHost.js",
+    "old": "        wears: [basket, sickle].filter(Boolean),",
+    "new": "        wears: [sickle].filter(Boolean),",
+    "tests": [
+      "test/systems/fb0930b_toolsaid.test.js"
+    ]
+  },
+  {
+    "name": "TOOL-USE-the-sickle-worn-on-a-common-herb",
+    "file": "src/scenes/herbHost.js",
+    "old": "      const sickle = common ? null : foragingToolIn(entity, FT.Sickle);",
+    "new": "      const sickle = foragingToolIn(entity, FT.Sickle);",
     "tests": [
       "test/systems/fb0930b_toolsaid.test.js"
     ]

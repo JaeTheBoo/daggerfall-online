@@ -50,7 +50,7 @@ test('PROF11 service: the cut - two Rough Stone a Cut Stone, own; Masonry XP 20 
   const first = await s.call('/v1/prof/smelt', ask, mac.secret);
   assert.equal(first.status, 200, JSON.stringify(first.body));
   assert.deepEqual([first.body.recipe, first.body.count, first.body.own, first.body.bought, first.body.first, first.body.clean], ['cut:stone', 3, 3, 0, true, false]);
-  assert.equal(first.body.xp, 3 * 20 * 1 + 1832);   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp, brewFirstXp, workFirstXp), no longer a flat 500
+  assert.equal(first.body.xp, 3 * 20 * 1 + 1832);   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp, workFirstXp), no longer a flat 500
   assert.equal(first.body.xp, masonXp(3, 0) + FIRST_WORK);
   assert.deepEqual([first.body.track.profession, first.body.track.xp], ['building', 60 + 1832]);   // PIN MOVED (CRAFT3): a cut is Masonry's work, credited to the Building track
   assert.deepEqual([s.stores(mac, 'stone:cut'), s.stores(mac, 'stone:rough')], [[['own', 3]], [['own', 14]]]);
@@ -134,11 +134,12 @@ test('PROF11 service: a clean report is read only where the work has the chisel 
   assert.deepEqual([saw.body.xp, saw.body.own, s.xpOf(mac, 'building')], [0, 2, 0]);   // PIN MOVED (CRAFT3): the chisel's works credit the Building track - a 'masonry' row is read by nothing
 });
 
-test('PROF11 service: the crafter\'s limit holds Masonry at 50 while two other crafts stand past it - credited to the cap, answered so', async () => {
+test('PROF11 service: the crafter\'s limit holds Masonry at 50 while three other crafts stand past it - credited to the cap, answered so', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   s.setXp(mac, xpForRank(60), 'smithing');
-  s.setXp(mac, xpForRank(70), 'provisioning');   // PIN MOVED (CRAFT3): Carpentry is Building's with Masonry now - the second other craft past 50 is Provisioning
+  s.setXp(mac, xpForRank(70), 'provisioning');
+  s.setXp(mac, xpForRank(60), 'enchanting');
   s.setXp(mac, xpForRank(51) - 50, 'building');   // PIN MOVED (CRAFT3): Masonry's XP is the Building track's
   s.give(mac, 'stone:rough', 'own', 20);
   const r = await s.work(mac, 'cut:stone', 5);

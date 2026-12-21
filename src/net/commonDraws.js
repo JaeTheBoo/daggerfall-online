@@ -1,9 +1,10 @@
 // @ts-check
 // The common layer's draw: what a vein, a tree or a herb patch stands where it draws none of its region's rare
-// resources. A climate's common table lists entries, each with its tier and its weight. A node draws a tier first, at
-// the tier's weight times its entries' mean weight, then an entry of that tier by weight. The tables are
-// commonNodes.js'; this is how a node draws over them and each entry's share. Pure, with no imports: the game
-// (nodeLaw.js), the service and the staff page read it alike.
+// resources. A climate's common table lists entries, each with its tier and its weight. A vein or a tree draws a tier
+// first, at the tier's weight times its entries' mean weight, then an entry of that tier by weight. A herb patch draws
+// one herb by its rarity's weight times its own (drawHerb). The tables are commonNodes.js'; this is how a node draws
+// over them and each entry's share. Pure, with no imports: the game (nodeLaw.js), the service and the staff page read
+// it alike.
 
 /** A node's tier weights, tier 1 first (40 / 25 / 15 / 10 / 6 / 4 %). */
 export const NODE_TIER_WEIGHTS = Object.freeze([40, 25, 15, 10, 6, 4]);
@@ -12,8 +13,12 @@ export const NODE_TIER_WEIGHTS = Object.freeze([40, 25, 15, 10, 6, 4]);
 export const PINE_WOOD = 'log:pine';
 export const PINE_SHARE = NODE_TIER_WEIGHTS[0] / 100;
 const PINE_TIER = 1;
-/** The tiers every patch of a climate draws from, wherever it stands: the rarest grows only in its homes. */
-export const BASE_HERB_TIERS = 2;
+/** A herb's weight in a patch's draw by its rarity, Common first: a Rare is a fifth as likely as a Common beside it. */
+export const HERB_RARITY_WEIGHTS = Object.freeze([40, 20, 8, 3, 1]);
+/** The rarest a herb is: Fabled. */
+export const HERB_RARITY_MOST = HERB_RARITY_WEIGHTS.length;
+/** The rarest herb a patch on ground the game server did not read draws: Uncommon. */
+export const UNREAD_HERB_TIER = 2;
 /** The highest tier a common vein or tree may hold: the rarer are the regions' own. */
 export const COMMON_TIER_MOST = 4;
 /** The most an entry's weight may be: a hundred times its even part of its tier. */
@@ -109,8 +114,47 @@ export function woodShares(entries) {
   return [...rest, { material: PINE_WOOD, tier: PINE_TIER, share: PINE_SHARE }].sort(highestTierFirst);
 }
 
+/** A herb's weight in a patch's draw: its rarity's, times its own. None past the rarities. @param {WeightedEntry} entry */
+export const herbWeight = (entry) => (HERB_RARITY_WEIGHTS[entry.tier - 1] ?? 0) * entry.weight;
+
+/**
+ * A patch's herb: the one `u` in [0, 1) picks among `entries` by each herb's weight (herbWeight). Null where none
+ * has a weight.
+ * @template {WeightedEntry} Entry @param {readonly Entry[]} entries @param {number} u @returns {Entry | null}
+ */
+export function drawHerb(entries, u) {
+  const weighted = entries.filter((entry) => herbWeight(entry) > 0);
+  if (!weighted.length) return null;
+  let at = u * weighted.reduce((sum, entry) => sum + herbWeight(entry), 0);
+  for (const entry of weighted) {
+    if (at < herbWeight(entry)) return entry;
+    at -= herbWeight(entry);
+  }
+  return weighted[weighted.length - 1];
+}
+
+/**
+ * A climate's herbs in a region: its everywhere herbs and the region's own, each of the region's rows standing in for
+ * the climate's row of the same herb. @template {WeightedEntry & { herb: number }} Entry
+ * @param {readonly Entry[]} everywhere @param {readonly Entry[]} own @returns {Entry[]}
+ */
+export function herbDrawsOn(everywhere, own) {
+  const listed = new Set(own.map((entry) => entry.herb));
+  return [...everywhere.filter((entry) => !listed.has(entry.herb)), ...own];
+}
+
+/** Each herb's share of a patch's draw over `entries`, rarest first. @param {readonly WeightedEntry[]} entries @returns {EntryShare[]} */
+export function herbShares(entries) {
+  const total = entries.reduce((sum, entry) => sum + herbWeight(entry), 0);
+  return entries
+    .filter((entry) => herbWeight(entry) > 0)
+    .map(({ weight, ...entry }) => ({ ...entry, share: herbWeight({ ...entry, weight }) / total }))
+    .sort(highestTierFirst);
+}
+
 /**
  * The shares a node of `kind` draws over a climate's common table on ground the game server read, every herb counted
  * as in season. @param {'vein' | 'tree' | 'herb'} kind @param {readonly WeightedEntry[]} entries
  */
-export const commonShares = (kind, entries) => (kind === 'tree' ? woodShares(entries) : entryShares(entries));
+export const commonShares = (kind, entries) =>
+  kind === 'tree' ? woodShares(entries) : kind === 'herb' ? herbShares(entries) : entryShares(entries);

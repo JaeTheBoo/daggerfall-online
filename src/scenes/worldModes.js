@@ -468,6 +468,7 @@ import { hasSpellbook } from '../systems/spell/spellMaker.js';   // AUDIT 63 F12
 // M2: the potion maker - the other half of the guild's magic economy.
 import { PotionMakerWindow, preloadPotionArt, potionArtLoaded } from '../ui/potionMakerWindow.js';
 import { potionMakerHooks } from './potionMakerHost.js';   // POTION-DOOR: the maker's hooks, DFU's and the brew's door (Professions-Arc 52)
+import { createPotionMixerHost } from './potionMixerHost.js';   // the Potion Maker online: Morrowind's mix
 import { ItemMakerWindow, preloadItemMakerArt, itemMakerArtLoaded, ITEM_RECTS, rowLayout as itemMakerRowLayout } from '../ui/item/itemMakerWindow.js';
 import { getMagicItemTemplates, LOOT_NEWER_TEXT, shownSpellName } from '../systems/loot/loot.js';   // M2: ItemBuilder.CreatePotion, one minter; G4: the MAGIC.DEF registry; L10N3e: a spell's name as shown
 import { SITE_TYPES } from '../systems/quest/place.js';
@@ -1551,6 +1552,7 @@ export function createWorldModes(host) {
   const { canvas, renderer, player, cam, keys, latch, blocks, pipeline, doorTargets, doorGeneration = null, npcTargets = null, buildingTargets = null, baseCollider, voxelfolk = false, piece = 0, paint = false, buildingDataForDoor = null, townTalk = null, magic = null, spellsByIndex = null, questBridge = null, questSceneCtx = null, npcSession = null, talkSave = null, onQuestRestored = null, layoutPinsLoaded = null, discoveryLocationId = null, questBuildingSource = null, gps = null, buildingDirectory = null } = host;   // AUDIT 63 F49: questBuildingSource = PlayerGPS.DiscoverBuilding's { currentMapID, isBuildingQuestResource } pair   // H1: the location's whole building list, for the houses-for-sale roll   // V5: gps = PlayerGPS's location reads, for CanRest   // R1: the discovery store's location key (the anti-grind record's namespace)   // B4: the quicksave composer's trio + the world host's _questStarted latch   // Q4-v: the quest bridge + the host's scene-context closure ({mapId, locationIndex})   // M2: the host's cast engine + SPELLS.STD getter ride in   // host.foes: C8 E1 rigged class enemies in dungeons; buildingDataForDoor: E2's shop identity closure; townTalk: U23's static-NPC seam
   // LOCKPICK (bible/06-Systems/Lockpicking.md): a building's front door picked in Steal mode plays the lock's tumblers
   // (scenes/lockpickHost.js) in the street's slot - a lockpick from the pack. A page's life: the modes are never torn down
+  const mixerHost = createPotionMixerHost({ mount: mountServiceWindow, close: closeSpellWindow, entity: () => playerEntity });   // online, every potion maker is the mix, in the mode's slot
   const lockHost = createLockpickHost({ talk: townTalk, mount: mountServiceWindow });   // AUDIT LOCKPICK A1: never `lockpick` - the steal ladder's own `lockpick` (the skill, DFU's name) shadowed it; A4: the mode's own slot
   let swingKeyLatch = false;   // MAC-SWING1: a swing bound to a key or pad code, polled in frame()
   const moveAxes = new MoveAxes();   // AUDIT 28 W8: MovementAcceleration - the modal frames' own axes
@@ -5036,9 +5038,9 @@ export function createWorldModes(host) {
     // the player's smelting is done; where the Stores page is not (offline, the switch shut, the classic skin) it says
     // so (AUDIT 29 B2 - it landed on the Character page without a word)
     if (PROF_STATIONS.includes(piece.station)) { if (forgeOffered()) interiorKeyCtx.togglePause({ at: stationDoorAt(piece.station) }); else say(stationColdLine(piece.station)); return; }   // PROF4: the workbench too; PROF7: the loom; PROF11: the mason's bench
-    // STATION-DOOR (bible/01-Overview/bugs/Field-Bugs-2026-10-11f.md): an alchemy or enchanting station is Daggerfall's maker
-    // AND its profession's act, which is the Stores page's (the brew, Disenchanting) - online the press offers both; the
-    // maker alone where the page is not
+    // STATION-DOOR (bible/01-Overview/bugs/Field-Bugs-2026-10-11f.md): an enchanting station is Daggerfall's maker AND its
+    // profession's act, which is the Crafting page's (Disenchanting) - online the press offers both; the maker alone where
+    // the page is not. An alchemy station's maker is its act: online the Potion Maker mixes
     if (Object.hasOwn(STORES_ACT_STATIONS, piece.station) && forgeOffered()) { offerStationActs(piece); return; }
     openStationMaker(piece);
   }
@@ -5053,7 +5055,7 @@ export function createWorldModes(host) {
     }
     if (!flow && !interiorOverlay) say(DECOR_STATION_NOT_READY);
   }
-  /** STATION-DOOR: THE PRESS'S CHOOSER at an alchemy or enchanting station - Daggerfall's maker (its own service label), or
+  /** STATION-DOOR: THE PRESS'S CHOOSER at an enchanting station - Daggerfall's maker (its own service label), or
    *  the profession's act on the Stores page, landed on the station's section. THE SLOT IS EMPTIED BEFORE THE OCCUPANT IS
    *  TOLD: the chooser leaves the slot before either door is opened, so the maker's "not ready" reads the slot as it is. */
   function offerStationActs(piece) {
@@ -6570,6 +6572,7 @@ export function createWorldModes(host) {
     // temple and Mages Guild both offer it - and M2 wired the
     // destination immediately below: PotionMakerWindow in the interior
     // slot, behind MakePotionService's no-ingredient refusal.
+    if (destination === 'guildServicePotionMaker' && mixerHost.online()) return mixerHost.open();   // online: the Potion Maker, Morrowind's mix
     if (destination === 'guildServicePotionMaker' && potionArtLoaded() && _shopFont) {
       // POTION-DOOR (bible/06-Systems/Professions-Arc.md 52): the window's hooks are scenes/potionMakerHost.js's - DFU's own
       // as M2 wired them (the pack, the cart and the bag; the carried recipes; the one minter; the walk's spend) and, online
@@ -9652,7 +9655,7 @@ export function createWorldModes(host) {
           // the STREAMING host raises the same 4000 box as one cast in
           // the street. The standalone ?dungeon probe passes none and
           // the context keeps its own refusal.
-          onTeleport: host.onTeleport ? () => host.onTeleport() : null,
+          onTeleport: host.onTeleport ? (o) => host.onTeleport(o) : null,
           // AUDIT 64 F13: SetupIndividualStaticNPC's call site for the
           // DUNGEON (RDBLayout.cs:1233-1236), the same seam the
           // interior mount already hands down - per flat, at layout,

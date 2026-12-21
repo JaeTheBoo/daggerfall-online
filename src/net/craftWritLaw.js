@@ -9,7 +9,7 @@
 //
 // THE SHAPE. An ACCOUNT is asked three a UTC day (`k:<day>:<the character that read first>:<slot>`), drawn by the service
 // from the account's own dice the first time any of its realm characters reads a board that day, within its best
-// crafter's ranks - a potion and a dish of Provisioning's, and a Repair Kit of Smithing's where one of its characters has
+// crafter's ranks - a potion of Alchemy's, a dish of Provisioning's, and a Repair Kit of Smithing's where one of its characters has
 // smithed at all (else a second potion). AUDIT CRAFT-WRITS E1: a character's own three let an account of six pick its
 // best three of eighteen - the draw is the account's, and any of its characters fills a writ with its own goods.
 // The guild that would want it asks it (CRAFT_GUILDS): the Mages Guild most potions, the Temple of Stendarr the remedies,
@@ -17,27 +17,26 @@
 // Filled whole at any board, before the day ends; an account fills CRAFT_WRITS_PER_DAY of them a day.
 //
 // WHAT FILLS ONE - MADE, AND HANDED OVER. A writ's Marks are minted only for an act the service witnessed (law 8):
-//  - POTIONS: the filling character's own BREWS (the service's prof_brews - every potion a station bottled for it), less
-//    what the crafting writs it filled of that potion already took, cover the count; and the bottles themselves leave
-//    its realm record - any bottles of that recipe, a Potent one too (a potion is a potion: the brews are the witness,
-//    the record the goods).
-//    A looted or bought bottle fills nothing a brew of its own does not stand behind.
+//  - POTIONS, asked by one effect: the potions with that effect the filling character's own MIXES made (the service's
+//    prof_mixes), less what the crafting writs it filled of that effect already took, cover the count; and the bottles
+//    themselves leave its realm record - any mixed bottles with that effect (the mixes are the witness, the record the
+//    goods). A looted or bought bottle fills nothing a mix of its own does not stand behind.
 //  - DISHES AND KITS: the pieces themselves, by provenance - each the filling character's make (products.char_id), the
 //    account's still (a sold one is its buyer's), never bought back with gold (products.bought_with 'gold' with loose 0 -
 //    AUDIT CRAFT-WRITS T2: a piece of goods bought for silver is its maker's all the same), on no listing, road or home,
 //    and in the record's pack loose; their rows go with them.
 //  - ANY-GOODS (FIELD BUGS 2026-10-26, the owner: "Crafting writs should work with even store bought ingredients. I hate
-//    this"): WHATEVER THE GOODS. A brew or a piece made of goods from the pack - looted, or bought with gold at a shop
+//    this"): WHATEVER THE GOODS. A mix or a piece made of goods from the pack - looted, or bought with gold at a shop
 //    (AUDIT BAG-CRAFT A1's loose units) - fills a writ as one of gathered or silver-bought goods does: the make is the
 //    service's act, and what it was made of no longer asked. Before, migration 0145's `witnessed` and the gold wall kept
-//    them out, and the card said "0 brewed by you" over a brew that had paid its XP.
-//  - Never a potion wholly of the Apothecaries' goods (Water Breathing, Levitation - alchemyLaw brewFirstPays): silver
-//    bought at the counter and brewed would come back as more silver with no hand's work between.
+//    them out.
+//  - Never a mix wholly of the Apothecaries' goods: silver bought at the counter and mixed would come back as more
+//    silver with no hand's work between.
 //
 // THE PAY (silver - Marks, `writ`'s kin: a mint, `craft-writ`). A writ is worth what its goods cost to make: a make's
 // gathered inputs at their Marks values times CRAFT_PAY_PCT, and the goods only a counter sells (professionLaw
 // COUNTER_ONLY - the Apothecaries' reagents, sold at their value) at their cost alone (AUDIT CRAFT-WRITS E2: half again on
-// a reagent bought was silver in, more silver out), over the units one make gives a Novice (a brew 2 - CRAFT-PAYS - a dish
+// a reagent bought was silver in, more silver out), over the units one make gives a Novice (a mix's try 1, a dish
 // 1, a kit 1); never less than CRAFT_PAY_FLOOR a tier (a rank's skill is paid for, not only its herbs - the floor is what
 // most writs pay), never more than CRAFT_WRIT_PAY_MAX (the count is lowered first). Its XP twice its pay to the craft's track (the Court writ's own law, writXp), under the
 // crafter's limit; its Renown twice its pay at the rate (renownRate - the Court writ's ratio); and HALL_WRIT_REP standing
@@ -46,10 +45,11 @@
 // Pure: no clock, no DOM, no network. Not a DFU member: Daggerfall has no writs. Ledger A (CRAFT-WRITS).
 // ═══════════════════════════════════════════════════════════════════
 
-import { POTIONS, potionById, brewFirstPays, ingredientKeys } from './alchemyLaw.js';
+import { MIX_EFFECTS, MIX_INGREDIENTS } from './mixTables.js';
+import { mixKeysOf, mixRecordOk } from './mixLaw.js';
 import { DISHES, recipeById, RECIPES } from './recipeLaw.js';
 import { material } from './nodeLaw.js';
-import { TIER_RANKS, topTierOf, professionName, COUNTER_ONLY, EMBER_MADE } from './professionLaw.js'; // DAEDRIC-SMELT: the ember's metal
+import { TIER_RANKS, topTierOf, professionName, COUNTER_ONLY, EMBER_MADE, FOUND_KEYS } from './professionLaw.js'; // DAEDRIC-SMELT: the ember's metal
 import { renownRate } from './renown.js';
 import { gateHash } from './gate/gateLaw.js';
 import { GUILD_FACTION_IDS, DIVINES } from '../systems/guild/guildFactions.js';
@@ -61,6 +61,7 @@ import { UNYIELDED } from './marketLaw.js';
 import { GROUP_TEMPLATE_INDICES } from '../systems/item/itemTemplatesData.js';
 import { isLocked } from '../systems/item/itemLock.js';
 import { t } from '../systems/textManager.js';
+import { mixEffectWord } from '../systems/mixEffectNames.js';
 
 /** Crafting writs an account fills a UTC day - their own allowance, beside the Court's three: the faucet's cap. */
 export const CRAFT_WRITS_PER_DAY = MARKS_FAUCETS.craftWrit.perDay;
@@ -72,25 +73,27 @@ export const CRAFT_PAY_PCT = 150;
 export const CRAFT_PAY_FLOOR = 20;
 /** The most one writ pays - its count lowered to fit before the pay is cut. */
 export const CRAFT_WRIT_PAY_MAX = 200;
-/** The units one make gives a Novice: a brew two (alchemyLaw brewCount below Journeyman), a dish one, a kit one. */
-export const NOVICE_YIELD = Object.freeze({ potion: 2, dish: 1, kit: 1 });
+/** The units one make gives a Novice: a mix's try one potion, a dish one, a kit one. */
+export const NOVICE_YIELD = Object.freeze({ potion: 1, dish: 1, kit: 1 });
 /** A crafting writ's own dice salt - never the Court's, a hall's or a member's. */
 export const CRAFT_WRIT_SALT = 0x6c3a;
-/** The kinds a crafting writ asks, and the track each is made on (CRAFT3: Alchemy and Cooking are Provisioning's). */
-export const CRAFT_KINDS = Object.freeze({ potion: 'provisioning', dish: 'provisioning', kit: 'smithing' });
+/** The kinds a crafting writ asks, and the track each is made on. */
+export const CRAFT_KINDS = Object.freeze({ potion: 'alchemy', dish: 'provisioning', kit: 'smithing' });
 
 /** THE GUILD THAT ASKS EACH (the port's own choice - DFU's guilds post no writs): the Mages Guild most potions; the Temple
  *  of Stendarr, the god of mercy, the remedies; the Fighters Guild the potions of strength and wind, a soldier's dishes
- *  and the Repair Kits; the Temple of Mara the tart and the feast, a table's. */
+ *  and the Repair Kits; the Temple of Mara the tart and the feast, a table's. A potion is keyed by its effect. */
 export const CRAFT_GUILDS = Object.freeze({
   potion: Object.freeze({
-    healing: DIVINES.Stendarr,
-    healTrue: DIVINES.Stendarr,
-    cureDisease: DIVINES.Stendarr,
+    restoreHealth: DIVINES.Stendarr,
+    cureCommonDisease: DIVINES.Stendarr,
     curePoison: DIVINES.Stendarr,
-    purification: DIVINES.Stendarr,
-    orcStrength: GUILD_FACTION_IDS.FightersGuild,
-    stamina: GUILD_FACTION_IDS.FightersGuild,
+    resistCommonDisease: DIVINES.Stendarr,
+    resistPoison: DIVINES.Stendarr,
+    fortifyStrength: GUILD_FACTION_IDS.FightersGuild,
+    restoreStrength: GUILD_FACTION_IDS.FightersGuild,
+    restoreFatigue: GUILD_FACTION_IDS.FightersGuild,
+    fortifyFatigue: GUILD_FACTION_IDS.FightersGuild,
   }),
   dish: Object.freeze({
     stew: GUILD_FACTION_IDS.FightersGuild,
@@ -102,8 +105,37 @@ export const CRAFT_GUILDS = Object.freeze({
   potionDefault: GUILD_FACTION_IDS.MagesGuild,
 });
 
-/** The potions a writ may ask: DFU's twenty less the two made wholly of the Apothecaries' goods. */
-export const WRIT_POTIONS = Object.freeze(POTIONS.filter((p) => brewFirstPays(p)));
+/**
+ * The effects a potion writ may ask: each helpful potion effect two gathered ingredients share - an ingredient held under
+ * a key no counter sells and no find gives. `{ id, name, tier, cost }`: the two cheapest such ingredients' Marks values, and the higher of
+ * their tiers.
+ */
+export const WRIT_EFFECTS = Object.freeze(
+  MIX_EFFECTS.filter((e) => e.potion && !e.harmful)
+    .map((e) => {
+      const goods = MIX_INGREDIENTS.filter((i) => i.effects.includes(e.id))
+        .map((i) => ({ tier: i.tier, value: gatheredValueOf(i.template) }))
+        .filter((g) => g.value != null)
+        .sort((a, b) => /** @type {number} */ (a.value) - /** @type {number} */ (b.value) || a.tier - b.tier);
+      if (goods.length < 2) return null;
+      const [a, b] = goods;
+      return Object.freeze({
+        id: e.id,
+        name: e.name,
+        tier: Math.max(a.tier, b.tier),
+        cost: /** @type {number} */ (a.value) + /** @type {number} */ (b.value),
+      });
+    })
+    .filter((x) => x !== null),
+);
+/** An ingredient's cheapest Marks value among the Stores keys a craft gathers, or null where it has none. */
+function gatheredValueOf(/** @type {number} */ template) {
+  const vals = mixKeysOf(template)
+    .filter((k) => !COUNTER_ONLY.includes(k) && !FOUND_KEYS.includes(k))
+    .map((k) => material(k)?.value)
+    .filter((v) => Number.isFinite(v));
+  return vals.length ? Math.min(.../** @type {number[]} */ (vals)) : null;
+}
 /** The Repair Kits a writ may ask - every metal's (recipeLaw `kit:<metal>`) that can be made: AUDIT CRAFT-WRITS E4 - never
  *  one of a metal nothing yields (marketLaw UNYIELDED), a writ no smith could fill. DAEDRIC-SMELT (Professions-Arc.md
  *  section 53): nor one of a metal only the ember makes (professionLaw EMBER_MADE, the Daedric ingot - smelted now, where
@@ -116,7 +148,7 @@ export const WRIT_KITS = Object.freeze(
 );
 
 /**
- * A writ's product, by its key: `potion:<id>` (alchemyLaw POTIONS), `dish:<id>` (recipeLaw DISHES - either herb's
+ * A writ's product, by its key: `mix:<effect>` (WRIT_EFFECTS), `dish:<id>` (recipeLaw DISHES - either herb's
  * recipe of it), or a kit's own recipe id (`kit:steel`). `{ kind, key, id, name, tier, rank, cost, bought, faction }`, or
  * null. `cost` is one make's inputs at their Marks values; `bought` the part of it only a counter sells (COUNTER_ONLY).
  * @param {unknown} key
@@ -124,27 +156,20 @@ export const WRIT_KITS = Object.freeze(
 export function craftProductOf(key) {
   if (typeof key !== 'string') return null;
   const [kind, id] = key.split(':');
-  if (kind === 'potion') {
-    const p = WRIT_POTIONS.find((x) => x.id === id);
-    if (!p) return null;
-    const cost = p.ingredients.reduce((s, t) => s + (cheapestValueOf(t) ?? Infinity), 0);
-    const bought = p.ingredients
-      .filter((t) => ingredientKeys(t).every((k) => COUNTER_ONLY.includes(k)))
-      .reduce((s, t) => s + (cheapestValueOf(t) ?? 0), 0);
-    return Number.isFinite(cost)
-      ? Object.freeze({
-          kind,
-          key,
-          id,
-          name: p.name,
-          tier: p.tier,
-          rank: p.rank,
-          cost,
-          bought,
-          faction:
-            CRAFT_GUILDS.potion[/** @type {keyof typeof CRAFT_GUILDS.potion} */ (id)] ?? CRAFT_GUILDS.potionDefault,
-        })
-      : null;
+  if (kind === 'mix') {
+    const e = WRIT_EFFECTS.find((x) => x.id === id);
+    if (!e) return null;
+    return Object.freeze({
+      kind: 'potion',
+      key,
+      id,
+      name: e.name,
+      tier: e.tier,
+      rank: TIER_RANKS[e.tier - 1],
+      cost: e.cost,
+      bought: 0,
+      faction: CRAFT_GUILDS.potion[/** @type {keyof typeof CRAFT_GUILDS.potion} */ (id)] ?? CRAFT_GUILDS.potionDefault,
+    });
   }
   if (kind === 'dish') {
     const d = DISHES.find((x) => x.id === id);
@@ -187,13 +212,6 @@ function costOf(/** @type {ReadonlyArray<{ key: string, n: number }>} */ inputs)
     cost: inputs.reduce((s, i) => s + at(i), 0),
     bought: inputs.filter((i) => COUNTER_ONLY.includes(i.key)).reduce((s, i) => s + at(i), 0),
   };
-}
-/** A DFU ingredient template's Marks value - its cheapest Stores key's (an herb is held under either plant group). */
-function cheapestValueOf(/** @type {number} */ templateIndex) {
-  const vals = ingredientKeys(templateIndex)
-    .map((k) => material(k)?.value)
-    .filter((v) => Number.isFinite(v));
-  return vals.length ? Math.min(.../** @type {number[]} */ (vals)) : null;
 }
 
 /** The units a writ asks of a product before its pay is fitted: potions 4 at tiers 1-2, 3 at 3-4, 2 past; dishes 3, a
@@ -263,7 +281,7 @@ export function craftWritChoices(/** @type {'potion'|'dish'|'kit'} */ kind, /** 
   const top = topTierOf(Math.max(0, Math.trunc(Number(rank) || 0)));
   const all =
     kind === 'potion'
-      ? WRIT_POTIONS.map((p) => `potion:${p.id}`)
+      ? WRIT_EFFECTS.map((e) => `mix:${e.id}`)
       : kind === 'dish'
         ? DISHES.map((d) => `dish:${d.id}`)
         : WRIT_KITS.map((r) => r.id);
@@ -276,21 +294,21 @@ export function craftWritChoices(/** @type {'potion'|'dish'|'kit'} */ kind, /** 
 export const CRAFT_WRIT_SEED_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
 /**
- * AN ACCOUNT'S CRAFTING WRITS FOR A UTC DAY: three, drawn from its own dice (keyed by the account's id, the day and the
- * slot - E1: never a character's, whose three each let an account choose among its characters' draws), within its best
- * crafter's ranks - slot 0 a potion of Provisioning's, slot 1 a dish of Provisioning's, slot 2 a Repair Kit of Smithing's
- * where one of its characters has smithed (`smithed`), else a second potion, another than slot 0's where Provisioning
- * opens another. Each `{ slot, ...craftWritOf }`; none for a seed that is no account id.
- * @param {number} day @param {unknown} account @param {{ provisioning?: number, smithing?: number, smithed?: boolean }|null} [ranks]
+ * An account's crafting writs for a UTC day: three from its own dice (its id, the day and the slot, never a
+ * character's), within its best crafter's ranks - slot 0 a potion of Alchemy's, slot 1 a dish of Provisioning's, slot 2
+ * a Repair Kit of Smithing's where one of its characters has smithed, else a second potion, another than slot 0's where
+ * Alchemy opens another. Each `{ slot, ...craftWritOf }`; none for a seed that is no account id.
+ * @param {number} day @param {unknown} account
+ * @param {{ alchemy?: number, provisioning?: number, smithing?: number, smithed?: boolean }|null} [ranks]
  */
 export function craftWritsFor(day, account, ranks = {}) {
   if (!Number.isSafeInteger(day) || typeof account !== 'string' || !CRAFT_WRIT_SEED_RE.test(account)) return [];
-  const { provisioning = 0, smithing = 0, smithed = false } = ranks ?? {}; // E6: a null read as none
+  const { alchemy = 0, provisioning = 0, smithing = 0, smithed = false } = ranks ?? {}; // E6: a null read as none
   const id = [...account].map((ch) => ch.charCodeAt(0));
   const roll = (/** @type {number} */ slot) => gateHash(CRAFT_WRIT_SALT, day, ...id, slot) / 4294967296;
   const pick = (/** @type {string[]} */ from, /** @type {number} */ slot) =>
     from[Math.min(from.length - 1, Math.floor(roll(slot) * from.length))];
-  const potions = craftWritChoices('potion', provisioning);
+  const potions = craftWritChoices('potion', alchemy);
   const first = pick(potions, 0);
   const third = smithed
     ? pick(craftWritChoices('kit', smithing), 2)
@@ -308,10 +326,10 @@ export function pieceAnswers(/** @type {string} */ product, /** @type {unknown} 
   if (!p || p.kind === 'potion' || typeof recipe !== 'string') return false;
   return p.kind === 'dish' ? recipeById(recipe)?.kind === 'dish' && recipe.startsWith(`${p.id}:`) : recipe === p.key;
 }
-/** A potion writ's DFU recipe key (the bottles' `potionRecipeKey`), or null. */
-export const writPotionKey = (/** @type {string} */ product) => {
+/** A potion writ's effect, or null. */
+export const writEffectOf = (/** @type {string} */ product) => {
   const p = craftProductOf(product);
-  return p?.kind === 'potion' ? (potionById(p.id)?.key ?? null) : null;
+  return p?.kind === 'potion' ? p.id : null;
 };
 
 // ─── THE GOODS (a save's pack, the service's record and the client's alike) ───
@@ -322,31 +340,30 @@ const POTION_BOTTLE = GROUP_TEMPLATE_INDICES.UselessItems1[1];
  *  bound), and never LOCKED (AUDIT CRAFT-WRITS C3: itemLock.js - a lock keeps a piece in the pack, as a disenchant's
  *  PROF5 list keeps it). */
 const mayGo = (/** @type {any} */ rec) => tradeableRecord(rec) && !isLocked(rec);
-/** A potion record of `key` that may leave: a BOTTLE of its recipe (AUDIT CRAFT-WRITS E3: a recipe sheet names the potion's
- *  key too - never the potion itself) that may go. */
-const bottleOf = (/** @type {any} */ rec, /** @type {number} */ key) =>
+/** A mixed BOTTLE with `effect` among its effects, that may go. */
+const bottleOf = (/** @type {any} */ rec, /** @type {string} */ effect) =>
   rec?.group === 'UselessItems1' &&
   rec.templateIndex === POTION_BOTTLE &&
-  Number.isSafeInteger(rec.potionRecipeKey) &&
-  rec.potionRecipeKey === key &&
+  mixRecordOk(rec.mix) &&
+  rec.mix.e.some((/** @type {[string, number, number]} */ row) => row[0] === effect) &&
   mayGo(rec);
 /** A crafted piece's record answering a dish or kit writ, that may go. */
 export const pieceOf = (/** @type {any} */ rec, /** @type {string} */ product) =>
   typeof rec?.provenance === 'string' && mayGo(rec) && pieceAnswers(product, rec?.recipe);
 /**
- * THE PACK'S OWN GOODS FOR A WRIT, the records a delivery takes: for a potion writ `qty` bottles of its recipe, the plain
- * ones before the Potent (a stack gives part of itself); for a dish or kit writ the records of `pieces` (provenance ids,
+ * THE PACK'S OWN GOODS FOR A WRIT, the records a delivery takes: for a potion writ `qty` mixed bottles with its effect,
+ * those of fewer effects first (a stack gives part of itself); for a dish or kit writ the records of `pieces` (provenance ids,
  * exactly `qty`, each once). `{ at, n }[]` - each record's index and how many of it - or null where the pack holds too few.
  * @param {any[]} items @param {{ product: string, qty: number }} w @param {unknown} [pieces]
  */
 export function craftGoodsPick(items, w, pieces = null) {
   const list = Array.isArray(items) ? items : [];
-  const key = writPotionKey(w.product);
-  if (key != null) {
+  const effect = writEffectOf(w.product);
+  if (effect != null) {
     const order = list
       .map((rec, at) => ({ rec, at }))
-      .filter((x) => bottleOf(x.rec, key))
-      .sort((a, b) => (a.rec.potent ? 1 : 0) - (b.rec.potent ? 1 : 0) || a.at - b.at);
+      .filter((x) => bottleOf(x.rec, effect))
+      .sort((a, b) => a.rec.mix.e.length - b.rec.mix.e.length || a.at - b.at);
     const out = [];
     let left = w.qty;
     for (const { rec, at } of order) {
@@ -372,12 +389,12 @@ export function craftGoodsPick(items, w, pieces = null) {
   }
   return out;
 }
-/** How many of a writ's goods the pack holds that may leave - bottles of its recipe, or pieces answering it (any make:
- *  the service's own record says which are this character's). */
+/** How many of a writ's goods the pack holds that may leave - mixed bottles with its effect, or pieces answering it (any
+ *  make: the service's own record says which are this character's). */
 export function craftGoodsHeld(/** @type {any[]} */ items, /** @type {{ product: string }} */ w) {
   const list = Array.isArray(items) ? items : [];
-  const key = writPotionKey(w.product);
-  if (key != null) return list.filter((rec) => bottleOf(rec, key)).reduce((s, rec) => s + recordCount(rec), 0);
+  const effect = writEffectOf(w.product);
+  if (effect != null) return list.filter((rec) => bottleOf(rec, effect)).reduce((s, rec) => s + recordCount(rec), 0);
   return list.filter((rec) => pieceOf(rec, w.product)).length;
 }
 /**
@@ -407,7 +424,7 @@ export function takeCraftGoods(save, w, pieces = null) {
 // In the player's language (systems/textManager.js t - the English is the catalog's); the guild by a hall writ's own name
 // (npcChapterLaw.js hallPosterName) and the track by its profession's (professionLaw.js professionName).
 
-/** "4 Potions of Restore Power", "a Potion of Healing", "3 servings of Hunter's Stew", "2 Steel Repair Kits", "one Ebony
+/** "4 Potions of Restore Health", "a Potion of Cure Poison", "3 servings of Hunter's Stew", "2 Steel Repair Kits", "one Ebony
  *  Repair Kit". */
 export function craftCountText(/** @type {string} */ product, /** @type {number} */ qty) {
   const p = craftProductOf(product);
@@ -415,7 +432,7 @@ export function craftCountText(/** @type {string} */ product, /** @type {number}
   if (p.kind === 'potion')
     return t('prof.craftWrit.countPotion', '{n, plural, one {a Potion of {name}} other {# Potions of {name}}}', {
       n: qty,
-      name: p.name,
+      name: mixEffectWord(p.id, p.name),
     });
   if (p.kind === 'dish')
     return t('prof.craftWrit.countDish', '{n, plural, one {a {name}} other {# servings of {name}}}', {
@@ -426,7 +443,7 @@ export function craftCountText(/** @type {string} */ product, /** @type {number}
 }
 /** The guild's name, as a hall writ names it. */
 export const craftGuildName = (/** @type {number} */ faction) => hallPosterName(faction) ?? 'guild';
-/** The card's ask: "The Mages Guild asks you for 4 Potions of Restore Power". */
+/** The card's ask: "The Mages Guild asks you for 4 Potions of Restore Magicka". */
 export const craftNeedText = (/** @type {{ product: string, qty: number, faction: number }} */ w) =>
   t('prof.craftWrit.need', 'The {guild} asks you for {count}', {
     guild: craftGuildName(w.faction),
@@ -435,7 +452,7 @@ export const craftNeedText = (/** @type {{ product: string, qty: number, faction
 /** What fills it, said on the card. */
 export function craftMadeText(/** @type {string} */ product) {
   const p = craftProductOf(product);
-  if (p?.kind === 'potion') return t('prof.craftWrit.madePotion', 'Of your own brewing - the bottles leave your pack.');
+  if (p?.kind === 'potion') return t('prof.craftWrit.madeMix', 'Of your own mixing - the bottles leave your pack.');
   if (p?.kind === 'dish')
     return t('prof.craftWrit.madeDish', 'Of your own cooking, never sold - the servings leave your pack.');
   return t('prof.craftWrit.madeKit', 'Of your own make, never sold - the kits leave your pack.');
@@ -449,18 +466,18 @@ export const craftPayText = (
     'Pays {pay, number} silver, {xp, number} {track} experience, {renown, number} Renown and standing with the {guild}',
     { pay: w.pay, xp: w.xp, track: professionName(w.track), renown: w.renown, guild: craftGuildName(w.faction) },
   );
-/** What a card says the character holds toward a writ (craftWritHost.js held): "3 brewed by you, 5 in your pack" for a
+/** What a card says the character holds toward a writ (craftWritHost.js held): "3 mixed by you, 5 in your pack" for a
  *  potion writ, "2 of your own in your pack" for a dish or kit writ. */
 export function craftHeldText(/** @type {{ kind: string }} */ w, /** @type {{ pack: number, made: number }} */ h) {
   return w.kind === 'potion'
-    ? t('prof.craftWrit.heldPotion', '{made, number} brewed by you, {pack, number} in your pack', {
+    ? t('prof.craftWrit.heldMix', '{made, number} mixed by you, {pack, number} in your pack', {
         made: h.made,
         pack: h.pack,
       })
     : t('prof.craftWrit.heldPiece', '{made, number} of your own in your pack', { made: h.made });
 }
-/** Why Deliver waits, said on its title: what is short. A potion is brewed at an alchemy station (FIELD BUGS 2026-10-26):
- *  a potion maker anywhere else is the client's mix (POTION-DOOR), which the service never sees. */
+/** Why Deliver waits, said on its title: what is short. A potion is mixed at an alchemy station: a potion maker anywhere
+ *  else is the client's own, which the service never sees. */
 export function craftShortText(
   /** @type {{ kind: string, qty: number }} */ w,
   /** @type {{ pack: number, made: number }} */ h,
@@ -468,8 +485,8 @@ export function craftShortText(
   if (w.kind === 'potion') {
     if (h.made < w.qty)
       return t(
-        'prof.craftWrit.shortBrew',
-        'Brew {n, number} more yourself at an alchemy station - found or bought bottles do not count',
+        'prof.craftWrit.shortMix',
+        'Mix {n, number} more yourself at an alchemy station - found or bought bottles do not count',
         { n: w.qty - h.made },
       );
     return t('prof.craftWrit.shortCarry', 'Carry {n, number} more of these bottles in your pack', {

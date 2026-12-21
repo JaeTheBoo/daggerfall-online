@@ -13,7 +13,7 @@ import {
   WEAPONS,
   WEAPON_CONDITION_POOL,
 } from '../../characters/weapons.js'; // AUDIT 23 (items-5); AUDIT 68 S27-weightForMaterial-dup: ItemBuilder's value ladder and the Weapons enum, one home each; WEAPON-POOL: the one pool
-import { GROUP_TEMPLATE_INDICES } from './itemTemplatesData.js';
+import { GROUP_TEMPLATE_INDICES, plantItemGroup } from './itemTemplatesData.js';
 import { HAND_WRAPS_TEMPLATE } from '../../characters/handWrapsIds.js'; // HAND-WRAPS: minted cloth (a leaf)
 import { WAGON_KINDS, wagonKindOf } from '../wagon/wagonKinds.js'; // WAGONS1: a wagon's picture is Mac's wagon of its kind (read at call time - wagonKinds.js reads this module's TRANSPORT_SMALL_CART)
 import TEMPLATES_JSON from '../../characters/itemTemplates.json' with { type: 'json' };
@@ -164,6 +164,13 @@ export function itemBaseValue(item, lookup = templateByIndex) {
   return t.basePrice;
 }
 
+/** A plant of both of DFU's groups is the northern one's, at every mint and at a save's load (SHARED_PLANTS): the
+ *  record's group folded in place. @param {{ group?: string, templateIndex: number }} item */
+const foldPlantGroup = (item) => {
+  const group = plantItemGroup(item.group, item.templateIndex);
+  if (group !== item.group) item.group = group;
+};
+
 /** DaggerfallUnityItem.SetItem's two READABLE writes (DaggerfallUnity
  *  Item.cs:555 `shortName = itemTemplate.name`, :563 `value =
  *  itemTemplate.basePrice`, the latter through SetItemPropertiesBy
@@ -185,6 +192,7 @@ export function itemBaseValue(item, lookup = templateByIndex) {
  *  and answers a COPY, as the copies it replaces did. */
 export function setItemFields(item) {
   const named = { ...item, name: item.name ?? templateByIndex(item.templateIndex)?.name };
+  foldPlantGroup(named);
   if (named.templateIndex === HAND_WRAPS_TEMPLATE) named.material = 0; // HAND-WRAPS: cloth, no metal (a shelf mints at a random one)
   // RRI1: a custom class's CurrentVariant setter runs ONCE at the mint
   // (ApplyArmorSettings -> SetVariant): the name's prefix, and for fur

@@ -135,19 +135,10 @@
     ]
   },
   {
-    "name": "PROF1-15-basket-two-is-nothing",
-    "file": "src/net/professionLaw.js",
-    "old": "export const basketStep = (finds) => (finds >= 3 ? 1.5 : finds === 2 ? 1.25 : 1);",
-    "new": "export const basketStep = (finds) => (finds >= 3 ? 1.5 : 1);",
-    "tests": [
-      "test/systems/foraging/prof1_law.test.js"
-    ]
-  },
-  {
     "name": "PROF1-16-an-herb-its-rarest-place",
     "file": "src/net/nodeLaw.js",
-    "old": "    for (let t = 0; t < table.length; t++) if (table[t].includes(templateIndex) && (best === null || t + 1 < best)) best = t + 1;",
-    "new": "    for (let t = 0; t < table.length; t++) if (table[t].includes(templateIndex) && (best === null || t + 1 > best)) best = t + 1;",
+    "old": "tiers.set(entry.herb, Math.min(entry.tier, tiers.get(entry.herb) ?? Infinity));",
+    "new": "tiers.set(entry.herb, Math.max(entry.tier, tiers.get(entry.herb) ?? -Infinity));",
     "tests": [
       "test/systems/foraging/prof1_law.test.js"
     ]
@@ -165,8 +156,8 @@
   {
     "name": "PROF1-18-rare-herb-anywhere",
     "file": "src/net/commonNodes.js",
-    "old": "tiers.slice(0, BASE_HERB_TIERS).flatMap",
-    "new": "tiers.flatMap",
+    "old": "  HERB_LANDS.filter((land) => growsEverywhere(land) && land.climates.includes(climate))",
+    "new": "  HERB_LANDS.filter((land) => land.climates.includes(climate))",
     "tests": [
       "test/systems/foraging/prof1_law.test.js",
       "test/net/commondraws.test.js"
@@ -175,7 +166,7 @@
   {
     "name": "PROF1-19-the-seasonal-eye-sees-nothing",
     "file": "src/net/nodeLaw.js",
-    "old": "  if (seasonalEye) return { slot, u, v, tier, herb: first, offSeason: true };",
+    "old": "  if (seasonalEye) return { slot, u, v, tier: first.tier, herb: first.herb, offSeason: true };\n",
     "new": "",
     "tests": [
       "test/systems/foraging/prof1_law.test.js"
@@ -221,8 +212,8 @@
   {
     "name": "PROF1-24-unconfirmed-ground-asks-rares",
     "file": "src/net/nodeLaw.js",
-    "old": "    if (read) homeHerbs(p.climate, region, tables).forEach(addHerb);",
-    "new": "    homeHerbs(p.climate, region, tables).forEach(addHerb);",
+    "old": "    const herbs = herbTableAt(p?.climate, region, read, tables);",
+    "new": "    const herbs = herbTableAt(p?.climate, region, true, tables);",
     "tests": [
       "test/systems/foraging/prof1_law.test.js",
       "test/net/prof1_service.test.js"
@@ -286,8 +277,8 @@
   {
     "name": "PROF1-33-any-rank-picks-rares",
     "file": "server-account/src/professions.js",
-    "old": "      tier = patch.tier;\n      if (!tierOpen(rank, tier)) return { error: 'prof-rank' };",
-    "new": "      tier = patch.tier;",
+    "old": "    tier = patch.tier;\n    if (!tierOpen(rank, tier)) return { error: 'prof-rank' };",
+    "new": "    tier = patch.tier;",
     "tests": [
       "test/net/prof1_service.test.js"
     ]
@@ -451,17 +442,17 @@
   {
     "name": "PROF1-52-a-sickle-never-asked",
     "file": "src/scenes/herbHost.js",
-    "old": "  if (patch.tier > 1 && !sickle) return { kind, verb: `Pick ${name}`, rest: 'needs a Sickle', ready: false, both };",
-    "new": "",
+    "old": "  const missing = [basket ? '' : 'a Basket', patch.tier > 1 && !sickle ? 'a Sickle' : ''].filter(Boolean);",
+    "new": "  const missing = [basket ? '' : 'a Basket'].filter(Boolean);",
     "tests": [
       "test/systems/prof1_client.test.js"
     ]
   },
   {
-    "name": "PROF1-53-the-basket-first",
+    "name": "PROF1-53-a-sickle-asked-of-a-common-herb",
     "file": "src/scenes/herbHost.js",
-    "old": "  let kind = basket ? 'food' : 'herbs';",
-    "new": "  let kind = basket ? 'herbs' : 'food';",
+    "old": "  const missing = [basket ? '' : 'a Basket', patch.tier > 1 && !sickle ? 'a Sickle' : ''].filter(Boolean);",
+    "new": "  const missing = [basket ? '' : 'a Basket', !sickle ? 'a Sickle' : ''].filter(Boolean);",
     "tests": [
       "test/systems/prof1_client.test.js"
     ]
@@ -507,6 +498,33 @@
     "file": "src/systems/professions/profItems.js",
     "old": "  if (key === 'food:apple') return fruitTemplate('Apple', cc);",
     "new": "  if (key === 'food:apple') return fruitTemplate('Apple', false);",
+    "tests": [
+      "test/systems/prof1_client.test.js"
+    ]
+  },
+  {
+    "name": "PROF1-54-the-basket-unasked",
+    "file": "src/scenes/herbHost.js",
+    "old": "  const missing = [basket ? '' : 'a Basket', patch.tier > 1 && !sickle ? 'a Sickle' : ''].filter(Boolean);",
+    "new": "  const missing = [patch.tier > 1 && !sickle ? 'a Sickle' : ''].filter(Boolean);",
+    "tests": [
+      "test/systems/prof1_client.test.js"
+    ]
+  },
+  {
+    "name": "PROF1-55-a-taken-patch-ready",
+    "file": "src/scenes/herbHost.js",
+    "old": "  if (taken || counting)\n",
+    "new": "  if (counting)\n",
+    "tests": [
+      "test/systems/prof1_client.test.js"
+    ]
+  },
+  {
+    "name": "PROF1-56-a-counted-patch-said-gathered",
+    "file": "src/scenes/herbHost.js",
+    "old": "rest: counting ? 'being counted' : '', ready: false };",
+    "new": "rest: '', ready: false };",
     "tests": [
       "test/systems/prof1_client.test.js"
     ]

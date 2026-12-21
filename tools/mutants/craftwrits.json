@@ -29,28 +29,66 @@
   {
     "name": "CRAFT-WRITS-yield",
     "file": "src/net/craftWritLaw.js",
-    "old": "export const NOVICE_YIELD = Object.freeze({ potion: 2, dish: 1, kit: 1 });",
-    "new": "export const NOVICE_YIELD = Object.freeze({ potion: 1, dish: 1, kit: 1 });",
+    "old": "export const NOVICE_YIELD = Object.freeze({ potion: 1, dish: 1, kit: 1 });",
+    "new": "export const NOVICE_YIELD = Object.freeze({ potion: 2, dish: 1, kit: 1 });",
     "tests": [
       "test/net/craftwrits_law.test.js"
     ]
   },
   {
-    "name": "CRAFT-WRITS-counter-potions-let-in",
+    "name": "CRAFT-WRITS-counter-goods-let-in",
     "file": "src/net/craftWritLaw.js",
-    "old": "export const WRIT_POTIONS = Object.freeze(POTIONS.filter((p) => brewFirstPays(p)));",
-    "new": "export const WRIT_POTIONS = Object.freeze(POTIONS.filter((p) => !!p));",
+    "old": "    .filter((k) => !COUNTER_ONLY.includes(k) && !FOUND_KEYS.includes(k))\n    .map((k) => material(k)?.value)",
+    "new": "    .filter((k) => !FOUND_KEYS.includes(k))\n    .map((k) => material(k)?.value)",
     "tests": [
       "test/net/craftwrits_law.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WRITS-harmful-asked",
+    "file": "src/net/craftWritLaw.js",
+    "old": "  MIX_EFFECTS.filter((e) => e.potion && !e.harmful)",
+    "new": "  MIX_EFFECTS.filter((e) => e.potion)",
+    "tests": [
+      "test/net/craftwrits_law.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WRITS-bottle-effect-unread",
+    "file": "src/net/craftWritLaw.js",
+    "old": "  rec.mix.e.some((/** @type {[string, number, number]} */ row) => row[0] === effect) &&\n",
+    "new": "",
+    "tests": [
+      "test/net/craftwrits_law.test.js",
+      "test/net/craftwrits_service.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WRITS-mix-effect-unread",
+    "file": "server-account/src/craftWrits.js",
+    "old": "\n    AND EXISTS (SELECT 1 FROM json_each(m.record, '$.e') e WHERE json_extract(e.value, '$[0]') = ${effect})",
+    "new": "",
+    "tests": [
+      "test/net/craftwrits_service.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-WRITS-counter-mix-counted",
+    "file": "server-account/src/craftWrits.js",
+    "old": "\n    AND EXISTS (SELECT 1 FROM json_each(m.keys) k WHERE k.value NOT IN (${COUNTER_SQL}))), 0)",
+    "new": "), 0)",
+    "tests": [
+      "test/net/craftwrits_service.test.js"
     ]
   },
   {
     "name": "CRAFT-WRITS-remedy-to-mages",
     "file": "src/net/craftWritLaw.js",
-    "old": "    healing: DIVINES.Stendarr,",
-    "new": "    healing: GUILD_FACTION_IDS.MagesGuild,",
+    "old": "    restoreHealth: DIVINES.Stendarr,",
+    "new": "    restoreHealth: GUILD_FACTION_IDS.MagesGuild,",
     "tests": [
-      "test/net/craftwrits_law.test.js"
+      "test/net/craftwrits_law.test.js",
+      "test/net/craftwrits_service.test.js"
     ]
   },
   {
@@ -137,9 +175,9 @@
     ]
   },
   {
-    "name": "CRAFT-WRITS-potent-first",
+    "name": "CRAFT-WRITS-fewer-effects-first",
     "file": "src/net/craftWritLaw.js",
-    "old": "      .sort((a, b) => (a.rec.potent ? 1 : 0) - (b.rec.potent ? 1 : 0) || a.at - b.at);",
+    "old": "      .sort((a, b) => a.rec.mix.e.length - b.rec.mix.e.length || a.at - b.at);",
     "new": "      .sort((a, b) => a.at - b.at);",
     "tests": [
       "test/net/craftwrits_law.test.js",
@@ -281,8 +319,8 @@
   {
     "name": "CRAFT-WRITS-svc-never-smithed",
     "file": "server-account/src/craftWrits.js",
-    "old": "smithed: (xp.smithing ?? 0) > 0 };",
-    "new": "smithed: false };",
+    "old": "    smithed: (xp.smithing ?? 0) > 0,",
+    "new": "    smithed: false,",
     "tests": [
       "test/net/craftwrits_service.test.js"
     ]
@@ -292,15 +330,6 @@
     "file": "server-account/src/craftWrits.js",
     "old": "  if (!side.at) return { error: 'realm-needed' };   // a crafting writ is a realm character's - its goods are its record's\n",
     "new": "",
-    "tests": [
-      "test/net/craftwrits_service.test.js"
-    ]
-  },
-  {
-    "name": "CRAFT-WRITS-brew-always-witnessed",
-    "file": "server-account/src/alchemy.js",
-    "old": "        f, ?12, ?13, CASE WHEN ${loose} THEN 0 ELSE 1 END",
-    "new": "        f, ?12, ?13, 1",
     "tests": [
       "test/net/craftwrits_service.test.js"
     ]
@@ -324,9 +353,9 @@
     ]
   },
   {
-    "name": "CRAFT-WRITS-host-brews-unread",
+    "name": "CRAFT-WRITS-host-mixes-unread",
     "file": "src/scenes/craftWritHost.js",
-    "old": "        const made = Math.max(0, Number(w.brewed) || 0);",
+    "old": "        const made = Math.max(0, Number(w.mixed) || 0);",
     "new": "        const made = Infinity;",
     "tests": [
       "test/net/craftwrits_client.test.js"
@@ -371,8 +400,8 @@
   {
     "name": "AUDIT-CRAFT-WRITS-S1-product-unbound",
     "file": "server-account/src/craftWrits.js",
-    "old": "    ? `${brewedLeftSql('?1', '?2', '?10', '?11')} >= craft_writs.qty`",
-    "new": "    ? `${brewedLeftSql('?1', '?2', '?10', 'craft_writs.product')} >= craft_writs.qty`",
+    "old": "    ? `${mixedLeftSql('?1', '?2', '?10', '?11')} >= craft_writs.qty`",
+    "new": "    ? `${mixedLeftSql('?1', '?2', '?10', 'craft_writs.product')} >= craft_writs.qty`",
     "tests": [
       "test/net/craftwrits_service.test.js"
     ]
@@ -424,7 +453,7 @@
   },
   {
     "name": "AUDIT-CRAFT-WRITS-S6-index-dropped",
-    "file": "server-account/migrations/0145_craft_writs.sql",
+    "file": "server-account/migrations/0245_alchemy_writs.sql",
     "old": "CREATE INDEX IF NOT EXISTS idx_craft_writs_open ON craft_writs (expires_at) WHERE filled_at IS NULL;\n",
     "new": "",
     "tests": [
@@ -450,10 +479,10 @@
     ]
   },
   {
-    "name": "AUDIT-CRAFT-WRITS-T3-brews-any-character",
+    "name": "AUDIT-CRAFT-WRITS-T3-mixes-any-character",
     "file": "server-account/src/craftWrits.js",
-    "old": "FROM prof_brews WHERE player = ${p} AND char_id = ${c} AND potion",
-    "new": "FROM prof_brews WHERE player = ${p} AND potion",
+    "old": "FROM prof_mixes m WHERE m.player = ${p} AND m.char_id = ${c}",
+    "new": "FROM prof_mixes m WHERE m.player = ${p}",
     "tests": [
       "test/net/craftwrits_service.test.js"
     ]
@@ -651,8 +680,8 @@
   {
     "name": "AUDIT-CRAFT-WRITS-E3-sheet-a-bottle",
     "file": "src/net/craftWritLaw.js",
-    "old": "  rec?.group === 'UselessItems1' &&\n  rec.templateIndex === POTION_BOTTLE &&\n  Number.isSafeInteger(rec.potionRecipeKey) &&\n  rec.potionRecipeKey === key &&\n  mayGo(rec);",
-    "new": "  Number.isSafeInteger(rec.potionRecipeKey) && rec.potionRecipeKey === key && mayGo(rec);",
+    "old": "  rec?.group === 'UselessItems1' &&\n  rec.templateIndex === POTION_BOTTLE &&\n  mixRecordOk(rec.mix) &&",
+    "new": "  mixRecordOk(rec.mix) &&",
     "tests": [
       "test/net/craftwrits_law.test.js"
     ]
@@ -678,8 +707,8 @@
   {
     "name": "AUDIT-CRAFT-WRITS-E6-null-ranks",
     "file": "src/net/craftWritLaw.js",
-    "old": "  const { provisioning = 0, smithing = 0, smithed = false } = ranks ?? {}; // E6: a null read as none",
-    "new": "  const { provisioning = 0, smithing = 0, smithed = false } = ranks; // E6: a null read as none",
+    "old": "  const { alchemy = 0, provisioning = 0, smithing = 0, smithed = false } = ranks ?? {}; // E6: a null read as none",
+    "new": "  const { alchemy = 0, provisioning = 0, smithing = 0, smithed = false } = ranks; // E6: a null read as none",
     "tests": [
       "test/net/craftwrits_law.test.js"
     ]
@@ -760,7 +789,7 @@
   {
     "name": "AUDIT-CRAFT-WRITS-C7-list-kept",
     "file": "src/net/profBook.js",
-    "old": "      if (w.brew === true || made?.kind === 'dish' || made?.product === 'kit') { writCache.clear(); writGen++; }\n",
+    "old": "      if (w.brew === true || w.mix === true || made?.kind === 'dish' || made?.product === 'kit') { writCache.clear(); writGen++; }\n",
     "new": "",
     "tests": [
       "test/net/craftwrits_client.test.js"

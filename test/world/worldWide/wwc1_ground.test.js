@@ -13,7 +13,7 @@ import { fakeJudge, judgeBound } from '../../fakeJudge.mjs';
 import { harvestNode } from '../../../server-account/src/professions.js';
 import {
   nodeSlots, veinSlots, treeSlots, veins, trees, herbPatches, boulders, vein, tree, pixelOk,
-  regionOnPixel, nodeKey, NODE_COUNTS, VEIN_TABLES, WOOD_TABLES, HERB_TABLES, UNCONFIRMED_VEIN_TIER, JUNGLE_TREE_SLOTS,
+  regionOnPixel, nodeKey, NODE_COUNTS, VEIN_TABLES, WOOD_TABLES, HERB_TABLES, UNCONFIRMED_VEIN_TIER, JUNGLE_TREE_SLOTS, herbTableAt,
 } from '../../../src/net/nodeLaw.js';
 import { PROVINCE_GROUND, RICH_KINDS, richness } from '../../../src/net/provinceNodes.js';
 import { regionalDraws, mainSourceOres } from '../../../src/net/regionalNodes.js';
@@ -60,7 +60,7 @@ test('WW-C1 the provinces\' ground: each province\'s climate is the map\'s, its 
     for (let r = 0; r < BAY_REGION_COUNT; r++) assert.equal(richness(r, kind), 1, 'a Bay region is as it was');
   }
   assert.deepEqual([richness(regionOfTheatre(6), 'tree'), richness(regionOfTheatre(6), 'vein')], [4, 1], 'Valenwood: four times the trees, its veins sprinkled');
-  assert.deepEqual(drawnOf('vein', C.Mountain, regionOfTheatre(3)), ['ore:ebony', 'ore:orichalcum', 'ore:mithril', 'metal:platinum', 'ore:dwarven', 'ore:moonstone'], 'Skyrim\'s rare ores, as its regions\' homes name them');
+  assert.deepEqual(drawnOf('vein', C.Mountain, regionOfTheatre(3)), ['ore:ebony', 'ore:orichalcum', 'ore:mithril', 'metal:platinum', 'ore:stalhrim', 'ore:dwarven', 'ore:moonstone'], 'Skyrim\'s rare ores, as its regions\' homes name them');
   assert.deepEqual(drawnOf('vein', C.Woodlands, CYRODIIL_REGION), ['ore:mithril', 'ore:moonstone'], 'Cyrodiil\'s woods: Mithril and Moonstone, each at half');
   assert.deepEqual(mainSourceOres(CYRODIIL_REGION), [], 'never a main source');
   assert.deepEqual(drawnOf('tree', C.Rainforest, regionOfTheatre(6)), ['log:ironwood'], 'Valenwood\'s rare wood');
@@ -102,7 +102,7 @@ test('WW-C1 one slot law: a read province pixel stands its richness times its cl
   }
 });
 
-test('WW-C1 a pixel draws over its own climate\'s tables and its region\'s rare ores alone: Cyrodiil\'s read ground the Woodlands\' metals, woods and herbs with its Mithril and Moonstone; High Rock\'s the same; unread, held to their tiers (mutants: Cyrodiil\'s tables merged again; another region\'s ore in Cyrodiil; the tiers unheld)', () => {
+test('WW-C1 a pixel draws over its own climate\'s tables and its region\'s rare ores alone: Cyrodiil\'s read ground the Woodlands\' metals and woods with its Mithril and Moonstone, the Woodlands\' herbs with its own; High Rock\'s the same; unread, held to their tiers (mutants: Cyrodiil\'s tables merged again; another region\'s ore in Cyrodiil; the tiers unheld)', () => {
   const W = C.Woodlands;
   const metals = new Set(), rareOres = new Set(), woods = new Set(), herbs = new Set(), highRockRare = new Set();
   for (const day of days(40)) {
@@ -125,7 +125,9 @@ test('WW-C1 a pixel draws over its own climate\'s tables and its region\'s rare 
   assert.deepEqual([...rareOres].sort(), drawnOf('vein', W, CYRODIIL_REGION).sort(), 'Cyrodiil\'s rare ores, and no other region\'s');
   assert.deepEqual([...highRockRare].sort(), drawnOf('vein', W, HIGH_ROCK).sort(), 'High Rock\'s');
   assert.ok(woods.size > 0 && [...woods].every((k) => k === 'log:pine' || WOOD_TABLES[W].includes(k)), `Cyrodiil's woods the Woodlands': ${[...woods]}`);
-  assert.ok(herbs.size > 0 && [...herbs].every((h) => HERB_TABLES[W].flat().includes(h)), 'Cyrodiil\'s herbs the Woodlands\'');
+  const grown = (herbTableAt(W, CYRODIIL_REGION, true) ?? []).map((entry) => entry.herb);
+  assert.ok(herbs.size > 0 && [...herbs].every((h) => grown.includes(h)), 'Cyrodiil\'s herbs the Woodlands\' and its own');
+  assert.ok([...herbs].some((h) => !HERB_TABLES[W].flat().includes(h)), 'past the Bay, more than the Bay\'s plants');
   // a slot past the day's count stands nothing
   const n = veinSlots({ climate: W, region: CYRODIIL_REGION, confirmed: true });
   assert.equal(vein({ x: CX, y: CY, day: TODAY, slot: n, climate: W, region: CYRODIIL_REGION, confirmed: true }), null);

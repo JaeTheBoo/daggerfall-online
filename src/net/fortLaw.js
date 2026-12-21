@@ -143,8 +143,8 @@ export const fortTierRow = (id, t) => (Number.isSafeInteger(t) && t >= 1 ? (fort
 /** AUDIT SEATS-2 L5: the Apothecary's steps wait on Alchemy's, Cooking's and Jewelcrafting's stations - until they stand
  *  it is raised by no one (a holder's Drakes and stone paid for nothing). PROF12 (Mac: "2 and 4"): OPENED - the three
  *  stand (PROF9 the fire, PROF10 the jeweller's bench, PROF12 the alchemy station), and a step a tier is each one's
- *  (STATION_PROFESSIONS): a Jewelcrafting piece's quality step, a dish's XP half again (recipeLaw cookXp), a brew's Potent
- *  chance +10 (alchemyLaw potentChance). */
+ *  (STATION_PROFESSIONS): a Jewelcrafting piece's quality step and a dish's XP half again (recipeLaw cookXp).
+ *  A mix takes no step: the brew's Potent chance was Alchemy's, and the brew is retired. */
 export const APOTHECARY_OPEN = true;
 export function fortMayRaise(id, seat) {
   const w = fortWork(id);
@@ -260,7 +260,7 @@ export const shrineGateInfluence = (t) => SHRINE_GATE_INFLUENCE * shrineStanding
 export const STATION_PROFESSIONS = Object.freeze({
   forge: Object.freeze(['smithing']),
   workshop: Object.freeze(['carpentry', 'outfitting', 'masonry']),
-  apothecary: Object.freeze(['alchemy', 'cooking', 'jewelcrafting']),
+  apothecary: Object.freeze(['cooking', 'jewelcrafting']),
 });
 /** The steps a seat's works give a craft in `profession`, over its works' tiers (`{ [id]: tier }`). */
 export function stationSteps(profession, forts) {
@@ -361,9 +361,9 @@ export const FORT_EFFECT_WORDS = Object.freeze({
   workshop: (t) =>
     `members' carpentry, outfitting and masonry here ${t === 1 ? 'a quality step' : `${t} quality steps`} better`,
   // AUDIT PROF12 P1: a step each its own - a piece of jewellery's quality (the Forge's law), a dish's XP half again
-  // (recipeLaw cookXp), a brew's Potent chance +10 (alchemyLaw POTENT.apothecary)
+  // (recipeLaw cookXp)
   apothecary: (t) =>
-    `members' jewelry here ${t === 1 ? 'a quality step' : `${t} quality steps`} better, their dishes ${t === 1 ? 'half again' : t === 2 ? 'twice' : `${(2 + t) / 2} times`} the XP, their brews +${10 * t}% Potent chance`,
+    `members' jewelry here ${t === 1 ? 'a quality step' : `${t} quality steps`} better, their dishes ${t === 1 ? 'half again' : t === 2 ? 'twice' : `${(2 + t) / 2} times`} the XP`,
   harbour: () => "a port for the holder's members",
 });
 /**

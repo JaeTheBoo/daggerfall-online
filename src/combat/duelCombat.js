@@ -36,6 +36,7 @@ import { clawMetalDamage, CLAW_METAL_MAX } from './clawMetal.js'; // AUDIT CLAWS
 import { weaponPvpClimbPct, weaponGearRoll } from '../systems/weaponMastery.js'; // PVP-SCALE: the weapon's climb, and GEAR-ROLL its gear's roll, on a blow at a player
 import { blowRoom } from '../systems/powerCeiling.js';
 import { breakNormalPowerConcealment } from '../systems/concealment.js';
+import { fortifyAttackPct, blindToHit } from '../systems/spell/potionEffects.js';
 import { pvpGearBlowPct, pvpGearBlowFlat, pvpGearLanded } from './pvpGearPowers.js'; // PVP-GEAR: the striker's lines and powers on a blow at a player   // RPT1026-FIGHTS (STRIKE-UNVEILS): the striker's own concealment, on its blow that lands
 import {
   DUEL_LEVEL_MAX,
@@ -115,6 +116,9 @@ export function duelAttackerOf(entity, weapon = null, wraps = null, foe = null) 
     pl: Math.max(1, Math.trunc(Number(entity?.level) || 1)), // PVP-TRIANGLE: the real level (`lv` stops at the cast's 30)
     gp: pvpGearBlowPct(entity, weapon?.werecreatureClaws ? wraps : (weapon ?? wraps), undefined, foe), // WERE-WRAPS: claws strike in the wraps   // PVP-GEAR: what the striker's gear adds, capped - a fist's own pair of Hand Wraps
     gf: pvpGearBlowFlat(entity, weapon?.werecreatureClaws ? wraps : (weapon ?? wraps), foe), // PVP-GEAR: Serpent's Kiss, flat
+    // a potion's Fortify Attack and Blind, which the formula reads off the striker's live effects (duelStub lays them on)
+    fa: Math.max(0, Math.round(fortifyAttackPct(entity))),
+    bl: blindToHit(entity),
     ...(foe != null ? { fo: foe } : {}), // PVP-GEAR: the foe struck, for First Blood's memory
   };
 }
@@ -135,6 +139,16 @@ export function duelWeaponOf(item) {
   const c = max > 0 && Number.isFinite(cur) ? clamp(Math.round((100 * cur) / max), 0, 100) : 100;
   return { t: item.templateIndex, m: clamp(item.material ?? 0, 0, DUEL_MATERIAL_MAX), c };
 }
+
+/**
+ * A sheet's potion Fortify Attack (`fa`) and Blind (`bl`) as live entries, so the formula's blow rider and its chance
+ * to hit read them on the stub as they do on the striker (potionEffects.js fortifiedBlow, blindToHit).
+ * @param {any} a a sheet (duelAttackerOf)
+ */
+const potionEntriesOf = (a) => [
+  ...(a.fa > 0 ? [{ kind: 'fortifyAttack', magnitude: a.fa, roundsRemaining: 1 }] : []),
+  ...(a.bl > 0 ? [{ kind: 'blind', magnitude: a.bl, roundsRemaining: 1 }] : []),
+];
 
 /** THE STUB the formula reads: a sheet of the wire's shape as an entity - the striker's own as the attacker
  *  (resolveDuelStrike), DUEL_STAND_IN as the body it strikes (duelStandIn). A player - the player arm's proficiency and
@@ -172,7 +186,7 @@ export function duelStub(a, w = null) {
     },
     health: a.h[0],
     maxHealth: a.h[1],
-    activeEffects: [],
+    activeEffects: potionEntriesOf(a),
     items: [],
     equipTable: {},
     // AUDIT CLAWS A1: the claws' metal as the sheet's word, never the gauntlets themselves - the stub has no equip table
