@@ -15,15 +15,28 @@ let momentSongs = new Map();
 let momentOfSong = new Map();
 /** @type {SongLoader | null} */
 let loadSong = null;
+/** @type {Set<() => void>} */
+const changeListeners = new Set();
 
 /**
- * Register the player's songs.
+ * Hear each time the player's songs are registered again, so a song sounding can follow a change at once.
+ * @param {() => void} listener
+ * @returns {() => void}  stops listening
+ */
+export function onPlayerSongsChange(listener) {
+  changeListeners.add(listener);
+  return () => changeListeners.delete(listener);
+}
+
+/**
+ * Register the player's songs, and tell the listeners.
  * @param {{ files?: Map<string, string>, moments?: Map<string, readonly string[]>, load?: SongLoader | null }} [songs]
  */
 export function setPlayerSongs({ files = new Map(), moments = new Map(), load = null } = {}) {
   songFiles = new Map(files);
   momentSongs = new Map(moments);
   loadSong = typeof load === 'function' ? load : null;
+  for (const listener of [...changeListeners]) listener();
 }
 
 /**
@@ -42,6 +55,13 @@ export function setMomentSongs(songsByMoment) {
  * @returns {boolean}
  */
 export const hasPlayerSong = (name) => songFiles.has(name);
+
+/**
+ * The stored file a song plays from, by its store key, or null when it plays the game's own.
+ * @param {string} name
+ * @returns {string | null}
+ */
+export const playerSongFileOf = (name) => songFiles.get(name) ?? null;
 
 /**
  * The song to play when a moment asks for one of its own: the player's song for the moment at the same place in

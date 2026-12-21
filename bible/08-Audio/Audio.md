@@ -58,21 +58,31 @@ WebAudio code.
 - **Two layers** (`src/systems/song/musicPlaylists.js`). The player's own tag sets come first and the game's second,
   so a player's Hammerfell song plays all over Hammerfell, its taverns and dungeons too. The game's sets are DFU's
   playlists, each tagged where AssignPlaylist plays it: with nothing of the player's, every place plays DFU's list.
-  Sets of the same rank play together, and a game song the player withholds leaves its places.
+  Sets of the same rank play together, and a game song the player takes out of a place leaves that place only.
 - **Songs in turn** (`src/systems/song/taggedSongManager.js`). A new playlist, day or location starts on DFU's pick.
   When a song ends, the next song of its playlist plays, and the list goes round. A playlist of one song loops.
+- **Loops** belong to a song in one of the player's tag sets. A looping song plays on and on, or stops after 1 to 10
+  times through: End lets the last one end, and Fade out starts a ten-second fade after it. The playlist's next other
+  song follows. Where there is none, the place is silent until its playlist, the day, the location or the player's music
+  changes. The manager counts the times through each frame (`music.passesOf`), so a change to a loop is heard at once.
+  A moment's score loops its own songs.
 - **The player's own music** (`src/systems/song/playerMusicStore.js`, `src/systems/song/playerSongs.js`). It is kept in
-  this browser and never sent online: song files of the player's own (OGG, MP3, M4A, FLAC or WAV, at most 64 MB), a
-  file played in place of a game song, the tag sets given to any song, and the game songs taken out of play. A change
-  plays at once. A player's file goes ahead of a replacement pack's.
+  this browser and never sent online: song files of the player's own (OGG, MP3, M4A, FLAC or WAV, at most 64 MB), the
+  tag sets given to any song, the places a game song was taken out of, and a song of the player's played in place of a
+  game song. A change plays at once, the pause menu open or not: the director picks again, and the song sounding fades
+  over to a new file or moment song (`followPlayerSongs` in `src/systems/music.js`). A player's file goes ahead of a
+  replacement pack's.
 - **Moments** (`src/systems/song/musicMoments.js`). A song tagged with a moment's special tag plays in place of the
   moment's own songs, one of the player's for each of the moment's in turn. The intro film plays its own recording: a
   song file of the player's tagged for the intro plays in its place, under the film and the menu after it
   (`src/systems/song/playerMusicRows.js`, read before the rest of the music loads).
-- **The Music page** (`src/ui/musicPane.js`) sits beside Replacements on the title screen and the pause menu. Game
-  songs lists every song, named by its music-box tune, with where the game plays it; Your songs and Moments follow.
-  A song takes tag sets from an editor, a file in its place, or leaves the game's places. Play waits until the game's
-  music has loaded, then gives back the song it stopped. Reset all asks first.
+- **The Music page** (`src/ui/musicPane.js`) sits beside Replacements on the title screen and the pause menu. Game songs
+  lists every song, named by its music-box tune, with where the game plays it; Your songs and Moments follow. A song
+  takes tag sets from an editor and leaves each of the game's places by Take out. A field that suggests songs as the
+  player types puts a song of theirs in a game song's place, or gives a song to a moment, and a song a moment names
+  opens on its own tab. Each tag set has Loop this song, with Fade out or End after a number of loops under it, one at
+  most. Reset song forgets one song's changes, Reset all every change; both ask first. Listen waits until the game's
+  music has loaded, stops when another song or tab is picked, and gives back the song it stopped.
 - A music replacement pack plays at its own level on the Music slider.
 - Songs we make in code (the Warden's score, the Hour's, the arena's, the sea's) are registered by name, play on the
   same player and bank, and can be replaced by a pack. At a helm the sea's six songs play

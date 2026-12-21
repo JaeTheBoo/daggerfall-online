@@ -23819,6 +23819,11 @@
   "tr": "a83ba612ace0",
   "by": "claude-in-session"
  },
+ "menu.music.endAfter": {
+  "en": "99fdc1a84dcb",
+  "tr": "ebcc046bbdd3",
+  "by": "claude-in-session"
+ },
  "menu.music.enemies.beasts": {
   "en": "a5be1dce0666",
   "tr": "ef033af5db81",
@@ -23849,6 +23854,11 @@
   "tr": "9cd3f7c418ac",
   "by": "claude-in-session"
  },
+ "menu.music.fadeAfter": {
+  "en": "7755826d510a",
+  "tr": "891283c70792",
+  "by": "claude-in-session"
+ },
  "menu.music.failed": {
   "en": "be689760c539",
   "tr": "16d3b348df9a",
@@ -23857,11 +23867,6 @@
  "menu.music.fileName": {
   "en": "28f9b8b359e3",
   "tr": "821096f2d900",
-  "by": "claude-in-session"
- },
- "menu.music.fileSection": {
-  "en": "72c74ee704da",
-  "tr": "dc68a2120b4b",
   "by": "claude-in-session"
  },
  "menu.music.gamePlaces": {
@@ -23919,9 +23924,19 @@
   "tr": "da3f54ca5843",
   "by": "claude-in-session"
  },
+ "menu.music.listen": {
+  "en": "c518fb067439",
+  "tr": "80872113387c",
+  "by": "claude-in-session"
+ },
  "menu.music.locationHint": {
   "en": "ec035fadfd68",
   "tr": "ec035fadfd68",
+  "by": "claude-in-session"
+ },
+ "menu.music.loop": {
+  "en": "15bceece6e9b",
+  "tr": "0afffba68232",
   "by": "claude-in-session"
  },
  "menu.music.mode.combat": {
@@ -24024,6 +24039,11 @@
   "tr": "bdd1cd581834",
   "by": "claude-in-session"
  },
+ "menu.music.noSong": {
+  "en": "b8c25d371be5",
+  "tr": "5b6458c82bf3",
+  "by": "claude-in-session"
+ },
  "menu.music.noTags": {
   "en": "09f76a04e77d",
   "tr": "70ec9b0f09b9",
@@ -24044,9 +24064,9 @@
   "tr": "fa3b0cfc0483",
   "by": "claude-in-session"
  },
- "menu.music.playsFile": {
-  "en": "5728cc2b35f5",
-  "tr": "5e59b1f96ff5",
+ "menu.music.playsSong": {
+  "en": "4d0cf8d90cf3",
+  "tr": "3dad4338e12a",
   "by": "claude-in-session"
  },
  "menu.music.putBack": {
@@ -24089,14 +24109,19 @@
   "tr": "4bd4ea834263",
   "by": "claude-in-session"
  },
- "menu.music.replace": {
-  "en": "be051335c232",
-  "tr": "de32a6ce2df6",
+ "menu.music.replacePick": {
+  "en": "55f88a52b8e8",
+  "tr": "40c0afb57599",
   "by": "claude-in-session"
  },
- "menu.music.replaced": {
-  "en": "c642d1445364",
-  "tr": "5735e370e57e",
+ "menu.music.replaceSection": {
+  "en": "3e34945212d6",
+  "tr": "877eff7e5a2b",
+  "by": "claude-in-session"
+ },
+ "menu.music.replaceSong": {
+  "en": "a7cf7b25a703",
+  "tr": "2b7c46de1394",
   "by": "claude-in-session"
  },
  "menu.music.reset": {
@@ -24109,9 +24134,24 @@
   "tr": "c7dc5293dec7",
   "by": "claude-in-session"
  },
+ "menu.music.resetSong": {
+  "en": "d8065e888c80",
+  "tr": "ad7919551bea",
+  "by": "claude-in-session"
+ },
+ "menu.music.resetSongAsk": {
+  "en": "27ecee9efcfb",
+  "tr": "73974ebb4b5e",
+  "by": "claude-in-session"
+ },
  "menu.music.save": {
   "en": "842d99e59ac3",
   "tr": "d0c76d8cdf2d",
+  "by": "claude-in-session"
+ },
+ "menu.music.songHint": {
+  "en": "f1bd048fa9b8",
+  "tr": "87a2d3906306",
   "by": "claude-in-session"
  },
  "menu.music.stop": {
@@ -24132,6 +24172,16 @@
  "menu.music.tab.songs": {
   "en": "340308bd963a",
   "tr": "b4f2aa95fdc2",
+  "by": "claude-in-session"
+ },
+ "menu.music.takeOut": {
+  "en": "adb14a77dbca",
+  "tr": "f409bdf3a555",
+  "by": "claude-in-session"
+ },
+ "menu.music.takenOut": {
+  "en": "5bf71d8d6583",
+  "tr": "928f2312dbe0",
   "by": "claude-in-session"
  },
  "menu.music.time.day": {
@@ -24224,6 +24274,11 @@
   "tr": "cd285cba494b",
   "by": "claude-in-session"
  },
+ "menu.music.typeSong": {
+  "en": "89c2a45022c3",
+  "tr": "f6fcd201bf58",
+  "by": "claude-in-session"
+ },
  "menu.music.useGame": {
   "en": "75bc6fbdd53e",
   "tr": "8939b461b4da",
@@ -24252,16 +24307,6 @@
  "menu.music.weather.sunny": {
   "en": "370793a4cf80",
   "tr": "ea5d24290181",
-  "by": "claude-in-session"
- },
- "menu.music.withheld": {
-  "en": "fe290ceb38f4",
-  "tr": "07facbc857d7",
-  "by": "claude-in-session"
- },
- "menu.music.withhold": {
-  "en": "23448c67e946",
-  "tr": "51c35b424d38",
   "by": "claude-in-session"
  },
  "menu.music.yourTags": {

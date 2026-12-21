@@ -1,6 +1,6 @@
 // @ts-check
 // The Music pane: every song the game has and where it plays it, the player's own songs, and the game's moments. The
-// player gives any song tag sets to play in, takes a game song out of its places, plays a file of theirs in place of a
+// player gives any song tag sets to play in, takes a game song out of a place, plays a song of theirs in place of a
 // game song, or adds songs of their own. It is all kept in this browser and heard at once. It wears the Replacements
 // pane's look: tabs on top, a tab's list on the left, the picked song or moment on the right.
 
@@ -8,6 +8,8 @@ import { t } from '../systems/textManager.js';
 import { music } from '../systems/music.js';
 import { MUSIC_EXTENSIONS } from '../systems/musicReplacement.js';
 import {
+  LOOP_TIMES_DEFAULT,
+  LOOP_TIMES_MAX,
   OWN_SONG_MAX_BYTES,
   OWN_SONG_PREFIX,
   SONG_TAG_SETS_MAX,
@@ -15,13 +17,15 @@ import {
   onPlayerMusicChange,
   readPlayerMusic,
   removeOwnSong,
-  removeReplacement,
   resetPlayerMusic,
+  resetSong,
+  setPlaceWithheld,
+  setSongLoop,
+  setSongReplacement,
   setSongTags,
-  setSongWithheld,
 } from '../systems/song/playerMusicStore.js';
 import { GAME_SONGS, gamePlacesOfSong, gameSongsOfMoment, momentsOfSong, regionNamed } from '../systems/song/musicCatalog.js';
-import { madeMomentSongs } from '../systems/song/musicMoments.js';
+import { MOMENT_SONGS, madeMomentSongs } from '../systems/song/musicMoments.js';
 import { INTRO_MOMENT } from '../systems/song/playerMusicRows.js';
 import {
   CLIMATE_TAGS,
@@ -33,6 +37,7 @@ import {
   TYPE_TAGS,
   WEATHER_TAGS,
   normaliseTags,
+  tagsKey,
 } from '../systems/song/musicTags.js';
 import { REGION_NAMES } from '../formats/mapsTables.js';
 import { tuneName, tuneOfSong } from '../systems/musicBox.js';
@@ -41,6 +46,9 @@ import { levelWord, momentWord, tagSetWords, valueWord } from './musicWords.js';
 
 /** @typedef {import('../systems/song/playerMusicStore.js').PlayerMusic} PlayerMusic */
 /** @typedef {import('../systems/song/playerMusicStore.js').OwnSong} OwnSong */
+/** @typedef {import('../systems/song/musicTags.js').MusicTags} MusicTags */
+/** A song a field offers: its name in play and the words the field suggests, no two alike.
+ *  @typedef {{ song: string, words: string }} SongChoice */
 /** A tag set being made: its song, the values picked at each button level, and the regions and places typed.
  *  @typedef {{ song: string, picked: Record<string, string[]>, regions: string, locations: string }} TagDraft */
 
@@ -67,8 +75,23 @@ const NAME_SEPARATOR = ',';
 const MEGABYTE = 1024 * 1024;
 /** The region names the region field suggests. */
 const REGION_LIST_ID = 'music-region-names';
+/** The songs a song field suggests; one field is drawn at a time. */
+const SONG_LIST_ID = 'music-song-choices';
 /** @type {PlayerMusic} */
-const NO_MUSIC = Object.freeze({ songs: [], tags: {}, withheld: [] });
+const NO_MUSIC = Object.freeze({ songs: [], tags: {}, withheld: [], replacements: {}, looping: [] });
+
+/** @typedef {import('../systems/song/musicPlaylists.js').SongLoop} SongLoop */
+/** Where a loop's number of times stands in its words, so the field for it can stand there. */
+const TIMES_MARK = '\uE000';
+/** A loop's endings, each with its words around the number of times. */
+const LOOP_ENDING_WORDS = Object.freeze({
+  /** @param {string} times @param {number} count */
+  fade: (times, count) =>
+    t('menu.music.fadeAfter', 'Fade out after {times} {count, plural, one {loop} other {loops}}', { times, count }),
+  /** @param {string} times @param {number} count */
+  end: (times, count) =>
+    t('menu.music.endAfter', 'End after {times} {count, plural, one {loop} other {loops}}', { times, count }),
+});
 
 /** Why a file was refused, in words. */
 const REFUSAL_WORDS = Object.freeze({
@@ -99,11 +122,12 @@ const view = {
   box: /** @type {HTMLElement | null} */ (null),
   note: /** @type {HTMLElement | null} */ (null),
   reset: /** @type {HTMLButtonElement | null} */ (null),
+  filter: /** @type {HTMLInputElement | null} */ (null),
   /** @type {PlayerMusic} */
   music: NO_MUSIC,
 };
 /** The song a preview plays and what was playing before it, given back when the preview stops. */
-let preview = /** @type {{ song: string, before: { song: string | null, loop: boolean } } | null} */ (null);
+let preview = /** @type {{ song: string, before: { song: string, loop: boolean, exact: boolean } | null } | null} */ (null);
 let stopListening = /** @type {(() => void) | null} */ (null);
 /** The menu's Yes/No card (`lines` and what Yes does), or null to ask nothing. */
 let askYesNo = /** @type {((lines: string[], onYes: () => void) => void) | null} */ (null);
@@ -135,15 +159,18 @@ function button(className, text, onClick, act = null) {
   const node = element('button', className, text);
   node.type = 'button';
   if (act) node.dataset.act = act;
-  node.onclick = () => {
-    try {
-      const result = onClick();
-      if (result instanceof Promise) result.catch(saveFailed);
-    } catch (e) {
-      saveFailed(e);
-    }
-  };
+  node.onclick = () => runAction(onClick);
   return node;
+}
+
+/** Run what a control does at once; a failed save is said in the note. @param {() => unknown} action */
+function runAction(action) {
+  try {
+    const result = action();
+    if (result instanceof Promise) result.catch(saveFailed);
+  } catch (e) {
+    saveFailed(e);
+  }
 }
 
 /** Say in the note that a change could not be kept. @param {any} e */
@@ -200,7 +227,7 @@ export function drawMusicPane(body, { ask = null } = {}) {
   return readAndPaint();
 }
 
-/** The menu's unmount: the preview gives the music back, and the store's listener goes with the menu. */
+/** The menu's unmount: Listen gives the music back, and the store's listener goes with the menu. */
 export function releaseMusicPane() {
   stopPreview();
   paneState.draft = null;
@@ -246,7 +273,7 @@ function buildFrame(root) {
   columns.append(list, box);
   const legend = element('p', 'repl-legend', t('menu.music.legend', 'Green marks a song or moment you changed.'));
   root.append(top, note, columns, legend, regionList());
-  Object.assign(view, { root, tabs, rows, box, note, reset });
+  Object.assign(view, { root, tabs, rows, box, note, reset, filter });
 }
 
 /** The region names the region field suggests. */
@@ -266,11 +293,13 @@ async function readAndPaint() {
   paintTabs();
   paintList();
   paintBox();
-  if (view.reset) view.reset.disabled = !kept.songs.length && !Object.keys(kept.tags).length && !kept.withheld.length;
+  const keptNothing = !kept.songs.length && !Object.keys(kept.tags).length && !Object.keys(kept.replacements).length;
+  if (view.reset) view.reset.disabled = keptNothing && !kept.withheld.length && !kept.looping.length;
 }
 
 /** @param {string} tab */
 function switchTab(tab) {
+  stopPreview();
   paneState.tab = tab;
   paneState.draft = null;
   paintTabs();
@@ -286,14 +315,17 @@ function paintTabs() {
   }
 }
 
-/** The player's songs of their own, not those playing in place of a game song. */
-const ownSongs = () => view.music.songs.filter((song) => !song.replaces);
-/** @param {string} song @returns {OwnSong | null} the file playing in place of a game song */
-const replacementOf = (song) => view.music.songs.find((own) => own.replaces === song) ?? null;
+/** The player's own songs, oldest first. */
+const ownSongs = () => view.music.songs;
+/** @param {string} song @returns {OwnSong | null} the player's song playing in place of a game song */
+const replacementOf = (song) => view.music.songs.find((own) => own.name === view.music.replacements[song]) ?? null;
 /** @param {string} song */
 const tagSetsOf = (song) => view.music.tags[song] ?? [];
-/** @param {string} song  did the player change it: tags, a file in its place, or out of play? */
-const isChanged = (song) => tagSetsOf(song).length > 0 || view.music.withheld.includes(song) || !!replacementOf(song);
+/** @param {string} song @param {string} place  was the song taken out of the place? */
+const isWithheld = (song, place) => view.music.withheld.some((entry) => entry.song === song && entry.place === place);
+/** @param {string} song  did the player change it: tags, a place taken out, or a song of theirs in its place? */
+const isChanged = (song) =>
+  tagSetsOf(song).length > 0 || view.music.withheld.some((entry) => entry.song === song) || !!replacementOf(song);
 /** @param {string} moment  the songs the player tagged for a moment */
 const songsForMoment = (moment) =>
   Object.keys(view.music.tags).filter((song) => tagSetsOf(song).some((tags) => tags.special === moment));
@@ -328,6 +360,7 @@ function pickedId() {
 
 /** @param {string} id */
 function pick(id) {
+  stopPreview();
   paneState.pickedByTab[paneState.tab] = id;
   paneState.draft = null;
   paintList();
@@ -363,52 +396,148 @@ function paintBox() {
   view.box.replaceChildren(...(own ? ownSongBox(own) : gameSongBox(id)));
 }
 
-/**
- * The box's top: the title, and Play for a song.
- * @param {string} title
- * @param {string | null} song
- */
-function boxHead(title, song) {
+/** @param {string} title  the box's top */
+function boxHead(title) {
   const head = element('div', 'repl-head');
   head.append(element('h3', 'repl-title', title));
-  if (song) {
-    const play = button('act music-play', '', () => togglePreview(song), 'play');
-    play.dataset.song = song;
-    paintPlayButton(play);
-    head.append(play);
-  }
   return head;
 }
 
+/**
+ * Listen, which plays the song until Stop, and why it waits when the game's music has not loaded.
+ * @param {string} song
+ */
+function listenRow(song) {
+  const listen = button('act music-listen', '', () => togglePreview(song), 'listen');
+  listen.dataset.song = song;
+  paintListenButton(listen);
+  const row = actRow(listen);
+  if (!music.enabled) row.append(element('span', 'music-hint', notLoadedWords()));
+  return row;
+}
+
+const notLoadedWords = () => t('menu.music.notLoaded', 'Songs play here once the game has loaded its music.');
+
 /** @param {string} song */
 function gameSongBox(song) {
-  const places = gamePlacesOfSong(song);
-  const placeWords = new Set([...places.map(tagSetWords), ...momentsOfSong(song).map(momentWord)]);
-  const parts = [boxHead(gameSongWords(song), song), section(t('menu.music.gamePlaces', 'Where the game plays it'))];
-  if (!placeWords.size) parts.push(line(t('menu.music.neverPlayed', 'The game does not play this song on its own.')));
-  for (const words of placeWords) parts.push(line(words));
-  if (places.length) {
-    const withheld = view.music.withheld.includes(song);
-    if (withheld) parts.push(line(t('menu.music.withheld', 'You took this song out of these places.')));
-    const words = withheld ? t('menu.music.putBack', 'Put back') : t('menu.music.withhold', 'Take out of these places');
-    parts.push(actRow(button('act', words, () => setSongWithheld(song, !withheld), 'withhold')));
+  const parts = [boxHead(gameSongWords(song)), listenRow(song), section(t('menu.music.gamePlaces', 'Where the game plays it'))];
+  const shown = new Set();
+  for (const place of gamePlacesOfSong(song)) {
+    const words = tagSetWords(place);
+    shown.add(words);
+    parts.push(placeRow(song, place, words));
   }
-  return [...parts, ...tagSection(song), ...fileSection(song)];
+  // a made score's moment plays it with no tag set to take it out of
+  for (const words of momentsOfSong(song).map(momentWord)) {
+    if (!shown.has(words)) parts.push(line(words));
+    shown.add(words);
+  }
+  if (!shown.size) parts.push(line(t('menu.music.neverPlayed', 'The game does not play this song on its own.')));
+  return [...parts, ...tagSection(song), ...replaceSection(song), resetRow(song)];
+}
+
+/**
+ * One place the game plays a song, with Take out, or Put back once it was taken out.
+ * @param {string} song
+ * @param {MusicTags} place
+ * @param {string} words
+ */
+function placeRow(song, place, words) {
+  const key = tagsKey(place);
+  const out = isWithheld(song, key);
+  const label = out ? t('menu.music.takenOut', 'Taken out: {place}', { place: words }) : words;
+  const toggleWords = out ? t('menu.music.putBack', 'Put back') : t('menu.music.takeOut', 'Take out');
+  const toggle = button('act', toggleWords, () => setPlaceWithheld(song, key, !out), 'withhold');
+  toggle.dataset.place = key;
+  return actRow(element('span', `music-set-words${out ? ' music-out' : ''}`, label), toggle);
+}
+
+/**
+ * How a song loops in one of its tag sets: Loop this song, and under it the two ways a loop stops, one at most.
+ * @param {string} song
+ * @param {string} place  the tag set by its key
+ */
+function loopRows(song, place) {
+  const loop = view.music.looping.find((kept) => kept.song === song && kept.place === place) ?? null;
+  const words = t('menu.music.loop', 'Loop this song');
+  const loops = tickBox('loop', words, !!loop, (ticked) =>
+    setSongLoop(song, place, ticked ? { ending: null, times: LOOP_TIMES_DEFAULT } : null),
+  );
+  const rows = element('div', 'music-loops');
+  rows.dataset.place = place;
+  rows.append(actRow(loops), endingRow(song, place, loop, 'fade'), endingRow(song, place, loop, 'end'));
+  return rows;
+}
+
+/**
+ * One way a loop stops after a number of times, with the field for the number where its words name it. Ticking it
+ * unticks the other; both wait for Loop this song.
+ * @param {string} song
+ * @param {string} place
+ * @param {SongLoop | null} loop
+ * @param {'fade' | 'end'} ending
+ */
+function endingRow(song, place, loop, ending) {
+  const times = loop?.times ?? LOOP_TIMES_DEFAULT;
+  const wordsOf = LOOP_ENDING_WORDS[ending];
+  const [before, after = ''] = wordsOf(TIMES_MARK, times).split(TIMES_MARK);
+  const box = tickBox(`loop-${ending}`, before.trim(), loop?.ending === ending, (ticked) =>
+    setSongLoop(song, place, { ending: ticked ? ending : null, times }),
+  );
+  const field = element('select', 'music-times');
+  for (let count = 1; count <= LOOP_TIMES_MAX; count++)
+    field.append(Object.assign(element('option', null, String(count)), { value: String(count) }));
+  field.value = String(times);
+  field.dataset.act = `${ending}-times`;
+  field.setAttribute('aria-label', wordsOf(String(times), times));
+  field.disabled = loop?.ending !== ending;
+  field.onchange = () => runAction(() => setSongLoop(song, place, { ending, times: Number(field.value) }));
+  if (!loop) box.querySelector('input').disabled = true;
+  const row = actRow(box, field, element('span', 'music-set-words', after.trim()));
+  row.classList.add('music-ending');
+  return row;
+}
+
+/**
+ * A box to tick, with its words.
+ * @param {string} act  its data-act, which the tests find it by
+ * @param {string} words
+ * @param {boolean} ticked
+ * @param {(ticked: boolean) => unknown} onTick
+ */
+function tickBox(act, words, ticked, onTick) {
+  const box = element('input', 'music-tick');
+  box.type = 'checkbox';
+  box.checked = ticked;
+  box.dataset.act = act;
+  box.onchange = () => runAction(() => onTick(box.checked));
+  const label = element('label', 'music-tick-label');
+  label.append(box, element('span', null, words));
+  return label;
+}
+
+/** @param {string} song  Reset song, which asks first; there is nothing to reset until the player changes it */
+function resetRow(song) {
+  const reset = button('act', t('menu.music.resetSong', 'Reset song'), () => askResetSong(song), 'reset-song');
+  reset.disabled = !isChanged(song);
+  return actRow(reset);
 }
 
 /** @param {OwnSong} own */
 function ownSongBox(own) {
   const remove = button('act', t('menu.music.remove', 'Remove song'), () => askRemove(own), 'remove-song');
   return [
-    boxHead(own.title, own.name),
+    boxHead(own.title),
     line(t('menu.music.fileName', 'File: {name}', { name: own.fileName })),
+    listenRow(own.name),
     ...tagSection(own.name),
     actRow(remove),
   ];
 }
 
 /**
- * A song's tag sets, each with Remove, then Add tags or the editor.
+ * A song's tag sets, each with Remove and how the song loops there, then Add tags or the editor. A moment's score loops
+ * its songs itself.
  * @param {string} song
  */
 function tagSection(song) {
@@ -421,6 +550,7 @@ function tagSection(song) {
     const others = sets.filter((_, other) => other !== index);
     const remove = button('act', t('menu.music.removeTags', 'Remove'), () => setSongTags(song, others), 'remove-tags');
     parts.push(actRow(element('span', 'music-set-words', tagSetWords(tags)), remove));
+    if (!(tags.special && tags.special in MOMENT_SONGS)) parts.push(loopRows(song, tagsKey(tags)));
   });
   if (paneState.draft?.song === song) return [...parts, tagEditor(paneState.draft)];
   const add = button('act', t('menu.music.addTags', 'Add tags'), () => openEditor(song), 'add-tags');
@@ -429,54 +559,152 @@ function tagSection(song) {
 }
 
 /**
- * A game song's file: the player's file in its place, or Replace with a file.
+ * The player's song that plays in place of a game song, with Use the game's song; or a field to pick one.
  * @param {string} song
  */
-function fileSection(song) {
+function replaceSection(song) {
+  const parts = [section(t('menu.music.replaceSection', 'A song of yours in its place'))];
   const replacement = replacementOf(song);
-  const parts = [section(t('menu.music.fileSection', 'Your file'))];
   if (replacement) {
-    const name = replacement.fileName;
-    const useGame = button('act', t('menu.music.useGame', "Use the game's song"), () => removeReplacement(song), 'use-game');
-    return [...parts, line(t('menu.music.playsFile', 'Your file {name} plays in its place.', { name })), actRow(useGame)];
+    const useGame = button('act', t('menu.music.useGame', "Use the game's song"), () => setSongReplacement(song, null), 'use-game');
+    const playsWords = t('menu.music.playsSong', '{name} plays in its place.', { name: replacement.title });
+    return [...parts, line(playsWords), actRow(useGame)];
   }
-  const input = songFileInput((file) => addSong(file, song));
-  return [...parts, actRow(button('act', t('menu.music.replace', 'Replace with a file'), () => input.click(), 'replace'), input)];
+  const choices = songChoices(ownSongs().map((own) => [own.name, own.title]));
+  if (!choices.length) return [...parts, line(t('menu.music.momentAddFirst', 'Add a song of yours first.'))];
+  const picker = songPicker({
+    choices,
+    label: t('menu.music.replacePick', 'A song of yours to play in its place'),
+    words: t('menu.music.replaceSong', 'Replace'),
+    act: 'replace',
+    onPick: (own) => setSongReplacement(song, own),
+  });
+  return [...parts, picker];
+}
+
+/**
+ * The songs a field offers, each with words of its own: a title two songs share takes a number after it.
+ * @param {readonly (readonly [string, string])[]} songs  each song's name in play and its title
+ * @returns {SongChoice[]}
+ */
+function songChoices(songs) {
+  const timesSeen = new Map();
+  return songs.map(([song, title]) => {
+    const seen = (timesSeen.get(title) ?? 0) + 1;
+    timesSeen.set(title, seen);
+    return { song, words: seen > 1 ? `${title} (${seen})` : title };
+  });
+}
+
+/**
+ * The song typed in a field: by the words it suggests, or by the song's own name, in any case; or null.
+ * @param {readonly SongChoice[]} choices
+ * @param {string} typed
+ * @returns {string | null}
+ */
+function choiceNamed(choices, typed) {
+  const wanted = typed.trim().toLowerCase();
+  const byWords = choices.find((choice) => choice.words.toLowerCase() === wanted);
+  return (byWords ?? choices.find((choice) => choice.song.toLowerCase() === wanted))?.song ?? null;
+}
+
+/**
+ * A field that suggests songs as the player types, and a button that hands the typed song on. Enter presses it.
+ * @param {{ choices: readonly SongChoice[], label: string, words: string, act: string,
+ *   onPick: (song: string) => unknown }} options
+ */
+function songPicker({ choices, label, words, act, onPick }) {
+  const field = element('input', 'repl-filter music-song-field');
+  field.type = 'text';
+  field.placeholder = t('menu.music.songHint', 'Type a song name');
+  field.setAttribute('aria-label', label);
+  field.setAttribute('list', SONG_LIST_ID);
+  field.dataset.act = `${act}-field`;
+  const suggestions = element('datalist');
+  suggestions.id = SONG_LIST_ID;
+  for (const choice of choices) suggestions.append(Object.assign(element('option'), { value: choice.words }));
+  const refusal = element('p', 'repl-refusal');
+  refusal.hidden = true;
+  const pickTyped = () => {
+    if (!field.value.trim()) return refuse(refusal, t('menu.music.typeSong', 'Type or pick a song first.'));
+    const song = choiceNamed(choices, field.value);
+    if (!song) return refuse(refusal, t('menu.music.noSong', 'No song is called {name}.', { name: field.value.trim() }));
+    return onPick(song);
+  };
+  const go = button('act', words, pickTyped, act);
+  field.onkeydown = (/** @type {KeyboardEvent} */ event) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    event.stopPropagation();
+    go.click();
+  };
+  const picker = element('div', 'music-picker');
+  picker.append(actRow(field, go), refusal, suggestions);
+  return picker;
 }
 
 /** @param {string} moment */
 function momentBox(moment) {
-  const parts = [boxHead(momentWord(moment), null), section(t('menu.music.momentGame', "The game's songs"))];
+  const parts = [boxHead(momentWord(moment)), section(t('menu.music.momentGame', "The game's songs"))];
   if (moment === INTRO_MOMENT)
     parts.push(line(t('menu.music.introTheme', "The film's own theme. Only a song file of yours can play in its place.")));
-  for (const song of gameSongsOfMoment(moment)) parts.push(line(gameSongWords(song)));
+  for (const song of gameSongsOfMoment(moment)) parts.push(songLink(song));
   parts.push(section(t('menu.music.momentYours', 'Your songs for it')));
   const tagged = songsForMoment(moment);
   if (!tagged.length) parts.push(line(t('menu.music.momentNone', "None yet: the game's songs play.")));
   for (const song of tagged) {
     const others = tagSetsOf(song).filter((tags) => tags.special !== moment);
     const remove = button('act', t('menu.music.removeTags', 'Remove'), () => setSongTags(song, others), 'moment-remove');
-    parts.push(actRow(element('span', 'music-set-words', songTitle(song)), remove));
+    parts.push(actRow(songLink(song), remove));
   }
   return [...parts, momentAdder(moment, tagged)];
 }
 
+/** @param {string} song  its name, which opens it on its own tab */
+function songLink(song) {
+  const link = button('music-song-link', songTitle(song), () => openSong(song), 'open-song');
+  link.dataset.song = song;
+  return link;
+}
+
 /**
- * A choice of a song for a moment and Add. The intro plays only a file of the player's own.
+ * Open a song on its tab, Your songs for the player's own and Game songs for the game's, with a filter that hid it
+ * cleared and its row scrolled into sight.
+ * @param {string} song
+ */
+function openSong(song) {
+  stopPreview();
+  paneState.tab = view.music.songs.some((own) => own.name === song) ? 'own' : 'songs';
+  paneState.pickedByTab[paneState.tab] = song;
+  paneState.draft = null;
+  paneState.filter = '';
+  if (view.filter) view.filter.value = '';
+  paintTabs();
+  paintList();
+  paintBox();
+  const rows = /** @type {HTMLElement[]} */ ([...(view.rows?.querySelectorAll('.repl-item') ?? [])]);
+  rows.find((row) => row.dataset.item === song)?.scrollIntoView?.({ block: 'nearest' });
+}
+
+/**
+ * A field to type a song for a moment, and Add. The intro plays only a file of the player's own.
  * @param {string} moment
  * @param {string[]} tagged
  */
 function momentAdder(moment, tagged) {
+  /** @type {(readonly [string, string])[]} */
   const gameSongs = moment === INTRO_MOMENT ? [] : GAME_SONGS.map((song) => [song, gameSongWords(song)]);
-  const choices = [...ownSongs().map((song) => [song.name, song.title]), ...gameSongs].filter(
-    ([song]) => !tagged.includes(song),
-  );
+  /** @type {(readonly [string, string])[]} */
+  const ownChoices = ownSongs().map((song) => [song.name, song.title]);
+  const choices = songChoices([...ownChoices, ...gameSongs].filter(([song]) => !tagged.includes(song)));
   if (!choices.length) return line(t('menu.music.momentAddFirst', 'Add a song of yours first.'));
-  const select = element('select', 'repl-metal-select');
-  select.setAttribute('aria-label', t('menu.music.momentPick', 'A song for this moment'));
-  for (const [song, title] of choices) select.append(Object.assign(element('option', null, title), { value: song }));
-  const add = button('act', t('menu.music.momentAdd', 'Add'), () => addToMoment(moment, select.value), 'moment-add');
-  return actRow(select, add);
+  return songPicker({
+    choices,
+    label: t('menu.music.momentPick', 'A song for this moment'),
+    words: t('menu.music.momentAdd', 'Add'),
+    act: 'moment-add',
+    onPick: (song) => addToMoment(moment, song),
+  });
 }
 
 /**
@@ -623,14 +851,13 @@ function showNote(words, refused) {
 }
 
 /**
- * Keep a song file: one of the player's own, or one in place of a game song.
+ * Keep a song file of the player's own, and show it on Your songs.
  * @param {File} file
- * @param {string | null} [replaces]
  */
-async function addSong(file, replaces = null) {
-  const result = await addOwnSong(file, { replaces });
+async function addSong(file) {
+  const result = await addOwnSong(file);
   if ('refused' in result) return showNote(REFUSAL_WORDS[result.refused](), true);
-  if (replaces) return showNote(t('menu.music.replaced', '{name} now plays in place of {song}.', { name: file.name, song: replaces }), false);
+  stopPreview();
   paneState.tab = 'own';
   paneState.pickedByTab.own = result.song.name;
   paneState.draft = null;
@@ -645,6 +872,14 @@ function askReset() {
   return null;
 }
 
+/** @param {string} song */
+function askResetSong(song) {
+  if (!askYesNo) return resetSong(song);
+  const words = t('menu.music.resetSongAsk', 'Forget every change you made to {song}?', { song: gameSongWords(song) });
+  askYesNo([words], () => void resetSong(song));
+  return null;
+}
+
 /** @param {OwnSong} own */
 function askRemove(own) {
   if (!askYesNo) return removeOwnSong(own.name);
@@ -653,19 +888,19 @@ function askRemove(own) {
 }
 
 /**
- * Play a song, or stop it when it is the one playing. Play waits for the game's music to load, so it never sounds
- * over the intro film's theme.
+ * Listen to a song, or stop it when it is the one playing. Listen waits for the game's music to load, so it never
+ * sounds over the intro film's theme.
  * @param {string} song
  */
 function togglePreview(song) {
   if (preview?.song === song) stopPreview();
   else startPreview(song);
-  paintPlayButtons();
+  paintListenButtons();
 }
 
 /** @param {string} song */
 function startPreview(song) {
-  const before = preview?.before ?? { song: music.current, loop: music.looping };
+  const before = preview ? preview.before : music.request;
   if (!music.hasMadeSong(song)) {
     const made = madeMomentSongs().find((score) => score.name === song);
     if (made) music.registerSong(song, made);
@@ -684,21 +919,20 @@ function stopPreview() {
   const { song, before } = preview;
   preview = null;
   if (music.current !== song && music.current !== null) return;
-  if (before.song) music.playSong(before.song, { exact: true, loop: before.loop });
+  if (before) music.playSong(before.song, { exact: before.exact, loop: before.loop });
   else music.fadeOut();
 }
 
-function paintPlayButtons() {
-  const plays = /** @type {HTMLButtonElement[]} */ ([...(view.box?.querySelectorAll('.music-play') ?? [])]);
-  for (const play of plays) paintPlayButton(play);
+function paintListenButtons() {
+  const listens = /** @type {HTMLButtonElement[]} */ ([...(view.box?.querySelectorAll('.music-listen') ?? [])]);
+  for (const listen of listens) paintListenButton(listen);
 }
 
-/** @param {HTMLButtonElement} play */
-function paintPlayButton(play) {
-  const playing = preview?.song === play.dataset.song;
-  play.textContent = playing ? t('menu.music.stop', 'Stop') : t('menu.repl.play', 'Play');
-  play.disabled = !music.enabled;
-  play.title = music.enabled ? '' : t('menu.music.notLoaded', 'Songs play here once the game has loaded its music.');
+/** @param {HTMLButtonElement} listen */
+function paintListenButton(listen) {
+  const playing = preview?.song === listen.dataset.song;
+  listen.textContent = playing ? t('menu.music.stop', 'Stop') : t('menu.music.listen', 'Listen');
+  listen.disabled = !music.enabled;
 }
 
 const STYLE_ID = 'music-pane-style';
@@ -722,4 +956,22 @@ const MUSIC_CSS = `
   background: rgba(0,0,0,0.45); border: 2px solid rgba(125,116,96,0.55); }
 .music-chip.on { color: rgb(243,239,44); border-color: var(--brass, #b89a4e); }
 .music-chip:focus-visible { outline: 2px solid rgba(243,239,44,0.6); outline-offset: -2px; }
+.music-out { color: #9a917a; }
+.music-hint { font-size: 13px; color: #a89f80; }
+.music-picker { margin: 0 0 10px; }
+.music-song-field { flex: 1; min-width: 0; margin: 0; }
+.music-song-link { display: block; flex: 1; min-width: 0; margin: 0 0 6px; padding: 0; border: 0; background: none;
+  font: inherit; font-size: 14px; color: #c5bda2; text-align: left; cursor: pointer; overflow-wrap: anywhere;
+  text-decoration: underline; text-decoration-color: rgba(197,189,162,0.4); text-underline-offset: 3px; }
+.music-song-link:hover, .music-song-link:focus-visible { color: rgb(243,239,44); text-decoration-color: currentColor; }
+.repl-file-row .music-song-link { margin: 0; }
+.music-loops { margin: 0 0 14px 14px; }
+.music-loops .repl-file-row { margin: 0 0 6px; }
+.music-ending { padding-left: 26px; }
+.music-ending .music-set-words { flex: 0 1 auto; }
+.music-tick-label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #d8cfae; cursor: pointer; }
+.music-tick { width: 18px; height: 18px; margin: 0; accent-color: var(--brass, #b89a4e); cursor: pointer; }
+.music-times { font: inherit; font-size: 14px; min-height: 32px; padding: 2px 6px; color: #d8cfae; cursor: pointer;
+  background: #14120d; border: 2px solid rgba(125,116,96,0.55); }
+.music-tick:disabled, .music-times:disabled { opacity: 0.45; cursor: default; }
 `;

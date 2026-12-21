@@ -10,14 +10,24 @@ import { WEATHER_TAGS, normaliseTags, tagRank, tagsKey, tagsMatch } from './musi
 
 /** @typedef {import('./musicTags.js').MusicTags} MusicTags */
 /** @typedef {import('./musicTags.js').MusicPlace} MusicPlace */
-/** A tag set and the songs it plays, in order (a repeat in DFU's arrays is kept: it weighs that song's pick).
- *  @typedef {{ id: string, tags: MusicTags, songs: readonly string[] }} MusicTagSet */
-/** One song of the player's and the tag sets it plays in.
- *  @typedef {{ song: string, tags: readonly unknown[] }} PlayerSongTags */
+/** A tag set and the songs it plays, in order (a repeat in DFU's arrays is kept: it weighs that song's pick), and the
+ *  loops the player gave them there.
+ *  @typedef {{ id: string, tags: MusicTags, songs: readonly string[], loops?: ReadonlyMap<string, SongLoop> }} MusicTagSet */
+/** A game song the player took out of one place: the song, and the game's tag set for the place by its key.
+ *  @typedef {{ song: string, place: string }} WithheldPlace */
 const OUTDOORS = Object.freeze([MUSIC_ENV.City, MUSIC_ENV.Wilderness]);
 
-/** The answer for a place: the songs to play and the layer they came from.
- *  @typedef {{ playlist: readonly string[], layer: 'player' | 'game' }} PlaceMusic */
+/** How a song loops: on and on, or until it fades out or ends once it has played `times` times.
+ *  @typedef {{ ending: 'fade' | 'end' | null, times: number }} SongLoop */
+/** A loop the player gave a song in one of its tag sets, the set by its key.
+ *  @typedef {{ song: string, place: string } & SongLoop} PlaceLoop */
+/** The answer for a place: the songs to play, the layer they came from and the loops the player gave them there.
+ *  @typedef {{ playlist: readonly string[], layer: 'player' | 'game', loops: ReadonlyMap<string, SongLoop> }} PlaceMusic */
+/** A place where the player gave no song a loop. */
+const NO_LOOPS = /** @type {ReadonlyMap<string, SongLoop>} */ (new Map());
+
+/** One song of the player's and the tag sets it plays in.
+ *  @typedef {{ song: string, tags: readonly unknown[] }} PlayerSongTags */
 
 /** The kinds of place whose playlist is one list at any hour and in any weather (AssignPlaylist's other arms). */
 const ONE_LIST_PLACES = Object.freeze([
@@ -74,8 +84,9 @@ export const gameTagSets = (fm = false) => (fm ? GAME_TAG_SETS.fm : GAME_TAG_SET
 
 /** @type {readonly MusicTagSet[]} */
 let playerSets = Object.freeze([]);
-/** @type {ReadonlySet<string>} */
-let withheldSongs = new Set();
+/** The songs the player took out of each of the game's places, by the place's key. */
+/** @type {ReadonlyMap<string, ReadonlySet<string>>} */
+let withheldByPlace = new Map();
 /** The game's sets with the withheld songs taken out, built once per change, by FM or not. */
 /** @type {Map<boolean, readonly MusicTagSet[]>} */
 const gameSetsInPlay = new Map();
@@ -86,11 +97,42 @@ const mergedPlaylists = new Map();
 let playerMusicChanges = 0;
 
 /**
- * Put the player's own music in play: each song with the tag sets it plays in, and the game's songs the player took
- * out of their default places. Songs sharing a tag set play together, in the order given.
- * @param {{ songs?: readonly PlayerSongTags[], withheld?: readonly string[] }} [music]
+ * The songs taken out of each place, by the place's key.
+ * @param {readonly unknown[]} withheld
+ * @returns {Map<string, Set<string>>}
  */
-export function setPlayerMusic({ songs = [], withheld = [] } = {}) {
+function songsOutByPlace(withheld) {
+  const byPlace = new Map();
+  for (const entry of withheld) {
+    const { song, place } = /** @type {any} */ (entry) ?? {};
+    if (typeof song !== 'string' || typeof place !== 'string') continue;
+    if (!byPlace.has(place)) byPlace.set(place, new Set());
+    byPlace.get(place).add(song);
+  }
+  return byPlace;
+}
+
+/**
+ * The loops the player gave songs, by the place's key and then the song.
+ * @param {readonly PlaceLoop[]} looping
+ * @returns {Map<string, Map<string, SongLoop>>}
+ */
+function loopsByPlace(looping) {
+  const byPlace = new Map();
+  for (const { song, place, ending, times } of looping) {
+    if (!byPlace.has(place)) byPlace.set(place, new Map());
+    byPlace.get(place).set(song, { ending, times });
+  }
+  return byPlace;
+}
+
+/**
+ * Put the player's own music in play: each song with the tag sets it plays in, the places of the game's the player
+ * took a song out of, and the loops they gave songs in their tag sets. Songs sharing a tag set play together, in the
+ * order given.
+ * @param {{ songs?: readonly PlayerSongTags[], withheld?: readonly WithheldPlace[], looping?: readonly PlaceLoop[] }} [music]
+ */
+export function setPlayerMusic({ songs = [], withheld = [], looping = [] } = {}) {
   /** @type {Map<string, { id: string, tags: MusicTags, songs: string[] }>} */
   const byKey = new Map();
   for (const entry of songs) {
@@ -104,10 +146,13 @@ export function setPlayerMusic({ songs = [], withheld = [] } = {}) {
       if (!set.songs.includes(entry.song)) set.songs.push(entry.song);
     }
   }
+  const loops = loopsByPlace(looping);
   playerSets = Object.freeze(
-    [...byKey.values()].map((set) => Object.freeze({ ...set, songs: Object.freeze(set.songs) })),
+    [...byKey].map(([key, set]) =>
+      Object.freeze({ ...set, songs: Object.freeze(set.songs), loops: loops.get(key) ?? NO_LOOPS }),
+    ),
   );
-  withheldSongs = new Set(withheld.filter((name) => typeof name === 'string'));
+  withheldByPlace = songsOutByPlace(withheld);
   gameSetsInPlay.clear();
   mergedPlaylists.clear();
   playerMusicChanges += 1;
@@ -126,18 +171,19 @@ export const playerMusicGeneration = () => playerMusicChanges;
 export const playerTagSets = () => playerSets;
 
 /**
- * The game's tag sets in play: the shipped ones, less the songs the player withheld. Untouched sets keep DFU's arrays.
+ * The game's tag sets in play: the shipped ones, less the songs the player took out of each. Untouched sets keep DFU's
+ * arrays.
  * @param {boolean} fm
  * @returns {readonly MusicTagSet[]}
  */
 function gameSetsFor(fm) {
   const cached = gameSetsInPlay.get(fm);
   if (cached) return cached;
-  const sets = gameTagSets(fm).map((set) =>
-    set.songs.some((song) => withheldSongs.has(song))
-      ? Object.freeze({ ...set, songs: Object.freeze(set.songs.filter((song) => !withheldSongs.has(song))) })
-      : set,
-  );
+  const sets = gameTagSets(fm).map((set) => {
+    const out = withheldByPlace.get(tagsKey(set.tags));
+    if (!out || !set.songs.some((song) => out.has(song))) return set;
+    return Object.freeze({ ...set, songs: Object.freeze(set.songs.filter((song) => !out.has(song))) });
+  });
   gameSetsInPlay.set(fm, Object.freeze(sets));
   return /** @type {readonly MusicTagSet[]} */ (gameSetsInPlay.get(fm));
 }
@@ -182,6 +228,19 @@ function playlistOf(winners) {
 }
 
 /**
+ * The loops of a layer's winning sets: one set's own, or the sets' merged, a song's first loop standing.
+ * @param {readonly MusicTagSet[]} winners
+ * @returns {ReadonlyMap<string, SongLoop>}
+ */
+function loopsOf(winners) {
+  if (winners.length === 1) return winners[0].loops ?? NO_LOOPS;
+  const merged = new Map();
+  for (const set of winners)
+    for (const [song, loop] of set.loops ?? NO_LOOPS) if (!merged.has(song)) merged.set(song, loop);
+  return merged;
+}
+
+/**
  * The music for a place: the player's best-matching sets, or else the game's. Null when neither layer has a song
  * there, which only happens when the player has withheld every song of a game set.
  * @param {MusicPlace} place
@@ -190,8 +249,9 @@ function playlistOf(winners) {
  */
 export function playlistForPlace(place, { fm = false } = {}) {
   const playerWinners = bestMatches(playerSets, place);
-  if (playerWinners.length) return { playlist: playlistOf(playerWinners), layer: 'player' };
+  if (playerWinners.length)
+    return { playlist: playlistOf(playerWinners), layer: 'player', loops: loopsOf(playerWinners) };
   const gameWinners = bestMatches(gameSetsFor(fm), place);
-  if (gameWinners.length) return { playlist: playlistOf(gameWinners), layer: 'game' };
+  if (gameWinners.length) return { playlist: playlistOf(gameWinners), layer: 'game', loops: NO_LOOPS };
   return null;
 }

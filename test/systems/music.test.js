@@ -968,6 +968,10 @@ test('AUDIT 19 F7: the loop seam is scheduled AHEAD, not squashed', async () => 
   assert.equal(repeat[0].tick, 0, 'and it restarted at the top of the song');
   const late = repeat.filter((s) => s.when < ctx.currentTime - 1e-9);
   assert.deepEqual(late, [], 'no note of the repeat lands in the past');
+  assert.equal(p.passes, 1, 'and the song has played through once');
+  p.stop();
+  start();
+  assert.equal(p.passes, 0, 'a new start counts afresh');
   p.stop();
 });
 

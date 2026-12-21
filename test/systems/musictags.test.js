@@ -111,7 +111,7 @@ test('a player\'s set outranks the game\'s everywhere it matches: a Hammerfell s
   try {
     setPlayerMusic({ songs: [{ song: 'my:hammerfell', tags: [{ region: ['Hammerfell'] }] }] });
     const tavern = musicPlaceOf({ environment: 'tavern', region: ['Sentinel', 'Hammerfell'] });
-    assert.deepEqual(playlistForPlace(tavern), { playlist: ['my:hammerfell'], layer: 'player' });
+    assert.deepEqual(playlistForPlace(tavern), { playlist: ['my:hammerfell'], layer: 'player', loops: new Map() });
     const highRock = musicPlaceOf({ environment: 'tavern', region: ['Daggerfall', 'High Rock'] });
     assert.equal(playlistForPlace(highRock)?.playlist, TAVERN_SONGS, 'outside Hammerfell the game\'s own play');
   } finally {
@@ -160,13 +160,21 @@ test('the player\'s moments: a court song plays when arrested, and a place song 
   }
 });
 
-test('a game song the player withheld leaves its places; untouched sets keep DFU\'s arrays; an emptied set is silence', () => {
+test('a game song taken out of one place leaves that place only; untouched sets keep DFU\'s arrays; an emptied set is silence', () => {
+  const dungeonPlace = tagsKey({ type: ['dungeonInterior'] });
+  const castlePlace = tagsKey({ type: ['castle'] });
+  const tavernPlace = tagsKey({ type: ['tavern'] });
   try {
-    setPlayerMusic({ withheld: ['DUNGEON.HMI', 'GDNGN10.HMI'] });
+    setPlayerMusic({ withheld: [
+      { song: 'DUNGEON.HMI', place: dungeonPlace }, { song: 'GDNGN10.HMI', place: dungeonPlace }, { song: 'GPALAC.HMI', place: castlePlace },
+    ] });
     const dungeon = playlistForPlace(musicPlaceOf({ environment: 'dungeonInterior' }))?.playlist;
     assert.deepEqual(dungeon, DUNGEON_SONGS.filter((song) => song !== 'DUNGEON.HMI' && song !== 'GDNGN10.HMI'));
+    assert.ok(!playlistForPlace(musicPlaceOf({ environment: 'castle' }))?.playlist.includes('GPALAC.HMI'), 'out of the castles');
+    const overcastDay = playlistForPlace(musicPlaceOf({ environment: 'city', weather: 'overcast' }))?.playlist;
+    assert.ok(overcastDay?.includes('GPALAC.HMI'), 'still in the overcast days it also plays in');
     assert.equal(playlistForPlace(musicPlaceOf({ environment: 'tavern' }))?.playlist, TAVERN_SONGS);
-    setPlayerMusic({ withheld: [...TAVERN_SONGS] });
+    setPlayerMusic({ withheld: TAVERN_SONGS.map((song) => ({ song, place: tavernPlace })) });
     assert.equal(playlistForPlace(musicPlaceOf({ environment: 'tavern' })), null);
   } finally {
     setPlayerMusic();
@@ -176,7 +184,7 @@ test('a game song the player withheld leaves its places; untouched sets keep DFU
 test('bad entries from storage are passed over, not thrown on', () => {
   try {
     setPlayerMusic({ songs: [null, { song: '' }, { song: 'my:a', tags: 'dungeon' }, { song: 'my:b', tags: [{}, { type: ['nowhere'] }] }, { song: 'my:c', tags: [{ type: ['shop'] }] }],
-      withheld: [7, 'GSHOP.HMI'] });
+      withheld: [7, 'GSHOP.HMI', { song: 'GSHOP.HMI' }, { place: 3 }] });
     assert.deepEqual(playerTagSets().map((set) => set.songs), [['my:c']]);
   } finally {
     setPlayerMusic();

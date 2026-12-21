@@ -2436,6 +2436,8 @@ export function createMusicDirector({ fm = null, play = null, stop = null, playi
   const manager = new TaggedSongManager({
     play: play ?? ((name, options) => music.playSong(name, options)),
     stop: stop ?? (() => music.stop()),
+    fadeOut: (seconds) => music.fadeOut(seconds),
+    passesOf: (name) => music.passesOf(name),
     fm: useFm,
   });
   let soundingLastFrame = false;   // a song that stops sounding has finished, and the next of its playlist follows
