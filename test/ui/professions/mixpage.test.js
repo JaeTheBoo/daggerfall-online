@@ -42,6 +42,7 @@ import {
   mixedPotionLines,
 } from '../../../src/systems/mixShown.js';
 import { alchemyCard } from '../../../src/ui/alchemyCard.js';
+import { ARMOUR_CSS } from '../../../src/ui/enhanced/enhancedPlusStyle.js';
 import { potionsMadeOf, potionsMadeText, mixDoneText, mixedText, mixItems } from '../../../src/systems/alchemyItems.js';
 import { shownItemName } from '../../../src/systems/item/itemInfo.js';
 import { setPref } from '../../../src/systems/uiPrefs.js';
@@ -331,12 +332,18 @@ test('THE MIX PAGE\'s mortar: an effect the mixer cannot see yet is "?"; an unhe
   }
 });
 
-test('THE CARDS: an ingredient\'s four effect boxes, one shown at Alchemy 0, two at 50, three at 75, four at 90, the rest "?"; none offline or on another item; a mixed bottle\'s lines, a harmful one marked, "Named by its maker" under a named one; a caught name starred; the line\'s four forms (mutants: the rank\'s thresholds; the harmful mark; the named line; the name unmasked)', () => {
+test('THE CARDS: an ingredient\'s four effect boxes one under another, one shown at Alchemy 0, two at 50, three at 75, four at 90, the rest "?", a helpful one green and a harmful one red; none offline or on another item; a mixed bottle\'s lines, a harmful one marked, "Named by its maker" under a named one; a caught name starred; the line\'s four forms (mutants: the rank\'s thresholds; the harmful mark; the boxes\' colours; the boxes side by side; the named line; the name unmasked)', () => {
   try {
     setMixRank(null);
     assert.equal(mixRank(), null);
     assert.equal(alchemyCard({ templateIndex: 16 }), null, 'offline: no boxes');
     const names = ['Restore Health', 'Resist Shock', 'Chameleon', 'Drain Magicka'];
+    const kinds = ['good', 'good', 'good', 'harm'];
+    assert.deepEqual(
+      ingredientEffectsSeen(16, 100).map((id) => (mixEffectById(id)?.harmful ? 'harm' : 'good')),
+      kinds,
+      'the law: Drain Magicka alone harms',
+    );
     for (const [rank, shown] of [
       [0, 1],
       [49, 1],
@@ -355,7 +362,16 @@ test('THE CARDS: an ingredient\'s four effect boxes, one shown at Alchemy 0, two
         `rank ${rank}`,
       );
       assert.equal(card.querySelectorAll('.hid').length, 4 - shown);
+      assert.deepEqual(
+        [...card.querySelectorAll('.alch-box')].map((b) => b.className),
+        kinds.map((kind, i) => (i < shown ? `alch-box ${kind}` : 'alch-box hid')),
+        `rank ${rank}: a helpful effect green, a harmful one red, a hidden one plain`,
+      );
     }
+    // one under another, in the kit's green and red
+    assert.match(ARMOUR_CSS, /\.card \.alch-boxes \{[^}]*flex-direction: column;/);
+    assert.match(ARMOUR_CSS, /\.card \.alch \.good \{ color: #74d9a0; \}/);
+    assert.match(ARMOUR_CSS, /\.card \.alch \.harm \{ color: #d98074; \}/);
     const other = Array.from({ length: 300 }, (_, i) => i).find((i) => !MIX_INGREDIENTS.some((x) => x.template === i));
     assert.equal(alchemyCard({ templateIndex: other }), null, 'no ingredient, no boxes');
     // a bottle with a helpful and a harmful effect

@@ -83,8 +83,44 @@
   {
     "name": "MIXPAGE-card-hidden-unmarked",
     "file": "src/ui/alchemyCard.js",
-    "old": "id ? 'alch-box' : 'alch-box hid'",
-    "new": "'alch-box'",
+    "old": "el('span', 'alch-box hid', '?')",
+    "new": "el('span', 'alch-box', '?')",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-card-box-harm-green",
+    "file": "src/ui/alchemyCard.js",
+    "old": "mixEffectById(id)?.harmful === true ? 'alch-box harm' : 'alch-box good'",
+    "new": "'alch-box good'",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-card-box-good-plain",
+    "file": "src/ui/alchemyCard.js",
+    "old": ": 'alch-box good'",
+    "new": ": 'alch-box'",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-card-boxes-side-by-side",
+    "file": "src/ui/enhanced/enhancedPlusStyle.js",
+    "old": ".card .alch-boxes { display: flex; flex-direction: column;",
+    "new": ".card .alch-boxes { display: flex;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXPAGE-card-good-uncoloured",
+    "file": "src/ui/enhanced/enhancedPlusStyle.js",
+    "old": ".card .alch .good { color: #74d9a0; }",
+    "new": ".card .alch .good { }",
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]

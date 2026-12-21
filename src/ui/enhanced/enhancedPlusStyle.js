@@ -2714,12 +2714,14 @@ export const ARMOUR_CSS = `
 .card .cmp .cmp-d.up { color: #74d9a0; }
 .card .cmp .cmp-d.down { color: #d98074; }
 .card .cmp .cmp-d.same { color: #a89f88; }
-/* an item's alchemy (ui/alchemyCard.js): a bottle's effects, a harmful one in the kit's red; an ingredient's boxes */
+/* an item's alchemy (ui/alchemyCard.js): a bottle's effects, a harmful one in the kit's red; an ingredient's boxes,
+   one under another, a helpful one in the kit's green */
 .card .alch { margin: 6px 0 0; }
 .card .alch p { margin: 0 0 2px; }
 .card .alch .harm { color: #d98074; }
+.card .alch .good { color: #74d9a0; }
 .card .alch .alch-named { color: #a89f88; font-style: italic; }
-.card .alch-boxes { display: flex; flex-wrap: wrap; gap: 4px; }
+.card .alch-boxes { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .card .alch-box { padding: 1px 6px; border: 1px solid rgba(163,152,128,0.4); background: rgba(5,6,8,0.35); }
 .card .alch-box.hid { color: #9c937d; min-width: 1.2em; text-align: center; }
 /* LOOT18: the lines a wear would change - a line a row, its chip at its end; a lost line struck through */

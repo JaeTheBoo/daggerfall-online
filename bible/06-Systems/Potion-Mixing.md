@@ -198,8 +198,9 @@ XP and the effects found.
 **The cards.** A mixed bottle's card (`src/ui/alchemyCard.js`) gives its name, then each effect with its magnitude and
 duration, a harmful one in red. A named bottle adds "Named by its maker", and its name is starred as any player's name
 is. A bottle with no name is "Potion of" its first effect, in the player's language (`src/systems/mixShown.js`). An
-apparatus' card gives its quality. An ingredient's card shows its effects as boxes: the first from Alchemy 0, the second
-from 50, the third from 75, the fourth from 90, and "?" before. Offline it shows none.
+apparatus' card gives its quality. An ingredient's card lists its effects one under another: the first from Alchemy 0,
+the second from 50, the third from 75, the fourth from 90, and "?" before. A helpful effect shows green, a harmful one
+red. Offline it shows none.
 
 **Firsts and choices.** Each effect is one of Alchemy's first-time bonuses (`src/net/recipeLaw.js` `firstMakesOf`), and
 the service tells the page the effects a character found beside its crafts. The rank-50 and rank-100 choices describe
