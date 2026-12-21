@@ -27,6 +27,11 @@ the enhanced skin such a notice slides in from the right edge as a panel (`src/u
 `drawEnhancedNotice`, `NOTICE_SLIDE_MS`); a box with buttons, a picker or a text field is a decision and keeps its own
 window on both skins. A covered keyed menu takes no pointer (`windowCovered`).
 
+**A panel over the live game keeps its own presses.** The hosts read the mouse on the window, and some DOM panels never
+pause them: the Tab dial (`src/ui/pixelDial.js`), the card tables and the decorator. Such a panel calls
+`swallowPresses` (`src/ui/ownPresses.js`), so a press on it never activates, casts or swings in the world behind. A
+release always reaches the host, so no button stays held.
+
 **The classic skin.** Native windows draw DFU's IMG and CIF art on DFU's rects (`src/ui/native/nativePanel.js`, with
 native inventory, talk and trade), text through the classic FNT fonts (`src/ui/text.js`), and the classic HUD
 (`src/ui/hud/hud.js`, the large HUD `src/ui/hud/hudLarge.js`, active spell icons `src/ui/hud/hudActiveSpells.js`).
@@ -109,12 +114,14 @@ collection in the order `ItemCollection` holds it and offers no sort; the Sort p
 - `src/systems/uiSkin.js` - the skin choice
 - `src/ui/windowStack.js`, `src/ui/input.js` - the stack and the one dispatch
 - `src/systems/notify.js`, `src/ui/actionText.js`, `src/ui/enhanced/enhancedNotice.js` - message boxes and notices
+- `src/ui/ownPresses.js` - a panel's own presses
 - `src/ui/native/nativePanel.js`, `src/ui/text.js` - classic windows and text
 - `src/ui/enhanced/enhancedMenu.js`, `src/ui/enhanced/enhancedFrame.js` - Enhanced Plus screens and kit
 - `src/ui/hud/hudLayout.js` - HUD pieces and the editor
 - `src/ui/packSort.js` - the Sort press's order
 - `src/ui/brandMark.js` - the brand
 - `test/ui/roadb_window_stack.test.js` - the stack
+- `test/ui/enhanced/dialPresses.test.js` - the dial's presses
 - `test/ui/enhancedNotice.test.js` - the notice panel
 - `test/ui/packsort.test.js`, `test/ui/fb1031iii_items.test.js` - the Sort press, the quickslots' records
 - `test/ui/hud/audit39_uicore.test.js`, `test/ui/hud/audit64_hud.test.js` - HUD and native core
