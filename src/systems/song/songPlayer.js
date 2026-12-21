@@ -454,6 +454,7 @@ export class SongPlayer {
     this.song = null;
     this.playing = false;
     this.loop = true;
+    this.passes = 0; // how many times the song sounding has played through
     this._timer = null;
     this._voices = [];
     this._master = null;
@@ -643,6 +644,7 @@ export class SongPlayer {
     this._state = freshChannelState();
     this._resyncChannelGains(); // audio-4: a new song starts at full channel volume
     this._cursorTick = 0;
+    this.passes = 0;
     // Everything is scheduled relative to this, so the whole song shares
     // one origin and cannot drift against the wall clock.
     this._originTime = this._origin(0.06);
@@ -720,6 +722,7 @@ export class SongPlayer {
     // AUDIT WB D4: the next pass of a seamless song begins where this one ends, to the tick - scheduled a lookahead
     // ahead like any window; its tick-0 controls are scheduled at the new origin, so no gain is reset under the tail
     if (seamless && this._cursorTick >= durationTicks) {
+      this.passes += 1;
       this._originTime += durationTicks * secondsPerTick;
       this._cursorTick = 0;
       this._state = freshChannelState();
@@ -742,6 +745,7 @@ export class SongPlayer {
         this.stop();
         return;
       }
+      this.passes += 1;
       this._state = freshChannelState();
       this._resyncChannelGains(); // audio-4: the seam carries no stale CC7
       this._cursorTick = 0;
@@ -1348,6 +1352,7 @@ export class AudioSongPlayer {
     this._reverbSend = reverbSend; // AUDIT-BA F4: the audio engine's reverb send - Unity's zone takes the music's AudioSource at reverbZoneMix 1 like every other
     this.playing = false;
     this.loop = true;
+    this._startedAt = 0; // the context's time when the track sounding began
     this._source = null;
     this._master = null;
     this._fader = null; // DISC20-B: built with the master
@@ -1379,6 +1384,18 @@ export class AudioSongPlayer {
     this._master.gain.linearRampToValueAtTime(trackGain(), now + 0.05);
   }
 
+  /** How many times the track sounding has played through. */
+  get passes() {
+    const seconds = this._source?.buffer?.duration ?? 0;
+    return seconds > 0 ? Math.floor((this.ctx.currentTime - this._startedAt) / seconds) : 0;
+  }
+
+  /** Loop the track sounding, or let it end where it is: a tag's playlist hands over when its song ends. */
+  setLoop(loop) {
+    this.loop = loop;
+    if (this._source) this._source.loop = loop;
+  }
+
   /** Start a decoded AudioBuffer. Returns false rather than throwing on
    *  anything missing, the same contract SongPlayer.play answers to. */
   play(buffer) {
@@ -1402,6 +1419,7 @@ export class AudioSongPlayer {
       }
     };
     src.start();
+    this._startedAt = this.ctx.currentTime;
     this._source = src;
     this.playing = true;
     return true;

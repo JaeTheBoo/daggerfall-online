@@ -92,8 +92,8 @@
   {
     "name": "DISC20-B-a-song-that-will-not-start-claims-it",
     "file": "src/systems/music.js",
-    "old": "      if (!this._start(sw.to) && this._current === sw.to) this._current = null; // a song that will not start leaves nothing claimed",
-    "new": "      this._start(sw.to); // a song that will not start leaves nothing claimed",
+    "old": "      if (sw.to && !this._start(sw.to) && this._current === sw.to) this._current = null; // a song that will not start leaves nothing claimed",
+    "new": "      if (sw.to) this._start(sw.to); // a song that will not start leaves nothing claimed",
     "tests": [
       "test/systems/disc20.test.js"
     ]
