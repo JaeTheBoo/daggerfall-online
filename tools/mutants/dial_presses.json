@@ -1,0 +1,18 @@
+[
+  {
+    "name": "dial-press-reaches-the-world",
+    "file": "src/ui/pixelDial.js",
+    "old": "  swallowPresses(root);",
+    "new": "",
+    "tests": ["test/ui/enhanced/dialPresses.test.js"],
+    "note": "A press on the dial activates, casts and swings in the world behind it"
+  },
+  {
+    "name": "own-presses-swallow-the-release",
+    "file": "src/ui/ownPresses.js",
+    "old": "'pointerdown', 'mousedown', 'click'",
+    "new": "'pointerdown', 'mousedown', 'mouseup', 'click'",
+    "tests": ["test/ui/enhanced/dialPresses.test.js"],
+    "note": "A button held since before the dial rose stays held in the host"
+  }
+]
