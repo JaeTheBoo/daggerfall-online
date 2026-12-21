@@ -39,9 +39,9 @@
   },
   {
     "name": "BACKSTAB-FLAT-5-a-miss-takes-the-bonus",
-    "file": "src/combat/formulas.js",
-    "old": "  const bonus = damage > 0 ? backstabBonus(backstabSkill) : 0;",
-    "new": "  const bonus = backstabBonus(backstabSkill);",
+    "file": "src/combat/backstabLaw.js",
+    "old": "  if (!(rolled > 0)) return 0;",
+    "new": "",
     "tests": [
       "test/characters/backstab.test.js",
       "test/combat/backstabLaw.test.js"
@@ -76,10 +76,64 @@
     ]
   },
   {
-    "name": "BACKSTAB-FLAT-9-the-card-shows-the-skill-as-the-bonus",
+    "name": "BACKSTAB-FLAT-9-the-card-shows-the-flat-damage-alone",
     "file": "src/combat/combatStats.js",
-    "old": "    backstab: { skill: backstabSkill, bonus: backstabBonus(backstabSkill) },",
-    "new": "    backstab: { skill: backstabSkill, bonus: backstabSkill },",
+    "old": "finish(blow + backstabBonus(backstabSkill, blow), false)",
+    "new": "finish(blow + backstabBonus(backstabSkill, 1), false)",
+    "tests": [
+      "test/combat/combatStats.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-SHARE-1-the-flat-damage-alone",
+    "file": "src/combat/backstabLaw.js",
+    "old": "Math.max(flatDamage, rolled * BACKSTAB_ROLL_SHARE * skillShare)",
+    "new": "flatDamage",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-SHARE-2-both-added",
+    "file": "src/combat/backstabLaw.js",
+    "old": "Math.max(flatDamage, rolled * BACKSTAB_ROLL_SHARE * skillShare)",
+    "new": "flatDamage + rolled * BACKSTAB_ROLL_SHARE * skillShare",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-SHARE-3-the-smaller-of-the-two",
+    "file": "src/combat/backstabLaw.js",
+    "old": "Math.max(flatDamage, rolled * BACKSTAB_ROLL_SHARE * skillShare)",
+    "new": "Math.min(flatDamage, rolled * BACKSTAB_ROLL_SHARE * skillShare)",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-SHARE-4-the-whole-share-at-any-skill",
+    "file": "src/combat/backstabLaw.js",
+    "old": "const skillShare = Math.min(1, atLeastZero(backstabSkill) / BACKSTAB_FULL_SHARE_SKILL);",
+    "new": "const skillShare = atLeastZero(backstabSkill) > 0 ? 1 : 0;",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-SHARE-5-the-share-climbs-past-100",
+    "file": "src/combat/backstabLaw.js",
+    "old": "Math.min(1, atLeastZero(backstabSkill) / BACKSTAB_FULL_SHARE_SKILL)",
+    "new": "atLeastZero(backstabSkill) / BACKSTAB_FULL_SHARE_SKILL",
+    "tests": [
+      "test/combat/backstabLaw.test.js"
+    ]
+  },
+  {
+    "name": "BACKSTAB-SHARE-6-the-tile-shows-the-skill",
+    "file": "src/ui/statsCard.js",
+    "old": "`+${Math.round(d.backstab)}`",
+    "new": "`+${s.backstab.skill}`",
     "tests": [
       "test/combat/combatStats.test.js"
     ]

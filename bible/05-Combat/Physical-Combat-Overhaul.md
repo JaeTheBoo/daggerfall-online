@@ -41,7 +41,7 @@ formulas. The vendored record is `vendor/pcaao/`.
   5. A beast's claws add their worn gauntlets' metal (`Balance-Arc.md`).
   6. A weapon in the left hand is no shield.
   7. A bow doubles the strength term as a two-handed weapon does.
-  8. The backstab is a flat bonus on every blow at a foe's back, never a chance of triple damage or a to-hit term
+  8. The backstab is a bonus on every blow at a foe's back, never a chance of triple damage or a to-hit term
      (the owner, `Combat.md`).
   9. Past 100 an attribute counts on its curve, so the shield's and natural resistance's discarded clamps hold
      (`04-Characters/Attributes.md`).

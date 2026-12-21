@@ -205,6 +205,7 @@ function swingContext(entity, held, core) {
     isBow,
     twoHanded,
     crit: criticalModel(entity, core),
+    backstabSkill: displaySkillValue(entity, SKILLS.Backstabbing),
   };
 }
 
@@ -260,9 +261,10 @@ function hitModel(ctx, swing, foe) {
   };
 }
 
-/** The blow's damage, mean and span over the weapon's integer roll range. Neutral foe (no career bonus or phobia). */
+/** The blow's damage, mean and span over the weapon's integer roll range, and what a backstab adds to it on the average.
+ *  Neutral foe (no career bonus or phobia). */
 function damageModel(ctx, swing, foe) {
-  const { entity, weapon, wraps, core, skillId, prof, racial, twoHanded, crit } = ctx;
+  const { entity, weapon, wraps, core, skillId, prof, racial, twoHanded, crit, backstabSkill } = ctx;
   const str = liveStat(entity, 'strength');
   const dmgMods = swing.damage + prof.damageMod + racial.damageMod;
   const rolls = [];
@@ -309,8 +311,11 @@ function damageModel(ctx, swing, foe) {
   // a bow's own shot lands its pull last, as its shaft does (bowBloom.js bowFastDamage): the card shows a paced shot
   const pull = ctx.isBow ? bowKindOf(weapon).pull : 1;
   const landed = (d) => bowFastDamage({ pull }, d);
-  const plain = rolls.map((r) => landed(finish(one(r), false)));
-  const crits = rolls.map((r) => landed(finish(one(r), true)));
+  const blows = rolls.map((roll) => one(roll));
+  const plain = blows.map((blow) => landed(finish(blow, false)));
+  // the same blows at the foe's back: the bonus joins the roll, so the weapon's wear and a bow's pull weigh it too
+  const fromBehind = blows.map((blow) => landed(finish(blow + backstabBonus(backstabSkill, blow), false)));
+  const crits = blows.map((blow) => landed(finish(blow, true)));
   const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
   return {
     min: Math.min(...plain),
@@ -319,6 +324,7 @@ function damageModel(ctx, swing, foe) {
     critMin: Math.min(...crits),
     critMax: Math.max(...crits),
     critAvg: mean(crits),
+    backstab: mean(fromBehind) - mean(plain),
     parts: {
       roll: [Math.min(...rolls), Math.max(...rolls)],
       matMod,
@@ -355,7 +361,6 @@ export function computeCombatStats(entity, opts = {}) {
     byFoe: foes.map((f) => perFoe(s.key, f.entity)),
   }));
   const head = swings.find((s) => s.key === headlineKey) ?? swings[0];
-  const backstabSkill = displaySkillValue(entity, SKILLS.Backstabbing);
   const str = liveStat(entity, 'strength');
   const agi = liveStat(entity, 'agility');
   const spd = liveStat(entity, 'speed');
@@ -397,8 +402,8 @@ export function computeCombatStats(entity, opts = {}) {
     head,
     headlineKey,
     crit: { ...ctx.crit, skill: skillValue(entity, SKILLS.CriticalStrike) },
-    // what every blow at a foe's back adds to its roll, before a critical strike multiplies it
-    backstab: { skill: backstabSkill, bonus: backstabBonus(backstabSkill) },
+    // what it adds to a blow at a foe's back is each swing's own (damageModel `backstab`), before a critical strike
+    backstab: { skill: ctx.backstabSkill },
     dodging: skillValue(entity, SKILLS.Dodging),
     // what that Dodging gives against a foe's blow, in percent: the chance to dodge a hit, and to graze one that lands
     dodge: dodgeChance(skillValue(entity, SKILLS.Dodging)),
