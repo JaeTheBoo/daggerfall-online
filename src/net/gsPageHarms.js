@@ -1,11 +1,12 @@
 // @ts-check
 // The harm a page lands on its player that no game server counted: a foe's spell or its round the page landed, the
-// blow of a foe the page runs, a fall or a trap. The vitals host hears each at the damage door and names it in its next
-// report (scenes/gsVitalsHost.js), so the server's balance log holds every foe's damage, not only the blows it rolls
-// (game-server/src/balanceLog.js notePageHarms). It is the page's word: the server logs it and checks nothing by it.
+// blow of a foe the page runs, a foe's thorns, a fall or a trap. The vitals host hears each at the damage door and
+// names it in its next report (scenes/gsVitalsHost.js), so the server's balance log holds every foe's damage, not only
+// the blows it rolls (game-server/src/balanceLog.js notePageHarms). It is the page's word: the server logs it and
+// checks nothing by it.
 
-/** What harmed the player, as a report names it. */
-export const GS_PAGE_HARM = Object.freeze({ spell: 0, round: 1, blow: 2, other: 3 });
+/** What harmed the player, as a report names it (append only: the kind is on the wire). */
+export const GS_PAGE_HARM = Object.freeze({ spell: 0, round: 1, blow: 2, other: 3, thorns: 4 });
 /** The most harms one report names: harms with the same foe and the same way are summed into one. */
 export const GS_PAGE_HARMS_MAX = 16;
 /** A number to the hundredth. */
@@ -21,7 +22,7 @@ const hundredths = (/** @type {number} */ value) => Math.round(value * 100) / 10
 const harmKey = (/** @type {GsPageHarm} */ harm) => `${harm.k},${harm.t},${harm.l},${harm.d},${harm.sp},${harm.el},${harm.i},${harm.xs}`;
 
 /**
- * @typedef {{ kind: 'spell' | 'round' | 'blow', foe: any, spell?: any, element?: number | null, id?: { i: number, xs?: 1 } | null }} PageHarmCause
+ * @typedef {{ kind: 'spell' | 'round' | 'blow' | 'thorns', foe: any, spell?: any, element?: number | null, id?: { i: number, xs?: 1 } | null }} PageHarmCause
  * The foe whose harm landed, how it landed, and the server's id of that foe when the page knows it.
  */
 /**

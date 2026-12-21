@@ -6,6 +6,7 @@
 // Escape land on the title, not past it. The front door owns the audio session; the overlay owns its canvas, listeners
 // and animation frame.
 import { IntroTheme, MENU_THEME_GAIN } from '../../systems/introTheme.js';
+import { withIntroSong } from '../../systems/song/playerMusicRows.js';   // the player's song for the intro, when they tagged one
 import { brandMark } from '../brandMark.js';
 import { createIntroLandscape } from './introLandscape.js';
 import { introFrameAt, INTRO_CREDITS, INTRO_NARRATION, TITLE_READY_TIME, MENU_FADE_SECONDS } from './introCue.js';
@@ -430,7 +431,7 @@ export async function runIntro({ theme, onReveal, doc = document, freezeAt = nul
  * frame with no film before it, the menu standing on it. ?nointro skips both
  * and opens the menu on its own sky, as it always has.
  * `theme` is the tests' seam; main.js never passes one. */
-export async function runCinematicFrontDoor(openMenu, { skip = false, menuMusic = false, doc = document, debug = false, freezeAt = null, theme = new IntroTheme() } = {}) {
+export async function runCinematicFrontDoor(openMenu, { skip = false, menuMusic = false, doc = document, debug = false, freezeAt = null, theme = new IntroTheme({ fetcher: withIntroSong((url, init) => fetch(url, init)) }) } = {}) {
   let menu = null, release = null;
   const reveal = () => { menu ??= openMenu(); };
   const onVisibility = () => {

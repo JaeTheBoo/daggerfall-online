@@ -536,7 +536,7 @@ export const successfulBackstabText = () => localizedText('successfulBackstab', 
  * @returns {number} the damage with the bonus added
  */
 export function backstabDamage(damage, backstabSkill, say = null, notes = null) {
-  const bonus = damage > 0 ? backstabBonus(backstabSkill) : 0;
+  const bonus = backstabBonus(backstabSkill, damage);
   if (!(bonus > 0)) return damage;
   say?.(successfulBackstabText());
   if (notes) notes.backstab = true;

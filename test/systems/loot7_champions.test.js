@@ -171,13 +171,13 @@ test('LOOT7: the traits that answer a blow - the Vampiric drinks its blow, the T
   v.health = 30;
   CH.championStruck(v, { health: 50 }, 20);
   assert.equal(v.health, 30, 'only a blow on me');
-  const me = { isPlayer: true, health: 100, maxHealth: 100, activeEffects: [] };
+  const me = { isPlayer: true, health: 1000, maxHealth: 1000, activeEffects: [] };
   const t = foe(10);
   CH.applyChampion(t, 4);
   CH.championStrike(me, t, 70);
-  assert.equal(me.health, 90, 'a seventh of my blow, back through my own damage door');
+  assert.equal(me.health, 990, 'a seventh of my blow, back through my own damage door');
   CH.championStrike(me, foe(10), 70);
-  assert.equal(me.health, 90, 'never a plain foe');
+  assert.equal(me.health, 990, 'never a plain foe');
   const peer = { ...me, peer: true, health: 100 };
   CH.championStrike(peer, t, 70);
   assert.equal(peer.health, 100, 'a peer\'s blow is its own client\'s');

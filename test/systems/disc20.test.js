@@ -13,6 +13,7 @@ import {
 import { glslFunctions } from '../glsl.mjs';
 import { FOG_GLSL } from '../../src/render/fogGlsl.js';   // AUDIT 68: fogFactorAt's one home
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2: the world host whole
+import { fadingService } from '../fakeMusicService.mjs';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
@@ -170,28 +171,6 @@ test('DISC20-D: a storm cell strikes only where it is drawn - wholly outside its
 });
 
 // ── DISC20-B: "Sometimes when music tracks switch, its very abrupt instead of seamlessly fading in between tracks" ──
-/** A MusicService on fake players (SongPlayer's play/stop/playing/song contract, fades logged) and a manual clock. */
-async function fadingService() {
-  const { MusicService } = await import('../../src/systems/music.js');
-  const log = [];
-  const songs = ['DAY', 'NIGHT', 'RAIN', 'TAVERN'].map((name) => ({ name, events: [1] }));
-  const player = (tag) => ({
-    playing: false, song: null,
-    play(song) { if (this.playing && this.song === song) return true; this.stop(); this.song = song; this.playing = true; log.push(`${tag} play ${song.name}`); return true; },
-    stop() { if (this.song) log.push(`${tag} stop`); this.playing = false; this.song = null; },   // a stop that silences something
-    fadeTo(level, s) { log.push(`${tag} fade ${level} ${s}`); },
-  });
-  const svc = new MusicService();
-  svc._unsubscribe();
-  svc.enabled = true;
-  svc.archive = { getSongIndex: (n) => songs.findIndex((s) => s.name === n), getSong: (i) => songs[i] };
-  svc.player = player('midi');
-  const timers = [];
-  svc._later = (fn, ms) => timers.push({ fn, ms, off: false });
-  svc._cancelLater = (id) => { timers[id - 1].off = true; };
-  const flush = () => { for (const t of timers.splice(0)) if (!t.off) t.fn(); };
-  return { svc, log, timers, flush, player };
-}
 
 test('DISC20-B: a song that follows another fades the first out, then rises in - the old song is not cut and the new one does not start at full; a first song and a song that ended rise in at once (mutants: the switch without its fade; the start without its rise)', async () => {
   const { MUSIC_FADE_OUT_S, MUSIC_FADE_IN_S } = await import('../../src/systems/music.js');
@@ -252,9 +231,8 @@ test('DISC20-B: a music pack\'s track rises in the same way, and a switch fades 
   const { setMusicReplacements, clearMusicReplacements } = await import('../../src/systems/musicReplacement.js');
   const { setValue } = await import('../../src/systems/settings/settings.js');
   const { audio } = await import('../../src/systems/audio.js');
-  const { svc, log, timers, flush, player } = await fadingService();
-  svc._audio = player('pack');
-  svc._audio.play = function (buffer) { this.stop(); this.song = buffer; this.playing = true; log.push(`pack play ${buffer.name}`); return true; };
+  const { svc, log, timers, flush, filePlayer } = await fadingService();
+  svc._audio = filePlayer();
   const prevCtx = audio.ctx;
   setValue('Enhancements', 'AssetInjection', 'True');
   setMusicReplacements(['NIGHT.ogg'], async () => new Uint8Array([1, 2, 3]));

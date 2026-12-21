@@ -15,6 +15,7 @@ import { PLACE_THREAT, ENEMY_SCALING, FOE_SHARE_FLOOR, FOE_SHARE_SPAN } from '..
 import {
   BOSS_TRAITS, BOSS_TRAITS_MOST, WARD_SHARE, WARD_REGROW_S, RESIST_SHARE, WEAPON_RESIST_SHARE, CURB_SHARE, WRATH_AFTER_S, WRATH_X, THORN_SHARE,
 } from '../../src/systems/bossTraits.js';
+import { FOE_THORNS_SHARE_A_SECOND } from '../../src/systems/foeThorns.js';
 import { RENOWN_LOOT_QUARTERS, RENOWN_LOOT_OFFLINE_QUARTERS } from '../../src/systems/renownLoot.js';
 import { plainFoeLootKeep } from '../../src/scenes/hostCombat.js';
 import { SIGIL_STAGES, SIGIL_CHANCE_BASE, SIGIL_CHANCE_PER } from '../../src/systems/sigil/sigil.js';
@@ -94,7 +95,8 @@ export function gameRules({ random, metalDropCalls }) {
       skill: ENEMY_SCALING.veteran.skill, health: ENEMY_SCALING.veteran.health, damage: ENEMY_SCALING.veteran.damage,
       foeShareFloor: FOE_SHARE_FLOOR, foeShareSpan: FOE_SHARE_SPAN },
     bossTraits: { names: BOSS_TRAITS, most: BOSS_TRAITS_MOST, wardShare: WARD_SHARE, wardRegrowSeconds: WARD_REGROW_S, spellShare: RESIST_SHARE,
-      weaponShare: WEAPON_RESIST_SHARE, curbShare: CURB_SHARE, wrathAfterSeconds: WRATH_AFTER_S, wrath: WRATH_X, thornShare: THORN_SHARE },
+      weaponShare: WEAPON_RESIST_SHARE, curbShare: CURB_SHARE, wrathAfterSeconds: WRATH_AFTER_S, wrath: WRATH_X, thornShare: THORN_SHARE,
+      thornHealthShare: FOE_THORNS_SHARE_A_SECOND },
     renownStages: SIGIL_STAGES.map((stage, index) => ({
       name: stage.name, from: stage.renown, to: SIGIL_STAGES[index + 1] ? SIGIL_STAGES[index + 1].renown - 1 : 50,
       keep: Math.round(plainFoeLootKeep(RENOWN_LOOT_QUARTERS[index]) * 10000) / 100,

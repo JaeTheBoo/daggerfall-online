@@ -1333,7 +1333,7 @@ Professions' rule "Online only; DFU's makers untouched" stands for Alchemy as fo
 **Merged with main** in the first balance and launch session, which brought the Profession and Mastery Scrolls. A
 craft now passes rank 50 only once its player specializes in it, and the six crafts share three places. Alchemy's
 ranks 50 and 51 are read on its own curve wherever a place is read. That is the limit, the Specialize press, the
-service's count and a Profession Scroll's reset. The relay is world419 and the account service acct296. Alchemy's
+service's count and a Profession Scroll's reset. The relay is world420 and the account service acct296. Alchemy's
 migrations are 0244 to 0246.
 
 ## Still open

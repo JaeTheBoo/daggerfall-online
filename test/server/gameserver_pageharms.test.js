@@ -1,7 +1,7 @@
 // The harm a page lands on its player itself, which no game server counted (src/net/gsPageHarms.js): a foe's spell or
-// round the page landed, the blow of a foe the page runs, a fall or a trap. The page's damage door names each in its
-// vitals report (scenes/gsVitalsHost.js), the server reads it (gsWire.js readGsVit), and the balance log keeps it
-// beside the blows the server rolled (game-server/src/balanceLog.js notePageHarms).
+// round the page landed, the blow of a foe the page runs, a foe's thorns, a fall or a trap. The page's damage door names
+// each in its vitals report (scenes/gsVitalsHost.js), the server reads it (gsWire.js readGsVit), and the balance log
+// keeps it beside the blows the server rolled (game-server/src/balanceLog.js notePageHarms).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GS_PAGE_HARM, GS_PAGE_HARMS_MAX, pageHarmOf, addPageHarm } from '../../src/net/gsPageHarms.js';
@@ -10,6 +10,7 @@ import { createGsVitalsHost } from '../../src/scenes/gsVitalsHost.js';
 import { hurtPlayer, withServedHurt } from '../../src/characters/playerEntity.js';
 import { setStruck } from '../../src/systems/sigil/sigilSetPowers.js';
 import { withFoeHarmLanding, foeHarmLanding } from '../../src/systems/harmMark.js';
+import { landFoeThorns } from '../../src/systems/foeThorns.js';
 import { tickActiveEffects } from '../../src/systems/effects.js';
 import { createPlayerMagic } from '../../src/scenes/hostMagic.js';
 import { RoomVitals } from '../../game-server/src/seatVitals.js';
@@ -118,6 +119,8 @@ test('page harms: the vitals host names each hurt the page landed, and none the 
   hurtPlayer(entity, 4);
   // a fall
   hurtPlayer(entity, 3);
+  // my own blow on it paid back
+  landFoeThorns(orc, 5, (n) => hurtPlayer(entity, n), { striker: entity });
   // a blow and a spell the server counted: their own word, never a page harm
   host.saw({ t: 'harm', i: 0, dmg: 5, w: 1 }, () => {
     setStruck(orc, entity, 5);
@@ -130,6 +133,7 @@ test('page harms: the vitals host names each hurt the page landed, and none the 
     { k: GS_PAGE_HARM.round, n: 2, t: 7, l: 6, d: 1.25, el: 4, i: 3, xs: 1 },
     { k: GS_PAGE_HARM.blow, n: 4, t: 7, l: 6, d: 1.25, i: 3, xs: 1 },
     { k: GS_PAGE_HARM.other, n: 3 },
+    { k: GS_PAGE_HARM.thorns, n: 5, t: 7, l: 6, d: 1.25, i: 3, xs: 1 },
   ]);
   assert.deepEqual(readGsVit(frame).ph, frame.ph, 'the server reads what the page said');
   hurtPlayer(entity, 2);
@@ -167,19 +171,21 @@ test('page harms: the balance log counts a foe\'s page harm as damage taken, a f
       { k: GS_PAGE_HARM.blow, n: 4, t: 24, l: 9, d: 2 },
       { k: GS_PAGE_HARM.spell, n: 3, t: 99, l: 6, sp: 12, i: 0 },
       { k: GS_PAGE_HARM.other, n: 3 },
+      { k: GS_PAGE_HARM.thorns, n: 7, t: 7, l: 6, d: 1.25, i: 0 },
     ],
     1000,
   );
   noteSeatDied(room, seat, { why: 'its own', count: 0, max: 60 }, 1200);
   noteVisitEnded(room, seat, 5000);
   const [death, visit] = balance();
-  const [spell, round, blow, wrongType, fall] = death.blows;
+  const [spell, round, blow, wrongType, fall, thorns] = death.blows;
   assert.deepEqual([spell.how, spell.with, spell.element, spell.via, spell.foe.kind, spell.foe.health, spell.landed], ['spell', 'Rot', 'magic', 'page', 'Orc', 40, 6], 'the room\'s own foe, its spell from the book');
   assert.deepEqual([round.how, round.element, round.via, round.foe.kind], ['spellRound', 'magic', 'page', 'Orc']);
   assert.deepEqual([blow.how, blow.via, blow.foe.kind, blow.foe.level, blow.foe.damageScale, blow.foe.health], ['blow', 'page', enemyDisplayName(24), 9, 2, null], 'a foe the room does not hold, as the page said it');
   assert.equal(wrongType.foe.health, null, 'an id whose type does not match is not the room\'s foe');
   assert.deepEqual([fall.how, fall.via, fall.landed], ['other', 'page', 3]);
-  assert.deepEqual([visit.damageTaken, visit.otherDamageTaken], [15, 3], 'a foe\'s harm is damage taken; a fall is apart');
+  assert.deepEqual([thorns.how, thorns.via, thorns.foe.kind, thorns.landed], ['thorns', 'page', 'Orc', 7]);
+  assert.deepEqual([visit.damageTaken, visit.otherDamageTaken], [22, 3], 'a foe\'s harm is damage taken; a fall is apart');
   const taken = visit.taken.find((tally) => tally.how === 'spell' && tally.foe === 'Orc');
   assert.deepEqual([taken.via, taken.blows, taken.landed], ['page', 1, 6]);
 });

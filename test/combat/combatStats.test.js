@@ -174,12 +174,35 @@ test('FIREFOX-FLIP: in Firefox alone (two tests, either enough) the turned-away 
   assert.match(css, /animation: sf-to-back 900ms cubic-bezier\(0\.3,0\.7,0\.25,1\) both;/);
 });
 
-test('backstab: the card shows the flat damage the sheet\'s Backstabbing adds to a blow at a foe\'s back', () => {
+test('backstab: the card shows what the sheet\'s Backstabbing adds to an average blow at a foe\'s back', () => {
   uninstallPcaao();
   const none = computeCombatStats(mkPlayer({ skills: skillsAll(40, { [SKILLS.Backstabbing]: 0 }) }), { core: 'classic', weapon: longsword() });
-  assert.deepEqual(none.backstab, { skill: 0, bonus: 0 });
+  assert.deepEqual([none.backstab, none.head.byFoe[0].dmg.backstab], [{ skill: 0 }, 0]);
   const geared = mkPlayer({ skills: skillsAll(40, { [SKILLS.Backstabbing]: 60 }), _mods: { skills: { [SKILLS.Backstabbing]: 30 } } });
-  assert.deepEqual(computeCombatStats(geared, { core: 'classic', weapon: longsword() }).backstab, { skill: 90, bonus: 72 }, 'trained 60 and 30 from gear, at 0.8 a point');
+  const light = computeCombatStats(geared, { core: 'classic', weapon: longsword() });
+  assert.deepEqual([light.backstab, light.head.byFoe[0].dmg.backstab], [{ skill: 90 }, 72], 'trained 60 and 30 from gear, at 0.8 a point');
+});
+
+test('backstab: on a heavy weapon and a bow\'s pull the card\'s backstab is what the formula lands beyond a plain blow', () => {
+  uninstallPcaao();
+  const striker = mkPlayer({ skills: skillsAll(40, { [SKILLS.Backstabbing]: 90, [SKILLS.Archery]: 60 }) });
+  const heavyBlade = { ...longsword(), material: 9, affixes: [{ id: 'damage', value: 900 }] };
+  const longBow = { group: 'Weapons', templateIndex: 130, material: 1, flags: 0, maxCondition: 1e9, currentCondition: 1e9, name: 'Bow' };
+  const foe = referenceFoe(striker.level, REFERENCE_FOES[0]);
+  for (const [weapon, swing, pull] of [[heavyBlade, 'StrikeLeft', 1], [longBow, 'StrikeDown', BOW_KINDS[130].pull]]) {
+    const { dmg } = computeCombatStats(striker, { core: 'classic', weapon }).head.byFoe[0];
+    const averageHit = (backstabSkill) => {
+      const rolls = mulberry(77);
+      let total = 0, hits = 0;
+      for (let i = 0; i < N; i++) {
+        const landed = bowFastDamage({ pull }, calculateAttackDamage(striker, { ...foe }, { weapon, damageMod: SWING_MODS[swing].damage, toHitMod: SWING_MODS[swing].toHit, rolls, backstabSkill, say: () => {} }));
+        if (landed > 0) { total += landed; hits++; }
+      }
+      return total / hits;
+    };
+    const added = averageHit(90) - averageHit(0);
+    assert.ok(Math.abs(added - dmg.backstab) < Math.max(0.5, added * 0.02), `${weapon.name}: ${added} landed, ${dmg.backstab} on the card`);
+  }
 });
 
 test('a bow\'s shot on the card lands its pull, as its shaft does, and the card names the pace it lands whole at', () => {
@@ -201,19 +224,44 @@ test('a bow\'s shot on the card lands its pull, as its shaft does, and the card 
   assert.deepEqual([sword.pace, sword.head.byFoe[0].dmg.parts.pull], [null, 1]);
 });
 
-test('the Stats page\'s shot names a bow\'s full-damage pace and its breakdown the Long Bow\'s draw; a sword\'s names neither', () => {
-  uninstallPcaao();
+/** Runs `check` with a document whose elements only hold their class, text and children, and puts the real one back. */
+function withFakeDocument(check) {
   const node = (tag) => ({
     tag, className: '', textContent: '', title: '', children: [], dataset: {},
     style: { setProperty() {} },
     classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
     setAttribute() {}, append(...c) { this.children.push(...c); }, appendChild(c) { this.children.push(c); return c; }, addEventListener() {},
   });
-  const texts = (n) => [n.textContent, ...n.children.flatMap(texts)];
-  const rowsOf = (page) => page.children.flatMap(function rows(n) { return String(n.className).includes('sf-row') ? [n.children.map((c) => c.textContent)] : n.children.flatMap(rows); });
   const was = globalThis.document;
   globalThis.document = { createElement: node, createElementNS: () => node('svg'), body: node('body'), head: node('head') };
   try {
+    check();
+  } finally {
+    globalThis.document = was;
+  }
+}
+/** Every text under a fake element, in the page's order. */
+const texts = (element) => [element.textContent, ...element.children.flatMap(texts)];
+
+test('backstab: the Stats page\'s tile says what it adds to the weapon in hand, or that it needs the skill', () => {
+  uninstallPcaao();
+  const heavyBlade = { ...longsword(), affixes: [{ id: 'damage', value: 900 }] };
+  const tileOf = (backstabbing, weapon) => {
+    const page = texts(buildStatsPage(mkPlayer({ skills: skillsAll(40, { [SKILLS.Backstabbing]: backstabbing }) }), () => {}, { core: 'classic', weapon }));
+    return page.slice(page.indexOf('Backstab')).filter(Boolean).slice(1, 3);
+  };
+  withFakeDocument(() => {
+    assert.deepEqual(tileOf(0, longsword()), ['+0', 'needs skill 1+']);
+    assert.deepEqual(tileOf(90, longsword()), ['+72', 'damage from behind']);
+    const [heavy] = tileOf(90, heavyBlade);
+    assert.ok(Number(heavy) > 72 && Number.isInteger(Number(heavy)), `a heavy weapon's share of its roll: ${heavy}`);
+  });
+});
+
+test('the Stats page\'s shot names a bow\'s full-damage pace and its breakdown the Long Bow\'s draw; a sword\'s names neither', () => {
+  uninstallPcaao();
+  const rowsOf = (page) => page.children.flatMap(function rows(n) { return String(n.className).includes('sf-row') ? [n.children.map((c) => c.textContent)] : n.children.flatMap(rows); });
+  withFakeDocument(() => {
     const p = mkPlayer({ skills: skillsAll(40, { [SKILLS.Archery]: 60 }) });
     const longBow = { group: 'Weapons', templateIndex: 130, material: 1, flags: 0, maxCondition: 1e9, currentCondition: 1e9, name: 'Long Bow' };
     const bowRows = rowsOf(buildStatsPage(p, () => {}, { core: 'classic', weapon: longBow }));
@@ -224,7 +272,5 @@ test('the Stats page\'s shot names a bow\'s full-damage pace and its breakdown t
     assert.ok(!shortRows.some(([k]) => k === 'Draw'), 'a Short Bow draws as it rolls');
     const swordPage = buildStatsPage(p, () => {}, { core: 'classic', weapon: longsword() });
     assert.ok(!texts(swordPage).some((text) => text === 'Full damage' || text === 'Draw'));
-  } finally {
-    globalThis.document = was;
-  }
+  });
 });

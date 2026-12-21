@@ -32,12 +32,17 @@ every fight.
   tuning-fork, a boss's host, an arena rival) is reached at its surface (`bossReach`). It is in view when that surface
   point is on the screen, or the point on its axis that the look aims at (`bodySight`, `src/world/gate/gateBoss.js`).
   So a short body stays hittable up close, and from inside it.
-- **The backstab** (`src/combat/backstabLaw.js`): a player's blow that lands on a foe facing away always adds flat
-  damage from Backstabbing. The skill is read as the sheet shows it, trained points and gear, with no ceiling
-  (`backstabSkillOf`, `src/scenes/hostCombat.js`). Each point to 100 adds 0.8, each from 100 to 200 adds 0.4 and
-  each past 200 adds 0.2, rounded: 100 adds 80, 200 adds 120, 300 adds 140. The bonus joins the roll before the
-  critical strike, so a critical strike multiplies it too. It adds nothing to the chance to hit, and a miss or a blow
-  that rolled nothing takes none. The stats card shows it, and the balance log names it as the `backstab` step.
+- **The backstab** (`src/combat/backstabLaw.js`): a player's blow that lands on a foe facing away always adds damage
+  from Backstabbing: a flat amount, or a share of the blow's own roll where that is more. The skill is read as the
+  sheet shows it, trained points and gear, with no ceiling (`backstabSkillOf`, `src/scenes/hostCombat.js`).
+  - The flat amount: each point to 100 adds 0.8, each from 100 to 200 adds 0.4 and each past 200 adds 0.2. So 100
+    adds 80, 200 adds 120 and 300 adds 140.
+  - The share: 1.5 times the roll at 100 and past it, and a hundredth of that for each point below 100. It passes the
+    flat amount on a roll over 53 at any skill to 100, over 80 at 200 and over 93 at 300.
+
+  The bonus is a whole number and joins the roll before the critical strike, so a critical strike multiplies it too.
+  It adds nothing to the chance to hit, and a miss or a blow that rolled nothing takes none. The stats card shows what
+  it adds to an average blow, and the balance log names it as the `backstab` step.
 - **Short-blade follow-ups** (`src/combat/shortBladeFollowUps.js`): online, a short blade's blow that lands on a foe
   lands again for a share of its damage, so a small blade deals its damage in more, smaller hits. A Dagger adds two
   hits of 15%, a Tanto and a Shortsword one of 30%, a Wakizashi one of 25%. A hit under one point is left out. The
@@ -64,8 +69,10 @@ every fight.
 - A bow's quick shot loses damage, and the game shows the pace at the crosshair and on the Stats page (the owner).
 - A blow is never quicker than 0.45 s or slower than 2 s, and a frame is never zero.
 - The Morrowind arm's blows scale with attack speed (Mac).
-- A backstab always lands its whole bonus, with no multiplier of its own. Only the Critical Strike skill and other
-  critical sources multiply a blow, the backstab's bonus with it. The backstab never changes the chance to hit (the owner).
+- A backstab always lands its whole bonus, never by chance. The bonus is the bigger of the skill's flat damage and 1.5
+  times the blow's roll, so the skill keeps its worth on the heaviest weapons (the owner).
+- Only the Critical Strike skill and other critical sources multiply a blow, the backstab's bonus with it. The backstab
+  never changes the chance to hit (the owner).
 
 ## Daggerfall Unity
 

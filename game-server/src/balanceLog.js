@@ -6,7 +6,8 @@
 // each death went. Blows are summed by source, so the log writes a line a room stood, a kill, a death and a visit,
 // never one a blow: a busy room's blows would pass the room worker's lines a second. Each is `balance: ` and JSON.
 // The harm a page landed itself, which the server never rolled, comes in its reports and is logged as the page said
-// it (notePageHarms): a foe's spell or round the page landed, the blow of a foe the page runs, a fall or a trap.
+// it (notePageHarms): a foe's spell or round the page landed, the blow of a foe the page runs, a foe's thorns, a
+// fall or a trap.
 import { registerAttackResolutionListener } from '../../src/combat/formulas.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { renownKillXp, renownPartyXp } from '../../src/net/renown.js';
@@ -511,7 +512,7 @@ function outcomesOf(resolution) {
 }
 
 /** How a foe's page harm is named as a source, by its kind (GS_PAGE_HARM). */
-const PAGE_HARM_HOW = Object.freeze({ [GS_PAGE_HARM.spell]: 'spell', [GS_PAGE_HARM.round]: 'spellRound', [GS_PAGE_HARM.blow]: 'blow' });
+const PAGE_HARM_HOW = Object.freeze({ [GS_PAGE_HARM.spell]: 'spell', [GS_PAGE_HARM.round]: 'spellRound', [GS_PAGE_HARM.blow]: 'blow', [GS_PAGE_HARM.thorns]: 'thorns' });
 
 /**
  * The foe a page harm names: the room's own foe when its id and type match, else a description from what the page
@@ -529,10 +530,10 @@ function pageHarmFoe(room, harm) {
 
 /**
  * The harm a seat's page landed on it itself since its last report (seatVitals.js report, gsPageHarms.js): a foe's
- * spell or round the page landed, the blow of a foe the page runs, or a hurt no foe dealt. Each is logged as the page
- * said it, with `via: 'page'`: its roll and steps are the health it took, since the page does not say them. A foe's
- * harm counts as damage taken, and as its foe's damage dealt when the room holds that foe; a hurt no foe dealt
- * counts apart, and both are kept for a death's line.
+ * spell or round the page landed, the blow of a foe the page runs, a foe's thorns, or a hurt no foe dealt. Each is
+ * logged as the page said it, with `via: 'page'`: its roll and steps are the health it took, since the page does not
+ * say them. A foe's harm counts as damage taken, and as its foe's damage dealt when the room holds that foe; a hurt no
+ * foe dealt counts apart, and both are kept for a death's line.
  * @param {any} room the room's foes @param {any} seat
  * @param {import('../../src/net/gsPageHarms.js').GsPageHarm[]} harms
  * @param {number} nowMs
