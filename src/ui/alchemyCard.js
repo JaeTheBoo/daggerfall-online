@@ -1,6 +1,6 @@
 // @ts-check
 // An item's alchemy on its card: a mixed bottle's effects, each with its magnitude and duration and a harmful one in
-// red, and "Named by its maker" under a named one; an apparatus' quality; an ingredient's effects one under another,
+// red, "?" for one the reader cannot read yet, and "Named by its maker" under a named one; an apparatus' quality; an ingredient's effects one under another,
 // each shown from the Alchemy rank that reveals it and "?" until then, a helpful one green and a harmful one red. The
 // words are systems/mixShown.js's; this file only draws them.
 import {
@@ -34,7 +34,8 @@ export function alchemyCard(item) {
   const potion = mixedPotionLines(item);
   if (potion) {
     const block = el('div', 'alch');
-    for (const line of potion.lines) block.append(el('p', line.harmful ? 'alch-fx harm' : 'alch-fx', line.text));
+    for (const line of potion.lines)
+      block.append(el('p', line.hidden ? 'alch-fx hid' : line.harmful ? 'alch-fx harm' : 'alch-fx', line.text));
     if (potion.named) block.append(el('p', 'alch-named', mixNamedLine()));
     return block;
   }

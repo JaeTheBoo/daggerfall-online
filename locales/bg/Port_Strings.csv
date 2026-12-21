@@ -5347,6 +5347,7 @@ mix.said.made,"Смесихте {n, plural, one {# отвара} other {# отв
 mix.said.none,"От сместа не излезе нито една отвара."
 mix.said.twice,"Удвоени: {n, plural, one {# отвара} other {# отвари}}."
 mix.said.xp,"+{xp} XP за {profession}."
+mix.unknown,"Непозната отвара"
 mods.ambientText.Enabled.description,"От време на време кратък ред в ъгъла за мястото, където сте: как мирише криптата, как звучи селото нощем, как изглежда светлината в пустинята. Зависи от мястото, часа и времето и мълчи на закрито."
 mods.ambientText.interval.description,"Реални секунди между проверките за ред"
 mods.ambientText.postTextInterval.description,"Реални секунди изчакване, след като се покаже ред"

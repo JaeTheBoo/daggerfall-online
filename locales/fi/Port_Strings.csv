@@ -2160,6 +2160,7 @@ mix.said.made,"Sekoitit {n, plural, one {yhden juoman} other {# juomaa}}: {name}
 mix.said.none,"Seoksesta ei tullut yhtään juomaa."
 mix.said.twice,"{n, plural, one {Yksi juoma tuplaantui} other {# juomaa tuplaantui}}."
 mix.said.xp,"+{xp} XP ({profession})."
+mix.unknown,"Tuntematon juoma"
 mods.ambientText.Enabled.description,"Silloin tällöin lyhyt rivi nurkassa siitä, missä olet: miltä krypta haisee, miltä kylä kuulostaa yöllä, miltä aavikon valo näyttää. Se riippuu paikasta, ajasta ja säästä, ja pysyy hiljaa sisätiloissa."
 mods.ambientText.interval.description,"Todellisia sekunteja rivin tarkistusten välillä"
 mods.ambientText.postTextInterval.description,"Todellisia sekunteja odotusta rivin näyttämisen jälkeen"

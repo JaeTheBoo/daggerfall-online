@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applySpell, tickActiveEffects } from '../../../src/systems/effects.js';
 import { defineLiveMaxHealth, defineLiveMaxMagicka } from '../../../src/systems/chargen.js';
-import { maxFatigue, liveStatTotal, FATIGUE_MULTIPLIER } from '../../../src/systems/statMods.js';
+import { maxFatigue, liveStatTotal, FATIGUE_MULTIPLIER, killIfAnyLiveStatZero } from '../../../src/systems/statMods.js';
 import { ENDABLE_KINDS, liveBundles, canEndBundle, dispelBundle } from '../../../src/systems/mysticism.js';
 import { savingChance, savingThrow, wardChance, ELEMENTS, EFFECT_FLAGS } from '../../../src/systems/spellcast.js';
 import { calculateSuccessfulHit } from '../../../src/combat/formulas.js';
@@ -46,14 +46,15 @@ const body = (over = {}) => {
 };
 /** The host's own sinks: each clamps as the hosts' do. */
 const sinksOf = (e) => ({
+  hurt: (n) => { e.health = Math.max(0, e.health - n); },
   heal: (n) => { e.health = Math.min(e.maxHealth, e.health + n); },
   restoreFatigue: (n) => { e.fatigue = Math.min(maxFatigue(e), e.fatigue + n); },
   restoreMagicka: (n) => { e.magicka = Math.min(e.maxMagicka, e.magicka + n); },
   drainFatigue: (n) => { e.fatigue = Math.max(0, e.fatigue - n); },
   drainMagicka: (n) => { e.magicka = Math.max(0, e.magicka - n); },
 });
-const drink = (e, bundle) =>
-  applySpell(bundle, e.level, e, sinksOf(e), () => 0.5, null, { bypassSavingThrows: true, bypassChance: true });
+const drink = (e, bundle, sinks = sinksOf(e)) =>
+  applySpell(bundle, e.level, e, sinks, () => 0.5, null, { bypassSavingThrows: true, bypassChance: true });
 const entryOf = (e, kind) => e.activeEffects.find((a) => a.kind === kind);
 const tickAll = (e, n) => {
   for (let i = 0; i < n; i++) tickActiveEffects(e, sinksOf(e));
@@ -81,21 +82,26 @@ test('the stacking keys land as their kinds; Resist Common Disease alone is a bu
   assert.equal(weakerPotionRefusal(potion(keyed(L.blind, 1)), e, 1, true), '', 'a harmful bottle is drunk');
 });
 
-test('a temporary Drain of an attribute lowers it for its duration, stacks, never takes it below a live 1, and is gone at its end (mutants: the drain unread; the floor lost)', () => {
+test('a temporary Drain of an attribute lowers it for its duration, stacks, and is gone at its end; one past the stat takes it to a live 0, which kills as any harm to a stat does (mutants: the drain unread; the drain held at a live 1)', () => {
   const e = body();
   drink(e, potion(keyed(L.drainStrength, 20, 3)));
   assert.equal(liveStatTotal(e, 'strength'), 30);
   drink(e, potion(keyed(L.drainStrength, 15, 3)));
   assert.equal(liveStatTotal(e, 'strength'), 15, 'two drains stack');
-  drink(e, potion(keyed(L.drainStrength, 80, 3)));
-  assert.equal(liveStatTotal(e, 'strength'), 1, 'never below a live 1: a drunk potion never kills');
   assert.equal(liveStatTotal(e, 'agility'), 50, 'only its own attribute');
+  assert.equal(killIfAnyLiveStatZero(e, sinksOf(e), 1), false, 'a live 15 kills no one');
   tickAll(e, 3);
-  assert.equal(liveStatTotal(e, 'strength'), 50, 'all three ended');
+  assert.equal(liveStatTotal(e, 'strength'), 50, 'both ended');
   assert.equal(e.activeEffects.length, 0);
+
+  const drunk = body();
+  drink(drunk, potion(keyed(L.drainStrength, 80, 3)));
+  assert.equal(liveStatTotal(drunk, 'strength'), 0, 'past the stat: a live 0');
+  assert.equal(killIfAnyLiveStatZero(drunk, sinksOf(drunk), 1), true, 'and a live 0 kills');
+  assert.equal(drunk.health, 0);
 });
 
-test('a temporary Drain of a vital takes its points at once and gives them back at its end: health never below 1, fatigue in 64ths, through the host\'s sinks (mutants: nothing taken; the floor lost; nothing given back; past the maximum; fatigue counted in points; the dead revived)', () => {
+test('a temporary Drain of a vital takes its points at once and gives them back at its end, fatigue in 64ths, through the host\'s sinks; one of health past the body takes its last point through the damage door and kills (mutants: nothing taken; the last point written; no death past it; the door unasked; nothing given back; past the maximum; fatigue counted in points; the dead revived)', () => {
   const e = body();
   drink(e, potion(keyed(L.drainHealth, 30, 3)));
   assert.equal(e.health, 70);
@@ -105,11 +111,26 @@ test('a temporary Drain of a vital takes its points at once and gives them back 
 
   const low = body();
   low.health = 10;
-  drink(low, potion(keyed(L.drainHealth, 30, 3)));
-  assert.equal(low.health, 1, 'never below 1');
-  assert.equal(entryOf(low, 'tempDrainPool').taken, 9);
+  const blows = [];
+  drink(low, potion(keyed(L.drainHealth, 30, 3)), { ...sinksOf(low), hurt: (n) => { blows.push(n); low.health = Math.max(0, low.health - n); } });
+  assert.equal(low.health, 0, 'past the body: it kills');
+  assert.deepEqual(blows, [21], 'the last point and the rest through the damage door, which raises the death');
+  assert.equal(entryOf(low, 'tempDrainPool').taken, 10);
   tickAll(low, 3);
-  assert.equal(low.health, 10);
+  assert.equal(low.health, 0, 'the dead regain nothing');
+
+  const warded = body();
+  warded.health = 10;
+  drink(warded, potion(keyed(L.drainHealth, 30, 3)), { ...sinksOf(warded), hurt: () => {} });
+  assert.equal(warded.health, 1, 'a ward that takes the blow: the drinker lives');
+  assert.equal(entryOf(warded, 'tempDrainPool').taken, 9);
+  tickAll(warded, 3);
+  assert.equal(warded.health, 10, 'and gets back what was taken');
+
+  const doorless = body();
+  doorless.health = 10;
+  drink(doorless, potion(keyed(L.drainHealth, 30, 3)), { ...sinksOf(doorless), hurt: undefined });
+  assert.equal(doorless.health, 0, 'no damage door (the game server\'s count): written down to 0');
 
   const healed = body();
   drink(healed, potion(keyed(L.drainHealth, 30, 3)));

@@ -14,10 +14,16 @@ import { accountProf, accountRefusalText, SESSION_KEY } from '../../../src/net/a
 import { createProfBook } from '../../../src/net/profBook.js';
 import { utcDay } from '../../../src/net/marksLaw.js';
 import { ALCHEMY_RANK_XP, alchemyDiscoveryXp } from '../../../src/net/alchemyRanks.js';
-import { MIX_EFFECTS, MIX_INGREDIENTS } from '../../../src/net/mixTables.js';
+import { MIX_APPARATUS, MIX_EFFECTS, MIX_INGREDIENTS } from '../../../src/net/mixTables.js';
 import {
   MIX_INGREDIENTS_MOST,
   mixEffectById,
+  mixGoodOf,
+  mixReadFloor,
+  mixReadFrom,
+  mixReadFromOf,
+  mixRecordOfGood,
+  mixRecordOk,
   mixKeysOf,
   mixNameRefusal,
   mixPotion,
@@ -40,10 +46,20 @@ import {
   mixEffectName,
   mixPotionName,
   mixedPotionLines,
+  mixRowRead,
 } from '../../../src/systems/mixShown.js';
+import { gradedPotion } from '../../../src/net/potionGrades.js';
+import { mintMadeWord } from '../../../src/net/realm/madeGrant.js';
 import { alchemyCard } from '../../../src/ui/alchemyCard.js';
 import { ARMOUR_CSS } from '../../../src/ui/enhanced/enhancedPlusStyle.js';
-import { potionsMadeOf, potionsMadeText, mixDoneText, mixedText, mixItems } from '../../../src/systems/alchemyItems.js';
+import {
+  potionsMadeOf,
+  potionsMadeText,
+  mixDoneText,
+  mixedText,
+  mixItems,
+  mixedPotionOf,
+} from '../../../src/systems/alchemyItems.js';
 import { shownItemName } from '../../../src/systems/item/itemInfo.js';
 import { setPref } from '../../../src/systems/uiPrefs.js';
 import { maskText } from '../../../src/net/nameFilter.js';
@@ -510,7 +526,9 @@ test("THE BOOK'S MIX: `away` rides the ask, so a record with no Mortar and Pestl
   }
 });
 
-test("A MIX'S WORDS: the potions an answer makes - a brew's, a mix's, none for another; what the mix says of none made, a failed try, a Brewer's seconds and Frugal's kept ingredients; the XP, a discovery and the fee (mutants: the brew read as a mix; each clause)", () => {
+test("A MIX'S WORDS: the potions an answer makes - a brew's, a mix's, none for another; what the mix says of none made, a failed try, a Brewer's seconds and Frugal's kept ingredients; the XP, a discovery and the fee; with no rank, an Unknown Potion (mutants: the brew read as a mix; each clause)", (t) => {
+  setMixRank(() => 0);
+  t.after(() => setMixRank(null));
   const record = { e: [['restoreHealth', 41, 0]] };
   const mixed = {
     record,
@@ -542,6 +560,8 @@ test("A MIX'S WORDS: the potions an answer makes - a brew's, a mix's, none for a
     mixDoneText({ ...mixed, found: 0 }),
     'You mixed 3 potions: Potion of Restore Health. +70 Alchemy experience.',
   );
+  setMixRank(null);
+  assert.equal(potionsMadeText(mixed), 'You mixed 3 potions: Unknown Potion.');
 });
 
 test('THE BREW, RETIRED: a new brew is refused and nothing moves; one the service decided before is answered from its row, so its potions still mint; the refusal says where potions are made now (mutants: the brew decided anew; the row unread)', async () => {
@@ -594,4 +614,145 @@ test("THE EFFECTS' NAMES: every effect of the table has its own line in the text
   );
   assert.deepEqual([mixEffectWord('telekinesis', 'Telekinesis'), mixEffectWord('toString', 'x')], ['Telekinesis', 'x']);
   assert.equal(mixEffectName('fortifyStrength'), 'Fortify Strength');
+});
+
+test('UNKNOWN POTIONS: a potion\'s effect reads from the rank where two of its own ingredients show it, and a seller\'s or a caster\'s from the lowest where any two do; the Mix page\'s "?" is the bottle\'s at every rank; an unread effect is "?" on the card, never marked harmful, and the potion an Unknown Potion in the pack too, unless its maker named it; no rank reads nothing (mutants: the ranks dropped; a rank at the floor; the lowest one, not the second; the check blind to the floor or the ranks; the made word dropping them or reading past them; the name, the lines and the card blind to the rank; a hidden harm marked; no rank reading all; the unread line undimmed)', (t) => {
+  t.after(() => setMixRank(null));
+  assert.equal(mixReadFloor('restoreHealth'), 0, 'Restore Health reads from the start');
+  assert.equal(mixReadFloor('fortifyWillpower'), 50);
+  assert.equal(mixReadFloor('weaknessToPoison'), 90);
+  assert.equal(mixReadFromOf([8, 13], 'burden'), 75, 'the second of two places, as the page needs two');
+
+  // every pair the Stores can mix, at every rank: the page's "?" is exactly the bottle's
+  const keyed = MIX_INGREDIENTS.filter((i) => mixKeysOf(i.template).length > 0);
+  let own = 0;
+  let mixes = 0;
+  for (const a of keyed)
+    for (const b of keyed) {
+      if (a.template >= b.template) continue;
+      const templates = [a.template, b.template];
+      const potion = mixPotion({ templates, tools: STATION, rank: 100, intelligence: 100, luck: 100 });
+      if ('error' in potion) continue;
+      mixes++;
+      assert.ok(mixRecordOk(potion.record), `${templates}`);
+      for (const row of potion.record.e) {
+        if (row.length === 4) own++;
+        assert.equal(mixReadFrom(row), mixReadFromOf(templates, row[0]), `${templates} ${row[0]}`);
+      }
+      for (const rank of [0, 49, 50, 74, 75, 89, 90]) {
+        const seen = mixEffectsSeen(templates, rank);
+        assert.deepEqual(
+          potion.record.e.map((row) => mixRowRead(row, rank)),
+          potion.record.e.map(([id]) => seen.has(id)),
+          `${templates} at ${rank}`,
+        );
+      }
+    }
+  assert.ok(mixes > 500 && own > 50, `${mixes} mixes, ${own} rows with a rank of their own`);
+
+  // a bottle the reader cannot read all of
+  const strong = (x, y) => mixPotion({ templates: [x, y], tools: STATION, rank: 100, intelligence: 100, luck: 100 });
+  const [a, b] = pairWhere((x, y) => {
+    const p = strong(x.template, y.template);
+    return !('error' in p) && p.record.e.length >= 2 && p.record.e.some((r) => r.length === 4) && p.record.e.some((r) => r.length === 3);
+  });
+  const { record } = /** @type {any} */ (strong(a.template, b.template));
+  const high = Math.max(...record.e.map(mixReadFrom));
+  const below = high - 1;
+  const item = mixedPotionOf(mixGoodOf(record, 1, 5));
+  assert.deepEqual(item.mix, record, 'the made word carries the ranks');
+  setMixRank(() => below);
+  assert.equal(mixPotionName(record), 'Unknown Potion');
+  assert.equal(shownItemName(item), 'Unknown Potion', 'the pack says it too');
+  const unread = record.e.map((row) => mixReadFrom(row) > below);
+  assert.ok(unread.some(Boolean) && unread.some((u) => !u));
+  const lines = mixedPotionLines(item).lines;
+  assert.deepEqual(lines.map((l) => l.hidden), unread);
+  assert.ok(lines.every((l) => !l.hidden || (l.text === '?' && l.harmful === false)), 'an unread harm is not marked');
+  assert.deepEqual(
+    [...alchemyCard(item).querySelectorAll('.alch-fx')].map((p) => [p.className, p.textContent]),
+    record.e.map((row, i) =>
+      unread[i]
+        ? ['alch-fx hid', '?']
+        : [mixEffectById(row[0])?.harmful ? 'alch-fx harm' : 'alch-fx', mixEffectLine(row)],
+    ),
+  );
+  const named = { ...record, n: 'Second Wind' };
+  assert.equal(mixPotionName(named), 'Second Wind', "a maker's name stands, read or not");
+  assert.equal(alchemyCard({ mix: named }).querySelectorAll('.hid').length, unread.filter(Boolean).length);
+  setMixRank(() => high);
+  assert.equal(mixPotionName(record), `Potion of ${mixEffectName(record.e[0][0])}`, 'read whole, it is named');
+  assert.equal(alchemyCard(item).querySelectorAll('.hid').length, 0);
+  setMixRank(null);
+  assert.equal(mixPotionName(record), 'Unknown Potion', 'no rank reads nothing');
+  assert.ok(mixedPotionLines(item).lines.every((l) => l.hidden));
+  assert.match(ARMOUR_CSS, /\.card \.alch \.alch-fx\.hid \{ color: #9c937d; \}/);
+
+  // a seller's or a caster's bottle, of no ingredients: from its effect's floor
+  const willpower = gradedPotion('fortifyWillpower', 2);
+  const shelf = mixedPotionOf(mixGoodOf(willpower.record, 1, willpower.value));
+  setMixRank(() => 49);
+  assert.equal(shownItemName(shelf), 'Unknown Potion');
+  assert.deepEqual(mixedPotionLines(shelf).lines.map((l) => l.text), ['?']);
+  setMixRank(() => 50);
+  assert.equal(shownItemName(shelf), 'Potion of Fortify Willpower');
+  // a hidden harm says nothing of its harm: no red, not even a dim one
+  assert.equal(mixReadFloor('drainEndurance'), 50);
+  const sap = gradedPotion('drainEndurance', 2);
+  const sapped = mixedPotionOf(mixGoodOf(sap.record, 1, sap.value));
+  setMixRank(() => 49);
+  assert.deepEqual(mixedPotionLines(sapped).lines, [{ text: '?', harmful: false, hidden: true }]);
+  assert.equal(alchemyCard(sapped).querySelector('.alch-fx').className, 'alch-fx hid');
+  setMixRank(() => 50);
+  assert.equal(mixedPotionLines(sapped).lines[0].harmful, true, 'read, it is marked');
+  setMixRank(() => 0);
+  const health = gradedPotion('restoreHealth', 0);
+  assert.equal(shownItemName(mixedPotionOf(mixGoodOf(health.record, 1, health.value))), 'Potion of Restore Health');
+
+  // the record carries a rank only above its floor, and only one that shows an effect; the good packs them in one number
+  const [hp] = health.record.e;
+  const [wp] = willpower.record.e;
+  assert.equal(mixRecordOk({ e: [[...hp, 50]] }), true);
+  assert.equal(mixRecordOk({ e: [[...hp, 0]] }), false, 'never at the floor');
+  assert.equal(mixRecordOk({ e: [[...hp, 60]] }), false, 'only a rank that shows an effect');
+  assert.equal(mixRecordOk({ e: [[...wp, 50]] }), false, "Fortify Willpower's floor is 50");
+  assert.equal(mixRecordOk({ e: [[...wp, 75]] }), true);
+  const good = mixGoodOf({ e: [hp, [...wp, 75]] }, 1, 1);
+  assert.equal(good.length, 6);
+  assert.equal(good[5], 2 * 4, "the second row's digit: 75's place");
+  assert.deepEqual(mixRecordOfGood(good), { e: [hp, [...wp, 75]] });
+  assert.equal(mixGoodOf({ e: [hp] }, 1, 1).length, 5, 'none where every row reads from its floor');
+  const five = mixGoodOf({ e: [hp] }, 1, 1);
+  assert.equal(mixRecordOfGood([...five, 0]), null);
+  assert.equal(mixRecordOfGood([...five, 4]), null, 'no digit past its rows');
+  assert.deepEqual(mixRecordOfGood([...five, 1]), { e: [[...hp, 50]] }, "digit 1: 50, above Restore Health's floor");
+  assert.equal(mixRecordOfGood([...mixGoodOf({ e: [wp] }, 1, 1), 1]), null, 'a rank at the floor is refused');
+});
+
+test('UNKNOWN POTIONS: the made word of the longest mix there is, at the best apparatus and with a 31-letter name, still fits the word (mutant: the ranks a number a row)', async () => {
+  const { subtle } = globalThis.crypto;
+  const keys = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const potion = /** @type {any} */ (
+    mixPotion({
+      templates: [737, 771, 772, 779],
+      tools: mixToolsOf(MIX_APPARATUS.map((tool) => tool.template)),
+      rank: 100,
+      intelligence: 200,
+      luck: 200,
+      spec50: 'distiller',
+      spec100: 'masterAlchemist',
+    })
+  );
+  assert.equal(potion.record.e.length, 8, 'eight effects, most with a rank of their own');
+  assert.ok(potion.record.e.filter((r) => r.length === 4).length >= 6);
+  for (const name of ['A'.repeat(31), 'é'.repeat(31)]) {
+    const g = mixGoodOf({ ...potion.record, n: name }, 40, 10000);
+    // an account's id is 24 characters (accounts.js mintId), a character's a UUID
+    const word = await mintMadeWord(
+      { m: '0123456789abcdef', s: 'a'.repeat(24), h: 'b'.repeat(36), w: 'mix', g: [g] },
+      keys.privateKey,
+      { subtle, nowS: 1_800_000_000 },
+    );
+    assert.ok(word, `the word for ${name.slice(0, 3)}... fits`);
+  }
 });

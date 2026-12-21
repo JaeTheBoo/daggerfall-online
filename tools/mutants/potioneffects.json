@@ -306,10 +306,10 @@
     ]
   },
   {
-    "name": "PE2-the-attribute-floor-lost",
+    "name": "PE2-the-attribute-drain-held-at-1",
     "file": "src/systems/statMods.js",
-    "old": "  mod -= Math.min(sap, Math.max(0, Math.max(base + mod, 0) - 1));",
-    "new": "  mod -= sap;",
+    "old": "  mod -= sap;",
+    "new": "  mod -= Math.min(sap, Math.max(0, Math.max(base + mod, 0) - 1));",
     "tests": [
       "test/systems/spell/potion_lasting.test.js"
     ]
@@ -328,6 +328,24 @@
     "file": "src/systems/spell/potionEffects.js",
     "old": "const DRAIN_FLOOR = Object.freeze({ health: 1, fatigue: 0, magicka: 0 });",
     "new": "const DRAIN_FLOOR = Object.freeze({ health: 0, fatigue: 0, magicka: 0 });",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-no-death-past-the-last",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "  return pool === 'health' && want > taken && cur > 0 ? taken + drainPastLast(target, want - taken, sinks) : taken;",
+    "new": "  return taken;",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-door-unasked",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "  if (typeof sinks?.hurt === 'function') sinks.hurt(rest);",
+    "new": "  if (false) sinks.hurt(rest);",
     "tests": [
       "test/systems/spell/potion_lasting.test.js"
     ]

@@ -5347,6 +5347,7 @@ mix.said.made,"Vous avez mélangé {n, plural, one {une potion} other {# potions
 mix.said.none,"Aucune potion n’est sortie du mélange."
 mix.said.twice,"{n, plural, one {Une potion est sortie} other {# potions sont sorties}} en double."
 mix.said.xp,"+{xp} XP de {profession}."
+mix.unknown,"Potion inconnue"
 mods.ambientText.Enabled.description,"De temps à autre, une courte ligne dans le coin sur l’endroit où vous êtes : l’odeur d’une crypte, les bruits d’un village la nuit, l’aspect de la lumière du désert. Elle dépend du lieu, de l’heure et du temps, et se tait en intérieur."
 mods.ambientText.interval.description,"Secondes réelles entre deux vérifications pour une ligne"
 mods.ambientText.postTextInterval.description,"Secondes réelles d’attente après l’affichage d’une ligne"

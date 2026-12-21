@@ -5347,6 +5347,7 @@ mix.said.made,"Has mezclado {n, plural, one {una poción} other {# pociones}}: {
 mix.said.none,"No ha salido ninguna poción de la mezcla."
 mix.said.twice,"{n, plural, one {Una poción ha salido} other {# pociones han salido}} por duplicado."
 mix.said.xp,"+{xp} PX de {profession}."
+mix.unknown,"Poción desconocida"
 mods.ambientText.Enabled.description,"De vez en cuando, una línea breve en la esquina sobre dónde estás: a qué huele una cripta, cómo suena una aldea de noche, cómo es la luz del desierto. Depende del lugar, la hora y el tiempo, y calla en interiores."
 mods.ambientText.interval.description,"Segundos reales entre comprobaciones de una línea"
 mods.ambientText.postTextInterval.description,"Segundos reales de espera después de mostrar una línea"

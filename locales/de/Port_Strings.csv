@@ -5347,6 +5347,7 @@ mix.said.made,"Du hast {n, plural, one {einen Trank} other {# Tränke}} gemischt
 mix.said.none,"Aus der Mischung ist kein Trank entstanden."
 mix.said.twice,"{n, plural, one {Ein Trank ist} other {# Tränke sind}} doppelt gelungen."
 mix.said.xp,"+{xp} EP in {profession}."
+mix.unknown,"Unbekannter Trank"
 mods.ambientText.Enabled.description,"Ab und zu eine kurze Zeile in der Ecke darüber, wo du bist: wie eine Gruft riecht, wie ein Dorf nachts klingt, wie das Wüstenlicht aussieht. Sie hängt von Ort, Zeit und Wetter ab und schweigt in Innenräumen."
 mods.ambientText.interval.description,"Echtzeitsekunden zwischen den Prüfungen auf eine Zeile"
 mods.ambientText.postTextInterval.description,"Echtzeitsekunden Wartezeit, nachdem eine Zeile angezeigt wurde"

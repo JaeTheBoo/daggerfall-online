@@ -5347,6 +5347,7 @@ mix.said.made,"Hai mescolato {n, plural, one {una pozione} other {# pozioni}}: {
 mix.said.none,"Dalla miscela non è uscita nessuna pozione."
 mix.said.twice,"{n, plural, one {Una pozione è uscita doppia} other {# pozioni sono uscite doppie}}."
 mix.said.xp,"+{xp} PE di {profession}."
+mix.unknown,"Pozione sconosciuta"
 mods.ambientText.Enabled.description,"Ogni tanto, una breve riga nell’angolo sul luogo in cui ti trovi: che odore ha una cripta, come suona un villaggio di notte, com’è la luce del deserto. Dipende dal luogo, dall’ora e dal tempo atmosferico, e tace al chiuso."
 mods.ambientText.interval.description,"Secondi reali tra un controllo e l’altro per una frase"
 mods.ambientText.postTextInterval.description,"Secondi reali di attesa dopo che una frase è stata mostrata"

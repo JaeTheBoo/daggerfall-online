@@ -905,6 +905,7 @@ mix.said.made,"Bạn đã pha chế {n, plural, other {# bình thuốc}}: {name}
 mix.said.none,"Lần pha chế này không cho ra bình thuốc nào."
 mix.said.twice,"{n, plural, other {# bình thuốc}} ra gấp đôi."
 mix.said.xp,"+{xp} kinh nghiệm {profession}."
+mix.unknown,"Thuốc chưa rõ"
 mods.eyeOfTheBeholder.Graphics.LayeredGear.description,"Đi bộ: trang bị nhiều lớp (WIP): được vẽ khi đi bộ với mũ giáp, giáp ngực và giáp chân bạn đang mặc"
 mods.eyeOfTheBeholder.skin.layeredFemale,"Nữ"
 mods.eyeOfTheBeholder.skin.layeredMale,"Nam"

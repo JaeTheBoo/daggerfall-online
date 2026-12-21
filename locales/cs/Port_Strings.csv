@@ -5347,6 +5347,7 @@ mix.said.made,"Namíchal jsi {n, plural, one {# lektvar} few {# lektvary} many {
 mix.said.none,"Ze směsi nevzešel žádný lektvar."
 mix.said.twice,"Zdvojeno: {n, plural, one {# lektvar} few {# lektvary} many {# lektvaru} other {# lektvarů}}."
 mix.said.xp,"+{xp} zk. {profession}."
+mix.unknown,"Neznámý lektvar"
 mods.ambientText.Enabled.description,"Čas od času krátký řádek v rohu o tom, kde jsi: jak voní krypta, jak zní vesnice v noci, jak vypadá světlo v poušti. Závisí na místě, čase a počasí a uvnitř budov mlčí."
 mods.ambientText.interval.description,"Skutečné sekundy mezi kontrolami řádku"
 mods.ambientText.postTextInterval.description,"Skutečné sekundy čekání po zobrazení řádku"

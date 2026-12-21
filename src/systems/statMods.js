@@ -160,8 +160,8 @@ export function liveStatTotal(entity, statName, skipKind = null) {
   // kill at dawn, so the curse's penalty stops at a live 1, as DFU's DrainEffect stops at 1.
   if (curse < 0) curse = -Math.min(-curse, Math.max(0, Math.max(base + mod, 0) - 1));
   mod += curse;
-  // A potion's temporary Drain stops at a live 1 too: it lowers a stat for its duration, and never kills.
-  mod -= Math.min(sap, Math.max(0, Math.max(base + mod, 0) - 1));
+  // A potion's temporary Drain takes all it says: one that reaches a live 0 kills, as any harm to a stat does.
+  mod -= sap;
   // The minute law caps the needs' entry five above the stat (survival/needs.js applySurvivalMods), but the zero-stat
   // kill below reads every 0.2 real seconds, and a Drain between two minutes could make a live 0. So the entry's drain
   // is held here too, against the stat without it and never past the permanent stat's five.

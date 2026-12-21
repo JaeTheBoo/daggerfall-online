@@ -73,10 +73,12 @@ and a race's immunity stands. Weakness to Poison does not reach a disease.
 arrows. Both cores read it: `calculateSuccessfulHit` and the overhaul's `pcaaoSuccessfulHit` (`src/combat/pcaao.js`).
 
 **A temporary Drain** is Morrowind's Drain, which lasts its duration only. On an attribute it lowers the total
-(`liveStatTotal`) and never takes it below a live 1, as a curse's drain stops there. On a vital it takes its points
-at once, through the host's fatigue or magicka sink, and keeps what it took (`taken`). Fatigue is taken in 64ths of a
-point. Health never falls below 1, and fatigue and magicka never below 0. At its end the points come back, never past
-the maximum. The dead regain nothing.
+(`liveStatTotal`) by all it says. A stat it takes to a live 0 kills, as any harm to a stat does
+(`killIfAnyLiveStatZero`). On a vital it takes its points at once, through the host's fatigue or magicka sink, and
+keeps what it took (`taken`). Fatigue is taken in 64ths of a point. Health is written down to 1, and the rest goes
+through the damage door, so a Drain past the body kills as a blow does. Fatigue and magicka never fall below 0. At its
+end the points come back, never past the maximum. The dead regain nothing, and a death ends the Drain
+(`DEATH_HOLDS`, `src/systems/deathRespawn.js`).
 
 **An elemental shield** lands two of the game's own entries at once, each of the potion's magnitude and at most 50
 (`ELEMENTAL_SHIELD_MAX`). One is a Shield pool of that many points, with the drinker's own share and cap
@@ -142,7 +144,8 @@ Daggerfall Unity has none of these effects. They are the game's own, after Morro
 force, and the online rule for a potion's Fortify Attribute, are departures. DFU's own Drain (7, 0..7) lasts until it
 is healed. It stays as it is, and a temporary Drain is a separate effect.
 
-Morrowind's Drain Health can kill. Here a drunk potion never takes health below 1. Morrowind's resistances cut damage
+A potion's Drain Health kills as Morrowind's does. A Drain that takes an attribute to 0 kills by Daggerfall Unity's
+rule (`EntityEffectManager.UpdateEntityMods`), where Morrowind's would not. Morrowind's resistances cut damage
 by a per cent. Here Weakness lowers the saving throw, which is how this game resists an element, and Resist Common
 Disease is a ward, as Resist Poison is.
 

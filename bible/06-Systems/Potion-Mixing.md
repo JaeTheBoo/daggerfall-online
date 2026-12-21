@@ -142,10 +142,19 @@ the reagents alone gives a quarter of its XP, no discovery, no second potion and
 its maker gave one. A record passes its check when it has one to eight effects, each a potion's effect, once, in the
 table's order, with whole numbers. Each has a magnitude where its kind has one and rounds where it lasts. None is past
 the most a mix reaches: rank 100, Intelligence and Luck at 200, both quality choices and Grandmaster apparatus in its
-best setup for that effect.
+best setup for that effect. A row may add the rank it is read from: 50, 75 or 90, and only above its effect's floor.
+
+**Reading a potion.** Each effect of a potion is read from an Alchemy rank. A mix's effect reads from the rank where
+two of its own ingredients show it, as the Mix page needs two (`mixReadFromOf`). A seller's or a caster's bottle has no
+ingredients. Its effect reads from its floor, the lowest rank where any two ingredients show it (`mixReadFloor`).
+Restore Health, Fatigue and Magicka read from 0. The record carries a rank only where it is above the floor. Below an
+effect's rank the reader sees "?" for it, never marked harmful (`mixRowRead`). A potion with any "?" is an Unknown
+Potion, unless its maker named it. The pack, the shops and a mix's words all say that name. Online, before the rank is
+read, nothing is read.
 
 **Its name, picture and drink.** A maker's name is 1 to 31 characters, the spell maker's limit, with no control
-character and no space at either end. A potion with none is "Potion of" its first effect. Its picture is Daggerfall
+character and no space at either end. A potion with none is "Potion of" its first effect, once its reader reads every
+effect. Its picture is Daggerfall
 Unity's bottle for its first effect, else the default bottle. `mixBundle` gives the effect engine a record in
 `potionBundle`'s shape. Each effect lands at its own magnitude and rounds whatever the drinker's level, at a chance of
 100%, so a Cure or Paralyze always lands.
@@ -165,7 +174,8 @@ XP under the crafter's limit. A Brewer's second potion gives no XP. A discovery 
 each effect is found once a character. A mix that spends a loose unit is not witnessed.
 
 **The made word and the bottle.** A mix's made word is `['mix', effects, name, count, worth]`. Each effect is named by
-its row in the table, so the word fits its 512 characters. The game server mints it with `mixedPotionOf`: Daggerfall
+its row in the table, so the word fits its 512 characters. Where a row has its own read rank, a sixth number packs the
+ranks: one base-4 digit a row, the rank's place in 0, 50, 75 and 90, and 0 for the floor. The game server mints it with `mixedPotionOf`: Daggerfall
 Unity's potion item (`createPotion`) with the record, its name, its worth and its picture. Its `potionRecipeKey` is
 `mixKeyOf`, a 31-bit hash of the effects and the name, never 0 and never one of Daggerfall Unity's recipe keys.
 Bottles of one record stack, and the vitals wire and the bottle count read the key as they read a recipe's.
@@ -181,7 +191,7 @@ Mix page (`src/ui/professions/mixPage.js`). It lists the ingredients the Stores 
 the bag or the pack, each with the effects the mixer's rank shows. A filter keeps the ones that show one effect, and a
 press adds the ones not held. With two to four chosen, the page says each effect two of them share, with its magnitude
 and duration. It says the chance to come out, the worth and the XP. An effect the mixer cannot see on two of them yet
-shows as "?". The tries start at the most the scarcest ingredient allows, up to 20.
+shows as "?", and the bottle's card shows the same "?". The tries start at the most the scarcest ingredient allows, up to 20.
 
 **The apparatus on the page.** Above the mortar the page names the apparatus the mix uses, with the station's Mortar and
 Pestle first where the pack has none (`src/systems/professions/mixApparatus.js`). Away from a station the page has no
@@ -196,8 +206,9 @@ potions are minted once, on the answer (`potionsMadeOf`, `src/systems/alchemyIte
 XP and the effects found.
 
 **The cards.** A mixed bottle's card (`src/ui/alchemyCard.js`) gives its name, then each effect with its magnitude and
-duration, a harmful one in red. A named bottle adds "Named by its maker", and its name is starred as any player's name
-is. A bottle with no name is "Potion of" its first effect, in the player's language (`src/systems/mixShown.js`). An
+duration, a harmful one in red, and "?" for one its reader cannot read yet. A named bottle adds "Named by its maker",
+and its name is starred as any player's name is. A bottle with no name is "Potion of" its first effect, or an Unknown
+Potion, in the player's language (`src/systems/mixShown.js`). An
 apparatus' card gives its quality. An ingredient's card lists its effects one under another: the first from Alchemy 0,
 the second from 50, the third from 75, the fourth from 90, and "?" before. A helpful effect shows green, a harmful one
 red. Offline it shows none.
@@ -237,6 +248,9 @@ Alchemy's own goods, and a pile holds its dungeon's finds. These are departures 
 
 Daggerfall Unity's looting foes and piles hold a random potion (`DaggerfallLoot.RandomlyAddPotion`). Online only a
 caster carries one, brewed at its grade. This is a departure.
+
+Daggerfall Unity names every potion to every reader (`PotionRecipe.DisplayName`). Online a potion's effects are read by
+Alchemy rank, as an ingredient's are, and an unread one is an Unknown Potion. This is a departure.
 
 Daggerfall Unity's temples sell random potions (`DaggerfallGuildServicePopupWindow` `GetMerchantPotions`), and
 Roleplay & Realism: Items adds random ones to an Alchemist's shelf. Online every seller's potions are brewed at its
@@ -285,8 +299,8 @@ grade instead. This is a departure too.
 - `test/net/mixstation.test.js` - the service's mix: the stats, the apparatus, the dice, the counter's goods, the
   refusals, the word
 - `test/server/gameserver_mixdrink.test.js` - the judge's mixed bottle, a forged one, and the page's readers
-- `test/ui/professions/mixpage.test.js` - the Mix page, its press, the apparatus, the minted bottles, the cards and
-  the retired brew
+- `test/ui/professions/mixpage.test.js` - the Mix page, its press, the apparatus, the minted bottles, the cards, the
+  read ranks and Unknown Potions, the made word's length, and the retired brew
 - `test/net/craftwrits_law.test.js`, `test/net/craftwrits_service.test.js` - the potion writs
 - `test/systems/alchemyitems.test.js` - the item rows, the pictures, their licenses and their credits
 - `test/systems/mixapparatus.test.js` - the pack's apparatus, their line, the record check and the card
@@ -313,3 +327,5 @@ grade instead. This is a departure too.
 - The classic skin's info box names a mixed bottle but lists none of its effects.
 - An Apothecaries' hall gives Alchemy no step. Its step gave a brew a Potent chance, and a mix has none.
 - The service still counts unbruised herbs, but no mix reads the count.
+- An eight-effect mix named in 31 Chinese, Japanese or Korean letters makes a word past 512 characters. The service
+  then sends no word, so its bottles are never granted.

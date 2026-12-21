@@ -67,6 +67,9 @@ built yet. When a part is built, its rules move to a bible page that says how it
 - **Seeing effects.** An ingredient's hover card has a box for each effect it has. Alchemy 0 to 49 shows the first,
   50 to 74 the first two, 75 to 89 three, 90 to 100 all four; a box not yet shown reads "?". The rule is yours;
   Morrowind showed none below 15. Effects you cannot see still go into the potion.
+- **Reading a potion.** A potion shows each effect as "?" until its reader's Alchemy reaches the rank where two of its
+  own ingredients show that effect. A bottle bought or looted reads from the lowest such rank over all ingredients.
+  A potion with an unread effect is an Unknown Potion unless its maker named it. Its picture stays its first effect's.
 - **How many.** As many potions as the scarcest ingredient allows, each rolled on its own. Each potion spends one of
   each ingredient.
 - **Success.** 25 + the factor, as a percent, at most 100. The factor is Alchemy + Intelligence/10 + Luck/10.
@@ -76,7 +79,8 @@ built yet. When a part is built, its rules move to a bible page that says how it
 - **Harmful effects** land on the drinker. The Alembic weakens them. A potion with only harmful effects is still a
   potion; weapon poisons are not part of this.
 - **The name.** The maker may name the potion as it is made, in a box on the Mix page, up to 31 characters: the
-  spell maker's limit (`src/net/realm/actKinds.js` SPELL_NAME_MAX). Left blank, it is "Potion of" its first effect.
+  spell maker's limit (`src/net/realm/actKinds.js` SPELL_NAME_MAX). Left blank, it is "Potion of" its first effect,
+  or "Unknown Potion" to a reader who cannot read every effect.
   Every potion of the mix takes the name, a Brewer's second too. A name is set once and never changed. Morrowind
   names a potion the same way; DFU's potion maker does not.
 - **The filter.** A name whose words the filter catches is refused at the Mix, before anything is spent, and the
@@ -418,8 +422,10 @@ combat and movement online.
 - **Recall*:** carries you to your Teleport anchor and uses it up, as Teleport does. Without an anchor it does nothing
   and says so. It is refused where a Teleport spell is: on a battlefield, on the arena's sand and with PvP on.
 - **Temporary Drain*:** Morrowind's Drain lowers an attribute, Health, Fatigue or Magicka for the duration only. DFU's
-  Drain lasts until healed, which is Morrowind's Damage, so Wickwheat's Damage Intelligence uses DFU's Drain. An
-  attribute stops at a live 1 and health at 1: a drunk potion never kills, though Morrowind's Drain Health can.
+  Drain lasts until healed, which is Morrowind's Damage, so Wickwheat's Damage Intelligence uses DFU's Drain. A
+  Drain takes all it says. Health past its last point goes through the damage door, and an attribute at 0 kills by
+  DFU's rule. So a strong harmful potion can kill, as Morrowind's Drain Health can. Fatigue and Magicka stop at 0, and a
+  death ends the Drains.
 
 **Mapped to the game's own:** Resist Paralysis is Free Action. Cure Blight folds into Cure Disease (no Blight here).
 Detect Animal, Enchantment and Key are DFU's Detect Enemy, Magic and Treasure. Poison is Continuous Damage Health.

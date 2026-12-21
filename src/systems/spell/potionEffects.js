@@ -222,24 +222,37 @@ export function landOnePotion(spec, target, { magnitude, rounds, sinks = {}, pus
   return inc ? 'replaced' : 'landed';
 }
 
-/** The least a temporary Drain leaves of each vital: a potion never kills its drinker. */
+/** The least a temporary Drain writes a vital down to; health's last point goes only through the damage door. */
 const DRAIN_FLOOR = Object.freeze({ health: 1, fatigue: 0, magicka: 0 });
 /** The host's sink that lowers each vital; health has none that is not a blow, so it is written. */
 const DRAIN_SINKS = Object.freeze({ health: null, fatigue: 'drainFatigue', magicka: 'drainMagicka' });
 
-/** Takes a temporary Drain's points off a vital, fatigue in its 64ths, down to its floor. Answers what it took. */
+/**
+ * Takes a temporary Drain's points off a vital, fatigue in its 64ths, down to its floor. A Drain of health that wants
+ * more than the body has takes the rest through the damage door, so it kills as any harm does. Answers what it took.
+ */
 function takePool(/** @type {any} */ target, /** @type {keyof typeof POOLS} */ pool, /** @type {number} */ n, /** @type {any} */ sinks) {
   const p = POOLS[pool];
   const cur = Number(target?.[p.field]);
   if (!Number.isFinite(cur)) return 0;
   const want = pool === 'fatigue' ? n * FATIGUE_MULTIPLIER : n;
   const taken = Math.max(0, Math.min(want, cur - DRAIN_FLOOR[pool]));
-  if (!(taken > 0)) return 0;
   const name = DRAIN_SINKS[pool];
   const sink = name ? sinks?.[name] : null;
-  if (typeof sink === 'function') sink(taken);
-  else target[p.field] = cur - taken;
-  return taken;
+  if (taken > 0) {
+    if (typeof sink === 'function') sink(taken);
+    else target[p.field] = cur - taken;
+  }
+  return pool === 'health' && want > taken && cur > 0 ? taken + drainPastLast(target, want - taken, sinks) : taken;
+}
+
+/** What a Drain of health takes past the floor: the rest through the hurt sink, which raises the death, else written. */
+function drainPastLast(/** @type {any} */ target, /** @type {number} */ rest, /** @type {any} */ sinks) {
+  const before = Number(target.health) || 0;
+  if (!(before > 0)) return 0;
+  if (typeof sinks?.hurt === 'function') sinks.hurt(rest);
+  else target.health = Math.max(0, before - rest);
+  return Math.max(0, before - (Number(target.health) || 0));
 }
 
 /**

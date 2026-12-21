@@ -2158,6 +2158,7 @@ mix.said.made,"{n, plural, one {Powstała # mikstura} few {Powstały # mikstury}
 mix.said.none,"Z mieszanki nie powstała żadna mikstura."
 mix.said.twice,"Podwojone: {n, plural, one {# mikstura} few {# mikstury} many {# mikstur} other {# mikstury}}."
 mix.said.xp,"+{xp} PD {profession}."
+mix.unknown,"Nieznana mikstura"
 mods.ambientText.Enabled.description,"Od czasu do czasu krótki wiersz w rogu o tym, gdzie jesteś: jak pachnie krypta, jak brzmi wioska nocą, jak wygląda światło na pustyni. Zależy od miejsca, pory i pogody, a we wnętrzach milczy."
 mods.ambientText.interval.description,"Sekundy czasu rzeczywistego między sprawdzeniami tekstu"
 mods.ambientText.postTextInterval.description,"Sekundy czasu rzeczywistego oczekiwania po wyświetleniu tekstu"

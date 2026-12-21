@@ -5347,6 +5347,7 @@ mix.said.made,"Вы смешали {n, plural, one {# зелье} few {# зел�
 mix.said.none,"Из смеси не вышло ни одного зелья."
 mix.said.twice,"Удвоено: {n, plural, one {# зелье} few {# зелья} many {# зелий} other {# зелья}}."
 mix.said.xp,"+{xp} опыта ({profession})."
+mix.unknown,"Неизвестное зелье"
 mods.ambientText.Enabled.description,"Время от времени в углу появляется короткая строка о том, где вы находитесь: чем пахнет склеп, как звучит деревня ночью, каков свет в пустыне. Она зависит от места, времени и погоды и молчит в помещениях."
 mods.ambientText.interval.description,"Секунды реального времени между проверками текста"
 mods.ambientText.postTextInterval.description,"Сколько секунд реального времени ждать после показа строки"

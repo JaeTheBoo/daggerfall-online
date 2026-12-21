@@ -1,7 +1,7 @@
 // @ts-check
 // Alchemy's mixing, as both ends read it: which effects two to four ingredients make, how strong and how long, the
-// chance a potion comes out, its worth and its XP, and a mixed potion's own record: its bundle for the drink, and the
-// check that a record is one a mix could make. Morrowind's rules (OpenMW's alchemy.cpp), with the game's departures:
+// chance a potion comes out, its worth and its XP, and a mixed potion's own record: the rank each effect is read from,
+// its bundle for the drink, and the check that a record is one a mix could make. Morrowind's rules (OpenMW's alchemy.cpp), with the game's departures:
 // an instant effect lands x20 at once, a duration runs twice Morrowind's seconds in rounds of 5, and success starts at
 // 25. Pure: no clock, no DOM, no network.
 import { MIX_EFFECTS, MIX_INGREDIENTS, MIX_APPARATUS, INSTANT, ONCE, BOTH, DURATION } from './mixTables.js';
@@ -51,6 +51,11 @@ const ORDER = new Map(MIX_EFFECTS.map((e, i) => [e.id, i]));
 const INGREDIENT = new Map(MIX_INGREDIENTS.map((g) => [g.template, g]));
 const TOOL = new Map(MIX_APPARATUS.map((t) => [t.template, t]));
 const COUNTER_TEMPLATES = new Set(COUNTER_ONLY.map(keyTemplate).filter((t) => t != null));
+/**
+ * @typedef {[string, number, number, number?]} MixRow an effect's id, magnitude and rounds, and the rank it is read from
+ * where its ingredients ask more than its floor (mixReadFloor)
+ * @typedef {{ e: MixRow[], n?: string }} MixRecord a potion's effects and its name
+ */
 
 /** An effect by its id, or null. @param {unknown} id */
 export const mixEffectById = (id) => (typeof id === 'string' ? (EFFECT.get(id) ?? null) : null);
@@ -60,6 +65,33 @@ export const mixIngredientOf = (template) => (typeof template === 'number' ? (IN
 export const mixToolOf = (template) => (typeof template === 'number' ? (TOOL.get(template) ?? null) : null);
 /** How many of an ingredient's effects a rank shows: one from 0, two from 50, three from 75, all four from 90. */
 export const mixShownEffects = (/** @type {number} */ rank) => MIX_SHOWN_FROM.filter((from) => rank >= from).length;
+
+/**
+ * The rank from which two of `templates` show effect `id`, as a mix needs two: each shows it from its place's rank
+ * (MIX_SHOWN_FROM). The one rank where only one carries it. @param {readonly unknown[]} templates @param {string} id
+ */
+export function mixReadFromOf(templates, id) {
+  const from = templates
+    .map((template) => mixIngredientOf(template)?.effects.indexOf(id) ?? -1)
+    .filter((at) => at >= 0)
+    .map((at) => MIX_SHOWN_FROM[at])
+    .sort((a, b) => a - b);
+  return from[1] ?? from[0] ?? 0;
+}
+/** Each potion effect's floor: the rank from which some two ingredients show it, the least any bottle of it asks. */
+const READ_FLOOR = new Map(
+  MIX_EFFECTS.filter((e) => e.potion).map((e) => [
+    e.id,
+    mixReadFromOf(
+      MIX_INGREDIENTS.map((g) => g.template),
+      e.id,
+    ),
+  ]),
+);
+/** The rank a bottle made of no ingredients, a seller's or a caster's, is read from. @param {unknown} id */
+export const mixReadFloor = (id) => (typeof id === 'string' ? (READ_FLOOR.get(id) ?? 0) : 0);
+/** The rank a record's row is read from: its own where its ingredients ask more than the floor, else the floor. @param {MixRow} row */
+export const mixReadFrom = (row) => row[3] ?? mixReadFloor(row[0]);
 
 /**
  * The effects a mix makes: each potion effect two or more of its ingredients carry, in MIX_EFFECTS's order. Or why it
@@ -147,8 +179,6 @@ export function mixEffectAt(id, strength, tools) {
   return { id, magnitude, seconds, rounds: Math.ceil(seconds / MIX_ROUND_S) };
 }
 
-/** @typedef {{ e: Array<[string, number, number]>, n?: string }} MixRecord a potion's effects as [id, magnitude, rounds], and its name */
-
 /**
  * A MIX: each potion of it, from the ingredients' `templates`, the `tools` (a Mortar and Pestle at least) and the
  * mixer's rank, Intelligence, Luck and choices: its effects, its record, the factor and its chance to come out. Or why
@@ -166,9 +196,15 @@ export function mixPotion({ templates, tools, rank = 0, intelligence = 0, luck =
     shared.effects.map((id) => mixEffectAt(id, strength, tools)).filter(Boolean)
   );
   if (!effects.length) return { error: 'weak' };
+  const made = /** @type {number[]} */ (templates);
+  /** @returns {MixRow} */
+  const row = (/** @type {MixedEffect} */ x) => {
+    const from = mixReadFromOf(made, x.id);
+    return from > mixReadFloor(x.id) ? [x.id, x.magnitude, x.rounds, from] : [x.id, x.magnitude, x.rounds];
+  };
   return {
     effects,
-    record: { e: effects.map((x) => [x.id, x.magnitude, x.rounds]) },
+    record: { e: effects.map(row) },
     factor,
     successPct: mixSuccessPct(factor),
   };
@@ -334,7 +370,8 @@ const whole = (/** @type {unknown} */ v, /** @type {number} */ least, /** @type 
 
 /**
  * Whether `record` is a potion a mix could make: 1 to 8 effects, each a potion's effect once and in the table's order,
- * with a magnitude and rounds where its kind has them, never past the most a mix reaches; a name, if any, the maker's.
+ * with a magnitude and rounds where its kind has them, never past the most a mix reaches, and a rank it is read from
+ * only where one of MIX_SHOWN_FROM is above its floor; a name, if any, the maker's.
  * @param {unknown} record
  * @returns {record is MixRecord}
  */
@@ -346,8 +383,8 @@ export function mixRecordOk(record) {
   if (!Array.isArray(e) || e.length < 1 || e.length > MIX_EFFECTS_MOST) return false;
   let last = -1;
   for (const row of e) {
-    if (!Array.isArray(row) || row.length !== 3) return false;
-    const [id, magnitude, rounds] = row;
+    if (!Array.isArray(row) || (row.length !== 3 && row.length !== 4)) return false;
+    const [id, magnitude, rounds, from] = row;
     const effect = mixEffectById(id);
     const most = typeof id === 'string' ? MOST.get(id) : null;
     const at = typeof id === 'string' ? (ORDER.get(id) ?? -1) : -1;
@@ -357,6 +394,7 @@ export function mixRecordOk(record) {
     const hasRounds = effect.lands === BOTH || effect.lands === DURATION;
     if (!whole(magnitude, hasMagnitude ? 1 : 0, hasMagnitude ? most.magnitude : 0)) return false;
     if (!whole(rounds, hasRounds ? 1 : 0, hasRounds ? most.rounds : 0)) return false;
+    if (row.length === 4 && !(MIX_SHOWN_FROM.includes(from) && from > mixReadFloor(id))) return false;
   }
   return true;
 }
@@ -435,25 +473,27 @@ export function mixKeyOf(record) {
 
 /**
  * A mix's potions as a made word names them: `['mix', rows, name, count, worth]`, each row its effect's place in the
- * table, magnitude and rounds, so eight effects and a name fit the word. @param {MixRecord} record
+ * table, magnitude and rounds, so eight effects and a name fit the word. Where a row has its own read rank, a sixth
+ * number packs them: one base-4 digit a row, its rank's place in MIX_SHOWN_FROM, 0 for the floor.
+ * @param {MixRecord} record
  * @param {number} count @param {number} worth
  */
-export const mixGoodOf = (record, count, worth) => [
-  'mix',
-  record.e.map(([id, magnitude, rounds]) => [ORDER.get(id), magnitude, rounds]),
-  record.n ?? null,
-  count,
-  worth,
-];
+export function mixGoodOf(record, count, worth) {
+  const read = record.e.reduce((sum, row, i) => sum + (row[3] === undefined ? 0 : MIX_SHOWN_FROM.indexOf(row[3]) * 4 ** i), 0);
+  const good = ['mix', record.e.map(([id, magnitude, rounds]) => [ORDER.get(id), magnitude, rounds]), record.n ?? null, count, worth];
+  return read > 0 ? [...good, read] : good;
+}
 
 /** The record a mix's good names, or null where it is none a mix could make. @param {unknown} g */
 export function mixRecordOfGood(g) {
-  if (!Array.isArray(g) || g.length !== 5 || g[0] !== 'mix' || !Array.isArray(g[1])) return null;
-  const e = g[1].map((row) =>
-    Array.isArray(row) && row.length === 3 && Number.isSafeInteger(row[0])
-      ? [MIX_EFFECTS[row[0]]?.id, row[1], row[2]]
-      : null,
-  );
+  if (!Array.isArray(g) || (g.length !== 5 && g.length !== 6) || g[0] !== 'mix' || !Array.isArray(g[1])) return null;
+  const read = g.length === 6 ? g[5] : 0;
+  if (g.length === 6 && !(Number.isSafeInteger(read) && read > 0 && read < 4 ** g[1].length)) return null;
+  const e = g[1].map((row, i) => {
+    if (!Array.isArray(row) || row.length !== 3 || !Number.isSafeInteger(row[0])) return null;
+    const at = Math.floor(read / 4 ** i) % 4;
+    return at > 0 ? [MIX_EFFECTS[row[0]]?.id, row[1], row[2], MIX_SHOWN_FROM[at]] : [MIX_EFFECTS[row[0]]?.id, row[1], row[2]];
+  });
   const record = g[2] === null ? { e } : { e, n: g[2] };
   return mixRecordOk(record) ? record : null;
 }

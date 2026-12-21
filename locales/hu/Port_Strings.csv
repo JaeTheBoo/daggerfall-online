@@ -2160,6 +2160,7 @@ mix.said.made,"{n, plural, one {Egy bájitalt} other {# bájitalt}} kevertél: {
 mix.said.none,"A keverékből nem lett bájital."
 mix.said.twice,"{n, plural, one {Egy bájital} other {# bájital}} duplán sikerült."
 mix.said.xp,"+{xp} {profession} tapasztalat."
+mix.unknown,"Ismeretlen bájital"
 mods.ambientText.Enabled.description,"Időnként egy rövid sor a sarokban arról, hol vagy: milyen szaga van egy kriptának, hogyan szól egy falu éjjel, milyen a sivatagi fény. A helytől, az időtől és az időjárástól függ, beltérben pedig hallgat."
 mods.ambientText.interval.description,"Hány valós másodperc teljen el két ellenőrzés között"
 mods.ambientText.postTextInterval.description,"Hány valós másodpercet várjon egy sor megjelenése után"

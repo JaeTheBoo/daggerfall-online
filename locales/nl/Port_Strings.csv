@@ -2160,6 +2160,7 @@ mix.said.made,"Je hebt {n, plural, one {een drankje} other {# drankjes}} gemengd
 mix.said.none,"Er kwam geen drankje uit het mengsel."
 mix.said.twice,"{n, plural, one {Eén drankje kwam} other {# drankjes kwamen}} er dubbel uit."
 mix.said.xp,"+{xp} {profession}-ervaring."
+mix.unknown,"Onbekend drankje"
 mods.ambientText.Enabled.description,"Af en toe een korte regel in de hoek over waar je bent: hoe een crypte ruikt, hoe een dorp ’s nachts klinkt, hoe het licht in de woestijn eruitziet. Het hangt af van de plek, de tijd en het weer, en blijft binnenshuis stil."
 mods.ambientText.interval.description,"Echte seconden tussen controles op een regel"
 mods.ambientText.postTextInterval.description,"Echte seconden wachten nadat een regel is getoond"

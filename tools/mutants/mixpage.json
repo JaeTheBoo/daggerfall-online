@@ -20,8 +20,8 @@
   {
     "name": "MIXPAGE-shown-harm-unmarked",
     "file": "src/systems/mixShown.js",
-    "old": "harmful: mixEffectById(row[0])?.harmful === true })),",
-    "new": "harmful: false })),",
+    "old": "harmful: mixEffectById(row[0])?.harmful === true, hidden: false }",
+    "new": "harmful: false, hidden: false }",
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]
@@ -301,6 +301,141 @@
     "file": "src/systems/mixEffectNames.js",
     "old": "  return Object.hasOwn(NAMES, id) ? NAMES[id]() : english;",
     "new": "  return NAMES[id] ? NAMES[id]() : english;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-ranks-dropped",
+    "file": "src/net/mixLaw.js",
+    "old": "from > mixReadFloor(x.id) ? [x.id, x.magnitude, x.rounds, from] : [x.id, x.magnitude, x.rounds]",
+    "new": "[x.id, x.magnitude, x.rounds]",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-rank-at-the-floor",
+    "file": "src/net/mixLaw.js",
+    "old": "return from > mixReadFloor(x.id) ?",
+    "new": "return from >= mixReadFloor(x.id) ?",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-the-lowest-not-the-second",
+    "file": "src/net/mixLaw.js",
+    "old": "return from[1] ?? from[0] ?? 0;",
+    "new": "return from[0] ?? 0;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-check-blind-to-the-floor",
+    "file": "src/net/mixLaw.js",
+    "old": "MIX_SHOWN_FROM.includes(from) && from > mixReadFloor(id)",
+    "new": "MIX_SHOWN_FROM.includes(from)",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-check-blind-to-the-ranks",
+    "file": "src/net/mixLaw.js",
+    "old": "MIX_SHOWN_FROM.includes(from) && from > mixReadFloor(id)",
+    "new": "from > mixReadFloor(id)",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-word-drops-the-ranks",
+    "file": "src/net/mixLaw.js",
+    "old": "return read > 0 ? [...good, read] : good;",
+    "new": "return good;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-word-reads-past-its-rows",
+    "file": "src/net/mixLaw.js",
+    "old": "read > 0 && read < 4 ** g[1].length",
+    "new": "read > 0",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-word-digit-unread",
+    "file": "src/net/mixLaw.js",
+    "old": "const at = Math.floor(read / 4 ** i) % 4;",
+    "new": "const at = 0;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-ranks-a-number-a-row",
+    "file": "src/net/mixLaw.js",
+    "old": "record.e.map(([id, magnitude, rounds]) => [ORDER.get(id), magnitude, rounds])",
+    "new": "record.e.map(([id, ...rest]) => [ORDER.get(id), ...rest])",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-name-blind-to-the-rank",
+    "file": "src/systems/mixShown.js",
+    "old": "  if (!record.e.every((row) => mixRowRead(row, rank))) return t('mix.unknown', 'Unknown Potion');\n",
+    "new": "",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-lines-blind-to-the-rank",
+    "file": "src/systems/mixShown.js",
+    "old": "      mixRowRead(row, rank)\n        ?",
+    "new": "      true\n        ?",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-hidden-harm-marked",
+    "file": "src/systems/mixShown.js",
+    "old": ": { text: '?', harmful: false, hidden: true },",
+    "new": ": { text: '?', harmful: mixEffectById(row[0])?.harmful === true, hidden: true },",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-no-rank-reads-all",
+    "file": "src/systems/mixShown.js",
+    "old": "rank != null && rank >= mixReadFrom(row)",
+    "new": "rank == null || rank >= mixReadFrom(row)",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-card-unread-unclassed",
+    "file": "src/ui/alchemyCard.js",
+    "old": "line.hidden ? 'alch-fx hid' : ",
+    "new": "",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "MIXREAD-unread-undimmed",
+    "file": "src/ui/enhanced/enhancedPlusStyle.js",
+    "old": ".card .alch .alch-fx.hid { color: #9c937d; }",
+    "new": ".card .alch .alch-fx.hid { }",
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]

@@ -1014,6 +1014,7 @@ mix.said.made,"{n, plural, one {Bir iksir} other {# iksir}} karıştırdın: {na
 mix.said.none,"Karışımdan hiç iksir çıkmadı."
 mix.said.twice,"{n, plural, one {Bir iksir} other {# iksir}} iki kat çıktı."
 mix.said.xp,"+{xp} {profession} deneyimi."
+mix.unknown,"Bilinmeyen İksir"
 mods.eyeOfTheBeholder.Graphics.LayeredGear.description,"Yürürken: katmanlı teçhizat (WIP): giydiğin miğfer, göğüs ve bacak zırhıyla yürürken çizilirsin"
 mods.eyeOfTheBeholder.skin.layeredFemale,"Kadın"
 mods.eyeOfTheBeholder.skin.layeredMale,"Erkek"

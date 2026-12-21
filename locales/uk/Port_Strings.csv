@@ -905,6 +905,7 @@ mix.said.made,"Ви змішали {n, plural, one {# зілля} few {# зіл�
 mix.said.none,"Із суміші не вийшло жодного зілля."
 mix.said.twice,"Подвоєно: {n, plural, one {# зілля} few {# зілля} many {# зілль} other {# зілля}}."
 mix.said.xp,"+{xp} досвіду ({profession})."
+mix.unknown,"Невідоме зілля"
 mods.eyeOfTheBeholder.Graphics.LayeredGear.description,"Пішки: багатошарове спорядження (WIP): пішки малюється в шоломі, нагруднику й поножах, які ти носиш"
 mods.eyeOfTheBeholder.skin.layeredFemale,"Жінка"
 mods.eyeOfTheBeholder.skin.layeredMale,"Чоловік"

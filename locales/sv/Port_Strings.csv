@@ -2160,6 +2160,7 @@ mix.said.made,"Du blandade {n, plural, one {ett elixir} other {# elixir}}: {name
 mix.said.none,"Inget elixir kom ut ur blandningen."
 mix.said.twice,"{n, plural, one {Ett elixir} other {# elixir}} kom ut dubbelt."
 mix.said.xp,"+{xp} erfarenhet i {profession}."
+mix.unknown,"Okänt elixir"
 mods.ambientText.Enabled.description,"Då och då en kort rad i hörnet om var du är: hur en krypta luktar, hur en by låter om natten, hur ökenljuset ser ut. Det beror på platsen, tiden och vädret, och är tyst inomhus."
 mods.ambientText.interval.description,"Sekunder i realtid mellan kontroller efter en rad"
 mods.ambientText.postTextInterval.description,"Sekunder i realtid att vänta efter att en rad visats"

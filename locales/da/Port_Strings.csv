@@ -5347,6 +5347,7 @@ mix.said.made,"Du blandede {n, plural, one {en eliksir} other {# eliksirer}}: {n
 mix.said.none,"Der kom ingen eliksir ud af blandingen."
 mix.said.twice,"{n, plural, one {Én eliksir} other {# eliksirer}} kom ud dobbelt."
 mix.said.xp,"+{xp} XP i {profession}."
+mix.unknown,"Ukendt eliksir"
 mods.ambientText.Enabled.description,"Nu og da en kort linje i hjørnet om, hvor du er: hvad en krypt lugter af, hvordan en landsby lyder om natten, hvordan ørkenlyset ser ud. Den afhænger af stedet, tidspunktet og vejret og tier indendørs."
 mods.ambientText.interval.description,"Sekunder i virkelig tid mellem tjek for en linje"
 mods.ambientText.postTextInterval.description,"Sekunder i virkelig tid at vente, efter en linje er vist"

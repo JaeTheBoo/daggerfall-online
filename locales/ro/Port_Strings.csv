@@ -5347,6 +5347,7 @@ mix.said.made,"Ai amestecat {n, plural, one {o poțiune} few {# poțiuni} other 
 mix.said.none,"Din amestec nu a ieșit nicio poțiune."
 mix.said.twice,"{n, plural, one {O poțiune a ieșit} few {# poțiuni au ieșit} other {# de poțiuni au ieșit}} de două ori."
 mix.said.xp,"+{xp} XP de {profession}."
+mix.unknown,"Poțiune necunoscută"
 mods.ambientText.Enabled.description,"Din când în când, un rând scurt în colț despre locul în care te afli: cum miroase o criptă, cum sună un sat noaptea, cum arată lumina deșertului. Depinde de loc, de oră și de vreme și tace în interior."
 mods.ambientText.interval.description,"Secunde reale între verificările pentru un text"
 mods.ambientText.postTextInterval.description,"Secunde reale de așteptat după ce apare un text"
