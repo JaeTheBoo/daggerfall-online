@@ -10,6 +10,8 @@ import { ledMarks, ledNumberOf } from '../../src/scenes/gsLedHost.js';
 import { giveBossTraits, bossWardShare, tickBossClock } from '../../src/systems/bossTraits.js';
 import { createDungeonLed } from '../../src/scenes/gsDungeonLed.js';
 import { LED_VERDICT, ledDeathBlow } from '../../src/systems/ledDoor.js';
+import { foeThornsLimit } from '../../src/systems/foeThorns.js';
+import { setPlayerDoor } from '../../src/systems/playerDoor.js';
 
 /** `f` stood as an elite with `traits`, as its ask names it. */
 const elite = (traits) => (f) => {
@@ -46,6 +48,16 @@ test('held foes: a thorned elite’s thorns hurt the striker once a verdict, at 
   R.swing(foe, 10);
   assert.equal(R.hurts.length, 1, `the thorns came ${R.hurts.length} times for one blow`);
   assert.equal(foe.entity.health, 30);
+});
+
+test('held foes: a thorned elite’s thorns for a great blow are held to the player’s limit, and the foe takes the blow whole', async (t) => {
+  const R = ledRig(t);
+  setPlayerDoor({ player: () => R.pe });
+  t.after(() => setPlayerDoor(null));
+  const foe = await R.heldFoe({ health: 9000, before: elite(['thorned']) });
+  R.swing(foe, 8000);
+  assert.deepEqual(R.hurts, [foeThornsLimit(R.pe)]);
+  assert.equal(foe.entity.health, 1000);
 });
 
 test('held foes: a Shield on the page’s copy and a mini boss’s share take nothing off the server’s number', async (t) => {

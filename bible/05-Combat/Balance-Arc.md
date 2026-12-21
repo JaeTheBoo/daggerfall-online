@@ -53,7 +53,9 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
 
 - No band-aid: every change removes a cause or extends an existing law (Mac).
 - **A blow paid back never kills.** Thorns and Spite never take a foe's last point (`paidBack`,
-  `src/systems/playerDoor.js`); the kill is the player's (Mac: make the best balancing decisions).
+  `src/systems/playerDoor.js`); the kill is the player's (Mac: make the best balancing decisions). Nor do a foe's
+  thorns take the player's, and all of them together take at most 5% of the player's maximum health a second
+  (`src/systems/foeThorns.js`, `Boss-Traits.md`) (the owner).
 - Thorns pay back at most `THORNS_CAP` (10) a blow; a weapon's leech sums to at most `LEECH_CAP` (10)
   (`src/systems/loot/lootPowers.js`). Troll's Blood and Vampiric Effect are retired from the Rare draws; pieces that
   drew them keep them. Open Hand's second blow lands for half.

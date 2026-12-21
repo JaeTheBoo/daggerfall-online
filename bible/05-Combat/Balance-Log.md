@@ -40,12 +40,13 @@ When Strikes), `spellRound`, `companion`, `power` (a loot or set power by name),
 and the foe's kind and marks (`elite`, `champion`, `held`, `boss`, `staff boss`, `quest`).
 
 **A page's own harm.** Some harm lands on the player's page and never on the server's count: a foe's spell under
-`GS_FOE_SPELLS=page` and its rounds, a held caster's spell that page leads, the blow of a foe the page runs, a fall
-and a trap. The page's damage door names each one in its next vitals report (`ph`, `src/net/gsPageHarms.js`): its
-kind, the health it took, and the foe's type, level, damage scale, spell, element and server id where the page knows
-them. A foe's harm is a blow taken, with `via` `page` and `how` `spell`, `spellRound` or `blow`. It names the
-room's own foe when the id and type match, and otherwise the foe as the page described it. What it `rolled` is what
-landed, with no steps, since the page does not say them. A hurt no foe dealt is `other`.
+`GS_FOE_SPELLS=page` and its rounds, a held caster's spell that page leads, the blow of a foe the page runs, a
+Thorned foe's payback, a fall and a trap. The page's damage door names each one in its next vitals report (`ph`,
+`src/net/gsPageHarms.js`): its kind, the health it took, and the foe's type, level, damage scale, spell, element and
+server id where the page knows them. A foe's harm is a blow taken, with `via` `page` and `how` `spell`, `spellRound`,
+`blow` or `thorns`. It names the room's own foe when the id and type match, and otherwise the foe as the page
+described it. What it `rolled` is what landed, with no steps, since the page does not say them. A hurt no foe dealt is
+`other`.
 
 **A tally.** Each source's sum holds `blows`, `hits`, `misses`, `crits`, `rolled`, `steps`, `landed`, `most` (the
 biggest blow as counted, before the guards) and `kills`, and `outcomes` where some were turned aside (`resisted`,
@@ -116,6 +117,7 @@ with a script.
 - `src/combat/formulas.js`, `src/combat/pcaao.js` - the roll's steps; `src/systems/effects.js` - a magnitude
   before and after its save (`setMagnitudeListener`)
 - `src/net/gsPageHarms.js` - a page harm's entry; `src/scenes/gsVitalsHost.js` - the damage door's listeners that
-  name each one; `src/systems/harmMark.js` `withFoeHarmLanding` - whose spell or round is landing
+  name each one; `src/systems/harmMark.js` `withFoeHarmLanding` - whose spell or round is landing;
+  `src/systems/foeThorns.js` `foeThornsLanding` - whose thorns are
 - `test/server/gameserver_balancelog.test.js`, `test/server/gameserver_pageharms.test.js`,
   `test/server/gameserver_strikes.test.js` - a blow on a felled foe

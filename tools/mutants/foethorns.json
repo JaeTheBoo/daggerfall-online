@@ -1,0 +1,65 @@
+[
+  {
+    "name": "FOE-THORNS-no-limit",
+    "file": "src/systems/foeThorns.js",
+    "old": "Math.min(amount, foeThornsLimit(striker) - sent)",
+    "new": "amount",
+    "tests": [
+      "test/systems/foethorns.test.js"
+    ]
+  },
+  {
+    "name": "FOE-THORNS-each-payback-its-own-limit",
+    "file": "src/systems/foeThorns.js",
+    "old": "foeThornsLimit(striker) - sent",
+    "new": "foeThornsLimit(striker)",
+    "tests": [
+      "test/systems/foethorns.test.js"
+    ]
+  },
+  {
+    "name": "FOE-THORNS-the-limit-never-opens-again",
+    "file": "src/systems/foeThorns.js",
+    "old": "nowMs - at < LIMIT_WINDOW_MS",
+    "new": "at <= nowMs",
+    "tests": [
+      "test/systems/foethorns.test.js"
+    ]
+  },
+  {
+    "name": "FOE-THORNS-a-champion-past-the-limit",
+    "file": "src/systems/champions.js",
+    "old": "  landFoeThorns(target, share, (allowed) => hurtPlayer(attacker, allowed), { striker: attacker });",
+    "new": "  hurtPlayer(attacker, share);",
+    "tests": [
+      "test/systems/foethorns.test.js"
+    ]
+  },
+  {
+    "name": "FOE-THORNS-the-last-point-taken",
+    "file": "src/characters/playerEntity.js",
+    "old": "  if (portSays && wasAlive && entity.health - dmg < 1 && foeThornsLanding()) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/systems/foethorns.test.js"
+    ]
+  },
+  {
+    "name": "FOE-THORNS-unnamed-in-the-report",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    if (thorned) return { kind: 'thorns', foe: thorned, id: foeIds.get(thorned) ?? null };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pageharms.test.js"
+    ]
+  },
+  {
+    "name": "FOE-THORNS-logged-as-no-foes",
+    "file": "game-server/src/balanceLog.js",
+    "old": ", [GS_PAGE_HARM.thorns]: 'thorns' });",
+    "new": " });",
+    "tests": [
+      "test/server/gameserver_pageharms.test.js"
+    ]
+  }
+]

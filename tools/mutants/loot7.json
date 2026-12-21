@@ -227,8 +227,8 @@
   {
     "name": "LOOT7-thorns-whole",
     "file": "src/systems/champions.js",
-    "old": "  hurtPlayer(attacker, Math.max(1, Math.round(damage / t.thorns)));",
-    "new": "  hurtPlayer(attacker, Math.max(1, Math.round(damage)));",
+    "old": "  const share = Math.max(1, Math.round(damage / t.thorns));",
+    "new": "  const share = Math.max(1, Math.round(damage));",
     "tests": [
       "test/systems/loot7_champions.test.js"
     ]

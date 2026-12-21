@@ -17,8 +17,15 @@ under its name in the target frame.
   | Stoneskinned | a blunt weapon or a fist lands half | a blade |
   | Curbing | no blow takes more than 5% of its health (`CURB_SHARE`) | many quick blows, many fighters |
   | Wrathful | 75 s after a player's first blow (`WRATH_AFTER_S`) it hits 1.6 times as hard (`WRATH_X`); a fight no player struck for 30 s resets (`WRATH_COOL_S`) | finish it fast |
-  | Thorned | a fifth of every weapon blow that lands comes back at the striker (`THORN_SHARE`) | spells, or a healer |
+  | Thorned | a fifth of every weapon blow that lands comes back at the striker (`THORN_SHARE`), up to the limit below | spells, or a healer |
 
+- **The thorns' limit** (`landFoeThorns`, `src/systems/foeThorns.js`). Foes' thorns take at most 5% of the player's
+  maximum health in any one second (`FOE_THORNS_SHARE_A_SECOND`), at least a point. One limit covers every such foe
+  and both kinds of thorns, this trait's and a Thorned champion's seventh (`src/systems/champions.js`). So a build of
+  few great blows pays no more than one of many quick blows. It is counted before the player's own guards, which still
+  cut what comes. The damage door leaves the last point (`hurtPlayer`, `src/characters/playerEntity.js`) and spends no
+  death save on it. The limit stays under a fifth of the most one blow takes from a relay boss, so a number the relay
+  cuts never pays back whole.
 - **Two halves.** A trait that needs the striker's weapon or spell (the resistances) or hurts the striker (thorns) is
   answered on the striker's machine (`bossStrike`), before a blow on a puppet goes to its owner. A trait that keeps state
   (ward, curb, wrath) is answered on the owner's (`bossTake`), for a player's blows only. Companions', the watch's and
@@ -46,6 +53,7 @@ under its name in the target frame.
 - The two weapon resistances never stand together. At most one trait an elite, two a leader, three for the season's
   Brass Colossus (`BOSS_TRAITS_MOST`).
 - A kill (Disintegrate, a whole-health strike), a fall or a set to zero health is no blow: no trait touches it.
+- A foe's thorns never kill the player, as the player's own never kill a foe (`Balance-Arc.md`).
 - The mask is append-only.
 
 ## Daggerfall Unity
@@ -56,9 +64,11 @@ these. The traits are the port's own departure.
 ## Code and tests
 
 - `src/systems/bossTraits.js` - the law
+- `src/systems/foeThorns.js` - what thorns may take of the striker, and whose are landing
 - `src/scenes/foeTraitsHost.js` - the hosts' calls and the wire
 - `src/systems/foeTitle.js` - the title
 - `test/systems/bosstraits.test.js` - each trait, the halves, the mask, the roll, the words
+- `test/systems/foethorns.test.js` - the thorns' limit and the last point
 - `test/scenes/bosstraits_hosts.test.js`, `test/scenes/auditwe_traits.test.js` - the doors through the real pool
 
 ## Open

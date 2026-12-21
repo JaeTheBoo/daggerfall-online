@@ -66,7 +66,7 @@ function bossTraitWords(rules) {
     stoneskin: `Blunt weapons and fists land ${percentWords(traits.weaponShare)}. Bring a blade.`,
     curbing: `No single blow takes more than ${percentWords(traits.curbShare)} of its health.`,
     wrathful: `${traits.wrathAfterSeconds} seconds after your first blow it hits ${traits.wrath} times as hard.`,
-    thorned: `${percentWords(traits.thornShare)} of every weapon blow that lands on it comes back at you.`,
+    thorned: `${percentWords(traits.thornShare)} of every weapon blow that lands on it comes back at you. All such foes together take at most ${percentWords(traits.thornHealthShare)} of your health a second, and never your last point.`,
   };
 }
 
