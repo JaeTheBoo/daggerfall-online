@@ -3,17 +3,16 @@
 // gave any song, and the game's songs they took out of play. Every change is put in play at once: the tag sets through
 // musicPlaylists.js, the files and the moments' songs through playerSongs.js.
 
-import { browserKeyedStore } from '../keyedBrowserStore.js';
 import { MUSIC_EXTENSIONS } from '../musicReplacement.js';
+import { CHOICES_ROW, OWN_SONG_PREFIX, SONG_ROW_PREFIX, keptMusicStore as store } from './playerMusicRows.js';
 import { normaliseTags, tagsKey } from './musicTags.js';
 import { playerTagSets, setPlayerMusic } from './musicPlaylists.js';
 import { MOMENT_SONGS } from './musicMoments.js';
 import { setMomentSongs, setPlayerSongs } from './playerSongs.js';
 
-/** The database the player's music is kept in. */
-export const PLAYER_MUSIC_DB = 'dfo-player-music';
-/** What every song the player added is named with before its id, so its name never meets an archive song's. */
-export const OWN_SONG_PREFIX = 'own:';
+/** The pane and the tests read these here, beside the rest of the store's calls. */
+export { OWN_SONG_PREFIX, usePlayerMusicStore } from './playerMusicRows.js';
+
 /** The largest song file kept: a long track at a high rate, small enough to decode whole. */
 export const OWN_SONG_MAX_BYTES = 64 * 1024 * 1024;
 /** The longest title a song keeps. */
@@ -21,31 +20,12 @@ export const OWN_SONG_TITLE_MAX = 80;
 /** The most tag sets one song keeps. */
 export const SONG_TAG_SETS_MAX = 12;
 
-/** The key of a song file's row: this, then the song's name. */
-const SONG_ROW_PREFIX = 'song:';
-/** The key of the one row that holds the tags and the withheld songs. */
-const CHOICES_ROW = 'choices';
-
 /** @typedef {import('./musicTags.js').MusicTags} MusicTags */
-/** @typedef {import('../keyedBrowserStore.js').KeyedStore} KeyedStore */
 /** A song the player added: its name in play, its title, its file's name, the game song it replaces (or null).
  *  @typedef {{ name: string, title: string, fileName: string, replaces: string | null, savedAt: number }} OwnSong */
 /** The player's music: their songs, oldest first; each song's tag sets by its name; the game songs out of play.
  *  @typedef {{ songs: OwnSong[], tags: Record<string, MusicTags[]>, withheld: string[] }} PlayerMusic */
 /** @typedef {'kind' | 'empty' | 'size'} SongRefusal  not a sound file this game plays, an empty file, too large */
-
-/** @type {KeyedStore | null} */
-let storeInUse = null;
-/** The store, opened on first use. */
-const store = () => (storeInUse ??= browserKeyedStore({ database: PLAYER_MUSIC_DB, store: 'music', label: 'music' }));
-
-/**
- * The tests' seam: a store of their own, or null to go back to this browser's.
- * @param {KeyedStore | null} keyed
- */
-export function usePlayerMusicStore(keyed) {
-  storeInUse = keyed ?? null;
-}
 
 const listeners = new Set();
 /**

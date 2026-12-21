@@ -16,18 +16,12 @@ import { SPECIAL_TAGS } from '../../src/systems/song/musicTags.js';
 import { SEA_SONGS } from '../../src/systems/soundscape/seaScore.js';
 import { TAVERN_SONGS } from '../../src/systems/song/songManager.js';
 import { fadingService } from '../fakeMusicService.mjs';
+import { songFile, freshPlayerMusic as freshStore } from '../playerMusicFixtures.mjs';
 
-/** A song file as a picker hands it: a Blob with a name. */
-const songFile = (name, bytes = [1, 2, 3]) => Object.assign(new Blob([new Uint8Array(bytes)]), { name });
 
 /** A tavern on a quiet day in the Bay, as the tags read it. */
 const TAVERN = { weather: 'sunny', time: 'day', region: ['Daggerfall', 'High Rock'], type: 'tavern', mode: 'exploration' };
 
-/** A fresh store in memory for each test, the music put in play from it. */
-async function freshStore() {
-  usePlayerMusicStore(memoryKeyedStore());
-  await registerPlayerMusic();
-}
 
 test.after(() => usePlayerMusicStore(null));
 

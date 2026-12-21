@@ -61,6 +61,18 @@ WebAudio code.
   Sets of the same rank play together, and a game song the player withholds leaves its places.
 - **Songs in turn** (`src/systems/song/taggedSongManager.js`). A new playlist, day or location starts on DFU's pick.
   When a song ends, the next song of its playlist plays, and the list goes round. A playlist of one song loops.
+- **The player's own music** (`src/systems/song/playerMusicStore.js`, `src/systems/song/playerSongs.js`). It is kept in
+  this browser and never sent online: song files of the player's own (OGG, MP3, M4A, FLAC or WAV, at most 64 MB), a
+  file played in place of a game song, the tag sets given to any song, and the game songs taken out of play. A change
+  plays at once. A player's file goes ahead of a replacement pack's.
+- **Moments** (`src/systems/song/musicMoments.js`). A song tagged with a moment's special tag plays in place of the
+  moment's own songs, one of the player's for each of the moment's in turn. The intro film plays its own recording: a
+  song file of the player's tagged for the intro plays in its place, under the film and the menu after it
+  (`src/systems/song/playerMusicRows.js`, read before the rest of the music loads).
+- **The Music page** (`src/ui/musicPane.js`) sits beside Replacements on the title screen and the pause menu. Game
+  songs lists every song, named by its music-box tune, with where the game plays it; Your songs and Moments follow.
+  A song takes tag sets from an editor, a file in its place, or leaves the game's places. Play waits until the game's
+  music has loaded, then gives back the song it stopped. Reset all asks first.
 - A music replacement pack plays at its own level on the Music slider.
 - Songs we make in code (the Warden's score, the Hour's, the arena's, the sea's) are registered by name, play on the
   same player and bank, and can be replaced by a pack. At a helm the sea's six songs play
@@ -98,7 +110,8 @@ Our own sounds on the enhanced skin, laid over DFU's ambience, never instead of 
 
 DFU plays SoundClips through Unity `AudioSource`s and renders music with a vendored synth and SoundFont. Departures,
 each in the ledger: the WebAudio engine; synthesised music; music fades on a switch; the music tags, which put the
-player's songs before DFU's playlists; songs in turn, where DFU's `UpdateSong` starts the same song again; the voice
+player's songs before DFU's playlists; the Music page and the player's own songs, where DFU takes songs only from a
+mod's files; songs in turn, where DFU's `UpdateSong` starts the same song again; the voice
 cap (DFU's 32 real voices from Unity's `AudioManager`, but a shot with no voice never starts where Unity virtualises
 it); the limiter; MIDI out; and the enhanced sounds above. DFU plays nothing on building and dungeon transitions, so there is nothing to port there.
 
@@ -111,11 +124,15 @@ it); the limiter; MIDI out; and the enhanced sounds above. DFU plays nothing on 
 - `src/systems/song/musicTags.js`, `src/systems/song/musicPlaylists.js`, `src/systems/song/taggedSongManager.js` - the
   music tags, the two layers and the songs in turn
 - `src/systems/song/musicPlace.js`, `src/scenes/musicPlaceHost.js` - the place's facts
+- `src/systems/song/playerMusicStore.js`, `src/systems/song/playerMusicRows.js`, `src/systems/song/playerSongs.js`,
+  `src/systems/keyedBrowserStore.js`, `src/systems/song/musicMoments.js` - the player's own music and the moments
+- `src/ui/musicPane.js`, `src/ui/musicWords.js`, `src/systems/song/musicCatalog.js` - the Music page
 - `src/systems/enhancedSounds.js`, `src/systems/wind/windAudio.js`, `src/systems/soundscape/`,
   `src/systems/horse/horseVoice.js`
 - `src/systems/monsterVolume.js`, `src/systems/animalVolume.js` - the extra sliders
 - `test/systems/audio.test.js`, `test/systems/audio3d.test.js`, `test/systems/music.test.js`,
   `test/systems/gatemix_limiter.test.js`, `test/systems/volume_sliders.test.js`, `test/systems/midiout1.test.js`,
   `test/systems/musictags.test.js`, `test/systems/taggedsongmanager.test.js`, `test/systems/musicplace.test.js`,
+  `test/systems/playermusic.test.js`, `test/systems/musiccatalog.test.js`, `test/ui/music_pane.test.js`,
   `test/systems/soundscape/soundbeds.test.js`, `test/systems/horse/horsevoice.test.js`,
   `test/scenes/soundscapehost.test.js`

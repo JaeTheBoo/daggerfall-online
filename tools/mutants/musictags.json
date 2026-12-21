@@ -153,7 +153,7 @@
   {
     "name": "PM-moment-ignored",
     "file": "src/systems/music.js",
-    "old": "    const name = playerSongInstead(asked);",
+    "old": "    const name = exact ? asked : playerSongInstead(asked);",
     "new": "    const name = asked;",
     "tests": [
       "test/systems/playermusic.test.js"
@@ -199,5 +199,185 @@
       "test/systems/playermusic.test.js"
     ],
     "note": "Replacing a song twice keeps both files, and which one plays is the store's order."
+  },
+  {
+    "name": "MC-intro-listed",
+    "file": "src/systems/song/musicCatalog.js",
+    "old": "  ].filter((name) => !UNLISTED.has(name)),",
+    "new": "  ],",
+    "tests": [
+      "test/systems/musiccatalog.test.js"
+    ],
+    "note": "The intro film's recording is listed as a game song the music service never plays."
+  },
+  {
+    "name": "MC-fm-sets-missed",
+    "file": "src/systems/song/musicCatalog.js",
+    "old": "Object.freeze([...gameTagSets(false), ...gameTagSets(true)]);",
+    "new": "Object.freeze([...gameTagSets(false)]);",
+    "tests": [
+      "test/systems/musiccatalog.test.js"
+    ],
+    "note": "An FM song's places and the FM court songs go unsaid."
+  },
+  {
+    "name": "MC-region-case",
+    "file": "src/systems/song/musicCatalog.js",
+    "old": "name.toLowerCase() === wanted",
+    "new": "name === wanted",
+    "tests": [
+      "test/systems/musiccatalog.test.js"
+    ],
+    "note": "A region typed in another case is refused."
+  },
+  {
+    "name": "MR-intro-any-moment",
+    "file": "src/systems/song/playerMusicRows.js",
+    "old": "tags?.special === INTRO_MOMENT",
+    "new": "tags?.special",
+    "tests": [
+      "test/systems/musiccatalog.test.js"
+    ],
+    "note": "A song for any moment plays over the intro film."
+  },
+  {
+    "name": "MR-theme-always",
+    "file": "src/systems/song/playerMusicRows.js",
+    "old": "return own ? new Response(own) : fetcher(url, init);",
+    "new": "return fetcher(url, init);",
+    "tests": [
+      "test/systems/musiccatalog.test.js"
+    ],
+    "note": "The player's intro song is never heard: the film always fetches its own theme."
+  },
+  {
+    "name": "MPANE-preview-substituted",
+    "file": "src/ui/musicPane.js",
+    "old": "if (music.playSong(song, { exact: true })) return;",
+    "new": "if (music.playSong(song)) return;",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Play on a moment's song plays the player's song for the moment instead."
+  },
+  {
+    "name": "MPANE-restore-loops",
+    "file": "src/ui/musicPane.js",
+    "old": "music.playSong(before.song, { exact: true, loop: before.loop });",
+    "new": "music.playSong(before.song, { exact: true });",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "The song given back loops, so the director's list never moves on."
+  },
+  {
+    "name": "MPANE-stop-over-game",
+    "file": "src/ui/musicPane.js",
+    "old": "  if (music.current !== song && music.current !== null) return;\n",
+    "new": "",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Stop throws out a song the game moved on to during the preview."
+  },
+  {
+    "name": "MPANE-release-keeps-preview",
+    "file": "src/ui/musicPane.js",
+    "old": "export function releaseMusicPane() {\n  stopPreview();\n",
+    "new": "export function releaseMusicPane() {\n",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Closing the menu leaves the preview playing over the game."
+  },
+  {
+    "name": "MPANE-made-unregistered",
+    "file": "src/ui/musicPane.js",
+    "old": "    if (made) music.registerSong(song, made);\n",
+    "new": "",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "A made score is silent in a preview before its moment has made it."
+  },
+  {
+    "name": "MPANE-intro-game-songs",
+    "file": "src/ui/musicPane.js",
+    "old": "moment === INTRO_MOMENT ? [] : GAME_SONGS",
+    "new": "GAME_SONGS",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "The intro offers game songs that can never play over the film."
+  },
+  {
+    "name": "MPANE-region-unchecked",
+    "file": "src/ui/musicPane.js",
+    "old": "  if (unknown) return refuse(",
+    "new": "  if (false) return refuse(",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "A region no map has is dropped without a word."
+  },
+  {
+    "name": "MPANE-withhold-inverted",
+    "file": "src/ui/musicPane.js",
+    "old": "setSongWithheld(song, !withheld)",
+    "new": "setSongWithheld(song, withheld)",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Take out of these places does nothing."
+  },
+  {
+    "name": "MPANE-reset-unasked",
+    "file": "src/ui/musicPane.js",
+    "old": "  askYesNo([words], () => void resetPlayerMusic());",
+    "new": "  void resetPlayerMusic();",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Reset all forgets everything without asking."
+  },
+  {
+    "name": "MPANE-withheld-not-green",
+    "file": "src/ui/musicPane.js",
+    "old": "tagSetsOf(song).length > 0 || view.music.withheld.includes(song) ||",
+    "new": "tagSetsOf(song).length > 0 ||",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "A song taken out of play is not marked green."
+  },
+  {
+    "name": "MPANE-filter-ignored",
+    "file": "src/ui/musicPane.js",
+    "old": ".filter((entry) => !wanted || entry.words.toLowerCase().includes(wanted))",
+    "new": ".filter(() => true)",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "The filter keeps every row."
+  },
+  {
+    "name": "MPANE-archive-names",
+    "file": "src/ui/musicPane.js",
+    "old": "return tune ? `${tuneName(tune)} (${song})` : song;",
+    "new": "return song;",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Game songs are listed by archive name alone."
+  },
+  {
+    "name": "MPANE-pause-door",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "      music: (detail) => drawMusicPane(detail, { ask: askCard }),\n",
+    "new": "",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "The pause menu's Music door opens nothing."
   }
 ]

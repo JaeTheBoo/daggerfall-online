@@ -172,6 +172,11 @@ export class MusicService {
     return true;
   }
 
+  /** Is a song by this name made in code and registered (registerSong)? */
+  hasMadeSong(name) {
+    return this._made.has(name);
+  }
+
   /** A host asks for a song while the page is still silent - there is no
    *  AudioContext before a gesture, so the request is REMEMBERED and
    *  replayed on the first one. Without this the dungeon host's single
@@ -214,9 +219,10 @@ export class MusicService {
    *  archive, no context yet, or no such song - never throws. `loop` false
    *  plays it once, so the director can hand over to the next song of a
    *  tag's playlist; every other caller keeps the loop. A moment's song
-   *  gives way to the player's song for that moment. */
-  playSong(asked, { loop = true } = {}) {
-    const name = playerSongInstead(asked);
+   *  gives way to the player's song for that moment, unless `exact`
+   *  asks for that very song, as a preview does. */
+  playSong(asked, { loop = true, exact = false } = {}) {
+    const name = exact ? asked : playerSongInstead(asked);
     this._loop = loop !== false;
     const player = this._ensurePlayer(this._made.has(name) || hasPlayerSong(name));
     if (!player) {
@@ -443,6 +449,11 @@ export class MusicService {
 
   get current() {
     return this._current;
+  }
+
+  /** Does the song last asked for loop, or play once? */
+  get looping() {
+    return this._loop;
   }
 }
 
