@@ -25,7 +25,7 @@ import * as mapsFile from '../../../src/formats/mapsFile.js';
 import * as mapsTables from '../../../src/formats/mapsTables.js';
 import * as foragingLaw from '../../../src/systems/foraging/foragingLaw.js';
 import * as foragingCore from '../../../src/systems/foraging/foragingCore.js';
-import { GROUP_TEMPLATE_INDICES } from '../../../src/systems/item/itemTemplatesData.js';
+import { GROUP_TEMPLATE_INDICES, SHARED_PLANTS } from '../../../src/systems/item/itemTemplatesData.js';
 import { templateByIndex } from '../../../src/systems/item/itemTemplates.js';
 import { SEASONS } from '../../../src/systems/gameDate.js';
 import { MARKS_FAUCETS, MARKS_KINDS } from '../../../src/net/marksLaw.js';
@@ -129,13 +129,14 @@ test('PROF1 law: the Bay\'s plant tables by DFU\'s own names; an herb\'s own tie
   assert.deepEqual(['p1:21', 'p3:8', 'p1:7', 'food:bread', 8, null, 'herb:16', 'herb:653', 'herb:0745', 'herb:720'].map(material), Array(10).fill(null), 'a plant\'s key is its group\'s, Resin\'s the woods\', Bonemeal no herb');
 });
 
-test('PROF1 law: north and south - an herb\'s group is its region\'s by FALL.EXE\'s REGION_RACES, a plant one group holds is that group\'s; the groups are DFU\'s own', () => {
+test('PROF1 law: north and south - a plant of both of DFU\'s groups is one ingredient, the northern; a plant one group holds is that group\'s', () => {
   assert.deepEqual(PLANT_GROUP_TEMPLATES.p1, GROUP_TEMPLATE_INDICES.PlantIngredients1);
-  assert.deepEqual(PLANT_GROUP_TEMPLATES.p2, GROUP_TEMPLATE_INDICES.PlantIngredients2);
+  assert.deepEqual(PLANT_GROUP_TEMPLATES.p2, [21, 22, 24, 26, 27, 28, 29, 30, 31, 32], 'DFU\'s southern group, its shared plants the northern\'s');
+  assert.deepEqual(SHARED_PLANTS, [8, 9, 10, 11, 12, 13, 15, 16, 17]);
   const regions = mapsTables.REGION_NAMES;
   assert.equal(regionPlantGroup(regions.indexOf('Anticlere')), 'p1', 'a Breton region: northern');
   assert.equal(regionPlantGroup(regions.indexOf('Sentinel')), 'p2', 'a Redguard region: southern');
-  assert.deepEqual([herbKey(8, 21), herbKey(8, 20), herbKey(19, 20), herbKey(26, 21), herbKey(33, 21)], ['p1:8', 'p2:8', 'p1:19', 'p2:26', null]);
+  assert.deepEqual([herbKey(8, 21), herbKey(8, 20), herbKey(19, 20), herbKey(26, 21), herbKey(33, 21)], ['p1:8', 'p1:8', 'p1:19', 'p2:26', null], 'Twigs is one row north and south');
   assert.deepEqual([herbKey(745, 21), herbKey(745, 20), herbKey(653, 21), herbKey(720, 21)], ['herb:745', 'herb:745', 'wood:resin', null], 'a new herb\'s own row either side; Resin the woods\'');
   assert.equal(plantGroupFor(14, 20), 'p1', 'Pine Branch is northern only');
   assert.deepEqual(FOOD_KEYS, ['food:apple', 'food:orange', 'food:mushroom', 'food:egg', 'food:meat', 'food:fish']);   // PROF7 moved it: a body's butchery

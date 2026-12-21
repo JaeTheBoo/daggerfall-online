@@ -15,19 +15,18 @@
 // performed the harvest, the delivery (server-account/src/professions.js).
 //
 // A MATERIAL IS DFU'S OWN ITEM wherever DFU has one (law 2). An herb is
-// a plant template in one of DFU's two plant groups - PlantIngredients1,
-// named "(northern)" below template 18, and PlantIngredients2,
-// "(southern)" (systems/item/itemInfo.js itemNameParts) - and a two-group
-// plant takes its pixel's region's (FALL.EXE's REGION_RACES: a Breton
-// region northern, a Redguard one southern), so the Stores keep such a
-// plant as two materials and a withdrawal is the item DFU's own loot
-// would have made. The names are DFU's, read on the client through
+// a plant template in one of DFU's two plant groups, PlantIngredients1
+// and PlantIngredients2. DFU keeps nine plants in both, a northern and a
+// southern variant; here each is one ingredient, the northern group's
+// item and one Stores row (SHARED_PLANTS). A plant one group holds is
+// that group's. The names are DFU's, read on the client through
 // templateByIndex; nothing here re-types one.
 //
 // Pure: no clock, no DOM, no network. Both ends read it.
 // ═══════════════════════════════════════════════════════════════════
 
 import { REGION_RACES } from '../formats/mapsTables.js';
+import { GROUP_TEMPLATE_INDICES, SHARED_PLANTS } from '../systems/item/itemTemplatesData.js';
 import { HERB_LANDS } from './herbLands.js';
 import { attributeBand } from '../systems/foraging/foragingCore.js'; // Foraging's bands, one home (FORAGE0 14.4)
 import { renownRate } from './renown.js'; // MERGE 2: a writ's Renown at every source's rate (RENOWN-ACCOUNT)
@@ -495,14 +494,16 @@ export const MATERIAL_FAMILIES = Object.freeze([
 ]);
 /** DFU's two plant groups (itemTemplatesData.js GROUP_TEMPLATE_INDICES), as the material keys write them. */
 export const PLANT_GROUPS = Object.freeze({ p1: 'PlantIngredients1', p2: 'PlantIngredients2' });
-/** The plants each group holds - DFU's own lists (itemTemplatesData.js; pinned equal there). */
+/** The plants each group holds in the Stores: DFU's own lists, a plant of both groups only in the northern one
+ *  (SHARED_PLANTS), so it is one ingredient and one row. */
 export const PLANT_GROUP_TEMPLATES = Object.freeze({
-  p1: Object.freeze([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23, 25]),
-  p2: Object.freeze([8, 9, 10, 11, 12, 13, 15, 16, 17, 21, 22, 24, 26, 27, 28, 29, 30, 31, 32]),
+  p1: GROUP_TEMPLATE_INDICES.PlantIngredients1,
+  p2: Object.freeze(GROUP_TEMPLATE_INDICES.PlantIngredients2.filter((t) => !SHARED_PLANTS.includes(t))),
 });
 /** A region's plant group: FALL.EXE's race for it - Breton (0) northern, Redguard (1) southern. */
 export const regionPlantGroup = (region) => (REGION_RACES[region] === 1 ? 'p2' : 'p1');
-/** The group a plant picked in `region` is: the region's, where the plant is in it; else the one group it is in. */
+/** The group a plant picked in `region` is: the region's, where the plant is in it; else the one group it is in. A
+ *  plant of both groups is always the northern. */
 export function plantGroupFor(templateIndex, region) {
   const g = regionPlantGroup(region);
   if (PLANT_GROUP_TEMPLATES[g].includes(templateIndex)) return g;
@@ -1230,8 +1231,8 @@ const DFU_ROWS = new Map([...METALS, ...GEMS, ...PARTS, ...REAGENTS].map((m) => 
 const FOUND_ROWS = new Map([...FOUND_INGREDIENTS, DAEDRA_HEART].map((m) => [m.templateIndex, m]));
 /** Their keys: goods that come by chance, not by a craft, so a writ prices nothing by them. */
 export const FOUND_KEYS = Object.freeze([...FOUND_ROWS.values()].map((m) => m.key));
-/** THE STORES' KEYS A DFU INGREDIENT IS HELD UNDER: an herb its northern and its southern (`p1:16`, `p2:16`) where its
- *  plant grows in both of DFU's groups, every other ingredient its one row's. Empty for a template the Stores never hold. */
+/** THE STORES' KEYS A DFU INGREDIENT IS HELD UNDER: an herb its group's (`p1:16`, one row for a plant of both groups),
+ *  every other ingredient its one row's. Empty for a template the Stores never hold. */
 export function ingredientKeys(templateIndex) {
   if (NEW_HERBS.has(templateIndex)) return [`herb:${templateIndex}`];
   const herbs = ['p1', 'p2']
@@ -1601,12 +1602,7 @@ export const WOOL_FURS = Object.freeze(['hide:rat', 'hide:wolf', 'hide:boar', 'h
 export const SPIN_IN = 2;
 export const WEAVE_RECIPES = Object.freeze([
   recipe('weave:silk', SILK.key, [['hide:spider', 3]], { station: 'loom', xp: null }),
-  ...Object.keys(PLANT_GROUPS).map((g) =>
-    recipe(`weave:linen-${g === 'p1' ? 'north' : 'south'}`, LINEN.key, [[`${g}:${LINEN_FIBRE}`, LINEN_IN]], {
-      station: 'loom',
-      xp: null,
-    }),
-  ),
+  recipe('weave:linen-north', LINEN.key, [[`p1:${LINEN_FIBRE}`, LINEN_IN]], { station: 'loom', xp: null }),
 ]);
 export const SPIN_RECIPES = Object.freeze(
   WOOL_FURS.map((k) =>
@@ -1703,7 +1699,9 @@ export const WORK_RECIPES = Object.freeze([
   ...MASON_RECIPES,
   ...TRANSMUTE_RECIPES,
 ]); // CLOTH-GEMS: the loom's Linen and Wool
-export const smeltRecipe = (id) => WORK_RECIPES.find((r) => r.id === id) ?? null;
+/** The retired southern linen weave answers as the northern, so a kept ask of it still reads. */
+const RETIRED_WORKS = Object.freeze({ 'weave:linen-south': 'weave:linen-north' });
+export const smeltRecipe = (id) => WORK_RECIPES.find((r) => r.id === (RETIRED_WORKS[id] ?? id)) ?? null;
 /** DAEDRIC-SMELT (Professions-Arc.md section 53): THE MATERIALS ONLY A WORK THAT SPENDS EMBERS MAKES - the Daedric Ingot.
  *  Reachable, so the market lists it and a buyer may commission its pieces; never a guild's ask (craftWritLaw.js
  *  WRIT_KITS: a writ pays its inputs' worth, and the ember is the account's purse, no Stores good) nor a chain's

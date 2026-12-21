@@ -316,9 +316,8 @@ export const STAFF_TEMPLATE = 115,
   ARROWS_TEMPLATE = 131;
 /** Arrows a craft makes - one stack, DFU's own most (CreateWeapon's arrow arm rolls 1-20). */
 export const ARROWS_STACK = 20;
-/** DFU's Twigs (a plant of both lands - PlantIngredients1 and 2, template 8), as the Stores keep it twice. */
-export const TWIGS_NORTH = 'p1:8',
-  TWIGS_SOUTH = 'p2:8';
+/** DFU's Twigs (a plant of both of DFU's groups, template 8), as the Stores keep it: one row. */
+export const TWIGS = 'p1:8';
 /** The Ram Kit (PROF0 4.8's 690) - a siege work, rank 60 (9.3). */
 export const RAM_KIT_TEMPLATE = 690;
 export const RAM_KIT_RANK = 60;
@@ -379,9 +378,8 @@ const BEDS = Object.freeze([
   ['bed-fancy-single', 'Fancy Single Bed', 218, 'cherry'],
   ['bed-fancy-double', 'Fancy Double Bed', 220, 'teak'],
 ]);
-/** EVERY RECIPE the workbench knows, in its window's order: the staves and bows at every wood; the arrows (the northern
- *  Twigs', the southern's and - PROF7 - the Harpy's feathers'); the furniture; the Basket; the Ram Kit (named, never made
- *  - PROF0 25). */
+/** EVERY RECIPE the workbench knows, in its window's order: the staves and bows at every wood; the arrows (the Twigs'
+ *  and the Harpy's feathers'); the furniture; the Basket; the Ram Kit (named, never made). */
 export const CARPENTRY_RECIPES = Object.freeze([
   ...WOODS.map((w) =>
     carpentry({
@@ -430,7 +428,7 @@ export const CARPENTRY_RECIPES = Object.freeze([
   ),
   carpentry({
     id: 'arrows:north',
-    name: 'Arrows (northern Twigs)',
+    name: 'Arrows (Twigs)',
     kind: 'arrows',
     family: 'arrows',
     templateIndex: ARROWS_TEMPLATE,
@@ -439,26 +437,10 @@ export const CARPENTRY_RECIPES = Object.freeze([
     inputs: [
       [PINE_PLANK.key, 1],
       ['ingot:iron', 1],
-      [TWIGS_NORTH, 4],
+      [TWIGS, 4],
     ],
     pattern: 'Arrows',
-    madeOf: 'northern Twigs',
-  }),
-  carpentry({
-    id: 'arrows:south',
-    name: 'Arrows (southern Twigs)',
-    kind: 'arrows',
-    family: 'arrows',
-    templateIndex: ARROWS_TEMPLATE,
-    wood: 'pine',
-    stack: ARROWS_STACK,
-    inputs: [
-      [PINE_PLANK.key, 1],
-      ['ingot:iron', 1],
-      [TWIGS_SOUTH, 4],
-    ],
-    pattern: 'Arrows',
-    madeOf: 'southern Twigs',
+    madeOf: 'Twigs',
   }),
   // PROF7 (PROF0 9.3's own fletching, waiting on Hunting since PROF4): one Harpy Feathers for the four Twigs - the same
   // quiver, since an arrow takes no quality for "one step lower" to act on (PROF0 25, 29)
@@ -922,9 +904,8 @@ export const MASONRY_RECIPES = Object.freeze(
  * - ITS RANK: the Novice's two are the hunter's and the fisher's - Hunter's Stew and Fisherman's Supper at rank 0 (tier
  *   1); the Orchard Tart at rank 10 (tier 2: its Yellow Berries an uncommon herb, 4.3); the Feast of the Hearth at 9.3's
  *   rank 70 (tier 6).
- * - ITS HERB: Root Bulb, Green Leaves and Yellow Berries grow in both of DFU's plant groups (professionLaw
- *   PLANT_GROUP_TEMPLATES), so the Stores keep each twice and a dish of one is two recipes, the northern herb's and the
- *   southern's - the arrows' Twigs' law (PROF0 25). The dish is the same dish either way.
+ * - ITS HERB: Root Bulb, Green Leaves and Yellow Berries, each one Stores row (professionLaw PLANT_GROUP_TEMPLATES), so
+ *   a dish is one recipe.
  * - ITS EFFECT (`effect`): `stats` the attributes it raises and by how much, `stamina` the share a stamina lasts longer
  *   (the Tart: 9.3's "stamina regained +20%" - FOUND: Daggerfall regains stamina only by rest and spells, so the Tart's
  *   is the bar's: every minute's drain divided by 1.2, a bar a fifth longer), `minutes` how long, in game minutes (a
@@ -992,7 +973,8 @@ export const DISHES = Object.freeze([
 ]);
 /** The dishes' templates (4.8's 685-688). */
 export const DISH_TEMPLATES = Object.freeze(DISHES.map((d) => d.templateIndex));
-/** A dish's row by its product id ('stew'), its recipe's id ('stew:north') or its template (685), or null. */
+/** A dish's row by its product id ('stew'), its recipe's id ('stew:north', or a retired 'stew:south') or its template
+ *  (685), or null. */
 export const dishOf = (what) =>
   (typeof what === 'number'
     ? DISHES.find((d) => d.templateIndex === what)
@@ -1022,14 +1004,12 @@ function dishRecipe(d, suffix, herbKey, word) {
     ),
   });
 }
-/** EVERY RECIPE THE FIRE KNOWS, in its window's order: each herb dish twice (the northern herb's, the southern's), then
- *  the feast. */
+/** EVERY RECIPE THE FIRE KNOWS, in its window's order: each herb dish, then the feast. An herb dish keeps its id
+ *  ('stew:north') from when its herb's southern variant was a recipe of its own. */
 /** @type {readonly Recipe[]} */
 export const COOKING_RECIPES = Object.freeze(
-  DISHES.flatMap((d) =>
-    d.herb == null
-      ? [dishRecipe(d, 'hearth', null, null)]
-      : [dishRecipe(d, 'north', `p1:${d.herb}`, 'northern'), dishRecipe(d, 'south', `p2:${d.herb}`, 'southern')],
+  DISHES.map((d) =>
+    d.herb == null ? dishRecipe(d, 'hearth', null, null) : dishRecipe(d, 'north', `p1:${d.herb}`, null),
   ),
 );
 /** The Cook (3.3: "+1 serving a dish"), Cooking's choice at 50; the Chef and the Provisioner its two at 100. */
@@ -1331,8 +1311,15 @@ export const RECIPES = Object.freeze([
   ...JEWELCRAFTING_RECIPES,
 ]);
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
+/** The southern recipes retired when a plant of both groups became one ingredient, each read as its northern twin, so
+ *  a craft kept or written under one still reads. */
+const RETIRED_IDS = new Map(
+  ['arrows', ...DISHES.filter((d) => d.herb != null).map((d) => d.id)].map(
+    (id) => /** @type {[string, string]} */ ([`${id}:south`, `${id}:north`]),
+  ),
+);
 /** A recipe by its id (`longsword:mithril`, `chain-cuirass:steel`, `kit:iron`, `table-small:oak`), or null. */
-export const recipeById = (id) => (typeof id === 'string' ? (BY_ID.get(id) ?? null) : null);
+export const recipeById = (id) => (typeof id === 'string' ? (BY_ID.get(RETIRED_IDS.get(id) ?? id) ?? null) : null);
 
 // ─── CRAFT2: PATTERNS, NOT A MATRIX (Professions-Arc 41.2) ─────────────
 

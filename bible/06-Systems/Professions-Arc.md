@@ -85,6 +85,13 @@ half again. A bare first draw draws again among what is in season, but a Seasona
 over its rarity's weight: 1, 2, 5, 13 or 40. Daggerfall's plants keep their group's key (`p1:19`), a new herb has its
 own (`herb:745`), and Resin is the woods' (`wood:resin`).
 
+**One plant, north and south.** Nine plants are in both of Daggerfall's plant groups, such as Twigs and Red Berries
+(`itemTemplatesData.js` `SHARED_PLANTS`). Each is one ingredient with one name and one Stores row, the northern
+group's (`p1:16`), wherever it is picked. A mint or a save's load gives such a plant the northern group
+(`plantItemGroup`). So the Arrows, the three herb dishes and the loom's Linen are one recipe each. A craft kept under a
+retired southern id reads as the one recipe (`recipeLaw.js` `recipeById`, `professionLaw.js` `smeltRecipe`).
+Migration 0247 added each southern row to its northern twin, up to the row's cap, and renamed what named one.
+
 **The regional tables' versions.** Staff save other regional tables on the staff page's Gathering tab: the Surveyor's
 raise, in each region each material's chance and climates and each herb's rarity, weight and climates, and each
 climate's common table
@@ -287,6 +294,9 @@ and Resin draw their item flats. A new herb draws its found picture, the one its
 DFU has no crafting skill, no gathering and no player market. Its three makers (`DaggerfallPotionMakerWindow`,
 `DaggerfallSpellMakerWindow`, `DaggerfallItemMakerWindow`) are kept as they are, and Alchemy and Enchanting are layers
 beside them online. The professions are this game's own: online play needed a skill path the service can witness.
+
+DFU keeps a plant of both groups as two items and names them "(northern)" and "(southern)" (`ItemHelper.cs`, its
+`differentiatePlantIngredients` switch). Here they are one ingredient with the plain name. This is a departure.
 
 DFU's `PlayerEntity.DeductGoldAmount` spends the purse alone when it covers the sum, else the letters of credit first. A station's
 fee through the home takes coin first, then letters (`feeSplit`), so a letter is broken only when the coin falls short.

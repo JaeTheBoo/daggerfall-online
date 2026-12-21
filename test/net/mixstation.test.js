@@ -274,7 +274,6 @@ test("REFUSED, NOTHING SPENT: tries out of bounds, a key that is no ingredient, 
   const mac = await s.mixer('Mac', 50, 50);
   s.give(mac, 'p1:16', 'own', 2);
   s.give(mac, 'p1:13', 'own', 2);
-  s.give(mac, 'p2:16', 'own', 2);
   s.give(mac, 'reagent:ivory', 'bought', 2);
   s.give(mac, 'reagent:snake-venom', 'bought', 2);
   s.give(mac, 'p1:23', 'own', 2);
@@ -284,7 +283,7 @@ test("REFUSED, NOTHING SPENT: tries out of bounds, a key that is no ingredient, 
     [['p1:16', 7], 1, 'bad-mix'],
     [['p1:16'], 1, 'mix-count'],
     [['p1:16', 'ore:iron'], 1, 'mix-unknown'],
-    [['p1:16', 'p2:16'], 1, 'mix-same'],
+    [['p1:16', 'p1:16'], 1, 'mix-same'],
     [['p1:16', 'reagent:ivory'], 1, 'mix-none'],
     [['reagent:snake-venom', 'p1:23'], 1, 'mix-weak'],
     [BERRIES_BULB, 3, 'stores-short'],

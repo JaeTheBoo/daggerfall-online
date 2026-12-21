@@ -1,5 +1,5 @@
 // PROF9 (2026-10-02) - COOKING AS THE CLIENT MAKES IT: The Fire on the Stores page (any lit fire - a campfire, a hearth, a
-// brazier - no fee): the seven dishes with their inputs and ranks, THE PAN (each pan heating raw to burnt along its bar,
+// brazier - no fee): the four dishes with their inputs and ranks, THE PAN (each pan heating raw to burnt along its bar,
 // taken off in its window - C&C's Skillet half again - every pan done a clean act), Quick cook, Gentle acts, one act a page,
 // Escape setting it aside; Cooking practised on the Professions page; the dishes as items (C&C's own food rows under
 // their names, eaten by C&C's own law, spoiled by it - a Provisioner's never), what eating one does (DFU's Fortify for its
@@ -77,15 +77,8 @@ function pageOf(draw0 = drawStoresPage) {
   return {
     draw, text: () => root.textContent, buttons: () => [...root.querySelectorAll('button')], root: () => root,
     button: (label) => [...root.querySelectorAll('button')].find((b) => b.textContent === label) ?? null,
-    // PIN MOVED (CRAFT2): the fire lists each dish once, the herb's way chosen in its box - "Hunter's Stew (northern" picks
-    // the dish (where it is not picked, and nothing holds the page) and answers the box's way ("northern Root Bulb")
-    dish: (prefix) => {
-      const [name, way] = prefix.replace(/\)$/, '').split(' (');
-      const row = [...root.querySelectorAll('button')].find((b) => b.className.includes('prof-recipe') && b.textContent.startsWith(name)) ?? null;
-      if (!row || !way) return row;
-      if (!row.className.includes(' on') && !row.disabled) row.onclick();
-      return [...root.querySelectorAll('button')].find((b) => b.parentNode?.className?.includes('prof-made') && b.textContent.startsWith(way)) ?? null;
-    },
+    // the fire lists each dish once, made one way
+    dish: (name) => [...root.querySelectorAll('button')].find((b) => b.className.includes('prof-recipe') && b.textContent.startsWith(name)) ?? null,
     done() { root?.remove?.(); },
   };
 }
@@ -137,7 +130,7 @@ test('PROF9 DONE WHEN: a Hunter\'s Stew cooked with a clean pan at a fire from t
   try {
     assert.match(page.text(), /The Fire/);
     assert.match(page.text(), /ProvisioningNovice 0[^]*?A fire to cook at\. A Skillet in your pack would widen the pan's window\./);   // PIN MOVED (CRAFT3): the fire reads Provisioning's track;// PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
-    page.dish('Hunter\'s Stew (northern Root Bulb)').onclick();
+    page.dish('Hunter\'s Stew').onclick();
     assert.match(page.text(), /Raw Meat 2 \/ 2 \(2 stored\)/);
     assert.match(page.text(), /Endurance \+5 for 2 hours\./);
     assert.match(page.text(), /One serving, into your pack\. 3 pans\. Take every pan off in time for half as much again as its 20 Provisioning experience\./);   // PIN MOVED (CRAFT3): a dish raises Provisioning
@@ -204,7 +197,7 @@ test('PROF9 DONE WHEN: a Hunter\'s Stew cooked with a clean pan at a fire from t
 function stubPages({ fire = COOK_FIRE, rank = 0, specs = { 50: null, 100: null }, held: heldIn = {}, skillet = false, over = {} } = {}) {
   resetProfPages();
   setPref('gentleActs', false);
-  const held = new Map(Object.entries({ 'food:meat': 9, 'food:mushroom': 9, 'p1:13': 9, 'p2:13': 0, ...heldIn }));
+  const held = new Map(Object.entries({ 'food:meat': 9, 'food:mushroom': 9, 'p1:13': 9, ...heldIn }));
   const tracks = new Map([['provisioning', { profession: 'provisioning', xp: xpForRank(rank), rank, specs }], ['building', { profession: 'building', xp: 0, rank: 0, specs: { 50: null, 100: null } }]]);
   const book = {
     state: { open: true, day: 1, character: 'c', account: 'a', readAt: Date.now(), stores: new Map(), tracks, today: {}, caps: {}, hunt: { hides: 0, high: 0 } }, stale: () => false, refresh: async () => ({ ok: true }),
@@ -221,7 +214,7 @@ function stubPages({ fire = COOK_FIRE, rank = 0, specs = { 50: null, 100: null }
   return { book, calls, held, tracks };
 }
 
-test('PROF9 pages: The Fire - away from one, the word (no dish offered); at one, the seven dishes with their ranks (the Tart\'s 10, the Feast\'s 70) and their inputs; the pan taken off done three times asks the dish clean, one raw not, one burnt by the fire not; Quick cook plain; Gentle acts plain; a Skillet\'s window half again; a Cook\'s two servings and a Provisioner\'s keeping said', async () => {
+test('PROF9 pages: The Fire - away from one, the word (no dish offered); at one, the four dishes with their ranks (the Tart\'s 10, the Feast\'s 70) and their inputs; the pan taken off done three times asks the dish clean, one raw not, one burnt by the fire not; Quick cook plain; Gentle acts plain; a Skillet\'s window half again; a Cook\'s two servings and a Provisioner\'s keeping said', async () => {
   let { calls } = stubPages({ fire: null });
   let page = pageOf();
   try {
@@ -231,16 +224,15 @@ test('PROF9 pages: The Fire - away from one, the word (no dish offered); at one,
     page.done();
     ({ calls } = stubPages());
     page = pageOf();
-    // PIN MOVED (CRAFT2): each dish once, its word the furthest its herb's ways go; the ways in its box
+    // each dish once, its word what its goods allow
     assert.deepEqual(page.buttons().filter((b) => b.className.includes('prof-recipe')).map((b) => b.textContent), [
       'Hunter\'s Stewcan cook now', 'Fisherman\'s Supperneeds materials', 'Orchard Tartrank 10', 'Feast of the Hearthrank 70',
     ]);
     page.dish('Hunter\'s Stew').onclick();
-    assert.match(page.text(), /Hunter's Stew \(northern Root Bulb\) - rank 0/, 'the way whose herb is held');
-    assert.deepEqual(page.buttons().filter((b) => b.parentNode?.className?.includes('prof-made')).map((b) => [b.textContent, b.className.includes('prof-locked')]), [['northern Root Bulb', false], ['southern Root Bulb', true]]);
-    page.dish('Hunter\'s Stew (northern').onclick();
+    assert.match(page.text(), /Hunter's Stew - rank 0/);
+    assert.deepEqual(page.buttons().filter((b) => b.parentNode?.className?.includes('prof-made')), [], 'made one way: no row');
     page.button('Cook').onclick();
-    assert.equal(page.dish('Hunter\'s Stew (southern').disabled, true, 'nothing else picked while the pan is on');
+    assert.equal(page.dish('Fisherman\'s Supper').disabled, true, 'nothing else picked while the pan is on');
     assert.deepEqual([page.button('Quick cook').disabled, page.button('Cook').disabled], [true, true], 'the dish held while its pan is on');
     const [lo, hi] = panWindow(0, 1, false);
     assert.deepEqual([_cookForTests().act.state.lo, _cookForTests().act.state.hi], [lo, hi]);
@@ -266,17 +258,17 @@ test('PROF9 pages: The Fire - away from one, the word (no dish offered); at one,
     // Quick cook: no pan, plain
     ({ calls } = stubPages());
     page.draw();
-    page.dish('Hunter\'s Stew (northern').onclick();
+    page.dish('Hunter\'s Stew').onclick();
     page.button('Quick cook').onclick();
     await tick();
     assert.deepEqual([_cookForTests().act, calls.at(-1)], [null, ['craft', 'stew:north', false]]);
     // Gentle acts: Cook is plain, no pan
     setPref('gentleActs', true);
     page.draw();
-    page.dish('Orchard Tart (northern').onclick();
-    page.dish('Hunter\'s Stew (southern').onclick();
-    assert.equal(page.button('Cook').disabled, true, 'the southern Root Bulb not held');
-    page.dish('Hunter\'s Stew (northern').onclick();
+    page.dish('Orchard Tart').onclick();
+    page.dish('Fisherman\'s Supper').onclick();
+    assert.equal(page.button('Cook').disabled, true, 'the Supper\'s goods not held');
+    page.dish('Hunter\'s Stew').onclick();
     page.button('Cook').onclick();
     await tick();
     assert.deepEqual([_cookForTests().act, calls.length, calls.at(-1)], [null, 2, ['craft', 'stew:north', false]]);
@@ -286,7 +278,7 @@ test('PROF9 pages: The Fire - away from one, the word (no dish offered); at one,
     const st = stubPages({ skillet: true, rank: 100, specs: { 50: 'cook', 100: 'provisioner' } });
     page = pageOf();
     assert.match(page.text(), /ProvisioningMaster 100[^]*?A fire to cook at\. Your Skillet widens the pan's window\./);   // PIN MOVED (CRAFT3): the fire reads Provisioning's track;// PIN MOVED (CRAFT-HALL): the rank is the station header's bar, not the station's sentence
-    page.dish('Hunter\'s Stew (northern').onclick();
+    page.dish('Hunter\'s Stew').onclick();
     assert.match(page.text(), /Endurance \+5 for 2 hours\. Yours never spoil\./);
     // PIN MOVED (CRAFT3): a dish raises Provisioning. PIN MOVED (FIELD BUGS 2026-10-18f CRAFT-LIMIT-SAID): a Master's track
     // takes no more XP (the service credits MIN(earned, PROF_XP_MAX - held), none), so the pans say no XP and the line why;
@@ -307,7 +299,7 @@ test('PROF9 pages: the pan\'s keys - Space takes it off (a held key\'s repeat no
   const { calls } = stubPages({ held: { 'stone:rough': 9 }, over: { mason: () => ({ kind: 'home', fee: 0 }), smelt: async () => ({ ok: true, text: 'cut' }), chiselBand: () => 1 } });
   const page = pageOf();
   try {
-    page.dish('Hunter\'s Stew (northern').onclick();
+    page.dish('Hunter\'s Stew').onclick();
     page.button('Cook').onclick();
     for (let i = 0; i < 3; i++) {
       const a = _cookForTests().act;
@@ -376,7 +368,7 @@ test('PROF9 items: the four dishes registered (685-688) on C&C\'s own rows - the
   ]);
   for (const t of [685, 686, 687, 688]) assert.equal(templateByIndex(t)?.name, DISH_TEMPLATE_ROWS.find((r) => r.index === t).name);
   const tart = mintPiece({ recipe: 'tart:south', quality: -1, seed: 1, maker: 'Ann', hand: 2 }, PROV);
-  assert.deepEqual([tart.templateIndex, tart.name, tart.noRot, tart.chef, tart.maker, tart.recipe, tart.provenance, tart.stackCount], [687, 'Orchard Tart', true, undefined, 'Ann', 'tart:south', PROV, 1]);
+  assert.deepEqual([tart.templateIndex, tart.name, tart.noRot, tart.chef, tart.maker, tart.recipe, tart.provenance, tart.stackCount], [687, 'Orchard Tart', true, undefined, 'Ann', 'tart:north', PROV, 1], 'a retired southern recipe mints as the one dish');
   assert.deepEqual([foodOf(tart).name, foodOf(tart).satiety, foodOf(tart).keeps, foodOf(tart).raw], ['Orchard Tart', FOOD[TEMPLATE.Bread].satiety, FOOD[TEMPLATE.Bread].keeps, false]);
   const feast = mintDish({ recipe: 'feast:hearth', maker: null, hand: HAND_CHEF }, PROV);
   assert.deepEqual([feast.chef, feast.noRot, feast.maker], [true, undefined, undefined]);
@@ -625,18 +617,18 @@ test('AUDIT PROF-541 K7: the fire\'s XP line says what the service pays - the to
   stubPages({ rank: 90, over: { cookSteps: () => 2 } });
   let page = pageOf();
   try {
-    page.dish('Hunter\'s Stew (northern').onclick();
+    page.dish('Hunter\'s Stew').onclick();
     // PIN MOVED (CRAFT3): a dish raises Provisioning - its XP said so
     assert.match(page.text(), /Take every pan off in time for 350 Provisioning experience instead of 280, with the town Apothecary's 2 steps in both\./);
     page.done();
     stubPages({ rank: 90, over: { cookSteps: () => 1 } });
     page = pageOf();
-    page.dish('Hunter\'s Stew (northern').onclick();
+    page.dish('Hunter\'s Stew').onclick();
     assert.match(page.text(), /in time for 280 Provisioning experience instead of 210, with the town Apothecary's step in both\./);   // PIN MOVED (CRAFT3): Provisioning XP
     page.done();
     stubPages({ rank: 90, over: { cookSteps: () => 0 } });
     page = pageOf();
-    page.dish('Hunter\'s Stew (northern').onclick();
+    page.dish('Hunter\'s Stew').onclick();
     assert.match(page.text(), /Take every pan off in time for half as much again as its 140 Provisioning experience\./);   // PIN MOVED (CRAFT3): Provisioning XP
   } finally { page.done(); setProfessionsPages(null); }
   assert.match(hostText('src/scenes/world.js'), /cookSteps: \(\) => myHall\('cooking'\)\.steps,/);   // PIN MOVED (AUDIT PROF-541 R2-H1): the guard's law fortLaw.js hallStepsFor's, driven below

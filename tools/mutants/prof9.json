@@ -117,10 +117,10 @@
     ]
   },
   {
-    "name": "PROF9-northern-herb-southern",
+    "name": "PROF9-the-herb-the-southern-row",
     "file": "src/net/recipeLaw.js",
-    "old": "      : [dishRecipe(d, 'north', `p1:${d.herb}`, 'northern'), dishRecipe(d, 'south', `p2:${d.herb}`, 'southern')],",
-    "new": "      : [dishRecipe(d, 'north', `p2:${d.herb}`, 'northern'), dishRecipe(d, 'south', `p2:${d.herb}`, 'southern')],",
+    "old": "dishRecipe(d, 'north', `p1:${d.herb}`, null),",
+    "new": "dishRecipe(d, 'north', `p2:${d.herb}`, null),",
     "tests": [
       "test/net/prof9_law.test.js",
       "test/systems/prof9_client.test.js"

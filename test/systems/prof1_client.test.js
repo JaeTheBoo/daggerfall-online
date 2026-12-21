@@ -213,9 +213,9 @@ test('PROF1 items: an herb withdrawn is DFU\'s own plant in its group - named as
   const rose = mintMaterialItem('p1:19');
   assert.deepEqual([rose.group, rose.templateIndex, rose.name], ['PlantIngredients1', 19, 'Red Rose']);
   assert.equal(templateByIndex(19).isIngredient, true);
-  assert.equal(materialLabel('p1:8'), 'Twigs (northern)');
-  assert.equal(materialLabel('p2:8'), 'Twigs (southern)');
-  assert.deepEqual([materialCountLabel('p1:19', 3), materialCountLabel('p1:19', 1), materialCountLabel('p2:32', 2), materialCountLabel('p1:8', 5)], ['Red Roses', 'Red Rose', 'Cacti', 'Twigs (northern)']);
+  assert.equal(materialLabel('p1:8'), 'Twigs', 'a plant of both groups: one name');
+  assert.equal(materialLabel('p2:8'), 'p2:8', 'the retired southern row is no material');
+  assert.deepEqual([materialCountLabel('p1:19', 3), materialCountLabel('p1:19', 1), materialCountLabel('p2:32', 2), materialCountLabel('p1:8', 5)], ['Red Roses', 'Red Rose', 'Cacti', 'Twigs']);
   const plurals = ['p1:23', 'herb:744', 'herb:749', 'herb:746', 'herb:755', 'herb:745'].map((key) => materialCountLabel(key, 3));
   assert.deepEqual(plurals, ['Red Poppies', 'Comberries', 'Hackle-Lo Leaves', 'Fire Petals', 'Moon Sugar', 'Corkbulb Roots'], 'an herb\'s plural: -ies, leaves, an s kept, a mass, an s');
   assert.deepEqual([foodTemplate('food:apple', true), foodTemplate('food:apple', false), foodTemplate('food:orange', true), foodTemplate('food:egg', true), foodTemplate('food:mushroom', false)], [532, FT.Apple, 533, FT.Egg, FT.Mushroom]);
@@ -245,12 +245,12 @@ test('PROF1 DONE WHEN: an herb picked online reaches DFU\'s potion maker by the 
   const r = await book.harvest({ node, kind: 'herbs', climate: 228, region: 20, act: { clean: false, bruised: false }, at: NOON - 1 });
   assert.equal(r.ok, true, JSON.stringify(r));
   const key = herbKey(9, 20);
-  assert.equal(key, 'p2:9', 'Sentinel is Redguard ground: southern Green Leaves');
+  assert.equal(key, 'p1:9', 'Sentinel is Redguard ground: still the one Green Leaves');
   const pack = { items: [] };
   const w = await book.withdraw(key, 1, (k, n) => withdrawIntoPack(pack, k, n));
   assert.equal(w.ok, true);
   const leaves = pack.items[0];
-  assert.deepEqual([leaves.group, leaves.templateIndex], ['PlantIngredients2', 9]);
+  assert.deepEqual([leaves.group, leaves.templateIndex], ['PlantIngredients1', 9]);
   assert.equal(isIngredient(leaves), true, 'the potion maker lists it among its ingredients (ItemHelper.IsIngredient)');
   const chameleon = POTION_RECIPES.find((p) => p.name === 'chameleonForm');
   assert.ok(chameleon.ingredients.includes(leaves.templateIndex));
@@ -306,7 +306,7 @@ test('PROF1 faces: the toasts - four at most, three seconds each (PROF0 8); the 
   assert.equal(q.lines.length, 0);
   const stores = new Map([['p1:19', { material: 'p1:19', own: 3, bought: 0 }], ['p1:9', { material: 'p1:9', own: 10, bought: 2 }], ['food:egg', { material: 'food:egg', own: 1, bought: 0 }]]);
   const nameOf = (k) => materialLabel(k, false);
-  assert.deepEqual(storesRows(stores, {}, nameOf).map((r) => r.name), ['Egg', 'Green Leaves (northern)', 'Red Rose'], 'by tier, then name');
+  assert.deepEqual(storesRows(stores, {}, nameOf).map((r) => r.name), ['Egg', 'Green Leaves', 'Red Rose'], 'by tier, then name');
   assert.deepEqual(storesRows(stores, { family: 'food' }, nameOf).map((r) => r.name), ['Egg']);
   assert.deepEqual(storesRows(stores, { query: 'rose' }, nameOf).map((r) => r.name), ['Red Rose']);
   assert.deepEqual(storesRows(stores, { sort: 'count' }, nameOf).map((r) => r.total), [12, 3, 1]);

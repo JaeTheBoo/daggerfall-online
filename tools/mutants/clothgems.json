@@ -46,10 +46,10 @@
     ]
   },
   {
-    "name": "CLOTHGEMS-linen-one-land",
+    "name": "CLOTHGEMS-linen-the-southern-row",
     "file": "src/net/professionLaw.js",
-    "old": "  ...Object.keys(PLANT_GROUPS).map((g) =>",
-    "new": "  ...['p1'].map((g) =>",
+    "old": "recipe('weave:linen-north', LINEN.key, [[`p1:${LINEN_FIBRE}`, LINEN_IN]], { station: 'loom', xp: null }),",
+    "new": "recipe('weave:linen-north', LINEN.key, [[`p2:${LINEN_FIBRE}`, LINEN_IN]], { station: 'loom', xp: null }),",
     "tests": [
       "test/net/clothgems_law.test.js",
       "test/systems/clothgems_client.test.js"

@@ -26,34 +26,30 @@ import { material } from '../../src/net/nodeLaw.js';
 
 // ─── THE DISHES (9.3) ────────────────────────────────────────────────
 
-test('PROF9 law: the four dishes of 9.3 (4.8\'s 685-688) - their inputs as 9.3 writes them, every one a Stores material; the Stew and the Supper at rank 0, the Tart at 10, the Feast at 70; a dish of a two-group herb twice (the northern herb\'s, the southern\'s), the feast once; Cooking\'s, a dish, the Dishes family; after every other recipe', () => {
+test('PROF9 law: the four dishes of 9.3 (4.8\'s 685-688) - their inputs as 9.3 writes them, every one a Stores material; the Stew and the Supper at rank 0, the Tart at 10, the Feast at 70; each dish one recipe, its herb one row; Cooking\'s, a dish, the Dishes family; after every other recipe', () => {
   assert.deepEqual(DISHES.map((d) => [d.id, d.name, d.templateIndex, d.tier, d.herb]), [
     ['stew', 'Hunter\'s Stew', 685, 1, 13], ['supper', 'Fisherman\'s Supper', 686, 1, 9], ['tart', 'Orchard Tart', 687, 2, 17], ['feast', 'Feast of the Hearth', 688, 6, null],
   ]);
   assert.deepEqual([...DISH_TEMPLATES], [685, 686, 687, 688]);
   assert.deepEqual(COOKING_RECIPES.map((r) => [r.id, r.name, r.kind, r.family, r.profession, r.templateIndex, r.material, r.tier, r.rank, r.inputs.map((i) => `${i.n} ${i.key}`).join()]), [
-    ['stew:north', 'Hunter\'s Stew (northern Root Bulb)', 'dish', 'dishes', 'cooking', 685, 0, 1, 0, '2 food:meat,1 food:mushroom,1 p1:13'],
-    ['stew:south', 'Hunter\'s Stew (southern Root Bulb)', 'dish', 'dishes', 'cooking', 685, 0, 1, 0, '2 food:meat,1 food:mushroom,1 p2:13'],
-    ['supper:north', 'Fisherman\'s Supper (northern Green Leaves)', 'dish', 'dishes', 'cooking', 686, 0, 1, 0, '2 food:fish,1 food:egg,1 p1:9'],
-    ['supper:south', 'Fisherman\'s Supper (southern Green Leaves)', 'dish', 'dishes', 'cooking', 686, 0, 1, 0, '2 food:fish,1 food:egg,1 p2:9'],
-    ['tart:north', 'Orchard Tart (northern Yellow Berries)', 'dish', 'dishes', 'cooking', 687, 0, 2, 10, '2 food:apple,1 food:egg,1 p1:17'],
-    ['tart:south', 'Orchard Tart (southern Yellow Berries)', 'dish', 'dishes', 'cooking', 687, 0, 2, 10, '2 food:apple,1 food:egg,1 p2:17'],
+    ['stew:north', 'Hunter\'s Stew', 'dish', 'dishes', 'cooking', 685, 0, 1, 0, '2 food:meat,1 food:mushroom,1 p1:13'],
+    ['supper:north', 'Fisherman\'s Supper', 'dish', 'dishes', 'cooking', 686, 0, 1, 0, '2 food:fish,1 food:egg,1 p1:9'],
+    ['tart:north', 'Orchard Tart', 'dish', 'dishes', 'cooking', 687, 0, 2, 10, '2 food:apple,1 food:egg,1 p1:17'],
     ['feast:hearth', 'Feast of the Hearth', 'dish', 'dishes', 'cooking', 688, 0, 6, 70, '4 food:meat,4 food:fish,2 food:apple,2 food:orange,2 food:mushroom,2 food:egg'],
   ]);
   assert.equal(TIER_RANKS[5], 70, '9.3: the feast at rank 70');
-  // every input is a Stores material the law knows: C&C's foods and DFU's plants of both groups
+  // every input is a Stores material the law knows: C&C's foods and DFU's plants
   for (const r of COOKING_RECIPES) for (const i of r.inputs) assert.ok(FOOD_KEYS.includes(i.key) || material(i.key)?.family === 'herbs', i.key);
-  for (const t of [13, 9, 17]) assert.ok(PLANT_GROUP_TEMPLATES.p1.includes(t) && PLANT_GROUP_TEMPLATES.p2.includes(t), `template ${t} grows north and south`);
-  assert.deepEqual(RECIPES.slice(-7 - 504, -504), [...COOKING_RECIPES]);   // PIN MOVED (CLOTH-GEMS): the jeweller's 504, every grade of every gem   // PIN MOVED (PROF10): the jeweller's 120 pieces come after the dishes
+  for (const t of [13, 9, 17]) assert.ok(PLANT_GROUP_TEMPLATES.p1.includes(t) && !PLANT_GROUP_TEMPLATES.p2.includes(t), `template ${t} is one row, north and south`);
+  assert.deepEqual(RECIPES.slice(-4 - 504, -504), [...COOKING_RECIPES]);   // PIN MOVED (CLOTH-GEMS): the jeweller's 504, every grade of every gem   // PIN MOVED (PROF10): the jeweller's 120 pieces come after the dishes
   assert.equal(new Set(RECIPES.map((r) => r.id)).size, RECIPES.length, 'every id its own');
-  assert.equal(recipeById('tart:south'), COOKING_RECIPES[5]);
+  assert.equal(recipeById('tart:south'), COOKING_RECIPES[2], 'a retired southern dish reads as the one dish');
   assert.deepEqual([dishOf('stew')?.id, dishOf('stew:south')?.id, dishOf(688)?.id, dishOf('stewed:x'), dishOf(684), dishOf(null)], ['stew', 'stew', 'feast', null, null, null]);
   assert.deepEqual([recipeOpen(recipeById('tart:north'), 9), recipeOpen(recipeById('tart:north'), 10), recipeOpen(recipeById('feast:hearth'), 69), recipeOpen(recipeById('feast:hearth'), 70)], [false, true, false, true]);
   assert.ok(COOKING_RECIPES.every((r) => firstCraftPays(r)), 'gathered goods: the first time\'s 500 pays');
-  // AUDIT PROF-541 R2-S7: a dish's first craft its dish's, whichever herb's way - north and south one key
-  // PIN MOVED (CRAFT2): a first craft is its pattern at its tier's - a dish's two herbs' ways one dish still; the three
-  // fletchings one quiver now; a jewel its piece and its base's tier (`ring:gold` is `ring@3`)
-  assert.deepEqual(COOKING_RECIPES.map((r) => firstCraftKey(r)), ['stew@1', 'stew@1', 'supper@1', 'supper@1', 'tart@2', 'tart@2', 'feast@6']);
+  // a first craft is its pattern at its tier's: a dish its dish, the two fletchings one quiver, a jewel its piece and
+  // its base's tier (`ring:gold` is `ring@3`)
+  assert.deepEqual(COOKING_RECIPES.map((r) => firstCraftKey(r)), ['stew@1', 'supper@1', 'tart@2', 'feast@6']);
   assert.deepEqual([firstCraftKey(recipeById('arrows:north')), firstCraftKey(recipeById('ring:gold:ruby'))], ['arrows@1', 'ring@3'], 'the arrows one pattern; a jewel its piece and base');
 });
 
@@ -132,7 +128,7 @@ test('PROF9 law: Cooking\'s XP follows the rank - 20 x the rank\'s own tier a co
   assert.deepEqual([0, 10, 25, 40, 55, 70, 90, 100].map((r) => cookXp(r)), [20, 40, 60, 80, 100, 120, 140, 140]);
   assert.deepEqual([0, 55, 100].map((r) => cookXp(r, { clean: true })), [30, 150, 210]);
   for (const r of [0, 33, 77, 100]) assert.equal(cookXp(r), 20 * topTierOf(r));
-  assert.deepEqual(COOKING_RECIPES.map((r) => firstCraftXp(r)), [3171, 3171, 3171, 3171, 3171, 3171, 3171]);   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp), no longer a flat 500 - every dish Provisioning's 3,171
+  assert.deepEqual(COOKING_RECIPES.map((r) => firstCraftXp(r)), [3171, 3171, 3171, 3171]);   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp), no longer a flat 500 - every dish Provisioning's 3,171
 });
 
 // ─── THE PAN (9.4) ───────────────────────────────────────────────────

@@ -83,27 +83,28 @@ test('PROF12 law: THE APOTHECARIES\' SEVENTEEN (4.5\'s sixteen, then DFU\'s Pear
   assert.equal(stockOf('essence:arcane'), null, 'Essence is never sold by a counter');
 });
 
-test('PROF12 law: THE CAULDRON - every ingredient of the twenty held in the Stores (an herb its northern and southern, the rest its one row); DFU\'s own hash decides (any order), a wrong ingredient, size or key none; the station fills from the group held more of; no 500 for a cauldron wholly of the counter\'s goods (Water Breathing, Levitation)', () => {
+test('PROF12 law: THE CAULDRON - every ingredient of the twenty held in the Stores, each its one row (a plant of both groups the northern\'s); DFU\'s own hash decides (any order), a wrong ingredient, size or key none; the station fills from that row; no 500 for a cauldron wholly of the counter\'s goods (Water Breathing, Levitation)', () => {
   for (const p of POTIONS) for (const t of p.ingredients) assert.ok(ingredientKeys(t).length, `${p.id}: ${t}`);
-  assert.deepEqual(ingredientKeys(16), ['p1:16', 'p2:16']);
+  assert.deepEqual(ingredientKeys(16), ['p1:16']);
   assert.deepEqual(ingredientKeys(14), ['p1:14']);
   assert.deepEqual(ingredientKeys(32), ['p2:32']);
   assert.deepEqual([ingredientKeys(65), ingredientKeys(3), ingredientKeys(77), ingredientKeys(56), ingredientKeys(42), ingredientKeys(999)],
     [['metal:mercury'], ['gem:diamond'], ['reagent:pearl'], ['part:tooth'], ['reagent:troll-blood'], []]);
-  assert.deepEqual([keyTemplate('p2:16'), keyTemplate('p1:32'), keyTemplate('metal:mercury'), keyTemplate('reagent:ivory'), keyTemplate('gem:siege'), keyTemplate(null)], [16, null, 65, 76, null, null]);
+  assert.deepEqual([keyTemplate('p1:16'), keyTemplate('p1:32'), keyTemplate('metal:mercury'), keyTemplate('reagent:ivory'), keyTemplate('gem:siege'), keyTemplate(null)], [16, null, 65, 76, null, null]);
   const h = potionById('healing');
   const keys = ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'];
   assert.deepEqual(brewSpends(h, keys), keys.map((key) => ({ key, n: 1 })));
   assert.deepEqual(brewSpends(h, [...keys].reverse())?.length, 4, 'any order');
-  assert.deepEqual(brewSpends(h, ['p2:16', ...keys.slice(1)])?.[0], { key: 'p2:16', n: 1 }, 'the southern Red Berries too');
+  assert.equal(keyTemplate('p2:16'), null, 'the retired southern Red Berries row is no key');
+  assert.equal(brewSpends(h, ['p2:16', ...keys.slice(1)]), null);
   assert.equal(brewSpends(h, ['p1:9', ...keys.slice(1)]), null);
   assert.equal(brewSpends(h, keys.slice(1)), null);
   assert.equal(brewSpends(h, [...keys, 'metal:mercury']), null);
   assert.equal(brewSpends(h, 'p1:16'), null);
   assert.equal(brewSpends(null, keys), null);
   assert.deepEqual(brewSpends(potionById('purification'), ['gem:diamond', 'p2:31', 'reagent:ectoplasm', 'reagent:mummy-wrappings', 'part:tooth', 'reagent:rain-water', 'reagent:elixir-vitae', 'reagent:nectar']).length, 8, 'the eight-ingredient purification');
-  assert.deepEqual(brewKeys(h, (k) => ({ 'p2:16': 3, 'p1:16': 1 })[k] ?? 0), ['p2:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury']);
-  assert.deepEqual(brewKeys(h, () => 0)[0], 'p1:16', 'the northern on a tie');
+  assert.deepEqual(brewKeys(h, (k) => ({ 'p1:16': 3 })[k] ?? 0), keys);
+  assert.deepEqual(brewKeys(h, () => 0), keys, 'the same rows when none is held');
   assert.deepEqual(POTIONS.filter((p) => !brewFirstPays(p)).map((p) => p.id), ['waterBreathing', 'levitation']);
   assert.equal(brewFirstPays(null), false);
 });

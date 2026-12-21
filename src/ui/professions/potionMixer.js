@@ -201,9 +201,8 @@ export class PotionMixerWindow {
 
   /** Puts `key` in the cauldron: two to four ingredients, each once. @param {string} key */
   add(key) {
-    if (this.mixing || this.slots.includes(key) || this.slots.length >= MIX_INGREDIENTS_MOST) return;
-    const template = mixTemplateOfKey(key);
-    if (this.slots.some((k) => mixTemplateOfKey(k) === template)) {
+    if (this.mixing || this.slots.length >= MIX_INGREDIENTS_MOST) return;
+    if (this.slots.includes(key)) {
       this.word = mixErrorLine('same');
       return;
     }

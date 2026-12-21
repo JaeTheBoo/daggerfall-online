@@ -91,8 +91,8 @@ export function brewSpends(potion, keys) {
   for (const k of /** @type {string[]} */ (keys)) out.set(k, (out.get(k) ?? 0) + 1);
   return [...out].map(([key, n]) => ({ key, n }));
 }
-/** The cauldron a station fills for a potion from what the Stores hold (`held(key)`): each ingredient's key, an herb's the
- *  group the Stores hold more of (the northern on a tie). */
+/** The cauldron a station fills for a potion from what the Stores hold (`held(key)`): each ingredient's key, the one
+ *  the Stores hold most of where it has more than one. */
 export function brewKeys(potion, held = (/** @type {string} */ k) => 0) {
   if (!potion) return [];
   return potion.ingredients.map((t) => {

@@ -29,6 +29,7 @@ import { BAG_KG_LIMIT, BAG_WORDS, CARRIED_MAX, hasBag, isBagItem, depositOrderOk
 import { HERB_STORE_KEYS, FOOD_KEYS, MINED_KEYS, LOOSE_ONLY_KEYS, withdrawable } from '../net/professionLaw.js'; // CLOTH-GEMS: and the loose door's graded gems
 import { material } from '../net/nodeLaw.js';
 import { mintMaterialItem, withdrawIntoPack } from './professions/profItems.js';
+import { plantItemGroup } from './item/itemTemplatesData.js';
 import {
   addItem,
   totalWeight,
@@ -65,7 +66,8 @@ export function materialKeys() {
 
 /** @type {Map<string, string>|null} `group|templateIndex` -> the material key. */
 let _byItem = null;
-const itemKey = (it) => `${it?.group}|${it?.templateIndex}`;
+// a southern plant an old save or another player still holds is the one ingredient its northern twin is
+const itemKey = (it) => `${plantItemGroup(it?.group, it?.templateIndex)}|${it?.templateIndex}`;
 /** THE MAP FROM AN ITEM TO ITS MATERIAL, built by minting each material - both ways a food mints (Climates & Calories
  *  on or off) - so it is the mint's own inverse. A key with no pack form (the Ram Kit, Arcane Essence) has none. */
 function byItem() {

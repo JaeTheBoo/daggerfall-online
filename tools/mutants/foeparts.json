@@ -112,16 +112,6 @@
     "why": "Other people carry a herb 2 in 100."
   },
   {
-    "name": "FOE-PARTS-one-group-for-every-region",
-    "file": "src/systems/loot/foeParts.js",
-    "old": "const plant = plantGroupFor(template, region ?? 0);",
-    "new": "const plant = plantGroupFor(template, 0);",
-    "tests": [
-      "test/systems/foeparts.test.js"
-    ],
-    "why": "A Daggerfall plant is its region's group's."
-  },
-  {
     "name": "FOE-PARTS-the-cap-left",
     "file": "src/systems/loot/foeParts.js",
     "old": "  if (Number.isInteger(entity.lootCap)) entity.lootCap = /** @type {number} */ (entity.lootCap) + items.length;\n",

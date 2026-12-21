@@ -172,9 +172,9 @@ test("a body's finds: each part on its own die, then a herb's die and its draw; 
   assert.deepEqual(rollFoeFinds(M.Lich, null, dice(0.05, 0.249)).map((find) => find.templateIndex), [39]);
 });
 
-test("a herb find is a Daggerfall plant in its region's group, as a patch gives it, and any other herb in its template's (mutants: one group for every region; a new herb in a plant's group)", () => {
+test("a herb find is a Daggerfall plant in its one group, as a patch gives it, and any other herb in its template's (mutants: a new herb in a plant's group)", () => {
   assert.deepEqual(herbFind(RED_BERRIES, BRETON), { group: 'PlantIngredients1', templateIndex: RED_BERRIES });
-  assert.deepEqual(herbFind(RED_BERRIES, REDGUARD), { group: 'PlantIngredients2', templateIndex: RED_BERRIES });
+  assert.deepEqual(herbFind(RED_BERRIES, REDGUARD), { group: 'PlantIngredients1', templateIndex: RED_BERRIES }, 'one ingredient north and south');
   assert.deepEqual(herbFind(CORKBULB, MORROWIND), { group: 'UselessItems2', templateIndex: CORKBULB });
   const herbs = [{ herb: RED_BERRIES, tier: 1, weight: 1 }, { herb: CORKBULB, tier: 5, weight: 1 }];
   assert.equal(groundHerb({ herbs, region: BRETON }, () => 0)?.templateIndex, RED_BERRIES, 'the draw by rarity: the Common first');

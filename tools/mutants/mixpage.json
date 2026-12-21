@@ -434,8 +434,8 @@
   {
     "name": "POTION-MAKER-same-ingredient-twice",
     "file": "src/ui/professions/potionMixer.js",
-    "old": "if (this.slots.some((k) => mixTemplateOfKey(k) === template)) {",
-    "new": "if (false) {",
+    "old": "    if (this.slots.includes(key)) {\n      this.word = mixErrorLine('same');\n",
+    "new": "    if (this.slots.includes(key)) {\n",
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]

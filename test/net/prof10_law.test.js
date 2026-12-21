@@ -68,7 +68,7 @@ test('PROF10 law: the jeweller\'s bench\'s 504 recipes (CLOTH-GEMS: every grade 
   assert.deepEqual([TIER_RANKS[0], TIER_RANKS[2], TIER_RANKS[4], TIER_RANKS[5]], [0, 25, 55, 70]);
   for (const r of JEWELCRAFTING_RECIPES) for (const i of r.inputs) assert.ok(material(i.key), `${r.id}: ${i.key} a Stores material`);
   assert.deepEqual(RECIPES.slice(-504), [...JEWELCRAFTING_RECIPES]);   // PIN MOVED (CLOTH-GEMS): 504
-  assert.deepEqual(RECIPES.slice(-511, -504), [...COOKING_RECIPES]);
+  assert.deepEqual(RECIPES.slice(-508, -504), [...COOKING_RECIPES]);
   assert.equal(new Set(RECIPES.map((r) => r.id)).size, RECIPES.length, 'every id its own');
   assert.deepEqual([recipeOpen(recipeById('ring:gold'), 24), recipeOpen(recipeById('ring:gold'), 25), recipeOpen(recipeById('torc:platinum'), 54), recipeOpen(recipeById('torc:platinum'), 55),
     recipeOpen(recipeById('wand:ironwood:jade'), 69), recipeOpen(recipeById('wand:ironwood:jade'), 70), recipeOpen(recipeById('clothamulet:linen:jade'), 0)], [false, true, false, true, false, true, true]);

@@ -55,7 +55,7 @@ test('DECOR2a the piece\'s law: which item an own piece shows is the game\'s own
 
 // ─── WHAT CAN STAND ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-test('DECOR2a what of the pack can stand, and as what: a statue, a painting, a gem, a lit candle, a book, a plant - each as Daggerfall\'s own world picture (the item\'s own first: an artifact\'s, a potion\'s bottle), lit where the catalogue\'s would be; never anything worn, a quest\'s, a summoned thing, a map, a weapon or armour (they are mounted), coin, a vehicle, a deed, a letter of credit, the spellbook, or anything without a picture; named from its numbers alone as the list names it - an artifact\'s own, a book\'s title, a plant\'s northern or southern, a blade\'s material (mutants: a worn item listed, a weapon stood, the spellbook set down, the template\'s picture over the item\'s own, the group dropped, the artifact index misread, a message kept on a statue)', () => {
+test('DECOR2a what of the pack can stand, and as what: a statue, a painting, a gem, a lit candle, a book, a plant - each as Daggerfall\'s own world picture (the item\'s own first: an artifact\'s, a potion\'s bottle), lit where the catalogue\'s would be; never anything worn, a quest\'s, a summoned thing, a map, a weapon or armour (they are mounted), coin, a vehicle, a deed, a letter of credit, the spellbook, or anything without a picture; named from its numbers alone as the list names it - an artifact\'s own, a book\'s title, a plant\'s one name north or south, a blade\'s material (mutants: a worn item listed, a weapon stood, the spellbook set down, the template\'s picture over the item\'s own, the group dropped, the artifact index misread, a message kept on a statue)', () => {
   const s = decorStandOf(statue());
   assert.deepEqual(s, { flat: [202, 5], light: null, item: { t: 265, g: 10, m: null, v: null, a: null, p: null } });
   const c = decorStandOf(candles());
@@ -92,8 +92,8 @@ test('DECOR2a what of the pack can stand, and as what: a statue, a painting, a g
   } finally { setMagicItemTemplates(null); }
   assert.equal(decorItemName(decorStandOf(star).item), 'Ruby', 'MAGIC.DEF unread: the template\'s');
   assert.equal(decorItemName({ t: 277, g: 7, p: 5 }), bookTitle(5));
-  assert.equal(decorItemName({ t: 8, g: 15 }), 'Twigs (northern)');
-  assert.equal(decorItemName({ t: 8, g: 16 }), 'Twigs (southern)');
+  assert.equal(decorItemName({ t: 8, g: 15 }), 'Twigs');
+  assert.equal(decorItemName({ t: 8, g: 16 }), 'Twigs', 'a plant of both groups is one ingredient, one name');
   assert.match(decorItemName({ t: 120, g: 3, m: 7 }), /^Ebony Longsword$/);
   assert.equal(decorItemName({ t: 99999 }), null);
   assert.equal(decorItemName({ t: -1 }), null);

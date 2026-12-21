@@ -310,7 +310,6 @@ test('THE CAULDRON: each effect in a box, one the mixer cannot read yet a "?" un
     ['p1:8', 1],
     ['p1:13', 5],
     ['p1:16', 5],
-    ['p2:16', 5],
     ['gem:ruby', 2],
     ['gem:sapphire', 2],
     ['gem:diamond', 2],
@@ -357,8 +356,8 @@ test('THE CAULDRON: each effect in a box, one the mixer cannot read yet a "?" un
   const { p, asked } = stubProvider({ held, rank: 50 });
   const m = standMaker(p);
   m.w.add('p1:16');
-  m.w.add('p2:16');
-  assert.deepEqual(m.w.slots, ['p1:16'], "one ingredient under both its groups' keys");
+  m.w.add('p1:16');
+  assert.deepEqual(m.w.slots, ['p1:16'], 'one ingredient once');
   assert.equal(m.word()?.text, mixErrorLine('same'));
   assert.equal(mixErrorLine('same'), 'Each ingredient can go in only once.');
   m.tile('pot', 'p1:16').act();
@@ -377,7 +376,7 @@ test('THE CAULDRON: each effect in a box, one the mixer cannot read yet a "?" un
       .tiles('ingr')
       .items.filter((x) => x.disabled)
       .map((x) => x.label),
-    ['gem:diamond', 'p1:8', 'p2:16'].filter((k) => !m.w.slots.includes(k)),
+    ['gem:diamond', 'p1:8'].filter((k) => !m.w.slots.includes(k)),
     'the rest wait while the cauldron is full',
   );
   assert.deepEqual(m.view().blocks[0].items[1], ['In the cauldron', '4 / 4']);
