@@ -106,7 +106,7 @@ test('what the tables may name: every raw tier 4 to 6 ore, metal and log the cod
   }
   for (const choice of herbs) assert.ok(takes({ kind: 'herb', herb: choice.herb, tier: choice.rarity, weight: 1 }), `plant ${choice.herb}`);
   assert.ok(!takes({ kind: 'herb', herb: WHITE_ROSE }), 'a herb row by chance alone, as before herbs drew by weight');
-  assert.equal(herbs.length, 103, 'every herb the land grows');
+  assert.equal(herbs.length, 107, 'every herb the land grows');
   assert.ok(!materials.some((choice) => /^(ingot|plank|wood):/.test(choice.material)), 'never an ingot, a plank or Heartwood');
   assert.deepEqual(herbs.find((choice) => choice.herb === WHITE_ROSE), { herb: WHITE_ROSE, name: 'White Rose', rarity: 2 });
   assert.deepEqual(herbs.find((choice) => choice.herb === 786), { herb: 786, name: 'Hist Sap', rarity: 5 }, 'a herb of the land\'s own');

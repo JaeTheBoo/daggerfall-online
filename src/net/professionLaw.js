@@ -469,13 +469,9 @@ export const HERB_ACT = Object.freeze({
   botanist: 1.5,
   wet: 0.8,
 }); // AUDIT GATHER F7: `wet` - rain wets the herbs, the steady window -20% (5.3)
-/** The Basket's search: three finds glint in turn, each `glintS` long (`masterGlintS` at Master), a `gapS` between. */
-export const BASKET_ACT = Object.freeze({ finds: 3, glintS: 1.0, masterGlintS: 1.4, gapS: 0.4 });
 /** The attribute bands' widening of an act's window (FORAGE0 14.4), by Foraging's own band. */
 export const ACT_BANDS = Object.freeze([0.85, 1.0, 1.15, 1.3]);
 export const actBand = (attribute) => ACT_BANDS[attributeBand(attribute)];
-/** The Basket's step by finds: all three +50%, two +25%, fewer none (FORAGE0 14.6). */
-export const basketStep = (finds) => (finds >= 3 ? 1.5 : finds === 2 ? 1.25 : 1);
 
 // ─── THE MATERIALS PROF1 STORES (PROF0 4.3, 4.8; FORAGE0 14.6) ───────
 
@@ -512,9 +508,20 @@ export function plantGroupFor(templateIndex, region) {
 }
 /** Forestry's Resin, which a patch grows too: the Stores keep it as the woods' find (RESIN). */
 const RESIN_TEMPLATE = 653;
-/** The herbs that are not Daggerfall's plants nor Resin: each its own Stores row, `herb:745` (Corkbulb Root). */
+/** Foraging's four foods, by template, as the Stores keep them: each grows at its own nodes. */
+export const FOOD_HERBS = Object.freeze(
+  new Map([
+    [1608, 'food:apple'],
+    [1609, 'food:orange'],
+    [1610, 'food:mushroom'],
+    [1611, 'food:egg'],
+  ]),
+);
+/** The herbs that are not Daggerfall's plants, Resin nor a food: each its own Stores row, `herb:745` (Corkbulb Root). */
 const NEW_HERBS = new Set(
-  HERB_LANDS.filter((land) => !land.dfu && land.herb !== RESIN_TEMPLATE).map((land) => land.herb),
+  HERB_LANDS.filter((land) => !land.dfu && land.herb !== RESIN_TEMPLATE && !FOOD_HERBS.has(land.herb)).map(
+    (land) => land.herb,
+  ),
 );
 /** Every new herb's Stores key, by template. */
 export const HERB_KEYS = Object.freeze([...NEW_HERBS].map((template) => `herb:${template}`));
@@ -529,14 +536,15 @@ const newHerbOfKey = (key) => {
   return m && NEW_HERBS.has(Number(m[1])) ? Number(m[1]) : null;
 };
 /** An herb's material key: a plant's group and template, `p1:19` (Red Rose); a new herb's own, `herb:745`; Resin's
- *  the woods' - or null for a template no patch grows. */
+ *  the woods'; a food's its own - or null for a template no patch grows. */
 export const herbKey = (templateIndex, region) => {
   if (templateIndex === RESIN_TEMPLATE) return RESIN.key;
+  if (FOOD_HERBS.has(templateIndex)) return FOOD_HERBS.get(templateIndex) ?? null;
   if (NEW_HERBS.has(templateIndex)) return `herb:${templateIndex}`;
   const g = plantGroupFor(templateIndex, region);
   return g ? `${g}:${templateIndex}` : null;
 };
-/** The Basket's foods, as the Stores keep them - the template is chosen when one is withdrawn (FORAGE0 14.6). */
+/** The foods, as the Stores keep them: Foraging's four, picked at their nodes, and a body's or a catch's. */
 export const FOOD_KEYS = Object.freeze([
   'food:apple',
   'food:orange',
@@ -545,17 +553,6 @@ export const FOOD_KEYS = Object.freeze([
   'food:meat',
   'food:fish',
 ]); // PROF7: a body's butchery - C&C's Raw Meat, and a Slaughterfish's Raw Fish (5.2's Fishing keeps the same)
-/** Foraging's food code (BASKET_BLOCKS: 2 fruit, 3 Mushroom, 4 Egg) and the block's fruit, as a material key. */
-export const foodKey = (code, fruit) =>
-  code === 2
-    ? fruit === 'Apple'
-      ? 'food:apple'
-      : 'food:orange'
-    : code === 3
-      ? 'food:mushroom'
-      : code === 4
-        ? 'food:egg'
-        : null;
 /** Marks value by tier (PROF0 4.8) - an herb's by its own rarity: 40 over its rarity's weight in a patch's draw
  *  (commonDraws.js HERB_RARITY_WEIGHTS), so a patch's worth is the same at each rarity. */
 export const TIER_VALUES = Object.freeze([1, 2, 4, 6, 9, 14, 40]);

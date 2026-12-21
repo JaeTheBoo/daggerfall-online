@@ -102,7 +102,7 @@ test('REGIONAL: a province\'s own herbs grow on its climates at NATIVE_WEIGHT; t
   assert.deepEqual(bay(ANTICLERE, CLIMATES.Rainforest).filter(([herb]) => herb > 32), [[796, 1, 1]]);
   assert.deepEqual(regionHerbs(CLIMATES.Woodlands, null), []);
   assert.ok(HERB_LANDS.every((land) => land.rarity >= 1 && land.rarity <= 5 && land.climates.length > 0 && land.homes.length > 0), 'every herb grows somewhere, at a rarity');
-  assert.equal(HERB_LANDS.length, 103);
+  assert.equal(HERB_LANDS.length, 107);
 });
 
 test('REGIONAL: a patch\'s herbs are its climate\'s everywhere herbs and its region\'s; a region\'s row stands in for its climate\'s; unread ground the everywhere herbs alone, Uncommon at most', () => {

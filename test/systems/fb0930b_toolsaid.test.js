@@ -10,12 +10,12 @@
 // care about DFU. We're our own thing now." TOOL-USE: online, while the professions are the account's, the Wood-Axe,
 // the Pick-Axe, the Sickle, the Basket and the Fishing-Net are the professions' tools. Used from the hotbar or a quick
 // slot at a node of their own kind they do what E does there (scenes/gatherHost.js useTool - the act, or what the node
-// needs): the axe fells the tree, the pick mines the vein, the Sickle picks the herbs and the Basket searches for food
-// (whatever the choice key picked, which stays as it was), the net casts. Anywhere else, and from the open pack (its
-// window holds the world off), the Use gives none of the mod's yields, quests or wear: it says where the profession is
-// done, and that the tool's Use there works too. Offline and a guest's lane are the mod's 1:1; the Spade is Foraging's
-// alone. The real useItem, hotbarPress -> useQuickslot and useResultAction over `?online=1`, the real gathering host
-// and its four kinds over a stand-in book, and the Professions page's words.
+// needs): the axe fells the tree, the pick mines the vein, the Sickle or the Basket picks the herbs, the net casts.
+// Anywhere else, and from the open pack (its window holds the world off), the Use gives none of the mod's yields,
+// quests or wear: it says where the profession is done, and that the tool's Use there works too. Offline and a guest's
+// lane are the mod's 1:1; the Spade is Foraging's alone. The real useItem, hotbarPress -> useQuickslot and
+// useResultAction over `?online=1`, the real gathering host and its four kinds over a stand-in book, and the Professions
+// page's words.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,6 +40,7 @@ import { treeKind, AXE_HAND } from '../../src/scenes/treeHost.js';
 import { fishKind } from '../../src/scenes/fishHost.js';
 import { trees, veins, dungeonVeins, utcDayOfMs } from '../../src/net/nodeLaw.js';
 import { CHOP_ACT, FISH_ACT, HERB_ACT } from '../../src/net/professionLaw.js';
+import { createHerbAct } from '../../src/systems/herbAct.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 import { resolveHover } from '../../src/systems/worldHover.js';
 import { foldQuickLoot, plaqueStep, plaqueActionFor } from '../../src/systems/quickLoot.js';
@@ -91,7 +92,7 @@ function pixelEntry() {
  * harvest asked. Foraging's host is world.js's: the world, the quests a Use starts, and `professionUse` the gathering
  * host's `useTool`.
  */
-async function stage({ online = true, open = true, world = {}, rank = 100, under = false } = {}) {
+async function stage({ online = true, open = true, world = {}, rank = 100, under = false, twoActs = false } = {}) {
   _resetModSettings(); heard.length = 0; qs.clearHotbar();
   globalThis.location = { search: online ? '?online=1' : '' };
   const S = { started: [], asked: [], said: [], taken: new Set(), counting: new Set(), rank, window: false, meter: null, prompt: null, used: 0, steps: [] };
@@ -117,7 +118,7 @@ async function stage({ online = true, open = true, world = {}, rank = 100, under
   const entry = pixelEntry();
   const built = new Map([[`${PX},${PY}`, entry]]);
   S.host = createGatherHost({
-    book, kinds: [herbKind({ book }), mineKind({ book }), treeKind({ book, renderer }),
+    book, kinds: [twoActs ? withSecondAct(herbKind({ book })) : herbKind({ book }), mineKind({ book }), treeKind({ book, renderer }),
       fishKind({ book, host: {
         pixel: () => ({ x: PX, y: PY }), ground: () => ({ climate: WOODS, region: GLENUMBRA }), eye, feet: () => feet, hour: () => 12,
         storm: () => false, climateAt: () => WOODS, trophy: () => false, day: () => DAY,
@@ -188,6 +189,23 @@ async function stage({ online = true, open = true, world = {}, rank = 100, under
 }
 const lineOf = (t) => PROFESSION_TOOL_HOW[t]('E', 'Up');
 
+/**
+ * PROF-MENU's two acts on one node, as a body's knife and search are: the patch's herbs, and a stand-in second act,
+ * ready while the Basket is carried, played as a common herb's hand.
+ * @param {any} kind the herb kind
+ */
+function withSecondAct(kind) {
+  return {
+    ...kind,
+    rows(p, ctx) {
+      const basket = ctx.entity.items.some((i) => i.templateIndex === FT.Basket);
+      const second = { id: 'second', harvest: 'second', verb: 'Search the patch', rest: basket ? '' : 'needs a Basket', ready: basket, profession: 'herbalism' };
+      return [{ ...kind.plan(p, ctx), id: 'herbs' }, second];
+    },
+    start: (p, plan, o) => (plan.harvest === 'second' ? { act: createHerbAct({ kind: 'hand' }), harvest: 'second', tool: null, profession: 'herbalism', label: '' } : kind.start(p, plan, o)),
+  };
+}
+
 test('TOOL-USE: the report, answered - the hotbar\'s Wood-Axe at a tree starts the act E starts there, and the tree\'s logs are asked of the service; no Wood Bundles, no ChopWoodQuest, no Foraging wear', async () => {
   const use = await stage();
   let oak, seen;
@@ -219,64 +237,37 @@ test('TOOL-USE: the report, answered - the hotbar\'s Wood-Axe at a tree starts t
   } finally { key.done(); }
 });
 
-test('TOOL-USE: at an herb patch the Sickle picks the herbs and the Basket searches for food (PROF-MENU: both the patch\'s list, its prompt the choice where no plaque stands); the Sickle\'s Use holds the steady hand; a tool\'s own harvest taken says so, never the other\'s act', async () => {
+test('TOOL-USE: at an herb patch the Sickle and the Basket each pick its herbs - an uncommon one by the steady hand, a common one by hand - and the act wears the Basket, and the Sickle where it cut; the Sickle\'s Use holds the steady hand (mutants: the Basket\'s Use refused; the Basket unworn; the Sickle worn on a common herb)', async () => {
   const s = await stage();
   try {
-    const patch = s.retier(s.nodes('herb')[0], 2);   // a Sickle's patch: the steady hand
+    const patch = s.retier(s.nodes('herb')[0], 2);   // an uncommon patch: the steady hand
     const name = templateByIndex(patch.herb).name;
+    const worn = () => [FT.Sickle, FT.Basket].map((t) => s.tools[t].currentCondition);
+    const fresh = worn();
     s.face(patch);
-    assert.deepEqual([s.prompt?.verb, s.prompt?.rest], ['Choose', `Pick ${name} / Search with the Basket`], 'PROF-MENU: no plaque - the prompt says the choice E opens');
-    // the Sickle: the herbs
+    assert.deepEqual([s.prompt?.verb, s.prompt?.rest], [`Pick ${name}`, 'Herbalism 100'], 'one harvest: no choice to open');
+    // the Sickle: the steady hand
     assert.equal(s.hotbar(FT.Sickle).kind, 'used');
     s.host.tick(0.016);
     assert.deepEqual([s.meter?.kind, s.host.handTool()], ['steady', SICKLE_HAND], 'the steady hand, DFU\'s Tanto in it');
     s.host.cancel();
     s.host.tick(0.016);
-    assert.equal(s.prompt?.verb, 'Choose', 'the choice as it stood');
     s.hotbar(FT.Sickle);
     s.play(() => ({ held: false, attack: false, choice: false }), 0.1, HERB_ACT.steadyS + 1);   // E never held: the Use holds it
     assert.deepEqual(s.asked.map((h) => [h.node, h.kind, h.act?.clean]), [[patch.key, 'herbs', true]], 'the herbs, kept still: unbruised');
-    assert.equal(s.tools[FT.Sickle].currentCondition, 49, 'the act wore the Sickle');
-    // the Basket at a fresh patch, the choice on the herbs: the food, the choice unmoved
-    const other = s.nodes('herb')[1];
+    assert.deepEqual(worn(), fresh.map((c) => c - 1), 'the act wore the Sickle and the Basket');
+    // the Basket at a common patch: by hand, the Basket worn alone
+    const other = s.retier(s.nodes('herb')[1], 1);
     s.face(other);
-    assert.equal(s.prompt?.rest, `Pick ${templateByIndex(other.herb).name} / Search with the Basket`);
     assert.equal(s.hotbar(FT.Basket).kind, 'used');
     s.host.tick(0.016);
-    assert.deepEqual([s.meter?.kind, s.meter?.label], ['basket', 'click the glint']);   // PIN MOVED (AUDIT HERB-CURSOR C3): the cursor is free to click it
-    s.host.cancel();
-    s.host.tick(0.016);
-    assert.equal(s.prompt?.rest, `Pick ${templateByIndex(other.herb).name} / Search with the Basket`, 'the choice still both');
-    s.hotbar(FT.Basket);
+    assert.deepEqual([s.meter?.kind, s.host.handTool()], ['hand', null], 'a common herb: by hand');
     s.play(() => ({ held: false, attack: false, choice: false }));
-    assert.deepEqual(s.asked.slice(1).map((h) => [h.node, h.kind]), [[other.key, 'food']]);
+    assert.deepEqual(s.asked.slice(1).map((h) => [h.node, h.kind]), [[other.key, 'herbs']]);
+    assert.deepEqual(worn(), [fresh[0] - 1, fresh[1] - 2], 'the Basket worn again, the Sickle not');
     assert.deepEqual(s.started, [], 'no Foraging quest');
     assert.deepEqual(heard.filter((l) => !l.startsWith('POPUP')), [], 'no line');
-    // a tool's own harvest gone: it says so and starts nothing - E there still takes the other
-    s.said.length = 0;
-    s.taken.add(`${other.key}|herbs`);
-    s.face(other);
-    assert.deepEqual(s.hotbar(FT.Sickle), { kind: 'refused', said: [] });
-    assert.equal(s.host.acting(), false, 'never the Basket\'s act');
-    assert.deepEqual(s.said, [`Pick ${templateByIndex(other.herb).name}: gathered today`]);
-    assert.equal(s.host.press(), true, 'E there: the Basket, as ever');
-    s.host.tick(0.016);
-    assert.equal(s.meter?.kind, 'basket');
-    s.host.cancel();
-    s.said.length = 0;
-    s.taken.delete(`${other.key}|herbs`);
-    s.taken.add(`${other.key}|food`);
-    s.face(other);
-    s.hotbar(FT.Basket);
-    assert.equal(s.host.acting(), false);
-    assert.deepEqual(s.said, ['Search with the Basket: gathered today'], 'the Basket\'s own words, never the herbs\' act');
-    s.said.length = 0;
-    s.taken.delete(`${other.key}|food`);
-    s.counting.add(`${other.key}|herbs`);
-    s.hotbar(FT.Sickle);
-    assert.deepEqual(s.said, ['That gathering is being counted.']);
     // E's steady hand is still E's hold: let go, it ends
-    s.counting.clear();
     const third = s.retier(s.nodes('herb')[2], 2);
     s.face(third);
     s.said.length = 0;
@@ -352,7 +343,7 @@ test('TOOL-USE: no node of its own kind in reach - each of the five says where i
     assert.match(lineOf(FT.WoodAxe), /^Logging is done at a tree in the wilderness: walk up to one until its acts show, then press E \(or use the Wood-Axe\)\./);   // PROF-MENU: its acts - the plaque's list, or the prompt
     assert.match(lineOf(FT.PickAxe), /ore vein or a boulder .* press E \(or use the Pick-Axe\)\.$/);
     assert.match(lineOf(FT.Sickle), /herb patch .* press E \(or use the Sickle\)\.$/);
-    assert.match(lineOf(FT.Basket), /herb patch in the wilderness for food: .* then use the Basket \(or choose Search with the Basket on the list and press E\)\.$/);   // PROF-MENU: the list, not the act choice key
+    assert.match(lineOf(FT.Basket), /herb patch .* press E \(or use the Basket\)\.$/);
     assert.match(lineOf(FT.FishingNet), /^Fishing is done in water: .* press E \(or use the Fishing-Net\)\.$/);   // PIN MOVED (ANY-HOUR): "in water by daylight" - at any hour now
     // the Wood-Axe at a patch: the patch is Herbalism's
     heard.length = 0;
@@ -476,7 +467,8 @@ test('TOOL-USE: the Professions page says a tool\'s Use at the node is the key\'
   // AUDIT (2026-10-04): PROF-MENU retired the act choice key's search - the patch's and the body's lists carry it now; and
   // BAG1's page says where a carrying book's goods go (the bag or the pack), not the Stores
   assert.doesNotMatch(GATHER_HOW.herbalism, /act choice key/);
-  assert.match(GATHER_HOW.herbalism, /the patch's list also lets you search it for food/);
+  assert.match(GATHER_HOW.herbalism, /with a Basket in your pack\. Uncommon and rarer herbs also need a Sickle\. Some herbs grow on trees\./);
+  assert.doesNotMatch(GATHER_HOW.herbalism, /food/);
   assert.doesNotMatch(src, /act choice key searches/);
   assert.match(src, /The carcass\\'s list also lets you search it\.'\)\)\);/);   // VOICE1 (PIN MOVED)   // PIN MOVED (L10N4): said through t()
   assert.match(STORES_EMPTY_CARRY_LINE, /goes into your Materials Bag or pack\. Put it in here in any town\.$/);
@@ -488,8 +480,8 @@ test('TOOL-USE: the Professions page says a tool\'s Use at the node is the key\'
 /** The plaque's frame for the host's node, as the hosts resolve it (worldHover resolveHover over the host's own namer). */
 const plaqueOf = (s, ray = null) => resolveHover(s.host.hoverHit(ray), { name: (k) => s.host.hoverName(k) });
 
-test('PROF-MENU: a patch IS the loot plaque\'s list - named, its herbs and its Basket the rows, the first lit, no prompt beside it; the lit row is what E presses, and a click presses it too, held by the press as a tool\'s Use holds it; a click with no lit row of the node\'s is not the node\'s (mutants: the prompt kept, the lit row unread, the click unheld)', async () => {
-  const s = await stage();
+test('PROF-MENU: a node IS the loot plaque\'s list - named, its acts the rows, the first lit, no prompt beside it; the lit row is what E presses, and a click presses it too, held by the press as a tool\'s Use holds it; a click with no lit row of the node\'s is not the node\'s (mutants: the prompt kept, the lit row unread, the click unheld)', async () => {
+  const s = await stage({ twoActs: true });
   try {
     const patch = s.retier(s.nodes('herb')[0], 2);   // a Sickle's patch: the steady hand
     const name = templateByIndex(patch.herb).name;
@@ -498,11 +490,11 @@ test('PROF-MENU: a patch IS the loot plaque\'s list - named, its herbs and its B
     assert.equal(s.prompt, null, 'the plaque names it - no prompt');
     const f = plaqueOf(s);
     assert.deepEqual([f.kind, f.key, f.title, f.subs, f.rows.map((r) => [r.id, r.name, r.disabled]), f.startRow ?? 0],
-      ['actions', `prof:${patch.key}`, name, ['Herbalism 100'], [['herbs', `Pick ${name}`, false], ['food', 'Search with the Basket', false]], 0]);
-    s.lit = 'food';
+      ['actions', `prof:${patch.key}`, name, ['Herbalism 100'], [['herbs', `Pick ${name}`, false], ['second', 'Search the patch', false]], 0]);
+    s.lit = 'second';
     assert.equal(s.host.press(), true);
     s.host.tick(0.016);
-    assert.equal(s.meter?.kind, 'basket', 'the lit row: the Basket');
+    assert.equal(s.meter?.kind, 'hand', 'the lit row: the second act');
     s.host.cancel();
     s.lit = null;
     assert.deepEqual([s.host.press({ click: true }), s.host.acting()], [false, false], 'a click with nothing of the node\'s lit is the ladder\'s');
@@ -515,43 +507,42 @@ test('PROF-MENU: a patch IS the loot plaque\'s list - named, its herbs and its B
   } finally { s.done(); }
 });
 
-test('PROF-MENU: a refused row says why - the herbs gathered, the Basket lit first; a row whose label says it carries no "(not now)"; a node with nothing to press yields the plaque to the ray\'s own winner in reach, and lists its refusals where none stands (mutants: refusals hidden, the start not the first pressable, the yield lost)', async () => {
-  const s = await stage();
+test('PROF-MENU: a refused row says why - a refused first row, the second lit first; a row whose label says it carries no "(not now)"; a node with nothing to press yields the plaque to the ray\'s own winner in reach, and lists its refusals where none stands (mutants: refusals hidden, the start not the first pressable, the yield lost)', async () => {
+  const s = await stage({ twoActs: true });
   try {
-    const patch = s.nodes('herb')[0];
+    const patch = s.retier(s.nodes('herb')[0], 2);
     const name = templateByIndex(patch.herb).name;
     s.plaque = true;
-    s.taken.add(`${patch.key}|herbs`);
+    s.e.items = s.e.items.filter((i) => i !== s.tools[FT.Sickle]);
     s.face(patch);
     let f = plaqueOf(s);
-    assert.deepEqual([f.rows.map((r) => [r.name, r.disabled]), f.startRow], [[[`Pick ${name} (gathered today)`, true], ['Search with the Basket', false]], 1]);
+    assert.deepEqual([f.rows.map((r) => [r.name, r.disabled]), f.startRow], [[[`Pick ${name} (needs a Sickle)`, true], ['Search the patch', false]], 1]);
     // a row whose label already says it: drawn bare
     assert.equal(resolveHover({ key: 'k', distance: 1, reach: 2 }, { name: () => ({ title: 'T', actions: [{ id: 'herbs', label: `${name} - gathered today`, disabled: true, why: '' }] }) }).rows[0].name, `${name} - gathered today`);
-    // a row refused for want of a tool: nothing to press, and a door in reach takes the plaque
-    s.taken.clear();
-    s.e.items = s.e.items.filter((i) => i !== s.tools[FT.Basket] && i !== s.tools[FT.Sickle]);
+    // every row refused for want of a tool: nothing to press, and a door in reach takes the plaque
+    s.e.items = s.e.items.filter((i) => i !== s.tools[FT.Basket]);
     const rare = s.retier(s.nodes('herb')[1], 2);
     s.face(rare);
     f = plaqueOf(s);
-    assert.deepEqual(f.rows.map((r) => [r.name, r.disabled]), [[`Pick ${templateByIndex(rare.herb).name} (needs a Sickle)`, true], ['Search with the Basket (needs a Basket)', true]]);
+    assert.deepEqual(f.rows.map((r) => [r.name, r.disabled]), [[`Pick ${templateByIndex(rare.herb).name} (needs a Basket and a Sickle)`, true], ['Search the patch (needs a Basket)', true]]);
     assert.equal(s.host.hoverHit({ key: 'door', distance: 1.2, reach: 3 }), null, 'a door in reach: the plaque the door\'s, as the press is');
     assert.ok(s.host.hoverHit({ key: 'door', distance: 9, reach: 3 }), 'a door out of reach: the node\'s refusals stand');
   } finally { s.done(); }
 });
 
 test('PROF-MENU: where no plaque stands the prompt says the choice and E opens it as a list - a pick from it starts that act, held by the press; a list that cannot open leaves E the first act, as before (mutants: the list never opened, the pick not the row, the fallback lost)', async () => {
-  const s = await stage();
+  const s = await stage({ twoActs: true });
   try {
     const patch = s.retier(s.nodes('herb')[0], 2);
     const name = templateByIndex(patch.herb).name;
     s.face(patch);
-    assert.deepEqual([s.prompt?.key, s.prompt?.verb, s.prompt?.rest], ['E', 'Choose', `Pick ${name} / Search with the Basket`]);
+    assert.deepEqual([s.prompt?.key, s.prompt?.verb, s.prompt?.rest], ['E', 'Choose', `Pick ${name} / Search the patch`]);
     let list = null;
     s.choose = (rows, pick) => { list = { rows, pick }; return true; };
-    assert.deepEqual([s.host.press(), s.host.acting(), list?.rows], [true, false, [`Pick ${name}`, 'Search with the Basket']]);
+    assert.deepEqual([s.host.press(), s.host.acting(), list?.rows], [true, false, [`Pick ${name}`, 'Search the patch']]);
     list.pick(1);
     s.host.tick(0.016);
-    assert.deepEqual([s.meter?.kind, s.meter?.byUse], ['basket', false], 'the list\'s pick: the Basket');
+    assert.deepEqual([s.meter?.kind, s.meter?.byUse], ['hand', false], 'the list\'s pick: the second act');
     s.host.cancel();
     list.pick(0);
     s.host.tick(0.016);
@@ -567,14 +558,14 @@ test('PROF-MENU: where no plaque stands the prompt says the choice and E opens i
 });
 
 test('PROF-MENU: the act choice key steps the plaque\'s light down the node\'s list, the last back to the first; with no plaque, or one row, it steps nothing (mutants: no step, no wrap)', async () => {
-  const s = await stage();
+  const s = await stage({ twoActs: true });
   try {
     const patch = s.retier(s.nodes('herb')[0], 2);
     s.plaque = true;
     s.face(patch);
     s.lit = 'herbs';
     s.input = { held: false, attack: false, choice: true }; s.host.tick(0.016);
-    s.lit = 'food';
+    s.lit = 'second';
     s.host.tick(0.016);
     s.input = { held: false, attack: false, choice: false };
     assert.deepEqual(s.steps, [1, -1]);

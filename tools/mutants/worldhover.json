@@ -29,7 +29,7 @@
   {
     "name": "WORLD-HOVER-signature-is-the-key-alone",
     "file": "src/systems/worldHover.js",
-    "old": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}`;",
+    "old": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}${f.fx ? `|fx:${f.fx.map((e) => `${e.text ?? '?'}${e.harmful ? '!' : ''}`).join('\\u001f')}` : ''}`;",
     "new": "  return `${f.key}`;",
     "tests": [
       "test/systems/worldhover.test.js",
@@ -39,8 +39,8 @@
   {
     "name": "WORLD-HOVER-signature-drops-the-sub-lines",
     "file": "src/systems/worldHover.js",
-    "old": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}`;",
-    "new": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}`;",
+    "old": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}${f.fx ? `|fx:${f.fx.map((e) => `${e.text ?? '?'}${e.harmful ? '!' : ''}`).join('\\u001f')}` : ''}`;",
+    "new": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}${f.fx ? `|fx:${f.fx.map((e) => `${e.text ?? '?'}${e.harmful ? '!' : ''}`).join('\\u001f')}` : ''}`;",
     "tests": [
       "test/systems/worldhover.test.js"
     ]
@@ -941,8 +941,8 @@
   {
     "name": "AUDIT-WH2-the-signature-stops-seeing-the-title",
     "file": "src/systems/worldHover.js",
-    "old": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}`;",
-    "new": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.subs.join('\\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}`;",
+    "old": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}${f.fx ? `|fx:${f.fx.map((e) => `${e.text ?? '?'}${e.harmful ? '!' : ''}`).join('\\u001f')}` : ''}`;",
+    "new": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.subs.join('\\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}${f.fx ? `|fx:${f.fx.map((e) => `${e.text ?? '?'}${e.harmful ? '!' : ''}`).join('\\u001f')}` : ''}`;",
     "tests": [
       "test/systems/worldhover.test.js"
     ]
@@ -950,8 +950,8 @@
   {
     "name": "AUDIT-WH2-the-signature-stops-seeing-the-tail",
     "file": "src/systems/worldHover.js",
-    "old": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}`;",
-    "new": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\\u001f')}|${rows}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}`;",
+    "old": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}${f.fx ? `|fx:${f.fx.map((e) => `${e.text ?? '?'}${e.harmful ? '!' : ''}`).join('\\u001f')}` : ''}`;",
+    "new": "  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\\u001f')}|${rows}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}${f.fx ? `|fx:${f.fx.map((e) => `${e.text ?? '?'}${e.harmful ? '!' : ''}`).join('\\u001f')}` : ''}`;",
     "tests": [
       "test/systems/worldhover.test.js"
     ],

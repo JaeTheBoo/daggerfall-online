@@ -14,7 +14,7 @@ import { PLACES } from '../../tools/lib/playGoals.mjs';
 import { botName, BOT_NAME_PREFIX } from '../../tools/lib/playWire.mjs';
 import { rolledNodes, nextNodes, dayKeyOf, laterKeyOf, poseIn, GATHER_PLACES } from '../../tools/lib/playGather.mjs';
 import { REGIONAL_DEFAULTS } from '../../src/net/regionalNodes.js';
-import { herbKey } from '../../src/net/professionLaw.js';
+import { herbKey, FOOD_HERBS } from '../../src/net/professionLaw.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 import { mapPixelOfWire } from '../../src/net/wire.js';
 
@@ -204,6 +204,7 @@ test('the gatherer stands a roll\'s nodes as the page does, in the Bay and past 
       assert.deepEqual([x, y, day, w], [roll.x, roll.y, roll.d, roll.w], node.key);
       assert.equal(node.tier, 1, 'a fresh character works the first tier alone');
       if (node.harvest !== 'herbs') assert.equal(typeof node.material, 'string');
+      else if (String(node.material).startsWith('food:')) assert.ok([...FOOD_HERBS.values()].includes(node.material), 'a food is the Stores\' food');
       else {
         assert.match(String(node.material), /^(p[12]|herb):\d+$/, 'an herb is named by its plant group or its own template');
         assert.equal(node.material, herbKey(Number(String(node.material).split(':')[1]), ground.region), 'its region\'s key');

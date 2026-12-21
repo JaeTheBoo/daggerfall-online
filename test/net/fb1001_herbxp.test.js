@@ -3,7 +3,7 @@
 // an uncommon one 7 (11 clean), and past rank 70 every herb a quarter - 3, 11 and 16 - so 70 to 100 took 107 full days
 // on confirmed ground (lane 2's measure). Fishing's haul was given the rank's own tier for the same wall (PROF8, Mac:
 // "XP follows your rank"); now a herb is picked at it too (src/net/professionLaw.js herbXpTier, the service's harvest).
-// The herb's own tier still opens it and is the harvest's row; the Basket's food keeps its tier. The law, and the real
+// The herb's own tier still opens it and is the harvest's row. The law, and the real
 // Worker over node:sqlite (test/accountDb.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -83,13 +83,3 @@ test('HERB-XP service: at rank 70 an uncommon herb picked clean is worth 135 and
   assert.equal(novice.body.xp, 15, 'rank 0 works tier 1: as it always was');
 });
 
-test('HERB-XP service: the Basket\'s food keeps its tier - at rank 70 a search with all three found is a quarter of 22, as it was (not asked) (mutants: the food at the rank\'s tier)', async () => {
-  const s = await stand();
-  const mac = await s.seated('Mac');
-  s.setXp(mac, xpForRank(70));
-  const p = patchOfTier(1);
-  const food = await s.call('/v1/prof/harvest', { ...harvestBody(mac, p), kind: 'food', act: { finds: 3 } }, mac.secret);
-  assert.equal(food.status, 200, JSON.stringify(food.body));
-  assert.equal(food.body.xp, harvestXp(1, 70, true));
-  assert.equal(food.body.xp, 5);
-});

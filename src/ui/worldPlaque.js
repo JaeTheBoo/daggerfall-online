@@ -251,6 +251,18 @@ function paint(n, f, sel = -1, stats = []) {
     sub.textContent = s;
     n.append(sub);
   }
+  if (f.fx?.length) {
+    // an ingredient's effects, one box each as its card draws them: green helps, red harms, "?" not read yet
+    const fx = document.createElement('div');
+    fx.className = 'wplaque-fx';
+    for (const e of f.fx) {
+      const box = document.createElement('span');
+      box.className = e.text == null ? 'wplaque-fxbox hid' : e.harmful ? 'wplaque-fxbox harm' : 'wplaque-fxbox good';
+      box.textContent = e.text ?? '?';
+      fx.append(box);
+    }
+    n.append(fx);
+  }
   if (f.kind === 'actions') {
     // ACT-MENU: the verbs, in the loot list's own rows - one is lit, the wheel moves it, the activate key presses it
     const list = document.createElement('div');

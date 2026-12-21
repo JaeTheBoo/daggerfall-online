@@ -119,6 +119,20 @@ export function standTrees({ px, py, day, seed = day, w, tables, climate, region
   return out;
 }
 
+/**
+ * A forest tree's pictures for a node's outline (render/nodeGlint.js): its flat in its group's batch, and its centre - the
+ * 3D tree that stands for it near the eye. Made once a batch, in `made` by the node; null where its group has no batch.
+ * @param {object} node @param {{ group: string, i: number }} flat @param {any} entry @param {WeakMap<object, any[]>} made
+ */
+export function forestPictures(node, flat, entry, made) {
+  const g = entry?.forest?.groups?.get(flat?.group);
+  const c = g?.centers?.[flat.i];
+  if (!g?.batch || !c) return null;
+  let p = made.get(node);
+  if (!p || p[0].batch !== g.batch || p[0].center !== c) made.set(node, (p = [{ batch: g.batch, first: flat.i, count: 1, centers: [c], center: c, entry }]));
+  return p;
+}
+
 /** LPT1 (bible/07-Rendering/Low-Poly-Trees.md): counts every sinking and standing of a wood's flats, so the near set of
  *  3D trees (systems/lowPolyTreesAssets.js `frame`'s `stamp`) is gathered again the frame a tree goes or comes back. */
 export const FOREST_STAMP = { n: 0 };
@@ -221,14 +235,7 @@ export function treeKind({ book, renderer = null, flatBatchAabb = null, getTextu
     mark: (n) => (goneIn(book, n.key, 'logs') ? null : n.flat?.jungle != null ? jungleTreeMark(n.flat) : TREE_MARK),   // NODE-MARKS: a standing tree; a felled one's stump none; AUDIT BANTHA1 TREE-3: a jungle tree's outside its trunk
     /** NODE-OUTLINE (render/nodeGlint.js): a standing tree's picture is its forest's own flat - and near the eye the 3D
      *  tree that stands for it, found by the flat's centre (the very array its pixel's tree set holds). */
-    picturesOf(n, entry) {
-      const g = entry?.forest?.groups?.get(n.flat?.group);
-      const c = g?.centers?.[n.flat.i];
-      if (!g?.batch || !c) return null;
-      let p = pictured.get(n);
-      if (!p || p[0].batch !== g.batch || p[0].center !== c) pictured.set(n, (p = [{ batch: g.batch, first: n.flat.i, count: 1, centers: [c], center: c, entry }]));
-      return p;
-    },
+    picturesOf: (n, entry) => forestPictures(n, n.flat, entry, pictured),
     tools: Object.freeze([FT.WoodAxe]),   // TOOL-USE: the Wood-Axe's Use at a tree is E there
     where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS),   // SETTLE-SAID
     nodeName: treeNodeName,

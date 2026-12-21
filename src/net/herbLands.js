@@ -36,7 +36,8 @@ const landOf =
 const dfu = landOf(true);
 const herb = landOf(false);
 
-/** Every herb a patch may grow, by template: Daggerfall's 25 plants, Forestry's Resin, and the 77 new herbs. */
+/** Every herb a patch may grow, by template: Daggerfall's 25 plants, Forestry's Resin, the 77 new herbs and Foraging's
+ *  four foods. */
 export const HERB_LANDS = Object.freeze([
   dfu(8, 1, ALL_YEAR, [DES, DES2, MTN, HAUNT], [EVERYWHERE]), // Twigs
   dfu(9, 1, ALL_YEAR, [SWAMP, WOOD], [EVERYWHERE]), // Green Leaves
@@ -141,7 +142,15 @@ export const HERB_LANDS = Object.freeze([
   herb(811, 2, ALL_YEAR, [MTWD], [CY, SK]), // Dragon's Tongue
   herb(812, 2, BLOOM, [WOOD], [CY]), // Foxglove Nectar
   herb(813, 1, BLOOM, [WOOD, MTWD], [CY, SK]), // Lavender
+  herb(1608, 1, ALL_YEAR, [WOOD, MTWD], [EVERYWHERE]), // Apple
+  herb(1609, 1, ALL_YEAR, [SUBT, RAIN, WOOD], [CY]), // Orange
+  herb(1610, 1, ALL_YEAR, [WOOD, MTWD, SWAMP, HAUNT, RAIN], [EVERYWHERE]), // Mushroom
+  herb(1611, 1, ALL_YEAR, [MTN, MTWD, WOOD], [EVERYWHERE]), // Egg
 ]);
+/** The plants that grow on trees, by UESP's lore: Daggerfall's twigs, leaves, pine, ginkgo, palm and fig, Forestry's
+ *  Resin, the shelf fungi Bungler's Bane and Hypha Facia, Hist Sap, the Arabesque Nut, and the Apple and Orange. A
+ *  patch of one stands at one of the forest's trees. */
+export const TREE_HERBS = Object.freeze(new Set([8, 9, 14, 27, 29, 31, 653, 741, 751, 786, 806, 1608, 1609]));
 const BY_HERB = new Map(HERB_LANDS.map((land) => [land.herb, land]));
 /** A herb's land, or null for a template no patch grows. @param {unknown} template @returns {HerbLand | null} */
 export const herbLandOf = (template) => BY_HERB.get(/** @type {number} */ (template)) ?? null;

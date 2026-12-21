@@ -268,11 +268,11 @@ test("a region's common draws of a kind: each once, its share on each of the reg
     { name: 'Tin', tier: 1, shares: 'Woodlands 20.5%' },
   ]);
   const herbs = commonTableRows(common.herb, [CLIMATES.Swamp]);
-  assert.equal(herbs.length, 6, "a herb is one row by its plant and rarity, the Swamp's six");
+  assert.equal(herbs.length, 7, "a herb is one row by its plant and rarity, the Swamp's seven");
   assert.deepEqual(
     commonTableRows(common.herb, [MOUNTAIN, CLIMATES.Swamp]).filter((row) => row.name === 'Root Bulb'),
-    [{ name: 'Root Bulb', tier: 1, shares: 'Mountain 33.3%, Swamp 19.2%' }],
-    'a Common, one draw over each climate: three Commons on the Mountain, five and a Rare in the Swamp',
+    [{ name: 'Root Bulb', tier: 1, shares: 'Mountain 25%, Swamp 16.1%' }],
+    'a Common, one draw over each climate: four Commons on the Mountain, six and a Rare in the Swamp',
   );
   assert.deepEqual(commonTableRows(common.tree, [CLIMATES.Desert]), [], 'no tree in the Desert');
   assert.deepEqual(commonTableRows(common.tree, [MOUNTAIN, CLIMATES.Rainforest]), [
@@ -294,8 +294,8 @@ test("the herbs a patch in a region draws: its climate's with the region's own, 
     assert.deepEqual(byClimate[climate].map(({ herb, tier, share }) => [herb, tier, share]), law.map(({ herb, tier, share }) => [herb, tier, share]), `climate ${climate}: the game's own shares`);
   }
   const rows = commonTableRows(byClimate, [WOODLANDS, HAUNTED]);
-  assert.deepEqual(rows.filter((row) => row.name === 'Nightshade').map((row) => [row.tier, row.shares]), [[4, 'Woodlands 2%'], [3, 'Haunted Woodlands 4.8%']], 'Very rare where the region stands it in, Rare where it does not');
-  assert.equal(rows.find((row) => row.name === 'White Rose')?.shares, 'Woodlands 6.5%', 'Uncommon at 20 of 306');
+  assert.deepEqual(rows.filter((row) => row.name === 'Nightshade').map((row) => [row.tier, row.shares]), [[4, 'Woodlands 1.4%'], [3, 'Haunted Woodlands 3.8%']], 'Very rare where the region stands it in, Rare where it does not');
+  assert.equal(rows.find((row) => row.name === 'White Rose')?.shares, 'Woodlands 4.7%', 'Uncommon at 20 of 426');
   assert.ok(!rows.some((row) => row.name === 'Hackle-Lo Leaf'), 'a weight that is no number yet is left out');
   assert.deepEqual(regionHerbDraws(undefined, resources, drawName), {}, 'no tables yet');
 });

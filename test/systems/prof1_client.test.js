@@ -1,6 +1,6 @@
 // PROF1 (2026-09-28, Mac: "Begin!") - THE PROFESSIONS' CLIENT: the book (a harvest kept until answered and never
 // counted twice, a lapse, a withdrawal minted once, a delivery's id kept across presses), the acts (the kneel, the
-// steady hand's bruise, the Basket's search, Gentle acts), a material as DFU's own item - and the done-when, driven
+// steady hand's bruise, Gentle acts), a material as DFU's own item - and the done-when, driven
 // through the real Worker: AN HERB PICKED ONLINE REACHES DFU'S POTION MAKER BY THE PACK. Then the faces: the prompt's
 // plan, the patches where nature stands, the toasts' law, the Stores page's rows, the Work tab on the minimal DOM, the
 // shelves' online exception, the act choice key, and the four hosts' wiring. bible/06-Systems/Professions-Arc.md 22.
@@ -14,7 +14,8 @@ import { standService, T0, sessionStorageOf } from '../accountDb.mjs';
 import { accountProf, SESSION_KEY, accountRefusalText } from '../../src/net/accountClient.js';
 import { createProfBook, PROF_QUEUE_MS, PROF_KEPT_KEY } from '../../src/net/profBook.js';
 import { herbPatches, nodeKey, utcDayOfMs } from '../../src/net/nodeLaw.js';
-import { herbKey, HERB_ACT, BASKET_ACT, xpForRank } from '../../src/net/professionLaw.js';
+import { herbKey, HERB_ACT, xpForRank } from '../../src/net/professionLaw.js';
+import { TREE_HERBS } from '../../src/net/herbLands.js';
 import { createHerbAct } from '../../src/systems/herbAct.js';
 import { mintMaterialItem, materialLabel, materialCountLabel, withdrawIntoPack, foodTemplate } from '../../src/systems/professions/profItems.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
@@ -189,27 +190,9 @@ test('PROF1 acts: the steady hand bruises past its window (3 degrees x the band 
   assert.equal(g.state.bruised, false, 'and the meter never says a bruise');
 });
 
-test('PROF1 acts: the Basket\'s search - three glints in turn, attack while each shows finds it; the report is the finds; Gentle acts search plainly', () => {
-  const play = (o, pressWhenShowing) => {
-    let seq = 0;
-    const a = createHerbAct({ kind: 'basket', rng: () => ((seq++ * 0.37) % 1), ...o });
-    let guard = 0;
-    while (!a.state.done && guard++ < 1000) {
-      const showing = a.state.spot >= 0;
-      a.tick(0.05, { attack: showing && pressWhenShowing(a.state.find) });
-    }
-    return a.report();
-  };
-  assert.deepEqual(play({}, () => true), { finds: 3 });
-  assert.deepEqual(play({}, (i) => i !== 1), { finds: 2 });
-  assert.deepEqual(play({}, () => false), { finds: 0 });
-  assert.deepEqual(play({ gentle: true }, () => true), { finds: 0 });
-  assert.equal(BASKET_ACT.finds, 3);
-});
-
 // ─── THE ITEMS, AND THE DONE-WHEN ────────────────────────────────────
 
-test('PROF1 items: an herb withdrawn is DFU\'s own plant in its group - named as DFU names it, an ingredient; a Basket food the template Foraging would make now', () => {
+test('PROF1 items: an herb withdrawn is DFU\'s own plant in its group - named as DFU names it, an ingredient; a food the template Foraging would make now', () => {
   const rose = mintMaterialItem('p1:19');
   assert.deepEqual([rose.group, rose.templateIndex, rose.name], ['PlantIngredients1', 19, 'Red Rose']);
   assert.equal(templateByIndex(19).isIngredient, true);
@@ -260,20 +243,20 @@ test('PROF1 DONE WHEN: an herb picked online reaches DFU\'s potion maker by the 
 
 // ─── THE FACES ───────────────────────────────────────────────────────
 
-test('PROF1 faces: the prompt\'s plan - the herbs first while untaken, the Basket by the choice key; what a patch needs said (rank, Sickle, Basket, the Stores - CAP-OFF: never the day)', () => {
-  const base = { patch: { key: 'k', herb: 19, tier: 2 }, taken: () => false, counting: () => false, basket: false, rank: 10, sickle: true, basketTool: true, storesFull: () => false, herbKeyOf: (h) => `p1:${h}` };
-  assert.deepEqual(patchPlan(base), { kind: 'herbs', verb: 'Pick Red Rose', rest: 'Herbalism 10', ready: true, both: true });
-  assert.equal(patchPlan({ ...base, rank: 9 }).rest, 'needs Herbalism 10');
+test('PROF1 faces: the prompt\'s plan - one harvest, the herbs; what a patch needs said (rank, a Basket always, a Sickle past the common, the Stores - CAP-OFF: never the day) (mutants: the Basket unasked; a Sickle asked of a common herb)', () => {
+  const base = { patch: { key: 'k', herb: 19, tier: 2 }, taken: false, counting: false, rank: 10, basket: true, sickle: true, storesFull: () => false, herbKeyOf: (h) => `p1:${h}` };
+  assert.deepEqual(patchPlan(base), { harvest: 'herbs', verb: 'Pick Red Rose', rest: 'Herbalism 10', ready: true });
+  assert.deepEqual(patchPlan({ ...base, rank: 9 }), { harvest: 'herbs', verb: 'Pick Red Rose', rest: 'needs Herbalism 10', ready: false, needsRank: 10 });
   assert.equal(patchPlan({ ...base, sickle: false }).rest, 'needs a Sickle');
-  assert.equal(patchPlan({ ...base, patch: { key: 'k', herb: 9, tier: 1 }, sickle: false }).ready, true, 'a common herb comes up by hand');
+  assert.equal(patchPlan({ ...base, basket: false }).rest, 'needs a Basket');
+  assert.equal(patchPlan({ ...base, basket: false, sickle: false }).rest, 'needs a Basket and a Sickle');
+  const common = { ...base, patch: { key: 'k', herb: 9, tier: 1 } };
+  assert.equal(patchPlan({ ...common, sickle: false }).ready, true, 'a common herb comes up by hand, into the Basket');
+  assert.equal(patchPlan({ ...common, basket: false, sickle: false }).rest, 'needs a Basket', 'never a Sickle');
   assert.equal(patchPlan({ ...base, storesFull: () => true }).rest, 'Stores full - Red Rose');
-  assert.deepEqual([patchPlan({ ...base, basket: true }).kind, patchPlan({ ...base, basket: true }).verb], ['food', 'Search with the Basket']);
-  assert.equal(patchPlan({ ...base, basket: true, basketTool: false }).rest, 'needs a Basket');
-  assert.equal(patchPlan({ ...base, taken: (k) => k === 'herbs' }).kind, 'food', 'herbs taken: E searches');
-  assert.equal(patchPlan({ ...base, taken: () => true }).ready, false);
-  // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): the day's sixty spent was no ready plan
+  assert.deepEqual(patchPlan({ ...base, taken: true }), { harvest: 'herbs', verb: 'Red Rose - gathered today', rest: '', ready: false });
+  assert.equal(patchPlan({ ...base, counting: true }).rest, 'being counted');
   assert.equal(patchPlan({ ...base, today: 600, cap: 60 }).ready, true, 'a day past the old sixty: ready');
-  assert.equal(patchPlan({ ...base, basket: true, today: 600, cap: 60 }).ready, true, 'and the Basket\'s');
 });
 
 test('PROF1 faces: a patch stands where DFU\'s nature would - on grass, not water, not a cliff, never in a town; a cluster of five of the herb\'s own flats', () => {
@@ -290,7 +273,9 @@ test('PROF1 faces: a patch stands where DFU\'s nature would - on grass, not wate
   const cliff = new Float32Array(hDim * hDim).map((_, i) => ((Math.floor(i / hDim) % 2) ? 1 : 0));
   assert.equal(natureStandsAt(cliff, grass, null, 10, 10), null, 'too steep');
   const stood = standPatches({ px: 400, py: 200, day: 20000, climate: 231, samples: flat, tilemap: grass });
-  assert.equal(stood.length, 8, 'Woodlands: eight (PIN MOVED, MORE-NODES)');
+  const law = herbPatches({ x: 400, y: 200, day: 20000, climate: 231 });
+  assert.equal(law.length, 8, 'Woodlands: eight (PIN MOVED, MORE-NODES)');
+  assert.equal(stood.length, law.filter((p) => !TREE_HERBS.has(p.herb)).length, 'on the ground: all but a tree\'s, which wants a tree');
   assert.equal(patchFlats(stood[0]).length, PATCH_FLATS);
   assert.deepEqual(standPatches({ px: 400, py: 200, day: 20000, climate: 223, samples: flat, tilemap: grass }), [], 'the sea stands none');
 });

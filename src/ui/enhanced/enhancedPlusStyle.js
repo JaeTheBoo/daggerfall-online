@@ -1940,7 +1940,6 @@ button.prof-track:hover, button.prof-track:focus-visible { border-color: var(--b
 .prof-glint { position: absolute; width: 16%; aspect-ratio: 1; margin: -8% 0 0 -8%; border-radius: 50%;
   background: radial-gradient(circle, #fff6d8 0 20%, rgba(243,207,134,0.8) 35%, transparent 70%); animation: prof-glint 0.5s ease-in-out infinite alternate; }
 @keyframes prof-glint { from { transform: scale(0.8); } to { transform: scale(1.1); } }
-.prof-finds { letter-spacing: 0.2em; }
 .prof-face { position: relative; height: calc(64px * var(--hud-scale, 1)); margin-bottom: 4px;
   background: radial-gradient(circle at 40% 35%, rgba(112,104,94,0.92), rgba(58,54,50,0.94) 65%), #3a3632; box-shadow: 0 0 0 2px #050608; }
 .prof-point { position: absolute; width: 4%; aspect-ratio: 1; margin: -2% 0 0 -2%; border-radius: 50%; background: rgba(239,224,184,0.45); }

@@ -181,9 +181,11 @@ test('AUDIT NODE-GLINT the act\'s node is quiet, as the host marks it: a Pick-Ax
   setForagingHost({ world: () => ({ inside: false, insideDungeon: false, insideCastle: false, locationType: 0xffff, inLocationRect: false, hour: 12, climate: WOODS, region: GLENUMBRA, enemiesNear: false, carriedWeight: 0, maxEncumbrance: 100, swimming: false, exteriorWater: 'None' }) });
   try {
     const t = await rig();
-    const vein = t.nodes().find((n) => n.kind === 'mine' && n.what === 'vein');
-    assert.ok(vein, 'a vein stands');
-    const [x, y, z] = [vein.local[0] + TR[0], vein.local[1] + TR[1], vein.local[2] + TR[2]];
+    const at = (n) => [n.local[0] + TR[0], n.local[1] + TR[1], n.local[2] + TR[2]];
+    const seen = (n) => t.host.marks([at(n)[0], at(n)[1], at(n)[2] - 1.5]).length > 1;   // another node's mark beside it
+    const vein = t.nodes().find((n) => n.kind === 'mine' && n.what === 'vein' && seen(n));
+    assert.ok(vein, 'a vein stands, another node beside it');
+    const [x, y, z] = at(vein);
     t.feet[0] = x; t.feet[1] = y; t.feet[2] = z - 1.5;
     const aim = aimAt([x, y + 1.6, z - 1.5], [x, y + (vein.lift ?? 0.3), z], { yaw: 0, pitch: 0 });
     t.view.yaw = -aim.yaw; t.view.pitch = -aim.pitch;

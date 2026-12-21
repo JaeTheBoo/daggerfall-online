@@ -11,9 +11,8 @@ import { gateHash } from './gate/gateLaw.js';   // the one mix every clock-law i
 import { skyClassicMinutes } from './skyLaw.js';   // TIME1: a UTC day's season and month are the SKY's (bible/06-Systems/Online-Time-Arc.md section 4)
 import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT, MAX_MAP_PIXEL_X, MAX_MAP_PIXEL_Y, isProvinceRegion, theatreOfRegion } from '../formats/mapsTables.js';
 import { SEASONS, seasonValue, dateFromClassicMinutes } from '../systems/gameDate.js';
-import { basketBlock, BASKET_BLOCKS } from '../systems/foraging/foragingCore.js';   // the Basket's blocks and foods - the IL's, one home
 import {
-  herbKey, materialOf, foodKey, WRIT_UNITS, WRIT_TIER_WEIGHTS, writPay, writRenown, minedMaterial, CUT_RATIO,
+  herbKey, materialOf, WRIT_UNITS, WRIT_TIER_WEIGHTS, writPay, writRenown, minedMaterial, CUT_RATIO,
   DEEP_DELVER_MULT, GEM_CHANCE, PROSPECTOR_GEM, HEARTWOOD_CHANCE, FORESTER_MULT, RESIN_CHANCE, RESIN, HEARTWOOD,
   HIDE_YIELD, ACT_YIELD_MAX, PART_CHANCE, BUTCHERY,
   PEARL, SLAUGHTERFISH_SCALES, SCHOOL_FISH, FISH_CHANCE,   // PROF8
@@ -456,8 +455,6 @@ export function veinGem({ kind, climate, glints, confirmed, prospector = false }
 
 /** An herb's base roll (the service's dice): 1 to 3. */
 export const HERB_YIELD = Object.freeze([1, 3]);
-/** The Basket's food by the patch's block (FORAGE0 14.6): one in a desert, 1-2 in B and D, 1-3 in C and E. */
-export const FOOD_YIELD = Object.freeze({ A: Object.freeze([1, 1]), B: Object.freeze([1, 2]), C: Object.freeze([1, 3]), D: Object.freeze([1, 2]), E: Object.freeze([1, 3]) });
 /** The Marches - Betony, Anticlere, Lainlyn (PROF0 4.7): every node +25%, on a confirmed pixel. The regions are
  *  kingdomLaw's (SEAT0 4.3), one home. */
 export { MARCH_REGIONS, isMarch };
@@ -538,13 +535,6 @@ export function herbYield({ roll, common = false, gardener = false, seasonMult =
   y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)
   return Math.max(1, wholeYield(y, chance));
 }
-/** THE BASKET'S YIELD: the block's roll, the search's step (x1.5 all three, x1.25 two), a march's +25%, the fraction. */
-export function foodYield({ roll, step = 1, march = false, tideMult = 1 }, chance) {
-  let y = roll * step;
-  if (march) y *= MARCH_MULT;
-  y *= tideMult;   // SEASON1 part two: the land's Tide on confirmed ground (tideLaw.js tideYield)
-  return Math.max(1, wholeYield(y, chance));
-}
 /** A vein's base roll (the service's dice): 2 to 3 ore. A boulder's: 3 to 5 Rough Stone. */
 export const VEIN_YIELD = Object.freeze([2, 3]);
 export const BOULDER_YIELD = Object.freeze([3, 5]);
@@ -573,14 +563,6 @@ export function boulderYield({ roll, march = false, cut = false, tideMult = 1 },
   return { material: 'stone:rough', qty: Math.max(1, wholeYield(y, chance)) };
 }
 
-/** The Basket's find at a patch on day `day`: its block (the climate, the day's month) and the food drawn from the
- *  block's list by `u` in [0, 1) - a material key. */
-export function basketFood(climate, day, u) {
-  const block = basketBlock(climate, dayMonth(day));
-  const b = BASKET_BLOCKS[block];
-  const code = b.foods[Math.min(b.foods.length - 1, Math.floor(u * b.foods.length))];
-  return { block, material: foodKey(code, b.fruit) };
-}
 
 // ─── THE WITNESSED FACT (SEAT0 3.2) ──────────────────────────────────
 

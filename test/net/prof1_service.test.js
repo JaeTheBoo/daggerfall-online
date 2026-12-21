@@ -101,7 +101,7 @@ test('PROF1 service: a character\'s state - eleven tracks at nothing, no Stores,
 
 // ─── A HARVEST ───────────────────────────────────────────────────────
 
-test('PROF1 service: a common herb picked - the law\'s node, today, in daylight: its own units into the Stores, 15 XP; asked again it is one harvest', async () => {
+test('PROF1 service: a common herb picked - the law\'s node, today, in daylight: its own units into the Stores, 15 XP; asked again it is one harvest; a patch has no second harvest (mutant: the food kind kept)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   const p = patchOfTier(1);
@@ -128,12 +128,10 @@ test('PROF1 service: a common herb picked - the law\'s node, today, in daylight:
   const taken = await s.call('/v1/prof/harvest', { ...body, rid: rid() }, mac.secret);
   assert.deepEqual([taken.status, taken.body], [409, { error: 'node-taken' }], 'a node once a day');
   const food = await s.call('/v1/prof/harvest', { ...body, rid: rid(), kind: 'food', act: { finds: 3 } }, mac.secret);
-  assert.equal(food.status, 200, 'the patch\'s second harvest is the Basket\'s');
-  assert.match(food.body.material, /^food:(apple|orange|mushroom|egg)$/);
-  assert.equal(food.body.xp, 22, 'tier 1, all three found: +50%');
+  assert.deepEqual([food.status, food.body], [400, { error: 'prof-kind' }], 'the Basket\'s search is no harvest of a patch');
   const st = (await s.call('/v1/prof/state', { character: mac.character }, mac.secret)).body;
-  assert.deepEqual(st.taken.sort(), [`${body.node}|food`, `${body.node}|herbs`].sort());
-  assert.deepEqual(st.today, { herbalism: 2 });
+  assert.deepEqual(st.taken, [`${body.node}|herbs`]);
+  assert.deepEqual(st.today, { herbalism: 1 });
 });
 
 test('PROF1 service: the day and the node are the law\'s - yesterday\'s node lapses, an act past ten minutes is late, a slot the climate lacks is no node; the night harvests (ANY-HOUR)', async () => {

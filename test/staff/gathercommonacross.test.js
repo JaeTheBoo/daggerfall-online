@@ -65,9 +65,9 @@ test('each climate that holds an entry, as the edit stands: its name, and its we
   assert.deepEqual(commonHolders(draft, 'vein', GOLD).map((holder) => holder.name), ['Desert', 'Desert 2', 'Mountain', 'Rainforest']);
   // the Mountain's ores: Iron at tier 1's 40, Silver at tier 3's 15, Gold at half tier 4's 10
   assert.equal(commonHolders(draft, 'vein', GOLD)[2].hint, 'Weight x0.5. 8.3% of ores there.');
-  // the Swamp's herbs: five Commons at 40 each, and Nightshade, Rare, at 8 - one draw over all of them
-  assert.equal(commonHolders(draft, 'herb', NIGHTSHADE)[0].hint, 'Rare, weight x1. 3.8% of herbs there.');
-  assert.equal(commonHolders(draft, 'herb', ROOT_BULB)[1].hint, 'Common, weight x1. 19.2% of herbs there.');
+  // the Swamp's herbs: six Commons at 40 each, and Nightshade, Rare, at 8 - one draw over all of them
+  assert.equal(commonHolders(draft, 'herb', NIGHTSHADE)[0].hint, 'Rare, weight x1. 3.2% of herbs there.');
+  assert.equal(commonHolders(draft, 'herb', ROOT_BULB)[1].hint, 'Common, weight x1. 16.1% of herbs there.');
   entryIn(draft, 'vein', CLIMATES.Mountain, GOLD).weight = 'lots';
   assert.equal(commonHolders(draft, 'vein', GOLD)[2].hint, 'Weight xlots. No share: its weight is no number yet.');
 });

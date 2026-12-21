@@ -541,10 +541,10 @@
     ]
   },
   {
-    "name": "AUF-L5H5-glint-unwidened",
+    "name": "AUF-L5H5-window-unwidened",
     "file": "src/systems/herbAct.js",
-    "old": "  const glint = (master ? BASKET_ACT.masterGlintS : BASKET_ACT.glintS) * band * sky;",
-    "new": "  const glint = (master ? BASKET_ACT.masterGlintS : BASKET_ACT.glintS) * band;",
+    "old": "  const window = HERB_ACT.steadyDeg * band * (botanist ? HERB_ACT.botanist : 1) * sky * (wet ? HERB_ACT.wet : 1);",
+    "new": "  const window = HERB_ACT.steadyDeg * band * (botanist ? HERB_ACT.botanist : 1) * (wet ? HERB_ACT.wet : 1);",
     "tests": [
       "test/systems/audit_uicalm_firm1.test.js"
     ]

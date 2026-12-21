@@ -14,6 +14,7 @@ import { setSpawnHome } from '../../src/systems/spawnHome.js';
 import { spawnWindowOf } from '../../src/net/realm/spawnLaw.js';
 import { veins, herbInSeason, daySeason } from '../../src/net/nodeLaw.js';
 import { PLANT_GROUP_TEMPLATES } from '../../src/net/professionLaw.js';
+import { TREE_HERBS } from '../../src/net/herbLands.js';
 import { rig, tick, NOON, WOODS, GLENUMBRA } from '../gatherRig.mjs';
 
 const SKYRIM = 64;
@@ -23,7 +24,8 @@ const PLACES = /** @type {const} */ ([['in the Bay', 405, GLENUMBRA], ['past the
 const SEED = 0x2545f491;
 
 /** A herb in season on the test's day, so a patch keeps it. */
-const HOME_HERB = [...PLANT_GROUP_TEMPLATES.p1, ...PLANT_GROUP_TEMPLATES.p2].find((herb) => herbInSeason(herb, daySeason(DAY)));
+// a ground herb: a tree's herb stands only at a free forest tree, which the rig's forest may not have
+const HOME_HERB = [...PLANT_GROUP_TEMPLATES.p1, ...PLANT_GROUP_TEMPLATES.p2].find((herb) => !TREE_HERBS.has(herb) && herbInSeason(herb, daySeason(DAY)));
 
 /** Saved tables where every vein of `region`'s woods is Ebony, every tree Ironwood and a herb patch HOME_HERB, Fabled,
  *  or nothing is regional where `region` is null. @param {number | null} region */

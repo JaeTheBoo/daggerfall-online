@@ -83,7 +83,14 @@ ground draws only the climate's list, up to Uncommon.
 **A herb's season and worth.** Winter bares the flowers, petals and berries. Spring's blooms and autumn's fruit yield
 half again. A bare first draw draws again among what is in season, but a Seasonal Eye keeps it. A herb is worth 40
 over its rarity's weight: 1, 2, 5, 13 or 40. Daggerfall's plants keep their group's key (`p1:19`), a new herb has its
-own (`herb:745`), and Resin is the woods' (`wood:resin`).
+own (`herb:745`), Resin is the woods' (`wood:resin`), and a food is the Stores' food (`food:apple`).
+
+**A herb node.** A node has one harvest, its herbs. Every herb needs a Basket in the pack, and an Uncommon or rarer one
+a Sickle too (`src/scenes/herbHost.js` `patchPlan`). The act wears the Basket, and the Sickle where it cut. Foraging's
+four foods grow at nodes of their own, Common and all year: the Apple, the Mushroom and the Egg on their climates
+everywhere, the Orange in Cyrodiil alone (`src/net/herbLands.js`). A herb that grows on trees stands at the forest's
+nearest free tree, never one Logging stands that day (`TREE_HERBS`). With no tree free, it stands nowhere. A node's
+plaque boxes its ingredient's effects as its card does, "?" for one Alchemy cannot read yet (`patchEffects`).
 
 **One plant, north and south.** Nine plants are in both of Daggerfall's plant groups, such as Twigs and Red Berries
 (`itemTemplatesData.js` `SHARED_PLANTS`). Each is one ingredient with one name and one Stores row, the northern
@@ -109,7 +116,7 @@ force at the day's start. With no version saved, the code's own tables stand. Th
 
 | Profession | Tool | Act |
 |---|---|---|
-| Herbalism | Sickle, Basket | hold steady in a window; the Basket's glints for food |
+| Herbalism | Basket; a Sickle past Common | a Common herb by hand; the rest held steady in a window |
 | Mining, quarrying | Pick-Axe | strike glinting points on the vein; the vein cracks in stages |
 | Logging | Wood-Axe | swing as a closing ring meets its band |
 | Hunting | Skinning Knife | trace the cut along a body the player's own blow felled |
@@ -249,8 +256,9 @@ shows in its profession's count over its pixel, and Fishing's schools show only 
 (`src/scenes/gatherHost.js` `overworldGroups`).
 
 **A patch's picture** is its herb's world picture, as its item names it (`src/scenes/herbHost.js`). Daggerfall's plants
-and Resin draw their item flats. A new herb draws its found picture, the one its item shows in the bag
-(`src/systems/professions/alchemyArt.js`), cropped to the plant so the patch stands on the ground.
+and Resin draw their item flats, and a food Foraging's. A new herb draws its found picture, the one its item shows in
+the bag (`src/systems/professions/alchemyArt.js`), cropped to the plant so the patch stands on the ground. A herb on a
+tree draws none: the forest's tree is its node, outlined as Logging's are.
 
 ## Rules
 
@@ -294,6 +302,9 @@ and Resin draw their item flats. A new herb draws its found picture, the one its
 DFU has no crafting skill, no gathering and no player market. Its three makers (`DaggerfallPotionMakerWindow`,
 `DaggerfallSpellMakerWindow`, `DaggerfallItemMakerWindow`) are kept as they are, and Alchemy and Enchanting are layers
 beside them online. The professions are this game's own: online play needed a skill path the service can witness.
+
+The Foraging mod's Basket searches the land for food. Online the Basket carries every herb picked, and the foods grow
+at Herbalism's nodes. This is a departure.
 
 DFU keeps a plant of both groups as two items and names them "(northern)" and "(southern)" (`ItemHelper.cs`, its
 `differentiatePlantIngredients` switch). Here they are one ingredient with the plain name. This is a departure.
@@ -348,6 +359,7 @@ This is a departure.
 - `test/net/masterart_law.test.js`, `test/net/perktrial.test.js`, `test/net/craftwrits_law.test.js`,
   `test/net/prof2b_motherlode.test.js`, `test/net/marks1.test.js`, `test/net/notice1.test.js`
 - `test/scenes/nodemarks.test.js`, `test/scenes/nodeglint.test.js`, `test/ui/professions/crafthall.test.js`
+- `test/scenes/herbnodes.test.js` - the foods' homes, the trees' herbs, the plaque's effects
 - `test/net/smithrri.test.js`, `test/net/butcherstores.test.js`, `test/ui/professions/fb1029_benchstores.test.js` - the
   anvil's mod weapons, the meat to the Stores, the bench's Stores bar
 - `test/server/harvest_judgedground.test.js`, `test/server/harvest_judgeddungeon.test.js`,

@@ -521,7 +521,7 @@ export function resetProfPages() {
  *  discipline makes (CRAFT3: a merged craft's are its two disciplines', unlocksOf). L10N4: each a function, its words
  *  read when the page is drawn (in the player's language); the smith's lone metals are DFU's own words. */
 const UNLOCKS = Object.freeze({
-  herbalism: () => [[t('prof.page.unlocks.herbalism1', 'Common herbs, and the Basket\'s food'), 1], [t('prof.page.unlocks.herbalism2', 'Uncommon herbs'), 2], [t('prof.page.unlocks.herbalism3', 'Rare herbs'), 3]],
+  herbalism: () => [[t('prof.page.unlocks.herbalism1', 'Common herbs and foods'), 1], [t('prof.page.unlocks.herbalism2', 'Uncommon herbs'), 2], [t('prof.page.unlocks.herbalism3', 'Rare herbs'), 3]],
   // PROF2: the metals by their tiers (PROF0 4.1), the stone and the dungeons' deep veins
   mining: () => [[t('prof.page.unlocks.mining1', 'Iron, Tin, Copper, Lead, Sulphur; quarrying'), 1], [t('prof.page.unlocks.mining2', 'Lodestone, Mercury'), 2], [t('prof.page.unlocks.mining3', 'Silver; the dungeons\' deep veins'), 3],
     [t('prof.page.unlocks.mining4', 'Gold, Moonstone, Dwarven Ore'), 4], [t('prof.page.unlocks.mining5', 'Platinum, Mithril'), 5], [t('prof.page.unlocks.mining6', 'Adamantium, Ebony, Orichalcum'), 6]],
@@ -583,7 +583,7 @@ export const FISHING_HOW = 'With a Fishing-Net in your pack, fish while standing
 /** FIELD BUGS 2026-09-30b (TOOL-SAID): how the other three gathering professions gather, as the page says it - the page
  *  said it for Hunting and Fishing alone, and players used the tools from the pack. TOOL-USE: a tool's Use at the node
  *  (the hotbar's, a quick slot's) is the key's; from the pack it only points the way. */
-const GATHER_HOW_HERBALISM = 'Press the use key at a patch of herbs in the wilderness. Common herbs need no tool; the rest need a Sickle in your pack. With a Basket, the patch\'s list also lets you search it for food. The Sickle and the Basket can be used from your hotbar or quick slots as well. Used from your pack, a tool only tells you where it can be used.';
+const GATHER_HOW_HERBALISM = 'Press the use key at a patch of herbs in the wilderness, with a Basket in your pack. Uncommon and rarer herbs also need a Sickle. Some herbs grow on trees. The Sickle and the Basket can be used from your hotbar or quick slots as well. Used from your pack, a tool only tells you where it can be used.';
 const GATHER_HOW_MINING = 'Press the use key at a vein of ore or a boulder in the wilderness, or at a vein in a dungeon. You need a Pick-Axe in your pack. The pick can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used.';
 const GATHER_HOW_LOGGING = 'Press the use key at a tree in the wilderness. You need a Wood-Axe in your pack. Only some trees in each place can be felled each day. The axe can also be used from your hotbar or quick slots. Used from your pack, a tool only tells you where it can be used.';
 export const GATHER_HOW = Object.freeze({ herbalism: GATHER_HOW_HERBALISM, mining: GATHER_HOW_MINING, logging: GATHER_HOW_LOGGING });

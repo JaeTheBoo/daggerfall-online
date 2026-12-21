@@ -15100,8 +15100,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.herbalism": {
-  "en": "c4d7abdbe7df",
-  "tr": "c64f43ad829e",
+  "en": "835f44b60cab",
+  "tr": "f07b6e4a78d6",
   "by": "claude-in-session"
  },
  "prof.page.how.hunting": {
@@ -15940,8 +15940,8 @@
   "by": "claude-in-session"
  },
  "prof.page.unlocks.herbalism1": {
-  "en": "1be56866ad24",
-  "tr": "62abd41d9ca1",
+  "en": "6aa5475e4dc6",
+  "tr": "4cbace2cb597",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.herbalism2": {
@@ -16157,16 +16157,6 @@
  "prof.page.xpMaster": {
   "en": "901524da6f9a",
   "tr": "e31139a4baf0",
-  "by": "claude-in-session"
- },
- "prof.reticle.basket.glint": {
-  "en": "0937c9813bb7",
-  "tr": "966a9f268006",
-  "by": "claude-in-session"
- },
- "prof.reticle.basket.searching": {
-  "en": "444d989b5aba",
-  "tr": "36bd11bad969",
   "by": "claude-in-session"
  },
  "prof.reticle.chop.chop": {

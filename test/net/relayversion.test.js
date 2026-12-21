@@ -35,7 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world420: '3b92279ab535723a596393a5f3e861f27d29be46613dcc039af7a528aad7276d',   // world419's relay whose bundle reads a mixed potion's own read ranks, in its record and its made word, and lets a potion's temporary Drain take health or a stat to nothing
+  world420: '0dcccc724c4ab93187e4ddd4ee8479f5cde1b3ff93cfaa06d5ca1b288caa907c',   // world419's relay whose bundle reads a mixed potion's own read ranks, in its record and its made word, and lets a potion's temporary Drain take health or a stat to nothing
   world419: '915999aad0a3175f2293feadbe000363425eef253f05615ed8a400eda2d704f1',   // world418's relay whose bundle carries Alchemy's own rank curve and the potion effects DFU has no class for, whose referee credits a drink of them, whose homes take a mixed potion's made word, whose first makes of Alchemy are the potion effects, and which knows Alchemy's apparatus and new ingredients as items, and which of them a pack holds, and whose homes stand herb patches by rarity and weight from each herb's lands
   world418: 'f420d68ce787a222be679bb6e6ca10af1218a71c2f1d7bade6345c3584d063ab',   // world417's relay whose bundle's Master Skills texts say only a Mastery Scroll can undo a mastery; no law of the relay's changes
   world417: '754fd0ab41aecaad985e103473e2ff61624b4a433c3bcec156c4c2e4098449ea',   // world416's relay whose bundle staggers a foe a fatigue drain empties, with a second wind for elites; no law of the relay's changes

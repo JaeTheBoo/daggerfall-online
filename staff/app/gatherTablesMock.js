@@ -37,8 +37,8 @@ const COMMON_MATERIALS = Object.freeze([
 /** A common table's materials, each at its tier, at weight 1 but Gold at a half. @param {...string} keys */
 const materials = (...keys) =>
   keys.map((material) => ({ material, tier: COMMON_MATERIALS.find((choice) => choice.material === material)?.tier ?? 0, weight: material === 'metal:gold' ? 0.5 : 1 }));
-/** A common table's herbs, each at its rarity and weight 1: Kresh Fiber, Luminous Russula, Violet Coprinus and
- *  Nightshade grow everywhere, beside Daggerfall's own plants. @param {...number} plants */
+/** A common table's herbs, each at its rarity and weight 1: Kresh Fiber, Luminous Russula, Violet Coprinus,
+ *  Nightshade and the Apple, Mushroom and Egg grow everywhere, beside Daggerfall's own plants. @param {...number} plants */
 const herbs = (...plants) => plants.map((herb) => ({ herb, tier: herb === NIGHTSHADE ? 3 : 1, weight: 1 }));
 /** The made-up common tables, by kind and then by climate: the code's own. */
 const MOCK_COMMON = Object.freeze({
@@ -65,13 +65,13 @@ const MOCK_COMMON = Object.freeze({
   herb: {
     [DESERT]: herbs(8, 752),
     [DESERT_2]: herbs(8, 752),
-    [MOUNTAIN]: herbs(8, 13, 752),
-    [RAINFOREST]: herbs(10, 15, 753),
-    [SWAMP]: herbs(9, 12, 13, 753, 765, NIGHTSHADE),
+    [MOUNTAIN]: herbs(8, 13, 752, 1611),
+    [RAINFOREST]: herbs(10, 15, 753, 1610),
+    [SWAMP]: herbs(9, 12, 13, 753, 765, NIGHTSHADE, 1610),
     [SUBTROPICAL]: herbs(11),
-    [MOUNTAIN_WOODS]: herbs(12, 15, NIGHTSHADE),
-    [WOODLANDS]: herbs(9, 10, 11, 16, 17, 752, 765, NIGHTSHADE),
-    [HAUNTED_WOODLANDS]: herbs(8, 12, 753, 765, NIGHTSHADE),
+    [MOUNTAIN_WOODS]: herbs(12, 15, NIGHTSHADE, 1608, 1610, 1611),
+    [WOODLANDS]: herbs(9, 10, 11, 16, 17, 752, 765, NIGHTSHADE, 1608, 1610, 1611),
+    [HAUNTED_WOODLANDS]: herbs(8, 12, 753, 765, NIGHTSHADE, 1610),
   },
 });
 

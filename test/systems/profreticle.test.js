@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createProfHud } from '../../src/ui/professions/profHud.js';
-import { buildActReticle, marksOf, offsetOf, reachPx, HINT_MS, FOCAL_FALLBACK, NOTCH_PX, BASKET_SPREAD } from '../../src/ui/professions/profReticle.js';
+import { buildActReticle, marksOf, offsetOf, reachPx, HINT_MS, FOCAL_FALLBACK, NOTCH_PX } from '../../src/ui/professions/profReticle.js';
 import { reticleAnchor } from '../../src/ui/worldPlaque.js';
 import { PROF_CUES, profCue, setProfCueSink } from '../../src/systems/professions/profSounds.js';
 import { PROF_CSS } from '../../src/ui/enhanced/enhancedPlusStyle.js';
@@ -18,7 +18,7 @@ import { PROF_ACT_CSS } from '../../src/ui/professions/profActStyle.js';
 import { SOUND } from '../../src/systems/soundClips.js';
 import { createMineAct, MINE_POINTS } from '../../src/systems/mineAct.js';
 import { createChopAct } from '../../src/systems/chopAct.js';
-import { createHerbAct, BASKET_SPOTS } from '../../src/systems/herbAct.js';
+import { createHerbAct } from '../../src/systems/herbAct.js';
 import { createTraceAct } from '../../src/systems/traceAct.js';
 import { createFishAct } from '../../src/systems/fishAct.js';
 import { MINE_ACT, TRACE_ACT } from '../../src/net/professionLaw.js';
@@ -133,10 +133,10 @@ test('PROF-RETICLE chop: the notch round the crosshair, the band a Clean Cut sta
   assert.ok(root.querySelector('.prof-ringmark').style.left.endsWith('%'));
 });
 
-test('PROF-RETICLE hold, basket: the hand\'s hold an arc round the crosshair, a bruise turning it; Gentle acts the same arc; the Basket\'s glint at its spot about the crosshair, its time left an arc, the finds as pips (mutants: the arc unfilled, the bruise unshown, the finds uncounted)', () => {
+test('PROF-RETICLE hold: the hand\'s hold an arc round the crosshair, a bruise turning it; Gentle acts the same arc (mutants: the arc unfilled, the bruise unshown)', () => {
   const root = document.createElement('div');
   const h = createHerbAct({ kind: 'steady' });
-  let p = buildActReticle(document, root, h);
+  const p = buildActReticle(document, root, h);
   for (let i = 0; i < 10; i++) h.tick(0.1, { held: true });
   p.update(h, { label: 'E' });
   assert.equal(root.querySelector('.arc-fill').getAttribute('stroke-dasharray'), '40 100');
@@ -146,25 +146,6 @@ test('PROF-RETICLE hold, basket: the hand\'s hold an arc round the crosshair, a 
   assert.match(root.textContent, /bruised\. Keep E held to save what is left/);
   assert.equal(marksOf(createTraceAct({ tier: 1, gentle: true })), 'hold', 'Gentle acts: a hold');
   assert.equal(marksOf(createHerbAct({ kind: 'hand' })), 'hold');
-  // the Basket
-  let r = 0;
-  const b = createHerbAct({ kind: 'basket', rng: () => ((r += 0.37) % 1) });
-  p = buildActReticle(document, root, b);
-  for (let i = 0; i < 5; i++) b.tick(0.1, {});
-  p.update(b, {});
-  const glint = root.querySelector('.prof-glint');
-  assert.equal(glint.style.display, '');
-  const [sx, sy] = BASKET_SPOTS[b.state.spot];
-  assert.equal(glint.style.left, `calc(${Math.round((sx - 0.5) * BASKET_SPREAD[0] * 10) / 10}px * var(--hud-scale, 1))`);
-  assert.equal(glint.style.top, `calc(${Math.round(((sy - 0.5) * BASKET_SPREAD[1] - BASKET_SPREAD[2]) * 10) / 10}px * var(--hud-scale, 1))`, 'lifted clear of the pips');
-  assert.ok(Math.max(...BASKET_SPOTS.map(([, y]) => (y - 0.5) * BASKET_SPREAD[1] - BASKET_SPREAD[2])) + 9 < 20, 'the lowest glint above the pips (20 px under the middle)');
-  b.tick(0.3, {});
-  p.update(b, {});
-  assert.ok(Number(root.querySelector('.prof-glintclock').querySelector('.arc-fill').getAttribute('stroke-dasharray').split(' ')[0]) < 100, 'its time running out');
-  b.tick(0.01, { attack: true });
-  p.update(b, {});
-  assert.deepEqual(all(root, 'prof-slot').map((n) => n.className), ['prof-slot found', 'prof-slot next', 'prof-slot']);
-  assert.ok(root.querySelector('.prof-strike').className.includes('gold'), 'a find\'s flash');
 });
 
 test('PROF-RETICLE trace: the line laid on the body through the lens, the scored line the first polyline, the tolerance a band under it, the first point\'s reach until the knife starts, the points passed lit, the line drawn behind the knife, a slip said (mutants: the line unlaid, the tolerance unsized, the line undrawn)', () => {

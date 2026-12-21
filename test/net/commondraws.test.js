@@ -90,7 +90,7 @@ test("the code's own common tables are the climates' base tables: Gold at its su
     { material: 'metal:silver', tier: 3, weight: 1 },
     { material: 'metal:gold', tier: 4, weight: SURFACE_WEIGHT_SCALE['metal:gold'] },
   ]);
-  assert.deepEqual(COMMON_DEFAULTS.herb[MOUNTAIN], [{ herb: 8, tier: 1, weight: 1 }, { herb: 13, tier: 1, weight: 1 }, { herb: 752, tier: 1, weight: 1 }], 'Twigs, Root Bulb, Kresh Fiber');
+  assert.deepEqual(COMMON_DEFAULTS.herb[MOUNTAIN], [{ herb: 8, tier: 1, weight: 1 }, { herb: 13, tier: 1, weight: 1 }, { herb: 752, tier: 1, weight: 1 }, { herb: 1611, tier: 1, weight: 1 }], 'Twigs, Root Bulb, Kresh Fiber, the Egg');
   assert.ok(COMMON_DEFAULTS.herb[WOODLANDS].some((entry) => entry.herb === 783 && entry.tier === 3), 'the woods\' Rare Nightshade');
   for (const list of Object.values(COMMON_DEFAULTS.herb)) {
     assert.ok(list.every((entry) => growsEverywhere(/** @type {any} */ (herbLandOf(entry.herb))) && entry.tier === herbLandOf(entry.herb)?.rarity), 'every one an everywhere herb at its rarity');
@@ -142,7 +142,7 @@ test('the shares worked by hand: Gold at half its tier on the Mountain, Pine bef
   assert.ok(Math.abs((woods.find((share) => share.material === 'log:oak')?.share ?? 0) - (1 - PINE_SHARE) * (25 / 40)) < 1e-9);
   assert.deepEqual(woodShares(COMMON_DEFAULTS.tree[MOUNTAIN]), [{ material: PINE_WOOD, tier: 1, share: 1 }], 'a forest with its own tier 1 stands no extra Pine');
   const herbs = commonShares('herb', COMMON_DEFAULTS.herb[MOUNTAIN]);
-  assert.ok(herbs.every((share) => Math.abs(share.share - 1 / 3) < 1e-9), 'three Commons alike');
+  assert.ok(herbs.every((share) => Math.abs(share.share - 1 / 4) < 1e-9), 'four Commons alike');
   assert.deepEqual(HERB_RARITY_WEIGHTS, [40, 20, 8, 3, 1]);
   // a Common 40, a Rare 8, an Uncommon three times 60: 108 in all
   const hand = herbShares([{ herb: 1, tier: 1, weight: 1 }, { herb: 2, tier: 3, weight: 1 }, { herb: 3, tier: 2, weight: 3 }, { herb: 4, tier: 6, weight: 1 }]);

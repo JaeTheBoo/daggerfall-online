@@ -695,16 +695,15 @@ test('AUDIT UICALM-FIRM1 L5 H2/H3: the hosts - every strike and spell at a playe
   assert.match(w, /firmBook\?\.read\(\)\.catch\(\(\) => \{\}\);   \/\/ FIRM1: a Renown level is a Star/);
 });
 
-test('AUDIT UICALM-FIRM1 L5 H5: the herb act\'s Basket glints longer by the steadier hand', () => {
-  const plain = createHerbAct({ kind: 'basket', rng: () => 0.5 });
+test('AUDIT UICALM-FIRM1 L5 H5: the herb act\'s steady hand holds a wider window by the steadier hand', () => {
+  const plain = createHerbAct({ kind: 'steady' });
   setFirmamentOnline(true);
   setFirmamentTree(walk('rt.start', named('Gentle Hands')));
   const mult = firmActMult('herbalism');
   assert.ok(mult > 1);
-  const steady = createHerbAct({ kind: 'basket', rng: () => 0.5 });
-  const g = (a) => a.state?.glint ?? a.glint;
-  assert.ok(Number.isFinite(g(plain)), 'the act says its glint');
-  assert.ok(Math.abs(g(steady) - g(plain) * mult) < 1e-9);
+  const steady = createHerbAct({ kind: 'steady' });
+  assert.ok(Number.isFinite(plain.state.window) && plain.state.window > 0, 'the act says its window');
+  assert.ok(Math.abs(steady.state.window - plain.state.window * mult) < 1e-9);
 });
 
 // ─── LANE 4 and LANE 5: the saddle panel, the calm HUD ──────────────

@@ -223,7 +223,7 @@ and its name is starred as any player's name is. A bottle with no name is "Potio
 Potion, in the player's language (`src/systems/mixShown.js`). An
 apparatus' card gives its quality. An ingredient's card lists its effects one under another: the first from Alchemy 0,
 the second from 50, the third from 75, the fourth from 90, and "?" before. A helpful effect shows green, a harmful one
-red. Offline it shows none.
+red. Offline it shows none. A herb node's plaque boxes the same effects (`06-Systems/Professions-Arc.md`).
 
 **Firsts and choices.** Each effect is one of Alchemy's first-time bonuses (`src/net/recipeLaw.js` `firstMakesOf`), and
 the service tells the Potion Maker the effects a character found beside its crafts. The rank-50 and rank-100 choices describe

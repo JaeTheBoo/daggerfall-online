@@ -128,8 +128,8 @@
   {
     "name": "UXB1-N-the-signature-stops-seeing-the-tone",
     "file": "src/systems/worldHover.js",
-    "old": "${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}`;",
-    "new": "${f.empty ? 'e' : ''}`;",
+    "old": "${f.tone ? `|${f.tone}` : ''}${f.fx ? ",
+    "new": "${f.fx ? ",
     "tests": [
       "test/systems/uxb1n_containerplaque.test.js"
     ]

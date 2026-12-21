@@ -20,8 +20,7 @@
 // the UTC day); the act's end is the request's, ten minutes at most past
 // (ANY-HOUR: no hour of it is refused); the Stores' room and the dice are
 // the service's (CAP-OFF: no day's cap). The act's report moves the roll
-// by its bounded step only (PROF0 5.1: a bruise one less, the Basket's
-// +50% at most) - the tool, its wear, the foe and the load are the
+// by its bounded step only (PROF0 5.1: a bruise one less) - the tool, its wear, the foe and the load are the
 // client's courtesy.
 //
 // ═══ ONE STATEMENT DECIDES, AND A REQUEST ASKED TWICE IS ONE ════════
@@ -53,7 +52,7 @@ import {
   trackXpForRank, trackRankOfXp,
   SPEC_TRIAL_S, specTrialUntil, respecLockUntil,   // PERK-TRIAL: a choice's day of trial, and the lock after a paid change
   STORES_MAX, WITHDRAW_MAX, PROF_OPS_MAX, PROF_OPS_WINDOW_S, HARVEST_LATE_S, HARVEST_EARLY_S,
-  PROF_RID_RE, PROF_XP_MAX, profSwitchOf, basketStep, herbKey, professionOfFamily, courtWritCount, COURT_WRITS_PER_DAY,
+  PROF_RID_RE, PROF_XP_MAX, profSwitchOf, herbKey, professionOfFamily, courtWritCount, COURT_WRITS_PER_DAY,
   glintsMax, smeltRecipe, SMELT_MAX, smeltXp, DEEP_UNCONFIRMED_PER_DAY,   // CAP-OFF: no day's cap to import
   JOURNEYMAN_RANK, CRAFTS_ABOVE_JOURNEYMAN, isCraftTrack,   // AUDIT FB1018f L5-1: the crafter's limit read in the decision (craftCapSql)
   stockOf, STOCK_MAX, withdrawable, cutsMax, workPer, workSpecRank, hideOfFoe, HIGH_HIDES_PER_DAY, HIGH_HIDE_TIER,
@@ -80,8 +79,8 @@ import { mintProductRecord, readProductRecord, craftMintVersion } from '../../sr
 import { temperableRecipe, temperFrom, temperCost, temperXp } from '../../src/net/temperLaw.js';   // CRAFT4: the temper
 import { signingKey } from './signing.js';
 import {
-  parseNodeKey, nodeCount, herbPatch, herbSeasonMult, daySeason, HERB_TABLES, HERB_YIELD, FOOD_YIELD, herbYield, foodYield,
-  basketFood, isMarch, regionOk, material,
+  parseNodeKey, nodeCount, herbPatch, herbSeasonMult, daySeason, HERB_TABLES, HERB_YIELD, herbYield,
+  isMarch, regionOk, material,
   regionWritTable, courtWrits, VEIN_TABLES, vein, boulder, dungeonVein, dungeonOk, veinYield, boulderYield, VEIN_YIELD,
   BOULDER_YIELD, veinGem, nodeSlots, regionOnPixel, WOOD_TABLES, tree, TREE_YIELD, treeYield, treeFinds, hideYield, bodyFinds,   // WW-C1: one slot law, a province never claimed on the Bay's map
   jungleGroundOk,   // AUDIT TESA II J5: a jungle word only where a jungle zone may stand
@@ -511,12 +510,12 @@ function answerOf(row, /** @type {Map<string, any[]>} */ r, nowS, extra, rankBef
   };
 }
 
-/** Each node kind's harvests and the profession it is worked under (PROF0 5.2): a patch's herbs and food, a vein's and a
+/** Each node kind's harvests and the profession it is worked under (PROF0 5.2): a patch's herbs, a vein's and a
  *  dungeon vein's ore, a boulder's stone; PROF4: a tree's logs; PROF7: a body's hide. */
 const NODE_HARVESTS = Object.freeze({
   body: Object.freeze({ kinds: Object.freeze(['hide']), profession: 'hunting' }),
   tree: Object.freeze({ kinds: Object.freeze(['logs']), profession: 'logging' }),
-  herb: Object.freeze({ kinds: Object.freeze(['herbs', 'food']), profession: 'herbalism' }),
+  herb: Object.freeze({ kinds: Object.freeze(['herbs']), profession: 'herbalism' }),
   vein: Object.freeze({ kinds: Object.freeze(['ore']), profession: 'mining' }),
   boulder: Object.freeze({ kinds: Object.freeze(['stone']), profession: 'mining' }),
   dvein: Object.freeze({ kinds: Object.freeze(['ore']), profession: 'mining' }),
@@ -576,9 +575,9 @@ function cutsOf(act, tier, lumberjack) {
 
 /**
  * A NODE HARVESTED (PROF0 6): `{ character, node, kind, climate, region, act, at, rid }` - the node's id, what of it is
- * taken (`herbs` or `food` at a patch, `ore` at a vein, `stone` at a boulder), its ground as the client derived it (a
+ * taken (`herbs` at a patch, `ore` at a vein, `stone` at a boulder), its ground as the client derived it (a
  * pixel's climate and region; a dungeon's, for a dungeon vein), the act's report (`{ clean, bruised }` for an herb,
- * `{ finds }` for the Basket, `{ glints, clean }` for the Pick-Axe, `{ cuts, clean }` for the Wood-Axe - PROF4's `logs`
+ * `{ glints, clean }` for the Pick-Axe, `{ cuts, clean }` for the Wood-Axe - PROF4's `logs`
  * at a tree), the act's end on the shared clock (epoch seconds) and the request's id. The id must be today's and real
  * by the law; `at` at most ten minutes past, at any hour. A pixel's ground is the game server's reading of it
  * (pixelGround.js) - a claim that differs is refused, and with no reading the claim is taken at the least it is worth
@@ -725,30 +724,20 @@ export async function harvestNode(ctx, player, env, body = {}) {
   } else if (n.kind === 'herb') {
     const patch = herbPatch({ x: n.x, y: n.y, day, seed, slot: n.slot, climate, region, confirmed, seasonalEye: specs[100] === 'seasonal-eye', tables });
     if (!patch) return { error: 'bad-node' };
-    if (kind === 'herbs') {
-      tier = patch.tier;
-      if (!tierOpen(rank, tier)) return { error: 'prof-rank' };
-      xpTier = herbXpTier(rank);   // HERB-XP (Mac: "XP follows your rank"): picked at the rank's own tier, as a haul is worked
-      key2 = herbKey(patch.herb, region);
-      const common = tier === 1;
-      // the steady hand's report, bounded: an uncommon or rare herb unbruised is the clean act; a bruised one yields one
-      // less. A common herb has no moment. Apothecary's Friend: every herb picked counts as unbruised (PROF0 3.3).
-      let bruised = !common && act?.bruised === true;
-      clean = !common && act?.clean === true && !bruised;
-      if (!common && specs[100] === 'apothecarys-friend') { bruised = false; clean = true; }
-      qty = herbYield({
-        roll: roll(HERB_YIELD[0], HERB_YIELD[1]), common, gardener: specs[50] === 'gardener',
-        seasonMult: herbSeasonMult(patch.herb, daySeason(day)), offSeason: patch.offSeason, bruised, march, tideMult: tideYield(tide, 'herb'),
-      }, dice(rand));
-    } else {
-      tier = 1;
-      const food = basketFood(climate, day, dice(rand));
-      key2 = food.material;
-      const finds = Number.isSafeInteger(act?.finds) ? Math.max(0, Math.min(3, act.finds)) : 0;
-      clean = finds >= 3;
-      const [lo, hi] = FOOD_YIELD[food.block];
-      qty = foodYield({ roll: roll(lo, hi), step: basketStep(finds), march, tideMult: tideYield(tide, 'food') }, dice(rand));
-    }
+    tier = patch.tier;
+    if (!tierOpen(rank, tier)) return { error: 'prof-rank' };
+    xpTier = herbXpTier(rank);   // HERB-XP (Mac: "XP follows your rank"): picked at the rank's own tier, as a haul is worked
+    key2 = herbKey(patch.herb, region);
+    const common = tier === 1;
+    // the steady hand's report, bounded: an uncommon or rare herb unbruised is the clean act; a bruised one yields one
+    // less. A common herb has no moment. Apothecary's Friend: every herb picked counts as unbruised (PROF0 3.3).
+    let bruised = !common && act?.bruised === true;
+    clean = !common && act?.clean === true && !bruised;
+    if (!common && specs[100] === 'apothecarys-friend') { bruised = false; clean = true; }
+    qty = herbYield({
+      roll: roll(HERB_YIELD[0], HERB_YIELD[1]), common, gardener: specs[50] === 'gardener',
+      seasonMult: herbSeasonMult(patch.herb, daySeason(day)), offSeason: patch.offSeason, bruised, march, tideMult: tideYield(tide, 'herb'),
+    }, dice(rand));
   } else {
     // PROF2: THE PICK-AXE - a vein's ore, a boulder's stone, a dungeon vein's deep ore (PROF0 23)
     // a Surveyor's own surface veins find the regional ores twice as often (nodeLaw.js vein)
@@ -803,7 +792,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
   const decided = [
     // BAG1: the carried count cut to what the pack and the bag hold of it, before the decision reads its room
     // AUDIT BAG1 B2/B3: and only the material the held count is of (`heldKey` - a herb, a log, a hide: the client names
-    // the node's own; the Basket's roll is the service's, named nowhere), while the client's view is current, before a twin
+    // the node's own), while the client's view is current, before a twin
     ...(heldNow != null && body?.heldKey === key2 ? clampStatements(db, { player: player.id, character, material: key2, held: heldNow, rid, seen,
       twin: 'NOT EXISTS (SELECT 1 FROM node_harvests WHERE player = ?1 AND rid = ?5)' }) : []),
     // THE DECISION: an unconfirmed dungeon's vein within its four (AUDIT 29 A5), PROF7: Hunting's rare hides for the

@@ -150,7 +150,7 @@ test("an edit's common tables: each kind's, one a climate in climate order, each
     { material: 'metal:silver', tier: 3, weight: '1', started: 1 },
     { material: 'metal:gold', tier: 4, weight: '0.5', started: 0.5 },
   ]);
-  assert.deepEqual(commonIn(draft, 'herb', MOUNTAIN).map((/** @type {any} */ entry) => [entry.herb, entry.tier]), [[8, 1], [13, 1], [752, 1]]);
+  assert.deepEqual(commonIn(draft, 'herb', MOUNTAIN).map((/** @type {any} */ entry) => [entry.herb, entry.tier]), [[8, 1], [13, 1], [752, 1], [1611, 1]]);
   commonIn(draft, 'vein', MOUNTAIN).pop();
   assert.equal(REGIONAL_DEFAULTS.common.vein[MOUNTAIN].length, 3, 'the start is untouched');
   assert.deepEqual(draftCommon(draft).vein[MOUNTAIN], [{ material: 'metal:iron', tier: 1, weight: 1 }, { material: 'metal:silver', tier: 3, weight: 1 }]);
@@ -228,8 +228,8 @@ test("a common table's shares by entry: its tier's share split by weight, Pine's
   const woods = sharesByKey('tree', REGIONAL_DEFAULTS.common.tree[CLIMATES.Rainforest]);
   assert.equal(woods.get('log:pine'), PINE_SHARE, 'Pine, though the table holds none');
   assert.ok(Math.abs(/** @type {number} */ (woods.get('log:teak')) - (1 - PINE_SHARE)) < 1e-12);
-  assert.equal(sharesByKey('herb', REGIONAL_DEFAULTS.common.herb[MOUNTAIN]).get('plant 13'), 1 / 3, 'three Commons');
-  assert.equal(sharesByKey('herb', REGIONAL_DEFAULTS.common.herb[CLIMATES.Swamp]).get('plant 783'), 8 / 208, 'Nightshade, Rare, beside five Commons');
+  assert.equal(sharesByKey('herb', REGIONAL_DEFAULTS.common.herb[MOUNTAIN]).get('plant 13'), 1 / 4, 'four Commons');
+  assert.equal(sharesByKey('herb', REGIONAL_DEFAULTS.common.herb[CLIMATES.Swamp]).get('plant 783'), 8 / 248, 'Nightshade, Rare, beside six Commons');
   assert.equal(sharesByKey('vein', []).size, 0);
 });
 

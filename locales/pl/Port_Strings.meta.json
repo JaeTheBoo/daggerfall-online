@@ -15745,8 +15745,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.herbalism": {
-  "en": "c4d7abdbe7df",
-  "tr": "8f9b09807b4d",
+  "en": "835f44b60cab",
+  "tr": "089a0d7a0d23",
   "by": "claude-in-session"
  },
  "prof.page.how.hunting": {
@@ -16332,6 +16332,11 @@
  "prof.page.unlocks.alchemy4": {
   "en": "445554f8eb72",
   "tr": "036394b31b33",
+  "by": "claude-in-session"
+ },
+ "prof.page.unlocks.herbalism1": {
+  "en": "6aa5475e4dc6",
+  "tr": "3a80f697c56d",
   "by": "claude-in-session"
  },
  "prof.page.work.ember": {

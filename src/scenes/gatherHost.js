@@ -24,14 +24,13 @@
 //   THE MENU (PROF-MENU, 2026-10-01, Mac: "They should use the same menu
 //   the loot menu uses and not an interaction button"). The target is the
 //   loot plaque's own list under the crosshair (ui/worldPlaque.js
-//   'actions'): the node named, its acts the rows - a patch's herbs and
-//   its Basket, a body's knife and its search - a refused one with its
+//   'actions'): the node named, its acts the rows - a body's knife and
+//   its search - a refused one with its
 //   reason; the wheel or the d-pad lights one, E or the click presses it.
 //   Where no plaque stands (a phone, the classic skins) the prompt says
 //   the choice and E opens it as a list (`choose`), the boat menu's way.
-//   The act choice key's toggle and the "[E] verb  [Up] the Basket"
-//   prompt it served are gone: the key steps the list's light instead,
-//   wrapping, the keyboard's wheel.
+//   The act choice key steps the list's light, wrapping, the keyboard's
+//   wheel.
 //   THE ACT. The row's press starts it (the kind's checks - Foraging's
 //   first, FORAGE0 14.3); the frame plays it (the kind's machine: systems/herbAct.js,
 //   systems/mineAct.js); Escape, or walking off, ends it with nothing
@@ -113,14 +112,12 @@ export const GROUP_LIFT_M = 2;
 /** GATHER-OW: a group's words - the profession and its count today. */
 export const groupLabel = (profession, n) => `${professionName(profession)} \u00d7${n}`;
 /** HERB-CURSOR (FIELD BUGS 2026-10-02 part four, "Doesn't make mouse appear when the minigame starts, so cant click on
- *  the targets"): WHAT AN ACT NEEDS OF THE MOUSE, by its machine's kind. The Basket's glints stand about the crosshair,
- *  where no look reaches them (the look turns the view, and they turn with it): its act holds the cursor free. A vein's
- *  points, a body's line and the net's throw (the school its release lands in - AUDIT C1) are aimed by the look itself:
+ *  the targets"): WHAT AN ACT NEEDS OF THE MOUSE, by its machine's kind. A vein's points, a body's line and the net's throw (the school its release lands in - AUDIT C1) are aimed by the look itself:
  *  a cursor the player freed is taken back for them. The rest - the ring, the hand and the steady hold - need neither,
  *  and leave the mouse as it is. */
-export const ACT_POINTER = Object.freeze({ basket: 'cursor', mine: 'look', trace: 'look', fish: 'look' });
+export const ACT_POINTER = Object.freeze({ mine: 'look', trace: 'look', fish: 'look' });
 /** AUDIT HERB-CURSOR C2: what an act's state needs (ACT_POINTER), or null. An act played gently (the Gentle acts
- *  setting) has no moment - its Basket finds nothing to click, its vein's glint and its body's line are not read - so it
+ *  setting) has no moment - its vein's glint and its body's line are not read - so it
  *  needs nothing; the net's gentle throw still lands where the look sends it (its state carries no `gentle`, and is
  *  named here so it never will by accident). */
 export const actPointer = (st) => (st?.gentle === true && st.kind !== 'fish' ? null : ACT_POINTER[st?.kind] ?? null);
@@ -182,7 +179,7 @@ export function storesLine(d) {
   return `+${said} ${goodsWhere(d)}${stored ? t('gather.goods.andStores', ', and {goods} to your Stores', { goods: extra }) : ''}`;
 }
 /** AUDIT BAG1 B4: the material a kind's act names for its goods (`material`: a key, or one of the act's ground - a
- *  herb's is its region's), or null where the service rolls it (the Basket's food, a boulder's stone). */
+ *  herb's is its region's), or null where the service rolls it (a boulder's stone). */
 export function actMaterial(a) {
   const m = typeof a?.material === 'function' ? a.material(a.info) : a?.material;
   return typeof m === 'string' && m ? m : null;
@@ -238,14 +235,17 @@ export function aimAt(eyePos, at, view) {
  * @property {(ctx: any) => any[]} [dungeonNodesOf] a dungeon's nodes today (PROF2's veins), in the dungeon's own space
  * @property {(node: any) => Array<{ archive: number, record: number, scale: number, centers: number[][], tint?: ReadonlyArray<number>|null, dye?: number }>} flatsOf
  * @property {(node: any) => boolean} gone whether every harvest of the node is taken today
- * @property {(node: any, ctx: any) => any} plan what E does: `{ harvest, verb, rest, ready, both?, alt? }` - TOOL-USE:
- *   `ctx.tool` the template of a tool whose Use asks (the Sickle the herbs, the Basket the food), null for E
+ * @property {(node: any, ctx: any) => any} plan what E does: `{ harvest, verb, rest, ready, both?, alt? }`
  * @property {(node: any, plan: any, ctx: any) => any} start the act: `{ act, harvest, tool, profession, label, hand?,
- *   heldByUse? }` or `{ refused: text }` - `heldByUse`, TOOL-USE: a Use started it, and the Use holds it (E's level unasked)
+ *   heldByUse?, wears? }` or `{ refused: text }` - `ctx.tool` the tool whose Use started it, null for E;
+ *   `heldByUse`, a Use started it and the Use holds it (E's level unasked); `wears` the tools its end wears, where it
+ *   is not `tool` alone
  * @property {readonly number[]} [tools] TOOL-USE: the Foraging tools whose Use (the hotbar's, a quick slot's) at this
  *   kind's node is E there
  * @property {(node: any, ctx: any) => any[]} [rows] PROF-MENU: the node's acts as the menu's rows, each a plan with its
- *   `id` - a patch's herbs and its food, a body's knife and its search; without it the one `plan`
+ *   `id` - a body's knife and its search; without it the one `plan`
+ * @property {(node: any) => (Array<{ text: string|null, harmful: boolean }>|null)} [effectsOf] the node's alchemy for its
+ *   plaque: each effect of its ingredient, `text` null for one the player cannot read yet; null for a node with none
  * @property {(node: any) => string} [nodeName] PROF-MENU: what the menu's title calls the node ('Red Rose', 'Wolf')
  * @property {(a: any, data: any) => string} cleanNote what a clean act is called in the XP toast
  * @property {(report: any) => string} [actNote] AUDIT 32 P10: what the act's report says in the XP toast, clean or not (a
@@ -812,8 +812,8 @@ export function createGatherHost(deps) {
    *  veins in dungeons the server cannot confirm: a count the state does not carry, so the book keeps what the refusal said
    *  (net/profBook.js `closed`) and the prompt says it, never an act played and a tool worn for the same refusal again.
    *  CAP-OFF: the account's day in a craft closes nothing - there is none. */
-  function planFor(t, tool = null) {
-    return learned(t, kindOf(t.node)?.plan(t.node, ctxFor(t, tool)) ?? null);
+  function planFor(t) {
+    return learned(t, kindOf(t.node)?.plan(t.node, ctxFor(t)) ?? null);
   }
   /** REFUSALS-LEARNED over one plan - the kind's `plan`, or one of its menu's rows. SETTLE-SAID: and the ground's check -
    *  a ready plan on a settlement's ground is none, its reason the act's own words. */
@@ -897,13 +897,13 @@ export function createGatherHost(deps) {
     hud.setMeter(null);
     if (!report) return;
     a.report = report;   // AUDIT 32 P10: the act's own words, said with its answer
-    a.clean = report.clean === true || report.finds >= 3;
+    a.clean = report.clean === true;
     // GATHER-FEEL: an act that ended on a chop or a strike ended on its PRESS - its blow is still in the air: the tool
     // stays in the hand until its swing runs out, and the clean finish rings as the blow lands
     const lands = Number(a.act.landsIn) > 0 ? Number(a.act.landsIn) : 0;
     if (lands > 0) { follow = a; swings.push(a); }   // AUDIT GATHER-FEEL LANDING: stepped until its swing runs out
     if (a.clean) ear.say('clean', null, { of: a.act });   // PROF-SCENES: a clean finish rings - as its last blow lands
-    if (a.tool) wearForagingTool(a.tool, deps.entity());   // FORAGE0 14.1: a completed act wears its tool by one
+    for (const tool of a.wears ?? (a.tool ? [a.tool] : [])) wearForagingTool(tool, deps.entity());   // FORAGE0 14.1: a completed act wears each tool it used by one
     const before = rank(a.profession);
     book.harvest({
       node: a.node.key, kind: a.harvest, climate: a.info?.climate ?? null, region: a.info?.region ?? null, act: report,   // PROF7: a body names no ground
@@ -1106,7 +1106,7 @@ export function createGatherHost(deps) {
      * CLICK-LIFT (AUDIT 2026-10-01 part four): WHETHER THE ACTIVATION'S BUTTON THIS FRAME IS THE ACT'S - down while an
      * act plays, and so to its release. ACT-CLICK made the click an act's strike on its PRESS, and the strike that
      * finishes the act ends it in that frame; the activation fires on the RELEASE (systems/activateGate.js, A8 fact 1),
-     * by then with no act playing, so the stroke that finished a vein, a tree or the Basket's search opened the door, the
+     * by then with no act playing, so the stroke that finished a vein or a tree opened the door, the
      * chest, the body or the lever under the look - AUDIT 32 H5's law ("a click mid-act is the act's") broken at the
      * act's edge. Asked once a frame by the host whose ladder reads the button (the street's, the dungeon's), with the
      * frame's `down`; the release frame answers true, the frame after it false.
@@ -1192,9 +1192,11 @@ export function createGatherHost(deps) {
       const profession = rows[0].profession ?? k.professions[0];
       const live = rows.find((r) => r.ready && r.rest);
       const start = rows.findIndex(pressable);
+      const effects = k.effectsOf?.(target.node) ?? null;
       return {
         title: k.nodeName?.(target.node) || professionName(profession),
         subs: [live ? live.rest : `${professionName(profession)} ${rank(profession)}`],
+        ...(effects ? { effects } : {}),
         actions: rows.map((p) => (pressable(p) ? { id: p.id, label: p.verb } : { id: p.id, label: p.verb, disabled: true, why: p.rest ?? '' })),
         ...(start > 0 ? { actionsStart: start } : {}),
       };
@@ -1224,13 +1226,11 @@ export function createGatherHost(deps) {
       return true;
     },
     /**
-     * TOOL-USE (FIELD BUGS 2026-09-30b #2): A PROFESSION TOOL'S USE - the hotbar's or a quick slot's, nothing over the
-     * world - IS E AT A NODE OF THE TOOL'S OWN KIND: the Wood-Axe's a tree, the Pick-Axe's a vein or a boulder (above
-     * ground or below), the Sickle's a patch's herbs and the Basket's its food (whatever the choice key picked, which is
-     * left as it was), the Fishing-Net's the cast. The act starts, or what the node needs is said at once - no door stands
-     * behind a Use to pass it on to. 'started' - an act started; 'taken' - the node's, nothing started (its need or its
-     * checks said, or an act already playing - AUDIT 29 D3's law for E); false - no node of its kind in reach, or no world
-     * to reach (a window over it - the pack's own Use - or the professions shut): Foraging's side says the way.
+     * A profession tool's Use (the hotbar's or a quick slot's, nothing over the world) is E at a node of the tool's own
+     * kind: the Wood-Axe's a tree, the Pick-Axe's a vein or a boulder, the Sickle's or the Basket's a patch's herbs, the
+     * Fishing-Net's the cast. The act starts, or what the node needs is said at once. 'started': an act started; 'taken':
+     * the node's, nothing started (its need said, or an act already playing); false: no node of its kind in reach, or no
+     * world to reach (a window over it, or the professions shut), and Foraging's side says the way.
      * @param {number} templateIndex @returns {false|'started'|'taken'}
      */
     useTool(templateIndex) {
@@ -1239,7 +1239,7 @@ export function createGatherHost(deps) {
       if (act) return 'taken';
       const t = findTarget(own);
       if (!t) return false;
-      const plan = planFor(t, templateIndex);
+      const plan = planFor(t);
       if (!plan?.ready) { const line = needLine(plan, rank); if (line) hud.toast(line); return 'taken'; }
       return start(t, plan, templateIndex) ? 'started' : 'taken';
     },

@@ -20,6 +20,7 @@ import { HEIGHTMAP_DIMENSION, TERRAIN_SIZE } from '../../../src/world/terrain/te
 import { standPatches, PATCH_MARK } from '../../../src/scenes/herbHost.js';
 import { standMineNodes, standMotherlodes, MINE_MARKS, MOTHERLODE_MARK } from '../../../src/scenes/mineHost.js';
 import { herbPatches } from '../../../src/net/nodeLaw.js';
+import { TREE_HERBS } from '../../../src/net/herbLands.js';
 import { CLIMATES } from '../../../src/formats/mapsTables.js';
 import { roadVergesOn } from '../../../src/scenes/shared.js';
 import { FEATURES, checkFeature } from '../../../src/systems/features.js';
@@ -142,8 +143,8 @@ const flatGrass = () => ({ samples: new Float32Array(HEIGHTMAP_DIMENSION * HEIGH
 test('VERGE1: a herb patch keeps its glow off the roads - the verge asked with half the glow\'s width at the patch\'s point, a refused one standing nowhere and the rest as they stood (mutants: the reach the plant\'s; the clear unasked)', () => {
   const { samples, tilemap } = flatGrass();
   const day = 20000;
-  const law = herbPatches({ x: 405, y: 150, day, climate: WOODS });
-  assert.ok(law.length >= 2, 'the day has patches');
+  const law = herbPatches({ x: 405, y: 150, day, climate: WOODS }).filter((p) => !TREE_HERBS.has(p.herb));   // a tree's herb stands at its tree
+  assert.ok(law.length >= 2, 'the day has patches on the ground');
   const all = standPatches({ px: 405, py: 150, day, climate: WOODS, samples, tilemap });
   assert.equal(all.length, law.length);
   const asked = [];

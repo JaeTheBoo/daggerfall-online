@@ -328,7 +328,7 @@ const HARDCODED = {
   'src/scenes/gsLedHost.js': 1,
   'src/scenes/gsLootHost.js': 1,
   'src/scenes/gsShadowHost.js': 17,
-  'src/scenes/herbHost.js': 9,
+  'src/scenes/herbHost.js': 4,
   'src/scenes/hideouts.js': 2,
   'src/scenes/homeYards.js': 7,
   'src/scenes/horseCartPool.js': 7,

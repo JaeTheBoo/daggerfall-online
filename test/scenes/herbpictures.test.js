@@ -1,5 +1,5 @@
 // A herb patch's picture and name: each herb of the lands draws its own world picture on the ground, and the menu, the
-// prompt and the Overworld name it by its item.
+// prompt and the Overworld name it by its item. A tree's herb draws none: its tree is the forest's own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import '../../src/systems/professions/profTemplates.js'; // Resin's row and the new herbs'
 import { herbKind, patchPlan, PATCH_FLATS } from '../../src/scenes/herbHost.js';
 import { HERB_LANDS } from '../../src/net/herbLands.js';
+import { FOOD_HERBS } from '../../src/net/professionLaw.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 import { ALCHEMY_PICTURES, installAlchemyArt } from '../../src/systems/professions/alchemyArt.js';
 import { clearVendorTextures, isVendorArchive } from '../../src/systems/textureReplacement.js';
@@ -37,7 +38,7 @@ function edgeDrawn({ width, height, data }, edge) {
   return false;
 }
 
-test("HERB PICTURES every herb's patch draws its own picture: Daggerfall's plants and Resin their item flats, a new herb its found picture, which the texture door holds (mutants: a new herb drawn on Daggerfall's flats)", () => {
+test("HERB PICTURES every herb's patch draws its own picture: Daggerfall's plants and Resin their item flats, a food Foraging's, a new herb its found picture, which the texture door holds; on a tree none (mutants: a new herb drawn on Daggerfall's flats; a tree's herb drawn on the ground)", () => {
   const kind = herbKind({ book: {} });
   clearVendorTextures();
   try {
@@ -50,10 +51,13 @@ test("HERB PICTURES every herb's patch draws its own picture: Daggerfall's plant
       assert.equal(centers.length, PATCH_FLATS);
       if (land.dfu || land.herb === RESIN)
         assert.deepEqual([archive, record], [DAGGERFALL_FLATS, template.worldTextureRecord], template.name);
+      else if (FOOD_HERBS.has(land.herb))
+        assert.deepEqual([archive, record], [template.worldTextureArchive, template.worldTextureRecord], template.name);
       else {
         assert.deepEqual([archive, record], [land.herb, 0], template.name);
         assert.ok(isVendorArchive(archive), `${template.name}: its found picture stands on its archive`);
       }
+      assert.deepEqual(kind.flatsOf({ ...patchOf(land.herb), tree: { id: 1 } }), [], `${template?.name} on a tree`);
     }
   } finally {
     clearVendorTextures();
@@ -61,7 +65,7 @@ test("HERB PICTURES every herb's patch draws its own picture: Daggerfall's plant
 });
 
 test("HERB PICTURES a new herb's found picture is cropped to the plant, so its patch stands on the ground and not above it (mutants: none - the pictures are data)", () => {
-  const newHerbs = HERB_LANDS.filter((land) => !land.dfu && land.herb !== RESIN);
+  const newHerbs = HERB_LANDS.filter((land) => !land.dfu && land.herb !== RESIN && !FOOD_HERBS.has(land.herb));
   assert.equal(newHerbs.length, 77);
   for (const land of newHerbs) {
     const found = ALCHEMY_PICTURES.find((picture) => picture.template === land.herb);
@@ -80,12 +84,11 @@ test("HERB PICTURES a patch is named for its herb: the menu's title, the Overwor
   const plan = (/** @type {number} */ herb, /** @type {number} */ tier) =>
     patchPlan({
       patch: { ...patchOf(herb), tier },
-      taken: () => false,
-      counting: () => false,
-      basket: false,
+      taken: false,
+      counting: false,
       rank: 0,
+      basket: true,
       sickle: true,
-      basketTool: false,
       storesFull: () => false,
       herbKeyOf: (h) => `herb:${h}`,
     });

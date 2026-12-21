@@ -6,15 +6,15 @@ import assert from 'node:assert/strict';
 
 import {
   PROFESSIONS, RANK_NAMES, xpForRank, rankOfXp, rankName, TIER_RANKS, tierOpen, topTierOf, harvestXp, writXp, PROF_XP_MAX,
-  SPECIALISATIONS, SPEC_RANKS, RESPEC, specOk, specsAt, STORES_MAX, HERB_ACT, BASKET_ACT, ACT_BANDS, actBand,
-  basketStep, PLANT_GROUP_TEMPLATES, regionPlantGroup, plantGroupFor, herbKey, FOOD_KEYS, foodKey, TIER_VALUES, HERB_VALUES,
+  SPECIALISATIONS, SPEC_RANKS, RESPEC, specOk, specsAt, STORES_MAX, HERB_ACT, ACT_BANDS, actBand,
+  PLANT_GROUP_TEMPLATES, regionPlantGroup, plantGroupFor, herbKey, FOOD_KEYS, FOOD_HERBS, TIER_VALUES, HERB_VALUES,
   HERB_KEYS, HERB_STORE_KEYS,
   courtWritCount, COURT_WRITS_PER_DAY, WRIT_UNITS, writPay, writRenown, profSwitchOf, PROF_RID_RE, professionOfFamily,
 } from '../../../src/net/professionLaw.js';
 import {
   NODE_COUNTS, NODE_TIER_WEIGHTS, HERB_TABLES, herbTier, material, WINTER_BARE, SPRING_BLOOM, AUTUMN_FRUIT, herbInSeason,
-  herbSeasonMult, herbPatch, herbPatches, nodeKey, parseNodeKey, HERB_YIELD, FOOD_YIELD, MARCH_REGIONS, herbYield,
-  foodYield, wholeYield, basketFood, WITNESS, witnessedFact, factConfirmed, regionWritTable, courtWrits, daySeason, dayMonth,
+  herbSeasonMult, herbPatch, herbPatches, nodeKey, parseNodeKey, HERB_YIELD, MARCH_REGIONS, herbYield,
+  wholeYield, WITNESS, witnessedFact, factConfirmed, regionWritTable, courtWrits, daySeason, dayMonth,
   utcDayOfMs, herbTableAt, COURT_HERB_TIER,
 } from '../../../src/net/nodeLaw.js';
 import { herbShares } from '../../../src/net/commonDraws.js';
@@ -46,7 +46,7 @@ test('PROF1 law: eleven professions - five that gather, six that craft, in the t
     ['alchemy', 'Alchemy', 'crafting'], ['enchanting', 'Enchanting', 'crafting'],
   ]);
   assert.equal(professionOfFamily('herbs'), 'herbalism');
-  assert.equal(professionOfFamily('food'), 'herbalism', 'the Basket\'s food is Herbalism\'s second harvest (FORAGE0 14.6)');
+  assert.equal(professionOfFamily('food'), 'herbalism', 'a food is Herbalism\'s, picked at its own nodes');
 });
 
 test('PROF1 law: ranks 0-100 by 10 x n^2 XP, their five names; tiers by the rank ladder; XP 15 x tier, +50% clean, a quarter more than two tiers down; a writ twice its pay (PROF0 3.2, Appendix B)', () => {
@@ -87,13 +87,11 @@ test('PROF1 law: every profession offers two specialisations at 50 and two at 10
   assert.deepEqual(specsAt(null, 5), { 50: null, 100: null });
 });
 
-test('PROF1 law: the Stores - 5,000 a material (CAP-OFF: the day\'s 60 harvests a gathering profession are gone - test/net/cap_off.test.js); the Herbalism acts\' numbers; the bands; the Basket\'s step (PROF0 5.2, FORAGE0 14.4, 14.6, Appendix B)', () => {
+test('PROF1 law: the Stores - 5,000 a material (CAP-OFF: the day\'s 60 harvests a gathering profession are gone - test/net/cap_off.test.js); the Herbalism acts\' numbers; the bands (PROF0 5.2, FORAGE0 14.4, Appendix B)', () => {
   assert.equal(STORES_MAX, 5000);
   assert.deepEqual(HERB_ACT, { commonS: 0.8, steadyS: 2.5, steadyDeg: 3, moveM: 0.25, botanist: 1.5, wet: 0.8 });   // PIN MOVED (AUDIT GATHER F7): rain's -20%
-  assert.deepEqual([BASKET_ACT.finds, BASKET_ACT.glintS, BASKET_ACT.masterGlintS], [3, 1.0, 1.4]);
   assert.deepEqual(ACT_BANDS, [0.85, 1.0, 1.15, 1.3]);
   assert.deepEqual([39, 40, 59, 60, 79, 80].map(actBand), [0.85, 1.0, 1.0, 1.15, 1.15, 1.3]);
-  assert.deepEqual([0, 1, 2, 3].map(basketStep), [1, 1, 1.25, 1.5]);
   assert.deepEqual(['on', 'dev', 'off', 'ON', undefined].map(profSwitchOf), ['on', 'dev', 'off', 'off', 'off']);
   assert.ok(PROF_RID_RE.test('prof-000001') && !PROF_RID_RE.test('a:b-000001'), 'a client id never carries the service\'s `:`');
 });
@@ -140,7 +138,9 @@ test('PROF1 law: north and south - a plant of both of DFU\'s groups is one ingre
   assert.deepEqual([herbKey(745, 21), herbKey(745, 20), herbKey(653, 21), herbKey(720, 21)], ['herb:745', 'herb:745', 'wood:resin', null], 'a new herb\'s own row either side; Resin the woods\'');
   assert.equal(plantGroupFor(14, 20), 'p1', 'Pine Branch is northern only');
   assert.deepEqual(FOOD_KEYS, ['food:apple', 'food:orange', 'food:mushroom', 'food:egg', 'food:meat', 'food:fish']);   // PROF7 moved it: a body's butchery
-  assert.deepEqual([foodKey(2, 'Apple'), foodKey(2, 'Orange'), foodKey(3, 'Apple'), foodKey(4, 'Orange'), foodKey(5, 'Apple')], ['food:apple', 'food:orange', 'food:mushroom', 'food:egg', null]);
+  assert.deepEqual([1608, 1609, 1610, 1611].map((t) => herbKey(t, 21)), ['food:apple', 'food:orange', 'food:mushroom', 'food:egg'], 'a food\'s node keeps it as the Stores do');
+  assert.deepEqual([...FOOD_HERBS.values()], FOOD_KEYS.slice(0, 4));
+  assert.deepEqual(HERB_KEYS.filter((k) => FOOD_HERBS.has(Number(k.slice(5)))), [], 'never an herb\'s own row');
 });
 
 test('PROF1 law: the pure tables both ends read are the same objects their old homes export (one home, re-exported)', () => {
@@ -150,10 +150,11 @@ test('PROF1 law: the pure tables both ends read are the same objects their old h
   }
 });
 
-test('PROF1 law: the seasons - winter bares the flowers, petals and berries; spring\'s blooms and autumn\'s berries +50%; roots, leaves, lichens and saps grow all year', () => {
+test('PROF1 law: the seasons - winter bares the flowers, petals and berries; spring\'s blooms and autumn\'s berries +50%; roots, leaves, lichens, saps and the foods grow all year', () => {
   const dfu = (list) => list.filter((t) => t <= 32);
   assert.deepEqual(names(dfu(WINTER_BARE)).sort(), ['Black Poppy', 'Black Rose', 'Golden Poppy', 'Green Berries', 'Red Berries', 'Red Flowers', 'Red Poppy', 'Red Rose', 'White Poppy', 'White Rose', 'Yellow Berries', 'Yellow Flowers', 'Yellow Rose']);
   assert.deepEqual(names(AUTUMN_FRUIT), ['Green Berries', 'Red Berries', 'Yellow Berries', 'Comberry', 'Belladonna Berries', 'Holly Berries']);
+  assert.deepEqual([...FOOD_HERBS.keys()].map((t) => herbInSeason(t, SEASONS.Winter)), [true, true, true, true], 'the foods all year, as the Basket gave them');
   assert.deepEqual(SPRING_BLOOM.filter((t) => AUTUMN_FRUIT.includes(t)), []);
   assert.deepEqual([...SPRING_BLOOM, ...AUTUMN_FRUIT].sort(), [...WINTER_BARE].sort(), 'what winter bares blooms in spring or fruits in autumn');
   assert.deepEqual([9, 18, 8, 12, 13, 14, 27, 28, 29, 30, 31, 32, 745, 786].map((t) => herbInSeason(t, SEASONS.Winter)), Array(14).fill(true));
@@ -216,9 +217,8 @@ test('PROF1 law: a pixel\'s patches are the clock\'s - the same for every asker;
   assert.deepEqual([dayMonth(T), daySeason(T)], [1, SEASONS.Winter]);
 });
 
-test('PROF1 law: the yields - an herb 1-3, the Basket by its block; the order base, season, the bruise, a march +25%, the fraction a chance (PROF0 6, FORAGE0 14.6)', () => {
+test('PROF1 law: the yields - an herb 1-3; the order base, season, the bruise, a march +25%, the fraction a chance (PROF0 6, FORAGE0 14.6)', () => {
   assert.deepEqual(HERB_YIELD, [1, 3]);
-  assert.deepEqual(FOOD_YIELD, { A: [1, 1], B: [1, 2], C: [1, 3], D: [1, 2], E: [1, 3] });
   assert.deepEqual(MARCH_REGIONS.map((r) => mapsTables.REGION_NAMES[r]), ['Betony', 'Anticlere', 'Lainlyn']);
   assert.deepEqual([wholeYield(2, 0.99), wholeYield(1.5, 0.49), wholeYield(1.5, 0.5), wholeYield(3.75, 0.7), wholeYield(3.75, 0.8)], [2, 2, 1, 4, 3]);
   assert.equal(herbYield({ roll: 2 }, 0), 2);
@@ -231,14 +231,6 @@ test('PROF1 law: the yields - an herb 1-3, the Basket by its block; the order ba
   assert.equal(herbYield({ roll: 2, offSeason: true }, 0.9), 1);
   assert.equal(herbYield({ roll: 2, march: true }, 0.49), 3, '2.5: a coin for the third');
   assert.equal(herbYield({ roll: 2, march: true }, 0.5), 2);
-  assert.equal(foodYield({ roll: 2, step: 1.5 }, 0.9), 3);
-  assert.equal(foodYield({ roll: 1, step: 1.25 }, 0.2), 2);
-  assert.equal(foodYield({ roll: 1, step: 1.25 }, 0.3), 1);
-  const C = mapsFile.CLIMATES;
-  const T = WINTER_DAY;   // TIME1: the sky's winter, month 1
-  assert.deepEqual(basketFood(C.Desert, T, 0), { block: 'A', material: 'food:orange' });
-  assert.deepEqual(basketFood(C.Woodlands, T, 0), { block: 'D', material: 'food:apple' }, 'winter months: block D');
-  assert.deepEqual(basketFood(C.Swamp, T, 0.99), { block: 'C', material: 'food:egg' });
 });
 
 test('PROF1 law: the witnessed pixel - three agreeing confirm, and the confirmed answer stands; two agreeing after it dispute it; unconfirmed, the most-given answer; a week\'s registration witnesses (SEAT0 3.2)', () => {

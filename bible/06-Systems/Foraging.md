@@ -39,8 +39,9 @@ and boxes held behind it come after it. The console command refuses online.
 
 **The professions' tools.** Online, with the professions open, the Wood-Axe, Pick-Axe, Sickle, Basket and Fishing-Net
 have one gesture: Use from the hotbar or a quick slot at a node of their kind starts the profession's act there, and
-anywhere else it gives no Foraging yield, quest or wear and says where the profession is done. The Spade stays
-Foraging's. Online, the six tools are on shelves whatever the Foraging switch says. Foraging's own yields are pack items
+anywhere else it gives no Foraging yield, quest or wear and says where the profession is done. Online the Basket
+carries every herb picked and searches for nothing: the foods grow at Herbalism's nodes
+(`06-Systems/Professions-Arc.md`). The Spade stays Foraging's. Online, the six tools are on shelves whatever the Foraging switch says. Foraging's own yields are pack items
 and never enter the Stores.
 
 ## Rules
