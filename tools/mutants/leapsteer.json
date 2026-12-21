@@ -1,0 +1,74 @@
+[
+  {
+    "name": "LEAP-STEER-the-spell-never-steers-a-leap",
+    "file": "src/player/motor.js",
+    "old": "    else if (this._pkLeap && this.enhancedJumping?.()) this._pkLeap = leapUnlessSteered(this._pkLeap, input, yaw, dt);",
+    "new": "    ",
+    "tests": [
+      "test/player/climb/leapsteer.test.js"
+    ]
+  },
+  {
+    "name": "LEAP-STEER-steered-with-no-spell",
+    "file": "src/player/motor.js",
+    "old": "else if (this._pkLeap && this.enhancedJumping?.()) this._pkLeap =",
+    "new": "else if (this._pkLeap) this._pkLeap =",
+    "tests": [
+      "test/player/climb/leapsteer.test.js"
+    ]
+  },
+  {
+    "name": "LEAP-STEER-the-crouch's-crawl-kept",
+    "file": "src/player/motor.js",
+    "old": "    this.isSneaking = this.isSneaking && this._sneakMode;",
+    "new": "    ",
+    "tests": [
+      "test/player/climb/leapsteer.test.js"
+    ]
+  },
+  {
+    "name": "LEAP-STEER-a-held-back-steers",
+    "file": "src/player/climb/leapSteer.js",
+    "old": "const held = flight.held ?? { forward, strafe };",
+    "new": "const held = { forward: 0, strafe: 0 };",
+    "tests": [
+      "test/player/climb/leapsteer.test.js"
+    ]
+  },
+  {
+    "name": "LEAP-STEER-a-let-go-key-never-steers-again",
+    "file": "src/player/climb/leapSteer.js",
+    "old": "return { ...flight, seconds, held: { forward, strafe } };",
+    "new": "return { ...flight, seconds, held };",
+    "tests": [
+      "test/player/climb/leapsteer.test.js"
+    ]
+  },
+  {
+    "name": "LEAP-STEER-the-turning-view-steers",
+    "file": "src/player/climb/leapSteer.js",
+    "old": "forward > 0 && seconds > LEAP_TURN_S && lookDot",
+    "new": "forward > 0 && lookDot",
+    "tests": [
+      "test/player/climb/leapsteer.test.js"
+    ]
+  },
+  {
+    "name": "LEAP-STEER-the-mouse-never-steers",
+    "file": "src/player/climb/leapSteer.js",
+    "old": "  if (forward > 0 && seconds > LEAP_TURN_S && lookDot < LEAP_STEER_LOOK_DOT) return null;\n",
+    "new": "",
+    "tests": [
+      "test/player/climb/leapsteer.test.js"
+    ]
+  },
+  {
+    "name": "LEAP-STEER-a-stick's-wander-steers",
+    "file": "src/player/climb/leapSteer.js",
+    "old": "(Math.abs(axis) < LEAP_PRESS_THROW ? 0 : Math.sign(axis))",
+    "new": "Math.sign(axis)",
+    "tests": [
+      "test/player/climb/leapsteer.test.js"
+    ]
+  }
+]
