@@ -22,6 +22,12 @@ import { EXPANSION_KINDS as X } from '../../src/systems/foeLoreNames.js';
 import { DWARVEN_DRAGON_ID } from '../../src/characters/dwarvenDragonId.js';
 import { mixIngredientOf } from '../../src/net/mixLaw.js';
 import { regionOfTheatre, REGION_RACES, BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
+import { findGroupOf } from '../../src/systems/loot/foeParts.js';
+import { PILE_INGREDIENTS, GRANDMASTER_HOMES } from '../../src/systems/loot/dungeonFinds.js';
+import { HERB_KEYS } from '../../src/net/professionLaw.js';
+import { GROUP_TEMPLATE_INDICES } from '../../src/systems/item/itemTemplatesData.js';
+import { templateGroups } from '../../src/systems/item/itemLaw.js';
+import { graph } from '../importGraph.mjs';
 
 /** Each foe's parts and their chances, as the design's table gives them. */
 const DESIGN = {
@@ -193,4 +199,22 @@ test("a body's finds come after its cap, and the cap grows by them, so none is c
   const uncapped = { items: [] };
   carryFoeFinds(uncapped, M.Rat, null, () => 0);
   assert.equal('lootCap' in uncapped, false, 'a body with no cap gets none');
+});
+
+test('a find is minted in the group the item law reads for its template, and no find loads the law', () => {
+  const templates = new Set([
+    ...[...FOE_PARTS.values()].flat(),
+    ...PILE_INGREDIENTS.map((p) => p.template),
+    ...GRANDMASTER_HOMES.values(),
+    ...HERB_KEYS.map((key) => Number(key.slice('herb:'.length))),
+    ...GROUP_TEMPLATE_INDICES.PlantIngredients1,
+    ...GROUP_TEMPLATE_INDICES.PlantIngredients2,
+  ]);
+  assert.ok(templates.size > 100, `every template a find gives (${templates.size})`);
+  for (const t of templates) assert.equal(findGroupOf(t), templateGroups(t)[0], `template ${t}`);
+  // the law registers itself on the wire as it loads, so a module under the hosts that loads it changes what a
+  // record must be wherever that module goes
+  for (const entry of ['src/systems/loot/foeParts.js', 'src/systems/loot/dungeonFinds.js']) {
+    assert.equal(graph(entry).includes('src/systems/item/itemLaw.js'), false, `${entry} loads the item law`);
+  }
 });

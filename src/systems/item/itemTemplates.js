@@ -164,6 +164,13 @@ export function itemBaseValue(item, lookup = templateByIndex) {
   return t.basePrice;
 }
 
+/** A plant of both of DFU's groups is the northern one's, at every mint and at a save's load (SHARED_PLANTS): the
+ *  record's group folded in place. @param {{ group?: string, templateIndex: number }} item */
+const foldPlantGroup = (item) => {
+  const group = plantItemGroup(item.group, item.templateIndex);
+  if (group !== item.group) item.group = group;
+};
+
 /** DaggerfallUnityItem.SetItem's two READABLE writes (DaggerfallUnity
  *  Item.cs:555 `shortName = itemTemplate.name`, :563 `value =
  *  itemTemplate.basePrice`, the latter through SetItemPropertiesBy
@@ -184,10 +191,8 @@ export function itemBaseValue(item, lookup = templateByIndex) {
  *  value (an enchantment's sum, a book's price, a recipe's) keeps it -
  *  and answers a COPY, as the copies it replaces did. */
 export function setItemFields(item) {
-  // a plant of both of DFU's groups is the northern one's, at every mint and at a save's load (SHARED_PLANTS)
-  const group = plantItemGroup(item.group, item.templateIndex);
   const named = { ...item, name: item.name ?? templateByIndex(item.templateIndex)?.name };
-  if (group !== item.group) named.group = group;
+  foldPlantGroup(named);
   if (named.templateIndex === HAND_WRAPS_TEMPLATE) named.material = 0; // HAND-WRAPS: cloth, no metal (a shelf mints at a random one)
   // RRI1: a custom class's CurrentVariant setter runs ONCE at the mint
   // (ApplyArmorSettings -> SetVariant): the name's prefix, and for fur

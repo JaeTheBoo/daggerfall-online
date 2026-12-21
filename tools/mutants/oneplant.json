@@ -20,7 +20,7 @@
   {
     "name": "ONE-PLANT-the-mint-and-load-keep-the-twin",
     "file": "src/systems/item/itemTemplates.js",
-    "old": "  if (group !== item.group) named.group = group;\n",
+    "old": "  foldPlantGroup(named);\n",
     "new": "",
     "tests": [
       "test/systems/oneplant_items.test.js"

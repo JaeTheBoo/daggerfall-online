@@ -21,6 +21,7 @@ import '../naval/navalStores.js';
 import '../naval/tradeGoods.js';
 import '../naval/treasureCharts.js';
 import '../pistolet.js';
+import '../professions/alchemyTemplates.js';
 import '../professions/profTemplates.js';
 import '../rest/restItems.js';
 import '../scrolls/scrolls.js';

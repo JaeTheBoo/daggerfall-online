@@ -7,9 +7,8 @@
 import { atHome } from '../../net/ingredientHomes.js';
 import { mixIngredientOf } from '../../net/mixLaw.js';
 import { theatreOfRegion } from '../../formats/mapsTables.js';
-import { templateGroups } from '../item/itemLaw.js';
 import { setItemFields, mintCondition } from '../item/itemTemplates.js';
-import { PART_CHANCE_BY_TIER } from './foeParts.js';
+import { PART_CHANCE_BY_TIER, findGroupOf } from './foeParts.js';
 
 /** The dungeon kinds the finds name (DFRegion.DungeonTypes, formats/mapsFile.js DUNGEON_TYPES). */
 export const FIND_DUNGEONS = Object.freeze({ Crypt: 0, Mine: 5, RuinedCastle: 11, Cemetery: 18 });
@@ -43,7 +42,7 @@ export const pileIngredientChance = (template) => PART_CHANCE_BY_TIER[(mixIngred
  */
 export function rollDungeonFinds(dungeonType, region, rolls) {
   const finds = [];
-  const find = (/** @type {number} */ templateIndex) => finds.push({ group: templateGroups(templateIndex)[0], templateIndex });
+  const find = (/** @type {number} */ templateIndex) => finds.push({ group: findGroupOf(templateIndex), templateIndex });
   for (const { template, dungeons } of PILE_INGREDIENTS) {
     if (!dungeons.includes(dungeonType) || !atHome(template, region)) continue;
     if (rolls() * 100 < pileIngredientChance(template)) find(template);

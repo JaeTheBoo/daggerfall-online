@@ -14,7 +14,7 @@ import { plantGroupFor, PLANT_GROUPS } from '../../net/professionLaw.js';
 import { PROVINCE_REGION_NAMES, REGION_NAMES, theatreOfRegion } from '../../formats/mapsTables.js';
 import { herbTableAt } from '../../net/nodeLaw.js';
 import { REGIONAL_DEFAULTS } from '../../net/regionalNodes.js';
-import { templateGroups } from '../item/itemLaw.js';
+import { GROUP_TEMPLATE_INDICES } from '../item/itemTemplatesData.js';
 import { setItemFields, mintCondition } from '../item/itemTemplates.js';
 import { mintCasterPotions } from './casterPotions.js';
 
@@ -190,13 +190,22 @@ export function partChance(template, mobileType) {
 export const partFoundIn = (template, region) => !PART_LANDS.has(template) || (region !== null && theatreOfRegion(region) === PART_LANDS.get(template));
 
 /**
+ * The group a find is minted in: the first Daggerfall's tables keep its template in, else the profession rows' own
+ * (profTemplates.js PROF_ITEM_GROUP), as the item law reads a template (itemLaw.js templateGroups). Read here, not
+ * from the law, because the law registers itself on the wire as it loads.
+ * @param {number} templateIndex
+ */
+export const findGroupOf = (templateIndex) =>
+  Object.keys(GROUP_TEMPLATE_INDICES).find((group) => GROUP_TEMPLATE_INDICES[group].includes(templateIndex)) ?? 'UselessItems2';
+
+/**
  * A herb as a find, bare: a Daggerfall plant in the group it is picked in on `region`'s ground, as a patch gives it,
- * and any other herb in its template's group (itemLaw.js templateGroups).
+ * and any other herb in its template's group (findGroupOf).
  * @param {number} template @param {number | null} region @returns {{ group: string, templateIndex: number }}
  */
 export function herbFind(template, region) {
   const plant = plantGroupFor(template, region ?? 0);
-  return { group: plant ? PLANT_GROUPS[plant] : templateGroups(template)[0], templateIndex: template };
+  return { group: plant ? PLANT_GROUPS[plant] : findGroupOf(template), templateIndex: template };
 }
 
 /**
@@ -250,7 +259,7 @@ export function rollFoeFinds(mobileType, ground, rolls) {
   const region = ground?.region ?? null;
   for (const template of FOE_PARTS.get(mobileType) ?? []) {
     const found = rolls() * 100 < partChance(template, mobileType);
-    if (found && partFoundIn(template, region)) finds.push({ group: templateGroups(template)[0], templateIndex: template });
+    if (found && partFoundIn(template, region)) finds.push({ group: findGroupOf(template), templateIndex: template });
   }
   const chance = foeHerbChance(mobileType);
   if (chance > 0) {
