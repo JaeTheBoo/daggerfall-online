@@ -196,7 +196,7 @@ test('music: a replacement OVERRIDES, and a miss falls through to MIDI.BSA', () 
   // the same: one branch, one fallback, one place that loads the
   // archive song.
   const m = src('systems/music.js');
-  assert.match(m, /if \(hasReplacement\(name\)\) \{/);
+  assert.match(m, /if \((hasPlayerSong\(name\) \|\| )?hasReplacement\(name\)\) \{/);   // the player's own song first, in the same branch
   assert.match(m, /return this\._playBuiltIn\(name\);/);
   // the fallback is reachable from the FAILURE path too, not just the
   // no-replacement path - a pack file that will not decode still plays

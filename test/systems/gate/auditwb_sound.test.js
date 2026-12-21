@@ -135,6 +135,7 @@ test('AUDIT WB D4 a war song loops on its bar line: the next pass\'s first note 
     sp.play(song);
     clearInterval(sp._timer);
     for (let t = 0; t <= 9; t += 0.05) { ctx.currentTime = t; sp._pump(); }
+    assert.equal(sp.passes, voiced.filter(([tick]) => tick === 0).length - 1, 'each pass after the first is counted');
     sp.stop();
     return voiced.filter(([tick]) => tick === 0).map(([, t]) => +t.toFixed(6));
   };

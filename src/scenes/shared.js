@@ -112,7 +112,9 @@ import { installRoleplayRealism } from '../systems/roleplayRealism/rrInstall.js'
 import { installEnemyExpansion } from '../systems/enemyExpansion/dexInstall.js';   // DEX1: Daggerfall Enemy Expansion's fifty enemies, their careers and the classic edits, once at boot
 import { installDwarvenDragon } from '../characters/dwarvenDragon.js';   // DWARVEN-DRAGON: the staff's clockwork dragon, its row and pictures
 import { getBool, getInt, getFloat } from '../systems/settings/settings.js';   // M-FM: Audio/AlternateMusic, read once for all three hosts; MAC-O4: Controls/WeaponSwingMode, the drag route's own missing term; NIGHT-FOG: Enhancements/NightAmbientLightScale, the night air's
-import { SongManager, musicEnvironment, holdEnvironment } from '../systems/song/songManager.js';
+import { musicEnvironment, holdEnvironment } from '../systems/song/songManager.js';
+import { TaggedSongManager } from '../systems/song/taggedSongManager.js';
+import { registerPlayerMusic } from '../systems/song/playerMusicStore.js';   // the playlists the music tags choose, played in turn
 import { festivalEnvironment } from './seatFestival.js';   // FESTIVAL-STAGE: a Festival town's streets hear the tavern
 import { audio } from '../systems/audio.js';
 import { messageBox } from '../systems/notify.js';   // ENH-NOTICE3: the one door every DaggerfallUI.MessageBox goes through - the infection's popup names the KIND, never the host's window
@@ -1536,6 +1538,7 @@ export function ensureAudio(fetch = fetchBytes) {
   // MW-IMPORT: same seam, same never-traps rule - no data means the
   // opt-in layer stays inert, which is its resting state anyway.
   const morrowind = registerMorrowindData().catch(() => 0);
+  registerPlayerMusic();   // the player's own songs and tags; a director picks again when they land, so none waits for them
   return Promise.all([sound, songs, replacements, textures, studio, morrowind]);
 }
 
@@ -2060,8 +2063,8 @@ function careerTartFatigueLoss(entity) {
 // part of the context at all; a finished song re-evaluates the context
 // before the next is chosen).
 //
-// This is the one seam every host uses. It owns a SongManager, wires its
-// play/stop sinks to the music service, and takes a context per frame.
+// This is the one seam every host uses. It owns a TaggedSongManager, wires
+// its play/stop sinks to the music service, and takes a context per frame.
 // Hosts supply their own half of that context and nothing else - which is
 // what stopped the four of them drifting apart before.
 
@@ -2409,7 +2412,7 @@ export function exitToTitleMenu() {
   if (typeof location !== 'undefined') location.href = location.pathname;
 }
 
-export function createMusicDirector({ fm = null, play = null, stop = null, playing = null } = {}) {
+export function createMusicDirector({ fm = null, play = null, stop = null, playing = null, place = null } = {}) {
   const isPlaying = playing ?? (() => music.playing);
   let _lastEnvironment = null;
   // M-FM: Audio/AlternateMusic, and it is read HERE rather than at the
@@ -2430,17 +2433,20 @@ export function createMusicDirector({ fm = null, play = null, stop = null, playi
   // `null` means ask the setting; an explicit true/false is an
   // override, which is what the pins drive.
   const useFm = fm === null ? getBool('Audio', 'AlternateMusic') : fm;
-  const manager = new SongManager({
-    play: play ?? ((name) => music.playFrom([name], { gameDays: 0 })),
+  const manager = new TaggedSongManager({
+    play: play ?? ((name, options) => music.playSong(name, options)),
     stop: stop ?? (() => music.stop()),
+    fadeOut: (seconds) => music.fadeOut(seconds),
+    passesOf: (name) => music.passesOf(name),
     fm: useFm,
   });
+  let soundingLastFrame = false;   // a song that stops sounding has finished, and the next of its playlist follows
   return {
     manager,
     /** One frame. `base` is the host's half; `overlay` is the mode host's
-     *  (worldModes.musicContext()), or null outdoors. */
+     *  (worldModes.musicContext()), or null outdoors; `place` answers the tags' facts. */
     update(base, overlay = null) {
-      const merged = { ...base, ...(overlay ?? {}) };
+      const merged = { ...place?.(), ...base, ...(overlay ?? {}) };
       // AUDIT 21 (music lane, F4): DFU's temple arm writes NOTHING when
       // GetTempleIndex returns -1, so the environment holds - walk into an
       // unresolvable temple from a city street and the city track keeps
@@ -2460,7 +2466,8 @@ export function createMusicDirector({ fm = null, play = null, stop = null, playi
       if (typeof window !== 'undefined') {
         window.__musicCtx = { environment, overlay: overlay !== null };
       }
-      return manager.update({
+      const sounding = isPlaying();
+      const song = manager.update({
         environment,
         weather: merged.weather ?? 'sunny',
         night: Boolean(merged.night),
@@ -2468,7 +2475,14 @@ export function createMusicDirector({ fm = null, play = null, stop = null, playi
         locationIndex: merged.locationIndex ?? -1,
         arrested: Boolean(merged.arrested),
         dungeonKey: merged.dungeonKey ?? null,
-      }, { songEnded: !isPlaying() });
+        region: merged.region ?? null,
+        climate: merged.climate ?? null,
+        enemies: merged.enemies ?? null,
+        mode: merged.mode ?? null,
+        location: merged.location ?? null,
+      }, { songEnded: !sounding, songFinished: soundingLastFrame && !sounding });
+      soundingLastFrame = isPlaying();
+      return song;
     },
   };
 }

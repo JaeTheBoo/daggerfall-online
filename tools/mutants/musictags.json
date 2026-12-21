@@ -1,0 +1,873 @@
+[
+  {
+    "name": "MT-ladder-counts-levels",
+    "file": "src/systems/song/musicTags.js",
+    "old": "    if (tags[level]?.length) rank += 2 ** index;",
+    "new": "    if (tags[level]?.length) rank += 1;",
+    "tests": [
+      "test/systems/musictags.test.js"
+    ],
+    "note": "Four low tags outrank one high tag: a Hammerfell/Mountain/Dungeon/Daedra song beats a Combat song in a fight."
+  },
+  {
+    "name": "MT-special-ignored",
+    "file": "src/systems/song/musicTags.js",
+    "old": "  if ((tags.special ?? null) !== (place.special ?? null)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/systems/musictags.test.js"
+    ],
+    "note": "A court song plays in the street, and a street song in the court."
+  },
+  {
+    "name": "MT-player-layer-ignored",
+    "file": "src/systems/song/musicPlaylists.js",
+    "old": "  if (playerWinners.length)\n",
+    "new": "  if (false)\n",
+    "tests": [
+      "test/systems/musictags.test.js"
+    ],
+    "note": "The player's tagged songs never play: the game's own playlists answer every place."
+  },
+  {
+    "name": "MT-any-silence-advances",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "if (!songFinished) this._playCurrentSong();",
+    "new": "if (!songEnded) this._playCurrentSong();",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "Before the first click the playlist turns every frame, so DFU's first pick is never heard."
+  },
+  {
+    "name": "MT-always-loop",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "    return new Set(this.currentPlaylist ?? NO_SONGS).size <= 1;",
+    "new": "    return true;",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js",
+      "test/systems/audit21_music.test.js"
+    ],
+    "note": "Every song loops, so a tag's other songs never play."
+  },
+  {
+    "name": "MT-director-never-finishes",
+    "file": "src/scenes/shared.js",
+    "old": "songFinished: soundingLastFrame && !sounding",
+    "new": "songFinished: false",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "A song that played to its end starts again instead of handing over to the next."
+  },
+  {
+    "name": "MP-province-dropped",
+    "file": "src/systems/song/musicPlace.js",
+    "old": "Object.freeze(region < BAY_REGION_COUNT ? [name, BAY_PROVINCE_BY_RACE[REGION_RACES[region]] ?? name] : [name]),",
+    "new": "Object.freeze([name]),",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "A song tagged Hammerfell never plays in Sentinel or the Alik'r: a Bay region names itself alone."
+  },
+  {
+    "name": "MP-tie-to-vermin",
+    "file": "src/systems/song/musicPlace.js",
+    "old": "const FAMILY_TIE_ORDER = Object.freeze(['daedra', 'undead', 'orcs', 'monsters', 'humans', 'beasts']);",
+    "new": "const FAMILY_TIE_ORDER = Object.freeze(['beasts', 'humans', 'monsters', 'orcs', 'undead', 'daedra']);",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "A Harpy Nest and a Giant Stronghold play the beasts' songs: the rats and bats win every tie."
+  },
+  {
+    "name": "MP-atronachs-unnamed",
+    "file": "src/systems/song/musicPlace.js",
+    "old": "if (group === ENEMY_GROUPS.Daedra || row.affinity === 'Golem') return 'daedra';",
+    "new": "if (group === ENEMY_GROUPS.Daedra) return 'daedra';",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "The atronachs count as monsters, so a Laboratory's Daedra count short."
+  },
+  {
+    "name": "MP-no-hold",
+    "file": "src/systems/song/musicPlace.js",
+    "old": "      return nowMs - lastFightMs < holdMs ? 'combat' : 'exploration';",
+    "new": "      return fighting ? 'combat' : 'exploration';",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "The combat song drops the moment a foe steps out of sight, and starts again when it steps back."
+  },
+  {
+    "name": "MP-unaware-foes-fight",
+    "file": "src/scenes/musicPlaceHost.js",
+    "old": "reads.foes().some(foeAlerted)",
+    "new": "reads.foes().some(Boolean)",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "Any foe nearby is a fight: a dungeon plays its combat songs before anything has noticed the player."
+  },
+  {
+    "name": "MP-town-in-the-wilds",
+    "file": "src/scenes/musicPlaceHost.js",
+    "old": "(mode !== 'exterior' || reads.inLocationRect() ? reads.location() : null)",
+    "new": "reads.location()",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "A town's song plays across its whole map pixel, out in the wilds past its walls."
+  },
+  {
+    "name": "MP-director-ignores-place",
+    "file": "src/scenes/shared.js",
+    "old": "const merged = { ...place?.(), ...base, ...(overlay ?? {}) };",
+    "new": "const merged = { ...base, ...(overlay ?? {}) };",
+    "tests": [
+      "test/systems/musicplace.test.js"
+    ],
+    "note": "The world host's facts never reach the tags: a song for a region, climate, foe family, fight or named place never plays."
+  },
+  {
+    "name": "PM-edit-unheard",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "const musicChanged = generation !== this.musicGeneration;",
+    "new": "const musicChanged = false;",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "A song the player tags for the place they stand in waits until they move before it plays."
+  },
+  {
+    "name": "PM-rebuilt-list-restarts",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "!samePlaylist(this.currentPlaylist, lastPlaylist)",
+    "new": "this.currentPlaylist !== lastPlaylist",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "Every edit on the Music page restarts the song playing, even an edit to another place's songs."
+  },
+  {
+    "name": "PM-moment-ignored",
+    "file": "src/systems/music.js",
+    "old": "    const name = exact ? asked : playerSongInstead(asked);",
+    "new": "    const name = asked;",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "A song the player tags for the sea, the arena or the title never plays: the moment's own score plays."
+  },
+  {
+    "name": "PM-pack-first",
+    "file": "src/systems/music.js",
+    "old": "(await playerSongBytes(name)) ?? (await replacementBytes(name))",
+    "new": "(await replacementBytes(name)) ?? (await playerSongBytes(name))",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "A music pack's track plays over the file the player chose for that one song."
+  },
+  {
+    "name": "PM-replacement-own-name",
+    "file": "src/systems/song/playerMusicStore.js",
+    "old": "if (ownNames.has(ownSong)) files.set(gameSong, SONG_ROW_PREFIX + ownSong);",
+    "new": "if (ownNames.has(ownSong)) files.set(ownSong, SONG_ROW_PREFIX + ownSong);",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "A song of the player's chosen in place of a game song is kept but never plays: the game's song plays on."
+  },
+  {
+    "name": "PM-moment-one-song",
+    "file": "src/systems/song/playerSongs.js",
+    "old": "songs[own.index % songs.length]",
+    "new": "songs[0]",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "Of the player's songs for a moment only the first ever plays."
+  },
+  {
+    "name": "PM-old-replacement-kept",
+    "file": "src/systems/song/playerMusicStore.js",
+    "old": "replacements: Object.fromEntries(Object.entries(replacements).filter(([, ownSong]) => ownSong !== name)),",
+    "new": "replacements,",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "A removed song stays named in a game song's place."
+  },
+  {
+    "name": "MC-intro-listed",
+    "file": "src/systems/song/musicCatalog.js",
+    "old": "  ].filter((name) => !UNLISTED.has(name)),",
+    "new": "  ],",
+    "tests": [
+      "test/systems/musiccatalog.test.js"
+    ],
+    "note": "The intro film's recording is listed as a game song the music service never plays."
+  },
+  {
+    "name": "MC-fm-sets-missed",
+    "file": "src/systems/song/musicCatalog.js",
+    "old": "Object.freeze([...gameTagSets(false), ...gameTagSets(true)]);",
+    "new": "Object.freeze([...gameTagSets(false)]);",
+    "tests": [
+      "test/systems/musiccatalog.test.js"
+    ],
+    "note": "An FM song's places and the FM court songs go unsaid."
+  },
+  {
+    "name": "MC-region-case",
+    "file": "src/systems/song/musicCatalog.js",
+    "old": "name.toLowerCase() === wanted",
+    "new": "name === wanted",
+    "tests": [
+      "test/systems/musiccatalog.test.js"
+    ],
+    "note": "A region typed in another case is refused."
+  },
+  {
+    "name": "MR-intro-any-moment",
+    "file": "src/systems/song/playerMusicRows.js",
+    "old": "tags?.special === INTRO_MOMENT",
+    "new": "tags?.special",
+    "tests": [
+      "test/systems/musiccatalog.test.js"
+    ],
+    "note": "A song for any moment plays over the intro film."
+  },
+  {
+    "name": "MR-theme-always",
+    "file": "src/systems/song/playerMusicRows.js",
+    "old": "return own ? new Response(own) : fetcher(url, init);",
+    "new": "return fetcher(url, init);",
+    "tests": [
+      "test/systems/musiccatalog.test.js"
+    ],
+    "note": "The player's intro song is never heard: the film always fetches its own theme."
+  },
+  {
+    "name": "MPANE-preview-substituted",
+    "file": "src/ui/musicPane.js",
+    "old": "if (music.playSong(song, { exact: true })) return;",
+    "new": "if (music.playSong(song)) return;",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Play on a moment's song plays the player's song for the moment instead."
+  },
+  {
+    "name": "MPANE-restore-loops",
+    "file": "src/ui/musicPane.js",
+    "old": "{ exact: before.exact, loop: before.loop }",
+    "new": "{ exact: before.exact }",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "The song given back loops, so the director's list never moves on."
+  },
+  {
+    "name": "MPANE-stop-over-game",
+    "file": "src/ui/musicPane.js",
+    "old": "  if (music.current !== song && music.current !== null) return;\n",
+    "new": "",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Stop throws out a song the game moved on to during the preview."
+  },
+  {
+    "name": "MPANE-release-keeps-preview",
+    "file": "src/ui/musicPane.js",
+    "old": "export function releaseMusicPane() {\n  stopPreview();\n",
+    "new": "export function releaseMusicPane() {\n",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Closing the menu leaves the preview playing over the game."
+  },
+  {
+    "name": "MPANE-made-unregistered",
+    "file": "src/ui/musicPane.js",
+    "old": "    if (made) music.registerSong(song, made);\n",
+    "new": "",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "A made score is silent in a preview before its moment has made it."
+  },
+  {
+    "name": "MPANE-intro-game-songs",
+    "file": "src/ui/musicPane.js",
+    "old": "moment === INTRO_MOMENT ? [] : GAME_SONGS",
+    "new": "GAME_SONGS",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "The intro offers game songs that can never play over the film."
+  },
+  {
+    "name": "MPANE-region-unchecked",
+    "file": "src/ui/musicPane.js",
+    "old": "  if (unknown) return refuse(",
+    "new": "  if (false) return refuse(",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "A region no map has is dropped without a word."
+  },
+  {
+    "name": "MPANE-withhold-inverted",
+    "file": "src/ui/musicPane.js",
+    "old": "setPlaceWithheld(song, key, !out)",
+    "new": "setPlaceWithheld(song, key, out)",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Take out does nothing."
+  },
+  {
+    "name": "MPANE-reset-unasked",
+    "file": "src/ui/musicPane.js",
+    "old": "  askYesNo([words], () => void resetPlayerMusic());",
+    "new": "  void resetPlayerMusic();",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Reset all forgets everything without asking."
+  },
+  {
+    "name": "MPANE-withheld-not-green",
+    "file": "src/ui/musicPane.js",
+    "old": "tagSetsOf(song).length > 0 || view.music.withheld.some((entry) => entry.song === song) ||",
+    "new": "tagSetsOf(song).length > 0 ||",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "A song taken out of a place is not marked green."
+  },
+  {
+    "name": "MPANE-filter-ignored",
+    "file": "src/ui/musicPane.js",
+    "old": ".filter((entry) => !wanted || entry.words.toLowerCase().includes(wanted))",
+    "new": ".filter(() => true)",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "The filter keeps every row."
+  },
+  {
+    "name": "MPANE-archive-names",
+    "file": "src/ui/musicPane.js",
+    "old": "return tune ? `${tuneName(tune)} (${song})` : song;",
+    "new": "return song;",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Game songs are listed by archive name alone."
+  },
+  {
+    "name": "MPANE-pause-door",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "      music: (detail) => drawMusicPane(detail, { ask: askCard }),\n",
+    "new": "",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "The pause menu's Music door opens nothing."
+  },
+  {
+    "name": "MPANE-listen-past-song",
+    "file": "src/ui/musicPane.js",
+    "old": "function pick(id) {\n  stopPreview();\n",
+    "new": "function pick(id) {\n",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Picking another song leaves the last one playing."
+  },
+  {
+    "name": "MPANE-listen-past-tab",
+    "file": "src/ui/musicPane.js",
+    "old": "function switchTab(tab) {\n  stopPreview();\n",
+    "new": "function switchTab(tab) {\n",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Opening another tab leaves the song playing."
+  },
+  {
+    "name": "MPANE-reset-song-unasked",
+    "file": "src/ui/musicPane.js",
+    "old": "() => askResetSong(song), 'reset-song'",
+    "new": "() => resetSong(song), 'reset-song'",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Reset song forgets at once, without asking."
+  },
+  {
+    "name": "MPANE-reset-song-always",
+    "file": "src/ui/musicPane.js",
+    "old": "reset.disabled = !isChanged(song);",
+    "new": "reset.disabled = false;",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Reset song is offered for a song with nothing to reset."
+  },
+  {
+    "name": "MPANE-picker-case",
+    "file": "src/ui/musicPane.js",
+    "old": "const wanted = typed.trim().toLowerCase();",
+    "new": "const wanted = typed;",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "A song typed in another case or with spaces round it is refused."
+  },
+  {
+    "name": "MPANE-picker-by-name",
+    "file": "src/ui/musicPane.js",
+    "old": "(byWords ?? choices.find((choice) => choice.song.toLowerCase() === wanted))?.song",
+    "new": "byWords?.song",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "A game song typed by its file's name is refused."
+  },
+  {
+    "name": "MPANE-picker-enter",
+    "file": "src/ui/musicPane.js",
+    "old": "    event.stopPropagation();\n    go.click();\n",
+    "new": "    event.stopPropagation();\n",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Enter in a song field does nothing."
+  },
+  {
+    "name": "MPANE-picker-same-titles",
+    "file": "src/ui/musicPane.js",
+    "old": "words: seen > 1 ? `${title} (${seen})` : title",
+    "new": "words: title",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Two songs of one title cannot be told apart, so the second can never be picked."
+  },
+  {
+    "name": "MPANE-moment-offers-given",
+    "file": "src/ui/musicPane.js",
+    "old": "[...ownChoices, ...gameSongs].filter(([song]) => !tagged.includes(song))",
+    "new": "[...ownChoices, ...gameSongs]",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "A song already given to a moment is offered for it again."
+  },
+  {
+    "name": "PM-reset-song-others",
+    "file": "src/systems/song/playerMusicStore.js",
+    "old": "withheld: withheld.filter((kept) => kept.song !== song),",
+    "new": "withheld: [],",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "Reset song puts back every song's places, not only its own."
+  },
+  {
+    "name": "PM-place-out-twice",
+    "file": "src/systems/song/playerMusicStore.js",
+    "old": "const others = withheld.filter((kept) => !samePlace(kept, entry));",
+    "new": "const others = withheld;",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "Taking a song out of a place twice keeps it twice, and Put back once leaves it out."
+  },
+  {
+    "name": "MT-place-out-ignored",
+    "file": "src/systems/song/musicPlaylists.js",
+    "old": "    if (!out || !set.songs.some((song) => out.has(song))) return set;\n",
+    "new": "    return set;\n",
+    "tests": [
+      "test/systems/musictags.test.js"
+    ],
+    "note": "A song taken out of a place plays there still."
+  },
+  {
+    "name": "MT-place-out-everywhere",
+    "file": "src/systems/song/musicPlaylists.js",
+    "old": "const out = withheldByPlace.get(tagsKey(set.tags));",
+    "new": "const out = new Set([...withheldByPlace.values()].flatMap((songs) => [...songs]));",
+    "tests": [
+      "test/systems/musictags.test.js"
+    ],
+    "note": "A song taken out of one place leaves every place it plays in."
+  },
+  {
+    "name": "PS-change-untold",
+    "file": "src/systems/song/playerSongs.js",
+    "old": "  loadSong = typeof load === 'function' ? load : null;\n  for (const listener of [...changeListeners]) listener();\n",
+    "new": "  loadSong = typeof load === 'function' ? load : null;\n",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "A change to the player's songs is heard only when the song sounding next changes."
+  },
+  {
+    "name": "MUS-follow-same-file-restarts",
+    "file": "src/systems/music.js",
+    "old": "if (this._switch || playerSongFileOf(name) === this._sourceKey) return;",
+    "new": "if (this._switch) return;",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "Every change to the player's music starts the song sounding again, even one that leaves it alone."
+  },
+  {
+    "name": "MUS-follow-turns-back",
+    "file": "src/systems/music.js",
+    "old": "this._beginSwitch(name, { from: null });",
+    "new": "this._beginSwitch(name);",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "The same song asked for while it changes file turns back to the old file."
+  },
+  {
+    "name": "MUS-follow-key-unkept",
+    "file": "src/systems/music.js",
+    "old": "    this._sourceKey = playerSongFileOf(name);\n",
+    "new": "",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "The song sounding never knows its file, so a change starts it again each time."
+  },
+  {
+    "name": "MT-loop-wish-ignored",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "    if (!loop) return this.loopsCurrentPlaylist();",
+    "new": "    return this.loopsCurrentPlaylist();",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "A song the player set to loop gives way to the next of its playlist."
+  },
+  {
+    "name": "MT-loop-wish-unsent",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": " else if (this.fading || this.loopSent !== this.wantsLoop(this._playing, passes)) this._play(this._playing);",
+    "new": "",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "Ticking Loop this song while the song sounds is heard only from its next start."
+  },
+  {
+    "name": "PM-loop-kept-after-remove",
+    "file": "src/systems/song/playerMusicStore.js",
+    "old": "    looping: looping.filter((loop) => loop.song !== name),\n",
+    "new": "",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "A removed song's loops stay in the store."
+  },
+  {
+    "name": "PM-loop-never-unticked",
+    "file": "src/systems/song/playerMusicStore.js",
+    "old": "const others = looping.filter((kept) => !samePlace(kept, entry));",
+    "new": "const others = looping;",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "A song once looped cannot be unticked."
+  },
+  {
+    "name": "PM-choices-not-merged",
+    "file": "src/systems/song/playerMusicStore.js",
+    "old": "await saveChoices({ ...choices, ...change(choices) });",
+    "new": "await saveChoices({ ...change(choices) });",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "Each change forgets every choice it did not name."
+  },
+  {
+    "name": "MPANE-loop-inverted",
+    "file": "src/ui/musicPane.js",
+    "old": "ticked ? { ending: null, times: LOOP_TIMES_DEFAULT } : null",
+    "new": "ticked ? null : { ending: null, times: LOOP_TIMES_DEFAULT }",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Ticking Loop this song keeps the opposite."
+  },
+  {
+    "name": "MPANE-song-link-one-tab",
+    "file": "src/ui/musicPane.js",
+    "old": "paneState.tab = view.music.songs.some((own) => own.name === song) ? 'own' : 'songs';",
+    "new": "paneState.tab = 'songs';",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "A song of the player's named on a moment opens on Game songs, where it is not."
+  },
+  {
+    "name": "MPANE-song-link-filter-kept",
+    "file": "src/ui/musicPane.js",
+    "old": "  paneState.filter = '';\n  if (view.filter) view.filter.value = '';\n",
+    "new": "",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "A filter that hides the song stays, so the opened song is not in the list."
+  },
+  {
+    "name": "MT-end-one-late",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "passes + 1 < loop.times",
+    "new": "passes < loop.times",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "End after 3 loops plays the song four times."
+  },
+  {
+    "name": "MT-fade-one-early",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "loop?.ending === 'fade' && passes >= loop.times",
+    "new": "loop?.ending === 'fade' && passes + 1 >= loop.times",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "The fade starts a loop early."
+  },
+  {
+    "name": "MT-fade-asked-each-frame",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "if (!this.fading) this.fadeOut(LOOP_FADE_SECONDS);",
+    "new": "this.fadeOut(LOOP_FADE_SECONDS);",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "The fade starts again each frame, so the song never goes quiet."
+  },
+  {
+    "name": "MT-fade-not-called-back",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "this.fading || this.loopSent !== this.wantsLoop",
+    "new": "this.loopSent !== this.wantsLoop",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "Unticking Fade out during the fade still loses the song."
+  },
+  {
+    "name": "MT-end-plays-on",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "      else if (this.endedByLoop()) this.moveOn();\n",
+    "new": "",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "A song that ended by its loop plays again where it is the only one."
+  },
+  {
+    "name": "MT-end-into-itself",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "      if (playlist[index] === this.songSent) continue;\n",
+    "new": "",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "A song listed twice follows itself after its last loop."
+  },
+  {
+    "name": "MT-stopped-early-is-ended",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": "?.ending === 'end' && !this.loopSent)",
+    "new": "?.ending === 'end')",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "A song something else stopped is taken for one that ended by its loop, and the place falls silent."
+  },
+  {
+    "name": "MT-silence-outlasts-a-change",
+    "file": "src/systems/song/taggedSongManager.js",
+    "old": " || (this.resting && musicChanged)",
+    "new": "",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "The player's change in a silent place is not heard until they leave it."
+  },
+  {
+    "name": "PM-loop-everywhere",
+    "file": "src/systems/song/musicPlaylists.js",
+    "old": "loops: loops.get(key) ?? NO_LOOPS",
+    "new": "loops: [...loops.values()][0] ?? NO_LOOPS",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "A loop set under one tag set loops the song under all of them."
+  },
+  {
+    "name": "PM-loops-of-one-set",
+    "file": "src/systems/song/musicPlaylists.js",
+    "old": "  if (winners.length === 1) return winners[0].loops ?? NO_LOOPS;",
+    "new": "  return winners[0].loops ?? NO_LOOPS;",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "Where two tag sets play together, only the first set's loops count."
+  },
+  {
+    "name": "PM-loop-outlives-its-tags",
+    "file": "src/systems/song/playerMusicStore.js",
+    "old": "looping.filter((loop) => loop.song !== song || places.has(loop.place))",
+    "new": "looping",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "A tag set taken away and made again comes back with its old loop."
+  },
+  {
+    "name": "PM-loop-kept-after-reset",
+    "file": "src/systems/song/playerMusicStore.js",
+    "old": "    looping: looping.filter((loop) => loop.song !== song),\n",
+    "new": "",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "Reset song leaves the loops."
+  },
+  {
+    "name": "PM-loop-times-unread",
+    "file": "src/systems/song/playerMusicStore.js",
+    "old": "Number.isInteger(times) && times >= 1 && times <= LOOP_TIMES_MAX ? times : LOOP_TIMES_DEFAULT",
+    "new": "times",
+    "tests": [
+      "test/systems/playermusic.test.js"
+    ],
+    "note": "A number of loops the page cannot show is kept."
+  },
+  {
+    "name": "MPANE-ending-before-loop",
+    "file": "src/ui/musicPane.js",
+    "old": "  if (!loop) box.querySelector('input').disabled = true;\n",
+    "new": "",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Fade out can be ticked on a song that does not loop."
+  },
+  {
+    "name": "MPANE-number-lost-on-swap",
+    "file": "src/ui/musicPane.js",
+    "old": "{ ending: ticked ? ending : null, times }",
+    "new": "{ ending: ticked ? ending : null, times: LOOP_TIMES_DEFAULT }",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "Ticking End after Fade out puts the number back to the first offered."
+  },
+  {
+    "name": "MPANE-moment-loops",
+    "file": "src/ui/musicPane.js",
+    "old": "if (!(tags.special && tags.special in MOMENT_SONGS)) parts.push",
+    "new": "parts.push",
+    "tests": [
+      "test/ui/music_pane.test.js"
+    ],
+    "note": "A moment's tag set offers a loop its score never reads."
+  },
+  {
+    "name": "MUS-slow-fade-waited-out",
+    "file": "src/systems/music.js",
+    "old": "      if (this._switch.seconds > MUSIC_FADE_OUT_S) this._fadeSwitch(this._switch, MUSIC_FADE_OUT_S); // no wait for a slow fade\n",
+    "new": "",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "A new place waits up to ten seconds for its music."
+  },
+  {
+    "name": "MUS-preview-counted",
+    "file": "src/systems/music.js",
+    "old": "if (this._asked !== asked || this._askedExact) return null;",
+    "new": "if (this._asked !== asked) return null;",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "Listening to the song playing counts toward its loops."
+  },
+  {
+    "name": "MUS-old-song-counted",
+    "file": "src/systems/music.js",
+    "old": "    if (this._switch?.to) return 0; // the next song has yet to start\n",
+    "new": "",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "A new song starts with the last one's loops counted."
+  },
+  {
+    "name": "SP-file-passes-from-the-clock",
+    "file": "src/systems/song/songPlayer.js",
+    "old": "    this._startedAt = this.ctx.currentTime;\n",
+    "new": "",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "A song file that starts late ends too soon."
+  },
+  {
+    "name": "SP-pass-uncounted",
+    "file": "src/systems/song/songPlayer.js",
+    "old": "      this.passes += 1;\n      this._state = freshChannelState();\n      this._resyncChannelGains();",
+    "new": "      this._state = freshChannelState();\n      this._resyncChannelGains();",
+    "tests": [
+      "test/systems/music.test.js"
+    ],
+    "note": "The game's own songs never reach the end of their loops."
+  },
+  {
+    "name": "SP-seamless-pass-uncounted",
+    "file": "src/systems/song/songPlayer.js",
+    "old": "    if (seamless && this._cursorTick >= durationTicks) {\n      this.passes += 1;\n",
+    "new": "    if (seamless && this._cursorTick >= durationTicks) {\n",
+    "tests": [
+      "test/systems/gate/auditwb_sound.test.js"
+    ],
+    "note": "A made score that joins its own end never counts a loop."
+  },
+  {
+    "name": "SP-passes-not-reset",
+    "file": "src/systems/song/songPlayer.js",
+    "old": "    this.passes = 0;\n    // Everything",
+    "new": "    // Everything",
+    "tests": [
+      "test/systems/music.test.js"
+    ],
+    "note": "A song starts with the last one's loops counted."
+  },
+  {
+    "name": "MUS-ended-song-given-back",
+    "file": "src/systems/music.js",
+    "old": "if (!this.playing || this._current === null) return null;",
+    "new": "if (this._current === null) return null;",
+    "tests": [
+      "test/systems/taggedsongmanager.test.js"
+    ],
+    "note": "Stopping a preview in a place gone silent plays the song that ended there again."
+  }
+]
