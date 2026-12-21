@@ -52,12 +52,14 @@ const CRAFT_STATIONS = Object.freeze({
 
 /**
  * The station work `kind` with body `b` is done at, as the page and the service both read it, or null for a work that
- * asks no fee or names no recipe. A smelt's station is its recipe's (the forge's when it names none); a temper's the
- * loom for a tailor's piece, else the forge.
+ * asks no fee or names no recipe. A mix `away` from a station uses the pack's own apparatus alone, so it names none. A
+ * smelt's station is its recipe's (the forge's when it names none); a temper's the loom for a tailor's piece, else the
+ * forge.
  * @param {string} kind @param {any} b
  */
 export function workStation(kind, b) {
-  if (kind === 'brew' || kind === 'mix') return 'alchemy';
+  if (kind === 'mix') return b?.away === true ? null : 'alchemy';
+  if (kind === 'brew') return 'alchemy';
   if (kind === 'disenchant' || kind === 'reforge') return 'enchant';
   if (kind === 'smelt') {
     const r = smeltRecipe(b?.recipe);
@@ -93,13 +95,19 @@ export function feeSplit(who, g) {
   return p > packPaper(who) ? null : { c, p };
 }
 
-/** A voucher's parts, or null when it is no voucher: the fee must be its station's. @param {unknown} v */
+/** The fee of a station the home finds in a room of the character's own, whose licence was paid as it was placed. */
+export const OWN_STATION_FEE = 0;
+
+/**
+ * A voucher's parts, or null when it is no voucher: the fee must be its station's, or OWN_STATION_FEE where the home
+ * found the station the character's own. @param {unknown} v
+ */
 export function voucherParts(v) {
   if (typeof v !== 'string' || v.length > VOUCHER_MAX) return null;
   const m = VOUCHER_RE.exec(v);
   if (!m || !stationOk(m[2])) return null;
   const g = Number(m[3]);
-  if (g !== STATION_FEES[/** @type {keyof typeof STATION_FEES} */ (m[2])]) return null;
+  if (g !== OWN_STATION_FEE && g !== STATION_FEES[/** @type {keyof typeof STATION_FEES} */ (m[2])]) return null;
   return { w: m[1], f: m[2], g, sig: m[4] };
 }
 /** A voucher as the wire carries it. @param {string} w @param {string} f @param {number} g @param {string} sig */

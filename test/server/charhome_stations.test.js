@@ -125,7 +125,7 @@ test('home stations: both acts are the home\'s own, money acts by id, and the fe
   assert.equal(Object.hasOwn(SEAT_OF, 'stationRefund'), false, 'a refund is given wherever the page stands');
   // each frame as a page sends it, with the longest number and its mark, fits its bound
   const cases = [
-    ['stationFee', { w: W1, f: 'workbench', i: I1 }],
+    ['stationFee', { w: W1, f: 'workbench', own: 1, i: I1 }],
     ['stationRefund', { w: W1, sig: 'ab'.repeat(32), i: I1 }],
   ];
   for (const [k, a] of cases) {
@@ -192,6 +192,40 @@ test('home stations: a fee is paid with no seat told and from any seat, a carava
   await road.act(3, 'stationFee', { w: W2, f: 'forge', i: I2 });
   assert.deepEqual([road.ws.did().ok, typeof road.ws.did().v], [true, 'string'], 'seated where no station stands');
   assert.equal(road.kept().goldPieces, 500 - 2 * FORGE_FEE);
+});
+
+/** A save's scene cache with one room `sceneName` holding `pieces`. @param {string} sceneName @param {object[]} pieces */
+const roomWith = (sceneName, pieces) => ({ sceneCache: { scenes: [{ sceneName, decor: pieces }] } });
+const OWN_CARAVAN = 'Caravan [WAGONS1]';
+const DEED_HOUSE = 'DaggerfallInterior [MapID=1234, BuildingKey=5678]';
+
+test('home stations: a station the page reads as its own is free where the save holds it in a caravan, cabin or deed house; elsewhere the fee is paid (mutants: own station paid, any room free)', async () => {
+  const caravan = await stood({ goldPieces: 100, ...roomWith(OWN_CARAVAN, [{ id: 'p1', station: 'alchemy' }]) });
+  await caravan.act(2, 'stationFee', { w: W1, f: 'alchemy', own: 1, i: I1 });
+  const free = caravan.ws.did();
+  assert.equal(free.ok, true, JSON.stringify(free));
+  const parts = await voucherTrue(KEY, caravan.a.character, free.v);
+  assert.deepEqual([parts?.w, parts?.f, parts?.g], [W1, 'alchemy', 0]);
+  assert.equal(caravan.kept().goldPieces, 100, 'no coin taken');
+  // asked again by its id: the same free voucher, signed again from what the home kept
+  await caravan.act(3, 'stationFee', { w: W1, f: 'alchemy', own: 1, i: I1 });
+  assert.equal(caravan.ws.did().v, free.v);
+  // the same page with no `own`: the fee is paid as at any station
+  await caravan.act(4, 'stationFee', { w: W2, f: 'alchemy', i: I2 });
+  assert.deepEqual([caravan.ws.did().ok, caravan.kept().goldPieces], [true, 100 - ALCHEMY_FEE]);
+
+  const house = await stood({ goldPieces: 100, ...roomWith(DEED_HOUSE, [{ id: 'p1', station: 'forge' }]) });
+  await house.act(2, 'stationFee', { w: W1, f: 'forge', own: 1, i: I1 });
+  assert.deepEqual([house.ws.did().ok, house.kept().goldPieces], [true, 100], 'a deed house\'s forge');
+  // `own: 1` at a station the save holds in none of its rooms pays the fee
+  await house.act(3, 'stationFee', { w: W2, f: 'alchemy', own: 1, i: I2 });
+  assert.deepEqual([house.ws.did().ok, house.kept().goldPieces], [true, 100 - ALCHEMY_FEE], 'no alchemy station in the house');
+
+  // a station in a room the save keeps that is not the character's own decor pays the fee
+  const inn = await stood({ goldPieces: 100, ...roomWith('Tavern [MapID=1234]', [{ id: 'p1', station: 'alchemy' }]) });
+  await inn.act(2, 'stationFee', { w: W1, f: 'alchemy', own: 1, i: I1 });
+  assert.deepEqual([inn.ws.did().ok, inn.kept().goldPieces], [true, 100 - ALCHEMY_FEE]);
+  assert.equal(ACT_KINDS.stationFee.ok({ w: W1, f: 'alchemy', own: 2 }), false, 'own is 1 or left out');
 });
 
 test('home stations: a refusal gives the fee back once; a second, a forged one and one for a work never paid are refused (mutants: refund paid twice)', async () => {

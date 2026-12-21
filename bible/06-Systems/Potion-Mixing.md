@@ -164,7 +164,7 @@ the station's door as a brew does. A mix names each ingredient by its Stores key
 the tries' units at the station's origins. The mixer's Intelligence, Luck and apparatus are its realm record's: the best
 of each kind its pack holds (`mixApparatusOf`). A character with no record mixes with none. The station lends its
 Apprentice Mortar and Pestle. A mix sent `away` has only the pack's, and without a Mortar and Pestle it is refused
-(`mix-mortar`). The service cannot see where the mixer stands, so a station mix is the client's word, as every station's
+(`mix-mortar`). It names no station (`src/net/stationLaw.js` `workStation`), so it needs no voucher. The service cannot see where the mixer stands, so a station mix is the client's word, as every station's
 work is. The word filter reads a maker's name, and a name it catches is refused with the word.
 
 **The dice and the decision.** Each try is rolled for success, then each potion made for the Brewer's second, then
