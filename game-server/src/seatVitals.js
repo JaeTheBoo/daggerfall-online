@@ -16,6 +16,7 @@ import { RESTING_DISTANCE } from '../../src/systems/encounters.js';
 import { inPitRing } from '../../src/world/arena/arenaUndercroft.js';
 import { respawnHealth } from '../../src/systems/deathRespawn.js';
 import { isHealHealth, isRegenerate, isHealFatigue, isShieldEffect, rollDuration } from '../../src/systems/effects.js';
+import { elementalShieldElement, ELEMENTAL_SHIELD_MAX } from '../../src/systems/spell/potionEffects.js';
 import { isHealSpellPoints } from '../../src/systems/effects.js';
 import { rollMagnitude } from '../../src/systems/spellcast.js';
 import { FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
@@ -683,6 +684,11 @@ export class RoomVitals {
     // a rise is a report that stands: one that says it rose and lies at no health has died again since
     if (L.dead && vit.rz && vit.h > 0) this._rise(L, seat, nowMs);
     if (this.enforce && L.dead) return { dead: true };
+    // the seats' magic follows the sheet at each report, and hears each bottle the seat says it drank (seatMagic.js),
+    // before the maximum is read: a bottle's Fortify of a vital raises it
+    const magic = this.room.spells?.magic;
+    magic?.of(seat, nowMs);
+    for (const key of magic ? (vit.p ?? []) : []) magic.drank(seat, key, nowMs);
     L.max = this._max(L, seat);
     this._cap(L, seat, vit.hm);
     this._accrue(L, nowMs);
@@ -690,10 +696,6 @@ export class RoomVitals {
     this._usedWaits(L, seat, nowMs);
     for (const ti of vit.it ?? []) this._used(L, seat, ti, nowMs);
     for (const code of vit.pl ?? []) this._placed(L, seat, code, nowMs);
-    // the seats' magic follows the sheet at each report, and hears each bottle the seat says it drank (seatMagic.js)
-    const magic = this.room.spells?.magic;
-    magic?.of(seat, nowMs);
-    for (const key of magic ? (vit.p ?? []) : []) magic.drank(seat, key, nowMs);
     for (const key of vit.p ?? []) noteUsed(seat, 'potion', String(key));
     this._healers(L, seat, nowMs);
     this._claims(L, seat, vit.g, nowMs);
@@ -1089,6 +1091,19 @@ export class RoomVitals {
         L.regenTo = Math.max(L.regenTo, nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS);
         L.regenPerS = Math.max(L.regenPerS, most / (ROUND_MS / 1000));
       }
+    }
+  }
+
+  /**
+   * A bottle's Fire, Frost or Lightning Shield (potionEffects.js): the pool its page raises, at its most and at most
+   * ELEMENTAL_SHIELD_MAX, kept by the drinker's own rule as a Shield it cast is (shieldRaised).
+   */
+  bottleShield(seat, spell, level, nowMs = this.room.nowMs) {
+    const L = this.ledger(seat, nowMs);
+    for (const e of spell?.effects ?? []) {
+      if (elementalShieldElement(e) === null) continue;
+      const pool = Math.round(Math.min(ELEMENTAL_SHIELD_MAX, rollMagnitude(e, level, TOP)));
+      shieldRaised(L.g, pool, nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs, shieldRuleFor(seat.sheet, level));
     }
   }
 

@@ -27,8 +27,8 @@ bends least, since trade and talk already hold it.
 ## The total and what it counts as
 
 `liveStatTotal` is the total: the permanent value, every bonus and every drain, never under 0. `liveStat` is what that
-total counts as, and every formula reads it. A curse's drain and a survival tier's drain act on the total, so a curse
-still stops at a total of 1. The character sheet, the stats card, the level-up screen and the profile card print the
+total counts as, and every formula reads it. A curse's drain, a potion's temporary Drain and a survival tier's drain
+act on the total, so a curse or a potion still stops at a total of 1 (`Potion-Effects.md`). The character sheet, the stats card, the level-up screen and the profile card print the
 total, and past 100 add what it counts as: "150 (counts as 120)". The enhanced sheet says once that each point past
 100 counts a little less. The profile card carries a total up to 999 (`CARD_STAT_MAX`, `src/net/wire.js`).
 
@@ -91,10 +91,12 @@ mentor level (`castingLevel`). A Fortify with no per-level part costs what it co
 DFU.
 
 **Stacking.** Of the Fortify spells on one stat, only the strongest counts (`isSpellFortify`, `liveStatTotal`). A
-spell is one the character cast on itself, an item's Cast When Used, or a party mate's gift. A potion, a dish, a
-shared party feast, a loot power's proc and a worn item's constant effect are not spells here: each adds on top. A
-weaker spell counts again when the stronger one ends, and its status tip says so. The game server keeps the same
-rule: a feast is known by its record on each side (`isFeastRecord`), never by a mark its sender sets.
+spell is one the character cast on itself, an item's Cast When Used, or a party mate's gift. A potion drunk online
+joins them: one potion of each Fortify is in force, and it counts only if it is the strongest (`countsStrongestOnly`,
+`Potion-Effects.md`). An offline potion, a dish, a shared party feast, a loot power's proc and a worn item's constant
+effect are not spells here: each adds on top. A weaker one counts again when the stronger one ends, and its status tip
+says so. The game server keeps the same rule: a feast is known by its record on each side (`isFeastRecord`),
+never by a mark its sender sets.
 
 ## Daggerfall Unity
 
@@ -110,7 +112,8 @@ counts (Fortify Attribute, above).
 ## Code and tests
 
 - `src/systems/attributeSoftcap.js` - the curves
-- `src/systems/statMods.js` - `liveStatTotal`, `liveStat`, `lootLuck`, `enduranceHealthOf`, `isSpellFortify`
+- `src/systems/statMods.js` - `liveStatTotal`, `liveStat`, `lootLuck`, `enduranceHealthOf`, `isSpellFortify`,
+  `countsStrongestOnly`
 - `src/systems/spellcost.js` - `fortifyMagnitudeGold`, Fortify's price at the casting level
 - `src/systems/attributeVitals.js` - Willpower's magicka and the Endurance fall, each magic round
 - `src/ui/attributeText.js` - the total, what it counts as, and the regeneration row

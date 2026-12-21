@@ -10,7 +10,8 @@
 
 import { DISEASE_NAMES, DISEASE_DATA } from '../../systems/diseases.js';
 import { BOON } from '../../systems/survival/needs.js';
-import { isSpellFortify } from '../../systems/statMods.js';
+import { countsStrongestOnly, FATIGUE_MULTIPLIER } from '../../systems/statMods.js';
+import { BLIND_TO_HIT_MAX, SWIFT_SWIM_MAX } from '../../systems/spell/potionEffects.js';
 import { t } from '../../systems/textManager.js'; // L10N4: HEARTY-MEAL's line in the player's language
 import { LEVEL_WORDS } from '../../systems/survival/status.js';
 import { STIFF_PENALTY } from '../../systems/survival/rest.js';
@@ -39,22 +40,40 @@ export const STAT_WORDS = Object.freeze({
 });
 const statWord = (k) => STAT_WORDS[k] ?? String(k ?? '');
 /**
- * Whether a Fortify spell's entry counts for nothing now, because a stronger Fortify spell stands on the same stat
- * (statMods.js isSpellFortify: of those, only the strongest counts).
+ * The stronger Fortify that makes this one count for nothing now, or null: a Fortify spell's or an online potion's,
+ * on the same stat (statMods.js countsStrongestOnly: of those, only the strongest counts).
  * @param {any} entry the entry the tip describes
  * @param {any} entity whose live effects it stands among
- * @returns {boolean}
+ * @returns {any}
  */
 const outrankedFortify = (entry, entity) =>
-  isSpellFortify(entry) &&
-  (entity?.activeEffects ?? []).some(
-    (other) =>
-      other !== entry &&
-      !other?.ended &&
-      isSpellFortify(other) &&
-      other.stat === entry.stat &&
-      other.magnitude > entry.magnitude,
-  );
+  (countsStrongestOnly(entry) &&
+    (entity?.activeEffects ?? []).find(
+      (other) =>
+        other !== entry &&
+        !other?.ended &&
+        countsStrongestOnly(other) &&
+        other.stat === entry.stat &&
+        other.magnitude > entry.magnitude,
+    )) ||
+  null;
+/** What a potion's Weakness lowers, by its element. */
+const WEAKNESS_TIPS = Object.freeze({
+  fire: (n) => t('status.weakness.fire', 'Lowers your resistance to fire by {n}%.', { n }),
+  poison: (n) => t('status.weakness.poison', 'Lowers your resistance to poison by {n}%.', { n }),
+});
+/** What a potion's temporary Drain of a vital holds back until it ends. */
+const DRAIN_TIPS = Object.freeze({
+  health: (n) => t('status.tempDrainPool.health', 'Holds back {n} health. It returns when this ends.', { n }),
+  fatigue: (n) => t('status.tempDrainPool.fatigue', 'Holds back {n} fatigue. It returns when this ends.', { n }),
+  magicka: (n) => t('status.tempDrainPool.magicka', 'Holds back {n} magicka. It returns when this ends.', { n }),
+});
+/** What a potion's Fortify of a vital raises, by its pool. */
+const POOL_TIPS = Object.freeze({
+  health: (n) => t('status.fortifyPool.health', 'Raises your maximum health by {n}%.', { n }),
+  fatigue: (n) => t('status.fortifyPool.fatigue', 'Raises your maximum fatigue by {n}%.', { n }),
+  magicka: (n) => t('status.fortifyPool.magicka', 'Raises your maximum magicka by {n}%.', { n }),
+});
 /** ElementalResistance's subtypes (DFU ElementTypes order for the resist family). */
 const RESIST_WORDS = Object.freeze(['fire', 'frost', 'poison', 'shock', 'magic']);
 
@@ -89,9 +108,44 @@ export const ENTRY_WORDS = Object.freeze({
   fortifyAttribute: (a, entity) => {
     if (!Number.isFinite(a.magnitude)) return `Raises ${statWord(a.stat)}.`;
     const raises = `Raises ${statWord(a.stat)} by ${a.magnitude}.`;
-    if (!outrankedFortify(a, entity)) return raises;
+    const over = outrankedFortify(a, entity);
+    if (!over) return raises;
+    if (over.onePotion === true)
+      return `${raises} ${t('status.fortify.outrankedByPotion', 'It counts when the stronger Fortify potion on this attribute ends.')}`;
     return `${raises} ${t('status.fortify.outranked', 'It counts when the stronger Fortify spell on this attribute ends.')}`;
   },
+  fortifyPool: (a) => POOL_TIPS[a.pool]?.(Math.round(Number(a.magnitude) || 0)) ?? null,
+  fortifyMaxMagicka: (a) =>
+    t('status.fortifyMaxMagicka', 'Adds {n}% of your Intelligence to your maximum magicka.', {
+      n: Math.round(Number(a.magnitude) || 0),
+    }),
+  fortifyAttack: (a) =>
+    t('status.fortifyAttack', 'Your blows deal {n}% more damage.', { n: Math.round(Number(a.magnitude) || 0) }),
+  resistDisease: (a) =>
+    t('status.resistDisease', 'Lowers your chance to catch a disease by {n}%.', {
+      n: Math.round(Number(a.magnitude) || 0),
+    }),
+  elementWeakness: (a) => WEAKNESS_TIPS[a.element]?.(Math.round(Number(a.magnitude) || 0)) ?? null,
+  blind: (a) =>
+    t('status.blind', 'Lowers your chance to hit by {n}%.', {
+      n: Math.min(BLIND_TO_HIT_MAX, Math.round(Number(a.magnitude) || 0)),
+    }),
+  tempDrainAttribute: (a) =>
+    t('status.tempDrainAttribute', 'Lowers {stat} by {n} until it ends.', {
+      stat: statWord(a.stat),
+      n: Math.round(Number(a.magnitude) || 0),
+    }),
+  tempDrainPool: (a) => {
+    const taken = Math.max(0, Number(a.taken) || 0);
+    return DRAIN_TIPS[a.pool]?.(Math.round(a.pool === 'fatigue' ? taken / FATIGUE_MULTIPLIER : taken)) ?? null;
+  },
+  feather: (a) => t('status.feather', 'Your load weighs {n} kg less.', { n: Math.round(Number(a.magnitude) || 0) }),
+  burden: (a) => t('status.burden', 'Your load weighs {n} kg more.', { n: Math.round(Number(a.magnitude) || 0) }),
+  swiftSwim: (a) =>
+    t('status.swiftSwim', 'You swim {n}% faster.', {
+      n: Math.min(SWIFT_SWIM_MAX, Math.round(Number(a.magnitude) || 0)),
+    }),
+  nightEye: () => t('status.nightEye', 'You see better in the dark.'),
   drainAttribute: (a) =>
     Number.isFinite(a.magnitude) ? `Lowers ${statWord(a.stat)} by ${a.magnitude}.` : `Lowers ${statWord(a.stat)}.`,
   transferAttribute: (a) => `Takes ${statWord(a.stat)} from you.`,

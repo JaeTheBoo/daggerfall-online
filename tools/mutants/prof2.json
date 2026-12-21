@@ -150,7 +150,7 @@
   {
     "name": "PROF2-16-no-crafters-limit",
     "file": "src/net/professionLaw.js",
-    "old": "  return !placed || otherCraftsPast(own, ranks).length >= CRAFTS_ABOVE_JOURNEYMAN ? JOURNEYMAN_HOLD_XP : PROF_XP_MAX;",
+    "old": "  return !placed || otherCraftsPast(own, ranks).length >= CRAFTS_ABOVE_JOURNEYMAN ? journeymanHoldXp(own) : PROF_XP_MAX;",
     "new": "  return PROF_XP_MAX;",
     "tests": [
       "test/net/prof2_law.test.js",

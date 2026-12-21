@@ -113,19 +113,10 @@
     ]
   },
   {
-    "name": "AUDITBAGCRAFT-A1-brew-reckons-loose-own",
-    "file": "server-account/src/alchemy.js",
-    "old": "const ownSpent = Math.max(0, Math.min(inp.n, inp.n - st.bought - (st.gold ?? 0) - (st.loose ?? 0)));",
-    "new": "const ownSpent = Math.max(0, Math.min(inp.n, inp.n - st.bought - (st.gold ?? 0)));",
-    "tests": [
-      "test/net/auditbagcraft.test.js"
-    ]
-  },
-  {
-    "name": "AUDITBAGCRAFT-A1-brew-spends-bought-first",
-    "file": "server-account/src/alchemy.js",
-    "old": "    ...inputs.flatMap((inp) => workStatements(db, {",
-    "new": "    ...inputs.flatMap((inp) => spendStatements(db, {",
+    "name": "AUDITBAGCRAFT-A1-mix-spends-bought-first",
+    "file": "server-account/src/mixing.js",
+    "old": "  workStatements,\n  workHeld,",
+    "new": "  spendStatements as workStatements,\n  workHeld,",
     "tests": [
       "test/net/auditbagcraft.test.js"
     ]

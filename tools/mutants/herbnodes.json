@@ -1,0 +1,156 @@
+[
+  {
+    "name": "HERB-NODES-the-orange-everywhere",
+    "file": "src/net/herbLands.js",
+    "old": "  herb(1609, 1, ALL_YEAR, [SUBT, RAIN, WOOD], [CY]), // Orange",
+    "new": "  herb(1609, 1, ALL_YEAR, [SUBT, RAIN, WOOD], [EVERYWHERE]), // Orange",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-a-food-out-of-season",
+    "file": "src/net/herbLands.js",
+    "old": "  herb(1611, 1, ALL_YEAR, [MTN, MTWD, WOOD], [EVERYWHERE]), // Egg",
+    "new": "  herb(1611, 1, BLOOM, [MTN, MTWD, WOOD], [EVERYWHERE]), // Egg",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-a-ground-herb-on-a-tree",
+    "file": "src/net/herbLands.js",
+    "old": "1608, 1609]));",
+    "new": "1608, 1609, 1610]));",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-two-herbs-on-a-tree",
+    "file": "src/scenes/herbHost.js",
+    "old": "      woods.claimed.add(tree.id);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-loggings-tree-taken",
+    "file": "src/scenes/herbHost.js",
+    "old": "        claimed: new Set(loggedTrees()),",
+    "new": "        claimed: new Set(),",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-the-nearest-not-taken",
+    "file": "src/scenes/herbHost.js",
+    "old": "    if (d < bestD) {",
+    "new": "    if (d > bestD || bestD === Infinity) {",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-a-tree-inside-a-rock",
+    "file": "src/scenes/herbHost.js",
+    "old": "        flats: (forest?.trees ?? []).filter((f) => !insideRocks(rocks, f.x, f.z)),",
+    "new": "        flats: forest?.trees ?? [],",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-loggings-trees-unasked",
+    "file": "src/scenes/herbHost.js",
+    "old": "        forest,\n        loggedTrees,\n      });",
+    "new": "        forest,\n      });",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-a-jungle-tree-marked-plain",
+    "file": "src/scenes/herbHost.js",
+    "old": "p.tree ? (p.tree.jungle != null ? jungleTreeMark(p.tree) : TREE_MARK) : PATCH_MARK",
+    "new": "p.tree ? TREE_MARK : PATCH_MARK",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-every-effect-shown",
+    "file": "src/scenes/herbHost.js",
+    "old": "  const seen = ingredientEffectsSeen(patch.herb, mixRank() ?? 0);",
+    "new": "  const seen = ingredientEffectsSeen(patch.herb, 100);",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-harm-unmarked",
+    "file": "src/scenes/herbHost.js",
+    "old": "harmful: id ? mixEffectById(id)?.harmful === true : false",
+    "new": "harmful: false",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-the-host-drops-the-effects",
+    "file": "src/scenes/gatherHost.js",
+    "old": "        ...(effects ? { effects } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-the-frame-drops-the-effects",
+    "file": "src/systems/worldHover.js",
+    "old": "return withEffects(f, named.effects); };",
+    "new": "return f; };",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-the-signature-blind-to-the-effects",
+    "file": "src/systems/worldHover.js",
+    "old": "${f.fx ? `|fx:${f.fx.map((e) => `${e.text ?? '?'}${e.harmful ? '!' : ''}`).join('\\u001f')}` : ''}`;",
+    "new": "`;",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-every-box-alike",
+    "file": "src/ui/worldPlaque.js",
+    "old": "box.className = e.text == null ? 'wplaque-fxbox hid' : e.harmful ? 'wplaque-fxbox harm' : 'wplaque-fxbox good';",
+    "new": "box.className = 'wplaque-fxbox';",
+    "tests": [
+      "test/scenes/herbnodes.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-the-food-kind-kept",
+    "file": "server-account/src/professions.js",
+    "old": "  herb: Object.freeze({ kinds: Object.freeze(['herbs']), profession: 'herbalism' }),",
+    "new": "  herb: Object.freeze({ kinds: Object.freeze(['herbs', 'food']), profession: 'herbalism' }),",
+    "tests": [
+      "test/net/prof1_service.test.js"
+    ]
+  },
+  {
+    "name": "HERB-NODES-a-food-keyed-as-an-herb",
+    "file": "src/net/professionLaw.js",
+    "old": "  HERB_LANDS.filter((land) => !land.dfu && land.herb !== RESIN_TEMPLATE && !FOOD_HERBS.has(land.herb)).map(",
+    "new": "  HERB_LANDS.filter((land) => !land.dfu && land.herb !== RESIN_TEMPLATE).map(",
+    "tests": [
+      "test/systems/foraging/prof1_law.test.js",
+      "test/systems/bag1_client.test.js"
+    ]
+  }
+]

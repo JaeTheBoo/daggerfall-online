@@ -310,42 +310,6 @@
     ]
   },
   {
-    "name": "PROFRETICLE-basket-unplaced",
-    "file": "src/ui/professions/profReticle.js",
-    "old": "        placeScaled(glint, x, y);\n        setClass(glint, `prof-glint${ctx.reduced ? ' still' : ''}`);",
-    "new": "        setClass(glint, `prof-glint${ctx.reduced ? ' still' : ''}`);",
-    "tests": [
-      "test/systems/profreticle.test.js"
-    ]
-  },
-  {
-    "name": "PROFRETICLE-basket-clock-frozen",
-    "file": "src/ui/professions/profReticle.js",
-    "old": "        clock.set(1 - clamp01(st.showing / Math.max(0.01, st.glint)));",
-    "new": "        clock.set(1);",
-    "tests": [
-      "test/systems/profreticle.test.js"
-    ]
-  },
-  {
-    "name": "PROFRETICLE-basket-finds-uncounted",
-    "file": "src/ui/professions/profReticle.js",
-    "old": "          i < st.hits.length",
-    "new": "          i < 0",
-    "tests": [
-      "test/systems/profreticle.test.js"
-    ]
-  },
-  {
-    "name": "PROFRETICLE-basket-no-flash",
-    "file": "src/ui/professions/profReticle.js",
-    "old": "        if (st.hits[seen - 1]) {\n          const [x, y] = spot(lastSpot);\n          placeScaled(flash.el, x, y);\n          flash.fire(null, 'gold');\n        }\n      }",
-    "new": "      }",
-    "tests": [
-      "test/systems/profreticle.test.js"
-    ]
-  },
-  {
     "name": "PROFRETICLE-trace-unlaid",
     "file": "src/ui/professions/profReticle.js",
     "old": "      guide.setAttribute('points', line);\n      tube.setAttribute('d', `M${line.replace(/ /g, ' L')}`);",

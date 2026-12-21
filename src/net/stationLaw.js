@@ -57,7 +57,7 @@ const CRAFT_STATIONS = Object.freeze({
  * @param {string} kind @param {any} b
  */
 export function workStation(kind, b) {
-  if (kind === 'brew') return 'alchemy';
+  if (kind === 'brew' || kind === 'mix') return 'alchemy';
   if (kind === 'disenchant' || kind === 'reforge') return 'enchant';
   if (kind === 'smelt') {
     const r = smeltRecipe(b?.recipe);

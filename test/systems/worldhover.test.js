@@ -1878,18 +1878,13 @@ test('AUDIT-WH M2/M3/M4/M9: the mod\'s own asymmetries, ported as the mod has th
   assert.equal(houseContainerName(41999), INTERACT_TEXT);
   assert.equal(actionName(TRIGGER_FLAGS.Direct, 12345, { hideInteract: true }), null);
 
-  // M4. `ResolveItemLongName(item, FALSE)` (.cs:509) - the second
-  // argument is `differentiatePlantIngredients`, which DFU defaults
-  // TRUE (ItemHelper.cs:305-312: the first eighteen of each plant group
-  // take "(northern)"/"(southern)"). The mod passes false HERE and
-  // nowhere else, and the port took the default - so a quest plant
-  // stand read a word the mod does not put on it.
+  // M4. `ResolveItemLongName(item, FALSE)` (.cs:509): the mod names a
+  // quest plant stand without "(northern)"/"(southern)". Here no plant
+  // name carries the variant, so the stand and the resolver agree.
   const plant = { group: 'PlantIngredients1', templateIndex: 3, name: 'Yellow Rose', identified: true };
-  assert.doesNotMatch(String(questResourceName(plant)), /northern|southern/,
-    'the quest stand takes the resolver with the differentiation OFF');
+  assert.doesNotMatch(String(questResourceName(plant)), /northern|southern/, 'the quest stand: the plant alone');
   const { itemLongName } = await import('../../src/systems/item/itemInfo.js');
-  assert.match(itemLongName(plant), /\(northern\)/,
-    '...while the resolver\'s own default still differentiates, as DFU\'s does');
+  assert.equal(itemLongName(plant), questResourceName(plant), 'the resolver names it the same');
 
   // M9. `loot.entityName + " (dead)"`, with no fallback of the port's own.
   assert.equal(corpseName('Rat'), 'Rat (dead)');

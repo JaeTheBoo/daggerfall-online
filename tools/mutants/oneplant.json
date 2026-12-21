@@ -1,0 +1,113 @@
+[
+  {
+    "name": "ONE-PLANT-the-twin-keeps-its-group",
+    "file": "src/systems/item/itemTemplatesData.js",
+    "old": "group === 'PlantIngredients2' && SHARED_PLANTS.includes(templateIndex) ? 'PlantIngredients1' : group;",
+    "new": "group;",
+    "tests": [
+      "test/systems/oneplant_items.test.js"
+    ]
+  },
+  {
+    "name": "ONE-PLANT-every-southern-plant-folded",
+    "file": "src/systems/item/itemTemplatesData.js",
+    "old": "group === 'PlantIngredients2' && SHARED_PLANTS.includes(templateIndex) ? 'PlantIngredients1' : group;",
+    "new": "group === 'PlantIngredients2' ? 'PlantIngredients1' : group;",
+    "tests": [
+      "test/systems/oneplant_items.test.js"
+    ]
+  },
+  {
+    "name": "ONE-PLANT-the-mint-and-load-keep-the-twin",
+    "file": "src/systems/item/itemTemplates.js",
+    "old": "  foldPlantGroup(named);\n",
+    "new": "",
+    "tests": [
+      "test/systems/oneplant_items.test.js"
+    ]
+  },
+  {
+    "name": "ONE-PLANT-the-bag-reads-the-twin-apart",
+    "file": "src/systems/materialsBag.js",
+    "old": "const itemKey = (it) => `${plantItemGroup(it?.group, it?.templateIndex)}|${it?.templateIndex}`;",
+    "new": "const itemKey = (it) => `${it?.group}|${it?.templateIndex}`;",
+    "tests": [
+      "test/systems/oneplant_items.test.js"
+    ]
+  },
+  {
+    "name": "ONE-PLANT-the-southern-list-keeps-the-twins",
+    "file": "src/net/professionLaw.js",
+    "old": "  p2: Object.freeze(GROUP_TEMPLATE_INDICES.PlantIngredients2.filter((t) => !SHARED_PLANTS.includes(t))),",
+    "new": "  p2: GROUP_TEMPLATE_INDICES.PlantIngredients2,",
+    "tests": [
+      "test/systems/oneplant_items.test.js",
+      "test/systems/foraging/prof1_law.test.js"
+    ]
+  },
+  {
+    "name": "ONE-PLANT-a-retired-recipe-unread",
+    "file": "src/net/recipeLaw.js",
+    "old": "BY_ID.get(RETIRED_IDS.get(id) ?? id)",
+    "new": "BY_ID.get(id)",
+    "tests": [
+      "test/systems/oneplant_items.test.js",
+      "test/net/prof9_law.test.js"
+    ]
+  },
+  {
+    "name": "ONE-PLANT-a-retired-weave-unread",
+    "file": "src/net/professionLaw.js",
+    "old": "r.id === (RETIRED_WORKS[id] ?? id)",
+    "new": "r.id === id",
+    "tests": [
+      "test/systems/oneplant_items.test.js",
+      "test/net/clothgems_law.test.js"
+    ]
+  },
+  {
+    "name": "ONE-PLANT-the-bag-cap-unkept",
+    "file": "server-account/migrations/0247_one_plant.sql",
+    "old": "DO UPDATE SET qty = MIN(5000, prof_stores.qty + excluded.qty);",
+    "new": "DO UPDATE SET qty = prof_stores.qty + excluded.qty;",
+    "tests": [
+      "test/server/oneplant_migration.test.js"
+    ]
+  },
+  {
+    "name": "ONE-PLANT-the-southern-holding-left",
+    "file": "server-account/migrations/0247_one_plant.sql",
+    "old": "DELETE FROM prof_stores WHERE material IN ('p2:8', 'p2:9', 'p2:10', 'p2:11', 'p2:12', 'p2:13', 'p2:15', 'p2:16', 'p2:17');",
+    "new": "",
+    "tests": [
+      "test/server/oneplant_migration.test.js"
+    ]
+  },
+  {
+    "name": "ONE-PLANT-the-guild-mover-the-first",
+    "file": "server-account/migrations/0247_one_plant.sql",
+    "old": "CASE WHEN excluded.moved_at > guild_prof_stores.moved_at THEN excluded.moved_by ELSE guild_prof_stores.moved_by END",
+    "new": "guild_prof_stores.moved_by",
+    "tests": [
+      "test/server/oneplant_migration.test.js"
+    ]
+  },
+  {
+    "name": "ONE-PLANT-a-made-dish-keeps-the-southern-id",
+    "file": "server-account/migrations/0247_one_plant.sql",
+    "old": "UPDATE products SET recipe = substr(recipe, 1, length(recipe) - 5) || 'north'",
+    "new": "UPDATE products SET recipe = recipe",
+    "tests": [
+      "test/server/oneplant_migration.test.js"
+    ]
+  },
+  {
+    "name": "ONE-PLANT-a-mix-spends-the-southern-row",
+    "file": "server-account/migrations/0247_one_plant.sql",
+    "old": "UPDATE prof_mixes SET spent = REPLACE(",
+    "new": "UPDATE prof_mixes SET spent = spent || '' || REPLACE(",
+    "tests": [
+      "test/server/oneplant_migration.test.js"
+    ]
+  }
+]

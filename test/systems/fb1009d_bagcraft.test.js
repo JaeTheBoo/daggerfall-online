@@ -1,6 +1,6 @@
 // BAG-CRAFT (FIELD BUGS 2026-10-09d - "People cannot craft from their bag"; Mac: "I just want players to also be able to
 // craft from their inventory, not just the store") - A STATION WORKS WHAT THE BAG AND THE PACK HOLD, counted or not: a
-// craft, a brew, a smelt and a temper put their shortfall in from every unit the bag, the pack and the wagon hold
+// craft, a mix, a smelt and a temper put their shortfall in from every unit the bag, the pack and the wagon hold
 // (net/profBook.js carriedWorkable), by the deposit's `work` order, which the service takes past its carried count
 // into the Stores as loose - a station's alone (server-account/src/professions.js depositStores; AUDIT BAG-CRAFT A1,
 // test/net/auditbagcraft.test.js, the stations' wall at every other door). A writ, the market and the Stores page's
@@ -144,7 +144,7 @@ test('BAG-CRAFT the service: a `work` deposit moves what the client holds past t
 
 // ─── THE BOOK ────────────────────────────────────────────────────────
 
-test('BAG-CRAFT the book: a station\'s put-in covers its shortfall from what is carried counted or not, by `work`; a writ\'s and the market\'s from the count alone, by `spend` - a count moved since it was heard refuses it, the bag given back; a brew, a smelt and a temper are stations (mutants: a station by spend; a writ by work; the shortfall checked against the count)', async () => {
+test('BAG-CRAFT the book: a station\'s put-in covers its shortfall from what is carried counted or not, by `work`; a writ\'s and the market\'s from the count alone, by `spend` - a count moved since it was heard refuses it, the bag given back; a mix, a smelt and a temper are stations (mutants: a station by spend; a writ by work; the shortfall checked against the count)', async () => {
   const { door, mac, raw, count } = await stand();
   const e = body();
   mintCarried(e, 'metal:iron', 5);
@@ -180,7 +180,7 @@ test('BAG-CRAFT the book: a station\'s put-in covers its shortfall from what is 
   const pb = src('src/net/profBook.js');
   for (const line of [
     'const ready = r0 ? await book.ensureInStores(spends, { work: true }) : { ok: true };',
-    'const ready = await book.ensureInStores(brewSpends(potionById(potion), keys), { work: true });',
+    'const ready = await book.ensureInStores(keys.map((k) => ({ key: k, n: tries })), { work: true });',
     'const ready = temperableRecipe(r0) ? await book.ensureInStores([temperCost(r0)], { work: true }) : { ok: true };',
     'const ready = work ? await book.ensureInStores(work.inputs.map((i) => ({ key: i.key, n: i.n * count })), { work: true }) : { ok: true };',
     'const ready = asked ? await book.ensureInStores([{ key: asked.material, n: asked.qty }]) : { ok: true };',

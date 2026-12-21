@@ -347,6 +347,7 @@ import { readProfScroll } from './profScroll.js';
 import { specializeCraft } from './craftSpecialize.js';
 import { masterWork } from './masterWork.js';   // MASTER-ART: a Master's work (bible/06-Systems/Professions-Arc.md section 57)
 import { brewAtStation, disenchantPiece, reforgeWithEssence } from './alchemy.js';   // PROF12: Alchemy's brew, Enchanting's disenchant
+import { mixAtStation } from './mixing.js';   // a mix of Morrowind's rules at an alchemy station
 import { stationWork } from './stationVouchers.js';
 import { madeWordOf } from './madeWords.js';   // a made word on what an answer puts in the pack
 import {
@@ -357,6 +358,8 @@ import { contractBoard, postContract, withdrawContract, contractPayStatements, c
 import { motherlodesRead, strikeMotherlode, isMotherlodeNode } from './motherlodes.js';   // PROF2b: the Motherlodes
 import { dungeonDays, gsDungeonDay, DUNGEON_DAY_ROUTES } from './dungeonDays.js';   // a rerolling dungeon's day roll
 import { GS_DAY_ROLL_PATH, GS_DAY_ROLL_SIG_HEADER, GS_DAY_ROLL_MAX_BYTES } from '../../src/net/gsDayRollLaw.js';
+import { gsGatherTables } from './gatherTables.js';   // the game server's read of the gathering tables
+import { GS_GATHER_TABLES_PATH, GS_GATHER_TABLES_SIG_HEADER, GS_GATHER_TABLES_MAX_BYTES } from '../../src/net/gsGatherTablesLaw.js';
 import { marketRead, marketStamp, marketList, marketBuy, marketCancel, marketOrder, marketFill, marketUnorder, marketCollect, marketReport, marketRemove, marketAuction, marketBid, marketGoldCollect, marketVendor, marketVendors, marketMyVendors, marketRoad } from './market.js';   // PROF5: the market; PROF5b: its auctions; GOLD-MARKET: gold held collected; RPT1026-MARKET: the road alone
 import {
   listRealm, createRealm, customsRealm, joinRealm, checkpointRealm, getRealmBlob, leaveRealm, deleteRealm, undoRealm,
@@ -696,7 +699,7 @@ const PROF_STATUS = Object.freeze({
   'prof-piece-gone': 409, 'realm-needed': 400, lease: 409, seq: 409, 'no-realm-character': 404, 'no-data': 404, 'no-storage': 503,
   'node-taken': 409, 'writ-taken': 409, 'writ-expired': 409, 'writ-cap': 409, 'marks-full': 409, 'marks-short': 409, 'prof-respec-pending': 409,
   'prof-rate': 429,
-  'craft-writ-cap': 409, 'craft-writ-filled': 409, 'craft-unbrewed': 409, 'craft-pieces': 409, 'craft-goods-gone': 409,   // CRAFT-WRITS: the day's three, the brews, the pieces, the record's goods
+  'craft-writ-cap': 409, 'craft-writ-filled': 409, 'craft-unmixed': 409, 'craft-pieces': 409, 'craft-goods-gone': 409,   // CRAFT-WRITS: the day's three, the mixes, the pieces, the record's goods
   'chapters-closed': 403,   // AUDIT CHAP2 S3: a hall writ while the Chapters are not this account's - 403, as every door says it
   // PROF6: guild writs, commissions and the guild Stores
   'writs-closed': 403, 'guild-rank': 403, 'guilds-need-account': 403, 'commission-not-yours': 403, 'market-not-yours': 403,
@@ -1132,6 +1135,14 @@ const service = {
         const bytes = await readCapped(request, GS_DAY_ROLL_MAX_BYTES);
         if (!bytes) return no('too-large', 413, origin);
         const r = await gsDungeonDay(ctx, env, new Uint8Array(bytes), request.headers.get(GS_DAY_ROLL_SIG_HEADER));
+        return 'error' in r ? no(r.error, GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
+      }
+      // The game server's read of the gathering tables, for a body's herb and a pile's (gatherTables.js): by its signature.
+      if (path === GS_GATHER_TABLES_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const bytes = await readCapped(request, GS_GATHER_TABLES_MAX_BYTES);
+        if (!bytes) return no('too-large', 413, origin);
+        const r = await gsGatherTables(ctx, env, new Uint8Array(bytes), request.headers.get(GS_GATHER_TABLES_SIG_HEADER));
         return 'error' in r ? no(r.error, GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
       }
 
@@ -2376,6 +2387,7 @@ const service = {
           '/v1/prof/smelt': () => stationWork(ctx, who.player, env, 'smelt', body, (c) => smeltAtForge(ctx, who.player, env, body, c)),   // PROF2
           '/v1/prof/craft': () => stationWork(ctx, who.player, env, 'craft', body, (c) => craftAtAnvil(ctx, who.player, env, body, c)),   // PROF3: the anvil; PROF4: the workbench
           '/v1/prof/brew': () => stationWork(ctx, who.player, env, 'brew', body, (c) => brewAtStation(ctx, who.player, env, body, c)),   // PROF12: the alchemy station's brew
+          '/v1/prof/mix': () => stationWork(ctx, who.player, env, 'mix', body, (c) => mixAtStation({ ...ctx, bucket: env.SAVES }, who.player, env, body, c)),   // a mix of Morrowind's rules, its mixer's stats in R2
           '/v1/prof/disenchant': () => stationWork(ctx, who.player, env, 'disenchant', body, (c) => disenchantPiece({ ...ctx, bucket: env.SAVES }, who.player, env, body, c)),   // PROF12: an enchanting station's disenchant; AUDIT PROF-541 B2: a realm character's record, in R2
           '/v1/prof/stock': () => buyStock(ctx, who.player, env, body),   // PROF3: the smith's stock; PROF4: the furnisher's
           '/v1/prof/temper': () => stationWork(ctx, who.player, env, 'temper', body, (c) => temperPiece(ctx, who.player, env, body, c)),   // CRAFT4: a piece a quality step better

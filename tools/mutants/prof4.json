@@ -240,8 +240,8 @@
   {
     "name": "PROF4-arrows-three-twigs",
     "file": "src/net/recipeLaw.js",
-    "old": "      [TWIGS_NORTH, 4],",
-    "new": "      [TWIGS_NORTH, 3],",
+    "old": "      [TWIGS, 4],",
+    "new": "      [TWIGS, 3],",
     "tests": [
       "test/net/prof4_law.test.js",
       "test/net/prof4_service.test.js"
@@ -742,8 +742,8 @@
   {
     "name": "PROF4-smithing-unpractised",
     "file": "src/ui/professions/profPages.js",
-    "old": "const PRACTISED = Object.freeze(['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'enchanting']);",
-    "new": "const PRACTISED = Object.freeze(['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'building', 'outfitting', 'provisioning', 'enchanting']);",
+    "old": "const PRACTISED = Object.freeze(['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
+    "new": "const PRACTISED = Object.freeze(['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'building', 'outfitting', 'provisioning', 'alchemy', 'enchanting']);",
     "tests": [
       "test/systems/prof4_client.test.js"
     ],

@@ -1,0 +1,740 @@
+[
+  {
+    "name": "PE-a-key-unmapped",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "  [POTION_EFFECT_KEYS.fortifyAttack]: Object.freeze({ kind: 'fortifyAttack', pool: null }),\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-attribute-rule-always-on",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "const stat = onePotion ? fortifyStatOf(e) : null;",
+    "new": "const stat = fortifyStatOf(e);",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-weaker-landing",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "if (inc && magnitude < inc.magnitude) return 'refused';",
+    "new": "if (inc && magnitude < 0) return 'refused';",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-equal-refused",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "if (inc && magnitude < inc.magnitude) return 'refused';",
+    "new": "if (inc && magnitude <= inc.magnitude) return 'refused';",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-gain-not-given",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "    raisePool(target, pool, gain, sinks);\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-old-share-forgotten",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "entry.given = (Number(inc?.given) || 0) + gain;",
+    "new": "entry.given = gain;",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-old-entry-kept-beside-the-new",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "  if (inc) target.activeEffects = target.activeEffects.filter((/** @type {any} */ a) => a !== inc);\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-no-settle-at-expiry",
+    "file": "src/systems/effects.js",
+    "old": "  settlePotionEnds(entity, gone);",
+    "new": "  void gone;",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-floor-lost",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "const fell = Math.max(Math.min(cur, 1), cur - Math.max(0, Number(given) || 0));",
+    "new": "const fell = cur - Math.max(0, Number(given) || 0);",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-clamp-lost",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "entity[p.field] = Math.min(p.max(entity), fell);",
+    "new": "entity[p.field] = fell;",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-health-maximum-unread",
+    "file": "src/systems/chargen.js",
+    "old": "return max + fortifyPoolOn(this, 'health', max);",
+    "new": "return max;",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-fatigue-maximum-unread",
+    "file": "src/systems/statMods.js",
+    "old": "return max + fortifyPoolOn(entity, 'fatigue', max);",
+    "new": "return max;",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-magicka-maximum-unread",
+    "file": "src/systems/chargen.js",
+    "old": "return effective < 0 ? 0 : effective + fortifyPoolOn(this, 'magicka', effective);",
+    "new": "return effective < 0 ? 0 : effective;",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-INT-term-unread",
+    "file": "src/systems/statMods.js",
+    "old": "return pct > 0 ? Math.round((liveStat(entity, 'intelligence') * pct) / 100) : 0;",
+    "new": "return 0;",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-current-raised-by-max-magicka",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "Object.freeze({ kind: 'fortifyMaxMagicka', pool: null })",
+    "new": "Object.freeze({ kind: 'fortifyMaxMagicka', pool: 'magicka' })",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-no-clamp-at-the-end",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "    else if (a?.kind === 'fortifyMaxMagicka') fallBack(entity, 'magicka', 0);\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-no-settle-on-the-dispel-door",
+    "file": "src/systems/mysticism.js",
+    "old": "  settlePotionEnds(entity, doomed);\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-not-a-buff-to-end",
+    "file": "src/systems/mysticism.js",
+    "old": "    ...POTION_EFFECT_KINDS,\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-rider-dropped",
+    "file": "src/combat/formulas.js",
+    "old": "  damage = fortifiedBlow(attacker, damage);\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-per-cent-misread",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "Math.max(1, Math.round((damage * (100 + pct)) / 100))",
+    "new": "Math.max(1, Math.round((damage * pct) / 100))",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-rule-offline",
+    "file": "src/systems/effects.js",
+    "old": "const oneSpec = onePotionSpec(e, ctx.onePotion === true && spell?.bundleType === 'potion');",
+    "new": "const oneSpec = onePotionSpec(e, spell?.bundleType === 'potion');",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-potion-adding-to-the-spell",
+    "file": "src/systems/statMods.js",
+    "old": "  isSpellFortify(entry) || (entry?.kind === 'fortifyAttribute' && entry.onePotion === true);",
+    "new": "  isSpellFortify(entry);",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-spells-line-for-a-potion",
+    "file": "src/ui/hud/statusTips.js",
+    "old": "    if (over.onePotion === true)",
+    "new": "    if (false)",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-a-mixed-bottle-kept",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "effects.length && effects.every(weaker)",
+    "new": "effects.length && effects.some(weaker)",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-an-equal-bottle-kept",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "return !!inc && topMagnitude(e, level) < inc.magnitude;",
+    "new": "return !!inc && topMagnitude(e, level) <= inc.magnitude;",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-bottle-rule-offline",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "    const spec = onePotionSpec(e, onePotion);",
+    "new": "    const spec = onePotionSpec(e, true);",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-bottle-taken-before-the-drink-answers",
+    "file": "src/systems/useItem.js",
+    "old": "    if (drank?.refused) out = { kind: 'refused', refused: true, text: drank.refused };",
+    "new": "    if (drank?.refused) {\n      if (collection) removeOneRecord(collection, item);\n      out = { kind: 'refused', refused: true, text: drank.refused };\n    }",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-door-not-asking",
+    "file": "src/scenes/hostMagic.js",
+    "old": "      if (refused) return { refused };\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-door-offline",
+    "file": "src/scenes/hostMagic.js",
+    "old": "      const onePotion = isOnlinePage();",
+    "new": "      const onePotion = false;",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE-the-online-rule-not-passed",
+    "file": "src/scenes/hostMagic.js",
+    "old": "{ bypassSavingThrows: true, bypassChance: true, onePotion });",
+    "new": "{ bypassSavingThrows: true, bypassChance: true });",
+    "tests": [
+      "test/systems/spell/potion_effects.test.js"
+    ]
+  },
+  {
+    "name": "PE2-a-key-unmapped",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "  [LASTING_EFFECT_KEYS.blind]: { kind: 'blind' },\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-a-harm-made-endable",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "  'resistDisease',\n  'feather',",
+    "new": "  'resistDisease',\n  'blind',\n  'feather',",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-stack-landing-dropped",
+    "file": "src/systems/effects.js",
+    "old": "const lastSpec = lastingPotionSpec(e);",
+    "new": "const lastSpec = null;",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-drain-unread",
+    "file": "src/systems/statMods.js",
+    "old": "        if (!a.ended) sap += Math.max(0, Number(a.magnitude) || 0);",
+    "new": "        if (!a.ended) sap += 0;",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-attribute-drain-held-at-1",
+    "file": "src/systems/statMods.js",
+    "old": "  mod -= sap;",
+    "new": "  mod -= Math.min(sap, Math.max(0, Math.max(base + mod, 0) - 1));",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-nothing-taken",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "  if (spec.pool) entry.taken = takePool(target, spec.pool, magnitude, sinks);\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-health-floor-lost",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "const DRAIN_FLOOR = Object.freeze({ health: 1, fatigue: 0, magicka: 0 });",
+    "new": "const DRAIN_FLOOR = Object.freeze({ health: 0, fatigue: 0, magicka: 0 });",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-no-death-past-the-last",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "  return pool === 'health' && want > taken && cur > 0 ? taken + drainPastLast(target, want - taken, sinks) : taken;",
+    "new": "  return taken;",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-door-unasked",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "  if (typeof sinks?.hurt === 'function') sinks.hurt(rest);",
+    "new": "  if (false) sinks.hurt(rest);",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-nothing-given-back",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "    else if (a?.kind === 'tempDrainPool' && Object.hasOwn(POOLS, a.pool)) giveBack(entity, a.pool, a.taken);\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-past-the-maximum",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "entity[p.field] = Math.max(cur, Math.min(p.max(entity), cur + taken));",
+    "new": "entity[p.field] = cur + taken;",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-fatigue-counted-in-points",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "const want = pool === 'fatigue' ? n * FATIGUE_MULTIPLIER : n;",
+    "new": "const want = n;",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-dead-revived",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "|| !(taken > 0) || (pool === 'health' && cur <= 0)) return;",
+    "new": "|| !(taken > 0)) return;",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-no-give-back-on-the-dispel-door",
+    "file": "src/systems/mysticism.js",
+    "old": "  settlePotionEnds(entity, doomed);\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-weakness-unread",
+    "file": "src/systems/spellcast.js",
+    "old": "  saving -= weaknessOn(target, resistNames);\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-element-ignored",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "liveSum(entity, 'elementWeakness', (a) => names.includes(a.element))",
+    "new": "liveSum(entity, 'elementWeakness', () => true)",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-immunity-broken",
+    "file": "src/systems/spellcast.js",
+    "old": "  if (saving >= 100 && (raceImmune || !target.isPlayer)) return { immune: true, chance: 100, scale: 1 };\n  // A potion's Weakness to Fire or to Poison takes its per cent off the save, after the immunity, which stands.\n  saving -= weaknessOn(target, resistNames);\n",
+    "new": "  saving -= weaknessOn(target, resistNames);\n  if (saving >= 100 && (raceImmune || !target.isPlayer)) return { immune: true, chance: 100, scale: 1 };\n",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-ward-unread",
+    "file": "src/systems/spellcast.js",
+    "old": "((effectFlags & EFFECT_FLAGS.Disease) !== 0 ? diseaseWard(target) : 0)",
+    "new": "0",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-ward-on-poison",
+    "file": "src/systems/spellcast.js",
+    "old": "((effectFlags & EFFECT_FLAGS.Disease) !== 0 ? diseaseWard(target) : 0)",
+    "new": "diseaseWard(target)",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-throw-blind-to-the-ward",
+    "file": "src/systems/spellcast.js",
+    "old": "const resist = wardChance(target, element, effectFlags);",
+    "new": "const resist = elementalResistanceChance(target, element);",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-stats-page-blind-to-it",
+    "file": "src/ui/statsCard.js",
+    "old": "wardChance(entity, element, flag)",
+    "new": "wardChance(entity, element, 0)",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-blind-unread",
+    "file": "src/combat/formulas.js",
+    "old": "  chance -= blindToHit(attacker);",
+    "new": "  void blindToHit;",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-no-ceiling",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "Math.min(BLIND_TO_HIT_MAX, liveSum(entity, 'blind'))",
+    "new": "liveSum(entity, 'blind')",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE2-the-fatigue-tip-in-64ths",
+    "file": "src/ui/hud/statusTips.js",
+    "old": "a.pool === 'fatigue' ? taken / FATIGUE_MULTIPLIER : taken",
+    "new": "taken",
+    "tests": [
+      "test/systems/spell/potion_lasting.test.js"
+    ]
+  },
+  {
+    "name": "PE3-a-shield-key-unmapped",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "  [ELEMENTAL_SHIELD_KEYS.fire]: 0,\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-shock-element-moved",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "  [ELEMENTAL_SHIELD_KEYS.shock]: 3,",
+    "new": "  [ELEMENTAL_SHIELD_KEYS.shock]: 2,",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-shield-cap-lifted",
+    "file": "src/systems/effects.js",
+    "old": "const n = Math.min(ELEMENTAL_SHIELD_MAX, magnitude(e));",
+    "new": "const n = magnitude(e);",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-ward-half-dropped",
+    "file": "src/systems/effects.js",
+    "old": "        landWard(shieldElement, n, rounds);\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-pool-half-dropped",
+    "file": "src/systems/effects.js",
+    "old": "        landShieldPool(n, rounds);\n        landWard",
+    "new": "        landWard",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-ward-chance-replaced",
+    "file": "src/systems/effects.js",
+    "old": "    if (inc) renewRounds(inc, rounds - 1);\n    else pushActive(target, { kind: 'elementalResistance'",
+    "new": "    if (inc) { renewRounds(inc, rounds - 1); inc.chance = chance; }\n    else pushActive(target, { kind: 'elementalResistance'",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-feather-adds",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "liveSum(entity, 'burden') - liveSum(entity, 'feather')",
+    "new": "liveSum(entity, 'burden') + liveSum(entity, 'feather')",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-load-below-nothing",
+    "file": "src/systems/inventory.js",
+    "old": "Math.max(carriedShiftKg(entity), -Math.max(0, own))",
+    "new": "carriedShiftKg(entity)",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-shift-not-carried",
+    "file": "src/systems/inventory.js",
+    "old": "  return own + Math.max(carriedShiftKg(entity), -Math.max(0, own));",
+    "new": "  return own;",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-floor-lifting-a-debt",
+    "file": "src/systems/inventory.js",
+    "old": "-Math.max(0, own))",
+    "new": "-own)",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-swift-swim-uncapped",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "Math.min(SWIFT_SWIM_MAX, liveSum(entity, 'swiftSwim'))",
+    "new": "liveSum(entity, 'swiftSwim')",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-boost-ignored",
+    "file": "src/player/motor.js",
+    "old": "  return (baseSpeed * (swimmingSkill / 200) + baseSpeed / 4) * boost;",
+    "new": "  return baseSpeed * (swimmingSkill / 200) + baseSpeed / 4;",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-motor-unboosted",
+    "file": "src/player/motor.js",
+    "old": "    return swimSpeed(this._refreshWalkSpeed(), this.stats.swimming ?? 0, this.stats.swimBoost ?? 1);",
+    "new": "    return swimSpeed(this._refreshWalkSpeed(), this.stats.swimming ?? 0);",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-stroke-unboosted",
+    "file": "src/player/motor.js",
+    "old": "speed = swimSpeed(speed, this.stats.swimming ?? 0, this.stats.swimBoost ?? 1);",
+    "new": "speed = swimSpeed(speed, this.stats.swimming ?? 0);",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-getter-fixed",
+    "file": "src/scenes/shared.js",
+    "old": "    get swimBoost() { return swimBoost(entity); },",
+    "new": "    get swimBoost() { return 1; },",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-a-bare-effect-refused",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "(!spec.bare && !(magnitude > 0))",
+    "new": "!(magnitude > 0)",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-night-eye-not-bare",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "{ kind: 'nightEye', bare: true }",
+    "new": "{ kind: 'nightEye' }",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-burden-made-endable",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "  'nightEye',\n]);",
+    "new": "  'nightEye',\n  'burden',\n]);",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-gain-uncapped",
+    "file": "src/render/nightEye.js",
+    "old": "Math.min(NIGHT_EYE_MAX_GAIN, NIGHT_EYE_LEVEL / top)",
+    "new": "NIGHT_EYE_LEVEL / top",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-a-bright-light-lifted",
+    "file": "src/render/nightEye.js",
+    "old": "top > 0 && top < NIGHT_EYE_LEVEL ?",
+    "new": "top > 0 ?",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-lift-read-as-the-scene",
+    "file": "src/render/nightEye.js",
+    "old": "  const own = sceneLightOf(current);",
+    "new": "  const own = current;",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-trilight-left-dark",
+    "file": "src/render/renderer.js",
+    "old": "this._ambientTri = on ? nightEyeTrilight(this._ambientTri) : sceneLightOf(this._ambientTri);",
+    "new": "this._ambientTri = sceneLightOf(this._ambientTri);",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-a-new-light-not-lifted",
+    "file": "src/render/renderer.js",
+    "old": "    if (this._nightEyeOn) this.setNightEye(true);   // a new light is lifted at once\n",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-off-keeps-the-lift",
+    "file": "src/render/renderer.js",
+    "old": "this._ambient = on ? nightEyeAmbient(this._ambient) : sceneLightOf(this._ambient);",
+    "new": "this._ambient = on ? nightEyeAmbient(this._ambient) : this._ambient;",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-recall-on-any-arrival",
+    "file": "src/systems/effects.js",
+    "old": "      if (!spell.rangeType) out.recall = true;",
+    "new": "      out.recall = true;",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-night-eye-ask-dropped",
+    "file": "src/scenes/hostMagic.js",
+    "old": "    renderer?.setNightEye?.(hasActiveEffect(playerEntity, 'nightEye'));",
+    "new": "    renderer?.setNightEye?.(false);",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-recall-flag-not-passed",
+    "file": "src/scenes/hostMagic.js",
+    "old": "      else onTeleport?.({ recall: true });",
+    "new": "      else onTeleport?.();",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  },
+  {
+    "name": "PE3-the-swim-tip-uncapped",
+    "file": "src/ui/hud/statusTips.js",
+    "old": "n: Math.min(SWIFT_SWIM_MAX, Math.round(Number(a.magnitude) || 0)),",
+    "new": "n: Math.round(Number(a.magnitude) || 0),",
+    "tests": [
+      "test/systems/spell/potion_body.test.js"
+    ]
+  }
+]

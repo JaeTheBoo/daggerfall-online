@@ -9,6 +9,8 @@
 // (MIT, Daggerfall Workshop).
 
 import { plainFoeLootRule, capFoeLoot, plainFoeRarityWeights, capLootList } from '../systems/foeLootCap.js';   // FOE-CAP: a plain foe's cap and ladder (RENOWN-LOOT: at the roller's Renown)
+import { carryFoeFinds, lootGroundNow } from '../systems/loot/foeParts.js';
+import { isOnlinePage } from '../systems/online/onlineLane.js';
 import { renownLootQuarters, lootEased } from '../systems/renownLoot.js';   // RENOWN-LOOT: LOOT-EASE's buff by the roller's Renown
 import { SKILLS, tallySkill, skillValue, displaySkillValue, SKILL_NAMES } from '../systems/skills.js';
 import { tongueServed } from '../systems/tongueDoor.js';
@@ -158,7 +160,8 @@ const eliteLooted = (entity) => !!(entity?.eliteFoe || entity?.elite || champion
 export function spawnEnemyLoot(entity, mobileType, basics, player, { rolls = Math.random, lootDropMult = 1, lootQualityMult = 1, where = null, quarters = renownLootQuarters(), luck = lootLuck(player), find = undefined, rejects = null } = {}) {
   const itemChanceScale = (isHumanoid(entity) ? HUMANOID_LOOT_ITEM_SCALE : 1) * lootDropMult;
   const ease = quarters;   // RENOWN-LOOT: the roller's Renown, read once for the keep and the ladder alike (PARTY-LOOT: the caller's terms)
-  entity.items = generateItems(enemyLootTableKey(mobileType, basics?.lootTableKey ?? '-'), { level: effectiveLevel(player), gender: player.gender }, rolls, { itemChanceScale, mobileType });   // PARTY-LOOT: on the caller's dice (it rolled Math.random whatever `rolls` said)
+  const ownParts = isOnlinePage();   // online a body carries its own parts and its ground's herb (systems/loot/foeParts.js)
+  entity.items = generateItems(enemyLootTableKey(mobileType, basics?.lootTableKey ?? '-'), { level: effectiveLevel(player), gender: player.gender }, rolls, { itemChanceScale, mobileType, ownParts });   // PARTY-LOOT: on the caller's dice (it rolled Math.random whatever `rolls` said)
   const eq = equipEnemy(entity, mobileType, effectiveLevel(player), rolls, { player });   // SOFTCAP2: a mentor's foes carry the GROUP's loot and gear
   addEnemyLootExtras(entity.items, basics, rolls, { quarters: ease });
   const keep = plainFoeLootKeep(ease);
@@ -177,6 +180,7 @@ export function spawnEnemyLoot(entity, mobileType, basics, player, { rolls = Mat
   if (plain) entity.lootCap = plain.cap;
   rollCorpseLoot(entity, basics, { rolls, luck, find, qualityMult: lootQualityMult, weights: plain?.plainLadder ? plainFoeRarityWeights(ease) : null, level: lootGateLevel(player) });   // PARTY-LOOT: the caller's Luck and finders; AUDIT UPDATE L4: and its level (LOOT-GATE) - a scene's first foes are rolled before any host frame; MENTOR2: a mentor's real one
   capFoeLoot(entity);
+  if (ownParts) carryFoeFinds(entity, mobileType, lootGroundNow(), rolls);   // a herb of the ground its room's roll names, none outside one
   return entity.items;
 }
 

@@ -26,7 +26,7 @@ carries any cost. Every star has a fixed key; a star removed from the sky is ref
 start only through it.
 
 **The purses** (`src/net/firmament/firmamentLaw.js`). Stars: 2 for each Renown level past the first (98 at Renown
-50), spent anywhere. Craft points: 1 for every 8 profession ranks summed over the ten tracks (125 at ten Masters),
+50), spent anywhere. Craft points: 1 for every 8 profession ranks summed over the eleven tracks (137 at eleven Masters),
 spent on the life ring only. A tree is judged whole (`treeFault`): one start, every star joined to it, within the purses.
 At most 223 of the 518 stars can ever be held.
 
@@ -53,7 +53,7 @@ past 100 it counts on the attribute's curve, as any bonus does (`04-Characters/A
 
 **The service** (`server-account/src/firmament.js`). It counts the purses from the Renown and profession tracks and
 judges every whole tree it is asked to set, once a request id. Harvests read the tree for yield and XP, and smelts,
-crafts, tempers, brews and disenchants for XP. Refunds burn into the Marks ledger. The switch is `FIRMAMENT_OPEN` in
+crafts, tempers, mixes and disenchants for XP. Refunds burn into the Marks ledger. The switch is `FIRMAMENT_OPEN` in
 `server-account/wrangler.toml`, and it is `on`.
 
 **The client.** `src/net/firmament/firmamentBook.js` reads the state at the first Renown, every rise, the window opening

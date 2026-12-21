@@ -257,8 +257,8 @@
     "name": "RENOWN1-layer-in-the-stored-health",
     "note": "EG-ZR (PIN MOVED): re-aimed by content - the live maximum reads the Spire's Stoneskin beside Renown's (systems/renownLayer.js spireHpOf)",
     "file": "src/systems/chargen.js",
-    "old": "      return own + enduranceHealthOf(this) + foldHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
-    "new": "      return own + enduranceHealthOf(this) + foldHpOn(this, own) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
+    "old": "      const max = own + enduranceHealthOf(this) + foldHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
+    "new": "      const max = own + enduranceHealthOf(this) + foldHpOn(this, own) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
     "tests": [
       "test/net/renown1.test.js"
     ]
@@ -321,8 +321,8 @@
   {
     "name": "RENOWN2-the-plaque-frame-drops-the-renown",
     "file": "src/systems/worldHover.js",
-    "old": "  const renowned = (f) => { if (Number.isSafeInteger(named.renown) && named.renown > 0) f.renown = named.renown; return f; };",
-    "new": "  const renowned = (f) => f;",
+    "old": "  const renowned = (f) => { if (Number.isSafeInteger(named.renown) && named.renown > 0) f.renown = named.renown; return withEffects(f, named.effects); };",
+    "new": "  const renowned = (f) => withEffects(f, named.effects);",
     "tests": [
       "test/net/renown1.test.js"
     ]

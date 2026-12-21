@@ -200,7 +200,7 @@ test('L10N3d talk: the biography\'s %hpn and %hpw (BiogFileMCP.cs:91-141)', () =
   assert.deepEqual(french, ['Haute-Roche', 'collines', 'Bordeciel', 'mountains', 'Hammerfell', 'désert']);
 });
 
-test('L10N3d talk: an item speaks the language - the long name\'s material and formats, the plant variants, %po, the recipe box, %qua %ba %hs %mat - while materialName stays the English identity', () => {
+test('L10N3d talk: an item speaks the language - the long name\'s material and formats, %po, the recipe box, %qua %ba %hs %mat - while materialName stays the English identity', () => {
   const dagger = { group: 'Weapons', templateIndex: 113, material: 1 };
   const cuirass = { group: 'Armor', templateIndex: 102, material: ARMOR_MATERIAL.Iron };
   const plant = { group: 'PlantIngredients1', templateIndex: 12 };
@@ -212,14 +212,14 @@ test('L10N3d talk: an item speaks the language - the long name\'s material and f
   ];
   const { english, french } = inFrench({
     steel: 'acier', iron: 'fer', longWeaponNameFormatString: '{1} en {0}', longArmorNameFormatString: '{1} de {0}',
-    ingredientFormatString: '{0} {1}', northern: '(du nord)', potionOf: 'Potion de %po', unknownPowers: 'pouvoirs inconnus',
+    potionOf: 'Potion de %po', unknownPowers: 'pouvoirs inconnus',
     potionRecipeFor: 'Recette de la potion de %po', potionRecipeWeight: 'Poids : %kg kilogrammes', New: 'Neuf', SlightlyUsed: 'Peu usé',
     unknownAuthor: 'auteur inconnu', Nothing: 'Rien',
   }, words);
-  assert.deepEqual(english, ['Steel Dagger', 'Iron Cuirass', 'Root Tendrils (northern)', 'Potion of Unknown Powers',
+  assert.deepEqual(english, ['Steel Dagger', 'Iron Cuirass', 'Root Tendrils', 'Potion of Unknown Powers',
     `${POTION_RECIPE_FOR_TEXT}|${POTION_RECIPE_WEIGHT_TEXT}`, 'New', 'Broken,Useless,Battered,Worn,Used,Slightly Used,Almost New,New',
     'Steel|unknown author|Nothing', 'Steel']);
-  assert.deepEqual(french, ['Dagger en acier', 'Cuirass de fer', 'Root Tendrils (du nord)', 'Potion de pouvoirs inconnus',
+  assert.deepEqual(french, ['Dagger en acier', 'Cuirass de fer', 'Root Tendrils', 'Potion de pouvoirs inconnus',
     'Recette de la potion de %po|Poids : %kg kilogrammes', 'Neuf', 'Broken,Useless,Battered,Worn,Used,Peu usé,Almost New,Neuf',
     'acier|auteur inconnu|Rien', 'Steel'], 'the template name is L10N3e\'s; materialName keys fpArm\'s record and the CIF suffix');
   // the info panel's three shortenings (the inventory window's kgSrc..arRep, DaggerfallInventoryWindow.cs:130-135)

@@ -1533,6 +1533,10 @@ ${G} .wplaque-row.sel, ${G} .wplaque-row.sel * { color: ${T.red} !important; }
 ${G} .wplaque-row[data-rarity="magic"] > span:first-child { color: #1f4f9e !important; }
 ${G} .wplaque-row[data-rarity="rare"] > span:first-child { color: #5c4600 !important; }
 ${G} .wplaque-row[data-rarity="legendary"] > span:first-child { color: #9a4210 !important; }
+/* an ingredient's effects on the page: a helpful one in a dark green, a harmful one in the dress's red */
+${G} .wplaque-fxbox { background: rgba(255,255,255,0.25); border-color: rgba(60,40,20,0.35); }
+${G} .wplaque-fxbox.good { color: #1f6b3a !important; }
+${G} .wplaque-fxbox.harm { color: ${T.red} !important; }
 ${G} .wplaque-row[data-rarity="aetheric"] > span:first-child { color: #1d6a86 !important; }
 ${G} .wplaque-row[data-rarity="artifact"] > span:first-child { color: #5e2a96 !important; }
 ${G} .wplaque-row[data-rarity="gilded"] > span:first-child { color: #a3122e !important; }

@@ -48,7 +48,7 @@ import { notCarried } from './peerWord.js';
 import { pileFrom } from './pileFrom.js';
 import { goldPlaced } from './gainGate.js';
 import { registerModSaveData } from './modSaveData.js';
-import { healingSupplyChances, mintHealingPotion, mintMagickaPotion } from './healingSupply.js';
+import { healingSupplyChances, lootHealingPotion, lootMagickaPotion } from './healingSupply.js';
 import {
   restLootChances,
   restItemsAvailable,
@@ -781,8 +781,9 @@ export function rollBonusSupplies(
 ) {
   const b = healingSupplyChances(baseQ)[side],
     o = healingSupplyChances(ownQ)[side];
-  if (rolls() < bonusShare(b.healing / 100, o.healing / 100)) items.push(mintHealingPotion());
-  if (rolls() < bonusShare(b.magicka / 100, o.magicka / 100)) items.push(mintMagickaPotion());
+  const healing = rolls() < bonusShare(b.healing / 100, o.healing / 100) ? lootHealingPotion() : null;
+  const magicka = rolls() < bonusShare(b.magicka / 100, o.magicka / 100) ? lootMagickaPotion() : null;
+  items.push(...[healing, magicka].filter(Boolean));
   const table = side === 'pile' ? REST_PILE_CHANCES : REST_FOE_CHANCES;
   const was = new Map(restLootChances(table, baseQ));
   const open = restItemsAvailable();

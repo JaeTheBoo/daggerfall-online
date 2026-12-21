@@ -207,7 +207,7 @@
   {
     "name": "GSSHEET-3-the-sheet-wears-no-buff",
     "file": "game-server/src/seatBuffs.js",
-    "old": "  sheet.activeEffects = [...sheet.activeEffects.filter((/** @type {any} */ a) => a?.kind !== 'fortifyAttribute'), ...buffs];",
+    "old": "  sheet.activeEffects = [...sheet.activeEffects.filter((/** @type {any} */ a) => !WORN_KINDS.has(a?.kind)), ...buffs];",
     "new": "  void buffs;",
     "tests": [
       "test/server/gameserver_buffs.test.js",

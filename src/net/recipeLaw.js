@@ -54,10 +54,11 @@ import {
   ingredientKeys, // FIRST-BUDGET: a mason's works and a brew among the first-makes, each its track's
 } from './professionLaw.js';
 import { GEM_GRADE_PRICE } from '../systems/loot/gemGrades.js'; // CLOTH-GEMS: a grade's ladder, one home (a leaf)
-import { POTION_RECIPES } from '../systems/potionRecipes.js'; // FIRST-BUDGET: DFU's twenty, a brew's first-makes (the leaf imports nothing)
+import { MIX_EFFECTS } from './mixTables.js'; // Alchemy's first-makes, the effects a mix finds (a leaf)
 import { GROUP_TEMPLATE_INDICES } from '../systems/item/itemTemplatesData.js'; // PROF10: DFU's Jewellery enum, one home
 import { CLOTHING_DYES } from '../characters/dyes.js'; // DFU's ten clothing dyes (DyeColors 0-9), one home
 import { textCaught } from './nameFilter.js'; // TEXT-F1: a mark's words, read as a name's (nameFilter.js imports nothing)
+import { alchemyDiscoveryXp } from './alchemyRanks.js';
 
 // ─── THE METALS (PROF0 4.1) ──────────────────────────────────────────
 
@@ -315,9 +316,8 @@ export const STAFF_TEMPLATE = 115,
   ARROWS_TEMPLATE = 131;
 /** Arrows a craft makes - one stack, DFU's own most (CreateWeapon's arrow arm rolls 1-20). */
 export const ARROWS_STACK = 20;
-/** DFU's Twigs (a plant of both lands - PlantIngredients1 and 2, template 8), as the Stores keep it twice. */
-export const TWIGS_NORTH = 'p1:8',
-  TWIGS_SOUTH = 'p2:8';
+/** DFU's Twigs (a plant of both of DFU's groups, template 8), as the Stores keep it: one row. */
+export const TWIGS = 'p1:8';
 /** The Ram Kit (PROF0 4.8's 690) - a siege work, rank 60 (9.3). */
 export const RAM_KIT_TEMPLATE = 690;
 export const RAM_KIT_RANK = 60;
@@ -378,9 +378,8 @@ const BEDS = Object.freeze([
   ['bed-fancy-single', 'Fancy Single Bed', 218, 'cherry'],
   ['bed-fancy-double', 'Fancy Double Bed', 220, 'teak'],
 ]);
-/** EVERY RECIPE the workbench knows, in its window's order: the staves and bows at every wood; the arrows (the northern
- *  Twigs', the southern's and - PROF7 - the Harpy's feathers'); the furniture; the Basket; the Ram Kit (named, never made
- *  - PROF0 25). */
+/** EVERY RECIPE the workbench knows, in its window's order: the staves and bows at every wood; the arrows (the Twigs'
+ *  and the Harpy's feathers'); the furniture; the Basket; the Ram Kit (named, never made). */
 export const CARPENTRY_RECIPES = Object.freeze([
   ...WOODS.map((w) =>
     carpentry({
@@ -429,7 +428,7 @@ export const CARPENTRY_RECIPES = Object.freeze([
   ),
   carpentry({
     id: 'arrows:north',
-    name: 'Arrows (northern Twigs)',
+    name: 'Arrows (Twigs)',
     kind: 'arrows',
     family: 'arrows',
     templateIndex: ARROWS_TEMPLATE,
@@ -438,26 +437,10 @@ export const CARPENTRY_RECIPES = Object.freeze([
     inputs: [
       [PINE_PLANK.key, 1],
       ['ingot:iron', 1],
-      [TWIGS_NORTH, 4],
+      [TWIGS, 4],
     ],
     pattern: 'Arrows',
-    madeOf: 'northern Twigs',
-  }),
-  carpentry({
-    id: 'arrows:south',
-    name: 'Arrows (southern Twigs)',
-    kind: 'arrows',
-    family: 'arrows',
-    templateIndex: ARROWS_TEMPLATE,
-    wood: 'pine',
-    stack: ARROWS_STACK,
-    inputs: [
-      [PINE_PLANK.key, 1],
-      ['ingot:iron', 1],
-      [TWIGS_SOUTH, 4],
-    ],
-    pattern: 'Arrows',
-    madeOf: 'southern Twigs',
+    madeOf: 'Twigs',
   }),
   // PROF7 (PROF0 9.3's own fletching, waiting on Hunting since PROF4): one Harpy Feathers for the four Twigs - the same
   // quiver, since an arrow takes no quality for "one step lower" to act on (PROF0 25, 29)
@@ -921,9 +904,8 @@ export const MASONRY_RECIPES = Object.freeze(
  * - ITS RANK: the Novice's two are the hunter's and the fisher's - Hunter's Stew and Fisherman's Supper at rank 0 (tier
  *   1); the Orchard Tart at rank 10 (tier 2: its Yellow Berries an uncommon herb, 4.3); the Feast of the Hearth at 9.3's
  *   rank 70 (tier 6).
- * - ITS HERB: Root Bulb, Green Leaves and Yellow Berries grow in both of DFU's plant groups (professionLaw
- *   PLANT_GROUP_TEMPLATES), so the Stores keep each twice and a dish of one is two recipes, the northern herb's and the
- *   southern's - the arrows' Twigs' law (PROF0 25). The dish is the same dish either way.
+ * - ITS HERB: Root Bulb, Green Leaves and Yellow Berries, each one Stores row (professionLaw PLANT_GROUP_TEMPLATES), so
+ *   a dish is one recipe.
  * - ITS EFFECT (`effect`): `stats` the attributes it raises and by how much, `stamina` the share a stamina lasts longer
  *   (the Tart: 9.3's "stamina regained +20%" - FOUND: Daggerfall regains stamina only by rest and spells, so the Tart's
  *   is the bar's: every minute's drain divided by 1.2, a bar a fifth longer), `minutes` how long, in game minutes (a
@@ -991,7 +973,8 @@ export const DISHES = Object.freeze([
 ]);
 /** The dishes' templates (4.8's 685-688). */
 export const DISH_TEMPLATES = Object.freeze(DISHES.map((d) => d.templateIndex));
-/** A dish's row by its product id ('stew'), its recipe's id ('stew:north') or its template (685), or null. */
+/** A dish's row by its product id ('stew'), its recipe's id ('stew:north', or a retired 'stew:south') or its template
+ *  (685), or null. */
 export const dishOf = (what) =>
   (typeof what === 'number'
     ? DISHES.find((d) => d.templateIndex === what)
@@ -1021,14 +1004,12 @@ function dishRecipe(d, suffix, herbKey, word) {
     ),
   });
 }
-/** EVERY RECIPE THE FIRE KNOWS, in its window's order: each herb dish twice (the northern herb's, the southern's), then
- *  the feast. */
+/** EVERY RECIPE THE FIRE KNOWS, in its window's order: each herb dish, then the feast. An herb dish keeps its id
+ *  ('stew:north') from when its herb's southern variant was a recipe of its own. */
 /** @type {readonly Recipe[]} */
 export const COOKING_RECIPES = Object.freeze(
-  DISHES.flatMap((d) =>
-    d.herb == null
-      ? [dishRecipe(d, 'hearth', null, null)]
-      : [dishRecipe(d, 'north', `p1:${d.herb}`, 'northern'), dishRecipe(d, 'south', `p2:${d.herb}`, 'southern')],
+  DISHES.map((d) =>
+    d.herb == null ? dishRecipe(d, 'hearth', null, null) : dishRecipe(d, 'north', `p1:${d.herb}`, null),
   ),
 );
 /** The Cook (3.3: "+1 serving a dish"), Cooking's choice at 50; the Chef and the Provisioner its two at 100. */
@@ -1330,8 +1311,15 @@ export const RECIPES = Object.freeze([
   ...JEWELCRAFTING_RECIPES,
 ]);
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
+/** The southern recipes retired when a plant of both groups became one ingredient, each read as its northern twin, so
+ *  a craft kept or written under one still reads. */
+const RETIRED_IDS = new Map(
+  ['arrows', ...DISHES.filter((d) => d.herb != null).map((d) => d.id)].map(
+    (id) => /** @type {[string, string]} */ ([`${id}:south`, `${id}:north`]),
+  ),
+);
 /** A recipe by its id (`longsword:mithril`, `chain-cuirass:steel`, `kit:iron`, `table-small:oak`), or null. */
-export const recipeById = (id) => (typeof id === 'string' ? (BY_ID.get(id) ?? null) : null);
+export const recipeById = (id) => (typeof id === 'string' ? (BY_ID.get(RETIRED_IDS.get(id) ?? id) ?? null) : null);
 
 // ─── CRAFT2: PATTERNS, NOT A MATRIX (Professions-Arc 41.2) ─────────────
 
@@ -1552,35 +1540,18 @@ export const firstCraftKin = (r) => (!r ? [] : Object.freeze([...(KIN.get(firstC
 export const brewFirstPays = (potion) =>
   !!potion && !potion.ingredients.every((t) => ingredientKeys(t).every((k) => COUNTER_ONLY.includes(k)));
 /**
- * FIRST-BUDGET (SaberGGaming's report, 2026-10-25: Provisioning is slow; the owner: "No band aids"), RETUNED (the owner,
- * asked: "Match Smithing's pace"): A FIRST-MAKE PAYS ITS TRACK'S SHARE, SET SO EVERY CRAFTING TRACK REACHES MASTER IN THE
- * CRAFTS SMITHING TAKES. Every first-make paid a flat 500 (3.2's "+500 the first time a recipe is made"), every track
- * alike, and a track's whole climb leans on them - but the tracks' pools differ tenfold: Smithing's 235 first-makes,
- * Outfitting's 332 (since CLOTH-GEMS let the loom's cloth patterns pay), Building's 43 and Provisioning's 22 - so
- * Provisioning took 178 crafts to Journeyman and 599 to Master and Building 116 and 525, where Smithing took 45 and 170
- * (tools/craftPace.mjs, each track walked from no XP at its best). Now each track's first-make pays FIRST_MAKE_SHARE's
- * figure for it: Smithing's the 500 it always paid, and each other track's THE LEAST SHARE AT WHICH THE WALK REACHES
- * MASTER IN SMITHING'S 170 - DERIVED by craftPace's firstShares, pinned here, the two held equal by
- * test/net/firstbudget_law.test.js (one XP less and the track takes 171). One share a track matches Master, not
- * Journeyman as well: a small pool's firsts come early, so Building reaches Journeyman in 14 crafts and Provisioning in 8
- * (Outfitting in 44, Smithing in 45). NO TRACK PAYS LESS THAN IT DID (FIRST_MAKE_FLOOR): no share is under the 500.
- * A first-make is what the service keys its "made before" by: a recipe's pattern at its tier (firstCraftKey - a jewel's
- * piece and base, a dish either herb's way), a mason's work by its id (smeltAtForge), a brew by its potion
- * (brewAtStation) - each where its first can pay (firstCraftPays, brewFirstPays). THE SHARE SAYS HOW MUCH A FIRST PAYS,
- * CLOTH-GEMS WHETHER: a recipe S1 judges (counterMade) is in the pool and pays its share only where its units are own
- * (the service's decision, its `p`). Enchanting has no first-make (a disenchant pays none), so it has no share.
- * Read by the service's binds (server-account/src/professions.js, alchemy.js) and the stations' words
- * (ui/craftXpWords.js, ui/professions/profPages.js).
+ * A first-make pays its track's share, set so each crafting track reaches Master in the crafts Smithing takes
+ * (tools/craftPace.mjs firstShares derives them; never under FIRST_MAKE_FLOOR). Alchemy has no share: its first of each
+ * effect is a discovery on its own curve (firstPayOf). The service keys a first by a recipe's pattern at its tier
+ * (firstCraftKey), a mason's work by its id and an effect by its id, each where its first can pay (firstCraftPays).
+ * A first a craft judges by its units pays only where they are own. Enchanting has no first-make.
  */
-/** FIRST-BUDGET: the least a first-make pays - the flat first every track paid before (3.2's +500) - so no track pays
- *  less than it did (firstShares never answers under it). */
+/** The least a first-make pays: the flat first every track paid before the shares, so no track pays less. */
 export const FIRST_MAKE_FLOOR = 500;
-/** FIRST-BUDGET RETUNED: what one first-make pays on each crafting track - Smithing's 500, and each other track's the
- *  least share that brings it to Master in Smithing's crafts (tools/craftPace.mjs firstShares, on this recipe set;
- *  a change to a track's recipes, its pool or its XP moves the derivation, and the law's test says by how much).
- *  SMITH-RRI: the two RRI weapons' 14 first-makes took Smithing to Master in 170, not 172 - rerun, each share rose. */
+/** What one first-make pays on each crafting track. Smithing's is the floor; Outfitting's and Building's are derived.
+ *  Provisioning's is held: its four dishes alone would derive 16,735, Journeyman in two dishes. */
 export const FIRST_MAKE_SHARE = Object.freeze({ smithing: 500, outfitting: 518, building: 1832, provisioning: 3171 });
-/** Each track's first-makes, in the tables' order: RECIPES, then the mason's works, then DFU's twenty. */
+/** Each track's first-makes, in the tables' order: RECIPES, then the mason's works, then the effects a mix makes. */
 const FIRST_MAKES = new Map();
 const firstMake = (/** @type {string} */ track, /** @type {string} */ key) => {
   const keys = FIRST_MAKES.get(track) ?? [];
@@ -1590,7 +1561,7 @@ const firstMake = (/** @type {string} */ track, /** @type {string} */ key) => {
 for (const r of RECIPES)
   if (firstCraftPays(r, true)) firstMake(trackOf(r.profession), /** @type {string} */ (firstCraftKey(r))); // CLOTH-GEMS: every recipe's first can pay - one S1 judges where its units are own
 for (const w of /** @type {any[]} */ (WORK_RECIPES)) if (w.act && firstCraftPays(w)) firstMake(trackOf(w.xp), w.id);
-for (const p of POTION_RECIPES) if (brewFirstPays(p)) firstMake(trackOf('alchemy'), p.name);
+for (const e of MIX_EFFECTS) if (e.potion) firstMake(trackOf('alchemy'), e.id); // Alchemy's firsts: each effect a mix finds
 /** What each first-make pays, by its track and its key: its track's share. */
 const FIRST_XP = new Map();
 for (const [track, keys] of FIRST_MAKES)
@@ -1598,8 +1569,26 @@ for (const [track, keys] of FIRST_MAKES)
     FIRST_XP.set(`${track} ${k}`, /** @type {Record<string, number>} */ (FIRST_MAKE_SHARE)[track] ?? 0);
 /** A track's first-makes (a discipline answers its craft's), in the tables' order - empty for a track that has none. */
 export const firstMakesOf = (track) => Object.freeze([...(FIRST_MAKES.get(trackOf(track)) ?? [])]);
-/** What a first-make pays on `track` (a discipline its craft's), by its key - 0 for a key that is none of the track's. */
-export const firstMakeXp = (track, key) => FIRST_XP.get(`${trackOf(track)} ${key}`) ?? 0;
+/**
+ * What one first-make pays on `track` (a discipline its craft's) at `rank`: its track's share. Alchemy has no share:
+ * its first of each effect is a discovery, half the XP from the mixer's rank to the next. 0 for a track with none.
+ * @param {string} track @param {number} [rank] the maker's rank on the track (Alchemy's alone reads it)
+ * @returns {number}
+ */
+export function firstPayOf(track, rank = 0) {
+  if (trackOf(track) === 'alchemy') return alchemyDiscoveryXp(rank);
+  return /** @type {Record<string, number>} */ (FIRST_MAKE_SHARE)[trackOf(track)] ?? 0;
+}
+/**
+ * What a first-make pays on `track` (a discipline its craft's), by its key, at the maker's `rank` (firstPayOf) - 0 for a
+ * key that is none of the track's.
+ * @param {string} track @param {string} key @param {number} [rank]
+ * @returns {number}
+ */
+export function firstMakeXp(track, key, rank = 0) {
+  if (trackOf(track) !== 'alchemy') return FIRST_XP.get(`${trackOf(track)} ${key}`) ?? 0;
+  return FIRST_MAKES.get('alchemy')?.includes(key) ? firstPayOf('alchemy', rank) : 0;
+}
 /** A recipe's first time's XP: its track's first-make share (its pattern at its tier the key), where its first pays - CLOTH-GEMS: a
  *  recipe S1 judges (counterMade) only where `own`, no bolt it uses counted as bought with silver (firstCraftPays - WOVEN-PAYS).
  *  The service binds the share asked as own (`own` true) and its decision says whether the units are (its `p`). */
@@ -1608,14 +1597,11 @@ export const firstCraftXp = (r, own = false) =>
 /** A mason's work's first time's XP (a cut, a mix - smeltAtForge keys it by the work): Building's first-make share -
  *  0 for every other work of the forge's table (a smelt, a burn, a saw, a cure, a weave, a transmutation pays no first). */
 export const workFirstXp = (w) => (!w?.xp ? 0 : firstMakeXp(w.xp, w.id));
-/** A brew's first time's XP (brewAtStation keys it by the potion): Provisioning's first-make share - 0 for one wholly
- *  of the Apothecaries' goods (brewFirstPays). */
-export const brewFirstXp = (potion) => (!potion ? 0 : firstMakeXp('alchemy', potion.id));
 /**
  * CRAFT-HALL: the first-make keys of `track` a character has spent, from what the service says it made. Keyed as the
- * service decides: a craft by pattern and grade (firstCraftKey), a mason's work by id, a brew by potion. A first made
- * from bought cloth counts as spent, as the service counts it. Null when `made` is unknown.
- * @param {{ crafts?: Iterable<string>, works?: Iterable<string>, brews?: Iterable<string> }|null|undefined} made @param {string} track
+ * service decides: a craft by pattern and grade (firstCraftKey), a mason's work by id, an effect a mix found by its id.
+ * A first made from bought cloth counts as spent, as the service counts it. Null when `made` is unknown.
+ * @param {{ crafts?: Iterable<string>, works?: Iterable<string>, effects?: Iterable<string> }|null|undefined} made @param {string} track
  * @returns {Set<string>|null}
  */
 export function firstMakesSpent(made, track) {
@@ -1626,7 +1612,7 @@ export function firstMakesSpent(made, track) {
     const k = firstCraftKey(recipeById(id));
     if (k && mine.has(k)) out.add(k);
   }
-  for (const k of [...(made.works ?? []), ...(made.brews ?? [])]) if (mine.has(k)) out.add(k);
+  for (const k of [...(made.works ?? []), ...(made.effects ?? [])]) if (mine.has(k)) out.add(k);
   return out;
 }
 /** The pieces a craft makes: one, a Quartermaster's kit two (3.3); PROF9: a Cook's dish two (3.3: "+1 serving a dish" -

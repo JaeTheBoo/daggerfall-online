@@ -5,6 +5,7 @@
 // made since (the word log), so a lost report or a word in flight costs nothing. A loss is taken at once, never below 1.
 // A pool no report has anchored is told to nobody. Pure: no clock, socket or storage (client half: refereeHealthMirror.js).
 import { healCredit, spendCredit, shieldPaid, healthCapAt } from '../wild/pvpVitals.js'; // PVP-VITALS: a flagged fighter's rise is paid for
+import { DECLARE, DECLARES_PER_REPORT, PVP_POTION_FORTIFY } from '../wild/pvpVitals.js'; // a declared Fortify Health's lift
 /** A share's whole, in parts: ten thousand, so a report rounds by a hundredth of a percent of the referee's count. */
 export const HEALTH_SHARE_WHOLE = 10_000;
 
@@ -94,8 +95,8 @@ export function pvpEvadeChance(fighter, byLevel, toLevel) {
 /** How many referee changes a pool remembers for reports that lag behind them. */
 export const HEALTH_SHARE_LOG_MAX = 32;
 
-/** @typedef {{ epoch: number, word: number, log: Array<[number, number]>, heard: boolean, report: number, playerBlowAt: number, heals: Array<[number, number]>, resto: number, guard: number[]|null, ward: number[]|null, shield: number, dodge: number, evade: number }} HealthShare
- *  The referee's state on a fighter: the pool's identity (creation ms), its last change's number, `[word, change]` of recent changes, whether a report anchored it, the last report taken, when a player last struck it (ms, 0 never), `[at, healed]` in the heal window, and its reported Restoration. */
+/** @typedef {{ epoch: number, word: number, log: Array<[number, number]>, heard: boolean, report: number, playerBlowAt: number, heals: Array<[number, number]>, resto: number, guard: number[]|null, ward: number[]|null, shield: number, dodge: number, evade: number, lift?: Lift }} HealthShare
+ *  The referee's state on a fighter: the pool's identity (creation ms), its last change's number, `[word, change]` of recent changes, whether a report anchored it, the last report taken, when a player last struck it (ms, 0 never), `[at, healed]` in the heal window, its reported Restoration, and a potion's Fortify Health in force. */
 /** @typedef {{ report: number, share: number, seen: Array<[number, number]>, max?: number, resto?: number, guard?: number[], ward?: number[], shield?: number, dodge?: number, evade?: number, mp?: number, fp?: number, use?: number[] }} HealthReport
  *  A client's report (net/wire.js validVitIn): its number, its health over its maximum in HEALTH_SHARE_WHOLE parts, `[epoch, word]` of the last word it applied from each pool, and (PVP-HEALTH) its real maximum and Restoration, and (PVP-GUARD, PVP-WARD) its armour's and resistances' shares, and (PVP-SHIELD) a Shield on it. */
 /** @typedef {{ health: number, max: number, epoch: number, word: number, report: number }} PoolWord
@@ -151,6 +152,7 @@ export function resetHealthShare(fighter, now) {
   const share = shareOf(fighter, now);
   share.log = [];
   share.heard = false;
+  delete share.lift;
   if (fighter.vitals) fighter.vitals.heard = false; // PVP-VITALS: the ledgers start again from the game's word too
 }
 
@@ -178,10 +180,21 @@ export function spendHeal(fighter, now, n) {
 }
 
 /** PVP-HEALTH: the pool's whole set to `max` (1..PVP_HEALTH_MAX), its count kept at the same share - but in a fight a
- *  rising whole adds no health, so a report that drops its maximum and lifts it again heals nothing. */
+ *  rising whole adds no health, so a report that drops its maximum and lifts it again heals nothing. A declared Fortify
+ *  Health's lift (liftDeclared) is the exception: the count rises with the whole, at most the potion's most of the
+ *  whole the lift rose from, as the potion raises current health with its maximum. A falling whole spends the lift. */
 export function setPoolMax(fighter, max, now) {
   const to = Math.max(1, Math.min(PVP_HEALTH_MAX, Math.trunc(Number(max) || 0)));
   if (to === fighter.max) return;
+  const lift = fighter.share?.lift;
+  if (lift && now < lift.until && to > fighter.max) {
+    const room = Math.floor((lift.base * PVP_POTION_FORTIFY.most) / 100) - lift.carried;
+    const up = Math.max(0, Math.min(to - fighter.max, room));
+    lift.carried += up;
+    fighter.max += up;
+    if (fighter.hp > 0) fighter.hp += up;
+    if (to === fighter.max) return;
+  } else if (lift && to < fighter.max) lift.carried = Math.max(0, lift.carried - (fighter.max - to));
   const kept = to > fighter.max && inPvpFight(fighter, now) ? fighter.hp : Math.round((fighter.hp * to) / fighter.max);
   if (fighter.hp > 0) fighter.hp = Math.max(1, Math.min(to, kept));
   fighter.max = to;
@@ -196,6 +209,38 @@ function unseenChange(share, seen) {
   return sum;
 }
 
+/** @typedef {{ base: number, carried: number, until: number }} Lift
+ *  A declared Fortify Health: the whole it rose from, the health it carried up with the whole, and when the referee ends it. */
+/**
+ * A fresh report's Fortify Health (DECLARE.fortifyHealth among its declarations `use`): the lift opens on the whole as
+ * it stands, or a drink that replaced the potion in force renews the lift for its own minute and keeps what it carried.
+ * @param {{ max: number, share?: HealthShare }} fighter @param {unknown} use @param {number} now
+ */
+function liftDeclared(fighter, use, now) {
+  if (!Array.isArray(use) || !use.slice(0, DECLARES_PER_REPORT).includes(DECLARE.fortifyHealth)) return;
+  const share = shareOf(fighter, now);
+  share.lift = {
+    base: share.lift?.base ?? fighter.max,
+    carried: share.lift?.carried ?? 0,
+    until: now + PVP_POTION_FORTIFY.ms,
+  };
+}
+
+/**
+ * A lift past its minute: the referee ends it where no report did, the whole and the count down by what it carried
+ * (the count never below 1), as the potion's end takes its gain back. It is no word to log: an honest page's own
+ * fall, reported after, already says it.
+ * @param {{ hp: number, max: number, share?: HealthShare }} fighter @param {number} now
+ */
+function liftSettled(fighter, now) {
+  const lift = fighter.share?.lift;
+  if (!lift || now < lift.until) return;
+  delete fighter.share?.lift;
+  if (!(lift.carried > 0)) return;
+  fighter.max = Math.max(1, fighter.max - lift.carried);
+  if (fighter.hp > 0) fighter.hp = Math.max(1, Math.min(fighter.max, fighter.hp - lift.carried));
+}
+
 /**
  * A CLIENT'S REPORT TAKEN into a fighter's count (`hp`, `max`, `down` - the referee's fighter). A fallen fighter takes
  * none. `healsBlocked`: the caller's word that no heal by report lands for this whole fight (a siege: its heals are
@@ -207,6 +252,8 @@ function unseenChange(share, seen) {
 export function takeHealthReport(fighter, report, now, { healsBlocked = false, sourced = false, cl = null } = {}) {
   if (!fighter || fighter.down) return false;
   const share = shareOf(fighter, now);
+  liftSettled(fighter, now);
+  if (report.report > share.report) liftDeclared(fighter, report.use, now);
   if (Number.isFinite(report.resto)) share.resto = Math.max(0, Math.min(PVP_RESTORATION_MAX, Math.trunc(report.resto)));
   if (Number.isFinite(report.max)) setPoolMax(fighter, Math.min(report.max, healthCapAt(cl, PVP_HEALTH_MAX)), now); // PVP-HEALTH: the pool's whole is the real maximum; PVP-VITALS: never past its signed level's
   if (Array.isArray(report.guard) && report.guard.length === PVP_GUARD_KINDS.length) {

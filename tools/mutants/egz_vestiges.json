@@ -997,8 +997,8 @@
   {
     "name": "EGZR-accessor-unread",
     "file": "src/systems/chargen.js",
-    "old": "      return own + enduranceHealthOf(this) + foldHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
-    "new": "      return own + enduranceHealthOf(this) + foldHpOn(this, own) + renownHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
+    "old": "      const max = own + enduranceHealthOf(this) + foldHpOn(this, own) + renownHpOf(this) + spireHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
+    "new": "      const max = own + enduranceHealthOf(this) + foldHpOn(this, own) + renownHpOf(this); // EG-ZR: and the Spire's Stoneskin, on the same terms",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],

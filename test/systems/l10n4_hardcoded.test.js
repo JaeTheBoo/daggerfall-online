@@ -151,6 +151,8 @@ const HARDCODED = {
   'src/net/marketBook.js': 1,
   'src/net/marketLaw.js': 12,
   'src/net/marksBook.js': 18,
+  'src/net/mixLaw.js': 1,   // a mixed potion's own name, "Potion of" its first effect - the law's English, which the account service reads too
+  'src/net/mixTables.js': 177,   // the alchemy effects' and ingredients' names - the law's English (the account service and the game read it alike), owed its localization with the Potion Maker's text; +16, the apparatus' names, each its template row's canonical name as an ingredient's is
   'src/net/motherlodeBook.js': 5,
   'src/net/nameFilter.js': 4,
   'src/net/noticeBook.js': 18,
@@ -159,14 +161,14 @@ const HARDCODED = {
   'src/net/oneSeat.js': 3,
   'src/net/peer/peerBodies.js': 5,
   'src/net/postLaw.js': 1,
-  'src/net/professionLaw.js': 113,   // FIELD BUGS 2026-10-20h DEX-HIDES: the Wolf Pelt's, the Boar Hide's and the Mudcrab Chitin's names - an item's canonical name is its row's, as the ten hides' are; +1, the Black Pearl's name, the same
+  'src/net/professionLaw.js': 114,   // FIELD BUGS 2026-10-20h DEX-HIDES: the Wolf Pelt's, the Boar Hide's and the Mudcrab Chitin's names - an item's canonical name is its row's, as the ten hides' are; +1, the Black Pearl's name, the same; +1, Frugal's line, as every choice's is its row's
   'src/net/raid/raidClaims.js': 5,
   'src/net/realm/ownedFields.js': 2,   // the hub's two ownMode refusals - a developer's words at the hub, never a player's
   'src/net/realm/pieceBook.js': 14,   // why the home kept a piece unproved, in words for the home's log - a developer's, never a player's
   'src/net/realm/questBook.js': 3,   // what a quest step still wants, in words for the home's log - never a player's
   'src/net/realm/realmGoldLaw.js': 1,
   'src/net/realm/realmTradeLaw.js': 20,   // RPT1026-MARKET HOLD-SAID: -1, the law's named hold's words through t() (realm.held.lawNamed)
-  'src/net/recipeLaw.js': 110,   // SMITH-RRI: the Light Flail's name - a recipe's canonical product name, as the Battle Axe's and the War Axe's are
+  'src/net/recipeLaw.js': 108,   // SMITH-RRI: the Light Flail's name - a recipe's canonical product name, as the Battle Axe's and the War Axe's are
   'src/net/relayCfg.js': 3,
   'src/net/renown.js': 2,
   'src/net/royalLink.js': 10,
@@ -326,7 +328,7 @@ const HARDCODED = {
   'src/scenes/gsLedHost.js': 1,
   'src/scenes/gsLootHost.js': 1,
   'src/scenes/gsShadowHost.js': 17,
-  'src/scenes/herbHost.js': 9,
+  'src/scenes/herbHost.js': 4,
   'src/scenes/hideouts.js': 2,
   'src/scenes/homeYards.js': 7,
   'src/scenes/horseCartPool.js': 7,
@@ -344,7 +346,7 @@ const HARDCODED = {
   'src/scenes/oceanHolesAbyss.js': 3,
   'src/scenes/oceanHolesHost.js': 7,
   'src/scenes/portHost.js': 21,
-  'src/scenes/professionsHost.js': 35,   // HOST-SPLIT PROFESSIONS: moved verbatim out of world.js
+  'src/scenes/professionsHost.js': 33,   // HOST-SPLIT PROFESSIONS: moved verbatim out of world.js
   'src/scenes/quest/questProvinceSites.js': 3,   // AUDIT RELEASE R2-5b: the Imperial City plan's three fills (PLAN_FILL_NAMES - City Isle, Lake Rumare, Rumare Shore) - proper names its law compares a slice's name against, never shown, as imperialCity.js's own
   'src/scenes/riteHost.js': 5,
   'src/scenes/roadStands.js': 2,
@@ -761,7 +763,7 @@ const HARDCODED = {
   'src/ui/peerMenuBindCard.js': 5,
   'src/ui/pixelDial.js': 1,   // STOREFRONT: 2 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/pixelifyFive.js': 2,
-  'src/ui/playerBadge.js': 55,   // WYRM-RIDER: the four dragon riders' titles in words, beside the other titles'; HUNTERS-MARK: the hunt's and the Marks of Mastery's fourteen two-word titles in words, beside the other titles'; NIRNROOT-SAGE: the Nirnroot Sage's title in words, beside the other titles'; QL12: the questlines' five titles in words ("Witness of the Hour" the one two-word phrase); SERPENT5: The Maelstrom's word, beside the other auras'; EG-E2: the Spire's thirteen titles and three auras in words; WIKIMAID: the Lilac Warren's word, beside the other auras'
+  'src/ui/playerBadge.js': 56,   // the Master Alchemist's title in words, beside the other Masters'; WYRM-RIDER: the four dragon riders' titles in words, beside the other titles'; HUNTERS-MARK: the hunt's and the Marks of Mastery's fourteen two-word titles in words, beside the other titles'; NIRNROOT-SAGE: the Nirnroot Sage's title in words, beside the other titles'; QL12: the questlines' five titles in words ("Witness of the Hour" the one two-word phrase); SERPENT5: The Maelstrom's word, beside the other auras'; EG-E2: the Spire's thirteen titles and three auras in words; WIKIMAID: the Lilac Warren's word, beside the other auras'
   'src/ui/playerHistory.js': 1,
   'src/ui/plus/plusPad.js': 18,
   'src/ui/plus/plusPadBinds.js': 31,   // TECH-KEY2: +1, the signature key's bind row, beside the technique's

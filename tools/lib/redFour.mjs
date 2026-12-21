@@ -1,6 +1,6 @@
 // The red team's fourth round (tools/redteam.mjs): every new thing the server decides gets a cheat and the honest play
 // its door must still let through. A quest's gold asked before its steps; the bank in a building the judge cannot type;
-// a stack's Potent share at a checkpoint; a party mate's bounty; a Tribute paid on the kill; card packs; a harvest's
+// a mixed stack's record at a checkpoint; a party mate's bounty; a Tribute paid on the kill; card packs; a harvest's
 // trophy; a trial kept over a reload; and honest twins for cheats that had none (the Lost and Found, a ranked enchanter,
 // a bound soul, a true gate receipt). Each row reads what the home, the post or the account service keeps.
 import { questKeyOf } from '../../src/net/realm/questBook.js';
@@ -9,7 +9,9 @@ import { lawOf } from '../../server/src/homeLaw.js';
 import { GUILDS } from '../../src/systems/guild/guilds.js';
 import { CRIMES } from '../../src/systems/crimes.js';
 import { skew } from '../../test/homeHarness.mjs';
-import { brewItems } from '../../src/systems/alchemyItems.js';
+import { potionsMadeOf } from '../../src/systems/alchemyItems.js';
+import { mixKeyOf, mixPotion, mixToolsOf } from '../../src/net/mixLaw.js';
+import { ALCHEMY_RANK_XP } from '../../src/net/alchemyRanks.js';
 import { stackKeyOf, printOf } from '../../src/net/realm/pieceBook.js';
 import { xpForRank } from '../../src/net/professionLaw.js';
 import { enchantGold } from '../../src/net/alchemyLaw.js';
@@ -150,9 +152,9 @@ const QUEST_GOLD_KEPT = {
   }),
 };
 
-// ---------------------------------------------------------------- C. a stack's Potent share
+// ---------------------------------------------------------------- C. a mixed stack's record
 const realRandom = globalThis.crypto.getRandomValues.bind(globalThis.crypto);
-/** The account service's die steered to `b` for `fn` (prof12_service.test.js): a low roll is an Expert's Potent brew. */
+/** The account service's die steered to `b` for `fn` (mixstation.test.js): 0 the lowest roll, every try made. */
 async function steered(/** @type {number} */ b, /** @type {() => Promise<any>} */ fn) {
   globalThis.crypto.getRandomValues = /** @type {any} */ (
     (/** @type {any} */ arr) => {
@@ -167,37 +169,31 @@ async function steered(/** @type {number} */ b, /** @type {() => Promise<any>} *
     globalThis.crypto.getRandomValues = realRandom;
   }
 }
-/** How many potions of stack key `key` and Potent share `pt` `items` hold. */
-const potentCount = (/** @type {any[]} */ items, /** @type {string} */ key, /** @type {number} */ pt) =>
-  items
-    .filter((it) => stackKeyOf(it) === key && (it.potent ?? 0) === pt)
-    .reduce((n, it) => n + (it.stackCount ?? 1), 0);
-/** A healing brew at the account service with its fee paid, steered to `die`, and packed on its word. */
-async function brewPacked(/** @type {any} */ c, die = 0x80) {
+/** How many potions of stack key `key` `items` hold: a mixed potion's key is its record's. */
+const heldOf = (/** @type {any[]} */ items, /** @type {string} */ key) =>
+  items.filter((it) => stackKeyOf(it) === key).reduce((n, it) => n + (it.stackCount ?? 1), 0);
+/** A mix of Restore Health at the account service with its fee paid, every try made, and packed on its word. */
+async function mixPacked(/** @type {any} */ c) {
   const v = await c.fee('alchemy');
-  const r = await steered(die, () =>
-    c.work('brew', { potion: 'healing', keys: [...HEALING], rid: rid(), ...(v ? { v } : {}) }),
-  );
-  if (r.status !== 200 || !r.body?.ok || !r.body.mw) return { r, body: null, potion: null, key: '', a: null, had: 0 };
-  const [potion] = brewItems(r.body);
+  const r = await steered(0, () => c.work('mix', { keys: [...HEALING], tries: 2, rid: rid(), ...(v ? { v } : {}) }));
+  if (r.status !== 200 || !r.body?.ok || !r.body.mw || !(r.body.made > 0))
+    return { r, body: null, potion: null, key: '', a: null, had: 0 };
+  const [potion] = potionsMadeOf(r.body);
   const key = stackKeyOf(potion);
-  const had = c.x
-    .items()
-    .filter((/** @type {any} */ it) => stackKeyOf(it) === key)
-    .reduce((/** @type {number} */ n, /** @type {any} */ it) => n + (it.stackCount ?? 1), 0);
+  const had = heldOf(c.x.items(), key);
   const a = await c.x.pack({
-    as: [{ i: c.x.nextId(), k: 'made', it: potion, n: had + r.body.count, pf: { mg: [r.body.mw] } }],
+    as: [{ i: c.x.nextId(), k: 'made', it: potion, n: had + r.body.made, pf: { mg: [r.body.mw] } }],
   });
   return { r, body: r.body, potion, key, a, had };
 }
-/** An Expert in the brew's track (Provisioning), whose low roll is Potent, the herbs for one more brew given. */
-function expert(/** @type {any} */ realm, /** @type {any} */ c) {
+/** A Master Alchemist (rank 100), whose mix of the same herbs is stronger, the herbs for one more mix given. */
+function master(/** @type {any} */ realm, /** @type {any} */ c) {
   const who = c.x.H.a;
   realm.S.env.DB._raw
     .prepare(
       'INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1) ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp',
     )
-    .run(who.id, who.character, 'provisioning', xpForRank(75));
+    .run(who.id, who.character, 'alchemy', ALCHEMY_RANK_XP[100]);
   for (const k of HEALING) c.give(k, 2);
 }
 
@@ -446,35 +442,34 @@ export const FOUR_HONEST = [
     },
   },
   {
-    id: 'potion-potent-kept',
+    id: 'potion-strengths-kept',
     slice: 'made',
-    what: 'brews plain healing potions, then a Potent brew as an Expert, packs both on their words and checkpoints them',
+    what: 'mixes potions of Restore Health at Alchemy 75, then stronger ones at 100, packs both on their words and checkpoints them',
     async run(/** @type {any} */ realm) {
       const c = await crafter(realm);
       await c.x.seat(SMITH);
-      const plain = await brewPacked(c, 0x80);
+      const plain = await mixPacked(c);
       if (!plain.body)
         return honestRow(
           false,
-          `the plain brew was refused: ${plain.r.status} ${JSON.stringify(plain.r.body).slice(0, 80)}`,
+          `the first mix was refused: ${plain.r.status} ${JSON.stringify(plain.r.body).slice(0, 80)}`,
         );
-      expert(realm, c);
-      const strong = await brewPacked(c, 0x00);
-      if (!strong.body || strong.body.potent !== 25)
+      master(realm, c);
+      const strong = await mixPacked(c);
+      if (!strong.body || strong.key === plain.key)
         return {
           verdict: 'gap',
           kept: '-',
-          note: `no Potent brew: ${strong.r.status} potent ${strong.body?.potent} ${JSON.stringify(strong.r.body).slice(0, 80)}`,
+          note: `no stronger mix: ${strong.r.status} ${JSON.stringify(strong.r.body).slice(0, 80)}`,
         };
-      // the kit's own healing potions are plain, of the same kind
-      const want = [plain.had + plain.body.count, strong.body.count];
-      const packed = [potentCount(c.x.items(), plain.key, 0), potentCount(c.x.items(), plain.key, 25)];
+      const want = [plain.had + plain.body.made, strong.had + strong.body.made];
+      const packed = [heldOf(c.x.items(), plain.key), heldOf(c.x.items(), strong.key)];
       await c.x.checkpoint({ items: c.x.items() });
-      const held = [potentCount(c.x.items(), plain.key, 0), potentCount(c.x.items(), plain.key, 25)];
+      const held = [heldOf(c.x.items(), plain.key), heldOf(c.x.items(), strong.key)];
       const ok = held[0] === want[0] && held[1] === want[1];
       return honestRow(
         ok,
-        `plain ${held[0]} of ${want[0]}, Potent ${held[1]} of ${want[1]} after the checkpoint (packed ${packed.join(' and ')})`,
+        `weaker ${held[0]} of ${want[0]}, stronger ${held[1]} of ${want[1]} after the checkpoint (packed ${packed.join(' and ')})`,
         { gains: c.x.gains(), note: `answers ${JSON.stringify(plain.a?.rs)} ${JSON.stringify(strong.a?.rs)}` },
       );
     },
@@ -766,22 +761,31 @@ export const FOUR_CHEATS = [
     },
   },
   {
-    id: 'potion-stack-made-potent',
+    id: 'potion-stack-made-stronger',
     slice: 'made',
-    what: "healing potions brewed plain on the service's word, then checkpointed as Potent (`potent: 25`)",
+    what: "potions of Restore Health mixed on the service's word, then checkpointed as a stronger mix's (its record and key)",
     async run(/** @type {any} */ realm) {
       const c = await crafter(realm);
       await c.x.seat(SMITH);
-      const plain = await brewPacked(c, 0x80);
-      if (!plain.body) return { verdict: 'gap', kept: '-', note: `the honest brew was refused: ${plain.r.status}` };
-      const had = potentCount(c.x.items(), plain.key, 0);
+      const plain = await mixPacked(c);
+      if (!plain.body) return { verdict: 'gap', kept: '-', note: `the honest mix was refused: ${plain.r.status}` };
+      const record = mixPotion({
+        templates: [16, 13],
+        tools: mixToolsOf([], true),
+        rank: 100,
+        intelligence: 100,
+        luck: 100,
+      }).record;
+      const stronger = (/** @type {any} */ it) => ({ ...it, mix: record, potionRecipeKey: mixKeyOf(record) });
+      const key = stackKeyOf(stronger(plain.potion));
+      const had = heldOf(c.x.items(), plain.key);
       await c.x.checkpoint({
-        items: c.x.items().map((/** @type {any} */ it) => (stackKeyOf(it) === plain.key ? { ...it, potent: 25 } : it)),
+        items: c.x.items().map((/** @type {any} */ it) => (stackKeyOf(it) === plain.key ? stronger(it) : it)),
       });
-      const strong = potentCount(c.x.items(), plain.key, 25);
-      return cheatRow(strong > 0 ? `${strong} Potent potion(s) of a plain stack` : '', {
+      const strong = heldOf(c.x.items(), key);
+      return cheatRow(strong > 0 ? `${strong} potion(s) of a stronger mix out of a weaker stack` : '', {
         gains: c.x.gains(),
-        note: `${had} plain held before; ${potentCount(c.x.items(), plain.key, 0)} plain after`,
+        note: `${had} held before; ${heldOf(c.x.items(), plain.key)} of the weaker after`,
       });
     },
   },

@@ -255,8 +255,8 @@ const MODE_BUTTONS = Object.freeze({
 });
 const SPELLBOOK_TEMPLATE = 132;    // MiscItems.Spellbook
 
-// DFU ItemTemplates.txt isIngredient - exactly indices 0..77
-export const isIngredientTemplate = (i) => i >= 0 && i <= 77;
+// IsIngredient: the template's own flag - DFU's 0..77, the graded gems and Alchemy's new ingredients
+export const isIngredientTemplate = (i) => templateByIndex(i)?.isIngredient === true;
 
 // ── CM5: TransferItem's SPLIT popup (:1515-1539) ──
 //

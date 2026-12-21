@@ -342,12 +342,12 @@
     ]
   },
   {
-    "name": "AUF-L5H4-brew-xp-plain",
-    "file": "server-account/src/alchemy.js",
-    "old": "  const xp = scaleXp(brewXp(potion, rank), xpPct(await firmStatsOf(db, player, env, character), trackOf('alchemy')));",
-    "new": "  const xp = scaleXp(brewXp(potion, rank), 0);",
+    "name": "AUF-L5H4-mix-xp-plain",
+    "file": "server-account/src/mixing.js",
+    "old": "const xp = scaleXp(mixXp({ effects: record.e.length, templates, rank }) * cameOut, firm);",
+    "new": "const xp = scaleXp(mixXp({ effects: record.e.length, templates, rank }) * cameOut, 0);",
     "tests": [
-      "test/systems/audit_uicalm_firm1.test.js"
+      "test/net/fb1018f_craftlimit.test.js"
     ]
   },
   {
@@ -541,10 +541,10 @@
     ]
   },
   {
-    "name": "AUF-L5H5-glint-unwidened",
+    "name": "AUF-L5H5-window-unwidened",
     "file": "src/systems/herbAct.js",
-    "old": "  const glint = (master ? BASKET_ACT.masterGlintS : BASKET_ACT.glintS) * band * sky;",
-    "new": "  const glint = (master ? BASKET_ACT.masterGlintS : BASKET_ACT.glintS) * band;",
+    "old": "  const window = HERB_ACT.steadyDeg * band * (botanist ? HERB_ACT.botanist : 1) * sky * (wet ? HERB_ACT.wet : 1);",
+    "new": "  const window = HERB_ACT.steadyDeg * band * (botanist ? HERB_ACT.botanist : 1) * (wet ? HERB_ACT.wet : 1);",
     "tests": [
       "test/systems/audit_uicalm_firm1.test.js"
     ]

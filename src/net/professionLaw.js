@@ -15,21 +15,23 @@
 // performed the harvest, the delivery (server-account/src/professions.js).
 //
 // A MATERIAL IS DFU'S OWN ITEM wherever DFU has one (law 2). An herb is
-// a plant template in one of DFU's two plant groups - PlantIngredients1,
-// named "(northern)" below template 18, and PlantIngredients2,
-// "(southern)" (systems/item/itemInfo.js itemNameParts) - and a two-group
-// plant takes its pixel's region's (FALL.EXE's REGION_RACES: a Breton
-// region northern, a Redguard one southern), so the Stores keep such a
-// plant as two materials and a withdrawal is the item DFU's own loot
-// would have made. The names are DFU's, read on the client through
+// a plant template in one of DFU's two plant groups, PlantIngredients1
+// and PlantIngredients2. DFU keeps nine plants in both, a northern and a
+// southern variant; here each is one ingredient, the northern group's
+// item and one Stores row (SHARED_PLANTS). A plant one group holds is
+// that group's. The names are DFU's, read on the client through
 // templateByIndex; nothing here re-types one.
 //
 // Pure: no clock, no DOM, no network. Both ends read it.
 // ═══════════════════════════════════════════════════════════════════
 
 import { REGION_RACES } from '../formats/mapsTables.js';
+import { GROUP_TEMPLATE_INDICES, SHARED_PLANTS } from '../systems/item/itemTemplatesData.js';
+import { HERB_LANDS } from './herbLands.js';
 import { attributeBand } from '../systems/foraging/foragingCore.js'; // Foraging's bands, one home (FORAGE0 14.4)
 import { renownRate } from './renown.js'; // MERGE 2: a writ's Renown at every source's rate (RENOWN-ACCOUNT)
+import { ALCHEMY_RANK_XP, alchemyRankOfXp } from './alchemyRanks.js';
+import { MIX_INGREDIENTS } from './mixTables.js';
 import {
   GEM_IDS,
   GEM_ROW_GRADES,
@@ -40,11 +42,11 @@ import {
   gradedGemPrice,
 } from '../systems/loot/gemGrades.js'; // CLOTH-GEMS: a gem's kind and grade, one home (a leaf)
 
-// ─── THE TEN (PROF0 3.1; CRAFT3, Professions-Arc 41.6) ───────────────
+// ─── THE ELEVEN (PROF0 3.1; CRAFT3, Professions-Arc 41.6) ────────────
 
 /** Every profession - every TRACK a character holds - in the Professions tab's order: the five that gather, then the
- *  five that craft (CRAFT3, Mac: "Lets do it" - Smithing with Jewelcrafting, Building of Carpentry and Masonry,
- *  Outfitting, Provisioning of Alchemy and Cooking, Enchanting; the eight crafts until then). */
+ *  six that craft (Smithing with Jewelcrafting, Building of Carpentry and Masonry, Outfitting, Provisioning of Cooking,
+ *  Alchemy, Enchanting). Alchemy is a craft of its own, on its own rank curve (trackXpForRank). */
 export const PROFESSIONS = Object.freeze([
   Object.freeze({ id: 'mining', name: 'Mining', kind: 'gathering' }),
   Object.freeze({ id: 'logging', name: 'Logging', kind: 'gathering' }),
@@ -55,6 +57,7 @@ export const PROFESSIONS = Object.freeze([
   Object.freeze({ id: 'building', name: 'Building', kind: 'crafting' }),
   Object.freeze({ id: 'outfitting', name: 'Outfitting', kind: 'crafting' }),
   Object.freeze({ id: 'provisioning', name: 'Provisioning', kind: 'crafting' }),
+  Object.freeze({ id: 'alchemy', name: 'Alchemy', kind: 'crafting' }),
   Object.freeze({ id: 'enchanting', name: 'Enchanting', kind: 'crafting' }),
 ]);
 /**
@@ -69,7 +72,7 @@ export const DISCIPLINES = Object.freeze([
   Object.freeze({ id: 'carpentry', name: 'Carpentry', craft: 'building' }),
   Object.freeze({ id: 'masonry', name: 'Masonry', craft: 'building' }),
   Object.freeze({ id: 'outfitting', name: 'Outfitting', craft: 'outfitting' }),
-  Object.freeze({ id: 'alchemy', name: 'Alchemy', craft: 'provisioning' }),
+  Object.freeze({ id: 'alchemy', name: 'Alchemy', craft: 'alchemy' }),
   Object.freeze({ id: 'cooking', name: 'Cooking', craft: 'provisioning' }),
   Object.freeze({ id: 'enchanting', name: 'Enchanting', craft: 'enchanting' }),
 ]);
@@ -111,6 +114,22 @@ export function rankOfXp(xp) {
   const x = Number.isFinite(xp) ? Math.max(0, Math.min(PROF_XP_MAX, Math.floor(xp))) : 0;
   return Math.floor(Math.sqrt(x / 10));
 }
+/**
+ * The XP a track holds at rank `n`. Alchemy climbs its own curve (alchemyRanks.js); every other track 10 x n².
+ * @param {string} profession a track or a discipline (a discipline reads its craft's track)
+ * @param {number} n the rank, 0 to 100
+ * @returns {number} the XP that rank needs
+ */
+export const trackXpForRank = (profession, n) =>
+  trackOf(profession) === 'alchemy' ? ALCHEMY_RANK_XP[n] : xpForRank(n);
+/**
+ * A track's rank from its XP, on that track's own curve: Alchemy's table, every other track rankOfXp.
+ * @param {string} profession a track or a discipline (a discipline reads its craft's track)
+ * @param {number} xp the track's XP
+ * @returns {number} the rank, 0 to 100
+ */
+export const trackRankOfXp = (profession, xp) =>
+  trackOf(profession) === 'alchemy' ? alchemyRankOfXp(xp) : rankOfXp(xp);
 /** A rank's name: "Novice" to "Master". */
 export const rankName = (rank) => RANK_NAMES.reduce((name, [n, at]) => (rank >= at ? n : name), RANK_NAMES[0][0]);
 /** The rank each tier needs - tier t's is TIER_RANKS[t - 1] (PROF0 3.2's ladder). */
@@ -137,8 +156,8 @@ export function harvestXp(tier, rank, clean) {
 export const herbXpTier = (rank) => topTierOf(rank);
 /** A writ's XP: twice its Mark value - its pay (PROF0 3.2), to the profession its material is gathered by. */
 export const writXp = (pay) => 2 * pay;
-/** The crafter's limit (PROF0 3.2): two crafts above Journeyman. The crafts come with PROF3; the tab says it now. */
-export const CRAFTS_ABOVE_JOURNEYMAN = 2;
+/** The crafter's limit: three crafts above Journeyman, of six. */
+export const CRAFTS_ABOVE_JOURNEYMAN = 3;
 export const JOURNEYMAN_RANK = 50;
 
 // ─── SPECIALISATIONS (PROF0 3.3) ─────────────────────────────────────
@@ -298,14 +317,16 @@ const OWN_CHOICES = Object.freeze({
     ),
   }),
   alchemy: Object.freeze({
+    // the Potion Maker's choices (mixLaw.js MIX_BREWER_PCT, MIX_QUALITY_PCT, MIX_FRUGAL_PCT); rank 100 offers three
     50: pair(
-      spec('brewer', 'Brewer', '3 potions a brew at Journeyman.'),
-      spec('distiller', 'Distiller', 'Potent chance +10%.'),
+      spec('brewer', 'Brewer', 'Each potion has a 15% chance to come out twice.'),
+      spec('distiller', 'Distiller', 'Potions are 15% stronger and last 15% longer.'),
     ),
-    100: pair(
-      spec('master-alchemist', 'Master Alchemist', 'Potent is +40%, not +25%.'),
+    100: Object.freeze([
+      spec('master-alchemist', 'Master Alchemist', 'Potions are 25% stronger and last 25% longer.'),
       spec('transmuter', 'Transmuter', 'Two of a metal and a Mercury make one of the next metal up.'),
-    ),
+      spec('frugal', 'Frugal', 'Each ingredient has a 20% chance not to be spent.'),
+    ]),
   }),
   enchanting: Object.freeze({
     50: pair(
@@ -448,13 +469,9 @@ export const HERB_ACT = Object.freeze({
   botanist: 1.5,
   wet: 0.8,
 }); // AUDIT GATHER F7: `wet` - rain wets the herbs, the steady window -20% (5.3)
-/** The Basket's search: three finds glint in turn, each `glintS` long (`masterGlintS` at Master), a `gapS` between. */
-export const BASKET_ACT = Object.freeze({ finds: 3, glintS: 1.0, masterGlintS: 1.4, gapS: 0.4 });
 /** The attribute bands' widening of an act's window (FORAGE0 14.4), by Foraging's own band. */
 export const ACT_BANDS = Object.freeze([0.85, 1.0, 1.15, 1.3]);
 export const actBand = (attribute) => ACT_BANDS[attributeBand(attribute)];
-/** The Basket's step by finds: all three +50%, two +25%, fewer none (FORAGE0 14.6). */
-export const basketStep = (finds) => (finds >= 3 ? 1.5 : finds === 2 ? 1.25 : 1);
 
 // ─── THE MATERIALS PROF1 STORES (PROF0 4.3, 4.8; FORAGE0 14.6) ───────
 
@@ -473,26 +490,61 @@ export const MATERIAL_FAMILIES = Object.freeze([
 ]);
 /** DFU's two plant groups (itemTemplatesData.js GROUP_TEMPLATE_INDICES), as the material keys write them. */
 export const PLANT_GROUPS = Object.freeze({ p1: 'PlantIngredients1', p2: 'PlantIngredients2' });
-/** The plants each group holds - DFU's own lists (itemTemplatesData.js; pinned equal there). */
+/** The plants each group holds in the Stores: DFU's own lists, a plant of both groups only in the northern one
+ *  (SHARED_PLANTS), so it is one ingredient and one row. */
 export const PLANT_GROUP_TEMPLATES = Object.freeze({
-  p1: Object.freeze([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23, 25]),
-  p2: Object.freeze([8, 9, 10, 11, 12, 13, 15, 16, 17, 21, 22, 24, 26, 27, 28, 29, 30, 31, 32]),
+  p1: GROUP_TEMPLATE_INDICES.PlantIngredients1,
+  p2: Object.freeze(GROUP_TEMPLATE_INDICES.PlantIngredients2.filter((t) => !SHARED_PLANTS.includes(t))),
 });
 /** A region's plant group: FALL.EXE's race for it - Breton (0) northern, Redguard (1) southern. */
 export const regionPlantGroup = (region) => (REGION_RACES[region] === 1 ? 'p2' : 'p1');
-/** The group a plant picked in `region` is: the region's, where the plant is in it; else the one group it is in. */
+/** The group a plant picked in `region` is: the region's, where the plant is in it; else the one group it is in. A
+ *  plant of both groups is always the northern. */
 export function plantGroupFor(templateIndex, region) {
   const g = regionPlantGroup(region);
   if (PLANT_GROUP_TEMPLATES[g].includes(templateIndex)) return g;
   const other = g === 'p1' ? 'p2' : 'p1';
   return PLANT_GROUP_TEMPLATES[other].includes(templateIndex) ? other : null;
 }
-/** An herb's material key: its group and its template, `p1:19` (Red Rose) - or null for a template no group holds. */
+/** Forestry's Resin, which a patch grows too: the Stores keep it as the woods' find (RESIN). */
+const RESIN_TEMPLATE = 653;
+/** Foraging's four foods, by template, as the Stores keep them: each grows at its own nodes. */
+export const FOOD_HERBS = Object.freeze(
+  new Map([
+    [1608, 'food:apple'],
+    [1609, 'food:orange'],
+    [1610, 'food:mushroom'],
+    [1611, 'food:egg'],
+  ]),
+);
+/** The herbs that are not Daggerfall's plants, Resin nor a food: each its own Stores row, `herb:745` (Corkbulb Root). */
+const NEW_HERBS = new Set(
+  HERB_LANDS.filter((land) => !land.dfu && land.herb !== RESIN_TEMPLATE && !FOOD_HERBS.has(land.herb)).map(
+    (land) => land.herb,
+  ),
+);
+/** Every new herb's Stores key, by template. */
+export const HERB_KEYS = Object.freeze([...NEW_HERBS].map((template) => `herb:${template}`));
+/** Every herb's Stores key: Daggerfall's plants in each group they grow in, then the new herbs'. */
+export const HERB_STORE_KEYS = Object.freeze([
+  ...Object.entries(PLANT_GROUP_TEMPLATES).flatMap(([g, list]) => list.map((t) => `${g}:${t}`)),
+  ...HERB_KEYS,
+]);
+/** The new herb a key holds, or null. @param {string} key */
+const newHerbOfKey = (key) => {
+  const m = /^herb:([1-9]\d{0,3})$/.exec(key);
+  return m && NEW_HERBS.has(Number(m[1])) ? Number(m[1]) : null;
+};
+/** An herb's material key: a plant's group and template, `p1:19` (Red Rose); a new herb's own, `herb:745`; Resin's
+ *  the woods'; a food's its own - or null for a template no patch grows. */
 export const herbKey = (templateIndex, region) => {
+  if (templateIndex === RESIN_TEMPLATE) return RESIN.key;
+  if (FOOD_HERBS.has(templateIndex)) return FOOD_HERBS.get(templateIndex) ?? null;
+  if (NEW_HERBS.has(templateIndex)) return `herb:${templateIndex}`;
   const g = plantGroupFor(templateIndex, region);
   return g ? `${g}:${templateIndex}` : null;
 };
-/** The Basket's foods, as the Stores keep them - the template is chosen when one is withdrawn (FORAGE0 14.6). */
+/** The foods, as the Stores keep them: Foraging's four, picked at their nodes, and a body's or a catch's. */
 export const FOOD_KEYS = Object.freeze([
   'food:apple',
   'food:orange',
@@ -501,20 +553,10 @@ export const FOOD_KEYS = Object.freeze([
   'food:meat',
   'food:fish',
 ]); // PROF7: a body's butchery - C&C's Raw Meat, and a Slaughterfish's Raw Fish (5.2's Fishing keeps the same)
-/** Foraging's food code (BASKET_BLOCKS: 2 fruit, 3 Mushroom, 4 Egg) and the block's fruit, as a material key. */
-export const foodKey = (code, fruit) =>
-  code === 2
-    ? fruit === 'Apple'
-      ? 'food:apple'
-      : 'food:orange'
-    : code === 3
-      ? 'food:mushroom'
-      : code === 4
-        ? 'food:egg'
-        : null;
-/** Marks value by tier (PROF0 4.8) - an herb's by its own rarity: common 1, uncommon 2, rare 5. */
+/** Marks value by tier (PROF0 4.8) - an herb's by its own rarity: 40 over its rarity's weight in a patch's draw
+ *  (commonDraws.js HERB_RARITY_WEIGHTS), so a patch's worth is the same at each rarity. */
 export const TIER_VALUES = Object.freeze([1, 2, 4, 6, 9, 14, 40]);
-export const HERB_VALUES = Object.freeze([1, 2, 5]);
+export const HERB_VALUES = Object.freeze([1, 2, 5, 13, 40]);
 
 // ─── THE MATERIALS PROF2 STORES (PROF0 4.1, 4.5, 4.6, 4.8, 23) ────────
 
@@ -557,6 +599,18 @@ export const ORES = Object.freeze([
   made('ore:ebony', 'metals', 6, 614, 'Ebony Ore', ICON_LODESTONE, 'Ebony'),
   made('ore:orichalcum', 'metals', 6, 615, 'Orichalcum Ore', ICON_LODESTONE, 'Orcish'),
 ]);
+/** Raw Stalhrim (732), Skyrim's rarest vein at tier 5: Alchemy's ingredient, mined as an ore is. Its template is
+ *  Alchemy's own (systems/professions/alchemyTemplates.js), so it is registered there and drawn by its found picture. */
+const STALHRIM_TEMPLATE = 732;
+export const STALHRIM = made(
+  'ore:stalhrim',
+  'metals',
+  5,
+  STALHRIM_TEMPLATE,
+  MIX_INGREDIENTS.find((ingredient) => ingredient.template === STALHRIM_TEMPLATE)?.name ?? '',
+  null,
+  null,
+);
 /** The ingots (620-630), each its DFU material's tier and dye. Daedric (7) and Warforged Steel (6: counts as Ebony
  *  with a step, a Siege Honour's) are registered with the rest; nothing in PROF2 made them - the Daedric is smelted since
  *  DAEDRIC-SMELT (SMELT_RECIPES), the Warforged a siege's Spoils (townSeatLaw.js SIEGE_SPOILS). */
@@ -704,7 +758,7 @@ export const woodOf = (key) =>
 export const CHARCOAL = made('wood:charcoal', 'wood', 1, 652, 'Charcoal', ICON_LODESTONE, null);
 /** Resin (4.2): one tree in four, tier 1 - a bow's string-wax. Heartwood (4.2, PROF0 25): 2% a Clean Cut, one material
  *  (4.8 gives it one template), tier 4 - one stands in for a plank in any recipe that asks one, and is a quality step. */
-export const RESIN = made('wood:resin', 'wood', 1, 653, 'Resin', ICON_ALOE, null);
+export const RESIN = made('wood:resin', 'wood', 1, RESIN_TEMPLATE, 'Resin', ICON_ALOE, null);
 export const HEARTWOOD = made('wood:heartwood', 'wood', 4, 654, 'Heartwood', ICON_TWIGS, null);
 /** Every new template PROF4 registers, by template. */
 export const WOOD_TEMPLATES = Object.freeze([...LOGS, ...PLANKS, CHARCOAL, RESIN, HEARTWOOD]);
@@ -1070,6 +1124,40 @@ export const REAGENTS = Object.freeze([
   reagent('reagent:ivory', 'MiscellaneousIngredients2', 76, 13, 3),
   reagent('reagent:pearl', 'MiscellaneousIngredients2', 77, 150, 30),
 ]);
+/** The name and mixing tier of an Alchemy ingredient's template. @param {number} templateIndex */
+const mixRowOf = (templateIndex) => MIX_INGREDIENTS.find((ingredient) => ingredient.template === templateIndex);
+/**
+ * An ingredient a body, a pile or a shelf gives that no other row holds: in the Essences, the alchemist's goods, at its
+ * mixing tier. Daggerfall Unity's own in its group, Alchemy's on its template. @param {number} templateIndex
+ * @param {string} [group] @returns {MinedRow}
+ */
+const found = (templateIndex, group) => {
+  const row = mixRowOf(templateIndex);
+  const tier = row?.tier ?? 1;
+  const key = `ingredient:${templateIndex}`;
+  return group
+    ? dfu(key, 'essences', tier, group, templateIndex)
+    : made(key, 'essences', tier, templateIndex, row?.name ?? '', null, null);
+};
+/** The found ingredients the Stores hold so a mix may name them: Daggerfall Unity's creature parts no hide, reagent or
+ *  part row holds, and Alchemy's own that foes, piles and Alchemists give. */
+export const FOUND_INGREDIENTS = Object.freeze([
+  found(34, 'CreatureIngredients3'),
+  found(36, 'CreatureIngredients3'),
+  found(38, 'CreatureIngredients1'),
+  found(40, 'CreatureIngredients1'),
+  found(44, 'CreatureIngredients1'),
+  found(45, 'CreatureIngredients1'),
+  found(48, 'CreatureIngredients2'),
+  found(50, 'CreatureIngredients1'),
+  found(51, 'CreatureIngredients1'),
+  found(52, 'CreatureIngredients2'),
+  found(55, 'MiscellaneousIngredients1'),
+  found(57, 'MiscellaneousIngredients1'),
+  ...[720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 733, 734, 809].map((templateIndex) =>
+    found(templateIndex),
+  ),
+]);
 /**
  * ARCANE ESSENCE (4.8: "680 | Arcane Essence | Stores | DFU Ectoplasm, tinted"): Disenchanting's yield (9.3), the Stores'
  * Essences. DECIDED: tier 3 and its Marks value 4 - an Essence is a hundred points of a crafted piece's budget, worth more
@@ -1136,28 +1224,30 @@ export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key, ...REAGENTS.map(
  *  (Professions-Arc 52) moved these three here from alchemyLaw.js, which re-exports them: the Stores' keys are this law's,
  *  and recipeLaw.js reads them to count a brew's first-makes - it cannot import alchemyLaw.js, which imports it. */
 const DFU_ROWS = new Map([...METALS, ...GEMS, ...PARTS, ...REAGENTS].map((m) => [m.templateIndex, m]));
-/** THE STORES' KEYS A DFU INGREDIENT IS HELD UNDER: an herb its northern and its southern (`p1:16`, `p2:16`) where its
- *  plant grows in both of DFU's groups, every other ingredient its one row's. Empty for a template the Stores never hold. */
+/** Every ingredient row a mix names by its template beyond the DFU rows: the found ones and the Daedra's Heart. */
+const FOUND_ROWS = new Map([...FOUND_INGREDIENTS, DAEDRA_HEART].map((m) => [m.templateIndex, m]));
+/** Their keys: goods that come by chance, not by a craft, so a writ prices nothing by them. */
+export const FOUND_KEYS = Object.freeze([...FOUND_ROWS.values()].map((m) => m.key));
+/** THE STORES' KEYS A DFU INGREDIENT IS HELD UNDER: an herb its group's (`p1:16`, one row for a plant of both groups),
+ *  every other ingredient its one row's. Empty for a template the Stores never hold. */
 export function ingredientKeys(templateIndex) {
+  if (NEW_HERBS.has(templateIndex)) return [`herb:${templateIndex}`];
   const herbs = ['p1', 'p2']
     .filter((g) => PLANT_GROUP_TEMPLATES[g].includes(templateIndex))
     .map((g) => `${g}:${templateIndex}`);
   if (herbs.length) return herbs;
-  const row = DFU_ROWS.get(templateIndex);
+  const row = DFU_ROWS.get(templateIndex) ?? FOUND_ROWS.get(templateIndex);
   return row ? [row.key] : [];
 }
-/** POTION-DOOR (Professions-Arc 52): every Stores key that holds a DFU ingredient - each group's herbs, then the rows -
- *  the keys the potion maker lists at an alchemy station (scenes/potionMakerHost.js). */
-export const INGREDIENT_KEYS = Object.freeze([
-  ...['p1', 'p2'].flatMap((g) => PLANT_GROUP_TEMPLATES[/** @type {'p1'|'p2'} */ (g)].map((t) => `${g}:${t}`)),
-  ...[...DFU_ROWS.values()].map((m) => m.key),
-]);
-/** The DFU template a Stores key holds (an herb's, a metal's, a gem's, a part's, a reagent's), or null. */
+/** The template a Stores key holds (an herb's, a metal's, a gem's, a part's, a reagent's), or null. */
 export function keyTemplate(key) {
   if (typeof key !== 'string') return null;
+  const herb = newHerbOfKey(key);
+  if (herb !== null) return herb;
   const m = /^(p1|p2):(0|[1-9]\d{0,2})$/.exec(key);
   if (m) return PLANT_GROUP_TEMPLATES[m[1]].includes(Number(m[2])) ? Number(m[2]) : null;
   for (const row of DFU_ROWS.values()) if (row.key === key) return row.templateIndex;
+  for (const row of FOUND_ROWS.values()) if (row.key === key) return row.templateIndex;
   return null;
 }
 /** Every counter's goods. The service cannot see a counter (as it cannot see the forge): it sells any of them wherever
@@ -1178,6 +1268,7 @@ const MINED = new Map(
   [
     ...METALS,
     ...ORES,
+    STALHRIM,
     ...INGOTS,
     ...STONES,
     ...GEMS,
@@ -1190,6 +1281,7 @@ const MINED = new Map(
     RAM_KIT,
     ...REAGENTS,
     ARCANE_ESSENCE,
+    ...FOUND_INGREDIENTS,
   ].map((m) => [m.key, m]),
 );
 /** CLOTH-GEMS: the loose door's materials, read as every material is (minedMaterial, materialOf) and listed apart from
@@ -1219,6 +1311,11 @@ export function materialOf(key, herbTier) {
     const tier = herbTier(templateIndex);
     if (!tier) return null;
     return { key, family: 'herbs', tier, value: HERB_VALUES[tier - 1], group: PLANT_GROUPS[m[1]], templateIndex };
+  }
+  const herb = newHerbOfKey(key);
+  if (herb !== null) {
+    const tier = herbTier(herb);
+    return tier ? { key, family: 'herbs', tier, value: HERB_VALUES[tier - 1], templateIndex: herb } : null;
   }
   if (FOOD_KEYS.includes(key)) return { key, family: 'food', tier: 1, value: TIER_VALUES[0] };
   const r = MINED.get(key) ?? LOOSE.get(key); // CLOTH-GEMS: a graded gem's row too
@@ -1502,12 +1599,7 @@ export const WOOL_FURS = Object.freeze(['hide:rat', 'hide:wolf', 'hide:boar', 'h
 export const SPIN_IN = 2;
 export const WEAVE_RECIPES = Object.freeze([
   recipe('weave:silk', SILK.key, [['hide:spider', 3]], { station: 'loom', xp: null }),
-  ...Object.keys(PLANT_GROUPS).map((g) =>
-    recipe(`weave:linen-${g === 'p1' ? 'north' : 'south'}`, LINEN.key, [[`${g}:${LINEN_FIBRE}`, LINEN_IN]], {
-      station: 'loom',
-      xp: null,
-    }),
-  ),
+  recipe('weave:linen-north', LINEN.key, [[`p1:${LINEN_FIBRE}`, LINEN_IN]], { station: 'loom', xp: null }),
 ]);
 export const SPIN_RECIPES = Object.freeze(
   WOOL_FURS.map((k) =>
@@ -1604,7 +1696,9 @@ export const WORK_RECIPES = Object.freeze([
   ...MASON_RECIPES,
   ...TRANSMUTE_RECIPES,
 ]); // CLOTH-GEMS: the loom's Linen and Wool
-export const smeltRecipe = (id) => WORK_RECIPES.find((r) => r.id === id) ?? null;
+/** The retired southern linen weave answers as the northern, so a kept ask of it still reads. */
+const RETIRED_WORKS = Object.freeze({ 'weave:linen-south': 'weave:linen-north' });
+export const smeltRecipe = (id) => WORK_RECIPES.find((r) => r.id === (RETIRED_WORKS[id] ?? id)) ?? null;
 /** DAEDRIC-SMELT (Professions-Arc.md section 53): THE MATERIALS ONLY A WORK THAT SPENDS EMBERS MAKES - the Daedric Ingot.
  *  Reachable, so the market lists it and a buyer may commission its pieces; never a guild's ask (craftWritLaw.js
  *  WRIT_KITS: a writ pays its inputs' worth, and the ember is the account's purse, no Stores good) nor a chain's
@@ -1642,10 +1736,10 @@ export function smeltOrigin(r, count, bought) {
   b = Math.min(count, b);
   return { own: count - b, bought: b };
 }
-/** The XP the crafter's limit holds a craft at: one short of rank 51. */
-export const JOURNEYMAN_HOLD_XP = xpForRank(JOURNEYMAN_RANK + 1) - 1;
+/** The XP the crafter's limit holds a craft at: one short of rank 51 on its track's own curve. @param {string} profession */
+export const journeymanHoldXp = (profession) => trackXpForRank(profession, JOURNEYMAN_RANK + 1) - 1;
 
-/** Whether `profession` is one of the five crafts, the tracks the crafter's limit holds. @param {string} profession */
+/** Whether `profession` is one of the six crafts, the tracks the crafter's limit holds. @param {string} profession */
 export const isCraftTrack = (profession) => BY_ID.get(trackOf(profession))?.kind === 'crafting';
 
 /**
@@ -1671,17 +1765,17 @@ const otherCraftsPast = (own, ranks) =>
   );
 
 /**
- * The crafter's limit: at most two crafts rise past Journeyman, each one its player specialized in. A craft that holds
- * no place stops one XP short of rank 51, and so does any craft while two others stand past rank 50. A gathering track
- * is never held. A discipline asked is its craft's.
- * @param {string} profession @param {Record<string, number>} ranks each track's rank
+ * The crafter's limit: at most three crafts rise past Journeyman, each one its player specialized in. A craft that
+ * holds no place stops one XP short of rank 51, and so does any craft while three others stand past rank 50. A
+ * gathering track is never held. A discipline asked is its craft's.
+ * @param {string} profession @param {Record<string, number>} ranks each track's rank, read on its own curve
  * @param {readonly string[]} [chosen] the crafts specialized in
  */
 export function craftXpCap(profession, ranks, chosen = []) {
   const own = trackOf(profession);
   if (!isCraftTrack(own)) return PROF_XP_MAX;
   const placed = holdsCraftPlace(ranks?.[own] ?? 0, chosen.includes(own));
-  return !placed || otherCraftsPast(own, ranks).length >= CRAFTS_ABOVE_JOURNEYMAN ? JOURNEYMAN_HOLD_XP : PROF_XP_MAX;
+  return !placed || otherCraftsPast(own, ranks).length >= CRAFTS_ABOVE_JOURNEYMAN ? journeymanHoldXp(own) : PROF_XP_MAX;
 }
 
 /**
@@ -1700,7 +1794,7 @@ export function craftLimit(profession, ranks, xp, chosen = []) {
   const choose = held && !placed && others.length < CRAFTS_ABOVE_JOURNEYMAN;
   const by = !held || choose ? [] : placed ? otherCraftsPast(own, ranks) : others;
   const now = Number(xp) || 0;
-  return { cap, room: Math.max(0, cap - now), by, rank: rankOfXp(Math.max(cap, now)), held, choose };
+  return { cap, room: Math.max(0, cap - now), by, rank: trackRankOfXp(own, Math.max(cap, now)), held, choose };
 }
 
 /**
@@ -1712,7 +1806,7 @@ function limitStanding(tracks) {
   const list = [...(tracks ?? [])].filter((v) => v && typeof v.profession === 'string');
   return {
     list,
-    ranks: Object.fromEntries(list.map((v) => [v.profession, rankOfXp(Number(v.xp))])),
+    ranks: Object.fromEntries(list.map((v) => [v.profession, trackRankOfXp(v.profession, Number(v.xp))])),
     chosen: list.filter((v) => v.pastJourneyman === true).map((v) => v.profession),
   };
 }
@@ -1730,7 +1824,7 @@ export function craftLimitOf(tracks, profession) {
 
 /**
  * Why its player cannot specialize in craft `profession` now, or null. The answers are the account service's: not a
- * craft, a track below rank 50, both places taken, or `prof-specialized` for one that holds its place already.
+ * craft, a track below rank 50, every place taken, or `prof-specialized` for one that holds its place already.
  * @param {string} profession @param {Record<string, number>} ranks @param {readonly string[]} [chosen]
  */
 export function specializeRefusal(profession, ranks, chosen = []) {

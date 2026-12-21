@@ -28,6 +28,7 @@ import { setSeaTide } from '../../src/systems/travel/travel.js';
 import { tideAt, TIDE_EFFECTS } from '../../src/net/tideLaw.js';
 import { seatWeekOf, seasonOf, seasonZeroOf } from '../../src/net/townSeatLaw.js';
 import { setStockFiles } from './stockPlaces.js';
+import { setSellerFiles } from './sellerPlaces.js';
 import { setJudgeGround, setJudgeDungeons } from './groundJudge.js';
 import { setJudgeLand } from './landJudge.js';
 import { yardCapitalsSetup } from './yardCapitals.js';
@@ -246,6 +247,8 @@ export function judgePlacesSetup({ arena2 = null, env = process.env } = {}) {
   setJudgeDungeons(places.dungeonGround);
   // what a place's own shelves, cupboards and searchable things are, for its stock (stockPlaces.js)
   setStockFiles(files);
+  // and a potion seller's building and town, for its shelf's grade (sellerPlaces.js)
+  setSellerFiles(files);
   setJourneyGround(places.ground);
   // the exchange's ports take their crown from the capitals on these maps (yardCapitals.js)
   yardCapitalsSetup(files.maps);

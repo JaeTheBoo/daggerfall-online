@@ -7,11 +7,12 @@
 // until a position names it.
 import { regionalTablesSave, regionalVersionsAnswer, GATHER_NOTE_MOST } from './gatherTables.js';
 import { displayName } from './accounts.js';
-import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE, SURVEYOR_MULT_MOST, regionalTablesOf } from '../../src/net/regionalNodes.js';
+import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE, SURVEYOR_MULT_MOST, regionalTablesOf, regionalTablesToSave } from '../../src/net/regionalNodes.js';
 import { regionalFromOf, versionInForce } from '../../src/net/regionalVersions.js';
 import { MINED_KEYS, minedMaterial } from '../../src/net/professionLaw.js';
 import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 import { PLANTS, commonTablesOf } from '../../src/net/commonNodes.js';
+import { herbLandOf } from '../../src/net/herbLands.js';
 import { BIOMES } from '../../src/world/tamriel/tamrielBiomes.js';
 import { PROVINCE_OF_ID } from '../../src/world/tamriel/tamrielLand.js';
 import { regionOfTheatre } from '../../src/formats/mapsTables.js';
@@ -63,14 +64,14 @@ const herbName = (herb) => templateByIndex(herb)?.name ?? `Plant ${herb}`;
 /** @type {{ materials: any[], commonMaterials: any[], herbs: any[] } | null} */
 let choicesKept = null;
 /**
- * The materials and herbs a region may hold, and the materials a climate's common table may hold, each with its name:
- * every one regionalTablesOf takes, found by asking it, so the lists and the bounds cannot part. A common table takes
- * every plant a region does. Worked out once a process.
+ * The materials and herbs a region may hold, and the materials a climate's common table may hold, each with its name,
+ * and a herb with the rarity its land gives it: every one a save takes, found by asking, so the lists and the bounds
+ * cannot part. A common table takes every plant a region does. Worked out once a process.
  */
 export function gatherChoices() {
   if (choicesKept) return choicesKept;
   const bare = savedDefaults();
-  const takes = (/** @type {object} */ resource) => regionalTablesOf({ ...bare, regions: [{ region: 0, resources: [{ chance: 0, climates: [], ...resource }] }] }) !== null;
+  const takes = (/** @type {object} */ resource) => regionalTablesToSave({ ...bare, regions: [{ region: 0, resources: [{ climates: [], ...resource }] }] }) !== null;
   /** Whether a common table of `kind` takes `material`: the code's own, one climate's list made it alone. */
   const commonTakes = (/** @type {'vein' | 'tree'} */ kind, /** @type {string} */ material) => {
     const [climate] = Object.keys(bare.common[kind]);
@@ -81,14 +82,14 @@ export function gatherChoices() {
   const commonMaterials = [];
   for (const material of MINED_KEYS) {
     for (const kind of /** @type {const} */ (['vein', 'tree'])) {
-      if (takes({ kind, material })) materials.push(choice(material, kind));
+      if (takes({ kind, material, chance: 0 })) materials.push(choice(material, kind));
       if (commonTakes(kind, material)) commonMaterials.push(choice(material, kind));
     }
   }
   const herbs = [...PLANTS]
     .sort((first, second) => first - second)
-    .filter((herb) => takes({ kind: 'herb', herb }))
-    .map((herb) => ({ herb, name: herbName(herb) }));
+    .filter((herb) => takes({ kind: 'herb', herb, tier: 1, weight: 1 }))
+    .map((herb) => ({ herb, name: herbName(herb), rarity: /** @type {import('../../src/net/herbLands.js').HerbLand} */ (herbLandOf(herb)).rarity }));
   choicesKept = Object.freeze({ materials, commonMaterials, herbs });
   return choicesKept;
 }
@@ -163,7 +164,7 @@ export async function staffGatherTables(ctx, _env, path, body, who, audit) {
   if (path !== '/v1/staff/gather-tables/save') return { error: 'not-found' };
   const note = typeof body.note === 'string' ? body.note.trim() : '';
   if (!note || note.length > GATHER_NOTE_MOST) return { error: 'staff-note' };
-  const tables = regionalTablesOf(body.tables);
+  const tables = regionalTablesToSave(body.tables);
   if (!tables) return { error: 'gather-tables-bad' };
   // a save that changes nothing makes no version: the newest saved, or the code's own where none is, read off the
   // primary so a save a moment before is seen

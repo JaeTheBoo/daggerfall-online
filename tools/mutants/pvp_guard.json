@@ -298,8 +298,8 @@
   {
     "name": "PVP-POTIONS-the-bundle-whole",
     "file": "src/scenes/hostMagic.js",
-    "old": "applySpellToPlayer(pvpPotionBundle(bundle), castingLevel(playerEntity)",
-    "new": "applySpellToPlayer(bundle, castingLevel(playerEntity)",
+    "old": "const landing = pvpPotionBundle(bundle);",
+    "new": "const landing = bundle;",
     "tests": [
       "test/combat/pvp_guard.test.js"
     ],

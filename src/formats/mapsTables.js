@@ -1,14 +1,9 @@
 // @ts-check
-// ═══════════════════════════════════════════════════════════════════
-// PROF1 (2026-09-28, Mac: "Begin!") - MAPSFILE'S PURE TABLES: the
-// region names, the regions' races and the climates, moved out of
-// mapsFile.js (which re-exports them) so the account service can read
-// them without bundling a BSA reader. The professions' laws need two of
-// them on both ends: a pixel's climate chooses its herbs, and its
-// region's race chooses an herb's group - DFU's "(northern)" and
-// "(southern)" plants (bible/06-Systems/Professions-Arc.md 22).
+// MAPSFILE'S PURE TABLES: the region names, the regions' races and the
+// climates, out of mapsFile.js (which re-exports them) so the account
+// service can read them without a BSA reader. The professions' laws read
+// a pixel's climate on both ends to choose its herbs.
 // Verbatim FALL.EXE / MapsFile.cs tables; nothing here reads a file.
-// ═══════════════════════════════════════════════════════════════════
 
 /** The world map's size in map pixels (MapsFile.MaxMapPixelX / Y). */
 export const MAX_MAP_PIXEL_X = 1000;

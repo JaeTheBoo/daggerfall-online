@@ -189,10 +189,10 @@
     "note": "CRAFT-HALL (PIN MOVED): re-aimed by content - the page's line took the first-time bonus's `owed` (2026-10-26). PIN MOVED (FIELD BUGS 2026-10-18f CRAFT-LIMIT-SAID): re-aimed by content - the line takes the station's pay (profPages craftPayOf), the craft's XP the Firmament's percent, the 500 whole."
   },
   {
-    "name": "FB1015C-alchemy-shop-unsaid",
-    "file": "src/ui/professions/profPages.js",
-    "old": "          : more > 0 ? (owed === true ? t('prof.page.alchemy.xpOwed'",
-    "new": "          : true ? (owed === true ? t('prof.page.alchemy.xpOwed'",
+    "name": "FB1015C-alchemy-counter-discovery-said",
+    "file": "src/ui/professions/potionMixer.js",
+    "old": "(more > 0\n          ? t(\n              'prof.page.mix.xpNew',",
+    "new": "(true\n          ? t(\n              'prof.page.mix.xpNew',",
     "tests": [
       "test/net/fb1015f_firstcraft.test.js"
     ]

@@ -77,7 +77,7 @@ const ROUTED = {
   'src/systems/guild/guildVariants.js': 13,
   'src/systems/guild/guilds.js': 6,
   'src/systems/inventorySession.js': 2,
-  'src/systems/item/itemInfo.js': 38,
+  'src/systems/item/itemInfo.js': 34,
   'src/systems/item/itemPowers.js': 13,
   'src/systems/item/itemTransfer.js': 4,
   'src/systems/knightlyGifts.js': 1,

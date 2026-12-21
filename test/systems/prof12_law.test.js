@@ -11,7 +11,7 @@ import * as potions from '../../src/systems/potions.js';
 import * as effects from '../../src/systems/effects.js';
 import {
   POTIONS, POTION_PRICE_TIERS, potionTier, potionById, ingredientKeys, keyTemplate, brewSpends, brewKeys, brewFirstPays, brewCount, potentChance,
-  potentPct, potentOk, potentEffect, POTENT, brewXp, brewFirstXp, templatePoints, piecePoints, essenceOf, ESSENCE_POINTS, disenchantXp, DISENCHANT_XP,
+  potentPct, potentOk, potentEffect, POTENT, brewXp, templatePoints, piecePoints, essenceOf, ESSENCE_POINTS, disenchantXp, DISENCHANT_XP,
   enchantDiscountPct, enchantGold, ENCHANT_DISCOUNT,
   potentLasts, magnitudeDefault,   // AUDIT PROF12 A3
   potentAble,   // AUDIT PROF-541 B3
@@ -21,7 +21,7 @@ import {
   smeltRecipe, stockOf, materialOf, MATERIAL_FAMILIES, gemTierOfPrice, PLANT_GROUP_TEMPLATES, SPECIALISATIONS, specOk,
   NO_PACK_FORM, withdrawable, topTierOf, TRANSMUTE_IN,   // AUDIT PROF12 E1, E2, E3
 } from '../../src/net/professionLaw.js';
-import { recipeById, cookXp, firstCraftPays } from '../../src/net/recipeLaw.js';
+import { recipeById, cookXp, firstCraftPays, firstMakeXp } from '../../src/net/recipeLaw.js';
 import { GROUP_TEMPLATE_INDICES } from '../../src/systems/item/itemTemplatesData.js';
 
 const TEMPLATES = JSON.parse(readFileSync(new URL('../../src/characters/itemTemplates.json', import.meta.url), 'utf8'));
@@ -83,27 +83,28 @@ test('PROF12 law: THE APOTHECARIES\' SEVENTEEN (4.5\'s sixteen, then DFU\'s Pear
   assert.equal(stockOf('essence:arcane'), null, 'Essence is never sold by a counter');
 });
 
-test('PROF12 law: THE CAULDRON - every ingredient of the twenty held in the Stores (an herb its northern and southern, the rest its one row); DFU\'s own hash decides (any order), a wrong ingredient, size or key none; the station fills from the group held more of; no 500 for a cauldron wholly of the counter\'s goods (Water Breathing, Levitation)', () => {
+test('PROF12 law: THE CAULDRON - every ingredient of the twenty held in the Stores, each its one row (a plant of both groups the northern\'s); DFU\'s own hash decides (any order), a wrong ingredient, size or key none; the station fills from that row; no 500 for a cauldron wholly of the counter\'s goods (Water Breathing, Levitation)', () => {
   for (const p of POTIONS) for (const t of p.ingredients) assert.ok(ingredientKeys(t).length, `${p.id}: ${t}`);
-  assert.deepEqual(ingredientKeys(16), ['p1:16', 'p2:16']);
+  assert.deepEqual(ingredientKeys(16), ['p1:16']);
   assert.deepEqual(ingredientKeys(14), ['p1:14']);
   assert.deepEqual(ingredientKeys(32), ['p2:32']);
   assert.deepEqual([ingredientKeys(65), ingredientKeys(3), ingredientKeys(77), ingredientKeys(56), ingredientKeys(42), ingredientKeys(999)],
     [['metal:mercury'], ['gem:diamond'], ['reagent:pearl'], ['part:tooth'], ['reagent:troll-blood'], []]);
-  assert.deepEqual([keyTemplate('p2:16'), keyTemplate('p1:32'), keyTemplate('metal:mercury'), keyTemplate('reagent:ivory'), keyTemplate('gem:siege'), keyTemplate(null)], [16, null, 65, 76, null, null]);
+  assert.deepEqual([keyTemplate('p1:16'), keyTemplate('p1:32'), keyTemplate('metal:mercury'), keyTemplate('reagent:ivory'), keyTemplate('gem:siege'), keyTemplate(null)], [16, null, 65, 76, null, null]);
   const h = potionById('healing');
   const keys = ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'];
   assert.deepEqual(brewSpends(h, keys), keys.map((key) => ({ key, n: 1 })));
   assert.deepEqual(brewSpends(h, [...keys].reverse())?.length, 4, 'any order');
-  assert.deepEqual(brewSpends(h, ['p2:16', ...keys.slice(1)])?.[0], { key: 'p2:16', n: 1 }, 'the southern Red Berries too');
+  assert.equal(keyTemplate('p2:16'), null, 'the retired southern Red Berries row is no key');
+  assert.equal(brewSpends(h, ['p2:16', ...keys.slice(1)]), null);
   assert.equal(brewSpends(h, ['p1:9', ...keys.slice(1)]), null);
   assert.equal(brewSpends(h, keys.slice(1)), null);
   assert.equal(brewSpends(h, [...keys, 'metal:mercury']), null);
   assert.equal(brewSpends(h, 'p1:16'), null);
   assert.equal(brewSpends(null, keys), null);
   assert.deepEqual(brewSpends(potionById('purification'), ['gem:diamond', 'p2:31', 'reagent:ectoplasm', 'reagent:mummy-wrappings', 'part:tooth', 'reagent:rain-water', 'reagent:elixir-vitae', 'reagent:nectar']).length, 8, 'the eight-ingredient purification');
-  assert.deepEqual(brewKeys(h, (k) => ({ 'p2:16': 3, 'p1:16': 1 })[k] ?? 0), ['p2:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury']);
-  assert.deepEqual(brewKeys(h, () => 0)[0], 'p1:16', 'the northern on a tie');
+  assert.deepEqual(brewKeys(h, (k) => ({ 'p1:16': 3 })[k] ?? 0), keys);
+  assert.deepEqual(brewKeys(h, () => 0), keys, 'the same rows when none is held');
   assert.deepEqual(POTIONS.filter((p) => !brewFirstPays(p)).map((p) => p.id), ['waterBreathing', 'levitation']);
   assert.equal(brewFirstPays(null), false);
 });
@@ -136,8 +137,10 @@ test('PROF12 law: THE BREW - its potions (CRAFT-PAYS: two below Journeyman, two 
   assert.deepEqual(potentEffect(e, 40), { ...e, magnitudeBaseLow: 7, magnitudeBaseHigh: 7, magnitudeLevelBase: 13, magnitudeLevelHigh: 13 });
   assert.equal(potentEffect(e, 30), e, 'a share no brew makes moves nothing');
   const h = potionById('healing'), inv = potionById('invisibility');
-  assert.deepEqual([brewXp(h, 0), brewXp(h, 0, true), brewXp(inv, 70), brewXp(h, 55)], [20, 20, 120, 5], 'a tier-1 brew past rank 55 quartered');   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp, brewFirstXp, workFirstXp), no longer a flat 500 - the brew's law no longer takes a first (brewFirstXp, beside it)
-  assert.deepEqual([brewFirstXp(h), brewFirstXp(inv), brewFirstXp(potionById('levitation'))], [3171, 3171, 0], 'Provisioning\'s share - none for the Apothecaries\' goods alone');
+  assert.deepEqual([brewXp(h, 0), brewXp(h, 0, true), brewXp(inv, 70), brewXp(h, 55)], [20, 20, 120, 5], 'a tier-1 brew past rank 55 quartered');   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp, workFirstXp), no longer a flat 500
+  // Alchemy's first-make is each effect a mix finds, a discovery: half the XP from the mixer's rank to the next - a
+  // potion's name is no first any more
+  assert.deepEqual([firstMakeXp('alchemy', 'restoreHealth', 0), firstMakeXp('alchemy', 'invisibility', 70), firstMakeXp('alchemy', 'restoreHealth', 50), firstMakeXp('alchemy', 'restoreHealth', 90), firstMakeXp('alchemy', 'restoreHealth', 100), firstMakeXp('alchemy', 'healing', 50)], [1, 267, 37, 1934, 0, 0]);
 });
 
 test('PROF12 law: THE TRANSMUTER (3.3; 4.1: "Mercury (Alchemy\'s Transmuter)"; AUDIT PROF12 E3, Mac: "2 + Mercury -> 1") - two of a metal and a Mercury make one of the next up the ladder (Tin, Copper, Silver, Gold, Platinum) at the alchemy station, no XP, its door the choice at 100; the Transmuter\'s card chosen', () => {
@@ -235,7 +238,7 @@ test('AUDIT PROF12 A3 law (Mac: "Potent lasts longer"): the fourteen potions who
 test('AUDIT PROF12 E3 law (Mac: "2 + Mercury -> 1"): the Transmuter\'s recipe is two of a metal and a Mercury for one of the next, and its card says so', () => {
   assert.equal(TRANSMUTE_IN, 2);
   for (const r of TRANSMUTE_RECIPES) assert.deepEqual(r.inputs.map((i) => i.n), [2, 1], r.id);
-  assert.equal(SPECIALISATIONS.provisioning[100].find((sp) => sp.id === 'transmuter')?.text, 'Two of a metal and a Mercury make one of the next metal up.');   // PIN MOVED (CRAFT3): SPECIALISATIONS is keyed by track - the Transmuter's card stands under Provisioning, Alchemy's craft
+  assert.equal(SPECIALISATIONS.alchemy[100].find((sp) => sp.id === 'transmuter')?.text, 'Two of a metal and a Mercury make one of the next metal up.');   // the Transmuter's card stands under Alchemy, a craft of its own
 });
 
 test('AUDIT PROF-541 B1 law: a cauldron is its recipe\'s own ingredients - DFU\'s int32 hash collides (a Purification with Jade for its Diamond: 4 9 17 27 33 60 62 63; a Healing of 17 19 62 65), and a collision answers no potion; the recipe\'s own, in any order, still does', () => {

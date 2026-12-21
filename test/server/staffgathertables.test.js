@@ -13,18 +13,18 @@ import { STAFF_ROUTES, MAX_BODY_BYTES } from '../../server-account/src/service.j
 import { STAFF_READ_ROUTES } from '../../server-account/src/staff.js';
 import { GATHER_TABLES_ROUTES, GATHER_LOG_MOST, GATHER_SAVE_BODY_MAX, gatherChoices, provinceClimates } from '../../server-account/src/staffGatherTables.js';
 import { commonTablesOf, COMMON_DEFAULTS } from '../../src/net/commonNodes.js';
-import { COMMON_TIER_MOST } from '../../src/net/commonDraws.js';
+import { COMMON_TIER_MOST, COMMON_WEIGHT_MOST } from '../../src/net/commonDraws.js';
 import { tamrielClimateAt } from '../../src/world/tamriel/tamrielGround.js';
 import { tamrielFrameInBay, inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { tamrielBiomeAt } from '../../src/world/tamriel/tamrielBiomes.js';
 import { PROVINCE_OF_ID } from '../../src/world/tamriel/tamrielLand.js';
 import { theatreAt } from '../../src/world/worldWide/worldGrid.js';
 import { GATHER_NOTE_MOST } from '../../server-account/src/gatherTables.js';
-import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE, SURVEYOR_MULT_MOST, regionalTablesOf } from '../../src/net/regionalNodes.js';
+import { REGIONAL_DEFAULTS, REGIONAL_TIER_CHANCE, SURVEYOR_MULT_MOST, regionalTablesOf, regionalTablesToSave } from '../../src/net/regionalNodes.js';
 import { regionalFromOf } from '../../src/net/regionalVersions.js';
 import { MINED_KEYS } from '../../src/net/professionLaw.js';
 import { CLIMATES, BAY_REGION_COUNT, regionOfTheatre } from '../../src/formats/mapsTables.js';
-import { asSaved, oreAt, regionHolding } from '../regionalTables.mjs';
+import { asSaved, oreAt, herbAt, regionHolding } from '../regionalTables.mjs';
 
 const stood = standInDiscord();
 after(() => stood.restore());
@@ -40,7 +40,7 @@ const SAVE = '/v1/staff/gather-tables/save';
 /** Hammerfell's region past the Bay, and Wayrest's in it. */
 const HAMMERFELL = regionOfTheatre(2);
 const WAYREST = 23;
-/** A tier 3 herb the code's own tables give homes. */
+/** An Uncommon herb the code's own tables give homes. */
 const WHITE_ROSE = 22;
 
 /** The code's own tables where `region` holds Ebony as well, at a main source's chance. @param {number} region */
@@ -87,9 +87,9 @@ test('the Gathering tab is a grant of its own that no position holds; it reads a
   assert.ok(!STAFF_READ_ROUTES.has(SAVE), 'a save is an act');
 });
 
-test('what the tables may name: every raw tier 4 to 6 ore, metal and log the code takes, and every plant, named', () => {
+test('what the tables may name: every raw tier 4 to 6 ore, metal and log the code takes, and every plant, named, at its land\'s rarity', () => {
   const { materials, herbs } = gatherChoices();
-  const takes = (/** @type {object} */ resource) => regionalTablesOf(regionHolding(WAYREST, [{ chance: 0, climates: [], ...resource }])) !== null;
+  const takes = (/** @type {object} */ resource) => regionalTablesToSave(regionHolding(WAYREST, [{ chance: 0, climates: [], ...resource }])) !== null;
   for (const choice of materials) {
     assert.ok(/^(ore|metal):/.test(choice.material) ? choice.kind === 'vein' : choice.kind === 'tree' && /^log:/.test(choice.material), choice.material);
     assert.ok([4, 5, 6].includes(choice.tier) && choice.name, choice.material);
@@ -104,9 +104,12 @@ test('what the tables may name: every raw tier 4 to 6 ore, metal and log the cod
     const offered = resource.kind === 'herb' ? herbs.some((choice) => choice.herb === resource.herb) : materials.some((choice) => choice.material === resource.material);
     assert.ok(offered, `${JSON.stringify(resource)} the code's own`);
   }
-  for (const choice of herbs) assert.ok(takes({ kind: 'herb', herb: choice.herb }), `plant ${choice.herb}`);
+  for (const choice of herbs) assert.ok(takes({ kind: 'herb', herb: choice.herb, tier: choice.rarity, weight: 1 }), `plant ${choice.herb}`);
+  assert.ok(!takes({ kind: 'herb', herb: WHITE_ROSE }), 'a herb row by chance alone, as before herbs drew by weight');
+  assert.equal(herbs.length, 107, 'every herb the land grows');
   assert.ok(!materials.some((choice) => /^(ingot|plank|wood):/.test(choice.material)), 'never an ingot, a plank or Heartwood');
-  assert.deepEqual(herbs.find((choice) => choice.herb === WHITE_ROSE), { herb: WHITE_ROSE, name: 'White Rose' });
+  assert.deepEqual(herbs.find((choice) => choice.herb === WHITE_ROSE), { herb: WHITE_ROSE, name: 'White Rose', rarity: 2 });
+  assert.deepEqual(herbs.find((choice) => choice.herb === 786), { herb: 786, name: 'Hist Sap', rarity: 5 }, 'a herb of the land\'s own');
   assert.equal(gatherChoices(), gatherChoices(), 'worked out once');
 });
 
@@ -199,6 +202,8 @@ test("an Admin reads none saved, saves past the Bay and in it, and is refused a 
       [{ tables: pastBay, note: 'x'.repeat(GATHER_NOTE_MOST + 1) }, 'staff-note'],
       [{ tables: { ...pastBay, surveyor: SURVEYOR_MULT_MOST + 1 }, note: 'too much' }, 'gather-tables-bad'],
       [{ tables: regionHolding(HAMMERFELL, [oreAt('ingot:ebony', 0.5, [])]), note: 'an ingot' }, 'gather-tables-bad'],
+      [{ tables: regionHolding(WAYREST, [{ kind: 'herb', herb: WHITE_ROSE, chance: 1 / 6, climates: [CLIMATES.Mountain] }]), note: 'a herb by chance' }, 'gather-tables-bad'],
+      [{ tables: regionHolding(WAYREST, [herbAt(WHITE_ROSE, 2, COMMON_WEIGHT_MOST + 1, [CLIMATES.Mountain])]), note: 'too heavy' }, 'gather-tables-bad'],
       [{ tables: { ...pastBay, common: { ...pastBay.common, vein: { ...pastBay.common.vein, [CLIMATES.Mountain]: [{ material: 'ore:ebony', weight: 1 }] } } }, note: 'Ebony common' }, 'gather-tables-bad'],
       [{ tables: { ...pastBay, common: { ...pastBay.common, tree: {} } }, note: 'no trees' }, 'gather-tables-bad'],
       [{ tables: asSaved(REGIONAL_DEFAULTS), note: "the code's own" }, 'gather-tables-same'],

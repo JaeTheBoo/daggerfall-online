@@ -65,7 +65,7 @@ test('Specialize press: a craft at rank 50 with a place free shows it; the first
   try {
     t.open('smithing');
     assert.equal(t.press()?.textContent, 'Specialize in Smithing');
-    assert.match(t.text(), /Smithing stops at rank 50 until you specialize in it\. You can specialize in 2 crafts\./);
+    assert.match(t.text(), /Smithing stops at rank 50 until you specialize in it\. You can specialize in 3 crafts\./);
     assert.match(t.text(), /25,000 \/ 26,009 XP - specialize in it to pass rank 50/);
     await t.press().onclick();
     assert.equal(t.press()?.textContent, 'Press again to specialize in Smithing.');
@@ -73,15 +73,15 @@ test('Specialize press: a craft at rank 50 with a place free shows it; the first
     await t.press().onclick();
     assert.deepEqual(t.places(), ['smithing']);
     assert.equal(t.press(), null, 'specialized: the press is gone');
-    assert.match(t.text(), /Crafts you specialize in: 2 of 2/);
+    assert.match(t.text(), /Crafts you specialize in: 2 of 3/);
     assert.match(t.text(), /You specialize in Smithing and Building\./);
   } finally {
     t.done();
   }
 });
 
-test('Specialize press: never shown with both places taken, below rank 50, past it, or on a gathering track (mutants: the count unread; the rank unread)', async () => {
-  const t = await stood({ smithing: 60, building: 55, outfitting: 50, provisioning: 49, mining: 50 });
+test('Specialize press: never shown with every place taken, below rank 50, past it, or on a gathering track (mutants: the count unread; the rank unread)', async () => {
+  const t = await stood({ smithing: 60, building: 55, enchanting: 51, outfitting: 50, provisioning: 49, mining: 50 });
   try {
     for (const profession of ['outfitting', 'provisioning', 'smithing', 'mining']) {
       t.open(profession);
@@ -99,9 +99,9 @@ test('Specialize press: a refusal is said under it on its own craft\'s page (mut
     t.book.specialize = async () => ({ ok: false, error: 'prof-specialize-full' });
     await t.press().onclick();
     await t.press().onclick();
-    assert.match(t.text(), /You already specialize in two crafts\./);
+    assert.match(t.text(), /You already specialize in three crafts\./);
     t.open('outfitting');
-    assert.doesNotMatch(t.text(), /You already specialize in two crafts\./, 'said on its own craft alone');
+    assert.doesNotMatch(t.text(), /You already specialize in three crafts\./, 'said on its own craft alone');
   } finally {
     t.done();
   }

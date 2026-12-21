@@ -1,21 +1,18 @@
 // @ts-check
 // The Gathering tab's common tables in the edit: one section a climate, each listing the ores, trees and herbs a node
 // there draws where it draws none of its region's rare ones. Each entry has a weight and the share it draws at on read
-// ground, a herb its tier too; entries may be taken out and added. Above them the Every climate panel changes one entry
+// ground, a herb its rarity too; entries may be taken out and added. Above them the Every climate panel changes one entry
 // in every climate's table at once. The tab (gatherTablesTab.js) holds the edit and wires this in.
 import { h, fill } from './dom.js';
 import {
-  RESOURCE_KINDS, CLIMATE_CHOICES, commonChoices, choiceWords, commonWords, entryKey, newCommonEntry, draftCommon,
+  RESOURCE_KINDS, CLIMATE_CHOICES, RARITY_CHOICES, rarityWords, commonChoices, choiceWords, commonWords, entryKey, newCommonEntry, draftCommon,
   sharesByKey, shareWords,
 } from './gatherTablesModel.js';
 import {
   climateCountWords, commonAcross, commonAcrossWords, commonHolders, commonAcrossWeight, commonAcrossScale, commonAcrossTier,
   commonAcrossAdd, commonAcrossTakeOut, commonDoneWords,
 } from './gatherCommonAcrossModel.js';
-import { BASE_HERB_TIERS, COMMON_WEIGHT_MOST, NODE_TIER_WEIGHTS, PINE_SHARE, PINE_WOOD, needsPine } from '../../src/net/commonDraws.js';
-
-/** The herbs' base tiers, each a common herb may grow at. */
-const HERB_TIERS = Array.from({ length: BASE_HERB_TIERS }, (_, index) => index + 1);
+import { COMMON_WEIGHT_MOST, HERB_RARITY_WEIGHTS, NODE_TIER_WEIGHTS, PINE_SHARE, PINE_WOOD, needsPine } from '../../src/net/commonDraws.js';
 
 /**
  * @param {{ draft: () => any, setDraft: (next: any) => void, choices: () => { commonMaterials: any[], herbs: any[] },
@@ -53,16 +50,16 @@ export function createCommonEdit({ draft, setDraft, choices, nameOf, changed, se
       entry.weight = field.value;
       onChange();
     });
-    return h('label', { hint: `Scales its part of its tier's weight, from above 0 up to ${COMMON_WEIGHT_MOST}.` }, 'Weight x', field);
+    return h('label', { hint: `Scales its tier's or rarity's weight, from above 0 up to ${COMMON_WEIGHT_MOST}.` }, 'Weight x', field);
   }
 
-  /** A select of the herbs' base tiers, on `selected`. @param {number} selected @param {string} label */
+  /** A select of the herbs' rarities, on `selected`. @param {number} selected @param {string} label */
   const tierOptions = (selected, label) =>
-    h('select', { 'aria-label': label }, ...HERB_TIERS.map((tier) => h('option', { value: String(tier), selected: tier === selected, text: `Tier ${tier}` })));
+    h('select', { 'aria-label': label }, ...RARITY_CHOICES.map((rarity) => h('option', { value: String(rarity.tier), selected: rarity.tier === selected, text: rarity.name })));
 
-  /** A herb's tier: one of the base tiers it may grow at. */
+  /** A herb's rarity: its tier, Common to Fabled. */
   function tierSelect(entry, onChange) {
-    const select = tierOptions(entry.tier, 'Tier');
+    const select = tierOptions(entry.tier, 'Rarity');
     select.addEventListener('change', () => {
       entry.tier = Number(select.value);
       onChange();
@@ -70,7 +67,7 @@ export function createCommonEdit({ draft, setDraft, choices, nameOf, changed, se
     return select;
   }
 
-  /** One kind's table on a climate: each entry with its tier, weight, share and Take out, then what may be added. */
+  /** One kind's table on a climate: each entry with its tier or rarity, weight, share and Take out, then what may be added. */
   function kindBlock({ kind, name }, climate) {
     const table = tableOf(kind, climate);
     if (!table) return [];
@@ -186,7 +183,7 @@ export function createCommonEdit({ draft, setDraft, choices, nameOf, changed, se
 
   /**
    * The Every climate panel: one entry, how the climates hold it and each climate that does as the edit stands, and
-   * what changes it in each of them. Its weight and tier start as the climates' own where they all agree.
+   * what changes it in each of them. Its weight and rarity start as the climates' own where they all agree.
    */
   function acrossPanel() {
     const every = everyChoice();
@@ -202,7 +199,7 @@ export function createCommonEdit({ draft, setDraft, choices, nameOf, changed, se
     const startWeight = across.weights.length === 1 ? across.weights[0].value : across.climates ? '' : '1';
     const weightBox = h('input', { type: 'text', inputmode: 'decimal', value: startWeight, 'aria-label': 'Weight in every climate', class: 'short' });
     const factorBox = h('input', { type: 'text', inputmode: 'decimal', value: '', 'aria-label': 'Scale every weight by', class: 'short' });
-    const tierBox = kind === 'herb' ? tierOptions(across.tiers.length === 1 ? across.tiers[0].value : 1, 'Tier in every climate') : null;
+    const tierBox = kind === 'herb' ? tierOptions(across.tiers.length === 1 ? across.tiers[0].value : 1, 'Rarity in every climate') : null;
     const select = acrossSelect();
     const summary = h('span', { class: 'dim' });
     const holders = h('div', { class: 'gatherholders' });
@@ -223,18 +220,18 @@ export function createCommonEdit({ draft, setDraft, choices, nameOf, changed, se
       h('div', { class: 'actform' }, select, summary),
       holders,
       h('div', { class: 'actform' },
-        h('label', { hint: `Scales its part of its tier's weight, from above 0 up to ${COMMON_WEIGHT_MOST}.` }, 'Weight x', weightBox),
+        h('label', { hint: `Scales its tier's or rarity's weight, from above 0 up to ${COMMON_WEIGHT_MOST}.` }, 'Weight x', weightBox),
         button('Set where held', 'Sets this weight in every climate that holds it.', () =>
           takeAcross(commonAcrossWeight(draft(), kind, key, weightBox.value), `Weight set to x${weightBox.value.trim()} in`, none)),
         h('label', null, 'Scale by x', factorBox),
         button('Scale', 'Multiplies its weight in every climate that holds it, so each keeps its share of the others.', () =>
           takeAcross(commonAcrossScale(draft(), kind, key, factorBox.value), `Scaled by x${factorBox.value.trim()} in`, none))),
       tierBox && h('div', { class: 'actform' },
-        h('label', null, 'Tier ', tierBox),
-        button('Set tier where held', 'Sets this tier in every climate that holds it.', () =>
-          takeAcross(commonAcrossTier(draft(), key, tierOf()), `Tier set to ${tierOf()} in`, none))),
+        h('label', null, 'Rarity ', tierBox),
+        button('Set rarity where held', 'Sets this rarity in every climate that holds it.', () =>
+          takeAcross(commonAcrossTier(draft(), key, tierOf()), `Rarity set to ${rarityWords(tierOf())} in`, none))),
       h('div', { class: 'actform' },
-        button('Add where missing', `Adds it at the weight${tierBox ? ' and tier' : ''} above to every climate whose ${kind === 'vein' ? 'ores' : `${kind}s`} lack it.`, () =>
+        button('Add where missing', `Adds it at the weight${tierBox ? ' and rarity' : ''} above to every climate whose ${kind === 'vein' ? 'ores' : `${kind}s`} lack it.`, () =>
           takeAcross(commonAcrossAdd(draft(), picked, weightBox.value, tierOf()), 'Added to', 'Every climate holds it already.')),
         button('Take out everywhere', 'Takes it out of every climate, but where it is the only one. Nothing is saved until you save the edit.', () =>
           takeAcross(commonAcrossTakeOut(draft(), kind, key), 'Taken out of', none))));
@@ -255,8 +252,10 @@ export function createCommonEdit({ draft, setDraft, choices, nameOf, changed, se
     const climates = CLIMATE_CHOICES.filter((choice) => RESOURCE_KINDS.some(({ kind }) => tableOf(kind, choice.id)));
     fill(
       el,
-      h('p', { class: 'dim', text: "A node that draws none of its region's rare resources draws one of these. It draws a tier first, then an entry of that tier." }),
-      h('p', { class: 'dim', text: `Tiers 1 to ${NODE_TIER_WEIGHTS.length} weigh ${NODE_TIER_WEIGHTS.join(', ')}. A weight scales its part of its tier. A share counts every herb as in season.` }),
+      h('p', { class: 'dim', text: "An ore or tree node that draws none of its region's rare ones draws one of these. It draws a tier first, then an entry of that tier." }),
+      h('p', { class: 'dim', text: `Tiers 1 to ${NODE_TIER_WEIGHTS.length} weigh ${NODE_TIER_WEIGHTS.join(', ')}. A weight scales its part of its tier.` }),
+      h('p', { class: 'dim', text: `A herb patch draws once over these herbs and its region's own. Each weighs its rarity's weight times its own.` }),
+      h('p', { class: 'dim', text: `${RARITY_CHOICES.map((rarity) => `${rarity.name} weighs ${HERB_RARITY_WEIGHTS[rarity.tier - 1]}`).join(', ')}. A share counts every herb as in season.` }),
       (acrossShown = acrossPanel()),
       ...climates.map((choice) => climateSection(choice.id, choice.name)),
     );

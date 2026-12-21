@@ -633,8 +633,8 @@
   {
     "name": "dayrich-gold-unmoved",
     "file": "src/scenes/roomBaseRoll.js",
-    "old": "richerGold(generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale }), place.richness);",
-    "new": "generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale });",
+    "old": "richerGold(generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale, plantDraw }), place.richness);",
+    "new": "generateItems(place.lootKey, { level, gender }, rolls, { itemChanceScale, plantDraw });",
     "tests": [
       "test/world/dungeonrichness.test.js"
     ]

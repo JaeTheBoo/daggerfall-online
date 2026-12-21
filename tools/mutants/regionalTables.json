@@ -104,28 +104,28 @@
   {
     "name": "REGIONAL-TABLES-a-resource-twice",
     "file": "src/net/regionalNodes.js",
-    "old": " || new Set(resources.map(resourceKey)).size !== resources.length",
+    "old": "  if (new Set(resources.map(resourceKey)).size !== resources.length) return null;\n",
     "new": "",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
-    "why": "A region that names a material or a herb twice is refused."
+    "why": "A region that names a material, or a herb at one rarity, twice is refused."
   },
   {
     "name": "REGIONAL-TABLES-herbs-alike",
     "file": "src/net/regionalNodes.js",
-    "old": "(resource.kind === 'herb' ? `plant ${resource.herb}` : resource.material)",
-    "new": "(resource.kind === 'herb' ? 'plant' : resource.material)",
+    "old": "(resource.kind === 'herb' ? `plant ${resource.herb} at ${resource.tier}` : resource.material)",
+    "new": "(resource.kind === 'herb' ? `plant ${resource.herb}` : resource.material)",
     "tests": [
       "test/net/regionalnodes.test.js"
     ],
-    "why": "Two herbs are two resources of their region, not one named twice."
+    "why": "One herb at two rarities is two resources of its region, not one named twice."
   },
   {
     "name": "REGIONAL-TABLES-a-herb-no-plant",
     "file": "src/net/regionalNodes.js",
-    "old": "PLANTS.has(saved.herb) ?",
-    "new": "Number.isInteger(saved.herb) ?",
+    "old": "    const ok = PLANTS.has(saved.herb) && herbTierOk(saved.tier)",
+    "new": "    const ok = Number.isInteger(saved.herb) && herbTierOk(saved.tier)",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
@@ -164,12 +164,12 @@
   {
     "name": "REGIONAL-TABLES-the-herb-homes-the-code-s",
     "file": "src/net/regionalNodes.js",
-    "old": "heldOn('herb', climate, region, tables)",
-    "new": "heldOn('herb', climate, region, REGIONAL_DEFAULTS)",
+    "old": "(resourcesOf(region, tables).filter((resource) => resource.kind === 'herb'",
+    "new": "(resourcesOf(region, REGIONAL_DEFAULTS).filter((resource) => resource.kind === 'herb'",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
-    "why": "A herb's homes are the tables'."
+    "why": "A region's herbs are the tables'."
   },
   {
     "name": "REGIONAL-TABLES-in-force-without-the-lead",
@@ -462,21 +462,10 @@
     "why": "A node's rare find draws by the tables."
   },
   {
-    "name": "REGIONAL-TABLES-the-home-herb-chance-the-code-s",
-    "file": "src/net/nodeLaw.js",
-    "old": "< draw.chance);",
-    "new": "< 1 / 6);",
-    "tests": [
-      "test/net/regionalversions.test.js",
-      "test/net/regionalnodes.test.js"
-    ],
-    "why": "A home herb's chance is the tables' for that herb in that region."
-  },
-  {
     "name": "REGIONAL-TABLES-the-patch-s-homes-the-code-s",
     "file": "src/net/nodeLaw.js",
-    "old": "homeHerbDraws(climate, region, tables) : []",
-    "new": "homeHerbDraws(climate, region) : []",
+    "old": "  return herbDrawsOn(everywhere, regionHerbs(climate, region, tables));",
+    "new": "  return herbDrawsOn(everywhere, regionHerbs(climate, region, REGIONAL_DEFAULTS));",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
@@ -515,8 +504,8 @@
   {
     "name": "REGIONAL-TABLES-the-writ-herbs-the-code-s",
     "file": "src/net/nodeLaw.js",
-    "old": "homeHerbs(p.climate, region, tables).forEach",
-    "new": "homeHerbs(p.climate, region).forEach",
+    "old": "    const herbs = herbTableAt(p?.climate, region, read, tables);",
+    "new": "    const herbs = herbTableAt(p?.climate, region, read);",
     "tests": [
       "test/net/regionalversions.test.js"
     ],
@@ -844,13 +833,14 @@
     "why": "Each regional material rolls on its own roll."
   },
   {
-    "name": "REGIONAL-TABLES-a-herb-roll-shared",
-    "file": "src/net/nodeLaw.js",
-    "old": "unit('herb', x, y, seed, slot, REGIONAL_ROLL_K + draw.index)",
-    "new": "unit('herb', x, y, seed, slot, REGIONAL_ROLL_K)",
+    "name": "REGIONAL-TABLES-the-herb-weight-the-code-s",
+    "file": "src/net/regionalNodes.js",
+    "old": ".map(({ herb, tier, weight }) => ({ herb, tier, weight }));",
+    "new": ".map(({ herb, tier }) => ({ herb, tier, weight: 1 }));",
     "tests": [
-      "test/net/regionalnodes.test.js"
+      "test/net/regionalversions.test.js",
+      "test/net/regionalbook.test.js"
     ],
-    "why": "Each home herb rolls on its own roll."
+    "why": "A region's herb weighs what the tables say."
   }
 ]

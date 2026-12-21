@@ -65,7 +65,8 @@ origin (`src/net/profBook.js` `workable`), the most walled first (`STATION_ORIGI
 (`ensureInStores`), all inputs covered before any move; a shortfall nothing covers says "You do not have that many - in
 your Stores, your Materials Bag and your pack together." A smelt's product comes out carried. A writ, a seat writ, a
 gift to a town and the market move counted own and bought units alone (`WRIT_ORIGINS`). A writ's card names held units
-that cannot fill it. DFU's potion maker reads the bag after the cart (`src/scenes/worldModes.js`); the campfire's Cook
+that cannot fill it. The Potion Maker works the same three, and offline DFU's potion maker reads the bag after the cart
+(`src/scenes/potionMakerHost.js`); the campfire's Cook
 food reads the pack's raw food, then the bag's, and puts the cooked food in the pack.
 
 **One save a batch** (`depositMany`). Every take in a batch is stamped in the save (`entity.bagTakes`), one realm

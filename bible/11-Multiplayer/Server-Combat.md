@@ -604,7 +604,8 @@ the client's clock against the server's.
 - **A whole blow** turns by Dawnward once its charges came, or by the Raven on its roll. Iron Hide's ward rises on a
   kill the server saw, the Reprieve when a blow takes the count across its line, and Gearward on its cooldown.
 - **A Shield** keeps at most the pool that the casts the server saw raised: the seat's own, or a mate's gift. Each
-  blow's claim is held to the share and cap the caster's own record gives (`06-Systems/Shield-Spell.md`).
+  blow's claim is held to the share and cap the caster's own record gives (`06-Systems/Shield-Spell.md`). A bottle's
+  Fire, Frost or Lightning Shield raises the pool too, at most 50, by the drinker's own rule (`bottleShield`).
 - **A death save** stands once its cooldown is past, and Unbroken halves the blows in the window after. The guild's
   mercy stands on the seed's roll under the rank.
 
@@ -1272,6 +1273,10 @@ Transfer gives its caster its share on the server. A spell the server reflected 
 (`SeatMagic.absorbed`) and sends it as a `gain` after the `harm`, credited to the count, and the page says the
 line from the frame's word (`landServed`).
 
+**The count on the target.** For each landing the count's health, magicka and their maxima are laid on the target
+itself (`lend`), and the maxima taken off after. The sheet's maxima are accessors whose setters write the record's
+stored maximum, so an assignment through the sheet would raise it at each landing.
+
 **The wards the server sees.** A foe's spell meets only what stands on the seat's target: Spell Resistance, Spell
 Absorption, an elemental resistance and Free Action, from five sources. A bottle of the seat's pack is the fifth
 (A bottle, below). The record's saved ones, each held to what
@@ -1281,8 +1286,8 @@ the record's level, read afresh at each landing and round (`heldWards`). A self 
 (`allyCastSpell`) and never merged with the seat's own.
 
 **What ends a hold.** A Cure Paralyzation the seat casts, or a mate gives, ends a paralysis the server holds. A
-Dispel Magic the seat casts ends every effect on its target. The sheet's own immunities count, as the chain reads
-them.
+Dispel Magic the seat casts ends every effect on its target, and credits the count what a temporary Drain on it took.
+The sheet's own immunities count, as the chain reads them.
 
 **A bottle.** A report names the recipe of each bottle its player drank (`p`), and the count hands each to the
 seat's magic (`SeatMagic.drank`). Its wards land as the page lands a bottle: no save, no chance roll
@@ -1291,6 +1296,14 @@ still holds one, on trust, until a newer sheet shows it gone (`owed`); or when t
 does not show yet (`granted`). So one bottle is one ward. Any other is refused and logged once a seat, and the
 page's own ward then keeps nothing off. The magic reads the seat's sheet at every report, so a record read again
 before the word comes still shows the bottle that left.
+
+**A bottle's keyed effects** (`06-Systems/Potion-Effects.md`) land on the target too, and the sheet every roll reads
+wears them (`wearBuffs`). So the server's blows read Fortify Attack and Blind, a foe's spell meets Weakness, and the
+maxima read a Fortify of a vital. A bottle lands at its most and takes the one-potion rule, as its page lands one
+online. What a Fortify of a vital raises is credited to the count (`_bottleSinks`). What a temporary Drain took is
+credited as it ends or is dispelled (`_givenBack`). An elemental shield stands its ward on the target and raises the
+count's Shield pool (The check, above). A report hands its bottles over before the maximum is read, so a raised maximum
+pays the report's rise.
 
 **What lingers.** A paralysis, a silence and a fatigue drain stay on the target and run in the room's rounds
 (`SeatMagic.step`, `ROUND_MS`). Each round's drain comes off the count, and an `fx` frame tells the seat what it
@@ -1310,7 +1323,8 @@ again. A seat with no carries keeps its wards in the room.
 
 **A buff.** The page writes the save's list of effects, so a seat's record reads none of its entries that raise an
 attribute (`seatBuffs.js` `toldOff`): no Fortify, no artifact's gain, no raised ceiling, and a disease's or a
-poison's map only where it lowers. The needs' map keeps what the needs give: a boon is five points of a stat its
+poison's map only where it lowers. Nor does it read any entry a potion's keyed effect lands as, helping or harming:
+the server wears the ones it judged, and a told one would count twice. The needs' map keeps what the needs give: a boon is five points of a stat its
 table names (`NEEDS_TOP`, from `needs.js` `BOON`), so a told entry lifts no stat past an honest one. The body's pace is read before, so movement is judged as it was.
 
 A Fortify Attribute the seat casts on itself or drinks lands on its target with the room's dice (`selfCast`), runs
@@ -1516,6 +1530,21 @@ none (`markOf`).
 
 The server loads no player, so Unleveled Loot's arms stay off there, except one: a body's gold is divided by the
 terms' level and multiplied by the mod's Luck roll, as a page divides it (`bible/06-Systems/Unleveled-Loot.md`).
+
+**The ground of a roll.** A body carries its own parts and its ground's herb, and a pile's plants are its ground's
+herbs (`bible/06-Systems/Potion-Mixing.md`). The server hands each roll the ground its container lies on
+(`game-server/src/lootGround.js`). A dungeon's is the ground above it, as its page names it (`dungeonWhere`); an
+abyss past the Bay lies on its pit's ground, so a dungeon's level holds the maps. A body in a cell of open country lies
+on its own map pixel. A page's own roll hands the same ground (`roomLootHost.js`), so its list is the server's.
+
+**A caster's potions.** A caster's body rolls its potions with its own finds, by the foe's level and marks, so the
+server's list holds them (`src/systems/loot/casterPotions.js`). No other loot door gives a potion online.
+
+**The tables a roll draws by.** Each room thread reads the gathering tables in force from the account service, with an
+ask signed by the grant key (`/v1/gs/gather-tables`, `src/net/gsGatherTablesLaw.js`). It keeps them as a page keeps
+them (`src/net/regionalBook.js`). Before a read lands, and with no grant key, the code's own tables stand. A roll
+draws by the tables in force when its container's terms were minted (`tm`). A page reads them from its own book
+(`pageTablesAt`), so a page and the server draw alike.
 
 **The list a client shows.** The list is the server's, and no client's roll of it is asked. A seat hears of a
 container with its base: the `s` of a `loot` frame, `[canon, g, pieces, h]`, ahead of the container's word or

@@ -79,6 +79,7 @@ import { carriedRestKind } from '../systems/party/partyRestLaw.js';   // CAMP-RO
 import { survivalFeed, installSurvivalGate } from '../systems/survival/env.js';   // SURV7: the needs' feed and the gate, composed from the entity   // ROAD-B B5: TickRest's per-frame poll (:357-360, :407-410)
 import { createNearbyScan, updateNearbyObjects, detectedMarkers, hasLiveDetector } from '../systems/nearbyObjects.js';   // X4: the Detect scan
 import { liveStat, maxFatigue, clampFatigue } from '../systems/statMods.js';
+import { swimBoost } from '../systems/spell/potionEffects.js';   // a potion's Swift Swim, read by the motor
 import { FALL_DAMAGE_THRESHOLD, FALL_HP_PER_METRE, CAPSULE_HEIGHT } from '../player/motor.js';   // AUDIT 62 F23: the standing capsule, the senses context's headless default
 import { FOOTSTEP_VOLUME } from '../systems/footsteps.js';   // AUDIT 58: PlayerFootsteps.FootstepVolumeScale (:30), which its one-shots carry too
 import { flashPlayerDamage } from '../ui/damageFlash.js';   // AUDIT 24 (wave 39): ShowPlayerDamage
@@ -894,6 +895,7 @@ export function motorStats(entity) {
     get running() { return skillValue(entity, SKILLS.Running); },
     get swimming() { return skillValue(entity, SKILLS.Swimming); },
     get stride() { return runStrideOf(entity); },
+    get swimBoost() { return swimBoost(entity); },   // a potion's Swift Swim
   };
 }
 

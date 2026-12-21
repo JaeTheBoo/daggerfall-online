@@ -102,9 +102,9 @@ test('RF6: the two parts join to ResolveItemLongName, arm for arm, over every mi
   assert.equal(itemNameParts(sword()).material, materialName(sword()), 'a plain sword shows its material');
   // and the arms that REPLACE or APPEND
   assert.equal(itemNameParts(createPotion(221871)).name, 'Potion of Stamina', '%po');
-  assert.equal(itemNameParts({ group: 'PlantIngredients1', templateIndex: 8 }).name, `${resolveItemName({ group: 'PlantIngredients1', templateIndex: 8 })} (northern)`);
-  assert.equal(itemNameParts({ group: 'PlantIngredients2', templateIndex: 3 }).name, `${resolveItemName({ group: 'PlantIngredients2', templateIndex: 3 })} (southern)`);
-  assert.equal(itemNameParts({ group: 'PlantIngredients1', templateIndex: 8 }, { differentiatePlantIngredients: false }).name, resolveItemName({ group: 'PlantIngredients1', templateIndex: 8 }));
+  for (const group of ['PlantIngredients1', 'PlantIngredients2']) {
+    assert.equal(itemNameParts({ group, templateIndex: 8 }).name, resolveItemName({ group, templateIndex: 8 }), 'a plant: its one name, no variant');
+  }
   const trap = { group: 'MiscItems', templateIndex: SOUL_TRAP_TEMPLATE, trappedSoulType: 23 };
   assert.match(itemNameParts(trap).name, /^Soul Trap \(.+\)$/, 'the soul appended');
   assert.equal(itemNameParts(letter, { getQuest }).name, questLetterName(letter, getQuest), 'the signoff');

@@ -64,12 +64,11 @@ test('CRAFT2 law: a station\'s patterns - the anvil 41 (17 weapons - SMITH-RRI\'
   assert.deepEqual(count('outfitting', ['leather', 'furnishings', 'tools']), [7, 9, 1]);
   assert.deepEqual([patternsOf(station('outfitting', 'clothing', 'MensClothing')).length, patternsOf(station('outfitting', 'clothing', 'WomensClothing')).length], [41, 35]);
   assert.deepEqual(patternsOf(COOKING_RECIPES).map((p) => [p.name, p.recipes.map((r) => r.madeOf)]), [
-    ['Hunter\'s Stew', ['northern Root Bulb', 'southern Root Bulb']], ['Fisherman\'s Supper', ['northern Green Leaves', 'southern Green Leaves']],
-    ['Orchard Tart', ['northern Yellow Berries', 'southern Yellow Berries']], ['Feast of the Hearth', ['']],
+    ['Hunter\'s Stew', ['']], ['Fisherman\'s Supper', ['']], ['Orchard Tart', ['']], ['Feast of the Hearth', ['']],
   ]);
   const sword = patternsOf(station('smithing', 'weapons')).find((p) => p.id === 'longsword');
   assert.deepEqual([sword.name, sword.recipes.map((r) => r.madeOf)], ['Longsword', ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric', 'Warforged']]);
-  assert.deepEqual(patternsOf(station('carpentry', 'arrows'))[0].recipes.map((r) => [r.id, r.madeOf]), [['arrows:north', 'northern Twigs'], ['arrows:south', 'southern Twigs'], ['arrows:harpy', 'Harpy Feathers']]);
+  assert.deepEqual(patternsOf(station('carpentry', 'arrows'))[0].recipes.map((r) => [r.id, r.madeOf]), [['arrows:north', 'Twigs'], ['arrows:harpy', 'Harpy Feathers']]);
   assert.equal(patternsOf(RECIPES).reduce((n, p) => n + p.recipes.length, 0), RECIPES.length, 'every recipe in one pattern');
   const profsOf = new Map();
   for (const r of RECIPES) profsOf.set(recipePattern(r), new Set([...(profsOf.get(recipePattern(r)) ?? []), r.profession]));
@@ -86,7 +85,7 @@ test('CRAFT2 law: the first-make 500 a pattern\'s at a tier - Adamantium, Ebony,
   assert.deepEqual(firstCraftKin(recipeById('ring:gold:ruby')), ['ring:gold', ...[...KINDS, 'pearl'].map((g) => `ring:gold:${g}`),
     ...['chipped', 'flawed', 'flawless', 'perfect'].flatMap((gr) => KINDS.map((g) => `ring:gold:${gr}-${g}`))], 'J7: a jewel\'s piece and base');
   assert.deepEqual(firstCraftKin(recipeById('ring:gold:perfect-diamond')), firstCraftKin(recipeById('ring:gold')), 'a graded gem\'s piece is the same first');
-  assert.deepEqual(firstCraftKin(recipeById('stew:south')), ['stew:north', 'stew:south'], 'R2-S7: a dish either herb\'s way');
+  assert.deepEqual(firstCraftKin(recipeById('stew:south')), ['stew:north'], 'R2-S7: a dish is one recipe, its retired southern id read as it');
   assert.equal(firstCraftKin(recipeById('wand:ghostwood:ruby')).length, 82, 'the two woods share tier 6');   // PIN MOVED (CLOTH-GEMS): 41 gems a wood
   assert.deepEqual([firstCraftKey(recipeById('kit:ebony')), firstCraftKey(null), firstCraftKin(null)], ['kit@6', null, []]);
   const kin = RECIPES.map((r) => firstCraftKin(r));
@@ -95,7 +94,7 @@ test('CRAFT2 law: the first-make 500 a pattern\'s at a tier - Adamantium, Ebony,
   const paying = RECIPES.filter(firstCraftPays);
   // the key as it stood (AUDIT PROF-541 J7 and R2-S7 - a jewel's piece and base, a dish its dish, every other recipe its id)
   const before = (r) => (r.kind === 'jewel' ? r.id.split(':').slice(0, 2).join(':') : r.kind === 'dish' ? r.product : r.id);
-  assert.deepEqual([paying.length, new Set(paying.map(before)).size, new Set(paying.map(firstCraftKey)).size], [1073, 587, 460], 'MEASURED: the recipes that pay a first, the firsts they paid, and the patterns\' at a tier');   // PIN MOVED (SMITH-RRI): two weapons at eleven metals, seven tiers   // PIN MOVED (CLOTH-GEMS): the 384 graded jewels pay, and no new first   // PIN MOVED (FIELD BUGS 2026-10-20h DEX-HIDES): the Wolf Pelt's and the Boar Hide's four skins pay a first each, kin of the Bat's and the Bear's at tier 2 (663, 561)
+  assert.deepEqual([paying.length, new Set(paying.map(before)).size, new Set(paying.map(firstCraftKey)).size], [1069, 586, 460], 'MEASURED: the recipes that pay a first, the firsts they paid, and the patterns\' at a tier');   // PIN MOVED (SMITH-RRI): two weapons at eleven metals, seven tiers   // PIN MOVED (CLOTH-GEMS): the 384 graded jewels pay, and no new first   // PIN MOVED (FIELD BUGS 2026-10-20h DEX-HIDES): the Wolf Pelt's and the Boar Hide's four skins pay a first each, kin of the Bat's and the Bear's at tier 2 (663, 561)
   const mixed = [...new Set(RECIPES.map(firstCraftKey))].filter((k) => { const pays = RECIPES.filter((r) => firstCraftKey(r) === k).map(firstCraftPays); return pays.includes(true) && pays.includes(false); });
   assert.deepEqual(mixed, [], 'FACT: AUDIT 32 S1 stands beside it - no pattern at a tier mixes the world\'s goods and the counter\'s');
   // D1 binds at most 100 parameters a statement: the craft's decision binds 16, two an input (a Heartwood's or a cracked
@@ -197,7 +196,7 @@ test('CRAFT2 workbench: the Arrows one pattern - its fletching chosen from what 
     assert.equal(p.rows().length, 1);
     p.rows()[0].onclick();
     assert.match(p.text(), /Arrows \(Harpy Feathers\) - rank 0/);
-    assert.deepEqual(p.made().map((b) => b.textContent), ['northern Twigs', 'southern Twigs', 'Harpy Feathers']);
+    assert.deepEqual(p.made().map((b) => b.textContent), ['Twigs', 'Harpy Feathers']);
     p.press('Furniture');
     p.rows().find((b) => b.textContent.startsWith('Fancy Double Bed')).onclick();
     assert.match(p.text(), /Fancy Double Bed - rank 40/);

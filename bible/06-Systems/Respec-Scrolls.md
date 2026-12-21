@@ -37,7 +37,7 @@ does; the second reads. The home takes one scroll (`profScroll`, a craft act the
 that read alone (`src/net/scrollVoucher.js`). The page then asks `POST /v1/prof/scroll` with the voucher.
 
 **The reset** (`server-account/src/profScroll.js`). One batch writes the read's row (`prof_scroll_reads`), sets a track
-past rank 50 to rank 50's XP, removes the craft's place (`prof_places`), and clears its rank-100 choice, that choice's
+past rank 50 to rank 50's XP on its own curve, removes the craft's place (`prof_places`), and clears its rank-100 choice, that choice's
 trial and free change, and a change waiting at 100. Rank 50's choice stays. If the lower Craft points no longer pay for
 the character's Firmament, the same batch clears it at no cost (`firmamentKeptWithin`). A read asked again answers as
 made.

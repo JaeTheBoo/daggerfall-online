@@ -44,7 +44,7 @@ import {
   createRandomReligiousItem,
   createRandomGem,
   createRandomClothing,
-  createRandomPotion,
+  foundPotion,
 } from './loot/loot.js';
 import { createRandomBook } from './books.js';
 import { setItemFields, mintCondition, isAmmunition } from './item/itemTemplates.js';
@@ -591,7 +591,7 @@ export function searchMinters(gender = 'male') {
     religious: (lv, r) => finish(createRandomReligiousItem(r)),
     gem: (lv, r) => finish(createRandomGem(r)),
     clothing: (lv, r) => finish(createRandomClothing(gender, r)),
-    potion: (lv, r) => createRandomPotion(r),
+    potion: (lv, r) => foundPotion(r),
     book: (lv, r) => {
       try {
         return createRandomBook(r);

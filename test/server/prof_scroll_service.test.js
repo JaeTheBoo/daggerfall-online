@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { standService } from '../accountDb.mjs';
 import { freshSave } from '../realmSeat.mjs';
-import { CRAFTS_ABOVE_JOURNEYMAN, JOURNEYMAN_RANK, craftXpCap, rankOfXp, xpForRank } from '../../src/net/professionLaw.js';
+import { CRAFTS_ABOVE_JOURNEYMAN, JOURNEYMAN_RANK, craftXpCap, rankOfXp, trackXpForRank, xpForRank } from '../../src/net/professionLaw.js';
 import { firmCostOf, packTree, pathTo } from '../../src/net/firmament/firmamentLaw.js';
 import { scrollRefusalTrue, scrollVoucherSig, scrollVoucherText } from '../../src/net/scrollVoucher.js';
 
@@ -51,9 +51,9 @@ test('prof scroll service: the state says the service reads scroll vouchers, and
 });
 
 test('prof scroll service: a read takes the craft back to rank 50, clears its rank-100 choice, and frees a place under the limit (mutants: reset not made; rank-100 choice kept)', async () => {
-  const t = await stood({ ranks: { smithing: 100, building: 60, outfitting: 50 }, more: { spec50: 'a50', spec100: 'b100', spec100_at: 5, free_respec: 3 } });
+  const t = await stood({ ranks: { smithing: 100, building: 60, enchanting: 55, outfitting: 50 }, more: { spec50: 'a50', spec100: 'b100', spec100_at: 5, free_respec: 3 } });
   const held = { ...t.ranksNow(), outfitting: 51 };
-  assert.equal(craftXpCap('outfitting', held), xpForRank(JOURNEYMAN_RANK + 1) - 1, 'a third craft is held below 51');
+  assert.equal(craftXpCap('outfitting', held), xpForRank(JOURNEYMAN_RANK + 1) - 1, 'a fourth craft is held below 51');
   const r = await t.read('smithing', await t.voucher(W1));
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.deepEqual([r.body.track.rank, r.body.track.xp], [JOURNEYMAN_RANK, RESET_XP]);
@@ -61,7 +61,15 @@ test('prof scroll service: a read takes the craft back to rank 50, clears its ra
   assert.deepEqual([Number(tr.xp), tr.spec50, tr.spec100, tr.spec100_at, Number(tr.free_respec)], [RESET_XP, 'a50', null, null, 1], 'rank 50\'s choice and its free change stay');
   assert.deepEqual(t.row(W1), { profession: 'smithing', made: 1 });
   const after = { ...t.ranksNow(), outfitting: 51 };
-  assert.ok(craftXpCap('outfitting', after) > xpForRank(JOURNEYMAN_RANK + 1), `with one craft past ${JOURNEYMAN_RANK} of ${CRAFTS_ABOVE_JOURNEYMAN}, a third may pass`);
+  assert.ok(craftXpCap('outfitting', after) > xpForRank(JOURNEYMAN_RANK + 1), `with two crafts past ${JOURNEYMAN_RANK} of ${CRAFTS_ABOVE_JOURNEYMAN}, a third may pass`);
+});
+
+test('prof scroll service: Alchemy goes back to its own rank 50, on its own curve (mutants: the shared curve read)', async () => {
+  const t = await stood({ ranks: { smithing: 60 } });
+  t.raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1)').run(t.mac.id, t.mac.character, 'alchemy', trackXpForRank('alchemy', 80));
+  const r = await t.read('alchemy', await t.voucher(W1));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual([r.body.track.rank, Number(t.track('alchemy').xp)], [JOURNEYMAN_RANK, trackXpForRank('alchemy', JOURNEYMAN_RANK)]);
 });
 
 test('prof scroll service: a read asked again answers as made and moves nothing; its voucher on another craft is used (mutants: voucher used twice)', async () => {

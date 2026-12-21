@@ -313,7 +313,7 @@ export function resolveHover(hit, { name = null, contents = null } = {}) {
   const acts = Array.isArray(named.actions) ? named.actions.filter((a) => a?.id != null && a.label) : [];
   // RENOWN1: a player's Renown rides the frame BESIDE the title, never in its text - the plaque boxes it left of the name
   // (ui/worldPlaque.js), as the name over their head does, and the signature below sees it
-  const renowned = (f) => { if (Number.isSafeInteger(named.renown) && named.renown > 0) f.renown = named.renown; return f; };
+  const renowned = (f) => { if (Number.isSafeInteger(named.renown) && named.renown > 0) f.renown = named.renown; return withEffects(f, named.effects); };
   if (acts.length) {
     const subs = [...(named.subs ?? [])];
     // Decorating keeps the verb wheel. A chest's goods ride under the title, so a hall still shows what it holds.
@@ -436,8 +436,16 @@ export function plaqueWindow(f, lit = -1, from = 0, max = HOVER_MAX) {
   return { frame: { ...f, rows: f.rows.slice(top, top + max), above: top, rest: n - top - max + (f.rest ?? 0) }, from: top };
 }
 
+/** An ingredient's effects ride the frame as `fx` (its plaque's boxes): each `{ text, harmful }`, `text` null while
+ *  unread. A namer that says none leaves the frame as it was. @param {any} f @param {unknown} effects */
+function withEffects(f, effects) {
+  if (Array.isArray(effects) && effects.length)
+    f.fx = effects.map((e) => ({ text: typeof e?.text === 'string' ? e.text : null, harmful: e?.harmful === true }));
+  return f;
+}
+
 export function frameSignature(f) {
   if (!f) return null;
   const rows = f.rows.map((r) => `${r.name}\u0002${r.stack}\u0002${r.rarity ?? ''}${r.mine ? '\u0002m' : ''}`).join('\u001f');   // PARTY-LOOT: a row's owner is painted, so it is signed
-  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}`;   // RENOWN1: the boxed Renown is painted, so it is signed; UXB1-N: a tone that changes repaints
+  return `${f.key}|${f.kind}|${f.renown ?? ''}|${f.title}|${f.subs.join('\u001f')}|${rows}|${f.rest}|${f.empty ? 'e' : ''}${f.tone ? `|${f.tone}` : ''}${f.fx ? `|fx:${f.fx.map((e) => `${e.text ?? '?'}${e.harmful ? '!' : ''}`).join('\u001f')}` : ''}`;   // an effect read at a new rank repaints; RENOWN1: the boxed Renown is painted, so it is signed; UXB1-N: a tone that changes repaints
 }

@@ -934,8 +934,8 @@
   {
     "name": "SURVTIERS-the-potion-cite-falls-short",
     "file": "src/systems/potions.js",
-    "old": "//    dungeonContext.js:\"drinkPotion: (key, potent)\", exterior.js:\"drinkPotion: (key, potent)\") and useItem.js:\"const drank = drinkPotion\"",
-    "new": "//    dungeonContext.js:\"drinkPotion: (key, potent)\", exterior.js:\"drinkPotion: (key, potent)\") and useItem.js:\"drinking and placing\"",
+    "old": "//    dungeonContext.js:\"drinkPotion: (key, potent, mix)\", exterior.js:\"drinkPotion: (key, potent, mix)\") and useItem.js:\"const drank = drinkPotion\"",
+    "new": "//    dungeonContext.js:\"drinkPotion: (key, potent, mix)\", exterior.js:\"drinkPotion: (key, potent, mix)\") and useItem.js:\"drinking and placing\"",
     "tests": [
       "test/scenes/citedrift.test.js"
     ],

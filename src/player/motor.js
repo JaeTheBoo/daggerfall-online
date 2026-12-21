@@ -518,9 +518,9 @@ export const LEVITATE_MOVE_SPEED = 4.0;      // LevitateMotor standardLevitateMo
 export const DIAGONAL_FACTOR = 0.7071;
 
 /** PlayerSpeedChanger.GetSwimSpeed, verbatim:
- *  base * (liveSwimming / 200) + base / 4. */
-export function swimSpeed(baseSpeed, swimmingSkill) {
-  return baseSpeed * (swimmingSkill / 200) + baseSpeed / 4;
+ *  base * (liveSwimming / 200) + base / 4. Times `boost`, a potion's Swift Swim (motorStats swimBoost): DFU has none. */
+export function swimSpeed(baseSpeed, swimmingSkill, boost = 1) {
+  return (baseSpeed * (swimmingSkill / 200) + baseSpeed / 4) * boost;
 }
 
 /**
@@ -928,7 +928,7 @@ export class PlayerMotor {
   _rideScale() { const k = this.rideSpeedScale; return Number.isFinite(k) && k > 0 ? k : 1; }
   /** GetSwimSpeed(GetBaseSpeed()) - LevitateMotor's swim: GetBaseSpeed skips the crouch arm while it swims. */
   swimSpeedNow() {
-    return swimSpeed(this._refreshWalkSpeed(), this.stats.swimming ?? 0);
+    return swimSpeed(this._refreshWalkSpeed(), this.stats.swimming ?? 0, this.stats.swimBoost ?? 1);
   }
 
   get levitating() { return this._levitating; }
@@ -3401,7 +3401,7 @@ export class PlayerMotor {
     // of the surface (KeepSurfaceCameraUnsunk) - so `sunk` goes false
     // while DFU's own gate, the host flag, stays true, and a proxy on
     // `sunk` would walk the swimmer at the full ground speed.
-    if (this.isPlayerSwimming && !this.waterWalking) speed = swimSpeed(speed, this.stats.swimming ?? 0);
+    if (this.isPlayerSwimming && !this.waterWalking) speed = swimSpeed(speed, this.stats.swimming ?? 0, this.stats.swimBoost ?? 1);
     if (this._rattleLeft > 0) speed *= this._rattleShare;   // TELL6e: a slam, a ring or a leap that landed rattles the walk
     this.speed = speed;   // UpdateSpeed writes the field the getter reads
     this._trackHalfSpeed(input, speed);

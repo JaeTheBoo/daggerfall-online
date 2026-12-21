@@ -2532,7 +2532,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // info panel asks for GetRandomTokens' dfRand draw (TextProvider
     // .cs:228); everything else keeps Random.Range's default.
     rows: (id, pick) => textRsc?.variantLinesById(id, pick ?? Math.random) ?? [],   // AUDIT 22 F2
-    drinkPotion: (key, potent) => magic.drinkPotion(key, potent),   // U44: DrinkPotion through the ONE cast engine; PROF12: a Potent potion's share
+    drinkPotion: (key, potent, mix) => magic.drinkPotion(key, potent, mix),   // U44: DrinkPotion through the ONE cast engine; PROF12: a Potent potion's share
     // QuestMachine.GetQuest - the use-click block
     // (DaggerfallInventoryWindow.cs:1673) and ResolveItemLongName's
     // quest-letter arm (ItemHelper.cs:338). The standalone `?dungeon`
@@ -3530,8 +3530,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // for the first Recall cast in a standalone dungeon. Every other
     // line in this file speaks through hudText, including the one four
     // below it.
-    onTeleport: () => {
-      if (opts.onTeleport) { opts.onTeleport(); return; }
+    onTeleport: (o) => {
+      if (opts.onTeleport) { opts.onTeleport(o); return; }
       hudText.add('(Recall pends in the standalone dungeon - the anchor machinery lives in the streaming ?world host)');
     },
     // X9: the creature dispel. This host is where undead and daedra

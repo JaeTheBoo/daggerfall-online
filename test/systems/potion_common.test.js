@@ -51,7 +51,7 @@ test('POTION-COMMON: an alchemist stocks 2 + a fifth of its quality a day, a gen
   assert.equal(alch.at(-1).potionRecipeKey, HEALING_RECIPE_KEY, 'the last row');
   const gen = stockShopShelf({ buildingType: BUILDING_TYPES.GeneralStore, quality: 20 }, { level: 5 }, { rolls: at(0.999), torchesFromItems: false });
   assert.equal(healing(gen), 3);
-  assert.match(rd('src/systems/shopStock.js'), /if \(shelfIndex === 0\) for \(let n = healingShelfCount\(buildingType, quality\); n > 0; n--\) add\(mintHealingPotion\(\)\);\n {2}return items;\n\}/, 'after every draw of the shelf, before it is handed back');
+  assert.match(rd('src/systems/shopStock.js'), /if \(shelfIndex === 0\)\n {4}for \(let n = healingShelfCount\(buildingType, quality\); n > 0; n--\) add\(mintHealingPotion\(\)\);\n {2}return items;\n\}/, 'after every draw of the shelf, before it is handed back');
   // AUDIT ECON P1: the shop's FIRST shelf alone - every shelf model is a container stocked whole, so the day's potions on
   // each made a shop of five shelves stock five days' worth; the counter sells from shelf 0 (openMerchantSell)
   const second = stockShopShelf({ buildingType: BUILDING_TYPES.Alchemist, quality: 10 }, { level: 5 }, { rolls: at(0.999), torchesFromItems: false, shelfIndex: 1 });

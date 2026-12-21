@@ -110,10 +110,10 @@ export function tideLine(region, now, next) {
   if (!land || !now) return null;
   return `The Tide in ${land} this week: ${tideName(now)} - ${TIDE_WORDS[now][0].toLowerCase()}${TIDE_WORDS[now].slice(1)}${next ? ` Next week: ${tideName(next)}.` : ''}`;
 }
-/** The land's gathering a Harvest raises (9.3: "gathering yields +25%") - every node on the ground: herbs, the basket,
+/** The land's gathering a Harvest raises (9.3: "gathering yields +25%") - every node on the ground: herbs and foods,
  *  wood, ore, stone. DECIDED: not the net, whose Tide is the Storm Season's, and never a body (it names no ground). */
-export const HARVEST_KINDS = Object.freeze(['herb', 'food', 'tree', 'vein', 'boulder']);
-/** A TIDE ON A GATHERING'S YIELD (9.3), by what is worked - `kind` a node's ('herb', 'food', 'tree', 'vein', 'boulder')
+export const HARVEST_KINDS = Object.freeze(['herb', 'tree', 'vein', 'boulder']);
+/** A TIDE ON A GATHERING'S YIELD (9.3), by what is worked - `kind` a node's ('herb', 'tree', 'vein', 'boulder')
  *  or 'haul' (the net): a Harvest a quarter more on the land's gathering, a Blight a quarter less on herbs and wood, a
  *  Storm Season half again on the net; else 1. The service asks it on confirmed ground alone, as the March's. */
 export function tideYield(tide, kind) {

@@ -15,7 +15,8 @@ import {
   isCraftTrack,
   rankOfXp,
   trackOf,
-  xpForRank,
+  trackRankOfXp,
+  trackXpForRank,
 } from '../../src/net/professionLaw.js';
 import { scrollRefusalSig, scrollVoucherTrue } from '../../src/net/scrollVoucher.js';
 
@@ -30,7 +31,7 @@ const readRow = (db, characterId, w) =>
 
 /**
  * Every known track's rank once craft `profession` stands at rank 50: the purse the Firmament is read against after
- * it, counted as the Firmament counts it (firmament.js pursesOf).
+ * it, counted as the Firmament counts it, on the shared scale (firmament.js pursesOf).
  * @param {any} db @param {string} playerId @param {string} characterId @param {string} profession
  * @returns {Promise<Record<string, number>>}
  */
@@ -40,7 +41,7 @@ async function ranksAfterReset(db, playerId, characterId, profession) {
   const ranks = {};
   for (const row of rows?.results ?? [])
     if (PROFESSIONS.some((p) => p.id === row.profession)) ranks[row.profession] = rankOfXp(Number(row.xp ?? 0));
-  ranks[profession] = JOURNEYMAN_RANK;
+  ranks[profession] = rankOfXp(trackXpForRank(profession, JOURNEYMAN_RANK));
   return ranks;
 }
 
@@ -81,14 +82,14 @@ export async function readProfScroll(ctx, player, env, body = {}) {
       .run();
     return settled(await readRow(db, character, voucher.w), error);
   };
-  const pastJourneyman = xpForRank(JOURNEYMAN_RANK + 1);
+  const pastJourneyman = trackXpForRank(profession, JOURNEYMAN_RANK + 1);
   for (let tries = 0; tries < READ_TRIES; tries++) {
     const before = await readRow(db, character, voucher.w);
     if (before) return settled(before, 'prof-scroll-used');
     if (!isCraftTrack(profession)) return refuse('prof-scroll-craft');
     const track = await trackRow(db, player.id, character, profession);
     const placed = Number(track?.past_journeyman ?? 0) === 1;
-    if (!holdsCraftPlace(rankOfXp(Number(track?.xp ?? 0)), placed)) return refuse('prof-scroll-rank');
+    if (!holdsCraftPlace(trackRankOfXp(profession, Number(track?.xp ?? 0)), placed)) return refuse('prof-scroll-rank');
     const ranks = await ranksAfterReset(db, player.id, character, profession);
     const firmament = await firmamentKeptWithin(ctx, player.id, character, ranks, nowS);
     try {
@@ -105,7 +106,7 @@ export async function readProfScroll(ctx, player, env, body = {}) {
             WHERE player = ?1 AND char_id = ?2 AND profession = ?3 AND (xp >= ?8
               OR EXISTS (SELECT 1 FROM prof_places q WHERE q.player = ?1 AND q.char_id = ?2 AND q.profession = ?3))`,
           )
-          .bind(player.id, character, profession, xpForRank(JOURNEYMAN_RANK), CLEARED_SPEC_RANK, freeBit(CLEARED_SPEC_RANK), nowS, pastJourneyman),
+          .bind(player.id, character, profession, trackXpForRank(profession, JOURNEYMAN_RANK), CLEARED_SPEC_RANK, freeBit(CLEARED_SPEC_RANK), nowS, pastJourneyman),
         mustChange(db),
         db.prepare('DELETE FROM prof_places WHERE player = ?1 AND char_id = ?2 AND profession = ?3').bind(player.id, character, profession),
         ...firmament.steps,

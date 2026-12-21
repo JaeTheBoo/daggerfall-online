@@ -665,7 +665,7 @@ import { registerContainerLootHandler } from '../systems/containerLoot.js';   //
 import { mintPieces, craftedText, CRAFT_KEPT_TEXT, BENCH_KEPT_TEXT, LOOM_KEPT_TEXT, MASON_KEPT_TEXT, isCraftedFurniture } from '../systems/smithItems.js';   // PROF3: a craft's pieces, minted into the pack; PROF4: furniture into the home's things; PROF11: the mason's word; SEAT2b part two: a siege work's
 import { COOK_KEPT_TEXT } from '../systems/smithItems.js';   // PROF9: the fire's word, a dish whose answer did not come
 import { JEWEL_KEPT_TEXT } from '../systems/smithItems.js';   // PROF10: the jeweller's bench's word, a piece whose answer did not come
-import { brewItems, brewedText } from '../systems/alchemyItems.js';   // PROF12: a brew's potions, DFU's own, into the pack
+import { potionsMadeOf, potionsMadeText } from '../systems/alchemyItems.js';   // PROF12: a brew's or a mix's potions, into the pack
 import { COOK_FIRE } from '../net/professionLaw.js';   // PROF9: the fire Cooking is done at - any lit one, no fee
 import { lodeMapMarks } from '../ui/lodeMapMark.js';   // MINE-PERKS: a Motherlode Sense's day's Motherlodes, on both maps and the Overworld
 import { seatEventBoard, eventNotice } from '../systems/eventNotices.js';   // EVENTS1: the event board's source, seated where it is made, and the one door an event's line goes through (never the chat)
@@ -1202,7 +1202,7 @@ import { createDeepWatersFish, createFishPictures, FISH_KEY_PREFIX } from './dee
 import { createEnemySpawner, ENEMY_ATTEMPTS_PER_PIXEL_PER_TICK, trySpawnTreasureGuards } from './deepWater/deepWatersEncounters.js';   // DW-E4: the deep's foes; DW-E5: and the wrecks' guards
 import { createUnderwaterLoot } from './deepWater/deepWatersLoot.js';   // DW-E5: the sunken loot
 import { TREASURE_PILE_ARCHIVE, RUBBLE_RECORDS, centroidLocal } from '../world/underwater/underwaterLoot.js';   // DW-E5: the pile's picture, the rubble, the anchor
-import { createRandomReligiousItem, createRandomJewellery, createRandomGem, createRandomPotion, createRandomClothing, createRandomWeapon, createRandomArmor } from '../systems/loot/loot.js';   // DW-E5: FillRandomItem's seven ItemBuilder calls
+import { createRandomReligiousItem, createRandomJewellery, createRandomGem, foundPotion, createRandomClothing, createRandomWeapon, createRandomArmor } from '../systems/loot/loot.js';   // DW-E5: FillRandomItem's seven ItemBuilder calls
 import { setItemFields, mintCondition } from '../systems/item/itemTemplates.js';   // DW-E5: the item constructor's name, value and condition
 import { registerItemUseHandler } from '../systems/item/itemTemplates.js';   // CSA-H: the boat items' UseItem on the item-use door
 import { mintBoatItem, mintShelfBoatUids, assignVariantsToShopItems, cargoLootTarget, BOAT_PARTS_TEMPLATE as CSA_PARTS_TEMPLATE, BOAT_DEED_TEMPLATE as CSA_DEED_TEMPLATE } from '../systems/comeSailAway/comeSailAwayItems.js';   // CSA-H: the two items, their shelf
@@ -2381,11 +2381,11 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  paid here - by the tab that mints it, on whichever answer lets it go (a kept craft settled a day later paid none). */
   const profMintCraft = (data, kept = null) => {
     if (kept?.fee > 0) { deductGold(playerEntity, Math.min(kept.fee, totalGoldAmount(playerEntity))); saveSoon.changed(); }
-    // PROF12: a brew's potions - DFU's own (systems/alchemyItems.js), into the pack; a kept brew's too, when its word comes
-    if (typeof data?.potion === 'string') {
-      const potions = brewItems(data);
+    // PROF12: a brew's or a mix's potions (systems/alchemyItems.js), into the pack; a kept one's too, when its word comes
+    const potions = potionsMadeOf(data);
+    if (potions) {
       for (const it of potions) addItem((playerEntity.items ??= []), it, 'back');
-      if (potions.length) { townTalk.say(`${brewedText(data)}.`); saveSoon.changed(); }
+      if (potions.length) { townTalk.say(potionsMadeText(data)); saveSoon.changed(); }
       return;
     }
     // PROF4: the home's things too - a crafted table waits there (DECOR2b's furnishings), never in the pack; arrows carry
@@ -4785,7 +4785,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   /** FillRandomItem's ItemBuilder call for a kind, minted as the constructor mints (the template's name, value, condition). */
   function dwLootItem(kind) {
     const level = Math.max(1, playerEntity.level | 0), gender = playerEntity.gender ?? 'male', roll = Math.random;
-    const item = kind === 'religious' ? createRandomReligiousItem(roll) : kind === 'potion' ? createRandomPotion(roll)
+    const item = kind === 'religious' ? createRandomReligiousItem(roll) : kind === 'potion' ? foundPotion(roll)
       : kind === 'jewellery' ? createRandomJewellery(roll) : kind === 'gem' ? createRandomGem(roll)
         : kind === 'clothing' ? createRandomClothing(gender, roll) : kind === 'weapon' ? createRandomWeapon(level, roll) : createRandomArmor(level, roll);
     return item ? mintCondition(setItemFields(item)) : null;
@@ -11239,7 +11239,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         townTalk.say('You cannot concentrate on that right now.');
       }
     },
-    onTeleport: () => teleportPrompt(),
+    onTeleport: (o) => (o?.recall ? recallToAnchor() : teleportPrompt()),   // a potion's Recall goes straight to the anchor
   });
   // E2: THE ENCHANTCTX MOUNT - the one place this host answers the
   // enchantment system's seams (setDefaultEnchantCtx folds under every
@@ -11911,7 +11911,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // U44: RecordLocationFromMap's reveal. DFU's own note key for the
     // map ITEM is `readMap`, the third caller of this one seam.
     revealMap: () => { const r = revealLocation('readMap'); return r ? r.shown || r.name : null; },   // L10N3e: record 499's %map is the place as shown (DaggerfallInventoryWindow.cs:1832); the gate is its canonical name (:1828), so a translation's empty row still reads as found
-    drinkPotion: (key, potent) => magic.drinkPotion(key, potent),   // U44: DrinkPotion through the ONE cast engine; PROF12: a Potent potion's share
+    drinkPotion: (key, potent, mix) => magic.drinkPotion(key, potent, mix),   // U44: DrinkPotion through the ONE cast engine; PROF12: a Potent potion's share
     // QuestMachine.GetQuest - the window's quest reach: the use-click
     // block (DaggerfallInventoryWindow.cs:1673) and ResolveItemLongName's
     // quest-letter arm (ItemHelper.cs:338) both go through it.
@@ -27223,7 +27223,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // host mounts raises the same 4000 box (Teleport.cs:81-98) rather
     // than its standalone refusal. The cast engine in THIS host
     // already routes to it; dungeon mode runs the context's own.
-    onTeleport: () => teleportPrompt(),
+    onTeleport: (o) => (o?.recall ? recallToAnchor() : teleportPrompt()),   // a potion's Recall goes straight to the anchor
     standLooseFoe: (mobileType, opts) => _standLooseFoe(mobileType, opts),   // AUDIT 68 S23-coven-punishment-interior-only: CreateFoeSpawner stands wherever the player is - the summoning punishments ride the enchantments' mode-routed stand
     canvas, renderer, player, cam, keys, latch, blocks,
     // V5: PlayerGPS, for CanRest. Only this host knows what kind of

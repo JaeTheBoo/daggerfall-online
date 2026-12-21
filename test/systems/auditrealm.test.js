@@ -24,6 +24,7 @@ import { CSA_ITEM_TEMPLATES } from '../../src/systems/comeSailAway/comeSailAwayI
 import { RRI_TEMPLATES, RRI_TEMPLATE_PATCHES } from '../../src/systems/roleplayRealismItems/rriItems.js';
 import { FORAGING_TEMPLATES } from '../../src/systems/foraging/foragingLaw.js';   // MERGE 2: the professions branch's two registrars (FORAGE1, PROF2-PROF4)
 import { MINING_TEMPLATE_ROWS, WOOD_TEMPLATE_ROWS, REPAIR_KIT_ROW } from '../../src/systems/professions/profTemplates.js';
+import { APPARATUS_TEMPLATE_ROWS, INGREDIENT_TEMPLATE_ROWS } from '../../src/systems/professions/alchemyTemplates.js';
 import { STORES_ROW } from '../../src/systems/naval/navalStores.js';   // SEA-REPAIR: the carpenter's stores' row
 import { KEEPSAKE_ROW } from '../../src/systems/livingWorld/keepsake.js';   // LW6c: the eleventh registrar
 import { REMAINS_ROW } from '../../src/systems/legacy/heirloom.js';   // LEGACY4: the thirteenth (WALLET1's the twelfth, at the merge of main)
@@ -186,6 +187,7 @@ test('AUDIT REALM F1: BOUND_TEMPLATES is every row the game registers with `boun
     DRAGON_MOUNT_ROW,   // DRAGON5: the Dwarven Dragon - bound (and pack-only): a tame is its character's alone
     ...HAND_WRAPS_TEMPLATES,   // HAND-WRAPS: the Hand Wraps - not bound: a weapon changes hands
     ...PORTAL_BOOK_TEMPLATES,   // PORTAL-BOOK (PIN MOVED): the Portal Book - bound (and pack-only), as the wallet
+    ...APPARATUS_TEMPLATE_ROWS, ...INGREDIENT_TEMPLATE_ROWS,   // Alchemy's apparatus and new ingredients - none bound: a tool and an herb change hands
     ...SCROLL_ROWS,   // the scrolls - bound (and pack-only): bought for Aurum, read by the character who claimed them
   ];
   assert.deepEqual(rows.filter((t) => t.bound === true).map((t) => t.index).sort((a, b) => a - b), [...BOUND_TEMPLATES]);
@@ -209,7 +211,7 @@ test('AUDIT REALM F1: BOUND_TEMPLATES is every row the game registers with `boun
     }
   };
   walk('src');
-  assert.deepEqual(registrars.sort(), ['src/systems/ayleidStones.js', 'src/systems/comeSailAway/comeSailAwayItems.js', 'src/systems/deepWater/deepWatersFishItems.js', 'src/systems/dragon/dragonMount.js', 'src/systems/eliteGates/weirKey.js', 'src/systems/festival/soulCake.js', 'src/systems/foraging/foragingInstall.js', 'src/systems/gate/gateSpoils.js', 'src/systems/gems.js', 'src/systems/handWraps.js', 'src/systems/iliac/iliacItems.js', 'src/systems/legacy/heirloom.js', 'src/systems/livingWorld/keepsake.js', 'src/systems/lockpick/lockpickItem.js', 'src/systems/musicSheetRow.js', 'src/systems/naval/navalStores.js', 'src/systems/naval/tradeGoods.js', 'src/systems/naval/treasureCharts.js', 'src/systems/pistolet.js', 'src/systems/professions/profTemplates.js', 'src/systems/rest/restItems.js', 'src/systems/roleplayRealismItems/rriInstall.js', 'src/systems/scrolls/scrolls.js', 'src/systems/starfall/starglass.js', 'src/systems/survival/items.js', 'src/systems/thunderlock.js', 'src/systems/upkeep/upkeepItemRows.js', 'src/systems/walletItem.js']);   // SEA-REPAIR: the ninth, the carpenter's stores; REST6: the tenth, the rest supplies; LW6c: the eleventh, the keepsake; LEGACY4: the twelfth, an ancestor's remains; LOOT21: the fourteenth, the Ayleid stones
+  assert.deepEqual(registrars.sort(), ['src/systems/ayleidStones.js', 'src/systems/comeSailAway/comeSailAwayItems.js', 'src/systems/deepWater/deepWatersFishItems.js', 'src/systems/dragon/dragonMount.js', 'src/systems/eliteGates/weirKey.js', 'src/systems/festival/soulCake.js', 'src/systems/foraging/foragingInstall.js', 'src/systems/gate/gateSpoils.js', 'src/systems/gems.js', 'src/systems/handWraps.js', 'src/systems/iliac/iliacItems.js', 'src/systems/legacy/heirloom.js', 'src/systems/livingWorld/keepsake.js', 'src/systems/lockpick/lockpickItem.js', 'src/systems/musicSheetRow.js', 'src/systems/naval/navalStores.js', 'src/systems/naval/tradeGoods.js', 'src/systems/naval/treasureCharts.js', 'src/systems/pistolet.js', 'src/systems/professions/alchemyTemplates.js', 'src/systems/professions/profTemplates.js', 'src/systems/rest/restItems.js', 'src/systems/roleplayRealismItems/rriInstall.js', 'src/systems/scrolls/scrolls.js', 'src/systems/starfall/starglass.js', 'src/systems/survival/items.js', 'src/systems/thunderlock.js', 'src/systems/upkeep/upkeepItemRows.js', 'src/systems/walletItem.js']);   // SEA-REPAIR: the ninth, the carpenter's stores; REST6: the tenth, the rest supplies; LW6c: the eleventh, the keepsake; LEGACY4: the twelfth, an ancestor's remains; LOOT21: the fourteenth, the Ayleid stones
   // and the honest client never offers one: the window's pack refuses it before a half is ever written
   const holder = { items: [{ ...sigilStone(), stackCount: 2 }], goldPieces: 0 };
   assert.equal(createTradePack(holder).offerable(holder.items[0]), tradeRefusal(holder.items[0]));

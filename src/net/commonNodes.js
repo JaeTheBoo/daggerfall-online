@@ -1,25 +1,27 @@
 // @ts-check
 // The common layer of the gathering nodes: each climate's table of what a vein, a tree or a herb patch there stands
-// where it draws none of its region's rare resources (regionalNodes.js). The code's own tables are below. Staff may
-// save others with the regional ones, and a roll draws by the version in force (regionalVersions.js). An entry's
-// weight scales its part of its tier's weight (commonDraws.js). Pure: both ends read it through nodeLaw.js.
+// where it draws none of its region's rare resources (regionalNodes.js). A climate's herbs are its everywhere herbs
+// (herbLands.js). The code's own tables are below. Staff may save others with the regional ones, and a roll draws by
+// the version in force (regionalVersions.js). An entry's weight scales its part of its tier's weight, or a herb's of
+// its rarity's (commonDraws.js). Pure: both ends read it through nodeLaw.js.
 import { CLIMATES } from '../formats/mapsTables.js';
-import { minedMaterial, PLANT_GROUP_TEMPLATES, SMELT_RECIPES } from './professionLaw.js';
-import { BASE_HERB_TIERS, COMMON_TIER_MOST, COMMON_WEIGHT_MOST } from './commonDraws.js';
+import { minedMaterial, SMELT_RECIPES } from './professionLaw.js';
+import { COMMON_TIER_MOST, COMMON_WEIGHT_MOST, HERB_RARITY_MOST } from './commonDraws.js';
+import { HERB_LANDS, growsEverywhere } from './herbLands.js';
 
 const row = (...entries) => Object.freeze(entries);
-/** Each climate's herbs, DFU's plant templates, as [common, uncommon, rare]: tiers 1, 2 and 3. A herb's own tier is
- *  its commonest place's (nodeLaw.js herbTier). A rare herb grows only in its homes (regionalNodes.js homeHerbDraws). */
+/** The Bay's plants by climate, DFU's plant templates as [common, uncommon]: tiers 1 and 2. Every climate here grows
+ *  herbs. The Bay's regions grow those that are not everywhere herbs at these tiers (regionalNodes.js). */
 export const HERB_TABLES = Object.freeze({
-  [CLIMATES.Woodlands]: Object.freeze([row(9, 18, 10, 11), row(16, 17, 19, 20, 23), row(25, 26)]),
-  [CLIMATES.MountainWoods]: Object.freeze([row(14, 18, 15), row(12), row(22)]),
-  [CLIMATES.Mountain]: Object.freeze([row(14, 8), row(13), row(26)]),
-  [CLIMATES.HauntedWoodlands]: Object.freeze([row(8, 12), row(21, 24), row(27)]),
-  [CLIMATES.Swamp]: Object.freeze([row(12, 13, 9), row(28), row(24)]),
-  [CLIMATES.Rainforest]: Object.freeze([row(28, 15), row(27, 31, 10), row(22)]),
-  [CLIMATES.Subtropical]: Object.freeze([row(29, 30, 11), row(31, 28), row(25)]),
-  [CLIMATES.Desert]: Object.freeze([row(32, 8), row(30, 29), row(25)]),
-  [CLIMATES.Desert2]: Object.freeze([row(32, 8), row(30, 29), row(25)]),
+  [CLIMATES.Woodlands]: Object.freeze([row(9, 18, 10, 11), row(16, 17, 19, 20, 23)]),
+  [CLIMATES.MountainWoods]: Object.freeze([row(14, 18, 15), row(12)]),
+  [CLIMATES.Mountain]: Object.freeze([row(14, 8), row(13)]),
+  [CLIMATES.HauntedWoodlands]: Object.freeze([row(8, 12), row(21, 24)]),
+  [CLIMATES.Swamp]: Object.freeze([row(12, 13, 9), row(28)]),
+  [CLIMATES.Rainforest]: Object.freeze([row(28, 15), row(27, 31, 10)]),
+  [CLIMATES.Subtropical]: Object.freeze([row(29, 30, 11), row(31, 28)]),
+  [CLIMATES.Desert]: Object.freeze([row(32, 8), row(30, 29)]),
+  [CLIMATES.Desert2]: Object.freeze([row(32, 8), row(30, 29)]),
 });
 /** Each climate's base vein metals, tiers 1-4, as material keys: a metal's tier is its own (professionLaw.js METALS).
  *  The rarer ores are the regions' (regionalNodes.js); the deep veins are the dungeons' (nodeLaw.js DUNGEON_VEINS). */
@@ -49,8 +51,7 @@ export const WOOD_TABLES = Object.freeze({
 });
 
 /**
- * A common table's entry: a material at its own tier, or a herb at the tier it grows at on that climate, each with its
- * weight. Each kind's tables are keyed by climate, and hold the climates the code's own do.
+ * A common table's entry: a material at its own tier, or a herb at its rarity there, each with its weight. Each kind's tables are keyed by climate, and hold the climates the code's own do.
  * @typedef {{ material: string, tier: number, weight: number }} CommonMaterial
  * @typedef {{ herb: number, tier: number, weight: number }} CommonHerb
  * @typedef {{ vein: Readonly<Record<number, readonly CommonMaterial[]>>, tree: Readonly<Record<number, readonly CommonMaterial[]>>, herb: Readonly<Record<number, readonly CommonHerb[]>> }} CommonTables
@@ -73,12 +74,15 @@ const commonHerb = (herb, tier, weight) => Object.freeze({ herb, tier, weight })
  */
 const byClimate = (tables, entriesOf) => Object.freeze(Object.fromEntries(Object.entries(tables).map(([climate, list]) => [climate, Object.freeze(entriesOf(list))])));
 
+/** The everywhere herbs a climate grows, at their rarity. @param {number} climate @returns {CommonHerb[]} */
+const everywhereHerbs = (climate) =>
+  HERB_LANDS.filter((land) => growsEverywhere(land) && land.climates.includes(climate)).map((land) => commonHerb(land.herb, land.rarity, 1));
 /** The code's own common tables, which every roll draws by until staff save others: the base tables above, Gold at its
- *  surface scale, and the herbs of the base tiers. @type {CommonTables} */
+ *  surface scale, and each climate's everywhere herbs. @type {CommonTables} */
 export const COMMON_DEFAULTS = Object.freeze({
   vein: byClimate(VEIN_TABLES, (list) => list.map((material) => commonMaterial(material, SURFACE_WEIGHT_SCALE[material] ?? 1))),
   tree: byClimate(WOOD_TABLES, (list) => list.map((material) => commonMaterial(material, 1))),
-  herb: byClimate(HERB_TABLES, (tiers) => tiers.slice(0, BASE_HERB_TIERS).flatMap((herbs, index) => herbs.map((herb) => commonHerb(herb, index + 1, 1)))),
+  herb: Object.freeze(Object.fromEntries(Object.keys(HERB_TABLES).map((climate) => [climate, Object.freeze(everywhereHerbs(Number(climate)))]))),
 });
 
 /** What a node of each kind gives: the raw ore, metal or log, never an ingot, a plank or a find. */
@@ -86,7 +90,7 @@ const RAW_OF_KIND = Object.freeze({ vein: /^(ore|metal):/, tree: /^log:/ });
 /** What the forge makes: Brass is a metal, but smelted, never mined. */
 const SMELTED = new Set(SMELT_RECIPES.map((recipe) => recipe.out));
 /** Every plant a patch may grow. */
-export const PLANTS = new Set([...PLANT_GROUP_TEMPLATES.p1, ...PLANT_GROUP_TEMPLATES.p2]);
+export const PLANTS = new Set(HERB_LANDS.map((land) => land.herb));
 
 /** Whether a node of `kind` may give `material`: a raw ore or metal of a vein, a log of a tree, never a smelted one.
  *  @param {unknown} kind @param {unknown} material */
@@ -98,13 +102,13 @@ const weightOk = (weight) => typeof weight === 'number' && weight > 0 && weight 
 
 /**
  * A saved entry of `kind` as the tables hold it, or null where its weight is out of bounds, its herb is no plant or
- * grows at no base tier, or its material is no raw one of its kind of tier 1 to COMMON_TIER_MOST.
+ * of no rarity, or its material is no raw one of its kind of tier 1 to COMMON_TIER_MOST.
  * @param {'vein' | 'tree' | 'herb'} kind @param {any} saved @returns {CommonMaterial | CommonHerb | null}
  */
 function savedEntry(kind, saved) {
   if (!weightOk(saved?.weight)) return null;
   if (kind === 'herb') {
-    const tierOk = Number.isInteger(saved.tier) && saved.tier >= 1 && saved.tier <= BASE_HERB_TIERS;
+    const tierOk = Number.isInteger(saved.tier) && saved.tier >= 1 && saved.tier <= HERB_RARITY_MOST;
     return PLANTS.has(saved.herb) && tierOk ? commonHerb(saved.herb, saved.tier, saved.weight) : null;
   }
   const tier = isRawOf(kind, saved.material) ? tierOfMaterial(saved.material) : 0;

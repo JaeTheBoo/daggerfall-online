@@ -1,15 +1,18 @@
 // @ts-check
 // The Gathering tab's world map. A click on a region, or a pick from the list beside the map, lights the region and
-// lists its rare ores, woods and herbs, each with its spawn chance and the climates it grows on, then the common ones its
-// climates stand where a node draws none of the rare ones. The tables are the version in force (the newest saved, the
-// code's own, or an older one asked of the version door), or the edit as it stands.
+// lists its rare ores and woods, each with its spawn chance and climates, and the common ones its climates stand where
+// a node draws none of the rare ones; then its own herbs, each with its rarity, weight and climates, and the herbs a
+// patch draws on each climate. The tables are the version in force (the newest saved, the code's own, or an older one
+// asked of the version door), or the edit as it stands.
 import { h, fill } from './dom.js';
 import { createMap } from './mapView.js';
 import { bayLandOnce } from './bayLand.js';
 import { continentDrawing } from './continent.js';
 import { worldRegionAt, bayRegionGrid, provinceRegionGrid, regionLightGrid, regionLightPicture, regionLabel } from './regionMap.js';
-import { REGION_CHOICES, regionWords, resourceChoices, gatherRefusalWords, climatesWords, draftCommon, materialNameOf } from './gatherTablesModel.js';
-import { inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows, regionClimatesOf, commonTableRows, commonDrawsByClimate } from './gatherMapModel.js';
+import { REGION_CHOICES, regionWords, resourceChoices, gatherRefusalWords, climatesWords, draftCommon, materialNameOf, rarityWords } from './gatherTablesModel.js';
+import {
+  inForceSource, inForceWords, savedResourcesIn, draftResourcesIn, regionTableRows, regionClimatesOf, commonTableRows, commonDrawsByClimate, regionHerbDraws,
+} from './gatherMapModel.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
 
@@ -110,35 +113,44 @@ export function createGatherMap({ staff, setStatus, draft }) {
     map.setLitNames(href ? [regionLabel(region)] : []);
   }
 
-  /** One kind's table: each resource's name (an ore's main source marked), its tier, spawn chance and climates. */
+  /** One kind's table: each resource's name (an ore's main source marked), its tier and spawn chance, or a herb's
+   *  rarity and weight, and its climates. */
   function kindTable({ kind, name, rows }) {
-    const tiered = kind !== 'herb';
-    const head = h('tr', null, h('th', { text: name }), tiered ? h('th', { text: 'Tier' }) : null, h('th', { text: 'Spawn chance' }), h('th', { text: 'Climates' }));
+    const herb = kind === 'herb';
+    const head = herb
+      ? h('tr', null, h('th', { text: name }), h('th', { text: 'Rarity' }), h('th', { text: 'Weight' }), h('th', { text: 'Climates' }))
+      : h('tr', null, h('th', { text: name }), h('th', { text: 'Tier' }), h('th', { text: 'Spawn chance' }), h('th', { text: 'Climates' }));
     const body = rows.map((row) =>
       h(
         'tr',
         null,
         h('td', null, row.name, row.mainSource ? h('span', { class: 'tag', hint: "At its tier's full chance or more: a Motherlode of it rises here.", text: 'Main source' }) : null),
-        tiered ? h('td', { class: 'num', text: String(row.tier ?? '') }) : null,
-        h('td', { text: row.chance }),
+        herb ? h('td', { text: row.rarity }) : h('td', { class: 'num', text: String(row.tier ?? '') }),
+        h('td', { text: herb ? row.weight : row.chance }),
         h('td', { class: 'wrap', text: row.climates }),
       ),
     );
-    return [h('h4', { text: `${name}s` }), rows.length ? h('div', { class: 'tablewrap' }, h('table', { class: 'grid' }, h('thead', null, head), h('tbody', null, ...body))) : quiet('None here.')];
+    return [h('h4', { text: herb ? "The region's own herbs" : `${name}s` }), rows.length ? h('div', { class: 'tablewrap' }, h('table', { class: 'grid' }, h('thead', null, head), h('tbody', null, ...body))) : quiet('None here.')];
   }
 
   /** A common draw's name: its material's or its herb's, from the service's choices. */
   const drawName = (/** @type {{ material?: string, herb?: number }} */ draw) =>
     draw.herb === undefined ? materialNameOf(read.choices, String(draw.material)) : (read.choices.herbs.find((/** @type {any} */ choice) => choice.herb === draw.herb)?.name ?? `Plant ${draw.herb}`);
 
-  /** One kind's common draws on the region's climates, from `common`: each one's tier and its share on each of them. */
-  function commonTable({ kind, name }, climates, common) {
-    const heading = h('h4', { text: `Common ${name.toLowerCase()}s` });
+  /**
+   * One kind's draws on the region's climates, from `common`, each with its tier and its share on each of them: an ore's
+   * or wood's common ones, or every herb a patch draws, the region's own among them, each with its rarity.
+   */
+  function commonTable({ kind, name }, climates, common, resources) {
+    const herb = kind === 'herb';
+    const heading = h('h4', { text: herb ? 'Herbs a patch draws here' : `Common ${name.toLowerCase()}s` });
     if (!climates) return [heading, quiet(region < BAY_REGION_COUNT ? "Choose your ARENA2 folder to read the Bay's climates." : 'The service lists no climates for this region.')];
-    const rows = commonTableRows(commonDrawsByClimate(kind, common, drawName), climates);
+    const byClimate = herb ? regionHerbDraws(common, resources, drawName) : commonDrawsByClimate(kind, common, drawName);
+    const rows = commonTableRows(byClimate, climates);
     if (!rows.length) return [heading, quiet('None on these climates.')];
-    const head = h('tr', null, h('th', { text: name }), h('th', { text: 'Tier' }), h('th', { text: 'Share by climate' }));
-    const body = rows.map((row) => h('tr', null, h('td', { text: row.name }), h('td', { class: 'num', text: String(row.tier) }), h('td', { class: 'wrap', text: row.shares })));
+    const head = h('tr', null, h('th', { text: name }), h('th', { text: herb ? 'Rarity' : 'Tier' }), h('th', { text: 'Share by climate' }));
+    const tierCell = (/** @type {number} */ tier) => (herb ? h('td', { text: rarityWords(tier) }) : h('td', { class: 'num', text: String(tier) }));
+    const body = rows.map((row) => h('tr', null, h('td', { text: row.name }), tierCell(row.tier), h('td', { class: 'wrap', text: row.shares })));
     return [heading, h('div', { class: 'tablewrap' }, h('table', { class: 'grid' }, h('thead', null, head), h('tbody', null, ...body)))];
   }
 
@@ -160,9 +172,9 @@ export function createGatherMap({ staff, setStatus, draft }) {
       tablesBody,
       h('h3', { text: regionWords(region) }),
       climates ? quiet(`Climates: ${climatesWords(climates)}.`) : null,
-      ...kinds.flatMap((kindRows) => [...kindTable(kindRows), ...commonTable(kindRows, climates, common)]),
-      quiet("A node rolls the region's own resources first, each on its own roll. One that draws none takes a common one, at its climate's share."),
-      quiet('A herb share counts every herb as in season.'),
+      ...kinds.flatMap((kindRows) => [...kindTable(kindRows), ...commonTable(kindRows, climates, common, resources)]),
+      quiet("An ore or tree node rolls the region's own first, each on its own roll. One that draws none takes a common one, at its climate's share."),
+      quiet("A herb patch draws once over its climate's herbs and the region's own, by rarity and weight. A share counts every herb as in season."),
     );
   }
 

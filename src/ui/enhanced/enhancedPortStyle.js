@@ -77,6 +77,12 @@ button.port-row:hover .port-rowmark, .port-row.on .port-rowmark { visibility: vi
 .port-fieldvalue:empty::before { content: attr(data-empty); }
 .port-caret { color: rgb(243,239,44); animation: port-caret 1s steps(1, end) infinite; }
 @keyframes port-caret { 50% { opacity: 0; } }
+/* a typed box: a search, a name - its keys its own */
+.port-inputrow { display: flex; align-items: center; gap: 10px; }
+.port-input { flex: 1; min-width: 0; min-height: 36px; box-sizing: border-box; padding: 4px 10px; font: inherit; font-size: 16px;
+  color: #efe8d6; background: rgba(0,0,0,0.35); border: 2px solid rgba(125,116,96,0.55); border-radius: 0; }
+.port-input::placeholder { color: #8f8670; }
+.port-input:focus { outline: none; border-color: rgb(243,239,44); }
 
 .port-chiprow { display: flex; flex-direction: column; gap: 6px; }
 .port-chiplabel { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #8f8670; }
@@ -102,6 +108,22 @@ button.port-row:hover .port-rowmark, .port-row.on .port-rowmark { visibility: vi
   border: 2px solid rgba(125,116,96,0.55); }
 .port-text p { margin: 0; font-size: 17px; line-height: 1.5; text-shadow: 2px 2px 0 rgba(0,0,0,0.85); }
 .port-text.center { text-align: center; }
+/* a potion's effects: a helpful one green, a harmful one red, one not yet read dim */
+.port-text p.good { color: #74d9a0; }
+.port-text p.harm { color: #d98074; }
+.port-text p.hid { color: #9c937d; }
+.port-text p.note { font-size: 13px; line-height: 1.4; color: #a89f88; }
+.port-text p.word { font-size: 15px; color: #e2b064; }
+/* the Potion Maker's effects, each in a box as an ingredient's are on its card */
+.port-text.boxes { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.port-text.boxes p { padding: 1px 8px; border: 1px solid rgba(163,152,128,0.4); background: rgba(5,6,8,0.35); }
+.port-text.boxes p.hid { min-width: 1.2em; text-align: center; }
+/* the Potion Maker's apparatus: a box of each kind in one row, its pick beneath */
+.port-tiles-wrap.apparatus .port-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+.port-tiles-wrap.apparatus .port-tile { width: auto; height: auto; min-height: 76px; flex-direction: column; gap: 2px; padding: 4px 2px; }
+.port-tiles-wrap.apparatus .port-tilewords { text-align: center; }
+.port-tiles-wrap.apparatus .port-tilename { font-size: 11px; }
+.port-tiles-wrap.apparatus .port-tilesub { font-size: 11px; }
 /* AUDIT GUILD-WORDS II F-1: a hall's line of warnings and needs scrolls in its own well, its rows apart - the Talk, Service
    and Reforge buttons under it had scrolled out of the window in every language at 1280x720 */
 .port-text.scroll { flex: none; max-height: min(34dvh, 240px); overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
@@ -110,6 +132,11 @@ button.port-row:hover .port-rowmark, .port-row.on .port-rowmark { visibility: vi
 .port-picture { display: flex; justify-content: center; }
 .port-picture img { width: 48px; height: 48px; image-rendering: pixelated; border: 2px solid rgba(125,116,96,0.55); }
 .port-pictureword { min-width: 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(125,116,96,0.55); }
+/* the Potion Maker's bottle at the size it is drawn, with no frame: a bottle is tall and thin, and a square stretches it.
+   Its room stays while the cauldron is empty, so the lines under it do not jump. */
+.port-host .port-picture.mix-potion { min-height: 52px; align-items: center; }
+.port-host .port-picture.mix-potion img { width: auto; height: auto; border: 0; box-shadow: none; }
+.port-host .port-picture.mix-potion .port-pictureword { min-height: 0; border: 0; box-shadow: none; }
 .port-icongrid { display: grid; grid-template-columns: repeat(auto-fill, 46px); gap: 6px; max-height: 56dvh; overflow-y: auto; padding: 4px; }
 .port-iconcell { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; padding: 0;
   border: 2px solid rgba(125,116,96,0.45); background: rgba(10,12,17,0.6); cursor: pointer; font: inherit; color: #8f8670; }

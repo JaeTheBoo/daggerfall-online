@@ -260,10 +260,10 @@ const SKY = {
         id: 'l3',
         tpl: 'fork',
         n: 3,
-        small: { 'xp.provisioning': 3 },
+        small: { 'xp.alchemy': 3 },
         notables: [
-          N('Alembic Master', { 'xp.provisioning': 8 }),
-          N('Distilled Insight', { 'xp.provisioning': 4, 'xp.enchanting': 2 }),
+          N('Alembic Master', { 'xp.alchemy': 8 }),
+          N('Distilled Insight', { 'xp.alchemy': 4, 'xp.enchanting': 2 }),
         ],
       },
       {
@@ -280,6 +280,7 @@ const SKY = {
             'xp.building': 4,
             'xp.outfitting': 4,
             'xp.provisioning': 3,
+            'xp.alchemy': 3,
             'xp.enchanting': 2,
           }),
         ],
@@ -287,7 +288,14 @@ const SKY = {
     ],
     lifeKeystone: K(
       "Scholar's Seclusion",
-      { 'xp.smithing': 5, 'xp.building': 5, 'xp.outfitting': 5, 'xp.provisioning': 5, 'xp.enchanting': 5 },
+      {
+        'xp.smithing': 5,
+        'xp.building': 5,
+        'xp.outfitting': 5,
+        'xp.provisioning': 5,
+        'xp.alchemy': 5,
+        'xp.enchanting': 5,
+      },
       'Every craft of the workshop teaches you more.',
     ),
   },
@@ -870,10 +878,7 @@ const SKY = {
         tpl: 'wheel',
         n: 5,
         small: { 'xp.provisioning': 3 },
-        notables: [
-          N('Master Brewer', { 'xp.provisioning': 8 }),
-          N('Camp Cook', { 'xp.provisioning': 4, fatigueLess: 6 }),
-        ],
+        notables: [N('Master Brewer', { 'xp.alchemy': 8 }), N('Camp Cook', { 'xp.provisioning': 4, fatigueLess: 6 })],
       },
       {
         id: 'l3',

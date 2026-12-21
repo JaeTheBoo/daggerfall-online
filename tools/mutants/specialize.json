@@ -79,5 +79,25 @@
       "test/ui/professions/craftspecializepress.test.js"
     ],
     "note": "A refusal is said under the press."
+  },
+  {
+    "name": "SPECIALIZE-others-on-one-curve",
+    "file": "server-account/src/craftSpecialize.js",
+    "old": "          AND (t.xp >= ${PAST_SQL} OR EXISTS",
+    "new": "          AND (t.xp >= ?6 OR EXISTS",
+    "tests": [
+      "test/server/prof_specialize_service.test.js"
+    ],
+    "note": "Alchemy past rank 50 on its own curve holds a place."
+  },
+  {
+    "name": "SPECIALIZE-own-rank-on-the-shared-curve",
+    "file": "server-account/src/craftSpecialize.js",
+    "old": ".bind(player.id, character, profession, nowS, trackXpForRank(profession, JOURNEYMAN_RANK), past,",
+    "new": ".bind(player.id, character, profession, nowS, trackXpForRank('smithing', JOURNEYMAN_RANK), past,",
+    "tests": [
+      "test/server/prof_specialize_service.test.js"
+    ],
+    "note": "Alchemy is specialized in at its own rank 50."
   }
 ]

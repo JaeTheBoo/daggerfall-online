@@ -236,7 +236,7 @@ test('PVP-POTIONS: in a fight each potion kind (health, magicka, other) waits 15
   resetPvpPotions();
   assert.equal(pvpPotionBundle(bundle), bundle, 'out of a fight: whole');
   const magic = readFileSync(new URL('../../src/scenes/hostMagic.js', import.meta.url), 'utf8');
-  assert.match(magic, /applySpellToPlayer\(pvpPotionBundle\(bundle\), castingLevel\(playerEntity\)/, 'the drink lands the trimmed bundle');
+  assert.match(magic, /const landing = pvpPotionBundle\(bundle\);[^\n]*\n[\s\S]{0,400}?applySpellToPlayer\(landing, level,/, 'the drink lands the trimmed bundle');
 });
 
 test('PVP-ARMOUR-CAST: in a fight with a player a plate piece costs a spell 6% more and casts it 3% slower, chain half, leather and the RRI light set nothing; out of a fight nothing (mutants: the plate, the chain, the slow, the fight, a piece unread)', () => {

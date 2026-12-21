@@ -299,8 +299,10 @@ test('station fees: the host asks the fee through the module, and pays itself on
   assert.equal(lines.length, 5);
   for (const l of lines) assert.match(l, /press\.home|deductGold\(playerEntity, owed\)/, l.trim());
   assert.ok(host.includes('const owed = f.fee > 0 && !press.home ?'));
-  // the kept craft's and brew's fee, paid by the world host on the answer, is nought through the home
-  assert.equal((host.match(/fee: f\.fee > 0 && !press\.home \? f\.fee : 0/g) ?? []).length, 2);
+  // the kept craft's and mix's fee, paid by the world host on the answer, is nought through the home; a mix away
+  // from a station has no press and no fee
+  assert.equal((host.match(/fee: f\.fee > 0 && !press\.home \? f\.fee : 0/g) ?? []).length, 1);
+  assert.ok(host.includes('fee: press && !press.home ? fee : 0'));
   // a craft's chain works each press their own station, which the book asks once a work
   assert.ok(host.includes("const payAt = (/** @type {string} */ w) => fees.press(workStation('smelt', { recipe: w }) ?? 'forge', f.fee > 0 ? f.fee : 0).pay;"));
   assert.match(host, /pay: press\.pay, payAt \}, profMintCraft\)/);

@@ -41,7 +41,7 @@ test('PROF11 law: Mortar is 675 - the stone family, tier 2, worth 2 Marks, Lodes
   assert.equal(TIER_VALUES[MORTAR.tier - 1], 2, '4.5: Mortar tier 2 (2)');
   assert.equal(minedMaterial('stone:mortar'), MORTAR);
   assert.ok(MINED_KEYS.includes('stone:mortar'), 'the registry, the market\'s catalogue');
-  assert.deepEqual(MINED_KEYS.slice(-20, -18), ['stone:mortar', 'work:ram'], 'registered last - no key before it moved (SEAT2b part two\'s Ram Kit after it - PIN MOVED; PROF12\'s seventeen reagents and Arcane Essence after them - PIN MOVED)');
+  assert.deepEqual(MINED_KEYS.slice(-47, -45), ['stone:mortar', 'work:ram'], 'registered last - no key before it moved (SEAT2b part two\'s Ram Kit after it - PIN MOVED; PROF12\'s seventeen reagents and Arcane Essence after them - PIN MOVED; the 27 found ingredients after those - PIN MOVED)');
   assert.equal(withdrawable('stone:mortar'), true);
   assert.ok(marketCatalogue().some((m) => m.key === 'stone:mortar'), 'listed on the Materials view');
   assert.equal(UNYIELDED.includes('stone:mortar'), false, 'the bench yields it');
@@ -82,7 +82,7 @@ test('PROF11 law: the mason\'s bench\'s works (4.5) - the cut, two Rough Stone a
 
 test('PROF11 law: the bench\'s XP - 20 a tier a unit of work at the RANK\'s own tier (XP follows the rank: the stone is tiers 1-2, and at its own tier a quarter would hold Masonry from 40), half again for a clean chisel (the Stores keep no quality - Mining\'s clean act at the rock), 500 the first time; a Quarryman\'s second Cut Stone earns nothing more', () => {
   assert.equal(CRAFT_XP_PER_TIER, 20);
-  assert.deepEqual(MASON_RECIPES.map((w) => workFirstXp(w)), [1832, 1832]);   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp, brewFirstXp, workFirstXp), no longer a flat 500 - both works Building's 1,832
+  assert.deepEqual(MASON_RECIPES.map((w) => workFirstXp(w)), [1832, 1832]);   // PIN MOVED (FIRST-BUDGET): the first's XP its track's first-make share (recipeLaw firstCraftXp, workFirstXp), no longer a flat 500 - both works Building's 1,832
   for (const rank of [0, 9, 10, 24, 25, 40, 55, 70, 89, 90, 99, 100]) {
     assert.equal(masonTier(rank), topTierOf(rank), `rank ${rank}`);
     assert.equal(masonXp(3, rank), 20 * topTierOf(rank) * 3, `rank ${rank}: never quartered`);
@@ -101,8 +101,9 @@ test('PROF11 law: the bench\'s XP - 20 a tier a unit of work at the RANK\'s own 
   assert.equal(firstCraftPays(MASON_RECIPES[0]), true, 'quarried stone is the world\'s, never a counter\'s');
   assert.equal(firstCraftPays(MASON_RECIPES[1]), true);
   // the crafter's limit stands over Masonry as over every craft
-  assert.equal(craftXpCap('masonry', { smithing: 60, provisioning: 70 }), xpForRank(51) - 1);   // PIN MOVED (CRAFT3): Carpentry is Building's with Masonry now - the two other crafts past 50 are tracks (Smithing, Provisioning)
-  assert.equal(craftXpCap('masonry', { building: 70, smithing: 60 }), xpForRank(PROF_RANK_MAX), 'Masonry raises Building - its own track is none of the two');   // PIN MOVED (CRAFT3): the ranks are the tracks'
+  assert.equal(craftXpCap('masonry', { smithing: 60, provisioning: 70, enchanting: 60 }, ['building']), xpForRank(51) - 1, 'three other crafts past 50, each a track');
+  assert.equal(craftXpCap('masonry', { smithing: 60, provisioning: 70 }, ['building']), xpForRank(PROF_RANK_MAX), 'two hold nothing');
+  assert.equal(craftXpCap('masonry', { building: 70, smithing: 60 }), xpForRank(PROF_RANK_MAX), 'Masonry raises Building - its own track is none of the others');   // PIN MOVED (CRAFT3): the ranks are the tracks'
   assert.equal(craftXpCap('masonry', { smithing: 60, mining: 90 }, ['building']), xpForRank(PROF_RANK_MAX), 'Building specialized in, Masonry rises');
   assert.equal(craftXpCap('masonry', { smithing: 60, mining: 90 }), xpForRank(51) - 1, 'not specialized in, it stops at 50');
 });
@@ -175,7 +176,7 @@ test('PROF11 law: the Sculptor\'s four (9.3) - a column, a bench, a font, a stat
     ['font:stone', 'font', 'Stone Font', 'furniture', 'stonework', 'masonry', 698, 0, 2, 10, 'sculptor', '10 stone:cut,3 stone:mortar'],
     ['plinth:stone', 'plinth', 'Statue Plinth', 'furniture', 'stonework', 'masonry', 699, 0, 2, 10, 'sculptor', '6 stone:cut,2 stone:mortar'],
   ]);
-  assert.deepEqual(RECIPES.slice(-4 - 7 - 504, -7 - 504), [...MASONRY_RECIPES]);   // PIN MOVED (CLOTH-GEMS): the jeweller's 504, every grade of every gem   // PIN MOVED (PROF9): the fire's seven dishes come after the Sculptor's four; PIN MOVED (PROF10): and the jeweller's 120 pieces after them
+  assert.deepEqual(RECIPES.slice(-4 - 4 - 504, -4 - 504), [...MASONRY_RECIPES]);   // PIN MOVED (CLOTH-GEMS): the jeweller's 504, every grade of every gem   // PIN MOVED (PROF9): the fire's four dishes come after the Sculptor's four; PIN MOVED (PROF10): and the jeweller's 120 pieces after them
   assert.equal(new Set(RECIPES.map((r) => r.id)).size, RECIPES.length, 'every id its own');
   assert.equal(recipeById('font:stone'), MASONRY_RECIPES[2]);
   assert.deepEqual(STONE_DECOR_ROWS.map((r) => [r.index, r.name, r.baseWeight, r.basePrice, r.hitPoints, r.stackable, r.rarity, r.worldTextureArchive, r.worldTextureRecord]), [

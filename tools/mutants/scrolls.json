@@ -163,7 +163,7 @@
   {
     "name": "SCROLLS-the-rank-unchecked",
     "file": "server-account/src/profScroll.js",
-    "old": "    if (!holdsCraftPlace(rankOfXp(Number(track?.xp ?? 0)), placed)) return refuse('prof-scroll-rank');\n",
+    "old": "    if (!holdsCraftPlace(trackRankOfXp(profession, Number(track?.xp ?? 0)), placed)) return refuse('prof-scroll-rank');\n",
     "new": "",
     "tests": [
       "test/server/prof_scroll_service.test.js"
@@ -677,5 +677,25 @@
       "test/server/scroll_buy.test.js"
     ],
     "note": "Both scrolls are on the sale every realm is made from."
+  },
+  {
+    "name": "SCROLLS-alchemy-past-on-the-shared-curve",
+    "file": "server-account/src/profScroll.js",
+    "old": "  const pastJourneyman = trackXpForRank(profession, JOURNEYMAN_RANK + 1);",
+    "new": "  const pastJourneyman = trackXpForRank('smithing', JOURNEYMAN_RANK + 1);",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "Alchemy past rank 50 on its own curve goes back to its own rank 50."
+  },
+  {
+    "name": "SCROLLS-alchemy-reset-to-the-shared-curve",
+    "file": "server-account/src/profScroll.js",
+    "old": ".bind(player.id, character, profession, trackXpForRank(profession, JOURNEYMAN_RANK), CLEARED_SPEC_RANK,",
+    "new": ".bind(player.id, character, profession, trackXpForRank('smithing', JOURNEYMAN_RANK), CLEARED_SPEC_RANK,",
+    "tests": [
+      "test/server/prof_scroll_service.test.js"
+    ],
+    "note": "Alchemy goes back to its own rank 50's XP."
   }
 ]

@@ -43,7 +43,7 @@ absorption (`absorption.js`) and Recall (`teleportAnchor.js`). Casting (`spellca
 touch, target, area and caster ranges in every host, above ground and below; costs are DFU's formula (`spellcost.js`)
 with its saving throws, but Fortify Attribute's magnitude is priced at the casting level (`04-Characters/Attributes.md`). Enemies cast from DFU's spell lists (`enemySpells.js`). Magic items carry DFU's enchantment
 catalogue (`enchantments.js`, `enchantmentCatalogue.js`), cast when used, held or struck, and wear by condition; the
-item maker and spell maker are DFU's. Potions brew from DFU's recipes (`potions.js`, `potionRecipes.js`).
+item maker and spell maker are DFU's. DFU's potion maker mixes its recipes (`potions.js`, `potionRecipes.js`); online, Alchemy mixes by Morrowind's rules (`Potion-Mixing.md`).
 
 **Diseases and poisons** (`diseases.js`, `poisons.js`). DFU's diseases are caught from foes' hit riders and progress by
 day; poisons ride weapons and foes; the Cure family and temples cure them.

@@ -1,0 +1,461 @@
+[
+  {
+    "name": "ML-one-carrier-enough",
+    "file": "src/net/mixLaw.js",
+    "old": "(carried.get(e.id) ?? 0) >= 2",
+    "new": "(carried.get(e.id) ?? 0) >= 1",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-slots-order",
+    "file": "src/net/mixLaw.js",
+    "old": "const effects = MIX_EFFECTS.filter((e) => e.potion && (carried.get(e.id) ?? 0) >= 2).map((e) => e.id);",
+    "new": "const effects = [...carried.keys()].filter((id) => EFFECT.get(id)?.potion && (carried.get(id) ?? 0) >= 2);",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-twice-unread",
+    "file": "src/net/mixLaw.js",
+    "old": "if (new Set(templates).size !== templates.length) return { error: 'same' };",
+    "new": "",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-a-fifth-ingredient",
+    "file": "src/net/mixLaw.js",
+    "old": "templates.length > MIX_INGREDIENTS_MOST",
+    "new": "templates.length > MIX_INGREDIENTS_MOST + 1",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-factor-uncapped",
+    "file": "src/net/mixLaw.js",
+    "old": "Math.min(MIX_FACTOR_MOST, counted(rank)",
+    "new": "Math.min(Infinity, counted(rank)",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-success-no-floor",
+    "file": "src/net/mixLaw.js",
+    "old": "Math.min(100, MIX_SUCCESS_FLOOR + factor)",
+    "new": "Math.min(100, factor)",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-distiller-unread",
+    "file": "src/net/mixLaw.js",
+    "old": "(spec50 === DISTILLER ? MIX_QUALITY_PCT[DISTILLER] : 0) +",
+    "new": "0 +",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-master-unread",
+    "file": "src/net/mixLaw.js",
+    "old": "(spec100 === MASTER_ALCHEMIST ? MIX_QUALITY_PCT[MASTER_ALCHEMIST] : 0)",
+    "new": "0",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-strength-mult",
+    "file": "src/net/mixLaw.js",
+    "old": "factor * mortar * MIX_MW.strength *",
+    "new": "factor * mortar *",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-no-x20",
+    "file": "src/net/mixLaw.js",
+    "old": "raw * MIX_INSTANT_TIMES",
+    "new": "raw",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-no-x2",
+    "file": "src/net/mixLaw.js",
+    "old": "* MIX_DURATION_TIMES)",
+    "new": ")",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-game-cost-for-time",
+    "file": "src/net/mixLaw.js",
+    "old": "Math.min(effect.cost, magnitudeCost)",
+    "new": "magnitudeCost",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-rounds-rounded",
+    "file": "src/net/mixLaw.js",
+    "old": "Math.ceil(seconds / MIX_ROUND_S)",
+    "new": "Math.round(seconds / MIX_ROUND_S)",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-ceiling-dropped",
+    "file": "src/net/mixLaw.js",
+    "old": "if (effect.ceiling != null) magnitude = Math.min(effect.ceiling, magnitude);",
+    "new": "",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-weak-magnitude-kept",
+    "file": "src/net/mixLaw.js",
+    "old": "if (magnitude < 1) return null;",
+    "new": "",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-weak-duration-kept",
+    "file": "src/net/mixLaw.js",
+    "old": "if (seconds < 1) return null;",
+    "new": "",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-helpful-pair-share",
+    "file": "src/net/mixLaw.js",
+    "old": "2 * tool + calcinator :",
+    "new": "2 * tool + 2 * calcinator :",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-harmful-pair-share",
+    "file": "src/net/mixLaw.js",
+    "old": "value / (2 * tool + 3 * calcinator)",
+    "new": "value / (2 * tool + 2 * calcinator)",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-duration-only-pair-half",
+    "file": "src/net/mixLaw.js",
+    "old": "(2 / 3) * (tool + calcinator) + 0.5",
+    "new": "(2 / 3) * (tool + calcinator)",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-alembic-without-1",
+    "file": "src/net/mixLaw.js",
+    "old": "value / (1 + tool)",
+    "new": "value / tool",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-duration-only-tool-half",
+    "file": "src/net/mixLaw.js",
+    "old": "value + (both ? tool : tool + 0.5)",
+    "new": "value + tool",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-calcinator-alone-divides",
+    "file": "src/net/mixLaw.js",
+    "old": "if (calcinator > 0) return value + (both ? calcinator : calcinator + 0.5);",
+    "new": "if (calcinator > 0) return effect.harmful ? value / (1 + calcinator) : value + (both ? calcinator : calcinator + 0.5);",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-mortar-unasked",
+    "file": "src/net/mixLaw.js",
+    "old": "if (!tools || !(tools.mortar > 0)) return { error: 'mortar' };",
+    "new": "if (!tools) return { error: 'mortar' };",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-first-tool-not-best",
+    "file": "src/net/mixLaw.js",
+    "old": "(tool.kind)] = Math.max(tools[tool.kind], tool.quality)",
+    "new": "(tool.kind)] = tools[tool.kind] || tool.quality",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-station-unread",
+    "file": "src/net/mixLaw.js",
+    "old": "mortar: station ? MIX_STATION_MORTAR : 0",
+    "new": "mortar: 0",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-counter-doubles",
+    "file": "src/net/mixLaw.js",
+    "old": "!counterOnly && spec50 === BREWER ? MIX_BREWER_PCT : 0",
+    "new": "spec50 === BREWER ? MIX_BREWER_PCT : 0",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-counter-keeps",
+    "file": "src/net/mixLaw.js",
+    "old": "!counterOnly && spec100 === FRUGAL ? MIX_FRUGAL_PCT : 0",
+    "new": "spec100 === FRUGAL ? MIX_FRUGAL_PCT : 0",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-worth-past-twice",
+    "file": "src/net/mixLaw.js",
+    "old": "2 * worth);",
+    "new": "3 * worth);",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-counter-worth-by-factor",
+    "file": "src/net/mixLaw.js",
+    "old": "if (counterOnly) return worth;",
+    "new": "",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-rarest-tier-unread",
+    "file": "src/net/mixLaw.js",
+    "old": "MIX_XP.perTier * Math.max(1, ...tiers)",
+    "new": "MIX_XP.perTier",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-quarter-from-40",
+    "file": "src/net/mixLaw.js",
+    "old": "rank > MIX_XP.quarterPast",
+    "new": "rank >= MIX_XP.quarterPast",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-one-discovery-a-potion",
+    "file": "src/net/mixLaw.js",
+    "old": "Math.max(0, newEffects) * alchemyDiscoveryXp(rank)",
+    "new": "Math.min(1, newEffects) * alchemyDiscoveryXp(rank)",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-counter-discovers",
+    "file": "src/net/mixLaw.js",
+    "old": "return counterOnly ? xp : xp +",
+    "new": "return xp +",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-shown-step-past",
+    "file": "src/net/mixLaw.js",
+    "old": "MIX_SHOWN_FROM.filter((from) => rank >= from)",
+    "new": "MIX_SHOWN_FROM.filter((from) => rank > from)",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-record-field-more",
+    "file": "src/net/mixLaw.js",
+    "old": "if (!Object.keys(record).every((k) => k === 'e' || k === 'n')) return false;",
+    "new": "",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-record-name-unread",
+    "file": "src/net/mixLaw.js",
+    "old": "if (n !== undefined && !mixNameOk(n)) return false;",
+    "new": "",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-record-nine-effects",
+    "file": "src/net/mixLaw.js",
+    "old": "e.length > MIX_EFFECTS_MOST)",
+    "new": "e.length > MIX_EFFECTS_MOST + 1)",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-record-out-of-order",
+    "file": "src/net/mixLaw.js",
+    "old": "if (!effect || !most || at <= last) return false;",
+    "new": "if (!effect || !most || at === last) return false;",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-record-past-most-magnitude",
+    "file": "src/net/mixLaw.js",
+    "old": "hasMagnitude ? most.magnitude : 0",
+    "new": "hasMagnitude ? most.magnitude + 1 : 0",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-record-past-most-rounds",
+    "file": "src/net/mixLaw.js",
+    "old": "hasRounds ? most.rounds : 0",
+    "new": "hasRounds ? most.rounds + 1 : 0",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-record-kind-unread",
+    "file": "src/net/mixLaw.js",
+    "old": "const hasRounds = effect.lands === BOTH || effect.lands === DURATION;",
+    "new": "const hasRounds = effect.lands !== INSTANT;",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-record-fractions",
+    "file": "src/net/mixLaw.js",
+    "old": "Number.isSafeInteger(v) &&",
+    "new": "Number.isFinite(v) &&",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-name-past-31",
+    "file": "src/net/mixLaw.js",
+    "old": "v.length <= MIX_NAME_MAX &&",
+    "new": "v.length <= MIX_NAME_MAX + 1 &&",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-name-spaced",
+    "file": "src/net/mixLaw.js",
+    "old": "v.trim() === v &&",
+    "new": "",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-default-name-last-effect",
+    "file": "src/net/mixLaw.js",
+    "old": "mixEffectById(record.e[0]?.[0])?.name",
+    "new": "mixEffectById(record.e.at(-1)?.[0])?.name",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-picture-no-default",
+    "file": "src/net/mixLaw.js",
+    "old": "?? POTION_DEFAULT_TEXTURE_RECORD;",
+    "new": "?? 0;",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-bundle-magnitude-by-level",
+    "file": "src/net/mixLaw.js",
+    "old": "magnitudeLevelBase: 0,",
+    "new": "magnitudeLevelBase: 1,",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-bundle-duration-by-level",
+    "file": "src/net/mixLaw.js",
+    "old": "durationMod: 0,",
+    "new": "durationMod: 1,",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-bundle-chance",
+    "file": "src/net/mixLaw.js",
+    "old": "chanceBase: 100,",
+    "new": "chanceBase: 50,",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-bundle-rounds",
+    "file": "src/net/mixLaw.js",
+    "old": "durationBase: Math.max(1, rounds),",
+    "new": "durationBase: Math.max(1, rounds) + 1,",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  },
+  {
+    "name": "ML-bundle-key-lost",
+    "file": "src/net/mixLaw.js",
+    "old": "{ type: -1, subType: -1, key, ...slot }",
+    "new": "{ type: -1, subType: -1, ...slot }",
+    "tests": [
+      "test/net/mixlaw.test.js"
+    ]
+  }
+]
