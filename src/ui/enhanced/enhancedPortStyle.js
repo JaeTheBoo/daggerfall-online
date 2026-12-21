@@ -132,6 +132,11 @@ button.port-row:hover .port-rowmark, .port-row.on .port-rowmark { visibility: vi
 .port-picture { display: flex; justify-content: center; }
 .port-picture img { width: 48px; height: 48px; image-rendering: pixelated; border: 2px solid rgba(125,116,96,0.55); }
 .port-pictureword { min-width: 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(125,116,96,0.55); }
+/* the Potion Maker's bottle at the size it is drawn, with no frame: a bottle is tall and thin, and a square stretches it.
+   Its room stays while the cauldron is empty, so the lines under it do not jump. */
+.port-host .port-picture.mix-potion { min-height: 52px; align-items: center; }
+.port-host .port-picture.mix-potion img { width: auto; height: auto; border: 0; box-shadow: none; }
+.port-host .port-picture.mix-potion .port-pictureword { min-height: 0; border: 0; box-shadow: none; }
 .port-icongrid { display: grid; grid-template-columns: repeat(auto-fill, 46px); gap: 6px; max-height: 56dvh; overflow-y: auto; padding: 4px; }
 .port-iconcell { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; padding: 0;
   border: 2px solid rgba(125,116,96,0.45); background: rgba(10,12,17,0.6); cursor: pointer; font: inherit; color: #8f8670; }

@@ -656,5 +656,32 @@
     "tests": [
       "test/ui/professions/mixpage.test.js"
     ]
+  },
+  {
+    "name": "PORT-bottle-squashed",
+    "file": "src/ui/enhanced/enhancedPortStyle.js",
+    "old": ".port-host .port-picture.mix-potion img { width: auto; height: auto; border: 0;",
+    "new": ".port-host .port-picture.mix-potion img { border: 0;",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "PORT-bottle-framed",
+    "file": "src/ui/enhanced/enhancedPortStyle.js",
+    "old": ".mix-potion img { width: auto; height: auto; border: 0; box-shadow: none; }",
+    "new": ".mix-potion img { width: auto; height: auto; }",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
+  },
+  {
+    "name": "PORT-empty-cauldron-framed",
+    "file": "src/ui/enhanced/enhancedPortStyle.js",
+    "old": ".port-pictureword { min-height: 0; border: 0; box-shadow: none; }",
+    "new": ".port-pictureword { min-height: 0; }",
+    "tests": [
+      "test/ui/professions/mixpage.test.js"
+    ]
   }
 ]

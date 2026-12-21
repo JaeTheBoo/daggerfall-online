@@ -578,7 +578,7 @@ test("THE SERVICE'S APPARATUS: at a station the record's Journeyman Mortar and P
   }
 });
 
-test("THE PORT'S BOX AND CARDS: a typed box's every change goes to its act, its placeholder, length and value set; a tile with a card takes no browser tip, one without keeps it; a text row keeps its colour and a block its class; the Potion Maker's rows are coloured and its boxes bordered (mutants: the act unwired; the tip kept over the card; the class dropped; the block's class dropped; the boxes unbordered)", () => {
+test("THE PORT'S BOX AND CARDS: a typed box's every change goes to its act, its placeholder, length and value set; a tile with a card takes no browser tip, one without keeps it; a text row keeps its colour and a block its class; the Potion Maker's rows are coloured and its boxes bordered; its bottle drawn at its own size with no frame, and no frame while the cauldron is empty (mutants: the act unwired; the tip kept over the card; the class dropped; the block's class dropped; the boxes unbordered; the bottle squashed; the bottle framed; the empty frame kept)", () => {
   const typed = [];
   const box = _portNodeForTests({
     type: 'input',
@@ -615,6 +615,10 @@ test("THE PORT'S BOX AND CARDS: a typed box's every change goes to its act, its 
   assert.equal(_portNodeForTests({ type: 'text', rows: ['plain'] }).node.className, 'port-text');
   assert.match(PORT_CSS, /\.port-text\.boxes \{[^}]*flex-direction: column;/);
   assert.match(PORT_CSS, /\.port-text\.boxes p \{[^}]*border: 1px solid/);
+  const bottle = _portNodeForTests({ type: 'picture', src: 'data:,', alt: '', cls: 'mix-potion' });
+  assert.equal(bottle.node.className, 'port-picture mix-potion');
+  assert.match(PORT_CSS, /\.port-host \.port-picture\.mix-potion img \{ width: auto; height: auto; border: 0; box-shadow: none; \}/);
+  assert.match(PORT_CSS, /\.port-host \.port-picture\.mix-potion \.port-pictureword \{[^}]*border: 0; box-shadow: none;/);
   assert.deepEqual(
     rows.node.querySelectorAll('p').map((n) => [n.className ?? '', n.textContent]),
     [
