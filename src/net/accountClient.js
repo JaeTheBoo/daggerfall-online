@@ -1070,6 +1070,9 @@ const REFUSAL_WORDS = {
   'discord-terms': () => t('account.refusal.discordTerms', 'This Discord account is new here. Tick the boxes to make its game account.'),
   'discord-taken': () => t('account.refusal.discordTaken', 'Discord already paired with account'),
   'discord-linked': () => t('account.refusal.discordLinked', 'This account has a Discord account linked already.'),
+  'discord-change-fresh': () => t('account.refusal.discordChangeFresh', 'To change Discord, sign out, then sign in with Discord again. Then use Change Discord within 15 minutes.'),
+  'discord-change-same': () => t('account.refusal.discordChangeSame', "Discord answered with the account linked now. On Discord's page, switch to the new account and try again."),
+  'discord-sole-way': () => t('account.refusal.discordSoleWay', 'Discord is the only way in to this account, so it stays linked.'),
 };
 /** AUDIT SAFE CLIENT-2 (2026-10-17): THE SERVICE'S LAST WORD ON A BAN - `{ until, reason }` off the newest `banned`
  *  refusal any door answered (`call`), or null. The service refuses a banned account on every door but signing out
@@ -1413,6 +1416,11 @@ export const discordFinish = (service, state, verifier, label = null, pass = nul
 /** A Discord account linked to the account signed in now, begun: `{ state, url }`, collected as a sign-in is
  *  (discordFinish). `challenge` and `back` as discordStart takes them. */
 export const discordLinkStart = (service, challenge, back) => call(service, '/v1/account/discord/link', { challenge, back });
+/** A change of the account's Discord account, begun: `{ state, url }`, collected as a link is. The session must be a
+ *  fresh Discord sign-in (`discord-change-fresh`). `challenge` and `back` as discordStart takes them. */
+export const discordChangeStart = (service, challenge, back) => call(service, '/v1/account/discord/change', { challenge, back });
+/** The account's Discord account unlinked: `{ discord }`, the card's Discord row after it. */
+export const discordUnlink = (service) => call(service, '/v1/account/discord/unlink', {});
 
 /** Fill in a handle and a password on the guest row THIS SESSION
  *  already owns - an upgrade in place, never a new account. Answers

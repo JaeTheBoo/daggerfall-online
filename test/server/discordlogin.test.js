@@ -413,7 +413,7 @@ test("the game's card: one press goes to Discord, and a Discord account new here
   assert.equal(await flow.submit(), true, 'Create account with Discord, with no second visit to Discord');
   assert.equal(flow.stage, 'in');
   assert.deepEqual([flow.account.handle, flow.account.kind, flow.account.recoveryLeft], ['Eve', 'linked', null]);
-  assert.deepEqual(flow.discordCard, { only: true, linked: true, name: 'Eve' }, "the profile's Discord row");
+  assert.deepEqual(flow.discordCard, { only: true, linked: true, name: 'Eve', canUnlink: false }, "the profile's Discord row");
   assert.equal(typeof storedSession(storage)?.secret, 'string');
   const kept = S.env.DB._raw.prepare('SELECT terms_version, privacy_version FROM players WHERE handle = ?').get('Eve');
   assert.deepEqual([kept.terms_version, kept.privacy_version], [ACCEPTED.terms, ACCEPTED.privacy], 'and the account keeps what was ticked');
