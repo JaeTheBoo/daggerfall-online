@@ -190,6 +190,8 @@ export class MovementShadow {
     this.checked = true;
     /** Seconds a jump the client told of is still owed to the server's body. */
     this.owed = 0;
+    /** Whether the server's body owes a crouch press, to stand as the client's body stood at the last batch's end. */
+    this.crouchOwed = false;
     this.airUntil = 0;
     this.out = false;
     /** Batches replayed and judged, batches the client called free, and batches that were placed. */
@@ -345,6 +347,7 @@ export class MovementShadow {
       this.checked = !jumped;
       if (jumped) this.placedMs = nowMs;
       this._phase(m, b);
+      this._stance(m, b);
       this.airUntil = nowMs + AIR_GRACE_MS;
       return;
     }
@@ -358,6 +361,11 @@ export class MovementShadow {
       // a seat the server holds paralysed moves by no input, as its page's own motor takes none
       const input = this.held?.(b.at ?? nowMs) ? inputOf(0, 0, 0) : inputOf(forward, strafe, bits);
       if (told) input.jump = this._asTold(m, got, input.jump && told.has(i));
+      // the owed press goes with the first frame stepped; with a press of the client's own, the two make none
+      if (this.crouchOwed) {
+        input.crouch = !input.crouch;
+        this.crouchOwed = false;
+      }
       m.update(got, input, yaw, pitch);
       if (told) this.owed = m.jumped ? 0 : Math.max(0, this.owed - got);
       this.moved?.(m, got);
@@ -373,6 +381,17 @@ export class MovementShadow {
     }
     if (!this.due) place(m, b.pos);
     this.checked = true;
+    this._stance(m, b);
+  }
+
+  /**
+   * Owes the server's body a crouch press where it stands otherwise than the client said its body ended the batch, and
+   * no change of its stance is under way. A press the server did not step (in a free or anchored batch, a held seat's,
+   * a frame past the time bank) toggled the client's stance alone. A crouched body runs slower, so from then on the
+   * client was ahead whenever it stood. The press is the motor's own, so a stand still needs the headroom.
+   */
+  _stance(motor, batch) {
+    this.crouchOwed = batch.crouched != null && batch.crouched !== motor.crouching && !motor.heightAction;
   }
 
   /**

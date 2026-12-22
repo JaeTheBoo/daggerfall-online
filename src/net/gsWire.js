@@ -129,12 +129,12 @@ const finite = (/** @type {unknown} */ value) => typeof value === 'number' && Nu
 const clamp = (/** @type {number} */ value, /** @type {number} */ lo, /** @type {number} */ hi) => Math.min(hi, Math.max(lo, value));
 
 /**
- * @typedef {{ frames: number[][], pos: number[], water: number|null, free: boolean, anchor: boolean, turn: number[]|null, fix: number, jumps: number[]|null, phase: number|null, sheathed: boolean }} InputBatch
+ * @typedef {{ frames: number[][], pos: number[], water: number|null, free: boolean, anchor: boolean, turn: number[]|null, fix: number, jumps: number[]|null, phase: number|null, sheathed: boolean, crouched: boolean|null }} InputBatch
  * `free`: the client moved in a way the server does not model yet (climbing, flying, riding, a speed mod).
- * `anchor`: the client was placed (a spawn, a teleport, a platform's carry) during the batch.
- * `turn`: on an anchoring batch in a building, how the client stands it ([m0, m2, m8, m10]), for the server to check.
- * `fix`: the last correction the client obeyed (a `fix` frame's `n`), 0 before any. `jumps`: the frames its body
- * jumped on, null from a client that does not say. `phase`: on a free or anchored batch, its motor's step clock.
+ * `anchor`: the client was placed (a spawn, a teleport, a platform's carry) during the batch. `turn`: on an anchoring
+ * batch in a building, how the client stands it ([m0, m2, m8, m10]), for the server to check. `fix`: the last fix
+ * the client obeyed (a `fix` frame's `n`), 0 before any. `jumps`: the frames its body jumped on, and `crouched` (`c`)
+ * whether it ended crouched, each null from a client that does not say. `phase`: a free or anchored batch's step clock.
  */
 
 const count = (/** @type {unknown} */ value) => Number.isSafeInteger(value) && /** @type {number} */ (value) >= 0;
@@ -156,8 +156,10 @@ export function readInputBatch(/** @type {any} */ frame) {
   if (frame.j != null && !(Array.isArray(frame.j) && frame.j.length <= frames.length && frame.j.every((i) => count(i) && i < frames.length))) return null;
   if (frame.a != null && !(finite(frame.a) && frame.a >= 0 && frame.a < 1)) return null;
   if (frame.h != null && frame.h !== 0 && frame.h !== 1) return null;   // `sheathed`: h 1, the weapon was sheathed
+  if (frame.c != null && frame.c !== 0 && frame.c !== 1) return null;   // `crouched`: c 1, the body ended the batch crouched
   const jumps = frame.j ? frame.j.slice() : null;
-  return { frames, pos: frame.p.slice(), water: frame.w ?? null, free: !!frame.free, anchor: !!frame.anchor, turn: frame.o ?? null, fix: frame.n ?? 0, jumps, phase: frame.a ?? null, sheathed: frame.h === 1 };
+  const crouched = frame.c == null ? null : frame.c === 1;
+  return { frames, pos: frame.p.slice(), water: frame.w ?? null, free: !!frame.free, anchor: !!frame.anchor, turn: frame.o ?? null, fix: frame.n ?? 0, jumps, phase: frame.a ?? null, sheathed: frame.h === 1, crouched };
 }
 
 /**

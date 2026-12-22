@@ -407,7 +407,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     const w = frame.to || motor.waterSurfaceY == null ? null : motor.waterSurfaceY - at[1];
     // A batch the server does not replay leaves its step clock behind, so it is told where this one stands.
     const a = free || anchor ? { a: motor._acc ?? 0 } : {};
-    ws.send(JSON.stringify({ t: 'in', f: frames, j: jumps, p, w, free, anchor, ...a, ...(sheathedHand(modes) ? { h: 1 } : {}), ...(fixN ? { n: fixN } : {}), ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
+    // Crouch is a key that toggles, and the server steps none it does not replay, so it is told how the body ends (`c`).
+    const crouched = motor.crouching ? 1 : 0;
+    ws.send(JSON.stringify({ t: 'in', f: frames, j: jumps, p, w, free, anchor, c: crouched, ...a, ...(sheathedHand(modes) ? { h: 1 } : {}), ...(fixN ? { n: fixN } : {}), ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
     frames = [];
     jumps = [];
     free = false;

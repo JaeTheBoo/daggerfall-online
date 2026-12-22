@@ -681,6 +681,14 @@ this, an overloaded worker would flag honest players ahead of it and, when enfor
 A seat that keeps sending banks no more than 0.5 s, so a client cannot save time up and spend it fast. A hold past
 2 s is cut, and the player is flagged `ahead`.
 
+**Nor does a crouch the server did not step.** Crouch is a key that toggles, and the server steps only the frames it
+replays. A press in a free or anchored batch, in a held seat's frames or in a frame past the time bank toggles the
+page's stance alone. A crouched body runs slower, so the player would be ahead whenever it stood. So each `in` batch
+says whether its body ended crouched (`c`). Where the server's body stands otherwise and no change of stance is under
+way, it owes a crouch press, which goes with the next frame it steps (`shadow.js` `_stance`). A press of the page's
+own on that frame cancels it. The press is the motor's own, so a stand still needs the headroom. A page that does
+not say owes nothing.
+
 ### Load tests
 
 `tools/loadHarness.mjs` runs a local bot fleet against the relay. `--relay-procs N` runs the relay as N workerd
