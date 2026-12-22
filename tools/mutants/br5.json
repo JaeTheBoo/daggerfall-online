@@ -77,7 +77,7 @@
     "new": "export const BRAND_LOGO_ALT = 'The Elder Scrolls II: Daggerfall Online';",
     "tests": [
       "test/ui/brand.test.js",
-      "test/ui/intro.test.js"
+      "test/ui/titlemap.test.js"
     ],
     "note": "BR5: the rebrand to DFO Online (2026-10-11)"
   },
@@ -126,26 +126,6 @@
     "file": "src/ui/enhanced/enhancedStyle.js",
     "old": ".brand-home .brand-logo { width: 68.4%; margin: 0 auto; }",
     "new": ".brand-home .brand-logo { width: 68.4%; margin: 0 auto; }\n.px-wordmark .brand-logo, .brand-home .brand-logo { margin-bottom: calc(-100% * 81 / 2112); }",
-    "tests": [
-      "test/ui/brand.test.js"
-    ],
-    "note": "BR5: the rebrand to DFO Online (2026-10-11); BR6 (re-aimed by content, 2026-10-26): the dragon mark, 1232 x 1034."
-  },
-  {
-    "name": "BR5-film-box-at-the-old-ratio",
-    "file": "src/ui/intro/introScreen.js",
-    "old": "width:min(65vw,937px);",
-    "new": "width:min(56.5vw,815px);",
-    "tests": [
-      "test/ui/brand.test.js"
-    ],
-    "note": "BR5: the rebrand to DFO Online (2026-10-11); BR6 (re-aimed by content, 2026-10-26): the dragon mark, 1232 x 1034."
-  },
-  {
-    "name": "BR5-film-short-box-at-the-old-ratio",
-    "file": "src/ui/intro/introScreen.js",
-    "old": ".intro-title{width:min(55.9vw,756px)}",
-    "new": ".intro-title{width:min(48.7vw,657px)}",
     "tests": [
       "test/ui/brand.test.js"
     ],

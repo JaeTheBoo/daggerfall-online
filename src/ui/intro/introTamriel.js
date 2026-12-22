@@ -1,11 +1,11 @@
 // @ts-check
-// THE CONTINENT THE FILM PULLS BACK TO. Data-free, as the intro's bay is: the front door runs before the ARENA2 picker, so
-// this is the authored Tamriel of world/tamriel/tamrielGeography.js (the lore land's rings, its ranges and rivers) and,
+// The continent the title screen shows. Data-free: the front door runs before the ARENA2 picker, so this is the
+// authored Tamriel of world/tamriel/tamrielGeography.js (the lore land's rings, its ranges and rivers) and,
 // inside the Bay's rectangle the geography leaves a hole for, the intro's authored Iliac Bay (ui/intro/introMap.js
 // seaDistance, Balfiera and all) - never the player's files.
 //
 // One field on the lore grid (320 x 256 map squares, 12.66 km a square), FIELD_PX texels a square: the albedo and the
-// height (RGBA - a at 0 is the sea), and a mask of the provinces' borders the last frames ink in as a map's. Pure and
+// height (RGBA - a at 0 is the sea), and a mask of the provinces' borders inked as a map's. Pure and
 // deterministic: the same continent every boot, so a probe can pin it. The renderer (introLandscape.js) uploads it.
 import {
   CITIES,
@@ -27,26 +27,26 @@ import { segmentDistance } from '../../world/segment.js';
 import { makeNoise, octaveNoise, ridged, seaDistance, INTRO_MAP_SEED } from './introMap.js';
 
 /** Texels a picture unit, and the field's size. */
-export const FIELD_PX = 4;
-export const FIELD_W = PICTURE_W * FIELD_PX;
-export const FIELD_H = PICTURE_H * FIELD_PX;
+const FIELD_PX = 4;
+const FIELD_W = PICTURE_W * FIELD_PX;
+const FIELD_H = PICTURE_H * FIELD_PX;
 /** Metres a picture unit (KM_PER_PIXEL Bay pixels of 819.2 m, PIXELS_PER_PICTURE_UNIT of them). */
 export const UNIT_M = KM_PER_PIXEL * PIXELS_PER_PICTURE_UNIT * 1000;
-/** Metres of height a field byte stands for, before the film's exaggeration (255 is the highest peak, ~7.1 km). */
+/** Metres of height a field byte stands for, before the title's exaggeration (255 is the highest peak, ~7.1 km). */
 export const BYTE_M = 28;
 /** The lowest land byte - the sea is 0, and the renderer's shore is between. */
 export const SHORE = 6;
-/** The Imperial City on the picture grid - the Imperial Province's seat, the geography's own point, so the film's city
- *  is where the map's is. */
+/** The Imperial City on the picture grid - the Imperial Province's seat, the geography's own point, and the origin of
+ *  the title's metres. */
 const IMPERIAL_SEAT = /** @type {{ name: string, at: number[] }} */ (
   CITIES.find((c) => c.province === 'Imperial' && c.capital)
 );
 export const IMPERIAL_CITY_AT = Object.freeze([...IMPERIAL_SEAT.at]);
-/** The ground the film's own city stands on is flattened this far round it (units): the local pass's land. */
-export const CITY_FLAT_UNITS = 2.4;
+/** The land round the Imperial City is flattened this far (units), so its mark stands on level ground. */
+const CITY_FLAT_UNITS = 2.4;
 
-/** A picture-grid point in the film's metres: x east, z south, the Imperial City's middle at the origin. */
-export const pictureToFilm = (px, py) => [(px - IMPERIAL_CITY_AT[0]) * UNIT_M, (py - IMPERIAL_CITY_AT[1]) * UNIT_M];
+/** A picture-grid point in the title's metres: x east, z south, the Imperial City's middle at the origin. */
+export const pictureToMetres = (px, py) => [(px - IMPERIAL_CITY_AT[0]) * UNIT_M, (py - IMPERIAL_CITY_AT[1]) * UNIT_M];
 
 /** The Bay's rectangle on the picture grid at the authored fit (BAY_ORIGIN; the live fit is the world host's, and the
  *  front door runs before it): 1000 x 500 Bay pixels from the west coast's notch. */
@@ -56,7 +56,7 @@ export const BAY_RECT = Object.freeze({
   x1: (BAY_ORIGIN.x + 1000) / PIXELS_PER_PICTURE_UNIT,
   y1: (BAY_ORIGIN.y + 500) / PIXELS_PER_PICTURE_UNIT,
 });
-/** INTRO2's bay is drawn in units of its own frame; this many picture units make one (its mean side). */
+/** The authored bay (introMap.js) is drawn in units of its own frame; this many picture units make one (its mean side). */
 const BAY_FIELD_UNITS = 38;
 /** How far inside the rectangle's edge the bay's own shape takes over from the rings' (units). */
 const BAY_BLEND = 3.5;
@@ -67,7 +67,7 @@ const BAY_BLEND = 3.5;
  *  share of standing water. Hammerfell's Alik'r inland and green by the Bay; Skyrim's tundra and pine; Morrowind's ash,
  *  greener to the south-east; the Imperial Province's Nibenay grass ringed by forest; Black Marsh's fen; Elsweyr's
  *  badlands to the north and jungle to the south; Valenwood's unbroken wood; Sumurset's fields. */
-export const PROVINCE_LAND = Object.freeze({
+const PROVINCE_LAND = Object.freeze({
   HighRock: Object.freeze({
     open: [92, 116, 62],
     wood: 0.45,
@@ -150,7 +150,7 @@ export const PROVINCE_LAND = Object.freeze({
     marsh: 0,
   }),
 });
-/** The film widens a range's band by this much for its foothills (the geography's band is the snow's). */
+/** The field widens a range's band by this much for its foothills (the geography's band is the snow's). */
 const FOOTHILLS = 1.9;
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -312,7 +312,7 @@ export function buildTamrielField({ w = FIELD_W, h = FIELD_H, seed = INTRO_MAP_S
         uy = (y + 0.5) / px;
       let s = (id[i] ? toSea.d[i] : -toLand.d[i]) / px;
       prov[i] = id[i] || (toLand.near[i] >= 0 ? id[toLand.near[i]] : 0);
-      // inside the Bay's rectangle, INTRO2's bay - eased in from its edges so the two coasts meet
+      // inside the Bay's rectangle, the authored bay - eased in from its edges so the two coasts meet
       if (ux > B.x0 && ux < B.x1 && uy > B.y0 && uy < B.y1) {
         const edge = Math.min(ux - B.x0, B.x1 - ux, uy - B.y0, B.y1 - uy);
         const k = smooth(0, BAY_BLEND, edge);
@@ -330,7 +330,7 @@ export function buildTamrielField({ w = FIELD_W, h = FIELD_H, seed = INTRO_MAP_S
       sd[i] = s;
     }
 
-  // the ranges, each over its own box: the spine's lift (0..its gain), eased out over the film's wider foothills
+  // the ranges, each over its own box: the spine's lift (0..its gain), eased out over the field's wider foothills
   const lift = new Float32Array(w * h);
   for (const rg of MOUNTAIN_RANGES) {
     const band = rg.w * FOOTHILLS;
@@ -424,7 +424,7 @@ export function buildTamrielField({ w = FIELD_W, h = FIELD_H, seed = INTRO_MAP_S
         hills * 26 * (0.25 + 0.75 * inland) +
         smooth(0.5, 0.8, uplands) * 46 * inland;
       if (up > 0) z += up * (0.55 + 0.45 * ridged(rangeN, ux * 0.45, uy * 0.45, 4)) * 200 * clamp01(s / 2);
-      // the film's own city stands on flat ground of its own (the local pass); the continent sinks to meet it
+      // the Imperial City's land stands level under its mark
       const dc = Math.hypot(ux - icx, uy - icy);
       z += (SHORE + 2 - z) * (1 - smooth(CITY_FLAT_UNITS * 0.6, CITY_FLAT_UNITS * 1.6, dc));
       const zb = Math.max(SHORE, Math.min(255, Math.round(z)));
@@ -473,35 +473,24 @@ export function buildTamrielField({ w = FIELD_W, h = FIELD_H, seed = INTRO_MAP_S
   return { w, h, rgba, border, province: prov };
 }
 
-/** The field's albedo at a picture-grid point (nearest texel) - the local pass's far ground fades into it. */
-export function fieldColourAt(field, ux, uy) {
-  const px = field.w / PICTURE_W;
-  const x = Math.max(0, Math.min(field.w - 1, Math.floor(ux * px))),
-    y = Math.max(0, Math.min(field.h - 1, Math.floor(uy * px)));
-  const i = (y * field.w + x) * 4;
-  return [field.rgba[i], field.rgba[i + 1], field.rgba[i + 2]];
-}
-
 /** THE MAP'S WORDS, where they sit: the nine provinces at their labels, the seas, and the Imperial City - every name
- *  the geography's own (no word of the film's), each with the picture point it is drawn over. */
+ *  the geography's own, each with the picture point it is drawn over. */
 export const INTRO_MAP_LABELS = Object.freeze([
   ...PROVINCES.map((p) => Object.freeze({ kind: 'province', name: p.name, at: Object.freeze([...p.label]) })),
   ...SEAS.map((s) => Object.freeze({ kind: 'sea', name: s.name, at: Object.freeze([...s.at]) })),
   Object.freeze({ kind: 'capital', name: IMPERIAL_SEAT.name, at: IMPERIAL_CITY_AT }),
 ]);
 
-/** The middle of the authored land, in the film's metres - where the last frame looks. */
+/** The middle of the authored land, in the title's metres - where the view looks. */
 export function tamrielCentre() {
   const b = landBounds();
-  return pictureToFilm((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2);
+  return pictureToMetres((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2);
 }
-/** The authored land's width, metres - the last frame holds all of it. */
+/** The authored land's width and height, metres - the view holds all of it. */
 export function tamrielSpan() {
   const b = landBounds();
   return [(b.x1 - b.x0) * UNIT_M, (b.y1 - b.y0) * UNIT_M];
 }
-/** The ranges the geography names (the probe's and the pins' read of where the snow should lie). */
-export const INTRO_RANGES = MOUNTAIN_RANGES;
 /** The great rivers as segments [ax, ay, bx, by] on the picture grid - the continent's shader draws them, a stroke of
  *  water at any height, where a texel of the field would be a stair of blocks. */
 /** The geography's other cities on the picture grid - the continent's shader stands a speck of town on each. */

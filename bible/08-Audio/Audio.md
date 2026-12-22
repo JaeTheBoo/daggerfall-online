@@ -47,7 +47,7 @@ WebAudio code.
   exploration, and a named location. A level left open matches any place. Among the sets that match, the one naming
   the highest level wins, then the next level down, so Hammerfell/Mountain/Dungeon/Daedra/Combat beats Combat alone,
   and Combat alone beats Hammerfell/Mountain/Dungeon/Daedra. A region tag names a region or a whole province. A
-  special tag (the court, the title, the intro, a made score) plays only in its moment.
+  special tag (the court, the title, the main menu, a made score) plays only in its moment.
 - **The place's facts** (`src/systems/song/musicPlace.js`, wired by `src/scenes/musicPlaceHost.js`). The world host
   reads them each frame. A Bay region is tagged with its own name and its province's; past the Bay the province's
   region names the province. The climate is the map's at the player's pixel. A dungeon's enemies are the family most
@@ -73,9 +73,13 @@ WebAudio code.
   over to a new file or moment song (`followPlayerSongs` in `src/systems/music.js`). A player's file goes ahead of a
   replacement pack's.
 - **Moments** (`src/systems/song/musicMoments.js`). A song tagged with a moment's special tag plays in place of the
-  moment's own songs, one of the player's for each of the moment's in turn. The intro film plays its own recording: a
-  song file of the player's tagged for the intro plays in its place, under the film and the menu after it
+  moment's own songs, one of the player's for each of the moment's in turn. The main menu has no songs of these: it
+  plays the main theme, and a song file of the player's tagged for the main menu plays in its place
   (`src/systems/song/playerMusicRows.js`, read before the rest of the music loads).
+- **The main theme** (`src/systems/introTheme.js`, `src/assets/intro/theme.mp3`). The front door plays it, looped, from
+  the moment the main menu opens until a game is chosen, at 0.82 of the Music slider, and follows the slider. A browser
+  plays no sound before the player's first press, so there it starts on the first click or key; the desktop app plays it
+  at once. It stops before the scene or the classic start's video makes a sound.
 - **The Music page** (`src/ui/musicPane.js`) sits beside Replacements on the title screen and the pause menu. Game songs
   lists every song, named by its music-box tune, with where the game plays it; Your songs and Moments follow. A song
   takes tag sets from an editor and leaves each of the game's places by Take out. A field that suggests songs as the

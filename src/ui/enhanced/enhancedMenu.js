@@ -157,7 +157,7 @@ import { YARD_RANGE_TIERS, yardRangeOf } from '../../net/yardRange.js';   // YAR
 import { replacementCount } from '../../systems/musicReplacement.js';   // M-EXT: the packs card reports what the pick covers
 import { midiOutSupported, midiOutDenied, midiOutName, midiOutputs, setMidiOut, nextMidiOut, MIDI_OUT_PREF } from '../../systems/midiOut.js';   // MIDI-OUT1: the Audio tab's device row
 import { brandMark } from '../brandMark.js';   // INTRO2: Mac's supplied logo, shared with the final splash
-import { titleHeld } from '../intro/titleHeld.js';   // TITLE-DOOR: the film's held title, the boot home's ground
+import { titleHeld } from '../intro/titleHeld.js';   // the title screen, the boot home's ground
 import { soundReplacementCount } from '../../systems/soundReplacer.js';   // SNDREP1: the sound pack's count
 import { textureReplacementCount, bundleTextureCount } from '../../systems/textureReplacement.js';   // M-TEX: and the texture half; DFMOD1: and the bundles'
 import { attachedDfmods, DFMOD_DETAIL, dfmodMaxSize, setDfmodEnabled, unregisteredDfmods } from '../../systems/dfmodTextures.js';   // VE3: a mod switched on or off; AUDIT VE R5: and one stored that did not register
@@ -3220,7 +3220,7 @@ function portRowsInterface({ pause = false } = {}) {
   out.push(graphicsBackendRow());   // GPU-BACKEND: the app on Windows only
   out.push(prefRow('showFps', t('menu.hud.fps', 'FPS counter'),
     t('menu.hud.fpsNote', 'Frame rate in the top-right corner.')));
-  if (!pause) out.push(prefRow('skipStartVideo', skipStartVideoName(), skipStartVideoNote()));   // UXB1-A: read at launch, so the front door's alone - as the skin's
+  if (!pause) out.push(prefRow('skipStartVideo', skipStartVideoName(), skipStartVideoNote()));   // read at the classic start, so the front door's alone
   out.push(prefRow('autoUpdates', autoUpdatesName(), autoUpdatesNote()));   // AUTO-UPDATE: off by default, read when a new version is found
   out.push(...spireAccessRows());   // EG-G1: Settings > Accessibility lists them (ui/settings/settingsMap.js)
   return out.filter(Boolean);   // FT13
@@ -3251,10 +3251,9 @@ function spireAccessRows() {
   return [motion, palette, fill];
 }
 
-/** UXB1-A (2026-09-25, the UX backlog: '"Skip Start Video" in the options ... Disabled by default, of course.'):
- *  the row's words. The switch is uiPrefs' skipStartVideo, read by main.js at the front door. */
+/** The row's words. The switch is uiPrefs' skipStartVideo, read by main.js when the classic start begins. */
 export const SKIP_START_VIDEO_NAME = 'Skip start video';
-export const SKIP_START_VIDEO_NOTE = 'Open straight onto the main menu. Applies next launch.';
+export const SKIP_START_VIDEO_NOTE = 'Skip the original game\'s intro video at the classic start.';
 /** L10N4: the row's words in the player's language (the constants stay the English the pins read). */
 export const skipStartVideoName = () => t('menu.skipVideo.name', SKIP_START_VIDEO_NAME);
 export const skipStartVideoNote = () => t('menu.skipVideo.note', SKIP_START_VIDEO_NOTE);
@@ -4605,9 +4604,8 @@ function renderHome() {
   // sky (there is a world behind), no wordmark (a masthead on every
   // Escape is a billboard), a scrim instead of the opaque night.
   const paused = mode === 'pause';
-  // TITLE-DOOR (2026-10-27, the owner: "we use the intro title screen as the landing pad itself"): the boot door's face
-  // over the film's held title - no sky (the map is the ground), no wordmark (the film's mark is the masthead); the doors
-  // stand in a row under the mark (uiCalmStyle.js TITLE_DOOR_CSS)
+  // the boot door's face over the title screen - no sky (the map is the ground), no wordmark (the title's mark is the
+  // masthead); the doors stand in a row under the mark (uiCalmStyle.js TITLE_DOOR_CSS)
   const title = onTitle();
   const home = el('div', `px-home${paused ? ' px-over' : ''}${title ? ' px-title' : ''}`);
   if (!paused && !title) {
@@ -4629,7 +4627,7 @@ function renderHome() {
     }
     home.append(ground);
   }
-  if (!title) home.append(el('div', 'px-vignette'));   // TITLE-DOOR: the film draws its own
+  if (!title) home.append(el('div', 'px-vignette'));   // the title screen draws its own
 
   // PX3: PAUSE IS A WINDOW, NOT A SECOND MAIN MENU (Mac's reference:
   // Skyrim's journal - a framed panel with tabs over the paused game).
@@ -4739,7 +4737,7 @@ function renderHome() {
   }
 
   const stage = el('div', 'px-stage');
-  if (!title) {   // TITLE-DOOR: on the title the film's mark is the masthead
+  if (!title) {   // on the title screen its mark is the masthead
     const mark = el('h1', 'px-wordmark');
     mark.append(brandMark());
     stage.append(mark);
@@ -4811,7 +4809,7 @@ function renderHome() {
 
 /** UI-CALM: the two-question door stands on the enhanced front door alone (the classic skin's door keeps its list). */
 const twoQuestionDoor = () => mode === 'boot' && sections === SECTIONS_BOOT;
-/** TITLE-DOOR: the boot door's home, standing on the film's held title (ui/intro/introScreen.js land) - either skin's. */
+/** The boot door's home, standing on the title screen (ui/intro/introScreen.js) - either skin's. */
 const onTitle = () => mode === 'boot' && section === 'home' && titleHeld();
 
 /**
@@ -6324,8 +6322,8 @@ function renderInto() {
   stopSeason();   // SEASON-BOOK: and the season window's
   stopShop();   // SHOP: and the shop's, its previews let go
   app.innerHTML = '';
-  // TITLE-DOOR: the boot home stands on the film's held title, so its host is see-through there (uiCalmStyle.js
-  // TITLE_DOOR_CSS); every section keeps the opaque ground the canvas is hidden under
+  // the boot home stands on the title screen, so its host is see-through there (uiCalmStyle.js TITLE_DOOR_CSS); every
+  // section keeps the opaque ground the canvas is hidden under
   if (app.dataset) { if (onTitle()) app.dataset.overTitle = ''; else delete app.dataset.overTitle; }
   // PX1/PX2: both doors open on the pixel home; every section keeps
   // its shell.

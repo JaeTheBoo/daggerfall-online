@@ -2505,12 +2505,12 @@ ${badgeCss()}
   color: rgb(243,239,44); border-color: var(--brass);
   text-shadow: 2px 2px 0 rgb(93,77,12); }
 
-/* ── TITLE-DOOR (2026-10-27, the owner: "we use the intro title screen as the landing pad itself") ──
-   The boot door's face on the film's held title (enhancedMenu.js onTitle, ui/intro/introScreen.js land): the host is
-   see-through there - the film stands under it at 11 - and the home has no ground of its own. The doors stand in a row in
-   the band between the mark and the foot, where Tap to continue stood: the band starts at the film's --intro-doors-top
-   (the landed mark's foot), and the stage ends at the measured foot (--px-foot-h). Either skin's door, so this sheet's,
-   not a dress's; every rule outweighs the door's own column (Plus's MENU_CSS, UI-CALM's two questions) on purpose. */
+/* ── The title screen ──
+   The boot door's face on the title screen (enhancedMenu.js onTitle, ui/intro/introScreen.js): the host is see-through
+   there - the title stands under it at 11 - and the home has no ground of its own. The doors stand in a row in the band
+   between the mark and the foot: the band starts at the title's --intro-doors-top (the mark's foot), and the stage ends
+   at the measured foot (--px-foot-h). Either skin's door, so this sheet's, not a dress's; every rule outweighs the
+   door's own column (Plus's MENU_CSS, UI-CALM's two questions) on purpose. */
 #enhanced-menu[data-over-title] { background: transparent !important; }
 .px-home.px-title { background: transparent; }
 #enhanced-menu .px-home.px-title > .px-stage:not(.px-acctstage) { justify-content: center; padding-top: calc(var(--intro-doors-top, 62dvh) + 6px); }

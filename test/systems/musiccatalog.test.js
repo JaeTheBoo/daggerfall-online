@@ -1,5 +1,5 @@
 // What the Music page lists and says: every song the game has, where the game plays each, the moments' songs, the
-// ladder's words, the made scores a preview makes, and the intro film's song read before the rest of the music loads.
+// ladder's words, the made scores a preview makes, and the main theme's song read before the rest of the music loads.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -12,19 +12,18 @@ import {
 } from '../../src/systems/song/musicTags.js';
 import { INTRO_MOMENT, introSongFile, withIntroSong } from '../../src/systems/song/playerMusicRows.js';
 import { addOwnSong, setSongTags, usePlayerMusicStore } from '../../src/systems/song/playerMusicStore.js';
-import { INTRO_SONG } from '../../src/systems/introScore.js';
 import { levelWord, valueWord, momentWord, tagSetWords } from '../../src/ui/musicWords.js';
 import { MusicService } from '../../src/systems/music.js';
 import { songFile, freshPlayerMusic } from '../playerMusicFixtures.mjs';
 
 test.after(() => usePlayerMusicStore(null));
 
-test('the game songs: every archive song and every made score once, the intro film\'s recording not among them', () => {
+test('the game songs: every archive song and every made score once; the main menu plays a recording, not one of them', () => {
   const archive = SONG_FILES.filter((name) => name !== 'song_none').map(songFileToRecordName);
   assert.deepEqual(GAME_SONGS.slice(0, archive.length), archive);
   assert.equal(new Set(GAME_SONGS).size, GAME_SONGS.length);
-  for (const [moment, songs] of Object.entries(MOMENT_SONGS))
-    for (const song of songs) assert.equal(GAME_SONGS.includes(song), moment !== INTRO_MOMENT, song);
+  assert.deepEqual(MOMENT_SONGS[INTRO_MOMENT], [], 'no game song is the main menu\'s');
+  for (const songs of Object.values(MOMENT_SONGS)) for (const song of songs) assert.ok(GAME_SONGS.includes(song), song);
   for (const set of [...gameTagSets(false), ...gameTagSets(true)])
     for (const song of set.songs) assert.ok(GAME_SONGS.includes(song), `${song} of ${set.id} is listed`);
 });
@@ -35,7 +34,7 @@ test('where the game plays a song: its tag sets once for General MIDI and FM, an
   assert.deepEqual(gameSongsOfMoment('court'), [...new Set([...court.songs, ...gameTagSets(true).find((set) => set.tags.special === 'court').songs])]);
   assert.deepEqual(momentsOfSong(court.songs[0]), ['court']);
   assert.deepEqual(gameSongsOfMoment('title'), [...TITLE_SONGS]);
-  assert.deepEqual(gameSongsOfMoment(INTRO_MOMENT), [], 'the film plays its own recording');
+  assert.deepEqual(gameSongsOfMoment(INTRO_MOMENT), [], 'the main menu plays its own recording');
   assert.deepEqual(gamePlacesOfSong('GATEWAR1.HMI'), []);
   assert.deepEqual(momentsOfSong('GATEWAR1.HMI'), ['oblivionGate']);
 });
@@ -72,18 +71,18 @@ test('the made scores a preview makes: every moment song the archive does not ho
   assert.equal(service.hasMadeSong(made[0]), true);
 });
 
-test("the intro film's song: the first song of the player's own tagged for it, read before the rest of the music", async () => {
+test("the main theme's song: the first song of the player's own tagged for it, read before the rest of the music", async () => {
   await freshPlayerMusic();
   assert.equal(await introSongFile(), null);
   const fetched = [];
   const fetcher = async (url) => (fetched.push(url), new Response(new Uint8Array([9])));
   await withIntroSong(fetcher)('theme.mp3');
-  assert.deepEqual(fetched, ['theme.mp3'], 'none tagged: the film\'s own theme');
-  await setSongTags(INTRO_SONG, [{ special: INTRO_MOMENT }]);
-  assert.equal(await introSongFile(), null, 'a game song cannot play over the film');
+  assert.deepEqual(fetched, ['theme.mp3'], 'none tagged: the game\'s own theme');
+  await setSongTags(GAME_SONGS[0], [{ special: INTRO_MOMENT }]);
+  assert.equal(await introSongFile(), null, 'a game song cannot play in the theme\'s place');
   const shanty = await addOwnSong(songFile('shanty.ogg', [7]));
   await setSongTags(shanty.song.name, [{ special: 'sea' }]);
-  assert.equal(await introSongFile(), null, "another moment's song is not the intro's");
+  assert.equal(await introSongFile(), null, "another moment's song is not the main menu's");
   const { song } = await addOwnSong(songFile('overture.ogg', [4, 5, 6]));
   await setSongTags(song.name, [{ mode: ['combat'] }, { special: INTRO_MOMENT }]);
   assert.deepEqual([...new Uint8Array(await introSongFile())], [4, 5, 6]);

@@ -256,8 +256,8 @@ export function songKit(song) {
 }
 /** INTRO3c: A SONG'S OWN TONE - `tone`, the shape of the whole mix between the fader and the master: `bands`, up to four
  *  peaking resonances [Hz, dB, Q] (heldBody's ranges), and a shelf each end, `low` and `high` [Hz, dB] - a mix's match
- *  to a reference, measured band by band and applied once to the sum (the intro's: systems/introScore.js INTRO_TONE,
- *  the recording's third-octave curve against the render's). Null for a song that names none, or nothing usable. */
+ *  to a reference, measured band by band and applied once to the sum. Null for a song that names none, or nothing
+ *  usable. */
 export function songTone(song) {
   const t = song?.tone;
   if (!t || typeof t !== 'object') return null;

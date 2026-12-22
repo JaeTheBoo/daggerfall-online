@@ -50,7 +50,7 @@ same for the towns on the eight pixels about it and keeps their outlines. The st
 ahead. With no worker, the page makes every file itself.
 
 **Towns made at the front door** (`src/formats/worldData/townFilesWarm.js`). The boot's index reads every town once,
-and each pack town's location file was rebuilt then. While the intro and the menu show, a worker
+and each pack town's location file was rebuilt then. While the main menu shows, a worker
 (`townWarmWorker.js`) reads both packs and dilates the climate map as the boot does. The page then makes every
 location file in idle slices of at most `SLICE_MS`. The boot's loader takes the pack and its files
 (`openWorldDataPack` `take`), and the boot takes the dilated map (`dilateWorldClimate`). A file is handed over only

@@ -219,7 +219,7 @@ test('Reset song: nothing to reset until the song changes, then it asks and forg
   assert.equal(rowFor(root, 'GDAY___D.HMI').classList.contains('own'), false);
 });
 
-test("the moments: a song given to one plays for its songs, the intro takes only a file of the player's own", async () => {
+test("the moments: a song given to one plays for its songs, the main menu takes only a file of the player's own", async () => {
   const { root } = await openPane();
   choose(fileInputs(root)[0], songFile('shanty.ogg'));
   await settle();
@@ -244,7 +244,7 @@ test("the moments: a song given to one plays for its songs, the intro takes only
   await settle();
   assert.deepEqual((await readPlayerMusic()).tags['GDAY___D.HMI'], [{ special: 'sea' }], "a game song by its file's name");
   rowFor(root, 'intro').click();
-  assert.deepEqual(suggested(root), ['shanty'], 'no game song can play over the film');
+  assert.deepEqual(suggested(root), ['shanty'], 'no game song can play in the main theme\'s place');
   rowFor(root, 'sea').click();
   act(root, 'moment-remove').click();
   await settle();

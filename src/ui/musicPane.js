@@ -647,7 +647,7 @@ function songPicker({ choices, label, words, act, onPick }) {
 function momentBox(moment) {
   const parts = [boxHead(momentWord(moment)), section(t('menu.music.momentGame', "The game's songs"))];
   if (moment === INTRO_MOMENT)
-    parts.push(line(t('menu.music.introTheme', "The film's own theme. Only a song file of yours can play in its place.")));
+    parts.push(line(t('menu.music.introTheme', "The game's main theme. Only a song file of yours can play in its place.")));
   for (const song of gameSongsOfMoment(moment)) parts.push(songLink(song));
   parts.push(section(t('menu.music.momentYours', 'Your songs for it')));
   const tagged = songsForMoment(moment);
@@ -687,7 +687,7 @@ function openSong(song) {
 }
 
 /**
- * A field to type a song for a moment, and Add. The intro plays only a file of the player's own.
+ * A field to type a song for a moment, and Add. The main menu plays only a file of the player's own.
  * @param {string} moment
  * @param {string[]} tagged
  */
@@ -889,7 +889,7 @@ function askRemove(own) {
 
 /**
  * Listen to a song, or stop it when it is the one playing. Listen waits for the game's music to load, so it never
- * sounds over the intro film's theme.
+ * sounds over the main theme.
  * @param {string} song
  */
 function togglePreview(song) {

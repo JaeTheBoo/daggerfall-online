@@ -59,7 +59,7 @@ const FLOOR_SHEETS = ['src/ui/enhanced/enhancedStyle.js', 'src/ui/enhanced/enhan
   'src/ui/enhanced/enhancedHotbar.js', 'src/ui/enhanced/enhancedPortStyle.js', 'src/ui/nameLayer.js', 'src/ui/naval/navalHud.js', 'src/ui/naval/navalPlunderWindow.js',
   'src/ui/pageWindow.js', 'src/ui/pickupFeed.js', 'src/ui/plus/plusPadBinds.js', 'src/ui/professions/profActStyle.js', 'src/ui/professions/profStationStyle.js',
   'src/ui/profileWindow.js', 'src/ui/travel/travelViewHud.js', 'src/ui/enhanced/enhancedDeath.js', 'src/ui/enhanced/enhancedPlayerTrade.js', 'src/ui/plus/plusPad.js',
-  'src/ui/enhanced/enhancedFrame.js', 'src/ui/intro/introScreen.js',   // AUDIT FONT3 C3: the film's words are the pixel face too
+  'src/ui/enhanced/enhancedFrame.js', 'src/ui/intro/introScreen.js',   // AUDIT FONT3 C3: the title's words are the pixel face too
   'src/ui/waypointMenu.js', 'src/ui/travel/travelPaceControls.js',   // WAYPOINTS and PACE-DIALS (2026-10-06): the right-click menu and the pace box lay sheets of their own
   'src/ui/card/cardPanelKit.js', 'src/ui/card/cardTableHud.js', 'src/ui/iliacTableHud.js', 'src/ui/gambitTableHud.js',   // KG3: the card tables' panels - the chrome, Hold'em, Iliac Hand and The King's Gambit
   'src/ui/eliteGates/egKit.js', 'src/ui/eliteGates/egHud.js', 'src/ui/eliteGates/egBoardWindow.js', 'src/ui/eliteGates/egStartPanel.js', 'src/ui/eliteGates/egSpireHud.js'];   // EG-PLUS: the Elite Breach's windows and its HUD
@@ -112,7 +112,7 @@ test('FONT3: ONE FACE - the death screen\'s words, the gate\'s ground warning, t
   assert.match(pad, /\$\{PIXEL_FONT_CSS\} font-size: 13px; line-height: 1;/);
   const intro = read('src/ui/intro/introScreen.js');
   assert.match(intro, /const STYLE = `\$\{PIXELIFY_FIVE_FACE\}\n#intro\{[^}]*\$\{PIXEL_FONT_CSS\}/);
-  assert.doesNotMatch(/const STYLE = `[\s\S]*?`;/.exec(intro)[0], /Georgia|system-ui/, 'no other face left in the film\'s sheet');
+  assert.doesNotMatch(/const STYLE = `[\s\S]*?`;/.exec(intro)[0], /Georgia|system-ui/, 'no other face left in the title\'s sheet');
   assert.match(intro, /injectEnhancedFonts\(doc\);/);
   // the two inline-only cards name the face first and load nothing for it
   assert.match(read('src/ui/charSheetDoor.js'), /font:500 20px\/1\.6 \$\{PIXEL_FAMILIES\},system-ui,sans-serif;/);
