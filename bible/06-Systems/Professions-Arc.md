@@ -182,6 +182,13 @@ has lent its lease, and the home answers no act until it has the lease back. So 
 hold (`payDisenchantFee`, `src/net/profBook.js`). The disenchant carries that voucher, and a press after a lost
 answer pays nothing again.
 
+**A disenchant with full Stores.** A disenchant never waits for room. The Stores keep the Arcane Essence that fits
+under the 5,000, every origin counted, and the rest is lost (`disenchantPiece`, `server-account/src/alchemy.js`; the
+row's `kept`). The Enchanting XP comes whole. Disenchanting is Enchanting's only XP, and Essence is spent only from
+Enchanting 50, so a refusal would stop an enchanter below 50 whose Stores hold Essence no market takes. The station
+says before the press how much will be lost, and the answer says how much was. The Stores page says how much
+Essence can be sold: everything but the loose units, which only stations take.
+
 **A refused work's fee.** A work the service does not make answers its signed refusal. The page asks the fee back
 with it (`stationRefund`), and the home gives it back once. A voucher a refused work held pays for no later work. A
 free station's work names its room, and the service makes it free only where its records hold that room

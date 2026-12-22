@@ -63,10 +63,10 @@
     ]
   },
   {
-    "name": "ESSENCE-LOOSE-the-disenchants-room-word-counts-no-loose",
+    "name": "ESSENCE-LOOSE-the-disenchants-room-counts-no-loose",
     "file": "server-account/src/alchemy.js",
-    "old": "  if (workHeld(room) + essence > STORES_MAX)",
-    "new": "  if (room.own + room.bought + (room.gold ?? 0) + essence > STORES_MAX)",
+    "old": "MAX(0, MIN(?7, ?13 - COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?12), 0))),",
+    "new": "MAX(0, MIN(?7, ?13 - COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?12 AND origin <> 'loose'), 0))),",
     "tests": [
       "test/net/fb1020h_essence.test.js"
     ]

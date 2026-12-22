@@ -42,6 +42,8 @@ const RING = 'ring:gold:ruby';   // 2,160 points: 21 Arcane Essence (prof12_serv
 const DF = 17;
 const HUBS = { [DF]: [207, 212] };
 const migration = () => readFileSync(new URL('../../server-account/migrations/0142_essence_loose.sql', import.meta.url), 'utf8');
+/** The later migration that adds `kept` to the table 0142 rebuilds, which the service's disenchant now writes. */
+const keptMigration = () => readFileSync(new URL('../../server-account/migrations/0250_disenchant_kept.sql', import.meta.url), 'utf8');
 
 async function stand() {
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on' });
@@ -119,7 +121,7 @@ test('FB1020h ESSENCE-LOOSE the report: a Gold Ruby Ring made of a Gold Bar put 
   assert.deepEqual(s.stores(mac), [['loose', 42], ['own', 21]]);
 });
 
-test('FB1020h ESSENCE-LOOSE the Reforge with Essence is a station\'s spend: the loose Essence spent first, then gold\'s, then bought, then own; short of them all it says so; a disenchant past the room the loose Essence fills says the Stores are full (mutants: the decision reads own and bought alone; the spend takes nothing; the refusal counts no loose; the room\'s word counts no loose)', async () => {
+test('FB1020h ESSENCE-LOOSE the Reforge with Essence is a station\'s spend: the loose Essence spent first, then gold\'s, then bought, then own; short of them all it says so; a disenchant past the room the loose Essence fills keeps only what fits (mutants: the decision reads own and bought alone; the spend takes nothing; the room counts no loose)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   s.rank(mac, 'smithing', 25);
@@ -139,10 +141,10 @@ test('FB1020h ESSENCE-LOOSE the Reforge with Essence is a station\'s spend: the 
   s.add(mac, ESS, 'gold', 1); s.add(mac, ESS, 'own', 1); s.add(mac, ESS, 'loose', 2);
   assert.deepEqual((await s.reforge(mac, 'rare')).body, { error: 'stores-short' }, 'four of a Rare\'s 5, every origin counted');
   assert.deepEqual(s.stores(mac), [['gold', 1], ['loose', 2], ['own', 1]], 'nothing spent by a refusal');
-  // the Stores' room: every origin fills the 5,000 - a ring's 21 past it is refused, and said so
+  // the Stores' room: every origin fills the 5,000 - of a ring's 21, the 16 that fit are kept
   s.add(mac, ESS, 'loose', 4980);
   const full = await s.disenchant(mac, await s.craft(mac, RING));
-  assert.deepEqual([full.status, full.body], [409, { error: 'stores-full' }], '4,984 held, every origin: no room for 21');
+  assert.deepEqual([full.status, full.body.essence, full.body.kept], [200, 21, 16], '4,984 held, every origin: room for 16 of 21');
 });
 
 // ─── THE WALL STANDS ─────────────────────────────────────────────────
@@ -263,7 +265,7 @@ test('FB1020h ESSENCE-LOOSE the client: the book hears the loose Essence and the
     assert.equal((await book.refresh({ force: true })).ok, true);
     draw();
     assert.ok(root.textContent.includes(P.ENCHANT_FULL_LINE(17)), 'the room the loose Essence leaves, said');
-    assert.equal([...root.querySelectorAll('button')].find((b) => b.textContent === 'Disenchant').disabled, true, 'never pressed past the room');
+    assert.equal([...root.querySelectorAll('button')].find((b) => b.textContent === 'Disenchant').disabled, false, 'pressed past the room: the rest is lost');
     // a material with a pack form keeps its words
     assert.deepEqual([P.storesSplit({ material: 'metal:iron', own: 0, bought: 0, loose: 3 }), P.storesSplit({ material: ESS, own: 1, bought: 0, loose: 3 })],
       ['3 from your pack', '1 own · 3 made from pack goods']);
@@ -313,6 +315,7 @@ test('FB1020h ESSENCE-LOOSE migration 0142 over the rows the old service wrote: 
   assert.deepEqual(s.stores(eve), [['loose', 6], ['own', 3]], 'Eve: 21 misnamed, 6 still held - those move, and nothing more');
   assert.deepEqual(s.stores(ann), []);
   // and the service reads what it wrote: Mac's loose Essence reforges, the gold's stays walled
+  raw.exec(keptMigration());
   s.rank(mac, 'enchanting', 50);
   assert.equal((await s.reforge(mac, 'rare')).status, 200);
   assert.deepEqual(s.stores(mac), [['gold', 21], ['loose', 16]]);

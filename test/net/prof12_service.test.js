@@ -162,6 +162,26 @@ test('PROF12 service: a Gold Ruby Ring disenchanted - its record\'s 2,160 points
     VALUES (?, 'again-000001', ?, ?, 'ring:gold:ruby', 2160, 21, 'own', 0, 1, 'x')`).run(mac.id, mac.character, pv), /UNIQUE/);
 });
 
+test('a disenchant with too little room in the Stores goes ahead: they keep what fits, the rest is lost and the XP comes whole; a full Stores keeps none; asked again it answers the same (mutants: refused when full; all of it stored)', async () => {
+  const s = await stand();
+  const mac = await s.seated('Mac');
+  s.setXp(mac, 'smithing', xpForRank(25));
+  s.give(mac, 'essence:arcane', 'loose', 4_990);
+  const ring = await s.craft(mac, 'ring:gold:ruby');
+  const id = rid();
+  const short = await s.disenchant(mac, ring, id);
+  assert.equal(short.status, 200, JSON.stringify(short.body));
+  assert.deepEqual([short.body.essence, short.body.kept, short.body.xp, s.xpOf(mac, 'enchanting')], [21, 10, 315, 315], 'ten of 21 kept, the XP whole');
+  assert.deepEqual(s.stores(mac, 'essence:arcane'), [['loose', 4_990], ['own', 10]], 'the room every origin leaves, filled');
+  assert.equal(s.product(ring), null, 'the piece is gone');
+  const again = await s.disenchant(mac, ring, id);
+  assert.deepEqual([again.body.repeat, again.body.kept, s.stores(mac, 'essence:arcane')], [true, 10, [['loose', 4_990], ['own', 10]]], 'asked again: nothing more stored');
+  const full = await s.disenchant(mac, await s.craft(mac, 'ring:gold:ruby'));
+  assert.equal(full.status, 200, JSON.stringify(full.body));
+  assert.deepEqual([full.body.kept, full.body.xp, s.xpOf(mac, 'enchanting')], [0, 315, 630], 'a full Stores keeps none, and the XP still comes');
+  assert.deepEqual(s.stores(mac, 'essence:arcane'), [['loose', 4_990], ['own', 10]]);
+});
+
 test('PROF12 service: what may not be disenchanted - another\'s piece (403), a listed one (409), a piece too thin for an Essence - a dish (409), arrows (409, AUDIT PROF-541 R2-S6), a bad id (400) - nothing moved; a piece bought for silver gives bought Essence, one bought with gold gold\'s', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');

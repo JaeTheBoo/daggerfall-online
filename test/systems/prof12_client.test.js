@@ -36,8 +36,10 @@ import '../../src/systems/professions/profTemplates.js';
 import {
   setProfessionsPages, drawStoresPage, drawProfessionsPage, resetProfPages, enchantGoldPct, _alchemyForTests, ALCHEMY_AWAY_LINE, ENCHANT_AWAY_LINE,
   ESSENCE_STAYS_LINE,   // AUDIT PROF12 E1
+  essenceSellsLine,
   disenchantableOf,   // DISENCHANT-SAID: the station's list, made by the page's module
   ENCHANT_FULL_LINE,   // AUDIT PROF-541 B8
+  disenchantLostText,
 } from '../../src/ui/professions/profPages.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { utcDay } from '../../src/net/marksLaw.js';
@@ -365,9 +367,9 @@ test('PROF12 wiring: the alchemy station an Alchemist\'s (open for trade) or a h
 
 // ─── AUDIT PROF12 (2026-10-03): E1, E2, A2, A3 ───────────────────────
 
-test('AUDIT PROF12 E1 client: the Stores page offers no Withdraw for Arcane Essence - its line says it stays, and the service\'s refusal is worded; a reagent beside it in the Essences still withdraws', () => {
+test('AUDIT PROF12 E1 client: the Stores page offers no Withdraw for Arcane Essence - its line says it stays and how much of it sells, never the loose, and the service\'s refusal is worded; a reagent beside it in the Essences still withdraws (mutants: the loose counted as sold; a sale said of none)', () => {
   stubPages();
-  _stubBook.state.stores.set('essence:arcane', { material: 'essence:arcane', own: 18, bought: 0 });
+  _stubBook.state.stores.set('essence:arcane', { material: 'essence:arcane', own: 18, bought: 0, gold: 2, loose: 40 });
   _stubBook.state.stores.set('reagent:ichor', { material: 'reagent:ichor', own: 0, bought: 2 });
   const page = pageOf();
   const card = (k) => page.buttonStarting(k);
@@ -375,12 +377,21 @@ test('AUDIT PROF12 E1 client: the Stores page offers no Withdraw for Arcane Esse
     card('essence:arcane').onclick();
     assert.equal(page.button('Withdraw to pack'), null, 'no Withdraw at all');
     assert.ok(page.text().includes(ESSENCE_STAYS_LINE));
+    assert.ok(page.text().includes(essenceSellsLine(20)), 'the own and the gold\'s sell, the loose do not');
     assert.doesNotMatch(page.text(), /A withdrawn material becomes an item in your pack/);
     card('reagent:ichor').onclick();
     assert.ok(page.button('Withdraw to pack'), 'a reagent goes to the pack');
     assert.equal(page.button('Withdraw to pack').disabled, false);
     assert.equal(page.text().includes(ESSENCE_STAYS_LINE), false);
-  } finally { page.done(); setProfessionsPages(null); }
+  } finally { page.done(); }
+  stubPages();
+  _stubBook.state.stores.set('essence:arcane', { material: 'essence:arcane', own: 0, bought: 0, loose: 5_000 });
+  const looseOnly = pageOf();
+  try {
+    looseOnly.buttonStarting('essence:arcane').onclick();
+    assert.ok(looseOnly.text().includes(ESSENCE_STAYS_LINE));
+    assert.doesNotMatch(looseOnly.text(), /You can sell/, 'Essence made from pack goods is never said to sell');
+  } finally { looseOnly.done(); setProfessionsPages(null); }
   assert.match(accountRefusalText('prof-no-pack-form'), /stays in the Stores/);
 });
 
@@ -457,13 +468,16 @@ test('AUDIT PROF12 P1: the Apothecary\'s words say each profession\'s step as th
 // ─── AUDIT PROF-541 (2026-10-03): B2, B8 ─────────────────────
 
 
-test('AUDIT PROF-541 B8 client: the Disenchant button is shut, the reason said, when the piece\'s Essence would pass the Stores\' room - every origin counted, as the service counts it', () => {
+test('AUDIT PROF-541 B8 client: past the Stores\' room the Disenchant button stays open and says what will be lost - every origin counted, as the service counts it; the answer says what was lost (mutants: the line unsaid; the press shut; the loss unsaid)', () => {
   stubPages({ enchanter: { kind: 'home', fee: 0 }, held: { 'essence:arcane': 4996 } });
   let page = pageOf();
   try {
-    assert.equal(page.button('Disenchant').disabled, true);
+    assert.equal(page.button('Disenchant').disabled, false, 'pressed: the rest is lost, the XP comes');
     assert.ok(page.text().includes(ENCHANT_FULL_LINE(4)));
   } finally { page.done(); }
+  assert.equal(disenchantLostText({ essence: 21, kept: 4 }), ' Your Stores were full, so 17 of it was lost.');
+  assert.equal(disenchantLostText({ essence: 21, kept: 21 }), '', 'all of it kept');
+  assert.equal(disenchantLostText({ essence: 21 }), '', 'an older service names no kept');
   stubPages({ enchanter: { kind: 'home', fee: 0 }, held: { 'essence:arcane': 4994 } });
   page = pageOf();
   try {

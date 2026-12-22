@@ -15475,8 +15475,8 @@
   "by": "claude-in-session"
  },
  "prof.page.enchant.full": {
-  "en": "d4bb1313fac3",
-  "tr": "187de2895f8a",
+  "en": "044c81c43f8f",
+  "tr": "762d909cea95",
   "by": "claude-in-session"
  },
  "prof.page.enchant.gives": {
@@ -15497,6 +15497,11 @@
  "prof.page.enchant.home": {
   "en": "2e09c3bce894",
   "tr": "1d3da3e1c9ed",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.lost": {
+  "en": "6845e90c5a16",
+  "tr": "913b7382e1e2",
   "by": "claude-in-session"
  },
  "prof.page.enchant.none": {
