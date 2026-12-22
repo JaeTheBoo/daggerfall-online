@@ -150,12 +150,12 @@ test('UI-CALM II the walk polished (a player: "cheap letters, overlapping, dotte
   assert.doesNotMatch(rd('src/ui/firmamentWindow.js'), /dotted/, 'nor in the Firmament');
   // a way out that is also a warn press (the Firmament's Close) is the Exit plate: its yellow, no line, lit under the pointer
   assert.match(grim, /\$\{G\} \[data-grim-exit\]:is\(\$\{list\(R\.warn\)\}\), \$\{G\} \[data-grim-on="wood"\]\[data-grim-exit\]:is\(\$\{list\(R\.warn\)\}\) \{ color: \$\{T\.yellow\} !important; text-decoration: none !important; \}/);
-  // Settings and Overhauls: the foot's box, beside Screenshots and About - not the book
+  // the settings pages: the foot's Options plaque, with Screenshots and About - not the book
   const menu = rd('src/ui/enhanced/enhancedMenu.js');
   const doors = menu.slice(menu.indexOf('function drawDoors(menu) {'), menu.indexOf('/** PX1b: three-zone foot'));
   assert.doesNotMatch(doors, /HOME_LINKS/, 'not on the book');
-  assert.match(menu, /if \(twoQuestionDoor\(\)\) \{\n      for \(const label of HOME_LINKS\) \{/, 'in the foot');
-  assert.match(menu, /pages\.append\(shots, about\);\n\s*right\.append\(pages\);/, 'Screenshots and About in their own row, after the links');
+  assert.match(menu, /if \(twoQuestionDoor\(\)\) \{\n      const links = HOME_LINKS\.map\(\(label\) => \{/, 'in the foot');
+  assert.match(menu, /right\.append\(optionsPlaque\(\[\.\.\.links, shots, about\], /, 'in the Options list, Screenshots and About after them');
   // the Firmament: a read the service refused is said, never shown as "0 of 0"
   const firm = rd('src/ui/firmamentWindow.js');
   assert.match(firm, /const fail = readFailText\(book\.state\);\n    if \(fail\) say\(fail, true, true\);/);

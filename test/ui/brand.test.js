@@ -45,7 +45,7 @@ test('BR1: every surface the player reads carries the one name', () => {
   // INTRO2 (Mac, 2026-09-18): his supplied logo replaces the in-game
   // wordmark. The landing page and archived prototypes keep BR3's type.
   assert.match(read('src/ui/enhanced/enhancedMenu.js'), /mark\.append\(brandMark\(\)\)/,
-    'the front door uses the same accessible mark as the cinematic');
+    'the front door uses the same accessible mark as the title screen');
   assert.match(read('src/ui/brandMark.js'), new RegExp(`export const BRAND_LOGO_ALT = '${NAME}';`), 'the mark\'s own alt text - the product\'s name and no other game\'s (BR5)');
   for (const proto of ['menu-pixel.html', 'menu-redesign.html']) {
     assert.match(read(proto), new RegExp(`<h1 class="wordmark">${WORDMARK}<small>Online<\\/small><\\/h1>`), `${proto}'s wordmark`);
@@ -159,8 +159,8 @@ test('BR1: what the rebrand deliberately did NOT touch, and why', () => {
 
 test('BR4: the intro and the doors carry the name too', () => {
   const intro = read('src/ui/intro/introScreen.js');
-  assert.match(intro, new RegExp(`host\\.setAttribute\\('aria-label', t\\('menu\\.intro\\.aria', '${NAME} introduction'\\)\\)`), 'what a screen reader hears as the film opens');
-  assert.match(intro, new RegExp(`'intro-title-fallback', '${NAME}'`), 'and the title the film draws if the logo cannot load');
+  assert.match(intro, new RegExp(`host\\.setAttribute\\('aria-label', t\\('menu\\.intro\\.aria', '${NAME} introduction'\\)\\)`), 'what a screen reader hears of the title screen');
+  assert.match(intro, new RegExp(`'intro-title-fallback', '${NAME}'`), 'and the name the title screen draws if the logo cannot load');
   assert.match(read('src/ui/enhanced/enhancedMenu.js'), new RegExp(`homeMark\\.setAttribute\\('aria-label', t\\('menu\\.home\\.homeAria', '${NAME} — main menu'\\)\\)`), 'the masthead\'s way home');
   assert.match(read('src/systems/save/saveTransfer.js'), new RegExp(`TRANSFER_ZIP_NAME = '${FILE_NAME}-Saves\\.zip'`), 'the saves a player carries away are named for it');
   assert.match(read('src/systems/customClass.js'), new RegExp(`That is not a ${NAME} class file\\.`), 'the class importer\'s refusal');
@@ -175,7 +175,7 @@ test('the logo is the owner\'s transparent cut, nothing blends it away, and each
   assert.match(mark, /image\.className = 'brand-logo';/);
   const intro = read('src/ui/intro/introScreen.js'), style = read('src/ui/enhanced/enhancedStyle.js');
   const introTitle = intro.match(/\.intro-title\{[^}]*\}/)[0];
-  assert.doesNotMatch(introTitle, /mix-blend-mode/, 'the film draws it as it is');
+  assert.doesNotMatch(introTitle, /mix-blend-mode/, 'the title screen draws it as it is');
   const logoRule = style.match(/\n\.brand-logo \{[^}]*\}/)[0];
   assert.doesNotMatch(logoRule, /mix-blend-mode/, 'and so do the doors');
   // THE AREA RULE. The mark is painted to its edges, and each box gives it the area the earlier 1232 x 1034 mark had
@@ -188,13 +188,11 @@ test('the logo is the owner\'s transparent cut, nothing blends it away, and each
     assert.match(read(page), new RegExp(`daggerfall-online\\.png" alt="${NAME}" width="${png.readUInt32BE(16)}" height="${png.readUInt32BE(20)}"`), `${page}: the logo's own size`);
   }
   const spend = Math.sqrt(ratio * (1232 / 1034));
-  const door = (w) => w * 769 / 2112 * spend, film = (w) => w * 850 / 2112 * spend;
+  const door = (w) => w * 769 / 2112 * spend;
   const px = (v) => `${Math.round(v)}px`, vw = (v) => `${Math.round(v * 10) / 10}vw`;
   assert.ok(style.includes(`.px-wordmark:has(.brand-logo) { width: min(${px(door(540))}, ${vw(door(84))});`), 'the door');
   assert.ok(style.includes(`.px-wordmark:has(.brand-logo) { width: min(${px(door(394))}, ${vw(door(56))}); }`), 'a short landscape screen');
   assert.ok(style.includes(`.brand-home .brand-logo { width: ${Math.round(door(100) * 10) / 10}%; margin: 0 auto; }`), 'the masthead, centred');
-  assert.ok(intro.includes(`.intro-title{position:absolute;left:50%;top:48%;width:min(${vw(film(86))},${px(film(1240))});`), 'the film - its probe measures that box against the tap target');
-  assert.ok(intro.includes(`.intro-title{width:min(${vw(film(74))},${px(film(1000))})}`), 'and on a short screen');
   assert.doesNotMatch(style, /margin-bottom: calc\(-100% \* 81 \/ 2112\)/, 'and nothing pulls up over rows the file no longer has');
 });
 
@@ -459,7 +457,7 @@ test('BR5: the keys other systems hold keep their spelling, and what moving each
   assert.match(read('src/net/dragon/dragonSeed.js'), /export const DRAGON_SEED_INFO = 'dfo-dragon-seed:v1';/, 'a seed\'s label - change it and the dragons move');
 });
 
-test('LOGO-CENTRE: the mark stands on its letters\' centre, not its box\'s - measured from the file, and every surface that centres it shifts it by that (mutants: the film unshifted; the door shifted by another amount)', async () => {
+test('LOGO-CENTRE: the mark stands on its letters\' centre, not its box\'s - measured from the file, and every surface that centres it shifts it by that (mutants: the title unshifted; the door shifted by another amount)', async () => {
   // A centred box centres the file, not always its letters. The letters at mid-height run from the D's red to the
   // last paint; their centre, against the file's, is the shift every centring surface draws the mark back by.
   const { readPng } = await import('../../tools/pngIO.mjs');
@@ -477,7 +475,7 @@ test('LOGO-CENTRE: the mark stands on its letters\' centre, not its box\'s - mea
   assert.ok(Math.abs(shift - BRAND_LOGO_OPTICAL_SHIFT) < 0.005, `the letters (x ${left} to ${right} of ${width}) centre ${(shift * 100).toFixed(2)}% right of the file's centre; brandMark.js says ${BRAND_LOGO_OPTICAL_SHIFT * 100}%`);
   const back = `translateX(-${Number((BRAND_LOGO_OPTICAL_SHIFT * 100).toFixed(4))}%)`;
   const intro = read('src/ui/intro/introScreen.js'), style = read('src/ui/enhanced/enhancedStyle.js');
-  assert.ok(intro.match(/\.intro-title \.brand-logo\{[^}]*\}/)[0].includes(`transform:${back}`), 'the film\'s title');
+  assert.ok(intro.match(/\.intro-title \.brand-logo\{[^}]*\}/)[0].includes(`transform:${back}`), 'the title screen');
   assert.ok(style.match(/\n\.brand-logo \{[^}]*\}/)[0].includes(`transform: ${back};`), 'the door and the masthead');
   assert.ok(read('index.html').match(/\.wordmark img \{[^}]*\}/)[0].includes(`transform: ${back};`), 'the site\'s page');
   assert.doesNotMatch(read('app/launcher/launcher.css').match(/\.wordmark img \{[^}]*\}/)[0], /transform/, 'the launcher sets it at its left edge, where its box is what lines up');

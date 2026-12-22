@@ -1398,7 +1398,6 @@
 !/src/systems/improvedInteriorLighting.js
 !/src/systems/infection.js
 !/src/systems/instancePlaces.js
-!/src/systems/introScore.js
 !/src/systems/item/
 /src/systems/item/*
 !/src/systems/item/foundMark.js
@@ -2165,15 +2164,10 @@
 /src/ui/intro/*
 !/src/ui/intro/introBuild.js
 !/src/ui/intro/introBuildWorker.js
-!/src/ui/intro/introCity.js
 !/src/ui/intro/introLandscape.js
 !/src/ui/intro/introMap.js
 !/src/ui/intro/introShaders.js
 !/src/ui/intro/introTamriel.js
-!/src/ui/intro/set/
-/src/ui/intro/set/*
-!/src/ui/intro/set/*.js
-!/src/ui/intro/set/*.mjs
 !/src/ui/intro/titleHeld.js
 !/src/ui/item/
 /src/ui/item/*
@@ -3035,10 +3029,6 @@
 !/tools/imperialCityProbe.mjs
 !/tools/infectionProbe.mjs
 !/tools/interiorDimProbe.mjs
-!/tools/introAudioCheck.mjs
-!/tools/introCapture.mjs
-!/tools/introProbe.mjs
-!/tools/introScoreProbe.mjs
 !/tools/invDragProbe.mjs
 !/tools/itemMakerProbe.mjs
 !/tools/journalProbe.mjs

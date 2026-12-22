@@ -82,7 +82,7 @@ async function boot() {
   renderer.setRetroSource(retroFrameConfig);   // RETRO1: DFU's retro mode - asked once per world frame, so the settings screen's change lands on the next
   renderer.setRenderScaleSource(renderScaleSetting);   // PERF-SCALE: the world's share of the window's pixels - asked once per world frame, and retro wins
   const params = new URLSearchParams(location.search);
-  // L10N1b: THE LANGUAGE FIRST. Every door below - the cinematic, the front door, the classic start, a probe's scene -
+  // L10N1b: THE LANGUAGE FIRST. Every door below - the front door, the classic start, a probe's scene -
   // draws text, so the chosen language's tables are patched in before any of them runs (?lang= for one visit, else
   // the player's choice). A failure leaves English standing; nothing here can stop the game. Loaded behind a door
   // (BOOT2's ceiling on the entry's static graph), awaited before every other one.
@@ -190,7 +190,7 @@ async function boot() {
   else {
     // BOOT1: THE WARM-UP. Every door out of this menu ends in bootWorld,
     // so the world host's chunks start downloading NOW - behind the
-    // cinematic and the menu, where a player is looking at something
+    // title and the menu, where a player is looking at something
     // else - and Play finds them in the cache instead of paying for them
     // at the click. It sits ABOVE the MAC-N3 trio below (delete, publish, import the menu) because that trio is pinned adjacent - the URL must be published before the menu reads it - and the warm-up has no part in that law. Not awaited: nothing here needs the host yet. The
     // catch is not optional: a deploy between page load and Play renames
@@ -198,7 +198,7 @@ async function boot() {
     // unhandled would be a console error for a failure the real import
     // at Play reports properly through the same law.
     import('./scenes/world.js').catch(() => {});
-    // The world's first files are read while the intro plays, from where the boot will read them, so Play finds them
+    // The world's first files are read while the menu is up, from where the boot will read them, so Play finds them
     // in memory. It asks for no folder and wipes no set, and a failure leaves the boot's own read (dataSource.js).
     import('./scenes/worldFilesHost.js').then((files) => files.warmWorldFiles()).catch(() => {});
     // MAC-N3: the menu DECIDES these keys, so it must not read a stale
@@ -209,8 +209,8 @@ async function boot() {
     for (const k of BOOT_DOOR_KEYS) params.delete(k);
     publishBootParams(params);
     const { runEnhancedMenu } = await import('./ui/enhanced/enhancedMenu.js');
-    const { runCinematicFrontDoor } = await import('./ui/intro/introScreen.js');
-    // PAD-DOOR (2026-09-27, Discord - an AYN Thor: "unable to select online, load game anything"): the intro, the menu
+    const { runTitleFrontDoor } = await import('./ui/intro/introScreen.js');
+    // PAD-DOOR (2026-09-27, Discord - an AYN Thor: "unable to select online, load game anything"): the menu
     // and its windows answer a controller - the d-pad moves, A presses, B backs out (ui/menu/menuPad.js) - until a game is
     // chosen, when the scene's own pad layer takes over.
     // PAD-CURSOR: and the stick is the game's own cursor here - its law and the gauntlet handed in, because the
@@ -223,24 +223,15 @@ async function boot() {
     // reader handed in (ui/uiClickSound.js names no data module: the HUD imports it). Not awaited, and a missing bank
     // boots nothing.
     import('./ui/uiClickSound.js').then((m) => m.wakeUiClickSound(getBytes)).catch(() => {});
-    // INTRO2: the cinematic and menu share ONE music session. The final
-    // splash holds for the player's tap; opening the menu ducks the track,
-    // choosing a game closes it before any in-game or classic video audio.
-    status('introduction');
-    const freeze = import.meta.env.DEV && params.has('introat') ? Number(params.get('introat')) : null;
+    // the menu opens on the title screen with the main theme, which stops before any in-game or classic video sound;
+    // the probes' ?nointro opens it on its own sky, silent
+    const titleShown = !params.has('nointro');
     await gfxBar;
-    choice = await runCinematicFrontDoor(() => {
+    choice = await runTitleFrontDoor(() => {
       status('main menu');
       gfxPrep(true);   // before the menu: the panel's key listener is laid first
       return runEnhancedMenu();
-    }, {
-      // UXB1-A: the player's own Skip start video (uiPrefs skipStartVideo), beside the probes' one-visit ?nointro -
-      // and only the player's skip keeps the menu's music, as the film's own Skip intro button does.
-      skip: params.has('nointro') || !!getPref('skipStartVideo'),
-      menuMusic: !params.has('nointro') && !!getPref('skipStartVideo'),
-      debug: import.meta.env.DEV && params.has('introdebug'),
-      freezeAt: freeze !== null && Number.isFinite(freeze) ? Math.max(0, freeze) : null,
-    }).finally(detachMenuPad);   // PAD-DOOR: the choice is made - the door's pad stops before the scene's starts
+    }, { title: titleShown, music: titleShown }).finally(detachMenuPad);   // PAD-DOOR: the choice is made - the door's pad stops before the scene's starts
     gfxPrep(false);
   }
   if (choice !== 'begin') {
@@ -496,7 +487,7 @@ function crashDismiss(el) {
 }
 
 // GL-LEAK (FIELD BUGS 2026-10-03, Swololo: "GPU memory leaks that do not lower down even after closing the tab"): every
-// GL context the page holds - the game's, the held map's ink, the gate's veil, the intro's - let go AS THE PAGE GOES
+// GL context the page holds - the game's, the held map's ink, the gate's veil, the title's - let go AS THE PAGE GOES
 // (render/glRelease.js), not when a collector reaches its canvas: on Firefox the context lives in the GPU process. Not
 // for a page the browser keeps to come back to (`persisted` - the back-forward cache, which world.js's own pagehide
 // keeps working); the unload guard's question is answered before pagehide fires.

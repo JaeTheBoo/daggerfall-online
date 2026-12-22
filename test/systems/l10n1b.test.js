@@ -227,7 +227,7 @@ test('L10N1b by source: the boot loads the language behind a door before every o
   const boot = main.indexOf('async function boot()');
   const lang = main.indexOf("await import('./scenes/localeData.js').then(({ initLocale }) => initLocale(params))");
   assert.ok(lang > boot, 'the boot loads the language');
-  for (const door of ["if (params.has('music')", "if (params.has('interior'))", "if (params.has('world'))", 'runCinematicFrontDoor(']) {
+  for (const door of ["if (params.has('music')", "if (params.has('interior'))", "if (params.has('world'))", 'runTitleFrontDoor(']) {
     const at = main.indexOf(door, boot);
     assert.ok(at > lang, `the language is in before ${door}`);
   }

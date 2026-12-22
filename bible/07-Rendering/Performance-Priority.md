@@ -70,7 +70,7 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   player returns to, with its kept snow, and never the classic start's (`src/scenes/bootStartHost.js`
   `savedStartPixelOf`). Online the relay's clock runs the world, so that place stands in the hour the load restores.
   An offline load, a save underground and a save past the Bay keep the boot's own start.
-- **The first files are read early.** While the intro and menu play, the front door reads the world's first files into
+- **The first files are read early.** While the main menu is up, the front door reads the world's first files into
   memory (`src/scenes/worldFilesHost.js` `warmWorldFiles`). They come from where the data gate lets the boot read: a
   whole stored set, or the server when nothing is stored (`src/scenes/dataSource.js` `warmArena2Bytes`). It never asks
   for a folder and never wipes a set. A realm character's boot parses them beside its join, because that boot plays
@@ -110,7 +110,7 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   `src/render/grassPlaceClient.js`). The page keeps the snow and jungle checks and the GPU writes.
 - **The sea lanes.** The lanes past the Bay and across its edge, with the ways in reach, are made on a worker
   (`lanes`, `src/scenes/naval/worldLanesClient.js`). The page makes only the Bay's lanes, a piece a frame.
-- **At the front door.** While the intro and menu show, a worker reads the town packs and dilates the climate map
+- **At the front door.** While the main menu shows, a worker reads the town packs and dilates the climate map
   (`townwarm`), and another makes the blood marks' atlas (`blood`). The page makes the towns' location files in idle
   slices of at most 6 ms, and the boot takes them when its maps are the same (`?townwarm=off|verify`,
   `src/formats/worldData/townFilesWarm.js`).

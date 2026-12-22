@@ -23469,6 +23469,11 @@
   "tr": "b3d468c601cb",
   "by": "claude-in-session"
  },
+ "menu.foot.options": {
+  "en": "6bf5da9c080b",
+  "tr": "8ffe60e6ad4a",
+  "by": "claude-in-session"
+ },
  "menu.home.aria": {
   "en": "376466506026",
   "tr": "ba3534e4ee48",
@@ -23689,91 +23694,6 @@
   "tr": "1ee5c03a21a8",
   "by": "claude-in-session"
  },
- "menu.intro.begin": {
-  "en": "c3651ab2341e",
-  "tr": "b3a0d71aaaf5",
-  "by": "claude-in-session"
- },
- "menu.intro.creditInterkarma": {
-  "en": "01a71c58f07b",
-  "tr": "487d47657fb1",
-  "by": "claude-in-session"
- },
- "menu.intro.creditNexus": {
-  "en": "a6d6ce7ba4e1",
-  "tr": "f127e3a514b9",
-  "by": "claude-in-session"
- },
- "menu.intro.enableSound": {
-  "en": "9778152819e2",
-  "tr": "4804e158bbfb",
-  "by": "claude-in-session"
- },
- "menu.intro.musicFailed": {
-  "en": "90465798688d",
-  "tr": "a26f0a536d88",
-  "by": "claude-in-session"
- },
- "menu.intro.narration1": {
-  "en": "6cdda13c60fe",
-  "tr": "fbfa1334b61e",
-  "by": "claude-in-session"
- },
- "menu.intro.narration2": {
-  "en": "a73d722e6148",
-  "tr": "5334ffcec46b",
-  "by": "claude-in-session"
- },
- "menu.intro.narration3": {
-  "en": "b0db5c7d2264",
-  "tr": "92db55cc7fb3",
-  "by": "claude-in-session"
- },
- "menu.intro.narration4": {
-  "en": "02e54d9b7bf2",
-  "tr": "992fe3f09287",
-  "by": "claude-in-session"
- },
- "menu.intro.narration5": {
-  "en": "bb1aec630851",
-  "tr": "ad525fae3d77",
-  "by": "claude-in-session"
- },
- "menu.intro.opening": {
-  "en": "b1b8530bbd68",
-  "tr": "1d1121293dc0",
-  "by": "claude-in-session"
- },
- "menu.intro.preparing": {
-  "en": "0b1d6c0b1a56",
-  "tr": "001d0349ae84",
-  "by": "claude-in-session"
- },
- "menu.intro.ready": {
-  "en": "71fa0dda375a",
-  "tr": "0da3dac24c9b",
-  "by": "claude-in-session"
- },
- "menu.intro.readyReduced": {
-  "en": "46f3b8af49fa",
-  "tr": "ec93f5d4ed5a",
-  "by": "claude-in-session"
- },
- "menu.intro.resume": {
-  "en": "b3bd0b5a7049",
-  "tr": "659f12c8e6ae",
-  "by": "claude-in-session"
- },
- "menu.intro.resumeHint": {
-  "en": "e745fa1b8a49",
-  "tr": "dfc8a27cf2b6",
-  "by": "claude-in-session"
- },
- "menu.intro.skip": {
-  "en": "ad575e89bc93",
-  "tr": "a57b8c56254f",
-  "by": "claude-in-session"
- },
  "menu.load.deleteBody": {
   "en": "e1111407f6a8",
   "tr": "b33956c9edf7",
@@ -23970,8 +23890,8 @@
   "by": "claude-in-session"
  },
  "menu.music.introTheme": {
-  "en": "8bda921791bd",
-  "tr": "da82d1b74b00",
+  "en": "a9b490fbb8b0",
+  "tr": "052e70757b0b",
   "by": "claude-in-session"
  },
  "menu.music.legend": {
@@ -24060,8 +23980,8 @@
   "by": "claude-in-session"
  },
  "menu.music.moment.intro": {
-  "en": "c135f68ecb5f",
-  "tr": "d2d528aec714",
+  "en": "376466506026",
+  "tr": "ba3534e4ee48",
   "by": "claude-in-session"
  },
  "menu.music.moment.oblivionGate": {
@@ -26490,8 +26410,8 @@
   "by": "claude-in-session"
  },
  "menu.skipVideo.note": {
-  "en": "8f0fbcd3aed5",
-  "tr": "380d309d2c90",
+  "en": "53375fdcf63a",
+  "tr": "a82436fdfe3a",
   "by": "claude-in-session"
  },
  "menu.spire.fill.name": {

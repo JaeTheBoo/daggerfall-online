@@ -130,8 +130,6 @@ reach its first check is as silent as one nobody ran, so a probe fails when a ch
 
 - A pull request's check runs the tests its change can move. Main's verify runs every test file before every deploy
   and release, so a miss turns main red, never a player's build (the owner).
-- `.github/workflows/intro-quality.yml` runs the intro's own test files before its probes, not the whole check in
-  series (the owner).
 - ARENA2 is freeware: fetch it with `tools/fetch-data.sh` before work that reads the game's files, and never report it
   missing (the owner).
 - This page carries no table of test files and no suite total (`test/bible/manifest.test.js`).

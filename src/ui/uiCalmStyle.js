@@ -79,9 +79,20 @@ ${P} .px-menu[data-level="offline"] .px-page-games .px-pagenote { color: ${CALM_
     color: inherit; background: none; border: 0; min-height: 44px; padding: 0 12px; text-align: left; cursor: pointer; }
   .px-home:not(.px-over) .px-footmorebuild { font-size: 11px; letter-spacing: 0.12em; opacity: 0.75; padding: 8px 12px 2px;
     margin-top: 4px; border-top: 1px solid currentColor; }
+  /* Options' column in the row's smaller hand, the build line under it; a screen too short for the column scrolls it,
+     the padding holding the plaques' frames inside the scroll */
+  .px-home:not(.px-over) .px-foot .px-optionsbox { --px-options-gap: 20px; }
+  .px-home:not(.px-over) .px-foot .px-optionslist { max-height: calc(100dvh - var(--px-foot-h, 62px) - 24px); overflow-y: auto;
+    padding: 6px; right: -6px; bottom: calc(100% + var(--px-options-gap) - 6px); }
+  .px-home:not(.px-over) .px-foot .px-optionsbuild { display: block; font-size: 11px; letter-spacing: 0.12em; opacity: 0.75;
+    text-align: center; }
 }
 @media (max-width: 480px) {
   .px-home:not(.px-over) .px-foot .px-about { font-size: 13px; letter-spacing: 0.06em; padding: 6px 10px; }
+}
+/* Tutorials, Patch Notes and Options keep one row on a 360px phone */
+@media (max-width: 380px) {
+  .px-home:not(.px-over) .px-foot .px-about { letter-spacing: 0.03em; padding: 6px 8px; }
 }
 @media (max-width: 480px) {
   .px-menu[data-level="top"] .doorbtn { min-height: 76px; font-size: 26px; }

@@ -43,10 +43,20 @@ character wizard (`src/ui/enhanced/enhancedChargen.js`), the character sheet, th
 spellbook and the level-up (the Ascension, `src/ui/enhanced/enhancedLevelUp.js`) are DOM windows. One kit dresses
 them: `src/ui/enhanced/enhancedFrame.js` `FRAME_ROLES` names every surface's role (window, panel, tile, chip, button,
 warn, rail and so on), and a theme or dress paints roles, not windows. Themes (`PLUS_THEMES`): Slate (default), Stone,
-Iron, Ember, Forest, Night. The front door stands on the pixel night ground (`src/ui/pixelGround.js`). Long lists
+Iron, Ember, Forest, Night. The front door's home stands on the title screen; its other sections stand on the pixel
+night ground (`src/ui/pixelGround.js`). Long lists
 draw only the rows on screen (`src/ui/virtualRows.js`). The pause face carries the hourglass (shared timers, in
 groups, `src/ui/enhanced/enhancedTimers.js`), the mailbox (developer messages and item grants, with private reports,
 `src/ui/enhanced/enhancedPost.js`) and the season laurel (`src/ui/enhanced/enhancedSeason.js`).
+
+**The title screen** (`src/ui/intro/introScreen.js`). The page opens straight onto it: all of Tamriel from high over
+its middle, north up, the map's names over it and the owner's wordmark, with the main menu standing on it. The map is a
+still WebGL picture (`introLandscape.js`, its view in `introCue.js`), its field built off the page's thread
+(`introBuild.js`). It draws once built and again only on a resize. While the title holds, the page carries
+`data-intro-title="held"` (`titleHeld.js`): the menu's home then draws no sky and no masthead of its own and stands
+its doors in a band under the mark. The title goes when a game is chosen, before the scene asks for the GPU. Without
+WebGL it keeps its ground and its mark. The main theme plays over it
+(`08-Audio/Audio.md`). The probes' `?nointro` opens the menu on its own sky, silent.
 
 **The Update button.** It shows only while an update is downloaded and ready to put in place: on the front door left
 of the profile mark, 14px clear of its frame, and on the pause face at the end of its marks (on a phone, under the
@@ -79,11 +89,10 @@ layout and cursor (`src/ui/plus/plusPad.js`). Keys are in `10-UI/Controls.md`.
 
 **The brand** (`src/ui/brandMark.js`). The product is **Daggerfall Online** on every surface. The logo is the owner's
 wordmark, `src/assets/branding/daggerfall-online.png` (2033 x 687, cut to its paint), drawn by the front door, the
-masthead, the intro film, the landing page and the desktop launcher from that one file. Each box gives it the area the
+masthead, the title screen, the landing page and the desktop launcher from that one file. Each box gives it the area the
 earlier 1232 x 1034 mark had there, so the wide mark is wider and shorter; the letters sit a little right of the file's
 centre, so a centred mark is drawn back by `BRAND_LOGO_OPTICAL_SHIFT`. The home-screen and desktop icons are the
-owner's monogram (`daggerfall-online-mark.png`) on the skin's night, drawn by `scripts/makeIcons.mjs`. The intro film
-lives in `src/ui/intro/`.
+owner's monogram (`daggerfall-online-mark.png`) on the skin's night, drawn by `scripts/makeIcons.mjs`.
 
 ## Rules
 
@@ -99,7 +108,7 @@ lives in `src/ui/intro/`.
 - Keys other systems hold keep their old spelling: the relay's and account service's worker addresses, the D1
   database name, the Patreon key-derivation salt, the repository, the domain, the appId, the userData folder and the
   storage keys.
-- The owner's wordmark is the logo on the website, the intro, the main menu and the launcher; his monogram is the icon (Mac).
+- The owner's wordmark is the logo on the website, the title screen, the main menu and the launcher; his monogram is the icon (Mac).
 - The player's choice of words face covers every enhanced surface; the default must be readable without it.
 
 ## Daggerfall Unity
@@ -120,10 +129,13 @@ collection in the order `ItemCollection` holds it and offers no sort; the Sort p
 - `src/ui/hud/hudLayout.js` - HUD pieces and the editor
 - `src/ui/packSort.js` - the Sort press's order
 - `src/ui/brandMark.js` - the brand
+- `src/ui/intro/introScreen.js`, `src/ui/intro/introLandscape.js` - the title screen and its map
 - `test/ui/roadb_window_stack.test.js` - the stack
 - `test/ui/enhanced/dialPresses.test.js` - the dial's presses
 - `test/ui/enhancedNotice.test.js` - the notice panel
 - `test/ui/packsort.test.js`, `test/ui/fb1031iii_items.test.js` - the Sort press, the quickslots' records
 - `test/ui/hud/audit39_uicore.test.js`, `test/ui/hud/audit64_hud.test.js` - HUD and native core
-- `test/ui/brand.test.js`, `test/ui/intro.test.js` - the brand and the intro's logo
+- `test/ui/brand.test.js` - the brand
+- `test/ui/titledoor.test.js`, `test/ui/titlemap.test.js` - the title screen, the menu on it, its map and its logo
+- `test/systems/maintheme.test.js` - the main theme
 - `test/ui/pad1.test.js`, `test/ui/font3_readable.test.js` - the pad pass and readable type

@@ -1,42 +1,38 @@
 // @ts-check
-// The More plaque in the front door's foot. A phone's foot is one row - Patch Notes, Settings and More - so the doors
-// keep their band between the mark and the foot; More opens a framed list of the foot's other pages and the build line.
-// Wider screens hide More and keep every plaque (uiCalmStyle.js). A row presses its plaque, so each page opens as the
-// plaque opens it.
+// The More plaque in the front door's foot. A phone's foot is one row - Tutorials, Patch Notes and Options - so the
+// doors keep their band between the mark and the foot; More opens a framed list of the foot's other pages and the
+// build line. Wider screens hide More and keep every plaque (uiCalmStyle.js). A row presses its plaque, so each page
+// opens as the plaque opens it.
 
 import { t } from '../../systems/textManager.js';
+import { FOOT_LIST_CLASS, closeFootList, wireFootList } from './footList.js';
 
 /** The classes of the plaques that stay in a phone's foot row; every other plaque folds into More's list. */
-export const FOOT_ROW_CLASSES = Object.freeze(['px-patchnotes', 'door-settings']);
+export const FOOT_ROW_CLASSES = Object.freeze(['px-tuts', 'px-patchnotes', 'px-options']);
 
 /** The class a folded plaque wears: a phone's foot hides it, and its row in More's list stands for it. */
 export const FOLDED_CLASS = 'px-folds';
 
 /**
- * The open list's close, or null when none is open. The menu builds one foot at a time, on each repaint.
- * @type {((focusMore: boolean) => void) | null}
+ * Whether a plaque stays out of More's list: a row plaque, or one already in a foot list (the Options plaque's).
+ * @param {HTMLElement} plaque
  */
-let closeOpenList = null;
-
-/** Whether More's list is open: the menu's Escape closes it before anything else on the door. */
-export const footMoreOpen = () => closeOpenList !== null;
-
-/** Closes More's list, if one is open, and gives the keyboard back to More. */
-export function closeFootMore() {
-  closeOpenList?.(true);
-}
+const staysOutOfMore = (plaque) =>
+  FOOT_ROW_CLASSES.some((rowClass) => plaque.classList.contains(rowClass)) ||
+  Boolean(/** @type {HTMLElement | null} */ (plaque.parentNode)?.classList?.contains(FOOT_LIST_CLASS));
 
 /**
- * Folds the foot's plaques, all but the FOOT_ROW_CLASSES ones, into a More plaque and its list: one row a folded
- * plaque, in the foot's order, and the build line's words under them. A list still open from the last foot is closed.
+ * Folds the foot's plaques, all but the row's and those already in a list, into a More plaque and its list: one row a
+ * folded plaque, in the foot's order, and the build line's words under them. A list still open from the last foot is
+ * closed.
  * @param {HTMLElement} foot the front door's foot (enhancedMenu.js appendPxFoot)
  * @param {Document} [doc]
  * @returns {HTMLButtonElement | null} More, or null when every plaque stays in the row
  */
 export function foldFootPlaques(foot, doc = document) {
-  closeOpenList?.(false);
+  closeFootList(false);
   const folded = [.../** @type {NodeListOf<HTMLElement>} */ (foot.querySelectorAll('.px-about'))].filter(
-    (plaque) => !FOOT_ROW_CLASSES.some((rowClass) => plaque.classList.contains(rowClass)),
+    (plaque) => !staysOutOfMore(plaque),
   );
   if (!folded.length) return null;
   const label = t('menu.foot.more', 'More');
@@ -48,30 +44,7 @@ export function foldFootPlaques(foot, doc = document) {
   list.id = 'px-footmorelist';
   list.setAttribute('role', 'group');
   list.setAttribute('aria-label', label);
-  list.hidden = true;
-  more.setAttribute('aria-controls', list.id);
-  more.setAttribute('aria-expanded', 'false');
-
-  /** @param {Event} event */
-  const closeOnPressOutside = (event) => {
-    const pressed = /** @type {Node} */ (event.target);
-    if (!list.contains(pressed) && !more.contains(pressed)) close(false);
-  };
-  /** @param {boolean} focusMore */
-  function close(focusMore) {
-    list.hidden = true;
-    more.setAttribute('aria-expanded', 'false');
-    doc.removeEventListener('pointerdown', closeOnPressOutside, true);
-    if (closeOpenList === close) closeOpenList = null;
-    if (focusMore) more.focus();
-  }
-  function open() {
-    list.hidden = false;
-    more.setAttribute('aria-expanded', 'true');
-    doc.addEventListener('pointerdown', closeOnPressOutside, true);
-    closeOpenList = close;
-  }
-  more.onclick = () => (list.hidden ? open() : close(false));
+  const close = wireFootList(more, list, doc);
 
   for (const plaque of folded) {
     plaque.classList.add(FOLDED_CLASS);

@@ -1,13 +1,12 @@
 // @ts-check
-// The game's moments that play scores of their own, and each one's songs: the title screen, the intro and the made
-// scores. A song the player tags with a moment's special tag plays in place of the moment's own.
+// The game's moments that play scores of their own, and each one's songs: the classic title screen, the main menu and
+// the made scores. A song the player tags with a moment's special tag plays in place of the moment's own.
 
 import { GATE_SONGS, gateScoreSongs } from '../gate/gateScore.js';
 import { HOUR_SONGS, sdScoreSongs } from '../superDungeon/sdScore.js';
 import { ARENA_SONGS, arenaScoreSongs } from '../arena/arenaScore.js';
 import { SEA_SONGS, seaScoreSongs } from '../soundscape/seaScore.js';
 import { SPIRE_BAND_SONGS, SPIRE_SONGS, spireScoreSongs } from '../eliteGates/egScore.js';
-import { INTRO_SONG } from '../introScore.js';
 
 /** The title screen's songs, the first the archive holds playing: DFU's start scene song, then a stand-in. */
 export const TITLE_SONGS = Object.freeze(['5STRONG.HMI', '03.HMI']);
@@ -15,7 +14,7 @@ export const TITLE_SONGS = Object.freeze(['5STRONG.HMI', '03.HMI']);
 /** Each moment's songs, by its special tag. The court's are DFU's playlist, and play through the tags. */
 export const MOMENT_SONGS = Object.freeze({
   title: TITLE_SONGS,
-  intro: Object.freeze([INTRO_SONG]),
+  intro: Object.freeze([]), // the main menu plays the main theme, a recording (systems/introTheme.js), not a song of these
   oblivionGate: Object.freeze(Object.values(GATE_SONGS)),
   hour: Object.freeze(Object.values(HOUR_SONGS)),
   arena: Object.freeze(Object.values(ARENA_SONGS)),
@@ -25,7 +24,7 @@ export const MOMENT_SONGS = Object.freeze({
 
 /**
  * The made scores' songs as their makers give them with no moment under way (a spire's halls by each band), for a
- * preview that plays one before its moment has made it. The intro's theme is a recording, not one of these.
+ * preview that plays one before its moment has made it.
  * @returns {{ name: string }[]}
  */
 export function madeMomentSongs() {

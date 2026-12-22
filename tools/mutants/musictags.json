@@ -201,16 +201,6 @@
     "note": "A removed song stays named in a game song's place."
   },
   {
-    "name": "MC-intro-listed",
-    "file": "src/systems/song/musicCatalog.js",
-    "old": "  ].filter((name) => !UNLISTED.has(name)),",
-    "new": "  ],",
-    "tests": [
-      "test/systems/musiccatalog.test.js"
-    ],
-    "note": "The intro film's recording is listed as a game song the music service never plays."
-  },
-  {
     "name": "MC-fm-sets-missed",
     "file": "src/systems/song/musicCatalog.js",
     "old": "Object.freeze([...gameTagSets(false), ...gameTagSets(true)]);",

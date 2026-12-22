@@ -38,7 +38,7 @@ export const ENEMY_TAGS = Object.freeze(['undead', 'daedra', 'humans', 'orcs', '
 /** Fighting, or anything else. */
 export const MODE_TAGS = Object.freeze(['exploration', 'combat']);
 
-/** The game's own moments with music of their own: arrested, the title screen, the intro and the made scores. */
+/** The game's own moments with music of their own: arrested, the classic title screen, the main menu and the made scores. */
 export const SPECIAL_TAGS = Object.freeze(['court', 'title', 'intro', 'oblivionGate', 'hour', 'arena', 'sea', 'spire']);
 
 /** The values each level with a fixed list accepts. A region is named as REGION_NAMES spells it; past the Bay a

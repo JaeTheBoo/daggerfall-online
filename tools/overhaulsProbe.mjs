@@ -10,6 +10,7 @@
 //     node tools/overhaulsProbe.mjs          (stands its own dev server; SHOT_DIR for the pictures)
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
+import { pressFootPage } from './lib/footPages.mjs';
 import { mkdirSync } from 'node:fs';
 
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= '/opt/pw-browsers';
@@ -35,16 +36,8 @@ const open = async (page) => {
   await pressOverhauls(page);
   await page.waitForSelector('#enhanced-menu .look-panel', { timeout: 10000 });
 };
-/** Presses Overhauls on the front door: a phone's foot holds it in More's list (src/ui/enhanced/footMore.js). */
-async function pressOverhauls(page) {
-  const more = page.locator('.px-foot .px-footmore');
-  if (!(await more.isVisible())) {
-    await page.locator(':is(.px-menu, .px-foot) .door-overhauls').click();
-    return;
-  }
-  await more.click();
-  await page.locator('.px-footmorelist .px-footmorerow', { hasText: /overhauls/i }).click();
-}
+/** Presses Overhauls on the front door: the two-question door holds it in the Options list. */
+const pressOverhauls = (page) => pressFootPage(page, 'door-overhauls');
 /** The first-run account prompt stands over the doors on a fresh profile - put it away. */
 async function closeAccount(page) {
   const close = page.locator('.px-acctstage button', { hasText: /^close$/i });

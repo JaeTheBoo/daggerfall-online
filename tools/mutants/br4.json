@@ -12,8 +12,8 @@
   {
     "name": "BR4-intro-title-screen-blend",
     "file": "src/ui/intro/introScreen.js",
-    "old": "opacity:0;pointer-events:none;transform-origin:50% 50%",
-    "new": "opacity:0;pointer-events:none;mix-blend-mode:screen;transform-origin:50% 50%",
+    "old": "width:var(--intro-title-w);transform:translate(-50%,-50%)}",
+    "new": "width:var(--intro-title-w);transform:translate(-50%,-50%);mix-blend-mode:screen}",
     "tests": [
       "test/ui/brand.test.js"
     ]
@@ -62,7 +62,7 @@
     "old": "  image.height = 687;",
     "new": "  image.height = 322;",
     "tests": [
-      "test/ui/intro.test.js"
+      "test/ui/titlemap.test.js"
     ],
     "note": "BR5 (re-aimed by content): the name, its file form and the legal date moved. BR6 (re-aimed by content, 2026-10-26): the dragon mark, 1232 x 1034."
   },
