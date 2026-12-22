@@ -11,7 +11,7 @@ import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { placeChange } from '../../src/net/realm/homeChange.js';
 import { realmLetterOfCredit } from '../../src/net/realm/realmGoldLaw.js';
 import { setActHome } from '../../src/systems/realmActs.js';
-import { createStationFees, stationRoomOf, workRefusalText } from '../../src/scenes/stationFeeHost.js';
+import { createStationFees, stationRoomOf, visitedCaravanOf, workRefusalText } from '../../src/scenes/stationFeeHost.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { stationAnswer, stationKeptMark, stationKeptVoucher } from '../../server/src/stationActs.js';
 import { FORGE_FEE, LOOM_FEE, xpForRank } from '../../src/net/professionLaw.js';
@@ -64,6 +64,7 @@ function stationHome(entity, ci = CI) {
     lost: null,
     ca: 0,
     /** @type {string[]} */ asked: [],
+    /** @type {any[]} */ args: [],
     answered: 0,
     async act(/** @type {string} */ k, /** @type {any} */ a, settle = (/** @type {any} */ r) => r) {
       try {
@@ -75,6 +76,7 @@ function stationHome(entity, ci = CI) {
   };
   async function answer(/** @type {string} */ k, /** @type {any} */ a, /** @type {(r: any, x: boolean) => any} */ settle) {
     home.asked.push(k);
+    home.args.push(a);
     if (byId.has(a.i)) return settle({ ...byId.get(a.i), ...(await stationKeptVoucher({ VAULT_KEY: KEY }, ci, clock, k, a.i)) }, false);
     const save = JSON.parse(JSON.stringify(snapshotPlayer(entity)));
     const r = await stationAnswer({ VAULT_KEY: KEY }, ci, k, a, save, clock);
@@ -179,7 +181,33 @@ test("station fees: a free station's room is the online home or hall the player 
     assert.deepEqual(stationRoomOf(modes(b, { home: { own: true }, mapId: 1050578, buildingKey: 12 }, { [name]: free }), f), [1050578, 12], f);
   }
   const host = src('src/scenes/professionsHost.js');
-  assert.match(host, /createStationFees\(\{ book: profBook, say: \(text\) => townTalk\.say\(text\), freeRoom: \(f\) => stationRoomOf\(host\.modes, f\) \}\)/);
+  assert.match(host, /createStationFees\(\{ book: profBook, say: \(text\) => townTalk\.say\(text\), freeRoom: \(f\) => stationRoomOf\(host\.modes, f\), visitedCaravan: \(\) => visitedCaravanOf\(host\.modes\) \}\)/);
+});
+
+test("station fees: in another player's caravan a free station names that caravan to the home; a shop's, and one in the player's own caravan, name none", async () => {
+  const parkKey = '0123456789abcdef01234567';
+  assert.equal(visitedCaravanOf({ caravanVisit: { privateRoom: `caravan:${parkKey}` } }), parkKey);
+  assert.equal(visitedCaravanOf({ caravanVisit: null }), null, 'my own caravan, or no caravan');
+  assert.equal(visitedCaravanOf({ caravanVisit: { privateRoom: 'owned:x' } }), null, 'no caravan room');
+  assert.equal(visitedCaravanOf(null), null);
+  const visitor = entityOf({ gold: 200 });
+  const home = stationHome(visitor);
+  setActHome(home, visitor);
+  let standsIn = /** @type {string | null} */ (parkKey);
+  const fees = createStationFees({ book: bookOf(true), visitedCaravan: () => standsIn });
+  await fees.press('alchemy', 0).pay();
+  await fees.press('forge', FORGE_FEE).pay();
+  standsIn = null;
+  await fees.press('loom', 0).pay();
+  assert.deepEqual(
+    home.args.map((a) => [a.f, a.own, a.cv]),
+    [
+      ['alchemy', 1, parkKey],
+      ['forge', undefined, undefined],
+      ['loom', 1, undefined],
+    ],
+  );
+  setActHome(null);
 });
 
 /** A realm character with `gold` coins whose caravan, as its save keeps it, holds a station of each kind in `stations`. */

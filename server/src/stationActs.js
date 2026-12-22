@@ -3,10 +3,12 @@
 // The fee comes off the save the home holds, coin first and then the pack's letters, as a numbered change. The home
 // keeps what each fee took by its work (heldClock.js `sv`) and answers a voucher signed for that work alone. A refusal
 // the account service signed gives back exactly what its work's fee took, once. A station the page reads as the
-// character's own is free where the save holds it in one of the character's own rooms.
+// character's own is free where the save holds it in one of the character's own rooms, or, for a visitor, where the
+// caravan's room it names says the character sits there with that station.
 import { OWN_STATION_FEE, STATION_FEES, decorStationOf, feeSplit, refusalTrue, voucherSig, voucherText } from '../../src/net/stationLaw.js';
 import { STATION_KEPT_MAX, heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 import { DECOR_ROOM_RE } from '../../src/net/realm/actKinds.js';
+import { caravanHoldsStation } from './caravanStations.js';
 
 /** A move of `c` coin and `p` paper, as a change carries it: each left out at nought. @param {number} c @param {number} p */
 const moved = (c, p) => ({ ...(c ? { c } : {}), ...(p ? { p } : {}) });
@@ -39,9 +41,10 @@ export function ownRoomHoldsStation(save, f) {
 export async function stationAnswer(env, id, k, a, save, clock) {
   const kept = heldOf(clock)?.sv ?? [];
   if (k === 'stationFee') {
-    const isOwnStation = a.own === 1 && ownRoomHoldsStation(save, a.f);
-    const g = isOwnStation ? OWN_STATION_FEE : STATION_FEES[/** @type {keyof typeof STATION_FEES} */ (a.f)];
     if (kept.some((e) => e.w === a.w)) return { ok: false, why: 'paid' };
+    const isOwnStation =
+      a.own === 1 && (ownRoomHoldsStation(save, a.f) || (a.cv !== undefined && (await caravanHoldsStation(env, a.cv, id, a.f))));
+    const g = isOwnStation ? OWN_STATION_FEE : STATION_FEES[/** @type {keyof typeof STATION_FEES} */ (a.f)];
     const split = feeSplit(save, g);
     if (!split) return { ok: false, why: 'short' };
     const sig = await voucherSig(env?.VAULT_KEY, id, a.w, a.f, g);
