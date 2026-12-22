@@ -443,6 +443,7 @@ import { backTurned } from '../../src/net/refereeUses.js';
 import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised, siegeNpcStruck, serpentHitHeard, egBlowHeard, BOSS_REV_PATH, bossRevInternal } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server, and a home's revision told to them
 import { gsKinDoor, pupilNearInternal } from './gsKin.js';   // the game server's ask about its seats' partners, and a home's about its pupil's
 import { PUPIL_NEAR_PATH } from './pupilNear.js';
+import { CARAVAN_STATION_PATH, caravanStationInternal } from './caravanStations.js';
 import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journeyRide.js';
 import { PORTAL_OPENED_PATH, PORTAL_THROUGH_PATH, portalHubInternal } from './portalRing.js';
 import { GS_KIN_PATH, GS_KIN_ASKS_MAX } from '../../src/net/gsKinLaw.js';
@@ -1120,6 +1121,7 @@ export class Room {
     if (path === SEV_INTERNAL_BOOK) return staffBookInternal(this);   // STAFF-EVENT: a cell asking the hub for the book of staff events
     if (path === SEV_INTERNAL_TELL) return staffTellInternal(this, request);   // STAFF-EVENT: a cell telling the hub an event's meter
     if (path === PUPIL_NEAR_PATH) return pupilNearInternal(this, request);   // a character's home asking whether a mentor of its party stands by it here
+    if (path === CARAVAN_STATION_PATH) return caravanStationInternal(this, request);   // a visitor's home asking whether it sits in this caravan, by the station it works
     if (path === BOSS_REV_PATH) return bossRevInternal(this, request);   // a character's home telling its record's new revision to the boss fights that read it
     if (path === JOURNEY_LED_PATH || path === JOURNEY_RODE_PATH) return journeyHubInternal(this, path, request);   // a home telling the hub a wagon's journey, or a rider's asking it
     if (path === PORTAL_OPENED_PATH || path === PORTAL_THROUGH_PATH) return portalHubInternal(this, path, request);   // a home telling the hub a portal stands open, or a traveller's asking it

@@ -61,7 +61,7 @@ import { SCALED_OCEAN_ELEVATION, STREAMING_TERRAIN_SCALE } from '../world/terrai
 import { setFeastShare, shareFeastWith } from '../systems/cookItems.js';
 import { showHaul } from '../ui/pickupFeed.js';
 import { skyMinutes } from '../systems/worldTick.js';
-import { createStationFees, stationRoomOf, workRefusalText } from './stationFeeHost.js';
+import { createStationFees, stationRoomOf, visitedCaravanOf, workRefusalText } from './stationFeeHost.js';
 import { createProfScrolls } from './profScrollHost.js';
 import { treeKind } from './treeHost.js';
 import { madeTempered, madeReforged, madeGiven } from '../systems/madeWords.js';
@@ -172,7 +172,7 @@ export function createProfessionsHost(host) {
       // whether the realm's record lacks the pack's apparatus, which the mix service reads off it
       const recordLacks = createRecordLacks(realmSession);
       // a station's fee through the home where one holds the character (scenes/stationFeeHost.js); else the page pays it
-      const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: (f) => stationRoomOf(host.modes, f) });
+      const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: (f) => stationRoomOf(host.modes, f), visitedCaravan: () => visitedCaravanOf(host.modes) });
       setProfessionsPages({
         book: profBook, name: (k) => materialLabel(k), withdraw: (k, n) => profBook.withdraw(k, n, profMint),
         picture: (k, wake) => materialPicture(k, { onReady: wake }),   // MENU-ORDER: a material card's picture

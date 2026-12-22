@@ -19,6 +19,10 @@ import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { stationTries, judgeRun, freeSaidOne } from '../../tools/gsCheatBots.mjs';
 import { standService, sessionStorageOf } from '../accountDb.mjs';
 import { freshSave } from '../realmSeat.mjs';
+import { caravanStationInternal } from '../../server/src/caravanStations.js';
+import { caravanDecorDoc } from '../../src/systems/caravanVisit.js';
+import { CARAVAN_DECOR_KEY } from '../../src/net/wire.js';
+import { caravanRoomOf } from '../../src/net/privateInterior.js';
 
 const { subtle } = globalThis.crypto;
 const KEY = 'vault-key-for-the-station-pins';
@@ -82,15 +86,15 @@ function fakeSocket(state, id) {
   return ws;
 }
 
-/** The vault and the relay's env, one home a character; `save` the character's first save. */
-async function stood(save = {}) {
+/** The vault and the relay's env, one home a character; `save` the character's first save, `relay` more of the env. */
+async function stood(save = {}, relay = {}) {
   _resetVaultKey();
   _resetHomeKey();
   skew = 0;
   const S = await standService({ VAULT_KEY: KEY });
   const pub = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
   S.env.IDENTITY_PUBLIC_KEY = pub;
-  const env = { CHAR_HOME: 'on', VAULT_KEY: KEY, IDENTITY_PUBLIC_KEY: pub, ACCOUNTS: { fetch: (req) => worker.fetch(req, S.env) } };
+  const env = { CHAR_HOME: 'on', VAULT_KEY: KEY, IDENTITY_PUBLIC_KEY: pub, ACCOUNTS: { fetch: (req) => worker.fetch(req, S.env) }, ...relay };
   const a = await S.seated('Aldric', { save: freshSave({ name: 'Aldric', ...save }) });
   skew += 1000;
   const tok = (await S.call('/v1/auth/token', { character: a.character, home: true }, a.secret)).body.token;
@@ -125,7 +129,7 @@ test('home stations: both acts are the home\'s own, money acts by id, and the fe
   assert.equal(Object.hasOwn(SEAT_OF, 'stationRefund'), false, 'a refund is given wherever the page stands');
   // each frame as a page sends it, with the longest number and its mark, fits its bound
   const cases = [
-    ['stationFee', { w: W1, f: 'workbench', own: 1, i: I1 }],
+    ['stationFee', { w: W1, f: 'workbench', own: 1, cv: 'f'.repeat(24), i: I1 }],
     ['stationRefund', { w: W1, sig: 'ab'.repeat(32), i: I1 }],
   ];
   for (const [k, a] of cases) {
@@ -226,6 +230,47 @@ test('home stations: a station the page reads as its own is free where the save 
   await inn.act(2, 'stationFee', { w: W1, f: 'alchemy', own: 1, i: I1 });
   assert.deepEqual([inn.ws.did().ok, inn.kept().goldPieces], [true, 100 - ALCHEMY_FEE]);
   assert.equal(ACT_KINDS.stationFee.ok({ w: W1, f: 'alchemy', own: 2 }), false, 'own is 1 or left out');
+});
+
+/** Another player's caravan, `PARK_KEY` its owner's park key: its room seats `seated` and keeps the owner's document of
+ *  `pieces`, as the relay's rooms reach it. @param {string[]} seated @param {any[]} pieces */
+function visitedCaravan(seated, pieces) {
+  const room = {
+    _all: () => new Map(seated.map((ci) => [{ ci }, { id: `peer-${ci}`, ci }])),
+    _gone: new Set(),
+    _dead: new Set(),
+    state: { storage: { get: async (key) => (key === CARAVAN_DECOR_KEY ? { at: Date.now(), d: caravanDecorDoc(pieces) } : undefined) } },
+  };
+  const name = caravanRoomOf(PARK_KEY);
+  return {
+    idFromName: (/** @type {string} */ key) => key,
+    get: (/** @type {string} */ key) => ({ fetch: async (/** @type {Request} */ request) => (key === name ? caravanStationInternal(room, request) : new Response('{}', { status: 404 })) }),
+  };
+}
+const PARK_KEY = '0123456789abcdef01234567';
+const placed = (id, station) => ({ id, model: 41000, flat: null, pos: [1, 0, 2], rot: [0, 0, 0], scale: 1, light: null, storage: false, paid: 100, station });
+
+test("home stations: a visitor works a station in another player's caravan free where its room seats the visitor and holds the station; else the fee is paid (mutants: any caravan free, the visitor unseated)", async () => {
+  const seated = [];
+  const visit = await stood({ goldPieces: 100 }, { ROOMS: visitedCaravan(seated, [placed('p1', 'alchemy')]) });
+  seated.push(visit.a.character);
+  await visit.act(2, 'stationFee', { w: W1, f: 'alchemy', own: 1, cv: PARK_KEY, i: I1 });
+  const free = visit.ws.did();
+  assert.equal(free.ok, true, JSON.stringify(free));
+  const parts = await voucherTrue(KEY, visit.a.character, free.v);
+  assert.deepEqual([parts?.f, parts?.g], ['alchemy', 0]);
+  assert.equal(visit.kept().goldPieces, 100, 'no coin taken');
+  // a station the owner did not place pays its fee
+  await visit.act(3, 'stationFee', { w: W2, f: 'forge', own: 1, cv: PARK_KEY, i: I2 });
+  assert.deepEqual([visit.ws.did().ok, visit.kept().goldPieces], [true, 100 - FORGE_FEE]);
+  // gone from the room, the same station pays its fee too
+  seated.length = 0;
+  await visit.act(4, 'stationFee', { w: W3, f: 'alchemy', own: 1, cv: PARK_KEY, i: I3 });
+  assert.deepEqual([visit.ws.did().ok, visit.kept().goldPieces], [true, 100 - FORGE_FEE - ALCHEMY_FEE]);
+  // the caravan is named only with `own`, and only by a park key
+  assert.equal(ACT_KINDS.stationFee.ok({ w: W1, f: 'alchemy', cv: PARK_KEY, i: I1 }), false, 'no own');
+  assert.equal(ACT_KINDS.stationFee.ok({ w: W1, f: 'alchemy', own: 1, cv: 'caravan:x', i: I1 }), false, 'no park key');
+  assert.equal(ACT_KINDS.stationFee.ok({ w: W1, f: 'alchemy', own: 1, cv: PARK_KEY, i: I1 }), true);
 });
 
 test('home stations: a refusal gives the fee back once; a second, a forged one and one for a work never paid are refused (mutants: refund paid twice)', async () => {

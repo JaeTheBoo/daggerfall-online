@@ -3,8 +3,10 @@
 // `stations`). The home takes the fee (actKinds.js stationFee) and answers a voucher, and the work carries it. A work
 // the service did not make comes back with its signed refusal, and the home gives the fee back once. A free station's
 // work names its room, where the service's records hold it. In a room only the save keeps, the home takes no fee where
-// the save holds that station there. Elsewhere, and offline, the page pays the fee itself on the work's answer.
+// the save holds that station there. In another player's caravan the page names the caravan, whose room the home asks.
+// Elsewhere, and offline, the page pays the fee itself on the work's answer.
 import { accountRefusalText } from '../net/accountClient.js';
+import { caravanKeyOf } from '../net/privateInterior.js';
 import { actEntity, actThroughHome, doAct } from '../systems/realmActs.js';
 import { t } from '../systems/textManager.js';
 import { stationOk } from '../net/stationLaw.js';
@@ -41,6 +43,13 @@ export function stationRoomOf(modes, f) {
   return b.buildingType === BUILDING_TYPES.Palace && b.townMapId > 0 ? [b.townMapId, b.buildingKey] : null;
 }
 
+/**
+ * The park key of the other player's caravan the player visits (worldModes caravanVisit), or null anywhere else, the
+ * player's own caravan included. The home asks that caravan's room whether its station stands there.
+ * @param {any} modes @returns {string | null}
+ */
+export const visitedCaravanOf = (modes) => caravanKeyOf(modes?.caravanVisit?.privateRoom) ?? null;
+
 /** A work's id: 16 hex digits from the platform's random source. */
 const workId = () =>
   Array.from(globalThis.crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -48,12 +57,19 @@ const workId = () =>
 /**
  * The stations' fees for the professions host. `book` is the professions book (net/profBook.js): it asks `pay` once a
  * work and hands back a refusal's signature. `say` puts a line on the HUD. `freeRoom(f)` is the room whose station `f`
- * the player works free and the service can find, `[mapId, buildingKey]`, or null.
- * @param {{ book: any, say?: (text: string) => void, freeRoom?: (f: string) => [number, number] | null }} host
+ * the player works free and the service can find, `[mapId, buildingKey]`, or null. `visitedCaravan()` is the park key
+ * of the other player's caravan the player stands in, or null.
+ * @param {{ book: any, say?: (text: string) => void, freeRoom?: (f: string) => [number, number] | null,
+ *   visitedCaravan?: () => string | null }} host
  */
-export function createStationFees({ book, say = () => {}, freeRoom = () => null }) {
+export function createStationFees({ book, say = () => {}, freeRoom = () => null, visitedCaravan = () => null }) {
   /** Whether a fee goes through the home now: a home holds the character, and the service checks vouchers. */
   const viaHome = () => actThroughHome() && book?.state?.stations === true;
+  /** A free station's words to the home: the character's own, in the other player's caravan it visits (`cv`) if any. */
+  const ownStationAsk = () => {
+    const caravan = visitedCaravan();
+    return { own: 1, ...(caravan ? { cv: caravan } : {}) };
+  };
   /** The fee of the work voucher `v` paid for, given back on the service's refusal `rs`. @param {string} v @param {string} rs */
   const refund = async (v, rs) => {
     const r = await doAct(actEntity(), 'stationRefund', { w: v.split('.')[0], sig: rs });
@@ -67,7 +83,7 @@ export function createStationFees({ book, say = () => {}, freeRoom = () => null 
      * A press at station `f` whose fee is `fee` (0 at a free one): `home` whether the home takes the fee, and `pay`,
      * which the book asks once for the work's word. Through the home it answers the free room, the voucher, or the
      * refusal's words. A free station in a room the service cannot find is asked of the home as the character's own: a
-     * caravan, a cabin or a deed's house, whose pieces the save keeps.
+     * caravan, a cabin or a deed's house, whose pieces the save keeps, or another player's caravan the player visits.
      * @param {string} f @param {number} fee
      */
     press(f, fee) {
@@ -76,7 +92,7 @@ export function createStationFees({ book, say = () => {}, freeRoom = () => null 
         if (!home || !stationOk(f)) return { ok: true, st: null };
         const room = fee > 0 ? null : freeRoom(f);
         if (room) return { ok: true, st: { free: room } };
-        const r = await doAct(actEntity(), 'stationFee', { w: workId(), f, ...(fee > 0 ? {} : { own: 1 }) });
+        const r = await doAct(actEntity(), 'stationFee', { w: workId(), f, ...(fee > 0 ? {} : ownStationAsk()) });
         if (r.ok && typeof r.v === 'string') return { ok: true, st: { v: r.v } };
         return { ok: false, text: r.text || t('realm.act.refused', 'The realm refused this change. Try again later.') };
       };
