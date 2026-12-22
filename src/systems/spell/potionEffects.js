@@ -307,6 +307,21 @@ export function settlePotionEnds(entity, gone) {
 }
 
 /**
+ * The rounds of the world's clock a drunk potion's entry is owed at `worldMinute`, its stored stamp (`worldRoundAt`)
+ * moved there. Online its rounds are the world's, so a rest, a journey or the Overworld's speed never spends them. An
+ * entry with no stamp, or one past the minute, is stamped and owed none; an unknown (NaN) minute changes nothing.
+ * @param {{ worldRoundAt?: number }} entry a potion's live entry
+ * @param {number} worldMinute the world's whole minute, NaN until the relay's clock is heard
+ * @returns {number}
+ */
+export function potionWorldRoundsDue(entry, worldMinute) {
+  if (!Number.isFinite(worldMinute)) return 0;
+  const stamp = entry.worldRoundAt;
+  entry.worldRoundAt = worldMinute;
+  return typeof stamp === 'number' && Number.isFinite(stamp) && worldMinute > stamp ? worldMinute - stamp : 0;
+}
+
+/**
  * Fortify Attack's per cent on each landed blow, or 0.
  * @param {any} entity
  */

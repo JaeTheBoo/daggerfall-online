@@ -71,6 +71,7 @@ import { findFactionByTypeAndRegion } from './talk/talk.js'; // S41: PersistentF
 import { MERCHANTS_FACTION_ID } from './guild/guilds.js'; // S41: FactionIDs.The_Merchants, one home
 import { turnOnConditionFlag, turnOffConditionFlag, REGION_FLAGS, REGION_COUNT } from './region/regionConditions.js'; // S42: the store S41's flag was waiting on
 import { isOnlinePage } from './online/onlineLane.js'; // REALM P0.4: online, a shop pays at most half what it asks
+import { isPotion } from './item/itemKinds.js'; // online an Alchemist buys a potion
 import { alchemistRegion, placeStockChance, alchemistOwnStock, priceAwayFromHome } from './alchemistStock.js';
 import { shopPotions } from './potionShelves.js';
 import { BAG_TEMPLATE, isBagItem } from '../net/bagLaw.js'; // BAG1: the Materials Bag, at every General Store online
@@ -258,8 +259,16 @@ export const SHOP_BUYS_GROUPS = Object.freeze({
   ],
   [BUILDING_TYPES.WeaponSmith]: ['Armor', 'Weapons'],
 });
+/**
+ * Whether a counter of `buildingType` buys potion `item` online: an Alchemist does, so a mixer can sell what they make.
+ * A departure from DaggerfallTradeWindow.storeBuysItemType, where no shop buys a potion. The online sale share keeps
+ * the price under what any counter asks for the same bottle. Offline, Daggerfall Unity's lists stand.
+ * @param {number} buildingType @param {any} item @returns {boolean}
+ */
+const alchemistBuysPotion = (buildingType, item) =>
+  buildingType === BUILDING_TYPES.Alchemist && isPotion(item) && isOnlinePage();
 export const shopBuysItem = (buildingType, item) =>
-  (SHOP_BUYS_GROUPS[buildingType] ?? []).includes(item.group) &&
+  ((SHOP_BUYS_GROUPS[buildingType] ?? []).includes(item.group) || alchemistBuysPotion(buildingType, item)) &&
   // AUDIT CARDS-5 C2: no shop buys a collectible card - every character is given thirty, and a shelf is no card's market
   item.templateIndex !== ILIAC_CARD_TEMPLATE &&
   // CARDS9: nor a sealed pack - the tavern sells it at its counter's price, and no shelf buys it back (a pack bought
