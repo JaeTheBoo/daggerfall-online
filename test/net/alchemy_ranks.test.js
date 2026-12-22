@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ALCHEMY_RANK_XP, alchemyRankOfXp, alchemyDiscoveryXp } from '../../src/net/alchemyRanks.js';
+import { ALCHEMY_DISCOVERY_XP_MOST, ALCHEMY_RANK_XP, alchemyRankOfXp, alchemyDiscoveryXp } from '../../src/net/alchemyRanks.js';
+import { MIX_EFFECTS } from '../../src/net/mixTables.js';
 import { mixXp } from '../../src/net/mixLaw.js';
 import { osrsXp, osrsScaledXp } from './osrsExperience.mjs';
 
@@ -58,13 +59,25 @@ test('an XP total reaches the highest rank it holds, never past Master', () => {
   }
 });
 
-test("a discovery is half the XP to the next rank, rounded up, and nothing at Master", () => {
+test('a discovery is half the XP to the next rank, rounded up, at most 100 XP, and nothing at Master (mutants: the cap unread)', () => {
   assert.equal(alchemyDiscoveryXp(0), 1);
   assert.equal(alchemyDiscoveryXp(10), 21);
-  assert.equal(alchemyDiscoveryXp(50), 101);
-  assert.equal(alchemyDiscoveryXp(90), 1934);
-  assert.equal(alchemyDiscoveryXp(99), 4714);
+  assert.equal(alchemyDiscoveryXp(49), 99);
+  assert.equal(alchemyDiscoveryXp(50), ALCHEMY_DISCOVERY_XP_MOST);
+  assert.equal(alchemyDiscoveryXp(90), 100);
+  assert.equal(alchemyDiscoveryXp(99), 100);
   assert.equal(alchemyDiscoveryXp(100), 0);
   assert.equal(alchemyDiscoveryXp(-1), 0);
   assert.equal(alchemyDiscoveryXp(2.5), 0);
+  for (let rank = 0; rank < 100; rank++) {
+    const halfStep = Math.ceil((ALCHEMY_RANK_XP[rank + 1] - ALCHEMY_RANK_XP[rank]) / 2);
+    assert.equal(alchemyDiscoveryXp(rank), Math.min(100, halfStep), `rank ${rank}`);
+  }
+});
+
+test('holding new effects back for the top ranks is worth little: every potion effect found at its most is under a tenth of Master (mutants: a discovery at half a top rank)', () => {
+  const potionEffects = MIX_EFFECTS.filter((effect) => effect.potion).length;
+  const most = Math.max(...Array.from({ length: 101 }, (_, rank) => alchemyDiscoveryXp(rank)));
+  assert.equal(most, ALCHEMY_DISCOVERY_XP_MOST);
+  assert.ok(potionEffects * most < ALCHEMY_RANK_XP[100] / 10, `${potionEffects} effects x ${most} XP`);
 });

@@ -1571,7 +1571,7 @@ for (const [track, keys] of FIRST_MAKES)
 export const firstMakesOf = (track) => Object.freeze([...(FIRST_MAKES.get(trackOf(track)) ?? [])]);
 /**
  * What one first-make pays on `track` (a discipline its craft's) at `rank`: its track's share. Alchemy has no share:
- * its first of each effect is a discovery, half the XP from the mixer's rank to the next. 0 for a track with none.
+ * its first of each effect is a discovery (alchemyDiscoveryXp). 0 for a track with none.
  * @param {string} track @param {number} [rank] the maker's rank on the track (Alchemy's alone reads it)
  * @returns {number}
  */

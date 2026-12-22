@@ -33,12 +33,18 @@ export function alchemyRankOfXp(xp) {
 }
 
 /**
- * The XP a new effect's first potion gives at a rank: half the XP from that rank to the next, rounded up, so finding an
- * effect is worth half a rank wherever the brewer stands. Master gets none.
+ * The most XP one discovery gives. Half a rank's step reaches it at rank 50, so an effect held back for a higher rank,
+ * where half a rank is thousands of XP, is worth no more there.
+ */
+export const ALCHEMY_DISCOVERY_XP_MOST = 100;
+
+/**
+ * The XP a new effect's first potion gives at a rank: half the XP from that rank to the next, rounded up, and at most
+ * ALCHEMY_DISCOVERY_XP_MOST. Master gets none.
  * @param {number} rank the brewer's Alchemy rank, 0 to 100
  * @returns {number} the XP the discovery gives
  */
 export function alchemyDiscoveryXp(rank) {
   if (!Number.isSafeInteger(rank) || rank < 0 || rank >= ALCHEMY_RANK_XP.length - 1) return 0;
-  return Math.ceil((ALCHEMY_RANK_XP[rank + 1] - ALCHEMY_RANK_XP[rank]) / 2);
+  return Math.min(ALCHEMY_DISCOVERY_XP_MOST, Math.ceil((ALCHEMY_RANK_XP[rank + 1] - ALCHEMY_RANK_XP[rank]) / 2));
 }

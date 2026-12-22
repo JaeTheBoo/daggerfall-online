@@ -2,18 +2,13 @@
 // 2 x rank², keeping the rank it held. Run on a database built from every migration before it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
 
 import { ALCHEMY_RANK_XP, alchemyRankOfXp } from '../../src/net/alchemyRanks.js';
 import { trackXpForRank } from '../../src/net/professionLaw.js';
 import { formerAlchemyRankXp } from '../net/osrsExperience.mjs';
+import { databaseBefore, migrationSql } from './migrationsUpTo.mjs';
 
-const RANKS_KEPT = '0248_alchemy_ranks_kept.sql';
-const sql = (file) => readFileSync(new URL(`../../server-account/migrations/${file}`, import.meta.url), 'utf8');
-const BEFORE = readdirSync(new URL('../../server-account/migrations', import.meta.url))
-  .filter((file) => file.endsWith('.sql') && file < RANKS_KEPT)
-  .sort();
+const RANKS_KEPT = '0249_alchemy_ranks_kept.sql';
 
 /** The XP from which both curves are the same: rank 79's. */
 const CURVES_MEET_XP = 12500;
@@ -34,20 +29,18 @@ function formerRankOfXp(xp) {
  * @param {number[]} alchemyXps @param {number} smithingXp
  */
 function migrated(alchemyXps, smithingXp) {
-  const db = new DatabaseSync(':memory:');
-  db.exec('PRAGMA foreign_keys = ON');
-  for (const file of BEFORE) db.exec(sql(file));
+  const db = databaseBefore(RANKS_KEPT);
   db.prepare("INSERT INTO players (id, guest_name, created_at, last_seen) VALUES ('pa', 'Quiet Fox', 1, 1)").run();
   const track = db.prepare(
     "INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, updated_at) VALUES ('pa', ?, ?, ?, ?, 7)",
   );
   for (const xp of alchemyXps) track.run(`a${xp}`, 'alchemy', xp, xp >= FORMER_RANK_XP[50] ? 'brewer' : null);
   track.run('smith', 'smithing', smithingXp, null);
-  db.exec(sql(RANKS_KEPT));
+  db.exec(migrationSql(RANKS_KEPT));
   return db;
 }
 
-/** Each Alchemy row's XP after the migration, by the XP it held before. @param {DatabaseSync} db */
+/** Each Alchemy row's XP after the migration, by the XP it held before. @param {import('node:sqlite').DatabaseSync} db */
 function alchemyXpByFormer(db) {
   const rows = db.prepare("SELECT char_id, xp FROM prof_tracks WHERE profession = 'alchemy'").all();
   return new Map(rows.map((row) => [Number(String(row.char_id).slice(1)), Number(row.xp)]));

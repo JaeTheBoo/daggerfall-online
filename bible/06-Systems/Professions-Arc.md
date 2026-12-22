@@ -17,7 +17,7 @@ is worked once a character a UTC day.
 **XP.** A harvest gives 15 XP a tier, half again for a clean act, a quarter for a node more than two tiers below the
 rank's top. Most crafts give 20 XP a tier on the same quarter rule. The first make of each pattern at each tier pays the
 track's own first-make share (`FIRST_MAKE_SHARE`, `src/net/recipeLaw.js`). Alchemy has no share: its first potion of
-each effect is a discovery, half the XP from the mixer's rank to the next.
+each effect is a discovery, half the XP from the mixer's rank to the next and at most 100 XP.
 
 **Disciplines.** The six crafts hold eight disciplines: Smithing (smithing, jewelcrafting), Building (carpentry,
 masonry), Outfitting, Provisioning (cooking), Alchemy and Enchanting. A recipe raises its craft's track. Every character

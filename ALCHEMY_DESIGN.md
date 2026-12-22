@@ -42,8 +42,9 @@ built yet. When a part is built, its rules move to a bible page that says how it
 - An ingredient's hover card shows its effects as boxes: the first from Alchemy 0, the second from 50, the third from
   75, the fourth from 90. On the XP curve that spreads them over about 910 potions.
 - Alchemy ranks cost 2 x rank² XP to rank 78, then follow Old School RuneScape's curve: each rank needs about a tenth
-  more XP than the last. Master stays 100,000 XP. A new effect's first potion is worth half a rank.
-- A character who brewed on the first curve keeps its Alchemy rank on this one.
+  more XP than the last. Master stays 100,000 XP. A new effect's first potion is worth half a rank, at most 100 XP.
+- A character who brewed on the first curve keeps its Alchemy rank on this one, less what its discoveries gave past
+  100 XP each.
 - Fortify Attack raises damage, not the chance to hit.
 - Fortify has no ceiling: Health, Magicka, Fatigue and Attack rise by a percentage, and an attribute's points lift its
   100 ceiling. Potions of one Fortify never stack.
@@ -274,8 +275,10 @@ last ranks take most of the time: rank 93 holds half of Master's XP. A departure
   stops at 100,000, needs no rebuild.
 - **The low ranks.** On OSRS's curve alone, ranks 1 to 13 cost 1 XP each, so a first potion of two effects made
   rank 18. On 2 x r² it makes rank 3.
-- **Ranks kept.** Migration 0248 moves each character's Alchemy XP to the rank it held, the same share of the way to
-  the next rank. From rank 79 the two curves are the same, so that XP stays.
+- **Discoveries capped.** Migration 0248 replays each character's mixes in order and takes back what each discovery
+  gave past 100 XP, on the curve that ranked it.
+- **Ranks kept.** Migration 0249 then moves each character's Alchemy XP to the rank it held, the same share of the way
+  to the next rank. From rank 79 the two curves are the same, so that XP stays.
 
 | Rank | XP | Share of Master | Share today | Potions | Potions today | Hours, own gathering |
 |---|---|---|---|---|---|---|
@@ -294,8 +297,9 @@ higher each 20 ranks, without the discovery bonus. Hours use the live rates unde
   one-effect potion of common goods gives 15; a four-effect potion with a tier-5 ingredient gives 65.
 - **Past rank 40,** a potion made only of tier-1 goods gives a quarter (the rule every craft has).
 - **The first potion of each effect** gives half the XP from the brewer's rank to the next, rounded up, once a
-  character: 101 XP at rank 50, 151 at 75, 1,934 at 90. Finding an effect is worth half a rank
-  at any rank, so it counts all the way to Master and never carries anyone there alone.
+  character, and at most 100 XP: 21 XP at rank 10, 99 at 49, 100 from rank 50. All 74 effects give at most 7,400 XP,
+  7% of Master. Uncapped, half a rank at rank 90 is 1,934 XP: a brewer who found no effect until rank 60 and then
+  one a potion reached Master in about 135 potions on the first curve and 294 on this one.
 - **A failure** gives nothing. **A mix of counter goods only** gives a quarter and no first-potion bonus.
 - **Pace.** Master takes about 2,300 potions. Live, the last 30 days: herb pickers gather about 86 herbs an
   hour (290 sittings, 158 hours), and brewers make about 170 brews an hour. A potion takes at least two

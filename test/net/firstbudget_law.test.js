@@ -45,8 +45,8 @@ test('FIRST-BUDGET the law (the owner, asked: "Match Smithing\'s pace"): a first
   // a discipline answers its craft's track
   assert.deepEqual([firstMakesOf('cooking'), firstMakesOf('jewelcrafting').length, firstMakesOf('masonry').length, firstMakesOf('carpentry').length], [prov, 235, 43, 43]);
   assert.deepEqual([firstMakeXp('cooking', 'stew@1'), firstMakeXp('jewelcrafting', firstMakesOf('smithing')[0]), firstMakeXp('masonry', 'cut:stone')], [3171, 500, 1832]);
-  // Alchemy's first of an effect: half the XP from the mixer's rank to the next
-  assert.deepEqual([0, 50, 70, 90, 100].map((r) => firstMakeXp('alchemy', 'restoreHealth', r)), [1, 101, 141, 1934, 0]);
+  // Alchemy's first of an effect: half the XP from the mixer's rank to the next, at most 100
+  assert.deepEqual([0, 49, 50, 70, 90, 100].map((r) => firstMakeXp('alchemy', 'restoreHealth', r)), [1, 99, 100, 100, 100, 0]);
   assert.deepEqual([0, 50, 90].map((r) => firstMakeXp('alchemy', 'restoreHealth', r)), [0, 50, 90].map(alchemyDiscoveryXp), 'the discovery, read off Alchemy\'s curve');
   assert.deepEqual([firstMakeXp('alchemy', 'stew@1', 50), firstMakeXp('provisioning', 'restoreHealth'), firstMakeXp('alchemy', 'healing', 50), firstMakeXp('alchemy', 'vampirism', 50)], [0, 0, 0, 0], 'a potion is no dish, a dish no potion; a classic recipe and an effect no potion carries no first');
   for (const t of PROFESSIONS.filter((p) => trackOf(p.id) === p.id && !['smithing', 'outfitting', 'building', 'provisioning', 'alchemy'].includes(p.id))) {

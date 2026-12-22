@@ -135,7 +135,8 @@ with no magnitude takes the quality + 0.5 from one tool, or two thirds of both +
 Mortar's quality in gold, never past twice its ingredients' worth. A potion of the Apothecaries' reagents alone is
 worth what they cost. A potion gives 10 XP an effect and 5 a tier of its rarest ingredient. Past rank 40, a potion of
 tier-1 ingredients alone gives a quarter. Each effect the mixer never made before is a discovery: half the XP from the
-mixer's rank to the next. The Brewer's potion comes out twice at 15%. Frugal keeps each ingredient at 20%. A potion of
+mixer's rank to the next, at most 100 XP (`alchemyDiscoveryXp`), so an effect held back for a high rank gains nothing.
+The Brewer's potion comes out twice at 15%. Frugal keeps each ingredient at 20%. A potion of
 the reagents alone gives a quarter of its XP, no discovery, no second potion and no kept ingredient.
 
 **A mixed potion's record.** A mixed potion carries its effects as rows of id, magnitude and rounds, and its name if
