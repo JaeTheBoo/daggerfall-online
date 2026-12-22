@@ -2486,6 +2486,30 @@ ${badgeCss()}
 .px-footmorerow:hover, .px-footmorerow:focus-visible { outline: none; text-decoration: underline; }
 :root:not([data-plus-dress="grimoire"]) .px-footmorerow:hover,
 :root:not([data-plus-dress="grimoire"]) .px-footmorerow:focus-visible { color: rgb(243,239,44); text-decoration: none; }
+/* The two-question door's Options plaque and its list (footOptions.js): the plaques in one column over it, as wide as
+   the widest. Opened, each rises out of Options from its own place, the nearest first; shut, they sink back together.
+   The list keeps the hidden attribute: allow-discrete keeps it drawn while it sinks, and a browser without that opens
+   and shuts it at once. Options stands over its list, so the plaques come out from under it. */
+.px-optionsbox { --px-options-gap: 26px; position: relative; display: flex; }
+.px-options { position: relative; z-index: 7; }
+:root:not([data-plus-dress="grimoire"]) .px-options[aria-expanded="true"] { color: rgb(243,239,44); border-color: var(--brass);
+  text-shadow: 2px 2px 0 rgb(93,77,12); }
+/* the column stands over the doors on a narrow screen, so its plaques' ground hides what is under them */
+:root:not([data-plus-dress="grimoire"]) .px-optionslist > .px-about { background: rgba(10,12,17,0.92); }
+.px-optionslist { position: absolute; right: 0; bottom: calc(100% + var(--px-options-gap)); z-index: 6;
+  flex-direction: column; align-items: stretch; gap: var(--px-options-gap); pointer-events: none;
+  transition: display 160ms allow-discrete; }
+.px-optionslist:not([hidden]) { display: flex; }
+.px-optionslist > .px-about { white-space: nowrap; text-align: center; opacity: 1; transform: none;
+  transition: opacity 180ms ease-out, transform 180ms ease-out; transition-delay: calc(var(--px-rise, 0) * 30ms); }
+.px-optionslist[hidden] > .px-about { pointer-events: none; opacity: 0; transition-duration: 140ms; transition-delay: 0ms;
+  transform: translateY(calc((var(--px-rise, 0) + 1) * (100% + var(--px-options-gap)))); }
+@starting-style {
+  .px-optionslist:not([hidden]) > .px-about { opacity: 0;
+    transform: translateY(calc((var(--px-rise, 0) + 1) * (100% + var(--px-options-gap)))); }
+}
+.px-optionsbuild { display: none; }
+@media (prefers-reduced-motion: reduce) { .px-optionslist, .px-optionslist > .px-about { transition: none; } }
 .px-foot { --px-build-line: 18px; }
 .px-footleft .px-build { line-height: var(--px-build-line); }
 @media (min-width: 481px) and (min-height: 561px) {

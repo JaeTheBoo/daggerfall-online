@@ -4,7 +4,8 @@
 class El {
   constructor(doc, tag) {
     this.doc = doc; this.tagName = String(tag).toUpperCase(); this.children = []; this.parentNode = null;
-    this.style = {}; this.dataset = {}; this.attrs = {}; this.listeners = {}; this.className = ''; this.id = '';
+    this.style = { setProperty(name, value) { this[name] = String(value); } };   // a custom property reads back by its name
+    this.dataset = {}; this.attrs = {}; this.listeners = {}; this.className = ''; this.id = '';
     this.hidden = false; this.disabled = false; this.inert = false; this.textContent = '';
     this.clientWidth = 0; this.clientHeight = 0;
   }

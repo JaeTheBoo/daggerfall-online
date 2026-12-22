@@ -9,6 +9,7 @@
 //     npx vite --port 5199 &
 //     node tools/languageProbe.mjs
 import { chromium } from 'playwright';
+import { pressFootPage } from './lib/footPages.mjs';
 
 const BASE = process.env.PROBE_BASE ?? 'http://127.0.0.1:5199';
 
@@ -85,7 +86,7 @@ async function closeAccount(page) {
   await closeAccount(page);
 
   // THE SETTINGS ROW: the language chosen, switched at once, labelled while machine-made
-  await page.locator(':is(.px-menu, .px-foot) .door-settings').click();
+  await pressFootPage(page, 'door-settings');
   await page
     .locator('#enhanced-menu .subbtn')
     .filter({ hasText: /^Interface/ })

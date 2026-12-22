@@ -751,6 +751,7 @@ menu.chat.langNote,"為說你的語言的玩家而設的頻道，無論他們身
 menu.chat.lfgNote,"用於尋找隊伍，或為你的隊伍再找一人的頻道。顯示 LFG 的聊天分頁，或在聊天中輸入 /lfg，也會讓你加入。"
 menu.chat.tradeNote,"用於與各地玩家買賣和交換物品的頻道。顯示交易的聊天分頁，或在聊天中輸入 /t，也會讓你加入。"
 menu.credits.pictures,"圖片"
+menu.foot.options,"選項"
 menu.home.back,"返回"
 menu.home.elsewhere,"其他"
 menu.home.getApp,"取得桌面應用程式"

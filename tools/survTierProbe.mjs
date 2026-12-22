@@ -17,6 +17,7 @@
 //     node tools/survTierProbe.mjs
 //     PROBE_SHOTS=/tmp node tools/survTierProbe.mjs    (and the tile's three faces as PNGs)
 import { chromium } from 'playwright';
+import { pressFootPage } from './lib/footPages.mjs';
 
 const BASE = process.env.PROBE_BASE ?? 'http://127.0.0.1:5199';
 const SHOTS = process.env.PROBE_SHOTS ?? null;
@@ -49,7 +50,7 @@ const open = async (shelf = null) => {
     await page.locator('.px-acctstage').click({ position: { x: 5, y: 5 } });
     await page.waitForSelector('.px-acctstage', { state: 'detached' });
   }
-  await page.locator(':is(.doorbtn, .px-homelink).door-settings').first().click(); // UI-CALM II: the foot's plaque on the enhanced door. ORG2: the Features rows are Settings' tabs
+  await pressFootPage(page, 'door-settings'); // the Options list's plaque on the enhanced door. ORG2: the Features rows are Settings' tabs
   await page
     .locator('#enhanced-menu .subbtn')
     .filter({ hasText: /^Gameplay/ })

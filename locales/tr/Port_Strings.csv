@@ -860,6 +860,7 @@ menu.chat.langNote,"Nerede olurlarsa olsunlar, senin dilini konuşan oyuncular i
 menu.chat.lfgNote,"Grup bulmak ya da grubuna bir kişi daha bulmak için bir kanal. LFG'yi gösteren bir sohbet sekmesi ya da sohbette /lfg de seni ona katar."
 menu.chat.tradeNote,"Her yerden oyuncularla alım, satım ve takas için bir kanal. Ticaret'i gösteren bir sohbet sekmesi ya da sohbette /t de seni ona katar."
 menu.credits.pictures,"Resimler"
+menu.foot.options,"Seçenekler"
 menu.home.back,"Geri"
 menu.home.elsewhere,"Başka yerde"
 menu.home.getApp,"Masaüstü uygulamasını indir"

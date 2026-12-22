@@ -131,10 +131,11 @@
   {
     "name": "UICALM-links-back-on-the-book",
     "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "    if (twoQuestionDoor()) {\n      for (const label of HOME_LINKS) {",
-    "new": "    if (false) {\n      for (const label of HOME_LINKS) {",
+    "old": "    if (twoQuestionDoor()) {\n      const links = HOME_LINKS.map((label) => {",
+    "new": "    if (false) {\n      const links = HOME_LINKS.map((label) => {",
     "tests": [
-      "test/ui/enhanced/uicalm.test.js"
+      "test/ui/enhanced/uicalm.test.js",
+      "test/ui/enhanced/footoptions.test.js"
     ]
   },
   {

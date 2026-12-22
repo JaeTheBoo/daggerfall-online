@@ -138,7 +138,9 @@ import { REALM_COPY_SAVE_NAME, realmCopyIds } from '../../systems/realmCopyMark.
 import { copyStrandedToOffline, hasStranded } from '../../systems/online/strandedCopy.js';   // STRANDED: a save set aside, back as an offline character
 import { strandedNotice } from './strandedNotice.js';   // STRANDED: and said on its tile
 import { bringOnlineButton, CUSTOMS_OPEN } from './bringOnlineButton.js';
-import { foldFootPlaques, footMoreOpen, closeFootMore } from './footMore.js';   // a phone's foot: Patch Notes, Settings and More
+import { foldFootPlaques } from './footMore.js';   // a phone's foot: Tutorials, Patch Notes and Options
+import { optionsPlaque } from './footOptions.js';   // the two-question door's Options plaque and its list
+import { footListOpen, closeFootList } from './footList.js';
 import { createRealmLine } from '../../systems/legacy/realmLine.js';   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): the account's lines, read at the door
 import { loadFamily } from '../../systems/legacy/store.js';
 import { waitingHouses, spareFamilies, withoutLine, takeUpLine, houseWaitsTitle, houseWaitsLine, heirButtonLabel, newbornButtonLabel } from '../../systems/legacy/waitingHouses.js';
@@ -4925,18 +4927,20 @@ function appendPxFoot(home) {
     shots.onclick = () => go('screenshots');
     const right = el('div', 'px-footright');
     about.remove();
-    // UI-CALM: the two-question door's Settings and Overhauls, first in the box (HOME_LINKS)
+    // the two-question door's settings pages (HOME_LINKS), Screenshots and About stand in the Options plaque's list
     if (twoQuestionDoor()) {
-      for (const label of HOME_LINKS) {
-        const b = el('button', `px-about px-homelink door-${idOf(label)}`, railLabel(label));
-        b.onclick = () => go(idOf(label));
-        right.append(b);
-      }
+      const links = HOME_LINKS.map((label) => {
+        const link = el('button', `px-about px-homelink door-${idOf(label)}`, railLabel(label));
+        link.onclick = () => go(idOf(label));
+        return link;
+      });
+      right.append(optionsPlaque([...links, shots, about], { buildWords: build.textContent.trim() }));
+    } else {
+      // the classic door's Screenshots and About stand in a row of their own, level with Tutorials and Patch Notes
+      const pages = el('div', 'px-footpages');
+      pages.append(shots, about);
+      right.append(pages);
     }
-    // Screenshots and About stand in a row of their own, under the links and level with Tutorials and Patch Notes
-    const pages = el('div', 'px-footpages');
-    pages.append(shots, about);
-    right.append(pages);
     foot.append(right);
   }
   if (mode !== 'pause') foldFootPlaques(foot);
@@ -6530,7 +6534,7 @@ function onKey(e) {
     : seasonOpen && seasonView ? () => closeSeason()   // SEASON-BOOK: the season window, as the timers'
     : shopOpen && shopView ? () => { if (!shopView.back()) closeShop(); }   // SHOP: the shop's window, as the timers' - AUDIT-STOREFRONT III C8: an open folio first
     : patchNotesOpen ? () => closePatchNotes()   // the Patch Notes window over the front door
-    : footMoreOpen() ? () => closeFootMore()   // the foot's More list, open over the doors
+    : footListOpen() ? () => closeFootList()   // the foot's Options or More list, open over the doors
     // AUDIT 32 P12: an act under way on the Stores page is set down first (nothing spent, said) - never the window
     : profActUnderWay() ? () => { setDownProfAct(); render(); }
     : confirming ? () => { answered(); render(); }   // RPT1026-MISC CONFIRM-SHEET: and the sheet the ask raised

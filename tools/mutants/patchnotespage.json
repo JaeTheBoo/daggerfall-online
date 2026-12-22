@@ -602,11 +602,11 @@
   {
     "name": "PATCHNOTES-foot-pages-row-gone",
     "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "    pages.append(shots, about);\n    right.append(pages);",
-    "new": "    right.append(shots, about);",
+    "old": "      pages.append(shots, about);\n      right.append(pages);",
+    "new": "      right.append(shots, about);",
     "tests": [
       "test/ui/patchnotespage.test.js"
     ],
-    "note": "Screenshots and About would wrap in with the links again."
+    "note": "the classic door's Screenshots and About would lose their row of their own"
   }
 ]
