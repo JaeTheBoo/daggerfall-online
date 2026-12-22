@@ -12,7 +12,7 @@
 //   node tools/sendServerPost.mjs --look <handles> <batch>                                 the dry run's statement
 //   node tools/sendServerPost.mjs --words <subject> <message>                              the words as they will be sent
 //   node tools/sendServerPost.mjs --sql <handles> <batch> <item> <subject> <message>       the send's statement
-//   node tools/sendServerPost.mjs --migration hours-first|tamriel|thanks|maintenance|outage|ddos a frozen send's migration
+//   node tools/sendServerPost.mjs --migration hours-first|tamriel|thanks|maintenance|outage|ddos|profession-scroll a frozen send's migration
 //
 // `handles` is comma-separated, as the config's lists are; `item` is one of POST_ITEMS - an item is MINTED here by the
 // game's own code (the Hourlock as its drop mints it, src/systems/gilded.js), never typed into a workflow; `message`
@@ -182,6 +182,25 @@ export const DDOS_POST = Object.freeze({
   ].join('\n'),
 });
 
+/** The Alchemy letter, to every registered account standing, holding one Profession Scroll so its reader can move a
+ *  profession's place to Alchemy. Its words and record are frozen: a migration holds them and never runs again. */
+export const PROFESSION_SCROLL_POST = Object.freeze({
+  batch: 'alchemy-profession-scroll',
+  sender: 'The DFO Team',
+  subject: 'A free Profession Scroll',
+  body: [
+    'With the introduction of Alchemy, we are giving all players one free Profession Scroll. Use it to change your professions as you wish with the new profession.',
+    '',
+    'Claim it while you play the character who will read it. It cannot be traded.',
+    '',
+    'With love,',
+    'The DFO Team',
+  ].join('\n'),
+});
+/** The Profession Scroll's record as the letter sends it: `scrollRecord('profession')` (net/scrollLaw.js), frozen. */
+export const PROFESSION_SCROLL_POST_RECORD =
+  '{"group":"UselessItems2","templateIndex":2100,"name":"Profession Scroll","value":0,"maxCondition":1,"currentCondition":1,"stackCount":1}';
+
 /** A word as an SQL string, its quotes doubled - nothing in it can end the string. */
 export const sqlText = (/** @type {string} */ s) => `'${String(s).replaceAll("'", "''")}'`;
 
@@ -313,6 +332,9 @@ ${giftPostSql(MAINTENANCE_PLUS_POST)}`;
 export const outagePostSql = () => giftPostSql(OUTAGE_POST);
 /** The attack apology's statement: the gift to every registered account. */
 export const ddosPostSql = () => giftPostSql(DDOS_POST);
+/** The Alchemy letter's statement: one Profession Scroll to every registered account, once each. */
+export const professionScrollPostSql = () =>
+  everyoneSql({ ...PROFESSION_SCROLL_POST, record: PROFESSION_SCROLL_POST_RECORD });
 
 function main(argv) {
   if (argv[0] === '--names' && argv.length === 2)
@@ -336,8 +358,10 @@ function main(argv) {
     return void process.stdout.write(`${outagePostSql()}\n`);
   if (argv[0] === '--migration' && argv[1] === 'ddos' && argv.length === 2)
     return void process.stdout.write(`${ddosPostSql()}\n`);
+  if (argv[0] === '--migration' && argv[1] === 'profession-scroll' && argv.length === 2)
+    return void process.stdout.write(`${professionScrollPostSql()}\n`);
   throw new Error(
-    'usage: node tools/sendServerPost.mjs --names <handles> | --look <handles> <batch> | --words <subject> <message> | --sql <handles> <batch> <item> <subject> <message> | --migration hours-first|tamriel|thanks|maintenance|outage|ddos',
+    'usage: node tools/sendServerPost.mjs --names <handles> | --look <handles> <batch> | --words <subject> <message> | --sql <handles> <batch> <item> <subject> <message> | --migration hours-first|tamriel|thanks|maintenance|outage|ddos|profession-scroll',
   );
 }
 
