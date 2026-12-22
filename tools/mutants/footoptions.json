@@ -1,0 +1,193 @@
+[
+  {
+    "name": "FOOTOPTIONS-rise-from-the-top",
+    "file": "src/ui/enhanced/footOptions.js",
+    "old": "String(plaques.length - 1 - index)",
+    "new": "String(index)",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "the plaque furthest from Options rises first, and the column comes down out of the air"
+  },
+  {
+    "name": "FOOTOPTIONS-plaque-leaves-list-up",
+    "file": "src/ui/enhanced/footOptions.js",
+    "old": "      close(false);\n      openPage?.call(plaque, event);",
+    "new": "      openPage?.call(plaque, event);",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "a plaque opens its page under a list still up, and Escape shuts the list before it leaves the page"
+  },
+  {
+    "name": "FOOTOPTIONS-plaque-opens-nothing",
+    "file": "src/ui/enhanced/footOptions.js",
+    "old": "      openPage?.call(plaque, event);",
+    "new": "      void event;",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "a plaque in the list shuts it and opens no page"
+  },
+  {
+    "name": "FOOTOPTIONS-old-list-left-up",
+    "file": "src/ui/enhanced/footOptions.js",
+    "old": "  closeFootList(false);\n  const box",
+    "new": "  const box",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "a repaint leaves the last foot's list open, and Escape shuts nothing a player sees"
+  },
+  {
+    "name": "FOOTOPTIONS-build-line-left-out",
+    "file": "src/ui/enhanced/footOptions.js",
+    "old": "  if (buildWords) {",
+    "new": "  if (!buildWords) {",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "a phone loses the build line: its foot hides it and the Options list does not hold it"
+  },
+  {
+    "name": "FOOTOPTIONS-list-before-options",
+    "file": "src/ui/enhanced/footOptions.js",
+    "old": "box.append(optionsButton, list);",
+    "new": "box.append(list, optionsButton);",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "Tab reaches the list's plaques before the plaque that opens them"
+  },
+  {
+    "name": "FOOTLIST-other-list-left-open",
+    "file": "src/ui/enhanced/footList.js",
+    "old": "    closeOpenList?.(false);\n    list.hidden = false;",
+    "new": "    list.hidden = false;",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "two lists stand open, and Escape shuts only the last"
+  },
+  {
+    "name": "FOOTLIST-list-unmarked",
+    "file": "src/ui/enhanced/footList.js",
+    "old": "  list.classList.add(FOOT_LIST_CLASS);\n",
+    "new": "",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js",
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "a phone's foot folds the Options list's plaques into a More beside it"
+  },
+  {
+    "name": "FOOTMORE-folds-options-plaques",
+    "file": "src/ui/enhanced/footMore.js",
+    "old": "  Boolean(/** @type {HTMLElement | null} */ (plaque.parentNode)?.classList?.contains(FOOT_LIST_CLASS));",
+    "new": "  false;",
+    "tests": [
+      "test/ui/enhanced/footmore.test.js"
+    ],
+    "why": "a phone's foot shows More with the pages Options already holds"
+  },
+  {
+    "name": "FOOTOPTIONS-pages-left-out",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "optionsPlaque([...links, shots, about], ",
+    "new": "optionsPlaque([...links], ",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "the two-question door loses Screenshots and About"
+  },
+  {
+    "name": "FOOTOPTIONS-list-always-up",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": ".px-optionslist:not([hidden]) { display: flex; }",
+    "new": ".px-optionslist { display: flex; }",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "the sheet's display outweighs the hidden attribute, and the list stands open over the door"
+  },
+  {
+    "name": "FOOTOPTIONS-list-gone-at-once",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": "  transition: display 160ms allow-discrete; }",
+    "new": "  }",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "the list vanishes when shut, and its plaques never sink"
+  },
+  {
+    "name": "FOOTOPTIONS-rise-from-nowhere",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": "@starting-style {\n  .px-optionslist:not([hidden]) > .px-about { opacity: 0;",
+    "new": "@media (width < 0px) {\n  .px-optionslist:not([hidden]) > .px-about { opacity: 0;",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "the plaques appear in place, never rising out of Options"
+  },
+  {
+    "name": "FOOTOPTIONS-all-at-once",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": "transition-delay: calc(var(--px-rise, 0) * 30ms); }",
+    "new": "transition-delay: 0ms; }",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "the column rises in one piece, not the nearest plaque first"
+  },
+  {
+    "name": "FOOTOPTIONS-moves-under-reduced-motion",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": "@media (prefers-reduced-motion: reduce) { .px-optionslist, .px-optionslist > .px-about { transition: none; } }",
+    "new": "",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "a player who asked for less motion still sees the column rise and sink"
+  },
+  {
+    "name": "FOOTOPTIONS-options-under-its-list",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": ".px-options { position: relative; z-index: 7; }",
+    "new": ".px-options { position: relative; z-index: 5; }",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "the rising plaques slide over Options instead of out from under it"
+  },
+  {
+    "name": "FOOTOPTIONS-frames-crowded",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": ".px-optionsbox { --px-options-gap: 26px;",
+    "new": ".px-optionsbox { --px-options-gap: 20px;",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "the column's frames stand closer than the foot's other plaques"
+  },
+  {
+    "name": "FOOTOPTIONS-phone-frames-touch",
+    "file": "src/ui/uiCalmStyle.js",
+    "old": "  .px-home:not(.px-over) .px-foot .px-optionsbox { --px-options-gap: 20px; }",
+    "new": "  .px-home:not(.px-over) .px-foot .px-optionsbox { --px-options-gap: 14px; }",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "a phone's column has its frames 2px apart"
+  },
+  {
+    "name": "FOOTOPTIONS-phone-loses-build-line",
+    "file": "src/ui/uiCalmStyle.js",
+    "old": "  .px-home:not(.px-over) .px-foot .px-optionsbuild { display: block;",
+    "new": "  .px-home:not(.px-over) .px-foot .px-optionsbuild { display: none;",
+    "tests": [
+      "test/ui/enhanced/footoptions.test.js"
+    ],
+    "why": "a phone's build line is in no list and hidden in the row"
+  }
+]

@@ -527,6 +527,13 @@ checks no fee against its purse first (`src/systems/stationFeeActs.js`), so a pu
 reaches the home. The home reads the save's scene cache. Where a room of the character's own holds that station, the
 home signs the voucher at fee 0 (`OWN_STATION_FEE`) and takes no coin. Otherwise it takes the station's fee.
 
+**A station in a caravan the character visits** (`server/src/caravanStations.js`). The visitor's save holds no
+station of that caravan, so the ask adds `cv`, the caravan's park key (`src/scenes/stationFeeHost.js`
+`visitedCaravanOf`). Where the save holds no such station, the home asks that caravan's room over
+`CARAVAN_STATION_PATH`. The room says yes where a socket of the asking character sits in it and its owner's decor
+document holds that station. The room forgets that document `PARK_TTL_MS` after its owner last said it. A yes signs
+the voucher at fee 0. A no, or no answer within `CARAVAN_STATION_WAIT_MS`, takes the station's fee.
+
 **Where a fee is paid** (`server/src/homeStationSeat.js`). The home reads the newest seat it knows. A station stands
 in a building, in a caravan's, a cabin's or a private house's room (which the relay seats nowhere), or in a cell at sea
 (a ship's cabin). The joinery's workbench stands in a town's street. Under claims `on` a fee asked from a dungeon, or
@@ -2729,8 +2736,10 @@ alone, and a stack carries no id, so its mark is the page's word.
   bed is drawn among the tavern's rest markers.
 - **A new room's end** on the character's clock starts from the save's minute, which may trail the page's by a
   checkpoint.
-- **A free station on a private visit pays its fee online.** Another character's caravan or house is not in the
-  visitor's save, so the home finds no station of the visitor's own there. Offline it is free.
+- **A free station in another character's house pays its fee online.** The house is not in the visitor's save, and
+  the home asks a room only for a caravan. Offline it is free.
+- **The relay does not check who enters a caravan's room.** The page keeps a private caravan to its owner's choice of
+  visitors. A client of its own could sit in any parked caravan and work its stations for no fee.
 - **A station placed since the last checkpoint** is not yet in the home's save. Until the next checkpoint, its works
   pay the station's fee, or are refused where the purse cannot pay it.
 - **A station of the character's own is not tied to where the player stands.** The home checks that a room in the save

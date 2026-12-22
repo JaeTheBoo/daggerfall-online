@@ -377,7 +377,7 @@ test('DESK-HD: the front door stands on the detailed desk (public/art/grimoire-d
   assert.equal(buf[0], 0xff, 'a JPEG'); assert.equal(buf[1], 0xd8);
   assert.ok(buf.length > 100_000, 'the detailed painting, not a stand-in');
   const css = grimoireKitCss();
-  // TITLE-DOOR: the boot home on the film's held title stands on the map, not the desk - the desk's door is every other home
+  // the boot home on the title screen stands on the map, not the desk - the desk's door is every other home
   const at = css.indexOf('.px-home:not(.px-over):not(.lv-sky):not(.px-title)::before { content: \'\'; position: absolute; inset: 0; pointer-events: none;');
   assert.ok(at > 0);
   const rule = css.slice(at, css.indexOf('}', at));

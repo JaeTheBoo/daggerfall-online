@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 
 import { databaseBefore, migrationSql } from './migrationsUpTo.mjs';
 
-const DISENCHANT_KEPT = '0250_disenchant_kept.sql';
+const DISENCHANT_KEPT = '0251_disenchant_kept.sql';
 
-test('migration 0250: each disenchant made before it kept all of its Essence, and kept can never be negative', () => {
+test('migration 0251: each disenchant made before it kept all of its Essence, and kept can never be negative', () => {
   const db = databaseBefore(DISENCHANT_KEPT);
   db.prepare("INSERT INTO players (id, guest_name, created_at, last_seen) VALUES ('pa', 'Quiet Fox', 1, 1)").run();
   const disenchant = db.prepare(`INSERT INTO prof_disenchants (player, rid, char_id, provenance, recipe, points, essence, origin, xp, at, n)

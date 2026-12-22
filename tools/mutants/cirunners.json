@@ -50,26 +50,6 @@
     "why": "the Linux installer built on a runner a repository variable names"
   },
   {
-    "name": "CI-RUNNERS-intro-on-ubuntu-latest",
-    "file": ".github/workflows/intro-quality.yml",
-    "old": "runs-on: ubuntu-24.04",
-    "new": "runs-on: ubuntu-latest",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "the intro on an Ubuntu Playwright has no Chromium for"
-  },
-  {
-    "name": "CI-RUNNERS-intro-without-its-libraries",
-    "file": ".github/workflows/intro-quality.yml",
-    "old": "npx playwright install --with-deps chromium",
-    "new": "npx playwright install chromium",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "Chromium without the system libraries it needs on GitHub's Ubuntu"
-  },
-  {
     "name": "CI-RUNNERS-runner-service-kept",
     "file": "infra/ci/ci-box.sh",
     "old": "systemctl disable --now \"$service_name\" >/dev/null 2>&1 || true",

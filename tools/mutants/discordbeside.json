@@ -32,7 +32,7 @@
   {
     "name": "BESIDE-link-signs-in",
     "file": "server-account/src/discordLogin.js",
-    "old": "  if (row.link_player) return linkFinish(ctx, row);\n",
+    "old": "  if (row.link_player) return row.link_replaces ? changeFinish(ctx, row) : linkFinish(ctx, row);\n",
     "new": "",
     "why": "a link's answer is taken as a sign-in: it opens a session and links nothing",
     "tests": [
@@ -62,8 +62,8 @@
   {
     "name": "BESIDE-link-begun-nowhere",
     "file": "server-account/src/discordLogin.js",
-    "old": "  if (!CHALLENGE_RE.test(challenge) || !back) return { status: 400, body: { error: 'body' } };\n  if (await overRate(",
-    "new": "  if (!CHALLENGE_RE.test(challenge) || back === undefined) return { status: 400, body: { error: 'body' } };\n  if (await overRate(",
+    "old": "  if (!CHALLENGE_RE.test(challenge) || !back) return { refused: { status: 400, body: { error: 'body' } } };\n",
+    "new": "  if (!CHALLENGE_RE.test(challenge) || back === undefined) return { refused: { status: 400, body: { error: 'body' } } };\n",
     "why": "a link that names no way back, or one a caller names, is begun, and the pass goes to whoever named it",
     "tests": [
       "test/server/discordbeside.test.js"
@@ -98,6 +98,76 @@
     "tests": [
       "test/net/discordreturn.test.js",
       "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "UNLINK-no-password-unlinks",
+    "file": "server-account/src/discordLogin.js",
+    "old": "const mayUnlink = (cfg, player) => !cfg.only && !!player.password;",
+    "new": "const mayUnlink = (cfg, player) => !cfg.only;",
+    "why": "an account made through Discord unlinks its only way in, and no one can sign in to it again",
+    "tests": [
+      "test/server/discordbeside.test.js"
+    ]
+  },
+  {
+    "name": "UNLINK-wrong-sessions-stay",
+    "file": "server-account/src/discordLogin.js",
+    "old": "    db.prepare('DELETE FROM sessions WHERE player_id = ? AND via_discord = 1 AND id != ?').bind(player.id, session.id),\n",
+    "new": "",
+    "why": "whoever holds the unlinked Discord account stays signed in, with its staff powers",
+    "tests": [
+      "test/server/discordbeside.test.js"
+    ]
+  },
+  {
+    "name": "UNLINK-tie-kept",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  await forgetLiveTie(db, player.id);\n  return { status: 200, body: { discord: await discordCardOf(ctx, env, player) } };",
+    "new": "  return { status: 200, body: { discord: await discordCardOf(ctx, env, player) } };",
+    "why": "live's old tie to the unlinked Discord account refuses the next link claim-taken",
+    "tests": [
+      "test/server/discordbeside.test.js"
+    ]
+  },
+  {
+    "name": "CHANGE-stale-session-changes",
+    "file": "server-account/src/discordLogin.js",
+    "old": "openedByDiscord(session) && nowS - Number(session.created_at) <= DISCORD_CHANGE_FRESH_S",
+    "new": "openedByDiscord(session)",
+    "why": "a stolen Discord session of any age moves the account to its thief's Discord account for good",
+    "tests": [
+      "test/server/discordbeside.test.js"
+    ]
+  },
+  {
+    "name": "CHANGE-password-session-changes",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  if (replaced && !signedInFresh(session, ctx.nowS)) return",
+    "new": "  if (false) return",
+    "why": "a password or a recovery code moves the account off the Discord account that made it",
+    "tests": [
+      "test/server/discordbeside.test.js"
+    ]
+  },
+  {
+    "name": "CHANGE-overwrites-a-moved-link",
+    "file": "server-account/src/discordLogin.js",
+    "old": "WHERE player = ? AND discord_id = ?')\n      .bind(row.discord_id, row.name, row.checked_at, row.refresh ?? null, player.id, row.link_replaces)",
+    "new": "WHERE player = ?')\n      .bind(row.discord_id, row.name, row.checked_at, row.refresh ?? null, player.id)",
+    "why": "a change that answers late overwrites the change or unlink that landed first",
+    "tests": [
+      "test/server/discordbeside.test.js"
+    ]
+  },
+  {
+    "name": "CHANGE-no-page-shown",
+    "file": "server-account/src/discordLogin.js",
+    "old": "    prompt: replaces ? 'consent' : 'none',",
+    "new": "    prompt: 'none',",
+    "why": "Discord skips its page and answers with the account signed in there, the old one, so a change cannot reach the new one",
+    "tests": [
+      "test/server/discordbeside.test.js"
     ]
   }
 ]

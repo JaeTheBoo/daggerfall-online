@@ -179,6 +179,11 @@
   "tr": "fdf604061bdc",
   "by": "claude-in-session"
  },
+ "account.card.blurb.discordChange": {
+  "en": "e8889415f47b",
+  "tr": "3cb5ef69f2f9",
+  "by": "claude-in-session"
+ },
  "account.card.blurb.discordLink": {
   "en": "f6bb4bb3a91e",
   "tr": "4121a025d38c",
@@ -434,6 +439,11 @@
   "tr": "ff5ea20b8392",
   "by": "claude-in-session"
  },
+ "account.discord.change": {
+  "en": "1a7db5ee4d8c",
+  "tr": "1376c6a71b88",
+  "by": "claude-in-session"
+ },
  "account.discord.link": {
   "en": "efcea7fc25e2",
   "tr": "f61f6c07f2da",
@@ -447,6 +457,11 @@
  "account.discord.linkedAs": {
   "en": "b972d3ae1b2a",
   "tr": "4c50e02aef54",
+  "by": "claude-in-session"
+ },
+ "account.discord.unlink": {
+  "en": "0dc2913c6ee9",
+  "tr": "b44f12618606",
   "by": "claude-in-session"
  },
  "account.discordReturn.bad": {
@@ -554,9 +569,19 @@
   "tr": "4574c6132631",
   "by": "claude-in-session"
  },
+ "account.flow.discordChanged": {
+  "en": "2aba9c117de5",
+  "tr": "f1cc85459a52",
+  "by": "claude-in-session"
+ },
  "account.flow.discordLinked": {
   "en": "2956bc3338fa",
   "tr": "83aae25198e4",
+  "by": "claude-in-session"
+ },
+ "account.flow.discordUnlinked": {
+  "en": "c7b2337affd9",
+  "tr": "b96b12f77a0f",
   "by": "claude-in-session"
  },
  "account.flow.effectRemoved": {
@@ -1929,6 +1954,16 @@
   "tr": "c47cdf6269e0",
   "by": "claude-in-session"
  },
+ "account.refusal.discordChangeFresh": {
+  "en": "676f1f6849b4",
+  "tr": "1e6eac7ea6f5",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordChangeSame": {
+  "en": "2cb18f95a95e",
+  "tr": "88eec5bd4e0f",
+  "by": "claude-in-session"
+ },
  "account.refusal.discordDeclined": {
   "en": "1def662fc7c5",
   "tr": "39fb15cba98a",
@@ -1957,6 +1992,11 @@
  "account.refusal.discordRole": {
   "en": "2f3183cbcb21",
   "tr": "c6eadbbcccdb",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordSoleWay": {
+  "en": "0c72768d3e23",
+  "tr": "68aa0feb74f9",
   "by": "claude-in-session"
  },
  "account.refusal.discordState": {
@@ -23469,6 +23509,11 @@
   "tr": "c57c1ba09f8d",
   "by": "claude-in-session"
  },
+ "menu.foot.options": {
+  "en": "6bf5da9c080b",
+  "tr": "4061601ffe80",
+  "by": "claude-in-session"
+ },
  "menu.home.aria": {
   "en": "376466506026",
   "tr": "9a959b7c7838",
@@ -23689,91 +23734,6 @@
   "tr": "76d6b980f01b",
   "by": "claude-in-session"
  },
- "menu.intro.begin": {
-  "en": "c3651ab2341e",
-  "tr": "26767b733b9c",
-  "by": "claude-in-session"
- },
- "menu.intro.creditInterkarma": {
-  "en": "01a71c58f07b",
-  "tr": "cdc59703ffd9",
-  "by": "claude-in-session"
- },
- "menu.intro.creditNexus": {
-  "en": "a6d6ce7ba4e1",
-  "tr": "4b57438ea89a",
-  "by": "claude-in-session"
- },
- "menu.intro.enableSound": {
-  "en": "9778152819e2",
-  "tr": "35fdea857dd0",
-  "by": "claude-in-session"
- },
- "menu.intro.musicFailed": {
-  "en": "90465798688d",
-  "tr": "4aebce0c8643",
-  "by": "claude-in-session"
- },
- "menu.intro.narration1": {
-  "en": "6cdda13c60fe",
-  "tr": "d680c2726e59",
-  "by": "claude-in-session"
- },
- "menu.intro.narration2": {
-  "en": "a73d722e6148",
-  "tr": "4ec65e04a09b",
-  "by": "claude-in-session"
- },
- "menu.intro.narration3": {
-  "en": "b0db5c7d2264",
-  "tr": "6951e0010344",
-  "by": "claude-in-session"
- },
- "menu.intro.narration4": {
-  "en": "02e54d9b7bf2",
-  "tr": "dcc49847ceb5",
-  "by": "claude-in-session"
- },
- "menu.intro.narration5": {
-  "en": "bb1aec630851",
-  "tr": "18d303a18708",
-  "by": "claude-in-session"
- },
- "menu.intro.opening": {
-  "en": "b1b8530bbd68",
-  "tr": "314f819711ef",
-  "by": "claude-in-session"
- },
- "menu.intro.preparing": {
-  "en": "0b1d6c0b1a56",
-  "tr": "bd54feeeeebd",
-  "by": "claude-in-session"
- },
- "menu.intro.ready": {
-  "en": "71fa0dda375a",
-  "tr": "f8abfbc2717d",
-  "by": "claude-in-session"
- },
- "menu.intro.readyReduced": {
-  "en": "46f3b8af49fa",
-  "tr": "6ffb094df631",
-  "by": "claude-in-session"
- },
- "menu.intro.resume": {
-  "en": "b3bd0b5a7049",
-  "tr": "27e776aaf8fc",
-  "by": "claude-in-session"
- },
- "menu.intro.resumeHint": {
-  "en": "e745fa1b8a49",
-  "tr": "95014775201d",
-  "by": "claude-in-session"
- },
- "menu.intro.skip": {
-  "en": "ad575e89bc93",
-  "tr": "dda144889324",
-  "by": "claude-in-session"
- },
  "menu.load.deleteBody": {
   "en": "e1111407f6a8",
   "tr": "8fb15f8a70f2",
@@ -23970,8 +23930,8 @@
   "by": "claude-in-session"
  },
  "menu.music.introTheme": {
-  "en": "8bda921791bd",
-  "tr": "a8d522fcbbc6",
+  "en": "a9b490fbb8b0",
+  "tr": "e43526713ca2",
   "by": "claude-in-session"
  },
  "menu.music.legend": {
@@ -24060,8 +24020,8 @@
   "by": "claude-in-session"
  },
  "menu.music.moment.intro": {
-  "en": "c135f68ecb5f",
-  "tr": "544f8e6090df",
+  "en": "376466506026",
+  "tr": "9a959b7c7838",
   "by": "claude-in-session"
  },
  "menu.music.moment.oblivionGate": {
@@ -26490,8 +26450,8 @@
   "by": "claude-in-session"
  },
  "menu.skipVideo.note": {
-  "en": "8f0fbcd3aed5",
-  "tr": "82d7879b9013",
+  "en": "53375fdcf63a",
+  "tr": "79ccf7e2ef40",
   "by": "claude-in-session"
  },
  "menu.spire.fill.name": {

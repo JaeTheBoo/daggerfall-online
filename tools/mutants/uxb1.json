@@ -1,6 +1,6 @@
 [
   {
-    "name": "UXB1-A-the-film-ignores-the-pref",
+    "name": "UXB1-A-the-splash-ignores-the-pref",
     "file": "src/main.js",
     "old": "  if (!params.has('novideo') && !getPref('skipStartVideo')) {",
     "new": "  if (!params.has('novideo')) {",

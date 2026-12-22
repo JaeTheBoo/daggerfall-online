@@ -58,13 +58,7 @@ const PUBLIC_ALLOWLIST = new Map([
   ['public/icons/icon-192.png', 'home-screen and desktop icon: scripts/makeIcons.mjs draws the owner\'s monogram on the skin\'s night'],
   ['public/icons/icon-512.png', 'home-screen and desktop icon: scripts/makeIcons.mjs draws the owner\'s monogram on the skin\'s night'],
   ['public/icons/icon-512-maskable.png', 'home-screen icon (maskable): scripts/makeIcons.mjs draws the owner\'s monogram on the skin\'s night'],
-  // INTRO2 (2026-09-18): restored at Mac's explicit request. The credit
-  // marks and score are the identical U65 assets, not ARENA2-derived data.
-  // Credit marks identify their respective projects; no new rights claimed.
-  // INTRO-REVERT (2026-10-25, the owner): the recording is back with its row.
-  ['src/assets/intro/interkarma.webp', 'U65 credit artwork identifying Interkarma / Daggerfall Unity; recovered unchanged'],
-  ['src/assets/intro/nexus.webp', 'U65 credit artwork identifying Nexus Mods; recovered unchanged'],
-  ['src/assets/intro/theme.mp3', 'U65 original theme recording; recovered unchanged at Mac\'s request'],
+  ['src/assets/intro/theme.mp3', 'the main theme: the owner\'s own recording, encoded to MP3; no ARENA2 data'],
   ['src/assets/branding/daggerfall-online.png', 'the owner\'s supplied Daggerfall Online wordmark, his own file with alpha, cut to its painted bounds (2033 x 687); no ARENA2 data'],
   ['src/assets/branding/daggerfall-online-mark.png', 'the owner\'s supplied D Online monogram, his own file with alpha, cut to its painted bounds; the icons are drawn from it; no ARENA2 data'],
   // THE SITE'S PICTURES (U60c) WERE RETIRED with the DA site cleanup

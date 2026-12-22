@@ -136,7 +136,7 @@ customs is open: while it is closed, the service refuses the grant (`customs-clo
 - `test/server/serverpost_service.test.js`, `test/server/lostspoils_service.test.js` - the post
 - `test/server/audit0929_terms.test.js` - the Terms gate
 - `test/server/discordlogin.test.js`, `test/server/discordrenew.test.js`, `test/server/discordbeside.test.js` - sign-in
-  through Discord, its renewal, and Discord beside the password with Link Discord
+  through Discord, its renewal, and Discord beside the password with Link Discord, Change Discord and Unlink
 - `test/server/staffpowersession.test.js` - a staff power acts only in a session a Discord sign-in opened
 
 
@@ -162,6 +162,28 @@ Discord opens that account. It is refused `discord-linked` where the account has
 `discord-taken` ("Discord already paired with account", here and on the return page) where that Discord account
 signs in to another account, and `claim-taken` where live tied the
 account to another Discord account. The row then shows the Discord name.
+
+**Unlinking Discord.** The row offers "Unlink" beside a linked Discord account where `/v1/account`'s
+`discord.canUnlink` says so: Discord is not the only way in, and the account has a password. Unlink posts to
+`/v1/account/discord/unlink` (`unlinkDiscord`), which deletes the account's `discord_signins` row and sets its admin,
+staff and tester word to 0. It signs out every other session with `via_discord` 1: one a Discord sign-in opened, or a
+device such a session admitted. The session that asked stays, set to 0. It also deletes the account's row in main's
+`discord_links`, so the next link is not refused `claim-taken`. Elsewhere it is refused `discord-sole-way`. The row then
+offers Link Discord again, so a player who linked the wrong Discord account can link the right one.
+
+**Changing Discord.** A linked row also offers "Change Discord", which moves the account to another Discord account in
+one step, so an account made through Discord is never left without a way in. `/v1/account/discord/change`
+(`changeDiscordStart`) is refused `discord-change-fresh` unless a Discord sign-in opened the session in the last
+`DISCORD_CHANGE_FRESH_S` (15 minutes), so the Discord account linked now proves itself first. It begins as a link does,
+with `discord_logins.link_replaces` (migration 0250) naming the Discord account it replaces. It asks Discord with
+`prompt=consent`, so Discord's page shows and the player can switch accounts there. An account with no Discord account
+has nothing to replace, so its change is a link.
+
+**A change's answer.** `changeFinish` moves the `discord_signins` row to the Discord account that answered, only while
+the row still names the replaced one (`discord-state` if not). It writes the new account's role word and deletes the
+live tie, as Unlink does. It is refused `discord-change-same` for the same Discord account, and `discord-taken` for one
+that signs in to another account. Where Discord is the only way in, the new account needs a role that gets in, as a
+sign-in does. The sessions stay: the old Discord account proved itself just before.
 
 **Any member.** With `DISCORD_LOGIN_ANY_MEMBER = "on"` beside `"only"`, any member of the server gets in, and no role
 list is needed. A member still in the server's screening is refused as a non-member (`discord-member`). Each renewal

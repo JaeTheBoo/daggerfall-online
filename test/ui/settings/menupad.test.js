@@ -152,7 +152,7 @@ test('PAD-DOOR: main.js attaches it around the front door and stops it when a ga
   const main = readFileSync(new URL('../../../src/main.js', import.meta.url), 'utf8');
   // PAD-CURSOR: with the cursor's law and art handed in - the loop is a leaf the launcher serves alone (DA12)
   assert.match(main, /const \[\{ attachMenuPad \}, \{ padDoorCursorLaw \}, \{ GAUNTLET_POINT \}\] = await Promise\.all\(\[\s*\n\s*import\('\.\/ui\/menu\/menuPad\.js'\), import\('\.\/systems\/padCursor\.js'\), import\('\.\/ui\/plus\/plusCursor\.js'\),\s*\n\s*\]\);\s*\n\s*const detachMenuPad = attachMenuPad\(\{ cursor: \{ law: padDoorCursorLaw, art: GAUNTLET_POINT \} \}\);/);
-  assert.match(main, /choice = await runCinematicFrontDoor\([\s\S]{0,900}?\}\)\.finally\(detachMenuPad\);/,
+  assert.match(main, /choice = await runTitleFrontDoor\([\s\S]{0,900}?\}\)\.finally\(detachMenuPad\);/,
     'the door\'s pad stops with the choice, before the scene\'s pad starts');
   assert.equal(typeof attachMenuPad({ doc: null }), 'function', 'without a page it answers a no-op detach');
 });

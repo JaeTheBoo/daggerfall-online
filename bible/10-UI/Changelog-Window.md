@@ -1,7 +1,7 @@
 # Changelog window
 
 The **Patch Notes** window tells players what each update changed, in the words of the pull requests that made it.
-It opens by itself once after a new update, over the front door after the intro, in a browser and in the app alike.
+It opens by itself once after a new update, over the front door, in a browser and in the app alike.
 The **Patch Notes** plaque in the front door's foot opens it again.
 
 ## How it works

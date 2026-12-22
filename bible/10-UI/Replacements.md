@@ -1,9 +1,9 @@
 # Replacements
 
 The **Replacements** pane lets a player swap one of the game's pictures for a PNG of their own, or a CIF file for a
-whole CIF of their own. It is a door of the title screen (beside Overhauls in the foot's box and on its rail,
-`HOME_LINKS`, `SECTIONS_BOOT`, `SECTIONS_CLASSIC`) and a pane of the pause window's System tab, under Overhauls
-(`SYSTEM_PANES`, `SECTIONS_PAUSE`).
+whole CIF of their own. It is a door of the title screen (beside Overhauls in the foot's Options list and on its
+rail, `HOME_LINKS`, `SECTIONS_BOOT`, `SECTIONS_CLASSIC`) and a pane of the pause window's System tab, under
+Overhauls (`SYSTEM_PANES`, `SECTIONS_PAUSE`).
 
 ## How it works
 

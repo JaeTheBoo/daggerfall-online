@@ -192,6 +192,12 @@ export const STAGE_COPY = Object.freeze({   // L10N4: the words are getters, rea
     get title() { return t('account.discord.link', 'Link Discord'); },
     get blurb() { return t('account.card.blurb.discordLink', "Say yes on Discord's page. Then come back: this card links it by itself."); },
   },
+  // another Discord account to sign in with in place of the one linked: its link up and its answer waited for
+  discordChange: {
+    get tag() { return accountTag(); },
+    get title() { return t('account.discord.change', 'Change Discord'); },
+    get blurb() { return t('account.card.blurb.discordChange', "On Discord's page, switch to your new Discord account and say yes. Then come back: this card changes it by itself."); },
+  },
   claim: {
     get tag() { return accountTag(); },
     get title() { return t('account.card.act.claim', 'Link live account'); },
@@ -491,8 +497,9 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
 
   /**
    * THE DISCORD ROW, under Patreon's: the Discord account that signs in to this one, by its Discord name, or Link
-   * Discord, which asks Discord to link one so the Discord button signs this account in next time. None where Discord
-   * signs nobody in (`flow.discordCard` null), nor for a guest.
+   * Discord, which asks Discord to link one so the Discord button signs this account in next time. A linked one offers
+   * Change Discord, and Unlink where the service offers it (`canUnlink`). None where Discord signs nobody in
+   * (`flow.discordCard` null), nor for a guest.
    */
   function discordRow() {
     const card = flow.discordCard;
@@ -502,6 +509,8 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     const row = el('div', 'acctwearrow');
     if (card.linked) {
       row.append(el('span', 'acctdiscordstate', card.name ? t('account.discord.linkedAs', 'Linked - {name}', { name: card.name }) : t('account.discord.linked', 'Linked')));
+      row.append(discordAct(act(t('account.discord.change', 'Change Discord'), () => flow.changeDiscord(), { disabled: !!flow.busy, key: 'discord:change' })));
+      if (card.canUnlink) row.append(act(t('account.discord.unlink', 'Unlink'), () => flow.unlinkDiscord(), { disabled: !!flow.busy, key: 'discord:unlink' }));
     } else {
       row.append(discordAct(act(t('account.discord.link', 'Link Discord'), () => flow.linkDiscord(), { disabled: !!flow.busy, key: 'discord:link' })));
     }
@@ -753,11 +762,11 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
         acts.append(act(t('account.card.act.signIn', 'Sign in'), () => flow.go('login'), { disabled: busy, key: 'login' }));
       }
       if (flow.discord?.on) acts.append(discordAct(act(t('account.card.act.discord', 'Sign in with Discord'), () => flow.discordSignIn(), { primary: !!flow.discord.only, disabled: busy, key: 'discord' })));
-    } else if (stage === 'discord' || stage === 'discordLink') {
+    } else if (stage === 'discord' || stage === 'discordLink' || stage === 'discordChange') {
       // the link is in hand, so the press itself opens it: a new tab on the web, the system browser from the desktop app
       const link = typeof flow.discordLink === 'string' && flow.discordLink.startsWith('https://discord.com/') ? flow.discordLink : null;
       acts.append(discordAct(act(t('account.card.act.discordOpen', 'Open Discord'), () => globalThis.open?.(link, '_blank', 'noopener'), { primary: true, disabled: !link, key: 'discord-open' })));
-      acts.append(act(t('account.card.act.back', 'Back'), () => flow.go(stage === 'discordLink' ? 'in' : 'out'), { key: 'back' }));
+      acts.append(act(t('account.card.act.back', 'Back'), () => flow.go(stage === 'discord' ? 'out' : 'in'), { key: 'back' }));
     } else if (stage === 'in') {
       if (flow.account?.handle) {
         // an account made through Discord has no password to change: it holds no recovery code either

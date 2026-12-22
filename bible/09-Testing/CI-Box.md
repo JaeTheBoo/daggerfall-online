@@ -8,9 +8,7 @@ script is safe to run again. Players never meet it.
 ## Where CI runs
 
 - **On GitHub's own runners.** Every Actions job runs on `ubuntu-latest`, a fresh machine each time, so nothing one
-  job leaves behind meets another. `intro-quality.yml` runs on `ubuntu-24.04`, since Playwright has no Chromium for
-  `ubuntu-latest`, and installs Chromium with its system libraries. The desktop release builds one leg each on Linux,
-  Windows and macOS.
+  job leaves behind meets another. The desktop release builds one leg each on Linux, Windows and macOS.
 - **No runner on the box.** A runner registered to the repository takes any job that names its label, a fork's pull
   request included. So the box keeps none: `ci-box.sh` stops and removes each runner service and user it finds.
 - **Secrets live in the `production` environment.** Every secret is an environment secret, and GitHub gives the

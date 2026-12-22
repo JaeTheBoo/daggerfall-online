@@ -13,13 +13,17 @@ Test Room (`HOME_OFFLINE`) and a way back. Every visit opens on the two question
 double click counts once (`doorBtn`). Daggerfall Online Grimoire writes the two questions on the book's two leaves,
 *The Realm* and *Thine Own Tale*. The classic skin keeps its one list.
 
-**The foot** (`appendPxFoot`). Settings, Overhauls and Replacements (`HOME_LINKS`) are plaques in the foot's right
-box, over a row of Screenshots and About. Tutorials and **Patch Notes** (`10-UI/Changelog-Window.md`) stand at the
-left, over the build line, level with Screenshots and About. Every plaque stands 14px clear of the next, frame to
-frame. A phone's foot, upright or on its side, is one centred row, 8px between frames: Patch Notes, Settings and
-**More** (`src/ui/enhanced/footMore.js` `foldFootPlaques`). More opens a framed list over the doors with the other
-pages and the build line. A row opens its page; More again, a press outside or Escape shuts the list. The doors then
-fit between the mark and the foot.
+**The foot** (`appendPxFoot`). Tutorials and **Patch Notes** (`10-UI/Changelog-Window.md`) stand at the left, over
+the build line. The right corner holds one plaque, **Options** (`src/ui/enhanced/footOptions.js` `optionsPlaque`). A
+press raises a column over it: Settings, Overhauls, Replacements and Music (`HOME_LINKS`), then Screenshots and
+About. Each plaque rises out of Options from its own place, the nearest first. Options again, a press outside or
+Escape lowers them back into it (`src/ui/enhanced/footList.js`); a plaque opens its page and lowers them too. Under
+reduced motion the column opens and shuts at once. Every plaque stands 14px clear of the next, frame to frame.
+
+**A phone's foot**, upright or on its side, is one centred row, 8px between frames: Tutorials, Patch Notes and
+Options, whose column ends with the build line. The doors then fit between the mark and the foot. The classic skin's
+door keeps Screenshots and About in a row of their own; on a phone they fold into **More**
+(`src/ui/enhanced/footMore.js` `foldFootPlaques`), a framed list over the doors that holds the build line too.
 
 **Character creation** (`src/ui/enhanced/enhancedChargen.js`). Classes stand under Magic, Stealth and Combat
 (`CLASS_WAYS`, found by the career's key, not its shown name), each row naming its two leading attributes

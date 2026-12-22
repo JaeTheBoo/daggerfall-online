@@ -43,7 +43,7 @@ const DF = 17;
 const HUBS = { [DF]: [207, 212] };
 const migration = () => readFileSync(new URL('../../server-account/migrations/0142_essence_loose.sql', import.meta.url), 'utf8');
 /** The later migration that adds `kept` to the table 0142 rebuilds, which the service's disenchant now writes. */
-const keptMigration = () => readFileSync(new URL('../../server-account/migrations/0250_disenchant_kept.sql', import.meta.url), 'utf8');
+const keptMigration = () => readFileSync(new URL('../../server-account/migrations/0251_disenchant_kept.sql', import.meta.url), 'utf8');
 
 async function stand() {
   const s = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on' });
