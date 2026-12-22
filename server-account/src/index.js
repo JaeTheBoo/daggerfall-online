@@ -395,7 +395,7 @@ import { guildShopOf, buyGuildWare, guildArmsOf } from './guildShop.js';   // GU
 import { submitGuildLogo, withdrawGuildLogo, clearGuildLogo, guildLogoBytes } from './guildLogos.js';   // GUILD-LOGO: a guild's own logo, reviewed on Discord
 import { GUILD_LOGO_BODY_MAX, guildLogoPathOf } from '../../src/net/guild/guildLogoLaw.js';   // SAFE8: the moderators' queue in Discord
 import { FEED_MAX_BYTES, FEED_SIG_HEADER } from '../../src/net/safety/chatFeed.js';   // SAFE5: the relay's feed of public lines
-import { discordLoginOf, discordLoginDoor, discordGate, discordWordKept, claimAccount, namesRefusedAtRegister, linkDiscordStart, discordCardOf, DISCORD_CLAIM_PATH, DISCORD_LINK_START_PATH, DISCORD_LOGIN_ROUTES } from './discordLogin.js';
+import { discordLoginOf, discordLoginDoor, discordGate, discordWordKept, claimAccount, namesRefusedAtRegister, linkDiscordStart, changeDiscordStart, unlinkDiscord, discordCardOf, DISCORD_CLAIM_PATH, DISCORD_LINK_START_PATH, DISCORD_CHANGE_START_PATH, DISCORD_UNLINK_PATH, DISCORD_LOGIN_ROUTES } from './discordLogin.js';
 import { actingAccount } from './sessionPowers.js';
 import { heartbeat } from './heartbeat.js';   // SCALE4c: one request for a tab's three clocks
 import { ADMIT_ROUTES, admitWait } from './admit.js';   // ADMIT-LINE: the sign-in line
@@ -2824,6 +2824,16 @@ const service = {
       if (path === DISCORD_LINK_START_PATH && request.method === 'POST') {
         const started = await linkDiscordStart(ctx, env, who.player, body, request.headers.get('cf-connecting-ip') || 'unknown');
         return json(started.body, started.status, origin);
+      }
+
+      if (path === DISCORD_CHANGE_START_PATH && request.method === 'POST') {
+        const started = await changeDiscordStart(ctx, env, who.player, who.session, body, request.headers.get('cf-connecting-ip') || 'unknown');
+        return json(started.body, started.status, origin);
+      }
+
+      if (path === DISCORD_UNLINK_PATH && request.method === 'POST') {
+        const unlinked = await unlinkDiscord(ctx, env, who.player, who.session);
+        return json(unlinked.body, unlinked.status, origin);
       }
 
       if (path === '/v1/account/recovery-codes' && request.method === 'POST') {

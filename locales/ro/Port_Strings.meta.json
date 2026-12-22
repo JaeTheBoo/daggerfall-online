@@ -179,6 +179,11 @@
   "tr": "e2cbfa1ece4a",
   "by": "claude-in-session"
  },
+ "account.card.blurb.discordChange": {
+  "en": "e8889415f47b",
+  "tr": "9c284eb55730",
+  "by": "claude-in-session"
+ },
  "account.card.blurb.discordLink": {
   "en": "f6bb4bb3a91e",
   "tr": "96921f218a7e",
@@ -434,6 +439,11 @@
   "tr": "2b8a189662c9",
   "by": "claude-in-session"
  },
+ "account.discord.change": {
+  "en": "1a7db5ee4d8c",
+  "tr": "61d0a7facfc3",
+  "by": "claude-in-session"
+ },
  "account.discord.link": {
   "en": "efcea7fc25e2",
   "tr": "109807e9e300",
@@ -447,6 +457,11 @@
  "account.discord.linkedAs": {
   "en": "b972d3ae1b2a",
   "tr": "b7e2a67ddee5",
+  "by": "claude-in-session"
+ },
+ "account.discord.unlink": {
+  "en": "0dc2913c6ee9",
+  "tr": "479487bf4c28",
   "by": "claude-in-session"
  },
  "account.discordReturn.bad": {
@@ -554,9 +569,19 @@
   "tr": "cd41acf7b677",
   "by": "claude-in-session"
  },
+ "account.flow.discordChanged": {
+  "en": "2aba9c117de5",
+  "tr": "da638f458666",
+  "by": "claude-in-session"
+ },
  "account.flow.discordLinked": {
   "en": "2956bc3338fa",
   "tr": "595a63b82d78",
+  "by": "claude-in-session"
+ },
+ "account.flow.discordUnlinked": {
+  "en": "c7b2337affd9",
+  "tr": "bf3f0852fcdc",
   "by": "claude-in-session"
  },
  "account.flow.effectRemoved": {
@@ -1929,6 +1954,16 @@
   "tr": "48ebbfaf4731",
   "by": "claude-in-session"
  },
+ "account.refusal.discordChangeFresh": {
+  "en": "676f1f6849b4",
+  "tr": "77cb65ab7391",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordChangeSame": {
+  "en": "2cb18f95a95e",
+  "tr": "1ac5195fbaae",
+  "by": "claude-in-session"
+ },
  "account.refusal.discordDeclined": {
   "en": "1def662fc7c5",
   "tr": "7a5f8ed94ef6",
@@ -1957,6 +1992,11 @@
  "account.refusal.discordRole": {
   "en": "2f3183cbcb21",
   "tr": "e5117657868d",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordSoleWay": {
+  "en": "0c72768d3e23",
+  "tr": "2317ba0216d5",
   "by": "claude-in-session"
  },
  "account.refusal.discordState": {
