@@ -4,6 +4,7 @@
 // dungeon's (server/src/gsDungeons.js). Each test is arithmetic on the id alone, with no world code, so the relay's
 // bundle reads it. The lanes are the world modules' own, held equal by test/server/gameserver_madedungeons.test.js.
 import { CAPITAL_LANE } from '../world/capitalLane.js';
+import { isHallMapId } from './wire.js';
 
 /** A spawned dungeon on a Bay pixel: the world's one salt in the id's high 12 bits (world/spawnedDungeons.js WORLD_SALT). */
 export const SPAWN_BAY_LANE = 1;
@@ -75,8 +76,9 @@ export const isAbyssId = (id) => {
   return (step === ABYSS_BAY_LANE && low < BAY_PIXEL_IDS) || (low >= WORLD_FLAG && step >= ABYSS_WORLD_STEPS[0] && step < ABYSS_WORLD_STEPS[1]);
 };
 
-/** Whether the game server builds the dungeon of map id `id` though MAPS.BSA has no row for it. @param {number} id */
-export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);
+/** Whether the game server builds the dungeon of map id `id` though MAPS.BSA has no row for it: a Cyrodiil hall's
+ *  among them (net/wire.js isHallMapId). @param {number} id */
+export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id) || isHallMapId(id);
 
 /** Whether the dungeon of map id `id` is drawn again each day online: a lair past the Bay, or a spawned dungeon there
  *  (world/dungeon/dungeonDayRoll.js). Its room names the day it was drawn for (net/instanceRoom.js). @param {number} id */

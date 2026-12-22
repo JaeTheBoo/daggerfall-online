@@ -141,8 +141,8 @@
   {
     "name": "DG-ids-castles-unmade",
     "file": "src/net/madeDungeonIds.js",
-    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
-    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
+    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id) || isHallMapId(id);",
+    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || id === UNDERCROFT_ID || isAbyssId(id) || isHallMapId(id);",
     "tests": [
       "test/server/gameserver_madedungeons.test.js"
     ]
@@ -269,8 +269,8 @@
   {
     "name": "DG-world-ids-unmade",
     "file": "src/net/madeDungeonIds.js",
-    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
-    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
+    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id) || isHallMapId(id);",
+    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id) || isHallMapId(id);",
     "tests": [
       "test/server/gameserver_madedungeons.test.js",
       "test/server/gameserver_mixedroom.test.js"
@@ -379,7 +379,7 @@
   {
     "name": "DG-world-room-unseen",
     "file": "game-server/src/madeDungeons.js",
-    "old": "return !!match && (isSpawnWorldId(Number(match[1])) || lairCellOfId(Number(match[1])) != null);",
+    "old": "return !!match && (isSpawnWorldId(mapId) || lairCellOfId(mapId) != null || isHallMapId(mapId));",
     "new": "return !!match;",
     "tests": [
       "test/server/gameserver_madedungeons.test.js"
@@ -407,8 +407,8 @@
   {
     "name": "DG-lair-ids-unmade",
     "file": "src/net/madeDungeonIds.js",
-    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
-    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
+    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id) || isHallMapId(id);",
+    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id) || isHallMapId(id);",
     "tests": [
       "test/server/gameserver_lairs.test.js",
       "test/server/gameserver_mixedroom.test.js"
@@ -426,8 +426,8 @@
   {
     "name": "DG-lair-room-unseen",
     "file": "game-server/src/madeDungeons.js",
-    "old": "return !!match && (isSpawnWorldId(Number(match[1])) || lairCellOfId(Number(match[1])) != null);",
-    "new": "return !!match && isSpawnWorldId(Number(match[1]));",
+    "old": "return !!match && (isSpawnWorldId(mapId) || lairCellOfId(mapId) != null || isHallMapId(mapId));",
+    "new": "return !!match && (isSpawnWorldId(mapId) || isHallMapId(mapId));",
     "tests": [
       "test/server/gameserver_lairs.test.js"
     ]
@@ -482,8 +482,8 @@
   {
     "name": "DG-undercroft-ids-unmade",
     "file": "src/net/madeDungeonIds.js",
-    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);",
-    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || isAbyssId(id);",
+    "old": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id) || isHallMapId(id);",
+    "new": "export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || isAbyssId(id) || isHallMapId(id);",
     "tests": [
       "test/server/gameserver_undercroft.test.js",
       "test/server/gameserver_mixedroom.test.js"
@@ -718,8 +718,8 @@
   {
     "name": "DG-abyss-unbuilt",
     "file": "game-server/src/madeDungeons.js",
-    "old": ": isAbyssId(mapId) ? abyssAt(files.maps, mapId) : null;",
-    "new": ": null;",
+    "old": ": isAbyssId(mapId) ? abyssAt(files.maps, mapId) : isHallMapId(mapId) ? zoneHallAt(files.maps, mapId) : null;",
+    "new": ": isHallMapId(mapId) ? zoneHallAt(files.maps, mapId) : null;",
     "tests": [
       "test/server/gameserver_abyss.test.js"
     ]
@@ -920,6 +920,96 @@
     "new": "    raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, where, quarters });",
     "tests": [
       "test/server/gameserver_abyss.test.js"
+    ]
+  },
+  {
+    "name": "DG-hall-ids-unmade",
+    "file": "src/net/madeDungeonIds.js",
+    "old": "|| id === UNDERCROFT_ID || isAbyssId(id) || isHallMapId(id);",
+    "new": "|| id === UNDERCROFT_ID || isAbyssId(id);",
+    "tests": [
+      "test/server/gameserver_zonehalls.test.js"
+    ]
+  },
+  {
+    "name": "DG-hall-room-unseen",
+    "file": "game-server/src/madeDungeons.js",
+    "old": "return !!match && (isSpawnWorldId(mapId) || lairCellOfId(mapId) != null || isHallMapId(mapId));",
+    "new": "return !!match && (isSpawnWorldId(mapId) || lairCellOfId(mapId) != null);",
+    "tests": [
+      "test/server/gameserver_zonehalls.test.js"
+    ]
+  },
+  {
+    "name": "DG-hall-unbuilt",
+    "file": "game-server/src/madeDungeons.js",
+    "old": ": isAbyssId(mapId) ? abyssAt(files.maps, mapId) : isHallMapId(mapId) ? zoneHallAt(files.maps, mapId) : null;",
+    "new": ": isAbyssId(mapId) ? abyssAt(files.maps, mapId) : null;",
+    "tests": [
+      "test/server/gameserver_zonehalls.test.js"
+    ]
+  },
+  {
+    "name": "DG-hall-ring-anywhere",
+    "file": "src/systems/wild/wildDungeons.js",
+    "old": "return hallX === x && hallY === y ? ringOfCell(mask, cellX, cellY) : 0;",
+    "new": "return ringOfCell(mask, cellX, cellY);",
+    "tests": [
+      "test/server/gameserver_zonehalls.test.js"
+    ]
+  },
+  {
+    "name": "DG-hall-foes-unswapped",
+    "file": "game-server/src/foes.js",
+    "old": "const laid = hallLayoutFoes(collected, this.level);",
+    "new": "const laid = collected;",
+    "tests": [
+      "test/server/gameserver_zonehalls.test.js"
+    ]
+  },
+  {
+    "name": "DG-hall-tier-unworn",
+    "file": "game-server/src/foes.js",
+    "old": "    wearHallTier(entity, e, this.level);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_zonehalls.test.js"
+    ]
+  },
+  {
+    "name": "DG-hall-respawn-plain",
+    "file": "game-server/src/foes.js",
+    "old": "this.respawnMs = dungeonRespawnMsAt(level.location, { wild: hallTier(level) !== null });",
+    "new": "this.respawnMs = dungeonRespawnMsAt(level.location);",
+    "tests": [
+      "test/server/gameserver_zonehalls.test.js"
+    ]
+  },
+  {
+    "name": "DG-hall-loot-plain",
+    "file": "game-server/src/loot.js",
+    "old": "this.place = lootPlace({ location, superTier: location.superTier === true, wild: tier !== null, ring: tier?.ring ?? 0 });",
+    "new": "this.place = lootPlace({ location, superTier: location.superTier === true });",
+    "tests": [
+      "test/server/gameserver_zonehalls.test.js"
+    ]
+  },
+  {
+    "name": "DG-hall-asked-untiered",
+    "file": "game-server/src/tierFoes.js",
+    "old": "  if (hall) return hall;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_zonehalls.test.js"
+    ]
+  },
+  {
+    "name": "DG-hall-lock-epoch",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "sb.lock = searchLockValue(sb.kind, searchLocationKey(false), sb.key);",
+    "new": "sb.lock = searchLockValue(sb.kind, searchLocationKey(), sb.key);",
+    "tests": [
+      "test/server/gameserver_zonehalls.test.js"
     ]
   }
 ]

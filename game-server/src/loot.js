@@ -20,6 +20,7 @@ import {
   ROOM_LEVEL_MAX,
 } from '../../src/systems/roomLoot.js';
 import { lootPileMarkers, lootPlace, rollContainerBase } from '../../src/scenes/roomBaseRoll.js';
+import { hallTier } from './tierFoes.js';
 import { rollRoomBonus } from '../../src/scenes/hostCombat.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { isDeepPileKey } from '../../src/systems/rest/restItems.js';
@@ -219,7 +220,9 @@ export class RoomLoot {
   async laidOut() {
     await lootReady();
     const { location, dungeon } = this.foes.level;
-    this.place = lootPlace({ location, superTier: location.superTier === true });
+    // a Cyrodiil hall's piles and bodies roll at its tier's share, as its page's place does
+    const tier = hallTier(this.foes.level);
+    this.place = lootPlace({ location, superTier: location.superTier === true, wild: tier !== null, ring: tier?.ring ?? 0 });
     lootPileMarkers(dungeon.blocks).forEach((pile, i) => this._mint(`loot:${i}`, { pile, pos: this._pileFeet(pile) }, 1));
   }
 

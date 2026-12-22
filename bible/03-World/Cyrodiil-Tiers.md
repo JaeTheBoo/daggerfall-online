@@ -48,6 +48,14 @@ player stood in. The province's other dungeons are sealed online.
 A capital's castle, an Abyss Dungeon, an Ocean Hole's abyss and a dungeon a running quest names stay open. No
 spawned dungeon stands on the tiers, on the page or the game server.
 
+**A hall on the game server** (`src/world/zoneHallPlace.js`, `game-server/src/madeDungeons.js` `zoneHallAt`). The relay
+gives a hall's rooms to the game server, as it gives every dungeon the port makes (`11-Multiplayer/Server-Combat.md`).
+The server reads the hall's pixel from its map id and builds the clone the page builds, from the same template, place
+and salt. The day's picks read the page's places, so the server cannot know them. It builds a hall on any pixel where
+one may stand on the tiers, at that cell's tier (`wildHallRingAt`). It swaps the low foes as the page does, then puts the
+tier on each foe but an ally (`tierFoes.js` `hallTier`). The hall's loot and respawn run as a tier's. A chest's lock is
+the same on the page and the server on every visit.
+
 **The Greater Giants** (`src/systems/wild/wildGiants.js`). Two per tier wander by the relay's clock, the same for
 everyone, and are marked as skulls on the maps. A Greater Giant is four times a giant's size, with ten times the health
 and four times the blows of a giant of its tier. At half health it calls ten giants. It cannot leave the province and
@@ -87,7 +95,9 @@ DFU's world stops at the Iliac Bay. Every rule here is the port's own.
 
 - `src/systems/wild/cyrodiilZone.js`, `cyrodiilTiers.js`, `wildMask.js`, `wildDungeons.js`, `wildGiants.js` - the law
 - `src/scenes/cyrodiilTiersHost.js`, `zoneHallsHost.js`, `giantLeash.js` - the scene's wiring
+- `src/world/zoneHallPlace.js` - a hall's place, the same on the page and the game server
 - `src/ui/wild/wildMapInk.js`, `src/ui/wild/wildZoneMap.js`, `src/ui/heldMap.js` - the maps
-- `game-server/src/tierFoes.js` - the server's tier and its Greater Giants
+- `game-server/src/tierFoes.js` - the server's tier, its halls' foes and its Greater Giants
+- `game-server/src/madeDungeons.js` `zoneHallAt` - the server's hall
 - `test/systems/wild/cyrodiiltiers.test.js`, `zonemasksteps.test.js`, `wildfree.test.js`
-- `test/server/gameserver_tierfoes.test.js`
+- `test/server/gameserver_tierfoes.test.js`, `gameserver_zonehalls.test.js`

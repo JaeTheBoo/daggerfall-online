@@ -2588,7 +2588,7 @@ Online every dungeon but the shared castles and the undercroft is one (`bible/11
 server builds it as it builds the public room, under the instance's key (`levels.js` `dungeonLevel`). A whole instance
 of a dungeon drawn smaller is the server's only where `GS_REACH` holds `dungeons`.
 
-Six kinds of dungeon the port makes are the server's too (`src/net/madeDungeonIds.js`). A Bay spawn's id is the
+Seven kinds of dungeon the port makes are the server's too (`src/net/madeDungeonIds.js`). A Bay spawn's id is the
 spawns' lane over a Bay pixel's id. A spawn past the Bay's is in the world's spawn lane, with the bit no Bay pixel's
 id carries (`isSpawnWorldId`). A lair's is the lairs' lane, that bit and its cell (`lairCellOfId`). A spawn's or a lair's room with a curated block's tag (`.c<n>`) is its drawn build, the server's
 at any size tag. Its room without that tag is its whole build, which the server builds at the same size
@@ -2601,13 +2601,16 @@ pit's Bay pixel id, or the world's abyss lane with the bit no Bay pixel's id car
 template's size, which the relay cannot read, so its room at any size tag is the server's, but never with a block's
 tag. The server builds the one size the template draws.
 
+A Cyrodiil hall's id is the halls' lane over its world map pixel's key (`src/net/wire.js` `isHallMapId`). Its rooms
+are the server's as a spawn's are (`03-World/Cyrodiil-Tiers.md`).
+
 A lair's or a spawn's room past the Bay with a day's tag, `.d<day>` after its other tags, is the day's layout
 (`03-World/Dungeon-Day-Rolls.md`). Its size is the day's roll's, so the room is the server's at any size tag. A Bay
 dungeon's room with a day's tag is never the server's. The server reads the day's roll from the account service
 before it builds the room (`game-server/src/dayRollReads.js`).
 
 Every other room keeps its seat as before. That includes a building, a sea vault and a place past the
-Bay that is no spawn or lair. It also includes the whole room of a dungeon drawn smaller, where a lapsed
+Bay that is no spawn, lair or hall. It also includes the whole room of a dungeon drawn smaller, where a lapsed
 instance or a guest's quest place stands, as the server never builds it. A dungeon too small to shrink, or kept
 whole by a guard, is built whole under a smaller draw, and the relay cannot tell it from those. Of MAPS.BSA's
 4,232 dungeons, 3,095 are the server's. The other 1,137, built whole under a smaller draw, keep their seat. In a server dungeon:
@@ -3714,6 +3717,6 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **The grant's id.** `grantUid` is a hash with no key, so anyone can work out a grant's id. It names a grant and
   proves nothing; the feed's signature is the proof.
 - **Past the Bay.** The server lays out the dungeons it finds by their MAPS.BSA map id, the Bay's own data
-  (`bayLocationOf`), the world's spawns, the lairs past the Bay and the capitals' castles (`madeDungeonOf`). Any other dungeon past the Bay
+  (`bayLocationOf`), the world's spawns, the lairs past the Bay, the capitals' castles and Cyrodiil's halls (`madeDungeonOf`). Any other dungeon past the Bay
   gets foes once the server builds it. A building past the Bay has no walls on the server (A building past the
   Bay), so a foe in it can be struck through its page's wall.
