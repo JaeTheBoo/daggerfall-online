@@ -1,15 +1,17 @@
 // @ts-check
-// The tiered ground a foe asked for in a cell stands on: Cyrodiil's four tiers by the depth of its mask, and the open
-// sea's four rings by its bands. The server reads it where it believes its asker's body, as the page reads it where
-// its player stands (scenes/cyrodiilTiersHost.js), so its copy of the foe is as strong as the page's and its body's
-// list is rolled at the tier's share. A Greater Giant is one of Cyrodiil's eight: one copy of each stands on a thread
-// at a time, and one felled is down until its wait is nearly over.
+// The tiered ground a foe stands on: Cyrodiil's four tiers by the depth of its mask, and the open sea's four rings by
+// its bands. In a cell the server reads it where it believes its asker's body, as the page reads it where its player
+// stands (scenes/cyrodiilTiersHost.js); in a Cyrodiil hall's room it is the hall's tier. So its copy of the foe is as
+// strong as the page's and its body's list is rolled at the tier's share. A Greater Giant is one of Cyrodiil's eight:
+// one copy of each stands on a thread at a time, and one felled is down until its wait is nearly over.
 import { isCellRoom, mapPixelOfWire } from '../../src/net/wire.js';
 import { STEP_UNITS_PER_M } from '../../src/net/realm/stepLaw.js';
 import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
 import { wildRingAt } from '../../src/systems/wild/wildMask.js';
 import { etherWildRingAt } from '../../src/systems/wild/etherWild.js';
 import { WILD_GIANT, WILD_GIANT_COUNT, WILD_GIANT_RESPAWN_MS, wildGiantRing } from '../../src/systems/wild/wildGiants.js';
+import { wildHallFoes } from '../../src/systems/wild/wildDungeons.js';
+import { applyWildFoe } from '../../src/systems/wild/wildZone.js';
 import { tamrielInstalled } from './serverTamriel.js';
 
 /** How many tiers a Greater Giant's own may lie from its asker's: it roams past its tier's edge, and its stander is near. */
@@ -36,14 +38,51 @@ export function tierAtBody(body) {
 }
 
 /**
- * The tiered ground an ask's foe stands on, or null: only in a cell of the open world, and never an ally's, which
- * stands as its maker made it. A building's room keeps its own frame, which no map pixel is read from.
+ * The tier of a Cyrodiil hall's room: the ring its hall stands in (madeDungeons.js zoneHallAt), on Cyrodiil's ground.
+ * Null in any other room. @param {any} level the room's level
+ * @returns {Tier | null}
+ */
+export function hallTier(level) {
+  const ring = level?.location?.wildHall?.ring;
+  return Number.isInteger(ring) && ring > 0 ? { ring, ground: 'cyrodiil' } : null;
+}
+
+/**
+ * The tiered ground an ask's foe stands on, or null: a Cyrodiil hall's tier in its room, else only in a cell of the
+ * open world, and never an ally's, which stands as its maker made it. A building's room keeps its own frame, which no
+ * map pixel is read from.
  * @param {any} level the room's level @param {ArrayLike<number> | null} body @param {{ ally?: boolean }} ask
  * @returns {Tier | null}
  */
 export function askTier(level, body, ask) {
-  if (!level?.field || level.location?.building || !isCellRoom(level.roomKey) || ask.ally === true) return null;
+  if (ask.ally === true) return null;
+  const hall = hallTier(level);
+  if (hall) return hall;
+  if (!level?.field || level.location?.building || !isCellRoom(level.roomKey)) return null;
   return tierAtBody(body);
+}
+
+/**
+ * A room's layout records as its page stands them: in a Cyrodiil hall each low tier swapped for its tier's high one
+ * (systems/wild/wildDungeons.js wildHallFoes, keyed by the hall's location id), in any other room as they were laid.
+ * @param {any[]} records the layout's records @param {any} level the room's level
+ * @returns {any[]}
+ */
+export function hallLayoutFoes(records, level) {
+  const tier = hallTier(level);
+  if (!tier) return records;
+  return wildHallFoes(records, tier.ring, level.location.dungeon.recordElement.header.locationId >>> 0);
+}
+
+/**
+ * A foe built in a Cyrodiil hall's room wears its tier, as its page's build stands every foe there but an ally.
+ * A foe that wore the tier as a street mark already keeps it once: applyWildFoe scales a foe only the first time.
+ * @param {any} entity the foe @param {{ ally?: boolean, allied?: boolean }} record what it was built from
+ * @param {any} level the room's level
+ */
+export function wearHallTier(entity, record, level) {
+  const tier = hallTier(level);
+  if (tier && !record.ally && !record.allied) applyWildFoe(entity, tier);
 }
 
 /**

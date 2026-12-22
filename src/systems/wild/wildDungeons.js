@@ -6,7 +6,7 @@
 // most-centred pixels are the candidates, spread by a farthest-point walk so a player from any side has one near. The
 // day is the relay's (wire.js `wdun` `st.day`), so every player sees the same halls. Pure: mask, pixel test, day in.
 import { WILD_RINGS } from './wildZone.js';
-import { maskWorld, ringOfIndex } from './wildMask.js';
+import { maskWorld, ringOfIndex, maskCellOf, ringOfCell } from './wildMask.js';
 import { WATER_SPECIES } from '../../characters/dungeonEnemies.js'; // RDBLayout's water species, one home
 import { isClassEnemyId } from '../../characters/enemy/enemyBasics.js'; // DFU's class test (DaggerfallEntity.IsClassEnemyId)
 
@@ -111,6 +111,20 @@ export function wildHallMayStand(mask, x, y) {
   const [left, top] = hallPixelOf(mask, box.x0, box.y0),
     [right, bottom] = hallPixelOf(mask, box.x1, box.y1);
   return x >= left && x <= right && y >= top && y <= bottom;
+}
+
+/**
+ * The tier of a hall standing on world map pixel (x, y): its cell's ring where (x, y) is the pixel a hall on that cell
+ * stands on (wildHallPicks), else 0. Which cells hold the day's halls reads the page's places, so this answers where a
+ * hall may stand, never where one stands today.
+ * @param {any} mask the tiers' mask @param {number} x @param {number} y
+ * @returns {number} the ring, 1 the outer to 4 the heart, or 0
+ */
+export function wildHallRingAt(mask, x, y) {
+  if (!wildHallMayStand(mask, x, y)) return 0;
+  const [cellX, cellY] = maskCellOf(mask, x, y);
+  const [hallX, hallY] = hallPixelOf(mask, cellX, cellY);
+  return hallX === x && hallY === y ? ringOfCell(mask, cellX, cellY) : 0;
 }
 
 /**

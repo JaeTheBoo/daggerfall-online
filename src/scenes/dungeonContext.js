@@ -8291,13 +8291,13 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // remote target, which is what PlayerActivate does - the old
   // takeLoot vacuumed everything in one keypress.
   // ── SEARCH1 (systems/searchables.js): a coffin, a shelf, a headstone, a chest, a crate ──────────────────────────
-  /** This dungeon's name in the search ledger: DFU's map id where it has one, else its name (a spawned dungeon's). */
-  function searchLocationKey() {
+  /** This dungeon's name in the search ledger: DFU's map id, else its name; a hall's reset epoch too unless `withEpoch` is false. */
+  function searchLocationKey(withEpoch = true) {
     const id = dfLocation?.mapTableData?.mapId;
-    const ep = dfLocation?.wildEpoch ? `e${dfLocation.wildEpoch}` : '';   // PVPDUNGEONS: a zone hall's chests are keyed by its reset's epoch - a reset fills them again for everyone
+    const ep = withEpoch && dfLocation?.wildEpoch ? `e${dfLocation.wildEpoch}` : '';   // a hall's reset fills its searches again for everyone
     return Number.isSafeInteger(id) ? `d${id}${ep}` : `d:${dfLocation?.name ?? '?'}${ep}`;
   }
-  for (const sb of searchables) sb.lock = searchLockValue(sb.kind, searchLocationKey(), sb.key);   // the same lock on every client, every visit
+  for (const sb of searchables) sb.lock = searchLockValue(sb.kind, searchLocationKey(false), sb.key);   // the same lock on every client and the game server (levels.js boxLockOf), every visit
   setSearchClock(() => worldMinutes());   // a save drops the cooldowns already run out
   /** SEARCH1-PARTY: the room has spoken about searchable `i` (applyLoot) - its five hours run for me from the room's
    *  stamp (the relay's millisecond, read back as the shared world minute), or from now where there is none. */

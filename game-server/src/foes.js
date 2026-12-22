@@ -83,7 +83,7 @@ import { unveil } from './seatConceal.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
 import { revenantNamed } from './ledRevenant.js';
-import { greaterGiantFell } from './tierFoes.js';
+import { greaterGiantFell, hallTier, hallLayoutFoes, wearHallTier } from './tierFoes.js';
 import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
 import { armHeldReflect } from './heldReflect.js';
 import { heldCastAt } from './heldCasts.js';
@@ -165,8 +165,8 @@ export class RoomFoes {
     this.ready = null;
     /** Whether the layout's foes stand. No encounter stands before them, so a full frame's count is the layout's. */
     this.laidOut = false;
-    /** The dungeon's respawn time. A room the server builds is a MAPS.BSA dungeon, never one of the zone's. */
-    this.respawnMs = dungeonRespawnMsAt(level.location);
+    /** The dungeon's respawn time: a Cyrodiil hall's is a tiered ground's. */
+    this.respawnMs = dungeonRespawnMsAt(level.location, { wild: hallTier(level) !== null });
     this.sweptAt = -Infinity;
     this.seq = 0;
     this.sentAt = -Infinity;
@@ -225,8 +225,10 @@ export class RoomFoes {
     const { dungeon, location } = this.level;
     // an abyss's foes are drawn by the water its blocks were laid out with, before its flood
     const blocks = dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.laidWaterLevel ?? b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
-    // A building has no blocks and lays out none: every foe in it is one a page asked for.
-    const laid = blocks.length ? collectDungeonEnemies(blocks, { ...this.place, dungeonType: location.mapTableData.dungeonType, playerLevel, alternate: false }) : [];
+    // A building has no blocks and lays out none: every foe in it is one a page asked for. A Cyrodiil hall's low tiers
+    // are its tier's high ones, before an Elite dungeon's copies are stood, as its page swaps them.
+    const collected = blocks.length ? collectDungeonEnemies(blocks, { ...this.place, dungeonType: location.mapTableData.dungeonType, playerLevel, alternate: false }) : [];
+    const laid = hallLayoutFoes(collected, this.level);
     // the arena's undercroft stands its hall's chained beasts and, past the hall's reach, the layout's own foes
     this.hall = isArenaUndercroft(location) ? undercroftPopulation(dungeon.blocks) : null;
     const list = this.hall ? undercroftFoes(this.hall, laid) : laid;
@@ -312,6 +314,8 @@ export class RoomFoes {
     }
     // A foe of the street stood on its page's ask wears the marks that page named, by the street's own rule.
     if (e.street) wearStreetMarks(entity, { ...e.street, scaling: this._ledScaling(entity, basics, e.street) });
+    // A Cyrodiil hall's tier over its marks and its scaling, on every foe but an ally, as its page's build has it.
+    wearHallTier(entity, e, this.level);
     if (answersSeatHero(e, asTold)) entity.answersHero = true;
     if (e.ally) wearAllyTeam(entity);
     // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its

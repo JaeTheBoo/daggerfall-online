@@ -4,15 +4,13 @@
 // hall asks the CONTINENT'S OWN ground whatever the player's land switch (groundWoods, the province's climate). A place's
 // pixel and its neighbours are never a hall's: the world's registry answers them (world/worldWide/worldPlaces.js at), and
 // the countryside's and the lairs' rolls past the Bay (standsToo).
-import { wildHallPicks, wildHallAt, wildHallTemplateOk } from '../systems/wild/wildDungeons.js';
-import { plateauDry, spawnTemplates, pickTemplate, synthesizeDungeonLocation } from '../world/spawnedDungeons.js';
+import { wildHallPicks, wildHallAt } from '../systems/wild/wildDungeons.js';
+import { plateauDry } from '../world/spawnedDungeons.js';
 import { wildInside } from '../systems/wild/wildMask.js';
-import { groundWoods, tamrielClimateAt } from '../world/tamriel/tamrielGround.js';
-import { inBay } from '../world/tamriel/tamrielFrame.js';
-import { theatreAt, worldPixelKey } from '../world/worldWide/worldGrid.js';
-import { CLIMATES, REGION_NAMES, regionOfTheatre } from '../formats/mapsTables.js';
-import { getWorldClimateSettings } from '../formats/mapsFile.js';
-import { WDUN_SALT, spawnedHallMapId } from '../net/wire.js';
+import { groundWoods } from '../world/tamriel/tamrielGround.js';
+import { worldPixelKey } from '../world/worldWide/worldGrid.js';
+import { CLIMATES } from '../formats/mapsTables.js';
+import { zoneHallTemplates, zoneHallClimateIndex, zoneHallLocation } from '../world/zoneHallPlace.js';
 
 /**
  * The tiers' halls, built once a session.
@@ -30,15 +28,13 @@ export function createZoneHalls({ maps, woods, places, locationIndex, isMainStor
     if (isDry === undefined) dry.set(key, isDry = plateauDry(land, x, y));
     return isDry;
   };
-  const climateAt = (x, y) => (inBay(x, y) ? maps.getClimateIndex(x, y) : tamrielClimateAt(x, y));
-  const regionAt = (x, y) => (inBay(x, y) ? maps.getRegionIndexAt(x, y) : regionOfTheatre(theatreAt(x, y)));
   /** The places a pixel stands that no list holds - the countryside's and the lairs' rolls past the Bay
    *  (scenes/tamrielPlacesHost.js hands them, standsToo), and how many times they were handed (a pick kept by it). */
   let rolled = /** @type {((x: number, y: number) => boolean)|null} */ (null), rolledGeneration = 0;
   /** May a hall stand on world map pixel (x, y): never on a place nor beside one, never the sea, never wet ground. */
   const free = (x, y) => {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (places.at(x + dx, y + dy) || rolled?.(x + dx, y + dy)) return false;
-    return climateAt(x, y) !== CLIMATES.Ocean && ground(x, y);
+    return zoneHallClimateIndex(maps, x, y) !== CLIMATES.Ocean && ground(x, y);
   };
   let cache = /** @type {{ day: number, mask: any, generation: number, rolledGeneration: number, active: any[] }|null} */ (null);
   /** The day's halls `[{ x, y, ring, key }]` over the tiers' `mask` (null where there are no tiers) - picked again when
@@ -53,8 +49,8 @@ export function createZoneHalls({ maps, woods, places, locationIndex, isMainStor
   let templates = /** @type {any[]|null} */ (null);
   /** The pixels a hall stands on in the index - taken off by the host when the day moves on. */
   const stood = new Set();
-  /** The hall on this pixel today over the tiers' `mask`, stood in the index (a clone of a real dungeon - never a
-   *  graveyard's - on the halls' own lane of map ids, net/wire.js spawnedHallMapId, always elite, its tier on it), or null. */
+  /** The hall on this pixel today over the tiers' `mask`, stood in the index (world/zoneHallPlace.js: the clone the game
+   *  server lays for its room too), or null. */
   const standOf = (mask, px, py) => {
     const hall = wildHallAt(activeOf(mask), px, py);
     if (!hall) return null;
@@ -62,16 +58,10 @@ export function createZoneHalls({ maps, woods, places, locationIndex, isMainStor
     const had = locationIndex.get(key);
     if (had?.wildHallDay === day) return had;
     if (had && !had.wildHall) return null;   // never over a place it did not make
-    templates ??= spawnTemplates(locationIndex.values(), isMainStory).filter(wildHallTemplateOk);
-    const template = pickTemplate(templates, WDUN_SALT, px, py);
-    if (!template) return null;
-    const regionIndex = regionAt(px, py);
-    const loc = synthesizeDungeonLocation(template, { salt: WDUN_SALT, px, py, elite: true, mapId: spawnedHallMapId(px, py), where: {
-      regionIndex, regionName: REGION_NAMES[regionIndex], politic: inBay(px, py) ? maps.getPoliticIndex(px, py) : 128 + regionIndex, climate: getWorldClimateSettings(climateAt(px, py)),
-    } });
-    loc.wildHall = { ring: hall.ring, key };
+    templates ??= zoneHallTemplates(locationIndex.values(), isMainStory);
+    const loc = zoneHallLocation(templates, maps, px, py, hall.ring);
+    if (!loc) return null;
     loc.wildHallDay = day;
-    loc.name = `Elite ${template.name} (${px},${py})`;
     locationIndex.set(key, loc);
     stood.add(key);
     indexMoved();
