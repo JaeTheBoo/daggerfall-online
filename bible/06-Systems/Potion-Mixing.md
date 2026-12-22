@@ -135,7 +135,8 @@ with no magnitude takes the quality + 0.5 from one tool, or two thirds of both +
 Mortar's quality in gold, never past twice its ingredients' worth. A potion of the Apothecaries' reagents alone is
 worth what they cost. A potion gives 10 XP an effect and 5 a tier of its rarest ingredient. Past rank 40, a potion of
 tier-1 ingredients alone gives a quarter. Each effect the mixer never made before is a discovery: half the XP from the
-mixer's rank to the next. The Brewer's potion comes out twice at 15%. Frugal keeps each ingredient at 20%. A potion of
+mixer's rank to the next, at most 100 XP (`alchemyDiscoveryXp`), so an effect held back for a high rank gains nothing.
+The Brewer's potion comes out twice at 15%. Frugal keeps each ingredient at 20%. A potion of
 the reagents alone gives a quarter of its XP, no discovery, no second potion and no kept ingredient.
 
 **A mixed potion's record.** A mixed potion carries its effects as rows of id, magnitude and rounds, and its name if
@@ -164,7 +165,7 @@ the station's door as a brew does. A mix names each ingredient by its Stores key
 the tries' units at the station's origins. The mixer's Intelligence, Luck and apparatus are its realm record's: the best
 of each kind its pack holds (`mixApparatusOf`). A character with no record mixes with none. The station lends its
 Apprentice Mortar and Pestle. A mix sent `away` has only the pack's, and without a Mortar and Pestle it is refused
-(`mix-mortar`). The service cannot see where the mixer stands, so a station mix is the client's word, as every station's
+(`mix-mortar`). It names no station (`src/net/stationLaw.js` `workStation`), so it needs no voucher. The service cannot see where the mixer stands, so a station mix is the client's word, as every station's
 work is. The word filter reads a maker's name, and a name it catches is refused with the word.
 
 **The dice and the decision.** Each try is rolled for success, then each potion made for the Brewer's second, then

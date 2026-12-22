@@ -87,16 +87,6 @@
     ]
   },
   {
-    "name": "ALCH-SPLIT-discovery-rounded-down",
-    "file": "src/net/alchemyRanks.js",
-    "old": "  return Math.ceil((ALCHEMY_RANK_XP[rank + 1] - ALCHEMY_RANK_XP[rank]) / 2);",
-    "new": "  return Math.floor((ALCHEMY_RANK_XP[rank + 1] - ALCHEMY_RANK_XP[rank]) / 2);",
-    "tests": [
-      "test/net/alchemy_ranks.test.js",
-      "test/net/firstbudget_law.test.js"
-    ]
-  },
-  {
     "name": "ALCH-SPLIT-page-three-cards-two-wide",
     "file": "src/ui/professions/profPages.js",
     "old": "SPECIALISATIONS[_sel][r].length === 3 ? 'prof-specs three' : 'prof-specs'",
@@ -112,6 +102,34 @@
     "new": "N('Master Brewer', { 'xp.provisioning': 8 })",
     "tests": [
       "test/net/fb1018f_craftlimit.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-DISCOVERY-cap-unread",
+    "file": "src/net/alchemyRanks.js",
+    "old": "  return Math.min(ALCHEMY_DISCOVERY_XP_MOST, Math.ceil((ALCHEMY_RANK_XP[rank + 1] - ALCHEMY_RANK_XP[rank]) / 2));",
+    "new": "  return Math.ceil((ALCHEMY_RANK_XP[rank + 1] - ALCHEMY_RANK_XP[rank]) / 2);",
+    "tests": [
+      "test/net/alchemy_ranks.test.js",
+      "test/net/firstbudget_law.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-DISCOVERY-take-back-uncapped",
+    "file": "server-account/migrations/0248_alchemy_discoveries_capped.sql",
+    "old": "  SELECT o.player, o.char_id, SUM(MAX(0, MIN(o.xp, o.found * ((c.next_xp - c.rank_xp + 1) / 2)) - o.found * 100)) AS back",
+    "new": "  SELECT o.player, o.char_id, SUM(MAX(0, MIN(o.xp, o.found * ((c.next_xp - c.rank_xp + 1) / 2)) - o.found * 0)) AS back",
+    "tests": [
+      "test/server/alchemydiscoveriescapped_migration.test.js"
+    ]
+  },
+  {
+    "name": "ALCH-DISCOVERY-take-back-out-of-order",
+    "file": "server-account/migrations/0248_alchemy_discoveries_capped.sql",
+    "old": "ORDER BY at, rowid ROWS BETWEEN",
+    "new": "ORDER BY rowid DESC ROWS BETWEEN",
+    "tests": [
+      "test/server/alchemydiscoveriescapped_migration.test.js"
     ]
   }
 ]

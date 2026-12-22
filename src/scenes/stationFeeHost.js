@@ -2,8 +2,8 @@
 // A crafting station's fee while a home holds the character and the account service checks vouchers (its state says
 // `stations`). The home takes the fee (actKinds.js stationFee) and answers a voucher, and the work carries it. A work
 // the service did not make comes back with its signed refusal, and the home gives the fee back once. A free station's
-// work names its room, where the service's records hold it; any other pays the station's fee, from wherever the
-// player stands. Elsewhere, and offline, the page pays the fee itself on the work's answer, as before.
+// work names its room, where the service's records hold it. In a room only the save keeps, the home takes no fee where
+// the save holds that station there. Elsewhere, and offline, the page pays the fee itself on the work's answer.
 import { accountRefusalText } from '../net/accountClient.js';
 import { actEntity, actThroughHome, doAct } from '../systems/realmActs.js';
 import { t } from '../systems/textManager.js';
@@ -66,7 +66,8 @@ export function createStationFees({ book, say = () => {}, freeRoom = () => null 
     /**
      * A press at station `f` whose fee is `fee` (0 at a free one): `home` whether the home takes the fee, and `pay`,
      * which the book asks once for the work's word. Through the home it answers the free room, the voucher, or the
-     * refusal's words. A free station in a room the service cannot find pays the station's fee.
+     * refusal's words. A free station in a room the service cannot find is asked of the home as the character's own: a
+     * caravan, a cabin or a deed's house, whose pieces the save keeps.
      * @param {string} f @param {number} fee
      */
     press(f, fee) {
@@ -75,7 +76,7 @@ export function createStationFees({ book, say = () => {}, freeRoom = () => null 
         if (!home || !stationOk(f)) return { ok: true, st: null };
         const room = fee > 0 ? null : freeRoom(f);
         if (room) return { ok: true, st: { free: room } };
-        const r = await doAct(actEntity(), 'stationFee', { w: workId(), f });
+        const r = await doAct(actEntity(), 'stationFee', { w: workId(), f, ...(fee > 0 ? {} : { own: 1 }) });
         if (r.ok && typeof r.v === 'string') return { ok: true, st: { v: r.v } };
         return { ok: false, text: r.text || t('realm.act.refused', 'The realm refused this change. Try again later.') };
       };

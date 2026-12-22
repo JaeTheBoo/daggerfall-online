@@ -147,7 +147,8 @@ acts the home works out itself, with no judge (`homeKind`). Under claims `on` a 
 holds no such station: a dungeon, or a street for any station but the joinery's workbench
 (`server/src/homeStationSeat.js`). The home places the coin it heard, then takes the
 fee from the save it holds: coin first, then the pack's letters, as a numbered change. It takes one fee a work (`w`)
-and keeps the 16 newest in the held clock (`held.sv`).
+and keeps the 16 newest in the held clock (`held.sv`). A fee asked `own: 1` is 0 where the save's scene cache holds
+that station in the character's caravan, a cabin or a deed's house (`ownRoomHoldsStation`).
 
 **A fee's voucher and its refund.** The fee's answer carries a voucher for its work, signed with a key the stations
 derive from the vault's key, apart from every other use of it (`src/net/stationLaw.js`). An ask again by its id hears

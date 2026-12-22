@@ -2,12 +2,32 @@
 // A crafting station's fee through the home (actKinds.js stationFee, stationRefund), worked out here with no judge.
 // The fee comes off the save the home holds, coin first and then the pack's letters, as a numbered change. The home
 // keeps what each fee took by its work (heldClock.js `sv`) and answers a voucher signed for that work alone. A refusal
-// the account service signed gives back exactly what its work's fee took, once.
-import { STATION_FEES, feeSplit, refusalTrue, voucherSig, voucherText } from '../../src/net/stationLaw.js';
+// the account service signed gives back exactly what its work's fee took, once. A station the page reads as the
+// character's own is free where the save holds it in one of the character's own rooms.
+import { OWN_STATION_FEE, STATION_FEES, decorStationOf, feeSplit, refusalTrue, voucherSig, voucherText } from '../../src/net/stationLaw.js';
 import { STATION_KEPT_MAX, heldOf, newHeld } from '../../src/net/realm/heldClock.js';
+import { DECOR_ROOM_RE } from '../../src/net/realm/actKinds.js';
 
 /** A move of `c` coin and `p` paper, as a change carries it: each left out at nought. @param {number} c @param {number} p */
 const moved = (c, p) => ({ ...(c ? { c } : {}), ...(p ? { p } : {}) });
+
+/**
+ * Whether `save` holds station `f` in a room of the character's own whose pieces the save keeps: a deed's house, the
+ * ship's cabin, a boat's cabin or the caravan. A station there was paid its licence as it was placed. An online home's
+ * pieces are the account service's, which finds them itself.
+ * @param {any} save @param {string} f
+ */
+export function ownRoomHoldsStation(save, f) {
+  const station = decorStationOf(f);
+  const scenes = Array.isArray(save?.sceneCache?.scenes) ? save.sceneCache.scenes : [];
+  return scenes.some(
+    (scene) =>
+      typeof scene?.sceneName === 'string' &&
+      DECOR_ROOM_RE.test(scene.sceneName) &&
+      Array.isArray(scene.decor) &&
+      scene.decor.some((piece) => piece?.station === station),
+  );
+}
 
 /**
  * The home's answer to station act `k` with arguments `a`, for character `id` on save `save` and held clock `clock`:
@@ -19,7 +39,8 @@ const moved = (c, p) => ({ ...(c ? { c } : {}), ...(p ? { p } : {}) });
 export async function stationAnswer(env, id, k, a, save, clock) {
   const kept = heldOf(clock)?.sv ?? [];
   if (k === 'stationFee') {
-    const g = STATION_FEES[/** @type {keyof typeof STATION_FEES} */ (a.f)];
+    const isOwnStation = a.own === 1 && ownRoomHoldsStation(save, a.f);
+    const g = isOwnStation ? OWN_STATION_FEE : STATION_FEES[/** @type {keyof typeof STATION_FEES} */ (a.f)];
     if (kept.some((e) => e.w === a.w)) return { ok: false, why: 'paid' };
     const split = feeSplit(save, g);
     if (!split) return { ok: false, why: 'short' };

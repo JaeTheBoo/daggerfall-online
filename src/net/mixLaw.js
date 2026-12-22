@@ -332,7 +332,8 @@ export function mixValue(factor, mortar, spentWorth, counterOnly = false) {
 /**
  * A potion's XP: 10 an effect and 5 a tier of its rarest ingredient. Past rank 40 a potion of tier-1 goods alone gives
  * a quarter, and so does one of the counter's goods alone at any rank. Each effect the mixer never made before
- * (`newEffects`) adds half a rank's XP, but never on the counter's goods alone. A failed potion gives nothing.
+ * (`newEffects`) adds a discovery's XP (alchemyDiscoveryXp), but never on the counter's goods alone. A failed potion
+ * gives nothing.
  * @param {{ effects: number, templates: readonly number[], rank: number, newEffects?: number }} potion
  */
 export function mixXp({ effects, templates, rank, newEffects = 0 }) {

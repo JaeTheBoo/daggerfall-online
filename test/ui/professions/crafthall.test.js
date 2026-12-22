@@ -130,7 +130,7 @@ test('CRAFT-HALL what raises a track is reckoned by the laws the service credits
   assert.equal(rows('alchemy').get('Mixing a potion that comes out'), `${MIX_XP.perEffect} XP an effect, and ${MIX_XP.perTier} a grade of its rarest ingredient`);
   assert.equal(rows('provisioning').has('Mixing a potion that comes out'), false, 'a mix is Alchemy\'s');
   assert.equal(rows('provisioning').get('Your first of each dish'), `+${FIRST_MAKE_SHARE.provisioning.toLocaleString('en')} XP, once each`);
-  assert.equal(rows('alchemy').get('Your first potion of each effect'), `+${alchemyDiscoveryXp(rank)} XP at your rank, once each`, 'a discovery: half the step to the next rank');
+  assert.equal(rows('alchemy').get('Your first potion of each effect'), `+${alchemyDiscoveryXp(rank)} XP at your rank, once each`, 'a discovery: half the step to the next rank, at most 100');
   assert.equal(rows('alchemy').get('Guild writ for potions'), 'Twice its pay');
   assert.equal(rows('enchanting').get('Disenchanting a crafted piece'), `${DISENCHANT_XP} XP per Essence per grade (${DISENCHANT_XP * top} at grade ${top})`);
   for (let pay = 0; pay < 400; pay += 7) assert.equal(writXp(pay), craftWritXp(pay), 'one writ law - the row says it once');

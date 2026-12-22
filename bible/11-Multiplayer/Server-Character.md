@@ -521,6 +521,11 @@ station stands free there (`src/scenes/stationFeeHost.js` `stationRoomOf`). The 
 `voucher`, and tells a bare `free: 1` from an older page `reload`. A craft's chain works each name their own
 station's word: a chain's work at a station the room does not hold pays that station's fee.
 
+**A station in a room the save keeps** (`server/src/stationActs.js` `ownRoomHoldsStation`). The service's records hold
+no caravan, cabin or deed's house. At a free station in one of those, the page asks its fee with `own: 1`. The home
+reads the save's scene cache. Where a room of the character's own holds that station, the home signs the voucher at fee
+0 (`OWN_STATION_FEE`) and takes no coin. Otherwise it takes the station's fee.
+
 **Where a fee is paid** (`server/src/homeStationSeat.js`). The home reads the newest seat it knows. A station stands
 in a building, in a caravan's, a cabin's or a private house's room (which the relay seats nowhere), or in a cell at sea
 (a ship's cabin). The joinery's workbench stands in a town's street. Under claims `on` a fee asked from a dungeon, or
@@ -2723,9 +2728,10 @@ alone, and a stack carries no id, so its mark is the page's word.
   bed is drawn among the tavern's rest markers.
 - **A new room's end** on the character's clock starts from the save's minute, which may trail the page's by a
   checkpoint.
-- **A free station in a cabin, a caravan, a private visit or a deed's house pays its fee online.** The service's
-  records hold no such room and no piece of a deed's house, so the page pays the station's fee through the home, and
-  the work carries the voucher. Offline it is free.
+- **A free station on a private visit pays its fee online.** Another character's caravan or house is not in the
+  visitor's save, so the home finds no station of the visitor's own there. Offline it is free.
+- **A station of the character's own is not tied to where the player stands.** The home checks that a room in the save
+  holds the station. A character whose caravan holds an alchemy station could ask `own: 1` at a shop's and pay nothing.
 - **A free station's work is not tied to where the player stands.** The service checks that the room named holds
   the station and is the character's. A character whose home holds a forge can name it from a smith's shop and save
   the smith's fee.

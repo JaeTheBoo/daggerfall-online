@@ -6,8 +6,8 @@ built yet. When a part is built, its rules move to a bible page that says how it
 ## In short
 
 - **Alchemy is its own craft.** Everyone starts it at rank 0. Provisioning keeps Cooking and all of its XP.
-- **Ranks rise as in Old School RuneScape:** fast at first, each rank about a tenth dearer than the last. Master takes
-  about 2,300 potions, about 66 hours of play gathering your own ingredients.
+- **Ranks rise at 2 x rank² XP to rank 78, then as in Old School RuneScape:** each rank about a tenth dearer than the
+  last. Master takes about 2,300 potions, about 68 hours of play gathering your own ingredients.
 - **Mixing is Morrowind's.** Two to four different ingredients in a Mortar and Pestle, anywhere. Every effect that two or
   more of them share goes into the potion. Skill, Intelligence, Luck and the apparatus set its strength.
 - **179 ingredients.** Daggerfall's 78, 8 items the game already has that gain effects, 59 from Morrowind, 7
@@ -40,9 +40,11 @@ built yet. When a part is built, its rules move to a bible page that says how it
 - The 5 Transmuters keep transmuting until they reach Alchemy 100 and choose again.
 - Morrowind's ingredient names and effect lists may be typed into the game's own tables.
 - An ingredient's hover card shows its effects as boxes: the first from Alchemy 0, the second from 50, the third from
-  75, the fourth from 90. On the XP curve that spreads them over about 870 potions.
-- Alchemy ranks on Old School RuneScape's curve: each rank needs about a tenth more XP than the last. Master stays
-  100,000 XP. A new effect's first potion is worth half a rank.
+  75, the fourth from 90. On the XP curve that spreads them over about 910 potions.
+- Alchemy ranks cost 2 x rank² XP to rank 78, then follow Old School RuneScape's curve: each rank needs about a tenth
+  more XP than the last. Master stays 100,000 XP. A new effect's first potion is worth half a rank, at most 100 XP.
+- A character who brewed on the first curve keeps its Alchemy rank on this one, less what its discoveries gave past
+  100 XP each.
 - Fortify Attack raises damage, not the chance to hit.
 - Fortify has no ceiling: Health, Magicka, Fatigue and Attack rise by a percentage, and an attribute's points lift its
   100 ceiling. Potions of one Fortify never stack.
@@ -263,23 +265,30 @@ Morrowind's four kinds at its four tiers. Morrowind's fifth tier, SecretMaster, 
 
 ## XP
 
-Alchemy ranks the way Old School RuneScape's skills level (OSRS Wiki, "Experience"). Each rank needs about a tenth
-more XP than the one before, so the XP a rank needs doubles every seven ranks. Early ranks come fast and the last ones
-take most of the time: rank 93 holds half of Master's XP. A departure: every other track keeps 10 x rank².
+Alchemy ranks at 2 x rank² XP to rank 78, then the way Old School RuneScape's skills level (OSRS Wiki, "Experience").
+There each rank needs about a tenth more XP than the one before, so the XP a rank needs doubles every seven ranks. The
+last ranks take most of the time: rank 93 holds half of Master's XP. A departure: every other track keeps 10 x rank².
 
-- **The curve.** Rank r needs 100,000 x OSRS's XP for level r + 1, divided by OSRS's for level 101 (15,889,109),
-  rounded, and never less than r. OSRS gives level L a quarter of the sum, for l from 1 to L - 1, of
-  floor(l + 300 x 2^(l/7)). Master stays 100,000, so the tracks table, whose check stops at 100,000, needs no rebuild.
+- **The curve.** Rank r needs the bigger of 2 x r² and 100,000 x OSRS's XP for level r + 1, divided by OSRS's for
+  level 101 (15,889,109), rounded. OSRS gives level L a quarter of the sum, for l from 1 to L - 1, of
+  floor(l + 300 x 2^(l/7)). 2 x r² is the bigger to rank 78. Master stays 100,000, so the tracks table, whose check
+  stops at 100,000, needs no rebuild.
+- **The low ranks.** On OSRS's curve alone, ranks 1 to 13 cost 1 XP each, so a first potion of two effects made
+  rank 18. On 2 x r² it makes rank 3.
+- **Discoveries capped.** Migration 0248 replays each character's mixes in order and takes back what each discovery
+  gave past 100 XP, on the curve that ranked it.
+- **Ranks kept.** Migration 0249 then moves each character's Alchemy XP to the rank it held, the same share of the way
+  to the next rank. From rank 79 the two curves are the same, so that XP stays.
 
 | Rank | XP | Share of Master | Share today | Potions | Potions today | Hours, own gathering |
 |---|---|---|---|---|---|---|
-| 10 | 10 | 0.01% | 1% | 1 | 40 | 1 min |
-| 25 | 55 | 0.06% | 6% | 2 | 235 | 4 min |
-| 50 | 705 | 0.7% | 25% | 22 | 817 | 38 min |
-| 75 | 8,411 | 8% | 56% | 219 | 1,638 | 6.4 h |
-| 90 | 37,150 | 37% | 81% | 872 | 2,209 | 25 h |
-| 93 | 50,000 | 50% | 86% | 1,158 | 2,331 | 34 h |
-| 100 | 100,000 | 100% | 100% | 2,269 | 2,631 | 66 h |
+| 10 | 200 | 0.2% | 1% | 8 | 40 | 14 min |
+| 25 | 1,250 | 1.3% | 6% | 47 | 235 | 1.4 h |
+| 50 | 5,000 | 5% | 25% | 164 | 818 | 4.8 h |
+| 75 | 11,250 | 11% | 56% | 328 | 1,638 | 9.6 h |
+| 90 | 37,150 | 37% | 81% | 911 | 2,210 | 27 h |
+| 93 | 50,000 | 50% | 86% | 1,196 | 2,332 | 35 h |
+| 100 | 100,000 | 100% | 100% | 2,307 | 2,632 | 68 h |
 
 "Today" is 10 x rank², the curve every other track keeps. Potions assume two effects and a top ingredient one tier
 higher each 20 ranks, without the discovery bonus. Hours use the live rates under Pace.
@@ -288,13 +297,14 @@ higher each 20 ranks, without the discovery bonus. Hours use the live rates unde
   one-effect potion of common goods gives 15; a four-effect potion with a tier-5 ingredient gives 65.
 - **Past rank 40,** a potion made only of tier-1 goods gives a quarter (the rule every craft has).
 - **The first potion of each effect** gives half the XP from the brewer's rank to the next, rounded up, once a
-  character: 37 XP at rank 50, 438 at 75, 1,934 at 90. Finding an effect is worth half a rank
-  at any rank, so it counts all the way to Master and never carries anyone there alone.
+  character, and at most 100 XP: 21 XP at rank 10, 99 at 49, 100 from rank 50. All 74 effects give at most 7,400 XP,
+  7% of Master. Uncapped, half a rank at rank 90 is 1,934 XP: a brewer who found no effect until rank 60 and then
+  one a potion reached Master in about 135 potions on the first curve and 294 on this one.
 - **A failure** gives nothing. **A mix of counter goods only** gives a quarter and no first-potion bonus.
 - **Pace.** Master takes about 2,300 potions. Live, the last 30 days: herb pickers gather about 86 herbs an
   hour (290 sittings, 158 hours), and brewers make about 170 brews an hour. A potion takes at least two
-  ingredients, so gathering your own makes about 34 potions an hour: Master in about 66 hours of
-  play, about 13 from stores already held. The busiest brewer made 1,071 potions on 3 days in the
+  ingredients, so gathering your own makes about 34 potions an hour: Master in about 68 hours of
+  play, about 14 from stores already held. The busiest brewer made 1,071 potions on 3 days in the
   last 30: at that pace Master takes about a week. At two hours a day of gathering and mixing, about a month.
 - **OSRS's own numbers were weighed and left out.** Master at 15.9 million XP, with Herblore's 25 to 190 XP a
   potion, takes about 87,500 potions and 175,000 ingredients: 4.6 months of every herb the
@@ -1300,9 +1310,9 @@ Professions' rule "Online only; DFU's makers untouched" stands for Alchemy as fo
   change what a fight with another player judges.
 - **Potions are 77% Healing today.** Early alchemy is for learning, as in Morrowind; the strength of Journeyman potions
   is what pays.
-- **Ranks come fast early.** The rank-50 choice comes after about 22 potions, so the limit that holds a third craft
-  at 50 costs Alchemy little. The best shop's grade, rank 75, comes after about 220 potions (6.4 h) instead of
-  about 1,600. Shops then serve those who never brew.
+- **Ranks come faster than other crafts'.** The rank-50 choice comes after about 160 potions (4.8 h) instead of about
+  820, so the limit that holds a third craft at 50 costs Alchemy less. The best shop's grade, rank 75, comes after
+  about 330 potions (9.6 h) instead of about 1,600. Shops then serve those who never brew.
 - **Outside cities potions are weak.** Every village and town has a general store, but most sellers there are Novice
   or Apprentice: Restore Health 13 to 57. Strong potions mean a city, a brewer or a trip.
 - **A character who never brews heals less late.** The best shop's or caster's Restore Health is 211; only a player Master's reaches 409; DFU's Healing, which drops

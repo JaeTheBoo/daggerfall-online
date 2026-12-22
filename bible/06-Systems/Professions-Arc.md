@@ -8,17 +8,16 @@ Marks, the server's own currency (shown to the player as silver). Offline play h
 ## How it works
 
 **Tracks and ranks.** Each track runs rank 0 to 100 (Novice 0, Apprentice 25, Journeyman 50, Expert 75, Master 100).
-Every track but Alchemy climbs 10 x rank squared XP. Alchemy climbs a table like Old School RuneScape's levels, to
-100,000 XP at Master (`src/net/alchemyRanks.js`). Seven material tiers open at ranks 0, 10, 25, 40, 55, 70 and 90. A
-harvest gives 15 XP a tier, half again for a clean act, a quarter for a node more than two tiers below the rank's top.
-Most crafts give 20 XP a tier on the same quarter rule; the first make of each pattern at each tier pays the track's own
-first-make share (`FIRST_MAKE_SHARE`). A craft stops at rank 50 until its player specializes in it, three crafts at
-most (below). There is no daily cap on gathering; each node is worked once a character a UTC day.
+Every track but Alchemy climbs 10 x rank squared XP. Alchemy climbs 2 x rank squared XP to rank 78, then a table like
+Old School RuneScape's levels, to 100,000 XP at Master (`src/net/alchemyRanks.js`). Its rank 50 takes about 160
+potions, and its Master about 2,300. Seven material tiers open at ranks 0, 10, 25, 40, 55, 70 and 90. A craft stops at
+rank 50 until its player specializes in it, three crafts at most (below). There is no daily cap on gathering; each node
+is worked once a character a UTC day.
 
 **XP.** A harvest gives 15 XP a tier, half again for a clean act, a quarter for a node more than two tiers below the
 rank's top. Most crafts give 20 XP a tier on the same quarter rule. The first make of each pattern at each tier pays the
 track's own first-make share (`FIRST_MAKE_SHARE`, `src/net/recipeLaw.js`). Alchemy has no share: its first potion of
-each effect is a discovery, half the XP from the mixer's rank to the next.
+each effect is a discovery, half the XP from the mixer's rank to the next and at most 100 XP.
 
 **Disciplines.** The six crafts hold eight disciplines: Smithing (smithing, jewelcrafting), Building (carpentry,
 masonry), Outfitting, Provisioning (cooking), Alchemy and Enchanting. A recipe raises its craft's track. Every character

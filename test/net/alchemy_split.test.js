@@ -41,8 +41,8 @@ test('each track reads its own curve: Alchemy its table, every other 10 x rank²
     assert.equal(trackXpForRank('alchemy', rank), ALCHEMY_RANK_XP[rank]);
     assert.equal(trackXpForRank('provisioning', rank), xpForRank(rank));
   }
-  assert.equal(trackRankOfXp('alchemy', 705), 50);
-  assert.equal(trackRankOfXp('provisioning', 705), 8);
+  assert.equal(trackRankOfXp('alchemy', 5000), 50);
+  assert.equal(trackRankOfXp('provisioning', 5000), 22);
   assert.equal(trackRankOfXp('cooking', 25000), 50, "a discipline reads its craft's curve");
 });
 
