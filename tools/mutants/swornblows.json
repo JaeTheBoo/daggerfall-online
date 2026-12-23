@@ -1,0 +1,155 @@
+[
+  {
+    "name": "SWORN-the-strength-not-worn",
+    "file": "game-server/src/allyBlows.js",
+    "old": "    if (sworn) standSworn(entity, sworn);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-a-number-changes-hands",
+    "file": "game-server/src/allyBlows.js",
+    "old": "    if (companion.revenant !== revenantOf(blow)) return this._refuse(seat, state, 'a number another companion holds', nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-one-revenant-under-two-numbers",
+    "file": "game-server/src/allyBlows.js",
+    "old": "state.companions.get(blow.n) ?? this._renumbered(state, blow);",
+    "new": "state.companions.get(blow.n);",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-the-old-number-kept",
+    "file": "game-server/src/allyBlows.js",
+    "old": "      state.companions.delete(n);\n      state.companions.set(blow.n, companion);\n",
+    "new": "      state.companions.set(blow.n, companion);\n",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-a-record-read-again-not-worn",
+    "file": "game-server/src/allyBlows.js",
+    "old": "    this._wears(seat, companion, swornNamed(seat, blow));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-stood-again-each-blow",
+    "file": "game-server/src/allyBlows.js",
+    "old": "    if (companion.sworn !== sworn) this._stand(seat, companion, sworn);",
+    "new": "    this._stand(seat, companion, sworn);",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-another-species-record",
+    "file": "game-server/src/swornRecords.js",
+    "old": "record.id === blow.rv && record.mobileType === blow.m",
+    "new": "record.id === blow.rv",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-any-record-of-the-species",
+    "file": "game-server/src/swornRecords.js",
+    "old": "record.id === blow.rv && record.mobileType === blow.m",
+    "new": "record.mobileType === blow.m",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-a-hand-takes-a-revenants-record",
+    "file": "game-server/src/swornRecords.js",
+    "old": "  blow.rv == null\n    ? null\n",
+    "new": "  blow.rv == null\n    ? (seat.sworn?.find((/** @type {SwornRecord} */ record) => record.mobileType === blow.m) ?? null)\n",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-the-records-weapon-worn",
+    "file": "game-server/src/swornRecords.js",
+    "old": "globalThis.structuredClone(record.companion.gear)",
+    "new": "record.companion.gear",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-the-fallen-and-the-unsworn-read",
+    "file": "game-server/src/swornRecords.js",
+    "old": "    .filter((revenant) => revenant.sworn && !revenant.defeated && !revenant.gone)\n",
+    "new": "    .filter((revenant) => revenant.companion || !revenant.sworn)\n",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-any-list-read",
+    "file": "game-server/src/swornRecords.js",
+    "old": "  if (!Array.isArray(list)) return [];\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-the-kit-left-off",
+    "file": "src/systems/revenant/swornStrength.js",
+    "old": "  applySwornGear(entity, r);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-wire-any-id-read",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.rv != null && !revenantIdOk(frame.rv)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-wire-the-id-dropped",
+    "file": "src/net/gsWire.js",
+    "old": ", ...(frame.rv != null ? { rv: frame.rv } : {}) };",
+    "new": " };",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-page-the-revenant-unnamed",
+    "file": "src/scenes/gsAllyFrame.js",
+    "old": "    ...(revenantIdOk(revenant) ? { rv: revenant } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gscompanions.test.js"
+    ]
+  },
+  {
+    "name": "SWORN-page-an-id-the-server-refuses",
+    "file": "src/scenes/gsAllyFrame.js",
+    "old": "revenantIdOk(revenant) ?",
+    "new": "revenant != null ?",
+    "tests": [
+      "test/scenes/gscompanions.test.js"
+    ]
+  }
+]

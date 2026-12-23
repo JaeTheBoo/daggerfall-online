@@ -235,7 +235,7 @@
   },
   {
     "name": "RVN-STARS-health-unread",
-    "file": "src/systems/revenant/revenantCompanions.js",
+    "file": "src/systems/revenant/swornStrength.js",
     "old": "  const starHealth = rvnStatScale(stars, 'health');",
     "new": "  const starHealth = 1;",
     "tests": [
@@ -244,9 +244,9 @@
   },
   {
     "name": "RVN-STARS-blows-unread",
-    "file": "src/systems/revenant/revenantCompanions.js",
-    "old": "  entity.damageScale =\n    (1 + SWORN_DAMAGE_PER_RANK * rank) *\n    (isDevoted(r.companion?.loyalty) ? DEVOTED.BLOWS : 1) *\n    rvnStatScale(stars, 'blows'); // RVN11 (22.1): a Devoted one's blows",
-    "new": "  entity.damageScale = (1 + SWORN_DAMAGE_PER_RANK * rank) * (isDevoted(r.companion?.loyalty) ? DEVOTED.BLOWS : 1); // RVN11 (22.1): a Devoted one's blows",
+    "file": "src/systems/revenant/swornStrength.js",
+    "old": "  entity.damageScale = (1 + SWORN_DAMAGE_PER_RANK * rank) * devotion * rvnStatScale(stars, 'blows');",
+    "new": "  entity.damageScale = (1 + SWORN_DAMAGE_PER_RANK * rank) * devotion;",
     "tests": [
       "test/systems/revenant/rvnstars.test.js"
     ]
@@ -595,9 +595,9 @@
   },
   {
     "name": "RVN-STARS-poise-untold",
-    "file": "src/systems/revenant/revenantCompanions.js",
-    "old": "  } else if (!Number.isFinite(entity._swornWhole))\n    entity.healthMult = (entity.healthMult ?? 1) * (1 + SWORN_HEALTH_PER_RANK * rank) * starHealth; // a carried whole: the poise told what it carries",
-    "new": "  } else if (false) entity.healthMult = (entity.healthMult ?? 1) * (1 + SWORN_HEALTH_PER_RANK * rank) * starHealth; // a carried whole: the poise told what it carries",
+    "file": "src/systems/revenant/swornStrength.js",
+    "old": "  if (fresh || !Number.isFinite(entity._swornWhole))\n    entity.healthMult",
+    "new": "  if (fresh)\n    entity.healthMult",
     "tests": [
       "test/systems/revenant/rvnstars.test.js"
     ]

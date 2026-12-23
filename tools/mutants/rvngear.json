@@ -271,9 +271,9 @@
   },
   {
     "name": "RVN-GEAR-stand-never-asks",
-    "file": "src/systems/revenant/revenantCompanions.js",
-    "old": "  applySwornGear(entity, r); // RVN-GEAR: its kit over the one its stand rolled",
-    "new": "  void r;",
+    "file": "src/systems/revenant/swornStrength.js",
+    "old": "  applySwornGear(entity, r);\n",
+    "new": "",
     "tests": [
       "test/systems/revenant/rvngear.test.js"
     ]

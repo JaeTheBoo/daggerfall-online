@@ -167,8 +167,8 @@
   {
     "name": "GSREV-wire-an-id-of-any-length",
     "file": "src/net/gsWire.js",
-    "old": "|| rv.id.length > GS_REV_ID_MAX ||",
-    "new": "||",
+    "old": " && id.length <= GS_REV_ID_MAX && ",
+    "new": " && ",
     "tests": [
       "test/systems/revenant/rvnsheet.test.js"
     ]
@@ -176,8 +176,8 @@
   {
     "name": "GSREV-wire-an-id-of-any-text",
     "file": "src/net/gsWire.js",
-    "old": " || /[\\u0000-\\u001f\\u007f]/.test(rv.id)) return null;",
-    "new": ") return null;",
+    "old": " && !/[\\u0000-\\u001f\\u007f]/.test(id);",
+    "new": ";",
     "tests": [
       "test/systems/revenant/rvnsheet.test.js"
     ]

@@ -54,9 +54,11 @@ test('told: a companion of mine that swings or shoots sends an ally ask, never a
   assert.equal(told.tell(f, 'arrow', 4, hand, { fromPlayer: false }), 'ally');
   assert.deepEqual(sent.at(-1), { t: 'ally', i: 4, xs: 1, n: 3, m: 12, f: [11, 0, 11], sh: 1 }, 'a shaft is the server’s to roll on its bow');
   assert.ok(readGsAllyBlow(sent.at(-1)).sh);
+  told.tell(f, 'arrow', 4, { ...hand, revenantCompanion: 'riser' }, { fromPlayer: false });
+  assert.deepEqual([readGsAllyBlow(sent.at(-1)).rv, sent.at(-1).sh], ['riser', 1], 'a sworn revenant by its record');
   swungAt = f;
   assert.equal(told.tell(f, 'melee', 9, hand, { fromPlayer: true }), null, 'asked at its swing: the page’s roll goes nowhere');
-  assert.equal(sent.length, before + 1);
+  assert.equal(sent.length, before + 2);
   assert.equal(told.tell(f, 'melee', 4, hand, { fromPlayer: true, round: true }), 'hit', 'a round of an effect on the copy is no swing of its');
   assert.equal(sent.at(-1).wy, wy('round'));
 });

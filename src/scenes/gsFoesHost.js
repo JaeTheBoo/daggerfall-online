@@ -19,6 +19,7 @@ import { setShotDoor, gsShotOf, carriedShaft } from './gsShots.js';
 import { gsLootLane } from '../net/gsLootLane.js';
 import { adoptGsMarks } from './gsFoeMarks.js';
 import { calmLine } from './gsCalm.js';
+import { allyFrame } from './gsAllyFrame.js';
 import { readGsCalm } from '../net/gsWire.js';
 import { hudText } from '../systems/notify.js';
 import { setPracticeServed } from '../systems/practiceDoor.js';
@@ -58,15 +59,12 @@ export const allyBlow = (blow) => roomBlow(blow) && blow.al === 1 && Number.isIn
 export const corpseSpell = (blow) => roomBlow(blow) && blow.cs === 1;
 
 /**
- * The server's `ally` frame for a companion's blow: the foe, the companion's number, its species and its feet. It
- * carries no damage, as the server rolls the blow. Null when this client stands no such companion.
+ * The server's `ally` frame for a companion's blow in a dungeon (gsAllyFrame.js), whose own frame is the room's. Null
+ * when this client stands no such companion.
  */
 export function gsAllyOf(blow, companion) {
-  const feet = companion?.ai?.feet;
-  if (!companion || companion.dead || !feet || !Number.isInteger(companion.mobileType)) return null;
-  const centimetres = (value) => Math.round(value * 100) / 100;
-  const encounter = blow.xs === 1 ? { xs: 1 } : {};
-  return { t: 'ally', i: blow.i, n: blow.ac, m: companion.mobileType, f: [centimetres(feet[0]), centimetres(feet[1]), centimetres(feet[2])], ...encounter };
+  if (!companion || companion.dead) return null;
+  return allyFrame(companion, { foe: blow.i, encounter: blow.xs === 1, number: blow.ac, feet: companion.ai?.feet });
 }
 
 /** The server's `hit` frame for a client's blow, or null for a kind the server takes none of. */

@@ -16,6 +16,7 @@ import { magicFiles } from './magicFiles.js';
 import { heldBook } from './spellBook.js';
 import { validBonusRecord, ROOM_BONUS_SAVE_VENDOR } from '../../src/systems/roomLoot.js';
 import { recordCompanions } from './allyBlows.js';
+import { recordSworn } from './swornRecords.js';
 import { toldOff } from './seatBuffs.js';
 import { GS_REC_PATH } from '../../src/net/realm/charHome.js';
 import { sealGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
@@ -163,7 +164,8 @@ export function stockSheet() {
  * judge its casts) and the bonus places of room loot it spent, or null when the save does not restore. A stock spell
  * in its book is the SPELLS.STD record read from the game files at `arena2`. The book is the one the server casts
  * from (spellBook.js heldBook), and `spells` counts the spells it dropped and held. The sheet's powers count as its
- * player's own (`servedPlayer`, ownPowers.js), online. `companions` holds the species of the record's companions.
+ * player's own (`servedPlayer`, ownPowers.js), online. `companions` holds the species of the record's companions, and
+ * `sworn` its sworn revenants (swornRecords.js).
  * @param {string} saveText @param {{ arena2?: string|null }} [opts]
  */
 export async function recordStats(saveText, { arena2 = null } = {}) {
@@ -197,7 +199,7 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   // and whether it holds a boat, which carries its body in the open country (cellPace.js)
   noteBoats(entity, snap);
   const spells = { dropped, held };
-  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, stride: live.stride, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap) };
+  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, stride: live.stride, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap), sworn: recordSworn(snap) };
 }
 
 /**

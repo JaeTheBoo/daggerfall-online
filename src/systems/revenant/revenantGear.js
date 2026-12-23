@@ -327,7 +327,7 @@ function armourPieces(slots) {
   return out;
 }
 /**
- * ITS KIT ON A BODY a place stands for it (`entity` - revenantCompanions.js applySwornStrength, at every stand; and a
+ * ITS KIT ON A BODY a place stands for it (`entity` - swornStrength.js applySwornStrength, at every stand; and a
  * live body when the page changes its kit): each piece it wears in its slot over the rolled one, a two-hander's left
  * hand freed, its weapon the one it swings; then its armour read again by DFU's pass over what it wears and its pieces'
  * lines folded. `taken` - pieces the player just took back (or a slot's piece a gift replaced): off the live body
