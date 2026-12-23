@@ -187,5 +187,167 @@
     "tests": [
       "test/server/gameserver_swornblows.test.js"
     ]
+  },
+  {
+    "name": "ALLY-SPELL-a-touch-at-a-bolts-reach",
+    "file": "game-server/src/allyBlows.js",
+    "old": "if (spell.rangeType === RANGE.touch) return this._reaches(feet, foe);",
+    "new": "if (spell.rangeType === RANGE.touch) return this._shoots(feet, foe);",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-a-bolt-at-a-touchs-reach",
+    "file": "game-server/src/allyBlows.js",
+    "old": "if (spell.rangeType === RANGE.bolt) return this._shoots(feet, foe);",
+    "new": "if (spell.rangeType === RANGE.bolt) return this._reaches(feet, foe);",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-an-area-about-it-at-any-reach",
+    "file": "game-server/src/allyBlows.js",
+    "old": "if (spell.rangeType === RANGE.aboutCaster) return this._bursts(feet, foe);",
+    "new": "if (spell.rangeType === RANGE.aboutCaster) return this._shoots(feet, foe);",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-no-blast-round-a-corner",
+    "file": "game-server/src/allyBlows.js",
+    "old": "(this._shoots(feet, foe) || this._blastBeside(feet, foe))",
+    "new": "this._shoots(feet, foe)",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-a-blast-of-any-width-round-a-corner",
+    "file": "game-server/src/allyBlows.js",
+    "old": "other !== foe && apart(other.ai.feet, foe.ai.feet) <= EXPLOSION_RADIUS + FOE_CAST_SLACK_M && ",
+    "new": "other !== foe && ",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-one-on-itself-lands-on-a-foe",
+    "file": "game-server/src/allyBlows.js",
+    "old": " && s.rangeType !== RANGE.self",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-no-pace",
+    "file": "game-server/src/allyBlows.js",
+    "old": "    if (!take(companion.bank, nowMs, 1 / companion.swingS, ALLY_SWING_BANK)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-a-blast-is-a-cast-a-foe",
+    "file": "game-server/src/allyBlows.js",
+    "old": "    if (same) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-a-blast-strikes-a-foe-twice",
+    "file": "game-server/src/allyBlows.js",
+    "old": " && !blast.met.has(foe)",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-a-blast-of-any-width",
+    "file": "game-server/src/allyBlows.js",
+    "old": " && apart(foe.ai.feet, blast.first) <= REACHED_WIDTH_M",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-a-bolt-joins-a-cast",
+    "file": "game-server/src/allyBlows.js",
+    "old": "companion.blast = area ? {",
+    "new": "companion.blast = true ? {",
+    "tests": [
+      "test/server/gameserver_allyspells.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-a-server-foe-unasked",
+    "file": "src/scenes/gsFoeCasts.js",
+    "old": "held(target) ? heldNumber(target) : serverFoe(target);",
+    "new": "held(target) ? heldNumber(target) : null;",
+    "tests": [
+      "test/scenes/gsfoecasts.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-a-held-foes-bolt-told-as-an-area",
+    "file": "src/scenes/gsFoeCasts.js",
+    "old": "if (!held(target) || !isArea(spell)) return false;",
+    "new": "if (!held(target)) return false;",
+    "tests": [
+      "test/scenes/gsfoecasts.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-an-unnumbered-companion-dropped",
+    "file": "src/scenes/gsFoeCasts.js",
+    "old": "companionNumber(c) ?? numberOf(c)",
+    "new": "companionNumber(c)",
+    "tests": [
+      "test/scenes/gsfoecasts.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-no-gain-of-a-transfer",
+    "file": "src/scenes/gsFoeCasts.js",
+    "old": "  if (!effects.length) return;\n",
+    "new": "  if (effects.length) return;\n",
+    "tests": [
+      "test/scenes/gsfoecasts.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-the-pools-not-asked",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "    serverFoe: (f) => fromPools((pool) => pool.serverFoe?.(f)),\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsdungeonled.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-the-dungeons-number-not-given",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "    numberOf: (companion) => fromPools((pool) => pool.companionNumber?.(companion)),\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsdungeonled.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-SPELL-page-the-dungeon-lands-it-too",
+    "file": "src/scenes/gsDungeonLed.js",
+    "old": "      if (servedFoeCasts()?.spell(caster?.foe, target, spell) !== true) return false;\n",
+    "new": "      servedFoeCasts()?.spell(caster?.foe, target, spell);\n      return false;\n",
+    "tests": [
+      "test/scenes/gsdungeonled.test.js"
+    ]
   }
 ]

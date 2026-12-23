@@ -150,11 +150,23 @@ lands nothing. The log says so once each `ALLY_TOLD_MS`, and the seat's leave li
 **A companion's shaft and spell.** A shaft that meets a foe carries `sh`. The server takes it from a kind with a
 bow attack alone, from feet within `HELD_SHAFT_M` of the foe with nothing between, and rolls it on the stand-in's
 bow as the seat's shaft. A dungeon's foe shaft reaches the damage door as a shaft (`hurtFromFoe`'s kind), so a
-companion's goes up with `sh` there too (`gsFoesHost.js` `gsAllyOf`). A companion's spell on a held foe carries
-`sp`, its stock index, and the page lands none of it (`hostMagic.js` `applySpellToFoe`). The stand-in is built with its kind's spells (`assignEnemySpells`). The
-server lands the spell from it only where the stand-in casts that spell as an area about itself, and its sphere,
-`EXPLOSION_RADIUS` and `ALLY_REACH_SLACK_M`, meets the foe with nothing between. A companion casts at one foe once a
-swing. The room runs the spell's rounds (`spells.js` `_hold`).
+companion's goes up with `sh` there too (`gsFoesHost.js` `gsAllyOf`). A companion's spell carries `sp`, its stock
+index, and no number. It goes up for each foe it met that is the server's: a layout foe, a rest encounter or a held
+foe (`gsFoeCasts.js` `spell`). An area asks from the cast engine (`hostMagic.js` `applySpellToFoe`), and a bolt or
+a touch from the dungeon's missiles (`gsDungeonLed.js` `spell`). The page lands none of it on the foe.
+
+**What a companion's spell gives it.** The server holds no body for a companion, so it lands the foe's half of a
+Transfer spell alone. The page rolls the companion's own half, on a copy of the foe (`gsFoeCasts.js`
+`landTransferGain`).
+
+**A companion's spell on the server.** The stand-in is built with its kind's spells (`assignEnemySpells`), and the
+server lands the spell from it. It refuses one the stand-in does not hold, or holds for itself alone. It judges the
+reach by the spell's own range (`allyBlows.js` `_carries`). A touch reaches as a swing does, and a bolt as a shaft
+does. An area about the companion reaches `EXPLOSION_RADIUS` and `ALLY_REACH_SLACK_M`, with nothing between. An area
+at range flies as a bolt, and its blast also reaches a foe out of sight beside one in its flight, within
+`EXPLOSION_RADIUS` and `FOE_CAST_SLACK_M`. A cast spends one swing of the companion's bank (`_casts`). A blast comes
+as one frame a foe, so its frames within `ALLY_BLAST_MS` are one cast: each foe once, within `REACHED_WIDTH_M` of
+the first. The room runs the spell's rounds (`spells.js` `_hold`).
 
 **A quest's foes.** The server runs no quest foe's brain. The quest's owner spawns and steps its quest foes on its
 own client, on its own lane (`Multiplayer.md`), and its party stands them as puppets. The server holds each one
@@ -3048,7 +3060,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   shaman's area landed from the server's copy, paced and spent, its kill the asker's; a turned spell with no ward;
   a charge on foot, far off and twice; a drunk spell's credit by each source, kept under `all` and cut unsaid.
   `test/scenes/gsfoecasts.test.js` - what the page sends of a blow or a spell
-  between foes. `test/tooling/playtour_strict.test.js` plays each under `refuse`: a roster's crew hand, an unlisted
+  between foes, a companion's at a foe the server runs among them, and what a Transfer gives the companion. `test/tooling/playtour_strict.test.js` plays each under `refuse`: a roster's crew hand, an unlisted
   companion under both modes, a held shaman's Fire Storm, a turned spell and a rider's charge.
 - `test/server/gameserver_selfheal.test.js` - a held shaman's Heal on itself landed on the server's copy, and the
   words it refuses. `test/scenes/gsselfheal.test.js` - what the page sends of it and what it lands.
@@ -3095,7 +3107,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `src/scenes/gsPassAsk.js` - `createGsPassAsk`: when the page asks the relay for its pass again, and how long it
   waits between asks: none before a pass went up.
 - `game-server/src/allyBlows.js` - `AllyBlows`: a companion's blow judged, its stand-in built and its blow rolled
-  and landed as the seat's; `recordCompanions`, the companions a record holds; `allySwingS`, a species' swing.
+  and landed as the seat's, its spell judged by its range (`_carries`) and its pace (`_casts`); `recordCompanions`,
+  the companions a record holds; `allySwingS`, a species' swing.
 - `game-server/src/swornRecords.js` - `recordSworn`, the sworn revenants a save holds; `takeCompanions`, a record's
   companions given to its seat; `swornNamed`, the one a blow names; `standSworn`, its strength on its stand-in.
 - `src/systems/revenant/swornStrength.js` - `applySwornStrength`, a sworn revenant's strength on a body, for the page
@@ -3279,6 +3292,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   blow refused, counted and logged; a rest encounter struck; the foe that turns on the seat, its blows on the
   seat's count, and a dead seat's companion refused; a companion's shaft and spell; a knelt revenant's species; the
   frame over a socket.
+- `test/server/gameserver_allyspells.test.js` - a companion's spell on a layout foe and a rest encounter: each range
+  from its own reach and none past it, a wall, a blast round a corner, its pace, a blast as one cast, a crew hand's
+  and a sworn revenant's, and with the game's files every spell of every monster's kind.
 - `test/server/gameserver_swornblows.test.js` - a sworn revenant's rank, stars, devotion and weapon in its roll, and
   a crew hand's roll unchanged; a page's own numbers and an unknown record ignored; one number and one swing bank a
   revenant; a record read again; the save's weapon unworn; the record's bounds and odd shapes; `rv` on the wire; a
@@ -3292,7 +3308,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   minute.
 - `test/scenes/gsdungeonled.test.js` - a dungeon's loose stands the server holds (`gsDungeonLed.js`): which are
   asked for and by what number, a revenant's terms and its fall, the server's health, a swing, a shaft, a spell
-  and any other damage on one, its blow at the player, its body, and the dungeon's wiring by source. `test/net/partyloot_wire.test.js` runs the
+  and any other damage on one, its blow at the player, its body, a companion's spell at a layout foe, an encounter
+  and a held stand, and the dungeon's wiring by source. `test/net/partyloot_wire.test.js` runs the
   dungeon's own damage and loot doors over the module's door.
 - `test/scenes/gsfoecast_client.test.js` - a server foe's streamed cast drawn and landing nothing here, at this
   player or at a peer, against a client host's cast at this player.

@@ -288,8 +288,23 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   const mauls = createGsMauls({ send, held: door.held, heldBy: (i) => held.get(i) ?? null, now });
   /** What goes up for damage this page resolved on a held foe. */
   const tells = createGsTold({ send, inRoom, asked: (c, f) => foeCasts.asked(c, f) });
-  /** What goes up for a spell or a companion's blow between foes where one is held: never a number. */
-  const foeCasts = createGsFoeCasts({ send, held: door.held, inRoom, now });
+  /** The first answer `ask` gets of the pools stepping where the player is, or null. */
+  const fromPools = (ask) => {
+    for (const pool of pools()) {
+      const answer = ask(pool) ?? null;
+      if (answer != null) return answer;
+    }
+    return null;
+  };
+  /** What goes up for a spell or a companion's blow between foes where the server's is one: never a number. */
+  const foeCasts = createGsFoeCasts({
+    send,
+    held: door.held,
+    inRoom,
+    now,
+    serverFoe: (f) => fromPools((pool) => pool.serverFoe?.(f)),
+    numberOf: (companion) => fromPools((pool) => pool.companionNumber?.(companion)),
+  });
 
   /** The pools stepping where the player is, while the server holds foes there. A pool notes its step on the
    *  page's own clock (systems/ledDoor.js), so that clock is the one asked: never this host's, which a test sets. */

@@ -8,6 +8,8 @@ import { ledDoorOf, LED_NUMBERS, ledDeathBlow } from '../systems/ledDoor.js';
 import { ledKind } from './gsLedHost.js';
 import { unservedBody } from '../systems/loot/serverBodies.js';
 import { toldCause } from './gsToldHost.js';
+import { landTransferGain } from './gsFoeCasts.js';
+import { servedFoeCasts } from '../systems/servedCasts.js';
 
 /** A foe's ask number from its number on the dungeon's own lane: the same on its owner's page and on a puppet's. */
 export const dungeonLedNumber = (seq) => (seq % LED_NUMBERS) + 1;
@@ -44,6 +46,8 @@ export function createDungeonLed(foes, numberOf, damageFoe, resolveFoeMelee, isR
     /** My loose stands, and my puppets of a party member's. */
     list: () => foes.filter((f) => f && (f._loose != null || f._ownFrom != null)),
     numberOf: (f) => dungeonLedNumber(numberOf(f)),
+    /** My companion's own number on the dungeon's lane, given now where it has none; null for a body not of this dungeon. */
+    companionNumber: (companion) => (foes.includes(companion) ? numberOf(companion) : null),
     /** A blow the server rolled lands on my own foe, and tells the server nothing. */
     land(f, d, how = {}) {
       landing = f;
@@ -68,7 +72,7 @@ export function createDungeonLed(foes, numberOf, damageFoe, resolveFoeMelee, isR
     },
     puppetOf: (owner, n, dead = false) =>
       foes.find((f) => f && f._ownFrom === owner && Number.isInteger(f._ownI) && dungeonLedNumber(f._ownI) === n && !!f.dead === dead) ?? null,
-    /** The number of a foe whose brain the server runs, as a blow names it (`{ i, xs }`, gsMaulHost.js), or null. */
+    /** The number of a foe whose brain the server runs, as a blow names it (`{ i, xs }`, gsMaulHost.js, gsFoeCasts.js), or null. */
     serverFoe: (t) => (door && t && isRoomFoe(t) ? roomNumber(t, foes) : null),
     /** The foe whose brain the server runs under number `i` (`xs` a rest's encounter), or null. */
     serverFoeAt(i, xs) {
@@ -111,6 +115,16 @@ export function createDungeonLed(foes, numberOf, damageFoe, resolveFoeMelee, isR
     /** My held foe's blow at foe `t` came due, or its shaft `shaft` met it: the server's to roll where it holds both,
      *  or where my held ally strikes a foe of the server's own (gsMaulHost.js). Answers whether this page rolls none. */
     maul: (f, t, shaft = null) => door?.maul(f, t, hitEffects, shaft) === true,
+    /**
+     * A foe's bolt or touch met foe `target`: my companion's is the server's to land where the target is the
+     * server's (gsFoeCasts.js spell), and what a Transfer drew is the companion's here. `caster` is the caster's
+     * entity, its sinks and its foe, as the cast engine carries them. Answers whether the page lands none of it.
+     */
+    spell(caster, target, spell, casterLevel) {
+      if (servedFoeCasts()?.spell(caster?.foe, target, spell) !== true) return false;
+      landTransferGain(spell, casterLevel, target.entity, caster);
+      return true;
+    },
     /**
      * My loose stand fell. A held one's body takes the server's list (scenes/gsBodyHost.js). One of a kind the
      * server holds that fell unheld keeps its quest's pieces and nothing this page rolled, while a realm character

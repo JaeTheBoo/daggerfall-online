@@ -150,3 +150,37 @@ test('companions: the dungeon numbers my companion at its first blow on a room\'
   assert.deepEqual(coopHit(theirs, 3, null, 'melee', { mobileType: 9, _ownSeq: 11 }), { dmg: 3, kind: 'melee', fb: 1, sf: 11 });
   assert.equal(coopHit(foe, 3, null, 'melee', { mobileType: 9 }), null, 'a plain foe\'s blow is none');
 });
+
+test('companions: the dungeon\'s own missile arm asks the server\'s door of a bolt that meets the foe it was cast at, and lands it here only where the door does not take it', () => {
+  const arm = find((node) => node.type === 'IfStatement' && D.slice(node.test.start, node.test.end) === 'm.aimFoe && !m.aimFoe.dead');
+  assert.ok(arm, 'the arm of a foe\'s spell at another foe');
+  const target = { dead: false, entity: { health: 20 } };
+  const caster = companion({ entity: { level: 5 } });
+  /** One missile of `spell` meeting the foe it was cast at, the door answering `takes`; answers what was asked and landed. */
+  const meet = (spell, takes) => {
+    const calls = [];
+    const missile = { spell, casterFoe: caster, casterLevel: 5, aimFoe: target, pos: [0, 0, 0] };
+    const state = {
+      missiles: [missile],
+      missileHitsFoe: () => true,
+      foeSinks: (foe, fromPlayer) => ({ foe, fromPlayer }),
+      effectiveLevel: () => 1,
+      playerEntity: {},
+      playerFeet: [9, 0, 9],
+      playerHeight: 1.8,
+      magic: { explodeAt: (_pos, blast, level, _feet, by) => calls.push(['blast', blast, level, by.foe]) },
+      applySpell: (landed, level, entity, sinks) => calls.push(['landed', landed, level, entity, sinks.fromPlayer]),
+      _dled: { spell: (by, foe, asked, level) => calls.push(['asked', asked, level, by.foe, foe]) > 0 && takes },
+      showImpactFlash: () => calls.push(['flash']),
+      retireMissile: (spent) => (spent.dead = true),
+    };
+    mount(`for (const m of missiles) { ${D.slice(arm.start, arm.end)} }`, state);
+    assert.equal(missile.dead, true, 'the missile is spent');
+    return calls;
+  };
+  const bolt = { index: 31, rangeType: 2 };
+  assert.deepEqual(meet(bolt, true), [['asked', bolt, 5, caster, target], ['flash']], 'the server\'s to land');
+  assert.deepEqual(meet(bolt, false), [['asked', bolt, 5, caster, target], ['landed', bolt, 5, target.entity, false], ['flash']]);
+  const blast = { index: 14, rangeType: 4 };
+  assert.deepEqual(meet(blast, true), [['blast', blast, 5, caster], ['flash']], 'a blast asks for each foe it meets, in the cast engine');
+});
