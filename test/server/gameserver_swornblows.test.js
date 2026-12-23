@@ -4,112 +4,27 @@
 // same kind is rolled as a plain foe of its species.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HIT_HZ_MAX } from '../../src/net/wire.js';
-import { NAVAL_VENDOR, REVENANT_VENDOR } from '../../src/net/realm/realmGoldLaw.js';
+import { REVENANT_VENDOR } from '../../src/net/realm/realmGoldLaw.js';
 import { weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { WEAPONS, WEAPON_MATERIALS } from '../../src/characters/weapons.js';
 import { RVN_XP_MOST } from '../../src/systems/revenant/revenantStars.js';
 import { DEVOTED } from '../../src/systems/revenant/revenantFeud.js';
 import { SWORN_DAMAGE_PER_RANK } from '../../src/systems/revenant/swornStrength.js';
 import { GS_REV_ID_MAX, readGsAllyBlow } from '../../src/net/gsWire.js';
-import { playerEntity } from '../../src/characters/playerEntity.js';
-import { snapshotPlayer } from '../../src/systems/save/save.js';
-import { recordStats } from '../../game-server/src/character.js';
-import { standSheet } from '../../game-server/src/sheet.js';
 import { seatFrame } from '../../game-server/src/seats.js';
 import { gsAllyOf } from '../../src/scenes/gsFoesHost.js';
-import { AllyBlows, ALLY_SWING_BANK } from '../../game-server/src/allyBlows.js';
+import { ALLY_SWING_BANK } from '../../game-server/src/allyBlows.js';
 import { recordSworn, takeCompanions } from '../../game-server/src/swornRecords.js';
+import { WARRIOR, room, seatWith, swornRecord } from './companionRoom.mjs';
 
-/** A Warrior: a crew hand's kind, and one a sworn revenant can be. */
-const WARRIOR = 144;
 /** A Knight: another kind either can be. */
 const KNIGHT = 145;
 /** A Rat: a kind with no bow. */
 const RAT = 0;
-const ROOM = 'dungeon:m1';
 /** The stars of the Blade's fury, from the Oath out: +40% blows together. */
 const FURY = ['oath', 'b_bl1', 'b_bl2', 'b_relent', 'b_bl3', 'b_rage'];
 /** Swings enough for every one of a stand-in's rolls to be tried. */
 const SWINGS = 60;
-
-/** The same rolls every run. */
-function seeded(seed = 7) {
-  let s = seed >>> 0;
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 2 ** 32;
-  };
-}
-
-/** A sworn revenant's record as a save holds it. */
-const swornRecord = (id, over = {}, companion = {}) => ({
-  id,
-  rev: 1,
-  mobileType: WARRIOR,
-  gender: 'male',
-  given: id,
-  epithet: 'the Risen',
-  name: `${id} the Risen`,
-  rank: 1,
-  sworn: true,
-  ...over,
-  companion: { state: 'with', loyalty: 50, xp: 0, stars: ['oath'], gear: {}, ...companion },
-});
-
-/** A seat welcomed on a saved record that holds these revenants and this crew. */
-async function seatWith(revenants, crew = []) {
-  const entity = Object.assign(
-    Object.create(Object.getPrototypeOf(playerEntity)),
-    structuredClone({ ...playerEntity }),
-  );
-  const modData = { [NAVAL_VENDOR]: { party: { party: crew, resting: [] } }, [REVENANT_VENDOR]: { list: revenants } };
-  const record = await recordStats(JSON.stringify(snapshotPlayer(entity, { modData })));
-  const seat = {
-    rid: 'seat0001',
-    name: 'Ann',
-    level: 20,
-    roomKey: ROOM,
-    left: false,
-    shadow: { anchored: true, motor: { pos: [0, 0, 0] } },
-    closed: [],
-  };
-  seat.close = (code, why) => seat.closed.push([code, why]);
-  standSheet(seat, { who: {}, hello: {}, read: { record }, log: () => {} });
-  return seat;
-}
-
-/** A room of one foe that no blow fells, which hears each landed blow. */
-function room() {
-  const landed = [];
-  const armour = new Array(7).fill(60);
-  const foe = {
-    i: 0,
-    dead: false,
-    trailN: 0,
-    trail: [],
-    ai: { feet: [1, 0, 0] },
-    entity: { level: 1, health: 1e9, maxHealth: 1e9, armorValues: armour, stats: {}, skills: {} },
-  };
-  const foes = {
-    key: ROOM,
-    nowMs: 0,
-    rolls: seeded(),
-    level: { bytes: async () => new Uint8Array(74) },
-    spells: { book: null },
-    rest: { get: () => null },
-    foes: [foe],
-    log: () => {},
-    sees: () => true,
-    _seat: () => ({ bank: { n: HIT_HZ_MAX, at: foes.nowMs } }),
-    _land: (_foe, _seat, dmg, _nowMs, how, source) => {
-      landed.push({ dmg, how, source });
-      return dmg;
-    },
-  };
-  foes.allies = new AllyBlows(foes);
-  return { foes, rooms: new Map([[ROOM, { foes }]]), landed };
-}
 
 /** What a companion's swings land for in a fresh room, each roll the same from one call to the next. */
 async function blowsOf(seat, companion, swings = SWINGS) {

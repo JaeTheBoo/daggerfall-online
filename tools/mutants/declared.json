@@ -292,7 +292,7 @@
   {
     "name": "STRICT-a-spell-at-any-reach",
     "file": "game-server/src/allyBlows.js",
-    "old": "    if (!this._bursts(blow.f, foe)) return this._refuse(seat, state, 'out of its spell’s reach', nowMs);\n",
+    "old": "      if (!this._carries(spell, blow.f, foe)) return this._refuse(seat, state, 'out of its spell’s reach', at);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_allies.test.js"
@@ -301,8 +301,8 @@
   {
     "name": "STRICT-a-spell-of-any-kind",
     "file": "game-server/src/allyBlows.js",
-    "old": "s?.index === blow.sp && s.rangeType === 3",
-    "new": "s?.rangeType === 3",
+    "old": "s?.index === blow.sp && s.rangeType !== RANGE.self",
+    "new": "s?.rangeType === RANGE.aboutCaster",
     "tests": [
       "test/server/gameserver_allies.test.js"
     ]

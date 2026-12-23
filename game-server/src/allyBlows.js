@@ -1,8 +1,8 @@
 // @ts-check
 // A companion's blow on the server's foes. A crew hand or a sworn revenant stands on its player's own client and rides
 // the room's own lane, so the server holds no body for it. Its client sends each swing that reaches one of the
-// server's foes as an `ally` frame: the foe, the companion's number, its species and its feet. The server takes no
-// damage from the client. It rolls the blow itself, as DFU rolls one foe's blow at another
+// server's foes as an `ally` frame: the foe, the companion's number, its species and its feet, and for a spell the
+// spell's index. The server takes no damage from the client. It rolls the blow itself, as DFU rolls one foe's at another
 // (EnemyAttack.ApplyDamageToNonPlayer), from a stand-in of that species at the seat's level, and lands it as the
 // seat's own blow: the kill, the fighters, the wrath's clock and the loot's killer are the seat's. A sworn revenant's
 // frame names its record, and its stand-in wears the strength that record holds (swornRecords.js).
@@ -16,6 +16,8 @@ import { applySpell } from '../../src/systems/effects.js';
 import { assignEnemySpells } from '../../src/systems/enemySpells.js';
 import { EXPLOSION_RADIUS } from '../../src/systems/spellcast.js';
 import { HELD_SHAFT_M } from './heldBlows.js';
+import { FOE_CAST_SLACK_M } from './heldCasts.js';
+import { REACHED_WIDTH_M } from './spells.js';
 import { CATCH_UP_M } from '../../src/scenes/crewAshore.js';
 import { COMPANION_SLOTS } from '../../src/systems/companionSlots.js';
 import { NAVAL_VENDOR, REVENANT_VENDOR } from '../../src/net/realm/realmGoldLaw.js';
@@ -37,8 +39,13 @@ export const ALLY_LEASH_SLACK_M = 5;
 export const ALLY_IDLE_MS = 5000;
 /** How often a seat's refused companion blows are written to the log, with the count since the last line. */
 export const ALLY_TOLD_MS = 10_000;
+/** How long after a blast's first frame another foe's still names the same blast, in milliseconds: a page sends one
+ *  frame for each foe its blast met, all in one pass. */
+export const ALLY_BLAST_MS = 250;
 /** The height of a body's chest over its feet, where the wall check runs, as the seat's own reach reads it. */
 const CHEST_M = 1;
+/** A spell's range by its number in SPELLS.STD (spellcast.js TARGET_TYPES). */
+const RANGE = Object.freeze({ self: 0, touch: 1, bolt: 2, aboutCaster: 3, areaAtRange: 4 });
 
 /**
  * The species a record's companions are: each crew hand ashore in the sea's record and each sworn revenant in the
@@ -87,6 +94,9 @@ export function allySwingS(basics) {
 const revenantOf = (/** @type {{ rv?: string }} */ blow) => blow.rv ?? null;
 
 const ground = (/** @type {ArrayLike<number>} */ a, /** @type {ArrayLike<number>} */ b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+const apart = (/** @type {ArrayLike<number>} */ a, /** @type {ArrayLike<number>} */ b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+/** The chest of a body whose feet are at `feet`. */
+const chestOf = (/** @type {ArrayLike<number>} */ feet) => [feet[0], feet[1] + CHEST_M, feet[2]];
 
 export class AllyBlows {
   /** @param {any} foes the room's foes (foes.js RoomFoes) */
@@ -141,24 +151,52 @@ export class AllyBlows {
   }
 
   /**
-   * A companion's spell at a foe (`blow.sp`, its index in SPELLS.STD): one its stand-in's kind casts, an area about
-   * the companion whose sphere meets the foe, no quicker at one foe than it swings. It lands as the seat's spell on
-   * a foe does, through the room's spells, and its rounds are the room's to run.
+   * A companion's spell at a foe (`blow.sp`, its index in SPELLS.STD): one its stand-in's kind casts at another, that
+   * reaches the foe by its own range, no quicker than the companion swings. It lands as the seat's spell on a foe
+   * does, through the room's spells, and its rounds are the room's to run.
    */
   _spell(seat, state, foe, companion, blow, nowMs) {
-    if (!this._bursts(blow.f, foe)) return this._refuse(seat, state, 'out of its spell’s reach', nowMs);
-    let bank = (companion.casts ??= new WeakMap()).get(foe);
-    if (!bank) companion.casts.set(foe, (bank = { n: 1, at: nowMs }));
-    if (!take(bank, nowMs, 1 / companion.swingS, 1)) return this._refuse(seat, state, 'quicker than its cast', nowMs);
-    companion.at = nowMs;
     const land = (/** @type {any} */ entity, /** @type {number} */ at) => {
-      const spell = entity.spells?.find((s) => s?.index === blow.sp && s.rangeType === 3) ?? null;
+      const spell = entity.spells?.find((s) => s?.index === blow.sp && s.rangeType !== RANGE.self) ?? null;
       if (!spell) return this._refuse(seat, state, 'a spell its kind does not cast', at);
+      if (!this._carries(spell, blow.f, foe)) return this._refuse(seat, state, 'out of its spell’s reach', at);
+      if (!this._casts(companion, spell, foe, at)) return this._refuse(seat, state, 'quicker than its cast', at);
+      companion.at = at;
       state.landed++;
       return this._cast(seat, foe, entity, spell);
     };
     if (companion.entity) return land(companion.entity, nowMs);
     return companion.ready.then((entity) => (entity ? land(entity, this.foes.nowMs) : null));
+  }
+
+  /**
+   * Whether `spell` from a companion at `feet` reaches the foe by its range. A touch has a swing's reach, since its
+   * page casts one from there, and a bolt a shaft's flight. An area about the companion is its sphere. An area at
+   * range flies as a bolt does, and its blast reaches a foe out of sight beside one it could be cast at.
+   */
+  _carries(spell, feet, foe) {
+    if (spell.rangeType === RANGE.touch) return this._reaches(feet, foe);
+    if (spell.rangeType === RANGE.bolt) return this._shoots(feet, foe);
+    if (spell.rangeType === RANGE.aboutCaster) return this._bursts(feet, foe);
+    return spell.rangeType === RANGE.areaAtRange && (this._shoots(feet, foe) || this._blastBeside(feet, foe));
+  }
+
+  /**
+   * Whether a companion may cast now, spending one swing of its bank a cast. A blast comes as one frame for each foe
+   * it met, so a frame of the same area within ALLY_BLAST_MS is the same cast: each foe once, no further from the
+   * first than a blast is wide.
+   */
+  _casts(companion, spell, foe, nowMs) {
+    const { blast } = companion;
+    const same = blast?.index === spell.index && nowMs - blast.at <= ALLY_BLAST_MS && !blast.met.has(foe) && apart(foe.ai.feet, blast.first) <= REACHED_WIDTH_M;
+    if (same) {
+      blast.met.add(foe);
+      return true;
+    }
+    if (!take(companion.bank, nowMs, 1 / companion.swingS, ALLY_SWING_BANK)) return false;
+    const area = spell.rangeType === RANGE.aboutCaster || spell.rangeType === RANGE.areaAtRange;
+    companion.blast = area ? { index: spell.index, at: nowMs, first: Array.from(foe.ai.feet), met: new Set([foe]) } : null;
+    return true;
   }
 
   /** The stand-in's spell landed on the foe as the seat's, as a foe's spell lands on another (spells.js `_strikeFoe`). */
@@ -182,7 +220,7 @@ export class AllyBlows {
       state.companions.delete(idle[0]);
     }
     const level = Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(seat.level ?? seat.sheet?.level ?? 1) || 1));
-    const companion = { species: blow.m, revenant: revenantOf(blow), sworn: null, level, swingS: allySwingS(ENEMY_BASICS[blow.m]), bank: { n: ALLY_SWING_BANK, at: nowMs }, at: nowMs, entity: null, ready: Promise.resolve(null) };
+    const companion = { species: blow.m, revenant: revenantOf(blow), sworn: null, level, swingS: allySwingS(ENEMY_BASICS[blow.m]), bank: { n: ALLY_SWING_BANK, at: nowMs }, blast: null, at: nowMs, entity: null, ready: Promise.resolve(null) };
     this._stand(seat, companion, swornNamed(seat, blow));
     state.companions.set(blow.n, companion);
     return companion;
@@ -239,15 +277,21 @@ export class AllyBlows {
     return entity;
   }
 
-  /** Whether a companion's shaft from `feet` meets the foe along its trail: no further than a shaft flies, nothing between. */
+  /** Whether a companion's shaft or bolt from `feet` meets the foe along its trail: no further than one flies, nothing between. */
   _shoots(feet, foe) {
-    return this._along(foe, (at) => Math.hypot(at[0] - feet[0], at[1] - feet[1], at[2] - feet[2]) <= HELD_SHAFT_M && this.foes.sees([feet[0], feet[1] + CHEST_M, feet[2]], [at[0], at[1] + CHEST_M, at[2]]));
+    return this._along(foe, (at) => apart(at, feet) <= HELD_SHAFT_M && this.foes.sees(chestOf(feet), chestOf(at)));
   }
 
   /** Whether an area about a companion at `feet` meets the foe along its trail: its sphere and the foe's body, nothing between. */
   _bursts(feet, foe) {
-    const centre = [feet[0], feet[1] + CHEST_M, feet[2]];
-    return this._along(foe, (at) => Math.hypot(at[0] - centre[0], at[1] + CHEST_M - centre[1], at[2] - centre[2]) <= EXPLOSION_RADIUS + ALLY_REACH_SLACK_M && this.foes.sees(centre, [at[0], at[1] + CHEST_M, at[2]]));
+    const centre = chestOf(feet);
+    return this._along(foe, (at) => apart(chestOf(at), centre) <= EXPLOSION_RADIUS + ALLY_REACH_SLACK_M && this.foes.sees(centre, chestOf(at)));
+  }
+
+  /** Whether an area at range from `feet` may have met the foe by its blast alone: another live foe stands in its
+   *  flight, within a blast of this one with nothing between the two. */
+  _blastBeside(feet, foe) {
+    return this.foes.spells._live().some((/** @type {any} */ other) => other !== foe && apart(other.ai.feet, foe.ai.feet) <= EXPLOSION_RADIUS + FOE_CAST_SLACK_M && this._shoots(feet, other) && this.foes.sees(chestOf(other.ai.feet), chestOf(foe.ai.feet)));
   }
 
   /** Whether `meets` holds where the foe stands or anywhere along its trail. */

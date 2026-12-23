@@ -3,11 +3,14 @@
 // off this player's ward as `rf`; a companion's swing, shaft or spell as an `ally` ask. Each frame reads on the server.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGsFoeCasts, ownCompanion, COMPANION_ASKED_MS } from '../../src/scenes/gsFoeCasts.js';
+import { createGsFoeCasts, landTransferGain, ownCompanion, COMPANION_ASKED_MS } from '../../src/scenes/gsFoeCasts.js';
 import { readGsFoeCast, readGsAllyBlow, GS_FOE_CAST_ON_MAX } from '../../src/net/gsWire.js';
 
 const FIRE_STORM = { index: 25, rangeType: 3 };
-const rig = () => {
+const FIREBALL = { index: 14, rangeType: 4 };
+const LIGHTNING = { index: 31, rangeType: 2 };
+const SILENCE = { index: 23, rangeType: 1 };
+const rig = (doors = {}) => {
   const sent = [];
   const later = [];
   let clock = 0;
@@ -17,6 +20,7 @@ const rig = () => {
     inRoom: (p) => [p[0] - 100, p[1], p[2] - 200],
     now: () => clock,
     queue: (fn) => later.push(fn),
+    ...doors,
   });
   const flush = () => later.splice(0).forEach((fn) => fn());
   return { sent, casts, flush, wait: (ms) => (clock += ms) };
@@ -81,6 +85,66 @@ test('foe casts: my companion’s spell, swing and shaft at a held foe go up as 
   assert.equal(casts.asked(c, f), false);
   assert.equal(casts.companion(hand({ seq: null }), f), false, 'a companion with no number cannot be named');
   assert.equal(casts.companion(c, { ai: {} }), false, 'a foe the server does not hold');
+});
+
+test('foe casts: my companion’s spell at a foe the server runs itself goes up by the room’s number for it, a layout foe’s and an encounter’s, and the page lands none of it', () => {
+  const layout = { ai: { feet: [110, 0, 210] } };
+  const encounter = { ai: { feet: [111, 0, 210] } };
+  const numbers = new Map([[layout, { i: 0, xs: false }], [encounter, { i: 41, xs: true }]]);
+  const { sent, casts, flush } = rig({ serverFoe: (f) => numbers.get(f) ?? null });
+  const shaman = hand({ mobileType: 21, revenantCompanion: 'hexer' });
+  for (const spell of [FIRE_STORM, LIGHTNING, SILENCE, FIREBALL]) {
+    assert.equal(casts.spell(shaman, layout, spell), true);
+    assert.equal(casts.spell(shaman, encounter, spell), true);
+  }
+  assert.deepEqual(sent.slice(0, 2), [
+    { t: 'ally', i: 0, n: 2, m: 21, f: [1.23, 0.5, 2], rv: 'hexer', sp: 25 },
+    { t: 'ally', i: 41, xs: 1, n: 2, m: 21, f: [1.23, 0.5, 2], rv: 'hexer', sp: 25 },
+  ]);
+  assert.deepEqual(sent.map((frame) => readGsAllyBlow(frame)?.sp), [25, 25, 31, 31, 23, 23, 14, 14], 'each a frame the server reads');
+  // a foe of nobody's the server runs, a mate's companion, a held foe of mine, and a foe that fell on the way
+  assert.equal(casts.spell(shaman, { ai: {} }, LIGHTNING), false);
+  assert.equal(casts.spell(hand({ puppet: true }), layout, LIGHTNING), false);
+  assert.equal(casts.spell(foe(3, { _gsOwn: true }), layout, FIRE_STORM), false, 'the server takes no held foe’s cast at a foe of its own');
+  assert.equal(casts.spell(shaman, Object.assign(layout, { dead: true }), LIGHTNING), false);
+  flush();
+  assert.equal(sent.length, 8);
+});
+
+test('foe casts: a companion its pool never numbered is numbered as it first strikes, and one no pool can number is not named', () => {
+  const { sent, casts } = rig({ numberOf: (c) => (c.stray ? null : (c._ownSeq ??= 9)) });
+  const fresh = hand({ seq: undefined });
+  assert.equal(casts.spell(fresh, foe(8), LIGHTNING), true);
+  assert.equal(casts.companion(fresh, foe(8)), true);
+  assert.deepEqual(sent.map((frame) => frame.n), [9, 9]);
+  assert.equal(casts.companion(hand({ seq: undefined, stray: true }), foe(8)), false);
+  assert.equal(sent.length, 2);
+});
+
+test('foe casts: my held foe’s spell at one foe is its page’s to tell, since the server takes its areas alone', () => {
+  const { sent, casts, flush } = rig();
+  const shaman = foe(3, { _gsOwn: true });
+  for (const spell of [LIGHTNING, SILENCE]) assert.equal(casts.spell(shaman, foe(5), spell), false);
+  assert.equal(casts.spell(shaman, foe(5), FIREBALL), true, 'an area at range is one');
+  flush();
+  assert.deepEqual(sent, [{ t: 'fcast', i: 3, sp: 14, on: [5] }]);
+});
+
+test('foe casts: of a companion’s Transfer spell the server lands, the page gives the companion what it drew and takes nothing of the foe', () => {
+  const gained = [];
+  const sinks = { heal: (n) => gained.push(['health', n]), restoreFatigue: (n) => gained.push(['fatigue', n]) };
+  const caster = { entity: { level: 5, isPlayer: false, stats: {}, skills: {}, activeEffects: [] }, sinks };
+  const struck = { level: 1, health: 40, maxHealth: 40, stats: { willpower: 0 }, skills: {}, career: {}, activeEffects: [] };
+  const drawn = { chanceBase: 100, chanceMod: 0, chancePerLevel: 1, magnitudeBaseLow: 6, magnitudeBaseHigh: 6, magnitudeLevelBase: 0, magnitudeLevelHigh: 0, magnitudePerLevel: 1 };
+  const touch = (...kinds) => ({ index: 52, element: 4, rangeType: 1, effects: kinds.map(([type, subType]) => ({ type, subType, ...drawn })) });
+  // a roll that saves against nothing
+  const rolls = () => 0.99;
+  landTransferGain(touch([11, 8]), 5, struck, caster, rolls);
+  landTransferGain(touch([11, 9], [4, 0]), 5, struck, caster, rolls);
+  assert.deepEqual(gained, [['health', 6], ['fatigue', 6 * 64]]);
+  landTransferGain(touch([4, 0]), 5, struck, caster, rolls);
+  assert.equal(gained.length, 2, 'a plain harm gives nothing back');
+  assert.deepEqual([struck.health, struck.activeEffects], [40, []], 'and nothing is written on the foe');
 });
 
 test('foe casts: the cast engine lands nothing of a spell the door takes, and a power’s own blow through the player door is named as one', async () => {
