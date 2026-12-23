@@ -3670,7 +3670,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **A companion since the save.** The server reads a seat's companions from its record. A companion taken since
   the last save lands nothing on the server's foes, and neither does any companion of a seat with no record. A held
   revenant that knelt since lands as a plain one of its species until the save holds it. A rank, a star or a weapon
-  gained since the save counts once the server reads the save again.
+  gained counts once the server reads a save that holds it: at the seat's next hello, or when its home asks for a
+  read. A moved pack makes the home ask, and a rank or a star alone does not (`src/net/realm/ownRead.js`).
 - **A companion's first blow.** The server builds a companion's stand-in at its first blow, so that blow lands only
   once the build is done.
 - **A body that rises.** The server runs no corpse prefab, so a body of its foes never rises, and a spell at the
