@@ -17,6 +17,7 @@ import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { recordStats } from '../../game-server/src/character.js';
 import { standSheet } from '../../game-server/src/sheet.js';
 import { seatFrame } from '../../game-server/src/seats.js';
+import { gsAllyOf } from '../../src/scenes/gsFoesHost.js';
 import { AllyBlows, ALLY_SWING_BANK } from '../../game-server/src/allyBlows.js';
 import { recordSworn, takeCompanions } from '../../game-server/src/swornRecords.js';
 
@@ -24,6 +25,8 @@ import { recordSworn, takeCompanions } from '../../game-server/src/swornRecords.
 const WARRIOR = 144;
 /** A Knight: another kind either can be. */
 const KNIGHT = 145;
+/** A Rat: a kind with no bow. */
+const RAT = 0;
 const ROOM = 'dungeon:m1';
 /** The stars of the Blade's fury, from the Oath out: +40% blows together. */
 const FURY = ['oath', 'b_bl1', 'b_bl2', 'b_relent', 'b_bl3', 'b_rage'];
@@ -194,6 +197,27 @@ test("sworn blows: a hand of another species that names a revenant's record take
     'the hand hurts',
   );
   assert.deepEqual(sizes(await blowsOf(seat, { m: KNIGHT, rv: 'strong' })), hand);
+});
+
+test("sworn blows: a dungeon's arrow from across the room lands as a shaft, where a swing from there is out of reach and a kind with no bow shoots none", async () => {
+  const seat = await seatWith([swornRecord('archer'), swornRecord('rat', { mobileType: RAT })]);
+  const { foes, rooms, landed } = room();
+  const why = () => Object.fromEntries(foes.allies.seats.get(seat).why);
+  /** The dungeon's own word of a blow by the companion that stands twelve metres from the foe, sent as its page sends it. */
+  const strike = (kind, mobileType, name, number) => {
+    const companion = { mobileType, revenantCompanion: name, ai: { feet: [-11, 0, 0] } };
+    foes.nowMs += 5000;
+    return seatFrame(rooms, seat, JSON.stringify(gsAllyOf({ i: 0, dmg: 6, kind, al: 1, ac: number }, companion)));
+  };
+  await strike('arrow', WARRIOR, 'archer', 1);
+  assert.deepEqual(
+    landed.map(({ how }) => how.kind),
+    ['arrow'],
+  );
+  await strike('melee', WARRIOR, 'archer', 1);
+  assert.deepEqual([landed.length, why()], [1, { 'out of reach': 1 }]);
+  await strike('arrow', RAT, 'rat', 2);
+  assert.deepEqual([landed.length, why()], [1, { 'out of reach': 1, 'a shaft from a kind with no bow': 1 }]);
 });
 
 test("sworn blows: one revenant swings under one number, with one swing bank, and a number is one companion's", async () => {
