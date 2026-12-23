@@ -1,8 +1,8 @@
 [
   {
     "name": "FOE-THORNS-no-limit",
-    "file": "src/systems/foeThorns.js",
-    "old": "Math.min(amount, foeThornsLimit(striker) - sent)",
+    "file": "src/systems/healthRate.js",
+    "old": "Math.min(amount, most(maxHealth) - spent)",
     "new": "amount",
     "tests": [
       "test/systems/foethorns.test.js"
@@ -10,17 +10,17 @@
   },
   {
     "name": "FOE-THORNS-each-payback-its-own-limit",
-    "file": "src/systems/foeThorns.js",
-    "old": "foeThornsLimit(striker) - sent",
-    "new": "foeThornsLimit(striker)",
+    "file": "src/systems/healthRate.js",
+    "old": "most(maxHealth) - spent",
+    "new": "most(maxHealth)",
     "tests": [
       "test/systems/foethorns.test.js"
     ]
   },
   {
     "name": "FOE-THORNS-the-limit-never-opens-again",
-    "file": "src/systems/foeThorns.js",
-    "old": "nowMs - at < LIMIT_WINDOW_MS",
+    "file": "src/systems/healthRate.js",
+    "old": "nowMs - at < windowMs",
     "new": "at <= nowMs",
     "tests": [
       "test/systems/foethorns.test.js"

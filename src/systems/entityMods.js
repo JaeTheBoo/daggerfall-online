@@ -25,8 +25,8 @@
 // verbatim in enchantments.js with its min-set quirks) to the sum.
 //
 // THE CHANNELS (the port's; DFU's own live beside them):
-//   armorParts[7]   points OFF a blow's chance to land on that body
-//                   part (the hit formula adds the part's armour value)
+//   armorParts[7]   armour points on that body part: a share off a blow's
+//                   damage (pcaao.js), or off its chance to land (stock)
 //   stats{name}     an attribute, by STAT_KEYS_ORDER name (liveStat)
 //   skills{id}      a skill, by id (skillValue)
 //   resist{element} a saving-throw bonus per element name

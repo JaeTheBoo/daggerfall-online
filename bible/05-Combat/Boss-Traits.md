@@ -24,7 +24,8 @@ under its name in the target frame.
   and both kinds of thorns, this trait's and a Thorned champion's seventh (`src/systems/champions.js`). So a build of
   few great blows pays no more than one of many quick blows. It is counted before the player's own guards, which still
   cut what comes. The damage door leaves the last point (`hurtPlayer`, `src/characters/playerEntity.js`) and spends no
-  death save on it. The limit stays under a fifth of the most one blow takes from a relay boss, so a number the relay
+  death save on it. The rolling second is counted as life steal's is (`src/systems/healthRate.js`).
+  The limit stays under a fifth of the most one blow takes from a relay boss, so a number the relay
   cuts never pays back whole.
 - **Two halves.** A trait that needs the striker's weapon or spell (the resistances) or hurts the striker (thorns) is
   answered on the striker's machine (`bossStrike`), before a blow on a puppet goes to its owner. A trait that keeps state

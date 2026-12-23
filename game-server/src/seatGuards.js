@@ -9,7 +9,7 @@
 // blow alone.
 import { GUARD_TOPS } from '../../src/systems/powerCeiling.js';
 import { GS_DOOR_STEP, gsDoorRoll } from '../../src/net/gsWire.js';
-import { wornPowers, wornPieces, linesOf, LEECH_CAP } from '../../src/systems/loot/lootPowers.js';
+import { wornPowers, wornPieces, leechOf } from '../../src/systems/loot/lootPowers.js';
 import { wornSets, UNBROKEN_LESS, REPRIEVE_BELOW, REPRIEVE_SECONDS } from '../../src/systems/sigil/sigilSets.js';
 import { awakeMartialId } from '../../src/systems/martialPowers.js';
 import { MARTIAL_NUMBERS } from '../../src/systems/martialPaths.js';
@@ -65,7 +65,7 @@ export function guardBookOf(sheet, renown = null) {
   if (sky.evade > 0) evaders.set(GUARD.sky, sky.evade / 100);
   const lighter = { vanguard: M.ironDiscipline.lighter, juggernaut: M.earthsplitter.lighter, brawler: M.knockout.lighter };
   let leech = 0;
-  for (const it of wornPieces(sheet)) leech = Math.max(leech, Math.min(LEECH_CAP, linesOf(it, 'leech').reduce((n, a) => n + a.value, 0)));
+  for (const it of wornPieces(sheet)) leech = Math.max(leech, leechOf(it));
   if (martial === 'berserker') leech += scaled(M.savageWhirl.leech);
   let kill = ['rage', 'sanctified', 'undertow'].reduce((n, k) => n + (worn(k)?.heal ?? 0), 0);
   if (martial === 'bloodletter') kill += scaled(M.bloodlust.health);

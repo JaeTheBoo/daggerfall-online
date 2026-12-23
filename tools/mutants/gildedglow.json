@@ -186,7 +186,7 @@
   {
     "name": "GGLOW-the-relay-unmoved",
     "file": "src/net/wire.js",
-    "old": "export const RELAY_VERSION = 'world425';",
+    "old": "export const RELAY_VERSION = 'world426';",
     "new": "export const RELAY_VERSION = 'world285';",
     "tests": [
       "test/net/relayversion.test.js"

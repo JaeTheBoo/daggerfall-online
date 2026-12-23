@@ -46,6 +46,8 @@ import { notePast, takeGifts } from './judgedGifts.js';
 import { tell, measureOn } from './measure.js';
 import { noteSeatStruck, noteGuarded, noteSeatDied, noteSeatRose, noteHealthRegained, noteHealed, noteUsed, noteItemUsed, noteSpent, notePageHarms } from './balanceLog.js';
 import { SeatMending } from './seatMending.js';
+import { leechCredit, vampiricGift } from './seatLifeSteal.js';
+import { leechOf } from '../../src/systems/loot/lootPowers.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -1161,11 +1163,11 @@ export class RoomVitals {
     this._poolCredit(L.f, f, nowMs);
   }
 
-  /** Damage the seat landed on a foe: the record's leech may heal its share of it. */
+  /** Damage the seat landed on a foe: the record's leech may heal its share of it, within life steal's limit. */
   landed(seat, dmg, nowMs = this.room.nowMs) {
     if (!(dmg > 0)) return;
     const L = this.ledger(seat, nowMs);
-    this.heal(seat, (dmg * this._book(L, seat).leech) / 100, nowMs, 'leech');
+    this.heal(seat, leechCredit(L, (dmg * this._book(L, seat).leech) / 100, nowMs), nowMs, 'leech');
   }
 
   /** A foe the seat killed: the record's kill heals may follow, and Iron Hide's ward rises. */
@@ -1194,11 +1196,12 @@ export class RoomVitals {
     // the save its page rolls may keep it (artifactEffects.js strikes).
     const mace = how?.kind === 'melee' && dmg > 0 && (how.weapon ? hasArtifactSubtype(how.weapon, ARTIFACTS.MaceOfMolagBal) : !!seat.sheet && isWearingArtifact(seat.sheet, ARTIFACTS.MaceOfMolagBal));
     if (mace) this._poolCredit(L.m, Math.min(Math.max(0, f?.entity?.magicka ?? 0), dmg), nowMs);
-    // A vampiric blade's strike heals its wielder the damage it dealt (enchantments.js VampiricEffect, WhenStrikes):
-    // the blow's own piece, or any worn one where the blow names none. The page rolled no blow on this foe, so its
-    // own Strikes payload never ran: the heal goes to it in a `gain` frame.
+    // A vampiric blade's strike heals its wielder the damage it dealt (enchantments.js VampiricEffect, WhenStrikes),
+    // within life steal's limit: the blow's own piece, or any worn one where the blow names none. The page rolled no
+    // blow on this foe, so its own Strikes payload never ran: the heal goes to it in a `gain` frame.
     const blades = how?.weapon ? [how.weapon] : (seat.sheet?.items ?? []).filter((it) => it?.equipSlot != null);
-    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.healSent(seat, dmg, nowMs, 'vampiric');
+    const drained = how?.kind === 'melee' && dmg > 0 && blades.some(vampiric) ? dmg : 0;
+    this.healSent(seat, vampiricGift(L, { leeched: (dmg * leechOf(how?.weapon)) / 100, drained }, nowMs), nowMs, 'vampiric');
   }
 
   /**

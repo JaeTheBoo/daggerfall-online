@@ -13,6 +13,9 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
   `src/systems/loot/lootRarity.js`).
 - **Affixes that do things.** Beyond stat lines, `AFFIX_KINDS` includes elemental (a sear), leech, thorns, focus and
   slayer, each capped in `src/systems/loot/lootPowers.js` (`LEECH_CAP`, `THORNS_CAP`, `FOCUS_CAP`).
+  All life steal together heals at most 5% of maximum health a second (`05-Combat/Balance-Arc.md`).
+- **Armour affixes cut damage.** An armour line's points take points / (points + 100) off a blow on the piece's own part
+  (`05-Combat/Balance-Arc.md`).
 - **Legendaries.** `LEGENDARIES` holds thirty records, each with a power (`lootPowers.js`). A Legendary rolls Exalted
   `EXALTED_PER_MILLE` in a thousand: a variant with an extra line, not a new tier.
 - **The roll seen.** The item card shows each line's band and marks a perfect roll.

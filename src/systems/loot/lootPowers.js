@@ -99,6 +99,7 @@ import { bowDamageArrow } from '../../combat/enemyEquipment.js'; // GUNS-UNFOUND
 import { isNight } from '../../world/worldClock.js';
 import { hudText } from '../notify.js';
 import { doorRoll } from '../doorRoll.js'; // a game server's roll for a served blow
+import { stealLife } from '../lifeSteal.js';
 import { healMine, manaMine, _resetPlayerHealForTests } from '../playerHeal.js'; // SERPENT-SET: the one heal a power gives, below this file and the sets'
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { SKILLS } from '../skills.js';
@@ -143,6 +144,15 @@ export function linesOf(item, id) {
   if (!lootRarityOn() || !Array.isArray(item?.affixes)) return [];
   return readLines(item).filter((a) => a?.id === id && validAffix(a)); // GEM1: a piece's gems as law 6 holds them (bible/06-Systems/Gem-Sockets.md)
 }
+/**
+ * The leech of a weapon, or of a fist's wraps: its lines and gems summed, held to LEECH_CAP (%).
+ * @param {any} held @returns {number}
+ */
+export const leechOf = (held) =>
+  Math.min(
+    LEECH_CAP,
+    linesOf(held, 'leech').reduce((total, line) => total + line.value, 0),
+  );
 /** What MY entity wears - the equip table's pieces. */
 export const wornPieces = (entity) => (entity ? countedPieces(equipTableOf(entity).filter(Boolean)) : []); // FOX-STACK: a Legendary's lines once
 /** A kind's lines summed over everything worn. */
@@ -388,11 +398,8 @@ const lootAnswersStrike = (attacker, target, damage) =>
  */
 export function lootStrikeGifts(attacker, target, damage, weapon, info = null) {
   if (!lootAnswersStrike(attacker, target, damage)) return;
-  let pct = 0;
   const held = weapon ?? info?.wraps ?? null; // HAND-WRAPS: a fist's blow carries its wraps' leech and powers ('fists' stays the bare blow's)
-  for (const a of linesOf(held, 'leech')) pct += a.value;
-  pct = Math.min(LEECH_CAP, pct); // BAL7
-  if (pct > 0) healMine(attacker, (damage * pct) / 100);
+  stealLife(attacker, (damage * leechOf(held)) / 100);
   // A charge a power takes per blow comes only from a blow that counts whole: an off-hand blow counts its share of the
   // time (formulas.js `blow`), so a pair charges Conduit as its damage edge allows, not its blow rate
   if (info?.blow === false) return;

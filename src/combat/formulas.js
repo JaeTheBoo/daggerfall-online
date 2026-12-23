@@ -50,6 +50,7 @@ import { blowTaken } from '../systems/blowTaken.js';   // TELL1: what the target
 import { ENEMY_GROUPS, enemyEntityGroup, _resetEnemyGroups } from './enemyGroups.js';   // AUDIT DEX C3: the group switch and its mod door, a leaf
 import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
 import { grazedDamage, isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
+import { foeHeavyRoll } from './foeHeavyHarm.js';
 
 // ---- Dice100.cs verbatim ----
 export const dice100 = (chance, roll01 = Math.random()) => Math.floor(roll01 * 100) < chance;   // Random.Range(0,100) < chance
@@ -653,6 +654,18 @@ export function grazeNoted(damage, notes) {
   return grazed;
 }
 
+/**
+ * A foe's blow at a player after its heavy part is cut (foeHeavyHarm.js), noted as the `heavyRoll` step. Each core
+ * calls it on the blow as rolled, ahead of the critical strike and the armour.
+ * @param {any} attacker @param {any} target @param {number} rolled @param {any} notes the blow's notes
+ * @returns {number}
+ */
+export function heavyRollNoted(attacker, target, rolled, notes) {
+  const cut = foeHeavyRoll(attacker, target, rolled);
+  noteBlowStep(notes, 'heavyRoll', rolled, cut);
+  return cut;
+}
+
 export function calculateAttackDamage(attacker, target, { weapon = null, wraps: wrapsIn = null, damageMod = 0, toHitMod = 0, backstabSkill = 0, weaponAnimTime = 0, rolls = Math.random, dfRand = rand, onMonsterHit = null, onInflictPoison = null, say = null, enchantCtx = null, playerReflexes = null, unaware = false, blowInfo = null, blowShare = null, blowWeight = 1, onStruckPart = null } = {}) {
   if (!attacker || !target) return 0;
   // HAND-WRAPS (bible/05-Combat/Hand-Wraps.md): the Hand Wraps' blow is the fists' - either core, the report and the
@@ -805,8 +818,9 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     weapon.poisonType = -1;
   }
   notes.rolled = Math.max(0, damage);
+  const curbed = heavyRollNoted(attacker, target, notes.rolled, notes);
   // The backstab joins the roll once it is noted, so the log names it as a step. A miss rolled nothing and takes none.
-  damage = backstabDamage(notes.rolled, attacker.isPlayer ? backstabSkill : 0, say, notes);
+  damage = backstabDamage(curbed, attacker.isPlayer ? backstabSkill : 0, say, notes);
   const unshared = damage;
   damage = shared(unshared);
   noteBlowStep(notes, 'offHand', unshared, damage);

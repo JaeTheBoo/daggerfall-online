@@ -18,7 +18,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  pcaaoModules, unityRound, pcaaoDamageModifier, pcaaoWeaponToHit, pcaaoArmorToHit, pcaaoAdrenalineRushToHit,
+  pcaaoModules, unityRound, pcaaoDamageModifier, pcaaoWeaponToHit, pcaaoArmorToHit, pcaaoArmorPointsReduction, pcaaoAdrenalineRushToHit,
   pcaaoStatDiffsToHit, pcaaoSkillsToHit, pcaaoAdjustmentsToHit, pcaaoSuccessfulHit, PCAAO_BODY_PARTS, pcaaoStruckBodyPart,
   pcaaoCriticalStrike, pcaaoBonusOrPenaltyByEnemyType, pcaaoHandToHandAttackDamage, pcaaoWeaponAttackDamage,
   pcaaoAlterDamageBasedOnWepCondition,
@@ -87,17 +87,49 @@ test('PCO1: DamageModifier is ten points a point, and the weapon\'s hit bonus is
   assert.equal(pcaaoWeaponToHit({ material: 9 }), 14); assert.equal(pcaaoWeaponToHit({ material: 0 }), 0); assert.equal(pcaaoWeaponToHit({ material: 1 }), 2);
 });
 
-test('PCO1: the hit\'s helpers - armour, adrenaline, stat diffs, skills, adjustments; AUDIT SET P-M1 the port\'s armour points protect (mutants: AUDIT-SET-the-points-as-exposure)', () => {
+test('the port\'s armour points take a share off a blow on their own part: 20 of them a sixth, on small blows by chance', () => {
+  const armoured = mkPlayer();
+  armoured._mods = { ...newMods(), armorParts: [0, 0, 0, 20, 0, 0, 0] };
+  const chest = (damage, roll) => pcaaoArmorPointsReduction(armoured, 3, damage, () => roll);
+  assert.deepEqual([chest(120, 0), chest(120, 0.999)], [100, 100], '120 x 100 / 120');
+  assert.equal(pcaaoArmorPointsReduction(armoured, 2, 120, () => 0), 120, 'none on the other parts');
+  const tries = 1000;
+  let kept = 0;
+  for (let i = 0; i < tries; i++) kept += chest(3, i / tries);
+  assert.equal(kept / tries, 2.5, 'a blow of 3 keeps its two and a half on average');
+  assert.equal(chest(1, 0), 1, 'a blow that hurt still hurts');
+  assert.equal(chest(0, 0.5), 0);
+  const monsterInPoints = Object.assign(monster(0), { _mods: armoured._mods });
+  assert.equal(pcaaoArmorPointsReduction(monsterInPoints, 3, 120, () => 0), 120, 'a foe\'s are not read');
+});
+
+test('the port\'s armour points are a step of the blow of their own, after the armour, and change no chance to hit', () => {
+  const foe = monster(0);
+  foe.basics = { minDamage: 60, maxDamage: 60 };
+  foe.skills = 120;
+  const blow = (points) => {
+    const target = mkPlayer({ maxHealth: 5000, health: 5000 });
+    target._mods = { ...newMods(), armorParts: new Array(7).fill(points) };
+    const notes = {};
+    const damage = pcaaoAttackDamage(foe, target, { rolls: () => 0.5, dfRand: () => 0, modules: M, notes });
+    return { damage, notes };
+  };
+  const plain = blow(0);
+  const pointed = blow(25);
+  assert.ok(plain.damage > 20);
+  assert.equal(pointed.damage, Math.floor((plain.damage * 100) / 125 + 0.5));
+  assert.deepEqual(pointed.notes.steps.at(-1), ['armourPoints', pointed.damage - plain.damage]);
+  assert.equal(plain.notes.steps?.some(([name]) => name === 'armourPoints') ?? false, false);
+});
+
+test('PCO1: the hit\'s helpers - armour, adrenaline, stat diffs, skills, adjustments', () => {
   const p = mkPlayer(); const mon = monster(0); const cls = classEnemy(17);
   assert.equal(pcaaoArmorToHit(p, 3), 100, 'the player: 100 less the enchantment channels, whatever the part');
-  // AUDIT SET P-M1: the port's points on the struck part - an armour affix's, a set's - protect under this core as under the
-  // stock one (formulas.js: armour value + Increased + Decreased - points); DFU's channels keep the mod's own sign
   const armoured = mkPlayer();
   armoured._mods = { ...newMods(), armorParts: [0, 0, 0, 4, 0, 0, 0] };
-  assert.equal(pcaaoArmorToHit(armoured, 3), 96, 'four points on the chest: four harder to hit there');
-  assert.equal(pcaaoArmorToHit(armoured, 2), 100, 'none on the other parts');
+  assert.equal(pcaaoArmorToHit(armoured, 3), 100, 'the port\'s points are off the damage, never the chance');
   armoured._enchantMods = { increasedArmorMod: -5, decreasedArmorMod: 0 };
-  assert.equal(pcaaoArmorToHit(armoured, 3), 101, 'a Strengthens item: the mod\'s own 100 - Increased - Decreased, verbatim, beside the points');
+  assert.equal(pcaaoArmorToHit(armoured, 3), 105, 'a Strengthens item: the mod\'s own 100 - Increased - Decreased, verbatim');
   assert.equal(pcaaoArmorToHit(cls, 3), 60, 'a class enemy: a flat 60');
   mon.armorValues = [10, 20, 30, 40, 50, 60, 70];
   assert.equal(pcaaoArmorToHit(mon, 4), 50, 'a monster: its part');

@@ -479,7 +479,7 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 /** The value bands per rolled tier: [min, max] inclusive. */
 export const AFFIX_RANGES = Object.freeze({
   damage: Object.freeze({ magic: [5, 12],  rare: [10, 25], legendary: [20, 40] }),   // % on the weapon's own roll
-  armor:  Object.freeze({ magic: [3, 6],   rare: [6, 12],  legendary: [12, 20] }),   // points off every blow's chance to land
+  armor:  Object.freeze({ magic: [3, 6],   rare: [6, 12],  legendary: [12, 20] }),   // armour points on the piece's parts: a share off each blow's damage there (combat/pcaao.js)
   stat:   Object.freeze({ magic: [2, 5],   rare: [5, 10],  legendary: [10, 15] }),   // on one attribute
   resist: Object.freeze({ magic: [10, 20], rare: [20, 35], legendary: [35, 50] }),   // on the saving throw against one element
   skill:  Object.freeze({ magic: [5, 10],  rare: [10, 20], legendary: [20, 30] }),   // on one skill
