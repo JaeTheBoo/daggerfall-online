@@ -92,6 +92,7 @@ import { survivalOn } from '../survival/switch.js';   // LOOT14: the warmth and 
 import { hoodCapable } from '../survival/temperature.js';   // LOOT15: Unseen answers a hood (HOOD-SAID's one law)
 import { rareGate, legendaryGate, rollerLevel, gateLevel } from './lootLevelGate.js';   // LOOT-GATE: the roller's level holds the top tiers back
 import { lineWorth, worthText, resistPastCut, RESIST_SAVE_POINTS } from './lineWorth.js';   // what a line's points pay
+import { t } from '../textManager.js';   // a line's words in the player's language
 import { ROLLED_TIERS } from '../rarityTier.js';   // RARE-BREAK1: the rolled tiers' one home
 import { GEM_IDS, GEM_GRADES, GEM_GRADE_WORDS, GEM_ROW_GRADES, GEM_GRADE_TEMPLATE_BASE, GEM_GRADE_TEMPLATES, gemId, ALL_GEM_IDS, isGemId, gemKind, gemGrade, GEM_NAMES, gemTemplateOf } from './gemGrades.js';   // GEM-GRADES: a gem's kind and grade, one home
 import { setPieceKind, rollSetSigil, rollSetJoin, setLines, setSigilLines } from '../sigil/sigilSets.js';   // SET4: a won piece of armour or a shield may carry a set's sigil; a weapon's may join one; SET5: the set in words
@@ -584,7 +585,7 @@ export const AFFIX_KINDS = Object.freeze({
     // leech rides its own blows alone (lootPowers.js lootStrike), and a player read it as dead until they switched hands
     word: (band) => LEECH_SUFFIX[band], label: (a) => `${a.value}% life leech on this weapon's own blows` }),
   thorns: Object.freeze({ slot: 'prefix', groups: Object.freeze(['Armor']), params: null, proc: true,
-    word: (band) => THORNS_PREFIX[band], label: (a) => `${worthText('thorns', null, a.value)}% of each hit returned as thorns` }),
+    word: (band) => THORNS_PREFIX[band], label: (a) => t('loot.line.thorns', '{share}% of each hit returned as thorns', { share: worthText('thorns', null, a.value) }) }),
   focus:  Object.freeze({ slot: 'prefix', groups: Object.freeze(['Jewellery']), params: null, proc: true,
     word: (band) => FOCUS_PREFIX[band], label: (a) => `-${a.value}% spell cost` }),
   slayer: Object.freeze({ slot: 'suffix', groups: Object.freeze(['Weapons']), params: SLAYER_FOES, proc: true,

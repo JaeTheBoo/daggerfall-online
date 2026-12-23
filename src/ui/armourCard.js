@@ -36,6 +36,7 @@ import { itemDamageLine, weaponDamageRange } from '../systems/item/itemInfo.js';
 import { itemIsIdentified } from '../systems/tradeModes.js';
 import { armorLabelValue } from './native/nativeInventory.js';
 import { lineComparison, lootRarityOn } from '../systems/loot/lootRarity.js'; // LOOT18: the lines against what a wear replaces
+import { t } from '../systems/textManager.js';
 
 /** The seven parts in DFU's BodyParts order (ItemEnums.cs:140-150), named off the enum's own members ("RightArm" says
  *  "Right arm"), so no second list of them stands anywhere. No lookbehind in the split (SAFARI1: a Safari before 16.4
@@ -272,7 +273,10 @@ export function lineCompareBlock(entity, item, wear = undefined) {
     );
     if (r.resist) {
       const { now, then, cutNow, cutThen } = r.resist;
-      const cut = cutNow || cutThen ? `, damage cut ${cutNow}% → ${cutThen}%` : '';
+      const cut =
+        cutNow || cutThen
+          ? t('compare.resistCut', ', damage cut {now}% → {then}%', { now: cutNow, then: cutThen })
+          : '';
       li.append(el('span', 'cmp-note', `${now}% → ${then}% counts${cut}`));
     }
     ul.append(li);
