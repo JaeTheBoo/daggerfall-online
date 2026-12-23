@@ -200,7 +200,7 @@
   },
   {
     "name": "REVENANT-COMPANION-health-boosted-at-every-door",
-    "file": "src/systems/revenant/revenantCompanions.js",
+    "file": "src/systems/revenant/swornStrength.js",
     "old": "  if (fresh) {",
     "new": "  if (true) {",
     "tests": [

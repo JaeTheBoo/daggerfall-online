@@ -299,7 +299,7 @@
   },
   {
     "name": "UNQUIET-sworn-the-new-weight",
-    "file": "src/systems/revenant/revenantCompanions.js",
+    "file": "src/systems/revenant/swornStrength.js",
     "old": "export const SWORN_HEALTH_PER_RANK = 0.25;",
     "new": "export const SWORN_HEALTH_PER_RANK = 0.4;",
     "tests": [

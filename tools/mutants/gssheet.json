@@ -22,8 +22,8 @@
   {
     "name": "GSSHEET-1-a-late-record-wears-no-layer",
     "file": "game-server/src/sheet.js",
-    "old": "      seat.companions = answer.record.companions ?? null;\n      wearLayer(seat);",
-    "new": "      seat.companions = answer.record.companions ?? null;",
+    "old": "      takeCompanions(seat, answer.record);\n      wearLayer(seat);",
+    "new": "      takeCompanions(seat, answer.record);",
     "tests": [
       "test/server/gameserver_seatlayer.test.js"
     ]

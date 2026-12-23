@@ -113,13 +113,23 @@ still steps, so a token left there would never go stale.
 body for it. While the server runs the foes, that client sends each companion swing that reaches a layout foe, a
 rest encounter or a held foe as an `ally` frame: in a dungeon once its own roll hits (`src/scenes/gsFoesHost.js`),
 in a cell and a building as the swing comes due (`src/scenes/gsFoeCasts.js` `companion`). The frame names the foe,
-the companion's number, its species and its feet, and no damage. A corpse spell (`cs`) at a server foe's body is
-dropped, as the server runs no corpse prefab.
+the companion's number, its species and its feet, and a sworn revenant's record id (`rv`), since two sworn ones may
+share a species (`src/scenes/gsAllyFrame.js`). It carries no damage, and no rank, star or kit. A corpse spell (`cs`)
+at a server foe's body is dropped, as the server runs no corpse prefab.
 
 **A companion's roll.** `game-server/src/allyBlows.js` `AllyBlows.blow` judges the blow and rolls it with
 `calculateAttackDamage` from a stand-in. The stand-in is that species built at the seat's level with the
 roster's kit, as DFU rolls one foe's blow at another (`EnemyAttack.cs` `ApplyDamageToNonPlayer`). The blow lands
 as the seat's own (A landed blow and a kill): the foe turns on the seat, and its blows come off the seat's count.
+
+**A sworn revenant's roll.** Its stand-in also wears its strength: its rank, its Blade's stars, a Devoted one's
+loyalty and the kit its player gave it. One rule lays it on the page's body and on the stand-in
+(`src/systems/revenant/swornStrength.js` `applySwornStrength`). The numbers come from the seat's record alone.
+`game-server/src/swornRecords.js` `recordSworn` reads the save's sworn revenants by the page's own law
+(`mergeRevenants`), which holds each to its bounds. A blow's `rv` picks one of them, and only one of the blow's
+species. When the seat's record is read again, the next blow builds the stand-in again. The stand-in's blows wear
+its own copy of the weapon, so the save's weapon keeps its condition. A crew hand names no record. It swings as a
+plain one of its species, and so does a revenant the record does not hold yet.
 
 **A companion's kinds.** The server stands only a species the seat's companions may be (`companionKinds`): each
 crew hand ashore in its record, each hand on a boat's roster and each sworn revenant (`recordCompanions`), and each
@@ -129,7 +139,8 @@ server can stand is rolled all the same, and the log names it once each `ALLY_TO
 refused.
 
 **A companion's judgement.** A seat holds at most `COMPANION_SLOTS`
-numbers, and a new number takes the slot of one idle for `ALLY_IDLE_MS`. A number keeps its species. The blow
+numbers, and a new number takes the slot of one idle for `ALLY_IDLE_MS`. A number keeps its species and its
+revenant. A revenant stood again under a new number keeps its swing bank and gives its old number back. The blow
 spends the seat's own `HIT_HZ_MAX` bank. The feet must stand within the leash, `CATCH_UP_M` plus
 `ALLY_LEASH_SLACK_M`, of the believed body. The foe must stand within `MELEE_DISTANCE` plus `ALLY_REACH_SLACK_M`
 of the feet across the ground and `ALLY_UP_M` in height, along its trail, with no wall between their chests. Each
@@ -2464,7 +2475,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `swing` `fo` | up | on a `swing` frame in place of `at`: a foe of the server's own the held ally's blow is at, as a `hit` names it, with `xs` 1 for a rest's encounter. `sh` 1 for a shaft. A malformed one closes the socket with 4002 (`readGsSwing`). |
 | `fu` | down | a power's follow-up the server rolled on a blow it rolled, to its seat alone: `i` (and `xs`) the foe, `d` what it took, `w` the power's name, at most `GS_FOLLOW_UP_WORD_MAX` letters. The client shows it as its own follow-up and lands nothing (`readGsFollowUp`). |
 | `maul` | down | the verdict on a `swing` with `at`, to the seat that asked: `i` the swinger, `at` the struck foe, `d` the damage that reached its health (0 a miss) and `far` 1 for a blow that did not reach. With `fo` (and `xs`) it names a foe of the server's own and one held foe, `i` or `at`, never both: the held ally's blow at it, or its blow at the ally, told to the ally's asker. The client leaves a malformed one unplayed (`readGsMaul`). |
-| `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. `sh` 1 for a shaft, or `sp` a spell's stock index under `GS_SPELL_INDEX_MAX`, never both. It carries no damage. The server reads it with `readGsAllyBlow`, and a malformed one closes the socket with 4002. |
+| `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. `sh` 1 for a shaft, or `sp` a spell's stock index under `GS_SPELL_INDEX_MAX`, never both. `rv` a sworn revenant's record id, at most `GS_REV_ID_MAX` characters; a crew hand sends none. It carries no damage. The server reads it with `readGsAllyBlow`, and a malformed one closes the socket with 4002. |
 | `named` | up | `i` a held foe of the seat's, and `rv` the revenant's name it took as it stood: `id`, `rk`, `ad` and `wq` as an ask names them, with `nm` 1 and never `wr`, `wd` or `dr`. A malformed one closes the socket with 4002 (`readGsNamed`). |
 | `fcast` | up | a held foe's spell, from the page that leads it: `i` the caster, `sp` the spell's stock index, `on` the held foes its area met, each once, never `i`, at most `GS_FOE_CAST_ON_MAX`. `rf` 1 with no foes for a spell turned back off the player's Spell Reflection. `me` 1 with no foes and no `rf` for a spell the caster cast on itself. `ab` 1, never with `rf` or `me`, for one the player's Spell Absorption drank. A malformed one closes the socket with 4002 (`readGsFoeCast`). |
 | `charge` | up | a rider's charge: `i` the held foe the mount ran into. A malformed one closes the socket with 4002 (`readGsCharge`). |
@@ -2925,7 +2936,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | Damage | `FormulaHelper.CalculateAttackDamage` | Kept, rolled on the server from the seat's sheet: the record's, or the raised or the stock sheet (The seat's sheet). |
 | A sheet with no record | None: every DFU player has its own entity | **Departure.** A fresh character at the level the judge trusts, every skill at the rule `EnemyEntity.cs` `SetEnemyCareer` gives a class foe of that level, with Strength, Agility and Luck of 50, the other attributes 0 and no armour. The hello's claim may lower it, and its weapon stands at Iron within the signed arms. A judged character whose read is refused stands on the stock sheet at level 1. |
 | Waking | `EnemyMotor.MakeEnemyHostileToAttacker` (:186-214), `GameManager.MakeEnemiesHostile` | Kept. |
-| A companion's damage | `EnemyAttack.cs` `ApplyDamageToNonPlayer`: `FormulaHelper.CalculateAttackDamage` from the companion's own entity | **Departure.** Rolled on the server from a stand-in: the species at the record's level, with the server's own kit roll. It has no kit of the companion's own, no revenant's stars or devotion, no place's scale and no mentor's level. A client host lands its client's number, held only under `HIT_DMG_MAX`. |
+| A companion's damage | `EnemyAttack.cs` `ApplyDamageToNonPlayer`: `FormulaHelper.CalculateAttackDamage` from the companion's own entity | **Departure.** Rolled on the server from a stand-in: the species at the record's level, with the server's own kit roll. A sworn revenant's rank, stars, devotion and kit are laid on it from the save. It has no place's scale and no mentor's level. A client host lands its client's number, held only under `HIT_DMG_MAX`. |
 | Whom a companion's foe turns on | `ApplyDamageToNonPlayer` turns the foe on the companion | **Departure.** The blow lands as the seat's own: the foe turns on the seat, and the kill, the fighters, the wrath's clock and the loot's killer are the seat's. A client host turns the foe on the companion, and credits the kill to its player. The striker's half of a boss trait resists the blow, where a client host's applies none. |
 | A companion's reach and pace | The companion's own motor and attack frames | **Departure.** The feet are the client's word, held to the leash round the believed body. The reach, the clear line and a swing bank at the species' quickest attack are the server's, inside the seat's `HIT_HZ_MAX`. A client host holds only the relay's rate. |
 | Which companions | The companion's own entity | **Departure.** Only a species the record holds as a companion, at most `COMPANION_SLOTS` at once. A seat with no record lands none. |
@@ -3085,6 +3096,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   waits between asks: none before a pass went up.
 - `game-server/src/allyBlows.js` - `AllyBlows`: a companion's blow judged, its stand-in built and its blow rolled
   and landed as the seat's; `recordCompanions`, the companions a record holds; `allySwingS`, a species' swing.
+- `game-server/src/swornRecords.js` - `recordSworn`, the sworn revenants a save holds; `takeCompanions`, a record's
+  companions given to its seat; `swornNamed`, the one a blow names; `standSworn`, its strength on its stand-in.
+- `src/systems/revenant/swornStrength.js` - `applySwornStrength`, a sworn revenant's strength on a body, for the page
+  and the server. `src/scenes/gsAllyFrame.js` - `allyFrame`, the `ally` frame each of the page's three doors sends.
 - `game-server/src/itemSpells.js` - `strikeCtx`, the door a weapon's strike spell lands through, and `strikeWords`,
   what its spells took on the verdict; `usedItem`, the
   piece an item's cast names; `castsWhenUsed`, `castsOnUse` and `liveTrap`.
@@ -3266,6 +3281,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   blow refused, counted and logged; a rest encounter struck; the foe that turns on the seat, its blows on the
   seat's count, and a dead seat's companion refused; a companion's shaft and spell; a knelt revenant's species; the
   frame over a socket.
+- `test/server/gameserver_swornblows.test.js` - a sworn revenant's rank, stars, devotion and weapon in its roll, and
+  a crew hand's roll unchanged; a page's own numbers and an unknown record ignored; one number and one swing bank a
+  revenant; a record read again; the save's weapon unworn; the record's bounds and odd shapes; `rv` on the wire.
 - `test/scenes/gscompanions.test.js` - a companion's blow up the server's socket with its number, species and feet;
   one from a companion no longer stood; a blow on an owned foe, and a room with no server, through the relay; the
   doors' reads; the dungeon's numbering at a first blow.
@@ -3483,7 +3501,6 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   strands, the Discipline's return) and a technique's rider on a blow that landed (`martialLanded`). The page keeps
   them for its own blows alone.
 - **A knelt revenant.** A kneel lists its species as a companion for the rest of the seat's stay, sworn or not.
-- **A companion's stand-in** is its species at the seat's level: a sworn revenant's rank, star and gear are not on it.
 
 - **A technique's backstab** is judged at its press on the page and at its blow on the server (`seatSwing`). So a
   foe that turns between the two is struck from behind on one and not on the other.
@@ -3639,9 +3656,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **The server's walls.** The server reads a dungeon's models without the client's seam patches (`patchSeams`).
   A spot or a fire by a patched model can differ from a client's.
 - **A companion's stand-in.** The server rolls a companion's blow from its species at the record's level, with
-  its own kit roll. It holds none of the companion's own kit, a revenant's stars or devotion, a place's scale, a
-  mentor's level, a blade's poison or a wind-up's weight. So a companion lands another blow on a server foe than
-  on a client host's.
+  its own kit roll, and lays a sworn revenant's strength on it. It holds none of a crew hand's own kit, a place's
+  scale, a mentor's level, a blade's poison, a sworn one's war cry or a wind-up's weight. So a companion can land
+  another blow on a server foe than on a client host's.
+- **A sworn revenant's record.** Its rank, stars, loyalty and kit are the save's, which the page writes. The server
+  holds them to the page's own bounds, and judges no other way how they were earned.
 - **A companion's foe.** A server foe a companion strikes turns on the companion's player, since the server holds
   no body for the companion. Its blows come off that player's count.
 - **A leech's credit.** The count credits the record's leech on each landing the server makes as the seat's: a
@@ -3649,7 +3668,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   credit is the larger. It is held to life steal's limit over three quarters of a second, not a whole one, since the
   line can bring two blows closer together than the page struck them.
 - **A companion since the save.** The server reads a seat's companions from its record. A companion taken since
-  the last save lands nothing on the server's foes, and neither does any companion of a seat with no record.
+  the last save lands nothing on the server's foes, and neither does any companion of a seat with no record. A held
+  revenant that knelt since lands as a plain one of its species until the save holds it. A rank, a star or a weapon
+  gained counts once the server reads a save that holds it: at the seat's next hello, or when its home asks for a
+  read. A moved pack makes the home ask, and a rank or a star alone does not (`src/net/realm/ownRead.js`).
 - **A companion's first blow.** The server builds a companion's stand-in at its first blow, so that blow lands only
   once the build is done.
 - **A body that rises.** The server runs no corpse prefab, so a body of its foes never rises, and a spell at the

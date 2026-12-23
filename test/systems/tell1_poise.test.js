@@ -117,7 +117,7 @@ test('TELL1: every multiplier of a foe\'s health writes what it stood - an elite
   wearDungeonMarks(dd, { elite: true });
   assert.equal(dd.healthMult, 2); assert.equal(kindHealth(dd), 40);
   assert.match(rd('src/scenes/riteHost.js'), /f\.entity\.healthMult = \(f\.entity\.healthMult \?\? 1\) \* RITE_SUMMONER_HEALTH;/);
-  assert.match(rd('src/systems/revenant/revenantCompanions.js'), /entity\.healthMult = \(entity\.healthMult \?\? 1\) \* \(1 \+ SWORN_HEALTH_PER_RANK \* rank\) \* starHealth;/);
+  assert.match(rd('src/systems/revenant/swornStrength.js'), /entity\.healthMult = \(entity\.healthMult \?\? 1\) \* rankHealth \* starHealth;/);
 });
 
 test('TELL1: a blow\'s class - blunt, axe, long blade, short blade, hands, claws, two-handed on top, an arrow, a spell\'s landing (its round nothing), a peer\'s, nothing else', () => {

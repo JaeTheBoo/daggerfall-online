@@ -6,8 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as acorn from 'acorn';
-import { readGsAlly } from '../../src/net/gsWire.js';
+import { readGsAlly, readGsAllyBlow } from '../../src/net/gsWire.js';
 import { createGsFoesHost, allyBlow, corpseSpell, gsAllyOf } from '../../src/scenes/gsFoesHost.js';
+import { allyFrame } from '../../src/scenes/gsAllyFrame.js';
 
 const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const AST = acorn.parse(D, { ecmaVersion: 'latest', sourceType: 'module' });
@@ -68,6 +69,18 @@ test('companions: while the server runs the foes, my companion\'s blow on a layo
   c.session.sendHit({ ...AL, i: 2, xs: 1 });
   assert.deepEqual(c.sent[1], { t: 'ally', i: 2, n: 7, m: 144, f: [1.23, 2, -3.46], xs: 1 }, 'a rest encounter by the room\'s number');
   assert.deepEqual(c.relay, [], 'the relay hears none of it');
+});
+
+test('companions: a sworn revenant\'s blow names its record, so two of one species are told apart; a crew hand\'s names none, and an id the server would not read is left off', () => {
+  const c = client({ foes: [companion({ _ownSeq: 7, revenantCompanion: 'riser' }), companion({ _ownSeq: 8, revenantCompanion: 'keen' })] });
+  c.host.welcome(true);
+  c.session.sendHit(AL);
+  c.session.sendHit({ ...AL, ac: 8 });
+  assert.deepEqual(c.sent.map((frame) => [frame.n, frame.rv]), [[7, 'riser'], [8, 'keen']]);
+  for (const frame of c.sent) assert.equal(readGsAllyBlow(frame).rv, frame.rv, 'as the server reads it');
+  const blow = { foe: 3, number: 7, feet: [1, 2, 3] };
+  assert.equal('rv' in allyFrame(companion(), blow), false, 'a crew hand');
+  for (const odd of ['', 'x'.repeat(65), 9]) assert.equal('rv' in allyFrame(companion({ revenantCompanion: odd }), blow), false, JSON.stringify(odd));
 });
 
 test('companions: a blow from a companion I no longer stand, or a dead one, is taken and dropped; a corpse spell at a server foe\'s body is dropped', () => {

@@ -4,7 +4,8 @@
 // server's foes as an `ally` frame: the foe, the companion's number, its species and its feet. The server takes no
 // damage from the client. It rolls the blow itself, as DFU rolls one foe's blow at another
 // (EnemyAttack.ApplyDamageToNonPlayer), from a stand-in of that species at the seat's level, and lands it as the
-// seat's own blow: the kill, the fighters, the wrath's clock and the loot's killer are the seat's.
+// seat's own blow: the kill, the fighters, the wrath's clock and the loot's killer are the seat's. A sworn revenant's
+// frame names its record, and its stand-in wears the strength that record holds (swornRecords.js).
 import { ENEMY_BASICS, enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
 import { makeEnemyEntity, loadEnemyCareer } from '../../src/characters/enemy/enemyEntity.js';
 import { MELEE_DISTANCE } from '../../src/characters/enemy/enemyMotor.js';
@@ -22,6 +23,7 @@ import { FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
 import { take } from './bucket.js';
 import { declaredMode } from './ledFoes.js';
 import { countRefusal, refusalReasons } from './refusalTally.js';
+import { standSworn, swornNamed } from './swornRecords.js';
 
 /** How much a companion's swing may bunch on the wire: two at once, as a seat's may. */
 export const ALLY_SWING_BANK = 2;
@@ -81,6 +83,9 @@ export function allySwingS(basics) {
   return Math.min(...rows.map((row) => row.length)) / PRIMARY_ATTACK_ANIM_SPEED;
 }
 
+/** The id of the revenant's record a blow names, or null for a crew hand's. */
+const revenantOf = (/** @type {{ rv?: string }} */ blow) => blow.rv ?? null;
+
 const ground = (/** @type {ArrayLike<number>} */ a, /** @type {ArrayLike<number>} */ b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 
 export class AllyBlows {
@@ -99,9 +104,10 @@ export class AllyBlows {
 
   /**
    * One `ally` frame: a seat's companion `blow.n`, of species `blow.m`, standing at `blow.f`, swings at foe `blow.i`.
+   * `blow.rv` names a sworn revenant's record.
    * Answers the damage that reached the foe, a promise of it while the companion's stand-in is still built, or null
    * for a blow refused or on no live foe.
-   * @param {any} seat @param {{ i: number, n: number, m: number, f: number[], xs?: true }} blow
+   * @param {any} seat @param {{ i: number, n: number, m: number, f: number[], xs?: true, sh?: true, sp?: number, rv?: string }} blow
    */
   blow(seat, blow, nowMs = this.foes.nowMs) {
     const foes = this.foes;
@@ -120,6 +126,8 @@ export class AllyBlows {
     const companion = this._companion(seat, state, blow, Math.min(COMPANION_SLOTS, listed ? kinds.length : COMPANION_SLOTS), nowMs);
     if (!companion) return this._refuse(seat, state, 'past its companion slots', nowMs);
     if (companion.species !== blow.m) return this._refuse(seat, state, 'a number another species holds', nowMs);
+    if (companion.revenant !== revenantOf(blow)) return this._refuse(seat, state, 'a number another companion holds', nowMs);
+    this._wears(seat, companion, swornNamed(seat, blow));
     if (ground(blow.f, body.pos) > CATCH_UP_M + ALLY_LEASH_SLACK_M) return this._refuse(seat, state, 'too far from its player', nowMs);
     if (blow.sp != null) return this._spell(seat, state, foe, companion, blow, nowMs);
     const shaft = blow.sh === true;
@@ -165,7 +173,7 @@ export class AllyBlows {
 
   /** The seat's companion `blow.n`, held or taken now: an idle one's slot is given up for it when the seat's are full. */
   _companion(seat, state, blow, slots, nowMs) {
-    const held = state.companions.get(blow.n);
+    const held = state.companions.get(blow.n) ?? this._renumbered(state, blow);
     if (held) return held;
     if (state.companions.size >= slots) {
       let idle = null;
@@ -174,20 +182,52 @@ export class AllyBlows {
       state.companions.delete(idle[0]);
     }
     const level = Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(seat.level ?? seat.sheet?.level ?? 1) || 1));
-    const companion = { species: blow.m, level, swingS: allySwingS(ENEMY_BASICS[blow.m]), bank: { n: ALLY_SWING_BANK, at: nowMs }, at: nowMs, entity: null, ready: Promise.resolve(null) };
-    companion.ready = this._standIn(blow.m, level).then(
-      (entity) => (companion.entity = entity),
-      (err) => {
-        this.foes.log(`ally: ${this.foes.key} could not stand a ${blow.m} for ${seat.name ?? '?'}: ${err?.message ?? err}`);
-        return null;
-      },
-    );
+    const companion = { species: blow.m, revenant: revenantOf(blow), sworn: null, level, swingS: allySwingS(ENEMY_BASICS[blow.m]), bank: { n: ALLY_SWING_BANK, at: nowMs }, at: nowMs, entity: null, ready: Promise.resolve(null) };
+    this._stand(seat, companion, swornNamed(seat, blow));
     state.companions.set(blow.n, companion);
     return companion;
   }
 
-  /** A companion's stand-in: its species built at the seat's level, with the kit the roster's build puts on a foe. */
-  async _standIn(species, level) {
+  /**
+   * The sworn revenant `blow` names, where the seat holds it under another number: its page stood it again, with a new
+   * one. It takes the new number with its swing bank, so one revenant never swings under two. Null for none.
+   */
+  _renumbered(state, blow) {
+    if (blow.rv == null) return null;
+    for (const [n, companion] of state.companions) {
+      if (companion.revenant !== blow.rv || companion.species !== blow.m) continue;
+      state.companions.delete(n);
+      state.companions.set(blow.n, companion);
+      return companion;
+    }
+    return null;
+  }
+
+  /** Stands `companion` again where the seat's record of it is another than its stand-in wears: the record was read again. */
+  _wears(seat, companion, sworn) {
+    if (companion.sworn !== sworn) this._stand(seat, companion, sworn);
+  }
+
+  /** Builds `companion`'s stand-in, with the strength of its record `sworn` where it is a sworn revenant. */
+  _stand(seat, companion, sworn) {
+    companion.sworn = sworn;
+    companion.entity = null;
+    companion.ready = this._standIn(companion.species, companion.level, sworn).then(
+      (entity) => {
+        // a stand-in built from a record read before this one is not its own any more
+        if (companion.sworn === sworn) companion.entity = entity;
+        return entity;
+      },
+      (err) => {
+        this.foes.log(`ally: ${this.foes.key} could not stand a ${companion.species} for ${seat.name ?? '?'}: ${err?.message ?? err}`);
+        return null;
+      },
+    );
+  }
+
+  /** A companion's stand-in: its species built at the seat's level, with the kit the roster's build puts on a foe, and a
+   *  sworn revenant's strength over them as its page's body wears it. */
+  async _standIn(species, level, sworn = null) {
     const foes = this.foes;
     const career = await loadEnemyCareer(species, foes.level.bytes);
     const entity = makeEnemyEntity(species, ENEMY_BASICS[species], career, level, foes.rolls);
@@ -195,6 +235,7 @@ export class AllyBlows {
     equipEnemy(entity, species, level, foes.rolls);
     // and the spells its kind casts, as the client's build gives them, for a companion's spell at a foe
     if (foes.spells?.book) assignEnemySpells(entity, foes.spells.book);
+    if (sworn) standSworn(entity, sworn);
     return entity;
   }
 

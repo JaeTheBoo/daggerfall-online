@@ -6,6 +6,7 @@
 // the server to roll from its stand-in (game-server/src/allyBlows.js): its page's own roll is shown and lands nothing.
 import { GS_FOE_CAST_ON_MAX, GS_SPELL_INDEX_MAX } from '../net/gsWire.js';
 import { isHealHealth } from '../systems/effects.js';
+import { allyFrame } from './gsAllyFrame.js';
 
 /** How long a companion's swing asked at a held foe answers the number its page's roll then resolves, in milliseconds. */
 export const COMPANION_ASKED_MS = 1000;
@@ -16,10 +17,6 @@ export const SELF_CAST_TAKEN_MS = 1000;
 /** Whether `striker` is a companion of this page's own, standing: a crew hand or a sworn revenant. */
 export const ownCompanion = (/** @type {any} */ striker) => !!striker && striker.companion != null && !striker.puppet && striker._ownFrom == null && !striker.dead;
 
-/** A companion's number on this page's lane, as the server keeps its stand-in by it: from one up. */
-const companionNumber = (/** @type {any} */ c) => [c.seq, c._ownSeq].find((n) => Number.isInteger(n) && n >= 1) ?? null;
-
-const centimetres = (/** @type {number} */ v) => Math.round(v * 100) / 100;
 /** A stock spell's index, as the wire names one, or null for a spell of no stock place. */
 const stockIndex = (/** @type {any} */ spell) => (Number.isInteger(spell?.index) && spell.index >= 0 && spell.index < GS_SPELL_INDEX_MAX && !spell.custom ? spell.index : null);
 
@@ -36,11 +33,9 @@ export function createGsFoeCasts({ send, held, inRoom, now = () => performance.n
   const leads = (/** @type {any} */ f) => !!f && !f.dead && held(f) && f._gsOwn === true;
 
   /** My companion `c`'s `ally` frame at held foe `f`, with its shaft or spell part; answers whether it went. */
-  function ally(/** @type {any} */ c, /** @type {any} */ f, /** @type {object} */ part) {
-    const n = companionNumber(c);
-    const at = c.ai?.feet ? inRoom(c.ai.feet) : null;
-    if (n == null || !Number.isInteger(c.mobileType) || !at) return false;
-    return send({ t: 'ally', i: f._gs, xs: 1, n, m: c.mobileType, f: at.map(centimetres), ...part });
+  function ally(/** @type {any} */ c, /** @type {any} */ f, /** @type {{ sh?: 1, sp?: number }} */ part) {
+    const frame = allyFrame(c, { foe: f._gs, encounter: true, feet: c.ai?.feet ? inRoom(c.ai.feet) : null, part });
+    return frame != null && send(frame);
   }
 
   return {

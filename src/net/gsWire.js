@@ -389,6 +389,8 @@ export const GS_REV_WOUNDS_MASK = 0x1ff;
 export const GS_REV_LESSONS_MASK = 0xffff;
 export const GS_REV_KEPT_MAX = 3;
 export const GS_REV_WEAK_MAX = 13;
+/** Whether `id` can name a revenant's record on the wire: some text, no longer than the most, with no control characters. */
+export const revenantIdOk = (/** @type {unknown} */ id) => typeof id === 'string' && id.length > 0 && id.length <= GS_REV_ID_MAX && !/[\u0000-\u001f\u007f]/.test(id);
 /** How many bits of `v` are set. */
 const bitsSet = (/** @type {number} */ v) => v.toString(2).split('1').length - 1;
 /** Whether `v` is a mask inside `most` with 1 to `kept` bits set. */
@@ -404,7 +406,7 @@ export function readGsRevenant(/** @type {any} */ frame) {
   const rv = frame?.rv;
   if (rv == null) return undefined;
   if (typeof rv !== 'object' || Array.isArray(rv) || frame.rl != null || frame.sb != null) return null;
-  if (typeof rv.id !== 'string' || !rv.id.length || rv.id.length > GS_REV_ID_MAX || /[\u0000-\u001f\u007f]/.test(rv.id)) return null;
+  if (!revenantIdOk(rv.id)) return null;
   if (!count(rv.rk) || rv.rk < 1 || rv.rk > GS_REV_RANK_MAX) return null;
   if (rv.wr != null && !(count(rv.wr) && rv.wr >= 1 && rv.wr <= GS_REV_WRATH_MAX)) return null;
   if (rv.wd != null && !maskOf(rv.wd, GS_REV_WOUNDS_MASK, GS_REV_KEPT_MAX)) return null;
@@ -651,14 +653,16 @@ export function readGsAlly(/** @type {any} */ frame) {
 
 /**
  * An `ally` frame as the server reads it: a swing (readGsAlly), or with `sh` 1 the companion's shaft that met the
- * foe, or with `sp` a spell of its kind's (its index in SPELLS.STD) whose area met it. Never both. Still no damage.
- * @returns {{ i: number, n: number, m: number, f: number[], xs?: true, sh?: true, sp?: number }|null}
+ * foe, or with `sp` a spell of its kind's (its index in SPELLS.STD) whose area met it. Never both. `rv` is the id of a
+ * sworn revenant's record, which the server reads its strength from; a crew hand has none. Still no damage.
+ * @returns {{ i: number, n: number, m: number, f: number[], xs?: true, sh?: true, sp?: number, rv?: string }|null}
  */
 export function readGsAllyBlow(/** @type {any} */ frame) {
   const blow = readGsAlly(frame);
   if (!blow || (frame.sh != null && frame.sh !== 1) || (frame.sh != null && frame.sp != null)) return null;
   if (frame.sp != null && !(count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX)) return null;
-  return { ...blow, ...(frame.sh === 1 ? { sh: /** @type {true} */ (true) } : {}), ...(frame.sp != null ? { sp: frame.sp } : {}) };
+  if (frame.rv != null && !revenantIdOk(frame.rv)) return null;
+  return { ...blow, ...(frame.sh === 1 ? { sh: /** @type {true} */ (true) } : {}), ...(frame.sp != null ? { sp: frame.sp } : {}), ...(frame.rv != null ? { rv: frame.rv } : {}) };
 }
 
 /** The most held foes one held foe's spell names (`fcast` `on`): an area's sphere, crowded. */

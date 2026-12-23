@@ -7,6 +7,7 @@
 // and the proof the server checks it by: a fall (`fl`) or a quest's kill of its own foe (`qk`). A power's own blow
 // (a follow-up, an arc, thorns) is the player's, though no swing, shaft or cast the server rolls: it is told as such.
 import { gsToldWhyPart, GS_TOLD_WHY } from '../net/gsWire.js';
+import { allyFrame } from './gsAllyFrame.js';
 import { ownCompanion } from './gsFoeCasts.js';
 
 /** The cause a pool's door names for its next landing on a foe, where the door's own words cannot say it. @type {WeakMap<object, 'fall'|'quest'|'charge'|'power'>} */
@@ -33,11 +34,6 @@ export function toldCause(/** @type {any} */ f) {
   return cause;
 }
 
-/** A companion's number on this page's lane, as the server keeps its stand-in by it: from one up. */
-const companionNumber = (/** @type {any} */ c) => [c.seq, c._ownSeq].find((n) => Number.isInteger(n) && n >= 1) ?? null;
-
-const centimetres = (/** @type {number} */ v) => Math.round(v * 100) / 100;
-
 /**
  * `send` puts a frame on the game server's socket; `inRoom(p)` answers a point of the page in the room's frame, or null;
  * `asked(c, f)` says whether companion `c`'s blow on `f` was asked of the server as it came due (gsFoeCasts.js).
@@ -61,10 +57,8 @@ export function createGsTold({ send, inRoom, asked = () => false }) {
       if (ownCompanion(striker) && (kind === 'melee' || kind === 'arrow') && !how?.round) {
         // a blow asked of the server as it came due has gone up already: this is only the page's own roll of it
         if (asked(striker, f)) return null;
-        const n = companionNumber(striker);
-        const at = striker.ai?.feet ? inRoom(striker.ai.feet) : null;
-        if (n == null || !Number.isInteger(striker.mobileType) || !at) return null;
-        return send({ t: 'ally', i: f._gs, xs: 1, n, m: striker.mobileType, f: at.map(centimetres), ...(kind === 'arrow' ? { sh: 1 } : {}) }) ? 'ally' : null;
+        const frame = allyFrame(striker, { foe: f._gs, encounter: true, feet: striker.ai?.feet ? inRoom(striker.ai.feet) : null, part: kind === 'arrow' ? { sh: 1 } : {} });
+        return frame && send(frame) ? 'ally' : null;
       }
       // a fall is judged by the drop the server saw, so where the foe came down goes up before it
       const down = cause === 'fall' && f.ai?.feet ? inRoom(f.ai.feet) : null;

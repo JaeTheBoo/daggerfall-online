@@ -262,9 +262,9 @@
   },
   {
     "name": "RVN11a-devoted-blows-unread",
-    "file": "src/systems/revenant/revenantCompanions.js",
-    "old": "  entity.damageScale =\n    (1 + SWORN_DAMAGE_PER_RANK * rank) *\n    (isDevoted(r.companion?.loyalty) ? DEVOTED.BLOWS : 1) *\n    rvnStatScale(stars, 'blows'); // RVN11 (22.1): a Devoted one's blows",
-    "new": "  entity.damageScale = (1 + SWORN_DAMAGE_PER_RANK * rank) * rvnStatScale(stars, 'blows'); // RVN11 (22.1): a Devoted one's blows",
+    "file": "src/systems/revenant/swornStrength.js",
+    "old": "  entity.damageScale = (1 + SWORN_DAMAGE_PER_RANK * rank) * devotion * rvnStatScale(stars, 'blows');",
+    "new": "  entity.damageScale = (1 + SWORN_DAMAGE_PER_RANK * rank) * rvnStatScale(stars, 'blows');",
     "tests": [
       "test/systems/revenant/rvn11a_loyalty.test.js"
     ]

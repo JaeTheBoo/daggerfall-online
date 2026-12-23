@@ -73,6 +73,8 @@ test('foe casts: my companion’s spell, swing and shaft at a held foe go up as 
     { t: 'ally', i: 8, xs: 1, n: 2, m: 144, f: [1.23, 0.5, 2], sh: 1 },
   ]);
   for (const frame of sent) assert.ok(readGsAllyBlow(frame), JSON.stringify(frame));
+  casts.companion(hand({ revenantCompanion: 'riser' }), f);
+  assert.equal(readGsAllyBlow(sent.at(-1)).rv, 'riser', 'a sworn revenant by its record');
   assert.equal(casts.asked(c, f), true);
   assert.equal(casts.asked(c, foe(9)), false, 'another foe');
   wait(COMPANION_ASKED_MS + 1);

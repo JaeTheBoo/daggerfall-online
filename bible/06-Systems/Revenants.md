@@ -104,6 +104,8 @@ champion foes it stands on, and the encounter roll it takes a share of. Every ru
 - `src/systems/revenant/unquietMark.js`, `revenantUnquiet.js` - the mark, ambitions, wounds, the hunt
 - `src/systems/revenant/revenantFate.js`, `revenantTrophy.js`, `revenantCompanions.js` - yield, kill, spare
 - `src/systems/revenant/revenantGear.js`, `revenantArts.js`, `revenantErrands.js`, `revenantStars.js` - the sworn
+- `src/systems/revenant/swornStrength.js` - a sworn one's rank, stars, loyalty and kit on its body, one rule for the
+  page and the game server (`11-Multiplayer/Server-Combat.md`)
 - `src/systems/revenant/errandRoad.js`, `errandList.js`, `errandServed.js`, `src/net/realm/errandBook.js` - an errand
   booked and paid by the home; `test/server/errand_played.test.js`
 - `src/systems/revenant/revenantFeud.js`, `revenantVoice.js`, `revenantPersonality.js` - memory and voice
