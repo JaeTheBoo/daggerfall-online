@@ -516,7 +516,7 @@
   {
     "name": "POWERS-no-thorns-on-a-served-swing",
     "file": "game-server/src/foes.js",
-    "old": "      seatThorns(this, seat, f, harm, nowMs);\n",
+    "old": "      seatThorns(this, seat, f, harm, nowMs, resolution);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_seatpowers.test.js"
@@ -543,7 +543,7 @@
   {
     "name": "POWERS-no-thorns-on-a-served-shaft",
     "file": "game-server/src/shots.js",
-    "old": "    seatThorns(room, seat, foe, harm, room.nowMs);\n",
+    "old": "    seatThorns(room, seat, foe, harm, room.nowMs, resolution);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_shotpowers.test.js"
@@ -561,7 +561,7 @@
   {
     "name": "POWERS-no-spite-on-a-served-blow",
     "file": "game-server/src/seatPowers.js",
-    "old": "    asSetSeat(seat.renown, () => setSpite(seat.sheet, f.entity, foeDamageScaled(f.entity, harm.dmg)));\n",
+    "old": "    asSetSeat(seat.renown, () => setSpite(seat.sheet, f.entity, took));\n",
     "new": "",
     "tests": [
       "test/server/gameserver_seatpowers.test.js"
@@ -617,8 +617,8 @@
   {
     "name": "POWERS-page-thorns-on-a-served-blow",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "  if (!served) lootThorns(entity, attacker);",
-    "new": "  lootThorns(entity, attacker);",
+    "old": "  if (!served) lootThorns(entity, attacker, took * armourTimes);",
+    "new": "  lootThorns(entity, attacker, took * armourTimes);",
     "tests": [
       "test/systems/servedpowers.test.js"
     ]

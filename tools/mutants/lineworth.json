@@ -1,0 +1,146 @@
+[
+  {
+    "name": "LINE-WORTH-thorns-at-their-points",
+    "file": "src/systems/loot/lineWorth.js",
+    "old": "  thorns: (/** @type {number} */ points) => thornsShare(points),\n",
+    "new": "",
+    "tests": [
+      "test/systems/lineworth.test.js"
+    ]
+  },
+  {
+    "name": "LINE-WORTH-all-thorns-past-the-hit",
+    "file": "src/systems/loot/lineWorth.js",
+    "old": "export const THORNS_SHARE_MOST = 100;",
+    "new": "export const THORNS_SHARE_MOST = 200;",
+    "tests": [
+      "test/systems/lineworth.test.js"
+    ]
+  },
+  {
+    "name": "LINE-WORTH-wellspring-at-its-old-worth",
+    "file": "src/systems/loot/lineWorth.js",
+    "old": "export const WELLSPRING_PER_POINT = 0.5;",
+    "new": "export const WELLSPRING_PER_POINT = 1;",
+    "tests": [
+      "test/systems/lineworth.test.js"
+    ]
+  },
+  {
+    "name": "LINE-WORTH-humanoids-doubled-too",
+    "file": "src/systems/loot/lineWorth.js",
+    "old": "humanoid: 1,",
+    "new": "humanoid: 2,",
+    "tests": [
+      "test/systems/lineworth.test.js"
+    ]
+  },
+  {
+    "name": "LINE-WORTH-the-cut-from-the-first-point",
+    "file": "src/systems/loot/lineWorth.js",
+    "old": "Math.max(0, points - RESIST_SAVE_POINTS)",
+    "new": "Math.max(0, points)",
+    "tests": [
+      "test/systems/lineworth.test.js"
+    ]
+  },
+  {
+    "name": "LINE-WORTH-the-cut-with-no-end",
+    "file": "src/systems/loot/lineWorth.js",
+    "old": "Math.min(RESIST_PAST_MOST, Math.max(0, points - RESIST_SAVE_POINTS) / RESIST_PAST_POINTS_PER_CENT)",
+    "new": "Math.max(0, points - RESIST_SAVE_POINTS) / RESIST_PAST_POINTS_PER_CENT",
+    "tests": [
+      "test/systems/lineworth.test.js"
+    ]
+  },
+  {
+    "name": "LINE-WORTH-the-throw-never-cut",
+    "file": "src/systems/spellcast.js",
+    "old": "scale: weakness * (1 - past / 100), past };",
+    "new": "scale: weakness, past };",
+    "tests": [
+      "test/systems/lineworth.test.js"
+    ]
+  },
+  {
+    "name": "LINE-WORTH-an-aetheric-piece-uncounted",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "    const past = resistPastCut(own + rolled);\n",
+    "new": "    const past = resistPastCut(rolled);\n",
+    "tests": [
+      "test/systems/lineworth.test.js"
+    ]
+  },
+  {
+    "name": "LINE-WORTH-the-card-compares-points",
+    "file": "src/systems/loot/lootRarity.js",
+    "old": "delta: carried.has(k) ? worthIn(mine, k) - worthIn(theirs, k) : null",
+    "new": "delta: carried.has(k) ? sumIn(mine, k) - sumIn(theirs, k) : null",
+    "tests": [
+      "test/systems/lineworth.test.js"
+    ]
+  },
+  {
+    "name": "LINE-WORTH-the-market-asks-the-typed-number",
+    "file": "src/net/marketAffixLaw.js",
+    "old": "pointsForWorth(line.id, line.param, worth, AFFIX_RANGES[line.id].legendary[1])",
+    "new": "worth",
+    "tests": [
+      "test/systems/lineworth.test.js"
+    ]
+  },
+  {
+    "name": "LINE-WORTH-the-stats-page-silent",
+    "file": "src/ui/statsCard.js",
+    "old": "past: immune ? 0 : (sc.past ?? 0) };",
+    "new": "past: 0 };",
+    "tests": [
+      "test/systems/lineworth.test.js"
+    ]
+  },
+  {
+    "name": "BEFORE-ARMOUR-the-overhaul-notes-nothing",
+    "file": "src/combat/pcaao.js",
+    "old": "  noteArmourCut(notes, unarmoured, damage);\n",
+    "new": "",
+    "tests": [
+      "test/combat/hitBeforeArmour.test.js"
+    ]
+  },
+  {
+    "name": "BEFORE-ARMOUR-the-struck-tail-silent",
+    "file": "src/combat/formulas.js",
+    "old": "tellPlayerStruck(attacker, target, damage, struckPart, beforeArmourTimes(notes));",
+    "new": "tellPlayerStruck(attacker, target, damage, struckPart);",
+    "tests": [
+      "test/combat/hitBeforeArmour.test.js"
+    ]
+  },
+  {
+    "name": "BEFORE-ARMOUR-lost-on-a-blow-held-back",
+    "file": "src/systems/sigil/sigilSetPowers.js",
+    "old": "at: _now(), armourTimes: b.armourTimes ?? 1 };",
+    "new": "at: _now(), armourTimes: 1 };",
+    "tests": [
+      "test/combat/hitBeforeArmour.test.js"
+    ]
+  },
+  {
+    "name": "BEFORE-ARMOUR-the-page-thorns-read-what-landed",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "lootThorns(entity, attacker, took * armourTimes);",
+    "new": "lootThorns(entity, attacker, took);",
+    "tests": [
+      "test/systems/loot4_procs.test.js"
+    ]
+  },
+  {
+    "name": "BEFORE-ARMOUR-a-seat-thorns-read-what-landed",
+    "file": "game-server/src/seatPowers.js",
+    "old": "lootThorns(seat.sheet, f.entity, took * beforeArmourTimes(resolution));",
+    "new": "lootThorns(seat.sheet, f.entity, took);",
+    "tests": [
+      "test/server/gameserver_seatpowers.test.js"
+    ]
+  }
+]

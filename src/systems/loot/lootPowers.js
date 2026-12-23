@@ -13,23 +13,24 @@
 //               blow of the weapon in hand at a foe - none on a foe
 //               IMMUNE to it, half on one that RESISTS (the career's
 //               own word, spellcast.js careerTolerance)
-//   slayer      the BLOW modifier: that much more (%) of the weapon in
-//               hand's blow at its kind of foe (DFU's own four groups:
-//               combat/formulas.js enemyEntityGroup)
+//   slayer      the BLOW modifier: its worth more (%, lineWorth.js) of the
+//               weapon in hand's blow at its kind of foe (DFU's own four
+//               groups: combat/formulas.js enemyEntityGroup)
 //   leech       a STRIKE listener (the blow that LANDED, its final
 //               damage): that share of it heals me, the fraction carried,
 //               a weapon's lines and gems summed under LEECH_CAP (BAL7)
 //   thorns      a LANDED-BLOW listener (sigilSetPowers.js - the one law
 //               of a foe's blow that took my health): the foe takes that
-//               much back, all I wear summed under THORNS_CAP - and never
-//               its last point (BAL5, playerDoor.js paidBack)
+//               share of the hit back, as it was before my armour, all I
+//               wear summed under THORNS_SHARE_MOST - and never its last
+//               point (BAL5, playerDoor.js paidBack)
 //   focus       a CAST COST modifier: that share off my spells'
 //               magicka, all I wear summed under FOCUS_CAP
 //   potency     BAL9c, a SPELL POWER modifier (systems/spell/spellPower.js):
 //               that share more of my damage spell's landing at a foe,
 //               all I wear summed under POTENCY_CAP
 //   wellspring  BAL9c, a KILL listener: that share of my magicka back,
-//               all I wear summed under WELLSPRING_CAP
+//               all I wear summed under WELLSPRING_MOST
 //
 // LOOT5 (section 7): EVERY LEGENDARY A POWER - the records' own (systems/
 // lootRarity.js LEGENDARY_POWERS), done here through the same seams and a
@@ -110,11 +111,8 @@ import { regenShare } from '../courtRules.js'; // AUDIT WORLD-EVENTS L1-3: Hist-
 import { MENDING_KIND, mendingWakes, mendingRoundHeal } from './titansMending.js';
 import { healthCountedByServer } from '../../net/gsHealthCounted.js';
 import { t } from '../textManager.js';
+import { lineWorth, slayerShare, THORNS_SHARE_MOST, WELLSPRING_MOST } from './lineWorth.js'; // what a line's points pay
 
-/** All the thorns a wearer's pieces sum to, at most, a blow. BAL5 (bible/05-Combat/Balance-Arc.md section 11): 10, the
- *  top of a Legendary line's band and a Legendary sear's own most - it was 25, a whole endgame swing paid back on every
- *  blow that landed, past every foe's armour and the metal it asks of a weapon (an Ancient Lich killed by standing still). */
-export const THORNS_CAP = 10;
 /** All the focus a wearer's pieces sum to, at most (%). */
 export const FOCUS_CAP = 30;
 /** LOOT5: all the loot takes off a spell's magicka, focus and powers together, at most (%). */
@@ -122,16 +120,13 @@ export const SPELL_CUT_MOST = 50;
 /** CAST-SPEED: all the casting speed a wearer's pieces sum to, at most (%). */
 export const CAST_SPEED_CAP = 30;
 /** BAL7 (bible/05-Combat/Balance-Arc.md section 13): all the leech a weapon's lines and gems sum to, at most (%) - the
- *  top of a Legendary line's band, as THORNS_CAP is. Summed uncapped, an Exalted line and a Perfect Emerald healed 17% of
+ *  top of a Legendary line's band. Summed uncapped, an Exalted line and a Perfect Emerald healed 17% of
  *  every landed blow, and the heal grew with every point of offence: the measured kit without a guard went from 6.6
  *  Ancient Liches in a Dragon's Den before it fell to 49.7. */
 export const LEECH_CAP = 10;
 // BAL9c's two caps, in their one home (AUDIT POTION-MIGHT D8 - systems/powerBlows.js): the account's judge reads them
 import { POTENCY_CAP, SPELL_POWER_MOST } from '../powerBlows.js';
 export { POTENCY_CAP, SPELL_POWER_MOST };
-/** BAL9c: all the wellspring a wearer's pieces sum to, at most (% of my magicka a kill) - LEECH_CAP's 10, the caster's
- *  leech (Soul Siphon's 15 is the Legendary's own, beside it). */
-export const WELLSPRING_CAP = 10;
 
 /** My own powers: the local player's, or a player's record a game server rolls from (ownPowers.js). */
 const mine = ownPowers;
@@ -155,9 +150,12 @@ export const leechOf = (held) =>
   );
 /** What MY entity wears - the equip table's pieces. */
 export const wornPieces = (entity) => (entity ? countedPieces(equipTableOf(entity).filter(Boolean)) : []); // FOX-STACK: a Legendary's lines once
-/** A kind's lines summed over everything worn. */
+/** A kind's lines summed over everything worn, each at what it pays (lineWorth.js). */
 export const wornSum = (entity, id) =>
-  wornPieces(entity).reduce((n, it) => n + linesOf(it, id).reduce((m, a) => m + a.value, 0), 0);
+  wornPieces(entity).reduce((n, it) => n + linesOf(it, id).reduce((m, a) => m + lineWorth(id, a.param, a.value), 0), 0);
+/** The per cent of my maximum magicka the wellspring lines I wear give back on a kill, held to WELLSPRING_MOST (Soul
+ *  Siphon's is the Legendary's own, beside it). */
+export const wellspringOf = (entity) => Math.min(WELLSPRING_MOST, wornSum(entity, 'wellspring'));
 
 /** The kind of foe a slayer's edge reads - DFU's own four groups (FormulaHelper.GetEnemyGroup): a class foe (the Human
  *  affinity) a humanoid, a monster by its career (a vampire undead, a dragonling an animal, an orc a humanoid); an
@@ -324,7 +322,7 @@ export function lootBlow(weapon, damage, attacker, target, info) {
   let pct = 0,
     flat = 0;
   const held = weapon ?? info?.wraps ?? null; // HAND-WRAPS: a fist's blow carries its wraps' lines and powers (combat/formulas.js)
-  for (const a of linesOf(held, 'slayer')) if (a.param === group) pct += a.value;
+  for (const a of linesOf(held, 'slayer')) if (a.param === group) pct += slayerShare(a.param, a.value);
   for (const a of linesOf(held, 'elemental')) flat += Math.floor(a.value * elementShare(target, a.param));
   // LOOT5: the powers that ride this blow
   const now = _now();
@@ -582,7 +580,7 @@ function quake(target, amount, metres, word) {
 /** A FOE'S BLOW TOOK MY HEALTH (sigilSetPowers.js registerPlayerBlowLanded): the thorns I wear, summed under the cap,
  *  back to the foe that struck - through its own pool's door (systems/playerDoor.js), never its last point (BAL5: the
  *  kill is mine to take, never the thorns'). */
-export function lootLanded(entity, attacker, took, served = false) {
+export function lootLanded(entity, attacker, took, served = false, armourTimes = 1) {
   if (!here(entity) || !(took > 0) || !attacker || attacker.isPlayer) return;
   _s.foeHitLanded = true;
   // LOOT5: the powers a landed blow arms - Dawnward's charge, Bedrock's stack, the Hex on the foe that struck
@@ -595,14 +593,16 @@ export function lootLanded(entity, attacker, took, served = false) {
     } else if (p.kind === 'hex') _hexed.set(attacker, now + p.seconds);
   }
   // a blow a game server rolled is paid back there, from the same thorns
-  if (!served) lootThorns(entity, attacker);
+  if (!served) lootThorns(entity, attacker, took * armourTimes);
 }
-/** The thorns `entity` wears, summed under the cap, back to the foe whose blow took its health - through the door,
- *  never its last point. Rolled where the foe's blow was rolled: on the page, or on a game server from the record. */
-export function lootThorns(entity, attacker) {
-  if (!mine(entity) || !attacker || attacker.isPlayer) return;
-  const n = Math.min(THORNS_CAP, wornSum(entity, 'thorns'));
-  if (n <= 0) return;
+/** The thorns `entity` wears, summed under THORNS_SHARE_MOST: that share of `hit`, the foe's blow as it was before
+ *  armour, back to the foe through the door, never its last point. Rolled where the foe's blow was rolled: on the page,
+ *  or on a game server from the record. */
+export function lootThorns(entity, attacker, hit) {
+  if (!mine(entity) || !attacker || attacker.isPlayer || !(hit > 0)) return;
+  const share = Math.min(THORNS_SHARE_MOST, wornSum(entity, 'thorns'));
+  if (share <= 0) return;
+  const n = Math.max(1, Math.round((hit * share) / 100));
   const door = playerDoor();
   const f = door?.foes().find((x) => x.entity === attacker);
   const back = f && !f.dead ? paidBack(f, n) : 0;
@@ -800,8 +800,8 @@ export function lootKill(foe) {
   if (!foe || neverCounts(foe)) return;
   const door = playerDoor();
   const me = door?.player?.() ?? playerEntity;
-  // BAL9c: the wellspring lines I wear - that share of my magicka back, summed under the cap (Soul Siphon's own door)
-  const well = mine(me) ? Math.min(WELLSPRING_CAP, wornSum(me, 'wellspring')) : 0;
+  // BAL9c: the wellspring lines I wear - that share of my magicka back (Soul Siphon's own door)
+  const well = mine(me) ? wellspringOf(me) : 0;
   if (well > 0 && me.maxMagicka > 0) gainMana(me, (me.maxMagicka * well) / 100);
   const powers = wornPowers(me);
   if (!powers.length) return;

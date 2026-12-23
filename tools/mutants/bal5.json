@@ -1,9 +1,9 @@
 [
   {
-    "name": "BAL5-the-thorns-cap-at-25",
+    "name": "BAL5-the-thorns-limit-lifted",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "export const THORNS_CAP = 10;",
-    "new": "export const THORNS_CAP = 25;",
+    "old": "  const share = Math.min(THORNS_SHARE_MOST, wornSum(entity, 'thorns'));",
+    "new": "  const share = wornSum(entity, 'thorns');",
     "tests": [
       "test/systems/bal5_blowback.test.js",
       "test/systems/loot4_procs.test.js"

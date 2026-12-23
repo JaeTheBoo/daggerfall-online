@@ -14,7 +14,7 @@
 
 import { dice100 } from '../combat/formulas.js';
 import { liveStat } from './statMods.js'; // F9: MagicResist reads the LIVE willpower
-import { entityResistMod } from './entityMods.js'; // RF1: the port's resistance channel rides the saving throw
+import { entityResistMod, entityResistPast } from './entityMods.js'; // RF1: the port's resistance channel rides the saving throw
 import { weaknessOn, diseaseWard } from './spell/potionEffects.js'; // a potion's Weakness, and its Resist Common Disease
 import { magicResist } from '../combat/formulas.js'; // U10
 import { raceById, raceByKey } from './races.js'; // AUDIT 18: the racial saving-throw block
@@ -143,8 +143,9 @@ const WEAK_ELEMENT_FLAGS = Object.freeze([
 ]);
 const WEAK_STATUS_FLAGS = Object.freeze([EFFECT_FLAGS.Paralysis, EFFECT_FLAGS.Disease, EFFECT_FLAGS.Poison]);
 
-/** The saving throw's chance before its roll: `{ immune, chance, scale }`. The chance is 5..95, or 100 when immune
- *  (a player is only by race or curse). The scale is what a Critical Weakness multiplies a landed share by. It is the
+/** The saving throw's chance before its roll: `{ immune, chance, scale, past }`. The chance is 5..95, or 100 when immune
+ *  (a player is only by race or curse). The scale multiplies a landed share: a Critical Weakness raises it, and worn
+ *  resistance past what the save uses lowers it, by `past` per cent. It is the
  *  whole of savingThrow's law but the dice, so the Stats page and the throw never disagree. The Elemental Resistance
  *  effects' own chance (elementalResistanceChance) is tested ahead of it, apart. */
 export function savingChance(element, effectFlags, target, modifier = 0, pierce = 0) {
@@ -215,7 +216,10 @@ export function savingChance(element, effectFlags, target, modifier = 0, pierce 
   const weak = (flag) =>
     target.isPlayer && (effectFlags & flag) !== 0 && careerTolerance(career, flag) === 'CriticalWeakness';
   if (WEAK_STATUS_FLAGS.some(weak)) saving = Math.max(5, saving - CRITICAL_WEAKNESS_STATUS_SAVE);
-  return { immune: false, chance: saving, scale: WEAK_ELEMENT_FLAGS.some(weak) ? CRITICAL_WEAKNESS_DAMAGE_SCALE : 1 };
+  // the resistance the save has no use for takes its share off what lands
+  const past = entityResistPast(target, resistNames);
+  const weakness = WEAK_ELEMENT_FLAGS.some(weak) ? CRITICAL_WEAKNESS_DAMAGE_SCALE : 1;
+  return { immune: false, chance: saving, scale: weakness * (1 - past / 100), past };
 }
 
 /** PVP-WARD: what of a spell a saving chance of `saving` lets land on average, per cent - savingThrow's dice summed (a
@@ -229,7 +233,7 @@ export function savingLands(saving) {
 /** PVP-WARD: the effect flag a spell of `element` saves with (ELEMENT_EFFECT_FLAG). */
 export const elementFlag = (element) => ELEMENT_EFFECT_FLAG[element] ?? EFFECT_FLAGS.Magic;
 
-/** The share of an effect that lands on `target`, per cent: 0..100, times a Critical Weakness's scale (savingChance). */
+/** The share of an effect that lands on `target`, per cent: 0..100, times savingChance's scale. */
 export function savingThrow(element, effectFlags, target, modifier = 0, rolls = Math.random, pierce = 0) {
   // X1: ELEMENTAL RESISTANCE comes FIRST and is absolute - DFU tests
   // the resistance flag at the very top of SavingThrow (FH:1442-1452)

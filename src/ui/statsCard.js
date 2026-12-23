@@ -18,6 +18,7 @@ import { PIXEL_STACK } from './pixelifyFive.js'; // the Enhanced Plus face: Pixe
 import { temperatureStatRows, boonStatRows } from './temperatureCard.js'; // TEMP-UI: the felt temperature's parts; AUDIT SURV-BOONS C13: and the boons
 import { savingChance, wardChance, ELEMENTS, EFFECT_FLAGS } from '../systems/spellcast.js'; // STATS-RESIST: the saving throw's own law
 import { countsAsText } from './attributeText.js';
+import { RESIST_SAVE_POINTS } from '../systems/loot/lineWorth.js';
 import { t, localizedText } from '../systems/textManager.js'; // L10N4: the card's words in the player's language; the attributes are DFU's own
 
 const FLIP_MS = 900;
@@ -390,7 +391,10 @@ export function buildStatsPage(entity, repaint, opts = {}) {
     pl.title = r.immune
       ? `${r.label}: immune`
       : `${r.label}: ${r.save}% to resist${r.ward ? `, and a ${r.ward}% chance to block it outright first` : ''}` +
-        (r.weak ? `. ${t('stats.critWeak', 'Critical Weakness: what lands does double damage.')}` : '');
+        (r.weak ? `. ${t('stats.critWeak', 'Critical Weakness: what lands does double damage.')}` : '') +
+        (r.past
+          ? `. ${t('stats.resistPast', 'Your resistance past {limit} cuts what lands by {cut}%.', { limit: RESIST_SAVE_POINTS, cut: r.past })}`
+          : '');
     pillsR.append(pl);
   }
   rs.append(pillsR);
@@ -475,8 +479,9 @@ function safeName(item) {
     return item?.name ?? '';
   }
 }
-/** STATS-RESIST: the seven harms a saving throw is asked against, each `{ label, save, ward, total, immune }` - `total`
- *  the chance it is turned away at all (the ward first, then the throw). */
+/** STATS-RESIST: the seven harms a saving throw is asked against, each `{ label, save, ward, total, immune, past }` -
+ *  `total` the chance it is turned away at all (the ward first, then the throw), `past` the per cent worn resistance past
+ *  the save takes off what lands. */
 export const RESIST_ROWS = Object.freeze([
   ['Fire', ELEMENTS.Fire, EFFECT_FLAGS.Fire],
   ['Frost', ELEMENTS.Frost, EFFECT_FLAGS.Frost],
@@ -488,7 +493,7 @@ export const RESIST_ROWS = Object.freeze([
 ]);
 export function resistanceRows(entity) {
   return RESIST_ROWS.map(([label, element, flag]) => {
-    let sc = { immune: false, chance: 50, scale: 1 };
+    let sc = { immune: false, chance: 50, scale: 1, past: 0 };
     try {
       sc = savingChance(element, flag, entity);
     } catch {
@@ -497,7 +502,15 @@ export function resistanceRows(entity) {
     const ward = Math.max(0, Math.min(100, Math.round(wardChance(entity, element, flag) || 0)));
     const total = sc.immune ? 100 : Math.round(100 - (100 - ward) * (1 - sc.chance / 100));
     const immune = sc.immune || ward >= 100;
-    return { label, save: sc.chance, ward, total, immune, weak: !immune && sc.scale > 1 };
+    return {
+      label,
+      save: sc.chance,
+      ward,
+      total,
+      immune,
+      weak: !immune && sc.scale > 1,
+      past: immune ? 0 : (sc.past ?? 0),
+    };
   });
 }
 

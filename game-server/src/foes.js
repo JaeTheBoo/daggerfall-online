@@ -549,7 +549,7 @@ export class RoomFoes {
       Object.assign(harm, dodgingWords(resolution, harm.dmg));
       if (hits.length) harm.mh = hits;
       this.vitals.harm(seat, f, harm.dmg, nowMs, harm);
-      seatThorns(this, seat, f, harm, nowMs);
+      seatThorns(this, seat, f, harm, nowMs, resolution);
     }
     seat.send?.(harm);
     return harm;

@@ -2079,7 +2079,8 @@ the seat as `fu`, with the power's name, and the page shows it as its own follow
 
 **A power on a foe's blow the server rolled.** A foe's blow or shaft the server rolled and counted pays back the
 thorns the seat wears (`seatThorns`, `lootThorns`) and Spite of the Spurned's share (`setSpite`), never a foe's last
-point. Spite's share is of what the count took, at the foe's own scale. The page marks such a blow
+point. Spite's share is of what the count took, at the foe's own scale. The thorns' share is of that hit as it was
+before the seat's armour, which the roll's resolution carries (`beforeArmourTimes`). The page marks such a blow
 (`servedPlayerBlow`) and pays neither for it.
 
 **Why a number is told.** The page names why it tells a number (`wy`, `src/net/gsWire.js` `GS_TOLD_WHY`, from the

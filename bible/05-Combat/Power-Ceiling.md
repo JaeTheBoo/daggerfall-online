@@ -11,6 +11,9 @@ wearing.
   `src/systems/loot/lootRarity.js`). The tops by kind: damage 40, armour 20, attribute 15, resistance 50, skill 30,
   carrying capacity 50, elemental 10, leech 10, thorns 10, focus 10, slayer 30, standing 8, warmth 10, weatherproof 50,
   casting speed 15, potency 15, wellspring 10, technique 50; a weapon's sigil 12.
+- **What a point pays.** The tops above are points, and points are what a piece keeps. Thorns, wellspring, slayer and
+  resistance past the saving throw pay by a table (`src/systems/loot/lineWorth.js`, `Balance-Arc.md`). A higher worth
+  is a stronger number, so it needs the owner's approval as a band does.
 - **The ladder** has seven rungs: Common, Magic, Rare, Legendary, Aetheric, Artifact, Gilded. Three are rolled bands
   (Magic, Rare, Legendary); nothing has a band above Legendary.
 - **Power numbers.** Every number a Legendary, Gilded or set power, a path or a Firmament channel carries has a role
@@ -55,6 +58,10 @@ wearing.
 - Armour points cut damage: points / (points + 100) off a blow on their part, in place of their points off the chance
   to be hit (`Balance-Arc.md`; the owner approved it). The most one line gives, 20 points, takes a sixth. No line, band
   or rung moves.
+- What a thorns, a slayer and a resistance line pay (`Balance-Arc.md`; the owner approved it): thorns 10 to 50% of a
+  foe's hit, a slayer line double against the undead, Daedra and animals, and resistance past 45 up to 20% off what
+  lands. No line's points, band or rung moves. The loot's top on a blow stays +240%, so a kit whose doubled slayer line
+  would pass it is cut there.
 
 ## Code and tests
 

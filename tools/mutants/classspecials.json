@@ -2,8 +2,8 @@
   {
     "name": "CLASS-SPECIALS-weakness-doubles-nothing",
     "file": "src/systems/spellcast.js",
-    "old": "scale: WEAK_ELEMENT_FLAGS.some(weak) ? CRITICAL_WEAKNESS_DAMAGE_SCALE : 1 };",
-    "new": "scale: 1 };",
+    "old": "WEAK_ELEMENT_FLAGS.some(weak) ? CRITICAL_WEAKNESS_DAMAGE_SCALE : 1;",
+    "new": "1;",
     "tests": [
       "test/systems/classspecials_effects.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "CLASS-SPECIALS-stats-page-silent",
     "file": "src/ui/statsCard.js",
-    "old": "weak: !immune && sc.scale > 1 };",
-    "new": "weak: false };",
+    "old": "weak: !immune && sc.scale > 1,",
+    "new": "weak: false,",
     "tests": [
       "test/systems/classspecials_effects.test.js"
     ]

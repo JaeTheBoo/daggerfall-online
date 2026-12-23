@@ -9,6 +9,7 @@ import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
+import { noteArmourCut } from '../../src/combat/hitBeforeArmour.js';
 import { readGsHit, readGsFollowUp, GS_FOLLOW_UP_WORD_MAX } from '../../src/net/gsWire.js';
 import { setPlayerDoor, playerDoor } from '../../src/systems/playerDoor.js';
 import { FOLLOW_UP_WORD_MAX } from '../../game-server/src/seatPowers.js';
@@ -107,7 +108,7 @@ test('seat powers: the thorns a seat wears go back to the foe whose blow the ser
   const seat = wearer(plate(102, [{ id: 'thorns', value: 6 }]), plate(107, [{ id: 'thorns', value: 6 }]));
   const harm = foes.blow(f, seat, 1000);
   assert.ok(harm.dmg > 0 && harm.w > 0, 'a blow the count took');
-  assert.equal(f.entity.health, 490, 'twelve worn, ten back: the cap');
+  assert.equal(f.entity.health, 494, 'two lines of 35%: 70% of the 8 it struck for, rounded');
   assert.equal(f.by, seat);
   f.entity.health = 4;
   foes.blow(f, seat, 2000);
@@ -118,6 +119,19 @@ test('seat powers: the thorns a seat wears go back to the foe whose blow the ser
   f.entity.health = 300;
   foes.blow(f, bare, 4000);
   assert.equal(f.entity.health, 300, 'a seat that wears none pays none back');
+});
+
+test('seat powers: a seat\'s thorns answer the foe\'s hit as it was before the seat\'s armour cut it', { skip }, async (t) => {
+  const { foes, used: [f] } = await room([[1.5, 0, 0]]);
+  inReach(f);
+  registerFormulaOverride('calculateAttackDamage', (_attacker, _target, { notes }) => {
+    noteArmourCut(notes, 40, 10);
+    return 10;
+  });
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  const seat = wearer(plate(102, [{ id: 'thorns', value: 10 }]));
+  assert.equal(foes.blow(f, seat, 1000).dmg, 10, 'a hit of 40 that the armour cut to 10');
+  assert.equal(f.entity.health, 480, 'half of the 40');
 });
 
 test('seat powers: a blow the count did not take pays no thorns back - a staff member under /god, a seat out of the fight', { skip }, async (t) => {

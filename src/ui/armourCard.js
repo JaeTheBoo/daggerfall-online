@@ -270,7 +270,11 @@ export function lineCompareBlock(entity, item, wear = undefined) {
             r.delta > 0 ? `▲${r.delta}` : r.delta < 0 ? `▼${-r.delta}` : '=',
           ),
     );
-    if (r.resist) li.append(el('span', 'cmp-note', `${r.resist.now}% → ${r.resist.then}% counts`));
+    if (r.resist) {
+      const { now, then, cutNow, cutThen } = r.resist;
+      const cut = cutNow || cutThen ? `, damage cut ${cutNow}% → ${cutThen}%` : '';
+      li.append(el('span', 'cmp-note', `${now}% → ${then}% counts${cut}`));
+    }
     ul.append(li);
   }
   for (const t of lines.lost) {

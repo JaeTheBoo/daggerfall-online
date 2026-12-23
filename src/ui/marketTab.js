@@ -113,7 +113,7 @@ import { goodItemOf } from '../systems/tradePack.js'; // MARKET-LOOK: a pack's p
 import { itemLongName } from '../systems/item/itemInfo.js';
 import { walledText } from './storesWalled.js'; // RPT1026-MARKET STORES-SAID: what a listing may not take, said
 import { isStolen, stolenTag, stolenLine } from '../systems/stolenGoods.js'; // RPT1026-LEDGERLAW: a stolen piece said so where another player buys it
-import { marketAffixLines, marketAffixLine } from '../net/marketAffixLaw.js'; // the Goods searched by affix
+import { marketAffixLines, marketAffixLine, pointsAsked } from '../net/marketAffixLaw.js'; // the Goods searched by affix
 /** The views searched by affix: the Goods, and made pieces (a Master's work's lines). */
 const AFFIX_VIEWS = ['goods', 'crafted', 'auctions'];
 import { typedField } from './workSift.js'; // AUDIT BOARD-SIFT: a search read once its word is whole
@@ -464,12 +464,9 @@ export function createMarketTab(m, ui) {
       ...(AFFIX_VIEWS.includes(st.view) && st.affixes.some(Boolean)
         ? {
             affixes: st.affixes
-              .filter((a) => a !== null)
-              .map((a) => ({
-                id: marketAffixLine(a.key)?.id,
-                param: marketAffixLine(a.key)?.param ?? null,
-                min: a.min,
-              })),
+              .map((a) => ({ line: marketAffixLine(a?.key), min: a?.min ?? 1 }))
+              .filter(({ line }) => line !== null)
+              .map(({ line, min }) => ({ id: line.id, param: line.param, min: pointsAsked(line, min) })),
           }
         : {}),
     };

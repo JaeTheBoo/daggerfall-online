@@ -77,24 +77,23 @@ test('BAL5 paidBack: a blow paid back takes what it would, never a foe\'s last p
   assert.equal(paidBack({ entity: {} }, 6), 6, 'a record that says no health is taken at its word');
 });
 
-test('BAL5 THE THORNS: all I wear, at most 10 a blow (it was 25) - and an Ancient Lich left to strike me is worn to its last point and never killed: the kill is mine (mutants: the cap at 25; the thorns past the floor; the floor at 0)', () => {
+test('BAL5 THE THORNS: all I wear, at most the whole of a hit - and an Ancient Lich left to strike me is worn to its last point and never killed: the kill is mine (mutants: the limit lifted; the thorns past the floor; the floor at 0)', () => {
   fresh();
-  assert.equal(LP.THORNS_CAP, 10);
   const me = player();
   wear(me, plate(102, [{ id: 'thorns', value: 6 }]));
   wear(me, plate(107, [{ id: 'thorns', value: 6 }]));
   wear(me, plate(104, [{ id: 'thorns', value: 6 }]));
-  assert.equal(LP.wornSum(me, 'thorns'), 18, 'three Rare lines, summed');
+  assert.equal(LP.wornSum(me, 'thorns'), 105, 'three Rare lines of 35%, summed');
   const lich = ancientLich();
-  lich.health = 47;
+  lich.health = 300;
   const rec = { name: 'lich', entity: lich, dead: false };
   const d = door([rec]);
   struck(me, lich, 80);
-  assert.deepEqual(d.hurts, [10], 'eighteen worn, ten back: the cap');
+  assert.deepEqual(d.hurts, [80], '105% worn, the hit itself back: the limit');
   for (let i = 0; i < 40; i++) struck(me, lich, 80);
   assert.equal(lich.health, 1, 'worn down to its last point');
   assert.equal(rec.dead, false, 'and never killed by standing still');
-  assert.deepEqual(d.hurts, [10, 10, 10, 10, 6], 'ten a blow while it has room, then what is left over its last point, then nothing');
+  assert.deepEqual(d.hurts, [80, 80, 80, 59], 'the hit back while it has room, then what is left over its last point, then nothing');
 });
 
 test('BAL5 SPITE OF THE SPURNED: its share of what a blow took, back - and never the kill (mutants: Spite past the floor)', () => {

@@ -79,6 +79,7 @@ export const EMPTY_MODS = Object.freeze({
   stats: Object.freeze({}),
   skills: Object.freeze({}),
   resist: Object.freeze({}),
+  resistPast: Object.freeze({}), // per cent off what still lands of an element (lootRarity.js affixFold)
   weightMult: 0,
   standing: Object.freeze(new Array(STANDING_CHANNELS).fill(0)),
   ...Object.fromEntries(WARDROBE_CHANNELS.map((k) => [k, 0])),
@@ -91,6 +92,7 @@ export const newMods = () => ({
   stats: {},
   skills: {},
   resist: {},
+  resistPast: {},
   weightMult: 0,
   standing: new Array(STANDING_CHANNELS).fill(0),
   ...Object.fromEntries(WARDROBE_CHANNELS.map((k) => [k, 0])),
@@ -172,6 +174,8 @@ export function computeEntityMods(entity) {
     for (const [k, v] of Object.entries(m.stats ?? {})) out.stats[k] = (out.stats[k] ?? 0) + (v | 0);
     for (const [k, v] of Object.entries(m.skills ?? {})) out.skills[k] = (out.skills[k] ?? 0) + (v | 0);
     for (const [k, v] of Object.entries(m.resist ?? {})) out.resist[k] = (out.resist[k] ?? 0) + (v | 0);
+    for (const [k, v] of Object.entries(m.resistPast ?? {}))
+      out.resistPast[k] = (out.resistPast[k] ?? 0) + (Number(v) || 0);
     out.weightMult += Number(m.weightMult) || 0;
     if (Array.isArray(m.standing))
       for (let g = 0; g < STANDING_CHANNELS; g++) out.standing[g] += Number(m.standing[g]) || 0; // LOOT14
@@ -215,6 +219,9 @@ export function entityResistMod(entity, elements) {
   for (const el of elements ?? []) if (r?.[el]) out += r[el];
   return out;
 }
+/** The per cent worn resistance past the saving throw takes off what lands of a spell of `elements`: the most of them. */
+export const entityResistPast = (entity, elements) =>
+  Math.max(0, ...(elements ?? []).map((el) => entityModsOf(entity).resistPast?.[el] ?? 0));
 /** What the striker's gear adds to a weapon's own roll before its modifiers (systems/weaponMastery.js
  *  weaponGearAdd registers it; both cores read it here, off the import cycle a direct read would make). */
 let _rollAdd = null;

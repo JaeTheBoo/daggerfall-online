@@ -95,7 +95,7 @@ test('shot powers: a foe\'s shaft the server flew into a seat in thorned plate p
   assert.ok(foes.shots.foeLoose(f, { seat }, 1000));
   fly(foes, [seat]);
   assert.ok(seat.sent.some((m) => m.t === 'harm' && m.dmg > 0 && m.w), 'the shaft took the seat\'s health');
-  assert.equal(f.entity.health, 496, 'its thorns back');
+  assert.equal(f.entity.health, 498, 'its thorns back: 25% of the shaft\'s 6, rounded');
   assert.equal(f.by, seat);
   f.entity.health = 2;
   foes.shots.foeLoose(f, { seat }, 5000);

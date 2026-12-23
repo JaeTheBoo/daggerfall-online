@@ -72,7 +72,18 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   `src/systems/playerDoor.js`); the kill is the player's (Mac: make the best balancing decisions). Nor do a foe's
   thorns take the player's, and all of them together take at most 5% of the player's maximum health a second
   (`src/systems/foeThorns.js`, `Boss-Traits.md`) (the owner).
-- Thorns pay back at most `THORNS_CAP` (10) a blow; a weapon's leech sums to at most `LEECH_CAP` (10)
+- **A line's worth** (`src/systems/loot/lineWorth.js`). A piece keeps the points it rolled. What a point pays is one
+  table, so a change of worth moves no band, no roll and no made piece. Four kinds pay other than their points (the
+  owner: nerf Wellspring, buff the rest):
+  - **Thorns** give back a share of a foe's hit as it was before the player's armour: 10 to 20% on a Magic piece, 20 to
+    35% on a Rare, 35 to 50% on a Legendary. All the thorns worn give back at most the hit itself
+    (`THORNS_SHARE_MOST`). The armour's cut is noted on the blow (`src/combat/hitBeforeArmour.js`).
+  - **Wellspring** pays half a per cent of maximum magicka a point on a kill, 5% at most from all of it.
+  - **Slayer** pays double against the undead, Daedra and animals. Class foes are about half of all kills, so a line
+    against humanoids pays its points.
+  - **Resistance** past the 45 points the saving throw uses cuts what still lands of its element: 1% for each 5 points,
+    20% at most (`resistPastCut`).
+- A weapon's leech sums to at most `LEECH_CAP` (10)
   (`src/systems/loot/lootPowers.js`), and all life steal gives at most 5% of maximum health a second (the owner).
   Troll's Blood and Vampiric Effect are retired from the Rare draws; pieces that
   drew them keep them. Open Hand's second blow lands for half.
@@ -103,7 +114,8 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
 Departures from DFU and the vendored overhaul: the shared to-hit and crit rule, the condition bands' gate, the place
 and hero scaling, the hero's accuracy, Dodging's roll after the clamp (DFU's `CalculateSkillsToHit` takes a quarter of
 the target's Dodging off the sum), the share of a foe's scale its heavy harm takes, the armour points' cut, the limit on
-life steal (DFU's Vampiric Effect heals the whole of a blow), a foe's strength in what it teaches, offline elites, the
+life steal (DFU's Vampiric Effect heals the whole of a blow), the share resistance past the saving throw takes off a
+spell, a foe's strength in what it teaches, offline elites, the
 curse changes, the gauntlet claws, the vampire's hood, the bows' damage and the
 shaft's speed. DFU's foes never scale past their row.
 
@@ -119,6 +131,8 @@ shaft's speed. DFU's foes never scale past their row.
   foes' thorns
 - `src/systems/foeStrength.js` - a foe's strength, which the level it teaches at is multiplied by
 - `src/systems/loot/lootPowers.js`, `src/systems/playerDoor.js` - loot caps, paid-back blows
+- `src/systems/loot/lineWorth.js` - what a line's points pay: thorns, wellspring, slayer, resistance past the save
+- `src/combat/hitBeforeArmour.js` - how much larger a hit was before armour, which the thorns read
 - `src/systems/lycanthropy.js`, `src/systems/vampirism.js`, `src/combat/clawMetal.js` - the curses
 - `test/systems/bal_arc.test.js` - the first four laws by execution
 - `test/systems/bal5_blowback.test.js`, `bal6_curses.test.js`, `bal7_loot.test.js`, `bal9_destruction.test.js`,
@@ -129,4 +143,6 @@ shaft's speed. DFU's foes never scale past their row.
 - `test/combat/foeHeavyHarm.test.js` - heavy harm: the share, both cores, the spell door and the game server's roll
 - `test/systems/lifesteal.test.js`, `test/server/gameserver_lifesteal.test.js` - life steal's limit on the page and on the
   server's count
+- `test/systems/lineworth.test.js`, `test/combat/hitBeforeArmour.test.js` - what a line's points pay, and the hit before
+  armour
 - `test/systems/foestrength.test.js` - a foe's strength: its marks, the player's layer left out, a puppet's

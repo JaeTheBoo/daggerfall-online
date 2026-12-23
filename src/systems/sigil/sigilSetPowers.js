@@ -606,9 +606,9 @@ function cleave(targetEntity, amount, weapon) {
  *  took, so a later poison tick is never read as the blow). */
 export const BLOW_WINDOW_S = 0.1;
 let _blow = null;
-export function setStruck(attacker, target, damage) {
+export function setStruck(attacker, target, damage, armourTimes = 1) {
   if (!target?.isPlayer || target.peer) return;
-  _blow = damage > 0 && attacker ? { attacker, at: _now() } : null;
+  _blow = damage > 0 && attacker ? { attacker, at: _now(), armourTimes } : null;
 }
 /** AUDIT SETS L3: THE BLOW A HOST HOLDS BACK - the arrest flow's "surrender or fight on" withholds a guard's blow and
  *  lands it seconds later, when the mark had long lapsed (Riposte, Blood for Blood and Spite never heard it), and a
@@ -619,9 +619,10 @@ export function setStruck(attacker, target, damage) {
 export function servedPlayerBlow(attacker) {
   if (_blow && _blow.attacker === attacker) _blow.served = true;
 }
-export const heldPlayerBlow = () => (_blow && _now() - _blow.at <= BLOW_WINDOW_S ? { attacker: _blow.attacker } : null);
+export const heldPlayerBlow = () =>
+  _blow && _now() - _blow.at <= BLOW_WINDOW_S ? { attacker: _blow.attacker, armourTimes: _blow.armourTimes } : null;
 export function remarkPlayerBlow(b) {
-  if (b?.attacker) _blow = { attacker: b.attacker, at: _now() };
+  if (b?.attacker) _blow = { attacker: b.attacker, at: _now(), armourTimes: b.armourTimes ?? 1 };
 }
 /** The mark, taken - or null for a hurt no foe's blow dealt (a mark older than the window is nobody's). */
 function landedBlow() {
@@ -763,10 +764,10 @@ function setDoorOpen(entity) {
  *  the hurt lands (the loot's ward, hex and evasion answer a foe's BLOW and nothing else), so the one law of what a blow
  *  is - the struck tail's mark, taken by the door as it opens - is this file's alone. */
 export const pendingPlayerBlow = () => (_pending ? { attacker: _pending.attacker } : null);
-/** LOOT4: A FOE'S BLOW LANDED - named listeners `fn(entity, attacker, took, served)`, told when the door's blow took health
- *  (the moment Spite answers), whatever set is worn: the loot's thorns, hexes and charges answer it. `served`: a game
- *  server rolled the blow (servedPlayerBlow). A name
- *  re-registered replaces, `null` removes; one that throws is skipped. */
+/** LOOT4: A FOE'S BLOW LANDED - named listeners `fn(entity, attacker, took, served, armourTimes)`, told when the door's
+ *  blow took health (the moment Spite answers), whatever set is worn: the loot's thorns, hexes and charges answer it.
+ *  `served`: a game server rolled the blow (servedPlayerBlow). `armourTimes`: how many times larger the hit was before
+ *  armour. A name re-registered replaces, `null` removes; one that throws is skipped. */
 const _landed = new Map();
 export function registerPlayerBlowLanded(name, fn) {
   if (typeof fn === 'function') _landed.set(name, fn);
@@ -799,7 +800,7 @@ export function setHurt(entity, { before, after, saved = false }) {
   if (before - after > 0)
     for (const fn of _landed.values()) {
       try {
-        fn(entity, blow.attacker, before - after, blow.served === true);
+        fn(entity, blow.attacker, before - after, blow.served === true, blow.armourTimes);
       } catch {
         /* the loot is not the blow's problem */
       }
