@@ -127,8 +127,8 @@
   {
     "name": "CRAFT-HOLD-account-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct301'; // acct301: where homes run, goods this service never counted go into the Stores only as far as the character's home signed that they left the saved pack (takeProof.js). No migration. Deploy the relay first, then the site, then this service.",
-    "new": "export const ACCOUNT_VERSION = 'acct123'; // acct301: where homes run, goods this service never counted go into the Stores only as far as the character's home signed that they left the saved pack (takeProof.js). No migration. Deploy the relay first, then the site, then this service.",
+    "old": "export const ACCOUNT_VERSION = 'acct301'; // acct301: where homes run, goods this service never counted go into the Stores only as far as the character's home signed that they left the saved pack (takeProof.js). No migration. Deploy it with the relay, and the site after both: an older page is told to reload, and keeps its goods.",
+    "new": "export const ACCOUNT_VERSION = 'acct123'; // acct301: where homes run, goods this service never counted go into the Stores only as far as the character's home signed that they left the saved pack (takeProof.js). No migration. Deploy it with the relay, and the site after both: an older page is told to reload, and keeps its goods.",
     "tests": [
       "test/server/legacy7_service.test.js",
       "test/server/founder5.test.js"
