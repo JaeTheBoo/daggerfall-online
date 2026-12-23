@@ -421,7 +421,7 @@ test('pools: the room\'s landing of a weapon blow credits the record\'s blow gif
   // its own on the server's foe; a shaft and a plain blade heal none
   const leech = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 1 }] });
   const ranged = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 0 }] });
-  [L.credit, L.max] = [0, 1000];   // life steal's limit is 50 of 1,000
+  [L.credit, L.max] = [0, 1000];   // life steal's limit is 50 a strike
   seat.sent.length = 0;
   foes._land(f, seat, 30, 0, { kind: 'melee', weapon: leech });
   assert.equal(L.credit, 30, 'the strike’s damage healed');
@@ -435,6 +435,15 @@ test('pools: the room\'s landing of a weapon blow credits the record\'s blow gif
   foes._land(f, seat, 12, 0, { kind: 'melee', weapon: null });
   assert.equal(L.credit, 42, 'a blow that names no piece heals by the worn one');
   assert.deepEqual(gains().at(-1), { t: 'gain', h: 12 }, 'and the page is sent it');
+  // each strike heals at once, up to a twentieth of the most health, less what the blow's own leech gives on its page
+  [seat.sent.length, f.entity.health] = [0, 100_000];
+  for (let blow = 0; blow < 3; blow++) foes._land(f, seat, 900, 0, { kind: 'melee', weapon: leech });
+  assert.deepEqual(gains(), Array(3).fill({ t: 'gain', h: 50 }), 'three blows in one moment heal three times');
+  Object.assign(leech, { rarity: 'legendary', affixes: [{ id: 'leech', value: 10 }] });
+  foes._land(f, seat, 300, 0, { kind: 'melee', weapon: leech });
+  assert.deepEqual(gains().at(-1), { t: 'gain', h: 20 }, 'the leech’s 30 leaves 20 of the 50');
+  foes._land(f, seat, 900, 0, { kind: 'melee', weapon: leech });
+  assert.equal(gains().length, 4, 'a leech that takes the whole of it leaves none');
   // and the room's tick runs out an item use's wait for its record read again
   L.usedWait = [{ ti: REST_ITEM.Tonic, at: 0 }];
   foes.vitals.waiting.add(L);

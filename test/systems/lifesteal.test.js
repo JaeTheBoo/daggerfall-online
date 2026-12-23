@@ -1,12 +1,12 @@
-// Life steal's limit (src/systems/lifeSteal.js): a leech, a Vampiric Effect when it strikes and the Berserker's leech
-// give back at most a share of the player's health in any one second, all together. Only health the player lacks counts.
+// Life steal (src/systems/lifeSteal.js): a leech, a Vampiric Effect when it strikes and the Berserker's leech heal on
+// every strike at once, and all that one strike steals gives back at most a share of the player's maximum health.
 import '../modsOff.js';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIFE_STEAL_SHARE_A_SECOND, stealLife } from '../../src/systems/lifeSteal.js';
-import { createHealthRate } from '../../src/systems/healthRate.js';
+import { LIFE_STEAL_SHARE_A_STRIKE, lifeStealMost, stealLife } from '../../src/systems/lifeSteal.js';
+import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { ENCHANTMENT_TYPES, PAYLOAD, doItemEnchantmentPayloads } from '../../src/systems/enchantments.js';
-import { LEECH_CAP, leechOf, lootStrikeGifts } from '../../src/systems/loot/lootPowers.js';
+import { LEECH_CAP, leechOf } from '../../src/systems/loot/lootPowers.js';
 import { _resetPlayerHealForTests } from '../../src/systems/playerHeal.js';
 import { _resetForTests, setPref } from '../../src/systems/uiPrefs.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
@@ -29,38 +29,34 @@ beforeEach(() => {
   _resetPlayerHealForTests();
 });
 
-test('life steal: one great blow gives back at most a twentieth of the player’s health, and a small one its own share', () => {
-  assert.equal(LIFE_STEAL_SHARE_A_SECOND, 0.05);
-  assert.equal(stealLife(playerOf(1000, 100), 3000, 0), 50);
-  assert.equal(stealLife(playerOf(1000, 100), 12, 0), 12);
-});
-
-test('life steal: quick blows share the limit, which opens again as each heal passes a second', () => {
+test('life steal: every strike heals at once, by what it steals up to a twentieth of the player’s health', () => {
+  assert.equal(LIFE_STEAL_SHARE_A_STRIKE, 0.05);
   const player = playerOf(1000, 100);
-  assert.deepEqual([0, 300, 600, 900, 1000, 1300].map((at) => stealLife(player, 20, at)), [20, 20, 10, 0, 20, 20]);
+  assert.deepEqual([3000, 12, 3000, 3000].map((amount) => stealLife(player, amount)), [50, 12, 50, 50]);
+  assert.equal(player.health, 262);
+  assert.equal(lifeStealMost(8), 1, 'a low level still feels it');
 });
 
-test('life steal: only health the player lacks spends the limit', () => {
-  const player = playerOf(1000, 1000);
-  assert.equal(stealLife(player, 400, 0), 0);
-  player.health = 700;
-  assert.equal(stealLife(player, 400, 100), 50, 'the blows at full health spent nothing');
-  const nearlyWhole = playerOf(1000, 990);
-  assert.equal(stealLife(nearlyWhole, 400, 0), 10);
-  nearlyWhole.health = 500;
-  assert.equal(stealLife(nearlyWhole, 400, 100), 40, 'what the 10 left of it');
-  assert.equal(stealLife(playerOf(1000, 0), 400, 0), 0, 'a body is never raised');
+test('life steal: it never heals past the maximum, and never raises a body', () => {
+  assert.equal(stealLife(playerOf(1000, 990), 400), 10);
+  assert.equal(stealLife(playerOf(1000, 0), 400), 0);
 });
 
-test('life steal: a leech and a Vampiric Effect on one blow spend the same limit', () => {
+test('life steal: all that one strike steals shares its limit, and the next strike has its own', () => {
+  const player = playerOf(1000, 100);
+  const [first, second] = [{}, {}];
+  assert.deepEqual([30, 30, 30].map((amount) => stealLife(player, amount, first)), [30, 20, 0]);
+  assert.equal(stealLife(player, 30, second), 30);
+});
+
+test('life steal: a blow of the player’s own, by the real formula, heals once for its leech and Vampiric Effect together', () => {
   const player = playerOf(1000, 100);
   const weapon = blade([10], true);
-  strike(player, weapon, 30);
-  assert.equal(player.health, 130, 'the Vampiric Effect heals what the blow dealt');
-  lootStrikeGifts(player, foe(), 300, weapon);
-  assert.equal(player.health, 150, 'and the leech’s 30 has 20 left');
-  strike(player, weapon, 900);
+  const blow = () => calculateAttackDamage(player, foe(), { weapon, damageMod: 3000, toHitMod: 1000, rolls: () => 0.5 });
+  assert.ok(blow() >= 1000, 'a blow whose leech and Vampiric Effect each pass the limit');
   assert.equal(player.health, 150);
+  blow();
+  assert.equal(player.health, 200, 'and the next heals again at once');
 });
 
 test('life steal: a foe’s own Vampiric weapon is not a player’s, and heals it whole', () => {
@@ -73,14 +69,4 @@ test('life steal: a weapon’s leech is its lines and gems summed, held to the c
   assert.equal(leechOf(blade([4])), 4);
   assert.equal(leechOf(blade([7, 6])), LEECH_CAP);
   assert.equal(leechOf(null), 0);
-});
-
-test('a health rate: it counts each holder apart, for the window it was made with, and is never under a point', () => {
-  const rate = createHealthRate({ share: 0.1, windowMs: 500 });
-  const [ledger, other] = [{}, {}];
-  assert.equal(rate.take(ledger, 80, 0, 500), 50);
-  assert.equal(rate.take(ledger, 80, 499, 500), 0);
-  assert.equal(rate.take(other, 80, 499, 500), 50);
-  assert.equal(rate.take(ledger, 80, 500, 500), 50);
-  assert.equal(rate.most(4), 1);
 });

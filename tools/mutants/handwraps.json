@@ -152,8 +152,8 @@
   {
     "name": "HANDWRAPS-listeners-untold",
     "file": "src/combat/formulas.js",
-    "old": "    const info = { backstab: notes.backstab, blow: whole, wraps };",
-    "new": "    const info = { backstab: notes.backstab, blow: whole };",
+    "old": "    const info = { backstab: notes.backstab, blow: whole, wraps, strike: notes };",
+    "new": "    const info = { backstab: notes.backstab, blow: whole, strike: notes };",
     "tests": [
       "test/combat/handwraps.test.js"
     ],

@@ -27,9 +27,11 @@ export function giveServedStrikeGifts(
   if (!player?.isPlayer || player.peer || !target || target.isPlayer || !(damage > 0)) return;
   // an off hand's blow counts whole only its share of the time, as the page's own blow does (formulas.js `whole`)
   const whole = !offHand || rolls() < OFF_HAND_BLOW.blowWeight;
-  const info = { blow: whole, wraps };
+  // the blow's leeches share one strike's limit (lifeSteal.js)
+  const strike = {};
+  const info = { blow: whole, wraps, strike };
   lootStrikeGifts(player, target, damage, weapon, info);
   setStrikeGifts(player, target, damage, weapon, info);
-  martialStrike(player, target, damage, weapon, { blow: whole, giftsOnly: true, healthBefore });
+  martialStrike(player, target, damage, weapon, { blow: whole, giftsOnly: true, healthBefore, strike });
   if (technique) martialLanded({ blow: technique, foe, damage, giftsOnly: true });
 }

@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import {
   RoomVitals, VITALS_MODES, VIT_PVE, VIT_ACK_MS, VIT_CUT_MIN, VITALS_MEMORY_MS, VIT_HEALTH_PER_LEVEL, VIT_REPORT_HZ, VIT_ALLY_M,
 } from '../../game-server/src/seatVitals.js';
+import { lifeStealMost } from '../../src/systems/lifeSteal.js';
 import { guardBookOf } from '../../game-server/src/seatGuards.js';
 import { vitalsFromEnv } from '../../game-server/src/gameServer.js';
 import { stockSheet } from '../../game-server/src/character.js';
@@ -544,6 +545,9 @@ if (!skip) {
     L.bookOf = seat.sheet;
     foes._land(f, seat, 3, 0);
     assert.ok(Math.abs(L.credit - 0.3) < 1e-9, 'its leech\'s share of the landing');
+    [L.credit, f.entity.health] = [0, 100_000];
+    foes._land(f, seat, 50_000, 0);
+    assert.equal(L.credit, lifeStealMost(L.max), 'a great landing is credited one strike\'s life steal');
     L.credit = 0;
     f.entity.health = 2;
     foes._land(f, seat, 2, 0);

@@ -236,7 +236,7 @@
   {
     "name": "GSVIT-leech-unpaid",
     "file": "game-server/src/seatVitals.js",
-    "old": "    this.heal(seat, leechCredit(L, (dmg * this._book(L, seat).leech) / 100, nowMs), nowMs, 'leech');",
+    "old": "    this.heal(seat, Math.min((dmg * this._book(L, seat).leech) / 100, lifeStealMost(L.max)), nowMs, 'leech');",
     "new": "    this.heal(seat, 0, nowMs, 'leech');",
     "tests": [
       "test/server/gameserver_vitals.test.js"

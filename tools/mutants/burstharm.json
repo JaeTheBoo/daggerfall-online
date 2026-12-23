@@ -99,10 +99,19 @@
     ]
   },
   {
-    "name": "LIFE-STEAL-spent-at-full-health",
+    "name": "LIFE-STEAL-a-strike-unheld",
     "file": "src/systems/lifeSteal.js",
-    "old": "Math.min(amount, lacking)",
+    "old": "Math.min(amount, lifeStealMost(player.maxHealth) - stolen)",
     "new": "amount",
+    "tests": [
+      "test/systems/lifesteal.test.js"
+    ]
+  },
+  {
+    "name": "LIFE-STEAL-each-steal-its-own-limit",
+    "file": "src/systems/lifeSteal.js",
+    "old": "lifeStealMost(player.maxHealth) - stolen",
+    "new": "lifeStealMost(player.maxHealth)",
     "tests": [
       "test/systems/lifesteal.test.js"
     ]
@@ -110,37 +119,55 @@
   {
     "name": "LIFE-STEAL-the-vampiric-unheld",
     "file": "src/systems/enchantments.js",
-    "old": "        if (!entity.isPlayer) entity.health = Math.min(entity.maxHealth, entity.health + damage);\n        else stealLife(entity, damage);",
+    "old": "        if (!entity.isPlayer) entity.health = Math.min(entity.maxHealth, entity.health + damage);\n        else stealLife(entity, damage, strike);",
     "new": "        entity.health = Math.min(entity.maxHealth, entity.health + damage);",
     "tests": [
       "test/systems/lifesteal.test.js"
     ]
   },
   {
-    "name": "LIFE-STEAL-the-seat-heals-past-the-leech",
-    "file": "game-server/src/seatLifeSteal.js",
-    "old": "const byLeech = given.take(ledger, Math.min(leeched, lacking), nowMs, ledger.max);",
-    "new": "const byLeech = 0;",
+    "name": "LIFE-STEAL-the-blow-stands-for-no-strike",
+    "file": "src/combat/formulas.js",
+    "old": "      strike: notes,   // this blow's own notes",
+    "new": "      strike: null,   // this blow's own notes",
     "tests": [
-      "test/server/gameserver_lifesteal.test.js"
+      "test/systems/lifesteal.test.js"
+    ]
+  },
+  {
+    "name": "LIFE-STEAL-a-served-blow-stands-for-no-strike",
+    "file": "src/systems/servedStrikeGifts.js",
+    "old": "giftsOnly: true, healthBefore, strike });",
+    "new": "giftsOnly: true, healthBefore });",
+    "tests": [
+      "test/systems/servedstrikegifts.test.js"
+    ]
+  },
+  {
+    "name": "LIFE-STEAL-the-seat-heals-past-the-leech",
+    "file": "game-server/src/seatVitals.js",
+    "old": "lifeStealMost(L.max) - (dmg * leechOf(how.weapon)) / 100",
+    "new": "lifeStealMost(L.max)",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "LIFE-STEAL-the-seat-unheld",
+    "file": "game-server/src/seatVitals.js",
+    "old": "Math.min(dmg, leftByLeech)",
+    "new": "dmg",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
     ]
   },
   {
     "name": "LIFE-STEAL-the-credit-unheld",
-    "file": "game-server/src/seatLifeSteal.js",
-    "old": "credited.take(ledger, amount, nowMs, ledger.max)",
-    "new": "amount",
+    "file": "game-server/src/seatVitals.js",
+    "old": "Math.min((dmg * this._book(L, seat).leech) / 100, lifeStealMost(L.max))",
+    "new": "(dmg * this._book(L, seat).leech) / 100",
     "tests": [
-      "test/server/gameserver_lifesteal.test.js"
-    ]
-  },
-  {
-    "name": "LIFE-STEAL-the-credit-as-tight-as-the-page",
-    "file": "game-server/src/seatLifeSteal.js",
-    "old": "const CREDIT_WINDOW_MS = 750;",
-    "new": "const CREDIT_WINDOW_MS = 1000;",
-    "tests": [
-      "test/server/gameserver_lifesteal.test.js"
+      "test/server/gameserver_vitals.test.js"
     ]
   }
 ]

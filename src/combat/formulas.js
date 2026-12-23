@@ -909,6 +909,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
       // a literal 0 stamped HealthLeech's use clock at the epoch. The
       // dispatcher falls back to the HOST's classic minute.
       nowMinutes: enchantCtx?.nowMinutes ?? null, ctx: enchantCtx,
+      strike: notes,   // this blow's own notes stand for it: all its life steal shares one limit (systems/lifeSteal.js)
     });
     noteBlowStep(notes, 'enchantment', stepFrom, damage);
   }
@@ -929,7 +930,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // core's crits, materials and armour, which PCAAO's apply after the blow modifiers), so a power that shares the blow
   // (Ruhn's Cleave) shares what landed, never the number before the struck foe's own armour took its part
   if (attacker.isPlayer && !attacker.peer && !target.isPlayer && damage > 0) {
-    const info = { backstab: notes.backstab, blow: whole, wraps };   // HAND-WRAPS: the wraps of a fist's blow, for their lines   // RVN1: and whether it was a backstab (the fight's ledger, systems/feudLedger.js); AUDIT 2: whether it counts whole for a per-blow charge
+    const info = { backstab: notes.backstab, blow: whole, wraps, strike: notes };   // HAND-WRAPS: the wraps of a fist's blow, for their lines   // RVN1: and whether it was a backstab (the fight's ledger, systems/feudLedger.js); AUDIT 2: whether it counts whole for a per-blow charge
     for (const fn of _playerStrikeListeners.values()) { try { fn(attacker, target, damage, weapon, info); } catch { /* a set is not the blow's problem */ } }
   }
   return report(damage);

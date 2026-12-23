@@ -260,11 +260,11 @@ export function martialBlow(weapon, damage, attacker, target, info) {
 }
 /**
  * THE STRIKE (formulas.js registerPlayerStrikeListener): a blow of mine that LANDED - Flowing Steel's stack, the first
- * blow at a foe counted (Opening Strike), the Berserker's leech. `info.blow` is whether the blow counts whole.
- * `info.giftsOnly` is for a blow a game server rolled and landed (systems/servedStrikeGifts.js): its leech alone, as the
- * stacks and marks are the page's own blows'. `info.healthBefore` is the foe's health before such a blow.
+ * blow at a foe counted (Opening Strike), the Berserker's leech. `info` says whether the blow counts whole (`blow`),
+ * whether a game server landed it (`giftsOnly`, systems/servedStrikeGifts.js), when it gives its leech alone, the foe's
+ * health before such a blow (`healthBefore`), and what stands for the strike (`strike`, lifeSteal.js).
  * @param {any} attacker @param {any} target @param {number} damage @param {any} [weapon]
- * @param {{ blow?: boolean, giftsOnly?: boolean, healthBefore?: number }|null} [info]
+ * @param {{ blow?: boolean, giftsOnly?: boolean, healthBefore?: number, strike?: object }|null} [info]
  */
 export function martialStrike(attacker, target, damage, weapon = null, info = null) {
   if (!(damage > 0) || !ownPowers(attacker) || !foeOf(target)) return;
@@ -285,6 +285,7 @@ export function martialStrike(attacker, target, damage, weapon = null, info = nu
       ((Number.isFinite(healthHad) ? Math.min(damage, Math.max(0, healthHad)) : damage) *
         mentorScaled(attacker, N.savageWhirl.leech)) /
         100,
+      info?.strike,
     );
   if (!info?.giftsOnly) _s.struck.add(target); // Opening Strike: the foe's first landed blow was this one
 }

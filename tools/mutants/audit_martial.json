@@ -112,8 +112,8 @@
   {
     "name": "AUDIT-MARTIAL-L1L4-the-overkill-leeched",
     "file": "src/systems/martialPowers.js",
-    "old": "    stealLife(\n      attacker,\n      ((Number.isFinite(healthHad) ? Math.min(damage, Math.max(0, healthHad)) : damage) *\n        mentorScaled(attacker, N.savageWhirl.leech)) /\n        100,\n    );",
-    "new": "    stealLife(attacker, (damage * mentorScaled(attacker, N.savageWhirl.leech)) / 100);",
+    "old": "    stealLife(\n      attacker,\n      ((Number.isFinite(healthHad) ? Math.min(damage, Math.max(0, healthHad)) : damage) *\n        mentorScaled(attacker, N.savageWhirl.leech)) /\n        100,\n      info?.strike,\n    );",
+    "new": "    stealLife(attacker, (damage * mentorScaled(attacker, N.savageWhirl.leech)) / 100, info?.strike);",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
