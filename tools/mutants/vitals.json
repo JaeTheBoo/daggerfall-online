@@ -1206,8 +1206,8 @@
   {
     "name": "VAMP-strike-heals-nothing",
     "file": "game-server/src/seatVitals.js",
-    "old": "blades.some(vampiric) ? dmg : 0;",
-    "new": "blades.some(vampiric) ? 0 : 0;",
+    "old": "    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.healSent(seat, dmg, nowMs, 'vampiric');\n",
+    "new": "",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]
@@ -1224,8 +1224,8 @@
   {
     "name": "VAMP-shaft-heals",
     "file": "game-server/src/seatVitals.js",
-    "old": "how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)",
-    "new": "dmg > 0 && blades.some(vampiric)",
+    "old": "if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric))",
+    "new": "if (dmg > 0 && blades.some(vampiric))",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]

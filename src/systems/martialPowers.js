@@ -64,7 +64,6 @@ import { registerSwingPaceMod } from '../characters/weaponStates.js';
 import { registerTechniqueLandedListener, registerTechniqueUsedListener } from '../combat/technique/techniqueBlow.js';
 import { foeUnaware } from '../combat/playerWeapon.js'; // the host's one word that a foe had not noticed me
 import { pendingPlayerBlow } from './sigil/sigilSetPowers.js'; // the door's one law of what a foe's blow is
-import { stealLife } from './lifeSteal.js';
 import { healMine } from './playerHeal.js';
 import { playerDoor, oweFoe } from './playerDoor.js';
 import { doorRoll } from './doorRoll.js'; // a game server's roll for a served blow
@@ -280,7 +279,7 @@ export function martialStrike(attacker, target, damage, weapon = null, info = nu
   // door subtracts, its health is what it had
   const healthHad = Number.isFinite(info?.healthBefore) ? info.healthBefore : target.health;
   if (id === 'berserker' && now < _s.leechUntil)
-    stealLife(
+    healMine(
       attacker,
       ((Number.isFinite(healthHad) ? Math.min(damage, Math.max(0, healthHad)) : damage) *
         mentorScaled(attacker, N.savageWhirl.leech)) /

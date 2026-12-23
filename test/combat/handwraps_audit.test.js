@@ -71,7 +71,7 @@ test('HAND-WRAPS AUDIT B: PCAAO\'s fists take the wraps\' weapon mods over their
 
 test('HAND-WRAPS AUDIT B: the wraps\' leech, their own power and their sigil ride a fist\'s blow, never a bare one (mutants: the leech unread; the power off the wraps; the sigil unread)', () => {
   fresh();
-  const me = Object.assign(player(), { maxHealth: 1000 }), struck = foe(), other = foe();   // life steal's limit is 50 of 1,000
+  const me = player(), struck = foe(), other = foe();
   const w = wear(me, Object.assign(createHandWraps(), { rarity: 'rare', affixes: [{ id: 'leech', value: 10 }], imprint: 'orsiniums-anvil' }));
   assert.equal(LR.validImprint(w), true, 'Earthshaker fits a melee piece');
   const hurts = [];

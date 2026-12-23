@@ -651,8 +651,7 @@ a foe's spell lands on the client alone.
 - a heal spell the seat cast on itself, used from an item on itself, or a mate gave it (Gifts, below): Heal
   Health's top roll, and Regenerate's top roll each round for its rounds;
 - a declared potion (Potions, below);
-- a landing's leech, within life steal's limit, and a kill's heal, as far as the record's powers give them, and a
-  `gain` frame;
+- a landing's leech and a kill's heal, as far as the record's powers give them, and a `gain` frame;
 - a death save's heal;
 - a rest (A rest, below).
 
@@ -844,9 +843,7 @@ magicka is credited as a heal. A gift behind a chance or a clock the server does
 **A strike’s drain.** A blow of the Mace of Molag Bal that lands drains the foe’s magicka, up to the blow’s damage,
 into the wielder’s (`weaponLanded`, from the blow’s weapon, or the worn one where the blow names none). The page’s
 save may keep it, so the server credits it at its most. A shaft and another weapon drain nothing. A blade with
-the vampiric enchantment that strikes (`VampiricEffect`, WhenStrikes) heals its wielder the damage the blow dealt,
-up to life steal's limit: 5% of maximum health a second, less what the same blows' leech gave
-(`game-server/src/seatLifeSteal.js`).
+the vampiric enchantment that strikes (`VampiricEffect`, WhenStrikes) heals its wielder the damage the blow dealt.
 The page rolled no blow on the server's foe, so its own enchantment never ran: the server credits the heal and
 sends it in a `gain` frame (`healSent`), which the page lands on its player.
 
@@ -3218,7 +3215,6 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `src/scenes/hostCombat.js` - `foeMeleeReaches`, the reach both sides judge a foe's blow by, and `equipEnemy`.
 - `src/scenes/gsFoesHost.js` - the client's half, with `servedRoll`.
 - `src/systems/servedStrikeGifts.js` - `giveServedStrikeGifts`: what a served blow that landed gives this player.
-- `game-server/src/seatLifeSteal.js` - a seat's leech credit and what its vampiric blade gives, within life steal's limit.
 - `game-server/src/seatVitals.js` - `RoomVitals`: each seat's count of health, magicka and fatigue, its credit, its
   cuts and its death.
 - `game-server/src/poolCount.js` - `poolBookOf`: what a record’s powers give its pools; `itemUsesHeld`, `itemGift`.
@@ -3236,7 +3232,6 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   half that sends it.
 - `test/server/gameserver_judgedgifts.test.js` - TrainPc’s hours cut and given back, a hall’s paid, the gift’s bounds,
   and a Renown level signed mid-room, over a real socket too.
-- `test/server/gameserver_lifesteal.test.js` - life steal's limit on the count and in the `gain`.
 - `test/server/gameserver_pools.test.js`, `test/tooling/playpools.test.js` - the gifts, the items, the cuts under
   `all`, and the band’s dues, played by a bot that runs.
 - `game-server/src/seatGuards.js` - what a record's powers keep off a blow: each claim held to its bound.
@@ -3665,8 +3660,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   no body for the companion. Its blows come off that player's count.
 - **A leech's credit.** The count credits the record's leech on each landing the server makes as the seat's: a
   companion's blow, a spell and a rider among them. The client's leech heals only the player's own blows, so the
-  credit is the larger. It is held to life steal's limit over three quarters of a second, not a whole one, since the
-  line can bring two blows closer together than the page struck them.
+  credit is the larger.
 - **A companion since the save.** The server reads a seat's companions from its record. A companion taken since
   the last save lands nothing on the server's foes, and neither does any companion of a seat with no record. A held
   revenant that knelt since lands as a plain one of its species until the save holds it. A rank, a star or a weapon

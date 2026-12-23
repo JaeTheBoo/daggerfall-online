@@ -64,7 +64,6 @@ import { applyDressStanding } from './clothingStanding.js'; // DRESS1 (2026-09-3
 import { ENCHANTMENT_TYPES } from '../formats/magicDef.js';
 import { SOCIAL_GROUP_COUNT } from '../formats/factionFile.js'; // AUDIT 63 F6: PlayerEntity.cs:128-129 sizes reactionMods at socialGroupCount = 11
 import { regenShare } from './courtRules.js'; // WBX6 / EVENT-RULES: a made level holds regeneration
-import { stealLife } from './lifeSteal.js';
 import {
   ITEM_TEMPLATES,
   templateByIndex,
@@ -658,8 +657,7 @@ const REGISTRY = new Map([
    *  1 health from EVERY foe inside 2.25 (melee reach, the class's own
    *  comment) into the wearer - through the pool's hurt sink, which is
    *  the port's spelling of the CurrentHealth setter's death event.
-   *  WhenStrikes (1): the wearer heals the damage dealt. A departure: a player's is held to a share of their health a
-   *  second, with every other life steal of theirs (lifeSteal.js), since damage here grows far past DFU's. */
+   *  WhenStrikes (1): the wearer heals the damage dealt. */
   [
     T.VampiricEffect,
     {
@@ -680,8 +678,7 @@ const REGISTRY = new Map([
         // (systems/loot/lootPowers.js lootStrike, AUDIT WORLD-REWARDS B3). DFU never meets one - its target is always the entity
         // whose health the blow then takes - so this is VampiricEffect.cs's own law told what the blow dealt, no departure.
         if (param !== 1 || target?.warded) return null;
-        if (!entity.isPlayer) entity.health = Math.min(entity.maxHealth, entity.health + damage);
-        else stealLife(entity, damage);
+        entity.health = Math.min(entity.maxHealth, entity.health + damage);
         return null;
       },
     },

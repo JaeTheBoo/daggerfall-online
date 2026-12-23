@@ -99,7 +99,6 @@ import { bowDamageArrow } from '../../combat/enemyEquipment.js'; // GUNS-UNFOUND
 import { isNight } from '../../world/worldClock.js';
 import { hudText } from '../notify.js';
 import { doorRoll } from '../doorRoll.js'; // a game server's roll for a served blow
-import { stealLife } from '../lifeSteal.js';
 import { healMine, manaMine, _resetPlayerHealForTests } from '../playerHeal.js'; // SERPENT-SET: the one heal a power gives, below this file and the sets'
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { SKILLS } from '../skills.js';
@@ -396,7 +395,7 @@ const lootAnswersStrike = (attacker, target, damage) =>
 export function lootStrikeGifts(attacker, target, damage, weapon, info = null) {
   if (!lootAnswersStrike(attacker, target, damage)) return;
   const held = weapon ?? info?.wraps ?? null; // HAND-WRAPS: a fist's blow carries its wraps' leech and powers ('fists' stays the bare blow's)
-  stealLife(attacker, (damage * leechOf(held)) / 100);
+  healMine(attacker, (damage * leechOf(held)) / 100);
   // A charge a power takes per blow comes only from a blow that counts whole: an off-hand blow counts its share of the
   // time (formulas.js `blow`), so a pair charges Conduit as its damage edge allows, not its blow rate
   if (info?.blow === false) return;

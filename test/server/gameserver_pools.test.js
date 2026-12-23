@@ -421,7 +421,7 @@ test('pools: the room\'s landing of a weapon blow credits the record\'s blow gif
   // its own on the server's foe; a shaft and a plain blade heal none
   const leech = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 1 }] });
   const ranged = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 0 }] });
-  [L.credit, L.max] = [0, 1000];   // life steal's limit is 50 of 1,000
+  L.credit = 0;
   seat.sent.length = 0;
   foes._land(f, seat, 30, 0, { kind: 'melee', weapon: leech });
   assert.equal(L.credit, 30, 'the strike’s damage healed');
