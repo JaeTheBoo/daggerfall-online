@@ -22,6 +22,8 @@ import { recordSworn, takeCompanions } from '../../game-server/src/swornRecords.
 
 /** A Warrior: a crew hand's kind, and one a sworn revenant can be. */
 const WARRIOR = 144;
+/** A Knight: another kind either can be. */
+const KNIGHT = 145;
 const ROOM = 'dungeon:m1';
 /** The stars of the Blade's fury, from the Oath out: +40% blows together. */
 const FURY = ['oath', 'b_bl1', 'b_bl2', 'b_relent', 'b_bl3', 'b_rage'];
@@ -183,6 +185,17 @@ test("sworn blows: no number on the page's frame moves the roll, and a revenant 
   assert.deepEqual(sizes(await blowsOf(seat, { rv: 'stranger', ...forged })), hand);
 });
 
+test("sworn blows: a hand of another species that names a revenant's record takes none of its strength", async () => {
+  const strong = swornRecord('strong', { rank: 5 }, { gear: { weapon: claymore() } });
+  const seat = await seatWith([strong], [{ boat: 1, name: 'Bo', mobile: KNIGHT }]);
+  const hand = sizes(await blowsOf(seat, { m: KNIGHT }));
+  assert.ok(
+    hand.some((dmg) => dmg > 0),
+    'the hand hurts',
+  );
+  assert.deepEqual(sizes(await blowsOf(seat, { m: KNIGHT, rv: 'strong' })), hand);
+});
+
 test("sworn blows: one revenant swings under one number, with one swing bank, and a number is one companion's", async () => {
   const seat = await seatWith([swornRecord('one'), swornRecord('two')]);
   const { foes, rooms, landed } = room();
@@ -256,6 +269,8 @@ test("sworn blows: a record's sworn revenants are read by the page's own law - e
     null,
     {},
     { modData: { [REVENANT_VENDOR]: { list: 'all' } } },
+    { modData: { [REVENANT_VENDOR]: { list: 7 } } },
+    { modData: { [REVENANT_VENDOR]: { list: { 0: swornRecord('keyed') } } } },
     {
       modData: {
         [REVENANT_VENDOR]: { list: [null, 7, {}, swornRecord('', {}), { ...swornRecord('bare'), given: 3 }] },
