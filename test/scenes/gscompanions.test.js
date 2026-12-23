@@ -71,6 +71,18 @@ test('companions: while the server runs the foes, my companion\'s blow on a layo
   assert.deepEqual(c.relay, [], 'the relay hears none of it');
 });
 
+test('companions: a shaft that meets a foe goes up as a shaft, on a layout foe and an encounter alike, and a swing never does', () => {
+  const c = client();
+  c.host.welcome(true);
+  const frame = { t: 'ally', i: 3, n: 7, m: 144, f: [1.23, 2, -3.46] };
+  c.session.sendHit({ ...AL, kind: 'arrow' });
+  c.session.sendHit({ ...AL, kind: 'arrow', i: 2, xs: 1 });
+  c.session.sendHit(AL);
+  assert.deepEqual(c.sent, [{ ...frame, sh: 1 }, { ...frame, i: 2, xs: 1, sh: 1 }, frame]);
+  assert.deepEqual(c.sent.map((sent) => readGsAllyBlow(sent).sh), [true, true, undefined], 'as the server reads them');
+  assert.deepEqual(c.relay, []);
+});
+
 test('companions: a sworn revenant\'s blow names its record, so two of one species are told apart; a crew hand\'s names none, and an id the server would not read is left off', () => {
   const c = client({ foes: [companion({ _ownSeq: 7, revenantCompanion: 'riser' }), companion({ _ownSeq: 8, revenantCompanion: 'keen' })] });
   c.host.welcome(true);

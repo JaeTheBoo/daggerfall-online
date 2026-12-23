@@ -59,12 +59,19 @@ export const allyBlow = (blow) => roomBlow(blow) && blow.al === 1 && Number.isIn
 export const corpseSpell = (blow) => roomBlow(blow) && blow.cs === 1;
 
 /**
- * The server's `ally` frame for a companion's blow in a dungeon (gsAllyFrame.js), whose own frame is the room's. Null
- * when this client stands no such companion.
+ * The server's `ally` frame for a companion's blow in a dungeon (gsAllyFrame.js), whose own frame is the room's. An
+ * arrow goes up as a shaft, which the server judges by its flight and not by a swing's reach. Null when this client
+ * stands no such companion.
  */
 export function gsAllyOf(blow, companion) {
   if (!companion || companion.dead) return null;
-  return allyFrame(companion, { foe: blow.i, encounter: blow.xs === 1, number: blow.ac, feet: companion.ai?.feet });
+  return allyFrame(companion, {
+    foe: blow.i,
+    encounter: blow.xs === 1,
+    number: blow.ac,
+    feet: companion.ai?.feet,
+    part: blow.kind === 'arrow' ? { sh: 1 } : {},
+  });
 }
 
 /** The server's `hit` frame for a client's blow, or null for a kind the server takes none of. */

@@ -150,8 +150,8 @@ lands nothing. The log says so once each `ALLY_TOLD_MS`, and the seat's leave li
 **A companion's shaft and spell.** A shaft that meets a foe carries `sh`. The server takes it from a kind with a
 bow attack alone, from feet within `HELD_SHAFT_M` of the foe with nothing between, and rolls it on the stand-in's
 bow as the seat's shaft. A dungeon's foe shaft reaches the damage door as a shaft (`hurtFromFoe`'s kind), so a
-companion's goes up with `sh` there too. A companion's spell on a held foe carries `sp`, its stock index, and the page lands none
-of it (`hostMagic.js` `applySpellToFoe`). The stand-in is built with its kind's spells (`assignEnemySpells`). The
+companion's goes up with `sh` there too (`gsFoesHost.js` `gsAllyOf`). A companion's spell on a held foe carries
+`sp`, its stock index, and the page lands none of it (`hostMagic.js` `applySpellToFoe`). The stand-in is built with its kind's spells (`assignEnemySpells`). The
 server lands the spell from it only where the stand-in casts that spell as an area about itself, and its sphere,
 `EXPLOSION_RADIUS` and `ALLY_REACH_SLACK_M`, meets the foe with nothing between. A companion casts at one foe once a
 swing. The room runs the spell's rounds (`spells.js` `_hold`).
@@ -3281,9 +3281,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   frame over a socket.
 - `test/server/gameserver_swornblows.test.js` - a sworn revenant's rank, stars, devotion and weapon in its roll, and
   a crew hand's roll unchanged; a page's own numbers and an unknown record ignored; one number and one swing bank a
-  revenant; a record read again; the save's weapon unworn; the record's bounds and odd shapes; `rv` on the wire.
+  revenant; a record read again; the save's weapon unworn; the record's bounds and odd shapes; `rv` on the wire; a
+  dungeon's arrow landed as a shaft from past a swing's reach.
 - `test/scenes/gscompanions.test.js` - a companion's blow up the server's socket with its number, species and feet;
-  one from a companion no longer stood; a blow on an owned foe, and a room with no server, through the relay; the
+  a shaft marked as one; one from a companion no longer stood; a blow on an owned foe, and a room with no server, through the relay; the
   doors' reads; the dungeon's numbering at a first blow.
 - `test/scenes/gsquestfoes.test.js` - a quest's foes beside the server's, where the server holds none: the owner's
   lane carries them, a private quest's tagged `pv`, a party member stands them and strikes through the owner, and

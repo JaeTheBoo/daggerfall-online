@@ -151,5 +151,41 @@
     "tests": [
       "test/scenes/gscompanions.test.js"
     ]
+  },
+  {
+    "name": "ALLY-a-dungeon-arrow-as-a-swing",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "    part: blow.kind === 'arrow' ? { sh: 1 } : {},\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gscompanions.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-a-dungeon-swing-as-a-shaft",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "    part: blow.kind === 'arrow' ? { sh: 1 } : {},\n",
+    "new": "    part: { sh: 1 },\n",
+    "tests": [
+      "test/scenes/gscompanions.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-a-shaft-judged-as-a-swing",
+    "file": "game-server/src/allyBlows.js",
+    "old": "shaft ? this._shoots(blow.f, foe) : this._reaches(blow.f, foe)",
+    "new": "this._reaches(blow.f, foe)",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
+  },
+  {
+    "name": "ALLY-a-shaft-from-any-kind-lands",
+    "file": "game-server/src/allyBlows.js",
+    "old": "if (shaft && !hasBowAttack(ENEMY_BASICS[blow.m]))",
+    "new": "if (false)",
+    "tests": [
+      "test/server/gameserver_swornblows.test.js"
+    ]
   }
 ]
