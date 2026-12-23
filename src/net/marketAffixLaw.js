@@ -5,6 +5,7 @@
 // Pure: both ends read it.
 
 import { AFFIX_KINDS, AFFIX_RANGES, affixLabel } from '../systems/loot/lootRarity.js';
+import { pointsForWorth } from '../systems/loot/lineWorth.js';
 
 /** The most affix lines one search asks for, all of them required. */
 export const MARKET_AFFIX_MAX = 3;
@@ -12,11 +13,15 @@ export const MARKET_AFFIX_MAX = 3;
 /** A line's key on the wire and in the list: its kind, or its kind and param ("stat:strength", "skill:9"). */
 export const affixKeyOf = (/** @type {string} */ id, /** @type {any} */ param) => (param === undefined || param === null ? id : `${id}:${param}`);
 
+/** The lines whose tooltip is a sentence, by the name a list gives them. */
+const LIST_NAMES = Object.freeze({ thorns: 'Thorns' });
+
 /** A line's name, its number dropped: the tooltip's label of a value of one ("+1 Strength" -> "Strength"). */
 function lineName(id, param) {
+  if (Object.hasOwn(LIST_NAMES, id)) return LIST_NAMES[/** @type {keyof typeof LIST_NAMES} */ (id)];
   const label = affixLabel(param === undefined ? { id, value: 1 } : { id, param, value: 1 });
   // a leech line's tail ("... on this weapon's own blows") is no list's word
-  const bare = label.replace(/^[+-]?1%?\s*/, '').replace(/\s*\+1%$/, '').replace(/ on this weapon.*$/, '').trim();
+  const bare = label.replace(/^[+-]?[\d.]+%?\s*/, '').replace(/\s*\+1%$/, '').replace(/ on this weapon.*$/, '').trim();
   if (!bare) return '';
   const name = bare.charAt(0).toUpperCase() + bare.slice(1);
   // a skill's line and a technique's wear the bare name ("Axe", "Cleave") - said what they are, so a list reads plainly
@@ -38,6 +43,13 @@ export function marketAffixLines() {
   lines = Object.freeze(out);
   return lines;
 }
+
+/**
+ * The least points a search asks the service for, from the least worth a player typed. A tooltip shows a line's worth,
+ * and the service reads the points a piece keeps (lineWorth.js).
+ * @param {{ id: string, param: any }} line @param {number} worth
+ */
+export const pointsAsked = (line, worth) => pointsForWorth(line.id, line.param, worth, AFFIX_RANGES[line.id].legendary[1]);
 
 /** A line named by its key, or null. */
 export const marketAffixLine = (/** @type {unknown} */ key) => (typeof key === 'string' ? marketAffixLines().find((line) => line.key === key) ?? null : null);

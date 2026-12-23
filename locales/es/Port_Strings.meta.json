@@ -10919,6 +10919,11 @@
   "tr": "c7bfdf3bfb5a",
   "by": "claude-in-session"
  },
+ "compare.resistCut": {
+  "en": "69b92dfd91bc",
+  "tr": "f355948e4c52",
+  "by": "claude-in-session"
+ },
  "court.held.accused": {
   "en": "9e0570bf14b3",
   "tr": "579e7381e554",
@@ -21467,6 +21472,11 @@
  "looks.styled": {
   "en": "9b705971ec48",
   "tr": "c206aee14b9c",
+  "by": "claude-in-session"
+ },
+ "loot.line.thorns": {
+  "en": "796d790a70cb",
+  "tr": "e3917da8d2d7",
   "by": "claude-in-session"
  },
  "loot.room.lapsed": {
@@ -48362,6 +48372,11 @@
  "stats.perSwing.tip": {
   "en": "e87129f648c7",
   "tr": "94294cfd1cf3",
+  "by": "claude-in-session"
+ },
+ "stats.resistPast": {
+  "en": "fd20b158759d",
+  "tr": "8b94606b1763",
   "by": "claude-in-session"
  },
  "stats.rules.classic": {

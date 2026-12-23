@@ -73,8 +73,8 @@ test('EG-MIGHT THE KIT\'S PARTS, WORN AT ONCE: one weapon in hand - its damage l
   const legend = sword({ rarity: 'legendary', legendary: 'nightwhisper', affixes: [{ id: 'damage', value: 30 }, { id: 'slayer', param: 'undead', value: 20 }, { id: 'slayer', param: 'humanoid', value: 10 }] });
   const silent = POWER_BLOW[powerOf('nightwhisper').kind].pct(powerOf('nightwhisper'));
   const p = kitMightParts({ items: [legend, { ...legend }] }, all);
-  assert.deepEqual([p.roll, p.loot], [30, 20 + silent], 'its own roll; the slayer of one kind; one held, its copy in the bag nothing');
-  assert.equal(kitMightOf({ items: [legend], skills: skills() }, all), Math.round(100 * 1.3 * (1 + (20 + silent) / 100)));
+  assert.deepEqual([p.roll, p.loot], [30, 40 + silent], 'its own roll; the slayer of one kind, at what it pays; one held, its copy in the bag nothing');
+  assert.equal(kitMightOf({ items: [legend], skills: skills() }, all), Math.round(100 * 1.3 * (1 + (40 + silent) / 100)));
   // worn powers: a guard Legendary adds nothing; a blow one its blow, once for two copies
   const guard = legendOf('the-warden', 'Armor', 102);
   assert.equal(kitMightParts({ items: [guard, legendOf('mountains-root', 'Armor', 104), legendOf('witch-sisters-ring', 'Jewellery', 135)] }, all).loot, 0, 'three guard powers: no blow');
@@ -83,7 +83,7 @@ test('EG-MIGHT THE KIT\'S PARTS, WORN AT ONCE: one weapon in hand - its damage l
   assert.equal(kitMightParts({ items: [vamb('0123456789abcdef'), vamb('1123456789abcdef')] }, all).loot, fb, 'one power, whatever carries it');
   assert.equal(kitMightParts({ items: [vamb('0123456789abcdef'), legendOf('night-mothers-embrace', 'Armor', 102)] }, all).loot, fb + ex, 'two worn powers on one blow (a fresh foe\'s)');
   const two = sword({ rarity: 'legendary', legendary: 'nightwhisper', affixes: [{ id: 'slayer', param: 'undead', value: 20 }, { id: 'slayer', param: 'undead', value: 20 }] });
-  assert.equal(kitMightParts({ items: [two, vamb('0123456789abcdef'), legendOf('night-mothers-embrace', 'Armor', 102)] }, all).loot, BLOW_TOPS.loot, `${silent + 40 + fb + ex} held to the loot's top`);
+  assert.equal(kitMightParts({ items: [two, vamb('0123456789abcdef'), legendOf('night-mothers-embrace', 'Armor', 102)] }, all).loot, BLOW_TOPS.loot, `${silent + 80 + fb + ex} held to the loot's top`);
   // a Rare's imprint is the Legendary's power (AUDIT POTION-MIGHT D1)
   assert.equal(kitMightParts({ items: [sword({ rarity: 'rare', imprint: 'nightwhisper' })] }, all).loot, silent);
   // a place holds one piece: twelve skill rings are two rings' lines

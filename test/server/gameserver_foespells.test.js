@@ -18,6 +18,7 @@ import { ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { equipItem, unequipItem } from '../../src/systems/equip.js';
 import { chanceValue, isSpellResistanceEffect } from '../../src/systems/effects.js';
+import { EFFECT_FLAGS } from '../../src/systems/spellcast.js';
 import { ROUND_MS } from '../../game-server/src/spells.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { foeSpellsFromEnv } from '../../game-server/src/gameServer.js';
@@ -141,6 +142,30 @@ test('a foe’s Paralysis: the server holds the seat for the spell’s rounds, r
   foes.rolls = dice(0, 0);
   foes.spells._harm(seat, f, book.get(PARALYSIS));
   assert.deepEqual([last().sv.o, magic.paralysed(seat)], [SPELL_WORD.saved, false]);
+});
+
+test('a foe’s Paralysis on a held seat renews the hold only past its save, and never holds a class Immune to Paralysis', { skip }, async () => {
+  const { foes, f, book, seat, magic, last } = await served();
+  const cast = (chanceRoll, saveRoll) => {
+    foes.rolls = dice(chanceRoll, saveRoll);
+    foes.spells._harm(seat, f, book.get(PARALYSIS));
+    return last().sv;
+  };
+  const [[, whole]] = cast(0, 0.99).fx;
+  let at = foes.nowMs;
+  for (let round = 0; round < 2; round++) magic.step((at += ROUND_MS));
+  foes.nowMs = at;
+  const saved = cast(0, 0);
+  const [[, left]] = saved.fx;
+  assert.equal(saved.o & SPELL_WORD.saved, SPELL_WORD.saved);
+  assert.ok(left < whole, `${left} of ${whole} rounds: the save made, the hold runs on as it was`);
+  assert.equal(cast(0, 0.99).fx[0][1], whole, 'the save failed: the hold is whole again');
+
+  const immune = await served();
+  immune.seat.sheet.career = { ...immune.seat.sheet.career, immunityFlags: EFFECT_FLAGS.Paralysis };
+  immune.foes.rolls = dice(0, 0.99);
+  immune.foes.spells._harm(immune.seat, immune.f, immune.book.get(PARALYSIS));
+  assert.deepEqual([immune.last().sv.fx, immune.last().sv.o, immune.magic.paralysed(immune.seat)], [[], 0, false]);
 });
 
 test('a hold’s grace: the seat’s steps are its own for its round trip and a batch after the hold lands, never longer than the most, once a hold', { skip }, async () => {

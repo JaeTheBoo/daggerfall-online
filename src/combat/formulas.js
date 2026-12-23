@@ -51,6 +51,7 @@ import { ENEMY_GROUPS, enemyEntityGroup, _resetEnemyGroups } from './enemyGroups
 import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
 import { grazedDamage, isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
 import { foeHeavyRoll } from './foeHeavyHarm.js';
+import { beforeArmourTimes } from './hitBeforeArmour.js';
 
 // ---- Dice100.cs verbatim ----
 export const dice100 = (chance, roll01 = Math.random()) => Math.floor(roll01 * 100) < chance;   // Random.Range(0,100) < chance
@@ -923,7 +924,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // a vampire's iron blade on a ghost never fed. worldTick.js's
   // playerWeaponHitEntity is the one dispatcher; the strike sites call it.
   onStruckPart?.(struckPart);
-  tellPlayerStruck(attacker, target, damage, struckPart);
+  tellPlayerStruck(attacker, target, damage, struckPart, beforeArmourTimes(notes));
   // AUDIT SET M2: MY BLOW, LANDED - every named strike listener told the blow's FINAL damage at a foe (after either
   // core's crits, materials and armour, which PCAAO's apply after the blow modifiers), so a power that shares the blow
   // (Ruhn's Cleave) shares what landed, never the number before the struck foe's own armour took its part
@@ -944,9 +945,10 @@ export function foeDamageScaled(attacker, damage) {
 /**
  * A foe's blow at the player, told to what listens for one: the formula's tail tells each blow it rolls, and a blow
  * rolled elsewhere (the game server's) is told here too. The struck mark it leaves is what the player's door reads as
- * a foe's blow. `struckPart` is the body part the blow found, or -1 for none known.
+ * a foe's blow. `struckPart` is the body part the blow found, or -1 for none known, and `armourTimes` how many times
+ * larger the hit was before armour (hitBeforeArmour.js).
  */
-export function tellPlayerStruck(attacker, target, damage, struckPart = -1) {
+export function tellPlayerStruck(attacker, target, damage, struckPart = -1, armourTimes = 1) {
   // V3: the Ring of Namira, at DFU's own dispatch site - the tail of
   // CalculateAttackDamage when an ENEMY damages the PLAYER
   // (FormulaHelper.cs:702-719). The formula's registered-hook shape:
@@ -956,7 +958,7 @@ export function tellPlayerStruck(attacker, target, damage, struckPart = -1) {
     _playerStruckHook?.(attacker, target, damage);
     // SET2: and every named struck listener (Malacath's Spite of the Spurned) - the same moment, the same three words;
     // the Ring's one slot above stays its own
-    for (const fn of _playerStruckListeners.values()) { try { fn(attacker, target, damage); } catch { /* a set is not the blow's problem */ } }
+    for (const fn of _playerStruckListeners.values()) { try { fn(attacker, target, damage, armourTimes); } catch { /* a set is not the blow's problem */ } }
   }
   // SW1: PCAAO's `onAttackDamageCalculated`, at the same tail and in the
   // same registered-hook shape. Unlike V3's above it is NOT gated on
@@ -993,8 +995,8 @@ let _playerStruckHook = null;
  *  (V3: the Ring of Namira's reflection). */
 export function setPlayerStruckHook(fn) { _playerStruckHook = fn ?? null; }
 const _playerStruckListeners = new Map();
-/** SET2: NAMED listeners at the same tail - `fn(attacker, target, damage)`, told when a foe's attack (a weapon's or a
- *  monster's own) resolves with damage on the player, before any host subtracts it. A name re-registered replaces,
+/** SET2: NAMED listeners at the same tail - `fn(attacker, target, damage, armourTimes)`, told when a foe's attack (a
+ *  weapon's or a monster's own) resolves with damage on the player, before any host subtracts it. A name re-registered replaces,
  *  `null` removes; the Ring of Namira keeps its one slot above. Reporting only - an answer is ignored. */
 export function registerPlayerStruckListener(name, fn) { if (typeof fn === 'function') _playerStruckListeners.set(name, fn); else _playerStruckListeners.delete(name); }
 const _playerStrikeListeners = new Map();

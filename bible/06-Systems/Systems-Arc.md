@@ -45,6 +45,10 @@ with its saving throws, but Fortify Attribute's magnitude is priced at the casti
 catalogue (`enchantments.js`, `enchantmentCatalogue.js`), cast when used, held or struck, and wear by condition; the
 item maker and spell maker are DFU's. DFU's potion maker mixes its recipes (`potions.js`, `potionRecipes.js`); online, Alchemy mixes by Morrowind's rules (`Potion-Mixing.md`).
 
+**Paralysis.** A hold needs the spell's chance made and the target's save failed. A cast on a player already held renews
+the hold only through the same two gates, to as long as a fresh one. This is a departure from DFU, whose `AddState`
+renews a hold before either gate: a pack of casters held a player with no save to make. A foe's hold keeps DFU's rule.
+
 **Diseases and poisons** (`diseases.js`, `poisons.js`). DFU's diseases are caught from foes' hit riders and progress by
 day; poisons ride weapons and foes; the Cure family and temples cure them.
 

@@ -3,7 +3,7 @@
 // (firmamentPowers.js, loot/lootPowers.js, sigil/sigilSetPowers.js, arcanePowers.js, martialPowers.js), so the server
 // computes the rise an honest page makes and credits it (seatVitals.js). A gift behind a chance, a clock or a state the
 // server does not run is counted at its most: credit pays a rise the page shows, and is never a rise of its own.
-import { wornPowers, wornSum, WELLSPRING_CAP } from '../../src/systems/loot/lootPowers.js';
+import { wornPowers, wellspringOf } from '../../src/systems/loot/lootPowers.js';
 import { MENDING_KIND } from '../../src/systems/loot/titansMending.js';
 import { wornSets } from '../../src/systems/sigil/sigilSets.js';
 import { awakeMartialId } from '../../src/systems/martialPowers.js';
@@ -76,7 +76,7 @@ export function poolBookOf(sheet, renown = null) {
     kill: {
       m:
         (Number(sky.killMana) || 0) +
-        Math.min(WELLSPRING_CAP, wornSum(sheet, 'wellspring')) +
+        wellspringOf(sheet) +
         sum('siphon', 'pct') +
         (arcane === 'necromancer' ? scaled(A.deathsDue.magicka) : 0) +
         soulWell +

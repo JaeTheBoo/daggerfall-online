@@ -114,7 +114,8 @@ function lootPowers() {
 /** A weapon record a free hand can go with (any one of its templates held in one hand). */
 const oneHanded = (w) => !w.templates || w.templates.some((t) => WEAPON_HANDS[t] !== 'Both');
 
-/** THE LOOT'S TOP onto one blow: the best weapon power, every worn blow power and the best slayer line, at the moment
+/** THE LOOT'S TOP onto one blow: the best weapon power, every worn blow power and the best slayer line against a
+ *  humanoid (a line that pays double against a rarer foe raises no ceiling: such a blow is cut at this top), at the moment
  *  that pays most - a foe's first blow (First Blood) or a foe already struck (the Undertow's stacks, Broadside's mark). */
 export function lootBlowTop() {
   const { weapons, worn } = lootPowers();

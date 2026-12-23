@@ -91,6 +91,8 @@ import { dressClassOf } from '../clothingStanding.js';   // LOOT14: a garment's 
 import { survivalOn } from '../survival/switch.js';   // LOOT14: the warmth and weatherproof lines' reader - a leaf
 import { hoodCapable } from '../survival/temperature.js';   // LOOT15: Unseen answers a hood (HOOD-SAID's one law)
 import { rareGate, legendaryGate, rollerLevel, gateLevel } from './lootLevelGate.js';   // LOOT-GATE: the roller's level holds the top tiers back
+import { lineWorth, worthText, resistPastCut, RESIST_SAVE_POINTS } from './lineWorth.js';   // what a line's points pay
+import { t } from '../textManager.js';   // a line's words in the player's language
 import { ROLLED_TIERS } from '../rarityTier.js';   // RARE-BREAK1: the rolled tiers' one home
 import { GEM_IDS, GEM_GRADES, GEM_GRADE_WORDS, GEM_ROW_GRADES, GEM_GRADE_TEMPLATE_BASE, GEM_GRADE_TEMPLATES, gemId, ALL_GEM_IDS, isGemId, gemKind, gemGrade, GEM_NAMES, gemTemplateOf } from './gemGrades.js';   // GEM-GRADES: a gem's kind and grade, one home
 import { setPieceKind, rollSetSigil, rollSetJoin, setLines, setSigilLines } from '../sigil/sigilSets.js';   // SET4: a won piece of armour or a shield may carry a set's sigil; a weapon's may join one; SET5: the set in words
@@ -487,9 +489,9 @@ export const AFFIX_RANGES = Object.freeze({
   // LOOT4 (bible/06-Systems/Loot-Arc.md section 6): the five that DO something - systems/loot/lootPowers.js does it
   elemental: Object.freeze({ magic: [1, 3], rare: [3, 6], legendary: [6, 10] }),     // that much of its element a weapon blow
   leech:     Object.freeze({ magic: [2, 4], rare: [4, 7], legendary: [7, 10] }),     // % of a landed weapon blow, healed
-  thorns:    Object.freeze({ magic: [1, 3], rare: [3, 6], legendary: [6, 10] }),     // back to a foe whose blow lands on you
+  thorns:    Object.freeze({ magic: [1, 3], rare: [3, 6], legendary: [6, 10] }),     // points: the share of a foe's hit given back (lineWorth.js)
   focus:     Object.freeze({ magic: [2, 4], rare: [4, 7], legendary: [7, 10] }),     // % off a spell's magicka
-  slayer:    Object.freeze({ magic: [5, 10], rare: [10, 20], legendary: [20, 30] }), // % more weapon damage to one kind of foe
+  slayer:    Object.freeze({ magic: [5, 10], rare: [10, 20], legendary: [20, 30] }), // points: % more weapon damage to one kind of foe (lineWorth.js)
   // LOOT14: the wardrobe's own
   standing:  Object.freeze({ magic: [2, 3], rare: [3, 5], legendary: [5, 8] }),     // standing with one social group
   warmth:    Object.freeze({ magic: [2, 4], rare: [4, 7], legendary: [7, 10] }),    // degrees of clothing warmth
@@ -498,7 +500,7 @@ export const AFFIX_RANGES = Object.freeze({
   castSpeed: Object.freeze({ magic: [3, 6], rare: [6, 10], legendary: [10, 15] }),  // % faster a cast's hands (systems/castSpeed.js)
   // BAL9c: the caster's damage and its magicka (systems/spell/spellPower.js, systems/loot/lootPowers.js)
   potency:    Object.freeze({ magic: [3, 6], rare: [6, 10], legendary: [10, 15] }),  // % more of a damage spell's landing
-  wellspring: Object.freeze({ magic: [2, 4], rare: [4, 7], legendary: [7, 10] }),    // % of my magicka back on a kill
+  wellspring: Object.freeze({ magic: [2, 4], rare: [4, 7], legendary: [7, 10] }),    // points: the share of my magicka back on a kill (lineWorth.js)
   // TECH1: a technique's power - +% on its own multiplier (combat/technique/techniqueRoster.js TECHNIQUE_BANDS, one band for all)
   technique: TECHNIQUE_BANDS,
 });
@@ -583,11 +585,11 @@ export const AFFIX_KINDS = Object.freeze({
     // leech rides its own blows alone (lootPowers.js lootStrike), and a player read it as dead until they switched hands
     word: (band) => LEECH_SUFFIX[band], label: (a) => `${a.value}% life leech on this weapon's own blows` }),
   thorns: Object.freeze({ slot: 'prefix', groups: Object.freeze(['Armor']), params: null, proc: true,
-    word: (band) => THORNS_PREFIX[band], label: (a) => `${a.value} thorns` }),
+    word: (band) => THORNS_PREFIX[band], label: (a) => t('loot.line.thorns', '{share}% of each hit returned as thorns', { share: worthText('thorns', null, a.value) }) }),
   focus:  Object.freeze({ slot: 'prefix', groups: Object.freeze(['Jewellery']), params: null, proc: true,
     word: (band) => FOCUS_PREFIX[band], label: (a) => `-${a.value}% spell cost` }),
   slayer: Object.freeze({ slot: 'suffix', groups: Object.freeze(['Weapons']), params: SLAYER_FOES, proc: true,
-    word: (band, p) => SLAYER_SUFFIX[p][band], label: (a) => `+${a.value}% damage vs ${SLAYER_NOUN[a.param]}` }),
+    word: (band, p) => SLAYER_SUFFIX[p][band], label: (a) => `+${worthText('slayer', a.param, a.value)}% damage vs ${SLAYER_NOUN[a.param]}` }),
   // LOOT14 (the Loot arc II, bible/06-Systems/Loot-II-Arc.md section 6): THE WARDROBE'S OWN THREE, after every kind before
   // them so no other piece's draw moves - a garment's standing with a social group (DRESS1's channel), its warmth
   // (Climates & Calories' clothing warmth) and its weatherproofing (the weather's soaking); with the skills and
@@ -616,7 +618,7 @@ export const AFFIX_KINDS = Object.freeze({
   potency: Object.freeze({ slot: 'prefix', groups: Object.freeze(['Jewellery', 'Weapons']), params: null, proc: true,
     word: (band) => POTENCY_PREFIX[band], label: (a) => `+${a.value}% spell damage` }),
   wellspring: Object.freeze({ slot: 'suffix', groups: Object.freeze(['Jewellery']), params: null, proc: true,
-    word: (band) => WELLSPRING_SUFFIX[band], label: (a) => `${a.value}% magicka on a kill` }),
+    word: (band) => WELLSPRING_SUFFIX[band], label: (a) => `${worthText('wellspring', null, a.value)}% magicka on a kill` }),
   // TECH1 (2026-10-10, bible/05-Combat/Weapon-Techniques.md): A WEAPON'S TECHNIQUE - what the WeaponTechnique key does
   // with the weapon in hand (combat/techniques.js): its param the technique (combat/technique/techniqueRoster.js, the piece's own
   // family alone - kindParams), its value the power over the technique's own multiplier. APPENDED LAST and drawn in no
@@ -2401,7 +2403,13 @@ export function affixFold(entity) {
   }
   // AUDIT LOOT II A8: the cap is the gear's whole - an element's rolled lines fill to it beside an Aetheric piece's own,
   // never past it (the Oathkeeper's Helm's 35 and a Rare ring's 20 made 55, and every Magic throw turned)
-  for (const [el, v] of Object.entries(rolledResist)) mods.resist[el] = (mods.resist[el] ?? 0) + rolledCounts(v, mods.resist[el] ?? 0);
+  for (const el of ELEMENTS) {
+    const own = mods.resist[el] ?? 0, rolled = rolledResist[el] ?? 0;
+    if (rolled) mods.resist[el] = own + rolledCounts(rolled, own);
+    // the points the saving throw has no use for cut what still lands of the element
+    const past = resistPastCut(own + rolled);
+    if (past) mods.resistPast[el] = past;
+  }
   return mods;
 }
 /** LOOT12 (the Loot arc II, bible/06-Systems/Loot-II-Arc.md section 4): HONEST RESISTANCE. A resistance line adds its
@@ -2412,9 +2420,10 @@ export function affixFold(entity) {
  *  throw's own 95 clamp), and every record's own line whole on its own (Aegis of Dawn's and the Mark of the Hist's 45).
  *  An Aetheric piece's lines and a set's tier are their own designs - the Regalia's fire immunity is its tier's, earned
  *  by its growth - and the body's own (its race, its career, a spell's resistance) are untouched: immunity is theirs. */
-export const RESIST_CAP = 45;
+export const RESIST_CAP = RESIST_SAVE_POINTS;
 /** AUDIT LOOT II A8: what of `rolled` points of an element counts beside `own` - an Aetheric piece's, its design whole:
- *  the rolled lines fill to RESIST_CAP net of it, and add nothing past it (Ruhn's Gate-Shield's 50 is its record's). */
+ *  the rolled lines fill to RESIST_CAP net of it, and raise the saving throw no further (Ruhn's Gate-Shield's 50 is its
+ *  record's). Points past it cut what still lands instead (lineWorth.js resistPastCut). */
 const rolledCounts = (rolled, own) => Math.min(rolled, Math.max(0, RESIST_CAP - own));
 /** An element's resistance on pieces, split - `rolled` (the ladder's tiers' lines) and `own` (an Aetheric piece's). */
 function resistSplit(pieces, element) {
@@ -2438,7 +2447,7 @@ export function rolledResistOf(entity, element) {
  *  lines carry (a gem's line summed with its own - AUDIT LOOT II A5), the sum, the same summed over them, and the
  *  difference (`delta`, null for a kind they lack: new); then each they carry and it does not (`lost`, its label at
  *  their sum). A resistance row also says what of its element the wearer's rolled gear counts now and would count after
- *  (`resist` - LOOT12's cap, beside an Aetheric piece's own, so a line past it reads as the nothing it adds). Null with
+ *  (`resist` - LOOT12's cap, beside an Aetheric piece's own), and what the points past it cut (`cutNow`, `cutThen`). Null with
  *  the switch off, while the piece is unknown, or with nothing known to set it against; a worn piece not yet identified
  *  is set aside (its lines are not known). */
 export function lineComparison(entity, item, replaces = []) {
@@ -2449,6 +2458,7 @@ export function lineComparison(entity, item, replaces = []) {
   const mine = readLines(item).filter(validAffix);   // GEM1: a piece's gems as law 6 holds them
   const theirs = known.flatMap((r) => readLines(r).filter(validAffix));
   const sumIn = (list, k) => list.reduce((n, a) => n + (key(a) === k ? a.value : 0), 0);
+  const worthIn = (list, k) => list.reduce((n, a) => n + (key(a) === k ? lineWorth(a.id, a.param, a.value) : 0), 0);
   const carried = new Set(theirs.map(key));
   const own = new Set(mine.map(key));
   // AUDIT LOOT II A5: A ROW A KIND - the piece's lines of one kind and param (its own and a gem's) summed against theirs:
@@ -2456,12 +2466,18 @@ export function lineComparison(entity, item, replaces = []) {
   const rows = [...own].map((k) => {
     const a = mine.find((x) => key(x) === k);
     const value = sumIn(mine, k);
-    const row = { text: AFFIX_KINDS[a.id].label({ ...a, value }), delta: carried.has(k) ? value - sumIn(theirs, k) : null, resist: null };
+    const row = { text: AFFIX_KINDS[a.id].label({ ...a, value }), delta: carried.has(k) ? worthIn(mine, k) - worthIn(theirs, k) : null, resist: null };
     if (a.id === 'resist') {
       const now = rolledResistOf(entity, a.param);
       const worn = resistSplit(wornItems(entity).filter(identified), a.param), out = resistSplit(known, a.param), inn = resistSplit([item], a.param);
       const rolledThen = Math.max(0, worn.rolled - out.rolled + inn.rolled);
-      row.resist = { now: now.counts, then: rolledCounts(rolledThen, Math.max(0, worn.own - out.own + inn.own)) };   // A8: beside the Aetheric's, after
+      const ownThen = Math.max(0, worn.own - out.own + inn.own);
+      row.resist = {
+        now: now.counts,
+        then: rolledCounts(rolledThen, ownThen),   // A8: beside the Aetheric's, after
+        cutNow: resistPastCut(worn.own + worn.rolled),
+        cutThen: resistPastCut(ownThen + rolledThen),
+      };
     }
     return row;
   });

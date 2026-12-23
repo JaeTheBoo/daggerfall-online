@@ -1,5 +1,5 @@
 // What the class specials do where Daggerfall Online departs from DFU: a
-// player's class Immunity is +50 on the save under its cap, Bonus to Hit adds hit chance and a tenth of the blow against
+// player's class Immunity is +50 on the save under its cap but whole against Paralysis, Bonus to Hit adds hit chance and a tenth of the blow against
 // a group that files class foes as humanoid, the heals and burns scale with the maximum health, Rapid Healing heals out
 // of a fight, the magery disadvantages need Increased Magery, a no-regen career rests to half its magicka online, the
 // class's Spell Absorption is a 50% roll, Athleticism runs faster, a forbidden Hand-to-Hand forbids the fists, and a
@@ -16,7 +16,7 @@ import {
 } from '../../src/systems/spellcast.js';
 import { pvpWardKept } from '../../src/combat/pvpGuard.js';
 import { resistanceRows } from '../../src/ui/statsCard.js';
-import { isEntityImmuneToParalysis, isEntityImmuneToDisease } from '../../src/systems/effects.js';
+import { applySpell, isEntityImmuneToParalysis, isEntityImmuneToDisease } from '../../src/systems/effects.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
 import {
   pcaaoEnemyGroup,
@@ -80,13 +80,69 @@ test('a class Immunity is +50 on the save and stays under the 95 cap; a foe whos
   assert.equal(savingChance(FIRE, EFFECT_FLAGS.Fire, foe).immune, true);
 });
 
-test('a class Immunity to Paralysis, Disease or Poison is no hard block for a player, and still one for a foe', () => {
+/** A foe's touch that paralyses, its chance sure: Paralyze (0, 255) of the Magic element, for 1 round and 1 a level. */
+const PARALYSING_TOUCH = {
+  element: 4, rangeType: 1,
+  effects: [{ type: 0, subType: -1, durationBase: 1, durationMod: 1, durationPerLevel: 1, chanceBase: 100, chanceMod: 0, chancePerLevel: 1 }],
+};
+const FOE_LEVEL = 11;
+/** What a cast of it on `target` answers: the chance rolls `chanceRoll`, and the save `saveRoll`. */
+const paralyse = (target, chanceRoll, saveRoll, spell = PARALYSING_TOUCH) => {
+  const rolls = [chanceRoll, saveRoll];
+  return applySpell(spell, FOE_LEVEL, target, {}, () => rolls.shift() ?? 0.99);
+};
+const holdOf = (target) => target.activeEffects.find((active) => active.kind === 'paralyze') ?? null;
+
+test('a class Immunity to Paralysis is whole for a player: no roll of the save holds them, and the Stats page says Immune', () => {
+  const immune = player([{ primary: 'immunity', secondary: 'toParalysis' }]);
+  assert.equal(isEntityImmuneToParalysis(immune), true);
+  for (let roll = 0; roll < 100; roll++) {
+    const answer = paralyse(immune, 0, roll / 100);
+    assert.equal(holdOf(immune), null, `a save roll of ${roll + 1} holds nobody`);
+    assert.deepEqual([answer.paralyzed ?? 0, answer.saved ?? 0], [0, 0], 'dropped before any save, so no line is said');
+  }
+  assert.equal(savingChance(4, EFFECT_FLAGS.Paralysis | EFFECT_FLAGS.Magic, immune).immune, true, 'the save says so too');
+  assert.equal(savingChance(4, EFFECT_FLAGS.Magic, immune).immune, false, 'and of no other harm of the element');
+  const paralysisRow = resistanceRows(immune).find((row) => row.label === 'Paralysis');
+  assert.deepEqual([paralysisRow.immune, paralysisRow.total], [true, 100]);
+  // a Resistance to it, or an Immunity to Magic, is still a save
+  for (const pick of [{ primary: 'resistance', secondary: 'toParalysis' }, { primary: 'immunity', secondary: 'toMagic' }]) {
+    const resistant = player([pick]);
+    assert.equal(isEntityImmuneToParalysis(resistant), false);
+    assert.equal(paralyse(resistant, 0, 0.99).paralyzed, 1, `${pick.primary} ${pick.secondary} can still be held`);
+  }
+});
+
+test('a cast on a held player renews the hold only when its chance is made and the save fails; a held foe renews whatever they say', () => {
+  const held = player();
+  assert.equal(paralyse(held, 0, 0.99).paralyzed, 1);
+  const whole = holdOf(held).roundsRemaining;
+  holdOf(held).roundsRemaining = 1;
+  assert.equal(paralyse(held, 0, 0).saved, 1, 'the save made, and said');
+  assert.equal(holdOf(held).roundsRemaining, 1, 'so the hold runs out as it would');
+  const unsure = { ...PARALYSING_TOUCH, effects: [{ ...PARALYSING_TOUCH.effects[0], chanceBase: 50 }] };
+  assert.equal(paralyse(held, 0.99, 0.99, unsure).chanceFailed, 1);
+  assert.equal(holdOf(held).roundsRemaining, 1, 'a chance that fails renews nothing');
+  const renewed = paralyse(held, 0, 0.99);
+  assert.equal(holdOf(held).roundsRemaining, whole, 'the save failed: as long as a fresh hold');
+  assert.equal(renewed.paralyzed ?? 0, 0, 'and it is no new hold to say');
+  assert.equal(held.activeEffects.length, 1);
+
+  const foe = { ...player(), isPlayer: false, activeEffects: [] };
+  assert.equal(paralyse(foe, 0, 0.99).paralyzed, 1);
+  for (const [chanceRoll, saveRoll, spell] of [[0, 0, PARALYSING_TOUCH], [0.99, 0, unsure]]) {
+    holdOf(foe).roundsRemaining = 1;
+    paralyse(foe, chanceRoll, saveRoll, spell);
+    assert.equal(holdOf(foe).roundsRemaining, whole, "DFU's AddState renews a foe's before either gate");
+  }
+});
+
+test('a class Immunity to Disease or Poison is no hard block for a player, and still one for a foe', () => {
   const p = player([
     { primary: 'immunity', secondary: 'toParalysis' },
     { primary: 'immunity', secondary: 'toDisease' },
     { primary: 'immunity', secondary: 'toPoison' },
   ]);
-  assert.equal(isEntityImmuneToParalysis(p), false);
   assert.equal(isEntityImmuneToDisease(p), false);
   const foe = { ...p, isPlayer: false };
   assert.equal(isEntityImmuneToParalysis(foe), true);

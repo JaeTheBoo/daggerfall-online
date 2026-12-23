@@ -1354,7 +1354,7 @@ steps reach the server half a trip later still. So for `holdGraceMs` after the l
 replayed with their own input (`SeatMagic.stilled`, asked with each batch's arrival). The grace is the seat's
 measured round trip (`seat.lagMs`) and one batch (`HOLD_MARGIN_MS`), `HOLD_GRACE_TRIP_MS` for a seat with no
 measure, and never past `HOLD_GRACE_MAX_MS`. It is granted once a hold: a Paralysis that lands on a held seat
-begins nothing. The cost is that a page which ignores a hold moves for that long, once a hold.
+begins nothing, and renews the hold only past the seat's save (`06-Systems/Systems-Arc.md`, Paralysis). The cost is that a page which ignores a hold moves for that long, once a hold.
 
 **A seat that joins again.** What lingers is its account's, so a seat that joins the room again in a hold is
 still held. Its welcome clears the page's markers, so the server says at once what lingers (`welcomed`, an `fx`
@@ -2079,7 +2079,8 @@ the seat as `fu`, with the power's name, and the page shows it as its own follow
 
 **A power on a foe's blow the server rolled.** A foe's blow or shaft the server rolled and counted pays back the
 thorns the seat wears (`seatThorns`, `lootThorns`) and Spite of the Spurned's share (`setSpite`), never a foe's last
-point. Spite's share is of what the count took, at the foe's own scale. The page marks such a blow
+point. Spite's share is of what the count took, at the foe's own scale. The thorns' share is of that hit as it was
+before the seat's armour, which the roll's resolution carries (`beforeArmourTimes`). The page marks such a blow
 (`servedPlayerBlow`) and pays neither for it.
 
 **Why a number is told.** The page names why it tells a number (`wy`, `src/net/gsWire.js` `GS_TOLD_WHY`, from the

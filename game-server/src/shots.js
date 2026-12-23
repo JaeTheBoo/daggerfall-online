@@ -624,7 +624,7 @@ export class RoomShots {
     Object.assign(harm, dodgingWords(resolution, harm.dmg));
     this._seat(seat, room.nowMs).kept++;
     room.vitals?.harm(seat, foe, harm.dmg, room.nowMs, harm);
-    seatThorns(room, seat, foe, harm, room.nowMs);
+    seatThorns(room, seat, foe, harm, room.nowMs, resolution);
     seat.send?.(harm);
     return true;
   }

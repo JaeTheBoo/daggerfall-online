@@ -9,9 +9,11 @@ the shop's Sell and in quick loot. Gem sockets grew further on their own page (`
 ## How it works
 
 **Honest resistance** (`src/systems/loot/lootRarity.js` `RESIST_CAP`). The ladder's rolled resistance lines (Magic,
-Rare, Legendary, an Exalted's extra line and a socketed gem's) count together to 45 an element; the rest is carried and
-does nothing, and the card says how much counts. A body's own resistances (race, career, spells) and an Aetheric design
-or set tier are their own and stay whole.
+Rare, Legendary, an Exalted's extra line and a socketed gem's) count together to 45 an element on the saving throw.
+Points past 45 cut what still lands of that element, 1% for each 5 points and 20% at most (`resistPastCut`,
+`src/systems/loot/lineWorth.js`), in a duel too. The card says how much counts and how much is cut. A body's own
+resistances (race, career, spells) and an Aetheric design or set tier are their own and stay whole; an Aetheric design's
+points count toward the 45 and the cut.
 
 **Luck, a nudge** (`luckMult`). Luck multiplies every rarity threshold before its cap: 1% a point away from 50, never
 under `LUCK_MULT_MIN` (half), with no top. At Luck 50 nothing moves. Loot reads `lootLuck`: what Luck counts as on its
@@ -97,6 +99,7 @@ Cure Disease service for lifting.
 - `src/systems/loot/lootScry.js` - scrying
 - `src/systems/ayleidStones.js` - the two stones
 - `test/systems/loot12_resistcap.test.js`, `test/systems/loot13_luck.test.js` - the cap and luck
+- `test/systems/lineworth.test.js` - resistance past the cap
 - `test/systems/loot14_wardrobe.test.js`, `test/systems/loot15_garments.test.js` - the wardrobe and its Legendaries
 - `test/systems/loot16_curses.test.js` - cursed finds and the lift
 - `test/systems/loot17_hone.test.js`, `test/systems/loot18_seen.test.js` - the hone, the compare, junk and the filter

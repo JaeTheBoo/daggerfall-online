@@ -92,7 +92,7 @@
   {
     "name": "SET2-the-struck-listeners-never-told",
     "file": "src/combat/formulas.js",
-    "old": "    for (const fn of _playerStruckListeners.values()) { try { fn(attacker, target, damage); } catch { /* a set is not the blow's problem */ } }\n",
+    "old": "    for (const fn of _playerStruckListeners.values()) { try { fn(attacker, target, damage, armourTimes); } catch { /* a set is not the blow's problem */ } }\n",
     "new": "",
     "tests": [
       "test/systems/set2_seams.test.js"

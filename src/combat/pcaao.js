@@ -131,6 +131,7 @@ import {
 import { meanerMonstersOn } from './pcaaoMeanerMonsters.js';
 import { hitChanceWithHeroAccuracy } from './heroAccuracy.js';
 import { isFoeBlowAtPlayer, landsPastDodging } from './dodgeRoll.js';
+import { noteArmourCut } from './hitBeforeArmour.js';
 import {
   RR_VENDOR,
   rrAdjustWeaponHitChanceMod,
@@ -1924,6 +1925,7 @@ export function pcaaoAttackDamage(
   const unpointed = damage;
   damage = pcaaoArmorPointsReduction(target, struckBodyPart, damage, rolls);
   noteBlowStep(notes, 'armourPoints', unpointed, damage);
+  noteArmourCut(notes, unarmoured, damage);
   if (notes && shieldBlockSuccess) notes.shieldBlocked = true;
   const unshared = damage;
   damage = shared(damage);

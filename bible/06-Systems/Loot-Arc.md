@@ -12,7 +12,9 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - **Affixes lean to the item.** A skill affix favours the item's own skills (`SKILL_OWN_SHARE`, `SKILL_KIN_SHARE` in
   `src/systems/loot/lootRarity.js`).
 - **Affixes that do things.** Beyond stat lines, `AFFIX_KINDS` includes elemental (a sear), leech, thorns, focus and
-  slayer, each capped in `src/systems/loot/lootPowers.js` (`LEECH_CAP`, `THORNS_CAP`, `FOCUS_CAP`).
+  slayer, capped in `src/systems/loot/lootPowers.js` (`LEECH_CAP`, `FOCUS_CAP`). What their points pay, and the most
+  thorns and wellspring give, is one table (`src/systems/loot/lineWorth.js`, `05-Combat/Balance-Arc.md`). The card, the
+  market's filter and the powers all read it.
   All life steal together heals at most 5% of maximum health a second (`05-Combat/Balance-Arc.md`).
 - **Armour affixes cut damage.** An armour line's points take points / (points + 100) off a blow on the piece's own part
   (`05-Combat/Balance-Arc.md`).
@@ -95,6 +97,7 @@ keeps a share of what it made.
 
 - `src/systems/loot/lootRarity.js` - affixes, Legendaries, the Exalted, signatures, Luck, the imprint line
 - `src/systems/loot/lootPowers.js` - Legendary powers and the doing affixes
+- `src/systems/loot/lineWorth.js` - what a line's points pay
 - `src/systems/loot/lootDrought.js` - the drought
 - `src/systems/loot/lootLevelGate.js` - the level gate
 - `src/systems/loot/lootCodex.js` - the codex and imprint

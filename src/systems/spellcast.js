@@ -14,7 +14,7 @@
 
 import { dice100 } from '../combat/formulas.js';
 import { liveStat } from './statMods.js'; // F9: MagicResist reads the LIVE willpower
-import { entityResistMod } from './entityMods.js'; // RF1: the port's resistance channel rides the saving throw
+import { entityResistMod, entityResistPast } from './entityMods.js'; // RF1: the port's resistance channel rides the saving throw
 import { weaknessOn, diseaseWard } from './spell/potionEffects.js'; // a potion's Weakness, and its Resist Common Disease
 import { magicResist } from '../combat/formulas.js'; // U10
 import { raceById, raceByKey } from './races.js'; // AUDIT 18: the racial saving-throw block
@@ -67,6 +67,12 @@ export function careerTolerance(career, flag) {
   if (has(career.criticalWeaknessFlags ?? 0)) return 'CriticalWeakness';
   return 'Normal';
 }
+
+/** Whether an entity's career is Immune to Paralysis, a player's class as much as a foe's. It is the one class Immunity
+ *  that is whole for a player: a hold has no part to land, so a save made by a little would still hold it in full.
+ *  @param {any} entity */
+export const careerImmuneToParalysis = (entity) =>
+  careerTolerance(entity.career ?? {}, EFFECT_FLAGS.Paralysis) === 'Immune';
 
 /** FormulaHelper.SpellHasFlags, verbatim (FormulaHelper.cs:1549-1557
  *  - all six clauses). Two carry teeth: the DiseaseOrPoison clause
@@ -143,8 +149,9 @@ const WEAK_ELEMENT_FLAGS = Object.freeze([
 ]);
 const WEAK_STATUS_FLAGS = Object.freeze([EFFECT_FLAGS.Paralysis, EFFECT_FLAGS.Disease, EFFECT_FLAGS.Poison]);
 
-/** The saving throw's chance before its roll: `{ immune, chance, scale }`. The chance is 5..95, or 100 when immune
- *  (a player is only by race or curse). The scale is what a Critical Weakness multiplies a landed share by. It is the
+/** The saving throw's chance before its roll: `{ immune, chance, scale, past }`. The chance is 5..95, or 100 when immune
+ *  (a player is only by race or curse, or to Paralysis by its class). The scale multiplies a landed share: a Critical Weakness raises it, and worn
+ *  resistance past what the save uses lowers it, by `past` per cent. It is the
  *  whole of savingThrow's law but the dice, so the Stats page and the throw never disagree. The Elemental Resistance
  *  effects' own chance (elementalResistanceChance) is tested ahead of it, apart. */
 export function savingChance(element, effectFlags, target, modifier = 0, pierce = 0) {
@@ -152,6 +159,8 @@ export function savingChance(element, effectFlags, target, modifier = 0, pierce 
   let biographyMod = 0;
   let raceImmune = false;
   const career = target.career ?? {};
+  if ((effectFlags & EFFECT_FLAGS.Paralysis) !== 0 && careerImmuneToParalysis(target))
+    return { immune: true, chance: 100, scale: 1 };
   // Player racial flags (gated on `target == playerEntity`): note
   // IMMUNITY ASSIGNS 100 rather than adding, which the >= 100 return
   // below turns into flat immunity.
@@ -200,8 +209,8 @@ export function savingChance(element, effectFlags, target, modifier = 0, pierce 
   // as the biography's mods.
   const resistNames = RESIST_NAMES.filter(([flag]) => effectFlags & flag).map(([, name]) => name);
   saving += entityResistMod(target, resistNames);
-  // A player is wholly immune only by its race or curse. A class's Immunity and worn resistance add to the save and
-  // stay under its 95 cap, so a spell of that element still lands now and then. DFU makes either one immune at 100.
+  // A player is wholly immune to all but Paralysis only by its race or curse. A class's Immunity and worn resistance
+  // add to the save and stay under its 95 cap, so that harm still lands now and then. DFU makes either immune at 100.
   if (saving >= 100 && (raceImmune || !target.isPlayer)) return { immune: true, chance: 100, scale: 1 };
   // A potion's Weakness to Fire or to Poison takes its per cent off the save, after the immunity, which stands.
   saving -= weaknessOn(target, resistNames);
@@ -215,7 +224,10 @@ export function savingChance(element, effectFlags, target, modifier = 0, pierce 
   const weak = (flag) =>
     target.isPlayer && (effectFlags & flag) !== 0 && careerTolerance(career, flag) === 'CriticalWeakness';
   if (WEAK_STATUS_FLAGS.some(weak)) saving = Math.max(5, saving - CRITICAL_WEAKNESS_STATUS_SAVE);
-  return { immune: false, chance: saving, scale: WEAK_ELEMENT_FLAGS.some(weak) ? CRITICAL_WEAKNESS_DAMAGE_SCALE : 1 };
+  // the resistance the save has no use for takes its share off what lands
+  const past = entityResistPast(target, resistNames);
+  const weakness = WEAK_ELEMENT_FLAGS.some(weak) ? CRITICAL_WEAKNESS_DAMAGE_SCALE : 1;
+  return { immune: false, chance: saving, scale: weakness * (1 - past / 100), past };
 }
 
 /** PVP-WARD: what of a spell a saving chance of `saving` lets land on average, per cent - savingThrow's dice summed (a
@@ -229,7 +241,7 @@ export function savingLands(saving) {
 /** PVP-WARD: the effect flag a spell of `element` saves with (ELEMENT_EFFECT_FLAG). */
 export const elementFlag = (element) => ELEMENT_EFFECT_FLAG[element] ?? EFFECT_FLAGS.Magic;
 
-/** The share of an effect that lands on `target`, per cent: 0..100, times a Critical Weakness's scale (savingChance). */
+/** The share of an effect that lands on `target`, per cent: 0..100, times savingChance's scale. */
 export function savingThrow(element, effectFlags, target, modifier = 0, rolls = Math.random, pierce = 0) {
   // X1: ELEMENTAL RESISTANCE comes FIRST and is absolute - DFU tests
   // the resistance flag at the very top of SavingThrow (FH:1442-1452)

@@ -164,8 +164,8 @@
   {
     "name": "BAL9c-wellspring-uncapped",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "  const well = mine(me) ? Math.min(WELLSPRING_CAP, wornSum(me, 'wellspring')) : 0;",
-    "new": "  const well = mine(me) ? wornSum(me, 'wellspring') : 0;",
+    "old": "export const wellspringOf = (entity) => Math.min(WELLSPRING_MOST, wornSum(entity, 'wellspring'));",
+    "new": "export const wellspringOf = (entity) => wornSum(entity, 'wellspring');",
     "tests": [
       "test/systems/bal9_destruction.test.js"
     ]
