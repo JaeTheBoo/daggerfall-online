@@ -1,0 +1,112 @@
+[
+  {
+    "name": "POTION-CLOCK-world-minute-dropped",
+    "file": "src/systems/worldTick.js",
+    "old": "    tickActiveEffects(entity, sinks, rolls, { worldMinute });",
+    "new": "    tickActiveEffects(entity, sinks, rolls);",
+    "tests": [
+      "test/systems/spell/potion_worldclock.test.js"
+    ],
+    "note": "a rest spends a potion on the character's clock"
+  },
+  {
+    "name": "POTION-CLOCK-unheard-read",
+    "file": "src/systems/worldTick.js",
+    "old": "(_sharedClock ? Math.floor(trustedWorldMinutes()) : null)",
+    "new": "(_sharedClock ? Math.floor(worldMinutes()) : null)",
+    "tests": [
+      "test/systems/spell/potion_worldclock.test.js"
+    ],
+    "note": "a potion stamped on the machine's own guess"
+  },
+  {
+    "name": "POTION-CLOCK-mark-dropped",
+    "file": "src/systems/effects.js",
+    "old": "        if (spell?.bundleType === 'potion') list[i].bundlePotion = true;",
+    "new": "",
+    "tests": [
+      "test/systems/spell/potion_worldclock.test.js"
+    ],
+    "note": "no potion on the world's clock"
+  },
+  {
+    "name": "POTION-CLOCK-mark-every-bundle",
+    "file": "src/systems/effects.js",
+    "old": "        if (spell?.bundleType === 'potion') list[i].bundlePotion = true;",
+    "new": "        list[i].bundlePotion = true;",
+    "tests": [
+      "test/systems/spell/potion_worldclock.test.js"
+    ],
+    "note": "a spell on the world's clock too"
+  },
+  {
+    "name": "POTION-CLOCK-span-one-round",
+    "file": "src/systems/effects.js",
+    "old": "      a.roundsRemaining -= due;",
+    "new": "      a.roundsRemaining--;",
+    "tests": [
+      "test/systems/spell/potion_worldclock.test.js"
+    ],
+    "note": "a logout spends one round"
+  },
+  {
+    "name": "POTION-CLOCK-end-late",
+    "file": "src/systems/effects.js",
+    "old": "      if (due > a.roundsRemaining) {   // its last round passed in the span",
+    "new": "      if (due > a.roundsRemaining + 1) {",
+    "tests": [
+      "test/systems/spell/potion_worldclock.test.js"
+    ],
+    "note": "a potion a round past its end"
+  },
+  {
+    "name": "POTION-CLOCK-back-step-spends",
+    "file": "src/systems/spell/potionEffects.js",
+    "old": "Number.isFinite(stamp) && worldMinute > stamp ? worldMinute - stamp : 0",
+    "new": "Number.isFinite(stamp) ? worldMinute - stamp : 0",
+    "tests": [
+      "test/systems/spell/potion_worldclock.test.js"
+    ],
+    "note": "a clock set back spends or gives rounds"
+  },
+  {
+    "name": "ALCHEMY-KIT-tile-unread",
+    "file": "src/ui/professions/profPages.js",
+    "old": "    const here = typeof at === 'function' ? !!at() || worksWithOwnKit(id) : stationWorkable(box);",
+    "new": "    const here = typeof at === 'function' ? !!at() : stationWorkable(box);",
+    "tests": [
+      "test/ui/professions/alchemy_kit_market.test.js"
+    ],
+    "note": "the tile says Away with a Mortar and Pestle"
+  },
+  {
+    "name": "ALCHEMY-MARKET-CARD-undrawn",
+    "file": "src/ui/packPicker.js",
+    "old": "  if (alchemy) card.append(alchemy);",
+    "new": "",
+    "tests": [
+      "test/ui/professions/alchemy_kit_market.test.js"
+    ],
+    "note": "the market card shows no effects"
+  },
+  {
+    "name": "ALCHEMIST-BUYS-offline",
+    "file": "src/systems/shopStock.js",
+    "old": "  buildingType === BUILDING_TYPES.Alchemist && isPotion(item) && isOnlinePage();",
+    "new": "  buildingType === BUILDING_TYPES.Alchemist && isPotion(item);",
+    "tests": [
+      "test/ui/professions/alchemy_kit_market.test.js"
+    ],
+    "note": "offline an Alchemist buys potions"
+  },
+  {
+    "name": "ALCHEMIST-BUYS-every-shop",
+    "file": "src/systems/shopStock.js",
+    "old": "  buildingType === BUILDING_TYPES.Alchemist && isPotion(item) && isOnlinePage();",
+    "new": "  isPotion(item) && isOnlinePage();",
+    "tests": [
+      "test/ui/professions/alchemy_kit_market.test.js"
+    ],
+    "note": "every counter buys potions"
+  }
+]

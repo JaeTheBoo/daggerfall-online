@@ -965,7 +965,7 @@
   {
     "name": "AUDITMO-C2-section-guessed",
     "file": "src/ui/professions/profPages.js",
-    "old": "    const here = typeof at === 'function' ? !!at() : stationWorkable(box);",
+    "old": "    const here = typeof at === 'function' ? !!at() || worksWithOwnKit(id) : stationWorkable(box);",
     "new": "    const here = stationWorkable(box);",
     "tests": [
       "test/ui/menuorder.test.js"

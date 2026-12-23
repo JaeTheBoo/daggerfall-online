@@ -31,6 +31,8 @@ titled "Sell magic items" (`TRADE_TITLE`).
 
 **Stations** (`src/ui/professions/profPages.js`). The Stores and Crafting pages show a row of station tiles
 (`STATION_TILES`): glyph, short name, and Here or Away. A station worked here is drawn below and its tile scrolls to it.
+The Alchemy tile says Here wherever the pack holds a Mortar and Pestle, which mixes away from a station
+(`worksWithOwnKit`).
 An away station's section is kept hidden until its tile is pressed. Works and patterns are cards in a grid.
 
 **The rest.** The Market's views are pictured chips (`MARKET_VIEW_ICONS`, `src/ui/marketTab.js`). The Reforge's pages

@@ -2714,15 +2714,15 @@ export const ARMOUR_CSS = `
 .card .cmp .cmp-d.down { color: #d98074; }
 .card .cmp .cmp-d.same { color: #a89f88; }
 /* an item's alchemy (ui/alchemyCard.js): a bottle's and an ingredient's effects in boxes one under another, a helpful
-   one in the kit's green, a harmful one in its red and an unread one dim */
-.card .alch { margin: 6px 0 0; }
-.card .alch p { margin: 0 0 2px; }
-.card .alch .harm { color: #d98074; }
-.card .alch .good { color: #74d9a0; }
-.card .alch .alch-named { color: #a89f88; font-style: italic; }
-.card .alch-boxes { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.card .alch-box { padding: 1px 6px; border: 1px solid rgba(163,152,128,0.4); background: rgba(5,6,8,0.35); }
-.card .alch-box.hid { color: #9c937d; min-width: 1.2em; text-align: center; }
+   one in the kit's green, a harmful one in its red and an unread one dim; the market's card (ui/packPicker.js) the same */
+.packpick-card .alch, .card .alch { margin: 6px 0 0; }
+.packpick-card .alch p, .card .alch p { margin: 0 0 2px; }
+.packpick-card .alch .harm, .card .alch .harm { color: #d98074; }
+.packpick-card .alch .good, .card .alch .good { color: #74d9a0; }
+.packpick-card .alch .alch-named, .card .alch .alch-named { color: #a89f88; font-style: italic; }
+.packpick-card .alch-boxes, .card .alch-boxes { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.packpick-card .alch-box, .card .alch-box { padding: 1px 6px; border: 1px solid rgba(163,152,128,0.4); background: rgba(5,6,8,0.35); }
+.packpick-card .alch-box.hid, .card .alch-box.hid { color: #9c937d; min-width: 1.2em; text-align: center; }
 /* LOOT18: the lines a wear would change - a line a row, its chip at its end; a lost line struck through */
 .card .cmp-lines .cmp-linelist { list-style: none; margin: 0; padding: 0; }
 .card .cmp-lines .cmp-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 1px 0; }

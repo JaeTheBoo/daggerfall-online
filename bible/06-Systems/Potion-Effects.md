@@ -113,6 +113,14 @@ elemental shield as any buff (`ENDABLE_KINDS`, `src/systems/mysticism.js`), but 
 entry the same way (`settlePotionEnds`). The status tips say what each entry
 does (`src/ui/hud/statusTips.js`). A Fortify spell outranked by an online potion says it counts when the potion ends.
 
+**Its clock online.** A drunk potion's entries are marked (`bundlePotion`), and online their rounds are the world's:
+the relay's event clock, a round each 5 real seconds (`tickActiveEffects`, `potionWorldRoundsDue`). A rest, a journey,
+training or the Overworld's speed moves the character's clock and spends none of them. Each entry keeps the world
+minute it last counted (`worldRoundAt`), and the save keeps it too. A span the page did not tick, such as a logout or
+a hidden tab, is spent whole and runs one round, so a potion runs out while its drinker is away. After a load the
+rounds hold until the relay's clock is heard (`potionRoundMinute`, `src/systems/worldTick.js`). A spell's rounds stay
+the character's (`Lived-Time.md`). Offline a potion runs on the one clock.
+
 **On the game server.** A save's own entries of these kinds count for nothing there (`toldOff`,
 `game-server/src/seatBuffs.js`). A bottle the server judged lands its keyed effects on the seat's target, at their
 most and under the one-potion rule. The sheet every roll reads wears them (`wearBuffs`). So the server's blows read
@@ -156,17 +164,20 @@ it has none and lifts the dark to one level. Swift Swim stops at double.
 `DaggerfallInventoryWindow.UseItem` drinks a potion (`EntityEffectManager.DrinkPotion`) and then removes the bottle
 (`RemoveOne`), and `useItem` keeps that order.
 
+Daggerfall Unity counts a potion's rounds on its one clock (`EntityEffectBroker`), so a rest or a journey spends them.
+Online a potion counts the world's rounds instead. This is a departure.
+
 ## Code and tests
 
 - `src/systems/spell/potionEffects.js` - the keys, one of each, the ones that stack, the settle at the end, Fortify
-  Attack's blow, Blind, Weakness and the disease ward, the bottle's check
+  Attack's blow, Blind, Weakness and the disease ward, the bottle's check, a potion's world rounds
 - `src/systems/statMods.js` - `countsStrongestOnly`, `liveFortifyPct`, `fortifyPoolOn`, `fortifyMaxMagickaOn`,
   `maxFatigue`, and `liveStatTotal`'s temporary Drain
 - `src/systems/spellcast.js` - `wardChance` and `savingChance`, which read the ward and the Weakness;
   `src/ui/statsCard.js` shows both
 - `src/systems/chargen.js` - the maximum health and magicka with a Fortify on them
 - `src/systems/effects.js` - `applySpell` hands each effect over, lands an elemental shield's two halves and marks
-  Recall, and `tickActiveEffects` settles what expired
+  Recall, marks a potion's entries, and `tickActiveEffects` counts a potion's world rounds and settles what expired
 - `src/systems/inventory.js` `carriedWeight`, `src/scenes/shared.js` `motorStats`, `src/player/motor.js`
   `swimSpeed` - the load and the swim
 - `src/render/nightEye.js`, `src/render/renderer.js` `setNightEye` - Night Eye's light
@@ -184,6 +195,8 @@ it has none and lifts the dark to one level. Swift Swim stops at double.
   Blind
 - `test/systems/spell/potion_body.test.js` - the elemental shields, Feather and Burden, Swift Swim, Night Eye and
   Recall
+- `test/systems/spell/potion_worldclock.test.js` - a potion's rounds on the world's clock: a rest, a logout, an unheard
+  clock, the ticker and offline
 - `test/server/gameserver_potioneffects.test.js` - the game server: the told entries, a judged bottle and its sheet,
   the count's credit, the Shield pool, a foe's landing and the free swim
 - `test/net/pvp_potioneffects.test.js` - a fight with another player: the words, the lift, the ledgers, the blows and

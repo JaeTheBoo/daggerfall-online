@@ -101,6 +101,10 @@ of the province's ingredients share: 33 to 43 a province. A general store's coun
 quality/10 bottles. Every hall's Buy Potions sells the staples at the Alchemist's counts. Prosperity is the town's
 size and its market's cycle on the real day, and 50 where a place has no economy. Offline the shelves stay as they were.
 
+**Selling a potion.** Online an Alchemist buys any potion, a mixed bottle or another (`src/systems/shopStock.js`
+`shopBuysItem`). It pays at most half the least it asks anyone for that bottle, as every counter online pays
+(`ONLINE_SALE_SHARE`). No other counter buys one, and offline none does.
+
 **A caster's potions.** Online only a spellcaster's body holds a potion (`src/systems/loot/casterPotions.js`). The
 wizards, Nightblades, necromancers, Healers, wise folk and liches each draw by their own weights. A plain caster holds
 one 30 times in 100, an elite 45, and a champion or a boss two potions 60 times in 100. The foe's level sets the
@@ -124,7 +128,8 @@ the factor x the Mortar's quality x 0.5. The Distiller makes it 15% more, and th
 magnitude is strength / 1.5 / cost, and a duration is strength / 0.5 / cost in Morrowind's seconds. An effect that
 lands at once lands 20 times Morrowind's magnitude. A duration is twice Morrowind's seconds, run in rounds of 5
 seconds, rounded up. A magnitude reads the game's cost, and a duration the lower of the two costs. An effect whose
-magnitude or duration rounds below 1 drops out of the potion.
+magnitude or duration rounds below 1 drops out of the potion. Online a round is 5 real seconds of the world's clock,
+whatever the drinker's own clock does (`Potion-Effects.md`).
 
 **The apparatus' share**, as OpenMW's `applyTools`. A helpful effect gains the Retort's quality; with a Calcinator too,
 twice the Retort's and the Calcinator's. A harmful effect is divided by 1 + the Alembic's quality; with a Calcinator
@@ -226,6 +231,9 @@ apparatus' card gives its quality. An ingredient's card lists its effects one un
 the second from 50, the third from 75, the fourth from 90, and "?" before. A helpful effect shows green, a harmful one
 red. Offline it shows none. A herb node's plaque boxes the same effects (`06-Systems/Professions-Arc.md`).
 
+**The market's card.** A piece looked at on the market shows a bottle's effects in the same boxes, read at the
+reader's rank, and an ingredient's and an apparatus' lines (`src/ui/packPicker.js` `packCardNode`).
+
 **Firsts and choices.** Each effect is one of Alchemy's first-time bonuses (`src/net/recipeLaw.js` `firstMakesOf`), and
 the service tells the Potion Maker the effects a character found beside its crafts. The rank-50 and rank-100 choices describe
 the mix: the Brewer's second potion, the Distiller's and the Master Alchemist's strength, and Frugal.
@@ -271,6 +279,9 @@ Alchemy rank, as an ingredient's are, and an unread one is an Unknown Potion. Th
 Daggerfall Unity's temples sell random potions (`DaggerfallGuildServicePopupWindow` `GetMerchantPotions`), and
 Roleplay & Realism: Items adds random ones to an Alchemist's shelf. Online every seller's potions are brewed at its
 grade instead. This is a departure too.
+
+Daggerfall Unity's shops buy no potion (`DaggerfallTradeWindow.storeBuysItemType`). Online an Alchemist buys them.
+This is a departure.
 
 ## Code and tests
 
@@ -318,6 +329,8 @@ grade instead. This is a departure too.
 - `test/ui/professions/mixpage.test.js` - the Potion Maker, its search, cauldron and press, the apparatus chosen, the
   minted bottles, the cards, the read ranks and Unknown Potions, the made word's length, and the retired brew
 - `test/systems/potiondoor.test.js` - the Potion Maker's door online and the classic maker offline
+- `test/ui/professions/alchemy_kit_market.test.js` - the Alchemy tile with the pack's Mortar and Pestle, the market's
+  card and an Alchemist's purchase of a potion
 - `test/net/craftwrits_law.test.js`, `test/net/craftwrits_service.test.js` - the potion writs
 - `test/systems/alchemyitems.test.js` - the item rows, the pictures, their licenses and their credits
 - `test/systems/mixapparatus.test.js` - the pack's apparatus, the choices of a kind, the record check and the card

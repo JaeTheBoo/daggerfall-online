@@ -40,7 +40,7 @@ import { raceById, raceByKey } from './races.js';   // L2-slice (magic-10): the 
 import { STAT_KEYS_ORDER, FATIGUE_MULTIPLIER, maxFatigue, increaseDrainMagnitude, liveStat } from './statMods.js';
 import { dice100 } from '../combat/formulas.js';
 import { tryAbsorption, absorbRefund } from './absorption.js';
-import { onePotionSpec, landOnePotion, lastingPotionSpec, landLasting, settlePotionEnds, elementalShieldElement, ELEMENTAL_SHIELD_MAX, isRecallEffect } from './spell/potionEffects.js';   // the potion effects DFU has no class for
+import { onePotionSpec, landOnePotion, lastingPotionSpec, landLasting, settlePotionEnds, elementalShieldElement, ELEMENTAL_SHIELD_MAX, isRecallEffect, potionWorldRoundsDue } from './spell/potionEffects.js';   // the potion effects DFU has no class for, and a potion's world rounds
 import { identifyRefund } from './spell/identifyRefund.js';   // the refund priced as the cast was (a discount included)
 import { enemyGroupOf, NEARBY } from './nearbyObjects.js';   // X8: Pacify matches on DFU's EnemyGroups, the same table X4 ported
 // AUDIT 24 (wave 31): the concealment BREAK lives in its own leaf so that
@@ -1996,6 +1996,7 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
         if (spell?.pvpKit != null) list[i].bundleKit = true;   // PVP-KIT: the PvP bar's - the flag's limits keep it (systems/wild/pvpRules.js)
         if (powerCast) list[i].bundlePower = true;   // AUDIT SCHOOLS: a power's - a merge with it takes the larger pool or chance
         if (ctx.feast === true) list[i].bundleFeast = true;   // a party feast shared, which adds as a dish does, never as a Fortify spell (statMods.js isSpellFortify)
+        if (spell?.bundleType === 'potion') list[i].bundlePotion = true;   // a drunk potion's: online its rounds are the world's (tickActiveEffects)
       }
     }
   }
@@ -2067,15 +2068,13 @@ export function effectsAlreadyOnTarget(spell, target) {
   return true;
 }
 
-/** One magic round for one entity, DoMagicRound's exact shape:
- *  entries found at 0 rounds END this pass (removed WITHOUT acting);
- *  live entries act (saves rolled fresh per round - F10), decrement,
- *  and stay through this pass even on reaching 0 - so a fortify's
- *  mod, like DFU's, survives until the pass that finds it expired.
- *  PERMANENT entries (drain/transfer attribute) never count down and
- *  never act; they leave only via the healed-to-zero flag
- *  (DrainEffect presents forcedRoundsRemaining = 1 until healed). */
-export function tickActiveEffects(entity, sinks, rolls = Math.random) {
+/** One magic round for one entity, DoMagicRound's exact shape: entries found at 0 rounds END this pass (removed
+ *  WITHOUT acting); live entries act (saves rolled fresh per round - F10), decrement, and stay through this pass even
+ *  on reaching 0 - so a fortify's mod, like DFU's, survives until the pass that finds it expired. PERMANENT entries
+ *  (drain/transfer attribute) never count down and never act; they leave only via the healed-to-zero flag
+ *  (DrainEffect presents forcedRoundsRemaining = 1 until healed). `worldMinute`, online, is the world's whole minute
+ *  a drunk potion's rounds are counted on (NaN holds them); null counts them as every other entry's. */
+export function tickActiveEffects(entity, sinks, rolls = Math.random, { worldMinute = null } = {}) {
   const list = entity.activeEffects;
   if (!list || !list.length) return;
   const refires = [];
@@ -2104,6 +2103,20 @@ export function tickActiveEffects(entity, sinks, rolls = Math.random) {
       return true;
     }
     if (a.permanent) return !a.ended;
+    // Online a drunk potion runs on the world's clock, a departure from DoMagicRound's one clock. A round of the
+    // character's own clock the world did not pass (a rest, a journey) runs and spends nothing. A span the page did
+    // not tick (a hidden tab, a logout) is spent whole and runs one round, so nothing lands in a burst.
+    if (a.bundlePotion && worldMinute !== null) {
+      const due = potionWorldRoundsDue(a, worldMinute);
+      if (due === 0) return true;
+      if (due > a.roundsRemaining) {   // its last round passed in the span
+        gone.push(a);
+        return false;
+      }
+      runEffectRound(a, entity, sinks, rolls);
+      a.roundsRemaining -= due;
+      return true;
+    }
     if (a.roundsRemaining <= 0) {   // End(): expired last pass
       gone.push(a);
       return false;

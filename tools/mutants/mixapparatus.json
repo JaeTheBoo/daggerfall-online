@@ -110,7 +110,7 @@
   {
     "name": "MIX-APPARATUS-page-away-line-with-a-mortar",
     "file": "src/ui/professions/profPages.js",
-    "old": "  if (!station && !(mixToolsOf(apparatus).mortar > 0)) {",
+    "old": "  if (!station && !worksWithOwnKit('alchemy')) {",
     "new": "  if (!station) {",
     "tests": [
       "test/systems/prof12_client.test.js"
@@ -119,8 +119,8 @@
   {
     "name": "MIX-APPARATUS-page-mix-without-a-mortar",
     "file": "src/ui/professions/profPages.js",
-    "old": "  if (!station && !(mixToolsOf(apparatus).mortar > 0)) {",
-    "new": "  if (!station && !(mixToolsOf(apparatus).alembic > 0)) {",
+    "old": "  return stationId === 'alchemy' && mixToolsOf(_provider?.apparatus?.() ?? []).mortar > 0;",
+    "new": "  return stationId === 'alchemy' && mixToolsOf(_provider?.apparatus?.() ?? []).alembic > 0;",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]

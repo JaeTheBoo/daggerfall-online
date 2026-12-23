@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world425: '408202a4ead0e6397d0f82e2b9ed521b17b5f51daa0a12b5cfde94e406a4d3d9',   // world424's relay whose bundle counts a drunk potion's rounds online on the world's event clock, never the character's (systems/effects.js tickActiveEffects, systems/spell/potionEffects.js potionWorldRoundsDue). The relay keeps no potion's rounds.
   world424: 'b494e65d446f7aed1989c29deba4c0c863f0ddc4ae47deaca233b12f22ee8a72',   // world423's relay whose home asks a caravan's room, at a visitor's station fee, whether the visitor's character sits there and the owner placed that station (server/src/caravanStations.js); a yes signs the voucher at fee 0. A stationFee may carry `cv`, the caravan's park key, and its frame bound is ACT_FRAME_MAX.
   world423: '9027cb51456b0db5e7c95f20c8e959e88f45e297478e628ad0794a4d2f963fb6',   // world422's relay that leaves a Cyrodiil hall's layout foes and loot to the game server, as every dungeon that server builds
   world422: 'bb4a2745944e6e5dde17a2cb6038998782480b707807e7b597cd0d5b08039dae',   // world421's relay whose bundle carries Alchemy's rank curve and its capped discovery; its home signs a fee-0 voucher for a station the save holds in the character's own room

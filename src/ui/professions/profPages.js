@@ -1175,6 +1175,15 @@ export function stationWorkable(node) {
   }
   return false;
 }
+/**
+ * Whether the player's own kit works station `stationId` away from one: the pack's Mortar and Pestle opens the Potion
+ * Maker anywhere, so the Alchemy tile says Here, as its section below does.
+ * @param {string} stationId a key of STATION_TILES
+ * @returns {boolean}
+ */
+export function worksWithOwnKit(stationId) {
+  return stationId === 'alchemy' && mixToolsOf(_provider?.apparatus?.() ?? []).mortar > 0;
+}
 /** FIELD BUGS 2026-10-14 STORES-CRASH: walked by iteration, as stationWorkable walks - a browser's `children` is an
  *  HTMLCollection, with no `.some`, so a station's press (the Joinery's bench) threw here, before the press was spent,
  *  and every later Stores page threw with it. */
@@ -1199,7 +1208,7 @@ function drawStationTiles(detail, rerender, kit, opts, list) {
     draw(box);
     if (!(box.children?.length)) continue;
     const at = /** @type {any} */ (_provider)?.[STATION_AT[id]];
-    const here = typeof at === 'function' ? !!at() : stationWorkable(box);   // C2: the provider's word; a press in it where it has none
+    const here = typeof at === 'function' ? !!at() || worksWithOwnKit(id) : stationWorkable(box);   // C2: the provider's word; a press in it where it has none
     if (!here && focus && holdsHead(box, `prof-station-${focus}`)) _stores.awayPick = id;
     drawn.push({ id, box, here });
   }
@@ -3153,9 +3162,8 @@ function drawAlchemyStation(detail, rerender, kit) {
   if (!p?.alchemy || !p.mix) return;
   const book = p.book;
   const station = p.alchemy();
-  const apparatus = p.apparatus?.() ?? [];
   detail.append(stationHead(divider, t('prof.page.alchemy', 'The Alchemy Station'), 'alchemy'));   // STATION-DOOR
-  if (!station && !(mixToolsOf(apparatus).mortar > 0)) {
+  if (!station && !worksWithOwnKit('alchemy')) {
     detail.append(el('p', 'px-note', alchemyAwayLine()));
     return;
   }

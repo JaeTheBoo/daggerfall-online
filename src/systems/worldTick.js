@@ -373,7 +373,7 @@ function roundSunBurn(sinks) {
 const _roundHooks = new Map();
 export function registerMagicRoundHook(name, fn) { if (typeof fn === 'function') _roundHooks.set(name, fn); else _roundHooks.delete(name); }
 
-export function runMagicRoundsFor(entity, from, to, { sinks, rolls = Math.random, say = () => {} , enchantCtx = null, skyMinutes = null } = {}) {
+export function runMagicRoundsFor(entity, from, to, { sinks, rolls = Math.random, say = () => {} , enchantCtx = null, skyMinutes = null, worldMinute = potionRoundMinute() } = {}) {
   if (!entity || !(to > from)) return 0;
   let rounds = 0;
   // DISC10-D V1: THE CLOCK EVERY CATCH-UP ROUND READS IS TODAY'S.
@@ -419,7 +419,7 @@ export function runMagicRoundsFor(entity, from, to, { sinks, rolls = Math.random
     lycanthropyMagicRound(entity, { nowMinutes: r + 1, clockMinutes, skyMinutes: sky, moonNight: Number.isFinite(skyMinutes), say });   // DISC10-E V1: the round for the nag's cadence, the clock for the kill; LIVED1: the sky's for the moon; TIME2: a sky handed is the online lane, where the full moon forces its night alone
     vampirismMagicRound(entity, { nowMinutes: clockMinutes, skyMinutes: sky });   // DISC10-D V1: IsSatiated reads the clock (VampirismEffect.cs:238-241); LIVED1: VAMP-DAY's day the sky's
     updatePoisons(entity, r + 1, sinks, rolls, say);
-    tickActiveEffects(entity, sinks, rolls);
+    tickActiveEffects(entity, sinks, rolls, { worldMinute });
     // E1: the enchantment pump rides the SAME round (DoMagicRound's
     // tail runs the MagicRound item payloads, EntityEffectManager.cs
     // :1755-1770) - one home here means every host's player AND foes
@@ -1245,6 +1245,10 @@ export const sharedClockHeard = () => _sharedClockHeard;
  *  law), NaN before it; offline the one clock. A banishment's term reads it (systems/standing.js): a machine clock set
  *  months fast at the boot lifted a banishment for good on the first frame, before the relay could correct it. */
 export const trustedWorldMinutes = () => (_sharedClock && !_sharedClockHeard ? NaN : worldMinutes());
+/** The world's whole minute a drunk potion's rounds are counted on (effects.js tickActiveEffects): null offline, where
+ *  a potion runs on the one clock as Daggerfall Unity's does; NaN online until the relay's clock is heard, which holds
+ *  them, so no potion is stamped on this machine's own guess. */
+export const potionRoundMinute = () => (_sharedClock ? Math.floor(trustedWorldMinutes()) : null);
 /** AUDIT LIVED1b P4: the load's absence - `pay(nowMinutes)` runs once the relay's clock is heard (at once if it has
  *  been). Answers whether it was taken. */
 export function payAbsenceWhenHeard(left, pay) {
