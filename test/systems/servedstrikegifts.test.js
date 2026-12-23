@@ -185,6 +185,10 @@ test("served strike gifts: Savage Whirl's leech is of the health the foe had at 
   giveServedStrikeGifts(me, foe, 50, { weapon: leechSword(0), healthBefore: 30 });
   assert.equal(me.health, 103, 'ten per cent of the 30 the foe had, though the verdict left it at none');
   assert.equal(MARTIAL_NUMBERS.savageWhirl.leech, 10);
+  // one strike's leeches share its limit, a twentieth of the 200 health (lifeSteal.js)
+  me.health = 100;
+  giveServedStrikeGifts(me, foe, 500, { weapon: leechSword(10), healthBefore: 500 });
+  assert.equal(me.health, 110, 'the blade’s leech and the whirl’s together');
 });
 
 test("served strike gifts: Judgement's heal answers a served technique blow; Thousand Cuts' second cut and Flowing Steel's stack do not, as the server rolls the blow (mutants: the gifts-only guard)", (t) => {

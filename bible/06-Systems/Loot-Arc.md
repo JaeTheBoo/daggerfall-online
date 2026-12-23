@@ -15,6 +15,7 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
   slayer, capped in `src/systems/loot/lootPowers.js` (`LEECH_CAP`, `FOCUS_CAP`). What their points pay, and the most
   thorns and wellspring give, is one table (`src/systems/loot/lineWorth.js`, `05-Combat/Balance-Arc.md`). The card, the
   market's filter and the powers all read it.
+  All the life steal of one strike heals at most 5% of maximum health (`05-Combat/Balance-Arc.md`).
 - **Armour affixes cut damage.** An armour line's points take points / (points + 100) off a blow on the piece's own part
   (`05-Combat/Balance-Arc.md`).
 - **Legendaries.** `LEGENDARIES` holds thirty records, each with a power (`lootPowers.js`). A Legendary rolls Exalted

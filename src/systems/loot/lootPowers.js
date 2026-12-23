@@ -99,6 +99,7 @@ import { bowDamageArrow } from '../../combat/enemyEquipment.js'; // GUNS-UNFOUND
 import { isNight } from '../../world/worldClock.js';
 import { hudText } from '../notify.js';
 import { doorRoll } from '../doorRoll.js'; // a game server's roll for a served blow
+import { stealLife } from '../lifeSteal.js';
 import { healMine, manaMine, _resetPlayerHealForTests } from '../playerHeal.js'; // SERPENT-SET: the one heal a power gives, below this file and the sets'
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { SKILLS } from '../skills.js';
@@ -390,12 +391,13 @@ const lootAnswersStrike = (attacker, target, damage) =>
  * Conduit's magicka for a blow that counts whole. The page's own blow gives it here (lootStrike), and so does a blow a
  * game server rolled and landed (systems/servedStrikeGifts.js), which never reached the formula's listeners.
  * @param {any} attacker @param {any} target @param {number} damage @param {any} weapon null for a fist
- * @param {{ wraps?: any, blow?: boolean }|null} [info] a fist's wraps, and whether the blow counts whole
+ * @param {{ wraps?: any, blow?: boolean, strike?: object }|null} [info] a fist's wraps, whether the blow counts whole,
+ *   and what stands for the strike (lifeSteal.js)
  */
 export function lootStrikeGifts(attacker, target, damage, weapon, info = null) {
   if (!lootAnswersStrike(attacker, target, damage)) return;
   const held = weapon ?? info?.wraps ?? null; // HAND-WRAPS: a fist's blow carries its wraps' leech and powers ('fists' stays the bare blow's)
-  healMine(attacker, (damage * leechOf(held)) / 100);
+  stealLife(attacker, (damage * leechOf(held)) / 100, info?.strike);
   // A charge a power takes per blow comes only from a blow that counts whole: an off-hand blow counts its share of the
   // time (formulas.js `blow`), so a pair charges Conduit as its damage edge allows, not its blow rate
   if (info?.blow === false) return;

@@ -1184,8 +1184,8 @@
   {
     "name": "TWOHANDS-AUDIT2-listeners-not-told",
     "file": "src/combat/formulas.js",
-    "old": "const info = { backstab: notes.backstab, blow: whole, wraps };",
-    "new": "const info = { backstab: notes.backstab, wraps };",
+    "old": "const info = { backstab: notes.backstab, blow: whole, wraps, strike: notes };",
+    "new": "const info = { backstab: notes.backstab, wraps, strike: notes };",
     "tests": [
       "test/combat/twohands.test.js"
     ]

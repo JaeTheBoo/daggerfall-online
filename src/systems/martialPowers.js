@@ -64,6 +64,7 @@ import { registerSwingPaceMod } from '../characters/weaponStates.js';
 import { registerTechniqueLandedListener, registerTechniqueUsedListener } from '../combat/technique/techniqueBlow.js';
 import { foeUnaware } from '../combat/playerWeapon.js'; // the host's one word that a foe had not noticed me
 import { pendingPlayerBlow } from './sigil/sigilSetPowers.js'; // the door's one law of what a foe's blow is
+import { stealLife } from './lifeSteal.js';
 import { healMine } from './playerHeal.js';
 import { playerDoor, oweFoe } from './playerDoor.js';
 import { doorRoll } from './doorRoll.js'; // a game server's roll for a served blow
@@ -259,11 +260,11 @@ export function martialBlow(weapon, damage, attacker, target, info) {
 }
 /**
  * THE STRIKE (formulas.js registerPlayerStrikeListener): a blow of mine that LANDED - Flowing Steel's stack, the first
- * blow at a foe counted (Opening Strike), the Berserker's leech. `info.blow` is whether the blow counts whole.
- * `info.giftsOnly` is for a blow a game server rolled and landed (systems/servedStrikeGifts.js): its leech alone, as the
- * stacks and marks are the page's own blows'. `info.healthBefore` is the foe's health before such a blow.
+ * blow at a foe counted (Opening Strike), the Berserker's leech. `info` says whether the blow counts whole (`blow`),
+ * whether a game server landed it (`giftsOnly`, systems/servedStrikeGifts.js), when it gives its leech alone, the foe's
+ * health before such a blow (`healthBefore`), and what stands for the strike (`strike`, lifeSteal.js).
  * @param {any} attacker @param {any} target @param {number} damage @param {any} [weapon]
- * @param {{ blow?: boolean, giftsOnly?: boolean, healthBefore?: number }|null} [info]
+ * @param {{ blow?: boolean, giftsOnly?: boolean, healthBefore?: number, strike?: object }|null} [info]
  */
 export function martialStrike(attacker, target, damage, weapon = null, info = null) {
   if (!(damage > 0) || !ownPowers(attacker) || !foeOf(target)) return;
@@ -279,11 +280,12 @@ export function martialStrike(attacker, target, damage, weapon = null, info = nu
   // door subtracts, its health is what it had
   const healthHad = Number.isFinite(info?.healthBefore) ? info.healthBefore : target.health;
   if (id === 'berserker' && now < _s.leechUntil)
-    healMine(
+    stealLife(
       attacker,
       ((Number.isFinite(healthHad) ? Math.min(damage, Math.max(0, healthHad)) : damage) *
         mentorScaled(attacker, N.savageWhirl.leech)) /
         100,
+      info?.strike,
     );
   if (!info?.giftsOnly) _s.struck.add(target); // Opening Strike: the foe's first landed blow was this one
 }

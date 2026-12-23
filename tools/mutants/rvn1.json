@@ -101,8 +101,8 @@
   {
     "name": "RVN1-backstab-never-told",
     "file": "src/combat/formulas.js",
-    "old": "    const info = { backstab: notes.backstab, blow: whole, wraps };",
-    "new": "    const info = { backstab: false, blow: whole, wraps };",
+    "old": "    const info = { backstab: notes.backstab, blow: whole, wraps, strike: notes };",
+    "new": "    const info = { backstab: false, blow: whole, wraps, strike: notes };",
     "tests": [
       "test/systems/rvn1_ledger.test.js"
     ]

@@ -651,7 +651,8 @@ a foe's spell lands on the client alone.
 - a heal spell the seat cast on itself, used from an item on itself, or a mate gave it (Gifts, below): Heal
   Health's top roll, and Regenerate's top roll each round for its rounds;
 - a declared potion (Potions, below);
-- a landing's leech and a kill's heal, as far as the record's powers give them, and a `gain` frame;
+- a landing's leech, within life steal's limit, and a kill's heal, as far as the record's powers give them, and a
+  `gain` frame;
 - a death save's heal;
 - a rest (A rest, below).
 
@@ -843,7 +844,9 @@ magicka is credited as a heal. A gift behind a chance or a clock the server does
 **A strike’s drain.** A blow of the Mace of Molag Bal that lands drains the foe’s magicka, up to the blow’s damage,
 into the wielder’s (`weaponLanded`, from the blow’s weapon, or the worn one where the blow names none). The page’s
 save may keep it, so the server credits it at its most. A shaft and another weapon drain nothing. A blade with
-the vampiric enchantment that strikes (`VampiricEffect`, WhenStrikes) heals its wielder the damage the blow dealt.
+the vampiric enchantment that strikes (`VampiricEffect`, WhenStrikes) heals its wielder the damage the blow dealt,
+up to life steal's limit: 5% of maximum health a strike, less what the same blow's leech gives
+(`lifeStealMost`, `src/systems/lifeSteal.js`).
 The page rolled no blow on the server's foe, so its own enchantment never ran: the server credits the heal and
 sends it in a `gain` frame (`healSent`), which the page lands on its player.
 
@@ -3660,7 +3663,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   no body for the companion. Its blows come off that player's count.
 - **A leech's credit.** The count credits the record's leech on each landing the server makes as the seat's: a
   companion's blow, a spell and a rider among them. The client's leech heals only the player's own blows, so the
-  credit is the larger.
+  credit is the larger. Each landing's credit is held to life steal's limit for one strike.
 - **A companion since the save.** The server reads a seat's companions from its record. A companion taken since
   the last save lands nothing on the server's foes, and neither does any companion of a seat with no record. A held
   revenant that knelt since lands as a plain one of its species until the save holds it. A rank, a star or a weapon
