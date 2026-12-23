@@ -93,11 +93,14 @@ export function rollAtSeat(entity, seat, roll) {
   const [scale, missCut] = [entity.damageScale, entity.heroMissCut];
   const seatMissCut = entity.answersHero ? seatThreatOf(seat).missCut : 0;
   if ((scale === undefined || scale === 1) && (missCut ?? 0) === seatMissCut) return roll();
+  // the roll weighs the blow's heavy part by the scale that is laid on it after (combat/foeHeavyHarm.js)
+  entity.damageScaleHeldOut = scale;
   entity.damageScale = 1;
   entity.heroMissCut = seatMissCut;
   try {
     return roll();
   } finally {
+    delete entity.damageScaleHeldOut;
     putBack(entity, 'damageScale', scale);
     putBack(entity, 'heroMissCut', missCut);
   }

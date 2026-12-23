@@ -17,7 +17,7 @@ formulas. The vendored record is `vendor/pcaao/`.
 - **The blow** (`pcaaoAttackDamage`): the enemy weapon-or-natural swap, the material gate or soft-material multiplier,
   the 150% skill, the critical, the swing, proficiency and racial terms, the struck part (`pcaaoStruckBodyPart`,
   feet likelier than the head), the backstab's bonus on the roll before the critical's multiplier, then armour reduction by material, weapon kind and piece or shield, and the monsters'
-  hides. Seventeen monsters' blows count as the weapon their sprite carries (`SPECIAL_WEAPON_MONSTERS`).
+  hides, then the port's armour points. Seventeen monsters' blows count as the weapon their sprite carries (`SPECIAL_WEAPON_MONSTERS`).
 - **Shields.** A shield is DFU's `GetIsShield` (`isShield`); every read of the left hand goes through
   `leftHandShield`, so a weapon in the left hand never blocks as a shield.
 - **Other mods.** Its Meaner Monsters arm reads Meaner Monsters' own switch; its archery arm reads Roleplay & Realism's
@@ -45,6 +45,9 @@ formulas. The vendored record is `vendor/pcaao/`.
      (the owner, `Combat.md`).
   9. Past 100 an attribute counts on its curve, so the shield's and natural resistance's discarded clamps hold
      (`04-Characters/Attributes.md`).
+- The port's armour points (an affix's, a set's) take a share off the damage, as the mod's armour does, and not off the
+  chance to be hit (`Balance-Arc.md`).
+- The part of a foe's blow past 30 points takes less of the foe's scale (heavy harm, `Balance-Arc.md`).
 - Not the mod's either: a foe built against a player past level 10 misses that player less often, after the clamp
   (the hero's accuracy, `Balance-Arc.md`). A foe's blow at a player takes no Dodging off its sum: the player's Dodging
   rolls after the clamp (`Balance-Arc.md`).

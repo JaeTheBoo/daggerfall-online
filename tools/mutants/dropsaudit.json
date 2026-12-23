@@ -20,8 +20,8 @@
   {
     "name": "DA-ELITE-SPELLS-the-player-scaled-too",
     "file": "src/systems/effects.js",
-    "old": "(n > 0 && ent && !ent.isPlayer && Number.isFinite(ent.damageScale)",
-    "new": "(n > 0 && ent && Number.isFinite(ent.damageScale)",
+    "old": "  const scale = caster?.isPlayer ? 1 : caster?.damageScale;\n  if (!(damage > 0)",
+    "new": "  const scale = caster?.damageScale;\n  if (!(damage > 0)",
     "tests": [
       "test/ui/enhanced/dropsaudit.test.js"
     ]

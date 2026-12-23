@@ -125,6 +125,7 @@ import {
   damageEquipment, // WEAR-VANILLA: DFU's DamageEquipment, the core's wear while the wear module is off
   silverDoubles, // RVN2: a Silver-scarred revenant's double gone, in this core as in the stock's
   noteBlowStep,
+  heavyRollNoted,
   grazeNoted,
 } from './formulas.js';
 import { meanerMonstersOn } from './pcaaoMeanerMonsters.js';
@@ -390,16 +391,14 @@ export const pcaaoWeaponToHit = (weapon) => materialModifier(weapon) * 2 + 2;
 /** CalculateArmorToHit: the struck part's ArmorValues entry, then the
  *  PLAYER reads `100 - Increased - Decreased` whatever the part, and a
  *  CLASS enemy reads a flat 60. A monster keeps its part's value.
- *  AUDIT SET P-M1: the port's points on the struck part (an armour affix, a set's armour - RF1) are PROTECTION here as in
- *  the stock core: the term read `100 - entityArmorMod`, and that channel is `Increased + Decreased - points`, so every
- *  point came back as a point EASIER to hit under this core, the default one - Orc-Hide's armour and every armour affix
- *  exposed the player they were meant to cover. The mod's own two channels keep the mod's own sign. */
+ *  The port's armour points (an armour affix's, a set's) are not here: under this core armour takes its share off the
+ *  damage, never the chance to be hit, and so do they (pcaaoArmorPointsReduction). The mod's own two channels keep the
+ *  mod's own sign. */
 export function pcaaoArmorToHit(target, struckBodyPart) {
   let result = 0;
   const values = target.armorValues ?? [];
   if (struckBodyPart <= values.length) result = values[struckBodyPart] ?? 0;
-  if (isPlayer(target))
-    result = 100 - entityEnchantArmorMod(target) - entityArmorPoints(target, struckBodyPart); // RF1 + AUDIT SET P-M1
+  if (isPlayer(target)) result = 100 - entityEnchantArmorMod(target);
   else if (isClassEnemy(target)) result = 60;
   return result;
 }
@@ -1651,6 +1650,24 @@ export function pcaaoNaturalDamageResistance(target) {
 /** The most natural damage resistance gives either way: the C#'s own clamp. */
 export const NATURAL_RESIST_MAX = F(0.2);
 
+/** The armour points that would halve a blow: `points` take points / (points + this) off it, so each more takes a
+ *  little less and none ever takes a blow whole. */
+export const ARMOR_POINTS_TO_HALVE = 100;
+/**
+ * A blow after the port's armour points on the part it struck: an armour affix's, a set's, an heirloom's and the
+ * Firmament's. A departure, since the mod has no such points. The cut rounds up or down by chance, as often as its
+ * fraction says: behind good armour a foe's blow is 2 or 3 points before its scale, where plain rounding would lose
+ * most of a small cut. A blow that hurt keeps at least 1.
+ * @param {any} target @param {number} struckBodyPart @param {number} damage @param {() => number} rolls
+ * @returns {number}
+ */
+export function pcaaoArmorPointsReduction(target, struckBodyPart, damage, rolls) {
+  const points = isPlayer(target) ? entityArmorPoints(target, struckBodyPart) : 0;
+  if (!(points > 0) || !(damage > 0)) return damage;
+  const kept = (damage * ARMOR_POINTS_TO_HALVE) / (ARMOR_POINTS_TO_HALVE + points);
+  return Math.max(1, Math.floor(kept + rolls()));
+}
+
 // ── CalculateAttackDamage, the overhaul ───────────────────────────
 /**
  * The mod's CalculateAttackDamage(attacker, target, enemyAnimStateRecord,
@@ -1820,6 +1837,7 @@ export function pcaaoAttackDamage(
   damage = Math.max(0, damage);
   // what the blow rolled before any step below; each step is noted for the report's listeners, never read back
   if (notes) notes.rolled = damage;
+  damage = heavyRollNoted(attacker, target, damage, notes);
   // the backstab joins the roll as a step of its own, so the critical strike below multiplies it with the rest
   damage = backstabDamage(damage, strikerBackstabSkill, say, notes);
   const beforeCritical = damage;
@@ -1903,6 +1921,9 @@ export function pcaaoAttackDamage(
   }
   // the armour's cut takes in a shield's block and the body's own resistance, as the reductions above weigh them
   noteBlowStep(notes, 'armour', unarmoured, damage);
+  const unpointed = damage;
+  damage = pcaaoArmorPointsReduction(target, struckBodyPart, damage, rolls);
+  noteBlowStep(notes, 'armourPoints', unpointed, damage);
   if (notes && shieldBlockSuccess) notes.shieldBlocked = true;
   const unshared = damage;
   damage = shared(damage);

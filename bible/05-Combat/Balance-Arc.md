@@ -42,6 +42,22 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   each point adds less, toward 50% and 30%: 200 dodges 42.5% and grazes 25.5%. With no Dodging a blow lands as
   before. Both combat cores and the game server roll it. The enhanced HUD says Dodge or Graze, and the Stats card
   shows both chances. A player's blow and a blow between foes keep DFU's Dodging term.
+- **Heavy harm takes less of a foe's scale** (`src/combat/foeHeavyHarm.js`). A foe's scale is its elite, champion, place
+  and hero multipliers together (`damageScale`). At a player, a blow's roll takes the whole scale up to 30 points
+  (`HEAVY_ROLL_FROM`). The part past 30, and all of a foe's spell, take 40% of it (`HEAVY_SCALE_SHARE`), and never less
+  than their own roll. So a foe whose scale is 2.5 or less casts at its plain strength, and one at 3.9 casts at 1.55
+  times it. Health grows slower than the scale, no armour meets a spell, and only a few foes roll past 30: the Liches,
+  the Daedra Lord and their like. The cut comes before the critical strike and the armour, and both combat cores make
+  it. A foe's harm at an ally or another foe takes the whole scale.
+- **Armour points cut damage** (`pcaaoArmorPointsReduction`, `src/combat/pcaao.js`). The port's armour points are an
+  armour affix's, a set's, an heirloom's and the Firmament's. They take points / (points + 100) off a blow on their own
+  part, after the armour's own cut: 20 points take a sixth. They never change the chance to be hit. The cut rounds up
+  or down by chance, as a blow behind good armour is often 2 or 3 points before the foe's scale. A blow that hurt keeps
+  at least 1. With the overhaul off, the points come off the chance to be hit, as DFU's armour does.
+- **Life steal has a limit** (`stealLife`, `src/systems/lifeSteal.js`). A weapon's leech, a Vampiric Effect that strikes
+  and the Berserker's leech together heal at most 5% of the player's maximum health in any one second, at least a
+  point. Health the player does not lack spends none of it. A kill's heal, a set's and a spell's are outside it. The
+  game server holds its own count to the same limit (`Server-Combat.md`).
 - **A strong foe teaches a high skill** (`foeMarkStrength`, `src/systems/foeStrength.js`). Past 100, a combat skill counts
   a use only against a foe near it: 5 times the foe's challenge level, plus 30 (`challengeTier`,
   `src/systems/skillSoftcap.js`). That level is multiplied by the foe's strength, the square root of its health
@@ -57,7 +73,8 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   thorns take the player's, and all of them together take at most 5% of the player's maximum health a second
   (`src/systems/foeThorns.js`, `Boss-Traits.md`) (the owner).
 - Thorns pay back at most `THORNS_CAP` (10) a blow; a weapon's leech sums to at most `LEECH_CAP` (10)
-  (`src/systems/loot/lootPowers.js`). Troll's Blood and Vampiric Effect are retired from the Rare draws; pieces that
+  (`src/systems/loot/lootPowers.js`), and all life steal gives at most 5% of maximum health a second (the owner).
+  Troll's Blood and Vampiric Effect are retired from the Rare draws; pieces that
   drew them keep them. Open Hand's second blow lands for half.
 - **The curses.** A lycanthrope's DFU advantages apply only while transformed (`lycanthropeAdvantages`), and one change
   a day heals (`morphHeals`, `src/systems/lycanthropy.js`) (the owner).
@@ -85,7 +102,9 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
 
 Departures from DFU and the vendored overhaul: the shared to-hit and crit rule, the condition bands' gate, the place
 and hero scaling, the hero's accuracy, Dodging's roll after the clamp (DFU's `CalculateSkillsToHit` takes a quarter of
-the target's Dodging off the sum), a foe's strength in what it teaches, offline elites, the curse changes, the gauntlet claws, the vampire's hood, the bows' damage and the
+the target's Dodging off the sum), the share of a foe's scale its heavy harm takes, the armour points' cut, the limit on
+life steal (DFU's Vampiric Effect heals the whole of a blow), a foe's strength in what it teaches, offline elites, the
+curse changes, the gauntlet claws, the vampire's hood, the bows' damage and the
 shaft's speed. DFU's foes never scale past their row.
 
 ## Code and tests
@@ -95,6 +114,9 @@ shaft's speed. DFU's foes never scale past their row.
 - `src/systems/heroThreat.js`, `src/systems/eliteFoes.js` - hero threat, elites
 - `src/combat/heroAccuracy.js` - the share of a foe's misses at the player that the hero's threat cuts
 - `src/combat/dodgeRoll.js` - Dodging's curves, the bands of a foe's roll at a player, the graze and its words
+- `src/combat/foeHeavyHarm.js` - the share of its scale a foe's spell and the heavy part of its blow take
+- `src/systems/lifeSteal.js`, `src/systems/healthRate.js` - life steal's limit, and the rolling second it shares with the
+  foes' thorns
 - `src/systems/foeStrength.js` - a foe's strength, which the level it teaches at is multiplied by
 - `src/systems/loot/lootPowers.js`, `src/systems/playerDoor.js` - loot caps, paid-back blows
 - `src/systems/lycanthropy.js`, `src/systems/vampirism.js`, `src/combat/clawMetal.js` - the curses
@@ -104,4 +126,7 @@ shaft's speed. DFU's foes never scale past their row.
 - `test/combat/heroAccuracy.test.js` - the hero's accuracy: its table, its writer, the cut and both cores
 - `test/combat/dodgeRoll.test.js`, `test/server/gameserver_dodging.test.js` - Dodging's curves, bands, graze and
   words, in both cores, on the HUD and on the server's frame
+- `test/combat/foeHeavyHarm.test.js` - heavy harm: the share, both cores, the spell door and the game server's roll
+- `test/systems/lifesteal.test.js`, `test/server/gameserver_lifesteal.test.js` - life steal's limit on the page and on the
+  server's count
 - `test/systems/foestrength.test.js` - a foe's strength: its marks, the player's layer left out, a puppet's

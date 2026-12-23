@@ -26,6 +26,8 @@ import { isArenaFloor, ARENA_FLOOR_LOCATION_ID } from '../../src/world/arena/are
 import { isGateArena } from '../../src/world/gate/gateArena.js';
 import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { casterDamageScaled } from '../../src/systems/effects.js';
+import { HEAVY_SCALE_SHARE, foeHeavyRoll } from '../../src/combat/foeHeavyHarm.js';
+import { SKILLS } from '../../src/systems/skills.js';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const ladder = (on) => { _resetForTests(); setPref('lootRarity', on); };
@@ -303,20 +305,24 @@ test('BAL11 the seams by source: both build arms of the dungeon say an ally, the
 
 // ── THE DOORS ─────────────────────────────────────────────────────
 
-test('BAL11 both doors a foe\'s harm reaches me by: its blow at the formula\'s tail and its spell at the spell door land at its damageScale - the hero\'s threat with every other scale', () => {
+test('BAL11 both doors a foe\'s harm reaches me by: its blow at the formula\'s tail and its spell at the spell door take its damageScale - the hero\'s threat with every other scale', () => {
   const foe = monster(24);
   applyProgressionScaling(foe, progressionScaling(null, 0, 0, 0, heroThreat(20, null)));
   const me = { isPlayer: true, level: 20, stats: stats(), skills: new Array(35).fill(40), career: { weaponArmorShieldsBitfield: 0, abilityFlagsAndSpellPointsBitfield: 0 }, health: 1e6, maxHealth: 1e6, items: [], armorValues: new Array(7).fill(100), reflexes: 2, biographyAvoidHitMod: 0 };
-  // the spell door: a 10-point bolt
-  assert.equal(casterDamageScaled(10, foe, me), Math.max(1, Math.round(10 * heroThreat(20, null).damage)), 'a spell: 10 -> 20');
-  // the blow: the same rolls through a plain twin and the scaled foe
+  // the spell door: a 10-point bolt, heavy harm (combat/foeHeavyHarm.js), at a companion by the whole scale
+  assert.equal(casterDamageScaled(10, foe, me), 10, 'at level 20 the threat x0.4 is under 1, so the bolt keeps its own roll');
+  const topScale = heroThreat(30, null).damage;
+  assert.equal(casterDamageScaled(100, { damageScale: topScale }, me), Math.round(100 * topScale * HEAVY_SCALE_SHARE), 'at level 30: 100 -> 155');
+  assert.equal(casterDamageScaled(10, foe, { isPlayer: false }), Math.round(10 * heroThreat(20, null).damage), 'at a companion: 10 -> 20');
+  // the blow: the same rolls through a plain twin and the scaled foe, at a player who grazes none
+  me.skills[SKILLS.Dodging] = 0;
   const twin = monster(24);
   const seq = (s) => { let a = s; return () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; };
   let landed = 0;
   for (let s = 1; s <= 300; s++) {
     const plain = calculateAttackDamage(twin, me, { rolls: seq(s), dfRand: (() => { const r = seq(s + 9999); return () => Math.floor(r() * 32768); })() });
     const hit = calculateAttackDamage(foe, me, { rolls: seq(s), dfRand: (() => { const r = seq(s + 9999); return () => Math.floor(r() * 32768); })() });
-    if (plain > 0) { landed++; assert.equal(hit, Math.max(1, Math.round(plain * foe.damageScale)), `seed ${s}`); } else assert.equal(hit, 0, `seed ${s}: a miss is a miss`);
+    if (plain > 0) { landed++; assert.equal(hit, Math.max(1, Math.round(foeHeavyRoll(foe, me, plain) * foe.damageScale)), `seed ${s}`); } else assert.equal(hit, 0, `seed ${s}: a miss is a miss`);
   }
   assert.ok(landed > 30, `enough blows landed (${landed})`);
 });

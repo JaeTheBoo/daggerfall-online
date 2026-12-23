@@ -39,6 +39,7 @@ import { noteFeudHarm, elementFeudClass } from './feudLedger.js';   // RVN1: my 
 import { raceById, raceByKey } from './races.js';   // L2-slice (magic-10): the racial immunity arm
 import { STAT_KEYS_ORDER, FATIGUE_MULTIPLIER, maxFatigue, increaseDrainMagnitude, liveStat } from './statMods.js';
 import { dice100 } from '../combat/formulas.js';
+import { heavyScaleKept } from '../combat/foeHeavyHarm.js';
 import { tryAbsorption, absorbRefund } from './absorption.js';
 import { onePotionSpec, landOnePotion, lastingPotionSpec, landLasting, settlePotionEnds, elementalShieldElement, ELEMENTAL_SHIELD_MAX, isRecallEffect, potionWorldRoundsDue } from './spell/potionEffects.js';   // the potion effects DFU has no class for, and a potion's world rounds
 import { identifyRefund } from './spell/identifyRefund.js';   // the refund priced as the cast was (a discount included)
@@ -717,16 +718,22 @@ export function healAttributeDamage(entity, stat, amount) {
   }
 }
 
-/** DROPS-AUDIT ELITE-SPELLS: an elite foe's spells land at its `damageScale`, as its blows do (combat/formulas.js
- *  calculateAttackDamage's tail, the same rounding and floor) - so a caster in an elite dungeon is as strong with
- *  a Fireball as with its sword. The player's own casts, and every caster without a scale, are untouched here (BAL9's
- *  power is the player's own, below). */
-const casterScaledOnly = (n, ent) => (n > 0 && ent && !ent.isPlayer && Number.isFinite(ent.damageScale) && ent.damageScale !== 1
-  ? Math.max(1, Math.round(n * ent.damageScale)) : n);
+/**
+ * A foe's spell at its caster's `damageScale` (its elite, champion, place and hero scales), at least 1 for a spell that
+ * hurt. At a player it is heavy harm, since no armour meets it, and takes a share of that scale
+ * (combat/foeHeavyHarm.js). At any other target it takes the whole. The player's own casts, and a caster with no
+ * scale, are untouched here.
+ * @param {number} damage @param {any} caster @param {any} target
+ */
+function foeSpellScaled(damage, caster, target) {
+  const scale = caster?.isPlayer ? 1 : caster?.damageScale;
+  if (!(damage > 0) || !Number.isFinite(scale) || scale === 1) return damage;
+  return Math.max(1, Math.round(damage * scale * (target?.isPlayer ? heavyScaleKept(caster) : 1)));
+}
 /** SOFTCAP2: and a MENTORED player takes a foe's spell as it takes a foe's blow - at the mentored health pool
  *  (mentorMode.js damageTakenMult, formulas.js's own tail for blows). `target` optional: without it, as before. */
 export const casterDamageScaled = (n, ent, target = null, school = null) => {
-  let v = casterScaledOnly(n, ent);
+  let v = foeSpellScaled(n, ent, target);
   if (v > 0 && target?.isPlayer && !target.peer && !ent?.isPlayer) {
     const m = mentorDamageTakenMult(target);
     if (m > 1) v = Math.max(1, Math.round(v * m));
