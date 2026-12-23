@@ -84,7 +84,7 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | `ready { seq, svc, summary, door }` | home | The save, in parts, the service's last move on the record, and the homes' door. |
 | `copy { g, kept }` | page | The boot played the device's copy over the save: the value groups it changes, and `kept` true. The home logs it once a socket. |
 | `ck { n, summary, ca }` | page | A checkpoint, in parts, and the last numbered change the page applied. |
-| `ckd { n, set }` | home | That checkpoint is kept in the home's storage. `set`, when there is one: the server's fields the home kept against the page, with the home's values (`Server-Character.md`, The save's owners). |
+| `ckd { n, set, tk }` | home | That checkpoint is kept in the home's storage. `set`, when there is one: the server's fields the home kept against the page, with the home's values (`Server-Character.md`, The save's owners). `tk`: a voucher for each put-in into the Stores the save still marks. |
 | `do { n, k, a, m }` | page | An act the server judges: its kind, its arguments (`src/net/realm/actKinds.js`) and the page's mark. |
 | `did { n, m, ok, set }` or `did { n, m, ok, why }` | home | The act ran: the server's fields it changed. Or it was refused, and why. It carries the act's mark, and for a money act its id `i` and `own`, the numbered change of its gold. A station's fee carries its voucher, `v`. |
 | `own { n, u, d, c, p }` | home | A numbered change: uses, a shift, coin or paper the server moved (`Server-Character.md`, Gold, the bank and the ship). |
@@ -178,6 +178,12 @@ wait then. It keeps the tokens it took, as digests, so none is taken twice.
 it holds into the page's (`mergeServerFields`). A field the page changed against its rule keeps the home's value, and
 `ckd` tells the page. Only an act the game server's judge ran moves those fields (`do`, `did`), but for the two clocks,
 the last night and the held clock, which the home runs by its own rules. Each `ckd` and `did` also tells the held waits.
+
+**The home witnesses a put-in into the Stores.** A save marks each put-in not answered yet (`bagTakes`). For a mark its
+own save lacks, the home counts what the pack gave up: the units it held and the arrivals it accepted since, less
+those put down for others, less those the page's save still holds, chests and wagon with the pack. The count is kept on the held clock (`tk`) until the
+save marks the put-in no more, and signed on every `ckd` till then. Units counted so are no more to hand to another
+character (`server/src/packTakes.js`; `06-Systems/Materials-Bag.md`, The home signs for loose units).
 
 **The boot.** At a checkout the judge boots the record once, so an older build's record is read as this build writes it. A record the
 judge refuses twice, the second time from the server's fields alone, is never played. The home closes the hello 4400
@@ -331,6 +337,9 @@ page in `ready`.
   (`realmHomeHost.js` `reloadThroughHome`). A save the player pressed says why in one line (`realmSaves.js`
   `realmRefusalText`). The tab's session storage marks that boot, which says the same line once the world stands.
   A page that is leaving, to the title or closed, does not boot again: its copy waits for the character's next boot.
+- **A put-in the home did not sign for.** Goods the service never counted go into the Stores on the home's voucher
+  alone. Without it they are refused, logged `homes: <id> put-in of <n> <material> refused, <m> proved`. Under
+  `measure` they land, logged `homes: <id> put in <n> <material>, <m> proved`.
 
 A device's copy goes through the home, not around it. Under either mode, a copy that continues the home's save
 plays, as the session's first checkpoint. The page names the value groups it changes (`ownedFields.js`

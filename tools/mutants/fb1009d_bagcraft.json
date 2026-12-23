@@ -74,7 +74,7 @@
   {
     "name": "BAGCRAFT-service-loose-refused-as-full",
     "file": "server-account/src/professions.js",
-    "old": "(loose ? Math.max(0, held - ((c.own ?? 0) + (c.bought ?? 0) + (c.gold ?? 0))) : 0);",
+    "old": "(loose ? Math.max(0, said - counted) : 0);",
     "new": "0;",
     "tests": [
       "test/systems/fb1009d_bagcraft.test.js"

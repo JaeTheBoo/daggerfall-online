@@ -11,8 +11,8 @@
   {
     "name": "FB1020c-ONE-SAVE-the-asks-before-the-save",
     "file": "src/net/profBook.js",
-    "old": "        if (tracked() && typeof carry.flush === 'function') {\n          let saved = false;",
-    "new": "        if (false) {\n          let saved = false;",
+    "old": "        if (tracked() && typeof carry.flush === 'function') {\n          if (!(await flushed())) {",
+    "new": "        if (false) {\n          if (!(await flushed())) {",
     "tests": [
       "test/systems/professions/fb1020c_onesave.test.js"
     ]

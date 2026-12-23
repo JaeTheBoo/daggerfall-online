@@ -82,7 +82,7 @@ import { keptListsOf } from '../skillSwapKept.js';   // the lists the character'
 import { careerWithMirrors, seaFightsCopy } from '../../net/realm/saveOwners.js';   // the career's path mirrors, written one way here and by the home
 import { storedRewardBook } from '../../net/realm/rewardBook.js';   // the paid services' book, as their acts write it
 import { stashedItemLists } from '../../net/realm/realmGoldLaw.js';   // AUDIT PRE-MERGE 0929 D3: every list of the character's own things a save carries
-import { DEPOSIT_MAX, depositOrderOk } from '../../net/bagLaw.js';   // AUDIT2 BAG1: a deposit's stamp, kept to a deposit's bounds
+import { bagTakesSaved } from '../../net/bagLaw.js';   // a put-in's stamp, kept to a put-in's bounds
 import { dragonKeepSaved, dragonKeepRestored } from '../dragon/dragonKeep.js';   // DRAGON5b: the tamed dragon's keep, saved with the character
 import { resetBlowEffects } from '../blowEffects.js';   // AUDIT TELL L2: a load forgets the last game's landings
 import { imprintChargesRead, imprintChargesFromCodex, CODEX_SAVE_VENDOR } from '../loot/lootImprint.js';
@@ -259,18 +259,6 @@ export const copyEffectEntry = (a) => {
   delete c.caster;
   return c;
 };
-
-/** AUDIT2 BAG1: a deposits' stamps table as a save keeps it - `{ id: { material, qty, order? } }` (systems/materialsBag.js
- *  takeCarried), every entry its shape - a deposit's own bounds (net/bagLaw.js) - or dropped. */
-export function bagTakesSaved(raw) {
-  const out = {};
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
-  for (const [id, t] of Object.entries(raw)) {
-    if (id.length > 64 || !t || typeof t.material !== 'string' || !Number.isSafeInteger(t.qty) || t.qty < 1 || t.qty > DEPOSIT_MAX) continue;
-    out[id] = { material: t.material, qty: t.qty, ...(depositOrderOk(t.order) ? { order: t.order } : {}) };
-  }
-  return out;
-}
 
 /**
  * A pack piece as a save writes it: a copy, with a worn mark that names no slot left off (equip.js isEquipTableSlot).

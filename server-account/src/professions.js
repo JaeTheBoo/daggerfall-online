@@ -93,6 +93,7 @@ import { regionalTablesAt, regionalVersionsAnswer } from './gatherTables.js';
 import { rollStartMs } from '../../src/net/regionalVersions.js';
 import { REGIONAL_DEFAULTS } from '../../src/net/regionalNodes.js';
 import { judgedLand } from './judgedLand.js';
+import { takeMeasured, takeProofOf, takeUnproved } from './takeProof.js';
 import { groundAgrees } from '../../src/net/realm/groundLaw.js';
 import { seatsOpenFor } from './townSeats.js';   // SEAT1d: the Levy, where the seats are this account's
 import { levyAt } from './seatHolding.js';
@@ -1129,12 +1130,12 @@ export async function withdrawStores(ctx, player, env, { character, material: ke
  * `order` which origins move first: `all` (the Stores page - gold's, bought, own) or `spend` (a writ's or the market's
  * shortfall, put in just before it spends - bought, own, never gold's). Refused `carried-short` past what the count holds after
  * the cut, `stores-full` past the Stores' 5,000.
- * BAG-CRAFT (FIELD BUGS 2026-10-09d, Mac: "I just want players to also be able to craft from their inventory, not just
- * the store"): `work` - a station's shortfall - moves every counted unit and then units the count does not hold, as
- * many as `held` names past the count once cut (bagLaw.js looseOrder), into the Stores as loose (LOOSE_ORIGIN - AUDIT
- * BAG-CRAFT A1: a station's alone); the count is not touched for them. Its row's `loose` says them.
+ * `work` - a station's shortfall - moves every counted unit and then units the count does not hold, as many as `held`
+ * names past the count once cut (bagLaw.js looseOrder), into the Stores as loose (LOOSE_ORIGIN); the count is not
+ * touched for them. Its row's `loose` says them. Where homes run, `v` is the home's voucher of what left the saved
+ * pack, and `held` counts no further than that (takeProof.js). Goods this service counted need no voucher.
  */
-export async function depositStores(ctx, player, env, { character, material: key, qty, held, order = 'all', rid, seen = null } = {}) {
+export async function depositStores(ctx, player, env, { character, material: key, qty, held, order = 'all', rid, seen = null, v } = {}) {
   const { db, nowS, rand } = ctx;
   const refused = asks(player, { character, rid });
   if (refused) return refused;
@@ -1165,6 +1166,9 @@ export async function depositStores(ctx, player, env, { character, material: key
   const of = (o) => take[o] ?? '0';
   // BAG-CRAFT: a station's deposit may move what the client holds past the count (read after the cut, in this batch) too
   const loose = looseOrder(order);
+  const asked = { player: player.id, character, id: rid, material: key };
+  const proof = loose ? await takeProofOf(env, asked, held, v) : null;
+  const word = proof?.word ?? held;
   const movable = `${seq.map(cHeld).join(' + ')}${loose ? ' + MAX(0, ?9 - COALESCE((SELECT SUM(qty) FROM prof_carried WHERE player = ?1 AND char_id = ?2 AND material = ?4), 0))' : ''}`;
   // BAG-CRAFT: the loose part - what the counted origins do not cover of the deposit (none but for `work`)
   const loosePart = loose ? `?5 - (${of('own')}) - (${of('bought')}) - (${of('gold')})` : '0';
@@ -1179,7 +1183,7 @@ export async function depositStores(ctx, player, env, { character, material: key
       SELECT ?1, ?3, ?2, ?4, ?5, ${of('own')}, ${of('bought')}, ${of('gold')}, ${loosePart}, ?6, ?7
       WHERE ${movable} >= ?5
         AND COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?4), 0) + ?5 <= ?8`)
-      .bind(player.id, character, rid, key, qty, nowS, nonce, STORES_MAX, ...(loose ? [held] : [])),   // ?9 bound only where read
+      .bind(player.id, character, rid, key, qty, nowS, nonce, STORES_MAX, ...(loose ? [word] : [])),   // ?9 bound only where read
     // the units out of the count and into the Stores, each origin as the decision read it
     ...['own', 'bought', 'gold'].flatMap((o) => [
       db.prepare(`UPDATE prof_carried SET qty = qty - (SELECT ${o} FROM prof_deposits WHERE player = ?1 AND rid = ?2 AND n = ?3)
@@ -1195,11 +1199,15 @@ export async function depositStores(ctx, player, env, { character, material: key
     db.prepare('DELETE FROM prof_carried WHERE player = ?1 AND char_id = ?2 AND qty = 0').bind(player.id, character),
   ]);
   const made = await db.prepare('SELECT * FROM prof_deposits WHERE player = ?1 AND rid = ?2').bind(player.id, rid).first();
+  if (made?.n === nonce && proof) takeMeasured(asked, qty, qty - Number(made.loose), proof);
   if (made?.n === nonce) return answer(made);
   if (made) return answer(made, { repeat: true });
   const c = await carriedOf(db, player.id, character, key);
-  const could = seq.reduce((n, o) => n + (c[o] ?? 0), 0) + (loose ? Math.max(0, held - ((c.own ?? 0) + (c.bought ?? 0) + (c.gold ?? 0))) : 0);
-  return could < qty ? { error: 'carried-short', material: key, carried: c } : { error: 'stores-full', material: key };
+  const counted = (c.own ?? 0) + (c.bought ?? 0) + (c.gold ?? 0);
+  const could = (/** @type {number} */ said) => seq.reduce((n, o) => n + (c[o] ?? 0), 0) + (loose ? Math.max(0, said - counted) : 0);
+  if (could(held) < qty) return { error: 'carried-short', material: key, carried: c };
+  if (proof && could(word) < qty) return takeUnproved(asked, qty, proof, v);
+  return { error: 'stores-full', material: key };
 }
 
 // ─── A SMELT AT A FORGE (PROF0 4.1, 23) ──────────────────────────────

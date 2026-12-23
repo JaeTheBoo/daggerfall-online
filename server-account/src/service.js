@@ -39,7 +39,7 @@ import { VAULT_FALL_PATH } from './fallSnap.js'; // and the door a home files a 
  *  reason: a deploy that did not happen looks exactly like one that
  *  did. Kept in step with ACCOUNT_VERSION in wrangler.toml, which
  *  test/server/accountworker.test.js holds. */
-export const ACCOUNT_VERSION = 'acct300'; // acct300: a disenchant with too little room in the Stores keeps the Arcane Essence that fits, loses the rest and gives its XP whole (alchemy.js disenchantPiece). Migration 0251 adds prof_disenchants.kept. Deploy the service before the site.
+export const ACCOUNT_VERSION = 'acct301'; // acct301: where homes run, goods this service never counted go into the Stores only as far as the character's home signed that they left the saved pack (takeProof.js). No migration. Deploy the relay first, then the site, then this service.
 // acct244: one address, ADDRESS_MAX requests a minute across every route, counted in the isolate's memory (accounts.js overAddressRate). No migration. Deploy in either order with the site.
 // acct243: Claude as staff - suggestions for members and an order key (migration 0208), shipped switched off (acct242 on its branch, renumbered past main's AURUM-WEEK acct242 at the merge).
 // acct242: an Aurum coffer is claimed once a UTC week (aurumCache.js, its ref `<id>:<week>`), and the Folios' finds pay from 1 November. No migration.

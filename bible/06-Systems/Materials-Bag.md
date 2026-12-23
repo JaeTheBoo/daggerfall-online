@@ -60,6 +60,14 @@ too, then units the pack holds past the count, into the Stores as loose; the Sto
 units serve every crafting station and nothing else: never a writ, the guild Stores or a Drakes listing
 (`WRIT_ORIGINS`), and what a station makes of them stays walled.
 
+**The home signs for loose units.** Where character homes run, the service takes no more loose units than the home
+signed for. The home counts what each stamped put-in took out of the saved pack (`server/src/packTakes.js`). It
+answers the checkpoint with a voucher for each (`src/net/takeVoucher.js`), good for one account, character, put-in
+and material, and the page sends it with the deposit. A put-in the voucher does not cover is refused
+`deposit-unsaved`, and its goods go back into the pack; a page that sends none hears `reload`
+(`server-account/src/takeProof.js`). Counted units need no voucher. The homes' door decides: under `measure` a short
+put-in lands and is logged, and with no homes nothing is asked (`Character-Home.md`, The homes' door).
+
 **Stations, writs and the potion maker.** A station works the Stores plus everything carried, counted or not, of every
 origin (`src/net/profBook.js` `workable`), the most walled first (`STATION_ORIGINS`). It puts any shortfall in first
 (`ensureInStores`), all inputs covered before any move; a shortfall nothing covers says "You do not have that many - in
@@ -73,6 +81,10 @@ food reads the pack's raw food, then the bag's, and puts the cooked food in the 
 checkpoint lands, then each deposit is asked. A refused checkpoint gives every take back. A deposit whose answer never
 comes is kept and asked again by its id; a later page reads the stamp and gives back a refused deposit's units once.
 Two tabs mint a kept harvest once.
+
+The home can sign only for goods its last save held. So where a batch puts in goods the service never counted, and the
+pack gained some since that save, the page saves once more before it takes them (`src/systems/takeWords.js`
+`homeHeldOf`).
 
 ## Rules
 
@@ -95,6 +107,11 @@ Two tabs mint a kept harvest once.
 - `src/systems/materialsBag.js` - the save's hands, what is held
 - `src/net/profBook.js` - the book's flows: harvests, deposits, `workable`, `depositMany`
 - `server-account/src/professions.js` - the service's count and deposits
+- `server/src/packTakes.js`, `src/net/takeVoucher.js`, `server-account/src/takeProof.js`, `src/systems/takeWords.js` -
+  a put-in counted, signed, checked and sent
+- `src/systems/professions/materialTemplates.js` - the item templates a material stands under
+- `test/server/packtakes.test.js`, `test/net/takevoucher.test.js`, `test/systems/takewords.test.js` - the home's word
+  for loose units
 - `test/net/bag1_service.test.js`, `test/systems/bag1_client.test.js` - the service and the client
 - `test/net/fb1004_packover.test.js` - harvests past the pack's weight
 - `test/systems/fb1004_endless.test.js`, `test/systems/professions/fb1004_onebag.test.js` - endless stock, one bag
@@ -109,5 +126,5 @@ Two tabs mint a kept harvest once.
 
 ## Open
 
-- A modified client can craft from goods it never had and earn the craft's XP; nothing it makes reaches the economy.
+- The home's word for loose units is as strong as its rules for the pack (`Server-Character.md`, Pieces).
 - A craft refused after its put-in leaves the moved goods loose in the Stores.

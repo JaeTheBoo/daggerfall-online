@@ -56,7 +56,7 @@
 // the pins drive it without a network.
 // ═══════════════════════════════════════════════════════════════════
 import { HARVEST_LATE_S, HIGH_HIDES_PER_DAY, WITHDRAW_MAX, smeltRecipe, trackOf, craftLimitOf, specTrialShown, workEmbers } from './professionLaw.js';   // PROF7: the day's rare hides (CAP-OFF: no day's cap); BAG1: a work's inputs; CRAFT-LIMIT-SAID: the crafter's limit over a track; DAEDRIC-SMELT: a work's embers
-import { CARRIED_MAX, DEPOSIT_MAX, LOOSE_ORIGIN, carriedUsable, carriedTotal, clampCarried, extraStored } from './bagLaw.js';   // BAG1: what a character carries, counted; BUTCHER-STORES: a body's meat the Stores'
+import { CARRIED_MAX, DEPOSIT_MAX, LOOSE_ORIGIN, carriedUsable, carriedTotal, clampCarried, extraStored, looseOrder } from './bagLaw.js';   // BAG1: what a character carries, counted; BUTCHER-STORES: a body's meat the Stores'
 import { recipeById, recipeInputs, recipeOpen, counterMade } from './recipeLaw.js';   // BAG1: a craft's inputs, moved in from the bag first; AUDIT CRAFT1: whether the rank opens it
 import { chainPlan, chainNeeded, storesRoom } from './chainLaw.js';   // CRAFT1: the works a craft's inputs want first
 import { temperableRecipe, temperCost } from './temperLaw.js';   // CRAFT4: a temper's input, moved in from the bag first
@@ -139,16 +139,16 @@ const dayOf = (ms) => Math.floor(ms / 86_400_000);
  *   give?: (key: string, n: number) => { bag: number, pack: number, over: number },
  *   stamped?: (id: string) => boolean, unstamp?: (id: string) => void,
  *   stamps?: () => { id: string, material: string, qty: number, order?: string }[],
- *   flush?: () => (boolean|Promise<boolean>),
+ *   flush?: () => (boolean|Promise<boolean>), saved?: (key: string) => number|null, word?: (id: string) => string,
  *   embers?: { held: () => number, take: (n: number) => { taken: number, back: () => void } } }} CarryHands
  *   BAG1: the host's hands on the bag and the pack - what they hold of a material, how many more fit, the units minted
  *   into them (the bag first), and the units taken out of them with the undo that puts them back. AUDIT2 BAG1: `give` the
  *   units the service handed over, every one minted (what finds no room into the pack past its weight - B5's law);
  *   `stamped`/`unstamp`/`stamps` a deposit's stamp in the save (takeCarried's `stamp` - its id, material, units and
- *   order); `flush` a checkpoint that LANDED (the save holding the take is the realm's before the deposit is asked).
- *   DAEDRIC-SMELT (bible/06-Systems/Professions-Arc.md section 53): `embers` the pack's Deadlands Embers - how many it
- *   holds unlocked, and a take of them with its undo (systems/sigil/sigilBroker.js emberHands) - the pack's half of a
- *   work that spends them, as the Broker's sale takes its price.
+ *   order); `flush` a checkpoint that LANDED (the save holding the take is the realm's before the deposit is asked);
+ *   `saved` what the home's last save held of a material (null: no home), `word` its voucher of a put-in (takeWords.js);
+ *   `embers` the pack's Deadlands Embers - how many it holds unlocked, and a take of them with its undo
+ *   (systems/sigil/sigilBroker.js emberHands) - spent by a work as the Broker's sale takes its price.
  */
 export function createProfBook({ door, storage = null, character = () => null, now = () => Date.now(), rid = () => mintProfRid(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), carry = /** @type {CarryHands|null} */ (null), turnMs = 0 }) {
   /** DAY-TURN (net/dayTurn.js): the day this book holds its answers for - the UTC day, turned at this page's moment past
@@ -399,12 +399,27 @@ export function createProfBook({ door, storage = null, character = () => null, n
   const depositBacks = new Map();
   /** AUDIT2 BAG1 K3/K7: the hands keep a deposit's stamp in the save (world.js carryHands) - its take's own record. */
   const tracked = () => typeof carry?.stamped === 'function';
+  /** Whether a checkpoint asked now lands. */
+  const flushed = async () => {
+    try { return (await carry?.flush?.()) === true; } catch { return false; }
+  };
   /** AUDIT2 BAG1: a stamp in the save no kept deposit names and no ask of this page holds - its deposit kept on another
    *  device, or its answer heard and the page gone before the checkpoint that took the stamp off. */
   const strayStamps = (key = slot()) => {
     if (!tracked() || typeof carry?.stamps !== 'function') return [];
     const live = new Set(keptOf(key).deposits.map((d) => d.id));
     return carry.stamps().filter((t) => t && typeof t.id === 'string' && !live.has(t.id) && !depositBacks.has(t.id));
+  };
+  /** Whether `asks` puts in goods the service never counted that the home's last save does not hold yet. The home signs
+   *  only for goods it held, so they are saved before they are taken. */
+  const goodsUnsaved = (asks) => {
+    if (typeof carry?.saved !== 'function') return false;
+    const wanted = new Map();
+    for (const { material, qty, order } of asks) if (looseOrder(order)) wanted.set(material, (wanted.get(material) ?? 0) + qty);
+    return [...wanted].some(([material, qty]) => {
+      const saved = qty > carriedTotal(clampedCarried(material)) ? carry.saved(material) : null;
+      return saved != null && heldAll(material) > saved;
+    });
   };
   /** AUDIT2 BAG1: every deposit out - kept, and a stray stamp's - each `{ id, material, qty }`. */
   const depositsOut = (key = slot()) => [...keptOf(key).deposits, ...strayStamps(key)];
@@ -728,6 +743,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
       if (_depositBusy) return asks.map((a) => ({ ok: false, error: qtyOk(a?.qty) ? 'deposit-busy' : 'bad-qty' }));   // AUDIT2 BAG1 K12: never "busy with another craft"
       _depositBusy = true;
       try {
+        if (goodsUnsaved(asks) && !(await flushed())) return each('deposit-unsaved');
+        if (character() !== c) return each('no-session');
         const key = slot();
         const kept = keptOf(key);
         /** @type {{ id?: string, error?: string, character?: string, material?: string, qty?: number, order?: string, counter?: boolean }[]} */
@@ -751,9 +768,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
         if (!live.length) return ds.map((d) => ({ ok: false, error: d.error }));
         writeKept(kept, key);
         if (tracked() && typeof carry.flush === 'function') {
-          let saved = false;
-          try { saved = (await carry.flush()) === true; } catch { saved = false; }
-          if (!saved) {
+          if (!(await flushed())) {
             const k0 = keptOf(key);
             k0.deposits = k0.deposits.filter((x) => !live.some((d) => d.id === x.id));
             writeKept(k0, key);
@@ -1475,11 +1490,9 @@ export function createProfBook({ door, storage = null, character = () => null, n
     // Stores. Not saved (a checkpoint refused, the network): a first ask is undone whole by its batch (never sent, nothing
     // moved - depositMany); one asked before may have landed, so it is kept and asked again at the next settle
     if (tracked() && typeof carry.flush === 'function' && !landed) {
-      let saved = false;
-      try { saved = (await carry.flush()) === true; } catch { saved = false; }
-      if (!saved) return { ok: false, error: 'deposit-kept', kept: true };
+      if (!(await flushed())) return { ok: false, error: 'deposit-kept', kept: true };
     }
-    const r = await ask(() => door.deposit(d.character, d.material, d.qty, heldNow(d.material, null, d.counter === true), d.order, d.id, seenNow(d.material)), key);
+    const r = await ask(() => door.deposit(d.character, d.material, d.qty, heldNow(d.material, null, d.counter === true), d.order, d.id, seenNow(d.material), carry?.word?.(d.id) ?? ''), key);
     if (keptAnswer(r) || r?.error === 'prof-rate') return { ok: false, error: r?.error ?? 'offline', kept: true };
     if (key !== slot()) return { ok: false, error: 'elsewhere', kept: true };   // its own character's settle hears it again
     const kept = keptOf(key);

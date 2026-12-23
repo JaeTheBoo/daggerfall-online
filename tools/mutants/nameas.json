@@ -157,8 +157,8 @@
   {
     "name": "NAMEAS-the-account-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct300'; // acct300: a disenchant with too little room in the Stores keeps the Arcane Essence that fits, loses the rest and gives its XP whole (alchemy.js disenchantPiece). Migration 0251 adds prof_disenchants.kept. Deploy the service before the site.",
-    "new": "export const ACCOUNT_VERSION = 'acct121'; // acct300: a disenchant with too little room in the Stores keeps the Arcane Essence that fits, loses the rest and gives its XP whole (alchemy.js disenchantPiece). Migration 0251 adds prof_disenchants.kept. Deploy the service before the site.",
+    "old": "export const ACCOUNT_VERSION = 'acct301'; // acct301: where homes run, goods this service never counted go into the Stores only as far as the character's home signed that they left the saved pack (takeProof.js). No migration. Deploy the relay first, then the site, then this service.",
+    "new": "export const ACCOUNT_VERSION = 'acct121'; // acct301: where homes run, goods this service never counted go into the Stores only as far as the character's home signed that they left the saved pack (takeProof.js). No migration. Deploy the relay first, then the site, then this service.",
     "tests": [
       "test/server/duel_record.test.js",
       "test/server/mail1.test.js"

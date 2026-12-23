@@ -543,6 +543,10 @@ export function createHomeSession({
     if (f.t === 'ckd' && f.set && typeof f.set === 'object' && !Array.isArray(f.set)) {
       try { session.onServerFields?.(f.set); } catch (e) { console.warn('[realm] the server fields handler failed', e); }
     }
+    // each checkpoint's answer signs the put-ins into the Stores that stand (takeWords.js)
+    if (f.t === 'ckd') {
+      try { session.onTakes?.(f.tk && typeof f.tk === 'object' ? f.tk : {}); } catch (e) { console.warn('[realm] the put-ins handler failed', e); }
+    }
     // each answer tells the held waits anew, and one that tells none says every wait is open
     if (f.t === 'ckd' || f.t === 'did' || f.t === 'loitered') toldWaits(f.w);
     if (f.t === 'sentenced') {
@@ -932,6 +936,9 @@ export function createHomeSession({
     onServerFields: null,
     /** @type {((w: unknown) => void) | null} the held waits the home tells with each answer (heldWaits.js) */
     onHeldWaits: null,
+    /** @type {((words: Record<string, string>) => void) | null} the home's voucher for each put-in that stands, told
+     *  with every checkpoint taken */
+    onTakes: null,
     /** @type {((f: { cr?: unknown, set?: unknown }) => void) | null} a sentence the home passed on a trial its page left (courtHeld.js) */
     onSentenced: null,
     /** @type {((f: { w?: unknown, a?: unknown }) => void) | null} the word on what the server laid in the save (homeServedPieces.js) */
