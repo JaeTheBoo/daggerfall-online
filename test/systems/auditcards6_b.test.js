@@ -20,6 +20,7 @@ import { nearestFreeSeat, takenSeats, cardTableSeats, tableFrame } from '../../s
 import { regularsToStand, regularBark, BARK_MS } from '../../src/world/card/cardRegulars.js';
 import { RemoteCardTable } from '../../src/systems/card/cardRemoteTable.js';
 import { cardPackPrice, buyCardPack } from '../../src/systems/card/cardSources.js';
+import { isHomeTable, purseTable } from '../../src/scenes/homeCardTables.js';
 import { skillValue, SKILLS } from '../../src/systems/skills.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { tickInFlight, setWorldMinutes, worldMinutes, CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
@@ -79,7 +80,7 @@ function host({ entity = null, building = { buildingKey: 7, quality: 10, regionI
     mwViewFirstPerson: () => {}, homeTownOf: (b) => b?.townMapId || 0,
     worldMinutes: () => clock.minutes, MINUTES_PER_DAY: 1440,
     RemoteCardTable, mode: 'interior', regularsToStand, regularBark, BARK_MS, showdownWinners: hudm.showdownWinners, HOLDEM_REFUSALS: hudm.HOLDEM_REFUSALS,
-    cardPackPrice, buyCardPack, openIliacTableGame: (o) => openIliacTableGame({ ...o, doc }), iliacGrade, skillValue, SKILLS, liveStat,
+    isHomeTable, purseTable, cardPackPrice, buyCardPack, openIliacTableGame: (o) => openIliacTableGame({ ...o, doc }), iliacGrade, skillValue, SKILLS, liveStat,
     // KG3: the block opens The King's Gambit on the seat too - its names, real (its cloth's listeners want a window)
     gambitTableOn, openGambitTableGame: (o) => openGambitTableGame({ ...o, doc }), isTouchDevice: () => false, regularLook, seatTopByte, cursorKeyClaimed: () => false, gambitBoardKey, audio: null,
     tickInFlight,   // AUDIT CARDS-6 B4: the hurt listener's own question

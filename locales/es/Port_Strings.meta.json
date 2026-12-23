@@ -11359,6 +11359,16 @@
   "tr": "8a6698f9bdd3",
   "by": "claude-in-session"
  },
+ "credits.pokerTable.terms": {
+  "en": "9d2f70054432",
+  "tr": "e26acd53da93",
+  "by": "claude-in-session"
+ },
+ "credits.pokerTable.what": {
+  "en": "42a48dd4509b",
+  "tr": "15735c97d8c2",
+  "by": "claude-in-session"
+ },
  "credits.raidingParties.terms": {
   "en": "0f2d294cf350",
   "tr": "7f9f24208edb",
@@ -11952,6 +11962,31 @@
  "decor.bar.nudgeRight": {
   "en": "b9e54bcce258",
   "tr": "c4f3e50ea175",
+  "by": "claude-in-session"
+ },
+ "decor.cardTable.crowded": {
+  "en": "1ed52e6b52eb",
+  "tr": "4315d44a3e05",
+  "by": "claude-in-session"
+ },
+ "decor.cardTable.lean": {
+  "en": "96a138767b66",
+  "tr": "5c7a81b70ac9",
+  "by": "claude-in-session"
+ },
+ "decor.cardTable.name": {
+  "en": "dceaa4738091",
+  "tr": "40194b1d1036",
+  "by": "claude-in-session"
+ },
+ "decor.cardTable.noRoom": {
+  "en": "aa17c8ce05fd",
+  "tr": "1f0f2fe30353",
+  "by": "claude-in-session"
+ },
+ "decor.cardTable.size": {
+  "en": "8e1d60097896",
+  "tr": "aa7475423028",
   "by": "claude-in-session"
  },
  "decor.draft.back": {

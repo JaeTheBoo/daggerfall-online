@@ -109,7 +109,7 @@ A player can buy a building in any town as an online home (`src/net/homeLaw.js`,
 its owner says who may enter (`HOME_ENTRIES`: private, party, public, guild). The owner furnishes it with decor
 (`src/net/decorLaw.js`), can hang doors, rent a room, paint its outside, set pieces in its yard
 (`bible/11-Multiplayer/Yard-Cells.md`) and hire vendors. A guild may own one home as its hall (`src/net/hallLaw.js`).
-A home bought offline stays offline.
+A home bought offline stays offline. A placed Card Table is played at (`bible/11-Multiplayer/Tavern-Cards.md`).
 
 **A home on moved ground.** A countryside place past the Bay takes its id from its pixel, so a countryside home
 claimed on an older land names other ground now. Each home row carries the land it was claimed on (`land`,

@@ -207,6 +207,21 @@ export const CREDITS = Object.freeze({
       },
       vendor: Object.freeze(['class-skins']),
     }),
+    Object.freeze({
+      // the title is the work's own name on its page, so it is never translated
+      title: 'Poker Table',
+      author: 'spoffordj',
+      get what() {
+        return t('credits.pokerTable.what', 'The model of the card table you can place in your home.');
+      },
+      get terms() {
+        return t(
+          'credits.pokerTable.terms',
+          'CC BY 4.0 (creativecommons.org/licenses/by/4.0). Resized, its top flattened, its pictures replaced and stools added.',
+        );
+      },
+      link: 'https://sketchfab.com/3d-models/poker-table-1a3b5e5169d4477ea5a057189d300bbf',
+    }),
   ]),
   mods: Object.freeze([
     Object.freeze({

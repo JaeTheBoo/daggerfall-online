@@ -540,15 +540,22 @@ export function staticDoorName(
 
 /**
  * A placed decoration indoors. A chair, a candle or any other piece that does nothing stays unnamed. One's own
- * thing, a container, a station and a hall's board keep the word the press acts on.
+ * thing, a container, a station, a hall's board and a card table keep the word the press acts on.
  */
 export function indoorDecorHover(
   piece,
-  { itemTitle = null, boardTitle = null, catalogueName = null, containerName = null, stationName = null } = {},
+  {
+    itemTitle = null,
+    boardTitle = null,
+    tableTitle = null,
+    catalogueName = null,
+    containerName = null,
+    stationName = null,
+  } = {},
 ) {
   if (!piece) return null;
   if (piece.item) return itemTitle ? { title: itemTitle } : null;
-  if (boardTitle) return { title: boardTitle };
+  if (boardTitle ?? tableTitle) return { title: boardTitle ?? tableTitle };
   if (!piece.storage && !piece.station) return null;
   const t = catalogueName ?? (piece.storage && piece.model != null ? containerName : null);
   const craft = piece.station ? stationName : null;

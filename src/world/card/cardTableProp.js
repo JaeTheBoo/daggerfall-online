@@ -61,16 +61,15 @@ export const CARD_TABLE_BOX = Object.freeze({
 });
 
 /**
- * The prop's model, its lowest point on y = 0 and the table's footprint's middle on the origin: `{positions, normals,
- * uvs, indices, subMeshes}` (the shape every model the renderer draws has) - the wood's triangles (the table, then its
- * stools), then the felt's. TAVERN-TABLES: `felt` the felt's record (GOLD_FELT_RECORD for the gold table).
+ * A bench to build wooden furniture on: `positions`, `normals` and `uvs` filled as pieces are made, `wood` the wood's
+ * triangles, and what makes them - `quad` a flat face into any list of triangles, `box` a block of wood, `legs` four
+ * legs under a square top, `stool` a card table's stool standing at (x, z).
  */
-export function cardTablePropModel({ felt: feltRecord = FELT_RECORD } = {}) {
+export function woodwork() {
   const positions = [],
     normals = [],
     uvs = [];
-  const wood = [],
-    felt = [];
+  const wood = [];
   const quad = (out, corners, n, uv) => {
     const base = positions.length / 3;
     corners.forEach((c, i) => {
@@ -158,16 +157,30 @@ export function cardTablePropModel({ felt: feltRecord = FELT_RECORD } = {}) {
       box(cx - l / 2, cx + l / 2, 0, under, cz - l / 2, cz + l / 2, { top: false, upright: true });
     }
   };
+  const stool = (x, z) => {
+    const half = STOOL_W / 2,
+      under = STOOL_TOP - STOOL_SEAT;
+    box(x - half, x + half, under, STOOL_TOP, z - half, z + half);
+    legs(half, half, STOOL_LEG_IN, STOOL_LEG, under, x, z);
+  };
+  return { positions, normals, uvs, wood, quad, box, legs, stool };
+}
+
+/**
+ * The prop's model, its lowest point on y = 0 and the table's footprint's middle on the origin: `{positions, normals,
+ * uvs, indices, subMeshes}` (the shape every model the renderer draws has) - the wood's triangles (the table, then its
+ * stools), then the felt's. TAVERN-TABLES: `felt` the felt's record (GOLD_FELT_RECORD for the gold table).
+ */
+export function cardTablePropModel({ felt: feltRecord = FELT_RECORD } = {}) {
+  const { positions, normals, uvs, wood, quad, box, legs, stool } = woodwork();
+  const felt = [];
   const w = CARD_TABLE_W / 2,
     d = CARD_TABLE_D / 2,
     under = CARD_TABLE_TOP - CARD_TABLE_SLAB;
   box(-w, w, under, CARD_TABLE_TOP, -d, d);
   legs(w, d, CARD_TABLE_LEG_IN, CARD_TABLE_LEG, under);
-  const sw = STOOL_W / 2,
-    sUnder = STOOL_TOP - STOOL_SEAT;
   for (const s of seatSpots(CARD_TABLE_BOX)) {
-    box(s.lx - sw, s.lx + sw, sUnder, STOOL_TOP, s.lz - sw, s.lz + sw);
-    legs(sw, sw, STOOL_LEG_IN, STOOL_LEG, sUnder, s.lx, s.lz);
+    stool(s.lx, s.lz);
   }
   const fw = w - CARD_TABLE_RAIL,
     fd = d - CARD_TABLE_RAIL,

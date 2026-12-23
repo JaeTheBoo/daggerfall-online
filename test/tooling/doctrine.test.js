@@ -826,6 +826,9 @@ const PUBLIC_ALLOWLIST = new Map([
   // CHEST3D (2026-10-31): the chest every chest model stands as (world/chestModel.js), in Daggerfall's pictures at run time
   ['src/assets/chest/source/Low_Poly_Chest_Mimic.fbx', "SUPPLIED - the owner's FBX of the chest (CHEST3D, 2026-10-31: \"I want to implement this and ensure any chests use this\"), as sent, committed so chest.json is a DERIVATION the gate can re-run; no material, no picture, no ARENA2 data"],
   ['src/assets/chest/chest.json', "SUPPLIED - Low_Poly_Chest_Mimic.fbx baked to the chest's frame by tools/bakeChest.mjs; geometry only, shut and open - its pictures are the player's own ARENA2 at run time"],
+  // THE HOME CARD TABLE: spoffordj's model, its mesh alone (the download is mostly pictures the game does not use)
+  ['src/assets/cardtable/source/pokerTable.mesh.json', 'THIRD-PARTY - "Poker Table" by spoffordj (Sketchfab, CC BY 4.0, credited in src/ui/credits.js): the mesh of the downloaded FBX, taken out by tools/bakePokerTable.mjs, committed so pokerTable.json is a DERIVATION the gate can re-run; no picture, no ARENA2 data'],
+  ['src/assets/cardtable/pokerTable.json', 'THIRD-PARTY - pokerTable.mesh.json fitted to a card table for six by tools/bakePokerTable.mjs (CC BY 4.0, its author and changes named in the file); geometry only, dressed by world/card/cardTableProp.js\'s painted wood and felt'],
   ['src/assets/wagons/cart.json', "SUPPLIED - Wagon_Cart_Tiny_1.fbx's Wagon Cart baked to the wagon's frame by tools/bakeWagons.mjs; geometry only, no ARENA2 or Horse Cart and Cargo data"],
   ['src/assets/wagons/openWagon.json', "SUPPLIED - Wagon_Cart_Tiny_1.fbx's Open Wagon baked to the wagon's frame by tools/bakeWagons.mjs; geometry only, no ARENA2 or Horse Cart and Cargo data"],
   ['src/assets/wagons/caravan.json', "SUPPLIED - Wagon_Cart_Tiny_1.fbx's Caravan baked to the wagon's frame by tools/bakeWagons.mjs; geometry only, no ARENA2 or Horse Cart and Cargo data"],
