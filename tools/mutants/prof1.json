@@ -495,8 +495,8 @@
   },
   {
     "name": "PROF1-58-the-food-ignores-cc",
-    "file": "src/systems/professions/profItems.js",
-    "old": "  if (key === 'food:apple') return fruitTemplate('Apple', cc);",
+    "file": "src/systems/professions/materialTemplates.js",
+    "old": "  if (key === 'food:apple') return fruitTemplate('Apple', survival);",
     "new": "  if (key === 'food:apple') return fruitTemplate('Apple', false);",
     "tests": [
       "test/systems/prof1_client.test.js"

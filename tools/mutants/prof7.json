@@ -916,17 +916,17 @@
   },
   {
     "name": "PROF7-meat-cooked",
-    "file": "src/systems/professions/profItems.js",
-    "old": "  if (key === 'food:meat') return CC_TEMPLATE.RawMeat;",
-    "new": "  if (key === 'food:meat') return CC_TEMPLATE.Meat;",
+    "file": "src/systems/professions/materialTemplates.js",
+    "old": "  if (key === 'food:meat') return SURVIVAL_TEMPLATE.RawMeat;",
+    "new": "  if (key === 'food:meat') return SURVIVAL_TEMPLATE.Meat;",
     "tests": [
       "test/systems/prof7_client.test.js"
     ]
   },
   {
     "name": "PROF7-fish-always-cc",
-    "file": "src/systems/professions/profItems.js",
-    "old": "  if (key === 'food:fish') return fishTemplate(cc);",
+    "file": "src/systems/professions/materialTemplates.js",
+    "old": "  if (key === 'food:fish') return fishTemplate(survival);",
     "new": "  if (key === 'food:fish') return fishTemplate(true);",
     "tests": [
       "test/systems/prof7_client.test.js"

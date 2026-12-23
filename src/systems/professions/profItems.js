@@ -32,24 +32,12 @@ import { minedMaterial } from '../../net/professionLaw.js';
 import { setItemFields, mintCondition, templateByIndex } from '../item/itemTemplates.js';
 import { addItem } from '../inventory.js';
 import { itemNameParts } from '../item/itemInfo.js';
-import { FT, fruitTemplate, fishTemplate } from '../foraging/foragingLaw.js';
-import { TEMPLATE as CC_TEMPLATE } from '../survival/food.js'; // PROF7: C&C's Raw Meat
+import { foodTemplate } from './materialTemplates.js';
 import { createForagingItem } from '../foraging/foragingInstall.js';
 import { survivalOn } from '../survival/switch.js';
 import { PROF_ITEM_GROUP } from './profTemplates.js'; // PROF2: the ores', ingots' and stone's group (and their rows, registered)
 
-/** The template a food key withdraws as, C&C on or off. PROF7: a body's butchery - C&C's Raw Meat either way (4.4:
- *  "Butchery gives C&C's Raw Meat"), and a Slaughterfish's Raw Fish as Foraging's own code makes a fish (5.2: C&C's Raw
- *  Fish while C&C is on, else Foraging's Fish). */
-export function foodTemplate(key, cc) {
-  if (key === 'food:apple') return fruitTemplate('Apple', cc);
-  if (key === 'food:orange') return fruitTemplate('Orange', cc);
-  if (key === 'food:mushroom') return FT.Mushroom;
-  if (key === 'food:egg') return FT.Egg;
-  if (key === 'food:meat') return CC_TEMPLATE.RawMeat;
-  if (key === 'food:fish') return fishTemplate(cc);
-  return null;
-}
+export { foodTemplate };
 
 /** One item of a material, as DFU (or Foraging) mints it - or null for a key the Stores never hold. */
 export function mintMaterialItem(key, cc = survivalOn()) {

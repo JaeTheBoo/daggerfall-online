@@ -11,7 +11,7 @@ import { standService, T0, sessionStorageOf } from '../accountDb.mjs';
 import { accountProf, SESSION_KEY, accountRefusalText } from '../../src/net/accountClient.js';
 import { createProfBook, PROF_QUEUE_MS, PROF_REFRESH_BACKOFF_MS } from '../../src/net/profBook.js';
 import {
-  BAG_TEMPLATE, BAG_KG_LIMIT, BAG_BASE_PRICE, BAG_ROW, BAG_CAPACITY, BAG_WORDS, CARRIED_MAX, DEPOSIT_MAX, goodsWhere, madeWhere, movedFirstText,
+  BAG_TEMPLATE, BAG_KG_LIMIT, BAG_BASE_PRICE, BAG_ROW, BAG_CAPACITY, BAG_WORDS, CARRIED_MAX, DEPOSIT_MAX, goodsWhere, madeWhere, movedFirstText, bagTakesSaved,
 } from '../../src/net/bagLaw.js';
 import { leftWords, actMaterial } from '../../src/scenes/gatherHost.js';
 import { survivalMinute } from '../../src/systems/survival/needs.js';
@@ -35,7 +35,7 @@ import { tradeableRecord } from '../../src/net/realm/realmTradeLaw.js';
 import { carriedItemLists } from '../../src/net/realm/realmGoldLaw.js';
 import { stockShopShelf } from '../../src/systems/shopStock.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
-import { snapshotPlayer, restorePlayer, bagTakesSaved, removeAllOrphanedItems } from '../../src/systems/save/save.js';
+import { snapshotPlayer, restorePlayer, removeAllOrphanedItems } from '../../src/systems/save/save.js';
 import { storesFullIn, fullWordsIn, herbKey, STORES_MAX, WITHDRAW_MAX } from '../../src/net/professionLaw.js';
 import { calculateCost } from '../../src/systems/shopStock.js';
 import { harvestHauls } from '../../src/ui/haulCards.js';

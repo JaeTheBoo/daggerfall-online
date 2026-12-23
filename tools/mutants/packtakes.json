@@ -1,0 +1,131 @@
+[
+  {
+    "name": "PACKTAKES-service-takes-the-pages-word",
+    "file": "server-account/src/takeProof.js",
+    "old": "word: door === 'refuse' ? Math.min(held, proved) : held",
+    "new": "word: held",
+    "tests": [
+      "test/server/packtakes.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-an-older-page-not-told-to-reload",
+    "file": "server-account/src/takeProof.js",
+    "old": "voucher === undefined ? 'reload' : 'deposit-unsaved'",
+    "new": "'deposit-unsaved'",
+    "tests": [
+      "test/server/packtakes.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-the-measuring-door-refuses",
+    "file": "server-account/src/takeProof.js",
+    "old": "door === 'refuse' ? Math.min(held, proved) : held",
+    "new": "Math.min(held, proved)",
+    "tests": [
+      "test/server/packtakes.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-a-voucher-for-any-account",
+    "file": "src/net/takeVoucher.js",
+    "old": "JSON.stringify([player, character, id, material, units])",
+    "new": "JSON.stringify([character, id, material, units])",
+    "tests": [
+      "test/server/packtakes.test.js",
+      "test/net/takevoucher.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-a-voucher-for-any-put-in",
+    "file": "src/net/takeVoucher.js",
+    "old": "JSON.stringify([player, character, id, material, units])",
+    "new": "JSON.stringify([player, character, material, units])",
+    "tests": [
+      "test/server/packtakes.test.js",
+      "test/net/takevoucher.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-a-stamp-taken-at-its-word",
+    "file": "server/src/packTakes.js",
+    "old": "Math.min(qty, Math.max(0, left.get(material) ?? 0))",
+    "new": "qty",
+    "tests": [
+      "test/server/packtakes.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-one-unit-counted-twice",
+    "file": "server/src/packTakes.js",
+    "old": "    left.set(material, /** @type {number} */ (left.get(material)) - units);\n",
+    "new": "",
+    "tests": [
+      "test/server/packtakes.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-put-down-goods-counted",
+    "file": "server/src/packTakes.js",
+    "old": " - unitsUnder(book?.on, entry)",
+    "new": "",
+    "tests": [
+      "test/server/packtakes.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-the-units-still-to-hand-over",
+    "file": "server/src/packTakes.js",
+    "old": "    after.uk = gone.left;\n",
+    "new": "",
+    "tests": [
+      "test/server/packtakes.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-a-count-never-let-go",
+    "file": "server/src/packTakes.js",
+    "old": ".filter((take) => stamps[take.i]?.material === take.m)",
+    "new": "",
+    "tests": [
+      "test/server/packtakes.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-the-clock-forgets-the-count",
+    "file": "src/net/realm/heldClock.js",
+    "old": "  if (tk.length) out.tk = tk;\n",
+    "new": "",
+    "tests": [
+      "test/server/packtakes.test.js",
+      "test/net/takevoucher.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-no-save-before-the-take",
+    "file": "src/net/profBook.js",
+    "old": "        if (goodsUnsaved(asks) && !(await flushed())) return each('deposit-unsaved');\n",
+    "new": "",
+    "tests": [
+      "test/systems/takewords.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-a-save-before-every-take",
+    "file": "src/net/profBook.js",
+    "old": "saved != null && heldAll(material) > saved",
+    "new": "saved != null",
+    "tests": [
+      "test/systems/takewords.test.js"
+    ]
+  },
+  {
+    "name": "PACKTAKES-the-voucher-not-sent",
+    "file": "src/net/profBook.js",
+    "old": "carry?.word?.(d.id) ?? ''",
+    "new": "''",
+    "tests": [
+      "test/systems/takewords.test.js"
+    ]
+  }
+]

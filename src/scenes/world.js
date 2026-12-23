@@ -353,6 +353,7 @@ import { SHIPYARD as SHIPYARD_LAYOUT } from '../world/shipyardModel.js';   // SH
 import { withdrawIntoPack, materialLabel, materialCountLabel } from '../systems/professions/profItems.js';   // PROF1: a Stores material as DFU's own item
 import { oreMapTip } from '../ui/oreMapTip.js';   // ORE-MAP: the held map's word on a pixel's ore
 import { heldOf as bagHeldOf, roomFor as bagRoomFor, mintCarried, takeCarried, giveCarried, bagTakesOf } from '../systems/materialsBag.js';   // BAG1: the Materials Bag and the pack, the book's hands; UNCOUNTED: every material they hold
+import { homeHeldOf, takeWordOf } from '../systems/takeWords.js';
 import { stockOf, WEAVERS_STOCK, APOTHECARY_STOCK, professionName } from '../net/professionLaw.js';   // PROF2: a smelt's product, for its word; PROF4: a counter's; PROF5: the Weavers'
 import { createMarketBook } from '../net/marketBook.js';   // PROF5: the market's book
 import { createCardStakes } from '../net/card/cardStakes.js';   // CARDS6: a realm character's card stakes
@@ -2178,7 +2179,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // words as a withdrawal's always did (profMint's), and every change asks the one checkpoint (saveSoon, below).
   const carryOpts = (key) => ({ slowRot: key === 'food:meat' && profBook?.track('hunting')?.specs?.[100] === 'butcher', noRot: profBook?.track('cooking')?.specs?.[100] === 'provisioner' });
   const carryHands = {
-    held: (key) => bagHeldOf(playerEntity, key, { counter: false }), heldAll: (key) => bagHeldOf(playerEntity, key),   // AUDIT TOWN-ECON 2 PRICE-2: a counter's pieces no service unit - a station's alone
+    held: (key) => bagHeldOf(playerEntity, key, { counter: false }), heldAll: (key) => bagHeldOf(playerEntity, key), saved: homeHeldOf, word: takeWordOf,   // AUDIT TOWN-ECON 2 PRICE-2: a counter's pieces no service unit - a station's alone
     room: (key) => bagRoomFor(playerEntity, key),
     mint: (key, n) => { const got = mintCarried(playerEntity, key, n, carryOpts(key)); if (got.bag + got.pack > 0) saveSoon.changed(); if (got.bag > 0) noteFirstUse('materials'); return got; },   // TUT1: the first material bagged
     take: (key, n, stamp = null, order = null, counter = false) => {

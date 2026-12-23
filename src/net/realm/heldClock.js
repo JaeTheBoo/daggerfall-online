@@ -5,7 +5,7 @@
 // marks of the last night and training, each producer's last sequence (`at`), the last change numbered (`tn`),
 // the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
 // (`ts`), which seed each roll, the uses a raise still owes (`ro`), passed on first, the money acts kept by id (`ma`), each
-// run once, the crossing (`dx`), the fleet carried in (`fx`), station fees (`sv`), Profession Scrolls taken (`ps`), the last journey (`jv`), the claim, piece, leap, quest, proof, law and spoils books.
+// run once, the crossing (`dx`), the fleet carried in (`fx`), station fees (`sv`), Profession Scrolls taken (`ps`), put-ins counted (`tk`), the last journey (`jv`), the claim, piece, leap, quest, proof, law and spoils books.
 import { handPlacesOf } from './handPlace.js';
 import { toldOf } from './homeChange.js';
 import { claimBookOf } from './claimBook.js';
@@ -19,6 +19,7 @@ import { lawBookOf } from './lawBook.js';
 import { claimsBootOf } from './claimSession.js';
 import { skillPaceOf } from './skillPace.js';
 import { RAID_KEY_RE } from '../raid/raidLaw.js';
+import { takesKeptOf } from '../takeVoucher.js';
 /** @typedef {import('./claimSession.js').ClaimsBoot} ClaimsBoot the claims mode the playing page booted under */
 
 /** Held minutes for each real minute held: the realm's pace (wire.js ONLINE_MINUTES_PER_MS). */
@@ -117,7 +118,7 @@ const journeyKeptOf = (v) => {
  * raise still owes; `ma` money acts; `dx` a crossing; `fx` fleet carried; `jv` last journey; `lo` last loiter.
  * @typedef {{ minutes: number, seconds: number, train: number | null, night: number | null, lo?: number,
  *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number,
- *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, fx?: 1, sv?: StationKept[], ps?: ScrollKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook, cm?: ClaimsBoot }} Held
+ *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, fx?: 1, sv?: StationKept[], ps?: ScrollKept[], tk?: import('../takeVoucher.js').TakeKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook, cm?: ClaimsBoot }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -154,7 +155,7 @@ export function heldOf(v) {
  * again, and never makes the clock unreadable. @param {Record<string, unknown>} o
  */
 function sequencesOf(o) {
-  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number, ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, fx?: 1, sv?: StationKept[], ps?: ScrollKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook }} */
+  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number, ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, fx?: 1, sv?: StationKept[], ps?: ScrollKept[], tk?: import('../takeVoucher.js').TakeKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook }} */
   const out = {};
   const cb = claimBookOf(o.cb);
   if (cb) out.cb = cb;
@@ -195,6 +196,9 @@ function sequencesOf(o) {
   const ps = Array.isArray(o.ps) ? o.ps.filter(scrollKept).slice(-SCROLL_KEPT_MAX) : [];
   if (ps.length)
     out.ps = ps.map((/** @type {any} */ e) => ({ i: e.i, w: e.w, ...(e.r === 1 ? { r: /** @type {1} */ (1) } : {}) }));
+  // what each unanswered put-in into the Stores took out of the pack (server/src/packTakes.js)
+  const tk = takesKeptOf(o.tk);
+  if (tk.length) out.tk = tk;
   if (o.dx === 1) out.dx = 1;
   if (o.fx === 1) out.fx = 1;
   const jv = journeyKeptOf(o.jv);
