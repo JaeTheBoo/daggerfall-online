@@ -20,10 +20,9 @@
 //               damage): that share of it heals me, the fraction carried,
 //               a weapon's lines and gems summed under LEECH_CAP (BAL7)
 //   thorns      a LANDED-BLOW listener (sigilSetPowers.js - the one law
-//               of a foe's blow that took my health): the foe takes that
-//               share of the hit back, as it was before my armour, all I
-//               wear summed under THORNS_SHARE_MOST - and never its last
-//               point (BAL5, playerDoor.js paidBack)
+//               of a foe's blow that took my health): that share of the
+//               hit before my armour back to the foe, all I wear under
+//               THORNS_SHARE_MOST, never its last point (paidBack)
 //   focus       a CAST COST modifier: that share off my spells'
 //               magicka, all I wear summed under FOCUS_CAP
 //   potency     BAL9c, a SPELL POWER modifier (systems/spell/spellPower.js):

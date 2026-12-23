@@ -73,16 +73,16 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   thorns take the player's, and all of them together take at most 5% of the player's maximum health a second
   (`src/systems/foeThorns.js`, `Boss-Traits.md`) (the owner).
 - **A line's worth** (`src/systems/loot/lineWorth.js`). A piece keeps the points it rolled. What a point pays is one
-  table, so a change of worth moves no band, no roll and no made piece. Four kinds pay other than their points (the
-  owner: nerf Wellspring, buff the rest):
-  - **Thorns** give back a share of a foe's hit as it was before the player's armour: 10 to 20% on a Magic piece, 20 to
-    35% on a Rare, 35 to 50% on a Legendary. All the thorns worn give back at most the hit itself
-    (`THORNS_SHARE_MOST`). The armour's cut is noted on the blow (`src/combat/hitBeforeArmour.js`).
-  - **Wellspring** pays half a per cent of maximum magicka a point on a kill, 5% at most from all of it.
-  - **Slayer** pays double against the undead, Daedra and animals. Class foes are about half of all kills, so a line
-    against humanoids pays its points.
-  - **Resistance** past the 45 points the saving throw uses cuts what still lands of its element: 1% for each 5 points,
-    20% at most (`resistPastCut`).
+  table, so a change of worth moves no band, no roll and no made piece. The next four kinds pay other than their points
+  (the owner: nerf Wellspring, buff the rest).
+- **Thorns** give back a share of a foe's hit as it was before the player's armour: 10 to 20% on a Magic piece, 20 to
+  35% on a Rare, 35 to 50% on a Legendary. All the thorns worn give back at most the hit itself
+  (`THORNS_SHARE_MOST`). The armour's cut is noted on the blow (`src/combat/hitBeforeArmour.js`).
+- **Wellspring** pays half a per cent of maximum magicka a point on a kill, 5% at most from all of it.
+- **Slayer** pays double against the undead, Daedra and animals. Class foes are about half of all kills, so a line
+  against humanoids pays its points.
+- **Resistance** past the 45 points the saving throw uses cuts what still lands of its element: 1% for each 5 points,
+  20% at most (`resistPastCut`).
 - A weapon's leech sums to at most `LEECH_CAP` (10)
   (`src/systems/loot/lootPowers.js`), and all life steal gives at most 5% of maximum health a second (the owner).
   Troll's Blood and Vampiric Effect are retired from the Rare draws; pieces that

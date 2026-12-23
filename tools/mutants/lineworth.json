@@ -92,8 +92,8 @@
   {
     "name": "LINE-WORTH-the-stats-page-silent",
     "file": "src/ui/statsCard.js",
-    "old": "past: immune ? 0 : (sc.past ?? 0) };",
-    "new": "past: 0 };",
+    "old": "past: immune ? 0 : (sc.past ?? 0),",
+    "new": "past: 0,",
     "tests": [
       "test/systems/lineworth.test.js"
     ]
