@@ -255,6 +255,7 @@ import { RemoteCardTable } from '../systems/card/cardRemoteTable.js';   // CARDS
 import { HOLDEM_STAKE_MAX_BB, HOLDEM_TOPUP_MIN_BB, holdemGoldTable } from '../net/holdemTable.js';   // CARDS6 follow-up: a gold seat's top-up
 import { regularsToStand, regularBark, regularLook, BARK_MS } from '../world/card/cardRegulars.js';   // CARDS4b: the regulars in their chairs
 import { openIliacTableGame } from './iliacTableGame.js';   // CARDS10: Iliac Hand on the seat
+import { createHomeCardTables, isHomeTable, purseTable } from './homeCardTables.js';
 import { openGambitTableGame, gambitTableOn } from './gambitTableGame.js';   // KG3: The King's Gambit on the seat
 import { gambitBoardKey } from '../ui/gambitTableHud.js';   // KG3: the board's own keys (14.3)
 import { RemoteGambitTable } from '../systems/gambit/gambitRemoteTable.js';   // KG5: a watched King's Gambit table, as the relay tells it
@@ -676,7 +677,7 @@ export function createWorldModes(host) {
   let iliacGame = null;
   /** CARDS9: a pack's price at this house's card table - its quality, the player's haggle (the counter's own law). */
   const cardHaggle = () => ({ mercantile: skillValue(playerEntity, SKILLS.Mercantile), personality: playerEntity.stats?.personality == null ? 50 : liveStat(playerEntity, 'personality') });   // the tavern window's own skills hook
-  const cardPackHere = () => cardPackPrice(interiorBuilding?.quality ?? 10, cardHaggle());
+  const cardPackHere = () => isHomeTable(cardSeat?.table) ? null : cardPackPrice(interiorBuilding?.quality ?? 10, cardHaggle());
   const buyCardPackHere = () => buyPackAsked(playerEntity, { quality: interiorBuilding?.quality ?? 10, skills: cardHaggle() });
   /** CARDS10: the Iliac game closes (a game under way conceded) - the slot emptied first (THE SLOT IS EMPTIED BEFORE THE
    *  OCCUPANT IS TOLD). */
@@ -886,7 +887,7 @@ export function createWorldModes(host) {
   /** CARDS4: the tavern's regulars - the same names every evening at this building (the living world's own namer, on a
    *  seed of the town and the building's key: AUDIT CARDS-2 L9, a building key is its block's, alike in every town), as
    *  many as the table's free chairs. */
-  const cardTableKey = () => `${homeTownOf(interiorBuilding) >>> 0}:${(interiorBuilding?.buildingKey ?? 0) >>> 0}:${cardSeat?.table ?? 0}`;
+  const cardTableKey = () => `${homeTownOf(interiorBuilding) >>> 0}:${(interiorBuilding?.buildingKey ?? 0) >>> 0}:${purseTable(cardSeat?.table ?? 0)}`;
   /** AUDIT KG II C9: the tavern's own key - its regulars' (the same at each of its tables). */
   const cardTavernKey = () => `${homeTownOf(interiorBuilding) >>> 0}:${(interiorBuilding?.buildingKey ?? 0) >>> 0}`;
   const tavernRegulars = (n) => regularSeeds(n).map((r) => seededPersonName(r.seed, r.bank, r.gender, { region: interiorBuilding?.regionIndex ?? -1 }));
@@ -1844,6 +1845,11 @@ export function createWorldModes(host) {
     mwPicture: decorMwPicture,
     doors: decorDoorHooks,   // HOME-DOORS: a placed door hangs as one of the room's own action doors
     body: player,   // DECOR-CLEAR: a piece landing round the body - or the room's own put back - is solid once it is clear (player/lateSolid.js)
+  });
+  const homeCardTables = createHomeCardTables({
+    room: () => interiorCtx, decor: interiorDecor, origin: () => buildingOrigin(), seats: cardSeatsOf, seatedAt: () => cardSeat?.table ?? null,
+    sit: sitAtCardTable, stand: standFromCardTable, decorating: () => decorTool.flying() || decorTool.panelOpen(), say,
+    forget: (i) => { closeCardWatch(i); closeGambitWatch(i); cardNearTables.delete(i); gambitLooked.delete(i); },
   });
   let _decorVisit = 0;   // a visit's token: an online home's pieces landing after the visit ended stand nowhere
   let _decorListed = -1;   // DECOR-SHELL: the visit whose online home's list has stood (AUDIT DECOR-SHELL 2) - no decorating before it
@@ -3364,7 +3370,7 @@ export function createWorldModes(host) {
       targets.push({ key: `chair:${i}`, aabb: ch.aabb ?? worldAabb(ch.cpu.positions, ch.matrix), distance: RAY_DISTANCE, reach: DEFAULT_ACTIVATION_DISTANCE, surface: true });   // struck at its seat, as a bed is (AUDIT FIVE-ASKS C7: its box the build's)
     });
     if (!cardSeat && inTavern()) interiorCtx.tables?.forEach((t, i) => {   // CARDS2: a tavern's card table, while it seats two
-      if (cardSeatsOf(i).length) targets.push({ key: `cardtable:${i}`, aabb: t.aabb, distance: RAY_DISTANCE, reach: DEFAULT_ACTIVATION_DISTANCE, surface: true });   // struck at its top, as a bed is
+      if (!t.pieceId && cardSeatsOf(i).length) targets.push({ key: `cardtable:${i}`, aabb: t.aabb, distance: RAY_DISTANCE, reach: DEFAULT_ACTIVATION_DISTANCE, surface: true });   // struck at its top, as a bed is
     });
     // WHERE-ROBES: a shelf that does nothing is geometry, not a target
     if (shelvesAct(interiorBuilding)) interiorCtx.shelves.forEach((s, i) => {
@@ -3513,6 +3519,7 @@ export function createWorldModes(host) {
         return decorPlaque(indoorDecorHover(piece, {
           itemTitle: piece?.item ? ((kept ? itemLongName(kept) : null) || decorItemName(piece.item)) : null,
           boardTitle: piece && isHallBoard(piece) && hallMemberHere() ? HALL_BOARD_TITLE : null,
+          tableTitle: homeCardTables.title(piece),
           catalogueName: piece ? (piece.name || (decorNames.get(decorKey(piece)) ?? null)) : null,
           containerName: piece?.model != null ? houseContainerName(piece.model) : null,
           stationName: piece?.station ? (DECOR_STATION_NAMES[piece.station] ?? null) : null,
@@ -5003,6 +5010,7 @@ export function createWorldModes(host) {
     if (piece?.station) { useDecorStation(piece); return; }   // HOME-STATIONS
     if (piece?.storage && caravanGuestHere()) { say(homeBelongsLine({ owner: privateVisitOwner })); return; }   // WAGONS2-VISIT: a caravan's storage is its owner's, as a home's cupboards are - shut to its visitor, in its owner's name
     if (hallPiecePress(piece, isHallBoard(piece), openHallBoard, openHallChest, !!(interiorHome?.hall && interiorHome.member), say)) return;   // GUILD1e: the board in a guild's hall; GUILD-SHOP: its banker, the vault (scenes/guildHallPress.js)
+    if (homeCardTables.press(piece)) return;
     if (!piece?.storage) return;
     if ((interiorHome?.hall && interiorHome.member) || interiorSeatHall?.member) { (interiorHome?.hall ? openSharedChest(piece.id) : openHallChest()); return; } else if (interiorSeatHall && !interiorHome) { say(CROWN_HALL_TEXT.chestShut(interiorSeatHall.name)); return; }   // AUDIT SEATS-2 C6: a visitor told whose it is   // GUILD1d: a placed chest is that piece's bin; the cupboards stay the Stores. SEAT-HALL: a palace's too
     if (decorIsShared(piece.id) || !decorOwnerHere()) {
@@ -10604,6 +10612,7 @@ export function createWorldModes(host) {
     // door. `overlayHeld` is DFU's timeScale-0 pause, the same gate the
     // ticker above rides - a paused game runs no Update at all.
     if (!overlayHeld) host.encounterTick?.();
+    homeCardTables.frame();
     if (chairSeat && (decorTool.flying() || decorTool.panelOpen() || interiorCtx?.chairs?.[chairSeat.key]?.hidden)) standFromChair();   // SIT1 (AUDIT FIVE-ASKS C2): the decorator's panel or its free camera, or the chair taken out of the room, stands you up - before the eye is taken
     cam.pos = player.eyeAt();   // EV1: the interpolated render eye
     // DC1: PlayerDeath.Update's camera sink; the fresh eye array keeps

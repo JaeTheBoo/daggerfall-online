@@ -22,6 +22,9 @@ export const GAMBIT_FELT_SHORT = CARD_TABLE_D - 2 * CARD_TABLE_RAIL;
 /** The mat stands this far proud of the felt (5.3: "a mat a few millimetres proud of the felt"), and a piece's card this
  *  far over the mat - each surface its own plane, so none flickers through another. */
 export const GAMBIT_MAT_LIFT = 0.003;
+/** How much farther along the table than across it a chair must stand to be at its end (m): a chair on the corner of an
+ *  eight-sided table stands as far either way, and lays its board from the side on every client alike. */
+const END_SLACK_M = 0.01;
 
 /**
  * THE BOARD ON THIS TABLE for the host in the chair at `hostFeet`: `{end, cell, top, right, toHost, width, depth, at(c,
@@ -32,7 +35,7 @@ export const GAMBIT_MAT_LIFT = 0.003;
  * KG5 (section 18): `flip` lays the board for the GUEST of an online game, who reads the relay's board turned about its
  * middle (net/gambit/gambitTable.js flipGambitState) - its rows and columns run the other way, so every turned cell lands on
  * the felt where the host's own lies: one board on the cloth, each player's king's row at its own foot.
- * @param {{centre: number[], axisYaw: number}} frame  world/card/cardTables.js tableFrame
+ * @param {{centre: number[], axisYaw: number, boardDepth?: number}} frame  world/card/cardTables.js tableFrame; `boardDepth` where the cloth holds less than the tavern's
  * @param {number[]} hostFeet  the host's feet in their chair
  * @param {{flip?: boolean}} [o]
  */
@@ -43,7 +46,7 @@ export function gambitPlaces(frame, hostFeet, { flip = false } = {}) {
     dz = hostFeet[2] - frame.centre[2];
   const da = dx * along[0] + dz * along[1],
     dq = dx * across[0] + dz * across[1];
-  const end = Math.abs(da) > Math.abs(dq);
+  const end = Math.abs(da) > Math.abs(dq) + END_SLACK_M;
   const sign = (/** @type {number} */ v) => (v < 0 ? -1 : 1);
   const way = flip ? -1 : 1; // the guest's rows run from the host's foot to its head
   const toHost = end
@@ -51,7 +54,7 @@ export function gambitPlaces(frame, hostFeet, { flip = false } = {}) {
     : [across[0] * sign(dq) * way, across[1] * sign(dq) * way];
   // the host faces the board, -toHost; the host's right is (fz, -fx) - the world's own handedness (x right, z forward)
   const right = [-toHost[1], toHost[0]];
-  const cell = end ? GAMBIT_FELT_SHORT / KG_COLS : GAMBIT_FELT_SHORT / KG_ROWS;
+  const cell = (frame.boardDepth ?? GAMBIT_FELT_SHORT) / (end ? KG_COLS : KG_ROWS);
   const top = frame.centre[1] + GAMBIT_MAT_LIFT;
   const cx = frame.centre[0],
     cz = frame.centre[2];

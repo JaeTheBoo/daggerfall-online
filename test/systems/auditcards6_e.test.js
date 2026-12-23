@@ -26,6 +26,7 @@ import { perspective, lookAt, mirrorProjectionX } from '../../src/world/mat4.js'
 import { regularsToStand, regularBark, BARK_MS } from '../../src/world/card/cardRegulars.js';
 import { fakeDoc, fakeWin } from '../decorFakes.mjs';
 import { cardPackPrice, buyCardPack } from '../../src/systems/card/cardSources.js';
+import { isHomeTable, purseTable } from '../../src/scenes/homeCardTables.js';
 import { openIliacTableGame } from '../../src/scenes/iliacTableGame.js';
 import { openGambitTableGame, gambitTableOn } from '../../src/scenes/gambitTableGame.js';   // KG3: the third game at the table
 import { gambitBoardKey } from '../../src/ui/gambitTableHud.js';   // KG3: the board's own keys, the cloth's listener's
@@ -98,7 +99,7 @@ function host({ online = false, id = 'peer-me', geom = 'fake', at = [600, 560], 
     buildingDirectory: () => ({ locationName: 'Daggerfall' }), registerPlayerHurtListener: () => {},
     isOnlinePage: () => online, mwViewFirstPerson: () => {}, homeTownOf: (b) => b?.townMapId || 0, worldMinutes: () => 0, MINUTES_PER_DAY: 1440,
     RemoteCardTable, mode: 'interior', regularsToStand, regularBark, BARK_MS, showdownWinners: hudm.showdownWinners, HOLDEM_REFUSALS: hudm.HOLDEM_REFUSALS,
-    cardPackPrice, buyCardPack, openIliacTableGame: (o) => openIliacTableGame({ ...o, doc }), iliacGrade, skillValue, SKILLS, liveStat,
+    isHomeTable, purseTable, cardPackPrice, buyCardPack, openIliacTableGame: (o) => openIliacTableGame({ ...o, doc }), iliacGrade, skillValue, SKILLS, liveStat,
     // KG3: the block opens The King's Gambit on the seat too - its names, real (its cloth's listeners want a window)
     gambitTableOn, openGambitTableGame: (o) => openGambitTableGame({ ...o, doc }), isTouchDevice: () => false, regularLook, seatTopByte, cursorKeyClaimed: () => false, gambitBoardKey, audio: null,
     // the cards' own: the gestures and the held hand, real; the screen's geometry the rig's or the frame's

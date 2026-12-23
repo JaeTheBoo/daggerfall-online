@@ -273,8 +273,8 @@
   {
     "name": "CS-host-seatless-table",
     "file": "src/scenes/worldModes.js",
-    "old": "      if (cardSeatsOf(i).length) targets.push({ key: `cardtable:${i}`",
-    "new": "      targets.push({ key: `cardtable:${i}`",
+    "old": "      if (!t.pieceId && cardSeatsOf(i).length) targets.push({ key: `cardtable:${i}`",
+    "new": "      if (!t.pieceId) targets.push({ key: `cardtable:${i}`",
     "tests": [
       "test/world/card/cards2_seat.test.js"
     ]

@@ -18,6 +18,7 @@ import { createHomeYards } from '../src/scenes/homeYards.js';
 import { applyClimate, SEASON } from '../src/world/climateSwaps.js';
 import { getWorldClimateSettings } from '../src/formats/mapsFile.js';
 import { billboardSize } from '../src/world/rmbFlats.js';
+import { HOME_CARD_TABLE_ENTRY } from '../src/world/card/homeCardTable.js';
 
 export const settle = () => new Promise((r) => setTimeout(r, 0));
 export const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
@@ -198,7 +199,8 @@ export function toolRig({ room = { kind: 'house', where: 'Your house' }, gold = 
   const rays = [];   // each eye ray's bucket filter (player/collider.js raycastHit's fourth), or null
   let visit = 1;
   let cursorOff = 0;
-  const cpuModels = new Map(entries.filter((e) => e.model != null).map((e) => [e.model, { positions: new Float32Array(e.kind === 'door' ? [0, 0, -0.05, 1, 2.1, 0.05] : [-0.5, -0.1, -0.5, 0.5, 0.9, 0.5]) }]));
+  // the scan sells the card table beside the blocks' own pieces, so the rig has its model too
+  const cpuModels = new Map([...entries, HOME_CARD_TABLE_ENTRY].filter((e) => e.model != null).map((e) => [e.model, { positions: new Float32Array(e.kind === 'door' ? [0, 0, -0.05, 1, 2.1, 0.05] : [-0.5, -0.1, -0.5, 0.5, 0.9, 0.5]) }]));
   const draws = [];
   const textures = new Map();   // DECOR2c: the renderer's cache, by the icon upload's key
   const decals = [];            // DECOR2c: every decal batch made

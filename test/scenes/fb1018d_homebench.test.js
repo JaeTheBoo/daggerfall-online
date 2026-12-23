@@ -79,6 +79,7 @@ function room(home, { privateVisitRoom = null } = {}) {
     offerStationActs: (p) => log.opened.push(['chooser', p.station]), openStationMaker: (p) => log.opened.push(['maker', p.station]),
     openHomeVendor: () => log.opened.push(['vendor']), isHallBoard: () => false, openHallBoard: () => {}, openHallChest: () => log.opened.push(['hall chest']),
     hallPiecePress,   // GUILD-SHOP: the hall's board and its banker, pressed (scenes/guildHallPress.js)
+    homeCardTables: { press: () => false },   // no card table stands in the room
     CROWN_HALL_TEXT: { chestShut: () => 'shut' }, interiorInventory: () => ({ storage: true }),
     MUSIC_STATION, openMusicBox: () => log.opened.push(['music box']), mountInterior: () => {},   // MUSIC-BOX: the box's own press
     useDecorPiece, interiorCamps: { activate: () => log.opened.push(['fire']) }, getInteractionMode: () => 'steal', restFromInteriorBed: () => log.opened.push(['bed']),   // DECOR-USE: a placed bed's and fire's own press, ahead of the stations

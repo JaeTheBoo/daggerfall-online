@@ -1,0 +1,121 @@
+[
+  {
+    "name": "HOME-TABLE-place-in-load-order",
+    "file": "src/scenes/homeCardTables.js",
+    "old": "  for (const id of [...pieceIds].sort()) {",
+    "new": "  for (const id of pieceIds) {",
+    "tests": ["test/scenes/homecardtables.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-place-over-the-taverns",
+    "file": "src/scenes/homeCardTables.js",
+    "old": "    places.set(id, FIRST_HOME_TABLE + place);",
+    "new": "    places.set(id, place);",
+    "tests": ["test/scenes/homecardtables.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-moved-under-the-sitter",
+    "file": "src/scenes/homeCardTables.js",
+    "old": "  before.matrix.every((/** @type {number} */ value, /** @type {number} */ i) => value === after.matrix[i]);",
+    "new": "  before.matrix.length === after.matrix.length;",
+    "tests": ["test/scenes/homecardtables.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-seated-while-decorating",
+    "file": "src/scenes/homeCardTables.js",
+    "old": "    if (isHomeTable(host.seatedAt()) && host.decorating()) host.stand();",
+    "new": "",
+    "tests": ["test/scenes/homecardtables.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-watch-kept",
+    "file": "src/scenes/homeCardTables.js",
+    "old": "        host.forget(place);",
+    "new": "",
+    "tests": ["test/scenes/homecardtables.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-seats-never-asked-again",
+    "file": "src/scenes/homeCardTables.js",
+    "old": "        if (host.seatedAt() !== place) before.seats = null;",
+    "new": "        if (host.seatedAt() === place) before.seats = null;",
+    "tests": ["test/scenes/homecardtables.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-a-purse-each",
+    "file": "src/scenes/homeCardTables.js",
+    "old": "export const purseTable = (table) => Math.min(table, FIRST_HOME_TABLE);",
+    "new": "export const purseTable = (table) => table;",
+    "tests": ["test/scenes/homecardtables.test.js", "test/systems/auditcards2_host.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-packs-sold-at-home",
+    "file": "src/scenes/worldModes.js",
+    "old": "  const cardPackHere = () => isHomeTable(cardSeat?.table) ? null : cardPackPrice(",
+    "new": "  const cardPackHere = () => cardPackPrice(",
+    "tests": ["test/systems/auditcards2_host.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-relay-asked-in-an-owned-room",
+    "file": "src/scenes/homeCardTables.js",
+    "old": "roomKey.startsWith('interior:');",
+    "new": "roomKey.length > 0;",
+    "tests": ["test/scenes/homecardtables.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-cards-on-the-rim",
+    "file": "src/world/card/cardScene.js",
+    "old": "  const clothFrom = SEAT_OUT + (frame.rail ?? 0);",
+    "new": "  const clothFrom = SEAT_OUT;",
+    "tests": ["test/world/card/homecardtable.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-a-bet-on-the-rim",
+    "file": "src/world/card/cardHand.js",
+    "old": "  const edge = inset + (frame.rail ?? 0);",
+    "new": "  const edge = inset;",
+    "tests": ["test/world/card/homecardtable.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-iliac-thrown-from-the-rim",
+    "file": "src/world/iliacCloth.js",
+    "old": "(frame.halfShort ?? 0.4) - (frame.rail ?? 0) - CARD_L * 0.4)",
+    "new": "(frame.halfShort ?? 0.4) - CARD_L * 0.4)",
+    "tests": ["test/world/card/homecardtable.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-gambit-board-over-the-rim",
+    "file": "src/world/card/homeCardTable.js",
+    "old": "    boardDepth: GAMBIT_BOARD_DEPTH * piece.scale,",
+    "new": "    boardDepth: GAMBIT_BOARD_DEPTH,",
+    "tests": ["test/world/card/homecardtable.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-gambit-end-by-a-hair",
+    "file": "src/world/gambitCloth.js",
+    "old": "const END_SLACK_M = 0.01;",
+    "new": "const END_SLACK_M = 0;",
+    "tests": ["test/world/card/homecardtable.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-square-seats",
+    "file": "src/world/card/cardTables.js",
+    "old": "  for (const s of table.spots ?? seatSpots(box)) {",
+    "new": "  for (const s of seatSpots(box)) {",
+    "tests": ["test/world/card/homecardtable.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-sold-for-a-yard",
+    "file": "src/systems/decor/decorCatalogue.js",
+    "old": "        !(room?.yard && (e.kind === 'door' || e.indoor)) &&",
+    "new": "        !(room?.yard && e.kind === 'door') &&",
+    "tests": ["test/world/card/homecardtable.test.js"]
+  },
+  {
+    "name": "HOME-TABLE-decor-stamp-still",
+    "file": "src/scenes/decor/decorRoom.js",
+    "old": "    if (!entry) return;\n    stamp++;",
+    "new": "    if (!entry) return;",
+    "tests": ["test/scenes/homecardtables.test.js"]
+  }
+]

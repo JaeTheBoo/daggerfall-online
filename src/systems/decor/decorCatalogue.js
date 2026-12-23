@@ -623,7 +623,7 @@ export function decorRoomEntries(entries, room, show = null, mods = null) {
       (e) =>
         (!e.hall || (!!room?.hall && !room?.yard)) &&
         !(e.guild != null && room?.seat) && // AUDIT GUILD-SHOP R6: a guild's own pieces in its hall, never a palace's Charter Room
-        !(room?.yard && e.kind === 'door') &&
+        !(room?.yard && (e.kind === 'door' || e.indoor)) && // `indoor`: the card table, as a yard deals no cards
         !(nude && e.nude) &&
         (!e.outside || !!room?.yard || !!e.inRoom) && // DECOR-KINDS: the street's plain pieces, filed now as what they are
         (e.nature == null || e.nature === room?.natureBase) &&

@@ -48,6 +48,9 @@ export const POT_ACROSS = 0.13;
  *  places in to. */
 export const CHIP_CLEAR = 0.07;
 export const PLACE_FIT_MIN = 0.35;
+/** A seat faces along the board only when it is nearer to that than to a true diagonal by this much: a seat at the
+ *  corner of an eight-sided table is laid out as one along its side, on every client alike. */
+const DIAGONAL_SLACK = 0.01;
 /** MEASURE (CARDS3): the deal's rhythm - from a card's settling to its turning (between two cards thrown is the
  *  motion's DEAL_STAGGER, which the session's clock waits on too). */
 export const TURN_DELAY = 0.12;
@@ -58,13 +61,15 @@ const SEC = (ms) => ms / 1000;
 
 /**
  * The table's places for its seats. `frame` from cardTables tableFrame; `seats` the physical seats (cardTableSeats -
- * `{feet, yaw}`); `seatOf[i]` the physical seat of the session's seat i.
- * @param {{centre: number[], axisYaw: number}} frame
+ * `{feet, yaw}`); `seatOf[i]` the physical seat of the session's seat i. Every place is counted from the cloth's edge:
+ * the frame's `rail` in from the table's.
+ * @param {{centre: number[], axisYaw: number, rail?: number}} frame
  * @param {{feet: number[], yaw: number}[]} seats
  * @param {number[]} seatOf
  */
 export function tablePlaces(frame, seats, seatOf) {
   const top = frame.centre[1];
+  const clothFrom = SEAT_OUT + (frame.rail ?? 0); // from the sitter to the cloth's edge
   const a = [Math.sin(frame.axisYaw), Math.cos(frame.axisYaw)]; // along the board
   const p = [Math.cos(frame.axisYaw), 0 - Math.sin(frame.axisYaw)]; // across it
   const at = (u, v) => [frame.centre[0] + a[0] * u + p[0] * v, top, frame.centre[2] + a[1] * u + p[1] * v];
@@ -73,14 +78,14 @@ export function tablePlaces(frame, seats, seatOf) {
       r = [Math.cos(s.yaw), 0 - Math.sin(s.yaw)];
     // AUDIT CARDS-2 L6: a small table's places come in no closer than the middle's own things - the board's row (and its
     // burn) for a seat at an end, the pot and the muck for a seat along a side; a big table keeps the full distances
-    const room = (frame.centre[0] - s.feet[0]) * f[0] + (frame.centre[2] - s.feet[2]) * f[1] - SEAT_OUT;
-    const alongBoard = Math.abs(f[0] * a[0] + f[1] * a[1]) > Math.SQRT1_2;
+    const room = (frame.centre[0] - s.feet[0]) * f[0] + (frame.centre[2] - s.feet[2]) * f[1] - clothFrom;
+    const alongBoard = Math.abs(f[0] * a[0] + f[1] * a[1]) > Math.SQRT1_2 + DIAGONAL_SLACK;
     const clear = alongBoard ? (BOARD_SLOTS / 2 + 1) * BOARD_GAP + CARD_L / 2 + CHIP_CLEAR : POT_ACROSS + CHIP_CLEAR;
     const fit = Math.max(PLACE_FIT_MIN, Math.min(1, (room - clear) / BET_IN));
     const inward = (d, side = 0) => [
-      s.feet[0] + f[0] * (SEAT_OUT + d * fit) + r[0] * side,
+      s.feet[0] + f[0] * (clothFrom + d * fit) + r[0] * side,
       top,
-      s.feet[2] + f[1] * (SEAT_OUT + d * fit) + r[1] * side,
+      s.feet[2] + f[1] * (clothFrom + d * fit) + r[1] * side,
     ];
     return {
       yaw: s.yaw,
