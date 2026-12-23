@@ -68,11 +68,16 @@ export function careerTolerance(career, flag) {
   return 'Normal';
 }
 
-/** Whether an entity's career is Immune to Paralysis, a player's class as much as a foe's. It is the one class Immunity
- *  that is whole for a player: a hold has no part to land, so a save made by a little would still hold it in full.
- *  @param {any} entity */
-export const careerImmuneToParalysis = (entity) =>
-  careerTolerance(entity.career ?? {}, EFFECT_FLAGS.Paralysis) === 'Immune';
+/** The harms a class's Immunity shuts out whole for a player as for a foe, as DFU's does. A hold and
+ *  a poison's dose have no part to land, so a save made by a little would still let either in whole. A player's class
+ *  Immunity to any other harm adds to the save instead (savingChance). */
+const WHOLE_CLASS_IMMUNITIES = Object.freeze([EFFECT_FLAGS.Paralysis, EFFECT_FLAGS.Poison]);
+/** Whether an entity's career is Immune to `flag`, a player's class as much as a foe's.
+ *  @param {any} entity @param {number} flag an EFFECT_FLAGS bit */
+export const careerImmuneTo = (entity, flag) => careerTolerance(entity.career ?? {}, flag) === 'Immune';
+/** Whether an entity's career shuts out whole a harm of these flags. @param {any} entity @param {number} effectFlags */
+const careerShutsOut = (entity, effectFlags) =>
+  WHOLE_CLASS_IMMUNITIES.some((flag) => (effectFlags & flag) !== 0 && careerImmuneTo(entity, flag));
 
 /** FormulaHelper.SpellHasFlags, verbatim (FormulaHelper.cs:1549-1557
  *  - all six clauses). Two carry teeth: the DiseaseOrPoison clause
@@ -150,7 +155,7 @@ const WEAK_ELEMENT_FLAGS = Object.freeze([
 const WEAK_STATUS_FLAGS = Object.freeze([EFFECT_FLAGS.Paralysis, EFFECT_FLAGS.Disease, EFFECT_FLAGS.Poison]);
 
 /** The saving throw's chance before its roll: `{ immune, chance, scale, past }`. The chance is 5..95, or 100 when immune
- *  (a player is only by race or curse, or to Paralysis by its class). The scale multiplies a landed share: a Critical Weakness raises it, and worn
+ *  (a player is only by race or curse, or by its class to a harm of WHOLE_CLASS_IMMUNITIES). The scale multiplies a landed share: a Critical Weakness raises it, and worn
  *  resistance past what the save uses lowers it, by `past` per cent. It is the
  *  whole of savingThrow's law but the dice, so the Stats page and the throw never disagree. The Elemental Resistance
  *  effects' own chance (elementalResistanceChance) is tested ahead of it, apart. */
@@ -159,8 +164,7 @@ export function savingChance(element, effectFlags, target, modifier = 0, pierce 
   let biographyMod = 0;
   let raceImmune = false;
   const career = target.career ?? {};
-  if ((effectFlags & EFFECT_FLAGS.Paralysis) !== 0 && careerImmuneToParalysis(target))
-    return { immune: true, chance: 100, scale: 1 };
+  if (careerShutsOut(target, effectFlags)) return { immune: true, chance: 100, scale: 1 };
   // Player racial flags (gated on `target == playerEntity`): note
   // IMMUNITY ASSIGNS 100 rather than adding, which the >= 100 return
   // below turns into flat immunity.
@@ -209,8 +213,9 @@ export function savingChance(element, effectFlags, target, modifier = 0, pierce 
   // as the biography's mods.
   const resistNames = RESIST_NAMES.filter(([flag]) => effectFlags & flag).map(([, name]) => name);
   saving += entityResistMod(target, resistNames);
-  // A player is wholly immune to all but Paralysis only by its race or curse. A class's Immunity and worn resistance
-  // add to the save and stay under its 95 cap, so that harm still lands now and then. DFU makes either immune at 100.
+  // Past the harms its class shuts out, a player is wholly immune only by its race or curse. Any other class Immunity and
+  // worn resistance add to the save and stay under its 95 cap, so that harm still lands now and then. DFU makes either
+  // immune at 100.
   if (saving >= 100 && (raceImmune || !target.isPlayer)) return { immune: true, chance: 100, scale: 1 };
   // A potion's Weakness to Fire or to Poison takes its per cent off the save, after the immunity, which stands.
   saving -= weaknessOn(target, resistNames);

@@ -1,5 +1,5 @@
 // What the class specials do where Daggerfall Online departs from DFU: a
-// player's class Immunity is +50 on the save under its cap but whole against Paralysis, Bonus to Hit adds hit chance and a tenth of the blow against
+// player's class Immunity is +50 on the save under its cap but whole against Paralysis and Poison, Bonus to Hit adds hit chance and a tenth of the blow against
 // a group that files class foes as humanoid, the heals and burns scale with the maximum health, Rapid Healing heals out
 // of a fight, the magery disadvantages need Increased Magery, a no-regen career rests to half its magicka online, the
 // class's Spell Absorption is a 50% roll, Athleticism runs faster, a forbidden Hand-to-Hand forbids the fists, and a
@@ -17,7 +17,8 @@ import {
 import { pvpWardKept } from '../../src/combat/pvpGuard.js';
 import { resistanceRows } from '../../src/ui/statsCard.js';
 import { applySpell, isEntityImmuneToParalysis, isEntityImmuneToDisease } from '../../src/systems/effects.js';
-import { inflictPoison } from '../../src/systems/poisons.js';
+import { inflictPoison, POISONS } from '../../src/systems/poisons.js';
+import { savedShare } from '../../src/net/gate/gateStrike.js';
 import {
   pcaaoEnemyGroup,
   pcaaoBonusToHit,
@@ -137,7 +138,37 @@ test('a cast on a held player renews the hold only when its chance is made and t
   }
 });
 
-test('a class Immunity to Disease or Poison is no hard block for a player, and still one for a foe', () => {
+test('a class Immunity to Poison is whole for a player: no dose, spell or boss strike of poison harms them', () => {
+  const immune = player([{ primary: 'immunity', secondary: 'toPoison' }]);
+  const noRoll = () => assert.fail('dropped before any roll');
+  assert.equal(inflictPoison(immune, POISONS.Arsenic, false, { rolls: noRoll }), null, "a blade's dose");
+  assert.equal(inflictPoison(immune, POISONS.Aegrotat, true, { rolls: noRoll }), null, 'a dose that asks no save');
+  assert.deepEqual(immune.activeEffects, []);
+  // a potion's Weakness to Poison opens no way in
+  immune.activeEffects.push({ kind: 'elementWeakness', element: 'poison', magnitude: 50, roundsRemaining: 9 });
+  for (let roll = 0; roll < 100; roll++) {
+    const share = savingThrow(POISON, EFFECT_FLAGS.Poison, immune, 0, () => roll / 100);
+    assert.equal(share, 0, `a save roll of ${roll + 1} lets nothing land`);
+    assert.equal(savedShare(400, share), 0, 'nor any of a poison strike of a boss');
+  }
+  const toxic = { element: POISON, rangeType: 1, effects: [{ type: 4, subType: 0, magnitudeBaseLow: 40, magnitudeBaseHigh: 40, magnitudeLevelBase: 0, magnitudeLevelHigh: 0, magnitudePerLevel: 1 }] };
+  const harmOf = (target) => {
+    let harm = 0;
+    applySpell(toxic, FOE_LEVEL, target, { hurt: (points) => (harm += points) }, () => 0.99);
+    return harm;
+  };
+  assert.deepEqual([harmOf(immune), harmOf(player()) > 0], [0, true]);
+  const rowOf = (label) => resistanceRows(immune).find((row) => row.label === label);
+  assert.deepEqual([rowOf('Poison').immune, rowOf('Poison').total], [true, 100], 'the Stats page says Immune');
+  // the pick is of poison alone: a disease, of the same element, is still a save, and so is a Resistance to poison
+  assert.equal(rowOf('Disease').immune, false);
+  assert.equal(savingChance(POISON, EFFECT_FLAGS.Disease, immune).immune, false);
+  const resistant = player([{ primary: 'resistance', secondary: 'toPoison' }], { _mods: { resist: { poison: 200 } } });
+  assert.equal(savingChance(POISON, EFFECT_FLAGS.Poison, resistant).immune, false);
+  assert.notEqual(inflictPoison(resistant, POISONS.Arsenic, false, { rolls: () => 0.99 }), null, 'gear makes nobody immune');
+});
+
+test('a class Immunity to Disease is no hard block for a player, and still one for a foe', () => {
   const p = player([
     { primary: 'immunity', secondary: 'toParalysis' },
     { primary: 'immunity', secondary: 'toDisease' },
@@ -147,8 +178,7 @@ test('a class Immunity to Disease or Poison is no hard block for a player, and s
   const foe = { ...p, isPlayer: false };
   assert.equal(isEntityImmuneToParalysis(foe), true);
   assert.equal(isEntityImmuneToDisease(foe), true);
-  assert.equal(inflictPoison(foe, 128, true), null, "a foe's veto stands");
-  assert.notEqual(inflictPoison(p, 128, true, { rolls: () => 0 }), null, "the player's is gone: the dose lands");
+  assert.equal(inflictPoison(foe, POISONS.Nux_Vomica, true), null, "a foe's veto stands");
 });
 
 test('a class Critical Weakness to an element leaves the save alone and doubles what lands, which no gear lifts; a foe keeps the -50', () => {

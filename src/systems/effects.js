@@ -30,7 +30,7 @@
 // counter did - a stale sentence propagates, because the next reader
 // finds it twice and believes it.
 
-import { savingThrow, rollMagnitude, EFFECT_FLAGS, careerTolerance, careerImmuneToParalysis, isDamageHealthEffect } from './spellcast.js';   // BAL9: the damage-health pair a pierce reads
+import { savingThrow, rollMagnitude, EFFECT_FLAGS, careerTolerance, careerImmuneTo, isDamageHealthEffect } from './spellcast.js';   // BAL9: the damage-health pair a pierce reads
 import { mentorDamageTakenMult } from './mentorMode.js';   // SOFTCAP2: a leaf
 import { spellPowerMult, spellPierce, schoolMult } from './spell/spellPower.js';   // BAL9: my damage spell's power and pierce (a leaf); SCHOOLS2: every school past 100
 import { shieldRuleOf, shieldRuleFor, validShieldRule, strongerShieldRule } from './spell/shieldRule.js';
@@ -365,14 +365,14 @@ export const effectKindLoaded = (kind) => !_modEffectKinds.has(kind) || !!_modEf
 // see isEntityImmuneToParalysis below (L2-slice, magic-10).
 export const isImmuneToParalysis = (entity) => hasActiveEffect(entity, 'freeAction') || !!entity?.staffBoss;   // BOSS-UNSHAKEN: a staff event's mini boss is never held - a departure from DFU, which has no such foe
 
-/** Whether a foe's career is Immune to `flag`. A player's class Immunity to anything but Paralysis adds to the save
- *  instead (spellcast.js savingChance), so the class pick cannot shut the danger out. @param {any} entity @param {number} flag */
-const classImmune = (entity, flag) => !entity.isPlayer && careerTolerance(entity.career ?? {}, flag) === 'Immune';
+/** Whether a foe's career is Immune to Disease. A player's class Immunity to it adds to the save instead (spellcast.js
+ *  savingChance), so the class pick cannot shut the danger out. @param {any} entity */
+const foeImmuneToDisease = (entity) => !entity.isPlayer && careerImmuneTo(entity, EFFECT_FLAGS.Disease);
 
 /** EntityEffectManager.IsEntityImmuneToParalysis (:644-660, L2-slice
  *  AUDIT 23 magic-10) - the HARD-immunity gate AssignBundle tests
  *  before an incoming Paralyze even starts:
- *  1. career Paralysis Immune, a foe's or a player's class (careerImmuneToParalysis), or FreeAction;
+ *  1. career Paralysis Immune, a foe's or a player's class (careerImmuneTo), or FreeAction;
  *  2. the PLAYER's racial immunity bit - unless the career overrides
  *     with LowTolerance or CriticalWeakness;
  *  3. otherwise not hard-immune (the saving throw still applies).
@@ -380,7 +380,7 @@ const classImmune = (entity, flag) => !entity.isPlayer && careerTolerance(entity
  *  reads Resistant BEFORE Immune, so a career flagged both is merely
  *  Resistant here and falls through to the save. */
 export function isEntityImmuneToParalysis(entity) {
-  if (careerImmuneToParalysis(entity) || isImmuneToParalysis(entity)) return true;
+  if (careerImmuneTo(entity, EFFECT_FLAGS.Paralysis) || isImmuneToParalysis(entity)) return true;
   // V2b: the vampire's compound race carries Paralysis immunity
   // (VampirismEffect.CreateCompoundRace + ConstantEffect's
   // IsImmuneToParalysis) - the curse entry is the race now
@@ -420,7 +420,7 @@ export function isEntityImmuneToParalysis(entity) {
  *  where DFU drops the effect outright. */
 export function isEntityImmuneToDisease(entity) {
   if (!entity) return false;
-  if (classImmune(entity, EFFECT_FLAGS.Disease)) return true;
+  if (foeImmuneToDisease(entity)) return true;
   if ((entity.racialOverride && !entity.racialOverride.ended) || entity.racialOverridePending) return true;
   if (entity.isPlayer) {
     const rt = entity.raceTemplate ?? raceById(entity.raceId) ?? raceByKey(entity.race) ?? null;
