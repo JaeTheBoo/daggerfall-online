@@ -175,5 +175,59 @@
     "tests": [
       "test/systems/classspecials_effects.test.js"
     ]
+  },
+  {
+    "name": "PARAIMM-the-gate-reads-no-class",
+    "file": "src/systems/effects.js",
+    "old": "if (careerImmuneToParalysis(entity) || isImmuneToParalysis(entity)) return true;",
+    "new": "if (classImmune(entity, EFFECT_FLAGS.Paralysis) || isImmuneToParalysis(entity)) return true;",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "PARAIMM-the-save-is-not-whole",
+    "file": "src/systems/spellcast.js",
+    "old": "if ((effectFlags & EFFECT_FLAGS.Paralysis) !== 0 && careerImmuneToParalysis(target))",
+    "new": "if (false)",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "PARAIMM-whole-against-the-element",
+    "file": "src/systems/spellcast.js",
+    "old": "if ((effectFlags & EFFECT_FLAGS.Paralysis) !== 0 && careerImmuneToParalysis(target))",
+    "new": "if (careerImmuneToParalysis(target))",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "PARAHOLD-a-player-renewed-unsaved",
+    "file": "src/systems/effects.js",
+    "old": "if (incumbent && !target.isPlayer) renewRounds(incumbent, rounds - 1);",
+    "new": "if (incumbent) renewRounds(incumbent, rounds - 1);",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "PARAHOLD-a-foe-saves-its-renewal",
+    "file": "src/systems/effects.js",
+    "old": "if (incumbent && !target.isPlayer) renewRounds(incumbent, rounds - 1);",
+    "new": "if (false) renewRounds(incumbent, rounds - 1);",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "PARAHOLD-a-failed-save-renews-nothing",
+    "file": "src/systems/effects.js",
+    "old": "} else if (incumbent) renewRounds(incumbent, rounds - 1);",
+    "new": "} else if (incumbent) continue;",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
   }
 ]

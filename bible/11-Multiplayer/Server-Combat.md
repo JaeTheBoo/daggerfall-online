@@ -1354,7 +1354,7 @@ steps reach the server half a trip later still. So for `holdGraceMs` after the l
 replayed with their own input (`SeatMagic.stilled`, asked with each batch's arrival). The grace is the seat's
 measured round trip (`seat.lagMs`) and one batch (`HOLD_MARGIN_MS`), `HOLD_GRACE_TRIP_MS` for a seat with no
 measure, and never past `HOLD_GRACE_MAX_MS`. It is granted once a hold: a Paralysis that lands on a held seat
-begins nothing. The cost is that a page which ignores a hold moves for that long, once a hold.
+begins nothing, and renews the hold only past the seat's save (`06-Systems/Systems-Arc.md`, Paralysis). The cost is that a page which ignores a hold moves for that long, once a hold.
 
 **A seat that joins again.** What lingers is its account's, so a seat that joins the room again in a hold is
 still held. Its welcome clears the page's markers, so the server says at once what lingers (`welcomed`, an `fx`
