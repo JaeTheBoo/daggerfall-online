@@ -19,7 +19,7 @@ import { motherlodesOf } from '../../server-account/src/motherlodes.js';
 import { forgetJudgedGround } from '../../server-account/src/pixelGround.js';
 import { fakeJudge, judgeBound } from '../fakeJudge.mjs';
 import { oreAt, woodAt, herbAt, regionHolding, nothingRegional } from '../regionalTables.mjs';
-import { COMMON_WEIGHT_MOST } from '../../src/net/commonDraws.js';
+import { COMMON_DEFAULTS } from '../../src/net/commonNodes.js';
 
 const KEY = 'vault-key-for-the-regional-tables';
 const MINER_RANK = 90;
@@ -38,8 +38,14 @@ const PLACES = /** @type {const} */ ([
 const MOUNTAIN = [CLIMATES.Mountain];
 /** Saved tables where every vein of `region`'s mountains is Ebony and nothing else is regional. @param {number} region */
 const ebonyIn = (region) => regionHolding(region, [oreAt('ore:ebony', 1, MOUNTAIN)]);
-/** ebonyIn's tables, where every tree is Ironwood and FAR_HERB, at the heaviest weight, outgrows the mountains' herbs. @param {number} region */
-const rareIn = (region) => regionHolding(region, [oreAt('ore:ebony', 1, MOUNTAIN), woodAt('log:ironwood', 1, MOUNTAIN), herbAt(FAR_HERB, 1, COMMON_WEIGHT_MOST, MOUNTAIN)]);
+/** The code's own common tables, but FAR_HERB is the only herb every mountain grows. */
+const FAR_HERB_ALONE = { ...COMMON_DEFAULTS, herb: { ...COMMON_DEFAULTS.herb, [CLIMATES.Mountain]: [{ herb: FAR_HERB, tier: 1, weight: 1 }] } };
+/** ebonyIn's tables, where every tree is Ironwood and every herb patch FAR_HERB. The miner's id, and so each roll's
+ *  seed, is new each run: a draw that could give anything else would fail some runs. @param {number} region */
+const rareIn = (region) => ({
+  ...regionHolding(region, [oreAt('ore:ebony', 1, MOUNTAIN), woodAt('log:ironwood', 1, MOUNTAIN), herbAt(FAR_HERB, 1, 1, MOUNTAIN)]),
+  common: FAR_HERB_ALONE,
+});
 /** Saved tables with no regional material or herb at all. */
 const bare = () => nothingRegional();
 /** ebonyIn's tables with Adamantium in Ebony's place. @param {number} region */
