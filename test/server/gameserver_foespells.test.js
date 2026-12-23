@@ -36,6 +36,7 @@ const PARALYSIS = 50;
 const SLEEP = 51;
 const VAMPIRIC_TOUCH = 52;
 const FREE_ACTION = 10;
+const TOXIC_CLOUD = 29;
 /** The room's dice as a list, then high rolls: a high roll fails a save and a chance. */
 const dice = (...list) => () => (list.length ? list.shift() : 0.99);
 /** A room whose foes' spells the server lands, a seat in it and the foe beside it. */
@@ -166,6 +167,17 @@ test('a foe’s Paralysis on a held seat renews the hold only past its save, and
   immune.foes.rolls = dice(0, 0.99);
   immune.foes.spells._harm(immune.seat, immune.f, immune.book.get(PARALYSIS));
   assert.deepEqual([immune.last().sv.fx, immune.last().sv.o, immune.magic.paralysed(immune.seat)], [[], 0, false]);
+});
+
+test('a foe’s poison spell takes nothing off a class Immune to Poison, and its share off any other', { skip }, async () => {
+  for (const [immunityFlags, harmed] of [[0, true], [EFFECT_FLAGS.Poison, false]]) {
+    const { foes, f, book, seat, L, last } = await served();
+    seat.sheet.career = { ...seat.sheet.career, immunityFlags };
+    const full = L.hp;
+    foes.rolls = dice();
+    foes.spells._harm(seat, f, book.get(TOXIC_CLOUD));
+    assert.deepEqual([last().dmg > 0, L.hp < full], [harmed, harmed]);
+  }
 });
 
 test('a hold’s grace: the seat’s steps are its own for its round trip and a batch after the hold lands, never longer than the most, once a hold', { skip }, async () => {

@@ -179,8 +179,8 @@
   {
     "name": "PARAIMM-the-gate-reads-no-class",
     "file": "src/systems/effects.js",
-    "old": "if (careerImmuneToParalysis(entity) || isImmuneToParalysis(entity)) return true;",
-    "new": "if (classImmune(entity, EFFECT_FLAGS.Paralysis) || isImmuneToParalysis(entity)) return true;",
+    "old": "if (careerImmuneTo(entity, EFFECT_FLAGS.Paralysis) || isImmuneToParalysis(entity)) return true;",
+    "new": "if ((!entity.isPlayer && careerImmuneTo(entity, EFFECT_FLAGS.Paralysis)) || isImmuneToParalysis(entity)) return true;",
     "tests": [
       "test/systems/classspecials_effects.test.js"
     ]
@@ -188,8 +188,8 @@
   {
     "name": "PARAIMM-the-save-is-not-whole",
     "file": "src/systems/spellcast.js",
-    "old": "if ((effectFlags & EFFECT_FLAGS.Paralysis) !== 0 && careerImmuneToParalysis(target))",
-    "new": "if (false)",
+    "old": "Object.freeze([EFFECT_FLAGS.Paralysis, EFFECT_FLAGS.Poison]);",
+    "new": "Object.freeze([EFFECT_FLAGS.Poison]);",
     "tests": [
       "test/systems/classspecials_effects.test.js"
     ]
@@ -197,10 +197,38 @@
   {
     "name": "PARAIMM-whole-against-the-element",
     "file": "src/systems/spellcast.js",
-    "old": "if ((effectFlags & EFFECT_FLAGS.Paralysis) !== 0 && careerImmuneToParalysis(target))",
-    "new": "if (careerImmuneToParalysis(target))",
+    "old": "WHOLE_CLASS_IMMUNITIES.some((flag) => (effectFlags & flag) !== 0 && careerImmuneTo(entity, flag));",
+    "new": "WHOLE_CLASS_IMMUNITIES.some((flag) => careerImmuneTo(entity, flag));",
     "tests": [
       "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "POISIMM-the-save-is-not-whole",
+    "file": "src/systems/spellcast.js",
+    "old": "Object.freeze([EFFECT_FLAGS.Paralysis, EFFECT_FLAGS.Poison]);",
+    "new": "Object.freeze([EFFECT_FLAGS.Paralysis]);",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "POISIMM-disease-comes-with-it",
+    "file": "src/systems/spellcast.js",
+    "old": "Object.freeze([EFFECT_FLAGS.Paralysis, EFFECT_FLAGS.Poison]);",
+    "new": "Object.freeze([EFFECT_FLAGS.Paralysis, EFFECT_FLAGS.Poison, EFFECT_FLAGS.Disease, EFFECT_FLAGS.Fire]);",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "POISIMM-a-dose-asks-no-class",
+    "file": "src/systems/poisons.js",
+    "old": "if (careerImmuneTo(target, EFFECT_FLAGS.Poison)) return null;",
+    "new": "if (!target.isPlayer && careerImmuneTo(target, EFFECT_FLAGS.Poison)) return null;",
+    "tests": [
+      "test/systems/classspecials_effects.test.js",
+      "test/systems/poisons.test.js"
     ]
   },
   {
