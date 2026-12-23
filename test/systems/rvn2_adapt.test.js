@@ -361,7 +361,7 @@ test('RVN2 THE EDGE: frozen, from its adaptations and its weakness - nothing tou
   assert.equal(F.adaptEdge(['fireproof'], 'fire').resist.fire, undefined);
   assert.equal(F.adaptEdge(['silverScarred'], 'silver').silverScarred, false);
   assert.equal(e.weak, 'blade');
-  assert.match(read('src/systems/revenant/revenantCompanions.js'), /entity\.revenant = \{ id: r\.id, name: r\.name, rank, sworn: true \};/, 'a sworn one: learned against me, none of it for me');
+  assert.match(read('src/systems/revenant/swornStrength.js'), /entity\.revenant = \{ id: r\.id, name: r\.name, rank, sworn: true \};/, 'a sworn one: learned against me, none of it for me');
   assert.equal(learnedWords({ learned: ['arrowWise', 'nightStalker', 'hewnHard'] }), 'Learned: Arrow-wise, Night-stalker, Hewn-hard.');
   assert.equal(learnedWords({ learned: [] }), '');
   // on a real drawn page

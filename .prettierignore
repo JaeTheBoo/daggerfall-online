@@ -1,5 +1,10 @@
 # Written by node tools/format.mjs --ignore from tools/formatted.json - edit that, not this.
 /*
+!/game-server/
+/game-server/*
+!/game-server/src/
+/game-server/src/*
+!/game-server/src/swornRecords.js
 !/scripts/
 /scripts/*
 !/scripts/bakeBooks.mjs
@@ -948,6 +953,7 @@
 !/src/scenes/ghostfenceBuild.js
 !/src/scenes/grahtHost.js
 !/src/scenes/grantHost.js
+!/src/scenes/gsAllyFrame.js
 !/src/scenes/guildHallPress.js
 !/src/scenes/hallBanners.js
 !/src/scenes/hallSaleDoor.js
@@ -1707,6 +1713,7 @@
 !/src/systems/revenant/revenantTrophy.js
 !/src/systems/revenant/revenantUnquiet.js
 !/src/systems/revenant/revenantVoice.js
+!/src/systems/revenant/swornStrength.js
 !/src/systems/revenant/unquietMark.js
 !/src/systems/reverbPresets.js
 !/src/systems/riding.js
@@ -2742,6 +2749,7 @@
 !/test/render/grassthread.test.js
 !/test/server/
 /test/server/*
+!/test/server/gameserver_swornblows.test.js
 !/test/server/landrefunds.test.js
 !/test/server/landwitness.test.js
 !/test/systems/
