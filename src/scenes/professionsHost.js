@@ -29,7 +29,7 @@ import { createProfHud } from '../ui/professions/profHud.js';
 import { currentWeather } from '../systems/weather/weatherSim.js';
 import { cursorActive, holdCursor, requestLook, setCursorActive } from '../player/pointerLock.js';
 import { deductGold, totalGoldAmount } from '../systems/court.js';
-import { disenchantableOf, setProfessionsPages } from '../ui/professions/profPages.js';
+import { disenchantableOf, disenchantLostText, setProfessionsPages } from '../ui/professions/profPages.js';
 import { feetWaterCoverage, SWIM_COVERAGE } from '../player/exteriorSurface.js';
 import { fieldOfView } from '../ui/viewSettings.js';
 import { fishKind } from './fishHost.js';
@@ -337,7 +337,7 @@ export function createProfessionsHost(host) {
           if (!r.data) profBook.refresh({ force: true }).catch(() => {});
           saveSoon.changed();
           const got = Number.isSafeInteger(r.data?.essence) ? `${r.data.essence} Arcane Essence (+${r.data.xp} Enchanting experience)` : 'Arcane Essence';   // a landed realm act says no more
-          return { ok: true, text: `${name} comes apart into ${got}${paid ? `, and paid the enchanter ${f.fee} gold` : ''}.` };
+          return { ok: true, text: `${name} comes apart into ${got}${paid ? `, and paid the enchanter ${f.fee} gold` : ''}.${disenchantLostText(r.data)}` };
         },
         // CRAFT4 (bible/06-Systems/Professions-Arc.md 41.7): THE TEMPER at the anvil (the smith's pieces) and the loom (the
         // tailor's) - the pack's pieces a temper takes (Rare or below, below Superior), not worn, no market act kept on them;

@@ -19,6 +19,10 @@ export const WALLED_SAID = 8;
  *  gold-bought goods read as the market losing them. */
 export const walledUnits = (/** @type {any} */ s, /** @type {string} */ currency) =>
   s ? (currency === 'gold' ? s.bought | 0 : s.gold | 0) + (s[LOOSE_ORIGIN] | 0) : 0;
+/** The Stores' units that a silver or a gold listing takes: every origin but loose, which only stations use.
+ *  @param {any} storesRow a Stores row, by origin @returns {number} */
+export const sellableUnits = (storesRow) =>
+  storesRow ? (storesRow.own | 0) + (storesRow.bought | 0) + (storesRow.gold | 0) : 0;
 /** ...said: `{name} ({n})` of each such material of `stores` (the professions' book's Map), at most WALLED_SAID by name,
  *  or '' for none. `whose` 'gold' or 'marks' (a listing's currency), or 'guild' - the guild Stores, which take a silver
  *  listing's units (net/bagLaw.js WRIT_ORIGINS). */

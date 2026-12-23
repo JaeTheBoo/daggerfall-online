@@ -1282,7 +1282,7 @@
   {
     "name": "PROF12-E1-page-essence-line",
     "file": "src/ui/professions/profPages.js",
-    "old": "(pick.family === 'essences' ? essenceStaysLine() : pick.family === 'siege' ? siegeStaysLine() : stockStaysLine());",
+    "old": "(pick.family === 'essences' ? essenceStaysLine(pick) : pick.family === 'siege' ? siegeStaysLine() : stockStaysLine());",
     "new": "(pick.family === 'siege' ? siegeStaysLine() : stockStaysLine());",
     "tests": [
       "test/systems/prof12_client.test.js"
@@ -1665,8 +1665,8 @@
   {
     "name": "PROF-541-B8-full",
     "file": "src/ui/professions/profPages.js",
-    "old": "b.disabled = _enchant.busy || !!short || full;",
-    "new": "b.disabled = _enchant.busy || !!short;",
+    "old": "    if (pc.essence > room) row.append(el('span', 'prof-short', ENCHANT_FULL_LINE(room)));",
+    "new": "    if (false) row.append(el('span', 'prof-short', ENCHANT_FULL_LINE(room)));",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]
@@ -1743,6 +1743,60 @@
     "file": "src/ui/professions/profPages.js",
     "old": "if (typeof p.openMixer === 'function' && door) {",
     "new": "if (false) {",
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ]
+  },
+  {
+    "name": "PROF-541-B8-full-shuts-the-press",
+    "file": "src/ui/professions/profPages.js",
+    "old": "    b.disabled = _enchant.busy || !!short;",
+    "new": "    b.disabled = _enchant.busy || !!short || pc.essence > room;",
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ]
+  },
+  {
+    "name": "PROF12-svc-dis-full-refused",
+    "file": "server-account/src/alchemy.js",
+    "old": "        AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = ?4)${sv.held}`)",
+    "new": "        AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = ?4)\n        AND COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?12), 0) + ?7 <= ?13${sv.held}`)",
+    "tests": [
+      "test/net/prof12_service.test.js"
+    ]
+  },
+  {
+    "name": "PROF12-svc-dis-full-stores-all",
+    "file": "server-account/src/alchemy.js",
+    "old": "SELECT player, char_id, ?4, origin, kept FROM prof_disenchants",
+    "new": "SELECT player, char_id, ?4, origin, essence FROM prof_disenchants",
+    "tests": [
+      "test/net/prof12_service.test.js"
+    ]
+  },
+  {
+    "name": "PROF12-E1-page-essence-sells-loose",
+    "file": "src/ui/storesWalled.js",
+    "old": "storesRow ? (storesRow.own | 0) + (storesRow.bought | 0) + (storesRow.gold | 0) : 0;",
+    "new": "storesRow ? (storesRow.own | 0) + (storesRow.bought | 0) + (storesRow.gold | 0) + (storesRow.loose | 0) : 0;",
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ]
+  },
+  {
+    "name": "PROF12-E1-page-essence-sells-none",
+    "file": "src/ui/professions/profPages.js",
+    "old": "  return sellable > 0 ? `${stays} ${essenceSellsLine(sellable)}` : stays;",
+    "new": "  return `${stays} ${essenceSellsLine(sellable)}`;",
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ]
+  },
+  {
+    "name": "PROF12-E2-lost-unsaid",
+    "file": "src/ui/professions/profPages.js",
+    "old": "  const lost = answer.essence - answer.kept;",
+    "new": "  const lost = 0;",
     "tests": [
       "test/systems/prof12_client.test.js"
     ]

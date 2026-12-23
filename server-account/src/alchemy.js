@@ -20,7 +20,7 @@
 import { mintId, overRate } from './accounts.js';
 import { claimBatch } from './stationVouchers.js';
 import {
-  asks, shut, trackView, trackRow, storeOf, workableSql, workStatements, workHeld,   // FB1020h ESSENCE-LOOSE: the Reforge a station's spend
+  asks, shut, trackView, trackRow, storeOf, workableSql, workStatements,   // FB1020h ESSENCE-LOOSE: the Reforge a station's spend
   craftCapSql,   // AUDIT FB1018f L5-1: the crafter's limit read in the decision itself
 } from './professions.js';
 import { dice } from './unitRoll.js';   // SILVER-FINDS: the service's dice moved below professions.js and marks.js
@@ -78,7 +78,7 @@ export async function brewAtStation(ctx, player, env, { character, rid } = {}) {
 async function disenchantAnswer(db, player, row, nowS, extra = {}) {
   return {
     ok: true, ...extra, provenance: row.provenance, recipe: row.recipe, points: Number(row.points), essence: Number(row.essence),
-    origin: row.origin, xp: Number(row.xp),
+    kept: Number(row.kept), origin: row.origin, xp: Number(row.xp),
     track: trackView(await trackRow(db, player.id, row.char_id, 'enchanting'), 'enchanting', nowS),
     store: await storeOf(db, player.id, row.char_id, ARCANE_ESSENCE.key),
   };
@@ -92,7 +92,7 @@ async function disenchantAnswer(db, player, row, nowS, extra = {}) {
  * row deleted in the same batch, so it lists, auctions and answers a commission no more. Refused: no such piece
  * (`prof-no-piece`), another's (`prof-not-yours`), one listed, on the road or standing in a home (`prof-piece-busy`), one
  * whose points make no Essence or of a family the market lists not (`prof-no-essence` - AUDIT PROF-541 R2-S6: arrows, a
- * quiver's stack with no provenance in the pack), a full Stores (`stores-full`). The Essence's origin: OWN where this
+ * quiver's stack with no provenance in the pack). Full Stores keep what fits (`kept`). The Essence's origin: OWN where this
  * character made it and nobody bought it (PROF0 7: "Essence from an own provenance item (one this character made, never
  * sold)"), GOLD where it was bought with gold (GOLD-MARKET's wall), LOOSE where its gold wall is the goods it was made or
  * raised with (FB1020h ESSENCE-LOOSE: products.loose - AUDIT BAG-CRAFT A1's wall, never a purchase; a station's, as a
@@ -152,23 +152,26 @@ export async function disenchantPiece(ctx, player, env, { character, provenance,
   const batch = [
     ...(prep ? prep.steps : []),
     ...sv.first,
-    // THE DECISION: the piece this account's, on no listing, no road and in no home, the Essence's room - and the XP what
-    // the track can take under the crafter's limit
-    db.prepare(`INSERT OR IGNORE INTO prof_disenchants (player, rid, char_id, provenance, recipe, points, essence, origin, xp, at, n)
-      SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8,
+    // THE DECISION: the piece this account's, on no listing, no road and in no home - the Essence the Stores' room keeps,
+    // every origin counted, and the XP what the track can take under the crafter's limit. Full Stores refuse nothing:
+    // the rest of the Essence is lost and the XP comes whole, since disenchanting is Enchanting's only XP and Essence
+    // is spent only from rank 50, so a refusal would stall an enchanter below it.
+    db.prepare(`INSERT OR IGNORE INTO prof_disenchants (player, rid, char_id, provenance, recipe, points, essence, kept, origin, xp, at, n)
+      SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7,
+        MAX(0, MIN(?7, ?13 - COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?12), 0))),
+        ?8,
         MAX(0, MIN(?9, ${cap} - COALESCE((SELECT xp FROM prof_tracks WHERE player = ?1 AND char_id = ?2 AND profession = 'enchanting'), 0))),
         ?10, ?11
       WHERE EXISTS (SELECT 1 FROM products WHERE provenance = ?4 AND owner = ?1 AND listed = 0)
         AND NOT EXISTS (SELECT 1 FROM market_deliveries WHERE provenance = ?4 AND collected = 0)
-        AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = ?4)
-        AND COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?12), 0) + ?7 <= ?13${sv.held}`)
+        AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = ?4)${sv.held}`)
       .bind(player.id, character, rid, provenance, p.recipe, points, essence, origin, xp, nowS, nonce, ARCANE_ESSENCE.key, STORES_MAX),
     ...(prep ? [mustChange(db)] : []),   // AUDIT PROF-541 B2: no disenchant, no piece out of the record - the record's step rolls back with it
     // the piece gone
     db.prepare(`DELETE FROM products WHERE provenance = ?4 AND ${decided}`).bind(player.id, rid, nonce, provenance),
-    // the Essence in, of its origin
+    // the Essence kept in, of its origin
     db.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty)
-      SELECT player, char_id, ?4, origin, essence FROM prof_disenchants WHERE player = ?1 AND rid = ?2 AND n = ?3
+      SELECT player, char_id, ?4, origin, kept FROM prof_disenchants WHERE player = ?1 AND rid = ?2 AND n = ?3 AND kept > 0
       ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = prof_stores.qty + excluded.qty`).bind(player.id, rid, nonce, ARCANE_ESSENCE.key),
     // the XP the decision credited
     db.prepare(`INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at)
@@ -194,8 +197,6 @@ export async function disenchantPiece(ctx, player, env, { character, provenance,
   const now = await db.prepare('SELECT owner, listed FROM products WHERE provenance = ?1').bind(provenance).first();
   if (!now) return { error: 'prof-no-piece' };   // another request took it first
   if (now.owner !== player.id) return { error: 'prof-not-yours' };
-  const room = await storeOf(db, player.id, character, ARCANE_ESSENCE.key);
-  if (workHeld(room) + essence > STORES_MAX) return { error: 'stores-full', material: ARCANE_ESSENCE.key };   // FB1020h ESSENCE-LOOSE: every origin, the decision's SUM
   return { error: 'prof-piece-busy' };
 }
 

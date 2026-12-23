@@ -48,6 +48,7 @@
 // handed in), so they are the sheet's pages and not a second window.
 // ═══════════════════════════════════════════════════════════════════
 import { clampCarried, carriedTotal, DEPOSIT_MAX, BAG_WORDS } from '../../net/bagLaw.js';   // BAG1: what a character carries
+import { sellableUnits } from '../storesWalled.js';
 import {
   PROFESSIONS, SPECIALISATIONS, SPEC_RANKS, RESPEC, trackXpForRank, rankName, PROF_RANK_MAX, TIER_RANKS, CRAFTS_ABOVE_JOURNEYMAN, specTrialShown,   // PERK-TRIAL
   MATERIAL_FAMILIES, HIGH_HIDES_PER_DAY, WITHDRAW_MAX, professionName, SMELT_RECIPES, SMELT_MAX, FORGE_FEE,
@@ -474,15 +475,24 @@ const stockStaysLine = () => t('prof.page.stores.stockStays', STOCK_STAYS_LINE);
 export const SIEGE_STAYS_LINE = 'Siege works stay in your Stores. Deliver them to your guild\'s Siege Camp with a writ on a Notice Board\'s Work tab.';
 const siegeStaysLine = () => t('prof.page.stores.siegeStays', SIEGE_STAYS_LINE);
 /** AUDIT PROF12 E1: what Arcane Essence says in place of a withdrawal - it never goes to the pack (NO_PACK_FORM). */
-export const ESSENCE_STAYS_LINE = 'Arcane Essence stays in your Stores and can\'t go to your pack. Sell it on the Market tab.';
-const essenceStaysLine = () => t('prof.page.stores.essenceStays', ESSENCE_STAYS_LINE);
+export const ESSENCE_STAYS_LINE = 'Arcane Essence stays in your Stores and can\'t go to your pack.';
+/** How much of the Essence a market listing takes. Loose Essence is left out: only stations take it, as its own line says.
+ *  @param {number} units @returns {string} */
+export const essenceSellsLine = (units) => t('prof.page.stores.essenceSells', 'You can sell {n, number} of it on the Market tab.', { n: units });
+/** The Essence card's line: it stays, and how much of it may be sold, said only where some may.
+ *  @param {any} pick the Stores row of the Essence */
+const essenceStaysLine = (pick) => {
+  const stays = t('prof.page.stores.essenceStays', ESSENCE_STAYS_LINE);
+  const sellable = sellableUnits(pick);
+  return sellable > 0 ? `${stays} ${essenceSellsLine(sellable)}` : stays;
+};
 /** What setting the heat, the plane and the needle down says. */
 const heatDownLine = () => t('prof.page.anvil.down', 'You let the ingot cool; nothing is spent.');
 const planeDownLine = () => t('prof.page.bench.down', 'You set the plane down; nothing is spent.');
 const needleDownLine = () => t('prof.page.loom.down', 'You set the needle down; nothing is spent.');
 /** BAG1: what a material with no pack form says where Withdraw would stand - an essence's, a siege work's, the stock's -
  *  one law for the Stores page and the bag's page beside it (L10N4: in the player's language). */
-const staysLine = (pick) => (pick.family === 'essences' ? essenceStaysLine() : pick.family === 'siege' ? siegeStaysLine() : stockStaysLine());
+const staysLine = (pick) => (pick.family === 'essences' ? essenceStaysLine(pick) : pick.family === 'siege' ? siegeStaysLine() : stockStaysLine());
 /**
  * AUDIT 32 P12: ESCAPE SETS AN ACT DOWN before it closes the window (AUDIT 31's law: Escape closes a form before the
  * window) - the heat, the plane or the stitch under way let go, nothing spent, and said. It closed the pause window, and
@@ -3196,8 +3206,15 @@ export const ENCHANT_AWAY_LINE = formatMessage(ENCHANT_AWAY, { fee: ENCHANT_FEE 
 const enchantAwayLine = () => t('prof.page.enchant.away', ENCHANT_AWAY, { fee: ENCHANT_FEE });
 /** Tests: the station's state. */
 export const _enchantForTests = () => _enchant;
-/** AUDIT PROF-541 B8: a piece whose Essence the Stores have no room for. */
-export const ENCHANT_FULL_LINE = (room) => t('prof.page.enchant.full', 'Your Stores have room for {n} more Arcane Essence, not enough for this piece.', { n: Math.max(0, room) });
+/** AUDIT PROF-541 B8: a piece whose Essence the Stores have no room for. The disenchant still goes ahead. */
+export const ENCHANT_FULL_LINE = (room) => t('prof.page.enchant.full', 'Your Stores have room for {n} more Arcane Essence. The rest of this piece\'s Essence will be lost, but you still get the experience.', { n: Math.max(0, room) });
+/** What a disenchant's answer adds when its Stores lost Essence: '' when they kept it all, or when the answer has no
+ *  `kept` (a realm act that landed, or an older service). @param {any} answer the service's answer data @returns {string} */
+export function disenchantLostText(answer) {
+  if (!Number.isSafeInteger(answer?.kept) || !Number.isSafeInteger(answer?.essence)) return '';
+  const lost = answer.essence - answer.kept;
+  return lost > 0 ? ` ${t('prof.page.enchant.lost', 'Your Stores were full, so {n, number} of it was lost.', { n: lost })}` : '';
+}
 /** DISENCHANT-SAID: a piece whose points make no Essence - listed, greyed, and why (alchemyLaw ESSENCE_POINTS). */
 export const ENCHANT_UNDER_LINE = (points) => t('prof.page.enchant.under', '{points, number} points. One Arcane Essence needs {per, number}.', { points, per: ESSENCE_POINTS });
 /**
@@ -3289,9 +3306,9 @@ function drawEnchantingStation(detail, rerender, kit) {
     const armed = _enchant.armed === pc.provenance;
     const b = el('button', 'act', _enchant.busy && armed ? t('prof.page.enchant.busy', 'Taking it apart...') : armed ? t('prof.page.enchant.armed', 'Press again to destroy it') : t('prof.page.enchant.go', 'Disenchant'));
     b.type = 'button';
-    const full = pc.essence > room;   // AUDIT PROF-541 B8: the service would refuse it (stores-full) - said, never pressed
-    if (full) row.append(el('span', 'prof-short', ENCHANT_FULL_LINE(room)));
-    b.disabled = _enchant.busy || !!short || full;
+    // the Stores keep what fits and the rest is lost, said before the press - the XP is given whole, so the press stays open
+    if (pc.essence > room) row.append(el('span', 'prof-short', ENCHANT_FULL_LINE(room)));
+    b.disabled = _enchant.busy || !!short;
     b.onclick = async () => {
       if (_enchant.busy) return;
       if (!armed) { _enchant.armed = pc.provenance; rerender(); return; }

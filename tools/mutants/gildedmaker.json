@@ -138,8 +138,8 @@
   {
     "name": "GMAKER-the-service-behind-the-law",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct299'; // acct299: an account changes the Discord account it signs in with after a fresh Discord sign-in, or unlinks it where it has a password (discordLogin.js changeDiscordStart, unlinkDiscord). Migration 0250 adds discord_logins.link_replaces. Deploy the service before the site: an older service has no change route.",
-    "new": "export const ACCOUNT_VERSION = 'acct219'; // acct299: an account changes the Discord account it signs in with after a fresh Discord sign-in, or unlinks it where it has a password (discordLogin.js changeDiscordStart, unlinkDiscord). Migration 0250 adds discord_logins.link_replaces. Deploy the service before the site: an older service has no change route.",
+    "old": "export const ACCOUNT_VERSION = 'acct300'; // acct300: a disenchant with too little room in the Stores keeps the Arcane Essence that fits, loses the rest and gives its XP whole (alchemy.js disenchantPiece). Migration 0251 adds prof_disenchants.kept. Deploy the service before the site.",
+    "new": "export const ACCOUNT_VERSION = 'acct219'; // acct300: a disenchant with too little room in the Stores keeps the Arcane Essence that fits, loses the rest and gives its XP whole (alchemy.js disenchantPiece). Migration 0251 adds prof_disenchants.kept. Deploy the service before the site.",
     "tests": [
       "test/systems/tech1_roster.test.js"
     ]

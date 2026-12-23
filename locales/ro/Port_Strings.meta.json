@@ -36930,8 +36930,8 @@
   "by": "claude-in-session"
  },
  "prof.page.enchant.full": {
-  "en": "d4bb1313fac3",
-  "tr": "ce315ba63386",
+  "en": "044c81c43f8f",
+  "tr": "2574a92c12c3",
   "by": "claude-in-session"
  },
  "prof.page.enchant.gives": {
@@ -36952,6 +36952,11 @@
  "prof.page.enchant.home": {
   "en": "2e09c3bce894",
   "tr": "4901a14bc2aa",
+  "by": "claude-in-session"
+ },
+ "prof.page.enchant.lost": {
+  "en": "6845e90c5a16",
+  "tr": "60ac25ee9de9",
   "by": "claude-in-session"
  },
  "prof.page.enchant.none": {
@@ -37984,9 +37989,14 @@
   "tr": "6028d3fa07db",
   "by": "claude-in-session"
  },
+ "prof.page.stores.essenceSells": {
+  "en": "ea3d7008ef39",
+  "tr": "b145ee9fdf8f",
+  "by": "claude-in-session"
+ },
  "prof.page.stores.essenceStays": {
-  "en": "ab50e395f9ac",
-  "tr": "6aab4ce82e4a",
+  "en": "af73ff5a59dc",
+  "tr": "d8cc86fedd5c",
   "by": "claude-in-session"
  },
  "prof.page.stores.fromPack": {
