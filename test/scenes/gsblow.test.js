@@ -273,7 +273,8 @@ test('gs blow, the foes host: a melee blow goes up through the swings\' door and
   const host = createGsFoesHost(() => session, modes, { send: (f) => sent.push(f) > 0, log: () => {} });
   host.route(session);
   host.welcome(true);
-  swing(weaponOver(foes), foes, GS_FOE_OWNER, s, 0);
+  // the host reads the real clock, and a swing it dates to the start is dropped once the run is five seconds old
+  swing(weaponOver(foes), foes, GS_FOE_OWNER, s, performance.now());
   assert.equal(session.sendHit({ i: 0, dmg: 0, kind: 'melee' }), true);
   assert.deepEqual(sent, [{ t: 'hit', i: 0, kind: 'melee', w: W, q: 1 }]);
   assert.equal(host.blow({ t: 'blow', i: 0, d: -1, q: 1 }), false, 'a malformed frame');
