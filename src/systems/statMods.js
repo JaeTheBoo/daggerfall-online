@@ -178,14 +178,17 @@ export function liveStat(entity, statName, skipKind = null) {
   return effectiveAttribute(statName, liveStatTotal(entity, statName, skipKind));
 }
 
-/** The Luck a loot roll reads. A spell or a potion counts up to 100, and only gear and lasting bonuses carry it past,
- *  so nobody casts Fortify Luck before every chest. Below 100 it is liveStat's. */
-export function lootLuck(entity) {
-  if (!entity) return 50;
+/** The Luck a loot roll and a critical roll read. A spell or a potion counts up to 100, and only gear and lasting
+ *  bonuses carry it past, so one Fortify Luck neither opens every chest nor doubles every critical chance
+ *  (pcaao.js critLuckDivisor). Below 100 it is liveStat's. @param {any} entity @returns {number} */
+export function steadyLuck(entity) {
   const live = liveStat(entity, 'luck');
   if (live <= MAX_STAT_VALUE) return live;
   return Math.min(live, Math.max(MAX_STAT_VALUE, liveStat(entity, 'luck', BUFF_KINDS)));
 }
+
+/** The Luck a loot roll reads: steadyLuck, or the middling 50 where nobody opens it. @param {any} entity */
+export const lootLuck = (entity) => (entity ? steadyLuck(entity) : 50);
 
 /** DrainEffect.IncreaseMagnitude, verbatim: the drain never reduces
  *  the stat below 1 relative to its PERMANENT value ("no invisible

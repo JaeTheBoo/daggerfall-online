@@ -81,6 +81,33 @@
     ]
   },
   {
+    "name": "ATTR-SOFTCAP-a-blow-crits-on-spell-luck",
+    "file": "src/combat/pcaao.js",
+    "old": "steadyLuck(attacker)",
+    "new": "stat(attacker, 'luck')",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-a-pvp-spell-crits-on-spell-luck",
+    "file": "src/combat/pvpSpellCrit.js",
+    "old": "import { steadyLuck } from '../systems/statMods.js';",
+    "new": "import { liveStat } from '../systems/statMods.js';\nconst steadyLuck = (entity) => liveStat(entity, 'luck');",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-the-stats-page-counts-spell-luck",
+    "file": "src/combat/combatStats.js",
+    "old": "steadyLuck(entity)",
+    "new": "liveStat(entity, 'luck')",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
     "name": "ATTR-SOFTCAP-the-crit-divides-by-nothing",
     "file": "src/combat/pcaao.js",
     "old": "export const critLuckDivisor = (luckTerm) => Math.max(1, 4 - luckTerm);",

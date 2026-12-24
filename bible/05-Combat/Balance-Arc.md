@@ -11,7 +11,7 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   (`equipmentDamageEnhanced`) is on; the bands below 76% (the cost of worn gear) always stand. Both condition functions
   take a `sharpEdge` flag their callers set from the module.
 - **One rule for every striker.** Every striker's to-hit takes its weapon skill at x1.5, every striker's crit is
-  rolled at `crit / (4 - luckTerm)`, and a landed crit multiplies the blow by `1 + floor(crit / 5) * 0.05` and adds
+  rolled at `crit / (4 - luckTerm)`, a spell's Luck counted only up to 100 (`steadyLuck`), and a landed crit multiplies the blow by `1 + floor(crit / 5) * 0.05` and adds
   `floor(crit / 4)` to hit. Without the crit module every striker rolls the classic `crit / 3`. The armour term stays
   the mod's.
 - **The place sets the threat** (`PLACE_THREAT`, `placeVeteran`, `wildernessThreat` in `src/systems/skillSoftcap.js`).

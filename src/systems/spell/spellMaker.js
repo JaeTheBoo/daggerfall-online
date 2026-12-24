@@ -26,7 +26,7 @@
 // consumer that keys by index (the readied-spell round trip). The
 // save envelope carries the whole record for these; see save.js.
 
-import { calculateCastCost, effectCost } from '../spellcost.js';
+import { calculateCastCost, effectCost, FORTIFY_ATTRIBUTE_TYPE } from '../spellcost.js';
 import { skillValue } from '../skills.js'; // E8: the editor's per-effect cost reads the caster's own skill
 import { castingLevel } from '../mentorMode.js'; // a Fortify's label is priced at the level it would be cast at
 import { MAGIC_ONLY_KEYS } from '../effects.js'; // AUDIT 26 F181: the AllowedElements set, already read off the effect classes
@@ -235,12 +235,30 @@ export function blankEffectSettings() {
  *  Every other effect and field keeps SPINNER_RANGES as it stands. */
 export const SPELL_ABSORPTION_KEY = '20,255';
 export const SPELL_ABSORPTION_CHANCE_BASE_MAX = 50;
+/** The most a made Fortify Attribute adds for each level step, its least and its most alike. The port's own: an attribute
+ *  has no ceiling here, and a point past 100 is cheap (spellcost.js fortifyMagnitudeGold), so this holds its size. */
+export const FORTIFY_PER_LEVEL_MAX = 30;
+/** The two per-level magnitude fields that FORTIFY_PER_LEVEL_MAX holds. */
+const FORTIFY_PER_LEVEL_FIELDS = Object.freeze(['magnitudeLevelBase', 'magnitudeLevelHigh']);
+
+/**
+ * The most of `field` that the effect `effectKey` (its `type,subType` key) has of its own, under SPINNER_RANGES' most,
+ * or null where it keeps the shared one.
+ * @param {string} field @param {string | null} effectKey
+ * @returns {number | null}
+ */
+function effectOwnMost(field, effectKey) {
+  if (field === 'chanceBase' && effectKey === SPELL_ABSORPTION_KEY) return SPELL_ABSORPTION_CHANCE_BASE_MAX;
+  if (FORTIFY_PER_LEVEL_FIELDS.includes(field) && effectKey?.startsWith(`${FORTIFY_ATTRIBUTE_TYPE},`))
+    return FORTIFY_PER_LEVEL_MAX;
+  return null;
+}
+
 /** The [min, max] of `field` for the effect `effectKey` (its `type,subType` key), or undefined for no such field. */
 export function spinnerRange(field, effectKey = null) {
-  const r = SPINNER_RANGES[field];
-  if (r && field === 'chanceBase' && effectKey === SPELL_ABSORPTION_KEY)
-    return [r[0], SPELL_ABSORPTION_CHANCE_BASE_MAX];
-  return r;
+  const shared = SPINNER_RANGES[field];
+  const ownMost = effectOwnMost(field, effectKey);
+  return shared && ownMost != null ? [shared[0], ownMost] : shared;
 }
 
 export const clampSetting = (field, v, effectKey = null) => {
@@ -350,9 +368,12 @@ export function buildCustomSpell({
   for (const s of slots ?? []) {
     if (!s || s.type == null || s.type < 0) continue;
     const st = { ...blankEffectSettings(), ...(s.settings ?? {}) };
-    // ABSORB-NERF: a Spell Absorption record never carries a chanceBase past the maker's own 50
-    if (`${s.type},${s.subType ?? -1}` === SPELL_ABSORPTION_KEY && st.chanceBase > SPELL_ABSORPTION_CHANCE_BASE_MAX)
-      st.chanceBase = SPELL_ABSORPTION_CHANCE_BASE_MAX;
+    // a record never carries a number past the limit its effect has of its own
+    const effectKey = `${s.type},${s.subType ?? -1}`;
+    for (const field of Object.keys(SPINNER_RANGES)) {
+      const ownMost = effectOwnMost(field, effectKey);
+      if (ownMost != null && st[field] > ownMost) st[field] = ownMost;
+    }
     effects.push({
       type: s.type,
       subType: s.subType ?? -1,

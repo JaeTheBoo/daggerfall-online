@@ -12,6 +12,7 @@ import {
   liveStat,
   liveStatTotal,
   lootLuck,
+  steadyLuck,
   enduranceHealthOf,
   MAX_STAT_VALUE,
   STAT_KEYS_ORDER,
@@ -28,11 +29,13 @@ import { _resetPlayerHealForTests } from '../../src/systems/playerHeal.js';
 import { countsAsText, magickaRegenPerMinute } from '../../src/ui/attributeText.js';
 import {
   critLuckDivisor,
+  pcaaoCriticalStrike,
   pcaaoNaturalDamageResistance,
   pcaaoShieldBlockChanceCalculation,
   NATURAL_RESIST_MAX,
 } from '../../src/combat/pcaao.js';
 import { pvpSpellCrit } from '../../src/combat/pvpSpellCrit.js';
+import { criticalModel } from '../../src/combat/combatStats.js';
 import { calculateTradePrice } from '../../src/systems/shopStock.js';
 import { swingPacePct } from '../../src/characters/weaponStates.js';
 import { SWING_SPEED_PAST_PCT } from '../../src/combat/swingLaw.js';
@@ -92,6 +95,26 @@ test('ATTR-SOFTCAP: loot reads Luck with a spell or a potion counting only up to
   const poisoned = { stats: stats(100), activeEffects: [{ kind: 'poison', statMods: { luck: -20 } }], _mods: { stats: { luck: 30 } } };
   assert.equal(lootLuck(poisoned), liveStat(poisoned, 'luck'), 'a poison that lowers Luck still lowers it');
   assert.equal(lootLuck(null), 50);
+});
+
+test('ATTR-SOFTCAP: a critical roll reads a spell\'s or a potion\'s Luck only up to 100, in a blow, a PvP spell and the Stats page; gear carries it past', () => {
+  const overhaul = { overhaul: true, modules: { criticalStrikesIncreaseDamage: true } };
+  /** The chance of a critical hit as each reader has it: the blow's by its own roll over the hundred faces. */
+  const chances = (entity) => {
+    let landed = 0;
+    for (let face = 0; face < 100; face++) if (pcaaoCriticalStrike(entity, () => face / 100)) landed++;
+    return [landed / 100, pvpSpellCrit(entity).chance, criticalModel(entity, overhaul).chance];
+  };
+  const striker = (luck, extra = {}) => ({ isPlayer: true, stats: stats(luck), skills: new Array(35).fill(100), ...extra });
+  const fortify = { kind: 'fortifyAttribute', stat: 'luck', magnitude: 1450 };
+  const gear = { stats: { luck: 215 } };
+  assert.ok(liveStat(striker(100, { activeEffects: [fortify] }), 'luck') >= 125, 'the Luck that would double the chance');
+  assert.deepEqual(chances(striker(100)), [0.5, 0.5, 0.5], 'half of Critical Strike at 100 Luck');
+  assert.deepEqual(chances(striker(100, { activeEffects: [fortify] })), [0.5, 0.5, 0.5], 'and no more for the largest Fortify Luck');
+  assert.deepEqual(chances(striker(50, { activeEffects: [fortify] })), [0.5, 0.5, 0.5], 'which still carries 50 up to 100');
+  assert.deepEqual(chances(striker(50)), [0.25, 0.25, 0.25]);
+  assert.deepEqual(chances(striker(100, { _mods: gear })), [1, 1, 1], 'worn Luck counts past 100');
+  assert.equal(steadyLuck(striker(100, { activeEffects: [fortify], _mods: gear })), liveStat(striker(100, { _mods: gear }), 'luck'));
 });
 
 test('ATTR-SOFTCAP: Endurance bonuses add health - a tenth a point a level past the first, gear below 100 too; a drain takes none (mutant: the getter leaves it out)', () => {

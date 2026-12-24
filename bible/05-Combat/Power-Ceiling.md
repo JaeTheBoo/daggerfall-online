@@ -55,6 +55,9 @@ wearing.
 - Attributes past 100 (`04-Characters/Attributes.md`; the owner approved it): gear, Fortify Attribute and potions carry
   an attribute past 100, where each point counts a little less on the attribute's own curve. A bonus to Endurance adds
   health. Willpower restores magicka each round, with no cap on regeneration. No line, band or rung moves.
+- Fortify Attribute's price and limit (`04-Characters/Attributes.md`; the owner approved them): 6 gold a point past 100
+  in place of the square, and at most 30 points a level in place of 100. A high-end caster can cast a far larger one than
+  the square let them. A critical roll reads a spell's Luck only up to 100. No line, band or rung moves.
 - Armour points cut damage: points / (points + 100) off a blow on their part, in place of their points off the chance
   to be hit (`Balance-Arc.md`; the owner approved it). The most one line gives, 20 points, takes a sixth. No line, band
   or rung moves.
