@@ -24,7 +24,9 @@ ones are walls. The mesh keeps every region holding an anchor: the player's feet
 **Off the frame** (`src/ai/nav/navWorker.js`, `src/ai/nav/navClient.js`). The worker bakes; the client fingerprints
 the soup, asks IndexedDB, else the worker, and hydrates the compact heightfield the motor queries every tick on the
 main thread. `NAV_BAKE_VERSION` (4) keys the cache. A worker that dies on a large soup does not fall back to a
-main-thread bake; the classic motor stands.
+main-thread bake; the classic motor stands. Large is many triangles or much ground (`isTooLargeForPage`): the Burning
+Court is 248 triangles over half a million cells. The baked walk mask is packed to text in pieces, because a browser's
+worker takes about 63,000 arguments in one call and most dungeons' masks are larger.
 
 **Dungeons** (`src/scenes/dungeonContext.js`). The host asks once the player's feet are known and hands the bake to
 the motor as a thunk (`nav: () => enhancedNav.chf`), with `navGoal`. A foe built before the bake lands is classic
@@ -63,6 +65,7 @@ routes on a baked mesh, and the cut-off watchman stood past a locked door (DFU's
 - `src/ai/nav/navWorker.js`, `src/ai/nav/navClient.js` - worker and cache
 - `src/scenes/interiorNav.js` - buildings
 - `test/ai/nav/enhancedAI.test.js` - the digest, the voxelizer, holes, the soup bake
+- `test/ai/nav/navBakeCost.test.js` - what a large open floor costs: the mask, the merge, the page's limit
 - `test/ai/nav/enhancedAI4.test.js` - the motor, the switch's readers
 - `test/ai/nav/fb1016b_indoorwatch.test.js` - the watch indoors and no-route standing
 

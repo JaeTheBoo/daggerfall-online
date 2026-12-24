@@ -13,7 +13,7 @@
 // cached dungeon answers the same heights as a fresh bake. No change to
 // his file for it.
 import { navInputFromCollider, bakeSoup, SOUP_AGENT } from './navBake.js';
-import { trianglesToColliders } from '../triRaster.js';
+import { trianglesToColliders, soupExtent } from '../triRaster.js';
 import { hydrateBakedNav, bakeNavData } from './navmesh.js';
 import { idbStore } from '../../world/roadsCache.js';
 
@@ -71,6 +71,21 @@ export function hydrateHere(baked, cols, input) {
 export const DEGENERATE_MIN_TRIS = 1000;
 export const DEGENERATE_MIN_POLYS = 20;
 export const DEGENERATE_POLY_SHARE = 0.02;
+
+/** The most grid cells a soup may cover and still be baked on the page after its worker failed: 50 m by 50 m at the
+ *  soup's cell, about a quarter of a second. */
+export const PAGE_BAKE_MAX_CELLS = 40000;
+
+/** Whether a soup is too costly for the page's own thread. A bake's cost follows the ground it covers as much as its
+ *  triangles: the Burning Court is 248 triangles over half a million cells.
+ *  @param {{ positions: Float32Array, indices: Uint32Array, tris: number }} input the soup
+ *  @param {number} cs the cell size it is cut at, metres */
+export function isTooLargeForPage(input, cs) {
+  if (input.tris >= DEGENERATE_MIN_TRIS) return true;
+  const [extent] = soupExtent(input.positions, input.indices, cs);
+  if (!extent) return false;
+  return ((extent.x1 - extent.x0) / cs) * ((extent.z1 - extent.z0) / cs) > PAGE_BAKE_MAX_CELLS;
+}
 
 /** What the worker said when it failed - its error's own message (a job's
  *  `t: 'error'` reply, or the worker's onerror) - for the console line. */
@@ -145,7 +160,7 @@ export class NavClient {
         })
       : null;
     if (m) return m.cols; // Packed, as they landed - the height layer indexes them so (navmesh.js buildPackedIndex)
-    if (this._hadWorker && input.tris >= DEGENERATE_MIN_TRIS) {
+    if (this._hadWorker && isTooLargeForPage(input, cs)) {
       // The bake path's rule on a cache hit too - a dead worker's large soup is not re-cut here (2.8 s on 25k triangles at the soup's cell)
       console.warn(
         `[enhanced-ai] the nav worker failed on ${input.tris} triangles - not re-cutting a cached bake on the main thread; the classic motor stands (the worker: ${workerWord(failed)})`,
@@ -184,7 +199,7 @@ export class NavClient {
     // large dungeon is 5-11 s and up to ~1.3 GB (the corpus's largest) - AUDIT 59 F1's main-thread freeze, several
     // times over. Here the bake runs only where there never was a worker (node, a test) or the soup is small; a worker
     // that failed on a large one leaves the classic motor standing, which is where a degenerate bake left it too.
-    if (!result && this._hadWorker && input.tris >= DEGENERATE_MIN_TRIS) {
+    if (!result && this._hadWorker && isTooLargeForPage(input, agent.cs)) {
       console.warn(
         `[enhanced-ai] the nav worker failed on ${input.tris} triangles - not baking on the main thread; the classic motor stands (the worker: ${workerWord(failed)})`,
       );
