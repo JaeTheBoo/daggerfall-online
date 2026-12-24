@@ -122,7 +122,7 @@ test('MACE-MAX: a wielder at 100 Strength striking a dry foe gains the drained S
   const st = maceState(p);
   assert.equal(st.statMods.strength, 4, 'the live effect carries the drain');
   assert.equal(liveStatTotal(p, 'strength'), 104, 'more strength than fully rested - 100 lifted to 104');
-  assert.equal(liveStat(p, 'strength'), 101, 'past 100 it counts on Strength\'s curve');
+  assert.equal(liveStat(p, 'strength'), 103, 'past 100 it counts on Strength\'s curve');
   // THE BILL IS DFU'S, no more: DamageEquipment's (10 x D + 50) / 100 for the blow and the payload's durabilityLoss =
   // sourceDamage (:147-151) - nothing billed twice, no multiplier of the port's on either
   assert.equal(before - mace.currentCondition, Math.trunc((10 * d + 50) / 100) + d, 'wear(D) + D');

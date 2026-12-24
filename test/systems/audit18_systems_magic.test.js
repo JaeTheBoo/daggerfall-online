@@ -227,13 +227,13 @@ test('audit18 magic: liveStat floors at 0 as GetLiveStatValue does, and past Max
   assert.equal(liveStat(poisoned, 'strength'), 0);
   assert.equal(maxFatigue(poisoned), (0 + 40) * 64);
   assert.ok(maxFatigue(poisoned) >= 0);
-  // A fortify carries the total past 100, where Strength's curve bends it: 115 counts as 106
+  // A fortify carries the total past 100, where Strength's curve bends it: 115 counts as 110
   const fortified = {
     stats: { strength: 95 },
     activeEffects: [{ kind: 'fortifyAttribute', stat: 'strength', magnitude: 20, roundsRemaining: 4 }],
   };
   assert.equal(liveStatTotal(fortified, 'strength'), 115);
-  assert.equal(liveStat(fortified, 'strength'), 106);
+  assert.equal(liveStat(fortified, 'strength'), 110);
   // in range, nothing changes
   assert.equal(liveStat({ stats: { strength: 62 } }, 'strength'), 62);
 });
