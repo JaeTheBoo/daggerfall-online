@@ -55,7 +55,7 @@ function werewolf() {
   morphSelf(p, { force: true, nowMinutes: NIGHT });   // PIN MOVED (BAL6, bible/05-Combat/Balance-Arc.md section 12): the +40 is the beast's - the report's werewolf has changed
   lycanthropyMagicRound(p, { nowMinutes: NIGHT + 1 });
   assert.equal(liveStatTotal(p, 'strength'), 103, 'the curse\'s +40, read through the total itself');
-  assert.equal(liveStat(p, 'strength'), 101, 'and 103 counts as 101 on Strength\'s curve');
+  assert.equal(liveStat(p, 'strength'), 102, 'and 103 counts as 102 on Strength\'s curve');
   return p;
 }
 const row = (screen, key) => rolloutRows(screen).find((r) => r.key === key);

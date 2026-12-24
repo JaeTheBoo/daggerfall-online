@@ -10,16 +10,20 @@ than the one before, on a curve of the attribute's own (`src/systems/attributeSo
 Up to 100 a point is a point. Past 100 a total counts as
 `100 + rate x knee x ln(1 + (total - 100) / knee)`, rounded down (`effectiveAttribute`, `ATTRIBUTE_CURVES`). The
 first point past 100 is worth `rate` of a point. At `knee` points past 100, a point is worth half of that
-(`attributePointWorth`). Agility and Endurance bend soonest, since their formulas pay the most a point. Personality
-bends least, since trade and talk already hold it.
+(`attributePointWorth`). Personality bends least, since trade and talk already hold it.
+
+Strength and Endurance start at 0.8 of a point, since a point of theirs pays least late in the game. Ten points of
+counted Strength add 1 damage to a one-handed blow, and 2 to a two-handed one and to a bow's (`pcaaoDamageModifier`,
+`src/combat/pcaao.js`). Both bend soon after, so worn gear gains more by the high start than a huge Fortify does.
+Agility bends soon too, since its formulas pay the most a point.
 
 | Attribute | Rate | Knee | 120 counts as | 150 | 200 | 300 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Strength | 0.5 | 100 | 109 | 120 | 134 | 154 |
+| Strength | 0.8 | 60 | 113 | 129 | 147 | 170 |
 | Intelligence | 0.35 | 60 | 106 | 112 | 120 | 130 |
 | Willpower | 0.5 | 100 | 109 | 120 | 134 | 154 |
 | Agility | 0.5 | 30 | 107 | 114 | 121 | 130 |
-| Endurance | 0.5 | 30 | 107 | 114 | 121 | 130 |
+| Endurance | 0.8 | 25 | 111 | 121 | 132 | 143 |
 | Personality | 1 | 150 | 118 | 143 | 176 | 227 |
 | Speed | 0.3 | 50 | 105 | 110 | 116 | 124 |
 | Luck | 0.3 | 50 | 105 | 110 | 116 | 124 |
@@ -46,7 +50,8 @@ Loot asks through `lootLuck`, which is 50 where nobody opens the find. Past 100 
 ## Endurance and health
 
 A bonus to Endurance adds health (`enduranceHealthOf`, `src/systems/statMods.js`): a tenth of a point for each level
-past the first, for each point Endurance counts as above its permanent value. A drain takes none away. The health is
+past the first, for each point Endurance counts as above its permanent value. At level 30 and a permanent 100, a bonus
+of 50 adds 60 health and one of 100 adds 92. A drain takes none away. The health is
 part of the maximum (the `maxHealth` getter, `src/systems/chargen.js`) and is never stored. A rise heals nothing.
 When a bonus ends, the next magic round holds health to the lower maximum (`attributeVitalsRound`,
 `src/systems/attributeVitals.js`). The online level floor (`src/systems/renownLayer.js`) reads permanent Endurance

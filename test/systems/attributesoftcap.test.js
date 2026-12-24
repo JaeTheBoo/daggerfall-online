@@ -30,6 +30,7 @@ import { countsAsText, magickaRegenPerMinute } from '../../src/ui/attributeText.
 import {
   critLuckDivisor,
   pcaaoCriticalStrike,
+  pcaaoDamageModifier,
   pcaaoNaturalDamageResistance,
   pcaaoShieldBlockChanceCalculation,
   NATURAL_RESIST_MAX,
@@ -56,11 +57,11 @@ test('ATTR-SOFTCAP: up to 100 a point is a point; past it each attribute bends o
     assert.ok(last > 110, `${k}: still climbing at 400 - no hard cap`);
   }
   const at = (k) => [110, 150, 200].map((v) => effectiveAttribute(k, v));
-  assert.deepEqual(at('strength'), [104, 120, 134]);
+  assert.deepEqual(at('strength'), [107, 129, 147]);
   assert.deepEqual(at('willpower'), [104, 120, 134]);
   assert.deepEqual(at('intelligence'), [103, 112, 120]);
   assert.deepEqual(at('agility'), [104, 114, 121]);
-  assert.deepEqual(at('endurance'), [104, 114, 121]);
+  assert.deepEqual(at('endurance'), [106, 121, 132]);
   assert.deepEqual(at('personality'), [109, 143, 176]);
   assert.deepEqual(at('speed'), [102, 110, 116]);
   assert.deepEqual(at('luck'), [102, 110, 116]);
@@ -75,11 +76,11 @@ test('ATTR-SOFTCAP: up to 100 a point is a point; past it each attribute bends o
 test('ATTR-SOFTCAP: a formula reads what the total counts as; a screen prints the total; a drain still takes it down', () => {
   const e = { stats: stats(100), activeEffects: [{ kind: 'fortifyAttribute', stat: 'strength', magnitude: 30 }], _mods: { stats: { strength: 38 } } };
   assert.equal(liveStatTotal(e, 'strength'), 168, 'gear and a Fortify carry the total past 100');
-  assert.equal(liveStat(e, 'strength'), 125, 'and it counts as 125');
+  assert.equal(liveStat(e, 'strength'), 136, 'and it counts as 136');
   e.activeEffects.push({ kind: 'drainAttribute', stat: 'strength', magnitude: 80 });
   assert.deepEqual([liveStatTotal(e, 'strength'), liveStat(e, 'strength')], [88, 88], 'under 100 the two agree');
   assert.equal(liveStatTotal(e, 'strength', ['fortifyAttribute', 'drainAttribute']), 138, 'a list of kinds left out');
-  assert.equal(countsAsText(168, 125), '168 (counts as 125)');
+  assert.equal(countsAsText(168, 136), '168 (counts as 136)');
   assert.equal(countsAsText(88, 88), '88');
 });
 
@@ -95,6 +96,18 @@ test('ATTR-SOFTCAP: loot reads Luck with a spell or a potion counting only up to
   const poisoned = { stats: stats(100), activeEffects: [{ kind: 'poison', statMods: { luck: -20 } }], _mods: { stats: { luck: 30 } } };
   assert.equal(lootLuck(poisoned), liveStat(poisoned, 'luck'), 'a poison that lowers Luck still lowers it');
   assert.equal(lootLuck(null), 50);
+});
+
+test('ATTR-SOFTCAP: Strength and Endurance past 100 pay a fighter - damage a blow and health by what gear and a large Fortify add', () => {
+  const past = [0, 50, 100, 1000];
+  const wearing = (stat, points) => ({ isPlayer: true, level: 30, stats: stats(100), _mods: { stats: { [stat]: points } } });
+  const damageOf = (points) => pcaaoDamageModifier(liveStat(wearing('strength', points), 'strength'));
+  assert.deepEqual(past.map(damageOf), [5, 7, 9, 18], 'a one-handed blow; a two-handed one and a bow take it twice');
+  assert.deepEqual(past.map((points) => enduranceHealthOf(wearing('endurance', points))), [0, 60, 92, 214], 'health at level 30');
+  for (const stat of ['strength', 'endurance']) {
+    assert.equal(attributePointWorth(stat, 100), 0.8, `${stat}: the first point past 100`);
+    assert.ok(attributePointWorth(stat, 200) < attributePointWorth(stat, 100) / 2, `${stat}: worth less than half of it by 200`);
+  }
 });
 
 test('ATTR-SOFTCAP: a critical roll reads a spell\'s or a potion\'s Luck only up to 100, in a blow, a PvP spell and the Stats page; gear carries it past', () => {

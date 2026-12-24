@@ -58,6 +58,8 @@ wearing.
 - Fortify Attribute's price and limit (`04-Characters/Attributes.md`; the owner approved them): 6 gold a point past 100
   in place of the square, and at most 30 points a level in place of 100. A high-end caster can cast a far larger one than
   the square let them. A critical roll reads a spell's Luck only up to 100. No line, band or rung moves.
+- Softer curves for Strength and Endurance (`04-Characters/Attributes.md`; the owner approved them): the first point past
+  100 is worth 0.8 of a point, in place of 0.5. A stat line pays more on both. No line, band or rung moves.
 - Armour points cut damage: points / (points + 100) off a blow on their part, in place of their points off the chance
   to be hit (`Balance-Arc.md`; the owner approved it). The most one line gives, 20 points, takes a sixth. No line, band
   or rung moves.
