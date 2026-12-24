@@ -9,12 +9,49 @@
     ]
   },
   {
-    "name": "FP-the-square-dropped",
+    "name": "FP-the-points-past-100-at-the-full-price",
     "file": "src/systems/spellcost.js",
-    "old": "  return FORTIFY_GOLD_PER_POINT * averageMagnitude + pointsPastSteep * pointsPastSteep;",
-    "new": "  return FORTIFY_GOLD_PER_POINT * averageMagnitude;",
+    "old": "FORTIFY_GOLD_PER_POINT * fullPricePoints + FORTIFY_GOLD_PER_POINT_PAST * (averageMagnitude - fullPricePoints);",
+    "new": "FORTIFY_GOLD_PER_POINT * averageMagnitude;",
     "tests": [
       "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-points-past-100-free",
+    "file": "src/systems/spellcost.js",
+    "old": "FORTIFY_GOLD_PER_POINT * fullPricePoints + FORTIFY_GOLD_PER_POINT_PAST * (averageMagnitude - fullPricePoints);",
+    "new": "FORTIFY_GOLD_PER_POINT * fullPricePoints;",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-no-limit-a-level",
+    "file": "src/systems/spell/spellMaker.js",
+    "old": "FORTIFY_PER_LEVEL_FIELDS.includes(field) && effectKey?.startsWith(`${FORTIFY_ATTRIBUTE_TYPE},`)",
+    "new": "false",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-every-effect-limited-a-level",
+    "file": "src/systems/spell/spellMaker.js",
+    "old": "FORTIFY_PER_LEVEL_FIELDS.includes(field) && effectKey?.startsWith(`${FORTIFY_ATTRIBUTE_TYPE},`)",
+    "new": "FORTIFY_PER_LEVEL_FIELDS.includes(field)",
+    "tests": [
+      "test/systems/fortifyprice.test.js"
+    ]
+  },
+  {
+    "name": "FP-the-built-record-unheld",
+    "file": "src/systems/spell/spellMaker.js",
+    "old": "if (ownMost != null && st[field] > ownMost) st[field] = ownMost;",
+    "new": "void ownMost;",
+    "tests": [
+      "test/systems/fortifyprice.test.js",
+      "test/systems/absorb_nerf.test.js"
     ]
   },
   {

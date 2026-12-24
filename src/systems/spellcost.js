@@ -143,15 +143,17 @@ const component = (c, starting, increase, per) =>
   Math.trunc(c.offset + c.A * starting + c.B * Math.trunc(increase / Math.max(1, per)));
 
 /** Fortify Attribute's classic effect type (its subType is the attribute, 0 Strength .. 7 Luck). */
-const FORTIFY_ATTRIBUTE_TYPE = 9;
-/** Gold for each point of the average magnitude a Fortify Attribute gives, as DFU's MagnitudeCosts A prices a point. */
+export const FORTIFY_ATTRIBUTE_TYPE = 9;
+/** The points of a Fortify Attribute's average magnitude sold at the full price, FORTIFY_GOLD_PER_POINT. */
+export const FORTIFY_FULL_PRICE_POINTS = 100;
+/** Gold for each of those points, as DFU's MagnitudeCosts A prices a point. */
 export const FORTIFY_GOLD_PER_POINT = 40;
-/** The magnitude past which each further point of a Fortify Attribute costs more and more. */
-export const FORTIFY_STEEP_FROM = 100;
+/** Gold for each point past them. Low, so the largest one costs a high-end caster most of their magicka, not many bars. */
+export const FORTIFY_GOLD_PER_POINT_PAST = 6;
 
 /**
- * Gold for a Fortify Attribute's magnitude: FORTIFY_GOLD_PER_POINT a point of its average at `casterLevel`, plus the
- * square of its points past FORTIFY_STEEP_FROM. DFU's CalculateEffectCosts prices it at level 1, safe only under a cap.
+ * Gold for a Fortify Attribute's magnitude by its average at `casterLevel`, where DFU's CalculateEffectCosts prices it
+ * at level 1, safe only under a cap. The spell maker holds its size (spellMaker.js FORTIFY_PER_LEVEL_MAX).
  * @param {number} averageBase the averaged base magnitude, trunc((low + high) / 2)
  * @param {number} averagePlus the averaged per-level magnitude, trunc((low + high) / 2)
  * @param {number} perLevel levels for each step of `averagePlus` (at least 1)
@@ -160,8 +162,8 @@ export const FORTIFY_STEEP_FROM = 100;
 export function fortifyMagnitudeGold(averageBase, averagePlus, perLevel, casterLevel) {
   const levelSteps = Math.floor(Math.max(1, Math.trunc(casterLevel) || 1) / Math.max(1, perLevel));
   const averageMagnitude = averageBase + averagePlus * levelSteps;
-  const pointsPastSteep = Math.max(0, averageMagnitude - FORTIFY_STEEP_FROM);
-  return FORTIFY_GOLD_PER_POINT * averageMagnitude + pointsPastSteep * pointsPastSteep;
+  const fullPricePoints = Math.min(averageMagnitude, FORTIFY_FULL_PRICE_POINTS);
+  return FORTIFY_GOLD_PER_POINT * fullPricePoints + FORTIFY_GOLD_PER_POINT_PAST * (averageMagnitude - fullPricePoints);
 }
 
 /** S24: the effect's MAGIC SCHOOL, off the same table entry the cost

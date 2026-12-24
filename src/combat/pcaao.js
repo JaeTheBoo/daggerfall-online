@@ -81,7 +81,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { modSetting, modSettingIfDeclared } from '../systems/modSettings.js';
-import { liveStat } from '../systems/statMods.js';
+import { liveStat, steadyLuck } from '../systems/statMods.js';
 import { skillValue, SKILLS } from '../systems/skills.js';
 import { RACES } from '../systems/races.js';
 import { SPECIAL_ABILITY_BITS } from '../systems/specialAdvantages.js';
@@ -503,9 +503,10 @@ export const pcaaoStruckBodyPart = (roll01) => PCAAO_BODY_PARTS[Math.floor(roll0
  *  a monster crit / (5 - luckTerm).
  *  BAL2 (bible/05-Combat/Balance-Arc.md section 4): A DEPARTURE - every striker rolls the player's crit / (4 - luckTerm):
  *  a foe's Critical Strike is the same skill as the player's and lands as often.
- *  The divisor never goes below 1: Luck past 100 would otherwise reach 4 - 4 and divide by nothing. */
+ *  The divisor never goes below 1: Luck past 100 would otherwise reach 4 - 4 and divide by nothing.
+ *  A spell's or a potion's Luck counts only up to 100 here (steadyLuck). */
 export function pcaaoCriticalStrike(attacker, rolls) {
-  const luckTerm = Math.floor(F((stat(attacker, 'luck') - 50) / 25));
+  const luckTerm = Math.floor(F((steadyLuck(attacker) - 50) / 25));
   const crit = skill(attacker, SKILLS.CriticalStrike);
   return dice100(int(crit / critLuckDivisor(luckTerm)), rolls()); // BAL2: one roll for every striker
 }

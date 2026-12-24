@@ -2035,7 +2035,7 @@
  "src/systems/spell/identifyRefund.js": 1,
  "src/systems/spell/spellEffects.js": 14,
  "src/systems/spell/spellImpactSound.js": 15,
- "src/systems/spell/spellMaker.js": 16,
+ "src/systems/spell/spellMaker.js": 15,
  "src/systems/spell/spellPower.js": 14,
  "src/systems/spell/standardSpells.js": 1,
  "src/systems/spellcast.js": 44,

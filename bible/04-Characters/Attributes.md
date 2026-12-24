@@ -32,11 +32,15 @@ act on the total, so a curse or a potion still stops at a total of 1 (`Potion-Ef
 total, and past 100 add what it counts as: "150 (counts as 120)". The enhanced sheet says once that each point past
 100 counts a little less. The profile card carries a total up to 999 (`CARD_STAT_MAX`, `src/net/wire.js`).
 
-## Luck and loot
+## Luck, loot and critical hits
 
-Loot reads `lootLuck`. Gear carries Luck past 100 for loot as for anything else. A spell or a potion (Fortify
-Attribute, or a poison's drain) counts only up to 100, so a scroll of Luck does not buy a richer find. Under 100
-`lootLuck` is `liveStat`. Past 100 Luck keeps its 1% a point on each rarity threshold, with no top (`luckMult`,
+Loot and critical hits read `steadyLuck`. Gear carries Luck past 100 for them as for anything else. A spell or a potion
+(Fortify Attribute, or a poison's drug) counts only up to 100. So a Fortify Luck does not buy a richer find, and does
+not double every critical chance: a total of 315 would (`critLuckDivisor`). Under 100 `steadyLuck` is `liveStat`. A
+weapon's blow, a spell at a player and the Stats page read it alike, on the page and on the game server. A chance to
+hit reads `liveStat`.
+
+Loot asks through `lootLuck`, which is 50 where nobody opens the find. Past 100 Luck keeps its 1% a point on each rarity threshold, with no top (`luckMult`,
 `src/systems/loot/lootRarity.js`). A unique find's chance reads Luck from 0 with no top (`uniqueFindChance`).
 
 ## Endurance and health
@@ -65,7 +69,7 @@ regeneration with no cap. The Stats page shows it a minute (`magickaRegenRow`, `
 A formula built for 0..100 is held where a value past 100 would break it.
 
 - **The critical roll's divisor**, 4 less the Luck term, is never under 1 (`critLuckDivisor`, `src/combat/pcaao.js`;
-  `src/combat/pvpSpellCrit.js` too).
+  `src/combat/pvpSpellCrit.js` too). Its Luck is `steadyLuck`'s.
 - **The shield and natural resistance** hold to the C#'s own clamps, which the C# computes and discards: the strong
   spot 7..95, the weak spot 0..50 (`SHIELD_STRONG_MIN`, `SHIELD_STRONG_MAX`, `SHIELD_WEAK_MAX`), and natural damage
   resistance within 0.2 either way (`NATURAL_RESIST_MAX`).
@@ -83,12 +87,27 @@ vampire's night, an artifact such as the Mace of Molag Bal, Fortify Attribute, p
 ## Fortify Attribute
 
 **The price.** A Fortify Attribute's magnitude is priced by what it gives at the caster's level
-(`fortifyMagnitudeGold`, `src/systems/spellcost.js`). Each point of its average magnitude costs 40 gold
-(`FORTIFY_GOLD_PER_POINT`). Past 100 points (`FORTIFY_STEEP_FROM`), the square of the points past 100 is added. Skill
-turns the gold into magicka as for every effect. So a spell that gives more at a higher level costs more there. The
+(`fortifyMagnitudeGold`, `src/systems/spellcost.js`). Each of the first 100 points of its average magnitude
+(`FORTIFY_FULL_PRICE_POINTS`) costs 40 gold (`FORTIFY_GOLD_PER_POINT`), and each point past them 6
+(`FORTIFY_GOLD_PER_POINT_PAST`). Skill turns the gold into magicka as for every effect. So a spell that gives more at a higher level costs more there. The
 cast, the spell maker's label and the shop's price all read the level the spell is cast at: a mentor's is their
 mentor level (`castingLevel`). A Fortify with no per-level part costs what it costs in DFU. Duration is priced as in
 DFU.
+
+**The limit.** The spell maker gives a Fortify Attribute at most 30 points a level step (`FORTIFY_PER_LEVEL_MAX`,
+`src/systems/spell/spellMaker.js`), where every other effect goes to 100. Its base still goes to 100. A made spell past
+the limit comes down to it when the game server reads its book (`madeSpellHeld`), for a boot and for a seat alike. An
+offline save's spell keeps its numbers.
+
+The limit and the price go together: the largest spell takes most of a high-end caster's magicka. With a base of 100,
+30 a level, 20 rounds and Restoration at 100:
+
+| Level | Points | Magicka | Gold |
+| --- | --- | --- | --- |
+| 10 | 400 | 159 | 6,360 |
+| 20 | 700 | 204 | 8,160 |
+| 30 | 1,000 | 249 | 9,960 |
+| 45 | 1,450 | 316 | 12,660 |
 
 **Stacking.** Of the Fortify spells on one stat, only the strongest counts (`isSpellFortify`, `liveStatTotal`). A
 spell is one the character cast on itself, an item's Cast When Used, or a party mate's gift. A potion drunk online
@@ -107,17 +126,18 @@ too, and the guards above are the port's own.
 
 DFU prices a per-level magnitude as if the caster were level 1 (`FormulaHelper.CalculateEffectCosts`), and its
 parallel Fortify bundles add up. Its clamp at 100 kept both small. With no clamp, Fortify Attribute departs on both
-counts (Fortify Attribute, above).
+counts, and in the limit a level (Fortify Attribute, above). DFU's critical roll and loot read all of the live Luck.
 
 ## Code and tests
 
 - `src/systems/attributeSoftcap.js` - the curves
-- `src/systems/statMods.js` - `liveStatTotal`, `liveStat`, `lootLuck`, `enduranceHealthOf`, `isSpellFortify`,
-  `countsStrongestOnly`
+- `src/systems/statMods.js` - `liveStatTotal`, `liveStat`, `steadyLuck`, `lootLuck`, `enduranceHealthOf`,
+  `isSpellFortify`, `countsStrongestOnly`
 - `src/systems/spellcost.js` - `fortifyMagnitudeGold`, Fortify's price at the casting level
+- `src/systems/spell/spellMaker.js` - `FORTIFY_PER_LEVEL_MAX`, `spinnerRange`, the maker's limits
 - `src/systems/attributeVitals.js` - Willpower's magicka and the Endurance fall, each magic round
 - `src/ui/attributeText.js` - the total, what it counts as, and the regeneration row
-- `test/systems/attributesoftcap.test.js` - the curves, the total, loot Luck, Endurance health, Willpower's magicka,
-  the guards
-- `test/systems/fortifyprice.test.js` - Fortify's price at the casting level, the strongest spell alone counting, and
-  what adds on top, on the page and on the game server
+- `test/systems/attributesoftcap.test.js` - the curves, the total, the Luck loot and critical hits read, Endurance
+  health, Willpower's magicka, the guards
+- `test/systems/fortifyprice.test.js` - Fortify's price at the casting level, its limit a level and a book's older
+  spells held to it, the strongest spell alone counting, and what adds on top, on the page and on the game server

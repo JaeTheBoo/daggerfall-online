@@ -13,7 +13,7 @@
 // a monster takes the +40 (overhaul +50) adjustment and its per-part armour value; a class foe takes neither, and
 // the overhaul reads a flat 60 off it whatever it wears (pcaaoArmorToHit). Damage is shown BEFORE the foe's armour
 // reduces it (the overhaul's reduction depends on the foe's materials and the blow's weight, applied after these figures).
-import { liveStat, liveStatTotal } from '../systems/statMods.js';
+import { liveStat, liveStatTotal, steadyLuck } from '../systems/statMods.js';
 import { skillValue, displaySkillValue, SKILLS } from '../systems/skills.js';
 import {
   formulaOverride,
@@ -171,7 +171,7 @@ export function criticalModel(entity, core) {
   if (!core.overhaul) return { chance: pct(crit), hitBonus: int(crit / 10), damageMult: 1, kind: 'hit' }; // CalculateSkillsToHit
   if (!core.modules.criticalStrikesIncreaseDamage)
     return { chance: pct(int(crit / 3)), hitBonus: int(crit / 3), damageMult: 1, kind: 'hit' };
-  const luckTerm = Math.floor(Math.fround((liveStat(entity, 'luck') - 50) / 25));
+  const luckTerm = Math.floor(Math.fround((steadyLuck(entity) - 50) / 25));
   return {
     chance: pct(int(crit / critLuckDivisor(luckTerm))),
     hitBonus: int(crit / 4),
