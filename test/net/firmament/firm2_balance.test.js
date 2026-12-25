@@ -22,5 +22,5 @@ test('FIRM2: a small star\'s attribute share is one for one', () => {
 test('FIRM2: the sky lifts an attribute past 100 by what it adds, and past 100 it counts on the attribute\'s curve', () => {
   const e = { stats: { strength: 100 }, activeEffects: [], _mods: { stats: { strength: 9 } } };
   assert.equal(liveStatTotal(e, 'strength'), 109);
-  assert.equal(liveStat(e, 'strength'), 104);
+  assert.equal(liveStat(e, 'strength'), 106);
 });

@@ -1,5 +1,23 @@
 [
   {
+    "name": "ATTR-SOFTCAP-strength-pays-half-a-point",
+    "file": "src/systems/attributeSoftcap.js",
+    "old": "strength: Object.freeze({ rate: 0.8, knee: 60 }),",
+    "new": "strength: Object.freeze({ rate: 0.5, knee: 100 }),",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
+    "name": "ATTR-SOFTCAP-endurance-pays-half-a-point",
+    "file": "src/systems/attributeSoftcap.js",
+    "old": "endurance: Object.freeze({ rate: 0.8, knee: 25 }),",
+    "new": "endurance: Object.freeze({ rate: 0.5, knee: 30 }),",
+    "tests": [
+      "test/systems/attributesoftcap.test.js"
+    ]
+  },
+  {
     "name": "ATTR-SOFTCAP-a-formula-reads-the-total",
     "file": "src/systems/statMods.js",
     "old": "  return effectiveAttribute(statName, liveStatTotal(entity, statName, skipKind));",

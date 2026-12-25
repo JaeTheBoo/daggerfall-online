@@ -10,15 +10,16 @@ export const ATTRIBUTE_SOFT_CAP = 100;
 
 /**
  * Each attribute's curve past 100. `rate` is what the first point past 100 is worth; `knee` is how many points past
- * 100 it takes for a point to be worth half of that. Agility and Endurance bend soonest, since their formulas pay the
- * most per point. Personality bends least, since trade and talk already hold it.
+ * 100 it takes for a point to be worth half of that. Strength and Endurance start high, since a point of theirs pays
+ * least late in the game, and bend soon, so worn gear gains more by it than a huge Fortify. Agility bends soon too, since
+ * its formulas pay the most per point. Personality bends least, since trade and talk already hold it.
  */
 export const ATTRIBUTE_CURVES = Object.freeze({
-  strength: Object.freeze({ rate: 0.5, knee: 100 }),
+  strength: Object.freeze({ rate: 0.8, knee: 60 }),
   intelligence: Object.freeze({ rate: 0.35, knee: 60 }),
   willpower: Object.freeze({ rate: 0.5, knee: 100 }),
   agility: Object.freeze({ rate: 0.5, knee: 30 }),
-  endurance: Object.freeze({ rate: 0.5, knee: 30 }),
+  endurance: Object.freeze({ rate: 0.8, knee: 25 }),
   personality: Object.freeze({ rate: 1, knee: 150 }),
   speed: Object.freeze({ rate: 0.3, knee: 50 }),
   luck: Object.freeze({ rate: 0.3, knee: 50 }),

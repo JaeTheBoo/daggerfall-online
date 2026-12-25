@@ -67,7 +67,7 @@ test('VAMP-DAY: a day never kills - a quarter never takes a stat to 0, a drain w
   const strong = vampire(VAMPIRE_CLANS.Lyrezi, { strength: 95, agility: 100 });
   vampirismMagicRound(strong, { nowMinutes: at(21) });
   assert.deepEqual([liveStatTotal(strong, 'strength'), liveStatTotal(strong, 'agility')], [119, 125]);
-  assert.deepEqual([liveStat(strong, 'strength'), liveStat(strong, 'agility')], [108, 109]);
+  assert.deepEqual([liveStat(strong, 'strength'), liveStat(strong, 'agility')], [113, 109]);
   strong.activeEffects.push({ kind: 'fortifyAttribute', stat: 'strength', magnitude: 50 });
   assert.equal(liveStatTotal(strong, 'strength'), 169, 'a Fortify on top adds all of its own');
 });
