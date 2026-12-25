@@ -131,6 +131,7 @@ import { portalOpened } from './portalRing.js';
 import { stockFrameOk, searchSource, stockLawOf } from '../../src/net/realm/stockBook.js';
 import { stockCoinClaims, stockCoinsPaid } from './homeStockCoin.js';
 import { counterHaggle, counterTermsHeard, salePricesAsked, saleHeldBack, salesTrimmed, salesPaidAtOnce, saleClaimsAnswered } from './homeCounter.js';
+import { counterFloors, counterCharged, COUNTER_FLOOR_FLAG } from './homeCounterFloor.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { journeyLed, journeyRode } from './journeyRide.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
@@ -1307,18 +1308,19 @@ export class Character {
       // a piece bought just before the door is taken off the shelf of the building it was bought in (homeLeftRooms.js)
       const goldNow = log ? 0 : Math.max(0, this._goldHeld(h));
       await askLeftRooms(wants, leftSeatsOf(this.leftRooms, seat, Date.now()), (at, take, gold) => askStock(this.env, { id: h.id, seat: at, take, ...(log ? {} : { gold }), ...counterHaggle(this, h, stockLawNow(this.env)) }), goldNow);
+      // a purchase told under the least any counter asks costs that least, or is refused, in either mode (homeCounterFloor.js)
+      const floors = counterFloors(m.as ?? [], asks, wants, Math.max(0, this._goldHeld(h)));
       /** @type {Set<string>} */
       const stocked = new Set([...quested.proved, ...proofs.stocked]);
       // a piece a receipt's roll holds is proved by it, once (homeSpoils.js)
       ({ book } = spoilsArrived(h, m.as ?? [], held, book, this.arrived, stocked, { served, copies }));
-      /** @type {Map<string, { cost: number, key?: string, n?: number }>} what each arrival off a shelf costs */
+      /** @type {Map<string, { cost: number, key?: string, n?: number, owed?: number, each?: number }>} what each arrival off a shelf costs */
       const costs = new Map();
-      /** @type {Set<string>} */
-      const short = new Set();
+      const short = new Set(floors.short);
       /** @type {Set<string>} the single pieces a shelf gave up: new pieces, whose ids the home mints */
       const shelved = new Set();
       for (const w of wants) {
-        if (w.got === null) continue;
+        if (w.got === null || floors.short.has(w.i)) continue;
         if (!w.got && w.cost > 0) short.add(w.i);
         if (!w.got) continue;
         // what the list gave up is laid as the stock holds it (homeServedArrivals.js)
@@ -1331,6 +1333,7 @@ export class Character {
         else stocked.add(w.i);
         if (!k) shelved.add(w.i);
       }
+      for (const [i, charge] of floors.charges) if (!short.has(i)) costs.set(i, charge);
       /** @type {Map<string, number>} the stacks a place's stock gave up, by arrival: rounds of them go in the save at once */
       const fromStock = new Map(wants.filter((w) => w.got === true && typeof w.ask.s === 'string').map((w) => [w.i, w.ask.n ?? 0]));
       /** @type {{ it: any, n: number }[]} */
@@ -1341,6 +1344,8 @@ export class Character {
       // and a quest's piece waits for its quest's steps
       const waits = new Set(log ? [] : [...wants.filter((w) => w.got === null).map((w) => w.i), ...[...quested.waits].filter((i) => !(m.as ?? []).some((/** @type {any} */ a) => a.i === i && laxOf(a.it)))]);
       let bought = 0;
+      // what purchases told under the least a counter asks still owe
+      let owed = 0;
       for (const a of m.as ?? []) {
         // a piece the home took already, asked again with no id because its answer was lost: the same id once more
         const takenAs = proofs.taken.get(a.i);
@@ -1377,7 +1382,7 @@ export class Character {
         }
         // the character does not hold the gold the shelf's piece costs: the piece stays on the shelf
         if (short.has(a.i)) {
-          rs.push({ i: a.i, no: 'gold' });
+          rs.push({ i: a.i, no: 'gold', ...(stacks(a.it) ? { most: Math.max(0, mostOf(a)) } : {}) });
           seen.arrival(a, 'refused', { said: 'gold', why: 'the character does not hold the gold it costs' });
           flags = flagsWith(flags, 'item-gold');
           continue;
@@ -1417,10 +1422,12 @@ export class Character {
         // what the home takes for a shelf's piece, and keeps beside the piece for its resale
         const due = v.no ? null : (costs.get(a.i) ?? null);
         if (due) {
-          bought += due.cost;
+          bought += due.cost - (due.owed ?? 0);
+          owed += due.owed ?? 0;
+          if (due.owed) flags = flagsWith(flags, COUNTER_FLOOR_FLAG);
           book = boughtNoted(book, due.key ? { key: due.key, n: due.n } : { uid: v.uid }, due.cost);
         }
-        rs.push({ i: a.i, ...(v.uid ? { uid: v.uid } : {}), ...(v.most !== undefined ? { most: v.most } : {}), ...(v.has ? { has: true } : {}), ...(v.no ? { no: v.no } : {}), ...(due ? { cost: due.cost } : {}), ...(told && !log ? { it: told } : {}) });
+        rs.push({ i: a.i, ...(v.uid ? { uid: v.uid } : {}), ...(v.most !== undefined ? { most: v.most } : {}), ...(v.has ? { has: true } : {}), ...(v.no ? { no: v.no } : {}), ...(due ? (due.owed ? { paid: due.each } : { cost: due.cost }) : {}), ...(told && !log ? { it: told } : {}) });
       }
       // a proved arrival the home answered `wait` stays proved for the page's next ask of it
       this.proofWaits = proofsWaited(this.proofWaits, proofs.spends, rs);
@@ -1482,9 +1489,11 @@ export class Character {
       seen.flush();
       // the gold for what was bought comes off the home's count at once: the home's own taking, never the page's word
       if (bought > 0) h.owned.pd = this._paidOut(h) + Math.min(bought, Math.max(0, this._goldHeld(h)));
-      metricsPacked(this, bought, offeredGold, spoke, named);
+      // and what its page did not pay leaves the purse as a numbered change, told after the answer
+      const charged = counterCharged(this, h, owed);
+      metricsPacked(this, bought + owed, offeredGold, spoke, named);
       // a buy the home priced is a use it judged: Mercantile folds as the game server's uses do (homeSkills.js)
-      const traded = judgedCredit(this, h, boughtUses(bought));
+      const traded = judgedCredit(this, h, boughtUses(bought + owed));
       const mended = judgedCredit(this, h, bandageUses(bandaged));
       // rounds off a shelf or a cupboard are the save's at once: the seat that shoots them reads them (homeRounds.js)
       const laid = roundsLaid(h.save, book, rounds);
@@ -1507,7 +1516,7 @@ export class Character {
       const takenIn = arrivalsLaid(h.save, book, accepted, this.arrived, own);
       if (takenIn) ({ save: h.save, book } = takenIn);
       if (records !== before) book = pieceBookOf({ ...(book ?? {}), sr: pieceBookOf(records)?.sr ?? [] });
-      const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book) || offeredGold > 0 || (m.of ?? []).length > 0 || soldWorth > 0 || bought > 0;
+      const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book) || offeredGold > 0 || (m.of ?? []).length > 0 || soldWorth > 0 || bought > 0 || owed > 0;
       this._pieceBookSet(h, book);
       if (minted.out.length) this._servedSet(h, book, minted.out);
       // where it was put down, for a taker's home to stand in (handPlace.js)
@@ -1558,6 +1567,7 @@ export class Character {
       this._tellOne(ws, { t: 'packed', q, ok: true, rs, us, ...(wears.length ? { ws: wears } : {}), ...(un.length ? { un } : {}) });
       if (quested.proved.size) await questGoldDue(this, h, mode);
       if (quested.proved.size) await questLawDue(this, h);
+      if (charged) this._tell({ t: 'own', ...charged });
       if (sale) this._tell({ t: 'own', n: sale.n, c: sale.c });
       if (traded) this._tell({ t: 'own', ...traded });
       if (traded) await this._keepOwn();
@@ -2613,6 +2623,8 @@ export class Character {
     const heldSave = mode === 'off' ? null : parsed(h.save);
     const kept = heldSave ? countGold(heldSave) : null;
     const had = kept ? kept.c + kept.p + (coinIn(h.owned?.pc) ? h.owned.pc : 0) - this._paidOut(h) : 0;
+    // the gold paid out is in the page's save: a stored copy that still named it would take it again after a restart
+    const paidOut = this._paidOut(h) > 0;
     const caught = this._caught(h, paged, m.ca);
     const cut = kept ? this._purse(h, paged, had, mode, heldSave) : null;
     if (cut) caught.moved = true;
@@ -2654,7 +2666,7 @@ export class Character {
     h.stuck = null;
     await this._keep(true);
     // a copy stored before its save would say a use is in the save that is not; one left behind reads right (_load)
-    if (measured || cut || packed?.cut || unknown) await this._keepOwn();
+    if (measured || cut || packed?.cut || unknown || paidOut) await this._keepOwn();
     const told = Object.keys(merged.told).length ? { set: merged.told } : {};
     this._tellOne(ws, { t: 'ckd', n: m.n, ...told, ...(caught.own ? { own: caught.own } : {}), ...(await takesTold(this.env, h)), ...this._told(h) });
     if (cut) this._tell({ t: 'own', ...cut });

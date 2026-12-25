@@ -1716,6 +1716,22 @@ the day after as well (`YARD_DAYS`), so a counter open as the day turns still se
 price follows the player's horse care setting, so the stable holds each horse at both prices
 (`game-server/src/stockRolls.js` `townYard`).
 
+**The least a purchase costs.** The page marks a counter's piece with the price paid for one and the value it was
+priced on (`tradeModes.js` `markCounterBought`). The home reads those marks on each arrival no record of its own
+explains, and weighs the frame's purchases as one lot (`server/src/homeCounterFloor.js` `counterFloors`). A lot
+marked under the least any counter could ask costs that least. The home does this where it only watches as well. The
+least is a share of the value, `COUNTER_LEAST_SHARE` for a shop and `YARD_LEAST_SHARE` for a horse or a cart, and
+never under a gold a piece. Both shares stand under every price at the best haggle, the poorest shop, the lowest
+index and a festival, so no honest price is touched. Where the stock names a higher price, that one is charged.
+
+**How the least is charged.** What the page did not pay leaves the home's count at once, coin first and then paper,
+and is told as a numbered change (`counterCharged`), so a save taken before the page heard it holds it too. The
+answer names what one piece came to (`paid`), and the page raises the piece's mark to it (`packWatch.js`
+`chargeMarked`), so it resells for that. Where the purse is short the piece is refused for `gold`, and a stack goes
+back to the count the home holds. The character's flags count each charge (`counter-floor`), and the home's log says
+the sum. A page that drops its marks is not read by this rule: such a piece is one no record explains, and the
+pieces' own rules judge it.
+
 **A counter's sale.** Under `sales` the home asks the stock what the building's counter pays for each piece sold
 there, at the newest terms or the middle ones where none came (`game-server/src/stockSale.js`). The counter is the
 building the character stands in, else the last one it stood in (`server/src/homeCounter.js` `counterSeat`), since a
