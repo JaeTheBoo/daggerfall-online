@@ -1729,8 +1729,7 @@ and is told as a numbered change (`counterCharged`), so a save taken before the 
 answer names what one piece came to (`paid`), and the page raises the piece's mark to it (`packWatch.js`
 `chargeMarked`), so it resells for that. Where the purse is short the piece is refused for `gold`, and a stack goes
 back to the count the home holds. The character's flags count each charge (`counter-floor`), and the home's log says
-the sum. A page that drops its marks is not read by this rule: such a piece is one no record explains, and the
-pieces' own rules judge it.
+the sum. A piece with no counter's mark is judged by the pieces' own rules.
 
 **A counter's sale.** Under `sales` the home asks the stock what the building's counter pays for each piece sold
 there, at the newest terms or the middle ones where none came (`game-server/src/stockSale.js`). The counter is the
