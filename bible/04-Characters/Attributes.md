@@ -101,7 +101,8 @@ DFU.
 
 **The limit.** The spell maker gives a Fortify Attribute at most 30 points a level step (`FORTIFY_PER_LEVEL_MAX`,
 `src/systems/spell/spellMaker.js`), where every other effect goes to 100. Its base still goes to 100. A made spell past
-the limit comes down to it when the game server reads its book (`madeSpellHeld`), for a boot and for a seat alike. An
+the limit comes down to it when the game server reads its book (`madeSpellHeld`), for a boot and for a seat alike. A
+page load boots the record, so a character online while a limit changes plays by it from the next load. An
 offline save's spell keeps its numbers.
 
 The limit and the price go together: the largest spell takes most of a high-end caster's magicka. With a base of 100,

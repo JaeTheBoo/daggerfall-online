@@ -115,6 +115,7 @@ import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals, pic
 import { pocketAsked } from './homePocket.js';
 import { sessionClaimMode, claimsBootNoted, claimsSessionOver, claimsReconnectRefused, claimsCheckpointKept } from './homeClaimSession.js';
 import { skillPaceChecked } from './homeSkillPace.js';
+import { heldRecordBooted } from './homeReload.js';
 import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept, lawDrifted } from './homeLaw.js';
 import { standingDrifted } from '../../src/net/realm/standingReps.js';
 import { lawNow } from './homeLaw.js';
@@ -1986,7 +1987,11 @@ export class Character {
       await this._keep(true);
       await this._keepOwn();
       if (late) await this.state.storage.delete(LATE_KEY);
-    } else if (booting) claimsBootNoted(this);
+    } else if (booting) {
+      claimsBootNoted(this);
+      // no checkout boots a record the home still holds, so a page's load has it booted here
+      await heldRecordBooted(this);
+    }
     if (!booting && (await claimsReconnectRefused(this, ws))) return;
     const o = this.held.owned;
     // the save the page plays holds every change told, so what waits is folded first
