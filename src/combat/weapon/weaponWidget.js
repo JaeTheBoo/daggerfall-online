@@ -220,6 +220,8 @@ export function createWeaponWidget({
   let ctx = null; // the frame's inputs (lateUpdate's argument), read by the coroutines
   const machineStateIndex = () => STATE_INDEX[ctx?.machine?.state ?? 'Idle'] ?? 0;
   const machineIsAttacking = () => !!ctx?.machine && ctx.machine.state !== 'Idle';
+  /** Whether the machine is still in the blow the rig counted `blow` (null: a rig that counts none, any blow). */
+  const machineStillIn = (blow) => machineIsAttacking() && (ctx?.swingN ?? null) === blow;
   const machineFrame = () => ctx?.machine?.frame ?? 0;
   const hitFrame = () => (ctx?.machine?.isBow ? HIT_FRAME_BOW : HIT_FRAME_MELEE);
   const liveSpeed = () => (ctx?.entity ? liveStat(ctx.entity, 'speed') : 50);
@@ -558,6 +560,7 @@ export function createWeaponWidget({
 
   // ---- the three coroutines (IL <PlayWeaponAnimation>d__135, d__136, d__137) ----
   function* playWeaponAnimation(state) {
+    const blow = ctx?.swingN ?? null;
     w.hasCurrentAttackHit = false;
     w.animatingCancel = false;
     let tickTime =
@@ -609,12 +612,13 @@ export function createWeaponWidget({
     w.animatingCancel = true;
     const recover = w.s.swingRecoveryOverride && recoveryOverride();
     // the recovery, while the ORIGINAL is still attacking: in reverse on a hit or the override, else the setting's pose.
+    // A blow the machine has begun since ends the recovery, so that blow is drawn.
     // F1 (2026-09-17, Mac: "when thrusting with a weapon, it can be glitchy"): the reverse runs ONCE. It sat inside the
     // attacking loop unlatched, and with Recovery = Last Frame the frame it left at 0 was set back to the last frame and
     // reversed again, every lap, until the original's swing ended - a thrust (the one strike that recovers in reverse
     // under the shipped VanillaRecoveryOverride) flickering backwards over and over.
     let reversed = false;
-    while (machineIsAttacking()) {
+    while (machineStillIn(blow)) {
       if (!reversed && (recover || w.hasCurrentAttackHit)) {
         reversed = true;
         while (w.currentFrame > 0) {
@@ -662,9 +666,11 @@ export function createWeaponWidget({
     w.animating = null;
   }
   function* playVanillaWeaponAnimation(state) {
+    const blow = ctx?.swingN ?? null;
     w.hasCurrentAttackHit = false;
     w.animatingCancel = false;
     const tickTime = widgetAnimTickTime(w.currentWeaponType, liveSpeed(), w.s.swing, animCtx());
+    w.currentFrame = 0; // a strike that follows the last with no rest between still stands on that one's last frame
     changeWeaponState(state);
     const last = () => numFrames(ctx?.machine?.isBow, STATE_NAMES[w.weaponState]) - 1;
     while (w.currentFrame < last() && !w.hasCurrentAttackHit) {
@@ -687,7 +693,7 @@ export function createWeaponWidget({
       if (w.currentFrame === hitFrame()) w.animatingCancel = true;
       yield tickTime;
     }
-    while (machineIsAttacking()) {
+    while (machineStillIn(blow)) {
       w.currentFrame = w.s.swingRecovery === RECOVERY.LastFrame ? last() : -1;
       yield FRAME;
     }
@@ -787,10 +793,14 @@ export function createWeaponWidget({
     if (w.animating && !w.animatingCancel) return;
     w.animating = null;
     let gen;
+    let keepsTime = false; // the vanilla strike steps on the machine's own ticks, which keep a frame's leftover time
     if (w.currentWeaponType === T.Bow) gen = playBowAnimation();
     else if (w.s.swing) gen = playWeaponAnimation(state);
-    else gen = playVanillaWeaponAnimation(state);
-    const a = { gen, wait: 0 };
+    else {
+      gen = playVanillaWeaponAnimation(state);
+      keepsTime = true;
+    }
+    const a = { gen, wait: 0, keepsTime };
     w.animating = a;
     w.hasCurrentAttackHit = false;
     resume(a);
@@ -812,15 +822,23 @@ export function createWeaponWidget({
   }
   /** Unity's clock for the coroutines: a `yield seconds` resumes ahead
    *  of the frame's LateUpdate once its wait has run out (the remainder
-   *  is not carried); a `yield FRAME` (WaitForEndOfFrame) resumes after
+   *  is carried only where `keepsTime`: combat/swingClock.js); a `yield FRAME` (WaitForEndOfFrame) resumes after
    *  the frame's draw. */
   function stepSecondsWaits(dt) {
     const a = w.animating;
     if (!a || a.wait === FRAME) return;
     a.wait -= dt;
     if (a.wait > 0) return;
-    a.wait = 0;
-    resume(a);
+    if (!a.keepsTime) {
+      a.wait = 0;
+      resume(a);
+      return;
+    }
+    while (w.animating === a && a.wait !== FRAME && a.wait <= 0) {
+      const passed = a.wait;
+      resume(a);
+      if (a.wait !== FRAME) a.wait += passed;
+    }
   }
   function endOfFrame() {
     const a = w.animating;
@@ -843,7 +861,7 @@ export function createWeaponWidget({
    * @param dt      the frame's seconds
    * @param c       the frame's inputs: {
    *   renderer, canvas, entity, art, weapon (the hand's item), weaponType, material, machine, sheathed, usingRightHand,
-   *   equipCountdown, shown (the rig's ShowWeapon), castPlaying, spellArmed, thirdPerson, reach,
+   *   equipCountdown, shown (the rig's ShowWeapon), castPlaying, spellArmed, thirdPerson, reach, swingN (the blow in flight),
    *   motion: { grounded, crouching, riding, standing, speedRatio, localVel: [x, y, z] },
    *   look: [lookX, lookY], swingHeld, cursorActive, camera() -> { pos, forward }, attackVoice() -> clip, activateStarted() -> bool }
    */

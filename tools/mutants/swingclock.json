@@ -1,0 +1,83 @@
+[
+  {
+    "name": "SWINGCLOCK-the-tick-never-set",
+    "file": "src/combat/swingClock.js",
+    "old": "machine.tick = machine.state === 'Idle' ? null : getMeleeWeaponAnimTime(liveSpeed, animCtx);",
+    "new": "machine.tick = null;",
+    "tests": [
+      "test/combat/swing_clock.test.js"
+    ]
+  },
+  {
+    "name": "SWINGCLOCK-the-leftover-lost-between-swings",
+    "file": "src/combat/swingClock.js",
+    "old": "if (machine.now === this._endedAt) machine.acc = this._left;",
+    "new": "/* lost */",
+    "tests": [
+      "test/combat/swing_clock.test.js"
+    ]
+  },
+  {
+    "name": "SWINGCLOCK-the-leftover-kept-through-a-rest",
+    "file": "src/combat/swingClock.js",
+    "old": "if (machine.now === this._endedAt) machine.acc = this._left;",
+    "new": "machine.acc = this._left;",
+    "tests": [
+      "test/combat/swing_clock.test.js"
+    ]
+  },
+  {
+    "name": "SWINGCLOCK-a-tick-left-at-rest",
+    "file": "src/combat/swingClock.js",
+    "old": "    machine.acc = 0;\n    machine.tick = null;",
+    "new": "    machine.acc = 0;",
+    "tests": [
+      "test/combat/swing_clock.test.js"
+    ]
+  },
+  {
+    "name": "SWINGCLOCK-the-schedule-from-rest",
+    "file": "src/combat/swingClock.js",
+    "old": "hitAt: blow.hitAt - machine.acc",
+    "new": "hitAt: blow.hitAt",
+    "tests": [
+      "test/combat/swing_clock.test.js"
+    ]
+  },
+  {
+    "name": "SWINGCLOCK-the-end-never-told",
+    "file": "src/combat/playerWeapon.js",
+    "old": "if (!this.machine.ranged) this._swingClock.end(this.machine);",
+    "new": "/* untold */",
+    "tests": [
+      "test/combat/swing_clock.test.js"
+    ]
+  },
+  {
+    "name": "SWINGCLOCK-the-sprite-waits-out-the-next-blow",
+    "file": "src/combat/weapon/weaponWidget.js",
+    "old": "const machineStillIn = (blow) => machineIsAttacking() && (ctx?.swingN ?? null) === blow;",
+    "new": "const machineStillIn = (blow) => machineIsAttacking();",
+    "tests": [
+      "test/combat/swing_clock.test.js"
+    ]
+  },
+  {
+    "name": "SWINGCLOCK-the-sprite-strike-from-the-last-frame",
+    "file": "src/combat/weapon/weaponWidget.js",
+    "old": "    w.currentFrame = 0; // a strike that follows",
+    "new": "    // a strike that follows",
+    "tests": [
+      "test/combat/swing_clock.test.js"
+    ]
+  },
+  {
+    "name": "SWINGCLOCK-the-body-clip-outlives-its-blow",
+    "file": "src/player/eyeOfTheBeholder/eotbBody.js",
+    "old": "if (blowClip && last.attacking && last.swingN !== clipSwing) endClip();",
+    "new": "/* outlives */",
+    "tests": [
+      "test/combat/swing_clock.test.js"
+    ]
+  }
+]

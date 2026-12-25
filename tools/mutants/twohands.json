@@ -635,8 +635,8 @@
   {
     "name": "TWOHANDS-AUDIT-flurry-from-the-first-frame",
     "file": "src/combat/playerWeapon.js",
-    "old": "    if (s.flurry) this.machine.frame = DUAL.FLURRY_FROM_FRAME;\n    // TWO-HANDS (AUDIT 2): the off hand's burden, in whole ticks held at its swing's end (handsLaw.js offHandHold) - read",
-    "new": "    // TWO-HANDS (AUDIT 2): the off hand's burden, in whole ticks held at its swing's end (handsLaw.js offHandHold) - read",
+    "old": "    if (s.flurry) this.machine.frame = DUAL.FLURRY_FROM_FRAME;\n    if (!this.machine.ranged) this._swingClock.begin(",
+    "new": "    if (!this.machine.ranged) this._swingClock.begin(",
     "tests": [
       "test/combat/twohands.test.js"
     ]
