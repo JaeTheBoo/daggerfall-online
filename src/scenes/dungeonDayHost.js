@@ -1,8 +1,11 @@
 // @ts-check
 // The day's dungeon rolls wired to the world (net/dungeonDayBook.js keeps them). The lairs and spawned dungeons around
-// the player are asked for ahead. At a door the page waits a moment for the dungeon's roll, then holds it while the
-// player is inside. A quest's site, the remains of the family's fallen, a loaded save and a Recall's anchor hold the roll
-// their dungeon was laid from. A roll that arrives or moves stands its dungeon again.
+// the player are asked for ahead, and every lair the player has found, for the map to name. At a door the page waits a
+// moment for the dungeon's roll, then holds it while the player is inside. A quest's site, the remains of the family's
+// fallen, a loaded save and a Recall's anchor hold the roll their dungeon was laid from. A roll that arrives or moves
+// stands its dungeon again.
+import { discoveryGeneration, foundMadePlaces } from '../systems/discovery.js';
+import { isShelved } from '../systems/quest/quest.js';
 import { isRerollingId, isSpawnWorldId, lairCellOfId } from '../net/madeDungeonIds.js';
 import { LAIR_CELL, lairSite } from '../world/tamrielDungeons.js';
 import { worldLanePixel } from '../world/worldWide/worldLanes.js';
@@ -74,22 +77,24 @@ export function dayPixelKeysOf(ids) {
 
 /**
  * The rolls the quests running now keep: each dungeon site past the Bay with the roll its markers were chosen on, one for
- * each quest and place.
+ * each quest and place. A quest names its dungeon to the player before it puts anything there, and some never do, so
+ * every site is kept from the quest's start and not from its site link's. A quest set aside keeps none.
  * @param {any} machine the quest machine (systems/quest/machine.js)
  * @returns {KeptRoll[]}
  */
 export function questDayRolls(machine) {
   const holds = [];
-  for (const link of machine?.siteLinks ?? []) {
-    if (!isRerollingId(link.mapId)) continue;
-    const place = machine.getQuest?.(link.questUID)?.getPlace?.(link.placeSymbol);
-    if (!place?.siteDetails) continue;
-    const symbol = String(link.placeSymbol?.name ?? link.placeSymbol);
-    holds.push({
-      holder: `quest:${link.questUID}:${symbol}`,
-      mapId: link.mapId,
-      dayRoll: place.siteDetails.dayRoll ?? null,
-    });
+  for (const quest of machine?.quests?.values() ?? []) {
+    if (quest.questTombstoned || isShelved(quest)) continue;
+    for (const resource of quest.resources.values()) {
+      const site = resource.isPlace ? resource.siteDetails : null;
+      if (!site || !isRerollingId(site.mapId)) continue;
+      holds.push({
+        holder: `quest:${quest.uid}:${resource.symbol.name}`,
+        mapId: site.mapId,
+        dayRoll: site.dayRoll ?? null,
+      });
+    }
   }
   return holds;
 }
@@ -111,8 +116,9 @@ export function remainsDayRolls(rows) {
   return holds;
 }
 
-/** @typedef {{ remains?: () => RemainsRow[], nowMs?: () => number, every?: (run: () => void, ms: number) => any,
- *   stopEvery?: (handle: any) => void }} HostOptions */
+/** `foundPlaces` lists the places past the Bay the player has found, and `foundGeneration` moves when that list does.
+ * @typedef {{ remains?: () => RemainsRow[], foundPlaces?: () => Array<{ mapId: number }>, foundGeneration?: () => number,
+ *   nowMs?: () => number, every?: (run: () => void, ms: number) => any, stopEvery?: (handle: any) => void }} HostOptions */
 
 /**
  * The day's rolls wired to the world: asked for around the player, waited for at a dungeon's door, and held.
@@ -127,11 +133,15 @@ export function createDungeonDayHost({
   insideKey,
   questMachine,
   remains = () => [],
+  foundPlaces = foundMadePlaces,
+  foundGeneration = discoveryGeneration,
   nowMs = Date.now,
   every = setInterval,
   stopEvery = clearInterval,
 }) {
   let askedCell = '';
+  /** @type {?number} the found places' generation the found lairs were last asked for at */
+  let askedFound = null;
   /** @type {?{ id: number, at: number, wasIn: boolean }} the dungeon entered, and whether the player has stood in it */
   let entered = null;
   /** @type {?{ id: number, at: number }} */
@@ -153,6 +163,20 @@ export function createDungeonDayHost({
     const middle = LAIR_CELL / 2;
     const spawns = spawnIdsNear(cellX * LAIR_CELL + middle, cellY * LAIR_CELL + middle, SPAWN_ROLLS_REACH);
     book.want([...lairIdsNear(pixel.x, pixel.y, DAY_ROLLS_REACH), ...spawns]);
+  }
+
+  /** Asks for the lairs the player has found, wherever they stand, each time the found places move: the map and its find
+   *  box name a lair by the roll in force, and one far away would go by a name it no longer has. The book asks again for
+   *  every roll it keeps when the day turns. */
+  function askFound() {
+    const generation = foundGeneration();
+    if (generation === askedFound) return;
+    askedFound = generation;
+    book.want(
+      foundPlaces()
+        .map((place) => place.mapId)
+        .filter((id) => lairCellOfId(id) !== null),
+    );
   }
 
   /** Lets go of the dungeon entered. */
@@ -189,6 +213,7 @@ export function createDungeonDayHost({
 
   function tick() {
     askAround();
+    askFound();
     letGoBehind();
     holdKept();
   }

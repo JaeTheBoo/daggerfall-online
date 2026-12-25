@@ -30,8 +30,8 @@
   {
     "name": "FIND-FOUND-the-rows-in-the-bay",
     "file": "src/ui/tamrielInk.js",
-    "old": "    if (!p || inBay(p.x, p.y)) continue;\n    out.push({ name: f.locationName",
-    "new": "    if (!p) continue;\n    out.push({ name: f.locationName",
+    "old": "    if (!p || inBay(p.x, p.y)) continue;\n    const lairNameNow",
+    "new": "    if (!p) continue;\n    const lairNameNow",
     "tests": ["test/ui/findfound.test.js"]
   },
   {
@@ -44,10 +44,24 @@
   {
     "name": "FIND-FOUND-the-box-unread",
     "file": "src/ui/heldMap.js",
-    "old": "    for (const row of ink ? tamrielFoundRows(foundMadePlaces()) : []) {",
+    "old": "    for (const row of ink ? tamrielFoundRows(foundMadePlaces(), this.deps.tamrielPlaceName) : []) {",
     "new": "    for (const row of []) {",
     "tests": ["test/ui/findfound.test.js"],
     "note": "Re-aimed by content (AUDIT DRAGON-CELL)."
+  },
+  {
+    "name": "FIND-FOUND-a-lair-under-its-old-name",
+    "file": "src/ui/tamrielInk.js",
+    "old": "const lairNameNow = lairPixelOfId(f.mapId) ? nameNow?.(p.x, p.y) : '';",
+    "new": "const lairNameNow = '';",
+    "tests": ["test/ui/findfound.test.js"]
+  },
+  {
+    "name": "FIND-FOUND-the-index-kept-across-a-roll",
+    "file": "src/ui/heldMap.js",
+    "old": "`${discoveryGeneration()}|${this.deps.tamrielPlacesVersion?.() ?? ''}`",
+    "new": "`${discoveryGeneration()}`",
+    "tests": ["test/ui/findfound.test.js"]
   },
   {
     "name": "FIND-FOUND-the-index-kept-across-a-find",

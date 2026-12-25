@@ -490,12 +490,15 @@ export function createTamrielPlaces(host) {
    *  (a capital's slice and an Arena place off its list; where the land stands, the countryside's and a lair's off its pixel
    *  providers), else the countryside's roll (countryRow) and the lair on its cell's site (lairAt) - the registry's own
    *  order, and the build's. Its region the pixel's, as the location stood there carries. Null on the Bay or where none
-   *  would stand. */
+   *  would stand. The registry keeps a lair's row after the day's roll has moved, so a lair's is read off the roll in
+   *  force: its name and kind are what the player finds there. */
   function rowAt(px, py) {
     if (inBay(px, py)) return null;
     registerTamrielPlaces();
     const row = worldPlaces?.at(px, py) ?? countryRow(px, py) ?? lairAt(px, py);
-    return row ? { ...row, region: maps.getRegionIndexAt(px, py) } : null;
+    if (!row) return null;
+    const lairNow = row.source === TESA_SOURCES.lairs ? lairRow(px, py) : null;
+    return { ...row, ...lairNow, region: maps.getRegionIndexAt(px, py) };
   }
   /** AUDIT RELEASE R2-5: what the quest layer's provinces read of the places past the Bay (scenes/quest/questProvinceSites.js
    *  createQuestProvinceSites' deps) - the registry, the politic map's region, the place the build stands on a pixel (its

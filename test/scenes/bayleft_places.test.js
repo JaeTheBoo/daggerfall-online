@@ -185,6 +185,24 @@ test('BAY-LEFT-MAPS C3 on the player\'s data: a place found past the Bay, not st
   }
 });
 
+test('on the player\'s data: a lair not standing yet is named by the roll in force, not by the row the registry kept from before the roll moved', { skip: !HAS && 'no ARENA2_PATH' }, async () => {
+  const world = await standWorld();
+  const pq = world.places.provinceQuestPlaces;
+  const [lair] = pq.lairsNear(1274, -230, 40, 1);   // by Solitude
+  assert.ok(lair, 'a lair of Skyrim');
+  const yesterday = { mapId: lair.mapId, name: 'The Hold of Nilus', px: lair.px, py: lair.py, type: T.Graveyard, hasDungeon: true };
+  world.worldPlaces.registerPixels('tesa-lairs', (px, py) => (px === lair.px && py === lair.py ? yesterday : null));
+  try {
+    assert.equal(world.worldPlaces.at(lair.px, lair.py)?.name, 'The Hold of Nilus', 'the registry keeps it');
+    const row = pq.rowAt(lair.px, lair.py);
+    assert.deepEqual([row.mapId, row.name, row.type, row.w, row.h], [lair.mapId, lair.name, lair.type, 1, 1]);
+    discoverLocation(lair.mapId, { regionName: 'Skyrim', locationName: 'The Hold of Nilus' });
+    assert.equal(mapPlacesOver(world).tvPlaceSummary(lair.px, lair.py)?.name, lair.name, 'and the journey there goes by it');
+  } finally {
+    world.worldPlaces.drop('tesa-lairs');
+  }
+});
+
 test('BAY-LEFT-MAPS C3 on the player\'s data: A BOOKED PASSAGE TO A PORT PAST THE BAY RESUMES AFTER A LOAD - the port found and the discoveries saved and restored, her master finds its summary and sails on; and it is on her masters\' lists (mutants: the index alone as before)', { skip: !HAS && 'no ARENA2_PATH' }, async () => {
   const world = await standWorld();
   world.places.provinceQuestPlaces.refresh();

@@ -3471,7 +3471,8 @@ export class HeldMapWindow {
     // places stand. The box read MAPS.BSA's regions alone, so Solitude, Whiterun, the Imperial City - every one of the 296
     // names past the Bay - was never found.
     const ink = this._tamriel ? tamrielInkFor(this._model) : null;
-    const gen = ink ? discoveryGeneration() : 0;   // FIND-FOUND: a place found while the sheet stands is in the box at once
+    // a place found while the sheet stands is in the box at once, and a found lair the day's roll renames under its new name
+    const gen = ink ? `${discoveryGeneration()}|${this.deps.tamrielPlacesVersion?.() ?? ''}` : '';
     // The quests' places past the Bay, found or not: read on each find (a handful), the index rebuilt only when they change
     const questRows = ink ? tamrielQuestRows(this.deps.questSites?.() ?? []) : [];
     const questKey = questRows.map((row) => `${row.name}@${row.x},${row.y}`).join(';');
@@ -3481,7 +3482,7 @@ export class HeldMapWindow {
     const byName = new Map(base.byName);   // display name -> [entry]
     // FIND-FOUND: and the countryside's and the lairs' places the player has found - no list holds them (ui/tamrielInk.js
     // tamrielFoundRows); a quest's town past the Bay, found when its questor gave the quest there, was never in the box
-    for (const row of ink ? tamrielFoundRows(foundMadePlaces()) : []) {
+    for (const row of ink ? tamrielFoundRows(foundMadePlaces(), this.deps.tamrielPlaceName) : []) {
       byName.set(row.name, [...(byName.get(row.name) ?? []), { name: row.name, regionName: row.regionName, pastBay: true, port: row.port, pos: { x: row.x, y: row.y } }]);
     }
     // A quest's place the box does not already hold on that pixel (a listed town, a found farm)
