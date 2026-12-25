@@ -269,6 +269,17 @@ function settled(w, pay, a) {
   goldPlaced(d);
 }
 
+/**
+ * `records` of a purchase the home charged past what the counter's mark says was paid (`paid`, what the home took for
+ * one piece): each reads it as paid, so a resale and the next arrival of its stack do.
+ * @param {any[]} records @param {unknown} paid
+ */
+function chargeMarked(records, paid) {
+  if (!Number.isSafeInteger(paid)) return;
+  for (const it of records)
+    if (it?.counterBought === true && Number.isSafeInteger(it.counterPaid) && it.counterPaid < /** @type {number} */ (paid)) it.counterPaid = paid;
+}
+
 const idOf = (/** @type {() => number} */ rand) =>
   Array.from({ length: 16 }, () => Math.floor(rand() * 16).toString(16)).join('');
 const uidOf = (/** @type {any} */ it) => (typeof it?.uid === 'string' && PIECE_UID_RE.test(it.uid) ? it.uid : null);
@@ -383,6 +394,9 @@ export function packChanged(entity, ch) {
   if (n) packTold();
   return n;
 }
+
+/** The records of the stack kind `key` across the lists. @param {any} e @param {string} key */
+const stackRecords = (e, key) => listsOf(e).flat().filter((it) => it && typeof it === 'object' && !isPurse(it) && stacks(it) && stackKeyOf(it) === key);
 
 /** A stack kind held to `most` across the lists, from the last record back. @param {any} e @param {string} key @param {number} most */
 function heldTo(e, key, most) {
@@ -581,6 +595,7 @@ export async function packRead() {
       w.stackWaits.delete(ask.key);
       w.stackPaying.delete(ask.key);
       settled(w, ask.pay ?? 0, a);
+      if (!a.no) chargeMarked(stackRecords(w.entity, ask.key), a.paid);
       if (a.no && Number.isSafeInteger(a.most) && /** @type {number} */ (ask.n) > a.most)
         refused.push({ it: as.find((s) => s.i === a.i)?.it, n: /** @type {number} */ (ask.n) - a.most, no: a.no });
       if (a.no && Number.isSafeInteger(a.most)) taken += heldTo(w.entity, ask.key, a.most);
@@ -596,6 +611,7 @@ export async function packRead() {
       w.prints.set(a.uid, printOf(obj));
       taken += made(a.uid);
       settled(w, ask.pay ?? 0, a);
+      chargeMarked([obj], a.paid);
     } else if (a.has) {
       const uid = uidOf(obj);
       if (uid) {

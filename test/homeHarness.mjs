@@ -107,15 +107,20 @@ export async function standHome(claims, save = {}, { beside = null, name = 'Aldr
    * with their last word laid in. `sendOnce` asks once, for a test of the wait itself.
    */
   const send = async (frame, on = ws, h = home) => {
+    const start = on.frames.length;
     await sendOnce(frame, on, h);
-    const first = on.frames.at(-1);
-    if (frame?.t !== 'pack' || first?.t !== 'packed' || !Array.isArray(first.rs)) return;
+    // a change the home made of its own is told after the answer
+    const first = on.frames.slice(start).find((f) => f.t === 'packed');
+    if (frame?.t !== 'pack' || !Array.isArray(first?.rs)) return;
     const waiting = (frame.as ?? []).filter((a) => a.k !== 'pile' && h.late?.has(arrivalKeyOf(a)) && first.rs.some((r) => r.i === a.i && r.no === 'wait'));
     if (!waiting.length) return;
     for (const [k, at] of h.late) h.late.set(k, at - ARRIVAL_LATE_MS);
+    const asked = on.frames.length;
     await sendOnce({ t: 'pack', q: frame.q, as: waiting }, on, h);
-    const again = on.frames.pop();
-    if (again?.t === 'packed' && Array.isArray(again.rs)) first.rs = first.rs.map((r) => again.rs.find((x) => x.i === r.i) ?? r);
+    const said = on.frames.splice(asked);
+    const again = said.find((f) => f.t === 'packed');
+    on.frames.push(...said.filter((f) => f !== again));
+    if (Array.isArray(again?.rs)) first.rs = first.rs.map((r) => again.rs.find((x) => x.i === r.i) ?? r);
   };
   /** A checkpoint of `page` (a save object), told the changes up to `ca`; answers the home's save after. */
   let n = 0;
