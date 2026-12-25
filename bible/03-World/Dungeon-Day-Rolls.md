@@ -68,14 +68,20 @@ dungeon stands.
   laid again (`src/scenes/spawnStandHost.js`). At a dungeon's door the page waits up to 4 s for the roll, then enters
   the dungeon as the roll lays it. The entered dungeon's roll is held from the door on, also while the dungeon still
   builds.
+- **The names on the map.** The host also asks for the roll of every lair the player has found, each time one more is
+  found (`askFound`). So the held map, its Find box and the Overworld name a far lair as it stands today. The store of
+  found places keeps the name each was found under, which the map reads only for a lair that no longer stands. The
+  world's registry keeps a lair's row after its roll moves, so `rowAt` (`src/scenes/tamrielPlacesHost.js`) reads the
+  roll in force.
 - **What keeps a roll.** The book holds a roll for each holder: the dungeon the player is in, a loaded save or a
   Recall, each running quest, and the remains of each of the family's fallen. A held roll stays in force over the day's
   turn until its last holder lets go. Where two holders keep different rolls, the first holder's is in force. A held
   null roll is the map id's own layout. A record that kept no roll holds that layout, as it was made on it.
 - **A quest** holds the roll its markers were chosen on, which its dungeon site records (`src/systems/quest/place.js`
-  `pastBaySite`), while the site stands. **The fallen** (`06-Systems/Legacy-Arc.md`) hold the roll of the dungeon they
-  fell in, which their death records (`place.dungeon.dayRoll`), until an heir takes the remains (`remainsDayRolls`). So
-  an heir finds them on a later day, with the things that lie with them.
+  `pastBaySite`), from its start until it ends or is set aside. It holds the roll also when it has put nothing in the
+  dungeon yet, so the dungeon keeps the name the quest gives it. **The fallen** (`06-Systems/Legacy-Arc.md`) hold the
+  roll of the dungeon they fell in, which their death records (`place.dungeon.dayRoll`), until an heir takes the
+  remains (`remainsDayRolls`). So an heir finds them on a later day, with the things that lie with them.
 - **A save** records the roll in its dungeon record (`dayRoll`). The load holds it until the player is out of that
   dungeon, or for a minute if the load does not go in.
 - **A Recall's anchor** records the roll too (`src/systems/teleportAnchor.js`). The Recall holds it the same way, so it

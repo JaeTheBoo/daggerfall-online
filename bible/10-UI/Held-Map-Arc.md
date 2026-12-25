@@ -43,8 +43,10 @@ works there too.
 (`tamrielFindRows`), found or not, and a pick there is a journey as on the Bay. The countryside's places and the lairs
 are rolled, not listed, so the box finds one once the player has found it, as the Bay's box finds a discovered place
 (`src/systems/discovery.js` `foundMadePlaces`, `tamrielFoundRows`). A place found with the sheet open is in the box at
-once. One name can stand for many places past the Bay: they come nearest first, each with its way from the player
-("8.2 km E", `src/systems/eventBoard.js` `eventWay`).
+once. Online a lair has another name each day (`03-World/Dungeon-Day-Rolls.md`), so the box lists a found lair by the
+name it stands under now, as its hover does, and not by the name it was found under. One name can stand for many
+places past the Bay: they come nearest first, each with its way from the player ("8.2 km E",
+`src/systems/eventBoard.js` `eventWay`).
 
 **Scale.** `src/ui/map/mapScale.js` `mapUiScale`: Auto is the screen's height over 1080, held to 1 to 2; the player
 may set 0.75 to 2 ("Map text and icons", pref `mapScale`).

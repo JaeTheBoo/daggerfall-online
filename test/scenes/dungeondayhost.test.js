@@ -1,8 +1,9 @@
 // @ts-check
 // The day's dungeon rolls wired to the world (src/scenes/dungeonDayHost.js), on a real book over a fake clock and door:
-// the lairs and spawned dungeons around the player asked for once a cell, a door waiting for its dungeon's roll and
-// holding it inside, a save's roll held for its load and an anchor's for its Recall, and the roll of each running quest
-// and of each of the family's fallen held while the quest keeps its site and the remains lie.
+// the lairs and spawned dungeons around the player asked for once a cell and the lairs found once each find, a door
+// waiting for its dungeon's roll and holding it inside, a save's roll held for its load and an anchor's for its Recall,
+// and the roll of each running quest and of each of the family's fallen held while the quest keeps its site and the
+// remains lie.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -20,6 +21,7 @@ import {
 import { DAY_ROLLS_GATHER_MS } from '../../src/net/dungeonDayBook.js';
 import { DUNGEON_DAY_MS } from '../../src/world/dungeon/dungeonDayRoll.js';
 import { LAIR_CELL, lairPlaceId, lairSite } from '../../src/world/tamrielDungeons.js';
+import { countryPlaceId } from '../../src/world/tamrielCountry.js';
 import { spawnedMapId, WORLD_SALT } from '../../src/world/spawnedDungeons.js';
 import { answerFor, bookOn, fakeClock, fakeDoor, lairRoll, spawnRoll, LAIRS, NOON, SPAWNS, SPAWN_PIXELS } from '../net/dungeonDayFakes.mjs';
 import { hostText } from '../hostText.mjs';
@@ -36,12 +38,20 @@ const lairHit = (cell) => {
 /** A spawned dungeon's door hit as the exterior stood it. @param {number} id */
 const spawnHit = (id) => ({ dfLocation: { mapTableData: { mapId: id }, spawned: true } });
 
+/** A quest machine whose one running quest has these resources. @param {any[]} resources @param {object} [quest] */
+const machineOn = (resources, quest = {}) => ({
+  quests: new Map([[7, { uid: 7, resources: new Map(resources.map((resource) => [resource.symbol.name, resource])), ...quest }]]),
+});
+/** A quest's Place at a dungeon. @param {string} name @param {number} mapId @param {any} [dayRoll] */
+const dungeonPlace = (name, mapId, dayRoll) => ({ isPlace: true, symbol: { name }, siteDetails: { mapId, ...(dayRoll ? { dayRoll } : {}) } });
+
 /** The host over a real book, every dependency the test's to move. */
 function world({ answer = answerFor(TODAY, () => 5) } = {}) {
   const clock = fakeClock();
   const door = fakeDoor(answer);
   const book = bookOn(clock, door);
-  const state = { pixel: { x: 2000, y: -300 }, inside: /** @type {?string} */ (null), machine: /** @type {any} */ (null), remains: /** @type {any[]} */ ([]) };
+  const state = { pixel: { x: 2000, y: -300 }, inside: /** @type {?string} */ (null), machine: /** @type {any} */ (null), remains: /** @type {any[]} */ ([]),
+    found: /** @type {number[]} */ ([]), foundGeneration: 0 };
   /** @type {Array<[number, number, number]>} */
   const nearAsks = [];
   /** @type {Array<[number, number, number]>} */
@@ -62,6 +72,8 @@ function world({ answer = answerFor(TODAY, () => 5) } = {}) {
     insideKey: () => state.inside,
     questMachine: () => state.machine,
     remains: () => state.remains,
+    foundPlaces: () => state.found.map((mapId) => ({ mapId })),
+    foundGeneration: () => state.foundGeneration,
     nowMs: clock.nowMs,
     every: () => 0,
     stopEvery: () => {},
@@ -91,6 +103,24 @@ test('the lairs and spawns around the player are asked for in one ask, once each
   state.pixel = { x: state.pixel.x + LAIR_CELL, y: state.pixel.y };
   host.tick();
   assert.deepEqual([nearAsks.length, spawnAsks.length], [2, 2], 'the next cell asks again');
+});
+
+test('every lair the player has found is asked for, however far, once each time the found places move, so the map names it as the day does', async () => {
+  const { clock, door, book, state, host } = world();
+  const [far, later] = [lairPlaceId(90_000), lairPlaceId(90_001)];
+  state.found = [far, SPAWNS[0] + 1, countryPlaceId(5)];
+  host.tick();
+  await clock.advance(DAY_ROLLS_GATHER_MS);
+  assert.deepEqual(door.asks, [[...LAIRS, ...SPAWNS, far]], 'the lair alone: no spawn, no countryside place');
+  assert.deepEqual(book.rollOf(far), lairRoll(5));
+  state.found.push(later);
+  host.tick();
+  await clock.advance(DAY_ROLLS_GATHER_MS);
+  assert.equal(door.asks.length, 1, 'the found places have not moved: not read again');
+  state.foundGeneration += 1;
+  host.tick();
+  await clock.advance(DAY_ROLLS_GATHER_MS);
+  assert.deepEqual(door.asks[1], [later], 'one more found: it alone is asked for');
 });
 
 test('a lair\'s door waits for its roll, holds it while the player is inside, and hands the door the lair as the roll lays it', async () => {
@@ -197,34 +227,35 @@ test('a load holds the roll its save kept, or the map id\'s own layout for a sav
   assert.deepEqual(book.inForce(lairPlaceId(11)), { day: TODAY, roll: null }, 'let go once out of it');
 });
 
-test('each running quest holds the roll its dungeon site was chosen on, and lets go of it when its site is gone', () => {
+test('each running quest holds the roll its dungeon site was chosen on from its start, with nothing placed there yet, and lets go of it when the quest ends or is set aside', () => {
   const { book, state, host } = world();
   const kept = { day: TODAY - 1, roll: lairRoll(3) };
-  const quest = { getPlace: () => ({ siteDetails: { dayRoll: kept } }) };
-  state.machine = {
-    siteLinks: [
-      { questUID: 7, placeSymbol: { name: '_dungeon_' }, mapId: lairPlaceId(13) },
-      { questUID: 8, placeSymbol: { name: '_bay_' }, mapId: BAY_DUNGEON },
-    ],
-    getQuest: () => quest,
-  };
-  assert.deepEqual(questDayRolls(state.machine), [{ holder: 'quest:7:_dungeon_', mapId: lairPlaceId(13), dayRoll: kept }]);
+  const lair = lairPlaceId(13);
+  const resources = [
+    dungeonPlace('_dungeon_', lair, kept),
+    dungeonPlace('_bay_', BAY_DUNGEON),
+    { isPlace: true, symbol: { name: '_unchosen_' }, siteDetails: null },
+    { isPlace: false, symbol: { name: '_foe_' } },
+  ];
+  state.machine = machineOn(resources);
+  assert.deepEqual(questDayRolls(state.machine), [{ holder: 'quest:7:_dungeon_', mapId: lair, dayRoll: kept }]);
   host.tick();
-  assert.deepEqual(book.inForce(lairPlaceId(13)), kept);
-  state.machine = { siteLinks: [], getQuest: () => null };
+  assert.deepEqual(book.inForce(lair), kept);
+  for (const over of [{ questTombstoned: true }, { shelvedAt: 1 }]) assert.deepEqual(questDayRolls(machineOn(resources, over)), [], Object.keys(over)[0]);
+  assert.deepEqual(questDayRolls(null), [], 'no machine yet');
+  state.machine = machineOn(resources, { questTombstoned: true });
   host.tick();
-  assert.deepEqual(book.inForce(lairPlaceId(13)), { day: TODAY, roll: null });
+  assert.deepEqual(book.inForce(lair), { day: TODAY, roll: null });
 });
 
 test('a quest whose site kept no roll, from before them or from before its dungeon\'s came, holds the map id\'s own layout its markers stand on', async () => {
   const { clock, book, state, host } = world();
   const lair = lairPlaceId(13);
-  state.machine = { siteLinks: [{ questUID: 7, placeSymbol: '_dungeon_', mapId: lair }], getQuest: () => ({ getPlace: () => ({ siteDetails: {} }) }) };
+  state.machine = machineOn([dungeonPlace('_dungeon_', lair)]);
   assert.deepEqual(questDayRolls(state.machine), [{ holder: 'quest:7:_dungeon_', mapId: lair, dayRoll: null }]);
   host.tick();
   await clock.advance(DAY_ROLLS_GATHER_MS);
   assert.deepEqual(book.inForce(lair), { day: TODAY, roll: null }, 'over today\'s roll');
-  assert.deepEqual(questDayRolls({ siteLinks: [{ questUID: 7, placeSymbol: '_gone_', mapId: lair }], getQuest: () => null }), [], 'a quest that is gone');
 });
 
 /** Where one of the fallen lies (scenes/world.js legacyHere): the dungeon's key, and the roll it was laid from. */

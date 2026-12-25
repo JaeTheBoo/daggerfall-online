@@ -428,14 +428,18 @@ export function tamrielFindRows(ink) {
 /** FIND-FOUND (Discord, 2026-10-31: a quest's town "Helbenar" not in the find box): THE FIND BOX'S FOUND PLACES PAST THE
  *  BAY - the countryside's and the lairs' (TESA7, TESA8) are a pixel's roll and no list, so the box finds one once the
  *  player has found it, as the Bay's box finds a discovered place. `found` is the store's rows (systems/discovery.js
- *  foundMadePlaces); each row its pixel read back off its map id, the Bay's own ids and any other lane left out.
- *  @param {ReadonlyArray<{ mapId: number, regionName: string, locationName: string }>} found */
-export function tamrielFoundRows(found) {
+ *  foundMadePlaces); each row its pixel read back off its map id, the Bay's own ids and any other lane left out. The
+ *  store keeps the name a place was found under, and online a lair has another each day: `nameNow` answers a pixel's
+ *  place's name as it stands now, so the box never sends a player to a dungeon that goes by another name.
+ *  @param {ReadonlyArray<{ mapId: number, regionName: string, locationName: string }>} found
+ *  @param {?((x: number, y: number) => string)} [nameNow] */
+export function tamrielFoundRows(found, nameNow = null) {
   const out = [];
   for (const f of found ?? []) {
     const p = countryPixelOfId(f.mapId) ?? lairPixelOfId(f.mapId);
     if (!p || inBay(p.x, p.y)) continue;
-    out.push({ name: f.locationName, regionName: f.regionName ?? '', x: p.x, y: p.y, port: false });
+    const lairNameNow = lairPixelOfId(f.mapId) ? nameNow?.(p.x, p.y) : '';
+    out.push({ name: lairNameNow || f.locationName, regionName: f.regionName ?? '', x: p.x, y: p.y, port: false });
   }
   return out;
 }

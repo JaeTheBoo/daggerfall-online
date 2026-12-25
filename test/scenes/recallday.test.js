@@ -55,7 +55,7 @@ async function recallWorld(anchor, { inside = false, quest = null } = {}) {
     locationAt: standing,
     playerPixel: () => PIXEL,
     insideKey: () => (state.mode === 'dungeon' ? `dungeon:${LAIR}` : null),
-    questMachine: () => quest && { siteLinks: [{ questUID: 1, placeSymbol: '_place_', mapId: LAIR }], getQuest: () => ({ getPlace: () => ({ siteDetails: { dayRoll: quest } }) }) },
+    questMachine: () => quest && { quests: new Map([[1, { uid: 1, resources: new Map([['_place_', { isPlace: true, symbol: { name: '_place_' }, siteDetails: { mapId: LAIR, dayRoll: quest } }]]) }]]) },
     nowMs: clock.nowMs,
     every: () => 0,
     stopEvery: () => {},

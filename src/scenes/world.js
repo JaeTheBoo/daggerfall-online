@@ -15564,6 +15564,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       roads: () => terrainGen.roads(),   // ROADS 7: the map draws the network
       tamrielPlacesIn: tamrielLand ? (x0, y0, x1, y1) => knownPastBayIn(x0, y0, x1, y1) : null,   // TESA13: the countryside and the lairs past the Bay, in the view - TESA15: the ones the roads' regions laid - AUDIT TAMRIEL-WIDE D2: the known ones
       tamrielPlaceName: tamrielLand ? tamrielPlaceName : null,   // TESA15: and a mark's name, as the hover asks
+      tamrielPlacesVersion: provinceQuestPlaces.version,   // moves when a day's roll renames a lair, for the find box
       // GetPlayerTravelPosition, not PlayerGPS's raw pixel: DFU's travel
       // map reads it for the crosshair (:864), the player's region
       // (:1611) and the journey itself, and aboard a ship all three

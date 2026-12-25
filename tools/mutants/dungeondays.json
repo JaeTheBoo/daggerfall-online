@@ -38,10 +38,37 @@
   {
     "name": "dungeondays-quest-bay-skipped",
     "file": "src/scenes/dungeonDayHost.js",
-    "old": "    if (!isRerollingId(link.mapId)) continue;\n",
+    "old": "      if (!site || !isRerollingId(site.mapId)) continue;\n",
+    "new": "      if (!site) continue;\n",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-quest-over-still-held",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    if (quest.questTombstoned || isShelved(quest)) continue;\n",
     "new": "",
     "tests": [
       "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-found-lairs-unasked",
+    "file": "src/scenes/dungeonDayHost.js",
+    "old": "    askFound();\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeondayhost.test.js"
+    ]
+  },
+  {
+    "name": "dungeondays-registry-lair-kept",
+    "file": "src/scenes/tamrielPlacesHost.js",
+    "old": "const lairNow = row.source === TESA_SOURCES.lairs ? lairRow(px, py) : null;",
+    "new": "const lairNow = null;",
+    "tests": [
+      "test/scenes/bayleft_places.test.js"
     ]
   },
   {
@@ -651,8 +678,8 @@
   {
     "name": "dungeondays-quest-no-roll-unheld",
     "file": "src/scenes/dungeonDayHost.js",
-    "old": "      dayRoll: place.siteDetails.dayRoll ?? null,\n    });",
-    "new": "      dayRoll: place.siteDetails.dayRoll ?? null,\n    });\n    if (!place.siteDetails.dayRoll) holds.pop();",
+    "old": "        dayRoll: site.dayRoll ?? null,\n      });",
+    "new": "        dayRoll: site.dayRoll ?? null,\n      });\n      if (!site.dayRoll) holds.pop();",
     "tests": [
       "test/scenes/dungeondayhost.test.js"
     ]
